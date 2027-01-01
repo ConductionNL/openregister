@@ -6,8 +6,8 @@
  *
  * Records the statements each cross-table scan prepares and binds, the query
  * it builds per matching table, the register and schema lookups, the log lines
- * and the objects it returns, per platform, deleted flag, register scope and
- * failing step. Re-record with UPDATE_GOLDEN=1.
+ * and the objects it returns, per platform, deleted flag, register and schema scope
+ * and failing step. Re-record with UPDATE_GOLDEN=1.
  *
  * The register and schema ids (91xx) are unique to this test, because both
  * methods keep a process-wide cache of the lookups.
@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use Doctrine\DBAL\Platforms\MariaDBPlatform;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\Register;
@@ -40,27 +41,31 @@ use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnSql
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe
- * @uses   \OCA\OpenRegister\Db\MagicMapper\SearchFolding
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableCreator
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnNameClaims
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicSchemaColumns
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicCrossTableScan
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\MagicMapper\UuidBatchLookup
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchFolding::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableCreator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnNameClaims::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSchemaColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicCrossTableScan::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\UuidBatchLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CatalogueScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class MagicMapperCrossTableScanGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -105,6 +110,9 @@ class MagicMapperCrossTableScanGoldenTest extends TestCase {
 			$cases["{$platform} / multiple / no tables"] = [$platform, 'multiple', [['u-1'], false, null], 'no-tables'];
 			$cases["{$platform} / relation / no tables"] = [$platform, 'relation', ['t', false], 'no-tables'];
 			$cases["{$platform} / multiple / scope matches nothing"] = [$platform, 'multiple', [['u-1'], false, 4242], null];
+			$cases["{$platform} / multiple / schema scoped"] = [$platform, 'multiple', [['u-1', 'u-3'], false, null, [9201, 9202]], null];
+			$cases["{$platform} / multiple / register and schema scoped"] = [$platform, 'multiple', [['u-1', 'u-3'], false, 9101, [9201, 9202]], null];
+			$cases["{$platform} / multiple / schema scope matches nothing"] = [$platform, 'multiple', [['u-1'], false, null, [4242]], null];
 		}
 
 		$cases['multiple / empty'] = ['pg', 'multiple', [[], false, null], null];
@@ -114,6 +122,8 @@ class MagicMapperCrossTableScanGoldenTest extends TestCase {
 	}//end cases()
 
 	public function testCrossTableScansMatchGolden(): void {
+		// The scan caches registers and schemas per process; start as a fresh process, whatever ran before.
+		MagicMapper::clearAllStaticCaches();
 		$actual = [];
 		foreach (self::cases() as $name => [$platform, $method, $args, $fail]) {
 			$this->events = [];
@@ -127,7 +137,7 @@ class MagicMapperCrossTableScanGoldenTest extends TestCase {
 			];
 			$mapper = $this->makeMapper(platform: $platform, fail: $fail);
 			if ($method === 'multiple') {
-				$found = $mapper->findMultipleAcrossAllMagicTables($args[0], $args[1], $args[2]);
+				$found = $mapper->findMultipleAcrossAllMagicTables($args[0], $args[1], $args[2], ($args[3] ?? null));
 			} else {
 				$found = $mapper->findByRelationAcrossAllMagicTables($args[0], $args[1]);
 			}
@@ -156,12 +166,47 @@ class MagicMapperCrossTableScanGoldenTest extends TestCase {
 		$this->assertSame(array_keys($expected), array_keys($actual));
 	}//end testCrossTableScansMatchGolden()
 
+	/**
+	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-any-object-reads-the-records-that-reference-it-req-ohc-001
+	 */
+	public function testTablesRelatingToAUuidAreFoundInOneUnion(): void {
+		foreach (['pg' => '_relations::text LIKE ?', 'maria' => 'CAST(_relations AS CHAR) LIKE ?'] as $platform => $predicate) {
+			$this->events = [];
+			$tables = $this->makeMapper(platform: $platform, fail: null)->tablesRelatingTo('a_b%c');
+
+			$this->assertSame(
+				[
+					'oc_openregister_table_9101_9201' => ['registerId' => 9101, 'schemaId' => 9201],
+					'oc_openregister_table_9102_9202' => ['registerId' => 9102, 'schemaId' => 9202],
+					'oc_openregister_table_9103_9204' => ['registerId' => 9103, 'schemaId' => 9204],
+				],
+				$tables
+			);
+			$prepared = array_values(array_filter(array_column($this->events, 'prepare'), static fn (string $sql): bool => str_contains($sql, 'UNION ALL')));
+			$this->assertCount(1, $prepared);
+			$this->assertStringContainsString($predicate, $prepared[0]);
+			$this->assertStringContainsString('_deleted IS NULL', $prepared[0]);
+			$executed = array_values(array_filter(array_column($this->events, 'execute')));
+			$this->assertSame('%a\\_b\\%c%', end($executed)[0]);
+		}
+	}//end testTablesRelatingToAUuidAreFoundInOneUnion()
+
+	/**
+	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-any-object-reads-the-records-that-reference-it-req-ohc-001
+	 */
+	public function testTablesRelatingToSaysNullOnlyWhenTheProbeFailed(): void {
+		$this->assertNull($this->makeMapper(platform: 'maria', fail: 'UNION')->tablesRelatingTo('t'));
+		$this->assertSame([], $this->makeMapper(platform: 'maria', fail: 'no-tables')->tablesRelatingTo('t'));
+		$this->assertSame([], $this->makeMapper(platform: 'maria', fail: null)->tablesRelatingTo(''));
+	}//end testTablesRelatingToSaysNullOnlyWhenTheProbeFailed()
+
 	private function makeMapper(string $platform, ?string $fail): MagicMapper {
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getDatabasePlatform')->willReturn(
 			$platform === 'pg' ? $this->createMock(PostgreSQLPlatform::class) : $this->createMock(MariaDBPlatform::class)
 		);
 		$db->method('getQueryBuilder')->willReturnCallback(fn () => $this->recordingBuilder());
+		$db->method('escapeLikeParameter')->willReturnCallback(static fn (string $value): string => addcslashes($value, '\\%_'));
 		$db->method('prepare')->willReturnCallback(
 			function (string $sql) use ($fail): IPreparedStatement {
 				$this->events[] = ['prepare' => $sql];
@@ -222,9 +267,7 @@ class MagicMapperCrossTableScanGoldenTest extends TestCase {
 		$reflection = new ReflectionClass(MagicMapper::class);
 		$mapper = $reflection->newInstanceWithoutConstructor();
 		foreach (['db' => $db, 'logger' => $logger, 'config' => $config, 'registerMapper' => $registers, 'schemaMapper' => $schemas] as $prop => $value) {
-			$property = $reflection->getProperty($prop);
-			$property->setAccessible(true);
-			$property->setValue($mapper, $value);
+			MagicMapperFields::set($prop, $mapper, $value);
 		}
 
 		return $mapper;

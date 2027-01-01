@@ -31,6 +31,21 @@ use OCP\EventDispatcher\IEventDispatcher;
  */
 final class TransitionDispatch {
 	/**
+	 * Reads an edges-mode lifecycle's transitions off the object's definition; without it such a
+	 * lifecycle offers and allows no move.
+	 *
+	 * @var LifecycleEdgeResolver|null
+	 */
+	public readonly ?LifecycleEdgeResolver $edgeResolver;
+
+	/**
+	 * Marks an edges-mode move its guard refuses the reader as blocked in the available actions.
+	 *
+	 * @var LifecycleEdgeVerdicts|null
+	 */
+	public readonly ?LifecycleEdgeVerdicts $edgeVerdicts;
+
+	/**
 	 * Bundle the services.
 	 *
 	 * @param IEventDispatcher                $eventDispatcher  Dispatches ObjectTransitionedEvent.
@@ -38,11 +53,16 @@ final class TransitionDispatch {
 	 *                                                          the request-scoped automatic-transition pass.
 	 * @param LifecycleActionProviderRegistry $providerRegistry Resolves a provider-mode annotation's
 	 *                                                          `provider` tag to the app service that answers available actions.
+	 * @param LifecycleEdges|null             $edges            The edges-mode resolver and verdicts; without it an
+	 *                                                          edges-mode lifecycle offers and allows no move.
 	 */
 	public function __construct(
 		public readonly IEventDispatcher $eventDispatcher,
 		public readonly LifecycleWriteBoundary $writeBoundary,
 		public readonly LifecycleActionProviderRegistry $providerRegistry,
+		?LifecycleEdges $edges=null,
 	) {
+		$this->edgeResolver = $edges?->resolver;
+		$this->edgeVerdicts = $edges?->verdicts;
 	}//end __construct()
 }//end class

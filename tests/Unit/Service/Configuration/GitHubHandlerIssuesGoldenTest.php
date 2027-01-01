@@ -24,12 +24,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use OCA\OpenRegister\Service\Configuration\AttributionFormatter;
 use OCA\OpenRegister\Service\Configuration\GitHubHandler;
+use OCA\OpenRegister\Service\Configuration\GitHubHandlerFactory;
+use OCA\OpenRegister\Service\Configuration\GitHubTokens;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueSelection;
@@ -37,11 +42,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueSelection;
 /**
  * Pins every request listIssues sends and the list it returns, for no label,
  * one label and an OR-merge over several labels, with and without a token.
- *
- * @covers \OCA\OpenRegister\Service\Configuration\GitHubHandler
- * @covers \OCA\OpenRegister\Service\Configuration\GitHubIssueQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueSelection
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\GitHubHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\GitHubIssueQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueSelection::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubHandlerFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubTokens::class)]
 class GitHubHandlerIssuesGoldenTest extends TestCase {
 
 	/**
@@ -89,13 +96,16 @@ class GitHubHandlerIssuesGoldenTest extends TestCase {
 		$appConfig->method('getValueString')->with('openregister', 'github_api_token', '')->willReturn($token);
 		$cacheFactory = $this->createMock(ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willReturn($this->createMock(ICache::class));
-		$handler = new GitHubHandler(
-			client: $client,
-			appConfig: $appConfig,
-			config: $this->createMock(IConfig::class),
+		$githubLogger = $this->createMock(LoggerInterface::class);
+		$handler = (new GitHubHandlerFactory(client: $client, logger: $githubLogger))->build(
+			tokens: new GitHubTokens(
+				client: $client,
+				appConfig: $appConfig,
+				config: $this->createMock(IConfig::class),
+				logger: $githubLogger
+			),
 			cacheFactory: $cacheFactory,
-			attributionFormatter: $this->createMock(AttributionFormatter::class),
-			logger: $this->createMock(LoggerInterface::class),
+			attributionFormatter: $this->createMock(AttributionFormatter::class)
 		);
 
 		return ['result' => $handler->listIssues(selection: new GitHubIssueSelection(...$args)), 'requests' => $requests];
@@ -123,14 +133,45 @@ class GitHubHandlerIssuesGoldenTest extends TestCase {
 	 * @param string $token The token.
 	 * @param array $args The arguments.
 	 *
-	 * @dataProvider cases
 	 *
 	 * @return void
 	 */
+	#[DataProvider('cases')]
 	public function testListIssuesMatchesTheRecording(string $token, array $args): void {
 		$actual = $this->listWith(token: $token, args: $args);
 		$golden = json_decode((string)file_get_contents(__DIR__ . '/fixtures/github-issues-golden.json'), true);
 
 		$this->assertSame($golden[$this->dataName()], $actual);
 	}//end testListIssuesMatchesTheRecording()
+	/**
+	 * A page that is not a JSON list of issues lists no issues, for one label and for each of two.
+	 *
+	 * @return void
+	 */
+	public function testAPageThatIsNotAListOfIssuesListsNone(): void {
+		$client = $this->createMock(IClient::class);
+		$client->expects($this->exactly(3))->method('request')->willReturnCallback(
+			function (): IResponse {
+				$response = $this->createMock(IResponse::class);
+				$response->method('getBody')->willReturn('"rate limited"');
+				return $response;
+			}
+		);
+		$cacheFactory = $this->createMock(ICacheFactory::class);
+		$cacheFactory->method('createDistributed')->willReturn($this->createMock(ICache::class));
+		$githubLogger = $this->createMock(LoggerInterface::class);
+		$handler = (new GitHubHandlerFactory(client: $client, logger: $githubLogger))->build(
+			tokens: new GitHubTokens(
+				client: $client,
+				appConfig: $this->createMock(IAppConfig::class),
+				config: $this->createMock(IConfig::class),
+				logger: $githubLogger
+			),
+			cacheFactory: $cacheFactory,
+			attributionFormatter: $this->createMock(AttributionFormatter::class)
+		);
+
+		$this->assertSame(['items' => []], $handler->listIssues(selection: new GitHubIssueSelection(owner: 'o', repo: 'r', labels: ['bug'])));
+		$this->assertSame(['items' => []], $handler->listIssues(selection: new GitHubIssueSelection(owner: 'o', repo: 'r', labels: ['bug', 'ux'])));
+	}//end testAPageThatIsNotAListOfIssuesListsNone()
 }//end class

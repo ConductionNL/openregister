@@ -27,14 +27,15 @@ use OCA\OpenRegister\Service\Rbac\DenyEnforcementMode;
 use OCA\OpenRegister\Service\Rbac\ObjectScopeResolver;
 use OCA\OpenRegister\Service\Rbac\RbacFallbacks;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\RbacFallbacks
- * @uses   \OCA\OpenRegister\Service\Rbac\DenyEnforcementMode
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\RbacFallbacks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEnforcementMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectScopeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class RbacFallbacksTest extends TestCase {
 
 	public function testTheObjectScopeFallbackIsAFreshResolver(): void {

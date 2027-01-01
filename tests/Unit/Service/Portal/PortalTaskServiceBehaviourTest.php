@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\Portal\PortalCompletion;
 use OCA\OpenRegister\Service\Portal\PortalSubject;
 use OCA\OpenRegister\Service\Portal\PortalTaskService;
 use OCA\OpenRegister\Service\Portal\PortalTaskSources;
+use OCA\OpenRegister\Service\Portal\TaskCompletionCommand;
 use OCA\OpenRegister\Service\Task\TaskAnswer;
 use OCA\OpenRegister\Service\Task\TaskAct;
 use OCA\OpenRegister\Service\Task\TaskInboxService;
@@ -90,7 +91,8 @@ class PortalTaskServiceBehaviourTest extends TestCase {
 		$this->service = new PortalTaskService(
 			sources: new PortalTaskSources(tasks: $this->tasks, mapper: $this->mapper, inbox: $inbox, temporal: $temporal),
 			files: $this->files,
-			logger: new NullLogger()
+			logger: new NullLogger(),
+			malwareCheck: new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck()
 		);
 	}//end setUp()
 
@@ -321,12 +323,14 @@ class PortalTaskServiceBehaviourTest extends TestCase {
 			);
 
 		$result = $this->service->complete(
-			subject: new PortalSubject(subjectRef: 'bsn-1'),
-			uuid: 't-1',
-			completion: new PortalCompletion(
-				comment: 'see attached',
-				files: [['name' => 'a.pdf', 'tmp_name' => $tmp], ['name' => 'b.pdf', 'content' => 'INLINE']],
-				outcome: '  '
+			command: new TaskCompletionCommand(
+				subject: new PortalSubject(subjectRef: 'bsn-1'),
+				uuid: 't-1',
+				completion: new PortalCompletion(
+					comment: 'see attached',
+					files: [['name' => 'a.pdf', 'tmp_name' => $tmp], ['name' => 'b.pdf', 'content' => 'INLINE']],
+					outcome: '  '
+				)
 			)
 		);
 		unlink($tmp);
@@ -348,11 +352,46 @@ class PortalTaskServiceBehaviourTest extends TestCase {
 		$this->expectException(TaskValidationException::class);
 		$this->expectExceptionMessage("File 'x.pdf' carries no content.");
 		$this->service->complete(
-			subject: new PortalSubject(subjectRef: 'bsn-1'),
-			uuid: 't-1',
-			completion: new PortalCompletion(files: [['name' => 'x.pdf', 'content' => 42]])
+			command: new TaskCompletionCommand(
+				subject: new PortalSubject(subjectRef: 'bsn-1'),
+				uuid: 't-1',
+				completion: new PortalCompletion(files: [['name' => 'x.pdf', 'content' => 42]])
+			)
 		);
 	}//end testCompleteRefusesAnUploadWithoutContent()
+
+	/**
+	 * Every upload is scanned before any is stored: an infected second file leaves the first unstored too (REQ-UMS-001).
+	 *
+	 * @return void
+	 */
+	public function testAnInfectedUploadStoresNothingAndCompletesNothing(): void {
+		$this->tasks->method('openFor')->willReturn($this->task(metadata: ['upload' => ['maxFiles' => 2]]));
+		$this->files->expects($this->never())->method('addFile');
+		$this->tasks->expects($this->never())->method('completeWithAnswer');
+		$check   = \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck::refusing('eicar.com');
+		$service = new PortalTaskService(
+			sources: new PortalTaskSources(tasks: $this->tasks, mapper: $this->mapper, inbox: new TaskInboxService(tasks: $this->mapper, logger: new NullLogger()), temporal: new TaskTemporalProjection()),
+			files: $this->files,
+			logger: new NullLogger(),
+			malwareCheck: $check
+		);
+
+		try {
+			$service->complete(
+				command: new TaskCompletionCommand(
+					subject: new PortalSubject(subjectRef: 'bsn-1'),
+					uuid: 't-1',
+					completion: new PortalCompletion(files: [['name' => 'a.pdf', 'content' => '%PDF'], ['name' => 'eicar.com', 'content' => 'X5O!P']])
+				)
+			);
+			self::fail('the infected upload was accepted');
+		} catch (\OCA\OpenRegister\Service\File\MalwareScanRefusal $refusal) {
+			$this->assertSame(422, $refusal->status);
+		}
+
+		$this->assertSame(['a.pdf', 'eicar.com'], $check->scanned);
+	}//end testAnInfectedUploadStoresNothingAndCompletesNothing()
 
 	/**
 	 * An unreadable temp file is refused by name, and nothing is recorded.
@@ -367,9 +406,11 @@ class PortalTaskServiceBehaviourTest extends TestCase {
 		set_error_handler(static fn (): bool => true, E_WARNING);
 		try {
 			$this->service->complete(
-				subject: new PortalSubject(subjectRef: 'bsn-1'),
-				uuid: 't-1',
-				completion: new PortalCompletion(files: [['name' => 'x.pdf', 'tmp_name' => '/nonexistent/dir/upload']])
+				command: new TaskCompletionCommand(
+					subject: new PortalSubject(subjectRef: 'bsn-1'),
+					uuid: 't-1',
+					completion: new PortalCompletion(files: [['name' => 'x.pdf', 'tmp_name' => '/nonexistent/dir/upload']])
+				)
 			);
 			$this->fail('An unreadable upload was accepted.');
 		} catch (TaskValidationException $refused) {
@@ -391,13 +432,14 @@ class PortalTaskServiceBehaviourTest extends TestCase {
 		$this->tasks->expects($this->once())->method('completeWithAnswer')->willReturn($task);
 
 		try {
-			$this->service->complete(subject: new PortalSubject(subjectRef: 'bsn-1'), uuid: 't-1', viaApp: 'other');
+			$this->service->complete(command: new TaskCompletionCommand(subject: new PortalSubject(subjectRef: 'bsn-1'), uuid: 't-1', viaApp: 'other'));
 			$this->fail('Another app completed the task.');
 		} catch (TaskCompleteViaAppException $refused) {
 			$this->assertStringContainsString('sign action of zaak', $refused->getMessage());
 		}
 
-		$this->assertSame($task, $this->service->complete(subject: new PortalSubject(subjectRef: 'bsn-1'), uuid: 't-1', viaApp: 'zaak'));
+		$command = new TaskCompletionCommand(subject: new PortalSubject(subjectRef: 'bsn-1'), uuid: 't-1', viaApp: 'zaak');
+		$this->assertSame($task, $this->service->complete(command: $command));
 	}//end testCompleteViaAdmitsOnlyTheNamedApp()
 
 	/**
@@ -413,7 +455,7 @@ class PortalTaskServiceBehaviourTest extends TestCase {
 		$this->tasks->expects($this->never())->method('completeWithAnswer');
 
 		$this->expectException(DoesNotExistException::class);
-		$this->service->complete(subject: new PortalSubject(subjectRef: 'bsn-1'), uuid: 't-1');
+		$this->service->complete(command: new TaskCompletionCommand(subject: new PortalSubject(subjectRef: 'bsn-1'), uuid: 't-1'));
 	}//end testCompleteRefusesAHeldBackTask()
 
 	/**
@@ -475,6 +517,22 @@ class PortalTaskServiceBehaviourTest extends TestCase {
 		$this->service->assertUploadConstraints(task: $task, files: [$pdf, $pdf, $pdf]);
 		$this->assertSame(0, $this->countOfRefusals($task, [$pdf, $pdf, $pdf]));
 	}//end testEachUploadConstraintRefusesNamingItself()
+
+	/**
+	 * A size limit that is not a number sets no limit, and a file set within
+	 * the count reaches the per-file checks.
+	 *
+	 * @return void
+	 */
+	public function testANonNumericSizeLimitSetsNoLimit(): void {
+		$big  = ['name' => 'big.pdf', 'type' => 'application/pdf', 'size' => PHP_INT_MAX];
+		$task = $this->task(metadata: ['upload' => ['maxFiles' => 2, 'maxSizeBytes' => 'ten']]);
+		$task->setObjectUuid('case-7');
+
+		$this->assertSame(0, $this->countOfRefusals($task, [$big, $big]));
+		$this->assertSame(1, $this->countOfRefusals($task, [$big, $big, $big]));
+		$this->assertSame(1, $this->countOfRefusals($task, [['name' => '', 'size' => 1]]));
+	}//end testANonNumericSizeLimitSetsNoLimit()
 
 	/**
 	 * How many refusals the constraints raise for the files (0 or 1).

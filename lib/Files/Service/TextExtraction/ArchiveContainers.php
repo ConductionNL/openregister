@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md
+ * @spec openspec/specs/text-extraction/spec.md
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ use ZipArchive;
  * The archive being read and the zips nested in it, opened from temporary
  * copies, so a member is read by the path the enumerator listed it under.
  *
- * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md
+ * @spec openspec/specs/text-extraction/spec.md
  */
 final class ArchiveContainers {
 
@@ -63,24 +63,13 @@ final class ArchiveContainers {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	public function openNested(string $path): void {
-		$source = $this->outer->getStream($path);
-		$copy   = tempnam(sys_get_temp_dir(), 'or-archive-');
-		if ($source === false || $copy === false) {
+		$copy = $this->copyMember(path: $path);
+		if ($copy === null) {
 			return;
 		}
-
-		$this->copies[] = $copy;
-		$target         = fopen($copy, 'w');
-		if ($target === false) {
-			return;
-		}
-
-		stream_copy_to_stream($source, $target);
-		fclose($source);
-		fclose($target);
 
 		$inner = new ZipArchive();
 		if ($inner->open($copy, ZipArchive::RDONLY) === true) {
@@ -89,13 +78,57 @@ final class ArchiveContainers {
 	}//end openNested()
 
 	/**
+	 * Copy a member of the outer archive to a temporary file that close() removes.
+	 *
+	 * @param string $path The member's listed path.
+	 *
+	 * @return string|null The copy's path, or null when the member cannot be copied.
+	 */
+	private function copyMember(string $path): ?string {
+		$source = $this->outer->getStream($path);
+		if ($source === false) {
+			return null;
+		}
+
+		$copy = $this->streamToTemporaryFile(source: $source);
+		fclose($source);
+
+		return $copy;
+	}//end copyMember()
+
+	/**
+	 * Write an open stream to a new temporary file that close() removes.
+	 *
+	 * @param resource $source The open stream; the caller closes it.
+	 *
+	 * @return string|null The file's path, or null when it cannot be created or opened.
+	 */
+	private function streamToTemporaryFile($source): ?string {
+		$copy = tempnam(sys_get_temp_dir(), 'or-archive-');
+		if ($copy === false) {
+			return null;
+		}
+
+		$this->copies[] = $copy;
+		$target         = fopen($copy, 'w');
+		if ($target === false) {
+			return null;
+		}
+
+		stream_copy_to_stream($source, $target);
+		fclose($target);
+
+		return $copy;
+	}//end streamToTemporaryFile()
+
+	/**
 	 * The bytes of a listed member.
 	 *
 	 * @param string $path The member's listed path.
 	 *
 	 * @return string|null The bytes, or null when the member cannot be read.
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	public function read(string $path): ?string {
 		if ($this->outer->locateName($path) !== false) {
@@ -116,7 +149,7 @@ final class ArchiveContainers {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	public function close(): void {
 		foreach ($this->nested as $inner) {

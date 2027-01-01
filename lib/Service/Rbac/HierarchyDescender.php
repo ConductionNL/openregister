@@ -45,7 +45,6 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -53,26 +52,11 @@ use Throwable;
 /**
  * Finds the hierarchical schemas, and reads one level of children at a time.
  *
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) One class answers the
- * declaration, the descent and the ascent of a hierarchy over the same memoised
- * tables, and each question is a short method; splitting them would put the
- * memo in two places, which is how a stale answer reaches an authorization verdict.
  *
  * @spec openspec/specs/rbac-scopes/spec.md
  */
 class HierarchyDescender {
 	use MagicColumnNameTrait;
-
-	/**
-	 * How many parent uuids may go into one level's `IN (...)`.
-	 *
-	 * A grant set is small, but a level of a wide tree is not, and some
-	 * backends refuse a very long IN list outright. The level is read in
-	 * chunks so a wide tree answers rather than erroring.
-	 *
-	 * @var integer
-	 */
-	private const CHUNK = 500;
 
 	/**
 	 * Resolved declarations, for the lifetime of ONE request.
@@ -85,20 +69,14 @@ class HierarchyDescender {
 	 */
 	private ?array $memoised = null;
 
-	/**
-	 * Column names per table, for the lifetime of one request.
-	 *
-	 * @var array<string, string[]>
-	 */
-	private array $columns = [];
+
 
 	/**
-	 * Every table on the instance with its columns, for the lifetime of one
-	 * request, or null before it has been read.
+	 * Reads the children of a level and the table catalogue.
 	 *
-	 * @var array<string, string[]>|null
+	 * @var HierarchyTableReader
 	 */
-	private ?array $tables = null;
+	private ?HierarchyTableReader $tableReader = null;
 
 	/**
 	 * Constructor.
@@ -117,6 +95,19 @@ class HierarchyDescender {
 	}//end __construct()
 
 	/**
+	 * The reader of children and of the table catalogue, built on first use.
+	 *
+	 * @return HierarchyTableReader The reader.
+	 */
+	private function tableReader(): HierarchyTableReader {
+		if ($this->tableReader === null) {
+			$this->tableReader = new HierarchyTableReader(db: $this->db, logger: $this->logger);
+		}
+
+		return $this->tableReader;
+	}//end tableReader()
+
+	/**
 	 * Every (table, parent column) pair a hierarchy is declared over.
 	 *
 	 * @return array<int, array{table: string, parentColumn: string, maxDepth: int, verbs: string[], schemaId: int}>
@@ -129,26 +120,45 @@ class HierarchyDescender {
 			return $this->memoised;
 		}
 
-		$reader = new HierarchyGrantExpander(descender: $this, logger: $this->logger);
-		$resolved = [];
-
 		// `_rbac: false`: this reads the SCHEMA definitions to find out how
 		// authorization works, and running it through the authorization it is
 		// about is how a resolver ends up depending on itself.
-		$schemas = $this->schemaMapper->findAll(_rbac: false, _multitenancy: false);
-		$registers = $this->registerMapper->findAll(_rbac: false, _multitenancy: false);
+		$declarations = $this->declarationsOf(schemas: $this->schemaMapper->findAll(_rbac: false, _multitenancy: false));
+		$registers = $this->registerMapper->findAll(_multitenancy: false);
 
-		foreach ($schemas as $schema) {
-			$resolved = array_merge(
-				$resolved,
-				$this->tablesFor(declaration: $this->declarationOf(reader: $reader, schema: $schema), registers: $registers)
-			);
+		// One catalogue read for every (register, schema) pair below, instead of one
+		// query per pair: on an instance with many registers that is thousands (#19943).
+		$this->tableReader()->primeColumns(columns: array_column($declarations, 'parentColumn'));
+
+		$resolved = [];
+		foreach ($declarations as $declaration) {
+			$resolved = array_merge($resolved, $this->tablesFor(declaration: $declaration, registers: $registers));
 		}
 
 		$this->memoised = $resolved;
 
 		return $resolved;
 	}//end hierarchicalTables()
+
+	/**
+	 * The hierarchy declarations of the schemas that have one.
+	 *
+	 * @param iterable<object> $schemas The schemas.
+	 *
+	 * @return array<int, array> One declaration per hierarchical schema.
+	 */
+	private function declarationsOf(iterable $schemas): array {
+		$reader = new HierarchyGrantExpander(descender: $this, logger: $this->logger);
+		$declarations = [];
+		foreach ($schemas as $schema) {
+			$declaration = $this->declarationOf(reader: $reader, schema: $schema);
+			if ($declaration !== null) {
+				$declarations[] = $declaration;
+			}
+		}
+
+		return $declarations;
+	}//end declarationsOf()
 
 	/**
 	 * One schema's hierarchy declaration, with its schema id and parent column, or null.
@@ -219,7 +229,7 @@ class HierarchyDescender {
 			// being asked to say, and says it from the storage rather than
 			// from bookkeeping beside it.
 		$table = self::tableNameOf(register: $register, schemaId: $declaration['schemaId']);
-		if ($this->tableHasColumn(table: $table, column: $declaration['parentColumn']) === false) {
+		if ($this->tableReader()->tableHasColumn(table: $table, column: $declaration['parentColumn']) === false) {
 			$this->warnMissingParentColumn(register: $register, declaration: $declaration);
 			return null;
 		}
@@ -291,144 +301,8 @@ class HierarchyDescender {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function childrenOf(HierarchyLevel $level, array $parentUuids): array {
-		return $this->readChildren(
-			read: new ChildrenRead(table: $level->table, parentColumn: $level->parentColumn, limit: $level->limit),
-			parentUuids: $parentUuids
-		);
+		return $this->tableReader()->childrenOf(level: $level, parentUuids: $parentUuids);
 	}//end childrenOf()
-
-	/**
-	 * Read the children of the given parents chunk by chunk, until the read's limit is met.
-	 *
-	 * @param ChildrenRead $read        The table, the parent column and the limit; collects the children.
-	 * @param string[]     $parentUuids The parents to read children of.
-	 *
-	 * @return array<string, string> Child UUID => parent UUID.
-	 */
-	private function readChildren(ChildrenRead $read, array $parentUuids): array {
-		if ($this->nothingToRead(parentUuids: $parentUuids, limit: $read->limit) === true) {
-			return [];
-		}
-
-		foreach (array_chunk($parentUuids, self::CHUNK) as $chunk) {
-			$read->children = array_replace($read->children, $this->childrenInChunk(read: $read, parents: $chunk));
-
-			if ($read->limitMet() === true) {
-				break;
-			}
-		}
-
-		return $read->children;
-	}//end readChildren()
-
-	/**
-	 * Whether a children read can be answered without a query: no parents, or a limit below one.
-	 *
-	 * @param array        $parentUuids The parents.
-	 * @param integer|null $limit       The limit, or null for none.
-	 *
-	 * @return bool True when the answer is no children.
-	 */
-	private function nothingToRead(array $parentUuids, int|null $limit): bool {
-		return (empty($parentUuids) === true || ($limit !== null && $limit < 1));
-	}//end nothingToRead()
-
-	/**
-	 * The children of one chunk of parents, as child uuid => parent uuid.
-	 *
-	 * @param ChildrenRead $read    The table, the parent column, and how many rows the read still takes.
-	 * @param string[]     $parents The parents of this chunk.
-	 *
-	 * @return array<string, string> Child UUID => parent UUID.
-	 */
-	private function childrenInChunk(ChildrenRead $read, array $parents): array {
-		$result = $this->childrenQuery(read: $read, parents: $parents)->executeQuery();
-		$children = $this->childrenFromRows(rows: $result->fetchAll(), parentColumn: $read->parentColumn);
-
-		$result->closeCursor();
-
-		return $children;
-	}//end childrenInChunk()
-
-	/**
-	 * The query for one chunk's children, bounded when the read has a remaining budget.
-	 *
-	 * A bounded read also leaves out a row that names itself as its parent, so a
-	 * self-loop cannot spend the budget.
-	 *
-	 * @param ChildrenRead       $read    The table, the parent column and the remaining budget.
-	 * @param array<int, string> $parents The parent uuids of this chunk.
-	 *
-	 * @return IQueryBuilder The query.
-	 */
-	private function childrenQuery(ChildrenRead $read, array $parents): IQueryBuilder {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('_uuid', $read->parentColumn)
-			->from($read->table)
-			->where(
-				$qb->expr()->in(
-					$read->parentColumn,
-					$qb->createNamedParameter($parents, IQueryBuilder::PARAM_STR_ARRAY)
-				)
-			);
-		self::boundByBudget(qb: $qb, read: $read);
-
-		return $qb;
-	}//end childrenQuery()
-
-	/**
-	 * Bound a children query by the read's remaining budget, leaving out self-parented rows; unbounded reads are left alone.
-	 *
-	 * @param IQueryBuilder $qb   The children query.
-	 * @param ChildrenRead  $read The read, for its budget and parent column.
-	 *
-	 * @return void
-	 */
-	private static function boundByBudget(IQueryBuilder $qb, ChildrenRead $read): void {
-		$limit = $read->remaining();
-		if ($limit !== null) {
-			$qb->andWhere($qb->expr()->neq('_uuid', $read->parentColumn));
-			$qb->setMaxResults($limit);
-		}
-	}//end boundByBudget()
-
-	/**
-	 * Child uuid => parent uuid from fetched rows, dropping blanks and self-parents.
-	 *
-	 * @param array<int, array<string, mixed>> $rows         The rows.
-	 * @param string                           $parentColumn The parent column.
-	 *
-	 * @return array<string, string> Child uuid => parent uuid.
-	 */
-	private function childrenFromRows(array $rows, string $parentColumn): array {
-		$children = [];
-		foreach ($rows as $row) {
-			$childUuid = (string)($row['_uuid'] ?? '');
-			$parentUuid = (string)($row[$parentColumn] ?? '');
-			if ($this->isChildRow(childUuid: $childUuid, parentUuid: $parentUuid) === false) {
-				// A row naming ITSELF as its parent is the shortest cycle
-				// there is, and it is the one an import writes. Dropping it
-				// here means the expander never has to treat it specially.
-				continue;
-			}
-
-			$children[$childUuid] = $parentUuid;
-		}
-
-		return $children;
-	}//end childrenFromRows()
-
-	/**
-	 * Whether a row names a child and a different parent.
-	 *
-	 * @param string $childUuid  The child's uuid.
-	 * @param string $parentUuid The parent's uuid.
-	 *
-	 * @return bool True when both are set and differ.
-	 */
-	private function isChildRow(string $childUuid, string $parentUuid): bool {
-		return ($childUuid !== '' && $parentUuid !== '' && $childUuid !== $parentUuid);
-	}//end isChildRow()
 
 	/**
 	 * The ancestors of one object, nearest first.
@@ -599,7 +473,7 @@ class HierarchyDescender {
 	 */
 	public function forget(): void {
 		$this->memoised = null;
-		$this->columns = [];
+		$this->tableReader()->forgetColumns();
 	}//end forget()
 
 	/**
@@ -651,85 +525,4 @@ class HierarchyDescender {
 		return $entry;
 	}//end schemaIdOf()
 
-	/**
-	 * Whether a table carries a column.
-	 *
-	 * @param string $table The table, without the instance prefix.
-	 * @param string $column The column.
-	 *
-	 * @return bool True when the column is there.
-	 */
-	private function tableHasColumn(string $table, string $column): bool {
-		if (array_key_exists($table, $this->columns) === false) {
-			$this->columns[$table] = [];
-			foreach ($this->everyTable() as $name => $columns) {
-				// 🔴 NOT `IDBConnection::getPrefix()`. OCP exposes no such
-				// method: calling it is a runtime Error, and because the catch
-				// in everyTable() takes every Throwable, this whole lookup
-				// answered "the table carries no columns" on every call. A
-				// hierarchy grant then silently stopped descending, with a
-				// warning in the log and nothing on screen. The prefix is
-				// discovered from the schema instead, by matching the table's
-				// own name.
-				if ($name !== $table && str_ends_with($name, '_' . $table) === false) {
-					continue;
-				}
-
-				$this->columns[$table] = $columns;
-				break;
-			}
-		}
-
-		return in_array(strtolower($column), $this->columns[$table], true);
-	}//end tableHasColumn()
-
-	/**
-	 * Every table on the instance, with its column names, read ONCE.
-	 *
-	 * `IDBConnection::createSchema()` introspects the whole database, which on
-	 * an instance carrying a magic table per register-and-schema pair is
-	 * hundreds of tables. Calling it per candidate table, as this class did
-	 * while the register list was pre-filtering the candidates down to one or
-	 * two, is affordable only for as long as that pre-filter holds — and the
-	 * pre-filter was the bug. One call per request is what makes asking the
-	 * database directly cheap enough to be the authority.
-	 *
-	 * @return array<string, string[]> Table name => lower-cased column names.
-	 */
-	private function everyTable(): array {
-		if ($this->tables !== null) {
-			return $this->tables;
-		}
-
-		try {
-			$this->tables = $this->readTables();
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[HierarchyDescender] Could not read the instance\'s tables; nothing is inherited this request',
-				context: self::failureContext(where: [], error: $e)
-			);
-			$this->tables = [];
-		}
-
-		return $this->tables;
-	}//end everyTable()
-
-	/**
-	 * Every table on the instance with its lower-cased column names, from one schema introspection.
-	 *
-	 * @return array<string, string[]> Table name => lower-cased column names.
-	 *
-	 * @throws Throwable When the database cannot be introspected.
-	 */
-	private function readTables(): array {
-		$tables = [];
-		foreach ($this->db->createSchema()->getTables() as $candidate) {
-			$tables[(string)$candidate->getName()] = array_map(
-				static fn (object $c): string => strtolower((string)$c->getName()),
-				$candidate->getColumns()
-			);
-		}
-
-		return $tables;
-	}//end readTables()
 }//end class

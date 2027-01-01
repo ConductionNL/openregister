@@ -9,7 +9,7 @@
  * constant locations changed; every check runs where and when it did.
  *
  * Each class now has an interface next to it; those callers type against it
- * or read constants from it, and ContractBindings aliases it to the class, so
+ * or read constants from it, and ComplianceServiceBindings aliases it to the class, so
  * the container hands out the same shared instance as before. A missing alias is a runtime 500 that no
  * other unit test sees, so this test pins the binding as well as the
  * implementation and the callers.
@@ -31,23 +31,22 @@ use OCA\OpenRegister\Service\Authorization\DeclaredGroupInventoryInterface;
 use OCA\OpenRegister\Service\Authorization\DeclaredGroupInventoryService;
 use OCA\OpenRegister\Service\Capability\ToolReachLevels;
 use OCA\OpenRegister\Service\Capability\ToolReachResolver;
-use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\ComplianceServiceBindings;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\Federation\ShareGrantor;
 use OCA\OpenRegister\Service\Federation\ShareGrantorInterface;
 use OCA\OpenRegister\Service\Rbac\MatrixRowKeys;
 use OCA\OpenRegister\Service\Rbac\MatrixRowWhere;
-use OCA\OpenRegister\Service\TenantKeyRotationInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenantKeyRotationInterface;
 use OCA\OpenRegister\Service\TenantKeyService;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class C09AccessInterfaceBindingsTest extends TestCase {
 
 	/**
@@ -66,7 +65,7 @@ final class C09AccessInterfaceBindingsTest extends TestCase {
 		DeclaredGroupInventoryService::class => [DeclaredGroupInventoryInterface::class, CoreServiceBindings::class],
 		MatrixRowWhere::class => [MatrixRowKeys::class, CoreServiceBindings::class],
 		ShareGrantor::class => [ShareGrantorInterface::class, CoreServiceBindings::class],
-		TenantKeyService::class => [TenantKeyRotationInterface::class, ContractBindings::class],
+		TenantKeyService::class => [TenantKeyRotationInterface::class, ComplianceServiceBindings::class],
 		ToolReachResolver::class => [ToolReachLevels::class, IntegrationWiring::class],
 	];
 
@@ -76,13 +75,13 @@ final class C09AccessInterfaceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testMovedConstantsKeepTheirValues(): void {
-		$this->assertSame(expected: 'crossOrganisation', actual: MatrixRowWhere::CROSS_ORGANISATION_KEY);
-		$this->assertSame(expected: 'reach', actual: ToolReachResolver::REACH_KEY);
-		$this->assertSame(expected: ['self', 'user', 'instance', 'external'], actual: ToolReachResolver::ORDER);
-		$this->assertSame(expected: 'self', actual: ToolReachResolver::REACH_SELF);
-		$this->assertSame(expected: 'user', actual: ToolReachResolver::REACH_USER);
-		$this->assertSame(expected: 'instance', actual: ToolReachResolver::REACH_INSTANCE);
-		$this->assertSame(expected: 'external', actual: ToolReachResolver::REACH_EXTERNAL);
+		$this->assertSame('crossOrganisation', MatrixRowWhere::CROSS_ORGANISATION_KEY);
+		$this->assertSame('reach', ToolReachResolver::REACH_KEY);
+		$this->assertSame(['self', 'user', 'instance', 'external'], ToolReachResolver::ORDER);
+		$this->assertSame('self', ToolReachResolver::REACH_SELF);
+		$this->assertSame('user', ToolReachResolver::REACH_USER);
+		$this->assertSame('instance', ToolReachResolver::REACH_INSTANCE);
+		$this->assertSame('external', ToolReachResolver::REACH_EXTERNAL);
 	}//end testMovedConstantsKeepTheirValues()
 
 	/**
@@ -109,9 +108,9 @@ final class C09AccessInterfaceBindingsTest extends TestCase {
 	#[DataProvider('classes')]
 	public function testTheClassImplementsItsInterface(string $class): void {
 		[$contract, $registrar] = self::CLASSES[$class];
-		$this->assertTrue(condition: interface_exists($contract), message: $contract . ' exists');
-		$this->assertContains(needle: $contract, haystack: class_implements($class), message: $class . ' implements ' . $contract);
-		$this->assertSame(expected: explode('\\', $class)[2], actual: explode('\\', $registrar)[2], message: 'Bound in its own component');
+		$this->assertTrue(interface_exists($contract), $contract . ' exists');
+		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
+		$this->assertSame(explode('\\', $class)[2], explode('\\', $registrar)[2], 'Bound in its own component');
 	}//end testTheClassImplementsItsInterface()
 
 	/**
@@ -124,9 +123,9 @@ final class C09AccessInterfaceBindingsTest extends TestCase {
 	#[DataProvider('classes')]
 	public function testTheInterfaceIsBound(string $class): void {
 		[$contract, $registrar] = self::CLASSES[$class];
-		$bindings = constant($registrar . '::BINDINGS');
-		$this->assertArrayHasKey(key: $contract, array: $bindings);
-		$this->assertSame(expected: $class, actual: $bindings[$contract]);
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
+		$this->assertArrayHasKey($contract, $bindings);
+		$this->assertSame($class, $bindings[$contract]);
 	}//end testTheInterfaceIsBound()
 
 	/**
@@ -145,7 +144,7 @@ final class C09AccessInterfaceBindingsTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: [], actual: $naming, message: 'Type against ' . self::CLASSES[$class][0] . ' instead.');
+		$this->assertSame([], $naming, 'Type against ' . self::CLASSES[$class][0] . ' instead.');
 	}//end testNoOutsideFileNamesTheClass()
 
 	/**

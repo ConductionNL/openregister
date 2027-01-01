@@ -30,23 +30,26 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+ * @spec openspec/specs/public-access-links/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Sharing;
 
+use Closure;
 use OCA\OpenRegister\Db\AccessLink;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkMintGuardInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\ViewInterface;
 use Throwable;
 
 /**
  * The mint-time authorization check.
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
+ * @spec openspec/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
  */
 class AccessLinkMintGuard implements AccessLinkMintGuardInterface {
 
@@ -82,10 +85,13 @@ class AccessLinkMintGuard implements AccessLinkMintGuardInterface {
 	 *
 	 * @return bool True when the caller may mint a link over it.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
 	 */
+	#[\Override]
 	public function mayMint(string $subjectType, string $subjectId): bool {
-		if (trim($subjectId) === '') {
+		// A draft preview link is minted only through the draft's own preview
+		// route, which asks who may see the draft; this general route refuses it.
+		if (trim($subjectId) === '' || $subjectType === AccessLink::SUBJECT_OBJECT_DRAFT) {
 			return false;
 		}
 
@@ -108,7 +114,7 @@ class AccessLinkMintGuard implements AccessLinkMintGuardInterface {
 	 *
 	 * @return bool True when the object answers this caller and is not in the trash.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
 	 */
 	private function mayReadObject(string $uuid): bool {
 		try {
@@ -136,7 +142,7 @@ class AccessLinkMintGuard implements AccessLinkMintGuardInterface {
 	 *
 	 * @return bool True when the view answers this caller.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
 	 */
 	private function mayPublishView(string $viewId): bool {
 		// ASK THE VIEW, NOT A SEARCH THAT MENTIONS IT.
@@ -164,8 +170,46 @@ class AccessLinkMintGuard implements AccessLinkMintGuardInterface {
 			return false;
 		}
 
+		// THE VIEW MUST REACH THE CALLER, AS IT MUST TO BE READ. Resolving it
+		// under RBAC and multitenancy keeps other organisations out, but inside
+		// one organisation a private view of somebody else still resolved, so a
+		// caller who is answered 404 on the view itself could publish it and
+		// list its links. The views endpoint's own rule decides: owned, shared
+		// with one of the caller's groups, public, or an administrator.
+		if ($this->viewReaches(view: $view) === false) {
+			return false;
+		}
+
 		return $this->mayReadEverythingTheViewNames(viewQuery: $view->getQuery());
 	}//end mayPublishView()
+
+	/**
+	 * Whether the view reaches the caller under the views endpoint's read rule.
+	 *
+	 * A failed check is a refusal. Without a reach check (a construction that
+	 * does not pass one) the resolved view stands, as before.
+	 *
+	 * @param ViewInterface $view The resolved view.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-whoever-may-publish-a-subject-sees-and-revokes-every-link-on-it-req-abl-005
+	 */
+	private function viewReaches(ViewInterface $view): bool {
+		$reach = $this->viewReaders->reach;
+		if ($reach === null) {
+			return true;
+		}
+
+		try {
+			$uid = $reach->currentUid();
+
+			return $uid !== '' && $reach->reaches(view: $view->jsonSerialize(), reach: $reach->reachOf(userId: $uid));
+		} catch (Throwable $failed) {
+			unset($failed);
+			return false;
+		}
+	}//end viewReaches()
 
 	/**
 	 * Whether the caller may read every register and schema the view's query names.
@@ -189,37 +233,40 @@ class AccessLinkMintGuard implements AccessLinkMintGuardInterface {
 	 *
 	 * @return bool True when every register and schema it names answers this caller.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
 	 */
 	private function mayReadEverythingTheViewNames(?array $viewQuery): bool {
 		if ($viewQuery === null) {
 			return true;
 		}
 
-		$registers = ($viewQuery['registers'] ?? []);
-		if (is_array($registers) === true) {
-			foreach ($registers as $registerId) {
-				try {
-					$this->viewReaders->catalog->registers()->find($registerId);
-				} catch (Throwable $denied) {
-					unset($denied);
-					return false;
-				}
-			}
+		$catalog = $this->viewReaders->catalog;
+		return $this->readsEach(ids: ($viewQuery['registers'] ?? []), find: static fn (mixed $id): mixed => $catalog->registers()->find($id)) === true
+			&& $this->readsEach(ids: ($viewQuery['schemas'] ?? []), find: static fn (mixed $id): mixed => $catalog->schemas()->find($id)) === true;
+	}//end mayReadEverythingTheViewNames()
+
+	/**
+	 * Whether every id in a list can be looked up by this caller.
+	 *
+	 * @param mixed   $ids  The ids, ignored when not a list.
+	 * @param Closure $find Looks one id up; throws when this caller may not read it.
+	 *
+	 * @return bool True when every lookup succeeds.
+	 */
+	private function readsEach(mixed $ids, Closure $find): bool {
+		if (is_array($ids) === false) {
+			return true;
 		}
 
-		$schemas = ($viewQuery['schemas'] ?? []);
-		if (is_array($schemas) === true) {
-			foreach ($schemas as $schemaId) {
-				try {
-					$this->viewReaders->catalog->schemas()->find($schemaId);
-				} catch (Throwable $denied) {
-					unset($denied);
-					return false;
-				}
+		foreach ($ids as $id) {
+			try {
+				$find($id);
+			} catch (Throwable $denied) {
+				unset($denied);
+				return false;
 			}
 		}
 
 		return true;
-	}//end mayReadEverythingTheViewNames()
+	}//end readsEach()
 }//end class

@@ -33,6 +33,7 @@ use JsonSerializable;
 use OCA\OpenRegister\Db\FederatedShare\FederatedShareFieldTypes;
 use OCA\OpenRegister\Kernel\Contracts\Core\FederatedShareInterface;
 use OCP\AppFramework\Db\Entity;
+use Symfony\Component\Uid\Uuid;
 
 /**
  * FederatedShare entity class.
@@ -71,6 +72,13 @@ use OCP\AppFramework\Db\Entity;
  * @method void setUpdated(?DateTime $updated)
  * @method DateTime|null getExpiresAt()
  * @method void setExpiresAt(?DateTime $expiresAt)
+ * @method array|null getCrosses()
+ * @method void setCrosses(?array $crosses)
+ * @method array|null getFields()
+ * @method void setFields(?array $fields)
+ *
+ * @SuppressWarnings(PHPMD.TooManyFields) One property per column of
+ * `openregister_federated_shares`; Nextcloud's Entity maps each column to one property.
  */
 class FederatedShare extends Entity implements JsonSerializable, FederatedShareInterface {
 	use JsonFieldsTrait;
@@ -204,19 +212,66 @@ class FederatedShare extends Entity implements JsonSerializable, FederatedShareI
 	protected ?DateTime $expiresAt = null;
 
 	/**
+	 * What crosses to the recipient: a subset of `data`, `files`, `timeline`.
+	 * Null on a share made before the declaration existed, which serves the
+	 * narrowest (see ShareCrosses).
+	 *
+	 * @var array|null
+	 */
+	protected ?array $crosses = null;
+
+	/**
+	 * The object properties a share serves, or null for every property.
+	 * Only a read-only share may name them (see ShareFields).
+	 *
+	 * @var array|null
+	 */
+	protected ?array $fields = null;
+
+	/**
 	 * Constructor: registers field types.
 	 */
 	public function __construct() {
-		foreach (FederatedShareFieldTypes::TYPES as $fieldName => $type) {
+		foreach (FederatedShareFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()
+
+	/**
+	 * Stamp a share about to be inserted: a new v4 uuid when it has none, and created and updated now.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v4 is the standard Symfony UID pattern.
+	 *
+	 * @spec exclude row bookkeeping the mapper did inline, not a capability of its own
+	 */
+	public function stampCreated(): void {
+		if (empty($this->getUuid()) === true) {
+			$this->setUuid((string)Uuid::v4());
+		}
+
+		$this->setCreated(new DateTime());
+		$this->stampUpdated();
+	}//end stampCreated()
+
+	/**
+	 * Stamp a share about to be written: updated now.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude row bookkeeping the mapper did inline, not a capability of its own
+	 */
+	public function stampUpdated(): void {
+		$this->setUpdated(new DateTime());
+	}//end stampUpdated()
 
 	/**
 	 * Serialize the entity to a JSON-ready array.
 	 *
 	 * @return array<string, mixed> The serialized share.
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		// Every stored field except the owner, in registration order.
 		$names = array_diff(array_keys($this->getFieldTypes()), ['owner']);

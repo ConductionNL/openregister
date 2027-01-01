@@ -22,9 +22,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Import;
 
+use OCA\OpenRegister\Support\NumericValue;
+
 /**
  * Converts the cells of a Baserow export: link ids as strings, select option
- * ids as their labels, decimals as numbers.
+ * ids as their labels, decimals as numbers, files as attachments.
  *
  * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
  */
@@ -51,6 +53,11 @@ final class BaserowCells {
 			'multiple_select' => array_map(fn (mixed $id): ?string => $this->optionLabel(optionId: $id, field: $field), (array) $raw),
 			'number' => $this->number(raw: $raw),
 			'rating' => (int) $raw,
+			// The export zip holds each file under its stored `name`; `visible_name` is what people saw.
+			'file' => BaseAttachments::fromCell(
+				raw: $raw,
+				keys: ['name' => 'visible_name', 'size' => 'size', 'mime' => 'mime_type', 'url' => 'url', 'entry' => 'name']
+			),
 			default => $raw,
 		};
 	}//end value()
@@ -63,15 +70,14 @@ final class BaserowCells {
 	 *
 	 * @return string|null The label, or the id itself when the field lists no such option.
 	 */
-	private function optionLabel(mixed $optionId, array $field): ?string {
+	private function optionLabel(mixed $optionId, array $field): string|null {
+		if (is_scalar($optionId) === false) {
+			return null;
+		}
 		foreach (($field['select_options'] ?? []) as $option) {
 			if (is_array($option) === true && (string) ($option['id'] ?? '') === (string) $optionId) {
 				return (string) ($option['value'] ?? '');
 			}
-		}
-
-		if (is_scalar($optionId) === false) {
-			return null;
 		}
 
 		return (string) $optionId;
@@ -104,6 +110,6 @@ final class BaserowCells {
 			return $raw;
 		}
 
-		return ($raw + 0);
+		return NumericValue::of(value: $raw);
 	}//end number()
 }//end class

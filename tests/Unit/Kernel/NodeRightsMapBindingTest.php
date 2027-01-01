@@ -24,9 +24,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Kernel;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\NodeRightsMapInterface;
-use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\ProcessesServiceBindings;
 use OCA\OpenRegister\Service\Flow\FlowNodeRightsGuard;
-use OCA\OpenRegister\Service\Flow\FlowNodeRightsGuardInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowNodeRightsGuardInterface;
 use OCA\OpenRegister\Service\Flow\FlowWiring;
 use OCA\OpenRegister\Service\Flow\IFlowNodeRequiresRight;
 use PHPUnit\Framework\TestCase;
@@ -37,8 +37,8 @@ use PHPUnit\Framework\TestCase;
 final class NodeRightsMapBindingTest extends TestCase {
 
 	public function testThePortAndTheGuardInterfaceResolveToTheSameGuard(): void {
-		$this->assertSame(FlowNodeRightsGuard::class, FlowWiring::BINDINGS[NodeRightsMapInterface::class] ?? null);
-		$this->assertSame(FlowNodeRightsGuard::class, ContractBindings::BINDINGS[FlowNodeRightsGuardInterface::class] ?? null);
+		$this->assertSame(FlowNodeRightsGuard::class, FlowWiring::bindings()[NodeRightsMapInterface::class] ?? null);
+		$this->assertSame(FlowNodeRightsGuard::class, ProcessesServiceBindings::BINDINGS[FlowNodeRightsGuardInterface::class] ?? null);
 	}
 
 	public function testTheGuardInterfaceIsThePort(): void {

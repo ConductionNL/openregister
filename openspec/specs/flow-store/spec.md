@@ -18,6 +18,7 @@ triggerRegister/triggerSchema), nodes and edges.
 - **GIVEN** OpenRegister is installed or upgraded
 - **WHEN** the repair steps run
 - **THEN** a `flows` register and a `flow` schema exist
+- @e2e exclude an install-time repair step with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Repair\FlowStoreShippedTest::testTheFlowStoreExistsAfterInstall
 
 #### Scenario: A flow authored in the store runs
 
@@ -25,6 +26,5 @@ triggerRegister/triggerSchema), nodes and edges.
 - **WHEN** it is run through the flow engine
 - **THEN** it executes and returns its result
 
-@e2e exclude covered by tests/e2e/api-direct/flow-engine.spec.ts (creates a flow
 in the store via the API and runs it through /api/flow-runs/test); the repair
 step itself is live-verified on 8080

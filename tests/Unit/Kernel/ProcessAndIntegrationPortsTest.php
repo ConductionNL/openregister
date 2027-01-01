@@ -30,6 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\UserCalendarEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\TaskGaugeInterface;
 use OCA\OpenRegister\Service\CalendarEventService;
 use OCA\OpenRegister\Service\Flow\FlowWiring;
+use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\Task\TaskMetricsProvider;
 use OCA\OpenRegister\Service\Task\TaskMetricsProviderInterface;
 use OCA\OpenRegister\Twig\MappingTwigInstaller;
@@ -52,13 +53,13 @@ final class ProcessAndIntegrationPortsTest extends TestCase {
 	public function testTheCalendarEventServiceListsTheUserEvents(): void {
 		$this->assertTrue(is_subclass_of(CalendarEventService::class, UserCalendarEventsInterface::class));
 		$this->assertSame(['getAllUserEvents'], get_class_methods(UserCalendarEventsInterface::class));
-		$this->assertSame(CalendarEventService::class, FlowWiring::BINDINGS[UserCalendarEventsInterface::class]);
+		$this->assertSame(CalendarEventService::class, IntegrationWiring::bindings()[UserCalendarEventsInterface::class]);
 	}
 
 	public function testTheTaskMetricsProviderIsTheTaskGauge(): void {
 		$this->assertTrue(is_subclass_of(TaskGaugeInterface::class, IMetricsProvider::class));
 		$this->assertTrue(is_subclass_of(TaskMetricsProviderInterface::class, TaskGaugeInterface::class));
 		$this->assertTrue(is_subclass_of(TaskMetricsProvider::class, TaskGaugeInterface::class));
-		$this->assertSame(TaskMetricsProvider::class, FlowWiring::BINDINGS[TaskGaugeInterface::class]);
+		$this->assertSame(TaskMetricsProvider::class, FlowWiring::bindings()[TaskGaugeInterface::class]);
 	}
 }//end class

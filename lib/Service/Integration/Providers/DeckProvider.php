@@ -43,7 +43,6 @@ use OCA\OpenRegister\Service\CardDraft;
 use OCA\OpenRegister\Service\DeckLinkService;
 use OCA\OpenRegister\Service\LinkTarget;
 use OCA\OpenRegister\Service\Integration\AbstractIntegrationProvider;
-use OCP\App\IAppManager;
 use OCP\IL10N;
 use Throwable;
 
@@ -59,13 +58,6 @@ class DeckProvider extends AbstractIntegrationProvider {
 	 * @var string
 	 */
 	private const REQUIRED_APP = 'deck';
-
-	/**
-	 * NC app manager.
-	 *
-	 * @var IAppManager
-	 */
-	private IAppManager $appManager;
 
 	/**
 	 * Localisation.
@@ -84,26 +76,30 @@ class DeckProvider extends AbstractIntegrationProvider {
 		AppProviderDescription $description,
 		private DeckLinkService $deckLinkService,
 	) {
-		$this->appManager = $description->appManager;
 		$this->l10n = $description->l10n;
 	}//end __construct()
 
+	#[\Override]
 	public function getId(): string {
 		return 'deck';
 	}//end getId()
 
+	#[\Override]
 	public function getLabel(): string {
 		return $this->l10n->t('Cards');
 	}//end getLabel()
 
+	#[\Override]
 	public function getIcon(): string {
 		return 'ViewColumnOutline';
 	}//end getIcon()
 
+	#[\Override]
 	public function getGroup(): ?string {
 		return 'workflow';
 	}//end getGroup()
 
+	#[\Override]
 	public function isEnabled(): bool {
 		return $this->deckLinkService->isDeckAvailable();
 	}//end isEnabled()
@@ -242,6 +238,7 @@ class DeckProvider extends AbstractIntegrationProvider {
 	 * @spec exclude Static enabled/disabled descriptor echoing isEnabled() — no standalone health behaviour;
 	 *       the health/OCS contract is owned by pluggable-integration-registry task-2.
 	 */
+	#[\Override]
 	public function health(): array {
 		return $this->installedHealth(available: $this->deckLinkService->isDeckAvailable(), missing: 'NC Deck app is not installed');
 	}//end health()

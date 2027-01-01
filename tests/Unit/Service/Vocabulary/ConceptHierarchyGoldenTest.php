@@ -26,7 +26,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Vocabulary;
+namespace OCA\OpenRegister\Tests\Unit\Service\Vocabulary;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Vocabulary\ConceptHierarchy;

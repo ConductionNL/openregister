@@ -46,6 +46,11 @@ class TranslationHandlerSaveShapesTest extends TestCase {
 			'a null stays' => [['title' => null], 'en', ['title' => null], false],
 			'an absent property stays absent' => [['other' => 1], 'en', ['other' => 1], false],
 			'another property is left alone' => [['other' => 'x', 'title' => 'y'], null, ['other' => 'x', 'title' => ['nl' => 'y']], false],
+			// #4477: a partial update merges the stored column as its JSON text.
+			'a stored map as JSON text is that map' => [['title' => '{"nl":"Video conferencing"}'], null, ['title' => ['nl' => 'Video conferencing']], false],
+			'a map nested by earlier saves heals' => [['title' => ['nl' => '{"nl":"{\\"nl\\":\\"Test\\"}"}']], null, ['title' => ['nl' => 'Test']], false],
+			'JSON text that is no language map is a simple value' => [['title' => '{"a":1}'], null, ['title' => ['nl' => '{"a":1}']], false],
+			'text that only starts with a brace is a simple value' => [['title' => '{niet json'], null, ['title' => ['nl' => '{niet json']], false],
 		];
 	}
 

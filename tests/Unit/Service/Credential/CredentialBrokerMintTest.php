@@ -32,7 +32,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Credential;
+namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -40,34 +40,40 @@ use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCA\OpenRegister\Service\Credential\CredentialOutbound;
 use OCA\OpenRegister\Service\Credential\CredentialPrincipals;
 use OCA\OpenRegister\Service\Credential\CredentialSources;
-use OCA\OpenRegister\Service\Credential\CredentialMint;
-use OCA\OpenRegister\Service\Credential\CredentialMintOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMint;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
 use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCP\Http\Client\IClientService;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\CredentialBrokerService
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Service\Credential\CredentialMint
- * @uses \OCA\OpenRegister\Service\Credential\CredentialMintOptions
- * @uses \OCA\OpenRegister\Service\Credential\CredentialOutbound
- * @uses \OCA\OpenRegister\Service\Credential\CredentialPrincipals
- * @uses \OCA\OpenRegister\Service\Credential\CredentialSources
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\CredentialBrokerService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\CredentialMint::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialOutbound::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialPrincipals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OutsideCustody::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialBrokerParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialGuardParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialMinting::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialTokenSources::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenExchanges::class)]
 class CredentialBrokerMintTest extends TestCase {
 	/** @var array<string, mixed>|null Captured saveObject() property bag. */
 	private ?array $savedObject = null;

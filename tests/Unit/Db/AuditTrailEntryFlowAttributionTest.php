@@ -19,7 +19,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+ * @spec openspec/specs/flow-object-attribution/spec.md
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
-use OCA\OpenRegister\Db\AuditTrail\ToolInvocation;
+use OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation;
 use OCA\OpenRegister\Db\AuditProcessContext;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -39,6 +39,8 @@ use OCA\OpenRegister\Service\Flow\FlowRunFrame;
 use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -47,28 +49,33 @@ use RuntimeException;
 /**
  * Pins task 3.2 of flow-object-attribution: createAuditTrailEntry() and
  * recordToolInvocation() stamp the executing step before the row is inserted.
- *
- * @covers \OCA\OpenRegister\Db\AuditTrailMapper
- * @uses   \OCA\OpenRegister\Db\AuditFlowAttribution
- * @uses   \OCA\OpenRegister\Db\AuditTrail
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunContext
- * @uses   \OCA\OpenRegister\Db\AuditProcessContext
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunFrame
- * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices
- * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedObject
- * @uses   \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses   \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses   \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses   \OCA\OpenRegister\Db\AuditTrail\ToolInvocation
- * @uses   \OCA\OpenRegister\Service\Audit\AuditRowAttribution
- * @uses   \OCA\OpenRegister\Service\Audit\AuditTrailCollaborators
- * @uses   \OCA\OpenRegister\Service\Audit\OrganisationContextAttribution
- * @uses   \OCA\OpenRegister\Service\Audit\PurposeAttribution
- * @uses   \OCA\OpenRegister\Service\Audit\TokenAttribution
- * @uses   \OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope
- * @uses   \OCA\OpenRegister\Service\OrganisationContext
  */
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrailMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditFlowAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditProcessContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditRowAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailCollaborators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailAttributionFactories::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailContainerReads::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\OrganisationContextAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\PurposeAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\TokenAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AuditCategory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ActingAgentAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ActingAgentContext::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class AuditTrailEntryFlowAttributionTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -169,6 +176,8 @@ class AuditTrailEntryFlowAttributionTest extends TestCase {
 	 * A retention entry written during a run names the run, node and step, in the row and in the INSERT.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-object-attribution/spec.md#scenario-a-write-made-by-another-app-during-the-step-is-attributed
 	 */
 	public function testARetentionEntryWrittenDuringARunIsAttributed(): void {
 		$entry = $this->mapper(self::inARun())->createAuditTrailEntry(object: self::object(), action: 'archival.destroyed');
@@ -186,6 +195,8 @@ class AuditTrailEntryFlowAttributionTest extends TestCase {
 	 * A tool invocation made from inside a node is stamped exactly like the node's own write.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-object-attribution/spec.md#scenario-a-write-made-by-another-app-during-the-step-is-attributed
 	 */
 	public function testAToolInvocationDuringARunIsAttributed(): void {
 		$entry = $this->mapper(self::inARun())->recordToolInvocation(

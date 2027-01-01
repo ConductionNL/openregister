@@ -33,6 +33,10 @@ use OCP\IDBConnection;
 class PhotoLinkMapper extends QBMapper implements PhotoLinkMapperInterface {
 
 	use ObjectKeyLinkTrait;
+	// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- Psalm only reads @use from a /** */ block.
+	/**
+	 * @use FindLinksByObjectUuidTrait<PhotoLink>
+	 */
 	use FindLinksByObjectUuidTrait;
 	use DeleteLinksByObjectUuidTrait;
 	/**
@@ -52,6 +56,7 @@ class PhotoLinkMapper extends QBMapper implements PhotoLinkMapperInterface {
 	 *
 	 * @return PhotoLink|null The link or null if not found.
 	 */
+	#[\Override]
 	public function findByObjectAndAlbum(string $objectUuid, int $albumId): ?PhotoLink {
 		$link = $this->findObjectLink(objectUuid: $objectUuid, key: new LinkColumn(name: 'album_id', value: $albumId));
 		if ($link instanceof PhotoLink) {
@@ -72,6 +77,7 @@ class PhotoLinkMapper extends QBMapper implements PhotoLinkMapperInterface {
 	 *
 	 * @return int Number of deleted rows.
 	 */
+	#[\Override]
 	public function deleteByObjectAndAlbum(string $objectUuid, int $albumId): int {
 		return $this->deleteObjectLinks(objectUuid: $objectUuid, key: new LinkColumn(name: 'album_id', value: $albumId));
 	}//end deleteByObjectAndAlbum()

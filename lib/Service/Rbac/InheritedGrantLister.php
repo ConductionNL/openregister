@@ -93,20 +93,32 @@ class InheritedGrantLister {
 	public function inheritedGrantsFor(ObjectEntity $object): array {
 		$inherited = [];
 		foreach ($this->inheritedSharesFor(object: $object) as $found) {
-			$share = $found['share'];
-			$inherited[] = [
-				'id' => $share->getFullId(),
-				'type' => $found['type'],
-				'sharedWith' => $share->getSharedWith(),
-				'permissions' => $share->getPermissions(),
-				'expiration' => $share->getExpirationDate()?->format('c'),
-				'inherited' => true,
-				'inheritedFrom' => (string)$found['ancestor']->getUuid(),
-			];
+			$inherited[] = self::grantOf(found: $found);
 		}
 
 		return $inherited;
 	}//end inheritedGrantsFor()
+
+	/**
+	 * One inherited share as a grant row, naming the ancestor it comes from.
+	 *
+	 * @param array{ancestor: ObjectEntity, type: string, share: IShare} $found The share found on an ancestor.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function grantOf(array $found): array {
+		$share = $found['share'];
+
+		return [
+			'id' => $share->getFullId(),
+			'type' => $found['type'],
+			'sharedWith' => $share->getSharedWith(),
+			'permissions' => $share->getPermissions(),
+			'expiration' => $share->getExpirationDate()?->format('c'),
+			'inherited' => true,
+			'inheritedFrom' => (string)$found['ancestor']->getUuid(),
+		];
+	}//end grantOf()
 
 	/**
 	 * The shares on this object's ancestors, each with the ancestor it sits on.
@@ -130,7 +142,7 @@ class InheritedGrantLister {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The same two readings as ObjectShareReader::sharesOn().
 	 *
-	 * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function inheritedSharesFor(ObjectEntity $object, bool $complete = false): array {
 		$found = [];

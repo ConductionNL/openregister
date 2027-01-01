@@ -48,7 +48,7 @@ final class MagicTableAlterer {
 	 *
 	 * @param TableStructureSync $sync The table sync.
 	 *
-	 * @return array Column statistics: columnsAdded, columnsDeRequired, columnsReRequired, columnsDropped, columnsRetyped.
+	 * @return array Column statistics: columnsAdded, columnsDeRequired, columnsReRequired, columnsDropped, columnsRetyped, columnsDefaulted.
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md
 	 */
@@ -90,33 +90,52 @@ final class MagicTableAlterer {
 
 	/**
 	 * The steps, in order: add, de-require, re-require, drop duplicates, tidy
-	 * obsolete columns, retype, widen strings to TEXT, widen numbers.
+	 * obsolete columns, retype, widen strings to TEXT, widen numbers, then sync
+	 * defaults last, because a MySQL MODIFY COLUMN drops the column's default.
 	 *
 	 * @param TableStructureSync $sync The table sync.
 	 *
 	 * @return array Column statistics.
 	 */
 	private function applySteps(TableStructureSync $sync): array {
-		$nullability = new MagicColumnNullability(ddl: $this->runner(), logger: $this->sql->logger);
-		$obsolete = new MagicObsoleteColumns(ddl: $this->runner(), logger: $this->sql->logger);
+		$stats = $this->requirementSteps(sync: $sync);
+		$stats['columnsRetyped'] = array_merge(
+			$this->retyper()->orderedJson(sync: $sync),
+			$this->retyper()->text(sync: $sync),
+			$this->retyper()->untypedJson(sync: $sync),
+			$this->widener()->widen(sync: $sync)
+		);
+		$defaults = new MagicColumnDefaults(db: $this->sql->db, ddl: $this->runner(), logger: $this->sql->logger);
+		$stats['columnsDefaulted'] = $defaults->apply(sync: $sync);
 
-		$added = (new MagicColumnAdder(db: $this->sql->db, logger: $this->sql->logger))->addMissing(sync: $sync);
+		return $stats;
+	}//end applySteps()
+
+	/**
+	 * The first steps, in order: add missing columns, de-require, re-require,
+	 * drop duplicates and release obsolete columns (counted as de-required).
+	 *
+	 * @param TableStructureSync $sync The table sync.
+	 *
+	 * @return array{columnsAdded: mixed, columnsDeRequired: array, columnsReRequired: mixed, columnsDropped: mixed} Column statistics.
+	 */
+	private function requirementSteps(TableStructureSync $sync): array {
+		$nullability = new MagicColumnNullability(ddl: $this->runner(), logger: $this->sql->logger);
+		$obsolete    = new MagicObsoleteColumns(ddl: $this->runner(), logger: $this->sql->logger);
+
+		$added      = (new MagicColumnAdder(db: $this->sql->db, logger: $this->sql->logger))->addMissing(sync: $sync);
 		$deRequired = $nullability->apply(change: new MagicNullabilityChange(sync: $sync, nullable: true));
 		$reRequired = $nullability->apply(change: new MagicNullabilityChange(sync: $sync, nullable: false));
-		$dropped = $obsolete->dropDuplicates(sync: $sync);
+		$dropped    = $obsolete->dropDuplicates(sync: $sync);
+		$released   = $obsolete->release(sync: $sync);
 
 		return [
-			'columnsAdded' => $added,
-			'columnsDeRequired' => array_merge($deRequired, $obsolete->release(sync: $sync)),
+			'columnsAdded'      => $added,
+			'columnsDeRequired' => array_merge($deRequired, $released),
 			'columnsReRequired' => $reRequired,
-			'columnsDropped' => $dropped,
-			'columnsRetyped' => array_merge(
-				$this->retyper()->orderedJson(sync: $sync),
-				$this->retyper()->text(sync: $sync),
-				$this->widener()->widen(sync: $sync)
-			),
+			'columnsDropped'    => $dropped,
 		];
-	}//end applySteps()
+	}//end requirementSteps()
 
 	/**
 	 * The runner of tolerated statements.

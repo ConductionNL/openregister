@@ -26,16 +26,18 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Service\AcceptLanguageHeader;
 use OCA\OpenRegister\Service\LanguageService;
 use OCA\OpenRegister\Service\Schemas\PropertyTitles;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use ReflectionClass;
 
 /**
- * @covers \OCA\OpenRegister\Service\AcceptLanguageHeader
- * @uses   \OCA\OpenRegister\Service\LanguageService
- * @uses   \OCA\OpenRegister\Service\Schemas\PropertyTitles
- *
  * @spec openspec/specs/register-i18n/spec.md#the-api-must-support-language-negotiation-via-accept-language-header
  */
+#[CoversClass(\OCA\OpenRegister\Service\AcceptLanguageHeader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LanguageService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyTitles::class)]
 final class AcceptLanguageHeaderTest extends TestCase {
 
 	/**
@@ -78,4 +80,22 @@ final class AcceptLanguageHeaderTest extends TestCase {
 		self::assertNull(PropertyTitles::requestedLanguage(langParam: null, acceptLanguage: '*'));
 		self::assertSame('fr', PropertyTitles::requestedLanguage(langParam: ' fr ', acceptLanguage: 'de'));
 	}
+
+	/**
+	 * A static scope: its constructor is private, so it cannot be built from
+	 * outside, and running it on a bare instance does nothing.
+	 *
+	 * @return void
+	 */
+	public function testItIsAStaticScopeThatCannotBeConstructed(): void {
+		$reflection = new ReflectionClass(AcceptLanguageHeader::class);
+		$constructor = $reflection->getConstructor();
+		$this->assertNotNull($constructor);
+		$this->assertTrue($constructor->isPrivate());
+		$this->assertNull($constructor->invoke($reflection->newInstanceWithoutConstructor()));
+
+		$this->expectException(\Error::class);
+		$this->expectExceptionMessage('private OCA\OpenRegister\Service\AcceptLanguageHeader::__construct()');
+		new AcceptLanguageHeader();
+	}//end testItIsAStaticScopeThatCannotBeConstructed()
 }

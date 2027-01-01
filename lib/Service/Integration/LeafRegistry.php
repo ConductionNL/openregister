@@ -31,7 +31,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-provider-registration/spec.md
+ * @spec openspec/specs/leaf-provider-registration/spec.md
  */
 
 declare(strict_types=1);
@@ -39,6 +39,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Integration;
 
 use OCA\OpenRegister\Event\RegisterLeafProvidersEvent;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\LeafClientBundlesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\LeafRegistryInterface;
 use OCP\App\IAppManager;
 use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Log\LoggerInterface;
@@ -52,7 +54,7 @@ use Throwable;
  * renderMode, data-provider-requires-provider) rejects and skips a bad leaf
  * without breaking the catalogue.
  */
-class LeafRegistry implements LeafRegistryInterface {
+class LeafRegistry implements LeafRegistryInterface, LeafClientBundlesInterface {
 
 	/**
 	 * Whether the catalogue has been collected this request.
@@ -76,6 +78,13 @@ class LeafRegistry implements LeafRegistryInterface {
 	private readonly LeafBundle $leafBundle;
 
 	/**
+	 * Why a contributed leaf is skipped, or null when it is kept.
+	 *
+	 * @var LeafRefusal
+	 */
+	private readonly LeafRefusal $refusal;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IEventDispatcher $eventDispatcher Dispatcher for the collect-event.
@@ -96,6 +105,7 @@ class LeafRegistry implements LeafRegistryInterface {
 		// answer to whether a leaf can render; no construction site passed
 		// another.
 		$this->leafBundle = new LeafBundle($appManager);
+		$this->refusal    = new LeafRefusal();
 	}//end __construct()
 
 	/**
@@ -130,7 +140,7 @@ class LeafRegistry implements LeafRegistryInterface {
 	 *
 	 * @return bool Whether it may register.
 	 *
-	 * @spec openspec/changes/a-leaf-that-cannot-render-refuses-to-register/specs/leaf-provider-registration/spec.md
+	 * @spec openspec/specs/leaf-provider-registration/spec.md#requirement-a-render-leaf-whose-app-ships-no-bundle-is-reported-req-lpr-020
 	 */
 	private function renderSurfaceCanRender(LeafDescriptor $descriptor): bool {
 		$providingApp = self::renderSurfaceApp(descriptor: $descriptor);
@@ -307,7 +317,7 @@ class LeafRegistry implements LeafRegistryInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-provider-registration/spec.md
+	 * @spec openspec/specs/leaf-provider-registration/spec.md
 	 */
 	private function ensureLoaded(): void {
 		if ($this->loaded === true) {
@@ -382,12 +392,10 @@ class LeafRegistry implements LeafRegistryInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-provider-registration/spec.md
+	 * @spec openspec/specs/leaf-provider-registration/spec.md
 	 */
 	private function collectLeaf(LeafDescriptor $descriptor, ?IntegrationProvider $provider): void {
-		$id = $descriptor->getId();
-
-		$refusal = $this->refusalForLeaf(descriptor: $descriptor, provider: $provider);
+		$refusal = $this->refusal->forLeaf(descriptor: $descriptor, provider: $provider);
 		if ($refusal !== null) {
 			$this->logger->warning($refusal);
 			return;
@@ -429,128 +437,53 @@ class LeafRegistry implements LeafRegistryInterface {
 	}//end registerLeaf()
 
 	/**
-	 * Why a contributed leaf is skipped, or null when it is kept.
-	 *
-	 * Every refusal names the leaf and says what is wrong with it. A leaf that
-	 * vanished without a line in the log looks exactly like an app that never
-	 * contributed one.
-	 *
-	 * @param LeafDescriptor           $descriptor The contributed descriptor.
-	 * @param IntegrationProvider|null $provider   The accompanying provider, or null.
-	 *
-	 * @return string|null The warning to log, or null when the leaf is sound.
-	 *
-	 * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-provider-registration/spec.md
-	 */
-	private function refusalForLeaf(LeafDescriptor $descriptor, ?IntegrationProvider $provider): ?string {
-		return self::identityRefusal(descriptor: $descriptor)
-			?? self::vocabularyRefusal(descriptor: $descriptor)
-			?? self::providerRefusal(descriptor: $descriptor, provider: $provider);
-	}//end refusalForLeaf()
-
-	/**
-	 * The refusal for a leaf whose id is not kebab-case or that declares no kinds.
-	 *
-	 * @param LeafDescriptor $descriptor The announced leaf.
-	 *
-	 * @return string|null The refusal message, or null.
-	 */
-	private static function identityRefusal(LeafDescriptor $descriptor): ?string {
-		$id = $descriptor->getId();
-
-		if (preg_match('/^[a-z0-9]+(-[a-z0-9]+)*$/', $id) === 0) {
-			return sprintf('[LeafRegistry] leaf id "%s" is not kebab-case — skipping', $id);
-		}
-
-		if ($descriptor->getKinds() === []) {
-			return sprintf('[LeafRegistry] leaf "%s" declares no kinds — skipping', $id);
-		}
-
-		return null;
-	}//end identityRefusal()
-
-	/**
-	 * The refusal for a leaf that declares an unknown kind or render mode.
-	 *
-	 * @param LeafDescriptor $descriptor The announced leaf.
-	 *
-	 * @return string|null The refusal message, or null.
-	 */
-	private static function vocabularyRefusal(LeafDescriptor $descriptor): ?string {
-		return self::unknownKindsRefusal(descriptor: $descriptor)
-			?? self::unknownRenderModeRefusal(descriptor: $descriptor);
-	}//end vocabularyRefusal()
-
-	/**
-	 * Refuse a leaf that declares a kind outside the vocabulary.
-	 *
-	 * @param LeafDescriptor $descriptor The leaf.
-	 *
-	 * @return string|null The refusal, or null when every kind is known.
-	 */
-	private static function unknownKindsRefusal(LeafDescriptor $descriptor): ?string {
-		$unknown = array_diff($descriptor->getKinds(), LeafDescriptor::VALID_KINDS);
-		if ($unknown === []) {
-			return null;
-		}
-
-		return sprintf(
-			'[LeafRegistry] leaf "%s" declares unknown kind(s) "%s" — skipping',
-			$descriptor->getId(),
-			implode(', ', $unknown)
-		);
-	}//end unknownKindsRefusal()
-
-	/**
-	 * Refuse a leaf that declares a render mode outside the vocabulary.
-	 *
-	 * @param LeafDescriptor $descriptor The leaf.
-	 *
-	 * @return string|null The refusal, or null when the render mode is known.
-	 */
-	private static function unknownRenderModeRefusal(LeafDescriptor $descriptor): ?string {
-		$renderMode = $descriptor->getRenderMode();
-		if (in_array($renderMode, LeafDescriptor::VALID_RENDER_MODES, true) === true) {
-			return null;
-		}
-
-		return sprintf(
-			'[LeafRegistry] leaf "%s" declares unknown renderMode "%s" — skipping',
-			$descriptor->getId(),
-			$renderMode
-		);
-	}//end unknownRenderModeRefusal()
-
-	/**
-	 * The refusal for a data-provider leaf that supplied no provider.
-	 *
-	 * @param LeafDescriptor           $descriptor The announced leaf.
-	 * @param IntegrationProvider|null $provider   The supplied provider.
-	 *
-	 * @return string|null The refusal message, or null.
-	 */
-	private static function providerRefusal(LeafDescriptor $descriptor, ?IntegrationProvider $provider): ?string {
-		if ($descriptor->hasKind(LeafDescriptor::KIND_DATA_PROVIDER) === true && $provider === null) {
-			return sprintf(
-				'[LeafRegistry] leaf "%s" declares the data-provider kind but supplied no provider — skipping',
-				$descriptor->getId()
-			);
-		}
-
-		return null;
-	}//end providerRefusal()
-
-	/**
 	 * Every collected leaf descriptor.
 	 *
 	 * @return array<int, LeafDescriptor> The descriptors.
 	 *
-	 * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-provider-registration/spec.md
+	 * @spec openspec/specs/leaf-provider-registration/spec.md
 	 */
+	#[\Override]
 	public function getDescriptors(): array {
 		$this->ensureLoaded();
 		return array_values($this->descriptors);
 	}//end getDescriptors()
+
+	/**
+	 * The providing app of every render-surface leaf, in catalogue order.
+	 *
+	 * @return array<int, string|null> One entry per render-surface leaf; null for a built-in leaf.
+	 *
+	 * @spec openspec/specs/integration-registry/spec.md#requirement-a-leafs-client-half-must-be-loaded-on-consuming-pages
+	 */
+	#[\Override]
+	public function renderSurfaceApps(): array {
+		$apps = [];
+		foreach ($this->getDescriptors() as $descriptor) {
+			if (in_array(LeafDescriptor::KIND_RENDER_SURFACE, $descriptor->getKinds(), true) === true) {
+				$apps[] = $descriptor->getRequiredApp();
+			}
+		}
+
+		return $apps;
+	}//end renderSurfaceApps()
+
+	/**
+	 * Whether an app ships a built leaf bundle.
+	 *
+	 * The same LeafBundle that refuses a render surface at registration answers
+	 * the page loader, so the two cannot disagree.
+	 *
+	 * @param string $appId The providing app.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/integration-registry/spec.md#requirement-a-leafs-client-half-must-be-loaded-on-consuming-pages
+	 */
+	#[\Override]
+	public function hasLeafBundle(string $appId): bool {
+		return $this->leafBundle->existsFor(appId: $appId);
+	}//end hasLeafBundle()
 
 	/**
 	 * Look up a collected leaf descriptor by id.
@@ -559,7 +492,7 @@ class LeafRegistry implements LeafRegistryInterface {
 	 *
 	 * @return LeafDescriptor|null The descriptor, or null when unknown.
 	 *
-	 * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-provider-registration/spec.md
+	 * @spec openspec/specs/leaf-provider-registration/spec.md
 	 */
 	public function getDescriptor(string $id): ?LeafDescriptor {
 		$this->ensureLoaded();
@@ -578,8 +511,9 @@ class LeafRegistry implements LeafRegistryInterface {
 	 *
 	 * @return array<int, array<string,mixed>> The discovery rows.
 	 *
-	 * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-discovery-parity/spec.md
+	 * @spec openspec/specs/leaf-discovery-parity/spec.md
 	 */
+	#[\Override]
 	public function describeForCapabilities(): array {
 		$rows = [];
 		foreach ($this->getDescriptors() as $descriptor) {

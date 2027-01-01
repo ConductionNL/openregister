@@ -20,16 +20,23 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use OCA\OpenRegister\Kernel\Contracts\ReadRuleResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
+use OCA\OpenRegister\Service\Audit\ReadRuleResolver;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 
 /**
  * The wiring behind RbacRegistrar.
  *
  * RbacRegistrar keeps the public entry points and delegates each of them here.
  *
- * Registers the shared grant, hierarchy and reveal services that the permission path reads.
+ * Registers the shared grant, hierarchy and reveal services that the permission path reads;
+ * the three hierarchy registrations sit in RbacHierarchyWiring, built here with new.
  *
  * Application::register() calls register() once.
+ *
+ * @spec openspec/specs/authorization-rbac/spec.md
  */
 final class RbacWiring {
 
@@ -44,11 +51,26 @@ final class RbacWiring {
 	 */
 	public static function register(IRegistrationContext $context): void {
 		self::registerTokenGrants(context: $context);
-		self::registerHierarchyDescender(context: $context);
-		self::registerHierarchyGrantExpander(context: $context);
-		self::registerObjectGrantResolver(context: $context);
+		$hierarchy = new RbacHierarchyWiring();
+		$hierarchy->registerHierarchyDescender(context: $context);
+		$hierarchy->registerHierarchyGrantExpander(context: $context);
+		$hierarchy->registerObjectGrantResolver(context: $context);
 		self::registerReveals(context: $context);
+		self::registerReadRuleResolver(context: $context);
 	}//end register()
+
+	/**
+	 * Bind the read-rule contract the read audit entry asks, to its Core resolver.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
+	 */
+	private static function registerReadRuleResolver(IRegistrationContext $context): void {
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: [ReadRuleResolverInterface::class => ReadRuleResolver::class]);
+	}//end registerReadRuleResolver()
 
 	/**
 	 * Register the shared token-grant source and its narrower.
@@ -81,80 +103,6 @@ final class RbacWiring {
 	}//end registerTokenGrants()
 
 	/**
-	 * Register the shared object-hierarchy descent.
-	 *
-	 * @param IRegistrationContext $context The registration context.
-	 *
-	 * @return void
-	 */
-	private static function registerHierarchyDescender(IRegistrationContext $context): void {
-		// The object-hierarchy descent MUST be shared, for the reason the three
-		// registrations below it give and one that is sharper here: both of
-		// these memoise FOR THE LIFETIME OF ONE REQUEST, and a container that
-		// builds an auto-wired class fresh at every injection point would turn
-		// a per-request memo into a per-injection one. That is not merely slow.
-		// `HierarchyDescender` reads every schema and every register to find
-		// the declarations, so an unshared instance pays that on each of the
-		// several paths that consult a grant, on every request that holds one.
-		//
-		// Registered EXPLICITLY rather than left to autowiring for a second
-		// reason: `ObjectGrantResolver` takes the expander as a NULLABLE
-		// argument, so a wiring failure there would not raise, it would simply
-		// stop inheriting grants and say nothing. A named registration is what
-		// makes that failure loud (ledger row Q13.23).
-		$context->registerService(
-			HierarchyDescender::class,
-			static function ($c) {
-				return new HierarchyDescender(
-					db: $c->get(\OCP\IDBConnection::class),
-					schemaMapper: $c->get(\OCA\OpenRegister\Db\SchemaMapperInterface::class),
-					registerMapper: $c->get(\OCA\OpenRegister\Db\RegisterMapperInterface::class),
-					logger: $c->get(\Psr\Log\LoggerInterface::class),
-				);
-			}
-		);
-	}//end registerHierarchyDescender()
-
-	/**
-	 * Register the shared hierarchy-grant expander.
-	 *
-	 * @param IRegistrationContext $context The registration context.
-	 *
-	 * @return void
-	 */
-	private static function registerHierarchyGrantExpander(IRegistrationContext $context): void {
-		$context->registerService(
-			HierarchyGrantExpander::class,
-			static function ($c) {
-				return new HierarchyGrantExpander(
-					descender: $c->get(HierarchyDescender::class),
-					logger: $c->get(\Psr\Log\LoggerInterface::class),
-				);
-			}
-		);
-	}//end registerHierarchyGrantExpander()
-
-	/**
-	 * Register the object-grant resolver with the hierarchy expander.
-	 *
-	 * @param IRegistrationContext $context The registration context.
-	 *
-	 * @return void
-	 */
-	private static function registerObjectGrantResolver(IRegistrationContext $context): void {
-		$context->registerService(
-			ObjectGrantResolver::class,
-			static function ($c) {
-				return new ObjectGrantResolver(
-					logger: $c->get(\Psr\Log\LoggerInterface::class),
-					container: $c,
-					hierarchy: $c->get(HierarchyGrantExpander::class),
-				);
-			}
-		);
-	}//end registerObjectGrantResolver()
-
-	/**
 	 * Register the shared reveal collector and explicit-reveal grant.
 	 *
 	 * @param IRegistrationContext $context The registration context.
@@ -180,8 +128,8 @@ final class RbacWiring {
 		// must be the one the render path reads (property-explicit-reveal).
 		$context->registerService(
 			ExplicitReveal::class,
-			static function () {
-				return new ExplicitReveal();
+			static function ($c) {
+				return new ExplicitReveal(systemScope: $c->get(SystemOperationContextInterface::class));
 			}
 		);
 	}//end registerReveals()

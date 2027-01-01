@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-ticking-off-the-vtodo-completes-the-engine-task-through-authorization
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-ticking-off-the-vtodo-completes-the-engine-task-through-authorization
  */
 
 declare(strict_types=1);
@@ -23,14 +23,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Task\WriteBack;
 
 use OCA\OpenRegister\Db\Task;
-use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Db\TaskMapperInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Psr\Log\LoggerInterface;
 
 /**
  * The task lookup of the write-back gate.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-ticking-off-the-vtodo-completes-the-engine-task-through-authorization
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-ticking-off-the-vtodo-completes-the-engine-task-through-authorization
  */
 final class WriteBackTaskResolver {
 
@@ -44,11 +44,11 @@ final class WriteBackTaskResolver {
 	/**
 	 * Constructor.
 	 *
-	 * @param TaskMapper      $mapper Resolves the task the VTODO names.
+	 * @param TaskMapperInterface $mapper Resolves the task the VTODO names.
 	 * @param LoggerInterface $logger Where the refusal is recorded.
 	 */
 	public function __construct(
-		private readonly TaskMapper $mapper,
+		private readonly TaskMapperInterface $mapper,
 		private readonly LoggerInterface $logger,
 	) {
 
@@ -64,7 +64,7 @@ final class WriteBackTaskResolver {
 	 *
 	 * @throws DoesNotExistException When no such task exists.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-ticking-off-the-vtodo-completes-the-engine-task-through-authorization
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-ticking-off-the-vtodo-completes-the-engine-task-through-authorization
 	 */
 	public function resolve(string $taskUuid, ?string $actor): Task {
 		try {

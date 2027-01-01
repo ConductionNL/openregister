@@ -69,6 +69,7 @@ class FileVectorizationStrategy implements FileVectorizationStrategyInterface {
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function fetchEntities(array $options): array {
 		$maxFiles = (int)($options['max_files'] ?? 0);
 		$fileTypes = $options['file_types'] ?? [];
@@ -167,6 +168,7 @@ class FileVectorizationStrategy implements FileVectorizationStrategyInterface {
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function extractVectorizationItems($entity): array {
 		// Entity is already a chunk, return it as a single item.
 		return [
@@ -202,6 +204,7 @@ class FileVectorizationStrategy implements FileVectorizationStrategyInterface {
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function prepareVectorMetadata($entity, array $item): array {
 		// Get total chunks for this source.
 		$sourceChunks = $this->chunkMapper->findBySource('file', $entity->getSourceId());
@@ -241,6 +244,7 @@ class FileVectorizationStrategy implements FileVectorizationStrategyInterface {
 	 *
 	 * @return string|int Source ID (file ID)
 	 */
+	#[\Override]
 	public function getEntityIdentifier($entity) {
 		return $entity->getSourceId();
 	}//end getEntityIdentifier()

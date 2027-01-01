@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
+ * @spec openspec/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
 /**
  * Lists the action runs recorded on an object.
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
+ * @spec openspec/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
  */
 class ObjectActionHistory implements ObjectActionHistoryInterface {
 
@@ -71,26 +71,36 @@ class ObjectActionHistory implements ObjectActionHistoryInterface {
 	 *
 	 * @throws NotAuthorizedException When the caller may not read the object.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
+	 * @spec openspec/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
 	 */
+	#[\Override]
 	public function forObject(ObjectEntity $object, Schema $schema): array {
 		if ($this->gate->holds(check: new RightCheck(schema: $schema, right: 'read', object: $object)) === false) {
 			throw new NotAuthorizedException(message: 'You do not have permission to read this object.');
 		}
 
-		$entries = $this->auditTrail->findTrail(
-			query: new ListQuery(
-				limit: self::LIMIT,
-				filters: [
-					'object_uuid' => (string)$object->getUuid(),
-					'action' => ObjectActionAudit::ACTION_RUN . ',' . ObjectActionAudit::ACTION_MACRO,
-				],
-				sort: ['created' => 'DESC', 'id' => 'DESC']
-			)
-		);
+		$entries = $this->auditTrail->findTrail(query: self::historyQuery(object: $object));
 
 		return array_values(array_map(fn (AuditTrail $entry): array => $this->entry(audit: $entry), $entries));
 	}//end forObject()
+
+	/**
+	 * The audit query for an object's action runs and macros, newest first.
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return ListQuery
+	 */
+	private static function historyQuery(ObjectEntity $object): ListQuery {
+		return new ListQuery(
+			limit: self::LIMIT,
+			filters: [
+				'object_uuid' => (string)$object->getUuid(),
+				'action' => ObjectActionAudit::ACTION_RUN . ',' . ObjectActionAudit::ACTION_MACRO,
+			],
+			sort: ['created' => 'DESC', 'id' => 'DESC']
+		);
+	}//end historyQuery()
 
 	/**
 	 * One history entry from one audit row.

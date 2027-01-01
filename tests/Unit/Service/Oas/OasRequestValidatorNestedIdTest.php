@@ -18,17 +18,21 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Oas;
 
 use OCA\OpenRegister\Service\Oas\OasRequestValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A nested $id opens a new resource scope, so dynamic refs are left for the validator to resolve;
  * validation still accepts what the schema allows and refuses what it does not.
- *
- * @covers \OCA\OpenRegister\Service\Oas\OasRequestValidator
- * @uses \OCA\OpenRegister\Service\Oas\DynamicAnchorScan
- * @uses \OCA\OpenRegister\Service\Object\RefLoopGuard
- * @uses \OCA\OpenRegister\Service\Object\RefLoopGuardParser
  */
+#[CoversClass(\OCA\OpenRegister\Service\Oas\OasRequestValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\DynamicAnchorScan::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RefLoopGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RefLoopGuardParser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalSchemaParser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExactMultipleOfKeywordParser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExactMultipleOfParsers::class)]
 class OasRequestValidatorNestedIdTest extends TestCase {
 
 	/**

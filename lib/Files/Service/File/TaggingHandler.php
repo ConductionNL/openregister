@@ -23,11 +23,9 @@ namespace OCA\OpenRegister\Files\Service\File;
 use Exception;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\TaggingHandlerInterface;
-use OCP\IUserSession;
 use OCP\SystemTag\ISystemTag;
 use OCP\SystemTag\ISystemTagManager;
 use OCP\SystemTag\ISystemTagObjectMapper;
-use OCP\SystemTag\TagAlreadyExistsException;
 use OCP\SystemTag\TagCreationForbiddenException;
 use OCP\SystemTag\TagNotFoundException;
 use Psr\Log\LoggerInterface;
@@ -73,19 +71,27 @@ class TaggingHandler implements TaggingHandlerInterface {
 	public const OBJECT_TAG_PREFIX = 'object:';
 
 	/**
+	 * Finds or creates a tag by its name.
+	 *
+	 * @var NamedTagResolver
+	 */
+	private readonly NamedTagResolver $namedTags;
+
+	/**
 	 * Constructor for TaggingHandler.
 	 *
 	 * @param ISystemTagManager $systemTagManager System tag manager.
 	 * @param ISystemTagObjectMapper $systemTagMapper System tag object mapper.
 	 * @param LoggerInterface $logger Logger for logging operations.
-	 * @param IUserSession $userSession The caller whose tag rights Nextcloud decides.
+	 * @param TagCaller $caller The caller whose tag rights Nextcloud decides, and who creates a tag for a caller without a user.
 	 */
 	public function __construct(
 		private readonly ISystemTagManager $systemTagManager,
 		private readonly ISystemTagObjectMapper $systemTagMapper,
 		private readonly LoggerInterface $logger,
-		private readonly IUserSession $userSession,
+		private readonly TagCaller $caller,
 	) {
+		$this->namedTags = new NamedTagResolver(systemTagManager: $systemTagManager, logger: $logger, caller: $caller);
 	}//end __construct()
 
 	/**
@@ -101,6 +107,7 @@ class TaggingHandler implements TaggingHandlerInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function attachTagsToFile(string $fileId, array $tags = []): void {
 		$oldTagIds = $this->tagIdsOf(objectId: $fileId, objectType: self::FILE_TAG_TYPE);
 
@@ -152,7 +159,7 @@ class TaggingHandler implements TaggingHandlerInterface {
 		try {
 			return [$this->tagIdFor(tag: $tag)];
 		} catch (TagNotFoundException) {
-			return [$this->findOrCreateTag(tagName: $tag)->getId()];
+			return [$this->namedTags->findOrCreate(tagName: $tag)->getId()];
 		} catch (Exception $e) {
 			$this->logger->error(
 				message: '[TaggingHandler] Error processing tag ' . $tag . ': ' . $e->getMessage(),
@@ -182,7 +189,7 @@ class TaggingHandler implements TaggingHandlerInterface {
 			return $tag;
 		}
 
-		return $this->findOrCreateTag(tagName: $tag)->getId();
+		return $this->namedTags->findOrCreate(tagName: $tag)->getId();
 	}//end tagIdFor()
 
 	/**
@@ -194,7 +201,7 @@ class TaggingHandler implements TaggingHandlerInterface {
 	 */
 	private function retryCreateTag(mixed $tag): array {
 		try {
-			return [$this->findOrCreateTag(tagName: $tag)->getId()];
+			return [$this->namedTags->findOrCreate(tagName: $tag)->getId()];
 		} catch (Exception $e) {
 			$this->logger->error(
 				message: '[TaggingHandler] Failed to create tag ' . $tag . ': ' . $e->getMessage(),
@@ -203,126 +210,6 @@ class TaggingHandler implements TaggingHandlerInterface {
 			return [];
 		}
 	}//end retryCreateTag()
-
-	/**
-	 * Find tag by name or create it if it doesn't exist.
-	 *
-	 * @param string $tagName Tag name.
-	 *
-	 * @return ISystemTag The tag object.
-	 *
-	 * @throws Exception If tag creation fails.
-	 */
-	private function findOrCreateTag(string $tagName): ISystemTag {
-		try {
-			return $this->findTagByName(tagName: $tagName) ?? $this->createNamedTag(tagName: $tagName);
-		} catch (TagAlreadyExistsException $e) {
-			// Tag exists, get it by searching again.
-			return $this->findTagByName(tagName: $tagName) ?? throw new Exception('Tag exists but could not be found: ' . $tagName);
-		}
-	}//end findOrCreateTag()
-
-	/**
-	 * The tag with exactly this name, hidden when it is an internal one, or null.
-	 *
-	 * @param string $tagName Tag name.
-	 *
-	 * @return ISystemTag|null The tag, or null when no tag has this name.
-	 */
-	private function findTagByName(string $tagName): ?ISystemTag {
-		$allTags = $this->systemTagManager->getAllTags(visibilityFilter: null, nameSearchPattern: $tagName);
-		foreach ($allTags as $tag) {
-			if ($tag->getName() === $tagName) {
-				return $this->hideInternalTag(tag: $tag);
-			}
-		}
-
-		return null;
-	}//end findTagByName()
-
-	/**
-	 * Create a tag by name.
-	 *
-	 * The internal object link is bookkeeping: hidden from users and not
-	 * assignable, so it stays out of the Files tag picker and of every user's
-	 * tag list.
-	 *
-	 * @param string $tagName Tag name.
-	 *
-	 * @return ISystemTag The new tag.
-	 */
-	private function createNamedTag(string $tagName): ISystemTag {
-		$userFacing = str_starts_with($tagName, self::OBJECT_TAG_PREFIX) === false;
-
-		return $this->systemTagManager->createTag(
-			tagName: $tagName,
-			userVisible: $userFacing,
-			userAssignable: $userFacing
-		);
-	}//end createNamedTag()
-
-	/**
-	 * Hide an existing internal `object:<uuid>` tag from users, when it is still visible or assignable.
-	 *
-	 * 🔴 CREATION IS NOT THE ONLY WAY AN OBJECT TAG EXISTS. A tag created before
-	 * the hidden/not-assignable default, or first created by a user in the Files
-	 * tag UI under the same name, keeps `userVisible` and `userAssignable` true,
-	 * so the "out of every user's tag list" outcome held for new installs only.
-	 * Every attach goes through here, so the tag is repaired the next time it is
-	 * touched. A tag that is never attached again is not reached; hiding those
-	 * needs an upgrade step. Best effort: a refused update is logged and the tag
-	 * is still used, because losing the file link is worse than a visible tag.
-	 *
-	 * @param ISystemTag $tag The tag that was found.
-	 *
-	 * @return ISystemTag The same tag.
-	 */
-	private function hideInternalTag(ISystemTag $tag): ISystemTag {
-		if ($this->isExposedInternalTag(tag: $tag) === true) {
-			$this->hideTag(tag: $tag);
-		}
-
-		return $tag;
-	}//end hideInternalTag()
-
-	/**
-	 * Whether a tag is an internal object tag that users can still see or assign.
-	 *
-	 * @param ISystemTag $tag The tag.
-	 *
-	 * @return bool True when it should be hidden.
-	 */
-	private function isExposedInternalTag(ISystemTag $tag): bool {
-		if (str_starts_with($tag->getName(), self::OBJECT_TAG_PREFIX) === false) {
-			return false;
-		}
-
-		return $tag->isUserVisible() === true || $tag->isUserAssignable() === true;
-	}//end isExposedInternalTag()
-
-	/**
-	 * Make a tag invisible and not assignable, logging a refusal instead of failing.
-	 *
-	 * @param ISystemTag $tag The tag.
-	 *
-	 * @return void
-	 */
-	private function hideTag(ISystemTag $tag): void {
-		try {
-			$this->systemTagManager->updateTag(
-				tagId: $tag->getId(),
-				newName: $tag->getName(),
-				userVisible: false,
-				userAssignable: false,
-				color: $tag->getColor()
-			);
-		} catch (Exception $e) {
-			$this->logger->warning(
-				message: '[TaggingHandler] Could not hide the internal tag ' . $tag->getName() . ': ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-		}
-	}//end hideTag()
 
 	/**
 	 * Get tags for a file.
@@ -337,6 +224,7 @@ class TaggingHandler implements TaggingHandlerInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function getFileTags(string $fileId): array {
 		try {
 			return $this->tagNamesOf(objectId: $fileId, objectType: self::FILE_TAG_TYPE);
@@ -391,6 +279,7 @@ class TaggingHandler implements TaggingHandlerInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function generateObjectTag(string $objectIdentifier): string {
 		return self::OBJECT_TAG_PREFIX . $objectIdentifier;
 	}//end generateObjectTag()
@@ -407,6 +296,7 @@ class TaggingHandler implements TaggingHandlerInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function getObjectTags(string $objectUuid): array {
 		try {
 			$tagNames = $this->tagNamesOf(objectId: $objectUuid, objectType: self::OBJECT_TAG_TYPE);
@@ -424,16 +314,18 @@ class TaggingHandler implements TaggingHandlerInterface {
 	/**
 	 * Add a tag to an OpenRegister object.
 	 *
-	 * @param string $objectUuid The object UUID.
-	 * @param string $tagName The tag name to add.
+	 * @param string      $objectUuid The object UUID.
+	 * @param string      $tagName    The tag name to add.
+	 * @param string|null $color      A colour for the tag when it has none, as six hex digits.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	public function addObjectTag(string $objectUuid, string $tagName): void {
+	#[\Override]
+	public function addObjectTag(string $objectUuid, string $tagName, ?string $color = null): void {
 		try {
-			$tag = $this->findOrCreateTag(tagName: $tagName);
+			$tag = $this->namedTags->findOrCreate(tagName: $tagName, color: $color);
 		} catch (TagCreationForbiddenException $e) {
 			throw new NotAuthorizedException(message: 'You may not create the tag \'' . $tagName . '\'.');
 		}
@@ -458,6 +350,7 @@ class TaggingHandler implements TaggingHandlerInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function removeObjectTag(string $objectUuid, string $tagName): void {
 		$allTags = $this->systemTagManager->getAllTags(visibilityFilter: null, nameSearchPattern: $tagName);
 		foreach ($allTags as $tag) {
@@ -476,6 +369,21 @@ class TaggingHandler implements TaggingHandlerInterface {
 	}//end removeObjectTag()
 
 	/**
+	 * Whether an object carries a tag of this name.
+	 *
+	 * @param string $objectUuid The object UUID.
+	 * @param string $tagName    The tag name.
+	 *
+	 * @return bool True when the tag is on the object.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	#[\Override]
+	public function hasObjectTag(string $objectUuid, string $tagName): bool {
+		return in_array($tagName, $this->tagNamesOf(objectId: $objectUuid, objectType: self::OBJECT_TAG_TYPE), true);
+	}//end hasObjectTag()
+
+	/**
 	 * Refuse a tag the signed-in caller may not assign or remove.
 	 *
 	 * Tags are looked up with no visibility filter and assigned through the
@@ -490,10 +398,10 @@ class TaggingHandler implements TaggingHandlerInterface {
 	 *
 	 * @throws NotAuthorizedException When Nextcloud does not let the caller assign it.
 	 *
-	 * @spec openspec/changes/flow-tag-object-step/proposal.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private function assertMayAssign(ISystemTag $tag): void {
-		$user = $this->userSession->getUser();
+		$user = $this->caller->user();
 		if ($user === null) {
 			return;
 		}
@@ -514,6 +422,7 @@ class TaggingHandler implements TaggingHandlerInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function getAllTags(): array {
 		try {
 			return $this->namesOf(tags: $this->systemTagManager->getAllTags(visibilityFilter: null));

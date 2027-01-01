@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\File;
+namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use Exception;
 use OCA\OpenRegister\Service\File\FilePreviewHandler;
 use OCA\OpenRegister\Files\Service\File\PreviewSize;
-use OCA\OpenRegister\Kernel\Contracts\Core\PreviewDimensionsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\PreviewDimensionsInterface;
 use OCP\Files\File;
 use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\IPreview;

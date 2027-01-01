@@ -13,11 +13,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\AvgRetentionErasureRun;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\AvgRetentionErasureRun
- */
+#[CoversClass(\OCA\OpenRegister\Service\AvgRetentionErasureRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class AvgRetentionErasureRunTest extends TestCase {
 
 	public function testStampWritesTheDeletionDataAndTheActivity(): void {

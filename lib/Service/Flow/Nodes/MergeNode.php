@@ -54,6 +54,7 @@ use UnexpectedValueException;
 class MergeNode extends LogicNodeBase implements IFlowNode, MergeNodeInterface, IFlowNodeConfigKeys,
 	IFlowNodeConfigForm, IFlowNodeTaxonomy, IFlowSideEffectFree
 {
+	use FormFieldsTrait;
 
 	/**
 	 * The modes this node understands.
@@ -67,6 +68,7 @@ class MergeNode extends LogicNodeBase implements IFlowNode, MergeNodeInterface, 
 	 *
 	 * @return string The id.
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister.merge';
 	}//end getId()
@@ -76,6 +78,7 @@ class MergeNode extends LogicNodeBase implements IFlowNode, MergeNodeInterface, 
 	 *
 	 * @return string The display name.
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Merge');
 	}//end getDisplayName()
@@ -85,6 +88,7 @@ class MergeNode extends LogicNodeBase implements IFlowNode, MergeNodeInterface, 
 	 *
 	 * @return string The description.
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Combine the items arriving from several branches into one list.');
 	}//end getDescription()
@@ -94,6 +98,7 @@ class MergeNode extends LogicNodeBase implements IFlowNode, MergeNodeInterface, 
 	 *
 	 * @return string The icon URL.
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/menu.svg');
 	}//end getIcon()
@@ -105,8 +110,9 @@ class MergeNode extends LogicNodeBase implements IFlowNode, MergeNodeInterface, 
 	 *
 	 * @spec openspec/specs/flow-preflight/spec.md
 	 */
+	#[\Override]
 	public function configKeys(): array {
-		return ['mode', 'key'];
+		return ['mode', 'key', 'branchField'];
 	}//end configKeys()
 
 	/**
@@ -115,25 +121,21 @@ class MergeNode extends LogicNodeBase implements IFlowNode, MergeNodeInterface, 
 	 * @return array<int, array<string, mixed>> The field descriptions.
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) MergedBranches::formField is a stateless helper over its arguments; there is nothing to inject.
 	 */
+	#[\Override]
 	public function configForm(): array {
 		return [
-			[
-				'key' => 'mode',
-				'label' => $this->l10n->t('How to combine'),
-				'type' => 'text',
-				'help' => $this->l10n->t(
-					'"append" keeps every item in branch order (the default), "mergeByKey" joins '
-						. 'the items that share a key into one, "unique" keeps only the first item per key.'
-				),
-			],
-			[
-				'key' => 'key',
-				'label' => $this->l10n->t('Key field'),
-				'type' => 'text',
-				'help' => $this->l10n->t('The field items are matched on. Needed for '
-					. '"mergeByKey" and "unique"; when two branches set the same field, the later branch wins.'),
-			],
+			$this->field(field: new NodeFormField(key: 'mode', label: $this->l10n->t('How to combine'), type: 'text', help: $this->l10n->t(
+				'"append" keeps every item in branch order (the default), "mergeByKey" joins '
+				. 'the items that share a key into one, "unique" keeps only the first item per key.'
+			))),
+			$this->field(field: new NodeFormField(key: 'key', label: $this->l10n->t('Key field'), type: 'text', help: $this->l10n->t(
+				'The field items are matched on. Needed for '
+				. '"mergeByKey" and "unique"; when two branches set the same field, the later branch wins.'
+			))),
+			MergedBranches::formField(l10n: $this->l10n),
 		];
 	}//end configForm()
 
@@ -146,6 +148,7 @@ class MergeNode extends LogicNodeBase implements IFlowNode, MergeNodeInterface, 
 	 *
 	 * @throws UnexpectedValueException When the mode is unknown or a key is missing.
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		$mode = (string)($config['mode'] ?? 'append');
 		if (in_array($mode, self::MODES, true) === false) {
@@ -182,30 +185,31 @@ class MergeNode extends LogicNodeBase implements IFlowNode, MergeNodeInterface, 
 	 * @return array The combined items.
 	 */
 	private function merged(array $items, array $config): array {
-		$key = (string)($config['key'] ?? '');
-
 		return match ((string)($config['mode'] ?? 'append')) {
-			'mergeByKey' => $this->mergeByKey(items: $items, key: $key),
-			'unique' => $this->unique(items: $items, key: $key),
-			default => $this->append(items: $items),
+			'mergeByKey' => $this->mergeByKey(items: $items, config: $config),
+			'unique' => $this->unique(items: $items, config: $config),
+			default => $this->append(items: $items, config: $config),
 		};
 	}//end merged()
 
 	/**
 	 * Append: the engine already concatenated the branches; re-pair each
-	 * item to its own position so provenance stays intact.
+	 * item to its own position so provenance stays intact, keeping its branch.
 	 *
-	 * @param array $items The input items.
+	 * @param array $items  The input items.
+	 * @param array $config The step configuration (`branchField`).
 	 *
 	 * @return array The items, re-paired.
+	 *
+	 * @spec openspec/specs/flow-token-semantics/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) MergedBranches::forConfig is a named constructor over the step config; there is nothing to inject.
 	 */
-	private function append(array $items): array {
-		$out = [];
-		foreach ($items as $index => $item) {
-			$out[] = FlowItems::item(
-				json: (array)($item[FlowItems::JSON] ?? []),
-				options: new FlowItemOptions(binary: (array)($item[FlowItems::BINARY] ?? []), fromItemIndex: $index)
-			);
+	private function append(array $items, array $config): array {
+		$branches = MergedBranches::forConfig(config: $config);
+		$out      = [];
+		foreach (array_values($items) as $index => $item) {
+			$out[] = $branches->passOn(item: (array)$item, index: $index);
 		}
 
 		return $out;
@@ -214,62 +218,76 @@ class MergeNode extends LogicNodeBase implements IFlowNode, MergeNodeInterface, 
 	/**
 	 * Group items by their `key` value and shallow-merge each group's records.
 	 *
-	 * @param array $items The input items.
-	 * @param string $key The field to group on.
+	 * @param array $items  The input items.
+	 * @param array $config The step configuration (`key`, `branchField`).
 	 *
 	 * @return array<int, array> One item per distinct key value.
 	 *
 	 * @spec openspec/specs/flow-merge/spec.md
+	 * @spec openspec/specs/flow-token-semantics/spec.md
 	 */
-	private function mergeByKey(array $items, string $key): array {
-		$groups = [];
-		$order = [];
-		foreach ($items as $index => $item) {
-			$json = (array)($item[FlowItems::JSON] ?? []);
-			$value = (string)($json[$key] ?? '');
-			if (isset($groups[$value]) === false) {
-				$groups[$value] = ['json' => [], 'from' => $index];
-				$order[] = $value;
-			}
-
-			// A later branch's fields win the collision — enrichment as the
-			// record flows through.
-			$groups[$value]['json'] = array_merge($groups[$value]['json'], $json);
-		}
-
+	private function mergeByKey(array $items, array $config): array {
 		$out = [];
-		foreach ($order as $value) {
-			$out[] = FlowItems::item(json: $groups[$value]['json'], options: new FlowItemOptions(binary: [], fromItemIndex: $groups[$value]['from']));
+		foreach ($this->groupsByKey(items: $items, config: $config) as $group) {
+			$out[] = $group['branches']->item(json: $group['json'], options: new FlowItemOptions(binary: [], fromItemIndex: $group['from']));
 		}
 
 		return $out;
 	}//end mergeByKey()
 
 	/**
+	 * The items grouped by their `key` value, in first-seen order: each
+	 * group's merged record, its first index and its branches.
+	 *
+	 * A later branch's fields win the collision: enrichment as the record
+	 * flows through.
+	 *
+	 * @param array $items  The input items.
+	 * @param array $config The step configuration (`key`, `branchField`).
+	 *
+	 * @return array<string, array{json: array, from: int, branches: MergedBranches}> The groups.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) MergedBranches::forConfig is a named constructor over the step config; there is nothing to inject.
+	 */
+	private function groupsByKey(array $items, array $config): array {
+		$key    = (string)($config['key'] ?? '');
+		$empty  = MergedBranches::forConfig(config: $config);
+		$groups = [];
+		foreach (array_values($items) as $index => $item) {
+			$json  = (array)($item[FlowItems::JSON] ?? []);
+			$value = (string)($json[$key] ?? '');
+			$groups[$value] ??= ['json' => [], 'from' => $index, 'branches' => $empty->fresh()];
+			$groups[$value]['json'] = array_merge($groups[$value]['json'], $json);
+			$groups[$value]['branches']->add(item: (array)$item);
+		}
+
+		return $groups;
+	}//end groupsByKey()
+
+	/**
 	 * Keep the first item for each distinct `key` value; drop later duplicates.
 	 *
-	 * @param array $items The input items.
-	 * @param string $key The field to dedupe on.
+	 * @param array $items  The input items.
+	 * @param array $config The step configuration (`key`, `branchField`).
 	 *
 	 * @return array<int, array> The deduplicated items.
 	 *
 	 * @spec openspec/specs/flow-merge/spec.md
+	 * @spec openspec/specs/flow-token-semantics/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) MergedBranches::forConfig is a named constructor over the step config; there is nothing to inject.
 	 */
-	private function unique(array $items, string $key): array {
-		$seen = [];
-		$out = [];
-		foreach ($items as $index => $item) {
-			$json = (array)($item[FlowItems::JSON] ?? []);
-			$value = (string)($json[$key] ?? '');
-			if (isset($seen[$value]) === true) {
-				continue;
+	private function unique(array $items, array $config): array {
+		$key      = (string)($config['key'] ?? '');
+		$branches = MergedBranches::forConfig(config: $config);
+		$seen     = [];
+		$out      = [];
+		foreach (array_values($items) as $index => $item) {
+			$value = (string)(((array)($item[FlowItems::JSON] ?? []))[$key] ?? '');
+			if (isset($seen[$value]) === false) {
+				$seen[$value] = true;
+				$out[]        = $branches->passOn(item: (array)$item, index: $index);
 			}
-
-			$seen[$value] = true;
-			$out[] = FlowItems::item(
-				json: $json,
-				options: new FlowItemOptions(binary: (array)($item[FlowItems::BINARY] ?? []), fromItemIndex: $index)
-			);
 		}
 
 		return $out;
@@ -280,8 +298,9 @@ class MergeNode extends LogicNodeBase implements IFlowNode, MergeNodeInterface, 
 	 *
 	 * @return string The BPMN kind.
 	 *
-	 * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
+	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
+	#[\Override]
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_GATEWAY;
 

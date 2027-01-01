@@ -67,9 +67,9 @@ class ZuiddrechtPublicSpaceTest extends TestCase {
 		$descriptor = self::read(path: self::DESCRIPTOR_FILE);
 		$set        = self::read(path: self::CAST_FILE);
 
-		$this->assertSame(expected: 'mock', actual: $descriptor['x-openregister']['type']);
-		$this->assertSame(expected: 'Openbare ruimte', actual: $descriptor['components']['registers']['public-space']['title']);
-		$this->assertContains(needle: ['register' => 'public-space', 'mock' => true], haystack: $set['requires']);
+		$this->assertSame('mock', $descriptor['x-openregister']['type']);
+		$this->assertSame('Openbare ruimte', $descriptor['components']['registers']['public-space']['title']);
+		$this->assertContains(['register' => 'public-space', 'mock' => true], $set['requires']);
 	}//end testTheRegisterIsAMockTheSetRequires()
 
 	/**
@@ -88,18 +88,18 @@ class ZuiddrechtPublicSpaceTest extends TestCase {
 		}
 
 		$this->assertSame(
-			expected: [
+			[
 				'tree'           => ['Bomenregister', 9, true],
 				'street-light'   => ['Openbare verlichting', 7, true],
 				'play-equipment' => ['Buitenruimte', 11, true],
 				'market-pitch'   => ['Markt', 6, false],
 				'road-section'   => ['Wegen en paden', 6, true],
 			],
-			actual: $shape
+			$shape
 		);
 		$this->assertSame(
-			expected: array_keys($schemas),
-			actual: self::read(path: self::DESCRIPTOR_FILE)['components']['registers']['public-space']['schemas']
+			array_keys($schemas),
+			self::read(path: self::DESCRIPTOR_FILE)['components']['registers']['public-space']['schemas']
 		);
 	}//end testTheSchemasCarryTheCatalogueColumns()
 
@@ -118,17 +118,17 @@ class ZuiddrechtPublicSpaceTest extends TestCase {
 			)
 		);
 
-		$this->assertCount(expectedCount: 13, haystack: $objects);
+		$this->assertCount(13, $objects);
 		foreach ($objects as $object) {
 			$schema = ($schemas[$object['schema']] ?? null);
-			$this->assertNotNull(actual: $schema, message: $object['key']);
-			$this->assertSame(expected: [], actual: array_diff($schema['required'], array_keys($object['data'])), message: $object['key']);
-			$this->assertSame(expected: [], actual: array_diff(array_keys($object['data']), array_keys($schema['properties'])), message: $object['key']);
-			$this->assertContains(needle: $object['data']['status'], haystack: $schema['properties']['status']['enum'], message: $object['key']);
+			$this->assertNotNull($schema, $object['key']);
+			$this->assertSame([], array_diff($schema['required'], array_keys($object['data'])), $object['key']);
+			$this->assertSame([], array_diff(array_keys($object['data']), array_keys($schema['properties'])), $object['key']);
+			$this->assertContains($object['data']['status'], $schema['properties']['status']['enum'], $object['key']);
 		}
 
 		$identifications = array_map(static fn (array $object): string => $object['data']['identification'], $objects);
-		$this->assertSame(expected: $identifications, actual: array_values(array_unique($identifications)));
+		$this->assertSame($identifications, array_values(array_unique($identifications)));
 	}//end testEveryObjectFitsItsSchema()
 
 	/**
@@ -139,12 +139,12 @@ class ZuiddrechtPublicSpaceTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryObjectPassesTheValidator(): void {
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('getBaseUrl')->willReturn('http://localhost:8080');
 		$validator = new ValidateObject(
-			schemas: new ValidationSchemaSource(config: $this->createMock(originalClassName: IAppConfig::class), schemaMapper: $this->createMock(originalClassName: SchemaMapper::class), urlGenerator: $urls),
-			lookups: new ValidationLookups(objectMapper: $this->createMock(originalClassName: MagicMapper::class), userManager: $this->createMock(originalClassName: IUserManager::class)),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			schemas: new ValidationSchemaSource(config: $this->createMock(IAppConfig::class), schemaMapper: $this->createMock(SchemaMapper::class), urlGenerator: $urls),
+			lookups: new ValidationLookups(objectMapper: $this->createMock(MagicMapper::class), userManager: $this->createMock(IUserManager::class)),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$schemas = self::read(path: self::DESCRIPTOR_FILE)['components']['schemas'];
@@ -169,18 +169,18 @@ class ZuiddrechtPublicSpaceTest extends TestCase {
 			$json   = json_decode(json: (string) json_encode(value: $declared), associative: false);
 			$result = $validator->validateObject(object: $data, schema: $schema, schemaObject: $json);
 			$this->assertTrue(
-				condition: $result->isValid(),
-				message: $object['key'].': '.$validator->generateErrorMessage(result: $result)
+				$result->isValid(),
+				$object['key'].': '.$validator->generateErrorMessage(result: $result)
 			);
 			$this->assertSame(
-				expected: [],
-				actual: (new GeoJsonGeometryValidator())->validateObject(object: $data, schema: $schema),
-				message: $object['key']
+				[],
+				(new GeoJsonGeometryValidator())->validateObject(object: $data, schema: $schema),
+				$object['key']
 			);
 			$checked++;
 		}
 
-		$this->assertSame(expected: 13, actual: $checked);
+		$this->assertSame(13, $checked);
 	}//end testEveryObjectPassesTheValidator()
 
 	/**
@@ -198,8 +198,8 @@ class ZuiddrechtPublicSpaceTest extends TestCase {
 		}
 
 		$this->assertSame(
-			expected: [['Fietspad Lindelaan', 'In beheer'], ['Lichtmast 14', 'Gepland'], ['Lichtmast 15', 'Gepland']],
-			actual: [$byIdentification['BGT wgl.0505.1234'], $byIdentification['LM-0014'], $byIdentification['LM-0015']]
+			[['Fietspad Lindelaan', 'In beheer'], ['Lichtmast 14', 'Gepland'], ['Lichtmast 15', 'Gepland']],
+			[$byIdentification['BGT wgl.0505.1234'], $byIdentification['LM-0014'], $byIdentification['LM-0015']]
 		);
 	}//end testTheLindelaanObjectsCarryTheirStatus()
 }//end class

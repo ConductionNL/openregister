@@ -12,7 +12,7 @@ import {
 } from '../../services/listPage.js'
 import { statisticsGetter } from './trailStatistics.js'
 
-const apiUrl = '/index.php/apps/openregister/api'
+const apiUrl = '/index.php/apps/openregister/api/v1'
 
 /**
  * The statistics with every count at 0.
@@ -91,6 +91,24 @@ function searchTrailInsightsState() {
 		activity: { hourly: [], daily: [], weekly: [], monthly: [] },
 		registerSchemaStats: [],
 		userAgentStats: [],
+	}
+}
+
+/**
+ * How the store keeps each panel of the sidebar's combined answer, keyed by
+ * the panel's name in that answer.
+ *
+ * @param {object} store The search trail store.
+ * @param {string} period The activity interval the panels were read for.
+ * @return {Object<string, Function>} A setter per panel.
+ */
+function sidebarPanelSetters(store, period) {
+	return {
+		statistics: (data) => store.setStatistics(data),
+		popularTerms: (data) => store.setPopularTerms(data),
+		registerSchemaStats: (data) => store.setRegisterSchemaStats(data),
+		userAgentStats: (data) => store.setUserAgentStats(data),
+		activity: (data) => store.setActivity({ [period]: data }),
 	}
 }
 
@@ -382,6 +400,41 @@ export const useSearchTrailStore = defineStore('searchTrail', {
 				log: (error) =>
 					console.error('Error fetching user agent statistics:', error),
 				keep: (data) => this.setUserAgentStats(data),
+			})
+		},
+
+		/**
+		 * Fetch the sidebar's five statistics (statistics, popular terms,
+		 * register/schema statistics, user agents and the activity of `period`)
+		 * in one request: GET /api/search-trails/panels answers each panel as
+		 * its own endpoint would. Each panel that answered is kept as its own
+		 * read keeps it; the keys of the panels that did not are returned.
+		 *
+		 * @param {string} period - The activity interval (hourly, daily, weekly, monthly)
+		 * @return {Promise<Array<string>>} The panels that did not answer 200
+		 * @throws {Error} When the request itself fails.
+		 *
+		 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-search-trail-analytics-dashboard
+		 */
+		async fetchSidebarPanels(period = 'daily') {
+			const answers = await storeRequest(this, {
+				url: `${apiUrl}/search-trails/panels?interval=${period}`,
+				request: {
+					method: 'GET',
+					failure: 'Failed to fetch search trail statistics',
+				},
+				// Not logged here: the sidebar then loads every panel through its
+				// own read, and those log what fails.
+				log: () => {},
+			})
+			const keep = sidebarPanelSetters(this, period)
+			return Object.keys(keep).filter((panel) => {
+				const answer = answers?.[panel]
+				if (answer?.status !== 200) {
+					return true
+				}
+				keep[panel](answer.data)
+				return false
 			})
 		},
 

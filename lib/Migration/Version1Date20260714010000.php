@@ -60,6 +60,7 @@ class Version1Date20260714010000 extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/specs/approval-workflow/spec.md
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
@@ -77,14 +78,7 @@ class Version1Date20260714010000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table->addColumn(
-			name: 'requester_id',
-			typeName: Types::STRING,
-			options: [
-				'notnull' => false,
-				'length' => 255,
-			]
-		);
+		$table->addColumn(name: 'requester_id', typeName: Types::STRING, options: ['notnull' => false, 'length' => 255]);
 
 		$output->info('Added requester_id to openregister_approval_steps');
 

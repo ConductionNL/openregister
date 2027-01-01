@@ -7,7 +7,7 @@
  * {@see EvidenceSourceProvider} implementations, deduplicates items by
  * `contentHash` (re-runs are idempotent), and writes each item's `sourceId`,
  * `contentHash` and per-item `status` onto the case's declared `evidence`
- * sub-collection through {@see CaseObjectAccessor} (ObjectService, RBAC +
+ * sub-collection through {@see CaseObjectAccessorInterface} (ObjectService, RBAC +
  * multitenancy). Each attach is audited through the case's immutable
  * hash-chained trail (the accessor pins the write to the DSAR activity).
  *
@@ -34,7 +34,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Gdpr\Evidence;
 
-use OCA\OpenRegister\Service\Gdpr\Case\CaseObjectAccessor;
+use OCA\OpenRegister\Service\Gdpr\Case\CaseObjectAccessorInterface;
 use OCA\OpenRegister\Service\Gdpr\Case\CasePayload;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -48,12 +48,12 @@ class EvidenceHarvestService implements EvidenceHarvestServiceInterface {
 	 * Constructor.
 	 *
 	 * @param EvidenceSourceRegistry $registry The provider registry (registered sources only).
-	 * @param CaseObjectAccessor $accessor RBAC-scoped, audited case load/save.
+	 * @param CaseObjectAccessorInterface $accessor RBAC-scoped, audited case load/save.
 	 * @param LoggerInterface $logger Logger for per-source diagnostics.
 	 */
 	public function __construct(
 		private readonly EvidenceSourceRegistry $registry,
-		private readonly CaseObjectAccessor $accessor,
+		private readonly CaseObjectAccessorInterface $accessor,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -74,6 +74,7 @@ class EvidenceHarvestService implements EvidenceHarvestServiceInterface {
 	 *
 	 * @spec openspec/specs/dsar-evidence-collection/spec.md
 	 */
+	#[\Override]
 	public function harvest(string $caseUuid): array {
 		$case = CasePayload::loaded(case: $this->accessor->load(caseUuid: $caseUuid), caseUuid: $caseUuid);
 		$data = $case->getObject();

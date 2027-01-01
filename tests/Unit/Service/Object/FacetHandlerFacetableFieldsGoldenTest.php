@@ -18,9 +18,12 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Object\FacetHandler;
+use OCA\OpenRegister\Service\Object\FacetPolicies;
 use OCA\OpenRegister\Service\Object\FacetLookups;
 use OCA\OpenRegister\Service\Object\FacetResponseCache;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -33,22 +36,22 @@ use ReflectionMethod;
  * withheld or allowed, date and non-date types, declared match types and controls, entries that
  * are not schemas, and a schema whose properties cannot be read. Set OR_GOLDEN_RECORD=1 to
  * rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Service\Object\FacetHandler
- * @covers \OCA\OpenRegister\Service\Object\FacetCalculation
- * @covers \OCA\OpenRegister\Service\Object\FacetListing
- * @covers \OCA\OpenRegister\Service\Object\FacetEntry
- * @covers \OCA\OpenRegister\Service\Object\FacetableFieldDiscovery
- * @covers \OCA\OpenRegister\Service\Object\FacetRun
- * @covers \OCA\OpenRegister\Service\Object\NonAggregatedFacetKey
- * @uses   \OCA\OpenRegister\Service\Rbac\AggregateVisibility
- * @uses   \OCA\OpenRegister\Search\Service\Search\PropertySearchProfile
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
- * @uses \OCA\OpenRegister\Service\Object\FacetLookups
- * @uses \OCA\OpenRegister\Service\PropertyAccessRequest
- * @uses \OCA\OpenRegister\Service\SchemaProperty
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\FacetHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\FacetPolicies::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\FacetCalculation::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\FacetListing::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\FacetEntry::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\FacetableFieldDiscovery::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\FacetRun::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\NonAggregatedFacetKey::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AggregateVisibility::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\PropertySearchProfile::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\FacetLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyAccessRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaProperty::class)]
 class FacetHandlerFacetableFieldsGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/facet-handler-facetable-fields-golden.json';
@@ -69,7 +72,7 @@ class FacetHandlerFacetableFieldsGoldenTest extends TestCase {
 		}
 
 		$expected = json_decode((string) file_get_contents(self::FIXTURE), true);
-		$this->assertSame(expected: $expected, actual: $actual);
+		$this->assertSame($expected, $actual);
 	}//end testScenariosMatchTheGolden()
 
 	/**
@@ -173,8 +176,7 @@ class FacetHandlerFacetableFieldsGoldenTest extends TestCase {
 			lookups: new FacetLookups($this->createMock(MagicMapper::class), $this->createMock(SchemaMapperInterface::class)),
 			responseCache: $this->createMock(FacetResponseCache::class),
 			logger: $logger,
-			searchProfile: new \OCA\OpenRegister\Search\Service\Search\PropertySearchProfile(),
-			propertyRbac: $rbac
+			policies: new FacetPolicies(searchProfile: new \OCA\OpenRegister\Search\Service\Search\PropertySearchProfile(), propertyRbac: $rbac)
 		);
 
 		$method = new ReflectionMethod(FacetHandler::class, 'getFacetableFieldsFromSchemas');

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * SchemaGrantEvaluator: the answer of the deprecated Schema::hasPermission().
+ * SchemaGrantEvaluator: whether a schema's authorization block grants a GrantQuery.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -25,10 +25,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\GrantObject;
 /**
  * Answers whether a schema's authorization block lets a group perform an action.
  *
- * The body of Schema::hasPermission(), which is deprecated and has no
- * production callers: the canonical evaluators are PermissionHandlerInterface (PHP
- * side) and MagicRbacHandler (SQL side). Admin and owner bypass first, then an
- * empty block allows everything, then an unlisted action is denied.
+ * Formerly the body of Schema::hasPermission(), removed from the entity and from
+ * SchemaInterface so Kernel no longer names this Core class. It has no production
+ * callers: the canonical evaluators are PermissionHandlerInterface (PHP side) and
+ * MagicRbacHandler (SQL side). Admin and owner bypass first, then an empty block
+ * allows everything, then an unlisted action is denied.
  *
  * No strict_types: moved out of Schema, which declares none, so every value
  * keeps the coercion it had there.
@@ -40,6 +41,14 @@ final class SchemaGrantEvaluator {
 	/**
 	 * Whether the authorization block grants the query.
 	 *
+	 * Fail-closed (rbac-default-deny): once a schema opts into authorization
+	 * (non-empty block), an action that is not explicitly listed is denied,
+	 * including the `public` pseudo-group. The empty-block open-default and the
+	 * admin/owner bypasses still apply, and a schema without an authorization
+	 * block grants everyone every permission. Kept consistent with the active
+	 * enforcement paths (PermissionHandlerInterface / MagicRbacHandler) even
+	 * though this entity-level helper currently has no lib/ enforcement callers.
+	 *
 	 * @param array|null $authorization The schema's authorization block.
 	 * @param GrantQuery $query         The question.
 	 *
@@ -50,17 +59,10 @@ final class SchemaGrantEvaluator {
 			return true;
 		}
 
-		// If no authorization is set, everyone has all permissions.
 		if (empty($authorization) === true) {
 			return true;
 		}
 
-		// Fail-closed (rbac-default-deny): once a schema opts into authorization
-		// (non-empty block), an action that is not explicitly listed is denied —
-		// including the `public` pseudo-group. The empty-block open-default above
-		// and the admin/owner bypasses still apply. Kept consistent with the
-		// active enforcement paths (PermissionHandlerInterface / MagicRbacHandler) even
-		// though this entity-level helper currently has no lib/ enforcement callers.
 		if (empty($authorization[$query->action]) === true) {
 			return false;
 		}

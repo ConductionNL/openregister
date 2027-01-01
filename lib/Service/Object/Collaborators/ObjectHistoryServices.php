@@ -37,16 +37,12 @@ final class ObjectHistoryServices {
 	 * Bundle the services.
 	 *
 	 * @param LockHandler             $lockHandler     Handler for object locking.
-	 * @param AuditHandler            $auditHandler    Handler for audit trail operations.
-	 * @param RevertHandler           $revertHandler   Handler for revert operations.
 	 * @param SaveBoundaryInterface|null $autoTransitions The write boundary around a save (the request-scoped automatic-transition pass answers it).
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function __construct(
 		public readonly LockHandler $lockHandler,
-		public readonly AuditHandler $auditHandler,
-		public readonly RevertHandler $revertHandler,
 		public readonly ?SaveBoundaryInterface $autoTransitions = null,
 	) {
 	}//end __construct()

@@ -28,11 +28,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
+use OCA\OpenRegister\Tests\Unit\Support\AdminFollowsGroups;
 use OCA\OpenRegister\Db\MagicMapper\AliasedRows;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\RbacAccessCall;
+use OCA\OpenRegister\Db\MagicMapper\RbacRowPredicate;
 use OCA\OpenRegister\Db\MagicMapper\RbacFilterCall;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\AnonymousEvaluationContext;
@@ -49,6 +51,8 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -57,39 +61,57 @@ use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler
- * @uses \OCA\OpenRegister\Db\MagicMapper\AliasedRows
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\MagicMapper\RbacAccessCall
- * @uses \OCA\OpenRegister\Db\MagicMapper\RbacFilterCall
- * @uses \OCA\OpenRegister\Db\MagicMapper\RbacMatchSql
- * @uses \OCA\OpenRegister\Db\MagicMapper\RbacOperatorTerm
- * @uses \OCA\OpenRegister\Db\MagicMapper\RbacQueryMatch
- * @uses \OCA\OpenRegister\Db\MagicMapper\RbacSqlDialect
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses \OCA\OpenRegister\Service\Object\DraftStatusPolicy
- * @uses \OCA\OpenRegister\Service\OrganisationContext
- * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationColumn
- * @uses \OCA\OpenRegister\Service\Rbac\DenyEnforcementMode
- * @uses \OCA\OpenRegister\Service\Rbac\DenyEntryMatcher
- * @uses \OCA\OpenRegister\Service\Rbac\DenyQuestion
- * @uses \OCA\OpenRegister\Service\Rbac\DenyResolver
- * @uses \OCA\OpenRegister\Service\Rbac\DenyRowTest
- * @uses \OCA\OpenRegister\Service\Rbac\GrantedRows
- * @uses \OCA\OpenRegister\Service\Rbac\McpScope
- * @uses \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
- * @uses \OCA\OpenRegister\Service\Rbac\RbacCollaborators
- * @uses \OCA\OpenRegister\Service\Rbac\RbacFallbacks
- * @uses \OCA\OpenRegister\Service\Rbac\ReadRuleTenancy
- * @uses \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
- * @uses \OCA\OpenRegister\Service\Rbac\RuleColumns
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunMapperSupport::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\AliasedRows::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacAccessCall::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacFilterCall::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacMatchSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacOperatorTerm::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacQueryMatch::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacSqlDialect::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftStatusPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AuthorizationColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEnforcementMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEntryMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyQuestion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyRowTest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantedRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\McpScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectScopeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RbacCollaborators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RbacFallbacks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ReadRuleTenancy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RecordMetadataConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RuleColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationListTerm::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationClearances::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClearanceResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantNarrower::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\UndecidablePosture::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacMatchValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\NarrowedAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\NestedMatchPath::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacRowPredicate::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\DenyRowSql::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
 class MagicRbacHandlerGoldenTest extends TestCase {
+	use AdminFollowsGroups;
+
 	use RecordingQueryBuilderTrait;
 
 	private const FIXTURE = __DIR__ . '/fixtures/rbac-handler-golden.json';
@@ -243,7 +265,7 @@ class MagicRbacHandlerGoldenTest extends TestCase {
 			$out['sql read'] = $this->capture(fn () => $handler->buildRbacConditionsSql((new RbacAccessCall(schema: $schema, columnPrefix: ''))->forAction('read')->onTable('openregister_table_1_2')));
 			$out['sql update prefixed'] = $this->capture(fn () => $handler->buildRbacConditionsSql((new RbacAccessCall(schema: $schema, columnPrefix: 'r.'))->forAction('update')));
 			$out['alias predicate'] = $this->capture(fn () => $handler->buildRbacPredicateForAlias($schema, new AliasedRows('rel', 'read')));
-			$out['row predicate'] = $this->capture(fn () => $handler->buildRbacRowPredicateSql((new RbacAccessCall(schema: $schema))->forAction('read')));
+			$out['row predicate'] = $this->capture(fn () => (new RbacRowPredicate($handler))->forCall((new RbacAccessCall(schema: $schema))->forAction('read')));
 			$out['qualifies read'] = $this->capture(fn () => $handler->callerQualifiesForAction($schema, 'read'));
 			$out['qualifies update'] = $this->capture(fn () => $handler->callerQualifiesForAction($schema, 'update'));
 			$out['bypasses multitenancy'] = $this->capture(fn () => $handler->hasConditionalRulesBypassingMultitenancy($schema, 'read'));
@@ -253,13 +275,14 @@ class MagicRbacHandlerGoldenTest extends TestCase {
 			$out['has cross organisation'] = $this->capture(fn () => $handler->hasCrossOrganisationBranch($schema));
 			$out['cross organisation sql'] = $this->capture(fn () => $handler->getCrossOrganisationBranchSql($schema));
 			$out['holds grants'] = $this->capture(fn () => $handler->currentCallerHoldsObjectGrants());
-			$out['quoted groups'] = $this->capture(fn () => $handler->quotedCallerGroups());
+			$out['quoted groups'] = $this->capture(fn () => \Closure::bind(fn (): array => $this->quotedCallerGroups(), $handler, \OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler::class)());
 
 			$qb = $this->recordingBuilder();
 			$branch = $this->capture(fn () => $handler->getCrossOrganisationBranch($qb, $schema));
 			$out['cross organisation qb'] = [is_string($branch) || $branch instanceof \Stringable ? (string) $branch : gettype($branch), $this->queryLog];
 			$this->queryLog = [];
 
+			(new \OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator())->forgetRecordedRefusals();
 			foreach (['read', 'update'] as $action) {
 				$thrown = $this->capture(fn () => $handler->applyRbacFilters((new RbacFilterCall(qb: $this->recordingBuilder(), schema: $schema))->forAction($action)->onTable('openregister_table_1_2')));
 				$out['qb ' . $action] = [$thrown, $this->queryLog];
@@ -286,12 +309,12 @@ class MagicRbacHandlerGoldenTest extends TestCase {
 	private function inMode(string $mode, ?string $uid, callable $run): array {
 		$inner = $run;
 		if ($uid === '@anonymous') {
-			$inner = static fn () => AnonymousEvaluationContext::run($run);
+			$inner = static fn () => (new AnonymousEvaluationContext())->run($run);
 		}
 
 		return match ($mode) {
-			'system operation' => SystemOperationContext::run($inner),
-			'organisation context' => OrganisationContext::run('org-ctx', $inner),
+			'system operation' => (new SystemOperationContext())->run($inner),
+			'organisation context' => (new OrganisationContext())->run('org-ctx', $inner),
 			default => $inner(),
 		};
 	}//end inMode()
@@ -313,17 +336,18 @@ class MagicRbacHandlerGoldenTest extends TestCase {
 	}//end schema()
 
 	private function handler(?string $uid, array $groups, string $platform, string $mode): MagicRbacHandler {
-		$userSession = $this->createMock(IUserSession::class);
-		$groupManager = $this->createMock(IGroupManager::class);
+		$userSession = $this->createStub(IUserSession::class);
+		$groupManager = $this->createStub(IGroupManager::class);
+		$this->adminFollowsGroups(groupManager: $groupManager);
 		if ($uid !== null && $uid !== '@anonymous') {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$userSession->method('getUser')->willReturn($user);
 			$groupManager->method('getUserGroupIds')->willReturn($groups);
 		}
 
 		$args = [
-			new MagicMapperIdentity($userSession, $groupManager, $this->createMock(IUserManager::class)),
+			new MagicMapperIdentity($userSession, $groupManager, $this->createStub(IUserManager::class)),
 			new MagicRbacSettings($this->appConfig()),
 			new MagicRbacSupport($this->matcher($uid, $groups), $this->container($uid, $platform), $this->logger()),
 		];
@@ -345,7 +369,7 @@ class MagicRbacHandlerGoldenTest extends TestCase {
 			'kees' => 'org-2',
 			default => null,
 		};
-		$matcher = $this->createMock(ConditionMatcher::class);
+		$matcher = $this->createStub(ConditionMatcher::class);
 		$matcher->method('resolveDynamicValue')->willReturnCallback(
 			static fn (mixed $value): mixed => match ($value) {
 				'$userId' => ($uid === '@anonymous' ? null : $uid),
@@ -363,7 +387,7 @@ class MagicRbacHandlerGoldenTest extends TestCase {
 	}//end matcher()
 
 	private function container(?string $uid, string $platform): ContainerInterface {
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createStub(IDBConnection::class);
 		if ($platform === 'postgres') {
 			$db->method('getDatabasePlatform')->willReturn(new PostgreSQLPlatform());
 			$db->method('getDatabaseProvider')->willReturn(IDBConnection::PLATFORM_POSTGRES);
@@ -372,22 +396,22 @@ class MagicRbacHandlerGoldenTest extends TestCase {
 			$db->method('getDatabaseProvider')->willReturn(IDBConnection::PLATFORM_MYSQL);
 		}
 
-		$organisations = $this->createMock(OrganisationServiceInterface::class);
+		$organisations = $this->createStub(OrganisationServiceInterface::class);
 		$organisations->method('getSystemReaderGroups')->willReturn(['readers']);
 		$organisations->method('getSystemUserId')->willReturn('system');
 
-		$grants = $this->createMock(ObjectGrantResolver::class);
+		$grants = $this->createStub(ObjectGrantResolver::class);
 		$granted = ($uid === 'jan' ? ['uuid-1' => true, "uu'id-2" => true] : []);
 		$grants->method('grantedObjectUuidsFor')->willReturn($granted);
 		$grants->method('hasAnyGrant')->willReturn($granted !== []);
 
-		$permissions = $this->createMock(PermissionHandlerInterface::class);
+		$permissions = $this->createStub(PermissionHandlerInterface::class);
 		$permissions->method('resolveAuthorization')->willReturnCallback(
 			static fn (Schema $schema): ?array => $schema->getAuthorization()
 		);
 		$permissions->method('resolveInheritFromPublic')->willReturn($uid === 'kees');
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static fn (string $id): mixed => match ($id) {
 				PermissionHandlerInterface::class => $permissions,
@@ -401,7 +425,7 @@ class MagicRbacHandlerGoldenTest extends TestCase {
 	}//end container()
 
 	private function logger(): LoggerInterface {
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		foreach (['warning', 'debug', 'info', 'error'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				function (string $message, array $context = []) use ($level): void {
@@ -415,7 +439,7 @@ class MagicRbacHandlerGoldenTest extends TestCase {
 	}//end logger()
 
 	private function appConfig(): IAppConfig {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($key === 'deny_enforcement' ? $this->denyMode : $default)
 		);

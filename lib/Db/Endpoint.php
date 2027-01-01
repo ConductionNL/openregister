@@ -28,6 +28,7 @@ use JsonSerializable;
 use OCA\OpenRegister\Db\Endpoint\EndpointFieldTypes;
 use OCP\AppFramework\Db\Entity;
 use RuntimeException;
+use Symfony\Component\Uid\Uuid;
 
 /**
  * Class Endpoint
@@ -41,6 +42,18 @@ use RuntimeException;
  * @license   EUPL-1.2
  * @version   GIT: <git_id>
  * @link      https://OpenRegister.app
+ *
+ * @method string|null getName()
+ * @method void setName(?string $name)
+ * @method string|null getMethod()
+ * @method void setMethod(?string $method)
+ * @method string|null getTargetType()
+ * @method void setTargetType(?string $targetType)
+ * @method string|null getTargetId()
+ * @method void setTargetId(?string $targetId)
+ * @method void setUuid(?string $uuid)
+ * @method void setCreated(?DateTime $created)
+ * @method void setUpdated(?DateTime $updated)
  *
  * @SuppressWarnings(PHPMD.TooManyFields) Domain entity requires many fields for complete endpoint configuration
  *
@@ -212,10 +225,38 @@ class Endpoint extends Entity implements JsonSerializable {
 	 * Initialize the entity and define field types
 	 */
 	public function __construct() {
-		foreach (EndpointFieldTypes::TYPES as $fieldName => $type) {
+		foreach (EndpointFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()
+
+	/**
+	 * Give a new endpoint a uuid when it has none, and set its created and updated times to now.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/openapi-generation/spec.md
+	 */
+	public function stampNew(): void {
+		if (empty($this->uuid) === true) {
+			$this->setUuid(Uuid::v4()->toRfc4122());
+		}
+
+		$now = new DateTime();
+		$this->setCreated($now);
+		$this->setUpdated($now);
+	}//end stampNew()
+
+	/**
+	 * Mark the endpoint as changed now.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/openapi-generation/spec.md
+	 */
+	public function stampUpdated(): void {
+		$this->setUpdated(new DateTime());
+	}//end stampUpdated()
 
 	/**
 	 * Get the endpoint path
@@ -310,8 +351,24 @@ class Endpoint extends Entity implements JsonSerializable {
 			'conditions' => $this->getConditions(),
 			'rules' => $this->getRules(),
 			'configurations' => $this->getConfigurations(),
-			'slug' => $this->getSlug(),
+			'slug' => $this->serialisedSlug(),
 			'groups' => $this->getGroups(),
 		];
 	}//end jsonOverrides()
+
+	/**
+	 * The slug as serialised: the set or generated one, null when neither exists.
+	 *
+	 * A new endpoint or one whose name is blank has no slug to give, and
+	 * serialising it must not throw (it would fail a whole listing).
+	 *
+	 * @return string|null The slug, or null when none can be given.
+	 */
+	private function serialisedSlug(): ?string {
+		try {
+			return $this->getSlug();
+		} catch (RuntimeException) {
+			return null;
+		}
+	}//end serialisedSlug()
 }//end class

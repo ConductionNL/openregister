@@ -1,4 +1,4 @@
-/**
+/*!
  * The LLM settings section's actions: retrying the connection, saving and
  * switching the LLM on, reloading after the configuration dialog, and the
  * status class and number and date formatting the tiles read.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import LlmConfiguration from './LlmConfiguration.vue'
 
@@ -92,14 +93,22 @@ describe('LlmConfiguration.retryConnection', () => {
 		expect(loadingDuring).toBe(true)
 		expect(settingsStore.getChatStats).toHaveBeenCalledTimes(1)
 		expect(settingsStore.getExtractionStats).toHaveBeenCalledTimes(1)
-		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/settings/database')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/apps/openregister/api/v1/settings/database',
+		)
 		expect(ctx.llmError).toBe(false)
 		expect(ctx.llmConnectionStatus).toBe('Connected ✓')
 		expect(ctx.loadingStats).toBe(false)
 	})
 
 	it('marks the connection down with the failure message', async () => {
-		const ctx = context(store({ getExtractionStats: jest.fn(() => Promise.reject(new Error('timeout'))) }))
+		const ctx = context(
+			store({
+				getExtractionStats: jest.fn(() =>
+					Promise.reject(new Error('timeout')),
+				),
+			}),
+		)
 		await ctx.retryConnection()
 		expect(ctx.llmError).toBe(true)
 		expect(ctx.llmErrorMessage).toBe('timeout')
@@ -108,7 +117,9 @@ describe('LlmConfiguration.retryConnection', () => {
 	})
 
 	it('falls back to its own message when the failure has none', async () => {
-		const ctx = context(store({ getExtractionStats: jest.fn(() => Promise.reject({})) }))
+		const ctx = context(
+			store({ getExtractionStats: jest.fn(() => Promise.reject({})) }),
+		)
 		await ctx.retryConnection()
 		expect(ctx.llmErrorMessage).toBe('Failed to connect to LLM service')
 	})
@@ -131,20 +142,29 @@ describe('LlmConfiguration.saveSettings', () => {
 
 	it('logs a failed save and clears the saving flag', async () => {
 		const failure = new Error('refused')
-		const ctx = context(store({ saveLlmSettings: jest.fn(() => Promise.reject(failure)) }))
+		const ctx = context(
+			store({ saveLlmSettings: jest.fn(() => Promise.reject(failure)) }),
+		)
 		await ctx.saveSettings()
-		expect(consoleError).toHaveBeenCalledWith('Failed to save LLM settings:', failure)
+		expect(consoleError).toHaveBeenCalledWith(
+			'Failed to save LLM settings:',
+			failure,
+		)
 		expect(ctx.saving).toBe(false)
 	})
 })
 
 describe('LlmConfiguration.onLlmEnabledChange', () => {
 	it('patches only the enabled flag, then loads the vector statistics', async () => {
-		const settingsStore = store({ getVectorStats: jest.fn(() => Promise.resolve({ success: true })) })
+		const settingsStore = store({
+			getVectorStats: jest.fn(() => Promise.resolve({ success: true })),
+		})
 		const ctx = context(settingsStore)
 		ctx.llmSettings.enabled = true
 		await ctx.onLlmEnabledChange()
-		expect(settingsStore.patchLlmSettings).toHaveBeenCalledWith({ enabled: true })
+		expect(settingsStore.patchLlmSettings).toHaveBeenCalledWith({
+			enabled: true,
+		})
 		expect(settingsStore.getVectorStats).toHaveBeenCalledTimes(1)
 		expect(ctx.llmConnectionStatus).toBe('Connected')
 	})
@@ -154,7 +174,9 @@ describe('LlmConfiguration.onLlmEnabledChange', () => {
 		const ctx = context(settingsStore)
 		ctx.llmSettings.enabled = false
 		await ctx.onLlmEnabledChange()
-		expect(settingsStore.patchLlmSettings).toHaveBeenCalledWith({ enabled: false })
+		expect(settingsStore.patchLlmSettings).toHaveBeenCalledWith({
+			enabled: false,
+		})
 		expect(settingsStore.getVectorStats).not.toHaveBeenCalled()
 	})
 })
@@ -194,7 +216,9 @@ describe('LlmConfiguration display helpers', () => {
 
 	it('formats numbers with the locale grouping', () => {
 		const ctx = context(store())
-		expect(ctx.formatNumber(1234567)).toBe(new Intl.NumberFormat().format(1234567))
+		expect(ctx.formatNumber(1234567)).toBe(
+			new Intl.NumberFormat().format(1234567),
+		)
 		expect(ctx.formatNumber(0)).toBe('0')
 	})
 
@@ -202,6 +226,8 @@ describe('LlmConfiguration display helpers', () => {
 		const ctx = context(store())
 		expect(ctx.formatDate('')).toBe('')
 		expect(ctx.formatDate(null)).toBe('')
-		expect(ctx.formatDate('2026-01-02T03:04:05Z')).toBe(new Date('2026-01-02T03:04:05Z').toLocaleString())
+		expect(ctx.formatDate('2026-01-02T03:04:05Z')).toBe(
+			new Date('2026-01-02T03:04:05Z').toLocaleString(),
+		)
 	})
 })

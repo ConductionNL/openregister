@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
+ * @spec openspec/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
  */
 
 declare(strict_types=1);
@@ -25,6 +25,9 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Service\Object\ObjectEventGate;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -34,18 +37,18 @@ use PHPUnit\Framework\TestCase;
  * registered on the event's own class (`dispatch(get_class($event), $event)`),
  * so a listener on ObjectCreatedEvent does not receive a DraftCreatedEvent
  * although one extends the other.
- *
- * @covers \OCA\OpenRegister\Service\Object\ObjectEventGate
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Event\DraftCreatedEvent
- * @uses \OCA\OpenRegister\Event\DraftUpdatedEvent
- * @uses \OCA\OpenRegister\Event\DraftDeletedEvent
- * @uses \OCA\OpenRegister\Event\ObjectCreatedEvent
- * @uses \OCA\OpenRegister\Event\ObjectUpdatedEvent
- * @uses \OCA\OpenRegister\Event\ObjectDeletedEvent
- * @uses \OCA\OpenRegister\Event\ObjectActivatedEvent
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ObjectEventGate::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Event\DraftCreatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\DraftUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\DraftDeletedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectDeletedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectActivatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ObjectEventGateTest extends TestCase {
 
 	/**
@@ -56,6 +59,13 @@ class ObjectEventGateTest extends TestCase {
 	private array $received = [];
 
 	private ObjectEventGate $gate;
+
+	/**
+	 * The soft flag of each delete event dispatched, in order.
+	 *
+	 * @var array<int, bool>
+	 */
+	private array $softFlags = [];
 
 	protected function setUp(): void {
 		// A webhook-like listener on the object events, and a cache-like listener that is also on the draft events.
@@ -71,6 +81,10 @@ class ObjectEventGateTest extends TestCase {
 		$events = $this->createMock(IEventDispatcher::class);
 		$events->method('dispatchTyped')->willReturnCallback(
 			function (Event $event) use ($registered): void {
+				if ($event instanceof ObjectDeletedEvent) {
+					$this->softFlags[] = $event->isSoft();
+				}
+
 				foreach (($registered[get_class($event)] ?? []) as $listener) {
 					$this->received[] = $listener . ': ' . substr((string)strrchr(get_class($event), '\\'), 1);
 				}
@@ -109,6 +123,8 @@ class ObjectEventGateTest extends TestCase {
 
 	/**
 	 * Spec scenario: leaving draft runs the creation side effects once, then the receipt, and no "updated".
+	 *
+	 * @spec openspec/specs/object-events/spec.md#scenario-leaving-draft-is-the-creation
 	 */
 	public function testLeavingDraftIsItsCreation(): void {
 		$draft = $this->object(status: 'draft');
@@ -128,9 +144,8 @@ class ObjectEventGateTest extends TestCase {
 
 	/**
 	 * Control: an object that never was a draft dispatches what it always did.
-	 *
-	 * @dataProvider notADraft
 	 */
+	#[DataProvider('notADraft')]
 	public function testAnObjectThatIsNoDraftIsUnchanged(?string $status): void {
 		$object = $this->object(status: $status);
 
@@ -193,4 +208,29 @@ class ObjectEventGateTest extends TestCase {
 		$this->assertFalse($this->gate->leavesDraft(new: $this->object(status: 'active'), old: null));
 		$this->assertSame([], $this->received);
 	}//end testTheGateSaysWhatACreationIsBeforeAWrite()
+
+	/**
+	 * A delete says whether it was soft; a draft's delete too, and the default is permanent.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-events/spec.md
+	 */
+	public function testADeleteSaysWhetherItWasSoft(): void {
+		$this->gate->softDeleted(object: $this->object(status: 'active'));
+		$this->gate->softDeleted(object: $this->object(status: 'draft'));
+		$this->gate->deleted(object: $this->object(status: 'active'));
+
+		$this->assertSame(
+			expected: [
+				'side effect: ObjectDeletedEvent',
+				'bookkeeping: ObjectDeletedEvent',
+				'bookkeeping: DraftDeletedEvent',
+				'side effect: ObjectDeletedEvent',
+				'bookkeeping: ObjectDeletedEvent',
+			],
+			actual: $this->received
+		);
+		$this->assertSame(expected: [true, true, false], actual: $this->softFlags);
+	}//end testADeleteSaysWhetherItWasSoft()
 }//end class

@@ -28,7 +28,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 
 declare(strict_types=1);
@@ -37,15 +37,20 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 
 /**
  * Create the configuration binding table.
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 class Version1Date20261112000000 extends TargetedMigrationStep {
+
+	/**
+	 * The JSON file beside this migration that holds the table it creates: its columns (name => [type, options])
+	 * and its indexes (name => [columns, unique]). The primary key is `id`.
+	 */
+	private const TABLE_FILE = __DIR__ . '/config-bindings-table.json';
 
 	/**
 	 * Change the database schema.
@@ -56,37 +61,21 @@ class Version1Date20261112000000 extends TargetedMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null The changed schema.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
-		/*
-		 * @var ISchemaWrapper $schema
-		 */
-
 		$schema = $schemaClosure();
 
 		if ($schema->hasTable('openregister_config_bindings') === true) {
 			return $schema;
 		}
 
-		$table = $schema->createTable('openregister_config_bindings');
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-		$table->addColumn('uuid', Types::STRING, ['notnull' => false, 'length' => 36]);
-		$table->addColumn('bundle', Types::STRING, ['notnull' => true, 'length' => 128]);
-		$table->addColumn('subject', Types::STRING, ['notnull' => true, 'length' => 128]);
-		$table->addColumn('subject_type', Types::STRING, ['notnull' => true, 'length' => 32, 'default' => 'schema']);
-		$table->addColumn('created_by', Types::STRING, ['notnull' => false, 'length' => 64]);
-		$table->addColumn('created', Types::DATETIME, ['notnull' => false]);
-		$table->addColumn('updated', Types::DATETIME, ['notnull' => false]);
-
-		$table->setPrimaryKey(['id']);
-		$table->addUniqueIndex(['uuid'], 'idx_or_cfgbind_uuid');
-		$table->addUniqueIndex(['subject'], 'idx_or_cfgbind_subject');
-		$table->addIndex(['bundle'], 'idx_or_cfgbind_bundle');
-
+		$definition = (new MigrationData())->read(file: self::TABLE_FILE);
+		$blueprint  = new TableBlueprint(columns: $definition['columns'], indexes: $definition['indexes']);
+		$blueprint->createIn(schema: $schema, tableName: 'openregister_config_bindings');
 		$output->info('Created openregister_config_bindings table');
 
 		return $schema;
-
 	}//end changeTargetedSchema()
 }//end class

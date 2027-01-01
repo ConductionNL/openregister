@@ -33,8 +33,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
-use OCA\OpenRegister\Service\ObjectSource\TablesCatalogueInterface;
-use OCA\OpenRegister\Service\ObjectSource\TablesSchemaReconcilerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TablesCatalogueInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TablesSchemaReconcilerInterface;
 use OCP\IGroupManager;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
@@ -70,6 +70,7 @@ class SeedTablesVirtualSchemas implements IRepairStep {
 	 *
 	 * @spec openspec/specs/tables-virtual-register/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Seed OpenRegister Tables virtual schemas (one per Nextcloud Tables table)';
 	}//end getName()
@@ -83,6 +84,7 @@ class SeedTablesVirtualSchemas implements IRepairStep {
 	 *
 	 * @spec openspec/specs/tables-virtual-register/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			if ($this->reader->isAvailable() === false) {

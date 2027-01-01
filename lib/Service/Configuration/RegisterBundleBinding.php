@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Service\Configuration;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaAuthorizationRulesInterface;
 
 /**
  * Judges a bundle against the register it was uploaded to.
@@ -45,10 +46,12 @@ class RegisterBundleBinding implements RegisterBundleBindingInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaMapperInterface $schemaMapper Reads the schemas of the register.
+	 * @param SchemaMapperInterface             $schemaMapper Reads the schemas of the register.
+	 * @param SchemaAuthorizationRulesInterface $rules        Core's authorization rules, for the cross-organisation check.
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemaMapper,
+		private readonly SchemaAuthorizationRulesInterface $rules,
 	) {
 	}//end __construct()
 
@@ -62,13 +65,14 @@ class RegisterBundleBinding implements RegisterBundleBindingInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-bundle-uploaded-by-a-register-manager-stays-inside-that-register
 	 */
+	#[\Override]
 	public function refusalFor(Register $register, array $bundle): ?string {
 		$components = ($bundle['components'] ?? []);
 		if (is_array($components) === false || array_diff(array_keys($components), self::ALLOWED_COMPONENTS) !== []) {
 			return 'A register manager may only import schemas and the register itself';
 		}
 
-		$rules = new RegisterBundleEntryRules(register: $register, own: $this->schemasBySlug(register: $register));
+		$rules = new RegisterBundleEntryRules(register: $register, own: $this->schemasBySlug(register: $register), rules: $this->rules);
 
 		return $this->registerRefusal(registers: ($components['registers'] ?? []), rules: $rules)
 			?? $this->schemaRefusal(schemas: ($components['schemas'] ?? []), rules: $rules);
@@ -83,7 +87,7 @@ class RegisterBundleBinding implements RegisterBundleBindingInterface {
 	 */
 	private function schemasBySlug(Register $register): array {
 		$bySlug = [];
-		foreach ($this->schemaMapper->findMultiple(ids: ($register->getSchemas() ?? [])) as $schema) {
+		foreach ($this->schemaMapper->findMultiple(ids: $register->getSchemas()) as $schema) {
 			$bySlug[(string)$schema->getSlug()] = $schema;
 		}
 

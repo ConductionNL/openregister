@@ -20,11 +20,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Listener;
 
+use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation;
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
+use OCA\OpenRegister\Search\Service\Geo\GeoFenceDeclaration;
 use OCA\OpenRegister\Service\Aggregation\WidgetAnnotationValidatorInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -38,7 +39,7 @@ use OCP\EventDispatcher\IEventListener;
  * `configuration['x-openregister-widgets']`. The save refuses a malformed block,
  * so operators see shape errors at schema-save time rather than at first render.
  *
- * @template-implements IEventListener<SchemaDeclarationChecksEvent>
+ * @template-implements IEventListener<Event>
  *
  * @spec exclude schema save plumbing moved out of SchemaMapper, not a capability of its own
  */
@@ -48,9 +49,11 @@ final class SearchDeclarationChecksListener implements IEventListener {
 	 * Constructor.
 	 *
 	 * @param WidgetAnnotationValidatorInterface $widgets Validates the widget annotation; it keeps no state.
+	 * @param GeoFenceDeclaration $geoFences Reads and validates the geo-fences; it keeps no state.
 	 */
 	public function __construct(
 		private readonly WidgetAnnotationValidatorInterface $widgets,
+		private readonly GeoFenceDeclaration $geoFences = new GeoFenceDeclaration(),
 	) {
 	}//end __construct()
 
@@ -63,17 +66,14 @@ final class SearchDeclarationChecksListener implements IEventListener {
 	 *
 	 * @spec exclude schema save plumbing moved out of SchemaMapper, not a capability of its own
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
-		if (($event instanceof SchemaDeclarationChecksEvent) === false) {
+		if (($event instanceof SchemaDeclarationChecksInterface) === false) {
 			return;
 		}
 
-		$event->add(
-			check: new PositionedDeclarationCheck(
-				position: SchemaDeclarationOrder::WIDGETS,
-				check: fn (Schema $schema) => $this->checkWidgets(schema: $schema)
-			)
-		);
+		$event->addAt(position: SchemaDeclarationOrder::WIDGETS, check: $this->checkWidgets(...));
+		$event->addAt(position: SchemaDeclarationOrder::GEO_FENCES, check: $this->checkGeoFences(...));
 	}//end handle()
 
 	/**
@@ -95,4 +95,29 @@ final class SearchDeclarationChecksListener implements IEventListener {
 			);
 		}
 	}//end checkWidgets()
+
+	/**
+	 * Refuse a schema whose geo-fences are invalid: a ring that is not closed,
+	 * an area of 100 m² or less, an unknown event type, or a missing name or property.
+	 *
+	 * @param Schema $schema The schema being saved.
+	 *
+	 * @return void
+	 *
+	 * @throws \Exception When a geo-fence is invalid; the message names it.
+	 *
+	 * @spec openspec/changes/geo-fence-create-events/specs/geo-metadata-kaart/spec.md#scenario-define-a-geo-fence-on-a-schema
+	 */
+	public function checkGeoFences(Schema $schema): void {
+		$annotation = new SchemaAnnotation(schema: $schema, key: GeoFenceDeclaration::CONFIG_KEY);
+		if ($annotation->value() === null) {
+			return;
+		}
+
+		try {
+			$this->geoFences->fromConfiguration([GeoFenceDeclaration::CONFIG_KEY => $annotation->value()]);
+		} catch (InvalidArgumentException $e) {
+			$annotation->faults()->refuseWith(messages: [$e->getMessage()]);
+		}
+	}//end checkGeoFences()
 }//end class

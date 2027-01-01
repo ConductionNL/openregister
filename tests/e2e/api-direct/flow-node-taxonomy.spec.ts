@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -11,8 +11,9 @@
  * 38 contributed by other apps still appear rather than being dropped or
  * guessed at.
  *
- * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md
+ * @spec openspec/specs/flow-node-taxonomy/spec.md
  */
+
 import { expect, test } from '@playwright/test'
 
 const CATALOG = '/index.php/apps/openregister/api/flow/node-catalog'

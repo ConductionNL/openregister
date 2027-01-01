@@ -5,8 +5,10 @@ exports[`quality pages golden duplicates: reloads on a new selection and pages 1
   "button0": [
     [
       "fetchDuplicates",
-      1,
-      3,
+      {
+        "register": 1,
+        "schema": 3,
+      },
       {
         "limit": 20,
         "offset": 0,
@@ -16,8 +18,10 @@ exports[`quality pages golden duplicates: reloads on a new selection and pages 1
   "button1": [
     [
       "fetchDuplicates",
-      1,
-      3,
+      {
+        "register": 1,
+        "schema": 3,
+      },
       {
         "limit": 20,
         "offset": 40,
@@ -27,8 +31,10 @@ exports[`quality pages golden duplicates: reloads on a new selection and pages 1
   "mounted": [
     [
       "fetchDuplicates",
-      1,
-      2,
+      {
+        "register": 1,
+        "schema": 2,
+      },
       {
         "limit": 20,
         "offset": 0,
@@ -39,8 +45,10 @@ exports[`quality pages golden duplicates: reloads on a new selection and pages 1
   "selection": [
     [
       "fetchDuplicates",
-      1,
-      3,
+      {
+        "register": 1,
+        "schema": 3,
+      },
       {
         "limit": 20,
         "offset": 0,
@@ -62,7 +70,7 @@ exports[`quality pages golden duplicates: renders empty 1`] = `
   <slot-default>
     <div class="viewContainer">
       <div class="viewHeader">
-        <h1>t:Duplicate Candidates</h1>
+        <h1>t:Duplicate candidates</h1>
         <p>t:Candidate duplicate pairs detected for a register and schema. Launch the merge wizard on a pair to review and execute a reversible merge.</p>
       </div>
       <x-registerschemaselector></x-registerschemaselector>
@@ -78,8 +86,10 @@ exports[`quality pages golden duplicates: renders empty 1`] = `
   "mounted": [
     [
       "fetchDuplicates",
-      1,
-      2,
+      {
+        "register": 1,
+        "schema": 2,
+      },
       {
         "limit": 20,
         "offset": 0,
@@ -95,7 +105,7 @@ exports[`quality pages golden duplicates: renders loading 1`] = `
   <slot-default>
     <div class="viewContainer">
       <div class="viewHeader">
-        <h1>t:Duplicate Candidates</h1>
+        <h1>t:Duplicate candidates</h1>
         <p>t:Candidate duplicate pairs detected for a register and schema. Launch the merge wizard on a pair to review and execute a reversible merge.</p>
       </div>
       <x-registerschemaselector></x-registerschemaselector>
@@ -107,8 +117,10 @@ exports[`quality pages golden duplicates: renders loading 1`] = `
   "mounted": [
     [
       "fetchDuplicates",
-      1,
-      2,
+      {
+        "register": 1,
+        "schema": 2,
+      },
       {
         "limit": 20,
         "offset": 0,
@@ -124,7 +136,7 @@ exports[`quality pages golden duplicates: renders middlePage 1`] = `
   <slot-default>
     <div class="viewContainer">
       <div class="viewHeader">
-        <h1>t:Duplicate Candidates</h1>
+        <h1>t:Duplicate candidates</h1>
         <p>t:Candidate duplicate pairs detected for a register and schema. Launch the merge wizard on a pair to review and execute a reversible merge.</p>
       </div>
       <x-registerschemaselector></x-registerschemaselector>
@@ -178,8 +190,10 @@ exports[`quality pages golden duplicates: renders middlePage 1`] = `
   "mounted": [
     [
       "fetchDuplicates",
-      1,
-      2,
+      {
+        "register": 1,
+        "schema": 2,
+      },
       {
         "limit": 20,
         "offset": 0,
@@ -195,7 +209,7 @@ exports[`quality pages golden duplicates: renders noSelection 1`] = `
   <slot-default>
     <div class="viewContainer">
       <div class="viewHeader">
-        <h1>t:Duplicate Candidates</h1>
+        <h1>t:Duplicate candidates</h1>
         <p>t:Candidate duplicate pairs detected for a register and schema. Launch the merge wizard on a pair to review and execute a reversible merge.</p>
       </div>
       <x-registerschemaselector></x-registerschemaselector>
@@ -217,8 +231,10 @@ exports[`quality pages golden masterEntities: reloads on a new selection and pag
   "mounted": [
     [
       "fetchMasterEntities",
-      1,
-      2,
+      {
+        "register": 1,
+        "schema": 2,
+      },
       {
         "_order": "asc",
         "_sort": "qualityScore",
@@ -230,8 +246,10 @@ exports[`quality pages golden masterEntities: reloads on a new selection and pag
   "selection": [
     [
       "fetchMasterEntities",
-      1,
-      3,
+      {
+        "register": 1,
+        "schema": 3,
+      },
       {
         "_order": "asc",
         "_sort": "qualityScore",
@@ -267,8 +285,10 @@ exports[`quality pages golden masterEntities: renders empty 1`] = `
   "mounted": [
     [
       "fetchMasterEntities",
-      1,
-      2,
+      {
+        "register": 1,
+        "schema": 2,
+      },
       {
         "_order": "asc",
         "_sort": "qualityScore",
@@ -298,8 +318,10 @@ exports[`quality pages golden masterEntities: renders loading 1`] = `
   "mounted": [
     [
       "fetchMasterEntities",
-      1,
-      2,
+      {
+        "register": 1,
+        "schema": 2,
+      },
       {
         "_order": "asc",
         "_sort": "qualityScore",
@@ -353,8 +375,10 @@ exports[`quality pages golden masterEntities: renders middlePage 1`] = `
   "mounted": [
     [
       "fetchMasterEntities",
-      1,
-      2,
+      {
+        "register": 1,
+        "schema": 2,
+      },
       {
         "_order": "asc",
         "_sort": "qualityScore",
@@ -435,7 +459,7 @@ exports[`quality pages golden mergeOperations: renders empty 1`] = `
   <slot-default>
     <div class="viewContainer">
       <div class="viewHeader">
-        <h1>t:Merge Operations</h1>
+        <h1>t:Merge operations</h1>
         <p>t:Audit trail of recent reversible merges. Reverse an operation while it is still within its reversal window.</p>
       </div>
       <x-ncemptycontent name="t:No merge operations found" description="t:Merges executed from the Duplicate Candidates view will show up here.">
@@ -464,7 +488,7 @@ exports[`quality pages golden mergeOperations: renders loading 1`] = `
   <slot-default>
     <div class="viewContainer">
       <div class="viewHeader">
-        <h1>t:Merge Operations</h1>
+        <h1>t:Merge operations</h1>
         <p>t:Audit trail of recent reversible merges. Reverse an operation while it is still within its reversal window.</p>
       </div>
       <x-ncloadingicon size="32"></x-ncloadingicon>
@@ -489,7 +513,7 @@ exports[`quality pages golden mergeOperations: renders middlePage 1`] = `
   <slot-default>
     <div class="viewContainer">
       <div class="viewHeader">
-        <h1>t:Merge Operations</h1>
+        <h1>t:Merge operations</h1>
         <p>t:Audit trail of recent reversible merges. Reverse an operation while it is still within its reversal window.</p>
       </div>
       <table class="mergeOperationsTable">
@@ -545,7 +569,7 @@ exports[`quality pages golden mergeOperations: renders noSelection 1`] = `
   <slot-default>
     <div class="viewContainer">
       <div class="viewHeader">
-        <h1>t:Merge Operations</h1>
+        <h1>t:Merge operations</h1>
         <p>t:Audit trail of recent reversible merges. Reverse an operation while it is still within its reversal window.</p>
       </div>
       <x-ncemptycontent name="t:No merge operations found" description="t:Merges executed from the Duplicate Candidates view will show up here.">
@@ -573,8 +597,10 @@ exports[`quality pages golden quality: reloads on a new selection and pages 1`] 
   "button0": [
     [
       "fetchLowQualityObjects",
-      1,
-      3,
+      {
+        "register": 1,
+        "schema": 3,
+      },
       {
         "limit": 20,
         "offset": 0,
@@ -584,8 +610,10 @@ exports[`quality pages golden quality: reloads on a new selection and pages 1`] 
   "button1": [
     [
       "fetchLowQualityObjects",
-      1,
-      3,
+      {
+        "register": 1,
+        "schema": 3,
+      },
       {
         "limit": 20,
         "offset": 40,
@@ -600,8 +628,10 @@ exports[`quality pages golden quality: reloads on a new selection and pages 1`] 
     ],
     [
       "fetchLowQualityObjects",
-      1,
-      2,
+      {
+        "register": 1,
+        "schema": 2,
+      },
       {
         "limit": 20,
         "offset": 0,
@@ -617,8 +647,10 @@ exports[`quality pages golden quality: reloads on a new selection and pages 1`] 
     ],
     [
       "fetchLowQualityObjects",
-      1,
-      3,
+      {
+        "register": 1,
+        "schema": 3,
+      },
       {
         "limit": 20,
         "offset": 0,
@@ -640,7 +672,7 @@ exports[`quality pages golden quality: renders empty 1`] = `
   <slot-default>
     <div class="viewContainer">
       <div class="viewHeader">
-        <h1>t:Data Quality</h1>
+        <h1>t:Data quality</h1>
         <p>t:Review score distribution and the lowest-quality objects for a register and schema.</p>
       </div>
       <x-registerschemaselector></x-registerschemaselector>
@@ -660,8 +692,10 @@ exports[`quality pages golden quality: renders empty 1`] = `
     ],
     [
       "fetchLowQualityObjects",
-      1,
-      2,
+      {
+        "register": 1,
+        "schema": 2,
+      },
       {
         "limit": 20,
         "offset": 0,
@@ -677,7 +711,7 @@ exports[`quality pages golden quality: renders loading 1`] = `
   <slot-default>
     <div class="viewContainer">
       <div class="viewHeader">
-        <h1>t:Data Quality</h1>
+        <h1>t:Data quality</h1>
         <p>t:Review score distribution and the lowest-quality objects for a register and schema.</p>
       </div>
       <x-registerschemaselector></x-registerschemaselector>
@@ -693,8 +727,10 @@ exports[`quality pages golden quality: renders loading 1`] = `
     ],
     [
       "fetchLowQualityObjects",
-      1,
-      2,
+      {
+        "register": 1,
+        "schema": 2,
+      },
       {
         "limit": 20,
         "offset": 0,
@@ -710,7 +746,7 @@ exports[`quality pages golden quality: renders middlePage 1`] = `
   <slot-default>
     <div class="viewContainer">
       <div class="viewHeader">
-        <h1>t:Data Quality</h1>
+        <h1>t:Data quality</h1>
         <p>t:Review score distribution and the lowest-quality objects for a register and schema.</p>
       </div>
       <x-registerschemaselector></x-registerschemaselector>
@@ -765,8 +801,10 @@ exports[`quality pages golden quality: renders middlePage 1`] = `
     ],
     [
       "fetchLowQualityObjects",
-      1,
-      2,
+      {
+        "register": 1,
+        "schema": 2,
+      },
       {
         "limit": 20,
         "offset": 0,
@@ -782,7 +820,7 @@ exports[`quality pages golden quality: renders noSelection 1`] = `
   <slot-default>
     <div class="viewContainer">
       <div class="viewHeader">
-        <h1>t:Data Quality</h1>
+        <h1>t:Data quality</h1>
         <p>t:Review score distribution and the lowest-quality objects for a register and schema.</p>
       </div>
       <x-registerschemaselector></x-registerschemaselector>

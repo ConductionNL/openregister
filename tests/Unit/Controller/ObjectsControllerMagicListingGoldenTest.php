@@ -10,11 +10,15 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use OCA\OpenRegister\Controller\ObjectsController;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use RuntimeException;
 
@@ -22,16 +26,19 @@ use RuntimeException;
  * Golden test for how ObjectsController pages and annotates a magic-table listing and refuses a search term.
  *
  * Set UPDATE_GOLDEN=1 to rewrite fixtures/objects-magic-listing-golden.json.
- *
- * @covers \OCA\OpenRegister\Controller\ObjectsController
- * @uses   \OCA\OpenRegister\Exception\SearchTermSyntaxException
- * @uses   \OCA\OpenRegister\Service\Search\SearchTermParser
- * @uses   \OCA\OpenRegister\Service\Search\SearchTermNode
- * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
- * @uses \OCA\OpenRegister\Service\Search\SearchTermLiteral
- * @uses \OCA\OpenRegister\Service\Search\SearchTokenStream
- * @uses \OCA\OpenRegister\Service\Search\TokenizeRun
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectsController::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\SearchTermSyntaxException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchTermParser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchTermNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchGrammar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchTermLiteral::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchTokenStream::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\TokenizeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Search\SearchTermTokenizer::class)]
 class ObjectsControllerMagicListingGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/objects-magic-listing-golden.json';
 
@@ -104,8 +111,8 @@ class ObjectsControllerMagicListingGoldenTest extends TestCase {
 			$this->calls[] = ['count' => $query];
 			return $total;
 		});
-		$listing = ['query' => $query, 'params' => $params, 'magicMapper' => $mapper, 'resolved' => ['registerEntity' => $this->createMock(Register::class), 'schemaEntity' => $this->createMock(Schema::class)]];
-		$this->compare(key: 'paging ' . $this->dataName(), actual: $this->call('paginateMagicResults', [$listing]));
+		$listing = ['query' => $query, 'params' => $params, 'magicMapper' => $mapper, 'resolved' => ['registerEntity' => new Register(), 'schemaEntity' => new Schema()]];
+		$this->compare(key: 'paging ' . $this->dataName(), actual: $this->call('paginateMagicResults', [$listing, PHP_INT_MAX]));
 	}
 
 	#[DataProvider('hintCases')]
@@ -129,7 +136,7 @@ class ObjectsControllerMagicListingGoldenTest extends TestCase {
 		$answers = ['none asked' => null, 'empty' => [], 'facets' => ['f' => 1], 'fails' => new RuntimeException('no facets')];
 		foreach ($answers as $name => $answer) {
 			$mapper = $this->createMock(MagicMapperInterface::class);
-			$mapper->method('getSimpleFacetsFromRegisterSchemaTable')->willReturnCallback(function (array $query) use ($answer): array {
+			$mapper->method('getSimpleFacetsFromRegisterSchemaTable')->willReturnCallback(function (RegisterSchema $table, array $query) use ($answer): array {
 				$this->calls[] = ['facets' => $query];
 				if ($answer instanceof RuntimeException) {
 					throw $answer;
@@ -138,7 +145,7 @@ class ObjectsControllerMagicListingGoldenTest extends TestCase {
 				return $answer;
 			});
 			$query = ['_facets' => ($answer === null ? [] : ['a'])];
-			$listing = ['query' => $query, 'magicMapper' => $mapper, 'resolved' => ['registerEntity' => $this->createMock(Register::class), 'schemaEntity' => $this->createMock(Schema::class)]];
+			$listing = ['query' => $query, 'magicMapper' => $mapper, 'resolved' => ['registerEntity' => new Register(), 'schemaEntity' => new Schema()]];
 			$this->compare(key: 'facets ' . $name, actual: $this->call('addMagicFacets', [['@self' => [], 'results' => []], $listing]));
 		}
 	}
@@ -163,6 +170,7 @@ class ObjectsControllerMagicListingGoldenTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('no organisation'));
 		$reflection->getProperty('container')->setValue($controller, $container);
+		$reflection->getProperty('logger')->setValue($controller, $this->createMock(LoggerInterface::class));
 		$answer = $reflection->getMethod($method)->invokeArgs($controller, $args);
 		if ($this->calls === []) {
 			return $answer;

@@ -12,7 +12,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-trigger-transitions-and-changed-fields/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -28,18 +28,19 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Flow\FlowPublishedGraphInterface;
 use OCA\OpenRegister\Service\Flow\FlowTriggerRenameCheck;
 use OCA\OpenRegister\Service\Schema\SchemaChangeSet;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowTriggerRenameCheck
- * @uses \OCA\OpenRegister\Service\Schema\SchemaChangeSet
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Flow
- * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTriggerRenameCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\SchemaChangeSet::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class FlowTriggerRenameCheckTest extends TestCase {
 
 	/**
@@ -244,4 +245,33 @@ final class FlowTriggerRenameCheckTest extends TestCase {
 
 		$this->assertSame([0, 100], $offsets);
 	}//end testTheFlowsAreReadPageByPage()
+	public function testAFlowWhoseGraphCannotBeReadAndATriggerWithoutSchemaWarnNothing(): void {
+		$mapper = $this->createMock(FlowMapperInterface::class);
+		$mapper->method('findAllFlows')->willReturnCallback(
+			static function (): array {
+				$broken = new Flow();
+				$broken->setUuid('broken');
+				$open = new Flow();
+				$open->setUuid('open');
+
+				return [$broken, $open];
+			}
+		);
+		$published = $this->createMock(FlowPublishedGraphInterface::class);
+		$published->method('graphOf')->willReturnCallback(
+			static function (string $flowId): array {
+				if ($flowId === 'broken') {
+					throw new \RuntimeException('graph unreadable');
+				}
+
+				return ['nodes' => [self::trigger('no-schema', '', ['omschrijving'])]];
+			}
+		);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+
+		$check = new FlowTriggerRenameCheck($mapper, $published, $logger);
+
+		$this->assertSame([], $check->warningsFor($this->schema(), $this->renaming()));
+	}
 }//end class

@@ -181,6 +181,47 @@ class SchemaMigrationServiceTest extends TestCase {
 		$this->assertSame(1, $run->getProcessed(), 'Halted after the first failing object');
 	}
 
+	/**
+	 * The halt reports the failing object and how many objects were migrated before it.
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md#scenario-stoponerror-halts-the-run
+	 */
+	public function testStopOnErrorReportsTheFailingObjectAndTheMigratedCount(): void {
+		$run = $this->makeRun(
+			SchemaRun::TYPE_MIGRATION,
+			[['op' => 'cast', 'field' => 'age', 'to' => 'integer']],
+			['stopOnError' => true]
+		);
+		$objs = [
+			$this->obj(1, 'u1', ['age' => '7']),
+			$this->obj(2, 'u2', ['age' => 'unknown']),
+			$this->obj(3, 'u3', ['age' => '5']),
+		];
+		$this->objectService->method('findAll')->willReturn($objs);
+		$this->objectService->expects($this->once())
+			->method('saveObject')
+			->willReturn($this->obj(1, 'u1', ['age' => 7], '1.0.1'));
+
+		$entries = [];
+		$this->runEntryMapper->method('createFromArray')->willReturnCallback(
+			static function (array $entry) use (&$entries): SchemaRunEntry {
+				$entries[] = $entry;
+				return new SchemaRunEntry();
+			}
+		);
+
+		$more = $this->service->processBatch($run, 100);
+
+		$this->assertFalse($more);
+		$this->assertSame(SchemaRun::STATE_FAILED, $run->getState());
+		$this->assertSame(1, $run->getReport()['migrated'], 'one object was already migrated');
+		$this->assertSame(1, $run->getReport()['failed']);
+		$failed = array_values(array_filter($entries, static fn (array $e): bool => $e['outcome'] === SchemaRunEntry::OUTCOME_FAILED));
+		$this->assertCount(1, $failed);
+		$this->assertSame('u2', $failed[0]['objectUuid'], 'the report names the failing object');
+		$this->assertNotContains('u3', array_column($entries, 'objectUuid'), 'nothing after the failure ran');
+	}
+
 	public function testRollbackConflictSkipsModifiedObject(): void {
 		$run = $this->makeRun(SchemaRun::TYPE_MIGRATION, [], [], SchemaRun::STATE_COMPLETED);
 		$this->runMapper->method('find')->willReturn($run);
@@ -235,6 +276,9 @@ class SchemaMigrationServiceTest extends TestCase {
 		$this->assertSame(1, $result->getReport()['rollback']['restored']);
 	}
 
+	/**
+	 * @spec openspec/specs/schema-migration/spec.md#scenario-double-rollback-refused
+	 */
 	public function testDoubleRollbackRefused(): void {
 		$run = $this->makeRun(SchemaRun::TYPE_MIGRATION, [], [], SchemaRun::STATE_ROLLED_BACK);
 		$this->runMapper->method('find')->willReturn($run);
@@ -282,5 +326,21 @@ class SchemaMigrationServiceTest extends TestCase {
 		$this->assertFalse($this->service->processBatch($run, 25));
 		$this->assertSame(SchemaRun::STATE_COMPLETED, $run->getState());
 		$this->assertSame(6, $run->getCursor());
+	}
+
+	public function testASlugRenamePlanIsValidatedByItsOwnRulesNotThePlanners(): void {
+		$this->assertSame([], $this->service->validatePlan([['op' => 'renameSchema', 'from' => 'zaak', 'to' => 'zaken']]));
+		$this->assertSame(
+			['renameSchema transform #0 renames a slug to itself.'],
+			$this->service->validatePlan([['op' => 'renameSchema', 'from' => 'zaak', 'to' => 'zaak']])
+		);
+	}
+
+	public function testAnyOtherPlanIsValidatedByThePlanner(): void {
+		$plan     = [['op' => 'compute', 'field' => 'x']];
+		$problems = (new SchemaMigrationPlanner())->validatePlan($plan);
+
+		$this->assertNotSame([], $problems);
+		$this->assertSame($problems, $this->service->validatePlan($plan));
 	}
 }

@@ -32,21 +32,23 @@ use OCA\OpenRegister\Exception\TaskAccessDeniedException;
 use OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry;
 use OCA\OpenRegister\Service\Task\TaskAuthorizationService;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Every branch of assertMay(), mayRead() and isAdministrator(), pinned.
- *
- * @covers \OCA\OpenRegister\Service\Task\TaskAuthorizationService
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Exception\TaskAccessDeniedException
- * @uses \OCA\OpenRegister\Service\Flow\Principal\PrincipalReference
- * @uses \OCA\OpenRegister\Service\Task\Authorization\FailClosedGroups
- * @uses \OCA\OpenRegister\Service\Task\Authorization\TaskVerbAttempt
- * @uses \OCA\OpenRegister\Service\Task\TaskAct
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskAuthorizationService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\TaskAccessDeniedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Principal\PrincipalReference::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\Authorization\FailClosedGroups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\Authorization\TaskVerbAttempt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskAct::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\Authorization\TaskAssigneeMatch::class)]
 final class TaskAuthorizationServiceGoldenTest extends TestCase {
 
 	private const ALLOWED = 'allowed';

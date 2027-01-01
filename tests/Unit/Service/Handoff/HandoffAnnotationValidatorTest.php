@@ -21,12 +21,12 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Handoff;
+namespace OCA\OpenRegister\Tests\Unit\Service\Handoff;
 
 use OCA\OpenRegister\Service\Handoff\HandoffAnnotationValidator;
 use PHPUnit\Framework\TestCase;
@@ -47,6 +47,8 @@ class HandoffAnnotationValidatorTest extends TestCase {
 
 	/**
 	 * A canonical valid declaration (design.md example shape) is accepted.
+	 *
+	 * @spec openspec/specs/semantic-object-handoff/spec.md#scenario-valid-handoff-declaration-is-accepted
 	 *
 	 * @return void
 	 */
@@ -79,6 +81,8 @@ class HandoffAnnotationValidatorTest extends TestCase {
 
 	/**
 	 * An expression kind outside the allowed five → handoff-bad-mapping-expression.
+	 *
+	 * @spec openspec/specs/semantic-object-handoff/spec.md#scenario-unknown-mapping-expression-kind-is-rejected
 	 *
 	 * @return void
 	 */
@@ -146,6 +150,19 @@ class HandoffAnnotationValidatorTest extends TestCase {
 		}
 
 	}//end testWhenUnavailableModes()
+
+	/**
+	 * `unattended` names one valid app id, or is absent.
+	 *
+	 * @return void
+	 */
+	public function testUnattendedNamesOneApp(): void {
+		$this->assertSame([], $this->validator->validate($this->shape(overrides: ['unattended' => ['app' => 'openconnector']])));
+
+		foreach ([true, 'openconnector', ['app' => 'Not An App'], []] as $bad) {
+			$this->assertContains('handoff-bad-unattended', $this->codes($this->shape(overrides: ['unattended' => $bad])));
+		}
+	}//end testUnattendedNamesOneApp()
 
 	/**
 	 * Lifecycle triggers: valid state accepted; unknown state and missing

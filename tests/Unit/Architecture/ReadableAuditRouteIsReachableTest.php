@@ -35,14 +35,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Controller\AuditTrailController;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * Structural: the scoped audit route, its order and its target.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ReadableAuditRouteIsReachableTest extends TestCase {
 
 	/**
@@ -51,7 +51,7 @@ class ReadableAuditRouteIsReachableTest extends TestCase {
 	 * @return array<int, array<string, mixed>> The routes.
 	 */
 	private function routes(): array {
-		$declared = require dirname(__DIR__, 3) . '/appinfo/routes.php';
+		$declared = \OCA\OpenRegister\Tests\Unit\Support\DeclaredRoutes::expanded();
 
 		return ($declared['routes'] ?? []);
 	}//end routes()
@@ -138,10 +138,10 @@ class ReadableAuditRouteIsReachableTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheListerIsUsedFromTheController(): void {
-		$source = file_get_contents(dirname(__DIR__, 3) . '/lib/Controller/AuditTrailController.php');
+		$source = file_get_contents(dirname(__DIR__, 3) . '/lib/Controller/Support/AuditTrailReads.php');
 
 		$this->assertIsString($source);
-		$this->assertStringContainsString('ReadableAuditTrailLister', $source);
-		$this->assertStringContainsString('readableLister->page(', $source, 'The lister is injected and never called.');
+		$this->assertStringContainsString('readableLister', $source);
+		$this->assertStringContainsString('lister->page(', $source, 'The lister is injected and never called.');
 	}//end testTheListerIsUsedFromTheController()
 }//end class

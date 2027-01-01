@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 
 declare(strict_types=1);
@@ -60,8 +60,9 @@ class ConfigurationDraftMapper extends QBMapper implements ConfigurationDraftMap
 	 *
 	 * @return ConfigurationDraft[] The drafts.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function findBySet(string $setUuid): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -76,35 +77,14 @@ class ConfigurationDraftMapper extends QBMapper implements ConfigurationDraftMap
 	/**
 	 * The pending value one set holds for one address, when it holds one.
 	 *
-	 * @param string      $setUuid   The set uuid.
-	 * @param string      $layer     The layer.
-	 * @param string|null $layerRef  The layer reference, null at instance level.
-	 * @param string      $configKey The configuration key.
-	 *
-	 * @return ConfigurationDraft|null The draft, or null when the set holds none.
-	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
-	 */
-	public function findAtAddress(
-		string $setUuid,
-		string $layer,
-		?string $layerRef,
-		string $configKey
-	): ?ConfigurationDraft {
-		$address = new ConfigurationAddress(layer: $layer, layerRef: $layerRef, configKey: $configKey);
-		return $this->findAt(setUuid: $setUuid, address: $address);
-	}//end findAtAddress()
-
-	/**
-	 * The pending value one set holds for one address, when it holds one.
-	 *
 	 * @param string               $setUuid The set uuid.
 	 * @param ConfigurationAddress $address The layer, layer reference and configuration key.
 	 *
 	 * @return ConfigurationDraft|null The draft, or null when the set holds none.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function findAt(string $setUuid, ConfigurationAddress $address): ?ConfigurationDraft {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -162,8 +142,9 @@ class ConfigurationDraftMapper extends QBMapper implements ConfigurationDraftMap
 	 *
 	 * @throws DoesNotExistException When no such draft exists.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function findByUuid(string $uuid): ConfigurationDraft {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -181,8 +162,9 @@ class ConfigurationDraftMapper extends QBMapper implements ConfigurationDraftMap
 	 *
 	 * @return ConfigurationDraft The persisted draft.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function createFromArray(array $data): ConfigurationDraft {
 		$draft = new ConfigurationDraft();
 		$draft->hydrate($data);
@@ -192,14 +174,11 @@ class ConfigurationDraftMapper extends QBMapper implements ConfigurationDraftMap
 		}
 
 		$now = new DateTime();
-		if ($draft->getCreated() === null) {
-			$draft->setCreated($now);
-		}
+		$draft->setCreated($draft->getCreated() ?? $now);
 
 		$draft->setUpdated($now);
 
 		return $this->insert(entity: $draft);
-
 	}//end createFromArray()
 
 	/**
@@ -209,8 +188,9 @@ class ConfigurationDraftMapper extends QBMapper implements ConfigurationDraftMap
 	 *
 	 * @return ConfigurationDraft The updated draft.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function save(ConfigurationDraft $draft): ConfigurationDraft {
 		$draft->setUpdated(new DateTime());
 

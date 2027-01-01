@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Federation;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\FederatedShareInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FederationShareGrantorInterface;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCA\OpenRegister\Service\Rbac\SchemaManageGate;
 use OCP\IUserSession;
@@ -39,7 +40,7 @@ use OCP\IUserSession;
  *
  * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-never-grants-more-than-its-creator-holds-req-fse-005
  */
-class ShareGrantor implements ShareGrantorInterface {
+class ShareGrantor implements ShareGrantorInterface, FederationShareGrantorInterface {
 
 	/**
 	 * Constructor.
@@ -64,6 +65,7 @@ class ShareGrantor implements ShareGrantorInterface {
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-never-grants-more-than-its-creator-holds-req-fse-005
 	 */
+	#[\Override]
 	public function userId(): ?string {
 		return $this->userSession->getUser()?->getUID();
 	}//end userId()
@@ -75,6 +77,7 @@ class ShareGrantor implements ShareGrantorInterface {
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-never-grants-more-than-its-creator-holds-req-fse-005
 	 */
+	#[\Override]
 	public function organisation(): ?string {
 		return $this->organisationService->getActiveOrganisation()?->getUuid();
 	}//end organisation()
@@ -88,6 +91,7 @@ class ShareGrantor implements ShareGrantorInterface {
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-never-grants-more-than-its-creator-holds-req-fse-005
 	 */
+	#[\Override]
 	public function refusal(FederatedShareInterface $share): ?string {
 		if ($this->userId() === null) {
 			return 'Sharing needs a signed-in user';
@@ -142,17 +146,19 @@ class ShareGrantor implements ShareGrantorInterface {
 	 *
 	 * A schema opts in with `configuration.federatable: true`; one that declares
 	 * nothing is not federatable. Asked when a share is created, so an existing
-	 * share keeps serving. A register share names no schema and is not judged here.
+	 * share keeps serving. A register share serves every schema in it, so every
+	 * one of them must declare it.
 	 *
 	 * @param FederatedShareInterface $share The share to create.
 	 *
 	 * @return string|null The refusal.
 	 *
-	 * @spec openspec/changes/platform-cloud-federation-provider/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
+	 * @spec openspec/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
 	 */
+	#[\Override]
 	public function federationRefusal(FederatedShareInterface $share): ?string {
 		if ($share->getScope() === 'register') {
-			return null;
+			return $this->registerShareRefusal(share: $share);
 		}
 
 		$schema = $this->targets->schema(share: $share);
@@ -160,8 +166,72 @@ class ShareGrantor implements ShareGrantorInterface {
 			return 'This schema does not allow its objects to be shared with another instance';
 		}
 
-		return null;
+		return $this->fieldsRefusal(fields: $share->getFields(), properties: $schema->getProperties());
 	}//end federationRefusal()
+
+	/**
+	 * Why a share's field list may not be served, or null when the schema defines every named field.
+	 *
+	 * @param mixed                $fields     The share's field list, or null.
+	 * @param array<string, mixed> $properties The schema's properties, by name.
+	 *
+	 * @return string|null The refusal.
+	 *
+	 * @spec openspec/changes/federated-share-field-projection/specs/federation-scope-enforcement/spec.md#requirement-a-share-may-name-the-fields-it-serves-req-fse-006
+	 */
+	private function fieldsRefusal(mixed $fields, array $properties): ?string {
+		if (is_array($fields) === false || $fields === []) {
+			return null;
+		}
+
+		$unknown = array_diff($fields, array_keys($properties));
+		if ($unknown !== []) {
+			return 'This schema has no field named ' . (string)reset($unknown);
+		}
+
+		return null;
+	}//end fieldsRefusal()
+
+	/**
+	 * Why a whole-register share may not be made: it names fields, which only a share on one schema can, or a schema refuses.
+	 *
+	 * @param FederatedShareInterface $share The register share to create.
+	 *
+	 * @return string|null The refusal.
+	 *
+	 * @spec openspec/changes/federated-share-field-projection/specs/federation-scope-enforcement/spec.md#requirement-a-share-may-name-the-fields-it-serves-req-fse-006
+	 */
+	private function registerShareRefusal(FederatedShareInterface $share): ?string {
+		if (empty($share->getFields()) === false) {
+			return 'A share that names its fields must be a share on one schema';
+		}
+
+		return $this->registerFederationRefusal(share: $share);
+	}//end registerShareRefusal()
+
+	/**
+	 * Why a whole register may not be federated, or null when every schema in it declares it may.
+	 *
+	 * @param FederatedShareInterface $share The register share to create.
+	 *
+	 * @return string|null The refusal.
+	 *
+	 * @spec openspec/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
+	 */
+	private function registerFederationRefusal(FederatedShareInterface $share): ?string {
+		$schemas = $this->targets->registerSchemas(share: $share);
+		if ($schemas === null) {
+			return 'This register cannot be shared with another instance: it or one of its schemas could not be found';
+		}
+
+		foreach ($schemas as $schema) {
+			if ($schema->isFederatable() === false) {
+				return 'This register holds a schema that does not allow its objects to be shared with another instance';
+			}
+		}
+
+		return null;
+	}//end registerFederationRefusal()
 
 	/**
 	 * Why the caller may not change an existing share, or null when they may.
@@ -174,6 +244,7 @@ class ShareGrantor implements ShareGrantorInterface {
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-never-grants-more-than-its-creator-holds-req-fse-005
 	 */
+	#[\Override]
 	public function changeRefusal(FederatedShareInterface $share): ?string {
 		if ($this->manageGate->callerIsAdministrator() === true) {
 			return null;

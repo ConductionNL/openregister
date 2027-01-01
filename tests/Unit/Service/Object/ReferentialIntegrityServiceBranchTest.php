@@ -70,14 +70,11 @@ class ReferentialIntegrityServiceBranchTest extends TestCase {
 		return $factory;
 	}
 
-	private function createObjectMock(string $uuid, ?string $schemaId = null): ObjectEntity&MockObject {
-		$mock = $this->getMockBuilder(ObjectEntity::class)
-			->onlyMethods(['getUuid', 'getSchema', 'getRegister'])
-			->addMethods(['getDeleted'])
-			->getMock();
-		$mock->method('getUuid')->willReturn($uuid);
-		$mock->method('getSchema')->willReturn($schemaId);
-		$mock->method('getDeleted')->willReturn(null);
+	private function createObjectMock(string $uuid, ?string $schemaId = null): ObjectEntity {
+		$mock = new ObjectEntity();
+		$mock->setUuid($uuid);
+		$mock->setSchema($schemaId);
+		$mock->setDeleted(null);
 		return $mock;
 	}
 
@@ -141,11 +138,60 @@ class ReferentialIntegrityServiceBranchTest extends TestCase {
 			]
 		);
 
+		$inserted = null;
 		$this->auditTrailMapper->expects($this->once())
-			->method('insert');
+			->method('insert')
+			->willReturnCallback(static function ($entry) use (&$inserted) {
+				$inserted = $entry;
+				return $entry;
+			});
 
 		$this->service->logRestrictBlock(new RefusedDeletion(objectUuid: 'target-uuid', schemaId: '5', userId: 'admin'), $analysis);
+
+		$this->assertSame('referential_integrity.restrict_blocked', $inserted->getAction());
+		$this->assertSame(
+			['blockerCount' => 2, 'blockerSchema' => '10', 'blockerProperty' => 'parentRef', 'reason' => 'RESTRICT constraint prevents deletion'],
+			array_intersect_key($inserted->getChanged(), array_flip(['blockerCount', 'blockerSchema', 'blockerProperty', 'reason']))
+		);
 	}
+
+	/**
+	 * A RESTRICT refusal records the blocked object, how many references block it, and where they are.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-restrict-blocks-must-create-audittrail-entries-and-return-structured-errors
+	 */
+	public function testARestrictBlockIsRecordedWithItsBlockers(): void {
+		$blockers = [];
+		foreach (['order-1', 'order-2', 'order-3'] as $uuid) {
+			$blockers[] = ['objectUuid' => $uuid, 'schema' => 'order', 'property' => 'assignee', 'action' => 'RESTRICT'];
+		}
+
+		$inserted = null;
+		$this->auditTrailMapper->expects($this->once())
+			->method('insert')
+			->willReturnCallback(
+				function ($row) use (&$inserted) {
+					$inserted = $row;
+					return $row;
+				}
+			);
+
+		$this->service->logRestrictBlock(
+			new RefusedDeletion(objectUuid: 'person-1', schemaId: '5', userId: 'admin'),
+			new DeletionAnalysis(deletable: false, blockers: $blockers)
+		);
+
+		$this->assertNotNull($inserted, 'The refusal wrote no audit row.');
+		$this->assertSame('referential_integrity.restrict_blocked', $inserted->getAction());
+		$this->assertSame('person-1', $inserted->getObjectUuid());
+		$changed = $inserted->getChanged();
+		$this->assertSame(3, $changed['blockerCount']);
+		$this->assertSame('order', $changed['blockerSchema']);
+		$this->assertSame('assignee', $changed['blockerProperty']);
+		$this->assertSame('RESTRICT constraint prevents deletion', $changed['reason']);
+	}//end testARestrictBlockIsRecordedWithItsBlockers()
 
 	public function testLogRestrictBlockEmptyBlockers(): void {
 		$analysis = new DeletionAnalysis(
@@ -242,4 +288,34 @@ class ReferentialIntegrityServiceBranchTest extends TestCase {
 
 		return new ArchivalRetentionGuard(new \OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup($schemaMapper, $this->createMock(LoggerInterface::class)));
 	}//end makeArchivalGuard()
+
+	/**
+	 * A register lookup that throws while mapping magic tables is logged and leaves the
+	 * schema without a register, so a cascade target outside the owner register is unresolved.
+	 *
+	 * @return void
+	 */
+	public function testCascadePropertyTableLogsAndYieldsNullWhenRegisterMapFails(): void {
+		$target = new Schema();
+		$target->setId(77);
+		$this->schemaMapper->method('findAll')->willReturn([$target]);
+		$this->registerMapper->method('findAll')->willThrowException(new \RuntimeException('db gone'));
+
+		$logged = [];
+		$this->logger->method('debug')->willReturnCallback(
+			static function (string $message, array $context = []) use (&$logged): void {
+				$logged[] = [$message, $context];
+			}
+		);
+
+		$ownerRegister = new \OCA\OpenRegister\Db\Register();
+		$ownerRegister->setSchemas([5]);
+		$owner = new \OCA\OpenRegister\Db\RegisterSchema(register: $ownerRegister, schema: new Schema());
+
+		$this->assertNull($this->service->cascadePropertyTable(property: ['$ref' => '77'], owner: $owner));
+		$this->assertContains(
+			['[ReferentialIntegrity] Failed to build schema-register map', ['error' => 'db gone']],
+			$logged
+		);
+	}//end testCascadePropertyTableLogsAndYieldsNullWhenRegisterMapFails()
 }

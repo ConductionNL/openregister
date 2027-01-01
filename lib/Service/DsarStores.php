@@ -26,8 +26,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
+use OCA\OpenRegister\Db\ProcessingActivityMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 
@@ -38,18 +39,34 @@ use OCP\IDBConnection;
  */
 final readonly class DsarStores {
 	/**
+	 * Loads found objects.
+	 *
+	 * @var ObjectReaderInterface
+	 */
+	public ObjectReaderInterface $objects;
+
+	/**
+	 * Stores an erased or rectified object.
+	 *
+	 * @var ObjectWriterInterface
+	 */
+	public ObjectWriterInterface $writer;
+
+	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param IDBConnection                        $db           Database connection for the GdprEntity and entity_relations lookup.
-	 * @param MagicMapperInterface                 $objectMapper Object-routing mapper used to load found objects.
-	 * @param VerwerkingsactiviteitMapperInterface $vrwMapper    Resolves the configured DSAR activity reference.
-	 * @param IAppConfig                           $appConfig    App-config reader.
+	 * @param IDBConnection                        $db        Database connection for the GdprEntity and entity_relations lookup.
+	 * @param DsarObjectAccess                     $access    Loads found objects and stores an erased or rectified one.
+	 * @param ProcessingActivityMapperInterface $vrwMapper Resolves the configured DSAR activity reference.
+	 * @param IAppConfig                           $appConfig App-config reader.
 	 */
 	public function __construct(
 		public IDBConnection $db,
-		public MagicMapperInterface $objectMapper,
-		public VerwerkingsactiviteitMapperInterface $vrwMapper,
+		DsarObjectAccess $access,
+		public ProcessingActivityMapperInterface $vrwMapper,
 		public IAppConfig $appConfig,
 	) {
+		$this->objects = $access->objects;
+		$this->writer  = $access->writer;
 	}//end __construct()
 }//end class

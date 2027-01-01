@@ -22,10 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Quota;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 
 /**
  * Reads a schema's per-organisation object quota and counts an organisation's objects.
@@ -41,7 +41,7 @@ use OCA\OpenRegister\Db\Schema;
  * own rows create past the cap, because the rows they cannot see would not
  * be counted.
  *
- * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md
+ * @spec openspec/specs/tenant-quotas/spec.md
  */
 class ObjectQuotaService implements ObjectQuotaServiceInterface {
 
@@ -55,13 +55,13 @@ class ObjectQuotaService implements ObjectQuotaServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param MagicMapperInterface    $objects   The object store, for the unrestricted count.
+	 * @param ObjectReaderInterface   $objects   The object store, for the unrestricted count.
 	 * @param RegisterMapperInterface $registers Resolves the register the count runs in.
 	 *
-	 * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md
+	 * @spec openspec/specs/tenant-quotas/spec.md
 	 */
 	public function __construct(
-		private readonly MagicMapperInterface $objects,
+		private readonly ObjectReaderInterface $objects,
 		private readonly RegisterMapperInterface $registers,
 	) {
 	}//end __construct()
@@ -73,8 +73,9 @@ class ObjectQuotaService implements ObjectQuotaServiceInterface {
 	 *
 	 * @return int|null The cap, a positive integer, or null for no quota.
 	 *
-	 * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md
+	 * @spec openspec/specs/tenant-quotas/spec.md
 	 */
+	#[\Override]
 	public function limitFor(Schema $schema): ?int {
 		$configuration = ($schema->getConfiguration() ?? []);
 		$annotation = ($configuration[self::ANNOTATION] ?? null);
@@ -104,8 +105,9 @@ class ObjectQuotaService implements ObjectQuotaServiceInterface {
 	 *
 	 * @throws \Throwable When the count cannot be made (it never answers 0 for a failure).
 	 *
-	 * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md
+	 * @spec openspec/specs/tenant-quotas/spec.md
 	 */
+	#[\Override]
 	public function count(int $registerId, Schema $schema, string $organisationUuid): int {
 		$register = $this->registers->find($registerId, _multitenancy: false, _rbac: false);
 
@@ -146,7 +148,7 @@ class ObjectQuotaService implements ObjectQuotaServiceInterface {
 	 * @return array{count: int, limit: int|null, atLimit: bool} The count, the cap (null for none),
 	 *                                                           and whether the next create is refused.
 	 *
-	 * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md
+	 * @spec openspec/specs/tenant-quotas/spec.md
 	 */
 	public function status(RegisterSchema $table, string $organisationUuid): array {
 		$count = $this->countIn(table: $table, organisationUuid: $organisationUuid);

@@ -23,17 +23,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use Closure;
-use DateTime;
-use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\GdprRegisterAccess;
 use OCA\OpenRegister\Controller\Support\GdprRegisterReplies;
 use OCA\OpenRegister\Controller\Support\GdprRequestParams;
 use OCA\OpenRegister\Controller\Support\ProcessingPurposeControllerServices;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ProcessingPurpose;
-use OCA\OpenRegister\Db\ProcessingPurposeMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Service\Audit\PurposeRegistryInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http;
@@ -41,7 +36,7 @@ use OCP\IRequest;
 use Throwable;
 
 /**
- * Read, administer and report on the purposes a read may be made under.
+ * Read and administer the purposes a read may be made under.
  *
  * Reading the list is open to any authenticated caller, because a client that
  * cannot see the purposes cannot name one, and a refusal that offers codes the
@@ -74,34 +69,6 @@ class ProcessingPurposeController extends Controller {
 	private readonly GdprRequestParams $params;
 
 	/**
-	 * The administered list.
-	 *
-	 * @var ProcessingPurposeMapperInterface
-	 */
-	private readonly ProcessingPurposeMapperInterface $purposes;
-
-	/**
-	 * Resolves a purpose to its activity.
-	 *
-	 * @var PurposeRegistryInterface
-	 */
-	private readonly PurposeRegistryInterface $registry;
-
-	/**
-	 * Counts entries per purpose.
-	 *
-	 * @var AuditTrailMapperInterface
-	 */
-	private readonly AuditTrailMapperInterface $auditTrail;
-
-	/**
-	 * Session, group manager and logger.
-	 *
-	 * @var ControllerSession
-	 */
-	private readonly ControllerSession $session;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IRequest                            $request  Active request.
@@ -109,15 +76,11 @@ class ProcessingPurposeController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		ProcessingPurposeControllerServices $services,
+		private readonly ProcessingPurposeControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->purposes = $services->purposes;
-		$this->registry = $services->registry;
-		$this->auditTrail = $services->auditTrail;
-		$this->session = $services->session;
 
-		$this->access = new GdprRegisterAccess(session: $this->session);
+		$this->access = new GdprRegisterAccess(session: $this->services->session);
 		$this->replies = new GdprRegisterReplies();
 		$this->params = new GdprRequestParams(request: $request);
 	}//end __construct()
@@ -143,7 +106,7 @@ class ProcessingPurposeController extends Controller {
 			return $this->replies->unauthorized();
 		}
 
-		$rows = $this->purposes->findAll(
+		$rows = $this->services->purposes->findAll(
 			status: $this->params->trimmed(key: 'status'),
 			organisationId: $this->params->trimmed(key: 'organisation')
 		);
@@ -212,7 +175,7 @@ class ProcessingPurposeController extends Controller {
 		$purpose->setCode($code);
 		$this->hydrate(purpose: $purpose);
 
-		return $this->persist(write: fn () => $this->purposes->insert($purpose), status: Http::STATUS_CREATED);
+		return $this->persist(write: fn () => $this->services->purposes->insert($purpose), status: Http::STATUS_CREATED);
 	}//end create()
 
 	/**
@@ -234,7 +197,7 @@ class ProcessingPurposeController extends Controller {
 
 		$this->hydrate(purpose: $purpose);
 
-		return $this->persist(write: fn () => $this->purposes->update($purpose), status: Http::STATUS_OK);
+		return $this->persist(write: fn () => $this->services->purposes->update($purpose), status: Http::STATUS_OK);
 	}//end update()
 
 	/**
@@ -260,47 +223,10 @@ class ProcessingPurposeController extends Controller {
 		}
 
 		$purpose->setStatus(ProcessingPurpose::STATUS_RETIRED);
-		$this->purposes->update($purpose);
+		$this->services->purposes->update($purpose);
 
 		return new JSONResponse(data: [], statusCode: Http::STATUS_NO_CONTENT);
 	}//end destroy()
-
-	/**
-	 * GET /api/avg/purposes/report — how many entries ran under each purpose.
-	 *
-	 * Optional query parameters `from` and `to`, ISO 8601.
-	 *
-	 * Unattributed rows are reported under `null` rather than dropped. A report
-	 * that silently omits the reads nobody declared a purpose for is a report
-	 * that says doelbinding is complete when it is not.
-	 *
-	 * Admin-only at the framework level (no @NoAdminRequired), with the body
-	 * check as defence-in-depth: the counts cover every entry of the trail,
-	 * whichever organisation it belongs to.
-	 *
-	 * @return JSONResponse The counts, or the refusal.
-	 *
-	 * @NoCSRFRequired
-	 *
-	 * @spec openspec/specs/verwerkingsregister-api/spec.md#requirement-the-instance-wide-audit-reads-are-admin-only
-	 */
-	public function report(): JSONResponse {
-		if ($this->access->user() === null) {
-			return $this->replies->unauthorized();
-		}
-
-		if ($this->access->isAdmin() === false) {
-			return $this->replies->forbidden(
-				message: 'The purpose report counts the whole trail and requires the admin group'
-			);
-		}
-
-		$counts = $this->auditTrail->countByPurpose(from: $this->dateParam(key: 'from'), to: $this->dateParam(key: 'to'));
-
-		return new JSONResponse(
-			data: ['counts' => $counts, 'total' => array_sum($counts), 'unattributed' => ($counts['null'] ?? 0)]
-		);
-	}//end report()
 
 	/**
 	 * The refusal for a code a new purpose may not take, or null.
@@ -316,7 +242,7 @@ class ProcessingPurposeController extends Controller {
 			return $this->replies->unprocessable(message: 'code is required');
 		}
 
-		if ($this->purposes->findByCode(code: $code) !== null) {
+		if ($this->services->purposes->findByCode(code: $code) !== null) {
 			return new JSONResponse(
 				data: ['error' => 'A purpose with that code already exists', 'code' => $code],
 				statusCode: Http::STATUS_UNPROCESSABLE_ENTITY
@@ -377,7 +303,7 @@ class ProcessingPurposeController extends Controller {
 	 * @return void
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ProcessingPurpose::isValidStatus is the
-	 *   entity's own vocabulary check, the same shape Verwerkingsactiviteit uses.
+	 *   entity's own vocabulary check, the same shape ProcessingActivity uses.
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
@@ -398,7 +324,7 @@ class ProcessingPurposeController extends Controller {
 		// is what lets an administrator see immediately whether the reference
 		// they typed names anything, instead of finding out when a query is
 		// refused in production.
-		$activity = $this->registry->boundActivity(purpose: $purpose);
+		$activity = $this->services->registry->boundActivity(purpose: $purpose);
 		$purpose->setActivityUuid($activity?->getUuid());
 	}//end hydrate()
 
@@ -414,13 +340,13 @@ class ProcessingPurposeController extends Controller {
 	private function resolve(string $identifier): ?ProcessingPurpose {
 		if (ctype_digit($identifier) === true) {
 			try {
-				return $this->purposes->find((int)$identifier);
+				return $this->services->purposes->find((int)$identifier);
 			} catch (Throwable $e) {
 				return null;
 			}
 		}
 
-		return $this->purposes->resolveReference(reference: $identifier);
+		return $this->services->purposes->resolveReference(reference: $identifier);
 	}//end resolve()
 
 	/**
@@ -433,7 +359,7 @@ class ProcessingPurposeController extends Controller {
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
 	private function serialize(ProcessingPurpose $purpose): array {
-		$activity = $this->registry->boundActivity(purpose: $purpose);
+		$activity = $this->services->registry->boundActivity(purpose: $purpose);
 
 		$body = $purpose->jsonSerialize();
 		$body['bound'] = ($activity !== null);
@@ -443,19 +369,6 @@ class ProcessingPurposeController extends Controller {
 
 		return $body;
 	}//end serialize()
-
-	/**
-	 * Read an optional ISO 8601 date parameter.
-	 *
-	 * @param string $key The parameter name.
-	 *
-	 * @return DateTime|null The parsed date, or null when absent or unparseable.
-	 *
-	 * @spec openspec/specs/verwerkingsregister-api/spec.md
-	 */
-	private function dateParam(string $key): ?DateTime {
-		return $this->params->date(value: $this->params->trimmed(key: $key));
-	}//end dateParam()
 
 	/**
 	 * The non-admin response.

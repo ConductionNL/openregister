@@ -21,18 +21,18 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
+use OCA\OpenRegister\Service\ComplianceServiceBindings;
 use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Flow\FlowWiring;
-use OCA\OpenRegister\Service\PlatformServiceRegistrar;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class D5InterfaceBindingsTest extends TestCase {
 
 	/**
@@ -48,36 +48,36 @@ final class D5InterfaceBindingsTest extends TestCase {
 	 * @var array<class-string, array{0: class-string, 1: class-string}>
 	 */
 	private const CASES = [
-		'OCA\OpenRegister\Service\PersonLinkService' => ['OCA\OpenRegister\Service\PersonLinkServiceInterface', ContractBindings::class],
-		'OCA\OpenRegister\Service\PhotoLinkService' => ['OCA\OpenRegister\Service\PhotoLinkServiceInterface', ContractBindings::class],
-		'OCA\OpenRegister\Service\PollLinkService' => ['OCA\OpenRegister\Service\PollLinkServiceInterface', ContractBindings::class],
+		'OCA\OpenRegister\Service\PersonLinkService' => ['OCA\OpenRegister\Service\PersonLinkServiceInterface', IntegrationWiring::class],
+		'OCA\OpenRegister\Service\PhotoLinkService' => ['OCA\OpenRegister\Service\PhotoLinkServiceInterface', IntegrationWiring::class],
+		'OCA\OpenRegister\Service\PollLinkService' => ['OCA\OpenRegister\Service\PollLinkServiceInterface', IntegrationWiring::class],
 		'OCA\OpenRegister\Service\RegisterSchemaLinkageRepairService' => [
 			'OCA\OpenRegister\Service\RegisterSchemaLinkageRepairServiceInterface',
 			CoreServiceBindings::class,
 		],
-		'OCA\OpenRegister\Service\RegisterService' => ['OCA\OpenRegister\Service\RegisterServiceInterface', CoreServiceBindings::class],
+		'OCA\OpenRegister\Service\RegisterService' => ['OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceInterface', CoreServiceBindings::class],
 		'OCA\OpenRegister\Service\SchemaApplicationMigrator' => [
 			'OCA\OpenRegister\Service\SchemaApplicationMigratorInterface',
 			ContractBindings::class,
 		],
-		'OCA\OpenRegister\Service\SearchTrailService' => ['OCA\OpenRegister\Service\SearchTrailServiceInterface', ContractBindings::class],
+		'OCA\OpenRegister\Service\SearchTrailService' => ['OCA\OpenRegister\Service\SearchTrailServiceInterface', ComplianceServiceBindings::class],
 		'OCA\OpenRegister\Service\SemanticTypeResolver' => ['OCA\OpenRegister\Service\SemanticTypeResolverInterface', CoreServiceBindings::class],
 		'OCA\OpenRegister\Service\SequenceService' => ['OCA\OpenRegister\Service\SequenceServiceInterface', FlowWiring::class],
 		'OCA\OpenRegister\Service\SharedSchemaDedupeService' => [
 			'OCA\OpenRegister\Service\SharedSchemaDedupeServiceInterface',
 			ContractBindings::class,
 		],
-		'OCA\OpenRegister\Service\TalkLinkService' => ['OCA\OpenRegister\Service\TalkLinkServiceInterface', ContractBindings::class],
-		'OCA\OpenRegister\Service\TimeTrackerLinkService' => ['OCA\OpenRegister\Service\TimeTrackerLinkServiceInterface', ContractBindings::class],
+		'OCA\OpenRegister\Service\TalkLinkService' => ['OCA\OpenRegister\Service\TalkLinkServiceInterface', IntegrationWiring::class],
+		'OCA\OpenRegister\Service\TimeTrackerLinkService' => ['OCA\OpenRegister\Service\TimeTrackerLinkServiceInterface', IntegrationWiring::class],
 		'OCA\OpenRegister\Service\TranslationProjectionService' => [
 			'OCA\OpenRegister\Service\TranslationProjectionServiceInterface',
-			PlatformServiceRegistrar::class,
+			CoreServiceBindings::class,
 		],
 		'OCA\OpenRegister\Service\TranslationStatusService' => [
-			'OCA\OpenRegister\Service\TranslationStatusServiceInterface',
-			PlatformServiceRegistrar::class,
+			'OCA\OpenRegister\Kernel\Contracts\Core\TranslationStatusServiceInterface',
+			CoreServiceBindings::class,
 		],
-		'OCA\OpenRegister\Service\XwikiLinkService' => ['OCA\OpenRegister\Service\XwikiLinkServiceInterface', ContractBindings::class],
+		'OCA\OpenRegister\Service\XwikiLinkService' => ['OCA\OpenRegister\Service\XwikiLinkServiceInterface', IntegrationWiring::class],
 	];
 
 	/**
@@ -116,7 +116,7 @@ final class D5InterfaceBindingsTest extends TestCase {
 	#[DataProvider('classes')]
 	public function testInterfaceIsBound(string $class): void {
 		[$interface, $registrar] = self::CASES[$class];
-		$this->assertSame($class, constant($registrar . '::BINDINGS')[$interface] ?? null);
+		$this->assertSame($class, \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar)[$interface] ?? null);
 	}//end testInterfaceIsBound()
 
 	/**

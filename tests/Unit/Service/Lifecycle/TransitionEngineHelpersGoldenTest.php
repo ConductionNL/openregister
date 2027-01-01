@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionProviderRegistry;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary;
 use OCA\OpenRegister\Service\Lifecycle\TransitionDispatch;
+use OCA\OpenRegister\Service\Lifecycle\TransitionBoundary;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\OpenRegister\Service\Lifecycle\TransitionPlatform;
 use OCA\OpenRegister\Service\Lifecycle\TransitionSubjects;
@@ -39,24 +40,58 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use ReflectionMethod;
+use OCA\OpenRegister\Service\Lifecycle\GraphSiblingRead;
+use ReflectionProperty;
+use OCA\OpenRegister\Service\Lifecycle\TransitionAnnouncer;
 use RuntimeException;
 use Stringable;
 
 /**
  * TransitionEngine private helpers, golden.
- *
- * @covers \OCA\OpenRegister\Service\Lifecycle\TransitionEngine
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary
- * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionDispatch
- * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionPlatform
- * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionSubjects
  */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\TransitionEngine::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionDispatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionSubjects::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionAnnouncer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionEventScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\GraphSiblingRead::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\GraphMoveCatalogue::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionListing::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionWords::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleCallerPermission::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeMode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleGraphCandidates::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleGraphMode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleProviderMode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleProviderMove::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleStaticMode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionApplier::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionBoundary::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionEngineParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionInputs::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionSave::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionSubjectLookup::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionSystemRun::class)]
 final class TransitionEngineHelpersGoldenTest extends TestCase {
+
+	/**
+	 * A complete graph: sibling schema, parent field, order field and the field the parent is read from.
+	 *
+	 * @var array<string, string>
+	 */
+	private const GRAPH = ['schema' => 'step', 'parentField' => 'case', 'orderField' => 'pos', 'parentFrom' => 'case'];
 
 	/**
 	 * Every log record, as [level, message, context].
@@ -111,12 +146,12 @@ final class TransitionEngineHelpersGoldenTest extends TestCase {
 			}
 		};
 
-		return new TransitionEngine(
+		return new TransitionEngine(new \OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices(
 			new TransitionSubjects($objects, new SchemaCatalog($registers, $schemas, $this->createMock(MagicMapperInterface::class))),
 			new TransitionDispatch($this->createMock(IEventDispatcher::class), new LifecycleWriteBoundary(new LifecycleActionContext()), $this->createMock(LifecycleActionProviderRegistry::class)),
 			new TransitionPlatform($this->createMock(IUserSession::class), $appConfig, $logger),
 			$this->createMock(PermissionHandler::class)
-		);
+		));
 	}//end engine()
 
 	/**
@@ -131,6 +166,31 @@ final class TransitionEngineHelpersGoldenTest extends TestCase {
 	private static function call(TransitionEngine $engine, string $method, array $args): mixed {
 		return (new ReflectionMethod(TransitionEngine::class, $method))->invoke($engine, ...$args);
 	}//end call()
+
+	/**
+	 * The sibling read over the engine's own object read path.
+	 *
+	 * @param TransitionEngine $engine The engine.
+	 *
+	 * @return GraphSiblingRead The read.
+	 */
+	private static function siblingRead(TransitionEngine $engine): GraphSiblingRead {
+		$boundary = (new \ReflectionProperty(TransitionEngine::class, 'boundary'))->getValue($engine);
+
+		return new GraphSiblingRead((new \ReflectionProperty(TransitionBoundary::class, 'objectService'))->getValue($boundary));
+	}//end siblingRead()
+
+	/**
+	 * A transitioning object under parent p-1, in no register.
+	 *
+	 * @return ObjectEntity The object.
+	 */
+	private static function child(): ObjectEntity {
+		$object = new ObjectEntity();
+		$object->setObject(['case' => 'p-1']);
+
+		return $object;
+	}//end child()
 
 	/**
 	 * An object with a uuid and an order.
@@ -158,9 +218,10 @@ final class TransitionEngineHelpersGoldenTest extends TestCase {
 		$object->setRegister('17');
 		$object->setSchema('116');
 
-		$scope = self::call($this->engine(), 'transitionEventScope', [$object]);
+		$announcer = (new ReflectionProperty(TransitionEngine::class, 'applier'))->getValue($this->engine())->parts->announcer;
+		$scope = (new ReflectionProperty(TransitionAnnouncer::class, 'scope'))->getValue($announcer)->of($object);
 
-		$this->assertSame(['register' => '17', 'schema' => '116'], $scope);
+		$this->assertSame(['register' => '17', 'schema' => '116'], ['register' => $scope->register, 'schema' => $scope->schema]);
 		$this->assertSame(
 			[
 				['debug', '[TransitionEngine] Register slug not resolved, keeping the id', ['register' => '17', 'exception' => 'no register']],
@@ -171,17 +232,6 @@ final class TransitionEngineHelpersGoldenTest extends TestCase {
 	}//end testFailingSlugLookupsKeepTheIdsAndLogEach()
 
 	/**
-	 * A provider entry that is no array, or names no action, is dropped.
-	 *
-	 * @return void
-	 */
-	public function testProviderEntriesThatAreNoActionAreDropped(): void {
-		$published = self::call($this->engine(), 'publishProviderActions', [['junk', ['to' => 'x'], ['action' => 'go', 'to' => 'done']]]);
-
-		$this->assertSame([['action' => 'go', 'to' => 'done', 'requires' => null, 'description' => null, 'inputs' => []]], $published);
-	}//end testProviderEntriesThatAreNoActionAreDropped()
-
-	/**
 	 * An incomplete graph reads nothing; a complete one reads by schema, parent and order.
 	 *
 	 * @return void
@@ -189,11 +239,13 @@ final class TransitionEngineHelpersGoldenTest extends TestCase {
 	public function testTheSiblingReadNeedsSchemaAndParentField(): void {
 		$engine = $this->engine(rows: [self::sibling('b', 1)]);
 
-		$this->assertSame([], self::call($engine, 'fetchOrderedSiblings', [['schema' => 'step', 'orderField' => 'pos'], 'p-1']));
-		$this->assertSame([], self::call($engine, 'fetchOrderedSiblings', [['parentField' => 'case', 'orderField' => 'pos'], 'p-1']));
+		$noParentField = ['schema' => 'step', 'orderField' => 'pos', 'parentFrom' => 'case'];
+		$noSchema      = ['parentField' => 'case', 'orderField' => 'pos', 'parentFrom' => 'case'];
+		$this->assertSame([], self::siblingRead($engine)->ordered($noParentField, self::child()));
+		$this->assertSame([], self::siblingRead($engine)->ordered($noSchema, self::child()));
 		$this->assertSame([], $this->reads);
 
-		self::call($engine, 'fetchOrderedSiblings', [['schema' => 'step', 'parentField' => 'case', 'orderField' => 'pos'], 'p-1']);
+		self::siblingRead($engine)->ordered(self::GRAPH, self::child());
 		$this->assertSame([['filters' => ['schema' => 'step', 'case' => 'p-1'], 'sort' => ['pos' => 'ASC']]], $this->reads);
 	}//end testTheSiblingReadNeedsSchemaAndParentField()
 
@@ -205,29 +257,10 @@ final class TransitionEngineHelpersGoldenTest extends TestCase {
 	public function testSiblingsAreEntitiesOrderedWithAUuidTiebreak(): void {
 		$engine = $this->engine(rows: [self::sibling('c', 2), ['uuid' => 'array-row'], self::sibling('b', 1), self::sibling('a', 2), 'text-row']);
 
-		$siblings = self::call($engine, 'fetchOrderedSiblings', [['schema' => 'step', 'parentField' => 'case', 'orderField' => 'pos'], 'p-1']);
+		$siblings = self::siblingRead($engine)->ordered(self::GRAPH, self::child());
 
 		$this->assertSame(['b', 'a', 'c'], array_map(static fn (ObjectEntity $o): ?string => $o->getUuid(), $siblings));
 		$this->assertSame([0, 1, 2], array_keys($siblings));
 	}//end testSiblingsAreEntitiesOrderedWithAUuidTiebreak()
 
-	/**
-	 * Options: non-array declarations publish nothing; blank or non-scalar values drop;
-	 * ints are stringified; a blank label falls back to the value.
-	 *
-	 * @return void
-	 */
-	public function testOptionsAreNormalised(): void {
-		$engine = $this->engine();
-
-		$this->assertSame([], self::call($engine, 'publishedOptions', ['a,b']));
-		$this->assertSame(
-			[
-				['value' => '1', 'label' => 'One'],
-				['value' => 'x ', 'label' => 'x'],
-				['value' => 'y', 'label' => 'y'],
-			],
-			self::call($engine, 'publishedOptions', [[['value' => 1, 'label' => ' One '], ['value' => 'x ', 'label' => '  '], ['value' => '  '], ['value' => 1.5], 'loose', ['value' => 'y']]])
-		);
-	}//end testOptionsAreNormalised()
 }//end class

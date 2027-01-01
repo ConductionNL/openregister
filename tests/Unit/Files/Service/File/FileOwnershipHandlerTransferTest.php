@@ -31,6 +31,8 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,11 +41,10 @@ use OCA\OpenRegister\Files\Service\File\UserShareGrant;
 /**
  * The system account is created on first use and joined to the app group; a node the caller
  * owns is shared back to them, and every other case leaves the node alone.
- *
- * @covers \OCA\OpenRegister\Files\Service\File\FileOwnershipHandler
- * @uses \OCA\OpenRegister\Files\Service\File\OwnershipTransferRun
- * @uses \OCA\OpenRegister\Files\Service\File\UserShareGrant
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\FileOwnershipHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\OwnershipTransferRun::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\UserShareGrant::class)]
 final class FileOwnershipHandlerTransferTest extends TestCase {
 
 	private IUserManager&MockObject $users;
@@ -142,7 +143,7 @@ final class FileOwnershipHandlerTransferTest extends TestCase {
 		$system->expects($this->once())->method('setQuota')->with('none');
 		$this->users->method('get')->willReturn(null);
 		$this->users->expects($this->once())->method('createUser')
-			->with('openregister', $this->matchesRegularExpression('/^[0-9a-f]{32}$/'))->willReturn($system);
+			->with('openregister', $this->matchesRegularExpression('/^[0-9a-f]{32}-Or7!$/'))->willReturn($system);
 		$group = $this->createMock(IGroup::class);
 		$added = [];
 		$group->method('addUser')->willReturnCallback(static function (IUser $user) use (&$added): void {

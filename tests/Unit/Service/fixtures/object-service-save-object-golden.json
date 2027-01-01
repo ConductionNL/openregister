@@ -52,21 +52,6 @@
                     },
                     null
                 ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    true,
-                    true,
-                    true
-                ]
             ]
         ],
         "after": {
@@ -305,7 +290,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -337,6 +322,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/gen-2",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/gen-2",
                     null
                 ]
             ],
@@ -594,7 +592,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -626,6 +624,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/created-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/created-1",
                     null
                 ]
             ],
@@ -965,7 +976,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -997,6 +1008,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/u-new",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/u-new",
                     null
                 ]
             ],
@@ -1336,7 +1360,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -1368,6 +1392,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/chosen-2",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/chosen-2",
                     null
                 ]
             ],
@@ -1483,36 +1520,6 @@
                         }
                     },
                     null
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    true,
-                    true,
-                    true
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    true,
-                    false,
-                    false
                 ]
             ]
         ],
@@ -1713,7 +1720,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -1745,6 +1752,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/created-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/created-1",
                     null
                 ]
             ],
@@ -1895,21 +1915,6 @@
                         }
                     },
                     null
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    true,
-                    true,
-                    true
                 ]
             ],
             [
@@ -2116,7 +2121,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -2148,6 +2153,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/u-2",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/u-2",
                     null
                 ]
             ],
@@ -2627,7 +2645,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -2659,6 +2677,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/created-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/created-1",
                     null
                 ]
             ],
@@ -2932,7 +2963,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -2964,6 +2995,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/created-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/created-1",
                     null
                 ]
             ],
@@ -3294,7 +3338,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -3326,6 +3370,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/chosen-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/chosen-1",
                     null
                 ]
             ],
@@ -3619,7 +3676,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -3651,6 +3708,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/gen-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/gen-1",
                     null
                 ]
             ],
@@ -3956,7 +4026,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -3988,6 +4058,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/gen-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/gen-1",
                     null
                 ]
             ],
@@ -4247,7 +4330,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -4279,6 +4362,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/created-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/created-1",
                     null
                 ]
             ],
@@ -4414,21 +4510,6 @@
                 ]
             ],
             [
-                "objectMapper.find",
-                [
-                    "u-9",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    true,
-                    true,
-                    true
-                ]
-            ],
-            [
                 "saveHandler.enterCascadeScope",
                 [
                     true
@@ -4465,21 +4546,6 @@
                 ]
             ],
             [
-                "objectMapper.find",
-                [
-                    "u-9",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    false,
-                    false
-                ]
-            ],
-            [
                 "validator.validateObject",
                 [
                     {
@@ -4494,21 +4560,6 @@
                         "object": "stdClass"
                     },
                     []
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-9",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    false,
-                    false
                 ]
             ],
             [
@@ -4543,21 +4594,6 @@
                     {
                         "schema": 9
                     }
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-9",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    true,
-                    true
                 ]
             ],
             [
@@ -4623,7 +4659,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -4655,6 +4691,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/u-9",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/u-9",
                     null
                 ]
             ],
@@ -4779,21 +4828,6 @@
                 ]
             ],
             [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    true,
-                    true,
-                    true
-                ]
-            ],
-            [
                 "saveHandler.enterCascadeScope",
                 [
                     false
@@ -4828,21 +4862,6 @@
                 ]
             ],
             [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    false,
-                    false
-                ]
-            ],
-            [
                 "validator.validateObject",
                 [
                     {
@@ -4856,21 +4875,6 @@
                         "object": "stdClass"
                     },
                     []
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    false,
-                    false
                 ]
             ],
             [
@@ -4901,21 +4905,6 @@
                     {
                         "schema": 9
                     }
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    true,
-                    true
                 ]
             ],
             [
@@ -4986,7 +4975,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -5018,6 +5007,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/u-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/u-1",
                     null
                 ]
             ],
@@ -5313,7 +5315,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -5345,6 +5347,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/gen-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/gen-1",
                     null
                 ]
             ],
@@ -5474,21 +5489,6 @@
                 ]
             ],
             [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    true,
-                    true,
-                    true
-                ]
-            ],
-            [
                 "saveHandler.enterCascadeScope",
                 [
                     true
@@ -5523,36 +5523,6 @@
                 ]
             ],
             [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    false,
-                    false
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    false,
-                    false
-                ]
-            ],
-            [
                 "validator.validateObject",
                 [
                     {
@@ -5566,21 +5536,6 @@
                         "object": "stdClass"
                     },
                     []
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    false,
-                    false
                 ]
             ],
             [
@@ -5613,21 +5568,6 @@
                     {
                         "schema": 9
                     }
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    true,
-                    true
                 ]
             ],
             [
@@ -5692,7 +5632,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -5724,6 +5664,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/u-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/u-1",
                     null
                 ]
             ],
@@ -6017,7 +5970,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -6049,6 +6002,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/gen-3",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/gen-3",
                     null
                 ]
             ],
@@ -6302,21 +6268,6 @@
                 ]
             ],
             [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    true,
-                    true,
-                    true
-                ]
-            ],
-            [
                 "saveHandler.enterCascadeScope",
                 [
                     true
@@ -6351,21 +6302,6 @@
                 ]
             ],
             [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    false,
-                    false
-                ]
-            ],
-            [
                 "validator.validateObject",
                 [
                     {
@@ -6397,8 +6333,8 @@
         }
     },
     "no schema": {
-        "threw": "TypeError",
-        "message": "CascadingHandler::handlePreValidationCascading(): Argument #2 ($schema) must be of type OCA\\OpenRegister\\Db\\Schema, null given",
+        "threw": "OCA\\OpenRegister\\Exception\\ValidationException",
+        "message": "Schema could not be resolved for this object; provide a valid register/schema.",
         "calls": [
             [
                 "logger.debug",
@@ -6429,8 +6365,8 @@
         }
     },
     "no schema with uuid": {
-        "threw": "TypeError",
-        "message": "CascadingHandler::handlePreValidationCascading(): Argument #2 ($schema) must be of type OCA\\OpenRegister\\Db\\Schema, null given",
+        "threw": "OCA\\OpenRegister\\Exception\\ValidationException",
+        "message": "Schema could not be resolved for this object; provide a valid register/schema.",
         "calls": [
             [
                 "logger.debug",
@@ -6663,7 +6599,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -6695,6 +6631,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/created-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/created-1",
                     null
                 ]
             ],
@@ -6952,7 +6901,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -6984,6 +6933,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/created-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/created-1",
                     null
                 ]
             ],
@@ -7420,7 +7382,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -7440,6 +7402,12 @@
                 [
                     "4/9/3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e",
                     null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
                 ]
             ],
             [
@@ -7573,21 +7541,6 @@
                 ]
             ],
             [
-                "objectMapper.find",
-                [
-                    "3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    true,
-                    true,
-                    true
-                ]
-            ],
-            [
                 "saveHandler.enterCascadeScope",
                 [
                     true
@@ -7622,21 +7575,6 @@
                 ]
             ],
             [
-                "objectMapper.find",
-                [
-                    "3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    false,
-                    false
-                ]
-            ],
-            [
                 "validator.validateObject",
                 [
                     {
@@ -7650,21 +7588,6 @@
                         "object": "stdClass"
                     },
                     []
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    false,
-                    false
                 ]
             ],
             [
@@ -7695,21 +7618,6 @@
                     {
                         "schema": 9
                     }
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    true,
-                    true
                 ]
             ],
             [
@@ -7774,7 +7682,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -7794,6 +7702,12 @@
                 [
                     "4/9/3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e",
                     null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
                 ]
             ],
             [
@@ -7914,19 +7828,6 @@
                 ]
             ],
             [
-                "objectMapper.find",
-                [
-                    "3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e",
-                    null,
-                    {
-                        "schema": 9
-                    },
-                    true,
-                    true,
-                    true
-                ]
-            ],
-            [
                 "saveHandler.enterCascadeScope",
                 [
                     true
@@ -7961,19 +7862,6 @@
                 ]
             ],
             [
-                "objectMapper.find",
-                [
-                    "3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e",
-                    null,
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    false,
-                    false
-                ]
-            ],
-            [
                 "validator.validateObject",
                 [
                     {
@@ -7987,19 +7875,6 @@
                         "object": "stdClass"
                     },
                     []
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e",
-                    null,
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    false,
-                    false
                 ]
             ],
             [
@@ -8030,19 +7905,6 @@
                     {
                         "schema": 9
                     }
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e",
-                    null,
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    true,
-                    true
                 ]
             ],
             [
@@ -8105,7 +7967,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -8125,6 +7987,12 @@
                 [
                     "0/9/3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e",
                     null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
                 ]
             ],
             [
@@ -8594,7 +8462,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -8626,6 +8494,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/created-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/created-1",
                     null
                 ]
             ],
@@ -9039,6 +8920,16 @@
                 ]
             ],
             [
+                "schemaMapper.findByFormerSlugInIds",
+                [
+                    "none",
+                    [
+                        9,
+                        6
+                    ]
+                ]
+            ],
+            [
                 "schemaMapper.countBySlug",
                 [
                     "none"
@@ -9259,7 +9150,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -9291,6 +9182,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/5/6/created-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/5/6/created-1",
                     null
                 ]
             ],
@@ -9633,7 +9537,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -9665,6 +9569,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/sid-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/sid-1",
                     null
                 ]
             ],
@@ -9906,7 +9823,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -9938,6 +9855,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/created-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/created-1",
                     null
                 ]
             ],
@@ -10058,20 +9988,338 @@
                     },
                     null
                 ]
+            ]
+        ],
+        "after": {
+            "currentRegister": null,
+            "currentSchema": null,
+            "currentSchemaRef": null
+        }
+    },
+    "trusted organisation": {
+        "result": {
+            "entity": "created-1",
+            "data": {
+                "id": "created-1",
+                "title": "x",
+                "@self": {
+                    "organisation": "org-payload"
+                },
+                "always": 1,
+                "expression": 1,
+                "seeded": 1
+            }
+        },
+        "calls": [
+            [
+                "logger.debug",
+                [
+                    "[ObjectService] ObjectService constructor completed.",
+                    []
+                ]
             ],
             [
-                "objectMapper.find",
+                "files.resetFolderAccessRevalidationCache",
+                []
+            ],
+            [
+                "permissions.getActiveOrganisationForContext",
+                []
+            ],
+            [
+                "permissions.checkPermission",
                 [
-                    "u-1",
+                    {
+                        "schema": 9
+                    },
+                    "create",
+                    null,
+                    null,
+                    false,
+                    {
+                        "entity": null,
+                        "data": {
+                            "id": null,
+                            "title": "x"
+                        }
+                    },
+                    "4"
+                ]
+            ],
+            [
+                "saveHandler.enterCascadeScope",
+                [
+                    false
+                ]
+            ],
+            [
+                "cascading.handlePreValidationCascading",
+                [
+                    {
+                        "title": "x",
+                        "@self": {
+                            "organisation": "org-payload"
+                        }
+                    },
+                    {
+                        "schema": 9
+                    },
+                    null,
+                    4
+                ]
+            ],
+            [
+                "saveHandler.leaveCascadeScope",
+                []
+            ],
+            [
+                "saveHandler.applyAlwaysDefaults",
+                [
+                    {
+                        "schema": 9
+                    },
+                    {
+                        "title": "x",
+                        "@self": {
+                            "organisation": "org-payload"
+                        }
+                    }
+                ]
+            ],
+            [
+                "saveHandler.applyExpressionDefaults",
+                [
+                    {
+                        "schema": 9
+                    },
+                    {
+                        "title": "x",
+                        "@self": {
+                            "organisation": "org-payload"
+                        },
+                        "always": 1
+                    }
+                ]
+            ],
+            [
+                "saveHandler.seedLifecycleFieldOnCreate",
+                [
+                    {
+                        "schema": 9
+                    },
+                    {
+                        "title": "x",
+                        "@self": {
+                            "organisation": "org-payload"
+                        },
+                        "always": 1,
+                        "expression": 1
+                    }
+                ]
+            ],
+            [
+                "validator.validateObject",
+                [
+                    {
+                        "title": "x",
+                        "@self": {
+                            "organisation": "org-payload"
+                        },
+                        "always": 1,
+                        "expression": 1,
+                        "seeded": 1
+                    },
+                    {
+                        "schema": 9
+                    },
+                    {
+                        "object": "stdClass"
+                    },
+                    []
+                ]
+            ],
+            [
+                "saveHandler.clearAllCaches",
+                []
+            ],
+            [
+                "saveHandler.saveObject",
+                [
                     {
                         "register": 4
                     },
                     {
                         "schema": 9
                     },
+                    {
+                        "title": "x",
+                        "@self": {
+                            "organisation": "org-payload"
+                        },
+                        "always": 1,
+                        "expression": 1,
+                        "seeded": 1
+                    },
+                    null,
+                    false,
+                    false,
                     true,
+                    false,
                     true,
-                    true
+                    null,
+                    null,
+                    false,
+                    false,
+                    false,
+                    null,
+                    "org-share"
+                ]
+            ],
+            [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ContactMatchCacheInterface"
+                ]
+            ],
+            [
+                "contacts.invalidateCacheForObject",
+                [
+                    {
+                        "id": "created-1",
+                        "title": "x",
+                        "@self": {
+                            "organisation": "org-payload"
+                        },
+                        "always": 1,
+                        "expression": 1,
+                        "seeded": 1
+                    }
+                ]
+            ],
+            [
+                "container.get",
+                [
+                    "OCP\\Collaboration\\Reference\\IReferenceManager"
+                ]
+            ],
+            [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectPreviewCacheInterface"
+                ]
+            ],
+            [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/#/registers/4/schemas/9/objects/created-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/objects/4/9/created-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/created-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/objects/4/9/created-1",
+                    null
+                ]
+            ],
+            [
+                "deepLinks.resolveUrl",
+                [
+                    4,
+                    9,
+                    {
+                        "id": "created-1",
+                        "title": "x",
+                        "@self": {
+                            "organisation": "org-payload"
+                        },
+                        "always": 1,
+                        "expression": 1,
+                        "seeded": 1,
+                        "uuid": "created-1",
+                        "register": 4,
+                        "schema": 9
+                    },
+                    []
+                ]
+            ],
+            [
+                "render.renderEntity",
+                [
+                    {
+                        "entity": "created-1",
+                        "data": {
+                            "id": "created-1",
+                            "title": "x",
+                            "@self": {
+                                "organisation": "org-payload"
+                            },
+                            "always": 1,
+                            "expression": 1,
+                            "seeded": 1
+                        }
+                    },
+                    [],
+                    0,
+                    [],
+                    [],
+                    [],
+                    null,
+                    null,
+                    [],
+                    [],
+                    false,
+                    false
                 ]
             ]
         ],
@@ -10142,21 +10390,6 @@
                 ]
             ],
             [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    true,
-                    true,
-                    true
-                ]
-            ],
-            [
                 "saveHandler.enterCascadeScope",
                 [
                     true
@@ -10191,21 +10424,6 @@
                 ]
             ],
             [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    false,
-                    false
-                ]
-            ],
-            [
                 "validator.validateObject",
                 [
                     {
@@ -10219,21 +10437,6 @@
                         "object": "stdClass"
                     },
                     []
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    false,
-                    false
                 ]
             ],
             [
@@ -10264,21 +10467,6 @@
                     {
                         "schema": 9
                     }
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    true,
-                    true
                 ]
             ],
             [
@@ -10343,7 +10531,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -10375,6 +10563,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/u-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/u-1",
                     null
                 ]
             ],
@@ -10499,21 +10700,6 @@
                 ]
             ],
             [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    true,
-                    true,
-                    true
-                ]
-            ],
-            [
                 "saveHandler.enterCascadeScope",
                 [
                     true
@@ -10550,21 +10736,6 @@
                 ]
             ],
             [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    false,
-                    false
-                ]
-            ],
-            [
                 "validator.validateObject",
                 [
                     {
@@ -10579,21 +10750,6 @@
                         "object": "stdClass"
                     },
                     []
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    false,
-                    false
                 ]
             ],
             [
@@ -10628,21 +10784,6 @@
                     {
                         "schema": 9
                     }
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    true,
-                    true
                 ]
             ],
             [
@@ -10708,7 +10849,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -10740,6 +10881,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/u-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/u-1",
                     null
                 ]
             ],
@@ -11106,7 +11260,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -11138,6 +11292,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/created-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/created-1",
                     null
                 ]
             ],

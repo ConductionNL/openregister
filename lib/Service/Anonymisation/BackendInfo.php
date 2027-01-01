@@ -19,6 +19,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Anonymisation;
 
+use OCA\OpenRegister\Kernel\Contracts\BackendStatement;
+
 use JsonSerializable;
 
 /**
@@ -60,12 +62,16 @@ final class BackendInfo implements JsonSerializable {
 	 * @param bool        $configured Whether the backend has usable configuration.
 	 * @param ProbeResult $probe      The latest probe: reachability, when, and its latency.
 	 * @param DetectorVersion|null $detector What the backend is built from, when reported.
+	 * @param BackendStatement|null $statement What the backend does with the text: training use and retention.
+	 * @param array<string, mixed>|null $evaluation The latest measured figures against the current detector, when measured.
 	 */
 	public function __construct(
 		public readonly string $name,
 		public readonly bool $configured,
 		ProbeResult $probe,
 		public readonly ?DetectorVersion $detector=null,
+		public readonly ?BackendStatement $statement=null,
+		public readonly ?array $evaluation=null,
 	) {
 		$this->available = $probe->reachable;
 		$this->lastProbedAt = $probe->probedAt;
@@ -75,8 +81,11 @@ final class BackendInfo implements JsonSerializable {
 	/**
 	 * Serialise to a JSON-friendly array.
 	 *
-	 * @return array{name: string, available: bool, configured: bool, lastProbedAt: string|null, latencyMs: int|null, detector?: array<string, mixed>}
+	 * @return array<string, mixed> name, available, configured, lastProbedAt and latencyMs; detector, statement and evaluation when known.
+	 *
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$info = [
 			'name' => $this->name,
@@ -85,10 +94,29 @@ final class BackendInfo implements JsonSerializable {
 			'lastProbedAt' => $this->lastProbedAt,
 			'latencyMs' => $this->latencyMs,
 		];
+
+		return array_merge($info, $this->knownDisclosures());
+	}//end jsonSerialize()
+
+	/**
+	 * The detector, statement and evaluation of the backend, each only when it is known.
+	 *
+	 * @return array<string, mixed> detector, statement and evaluation, in that order, without the unknown ones.
+	 */
+	private function knownDisclosures(): array {
+		$disclosures = [];
 		if ($this->detector !== null) {
-			$info['detector'] = $this->detector->jsonSerialize();
+			$disclosures['detector'] = $this->detector->jsonSerialize();
 		}
 
-		return $info;
-	}//end jsonSerialize()
+		if ($this->statement !== null) {
+			$disclosures['statement'] = $this->statement->jsonSerialize();
+		}
+
+		if ($this->evaluation !== null) {
+			$disclosures['evaluation'] = $this->evaluation;
+		}
+
+		return $disclosures;
+	}//end knownDisclosures()
 }//end class

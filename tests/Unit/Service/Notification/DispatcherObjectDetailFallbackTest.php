@@ -26,7 +26,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/notification-links-in-releases-and-case-insensitive-order/specs/notificatie-engine/spec.md#requirement-an-object-notification-must-link-to-the-object
+ * @spec openspec/specs/notificatie-engine/spec.md#requirement-an-object-notification-must-link-to-the-object
  */
 
 declare(strict_types=1);
@@ -53,6 +53,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\MessageRendering;
 use OCA\OpenRegister\Notifications\Service\Notification\DispatchThrottle;
 use OCA\OpenRegister\Notifications\Service\Notification\DeliveryHold;
 use OCA\OpenRegister\Notifications\Service\Notification\NcNotificationSender;
+use OCA\OpenRegister\Notifications\Service\Notification\NcWebPushQueue;
 use OCA\OpenRegister\Notifications\Service\Notification\EmailSender;
 use OCA\OpenRegister\Notifications\Service\Notification\TalkSender;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver;
@@ -105,8 +106,10 @@ class DispatcherObjectDetailFallbackTest extends TestCase {
 
 		$registerMapper = $this->createMock(RegisterMapper::class);
 		$registerMapper->method('findAll')->willReturn([$register]);
+		$registerMapper->method('getIdToSlugMap')->willReturn(array_column(array_map(static fn ($row): array => [$row->getId(), $row->getSlug()], [$register]), 1, 0));
 		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('findAll')->willReturn([$schema]);
+		$schemaMapper->method('getIdToSlugMap')->willReturn(array_column(array_map(static fn ($row): array => [$row->getId(), $row->getSlug()], [$schema]), 1, 0));
 
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
@@ -140,7 +143,7 @@ class DispatcherObjectDetailFallbackTest extends TestCase {
 				ncSender: new NcNotificationSender(
 					notificationManager: $this->createMock(INotificationManager::class),
 					logger: $this->createMock(LoggerInterface::class),
-					userManager: $this->createMock(IUserManager::class)
+					webPush: new NcWebPushQueue(userManager: $this->createMock(IUserManager::class))
 				),
 				emailSender: new EmailSender(
 					userManager: $this->createMock(IUserManager::class),

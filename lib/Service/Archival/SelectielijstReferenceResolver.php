@@ -94,9 +94,10 @@ class SelectielijstReferenceResolver implements SelectielijstReferenceResolverIn
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	public function isResolvable(string $url): bool {
 		$parts = parse_url($url);
-		if (is_array($parts) === false || ($parts['scheme'] ?? '') !== 'https' || isset($parts['user']) === true || isset($parts['port']) === true) {
+		if (self::isPlainHttps(parts: $parts) === false) {
 			return false;
 		}
 
@@ -108,6 +109,18 @@ class SelectielijstReferenceResolver implements SelectielijstReferenceResolverIn
 	}//end isResolvable()
 
 	/**
+	 * Whether parsed URL parts are https without user info or an explicit port.
+	 *
+	 * @param mixed $parts What parse_url() returned.
+	 *
+	 * @return bool True for a plain https URL.
+	 */
+	private static function isPlainHttps(mixed $parts): bool {
+		return is_array($parts) === true && ($parts['scheme'] ?? '') === 'https'
+			&& isset($parts['user']) === false && isset($parts['port']) === false;
+	}//end isPlainHttps()
+
+	/**
 	 * The code and name behind a selectielijst URL, read once and then from the cache.
 	 *
 	 * @param string $url The stored URL.
@@ -116,6 +129,7 @@ class SelectielijstReferenceResolver implements SelectielijstReferenceResolverIn
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	public function resolve(string $url): ?array {
 		if ($this->isResolvable(url: $url) === false) {
 			return null;

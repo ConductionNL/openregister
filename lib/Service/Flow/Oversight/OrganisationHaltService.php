@@ -15,19 +15,15 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Oversight;
 
-use DateTime;
-use DateTimeInterface;
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
-use OCA\OpenRegister\Db\OrganisationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCP\IAppConfig;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -47,7 +43,7 @@ use Throwable;
  * hop; their history (who engaged and released what, when, why) is on the
  * audit trail.
  *
- * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 class OrganisationHaltService implements OrganisationHaltServiceInterface {
 
@@ -60,15 +56,15 @@ class OrganisationHaltService implements OrganisationHaltServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param OrganisationHaltRecords     $records       The app config holding the active halts and the audit trail holding their history.
-	 * @param IUserSession                $session       Who is acting.
-	 * @param OrganisationMapperInterface $organisations To refuse an organisation that does not exist.
-	 * @param LoggerInterface             $logger        The logger.
+	 * @param OrganisationHaltRecords $records       The app config holding the active halts and the audit trail holding their history.
+	 * @param IUserSession            $session       Who is acting.
+	 * @param TenancyInterface        $organisations To refuse an organisation that does not exist.
+	 * @param LoggerInterface         $logger        The logger.
 	 */
 	public function __construct(
 		private readonly OrganisationHaltRecords $records,
 		private readonly IUserSession $session,
-		private readonly OrganisationMapperInterface $organisations,
+		private readonly TenancyInterface $organisations,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -86,8 +82,9 @@ class OrganisationHaltService implements OrganisationHaltServiceInterface {
 	 *
 	 * @throws InvalidArgumentException Without an actor, organisation, app or reason, or when one is already engaged.
 	 *
-	 * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function engage(HaltRequest $request): array {
 		$request = $request->trimmed();
 		$user = $this->session->getUser();
@@ -121,7 +118,7 @@ class OrganisationHaltService implements OrganisationHaltServiceInterface {
 			'nodeTypePrefix' => $request->prefix(),
 			'reason' => $request->reason,
 			'engagedBy' => $actor,
-			'engagedAt' => (new DateTime())->format(DateTimeInterface::ATOM),
+			'engagedAt' => date(DATE_ATOM),
 		];
 	}//end newHalt()
 
@@ -134,8 +131,9 @@ class OrganisationHaltService implements OrganisationHaltServiceInterface {
 	 *
 	 * @throws InvalidArgumentException Without an actor.
 	 *
-	 * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function release(string $id): bool {
 		if ($this->session->getUser() === null) {
 			throw new InvalidArgumentException('Releasing a halt needs an actor, and there is no session.');
@@ -198,8 +196,9 @@ class OrganisationHaltService implements OrganisationHaltServiceInterface {
 	 *
 	 * @return array<int, array<string, string>> The halts.
 	 *
-	 * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function list(?string $organisation=null): array {
 		$raw = $this->records->appConfig->getValueString('openregister', self::CONFIG_KEY, '[]');
 		$decoded = json_decode($raw, true);
@@ -209,19 +208,31 @@ class OrganisationHaltService implements OrganisationHaltServiceInterface {
 
 		$halts = [];
 		foreach ($decoded as $halt) {
-			if (is_array($halt) === false || isset($halt['id'], $halt['organisation'], $halt['app'], $halt['nodeTypePrefix']) === false) {
-				continue;
+			if ($this->isListedHalt(halt: $halt, organisation: $organisation) === true) {
+				$halts[] = array_map(static fn (mixed $value): string => (string) $value, $halt);
 			}
-
-			if ($organisation !== null && $halt['organisation'] !== $organisation) {
-				continue;
-			}
-
-			$halts[] = array_map(static fn (mixed $value): string => (string) $value, $halt);
 		}
 
 		return $halts;
 	}//end list()
+
+	/**
+	 * Whether one stored entry is a complete halt of the asked organisation.
+	 *
+	 * @param mixed       $halt         The stored entry.
+	 * @param string|null $organisation The organisation uuid, or null for all.
+	 *
+	 * @return bool True when the entry is a complete halt and the organisation matches.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	private function isListedHalt(mixed $halt, ?string $organisation): bool {
+		if (is_array($halt) === false || isset($halt['id'], $halt['organisation'], $halt['app'], $halt['nodeTypePrefix']) === false) {
+			return false;
+		}
+
+		return $organisation === null || $halt['organisation'] === $organisation;
+	}//end isListedHalt()
 
 	/**
 	 * The halt that stops this organisation's work in this app, or null: the read an app asks.
@@ -230,23 +241,35 @@ class OrganisationHaltService implements OrganisationHaltServiceInterface {
 	 *
 	 * @return array<string, string>|null The halt, or null.
 	 *
-	 * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function haltFor(HaltLookup $lookup): ?array {
 		foreach ($this->list(organisation: $lookup->organisation) as $halt) {
-			if ($halt['app'] !== $lookup->app) {
-				continue;
+			if ($this->haltCovers(halt: $halt, lookup: $lookup) === true) {
+				return $halt;
 			}
-
-			if ($lookup->nodeType !== null && str_starts_with($lookup->nodeType, $halt['nodeTypePrefix']) === false) {
-				continue;
-			}
-
-			return $halt;
 		}
 
 		return null;
 	}//end haltFor()
+
+	/**
+	 * Whether a halt stops the looked-up app and, when one is named, the node type.
+	 *
+	 * @param array<string, string> $halt   The halt.
+	 * @param HaltLookup            $lookup The organisation, the app and, optionally, the node type about to run.
+	 *
+	 * @return bool True when the halt applies.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	private function haltCovers(array $halt, HaltLookup $lookup): bool {
+		if ($halt['app'] !== $lookup->app) {
+			return false;
+		}
+
+		return $lookup->nodeType === null || str_starts_with($lookup->nodeType, $halt['nodeTypePrefix']) === true;
+	}//end haltCovers()
 
 	/**
 	 * The halts whose prefix matches this node type, for any organisation.
@@ -255,7 +278,7 @@ class OrganisationHaltService implements OrganisationHaltServiceInterface {
 	 *
 	 * @return array<int, array<string, string>> The halts.
 	 *
-	 * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function haltsMatching(string $nodeType): array {
 		return array_values(
@@ -285,7 +308,7 @@ class OrganisationHaltService implements OrganisationHaltServiceInterface {
 		}
 
 		try {
-			$this->organisations->findByUuid($request->organisation);
+			$this->organisations->organisation(uuid: $request->organisation);
 		} catch (Throwable $e) {
 			throw new InvalidArgumentException('No organisation "' . $request->organisation . '" exists to halt.');
 		}
@@ -331,17 +354,7 @@ class OrganisationHaltService implements OrganisationHaltServiceInterface {
 	 */
 	private function record(string $action, array $changed): void {
 		try {
-			$user = $this->session->getUser();
-
-			$row = new AuditTrail();
-			$row->setUuid(Uuid::v4()->toRfc4122());
-			$row->setAction($action);
-			$row->setUser($user?->getUID() ?? 'system');
-			$row->setUserName($user?->getDisplayName() ?? 'System');
-			$row->setChanged($changed);
-			$row->setCreated(new DateTime());
-
-			$this->records->audit->insertAuditTrails(entries: [$row]);
+			(new OrganisationHaltTrail(audit: $this->records->audit, session: $this->session))->record(action: $action, changed: $changed);
 		} catch (Throwable $e) {
 			$this->logger->error('[OrganisationHalt] the act happened but was not recorded: ' . $e->getMessage());
 		}

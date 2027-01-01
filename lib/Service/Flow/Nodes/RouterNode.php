@@ -56,6 +56,7 @@ class RouterNode extends LogicNodeBase implements IFlowNode, RouterNodeInterface
 	 *
 	 * @return string The id.
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister.route';
 	}//end getId()
@@ -65,6 +66,7 @@ class RouterNode extends LogicNodeBase implements IFlowNode, RouterNodeInterface
 	 *
 	 * @return string The display name.
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Route items');
 	}//end getDisplayName()
@@ -74,6 +76,7 @@ class RouterNode extends LogicNodeBase implements IFlowNode, RouterNodeInterface
 	 *
 	 * @return string The description.
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Send each item down a different branch, chosen per item by a rule.');
 	}//end getDescription()
@@ -83,6 +86,7 @@ class RouterNode extends LogicNodeBase implements IFlowNode, RouterNodeInterface
 	 *
 	 * @return string The icon URL.
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/arrow-right.svg');
 	}//end getIcon()
@@ -100,6 +104,7 @@ class RouterNode extends LogicNodeBase implements IFlowNode, RouterNodeInterface
 	 *
 	 * @spec openspec/specs/flow-preflight/spec.md
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return ['rules', 'default'];
 	}//end configKeys()
@@ -112,9 +117,10 @@ class RouterNode extends LogicNodeBase implements IFlowNode, RouterNodeInterface
 	 *
 	 * @return array<int, array<string, mixed>> The field descriptions.
 	 *
-	 * @spec openspec/changes/flow-node-config-forms/tasks.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
 	 */
+	#[\Override]
 	public function configForm(): array {
 		return [
 			[
@@ -138,6 +144,7 @@ class RouterNode extends LogicNodeBase implements IFlowNode, RouterNodeInterface
 	 *
 	 * @throws UnexpectedValueException When no rules are configured.
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		if ($this->rulesOf(config: $config) === []) {
 			throw new UnexpectedValueException($this->l10n->t('A router needs at least one rule.'));
@@ -197,7 +204,7 @@ class RouterNode extends LogicNodeBase implements IFlowNode, RouterNodeInterface
 		$count = count($items);
 		$documents = [];
 		foreach ($items as $index => $item) {
-			$documents[$index] = FlowExpression::documentFor(
+			$documents[$index] = (new FlowExpression())->documentFor(
 				item: (array)$item,
 				options: new FlowExpressionDataOptions(
 					itemCount: $count,
@@ -216,6 +223,8 @@ class RouterNode extends LogicNodeBase implements IFlowNode, RouterNodeInterface
 	 * @param array $outputs The output per input index, null for none.
 	 *
 	 * @return array The tagged items.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function tagged(array $items, array $outputs): array {
 		$out = [];
@@ -242,24 +251,25 @@ class RouterNode extends LogicNodeBase implements IFlowNode, RouterNodeInterface
 	 *
 	 * @return string|null The chosen output, or null.
 	 */
-	private function outputFor(array $config, array $data): ?string {
+	private function outputFor(array $config, array $data): string|null {
 		foreach ($this->rulesOf(config: $config) as $rule) {
 			$output = trim((string)($rule['output'] ?? ''));
 			if ($output === '') {
 				continue;
 			}
 
-			if (FlowExpression::isTrue(logic: ($rule['condition'] ?? null), data: $data) === true) {
+			if ((new FlowExpression())->isTrue(logic: ($rule['condition'] ?? null), data: $data) === true) {
 				return $output;
 			}
 		}
 
+		// No rule selects an output: the configured default, when there is one.
 		$fallback = trim((string)($config['default'] ?? ''));
-		if ($fallback !== '') {
-			return $fallback;
-		}
 
-		return null;
+		return match ($fallback) {
+			'' => null,
+			default => $fallback,
+		};
 	}//end outputFor()
 
 	/**
@@ -283,8 +293,9 @@ class RouterNode extends LogicNodeBase implements IFlowNode, RouterNodeInterface
 	 *
 	 * @return string The BPMN kind.
 	 *
-	 * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
+	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
+	#[\Override]
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_GATEWAY;
 

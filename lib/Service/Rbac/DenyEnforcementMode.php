@@ -143,6 +143,7 @@ class DenyEnforcementMode implements DenyEnforcementModeInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function current(): string {
 		try {
 			$value = $this->appConfig->getValueString(
@@ -169,6 +170,7 @@ class DenyEnforcementMode implements DenyEnforcementModeInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function enforces(): bool {
 		return $this->current() === self::MODE_ENFORCING;
 	}//end enforces()

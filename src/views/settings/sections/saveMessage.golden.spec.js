@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the transient save message of the file configuration and
  * API token sections: it shows the message with its type and clears the text
  * after three seconds, leaving the type as it was.
@@ -7,19 +7,51 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 const { stubModule } = require('../../__mocks__/goldenDom.js')
 
 const ICONS = [
-	'AlertCircle', 'Check', 'CheckCircle', 'ContentSave', 'Delete', 'DotsVertical', 'FileDocument', 'Github', 'Gitlab',
-	'Information', 'InformationOutline', 'Key', 'LockOutline', 'Magnify', 'Refresh', 'TestTube', 'Web',
+	'AlertCircle',
+	'Check',
+	'CheckCircle',
+	'ContentSave',
+	'Delete',
+	'DotsVertical',
+	'FileDocument',
+	'Github',
+	'Gitlab',
+	'Information',
+	'InformationOutline',
+	'Key',
+	'LockOutline',
+	'Magnify',
+	'Refresh',
+	'TestTube',
+	'Web',
 ]
-ICONS.forEach((name) => jest.mock(`vue-material-design-icons/${name}.vue`, () => stubModule(name)))
+ICONS.forEach((name) =>
+	jest.mock(`vue-material-design-icons/${name}.vue`, () => stubModule(name)),
+)
 jest.mock('@nextcloud/vue', () => require('../../__mocks__/goldenDom.js').library())
-jest.mock('../../../components/shared/SettingsCard.vue', () => require('../../__mocks__/goldenDom.js').stubModule('SettingsCard'))
-jest.mock('../../../components/shared/SettingsSection.vue', () => require('../../__mocks__/goldenDom.js').stubModule('SettingsSection'))
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn(), put: jest.fn() } }))
-jest.mock('@nextcloud/dialogs', () => ({ __esModule: true, showError: jest.fn(), showSuccess: jest.fn() }))
-jest.mock('@nextcloud/router', () => ({ __esModule: true, generateUrl: (url) => url }))
+jest.mock('../../../components/shared/SettingsCard.vue', () =>
+	require('../../__mocks__/goldenDom.js').stubModule('SettingsCard'),
+)
+jest.mock('../../../components/shared/SettingsSection.vue', () =>
+	require('../../__mocks__/goldenDom.js').stubModule('SettingsSection'),
+)
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn(), post: jest.fn(), put: jest.fn() },
+}))
+jest.mock('@nextcloud/dialogs', () => ({
+	__esModule: true,
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
+jest.mock('@nextcloud/router', () => ({
+	__esModule: true,
+	generateUrl: (url) => url,
+}))
 jest.mock('../../../store/settings.js', () => ({
 	useSettingsStore: Object.assign(() => ({}), { $id: 'settings' }),
 }))

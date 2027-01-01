@@ -12,6 +12,9 @@ use Exception;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\Object\SaveObjects;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -20,31 +23,32 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\ObjectServiceFactory;
 /**
  * Pins what ObjectService::saveObjects() forwards to the bulk handler and how it invalidates
  * caches afterwards.
- *
- * @covers \OCA\OpenRegister\Service\ObjectService
- * @uses   \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
- * @uses   \OCA\OpenRegister\Service\Object\ObjectSaveRun
- * @uses   \OCA\OpenRegister\Service\Object\BulkCacheInvalidator
- * @uses   \OCA\OpenRegister\Service\Object\SavedScopeIds
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses \OCA\OpenRegister\Service\Object\AccessFlags
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectAccessServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectAuthorisationServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectCallerServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectHistoryServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectMapperServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectPlatformServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectQueryServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectReadServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectRemovalServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectRuntimeServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectSaveServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectSearchServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectShapingServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectWriteServices
  */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterScopedSchemaResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectSaveRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkCacheInvalidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SavedScopeIds::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\AccessFlags::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectAccessServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectAuthorisationServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectCallerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectHistoryServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectPlatformServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectQueryServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectReadServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectRemovalServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectRuntimeServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectSaveServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectSearchServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectShapingServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectWriteServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectUpdateOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SearchPeriod::class)]
 class ObjectServiceSaveObjectsGoldenTest extends TestCase {
 
 	/**
@@ -109,9 +113,7 @@ class ObjectServiceSaveObjectsGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider scenarios
-	 */
+	#[DataProvider('scenarios')]
 	public function testSaveObjectsGolden(array $s): void {
 		$result = $this->service($s)->saveObjects(...(['objects' => [['a' => 1]]] + $s['args']));
 		$this->calls[] = ['result', $result];

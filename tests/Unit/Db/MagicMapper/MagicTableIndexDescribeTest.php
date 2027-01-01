@@ -12,7 +12,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/modelling-property-index-switch/specs/zoeken-filteren/spec.md#requirement-a-property-can-ask-for-an-index-without-being-a-facet
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-property-can-ask-for-an-index-without-being-a-facet
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <dev@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -24,21 +24,25 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe;
+use OCA\OpenRegister\Db\MagicMapper\MagicPostgresIndexes;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun;
 use OCA\OpenRegister\Db\Schema;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe
- * @uses   \OCA\OpenRegister\Db\MagicMapper\SearchFolding
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchFolding::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPostgresIndexes::class)]
 final class MagicTableIndexDescribeTest extends TestCase {
 
 	/**
@@ -51,7 +55,7 @@ final class MagicTableIndexDescribeTest extends TestCase {
 		$db->method('getDatabasePlatform')->willReturn(new PostgreSQLPlatform());
 		$db->expects($this->never())->method('executeStatement');
 
-		return new MagicTableIndexer($db, new NullLogger(), new MagicPgTrgmProbe($db, new NullLogger()));
+		return new MagicTableIndexer(new MagicPostgresIndexes($db, new NullLogger(), new MagicPgTrgmProbe($db, new NullLogger())));
 	}//end indexer()
 
 	/**

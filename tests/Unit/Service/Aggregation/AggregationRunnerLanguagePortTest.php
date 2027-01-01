@@ -24,25 +24,28 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\RequestLanguagesInterface;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
+use OCA\OpenRegister\Service\Aggregation\AggregationPresentation;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\LanguageService;
 use OCA\OpenRegister\Service\PlatformServiceBindings;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use ReflectionNamedType;
 
 /**
- * The runner types the port; the shared language service answers it.
- *
- * @covers \OCA\OpenRegister\Service\Aggregation\AggregationRunner
- * @covers \OCA\OpenRegister\Service\LanguageService
+ * The runner's presentation bundle types the port; the shared language service answers it.
  */
+#[CoversClass(\OCA\OpenRegister\Service\Aggregation\AggregationRunner::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Aggregation\AggregationPresentation::class)]
+#[CoversClass(\OCA\OpenRegister\Service\LanguageService::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class AggregationRunnerLanguagePortTest extends TestCase {
 
 	public function testTheRunnerTakesThePort(): void {
 		$parameter = null;
-		foreach ((new ReflectionMethod(AggregationRunner::class, '__construct'))->getParameters() as $candidate) {
+		foreach ((new ReflectionMethod(AggregationPresentation::class, '__construct'))->getParameters() as $candidate) {
 			if ($candidate->getName() === 'languageService') {
 				$parameter = $candidate;
 			}

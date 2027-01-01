@@ -5,7 +5,7 @@
  *
  * Applies a field-level redaction to a data-subject-request case: it records a
  * `redactions` entry (`field` / `before` / `after` / `ground`) on the case
- * through {@see CaseObjectAccessor} (ObjectService, RBAC + multitenancy) and
+ * through {@see CaseObjectAccessorInterface} (ObjectService, RBAC + multitenancy) and
  * audits it via the case's immutable hash-chained trail (the accessor pins the
  * write to the DSAR processing activity).
  *
@@ -36,7 +36,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Gdpr\Redaction;
 
-use OCA\OpenRegister\Service\Gdpr\Case\CaseObjectAccessor;
+use OCA\OpenRegister\Service\Gdpr\Case\CaseObjectAccessorInterface;
 use OCA\OpenRegister\Service\Gdpr\Case\CasePayload;
 use RuntimeException;
 
@@ -55,10 +55,10 @@ class RedactionWriteService implements RedactionWriteServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param CaseObjectAccessor $accessor RBAC-scoped, audited case load/save.
+	 * @param CaseObjectAccessorInterface $accessor RBAC-scoped, audited case load/save.
 	 */
 	public function __construct(
-		private readonly CaseObjectAccessor $accessor,
+		private readonly CaseObjectAccessorInterface $accessor,
 	) {
 	}//end __construct()
 
@@ -79,6 +79,7 @@ class RedactionWriteService implements RedactionWriteServiceInterface {
 	 *
 	 * @spec openspec/specs/dsar-redaction-write/spec.md
 	 */
+	#[\Override]
 	public function applyRedaction(string $caseUuid, FieldRedaction $redaction): array {
 		$case = CasePayload::loaded(case: $this->accessor->load(caseUuid: $caseUuid), caseUuid: $caseUuid);
 		$data = $case->getObject();

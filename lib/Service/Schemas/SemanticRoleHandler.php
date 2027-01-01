@@ -37,6 +37,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Schemas;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\SemanticRoleHandlerInterface;
+
 /**
  * Reads, validates and resolves the semantic roles and help text a schema declares.
  */
@@ -76,6 +78,7 @@ class SemanticRoleHandler implements SemanticRoleHandlerInterface {
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
+	#[\Override]
 	public function roles(array $properties): array {
 		$roles = [];
 		foreach ($properties as $name => $property) {
@@ -109,6 +112,7 @@ class SemanticRoleHandler implements SemanticRoleHandlerInterface {
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
+	#[\Override]
 	public function violations(array $properties): array {
 		$byRole = [];
 		$errors = [];
@@ -159,6 +163,7 @@ class SemanticRoleHandler implements SemanticRoleHandlerInterface {
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
+	#[\Override]
 	public function helpTexts(array $properties, string $language): array {
 		$help = [];
 		foreach ($properties as $name => $property) {

@@ -22,6 +22,7 @@ use OCA\OpenRegister\Activity\ProviderSubjectHandler;
 use OCP\Activity\Exceptions\UnknownActivityException;
 use OCP\Activity\IEvent;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -62,6 +63,8 @@ class ProviderTest extends TestCase {
 
 	/**
 	 * Test: parse() processes a valid openregister event correctly.
+	 *
+	 * @spec openspec/specs/activity-provider/spec.md#scenario-provider-parses-object-created-event
 	 */
 	public function testParseHandlesValidEvent(): void {
 		$this->urlGenerator->method('getAbsoluteURL')->willReturn('https://example.com/icon.svg');
@@ -78,6 +81,8 @@ class ProviderTest extends TestCase {
 
 	/**
 	 * Test: parse() throws UnknownActivityException for foreign app.
+	 *
+	 * @spec openspec/specs/activity-provider/spec.md#scenario-provider-throws-unknownactivityexception-for-foreign-events
 	 */
 	public function testParseThrowsForForeignApp(): void {
 		$this->expectException(UnknownActivityException::class);
@@ -87,6 +92,9 @@ class ProviderTest extends TestCase {
 
 	/**
 	 * Test: parse() throws UnknownActivityException for unknown subject.
+	 *
+	 * @spec openspec/specs/activity-provider/spec.md#scenario-provider-parses-all-nine-subjects
+	 * @spec openspec/specs/activity-provider/spec.md#scenario-provider-throws-unknownactivityexception-for-foreign-events
 	 */
 	public function testParseThrowsForUnknownSubject(): void {
 		$this->expectException(UnknownActivityException::class);
@@ -97,8 +105,9 @@ class ProviderTest extends TestCase {
 	/**
 	 * Test: parse() handles all 9 valid subjects without throwing.
 	 *
-	 * @dataProvider validSubjectsProvider
+	 * @spec openspec/specs/activity-provider/spec.md#scenario-provider-parses-all-nine-subjects
 	 */
+	#[DataProvider('validSubjectsProvider')]
 	public function testParseHandlesAllNineSubjects(string $subject): void {
 		$this->urlGenerator->method('getAbsoluteURL')->willReturn('https://example.com/icon.svg');
 		$this->urlGenerator->method('imagePath')->willReturn('/icon.svg');

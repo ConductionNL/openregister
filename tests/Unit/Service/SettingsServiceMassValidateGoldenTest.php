@@ -12,8 +12,13 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\MassValidationRequest;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\Settings\SettingsOperationHandlers;
+use OCA\OpenRegister\Service\Settings\SettingsStoreHandlers;
 use OCA\OpenRegister\Service\SettingsService;
 use OCP\AppFramework\IAppContainer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -24,17 +29,21 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * Records the mapper calls, log lines and result of massValidate(), per scenario,
  * against fixtures/settings-mass-validate-golden.json. Set UPDATE_GOLDEN=1 to rewrite the fixture.
  * Clock and memory readings are replaced by a fixed marker before comparing.
- *
- * @covers \OCA\OpenRegister\Service\SettingsService
- * @uses   \OCA\OpenRegister\Service\MassValidationRun
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\MassValidationRequest
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Service\ValidationChunkResult
  */
+#[CoversClass(\OCA\OpenRegister\Service\SettingsService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MassValidationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MassValidationOutcome::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MassValidationLog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\MassValidationRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ValidationChunkResult::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\SettingsOperationHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\SettingsStoreHandlers::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class SettingsServiceMassValidateGoldenTest extends TestCase {
 
 	/**
@@ -94,7 +103,7 @@ class SettingsServiceMassValidateGoldenTest extends TestCase {
 		$container = $this->createMock(IAppContainer::class);
 		$container->method('get')->willReturnCallback(function (string $id) use ($mapper, $objectService) {
 			$this->calls[] = ['container.get', $id];
-			if ($id === ObjectService::class) {
+			if ($id === \OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class) {
 				return $objectService;
 			}
 			return $mapper;
@@ -115,10 +124,28 @@ class SettingsServiceMassValidateGoldenTest extends TestCase {
 			if (isset($given[$name]) === true) {
 				$args[$name] = $given[$name];
 			} elseif ($param->getType() !== null && $param->getType()->isBuiltin() === false) {
-				$args[$name] = $this->createMock($param->getType()->getName());
+				$args[$name] = $this->mockOrBundle($param->getType()->getName());
 			}
 		}
 		return new SettingsService(...$args);
+	}
+
+	/**
+	 * A mock of the class, or, for a handler bundle, the bundle holding a mock of each handler.
+	 *
+	 * @param string $class The constructor parameter type.
+	 *
+	 * @return object The mock or the bundle.
+	 */
+	private function mockOrBundle(string $class): object {
+		if (in_array($class, [SettingsStoreHandlers::class, SettingsOperationHandlers::class], true) === true) {
+			$parts = [];
+			foreach ((new ReflectionMethod($class, '__construct'))->getParameters() as $param) {
+				$parts[$param->getName()] = $this->createMock($param->getType()->getName());
+			}
+			return new $class(...$parts);
+		}
+		return $this->createMock($class);
 	}
 
 	/**
@@ -167,9 +194,7 @@ class SettingsServiceMassValidateGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider scenarios
-	 */
+	#[DataProvider('scenarios')]
 	public function testMassValidateGolden(array $s): void {
 		$service = $this->service($s);
 		try {

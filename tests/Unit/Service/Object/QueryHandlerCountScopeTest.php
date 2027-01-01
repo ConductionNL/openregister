@@ -5,31 +5,35 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Service\Object;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapperInterface;
-use OCA\OpenRegister\Service\Object\ObjectSelection;
+use OCA\OpenRegister\Contract\ObjectSelection;
 use OCA\OpenRegister\Service\Object\PerformanceOptimizationHandler;
 use OCA\OpenRegister\Service\Object\QueryHandler;
 use OCA\OpenRegister\Service\OrganisationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionParameter;
 
 /**
  * The organisation a count runs under.
- *
- * @covers \OCA\OpenRegister\Service\Object\QueryHandler
- * @uses \OCA\OpenRegister\Service\Object\SearchPaging
- * @uses \OCA\OpenRegister\Service\Object\SearchResponseReports
- * @uses \OCA\OpenRegister\Service\Object\SearchRenderNeed
- * @uses \OCA\OpenRegister\Service\Object\ObjectSelection
- * @uses \OCA\OpenRegister\Service\Object\QueryHandlers
- * @uses \OCA\OpenRegister\Service\Object\QueryPlatform
- * @uses \OCA\OpenRegister\Service\Object\QueryRefinements
- * @uses \OCA\OpenRegister\Service\OrganisationContext
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\QueryHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchPaging::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchResponseReports::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchRenderNeed::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\QueryHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\QueryPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\QueryRefinements::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ContentSearchGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class QueryHandlerCountScopeTest extends TestCase {
 	public function testACountUnderMultitenancyPassesTheActiveOrganisation(): void {
 		$mapper = $this->createMock(MagicMapper::class);
@@ -59,7 +63,7 @@ class QueryHandlerCountScopeTest extends TestCase {
 			->willReturn(3);
 		$handler = $this->handler($mapper, 'org-uuid-123');
 
-		$this->assertSame(3, OrganisationContext::run('org-uuid-123', static fn (): int => $handler->countSearchObjects([], false, false)));
+		$this->assertSame(3, (new OrganisationContext())->run('org-uuid-123', static fn (): int => $handler->countSearchObjects([], false, false)));
 	}//end testACountActingForAnOrganisationStaysInsideItWhateverTheFlag()
 
 	private function handler(MagicMapper $mapper, string $organisation): QueryHandler {

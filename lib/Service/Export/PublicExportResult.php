@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ namespace OCA\OpenRegister\Service\Export;
  * Either a refusal (a status code and its body, no content) or a page of the
  * file with the numbers a harvester walks the set by (design D-4).
  *
- * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 final class PublicExportResult {
 
@@ -44,7 +44,7 @@ final class PublicExportResult {
 	 * @param ExportPage                  $page    The page that was read.
 	 * @param int                         $total   How many rows the whole selection holds.
 	 *
-	 * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function __construct(
 		public readonly ?ExportRefusedException $refusal,
@@ -61,7 +61,7 @@ final class PublicExportResult {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public static function refused(ExportRefusedException $refusal): self {
 		return new self(refusal: $refusal, content: null);
@@ -72,7 +72,7 @@ final class PublicExportResult {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function statusCode(): int {
 		return ($this->refusal?->getStatusCode() ?? 200);
@@ -83,7 +83,7 @@ final class PublicExportResult {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function refusalBody(): array {
 		return ($this->refusal?->toResponseBody() ?? []);
@@ -94,7 +94,7 @@ final class PublicExportResult {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function rowCount(): int {
 		if ($this->content === null) {
@@ -111,7 +111,7 @@ final class PublicExportResult {
 	 *
 	 * @return int The page count, at least 1.
 	 *
-	 * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function pages(): int {
 		return $this->page->pagesFor(total: $this->total);
@@ -127,7 +127,7 @@ final class PublicExportResult {
 	 *
 	 * @return array<string, string> Header name to value.
 	 *
-	 * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function headers(string $requestUri): array {
 		$headers = [

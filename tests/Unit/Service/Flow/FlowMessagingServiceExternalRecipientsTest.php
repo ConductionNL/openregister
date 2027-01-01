@@ -28,6 +28,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
+use OCA\OpenRegister\Notifications\Service\Notification\MessageChannels;
+use OCA\OpenRegister\Notifications\Service\Notification\MessageAudience;
 use OCA\Integriq\Event\OutboundSendDecisionRequestedEvent;
 use OCA\OpenRegister\Service\Flow\MessageSend;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -40,6 +42,7 @@ use OCA\OpenRegister\Service\Flow\FlowStepReport;
 use OCA\OpenRegister\Notifications\Service\Notification\OptOutAuthority;
 use OCA\OpenRegister\Notifications\Service\Notification\EmailSender;
 use OCA\OpenRegister\Notifications\Service\Notification\NcNotificationSender;
+use OCA\OpenRegister\Notifications\Service\Notification\NcWebPushQueue;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationChannelPolicy;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceService;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver;
@@ -109,6 +112,13 @@ class FlowMessagingServiceExternalRecipientsTest extends TestCase {
 	 * @var array<int, string>
 	 */
 	private array $mailedTo = [];
+
+	/**
+	 * The writer of outbound email links, when a test wants them.
+	 *
+	 * @var \OCA\OpenRegister\Notifications\Service\OutboundMailLinkWriter|null
+	 */
+	private ?\OCA\OpenRegister\Notifications\Service\OutboundMailLinkWriter $outboundLinks = null;
 
 	/**
 	 * Every event the dispatcher was handed.
@@ -303,38 +313,42 @@ class FlowMessagingServiceExternalRecipientsTest extends TestCase {
 
 		return new FlowMessagingService(
 			channels: new FlowMessagingChannels(
-				channelPolicy: $policy,
-				ncSender: new NcNotificationSender(
-					notificationManager: $this->notificationManager,
-					logger: $logger,
-					userManager: $this->userManager,
-					jobList: $this->createMock(IJobList::class),
-					channelPolicy: $policy
-				),
-				emailSender: new EmailSender(
+				messages: new MessageChannels(
+					emailSender: new EmailSender(
 					userManager: $this->userManager,
 					mailer: $this->mailer,
 					logger: $logger,
+					channelPolicy: $policy,
+					outboundLinks: $this->outboundLinks
+				),
+					inAppSender: new NcNotificationSender(
+					notificationManager: $this->notificationManager,
+					logger: $logger,
+					webPush: new NcWebPushQueue(userManager: $this->userManager, jobList: $this->createMock(IJobList::class)),
 					channelPolicy: $policy
 				),
-				talkSender: new TalkSender(httpClient: $this->createMock(IClientService::class), logger: $logger)
+					talkSender: new TalkSender(httpClient: $this->createMock(IClientService::class), logger: $logger),
+					channelPolicy: $policy,
+					templating: new NotificationTemplating(logger: $logger)
+				)
 			),
 			recipients: new FlowMessagingRecipients(
-				recipientResolver: new NotificationRecipientResolver(
+				audience: new MessageAudience(
+					recipients: new NotificationRecipientResolver(
 					userManager: $this->userManager,
 					groupManager: $this->createMock(IGroupManager::class),
 					logger: $logger
 				),
-				preferences: new NotificationPreferenceService(
+					preferences: new NotificationPreferenceService(
 					config: $config,
 					schemaMapper: $this->createMock(SchemaMapper::class),
 					logger: $logger
 				),
-				rateLimiter: new RateLimiter(cacheFactory: $cacheFactory, appConfig: $this->appConfig, logger: $logger),
+					rateLimiter: new RateLimiter(cacheFactory: $cacheFactory, appConfig: $this->appConfig, logger: $logger)
+				),
 				userManager: $this->userManager
 			),
 			platform: new FlowMessagingPlatform(
-				templating: new NotificationTemplating(logger: $logger),
 				appConfig: $this->appConfig,
 				logger: $logger,
 				eventDispatcher: $this->dispatcher
@@ -389,6 +403,28 @@ class FlowMessagingServiceExternalRecipientsTest extends TestCase {
 		$this->assertArrayNotHasKey('unknownRecipients', $report);
 	}//end testTheDefaultModeRefusesAnAddressAndStillMailsTheUser()
 
+	public function testAMailToAnAddressIsLinkedToTheObjectItWasSentFrom(): void {
+		$stored = [];
+		$links = $this->createMock(\OCA\OpenRegister\Db\EmailLinkMapperInterface::class);
+		$links->method('insert')->willReturnCallback(
+			static function (\OCA\OpenRegister\Db\EmailLink $link) use (&$stored): \OCA\OpenRegister\Db\EmailLink {
+				$stored[] = $link;
+				return $link;
+			}
+		);
+		$this->outboundLinks = new \OCA\OpenRegister\Notifications\Service\OutboundMailLinkWriter(links: $links);
+
+		$this->sendEmail(
+			config: ['recipients' => ['citizen@example.org'], 'externalRecipients' => 'any'],
+			json: ['name' => 'Case 7', 'uuid' => 'case-7', '@self' => ['register' => '4', 'schema' => '9']]
+		);
+
+		$this->assertSame(['citizen@example.org'], $this->mailedTo);
+		$this->assertCount(1, $stored);
+		$this->assertSame(['case-7', 4, 'outbound'], [$stored[0]->getObjectUuid(), $stored[0]->getRegisterId(), $stored[0]->getDirection()]);
+		$this->assertMatchesRegularExpression('/^<[0-9a-f]{32}@/', (string) $stored[0]->getRfcMessageId());
+	}//end testAMailToAnAddressIsLinkedToTheObjectItWasSentFrom()
+
 	public function testAnUnrecognisedModeFallsBackToClosed(): void {
 		$report = $this->sendEmail(config: ['recipients' => ['citizen@example.org'], 'externalRecipients' => 'everyone']);
 
@@ -396,6 +432,9 @@ class FlowMessagingServiceExternalRecipientsTest extends TestCase {
 		$this->assertSame(FlowMessagingService::REFUSED_EXTERNAL_OFF, $report['refusedRecipients']['sample'][0]['reason']);
 	}//end testAnUnrecognisedModeFallsBackToClosed()
 
+	/**
+	 * @spec openspec/specs/flow-send-email-external-recipients/spec.md#scenario-the-object-mode-sends-only-to-addresses-on-the-item
+	 */
 	public function testTheObjectModeMailsOnlyAddressesOnTheItem(): void {
 		$json = [
 			'name' => 'Case 7',
@@ -479,6 +518,13 @@ class FlowMessagingServiceExternalRecipientsTest extends TestCase {
 
 	// ---- FlowEmailSentEvent ------------------------------------------------
 
+	/**
+	 * Both a user and an external address that were sent to are announced, each with every field of the event.
+	 *
+	 * @spec openspec/specs/flow-send-email-external-recipients/spec.md#scenario-one-event-per-delivered-email
+	 *
+	 * @return void
+	 */
 	public function testEachSentEmailIsAnnouncedWithTheWholeContract(): void {
 		$this->runContext->push(frame: new FlowRunFrame(runUuid: 'run-7', nodeId: 'mail-the-citizen', sequence: 3));
 		try {
@@ -526,6 +572,9 @@ class FlowMessagingServiceExternalRecipientsTest extends TestCase {
 		$this->assertNull($this->events[0]->getSchema());
 	}//end testWithoutARunFrameTheStepNameIsTheNodeTypeAndANonObjectHasNoUuid()
 
+	/**
+	 * @spec openspec/specs/flow-send-email-external-recipients/spec.md#requirement-every-sent-email-is-announced-to-listeners
+	 */
 	public function testAFailedSendIsNotAnnounced(): void {
 		$this->mailerThrows = true;
 
@@ -686,8 +735,6 @@ class FlowMessagingServiceExternalRecipientsTest extends TestCase {
 	 * @param mixed $value The field's value.
 	 * @param array<int, string> $expected The uids notified.
 	 * @param array<int, string> $unknown The uids reported unknown.
-	 *
-	 * @dataProvider roleShapes
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider('roleShapes')]
 	public function testSendNotificationReadsRoleShapedFields(mixed $value, array $expected, array $unknown): void {

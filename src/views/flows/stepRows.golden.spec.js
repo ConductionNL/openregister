@@ -81,7 +81,7 @@ describe('stepRows (golden)', () => {
 		const records = {}
 		for (const [name, run] of Object.entries(RUNS)) {
 			records[`${name}/ordered`] = JSON.stringify(
-				stepRows(run, ORDERED, NAMES),
+				stepRows(run, { ordered: ORDERED, names: NAMES }),
 			)
 			records[`${name}/defaults`] = JSON.stringify(stepRows(run))
 		}

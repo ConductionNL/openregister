@@ -33,6 +33,9 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(ConfigurationFields::class)]
 #[UsesClass(Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
 final class ConfigurationFieldsTest extends TestCase {
 	/**
 	 * A schema with these properties and configuration.

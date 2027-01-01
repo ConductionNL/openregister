@@ -13,7 +13,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/modelling-field-names-per-language/specs/schema-property-exploration/spec.md
+ * @spec openspec/specs/schema-property-exploration/spec.md
  */
 
 declare(strict_types=1);
@@ -30,6 +30,9 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
+use OCA\OpenRegister\Service\Configuration\ExportHandlerLinked;
+use OCA\OpenRegister\Service\Configuration\ExportHandlerScoping;
+use OCA\OpenRegister\Service\Configuration\ExportHandlerMappers;
 use OCA\OpenRegister\Service\Configuration\ImportHandler;
 use OCA\OpenRegister\Service\Configuration\UploadHandler;
 use OCA\OpenRegister\Service\ObjectService;
@@ -123,24 +126,28 @@ class PropertyTitlesImportExportTest extends TestCase {
 				schemas: $this->schemaMapper,
 				tables: $objectEntityMapper
 			),
-			records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
-				configurations: $configurationMapper,
-				mappings: $mappingMapper,
-				appConfig: $appConfig
-			),
-			schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
-			logger: $logger,
-			appDataPath: '/tmp',
-			objectService: $this->createMock(ObjectService::class)
+			services: new \OCA\OpenRegister\Service\Configuration\ImportHandlerServices(
+				records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
+					configurations: $configurationMapper,
+					mappings: $mappingMapper,
+					appConfig: $appConfig
+				),
+				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
+				objectService: $this->createMock(ObjectService::class),
+				appDataPath: '/tmp',
+				logger: $logger
+			)
 		);
 
 		$this->exporter = new ExportHandler(
-			$this->schemaMapper,
-			$this->registerMapper,
-			$objectEntityMapper,
-			$configurationMapper,
-			$mappingMapper,
-			$logger
+			mappers: new ExportHandlerMappers(
+				schemas: $this->schemaMapper,
+				registers: $this->registerMapper,
+				objects: $objectEntityMapper,
+				configurations: $configurationMapper
+			),
+			linked: new ExportHandlerLinked(mappings: $mappingMapper, flows: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface::class)),
+			logger: $logger
 		);
 	}//end setUp()
 

@@ -23,6 +23,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\AppHost\Search;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\AppHost\SchemaScopeLookups;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\SchemaCatalog;
@@ -40,6 +42,9 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\Search\ISearchQuery;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -48,6 +53,8 @@ use Psr\Log\LoggerInterface;
  * Minimal concrete subclass — the only configuration surface a consuming
  * app has: two slug methods, nothing else.
  */
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitExcerpt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLinks::class)]
 final class TestLeadSearchProvider extends AbstractSchemaSearchProvider {
 	public function getRegisterSlug(): string {
 		return 'pipelinq';
@@ -60,19 +67,21 @@ final class TestLeadSearchProvider extends AbstractSchemaSearchProvider {
 
 /**
  * Tests for AbstractSchemaSearchProvider.
- *
- * @covers \OCA\OpenRegister\AppHost\Search\AbstractSchemaSearchProvider
- * @uses \OCA\OpenRegister\AppHost\Search\SchemaSearchPage
- * @uses \OCA\OpenRegister\AppHost\SchemaScopedProvider
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter
- * @uses \OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter
- * @uses \OCA\OpenRegister\AppHost\SchemaScopeLookups
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewSources
- * @uses \OCA\OpenRegister\Service\Search\ObjectSearchHit
  */
+#[CoversClass(\OCA\OpenRegister\AppHost\Search\AbstractSchemaSearchProvider::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Search\SchemaSearchPage::class)]
+#[UsesTrait(\OCA\OpenRegister\AppHost\SchemaScopedProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\SchemaScopeLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\ObjectSearchHit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaRefInRegister::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLanguage::class)]
 class AbstractSchemaSearchProviderTest extends TestCase {
 
 	/**
@@ -119,7 +128,7 @@ class AbstractSchemaSearchProviderTest extends TestCase {
 		$deepLinkRegistry = $this->createMock(DeepLinkRegistryService::class);
 		$deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$deepLinkRegistry->method('resolve')->willReturn(null);
 
 		$this->objectService = $this->createMock(ObjectService::class);
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
@@ -129,7 +138,7 @@ class AbstractSchemaSearchProviderTest extends TestCase {
 			$urlGenerator,
 			$l10n,
 			new ObjectPreviewSources(
-				objectService: $this->objectService,
+				container: new OneServiceContainer(ObjectOperationsInterface::class, $this->objectService),
 				deepLinkRegistry: $deepLinkRegistry,
 				schemaMapper: $this->schemaMapper,
 				registerMapper: $this->registerMapper
@@ -137,7 +146,7 @@ class AbstractSchemaSearchProviderTest extends TestCase {
 			$this->createMock(LoggerInterface::class)
 		);
 
-		$this->resultFormatter = new ObjectSearchResultFormatter($urlGenerator, $deepLinkRegistry, $previewFormatter);
+		$this->resultFormatter = new ObjectSearchResultFormatter(new \OCA\OpenRegister\Service\Search\SearchHitLinks($urlGenerator, $deepLinkRegistry, new \OCA\OpenRegister\Service\Search\SearchHitExcerpt()), $previewFormatter);
 	}//end setUp()
 
 	/**
@@ -251,6 +260,8 @@ class AbstractSchemaSearchProviderTest extends TestCase {
 	 * Test search() results only ever belong to the configured schema — the
 	 * formatter is fed rows the pipeline already scoped, and the provider
 	 * applies no second access filter.
+	 *
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#scenario-search-results-are-confined-to-the-configured-schema
 	 *
 	 * @return void
 	 */

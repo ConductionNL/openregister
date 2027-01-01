@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/history-revert-through-the-save-path/specs/content-versioning/spec.md
+ * @spec openspec/specs/content-versioning/spec.md
  */
 
 declare(strict_types=1);
@@ -23,33 +23,39 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
+use OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Db\AuditTrailMapper
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\AuditFlowAttribution
- * @uses \OCA\OpenRegister\Db\AuditTrailPayloadHelper
- * @uses \OCA\OpenRegister\Service\Audit\PurposeAttribution
- * @uses \OCA\OpenRegister\Service\Audit\TokenAttribution
- * @uses \OCA\OpenRegister\Service\Audit\OrganisationContextAttribution
- * @uses \OCA\OpenRegister\Service\OrganisationContext
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditedChange
- * @uses \OCA\OpenRegister\Service\WriteCause
- * @uses \OCA\OpenRegister\Service\Audit\AuditRowAttribution
- * @uses \OCA\OpenRegister\Service\Audit\AuditTrailCollaborators
- */
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrailMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditFlowAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrailPayloadHelper::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\PurposeAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\TokenAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\OrganisationContextAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChange::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditRowAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailCollaborators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailAttributionFactories::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailContainerReads::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ActingAgentAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ActingAgentContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails::class)]
 final class AuditTrailRevertMarksTest extends TestCase {
 
 	/**
@@ -98,7 +104,7 @@ final class AuditTrailRevertMarksTest extends TestCase {
 				old: $this->object(title: 'third', version: '1.0.3'),
 				new: $this->object(title: 'first', version: '1.0.4'),
 				action: 'revert',
-				marks: ['revertedTo' => '1.0.1', 'revertedToVersion' => '1.0.1']
+				details: new AuditedChangeDetails(marks: ['revertedTo' => '1.0.1', 'revertedToVersion' => '1.0.1'])
 			)
 		);
 

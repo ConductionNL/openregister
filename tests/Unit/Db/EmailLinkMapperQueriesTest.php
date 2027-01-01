@@ -18,8 +18,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\EmailLink;
+use OCA\OpenRegister\Db\EmailLink\EmailLinkMessageIdMapper;
 use OCA\OpenRegister\Db\EmailLinkMapper;
 use OCA\OpenRegister\Db\MailMessageKey;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\TestCase;
 
@@ -38,6 +40,13 @@ class EmailLinkMapperQueriesTest extends TestCase {
 	private EmailLinkMapper $mapper;
 
 	/**
+	 * The message-id mapper under test.
+	 *
+	 * @var EmailLinkMessageIdMapper
+	 */
+	private EmailLinkMessageIdMapper $messageIds;
+
+	/**
 	 * Build the mapper over a recording connection.
 	 *
 	 * @return void
@@ -45,6 +54,7 @@ class EmailLinkMapperQueriesTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->mapper = new EmailLinkMapper($this->recordingDb());
+		$this->messageIds = new EmailLinkMessageIdMapper($this->recordingDb());
 	}//end setUp()
 
 	/**
@@ -61,14 +71,14 @@ class EmailLinkMapperQueriesTest extends TestCase {
 	}//end testFindBindsTheIdAsAnInteger()
 
 	/**
-	 * findByObjectUuid() lists newest mail first with no paging by default.
+	 * findByObject() lists newest mail first with no paging by default.
 	 *
 	 * @return void
 	 */
 	public function testFindByObjectUuidListsNewestMailFirst(): void {
 		$this->results[] = [['id' => 2], ['id' => 1]];
 
-		$links = $this->mapper->findByObjectUuid('obj-1');
+		$links = $this->mapper->findByObject('obj-1', new ListQuery(limit: ListQuery::UNBOUNDED));
 
 		$this->assertSame([2, 1], array_map(static fn (EmailLink $l): int => $l->getId(), $links));
 		$this->assertSame(
@@ -78,12 +88,12 @@ class EmailLinkMapperQueriesTest extends TestCase {
 	}//end testFindByObjectUuidListsNewestMailFirst()
 
 	/**
-	 * findByObjectUuid() pages when asked.
+	 * findByObject() pages when asked.
 	 *
 	 * @return void
 	 */
 	public function testFindByObjectUuidPages(): void {
-		$this->mapper->findByObjectUuid('obj-1', 20, 40);
+		$this->mapper->findByObject('obj-1', new ListQuery(limit: 20, offset: 40));
 
 		$this->assertStringEndsWith('orderBy(mail_date, DESC) setMaxResults(20) setFirstResult(40) executeQuery()', $this->sql());
 	}//end testFindByObjectUuidPages()
@@ -113,7 +123,7 @@ class EmailLinkMapperQueriesTest extends TestCase {
 	public function testObjectUuidsByRfcMessageIdAnswersStrings(): void {
 		$this->results[] = [['object_uuid' => 'obj-1'], ['object_uuid' => 12]];
 
-		$this->assertSame(['obj-1', '12'], $this->mapper->objectUuidsByRfcMessageId('<m@x>'));
+		$this->assertSame(['obj-1', '12'], $this->messageIds->objectUuidsByRfcMessageId('<m@x>'));
 		$this->assertSame(
 			'selectDistinct(object_uuid) from(openregister_email_links) where(eq(rfc_message_id, :p0)) executeQuery()',
 			$this->sql()
@@ -127,7 +137,7 @@ class EmailLinkMapperQueriesTest extends TestCase {
 	 * @return void
 	 */
 	public function testObjectUuidsByUnknownMessageIdIsEmpty(): void {
-		$this->assertSame([], $this->mapper->objectUuidsByRfcMessageId('<none@x>'));
+		$this->assertSame([], $this->messageIds->objectUuidsByRfcMessageId('<none@x>'));
 	}//end testObjectUuidsByUnknownMessageIdIsEmpty()
 
 	/**
@@ -225,4 +235,38 @@ class EmailLinkMapperQueriesTest extends TestCase {
 
 		$this->assertSame(0, $this->mapper->deleteByObjectAndId('obj-2', 8));
 	}//end testDeleteByObjectAndIdOfAnotherObjectReportsZero()
+
+	/**
+	 * findWithoutRfcMessageId() pages the Mail links without an id, by id after a cursor.
+	 *
+	 * @return void
+	 */
+	public function testFindWithoutRfcMessageIdPagesByIdAfterTheCursor(): void {
+		$this->results[] = [['id' => 9, 'mail_message_id' => 90]];
+
+		$links = $this->messageIds->findWithoutRfcMessageId(afterId: 8, limit: 200);
+
+		$this->assertSame([9], array_map(static fn ($link) => $link->getId(), $links));
+		$this->assertSame(
+			'select(*) from(openregister_email_links) where(isNull(rfc_message_id)) andWhere(gt(mail_message_id, :p0)) andWhere(gt(id, :p1)) orderBy(id, ASC) setMaxResults(200) executeQuery()',
+			$this->sql()
+		);
+		$this->assertSame([8, IQueryBuilder::PARAM_INT], $this->params[':p1']);
+	}//end testFindWithoutRfcMessageIdPagesByIdAfterTheCursor()
+
+	/**
+	 * recordRfcMessageId() writes the id only where none is set.
+	 *
+	 * @return void
+	 */
+	public function testRecordRfcMessageIdWritesOnlyANullId(): void {
+		$this->affected = 1;
+
+		$this->assertSame(1, $this->messageIds->recordRfcMessageId(linkId: 9, rfcMessageId: '<a1@x>'));
+		$this->assertSame(
+			'update(openregister_email_links) set(rfc_message_id, :p0) where(eq(id, :p1)) andWhere(isNull(rfc_message_id)) executeStatement()',
+			$this->sql()
+		);
+		$this->assertSame('<a1@x>', $this->bound(':p0'));
+	}//end testRecordRfcMessageIdWritesOnlyANullId()
 }//end class

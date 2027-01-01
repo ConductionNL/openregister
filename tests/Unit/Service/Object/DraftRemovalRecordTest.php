@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
+ * @spec openspec/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
  */
 
 declare(strict_types=1);
@@ -31,6 +31,8 @@ use OCA\OpenRegister\Service\SettingsService;
 use OCA\OpenRegister\Tests\Support\AuditTrailEvents;
 use OCP\IDBConnection;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -42,30 +44,34 @@ use RuntimeException;
  * The archival gate's control (an active object is still refused, so the
  * delete handler is never reached and nothing is recorded) is
  * ObjectServiceDraftDeleteTest.
- *
- * @covers \OCA\OpenRegister\Service\Object\DraftRemovalRecord
- * @covers \OCA\OpenRegister\Service\Object\DeleteObject
- * @uses \OCA\OpenRegister\Service\Object\DeletionTarget
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Service\Object\AuditRecording
- * @uses \OCA\OpenRegister\Service\Object\DeletionAttribution
- * @uses \OCA\OpenRegister\Service\Object\DeletionIntegrity
- * @uses \OCA\OpenRegister\Service\Object\RemovalOptions
- * @uses \OCA\OpenRegister\Service\Object\RemovedDraft
- * @uses \OCA\OpenRegister\Db\LockTerms
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Db\SoftDeletion
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\DraftRemovalRecord::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\DeleteObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionRecording::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionDelegates::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\AuditRecording::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionIntegrity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RemovalOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RemovedDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LockTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SoftDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry::class)]
 class DraftRemovalRecordTest extends TestCase {
 
 	/**
@@ -171,12 +177,18 @@ class DraftRemovalRecordTest extends TestCase {
 	 */
 	private function handler(AuditTrailMapper $auditTrail): DeleteObject {
 		return new DeleteObject(
-			$this->createMock(MagicMapper::class),
-			$this->createMock(CacheHandler::class),
-			new \OCA\OpenRegister\Service\Object\AuditRecording($auditTrail, $this->logger()),
-			$this->createMock(SettingsService::class),
-			new \OCA\OpenRegister\Service\Object\DeletionIntegrity($this->createMock(ReferentialIntegrityService::class), $this->createMock(IDBConnection::class)),
-			new \OCA\OpenRegister\Service\Object\DeletionAttribution($this->createMock(IUserSession::class), $this->createMock(OrganisationMapper::class), $this->logger())
+			store: new \OCA\OpenRegister\Service\Object\DeletionStore(
+				objectEntityMapper: $this->createMock(MagicMapper::class),
+				cacheHandler: $this->createMock(CacheHandler::class)
+			),
+			recording: new \OCA\OpenRegister\Service\Object\DeletionRecording(
+				audit: new \OCA\OpenRegister\Service\Object\AuditRecording($auditTrail, $this->logger()),
+				settingsService: $this->createMock(SettingsService::class),
+				attribution: new \OCA\OpenRegister\Service\Object\DeletionAttribution($this->createMock(IUserSession::class), $this->createMock(OrganisationMapper::class), $this->logger())
+			),
+			checks: new \OCA\OpenRegister\Service\Object\DeletionChecks(
+				integrity: new \OCA\OpenRegister\Service\Object\DeletionIntegrity($this->createMock(ReferentialIntegrityService::class), $this->createMock(IDBConnection::class))
+			)
 		);
 	}//end handler()
 
@@ -193,6 +205,8 @@ class DraftRemovalRecordTest extends TestCase {
 
 	/**
 	 * Spec scenario: a user's removal writes one entry with the facts, through the audit trail's own entry point.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#scenario-a-user-removes-a-draft
 	 */
 	public function testARemovedDraftLeavesOneEntryWithoutItsContent(): void {
 		[$register, $schema] = $this->scope();
@@ -218,6 +232,8 @@ class DraftRemovalRecordTest extends TestCase {
 
 	/**
 	 * Control: a permanent delete of an object that is not a draft writes no draft entry.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#scenario-a-record-leaves-no-draft-entry
 	 */
 	public function testAPermanentDeleteOfARecordWritesNoDraftEntry(): void {
 		[$register, $schema] = $this->scope();
@@ -229,6 +245,8 @@ class DraftRemovalRecordTest extends TestCase {
 
 	/**
 	 * Spec scenario: a removal by a job names the job as the actor, and only for the length of that removal.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#scenario-the-cleanup-removes-a-draft
 	 */
 	public function testARemovalByAJobNamesTheJob(): void {
 		[$register, $schema] = $this->scope();

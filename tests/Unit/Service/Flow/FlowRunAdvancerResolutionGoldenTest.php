@@ -26,22 +26,35 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Flow\FlowExecution;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowLocator;
+use OCA\OpenRegister\Service\Flow\FlowRunAdvanceRecording;
 use OCA\OpenRegister\Service\Flow\FlowRunAdvancer;
 use OCA\OpenRegister\Service\Flow\FlowRunOrigin;
 use OCA\OpenRegister\Service\Flow\FlowRunPass;
 use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowStreamAdvance;
 use OCA\OpenRegister\Service\Rbac\ProcessRevealAuditInterface;
-use OCA\OpenRegister\Service\Rbac\RevealingProcess;
+use OCA\OpenRegister\Kernel\Contracts\Core\RevealingProcess;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use stdClass;
 
-/**
- * @coversNothing
- */
+#[CoversClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowRunAdvancer::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExecution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunOrigin::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunPass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStreamAdvance::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\RevealingProcess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunAdvanceRecording::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunPassResolver::class)]
 final class FlowRunAdvancerResolutionGoldenTest extends TestCase {
 	/**
 	 * The flow locator.
@@ -93,7 +106,7 @@ final class FlowRunAdvancerResolutionGoldenTest extends TestCase {
 		);
 		$this->mapper = $this->createMock(FlowRunMapperInterface::class);
 
-		return new FlowRunAdvancer($this->mapper, new FlowExecution($this->locator, $this->runner, new NullLogger()));
+		return new FlowRunAdvancer(new FlowRunAdvanceRecording($this->mapper), new FlowExecution($this->locator, $this->runner, new NullLogger()));
 	}//end advancer()
 
 	/**
@@ -127,7 +140,7 @@ final class FlowRunAdvancerResolutionGoldenTest extends TestCase {
 	 */
 	private function enter(FlowRunAdvancer $advancer, string $entry, FlowRun $run): FlowRun {
 		if ($entry === 'advanceStream') {
-			return $advancer->advanceStream($run, 'stream-1', 'all');
+			return $advancer->advanceStream($run, new FlowStreamAdvance(streamId: 'stream-1', budget: 'all'));
 		}
 
 		return $advancer->advance($run);
@@ -263,7 +276,7 @@ final class FlowRunAdvancerResolutionGoldenTest extends TestCase {
 					return $operation();
 				}
 			);
-			$advancer = new FlowRunAdvancer($this->mapper, new FlowExecution($this->locator, $this->runner, new NullLogger()), $audit);
+			$advancer = new FlowRunAdvancer(new FlowRunAdvanceRecording($this->mapper, $audit), new FlowExecution($this->locator, $this->runner, new NullLogger()));
 			$run = $this->flowRun();
 			$run->setUuid('run-7');
 

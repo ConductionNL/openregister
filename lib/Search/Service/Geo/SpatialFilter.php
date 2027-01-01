@@ -51,6 +51,7 @@ final class SpatialFilter implements SpatialFilterInterface {
 	 *
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-008
 	 */
+	#[\Override]
 	public function fromQueryParams(array $params): array {
 		return $this->parser->fromQueryParams(params: $params);
 	}//end fromQueryParams()
@@ -64,6 +65,7 @@ final class SpatialFilter implements SpatialFilterInterface {
 	 *
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-004
 	 */
+	#[\Override]
 	public function fromGeoSearchBody(array $body): array {
 		return $this->parser->fromGeoSearchBody(body: $body);
 	}//end fromGeoSearchBody()
@@ -78,7 +80,23 @@ final class SpatialFilter implements SpatialFilterInterface {
 	 *
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-008
 	 */
+	#[\Override]
 	public function applyAll(array $rows, array $filters): array {
 		return $this->applier->applyAll(rows: $rows, filters: $filters);
 	}//end applyAll()
+
+	/**
+	 * Rows under a near filter, each with `_geo_distance` in metres, nearest first.
+	 *
+	 * @param array       $rows    The rows that passed the filters.
+	 * @param GeoFilter[] $filters The filters.
+	 *
+	 * @return array The rows.
+	 *
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#scenario-req-geo-004-filter-objects-within-radius-of-a-point
+	 */
+	#[\Override]
+	public function nearestFirst(array $rows, array $filters): array {
+		return $this->applier->nearestFirst(rows: $rows, filters: $filters);
+	}//end nearestFirst()
 }//end class

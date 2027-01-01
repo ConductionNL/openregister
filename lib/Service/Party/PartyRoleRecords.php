@@ -22,8 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Party;
 
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ContactLinkMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 
 /**
  * The stores a party role on an object is written to and recorded in.
@@ -37,12 +37,12 @@ final readonly class PartyRoleRecords {
 	 *
 	 * @param ContactLinkMapperInterface $links The link rows.
 	 * @param PartyLinkWriter $writer Writes one party link.
-	 * @param AuditTrailMapperInterface $audit The audit trail.
+	 * @param ObjectAuditRecorderInterface $audit The audit trail, through Core's object audit port.
 	 */
 	public function __construct(
 		public ContactLinkMapperInterface $links,
 		public PartyLinkWriter $writer,
-		public AuditTrailMapperInterface $audit,
+		public ObjectAuditRecorderInterface $audit,
 	) {
 	}//end __construct()
 }//end class

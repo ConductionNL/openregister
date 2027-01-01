@@ -25,15 +25,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Rbac\OrphanCleanupFlag;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\OrphanCleanupFlag
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\OrphanCleanupFlag::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class OrphanCleanupFlagTest extends TestCase {
 
 	private function schema(?array $configuration): Schema {

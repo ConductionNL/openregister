@@ -30,8 +30,6 @@ use OCA\OpenRegister\Db\MagicMapper\MagicSlugStoreInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler;
-use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugDecision;
-use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugWant;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -76,7 +74,11 @@ class ObjectSlugBackfillService implements ObjectSlugBackfillServiceInterface {
 	 * @param ObjectSlugBackfillRequest $request The run's register, schema (which must set `objectSlugField`) and
 	 *                                           whether to plan only and write nothing.
 	 *
-	 * @return array{duplicates: array<string, list<string>>, plan: list<array>, summary: array<string, int>}
+	 * @return array{
+	 *     duplicates: array<string, list<string>>,
+	 *     plan: list<array{uuid: string, old: ?string, new: ?string}>,
+	 *     summary: array{scanned: int, assigned: int, collisions: int, unchanged: int, duplicates: int, skipped: int}
+	 * }
 	 *         What was found and what was (or would be) written.
 	 *
 	 * @throws InvalidArgumentException When the schema has no `objectSlugField`.
@@ -84,37 +86,77 @@ class ObjectSlugBackfillService implements ObjectSlugBackfillServiceInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-occ-openregisterbackfill-slugs-must-fill-missing-slugs-idempotently-and-must-not-silently-change-duplicates
 	 */
+	#[\Override]
 	public function run(ObjectSlugBackfillRequest $request): array {
-		$register = $request->register;
-		$schema = $request->schema;
+		$this->assertManaged(schema: $request->schema);
+
+		$duplicates = $this->magicMapper->findDuplicateSlugs(register: $request->register, schema: $request->schema);
+		$this->logDuplicates(request: $request, duplicates: $duplicates);
+
+		$rows = $this->loadRows(register: $request->register, schema: $request->schema);
+		$fill = (new ObjectSlugFillPlan(slugHandler: $this->slugHandler, request: $request))
+			->over(rows: $rows, taken: $this->takenSlugs(register: $request->register, schema: $request->schema));
+		$plan = $fill['plan'];
+		$summary = self::summaryOf(fill: $fill, counts: ['scanned' => count($rows), 'duplicates' => count($duplicates)]);
+		$summary['skipped'] = $this->skippedOnWrite(
+			request: $request,
+			planned: new ObjectSlugChangeSet(register: $request->register, schema: $request->schema, changes: $plan, summary: $summary)
+		);
+
+		return ['duplicates' => $duplicates, 'plan' => $plan, 'summary' => $summary];
+	}//end run()
+
+	/**
+	 * Write the planned slugs, unless the run is a dry run.
+	 *
+	 * @param ObjectSlugBackfillRequest $request The run's mode.
+	 * @param ObjectSlugChangeSet       $planned The planned changes and the summary so far.
+	 *
+	 * @return int The rows the writer skipped; 0 on a dry run.
+	 */
+	private function skippedOnWrite(ObjectSlugBackfillRequest $request, ObjectSlugChangeSet $planned): int {
+		if ($request->dryRun === true) {
+			return 0;
+		}
+
+		return $this->writer->write(planned: $planned);
+	}//end skippedOnWrite()
+
+	/**
+	 * Refuse a schema that does not set `objectSlugField`.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the schema has no `objectSlugField`.
+	 */
+	private function assertManaged(Schema $schema): void {
 		if ($this->slugHandler->isManaged(schema: $schema) === false) {
 			throw new InvalidArgumentException(
 				sprintf('Schema %s has no objectSlugField; there is nothing to backfill', (string)($schema->getSlug() ?? $schema->getId()))
 			);
 		}
+	}//end assertManaged()
 
-		$duplicates = $this->magicMapper->findDuplicateSlugs(register: $register, schema: $schema);
-		$this->logDuplicates(request: $request, duplicates: $duplicates);
-
-		$rows = $this->loadRows(register: $register, schema: $schema);
-		$fill = $this->planFill(rows: $rows, request: $request);
-		$plan = $fill['plan'];
-		$summary = [
-			'scanned' => count($rows),
+	/**
+	 * The run's summary: rows scanned, the fill's tallies, duplicates found, and none skipped yet.
+	 *
+	 * @param array{assigned: int, collisions: int, unchanged: int} $fill   The fill's tallies.
+	 * @param array{scanned: int, duplicates: int}                  $counts The rows scanned and the duplicate slugs.
+	 *
+	 * @return array<string, int>
+	 */
+	private static function summaryOf(array $fill, array $counts): array {
+		return [
+			'scanned' => $counts['scanned'],
 			'assigned' => $fill['assigned'],
 			'collisions' => $fill['collisions'],
 			'unchanged' => $fill['unchanged'],
-			'duplicates' => count($duplicates),
+			'duplicates' => $counts['duplicates'],
 			'skipped' => 0,
 		];
-
-		if ($request->dryRun === false) {
-			$planned = new ObjectSlugChangeSet(register: $register, schema: $schema, changes: $plan, summary: $summary);
-			$summary['skipped'] = $this->writer->write(planned: $planned);
-		}
-
-		return ['duplicates' => $duplicates, 'plan' => $plan, 'summary' => $summary];
-	}//end run()
+	}//end summaryOf()
 
 	/**
 	 * Warn about every slug more than one object holds already; they stay as they are.
@@ -125,30 +167,48 @@ class ObjectSlugBackfillService implements ObjectSlugBackfillServiceInterface {
 	 * @return void
 	 */
 	private function logDuplicates(ObjectSlugBackfillRequest $request, array $duplicates): void {
-		$register = $request->register;
-		$schema = $request->schema;
+		$where = self::scopeLabel(request: $request);
+		$context = self::scopeContext(request: $request);
 		foreach ($duplicates as $slug => $uuids) {
 			$this->logger->warning(
-				message: sprintf(
-					'[ObjectSlug] Duplicate slug "%s" in register %s (%s) / schema %s (%s) held by objects %s',
-					$slug,
-					(string)$register->getSlug(),
-					(string)$register->getId(),
-					(string)$schema->getSlug(),
-					(string)$schema->getId(),
-					implode(', ', $uuids)
-				),
-				context: [
-					'app' => 'openregister',
-					'path' => 'backfill',
-					'registerId' => $register->getId(),
-					'schemaId' => $schema->getId(),
-					'slug' => $slug,
-					'uuids' => $uuids,
-				]
+				message: sprintf('[ObjectSlug] Duplicate slug "%s" in %s held by objects %s', $slug, $where, implode(', ', $uuids)),
+				context: $context + ['slug' => $slug, 'uuids' => $uuids]
 			);
 		}
 	}//end logDuplicates()
+
+	/**
+	 * The run's register and schema as a log message names them.
+	 *
+	 * @param ObjectSlugBackfillRequest $request The run's register and schema.
+	 *
+	 * @return string `register <slug> (<id>) / schema <slug> (<id>)`.
+	 */
+	private static function scopeLabel(ObjectSlugBackfillRequest $request): string {
+		return sprintf(
+			'register %s (%s) / schema %s (%s)',
+			(string)$request->register->getSlug(),
+			(string)$request->register->getId(),
+			(string)$request->schema->getSlug(),
+			(string)$request->schema->getId()
+		);
+	}//end scopeLabel()
+
+	/**
+	 * The log context every duplicate warning of the run shares.
+	 *
+	 * @param ObjectSlugBackfillRequest $request The run's register and schema.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function scopeContext(ObjectSlugBackfillRequest $request): array {
+		return [
+			'app' => 'openregister',
+			'path' => 'backfill',
+			'registerId' => $request->register->getId(),
+			'schemaId' => $request->schema->getId(),
+		];
+	}//end scopeContext()
 
 	/**
 	 * Read every live row without a slug, oldest first (`_created`, then `_id`).
@@ -172,15 +232,7 @@ class ObjectSlugBackfillService implements ObjectSlugBackfillServiceInterface {
 				afterId: $afterId,
 				pageSize: self::PAGE_SIZE
 			);
-			foreach ($result['rows'] as $row) {
-				$rows[] = [
-					'id' => $row['id'],
-					'uuid' => $row['uuid'],
-					'slug' => $row['slug'],
-					'created' => $row['created'] ?? null,
-					'candidate' => $this->slugHandler->candidate(objectData: $row['object'], schema: $schema),
-				];
-			}
+			array_push($rows, ...$this->candidateRows(pageRows: $result['rows'], schema: $schema));
 
 			// Page on the rows the database returned, not on the convertible ones: a
 			// row that could not be converted must not end the scan early. The cursor
@@ -188,8 +240,41 @@ class ObjectSlugBackfillService implements ObjectSlugBackfillServiceInterface {
 			$afterId = $result['lastId'];
 		} while ($result['fetched'] === self::PAGE_SIZE);
 
-		// Oldest first as the spec says: `_created`, then `_id`. A row without
-		// `_created` sorts after the dated ones, by `_id`.
+		return self::oldestFirst(rows: $rows);
+	}//end loadRows()
+
+	/**
+	 * The small {id, uuid, slug, created, candidate} tuple of each row of a page.
+	 *
+	 * @param array<int, array<string, mixed>> $pageRows The page's rows, with their object bodies.
+	 * @param Schema                           $schema   The schema.
+	 *
+	 * @return list<array{id: int, uuid: string, slug: string|null, created: string|null, candidate: string|null}>
+	 */
+	private function candidateRows(array $pageRows, Schema $schema): array {
+		$rows = [];
+		foreach ($pageRows as $row) {
+			$rows[] = [
+				'id' => $row['id'],
+				'uuid' => $row['uuid'],
+				'slug' => $row['slug'],
+				'created' => $row['created'] ?? null,
+				'candidate' => $this->slugHandler->candidate(objectData: $row['object'], schema: $schema),
+			];
+		}
+
+		return $rows;
+	}//end candidateRows()
+
+	/**
+	 * Oldest first as the spec says: `_created`, then `_id`. A row without
+	 * `_created` sorts after the dated ones, by `_id`.
+	 *
+	 * @param list<array{id: int, uuid: string, slug: string|null, created: string|null, candidate: string|null}> $rows The rows.
+	 *
+	 * @return list<array{id: int, uuid: string, slug: string|null, created: string|null, candidate: string|null}>
+	 */
+	private static function oldestFirst(array $rows): array {
 		usort(
 			$rows,
 			static fn (array $a, array $b): int => [(int)($a['created'] === null), (string)$a['created'], $a['id']]
@@ -197,7 +282,7 @@ class ObjectSlugBackfillService implements ObjectSlugBackfillServiceInterface {
 		);
 
 		return $rows;
-	}//end loadRows()
+	}//end oldestFirst()
 
 	/**
 	 * The slugs the table holds now, with their holders.
@@ -219,70 +304,4 @@ class ObjectSlugBackfillService implements ObjectSlugBackfillServiceInterface {
 
 		return $taken;
 	}//end takenSlugs()
-
-	/**
-	 * Give objects without a slug their candidate when it is free.
-	 *
-	 * Collisions are logged unless the run is a dry run.
-	 *
-	 * @param list<array{id: int, uuid: string, slug: string|null, created: string|null, candidate: string|null}> $rows Rows without a slug.
-	 * @param ObjectSlugBackfillRequest $request The run's register, schema and mode.
-	 *
-	 * @return array{plan: list<array{uuid: string, old: ?string, new: ?string}>, assigned: int, collisions: int, unchanged: int}
-	 */
-	private function planFill(array $rows, ObjectSlugBackfillRequest $request): array {
-		$scope = $request->scope();
-		$taken = $this->takenSlugs(register: $request->register, schema: $request->schema);
-		$fill = ['plan' => [], 'assigned' => 0, 'collisions' => 0, 'unchanged' => 0];
-		foreach ($rows as $row) {
-			$candidate = $row['candidate'];
-			if ($candidate === null) {
-				$fill['unchanged']++;
-				continue;
-			}
-
-			$uuid = $row['uuid'];
-			$slug = $this->slugHandler->decide(
-				decision: new ObjectSlugDecision(
-					want: new ObjectSlugWant(slug: $candidate, scope: $scope, objectUuid: $uuid, path: 'backfill'),
-					holderOf: $this->holderOf(taken: $taken, uuid: $uuid),
-					log: ($request->dryRun === false)
-				)
-			);
-			if ($slug === null) {
-				$fill['collisions']++;
-				continue;
-			}
-
-			$taken[$this->slugHandler->foldKey(slug: $slug)][] = $uuid;
-			$fill['plan'][] = ['uuid' => $uuid, 'old' => null, 'new' => $slug];
-			$fill['assigned']++;
-		}//end foreach
-
-		return $fill;
-	}//end planFill()
-
-	/**
-	 * The holder lookup for one object: the first other object holding a folded slug.
-	 *
-	 * Reads the run's taken map by reference, so slugs planned earlier in the run count.
-	 *
-	 * @param array  $taken Holder uuids per folded slug (by reference).
-	 * @param mixed  $uuid  The object the slug is decided for.
-	 *
-	 * @return \Closure(string): ?string The lookup
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-occ-openregisterbackfill-slugs-must-fill-missing-slugs-idempotently-and-must-not-silently-change-duplicates
-	 */
-	private function holderOf(array &$taken, mixed $uuid): \Closure {
-		return function (string $wanted) use (&$taken, $uuid): ?string {
-			foreach ($taken[$this->slugHandler->foldKey(slug: $wanted)] ?? [] as $holder) {
-				if ($holder !== $uuid) {
-					return $holder;
-				}
-			}
-
-			return null;
-		};
-	}//end holderOf()
 }//end class

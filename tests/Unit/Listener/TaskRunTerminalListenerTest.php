@@ -22,16 +22,16 @@ use OCA\OpenRegister\Event\FlowRunTerminalEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Listener\TaskRunTerminalListener;
 use OCA\OpenRegister\Service\Task\TaskService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The listener hands the run's identity to propagation and never rethrows.
- *
- * @covers \OCA\OpenRegister\Listener\TaskRunTerminalListener
- * @covers \OCA\OpenRegister\Event\FlowRunTerminalEvent
  */
+#[CoversClass(\OCA\OpenRegister\Listener\TaskRunTerminalListener::class)]
+#[CoversClass(\OCA\OpenRegister\Event\FlowRunTerminalEvent::class)]
 class TaskRunTerminalListenerTest extends TestCase {
 
 	/**
@@ -40,12 +40,12 @@ class TaskRunTerminalListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testATerminalRunTerminatesItsTasks(): void {
-		$tasks = $this->createMock(originalClassName: TaskService::class);
+		$tasks = $this->createMock(TaskService::class);
 		$tasks->expects($this->once())
 			->method('terminateForRun')
 			->with(runUuid: 'run-9', runStatus: 'stopped')
 			->willReturn(3);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with($this->stringContains('3 task(s)'));
 
 		$event = new FlowRunTerminalEvent(runUuid: 'run-9', status: 'stopped');
@@ -62,9 +62,9 @@ class TaskRunTerminalListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPropagationFailureIsLoggedNotRethrown(): void {
-		$tasks = $this->createMock(originalClassName: TaskService::class);
+		$tasks = $this->createMock(TaskService::class);
 		$tasks->method('terminateForRun')->willThrowException(new RuntimeException('db down'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with($this->stringContains('db down'), $this->arrayHasKey('run'));
 
 		(new TaskRunTerminalListener(tasks: $tasks, logger: $logger))->handle(
@@ -78,10 +78,10 @@ class TaskRunTerminalListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testOtherEventsAreIgnored(): void {
-		$tasks = $this->createMock(originalClassName: TaskService::class);
+		$tasks = $this->createMock(TaskService::class);
 		$tasks->expects($this->never())->method('terminateForRun');
 
-		(new TaskRunTerminalListener(tasks: $tasks, logger: $this->createMock(originalClassName: LoggerInterface::class)))
-			->handle(event: $this->createMock(originalClassName: ObjectDeletedEvent::class));
+		(new TaskRunTerminalListener(tasks: $tasks, logger: $this->createMock(LoggerInterface::class)))
+			->handle(event: $this->createMock(ObjectDeletedEvent::class));
 	}//end testOtherEventsAreIgnored()
 }//end class

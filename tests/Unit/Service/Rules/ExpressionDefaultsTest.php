@@ -23,23 +23,27 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rules;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExpressionDefaultsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExpressionDefaultRefusalInterface;
+use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
 use OCA\OpenRegister\Service\Rules\ExpressionDefaultException;
 use OCA\OpenRegister\Service\Rules\ExpressionDefaultResolver;
 use OCA\OpenRegister\Service\Rules\ExpressionDefaults;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The port derives a schema's expression defaults exactly as the save path did before.
- *
- * @covers \OCA\OpenRegister\Service\Rules\ExpressionDefaults
- * @uses   \OCA\OpenRegister\Service\Rules\ExpressionDefaultResolver
- * @uses   \OCA\OpenRegister\Service\Rules\ExpressionDefaultException
- * @uses   \OCA\OpenRegister\Service\Calculation\CalculationEvaluator
- * @uses   \OCA\OpenRegister\Search\Service\Search\PlaceholderResolvers
- * @uses   \OCA\OpenRegister\Search\Service\Search\PlaceholderResolver
- * @uses   \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rules\ExpressionDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ExpressionDefaultResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ExpressionDefaultException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\CalculationEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\PlaceholderResolvers::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\PlaceholderResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\AnnotatedProperties::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ExpressionDefaultEvaluation::class)]
 final class ExpressionDefaultsTest extends TestCase {
 
 	/**
@@ -48,7 +52,7 @@ final class ExpressionDefaultsTest extends TestCase {
 	 * @return ExpressionDefaults
 	 */
 	private function defaults(): ExpressionDefaults {
-		return new ExpressionDefaults(userSession: $this->createMock(IUserSession::class));
+		return new ExpressionDefaults(placeholders: new PlaceholderResolver(userSession: $this->createMock(IUserSession::class)));
 	}//end defaults()
 
 	/**

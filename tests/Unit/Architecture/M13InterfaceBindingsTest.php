@@ -27,12 +27,11 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 use OCA\OpenRegister\Files\FilesRegistrar;
 use OCA\OpenRegister\Files\Service\File\FileAuditHandler;
 use OCA\OpenRegister\Files\Service\File\FileAuditHandlerInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class M13InterfaceBindingsTest extends TestCase {
 
 	/**
@@ -50,10 +49,10 @@ final class M13InterfaceBindingsTest extends TestCase {
 	public static function bindings(): array {
 		return [
 			'FileAuditHandlerInterface' => [
-				FilesRegistrar::BINDINGS,
+				FilesRegistrar::bindings(),
 				FileAuditHandlerInterface::class,
 				FileAuditHandler::class,
-				['Service/FileService.php', 'Service/FileServiceInterface.php', 'Service/File/FileHistoryHandlers.php'],
+				['Service/FileService.php', 'Service/FileHandlerAccessInterface.php', 'Service/File/FileHistoryHandlers.php'],
 			],
 		];
 	}//end bindings()

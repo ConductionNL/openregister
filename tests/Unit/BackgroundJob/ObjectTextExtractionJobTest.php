@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\BackgroundJob;
+namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\ConfiguredJobRuntime;
 use OCA\OpenRegister\BackgroundJob\ObjectTextExtractionJob;
@@ -62,7 +62,7 @@ class ObjectTextExtractionJobTest extends TestCase {
 
 		$this->textExtractor->expects($this->once())
 			->method('extractObject')
-			->with(42, false);
+			->with(42);
 
 		$this->runJob(['object_id' => 42]);
 	}

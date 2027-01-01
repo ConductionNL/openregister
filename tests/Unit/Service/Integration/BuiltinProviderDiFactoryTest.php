@@ -8,7 +8,7 @@
  * per-provider *Test classes) construct each provider DIRECTLY with
  * mocked constructor args. That shape proves a provider behaves
  * correctly once built, but it is blind to a mis-wired DI factory
- * closure in IntegrationWiring::registerBuiltinIntegrationProviders().
+ * closure in IntegrationRegistryFactories::registerBuiltinIntegrationProviders().
  *
  * That blind spot bit us in production: when CalendarProvider,
  * EmailProvider and TasksProvider gained Tier-2 constructor args, their
@@ -53,7 +53,7 @@ use OCA\OpenRegister\Service\Integration\BuiltinProviders\NotesProvider;
 use OCA\OpenRegister\Service\Integration\BuiltinProviders\TagsProvider;
 use OCA\OpenRegister\Service\Integration\BuiltinProviders\TasksProvider;
 use OCA\OpenRegister\Service\Integration\IntegrationProvider;
-use OCA\OpenRegister\Service\Integration\IntegrationWiring;
+use OCA\OpenRegister\Service\Integration\IntegrationRegistryFactories;
 use OCA\OpenRegister\Service\Integration\Providers\BookmarksProvider;
 use OCA\OpenRegister\Service\Integration\Providers\CalendarProvider;
 use OCA\OpenRegister\Service\Integration\Providers\ContactsProvider;
@@ -65,6 +65,7 @@ use OCA\OpenRegister\Service\Integration\Providers\SharesProvider;
 use OCA\OpenRegister\Service\Integration\Providers\TalkProvider;
 use OCA\OpenRegister\Service\Integration\Providers\XwikiProvider;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use ReflectionMethod;
@@ -119,7 +120,7 @@ class BuiltinProviderDiFactoryTest extends TestCase {
 				}
 			);
 
-		(new ReflectionMethod(IntegrationWiring::class, 'registerBuiltinIntegrationProviders'))->invoke(null, $context);
+		(new ReflectionMethod(IntegrationRegistryFactories::class, 'registerBuiltinIntegrationProviders'))->invoke(new IntegrationRegistryFactories(), $context);
 
 		return $factories;
 	}//end captureFactories()
@@ -195,9 +196,8 @@ class BuiltinProviderDiFactoryTest extends TestCase {
 	 * Guard the specific Tier-2 regressions: the three providers whose
 	 * factory closures were the production bug must each build with
 	 * their full constructor satisfied.
-	 *
-	 * @dataProvider tier2ProviderProvider
 	 */
+	#[DataProvider('tier2ProviderProvider')]
 	public function testTier2ProviderFactoriesAreConstructed(string $providerClass): void {
 		$factories = $this->captureFactories();
 		$this->assertArrayHasKey($providerClass, $factories);

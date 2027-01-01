@@ -22,16 +22,18 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\Oas\NlGovDocumentRules;
 use OCA\OpenRegister\Service\Oas\OasValidationReport;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pass 6's path and query rules: each finding is a warning with code nlgov_rule and its rule id.
- *
- * @covers \OCA\OpenRegister\Service\Oas\NlGovDocumentRules
- * @uses   \OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue
- * @uses   \OCA\OpenRegister\Service\Oas\OasIssue
- * @uses   \OCA\OpenRegister\Service\Oas\OasValidationReport
  */
+#[CoversClass(\OCA\OpenRegister\Service\Oas\NlGovDocumentRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasIssue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasValidationReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovFindings::class)]
 class OasServiceNlGovPathRulesTest extends TestCase {
 
 	/**

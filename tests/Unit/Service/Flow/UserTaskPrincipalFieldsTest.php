@@ -19,12 +19,12 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-typed-principals/specs/flow-user-task-node/spec.md
+ * @spec openspec/specs/flow-user-task-node/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Flow;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\FlowTaskBridge;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
@@ -36,21 +36,25 @@ use OCA\OpenRegister\Service\Flow\Timer\FlowTimerService;
 use OCA\OpenRegister\Service\Task\TaskFormReader;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The `principal` fields of {@see UserTaskNode::configForm()}.
- *
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\UserTaskNode
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\NodeFormField
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\TaskConfigCommon
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskConfig
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskHooks
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskPerformers
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskServices
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\FormFieldsTrait
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\NodeFormField::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TaskConfigCommon::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskConfig::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskHooks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskPerformers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskServices::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Flow\Nodes\FormFieldsTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskAgentRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskConfigForm::class)]
 final class UserTaskPrincipalFieldsTest extends TestCase {
 
 	/**

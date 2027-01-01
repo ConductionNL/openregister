@@ -32,6 +32,9 @@ use OCP\Mail\IMailer;
 use OCP\Mail\IMessage;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,20 +42,19 @@ use Psr\Log\LoggerInterface;
 /**
  * Records the owner notification and the stored outcome of runOne(), per scenario, against
  * fixtures/scheduled-report-notify-golden.json. Set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Service\ScheduledReportService
- * @uses   \OCA\OpenRegister\Notifications\Db\ScheduledReport
- * @uses   \OCA\OpenRegister\Service\ScheduledReportRun
- * @uses   \OCA\OpenRegister\Exception\ExportTooLargeException
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest
- * @uses \OCA\OpenRegister\Service\ScheduledReportDelivery
- * @uses \OCA\OpenRegister\Service\ScheduledReportExportQuery
- * @uses \OCA\OpenRegister\Service\ScheduledReportExporters
- * @uses \OCA\OpenRegister\Service\ScheduledReportNotice
- * @uses \OCA\OpenRegister\Service\ScheduledReportOwnerServices
- * @uses \OCA\OpenRegister\Service\ScheduledReportStores
  */
+#[CoversClass(\OCA\OpenRegister\Service\ScheduledReportService::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\ScheduledReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ScheduledReportRun::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ExportTooLargeException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ScheduledReportDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ScheduledReportExportQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ScheduledReportExporters::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ScheduledReportNotice::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ScheduledReportOwnerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ScheduledReportStores::class)]
 class ScheduledReportServiceNotifyGoldenTest extends TestCase {
 
 	/**
@@ -225,9 +227,7 @@ class ScheduledReportServiceNotifyGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider scenarios
-	 */
+	#[DataProvider('scenarios')]
 	public function testNotifyGolden(string $mode, string $case): void {
 		$report = $this->makeReport($mode);
 		$this->stubPermissiveFilesFolder();

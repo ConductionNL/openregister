@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Archival;
 
+use OCA\OpenRegister\Kernel\Contracts\Compliance\SelectionListSeedingInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\MagicMapper\MagicListRequest;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -51,7 +52,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The register, the schema, the
  *              settings that name both, the reader and the save path.
  */
-class SelectionListSeeder {
+class SelectionListSeeder implements SelectionListSeedingInterface {
 
 	/**
 	 * How many stored rows are read to match against.
@@ -97,6 +98,7 @@ class SelectionListSeeder {
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
+	#[\Override]
 	public function seed(array $entries, ?string $appId = null): array {
 		$target = $this->target();
 		if ($target === null) {
@@ -172,7 +174,7 @@ class SelectionListSeeder {
 	 * @param SeedRun              $run The register and schema, and the stored rows.
 	 * @param array<string, mixed> $row The row to write.
 	 *
-	 * @return string created, updated, unchanged, kept or failed.
+	 * @return 'created'|'updated'|'unchanged'|'kept'|'failed' The outcome.
 	 */
 	private function write(SeedRun $run, array $row): string {
 		$existing = ($run->stored[$this->keyOf(row: $row)] ?? null);
@@ -220,7 +222,7 @@ class SelectionListSeeder {
 	private function saveRow(RegisterSchema $table, RowWrite $write): string {
 		try {
 			$target = new ObjectFindTarget(register: $table->register, schema: $table->schema);
-			$this->storage->writer->saveObject(data: $write->data, options: new ObjectSaveOptions(target: $target, uuid: $write->uuid));
+			$this->storage->writer->save(data: $write->data, options: new ObjectSaveOptions(target: $target, uuid: $write->uuid));
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'[SelectionListSeeder] Could not store category ' . $write->data['categorie'] . ': ' . $e->getMessage()
@@ -470,7 +472,7 @@ class SelectionListSeeder {
 	private function keyedRows(iterable $objects): array {
 		$rows = [];
 		foreach ($objects as $object) {
-			if (($object instanceof ObjectEntity) === true && is_array($object->getObject()) === true) {
+			if (($object instanceof ObjectEntity) === true) {
 				$rows[$this->keyOf(row: $object->getObject())] = $object;
 			}
 		}

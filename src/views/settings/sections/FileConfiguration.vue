@@ -1,8 +1,13 @@
 <template>
 	<SettingsSection
 		id="section-text-extraction"
-		:name="t('openregister', 'Text Extraction')"
-		description="Configure extraction pipelines for files, objects, and detected entities"
+		:name="t('openregister', 'Text extraction')"
+		:description="
+			t(
+				'openregister',
+				'Configure extraction pipelines for files, objects and detected entities',
+			)
+		"
 		:loading="settingsStore.loadingFileSettings"
 		:loadingMessage="t('openregister', 'Loading text extraction settings…')">
 		<template #actions>
@@ -22,7 +27,7 @@
 							<MagnifyIcon v-else :size="20" />
 						</span>
 					</template>
-					{{ t('openregister', 'Discover Files') }}
+					{{ t('openregister', 'Discover files') }}
 				</NcActionButton>
 
 				<!-- Extract Pending Files -->
@@ -35,7 +40,7 @@
 							<FileDocumentIcon v-else :size="20" />
 						</span>
 					</template>
-					{{ t('openregister', 'Extract Pending Files') }}
+					{{ t('openregister', 'Extract pending files') }}
 				</NcActionButton>
 
 				<!-- Retry Failed Extractions -->
@@ -48,63 +53,96 @@
 							<RefreshIcon v-else :size="20" />
 						</span>
 					</template>
-					{{ t('openregister', 'Retry Failed Extractions') }}
+					{{ t('openregister', 'Retry failed extractions') }}
 				</NcActionButton>
 			</NcActions>
 		</template>
 
+		<!-- Whether uploads are scanned for malware, and the fix when they cannot be -->
+		<MalwareScanStatus />
+
+		<!-- Where the bytes of managed files live (read-only) -->
+		<DocumentStoreStatus />
+
 		<!-- Section Description -->
 		<div class="section-description-full">
 			<p class="main-description">
-				Text extraction converts uploaded files, object attachments, and
-				captured communications into searchable and AI-processable content.
-				Choose from <strong>LLPhant</strong> (local PHP processing, best for
-				simple files) or <strong>Dolphin AI</strong> (ByteDance API, best for
-				complex documents, OCR, tables, and formulas). Extracted text is
-				split into chunks for embeddings and semantic search.
+				{{
+					t(
+						'openregister',
+						'Text extraction turns uploaded files, object attachments and captured communications into searchable text that AI features can process.',
+					)
+				}}
+				{{
+					t(
+						'openregister',
+						'Choose LLPhant (local PHP processing, best for simple files) or Dolphin AI (ByteDance API, best for complex documents, OCR, tables and formulas).',
+					)
+				}}
+				{{
+					t(
+						'openregister',
+						'Extracted text is split into chunks for embeddings and semantic search.',
+					)
+				}}
 			</p>
 			<p class="main-description info-note">
-				<strong>📝 Note:</strong> Text extraction is
-				<strong>required</strong> before LLM vectorization. The process flow
-				is: File/Object Upload → Text Extraction → Chunking → Embedding
-				Creation. Without text extraction enabled, content cannot be
-				vectorized for semantic search.
+				<strong>📝 {{ t('openregister', 'Note:') }}</strong>
+				{{
+					t(
+						'openregister',
+						'Text extraction is required before LLM vectorization: upload, text extraction, chunking, then embedding. Without it, content cannot be vectorized for semantic search.',
+					)
+				}}
 			</p>
 		</div>
 
 		<!-- Text Extraction Settings -->
 		<SettingsCard
-			:title="t('openregister', 'Text Extraction')"
+			:title="t('openregister', 'Text extraction')"
 			icon="📄"
 			:collapsible="true"
 			:defaultCollapsed="true">
 			<div class="settings-group compact">
 				<div class="setting-item">
-					<label for="extraction-scope">Extract Text From</label>
+					<label for="extraction-scope">{{
+						t('openregister', 'Extract text from')
+					}}</label>
 					<LabeledSelect
 						v-model="fileSettings.extractionScope"
 						inputId="extraction-scope"
-						:inputLabel="t('openregister', 'Extraction Scope')"
+						:inputLabel="t('openregister', 'Extraction scope')"
 						:options="extractionScopes"
 						@update:modelValue="saveSettings" />
 					<p class="setting-description">
-						Choose which files should have text extracted for search and
-						AI features.
+						{{
+							t(
+								'openregister',
+								'Choose which files should have text extracted for search and AI features.',
+							)
+						}}
 					</p>
 				</div>
 
 				<div class="setting-item">
-					<label for="text-extractor">Text Extractor</label>
+					<label for="text-extractor">{{
+						t('openregister', 'Text extractor')
+					}}</label>
 					<LabeledSelect
 						v-model="fileSettings.textExtractor"
 						inputId="text-extractor"
-						:inputLabel="t('openregister', 'Text Extraction Engine')"
+						:inputLabel="t('openregister', 'Text extraction engine')"
 						:disabled="fileSettings.extractionScope.id === 'none'"
 						:options="textExtractors"
 						withIcon
 						@update:modelValue="saveSettings" />
 					<p class="setting-description">
-						Choose the text extraction engine for processing documents.
+						{{
+							t(
+								'openregister',
+								'Choose the text extraction engine for processing documents.',
+							)
+						}}
 					</p>
 				</div>
 
@@ -116,8 +154,10 @@
 						<SettingsTextField
 							id="dolphin-endpoint"
 							v-model="fileSettings.dolphinApiEndpoint"
-							label="Dolphin API Endpoint"
-							hint="URL to your Dolphin API instance"
+							:label="t('openregister', 'Dolphin API endpoint')"
+							:hint="
+								t('openregister', 'URL of your Dolphin API instance')
+							"
 							placeholder="https://api.your-dolphin-instance.com"
 							@update:modelValue="saveSettings">
 							<template #icon>
@@ -128,8 +168,13 @@
 						<SettingsTextField
 							id="dolphin-key"
 							v-model="fileSettings.dolphinApiKey"
-							label="Dolphin API Key"
-							hint="Your Dolphin API authentication key"
+							:label="t('openregister', 'Dolphin API key')"
+							:hint="
+								t(
+									'openregister',
+									'Your Dolphin API authentication key',
+								)
+							"
 							type="password"
 							:placeholder="t('openregister', 'Enter your API key')"
 							@update:modelValue="saveSettings">
@@ -140,36 +185,46 @@
 
 						<NcButton variant="secondary" @click="testDolphinConnection">
 							<template #icon>
-								<ConnectionTestIcon :result="dolphinConnectionTested" />
+								<ConnectionTestIcon
+									:result="dolphinConnectionTested" />
 							</template>
-							Test Connection
+							{{ t('openregister', 'Test connection') }}
 						</NcButton>
 					</div>
 				</div>
 
 				<div class="setting-item">
-					<label for="extraction-mode">Extraction Mode</label>
+					<label for="extraction-mode">{{
+						t('openregister', 'Extraction mode')
+					}}</label>
 					<LabeledSelect
 						v-model="fileSettings.extractionMode"
 						inputId="extraction-mode"
-						:inputLabel="t('openregister', 'Extraction Mode')"
+						:inputLabel="t('openregister', 'Extraction mode')"
 						:disabled="fileSettings.extractionScope.id === 'none'"
 						:options="extractionModes"
 						@update:modelValue="saveSettings" />
 					<p class="setting-description">
-						Control when extraction happens relative to file upload.
+						{{
+							t(
+								'openregister',
+								'Control when extraction happens relative to file upload.',
+							)
+						}}
 					</p>
 				</div>
 			</div>
 
 			<!-- Processing Limits -->
 			<div class="processing-limits-section">
-				<h5>⚙️ Processing Limits</h5>
+				<h5>⚙️ {{ t('openregister', 'Processing limits') }}</h5>
 
 				<!-- First row: File size, chunking strategy, batch size -->
 				<div class="settings-group">
 					<div class="setting-item">
-						<label for="max-file-size">Maximum File Size (MB)</label>
+						<label for="max-file-size">{{
+							t('openregister', 'Text extraction ceiling (MB)')
+						}}</label>
 						<input
 							id="max-file-size"
 							v-model.number="fileSettings.maxFileSize"
@@ -178,30 +233,50 @@
 							max="500"
 							@change="saveSettings" />
 						<p class="setting-description">
-							Maximum file size for text extraction (1-500 MB)
+							{{
+								t(
+									'openregister',
+									'Files larger than this are not opened for text extraction (1-500 MB); they stay findable by name and metadata',
+								)
+							}}
 						</p>
 					</div>
 
 					<div class="setting-item">
-						<label for="chunking-strategy">Chunking Strategy</label>
+						<label for="chunking-strategy">{{
+							t('openregister', 'Chunking strategy')
+						}}</label>
 						<select
 							id="chunking-strategy"
 							v-model="fileSettings.chunkingStrategy"
 							@change="saveSettings">
 							<option value="RECURSIVE_CHARACTER">
-								Recursive Character Split
+								{{ t('openregister', 'Recursive character split') }}
 							</option>
-							<option value="CHARACTER">Character Split</option>
-							<option value="TOKEN">Token Split</option>
-							<option value="SENTENCE">Sentence Split</option>
+							<option value="CHARACTER">
+								{{ t('openregister', 'Character split') }}
+							</option>
+							<option value="TOKEN">
+								{{ t('openregister', 'Token split') }}
+							</option>
+							<option value="SENTENCE">
+								{{ t('openregister', 'Sentence split') }}
+							</option>
 						</select>
 						<p class="setting-description">
-							How to split text into chunks for processing
+							{{
+								t(
+									'openregister',
+									'How to split text into chunks for processing',
+								)
+							}}
 						</p>
 					</div>
 
 					<div class="setting-item">
-						<label for="batch-size">Batch Processing Size</label>
+						<label for="batch-size">{{
+							t('openregister', 'Batch processing size')
+						}}</label>
 						<input
 							id="batch-size"
 							v-model.number="fileSettings.batchSize"
@@ -210,7 +285,12 @@
 							max="100"
 							@change="saveSettings" />
 						<p class="setting-description">
-							Number of files to process in parallel background jobs
+							{{
+								t(
+									'openregister',
+									'Number of files to process in parallel background jobs',
+								)
+							}}
 						</p>
 					</div>
 				</div>
@@ -218,7 +298,9 @@
 				<!-- Second row: Chunk size and overlap -->
 				<div class="settings-group" style="margin-top: 16px">
 					<div class="setting-item">
-						<label for="chunk-size">Chunk Size (characters)</label>
+						<label for="chunk-size">{{
+							t('openregister', 'Chunk size (characters)')
+						}}</label>
 						<input
 							id="chunk-size"
 							v-model.number="fileSettings.chunkSize"
@@ -227,13 +309,19 @@
 							max="10000"
 							@change="saveSettings" />
 						<p class="setting-description">
-							Size of text chunks for processing and embeddings
-							(100-10000 characters)
+							{{
+								t(
+									'openregister',
+									'Size of text chunks for processing and embeddings (100-10000 characters)',
+								)
+							}}
 						</p>
 					</div>
 
 					<div class="setting-item">
-						<label for="chunk-overlap">Chunk Overlap (characters)</label>
+						<label for="chunk-overlap">{{
+							t('openregister', 'Chunk overlap (characters)')
+						}}</label>
 						<input
 							id="chunk-overlap"
 							v-model.number="fileSettings.chunkOverlap"
@@ -242,21 +330,30 @@
 							max="1000"
 							@change="saveSettings" />
 						<p class="setting-description">
-							Overlap between consecutive chunks to maintain context
-							(0-1000 characters)
+							{{
+								t(
+									'openregister',
+									'Overlap between consecutive chunks to maintain context (0-1000 characters)',
+								)
+							}}
 						</p>
 					</div>
 
 					<div class="setting-item">
-						<label>Search Integration</label>
+						<label>{{ t('openregister', 'Search integration') }}</label>
 						<NcCheckboxRadioSwitch
 							v-model="fileSettings.includeInSearch"
 							type="switch"
 							@update:modelValue="saveSettings">
-							Include in Search Results
+							{{ t('openregister', 'Include in search results') }}
 						</NcCheckboxRadioSwitch>
 						<p class="setting-description">
-							Files appear in Nextcloud's global search
+							{{
+								t(
+									'openregister',
+									"Files appear in Nextcloud's global search",
+								)
+							}}
 						</p>
 					</div>
 				</div>
@@ -265,23 +362,28 @@
 
 		<!-- Object Text Extraction Settings -->
 		<SettingsCard
-			:title="t('openregister', 'Object Text Extraction')"
+			:title="t('openregister', 'Object text extraction')"
 			icon="📦"
 			:collapsible="true"
 			:defaultCollapsed="true">
 			<div class="settings-group compact">
 				<div class="setting-item">
-					<label for="object-extraction-mode">Extraction Mode</label>
+					<label for="object-extraction-mode">{{
+						t('openregister', 'Extraction mode')
+					}}</label>
 					<LabeledSelect
 						v-model="objectSettings.extractionMode"
 						inputId="object-extraction-mode"
-						:inputLabel="t('openregister', 'Object Extraction Mode')"
+						:inputLabel="t('openregister', 'Object extraction mode')"
 						:options="extractionModes"
 						@update:modelValue="saveObjectSettings" />
 					<p class="setting-description">
-						Control when text extraction happens for OpenRegister
-						objects. Objects contain structured data that is converted to
-						searchable text chunks.
+						{{
+							t(
+								'openregister',
+								'Control when text extraction happens for OpenRegister objects. Objects contain structured data that is converted to searchable text chunks.',
+							)
+						}}
 					</p>
 				</div>
 			</div>
@@ -289,7 +391,7 @@
 
 		<!-- Entity Recognition Settings -->
 		<SettingsCard
-			:title="t('openregister', 'Entity Recognition')"
+			:title="t('openregister', 'Entity recognition')"
 			icon="🔍"
 			:collapsible="true"
 			:defaultCollapsed="true">
@@ -300,30 +402,73 @@
 						v-model="fileSettings.entityRecognitionEnabled"
 						type="switch"
 						@update:modelValue="saveSettings">
-						Enable Entity Recognition
+						{{ t('openregister', 'Enable entity recognition') }}
 					</NcCheckboxRadioSwitch>
 					<p class="setting-description">
-						Detect personal data (names, emails, phone numbers, IBAN,
-						BSN) in extracted text for GDPR compliance.
+						{{
+							t(
+								'openregister',
+								'Detect personal data (names, emails, phone numbers, IBAN, BSN) in extracted text for GDPR compliance.',
+							)
+						}}
 					</p>
+				</div>
+
+				<!-- Review gate: anonymised output waits for a person's check -->
+				<div class="setting-item">
+					<NcCheckboxRadioSwitch
+						:modelValue="fileSettings.requireReview === true"
+						:disabled="fileSettings.requireReview === null"
+						type="switch"
+						data-testid="require-review-switch"
+						@update:modelValue="setRequireReview">
+						{{
+							t(
+								'openregister',
+								'Require a review before anonymised output is written',
+							)
+						}}
+					</NcCheckboxRadioSwitch>
+					<p class="setting-description" data-testid="require-review-note">
+						{{
+							t(
+								'openregister',
+								'When on, an anonymised copy is only made once every detection is decided and the document is marked as checked. Unattended pipelines, such as the Woo pipeline of OpenCatalogi, then wait for officers to decide.',
+							)
+						}}
+					</p>
+				</div>
+
+				<!-- Mask form per detected type (REQ-PIS-010) -->
+				<div class="setting-item">
+					<label>{{ t('openregister', 'Mask form per type') }}</label>
+					<MaskFormSettings
+						:value="fileSettings.maskForms"
+						:disabled="fileSettings.maskForms === null"
+						@change="setMaskForms" />
 				</div>
 
 				<!-- Method Selector -->
 				<div
 					v-if="fileSettings.entityRecognitionEnabled"
 					class="setting-item">
-					<label for="entity-recognition-method">Detection Method</label>
+					<label for="entity-recognition-method">{{
+						t('openregister', 'Detection method')
+					}}</label>
 					<LabeledSelect
 						v-model="fileSettings.entityRecognitionMethod"
 						inputId="entity-recognition-method"
-						:inputLabel="t('openregister', 'Entity Recognition Method')"
+						:inputLabel="t('openregister', 'Entity recognition method')"
 						:options="entityRecognitionMethods"
 						withIcon
 						@update:modelValue="saveSettings" />
 					<p class="setting-description">
-						Choose how entities are detected. Regex is fast and local;
-						external services provide better accuracy for names and
-						context.
+						{{
+							t(
+								'openregister',
+								'Choose how entities are detected. Regex is fast and local; external services provide better accuracy for names and context.',
+							)
+						}}
 					</p>
 				</div>
 
@@ -331,17 +476,26 @@
 				<div
 					v-if="fileSettings.entityRecognitionEnabled"
 					class="setting-item">
-					<label for="entity-pattern-sets">{{ t('openregister', 'Country-specific identifiers') }}</label>
+					<label for="entity-pattern-sets">{{
+						t('openregister', 'Country-specific identifiers')
+					}}</label>
 					<LabeledSelect
 						:modelValue="selectedPatternSets"
 						inputId="entity-pattern-sets"
-						:inputLabel="t('openregister', 'Country-specific identifiers')"
+						:inputLabel="
+							t('openregister', 'Country-specific identifiers')
+						"
 						:options="entityPatternSetOptions"
 						:multiple="true"
 						:closeOnSelect="false"
 						@update:modelValue="savePatternSets" />
 					<p class="setting-description">
-						{{ t('openregister', 'Detected with every detection method. The default follows the server\'s default phone region.') }}
+						{{
+							t(
+								'openregister',
+								"Detected with every detection method. The default follows the server's default phone region.",
+							)
+						}}
 					</p>
 				</div>
 
@@ -402,6 +556,7 @@
 									backend.available && backend.latencyMs !== null
 								"
 								class="backend-latency">
+								<!-- eslint-disable-next-line vue/no-bare-strings-in-template -- the SI unit symbol, not prose -->
 								{{ backend.latencyMs }} ms
 							</span>
 							<span
@@ -439,7 +594,9 @@
 								<template #icon>
 									<ConnectionTestIcon
 										:result="backendTestResults[backend.name]"
-										:testing="testingBackendMethod === backend.name"
+										:testing="
+											testingBackendMethod === backend.name
+										"
 										testingFirst />
 								</template>
 								{{ t('openregister', 'Test connection') }}
@@ -450,6 +607,139 @@
 						v-if="openAnonymiserHint"
 						:hint="openAnonymiserHint"
 						:installLink="openAnonymiserInstallLink" />
+
+					<!-- What each backend is measured to find, and does with the text (anonymisation-discloses-itself) -->
+					<div
+						v-for="row in disclosureRows"
+						:key="'disclosure-' + row.name"
+						class="backend-disclosure"
+						:data-testid="'backend-disclosure-' + row.name">
+						<h4 class="backend-disclosure-title">
+							{{ row.label }}
+						</h4>
+						<template v-if="row.accuracy.state === 'measured'">
+							<p class="setting-description">
+								{{
+									t(
+										'openregister',
+										'Measured on {corpus} version {version} with {detector}, {date}',
+										{
+											corpus: row.accuracy.corpus,
+											version: row.accuracy.corpusVersion,
+											detector: row.accuracy.detector,
+											date: row.accuracy.measuredAt,
+										},
+									)
+								}}
+							</p>
+							<table class="backend-accuracy">
+								<thead>
+									<tr>
+										<th scope="col">
+											{{ t('openregister', 'Entity type') }}
+										</th>
+										<th scope="col">
+											{{ t('openregister', 'Precision') }}
+										</th>
+										<th scope="col">
+											{{ t('openregister', 'Recall') }}
+										</th>
+										<th scope="col">
+											{{ t('openregister', 'Examples') }}
+										</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr
+										v-for="figure in row.accuracy.types"
+										:key="figure.type">
+										<td>{{ figure.type }}</td>
+										<td>{{ figure.precision }}</td>
+										<td>{{ figure.recall }}</td>
+										<td>{{ figure.support }}</td>
+									</tr>
+								</tbody>
+							</table>
+						</template>
+						<p
+							v-else
+							class="setting-description"
+							:data-testid="'not-measured-' + row.name">
+							{{
+								t('openregister', '{detector} is not measured.', {
+									detector: row.accuracy.detector,
+								})
+							}}
+						</p>
+
+						<div class="backend-statement">
+							<label :for="'training-use-' + row.name">{{
+								t('openregister', 'Training use')
+							}}</label>
+							<select
+								:id="'training-use-' + row.name"
+								:value="statementDraft(row).trainingUse"
+								:disabled="!row.editable"
+								@change="
+									setStatementDraft(
+										row,
+										'trainingUse',
+										$event.target.value,
+									)
+								">
+								<option
+									v-for="use in trainingUses"
+									:key="use"
+									:value="use">
+									{{ trainingUseLabel(use) }}
+								</option>
+							</select>
+							<label :for="'retention-' + row.name">{{
+								t('openregister', 'Retention')
+							}}</label>
+							<input
+								:id="'retention-' + row.name"
+								type="text"
+								:value="statementDraft(row).retention"
+								:disabled="!row.editable"
+								:aria-describedby="'retention-hint-' + row.name"
+								@input="
+									setStatementDraft(
+										row,
+										'retention',
+										$event.target.value,
+									)
+								" />
+							<NcButton
+								v-if="row.editable"
+								variant="secondary"
+								:disabled="savingStatement === row.name"
+								@click="saveStatement(row)">
+								{{ t('openregister', 'Save statement') }}
+							</NcButton>
+						</div>
+						<p
+							:id="'retention-hint-' + row.name"
+							class="setting-description">
+							{{
+								row.editable
+									? t(
+											'openregister',
+											'Retention is none, unknown or an ISO 8601 duration such as P30D.',
+										)
+									: t(
+											'openregister',
+											'Stated by the product: the text is not used for training and not kept.',
+										)
+							}}
+						</p>
+						<p
+							v-if="statementErrors[row.name]"
+							class="backend-statement-error"
+							role="alert">
+							{{ statementErrors[row.name] }}
+						</p>
+					</div>
 				</div>
 
 				<!-- Presidio API Configuration -->
@@ -462,8 +752,13 @@
 						<SettingsTextField
 							id="presidio-endpoint"
 							v-model="fileSettings.presidioApiEndpoint"
-							label="Presidio API Endpoint"
-							hint="URL to your Presidio Analyzer instance"
+							:label="t('openregister', 'Presidio API endpoint')"
+							:hint="
+								t(
+									'openregister',
+									'URL of your Presidio Analyzer instance',
+								)
+							"
 							placeholder="http://openregister-presidio-analyzer:3000"
 							@update:modelValue="saveSettings">
 							<template #icon>
@@ -479,7 +774,7 @@
 									:result="presidioConnectionTested"
 									:testing="testingPresidio" />
 							</template>
-							Test Connection
+							{{ t('openregister', 'Test connection') }}
 						</NcButton>
 					</div>
 				</div>
@@ -518,7 +813,7 @@
 								{{
 									t(
 										'openregister',
-										'Calls the installed OpenAnonymiser ExApp directly through AppAPI — no endpoint needed.',
+										'Calls the installed OpenAnonymiser ExApp directly through AppAPI, no endpoint needed.',
 									)
 								}}
 							</p>
@@ -533,7 +828,9 @@
 								<template #icon>
 									<ConnectionTestIcon
 										:result="backendTestResults.openanonymiser"
-										:testing="testingBackendMethod === 'openanonymiser'"
+										:testing="
+											testingBackendMethod === 'openanonymiser'
+										"
 										testingFirst />
 								</template>
 								{{ t('openregister', 'Test connection') }}
@@ -561,7 +858,9 @@
 							<SettingsTextField
 								id="openanonymiser-endpoint"
 								v-model="fileSettings.openAnonymiserApiEndpoint"
-								:label="t('openregister', 'OpenAnonymiser API endpoint')"
+								:label="
+									t('openregister', 'OpenAnonymiser API endpoint')
+								"
 								:hint="
 									t(
 										'openregister',
@@ -578,7 +877,9 @@
 							<SettingsTextField
 								id="openanonymiser-username"
 								v-model="fileSettings.openAnonymiserUsername"
-								:label="t('openregister', 'OpenAnonymiser user name')"
+								:label="
+									t('openregister', 'OpenAnonymiser user name')
+								"
 								:hint="
 									t(
 										'openregister',
@@ -605,7 +906,9 @@
 										? t('openregister', 'A password is stored')
 										: ''
 								"
-								@update:modelValue="openAnonymiserPasswordChanged = true"
+								@update:modelValue="
+									openAnonymiserPasswordChanged = true
+								"
 								@blur="saveOpenAnonymiserPassword">
 								<template #icon>
 									<KeyIcon :size="20" />
@@ -641,7 +944,7 @@
 
 		<!-- Supported File Types -->
 		<SettingsCard
-			:title="t('openregister', 'Supported File Types')"
+			:title="t('openregister', 'Supported file types')"
 			icon="📎"
 			:collapsible="true"
 			:defaultCollapsed="true">
@@ -651,10 +954,19 @@
 				class="compatibility-note info-note">
 				<InformationIcon :size="20" />
 				<div>
-					<strong>LLPhant Extraction:</strong> Supports most document
-					formats including PDF, DOCX, XLSX, TXT, MD, HTML, JSON, XML, and
-					CSV. <br /><strong>Note:</strong> Image files (JPG, PNG, GIF,
-					WebP) require Dolphin AI for OCR text extraction.
+					{{
+						t(
+							'openregister',
+							'LLPhant supports most document formats, including PDF, DOCX, XLSX, TXT, MD, HTML, JSON, XML and CSV.',
+						)
+					}}
+					<br /><strong>{{ t('openregister', 'Note:') }}</strong>
+					{{
+						t(
+							'openregister',
+							'Image files (JPG, PNG, GIF, WebP) need Dolphin AI for OCR text extraction.',
+						)
+					}}
 				</div>
 			</div>
 			<div
@@ -662,10 +974,18 @@
 				class="compatibility-note success-note">
 				<CheckIcon :size="20" />
 				<div>
-					<strong>Dolphin AI:</strong> Supports all file types with
-					advanced parsing for tables, formulas, and complex layouts.
-					<strong>Includes OCR for scanned documents and images</strong>
-					(JPG, PNG, GIF, WebP).
+					{{
+						t(
+							'openregister',
+							'Dolphin AI supports all file types, with advanced parsing for tables, formulas and complex layouts.',
+						)
+					}}
+					<strong>{{
+						t(
+							'openregister',
+							'It includes OCR for scanned documents and images (JPG, PNG, GIF, WebP).',
+						)
+					}}</strong>
 				</div>
 			</div>
 
@@ -700,7 +1020,9 @@
 								"
 								class="support-indicator ocr"
 								:title="t('openregister', 'Dolphin OCR enabled')">
+								<!-- eslint-disable vue/no-bare-strings-in-template -- an acronym, the same in every language -->
 								📷 OCR
+								<!-- eslint-enable vue/no-bare-strings-in-template -->
 							</span>
 						</span>
 					</NcCheckboxRadioSwitch>
@@ -710,55 +1032,63 @@
 
 		<!-- Extraction Statistics -->
 		<div class="stats-section">
-			<h3 class="stats-title">📊 Extraction Statistics</h3>
+			<h3 class="stats-title">
+				📊 {{ t('openregister', 'Extraction statistics') }}
+			</h3>
 			<div class="stats-grid stats-grid-8">
 				<div class="stat-card">
 					<div class="stat-value">
 						{{ extractionStats.totalFiles || 0 }}
 					</div>
-					<div class="stat-label">Total Files</div>
+					<div class="stat-label">
+						{{ t('openregister', 'Total files') }}
+					</div>
 				</div>
 				<div class="stat-card">
 					<div class="stat-value">
 						{{ extractionStats.untrackedFiles || 0 }}
 					</div>
-					<div class="stat-label">Untracked</div>
+					<div class="stat-label">
+						{{ t('openregister', 'Untracked') }}
+					</div>
 				</div>
 				<div class="stat-card">
 					<div class="stat-value">
 						{{ extractionStats.pendingFiles || 0 }}
 					</div>
-					<div class="stat-label">Pending</div>
+					<div class="stat-label">{{ t('openregister', 'Pending') }}</div>
 				</div>
 				<div class="stat-card highlight success">
 					<div class="stat-value">
 						{{ extractionStats.processedFiles || 0 }}
 					</div>
-					<div class="stat-label">Processed</div>
+					<div class="stat-label">
+						{{ t('openregister', 'Processed') }}
+					</div>
 				</div>
 				<div class="stat-card highlight error">
 					<div class="stat-value">
 						{{ extractionStats.failedFiles || 0 }}
 					</div>
-					<div class="stat-label">Failed</div>
+					<div class="stat-label">{{ t('openregister', 'Failed') }}</div>
 				</div>
 				<div class="stat-card highlight">
 					<div class="stat-value">
 						{{ extractionStats.totalChunks || 0 }}
 					</div>
-					<div class="stat-label">Chunks</div>
+					<div class="stat-label">{{ t('openregister', 'Chunks') }}</div>
 				</div>
 				<div class="stat-card info">
 					<div class="stat-value">
 						{{ extractionStats.totalObjects || 0 }}
 					</div>
-					<div class="stat-label">Objects</div>
+					<div class="stat-label">{{ t('openregister', 'Objects') }}</div>
 				</div>
 				<div class="stat-card info">
 					<div class="stat-value">
 						{{ extractionStats.totalEntities || 0 }}
 					</div>
-					<div class="stat-label">Entities</div>
+					<div class="stat-label">{{ t('openregister', 'Entities') }}</div>
 				</div>
 			</div>
 		</div>
@@ -793,12 +1123,136 @@ import SettingsCard from '../../../components/shared/SettingsCard.vue'
 import SettingsSection from '../../../components/shared/SettingsSection.vue'
 import AnonymisationPipelineList from './AnonymisationPipelineList.vue'
 import ConnectionTestIcon from './ConnectionTestIcon.vue'
+import DocumentStoreStatus from './DocumentStoreStatus.vue'
 import LabeledSelect from './LabeledSelect.vue'
+import MalwareScanStatus from './MalwareScanStatus.vue'
+import MaskFormSettings from './MaskFormSettings.vue'
 import OpenAnonymiserHint from './OpenAnonymiserHint.vue'
 import SettingsTextField from './SettingsTextField.vue'
 import { freshState } from '../../../services/initialState.js'
 import { useSettingsStore } from '../../../store/settings.js'
+import {
+	disclosureRows,
+	isRetention,
+	statementsPayload,
+	TRAINING_USES,
+} from './anonymisationDisclosure.js'
 import { saveMessageMethods } from './saveMessage.js'
+
+// The index of the extraction mode used when the stored one is unknown.
+const DEFAULT_EXTRACTION_MODE_INDEX = 1
+
+/**
+ * Resolve the stored extraction mode (an id or an object) to a selectable mode.
+ *
+ * @param {object|null} settings The object settings from the store.
+ * @param {Array} modes The selectable extraction modes.
+ * @return {object|null} The mode to select, or null when none is stored.
+ */
+function resolveExtractionMode(settings, modes) {
+	const stored = settings?.objectExtractionMode
+	if (!stored) {
+		return null
+	}
+	const modeId = typeof stored === 'string' ? stored : stored.id
+	return modes.find((m) => m.id === modeId) || modes[DEFAULT_EXTRACTION_MODE_INDEX]
+}
+
+/**
+ * Copy the stored file settings into the form state.
+ *
+ * @param {object} vm The component.
+ * @param {object} settings The stored file settings.
+ */
+function applyFileSettings(vm, settings) {
+	applySelectedOptions(vm, settings)
+	applyPlainSettings(vm.fileSettings, settings)
+	applyEnabledFileTypes(vm.fileTypes, settings)
+	applyPatternSets(vm.fileSettings, settings)
+	applyRequireReview(vm.fileSettings, settings)
+}
+
+/**
+ * The password to send: only when it was typed, so a save keeps the stored one otherwise.
+ *
+ * @param {object} vm The component.
+ * @return {object} The password field, or an empty object.
+ */
+function passwordField(vm) {
+	return vm.openAnonymiserPasswordChanged
+		? { openAnonymiserPassword: vm.openAnonymiserPassword }
+		: {}
+}
+
+/**
+ * The error shown under a disclosure row whose retention is not valid.
+ *
+ * @return {string} The translated error.
+ */
+function retentionError() {
+	return t(
+		'openregister',
+		'Retention is none, unknown or an ISO 8601 duration such as P30D.',
+	)
+}
+
+/**
+ * The error shown under a disclosure row that could not be saved.
+ *
+ * @return {string} The translated error.
+ */
+function saveError() {
+	return t('openregister', 'The statement could not be saved.')
+}
+
+/**
+ * Say how a connection test went.
+ *
+ * @param {string} service The service name shown in the message.
+ * @param {object} response The store's test response.
+ * @return {{message: string, type: string}} The message and its type.
+ */
+function connectionOutcome(service, response) {
+	return response.success
+		? { message: `${service} connection successful!`, type: 'success' }
+		: { message: `Connection failed: ${response.error}`, type: 'error' }
+}
+
+/**
+ * Say how a backend probe went.
+ *
+ * @param {object|null} probe The probe result.
+ * @return {{message: string, type: string}} The message and its type.
+ */
+function probeOutcome(probe) {
+	if (probe && probe.reachable) {
+		return {
+			message: t('openregister', 'Connection successful'),
+			type: 'success',
+		}
+	}
+	return {
+		message: t('openregister', 'Connection failed: {error}', {
+			error: probe?.error || 'unknown',
+		}),
+		type: 'error',
+	}
+}
+
+/**
+ * Build the feedback for a bulk file action.
+ *
+ * @param {string} text The text when nothing failed.
+ * @param {number} failed How many items failed.
+ * @param {string} failedSuffix What follows the failed count.
+ * @return {{message: string, type: string}} The message and its type.
+ */
+function bulkActionFeedback(text, failed, failedSuffix) {
+	return {
+		message: failed > 0 ? `${text}, ${failed} ${failedSuffix}` : text,
+		type: failed > 0 ? 'error' : 'success',
+	}
+}
 
 /**
  * File configuration settings component for managing file upload and text extraction.
@@ -848,17 +1302,52 @@ const PATTERN_SET_LABELS = {
 }
 
 // The select fields of the file settings: the option list each picks from,
-// and the option it falls back to when the stored id is not in the list.
+// the option it falls back to when the stored id is not in the list, and
+// whether such an id is kept for the backend state to resolve. The recognition
+// method keeps it: a never-chosen `auto` (or a method no longer offered) is
+// resolved by resolveRecognitionMethod once the backend state is read, to the
+// detected ExApp when there is one. Falling back to Regex here hid that.
 const SELECT_SETTINGS = [
-	['extractionScope', 'extractionScopes', 3],
-	['textExtractor', 'textExtractors', 0],
-	['extractionMode', 'extractionModes', 0],
-	['entityRecognitionMethod', 'entityRecognitionMethods', 0],
+	['extractionScope', 'extractionScopes', 3, false],
+	['textExtractor', 'textExtractors', 0, false],
+	['extractionMode', 'extractionModes', 0, false],
+	['entityRecognitionMethod', 'entityRecognitionMethods', 0, true],
 ]
+
+// Bytes per MB: the ceiling is stored in bytes and shown in MB.
+const MEBIBYTE = 1048576
+
+/**
+ * The text extraction ceiling in MB, from the stored `textExtraction.maxBytes`,
+ * else the legacy `maxFileSizeMB`, else 100.
+ *
+ * @param {object} settings The stored file settings.
+ * @return {number} The ceiling in MB
+ * @spec openspec/specs/file-actions/spec.md
+ */
+function ceilingMegabytes(settings) {
+	const maxBytes = Number(settings?.textExtraction?.maxBytes)
+	if (maxBytes > 0) {
+		return Math.round((maxBytes / MEBIBYTE) * 100) / 100
+	}
+	const legacy = Number(settings?.maxFileSizeMB)
+	return legacy > 0 ? legacy : 100
+}
+
+/**
+ * The text extraction settings to save: the ceiling in bytes.
+ *
+ * @param {number} megabytes The ceiling the form holds, in MB; anything but a positive number saves 100.
+ * @return {object} The `textExtraction` settings
+ * @spec openspec/specs/file-actions/spec.md
+ */
+function ceilingField(megabytes) {
+	const value = Number(megabytes)
+	return { maxBytes: Math.round((value > 0 ? value : 100) * MEBIBYTE) }
+}
 
 // The plain file settings and the value each takes when the stored one is empty.
 const PLAIN_SETTING_DEFAULTS = [
-	['maxFileSize', 100],
 	['chunkSize', 1000],
 	['chunkOverlap', 200],
 	['chunkingStrategy', 'RECURSIVE_CHARACTER'],
@@ -880,8 +1369,18 @@ const PLAIN_SETTING_DEFAULTS = [
  * @return {object|undefined} The option, if the list has it.
  */
 function optionFor(options, value) {
-	const id = typeof value === 'string' ? value : value.id
+	const id = storedId(value)
 	return options.find((option) => option.id === id)
+}
+
+/**
+ * The id a stored select value carries: the value itself, or its `id`.
+ *
+ * @param {string|object} value The stored value.
+ * @return {string|undefined} The id.
+ */
+function storedId(value) {
+	return typeof value === 'string' ? value : value.id
 }
 
 /**
@@ -892,11 +1391,19 @@ function optionFor(options, value) {
  * @return {void}
  */
 function applySelectedOptions(vm, settings) {
-	for (const [field, list, fallback] of SELECT_SETTINGS) {
-		if (settings[field]) {
-			vm.fileSettings[field] =
-				optionFor(vm[list], settings[field]) || vm[list][fallback]
+	for (const [field, list, fallback, keepUnknown] of SELECT_SETTINGS) {
+		const value = settings[field]
+		if (!value) {
+			continue
 		}
+		// An unlisted value shows as the fallback; where unknown ids are kept,
+		// still carrying the stored id until resolved.
+		const fallbackOption = vm[list][fallback]
+		vm.fileSettings[field] =
+			optionFor(vm[list], value)
+			|| (keepUnknown
+				? { ...fallbackOption, id: storedId(value) }
+				: fallbackOption)
 	}
 }
 
@@ -913,8 +1420,66 @@ function applyPlainSettings(fileSettings, settings) {
 	for (const [field, fallback] of PLAIN_SETTING_DEFAULTS) {
 		fileSettings[field] = settings[field] || fallback
 	}
+	fileSettings.maxFileSize = ceilingMegabytes(settings)
 	fileSettings.openAnonymiserPasswordSet =
 		settings.openAnonymiserPasswordSet === true
+}
+
+/**
+ * Take over whether anonymised output waits for a person's check.
+ *
+ * @param {object} fileSettings The form's settings.
+ * @param {object} settings The stored file settings.
+ * @return {void}
+ */
+function applyRequireReview(fileSettings, settings) {
+	const anonymisation = settings.anonymisation
+	if (isObject(anonymisation)) {
+		fileSettings.requireReview = anonymisation.requireReview === true
+		const maskForms = anonymisation.maskForms
+		fileSettings.maskForms =
+			isObject(maskForms) && !Array.isArray(maskForms) ? maskForms : {}
+	}
+}
+
+/**
+ * Whether a value is a non-null object (arrays included).
+ *
+ * @param {unknown} value The value.
+ * @return {boolean}
+ */
+function isObject(value) {
+	return Boolean(value) && typeof value === 'object'
+}
+
+/**
+ * The review setting to save: only once the stored one was loaded, so a save
+ * before the load cannot switch the gate off. The mask forms go along only
+ * once someone changed them; a save without them keeps the stored ones.
+ *
+ * @param {object} settings The form state
+ * @param {boolean} sendMaskForms Whether the mask forms were changed on screen
+ * @return {object} The settings
+ */
+function anonymisationFields(settings, sendMaskForms = false) {
+	const anonymisation = {}
+	if (typeof settings.requireReview === 'boolean') {
+		anonymisation.requireReview = settings.requireReview
+	}
+	if (sendMaskForms && isObject(settings.maskForms)) {
+		anonymisation.maskForms = settings.maskForms
+	}
+	return anonymisationPatch(anonymisation)
+}
+
+/**
+ * The anonymisation part of a save: left out when there is nothing to send.
+ *
+ * @param {object} anonymisation The anonymisation fields to send
+ * @return {object} `{ anonymisation }`, or nothing
+ */
+function anonymisationPatch(anonymisation) {
+	return Object.keys(anonymisation).length > 0 ? { anonymisation } : {}
 }
 
 /**
@@ -973,7 +1538,7 @@ function extractionFields(settings) {
 		textExtractor: settings.textExtractor?.id || 'llphant',
 		extractionMode: settings.extractionMode?.id || 'background',
 		includeInSearch: settings.includeInSearch,
-		maxFileSize: settings.maxFileSize,
+		textExtraction: ceilingField(settings.maxFileSize),
 		chunkSize: settings.chunkSize,
 		chunkOverlap: settings.chunkOverlap,
 		chunkingStrategy: settings.chunkingStrategy,
@@ -1086,14 +1651,19 @@ function toFileType(row) {
  * The state every instance of this component starts from.
  */
 const INITIAL_STATE = {
+	// Whether the mask forms were changed on screen; only then does a save send them.
+	maskFormsChanged: false,
 	fileSettings: {
 		extractionScope: {
 			id: 'objects',
-			label: 'Files Attached to Objects',
+			label: t('openregister', 'Files attached to objects'),
 		},
 
 		textExtractor: { id: 'llphant', label: 'LLPhant' },
-		extractionMode: { id: 'background', label: 'Background Job' },
+		extractionMode: {
+			id: 'background',
+			label: t('openregister', 'Background job'),
+		},
 		includeInSearch: true,
 		maxFileSize: 100,
 		chunkSize: 1000,
@@ -1113,6 +1683,10 @@ const INITIAL_STATE = {
 		openAnonymiserPasswordSet: false,
 		// Enabled jurisdiction pattern set codes; null until loaded.
 		entityPatternSets: null,
+		// null until the stored setting is loaded; see anonymisationFields().
+		requireReview: null,
+		// The mask form per detected type; null until loaded, like requireReview.
+		maskForms: null,
 	},
 
 	// A newly typed OpenAnonymiser password, sent once and then cleared.
@@ -1121,6 +1695,10 @@ const INITIAL_STATE = {
 
 	// Resolved backend state from GET /api/admin/anonymisation/backend-state.
 	backendState: null,
+	// Unsaved training-use and retention edits per backend (anonymisation-discloses-itself).
+	statementDrafts: {},
+	statementErrors: {},
+	savingStatement: null,
 	// Last probe error code for the openanonymiser backend (drives the install hint).
 	openAnonymiserError: null,
 	// Method name currently being probed via the test-connection endpoint.
@@ -1128,7 +1706,10 @@ const INITIAL_STATE = {
 	// Persistent per-backend test outcomes: { [method]: 'success' | 'error' }.
 	backendTestResults: {},
 	objectSettings: {
-		extractionMode: { id: 'background', label: 'Background Job' },
+		extractionMode: {
+			id: 'background',
+			label: t('openregister', 'Background job'),
+		},
 	},
 
 	fileTypes: FILE_TYPE_ROWS.map(toFileType),
@@ -1153,50 +1734,61 @@ const INITIAL_STATE = {
 	extractionScopes: [
 		{
 			id: 'none',
-			label: 'None (Disabled)',
-			description: 'Do not extract text automatically',
+			label: t('openregister', 'None (disabled)'),
+			description: t('openregister', 'Do not extract text automatically'),
 		},
 		{
 			id: 'all',
-			label: 'All Files',
-			description: 'Extract text from all uploaded files in Nextcloud',
+			label: t('openregister', 'All files'),
+			description: t(
+				'openregister',
+				'Extract text from every file uploaded to Nextcloud',
+			),
 		},
 		{
 			id: 'folders',
-			label: 'Files in Specific Folders',
-			description: 'Extract text from files in designated folders only',
+			label: t('openregister', 'Files in specific folders'),
+			description: t(
+				'openregister',
+				'Extract text only from files in chosen folders',
+			),
 		},
 		{
 			id: 'objects',
-			label: 'Files Attached to Objects',
-			description:
-				'Extract text only from files attached to OpenRegister objects (recommended)',
+			label: t('openregister', 'Files attached to objects'),
+			description: t(
+				'openregister',
+				'Extract text only from files attached to objects (recommended)',
+			),
 		},
 	],
 
 	extractionModes: [
 		{
 			id: 'immediate',
-			label: 'Immediate',
-			description:
-				'Process during upload - direct link between file upload and parsing logic',
+			label: t('openregister', 'Immediate'),
+			description: t('openregister', 'Extract while the file is uploaded'),
 		},
 		{
 			id: 'background',
-			label: 'Background Job',
-			description:
-				'Delayed extraction action on the job stack - process files asynchronously after upload',
+			label: t('openregister', 'Background job'),
+			description: t(
+				'openregister',
+				'Extract shortly after upload, in a background job',
+			),
 		},
 		{
 			id: 'cron',
-			label: 'Cron Job',
-			description:
-				'Repeating action handling files - periodic batch processing via scheduled jobs',
+			label: t('openregister', 'Cron job'),
+			description: t('openregister', 'Extract in batches on a schedule'),
 		},
 		{
 			id: 'manual',
-			label: 'Manual Only',
-			description: 'Only extract when manually triggered via Actions menu',
+			label: t('openregister', 'Manual only'),
+			description: t(
+				'openregister',
+				'Extract only when started from the Actions menu',
+			),
 		},
 	],
 
@@ -1226,29 +1818,37 @@ const INITIAL_STATE = {
 			id: 'regex',
 			label: 'Regex',
 			icon: '🔤',
-			description:
-				'Local pattern matching - Fast, privacy-friendly, detects emails, phones, IBANs',
+			description: t(
+				'openregister',
+				'Local pattern matching. Fast and private, finds email addresses, phone numbers and IBANs',
+			),
 		},
 		{
 			id: 'presidio',
 			label: 'Presidio',
 			icon: '🛡️',
-			description:
-				'Microsoft Presidio - Accurate NER for names, organizations, locations (English)',
+			description: t(
+				'openregister',
+				'Microsoft Presidio. Accurate for names, organisations and places in English text',
+			),
 		},
 		{
 			id: 'openanonymiser',
 			label: 'OpenAnonymiser',
 			icon: '🇳🇱',
-			description:
-				'Dutch-focused PII detection - Best for Dutch names, BSN, addresses',
+			description: t(
+				'openregister',
+				'Built for Dutch text. Best for Dutch names, BSN and addresses',
+			),
 		},
 		{
 			id: 'hybrid',
-			label: 'Hybrid',
+			label: t('openregister', 'Hybrid'),
 			icon: '⚡',
-			description:
-				'Combines regex with external services for maximum coverage',
+			description: t(
+				'openregister',
+				'Combines regex with external services for the widest coverage',
+			),
 		},
 	],
 }
@@ -1257,6 +1857,7 @@ export default {
 	name: 'FileConfiguration',
 
 	components: {
+		MaskFormSettings,
 		SettingsSection,
 		SettingsCard,
 		NcLoadingIcon,
@@ -1273,6 +1874,8 @@ export default {
 		AlertCircleIcon,
 		AnonymisationPipelineList,
 		ConnectionTestIcon,
+		DocumentStoreStatus,
+		MalwareScanStatus,
 		DotsVertical,
 		LabeledSelect,
 		OpenAnonymiserHint,
@@ -1290,7 +1893,7 @@ export default {
 		 * The jurisdiction pattern sets an admin can switch on.
 		 *
 		 * @return {Array<object>} One option per known set code
-		 * @spec openspec/changes/detection-dutch-licence-plates
+		 * @spec openspec/specs/pii-entity-detection/spec.md
 		 */
 		entityPatternSetOptions() {
 			return Object.entries(PATTERN_SET_LABELS).map(([id, label]) => ({
@@ -1304,13 +1907,14 @@ export default {
 		 * label for still shows, under its code.
 		 *
 		 * @return {Array<object>} The selected options
-		 * @spec openspec/changes/detection-dutch-licence-plates
+		 * @spec openspec/specs/pii-entity-detection/spec.md
 		 */
 		selectedPatternSets() {
 			return (this.fileSettings.entityPatternSets || []).map(
 				(code) =>
-					this.entityPatternSetOptions.find((option) => option.id === code)
-					|| { id: code, label: code },
+					this.entityPatternSetOptions.find(
+						(option) => option.id === code,
+					) || { id: code, label: code },
 			)
 		},
 
@@ -1343,6 +1947,27 @@ export default {
 		showOpenAnonymiserConfig() {
 			const methodId = this.fileSettings.entityRecognitionMethod?.id || 'regex'
 			return methodId === 'openanonymiser'
+		},
+
+		/**
+		 * What the page says per backend: its measured accuracy for the current
+		 * detector version, and its training use and retention.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
+		 */
+		disclosureRows() {
+			return disclosureRows(this.backendState, BACKEND_LABELS)
+		},
+
+		/**
+		 * The training-use values a statement can hold.
+		 *
+		 * @return {Array<string>}
+		 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
+		 */
+		trainingUses() {
+			return TRAINING_USES
 		},
 
 		/**
@@ -1438,24 +2063,146 @@ export default {
 	},
 
 	/**
-	 * Load settings and extraction stats on mount.
+	 * Load the section: settings, extraction stats and the backend state are
+	 * read side by side (they were four requests in a row); the state is
+	 * applied after the settings, because it resolves the recognition method
+	 * the settings set.
 	 *
-	 * @spec exclude UI plumbing — lifecycle hook delegating to loaders.
+	 * @spec openspec/specs/platform-administration-modals/spec.md
 	 * @return {Promise<void>}
 	 */
 	async mounted() {
-		await this.loadSettings()
-		await this.loadExtractionStats()
-		await this.loadBackendState()
+		const backendState = Promise.resolve()
+			.then(() => this.settingsStore.getAnonymisationBackendState())
+			.catch((error) => {
+				// eslint-disable-next-line no-console
+				console.error('Failed to load anonymisation backend state:', error)
+				return null
+			})
+		await Promise.all([this.loadSettings(), this.loadExtractionStats()])
+		await this.loadBackendState(backendState)
 	},
 
 	methods: {
+		/**
+		 * A training-use value in words.
+		 *
+		 * @param {string} use excluded, permitted or unknown
+		 * @return {string}
+		 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
+		 */
+		trainingUseLabel(use) {
+			const labels = {
+				excluded: t('openregister', 'Not used for training'),
+				permitted: t('openregister', 'May be used for training'),
+				unknown: t('openregister', 'Unknown'),
+			}
+			return labels[use] || use
+		},
+
+		/**
+		 * A backend's statement as being edited: the unsaved draft, else the stated one.
+		 *
+		 * @param {object} row A disclosure row.
+		 * @return {{trainingUse: string, retention: string}}
+		 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
+		 */
+		statementDraft(row) {
+			return this.statementDrafts[row.name] || row.statement
+		},
+
+		/**
+		 * Change one field of a backend's draft statement.
+		 *
+		 * @param {object} row A disclosure row.
+		 * @param {string} field trainingUse or retention
+		 * @param {string} value The new value.
+		 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
+		 */
+		setStatementDraft(row, field, value) {
+			this.statementDrafts = {
+				...this.statementDrafts,
+				[row.name]: { ...this.statementDraft(row), [field]: value },
+			}
+		},
+
+		/**
+		 * Save a backend's training use and retention with the other stated ones;
+		 * a retention the server would not keep is refused here, before anything is sent.
+		 *
+		 * @param {object} row A disclosure row.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
+		 */
+		async saveStatement(row) {
+			const draft = this.statementDraft(row)
+			if (!this.retentionIsValid(row, draft)) {
+				return
+			}
+			this.savingStatement = row.name
+			try {
+				await this.persistStatement(row, draft)
+			} catch {
+				this.setStatementError(row.name, saveError())
+			} finally {
+				this.savingStatement = null
+			}
+		},
+
+		/**
+		 * Check a statement's retention and show or clear the error under its row.
+		 *
+		 * @param {object} row A disclosure row.
+		 * @param {object} draft The statement being saved.
+		 * @spec exclude UI plumbing — per-row validation message.
+		 * @return {boolean} Whether the retention is valid.
+		 */
+		retentionIsValid(row, draft) {
+			const valid = isRetention(draft.retention)
+			this.setStatementError(row.name, valid ? '' : retentionError())
+			return valid
+		},
+
+		/**
+		 * Set (or clear with an empty string) the error shown under one disclosure row.
+		 *
+		 * @param {string} name The backend name of the row.
+		 * @param {string} message The error, or an empty string.
+		 * @spec exclude UI plumbing — per-row error state.
+		 */
+		setStatementError(name, message) {
+			this.statementErrors = { ...this.statementErrors, [name]: message }
+		},
+
+		/**
+		 * Save one disclosure statement, drop its draft and reload the backend state.
+		 *
+		 * @param {object} row A disclosure row.
+		 * @param {object} draft The statement to save.
+		 * @spec exclude UI plumbing — store-delegated save of a disclosure statement.
+		 * @return {Promise<void>}
+		 */
+		async persistStatement(row, draft) {
+			await this.settingsStore.saveFileSettings({
+				...this.fileSettingsPayload(),
+				anonymisation: {
+					statements: statementsPayload(this.backendState, {
+						name: row.name,
+						statement: draft,
+					}),
+				},
+			})
+			const { [row.name]: saved, ...rest } = this.statementDrafts
+			this.statementDrafts = rest
+			await this.loadBackendState()
+		},
+
 		/**
 		 * Store the chosen jurisdiction pattern sets and save.
 		 *
 		 * @param {Array<object>|null} options The selected options
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/detection-dutch-licence-plates
+		 * @spec openspec/specs/pii-entity-detection/spec.md
 		 */
 		async savePatternSets(options) {
 			this.fileSettings.entityPatternSets = (options || []).map(
@@ -1473,18 +2220,45 @@ export default {
 		 */
 		async loadSettings() {
 			try {
+				// The object settings are their own read: send it beside this one.
+				const objectSettings = this.loadObjectSettings()
 				const settings = await this.settingsStore.getFileSettings()
 				if (settings) {
-					applySelectedOptions(this, settings)
-					applyPlainSettings(this.fileSettings, settings)
-					applyEnabledFileTypes(this.fileTypes, settings)
-					applyPatternSets(this.fileSettings, settings)
+					applyFileSettings(this, settings)
 				}
-				// Load object settings
-				await this.loadObjectSettings()
+				await objectSettings
 			} catch (error) {
 				console.error('Failed to load file settings:', error)
 			}
+		},
+
+		/**
+		 * Switch the review gate and save it.
+		 *
+		 * The switch shows `requireReview === true` and stays disabled while the
+		 * stored value is still null (not loaded): a switch needs a boolean, and
+		 * the null keeps a save before the load from turning the gate off.
+		 *
+		 * @spec exclude UI plumbing — the review gate switch handler.
+		 * @param {boolean} value The new state.
+		 * @return {Promise<void>}
+		 */
+		async setRequireReview(value) {
+			this.fileSettings.requireReview = value === true
+			await this.saveSettings()
+		},
+
+		/**
+		 * Store the mask form per detected type (REQ-PIS-010).
+		 *
+		 * @spec openspec/changes/archive/2026-12-07-anonymisation-placeholder-id-scope/tasks.md#task-9.5
+		 * @param {object} maskForms The `anonymisation.maskForms` map to save.
+		 * @return {Promise<void>}
+		 */
+		async setMaskForms(maskForms) {
+			this.fileSettings.maskForms = maskForms
+			this.maskFormsChanged = true
+			await this.saveSettings()
 		},
 
 		/**
@@ -1495,14 +2269,9 @@ export default {
 		async loadObjectSettings() {
 			try {
 				const settings = await this.settingsStore.getObjectSettings()
-				if (settings && settings.objectExtractionMode) {
-					const modeId =
-						typeof settings.objectExtractionMode === 'string'
-							? settings.objectExtractionMode
-							: settings.objectExtractionMode.id
-					this.objectSettings.extractionMode =
-						this.extractionModes.find((m) => m.id === modeId)
-						|| this.extractionModes[1] // default to 'background'
+				const mode = resolveExtractionMode(settings, this.extractionModes)
+				if (mode) {
+					this.objectSettings.extractionMode = mode
 				}
 			} catch (error) {
 				console.error('Failed to load object settings:', error)
@@ -1513,11 +2282,13 @@ export default {
 		 * Load the resolved anonymisation backend state and capture any ExApp hint.
 		 *
 		 * @spec exclude UI plumbing — admin-settings load hydrating backend status.
+		 * @param {Promise<object|null>|null} pending A read already sent (on mount), else one is sent now.
 		 * @return {Promise<void>}
 		 */
-		async loadBackendState() {
+		async loadBackendState(pending = null) {
 			try {
-				const state = await this.settingsStore.getAnonymisationBackendState()
+				const state = await (pending
+					?? this.settingsStore.getAnonymisationBackendState())
 				this.backendState = state
 				this.openAnonymiserError = null
 				if (state) {
@@ -1575,26 +2346,56 @@ export default {
 		async testBackend(method) {
 			try {
 				this.testingBackendMethod = method
-				const probe =
-					await this.settingsStore.testAnonymisationBackend(method)
-				if (method === 'openanonymiser') {
-					this.openAnonymiserError = probe?.error || null
-				}
-				this.reportProbe(method, probe)
-				// Refresh the resolved state so availability indicators reflect the probe.
-				const state = await this.settingsStore.getAnonymisationBackendState()
-				if (state) {
-					this.backendState = state
-				}
+				this.reportProbe(method, await this.probeBackend(method))
+				await this.refreshBackendState()
 			} catch (error) {
-				console.error('Failed to probe backend:', error)
-				this.recordBackendTest(method, 'error')
-				this.showSaveMessage(
-					t('openregister', 'Connection test failed'),
-					'error',
-				)
+				this.failBackendProbe(method, error)
 			} finally {
 				this.testingBackendMethod = ''
+			}
+		},
+
+		/**
+		 * Record and announce a backend probe that threw.
+		 *
+		 * @param {string} method The probed backend method.
+		 * @param {Error} error What the probe threw.
+		 * @spec exclude UI plumbing — failed probe message.
+		 */
+		failBackendProbe(method, error) {
+			console.error('Failed to probe backend:', error)
+			this.recordBackendTest(method, 'error')
+			this.showSaveMessage(
+				t('openregister', 'Connection test failed'),
+				'error',
+			)
+		},
+
+		/**
+		 * Probe a backend and keep the OpenAnonymiser error for its install hint.
+		 *
+		 * @param {string} method The backend method to probe.
+		 * @spec exclude UI plumbing — thin store-delegated probe.
+		 * @return {Promise<object|null>} The probe result.
+		 */
+		async probeBackend(method) {
+			const probe = await this.settingsStore.testAnonymisationBackend(method)
+			if (method === 'openanonymiser') {
+				this.openAnonymiserError = probe?.error || null
+			}
+			return probe
+		},
+
+		/**
+		 * Refresh the resolved backend state so availability indicators reflect a probe.
+		 *
+		 * @spec exclude UI plumbing — store-delegated state refresh.
+		 * @return {Promise<void>}
+		 */
+		async refreshBackendState() {
+			const state = await this.settingsStore.getAnonymisationBackendState()
+			if (state) {
+				this.backendState = state
 			}
 		},
 
@@ -1606,21 +2407,9 @@ export default {
 		 * @spec exclude UI plumbing — formats a probe outcome message.
 		 */
 		reportProbe(method, probe) {
-			const reachable = Boolean(probe && probe.reachable)
-			this.recordBackendTest(method, reachable ? 'success' : 'error')
-			if (reachable) {
-				this.showSaveMessage(
-					t('openregister', 'Connection successful'),
-					'success',
-				)
-				return
-			}
-			this.showSaveMessage(
-				t('openregister', 'Connection failed: {error}', {
-					error: probe?.error || 'unknown',
-				}),
-				'error',
-			)
+			const { message, type } = probeOutcome(probe)
+			this.recordBackendTest(method, type)
+			this.showSaveMessage(message, type)
 		},
 
 		/**
@@ -1693,15 +2482,13 @@ export default {
 		 * @spec exclude UI plumbing — builds the file settings payload.
 		 */
 		fileSettingsPayload() {
-			const passwordField = this.openAnonymiserPasswordChanged
-				? { openAnonymiserPassword: this.openAnonymiserPassword }
-				: {}
 			return {
-				...passwordField,
+				...passwordField(this),
 				...extractionFields(this.fileSettings),
 				...recognitionFields(this.fileSettings),
 				...openAnonymiserFields(this.fileSettings),
 				...patternSetFields(this.fileSettings),
+				...anonymisationFields(this.fileSettings, this.maskFormsChanged),
 				enabledFileTypes: this.fileTypes
 					.filter((ft) => ft.enabled)
 					.map((ft) => ft.extension),
@@ -1791,7 +2578,9 @@ export default {
 				? await this.runConnectionTest('Presidio', () =>
 						this.settingsStore.testPresidioConnection({ apiEndpoint }),
 					)
-				: this.missingConnectionInput('Please provide the Presidio API endpoint')
+				: this.missingConnectionInput(
+						'Please provide the Presidio API endpoint',
+					)
 			this.testingPresidio = false
 		},
 
@@ -1806,7 +2595,9 @@ export default {
 			const apiEndpoint = this.fileSettings.openAnonymiserApiEndpoint
 			this.openAnonymiserConnectionTested = apiEndpoint
 				? await this.runConnectionTest('OpenAnonymiser', () =>
-						this.settingsStore.testOpenAnonymiserConnection({ apiEndpoint }),
+						this.settingsStore.testOpenAnonymiserConnection({
+							apiEndpoint,
+						}),
 					)
 				: this.missingConnectionInput(
 						'Please provide the OpenAnonymiser API endpoint',
@@ -1836,13 +2627,9 @@ export default {
 		 */
 		async runConnectionTest(service, request) {
 			try {
-				const response = await request()
-				if (response.success) {
-					this.showSaveMessage(`${service} connection successful!`, 'success')
-					return 'success'
-				}
-				this.showSaveMessage(`Connection failed: ${response.error}`, 'error')
-				return 'error'
+				const { message, type } = connectionOutcome(service, await request())
+				this.showSaveMessage(message, type)
+				return type
 			} catch (error) {
 				console.error(`Failed to test ${service} connection:`, error)
 				this.showSaveMessage('Connection test failed', 'error')
@@ -1867,33 +2654,47 @@ export default {
 		},
 
 		/**
+		 * Run a bulk file action: toggle its busy flag, say what happened and refresh the stats.
+		 *
+		 * @param {string} busyFlag The data flag that marks the action as running.
+		 * @param {() => Promise<object>} request The store call that runs the action.
+		 * @param {(data: object) => {message: string, type: string}} describe Builds the feedback from the result data.
+		 * @param {{log: string, message: string}} failure The log label and the message when the call throws.
+		 * @spec exclude UI plumbing — store-delegated action trigger + feedback message.
+		 * @return {Promise<void>}
+		 */
+		async runBulkAction(busyFlag, request, describe, failure) {
+			this[busyFlag] = true
+			try {
+				const result = await request()
+				const { message, type } = describe(result?.data || {})
+				this.showSaveMessage(message, type)
+				await this.loadExtractionStats()
+			} catch (error) {
+				console.error(`Failed to ${failure.log}:`, error)
+				this.showSaveMessage(failure.message, 'error')
+			} finally {
+				this[busyFlag] = false
+			}
+		},
+
+		/**
 		 * Discover files in Nextcloud that aren't tracked yet
 		 *
 		 * @spec exclude UI plumbing — store-delegated action trigger + feedback message.
 		 */
 		async discoverFiles() {
-			this.discoveringFiles = true
-			try {
-				const result = await this.settingsStore.discoverFiles()
-
-				// Show detailed feedback about what happened
-				const data = result?.data || {}
-				const discovered = data.discovered || 0
-				const failed = data.failed || 0
-
-				let message = `Discovered ${discovered} new files`
-				if (failed > 0) {
-					message += `, ${failed} failed to stage`
-				}
-
-				this.showSaveMessage(message, failed > 0 ? 'error' : 'success')
-				await this.loadExtractionStats()
-			} catch (error) {
-				console.error('Failed to discover files:', error)
-				this.showSaveMessage('Failed to discover files', 'error')
-			} finally {
-				this.discoveringFiles = false
-			}
+			await this.runBulkAction(
+				'discoveringFiles',
+				() => this.settingsStore.discoverFiles(),
+				(data) =>
+					bulkActionFeedback(
+						`Discovered ${data.discovered || 0} new files`,
+						data.failed || 0,
+						'failed to stage',
+					),
+				{ log: 'discover files', message: 'Failed to discover files' },
+			)
 		},
 
 		/**
@@ -1902,29 +2703,17 @@ export default {
 		 * @spec exclude UI plumbing — store-delegated action trigger + feedback message.
 		 */
 		async extractAllPendingFiles() {
-			this.extractingFiles = true
-			try {
-				const result =
-					await this.settingsStore.triggerFileExtraction('pending')
-
-				// Show detailed feedback about what happened
-				const data = result?.data || {}
-				const processed = data.processed || 0
-				const failed = data.failed || 0
-
-				let message = `Processed ${processed} pending files`
-				if (failed > 0) {
-					message += `, ${failed} failed`
-				}
-
-				this.showSaveMessage(message, failed > 0 ? 'error' : 'success')
-				await this.loadExtractionStats()
-			} catch (error) {
-				console.error('Failed to process files:', error)
-				this.showSaveMessage('Failed to extract files', 'error')
-			} finally {
-				this.extractingFiles = false
-			}
+			await this.runBulkAction(
+				'extractingFiles',
+				() => this.settingsStore.triggerFileExtraction('pending'),
+				(data) =>
+					bulkActionFeedback(
+						`Processed ${data.processed || 0} pending files`,
+						data.failed || 0,
+						'failed',
+					),
+				{ log: 'process files', message: 'Failed to extract files' },
+			)
 		},
 
 		/**
@@ -1933,29 +2722,17 @@ export default {
 		 * @spec exclude UI plumbing — store-delegated action trigger + feedback message.
 		 */
 		async reprocessFailedFiles() {
-			this.retryingFiles = true
-			try {
-				const result =
-					await this.settingsStore.triggerFileExtraction('failed')
-
-				// Show detailed feedback about what happened
-				const data = result?.data || {}
-				const retried = data.retried || 0
-				const failed = data.failed || 0
-
-				let message = `Retried ${retried} failed extractions`
-				if (failed > 0) {
-					message += `, ${failed} failed again`
-				}
-
-				this.showSaveMessage(message, failed > 0 ? 'error' : 'success')
-				await this.loadExtractionStats()
-			} catch (error) {
-				console.error('Failed to reprocess files:', error)
-				this.showSaveMessage('Failed to retry extractions', 'error')
-			} finally {
-				this.retryingFiles = false
-			}
+			await this.runBulkAction(
+				'retryingFiles',
+				() => this.settingsStore.triggerFileExtraction('failed'),
+				(data) =>
+					bulkActionFeedback(
+						`Retried ${data.retried || 0} failed extractions`,
+						data.failed || 0,
+						'failed again',
+					),
+				{ log: 'reprocess files', message: 'Failed to retry extractions' },
+			)
 		},
 
 		/**
@@ -2108,6 +2885,7 @@ export default {
 }
 
 .compatibility-note {
+	position: relative;
 	display: flex;
 	gap: 12px;
 	padding: 12px 16px;
@@ -2119,12 +2897,30 @@ export default {
 
 .compatibility-note.info-note {
 	background: var(--color-primary-element-light);
-	border-left: 3px solid var(--color-primary-element);
+}
+
+/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.compatibility-note.info-note::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius);
+	border-inline-start: 3px solid var(--color-primary-element);
+	pointer-events: none;
 }
 
 .compatibility-note.success-note {
 	background: rgba(70, 180, 130, 0.1);
-	border-left: 3px solid var(--color-success);
+}
+
+/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.compatibility-note.success-note::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius);
+	border-inline-start: 3px solid var(--color-success);
+	pointer-events: none;
 }
 
 .compatibility-note ul {
@@ -2291,6 +3087,7 @@ export default {
 }
 
 .backend-status-item {
+	position: relative;
 	display: flex;
 	align-items: center;
 	gap: 8px;
@@ -2299,8 +3096,14 @@ export default {
 	background-color: var(--color-background-hover);
 }
 
-.backend-status-item.is-active {
-	border-left: 3px solid var(--color-primary-element);
+/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.backend-status-item.is-active::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius);
+	border-inline-start: 3px solid var(--color-primary-element);
+	pointer-events: none;
 }
 
 .backend-status-item .backend-name {
@@ -2385,5 +3188,40 @@ export default {
 	.stat-card {
 		transition: none;
 	}
+}
+
+.backend-disclosure {
+	margin-top: 12px;
+	padding: 8px 12px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-large);
+}
+
+.backend-disclosure-title {
+	margin: 0 0 4px;
+	font-weight: bold;
+}
+
+.backend-accuracy {
+	border-collapse: collapse;
+	margin: 4px 0 8px;
+}
+
+.backend-accuracy th,
+.backend-accuracy td {
+	padding: 2px 12px 2px 0;
+	text-align: start;
+	border-bottom: 1px solid var(--color-border);
+}
+
+.backend-statement {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.backend-statement-error {
+	color: var(--color-error-text);
 }
 </style>

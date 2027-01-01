@@ -25,6 +25,8 @@ use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\Object\SaveObject\NestedObjectTarget;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject\SaveLookupsAccess;
@@ -32,38 +34,32 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\SaveObjectArgs;
 
 /**
  * Records every nested save of cascadeMultipleObjects as [register, schema, data].
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveLookups
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveCallFrame
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveCallStack
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceStrictness
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceEvents
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceExistence
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceFilterGuard
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceValidator
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferencePropertyRun
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceText
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\RegisterReferenceLookup
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\CascadeItem
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\CascadeRules
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\NestedObjectTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\CascadeItem
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\CascadeRules
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\NestedObjectTarget
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveCallFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveCallStack::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceStrictness::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceExistence::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceFilterGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferencePropertyRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceText::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\RegisterReferenceLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\CascadeItem::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\CascadeRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\NestedObjectTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards::class)]
 class SaveObjectCascadeMultipleTest extends TestCase {
 
 	/**

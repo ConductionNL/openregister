@@ -13,6 +13,7 @@ namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts\Configuration;
 
 use OCA\OpenRegister\Controller\OperationsConsistencyController;
 use OCA\OpenRegister\Controller\OperationsConsoleController;
+use OCA\OpenRegister\Controller\OperationsDependenciesController;
 use OCA\OpenRegister\Controller\OperationsMaintenanceController;
 use OCA\OpenRegister\Kernel\Contracts\Configuration\ExportRightInterface;
 use OCA\OpenRegister\Kernel\Contracts\Configuration\MaintenanceReachableInterface;
@@ -21,14 +22,14 @@ use OCA\OpenRegister\Kernel\Contracts\Configuration\SeedOutcomeInterface;
 use OCA\OpenRegister\Service\Configuration\SeedDirectoryImporter;
 use OCA\OpenRegister\Service\Configuration\SeedReport;
 use OCA\OpenRegister\Service\Export\ExportRightService;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Kernel\Contracts\Configuration\ExportRightInterface
- * @covers \OCA\OpenRegister\Kernel\Contracts\Configuration\MaintenanceReachableInterface
- * @covers \OCA\OpenRegister\Kernel\Contracts\Configuration\SeedDirectoryInterface
- * @covers \OCA\OpenRegister\Kernel\Contracts\Configuration\SeedOutcomeInterface
+ * The four contracts are interfaces (no executable lines), so this test covers nothing:
+ * PHPUnit warns on @covers of an interface, and failOnWarning turns that into a failure.
  */
+#[CoversNothing]
 final class PlatformFacingContractsTest extends TestCase {
 
 	/**
@@ -37,10 +38,10 @@ final class PlatformFacingContractsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheConstantsKeepTodaysValues(): void {
-		$this->assertSame(expected: 'openregister.seed_directory', actual: SeedDirectoryInterface::CONFIG_KEY);
-		$this->assertSame(expected: 'success', actual: SeedOutcomeInterface::STATUS_SUCCESS);
-		$this->assertSame(expected: 'export', actual: ExportRightInterface::ACTION);
-		$this->assertSame(expected: 'read', actual: ExportRightInterface::FALLBACK_ACTION);
+		$this->assertSame('openregister.seed_directory', SeedDirectoryInterface::CONFIG_KEY);
+		$this->assertSame('success', SeedOutcomeInterface::STATUS_SUCCESS);
+		$this->assertSame('export', ExportRightInterface::ACTION);
+		$this->assertSame('read', ExportRightInterface::FALLBACK_ACTION);
 	}//end testTheConstantsKeepTodaysValues()
 
 	/**
@@ -49,10 +50,10 @@ final class PlatformFacingContractsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheConcreteClassesStillAnswerTheirConstants(): void {
-		$this->assertSame(expected: SeedDirectoryInterface::CONFIG_KEY, actual: SeedDirectoryImporter::CONFIG_KEY);
-		$this->assertSame(expected: SeedOutcomeInterface::STATUS_SUCCESS, actual: SeedReport::STATUS_SUCCESS);
-		$this->assertSame(expected: ExportRightInterface::ACTION, actual: ExportRightService::ACTION);
-		$this->assertSame(expected: ExportRightInterface::FALLBACK_ACTION, actual: ExportRightService::FALLBACK_ACTION);
+		$this->assertSame(SeedDirectoryInterface::CONFIG_KEY, SeedDirectoryImporter::CONFIG_KEY);
+		$this->assertSame(SeedOutcomeInterface::STATUS_SUCCESS, SeedReport::STATUS_SUCCESS);
+		$this->assertSame(ExportRightInterface::ACTION, ExportRightService::ACTION);
+		$this->assertSame(ExportRightInterface::FALLBACK_ACTION, ExportRightService::FALLBACK_ACTION);
 	}//end testTheConcreteClassesStillAnswerTheirConstants()
 
 	/**
@@ -61,13 +62,13 @@ final class PlatformFacingContractsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheWorkingClassesImplementTheContracts(): void {
-		$this->assertTrue(condition: is_subclass_of(SeedDirectoryImporter::class, SeedDirectoryInterface::class));
-		$this->assertTrue(condition: is_subclass_of(SeedReport::class, SeedOutcomeInterface::class));
-		$this->assertTrue(condition: is_subclass_of(ExportRightService::class, ExportRightInterface::class));
+		$this->assertTrue(is_subclass_of(SeedDirectoryImporter::class, SeedDirectoryInterface::class));
+		$this->assertTrue(is_subclass_of(SeedReport::class, SeedOutcomeInterface::class));
+		$this->assertTrue(is_subclass_of(ExportRightService::class, ExportRightInterface::class));
 	}//end testTheWorkingClassesImplementTheContracts()
 
 	/**
-	 * Exactly the three operations controllers carry the maintenance-reachable marker.
+	 * Exactly the four operations controllers carry the maintenance-reachable marker.
 	 *
 	 * @return void
 	 */
@@ -82,8 +83,13 @@ final class PlatformFacingContractsTest extends TestCase {
 
 		sort($marked);
 		$this->assertSame(
-			expected: [OperationsConsistencyController::class, OperationsConsoleController::class, OperationsMaintenanceController::class],
-			actual: $marked
+			[
+				OperationsConsistencyController::class,
+				OperationsConsoleController::class,
+				OperationsDependenciesController::class,
+				OperationsMaintenanceController::class,
+			],
+			$marked
 		);
 	}//end testExactlyTheOperationsControllersCarryTheMarker()
 }//end class

@@ -25,7 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
-use OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageAudienceInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\RecipientSource;
 use OCA\OpenRegister\Service\Flow\FlowRecipientAddresses;
 use OCA\OpenRegister\Service\Flow\RecipientLookup;
@@ -64,7 +64,7 @@ class FlowRecipientAddressesGoldenTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$resolver = $this->createMock(NotificationRecipientResolverInterface::class);
+		$resolver = $this->createMock(MessageAudienceInterface::class);
 		$resolver->method('userExists')->willReturnCallback(function (string $uid): bool {
 			$this->userChecks[] = $uid;
 			return in_array($uid, ['alice', 'bob@corp.example', 'carol'], true);
@@ -132,7 +132,7 @@ class FlowRecipientAddressesGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testScreenAnyAllowsEveryValidAddress(): void {
-		$result = $this->addresses->screenAddresses($this->candidates(), $this->item(), 'any');
+		$result = $this->addresses->screenAddresses($this->candidates(), $this->addresses->policyFor($this->item(), 'any'));
 
 		$this->assertSame(['ann@mail.example' => 'Ann', 'off@item.example' => 'Off'], $result['allowed']);
 		$this->assertSame(
@@ -148,7 +148,7 @@ class FlowRecipientAddressesGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testScreenNoneRefusesEveryAddress(): void {
-		$result = $this->addresses->screenAddresses($this->candidates(), $this->item(), 'none');
+		$result = $this->addresses->screenAddresses($this->candidates(), $this->addresses->policyFor($this->item(), 'none'));
 
 		$this->assertSame([], $result['allowed']);
 		$this->assertSame(
@@ -168,7 +168,7 @@ class FlowRecipientAddressesGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testScreenObjectAllowsOnlyAddressesOnTheItem(): void {
-		$result = $this->addresses->screenAddresses($this->candidates(), $this->item(), 'object');
+		$result = $this->addresses->screenAddresses($this->candidates(), $this->addresses->policyFor($this->item(), 'object'));
 
 		$this->assertSame(['ann@mail.example' => 'Ann'], $result['allowed']);
 		$this->assertSame(
@@ -182,14 +182,13 @@ class FlowRecipientAddressesGoldenTest extends TestCase {
 		// Mutation check: the same address becomes allowed the moment the item carries it.
 		$onItem = $this->addresses->screenAddresses(
 			[['address' => 'off@item.example', 'name' => 'Off']],
-			['deep' => [['to' => ' Off@Item.Example ']]],
-			'object'
+			$this->addresses->policyFor(['deep' => [['to' => ' Off@Item.Example ']]], 'object')
 		);
 		$this->assertSame(['off@item.example' => 'Off'], $onItem['allowed']);
 		$this->assertSame([], $onItem['refused']);
 
 		// A scalar item carries nothing.
-		$scalar = $this->addresses->screenAddresses([['address' => 'a@b.example', 'name' => '']], ['n' => 1], 'object');
+		$scalar = $this->addresses->screenAddresses([['address' => 'a@b.example', 'name' => '']], $this->addresses->policyFor(['n' => 1], 'object'));
 		$this->assertSame([], $scalar['allowed']);
 		$this->assertSame(['a@b.example|not-on-item'], array_keys($scalar['refused']));
 

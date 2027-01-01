@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Db\MagicMapper;
+namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\RbacPermissionAsk;
@@ -84,6 +84,8 @@ class MagicRbacHandlerTest extends TestCase {
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->groupManager->method('getUserGroupIds')->willReturn($groups);
+		// Nextcloud's own administrator check, as it answers inside allowed_admin_ranges.
+		$this->groupManager->method('isAdmin')->willReturn(in_array('admin', $groups, true));
 	}
 
 	private function createSchema(?array $authorization): Schema {
@@ -94,6 +96,11 @@ class MagicRbacHandlerTest extends TestCase {
 		return $schema;
 	}
 
+	/**
+	 * An administrator passes a conditional (match) rule without the condition being evaluated.
+	 *
+	 * @spec openspec/specs/rbac-zaaktype/spec.md#scenario-admin-bypasses-vertrouwelijkheidaanduiding-filtering
+	 */
 	public function testAdminBypassShortCircuitsBeforeConditionMatcher(): void {
 		$this->mockUser('admin1', ['admin']);
 		$schema = $this->createSchema([
@@ -140,6 +147,12 @@ class MagicRbacHandlerTest extends TestCase {
 		$this->assertTrue($this->handler->hasPermission(new RbacPermissionAsk($schema, 'read')));
 	}
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-default-deny/spec.md#requirement-a-non-empty-authorization-block-shall-fail-closed-per-action
+	 * @spec openspec/specs/rbac-default-deny/spec.md#requirement-the-fail-closed-default-shall-be-enforced-consistently-across-all-rbac-paths
+	 */
 	public function testActionNotConfiguredOnNonEmptyBlockDeniesAccess(): void {
 		// Fail-closed (rbac-default-deny): once a schema opts into authorization
 		// (non-empty block), an action that is not listed is denied for a
@@ -157,6 +170,11 @@ class MagicRbacHandlerTest extends TestCase {
 		$this->assertFalse($this->handler->hasPermission(new RbacPermissionAsk($schema, 'update')));
 	}
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-default-deny/spec.md#requirement-a-non-empty-authorization-block-shall-fail-closed-per-action
+	 */
 	public function testActionNotConfiguredOnNonEmptyBlockDeniesAnonymous(): void {
 		// The fail-closed default applies to the `public`/anonymous pseudo-group
 		// too: a non-empty block that omits the action denies anonymous callers.
@@ -173,6 +191,11 @@ class MagicRbacHandlerTest extends TestCase {
 		$this->assertFalse($this->handler->hasPermission(new RbacPermissionAsk($schema, 'delete')));
 	}
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-default-deny/spec.md#requirement-the-fail-closed-default-shall-be-enforced-consistently-across-all-rbac-paths
+	 */
 	public function testSimplePublicRuleGrantsAnonymousAccessWithoutDelegation(): void {
 		$this->mockUser(null, []);
 		$schema = $this->createSchema(['read' => ['public']]);
@@ -285,9 +308,9 @@ class MagicRbacHandlerTest extends TestCase {
 		);
 	}
 
-	public function testConditionalRuleGrantsAccessWhenNoObjectDataSupplied(): void {
-		// Without object data the match cannot be evaluated — the rule grants
-		// group-level access (same semantics as the removed private matcher).
+	public function testConditionalRuleDoesNotGrantWhenNoObjectDataSupplied(): void {
+		// #1954: without object data the match cannot be evaluated, so the rule
+		// does not grant; a predicate that cannot be tested must not widen to the schema.
 		$this->mockUser('jan', ['behandelaars']);
 		$schema = $this->createSchema([
 			'read' => [
@@ -298,6 +321,19 @@ class MagicRbacHandlerTest extends TestCase {
 		$this->conditionMatcher
 			->expects($this->never())
 			->method('objectMatchesConditions');
+
+		$this->assertFalse($this->handler->hasPermission(new RbacPermissionAsk($schema, 'read')));
+	}
+
+	public function testUnconditionalRuleStillGrantsWhenNoObjectDataSupplied(): void {
+		// The other rules of the caller still decide: a plain group entry grants without object data.
+		$this->mockUser('jan', ['behandelaars']);
+		$schema = $this->createSchema([
+			'read' => [
+				['group' => 'behandelaars', 'match' => ['status' => 'open']],
+				['group' => 'behandelaars'],
+			],
+		]);
 
 		$this->assertTrue($this->handler->hasPermission(new RbacPermissionAsk($schema, 'read')));
 	}

@@ -88,7 +88,7 @@ class RowsPdfSection {
 	}//end headerCells()
 
 	/**
-	 * One table row per data row, one truncated cell per column.
+	 * One table row per data row, one cell per column, truncated unless the table asks for whole cells.
 	 *
 	 * @param RowsTable                $table   The table.
 	 * @param array<int|string, mixed> $columns The column labels, keyed as the rows are.
@@ -101,7 +101,11 @@ class RowsPdfSection {
 			$html .= '<tr>';
 			foreach (array_keys($columns) as $key) {
 				$cell = $this->cellText(value: $this->cellOf(row: $row, key: $key));
-				$html .= '<td>' . htmlspecialchars($this->truncate(value: $cell), ENT_QUOTES, 'UTF-8') . '</td>';
+				if ($table->wholeCells === false) {
+					$cell = $this->truncate(value: $cell);
+				}
+
+				$html .= '<td>' . htmlspecialchars((string) $cell, ENT_QUOTES, 'UTF-8') . '</td>';
 			}
 
 			$html .= '</tr>';
@@ -122,12 +126,23 @@ class RowsPdfSection {
 			return null;
 		}
 
-		if (is_bool($value) === true) {
-			return var_export($value, true);
+		if (self::isList(value: $value) === true) {
+			return implode(', ', array_map(fn (mixed $item): string => (string) $this->cellText(value: $item), $value));
 		}
 
-		if (is_array($value) === true && array_is_list($value) === true) {
-			return implode(', ', array_map(fn (mixed $item): string => (string) $this->cellText(value: $item), $value));
+		return self::singleCellText(value: $value);
+	}//end cellText()
+
+	/**
+	 * The text of one cell value that is neither empty nor a list
+	 *
+	 * @param mixed $value The cell value.
+	 *
+	 * @return string A boolean as `true` or `false`, a scalar as itself, anything else as JSON.
+	 */
+	private static function singleCellText(mixed $value): string {
+		if (is_bool($value) === true) {
+			return var_export($value, true);
 		}
 
 		if (is_scalar($value) === true) {
@@ -135,7 +150,18 @@ class RowsPdfSection {
 		}
 
 		return (string) json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-	}//end cellText()
+	}//end singleCellText()
+
+	/**
+	 * Whether a cell value is a list, which prints as its entries joined by commas.
+	 *
+	 * @param mixed $value The cell value.
+	 *
+	 * @return bool
+	 */
+	private static function isList(mixed $value): bool {
+		return is_array($value) === true && array_is_list($value) === true;
+	}//end isList()
 
 	/**
 	 * The value a row holds for a column key

@@ -38,12 +38,12 @@ be declared.
 - **THEN** it SHALL read Not available with a message saying nothing calls it
 
 #### Scenario: an unset LLM does not read Simulated
-@e2e exclude The claim is a property of the declaration and the save report; tests/Unit/Settings/ConnectionsDeclarationTest.php asserts the llm entry has no adapter block and tests/Unit/Controller/Settings/SettingsConnectionReportTest.php (testAnLlmSaveWithoutProvidersReportsUnconfigured) asserts the unconfigured report.
 
 - **GIVEN** no chat and no embedding provider is chosen
 - **WHEN** the admin saves the LLM settings
 - **THEN** OpenRegister SHALL report `llm` as `unconfigured`
 - **AND** the declaration SHALL NOT mark the LLM row as simulated
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Settings\ConnectionsDeclarationTest::testAnUnsetLlmCannotReadSimulated
 
 ### Requirement: The Connections page lists OpenRegister's rows from integriq (REQ-OR-CONN-002)
 
@@ -53,8 +53,15 @@ OpenRegister SHALL render a Connections page as an `index` page over
 and `visibleIf.appInstalled: integriq`, and SHALL sit in the settings foldout so
 the main menu does not grow. The page SHALL NOT offer the generic Add button. Its
 Add integration header action SHALL open
-`/apps/integriq/connections?app=openregister&link=1`. The existing Integrations
-page (`integrationsView`) SHALL keep its id, route and component.
+`/apps/integriq/connections?app=openregister&link=1`. The standalone Integrations
+page (`integrationsView`) SHALL NOT exist as a manifest page; its old route SHALL
+redirect to the object detail page.
+
+#### Scenario: an old integrations link opens the object detail page
+- **GIVEN** a link to `/integrations/3/7/abc-123`
+- **WHEN** the router resolves it
+- **THEN** it SHALL redirect to the `objectDetail` route with register 3, schema 7 and id `abc-123`
+- @e2e exclude a router redirect with no screen of its own, asserted by jest: src/router/redirects.spec.js
 
 #### Scenario: the page opens on OpenRegister's own rows
 @e2e tests/e2e/connections-page.spec.ts
@@ -73,7 +80,6 @@ page (`integrationsView`) SHALL keep its id, route and component.
 - **AND** no generic Add button SHALL be offered
 
 #### Scenario: without integriq the page says what is missing
-@e2e exclude The CI instance installs integriq, so no browser flow reaches an openregister without it; src/tests/connections-page.spec.js asserts the requiresApp and visibleIf declarations.
 
 - **GIVEN** integriq is not installed
 - **WHEN** an admin opens `/settings/connections` by URL
@@ -91,11 +97,11 @@ request that sent it, whether integriq is absent or its listener fails. No
 report SHALL be sent on every request (ADR-076).
 
 #### Scenario: a failed e-Depot test reaches the row
-@e2e exclude An e-Depot endpoint cannot be stood up from the browser suite; tests/Unit/Service/Connection/ConnectionReporterTest.php asserts the event and tests/Unit/Controller/Settings/SettingsConnectionReportTest.php (testAFailingEdepotTestReportsAnError) asserts the controller sends it.
 
 - **GIVEN** the e-Depot transport points at an endpoint that does not answer
 - **WHEN** the admin runs the e-Depot connection test
 - **THEN** OpenRegister SHALL report `edepot` as `error` naming the transport
+- @e2e exclude a report to integriq with no screen of its own in OpenRegister; asserted by phpunit:Controller\Settings\EdepotSettingsControllerGoldenTest::testActionMatchesTheRecording, case "test sftp fails" (the failed test reports `edepot` as `error`, naming sftp)
 
 #### Scenario: saving a GitHub token asks integriq to look again
 @e2e tests/e2e/connections-page.spec.ts
@@ -106,12 +112,12 @@ report SHALL be sent on every request (ADR-076).
 - **AND** the GitHub row SHALL read Configured on the next page load
 
 #### Scenario: without integriq nothing is sent
-@e2e exclude The CI instance installs integriq; tests/Unit/Service/Connection/ConnectionReporterTest.php asserts nothing is dispatched or logged when the event class is absent.
 
 - **GIVEN** integriq is not installed
 - **WHEN** the admin saves the LLM settings
 - **THEN** no event SHALL be sent and no warning SHALL be logged
 - **AND** the save response SHALL be unchanged
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Connection\ConnectionReporterTest::testWithoutIntegriqNothingIsSentOrLogged
 
 #### Scenario: a failing listener never reaches the request
 @e2e exclude A throwing listener cannot be installed from a browser; tests/Unit/Service/Connection/ConnectionReporterTest.php asserts the exception is caught and logged.

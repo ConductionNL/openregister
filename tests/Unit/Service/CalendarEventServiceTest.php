@@ -1,11 +1,12 @@
 <?php
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Exception;
 use OCA\DAV\CalDAV\CalDavBackend;
 use OCA\OpenRegister\Service\CalendarEvent\CalendarObjectAddress;
 use OCA\OpenRegister\Service\CalendarEventService;
+use OCA\OpenRegister\Service\LinkTarget;
 use OCA\OpenRegister\Service\LinkSessionRuntime;
 use OCP\IConfig;
 use OCP\IURLGenerator;
@@ -201,7 +202,7 @@ class CalendarEventServiceTest extends TestCase {
 				})
 			);
 
-		$result = $this->service->createEvent(5, 12, 'abc-123', 'Object Title', [
+		$result = $this->service->createEvent((new LinkTarget(objectUuid: 'abc-123', registerId: 5))->inSchema(12), 'Object Title', [
 			'summary' => 'Test Meeting',
 			'dtstart' => '2026-03-25T13:00:00Z',
 			'dtend' => '2026-03-25T15:00:00Z',
@@ -234,7 +235,7 @@ class CalendarEventServiceTest extends TestCase {
 		$this->expectException(\Exception::class);
 		$this->expectExceptionMessageMatches('/dtstart.*required/i');
 
-		$this->service->createEvent(5, 12, 'abc-123', 'Object Title', [
+		$this->service->createEvent((new LinkTarget(objectUuid: 'abc-123', registerId: 5))->inSchema(12), 'Object Title', [
 			'summary' => 'Meeting with no start',
 		]);
 	}
@@ -250,7 +251,7 @@ class CalendarEventServiceTest extends TestCase {
 
 		$this->expectException(\Exception::class);
 
-		$this->service->createEvent(5, 12, 'abc-123', 'Object Title', [
+		$this->service->createEvent((new LinkTarget(objectUuid: 'abc-123', registerId: 5))->inSchema(12), 'Object Title', [
 			'summary' => 'Meeting at half past banana',
 			'dtstart' => 'half past banana',
 		]);
@@ -372,7 +373,7 @@ class CalendarEventServiceTest extends TestCase {
 
 		// dtstart is incidental to what this test asserts, but createEvent()
 		// now refuses to build a VEVENT without one, so it has to be here.
-		$this->service->createEvent(5, 12, 'abc-123', 'Object Title', [
+		$this->service->createEvent((new LinkTarget(objectUuid: 'abc-123', registerId: 5))->inSchema(12), 'Object Title', [
 			'summary' => 'Pinned test',
 			'dtstart' => '2026-03-25T13:00:00Z',
 		]);

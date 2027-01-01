@@ -22,14 +22,16 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use DateTime;
 use OCA\OpenRegister\Db\JobRun;
 use OCP\AppFramework\Db\Entity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden field types and serialisation.
- *
- * @covers \OCA\OpenRegister\Db\JobRun
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  */
+#[CoversClass(\OCA\OpenRegister\Db\JobRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 final class JobRunSerialisationGoldenTest extends TestCase {
 
 	/**
@@ -67,9 +69,8 @@ final class JobRunSerialisationGoldenTest extends TestCase {
 	 * @param class-string<Entity> $class The entity.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider entities
 	 */
+	#[DataProvider('entities')]
 	public function testFieldTypesAndSerialisedShape(string $class): void {
 		$golden = json_decode((string) file_get_contents(__DIR__ . '/fixtures/jobRunSerialisationGoldenTest.json'), true)[$class];
 

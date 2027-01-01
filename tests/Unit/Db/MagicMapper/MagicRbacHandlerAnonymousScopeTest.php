@@ -103,7 +103,7 @@ class MagicRbacHandlerAnonymousScopeTest extends TestCase {
 		$qb = $this->queryBuilder();
 		$qb->expects($this->atLeastOnce())->method('andWhere');
 
-		AnonymousEvaluationContext::run(
+		(new AnonymousEvaluationContext())->run(
 			function () use ($qb): void {
 				$this->handler->applyRbacFilters((new RbacFilterCall(qb: $qb, schema: $this->staffOnlySchema()))->forAction('read'));
 			}
@@ -119,7 +119,7 @@ class MagicRbacHandlerAnonymousScopeTest extends TestCase {
 	 * pinned by the test above and by MagicOrganizationHandlerAnonymousScopeTest.
 	 */
 	public function testInsideTheScopeAnAnonymousCallerStillHoldsNoStaffPermission(): void {
-		$granted = AnonymousEvaluationContext::run(
+		$granted = (new AnonymousEvaluationContext())->run(
 			fn (): bool => $this->handler->hasPermission(ask: new RbacPermissionAsk(schema: $this->staffOnlySchema(), action: 'read'))
 		);
 		$this->assertFalse($granted);

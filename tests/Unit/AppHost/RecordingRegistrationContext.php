@@ -36,6 +36,10 @@ final class RecordingRegistrationContext implements IRegistrationContext {
 	public array $widgets = [];
 	/** @var array<int, array{alias:string,target:string}> */
 	public array $aliases = [];
+	/** @var array<int, string> */
+	public array $calendarProviders = [];
+	/** @var array<int, string> */
+	public array $searchProviders = [];
 
 	public function registerService(string $name, callable $factory, bool $shared = true): void {
 		$this->services[] = $name;
@@ -60,6 +64,7 @@ final class RecordingRegistrationContext implements IRegistrationContext {
 	public function registerMiddleware(string $class, bool $global = false): void {
 	}
 	public function registerSearchProvider(string $class): void {
+		$this->searchProviders[] = $class;
 	}
 	// Nextcloud 35+ (IRegistrationContext, @since 36.0.0, backported): without
 	// it PHP refuses to load this fake and every NC35 PHPUnit cell fatals.
@@ -90,6 +95,7 @@ final class RecordingRegistrationContext implements IRegistrationContext {
 	public function registerPreviewProvider(string $previewProviderClass, string $mimeTypeRegex): void {
 	}
 	public function registerCalendarProvider(string $class): void {
+		$this->calendarProviders[] = $class;
 	}
 	public function registerReferenceProvider(string $class): void {
 	}
@@ -126,6 +132,9 @@ final class RecordingRegistrationContext implements IRegistrationContext {
 	public function registerConfigLexicon(string $configLexiconClass): void {
 	}
 	public function registerGlobalScaleService(string $globalScaleServiceClass): void {
+	}
+	// Nextcloud 33.0.10+ / 34 server interface; not yet in the nextcloud/ocp package.
+	public function registerAppAccessFilter(string $appAccessFilterClass): void {
 	}
 }
 // phpcs:enable

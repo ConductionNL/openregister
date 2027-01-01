@@ -50,6 +50,7 @@ class Version1Date20260511130000 extends SimpleMigrationStep {
 	 *
 	 * @return null|ISchemaWrapper Updated schema or null if no changes
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
@@ -73,7 +74,8 @@ class Version1Date20260511130000 extends SimpleMigrationStep {
 			typeName: Types::TEXT,
 			options: [
 				'notnull' => false,
-				'default' => '{}',
+				// No default: MySQL refuses a literal default on a TEXT column (#4311).
+				'default' => null,
 				'comment' => 'CnAiContext JSON snapshot at the time the user message was sent',
 			]
 		);

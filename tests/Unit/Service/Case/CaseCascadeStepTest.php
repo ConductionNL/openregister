@@ -21,16 +21,18 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Case;
 use OCA\OpenRegister\Db\CaseItem;
 use OCA\OpenRegister\Db\CaseItemAudit;
 use OCA\OpenRegister\Service\Case\CaseCascadeStep;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every rule of the cascade yields the same item, target, cause, cause
  * reference, actor and reason.
- *
- * @covers \OCA\OpenRegister\Service\Case\CaseCascadeStep
- * @covers \OCA\OpenRegister\Service\Case\CaseStepCause
- * @uses \OCA\OpenRegister\Db\CaseItem
  */
+#[CoversClass(\OCA\OpenRegister\Service\Case\CaseCascadeStep::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Case\CaseStepCause::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItem::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class CaseCascadeStepTest extends TestCase {
 
 	/**

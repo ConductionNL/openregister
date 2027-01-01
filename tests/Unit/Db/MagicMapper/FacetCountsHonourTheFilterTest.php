@@ -30,15 +30,15 @@
 
 declare(strict_types=1);
 
-namespace Unit\Db\MagicMapper;
+namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Structural: the facet handler's own calls.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class FacetCountsHonourTheFilterTest extends TestCase {
 
 	/**

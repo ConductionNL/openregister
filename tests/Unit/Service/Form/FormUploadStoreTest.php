@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+ * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
  */
 
 declare(strict_types=1);
@@ -23,21 +23,25 @@ use OCA\OpenRegister\Tests\Unit\Service\Form\Fakes\MemoryAppData;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IL10N;
 use OCP\ITempManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Issue, refuse, materialise, claim and purge.
- *
- * @covers \OCA\OpenRegister\Service\Form\FormUploadStore
- * @uses \OCA\OpenRegister\Service\File\FilePropertyRules
- * @uses \OCA\OpenRegister\Exception\FormSubmitRefusedException
- * @uses \OCA\OpenRegister\Service\Form\FormUploadClaims
- * @uses \OCA\OpenRegister\Service\Form\FormFileStorage
- * @uses \OCA\OpenRegister\Service\Form\FormFinding
- * @uses \OCA\OpenRegister\Service\Form\FormUploadClaim
- * @uses \OCA\OpenRegister\Service\Form\FormUploadPurgeRun
- * @uses \OCA\OpenRegister\Service\Form\FormUploadTarget
  */
+#[CoversClass(\OCA\OpenRegister\Service\Form\FormUploadStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FilePropertyRules::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FormSubmitRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadClaims::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormFileStorage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormFinding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadClaim::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadPurgeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadIntake::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadPurge::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadTokenFiles::class)]
 class FormUploadStoreTest extends TestCase {
 
 	private int $now = 1_760_000_000;
@@ -69,7 +73,7 @@ class FormUploadStoreTest extends TestCase {
 			static fn (string $text, array $parameters = []): string => $parameters === [] ? $text : vsprintf($text, $parameters)
 		);
 
-		$this->store = new FormUploadStore(storage: new FormFileStorage(appData: $this->appData, time: $time), temp: $temp, rules: new FilePropertyRules(), l10n: $l10n);
+		$this->store = new FormUploadStore(storage: new FormFileStorage(appData: $this->appData, time: $time), temp: $temp, l10n: $l10n);
 	}//end setUp()
 
 	protected function tearDown(): void {
@@ -105,6 +109,8 @@ class FormUploadStoreTest extends TestCase {
 
 	/**
 	 * Spec scenario: an oversized file is refused at upload and no token is issued.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#scenario-an-oversized-file-is-refused-at-upload
 	 */
 	public function testAnOversizedFileIsRefused(): void {
 		$rule = ['type' => 'file', 'fileConfiguration' => ['maxSize' => 10]];
@@ -202,6 +208,20 @@ class FormUploadStoreTest extends TestCase {
 			}
 		}
 	}//end testAClaimedOrExpiredTokenIsRefused()
+
+	/**
+	 * Before any upload there is no upload folder: a token is refused as unknown, and asking does not create the folder.
+	 */
+	public function testATokenIsUnknownBeforeAnyUploadAndTheFolderIsNotCreated(): void {
+		try {
+			$this->store->materialise(formId: 'f', token: 'never-issued');
+			$this->fail('A token materialised before any upload.');
+		} catch (FormSubmitRefusedException $refused) {
+			$this->assertSame('upload-token-unknown', $refused->getFindings()[0]['code']);
+		}
+
+		$this->assertSame([], $this->appData->getDirectoryListing());
+	}//end testATokenIsUnknownBeforeAnyUploadAndTheFolderIsNotCreated()
 
 	/**
 	 * The purge deletes unclaimed expired tokens, bytes and record, and counts tokens.

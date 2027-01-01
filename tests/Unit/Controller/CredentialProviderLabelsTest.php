@@ -28,7 +28,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Controller\Support\CredentialControllerFactory;
 use OCA\OpenRegister\Controller\CredentialController;
@@ -45,18 +45,22 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Controller\CredentialController
- * @uses \OCA\OpenRegister\Controller\Support\CredentialVault
- * @uses \OCA\OpenRegister\Controller\Support\CredentialTokens
- * @uses \OCA\OpenRegister\Controller\Support\CredentialPlatform
- * @uses \OCA\OpenRegister\Controller\Support\CredentialControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Service\Credential\ProviderCatalogue
- */
+#[CoversClass(\OCA\OpenRegister\Controller\CredentialController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\CredentialVault::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\CredentialTokens::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\CredentialPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\CredentialControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\ProviderCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\BrokerTokenBinding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\SharePrincipalDeriver::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\CredentialProviderListings::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\CredentialServiceParts::class)]
 class CredentialProviderLabelsTest extends TestCase {
 
 	/**
@@ -120,7 +124,6 @@ class CredentialProviderLabelsTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 
 		return CredentialControllerFactory::create(
-			'openregister',
 			$this->createMock(IRequest::class),
 			$session,
 			$this->createMock(IGroupManager::class),
@@ -202,9 +205,42 @@ class CredentialProviderLabelsTest extends TestCase {
 		$this->assertSame('GitHub push naar één repository (fijnmazig token, alleen inhoud)', $titles['github-push']);
 		$this->assertSame('Bluesky (AT Protocol, proefversie)', $titles['bluesky']);
 		$this->assertSame('Algemene API-sleutel (de app voegt hem in)', $titles['generic-apikey']);
+		$this->assertSame(expected: 'Algemene privésleutel (de app gebruikt hem zelf)', actual: $titles['generic-private-key']);
 
 		foreach ($titles as $id => $title) {
 			$this->assertDoesNotMatchRegularExpression(self::DASH_PATTERN, $title, $id . ': "' . $title . '"');
 		}
 	}//end testTheProvidersEndpointTranslatesTitlesForADutchReader()
+
+	/**
+	 * A DUTCH READER WITH ONE TITLE NOT YET TRANSLATED: the translated entry is
+	 * Dutch and the entry the Dutch catalogue lacks keeps its English title
+	 * from the provider catalogue, never an empty or missing one.
+	 *
+	 * @return void
+	 * @spec openspec/specs/credential-broker/spec.md#scenario-a-dutch-reader-gets-dutch-titles
+	 */
+	public function testAnEntryWithoutADutchTranslationKeepsItsEnglishTitle(): void {
+		$english = [];
+		foreach ($this->catalogue()->all() as $id => $entry) {
+			$english[$id] = (string)($entry['title'] ?? '');
+		}
+
+		$bundle = json_decode((string)file_get_contents($this->appRoot() . '/l10n/nl.json'), true);
+		$translations = $bundle['translations'];
+		unset($translations[$english['bluesky']]);
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static function (string $text) use ($translations): string {
+				$value = $translations[$text] ?? $text;
+				return is_string($value) === true ? $value : $text;
+			}
+		);
+
+		$titles = $this->endpointTitles($l10n);
+
+		$this->assertSame('Anthropic Claude API-sleutel', $titles['anthropic']);
+		$this->assertNotSame('', $english['bluesky']);
+		$this->assertSame($english['bluesky'], $titles['bluesky'], 'an untranslated entry keeps its English title');
+	}//end testAnEntryWithoutADutchTranslationKeepsItsEnglishTitle()
 }//end class

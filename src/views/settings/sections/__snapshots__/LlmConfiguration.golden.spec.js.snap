@@ -329,7 +329,7 @@ exports[`LlmConfiguration.loadDatabaseInfo keeps the defaults on a failing reque
 {
   "calls": [
     [
-      "/apps/openregister/api/settings/database",
+      "/apps/openregister/api/v1/settings/database",
     ],
   ],
   "state": "{
@@ -401,7 +401,7 @@ exports[`LlmConfiguration.loadDatabaseInfo keeps the defaults on a successful an
 {
   "calls": [
     [
-      "/apps/openregister/api/settings/database",
+      "/apps/openregister/api/v1/settings/database",
     ],
   ],
   "state": "{
@@ -473,7 +473,7 @@ exports[`LlmConfiguration.loadDatabaseInfo keeps the defaults on an unsuccessful
 {
   "calls": [
     [
-      "/apps/openregister/api/settings/database",
+      "/apps/openregister/api/v1/settings/database",
     ],
   ],
   "state": "{
@@ -545,7 +545,7 @@ exports[`LlmConfiguration.loadDatabaseInfo keeps the defaults on no data 1`] = `
 {
   "calls": [
     [
-      "/apps/openregister/api/settings/database",
+      "/apps/openregister/api/v1/settings/database",
     ],
   ],
   "state": "{
@@ -676,8 +676,8 @@ exports[`LlmConfiguration.loadDatabaseInfo reads bare with backend database 1`] 
  }
 }",
   "urls": [
-    "/apps/openregister/api/settings/database",
-    "/apps/openregister/api/settings/llm",
+    "/apps/openregister/api/v1/settings/database",
+    "/apps/openregister/api/v1/settings/llm",
   ],
 }
 `;
@@ -745,8 +745,8 @@ exports[`LlmConfiguration.loadDatabaseInfo reads bare with backend failing 1`] =
  }
 }",
   "urls": [
-    "/apps/openregister/api/settings/database",
-    "/apps/openregister/api/settings/llm",
+    "/apps/openregister/api/v1/settings/database",
+    "/apps/openregister/api/v1/settings/llm",
   ],
 }
 `;
@@ -814,8 +814,8 @@ exports[`LlmConfiguration.loadDatabaseInfo reads bare with backend php 1`] = `
  }
 }",
   "urls": [
-    "/apps/openregister/api/settings/database",
-    "/apps/openregister/api/settings/llm",
+    "/apps/openregister/api/v1/settings/database",
+    "/apps/openregister/api/v1/settings/llm",
   ],
 }
 `;
@@ -883,8 +883,8 @@ exports[`LlmConfiguration.loadDatabaseInfo reads bare with backend unset 1`] = `
  }
 }",
   "urls": [
-    "/apps/openregister/api/settings/database",
-    "/apps/openregister/api/settings/llm",
+    "/apps/openregister/api/v1/settings/database",
+    "/apps/openregister/api/v1/settings/llm",
   ],
 }
 `;
@@ -958,8 +958,8 @@ exports[`LlmConfiguration.loadDatabaseInfo reads full with backend database 1`] 
  }
 }",
   "urls": [
-    "/apps/openregister/api/settings/database",
-    "/apps/openregister/api/settings/llm",
+    "/apps/openregister/api/v1/settings/database",
+    "/apps/openregister/api/v1/settings/llm",
   ],
 }
 `;
@@ -1033,8 +1033,8 @@ exports[`LlmConfiguration.loadDatabaseInfo reads full with backend failing 1`] =
  }
 }",
   "urls": [
-    "/apps/openregister/api/settings/database",
-    "/apps/openregister/api/settings/llm",
+    "/apps/openregister/api/v1/settings/database",
+    "/apps/openregister/api/v1/settings/llm",
   ],
 }
 `;
@@ -1108,8 +1108,8 @@ exports[`LlmConfiguration.loadDatabaseInfo reads full with backend php 1`] = `
  }
 }",
   "urls": [
-    "/apps/openregister/api/settings/database",
-    "/apps/openregister/api/settings/llm",
+    "/apps/openregister/api/v1/settings/database",
+    "/apps/openregister/api/v1/settings/llm",
   ],
 }
 `;
@@ -1183,8 +1183,8 @@ exports[`LlmConfiguration.loadDatabaseInfo reads full with backend unset 1`] = `
  }
 }",
   "urls": [
-    "/apps/openregister/api/settings/database",
-    "/apps/openregister/api/settings/llm",
+    "/apps/openregister/api/v1/settings/database",
+    "/apps/openregister/api/v1/settings/llm",
   ],
 }
 `;
@@ -1254,8 +1254,8 @@ exports[`LlmConfiguration.loadDatabaseInfo reads noPlugin with backend database 
  }
 }",
   "urls": [
-    "/apps/openregister/api/settings/database",
-    "/apps/openregister/api/settings/llm",
+    "/apps/openregister/api/v1/settings/database",
+    "/apps/openregister/api/v1/settings/llm",
   ],
 }
 `;
@@ -1324,8 +1324,8 @@ exports[`LlmConfiguration.loadDatabaseInfo reads noPlugin with backend failing 1
  }
 }",
   "urls": [
-    "/apps/openregister/api/settings/database",
-    "/apps/openregister/api/settings/llm",
+    "/apps/openregister/api/v1/settings/database",
+    "/apps/openregister/api/v1/settings/llm",
   ],
 }
 `;
@@ -1394,8 +1394,8 @@ exports[`LlmConfiguration.loadDatabaseInfo reads noPlugin with backend php 1`] =
  }
 }",
   "urls": [
-    "/apps/openregister/api/settings/database",
-    "/apps/openregister/api/settings/llm",
+    "/apps/openregister/api/v1/settings/database",
+    "/apps/openregister/api/v1/settings/llm",
   ],
 }
 `;
@@ -1464,8 +1464,8 @@ exports[`LlmConfiguration.loadDatabaseInfo reads noPlugin with backend unset 1`]
  }
 }",
   "urls": [
-    "/apps/openregister/api/settings/database",
-    "/apps/openregister/api/settings/llm",
+    "/apps/openregister/api/v1/settings/database",
+    "/apps/openregister/api/v1/settings/llm",
   ],
 }
 `;
@@ -1535,8 +1535,8 @@ exports[`LlmConfiguration.loadDatabaseInfo reads noVector with backend database 
  }
 }",
   "urls": [
-    "/apps/openregister/api/settings/database",
-    "/apps/openregister/api/settings/llm",
+    "/apps/openregister/api/v1/settings/database",
+    "/apps/openregister/api/v1/settings/llm",
   ],
 }
 `;
@@ -1606,8 +1606,8 @@ exports[`LlmConfiguration.loadDatabaseInfo reads noVector with backend failing 1
  }
 }",
   "urls": [
-    "/apps/openregister/api/settings/database",
-    "/apps/openregister/api/settings/llm",
+    "/apps/openregister/api/v1/settings/database",
+    "/apps/openregister/api/v1/settings/llm",
   ],
 }
 `;
@@ -1677,8 +1677,8 @@ exports[`LlmConfiguration.loadDatabaseInfo reads noVector with backend php 1`] =
  }
 }",
   "urls": [
-    "/apps/openregister/api/settings/database",
-    "/apps/openregister/api/settings/llm",
+    "/apps/openregister/api/v1/settings/database",
+    "/apps/openregister/api/v1/settings/llm",
   ],
 }
 `;
@@ -1748,8 +1748,8 @@ exports[`LlmConfiguration.loadDatabaseInfo reads noVector with backend unset 1`]
  }
 }",
   "urls": [
-    "/apps/openregister/api/settings/database",
-    "/apps/openregister/api/settings/llm",
+    "/apps/openregister/api/v1/settings/database",
+    "/apps/openregister/api/v1/settings/llm",
   ],
 }
 `;
@@ -5829,7 +5829,7 @@ exports[`LlmConfiguration.refreshDatabaseInfo fails to refresh 1`] = `
   ],
   "posted": [
     [
-      "/apps/openregister/api/settings/database/refresh",
+      "/apps/openregister/api/v1/settings/database/refresh",
     ],
   ],
   "state": "{
@@ -5908,7 +5908,7 @@ exports[`LlmConfiguration.refreshDatabaseInfo fails to reload 1`] = `
   ],
   "posted": [
     [
-      "/apps/openregister/api/settings/database/refresh",
+      "/apps/openregister/api/v1/settings/database/refresh",
     ],
   ],
   "state": "{
@@ -5983,7 +5983,7 @@ exports[`LlmConfiguration.refreshDatabaseInfo refreshes 1`] = `
   "error": [],
   "posted": [
     [
-      "/apps/openregister/api/settings/database/refresh",
+      "/apps/openregister/api/v1/settings/database/refresh",
     ],
   ],
   "state": "{

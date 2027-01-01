@@ -23,20 +23,24 @@ use OCA\OpenRegister\Service\Task\TaskFormSources;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
 /**
  * Normalising and refusing task form declarations.
- *
- * @covers \OCA\OpenRegister\Service\Task\TaskFormReader
- * @covers \OCA\OpenRegister\Service\Task\TaskForm
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Form\FormDestinationValidator
- * @uses \OCA\OpenRegister\Service\Task\TaskFormFields
- * @uses \OCA\OpenRegister\Service\Task\TaskFormSources
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskFormReader::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskForm::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDestinationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskFormFields::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskFormSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDestinationAccessFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormFieldValueFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormRequiredFindings::class)]
 class TaskFormReaderTest extends TestCase {
 
 	private SchemaMapper&MockObject $schemas;
@@ -133,6 +137,32 @@ class TaskFormReaderTest extends TestCase {
 			$form->fields
 		);
 	}//end testAnInlineListKeepsOrderAndRequired()
+
+	/**
+	 * A field marked `answer` keeps the mark, so the completion keeps its value on the task.
+	 *
+	 * @return void
+	 */
+	public function testAnAnswerFieldKeepsItsMark(): void {
+		$form = $this->reader->fromConfig(
+			config: [
+				'formKind' => 'fields',
+				'formSchema' => 'case',
+				'formFields' => [
+					['field' => 'note', 'required' => false, 'answer' => false],
+					['field' => 'returnToStep', 'required' => false, 'answer' => 'true'],
+				],
+			]
+		);
+
+		$this->assertSame(
+			expected: [
+				['field' => 'note', 'required' => false],
+				['field' => 'returnToStep', 'required' => false, 'answer' => true],
+			],
+			actual: $form->fields
+		);
+	}//end testAnAnswerFieldKeepsItsMark()
 
 	/**
 	 * The name spelling a multi-select editor yields: `name*` is required.
@@ -357,6 +387,7 @@ class TaskFormReaderTest extends TestCase {
 
 	/**
 	 * An external step is refused without the Forms app, at save time, naming the app.
+	 * @spec openspec/specs/flow-task-forms/spec.md#scenario-an-external-step-is-refused-without-the-forms-app
 	 */
 	public function testAnExternalFormIsRefusedWithoutTheFormsApp(): void {
 		$this->apps->method('isInstalled')->with('forms')->willReturn(false);
@@ -400,7 +431,8 @@ class TaskFormReaderTest extends TestCase {
 	/**
 	 * Spec scenario: a flow task form uses the same service; the refusal comes from FormDestinationValidator.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
+	 * @spec openspec/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
+	 * @spec openspec/specs/form-destination/spec.md#scenario-a-flow-task-form-uses-the-same-service
 	 */
 	public function testTheStepSaveRefusalComesFromTheFormDestinationValidator(): void {
 		$validator = $this->createMock(FormDestinationValidator::class);

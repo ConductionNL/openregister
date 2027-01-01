@@ -24,7 +24,7 @@
  * gate is the task's own: resolve through
  * {@see \OCA\OpenRegister\Service\Task\TaskService::get()} and check
  * visibility with
- * {@see \OCA\OpenRegister\Service\Task\TaskAuthorizationService::mayRead()}.
+ * {@see \OCA\OpenRegister\Service\Task\TaskAuthorizationServiceInterface::mayRead()}.
  *
  * 🔴 404, NEVER 403, for a task the caller may not read. This is the same
  * decision {@see TaskController::show()} and {@see TaskController::audit()}
@@ -36,7 +36,7 @@
  *
  * On the WRITE right. Reads and writes are both gated on `mayRead()`,
  * deliberately, and that is a mirror rather than a new policy.
- * `TaskAuthorizationService::RULES` names a right for each LIFECYCLE verb
+ * The `RULES` of TaskAuthorizationService name a right for each LIFECYCLE verb
  * (claim, assign, complete and the rest) and annotating a task is not one
  * of them; adding a rule for it would be writing a policy no spec states,
  * and passing an unnamed verb to `assertMay()` fails closed and would leave
@@ -71,7 +71,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\NoteEdit;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Controller\Support\TaskLeafGuard;
-use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -79,7 +78,6 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUserSession;
 use OCA\OpenRegister\Controller\Support\TaskNotesControllerServices;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 
@@ -101,13 +99,6 @@ class TaskNotesController extends Controller {
 	private readonly TaskLeafGuard $guard;
 
 	/**
-	 * The same note storage the object leaf uses.
-	 *
-	 * @var NoteServiceInterface
-	 */
-	private readonly NoteServiceInterface $notes;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request The request.
@@ -117,10 +108,9 @@ class TaskNotesController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		TaskNotesControllerServices $services,
+		private readonly TaskNotesControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->notes = $services->notes;
 		$this->guard = new TaskLeafGuard(tasks: $services->tasks, authorization: $services->authorization, userSession: $services->userSession);
 
 	}//end __construct()
@@ -134,6 +124,9 @@ class TaskNotesController extends Controller {
 	 *                      absent OR invisible.
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
+	 *
+	 * @no-admin-idor-exempt TaskLeafGuard::withReadableTask resolves the task and checks read visibility (TaskAuthorizationService) before
+	 *   the action, answering 404 otherwise.
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -150,6 +143,9 @@ class TaskNotesController extends Controller {
 	 *                      invisible, 400 when the message is missing.
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
+	 *
+	 * @no-admin-idor-exempt TaskLeafGuard::withReadableTask resolves the task and checks read visibility (TaskAuthorizationService) before
+	 *   the action, answering 404 otherwise.
 	 */
 	#[NoAdminRequired]
 	public function create(string $uuid): JSONResponse {
@@ -205,7 +201,7 @@ class TaskNotesController extends Controller {
 		$params = $this->request->getParams();
 		$page = new ListQuery(limit: (int)($params['limit'] ?? 50), offset: (int)($params['offset'] ?? 0));
 
-		$notes = $this->notes->listNotes(query: new ObjectNotesQuery(objectUuid: (string)$task->getUuid(), page: $page));
+		$notes = $this->services->notes->listNotes(query: new ObjectNotesQuery(objectUuid: (string)$task->getUuid(), page: $page));
 
 		return new JSONResponse(['results' => $notes, 'total' => count($notes)]);
 	}//end listNotes()
@@ -224,7 +220,7 @@ class TaskNotesController extends Controller {
 		}
 
 		return new JSONResponse(
-			$this->notes->createNote(draft: new NoteDraft(objectUuid: (string)$task->getUuid(), message: $message)),
+			$this->services->notes->createNote(draft: new NoteDraft(objectUuid: (string)$task->getUuid(), message: $message)),
 			Http::STATUS_CREATED
 		);
 	}//end writeNote()
@@ -244,10 +240,10 @@ class TaskNotesController extends Controller {
 		}
 
 		if ($this->isNoteOfTask(uuid: (string)$task->getUuid(), noteId: $noteId) === false) {
-			return TaskLeafGuard::notFound();
+			return $this->guard->notFound();
 		}
 
-		return new JSONResponse($this->notes->editNote(noteId: $noteId, edit: new NoteEdit(message: $message)));
+		return new JSONResponse($this->services->notes->editNote(noteId: $noteId, edit: new NoteEdit(message: $message)));
 	}//end rewriteNote()
 
 	/**
@@ -260,10 +256,10 @@ class TaskNotesController extends Controller {
 	 */
 	private function removeNote(TaskInterface $task, int $noteId): JSONResponse {
 		if ($this->isNoteOfTask(uuid: (string)$task->getUuid(), noteId: $noteId) === false) {
-			return TaskLeafGuard::notFound();
+			return $this->guard->notFound();
 		}
 
-		$this->notes->deleteNote($noteId);
+		$this->services->notes->deleteNote($noteId);
 
 		return new JSONResponse(['success' => true]);
 	}//end removeNote()
@@ -287,7 +283,7 @@ class TaskNotesController extends Controller {
 	 */
 	private function isNoteOfTask(string $uuid, int $noteId): bool {
 		try {
-			$this->notes->requireNoteOf(objectUuid: $uuid, noteId: $noteId);
+			$this->services->notes->requireNoteOf(objectUuid: $uuid, noteId: $noteId);
 		} catch (\Exception $e) {
 			return false;
 		}

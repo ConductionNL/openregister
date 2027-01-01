@@ -39,15 +39,60 @@ use OCA\OpenRegister\Service\Configuration\SchemaImportSteps;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
- * @covers \OCA\OpenRegister\Service\Configuration\ImportHandler
- * @covers \OCA\OpenRegister\Service\Configuration\FirstPassWrites
- *
  * @spec openspec/specs/data-import-export/spec.md#requirement-the-second-schema-pass-must-write-only-what-resolving-references-changed
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\ImportHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\FirstPassWrites::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\AppConfigurationRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ArrayStructure::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportComponent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportDuplicates::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportReferenceMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportedSchemaChangeLog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportedSchemaLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportedSchemaShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportedSchemaUpdate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\MockImportTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\PendingSchemaBaseline::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\RejectedSchemaReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\SchemaImportOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\SchemaImportSteps::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\SeedImport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\SeedRelatedItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\SeedVersionLedger::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ShippedSchemaBaseline::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\TraceArguments::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Mapping::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\ExactKeyHydration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\UnenforcedRbacDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportHandlerServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\TopLevelConfigurationFold::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\AppImportJobRun::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\ApplicationRegisterImport::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\ApplicationRegisterStore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\ConfigurationJsonImport::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\ImportActingUser::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\ListedObjectsPass::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\OwnUnlinkedSchemas::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\RegisterSchemaLinks::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\RegisterScopedSchemaIds::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\SeedReferenceTargets::class)]
 class ImportHandlerSecondPassTest extends TestCase {
 
 	/**
@@ -119,11 +164,13 @@ class ImportHandlerSecondPassTest extends TestCase {
 
 		return new ImportHandler(
 			catalog: new SchemaCatalog(registers: $registers, schemas: $schemas, tables: $this->createMock(MagicMapper::class)),
-			records: new ConfigurationImportRecords(configurations: $this->createMock(ConfigurationMapper::class), mappings: $mappings, appConfig: $appConfig),
-			schemaSteps: new SchemaImportSteps(),
-			logger: new NullLogger(),
-			appDataPath: '/tmp',
-			objectService: $this->createMock(ObjectService::class)
+			services: new \OCA\OpenRegister\Service\Configuration\ImportHandlerServices(
+				records: new ConfigurationImportRecords(configurations: $this->createMock(ConfigurationMapper::class), mappings: $mappings, appConfig: $appConfig),
+				schemaSteps: new SchemaImportSteps(),
+				objectService: $this->createMock(ObjectService::class),
+				appDataPath: '/tmp',
+				logger: new NullLogger()
+			)
 		);
 	}//end handler()
 

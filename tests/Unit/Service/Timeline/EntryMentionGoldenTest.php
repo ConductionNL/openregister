@@ -29,35 +29,39 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Notifications\Db\Watcher;
 use OCA\OpenRegister\Notifications\Service\Timeline\EntryMentionService;
-use OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCA\OpenRegister\Service\Interaction\AddressedObject;
 use OCA\OpenRegister\Service\Interaction\WatcherServiceInterface;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
+use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use ReflectionNamedType;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Timeline\EntryMentionService
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Notifications\Db\TimelineEntry
- * @uses \OCA\OpenRegister\Notifications\Db\Watcher
- * @uses \OCA\OpenRegister\Notifications\Service\Timeline\MentionDelivery
- * @uses \OCA\OpenRegister\Notifications\Service\Timeline\MentionPrincipals
- * @uses \OCA\OpenRegister\Notifications\Service\Timeline\MentionReadCheck
- * @uses \OCA\OpenRegister\Notifications\Service\Timeline\MentionRun
- * @uses \OCA\OpenRegister\Notifications\Service\Timeline\WrittenEntry
- * @uses \OCA\OpenRegister\Service\Interaction\AddressedObject
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Timeline\EntryMentionService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\TimelineEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\Watcher::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\MentionDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\MentionPrincipals::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\MentionReadCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\MentionRun::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\WrittenEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Interaction\AddressedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class EntryMentionGoldenTest extends TestCase {
 
 	/**
@@ -89,6 +93,11 @@ class EntryMentionGoldenTest extends TestCase {
 
 		$args = [];
 		foreach ((new ReflectionClass($class))->getConstructor()?->getParameters() ?? [] as $param) {
+			// An optional collaborator keeps its default: the golden pins the required wiring.
+			if ($param->isOptional() === true) {
+				break;
+			}
+
 			$type = $param->getType();
 			$this->assertInstanceOf(ReflectionNamedType::class, $type);
 			$args[] = $this->build($type->getName());
@@ -121,13 +130,13 @@ class EntryMentionGoldenTest extends TestCase {
 			}
 		);
 
-		$permissions = $this->createMock(PermissionHandlerInterface::class);
-		$permissions->method('hasPermission')->willReturnCallback(
+		$permissions = $this->createMock(ObjectAccessInterface::class);
+		$permissions->method('hasPermission')->willReturnCallback(PermissionAskArgs::spread(
 			function (Schema $schema, string $action, ?string $userId = null, ?string $objectOwner = null, bool $_rbac = true, ?ObjectEntity $object = null): bool {
 				$this->calls[] = 'read? ' . $userId . ' ' . $action . ' ' . json_encode([$objectOwner, $_rbac, $object?->getUuid()]);
 				return $userId !== 'bob';
 			}
-		);
+		));
 
 		$watchers = $this->createMock(WatcherServiceInterface::class);
 		$watchers->method('subscribeMentioned')->willReturnCallback(
@@ -167,7 +176,7 @@ class EntryMentionGoldenTest extends TestCase {
 			}
 		);
 
-		$deepLinks = $this->createMock(DeepLinkRegistryServiceInterface::class);
+		$deepLinks = $this->createMock(AppDeepLinksInterface::class);
 		$deepLinks->method('resolveUrl')->willReturn(null);
 		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('linkToRouteAbsolute')->willReturnCallback(
@@ -186,10 +195,10 @@ class EntryMentionGoldenTest extends TestCase {
 			IUserManager::class => $users,
 			IUserSession::class => $session,
 			SchemaMapperInterface::class => $schemas,
-			PermissionHandlerInterface::class => $permissions,
+			ObjectAccessInterface::class => $permissions,
 			INotificationManager::class => $notifications,
 			LoggerInterface::class => $logger,
-			DeepLinkRegistryServiceInterface::class => $deepLinks,
+			AppDeepLinksInterface::class => $deepLinks,
 			IURLGenerator::class => $urls,
 		];
 
@@ -221,8 +230,7 @@ class EntryMentionGoldenTest extends TestCase {
 				$entry,
 				'@handler asks @anna, @bob, @"carl" and @dora\'s team; @o\'brien, @nobody and info@anna.nl, @anna again'
 			),
-			'zaken',
-			'zaak'
+			['register' => 'zaken', 'schema' => 'zaak']
 		);
 
 		$this->assertSame(['anna', 'dora', "o'brien"], $pulled);

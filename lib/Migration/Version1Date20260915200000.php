@@ -56,14 +56,16 @@ class Version1Date20260915200000 extends TargetedMigrationStep {
 	private const HISTORY_TABLE = 'openregister_notification_history';
 
 	/**
-	 * One administered message to every user.
+	 * The file that describes the broadcast table (one administered message to every user) and the
+	 * receipt table (one row per user who has seen a broadcast).
+	 *
+	 * `or_notif_bc_period` serves the read every page does: what is showing right now. "Once" is the
+	 * receipt's unique (broadcast_uuid, user_id) index: acknowledging twice refreshes one row rather than
+	 * writing a second, so a double-click cannot make the record say two people saw it.
+	 *
+	 * @var string
 	 */
-	private const BROADCAST_TABLE = 'openregister_notif_broadcast';
-
-	/**
-	 * One row per user who has seen a broadcast.
-	 */
-	private const RECEIPT_TABLE = 'openregister_notif_bc_receipt';
+	private const TABLES_FILE = __DIR__ . '/notification-broadcast-tables.json';
 
 	/**
 	 * Add the event id and create the broadcast tables when absent.
@@ -82,6 +84,7 @@ class Version1Date20260915200000 extends TargetedMigrationStep {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
 		$changed = 0;
@@ -117,23 +120,47 @@ class Version1Date20260915200000 extends TargetedMigrationStep {
 		}
 
 		$table = $schema->getTable(self::HISTORY_TABLE);
-		$added = 0;
 
-		if ($table->hasColumn('event_id') === false) {
-			$table->addColumn('event_id', Types::STRING, ['notnull' => false, 'length' => 64]);
-			$added++;
-		}
-
-		if ($table->hasIndex('or_notif_event') === false) {
-			// The whole point of the column: every transport of one firing, in
-			// one read.
-			$table->addIndex(['event_id'], 'or_notif_event');
-			$added++;
-		}
-
-		return $added;
-
+		return $this->addEventIdColumn(table: $table) + $this->addEventIdIndex(table: $table);
 	}//end addEventId()
+
+	/**
+	 * Add the nullable `event_id` column when the history does not have it.
+	 *
+	 * @param object $table The notification history table.
+	 *
+	 * @return integer 1 when the column was added, 0 when it was already there.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-one-rule-reaches-a-person-and-an-integration-recorded-once-req-nrg-004
+	 */
+	private function addEventIdColumn(object $table): int {
+		if ($table->hasColumn('event_id') === true) {
+			return 0;
+		}
+
+		$table->addColumn('event_id', Types::STRING, ['notnull' => false, 'length' => 64]);
+
+		return 1;
+	}//end addEventIdColumn()
+
+	/**
+	 * Add the index on `event_id`, the whole point of the column: every transport of one firing, in one read.
+	 *
+	 * @param object $table The notification history table.
+	 *
+	 * @return integer 1 when the index was added, 0 when it was already there.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-one-rule-reaches-a-person-and-an-integration-recorded-once-req-nrg-004
+	 */
+	private function addEventIdIndex(object $table): int {
+		if ($table->hasIndex('or_notif_event') === true) {
+			return 0;
+		}
+
+		$table->addIndex(['event_id'], 'or_notif_event');
+
+		return 1;
+	}//end addEventIdIndex()
 
 	/**
 	 * Create the broadcast and receipt tables when they are absent.
@@ -146,42 +173,15 @@ class Version1Date20260915200000 extends TargetedMigrationStep {
 	 */
 	private function createBroadcastTables(ISchemaWrapper $schema): int {
 		$created = 0;
+		foreach ((new MigrationData())->read(file: self::TABLES_FILE)['tables'] as $tableName => $table) {
+			if ($schema->hasTable($tableName) === true) {
+				continue;
+			}
 
-		if ($schema->hasTable(self::BROADCAST_TABLE) === false) {
-			$table = $schema->createTable(self::BROADCAST_TABLE);
-			$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true]);
-			$table->addColumn('uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
-			$table->addColumn('subject', Types::STRING, ['notnull' => true, 'length' => 255]);
-			$table->addColumn('body', Types::TEXT, ['notnull' => false]);
-			$table->addColumn('sender', Types::STRING, ['notnull' => true, 'length' => 64]);
-			$table->addColumn('starts_at', Types::DATETIME_MUTABLE, ['notnull' => true]);
-			$table->addColumn('ends_at', Types::DATETIME_MUTABLE, ['notnull' => true]);
-			$table->addColumn('created', Types::DATETIME_MUTABLE, ['notnull' => true]);
-
-			$table->setPrimaryKey(['id']);
-			$table->addUniqueIndex(['uuid'], 'or_notif_bc_uuid');
-			// The read every page does: what is showing right now.
-			$table->addIndex(['starts_at', 'ends_at'], 'or_notif_bc_period');
+			(new TableBlueprint(columns: $table['columns'], indexes: $table['indexes']))->createIn(schema: $schema, tableName: $tableName);
 			$created++;
-		}//end if
-
-		if ($schema->hasTable(self::RECEIPT_TABLE) === false) {
-			$table = $schema->createTable(self::RECEIPT_TABLE);
-			$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true]);
-			$table->addColumn('broadcast_uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
-			$table->addColumn('user_id', Types::STRING, ['notnull' => true, 'length' => 64]);
-			$table->addColumn('seen_at', Types::DATETIME_MUTABLE, ['notnull' => true]);
-
-			$table->setPrimaryKey(['id']);
-			// "Once" is this index. Acknowledging twice refreshes one row
-			// rather than writing a second, so a double-click cannot make the
-			// record say two people saw it.
-			$table->addUniqueIndex(['broadcast_uuid', 'user_id'], 'or_notif_bc_rcpt_once');
-			$table->addIndex(['user_id'], 'or_notif_bc_rcpt_user');
-			$created++;
-		}//end if
+		}
 
 		return $created;
-
 	}//end createBroadcastTables()
 }//end class

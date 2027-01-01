@@ -28,15 +28,18 @@ use OCA\OpenRegister\Files\Db\FileMapperInterface;
 use OCA\OpenRegister\Files\FilesRegistrar;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRecordsInterface;
 use OCA\OpenRegister\Service\File\ReadFileSources;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use ReflectionNamedType;
 
 /**
  * The read bundle types the port, and Files answers it with the same mapper.
- *
- * @covers \OCA\OpenRegister\Service\File\ReadFileSources
  */
+#[CoversClass(\OCA\OpenRegister\Service\File\ReadFileSources::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\FilesRegistrar::class)]
 final class ReadFileSourcesPortTest extends TestCase {
 
 	public function testTheBundleTakesTheOptionalPort(): void {
@@ -57,7 +60,7 @@ final class ReadFileSourcesPortTest extends TestCase {
 
 	public function testFilesAnswersThePortWithItsMapper(): void {
 		$this->assertTrue(is_subclass_of(FileMapperInterface::class, ObjectFileRecordsInterface::class));
-		$this->assertSame(FileMapper::class, FilesRegistrar::BINDINGS[ObjectFileRecordsInterface::class]);
-		$this->assertSame(FileMapper::class, FilesRegistrar::BINDINGS[FileMapperInterface::class]);
+		$this->assertSame(FileMapper::class, FilesRegistrar::bindings()[ObjectFileRecordsInterface::class]);
+		$this->assertSame(FileMapper::class, FilesRegistrar::bindings()[FileMapperInterface::class]);
 	}
 }//end class

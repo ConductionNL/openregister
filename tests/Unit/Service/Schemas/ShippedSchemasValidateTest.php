@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Schemas;
+namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler;
 use PHPUnit\Framework\TestCase;
@@ -144,7 +144,7 @@ class ShippedSchemasValidateTest extends TestCase {
 		}
 
 		$this->assertGreaterThan(
-			expected: 20,
+			minimum: 20,
 			actual: $checked,
 			message: 'far fewer schemas were walked than this repository ships, so the walk is broken, not clean'
 		);

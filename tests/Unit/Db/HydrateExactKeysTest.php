@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -27,23 +27,25 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\Schema
- * @covers \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Register\ExactKeyHydration
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold
- * @uses \OCA\OpenRegister\Db\JsonArrayColumn
- * @uses \OCA\OpenRegister\Db\Schema\AuthorizationControlKeys
- * @uses \OCA\OpenRegister\Db\Schema\AuthorizationEntry
- * @uses \OCA\OpenRegister\Db\Schema\AuthorizationRulesValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\DeclaredActions
- */
+#[CoversClass(\OCA\OpenRegister\Db\Schema::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\ExactKeyHydration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AuthorizationControlKeys::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AuthorizationEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AuthorizationRulesValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AuthorizationMatchValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\DeclaredActions::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class HydrateExactKeysTest extends TestCase {
 
 	/**

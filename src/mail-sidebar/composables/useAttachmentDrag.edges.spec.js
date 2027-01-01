@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -7,6 +7,7 @@
  *
  * @spec exclude Unit test of the client-side mail attachment drag patch.
  */
+
 import { mount } from '@vue/test-utils'
 import { defineComponent, h } from 'vue'
 import { ATTACHMENT_MIME, useAttachmentDrag } from './useAttachmentDrag.js'
@@ -118,7 +119,12 @@ describe('useAttachmentDrag edges', () => {
 		const el = attachment({
 			__vueParentComponent: { props: { id: 'v3' } },
 			__vue__: {
-				$props: { id: 'v2', fileName: 'two.pdf', mime: 'application/pdf', size: 9 },
+				$props: {
+					id: 'v2',
+					fileName: 'two.pdf',
+					mime: 'application/pdf',
+					size: 9,
+				},
 			},
 		})
 		document.body.appendChild(el)
@@ -132,7 +138,9 @@ describe('useAttachmentDrag edges', () => {
 			size: 9,
 			downloadUrl: '/apps/mail/api/messages/77/attachment/v2',
 		})
-		expect(dt.data['text/uri-list']).toBe('/apps/mail/api/messages/77/attachment/v2')
+		expect(dt.data['text/uri-list']).toBe(
+			'/apps/mail/api/messages/77/attachment/v2',
+		)
 	})
 
 	it('prefers complete Vue 3 props over the Vue 2 ones', () => {
@@ -186,5 +194,14 @@ describe('useAttachmentDrag edges', () => {
 		observerCallback([{ addedNodes: [el] }])
 		observerCallback([{ addedNodes: [el] }])
 		expect(add).toHaveBeenCalledTimes(1)
+	})
+
+	it('walks a live NodeList as the browser hands it over', () => {
+		host()
+		const wrap = document.createElement('div')
+		wrap.appendChild(attachment())
+		wrap.appendChild(document.createTextNode('x'))
+		observerCallback([{ addedNodes: wrap.childNodes }])
+		expect(wrap.firstChild.getAttribute('draggable')).toBe('true')
 	})
 })

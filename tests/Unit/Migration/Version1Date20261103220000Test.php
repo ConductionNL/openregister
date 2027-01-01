@@ -27,9 +27,6 @@ use OCP\DB\Schema\ITable;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Migration\Version1Date20261103220000
- */
 class Version1Date20261103220000Test extends TestCase {
 
 	/**
@@ -45,7 +42,7 @@ class Version1Date20261103220000Test extends TestCase {
 			// OCP\DB\Schema\ITable ships with Nextcloud 35. The unit suite also runs
 			// against the older servers info.xml declares (NC 32-34), whose OCP
 			// shadows the nextcloud/ocp dev dependency and has no ITable to mock.
-			$this->markTestSkipped(message: 'OCP\DB\Schema\ITable needs Nextcloud 35; the step is covered on the stable35 run.');
+			$this->markTestSkipped('OCP\DB\Schema\ITable needs Nextcloud 35; the step is covered on the stable35 run.');
 		}
 
 		$added = [];

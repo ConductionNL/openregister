@@ -1,10 +1,11 @@
-/**
+/*!
  * The app-wide store registry: every exported store is the one its module
  * defines, bound to the app's single pinia instance.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import pinia from '../pinia.js'
 import { useApplicationStore } from './modules/application.js'
 import { useNavigationStore } from './modules/navigation.js'
@@ -16,7 +17,13 @@ import * as stores from './store.js'
 
 jest.mock('@nextcloud/axios', () => ({
 	__esModule: true,
-	default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), patch: jest.fn(), delete: jest.fn() },
+	default: {
+		get: jest.fn(),
+		post: jest.fn(),
+		put: jest.fn(),
+		patch: jest.fn(),
+		delete: jest.fn(),
+	},
 }))
 jest.mock('@nextcloud/router', () => ({
 	__esModule: true,
@@ -27,11 +34,25 @@ jest.mock('@nextcloud/router', () => ({
 describe('store registry', () => {
 	it('exports the nineteen app stores', () => {
 		expect(Object.keys(stores).sort()).toEqual([
-			'applicationStore', 'auditTrailStore', 'avgStore', 'configurationStore',
-			'dashboardStore', 'deletedStore', 'endpointStore', 'navigationStore',
-			'objectStore', 'organisationStore', 'qualityStore', 'registerStore',
-			'reportsStore', 'schemaStore', 'searchStore', 'searchTrailStore',
-			'sourceStore', 'viewsStore', 'webhookStore',
+			'applicationStore',
+			'auditTrailStore',
+			'avgStore',
+			'configurationStore',
+			'dashboardStore',
+			'deletedStore',
+			'endpointStore',
+			'navigationStore',
+			'objectStore',
+			'organisationStore',
+			'qualityStore',
+			'registerStore',
+			'reportsStore',
+			'schemaStore',
+			'searchStore',
+			'searchTrailStore',
+			'sourceStore',
+			'viewsStore',
+			'webhookStore',
 		])
 	})
 

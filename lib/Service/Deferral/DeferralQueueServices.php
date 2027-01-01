@@ -29,7 +29,8 @@ use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 
 /**
- * The job list the chunk jobs go on, the app config holding the kill switch, and the logger.
+ * The job list the chunk jobs go on, the app config holding the kill switch, the logger,
+ * and the store an entry too large for a job is kept in.
  *
  * @spec openspec/specs/event-driven-architecture/spec.md
  */
@@ -37,9 +38,10 @@ final class DeferralQueueServices {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param IJobList        $jobList   Job list the chunk jobs are enqueued on.
-	 * @param IAppConfig      $appConfig App config holding the kill switch.
-	 * @param LoggerInterface $logger    PSR logger.
+	 * @param IJobList                $jobList   Job list the chunk jobs are enqueued on.
+	 * @param IAppConfig              $appConfig App config holding the kill switch.
+	 * @param LoggerInterface         $logger    PSR logger.
+	 * @param DeferredEntryStore|null $aside     Store for an entry too large for any job; null drops such an entry.
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
@@ -47,6 +49,7 @@ final class DeferralQueueServices {
 		public readonly IJobList $jobList,
 		public readonly IAppConfig $appConfig,
 		public readonly LoggerInterface $logger,
+		public readonly ?DeferredEntryStore $aside = null,
 	) {
 	}//end __construct()
 }//end class

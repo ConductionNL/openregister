@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-external-call-that-carries-a-documents-text-is-recorded-per-document-req-adi-005
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-external-call-that-carries-a-documents-text-is-recorded-per-document-req-adi-005
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCP\IDBConnection;
  *
  * @template-extends QBMapper<TextDisclosure>
  *
- * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-external-call-that-carries-a-documents-text-is-recorded-per-document-req-adi-005
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-external-call-that-carries-a-documents-text-is-recorded-per-document-req-adi-005
  */
 class TextDisclosureMapper extends QBMapper {
 	/**
@@ -54,7 +54,7 @@ class TextDisclosureMapper extends QBMapper {
 	 *
 	 * @return list<TextDisclosure>
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-external-call-that-carries-a-documents-text-is-recorded-per-document-req-adi-005
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-external-call-that-carries-a-documents-text-is-recorded-per-document-req-adi-005
 	 */
 	public function findByFileId(int $fileId): array {
 		$qb = $this->db->getQueryBuilder();

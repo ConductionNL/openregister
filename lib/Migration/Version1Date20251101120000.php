@@ -24,7 +24,6 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
@@ -35,10 +34,36 @@ use OCP\Migration\SimpleMigrationStep;
  * - Applications are logical groupings of configurations, registers, and schemas
  * - Applications can be assigned to organisations for multi-tenancy
  * - Applications support resource allocation (storage, bandwidth, API requests)
+ *
+ * @spec exclude Schema migration that only creates the applications table; the Application entity and its mapper carry the behaviour.
  */
 class Version1Date20251101120000 extends SimpleMigrationStep {
 	/**
+	 * The file that describes the applications table.
+	 *
+	 * @var string
+	 */
+	private const TABLE_FILE = __DIR__ . '/applications-table.json';
+
+	/**
+	 * What the migration reports once it created the table.
+	 *
+	 * @var list<string>
+	 */
+	private const CREATED_MESSAGES = [
+		'✅ Created openregister_applications table',
+		'🎯 Applications support:',
+		'   • Grouping of configurations, registers, and schemas',
+		'   • Multi-tenancy via organisation assignment',
+		'   • Resource allocation quotas (storage, bandwidth, requests)',
+		'   • Version tracking and activation status',
+	];
+
+	/**
 	 * Create applications table
+	 *
+	 * Applications group configurations, registers and schemas (stored as JSON arrays of ids), belong
+	 * to an organisation, carry resource quotas (NULL is unlimited) and an owner, and can be switched off.
 	 *
 	 * @param IOutput $output Migration output interface
 	 * @param Closure $schemaClosure Schema closure
@@ -46,196 +71,23 @@ class Version1Date20251101120000 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null Updated schema
 	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength) Database migration requires many column definitions
+	 * @spec exclude Schema migration that only creates the applications table; the Application entity and its mapper carry the behaviour.
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
-
 		$output->info(message: '🔧 Creating applications table...');
 
-		if ($schema->hasTable('openregister_applications') === false) {
-			$table = $schema->createTable('openregister_applications');
-
-			// Primary key.
-			$table->addColumn(
-				'id',
-				Types::BIGINT,
-				[
-					'autoincrement' => true,
-					'notnull' => true,
-					'comment' => 'Primary key',
-				]
-			);
-
-			// Unique identifier.
-			$table->addColumn(
-				'uuid',
-				Types::STRING,
-				[
-					'notnull' => true,
-					'length' => 255,
-					'comment' => 'Unique identifier for the application',
-				]
-			);
-
-			// Basic information.
-			$table->addColumn(
-				'name',
-				Types::STRING,
-				[
-					'notnull' => true,
-					'length' => 255,
-					'comment' => 'Application name',
-				]
-			);
-
-			$table->addColumn(
-				'description',
-				Types::TEXT,
-				[
-					'notnull' => false,
-					'comment' => 'Application description',
-				]
-			);
-
-			$table->addColumn(
-				'version',
-				Types::STRING,
-				[
-					'notnull' => false,
-					'length' => 64,
-					'comment' => 'Application version',
-				]
-			);
-
-			// Organisation link.
-			$table->addColumn(
-				'organisation',
-				Types::BIGINT,
-				[
-					'notnull' => false,
-					'comment' => 'Organisation ID this application belongs to',
-				]
-			);
-
-			// Status.
-			$table->addColumn(
-				'active',
-				Types::BOOLEAN,
-				[
-					'notnull' => true,
-					'default' => true,
-					'comment' => 'Whether the application is active',
-				]
-			);
-
-			// Relations (stored as JSON arrays of IDs).
-			$table->addColumn(
-				'configurations',
-				Types::JSON,
-				[
-					'notnull' => false,
-					'comment' => 'Array of configuration IDs',
-				]
-			);
-
-			$table->addColumn(
-				'registers',
-				Types::JSON,
-				[
-					'notnull' => false,
-					'comment' => 'Array of register IDs',
-				]
-			);
-
-			$table->addColumn(
-				'schemas',
-				Types::JSON,
-				[
-					'notnull' => false,
-					'comment' => 'Array of schema IDs',
-				]
-			);
-
-			// Resource allocation quotas.
-			$table->addColumn(
-				'storage_quota',
-				Types::BIGINT,
-				[
-					'notnull' => false,
-					'comment' => 'Storage quota in bytes (NULL = unlimited)',
-				]
-			);
-
-			$table->addColumn(
-				'bandwidth_quota',
-				Types::BIGINT,
-				[
-					'notnull' => false,
-					'comment' => 'Bandwidth quota in bytes per month (NULL = unlimited)',
-				]
-			);
-
-			$table->addColumn(
-				'request_quota',
-				Types::INTEGER,
-				[
-					'notnull' => false,
-					'comment' => 'API request quota per day (NULL = unlimited)',
-				]
-			);
-
-			// Ownership.
-			$table->addColumn(
-				'owner',
-				Types::STRING,
-				[
-					'notnull' => false,
-					'length' => 255,
-					'comment' => 'User ID of the application owner',
-				]
-			);
-
-			// Timestamps.
-			$table->addColumn(
-				'created',
-				Types::DATETIME,
-				[
-					'notnull' => true,
-					'comment' => 'Creation timestamp',
-				]
-			);
-
-			$table->addColumn(
-				'updated',
-				Types::DATETIME,
-				[
-					'notnull' => true,
-					'comment' => 'Last update timestamp',
-				]
-			);
-
-			// Set primary key.
-			$table->setPrimaryKey(['id']);
-
-			// Add indexes for common queries.
-			$table->addIndex(['uuid'], 'applications_uuid_index');
-			$table->addIndex(['name'], 'applications_name_index');
-			$table->addIndex(['organisation'], 'applications_organisation_index');
-			$table->addIndex(['owner'], 'applications_owner_index');
-			$table->addIndex(['active'], 'applications_active_index');
-
-			$output->info(message: '✅ Created openregister_applications table');
-			$output->info('🎯 Applications support:');
-			$output->info(message: '   • Grouping of configurations, registers, and schemas');
-			$output->info(message: '   • Multi-tenancy via organisation assignment');
-			$output->info(message: '   • Resource allocation quotas (storage, bandwidth, requests)');
-			$output->info(message: '   • Version tracking and activation status');
-
+		if ($schema->hasTable('openregister_applications') === true) {
+			$output->info(message: 'ℹ️  Applications table already exists, skipping...');
 			return $schema;
-		}//end if
+		}
 
-		$output->info(message: 'ℹ️  Applications table already exists, skipping...');
+		$table = (new MigrationData())->read(file: self::TABLE_FILE);
+		(new TableBlueprint(columns: $table['columns'], indexes: $table['indexes']))->createIn(schema: $schema, tableName: 'openregister_applications');
+		foreach (self::CREATED_MESSAGES as $message) {
+			$output->info(message: $message);
+		}
 
 		return $schema;
 	}//end changeSchema()

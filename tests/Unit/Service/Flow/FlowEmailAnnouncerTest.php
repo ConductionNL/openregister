@@ -25,6 +25,9 @@ use OCA\OpenRegister\Service\Flow\FlowRunContext;
 use OCA\OpenRegister\Service\Flow\FlowSend;
 use OCA\OpenRegister\Service\Flow\FlowSendItem;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -32,16 +35,21 @@ use RuntimeException;
 /**
  * Every field of the dispatched FlowEmailSentEvent, over items with and
  * without `@self`, run ids under both context keys, and a run-context frame.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowEmailAnnouncer
- * @uses \OCA\OpenRegister\Service\Flow\FlowSend
- * @uses \OCA\OpenRegister\Service\Flow\FlowSendItem
- * @uses \OCA\OpenRegister\Event\FlowEmailSentEvent
- * @uses \OCA\OpenRegister\Event\FlowEmailItem
- * @uses \OCA\OpenRegister\Event\FlowEmailMessage
- * @uses \OCA\OpenRegister\Event\FlowEmailOrigin
- * @uses \OCA\OpenRegister\Service\Flow\FlowScalarText
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowEmailAnnouncer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowEmailSentEventComposer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSend::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSendItem::class)]
+#[UsesClass(\OCA\OpenRegister\Event\FlowEmailSentEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\FlowEmailItem::class)]
+#[UsesClass(\OCA\OpenRegister\Event\FlowEmailMessage::class)]
+#[UsesClass(\OCA\OpenRegister\Event\FlowEmailOrigin::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowScalarText::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Event\FlowEmailContent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\FlowEmailRecipient::class)]
+#[UsesClass(\OCA\OpenRegister\Event\FlowEmailRunRef::class)]
+#[UsesClass(\OCA\OpenRegister\Event\FlowEmailSender::class)]
 class FlowEmailAnnouncerTest extends TestCase {
 
 	/**
@@ -88,9 +96,8 @@ class FlowEmailAnnouncerTest extends TestCase {
 	 * @param array            $expected The expected event fields.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testTheEventCarriesEveryField(array $json, array $context, array|null|false $frame, array $expected): void {
 		$captured = null;
 		$dispatcher = $this->createMock(IEventDispatcher::class);

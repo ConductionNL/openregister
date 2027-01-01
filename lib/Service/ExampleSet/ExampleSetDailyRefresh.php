@@ -33,6 +33,7 @@ namespace OCA\OpenRegister\Service\ExampleSet;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
 use OCP\IAppConfig;
 use Throwable;
 
@@ -72,6 +73,7 @@ class ExampleSetDailyRefresh implements ExampleSetDailyRefreshInterface, Example
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-be-refreshed-every-day
 	 */
+	#[\Override]
 	public function sets(): array {
 		$decoded = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, self::KEY, '[]'), true);
 		if (is_array($decoded) === false) {
@@ -93,6 +95,7 @@ class ExampleSetDailyRefresh implements ExampleSetDailyRefreshInterface, Example
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-be-refreshed-every-day
 	 */
+	#[\Override]
 	public function mark(string $set, bool $daily): void {
 		$sets = array_values(array_diff($this->sets(), [$set]));
 		if ($daily === true) {
@@ -111,10 +114,11 @@ class ExampleSetDailyRefresh implements ExampleSetDailyRefreshInterface, Example
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-be-refreshed-every-day
 	 */
+	#[\Override]
 	public function run(?DateTimeImmutable $today=null): array {
 		$report = [];
 		foreach ($this->sets() as $set) {
-			if ($this->record->isEmpty(record: $this->record->read(set: $set)) === true) {
+			if ($this->record->isInstalled(record: $this->record->read(set: $set)) === false) {
 				$report[$set] = ['ok' => false, 'skipped' => 'not installed'];
 				continue;
 			}
@@ -136,7 +140,7 @@ class ExampleSetDailyRefresh implements ExampleSetDailyRefreshInterface, Example
 	private function refresh(string $set, ?DateTimeImmutable $today): array {
 		try {
 			$plan   = ($this->catalogue->gather(set: $set) + ['refresh' => true]);
-			$result = $this->installer->install(plan: $plan, today: $today);
+			$result = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $today));
 		} catch (Throwable $e) {
 			return ['ok' => false, 'skipped' => $e->getMessage()];
 		}
@@ -144,7 +148,7 @@ class ExampleSetDailyRefresh implements ExampleSetDailyRefreshInterface, Example
 		return [
 			'ok'       => $result['ok'],
 			'refusals' => $result['refusals'],
-			'dropped'  => $result['dropped'],
+			'dropped'  => array_merge($result['dropped'], ($result['refusedFiles'] ?? [])),
 			'missing'  => $result['missing'],
 			'lost'     => $result['lost'],
 		];

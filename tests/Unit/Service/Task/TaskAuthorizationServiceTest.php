@@ -29,18 +29,20 @@ use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Exception\TaskAccessDeniedException;
 use OCA\OpenRegister\Service\Task\TaskAuthorizationService;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The per-verb decisions, and their fail-closed indeterminate cases.
- *
- * @covers \OCA\OpenRegister\Service\Task\TaskAuthorizationService
- * @covers \OCA\OpenRegister\Exception\TaskAccessDeniedException
- * @covers \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Service\Task\Authorization\FailClosedGroups
- * @uses \OCA\OpenRegister\Service\Task\Authorization\TaskVerbAttempt
- * @uses \OCA\OpenRegister\Service\Task\TaskAct
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskAuthorizationService::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\TaskAccessDeniedException::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\Authorization\FailClosedGroups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\Authorization\TaskVerbAttempt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskAct::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\Authorization\TaskAssigneeMatch::class)]
 class TaskAuthorizationServiceTest extends TestCase {
 
 	/**
@@ -156,6 +158,7 @@ class TaskAuthorizationServiceTest extends TestCase {
 	 * applicable", never success.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-an-unresolvable-role-denies-rather-than-passes
 	 */
 	public function testAnUnresolvableRoleDeniesNamingTheRole(): void {
 		$service = new TaskAuthorizationService(groupManager: $this->emptyGroupBackend());
@@ -372,4 +375,84 @@ class TaskAuthorizationServiceTest extends TestCase {
 		$this->expectException(TaskAccessDeniedException::class);
 		$service->assertMay(act: new TaskAct(verb: 'complete', actor: 'wanda'), task: $task);
 	}//end testWatchersReadButNeverAct()
+	/**
+	 * A kind changes nothing about who may act (refusal half): for every verb
+	 * and every caller, a task carrying a kind is admitted or refused exactly
+	 * as the identical task without one. The states and audit half is
+	 * TaskServiceTest::testAKindChangesNothingAboutTheLifecycle.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-kind-changes-nothing-about-the-lifecycle
+	 */
+	public function testAKindRefusesTheSameCallers(): void {
+		$service = new TaskAuthorizationService(groupManager: $this->emptyGroupBackend());
+		$verbs = ['offer', 'claim', 'unclaim', 'assign', 'reassign', 'delegate', 'resolve', 'complete', 'cancel', 'checklist', 'edit'];
+
+		$decisions = [];
+		foreach ([null, 'callback'] as $kind) {
+			$task = $this->assignedTask();
+			$task->setKind($kind);
+			foreach ($verbs as $verb) {
+				foreach (['alice', 'rita', 'mallory', null] as $actor) {
+					try {
+						$service->assertMay(act: new TaskAct(verb: $verb, actor: $actor), task: $task);
+						$decisions[$kind ?? 'none'][$verb . '/' . ($actor ?? '-')] = 'admitted';
+					} catch (TaskAccessDeniedException) {
+						$decisions[$kind ?? 'none'][$verb . '/' . ($actor ?? '-')] = 'refused';
+					}
+				}
+
+				$decisions[$kind ?? 'none']['read/mallory'] = $service->mayRead(task: $task, uid: 'mallory');
+			}
+		}
+
+		$this->assertSame($decisions['none'], $decisions['callback']);
+		$this->assertSame('admitted', $decisions['callback']['complete/alice']);
+		$this->assertSame('refused', $decisions['callback']['complete/mallory']);
+	}//end testAKindRefusesTheSameCallers()
+	/**
+	 * A decision action confers no authority (authorization half): greta was
+	 * notified while in the candidate group, then removed from it. Invoking
+	 * the decision (complete, the verb the notification's POST names) or
+	 * claiming is then refused by the same rule any other surface meets;
+	 * holding the notification changes nothing. That the refused verb leaves
+	 * the task unchanged and audits the denial is
+	 * TaskServiceTest::testADenialIsAuditedAndStillDenies.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-task-projections/spec.md#scenario-a-decision-action-confers-no-authority
+	 */
+	public function testARemovedPoolMemberIsRefusedTheDecision(): void {
+		$member = true;
+		$manager = $this->createMock(IGroupManager::class);
+		$manager->method('isAdmin')->willReturn(false);
+		$manager->method('groupExists')->willReturn(true);
+		$manager->method('isInGroup')->willReturnCallback(
+			static function (string $uid, string $gid) use (&$member): bool {
+				return $member === true && $uid === 'greta' && $gid === 'reviewers';
+			}
+		);
+		$service = new TaskAuthorizationService(groupManager: $manager);
+
+		$task = new Task();
+		$task->setUuid('t-pool');
+		$task->setState(Task::STATE_ACTIVE);
+		$task->setPerformerType(Task::PERFORMER_GROUP);
+		$task->setCandidateGroups(['reviewers']);
+		$service->assertMay(act: new TaskAct(verb: 'claim', actor: 'greta'), task: $task);
+
+		$member = false;
+		$refused = [];
+		foreach (['complete', 'claim'] as $verb) {
+			try {
+				$service->assertMay(act: new TaskAct(verb: $verb, actor: 'greta'), task: $task);
+			} catch (TaskAccessDeniedException) {
+				$refused[] = $verb;
+			}
+		}
+
+		$this->assertSame(['complete', 'claim'], $refused);
+	}//end testARemovedPoolMemberIsRefusedTheDecision()
 }//end class

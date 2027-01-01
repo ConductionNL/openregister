@@ -46,7 +46,9 @@ use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Search\Service\Aggregation\ThresholdEvaluationService;
-use OCA\OpenRegister\Service\Deferral\ListenerDeferralInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ListenerDeferralInterface;
+use OCA\OpenRegister\Service\Deferral\DeferralOptions;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeferredEntry;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 
@@ -92,6 +94,7 @@ class AggregationThresholdListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$object = $this->extractObject(event: $event);
 		if ($object === null) {
@@ -144,18 +147,30 @@ class AggregationThresholdListener implements IEventListener {
 	private function deferEvaluation(ObjectEntity $object): void {
 		$registerRef = (string)$object->getRegister();
 		$schemaRef = (string)$object->getSchema();
-		$this->deferral->defer(
+		$this->deferral->deferEntry(
+			deferred: self::entryOf(object: $object),
+			options: new DeferralOptions(chunkSize: self::CHUNK_SIZE, dedupeKey: $registerRef . '|' . $schemaRef)
+		);
+	}//end deferEvaluation()
+
+	/**
+	 * The deferred threshold evaluation of one saved object.
+	 *
+	 * @param ObjectEntity $object The saved object.
+	 *
+	 * @return DeferredEntry
+	 */
+	private static function entryOf(ObjectEntity $object): DeferredEntry {
+		return new DeferredEntry(
 			jobClass: AggregationThresholdJob::class,
 			entry: [
 				'uuid' => (string)$object->getUuid(),
-				'register' => $registerRef,
-				'schema' => $schemaRef,
+				'register' => (string)$object->getRegister(),
+				'schema' => (string)$object->getSchema(),
 				'version' => $object->getVersion(),
-			],
-			chunkSize: self::CHUNK_SIZE,
-			dedupeKey: $registerRef . '|' . $schemaRef
+			]
 		);
-	}//end deferEvaluation()
+	}//end entryOf()
 
 	/**
 	 * Resolve the underlying object for any of the supported event types.
@@ -169,22 +184,29 @@ class AggregationThresholdListener implements IEventListener {
 			return $event->getObject();
 		}
 
-		if (method_exists($event, 'getObject') === true) {
-			$obj = $event->getObject();
-			if ($obj instanceof ObjectEntity) {
-				return $obj;
-			}
+		return (self::objectFrom(event: $event, getter: 'getObject') ?? self::objectFrom(event: $event, getter: 'getNewObject'));
+	}//end extractObject()
+
+	/**
+	 * The object an event's getter answers, when the event has that getter and it answers an object entity.
+	 *
+	 * @param Event  $event  The event.
+	 * @param string $getter The getter's name.
+	 *
+	 * @return ObjectEntity|null
+	 */
+	private static function objectFrom(Event $event, string $getter): ObjectEntity|null {
+		if (method_exists($event, $getter) === false) {
+			return null;
 		}
 
-		if (method_exists($event, 'getNewObject') === true) {
-			$obj = $event->getNewObject();
-			if ($obj instanceof ObjectEntity) {
-				return $obj;
-			}
+		$obj = $event->$getter();
+		if ($obj instanceof ObjectEntity) {
+			return $obj;
 		}
 
 		return null;
-	}//end extractObject()
+	}//end objectFrom()
 
 	/**
 	 * Look up the schema referenced by an object instance.

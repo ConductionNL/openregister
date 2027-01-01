@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of creating an access link from the object panel: what is
  * minted, what the form keeps, and what a refused or impossible create does.
  * The expiry is compared as a local date, so the record does not depend on
@@ -8,12 +8,16 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import SubjectAccessLinks from './SubjectAccessLinks.vue'
 import { mintPayload } from '../../services/accessLinks.js'
 
 jest.mock('@nextcloud/vue', () => ({ __esModule: true }))
-jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('@nextcloud/axios', () => ({
 	__esModule: true,
 	default: { get: jest.fn(), post: jest.fn() },
@@ -27,7 +31,12 @@ jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
  * @return {object} The context
  */
 function context(state) {
-	const ctx = { ...SubjectAccessLinks.data.call({}), subjectType: 'object', subjectId: 'uuid-1', ...state }
+	const ctx = {
+		...SubjectAccessLinks.data.call({}),
+		subjectType: 'object',
+		subjectId: 'uuid-1',
+		...state,
+	}
 	for (const [name, method] of Object.entries(SubjectAccessLinks.methods)) {
 		ctx[name] = method.bind(ctx)
 	}
@@ -45,7 +54,13 @@ function local(body) {
 	const expiry = new Date(body.expiresAt)
 	return {
 		...body,
-		expiresAt: [expiry.getFullYear(), expiry.getMonth() + 1, expiry.getDate(), expiry.getHours(), expiry.getMinutes()],
+		expiresAt: [
+			expiry.getFullYear(),
+			expiry.getMonth() + 1,
+			expiry.getDate(),
+			expiry.getHours(),
+			expiry.getMinutes(),
+		],
 	}
 }
 
@@ -57,14 +72,28 @@ describe('ObjectAccessLinks.create (golden)', () => {
 	})
 
 	it.each([
-		['mints a link', () => Promise.resolve({ data: { id: 9, url: 'u', pageUrl: 'p' } })],
-		['shows a refusal', () => Promise.reject({ response: { status: 403, data: { error: 'Not yours' } } })],
+		[
+			'mints a link',
+			() => Promise.resolve({ data: { id: 9, url: 'u', pageUrl: 'p' } }),
+		],
+		[
+			'shows a refusal',
+			() =>
+				Promise.reject({
+					response: { status: 403, data: { error: 'Not yours' } },
+				}),
+		],
 		['shows a failure', () => Promise.reject(new Error('offline'))],
 	])('%s', async (name, answer) => {
 		axios.post.mockImplementation(answer)
 		const ctx = context({
 			canCreate: true,
-			form: { label: 'Notary', capabilities: ['upload', 'read'], expiresOn: '2026-12-31', password: 'secret' },
+			form: {
+				label: 'Notary',
+				capabilities: ['upload', 'read'],
+				expiresOn: '2026-12-31',
+				password: 'secret',
+			},
 			error: 'old',
 		})
 		const pending = ctx.create()
@@ -92,8 +121,26 @@ describe('ObjectAccessLinks.create (golden)', () => {
 describe('mintPayload edges (golden)', () => {
 	it.each([
 		['no capabilities and no expiry', { subjectType: 'view', subjectId: 12 }],
-		['a partial expiry', { subjectType: 'file', subjectId: 'f', capabilities: ['comment'], expiresOn: '2027-05' }],
-		['an empty password and label', { subjectType: 'object', subjectId: 'o', capabilities: CAPS(), expiresOn: '2026-01-02', password: '', label: '' }],
+		[
+			'a partial expiry',
+			{
+				subjectType: 'file',
+				subjectId: 'f',
+				capabilities: ['comment'],
+				expiresOn: '2027-05',
+			},
+		],
+		[
+			'an empty password and label',
+			{
+				subjectType: 'object',
+				subjectId: 'o',
+				capabilities: CAPS(),
+				expiresOn: '2026-01-02',
+				password: '',
+				label: '',
+			},
+		],
 	])('builds the body for %s', (name, form) => {
 		expect(local(mintPayload(form))).toMatchSnapshot()
 	})

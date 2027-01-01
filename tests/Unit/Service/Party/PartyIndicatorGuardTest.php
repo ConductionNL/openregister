@@ -12,6 +12,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Party;
 use Exception;
 use OCA\OpenRegister\Db\ContactLink;
 use OCA\OpenRegister\Db\ContactLinkMapper;
+use OCA\OpenRegister\Kernel\Contracts\ObjectReadCheckInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Party\PartyIndicatorGuard;
 use OCA\OpenRegister\Service\Party\PartyService;
@@ -59,7 +60,9 @@ class PartyIndicatorGuardTest extends TestCase {
 			->onlyMethods(['findPartiesForObject', 'findByPartyUuid'])
 			->getMock();
 		$this->parties = $this->createMock(PartyService::class);
-		$this->guard = new PartyIndicatorGuard($this->links, $this->parties);
+		$readable = $this->createMock(type: ObjectReadCheckInterface::class);
+		$readable->method('isReadable')->willReturn(true);
+		$this->guard = new PartyIndicatorGuard(links: $this->links, parties: $this->parties, readable: $readable);
 	}//end setUp()
 
 	/**
@@ -154,6 +157,8 @@ class PartyIndicatorGuardTest extends TestCase {
 	 * An indicator set on a party reaches every object that party holds a
 	 * role on, and none of those objects is read or written to find out.
 	 *
+	 * @spec openspec/specs/party-model/spec.md#scenario-an-indicator-reaches-every-case-of-that-party
+	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-an-indicator-on-a-party-declares-its-effect-and-is-honoured-req-prm-003
@@ -164,6 +169,8 @@ class PartyIndicatorGuardTest extends TestCase {
 			$link = new ContactLink();
 			$link->setObjectUuid($objectUuid);
 			$link->setPartyUuid('party-a');
+			$link->setRegisterId(1);
+			$link->setSchemaId(2);
 			$links[] = $link;
 		}
 

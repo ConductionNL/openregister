@@ -22,8 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener\Support;
 
-use OCA\OpenRegister\Service\Interaction\WatcherServiceInterface;
-use OCA\OpenRegister\Service\Schemas\SemanticRoleHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectFollowsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SemanticRoleHandlerInterface;
 use OCP\IUserManager;
 
 /**
@@ -37,14 +37,14 @@ final readonly class AssigneeFollowServices {
 	 *
 	 * @param SemanticRoleHandlerInterface $roles       Reads the assignee role.
 	 * @param IUserManager                 $userManager Resolves the assignee.
-	 * @param WatcherServiceInterface      $watchers    Adds the watcher.
+	 * @param ObjectFollowsInterface       $watchers    Adds the watcher.
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-being-assigned-an-object-follows-it-with-notifications-on
 	 */
 	public function __construct(
 		public SemanticRoleHandlerInterface $roles,
 		public IUserManager $userManager,
-		public WatcherServiceInterface $watchers,
+		public ObjectFollowsInterface $watchers,
 	) {
 	}//end __construct()
 }//end class

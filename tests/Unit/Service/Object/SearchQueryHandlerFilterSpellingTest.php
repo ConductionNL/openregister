@@ -18,12 +18,17 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Object;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Object\ViewScopeApplier;
 use OCA\OpenRegister\Service\Object\SearchQueryHandler;
+use OCA\OpenRegister\Service\Object\SearchQueryHandlerServices;
+use OCA\OpenRegister\Service\Object\SearchQuerySchemaLookup;
+use OCA\OpenRegister\Service\Object\SearchQueryLensServices;
+use OCA\OpenRegister\Service\Object\SearchQueryTermServices;
+use OCA\OpenRegister\Service\Object\SearchTrailServices;
 use OCA\OpenRegister\Service\SearchTrailService;
 use OCA\OpenRegister\Service\SettingsService;
 use OCP\IUser;
@@ -36,8 +41,6 @@ use Psr\Log\LoggerInterface;
  * named `filter`, which no schema declares, so EVERY such query answered
  * `1 = 0` and returned the empty set. humaniq's hours widget spelled its
  * filter that way and would have rendered 0 hours on every object.
- *
- * @coversDefaultClass \OCA\OpenRegister\Service\Object\SearchQueryHandler
  */
 class SearchQueryHandlerFilterSpellingTest extends TestCase {
 
@@ -49,9 +52,8 @@ class SearchQueryHandlerFilterSpellingTest extends TestCase {
 	 * @return SearchQueryHandler
 	 */
 	private function makeHandler(array $properties = ['origin' => ['type' => 'string']]): SearchQueryHandler {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn($properties);
-		$schema->method('getObjectSource')->willReturn(null);
+		$schema = new Schema();
+		$schema->setProperties($properties);
 
 		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('find')->willReturn($schema);
@@ -62,12 +64,21 @@ class SearchQueryHandlerFilterSpellingTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 
 		return new SearchQueryHandler(
-			$this->createMock(ViewScopeApplier::class),
-			$schemaMapper,
-			$this->createMock(SettingsService::class),
-			$this->createMock(LoggerInterface::class),
-			$this->createMock(SearchTrailService::class),
-			$session
+			new SearchQueryHandlerServices(
+				schemas: new SearchQuerySchemaLookup(
+					schemaMapper: $schemaMapper
+				),
+				lenses: new SearchQueryLensServices(
+					viewScope: $this->createMock(ViewScopeApplier::class),
+					userSession: $session
+				),
+				terms: new SearchQueryTermServices(),
+				trail: new SearchTrailServices(
+					settingsService: $this->createMock(SettingsService::class),
+					searchTrailService: $this->createMock(SearchTrailService::class),
+					logger: $this->createMock(LoggerInterface::class)
+				)
+			)
 		);
 	}//end makeHandler()
 
@@ -157,4 +168,28 @@ class SearchQueryHandlerFilterSpellingTest extends TestCase {
 
 		$this->assertSame(['city' => 'Utrecht'], ($query['address'] ?? null));
 	}//end testANestedBracketFilterKeepsItsShape()
+	/**
+	 * PHP turns `@self.register` into `@self_register`; the query rebuilds the
+	 * nested `@self` block and a nested property path, and keeps `_` system
+	 * parameters as they are.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-query-parameter-deduplication-via-php-dot-to-underscore-fix
+	 *
+	 * @return void
+	 */
+	public function testUnderscoredDotKeysAreRebuiltAndSystemParametersKept(): void {
+		$query = $this->makeHandler(['address' => ['type' => 'object'], 'origin' => ['type' => 'string']])
+			->buildSearchQuery(
+				['@self_register' => '5', '@self_owner' => 'bob', '_limit' => '10', '_search' => 'x', 'address_city' => 'Utrecht'],
+				1,
+				777
+			);
+
+		$this->assertSame(['register' => '5', 'owner' => 'bob'], ($query['@self'] ?? null));
+		$this->assertSame(['city' => 'Utrecht'], ($query['address'] ?? null));
+		$this->assertSame('10', ($query['_limit'] ?? null));
+		$this->assertSame('x', ($query['_search'] ?? null));
+		$this->assertArrayNotHasKey('@self_register', $query);
+		$this->assertArrayNotHasKey('address_city', $query);
+	}//end testUnderscoredDotKeysAreRebuiltAndSystemParametersKept()
 }//end class

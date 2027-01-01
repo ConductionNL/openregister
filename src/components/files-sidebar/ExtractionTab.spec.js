@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -7,6 +7,7 @@
  *
  * @spec exclude Unit test of the client-side Files sidebar extraction tab.
  */
+
 import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
 import ExtractionTab from './ExtractionTab.vue'
@@ -37,6 +38,11 @@ jest.mock('../shared/TabErrorState.vue', () => ({
 	props: ['name', 'description'],
 	render: () => null,
 }))
+jest.mock('./TextDisclosureList.vue', () => ({
+	name: 'TextDisclosureList',
+	props: ['fileId'],
+	render: () => null,
+}))
 jest.mock('./ExtractNowButton.vue', () => ({
 	name: 'ExtractNowButton',
 	props: ['extracting'],
@@ -44,7 +50,7 @@ jest.mock('./ExtractNowButton.vue', () => ({
 	render: () => null,
 }))
 
-const STATUS_URL = '/index.php/apps/openregister/api/files/9/extraction-status'
+const STATUS_URL = '/index.php/apps/openregister/api/v1/files/9/extraction-status'
 
 /**
  * Answer the status request with the given status.
@@ -119,7 +125,12 @@ describe('ExtractionTab', () => {
 			'No',
 		])
 		expect(wrapper.find('.extraction-tab__badge--error').text()).toBe('High')
-		expect(wrapper.findComponent({ name: 'ExtractNowButton' }).exists()).toBe(false)
+		expect(wrapper.findComponent({ name: 'ExtractNowButton' }).exists()).toBe(
+			false,
+		)
+		expect(
+			wrapper.findComponent({ name: 'TextDisclosureList' }).props('fileId'),
+		).toBe(9)
 	})
 
 	it('shows the spinner while loading', () => {
@@ -147,13 +158,16 @@ describe('ExtractionTab', () => {
 		['failed', 'medium', 'Failed', 'Medium', 'warning'],
 		['completed', 'very_high', 'Completed', 'Very high', 'critical'],
 		['odd', 'weird', 'odd', 'weird', 'neutral'],
-	])('labels status %s and risk %s', async (state, risk, label, riskText, badge) => {
-		serve(status({ extractionStatus: state, riskLevel: risk }))
-		const wrapper = await mountTab()
-		expect(wrapper.find('.extraction-tab__badge--status').text()).toBe(label)
-		const riskBadge = wrapper.find(`.extraction-tab__badge--${badge}[title]`)
-		expect(riskBadge.text()).toBe(riskText)
-	})
+	])(
+		'labels status %s and risk %s',
+		async (state, risk, label, riskText, badge) => {
+			serve(status({ extractionStatus: state, riskLevel: risk }))
+			const wrapper = await mountTab()
+			expect(wrapper.find('.extraction-tab__badge--status').text()).toBe(label)
+			const riskBadge = wrapper.find(`.extraction-tab__badge--${badge}[title]`)
+			expect(riskBadge.text()).toBe(riskText)
+		},
+	)
 
 	it('shows anonymized and hides the date when there is none', async () => {
 		serve(status({ anonymized: true, extractedAt: null }))
@@ -170,7 +184,9 @@ describe('ExtractionTab', () => {
 		expect(wrapper.find('.empty').text()).toContain(
 			'No extraction data available for this file',
 		)
-		expect(wrapper.findComponent({ name: 'ExtractNowButton' }).exists()).toBe(true)
+		expect(wrapper.findComponent({ name: 'ExtractNowButton' }).exists()).toBe(
+			true,
+		)
 	})
 
 	it('posts the extraction and reloads the status', async () => {
@@ -184,10 +200,12 @@ describe('ExtractionTab', () => {
 		expect(button.props('extracting')).toBe(true)
 		await flushPromises()
 		expect(axios.post).toHaveBeenCalledWith(
-			'/index.php/apps/openregister/api/files/9/extract',
+			'/index.php/apps/openregister/api/v1/files/9/extract',
 		)
 		expect(axios.get).toHaveBeenCalledTimes(2)
-		expect(wrapper.find('.extraction-tab__badge--status').text()).toBe('Completed')
+		expect(wrapper.find('.extraction-tab__badge--status').text()).toBe(
+			'Completed',
+		)
 		expect(wrapper.vm.extracting).toBe(false)
 	})
 
@@ -205,7 +223,10 @@ describe('ExtractionTab', () => {
 	})
 
 	it('shows the error state when the status cannot be loaded', async () => {
-		axios.get.mockRejectedValue({ message: 'm', response: { data: { error: 'Denied' } } })
+		axios.get.mockRejectedValue({
+			message: 'm',
+			response: { data: { error: 'Denied' } },
+		})
 		const wrapper = await mountTab()
 		const error = wrapper.findComponent({ name: 'TabErrorState' })
 		expect(error.props()).toEqual({
@@ -224,7 +245,7 @@ describe('ExtractionTab', () => {
 		await wrapper.setProps({ fileId: 10 })
 		await flushPromises()
 		expect(axios.get).toHaveBeenLastCalledWith(
-			'/index.php/apps/openregister/api/files/10/extraction-status',
+			'/index.php/apps/openregister/api/v1/files/10/extraction-status',
 		)
 	})
 })

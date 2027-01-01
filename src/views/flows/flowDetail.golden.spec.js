@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the flow and run derivations: trigger and node labels,
  * graph order, run counts, run filters, the failed step and step rows.
  *
@@ -289,9 +289,9 @@ describe('flow detail golden', () => {
 		expect(
 			RUNS.map(([name, run]) => [
 				name,
-				failedStep(run, ORDERED, NAMES),
+				failedStep(run, { ordered: ORDERED, names: NAMES }),
 				failedStep(run),
-				stepRows(run, ORDERED, NAMES),
+				stepRows(run, { ordered: ORDERED, names: NAMES }),
 				stepRows(run),
 			]),
 		).toMatchSnapshot()

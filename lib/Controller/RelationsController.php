@@ -22,11 +22,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use Exception;
+use OCA\OpenRegister\Controller\Support\RelationTimeline;
 use OCA\OpenRegister\Controller\Support\RelationsCollaboration;
 use OCA\OpenRegister\Controller\Support\RelationsControllerServices;
 use OCA\OpenRegister\Controller\Support\RelationsObjectLookup;
 use OCA\OpenRegister\Controller\Support\RelationTypeLookup;
 use OCA\OpenRegister\Controller\Support\RelationsRecords;
+use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use OCA\OpenRegister\Exception\NoVtodoCalendarException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
@@ -48,136 +50,29 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Aggregation of all relation types requires many dependencies
  */
 class RelationsController extends Controller {
+	use HandlesExceptionsTrait;
+
 
 	/**
-	 * The six built-in relation types, in response order. Each entry names the
-	 * services bundle and the service in it, its app-availability guard method
-	 * (or null), the per-object lookup method, and whether the result is wrapped
-	 * as `{results, total}` (`counted`) or returned as the service shapes it.
+	 * The relation types, in relation-types.json beside this class. `core` holds the six
+	 * built-in types in response order: each names the services bundle and the service in
+	 * it, its app-availability guard method (or null), the per-object lookup method, and
+	 * whether the result is wrapped as `{results, total}` (`counted`) or returned as the
+	 * service shapes it. `leaf` holds the pluggable leaf integrations aggregated beyond
+	 * those six, keyed by the response group key the frontend widget consumes: each names
+	 * the OR link service interface (resolved lazily), its app-availability guard method
+	 * (or null when the service has none), and the per-object lookup method.
 	 *
-	 * @var array<string,array{group:string,service:string,available:?string,method:string,counted:bool}>
+	 * @var string
 	 */
-	private const CORE_RELATIONS = [
-		'notes' => [
-			'group' => 'records',
-			'service' => 'noteService',
-			'available' => null,
-			'method' => 'getNotesForObject',
-			'counted' => true,
-		],
-		'tasks' => [
-			'group' => 'records',
-			'service' => 'taskService',
-			'available' => null,
-			'method' => 'getTasksForObject',
-			'counted' => true,
-		],
-		'emails' => [
-			'group' => 'records',
-			'service' => 'emailService',
-			'available' => 'isMailAvailable',
-			'method' => 'getEmailsForObject',
-			'counted' => false,
-		],
-		'events' => [
-			'group' => 'collaboration',
-			'service' => 'calendarEventService',
-			'available' => null,
-			'method' => 'getEventsForObject',
-			'counted' => true,
-		],
-		'contacts' => [
-			'group' => 'collaboration',
-			'service' => 'contactService',
-			'available' => null,
-			'method' => 'getContactsForObject',
-			'counted' => false,
-		],
-		'deck' => [
-			'group' => 'collaboration',
-			'service' => 'deckCardService',
-			'available' => 'isDeckAvailable',
-			'method' => 'getCardsForObject',
-			'counted' => false,
-		],
-	];
+	private const TYPES_FILE = __DIR__ . '/relation-types.json';
 
 	/**
-	 * Pluggable leaf integrations aggregated into `/relations` beyond the core
-	 * six (notes/tasks/emails/events/contacts/deck). Keyed by the response group
-	 * key the frontend widget consumes; each entry names the OR link service
-	 * class (resolved lazily), its app-availability guard method (or null when
-	 * the service has none), and the per-object lookup method.
+	 * The decoded relation types, read once per process.
 	 *
-	 * @var array<string,array{class:class-string,available:?string,method:string}>
+	 * @var array<string, array<string, array<string, mixed>>>|null
 	 */
-	private const LEAF_INTEGRATIONS = [
-		'talk' => [
-			'class' => \OCA\OpenRegister\Service\TalkLinkServiceInterface::class,
-			'available' => 'isTalkAvailable',
-			'method' => 'getLinkedRooms',
-		],
-		'forms' => [
-			'class' => \OCA\OpenRegister\Service\FormLinkServiceInterface::class,
-			'available' => null,
-			'method' => 'getLinkedForms',
-		],
-		'maps' => [
-			'class' => \OCA\OpenRegister\Service\MapLinkServiceInterface::class,
-			'available' => 'isMapsAvailable',
-			'method' => 'getLinkedPois',
-		],
-		'polls' => [
-			'class' => \OCA\OpenRegister\Service\PollLinkServiceInterface::class,
-			'available' => 'isPollsAvailable',
-			'method' => 'getLinkedPolls',
-		],
-		'bookmarks' => [
-			'class' => \OCA\OpenRegister\Service\BookmarkLinkServiceInterface::class,
-			'available' => 'isBookmarksAvailable',
-			'method' => 'getLinkedBookmarks',
-		],
-		'collectives' => [
-			'class' => \OCA\OpenRegister\Service\CollectiveLinkServiceInterface::class,
-			'available' => 'isCollectivesAvailable',
-			'method' => 'getLinkedPages',
-		],
-		'photos' => [
-			'class' => \OCA\OpenRegister\Service\PhotoLinkServiceInterface::class,
-			'available' => 'isPhotosAvailable',
-			'method' => 'getLinkedAlbums',
-		],
-		'cospend' => [
-			'class' => \OCA\OpenRegister\Service\CospendLinkServiceInterface::class,
-			'available' => 'isCospendAvailable',
-			'method' => 'getLinkedEntries',
-		],
-		'timetracker' => [
-			'class' => \OCA\OpenRegister\Service\TimeTrackerLinkServiceInterface::class,
-			'available' => 'isTimeManagerAvailable',
-			'method' => 'getLinkedEntries',
-		],
-		'analytics' => [
-			'class' => \OCA\OpenRegister\Service\AnalyticsLinkServiceInterface::class,
-			'available' => 'isAnalyticsAvailable',
-			'method' => 'getLinkedReports',
-		],
-		'flow' => [
-			'class' => \OCA\OpenRegister\Kernel\Contracts\Integrations\LinkedFlowOperationsInterface::class,
-			'available' => 'isFlowAvailable',
-			'method' => 'getLinkedOperations',
-		],
-		'openproject' => [
-			'class' => \OCA\OpenRegister\Service\OpenProjectLinkServiceInterface::class,
-			'available' => 'isOpenConnectorAvailable',
-			'method' => 'getLinkedWorkPackages',
-		],
-		'xwiki' => [
-			'class' => \OCA\OpenRegister\Service\XwikiLinkServiceInterface::class,
-			'available' => 'isOpenConnectorAvailable',
-			'method' => 'getLinkedPages',
-		],
-	];
+	private static ?array $relationTypes = null;
 
 	/**
 	 * The object, note, task and email services.
@@ -283,7 +178,9 @@ class RelationsController extends Controller {
 		} catch (MultipleObjectsReturnedException $e) {
 			return $this->ambiguousIdentifier(id: $ref->id);
 		} catch (Exception $e) {
-			return new JSONResponse(['error' => $e->getMessage()], 500);
+			// A typed failure keeps its status; anything else is a generic 500,
+			// the message in the server log only.
+			return $this->handleApiException(e: $e, context: 'Failed to list the relations of an object');
 		}//end try
 	}//end indexForObject()
 
@@ -299,7 +196,7 @@ class RelationsController extends Controller {
 		$relations = $this->gatherRelations(objectUuid: $objectUuid, typesFilter: $this->typesFilter(params: $params));
 
 		if (($params['view'] ?? null) === 'timeline') {
-			return new JSONResponse($this->buildTimeline(relations: $relations));
+			return new JSONResponse((new RelationTimeline())->build(relations: $relations));
 		}
 
 		return new JSONResponse($relations);
@@ -392,6 +289,21 @@ class RelationsController extends Controller {
 	}//end withErrors()
 
 	/**
+	 * The relation types from relation-types.json: `core` and `leaf`, each keyed by type.
+	 *
+	 * @return array<string, array<string, array<string, mixed>>> `core` and `leaf`, each keyed by type.
+	 *
+	 * @spec exclude Data table moved out of the class into a JSON file, not a capability of its own.
+	 */
+	private static function relationTypes(): array {
+		if (self::$relationTypes === null) {
+			self::$relationTypes = json_decode((string) file_get_contents(self::TYPES_FILE), true, 8, JSON_THROW_ON_ERROR);
+		}
+
+		return self::$relationTypes;
+	}//end relationTypes()
+
+	/**
 	 * The relation types to look up, built in first, in response order.
 	 *
 	 * @param array|null $typesFilter Types to include, or null for all.
@@ -399,7 +311,7 @@ class RelationsController extends Controller {
 	 * @return array<int, string> The types.
 	 */
 	private function wantedTypes(?array $typesFilter): array {
-		$lookups = array_merge(array_keys(self::CORE_RELATIONS), array_keys(self::LEAF_INTEGRATIONS));
+		$lookups = array_merge(array_keys(self::relationTypes()['core']), array_keys(self::relationTypes()['leaf']));
 		if ($typesFilter === null) {
 			return $lookups;
 		}
@@ -417,7 +329,7 @@ class RelationsController extends Controller {
 	 */
 	private function relationOutcome(string $key, string $objectUuid): array {
 		$lookup = new RelationTypeLookup(key: $key, objectUuid: $objectUuid);
-		if (isset(self::CORE_RELATIONS[$key]) === true) {
+		if (isset(self::relationTypes()['core'][$key]) === true) {
 			return $this->coreRelation(lookup: $lookup);
 		}
 
@@ -432,12 +344,12 @@ class RelationsController extends Controller {
 	 * object either: that is a normal state, not a failure (#4165), as in
 	 * TasksController::index().
 	 *
-	 * @param RelationTypeLookup $lookup The relation type, a key of CORE_RELATIONS, and the object UUID.
+	 * @param RelationTypeLookup $lookup The relation type, a key of the core relation types, and the object UUID.
 	 *
 	 * @return array{relation?: mixed, error?: array{message: string, exception: string}} The outcome, empty when skipped.
 	 */
 	private function coreRelation(RelationTypeLookup $lookup): array {
-		$spec    = self::CORE_RELATIONS[$lookup->key];
+		$spec    = self::relationTypes()['core'][$lookup->key];
 		$service = $this->{$spec['group']}->{$spec['service']};
 		if ($spec['available'] !== null && $service->{$spec['available']}() !== true) {
 			return [];
@@ -456,12 +368,12 @@ class RelationsController extends Controller {
 	 * The items one built-in service holds for an object, wrapped when the type is counted.
 	 *
 	 * @param object             $service The service.
-	 * @param RelationTypeLookup $lookup  The relation type, a key of CORE_RELATIONS, and the object UUID.
+	 * @param RelationTypeLookup $lookup  The relation type, a key of the core relation types, and the object UUID.
 	 *
 	 * @return mixed The relation.
 	 */
 	private function coreItems(object $service, RelationTypeLookup $lookup): mixed {
-		$spec  = self::CORE_RELATIONS[$lookup->key];
+		$spec  = self::relationTypes()['core'][$lookup->key];
 		$items = $service->{$spec['method']}($lookup->objectUuid);
 		if ($spec['counted'] === true) {
 			$items = ['results' => $items, 'total' => count($items)];
@@ -520,12 +432,12 @@ class RelationsController extends Controller {
 	 * no `_errors` key appears on a response whose requested lookups all succeeded. Only
 	 * a failure of an AVAILABLE service's own call is an error worth surfacing.
 	 *
-	 * @param RelationTypeLookup $lookup The relation type, a key of LEAF_INTEGRATIONS, and the object UUID.
+	 * @param RelationTypeLookup $lookup The relation type, a key of the leaf relation types, and the object UUID.
 	 *
 	 * @return array{relation?: array, error?: array{message: string, exception: string}} The outcome, empty when skipped.
 	 */
 	private function leafRelation(RelationTypeLookup $lookup): array {
-		$spec = self::LEAF_INTEGRATIONS[$lookup->key];
+		$spec = self::relationTypes()['leaf'][$lookup->key];
 		$service = $this->leafService(class: $spec['class']);
 		if ($service === null) {
 			return [];
@@ -542,12 +454,12 @@ class RelationsController extends Controller {
 	 * What one leaf link service holds for an object, or nothing when its app reports itself unavailable.
 	 *
 	 * @param object             $service The service.
-	 * @param RelationTypeLookup $lookup  The relation type, a key of LEAF_INTEGRATIONS, and the object UUID.
+	 * @param RelationTypeLookup $lookup  The relation type, a key of the leaf relation types, and the object UUID.
 	 *
 	 * @return array{relation?: array} The outcome, empty when skipped.
 	 */
 	private function leafItems(object $service, RelationTypeLookup $lookup): array {
-		$spec = self::LEAF_INTEGRATIONS[$lookup->key];
+		$spec = self::relationTypes()['leaf'][$lookup->key];
 		if ($spec['available'] !== null && $service->{$spec['available']}() !== true) {
 			return [];
 		}
@@ -595,26 +507,6 @@ class RelationsController extends Controller {
 	}//end leafFailure()
 
 	/**
-	 * Map of relation group keys (as returned by gatherRelations) to the
-	 * singular per-item type label used in timeline view.
-	 *
-	 * Replaces a naive `rtrim($type, 's')` singularisation that silently
-	 * mangled any type whose singular form happens to end in 's' (e.g. an
-	 * `addresses`/`address` pair, or a singular key like `deck` that would
-	 * be untouched today but is one rename away from becoming `decks`).
-	 *
-	 * @var array<string, string>
-	 */
-	private const TIMELINE_TYPE_MAP = [
-		'notes' => 'note',
-		'tasks' => 'task',
-		'emails' => 'email',
-		'events' => 'event',
-		'contacts' => 'contact',
-		'deck' => 'deck',
-	];
-
-	/**
 	 * Log a per-type aggregation failure surfaced from gatherRelations().
 	 *
 	 * Uses structured context so log scrapers can group by type and object
@@ -637,69 +529,4 @@ class RelationsController extends Controller {
 			]
 		);
 	}//end logRelationFailure()
-
-	/**
-	 * Build a timeline view from grouped relations.
-	 *
-	 * @param array $relations Grouped relations.
-	 *
-	 * @return array Flat sorted timeline items.
-	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-data-integrity-relations/tasks.md#task-3
-	 */
-	private function buildTimeline(array $relations): array {
-		$timeline = [];
-
-		foreach ($relations as $type => $data) {
-			if (isset($data['results']) === false) {
-				continue;
-			}
-
-			$singularType = (self::TIMELINE_TYPE_MAP[$type] ?? $type);
-			foreach ($data['results'] as $item) {
-				$item['type'] = $singularType;
-				$item['_sortDate'] = self::sortDate(item: $item);
-				$timeline[] = $item;
-			}
-		}
-
-		return self::newestFirst(timeline: $timeline);
-	}//end buildTimeline()
-
-	/**
-	 * The date a timeline item sorts on, whichever field its type carries it in.
-	 *
-	 * @param array<string, mixed> $item The item.
-	 *
-	 * @return mixed The date, or null when it carries none.
-	 */
-	private static function sortDate(array $item): mixed {
-		$rawDate = ($item['date'] ?? $item['linkedAt'] ?? null);
-		$rawDate = ($rawDate ?? $item['createdAt'] ?? $item['dtstart'] ?? null);
-
-		return ($rawDate ?? $item['created'] ?? null);
-	}//end sortDate()
-
-	/**
-	 * Timeline items sorted by date descending, without their sort key.
-	 *
-	 * @param array<int, array<string, mixed>> $timeline The items, each with `_sortDate`.
-	 *
-	 * @return array<int, array<string, mixed>> The sorted items.
-	 */
-	private static function newestFirst(array $timeline): array {
-		usort(
-			$timeline,
-			static function (array $a, array $b): int {
-				return strcmp($b['_sortDate'] ?? '', $a['_sortDate'] ?? '');
-			}
-		);
-
-		foreach ($timeline as $index => $item) {
-			unset($item['_sortDate']);
-			$timeline[$index] = $item;
-		}
-
-		return $timeline;
-	}//end newestFirst()
 }//end class

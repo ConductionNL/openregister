@@ -31,7 +31,7 @@ use OCP\WorkflowEngine\IManager;
 /**
  * The shared half of an object-category node.
  *
- * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md
+ * @spec openspec/specs/flow-node-taxonomy/spec.md
  */
 abstract class ObjectNodeBase {
 	/**
@@ -39,7 +39,7 @@ abstract class ObjectNodeBase {
 	 *
 	 * @return string The BPMN kind.
 	 *
-	 * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
+	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_SERVICE_TASK;
@@ -52,7 +52,7 @@ abstract class ObjectNodeBase {
 	 *
 	 * @return bool Whether the node is available.
 	 *
-	 * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md
+	 * @spec openspec/specs/flow-node-taxonomy/spec.md
 	 */
 	public function isAvailableForScope(int $scope): bool {
 		return in_array($scope, [IManager::SCOPE_ADMIN, IManager::SCOPE_USER], true);
@@ -63,7 +63,7 @@ abstract class ObjectNodeBase {
 	 *
 	 * @return string The palette category.
 	 *
-	 * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-palette-category-independent-of-its-kind
+	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-palette-category-independent-of-its-kind
 	 */
 	public function getCategory(): string {
 		return IFlowNodeTaxonomy::CATEGORY_OBJECTS;

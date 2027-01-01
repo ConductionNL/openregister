@@ -26,7 +26,7 @@ use DateTime;
 use JsonSerializable;
 use OCA\OpenRegister\Db\ContactLink\ContactLinkFieldTypes;
 use OCA\OpenRegister\Db\ContactLink\ContactLinkJson;
-use OCA\OpenRegister\Kernel\Contracts\ContactLinkInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\PartyLinkRecordInterface;
 use OCP\AppFramework\Db\Entity;
 
 /**
@@ -82,7 +82,7 @@ use OCP\AppFramework\Db\Entity;
  * @SuppressWarnings(PHPMD.TooManyFields) One field per column of the link table; the four
  *                                        people-on-objects columns (user, validity, note) took it past fifteen.
  */
-class ContactLink extends Entity implements JsonSerializable, ContactLinkInterface {
+class ContactLink extends Entity implements JsonSerializable, PartyLinkRecordInterface {
 
 	/**
 	 * The object uuid.
@@ -257,15 +257,10 @@ class ContactLink extends Entity implements JsonSerializable, ContactLinkInterfa
 	public const USER_UID_PREFIX = 'user:';
 
 	/**
-	 * The prefix of a party link's contact uid.
-	 */
-	public const PARTY_UID_PREFIX = 'party:';
-
-	/**
 	 * Constructor.
 	 */
 	public function __construct() {
-		foreach (ContactLinkFieldTypes::TYPES as $fieldName => $type) {
+		foreach (ContactLinkFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()
@@ -275,7 +270,7 @@ class ContactLink extends Entity implements JsonSerializable, ContactLinkInterfa
 	 *
 	 * @return bool True for a user link.
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
 	 */
 	public function isUserLink(): bool {
 		return $this->userId !== null && $this->userId !== '';
@@ -312,7 +307,7 @@ class ContactLink extends Entity implements JsonSerializable, ContactLinkInterfa
 	 *
 	 * @return bool True when the person holds the role on that day.
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
 	 */
 	public function isActiveOn(DateTime|null $today = null): bool {
 		$day = ($today ?? new DateTime('today'))->format('Y-m-d');
@@ -340,8 +335,9 @@ class ContactLink extends Entity implements JsonSerializable, ContactLinkInterfa
 	 *
 	 * @return array<string,mixed>
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$values = get_object_vars($this);
 		$values['fieldTypes'] = $this->getFieldTypes();

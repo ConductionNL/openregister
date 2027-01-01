@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/search-file-text-and-vector-facade
+ * @spec openspec/specs/vector-embeddings/spec.md
  */
 
 declare(strict_types=1);
@@ -36,8 +36,9 @@ use OCA\OpenRegister\Search\Db\ViewMapperInterface;
 use OCA\OpenRegister\Search\Service\StoredViewQueries;
 use OCA\OpenRegister\Search\Service\ViewService;
 use OCA\OpenRegister\Service\Search\VectorResultFilter;
+use OCA\OpenRegister\Service\Search\VectorSearchAvailability;
 use OCA\OpenRegister\Service\Search\VectorSearchFacade;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -59,13 +60,14 @@ use RuntimeException;
 #[UsesClass(SemanticSearchRequest::class)]
 #[UsesClass(HybridSearchRequest::class)]
 #[UsesClass(KeywordChunkSearch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\VectorSearchAvailability::class)]
 class VectorSearchFacadeTest extends TestCase {
 
 	private VectorizationServiceInterface&MockObject $vectors;
 
 	private ChunkMapperInterface&MockObject $chunks;
 
-	private SettingsServiceInterface&MockObject $settings;
+	private AppSettingsInterface&MockObject $settings;
 
 	private ViewService&MockObject $views;
 
@@ -75,7 +77,7 @@ class VectorSearchFacadeTest extends TestCase {
 		parent::setUp();
 		$this->vectors = $this->createMock(VectorizationServiceInterface::class);
 		$this->chunks = $this->createMock(ChunkMapperInterface::class);
-		$this->settings = $this->createMock(SettingsServiceInterface::class);
+		$this->settings = $this->createMock(AppSettingsInterface::class);
 		$this->views = $this->createMock(ViewService::class);
 
 		$alice = $this->createMock(IUser::class);
@@ -98,8 +100,7 @@ class VectorSearchFacadeTest extends TestCase {
 			$this->vectors,
 			new VectorResultFilter($files, $objects, new StoredViewQueries($this->createMock(ViewMapperInterface::class), $this->views), $session),
 			$this->chunks,
-			$this->settings,
-			new NullLogger()
+			new VectorSearchAvailability($this->settings, new NullLogger())
 		);
 	}
 
@@ -181,7 +182,7 @@ class VectorSearchFacadeTest extends TestCase {
 
 	public function testHybridFiltersTheKeywordArmBeforeFusionAndReportsTheFusedScore(): void {
 		$this->chunks->expects($this->once())->method('searchByKeyword')
-			->with($this->callback(static fn (KeywordChunkSearch $s): bool => $s->limit === 30))
+			->with($this->callback(static fn (KeywordChunkSearch $s): bool => $s->limit === 60))
 			->willReturn(
 				[
 					['entity_type' => 'file', 'entity_id' => '20', 'score' => 3.0],
@@ -206,6 +207,80 @@ class VectorSearchFacadeTest extends TestCase {
 		$rows = $this->facade->searchHybrid('plan', 10);
 
 		$this->assertSame([['entity_id' => '10', 'entity_type' => 'file', 'chunk_text' => 'plan', 'similarity' => 0.016, 'metadata' => []]], $rows);
+	}
+
+	/**
+	 * A semantic file scope filters the store and keeps only those files, also when the store ignores it.
+	 *
+	 * @return void
+	 */
+	public function testASemanticFileScopeFiltersTheStoreAndKeepsOnlyThoseFiles(): void {
+		$this->vectors->expects($this->once())->method('semanticSearch')
+			->with(
+				$this->callback(
+					static fn (SemanticSearchRequest $r): bool => $r->filters === ['entity_type' => 'file', 'entity_id' => ['10']]
+				)
+			)
+			->willReturn(
+				[
+					self::hit(type: 'object', id: 'beleid-1', similarity: 0.95),
+					self::hit(type: 'file', id: 10, similarity: 0.8),
+					self::hit(type: 'file', id: 30, similarity: 0.7),
+				]
+			);
+
+		$rows = $this->facade->searchSemantic('plan', 10, [], [10, 10]);
+
+		$this->assertSame(
+			[[10, 'file']],
+			array_map(static fn (array $r): array => [$r['entity_id'], $r['entity_type']], $rows)
+		);
+	}
+
+	/**
+	 * Without a file scope the store is asked unfiltered.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAFileScopeTheStoreIsNotFiltered(): void {
+		$this->vectors->expects($this->once())->method('semanticSearch')
+			->with($this->callback(static fn (SemanticSearchRequest $r): bool => $r->filters === []))
+			->willReturn([]);
+
+		$this->assertSame([], $this->facade->searchSemantic('plan', 10));
+	}
+
+	/**
+	 * A hybrid file scope narrows the keyword arm before fusion and the vector side in the store.
+	 *
+	 * @return void
+	 */
+	public function testAHybridFileScopeNarrowsBothArmsBeforeFusion(): void {
+		$this->chunks->method('searchByKeyword')->willReturn(
+			[
+				['entity_type' => 'file', 'entity_id' => '10', 'score' => 2.0],
+				['entity_type' => 'object', 'entity_id' => 'beleid-1', 'score' => 3.0],
+			]
+		);
+		$this->vectors->expects($this->once())->method('hybridSearch')
+			->with(
+				$this->callback(
+					static fn (HybridSearchRequest $r): bool => array_column($r->keywordResults, 'entity_id') === ['10']
+						&& $r->filters() === ['entity_type' => 'file', 'entity_id' => ['10']]
+				)
+			)
+			->willReturn(
+				[
+					'results' => [
+						['entity_type' => 'file', 'entity_id' => '10', 'chunk_text' => 'plan', 'metadata' => [], 'combined_score' => 0.016],
+						['entity_type' => 'object', 'entity_id' => 'beleid-1', 'chunk_text' => 'b', 'metadata' => [], 'combined_score' => 0.02],
+					],
+				]
+			);
+
+		$rows = $this->facade->searchHybrid('plan', 10, [], [10]);
+
+		$this->assertSame(['10'], array_column($rows, 'entity_id'));
 	}
 
 	public function testEmbedTextsReturnsOneVectorPerTextInOrder(): void {

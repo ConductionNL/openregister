@@ -35,39 +35,47 @@ use OCA\OpenRegister\Controller\Support\ObjectIntegrationsDomain;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCA\OpenRegister\Service\Integration\AbstractIntegrationProvider;
 use OCA\OpenRegister\Service\Integration\IntegrationRegistry;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Controller\ObjectIntegrationsController
- * @uses \OCA\OpenRegister\Controller\Support\ObjectIntegrationsAccess
- * @uses \OCA\OpenRegister\Controller\Support\ObjectIntegrationsControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\ObjectIntegrationsDomain
- * @uses \OCA\OpenRegister\Controller\Support\ObjectLinkRoute
- * @uses \OCA\OpenRegister\Controller\Support\RelationsObjectLookup
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Service\Integration\IntegrationRegistry
- * @uses \OCA\OpenRegister\Service\Integration\PaginatedResult
- * @uses \OCA\OpenRegister\Service\Integration\PaginatedResults
- * @uses   \OCA\OpenRegister\Kernel\Compat\ImplementationForm
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses   \OCA\OpenRegister\Service\Integration\IntegrationProviderInvoker
- * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- */
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectIntegrationsController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectIntegrationsAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectIntegrationRoute::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectIntegrationsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectIntegrationsDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectLinkRoute::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RelationsObjectLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\PaginatedResult::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\PaginatedResults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Compat\ImplementationForm::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationProviderInvoker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationCreateRequest::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\IntegrationDispatch::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\IntegrationProviderCalls::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\ObjectIntegrationGuard::class)]
 final class ObjectIntegrationsControllerA24GoldenTest extends TestCase {
 
 	/**
@@ -93,7 +101,7 @@ final class ObjectIntegrationsControllerA24GoldenTest extends TestCase {
 		$objects->method('getCurrentSchemaEntity')->willReturn(new Schema());
 		$permissions = $this->createMock(PermissionHandler::class);
 		$permissions->method('hasPermission')->willReturn($mayUpdate);
-		$visibility = $this->createMock(TimelineVisibilityService::class);
+		$visibility = $this->createMock(ObjectTimelineInterface::class);
 		$visibility->method('isTimelineIntegration')->willReturn(false);
 		$registry = new IntegrationRegistry(new NullLogger());
 		$registry->addProvider($this->provider());

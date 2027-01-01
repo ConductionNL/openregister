@@ -41,26 +41,29 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\MagicMapper;
 
+use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
 use OCA\OpenRegister\Db\CatalogueScope;
 use OCA\OpenRegister\Service\PropertyAccessRequest;
 use OCA\OpenRegister\Service\SchemaProperty;
 use OCA\OpenRegister\Formats\UuidFormat;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks;
 use DateTime;
+use InvalidArgumentException;
 use LogicException;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\Query\ReferenceFilterParser;
 use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
-use OCP\ICache;
-use OCP\ICacheFactory;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use DateTimeImmutable;
+use ValueError;
 
 /**
  * Faceting and aggregation handler for MagicMapper dynamic tables
@@ -89,46 +92,9 @@ class MagicFacetHandler {
 	private const MAX_FACET_BUCKETS = 10000;
 
 	/**
-	 * Suffixes that turn a year or day bucket key into its from/to dates.
-	 */
-	private const DATE_KEY_SUFFIXES = [
-		'year' => ['-01-01', '-12-31'],
-		'day' => ['', ''],
-	];
-
-	/**
-	 * PostgreSQL TO_CHAR pattern of each date histogram interval.
-	 */
-	private const PG_DATE_FORMATS = [
-		'day' => 'YYYY-MM-DD',
-		'week' => 'IYYY-IW',
-		'month' => 'YYYY-MM',
-		'year' => 'YYYY',
-		'quarter' => 'YYYY-"Q"Q',
-	];
-
-	/**
-	 * MariaDB/MySQL DATE_FORMAT pattern of each date histogram interval but quarter.
-	 *
-	 * Week is ISO year + ISO week, matching PostgreSQL IYYY-IW.
-	 */
-	private const MYSQL_DATE_FORMATS = [
-		'day' => '%Y-%m-%d',
-		'week' => '%x-%v',
-		'year' => '%Y',
-		'month' => '%Y-%m',
-	];
-
-	/**
 	 * Metadata column prefix used in MagicMapper tables.
 	 */
 	private const METADATA_PREFIX = '_';
-
-	/**
-	 * TTL for facet label cache (24 hours).
-	 * Labels rarely change, so long TTL is appropriate.
-	 */
-	private const FACET_LABEL_CACHE_TTL = 86400;
 
 	/**
 	 * In-memory cache for facet results within a single request.
@@ -138,26 +104,18 @@ class MagicFacetHandler {
 	private array $facetCache = [];
 
 	/**
-	 * In-memory cache for UUID to label mappings (batch-resolved).
+	 * In-memory cache for field-level label maps, for this request only.
+	 * Structure: ['facet_labels_<register>_<schema>_<field>' => ['uuid1' => 'label1', ...]]
 	 *
-	 * @var array
-	 */
-	private array $uuidLabelCache = [];
-
-	/**
-	 * In-memory cache for field-level label maps (persistent across searches).
-	 * Structure: ['tableName:fieldName' => ['uuid1' => 'label1', ...]]
+	 * One request has one caller, so the labels it holds already passed that
+	 * caller's read check. There is deliberately no distributed layer here
+	 * (#4705): a key without the caller in it served one caller's labels to
+	 * the next. CacheHandler keeps the names across requests and filters them
+	 * per caller.
 	 *
 	 * @var array
 	 */
 	private array $fieldLabelCache = [];
-
-	/**
-	 * Tracks which fields have been warmed in the distributed cache.
-	 *
-	 * @var array
-	 */
-	private array $warmedFields = [];
 
 	/**
 	 * Cache statistics for performance debugging.
@@ -182,20 +140,6 @@ class MagicFacetHandler {
 	private array $columnCache = [];
 
 	/**
-	 * Distributed cache instance for facet labels
-	 *
-	 * @var ICache|null
-	 */
-	private ?ICache $distLabelCache = null;
-
-	/**
-	 * Whether the distributed label cache has been opened (or its opening tried).
-	 *
-	 * @var boolean
-	 */
-	private bool $labelCacheOpened = false;
-
-	/**
 	 * Whether lazy dependencies have been resolved.
 	 *
 	 * @var boolean
@@ -208,13 +152,6 @@ class MagicFacetHandler {
 	 * @var \OCA\OpenRegister\Kernel\Contracts\ObjectNameCacheInterface|null
 	 */
 	private ?\OCA\OpenRegister\Kernel\Contracts\ObjectNameCacheInterface $cacheHandler = null;
-
-	/**
-	 * The cache factory, resolved from the container on first use.
-	 *
-	 * @var ICacheFactory|null
-	 */
-	private ?ICacheFactory $cacheFactory = null;
 
 	/**
 	 * The table prefix, read from the system config on first use.
@@ -230,51 +167,26 @@ class MagicFacetHandler {
 	 * resolved from the container on first use, which keeps MagicMapper →
 	 * CacheHandler → RegisterMapper → MagicMapper from becoming a cycle.
 	 *
-	 * @param IDBConnection           $db            Database connection for queries
-	 * @param LoggerInterface         $logger        Logger for debugging and error reporting
-	 * @param MagicSearchHandler|null $searchHandler Search handler for shared query building
-	 * @param ContainerInterface|null $container     Container for lazy resolution
+	 * @param IDBConnection                 $db            Database connection for queries
+	 * @param LoggerInterface               $logger        Logger for debugging and error reporting
+	 * @param MagicFacetQueryInterface|null $searchHandler Search handler for shared query building
+	 * @param ContainerInterface|null       $container     Container for lazy resolution
+	 * @param \Closure|null                 $tableColumns  The mapper's column set of a table (name => true,
+	 *                                                     lower-cased): cached across requests and read from
+	 *                                                     SQLite's own catalogue there. Without it the handler
+	 *                                                     asks information_schema once per table per request.
+	 *
+	 * @psalm-param (\Closure(string): array<string, bool>)|null $tableColumns
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
 		private readonly LoggerInterface $logger,
-		private readonly ?MagicSearchHandler $searchHandler = null,
+		private readonly ?MagicFacetQueryInterface $searchHandler = null,
 		private readonly ?ContainerInterface $container = null,
+		private readonly ?\Closure $tableColumns = null,
 	) {
 	}//end __construct()
 
-	/**
-	 * The distributed facet label cache, opened on first use.
-	 *
-	 * @return ICache|null The cache, or null when there is none.
-	 */
-	private function labelCache(): ?ICache {
-		if ($this->labelCacheOpened === false && $this->cacheFactory !== null) {
-			$this->labelCacheOpened = true;
-			$this->distLabelCache = $this->createLabelCache(cacheFactory: $this->cacheFactory);
-		}
-
-		return $this->distLabelCache;
-	}//end labelCache()
-
-	/**
-	 * Create the distributed facet label cache; a failure is logged.
-	 *
-	 * @param ICacheFactory $cacheFactory The cache factory.
-	 *
-	 * @return ICache|null The cache, or null when it could not be created.
-	 */
-	private function createLabelCache(ICacheFactory $cacheFactory): ?ICache {
-		try {
-			return $cacheFactory->createDistributed('openregister_facet_labels');
-		} catch (\Exception $e) {
-			$this->logger->warning(
-				message: '[MagicFacetHandler] Failed to create distributed facet label cache: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-			return null;
-		}
-	}//end createLabelCache()
 
 	/**
 	 * Get the configured database table prefix.
@@ -307,7 +219,7 @@ class MagicFacetHandler {
 	}//end readTablePrefix()
 
 	/**
-	 * Lazily resolve CacheHandler and ICacheFactory from container.
+	 * Lazily resolve CacheHandler from the container.
 	 *
 	 * Called on first use to avoid circular DI during app bootstrap:
 	 * MagicMapper → CacheHandler → RegisterMapper → MagicMapper.
@@ -321,7 +233,6 @@ class MagicFacetHandler {
 
 		$this->lazyResolved = true;
 		$this->resolveNameCache();
-		$this->resolveCacheFactory();
 	}//end resolveLazyDependencies()
 
 	/**
@@ -339,25 +250,6 @@ class MagicFacetHandler {
 			);
 		}
 	}//end resolveNameCache()
-
-	/**
-	 * Lazily resolve the cache factory and the distributed label cache; a failure is logged.
-	 *
-	 * @return void
-	 */
-	private function resolveCacheFactory(): void {
-		try {
-			$cacheFactory = $this->container->get(ICacheFactory::class);
-			$this->cacheFactory = $cacheFactory;
-			$this->labelCacheOpened = true;
-			$this->distLabelCache = $cacheFactory->createDistributed('openregister_facet_labels');
-		} catch (\Exception $e) {
-			$this->logger->debug(
-				message: '[MagicFacetHandler] ICacheFactory not available: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-		}
-	}//end resolveLazyDependencies()
 
 	/**
 	 * Get simple facets for a magic mapper table.
@@ -395,9 +287,14 @@ class MagicFacetHandler {
 			return [];
 		}
 
-		$run = new FacetResults(startTime: $startTime, config: $this->normaliseFacetConfig(facetConfig: $facetConfig, schema: $table->schema));
+		$config     = $this->normaliseFacetConfig(facetConfig: $facetConfig, schema: $table->schema);
+		$references = ($config[ReferenceFilterParser::KEY] ?? null);
+		unset($config[ReferenceFilterParser::KEY]);
+
+		$run = new FacetResults(startTime: $startTime, config: $config);
 		$this->addTableSelfFacets(table: $table, run: $run);
 		$this->addTablePropertyFacets(table: $table, run: $run);
+		$this->addTableReferenceFacets(table: $table, run: $run, references: $references);
 
 		// Add timing metadata to facets for performance debugging.
 		return $run->withMetrics(metrics: [], labels: $this->cacheStats);
@@ -463,6 +360,128 @@ class MagicFacetHandler {
 			$run->putField(field: $field, computed: ['facet' => $facet, 'config' => $config, 'start' => $facetStart]);
 		}
 	}//end addTablePropertyFacets()
+
+	/**
+	 * Compute the facets over fields of referenced objects: `_facets[_ref][<property>][<field>]`.
+	 *
+	 * Each counts the queried objects per value of `<field>` on the object
+	 * `<property>` points to, under the filters the list applies and the
+	 * referenced schema's own access rules. The result sits under
+	 * `_ref.<property>.<field>`, mirroring the request.
+	 *
+	 * @param TermsFacetTable $table      The table and filters, without a field.
+	 * @param FacetResults    $run        The facet configuration and the results so far.
+	 * @param mixed           $references The `_ref` part of the facet configuration, or null.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the configuration or a name is unusable.
+	 * @throws \OCP\DB\Exception If a database error occurs.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function addTableReferenceFacets(TermsFacetTable $table, FacetResults $run, mixed $references): void {
+		if ($references === null) {
+			return;
+		}
+
+		foreach ((new ReferenceFacetConfig())->entries(config: $references) as $entry) {
+			$start = microtime(true);
+			$facet = $this->referenceTermsFacet(table: $table, entry: $entry);
+			if ($facet === null) {
+				continue;
+			}
+
+			$run->putReferenceField(property: $entry['property'], field: $entry['field'], facet: $facet, start: $start);
+		}
+	}//end addTableReferenceFacets()
+
+	/**
+	 * One terms facet over a field of a referenced object, or null when the caller may not read it.
+	 *
+	 * @param TermsFacetTable                                                 $table The table and filters.
+	 * @param array{property: string, field: string, config: array<mixed>} $entry The facet asked for.
+	 *
+	 * @return array|null Facet result with type, buckets and missing count; null to omit it.
+	 *
+	 * @throws InvalidArgumentException When a name is unusable.
+	 * @throws \OCP\DB\Exception If a database error occurs.
+	 */
+	private function referenceTermsFacet(TermsFacetTable $table, array $entry): ?array {
+		$queryBuilder = $this->referenceFacetQuery(table: $table, entry: $entry);
+		if ($queryBuilder === null) {
+			return null;
+		}
+
+		return $this->withConfiguredTitle(
+			facet: $this->referenceTermsResult(queryBuilder: $queryBuilder),
+			config: (array)($entry['config'] ?? [])
+		);
+	}//end referenceTermsFacet()
+
+	/**
+	 * Run the grouped query of a facet through a reference: the biggest buckets, labelled by their key, and the missing count.
+	 *
+	 * @param IQueryBuilder $queryBuilder The grouped query.
+	 *
+	 * @return array{type: string, buckets: array<int, mixed>, missing: array{results: int}}
+	 *
+	 * @throws \OCP\DB\Exception If a database error occurs.
+	 */
+	private function referenceTermsResult(IQueryBuilder $queryBuilder): array {
+		$queryBuilder->orderBy('doc_count', 'DESC')->setMaxResults(self::MAX_FACET_BUCKETS);
+		[$rawBuckets, $missingCount] = $this->splitTermsRows(rows: $queryBuilder->executeQuery());
+
+		return [
+			'type' => 'terms',
+			'buckets' => $this->labelledBuckets(
+				buckets: $this->normalizeArrayFacetBuckets(rawBuckets: $rawBuckets),
+				labelOf: static fn (mixed $key): string => (string)$key
+			),
+			'missing' => ['results' => $missingCount],
+		];
+	}//end referenceTermsResult()
+
+	/**
+	 * The grouped query of a facet through a reference, joined through the list's filtered query.
+	 *
+	 * @param TermsFacetTable                                                 $table The table and filters.
+	 * @param array{property: string, field: string, config: array<mixed>} $entry The facet asked for.
+	 *
+	 * @return IQueryBuilder|null The query; null when the caller may not read the referenced objects.
+	 *
+	 * @throws InvalidArgumentException When this route has no search handler, or a name is unusable.
+	 */
+	private function referenceFacetQuery(TermsFacetTable $table, array $entry): ?IQueryBuilder {
+		if ($this->searchHandler === null) {
+			// Without the search handler there is no filtered query to join through,
+			// and a count that ignores the list's filters answers another question.
+			throw new InvalidArgumentException('A facet through a reference is not available on this route.');
+		}
+
+		return $this->searchHandler->referenceFacetQuery(
+			query: $table->baseQuery,
+			table: new MagicReadTable(schema: $table->schema, registerId: $table->register->getId(), tableName: $table->tableName),
+			property: $entry['property'],
+			field: $entry['field']
+		);
+	}//end referenceFacetQuery()
+
+	/**
+	 * The facet with the configured title, when the configuration gives one.
+	 *
+	 * @param array<string, mixed> $facet  The facet result.
+	 * @param array<mixed>         $config The facet's configuration.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withConfiguredTitle(array $facet, array $config): array {
+		if (isset($config['title']) === true) {
+			$facet['title'] = $config['title'];
+		}
+
+		return $facet;
+	}//end withConfiguredTitle()
 
 	/**
 	 * Expand a facet configuration given as a string or a list of names.
@@ -566,6 +585,7 @@ class MagicFacetHandler {
 		// arms. Refuse HERE, before the per-facet queries, whose own catch blocks
 		// would turn the refusal into empty buckets with only a log line.
 		$this->searchHandler?->refuseRelatedRowFilters(query: $query);
+		(new ReferenceFacetConfig())->refuseAcrossSchemas(facetConfig: ($query['_facets'] ?? null));
 
 		$facetConfig = $query['_facets'] ?? [];
 		if (empty($facetConfig) === true) {
@@ -1395,7 +1415,7 @@ class MagicFacetHandler {
 		// - Changes to facetable take effect immediately (after cache expires)
 		// - Simpler mental model - just set facetable: true on properties
 		// Performance: Comparable or better than pre-computed (~73ms vs ~97ms in benchmarks).
-		$properties = $schema->getProperties() ?? [];
+		$properties = $schema->getProperties();
 		foreach ($properties as $propertyKey => $property) {
 			// 🔴 A FACET IS A READ OF THE COLUMN, SO IT OBEYS THE READ RULE.
 			// This loop offered every `facetable` property to every caller
@@ -1602,7 +1622,7 @@ class MagicFacetHandler {
 	 *
 	 * @return bool Whether the facet may be offered.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal's rules are pure functions.
 	 */
@@ -1613,7 +1633,7 @@ class MagicFacetHandler {
 			return false;
 		}
 
-		if ($schema->hasPropertyAuthorization() === false) {
+		if ((new PropertyAuthorization())->hasAny(properties: $schema->getProperties()) === false) {
 			// Nothing on this schema is governed at property level, so there is
 			// no question to ask and no handler to resolve.
 			return true;
@@ -1833,9 +1853,8 @@ class MagicFacetHandler {
 	 * @return IQueryBuilder The query, grouped per value.
 	 */
 	private function tableTermsQuery(TableTermsFacet $facet): IQueryBuilder {
-		$queryBuilder = $this->unscopedTermsQuery(facet: $facet);
 		if ($this->searchHandler === null) {
-			return $queryBuilder;
+			return $this->unscopedTermsQuery(facet: $facet);
 		}
 
 		return $this->scopedTermsQuery(facet: $facet);
@@ -1917,23 +1936,38 @@ class MagicFacetHandler {
 	 * @return array<int, array{key: mixed, results: int, label: string}> The buckets.
 	 */
 	private function referenceTermsBuckets(TableTermsFacet $facet, array $normalizedBuckets): array {
-		$batchKeys = $this->tableBatchKeys(facet: $facet, normalizedBuckets: $normalizedBuckets);
-		$labelMap  = $this->tableLabelMap(facet: $facet, batchKeys: $batchKeys);
+		$labels = $this->referenceLabels(facet: $facet, normalizedBuckets: $normalizedBuckets);
 		return $this->labelledBuckets(
 			buckets: $normalizedBuckets,
-			labelOf: function (mixed $key) use ($labelMap, $batchKeys, $facet): string {
-				if (is_string($key) === true && isset($labelMap[$key]) === true) {
-					return $labelMap[$key];
-				}
-
-				if (is_string($key) === true && isset($batchKeys[$key]) === true) {
-					return $this->unnamedReferenceLabel(key: $key);
+			labelOf: function (mixed $key) use ($labels, $facet): string {
+				if (is_string($key) === true && isset($labels[$key]) === true) {
+					return $labels[$key];
 				}
 
 				return $this->getFieldLabel(field: $facet->field, value: $key);
 			}
 		);
 	}//end referenceTermsBuckets()
+
+	/**
+	 * The label of every bucket key that names an object: its name, or a short form of an unnamed one.
+	 *
+	 * @param TableTermsFacet $facet             The table, column and filters of the facet.
+	 * @param array           $normalizedBuckets Buckets of ['key' => value, 'count' => int].
+	 *
+	 * @return array<string, string> Label by object key.
+	 */
+	private function referenceLabels(TableTermsFacet $facet, array $normalizedBuckets): array {
+		$batchKeys = $this->tableBatchKeys(facet: $facet, normalizedBuckets: $normalizedBuckets);
+		$labels    = $this->tableLabelMap(facet: $facet, batchKeys: $batchKeys);
+		foreach (array_keys($batchKeys) as $key) {
+			if (isset($labels[$key]) === false) {
+				$labels[$key] = $this->unnamedReferenceLabel(key: (string)$key);
+			}
+		}
+
+		return $labels;
+	}//end referenceLabels()
 
 	/**
 	 * The UUID keys of an object field facet, to look up in one batch; none for a metadata facet.
@@ -2025,7 +2059,7 @@ class MagicFacetHandler {
 	 * @spec exclude facet label performance guard; object-reference labels unchanged, a UUID-shaped integration id is labelled in full
 	 */
 	private function holdsObjectReferences(Schema $schema, string $column): bool {
-		foreach ($schema->getProperties() ?? [] as $name => $property) {
+		foreach ($schema->getProperties() as $name => $property) {
 			if ($this->sanitizeColumnName(name: (string)$name) !== $column || is_array($property) === false) {
 				continue;
 			}
@@ -2190,8 +2224,8 @@ class MagicFacetHandler {
 	 * @return array{from: string, to: string}|null The bounds or null.
 	 */
 	private function getDateBoundsForBucket(string $dateKey, string $interval): ?array {
-		if (isset(self::DATE_KEY_SUFFIXES[$interval]) === true) {
-			[$fromSuffix, $toSuffix] = self::DATE_KEY_SUFFIXES[$interval];
+		if (isset(self::dateTable(table: 'keySuffixes')[$interval]) === true) {
+			[$fromSuffix, $toSuffix] = self::dateTable(table: 'keySuffixes')[$interval];
 			return ['from' => $dateKey . $fromSuffix, 'to' => $dateKey . $toSuffix];
 		}
 
@@ -2219,12 +2253,12 @@ class MagicFacetHandler {
 		$startMonth = (((int)$matches[2] - 1) * 3) + 1;
 		$endMonth = $startMonth + 2;
 		if (checkdate($endMonth, 1, $year) === false) {
-			throw new \ValueError('Invalid date');
+			throw new ValueError('Invalid date');
 		}
 
 		return [
 			'from' => sprintf('%04d-%02d-01', $year, $startMonth),
-			'to' => (new \DateTimeImmutable(sprintf('%04d-%02d-01', $year, $endMonth)))->format('Y-m-t'),
+			'to' => (new DateTimeImmutable(sprintf('%04d-%02d-01', $year, $endMonth)))->format('Y-m-t'),
 		];
 	}//end quarterBounds()
 
@@ -2276,34 +2310,70 @@ class MagicFacetHandler {
 	/**
 	 * Check if a column exists in the table.
 	 *
-	 * PERFORMANCE OPTIMIZATION: Uses in-memory cache to avoid repeated
-	 * information_schema queries. Loads ALL columns for a table on first
-	 * access (one query), then subsequent checks are instant array lookups.
+	 * Built by MagicMapper, the handler asks the mapper's column set, which is
+	 * shared across requests and read from SQLite's own catalogue on SQLite
+	 * (where information_schema does not exist, so every facet came back
+	 * empty). Built without it, the handler loads ALL columns of a table from
+	 * information_schema on first access (one query per request), then checks
+	 * are array lookups.
 	 *
 	 * @param string $tableName The table name.
 	 * @param string $columnName The column name.
 	 *
 	 * @return bool True if the column exists.
+	 *
+	 * @spec openspec/specs/faceting-configuration/spec.md
 	 */
 	private function columnExists(string $tableName, string $columnName): bool {
+		if ($this->tableColumns !== null) {
+			$columns = ($this->tableColumns)($tableName);
+			return isset($columns[strtolower($columnName)]);
+		}
+
+		$columns = $this->columnsOrNull(tableName: $tableName, columnName: $columnName);
+		return $columns !== null && isset($columns[strtolower($columnName)]);
+	}//end columnExists()
+
+	/**
+	 * The cached column set of a table, or null (after a warning) when it cannot be read.
+	 *
+	 * @param string $tableName  The table name.
+	 * @param string $columnName The column that was being checked, for the warning.
+	 *
+	 * @return array<string, bool>|null The columns.
+	 *
+	 * @spec openspec/specs/faceting-configuration/spec.md
+	 */
+	private function columnsOrNull(string $tableName, string $columnName): ?array {
 		try {
-			// PostgreSQL stores unquoted identifiers in lowercase.
-			$fullTableNameLower = strtolower($this->prefixedTableName(tableName: $tableName));
-
-			// OPTIMIZATION: Check in-memory cache first.
-			if (isset($this->columnCache[$fullTableNameLower]) === false) {
-				$this->loadColumns(fullTableNameLower: $fullTableNameLower);
-			}
-
-			return isset($this->columnCache[$fullTableNameLower][strtolower($columnName)]);
+			return $this->cachedColumns(tableName: $tableName);
 		} catch (\Exception $e) {
 			$this->logger->warning(
 				message: '[MagicFacetHandler] Failed to check column existence',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'tableName' => $tableName, 'column' => $columnName, 'error' => $e->getMessage()]
 			);
-			return false;
+			return null;
 		}
-	}//end columnExists()
+	}//end columnsOrNull()
+
+	/**
+	 * The column set of a table (lowercased name => true), read once and then served from memory.
+	 *
+	 * @param string $tableName The table name.
+	 *
+	 * @return array<string, bool> The columns.
+	 *
+	 * @spec openspec/specs/faceting-configuration/spec.md
+	 */
+	private function cachedColumns(string $tableName): array {
+		// PostgreSQL stores unquoted identifiers in lowercase.
+		$fullTableNameLower = strtolower($this->prefixedTableName(tableName: $tableName));
+		if (isset($this->columnCache[$fullTableNameLower]) === false) {
+			$this->loadColumns(fullTableNameLower: $fullTableNameLower);
+		}
+
+		return ($this->columnCache[$fullTableNameLower] ?? []);
+	}//end cachedColumns()
 
 	/**
 	 * A table name with the configured prefix.
@@ -2332,6 +2402,11 @@ class MagicFacetHandler {
 	 * @return void
 	 */
 	private function loadColumns(string $fullTableNameLower): void {
+		if (SqliteCatalogue::appliesTo(db: $this->db) === true) {
+			$this->loadSqliteColumns(fullTableNameLower: $fullTableNameLower);
+			return;
+		}
+
 		// The table_name is compared as stored, so PostgreSQL can use the catalog index.
 		$sql = 'SELECT LOWER(column_name) as col FROM information_schema.columns
                     WHERE table_name = ? AND ' . (new CatalogueScope(db: $this->db))->condition();
@@ -2345,6 +2420,22 @@ class MagicFacetHandler {
 			$this->columnCache[$fullTableNameLower][$row['col']] = true;
 		}
 	}//end loadColumns()
+
+	/**
+	 * Cache all columns of a table from SQLite's own catalogue.
+	 *
+	 * @param string $fullTableNameLower The prefixed table name, lowercased.
+	 *
+	 * @return void
+	 */
+	private function loadSqliteColumns(string $fullTableNameLower): void {
+		$columns = (new SqliteCatalogue(db: $this->db))->columns(fullTableName: $fullTableNameLower);
+
+		$this->columnCache[$fullTableNameLower] = array_fill_keys(
+			array_map(static fn (array $column): string => strtolower($column['column_name']), $columns),
+			true
+		);
+	}//end loadSqliteColumns()
 
 	/**
 	 * Apply base query filters to the query builder.
@@ -2422,7 +2513,7 @@ class MagicFacetHandler {
 	 * @return void
 	 */
 	private function applyObjectFieldFilters(IQueryBuilder $queryBuilder, TableTermsFacet $facet): void {
-		$properties = ($facet->schema->getProperties() ?? []);
+		$properties = $facet->schema->getProperties();
 
 		foreach ($this->objectFieldFilterTerms(baseQuery: $facet->baseQuery) as $key => $value) {
 			// This is an object field filter.
@@ -2479,27 +2570,31 @@ class MagicFacetHandler {
 	 * @return void
 	 */
 	private function applySearchFilter(IQueryBuilder $queryBuilder, TableTermsFacet $facet): void {
+		$orConditions = $this->searchConditions(queryBuilder: $queryBuilder, facet: $facet);
+		if ($orConditions->count() > 0) {
+			$queryBuilder->andWhere($orConditions);
+		}
+	}//end applySearchFilter()
+
+	/**
+	 * One ILIKE condition per searchable column the table has, any one matching.
+	 *
+	 * @param IQueryBuilder   $queryBuilder The query builder.
+	 * @param TableTermsFacet $facet        The table, schema and base query of the facet.
+	 *
+	 * @return \OCP\DB\QueryBuilder\ICompositeExpression The OR of the conditions; empty when no column qualifies.
+	 */
+	private function searchConditions(IQueryBuilder $queryBuilder, TableTermsFacet $facet): \OCP\DB\QueryBuilder\ICompositeExpression {
 		$searchTerm   = trim($facet->baseQuery['_search']);
 		$orConditions = $queryBuilder->expr()->orX();
-
-		$searchableColumns = $this->searchableColumns(facet: $facet);
 
 		// Build search conditions (matching MagicMapper's ACTUAL behavior, not intended).
 		// NOTE: Even though MagicMapper's applyFuzzySearch() includes trigram % operator,
 		// in practice it seems to only use ILIKE. We match the actual behavior for consistency.
 		$platform = $this->db->getDatabasePlatform();
-		// The same accent folding as the search behind the facet, so a facet
-		// count stays equal to the number of results it narrows to.
-		$folding = $this->searchHandler?->searchFolding(query: $facet->baseQuery);
 
-		foreach ($searchableColumns as $column) {
+		foreach ($this->searchableColumns(facet: $facet) as $column) {
 			if ($this->columnExists(tableName: $facet->tableName, columnName: $column) === false) {
-				continue;
-			}
-
-			if ($folding !== null) {
-				$pattern = (string)$queryBuilder->createNamedParameter('%' . $searchTerm . '%');
-				$orConditions->add($queryBuilder->createFunction($folding->match(quotedColumn: $column, quotedPattern: $pattern, nullSafe: false)));
 				continue;
 			}
 
@@ -2507,10 +2602,8 @@ class MagicFacetHandler {
 			$orConditions->add($filter->searchCondition(pattern: '%' . $searchTerm . '%', platform: $platform));
 		}
 
-		if ($orConditions->count() > 0) {
-			$queryBuilder->andWhere($orConditions);
-		}
-	}//end applySearchFilter()
+		return $orConditions;
+	}//end searchConditions()
 
 	/**
 	 * The columns a facet search looks in: the string properties of the schema
@@ -2545,7 +2638,7 @@ class MagicFacetHandler {
 	 */
 	private function stringPropertyColumns(TableTermsFacet $facet): array {
 		$columns = [];
-		foreach (($facet->schema->getProperties() ?? []) as $propertyName => $propertyConfig) {
+		foreach ($facet->schema->getProperties() as $propertyName => $propertyConfig) {
 			// Only search in string fields (same as MagicMapper).
 			if (($propertyConfig['type'] ?? 'string') !== 'string') {
 				continue;
@@ -2570,7 +2663,7 @@ class MagicFacetHandler {
 	 * @return string PostgreSQL TO_CHAR date format string.
 	 */
 	private function getDateFormatForInterval(string $interval): string {
-		return self::PG_DATE_FORMATS[$interval] ?? 'YYYY-MM';
+		return self::dateTable(table: 'postgres')[$interval] ?? 'YYYY-MM';
 	}//end getDateFormatForInterval()
 
 	/**
@@ -2604,19 +2697,16 @@ class MagicFacetHandler {
 			return "CONCAT(YEAR({$field}), '-Q', QUARTER({$field}))";
 		}
 
-		$myFormat = self::MYSQL_DATE_FORMATS[$interval] ?? '%Y-%m';
+		$myFormat = self::dateTable(table: 'mysql')[$interval] ?? '%Y-%m';
 		return "DATE_FORMAT({$field}, '{$myFormat}')";
 	}//end buildDateKeyExpr()
 
 	/**
-	 * Batch resolve UUID labels with field-level caching optimization.
+	 * Batch resolve UUID labels with a field-level in-request cache.
 	 *
-	 * PERFORMANCE OPTIMIZATION:
-	 * Instead of resolving labels per search query, we cache ALL labels for a field
-	 * in distributed cache with a long TTL. This means:
-	 * - First request for a field: loads all labels (may be slow)
-	 * - Subsequent requests: instant lookup from cache
-	 * - Labels rarely change, so long TTL (24h) is safe
+	 * Labels come from the object name cache, which keeps names across
+	 * requests and admits only those the caller may read; this handler keeps
+	 * them for the rest of the request only (#4705).
 	 *
 	 * @param FacetLabelLookup $lookup The UUIDs to resolve and the field they belong to.
 	 * @param RegisterSchema   $table  The register and schema the field belongs to.
@@ -2630,9 +2720,7 @@ class MagicFacetHandler {
 
 		$lookup->cacheKey = 'facet_labels_' . $table->register->getId() . '_' . $table->schema->getId() . '_' . $lookup->field;
 
-		if ($this->labelsFromFieldCache(lookup: $lookup) === true
-			|| $this->labelsFromDistributedCache(lookup: $lookup) === true
-		) {
+		if ($this->labelsFromFieldCache(lookup: $lookup) === true) {
 			return $lookup->result;
 		}
 
@@ -2686,62 +2774,9 @@ class MagicFacetHandler {
 	}//end logLabelsAnswered()
 
 	/**
-	 * Warm the field cache from the distributed cache, once per field, and
-	 * answer the lookup from it when it holds every uuid.
-	 *
-	 * @param FacetLabelLookup $lookup The lookup.
-	 *
-	 * @return bool Whether every uuid was answered.
-	 *
-	 * @spec openspec/specs/faceting-configuration/spec.md
-	 */
-	private function labelsFromDistributedCache(FacetLabelLookup $lookup): bool {
-		if ($this->labelCache() === null || isset($this->warmedFields[$lookup->cacheKey]) === true) {
-			return false;
-		}
-
-		try {
-			return $this->takeDistributedLabels(lookup: $lookup);
-		} catch (\Exception $e) {
-			$this->logger->warning(
-				message: '[MagicFacetHandler] Failed to get facet labels from distributed cache: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-			return false;
-		}
-	}//end labelsFromDistributedCache()
-
-	/**
-	 * Warm the field cache from the distributed cache and answer the lookup from it.
-	 *
-	 * @param FacetLabelLookup $lookup The lookup.
-	 *
-	 * @return bool Whether every uuid was answered.
-	 *
-	 * @spec openspec/specs/faceting-configuration/spec.md
-	 */
-	private function takeDistributedLabels(FacetLabelLookup $lookup): bool {
-		$distributedLabels = $this->distLabelCache->get($lookup->cacheKey);
-		if (is_array($distributedLabels) === false) {
-			return false;
-		}
-
-		$this->fieldLabelCache[$lookup->cacheKey] = $distributedLabels;
-		$this->warmedFields[$lookup->cacheKey] = true;
-		if ($lookup->take(labels: $distributedLabels) === false) {
-			return false;
-		}
-
-		$this->cacheStats['distributed_cache_hits']++;
-		$this->cacheStats['total_uuids_resolved'] += count($lookup->result);
-		$this->logLabelsAnswered(message: '[MagicFacetHandler] batchResolveUuidLabels: All labels from distributed cache', lookup: $lookup);
-		return true;
-	}//end takeDistributedLabels()
-
-	/**
-	 * Resolve the uuids no cache answered through the object name cache, and
-	 * keep the result in the field cache and the distributed cache (24h TTL:
-	 * labels rarely change).
+	 * Resolve the uuids the field cache did not answer through the object name
+	 * cache, which filters them by the caller's read right, and keep the result
+	 * in the in-request field cache.
 	 *
 	 * @param FacetLabelLookup $lookup The lookup.
 	 *
@@ -2786,7 +2821,7 @@ class MagicFacetHandler {
 	}//end logLabelsResolved()
 
 	/**
-	 * Keep resolved labels in the lookup, the uuid and field caches and the distributed cache.
+	 * Keep resolved labels in the lookup and the in-request field cache.
 	 *
 	 * @param FacetLabelLookup      $lookup        The lookup.
 	 * @param array<string, string> $batchedLabels Labels keyed by uuid.
@@ -2797,7 +2832,6 @@ class MagicFacetHandler {
 	 */
 	private function keepResolvedLabels(FacetLabelLookup $lookup, array $batchedLabels): void {
 		foreach ($batchedLabels as $uuid => $label) {
-			$this->uuidLabelCache[$uuid] = $label;
 			$lookup->result[$uuid] = $label;
 		}
 
@@ -2805,35 +2839,7 @@ class MagicFacetHandler {
 			($this->fieldLabelCache[$lookup->cacheKey] ?? []),
 			$batchedLabels
 		);
-
-		$this->persistFieldLabels(cacheKey: $lookup->cacheKey);
 	}//end keepResolvedLabels()
-
-	/**
-	 * Store a field's labels in the distributed cache; a failure is logged.
-	 *
-	 * @param string $cacheKey The field's cache key.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/faceting-configuration/spec.md
-	 */
-	private function persistFieldLabels(string $cacheKey): void {
-		if ($this->labelCache() === null) {
-			return;
-		}
-
-		try {
-			$this->distLabelCache->set($cacheKey, $this->fieldLabelCache[$cacheKey], self::FACET_LABEL_CACHE_TTL);
-			$this->warmedFields[$cacheKey] = true;
-		} catch (\Exception $e) {
-			$eMsg = $e->getMessage();
-			$this->logger->warning(
-				message: "[MagicFacetHandler] Failed to persist facet labels to distributed cache: {$eMsg}",
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-		}
-	}//end persistFieldLabels()
 
 	/**
 	 * Get human-readable label for a field value.
@@ -2850,4 +2856,26 @@ class MagicFacetHandler {
 
 		return (new MagicFacetFieldLabel(db: $this->db, names: $this->cacheHandler))->labelOf(field: $field, value: $value);
 	}//end getFieldLabel()
+
+	/**
+	 * One of the date histogram tables, read once per process from
+	 * magic-facet-date-formats.json beside this class.
+	 *
+	 * `keySuffixes` turns a year or day bucket key into its from and to dates;
+	 * `postgres` is the TO_CHAR pattern of each interval; `mysql` the MariaDB/MySQL
+	 * DATE_FORMAT pattern of each interval but quarter (week is ISO year + ISO
+	 * week, matching PostgreSQL IYYY-IW).
+	 *
+	 * @param string $table `keySuffixes`, `postgres` or `mysql`.
+	 *
+	 * @return array<string, mixed> The table, keyed by interval.
+	 */
+	private static function dateTable(string $table): array {
+		static $tables = null;
+		if ($tables === null) {
+			$tables = json_decode((string) file_get_contents(__DIR__.'/magic-facet-date-formats.json'), true, 4, JSON_THROW_ON_ERROR);
+		}
+
+		return $tables[$table];
+	}//end dateTable()
 }//end class

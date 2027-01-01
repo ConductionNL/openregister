@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+ * @spec openspec/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
 /**
  * Answers the permission check's elevation question from the request-scoped frame the action run opened.
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+ * @spec openspec/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
  */
 final class ObjectActionWriteElevation implements WriteElevationInterface {
 
@@ -41,8 +41,9 @@ final class ObjectActionWriteElevation implements WriteElevationInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectActionElevationScope is the request-scoped frame the run opened.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+	 * @spec openspec/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
 	 */
+	#[\Override]
 	public function permits(PermissionAsk $ask): bool {
 		return ObjectActionElevationScope::permits(
 			write: new ElevatedWrite(schemaId: $ask->schema->getId(), registerId: $ask->register, verb: $ask->action)

@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Service;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectInsert;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Service\Object\TranslationScope;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -36,13 +38,12 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class RegisterI18nPhase3IntegrationTest extends TestCase {
 	private ExportService $exportService;
 	private ImportService $importService;
@@ -328,6 +329,6 @@ class RegisterI18nPhase3IntegrationTest extends TestCase {
 		$entity->setRegister((string)$this->testRegister->getId());
 		$entity->setSchema((string)$this->testSchema->getId());
 		$entity->setObject(['title' => ['nl' => 'Hoi'], 'body' => ['nl' => 'Tekst']]);
-		$this->testObject = $this->objectMapper->insertObjectEntity($entity, $this->testRegister, $this->testSchema, false);
+		$this->testObject = $this->objectMapper->insertObjectIn(new RegisterSchema(register: $this->testRegister, schema: $this->testSchema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 	}
 }

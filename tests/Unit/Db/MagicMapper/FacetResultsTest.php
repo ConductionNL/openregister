@@ -23,14 +23,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\FacetResults;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Timings come from the clock, so they are checked for presence and lower
  * bounds only, never pinned.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\FacetResults
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\FacetResults::class)]
 class FacetResultsTest extends TestCase {
 
 	public function testAComputedFacetIsKeptWithItsTitleAndTiming(): void {
@@ -58,6 +58,25 @@ class FacetResultsTest extends TestCase {
 
 		$this->assertSame([3 => ['title' => 'Jaar']], $results->facets);
 	}//end testATitleWithoutAFacetStillNamesTheField()
+
+	/**
+	 * A facet over a referenced field sits under `_ref.<property>.<field>`, beside the others, and is timed.
+	 *
+	 * @return void
+	 */
+	public function testAReferenceFacetIsKeptUnderItsPropertyAndField(): void {
+		$results = new FacetResults(microtime(true), []);
+
+		$results->putReferenceField('aanvrager', 'woonplaats', ['type' => 'terms', 'buckets' => []], microtime(true));
+		$results->putReferenceField('aanvrager', 'naam', ['type' => 'terms', 'buckets' => [['key' => 'Ada']]], microtime(true));
+
+		$this->assertSame(
+			['_ref' => ['aanvrager' => ['woonplaats' => ['type' => 'terms', 'buckets' => []], 'naam' => ['type' => 'terms', 'buckets' => [['key' => 'Ada']]]]]],
+			$results->facets
+		);
+		$this->assertArrayHasKey('_ref.aanvrager.woonplaats', $results->times);
+		$this->assertArrayHasKey('_ref.aanvrager.naam', $results->times);
+	}//end testAReferenceFacetIsKeptUnderItsPropertyAndField()
 
 	public function testWithoutSelfConfigNoSelfFacetsAreComputed(): void {
 		$results = new FacetResults(microtime(true), ['@self' => 'not-a-list']);

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCP\IRequest;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 class SeedReportController extends Controller {
 
@@ -54,15 +54,21 @@ class SeedReportController extends Controller {
 	}//end __construct()
 
 	/**
-	 * The last seed report, or that no seed has run.
+	 * The last seed report, or that no seed has run, and the directory
+	 * config.php names (null when none is configured, so the job never runs one).
 	 *
 	 * @NoCSRFRequired
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md#requirement-every-seed-run-reports-what-it-did-and-a-partial-run-says-it-is-partial-req-smd-002
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-every-seed-run-reports-what-it-did-and-a-partial-run-says-it-is-partial-req-smd-002
 	 */
 	public function show(): JSONResponse {
-		return new JSONResponse(data: ['report' => $this->importer->lastReport()]);
+		return new JSONResponse(
+			data: [
+				'report'    => $this->importer->lastReport(),
+				'directory' => $this->importer->configuredDirectory(),
+			]
+		);
 	}//end show()
 }//end class

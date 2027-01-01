@@ -34,7 +34,9 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MappingMapper;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Service\Authorization\DeclaredGroupRights;
 use OCA\OpenRegister\Service\Authorization\GroupProvisioner;
+use OCA\OpenRegister\Service\Authorization\RbacGroupCollector;
 use OCA\OpenRegister\Service\Configuration\ImportHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IAppConfig;
@@ -85,15 +87,17 @@ class ImportHandlerActingUserAccessGoldenTest extends TestCase {
 				schemas: $this->createMock(SchemaMapper::class),
 				tables: $this->createMock(MagicMapper::class)
 			),
-			records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
-				configurations: $this->createMock(ConfigurationMapper::class),
-				mappings: $this->createMock(MappingMapper::class),
-				appConfig: $this->appConfig
-			),
-			schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
-			logger:              $logger,
-			appDataPath:         '/tmp',
-			objectService:       $this->createMock(ObjectService::class)
+			services: new \OCA\OpenRegister\Service\Configuration\ImportHandlerServices(
+				records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
+					configurations: $this->createMock(ConfigurationMapper::class),
+					mappings: $this->createMock(MappingMapper::class),
+					appConfig: $this->appConfig
+				),
+				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
+				objectService: $this->createMock(ObjectService::class),
+				appDataPath: '/tmp',
+				logger: $logger
+			)
 		);
 	}//end setUp()
 
@@ -228,6 +232,7 @@ class ImportHandlerActingUserAccessGoldenTest extends TestCase {
 			}
 		);
 		$this->handler->setGroupProvisioner($provisioner);
+		$this->handler->setGroupCollector(new RbacGroupCollector());
 	}//end provisioner()
 
 	public function testWithoutAProvisionerNoGroupsAreProvisioned(): void {
@@ -235,14 +240,36 @@ class ImportHandlerActingUserAccessGoldenTest extends TestCase {
 		$this->assertSame([], $this->calls);
 	}//end testWithoutAProvisionerNoGroupsAreProvisioned()
 
+	public function testWithoutACollectorNoGroupsAreProvisioned(): void {
+		$this->provisioner();
+		$this->handler->setGroupCollector(null);
+
+		$this->call('provisionDeclaredGroups', [self::RBAC_DOCUMENT, 'zaakapp']);
+		$this->assertSame([], $this->calls);
+	}//end testWithoutACollectorNoGroupsAreProvisioned()
+
 	public function testADocumentWithoutGroupsProvisionsNothing(): void {
 		$this->provisioner();
 		$this->call('provisionDeclaredGroups', [['components' => []], 'zaakapp']);
 		$this->assertSame([], $this->calls);
 	}//end testADocumentWithoutGroupsProvisionsNothing()
 
+	public function testWithoutARightsReaderOnlyTheGroupListIsRecorded(): void {
+		$this->provisioner();
+		$this->call('provisionDeclaredGroups', [self::RBAC_DOCUMENT, 'zaakapp']);
+
+		$this->assertSame(
+			[
+				'provision [["medewerkers","archivarissen"],"zaakapp"]',
+				'config ["openregister","declared_groups_zaakapp","[\\"medewerkers\\",\\"archivarissen\\"]"]',
+			],
+			$this->calls
+		);
+	}//end testWithoutARightsReaderOnlyTheGroupListIsRecorded()
+
 	public function testDeclaredGroupsAreProvisionedAndRecordedPerApp(): void {
 		$this->provisioner();
+		$this->handler->setDeclaredGroupRights(new DeclaredGroupRights(collector: new RbacGroupCollector()));
 		$this->call('provisionDeclaredGroups', [self::RBAC_DOCUMENT, 'zaakapp']);
 		$this->call('provisionDeclaredGroups', [self::RBAC_DOCUMENT, null]);
 
@@ -250,6 +277,7 @@ class ImportHandlerActingUserAccessGoldenTest extends TestCase {
 			[
 				'provision [["medewerkers","archivarissen"],"zaakapp"]',
 				'config ["openregister","declared_groups_zaakapp","[\"medewerkers\",\"archivarissen\"]"]',
+				'config ["openregister","declared_group_rights_zaakapp","{\"schemas\":{\"zaak\":{\"delete\":[\"archivarissen\"]}},\"registers\":{\"zaken\":{\"read\":[\"medewerkers\"]}}}"]',
 				'provision [["medewerkers","archivarissen"],"unknown"]',
 			],
 			$this->calls

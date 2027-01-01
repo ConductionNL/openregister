@@ -30,42 +30,55 @@ use OCA\OpenRegister\Db\FlowMapper;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunStep;
 use OCA\OpenRegister\Db\FlowRunStepMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface;
+use OCA\OpenRegister\Service\Audit\AuditEntryWriter;
 use OCA\OpenRegister\Service\Flow\FlowHopAudit;
 use OCA\OpenRegister\Service\Flow\FlowStepHistory;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowHopAudit
- * @uses   \OCA\OpenRegister\Db\AuditTrail
- * @uses   \OCA\OpenRegister\Db\Flow
- * @uses   \OCA\OpenRegister\Db\FlowRun
- * @uses   \OCA\OpenRegister\Db\FlowRunStep
- * @uses   \OCA\OpenRegister\Service\Flow\FlowStepHistory
- * @uses \OCA\OpenRegister\Service\Flow\FlowStepOutcome
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowHopAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditEntryWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunStep::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepHistory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepOutcome::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditChange::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditFlowHop::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FlowHopAuditTest extends TestCase {
 
 	/** @var array<int, AuditTrail> */
 	private array $rows = [];
 
 	/**
-	 * The audit writer, collecting rows.
+	 * The audit writer over a trail that collects the rows it is handed.
 	 *
-	 * @return AuditTrailMapperInterface The mapper.
+	 * The real writer builds the rows, so the assertions read what the trail stores.
+	 *
+	 * @return AuditEntryWriterInterface The writer.
 	 */
-	private function trail(): AuditTrailMapperInterface {
+	private function trail(): AuditEntryWriterInterface {
 		$audit = $this->createMock(AuditTrailMapperInterface::class);
 		$audit->method('insertAuditTrails')->willReturnCallback(function (array $entries): array {
 			array_push($this->rows, ...$entries);
 			return $entries;
 		});
 
-		return $audit;
+		return new AuditEntryWriter(mapper: $audit);
 	}//end trail()
 
 	/**
@@ -286,7 +299,7 @@ class FlowHopAuditTest extends TestCase {
 		$logger->expects($this->once())->method('error');
 
 		$service = new FlowHopAudit(
-			audit: $audit,
+			audit: new AuditEntryWriter(mapper: $audit),
 			flows: $flows,
 			appConfig: $this->createMock(IAppConfig::class),
 			logger: $logger

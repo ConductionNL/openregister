@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Operations;
 
 use OCA\OpenRegister\Db\JobRunMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Configuration\MovedJobStateInterface;
 
 /**
  * Besides Nextcloud's job list, OpenRegister keys two things by job class: the
@@ -54,6 +55,7 @@ class MovedJobState implements MovedJobStateInterface {
 	 *
 	 * @spec exclude Upgrade plumbing for moved job classes; no capability spec covers it.
 	 */
+	#[\Override]
 	public function carry(string $from, string $to): void {
 		$this->schedules->moveSchedule(from: $from, to: $to);
 		$this->runs->renameJobClass(from: $from, to: $to);

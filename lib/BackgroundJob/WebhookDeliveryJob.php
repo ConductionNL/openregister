@@ -31,7 +31,7 @@ use OCA\OpenRegister\Db\Webhook;
 use OCA\OpenRegister\Db\WebhookMapperInterface;
 use OCA\OpenRegister\Service\WebhookDelivery;
 use OCA\OpenRegister\Service\WebhookEvent;
-use OCA\OpenRegister\Service\WebhookService;
+use OCA\OpenRegister\Service\WebhookServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;
@@ -72,9 +72,9 @@ class WebhookDeliveryJob extends QueuedJob {
 	 *
 	 * Handles webhook delivery logic and HTTP requests.
 	 *
-	 * @var WebhookService Webhook service instance
+	 * @var WebhookServiceInterface Webhook service instance
 	 */
-	private readonly WebhookService $webhookService;
+	private readonly WebhookServiceInterface $webhookService;
 
 	/**
 	 * Logger
@@ -93,7 +93,7 @@ class WebhookDeliveryJob extends QueuedJob {
 	 *
 	 * @param ITimeFactory $time Time factory for job scheduling
 	 * @param WebhookMapperInterface $webhookMapper Webhook mapper for database operations
-	 * @param WebhookService $webhookService Webhook service for delivery logic
+	 * @param WebhookServiceInterface $webhookService Webhook service for delivery logic
 	 * @param LoggerInterface $logger Logger for error tracking
 	 *
 	 * @return void
@@ -101,7 +101,7 @@ class WebhookDeliveryJob extends QueuedJob {
 	public function __construct(
 		ITimeFactory $time,
 		WebhookMapperInterface $webhookMapper,
-		WebhookService $webhookService,
+		WebhookServiceInterface $webhookService,
 		LoggerInterface $logger,
 	) {
 		// Call parent constructor to initialize base job with time factory.
@@ -130,6 +130,7 @@ class WebhookDeliveryJob extends QueuedJob {
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-webhook-delivery-must-support-async-processing-via-background-jobs
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		if (($argument['webhook_id'] ?? null) === null || ($argument['event_name'] ?? null) === null) {
 			$this->logInvalidArguments(argument: $argument);
@@ -167,22 +168,82 @@ class WebhookDeliveryJob extends QueuedJob {
 	 * @param array<string, mixed> $argument Validated job arguments
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-a-per-target-webhook-delivers-only-to-the-url-it-is-given-req-ptd-001
 	 */
 	private function deliverFromArgument(array $argument): void {
-		$webhook = $this->webhookMapper->find($argument['webhook_id']);
+		$webhook = $this->targetOf(argument: $argument, webhook: $this->webhookMapper->find($argument['webhook_id']));
+		if ($webhook === null) {
+			return;
+		}
 
-		$this->logger->info(
-			message: '[WebhookDeliveryJob] Executing webhook delivery job',
-			context: $this->deliveryContext(argument: $argument, webhook: $webhook)
-		);
+		$context = $this->deliveryContext(argument: $argument, webhook: $webhook);
+		$this->logger->info(message: '[WebhookDeliveryJob] Executing webhook delivery job', context: $context);
 
 		$success = $this->webhookService->deliverWebhook($this->deliveryFor(argument: $argument, webhook: $webhook));
-
-		$this->logDeliveryOutcome(
-			success: $success,
-			context: $this->deliveryContext(argument: $argument, webhook: $webhook)
-		);
+		$this->logDeliveryOutcome(success: $success, context: $this->deliveryContext(argument: $argument, webhook: $webhook));
 	}//end deliverFromArgument()
+
+	/**
+	 * The webhook as this job sends it: retargeted to the job's `target_url` for a per-target webhook.
+	 *
+	 * A per-target webhook without a target, or a target on a webhook that no
+	 * longer delivers per target, sends nothing: the row's own URL is never the
+	 * destination of a delivery queued for another one.
+	 *
+	 * @param array<string, mixed> $argument Validated job arguments
+	 * @param Webhook              $webhook  The stored webhook
+	 *
+	 * @return Webhook|null The webhook to deliver with, or null (logged) to drop the job.
+	 *
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-a-per-target-webhook-delivers-only-to-the-url-it-is-given-req-ptd-001
+	 */
+	private function targetOf(array $argument, Webhook $webhook): ?Webhook {
+		$target = $argument['target_url'] ?? null;
+		$hasTarget = $this->isUrlGiven(target: $target);
+		if ($hasTarget !== $webhook->deliversPerTarget()) {
+			$this->logMismatchedTarget(argument: $argument, webhook: $webhook);
+			return null;
+		}
+
+		if ($hasTarget === true) {
+			return $webhook->forTarget(url: $target);
+		}
+
+		return $webhook;
+	}//end targetOf()
+
+	/**
+	 * Log a dropped delivery whose target does not match the webhook.
+	 *
+	 * @param array<string, mixed> $argument Validated job arguments
+	 * @param Webhook              $webhook  The stored webhook
+	 *
+	 * @return void
+	 */
+	private function logMismatchedTarget(array $argument, Webhook $webhook): void {
+		$this->logger->warning(
+			message: '[WebhookDeliveryJob] Dropped a delivery whose target does not match the webhook',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'webhook_id' => $argument['webhook_id'],
+				'event' => $argument['event_name'],
+				'per_target' => $webhook->deliversPerTarget(),
+			]
+		);
+	}//end logMismatchedTarget()
+
+	/**
+	 * Whether a job names a target URL: a non-empty string.
+	 *
+	 * @param mixed $target The `target_url` argument.
+	 *
+	 * @return bool
+	 */
+	private function isUrlGiven(mixed $target): bool {
+		return is_string($target) === true && $target !== '';
+	}//end isUrlGiven()
 
 	/**
 	 * Build the delivery for the job's event and attempt.

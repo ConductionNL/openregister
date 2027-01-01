@@ -33,6 +33,8 @@ use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\Rbac\RuleColumns;
 use OCA\OpenRegister\Tests\Unit\Db\RecordingQueryBuilderTrait;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -40,14 +42,16 @@ use stdClass;
 
 /**
  * Pins the expressions RbacQueryMatch builds for each kind of match value.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\RbacQueryMatch
- * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacMatchSql
- * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacSqlDialect
- * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacOperatorTerm
- * @uses   \OCA\OpenRegister\Service\Rbac\RuleColumns
- * @uses   \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\RbacQueryMatch::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacMatchSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacSqlDialect::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacOperatorTerm::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RuleColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RecordMetadataConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacMatchValue::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacNestedPathSql::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\NestedMatchPath::class)]
 class RbacQueryMatchBranchesTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -304,4 +308,31 @@ class RbacQueryMatchBranchesTest extends TestCase {
 		$this->assertSame('eq(:p1, :p2, NULL)', $this->compiler()->operatorConditions('age', ['$regex' => '^1']));
 		$this->assertSame(['warning: [MagicRbacHandler] Unknown operator'], $this->logged);
 	}//end testAnUnknownOperatorIsLoggedAndDenies()
+
+	/**
+	 * An operator object on a property compiles through the operator path, on its snake_case column.
+	 *
+	 * @return void
+	 */
+	public function testAPropertyWithAnOperatorObjectCompilesItsOperators(): void {
+		$condition = $this->compiler()->propertyCondition('closedAt', ['$exists' => true]);
+
+		$this->assertSame('isNotNull(t.closed_at)', $condition);
+	}//end testAPropertyWithAnOperatorObjectCompilesItsOperators()
+
+	/**
+	 * A nested key compiles to the raw nested-path fragment over the t. alias, not a column comparison.
+	 *
+	 * @return void
+	 */
+	public function testANestedKeyCompilesTheNestedPathFragment(): void {
+		$condition = (string)$this->compiler()->propertyCondition('permissions.viewers', 'alice');
+
+		$this->assertSame(
+			"COALESCE(CASE WHEN jsonb_typeof(((t.\"permissions\")::jsonb #> '{viewers}')) = 'string' "
+			. "THEN ((t.\"permissions\")::jsonb #>> '{viewers}') END = 'alice', FALSE)",
+			$condition
+		);
+		$this->assertSame([], $this->queryLog);
+	}//end testANestedKeyCompilesTheNestedPathFragment()
 }//end class

@@ -80,6 +80,7 @@ class ConceptShapeGuard implements ConceptShapeGuardInterface {
 	 *
 	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
+	#[\Override]
 	public function violations(array $object, Schema $schema): array {
 		$shape = $this->shapeFor(object: $object, schema: $schema);
 		if ($shape === []) {

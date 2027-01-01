@@ -352,7 +352,7 @@ class CacheHandlerTenantScopeTest extends TestCase {
 
 		// Tenant B asks for everything the cache holds.
 		$this->activeOrganisation = self::ORG_B;
-		$all = $handler->getAllObjectNames(false);
+		$all = $handler->getAllObjectNames();
 
 		$this->assertArrayNotHasKey(
 			'33333333-3333-3333-3333-333333333333',
@@ -408,7 +408,7 @@ class CacheHandlerTenantScopeTest extends TestCase {
 		$this->activeOrganisation = self::ORG_B;
 		$handler->warmupNameCache();
 
-		$all = $handler->getAllObjectNames(false);
+		$all = $handler->getAllObjectNames();
 
 		$this->assertArrayNotHasKey(
 			'55555555-5555-5555-5555-555555555555',

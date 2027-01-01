@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+ * @spec openspec/specs/oas-validation/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Service\Oas;
  * {@see NlGovDateTimeRules}, {@see NlGovErrorRules} and
  * {@see NlGovDocumentInfoRules}.
  *
- * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+ * @spec openspec/specs/oas-validation/spec.md
  */
 final class NlGovConformance {
 
@@ -43,7 +43,7 @@ final class NlGovConformance {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	public function check(OasValidationReport $report, array $oas): void {
 		(new NlGovDocumentRules(report: $report))->check(oas: $oas);
@@ -61,7 +61,7 @@ final class NlGovConformance {
 	 *
 	 * @return array{version: string, pass: list<string>, fail: list<string>, deviation: list<string>, manual: list<string>}
 	 *
-	 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	public function marker(OasValidationReport $report): array {
 		return (new NlGovMarker())->forReport(report: $report);

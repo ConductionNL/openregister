@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Decision;
 
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -20,6 +21,8 @@ use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -28,18 +31,29 @@ use RuntimeException;
  * A relation's policy comes from its schema, through its object or its file's
  * object, else from the instance default (REQ-ROD-001).
  *
- * @covers \OCA\OpenRegister\Service\Decision\ReviewPolicyResolver
- * @uses   \OCA\OpenRegister\Service\Decision\ReviewPolicy
- * @uses   \OCA\OpenRegister\Service\Settings\FileSettingsHandler
- *
- * @spec openspec/changes/reviewer-owns-their-decisions/specs/entity-relation-grondslagen/spec.md#requirement-a-reviewers-decision-is-changed-only-by-that-reviewer-or-a-supervisor-req-rod-001
- * @uses \OCA\OpenRegister\Db\EntityRelation
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners
+ * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-a-reviewers-decision-is-changed-only-by-that-reviewer-or-a-supervisor-req-rod-001
  */
+#[CoversClass(\OCA\OpenRegister\Service\Decision\ReviewPolicyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\ReviewPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\FileSettingsHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\ReviewDefaultSetting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\OfficialsSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ArchiveBounds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\EntityPatternSetSetting::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CapacityPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileSettingRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Settings\UploadSettingsValues::class)]
 class ReviewPolicyResolverTest extends TestCase {
 
 	/**
@@ -95,7 +109,7 @@ class ReviewPolicyResolverTest extends TestCase {
 
 		return new ReviewPolicyResolver(
 			schemaMapper: $schemas,
-			fileSettings: new FileSettingsHandler(appConfig: $appConfig),
+			fileSettings: new FileSettingsHandler(appConfig: $appConfig, rules: new FileSettingRules()),
 			fileOwners: new ReviewPolicyFileOwners($root, $owners),
 			logger: $this->createMock(LoggerInterface::class)
 		);
@@ -123,7 +137,7 @@ class ReviewPolicyResolverTest extends TestCase {
 	}//end testAFileReadsTheSchemaOfItsObject()
 
 	/**
-	 * A schema without the declaration, or a file without an object, falls back to the instance default.
+	 * A schema without the declaration falls back to the instance default; a file without an object is closed (#4692).
 	 *
 	 * @return void
 	 */
@@ -135,11 +149,12 @@ class ReviewPolicyResolverTest extends TestCase {
 		$resolver = $this->resolver(schemaConfiguration: [], fileSettings: ['anonymisationReview' => ['ownership' => 'decider', 'hideOthers' => true]]);
 		self::assertTrue($resolver->forRelation(relation: $relation)['policy']->hidesOthers());
 
+		// A file that belongs to no object is closed, even when the instance default is open.
 		$orphan = new EntityRelation();
 		$orphan->setFileId(50);
-		self::assertTrue($resolver->forRelation(relation: $orphan)['policy']->isDeciderOwned());
-
-		self::assertFalse($this->resolver(schemaConfiguration: [])->forRelation(relation: $orphan)['policy']->isDeciderOwned());
+		$closed = $this->resolver(schemaConfiguration: [])->forRelation(relation: $orphan)['policy'];
+		self::assertTrue($closed->isDeciderOwned());
+		self::assertTrue($closed->hidesOthers());
 
 		// A file that cannot be found at all has no known owner: closed, never the open default.
 		$gone = new EntityRelation();

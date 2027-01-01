@@ -32,15 +32,15 @@ use OCA\OpenRegister\Service\Task\TaskAuthorizationService;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A task leaf route acts only on a task that exists and the caller may read; anything else is one 404.
- *
- * @covers \OCA\OpenRegister\Controller\Support\TaskLeafGuard
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\TaskLeafGuard::class)]
 class TaskLeafGuardTest extends TestCase {
 	/**
 	 * The tasks under test or its double.
@@ -128,7 +128,7 @@ class TaskLeafGuardTest extends TestCase {
 	}
 
 	public function testNotFoundIsA404WithTheFixedBody(): void {
-		$response = TaskLeafGuard::notFound();
+		$response = $this->guard->notFound();
 
 		$this->assertSame(404, $response->getStatus());
 		$this->assertSame(['error' => 'No such task'], $response->getData());

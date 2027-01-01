@@ -31,28 +31,31 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The calls, logs, caches and statistics of a table sync.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicTableHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnSql
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe
- * @uses   \OCA\OpenRegister\Db\MagicMapper\SearchFolding
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableCreator
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer
- * @uses   \OCA\OpenRegister\Db\MagicMapper\TableSyncColumns
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicTableSql
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicTableTarget
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchFolding::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableCreator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TableSyncColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class MagicTableHandlerSyncTest extends TestCase {
 
 	private const CACHE_KEY = '11_91';
@@ -248,7 +251,7 @@ class MagicTableHandlerSyncTest extends TestCase {
 				'getExistingTableColumns("'.self::TABLE.'")',
 				'buildTableColumnsFromSchema(schema)',
 				'updateTableStructure("'.self::TABLE.'", '.json_encode($current).', '.json_encode($required).')',
-				'updateTableIndexes("'.self::TABLE.'", register, schema)',
+				'updateTableIndexes("'.self::TABLE.'", schema)',
 				'storeRegisterSchemaVersion(register, schema)',
 			],
 			$this->calls

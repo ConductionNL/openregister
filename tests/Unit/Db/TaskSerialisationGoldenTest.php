@@ -21,14 +21,15 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
 use OCA\OpenRegister\Db\Task;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden field types and serialisation for Task.
- *
- * @covers \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  */
+#[CoversClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 final class TaskSerialisationGoldenTest extends TestCase {
 
 	/**
@@ -65,6 +66,8 @@ final class TaskSerialisationGoldenTest extends TestCase {
 		'routingFallback' => 'string',
 		'onBehalfOf' => 'string',
 		'mandate' => 'string',
+		'requiredMandate' => 'string',
+		'mandateEvidence' => 'json',
 		'requester' => 'string',
 		'watchers' => 'json',
 		'startAt' => 'datetime',
@@ -137,6 +140,8 @@ final class TaskSerialisationGoldenTest extends TestCase {
 		'routingFallback' => null,
 		'onBehalfOf' => null,
 		'mandate' => null,
+		'requiredMandate' => null,
+		'mandateEvidence' => null,
 		'requester' => null,
 		'watchers' => null,
 		'startAt' => null,
@@ -215,6 +220,10 @@ final class TaskSerialisationGoldenTest extends TestCase {
 		'routingFallback' => 'routingFallback-v',
 		'onBehalfOf' => 'onBehalfOf-v',
 		'mandate' => 'mandate-v',
+		'requiredMandate' => 'requiredMandate-v',
+		'mandateEvidence' => [
+			'k' => 'mandateEvidence',
+		],
 		'requester' => 'requester-v',
 		'watchers' => [
 			'k' => 'watchers',

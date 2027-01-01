@@ -49,6 +49,7 @@ use DateTimeInterface;
 use DateTimeZone;
 use InvalidArgumentException;
 use JsonSerializable;
+use OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionInterface;
 
 /**
  * A declared API version: its identifier, its status, and the dates that
@@ -177,10 +178,10 @@ class ApiVersion implements ApiVersionInterface, JsonSerializable {
 		array $pathPrefixes = ['/'],
 		string $description = '',
 	) {
-		$this->id = self::requireIdentifier(value: $id, field: 'id');
-		$this->status = self::requireStatus(value: $lifecycle->status);
-		$this->deprecatedOn = self::normaliseDate(value: $lifecycle->deprecatedOn, field: 'deprecatedOn');
-		$this->sunset = self::normaliseDate(value: $lifecycle->sunset, field: 'sunset');
+		$this->id = ApiVersionField::requireIdentifier(value: $id, field: 'id');
+		$this->status = ApiVersionField::requireStatus(value: $lifecycle->status);
+		$this->deprecatedOn = ApiVersionField::normaliseDate(value: $lifecycle->deprecatedOn, field: 'deprecatedOn');
+		$this->sunset = ApiVersionField::normaliseDate(value: $lifecycle->sunset, field: 'sunset');
 
 		// Assigned through a helper rather than inline. Each of the three obvious
 		// spellings is refused by a different analyser: phpmd refuses the else,
@@ -188,7 +189,7 @@ class ApiVersion implements ApiVersionInterface, JsonSerializable {
 		// assignment it can prove always happens, and phpcs refuses the ternary.
 		// A helper that returns the value satisfies all three and reads better
 		// than any of them.
-		$this->successor = self::optionalIdentifier(value: $lifecycle->successor, field: 'successor');
+		$this->successor = ApiVersionField::optionalIdentifier(value: $lifecycle->successor, field: 'successor');
 
 		$this->pathPrefixes = self::normalisePrefixes(values: $pathPrefixes);
 		$this->description = trim($description);
@@ -247,6 +248,7 @@ class ApiVersion implements ApiVersionInterface, JsonSerializable {
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
+	#[\Override]
 	public function identifier(): string {
 		return $this->id;
 
@@ -259,6 +261,7 @@ class ApiVersion implements ApiVersionInterface, JsonSerializable {
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
+	#[\Override]
 	public function successorIdentifier(): ?string {
 		return $this->successor;
 
@@ -271,6 +274,7 @@ class ApiVersion implements ApiVersionInterface, JsonSerializable {
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
+	#[\Override]
 	public function deprecationHttpDate(): ?string {
 		return self::toHttpDate(isoDate: $this->deprecatedOn);
 
@@ -283,6 +287,7 @@ class ApiVersion implements ApiVersionInterface, JsonSerializable {
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
+	#[\Override]
 	public function sunsetHttpDate(): ?string {
 		return self::toHttpDate(isoDate: $this->sunset);
 
@@ -295,6 +300,7 @@ class ApiVersion implements ApiVersionInterface, JsonSerializable {
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
+	#[\Override]
 	public function isServed(): bool {
 		return ($this->status !== self::STATUS_WITHDRAWN);
 
@@ -307,6 +313,7 @@ class ApiVersion implements ApiVersionInterface, JsonSerializable {
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
+	#[\Override]
 	public function isDeprecated(): bool {
 		return ($this->status === self::STATUS_DEPRECATED);
 
@@ -347,11 +354,8 @@ class ApiVersion implements ApiVersionInterface, JsonSerializable {
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
 	public static function toHttpDate(?string $isoDate): ?string {
-		if ($isoDate === null) {
-			return null;
-		}
-
-		$parsed = DateTimeImmutable::createFromFormat('!Y-m-d', $isoDate, new DateTimeZone('UTC'));
+		// No date parses as the empty string, which createFromFormat refuses, so null stays null.
+		$parsed = DateTimeImmutable::createFromFormat('!Y-m-d', (string)$isoDate, new DateTimeZone('UTC'));
 		if ($parsed === false) {
 			return null;
 		}
@@ -371,6 +375,7 @@ class ApiVersion implements ApiVersionInterface, JsonSerializable {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$published = [
 			'version' => $this->id,
@@ -416,106 +421,30 @@ class ApiVersion implements ApiVersionInterface, JsonSerializable {
 			);
 		}
 
-		if ($this->status === self::STATUS_WITHDRAWN && $this->successor === null) {
-			throw new InvalidArgumentException(
-				'Version ' . $this->id . ' is withdrawn without a successor; a refusal that names no way forward is an outage.'
-			);
-		}
-
-		if ($this->status === self::STATUS_WITHDRAWN && $this->successor === $this->id) {
-			throw new InvalidArgumentException('Version ' . $this->id . ' cannot succeed itself.');
+		if ($this->status === self::STATUS_WITHDRAWN) {
+			$this->requireUsableSuccessor();
 		}
 
 	}//end requireStatusIsComplete()
 
 	/**
-	 * Validate a version identifier.
+	 * A withdrawn version names a successor other than itself.
 	 *
-	 * @param string $value The candidate identifier.
-	 * @param string $field The field name, for the message.
+	 * @return void
 	 *
-	 * @throws InvalidArgumentException When the identifier is not digits.
-	 *
-	 * @return string The identifier.
+	 * @throws InvalidArgumentException When the successor is missing or the version itself.
 	 */
-	private static function requireIdentifier(string $value, string $field): string {
-		$trimmed = trim($value);
-		if (preg_match('/^[0-9]{1,3}$/', $trimmed) !== 1) {
+	private function requireUsableSuccessor(): void {
+		if ($this->successor === null) {
 			throw new InvalidArgumentException(
-				'API version ' . $field . ' must be one to three digits, got "' . $value . '".'
+				'Version ' . $this->id . ' is withdrawn without a successor; a refusal that names no way forward is an outage.'
 			);
 		}
 
-		return $trimmed;
-
-	}//end requireIdentifier()
-
-	/**
-	 * Validate an identifier that may be absent.
-	 *
-	 * @param string|null $value The candidate identifier, or null.
-	 * @param string $field The field name, for the message.
-	 *
-	 * @throws InvalidArgumentException When a present identifier is not digits.
-	 *
-	 * @return string|null The identifier, or null.
-	 */
-	private static function optionalIdentifier(?string $value, string $field): ?string {
-		if ($value === null) {
-			return null;
+		if ($this->successor === $this->id) {
+			throw new InvalidArgumentException('Version ' . $this->id . ' cannot succeed itself.');
 		}
-
-		return self::requireIdentifier(value: $value, field: $field);
-
-	}//end optionalIdentifier()
-
-	/**
-	 * Validate a status.
-	 *
-	 * @param string $value The candidate status.
-	 *
-	 * @throws InvalidArgumentException When the status is not one of STATUSES.
-	 *
-	 * @return string The status.
-	 */
-	private static function requireStatus(string $value): string {
-		$trimmed = strtolower(trim($value));
-		if (in_array($trimmed, self::STATUSES, true) === false) {
-			throw new InvalidArgumentException(
-				'API version status must be one of ' . implode(', ', self::STATUSES) . ', got "' . $value . '".'
-			);
-		}
-
-		return $trimmed;
-
-	}//end requireStatus()
-
-	/**
-	 * Validate and normalise a date.
-	 *
-	 * @param string|null $value The candidate date.
-	 * @param string $field The field name, for the message.
-	 *
-	 * @throws InvalidArgumentException When the value is not an ISO 8601 date.
-	 *
-	 * @return string|null The `Y-m-d` date, or null.
-	 */
-	private static function normaliseDate(?string $value, string $field): ?string {
-		if ($value === null || trim($value) === '') {
-			return null;
-		}
-
-		$trimmed = trim($value);
-		$parsed = DateTimeImmutable::createFromFormat('!Y-m-d', substr($trimmed, 0, 10), new DateTimeZone('UTC'));
-		if ($parsed === false || $parsed->format('Y-m-d') !== substr($trimmed, 0, 10)) {
-			throw new InvalidArgumentException(
-				'API version ' . $field . ' must be an ISO 8601 date, got "' . $value . '".'
-			);
-		}
-
-		return $parsed->format('Y-m-d');
-
-	}//end normaliseDate()
+	}//end requireUsableSuccessor()
 
 	/**
 	 * Normalise declared path prefixes.

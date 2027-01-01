@@ -35,7 +35,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/notification-delivery-windows/design.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -389,7 +389,7 @@ class NotificationDeliveryWindowService {
 	 * @return bool
 	 */
 	private function isValidTimeOfDay(mixed $value): bool {
-		return is_string($value) === true && preg_match('/^([01]\d|2[0-3]):([0-5]\d)$/', $value) === 1;
+		return is_string($value) === true && preg_match('/^([01]\d|2[0-3]):([0-5]\d)$/D', $value) === 1;
 	}//end isValidTimeOfDay()
 
 	/**

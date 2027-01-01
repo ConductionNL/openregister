@@ -29,9 +29,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Quality;
 
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\DuplicateBlockedException;
+use OCA\OpenRegister\Kernel\Contracts\CreateCandidate;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -98,6 +99,7 @@ class DedupCreatePolicy implements DedupCreatePolicyInterface {
 	 *
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-schema-declares-what-a-strong-match-does-at-create
 	 */
+	#[\Override]
 	public function guardCreate(CreateCandidate $candidate): array {
 		$annotation = $this->duplicates->dedupAnnotation(register: $candidate->register, schema: $candidate->schema);
 		if ((string)($annotation['onCreate'] ?? self::DEFAULT_ON_CREATE) !== self::BLOCK) {
@@ -134,7 +136,7 @@ class DedupCreatePolicy implements DedupCreatePolicyInterface {
 
 		throw new DuplicateBlockedException(
 			message: sprintf(
-				'This object matches %d existing object(s) on the schema\'s duplicate rules and cannot be created.',
+				'This object matches %s existing object(s) on the schema\'s duplicate rules and cannot be created.',
 				count($matches)
 			),
 			matches: $matches
@@ -149,18 +151,59 @@ class DedupCreatePolicy implements DedupCreatePolicyInterface {
 	 * instead, because an override that left no trace is the thing an
 	 * administrator would want to know about.
 	 *
-	 * @param ObjectEntity $object The object that was created anyway.
+	 * The audit trail records rows of the stored entity, so an object of any
+	 * other shape leaves no audit row (the save path always passes one).
+	 *
+	 * @param ObjectEntityInterface $object The object that was created anyway.
 	 * @param array<int, array<string, mixed>> $matches The matches it was created over.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-schema-declares-what-a-strong-match-does-at-create
 	 */
-	public function recordOverride(ObjectEntity $object, array $matches): void {
-		if (count($matches) === 0) {
+	#[\Override]
+	public function recordOverride(ObjectEntityInterface $object, array $matches): void {
+		if (count($matches) === 0 || $object instanceof ObjectEntity === false) {
 			return;
 		}
 
+		try {
+			$this->audit->auditTrailMapper->recordObjectEvent(event: self::overrideEvent(object: $object, matches: $matches));
+		} catch (Throwable $e) {
+			$this->audit->logger->warning(
+				'[DedupCreatePolicy] duplicate override could not be audited: ' . $e->getMessage(),
+				['objectUuid' => (string)$object->getUuid(), 'matchedObjects' => self::matchedUuids(matches: $matches)]
+			);
+		}
+	}//end recordOverride()
+
+	/**
+	 * The audit event of a create that went ahead over strong matches.
+	 *
+	 * @param ObjectEntity                     $object  The object that was created anyway.
+	 * @param array<int, array<string, mixed>> $matches The matches it was created over.
+	 *
+	 * @return ObjectAuditEvent The event, naming the matched uuids and the matches.
+	 */
+	private static function overrideEvent(ObjectEntity $object, array $matches): ObjectAuditEvent {
+		return new ObjectAuditEvent(
+			object: $object,
+			action: self::OVERRIDE_ACTION,
+			context: [
+				'matchedObjects' => self::matchedUuids(matches: $matches),
+				'matches' => $matches,
+			]
+		);
+	}//end overrideEvent()
+
+	/**
+	 * The uuids of the matches, in order, without the ones that have none.
+	 *
+	 * @param array<int, array<string, mixed>> $matches The matches.
+	 *
+	 * @return list<string>
+	 */
+	private static function matchedUuids(array $matches): array {
 		$uuids = [];
 		foreach ($matches as $match) {
 			$uuid = (string)($match['uuid'] ?? '');
@@ -169,24 +212,8 @@ class DedupCreatePolicy implements DedupCreatePolicyInterface {
 			}
 		}
 
-		try {
-			$this->audit->auditTrailMapper->recordObjectEvent(
-				event: new ObjectAuditEvent(
-					object: $object,
-					action: self::OVERRIDE_ACTION,
-					context: [
-						'matchedObjects' => $uuids,
-						'matches' => $matches,
-					]
-				)
-			);
-		} catch (Throwable $e) {
-			$this->audit->logger->warning(
-				'[DedupCreatePolicy] duplicate override could not be audited: ' . $e->getMessage(),
-				['objectUuid' => (string)$object->getUuid(), 'matchedObjects' => $uuids]
-			);
-		}
-	}//end recordOverride()
+		return $uuids;
+	}//end matchedUuids()
 
 	/**
 	 * Whether the calling user is in one of the declared override groups.

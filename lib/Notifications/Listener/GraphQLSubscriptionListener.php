@@ -60,6 +60,7 @@ class GraphQLSubscriptionListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/graphql-api/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		try {
 			if ($event instanceof ObjectCreatedEvent) {

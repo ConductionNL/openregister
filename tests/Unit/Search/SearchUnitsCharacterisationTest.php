@@ -63,13 +63,13 @@ class SearchUnitsCharacterisationTest extends TestCase {
 				'   ',
 				5,
 				20,
-				['original' => '   ', 'searched' => '   ', 'added' => [], 'removedStopwords' => [], 'keptBecauseRemovalWouldEmptyIt' => false],
+				['original' => '   ', 'searched' => '   ', 'added' => [], 'removedStopwords' => [], 'keptBecauseRemovalWouldEmptyIt' => false, 'capped' => []],
 			],
 			'only stopwords keeps the term' => [
 				'De  het',
 				5,
 				20,
-				['original' => 'De  het', 'searched' => 'De  het', 'added' => [], 'removedStopwords' => ['De', 'het'], 'keptBecauseRemovalWouldEmptyIt' => true],
+				['original' => 'De  het', 'searched' => 'De  het', 'added' => [], 'removedStopwords' => ['De', 'het'], 'keptBecauseRemovalWouldEmptyIt' => true, 'capped' => []],
 			],
 			'stopword dropped, words expanded across groups' => [
 				' de Wagen fiets boom ',
@@ -81,25 +81,26 @@ class SearchUnitsCharacterisationTest extends TestCase {
 					'added' => ['auto', 'voertuig', 'kar', 'rijwiel'],
 					'removedStopwords' => ['de'],
 					'keptBecauseRemovalWouldEmptyIt' => false,
+					'capped' => [],
 				],
 			],
 			'per-group cap bounds one word' => [
 				'wagen',
 				1,
 				20,
-				['original' => 'wagen', 'searched' => '(wagen OR auto)', 'added' => ['auto'], 'removedStopwords' => [], 'keptBecauseRemovalWouldEmptyIt' => false],
+				['original' => 'wagen', 'searched' => '(wagen OR auto)', 'added' => ['auto'], 'removedStopwords' => [], 'keptBecauseRemovalWouldEmptyIt' => false, 'capped' => ['wagen']],
 			],
 			'per-query budget runs out mid-term' => [
 				'auto fiets',
 				5,
 				2,
-				['original' => 'auto fiets', 'searched' => '(auto OR wagen OR voertuig) fiets', 'added' => ['wagen', 'voertuig'], 'removedStopwords' => [], 'keptBecauseRemovalWouldEmptyIt' => false],
+				['original' => 'auto fiets', 'searched' => '(auto OR wagen OR voertuig) fiets', 'added' => ['wagen', 'voertuig'], 'removedStopwords' => [], 'keptBecauseRemovalWouldEmptyIt' => false, 'capped' => ['fiets']],
 			],
 			'negative caps add nothing' => [
 				'auto het',
 				-3,
 				-1,
-				['original' => 'auto het', 'searched' => 'auto', 'added' => [], 'removedStopwords' => ['het'], 'keptBecauseRemovalWouldEmptyIt' => false],
+				['original' => 'auto het', 'searched' => 'auto', 'added' => [], 'removedStopwords' => ['het'], 'keptBecauseRemovalWouldEmptyIt' => false, 'capped' => []],
 			],
 		];
 	}//end expansionCases()
@@ -334,13 +335,13 @@ class SearchUnitsCharacterisationTest extends TestCase {
 	 */
 	private function provider(array $schemeRows, array $conceptRows): SearchDictionaryProvider {
 		$objects = $this->createMock(MagicMapper::class);
-		$objects->method('searchObjectsPaginated')->willReturnCallback(
+		$objects->method('searchObjects')->willReturnCallback(
 			static function (array $searchQuery) use ($schemeRows, $conceptRows): array {
 				if (isset($searchQuery['uri']) === true) {
-					return ['results' => ($schemeRows[$searchQuery['uri']] ?? [])];
+					return ($schemeRows[$searchQuery['uri']] ?? []);
 				}
 
-				return ['results' => ($conceptRows[$searchQuery['inScheme']] ?? [])];
+				return ($conceptRows[$searchQuery['inScheme']] ?? []);
 			}
 		);
 		$registers = $this->createMock(RegisterMapper::class);

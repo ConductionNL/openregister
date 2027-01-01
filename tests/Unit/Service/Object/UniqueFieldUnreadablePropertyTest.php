@@ -35,6 +35,8 @@ use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IURLGenerator;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -45,21 +47,20 @@ use ReflectionMethod;
  *
  * The mapper here behaves like MagicMapper::countIn(): the search path refuses a filter on an
  * unreadable property, and the count turns that refusal into 0.
- *
- * @covers \OCA\OpenRegister\Service\Object\ValidateObject
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Exception\CustomValidationException
- * @uses \OCA\OpenRegister\Service\Object\UniqueFieldScope
- * @uses \OCA\OpenRegister\Service\Object\ValidationLookups
- * @uses \OCA\OpenRegister\Service\Object\ValidationSchemaSource
- * @uses \OCA\OpenRegister\Service\OrganisationContext
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowAccess
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowLookups
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowQueryApplier
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ValidateObject::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\CustomValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\UniqueFieldScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ValidationLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ValidationSchemaSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowQueryApplier::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
 class UniqueFieldUnreadablePropertyTest extends TestCase {
 
 	/**
@@ -78,7 +79,7 @@ class UniqueFieldUnreadablePropertyTest extends TestCase {
 		$schema->setConfiguration(['unique' => 'code']);
 
 		$applier = $this->applierWithholding(property: 'code');
-		$mapper  = $this->createMock(originalClassName: MagicMapper::class);
+		$mapper  = $this->createMock(MagicMapper::class);
 		$mapper->method('countAll')->willReturnCallback(
 			static function (?array $_filters = null, ?Schema $schema = null) use ($applier): int {
 				try {
@@ -97,8 +98,8 @@ class UniqueFieldUnreadablePropertyTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class)
 		);
 
-		$this->expectException(exception: CustomValidationException::class);
-		$this->expectExceptionMessage(message: 'Fields are not unique: code (values: code=A-1)');
+		$this->expectException(CustomValidationException::class);
+		$this->expectExceptionMessage('Fields are not unique: code (values: code=A-1)');
 
 		(new ReflectionMethod(ValidateObject::class, 'validateUniqueFields'))->invoke($validator, ['title' => 'x', 'code' => 'A-1'], $schema);
 	}//end testACallerWithoutReadOnTheUniquePropertyCannotCreateADuplicate()
@@ -111,14 +112,14 @@ class UniqueFieldUnreadablePropertyTest extends TestCase {
 	 * @return RelatedRowQueryApplier The applier.
 	 */
 	private function applierWithholding(string $property): RelatedRowQueryApplier {
-		$guard = $this->createMock(originalClassName: PropertyReadGuard::class);
+		$guard = $this->createMock(PropertyReadGuard::class);
 		$guard->method('mayRead')->willReturnCallback(static fn (Schema $schema, string $name): bool => $name !== $property);
 
 		return new RelatedRowQueryApplier(
-			lookups: new RelatedRowLookups(schemaMapper: $this->createMock(originalClassName: SchemaMapper::class), tableHandler: $this->createMock(originalClassName: MagicTableHandler::class)),
-			db: $this->createMock(originalClassName: IDBConnection::class),
+			lookups: new RelatedRowLookups(schemaMapper: $this->createMock(SchemaMapper::class), tableHandler: $this->createMock(MagicTableHandler::class)),
+			db: $this->createMock(IDBConnection::class),
 			logger: new NullLogger(),
-			access: new RelatedRowAccess(rbac: $this->createMock(originalClassName: MagicRbacHandler::class), logger: new NullLogger(), guard: $guard)
+			access: new RelatedRowAccess(rbac: $this->createMock(MagicRbacHandler::class), logger: new NullLogger(), guard: $guard)
 		);
 	}//end applierWithholding()
 }//end class

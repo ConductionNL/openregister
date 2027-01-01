@@ -25,29 +25,31 @@ use OCA\OpenRegister\Db\MagicMapper\MagicNumberColumnSizes;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableAlterer;
 use OCA\OpenRegister\Db\MagicMapper\TableStructureSync;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicTableAlterer
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnAdder
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnNullability
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnRetyper
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnSql
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicDdlFailure
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicDdlRunner
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicDecimalWidener
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicNullabilityChange
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicNumberColumn
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicNumberColumnSizes
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicNumberWidening
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicObsoleteColumns
- * @uses   \OCA\OpenRegister\Db\MagicMapper\TableStructureSync
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicTableSql
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableAlterer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnAdder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnNullability::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnRetyper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicDdlFailure::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicDdlRunner::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicDecimalWidener::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicNullabilityChange::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicNumberColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicNumberColumnSizes::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicNumberWidening::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicObsoleteColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TableStructureSync::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableSql::class)]
 class MagicTableAltererTest extends TestCase {
 
 	/**
@@ -97,6 +99,7 @@ class MagicTableAltererTest extends TestCase {
 			'doc' => ['type' => 'jsonb', 'nullable' => true],
 			'ref' => ['type' => 'json', 'nullable' => true],
 			'amount' => ['type' => 'decimal', 'precision' => 10, 'scale' => 2, 'nullable' => true],
+			'flag' => ['type' => 'boolean', 'nullable' => true, 'default' => 'false'],
 		];
 		$required = [
 			'title' => ['name' => 'title', 'type' => 'text', 'nullable' => true],
@@ -106,6 +109,7 @@ class MagicTableAltererTest extends TestCase {
 			'ref' => ['name' => 'ref', 'type' => 'string', 'length' => 255],
 			'amount' => ['name' => 'amount', 'type' => 'decimal', 'precision' => 20, 'scale' => 4],
 			'added' => ['name' => 'added', 'type' => 'text'],
+			'flag' => ['name' => 'flag', 'type' => 'boolean'],
 		];
 
 		return new TableStructureSync('openregister_table_1_2', 'oc_openregister_table_1_2', new MagicColumnDrift($current, $required), true);
@@ -127,6 +131,7 @@ class MagicTableAltererTest extends TestCase {
 				'columnsReRequired' => ['summary'],
 				'columnsDropped' => ['myField'],
 				'columnsRetyped' => ['doc', 'amount'],
+				'columnsDefaulted' => ['flag'],
 			],
 			$changes
 		);
@@ -138,7 +143,8 @@ class MagicTableAltererTest extends TestCase {
 		$this->assertStringContainsString('ALTER COLUMN "doc" TYPE JSON', $this->statements[5]);
 		$this->assertStringContainsString('"amount"', $this->statements[6]);
 		$this->assertStringContainsString('DECIMAL(20,4)', $this->statements[6]);
-		$this->assertCount(7, $this->statements);
+		$this->assertSame('ALTER TABLE "oc_openregister_table_1_2" ALTER COLUMN "flag" DROP DEFAULT', $this->statements[7]);
+		$this->assertCount(8, $this->statements);
 	}//end testUpdateReportsEveryStepsChanges()
 
 	/**
@@ -158,6 +164,7 @@ class MagicTableAltererTest extends TestCase {
 				'columnsReRequired' => [],
 				'columnsDropped' => [],
 				'columnsRetyped' => [],
+				'columnsDefaulted' => [],
 			]
 		);
 

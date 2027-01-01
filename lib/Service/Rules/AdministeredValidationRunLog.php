@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Throwable;
  * so a caller cannot record a refusal as a warning by passing the wrong
  * constant.
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 class AdministeredValidationRunLog {
 
@@ -60,13 +60,14 @@ class AdministeredValidationRunLog {
 	 *
 	 * @param ValidatedWrite       $write The object being saved and its schema.
 	 * @param array<string, mixed> $entry The outcome.
+	 * @param string|null          $decidedBy Which side of the write the verdict turned on.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	public function recordWarning(ValidatedWrite $write, array $entry): void {
-		$this->record(write: $write, verdict: new ValidationVerdict(entry: $entry, verdict: RuleVocabulary::VERDICT_FIRED));
+	public function recordWarning(ValidatedWrite $write, array $entry, ?string $decidedBy = null): void {
+		$this->record(write: $write, verdict: new ValidationVerdict(entry: $entry, verdict: RuleVocabulary::VERDICT_FIRED, decidedBy: $decidedBy));
 	}//end recordWarning()
 
 	/**
@@ -74,13 +75,14 @@ class AdministeredValidationRunLog {
 	 *
 	 * @param ValidatedWrite       $write The object being saved and its schema.
 	 * @param array<string, mixed> $entry The outcome.
+	 * @param string|null          $decidedBy Which side of the write the verdict turned on.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	public function recordRefusal(ValidatedWrite $write, array $entry): void {
-		$this->record(write: $write, verdict: new ValidationVerdict(entry: $entry, verdict: RuleVocabulary::VERDICT_REFUSED));
+	public function recordRefusal(ValidatedWrite $write, array $entry, ?string $decidedBy = null): void {
+		$this->record(write: $write, verdict: new ValidationVerdict(entry: $entry, verdict: RuleVocabulary::VERDICT_REFUSED, decidedBy: $decidedBy));
 	}//end recordRefusal()
 
 	/**

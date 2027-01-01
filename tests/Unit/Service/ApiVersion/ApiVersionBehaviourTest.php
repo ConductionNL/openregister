@@ -23,13 +23,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ApiVersion;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\ApiVersion\ApiVersion;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ApiVersion\ApiVersion
- * @uses   \OCA\OpenRegister\Service\ApiVersion\ApiVersionLifecycle
- */
+#[CoversClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionLifecycle::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionField::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ApiVersionBehaviourTest extends TestCase
 {
     public function testAFullDeclarationIsNormalisedAndPublished(): void

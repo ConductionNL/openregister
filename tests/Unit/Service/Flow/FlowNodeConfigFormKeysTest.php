@@ -29,7 +29,10 @@ use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCP\IL10N;
 use PHPUnit\Framework\AssertionFailedError;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionNamedType;
@@ -40,18 +43,114 @@ use ReflectionNamedType;
  * declares a form, rather than a hand-kept list, so a new form is checked the
  * day it lands.
  *
- * @coversNothing
- *
  * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ActionInputsNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\AuditTrailNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\AuditTrailReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\AuditTrailServices::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\AwaitSignalNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\DecisionTableNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\EndNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ExplodeNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ExtendInputNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\FilterNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\FlowStateNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\HarvestSourceNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\IterateNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\LinkObjectNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\LockObjectNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\LoopNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\MapNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\MergeNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectReadNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteConfigForm::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\PortalTaskNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\RouterNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\SendEmailNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\SendNotificationNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\SendTalkMessageNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\SetFieldsNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\SubFlowNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\SubFlowChildRuns::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\SurveyInviteNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\SwitchNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\TagObjectNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\TransitionNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\TriggerCalendarNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\TriggerManualNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\TriggerObjectNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\TriggerScheduleNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\TriggerWebhookNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\UnlockObjectNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskConfigForm::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\WaitNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\WriteFileNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExecution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Flow\Nodes\FormFieldsTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LockStepContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\MessagingNodeBase::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\NodeFormField::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectNodeSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\PortalTaskConfig::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\PortalTaskServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TagStepConfig::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TaskConfigCommon::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Flow\Nodes\TaskNodeTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TriggerNodeBase::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskAgentRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskConfig::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskHooks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskPerformers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\McpClientNode::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\AggregateNode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\CollectNode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\EntityReadNode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ExtendReferenceReads::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ExtendReferenceResolver::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ExtendRunAsOwner::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\IterationSliceConfig::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LinkPorts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LinkSubjects::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\MapNodeMappingResolver::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\MergedBranches::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectLinking::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectNoteConfigForm::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectNoteNode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectNoteWriters::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectReadForm::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectReadOwner::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectReadQueries::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectReadReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteChecks::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteLifecycleImport::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteLifecycleServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteOwner::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteSimulatedValidation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TagPorts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Support\NameList::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\AntiJoinNode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\DecisionTableConfigFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\JoinNode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\McpStepConfig::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectFollowNode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\PortalTaskForm::class)]
 class FlowNodeConfigFormKeysTest extends TestCase {
 
 	/**
 	 * The field types the editor knows how to draw: the five the interface
 	 * documents, plus `principal` (a user or group picker) that UserTaskNode's
-	 * form already uses.
+	 * form already uses, and `list` / `object` for filter lists and structures.
 	 */
-	private const FIELD_TYPES = ['text', 'textarea', 'number', 'boolean', 'select', 'principal'];
+	private const FIELD_TYPES = ['text', 'textarea', 'number', 'boolean', 'select', 'principal', 'list', 'object'];
 
 	/**
 	 * Every concrete node class that declares a form.
@@ -112,18 +211,23 @@ class FlowNodeConfigFormKeysTest extends TestCase {
 	public static function newForms(): array {
 		$nodes = 'OCA\\OpenRegister\\Service\\Flow\\Nodes\\';
 		return [
-			'object trigger names one subject' => [$nodes . 'TriggerObjectNode', [
-				'event' => ['select', true, '/apps/openregister/api/flow/event-catalog'],
-				'register' => ['select', true, '/apps/openregister/api/registers'],
-				'schema' => ['select', true, '/apps/openregister/api/schemas'],
+			'object trigger names one subject, its filters are lists and structures' => [$nodes . 'TriggerObjectNode', [
+				'event' => ['select', true, '/apps/openregister/api/v1/flow/event-catalog'],
+				'register' => ['select', true, '/apps/openregister/api/v1/registers'],
+				'schema' => ['select', true, '/apps/openregister/api/v1/schemas'],
+				'scope' => ['object', false, null],
+				'changedFields' => ['list', false, null],
+				'transition' => ['object', false, null],
+				'ignoreWritesFrom' => ['list', false, null],
 			]],
 			'schedule needs a cron and an account, and may name a timezone' => [$nodes . 'TriggerScheduleNode', [
 				'cron' => ['text', true, null],
 				'runAs' => ['text', true, null],
 				'timezone' => ['text', false, null],
 			]],
-			'manual trigger only says where to go next' => [$nodes . 'TriggerManualNode', [
+			'manual trigger says where to go next and who a case run acts as' => [$nodes . 'TriggerManualNode', [
 				'next' => ['text', false, null],
+				'runAs' => ['text', false, null],
 			]],
 			'end' => [$nodes . 'EndNode', [
 				'error' => ['boolean', false, null],
@@ -140,6 +244,7 @@ class FlowNodeConfigFormKeysTest extends TestCase {
 			'merge' => [$nodes . 'MergeNode', [
 				'mode' => ['text', false, null],
 				'key' => ['text', false, null],
+				'branchField' => ['text', false, null],
 			]],
 			'explode' => [$nodes . 'ExplodeNode', [
 				'path' => ['text', true, null],
@@ -149,11 +254,17 @@ class FlowNodeConfigFormKeysTest extends TestCase {
 			'iterate keeps source and body in the JSON pane' => [$nodes . 'IterateNode', [
 				'maxIterations' => ['number', false, null],
 				'onLimit' => ['text', false, null],
+				'paging' => ['text', false, null],
+				'passesPerRun' => ['number', false, null],
+				'maxSecondsPerRun' => ['number', false, null],
+				'collect' => ['boolean', false, null],
+				'replaySafe' => ['boolean', false, null],
 			]],
 			'sub-flow picks a flow' => [$nodes . 'SubFlowNode', [
-				'flowId' => ['select', true, '/apps/openregister/api/flows'],
+				'flowId' => ['select', true, '/apps/openregister/api/v1/flows'],
 				'wait' => ['boolean', false, null],
 				'fanOut' => ['boolean', false, null],
+				'keepItems' => ['boolean', false, null],
 			]],
 			'edit fields keeps its field maps in the JSON pane' => [$nodes . 'SetFieldsNode', [
 				'keepOnlySet' => ['boolean', false, null],
@@ -181,15 +292,16 @@ class FlowNodeConfigFormKeysTest extends TestCase {
 				'slot' => ['text', false, null],
 			]],
 			'object read picks a register and schema' => [$nodes . 'ObjectReadNode', [
-				'register' => ['select', true, '/apps/openregister/api/registers'],
-				'schema' => ['select', true, '/apps/openregister/api/schemas'],
+				'register' => ['select', true, '/apps/openregister/api/v1/registers'],
+				'schema' => ['select', true, '/apps/openregister/api/v1/schemas'],
 				'fanOut' => ['boolean', false, null],
 				'limit' => ['number', false, null],
+				'paged' => ['boolean', false, null],
 				'output' => ['text', false, null],
 			]],
 			'link object names a target or a handoff, neither required alone' => [$nodes . 'LinkObjectNode', [
-				'register' => ['select', false, '/apps/openregister/api/registers'],
-				'schema' => ['select', false, '/apps/openregister/api/schemas'],
+				'register' => ['select', false, '/apps/openregister/api/v1/registers'],
+				'schema' => ['select', false, '/apps/openregister/api/v1/schemas'],
 				'relation' => ['text', false, null],
 				'handoff' => ['text', false, null],
 			]],

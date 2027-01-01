@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use Throwable;
  *
  * Idempotent, and never throws: one unreadable schema must not abort an upgrade.
  *
- * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 class MarkImplicitCrossOrganisationReadRules implements IRepairStep {
 
@@ -70,8 +70,9 @@ class MarkImplicitCrossOrganisationReadRules implements IRepairStep {
 	 *
 	 * @return string The step name.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Mark the read rules that read across organisations by a field bound to the caller\'s organisation';
 	}//end getName()
@@ -83,8 +84,9 @@ class MarkImplicitCrossOrganisationReadRules implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$schemas = (new SchemaListing(schemaMapper: $this->schemaMapper, logger: $this->logger))->allOrSkip(step: 'MarkImplicitCrossOrganisationReadRules');
 		if ($schemas === null) {
@@ -101,7 +103,7 @@ class MarkImplicitCrossOrganisationReadRules implements IRepairStep {
 	 *
 	 * @return array<string, int> Schemas marked, failed and unchanged, and read rules that narrow.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function repairAll(array $schemas): array {
 		$counts = ['marked' => 0, 'failed' => 0, 'unchanged' => 0, 'narrowed' => 0];
@@ -125,7 +127,7 @@ class MarkImplicitCrossOrganisationReadRules implements IRepairStep {
 	 *
 	 * @return string The line.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private static function summary(array $counts): string {
 		return sprintf(
@@ -144,7 +146,7 @@ class MarkImplicitCrossOrganisationReadRules implements IRepairStep {
 	 *
 	 * @return array{state: string, narrowed: int} `state` is marked, failed or unchanged.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function repairSchema(Schema $schema): array {
 		$authorization = ($schema->getAuthorization() ?? []);
@@ -171,7 +173,7 @@ class MarkImplicitCrossOrganisationReadRules implements IRepairStep {
 	 *
 	 * @return array{read: array, marked: int, narrowed: int} The marked rules and the two counts.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function markRules(array $read): array {
 		$marked = 0;
@@ -197,7 +199,7 @@ class MarkImplicitCrossOrganisationReadRules implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function logNarrowed(Schema $schema, int $narrowed): void {
 		if ($narrowed > 0) {
@@ -219,18 +221,29 @@ class MarkImplicitCrossOrganisationReadRules implements IRepairStep {
 	 */
 	private function crossesImplicitly(mixed $rule): bool {
 		$tenancy = new ReadRuleTenancy();
-		if (is_array($rule) === false || array_key_exists(MatrixRowKeys::CROSS_ORGANISATION_KEY, $rule) === true || isset($rule['user']) === true) {
-			return false;
-		}
-
-		$group = ($rule['group'] ?? null);
-		if (is_string($group) === false || in_array($group, ['', 'public', 'authenticated'], true) === true) {
+		if (self::isUnmarkedGroupRule(rule: $rule) === false) {
 			return false;
 		}
 
 		return $tenancy->pinsCallerOrganisation(value: ($rule['match']['_organisation'] ?? null)) === false
 			&& $tenancy->bindsFieldToCallerTenancy(rule: $rule) === true;
 	}//end crossesImplicitly()
+
+	/**
+	 * Whether a rule is an unmarked rule for a named group, not for a user, public or every signed-in user.
+	 *
+	 * @param mixed $rule The rule as written.
+	 *
+	 * @return bool
+	 */
+	private static function isUnmarkedGroupRule(mixed $rule): bool {
+		if (is_array($rule) === false || array_key_exists(MatrixRowKeys::CROSS_ORGANISATION_KEY, $rule) === true || isset($rule['user']) === true) {
+			return false;
+		}
+
+		$group = ($rule['group'] ?? null);
+		return is_string($group) === true && in_array($group, ['', 'public', 'authenticated'], true) === false;
+	}//end isUnmarkedGroupRule()
 
 	/**
 	 * Whether a rule read other organisations' rows before and keeps the
@@ -282,7 +295,7 @@ class MarkImplicitCrossOrganisationReadRules implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function logRefusedWrite(Schema $schema, Throwable $error): void {
 		$this->logger->warning(

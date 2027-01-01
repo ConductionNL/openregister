@@ -20,19 +20,20 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Service;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectInsert;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Object\ReferentialIntegrityService;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class ReferentialIntegrityCascadeIntegrationTest extends TestCase {
 	private ReferentialIntegrityService $integrityService;
 	private RegisterMapper $registerMapper;
@@ -229,6 +230,6 @@ class ReferentialIntegrityCascadeIntegrationTest extends TestCase {
 		$entity->setRegister((string)$this->testRegister->getId());
 		$entity->setSchema((string)$schema->getId());
 		$entity->setObject($data);
-		return $this->objectMapper->insertObjectEntity($entity, $this->testRegister, $schema, false);
+		return $this->objectMapper->insertObjectIn(new RegisterSchema(register: $this->testRegister, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 	}
 }

@@ -54,8 +54,8 @@ namespace OCA\OpenRegister\Service\Object;
 use DateTimeInterface;
 use OCA\OpenRegister\Service\PropertyAccessRequest;
 use OCA\OpenRegister\Service\SchemaProperty;
-use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecordInterface;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\AuditRecordInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 
 /**
  * Build the body of a 409 so it answers the question it raises.
@@ -97,6 +97,7 @@ class ConflictReport implements ConflictReportInterface {
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-refused-write-names-the-values-that-conflict-req-cso-001
 	 */
+	#[\Override]
 	public function build(RefusedWrite $write, array $intervening): array {
 		$run = new ConflictRun(
 			schema: $write->schema,
@@ -215,7 +216,10 @@ class ConflictReport implements ConflictReportInterface {
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-the-conflict-body-discloses-no-more-than-a-read-would-req-cso-002
 	 */
 	private function readingsFor(ConflictRun $run, string $property): array {
-		if ($this->properties->canReadProperty(property: new SchemaProperty(schema: $run->schema, name: $property), request: new PropertyAccessRequest(object: $run->current)) === false) {
+		if ($this->properties->canReadProperty(
+			property: new SchemaProperty(schema: $run->schema, name: $property),
+			request: new PropertyAccessRequest(object: $run->current)
+		) === false) {
 			// Named, valueless. The caller learns their write collided and
 			// learns nothing they could not have read.
 			return ['status' => self::WITHHELD];

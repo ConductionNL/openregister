@@ -35,7 +35,7 @@
  * @link https://www.OpenRegister.app
  *
  * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-history-of-one-object-is-readable-by-whoever-may-read-that-object
- * @spec openspec/changes/audit-read-events-visible-to/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
+ * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Object\ObjectReadAccess;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReadAccessInterface;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 
@@ -82,15 +82,13 @@ class ObjectHistoryForReaders implements ObjectHistoryForReadersInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectReadAccess      $access       Decides readability exactly as the object GET does.
-	 * @param ObjectHistoryServices $services     Reads, redacts and resolves the register of the entries.
-	 * @param PurposeGuard          $purposeGuard The doelbinding guard the object GET runs.
-	 * @param ReadEventVisibility   $readEvents   Whether this reader may see who read the object.
+	 * @param ObjectReadAccessInterface $access       Decides readability exactly as the object GET does.
+	 * @param ObjectHistoryServices     $services     Reads, redacts, resolves the register of the entries and runs the doelbinding guard.
+	 * @param ReadEventVisibility       $readEvents   Whether this reader may see who read the object.
 	 */
 	public function __construct(
-		private readonly ObjectReadAccess $access,
+		private readonly ObjectReadAccessInterface $access,
 		private readonly ObjectHistoryServices $services,
-		private readonly PurposeGuard $purposeGuard,
 		private readonly ReadEventVisibility $readEvents,
 	) {
 	}//end __construct()
@@ -114,6 +112,7 @@ class ObjectHistoryForReaders implements ObjectHistoryForReadersInterface {
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-history-of-one-object-is-readable-by-whoever-may-read-that-object
 	 */
+	#[\Override]
 	public function page(ObjectRef $ref, array $params): ?array {
 		$object = $this->access->readableOrAmbiguous(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id);
 		if ($object === null) {
@@ -125,24 +124,7 @@ class ObjectHistoryForReaders implements ObjectHistoryForReadersInterface {
 			return null;
 		}
 
-		// The route's register and schema are the object's address now, not the history's:
-		// entries from before a move carry the address they were written at.
-		$filters = $this->readerColumns(columns: ($params['filters'] ?? []));
-		unset($filters['register'], $filters['schema']);
-		$filters['object_uuid'] = $object->getUuid();
-
-		$sort = $this->readerColumns(columns: ($params['sort'] ?? []));
-		if ($sort === []) {
-			$sort = ['created' => 'DESC'];
-		}
-
-		$rows = $this->services->auditTrailMapper->findTrail(query: ListQuery::unbounded(filters: $filters, sort: $sort));
-
-		$entries = $this->services->redactor->redact(rows: $rows, readable: $readable);
-
-		// Who read the object is shown only to the groups named for it, and
-		// dropped before paging so the totals count what the reader is given.
-		$entries = $this->readEvents->filter(entries: $entries);
+		$entries = $this->redactedTrail(query: $this->trailQuery(params: $params, objectUuid: $object->getUuid()), readable: $readable);
 
 		return array_merge(
 			$this->paged(entries: $entries, params: $params),
@@ -151,13 +133,54 @@ class ObjectHistoryForReaders implements ObjectHistoryForReadersInterface {
 	}//end page()
 
 	/**
+	 * The trail query for one object: the reader's filters and sort, newest first by default.
+	 *
+	 * @param array  $params     The request's filters and sort.
+	 * @param string $objectUuid The object whose history is read.
+	 *
+	 * @return ListQuery The unbounded query; paging happens after redaction.
+	 */
+	private function trailQuery(array $params, string $objectUuid): ListQuery {
+		// The route's register and schema are the object's address now, not the history's:
+		// entries from before a move carry the address they were written at.
+		$filters = $this->readerColumns(columns: ($params['filters'] ?? []));
+		unset($filters['register'], $filters['schema']);
+		$filters['object_uuid'] = $objectUuid;
+
+		$sort = $this->readerColumns(columns: ($params['sort'] ?? []));
+		if ($sort === []) {
+			$sort = ['created' => 'DESC'];
+		}
+
+		return ListQuery::unbounded(filters: $filters, sort: $sort);
+	}//end trailQuery()
+
+	/**
+	 * The trail entries the query finds, redacted for the reader.
+	 *
+	 * @param ListQuery      $query    The trail query.
+	 * @param ReadableObject $readable The object as its reader may see it.
+	 *
+	 * @return array<int, array> The entries the reader is given.
+	 */
+	private function redactedTrail(ListQuery $query, ReadableObject $readable): array {
+		$rows    = $this->services->auditTrailMapper->findTrail(query: $query);
+		$entries = $this->services->redactor->redact(rows: $rows, readable: $readable);
+
+		// Who read the object is shown only to the groups named for it, and
+		// dropped before paging so the totals count what the reader is given.
+		return $this->readEvents->filter(entries: $entries);
+	}//end redactedTrail()
+
+	/**
 	 * Entries of one object as its reader is given them, or null when the caller may not read it.
 	 *
 	 * For a caller that found the object some other way, such as the scoped
 	 * audit list. The object is read again through the object GET's read path
 	 * by its register, schema and uuid, so the organisation boundary, RBAC,
 	 * drafts and deleted objects decide here as they do on the object, and the
-	 * doelbinding guard and property redaction of page() apply.
+	 * doelbinding guard and property redaction of page() apply. That read
+	 * writes no `read` entry on the audit trail.
 	 *
 	 * @param ObjectEntity      $located The object the entries point at, as some lookup found it.
 	 * @param array<AuditTrail> $rows    Entries of that object.
@@ -185,6 +208,9 @@ class ObjectHistoryForReaders implements ObjectHistoryForReadersInterface {
 	/**
 	 * The located object read again through the object GET's read path, by its register, schema and uuid.
 	 *
+	 * The access check writes no `read` audit entry: the caller is shown the
+	 * object's history entries, not the object.
+	 *
 	 * @param ObjectEntity $located The object as some lookup found it.
 	 *
 	 * @return ObjectEntity|null The object, or null when it has no uuid, is not readable, or the read answers another object.
@@ -195,7 +221,9 @@ class ObjectHistoryForReaders implements ObjectHistoryForReadersInterface {
 			return null;
 		}
 
-		$object = $this->access->readable(
+		// The list shows history entries, not the object: deciding what it may
+		// show writes no `read` entry (coordinator decision 6 Dec 2026, option (a)).
+		$object = $this->access->readableUnlogged(
 			register: (string)$located->getRegister(),
 			schema: (string)$located->getSchema(),
 			id: $uuid
@@ -255,6 +283,85 @@ class ObjectHistoryForReaders implements ObjectHistoryForReadersInterface {
 	}//end readerObject()
 
 	/**
+	 * Run the doelbinding guard for the register and schema a route names, for an administrator's read.
+	 *
+	 * @param string $register The register slug, uuid or id from the path.
+	 * @param string $schema   The schema slug, uuid or id from the path.
+	 *
+	 * @return void
+	 *
+	 * @throws PurposeRefusedException When the schema asks for a purpose and none usable was named.
+	 *
+	 * @spec openspec/specs/verwerkingsregister-api/spec.md
+	 */
+	#[\Override]
+	public function enforcePurposeOnRoute(string $register, string $schema): void {
+		try {
+			$registerEntity = $this->services->purpose->registerMapper->find($register, _rbac: false, _multitenancy: false);
+		} catch (Throwable $e) {
+			return;
+		}
+
+		$schemaEntity = $this->schemaInRegister(register: $registerEntity, schema: $schema);
+		if ($schemaEntity === null) {
+			return;
+		}
+
+		$this->enforcePurpose(register: $registerEntity, schema: $schemaEntity);
+	}//end enforcePurposeOnRoute()
+
+	/**
+	 * The schema of the register that a path segment names by id, uuid or slug, or null.
+	 *
+	 * Looked up among the register's own schemas, so a slug another register also uses
+	 * never picks that register's schema.
+	 *
+	 * @param Register $register The register the route names.
+	 * @param string   $schema   The schema slug, uuid or id from the path.
+	 *
+	 * @return Schema|null The schema.
+	 */
+	private function schemaInRegister(Register $register, string $schema): ?Schema {
+		foreach ($register->getSchemas() as $schemaId) {
+			$candidate = $this->schemaFor(schemaId: $schemaId);
+			if ($candidate !== null && self::isNamed(candidate: $candidate, schema: $schema) === true) {
+				return $candidate;
+			}
+		}
+
+		return null;
+	}//end schemaInRegister()
+
+	/**
+	 * The schema a register's schema entry points at, or null for an entry that is no id.
+	 *
+	 * @param mixed $schemaId One entry of the register's schema list.
+	 *
+	 * @return Schema|null The schema.
+	 */
+	private function schemaFor($schemaId): ?Schema {
+		if (is_string($schemaId) === false && is_int($schemaId) === false) {
+			return null;
+		}
+
+		return $this->access->schemaById(schemaId: $schemaId);
+	}//end schemaFor()
+
+	/**
+	 * Whether the path's schema names this schema, by id, uuid or slug.
+	 *
+	 * @param Schema $candidate A schema of the register.
+	 * @param string $schema    The schema slug, uuid or id from the path.
+	 *
+	 * @return bool True when it names the candidate.
+	 */
+	private static function isNamed(Schema $candidate, string $schema): bool {
+		$names = [(string)$candidate->getId(), (string)$candidate->getUuid(), (string)$candidate->getSlug()];
+
+		return in_array($schema, $names, true);
+	}//end isNamed()
+
+	/**
 	 * Run the doelbinding guard once per register and schema in this request.
 	 *
 	 * @param Register $register The object's register.
@@ -268,7 +375,7 @@ class ObjectHistoryForReaders implements ObjectHistoryForReadersInterface {
 		$key = $register->getId() . ':' . $schema->getId();
 		if (array_key_exists($key, $this->purposeVerdicts) === false) {
 			try {
-				$this->purposeGuard->enforce(register: $register, schema: $schema);
+				$this->services->purpose->purposeGuard->enforce(register: $register, schema: $schema);
 				$this->purposeVerdicts[$key] = null;
 			} catch (Throwable $refusal) {
 				$this->purposeVerdicts[$key] = $refusal;
@@ -290,12 +397,7 @@ class ObjectHistoryForReaders implements ObjectHistoryForReadersInterface {
 	 *     The page.
 	 */
 	private function paged(array $entries, array $params): array {
-		$search = trim((string)($params['search'] ?? ''));
-		if ($search !== '') {
-			$entries = array_values(
-				array_filter($entries, fn (array $entry): bool => $this->matches(entry: $entry, search: $search))
-			);
-		}
+		$entries = $this->searched(entries: $entries, search: trim((string)($params['search'] ?? '')));
 
 		$limit = max(1, (int)($params['limit'] ?? 20));
 		$offset = max(0, (int)($params['offset'] ?? 0));
@@ -310,6 +412,24 @@ class ObjectHistoryForReaders implements ObjectHistoryForReadersInterface {
 			'offset' => $params['offset'] ?? null,
 		];
 	}//end paged()
+
+	/**
+	 * The entries that match the search; all of them for an empty search.
+	 *
+	 * @param array<int, array> $entries The redacted entries.
+	 * @param string            $search  The trimmed search term.
+	 *
+	 * @return array<int, array> The matching entries, as a list.
+	 */
+	private function searched(array $entries, string $search): array {
+		if ($search === '') {
+			return $entries;
+		}
+
+		return array_values(
+			array_filter($entries, fn (array $entry): bool => $this->matches(entry: $entry, search: $search))
+		);
+	}//end searched()
 
 	/**
 	 * The register an object lives in, for the doelbinding guard.
@@ -330,7 +450,7 @@ class ObjectHistoryForReaders implements ObjectHistoryForReadersInterface {
 		}
 
 		try {
-			return $this->services->registerMapper->find($registerId, _rbac: false, _multitenancy: false);
+			return $this->services->purpose->registerMapper->find($registerId, _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {
 			return null;
 		}
@@ -343,7 +463,7 @@ class ObjectHistoryForReaders implements ObjectHistoryForReadersInterface {
 	 *
 	 * @return ReadEventVisibility The rule.
 	 *
-	 * @spec openspec/changes/audit-read-events-visible-to/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
 	 */
 	public function readEvents(): ReadEventVisibility {
 		return $this->readEvents;

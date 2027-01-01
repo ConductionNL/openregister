@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
  */
 
 declare(strict_types=1);
@@ -34,23 +34,29 @@ use OCA\OpenRegister\Db\FileDigest;
 use OCA\OpenRegister\Db\FileDigestMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\File\PublishedDigestService;
+use OCA\OpenRegister\Service\File\PublishedDigestTrail;
+use OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal;
 use OCP\Files\File;
 use OCP\FilesMetadata\Exceptions\FilesMetadataNotFoundException;
 use OCP\FilesMetadata\IFilesMetadataManager;
 use OCP\FilesMetadata\Model\IFilesMetadata;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\PublishedDigestService
- * @uses   \OCA\OpenRegister\Db\FileDigest
- * @uses   \OCA\OpenRegister\Db\AuditTrail
- * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChange
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\PublishedDigestService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FileDigest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChange::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\PublishedDigestTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class PublishedDigestServiceTest extends TestCase {
 
 	private FileDigestMapper&MockObject $digests;
@@ -86,7 +92,7 @@ class PublishedDigestServiceTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->madePublic = false;
 
-		$this->service = new PublishedDigestService($this->digests, $this->auditTrails, $this->metadataManager, $this->db, $this->logger);
+		$this->service = new PublishedDigestService($this->digests, new PublishedDigestTrail(new ObjectAuditSeal($this->auditTrails), $this->metadataManager), $this->db, $this->logger);
 	}//end setUp()
 
 	public function testAFileThatThrowsOnOpenIsNotPublished(): void {
@@ -135,6 +141,24 @@ class PublishedDigestServiceTest extends TestCase {
 			$this->assertSame('Failed to create share link: db down', $e->getMessage());
 		}
 	}//end testAShareThatCannotBeCreatedRollsTheSealBack()
+
+	public function testPublishingClosesTheEarlierRecordsOfTheFileButTheNewOne(): void {
+		$this->metadataManager->method('getMetadata')->willReturn($this->createMock(IFilesMetadata::class));
+		$kept = null;
+		$this->digests->expects($this->once())->method('closeOthersThan')->willReturnCallback(
+			static function (FileDigest $record) use (&$kept): int {
+				$kept = $record;
+				return 1;
+			}
+		);
+
+		$this->service->publishSealed(object: $this->object(), file: $this->readableFile(), makePublic: static function (): void {
+		});
+
+		$this->assertInstanceOf(FileDigest::class, $kept);
+		$this->assertNotNull($kept->getPublishedAt());
+		$this->assertNull($kept->getUnpublishedAt());
+	}//end testPublishingClosesTheEarlierRecordsOfTheFileButTheNewOne()
 
 	public function testAFailedCloseIsLoggedAndTheUnpublicationStands(): void {
 		$this->digests->method('closeOpenForFile')->willThrowException(new RuntimeException('db down'));

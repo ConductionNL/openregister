@@ -41,7 +41,7 @@ and nothing else. Declaring a form SHALL be opt-in per step.
 - **THEN** the step's field list MUST be exactly those two fields with that
   required flag
 - **AND** the step configuration MUST NOT have restated either field
-- @e2e exclude covered by task-form resolution unit tests
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Task\TaskFormReaderTest::testAnActionInheritsTheTransitionsDeclaredInputs
 
 #### Scenario: A step with no form still completes
 
@@ -87,7 +87,7 @@ a reason nobody can see.
 - **WHEN** the step configuration is validated
 - **THEN** validation MUST fail naming the schema and the field
 - **AND** the step MUST NOT be saved
-- @e2e exclude covered by user-task config-validation unit tests
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Task\TaskFormReaderTest::testAFieldTheSchemaLacksIsRefusedNamingSchemaAndField
 
 #### Scenario: A read-only field is refused rather than rendered blank
 
@@ -95,7 +95,7 @@ a reason nobody can see.
   read-only
 - **WHEN** the step configuration is validated
 - **THEN** validation MUST fail with a reason naming read-only
-- @e2e exclude covered by user-task config-validation unit tests
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Task\TaskFormReaderTest::testAReadOnlyFieldIsRefusedNamingReadOnly
 
 #### Scenario: A field the schema dropped later is visible as broken
 
@@ -145,7 +145,7 @@ and the live schema. It SHALL NOT be cached on the task record.
   schema's own order nor alphabetical
 - **WHEN** the form renders
 - **THEN** the three fields MUST appear in the declared order
-- @e2e exclude covered by task-form binding unit tests
+- @e2e exclude form description contract with no screen of its own; asserted by tests/Unit/Service/Task/TaskFormResolverTest.php::testThreeFieldsRenderInTheDeclaredOrder (the described form lists the three fields in the declared order, with order 0, 1, 2) (phpunit)
 
 ### Requirement: A completion payload is validated by the lifecycle input allowlist and by nothing else
 
@@ -182,7 +182,7 @@ object; both checks SHALL apply and either SHALL be able to refuse.
 - **WHEN** a completion is submitted carrying that field and one more
 - **THEN** the completion MUST be refused naming the undeclared field
 - **AND** the subject object MUST be unchanged
-- @e2e exclude covered by completion-payload validation unit tests
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Task\TaskFormCompletionTest::testAnUndeclaredKeyIsNamedAsUndeclared
 
 #### Scenario: A value that violates the schema is refused by the schema
 
@@ -191,7 +191,7 @@ object; both checks SHALL apply and either SHALL be able to refuse.
 - **WHEN** the completion is submitted
 - **THEN** the write MUST be refused by the ordinary save-path validation
 - **AND** the task MUST NOT be completed
-- @e2e exclude covered by completion-payload validation unit tests
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Task\TaskFormCompletionTest::testASchemaRefusalLeavesTheTaskOpen
 
 #### Scenario: Values and the state change land together
 
@@ -200,7 +200,7 @@ object; both checks SHALL apply and either SHALL be able to refuse.
 - **WHEN** the completion is submitted
 - **THEN** the subject object's lifecycle field MUST be unchanged
 - **AND** no partial write MUST be observable
-- @e2e exclude covered by transition-write unit tests
+- @e2e exclude form completion contract with no screen of its own; asserted by tests/Unit/Service/Task/TaskFormCompletionTest.php::testASchemaRefusalLeavesTheTaskOpen and tests/Unit/Service/Task/TaskFormCompletionTest.php::testAnInlineSaveRefusalLeavesTheTaskOpen (the refusal is rethrown, the task is never completed, the attempt is recorded) (phpunit)
 
 ### Requirement: A validation failure names its fields and completes nothing
 
@@ -237,14 +237,14 @@ The task SHALL NOT complete. Specifically, after a failed completion:
 - **GIVEN** a form filled with several values, one of which fails validation
 - **WHEN** the failure is shown
 - **THEN** the other values MUST still be present in the form
-- @e2e exclude covered by task-form component tests
+- @e2e exclude {a component contract below the screen; asserted by jest:src/views/task/FlowTaskDetail.spec.js 'flags the fields a refusal names and keeps what was typed' (a 400 naming one field flags that row, the other typed value stays in its row, and typing in the flagged field clears the flag)}
 
 #### Scenario: A refused completion is not an audited completion
 
 - **GIVEN** a task whose completion was refused for a missing required field
 - **WHEN** its audit trail is read
 - **THEN** it MUST NOT contain a completion entry
-- @e2e exclude covered by task audit unit tests
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Task\TaskServiceTest::testARefusedCompletionIsAuditedDistinctlyFromACompletion
 
 ### Requirement: The form a task presents is the one its flow version declared
 
@@ -283,7 +283,6 @@ the form as specified above — never resolved by silently dropping a field.
 - **GIVEN** the same flow after the edit above
 - **WHEN** a new run reaches that step
 - **THEN** its task's form MUST present four fields
-- @e2e exclude covered by task-form resolution unit tests
 
 #### Scenario: An unresolvable version fails loudly
 
@@ -292,7 +291,7 @@ the form as specified above — never resolved by silently dropping a field.
 - **WHEN** a performer opens its form
 - **THEN** the failure MUST name the flow and the version
 - **AND** no empty form MUST be presented as completable
-- @e2e exclude covered by task-form resolution unit tests
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Task\TaskFormResolverTest::testAnUnresolvableVersionFailsNamingFlowAndVersion
 
 ### Requirement: A checklist is presented beside the field form, never merged into it
 
@@ -317,7 +316,7 @@ does not complete and the run does not advance.
 - **WHEN** a performer checks one checklist item
 - **THEN** only that item's state MUST change
 - **AND** the subject object MUST be unchanged
-- @e2e exclude covered by checklist and completion unit tests
+- @e2e exclude {a component contract below the screen; asserted by jest:src/views/task/FlowTaskDetail.spec.js 'checks a checklist item through the task verb, never as a form value' (one PATCH to the item route, no other write, no form value)}
 
 #### Scenario: An unchecked mandatory item refuses the completion
 
@@ -359,7 +358,7 @@ the work.
 - **GIVEN** an instance without the Nextcloud Forms app
 - **WHEN** a user-task step declaring an external form is saved
 - **THEN** the configuration MUST be refused naming the missing app
-- @e2e exclude covered by user-task config-validation unit tests
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Task\TaskFormReaderTest::testAnExternalFormIsRefusedWithoutTheFormsApp
 
 #### Scenario: An external submission writes no object fields
 
@@ -374,4 +373,29 @@ the work.
 - **GIVEN** a task whose bound form has expired
 - **WHEN** a performer opens the task
 - **THEN** the task MUST state that the form is unavailable
-- @e2e exclude covered by form-link state unit tests
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Task\TaskFormResolverTest::testAnUnusableExternalFormSaysSo
+
+### Requirement: An inline form field may be an answer kept on the task, not written to the subject
+
+An inline field entry of a native task form MAY carry `answer: true`. Such a field SHALL be validated by the same lifecycle input allowlist as every other declared field (undeclared keys refused, required honoured). Its accepted value SHALL NOT be written to the subject object; it SHALL be stored as the task's responses, so the flow reads it as `answers.<field>` in the task's outcome bag. A form whose fields are all answers SHALL write nothing to the subject and SHALL NOT need a write right on it. A field declared through a lifecycle action is always a subject field.
+
+#### Scenario: an answer field steers the flow without touching the subject
+- GIVEN a step whose form lists `returnToStep` with `answer: true`
+- AND a performer with read but no update right on the subject
+- WHEN the performer completes the task with `returnToStep: 1`
+- THEN the subject object is not written
+- AND the completed task's responses hold `returnToStep: 1`
+- AND the run's outcome bag carries `answers.returnToStep` = 1
+
+#### Scenario: subject fields and answers in one form
+- GIVEN a form listing `title` and `returnToStep` (`answer: true`)
+- WHEN the performer submits both
+- THEN only `title` is merged onto the subject
+- AND `returnToStep` is kept on the task
+- @e2e exclude form completion contract with no screen of its own; asserted by tests/Unit/Service/Task/TaskFormSubjectWriterTest.php::testAnAnswerFieldIsReturnedAndNotWrittenToTheSubject (saveObject receives title only, returnToStep returned as an answer) and tests/Unit/Service/Task/TaskFormCompletionTest.php::testAnAnswerFieldIsKeptOnTheTaskNotTheSubject (returnToStep kept as the task's responses) (phpunit)
+
+#### Scenario: an undeclared key is still refused
+- GIVEN a form of answers only
+- WHEN the performer submits a key the form did not declare
+- THEN the completion is refused naming that key, and nothing is written
+- @e2e exclude a browser cannot send an undeclared key: the task page posts only the fields the form declares; covered by TaskFormSubjectWriterTest::testAnUndeclaredValueIsRefusedOnAnAnswersForm and TaskFormCompletionTest::testAnUndeclaredKeyIsNamedAsUndeclared

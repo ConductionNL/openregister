@@ -5,19 +5,21 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Service\Object;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use Exception;
 use OCA\OpenRegister\Service\Object\BulkCacheInvalidator;
 use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
+use OCA\OpenRegister\Service\Object\FacetCacheVersionInterface;
 use OCA\OpenRegister\Service\Object\SavedScopeIds;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\BulkCacheInvalidator
- * @uses   \OCA\OpenRegister\Service\Object\SavedScopeIds
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\BulkCacheInvalidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SavedScopeIds::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class BulkCacheInvalidatorTest extends TestCase {
 	public function testBulkSaveWithNothingAffectedClearsNothing(): void {
 		$cache = $this->createMock(CacheHandlerInterface::class);
@@ -97,4 +99,43 @@ class BulkCacheInvalidatorTest extends TestCase {
 
 		$this->assertSame([2, 3], $seen);
 	}//end testOneFailedPairDoesNotStopTheNext()
+	public function testBulkSaveMovesTheFacetFreshnessOfItsScope(): void {
+		$versions = $this->createMock(FacetCacheVersionInterface::class);
+		$versions->expects($this->once())->method('bump')->with('1', '2');
+
+		$invalidator = new BulkCacheInvalidator($this->createStub(CacheHandlerInterface::class), $this->createStub(LoggerInterface::class), $versions);
+		$invalidator->afterBulkSave(['statistics' => ['objectsCreated' => 5]], new SavedScopeIds(1, 2));
+	}//end testBulkSaveMovesTheFacetFreshnessOfItsScope()
+
+	public function testBulkWritesThatChangedNothingLeaveTheFacetFreshnessAlone(): void {
+		$versions = $this->createMock(FacetCacheVersionInterface::class);
+		$versions->expects($this->never())->method('bump');
+
+		$invalidator = new BulkCacheInvalidator($this->createStub(CacheHandlerInterface::class), $this->createStub(LoggerInterface::class), $versions);
+		$invalidator->afterBulkSave(['statistics' => []], new SavedScopeIds(1, 2));
+		$invalidator->afterBulkDelete(['deleted' => [], 'pairs' => []]);
+	}//end testBulkWritesThatChangedNothingLeaveTheFacetFreshnessAlone()
+
+	public function testABroadBulkDeleteMovesTheGlobalFacetFreshness(): void {
+		$versions = $this->createMock(FacetCacheVersionInterface::class);
+		$versions->expects($this->once())->method('bump')->with(null, null);
+
+		$invalidator = new BulkCacheInvalidator($this->createStub(CacheHandlerInterface::class), $this->createStub(LoggerInterface::class), $versions);
+		$invalidator->afterBulkDelete(['deleted' => ['a'], 'pairs' => []]);
+	}//end testABroadBulkDeleteMovesTheGlobalFacetFreshness()
+
+	public function testAFailedFacetBumpIsLoggedAndTheCacheIsStillCleared(): void {
+		$versions = $this->createStub(FacetCacheVersionInterface::class);
+		$versions->method('bump')->willThrowException(new Exception('memcache down'));
+		$cache = $this->createMock(CacheHandlerInterface::class);
+		$cache->expects($this->once())->method('invalidateForObjectChange')->with(null, 'bulk_save', 1, 2);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'[ObjectService] Bulk write facet freshness bump failed',
+			['error' => 'memcache down', 'registerId' => 1, 'schemaId' => 2]
+		);
+
+		$invalidator = new BulkCacheInvalidator($cache, $logger, $versions);
+		$invalidator->afterBulkSave(['statistics' => ['objectsUpdated' => 1]], new SavedScopeIds(1, 2));
+	}//end testAFailedFacetBumpIsLoggedAndTheCacheIsStillCleared()
 }//end class

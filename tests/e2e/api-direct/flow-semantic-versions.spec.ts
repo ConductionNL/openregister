@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -13,8 +13,9 @@
  * PINS, for its whole life including a suspension of weeks, and a derivation
  * that quietly moved it would not mislabel a version — it would repoint a run.
  *
- * @spec openspec/changes/flow-semantic-versions/specs/flow-semantic-versions/spec.md
+ * @spec openspec/specs/flow-semantic-versions/spec.md
  */
+
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

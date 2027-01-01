@@ -36,9 +36,10 @@ namespace OCA\OpenRegister\Service\ExampleSet;
 use DateTime;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\Party\PartyService;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\AuditReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\ObjectActionsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\RowStoreInterface;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\IUserManager;
 use Psr\Container\ContainerInterface;
@@ -49,6 +50,9 @@ use Throwable;
  * Checks, writes and proves the audit entries of an example set.
  *
  * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v4 gives a pre-built audit row the uuid the hash chain requires.
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The trail is reached through three narrow Kernel
+ * ports (action lookup, row store, reader) instead of Core's one mapper, so Configuration
+ * does not depend on Core; each port is one more type counted.
  *
  * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-its-objects-a-history-by-named-people
  */
@@ -62,7 +66,7 @@ class ExampleSetAuditEntries extends ExampleSetEngineRows {
 	/**
 	 * Constructor.
 	 *
-	 * @param ContainerInterface $container Hands out the audit trail mapper, the object finder and the user manager.
+	 * @param ContainerInterface $container Hands out the audit trail's Kernel ports, the object finder and the user manager.
 	 *
 	 * @return void
 	 */
@@ -78,6 +82,7 @@ class ExampleSetAuditEntries extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-its-objects-a-history-by-named-people
 	 */
+	#[\Override]
 	public function part(): string {
 		return 'auditEntries';
 	}//end part()
@@ -89,6 +94,7 @@ class ExampleSetAuditEntries extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-its-objects-a-history-by-named-people
 	 */
+	#[\Override]
 	public function noun(): string {
 		return 'audit entry';
 	}//end noun()
@@ -103,6 +109,7 @@ class ExampleSetAuditEntries extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-its-objects-a-history-by-named-people
 	 */
+	#[\Override]
 	public function refusal(array $data, array $users): string {
 		$unknown = array_diff(array_keys($data), self::FIELDS);
 		if ($unknown !== []) {
@@ -170,9 +177,10 @@ class ExampleSetAuditEntries extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-its-objects-a-history-by-named-people
 	 */
+	#[\Override]
 	public function write(ExampleSetRow $row): array {
 		$objectUuid = (string) $row->data['object'];
-		$object     = $this->container->get(PartyService::class)->findUnscoped(uuid: $objectUuid);
+		$object     = $this->objectOfRow(container: $this->container, uuid: $objectUuid);
 		if ($object === null) {
 			return ['error' => 'no object "'.$objectUuid.'" to give the entry', 'entry' => null];
 		}
@@ -195,13 +203,12 @@ class ExampleSetAuditEntries extends ExampleSetEngineRows {
 	 * @return int
 	 */
 	private function writeOnce(ExampleSetRow $row, ObjectEntity $object): int {
-		$mapper = $this->mapper();
-		$id     = $this->earlierId(mapper: $mapper, row: $row);
+		$id = $this->earlierId(actions: $this->objectActions(), row: $row);
 		if ($id !== null) {
 			return $id;
 		}
 
-		return (int) $mapper->insertAuditTrails([$this->trail(row: $row, object: $object)])[0]->getId();
+		return (int) $this->rowStore()->insertAuditTrails([$this->trail(row: $row, object: $object)])[0]->getId();
 	}//end writeOnce()
 
 	/**
@@ -218,15 +225,15 @@ class ExampleSetAuditEntries extends ExampleSetEngineRows {
 	/**
 	 * The id of the entry an earlier install wrote for this row (the same cause run, object and action), or null.
 	 *
-	 * @param AuditTrailMapperInterface $mapper The audit trail mapper.
-	 * @param ExampleSetRow             $row    The row: its cause run, and the object and action in its fields.
+	 * @param ObjectActionsInterface $actions The trail's per-object action lookup.
+	 * @param ExampleSetRow          $row     The row: its cause run, and the object and action in its fields.
 	 *
 	 * @return int|null
 	 */
-	private function earlierId(AuditTrailMapperInterface $mapper, ExampleSetRow $row): ?int {
+	private function earlierId(ObjectActionsInterface $actions, ExampleSetRow $row): ?int {
 		$run = $this->causeRun(row: $row);
 		$options = new ActionLookupOptions(actions: [(string) $row->data['action']], limit: 500);
-		foreach ($mapper->findObjectActions(objectUuid: (string) $row->data['object'], options: $options) as $earlier) {
+		foreach ($actions->findObjectActions(objectUuid: (string) $row->data['object'], options: $options) as $earlier) {
 			if ($earlier->getCauseRun() === $run) {
 				return (int) $earlier->getId();
 			}
@@ -286,9 +293,10 @@ class ExampleSetAuditEntries extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-its-objects-a-history-by-named-people
 	 */
+	#[\Override]
 	public function lost(array $entry): bool {
 		try {
-			$this->mapper()->find((int) $entry['id']);
+			$this->container->get(AuditReaderInterface::class)->find((int) $entry['id']);
 		} catch (Throwable) {
 			return true;
 		}
@@ -304,17 +312,30 @@ class ExampleSetAuditEntries extends ExampleSetEngineRows {
 	 * @return string `removed`: the record lets go of it.
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-its-objects-a-history-by-named-people
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The example-set row contract passes the entry;
+	 *     every audit row is reverted by removing it, whatever it holds.
 	 */
+	#[\Override]
 	public function revert(array $entry): string {
 		return 'removed';
 	}//end revert()
 
 	/**
-	 * The audit trail mapper.
+	 * The audit trail's per-object action lookup, through the Kernel port.
 	 *
-	 * @return AuditTrailMapperInterface
+	 * @return ObjectActionsInterface
 	 */
-	private function mapper(): AuditTrailMapperInterface {
-		return $this->container->get(AuditTrailMapperInterface::class);
-	}//end mapper()
+	private function objectActions(): ObjectActionsInterface {
+		return $this->container->get(ObjectActionsInterface::class);
+	}//end objectActions()
+
+	/**
+	 * The audit trail's row store, through the Kernel port.
+	 *
+	 * @return RowStoreInterface
+	 */
+	private function rowStore(): RowStoreInterface {
+		return $this->container->get(RowStoreInterface::class);
+	}//end rowStore()
 }//end class

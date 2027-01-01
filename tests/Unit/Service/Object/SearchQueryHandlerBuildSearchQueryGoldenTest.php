@@ -14,6 +14,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Object\SearchQueryHandler;
+use OCA\OpenRegister\Service\Object\SearchQueryHandlerServices;
+use OCA\OpenRegister\Service\Object\SearchQuerySchemaLookup;
+use OCA\OpenRegister\Service\Object\SearchQueryLensServices;
+use OCA\OpenRegister\Service\Object\SearchQueryTermServices;
+use OCA\OpenRegister\Service\Object\SearchTrailServices;
 use OCA\OpenRegister\Service\Object\ViewScopeApplier;
 use OCA\OpenRegister\Service\SearchTrailService;
 use OCA\OpenRegister\Service\SettingsService;
@@ -21,6 +26,8 @@ use OCA\OpenRegister\Service\Vocabulary\CodedFilterExpander;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -31,25 +38,28 @@ use Psr\Log\LoggerInterface;
  * filter expansion, the `_ids` handling and the lenses. Set OR_GOLDEN_RECORD=1 to rewrite the
  * fixture.
  *
- * @covers \OCA\OpenRegister\Service\Object\SearchQueryHandler
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Support\FilterParams
- * @uses   \OCA\OpenRegister\Exception\RegisterNotFoundException
- * @uses   \OCA\OpenRegister\Exception\SchemaNotFoundException
- * @uses   \OCA\OpenRegister\Service\Object\DottedParamTree
- * @uses   \OCA\OpenRegister\Service\Object\SearchQueryParts
- * @uses \OCA\OpenRegister\Service\Object\SearchScopeFilters
- * @uses \OCA\OpenRegister\Service\Object\SearchLenses
- * @uses \OCA\OpenRegister\Service\Object\SearchReferenceText
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
- *
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SearchQueryHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FilterParams::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\RegisterNotFoundException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\SchemaNotFoundException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DottedParamTree::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchQueryParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchScopeFilters::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchLenses::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchReferenceText::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaRefInRegister::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchQueryHandlerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchQueryLensServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchQuerySchemaLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchQueryTermServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchTrailServices::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class SearchQueryHandlerBuildSearchQueryGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/search-query-handler-build-search-query-golden.json';
@@ -108,7 +118,7 @@ class SearchQueryHandlerBuildSearchQueryGoldenTest extends TestCase {
 		}
 
 		$expected = json_decode((string) file_get_contents(self::FIXTURE), true);
-		$this->assertSame(expected: $expected, actual: json_decode((string) json_encode($actual, JSON_UNESCAPED_SLASHES), true));
+		$this->assertSame($expected, json_decode((string) json_encode($actual, JSON_UNESCAPED_SLASHES), true));
 	}//end testScenariosMatchTheGolden()
 
 	/**
@@ -173,13 +183,23 @@ class SearchQueryHandlerBuildSearchQueryGoldenTest extends TestCase {
 		}
 
 		$handler = new SearchQueryHandler(
-			$this->createMock(ViewScopeApplier::class),
-			$schemaMapper,
-			$this->createMock(SettingsService::class),
-			$this->createMock(LoggerInterface::class),
-			$this->createMock(SearchTrailService::class),
-			$session,
-			$expander
+			new SearchQueryHandlerServices(
+				schemas: new SearchQuerySchemaLookup(
+					schemaMapper: $schemaMapper
+				),
+				lenses: new SearchQueryLensServices(
+					viewScope: $this->createMock(ViewScopeApplier::class),
+					userSession: $session
+				),
+				terms: new SearchQueryTermServices(
+					codedFilters: $expander
+				),
+				trail: new SearchTrailServices(
+					settingsService: $this->createMock(SettingsService::class),
+					searchTrailService: $this->createMock(SearchTrailService::class),
+					logger: $this->createMock(LoggerInterface::class)
+				)
+			)
 		);
 
 		try {

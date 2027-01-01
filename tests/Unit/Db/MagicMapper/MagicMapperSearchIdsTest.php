@@ -164,7 +164,7 @@ class MagicMapperSearchIdsTest extends TestCase {
 			->getMock();
 
 		$mapper->method('searchObjectsInRegisterSchemaTable')->willReturnCallback(
-			function (array $query): array {
+			function (RegisterSchema $table, array $query): array {
 				$this->tableQueries[] = $query;
 				$this->searches++;
 				return ($this->tableRows ?? [new ObjectEntity()]);
@@ -451,6 +451,8 @@ class MagicMapperSearchIdsTest extends TestCase {
 	/**
 	 * Client `_ids` without a table are answered by the table, not by the scan.
 	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-global-id-search-across-all-tables
+	 *
 	 * @return void
 	 */
 	public function testQueryIdsWithoutATableAreAnsweredByTheTable(): void {
@@ -532,6 +534,9 @@ class MagicMapperSearchIdsTest extends TestCase {
 		}
 	}//end testTheRefusalCountKeepsTheReadRules()
 
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-global-relations-search
+	 */
 	public function testARelationSearchWithoutATableIsAnsweredByTheTable(): void {
 		$located = $this->locatedRow();
 		$mapper  = $this->mapper();

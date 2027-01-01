@@ -2,9 +2,9 @@
 
 /**
  * SeedAppVirtualSchemas — seeds the app-gated virtual registers (`contacts`,
- * `calendar`, `files`, `deck`, `talk`, `tasks`) and their `nc-contact` /
- * `nc-event` / `nc-file` / `nc-card` / `nc-conversation` / `nc-task` virtual
- * schemas.
+ * `calendar`, `files`, `deck`, `talk`, `tasks`, `notes`) and their `nc-contact` /
+ * `nc-event` / `nc-file` / `nc-card` / `nc-conversation` / `nc-task` / `nc-note`
+ * virtual schemas.
  *
  * Each of these entities is served live (read-only) by a matching
  * ObjectSourceProvider that wraps a Nextcloud app's own API. Unlike the always-
@@ -40,7 +40,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Repair;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Service\ObjectSource\NcEntitySemanticMap;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
@@ -51,60 +51,6 @@ use Throwable;
  * Seeds the app-gated virtual registers with their NC-entity schemas.
  */
 class SeedAppVirtualSchemas implements IRepairStep {
-
-	/**
-	 * Read-only minimal property sets per virtual schema slug.
-	 *
-	 * @var array<string, array<string, mixed>>
-	 */
-	private const SCHEMA_PROPERTIES = [
-		'nc-contact' => [
-			'id' => ['type' => 'string', 'title' => 'Contact ID', 'description' => 'The Nextcloud contact UID.'],
-			'fullName' => ['type' => 'string', 'title' => 'Full name', 'description' => 'The contact display name (vCard FN).'],
-			'email' => ['type' => 'string', 'title' => 'Email', 'description' => 'The contact primary email address.'],
-			'org' => ['type' => 'string', 'title' => 'Organization', 'description' => 'The contact organization (vCard ORG).'],
-		],
-		'nc-event' => [
-			'id' => ['type' => 'string', 'title' => 'Event ID', 'description' => 'The calendar event UID.'],
-			'summary' => ['type' => 'string', 'title' => 'Summary', 'description' => 'The event title (VEVENT SUMMARY).'],
-			'startDate' => ['type' => 'string', 'title' => 'Start date', 'description' => 'The event start (ISO-8601).'],
-			'endDate' => ['type' => 'string', 'title' => 'End date', 'description' => 'The event end (ISO-8601).'],
-			'location' => ['type' => 'string', 'title' => 'Location', 'description' => 'The event location.'],
-		],
-		'nc-file' => [
-			'id' => ['type' => 'string', 'title' => 'File ID', 'description' => 'The Nextcloud file id (fileid).'],
-			'name' => ['type' => 'string', 'title' => 'Name', 'description' => 'The file name.'],
-			'path' => ['type' => 'string', 'title' => 'Path', 'description' => 'The user-relative file path.'],
-			'mimetype' => ['type' => 'string', 'title' => 'MIME type', 'description' => 'The file MIME type.'],
-			'size' => ['type' => 'integer', 'title' => 'Size', 'description' => 'The file size in bytes.'],
-			'mtime' => ['type' => 'integer', 'title' => 'Modified time', 'description' => 'The file modification time (Unix timestamp).'],
-		],
-		'nc-card' => [
-			'id' => ['type' => 'string', 'title' => 'Card ID', 'description' => 'The Nextcloud Deck card id.'],
-			'title' => ['type' => 'string', 'title' => 'Title', 'description' => 'The card title.'],
-			'description' => ['type' => 'string', 'title' => 'Description', 'description' => 'The card description (markdown).'],
-			'stackId' => ['type' => 'integer', 'title' => 'Stack ID', 'description' => 'The id of the stack (list) the card lives in.'],
-			'boardId' => ['type' => 'integer', 'title' => 'Board ID', 'description' => 'The id of the board the card lives on.'],
-			'duedate' => ['type' => 'string', 'title' => 'Due date', 'description' => 'The card due date (ISO-8601), or null.'],
-		],
-		'nc-conversation' => [
-			'id' => ['type' => 'string', 'title' => 'Conversation ID', 'description' => 'The Talk room token.'],
-			'name' => ['type' => 'string', 'title' => 'Name', 'description' => 'The raw conversation name.'],
-			'displayName' => ['type' => 'string', 'title' => 'Display name', 'description' => 'The display name for the acting user.'],
-			'type' => ['type' => 'integer', 'title' => 'Type', 'description' => 'The Talk room type (1=one-to-one, 2=group, 3=public).'],
-			'participantCount' => ['type' => 'integer', 'title' => 'Participants', 'description' => 'The participant count.'],
-			'lastActivity' => ['type' => 'string', 'title' => 'Last activity', 'description' => 'The last activity (ISO-8601), or null.'],
-		],
-		'nc-task' => [
-			'id' => ['type' => 'string', 'title' => 'Task ID', 'description' => 'The CalDAV VTODO uid.'],
-			'title' => ['type' => 'string', 'title' => 'Title', 'description' => 'The task title (VTODO SUMMARY).'],
-			'description' => ['type' => 'string', 'title' => 'Description', 'description' => 'The task description (VTODO DESCRIPTION).'],
-			'status' => ['type' => 'string', 'title' => 'Status', 'description' => 'The task status (VTODO STATUS).'],
-			'dueDate' => ['type' => 'string', 'title' => 'Due date', 'description' => 'The task due date (VTODO DUE), or null.'],
-			'completed' => ['type' => 'string', 'title' => 'Completed', 'description' => 'The completion timestamp (VTODO COMPLETED), or null.'],
-			'priority' => ['type' => 'integer', 'title' => 'Priority', 'description' => 'The task priority (VTODO PRIORITY), or null.'],
-		],
-	];
 
 	/**
 	 * Human-readable register descriptions keyed by register slug.
@@ -118,6 +64,7 @@ class SeedAppVirtualSchemas implements IRepairStep {
 		'deck' => 'Read-only virtual register projecting the Nextcloud Deck app\'s cards as OpenRegister objects.',
 		'talk' => 'Read-only virtual register projecting the Nextcloud Talk app\'s conversations as OpenRegister objects.',
 		'tasks' => 'Read-only virtual register projecting the acting user\'s CalDAV tasks (VTODOs) as OpenRegister objects.',
+		'notes' => 'Read-only virtual register projecting the acting user\'s own notes on OpenRegister objects as OpenRegister objects.',
 	];
 
 	/**
@@ -136,13 +83,13 @@ class SeedAppVirtualSchemas implements IRepairStep {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaCatalogInterface $catalog The register and schema mappers.
+	 * @param RegisterSchemaCatalogInterface $catalog The register and schema mappers.
 	 * @param LoggerInterface        $logger  Logger for seed diagnostics.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly SchemaCatalogInterface $catalog,
+		private readonly RegisterSchemaCatalogInterface $catalog,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -154,8 +101,9 @@ class SeedAppVirtualSchemas implements IRepairStep {
 	 *
 	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#task-2.2
 	 */
+	#[\Override]
 	public function getName(): string {
-		return 'Seed OpenRegister app virtual schemas (nc-contact, nc-event, nc-file, nc-card, nc-conversation, nc-task)';
+		return 'Seed OpenRegister app virtual schemas (nc-contact, nc-event, nc-file, nc-card, nc-conversation, nc-task, nc-note)';
 	}//end getName()
 
 	/**
@@ -170,6 +118,7 @@ class SeedAppVirtualSchemas implements IRepairStep {
 	 *
 	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#task-2.2
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			foreach (self::rowsByRegister() as $rows) {
@@ -192,7 +141,7 @@ class SeedAppVirtualSchemas implements IRepairStep {
 	 */
 	private static function rowsByRegister(): array {
 		$rowsByRegister = [];
-		foreach (NcEntitySemanticMap::ENTITIES as $row) {
+		foreach (NcEntitySemanticMap::entities() as $row) {
 			if ($row['register'] === NcEntitySemanticMap::DIRECTORY_REGISTER) {
 				continue;
 			}
@@ -224,7 +173,7 @@ class SeedAppVirtualSchemas implements IRepairStep {
 	 */
 	private function seedRegister(array $rows, IOutput $output): void {
 		$registerSlug = $rows[0]['register'];
-		$seed = VirtualRegisterSeed::findOrCreate(
+		$seed = new VirtualRegisterSeed(
 			catalog: $this->catalog,
 			definition: self::registerDefinition(slug: $registerSlug, application: $rows[0]['application'])
 		);
@@ -278,6 +227,23 @@ class SeedAppVirtualSchemas implements IRepairStep {
 	}//end ensureSchema()
 
 	/**
+	 * Read-only minimal property sets per virtual schema slug, read once per process from
+	 * app-virtual-schema-properties.json beside this class.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#task-2.2
+	 */
+	public static function schemaProperties(): array {
+		static $properties = null;
+		if ($properties === null) {
+			$properties = json_decode((string) file_get_contents(__DIR__ . '/app-virtual-schema-properties.json'), true, 8, JSON_THROW_ON_ERROR);
+		}
+
+		return $properties;
+	}//end schemaProperties()
+
+	/**
 	 * The read-only object-source-backed schema to create for a semantic-map row.
 	 *
 	 * @param array{schema: string, schemaOrg: string, provider: string} $row The semantic-map row.
@@ -291,7 +257,7 @@ class SeedAppVirtualSchemas implements IRepairStep {
 			'title' => $row['schema'],
 			'slug' => $row['schema'],
 			'description' => sprintf('Read-only virtual schema for Nextcloud %s (%s).', $row['schema'], $row['schemaOrg']),
-			'properties' => (self::SCHEMA_PROPERTIES[$row['schema']] ?? []),
+			'properties' => (self::schemaProperties()[$row['schema']] ?? []),
 			'configuration' => [
 				'x-schema-org' => $row['schemaOrg'],
 				'x-openregister-object-source' => self::objectSource(row: $row),

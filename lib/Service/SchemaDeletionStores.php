@@ -23,23 +23,42 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
 
 /**
  * The object, register, schema and audit trail mappers a schema-wide delete goes through.
  *
+ * Objects are read, counted and removed through the Core object ports; the audit trail is
+ * Compliance's own mapper.
+ *
  * @spec openspec/specs/archival-annotation-vocabulary/spec.md
  */
 final class SchemaDeletionStores {
+
 	/**
-	 * Object mapper.
+	 * Names, checks, empties and drops the magic tables.
 	 *
-	 * @var MagicMapperInterface
+	 * @var ObjectTablesInterface
 	 */
-	public readonly MagicMapperInterface $magicMapper;
+	public readonly ObjectTablesInterface $tables;
+
+	/**
+	 * Reads and counts the rows of a magic table.
+	 *
+	 * @var ObjectReaderInterface
+	 */
+	public readonly ObjectReaderInterface $reader;
+
+	/**
+	 * Refuses a whole-table delete over an archived or frozen row.
+	 *
+	 * @var ObjectAccessInterface
+	 */
+	public readonly ObjectAccessInterface $access;
 
 	/**
 	 * Register mapper.
@@ -58,17 +77,21 @@ final class SchemaDeletionStores {
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param SchemaCatalogInterface    $catalog          Register, schema and magic-table mappers.
+	 * @param SchemaObjectPorts         $objects          The Core object ports: tables, reader and access check.
+	 * @param SchemaDefinitionMappers   $definitions      The register and schema mappers.
 	 * @param AuditTrailMapperInterface $auditTrailMapper Audit trail mapper.
 	 *
 	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
 	 */
 	public function __construct(
-		SchemaCatalogInterface $catalog,
+		SchemaObjectPorts $objects,
+		SchemaDefinitionMappers $definitions,
 		public readonly AuditTrailMapperInterface $auditTrailMapper,
 	) {
-		$this->magicMapper    = $catalog->tables();
-		$this->registerMapper = $catalog->registers();
-		$this->schemaMapper   = $catalog->schemas();
+		$this->tables         = $objects->tables;
+		$this->reader         = $objects->reader;
+		$this->access         = $objects->access;
+		$this->registerMapper = $definitions->registerMapper;
+		$this->schemaMapper   = $definitions->schemaMapper;
 	}//end __construct()
 }//end class

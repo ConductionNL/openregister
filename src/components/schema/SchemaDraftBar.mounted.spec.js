@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -7,6 +7,7 @@
  *
  * @spec exclude Unit test of the client-side schema draft bar.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import SchemaDraftBar from './SchemaDraftBar.vue'
 import { schemaStore } from '../../store/store.js'
@@ -24,7 +25,8 @@ jest.mock('@nextcloud/vue', () => ({
 		name: 'NcButton',
 		props: ['disabled'],
 		emits: ['click'],
-		template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+		template:
+			'<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
 	},
 }))
 
@@ -72,14 +74,16 @@ describe('SchemaDraftBar mounted', () => {
 
 	it('asks before a breaking publish and publishes acknowledged on request', async () => {
 		schemaStore.publishSchemaDraft
-			.mockRejectedValueOnce({ response: { status: 409, data: { changes: [{ property: 'name' }] } } })
+			.mockRejectedValueOnce({
+				response: { status: 409, data: { changes: [{ property: 'name' }] } },
+			})
 			.mockResolvedValueOnce({})
 		const wrapper = mountBar()
 		await button(wrapper, 'Publish draft').trigger('click')
 		await flushPromises()
-		expect(wrapper.findAll('.schema-draft-bar__changes li').map((l) => l.text())).toEqual([
-			'changed name',
-		])
+		expect(
+			wrapper.findAll('.schema-draft-bar__changes li').map((l) => l.text()),
+		).toEqual(['changed name'])
 		await button(wrapper, 'Publish anyway').trigger('click')
 		await flushPromises()
 		expect(schemaStore.publishSchemaDraft.mock.calls).toEqual([
@@ -92,15 +96,22 @@ describe('SchemaDraftBar mounted', () => {
 	it('shows a refused acknowledged publish as an error', async () => {
 		schemaStore.publishSchemaDraft.mockRejectedValue({
 			message: 'm',
-			response: { status: 409, data: { changes: [], error: 'Still breaking' } },
+			response: {
+				status: 409,
+				data: { changes: [], error: 'Still breaking' },
+			},
 		})
 		const wrapper = mountBar()
 		await wrapper.vm.publish(true)
-		expect(wrapper.find('.schema-draft-bar__error').text()).toBe('Still breaking')
+		expect(wrapper.find('.schema-draft-bar__error').text()).toBe(
+			'Still breaking',
+		)
 	})
 
 	it('discards the draft, or shows why it could not', async () => {
-		schemaStore.discardSchemaDraft.mockResolvedValueOnce({}).mockRejectedValueOnce(new Error('Locked'))
+		schemaStore.discardSchemaDraft
+			.mockResolvedValueOnce({})
+			.mockRejectedValueOnce(new Error('Locked'))
 		const wrapper = mountBar()
 		await button(wrapper, 'Discard draft').trigger('click')
 		await flushPromises()
@@ -109,6 +120,8 @@ describe('SchemaDraftBar mounted', () => {
 		await button(wrapper, 'Discard draft').trigger('click')
 		await flushPromises()
 		expect(wrapper.find('.schema-draft-bar__error').text()).toBe('Locked')
-		expect(button(wrapper, 'Discard draft').attributes('disabled')).toBeUndefined()
+		expect(
+			button(wrapper, 'Discard draft').attributes('disabled'),
+		).toBeUndefined()
 	})
 })

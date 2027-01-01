@@ -15,6 +15,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler;
 use OCA\OpenRegister\Service\Object\SaveObjects\BulkRelationScanner;
 use OCA\OpenRegister\Service\Object\UtilityHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -22,11 +24,10 @@ use ReflectionMethod;
 /**
  * Pins the four predicates that recognise a UUID-shaped value (plain, without
  * dashes, or behind a word prefix), each with its own extra rules, on one table.
- *
- * @covers \OCA\OpenRegister\Service\Object\UtilityHandler
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler
- * @covers \OCA\OpenRegister\Service\Object\SaveObjects\BulkRelationScanner
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\UtilityHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkRelationScanner::class)]
 class UuidShapePredicatesTest extends TestCase {
 	private const UUID = '0f8fad5b-d9cb-469f-a165-70867728950e';
 
@@ -47,7 +48,7 @@ class UuidShapePredicatesTest extends TestCase {
 			'upper prefix'       => ['ID-' . self::UUID, true, true, true, true],
 			'digit prefix'       => ['a1-' . self::UUID, false, false, false, false],
 			'two prefixes'       => ['a-b-' . self::UUID, false, false, false, false],
-			'uuid newline'       => [self::UUID . "\n", true, true, true, true],
+			'uuid newline'       => [self::UUID . "\n", false, false, false, false],
 			'uuid short'         => [substr(self::UUID, 1), false, false, false, false],
 			'hex31'              => [substr($hex, 1), false, false, false, false],
 			'hex33'              => [$hex . 'a', false, false, false, false],
@@ -62,9 +63,7 @@ class UuidShapePredicatesTest extends TestCase {
 		];
 	}//end values()
 
-	/**
-	 * @dataProvider values
-	 */
+	#[DataProvider('values')]
 	public function testPredicates(string $value, bool $util, bool $looks, bool $ref, bool $trait): void {
 		$this->assertSame(
 			[$util, $looks, $ref, $trait],

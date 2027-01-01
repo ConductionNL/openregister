@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/platform-user-migrator/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
+ * @spec openspec/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\UserMigration;
 /**
  * Collects the outcome of each item an import met.
  *
- * @spec openspec/changes/platform-user-migrator/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
+ * @spec openspec/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
  */
 final class ImportReport {
 
@@ -50,7 +50,7 @@ final class ImportReport {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-user-migrator/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
+	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
 	 */
 	public function restored(string $what): void {
 		$this->restored[] = $what;
@@ -64,7 +64,7 @@ final class ImportReport {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-user-migrator/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
+	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
 	 */
 	public function skipped(string $what, string $reason): void {
 		$this->skipped[] = $what . ': ' . $reason;
@@ -75,7 +75,7 @@ final class ImportReport {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/platform-user-migrator/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
+	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
 	 */
 	public function notRestored(): array {
 		return $this->skipped;
@@ -86,7 +86,7 @@ final class ImportReport {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/platform-user-migrator/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
+	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
 	 */
 	public function lines(): array {
 		$lines = ['OpenRegister: restored ' . count($this->restored) . ', not restored ' . count($this->skipped) . '.'];

@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/history-schema-and-settings-edits-audited/design.md
+ * @spec openspec/specs/audit-trail-immutable/spec.md
  */
 
 declare(strict_types=1);
@@ -21,18 +21,22 @@ use OCA\OpenRegister\Service\Audit\EntityEditAuditor;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Audit\EntityEditAuditor
- * @uses   \OCA\OpenRegister\Service\Rbac\AuditRowWriter
- * @uses   \OCA\OpenRegister\Service\WriteCause
- * @uses   \OCA\OpenRegister\Db\AuditTrail
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Register
- */
+#[CoversClass(\OCA\OpenRegister\Service\Audit\EntityEditAuditor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AuditRowWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\PropertySourceConfigShape::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class EntityEditAuditorTest extends TestCase {
 
 	/**
@@ -43,7 +47,7 @@ final class EntityEditAuditorTest extends TestCase {
 	private array $written = [];
 
 	protected function tearDown(): void {
-		WriteCause::reset();
+		(new WriteCause())->reset();
 	}
 
 	/**
@@ -172,6 +176,30 @@ final class EntityEditAuditorTest extends TestCase {
 			$fields
 		);
 		$this->assertStringNotContainsString('-secret', (string)json_encode($fields));
+	}
+
+	/**
+	 * A replaced hook secret is recorded on the schema's row with neither value in it.
+	 *
+	 * The diff records the `hooks` list as one path (the scenario names the leaf
+	 * path `hooks.0.configuration.clientSecret`; that granularity is not built).
+	 *
+	 * @return void
+	 */
+	public function testARotatedHookSecretIsRecordedWithoutItsValue(): void {
+		$old = self::schema(['a' => ['type' => 'string']]);
+		$old->setHooks([['event' => 'creating', 'engine' => 'n8n', 'configuration' => ['url' => 'https://hooks.example', 'clientSecret' => 'old-hook-secret']]]);
+		$new = self::schema(['a' => ['type' => 'string']]);
+		$new->setHooks([['event' => 'creating', 'engine' => 'n8n', 'configuration' => ['url' => 'https://hooks.example', 'clientSecret' => 'new-hook-secret']]]);
+
+		$this->assertSame(1, $this->auditor()->recordUpdated($old, $new));
+
+		$fields = $this->onlyFields();
+		$this->assertSame(['hooks'], array_column($fields, 'path'));
+		$this->assertSame('********', $fields[0]['old'][0]['configuration']['clientSecret']);
+		$this->assertSame('********', $fields[0]['new'][0]['configuration']['clientSecret']);
+		$this->assertSame('https://hooks.example', $fields[0]['new'][0]['configuration']['url']);
+		$this->assertStringNotContainsString('hook-secret', (string)json_encode($this->written[0]->getChanged()));
 	}
 
 	public function testAFailingTrailReturnsZeroAndLogsAnError(): void {

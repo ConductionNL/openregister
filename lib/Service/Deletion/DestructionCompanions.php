@@ -24,9 +24,9 @@ namespace OCA\OpenRegister\Service\Deletion;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderLookupInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTimelineLinksInterface;
-use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notes\NoteCleanupInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectCalendarTasksInterface;
-use OCA\OpenRegister\Service\ObjectFilesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface;
 
 /**
  * The optional services that carry out the cascading part of a declared destruction scope.
@@ -37,7 +37,7 @@ final class DestructionCompanions {
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param ?NoteServiceInterface         $noteService     Notes on the object.
+	 * @param ?NoteCleanupInterface         $noteService     Notes on the object.
 	 * @param ?ObjectFilesInterface         $fileService     The object's files.
 	 * @param ?ObjectCalendarTasksInterface $taskService     CalDAV tasks linked to the object.
 	 * @param ?ObjectTimelineLinksInterface $relationCleanup The remaining timeline links.
@@ -45,11 +45,11 @@ final class DestructionCompanions {
 	 *                                                       service answers if it can look folders up.
 	 */
 	public function __construct(
-		public readonly ?NoteServiceInterface $noteService = null,
-		public readonly ?ObjectFilesInterface $fileService = null,
-		public readonly ?ObjectCalendarTasksInterface $taskService = null,
-		public readonly ?ObjectTimelineLinksInterface $relationCleanup = null,
-		private readonly ?ObjectFolderLookupInterface $objectFolders = null,
+		public readonly NoteCleanupInterface|null $noteService = null,
+		public readonly ObjectFilesInterface|null $fileService = null,
+		public readonly ObjectCalendarTasksInterface|null $taskService = null,
+		public readonly ObjectTimelineLinksInterface|null $relationCleanup = null,
+		private readonly ObjectFolderLookupInterface|null $objectFolders = null,
 	) {
 	}//end __construct()
 

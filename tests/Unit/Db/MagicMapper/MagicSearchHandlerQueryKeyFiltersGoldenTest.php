@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
+use OCA\OpenRegister\Db\MagicMapper\TmloFilterSql;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\UnknownMetadataFieldException;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
@@ -42,7 +43,7 @@ use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
 /**
- * Golden output of buildMetadataFilterConditionsSql(), buildTmloFilterConditionsSql()
+ * Golden output of buildMetadataFilterConditionsSql(), TmloFilterSql::conditions()
  * and extractRelationFieldFilters().
  */
 class MagicSearchHandlerQueryKeyFiltersGoldenTest extends TestCase {
@@ -58,13 +59,17 @@ class MagicSearchHandlerQueryKeyFiltersGoldenTest extends TestCase {
 		$db->method('getDatabasePlatform')->willReturn(new PostgreSQLPlatform());
 
 		return new MagicSearchHandler(
-			db: $db,
-			logger: $logger,
-			rbacHandler: $this->createMock(MagicRbacHandler::class),
-			organizationHandler: $this->createMock(MagicOrganizationHandler::class),
-			schemaTypeConverter: new SchemaTypeConverter(),
-			dateTimeNormalizer: new DateTimeNormalizer($logger),
-			relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: $logger,
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: new DateTimeNormalizer($logger)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			)
 		);
 	}//end handler()
 
@@ -180,14 +185,44 @@ class MagicSearchHandlerQueryKeyFiltersGoldenTest extends TestCase {
 	 */
 	#[DataProvider('tmloQueries')]
 	public function testTmloFilterConditionsMatchGolden(array $query, array $expected): void {
-		$conditions = (new ReflectionMethod(MagicSearchHandler::class, 'buildTmloFilterConditionsSql'))->invoke(
-			$this->handler(),
-			$query,
-			$this->connection()
-		);
+		$conditions = (new TmloFilterSql(connection: $this->connection(), isPostgres: true))->conditions(query: $query);
 
 		$this->assertSame($expected, $conditions);
 	}//end testTmloFilterConditionsMatchGolden()
+
+	/**
+	 * The `tmlo.` filters on MySQL and MariaDB, which have no ->> on jsonb (#9616).
+	 *
+	 * @return array<string, array{0: array, 1: list<string>}>
+	 */
+	public static function tmloMariaDbQueries(): array {
+		return [
+			'exact'          => [['tmlo.status' => 'actief'], ["JSON_UNQUOTE(JSON_EXTRACT(_tmlo, '$.\"status\"')) = 'actief'"]],
+			'quote in field' => [['tmlo.a"b' => 'x'], ["JSON_UNQUOTE(JSON_EXTRACT(_tmlo, '$.\"a\\\"b\"')) = 'x'"]],
+			'range'          => [
+				['tmlo.archiefactiedatum[from]' => 'a', 'tmlo.archiefactiedatum[to]' => 'b'],
+				[
+					"JSON_UNQUOTE(JSON_EXTRACT(_tmlo, '$.\"archiefactiedatum\"')) >= 'a'",
+					"JSON_UNQUOTE(JSON_EXTRACT(_tmlo, '$.\"archiefactiedatum\"')) <= 'b'",
+				],
+			],
+		];
+	}//end tmloMariaDbQueries()
+
+	/**
+	 * On MySQL and MariaDB the `tmlo.` conditions read the sub-field with JSON_EXTRACT.
+	 *
+	 * @param array        $query    The query.
+	 * @param list<string> $expected The conditions.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('tmloMariaDbQueries')]
+	public function testTmloFilterConditionsOnMariaDb(array $query, array $expected): void {
+		$conditions = (new TmloFilterSql(connection: $this->connection(), isPostgres: false))->conditions(query: $query);
+
+		$this->assertSame($expected, $conditions);
+	}//end testTmloFilterConditionsOnMariaDb()
 
 	/**
 	 * One case per branch of the `_relations.<field>` map.

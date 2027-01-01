@@ -24,21 +24,20 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\RetentionSettingsInterface;
 use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\ProcessesServiceBindings;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface;
 use OCA\OpenRegister\Service\Party\PartySchemaCatalogueInterface;
 use OCA\OpenRegister\Service\Party\PartyService;
 use OCA\OpenRegister\Service\Party\TrustedPartyReaderInterface;
-use OCA\OpenRegister\Service\Settings\ArchivalSettingsReaderInterface;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use OCA\OpenRegister\Service\Settings\RetentionSettingsReaderInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class A18InterfaceBindingsTest extends TestCase {
 
 	/**
@@ -49,13 +48,12 @@ final class A18InterfaceBindingsTest extends TestCase {
 	private const LIB = __DIR__ . '/../../../lib';
 
 	/**
-	 * Interface => the class ContractBindings binds it to.
+	 * Interface => the class ContractBindings or ProcessesServiceBindings binds it to.
 	 *
 	 * @var array<class-string, class-string>
 	 */
 	private const INTERFACES = [
 		ArchivalSettingsInterface::class => ObjectRetentionHandler::class,
-		ArchivalSettingsReaderInterface::class => ObjectRetentionHandler::class,
 		PartySchemaCatalogueInterface::class => PartyService::class,
 		RetentionSettingsReaderInterface::class => ObjectRetentionHandler::class,
 		RetentionSettingsInterface::class => ObjectRetentionHandler::class,
@@ -68,28 +66,19 @@ final class A18InterfaceBindingsTest extends TestCase {
 	 * The ObjectRetentionHandler callers kept here read or write more than the
 	 * archival and retention settings, are changed by open pull requests, or
 	 * resolve the handler from a container their tests key by the class. The
-	 * example-set installers resolve PartyService from the container the same
-	 * way. Either way each count stays at or below ten.
+	 * example-set installers read the unscoped object through the Kernel port
+	 * TrustedObjectReadInterface, so only the binding map names PartyService.
+	 * Either way each count stays at or below ten.
 	 *
 	 * @var array<class-string, list<string>>
 	 */
 	private const KEPT_CALLERS = [
 		ObjectRetentionHandler::class => [
-			'Service/Configuration/ConfigurationServiceRegistrar.php',
-			'Service/ContractBindings.php',
-			'Service/SettingsService.php',
+			'Service/Configuration/ConfigurationServiceFactories.php',
+			'Service/Settings/SettingsStoreHandlers.php',
 		],
 		PartyService::class => [
-			'Notifications/Service/ExampleSet/ExampleSetTimelineEntries.php',
-			'Service/ContractBindings.php',
-			'Service/ExampleSet/ExampleSetAppointments.php',
-			'Service/ExampleSet/ExampleSetAuditEntries.php',
-			'Service/ExampleSet/ExampleSetCasePlans.php',
-			'Service/ExampleSet/ExampleSetDeckCards.php',
-			'Service/ExampleSet/ExampleSetEmailLinks.php',
-			'Service/ExampleSet/ExampleSetGrants.php',
-			'Service/ExampleSet/ExampleSetParties.php',
-			'Service/ExampleSet/ExampleSetTalkConversations.php',
+			'Service/ProcessesServiceBindings.php',
 		],
 	];
 
@@ -122,7 +111,7 @@ final class A18InterfaceBindingsTest extends TestCase {
 	}//end classes()
 
 	/**
-	 * The class implements the interface, and ContractBindings binds it.
+	 * The class implements the interface, and its area's map binds it.
 	 *
 	 * @param class-string $contract The interface.
 	 *
@@ -133,8 +122,8 @@ final class A18InterfaceBindingsTest extends TestCase {
 		$class = self::INTERFACES[$contract];
 		$this->assertTrue(interface_exists($contract), $contract . ' exists');
 		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
-		$this->assertArrayHasKey($contract, ContractBindings::BINDINGS);
-		$this->assertSame($class, ContractBindings::BINDINGS[$contract]);
+		$this->assertArrayHasKey($contract, (ContractBindings::bindings() + ProcessesServiceBindings::BINDINGS));
+		$this->assertSame($class, (ContractBindings::bindings() + ProcessesServiceBindings::BINDINGS)[$contract]);
 	}//end testTheInterfaceIsImplementedAndBound()
 
 	/**

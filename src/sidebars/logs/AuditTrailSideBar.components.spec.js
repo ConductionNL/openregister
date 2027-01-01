@@ -1,4 +1,4 @@
-/**
+/*!
  * Every component the audit trail sidebar's template uses is registered, so
  * none of them silently renders as an unknown element (the delete action's
  * icon once did).
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { readFileSync } from 'fs'
 import { join } from 'path'
 import AuditTrailSideBar from './AuditTrailSideBar.vue'
@@ -61,7 +62,8 @@ describe('AuditTrailSideBar components', () => {
 		const source = readFileSync(join(__dirname, 'AuditTrailSideBar.vue'), 'utf8')
 		const registered = [
 			...(AuditTrailSideBar.mixins || []).flatMap((mixin) =>
-				Object.keys(mixin.components || {})),
+				Object.keys(mixin.components || {}),
+			),
 			...Object.keys(AuditTrailSideBar.components),
 		]
 		const missing = templateComponents(source).filter(

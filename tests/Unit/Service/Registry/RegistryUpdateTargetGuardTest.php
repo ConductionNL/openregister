@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Registry;
+namespace OCA\OpenRegister\Tests\Unit\Service\Registry;
 
 use OCA\OpenRegister\Db\RegistrySubscription;
 use OCA\OpenRegister\Db\Schema;
@@ -13,7 +13,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
+ * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
  */
 class RegistryUpdateTargetGuardTest extends TestCase {
 	private RegistryUpdateTargetGuard $guard;

@@ -18,12 +18,13 @@ use OCA\OpenRegister\Db\StoredEntity;
 use OCA\OpenRegister\Kernel\Contracts\RegisterInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
 use OCA\OpenRegister\Service\ExportService;
+use OCA\OpenRegister\Service\Export\ExportServiceAccess;
+use OCA\OpenRegister\Service\Export\ExportServiceReaders;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCP\IGroupManager;
-use OCP\IUserManager;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -41,6 +42,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Export\ExportServiceAccess::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Export\ExportServiceReaders::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Export\ExportServiceOutput::class)]
 class ExportServiceStoredRowTest extends TestCase {
 
 	/**
@@ -57,12 +61,17 @@ class ExportServiceStoredRowTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->service = new ExportService(
-			registerMapper: $this->createMock(originalClassName: RegisterMapper::class),
-			_userManager: $this->createMock(originalClassName: IUserManager::class),
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
-			objectService: $this->createMock(originalClassName: ObjectService::class),
-			cacheHandler: $this->createMock(originalClassName: CacheHandler::class),
-			propertyRbacHandler: $this->createMock(originalClassName: PropertyRbacHandler::class));
+			new ExportServiceReaders(
+				registerMapper: $this->createMock(RegisterMapper::class),
+				objectService: $this->createMock(ObjectService::class),
+				cacheHandler: $this->createMock(CacheHandler::class)
+			),
+			new ExportServiceAccess(
+				groupManager: $this->createMock(IGroupManager::class),
+				propertyRbacHandler: $this->createMock(PropertyRbacHandler::class),
+				reveal: (new \ReflectionClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class))->newInstanceWithoutConstructor()
+			)
+		);
 	}//end setUp()
 
 	/**
@@ -71,10 +80,10 @@ class ExportServiceStoredRowTest extends TestCase {
 	 * @return void
 	 */
 	public function testJsonExportRefusesAForeignSchema(): void {
-		$this->expectException(exception: InvalidArgumentException::class);
-		$this->expectExceptionMessage(message: 'Only a stored Schema row is accepted here.');
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Only a stored Schema row is accepted here.');
 
-		$this->service->exportToJson(request: new ObjectExportRequest(schema: $this->createMock(originalClassName: SchemaInterface::class)));
+		$this->service->exportToJson(request: new ObjectExportRequest(schema: $this->createMock(SchemaInterface::class)));
 	}//end testJsonExportRefusesAForeignSchema()
 
 	/**
@@ -83,11 +92,11 @@ class ExportServiceStoredRowTest extends TestCase {
 	 * @return void
 	 */
 	public function testJsonExportRefusesAForeignRegister(): void {
-		$this->expectException(exception: InvalidArgumentException::class);
-		$this->expectExceptionMessage(message: 'Only a stored Register row is accepted here.');
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Only a stored Register row is accepted here.');
 
 		$this->service->exportToJson(
-			request: new ObjectExportRequest(register: $this->createMock(originalClassName: RegisterInterface::class), schema: new Schema()),
+			request: new ObjectExportRequest(register: $this->createMock(RegisterInterface::class), schema: new Schema()),
 		);
 	}//end testJsonExportRefusesAForeignRegister()
 
@@ -97,11 +106,11 @@ class ExportServiceStoredRowTest extends TestCase {
 	 * @return void
 	 */
 	public function testTemplateSpreadsheetRefusesAForeignSchema(): void {
-		$this->expectException(exception: InvalidArgumentException::class);
-		$this->expectExceptionMessage(message: 'Only a stored Schema row is accepted here.');
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Only a stored Schema row is accepted here.');
 
 		$this->service->buildTemplateSpreadsheet(
-			request: new ObjectExportRequest(schema: $this->createMock(originalClassName: SchemaInterface::class)),
+			request: new ObjectExportRequest(schema: $this->createMock(SchemaInterface::class)),
 		);
 	}//end testTemplateSpreadsheetRefusesAForeignSchema()
 
@@ -111,11 +120,11 @@ class ExportServiceStoredRowTest extends TestCase {
 	 * @return void
 	 */
 	public function testTemplateCsvRefusesAForeignSchema(): void {
-		$this->expectException(exception: InvalidArgumentException::class);
-		$this->expectExceptionMessage(message: 'Only a stored Schema row is accepted here.');
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Only a stored Schema row is accepted here.');
 
 		$this->service->buildTemplateCsv(
-			request: new ObjectExportRequest(schema: $this->createMock(originalClassName: SchemaInterface::class)),
+			request: new ObjectExportRequest(schema: $this->createMock(SchemaInterface::class)),
 		);
 	}//end testTemplateCsvRefusesAForeignSchema()
 }//end class

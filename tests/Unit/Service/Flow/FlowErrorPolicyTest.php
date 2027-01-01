@@ -25,11 +25,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\FlowEngine;
 use OCA\OpenRegister\Service\Flow\FlowErrorPolicy;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowErrorPolicy
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowErrorPolicy::class)]
 class FlowErrorPolicyTest extends TestCase {
 
 	/**
@@ -41,18 +41,23 @@ class FlowErrorPolicyTest extends TestCase {
 			'stop' => [['onError' => 'stop'], 'stop', false],
 			'continue' => [['onError' => 'continue'], 'continue', true],
 			'dead letter' => [['onError' => 'dead_letter'], 'dead_letter', false],
+			'branch' => [['onError' => 'branch'], 'branch', false],
 			'a typo fails safe as stop' => [['onError' => 'carry-on-regardless'], 'stop', false],
 			'a non-string fails safe as stop' => [['onError' => ['continue']], 'stop', false],
 			'an unknown step is stop' => [null, 'stop', false],
 		];
 	}
 
-	/**
-	 * @dataProvider steps
-	 */
+	#[DataProvider('steps')]
 	public function testThePolicyOfAStep(?array $step, string $policy, bool $continues): void {
 		$this->assertSame($policy, FlowErrorPolicy::for($step));
 		$this->assertSame($continues, FlowErrorPolicy::continues($step));
+	}
+
+	public function testOnlyBranchBranches(): void {
+		$this->assertTrue(FlowErrorPolicy::branches(['onError' => 'branch']));
+		$this->assertFalse(FlowErrorPolicy::branches(['onError' => 'continue']));
+		$this->assertFalse(FlowErrorPolicy::branches(null));
 	}
 
 	public function testTheDeclaredPolicyKeepsATypoForTheLog(): void {

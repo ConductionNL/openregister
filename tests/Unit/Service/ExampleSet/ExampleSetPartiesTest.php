@@ -15,117 +15,140 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetParties
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineKinds
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstaller
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetRecord
- * @uses \OCA\OpenRegister\Db\ContactLink
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppConfig
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppointments
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetArchival
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAuditEntries
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetCasePlans
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChanges
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetCollectivesPages
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetDeckCards
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetEmailLinks
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetExportRuns
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFiles
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFlows
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetLock
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetNotes
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOrder
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPaths
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPeople
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPrerequisites
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetProof
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetReadStates
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRewriter
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkConversations
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTasks
- * @uses \OCA\OpenRegister\Notifications\Service\ExampleSet\ExampleSetTimelineEntries
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetUserPreferences
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetValues
- * @uses \OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetWatchers
- * @uses \OCA\OpenRegister\Service\WriteCause
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinks
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRuns
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetGrants
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetCastShape
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigShape
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentFile
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentShape
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetProofPlace
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Service\ExampleSet\CastOrganisationsRun
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountTerms
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountsInstall
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppAndHistoryRowKinds
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppRowKinds
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetCastOrganisations
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFields
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFollower
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeReadBack
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetCheckRun
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigStore
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFieldRules
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFillRun
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentCheck
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentRows
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentWrite
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetHistoryRowKinds
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallRequest
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallRun
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallerObjects
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallerSetup
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallerWriters
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetKeptObject
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetLinkRowKinds
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetNewAccount
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnRowKinds
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRun
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRecordPart
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverObjects
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverRows
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverSettings
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetResolveScope
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetResolvedObject
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRow
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRowInstall
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRowShape
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetVouchedAccounts
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetWorkRowKinds
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetWrittenValue
- * @uses \OCA\OpenRegister\Service\ExampleSet\FilledRow
- * @uses \OCA\OpenRegister\Service\ExampleSet\FragmentDeclarations
- * @uses \OCA\OpenRegister\Service\ExampleSet\FragmentOrdering
- * @uses \OCA\OpenRegister\Service\ExampleSet\FragmentPart
- * @uses \OCA\OpenRegister\Service\ExampleSet\KeptObjectRewrite
- * @uses \OCA\OpenRegister\Service\ExampleSet\ObjectCheck
- * @uses \OCA\OpenRegister\Service\ExampleSet\RecordLedger
- * @uses \OCA\OpenRegister\Service\ExampleSet\RewriteRun
- * @uses \OCA\OpenRegister\Service\ExampleSet\RewriteTally
- * @uses \OCA\OpenRegister\Service\ExampleSet\RewrittenObject
- * @uses \OCA\OpenRegister\Service\ExampleSet\RowInstallRun
- * @uses \OCA\OpenRegister\Service\ExampleSet\RowInstallStep
- * @uses \OCA\OpenRegister\Service\PersonLinkRef
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountsRemoval
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetMoment
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRecordedObject
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemovalRun
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRestorePart
- * @uses \OCA\OpenRegister\Service\Party\PartyHolding
- */
+use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetParties::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineKinds::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetInstaller::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRemoval::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ContactLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppConfig::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppointments::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetArchival::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAuditEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCasePlans::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChanges::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCollectivesPages::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDeckCards::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEmailLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetExportRuns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFiles::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnFilesAccount::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFlows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOrganisationCreator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetLock::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetNotes::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPaths::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPeople::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPrerequisites::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetProof::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetReadStates::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRewriter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkConversations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTasks::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\ExampleSet\ExampleSetTimelineEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetUserPreferences::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetValues::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetWatchers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinkMint::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRuns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetGrants::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCastShape::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigShape::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentFile::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetProofPlace::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\CastOrganisationsRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountsInstall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppAndHistoryRowKinds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppRowKinds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCastOrganisations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFields::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFollower::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeReadBack::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCheckRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFieldRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFillRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetHistoryRowKinds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallerObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallerSetup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallerWriters::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetKeptObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetLinkRowKinds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetNewAccount::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnRowKinds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRecordPart::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverSettings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetResolveScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetResolvedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowInstall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetVouchedAccounts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetWorkRowKinds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetWrittenValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\FilledRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\FragmentDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\FragmentOrdering::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\FragmentPart::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\KeptObjectRewrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ObjectCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\RecordLedger::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\RewriteRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\RewriteTally::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\RewrittenObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\RowInstallRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\RowInstallStep::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PersonLinkRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountsRemoval::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetMoment::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRecordedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemovalRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRestorePart::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyHolding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ExampleSetInstalledEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyLinkSeeds::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ContactLink\PartyLinkPresence::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeResolver::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineReads::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEntryCompleteness::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEventIcs::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetLetGo::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPeoplePlan::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRefusals::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowObject::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetSeedShape::class)]
 class ExampleSetPartiesTest extends ExampleSetTestCase {
 	/**
 	 * A case register and the cast.
@@ -168,28 +191,28 @@ class ExampleSetPartiesTest extends ExampleSetTestCase {
 		]);
 		$plan = $this->catalogue->gather(set: 'demo');
 
-		$this->assertSame(expected: [], actual: $this->installer->check(plan: $plan, today: $this->today())['refusals']);
-		$this->assertSame(expected: [], actual: $this->partyLinks, message: 'the check links no party');
+		$this->assertSame([], $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
+		$this->assertSame([], $this->partyLinks, 'the check links no party');
 
-		$report = $this->installer->install(plan: $plan, today: $this->today());
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
-		$this->assertSame(expected: ['alpha/gemachtigde' => 'created'], actual: $report['parties']);
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		$this->assertSame(['alpha/gemachtigde' => 'created'], $report['parties']);
 
 		$caseId = $this->store->ids(register: 'cases', schema: 'case')[0];
 		$link   = ($this->partyLinks[$caseId.' party-vanwijk gemachtigde'] ?? null);
-		$this->assertNotNull(actual: $link);
-		$this->assertSame(expected: 'alpha', actual: $link['linkedBy']);
-		$this->assertSame(expected: '2026-12-31', actual: $link['payload']['validUntil']);
-		$this->assertSame(expected: 7, actual: $link['registerId']);
-		$this->assertArrayNotHasKey(key: 'objectUuid', array: $link['payload']);
+		$this->assertNotNull($link);
+		$this->assertSame('alpha', $link['linkedBy']);
+		$this->assertSame('2026-12-31', $link['payload']['validUntil']);
+		$this->assertSame(7, $link['registerId']);
+		$this->assertArrayNotHasKey('objectUuid', $link['payload']);
 
-		$again = $this->installer->install(plan: $plan, today: $this->today());
-		$this->assertSame(expected: ['alpha/gemachtigde' => 'kept'], actual: $again['parties']);
+		$again = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertSame(['alpha/gemachtigde' => 'kept'], $again['parties']);
 
 		$removed = $this->remover->remove(set: 'demo');
-		$this->assertSame(expected: [], actual: $removed['failed']);
-		$this->assertSame(expected: 1, actual: $removed['removed']['parties']);
-		$this->assertSame(expected: [], actual: $this->partyLinks);
+		$this->assertSame([], $removed['failed']);
+		$this->assertSame(1, $removed['removed']['parties']);
+		$this->assertSame([], $this->partyLinks);
 	}//end testARepresentativeIsLinkedOnceAndUnlinkedOnRemove()
 
 	/**
@@ -203,10 +226,10 @@ class ExampleSetPartiesTest extends ExampleSetTestCase {
 	public function testARefreshWritesTheLinkAgainWhereItIs(): void {
 		$row = ['objectUuid' => '{{object:case-1.id}}', 'partyUuid' => 'party-vanwijk', 'role' => 'gemachtigde', 'note' => 'Awb 2:1'];
 		$this->caseWithParties(parties: [['key' => 'gemachtigde', 'data' => $row]]);
-		$this->installer->install(plan: $this->catalogue->gather(set: 'demo'), today: $this->today());
+		$this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 
 		$this->caseWithParties(parties: [['key' => 'gemachtigde', 'data' => ['note' => 'Machtiging tot 31 december'] + $row]]);
-		$report = $this->installer->install(plan: ($this->catalogue->gather(set: 'demo') + ['refresh' => true]), today: $this->today());
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: ($this->catalogue->gather(set: 'demo') + ['refresh' => true]), today: $this->today()));
 
 		$this->assertTrue($report['ok'], (string) json_encode($report));
 		$this->assertSame('refreshed', $report['parties']['alpha/gemachtigde']);
@@ -224,10 +247,10 @@ class ExampleSetPartiesTest extends ExampleSetTestCase {
 		$this->caseWithParties(
 			parties: [['key' => 'p', 'data' => ['objectUuid' => '{{object:case-1.id}}', 'partyUuid' => 'not-a-party', 'role' => 'melder']]]
 		);
-		$report = $this->installer->install(plan: $this->catalogue->gather(set: 'demo'), today: $this->today());
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 
-		$this->assertSame(expected: [], actual: $this->partyLinks);
-		$this->assertStringContainsString(needle: 'is not a party', haystack: implode("\n", $report['dropped']));
+		$this->assertSame([], $this->partyLinks);
+		$this->assertStringContainsString('is not a party', implode("\n", $report['dropped']));
 	}//end testALinkThePartyModelRefusesIsDropped()
 
 	/**
@@ -237,18 +260,17 @@ class ExampleSetPartiesTest extends ExampleSetTestCase {
 	 * @param string               $reason A part of the refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusedParties
 	 */
+	#[DataProvider('refusedParties')]
 	public function testACheckRefusesAFaultyLinkAndLinksNothing(array $data, string $reason): void {
 		$this->caseWithParties(parties: [['key' => 'bad', 'data' => $data]]);
 
-		$refusals = $this->installer->check(plan: $this->catalogue->gather(set: 'demo'), today: $this->today())['refusals'];
+		$refusals = $this->installer->check(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()))['refusals'];
 
-		$this->assertCount(expectedCount: 1, haystack: $refusals);
-		$this->assertStringContainsString(needle: 'party "bad"', haystack: $refusals[0]);
-		$this->assertStringContainsString(needle: $reason, haystack: $refusals[0]);
-		$this->assertSame(expected: [], actual: $this->partyLinks);
+		$this->assertCount(1, $refusals);
+		$this->assertStringContainsString('party "bad"', $refusals[0]);
+		$this->assertStringContainsString($reason, $refusals[0]);
+		$this->assertSame([], $this->partyLinks);
 	}//end testACheckRefusesAFaultyLinkAndLinksNothing()
 
 	/**

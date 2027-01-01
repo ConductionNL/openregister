@@ -18,7 +18,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\MagicMapper;
 
-use OCA\OpenRegister\Service\ConditionMatcher;
+use OCA\OpenRegister\Service\ConditionMatcherInterface;
+use OCA\OpenRegister\Service\Rbac\NestedMatchPath;
 use OCA\OpenRegister\Service\Rbac\RuleColumns;
 
 /**
@@ -69,11 +70,11 @@ final class RbacMatchSql {
 	/**
 	 * Constructor.
 	 *
-	 * @param ConditionMatcher $matcher The matcher that resolves dynamic values and knows the metadata.
+	 * @param ConditionMatcherInterface $matcher The matcher that resolves dynamic values and knows the metadata.
 	 * @param RbacSqlDialect   $dialect The dialect values and columns are quoted in.
 	 */
 	public function __construct(
-		public readonly ConditionMatcher $matcher,
+		public readonly ConditionMatcherInterface $matcher,
 		public readonly RbacSqlDialect $dialect,
 	) {
 	}//end __construct()
@@ -101,12 +102,15 @@ final class RbacMatchSql {
 	/**
 	 * Whether a resolved match value is compared for equality.
 	 *
+	 * Delegates to {@see RbacMatchValue::isEquality()}.
+	 *
 	 * @param mixed $value The resolved value.
 	 *
 	 * @return bool True for a string, a number or a boolean.
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function isEqualityValue(mixed $value): bool {
-		return is_string($value) === true || is_numeric($value) === true || is_bool($value) === true;
+		return RbacMatchValue::isEquality(value: $value);
 	}//end isEqualityValue()
 
 	/**
@@ -171,6 +175,25 @@ final class RbacMatchSql {
 	}//end contains()
 
 	/**
+	 * Compile a condition on a nested key such as `permissions.viewers` (openregister#1472).
+	 *
+	 * @param string $columnPrefix A table alias with its dot, or ''.
+	 * @param string $key          The nested `match` key.
+	 * @param mixed  $value        The condition as written in the rule.
+	 *
+	 * @return string The predicate; the impossible one for anything unsupported.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md
+	 */
+	public function nestedCondition(string $columnPrefix, string $key, mixed $value): string {
+		return (new RbacNestedPathSql(matcher: $this->matcher, dialect: $this->dialect))->condition(
+			columnPrefix: $columnPrefix,
+			key: $key,
+			value: $value
+		);
+	}//end nestedCondition()
+
+	/**
 	 * Log that a scalar comparison was given an array operand.
 	 *
 	 * @param string $operator The operator.
@@ -199,6 +222,11 @@ final class RbacMatchSql {
 	private function propertyConditions(array $block, string $columnPrefix): array {
 		$conditions = [];
 		foreach ($block as $property => $value) {
+			if (NestedMatchPath::isNested(key: (string)$property) === true) {
+				$conditions[] = $this->nestedCondition(columnPrefix: $columnPrefix, key: (string)$property, value: $value);
+				continue;
+			}
+
 			$column = $columnPrefix . $this->dialect->quotedColumn(columnName: (new RuleColumns())->columnOf(key: $property));
 			$conditions[] = $this->valueCondition(column: $column, value: $value);
 		}
@@ -425,6 +453,13 @@ final class RbacMatchSql {
 
 		if ($this->dialect->isPostgres() === true) {
 			return "COALESCE({$column}, '[]')::jsonb @> to_jsonb({$quoted}::text)";
+		}
+
+		if ($this->dialect->isSqlite() === true) {
+			// SQLite has no JSON_CONTAINS; json_each walks the array. Only a string
+			// element matches, as JSON_QUOTE makes the MySQL form compare strings.
+			return "EXISTS (SELECT 1 FROM json_each(COALESCE({$column}, '[]')) AS contained"
+				." WHERE contained.type = 'text' AND contained.value = {$quoted})";
 		}
 
 		return "JSON_CONTAINS(COALESCE({$column}, '[]'), JSON_QUOTE({$quoted}))";

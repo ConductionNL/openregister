@@ -26,7 +26,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
+ * @spec openspec/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
  */
 
 declare(strict_types=1);
@@ -37,14 +37,13 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\Core\RunnableActionsInterface;
-use OCA\OpenRegister\Service\Flow\FlowNextHint;
-use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
+use OCA\OpenRegister\Service\Lifecycle\TransitionEngineInterface;
 use OCP\IL10N;
 
 /**
  * Lists the actions on one object, and the actions offered on a selection.
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
+ * @spec openspec/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
  */
 class ObjectActionList implements ObjectActionListInterface, RunnableActionsInterface {
 
@@ -53,13 +52,13 @@ class ObjectActionList implements ObjectActionListInterface, RunnableActionsInte
 	 *
 	 * @param ObjectActionCatalogue $catalogue   The declared actions and their inputs.
 	 * @param ObjectActionGate      $gate        The right and the precondition.
-	 * @param TransitionEngine      $transitions The lifecycle's available moves.
+	 * @param TransitionEngineInterface      $transitions The lifecycle's available moves.
 	 * @param IL10N                 $l10n        Reasons.
 	 */
 	public function __construct(
 		private readonly ObjectActionCatalogue $catalogue,
 		private readonly ObjectActionGate $gate,
-		private readonly TransitionEngine $transitions,
+		private readonly TransitionEngineInterface $transitions,
 		private readonly IL10N $l10n,
 	) {
 	}//end __construct()
@@ -74,8 +73,9 @@ class ObjectActionList implements ObjectActionListInterface, RunnableActionsInte
 	 *
 	 * @throws NotAuthorizedException When the caller may not read the object.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
+	 * @spec openspec/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
 	 */
+	#[\Override]
 	public function forObject(ObjectEntity $object, Schema $schema): array {
 		if ($this->gate->holds(check: new RightCheck(schema: $schema, right: 'read', object: $object)) === false) {
 			throw new NotAuthorizedException(message: 'You do not have permission to read this object.');
@@ -149,6 +149,7 @@ class ObjectActionList implements ObjectActionListInterface, RunnableActionsInte
 	 *
 	 * @spec openspec/specs/declared-actions/spec.md
 	 */
+	#[\Override]
 	public function canRun(ObjectEntity $object, Schema $schema): array {
 		$can = [];
 		$run = new ActionListingRun(object: $object, schema: $schema, available: []);
@@ -205,8 +206,9 @@ class ObjectActionList implements ObjectActionListInterface, RunnableActionsInte
 	 *
 	 * @return list<array<string, mixed>> The entries.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+	 * @spec openspec/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
 	 */
+	#[\Override]
 	public function forSelection(Schema $schema, int|string|null $register): array {
 		$entries = [];
 		foreach ($this->catalogue->definitions->forSchema(schema: $schema, register: $register) as $definition) {
@@ -216,13 +218,30 @@ class ObjectActionList implements ObjectActionListInterface, RunnableActionsInte
 				continue;
 			}
 
-			$entry = $this->shape(definition: $definition);
+			$entry = $definition->listing();
 			$entry['available'] = true;
 			$entries[] = $entry;
 		}
 
 		return $entries;
 	}//end forSelection()
+
+	/**
+	 * Whether the caller may read the schema whose selection actions are asked for.
+	 *
+	 * Asked at schema level with RBAC on, as the object list asks it: a caller
+	 * who may not read the schema's objects does not learn what it declares (#4926).
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return bool True when the caller may read it.
+	 *
+	 * @spec openspec/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+	 */
+	#[\Override]
+	public function maySeeSelection(Schema $schema): bool {
+		return $this->gate->holds(check: new RightCheck(schema: $schema, right: 'read', object: null));
+	}//end maySeeSelection()
 
 	/**
 	 * The entry of a declared action on one object.
@@ -233,7 +252,7 @@ class ObjectActionList implements ObjectActionListInterface, RunnableActionsInte
 	 * @return array<string, mixed> The entry.
 	 */
 	private function declaredEntry(ActionListingRun $run, ObjectActionDefinition $definition): array {
-		$entry  = $this->shape(definition: $definition);
+		$entry  = $definition->listing();
 		$move   = $this->moveOf(definition: $definition, available: $run->available);
 		$reason = $this->unavailableReason(run: $run, definition: $definition);
 		$entry['available'] = ($reason === null);
@@ -284,53 +303,12 @@ class ObjectActionList implements ObjectActionListInterface, RunnableActionsInte
 	 * @return array<string, mixed> The entry.
 	 */
 	private function transitionEntry(array $move): array {
-		$entry = $this->moveFields(move: $move) + ['confirm' => null, 'mode' => 'sync', 'next' => FlowNextHint::STAY];
+		$inputs = $this->catalogue->inputs->fromTransitionInputs(inputs: (array)($move['inputs'] ?? []));
+		$entry  = ObjectActionDefinition::moveListing(move: $move, inputs: $inputs);
 		if ($entry['available'] === false) {
 			$entry['reason'] = $this->l10n->t('This step is blocked by a condition on the object.');
 		}
 
 		return $entry;
 	}//end transitionEntry()
-
-	/**
-	 * What a lifecycle move says of itself, in entry order up to its inputs.
-	 *
-	 * @param array<string, mixed> $move The transition from availableActions().
-	 *
-	 * @return array<string, mixed> The fields.
-	 */
-	private function moveFields(array $move): array {
-		return [
-			'key' => (string)$move['action'],
-			'kind' => ObjectActionDefinition::KIND_TRANSITION,
-			'label' => (string)($move['label'] ?? $move['action']),
-			'description' => ($move['description'] ?? null),
-			'icon' => null,
-			'surfaces' => ObjectActionDefinition::DEFAULT_SURFACES,
-			'available' => (($move['blocked'] ?? false) !== true),
-			'inputs' => $this->catalogue->inputs->fromTransitionInputs(inputs: (array)($move['inputs'] ?? [])),
-		];
-	}//end moveFields()
-
-	/**
-	 * The fields every declared-action entry carries.
-	 *
-	 * @param ObjectActionDefinition $definition The action.
-	 *
-	 * @return array<string, mixed> The entry, without availability.
-	 */
-	private function shape(ObjectActionDefinition $definition): array {
-		return [
-			'key' => $definition->key,
-			'kind' => $definition->kind,
-			'label' => $definition->label,
-			'description' => $definition->description,
-			'icon' => $definition->icon,
-			'surfaces' => $definition->surfaces,
-			'inputs' => $definition->inputs,
-			'confirm' => $definition->confirm,
-			'mode' => $definition->mode,
-			'next' => ($definition->next ?? FlowNextHint::STAY),
-		];
-	}//end shape()
 }//end class

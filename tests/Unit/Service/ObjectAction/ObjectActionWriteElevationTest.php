@@ -81,6 +81,6 @@ final class ObjectActionWriteElevationTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePermissionRulesHaveNoElevationByDefault(): void {
-		self::assertNull((new PermissionRuleServices(conditionMatcher: $this->createMock(ConditionMatcher::class)))->writeElevation);
+		self::assertNull((new PermissionRuleServices(conditionMatcher: $this->createMock(ConditionMatcher::class)))->scopes->writeElevation);
 	}//end testThePermissionRulesHaveNoElevationByDefault()
 }//end class

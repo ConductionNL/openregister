@@ -1,12 +1,13 @@
-/**
+/*!
  * The export dialog offers the open formats and names a download after the
  * format chosen when the server gives no file name
  * (export-open-formats-and-public-download, task 3.1).
  *
- * @spec openspec/changes/export-open-formats-and-public-download/tasks.md#3.1
+ * @spec openspec/specs/data-import-export/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import ExportRegister, { exportExtension } from './ExportRegister.vue'
 
 jest.mock('@nextcloud/axios', () => jest.fn())
@@ -30,11 +31,14 @@ jest.mock('vue-material-design-icons/Export.vue', () => ({}))
  */
 function fileName(format, headers = {}) {
 	const ctx = { ...ExportRegister.data.call({}), exportFormat: format }
-	return ExportRegister.methods.exportFileName.call(ctx, { headers }, ['burgerzaken', 'persoon'])
+	return ExportRegister.methods.exportFileName.call(ctx, { headers }, [
+		'burgerzaken',
+		'persoon',
+	])
 }
 
 describe('ExportRegister formats', () => {
-	it('offers CSV, TSV, JSON, XML and Excel, each by its own name', () => {
+	it('offers CSV, TSV, JSON, XML, PDF and Excel, each by its own name', () => {
 		const formats = ExportRegister.data.call({}).exportFormats
 
 		expect(formats).toEqual([
@@ -43,6 +47,7 @@ describe('ExportRegister formats', () => {
 			{ label: 'TSV', value: 'tsv' },
 			{ label: 'JSON', value: 'json' },
 			{ label: 'XML', value: 'xml' },
+			{ label: 'PDF', value: 'pdf' },
 		])
 	})
 
@@ -57,7 +62,11 @@ describe('ExportRegister formats', () => {
 	})
 
 	it('keeps the file name the server gives', () => {
-		expect(fileName('xml', { 'content-disposition': 'attachment; filename="persoon-2026.xml"' })).toBe('persoon-2026.xml')
+		expect(
+			fileName('xml', {
+				'content-disposition': 'attachment; filename="persoon-2026.xml"',
+			}),
+		).toBe('persoon-2026.xml')
 	})
 
 	it('uses Excel for a format it does not know, as the server does', () => {

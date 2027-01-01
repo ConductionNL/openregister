@@ -28,17 +28,13 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-4-2
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-retentionevaluator-computes-effectiveretention-matchedrule-expiresat
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Archival;
 
-use DateInterval;
-use DateTimeImmutable;
-use DateTimeInterface;
-use Exception;
 use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -50,9 +46,22 @@ use Psr\Log\NullLogger;
  * Stateless apart from the injected logger; safe to instantiate per-call
  * in hot paths if needed (the cron re-uses one instance per run).
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-4
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-retentionevaluator-computes-effectiveretention-matchedrule-expiresat
  */
 final class RetentionEvaluator implements RetentionEvaluatorInterface {
+
+	/**
+	 * Where a retention term starts counting (`retention.countFrom`, #3552 item 3).
+	 *
+	 * `created` counts from the row's creation moment (the default, as before).
+	 * The period ends count from the first moment after the period the row was
+	 * created in: a Dutch selectielijst term runs from 1 January following the
+	 * year of afhandeling, which `yearEnd` expresses.
+	 *
+	 * @var list<string>
+	 */
+	public const COUNT_FROM = ['created', 'monthEnd', 'quarterEnd', 'yearEnd'];
+
 
 	/**
 	 * Condition DSL evaluator used to match rules against a row.
@@ -69,6 +78,13 @@ final class RetentionEvaluator implements RetentionEvaluatorInterface {
 	private LoggerInterface $logger;
 
 	/**
+	 * Date arithmetic: where a term starts counting, when it ends, and a stored expiry date.
+	 *
+	 * @var RetentionClock
+	 */
+	private RetentionClock $clock;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param RetentionConditionEvaluator|null $conditionEvaluator Condition DSL evaluator (defaults to a fresh instance).
@@ -80,26 +96,27 @@ final class RetentionEvaluator implements RetentionEvaluatorInterface {
 	) {
 		$this->conditionEvaluator = ($conditionEvaluator ?? new RetentionConditionEvaluator());
 		$this->logger = ($logger ?? new NullLogger());
+		$this->clock  = new RetentionClock();
 
 	}//end __construct()
 
 	/**
 	 * Compute the effective retention for a row.
 	 *
-	 * @param array<string, mixed> $annotation Full `x-openregister-archival` block from the schema's configuration.
-	 * @param array<string, mixed> $row Row data keyed by field name (output of the row's hydration).
-	 * @param DateTimeInterface $createdAt The row's `_created` timestamp.
+	 * @param AnnotatedRow $subject The archival annotation, the row it is evaluated against and when the row was created.
 	 *
 	 * @return array{
 	 *     effectiveRetention: string,
 	 *     matchedRule: int|null,
-	 *     expiresAt: string,
+	 *     expiresAt: string|null,
 	 *     aggregationLevel?: string,
 	 *     useRestriction?: array{type: string, description?: string},
 	 *     temporalCoverage?: array{type: string, start: string, end?: string},
 	 *     parties?: list<array{role: string, name: string, id?: string}>
 	 * } Effective retention duration (ISO-8601), matched rule index (or null
-	 *   when fallback to default), absolute expiry as ATOM-formatted string,
+	 *   when fallback to default), absolute expiry as ATOM-formatted string
+	 *   (null when `retention.dateProperty` names a property the row leaves
+	 *   empty: not due),
 	 *   and the archival facts the schema declares, each present only when it
 	 *   is established for THIS row.
 	 *
@@ -107,10 +124,11 @@ final class RetentionEvaluator implements RetentionEvaluatorInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
 	 *
-	 * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-4
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-retentionevaluator-computes-effectiveretention-matchedrule-expiresat
 	 */
-	public function evaluate(array $annotation, array $row, DateTimeInterface $createdAt): array {
-		return $this->evaluated(subject: new AnnotatedRow(annotation: $annotation, row: $row, createdAt: $createdAt));
+	#[\Override]
+	public function evaluate(AnnotatedRow $subject): array {
+		return $this->evaluated(subject: $subject);
 	}//end evaluate()
 
 	/**
@@ -125,20 +143,35 @@ final class RetentionEvaluator implements RetentionEvaluatorInterface {
 	private function evaluated(AnnotatedRow $subject): array {
 		[$annotation, $row, $createdAt] = [$subject->annotation, $subject->row, $subject->createdAt];
 		$retention = $this->retentionBlock(annotation: $annotation);
-		$matched = $this->firstMatchingRule(rules: ($retention['rules'] ?? []), row: $row);
+		[$matchedRule, $effectiveDur] = $this->ruleAndDuration(retention: $retention, row: $row);
 
-		$matchedRule = null;
-		$effectiveDur = $retention['default'];
-		if ($matched !== null) {
-			$matchedRule = $matched['index'];
-			$effectiveDur = $matched['retention'];
+		$start     = $this->clock->countStart(from: $createdAt, countFrom: ($retention['countFrom'] ?? 'created'));
+		$expiresAt = $this->clock->expiresAt(start: $start, duration: $effectiveDur);
+		if (array_key_exists('dateProperty', $retention) === true) {
+			$expiresAt = $this->clock->declaredExpiry(property: $retention['dateProperty'], row: $row);
 		}
 
-		$expiresAt = $this->addDuration(createdAt: $createdAt, duration: $effectiveDur)->format(DateTimeInterface::ATOM);
 		$evaluation = ['effectiveRetention' => $effectiveDur, 'matchedRule' => $matchedRule, 'expiresAt' => $expiresAt];
 
 		return array_merge($evaluation, $this->declaredFacts(annotation: $annotation, row: $row));
 	}//end evaluated()
+
+	/**
+	 * The first rule that matches the row and the retention it sets, or no rule and the default.
+	 *
+	 * @param array<string, mixed> $retention The annotation's retention block.
+	 * @param array<string, mixed> $row       Row data keyed by field name.
+	 *
+	 * @return array{0: int|null, 1: mixed} The matched rule's index and the effective retention.
+	 */
+	private function ruleAndDuration(array $retention, array $row): array {
+		$matched = $this->firstMatchingRule(rules: ($retention['rules'] ?? []), row: $row);
+		if ($matched === null) {
+			return [null, $retention['default']];
+		}
+
+		return [$matched['index'], $matched['retention']];
+	}//end ruleAndDuration()
 
 	/**
 	 * The annotation's retention block, refused when it has no usable default.
@@ -182,13 +215,27 @@ final class RetentionEvaluator implements RetentionEvaluatorInterface {
 
 		foreach ($rules as $index => $rule) {
 			$usable = $this->usableRule(index: $index, rule: $rule);
-			if ($usable !== null && $this->conditionMatches(rule: $usable, row: $row) === true) {
+			if ($this->usableAndMatching(rule: $usable, row: $row) === true) {
 				return ['index' => (int)$index, 'retention' => $usable->retention];
 			}
 		}
 
 		return null;
 	}//end firstMatchingRule()
+
+	/**
+	 * Whether a rule is usable and its condition matches the row.
+	 *
+	 * @param IndexedRule|null     $rule The rule, null when it is unusable.
+	 * @param array<string, mixed> $row  Row data keyed by field name.
+	 *
+	 * @return bool
+	 *
+	 * @phpstan-assert-if-true IndexedRule $rule
+	 */
+	private function usableAndMatching(?IndexedRule $rule, array $row): bool {
+		return ($rule !== null && $this->conditionMatches(rule: $rule, row: $row) === true);
+	}//end usableAndMatching()
 
 	/**
 	 * A rule with a string condition and a string retention, or null.
@@ -267,7 +314,7 @@ final class RetentionEvaluator implements RetentionEvaluatorInterface {
 	 * @return array<string, mixed> The established facts, keyed in the abstract English vocabulary.
 	 *
 	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-a-schema-may-declare-the-archival-facts-mdto-asks-for
-	 * @spec openspec/changes/archival-conformance/tasks.md#task-1.3
+	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-mdto-export-carries-the-parties-and-the-containment-between-records
 	 */
 	private function declaredFacts(array $annotation, array $row): array {
 		$level = ($annotation['aggregationLevel'] ?? null);
@@ -373,31 +420,4 @@ final class RetentionEvaluator implements RetentionEvaluatorInterface {
 
 		return $matches[1];
 	}//end rowDate()
-
-	/**
-	 * Add an ISO-8601 duration to a datetime, returning a new immutable instance.
-	 *
-	 * @param DateTimeInterface $createdAt Source instant (typically the row's `_created`).
-	 * @param string $duration ISO-8601 duration string.
-	 *
-	 * @return DateTimeImmutable
-	 *
-	 * @throws InvalidArgumentException When the duration cannot be parsed.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess)
-	 */
-	private function addDuration(DateTimeInterface $createdAt, string $duration): DateTimeImmutable {
-		try {
-			$interval = new DateInterval($duration);
-		} catch (Exception $error) {
-			throw new InvalidArgumentException(
-				sprintf('RetentionEvaluator: cannot parse duration "%s": %s', $duration, $error->getMessage())
-			);
-		}
-
-		// Convert any DateTimeInterface to DateTimeImmutable for `->add()`.
-		$immutable = DateTimeImmutable::createFromInterface($createdAt);
-
-		return $immutable->add($interval);
-	}//end addDuration()
 }//end class

@@ -28,20 +28,21 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Credential;
+namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Credential\OAuth2TokenSet;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Service\Credential\TokenResponseOptions;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\OAuth2TokenSet
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2Issuance
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2Tokens
- * @uses \OCA\OpenRegister\Service\Credential\TokenResponseOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenSet::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2Issuance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2Tokens::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\TokenResponseOptions::class)]
 class OAuth2TokenSetTest extends TestCase {
 	public function testRoundTripsThroughTheStoredDocument(): void {
 		$set = OAuth2TokenSet::fromResponse(response: [
@@ -50,7 +51,7 @@ class OAuth2TokenSetTest extends TestCase {
 				'expires_in' => 3600,
 				'token_type' => 'Bearer',
 				'scope' => 'read:accounts write:statuses',
-			], options: new TokenResponseOptions(now: new DateTimeImmutable('2026-09-04T12:00:00+00:00')))->withAccount(id: '42', handle: '@example@mastodon.example', displayName: 'Example');
+			], options: new TokenResponseOptions(now: new DateTimeImmutable('2026-09-04T12:00:00+00:00')))->withAccountOf(account: ['id' => '42', 'handle' => '@example@mastodon.example', 'displayName' => 'Example']);
 
 		$decoded = OAuth2TokenSet::fromStoredJson(stored: $set->toStoredJson());
 
@@ -68,6 +69,18 @@ class OAuth2TokenSetTest extends TestCase {
 
 		$this->assertSame('NEW_ACCESS', $rotated->getAccessToken());
 		$this->assertSame('KEEP_THIS_REFRESH', $rotated->getRefreshToken());
+	}
+
+	public function testScopesFallBackToTheRequestedOnesBeforeThePreviousSet(): void {
+		$previous = OAuth2TokenSet::fromResponse(response: ['access_token' => 'OLD_ACCESS', 'scope' => 'old']);
+
+		$requested = OAuth2TokenSet::fromResponse(response: ['access_token' => 'NEW_ACCESS'], options: new TokenResponseOptions(requestedScopes: ['r' => 'asked'], previous: $previous));
+		$kept      = OAuth2TokenSet::fromResponse(response: ['access_token' => 'NEW_ACCESS'], options: new TokenResponseOptions(previous: $previous));
+		$none      = OAuth2TokenSet::fromResponse(response: ['access_token' => 'NEW_ACCESS']);
+
+		$this->assertSame(['asked'], $requested->getScopes());
+		$this->assertSame(['old'], $kept->getScopes());
+		$this->assertSame([], $none->getScopes());
 	}
 
 	public function testARotationThatIssuesANewRefreshTokenUsesIt(): void {
@@ -112,6 +125,18 @@ class OAuth2TokenSetTest extends TestCase {
 	public function testATokenResponseWithoutAnAccessTokenIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 		OAuth2TokenSet::fromResponse(response: ['refresh_token' => 'REFRESH_TOKEN_HERE']);
+	}
+
+	public function testAScopeStringThatCannotBeSplitYieldsNoScopes(): void {
+		FunctionShadow::override('preg_split', static fn (array $args, callable $real): mixed => false);
+		try {
+			$set = OAuth2TokenSet::fromResponse(response: ['access_token' => 'ACCESS_TOKEN_HERE', 'scope' => 'read write']);
+		} finally {
+			FunctionShadow::reset();
+		}
+
+		$this->assertSame([], $set->getScopes());
+		$this->assertSame('ACCESS_TOKEN_HERE', $set->getAccessToken());
 	}
 
 	public function testCommaSeparatedScopesAreAcceptedBecauseMetaSpellsThemThatWay(): void {

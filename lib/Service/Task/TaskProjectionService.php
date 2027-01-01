@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-delivery-failure-never-fails-the-task
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-delivery-failure-never-fails-the-task
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Task;
 
 use OCA\OpenRegister\Db\Task;
-use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Db\TaskMapperInterface;
 use OCA\OpenRegister\Db\TaskProjectionState;
 use OCA\OpenRegister\Event\TaskTransitionedEvent;
 use Psr\Log\LoggerInterface;
@@ -39,7 +39,7 @@ use Throwable;
 /**
  * Failure-isolated fan-out to the projection surfaces.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-delivery-failure-never-fails-the-task
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-delivery-failure-never-fails-the-task
  */
 class TaskProjectionService implements TaskProjectionServiceInterface {
 
@@ -47,12 +47,12 @@ class TaskProjectionService implements TaskProjectionServiceInterface {
 	 * Constructor.
 	 *
 	 * @param TaskCalendarProjector $calendar The CalDAV projection writer.
-	 * @param TaskMapper $tasks Resolves a task by uuid for reconciliation.
+	 * @param TaskMapperInterface $tasks Resolves a task by uuid for reconciliation.
 	 * @param LoggerInterface $logger Names failed tasks and surfaces.
 	 */
 	public function __construct(
 		private readonly TaskCalendarProjector $calendar,
-		private readonly TaskMapper $tasks,
+		private readonly TaskMapperInterface $tasks,
 		private readonly LoggerInterface $logger,
 	) {
 
@@ -65,8 +65,9 @@ class TaskProjectionService implements TaskProjectionServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-delivery-failure-never-fails-the-task
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-delivery-failure-never-fails-the-task
 	 */
+	#[\Override]
 	public function afterTransition(TaskTransitionedEvent $event): void {
 		$task = $event->getTask();
 		try {
@@ -83,8 +84,9 @@ class TaskProjectionService implements TaskProjectionServiceInterface {
 	 *
 	 * @return bool True when reconciled; false when the task is unknown or the surface failed.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-truth-flows-one-way-and-the-one-path-back-is-a-gate
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-truth-flows-one-way-and-the-one-path-back-is-a-gate
 	 */
+	#[\Override]
 	public function reconcile(string $taskUuid): bool {
 		try {
 			$task = $this->tasks->findByUuid(uuid: $taskUuid);
@@ -107,8 +109,9 @@ class TaskProjectionService implements TaskProjectionServiceInterface {
 	 *
 	 * @return bool True when reconciled; false when the surface failed.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-truth-flows-one-way-and-the-one-path-back-is-a-gate
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-truth-flows-one-way-and-the-one-path-back-is-a-gate
 	 */
+	#[\Override]
 	public function reconcileTask(Task $task): bool {
 		try {
 			$this->calendar->reconcile(task: $task);
@@ -129,7 +132,7 @@ class TaskProjectionService implements TaskProjectionServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-delivery-failure-never-fails-the-task
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-delivery-failure-never-fails-the-task
 	 */
 	private function logFailure(Task $task, Throwable $failure): void {
 		$this->logger->warning(

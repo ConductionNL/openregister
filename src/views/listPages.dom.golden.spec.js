@@ -9,7 +9,6 @@ import { flushPromises, mount } from '@vue/test-utils'
  * @copyright 2026 Conduction B.V.
  */
 import EntitiesIndex from './entities/EntitiesIndex.vue'
-import FilesIndex from './files/FilesIndex.vue'
 import TemplatesIndex from './templates/TemplatesIndex.vue'
 import WebhookLogsIndex from './webhooks/WebhookLogsIndex.vue'
 import WebhooksIndex from './webhooks/WebhooksIndex.vue'
@@ -25,6 +24,10 @@ jest.mock('@nextcloud/dialogs', () => ({
 jest.mock('@nextcloud/l10n', () => ({
 	t: (app, text, vars) =>
 		vars ? `t:${text} ${JSON.stringify(vars)}` : `t:${text}`,
+	n: (app, one, many, count, vars) =>
+		vars
+			? `t:${count === 1 ? one : many} ${JSON.stringify(vars)}`
+			: `t:${count === 1 ? one : many}`,
 	translate: (app, text) => `t:${text}`,
 }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
@@ -162,7 +165,11 @@ function mockTable() {
 	return {
 		name: 'CnDataTable',
 		inheritAttrs: false,
-		props: { columns: Array, rows: Array, rowKey: { type: String, default: 'id' } },
+		props: {
+			columns: Array,
+			rows: Array,
+			rowKey: { type: String, default: 'id' },
+		},
 		render() {
 			const actions = this.$slots['row-actions']
 			const head = this.columns.map((col) => render('x-th', col.label))
@@ -174,7 +181,9 @@ function mockTable() {
 					const slot = this.$slots[`column-${col.key}`]
 					return render(
 						'x-td',
-						slot ? slot({ row, value: row[col.key] }) : String(row[col.key] ?? '—'),
+						slot
+							? slot({ row, value: row[col.key] })
+							: String(row[col.key] ?? '—'),
 					)
 				})
 				if (actions) {
@@ -197,23 +206,6 @@ const PAGES = {
 			entitiesList: [{ id: 1, type: 'person', value: 'Jan', category: 'pii' }],
 			totalEntities: 1,
 			selectedEntities: [1],
-		},
-	},
-	files: {
-		component: FilesIndex,
-		total: 'totalFiles',
-		load: 'loadFiles',
-		rows: {
-			filesList: [
-				{
-					id: 1,
-					fileName: 'a.pdf',
-					extractionStatus: 'failed',
-					extractionError: 'bad',
-				},
-				{ id: 2, fileName: 'b.pdf', extractionStatus: 'completed' },
-			],
-			totalFiles: 2,
 		},
 	},
 	templates: {
@@ -254,7 +246,7 @@ const PAGES = {
 }
 
 const RECORDED =
-	/^(refresh(?!Action)|retry|show|view|edit|test|toggle(?!Sidebar|Sort)|delete)/
+	/^(refresh(?!Action)|retry(?!Entry)|show|view(?!ErrorEntry)|edit|test|toggle(?!Sidebar|Sort|Action)|delete)/
 const calls = []
 
 /**
@@ -290,13 +282,31 @@ async function open(page) {
 					$route: { params: {}, query: {} },
 					$router: { push: jest.fn() },
 					t: jest.requireMock('@nextcloud/l10n').t,
+					n: jest.requireMock('@nextcloud/l10n').n,
 				},
 				config: { warnHandler: () => {} },
+				// The filter sidebars go to NcContent through a Teleport; render them in place.
+				stubs: { teleport: true },
 			},
 		},
 	)
 	await flushPromises()
+	await wakeRowMenus(wrapper)
 	return { log, vm: wrapper.vm.$.proxy, wrapper }
+}
+
+/**
+ * Point at every row-menu stand-in (ActionMenu mounts row menus on demand),
+ * so the page shows and runs the same menus as before.
+ *
+ * @param {object} wrapper The mounted page
+ * @return {Promise<void>}
+ */
+async function wakeRowMenus(wrapper) {
+	for (const standIn of wrapper.findAll('button.actionMenuStandIn')) {
+		await standIn.trigger('pointerenter')
+	}
+	await flushPromises()
 }
 
 /**
@@ -443,6 +453,7 @@ describe.each(Object.keys(PAGES))('list page %s', (name) => {
 		Object.assign(filled.vm, entry.rows || {})
 		filled.vm.loading = false
 		await flushPromises()
+		await wakeRowMenus(filled.wrapper)
 		shown.filled = body(filled.wrapper)
 		expect(shown.filled).toContain('x-ncactionbutton')
 		expect(shown).toMatchSnapshot()
@@ -460,10 +471,16 @@ describe.each(Object.keys(PAGES))('list page %s', (name) => {
 
 describe('webhook tables', () => {
 	it('lets the webhook name and log text wrap', () => {
-		const wrapping = (columns) => columns
-			.filter((column) => column.cellClass === 'cn-cell--wrap')
-			.map((column) => column.key)
-		expect(wrapping(WebhooksIndex.computed.webhookColumns.call({}))).toEqual(['name'])
-		expect(wrapping(WebhookLogsIndex.computed.logColumns.call({}))).toEqual(['webhookId', 'errorMessage'])
+		const wrapping = (columns) =>
+			columns
+				.filter((column) => column.cellClass === 'cn-cell--wrap')
+				.map((column) => column.key)
+		expect(wrapping(WebhooksIndex.computed.webhookColumns.call({}))).toEqual([
+			'name',
+		])
+		expect(wrapping(WebhookLogsIndex.computed.logColumns.call({}))).toEqual([
+			'webhookId',
+			'errorMessage',
+		])
 	})
 })

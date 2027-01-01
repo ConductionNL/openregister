@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use DateTime;
+use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
 use OCA\OpenRegister\Kernel\Contracts\AgentMapperInterface;
 use OCA\OpenRegister\Db\Endpoint;
 use OCA\OpenRegister\Db\EndpointLog;
@@ -54,16 +55,6 @@ use Symfony\Component\Uid\Uuid;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
 class EndpointService implements EndpointServiceInterface {
-	/**
-	 * Target types that run no logic yet, with the name their placeholder response uses.
-	 */
-	private const PLACEHOLDER_TARGETS = [
-		'view' => 'View',
-		'webhook' => 'Webhook',
-		'register' => 'Register',
-		'schema' => 'Schema',
-	];
-
 	/**
 	 * Endpoint log mapper
 	 *
@@ -153,6 +144,7 @@ class EndpointService implements EndpointServiceInterface {
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
+	#[\Override]
 	public function testEndpoint(Endpoint $endpoint, array $testData = []): array {
 		try {
 			if ($this->canExecuteEndpoint(endpoint: $endpoint) === false) {
@@ -212,12 +204,8 @@ class EndpointService implements EndpointServiceInterface {
 			return $this->executeAgentEndpoint(endpoint: $endpoint, request: $request);
 		}
 
-		if (isset(self::PLACEHOLDER_TARGETS[$type]) === true) {
-			return [
-				'success' => true,
-				'statusCode' => 200,
-				'response' => ['message' => self::PLACEHOLDER_TARGETS[$type] . ' endpoint executed (placeholder)'],
-			];
+		if (isset(self::UNBUILT_TARGETS[$type]) === true) {
+			return $this->failure(statusCode: 501, error: self::UNBUILT_TARGETS[$type] . ' endpoint type is not implemented');
 		}
 
 		return $this->failure(statusCode: 400, error: 'Unknown target type: ' . $type);
@@ -314,9 +302,10 @@ class EndpointService implements EndpointServiceInterface {
 	 *
 	 * @return bool True if user can execute, false otherwise
 	 *
-	 * @spec openspec/specs/object-interactions/spec.md
-	 *
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Permission check has multiple user and group conditions
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	private function canExecuteEndpoint(Endpoint $endpoint): bool {
 		$user = $this->userSession->getUser();
@@ -325,12 +314,11 @@ class EndpointService implements EndpointServiceInterface {
 			return empty($endpoint->getGroups());
 		}
 
-		$userGroups = $this->groupManager->getUserGroupIds($user);
-		if (in_array('admin', $userGroups) === true) {
+		if (AdministratorCheck::isAdministrator(groupManager: $this->groupManager, user: $user) === true) {
 			return true;
 		}
 
-		return $this->inAllowedGroup(userGroups: $userGroups, endpointGroups: $endpoint->getGroups());
+		return $this->inAllowedGroup(userGroups: $this->groupManager->getUserGroupIds($user), endpointGroups: $endpoint->getGroups());
 	}//end canExecuteEndpoint()
 
 	/**

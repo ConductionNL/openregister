@@ -36,6 +36,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Gdpr\Policy;
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -108,6 +109,7 @@ class DsarPolicyPackResolver implements DsarPolicyPackResolverInterface {
 	 *
 	 * @spec openspec/specs/dsar-identity-verify-seam/spec.md
 	 */
+	#[\Override]
 	public function identityVerifyProviderId(array $case): ?string {
 		return $this->selectorFor(case: $case, field: self::IDENTITY_SELECTOR);
 	}//end identityVerifyProviderId()
@@ -121,6 +123,7 @@ class DsarPolicyPackResolver implements DsarPolicyPackResolverInterface {
 	 *
 	 * @spec openspec/specs/dsar-regulator-escalate-seam/spec.md
 	 */
+	#[\Override]
 	public function regulatorEscalateProviderId(array $case): ?string {
 		return $this->selectorFor(case: $case, field: self::REGULATOR_SELECTOR);
 	}//end regulatorEscalateProviderId()
@@ -142,9 +145,12 @@ class DsarPolicyPackResolver implements DsarPolicyPackResolverInterface {
 	 *
 	 * @return array<string, mixed>|null The active pack payload, or null.
 	 *
-	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-dpia-detection/spec.md
+	 * @spec openspec/specs/dsar-dpia-detection/spec.md
 	 *   (Requirement: Detection configuration lives in the DSAR policy pack)
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A published signature callers pass by name; splitting it breaks consumers.
 	 */
+	#[\Override]
 	public function activePackForCase(array $case, bool $systemContext = false): ?array {
 		if ($systemContext === false) {
 			return $this->resolveActivePack(case: $case);
@@ -265,6 +271,20 @@ class DsarPolicyPackResolver implements DsarPolicyPackResolverInterface {
 			return [];
 		}
 
-		return array_values(array_filter($rows, static fn (mixed $row): bool => is_array($row)));
+		// The rows of findAll() are ObjectEntity objects; the pack fields are their data. Keeping
+		// only arrays here dropped every pack, so no case ever resolved one (the
+		// officer recipient, DPIA detection and the case actions all read null).
+		$packs = [];
+		foreach ($rows as $row) {
+			if ($row instanceof ObjectEntity) {
+				$row = $row->getObject();
+			}
+
+			if (is_array($row) === true) {
+				$packs[] = $row;
+			}
+		}
+
+		return $packs;
 	}//end loadPacks()
 }//end class

@@ -13,11 +13,11 @@
  * (assignee EXAMPLE_APPROVER_USER, uuid ...0002), one pooled task with no
  * projection, one assignee with no VTODO-capable calendar.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-projection-is-idempotent-and-does-not-feed-itself
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-truth-flows-one-way-and-the-one-path-back-is-a-gate
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-the-projection-carries-a-real-assignee-not-prose
- * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-calendar-selection-for-tasks
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-projection-is-idempotent-and-does-not-feed-itself
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-truth-flows-one-way-and-the-one-path-back-is-a-gate
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-the-projection-carries-a-real-assignee-not-prose
+ * @spec openspec/specs/object-interactions/spec.md#requirement-calendar-selection-for-tasks
  */
 
 declare(strict_types=1);
@@ -172,7 +172,7 @@ class TaskCalendarProjectorTest extends TestCase {
 		$this->assertStringContainsString('X-OPENREGISTER-REGISTER:8', $ics);
 		$this->assertStringContainsString('X-OPENREGISTER-OBJECT:obj-42', $ics);
 		$this->assertMatchesRegularExpression(
-			'#LINK;LINKREL=related;LABEL="?Approve the permit"?;VALUE=URI:/apps/openregister/api/objects/8/18/obj-42#',
+			'#LINK;LINKREL=related;LABEL="?Approve the permit"?;VALUE=URI:/apps/openregister/api/v1/objects/8/18/obj-42#',
 			$ics
 		);
 		// The assignee is an identity, never prose.
@@ -217,8 +217,48 @@ class TaskCalendarProjectorTest extends TestCase {
 		$this->assertArrayNotHasKey(self::POOLED_UUID, $this->stateRows);
 	}
 
-	public function testAnAssigneeWithoutACalendarIsSkippedAndLoggedNamingTheTask(): void {
+	/**
+	 * A portal task is assigned to its external party, not to a Nextcloud
+	 * user: no calendar is looked up and no VTODO is written for it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-portal-task/spec.md#scenario-no-nextcloud-channel-carries-the-ask
+	 */
+	public function testAPortalTaskAssignedToItsPartyIsInNobodysCalendar(): void {
+		$portal = self::assignedTask();
+		$portal->setPerformerType(Task::PERFORMER_EXTERNAL);
+		$portal->setAssignee(Task::EXTERNAL_PARTY_PREFIX . 'p-1');
+
+		$this->calendars->expects($this->never())->method('forUser');
+		$this->backend->expects($this->never())->method('createCalendarObject');
+		$this->backend->expects($this->never())->method('updateCalendarObject');
+
+		$this->projector()->project($portal, null);
+
+		$this->assertArrayNotHasKey(self::PROJECTED_UUID, $this->stateRows);
+	}//end testAPortalTaskAssignedToItsPartyIsInNobodysCalendar()
+
+	public function testAnAssigneeWithoutATaskCalendarGetsATaskList(): void {
+		// Nextcloud 34's `personal` calendar takes events only: the person gets a list.
 		$this->calendars->method('forUser')->willThrowException(new NoVtodoCalendarException('nocal'));
+		$this->calendars->expects($this->once())->method('ensureForUser')
+			->with('nocal', 'Tasks')
+			->willReturn(['id' => 31, 'uri' => 'tasks', 'created' => true]);
+		$this->backend->expects($this->once())->method('createCalendarObject')
+			->with(31, 'openregister-task-' . self::PROJECTED_UUID . '.ics', $this->stringContains('BEGIN:VTODO'))
+			->willReturn('etag');
+
+		$task = self::assignedTask();
+		$task->setAssignee('nocal');
+
+		$this->projector()->project($task, null);
+		$this->assertArrayHasKey(self::PROJECTED_UUID, $this->stateRows);
+	}
+
+	public function testAnAssigneeWhoseListCannotBeMadeIsSkippedAndLoggedNamingTheTask(): void {
+		$this->calendars->method('forUser')->willThrowException(new NoVtodoCalendarException('nocal'));
+		$this->calendars->method('ensureForUser')->willThrowException(new \RuntimeException('calendar backend down'));
 		$this->backend->expects($this->never())->method('createCalendarObject');
 		$this->logger->expects($this->once())->method('info')
 			->with(
@@ -234,6 +274,14 @@ class TaskCalendarProjectorTest extends TestCase {
 		$this->assertArrayNotHasKey(self::PROJECTED_UUID, $this->stateRows);
 	}
 
+	/**
+	 * Rendering a current projection again writes no second VTODO and updates
+	 * nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-task-projections/spec.md#scenario-re-running-the-projection-changes-nothing
+	 */
 	public function testRenderingTwiceWritesOnce(): void {
 		$this->calendarFor(self::APPROVER, 9);
 		$this->backend->expects($this->once())->method('createCalendarObject');
@@ -260,6 +308,9 @@ class TaskCalendarProjectorTest extends TestCase {
 		$projector->project($completed, self::APPROVER);
 	}
 
+	/**
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
+	 */
 	public function testReassignmentMovesTheEntry(): void {
 		$this->calendars->method('forUser')->willReturnCallback(
 			static fn (string $uid): array => $uid === self::APPROVER ? ['id' => 9, 'uri' => 'personal'] : ['id' => 21, 'uri' => 'personal']
@@ -287,6 +338,14 @@ class TaskCalendarProjectorTest extends TestCase {
 		$this->assertSame('second-approver', $this->stateRows[self::PROJECTED_UUID]->getAssignee());
 	}
 
+	/**
+	 * A VTODO deleted from the calendar is recreated with the same content on
+	 * reconcile, and the task record is not touched.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-task-projections/spec.md#scenario-a-projection-destroyed-is-a-projection-rebuilt
+	 */
 	public function testADestroyedProjectionIsRebuiltWithTheSameContent(): void {
 		$this->calendarFor(self::APPROVER, 9);
 		$rendered = [];
@@ -300,11 +359,14 @@ class TaskCalendarProjectorTest extends TestCase {
 		$this->backend->method('getCalendarObject')->willReturn(null);
 
 		$projector = $this->projector();
-		$projector->project(self::assignedTask(), null);
-		$projector->reconcile(self::assignedTask());
+		$task = self::assignedTask();
+		$before = $task->jsonSerialize();
+		$projector->project($task, null);
+		$projector->reconcile($task);
 
 		$this->assertCount(2, $rendered);
 		$this->assertSame(TaskCalendarProjector::contentHash($rendered[0]), TaskCalendarProjector::contentHash($rendered[1]));
+		$this->assertEquals($before, $task->jsonSerialize(), 'the task record, its state included, is not touched by the rebuild');
 	}
 
 	public function testAnEditedProjectionIsOverwrittenOnReconcile(): void {
@@ -345,6 +407,9 @@ class TaskCalendarProjectorTest extends TestCase {
 		$this->assertFalse($projector->isEcho('unknown-task', $ticked));
 	}
 
+	/**
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-the-projection-carries-a-real-assignee-not-prose
+	 */
 	public function testTwoUsersWithTheSameDisplayNameStayDistinct(): void {
 		// The projection carries the uid, so the display name never enters it.
 		$ics = $this->projector()->render(self::assignedTask());

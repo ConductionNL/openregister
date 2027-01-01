@@ -32,6 +32,8 @@ use OCA\OpenRegister\Service\Object\RenderRun;
 use OCA\OpenRegister\Kernel\Contracts\RenderSelection;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Service\SystemOperationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -40,24 +42,24 @@ use ReflectionMethod;
 
 /**
  * Pins the read side of RenderObject.
- *
- * @covers \OCA\OpenRegister\Service\Object\RenderObject
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
- * @uses \OCA\OpenRegister\Kernel\Contracts\RenderSelection
- * @uses \OCA\OpenRegister\Service\Object\RenderContext
- * @uses \OCA\OpenRegister\Service\Object\RenderPath
- * @uses \OCA\OpenRegister\Service\Object\RenderPreloads
- * @uses \OCA\OpenRegister\Service\Object\RenderReadExtensions
- * @uses \OCA\OpenRegister\Service\Object\RenderRun
- * @uses \OCA\OpenRegister\Service\Object\RenderRuntime
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
- * @uses \OCA\OpenRegister\Formats\UuidFormat
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses \OCA\OpenRegister\Service\Object\EntityRead
- * @uses \OCA\OpenRegister\Service\Object\WithheldProperties
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\RenderObject::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RenderSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderPath::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderPreloads::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderReadExtensions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\EntityRead::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\WithheldProperties::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class RenderObjectReadMarkersGoldenTest extends TestCase {
 
 	/**
@@ -169,7 +171,7 @@ class RenderObjectReadMarkersGoldenTest extends TestCase {
 		$this->call($this->handlerExpectingRuleCalls(1), 'stripUnreadableProperties', [$this->renderRun($entity, $schema, ['name' => 'n'])]);
 
 		$handler = $this->handlerExpectingRuleCalls(0);
-		SystemOperationContext::run(
+		(new SystemOperationContext())->run(
 			fn () => $this->call($handler, 'stripUnreadableProperties', [$this->renderRun($entity, $schema, ['name' => 'n'])])
 		);
 	}

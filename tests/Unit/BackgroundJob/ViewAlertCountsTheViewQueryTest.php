@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-a-view-alert-fires-once-per-crossing-and-re-arms
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-alert-fires-once-per-crossing-and-re-arms
  */
 
 declare(strict_types=1);
@@ -111,7 +111,7 @@ class ViewAlertCountsTheViewQueryTest extends TestCase {
 			}
 		);
 
-		$job = new ViewAlertSweepJob($this->createMock(ITimeFactory::class), new ViewAlertSweepSources($views, $objects, new ViewObjectQuery()), new ViewAlertSweepPlatform($users, $dispatcher, new NullLogger()));
+		$job = new ViewAlertSweepJob($this->createMock(ITimeFactory::class), new ViewAlertSweepSources($views, $objects, new ViewObjectQuery(), new \OCA\OpenRegister\Service\View\ViewAlertDeclarations()), new ViewAlertSweepPlatform($users, $dispatcher, new NullLogger()));
 		$run = new \ReflectionMethod(ViewAlertSweepJob::class, 'run');
 		$run->setAccessible(true);
 		$run->invoke($job, null);
@@ -200,6 +200,7 @@ class ViewAlertCountsTheViewQueryTest extends TestCase {
 	 * The view's filters and search terms bound the count too.
 	 *
 	 * @return void
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-the-count-is-the-view-s-own-rows
 	 */
 	public function testTheSweepCountsTheViewsFiltersAndSearch(): void {
 		$this->sweepOne(

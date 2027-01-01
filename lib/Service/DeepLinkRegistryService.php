@@ -30,13 +30,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Dto\DeepLinkRegistration;
 use OCA\OpenRegister\Event\DeepLinkRegistrationEvent;
 use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeepLinkRegistryServiceInterface;
 use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -117,6 +116,7 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 	 *
 	 * @spec openspec/specs/deep-link-registry/spec.md
 	 */
+	#[\Override]
 	public function add(DeepLinkRegistration $registration): void {
 		$this->store(registration: $this->withEffectiveIcon(registration: $registration));
 	}//end add()
@@ -127,13 +127,15 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 	 * @param DeepLinkRegistration $registration The registration as the app gave it.
 	 *
 	 * @return DeepLinkRegistration The registration to store.
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-flow-task-search-result-names-the-task-and-opens-it
 	 */
 	private function withEffectiveIcon(DeepLinkRegistration $registration): DeepLinkRegistration {
 		if ($registration->icon !== '') {
 			return $registration;
 		}
 
-		return new DeepLinkRegistration(
+		$withIcon = new DeepLinkRegistration(
 			appId: $registration->appId,
 			registerSlug: $registration->registerSlug,
 			schemaSlug: $registration->schemaSlug,
@@ -142,6 +144,8 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 			displayName: $registration->displayName,
 			taskUrlTemplate: $registration->taskUrlTemplate
 		);
+
+		return $withIcon->withFileUrlTemplate(fileUrlTemplate: $registration->fileUrlTemplate());
 	}//end withEffectiveIcon()
 
 	/**
@@ -229,10 +233,9 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-deep-link-registry-shall-resolve-urls-for-unified-search-results
 	 * @spec openspec/specs/deep-link-registry/spec.md
 	 */
+	#[\Override]
 	public function resolve(int $registerId, int $schemaId): ?DeepLinkRegistration {
 		if (empty(self::$registrations) === true) {
-			// A process that never booted OpenRegister (a background worker
-			// does not load apps) never dispatched the registration event.
 			$this->requestRegistrations();
 		}
 
@@ -283,6 +286,7 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-deep-link-registry-shall-resolve-urls-for-unified-search-results
 	 * @spec openspec/specs/deep-link-registry/spec.md
 	 */
+	#[\Override]
 	public function resolveUrl(int $registerId, int $schemaId, array $objectData, array $contactContext = []): ?string {
 		$registration = $this->resolve(registerId: $registerId, schemaId: $schemaId);
 		return $registration?->resolveUrl(objectData: $objectData, contactContext: $contactContext);
@@ -300,12 +304,33 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 	 *
 	 * @return string|null The URL, or null.
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
+	#[\Override]
 	public function resolveTaskUrl(int $registerId, int $schemaId, array $taskData): ?string {
 		$registration = $this->resolve(registerId: $registerId, schemaId: $schemaId);
 		return $registration?->resolveTaskUrl(taskData: $taskData);
 	}//end resolveTaskUrl()
+
+	/**
+	 * The owning app's own route for a file attached to an object of this register and schema.
+	 *
+	 * Null when no app claimed the pair or the app that did registered no file route;
+	 * the caller then links the object the file is attached to.
+	 *
+	 * @param int                  $registerId The object's register id.
+	 * @param int                  $schemaId   The object's schema id.
+	 * @param array<string, mixed> $fileData   The file hit (fileId, objectUuid, register, schema).
+	 *
+	 * @return string|null The URL, or null.
+	 *
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 */
+	#[\Override]
+	public function resolveFileUrl(int $registerId, int $schemaId, array $fileData): ?string {
+		$registration = $this->resolve(registerId: $registerId, schemaId: $schemaId);
+		return $registration?->resolveFileUrl(fileData: $fileData);
+	}//end resolveFileUrl()
 
 	/**
 	 * Get the icon for a registered deep link, or null if no registration.
@@ -318,38 +343,12 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-deep-link-registry-shall-resolve-urls-for-unified-search-results
 	 * @spec openspec/specs/deep-link-registry/spec.md
 	 */
+	#[\Override]
 	public function resolveIcon(int $registerId, int $schemaId): ?string {
 		$registration = $this->resolve(registerId: $registerId, schemaId: $schemaId);
 		return $registration?->icon;
 	}//end resolveIcon()
 
-	/**
-	 * Resolve the display name for a registered (register, schema) pair.
-	 *
-	 * Returns the registration's explicit `displayName` when set, falling
-	 * back to its `appId` for a claimed pair, and `null` for an unclaimed
-	 * pair. Used by the unified search provider to label results per owning
-	 * app.
-	 *
-	 * @param int $registerId The register database ID
-	 * @param int $schemaId The schema database ID
-	 *
-	 * @return string|null The display name, the app id, or null if unclaimed
-	 *
-	 * @spec openspec/specs/deep-link-registry/spec.md
-	 */
-	public function resolveDisplayName(int $registerId, int $schemaId): ?string {
-		$registration = $this->resolve(registerId: $registerId, schemaId: $schemaId);
-		if ($registration === null) {
-			return null;
-		}
-
-		if ($registration->displayName !== null && $registration->displayName !== '') {
-			return $registration->displayName;
-		}
-
-		return $registration->appId;
-	}//end resolveDisplayName()
 
 	/**
 	 * Every registration, one per claimed (register, schema) combination.
@@ -361,6 +360,7 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 	 *
 	 * @spec openspec/changes/platform-comments-entity/tasks.md#task-1.1
 	 */
+	#[\Override]
 	public function registrations(): array {
 		if (empty(self::$registrations) === true) {
 			$this->requestRegistrations();
@@ -370,34 +370,21 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 
 	}//end registrations()
 
-	/**
-	 * The app that claimed a register and schema.
-	 *
-	 * @param int $registerId The register's id.
-	 * @param int $schemaId   The schema's id.
-	 *
-	 * @return string|null The claiming app's id, or null when no app claimed the pair.
-	 *
-	 * @spec openspec/changes/platform-comments-entity/tasks.md#task-1.2
-	 */
-	public function resolveAppId(int $registerId, int $schemaId): ?string {
-		return $this->resolve(registerId: $registerId, schemaId: $schemaId)?->appId;
-
-	}//end resolveAppId()
 
 	/**
 	 * Ask the apps for their deep links, once per process.
 	 *
-	 * OpenRegister's boot() calls this with its dispatcher. A process that
-	 * never boots OpenRegister reaches it through resolve() instead, so the
-	 * registry is filled in a background job the same way as in a request.
+	 * The first read of an empty registry (resolve(), registrations(),
+	 * hasRegistrations()) calls this, so the apps are asked only in a process
+	 * that needs a deep link, in a request and a background job alike.
 	 *
 	 * @param IEventDispatcher|null $dispatcher The dispatcher, or null to take it from the container.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/notification-links-in-releases-and-case-insensitive-order/specs/deep-link-registry/spec.md#requirement-the-registry-must-fill-itself-in-a-process-that-never-booted-openregister
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-the-registry-must-fill-itself-in-a-process-that-never-booted-openregister
 	 */
+	#[\Override]
 	public function requestRegistrations(?IEventDispatcher $dispatcher = null): void {
 		if (self::$appsAsked === true) {
 			return;
@@ -467,17 +454,24 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 	/**
 	 * Fill an ID→slug map with every register or schema that has a slug, read without RBAC or multitenancy.
 	 *
-	 * A failed read is logged as a warning; the rows read before it stay in the map.
+	 * Only the id and slug columns are read: the map needs nothing else, and
+	 * building every register and schema entity for it (as every object save
+	 * did, to link its activity entry) cost a fleet install ~12 ms per save.
+	 * A failed read is logged as a warning and leaves the map empty.
 	 *
 	 * @param array<int, string> $map    The map, filled in place.
 	 * @param string             $plural 'registers' or 'schemas'.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-notification-deep-links-shall-use-the-deep-link-registry
 	 */
 	private function fillSlugMap(array &$map, string $plural): void {
 		try {
-			foreach ($this->rowsOf(plural: $plural) as $entity) {
-				$this->addSlug(map: $map, entity: $entity);
+			foreach ($this->slugsOf(plural: $plural) as $id => $slug) {
+				if (is_string($slug) === true && $slug !== '') {
+					$map[(int)$id] = $slug;
+				}
 			}
 		} catch (\Exception $e) {
 			$this->logger->warning(
@@ -488,41 +482,21 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 	}//end fillSlugMap()
 
 	/**
-	 * Every register, or every schema, without RBAC or multitenancy.
+	 * The id→slug map of every register, or every schema, without RBAC or multitenancy.
 	 *
 	 * @param string $plural 'registers' or 'schemas'.
 	 *
-	 * @return array<int, Register|Schema>
+	 * @return array<int|string, string|null>
+	 *
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-notification-deep-links-shall-use-the-deep-link-registry
 	 */
-	private function rowsOf(string $plural): array {
+	private function slugsOf(string $plural): array {
 		if ($plural === 'registers') {
-			return $this->container->get(RegisterMapperInterface::class)->findAll(
-				_rbac: false,
-				_multitenancy: false
-			);
+			return $this->container->get(RegisterMapperInterface::class)->getIdToSlugMap();
 		}
 
-		return $this->container->get(SchemaMapperInterface::class)->findAll(
-			_rbac: false,
-			_multitenancy: false
-		);
-	}//end rowsOf()
-
-	/**
-	 * Add a register or schema to an ID→slug map when it has a non-empty slug.
-	 *
-	 * @param array<int, string> $map    The map, extended in place.
-	 * @param Register|Schema    $entity The row.
-	 *
-	 * @return void
-	 */
-	private function addSlug(array &$map, Register|Schema $entity): void {
-		$slug = $entity->getSlug();
-		$id = $entity->getId();
-		if ($slug !== null && $slug !== '') {
-			$map[$id] = $slug;
-		}
-	}//end addSlug()
+		return $this->container->get(SchemaMapperInterface::class)->getIdToSlugMap();
+	}//end slugsOf()
 
 	/**
 	 * Check whether any registrations exist.
@@ -532,6 +506,10 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-notification-deep-links-shall-use-the-deep-link-registry
 	 */
 	public function hasRegistrations(): bool {
+		if (empty(self::$registrations) === true) {
+			$this->requestRegistrations();
+		}
+
 		return empty(self::$registrations) === false;
 	}//end hasRegistrations()
 

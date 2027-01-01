@@ -29,9 +29,8 @@ namespace OCA\OpenRegister\Service\Party;
 
 use Exception;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Throwable;
@@ -46,7 +45,7 @@ use Throwable;
  *   its place in the tree, and which party an inbound address belongs to. Each
  *   reads the same declaration, so splitting them would mean four classes
  *   resolving it four times and able to disagree.
- * @SuppressWarnings(PHPMD.StaticAccess) `PartyDefinition::fromSchema()` is the
+ * @SuppressWarnings(PHPMD.StaticAccess) `PartyDefinitionReader::fromSchema()` is the
  *   value object's named constructor; there is no instance to call it on.
  */
 class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueInterface {
@@ -56,7 +55,7 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 	 *
 	 * @var array<int, string>
 	 */
-	public const EFFECTS = ['warn', 'refuse-publication', 'refuse-send'];
+	public const EFFECTS = PartyEntries::EFFECTS;
 
 	/**
 	 * Party declarations by schema id, for the life of the request.
@@ -73,16 +72,24 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 	private ?array $partyTables = null;
 
 	/**
+	 * Normalises the stored address and indicator lists.
+	 *
+	 * @var PartyEntries
+	 */
+	private readonly PartyEntries $entries;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectOperationsInterface $objects The object layer a party record lives in.
-	 * @param SchemaCatalogInterface    $catalog The schemas, for the party declaration, and the registers
+	 * @param RegisterSchemaCatalogInterface    $catalog The schemas, for the party declaration, and the registers
 	 *                                           carrying a party schema, so a lookup reads only the party tables.
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objects,
-		private readonly SchemaCatalogInterface $catalog,
+		private readonly RegisterSchemaCatalogInterface $catalog,
 	) {
+		$this->entries = new PartyEntries();
 	}//end __construct()
 
 	/**
@@ -94,6 +101,7 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-without-an-account-carries-its-own-fields-and-is-reachable-req-prm-002
 	 */
+	#[\Override]
 	public function find(string $partyUuid): ?ObjectEntity {
 		if (trim($partyUuid) === '') {
 			return null;
@@ -157,7 +165,7 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 			return $this->partyTables;
 		}
 
-		$this->partyTables = $this->readPartyTables(registers: $this->catalog->registers());
+		$this->partyTables = $this->readPartyTables();
 
 		return $this->partyTables;
 	}//end partyTables()
@@ -166,21 +174,16 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 	 * Every register/schema pair holding a party schema; none when the
 	 * registers cannot be read.
 	 *
-	 * @param RegisterMapperInterface $registers The registers.
-	 *
 	 * @return array<int, array{register: int, schema: int}> The tables.
 	 */
-	private function readPartyTables(RegisterMapperInterface $registers): array {
+	private function readPartyTables(): array {
 		$tables = [];
-		try {
-			foreach ($this->partySchemas() as $party) {
-				$schemaId = (int)$party['schema']->getId();
-				foreach ($registers->getAllRegisterIdsWithSchema(schemaId: $schemaId) as $registerId) {
-					$tables[] = ['register' => (int)$registerId, 'schema' => $schemaId];
+		foreach ($this->partySchemas() as $party) {
+			foreach ($party['tables'] as $filters) {
+				if (isset($filters['register']) === true) {
+					$tables[] = ['register' => $filters['register'], 'schema' => $filters['schema']];
 				}
 			}
-		} catch (Throwable) {
-			$tables = [];
 		}
 
 		return $tables;
@@ -197,8 +200,9 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 	 *
 	 * @return ObjectEntity|null The object.
 	 *
-	 * @spec openspec/changes/example-set-install-agrees-with-the-store/specs/example-sets/spec.md
+	 * @spec openspec/specs/example-sets/spec.md
 	 */
+	#[\Override]
 	public function findUnscoped(string $uuid): ?ObjectEntity {
 		if (trim($uuid) === '') {
 			return null;
@@ -220,46 +224,83 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-without-an-account-carries-its-own-fields-and-is-reachable-req-prm-002
 	 */
+	#[\Override]
 	public function definitionFor(ObjectEntity $party): ?PartyDefinition {
 		$schemaId = (string)($party->getSchema() ?? '');
 		if ($schemaId === '') {
 			return null;
 		}
 
-		if (array_key_exists($schemaId, $this->definitions) === true) {
-			return $this->definitions[$schemaId];
+		if (array_key_exists($schemaId, $this->definitions) === false) {
+			$this->definitions[$schemaId] = $this->loadDefinition(schemaId: $schemaId);
 		}
 
-		$definition = null;
-		try {
-			$definition = PartyDefinition::fromSchema(schema: $this->catalog->schemas()->find($schemaId));
-		} catch (Throwable) {
-			$definition = null;
-		}
-
-		$this->definitions[$schemaId] = $definition;
-
-		return $definition;
+		return $this->definitions[$schemaId];
 	}//end definitionFor()
+
+	/**
+	 * The party declaration of one schema, null when it is not a party schema or cannot be read.
+	 *
+	 * @param string $schemaId The schema id.
+	 *
+	 * @return PartyDefinition|null The declaration.
+	 */
+	private function loadDefinition(string $schemaId): ?PartyDefinition {
+		try {
+			return PartyDefinitionReader::fromSchema(schema: $this->catalog->schemas()->find($schemaId));
+		} catch (Throwable) {
+			return null;
+		}
+	}//end loadDefinition()
 
 	/**
 	 * Every schema on the instance that declares itself a party schema.
 	 *
-	 * @return array<int, array{schema: Schema, definition: PartyDefinition}> The party schemas.
+	 * @return array<int, array{schema: Schema, definition: PartyDefinition, tables: array<int, array<string, int>>}>
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-without-an-account-carries-its-own-fields-and-is-reachable-req-prm-002
 	 */
+	#[\Override]
 	public function partySchemas(): array {
 		$found = [];
 		foreach ($this->catalog->schemas()->findAll() as $schema) {
-			$definition = PartyDefinition::fromSchema(schema: $schema);
+			$definition = PartyDefinitionReader::fromSchema(schema: $schema);
 			if ($definition !== null) {
-				$found[] = ['schema' => $schema, 'definition' => $definition];
+				$found[] = ['schema' => $schema, 'definition' => $definition, 'tables' => $this->tablesOf(schemaId: (int)$schema->getId())];
 			}
 		}
 
 		return $found;
 	}//end partySchemas()
+
+	/**
+	 * The filters that read one party schema's tables: one per register that
+	 * holds the schema, or the schema alone when no register lists it or the
+	 * registers cannot be read. An object table is one register and one schema,
+	 * so a search naming only the schema reads no table of its own.
+	 *
+	 * @param int $schemaId The party schema.
+	 *
+	 * @return array<int, array<string, int>> The filters, never empty.
+	 *
+	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-is-looked-up-in-the-party-tables-first
+	 */
+	private function tablesOf(int $schemaId): array {
+		$tables = [];
+		try {
+			foreach ($this->catalog->registers()->getAllRegisterIdsWithSchema(schemaId: $schemaId) as $registerId) {
+				$tables[] = ['register' => (int)$registerId, 'schema' => $schemaId];
+			}
+		} catch (Throwable) {
+			$tables = [];
+		}
+
+		if ($tables === []) {
+			$tables[] = ['schema' => $schemaId];
+		}
+
+		return $tables;
+	}//end tablesOf()
 
 	/**
 	 * The addresses a party holds, each normalised to `{kind, type, value, label}`.
@@ -275,16 +316,14 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-without-an-account-carries-its-own-fields-and-is-reachable-req-prm-002
 	 */
+	#[\Override]
 	public function addresses(ObjectEntity $party, ?PartyDefinition $definition = null): array {
 		$definition ??= $this->definitionFor(party: $party);
 		if ($definition === null) {
 			return [];
 		}
 
-		return self::normaliseEach(
-			raw: ($party->getObject()[$definition->addressesProperty()] ?? null),
-			normalise: self::normaliseAddress(...)
-		);
+		return $this->entries->addresses(raw: ($party->getObject()[$definition->addressesProperty()] ?? null));
 	}//end addresses()
 
 	/**
@@ -298,6 +337,7 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-without-an-account-carries-its-own-fields-and-is-reachable-req-prm-002
 	 */
+	#[\Override]
 	public function addressesOfKind(ObjectEntity $party, PartyAddressSelection $selection): array {
 		return array_values(
 			array_filter(
@@ -322,42 +362,15 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-an-indicator-on-a-party-declares-its-effect-and-is-honoured-req-prm-003
 	 */
+	#[\Override]
 	public function indicators(ObjectEntity $party, ?PartyDefinition $definition = null): array {
 		$definition ??= $this->definitionFor(party: $party);
 		if ($definition === null) {
 			return [];
 		}
 
-		return self::normaliseEach(
-			raw: ($party->getObject()[$definition->indicatorsProperty()] ?? null),
-			normalise: self::normaliseIndicator(...)
-		);
+		return $this->entries->indicators(raw: ($party->getObject()[$definition->indicatorsProperty()] ?? null));
 	}//end indicators()
-
-	/**
-	 * Normalise every entry of a stored list, dropping the malformed ones; a
-	 * value that is not a list holds none.
-	 *
-	 * @param mixed $raw The stored value.
-	 * @param callable(mixed): (array<string, mixed>|null) $normalise The entry normaliser.
-	 *
-	 * @return array<int, array<string, mixed>> The normalised entries.
-	 */
-	private static function normaliseEach(mixed $raw, callable $normalise): array {
-		if (is_array($raw) === false) {
-			return [];
-		}
-
-		$entries = [];
-		foreach ($raw as $entry) {
-			$normalised = $normalise($entry);
-			if ($normalised !== null) {
-				$entries[] = $normalised;
-			}
-		}
-
-		return $entries;
-	}//end normaliseEach()
 
 	/**
 	 * The party holding that address, null when no party does.
@@ -373,17 +386,15 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-without-an-account-carries-its-own-fields-and-is-reachable-req-prm-002
 	 */
+	#[\Override]
 	public function resolveByAddress(string $address): ?ObjectEntity {
-		$needle = self::normaliseValue(value: $address);
+		$needle = $this->entries->value(value: $address);
 		if ($needle === '') {
 			return null;
 		}
 
 		foreach ($this->partySchemas() as $party) {
-			$holder = $this->firstHolder(
-				candidates: $this->addressCandidates(schema: $party['schema'], address: $address),
-				lookup: new PartyAddressLookup(needle: $needle, definition: $party['definition'])
-			);
+			$holder = $this->holderIn(party: $party, address: $address);
 			if ($holder !== null) {
 				return $holder;
 			}
@@ -393,27 +404,45 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 	}//end resolveByAddress()
 
 	/**
-	 * The objects of one party schema a search for the address finds; none
-	 * when the search fails.
+	 * The party of one party schema that holds exactly this address, or null.
 	 *
-	 * @param Schema $schema The party schema.
-	 * @param string $address The address as given.
+	 * @param array{schema: Schema, definition: PartyDefinition, tables: array<int, array<string, int>>} $party   The party schema.
+	 * @param string                                                                                    $address The address as it arrived.
+	 *
+	 * @return ObjectEntity|null The party.
+	 */
+	private function holderIn(array $party, string $address): ?ObjectEntity {
+		return $this->firstHolder(
+			candidates: $this->addressCandidates(tables: $party['tables'], address: $address),
+			lookup: new PartyAddressLookup(needle: $this->entries->value(value: $address), definition: $party['definition'])
+		);
+	}//end holderIn()
+
+	/**
+	 * The objects of one party schema a search for the address finds, over
+	 * each of its tables; none from a table whose search fails.
+	 *
+	 * @param array<int, array<string, int>> $tables  The filters of the schema's tables.
+	 * @param string                         $address The address as given.
 	 *
 	 * @return array<int, mixed> The candidates.
+	 *
+	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-without-an-account-carries-its-own-fields-and-is-reachable-req-prm-002
 	 */
-	private function addressCandidates(Schema $schema, string $address): array {
-		try {
-			return $this->objects->findAll(
-				config: [
-					'filters' => ['schema' => $schema->getId()],
-					'search' => $address,
-					'limit' => 50,
-				]
-			);
-		} catch (Throwable) {
-			return [];
+	private function addressCandidates(array $tables, string $address): array {
+		$candidates = [];
+		foreach ($tables as $filters) {
+			try {
+				$candidates = array_merge($candidates, $this->objects->findAll(config: ['filters' => $filters, 'search' => $address, 'limit' => 50]));
+			} catch (Throwable) {
+				continue;
+			}
 		}
+
+		return $candidates;
 	}//end addressCandidates()
+
+
 
 	/**
 	 * The first candidate that holds the address exactly.
@@ -449,6 +478,7 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-without-an-account-carries-its-own-fields-and-is-reachable-req-prm-002
 	 */
+	#[\Override]
 	public function assertParentAllowed(string $partyUuid, ?string $parentUuid): void {
 		if ($parentUuid === null || trim($parentUuid) === '') {
 			return;
@@ -519,6 +549,22 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 			return null;
 		}
 
+		self::assertWithinDepth(chain: $chain, definition: $definition);
+
+		return $this->entries->text(value: ($ancestor->getObject()[$definition->parentProperty()] ?? null));
+	}//end parentOf()
+
+	/**
+	 * Refuse a chain that already reaches the schema's maximum nesting depth.
+	 *
+	 * @param array<int, string> $chain      The parties walked so far, the party itself first.
+	 * @param PartyDefinition    $definition The declaration of the party being stepped over.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception 400 when the chain is longer than the schema allows.
+	 */
+	private static function assertWithinDepth(array $chain, PartyDefinition $definition): void {
 		if ((count($chain) - 1) >= $definition->maxDepth()) {
 			throw new Exception(
 				'Party "' . $chain[0] . '" would sit deeper than the declared maximum of '
@@ -526,9 +572,7 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 				400
 			);
 		}
-
-		return self::text(value: ($ancestor->getObject()[$definition->parentProperty()] ?? null));
-	}//end parentOf()
+	}//end assertWithinDepth()
 
 	/**
 	 * The party's declaration when it declares a parent property, else null.
@@ -556,117 +600,11 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 	 */
 	private function holdsAddress(ObjectEntity $party, PartyAddressLookup $lookup): bool {
 		foreach ($this->addresses(party: $party, definition: $lookup->definition) as $address) {
-			if (self::normaliseValue(value: $address['value']) === $lookup->needle) {
+			if ($this->entries->value(value: $address['value']) === $lookup->needle) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end holdsAddress()
-
-	/**
-	 * One address entry, normalised, or null when it carries no value.
-	 *
-	 * @param mixed $entry A string or an array.
-	 *
-	 * @return array{kind: string, type: string, value: string, label: string|null}|null The address.
-	 */
-	private static function normaliseAddress(mixed $entry): ?array {
-		if (is_string($entry) === true) {
-			$entry = ['value' => $entry];
-		}
-
-		if (is_array($entry) === false) {
-			return null;
-		}
-
-		$value = self::text(value: ($entry['value'] ?? ($entry['email'] ?? ($entry['address'] ?? null))));
-		if ($value === null) {
-			return null;
-		}
-
-		return [
-			'kind' => (self::text(value: ($entry['kind'] ?? null)) ?? 'correspondence'),
-			'type' => (self::text(value: ($entry['type'] ?? null)) ?? 'email'),
-			'value' => $value,
-			'label' => self::text(value: ($entry['label'] ?? null)),
-		];
-	}//end normaliseAddress()
-
-	/**
-	 * One indicator entry, normalised, or null when it names nothing.
-	 *
-	 * @param mixed $entry A string or an array.
-	 *
-	 * @return array{key: string, label: string, effect: string, note: string|null}|null The indicator.
-	 */
-	private static function normaliseIndicator(mixed $entry): ?array {
-		if (is_string($entry) === true) {
-			$entry = ['key' => $entry];
-		}
-
-		if (is_array($entry) === false) {
-			return null;
-		}
-
-		$key = self::text(value: ($entry['key'] ?? null));
-		if ($key === null) {
-			return null;
-		}
-
-		return [
-			'key' => $key,
-			'label' => (self::text(value: ($entry['label'] ?? null)) ?? $key),
-			'effect' => self::effectOf(entry: $entry),
-			'note' => self::text(value: ($entry['note'] ?? null)),
-		];
-	}//end normaliseIndicator()
-
-	/**
-	 * An indicator's declared effect; one naming none, or one this version
-	 * does not know, warns.
-	 *
-	 * @param array<mixed> $entry The stored indicator.
-	 *
-	 * @return string The effect.
-	 */
-	private static function effectOf(array $entry): string {
-		$effect = (self::text(value: ($entry['effect'] ?? null)) ?? 'warn');
-		if (in_array($effect, self::EFFECTS, true) === false) {
-			return 'warn';
-		}
-
-		return $effect;
-	}//end effectOf()
-
-	/**
-	 * An address value reduced to what a comparison should care about.
-	 *
-	 * @param string $value The raw value.
-	 *
-	 * @return string The normalised value.
-	 */
-	private static function normaliseValue(string $value): string {
-		return mb_strtolower(trim($value));
-	}//end normaliseValue()
-
-	/**
-	 * A trimmed non-empty string, or null.
-	 *
-	 * @param mixed $value The raw value.
-	 *
-	 * @return string|null The text.
-	 */
-	private static function text(mixed $value): ?string {
-		if (is_scalar($value) === false) {
-			return null;
-		}
-
-		$text = trim((string)$value);
-		if ($text === '') {
-			return null;
-		}
-
-		return $text;
-	}//end text()
 }//end class

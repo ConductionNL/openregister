@@ -22,22 +22,20 @@ use OCA\OpenRegister\Service\Integration\ActivityFeedMerge;
 use OCA\OpenRegister\Service\Integration\ActivityFeedObject;
 use OCA\OpenRegister\Service\Integration\ActivityFeedService;
 use OCA\OpenRegister\Service\Integration\Providers\ActivityProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * No trail page means no audit rows; an entry whose moment cannot be read sorts as the epoch.
- *
- * @covers \OCA\OpenRegister\Service\Integration\ActivityFeedService
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses   \OCA\OpenRegister\Service\Integration\ActivityFeedMerge
- * @uses   \OCA\OpenRegister\Service\Integration\ActivityFeedObject
- * @uses   \OCA\OpenRegister\Service\Integration\ActivityFeedOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Service\Integration\ActivityFeedMerge
- * @uses \OCA\OpenRegister\Service\Integration\ActivityFeedObject
- * @uses \OCA\OpenRegister\Service\Integration\ActivityFeedOptions
  */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\ActivityFeedService::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\ActivityFeedMerge::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\ActivityFeedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\ActivityFeedOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\ActivityFeedRowScope::class)]
 class ActivityFeedServiceAuditRowsTest extends TestCase {
 
 	/**

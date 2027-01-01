@@ -22,11 +22,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Calculation;
 
 use OCA\OpenRegister\Service\Calculation\PropertyCalculations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Calculation\PropertyCalculations
- */
+#[CoversClass(\OCA\OpenRegister\Service\Calculation\PropertyCalculations::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class PropertyCalculationsEdgeTest extends TestCase
 {
     public function testOnlyNamedPropertiesWithAnObjectDefinitionForwardACalculation(): void

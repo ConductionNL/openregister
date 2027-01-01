@@ -230,12 +230,10 @@ interface ObjectServiceInterface {
 	/**
 	 * Search objects with a query.
 	 *
-	 * @param array   $query         The search query.
-	 * @param bool    $_rbac         Apply register RBAC.
-	 * @param bool    $_multitenancy Apply organisation scoping.
-	 * @param ?array  $ids           Restrict the search to these ids.
-	 * @param ?string $uses          Restrict to objects used by this one.
-	 * @param ?array  $views         Restrict the search to these views.
+	 * @param array         $query         The search query.
+	 * @param bool          $_rbac         Apply register RBAC.
+	 * @param bool          $_multitenancy Apply organisation scoping.
+	 * @param SearchOptions $options       The ids and uses to restrict to, and the views to apply.
 	 *
 	 * @return array|int Results, or a count when the query asks for one.
 	 */
@@ -243,9 +241,7 @@ interface ObjectServiceInterface {
 		array $query=[],
 		bool $_rbac=true,
 		bool $_multitenancy=true,
-		?array $ids=null,
-		?string $uses=null,
-		?array $views=null
+		SearchOptions $options=new SearchOptions()
 	): array|int;
 
 	/**
@@ -270,13 +266,11 @@ interface ObjectServiceInterface {
 	/**
 	 * Search objects and return a paginated result set.
 	 *
-	 * @param array   $query         The search query.
-	 * @param bool    $_rbac         Apply register RBAC.
-	 * @param bool    $_multitenancy Apply organisation scoping.
-	 * @param bool    $deleted       Include soft-deleted objects.
-	 * @param ?array  $ids           Restrict the search to these ids.
-	 * @param ?string $uses          Restrict to objects used by this one.
-	 * @param ?array  $views         Restrict the search to these views.
+	 * @param array         $query         The search query.
+	 * @param bool          $_rbac         Apply register RBAC.
+	 * @param bool          $_multitenancy Apply organisation scoping.
+	 * @param SearchOptions $options       The ids and uses to restrict to, the views to apply and
+	 *                                     the deleted flag echoed in the result metadata.
 	 *
 	 * @return array Results plus pagination metadata.
 	 */
@@ -284,10 +278,7 @@ interface ObjectServiceInterface {
 		array $query=[],
 		bool $_rbac=true,
 		bool $_multitenancy=true,
-		bool $deleted=false,
-		?array $ids=null,
-		?string $uses=null,
-		?array $views=null
+		SearchOptions $options=new SearchOptions()
 	): array;
 
 	/**
@@ -297,17 +288,15 @@ interface ObjectServiceInterface {
 	 * NUMERIC ids and return nothing for a slug, silently -- which is why this
 	 * method exists and why it is on the contract.
 	 *
-	 * @param string $registerSlug  The register slug.
-	 * @param string $schemaSlug    The schema slug.
-	 * @param array  $filters       Equality filters.
-	 * @param bool   $_rbac         Apply register RBAC.
-	 * @param bool   $_multitenancy Apply organisation scoping.
+	 * @param RegisterSchemaSlugs $target        The register slug and the schema slug.
+	 * @param array               $filters       Equality filters.
+	 * @param bool                $_rbac         Apply register RBAC.
+	 * @param bool                $_multitenancy Apply organisation scoping.
 	 *
 	 * @return array|int The matching objects, or a count.
 	 */
 	public function searchObjectsBySlug(
-		string $registerSlug,
-		string $schemaSlug,
+		RegisterSchemaSlugs $target,
 		array $filters=[],
 		bool $_rbac=true,
 		bool $_multitenancy=true
@@ -339,6 +328,13 @@ interface ObjectServiceInterface {
 
 	/**
 	 * Persist many objects in one bulk operation.
+	 *
+	 * Update semantics: a row whose uuid names a stored object updates it with
+	 * the properties the row carries (an explicit null clears one) and keeps
+	 * every property the row omits, whatever else is in the batch (the result
+	 * says `updateMode: "merge"`). saveObject() replaces instead and
+	 * patchObject() merges. Properties the schema does not declare are not
+	 * stored; the result lists them per uuid under `droppedProperties`.
 	 *
 	 * @param array           $objects       The objects to store.
 	 * @param BulkSaveOptions $options       The register and schema for rows that name none (id, UUID
@@ -443,14 +439,14 @@ interface ObjectServiceInterface {
 	/**
 	 * Take a lock on an object.
 	 *
-	 * @param LockRequest $request  The object, the process label, the duration in seconds and the flow
-	 *                              run step taking the lock. A run-scoped lock refuses every other caller,
-	 *                              the run's own runAs user included.
-	 * @param bool        $advisory Take an advisory (non-blocking) lock.
+	 * @param LockRequest $request The object, the process label, the duration in seconds, the flow run
+	 *                             step taking the lock and whether it is an advisory (pre-creation)
+	 *                             lock. A run-scoped lock refuses every other caller, the run's own
+	 *                             runAs user included.
 	 *
 	 * @return array The resulting lock state.
 	 */
-	public function lockObject(LockRequest $request, bool $advisory=false): array;
+	public function lockObject(LockRequest $request): array;
 
 	/**
 	 * Delete many objects by UUID.
@@ -610,6 +606,13 @@ interface ObjectServiceInterface {
 	/**
 	 * Find an object without emitting audit or read events.
 	 *
+	 * Only for a read the audit trail already covers or that serves no one:
+	 * a re-read inside a write that is itself audited, a system job, or a
+	 * lookup that hands nothing on. A read whose object is served to a
+	 * caller uses find(). Every caller in lib/ is listed, with its reason, in
+	 * tests/Unit/Architecture/UnauditedReadCallersTest.php, which fails on a
+	 * new one.
+	 *
 	 * @param string                 $id            Object id, UUID or slug.
 	 * @param ObjectFindOptions|null $options       Register, schema, extend and files; render and audit are ignored.
 	 * @param bool                   $_rbac         Apply register RBAC.
@@ -627,11 +630,10 @@ interface ObjectServiceInterface {
 	/**
 	 * Count the objects a search query would return.
 	 *
-	 * @param array   $query         The search query.
-	 * @param bool    $_rbac         Apply register RBAC.
-	 * @param bool    $_multitenancy Apply organisation scoping.
-	 * @param ?array  $ids           Restrict the search to these ids.
-	 * @param ?string $uses          Restrict to objects used by this one.
+	 * @param array           $query         The search query.
+	 * @param bool            $_rbac         Apply register RBAC.
+	 * @param bool            $_multitenancy Apply organisation scoping.
+	 * @param ObjectSelection $selection     The ids and uses to restrict the count to.
 	 *
 	 * @return int The number of matching objects.
 	 */
@@ -639,8 +641,7 @@ interface ObjectServiceInterface {
 		array $query=[],
 		bool $_rbac=true,
 		bool $_multitenancy=true,
-		?array $ids=null,
-		?string $uses=null
+		ObjectSelection $selection=new ObjectSelection()
 	): int;
 
 	/**
@@ -659,7 +660,7 @@ interface ObjectServiceInterface {
 	 *
 	 * @return ObjectValidationVerdict `valid`, and one error per refused property with the rule that refused it.
 	 *
-	 * @spec openspec/changes/records-validate-without-saving/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
 	 */
 	public function validateObject(array $object, string|int $register, string|int $schema, ?string $id=null): ObjectValidationVerdict;
 

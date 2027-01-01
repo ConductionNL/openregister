@@ -24,19 +24,21 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ApiVersion;
 use OCA\OpenRegister\Service\ApiVersion\ApiContractService;
 use OCA\OpenRegister\Service\ApiVersion\ApiVersion;
 use OCA\OpenRegister\Service\OasService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ApiVersion\ApiContractService
- * @uses   \OCA\OpenRegister\Service\ApiVersion\ApiVersion
- * @uses   \OCA\OpenRegister\Service\ApiVersion\ApiVersionLifecycle
- */
+#[CoversClass(\OCA\OpenRegister\Service\ApiVersion\ApiContractService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionLifecycle::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionField::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ApiContractServiceBehaviourTest extends TestCase
 {
     private function service(array $document, ?string $expectedRegister = null): ApiContractService
     {
         $oas = $this->createMock(OasService::class);
-        $oas->expects($this->once())->method('createOas')->with($expectedRegister, false)->willReturn($document);
+        $oas->expects($this->once())->method('createOas')->with($expectedRegister)->willReturn($document);
         return new ApiContractService($oas);
     }//end service()
 

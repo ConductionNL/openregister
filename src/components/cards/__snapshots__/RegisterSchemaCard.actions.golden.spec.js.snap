@@ -31,7 +31,7 @@ Are you absolutely sure? {"count":0,"schema":"Live"}",
     ],
     [
       "post",
-      "http://localhost/index.php/apps/openregister/api/bulk/7/3/delete-objects",
+      "http://localhost/index.php/apps/openregister/api/v1/bulk/7/3/delete-objects",
       {
         "hardDelete": true,
       },
@@ -88,7 +88,7 @@ Are you absolutely sure? {"count":2,"schema":"Gone"}",
     ],
     [
       "post",
-      "http://localhost/index.php/apps/openregister/api/bulk/7/3/delete-objects",
+      "http://localhost/index.php/apps/openregister/api/v1/bulk/7/3/delete-objects",
       {
         "hardDelete": true,
       },
@@ -149,7 +149,7 @@ Are you absolutely sure? {"active":3,"deleted":2,"total":5,"schema":"Schema thre
     ],
     [
       "post",
-      "http://localhost/index.php/apps/openregister/api/bulk/7/3/delete-objects",
+      "http://localhost/index.php/apps/openregister/api/v1/bulk/7/3/delete-objects",
       {
         "hardDelete": true,
       },
@@ -209,7 +209,7 @@ Are you absolutely sure? {"active":3,"deleted":2,"total":5,"schema":"Schema thre
     ],
     [
       "post",
-      "http://localhost/index.php/apps/openregister/api/bulk/7/3/delete-objects",
+      "http://localhost/index.php/apps/openregister/api/v1/bulk/7/3/delete-objects",
       {
         "hardDelete": true,
       },
@@ -278,7 +278,7 @@ They will be marked as deleted but can be permanently removed later. {"count":3,
     ],
     [
       "post",
-      "http://localhost/index.php/apps/openregister/api/bulk/7/3/delete-objects",
+      "http://localhost/index.php/apps/openregister/api/v1/bulk/7/3/delete-objects",
       {
         "hardDelete": false,
       },
@@ -355,7 +355,7 @@ They will be marked as deleted but can be permanently removed later. {"count":3,
     ],
     [
       "post",
-      "http://localhost/index.php/apps/openregister/api/bulk/7/3/delete-objects",
+      "http://localhost/index.php/apps/openregister/api/v1/bulk/7/3/delete-objects",
       {
         "hardDelete": false,
       },
@@ -407,7 +407,7 @@ They will be marked as deleted but can be permanently removed later. {"count":3,
     ],
     [
       "post",
-      "http://localhost/index.php/apps/openregister/api/bulk/7/3/delete-objects",
+      "http://localhost/index.php/apps/openregister/api/v1/bulk/7/3/delete-objects",
       {
         "hardDelete": false,
       },
@@ -449,7 +449,7 @@ exports[`register card schema actions golden deleteSchemaObjects soft none activ
   "mockLog": [
     [
       "error",
-      "No active objects to soft-delete for schema {schema}. Use "Permanently Delete" to remove soft-deleted objects. {"schema":"Gone"}",
+      "No active objects to soft-delete for schema {schema}. Use "Permanently delete" to remove soft-deleted objects. {"schema":"Gone"}",
     ],
   ],
 }
@@ -496,7 +496,7 @@ exports[`register card schema actions golden removeSchemaFromRegister empty 1`] 
     ],
     [
       "delete",
-      "http://localhost/index.php/apps/openregister/api/schemas/4",
+      "http://localhost/index.php/apps/openregister/api/v1/schemas/4",
       {
         "headers": {
           "Accept": "application/json",
@@ -534,7 +534,7 @@ exports[`register card schema actions golden removeSchemaFromRegister fails 1`] 
     ],
     [
       "delete",
-      "http://localhost/index.php/apps/openregister/api/schemas/4",
+      "http://localhost/index.php/apps/openregister/api/v1/schemas/4",
       {
         "headers": {
           "Accept": "application/json",
@@ -577,6 +577,28 @@ exports[`register card schema actions golden removeSchemaFromRegister has object
 }
 `;
 
+exports[`register card schema actions golden removeSchemaFromRegister one object 1`] = `
+{
+  "input": [
+    {
+      "id": 4,
+      "stats": {
+        "objects": {
+          "total": 1,
+        },
+      },
+      "title": "Single",
+    },
+  ],
+  "mockLog": [
+    [
+      "error",
+      "Cannot remove schema {schema} because it contains {count} objects {"schema":"Single","count":1}",
+    ],
+  ],
+}
+`;
+
 exports[`register card schema actions golden setSchemaConfiguration blob 1`] = `
 {
   "input": [
@@ -595,7 +617,7 @@ exports[`register card schema actions golden setSchemaConfiguration blob 1`] = `
   "mockLog": [
     [
       "get",
-      "http://localhost/index.php/apps/openregister/api/schemas/3",
+      "http://localhost/index.php/apps/openregister/api/v1/schemas/3",
       {
         "headers": {
           "Accept": "application/json",
@@ -608,7 +630,7 @@ exports[`register card schema actions golden setSchemaConfiguration blob 1`] = `
     ],
     [
       "put",
-      "http://localhost/index.php/apps/openregister/api/schemas/3",
+      "http://localhost/index.php/apps/openregister/api/v1/schemas/3",
       {
         "description": "",
         "properties": {
@@ -658,7 +680,7 @@ exports[`register card schema actions golden setSchemaConfiguration blob bare sc
   "mockLog": [
     [
       "get",
-      "http://localhost/index.php/apps/openregister/api/schemas/3",
+      "http://localhost/index.php/apps/openregister/api/v1/schemas/3",
       {
         "headers": {
           "Accept": "application/json",
@@ -671,7 +693,7 @@ exports[`register card schema actions golden setSchemaConfiguration blob bare sc
     ],
     [
       "put",
-      "http://localhost/index.php/apps/openregister/api/schemas/3",
+      "http://localhost/index.php/apps/openregister/api/v1/schemas/3",
       {
         "description": "",
         "properties": {},
@@ -716,7 +738,7 @@ exports[`register card schema actions golden setSchemaConfiguration fetch fails 
   "mockLog": [
     [
       "get",
-      "http://localhost/index.php/apps/openregister/api/schemas/3",
+      "http://localhost/index.php/apps/openregister/api/v1/schemas/3",
       {
         "headers": {
           "Accept": "application/json",
@@ -754,7 +776,7 @@ exports[`register card schema actions golden setSchemaConfiguration magic 1`] = 
   "mockLog": [
     [
       "get",
-      "http://localhost/index.php/apps/openregister/api/schemas/3",
+      "http://localhost/index.php/apps/openregister/api/v1/schemas/3",
       {
         "headers": {
           "Accept": "application/json",
@@ -767,7 +789,7 @@ exports[`register card schema actions golden setSchemaConfiguration magic 1`] = 
     ],
     [
       "put",
-      "http://localhost/index.php/apps/openregister/api/schemas/3",
+      "http://localhost/index.php/apps/openregister/api/v1/schemas/3",
       {
         "description": "d",
         "properties": {
@@ -827,7 +849,7 @@ exports[`register card schema actions golden setSchemaConfiguration magic bare s
   "mockLog": [
     [
       "get",
-      "http://localhost/index.php/apps/openregister/api/schemas/3",
+      "http://localhost/index.php/apps/openregister/api/v1/schemas/3",
       {
         "headers": {
           "Accept": "application/json",
@@ -840,7 +862,7 @@ exports[`register card schema actions golden setSchemaConfiguration magic bare s
     ],
     [
       "put",
-      "http://localhost/index.php/apps/openregister/api/schemas/3",
+      "http://localhost/index.php/apps/openregister/api/v1/schemas/3",
       {
         "description": "",
         "properties": {},
@@ -885,7 +907,7 @@ exports[`register card schema actions golden setSchemaConfiguration magic null p
   "mockLog": [
     [
       "get",
-      "http://localhost/index.php/apps/openregister/api/schemas/3",
+      "http://localhost/index.php/apps/openregister/api/v1/schemas/3",
       {
         "headers": {
           "Accept": "application/json",
@@ -898,7 +920,7 @@ exports[`register card schema actions golden setSchemaConfiguration magic null p
     ],
     [
       "put",
-      "http://localhost/index.php/apps/openregister/api/schemas/3",
+      "http://localhost/index.php/apps/openregister/api/v1/schemas/3",
       {
         "description": "",
         "properties": {},
@@ -943,7 +965,7 @@ exports[`register card schema actions golden setSchemaConfiguration save fails 1
   "mockLog": [
     [
       "get",
-      "http://localhost/index.php/apps/openregister/api/schemas/3",
+      "http://localhost/index.php/apps/openregister/api/v1/schemas/3",
       {
         "headers": {
           "Accept": "application/json",
@@ -956,7 +978,7 @@ exports[`register card schema actions golden setSchemaConfiguration save fails 1
     ],
     [
       "put",
-      "http://localhost/index.php/apps/openregister/api/schemas/3",
+      "http://localhost/index.php/apps/openregister/api/v1/schemas/3",
       {
         "description": "",
         "properties": {},
@@ -1005,7 +1027,7 @@ exports[`register card schema actions golden syncMagicTable columns only 1`] = `
     ],
     [
       "post",
-      "http://localhost/index.php/apps/openregister/api/tables/sync/7/3",
+      "http://localhost/index.php/apps/openregister/api/v1/tables/sync/7/3",
       {},
       {
         "headers": {
@@ -1043,7 +1065,7 @@ exports[`register card schema actions golden syncMagicTable empty error 1`] = `
     ],
     [
       "post",
-      "http://localhost/index.php/apps/openregister/api/tables/sync/7/3",
+      "http://localhost/index.php/apps/openregister/api/v1/tables/sync/7/3",
       {},
       {
         "headers": {
@@ -1086,7 +1108,7 @@ exports[`register card schema actions golden syncMagicTable full stats 1`] = `
     ],
     [
       "post",
-      "http://localhost/index.php/apps/openregister/api/tables/sync/7/3",
+      "http://localhost/index.php/apps/openregister/api/v1/tables/sync/7/3",
       {},
       {
         "headers": {
@@ -1124,7 +1146,7 @@ exports[`register card schema actions golden syncMagicTable network error 1`] = 
     ],
     [
       "post",
-      "http://localhost/index.php/apps/openregister/api/tables/sync/7/3",
+      "http://localhost/index.php/apps/openregister/api/v1/tables/sync/7/3",
       {},
       {
         "headers": {
@@ -1167,7 +1189,7 @@ exports[`register card schema actions golden syncMagicTable no data 1`] = `
     ],
     [
       "post",
-      "http://localhost/index.php/apps/openregister/api/tables/sync/7/3",
+      "http://localhost/index.php/apps/openregister/api/v1/tables/sync/7/3",
       {},
       {
         "headers": {
@@ -1205,7 +1227,7 @@ exports[`register card schema actions golden syncMagicTable no details 1`] = `
     ],
     [
       "post",
-      "http://localhost/index.php/apps/openregister/api/tables/sync/7/3",
+      "http://localhost/index.php/apps/openregister/api/v1/tables/sync/7/3",
       {},
       {
         "headers": {
@@ -1243,7 +1265,7 @@ exports[`register card schema actions golden syncMagicTable no success 1`] = `
     ],
     [
       "post",
-      "http://localhost/index.php/apps/openregister/api/tables/sync/7/3",
+      "http://localhost/index.php/apps/openregister/api/v1/tables/sync/7/3",
       {},
       {
         "headers": {
@@ -1281,7 +1303,7 @@ exports[`register card schema actions golden syncMagicTable server message 1`] =
     ],
     [
       "post",
-      "http://localhost/index.php/apps/openregister/api/tables/sync/7/3",
+      "http://localhost/index.php/apps/openregister/api/v1/tables/sync/7/3",
       {},
       {
         "headers": {
@@ -1324,7 +1346,7 @@ exports[`register card schema actions golden syncMagicTable unchanged columns 1`
     ],
     [
       "post",
-      "http://localhost/index.php/apps/openregister/api/tables/sync/7/3",
+      "http://localhost/index.php/apps/openregister/api/v1/tables/sync/7/3",
       {},
       {
         "headers": {
@@ -1362,7 +1384,7 @@ exports[`register card schema actions golden validateSchemaObjects fails 1`] = `
     ],
     [
       "post",
-      "http://localhost/index.php/apps/openregister/api/objects/validate",
+      "http://localhost/index.php/apps/openregister/api/v1/objects/validate",
       {
         "register": 7,
         "schema": 3,
@@ -1408,7 +1430,7 @@ exports[`register card schema actions golden validateSchemaObjects no success 1`
     ],
     [
       "post",
-      "http://localhost/index.php/apps/openregister/api/objects/validate",
+      "http://localhost/index.php/apps/openregister/api/v1/objects/validate",
       {
         "register": 7,
         "schema": 3,
@@ -1449,7 +1471,7 @@ exports[`register card schema actions golden validateSchemaObjects success 1`] =
     ],
     [
       "post",
-      "http://localhost/index.php/apps/openregister/api/objects/validate",
+      "http://localhost/index.php/apps/openregister/api/v1/objects/validate",
       {
         "register": 7,
         "schema": 3,
@@ -1501,7 +1523,7 @@ exports[`register card schema actions golden validateSchemaObjects success error
     ],
     [
       "post",
-      "http://localhost/index.php/apps/openregister/api/objects/validate",
+      "http://localhost/index.php/apps/openregister/api/v1/objects/validate",
       {
         "register": 7,
         "schema": 3,
@@ -1546,7 +1568,7 @@ exports[`register card schema actions golden validateSchemaObjects success no er
     ],
     [
       "post",
-      "http://localhost/index.php/apps/openregister/api/objects/validate",
+      "http://localhost/index.php/apps/openregister/api/v1/objects/validate",
       {
         "register": 7,
         "schema": 3,

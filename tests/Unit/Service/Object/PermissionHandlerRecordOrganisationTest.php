@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\ConditionUserResolvers;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\OperatorEvaluator;
 use OCA\OpenRegister\Service\Rbac\DenyEnforcementMode;
@@ -36,6 +37,9 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -43,56 +47,56 @@ use RuntimeException;
 
 /**
  * Tests that a record's data cannot stand in for its organisation.
- *
- * @covers \OCA\OpenRegister\Service\Object\PermissionHandler
- * @uses   \OCA\OpenRegister\Service\Object\DenialQuestion
- * @uses   \OCA\OpenRegister\Service\ConditionMatcher
- * @uses   \OCA\OpenRegister\Service\OperatorEvaluator
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Rbac\DenyEnforcementMode
- * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses   \OCA\OpenRegister\Service\Object\PermissionCheck
- * @uses   \OCA\OpenRegister\Service\Rbac\DenyResolver
- * @uses   \OCA\OpenRegister\Service\Rbac\DenyEntryMatcher
- * @uses   \OCA\OpenRegister\Service\Rbac\GrantConstraints
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
- * @uses   \OCA\OpenRegister\Service\SystemOperationContext
- * @uses \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope
- * @uses   \OCA\OpenRegister\Service\Object\GroupRuleEntries
- * @uses   \OCA\OpenRegister\Service\Object\GroupRuleRequest
- * @uses   \OCA\OpenRegister\Service\ConditionUserResolvers
- * @uses   \OCA\OpenRegister\Service\Object\ObjectSelection
- * @uses   \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices
- * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionDataServices
- * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionDenyServices
- * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
- * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
- * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
- * @uses   \OCA\OpenRegister\Service\Object\QueryHandlers
- * @uses   \OCA\OpenRegister\Service\Object\QueryPlatform
- * @uses   \OCA\OpenRegister\Service\Object\QueryRefinements
- * @uses   \OCA\OpenRegister\Service\OrganisationContext
- * @uses   \OCA\OpenRegister\Service\Rbac\DenyQuestion
- * @uses   \OCA\OpenRegister\Service\Rbac\McpScope
- * @uses   \OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\ConditionUserResolvers
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDataServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDenyServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
- * @uses \OCA\OpenRegister\Service\Rbac\DenyQuestion
- * @uses \OCA\OpenRegister\Service\Rbac\McpScope
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\PermissionHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DenialQuestion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConditionMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OperatorEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEnforcementMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEntryMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantConstraints::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectScopeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RecordMetadataConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConditionUserResolvers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDataServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDenyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\QueryHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\QueryPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\QueryRefinements::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyQuestion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\McpScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\UndecidablePosture::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\AuthorizationBlock::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantNarrower::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\NarrowedAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\NestedMatchPath::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
 class PermissionHandlerRecordOrganisationTest extends TestCase {
 
 	/**
@@ -108,19 +112,19 @@ class PermissionHandlerRecordOrganisationTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(IUserSession::class);
 		$userSession->method('getUser')->willReturn($user);
-		$userManager = $this->createMock(originalClassName: IUserManager::class);
+		$userManager = $this->createMock(IUserManager::class);
 		$userManager->method('get')->willReturn($user);
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('getUserGroupIds')->willReturn(['editors']);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException(message: 'not available'));
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueBool')->willReturnCallback(
 			static fn (string $app, string $key, bool $default = false): bool => $default
 		);
@@ -139,8 +143,8 @@ class PermissionHandlerRecordOrganisationTest extends TestCase {
 			userSession: $userSession,
 			userManager: $userManager,
 			groupManager: $groupManager,
-			schemaMapper: $this->createMock(originalClassName: SchemaMapper::class),
-			objectEntityMapper: $this->createMock(originalClassName: MagicMapper::class),
+			schemaMapper: $this->createMock(SchemaMapper::class),
+			objectEntityMapper: $this->createMock(MagicMapper::class),
 			conditionMatcher: new ConditionMatcher(
 				users: new ConditionUserResolvers(userSession: $userSession),
 				container: $container,
@@ -174,17 +178,14 @@ class PermissionHandlerRecordOrganisationTest extends TestCase {
 	 * @param array<string, mixed> $data The record's data.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider forgedData
 	 */
+	#[DataProvider('forgedData')]
 	public function testTheRecordsDataDoesNotStandInForItsOrganisation(array $data): void {
 		$this->assertFalse(
-			condition: $this->handler->hasPermission(
-				schema: $this->schema(),
-				action: 'update',
-				userId: 'alice',
-				objectOwner: 'bob',
-				object: $this->record(organisation: 'org-b', data: $data)
+			$this->handler->hasPermission(
+				ask: (new PermissionAsk(schema: $this->schema(), action: 'update'))
+					->askedBy(userId: 'alice', objectOwner: 'bob')
+					->about(object: $this->record(organisation: 'org-b', data: $data), register: null)
 			)
 		);
 
@@ -197,12 +198,10 @@ class PermissionHandlerRecordOrganisationTest extends TestCase {
 	 */
 	public function testTheRecordsOwnOrganisationAnswers(): void {
 		$this->assertTrue(
-			condition: $this->handler->hasPermission(
-				schema: $this->schema(),
-				action: 'update',
-				userId: 'alice',
-				objectOwner: 'bob',
-				object: $this->record(organisation: 'org-a', data: ['title' => 'x', '@self' => ['organisation' => 'org-b']])
+			$this->handler->hasPermission(
+				ask: (new PermissionAsk(schema: $this->schema(), action: 'update'))
+					->askedBy(userId: 'alice', objectOwner: 'bob')
+					->about(object: $this->record(organisation: 'org-a', data: ['title' => 'x', '@self' => ['organisation' => 'org-b']]), register: null)
 			)
 		);
 
@@ -225,19 +224,17 @@ class PermissionHandlerRecordOrganisationTest extends TestCase {
 		);
 
 		$this->assertFalse(
-			condition: $this->handler->hasPermission(
-				schema: $schema,
-				action: 'update',
-				userId: 'alice',
-				objectOwner: 'bob',
-				object: $this->record(organisation: 'org-b', data: ['title' => 'x', '@self' => ['organisation' => 'org-a']])
+			$this->handler->hasPermission(
+				ask: (new PermissionAsk(schema: $schema, action: 'update'))
+					->askedBy(userId: 'alice', objectOwner: 'bob')
+					->about(object: $this->record(organisation: 'org-b', data: ['title' => 'x', '@self' => ['organisation' => 'org-a']]), register: null)
 			)
 		);
 
 		$own = $this->record(organisation: 'org-a', data: ['title' => 'x']);
 		$own->setUuid('rec-3');
 		$this->assertTrue(
-			condition: $this->handler->hasPermission(schema: $schema, action: 'update', userId: 'alice', objectOwner: 'bob', object: $own)
+			$this->handler->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'update'))->askedBy(userId: 'alice', objectOwner: 'bob')->about(object: $own, register: null))
 		);
 
 	}//end testAUserOverrideReadsTheRecordsOwnOrganisation()
@@ -260,23 +257,19 @@ class PermissionHandlerRecordOrganisationTest extends TestCase {
 		);
 
 		$this->assertFalse(
-			condition: $this->handler->hasPermission(
-				schema: $schema,
-				action: 'update',
-				userId: 'alice',
-				objectOwner: 'bob',
-				object: $this->record(organisation: 'org-a', data: ['title' => 'x', '@self' => ['organisation' => 'org-b']])
+			$this->handler->hasPermission(
+				ask: (new PermissionAsk(schema: $schema, action: 'update'))
+					->askedBy(userId: 'alice', objectOwner: 'bob')
+					->about(object: $this->record(organisation: 'org-a', data: ['title' => 'x', '@self' => ['organisation' => 'org-b']]), register: null)
 			)
 		);
 		$other = $this->record(organisation: 'org-b', data: ['title' => 'x']);
 		$other->setUuid('rec-2');
 		$this->assertTrue(
-			condition: $this->handler->hasPermission(
-				schema: $schema,
-				action: 'update',
-				userId: 'alice',
-				objectOwner: 'bob',
-				object: $other
+			$this->handler->hasPermission(
+				ask: (new PermissionAsk(schema: $schema, action: 'update'))
+					->askedBy(userId: 'alice', objectOwner: 'bob')
+					->about(object: $other, register: null)
 			)
 		);
 
@@ -306,17 +299,16 @@ class PermissionHandlerRecordOrganisationTest extends TestCase {
 	 * @param array<string, mixed> $data  The record's data.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider forgedMetadata
 	 */
+	#[DataProvider('forgedMetadata')]
 	public function testTheRecordsDataDoesNotStandInForItsMetadata(string $field, mixed $value, array $data): void {
 		$schema = $this->schemaWith(authorization: ['read' => ['editors'], 'update' => [['group' => 'editors', 'match' => [$field => $value]]]]);
 		$record = $this->record(organisation: 'org-b', data: $data);
 		$record->setUuid('rec-meta-' . md5(serialize($data)));
 
 		$this->assertFalse(
-			condition: $this->handler->hasPermission(schema: $schema, action: 'update', userId: 'alice', objectOwner: 'bob', object: $record),
-			message: 'the data answered ' . $field
+			$this->handler->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'update'))->askedBy(userId: 'alice', objectOwner: 'bob')->about(object: $record, register: null)),
+			'the data answered ' . $field
 		);
 
 	}//end testTheRecordsDataDoesNotStandInForItsMetadata()
@@ -339,8 +331,8 @@ class PermissionHandlerRecordOrganisationTest extends TestCase {
 			}
 
 			$this->assertTrue(
-				condition: $this->handler->hasPermission(schema: $schema, action: 'update', userId: 'alice', objectOwner: 'carol', object: $record),
-				message: 'the record did not answer ' . $field
+				$this->handler->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'update'))->askedBy(userId: 'alice', objectOwner: 'carol')->about(object: $record, register: null)),
+				'the record did not answer ' . $field
 			);
 		}
 
@@ -364,13 +356,13 @@ class PermissionHandlerRecordOrganisationTest extends TestCase {
 		$own->setUuid('rec-four-eyes');
 		$own->setOwner('alice');
 		$this->assertFalse(
-			condition: $this->handler->hasPermission(schema: $schema, action: 'update', userId: 'alice', objectOwner: 'alice', object: $own)
+			$this->handler->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'update'))->askedBy(userId: 'alice', objectOwner: 'alice')->about(object: $own, register: null))
 		);
 
 		$other = $this->record(organisation: 'org-b', data: ['title' => 'x', '@self' => ['owner' => 'alice'], '_owner' => 'alice']);
 		$other->setUuid('rec-four-eyes-other');
 		$this->assertTrue(
-			condition: $this->handler->hasPermission(schema: $schema, action: 'update', userId: 'alice', objectOwner: 'bob', object: $other)
+			$this->handler->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'update'))->askedBy(userId: 'alice', objectOwner: 'bob')->about(object: $other, register: null))
 		);
 
 	}//end testAConditionalDenyOnTheOwnerReadsTheRecordsOwner()

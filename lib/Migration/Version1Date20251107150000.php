@@ -19,14 +19,25 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
 /**
  * Create feedback table for storing user feedback on AI messages
+ *
+ * @spec openspec/specs/chat-ai/spec.md
  */
 class Version1Date20251107150000 extends SimpleMigrationStep {
+	/**
+	 * The file that describes the feedback table.
+	 *
+	 * Besides an index per reference, `openregister_feedback_msg_user` finds the existing feedback of a
+	 * user on a message.
+	 *
+	 * @var string
+	 */
+	private const TABLE_FILE = __DIR__ . '/feedback-table.json';
+
 	/**
 	 * Create feedback table for storing user feedback on AI messages
 	 *
@@ -36,121 +47,21 @@ class Version1Date20251107150000 extends SimpleMigrationStep {
 	 *
 	 * @return null|ISchemaWrapper Updated schema or null
 	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength) Database migration requires many column definitions
+	 * @spec openspec/specs/chat-ai/spec.md
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
 		 */
 
 		$schema = $schemaClosure();
-
-		if ($schema->hasTable('openregister_feedback') === false) {
-			$table = $schema->createTable('openregister_feedback');
-
-			$table->addColumn(
-				'id',
-				Types::BIGINT,
-				[
-					'autoincrement' => true,
-					'notnull' => true,
-					'unsigned' => true,
-				]
-			);
-			$table->addColumn(
-				'uuid',
-				Types::STRING,
-				[
-					'notnull' => true,
-					'length' => 36,
-				]
-			);
-			$table->addColumn(
-				'message_id',
-				Types::BIGINT,
-				[
-					'notnull' => true,
-					'unsigned' => true,
-				]
-			);
-			$table->addColumn(
-				'conversation_id',
-				Types::BIGINT,
-				[
-					'notnull' => true,
-					'unsigned' => true,
-				]
-			);
-			$table->addColumn(
-				'agent_id',
-				Types::BIGINT,
-				[
-					'notnull' => true,
-					'unsigned' => true,
-				]
-			);
-			$table->addColumn(
-				'user_id',
-				Types::STRING,
-				[
-					'notnull' => true,
-					'length' => 64,
-				]
-			);
-			$table->addColumn(
-				'organisation',
-				Types::STRING,
-				[
-					'notnull' => false,
-					'length' => 36,
-				]
-			);
-			$table->addColumn(
-				'type',
-				Types::STRING,
-				[
-					'notnull' => true,
-					'length' => 20,
-					'comment' => 'positive or negative',
-				]
-			);
-			$table->addColumn(
-				'comment',
-				Types::TEXT,
-				[
-					'notnull' => false,
-					'comment' => 'Optional user comment about the feedback',
-				]
-			);
-			$table->addColumn(
-				'created',
-				Types::DATETIME,
-				[
-					'notnull' => false,
-				]
-			);
-			$table->addColumn(
-				'updated',
-				Types::DATETIME,
-				[
-					'notnull' => false,
-				]
-			);
-
-			$table->setPrimaryKey(['id']);
-			$table->addUniqueIndex(['uuid'], 'openregister_feedback_uuid');
-			$table->addIndex(['message_id'], 'openregister_feedback_message');
-			$table->addIndex(['conversation_id'], 'openregister_feedback_conv');
-			$table->addIndex(['agent_id'], 'openregister_feedback_agent');
-			$table->addIndex(['user_id'], 'openregister_feedback_user');
-			$table->addIndex(['organisation'], 'openregister_feedback_org');
-			$table->addIndex(['type'], 'openregister_feedback_type');
-
-			// Composite index for finding existing feedback by message and user.
-			$table->addIndex(['message_id', 'user_id'], 'openregister_feedback_msg_user');
-
+		if ($schema->hasTable('openregister_feedback') === true) {
 			return $schema;
-		}//end if
+		}
+
+		$table = (new MigrationData())->read(file: self::TABLE_FILE);
+		(new TableBlueprint(columns: $table['columns'], indexes: $table['indexes']))->createIn(schema: $schema, tableName: 'openregister_feedback');
 
 		return $schema;
 	}//end changeSchema()

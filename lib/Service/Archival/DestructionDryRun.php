@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/appraisal-inherited-from-a-parent/specs/archivering-vernietiging/spec.md
+ * @spec openspec/specs/archivering-vernietiging/spec.md
  */
 
 declare(strict_types=1);
@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Archival;
 
 use DateTime;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\DisposalSweep;
@@ -42,7 +43,7 @@ use Throwable;
  * because an ancestor is kept permanently or could not be read, naming that
  * ancestor and its appraisal.
  *
- * @spec openspec/changes/appraisal-inherited-from-a-parent/specs/archivering-vernietiging/spec.md
+ * @spec openspec/specs/archivering-vernietiging/spec.md
  */
 class DestructionDryRun {
 
@@ -65,7 +66,7 @@ class DestructionDryRun {
 	 *
 	 * @return array{eligible: array<int, array<string, string>>, heldBack: array<int, array<string, mixed>>, scanned: int, truncated: bool}
 	 *
-	 * @spec openspec/changes/appraisal-inherited-from-a-parent/specs/archivering-vernietiging/spec.md
+	 * @spec openspec/specs/archivering-vernietiging/spec.md
 	 */
 	public function run(): array {
 		$sweep    = new DisposalSweep(
@@ -73,29 +74,34 @@ class DestructionDryRun {
 			excludeUuids: $this->retention->getObjectsOnPendingDestructionLists()
 		);
 		$heldBack = [];
-		$scan     = $this->retention->scanObjectsWithRetention(
-			accept: function (ObjectEntity $object) use ($sweep, &$heldBack): bool {
-				$refusal = $this->retention->destructionRefusalIn(object: $object, sweep: $sweep);
-				if ($refusal !== null && self::isInherited(reason: $refusal) === true) {
-					$heldBack[] = $this->heldBackEntry(object: $object, reason: $refusal);
-				}
-
-				return $refusal === null;
-			}
-		);
-
-		$eligible = [];
-		foreach ($scan['objects'] as $object) {
-			$eligible[] = self::summary(object: $object);
-		}
+		$scan     = $this->retention->scanObjectsWithRetention(accept: $this->acceptor(sweep: $sweep, heldBack: $heldBack));
 
 		return [
-			'eligible'  => $eligible,
+			'eligible'  => array_map(static fn (ObjectEntity $object): array => self::summary(object: $object), $scan['objects']),
 			'heldBack'  => $heldBack,
 			'scanned'   => (int) $scan['scanned'],
 			'truncated' => (bool) $scan['truncated'],
 		];
 	}//end run()
+
+	/**
+	 * The scan's accept callback: true for an eligible object, recording one held back by inheritance.
+	 *
+	 * @param DisposalSweep                     $sweep    The sweep the destruction rule runs in.
+	 * @param array<int, array<string, mixed>> $heldBack Collects the objects held back by inheritance.
+	 *
+	 * @return callable(ObjectEntity): bool
+	 */
+	private function acceptor(DisposalSweep $sweep, array &$heldBack): callable {
+		return function (ObjectEntity $object) use ($sweep, &$heldBack): bool {
+			$refusal = $this->retention->destructionRefusalIn(object: $object, sweep: $sweep);
+			if ($refusal !== null && self::isInherited(reason: $refusal) === true) {
+				$heldBack[] = $this->heldBackEntry(object: $object, reason: $refusal);
+			}
+
+			return $refusal === null;
+		};
+	}//end acceptor()
 
 	/**
 	 * Whether a refusal comes from an inherited appraisal.
@@ -104,7 +110,7 @@ class DestructionDryRun {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/appraisal-inherited-from-a-parent/specs/archivering-vernietiging/spec.md
+	 * @spec openspec/specs/archivering-vernietiging/spec.md
 	 */
 	public static function isInherited(string $reason): bool {
 		return str_starts_with($reason, InheritedAppraisal::REASON_PERMANENT_ANCESTOR.':') === true
@@ -120,18 +126,12 @@ class DestructionDryRun {
 	 * @return array<string, mixed>
 	 */
 	private function heldBackEntry(ObjectEntity $object, string $reason): array {
-		$entry = self::summary(object: $object);
-		$parts = explode(':', $reason, 3);
+		$entry           = self::summary(object: $object);
+		$parts           = explode(':', $reason, 3);
 		$entry['reason'] = $parts[0];
 
 		if ($parts[0] === InheritedAppraisal::REASON_UNRESOLVED_ANCESTOR) {
-			$entry['ancestor'] = [
-				'uuid'      => (string) ($parts[2] ?? ''),
-				'name'      => null,
-				'appraisal' => null,
-				'property'  => (string) ($parts[1] ?? ''),
-			];
-
+			$entry['ancestor'] = self::unresolvedAncestor(property: (string) ($parts[1] ?? ''), uuid: (string) ($parts[2] ?? ''));
 			return $entry;
 		}
 
@@ -139,6 +139,18 @@ class DestructionDryRun {
 
 		return $entry;
 	}//end heldBackEntry()
+
+	/**
+	 * An ancestor that could not be resolved: only its uuid and the property that points to it are known.
+	 *
+	 * @param string $property The property that references the ancestor.
+	 * @param string $uuid     The ancestor's uuid.
+	 *
+	 * @return array{uuid: string, name: null, appraisal: null, property: string}
+	 */
+	private static function unresolvedAncestor(string $property, string $uuid): array {
+		return ['uuid' => $uuid, 'name' => null, 'appraisal' => null, 'property' => $property];
+	}//end unresolvedAncestor()
 
 	/**
 	 * Name an ancestor kept permanently; its appraisal is read from the ancestor itself.
@@ -149,17 +161,8 @@ class DestructionDryRun {
 	 */
 	private function ancestor(string $uuid): array {
 		$ancestor = ['uuid' => $uuid, 'name' => null, 'appraisal' => null, 'property' => null];
-		try {
-			$found = $this->objects->findAcrossAllSources(identifier: $uuid, includeDeleted: false, _rbac: false, _multitenancy: false)['object'];
-		} catch (Throwable $failure) {
-			$this->logger->info(
-				'[DestructionDryRun] The ancestor holding an object back could not be read to name it',
-				['ancestor' => $uuid, 'exception' => $failure->getMessage()]
-			);
-			return $ancestor;
-		}
-
-		if ($found instanceof ObjectEntity === false) {
+		$found    = $this->readAncestor(uuid: $uuid);
+		if ($found === null) {
 			return $ancestor;
 		}
 
@@ -171,6 +174,31 @@ class DestructionDryRun {
 
 		return $ancestor;
 	}//end ancestor()
+
+	/**
+	 * Read an ancestor across all sources, or null when it is absent or could not be read (logged).
+	 *
+	 * @param string $uuid The ancestor's uuid.
+	 *
+	 * @return ObjectEntity|null The ancestor.
+	 */
+	private function readAncestor(string $uuid): ?ObjectEntity {
+		try {
+			$found = $this->objects->findAcross(find: new MagicIdentifierFind(identifier: $uuid), _rbac: false, _multitenancy: false)['object'];
+		} catch (Throwable $failure) {
+			$this->logger->info(
+				'[DestructionDryRun] The ancestor holding an object back could not be read to name it',
+				['ancestor' => $uuid, 'exception' => $failure->getMessage()]
+			);
+			return null;
+		}
+
+		if ($found instanceof ObjectEntity === false) {
+			return null;
+		}
+
+		return $found;
+	}//end readAncestor()
 
 	/**
 	 * The uuid, name and schema of an object.

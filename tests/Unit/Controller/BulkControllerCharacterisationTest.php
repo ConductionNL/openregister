@@ -62,6 +62,8 @@ class BulkControllerCharacterisationTest extends TestCase {
 
 	private IDBConnection&MockObject $db;
 
+	private \Psr\Log\LoggerInterface&MockObject $logger;
+
 	private BulkController $controller;
 
 	protected function setUp(): void {
@@ -73,6 +75,7 @@ class BulkControllerCharacterisationTest extends TestCase {
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->db = $this->createMock(IDBConnection::class);
+		$this->logger = $this->createMock(\Psr\Log\LoggerInterface::class);
 
 		$this->objectService->method('setRegister')->willReturnSelf();
 		$this->objectService->method('setSchema')->willReturnSelf();
@@ -87,7 +90,9 @@ class BulkControllerCharacterisationTest extends TestCase {
 			$this->schemaMapper,
 			$this->userSession,
 			$this->groupManager,
-			$this->db
+			$this->db,
+			null,
+			$this->logger
 		);
 	}
 
@@ -136,7 +141,7 @@ class BulkControllerCharacterisationTest extends TestCase {
 		$this->assertArrayHasKey('detail', $data);
 	}
 
-	public function testSaveGenericFailureCarriesItsPrefix(): void {
+	public function testSaveGenericFailureAnswersAGenericBody(): void {
 		$this->asAdmin();
 		$this->schemaMapper->method('find')->willReturn($this->schema(2));
 		$this->request->method('getParams')->willReturn(['objects' => [['name' => 'a']]]);
@@ -145,7 +150,7 @@ class BulkControllerCharacterisationTest extends TestCase {
 		$response = $this->controller->save('1', '2');
 
 		$this->assertSame(500, $response->getStatus());
-		$this->assertSame(['error' => 'Bulk save operation failed: boom'], $response->getData());
+		$this->assertSame(['error' => 'Internal server error'], $response->getData());
 	}
 
 	public function testAnAtomicRollbackWithoutAnIndexNamesARow(): void {
@@ -173,7 +178,7 @@ class BulkControllerCharacterisationTest extends TestCase {
 	public function testDeleteSchemaAnswers404ForAnUnknownSchema(): void {
 		$this->asAdmin();
 		$this->schemaMapper->method('find')->willThrowException(new DoesNotExistException('nope'));
-		$this->objectService->expects($this->never())->method('deleteObjectsOfTable');
+		$this->objectService->expects($this->never())->method($this->matchesRegularExpression('/^(hardD|d)eleteObjectsOfTable$/'));
 
 		$response = $this->controller->deleteSchema('1', '9');
 
@@ -181,15 +186,34 @@ class BulkControllerCharacterisationTest extends TestCase {
 		$this->assertSame(['error' => 'Schema not found'], $response->getData());
 	}
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#unresolvable-register-schema-returns-404
+	 *
+	 * @return void
+	 */
 	public function testDeleteSchemaObjectsAnswers404ForAnUnknownSchema(): void {
 		$this->asAdmin();
 		$this->schemaMapper->method('find')->willThrowException(new DoesNotExistException('nope'));
-		$this->objectService->expects($this->never())->method('deleteObjectsOfTable');
+		$this->objectService->expects($this->never())->method($this->matchesRegularExpression('/^(hardD|d)eleteObjectsOfTable$/'));
 
 		$response = $this->controller->deleteSchemaObjects('1', '9');
 
 		$this->assertSame(404, $response->getStatus());
 		$this->assertSame(['error' => 'Schema not found'], $response->getData());
+	}
+
+	public function testSaveTypedFailureKeepsItsStatusAndMessage(): void {
+		$this->asAdmin();
+		$this->schemaMapper->method('find')->willReturn($this->schema(2));
+		$this->request->method('getParams')->willReturn(['objects' => [['name' => 'a']]]);
+		$this->objectService->method('saveObjects')->willThrowException(new \InvalidArgumentException('objects must be a list'));
+
+		$response = $this->controller->save('1', '2');
+
+		$this->assertSame(
+			[400, ['message' => 'objects must be a list', 'error' => 'invalid-argument']],
+			[$response->getStatus(), $response->getData()]
+		);
 	}
 
 	public function testDeleteRegisterAnswers404ForAnUnknownRegister(): void {
@@ -203,24 +227,36 @@ class BulkControllerCharacterisationTest extends TestCase {
 		$this->assertSame(['error' => 'Register not found'], $response->getData());
 	}
 
-	public function testTheTableDeletesKeepTheirFailurePrefixes(): void {
+	public function testTheTableDeletesLogTheirContextAndAnswerAGenericBody(): void {
 		$this->asAdmin();
 		$this->schemaMapper->method('find')->willReturn($this->schema(2));
 		$this->registerMapper->method('find')->willReturn(new Register());
 		$this->request->method('getParams')->willReturn([]);
-		$this->objectService->method('deleteObjectsOfTable')->willThrowException(new \RuntimeException('x'));
+		$this->objectService->method($this->matchesRegularExpression('/^(hardD|d)eleteObjectsOfTable$/'))->willThrowException(new \RuntimeException('x'));
 		$this->objectService->method('deleteObjectsByRegister')->willThrowException(new \RuntimeException('y'));
+		$logged = [];
+		$this->logger->method('error')->willReturnCallback(
+			function (string $message) use (&$logged): void {
+				$logged[] = $message;
+			}
+		);
 
 		$schema = $this->controller->deleteSchema('1', '2');
 		$objects = $this->controller->deleteSchemaObjects('1', '2');
 		$register = $this->controller->deleteRegister('1');
 
-		$this->assertSame(500, $schema->getStatus());
-		$this->assertSame(['error' => 'Schema objects deletion failed: x'], $schema->getData());
-		$this->assertSame(500, $objects->getStatus());
-		$this->assertSame(['error' => 'Objects deletion failed: x'], $objects->getData());
-		$this->assertSame(500, $register->getStatus());
-		$this->assertSame(['error' => 'Register objects deletion failed: y'], $register->getData());
+		$generic = [500, ['error' => 'Internal server error']];
+		$this->assertSame($generic, [$schema->getStatus(), $schema->getData()]);
+		$this->assertSame($generic, [$objects->getStatus(), $objects->getData()]);
+		$this->assertSame($generic, [$register->getStatus(), $register->getData()]);
+		$this->assertSame(
+			[
+				'[OCA\\OpenRegister\\Controller\\BulkController] Schema objects deletion failed: x',
+				'[OCA\\OpenRegister\\Controller\\BulkController] Objects deletion failed: x',
+				'[OCA\\OpenRegister\\Controller\\BulkController] Register objects deletion failed: y',
+			],
+			$logged
+		);
 	}
 
 	public function testAnArchivalRefusalIsA403OnEveryTableDelete(): void {
@@ -229,7 +265,7 @@ class BulkControllerCharacterisationTest extends TestCase {
 		$this->registerMapper->method('find')->willReturn(new Register());
 		$this->request->method('getParams')->willReturn([]);
 		$refusal = new ArchivalImmutableException('kept');
-		$this->objectService->method('deleteObjectsOfTable')->willThrowException($refusal);
+		$this->objectService->method($this->matchesRegularExpression('/^(hardD|d)eleteObjectsOfTable$/'))->willThrowException($refusal);
 		$this->objectService->method('deleteObjectsByRegister')->willThrowException($refusal);
 
 		$this->assertSame(403, $this->controller->deleteSchema('1', '2')->getStatus());
@@ -248,5 +284,53 @@ class BulkControllerCharacterisationTest extends TestCase {
 		$this->assertSame(403, $this->controller->deleteSchema('1', '2')->getStatus());
 		$this->assertSame(403, $this->controller->deleteSchemaObjects('1', '2')->getStatus());
 		$this->assertSame(403, $this->controller->deleteRegister('1')->getStatus());
+	}
+
+	/**
+	 * Slugs resolve to numeric ids, the table delete runs for them, and the answer reports it all.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-bulk-delete-all-objects-for-a-register-schema
+	 *
+	 * @return void
+	 */
+	public function testDeletingASchemasObjectsResolvesTheSlugsAndReportsTheDelete(): void {
+		$this->asAdmin();
+		$this->schemaMapper->method('find')->willReturn($this->schema(2));
+		$this->request->method('getParams')->willReturn(['hardDelete' => 'true']);
+		$this->request->method('getParam')->willReturnCallback(static fn (string $key, $default = null) => ($key === 'hardDelete') ? 'true' : $default);
+		$this->objectService->expects($this->once())
+			->method('hardDeleteObjectsOfTable')
+			->with($this->callback(static fn ($table): bool => $table->register === 1 && $table->schema === 2))
+			->willReturn(['deleted_count' => 2, 'deleted_uuids' => ['u1', 'u2'], 'schema_id' => 2]);
+
+		$data = $this->controller->deleteSchemaObjects('meldingen-register', 'meldingen')->getData();
+
+		$this->assertSame(
+			['success' => true, 'deleted_count' => 2, 'deleted_uuids' => ['u1', 'u2'], 'register_id' => 1, 'schema_id' => 2, 'hard_delete' => true],
+			array_intersect_key($data, array_flip(['success', 'deleted_count', 'deleted_uuids', 'register_id', 'schema_id', 'hard_delete']))
+		);
+	}
+
+	/**
+	 * A numeric register's objects are deleted through deleteObjectsByRegister, and the answer reports it.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-bulk-delete-all-objects-for-a-register
+	 *
+	 * @return void
+	 */
+	public function testDeletingARegistersObjectsReportsTheDelete(): void {
+		$this->asAdmin();
+		$this->registerMapper->method('find')->willReturn(new Register());
+		$this->request->method('getParams')->willReturn([]);
+		$this->objectService->expects($this->once())
+			->method('deleteObjectsByRegister')
+			->with(7, false)
+			->willReturn(['deleted_count' => 3, 'deleted_uuids' => ['a', 'b', 'c'], 'register_id' => 7]);
+
+		$data = $this->controller->deleteRegister('7')->getData();
+
+		$this->assertSame(3, $data['deleted_count']);
+		$this->assertSame(['a', 'b', 'c'], $data['deleted_uuids']);
+		$this->assertSame(7, $data['register_id']);
 	}
 }

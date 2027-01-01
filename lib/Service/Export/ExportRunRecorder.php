@@ -36,28 +36,26 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Export;
 
-use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ExportRun;
-use OCA\OpenRegister\Db\ExportRunMapper;
+use OCA\OpenRegister\Db\ExportRunMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
-use OCP\Files\Node;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\Uid\Uuid;
-use Throwable;
 
 /**
  * Writes, lists and expires the record of a produced export.
+ *
+ * A facade: the writing sits in ExportRunWriter, reading and sweeping in ExportRunReader (both held by ExportRunParts).
  */
 class ExportRunRecorder {
 
@@ -70,7 +68,7 @@ class ExportRunRecorder {
 	 *
 	 * @var int
 	 */
-	public const DEFAULT_RETENTION_SECONDS = 604800;
+	public const DEFAULT_RETENTION_SECONDS = ExportRunWriter::DEFAULT_RETENTION_SECONDS;
 
 	/**
 	 * The longest retention this recorder will write.
@@ -80,29 +78,37 @@ class ExportRunRecorder {
 	 *
 	 * @var int
 	 */
-	public const MAX_RETENTION_SECONDS = 7776000;
+	public const MAX_RETENTION_SECONDS = ExportRunWriter::MAX_RETENTION_SECONDS;
 
 	/**
 	 * How many runs one sweep takes.
 	 *
 	 * @var int
 	 */
-	public const SWEEP_BATCH = 100;
+	public const SWEEP_BATCH = ExportRunReader::SWEEP_BATCH;
+
+	/**
+	 * The writing and the reading side, built from the same four dependencies.
+	 *
+	 * @var ExportRunParts
+	 */
+	private readonly ExportRunParts $parts;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param ExportRunMapper $mapper     The runs.
+	 * @param ExportRunMapperInterface $mapper     The runs.
 	 * @param IRootFolder     $rootFolder Resolves a produced file so the sweep can delete it.
 	 * @param ITimeFactory    $time       The clock, injected so expiry is tested by moving it.
 	 * @param LoggerInterface $logger     Logger.
 	 */
 	public function __construct(
-		private readonly ExportRunMapper $mapper,
-		private readonly IRootFolder $rootFolder,
-		private readonly ITimeFactory $time,
-		private readonly LoggerInterface $logger,
+		ExportRunMapperInterface $mapper,
+		IRootFolder $rootFolder,
+		ITimeFactory $time,
+		LoggerInterface $logger,
 	) {
+		$this->parts = new ExportRunParts(mapper: $mapper, rootFolder: $rootFolder, time: $time, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -115,7 +121,7 @@ class ExportRunRecorder {
 	 *
 	 * @return ExportRun The recorded run.
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function record(
 		ExportRunOrigin $origin,
@@ -123,36 +129,10 @@ class ExportRunRecorder {
 		ExportRunFile $file=new ExportRunFile(),
 		?int $retentionSeconds=self::DEFAULT_RETENTION_SECONDS,
 	): ExportRun {
-		$now = $this->now();
-
-		$retention = null;
-		$expiresAt = null;
-		if ($retentionSeconds !== null) {
-			$retention = max(60, min($retentionSeconds, self::MAX_RETENTION_SECONDS));
-			$expiresAt = (clone $now)->modify('+' . $retention . ' seconds');
-		}
-
-		$run = new ExportRun();
-		$run->setUuid(Uuid::v4()->toRfc4122());
-		$run->setSource($origin->source);
-		$run->setProfile($origin->profile);
-		$run->setActor($origin->actor);
-		$run->setRegisterName($content->registerName);
-		$run->setSchemaName($content->schemaName);
-		$run->setFormat($content->format);
-		$run->setFilename($file->filename);
-		$run->setRowCount($content->rowCount);
-		$run->setFileId($file->fileId);
-		$run->setFilePath($file->filePath);
-		$run->setDownloadCount($file->downloadCount);
-		$run->setRetentionSeconds($retention);
-		$run->setStatus($origin->status ?? ExportRun::STATUS_AVAILABLE);
-		$run->setProducedAt($now);
-		$run->setExpiresAt($expiresAt);
-		$run->setCreated($now);
-		$run->setUpdated($now);
-
-		return $this->mapper->insert($run);
+		return $this->parts->writer->record(
+			origin: $origin,
+			output: ['content' => $content, 'file' => $file, 'retentionSeconds' => $retentionSeconds]
+		);
 	}//end record()
 
 	/**
@@ -174,7 +154,7 @@ class ExportRunRecorder {
 	 *
 	 * @throws InvalidArgumentException When the file carries no id to key the run on.
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md#requirement-a-produced-export-is-recorded-as-a-run
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-produced-export-is-recorded-as-a-run
 	 */
 	public function recordAppended(
 		ExportRunOrigin $origin,
@@ -182,24 +162,10 @@ class ExportRunRecorder {
 		ExportRunFile $file,
 		?int $retentionSeconds,
 	): ExportRun {
-		if ($file->fileId === null) {
-			throw new InvalidArgumentException('An appended export run is keyed on its file id');
-		}
-
-		$run = $this->mapper->findOpenForFile(fileId: $file->fileId);
-		if ($run === null) {
-			return $this->record(
-				origin: $origin,
-				content: new ExportRunContent(format: $format, rowCount: 1),
-				file: $file,
-				retentionSeconds: $retentionSeconds
-			);
-		}
-
-		$run->setRowCount(($run->getRowCount() ?? 0) + 1);
-		$run->setUpdated($this->now());
-
-		return $this->mapper->update($run);
+		return $this->parts->writer->recordAppended(
+			origin: $origin,
+			output: ['format' => $format, 'file' => $file, 'retentionSeconds' => $retentionSeconds]
+		);
 	}//end recordAppended()
 
 	/**
@@ -219,88 +185,13 @@ class ExportRunRecorder {
 	 *     and its file, or 404/410 with an error.
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The caller's scope, answered by
-	 *     ExportRightService, as in listFor().
+	 *     ExportRightService, as in the ExportRunViewer listVisible() takes.
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md#requirement-downloads-are-counted-on-the-run
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-downloads-are-counted-on-the-run
 	 */
 	public function openForDownload(string $uuid, string $callerUid, bool $seesEveryRun): array {
-		$missing = ['status' => 404, 'error' => 'No export with this id.'];
-		try {
-			$run = $this->mapper->findByUuid(uuid: $uuid);
-		} catch (Throwable $e) {
-			return $missing;
-		}
-
-		if ($seesEveryRun === false && $run->getActor() !== $callerUid) {
-			return $missing;
-		}
-
-		if ($run->getStatus() === ExportRun::STATUS_EXPIRED) {
-			return ['status' => 410, 'error' => 'This export has expired. Its file was removed; the record stays.'];
-		}
-
-		$fileId = $run->getFileId();
-		$actor = (string)$run->getActor();
-		if ($fileId === null || $actor === '') {
-			return ['status' => 410, 'error' => 'This export was handed over directly and left no file to download.'];
-		}
-
-		$file = $this->fileOf(actor: $actor, fileId: $fileId);
-		if ($file === null) {
-			return ['status' => 410, 'error' => 'The file of this export is no longer in its owner\'s files.'];
-		}
-
-		return ['status' => 200, 'run' => $run, 'file' => $file];
+		return $this->parts->reader->openForDownload(uuid: $uuid, viewer: new ExportRunViewer(actor: $callerUid, seesEveryRun: $seesEveryRun));
 	}//end openForDownload()
-
-	/**
-	 * The file a run produced, in its maker's files, if it is still there.
-	 *
-	 * @param string $actor  The run's maker.
-	 * @param int    $fileId The file id.
-	 *
-	 * @return File|null The file, or null when it is gone.
-	 */
-	private function fileOf(string $actor, int $fileId): ?File {
-		try {
-			$nodes = $this->rootFolder->getUserFolder($actor)->getById($fileId);
-		} catch (Throwable $e) {
-			return null;
-		}
-
-		foreach ($nodes as $node) {
-			if ($node instanceof File) {
-				return $node;
-			}
-		}
-
-		return null;
-	}//end fileOf()
-
-	/**
-	 * The runs one caller sees in the area.
-	 *
-	 * Kept for its caller in ExportRunsController; builds the viewer and the
-	 * page and delegates to listVisible().
-	 *
-	 * @param string|null $actor   The caller.
-	 * @param bool        $isAdmin Whether the caller is an instance administrator.
-	 * @param array       $filters Equality filters on register, schema, profile, source or status.
-	 * @param int         $limit   Page size.
-	 * @param int         $offset  Page offset.
-	 *
-	 * @return array<int, array<string, mixed>> The runs, each saying whether it has expired.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) `isAdmin` is the caller's role, not a mode
-	 *     switch: it decides whose runs are in scope, which is the one question this method
-	 *     answers. Two methods would give the scope rule two places to be wrong in.
-	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md
-	 */
-	public function listFor(?string $actor, bool $isAdmin=false, array $filters=[], int $limit=50, int $offset=0): array {
-		$viewer = new ExportRunViewer(actor: $actor, seesEveryRun: $isAdmin);
-		return $this->listVisible(viewer: $viewer, query: new ListQuery(limit: $limit, offset: $offset, filters: $filters));
-	}//end listFor()
 
 	/**
 	 * The runs one viewer sees in the area.
@@ -310,34 +201,10 @@ class ExportRunRecorder {
 	 *
 	 * @return array<int, array<string, mixed>> The runs, each saying whether it has expired.
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function listVisible(ExportRunViewer $viewer, ListQuery $query): array {
-		$actor = $viewer->actor;
-		if ($actor === null || $actor === '') {
-			return [];
-		}
-
-		$scopedTo = $actor;
-		if ($viewer->seesEveryRun === true) {
-			$scopedTo = null;
-		}
-
-		$now = $this->now();
-
-		$rows = [];
-		$page = new ListQuery(limit: $query->limit, offset: ($query->offset ?? 0), filters: $query->filters);
-		foreach ($this->mapper->listForActor(actor: $scopedTo, query: $page) as $run) {
-			$row = $run->jsonSerialize();
-			// An expired run is NAMED as expired rather than offered as a link
-			// to nothing. A missing file and a file nobody produced look the
-			// same on a list, and only one of them means the retention worked.
-			$row['expired'] = ($run->isExpiredAt($now) === true || $run->getStatus() === ExportRun::STATUS_EXPIRED);
-			$row['downloadable'] = ($row['expired'] === false && $run->getFileId() !== null);
-			$rows[] = $row;
-		}
-
-		return $rows;
+		return $this->parts->reader->listVisible(viewer: $viewer, query: $query);
 	}//end listVisible()
 
 	/**
@@ -352,19 +219,10 @@ class ExportRunRecorder {
 	 *
 	 * @return ExportRun|null The run, or null when there is no such run.
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function countDownload(string $uuid): ?ExportRun {
-		try {
-			$run = $this->mapper->findByUuid(uuid: $uuid);
-		} catch (Throwable $e) {
-			return null;
-		}
-
-		$run->setDownloadCount(($run->getDownloadCount() ?? 0) + 1);
-		$run->setUpdated($this->now());
-
-		return $this->mapper->update($run);
+		return $this->parts->reader->countDownload(uuid: $uuid);
 	}//end countDownload()
 
 	/**
@@ -378,100 +236,9 @@ class ExportRunRecorder {
 	 *
 	 * @return int How many runs were swept.
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function sweep(?int $limit = null): int {
-		$batch = ($limit ?? self::SWEEP_BATCH);
-		$now = $this->now();
-
-		$swept = 0;
-		foreach ($this->mapper->findDueForSweep(now: $now, limit: $batch) as $run) {
-			$this->deleteFileOf(run: $run);
-
-			$run->setStatus(ExportRun::STATUS_EXPIRED);
-			$run->setFileId(null);
-			$run->setFilePath(null);
-			$run->setUpdated($now);
-
-			try {
-				$this->mapper->update($run);
-				$swept++;
-			} catch (Throwable $e) {
-				$this->logger->warning(
-					message: '[ExportRunRecorder] Could not mark an expired export run',
-					context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $run->getUuid(), 'error' => $e->getMessage()]
-				);
-			}
-		}
-
-		return $swept;
+		return $this->parts->reader->sweep(limit: $limit);
 	}//end sweep()
-
-	/**
-	 * Delete the file a run produced, if it is still there.
-	 *
-	 * @param ExportRun $run The run.
-	 *
-	 * @return void
-	 */
-	private function deleteFileOf(ExportRun $run): void {
-		$actor = $this->fileOwnerOf(run: $run);
-		if ($actor === null) {
-			return;
-		}
-
-		try {
-			$folder = $this->rootFolder->getUserFolder($actor);
-			$this->deleteNodes(nodes: $folder->getById((int)$run->getFileId()));
-		} catch (Throwable $e) {
-			// A file the owner already deleted is not an error. Saying so here
-			// is what lets the sweep still mark the row, rather than leaving it
-			// available for ever because its file went first.
-			$this->logger->debug(
-				message: '[ExportRunRecorder] Nothing to delete for an expired export run',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $run->getUuid()]
-			);
-		}
-	}//end deleteFileOf()
-
-	/**
-	 * The owner of a run's file, when the run still names a file and an owner.
-	 *
-	 * @param ExportRun $run The run.
-	 *
-	 * @return string|null The owner's uid, or null when there is nothing to delete.
-	 */
-	private function fileOwnerOf(ExportRun $run): ?string {
-		$fileId = $run->getFileId();
-		$actor = $run->getActor();
-		if ($fileId === null || $actor === null || $actor === '') {
-			return null;
-		}
-
-		return $actor;
-	}//end fileOwnerOf()
-
-	/**
-	 * Delete every node a file id resolved to.
-	 *
-	 * @param array<int, mixed> $nodes The nodes.
-	 *
-	 * @return void
-	 */
-	private function deleteNodes(array $nodes): void {
-		foreach ($nodes as $node) {
-			if (($node instanceof Node) === true) {
-				$node->delete();
-			}
-		}
-	}//end deleteNodes()
-
-	/**
-	 * The current moment, from the injected clock.
-	 *
-	 * @return DateTime The moment.
-	 */
-	private function now(): DateTime {
-		return new DateTime('@' . $this->time->getDateTime()->getTimestamp());
-	}//end now()
 }//end class

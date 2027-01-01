@@ -37,7 +37,6 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Service\DeepLinkRegistryService;
 use OCA\OpenRegister\Service\MdiIconRenderer;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\WriteCause;
@@ -51,81 +50,33 @@ use Psr\Log\LoggerInterface;
  * Builds and recognises OpenRegister object references for the Smart Picker.
  *
  * Owns the single source of truth for OpenRegister's canonical object
- * reference URL shapes (see {@see self::PATTERNS}) and the rich-preview
+ * reference URL shapes (see {@see self::shapes()}) and the rich-preview
  * shape resolved from an object. `parseReference()` (recognising) and
  * `buildCanonicalUrls()` (building, for cache invalidation) both iterate
  * the same pattern list, so they cannot drift out of sync — see
  * design.md D4 of the schema-scoped-smart-picker change.
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  */
 final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, RegisterSchemaLabelsInterface, ObjectPreviewCacheInterface {
 
 	/**
-	 * Internal fields to exclude from preview properties.
+	 * The UUID sub-pattern of every reference shape (standard v4 format).
 	 *
-	 * @var string[]
+	 * @var string
 	 */
-	private const INTERNAL_FIELDS = [
-		'@self',
-		'_translationMeta',
-		'_schema',
-		'_register',
-		'_id',
-		'_uuid',
-		'_created',
-		'_updated',
-		'_owner',
-		'_organisation',
-		'id',
-		'uuid',
-	];
+	private const UUID_PATTERN = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 
 	/**
-	 * Maximum number of preview properties to display.
+	 * The canonical object-reference URL shapes, read once from object-url-shapes.json
+	 * beside this class: the single source of truth `parseReference()` and
+	 * `buildCanonicalUrls()` both iterate. `pathTemplate` builds a URL (via `strtr()`);
+	 * `pathPattern` is a `sprintf()` template for the recognising regex, with `%s`
+	 * standing in for the UUID sub-pattern.
 	 *
-	 * @var int
+	 * @var array<int, array{name: string, pathTemplate: string, pathPattern: string}>|null
 	 */
-	private const MAX_PREVIEW_PROPERTIES = 4;
-
-	/**
-	 * Maximum length for description text.
-	 *
-	 * @var int
-	 */
-	private const MAX_DESCRIPTION_LENGTH = 200;
-
-	/**
-	 * Single source of truth for OpenRegister's canonical object-reference
-	 * URL shapes. `parseReference()` and `buildCanonicalUrls()` both iterate
-	 * this array — there is no second, independently maintained pattern
-	 * list. `pathTemplate` builds a URL (via `strtr()`); `pathPattern` is a
-	 * `sprintf()` template for the equivalent recognising regex, with `%s`
-	 * standing in for the UUID sub-pattern. PHP class constants cannot hold
-	 * closures, so both directions are expressed as data (templates)
-	 * consumed by `parseReference()`/`buildCanonicalUrls()` rather than as
-	 * callables — the guarantee (one list, both directions) is the same.
-	 *
-	 * @var array<int, array{name: string, pathTemplate: string, pathPattern: string}>
-	 */
-	private const PATTERNS = [
-		[
-			'name' => 'hash-routed',
-			'pathTemplate' => '/apps/openregister/#/registers/{registerId}/schemas/{schemaId}/objects/{uuid}',
-			'pathPattern' => '\/apps\/openregister\/#\/registers\/(\d+)\/schemas\/(\d+)\/objects\/(%s)',
-		],
-		[
-			'name' => 'api',
-			'pathTemplate' => '/apps/openregister/api/objects/{registerId}/{schemaId}/{uuid}',
-			'pathPattern' => '\/apps\/openregister\/api\/objects\/(\d+)\/(\d+)\/(%s)',
-		],
-		[
-			'name' => 'direct-route',
-			'pathTemplate' => '/apps/openregister/objects/{registerId}/{schemaId}/{uuid}',
-			'pathPattern' => '\/apps\/openregister\/objects\/(\d+)\/(\d+)\/(%s)',
-		],
-	];
+	private static ?array $shapes = null;
 
 	/**
 	 * Constructor for ObjectPreviewFormatter.
@@ -137,7 +88,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
 	public function __construct(
 		private readonly IURLGenerator $urlGenerator,
@@ -150,44 +101,53 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	/**
 	 * Parse a reference URL into its component parts.
 	 *
-	 * Iterates {@see self::PATTERNS} — the single source of truth for the
+	 * Iterates {@see self::shapes()} — the single source of truth for the
 	 * three URL shapes OpenRegister recognises as an object reference.
 	 *
 	 * @param string $referenceText The URL to parse
 	 *
 	 * @return array{registerId: int, schemaId: int, uuid: string}|null Parsed parts or null
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d4
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
+	#[\Override]
 	public function parseReference(string $referenceText): ?array {
 		$escapedBase = preg_quote($this->baseUrl(), '/');
-
-		// UUID pattern (standard v4 format).
-		$uuidPattern = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
-
-		foreach (self::PATTERNS as $pattern) {
-			$regex = sprintf(
-				'/^%s(?:\/index\.php)?%s$/i',
-				$escapedBase,
-				sprintf($pattern['pathPattern'], $uuidPattern)
-			);
-
-			if (preg_match($regex, $referenceText, $matches) === 1) {
-				return [
-					'registerId' => (int)$matches[1],
-					'schemaId' => (int)$matches[2],
-					'uuid' => $matches[3],
-				];
+		foreach (self::shapes() as $pattern) {
+			$regex  = sprintf('/^%s(?:\/index\.php)?%s$/i', $escapedBase, sprintf($pattern['pathPattern'], self::UUID_PATTERN));
+			$parsed = self::matchReference(regex: $regex, referenceText: $referenceText);
+			if ($parsed !== null) {
+				return $parsed;
 			}
-		}//end foreach
+		}
 
 		return null;
 	}//end parseReference()
 
 	/**
+	 * The parts of a reference URL one shape's regex matches, or null.
+	 *
+	 * @param string $regex         The full regex of one reference shape.
+	 * @param string $referenceText The URL to parse.
+	 *
+	 * @return array{registerId: int, schemaId: int, uuid: string}|null Parsed parts or null
+	 */
+	private static function matchReference(string $regex, string $referenceText): ?array {
+		if (preg_match($regex, $referenceText, $matches) !== 1) {
+			return null;
+		}
+
+		return [
+			'registerId' => (int)$matches[1],
+			'schemaId' => (int)$matches[2],
+			'uuid' => $matches[3],
+		];
+	}//end matchReference()
+
+	/**
 	 * Forward-build every canonical URL for one object.
 	 *
-	 * Iterates the same {@see self::PATTERNS} array `parseReference()` uses,
+	 * Iterates the same {@see self::shapes()} array `parseReference()` uses,
 	 * so a pattern this class can recognise is always a pattern it can also
 	 * build — there is no separately maintained "build" list to drift out of
 	 * sync. Used by the cache-invalidation hook (design.md D4) to invalidate
@@ -197,8 +157,9 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 *
 	 * @return string[] Every canonical URL for this object, one per pattern
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d4
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
+	#[\Override]
 	public function buildCanonicalUrls(ObjectRef $ref): array {
 		return $this->canonicalUrls(
 			placeholders: ['{registerId}' => (string)$ref->register, '{schemaId}' => (string)$ref->schema, '{uuid}' => $ref->id]
@@ -216,7 +177,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 		$baseUrl = $this->baseUrl();
 
 		$urls = [];
-		foreach (self::PATTERNS as $pattern) {
+		foreach (self::shapes() as $pattern) {
 			$urls[] = $baseUrl . strtr($pattern['pathTemplate'], $placeholders);
 		}
 
@@ -237,8 +198,9 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 * @return string Cache prefix based on register/schema/uuid, or the
 	 *                original text when it does not parse
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d4
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
+	#[\Override]
 	public function resolveCachePrefix(string $referenceText): string {
 		$parsed = $this->parseReference(referenceText: $referenceText);
 		if ($parsed === null) {
@@ -259,10 +221,9 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 *
 	 * @return IReference|null The reference object or null on failure
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
+	#[\Override]
 	public function buildReference(string $referenceText): ?IReference {
 		$parsed = $this->parseReference(referenceText: $referenceText);
 		if ($parsed === null) {
@@ -270,33 +231,65 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 		}
 
 		try {
-			// Fetch the object using ObjectService.
-			$object = WriteCause::asLookup(fn () => $this->sources->objectService->find(
-				id: $parsed['uuid'],
-				options: new ObjectFindOptions(register: $parsed['registerId'], schema: $parsed['schemaId'])
-			));
-
-			if ($object === null) {
-				return null;
-			}
-
-			return $this->composeReference(
-				referenceText: $referenceText,
-				richData: $this->richData(parsed: $parsed, objectData: $object->jsonSerialize())
-			);
+			return $this->referenceFor(parsed: $parsed, referenceText: $referenceText);
 		} catch (\Exception $exception) {
 			// Catch all exceptions including authorization errors.
 			// Return null to prevent metadata leakage on RBAC failures.
-			$this->logger->debug(
-				'[ObjectPreviewFormatter] Failed to resolve reference: {error}',
-				[
-					'error' => $exception->getMessage(),
-					'reference' => $referenceText,
-				]
-			);
+			$this->logUnresolved(exception: $exception, referenceText: $referenceText);
 			return null;
-		}//end try
+		}
 	}//end buildReference()
+
+	/**
+	 * Log, at debug level, why a reference did not resolve.
+	 *
+	 * @param \Exception $exception     The failure.
+	 * @param string     $referenceText The reference URL.
+	 *
+	 * @return void
+	 */
+	private function logUnresolved(\Exception $exception, string $referenceText): void {
+		$this->logger->debug(
+			'[ObjectPreviewFormatter] Failed to resolve reference: {error}',
+			['error' => $exception->getMessage(), 'reference' => $referenceText]
+		);
+	}//end logUnresolved()
+
+	/**
+	 * The reference of a parsed URL, or null when its object is not found.
+	 *
+	 * @param array{registerId: int, schemaId: int, uuid: string} $parsed        The parsed reference.
+	 * @param string                                              $referenceText The matched URL.
+	 *
+	 * @return IReference|null The reference.
+	 */
+	private function referenceFor(array $parsed, string $referenceText): ?IReference {
+		$object = $this->findObject(parsed: $parsed);
+		if ($object === null) {
+			return null;
+		}
+
+		return $this->composeReference(
+			referenceText: $referenceText,
+			richData: $this->richData(parsed: $parsed, objectData: $object->jsonSerialize())
+		);
+	}//end referenceFor()
+
+	/**
+	 * The referenced object, read as a lookup (the ambient audit cause), or null.
+	 *
+	 * @param array{registerId: int, schemaId: int, uuid: string} $parsed The parsed reference.
+	 *
+	 * @return mixed The object, or null when it is not found.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 */
+	private function findObject(array $parsed): mixed {
+		return (new WriteCause())->asLookup(fn () => $this->sources->objectService()->find(
+			id: $parsed['uuid'],
+			options: new ObjectFindOptions(register: $parsed['registerId'], schema: $parsed['schemaId'])
+		));
+	}//end findObject()
 
 	/**
 	 * Build the reference for a found object from its rich data.
@@ -330,20 +323,19 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 */
 	private function richData(array $parsed, array $objectData): array {
 		$selfData = $objectData['@self'];
-		$card = $this->declaredCard(schemaId: $parsed['schemaId']);
-		$image = $card?->image(objectData: $objectData);
+		$card     = $this->declaredCard(schemaId: $parsed['schemaId']);
+		$image    = $card?->image(objectData: $objectData);
 
-		$rich = [
-			'id' => $parsed['uuid'],
-			'title' => ($card?->title(objectData: $objectData) ?? $this->extractTitle(objectData: $objectData, selfData: $selfData)),
-			'description' => $this->cardDescription(card: $card, objectData: $objectData, parsed: $parsed),
-			'schema' => ['id' => $parsed['schemaId'], 'title' => $this->resolveSchemaName(schemaId: $parsed['schemaId'])],
-			'register' => ['id' => $parsed['registerId'], 'title' => $this->resolveRegisterName(registerId: $parsed['registerId'])],
-			'url' => $this->resolveObjectUrl(parsed: $parsed, selfData: $selfData),
-			'icon_url' => $this->resolveDeepLinkOrDefaultIconUrl(registerId: $parsed['registerId'], schemaId: $parsed['schemaId']),
-			'updated' => $selfData['updated'] ?? '',
-			'properties' => $this->cardProperties(card: $card, objectData: $objectData),
-		];
+		$rich = array_merge(
+			$this->headline(card: $card, object: new PreviewedObject(parsed: $parsed, objectData: $objectData)),
+			$this->location(parsed: $parsed, selfData: $selfData),
+			[
+				'properties' => (new ObjectPreviewText(l10n: $this->l10n))->cardProperties(
+					rows: ($card?->summaryRows(objectData: $objectData) ?? []),
+					objectData: $objectData
+				),
+			]
+		);
 
 		// Only a declared image adds the key: an undeclared schema's card keeps
 		// the shape every existing consumer reads.
@@ -355,6 +347,42 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	}//end richData()
 
 	/**
+	 * The id, title and description of the rich object.
+	 *
+	 * @param ReferenceCardDeclaration|null $card   The declaration, or null.
+	 * @param PreviewedObject               $object The parsed reference and the serialised object.
+	 *
+	 * @return array{id: string, title: string, description: string}
+	 */
+	private function headline(?ReferenceCardDeclaration $card, PreviewedObject $object): array {
+		$objectData = $object->objectData;
+		return [
+			'id' => $object->parsed['uuid'],
+			'title' => ($card?->title(objectData: $objectData)
+				?? (new ObjectPreviewText(l10n: $this->l10n))->extractTitle(objectData: $objectData, selfData: $objectData['@self'])),
+			'description' => $this->cardDescription(card: $card, object: $object),
+		];
+	}//end headline()
+
+	/**
+	 * Where the object lives: its schema, register, URL, icon and last update.
+	 *
+	 * @param array{registerId: int, schemaId: int, uuid: string} $parsed   The parsed reference.
+	 * @param mixed                                               $selfData The object's `@self` metadata.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function location(array $parsed, mixed $selfData): array {
+		return [
+			'schema' => ['id' => $parsed['schemaId'], 'title' => $this->resolveSchemaName(schemaId: $parsed['schemaId'])],
+			'register' => ['id' => $parsed['registerId'], 'title' => $this->resolveRegisterName(registerId: $parsed['registerId'])],
+			'url' => $this->resolveObjectUrl(parsed: $parsed, selfData: $selfData),
+			'icon_url' => $this->resolveDeepLinkOrDefaultIconUrl(registerId: $parsed['registerId'], schemaId: $parsed['schemaId']),
+			'updated' => $selfData['updated'] ?? '',
+		];
+	}//end location()
+
+	/**
 	 * The card this schema declares, or null when it declares none.
 	 *
 	 * A schema that cannot be loaded reads as declaring none: the dull default
@@ -364,7 +392,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 *
 	 * @return ReferenceCardDeclaration|null The declaration.
 	 *
-	 * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
 	private function declaredCard(int $schemaId): ?ReferenceCardDeclaration {
 		try {
@@ -386,51 +414,27 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 * schema's name, which is what the card of an undeclared schema shows
 	 * beside its title through `schema.title` of the rich object.
 	 *
-	 * @param ReferenceCardDeclaration|null $card       The declaration, or null.
-	 * @param array<string, mixed>          $objectData The rendered object.
-	 * @param array<string, mixed>          $parsed     The parsed reference.
+	 * @param ReferenceCardDeclaration|null $card   The declaration, or null.
+	 * @param PreviewedObject               $object The parsed reference and the rendered object.
 	 *
 	 * @return string The description.
 	 *
-	 * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
-	private function cardDescription(?ReferenceCardDeclaration $card, array $objectData, array $parsed): string {
-		if ($card !== null) {
-			$rows = $card->summaryRows(objectData: $objectData);
-			if ($rows !== []) {
-				return implode(
-					' · ',
-					array_map(static fn (array $row): string => $row['label'] . ': ' . $row['value'], $rows)
-				);
-			}
+	private function cardDescription(?ReferenceCardDeclaration $card, PreviewedObject $object): string {
+		$objectData = $object->objectData;
+		$summary = (new ObjectPreviewText(l10n: $this->l10n))->summaryText(rows: ($card?->summaryRows(objectData: $objectData) ?? []));
+		if ($summary !== '') {
+			return $summary;
 		}
 
-		$described = $this->extractDescription(objectData: $objectData);
+		$described = (new ObjectPreviewText(l10n: $this->l10n))->extractDescription(objectData: $objectData);
 		if ($described !== '' || $card === null) {
 			return $described;
 		}
 
-		return $this->resolveSchemaName(schemaId: $parsed['schemaId']);
+		return $this->resolveSchemaName(schemaId: $object->parsed['schemaId']);
 	}//end cardDescription()
-
-	/**
-	 * The card's rows: the declared summary properties, else the first few the object fills.
-	 *
-	 * @param ReferenceCardDeclaration|null $card       The declaration, or null.
-	 * @param array<string, mixed>          $objectData The rendered object.
-	 *
-	 * @return array<int, array{label: string, value: string}> The rows.
-	 *
-	 * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
-	 */
-	private function cardProperties(?ReferenceCardDeclaration $card, array $objectData): array {
-		$rows = ($card?->summaryRows(objectData: $objectData) ?? []);
-		if ($rows !== []) {
-			return $rows;
-		}
-
-		return $this->extractPreviewProperties(objectData: $objectData);
-	}//end cardProperties()
 
 	/**
 	 * The absolute object URL: the registered deep link, else the show route.
@@ -441,35 +445,41 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 * @return string
 	 */
 	private function resolveObjectUrl(array $parsed, mixed $selfData): string {
-		$registerId = $parsed['registerId'];
-		$schemaId = $parsed['schemaId'];
-		$uuid = $parsed['uuid'];
-
-		$selfArray = [];
-		if (is_array($selfData) === true) {
-			$selfArray = $selfData;
-		}
-
-		$flatData = array_merge(
-			$selfArray,
-			['uuid' => $uuid, 'register' => $registerId, 'schema' => $schemaId]
-		);
-
 		$objectUrl = $this->sources->deepLinkRegistry->resolveUrl(
-			registerId: $registerId,
-			schemaId: $schemaId,
-			objectData: $flatData
+			registerId: $parsed['registerId'],
+			schemaId: $parsed['schemaId'],
+			objectData: self::flatData(parsed: $parsed, selfData: $selfData)
 		);
 
 		if ($objectUrl === null) {
 			$objectUrl = $this->urlGenerator->linkToRoute(
 				'openregister.objects.show',
-				['register' => $registerId, 'schema' => $schemaId, 'id' => $uuid]
+				['register' => $parsed['registerId'], 'schema' => $parsed['schemaId'], 'id' => $parsed['uuid']]
 			);
 		}
 
 		return $this->urlGenerator->getAbsoluteURL($objectUrl);
 	}//end resolveObjectUrl()
+
+	/**
+	 * The object's `@self` metadata with its uuid, register and schema, as a deep link template reads it.
+	 *
+	 * @param array{registerId: int, schemaId: int, uuid: string} $parsed   The parsed reference.
+	 * @param mixed                                               $selfData The object's `@self` metadata.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function flatData(array $parsed, mixed $selfData): array {
+		$selfArray = [];
+		if (is_array($selfData) === true) {
+			$selfArray = $selfData;
+		}
+
+		return array_merge(
+			$selfArray,
+			['uuid' => $parsed['uuid'], 'register' => $parsed['registerId'], 'schema' => $parsed['schemaId']]
+		);
+	}//end flatData()
 
 	/**
 	 * Resolve a schema ID to its display title.
@@ -478,27 +488,15 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 *
 	 * @return string The schema title or fallback
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
+	#[\Override]
 	public function resolveSchemaName(int $schemaId): string {
-		try {
-			$schema = $this->sources->schemaMapper->find($schemaId, _multitenancy: false, _rbac: false);
-			$title = $schema->getTitle();
-			if ($title !== null && $title !== '') {
-				return $title;
-			}
-		} catch (\Exception $e) {
-			// Fall through to default.
-			$this->logger->debug(
-				message: '[ObjectPreviewFormatter] Schema name not resolved',
-				context: [
-					'schemaId' => $schemaId,
-					'exception' => $e->getMessage(),
-				]
-			);
-		}
-
-		return $this->l10n->t('Unknown Schema');
+		return $this->filledOrLogged(
+			read: fn () => $this->sources->schemaMapper->find($schemaId, _multitenancy: false, _rbac: false)->getTitle(),
+			message: '[ObjectPreviewFormatter] Schema name not resolved',
+			context: ['schemaId' => $schemaId]
+		) ?? $this->l10n->t('Unknown schema');
 	}//end resolveSchemaName()
 
 	/**
@@ -508,27 +506,15 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 *
 	 * @return string The register title or fallback
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
+	#[\Override]
 	public function resolveRegisterName(int $registerId): string {
-		try {
-			$register = $this->sources->registerMapper->find($registerId, _multitenancy: false, _rbac: false);
-			$title = $register->getTitle();
-			if ($title !== null && $title !== '') {
-				return $title;
-			}
-		} catch (\Exception $e) {
-			// Fall through to default.
-			$this->logger->debug(
-				message: '[ObjectPreviewFormatter] Register name not resolved',
-				context: [
-					'registerId' => $registerId,
-					'exception' => $e->getMessage(),
-				]
-			);
-		}
-
-		return $this->l10n->t('Unknown Register');
+		return $this->filledOrLogged(
+			read: fn () => $this->sources->registerMapper->find($registerId, _multitenancy: false, _rbac: false)->getTitle(),
+			message: '[ObjectPreviewFormatter] Register name not resolved',
+			context: ['registerId' => $registerId]
+		) ?? $this->l10n->t('Unknown register');
 	}//end resolveRegisterName()
 
 	/**
@@ -542,27 +528,43 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 *
 	 * @return string|null The schema's icon reference, or null when unset/unknown
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d2
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
 	public function resolveSchemaIconName(int $schemaId): ?string {
+		return $this->filledOrLogged(
+			read: fn () => $this->sources->schemaMapper->find($schemaId, _multitenancy: false, _rbac: false)->getIcon(),
+			message: '[ObjectPreviewFormatter] Schema icon not resolved',
+			context: ['schemaId' => $schemaId]
+		);
+	}//end resolveSchemaIconName()
+
+	/**
+	 * The non-empty string a lookup reads, or null when it reads none or fails.
+	 *
+	 * A failure is logged at debug level with the lookup's context and the
+	 * exception message, and never thrown: a name or icon that cannot be read
+	 * falls back to the caller's default.
+	 *
+	 * @param \Closure(): ?string  $read    The lookup.
+	 * @param string               $message The debug message on failure.
+	 * @param array<string, mixed> $context The debug context on failure.
+	 *
+	 * @return string|null The value, or null.
+	 */
+	private function filledOrLogged(\Closure $read, string $message, array $context): ?string {
 		try {
-			$icon = $this->sources->schemaMapper->find($schemaId, _multitenancy: false, _rbac: false)->getIcon();
-			if ($icon !== null && $icon !== '') {
-				return $icon;
-			}
+			$value = $read();
 		} catch (\Exception $e) {
-			// Fall through to null.
-			$this->logger->debug(
-				message: '[ObjectPreviewFormatter] Schema icon not resolved',
-				context: [
-					'schemaId' => $schemaId,
-					'exception' => $e->getMessage(),
-				]
-			);
+			$this->logger->debug(message: $message, context: array_merge($context, ['exception' => $e->getMessage()]));
+			return null;
 		}
 
-		return null;
-	}//end resolveSchemaIconName()
+		if ($value === null || $value === '') {
+			return null;
+		}
+
+		return $value;
+	}//end filledOrLogged()
 
 	/**
 	 * Resolve a schema's configured MDI icon to a same-origin renderable URL.
@@ -580,8 +582,9 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 *   lookup over a curated const map — the same pattern ObjectsProvider used
 	 *   inline before this was extracted.
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d2
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
+	#[\Override]
 	public function resolveMdiIconUrl(int $schemaId): ?string {
 		$iconName = $this->resolveSchemaIconName(schemaId: $schemaId);
 		if ($iconName === null || MdiIconRenderer::has(icon: $iconName) === false) {
@@ -604,7 +607,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 *
 	 * @return string The resolved icon URL
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
 	public function resolveDeepLinkOrDefaultIconUrl(int $registerId, int $schemaId): string {
 		$iconUrl = $this->sources->deepLinkRegistry->resolveIcon(
@@ -625,181 +628,37 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 *
 	 * @return string URL to the app icon
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
+	#[\Override]
 	public function getAppIconUrl(): string {
 		return $this->urlGenerator->imagePath('openregister', 'app-dark.svg');
 	}//end getAppIconUrl()
-
-	/**
-	 * Extract the display title from object data.
-	 *
-	 * @param array $objectData The full object data
-	 * @param array $selfData The @self metadata
-	 *
-	 * @return string The object title
-	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
-	 */
-	private function extractTitle(array $objectData, array $selfData): string {
-		// Try @self.name first, then the title property, then the name property.
-		foreach ([($selfData['name'] ?? null), ($objectData['title'] ?? null), ($objectData['name'] ?? null)] as $candidate) {
-			if ($this->isFilledString(value: $candidate) === true) {
-				return $candidate;
-			}
-		}
-
-		// Fall back to UUID.
-		$uuid = $selfData['id'] ?? $objectData['id'] ?? '';
-		if (is_string($uuid) === true && $uuid !== '') {
-			return $uuid;
-		}
-
-		return $this->l10n->t('Unknown Object');
-	}//end extractTitle()
-
-	/**
-	 * Extract a description from object data.
-	 *
-	 * @param array $objectData The full object data
-	 *
-	 * @return string Truncated description (max 200 chars)
-	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
-	 */
-	private function extractDescription(array $objectData): string {
-		// Try summary first.
-		$summary = ($objectData['summary'] ?? null);
-		if ($this->isFilledString(value: $summary) === true) {
-			return mb_substr($summary, 0, self::MAX_DESCRIPTION_LENGTH);
-		}
-
-		// Try description.
-		$description = ($objectData['description'] ?? null);
-		if ($this->isFilledString(value: $description) === false) {
-			return '';
-		}
-
-		$desc = mb_substr($description, 0, self::MAX_DESCRIPTION_LENGTH);
-		if (mb_strlen($description) > self::MAX_DESCRIPTION_LENGTH) {
-			$desc .= '...';
-		}
-
-		return $desc;
-	}//end extractDescription()
-
-	/**
-	 * Whether a value is a string that `empty()` does not treat as empty.
-	 *
-	 * @param mixed $value The candidate.
-	 *
-	 * @return bool
-	 *
-	 * @phpstan-assert-if-true non-empty-string $value
-	 */
-	private function isFilledString(mixed $value): bool {
-		return empty($value) === false && is_string($value) === true;
-	}//end isFilledString()
-
-	/**
-	 * Extract up to 4 preview properties from object data.
-	 *
-	 * Skips internal fields and non-scalar values.
-	 *
-	 * @param array $objectData The full object data
-	 *
-	 * @return array<int, array{label: string, value: string}> Preview properties
-	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
-	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
-	 */
-	private function extractPreviewProperties(array $objectData): array {
-		$properties = [];
-		$count = 0;
-
-		foreach ($objectData as $key => $value) {
-			if ($count >= self::MAX_PREVIEW_PROPERTIES) {
-				break;
-			}
-
-			$property = $this->previewProperty(key: $key, value: $value);
-			if ($property !== null) {
-				$properties[] = $property;
-				$count++;
-			}
-		}
-
-		return $properties;
-	}//end extractPreviewProperties()
-
-	/**
-	 * The preview row for one top-level field, or null when it is not shown.
-	 *
-	 * Internal fields and fields starting with `_` or `@` are skipped; only
-	 * non-empty strings (cut at 100 characters) and numbers are shown.
-	 *
-	 * @param int|string $key   The field name.
-	 * @param mixed      $value The field value.
-	 *
-	 * @return array{label: string, value: string}|null
-	 */
-	private function previewProperty(int|string $key, mixed $value): ?array {
-		if ($this->isPreviewKey(key: $key) === false) {
-			return null;
-		}
-
-		$shown = $this->previewValue(value: $value);
-		if ($shown === '') {
-			return null;
-		}
-
-		return ['label' => ucfirst($key), 'value' => $shown];
-	}//end previewProperty()
-
-	/**
-	 * Whether a field may appear in the preview: not internal, not `_` / `@` prefixed.
-	 *
-	 * @param int|string $key The field name.
-	 *
-	 * @return bool
-	 */
-	private function isPreviewKey(int|string $key): bool {
-		if (in_array($key, self::INTERNAL_FIELDS, true) === true) {
-			return false;
-		}
-
-		return strpos($key, '_') !== 0 && strpos($key, '@') !== 0;
-	}//end isPreviewKey()
-
-	/**
-	 * The shown text of a field value: a string cut at 100 characters, a
-	 * number as text, otherwise '' (not shown; an empty string is not shown either).
-	 *
-	 * @param mixed $value The field value.
-	 *
-	 * @return string
-	 */
-	private function previewValue(mixed $value): string {
-		if (is_string($value) === true) {
-			return mb_substr($value, 0, 100);
-		}
-
-		if (is_int($value) === true || is_float($value) === true) {
-			return (string)$value;
-		}
-
-		return '';
-	}//end previewValue()
 
 	/**
 	 * The absolute base URL of this Nextcloud instance, right-trimmed.
 	 *
 	 * @return string The base URL, e.g. `https://cloud.example.com`
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d4
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
 	private function baseUrl(): string {
 		return rtrim($this->urlGenerator->getAbsoluteURL('/'), '/');
 	}//end baseUrl()
+
+	/**
+	 * The canonical object-reference URL shapes.
+	 *
+	 * @return array<int, array{name: string, pathTemplate: string, pathPattern: string}>
+	 *
+	 * @spec exclude reader of the URL shapes moved out of this class, no capability of its own
+	 */
+	private static function shapes(): array {
+		if (self::$shapes === null) {
+			$json = (string)file_get_contents(__DIR__ . '/object-url-shapes.json');
+			self::$shapes = json_decode($json, true, 4, JSON_THROW_ON_ERROR)['shapes'];
+		}
+
+		return self::$shapes;
+	}//end shapes()
 }//end class

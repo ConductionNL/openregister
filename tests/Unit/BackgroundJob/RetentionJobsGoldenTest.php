@@ -30,18 +30,19 @@ use OCA\OpenRegister\Service\Gdpr\Retention\RetentionSweepService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\BackgroundJob\AbstractRetentionJob
- * @covers \OCA\OpenRegister\BackgroundJob\AvgRetentionJob
- * @covers \OCA\OpenRegister\BackgroundJob\DsarRetentionSweepJob
- * @uses \OCA\OpenRegister\BackgroundJob\ConfiguredJobRuntime
- */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\AbstractRetentionJob::class)]
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\AvgRetentionJob::class)]
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\DsarRetentionSweepJob::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\ConfiguredJobRuntime::class)]
 class RetentionJobsGoldenTest extends TestCase {
 	private const AVG_SUMMARY = ['evaluatedActivities' => 5, 'skippedActivities' => 1, 'objectsErased' => 3, 'objectsWithheld' => 2];
 	private const DSAR_SUMMARY = ['evaluated' => 4, 'purged' => ['a', 'b'], 'skippedHeld' => ['c'], 'withinWindow' => 6, 'withheldCount' => 7];
@@ -157,9 +158,8 @@ class RetentionJobsGoldenTest extends TestCase {
 
 	/**
 	 * The enable switch reads as a boolean: anything that is not true stops the retention pass.
-	 *
-	 * @dataProvider offValues
 	 */
+	#[DataProvider('offValues')]
 	public function testTheRetentionPassCanBeSwitchedOff(string $value): void {
 		$this->config['avg_retention_enabled'] = $value;
 		$this->retention->expects($this->never())->method('runRetentionPass');
@@ -174,9 +174,8 @@ class RetentionJobsGoldenTest extends TestCase {
 
 	/**
 	 * The same switch holds for the sweep, under its own key.
-	 *
-	 * @dataProvider offValues
 	 */
+	#[DataProvider('offValues')]
 	public function testTheSweepCanBeSwitchedOff(string $value): void {
 		$this->config['dsar_retention_sweep_enabled'] = $value;
 		$this->sweep->expects($this->never())->method('runSweep');
@@ -198,9 +197,8 @@ class RetentionJobsGoldenTest extends TestCase {
 
 	/**
 	 * Truthy spellings keep the job on, and the dry-run flag reaches the service and the log.
-	 *
-	 * @dataProvider onValues
 	 */
+	#[DataProvider('onValues')]
 	public function testDryRunReachesTheService(string $value): void {
 		$this->config = [
 			'avg_retention_enabled' => $value,

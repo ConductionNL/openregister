@@ -1,5 +1,28 @@
 import { defineStore } from 'pinia'
 
+/**
+ * Which sidebars start open: every one except the entities sidebar.
+ *
+ * A fresh object per call, so each store instance owns its own state.
+ *
+ * @spec exclude Pure client UI-state default — the initial sidebar visibility map. No backend contract.
+ * @return {object} Sidebar name to whether it is open
+ */
+function defaultSidebarState() {
+	return {
+		registers: true,
+		register: true,
+		organisations: true,
+		search: true,
+		deleted: true,
+		logs: true,
+		searchTrail: true,
+		auditTrail: true,
+		chat: true,
+		entities: false,
+	}
+}
+
 export const useNavigationStore = defineStore('ui', {
 	state: () => ({
 		// The currently active menu item, defaults to '' which triggers the dashboard
@@ -11,18 +34,7 @@ export const useNavigationStore = defineStore('ui', {
 		// Any data needed in various models, dialogs, views which cannot be transferred through normal means or without writing crappy/excessive code
 		transferData: null,
 
-		sidebarState: {
-			registers: true,
-			register: true,
-			organisations: true,
-			search: true,
-			deleted: true,
-			logs: true,
-			searchTrail: true,
-			auditTrail: true,
-			chat: true,
-			entities: false,
-		},
+		sidebarState: defaultSidebarState(),
 	}),
 	actions: {
 		setSidebarState(sidebar, state) {

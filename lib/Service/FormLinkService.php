@@ -36,6 +36,7 @@ use OCA\OpenRegister\Db\FormLink;
 use OCA\OpenRegister\Db\FormLinkMapperInterface;
 use OCA\OpenRegister\Db\FormSubmissionRef;
 use OCP\DB\IResult;
+use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use Psr\Container\ContainerInterface;
 use Throwable;
@@ -46,9 +47,7 @@ use Throwable;
  * @category Service
  * @package  OCA\OpenRegister\Service
  *
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
- * @SuppressWarnings(PHPMD.StaticAccess)
  */
 class FormLinkService implements FormLinkServiceInterface {
 
@@ -95,34 +94,12 @@ class FormLinkService implements FormLinkServiceInterface {
 	];
 
 	/**
-	 * The parent row synthesised for a submission whose form is not linked itself.
-	 *
-	 * @var array<string, mixed>
-	 */
-	private const SYNTHETIC_PARENT = [
-		'id' => null,
-		'objectUuid' => null,
-		'registerId' => null,
-		'schemaId' => null,
-		'formId' => null,
-		'formHash' => null,
-		'submissionId' => null,
-		'title' => null,
-		'status' => null,
-		'expiresAt' => null,
-		'linkedBy' => null,
-		'linkedAt' => null,
-		'submissions' => [],
-		'synthetic' => true,
-	];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param FormLinkMapperInterface $formLinkMapper Form-link mapper.
 	 * @param ContainerInterface      $container      DI container for late-bound NC Forms classes.
 	 * @param IDBConnection           $db             DB connection.
-	 * @param LinkServiceRuntime      $runtime        App manager, user session and logger.
+	 * @param LinkServiceRuntimeInterface      $runtime        App manager, user session and logger.
 	 *
 	 * @return void
 	 */
@@ -130,7 +107,7 @@ class FormLinkService implements FormLinkServiceInterface {
 		private readonly FormLinkMapperInterface $formLinkMapper,
 		private readonly ContainerInterface $container,
 		private readonly IDBConnection $db,
-		private readonly LinkServiceRuntime $runtime,
+		private readonly LinkServiceRuntimeInterface $runtime,
 	) {
 	}//end __construct()
 
@@ -153,6 +130,7 @@ class FormLinkService implements FormLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the linked-forms listing contract is owned by the integration-forms capability.
 	 */
+	#[\Override]
 	public function getLinkedForms(string $objectUuid): array {
 		$byForm      = [];
 		$submissions = [];
@@ -165,49 +143,8 @@ class FormLinkService implements FormLinkServiceInterface {
 			$byForm[$link->getFormId()] = $link->jsonSerialize() + ['submissions' => []];
 		}
 
-		return $this->nestSubmissions(byForm: $byForm, submissions: $submissions);
+		return (new FormLinkNesting())->nested(byForm: $byForm, submissions: $submissions);
 	}//end getLinkedForms()
-
-	/**
-	 * Nest submission rows under their form row, synthesising a parent when the form itself is not linked.
-	 *
-	 * @param array<int, array<string, mixed>> $byForm      Form-level rows keyed by form id.
-	 * @param list<array<string, mixed>>       $submissions Submission-level rows.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function nestSubmissions(array $byForm, array $submissions): array {
-		foreach ($submissions as $sub) {
-			$formId = $sub['formId'];
-			// Synthesize a minimal parent row so the submission has a home in the response
-			// even when only the submission was explicitly linked.
-			$byForm[$formId] ??= $this->syntheticParent(submission: $sub);
-			$byForm[$formId]['submissions'][] = $sub;
-		}
-
-		return array_values($byForm);
-	}//end nestSubmissions()
-
-	/**
-	 * The parent row shown for a submission whose form has no form-level link.
-	 *
-	 * @param array<string, mixed> $submission The serialised submission link.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function syntheticParent(array $submission): array {
-		return array_replace(
-			self::SYNTHETIC_PARENT,
-			[
-				'objectUuid' => $submission['objectUuid'],
-				'registerId' => $submission['registerId'],
-				'schemaId' => $submission['schemaId'] ?? null,
-				'formId' => $submission['formId'],
-				'formHash' => $submission['formHash'] ?? null,
-				'title' => $submission['title'] ?? null,
-			]
-		);
-	}//end syntheticParent()
 
 	/**
 	 * Link an existing NC Forms form to an OR object.
@@ -221,22 +158,36 @@ class FormLinkService implements FormLinkServiceInterface {
 	 *
 	 * @return FormLink The created (or existing) link row.
 	 *
-	 * @throws Exception If no user is logged in.
+	 * @throws Exception If no user is logged in, or 404 when the caller does not own the form.
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the form-link contract is owned by the integration-forms capability.
 	 */
+	#[\Override]
 	public function linkFormTo(FormLinkScope $scope, int $formId): FormLink {
-		$uid = $this->requireUid();
+		$uid = $this->runtime->requireUid();
 
 		$existing = $this->formLinkMapper->findFormLink($scope->objectUuid, $formId);
 		if ($existing !== null) {
 			return $existing;
 		}
 
-		$link = $scope->newLink(uid: $uid);
+		$this->requireOwnedForm(formId: $formId, uid: $uid);
+
+		return $this->insertFormLink(link: $scope->newLink(uid: $uid), formId: $formId);
+	}//end linkFormTo()
+
+	/**
+	 * Insert the form-level link row for a form the caller may link.
+	 *
+	 * @param FormLink $link   The new link for the object, register, schema and acting user.
+	 * @param integer  $formId The NC Forms form id.
+	 *
+	 * @return FormLink The created link row.
+	 */
+	private function insertFormLink(FormLink $link, int $formId): FormLink {
 		$link->setSubmissionId(null);
 		return $this->insertLink(link: $link, formId: $formId);
-	}//end linkFormTo()
+	}//end insertFormLink()
 
 	/**
 	 * Link a specific NC Forms submission to an OR object, returning the existing submission link when there is one.
@@ -250,34 +201,21 @@ class FormLinkService implements FormLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the submission-link contract is owned by the integration-forms capability.
 	 */
+	#[\Override]
 	public function linkSubmissionTo(FormLinkScope $scope, FormSubmissionRef $submission): FormLink {
-		$uid = $this->requireUid();
+		$uid = $this->runtime->requireUid();
 
 		$existing = $this->formLinkMapper->findSubmissionLink(objectUuid: $scope->objectUuid, submission: $submission);
 		if ($existing !== null) {
 			return $existing;
 		}
 
+		$this->requireOwnedForm(formId: $submission->formId, uid: $uid);
+
 		$link = $scope->newLink(uid: $uid);
 		$link->setSubmissionId($submission->submissionId);
 		return $this->insertLink(link: $link, formId: $submission->formId);
 	}//end linkSubmissionTo()
-
-	/**
-	 * Active session UID, or throw if no user is logged in.
-	 *
-	 * @return string The user id.
-	 *
-	 * @throws Exception When there is no active user.
-	 */
-	private function requireUid(): string {
-		$user = $this->runtime->userSession()->getUser();
-		if ($user === null) {
-			throw new Exception('No user logged in', 401);
-		}
-
-		return $user->getUID();
-	}//end requireUid()
 
 	/**
 	 * Stamp a link with its form and the form's metadata, and insert it.
@@ -312,6 +250,7 @@ class FormLinkService implements FormLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the unlink-form contract is owned by the integration-forms capability.
 	 */
+	#[\Override]
 	public function unlinkForm(string $objectUuid, int $formId): int {
 		return $this->formLinkMapper->deleteByObjectAndForm($objectUuid, $formId);
 	}//end unlinkForm()
@@ -328,6 +267,7 @@ class FormLinkService implements FormLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the unlink-submission contract is owned by the integration-forms capability.
 	 */
+	#[\Override]
 	public function unlinkSubmission(string $objectUuid, FormSubmissionRef $submission): bool {
 		$link = $this->formLinkMapper->findSubmissionLink(objectUuid: $objectUuid, submission: $submission);
 		if ($link === null) {
@@ -361,15 +301,22 @@ class FormLinkService implements FormLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the create-and-link contract is owned by the integration-forms capability.
 	 */
+	#[\Override]
 	public function createAndLinkForm(FormLinkScope $scope, NewForm $form): FormLink {
-		$uid      = $this->requireUid();
+		$uid      = $this->runtime->requireUid();
 		$services = $this->resolveFormsServices();
 		// Mirror NC Forms' own ApiController::newForm shape.
 		$fields = ['ownerId' => $uid, 'title' => $form->title, 'description' => $form->description];
 		$entity = $this->draftForm(services: $services, fields: $fields);
 		$services['mapper']->insert($entity);
 
-		return $this->linkFormTo(scope: $scope, formId: (int)$entity->getId());
+		// The caller just created this form, so it is theirs: no ownership read.
+		$existing = $this->formLinkMapper->findFormLink($scope->objectUuid, (int)$entity->getId());
+		if ($existing !== null) {
+			return $existing;
+		}
+
+		return $this->insertFormLink(link: $scope->newLink(uid: $uid), formId: (int)$entity->getId());
 	}//end createAndLinkForm()
 
 	/**
@@ -451,6 +398,7 @@ class FormLinkService implements FormLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the picker-source contract is owned by the integration-forms capability.
 	 */
+	#[\Override]
 	public function getAvailableForms(?string $objectUuid = null): array {
 		$uid = $this->formsUserId();
 		if ($uid === null) {
@@ -559,9 +507,9 @@ class FormLinkService implements FormLinkServiceInterface {
 			'hash' => (string)($row['hash'] ?? ''),
 			'title' => (string)($row['title'] ?? ''),
 			'description' => (string)($row['description'] ?? ''),
-			'status' => FormsAppRows::status(state: (int)($row['state'] ?? 0), expires: $expires),
+			'status' => $this->formsRows()->status(state: (int)($row['state'] ?? 0), expires: $expires),
 			'expiresAt' => $this->atomExpiry(expires: $expires),
-			'submissionCount' => FormsAppRows::submissionCount(db: $this->db, formId: $formId),
+			'submissionCount' => $this->formsRows()->submissionCount(formId: $formId),
 			'linked' => isset($linkedSet[$formId]),
 		];
 	}//end pickerRow()
@@ -609,6 +557,39 @@ class FormLinkService implements FormLinkServiceInterface {
 	}//end snapshotFormMetadata()
 
 	/**
+	 * Refuse a form the caller does not own, as the picker lists only owned forms.
+	 *
+	 * Answers 404, never 403, so a link attempt cannot probe which form ids exist. A failing read
+	 * refuses too (fail closed). Without NC Forms installed nothing is checked or cached.
+	 *
+	 * @param integer $formId The NC Forms form id.
+	 * @param string  $uid    The acting user.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception When the caller owns no form with that id (404).
+	 */
+	private function requireOwnedForm(int $formId, string $uid): void {
+		// Without NC Forms there is no form to read and nothing to snapshot: the bare row stays allowed.
+		if ($this->runtime->appManager()->isInstalled(self::REQUIRED_APP) === false) {
+			return;
+		}
+
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('id')
+			->from('forms_v2_forms')
+			->where($qb->expr()->eq('id', $qb->createNamedParameter($formId, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->eq('owner_id', $qb->createNamedParameter($uid)))
+			->setMaxResults(1);
+		$result = $qb->executeQuery();
+		$row    = $result->fetch();
+		$result->closeCursor();
+		if ($row === false) {
+			throw new Exception('Form not found', 404);
+		}
+	}//end requireOwnedForm()
+
+	/**
 	 * The NC Forms row of a form, or false when there is none.
 	 *
 	 * @param integer $formId The NC Forms form id.
@@ -643,8 +624,17 @@ class FormLinkService implements FormLinkServiceInterface {
 		return [
 			'title' => (string)($row['title'] ?? ''),
 			'hash' => (string)($row['hash'] ?? ''),
-			'status' => FormsAppRows::status(state: (int)($row['state'] ?? 0), expires: $expires),
+			'status' => $this->formsRows()->status(state: (int)($row['state'] ?? 0), expires: $expires),
 			'expiresAt' => $expiresAt,
 		];
 	}//end metadataFromRow()
+
+	/**
+	 * The NC Forms rows over the database this service holds.
+	 *
+	 * @return FormsAppRows
+	 */
+	private function formsRows(): FormsAppRows {
+		return new FormsAppRows(db: $this->db);
+	}//end formsRows()
 }//end class

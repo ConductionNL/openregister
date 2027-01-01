@@ -105,6 +105,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\GrantActor;
 use OCA\OpenRegister\Kernel\Contracts\Value\GrantObject;
 use OCA\OpenRegister\Kernel\Contracts\Value\GrantQuery;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\Schema\SchemaGrantEvaluator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -142,7 +144,7 @@ class RbacComprehensiveTest extends TestCase {
 	 *
 	 * @return array
 	 */
-	public function rbacScenarioProvider(): array {
+	public static function rbacScenarioProvider(): array {
 		return [
 			// OPEN ACCESS SCHEMA (12 scenarios).
 			['open_access', 'admin', 'create', true, 'Open Access - Admin can create'],
@@ -221,13 +223,13 @@ class RbacComprehensiveTest extends TestCase {
 	/**
 	 * Test all 64 RBAC scenarios systematically
 	 *
-	 * @dataProvider rbacScenarioProvider
 	 * @param string $schemaType Schema configuration type
 	 * @param string $userType User/group type
 	 * @param string $operation CRUD operation
 	 * @param bool $expectedResult Expected permission result
 	 * @param string $description Test description
 	 */
+	#[DataProvider('rbacScenarioProvider')]
 	public function testRbacScenario(
 		string $schemaType,
 		string $userType,
@@ -244,7 +246,7 @@ class RbacComprehensiveTest extends TestCase {
 		$userGroup = $userType === 'admin' ? 'admin' : null;
 
 		// Test the permission.
-		$actualResult = $schema->hasPermission($this->grantQuery($userType, $operation, null, $userGroup));
+		$actualResult = (new SchemaGrantEvaluator())->allows(authorization: $schema->getAuthorization(), query: $this->grantQuery($userType, $operation, null, $userGroup));
 
 		// Assert the result with detailed failure message.
 		$this->assertEquals(
@@ -269,9 +271,8 @@ class RbacComprehensiveTest extends TestCase {
 
 	/**
 	 * Test owner privilege override across all schema types
-	 *
-	 * @dataProvider ownerPrivilegeProvider
 	 */
+	#[DataProvider('ownerPrivilegeProvider')]
 	public function testOwnerPrivilegeOverride(
 		string $schemaType,
 		string $userType,
@@ -284,10 +285,10 @@ class RbacComprehensiveTest extends TestCase {
 		$schema->setAuthorization($this->schemaConfigs[$schemaType]);
 
 		// Test that user normally wouldn't have permission.
-		$normalResult = $schema->hasPermission($this->grantQuery($userType, $operation));
+		$normalResult = (new SchemaGrantEvaluator())->allows(authorization: $schema->getAuthorization(), query: $this->grantQuery($userType, $operation));
 
 		// Test that object owner always has permission.
-		$ownerResult = $schema->hasPermission($this->grantQuery($userType, $operation, 'testuser', null, 'testuser'));
+		$ownerResult = (new SchemaGrantEvaluator())->allows(authorization: $schema->getAuthorization(), query: $this->grantQuery($userType, $operation, 'testuser', null, 'testuser'));
 
 		// Object owner should always have access regardless of normal permissions.
 		$this->assertTrue(
@@ -312,7 +313,7 @@ class RbacComprehensiveTest extends TestCase {
 	 *
 	 * @return array
 	 */
-	public function ownerPrivilegeProvider(): array {
+	public static function ownerPrivilegeProvider(): array {
 		return [
 			// Test owner privilege for restricted operations across schema types.
 			['public_read', 'viewers', 'create', 'Owner override - Viewer can create their objects'],
@@ -343,19 +344,19 @@ class RbacComprehensiveTest extends TestCase {
 		]);
 
 		// Scenario 1: User in multiple groups - should have permissions from any group.
-		$this->assertTrue($schema->hasPermission($this->grantQuery('editors', 'read'))); // Editor can read via editors group
-		$this->assertTrue($schema->hasPermission($this->grantQuery('viewers', 'read'))); // Viewer can read via viewers group
-		$this->assertFalse($schema->hasPermission($this->grantQuery('viewers', 'create'))); // Viewer cannot create
+		$this->assertTrue((new SchemaGrantEvaluator())->allows(authorization: $schema->getAuthorization(), query: $this->grantQuery('editors', 'read'))); // Editor can read via editors group
+		$this->assertTrue((new SchemaGrantEvaluator())->allows(authorization: $schema->getAuthorization(), query: $this->grantQuery('viewers', 'read'))); // Viewer can read via viewers group
+		$this->assertFalse((new SchemaGrantEvaluator())->allows(authorization: $schema->getAuthorization(), query: $this->grantQuery('viewers', 'create'))); // Viewer cannot create
 
 		// Scenario 2: Admin override in complex schema.
-		$this->assertTrue($schema->hasPermission($this->grantQuery('any-group', 'delete', 'admin-user', 'admin'))); // Admin can delete anything
+		$this->assertTrue((new SchemaGrantEvaluator())->allows(authorization: $schema->getAuthorization(), query: $this->grantQuery('any-group', 'delete', 'admin-user', 'admin'))); // Admin can delete anything
 
 		// Scenario 3: Object owner vs group permissions.
-		$this->assertFalse($schema->hasPermission($this->grantQuery('staff', 'read'))); // Staff not in viewers/editors groups
-		$this->assertTrue($schema->hasPermission($this->grantQuery('staff', 'read', 'user1', null, 'user1'))); // But owner can read their object
+		$this->assertFalse((new SchemaGrantEvaluator())->allows(authorization: $schema->getAuthorization(), query: $this->grantQuery('staff', 'read'))); // Staff not in viewers/editors groups
+		$this->assertTrue((new SchemaGrantEvaluator())->allows(authorization: $schema->getAuthorization(), query: $this->grantQuery('staff', 'read', 'user1', null, 'user1'))); // But owner can read their object
 
 		// Scenario 4: Missing action (should be open).
-		$this->assertTrue($schema->hasPermission($this->grantQuery('anyone', 'publish'))); // Unspecified actions are open
+		$this->assertTrue((new SchemaGrantEvaluator())->allows(authorization: $schema->getAuthorization(), query: $this->grantQuery('anyone', 'publish'))); // Unspecified actions are open
 	}
 
 	/**
@@ -368,13 +369,13 @@ class RbacComprehensiveTest extends TestCase {
 		]);
 
 		// Empty inputs.
-		$this->assertFalse($schema->hasPermission($this->grantQuery('', 'read'))); // Empty group ID
-		$this->assertTrue($schema->hasPermission($this->grantQuery('editors', ''))); // Empty action (unspecified = open)
+		$this->assertFalse((new SchemaGrantEvaluator())->allows(authorization: $schema->getAuthorization(), query: $this->grantQuery('', 'read'))); // Empty group ID
+		$this->assertTrue((new SchemaGrantEvaluator())->allows(authorization: $schema->getAuthorization(), query: $this->grantQuery('editors', ''))); // Empty action (unspecified = open)
 
 		// Group vs owner permissions.
-		$this->assertTrue($schema->hasPermission($this->grantQuery('editors', 'read', 'user1', null, 'user2'))); // Editors can read regardless of owner
-		$this->assertFalse($schema->hasPermission($this->grantQuery('viewers', 'read', 'user1', null, 'user2'))); // Viewers can't read (not authorized)
-		$this->assertTrue($schema->hasPermission($this->grantQuery('viewers', 'read', 'user1', null, 'user1'))); // But object owner can read their own
+		$this->assertTrue((new SchemaGrantEvaluator())->allows(authorization: $schema->getAuthorization(), query: $this->grantQuery('editors', 'read', 'user1', null, 'user2'))); // Editors can read regardless of owner
+		$this->assertFalse((new SchemaGrantEvaluator())->allows(authorization: $schema->getAuthorization(), query: $this->grantQuery('viewers', 'read', 'user1', null, 'user2'))); // Viewers can't read (not authorized)
+		$this->assertTrue((new SchemaGrantEvaluator())->allows(authorization: $schema->getAuthorization(), query: $this->grantQuery('viewers', 'read', 'user1', null, 'user1'))); // But object owner can read their own
 	}
 
 	/**
@@ -398,7 +399,7 @@ class RbacComprehensiveTest extends TestCase {
 	}
 
 	/**
-	 * The GrantQuery Schema::hasPermission() takes, built from the group, action, actor and object fields.
+	 * The GrantQuery SchemaGrantEvaluator::allows() takes, built from the group, action, actor and object fields.
 	 *
 	 * @return GrantQuery
 	 */

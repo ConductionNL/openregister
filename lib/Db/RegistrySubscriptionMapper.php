@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+ * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
  */
 
 declare(strict_types=1);
@@ -38,6 +38,11 @@ use OCP\IDBConnection;
 class RegistrySubscriptionMapper extends QBMapper implements RegistrySubscriptionMapperInterface {
 
 	/**
+	 * The states of a subscription that is still live: requested or active.
+	 */
+	private const LIVE_STATES = [RegistrySubscription::STATE_REQUESTED, RegistrySubscription::STATE_ACTIVE];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IDBConnection $db The database connection.
@@ -53,6 +58,7 @@ class RegistrySubscriptionMapper extends QBMapper implements RegistrySubscriptio
 	 *
 	 * @return RegistrySubscription|null The row, when any.
 	 */
+	#[\Override]
 	public function findForObject(string $objectUuid): ?RegistrySubscription {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -76,6 +82,7 @@ class RegistrySubscriptionMapper extends QBMapper implements RegistrySubscriptio
 	 *
 	 * @return array<string, RegistrySubscription> Rows found, keyed by object uuid.
 	 */
+	#[\Override]
 	public function findForObjects(array $objectUuids): array {
 		if (count($objectUuids) === 0) {
 			return [];
@@ -105,6 +112,7 @@ class RegistrySubscriptionMapper extends QBMapper implements RegistrySubscriptio
 	 *
 	 * @return array<int, RegistrySubscription> Matching active rows.
 	 */
+	#[\Override]
 	public function findActiveByIdentity(string $registry, string $identityValue): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -117,12 +125,39 @@ class RegistrySubscriptionMapper extends QBMapper implements RegistrySubscriptio
 	}//end findActiveByIdentity()
 
 	/**
+	 * Every REQUESTED or ACTIVE row subscribed to a given registry+identity value.
+	 *
+	 * The connector confirms a requested subscription on this same endpoint
+	 * (`subscriptionState`), so a requested row must be found too: with only
+	 * active rows, no row ever left `requested` and no update was ever applied.
+	 *
+	 * @param string $registry The registry id (`brp`, `kvk`, ...).
+	 * @param string $identityValue The identity value the registry pushed a change for.
+	 *
+	 * @return array<int, RegistrySubscription> Matching requested and active rows.
+	 *
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 */
+	#[\Override]
+	public function findLiveByIdentity(string $registry, string $identityValue): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from($this->getTableName())
+			->where($qb->expr()->eq('registry', $qb->createNamedParameter($registry)))
+			->andWhere($qb->expr()->eq('identity_value', $qb->createNamedParameter($identityValue)))
+			->andWhere($qb->expr()->in('state', $qb->createNamedParameter(self::LIVE_STATES, IQueryBuilder::PARAM_STR_ARRAY)));
+
+		return $this->findEntities(query: $qb);
+	}//end findLiveByIdentity()
+
+	/**
 	 * Insert or update a state row, keyed by object uuid.
 	 *
 	 * @param RegistrySubscription $subscription The row to persist.
 	 *
 	 * @return RegistrySubscription The persisted row.
 	 */
+	#[\Override]
 	public function save(RegistrySubscription $subscription): RegistrySubscription {
 		if ($subscription->getId() === null) {
 			return $this->insert(entity: $subscription);

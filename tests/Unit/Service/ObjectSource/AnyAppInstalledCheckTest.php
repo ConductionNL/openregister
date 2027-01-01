@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ObjectSource;
 
 use OCA\OpenRegister\Service\ObjectSource\CalDavVtodoObjectSourceProvider;
-use OCA\OpenRegister\Service\UserTaskListInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\UserTaskListInterface;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;

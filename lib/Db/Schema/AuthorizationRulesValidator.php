@@ -18,16 +18,17 @@
 
 namespace OCA\OpenRegister\Db\Schema;
 
-use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\InvalidAuthorizationRuleException;
-use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
+use OCA\OpenRegister\Service\Rbac\AppDeclaredVerbs;
+use OCA\OpenRegister\Service\Rbac\PermissionVocabularyInterface;
 
 /**
  * Refuses an authorization block, schema-level or on a property, that names an unknown action or a malformed rule.
  *
  * The vocabulary is CLOSED by default and EXTENSIBLE by declaration: the
  * canonical verbs plus the actions the schema declares under
- * `x-openregister-action`. The gate is the feature rather than a rail bolted
+ * `x-openregister-action`, plus the verbs apps declare through the permission
+ * catalogue ({@see AppDeclaredVerbs}), asked only for a name outside the first two. The gate is the feature rather than a rail bolted
  * onto it: an open vocabulary lets a typo save cleanly as a permission that is
  * never granted and never errors.
  *
@@ -53,13 +54,21 @@ final class AuthorizationRulesValidator {
 	private readonly AuthorizationControlKeys $controls;
 
 	/**
+	 * The check of a conditional rule's match operators.
+	 *
+	 * @var AuthorizationMatchValidator
+	 */
+	private readonly AuthorizationMatchValidator $matches;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param array<int, string> $declaredActions The actions the schema declares.
 	 */
 	public function __construct(array $declaredActions) {
-		$this->validActions = array_merge(array_keys(PermissionCatalogueInterface::CANONICAL), $declaredActions);
+		$this->validActions = array_merge(array_keys(PermissionVocabularyInterface::CANONICAL), $declaredActions);
 		$this->controls = new AuthorizationControlKeys();
+		$this->matches  = new AuthorizationMatchValidator();
 	}//end __construct()
 
 	/**
@@ -131,11 +140,7 @@ final class AuthorizationRulesValidator {
 	 * @return void
 	 */
 	private function validateActionRules(AuthorizationEntry $entry): void {
-		if (in_array($entry->key, $this->validActions) === false) {
-			$validList = implode(', ', $this->validActions);
-			$msg = "Invalid authorization action '{$entry->key}' in {$entry->context}. Must be one of: {$validList}";
-			throw new InvalidAuthorizationRuleException(message: $msg);
-		}
+		$this->assertKnownAction(entry: $entry);
 
 		// Validate rules is an array.
 		if (is_array($entry->value) === false) {
@@ -149,6 +154,25 @@ final class AuthorizationRulesValidator {
 			$this->validateAuthorizationRule(rule: $rule, where: $entry->where());
 		}
 	}//end validateActionRules()
+
+	/**
+	 * Refuse an action that is neither a built-in action nor a verb an app declared.
+	 *
+	 * @param AuthorizationEntry $entry The action and its rules.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidAuthorizationRuleException When the action is unknown.
+	 */
+	private function assertKnownAction(AuthorizationEntry $entry): void {
+		if (in_array($entry->key, $this->validActions) === false
+			&& in_array($entry->key, (new AppDeclaredVerbs())->names(), true) === false
+		) {
+			$validList = implode(', ', $this->validActions);
+			$msg = "Invalid authorization action '{$entry->key}' in {$entry->context}. Must be one of: {$validList}";
+			throw new InvalidAuthorizationRuleException(message: $msg);
+		}
+	}//end assertKnownAction()
 
 	/**
 	 * Validate every property-level authorization block.
@@ -180,15 +204,11 @@ final class AuthorizationRulesValidator {
 	 * @return void
 	 */
 	private function validatePropertyBlock(int|string $propertyName, mixed $propertyConfig): void {
-		if (is_array($propertyConfig) === false) {
+		if (is_array($propertyConfig) === false || empty($propertyConfig['authorization']) === true) {
 			return;
 		}
 
-		$authorization = $propertyConfig['authorization'] ?? null;
-		if (empty($authorization) === true) {
-			return;
-		}
-
+		$authorization = $propertyConfig['authorization'];
 		if (is_array($authorization) === false) {
 			throw new InvalidAuthorizationRuleException(
 				message: "Authorization for property '{$propertyName}' must be an array"
@@ -199,7 +219,7 @@ final class AuthorizationRulesValidator {
 	}//end validatePropertyBlock()
 
 	/**
-	 * Validate a single authorization rule: a group id, or a conditional object.
+	 * Validate a single authorization rule: a group id (a non-empty string), or a conditional object (an array with a 'group' key).
 	 *
 	 * @param mixed  $rule    The rule to validate
 	 * @param string $where   The action this rule is for and its context (for error messages)
@@ -209,19 +229,16 @@ final class AuthorizationRulesValidator {
 	 * @return void
 	 */
 	private function validateAuthorizationRule(mixed $rule, string $where): void {
-		// Simple rule: non-empty string (group name).
 		if (is_string($rule) === true) {
 			$this->validateGroupRule(rule: $rule, where: $where);
 			return;
 		}
 
-		// Conditional rule: array with 'group' key.
 		if (is_array($rule) === true) {
 			$this->validateConditionalRule(rule: $rule, where: $where);
 			return;
 		}
 
-		// Invalid rule type.
 		throw new InvalidAuthorizationRuleException(
 			message: "Authorization rule for {$where} must be a string or conditional object"
 		);
@@ -257,20 +274,33 @@ final class AuthorizationRulesValidator {
 	 */
 	private function validateConditionalRule(array $rule, string $where): void {
 		$this->validateRuleGroup(rule: $rule, where: $where);
-
-		// Validate 'match' key if present.
-		if (isset($rule['match']) === true) {
-			if (is_array($rule['match']) === false) {
-				throw new InvalidAuthorizationRuleException(
-					message: "Conditional authorization 'match' for {$where} must be an array"
-				);
-			}
-
-			$this->validateMatchOperators(match: $rule['match'], where: $where);
-		}
-
+		$this->validateRuleMatch(rule: $rule, where: $where);
 		$this->validateCrossOrganisationMarker(rule: $rule, where: "for {$where}");
 	}//end validateConditionalRule()
+
+	/**
+	 * Validate a conditional rule's 'match' key when it has one.
+	 *
+	 * @param array  $rule    The rule.
+	 * @param string $where   The action this rule is for and its context (for error messages)
+	 *
+	 * @throws InvalidAuthorizationRuleException If the match is not an array or is invalid
+	 *
+	 * @return void
+	 */
+	private function validateRuleMatch(array $rule, string $where): void {
+		if (isset($rule['match']) === false) {
+			return;
+		}
+
+		if (is_array($rule['match']) === false) {
+			throw new InvalidAuthorizationRuleException(
+				message: "Conditional authorization 'match' for {$where} must be an array"
+			);
+		}
+
+		$this->matches->validate(match: $rule['match'], where: $where);
+	}//end validateRuleMatch()
 
 	/**
 	 * Refuse a conditional rule without a non-empty string `group`.
@@ -317,102 +347,4 @@ final class AuthorizationRulesValidator {
 			);
 		}
 	}//end validateCrossOrganisationMarker()
-
-	/**
-	 * Validate the `$` operators of a match, property by property.
-	 *
-	 * @param array  $match The match block.
-	 * @param string $where The action and context, for the refusal message.
-	 *
-	 * @throws InvalidAuthorizationRuleException If an operator is unsupported or its operand malformed
-	 *
-	 * @return void
-	 */
-	private function validateMatchOperators(array $match, string $where): void {
-		foreach ($match as $property => $value) {
-			if (is_array($value) === true) {
-				$this->validatePropertyOperators(operators: $value, where: "{$where}, property '{$property}'");
-			}
-		}
-	}//end validateMatchOperators()
-
-	/**
-	 * Validate the `$` operators matched on one property.
-	 *
-	 * @param array  $operators The operator map of one property.
-	 * @param string $where     The action, context and property, for the refusal message.
-	 *
-	 * @throws InvalidAuthorizationRuleException If an operator is unsupported or its operand malformed
-	 *
-	 * @return void
-	 */
-	private function validatePropertyOperators(array $operators, string $where): void {
-		foreach ($operators as $operator => $operand) {
-			if (is_string($operator) === true && str_starts_with($operator, '$') === true) {
-				$this->validateMatchOperator(operator: new AuthorizationEntry(key: $operator, value: $operand, context: $where));
-			}
-		}
-	}//end validatePropertyOperators()
-
-	/**
-	 * Refuse an operator outside Schema::MATCH_OPERATORS, and a `$in`/`$nin` operand that is no list.
-	 *
-	 * @param AuthorizationEntry $operator The operator, its operand and where it sits, for the refusal message.
-	 *
-	 * @throws InvalidAuthorizationRuleException If the operator is unsupported or its operand malformed
-	 *
-	 * @return void
-	 */
-	private function validateMatchOperator(AuthorizationEntry $operator): void {
-		$name    = (string)$operator->key;
-		$operand = $operator->value;
-		$this->assertSupportedOperator(operator: $name, where: $operator->context);
-
-		if ($this->needsListOperand(operator: $name, operand: $operand) === false) {
-			return;
-		}
-
-		if (is_array($operand) === false || array_is_list($operand) === false) {
-			throw new InvalidAuthorizationRuleException(
-				message: "Authorization match for {$operator->context} needs a list as the '{$name}' operand"
-			);
-		}
-	}//end validateMatchOperator()
-
-	/**
-	 * Refuse an operator outside Schema::MATCH_OPERATORS.
-	 *
-	 * @param string $operator The operator.
-	 * @param string $where    Where it sits, for the refusal message.
-	 *
-	 * @throws InvalidAuthorizationRuleException If the operator is unsupported
-	 *
-	 * @return void
-	 */
-	private function assertSupportedOperator(string $operator, string $where): void {
-		if (in_array($operator, Schema::MATCH_OPERATORS, true) === false) {
-			throw new InvalidAuthorizationRuleException(
-				message: "Authorization match for {$where} uses the unsupported operator '{$operator}'; supported are "
-				.implode(', ', Schema::MATCH_OPERATORS)
-			);
-		}
-	}//end assertSupportedOperator()
-
-	/**
-	 * Whether the operand must be a list: a `$in` or `$nin` that is no dynamic token.
-	 *
-	 * A dynamic token such as `$user.groups` resolves to a list at runtime.
-	 *
-	 * @param string $operator The operator.
-	 * @param mixed  $operand  Its operand.
-	 *
-	 * @return bool
-	 */
-	private function needsListOperand(string $operator, mixed $operand): bool {
-		if ($operator !== '$in' && $operator !== '$nin') {
-			return false;
-		}
-
-		return (is_string($operand) === true && str_starts_with($operand, '$') === true) === false;
-	}//end needsListOperand()
 }//end class

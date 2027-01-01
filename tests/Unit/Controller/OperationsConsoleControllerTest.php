@@ -23,7 +23,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -35,6 +35,7 @@ use OCA\OpenRegister\Service\OperationsConsoleService;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\OperationsConsoleControllerFactory;
@@ -209,6 +210,101 @@ final class OperationsConsoleControllerTest extends TestCase {
 	}
 
 	/**
+	 * The run history passes the job, outcome and window filter and the page through.
+	 *
+	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
+	 *
+	 * @return void
+	 */
+	public function testTheRunHistoryPassesItsFilterAndPage(): void {
+		$this->params = ['job' => 'Acme\\NightlyJob', 'outcome' => 'failed', 'hours' => '6', 'limit' => '10', 'offset' => '20'];
+
+		$this->jobsService->expects($this->once())->method('runs')->willReturnCallback(
+			function (\OCA\OpenRegister\Service\Operations\JobRunFilter $filter, \OCA\OpenRegister\Kernel\Contracts\ListQuery $page): array {
+				$this->assertSame(['Acme\\NightlyJob', 'failed', 6], [$filter->jobClass, $filter->outcome, $filter->windowHours]);
+				$this->assertSame([10, 20], [$page->limit, $page->offset]);
+
+				return ['results' => [], 'total' => 0];
+			}
+		);
+
+		$this->assertSame(['results' => [], 'total' => 0], $this->controller()->runs()->getData());
+	}
+
+	/**
+	 * Without parameters the run history is unfiltered and pages 50 from the start.
+	 *
+	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
+	 *
+	 * @return void
+	 */
+	public function testTheRunHistoryDefaultsToNoFilterAndTheFirstFifty(): void {
+		$this->params = ['job' => '', 'hours' => 'soon'];
+
+		$this->jobsService->expects($this->once())->method('runs')->willReturnCallback(
+			function (\OCA\OpenRegister\Service\Operations\JobRunFilter $filter, \OCA\OpenRegister\Kernel\Contracts\ListQuery $page): array {
+				$this->assertSame([null, null, null], [$filter->jobClass, $filter->outcome, $filter->windowHours]);
+				$this->assertSame([50, 0], [$page->limit, $page->offset]);
+
+				return [];
+			}
+		);
+
+		$this->controller()->runs();
+	}
+
+	/**
+	 * GET reads a job's schedule; naming no job is a bad request.
+	 *
+	 * @spec openspec/specs/operations-console/spec.md#requirement-a-recurring-jobs-schedule-is-administered-and-failures-raise-an-alert-req-aoc-003
+	 *
+	 * @return void
+	 */
+	public function testTheScheduleIsReadByGetAndNeedsAJob(): void {
+		$this->assertSame(400, $this->controller()->schedule()->getStatus());
+
+		$this->params['job'] = 'Acme\\NightlyJob';
+		$this->jobsService->expects($this->once())->method('schedule')->with('Acme\\NightlyJob')->willReturn(['enabled' => true]);
+		$this->jobsService->expects($this->never())->method('administerSchedule');
+
+		$this->assertSame(['enabled' => true], $this->controller()->schedule()->getData());
+	}
+
+	/**
+	 * Any other verb administers the schedule: the interval and window hours pass through,
+	 * and `enabled` counts only as a real boolean.
+	 *
+	 * @spec openspec/specs/operations-console/spec.md#requirement-a-recurring-jobs-schedule-is-administered-and-failures-raise-an-alert-req-aoc-003
+	 *
+	 * @return void
+	 */
+	public function testTheScheduleChangeTakesEnabledOnlyAsARealBoolean(): void {
+		$this->method = 'PUT';
+		$changes = [];
+		$this->jobsService->method('administerSchedule')->willReturnCallback(
+			function (string $job, \OCA\OpenRegister\Service\Operations\JobScheduleChange $change) use (&$changes): array {
+				$changes[] = [$job, $change->enabled, $change->intervalSeconds, $change->windowStartHour, $change->windowEndHour];
+
+				return ['saved' => true];
+			}
+		);
+
+		$this->params = ['job' => 'Acme\\NightlyJob', 'enabled' => false, 'intervalSeconds' => '3600', 'windowStartHour' => '1', 'windowEndHour' => '5'];
+		$this->assertSame(['saved' => true], $this->controller()->schedule()->getData());
+
+		$this->params = ['job' => 'Acme\\NightlyJob', 'enabled' => 'false', 'intervalSeconds' => 'hourly'];
+		$this->controller()->schedule();
+
+		$this->assertSame(
+			[
+				['Acme\\NightlyJob', false, 3600, 1, 5],
+				['Acme\\NightlyJob', null, null, null, null],
+			],
+			$changes
+		);
+	}
+
+	/**
 	 * Naming no job is a bad request, never a run of something unnamed.
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-a-run-is-started-again-from-the-console-once-req-aoc-002
@@ -347,9 +443,8 @@ final class OperationsConsoleControllerTest extends TestCase {
 	 * @param string $method The controller method.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider consoleReads
 	 */
+	#[DataProvider('consoleReads')]
 	public function testTheConsoleIsNotReachableByANonAdministrator(string $method): void {
 		$reflected = new ReflectionMethod(OperationsConsoleController::class, $method);
 
@@ -376,9 +471,8 @@ final class OperationsConsoleControllerTest extends TestCase {
 	 * @param string $method     The controller method.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider movedOperationsEndpoints
 	 */
+	#[DataProvider('movedOperationsEndpoints')]
 	public function testTheMovedOperationsEndpointsStayAdministratorOnly(string $controller, string $method): void {
 		$reflected = new ReflectionMethod($controller, $method);
 

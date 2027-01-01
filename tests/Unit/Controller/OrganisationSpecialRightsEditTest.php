@@ -40,23 +40,26 @@ use OCP\AppFramework\OCSController;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
- * @covers \OCA\OpenRegister\Controller\OrganisationController
- * @uses   \OCA\OpenRegister\Db\Organisation
- * @uses   \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses   \OCA\OpenRegister\Controller\Support\OrganisationAuditing
- * @uses   \OCA\OpenRegister\Controller\Support\OrganisationControllerServices
- * @uses   \OCA\OpenRegister\Controller\Support\OrganisationDomain
- * @uses   \OCA\OpenRegister\Controller\Support\OrganisationEdit
- * @uses   \OCA\OpenRegister\Controller\Support\OrganisationMappers
- * @uses   \OCA\OpenRegister\Service\Rbac\SpecialRightChange
- *
- * @spec openspec/changes/enforce-organisation-special-rights/specs/organisation-special-rights/spec.md
+ * @spec openspec/specs/organisation-special-rights/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Controller\OrganisationController::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\OrganisationAuditing::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\OrganisationControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\OrganisationDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\OrganisationEdit::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\OrganisationMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\SpecialRightChange::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Organisation\OrganisationJson::class)]
 class OrganisationSpecialRightsEditTest extends TestCase {
 
 	private IRequest&MockObject $request;
@@ -148,11 +151,11 @@ class OrganisationSpecialRightsEditTest extends TestCase {
 	}//end changes()
 
 	/**
-	 * @dataProvider changes
 	 *
 	 * @param array<string, mixed> $authorization The block a member sends.
 	 * @param string $right The right it changes.
 	 */
+	#[DataProvider('changes')]
 	public function testAMemberIsRefusedWith403(array $authorization, string $right): void {
 		$this->organisationService->method('isOrganisationAdmin')->willReturn(false);
 		$this->request->method('getParams')->willReturn(['authorization' => $authorization]);
@@ -166,11 +169,11 @@ class OrganisationSpecialRightsEditTest extends TestCase {
 	}//end testAMemberIsRefusedWith403()
 
 	/**
-	 * @dataProvider changes
 	 *
 	 * @param array<string, mixed> $authorization The block the owner or an administrator sends.
 	 */
-	public function testTheOwnerOrAnAdministratorChangesIt(array $authorization): void {
+	#[DataProvider('changes')]
+	public function testTheOwnerOrAnAdministratorChangesIt(array $authorization, string $right): void {
 		$this->organisationService->method('isOrganisationAdmin')->with('org-1')->willReturn(true);
 		$this->request->method('getParams')->willReturn(['authorization' => $authorization]);
 

@@ -30,20 +30,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
-use OCA\OpenRegister\Db\ContactLink;
-use OCA\OpenRegister\Db\ContactLinkMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\PartyLinkPresenceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\Party\PartyHolding;
-use OCA\OpenRegister\Service\Party\PartyRoleService;
-use OCA\OpenRegister\Service\Party\PartyService;
-use OCA\OpenRegister\Service\PersonLinkRef;
+use OCA\OpenRegister\Kernel\Contracts\Processes\PartyLinkSeedInterface;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
 /**
  * Checks, writes, proves and unlinks the parties of an example set.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) ContactLink::partyUid is the link table's own key for a party.
  *
  * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-parties-on-its-objects
  */
@@ -77,6 +72,7 @@ class ExampleSetParties extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-parties-on-its-objects
 	 */
+	#[\Override]
 	public function part(): string {
 		return 'parties';
 	}//end part()
@@ -89,6 +85,7 @@ class ExampleSetParties extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-refresh-writes-a-party-link-again-where-it-is
 	 */
+	#[\Override]
 	public function updatesInPlace(): bool {
 		return true;
 	}//end updatesInPlace()
@@ -100,6 +97,7 @@ class ExampleSetParties extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-parties-on-its-objects
 	 */
+	#[\Override]
 	public function noun(): string {
 		return 'party';
 	}//end noun()
@@ -114,6 +112,7 @@ class ExampleSetParties extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-parties-on-its-objects
 	 */
+	#[\Override]
 	public function refusal(array $data, array $users): string {
 		$rules = new ExampleSetFieldRules();
 		return $rules->firstRefusal(
@@ -138,10 +137,11 @@ class ExampleSetParties extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-parties-on-its-objects
 	 */
+	#[\Override]
 	public function write(ExampleSetRow $row): array {
 		$data = $row->data;
 		$objectUuid = (string) $data['objectUuid'];
-		$object     = $this->parties()->findUnscoped(uuid: $objectUuid);
+		$object     = $this->objectOfRow(container: $this->container, uuid: $objectUuid);
 		if ($object === null) {
 			return ['error' => 'no object "'.$objectUuid.'" to put the party on', 'entry' => null];
 		}
@@ -164,7 +164,7 @@ class ExampleSetParties extends ExampleSetEngineRows {
 	 * @return void
 	 */
 	private function import(ExampleSetRow $row, ObjectEntity $object): void {
-		$this->roles()->importParty(
+		$this->seeds()->link(
 			object: $object,
 			payload: array_diff_key($row->data, ['objectUuid' => true]),
 			linkedBy: $row->app
@@ -180,15 +180,14 @@ class ExampleSetParties extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-parties-on-its-objects
 	 */
+	#[\Override]
 	public function lost(array $entry): bool {
 		try {
-			return $this->links()->findByObjectContactAndRole(
-				ref: new PersonLinkRef(
-					objectUuid: (string) $entry['objectUuid'],
-					contactUid: ContactLink::partyUid(partyUuid: (string) $entry['partyUuid']),
-					role: (string) $entry['role']
-				)
-			) === null;
+			return $this->links()->isLinked(
+				objectUuid: (string) $entry['objectUuid'],
+				partyUuid: (string) $entry['partyUuid'],
+				role: (string) $entry['role']
+			) === false;
 		} catch (Throwable) {
 			return true;
 		}
@@ -203,15 +202,16 @@ class ExampleSetParties extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-parties-on-its-objects
 	 */
+	#[\Override]
 	public function revert(array $entry): string {
 		if ($this->lost(entry: $entry) === true) {
 			return 'removed';
 		}
 
 		try {
-			$this->roles()->removeParty(
+			$this->seeds()->unlink(
 				objectUuid: (string) $entry['objectUuid'],
-				holding: new PartyHolding(partyUuid: (string) $entry['partyUuid'], role: (string) $entry['role'])
+				holding: ['partyUuid' => (string) $entry['partyUuid'], 'role' => (string) $entry['role']]
 			);
 		} catch (Throwable) {
 			return 'failed';
@@ -221,29 +221,20 @@ class ExampleSetParties extends ExampleSetEngineRows {
 	}//end revert()
 
 	/**
-	 * The party role service.
+	 * The Processes port that links a party to an object and removes that link again.
 	 *
-	 * @return PartyRoleService
+	 * @return PartyLinkSeedInterface
 	 */
-	private function roles(): PartyRoleService {
-		return $this->container->get(PartyRoleService::class);
-	}//end roles()
+	private function seeds(): PartyLinkSeedInterface {
+		return $this->container->get(PartyLinkSeedInterface::class);
+	}//end seeds()
 
 	/**
-	 * The party service, which finds any object by uuid.
+	 * The Integrations port that says whether a party link is there.
 	 *
-	 * @return PartyService
+	 * @return PartyLinkPresenceInterface
 	 */
-	private function parties(): PartyService {
-		return $this->container->get(PartyService::class);
-	}//end parties()
-
-	/**
-	 * The party link mapper.
-	 *
-	 * @return ContactLinkMapperInterface
-	 */
-	private function links(): ContactLinkMapperInterface {
-		return $this->container->get(ContactLinkMapperInterface::class);
+	private function links(): PartyLinkPresenceInterface {
+		return $this->container->get(PartyLinkPresenceInterface::class);
 	}//end links()
 }//end class

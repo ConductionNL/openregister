@@ -72,7 +72,7 @@ use OCA\OpenRegister\Listener\Support\SourceRecordChangeServices;
  *
  * @template-implements IEventListener<ObjectCreatedEvent|ObjectUpdatedEvent|ObjectDeletedEvent|SchemaCreatedEvent|SchemaUpdatedEvent|SchemaDeletedEvent>
  *
- * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#4.1
+ * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Handles both object and schema lifecycle events plus the index cache
  */
@@ -141,7 +141,7 @@ class SourceRecordChangeListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#4.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	public function __construct(
 		private readonly SourceRecordChangeServices $services,
@@ -177,8 +177,15 @@ class SourceRecordChangeListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#4.1
+	 * @listener-placement inline correctness — the master recompute itself is deferred through
+	 *   ListenerDeferralInterface; only the master uuids are resolved here, because a deleted source
+	 *   row and an update's old object cannot be re-read at job time. The schema reverse index that
+	 *   resolution reads is built once and cached until a schema changes.
+	 *
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
+	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		try {
 			$this->dispatch(event: $event);
@@ -194,7 +201,7 @@ class SourceRecordChangeListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#4.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private function dispatch(Event $event): void {
 		if (self::isSchemaEvent(event: $event) === true) {
@@ -222,7 +229,7 @@ class SourceRecordChangeListener implements IEventListener {
 	 *
 	 * @return bool True for a schema created, updated or deleted event.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#4.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private static function isSchemaEvent(Event $event): bool {
 		return $event instanceof SchemaCreatedEvent
@@ -245,7 +252,7 @@ class SourceRecordChangeListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#4.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private function processSource(ObjectEntity $object, ?ObjectEntity $oldObject): void {
 		$referenceFields = $this->referenceFieldsFor(object: $object);
@@ -253,7 +260,7 @@ class SourceRecordChangeListener implements IEventListener {
 			return;
 		}
 
-		$payloads = [($object->getObject() ?? []), ($oldObject?->getObject() ?? [])];
+		$payloads = [$object->getObject(), ($oldObject?->getObject() ?? [])];
 		$masterUuids = self::masterUuidsOf(referenceFields: $referenceFields, payloads: $payloads);
 		$deferralEnabled = $this->services->deferral->isDeferralEnabled();
 		foreach ($masterUuids as $masterUuid) {
@@ -270,7 +277,7 @@ class SourceRecordChangeListener implements IEventListener {
 	 *
 	 * @return array<int|string, string> The master uuids.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#4.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private static function masterUuidsOf(array $referenceFields, array $payloads): array {
 		$masterUuids = [];
@@ -291,11 +298,11 @@ class SourceRecordChangeListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#4.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private function queueRecompute(string $masterUuid, bool $deferralEnabled): void {
 		if ($deferralEnabled === false) {
-			$this->services->recompute->recompute(masterUuid: $masterUuid);
+			$this->services->recompute->recomputeMaster(objectUuid: $masterUuid);
 			return;
 		}
 
@@ -315,7 +322,7 @@ class SourceRecordChangeListener implements IEventListener {
 	 *
 	 * @return array<int, string> Reference-field names (may be empty).
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#4.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private function referenceFieldsFor(ObjectEntity $object): array {
 		$schema = $this->resolveSchema(ref: (string)$object->getSchema());
@@ -346,7 +353,7 @@ class SourceRecordChangeListener implements IEventListener {
 	 *
 	 * @return array<string, array<int, string>>
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#4.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private function reverseIndex(): array {
 		if ($this->reverseIndex === null) {
@@ -369,7 +376,7 @@ class SourceRecordChangeListener implements IEventListener {
 	 *
 	 * @return array<string, array<int, string>>
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#4.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private function buildReverseIndex(): array {
 		try {
@@ -393,7 +400,7 @@ class SourceRecordChangeListener implements IEventListener {
 	 *
 	 * @return array<string, array<int, string>>
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#4.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private function indexOf(array $schemas): array {
 		$index = [];
@@ -414,7 +421,7 @@ class SourceRecordChangeListener implements IEventListener {
 	 *
 	 * @return array<int, array{sourceSchema: string, referenceField: string}>
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#4.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private function reverseLinksFor(Schema $schema): array {
 		$config = ($schema->getConfiguration() ?? []);
@@ -438,7 +445,7 @@ class SourceRecordChangeListener implements IEventListener {
 	 *
 	 * @return array{sourceSchema: string, referenceField: string}|null
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#4.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private static function reverseLinkOf(mixed $sourceLink): ?array {
 		if (self::declaresReverseFk(sourceLink: $sourceLink) === false) {
@@ -463,7 +470,7 @@ class SourceRecordChangeListener implements IEventListener {
 	 *
 	 * @return bool True for a reverse-FK block.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#4.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private static function declaresReverseFk(mixed $sourceLink): bool {
 		return is_array($sourceLink) === true && (string)($sourceLink['mode'] ?? 'embedded') === 'reverseFk';
@@ -476,7 +483,7 @@ class SourceRecordChangeListener implements IEventListener {
 	 *
 	 * @return Schema|null Resolved schema.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#4.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private function resolveSchema(string $ref): ?Schema {
 		$schema = null;

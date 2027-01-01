@@ -20,10 +20,14 @@
 
 namespace OCA\OpenRegister\Db\Tenancy;
 
+use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use OCP\IGroupManager;
+use OCP\IUser;
+use OCP\IUserSession;
 
 /**
- * The read-scoping half of MultiTenancyTrait, behind applyOrganisationFilter().
+ * The read-scoping half of MultiTenancyTrait, behind applyOrganisationScope().
  *
  * Composed only by MultiTenancyTrait; a mapper uses that trait, never this one.
  * Deliberately without strict_types, like the trait it was split from, so the
@@ -67,11 +71,12 @@ trait OrganisationFilterTrait {
 	 * @return mixed The decoded config, or null.
 	 */
 	private function multitenancyConfig(): mixed {
-		if (isset($this->appConfig) === false) {
+		$appConfig = $this->tenancyAppConfig();
+		if ($appConfig === null) {
 			return null;
 		}
 
-		$multitenancyConfig = $this->appConfig->getValueString('openregister', 'multitenancy', '');
+		$multitenancyConfig = $appConfig->getValueString('openregister', 'multitenancy', '');
 		if (empty($multitenancyConfig) === true) {
 			return null;
 		}
@@ -85,12 +90,13 @@ trait OrganisationFilterTrait {
 	 * @return mixed|null The user object or null
 	 */
 	private function getUserFromSession(): mixed {
-		if (isset($this->userSession) === false) {
+		$userSession = $this->optionalHostProperty(name: 'userSession');
+		if (($userSession instanceof IUserSession) === false) {
 			$this->debugTenancy(message: '[MultiTenancyTrait] UserSession not available, skipping filter');
 			return null;
 		}
 
-		$user = $this->userSession->getUser();
+		$user = $userSession->getUser();
 		if ($user === null) {
 			$this->debugTenancy(message: '[MultiTenancyTrait] Unauthenticated request, no automatic access');
 		}
@@ -120,14 +126,16 @@ trait OrganisationFilterTrait {
 	 * @param mixed $user The user object
 	 *
 	 * @return bool True if user is admin
+	 *
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	private function isUserAdmin(mixed $user): bool {
-		if ($user === null || isset($this->groupManager) === false) {
+		$groupManager = $this->optionalHostProperty(name: 'groupManager');
+		if ($user === null || ($groupManager instanceof IGroupManager) === false) {
 			return false;
 		}
 
-		$userGroups = $this->groupManager->getUserGroupIds($user);
-		return in_array('admin', $userGroups);
+		return ($user instanceof IUser && AdministratorCheck::isAdministrator(groupManager: $groupManager, user: $user) === true);
 	}//end isUserAdmin()
 
 	/**
@@ -204,7 +212,7 @@ trait OrganisationFilterTrait {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
 	private function applyActiveOrgFilter(IQueryBuilder $qb, array $scope): void {
 		if ($this->adminOverrides(user: $scope['user']) === true) {
@@ -229,8 +237,9 @@ trait OrganisationFilterTrait {
 	 * @return void
 	 */
 	private function failClosed(IQueryBuilder $qb): void {
-		if (isset($this->logger) === true) {
-			$this->logger->warning(
+		$logger = $this->tenancyLogger();
+		if ($logger !== null) {
+			$logger->warning(
 				message: '[MultiTenancyTrait] applyActiveOrgFilter built zero org predicates '
 					. '— failing closed (no rows) instead of calling orX() with no arguments',
 				context: ['file' => __FILE__, 'line' => __LINE__]
@@ -281,10 +290,10 @@ trait OrganisationFilterTrait {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
+	 * @spec openspec/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
 	 */
 	private function logAdminOverride(mixed $user): void {
-		if (isset($this->logger) === false) {
+		if ($this->tenancyLogger() === null) {
 			return;
 		}
 

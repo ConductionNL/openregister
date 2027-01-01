@@ -28,22 +28,21 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 use OCA\OpenRegister\Mcp\Service\Mcp\McpAnnotationValidator;
 use OCA\OpenRegister\Mcp\Service\Mcp\McpAnnotationValidatorInterface;
 use OCA\OpenRegister\Mcp\Service\Mcp\McpAnnotationValidators;
-use OCA\OpenRegister\Db\Integration\IntegrationIdIndexInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\IntegrationIdIndexInterface;
 use OCA\OpenRegister\Service\Integration\IntegrationRegistrar;
 use OCA\OpenRegister\Service\Integration\IntegrationRegistry;
 use OCA\OpenRegister\Service\Integration\LeafRegistry;
-use OCA\OpenRegister\Service\Integration\LeafRegistryInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\LeafRegistryInterface;
 use OCA\OpenRegister\Service\Relation\AffectedSet;
 use OCA\OpenRegister\Service\Relation\AffectedSetInterface;
 use OCA\OpenRegister\Service\Relation\AffectedSets;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class F10IntegrationMcpInterfaceBindingsTest extends TestCase {
 
 	/**
@@ -113,9 +112,9 @@ final class F10IntegrationMcpInterfaceBindingsTest extends TestCase {
 		];
 		foreach ($built as $class => $build) {
 			$first = $build();
-			$this->assertSame(expected: $class, actual: get_class($first));
-			$this->assertInstanceOf(expected: self::BUILT[$class], actual: $first);
-			$this->assertNotSame(expected: $first, actual: $build());
+			$this->assertSame($class, get_class($first));
+			$this->assertInstanceOf(self::BUILT[$class], $first);
+			$this->assertNotSame($first, $build());
 		}
 	}//end testTheFactoryBuildsWhatTheCallersBuilt()
 
@@ -129,9 +128,9 @@ final class F10IntegrationMcpInterfaceBindingsTest extends TestCase {
 	#[DataProvider('classes')]
 	public function testTheClassImplementsItsInterface(string $class): void {
 		[$contract, $registrar] = self::CLASSES[$class];
-		$this->assertTrue(condition: interface_exists($contract), message: $contract . ' exists');
-		$this->assertContains(needle: $contract, haystack: class_implements($class), message: $class . ' implements ' . $contract);
-		$this->assertSame(expected: explode('\\', $class)[2], actual: explode('\\', $registrar)[2], message: 'Bound in its own component');
+		$this->assertTrue(interface_exists($contract), $contract . ' exists');
+		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
+		$this->assertSame(explode('\\', $class)[2], explode('\\', $registrar)[2], 'Bound in its own component');
 	}//end testTheClassImplementsItsInterface()
 
 	/**
@@ -144,9 +143,9 @@ final class F10IntegrationMcpInterfaceBindingsTest extends TestCase {
 	#[DataProvider('classes')]
 	public function testTheInterfaceIsBound(string $class): void {
 		[$contract, $registrar] = self::CLASSES[$class];
-		$bindings = constant($registrar . '::BINDINGS');
-		$this->assertArrayHasKey(key: $contract, array: $bindings);
-		$this->assertSame(expected: $class, actual: $bindings[$contract]);
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
+		$this->assertArrayHasKey($contract, $bindings);
+		$this->assertSame($class, $bindings[$contract]);
 	}//end testTheInterfaceIsBound()
 
 	/**
@@ -165,7 +164,7 @@ final class F10IntegrationMcpInterfaceBindingsTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: [], actual: $naming, message: 'Type against ' . (self::CLASSES[$class][0] ?? self::BUILT[$class]) . ' instead.');
+		$this->assertSame([], $naming, 'Type against ' . (self::CLASSES[$class][0] ?? self::BUILT[$class]) . ' instead.');
 	}//end testNoOutsideFileNamesTheClass()
 
 	/**

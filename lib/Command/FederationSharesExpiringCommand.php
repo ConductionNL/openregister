@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Command;
 
 use OCA\OpenRegister\Db\FederatedShare;
 use OCA\OpenRegister\Db\FederatedShareMapperInterface;
-use OCA\OpenRegister\Service\Federation\ShareLifetime;
+use OCA\OpenRegister\Kernel\Contracts\Core\ShareExpiryInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Helper\Table;
 use Symfony\Component\Console\Input\InputInterface;
@@ -54,13 +54,13 @@ class FederationSharesExpiringCommand extends Command {
 	 * Constructor.
 	 *
 	 * @param FederatedShareMapperInterface $shareMapper The shares.
-	 * @param ShareLifetime                 $lifetime    How long a share is served.
+	 * @param ShareExpiryInterface          $lifetime    How long a share is served.
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md
 	 */
 	public function __construct(
 		private readonly FederatedShareMapperInterface $shareMapper,
-		private readonly ShareLifetime $lifetime,
+		private readonly ShareExpiryInterface $lifetime,
 	) {
 		parent::__construct();
 	}//end __construct()
@@ -72,6 +72,7 @@ class FederationSharesExpiringCommand extends Command {
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:federation:expiring')
 			->setDescription(description: 'List the federated shares that expire within the given days, or have expired (report only)')
@@ -88,15 +89,11 @@ class FederationSharesExpiringCommand extends Command {
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$days   = max(0, (int)$input->getOption('days'));
 		$shares = $this->shareMapper->findLiveOutgoingAcrossOrganisations();
-		$rows   = [];
-		foreach ($shares as $share) {
-			if ($this->lifetime->expiresWithin(share: $share, days: $days) === true) {
-				$rows[] = self::row(share: $share);
-			}
-		}
+		$rows   = $this->expiringRows(shares: $shares, days: $days);
 
 		if ($rows !== []) {
 			(new Table(output: $output))
@@ -109,6 +106,27 @@ class FederationSharesExpiringCommand extends Command {
 
 		return Command::SUCCESS;
 	}//end execute()
+
+	/**
+	 * The table rows of the shares that expire within the given number of days.
+	 *
+	 * @param array<int, mixed> $shares The live outgoing shares.
+	 * @param int               $days   The window in days.
+	 *
+	 * @return array<int, array<int, mixed>> The rows.
+	 *
+	 * @spec openspec/specs/federation-scope-enforcement/spec.md
+	 */
+	private function expiringRows(array $shares, int $days): array {
+		$rows = [];
+		foreach ($shares as $share) {
+			if ($this->lifetime->expiresWithin(share: $share, days: $days) === true) {
+				$rows[] = self::row(share: $share);
+			}
+		}
+
+		return $rows;
+	}//end expiringRows()
 
 	/**
 	 * One table row.

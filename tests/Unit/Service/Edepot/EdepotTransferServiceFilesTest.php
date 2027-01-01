@@ -11,12 +11,14 @@ declare(strict_types=1);
  * @license  EUPL-1.2
  */
 
-namespace Unit\Service\Edepot;
+namespace OCA\OpenRegister\Tests\Unit\Service\Edepot;
 
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Edepot\PackagedFileChecksum;
 use OCA\OpenRegister\Service\Edepot\TransferObjectGatherer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -31,11 +33,11 @@ use RuntimeException;
  *
  * The file metadata is read by TransferObjectGatherer::filesOf(), which
  * touches no other collaborator than the checksum.
- *
- * @covers \OCA\OpenRegister\Service\Edepot\TransferObjectGatherer
- * @uses \OCA\OpenRegister\Service\Edepot\PackagedFileChecksum
- * @uses \OCA\OpenRegister\Service\Edepot\TransferStores
  */
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\TransferObjectGatherer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\PackagedFileChecksum::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferStores::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class EdepotTransferServiceFilesTest extends TestCase {
 
 	private string $path;
@@ -81,14 +83,11 @@ class EdepotTransferServiceFilesTest extends TestCase {
 	 * @return array<int, array<string, mixed>> The gathered files.
 	 */
 	private function gather(array $fileRef): array {
-		$object = $this->getMockBuilder(ObjectEntity::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['getObject'])
-			->getMock();
-		$object->method('getObject')->willReturn(['_files' => [$fileRef]]);
+		$object = new ObjectEntity();
+		$object->setObject(['_files' => [$fileRef]]);
 
 		$gatherer = new TransferObjectGatherer(
-			stores: new \OCA\OpenRegister\Service\Edepot\TransferStores(objects: $this->createMock(originalClassName: MagicMapperInterface::class), records: $this->createMock(\OCA\OpenRegister\Service\Edepot\TransferRecordService::class), settings: $this->createMock(\OCP\IAppConfig::class), logger: new NullLogger()),
+			stores: new \OCA\OpenRegister\Service\Edepot\TransferStores(objects: $this->createMock(MagicMapperInterface::class), records: $this->createMock(\OCA\OpenRegister\Service\Edepot\TransferRecordService::class), settings: $this->createMock(\OCP\IAppConfig::class), logger: new NullLogger()),
 			packagedFileChecksum: new PackagedFileChecksum()
 		);
 

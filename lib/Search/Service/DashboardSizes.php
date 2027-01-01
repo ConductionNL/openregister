@@ -21,10 +21,11 @@ namespace OCA\OpenRegister\Search\Service;
 
 use DateTime;
 use Exception;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditTrailResaveInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\MagicTableResaveInterface;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCP\AppFramework\Db\Entity;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -36,14 +37,14 @@ class DashboardSizes {
 	/**
 	 * Constructor.
 	 *
-	 * @param MagicMapperInterface      $objectMapper     Object mapper.
-	 * @param AuditTrailMapperInterface $auditTrailMapper Audit trail mapper.
+	 * @param MagicTableResaveInterface $objectMapper     Every magic table and the object re-save (Core port).
+	 * @param AuditTrailResaveInterface $auditTrailMapper The audit trail rows and their re-save (Core port).
 	 * @param RegisterSchemaLookup      $lookup           Resolves registers and schemas.
 	 * @param LoggerInterface           $logger           Logger.
 	 */
 	public function __construct(
-		private readonly MagicMapperInterface $objectMapper,
-		private readonly AuditTrailMapperInterface $auditTrailMapper,
+		private readonly MagicTableResaveInterface $objectMapper,
+		private readonly AuditTrailResaveInterface $auditTrailMapper,
 		private readonly RegisterSchemaLookup $lookup,
 		private readonly LoggerInterface $logger,
 	) {
@@ -268,7 +269,7 @@ class DashboardSizes {
 			);
 		} catch (Exception $e) {
 			$this->logError(message: 'Size calculation failed: ' . $e->getMessage());
-			throw new Exception('Size calculation failed: ' . $e->getMessage());
+			throw new Exception('Size calculation failed: ' . $e->getMessage(), 0, $e);
 		}
 	}//end calculate()
 
@@ -297,18 +298,18 @@ class DashboardSizes {
 	/**
 	 * The id and title of a register or schema a calculation covered
 	 *
-	 * @param \OCA\OpenRegister\Db\Register|\OCA\OpenRegister\Db\Schema|null $entity The entity.
+	 * @param Entity|null $entity The register or schema (both are entities).
 	 *
 	 * @return array{id: int, title: string|null}|null The scope entry, or null when not narrowed.
 	 */
-	private function scopeEntry(\OCA\OpenRegister\Db\Register|\OCA\OpenRegister\Db\Schema|null $entity): ?array {
+	private function scopeEntry(?Entity $entity): ?array {
 		if ($entity === null) {
 			return null;
 		}
 
 		return [
 			'id' => $entity->getId(),
-			'title' => $entity->getTitle(),
+			'title' => $entity->__call('getTitle', []),
 		];
 	}//end scopeEntry()
 

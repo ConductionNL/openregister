@@ -27,23 +27,27 @@ use DateTime;
 use OCA\OpenRegister\Event\ConversationCreatedEvent;
 use OCA\OpenRegister\Event\ConversationDeletedEvent;
 use OCA\OpenRegister\Event\ConversationUpdatedEvent;
+use OCA\OpenRegister\Kernel\Contracts\Value\NewConversation;
 use OCA\OpenRegister\Mcp\Db\Conversation;
 use OCA\OpenRegister\Mcp\Db\ConversationMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The conversation lookups and writes.
- *
- * @covers \OCA\OpenRegister\Mcp\Db\ConversationMapper
- * @uses   \OCA\OpenRegister\Mcp\Db\Conversation
- * @uses   \OCA\OpenRegister\Mcp\Db\ConversationColumns
- * @uses   \OCA\OpenRegister\Event\AbstractConversationEvent
- * @uses   \OCA\OpenRegister\Event\ConversationUpdatedEvent
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\Db\ConversationMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Db\Conversation::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Db\ConversationColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractConversationEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ConversationUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\NewConversation::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ConversationMapperWritePathTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -123,6 +127,32 @@ class ConversationMapperWritePathTest extends TestCase {
 
 		$this->mapper(rows: [[]])->findByUuid(uuid: 'gone');
 	}//end testAMissingConversationIsDoesNotExist()
+
+	public function testStartBuildsTheConversationAndInsertsIt(): void {
+		$saved = $this->mapper()->start(
+			conversation: new NewConversation(userId: 'alice', agentId: 7, title: 'Hi', organisation: 'org-a', metadata: ['m' => 1])
+		);
+
+		$this->assertSame('alice', $saved->getUserId());
+		$this->assertSame(7, $saved->getAgentId());
+		$this->assertSame('Hi', $saved->getTitle());
+		$this->assertSame('org-a', $saved->getOrganisation());
+		$this->assertSame(['m' => 1], $saved->getMetadata());
+		$this->assertNotNull($saved->getUuid());
+		$this->assertInstanceOf(DateTime::class, $saved->getCreated());
+		$this->assertSame('#1 insert(openregister_conversations)', $this->queryLog[0]);
+		$this->assertInstanceOf(ConversationCreatedEvent::class, $this->dispatched[0]);
+	}//end testStartBuildsTheConversationAndInsertsIt()
+
+	public function testStartLeavesAMissingOrganisationAndMetadataUnwritten(): void {
+		$saved = $this->mapper()->start(conversation: new NewConversation(userId: 'bob', agentId: null, title: null));
+
+		$this->assertArrayNotHasKey('organisation', $saved->getUpdatedFields());
+		$this->assertArrayNotHasKey('metadata', $saved->getUpdatedFields());
+		$this->assertArrayHasKey('userId', $saved->getUpdatedFields());
+		$this->assertNull($saved->getAgentId());
+		$this->assertNull($saved->getTitle());
+	}//end testStartLeavesAMissingOrganisationAndMetadataUnwritten()
 
 	public function testInsertStampsUuidAndTimestampsAndAnnouncesTheConversation(): void {
 		$conversation = new Conversation();

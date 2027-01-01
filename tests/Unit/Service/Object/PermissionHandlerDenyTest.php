@@ -34,12 +34,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
+use OCA\OpenRegister\Tests\Unit\Support\AdminFollowsGroups;
 use OCA\OpenRegister\Service\Object\DenialQuestion;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
 use OCA\OpenRegister\Service\ConditionMatcher;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\Rbac\DenyEnforcementMode;
 use OCA\OpenRegister\Service\Rbac\DenyEntryMatcher;
@@ -49,6 +52,8 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -56,48 +61,51 @@ use Psr\Log\NullLogger;
 
 /**
  * Pins the deny precedence on the single-object path.
- *
- * @covers \OCA\OpenRegister\Service\Object\PermissionHandler
- * @uses   \OCA\OpenRegister\Service\Object\DenialQuestion
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheck
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses \OCA\OpenRegister\Service\Rbac\DenyEnforcementMode
- * @uses \OCA\OpenRegister\Service\Rbac\DenyEntryMatcher
- * @uses \OCA\OpenRegister\Service\Rbac\DenyResolver
- * @uses \OCA\OpenRegister\Service\Rbac\GrantConstraints
- * @uses \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope
- * @uses   \OCA\OpenRegister\Service\Object\GroupRuleEntries
- * @uses   \OCA\OpenRegister\Service\Object\GroupRuleRequest
- * @uses   \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices
- * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionDataServices
- * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionDenyServices
- * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
- * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
- * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
- * @uses   \OCA\OpenRegister\Service\Rbac\DenyQuestion
- * @uses   \OCA\OpenRegister\Service\Rbac\McpScope
- * @uses   \OCA\OpenRegister\Service\Rbac\StagedDenial
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDataServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDenyServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
- * @uses \OCA\OpenRegister\Service\Rbac\DenyQuestion
- * @uses \OCA\OpenRegister\Service\Rbac\McpScope
- * @uses \OCA\OpenRegister\Service\Rbac\StagedDenial
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\PermissionHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DenialQuestion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEnforcementMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEntryMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantConstraints::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectScopeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDataServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDenyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyQuestion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\McpScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\StagedDenial::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\UndecidablePosture::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\AuthorizationBlock::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantNarrower::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AppPrincipalContext::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\NarrowedAuthorization::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
 class PermissionHandlerDenyTest extends TestCase {
+	use AdminFollowsGroups;
+
 
 	/**
 	 * The match evaluator, shared so a conditional deny can be steered.
@@ -158,6 +166,7 @@ class PermissionHandlerDenyTest extends TestCase {
 		$userManager = $this->createMock(IUserManager::class);
 		$groupManager = $this->createMock(IGroupManager::class);
 
+		$this->adminFollowsGroups(groupManager: $groupManager);
 		if ($userId === null) {
 			$userSession->method('getUser')->willReturn(null);
 			$userManager->method('get')->willReturn(null);
@@ -258,7 +267,7 @@ class PermissionHandlerDenyTest extends TestCase {
 		$handler = $this->handlerFor('ana', ['behandelaars']);
 		$schema = $this->schemaWith(['read' => ['behandelaars']]);
 
-		$this->assertTrue($handler->hasPermission($schema, 'read', 'ana'));
+		$this->assertTrue($handler->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'read'))->askedBy(userId: 'ana', objectOwner: null)));
 	}//end testTheGrantWorksBeforeAnyDenyIsWritten()
 
 	/**
@@ -273,7 +282,7 @@ class PermissionHandlerDenyTest extends TestCase {
 			'deny' => ['read' => ['behandelaars']],
 		]);
 
-		$this->assertFalse($handler->hasPermission($schema, 'read', 'ana'));
+		$this->assertFalse($handler->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'read'))->askedBy(userId: 'ana', objectOwner: null)));
 	}//end testADenyBeatsASchemaGrant()
 
 	/**
@@ -292,7 +301,7 @@ class PermissionHandlerDenyTest extends TestCase {
 			'deny' => ['update' => ['waarnemers']],
 		]);
 
-		$this->assertFalse($handler->hasPermission($schema, 'update', 'ana'));
+		$this->assertFalse($handler->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'update'))->askedBy(userId: 'ana', objectOwner: null)));
 	}//end testABroaderGrantDoesNotRestoreADeniedVerb()
 
 	/**
@@ -311,7 +320,7 @@ class PermissionHandlerDenyTest extends TestCase {
 			'deny' => ['delete' => ['user:ana']],
 		]);
 
-		$this->assertFalse($handler->hasPermission($schema, 'delete', 'ana', 'ana'));
+		$this->assertFalse($handler->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'delete'))->askedBy(userId: 'ana', objectOwner: 'ana')));
 	}//end testADenyBeatsTheOwnerBypass()
 
 	/**
@@ -331,7 +340,7 @@ class PermissionHandlerDenyTest extends TestCase {
 		]);
 		$object = $this->objectWith(['deny' => ['update' => ['stagiairs']]]);
 
-		$this->assertFalse($handler->hasPermission($schema, 'read', 'ana', null, true, $object));
+		$this->assertFalse($handler->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'read'))->askedBy(userId: 'ana', objectOwner: null)->about(object: $object, register: null), _rbac: true));
 	}//end testAnObjectBlockDoesNotUndoASchemaDeny()
 
 	/**
@@ -349,8 +358,8 @@ class PermissionHandlerDenyTest extends TestCase {
 		$denied = $this->objectWith(['deny' => ['read' => ['behandelaars']]]);
 		$other = $this->objectWith(null);
 
-		$this->assertFalse($handler->hasPermission($schema, 'read', 'ana', null, true, $denied));
-		$this->assertTrue($handler->hasPermission($schema, 'read', 'ana', null, true, $other));
+		$this->assertFalse($handler->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'read'))->askedBy(userId: 'ana', objectOwner: null)->about(object: $denied, register: null), _rbac: true));
+		$this->assertTrue($handler->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'read'))->askedBy(userId: 'ana', objectOwner: null)->about(object: $other, register: null), _rbac: true));
 	}//end testADenyOnOneObjectLeavesTheRestOfTheSchemaAlone()
 
 	/**
@@ -365,7 +374,7 @@ class PermissionHandlerDenyTest extends TestCase {
 			'deny' => ['read' => ['public']],
 		]);
 
-		$this->assertFalse($handler->hasPermission($schema, 'read'));
+		$this->assertFalse($handler->hasPermission(ask: new PermissionAsk(schema: $schema, action: 'read')));
 	}//end testADenyReachesAnAnonymousCaller()
 
 	/**
@@ -380,7 +389,7 @@ class PermissionHandlerDenyTest extends TestCase {
 			'deny' => ['read' => ['admin', 'user:root']],
 		]);
 
-		$this->assertTrue($handler->hasPermission($schema, 'read', 'root'));
+		$this->assertTrue($handler->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'read'))->askedBy(userId: 'root', objectOwner: null)));
 	}//end testAnAdministratorIsExemptFromEveryDeny()
 
 	/**
@@ -406,8 +415,8 @@ class PermissionHandlerDenyTest extends TestCase {
 		$closed = $this->objectWith(null, ['status' => 'gesloten']);
 		$open = $this->objectWith(null, ['status' => 'open']);
 
-		$this->assertFalse($handler->hasPermission($schema, 'update', 'ana', null, true, $closed));
-		$this->assertTrue($handler->hasPermission($schema, 'update', 'ana', null, true, $open));
+		$this->assertFalse($handler->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'update'))->askedBy(userId: 'ana', objectOwner: null)->about(object: $closed, register: null), _rbac: true));
+		$this->assertTrue($handler->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'update'))->askedBy(userId: 'ana', objectOwner: null)->about(object: $open, register: null), _rbac: true));
 	}//end testAConditionalDenyBitesOnlyTheMatchingRow()
 
 	/**
@@ -427,7 +436,7 @@ class PermissionHandlerDenyTest extends TestCase {
 			'deny' => ['update' => [['group' => 'behandelaars', 'match' => ['status' => 'gesloten']]]],
 		]);
 
-		$this->assertTrue($handler->hasPermission($schema, 'update', 'ana'));
+		$this->assertTrue($handler->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'update'))->askedBy(userId: 'ana', objectOwner: null)));
 	}//end testAConditionalDenyWithNoRowDeniesNothing()
 
 	/**
@@ -448,8 +457,8 @@ class PermissionHandlerDenyTest extends TestCase {
 		]);
 		$withoutDeny = $this->schemaWith(['read' => ['behandelaars']]);
 
-		$this->assertFalse($handler->hasPermission($withDeny, 'read', 'zoe'));
-		$this->assertFalse($handler->hasPermission($withoutDeny, 'read', 'zoe'));
+		$this->assertFalse($handler->hasPermission(ask: (new PermissionAsk(schema: $withDeny, action: 'read'))->askedBy(userId: 'zoe', objectOwner: null)));
+		$this->assertFalse($handler->hasPermission(ask: (new PermissionAsk(schema: $withoutDeny, action: 'read'))->askedBy(userId: 'zoe', objectOwner: null)));
 	}//end testACallerWithNoGrantIsRefusedAndTheDenyIsNotWhyItWasRefused()
 
 	/**
@@ -465,10 +474,10 @@ class PermissionHandlerDenyTest extends TestCase {
 		// bypasses. A schema with NO block at all is deliberately absent: it
 		// walks the register cascade, which needs a live register mapper rather
 		// than a mock, and it is covered by the existing fail-closed suite.
-		$this->assertTrue($handler->hasPermission($this->schemaWith(['read' => ['behandelaars']]), 'read', 'ana'));
-		$this->assertFalse($handler->hasPermission($this->schemaWith(['read' => ['anderen']]), 'read', 'ana'));
-		$this->assertTrue($handler->hasPermission($this->schemaWith(['read' => ['authenticated']]), 'read', 'ana'));
-		$this->assertTrue($handler->hasPermission($this->schemaWith(['read' => ['anderen']]), 'read', 'ana', 'ana'));
+		$this->assertTrue($handler->hasPermission(ask: (new PermissionAsk(schema: $this->schemaWith(['read' => ['behandelaars']]), action: 'read'))->askedBy(userId: 'ana', objectOwner: null)));
+		$this->assertFalse($handler->hasPermission(ask: (new PermissionAsk(schema: $this->schemaWith(['read' => ['anderen']]), action: 'read'))->askedBy(userId: 'ana', objectOwner: null)));
+		$this->assertTrue($handler->hasPermission(ask: (new PermissionAsk(schema: $this->schemaWith(['read' => ['authenticated']]), action: 'read'))->askedBy(userId: 'ana', objectOwner: null)));
+		$this->assertTrue($handler->hasPermission(ask: (new PermissionAsk(schema: $this->schemaWith(['read' => ['anderen']]), action: 'read'))->askedBy(userId: 'ana', objectOwner: 'ana')));
 	}//end testAnInstanceWithNoDenyIsUnchanged()
 
 	/**
@@ -509,7 +518,7 @@ class PermissionHandlerDenyTest extends TestCase {
 			'deny' => ['read' => ['behandelaars']],
 		]);
 
-		$this->assertTrue($handler->hasPermission($schema, 'read', 'ana'));
+		$this->assertTrue($handler->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'read'))->askedBy(userId: 'ana', objectOwner: null)));
 	}//end testAStagedDenyLeavesTheGrantStanding()
 
 	/**
@@ -536,7 +545,7 @@ class PermissionHandlerDenyTest extends TestCase {
 			'deny' => ['read' => ['waarnemers']],
 		]);
 
-		$this->assertTrue($handler->hasPermission($schema, 'read', 'ana'));
+		$this->assertTrue($handler->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'read'))->askedBy(userId: 'ana', objectOwner: null)));
 
 		$staged = $this->stagedRecordsIn($records);
 		$this->assertCount(1, $staged);
@@ -567,7 +576,7 @@ class PermissionHandlerDenyTest extends TestCase {
 			'deny' => ['read' => ['waarnemers']],
 		]);
 
-		$this->assertTrue($handler->hasPermission($schema, 'read', 'ana'));
+		$this->assertTrue($handler->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'read'))->askedBy(userId: 'ana', objectOwner: null)));
 		$this->assertCount(0, $this->stagedRecordsIn($records));
 	}//end testTheOffModeNeitherRefusesNorRecords()
 
@@ -588,6 +597,79 @@ class PermissionHandlerDenyTest extends TestCase {
 		$this->assertIsArray($denial);
 		$this->assertSame('waarnemers', $denial['principal']);
 	}//end testTheDenialIsStillResolvableWhileStaging()
+
+	/**
+	 * A remote recipient named by a deny is refused while the switch enforces.
+	 *
+	 * @return void
+	 */
+	public function testARemoteRecipientNamedByADenyIsDenied(): void {
+		$handler = $this->handlerInMode(null, [], DenyEnforcementMode::MODE_ENFORCING);
+		$schema = $this->schemaWith(['read' => ['public'], 'deny' => ['read' => ['waarnemers']]]);
+
+		$denial = $handler->remoteRecipientDenial($schema, $this->objectWith(null), ['federated:bob', 'waarnemers'], 'read');
+
+		$this->assertIsArray($denial);
+		$this->assertSame('waarnemers', $denial['principal']);
+		$this->assertSame('read', $denial['action']);
+	}//end testARemoteRecipientNamedByADenyIsDenied()
+
+	/**
+	 * A remote recipient no deny names, and a schema without any deny, are not denied.
+	 *
+	 * @return void
+	 */
+	public function testARemoteRecipientNoDenyNamesIsNotDenied(): void {
+		$handler = $this->handlerInMode(null, [], DenyEnforcementMode::MODE_ENFORCING);
+
+		$this->assertNull(
+			$handler->remoteRecipientDenial(
+				$this->schemaWith(['read' => ['public'], 'deny' => ['read' => ['waarnemers']]]),
+				$this->objectWith(null),
+				['federated:bob'],
+				'read'
+			)
+		);
+		$this->assertNull($handler->remoteRecipientDenial($this->schemaWith(['read' => ['public']]), $this->objectWith(null), ['waarnemers'], 'read'));
+	}//end testARemoteRecipientNoDenyNamesIsNotDenied()
+
+	/**
+	 * Staging records a remote recipient's denial under its last principal and admits it; `off` does neither.
+	 *
+	 * @return void
+	 */
+	public function testARemoteRecipientsStagedDenyIsRecordedAndAdmitted(): void {
+		$records = [];
+		$handler = $this->handlerInMode(null, [], DenyEnforcementMode::MODE_STAGING, $this->loggerRecordingWarningsInto($records));
+		$schema = $this->schemaWith(['read' => ['public'], 'deny' => ['read' => ['waarnemers']]]);
+
+		$this->assertNull($handler->remoteRecipientDenial($schema, $this->objectWith(null), ['waarnemers', 'federated:bob'], 'read'));
+
+		$staged = $this->stagedRecordsIn($records);
+		$this->assertCount(1, $staged);
+		$this->assertSame('federated:bob', $staged[0]['context']['userId']);
+		$this->assertSame('read', $staged[0]['context']['action']);
+		$this->assertSame('waarnemers', $staged[0]['context']['principal']);
+
+		$records = [];
+		$off = $this->handlerInMode(null, [], DenyEnforcementMode::MODE_OFF, $this->loggerRecordingWarningsInto($records));
+		$this->assertNull($off->remoteRecipientDenial($schema, $this->objectWith(null), ['waarnemers'], 'read'));
+		$this->assertCount(0, $this->stagedRecordsIn($records));
+	}//end testARemoteRecipientsStagedDenyIsRecordedAndAdmitted()
+
+	/**
+	 * A schema the handler cannot resolve answers the unresolvable denial, naming the first principal.
+	 *
+	 * @return void
+	 */
+	public function testARemoteRecipientOfAnUnknownSchemaKindIsUnresolvable(): void {
+		$handler = $this->handlerInMode(null, [], DenyEnforcementMode::MODE_ENFORCING);
+
+		$this->assertSame(
+			['rule' => null, 'principal' => 'federated:bob', 'action' => 'read', 'conditional' => false, 'unresolvable' => true],
+			$handler->remoteRecipientDenial($this->createMock(SchemaInterface::class), $this->objectWith(null), ['federated:bob'], 'read')
+		);
+	}//end testARemoteRecipientOfAnUnknownSchemaKindIsUnresolvable()
 
 	/**
 	 * A logger that keeps every warning it is handed.
@@ -649,7 +731,7 @@ class PermissionHandlerDenyTest extends TestCase {
 		);
 
 		$this->assertFalse(
-			$handler->hasPermission($this->schemaWith(['update' => ['behandelaars']]), 'update', 'ana')
+			$handler->hasPermission(ask: (new PermissionAsk(schema: $this->schemaWith(['update' => ['behandelaars']]), action: 'update'))->askedBy(userId: 'ana', objectOwner: null))
 		);
 
 		$refusals = array_values(
@@ -686,7 +768,7 @@ class PermissionHandlerDenyTest extends TestCase {
 		);
 
 		$this->assertFalse(
-			$handler->hasPermission($this->schemaWith(['read' => ['behandelaars']]), 'update', 'ana')
+			$handler->hasPermission(ask: (new PermissionAsk(schema: $this->schemaWith(['read' => ['behandelaars']]), action: 'update'))->askedBy(userId: 'ana', objectOwner: null))
 		);
 
 		$refusals = array_values(

@@ -13,7 +13,7 @@ declare(strict_types=1);
  * @package  OCA\OpenRegister\Tests\Unit\Migration
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/ai-chat-companion-orchestrator/tasks.md#7
+ * @spec openspec/specs/chat-ai/spec.md
  */
 
 namespace OCA\OpenRegister\Tests\Unit\Migration;
@@ -49,7 +49,7 @@ class Version1Date20260511130000Test extends TestCase {
 				$this->callback(
 					function ($opts) {
 						return $opts['notnull'] === false
-						&& $opts['default'] === '{}'
+						&& $opts['default'] === null
 						&& is_string($opts['comment']);
 					}
 				)

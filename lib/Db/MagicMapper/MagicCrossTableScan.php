@@ -48,11 +48,25 @@ final class MagicCrossTableScan {
 	public ?int $registerIdScope = null;
 
 	/**
+	 * Only scan these schemas' tables, in any register; null scans every schema.
+	 *
+	 * @var list<int>|null
+	 */
+	public ?array $schemaIdScope = null;
+
+	/**
 	 * The WHERE predicate each UNION arm applies, with positional placeholders.
 	 *
 	 * @var string
 	 */
 	public string $predicate = '';
+
+	/**
+	 * The uuids when the predicate is exactly `_uuid IN (uuids)`, so the object index may answer the locate.
+	 *
+	 * @var list<string>|null
+	 */
+	public ?array $uuids = null;
 
 	/**
 	 * The values one arm binds to the predicate's placeholders.

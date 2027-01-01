@@ -1,6 +1,6 @@
 <?php
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\Register;
@@ -117,8 +117,8 @@ class DeepLinkRegistryServiceTest extends TestCase {
 		$register->setSlug('cases');
 
 		$this->registerMapper
-			->method('findAll')
-			->willReturn([$register]);
+			->method('getIdToSlugMap')
+			->willReturn(self::slugMap([$register]));
 
 		// Mock schema mapper.
 		$schema = new Schema();
@@ -129,8 +129,8 @@ class DeepLinkRegistryServiceTest extends TestCase {
 		$schema->setSlug('case-schema');
 
 		$this->schemaMapper
-			->method('findAll')
-			->willReturn([$schema]);
+			->method('getIdToSlugMap')
+			->willReturn(self::slugMap([$schema]));
 
 		$result = $this->service->resolve(1, 10);
 
@@ -143,12 +143,12 @@ class DeepLinkRegistryServiceTest extends TestCase {
 		$this->service->add(new DeepLinkRegistration('procest', 'cases', 'case-schema', '/apps/procest/{uuid}'));
 
 		$this->registerMapper
-			->method('findAll')
-			->willReturn([]);
+			->method('getIdToSlugMap')
+			->willReturn(self::slugMap([]));
 
 		$this->schemaMapper
-			->method('findAll')
-			->willReturn([]);
+			->method('getIdToSlugMap')
+			->willReturn(self::slugMap([]));
 
 		$result = $this->service->resolve(999, 999);
 
@@ -180,13 +180,37 @@ class DeepLinkRegistryServiceTest extends TestCase {
 		$sIdProp->setValue($schema, 10);
 		$schema->setSlug('case-schema');
 
-		$this->registerMapper->method('findAll')->willReturn([$register]);
-		$this->schemaMapper->method('findAll')->willReturn([$schema]);
+		$this->registerMapper->method('getIdToSlugMap')->willReturn(self::slugMap([$register]));
+		$this->schemaMapper->method('getIdToSlugMap')->willReturn(self::slugMap([$schema]));
 
 		$result = $this->service->resolveUrl(1, 10, ['uuid' => 'abc-123']);
 
 		$this->assertSame('/apps/procest/#/cases/abc-123', $result);
 	}
+
+	/**
+	 * A history-mode route of a consuming app is filled as registered.
+	 *
+	 * @return void
+	 */
+	public function testResolveUrlFillsAHistoryModeRoute(): void {
+		$this->knowCasesAndCaseSchema();
+		$this->service->add(new DeepLinkRegistration('myapp', 'cases', 'case-schema', '/apps/myapp/objects/{uuid}'));
+
+		$this->assertSame('/apps/myapp/objects/abc-123', $this->service->resolveUrl(1, 10, ['uuid' => 'abc-123']));
+	}//end testResolveUrlFillsAHistoryModeRoute()
+
+	/**
+	 * A template carrying a query keeps it, so the app can pre-select a tab.
+	 *
+	 * @return void
+	 */
+	public function testResolveUrlKeepsTheQueryThatPreSelectsATab(): void {
+		$this->knowCasesAndCaseSchema();
+		$this->service->add(new DeepLinkRegistration('myapp', 'cases', 'case-schema', '/apps/myapp/#/cases/{uuid}?tab=documents'));
+
+		$this->assertSame('/apps/myapp/#/cases/abc-123?tab=documents', $this->service->resolveUrl(1, 10, ['uuid' => 'abc-123']));
+	}//end testResolveUrlKeepsTheQueryThatPreSelectsATab()
 
 	// --- resolveTaskUrl ---
 
@@ -208,8 +232,8 @@ class DeepLinkRegistryServiceTest extends TestCase {
 		$sIdProp->setValue($schema, 10);
 		$schema->setSlug('case-schema');
 
-		$this->registerMapper->method('findAll')->willReturn([$register]);
-		$this->schemaMapper->method('findAll')->willReturn([$schema]);
+		$this->registerMapper->method('getIdToSlugMap')->willReturn(self::slugMap([$register]));
+		$this->schemaMapper->method('getIdToSlugMap')->willReturn(self::slugMap([$schema]));
 	}
 
 	public function testResolveTaskUrlUsesTheClaimingAppsTaskRoute(): void {
@@ -244,6 +268,20 @@ class DeepLinkRegistryServiceTest extends TestCase {
 		$this->assertNull($this->service->resolveTaskUrl(1, 11, ['uuid' => 'task-1']));
 	}
 
+	public function testResolveFileUrlUsesTheClaimingAppsFileRoute(): void {
+		$this->service->add(
+			(new DeepLinkRegistration('dossiq', 'cases', 'case-schema', '/apps/dossiq/#/cases/{uuid}'))
+				->withFileUrlTemplate('/apps/dossiq/#/cases/{objectUuid}/files/{fileId}')
+		);
+		$this->knowCasesAndCaseSchema();
+
+		$this->assertSame(
+			'/apps/dossiq/#/cases/case-9/files/42',
+			$this->service->resolveFileUrl(1, 10, ['fileId' => 42, 'objectUuid' => 'case-9'])
+		);
+		$this->assertNull($this->service->resolveFileUrl(1, 11, ['fileId' => 42]));
+	}
+
 	// --- resolveIcon ---
 
 	public function testResolveIconReturnsNullWhenNoRegistration(): void {
@@ -269,15 +307,15 @@ class DeepLinkRegistryServiceTest extends TestCase {
 		$sIdProp->setValue($schema, 10);
 		$schema->setSlug('case-schema');
 
-		$this->registerMapper->method('findAll')->willReturn([$register]);
-		$this->schemaMapper->method('findAll')->willReturn([$schema]);
+		$this->registerMapper->method('getIdToSlugMap')->willReturn(self::slugMap([$register]));
+		$this->schemaMapper->method('getIdToSlugMap')->willReturn(self::slugMap([$schema]));
 
 		$result = $this->service->resolveIcon(1, 10);
 
 		$this->assertSame('my-icon', $result);
 	}
 
-	// --- resolveDisplayName ---
+	// --- resolve()->label() ---
 
 	private function wireCasesRegistration(): void {
 		$register = new Register();
@@ -294,31 +332,34 @@ class DeepLinkRegistryServiceTest extends TestCase {
 		$sIdProp->setValue($schema, 10);
 		$schema->setSlug('case-schema');
 
-		$this->registerMapper->method('findAll')->willReturn([$register]);
-		$this->schemaMapper->method('findAll')->willReturn([$schema]);
+		$this->registerMapper->method('getIdToSlugMap')->willReturn(self::slugMap([$register]));
+		$this->schemaMapper->method('getIdToSlugMap')->willReturn(self::slugMap([$schema]));
 	}
 
 	public function testResolveDisplayNameReturnsExplicitName(): void {
 		$this->service->add(new DeepLinkRegistration('pipelinq', 'cases', 'case-schema', '/url/{uuid}', '', 'Pipelinq'));
 		$this->wireCasesRegistration();
 
-		$this->assertSame('Pipelinq', $this->service->resolveDisplayName(1, 10));
+		$this->assertSame('Pipelinq', $this->service->resolve(1, 10)?->label());
 	}
 
+	/**
+	 * @spec openspec/specs/deep-link-registry/spec.md#scenario-registration-without-a-display-name-falls-back-to-the-app-id
+	 */
 	public function testResolveDisplayNameFallsBackToAppId(): void {
 		// No displayName provided → falls back to appId.
 		$this->service->add(new DeepLinkRegistration('procest', 'cases', 'case-schema', '/url/{uuid}'));
 		$this->wireCasesRegistration();
 
-		$this->assertSame('procest', $this->service->resolveDisplayName(1, 10));
+		$this->assertSame('procest', $this->service->resolve(1, 10)?->label());
 	}
 
 	public function testResolveDisplayNameReturnsNullForUnclaimedPair(): void {
 		$this->service->add(new DeepLinkRegistration('procest', 'cases', 'case-schema', '/url/{uuid}'));
-		$this->registerMapper->method('findAll')->willReturn([]);
-		$this->schemaMapper->method('findAll')->willReturn([]);
+		$this->registerMapper->method('getIdToSlugMap')->willReturn(self::slugMap([]));
+		$this->schemaMapper->method('getIdToSlugMap')->willReturn(self::slugMap([]));
 
-		$this->assertNull($this->service->resolveDisplayName(999, 999));
+		$this->assertNull($this->service->resolve(999, 999)?->label());
 	}
 
 	public function testRegisterRemainsSourceCompatibleWithoutDisplayName(): void {
@@ -360,12 +401,12 @@ class DeepLinkRegistryServiceTest extends TestCase {
 		$this->service->add(new DeepLinkRegistration('procest', 'cases', 'case-schema', '/url/{uuid}'));
 
 		$this->registerMapper
-			->method('findAll')
+			->method('getIdToSlugMap')
 			->willThrowException(new \Exception('DB error'));
 
 		$this->schemaMapper
-			->method('findAll')
-			->willReturn([]);
+			->method('getIdToSlugMap')
+			->willReturn(self::slugMap([]));
 
 		// Should return null when slugs can't be resolved.
 		$result = $this->service->resolve(1, 1);
@@ -383,8 +424,8 @@ class DeepLinkRegistryServiceTest extends TestCase {
 		$idProp->setValue($register, 1);
 		$register->setSlug('cases');
 
-		$this->registerMapper->method('findAll')->willReturn([$register]);
-		$this->schemaMapper->method('findAll')->willThrowException(new \Exception('DB error'));
+		$this->registerMapper->method('getIdToSlugMap')->willReturn(self::slugMap([$register]));
+		$this->schemaMapper->method('getIdToSlugMap')->willThrowException(new \Exception('DB error'));
 
 		$result = $this->service->resolve(1, 10);
 
@@ -421,7 +462,7 @@ class DeepLinkRegistryServiceTest extends TestCase {
 		$idProp->setAccessible(true);
 		$idProp->setValue($register, 3);
 		$register->setSlug('zaken');
-		$this->registerMapper->method('findAll')->willReturn([$register]);
+		$this->registerMapper->method('getIdToSlugMap')->willReturn(self::slugMap([$register]));
 
 		$schemas = [];
 		foreach ([7 => 'zaak', 8 => 'besluit'] as $id => $slug) {
@@ -433,10 +474,26 @@ class DeepLinkRegistryServiceTest extends TestCase {
 			$schemas[] = $schema;
 		}
 
-		$this->schemaMapper->method('findAll')->willReturn($schemas);
+		$this->schemaMapper->method('getIdToSlugMap')->willReturn(self::slugMap($schemas));
 
-		$this->assertSame('dossiq', $this->service->resolveAppId(3, 7));
-		$this->assertNull($this->service->resolveAppId(3, 8));
-		$this->assertNull($this->service->resolveAppId(99, 7));
+		$this->assertSame('dossiq', $this->service->resolve(3, 7)?->appId);
+		$this->assertNull($this->service->resolve(3, 8)?->appId);
+		$this->assertNull($this->service->resolve(99, 7)?->appId);
 	}
+
+	/**
+	 * The id->slug map a mapper's getIdToSlugMap() returns for these rows.
+	 *
+	 * @param list<\OCA\OpenRegister\Db\Register|\OCA\OpenRegister\Db\Schema> $rows The rows.
+	 *
+	 * @return array<int, string|null>
+	 */
+	private static function slugMap(array $rows): array {
+		$map = [];
+		foreach ($rows as $row) {
+			$map[$row->getId()] = $row->getSlug();
+		}
+
+		return $map;
+	}//end slugMap()
 }

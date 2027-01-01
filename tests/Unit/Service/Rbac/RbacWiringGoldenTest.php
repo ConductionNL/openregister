@@ -31,6 +31,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
 use OCA\OpenRegister\Service\Rbac\HierarchyDescender;
 use OCA\OpenRegister\Service\Rbac\HierarchyGrantExpander;
@@ -39,22 +40,24 @@ use OCA\OpenRegister\Service\Rbac\RbacWiring;
 use OCA\OpenRegister\Service\Rbac\RevealCollector;
 use OCA\OpenRegister\Service\Rbac\TokenGrantNarrower;
 use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
+use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\RbacWiring
- * @uses \OCA\OpenRegister\Service\Rbac\HierarchyDescender
- * @uses \OCA\OpenRegister\Service\Rbac\HierarchyGrantExpander
- * @uses \OCA\OpenRegister\Service\Rbac\ObjectGrantResolver
- * @uses   \OCA\OpenRegister\Service\Rbac\HierarchyDescender
- * @uses   \OCA\OpenRegister\Service\Rbac\HierarchyGrantExpander
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectGrantResolver
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\RbacWiring::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\RbacHierarchyWiring::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\HierarchyDescender::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\HierarchyGrantExpander::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectGrantResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
 class RbacWiringGoldenTest extends TestCase {
 
 	/**
@@ -87,6 +90,7 @@ class RbacWiringGoldenTest extends TestCase {
 			SchemaMapperInterface::class => $this->createMock(SchemaMapperInterface::class),
 			RegisterMapperInterface::class => $this->createMock(RegisterMapperInterface::class),
 			LoggerInterface::class => new NullLogger(),
+			SystemOperationContextInterface::class => new SystemOperationContext(),
 		];
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(

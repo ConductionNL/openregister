@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -14,6 +14,7 @@
  * below saves a real object first; asserting it after the trial would be
  * asserting that a dry run is not dry.
  */
+
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -205,6 +206,8 @@ test.describe('rules-engine-operability', () => {
 			'calculation',
 			'stateFieldRule',
 			'lifecycleCondition',
+			// Added by rules-compose-read-transitions-and-time (archived 5 Dec 2026).
+			'administeredValidation',
 			'flow',
 		])
 		expect(body.verdicts.map((row: any) => row.verdict)).toEqual([

@@ -136,8 +136,14 @@ final class MagicPropertyColumns {
 	 * @param mixed                                  $value    The value.
 	 *
 	 * @return mixed
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UntypedProperty::applies is the one test of an untyped property.
 	 */
 	private function storedValue(array $property, mixed $value): mixed {
+		if (UntypedProperty::applies(config: $property['config']) === true) {
+			return UntypedProperty::stored(value: $value, notNull: ($property['config']['required'] ?? false) === true);
+		}
+
 		$value = (new MagicUnprocessedUploads(logger: $this->logger))->without(property: $property, value: $value);
 		$value = (new MagicPropertyDate(container: $this->container))->stored(value: $value, format: ($property['config']['format'] ?? null));
 
@@ -145,8 +151,9 @@ final class MagicPropertyColumns {
 			return (int)$value;
 		}
 
+		// Unescaped, so a non-Latin value is stored at its own length and found by `_search` (#4164).
 		if (is_array($value) === true || is_object($value) === true) {
-			return json_encode($value);
+			return json_encode($value, JSON_UNESCAPED_UNICODE);
 		}
 
 		return $value;

@@ -27,8 +27,8 @@ namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use OCA\OpenRegister\Command\RematerialiseCalculationsCommand;
 use OCA\OpenRegister\Command\Support\RematerialiseEvaluation;
+use OCA\OpenRegister\Command\Support\RematerialisePreResolvers;
 use OCA\OpenRegister\Command\Support\RematerialiseStorage;
-use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -120,7 +120,7 @@ class RematerialiseCalculationsAsSystemTest extends TestCase {
 		$permissions = $this->permissions();
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('runAsSystem')->willReturnCallback(
-			static fn (callable $operation) => \OCA\OpenRegister\Service\SystemOperationContext::run($operation)
+			static fn (callable $operation) => (new \OCA\OpenRegister\Service\SystemOperationContext())->run($operation)
 		);
 		$objects->method('saveObject')->willReturnCallback(
 			function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true) use ($permissions, $schema): ObjectEntity {
@@ -134,8 +134,8 @@ class RematerialiseCalculationsAsSystemTest extends TestCase {
 		);
 
 		$command = new RematerialiseCalculationsCommand(
-			new RematerialiseStorage(new SchemaCatalog($registers, $schemas, $magic), $objects),
-			new RematerialiseEvaluation($evaluator, $this->createMock(ReferenceResolver::class), $this->createMock(AggregateReferenceResolver::class)),
+			new RematerialiseStorage($registers, $schemas, $magic, $objects),
+			new RematerialiseEvaluation($evaluator, new RematerialisePreResolvers($this->createMock(ReferenceResolver::class), $this->createMock(AggregateReferenceResolver::class))),
 			new \OCA\OpenRegister\Service\Object\SchemaTypeConverter()
 		);
 

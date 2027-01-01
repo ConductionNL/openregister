@@ -17,7 +17,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use DateTime;
 use OCA\OpenRegister\Notifications\Controller\Support\NotificationHistoryControllerServices;
@@ -36,8 +36,6 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 
 /**
  * Three verbs and the subject axis, through the controller a client reaches.
- *
- * @coversDefaultClass \OCA\OpenRegister\Notifications\Controller\NotificationHistoryController
  */
 class NotificationHistoryBellTest extends TestCase {
 
@@ -68,9 +66,9 @@ class NotificationHistoryBellTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->mapper = $this->createMock(originalClassName: NotificationHistoryMapper::class);
-		$this->clearing = $this->createMock(originalClassName: NotificationClearingService::class);
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->mapper = $this->createMock(NotificationHistoryMapper::class);
+		$this->clearing = $this->createMock(NotificationClearingService::class);
+		$this->request = $this->createMock(IRequest::class);
 
 	}//end setUp()
 
@@ -80,13 +78,13 @@ class NotificationHistoryBellTest extends TestCase {
 	 * @return NotificationHistoryController
 	 */
 	private function controller(): NotificationHistoryController {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturn(false);
 
 		return new NotificationHistoryController(

@@ -31,6 +31,8 @@ namespace OCA\OpenRegister\Service\BulkJob;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Contract\ObjectSelection;
+use OCA\OpenRegister\Contract\SearchOptions;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -99,28 +101,51 @@ class BulkSelectionResolver {
 	 */
 	public function hydrate(array $uuids, BulkJobSelection $scope): array {
 		$objects = [];
-
 		foreach (array_chunk($uuids, self::HYDRATION_CHUNK) as $chunk) {
-			$found = $this->objectService->searchObjects(
-				query: $this->scopedQuery(query: [], scope: $scope),
-				ids: $chunk
-			);
-
-			if (is_array($found) === false) {
-				continue;
-			}
-
-			foreach ($found as $object) {
-				if (($object instanceof ObjectEntity) === false) {
-					continue;
-				}
-
-				$objects[(string)$object->getUuid()] = $object;
-			}
-		}//end foreach
+			$objects = array_replace($objects, $this->hydrateChunk(uuids: $chunk, scope: $scope));
+		}
 
 		return $objects;
 	}//end hydrate()
+
+	/**
+	 * Load the objects behind one chunk of uuids, keyed by uuid.
+	 *
+	 * @param array<int, string> $uuids At most one hydration chunk of uuids.
+	 * @param BulkJobSelection   $scope The selection whose register and schema scope the read.
+	 *
+	 * @return array<string, ObjectEntity> The objects found, keyed by uuid; empty when the read answered no list.
+	 */
+	private function hydrateChunk(array $uuids, BulkJobSelection $scope): array {
+		$found = $this->objectService->searchObjects(
+			query: $this->scopedQuery(query: [], scope: $scope),
+			options: new SearchOptions(selection: new ObjectSelection(ids: $uuids))
+		);
+
+		if (is_array($found) === false) {
+			return [];
+		}
+
+		return $this->entitiesByUuid(found: $found);
+	}//end hydrateChunk()
+
+	/**
+	 * The objects among a read's results, keyed by uuid, skipping anything that is no object.
+	 *
+	 * @param array<int|string, mixed> $found The read's results.
+	 *
+	 * @return array<string, ObjectEntity> The objects, keyed by uuid.
+	 */
+	private function entitiesByUuid(array $found): array {
+		$objects = [];
+		foreach ($found as $object) {
+			if (($object instanceof ObjectEntity) === true) {
+				$objects[(string)$object->getUuid()] = $object;
+			}
+		}
+
+		return $objects;
+	}//end entitiesByUuid()
 
 	/**
 	 * Resolve a query-backed selection to uuids.
@@ -142,16 +167,27 @@ class BulkSelectionResolver {
 		$found = $this->objectService->searchObjects(query: $scoped);
 
 		if (is_array($found) === false) {
-			$this->logger->warning(
-				message: '[BulkSelectionResolver] The selection query answered a count rather than objects',
-				context: ['register' => $selection->registerId, 'schema' => $selection->schemaId]
-			);
+			$this->warnCountAnswered(selection: $selection);
 
 			return [];
 		}
 
 		return $this->uuidsOf(found: $found);
 	}//end queryUuids()
+
+	/**
+	 * Log that a selection query answered a count where objects were asked for.
+	 *
+	 * @param BulkJobSelection $selection The selection whose query answered a count.
+	 *
+	 * @return void
+	 */
+	private function warnCountAnswered(BulkJobSelection $selection): void {
+		$this->logger->warning(
+			message: '[BulkSelectionResolver] The selection query answered a count rather than objects',
+			context: ['register' => $selection->registerId, 'schema' => $selection->schemaId]
+		);
+	}//end warnCountAnswered()
 
 	/**
 	 * The uuids of the objects a selection query found, skipping anything that is no object.
@@ -187,7 +223,25 @@ class BulkSelectionResolver {
 			unset($query[$key]);
 		}
 
-		$self = ($query['@self'] ?? []);
+		$self = self::scopedSelf(self: ($query['@self'] ?? []), scope: $scope);
+		if ($self !== []) {
+			$query['@self'] = $self;
+		}
+
+		return $query;
+	}//end scopedQuery()
+
+	/**
+	 * The query's "@self" filter with the job's register and schema pinned on it.
+	 *
+	 * A "@self" that is no array is dropped.
+	 *
+	 * @param mixed            $self  The query's "@self" value.
+	 * @param BulkJobSelection $scope The job's scope.
+	 *
+	 * @return array
+	 */
+	private static function scopedSelf(mixed $self, BulkJobSelection $scope): array {
 		if (is_array($self) === false) {
 			$self = [];
 		}
@@ -200,10 +254,6 @@ class BulkSelectionResolver {
 			$self['schema'] = $scope->schemaId;
 		}
 
-		if ($self !== []) {
-			$query['@self'] = $self;
-		}
-
-		return $query;
-	}//end scopedQuery()
+		return $self;
+	}//end scopedSelf()
 }//end class

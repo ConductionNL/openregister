@@ -16,7 +16,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/files-create-from-url/specs
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -24,15 +24,16 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\File;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Service\SecurityService;
+use OCA\OpenRegister\Kernel\Contracts\UrlFileFetchInterface;
+use OCA\OpenRegister\Service\Security\SafeFetchUrl;
 
 /**
  * The shared fetch: the address checked first, one request, at most the
  * ceiling read, and every failure reported with its reason.
  *
- * @spec openspec/changes/files-create-from-url/specs
+ * @spec openspec/specs/file-actions/spec.md
  */
-class UrlFileFetcher {
+class UrlFileFetcher implements UrlFileFetchInterface {
 
 	/**
 	 * The bytes read per chunk.
@@ -52,7 +53,9 @@ class UrlFileFetcher {
 	}//end __construct()
 
 	/**
-	 * Fetch the bytes at a URL.
+	 * Fetch the bytes at a URL, refusing any answer outside 2xx and an empty body.
+	 *
+	 * This is the default, used when creating a file from a URL.
 	 *
 	 * @param string $url      The URL.
 	 * @param int    $maxBytes The size ceiling; reading stops past it.
@@ -61,39 +64,108 @@ class UrlFileFetcher {
 	 *
 	 * @throws UrlFetchRefused With the reason when no bytes can be returned.
 	 *
-	 * @spec openspec/changes/files-create-from-url/specs
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) The address guard is SecurityService's static check, shared by every fetch.
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function fetch(string $url, int $maxBytes): string {
-		try {
-			SecurityService::assertSafeFetchUrl($url);
-		} catch (InvalidArgumentException $refusal) {
-			throw new UrlFetchRefused(reason: UrlFetchRefused::REFUSED_ADDRESS, message: $refusal->getMessage());
-		}
-
-		$opened = $this->opener->open(url: $url);
-		if ($opened['stream'] === null) {
-			throw new UrlFetchRefused(reason: UrlFetchRefused::TIMEOUT, message: 'The URL could not be reached in time.');
-		}
-
-		try {
-			$status = $opened['status'];
-			if ($status === null || $status < 200 || $status > 299) {
-				throw new UrlFetchRefused(reason: UrlFetchRefused::STATUS, message: sprintf('The URL answered with status %s.', ($status ?? 'unknown')));
-			}
-
-			$body = self::read(stream: $opened['stream'], maxBytes: $maxBytes);
-		} finally {
-			fclose($opened['stream']);
-		}
-
+		$body = $this->readAnswer(ask: ['url' => $url, 'maxBytes' => $maxBytes], refusesStatus: self::isOutsideSuccess(...));
 		if ($body === '') {
 			throw new UrlFetchRefused(reason: UrlFetchRefused::EMPTY, message: 'The URL answered with an empty body.');
 		}
 
 		return $body;
 	}//end fetch()
+
+	/**
+	 * Fetch the bytes at a URL, reading any answer below 400 and an empty body as it is.
+	 *
+	 * This keeps the object-save file property's long-standing contract: an answer
+	 * without a status line is read too.
+	 *
+	 * @param string $url      The URL.
+	 * @param int    $maxBytes The size ceiling; reading stops past it.
+	 *
+	 * @return string The body, possibly empty.
+	 *
+	 * @throws UrlFetchRefused With the reason when no bytes can be returned.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	#[\Override]
+	public function fetchLenient(string $url, int $maxBytes): string {
+		return $this->readAnswer(ask: ['url' => $url, 'maxBytes' => $maxBytes], refusesStatus: self::isErrorStatus(...));
+	}//end fetchLenient()
+
+	/**
+	 * Check the address, make one request and read at most the ceiling.
+	 *
+	 * @param array{url: string, maxBytes: int} $ask           The URL, and the size ceiling past which reading stops.
+	 * @param callable(?int): bool              $refusesStatus Whether an answer's status refuses the fetch.
+	 *
+	 * @return string The body.
+	 *
+	 * @throws UrlFetchRefused With the reason when no bytes can be returned.
+	 */
+	private function readAnswer(array $ask, callable $refusesStatus): string {
+		self::assertSafeAddress(url: $ask['url']);
+
+		$opened = $this->opener->open(url: $ask['url']);
+		if ($opened['stream'] === null) {
+			throw new UrlFetchRefused(reason: UrlFetchRefused::TIMEOUT, message: 'The URL could not be reached in time.');
+		}
+
+		try {
+			$status = $opened['status'];
+			if ($refusesStatus($status) === true) {
+				throw new UrlFetchRefused(reason: UrlFetchRefused::STATUS, message: sprintf('The URL answered with status %s.', ($status ?? 'unknown')));
+			}
+
+			return self::read(stream: $opened['stream'], maxBytes: $ask['maxBytes']);
+		} finally {
+			fclose($opened['stream']);
+		}
+	}//end readAnswer()
+
+	/**
+	 * Refuse an address the shared fetch guard refuses.
+	 *
+	 * @param string $url The URL.
+	 *
+	 * @return void
+	 *
+	 * @throws UrlFetchRefused With REFUSED_ADDRESS and the guard's reason.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SafeFetchUrl::assert is the app's one shared outbound URL guard.
+	 */
+	private static function assertSafeAddress(string $url): void {
+		try {
+			SafeFetchUrl::assert(url: $url);
+		} catch (InvalidArgumentException $refusal) {
+			throw new UrlFetchRefused(reason: UrlFetchRefused::REFUSED_ADDRESS, message: $refusal->getMessage());
+		}
+	}//end assertSafeAddress()
+
+	/**
+	 * Whether a status line says the request failed (400 and up); no status line is no failure.
+	 *
+	 * @param int|null $status The HTTP status, null without a status line.
+	 *
+	 * @return bool
+	 */
+	private static function isErrorStatus(?int $status): bool {
+		return $status !== null && $status >= 400;
+	}//end isErrorStatus()
+
+	/**
+	 * Whether an answer is anything but a 2xx, a missing status line included.
+	 *
+	 * @param int|null $status The HTTP status, null without a status line.
+	 *
+	 * @return bool
+	 */
+	private static function isOutsideSuccess(?int $status): bool {
+		return $status === null || $status < 200 || $status > 299;
+	}//end isOutsideSuccess()
 
 	/**
 	 * Read a stream, stopping as soon as it passes the ceiling.

@@ -57,7 +57,7 @@ final class ActionLinkResolver {
 	 * @return array<int, array{label: array<string,string>, primary: bool, url: string, method: string}>
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-binary-decision-is-decidable-from-the-notification
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-binary-decision-is-decidable-from-the-notification
 	 */
 	public function resolve(array $spec, ActionTargetContext $context): array {
 		$declared = ($spec['actions'] ?? null);
@@ -95,23 +95,25 @@ final class ActionLinkResolver {
 			return null;
 		}
 
-		return $this->described(action: $action, url: $url);
+		$link = ['url' => $url, 'method' => $this->tasks->method(target: ($action['target'] ?? []), context: $context)];
+
+		return self::described(action: $action, link: $link);
 	}//end actionLink()
 
 	/**
 	 * What a button needs: its label, whether it is primary, its link and method.
 	 *
-	 * @param array<string, mixed> $action The declared action.
-	 * @param string               $url    The resolved link.
+	 * @param array<string, mixed>              $action The declared action.
+	 * @param array{url: string, method: string} $link   The resolved link and the method it is followed with.
 	 *
 	 * @return array{label: array<string,string>, primary: bool, url: string, method: string}
 	 */
-	private function described(array $action, string $url): array {
+	private static function described(array $action, array $link): array {
 		return [
 			'label' => self::labelOf(action: $action),
 			'primary' => (bool)($action['primary'] ?? false),
-			'url' => $url,
-			'method' => $this->tasks->method(target: ($action['target'] ?? [])),
+			'url' => $link['url'],
+			'method' => $link['method'],
 		];
 	}//end described()
 

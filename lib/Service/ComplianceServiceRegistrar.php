@@ -22,16 +22,19 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Db\DbRegistrar;
+use OCA\OpenRegister\Db\ServiceAliases;
 use OCA\OpenRegister\Service\Gdpr\GdprRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\IDBConnection;
+use OCP\Security\ICrypto;
+use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
 
 /**
- * Binds the interfaces of the Compliance area's services that a lower area
- * owns: the inbound-authentication ceiling Core's SecurityService reads and
- * the archival retention guard the referential-integrity cascade asks.
- * It is also the entry for the GDPR registrar, so Application reaches the
- * Compliance GDPR wiring here rather than through a Core class.
+ * Binds the interfaces of the Compliance area's services: the archival,
+ * audit, GDPR, e-Depot and hardening services, and the lower-area contracts
+ * those classes implement. It then runs the GDPR registrar, so Application
+ * reaches the Compliance wiring through this one entry.
  *
  * Application names this class only; the map lives in
  * ComplianceServiceBindings, inside the area.
@@ -48,7 +51,12 @@ final class ComplianceServiceRegistrar {
 	public const BINDINGS = ComplianceServiceBindings::BINDINGS;
 
 	/**
-	 * Register every binding with the app container.
+	 * Register every binding with the app container, the TenantKeyService, then the GDPR services.
+	 *
+	 * The GDPR registrar (the DSAR signer and the shared DSAR registries with
+	 * their fail-closed defaults) registers only Compliance services, none of
+	 * which any other registrar binds, so it runs at the end of the area's
+	 * own binding.
 	 *
 	 * @param IRegistrationContext $context The registration context.
 	 *
@@ -57,11 +65,17 @@ final class ComplianceServiceRegistrar {
 	 * @spec exclude Container wiring; no behaviour of its own.
 	 */
 	public static function register(IRegistrationContext $context): void {
-		DbRegistrar::bind(context: $context, bindings: ComplianceServiceBindings::BINDINGS);
+		ServiceAliases::bind(context: $context, bindings: ComplianceServiceBindings::BINDINGS);
+		self::registerTenantKeyService(context: $context);
+		GdprRegistrar::register(context: $context);
 	}//end register()
 
 	/**
-	 * Register the DSAR signer and the shared DSAR registries with their fail-closed defaults.
+	 * The TenantKeyService, which holds the per-tenant audit-trail HMAC keys.
+	 *
+	 * Compliance registers its own service here, so no other area names the
+	 * class: the key rotation command reaches it through the Kernel port
+	 * TenantKeyRotationInterface (bound in ComplianceServiceBindings).
 	 *
 	 * @param IRegistrationContext $context The registration context.
 	 *
@@ -69,7 +83,14 @@ final class ComplianceServiceRegistrar {
 	 *
 	 * @spec exclude Container wiring; no behaviour of its own.
 	 */
-	public static function registerGdpr(IRegistrationContext $context): void {
-		GdprRegistrar::register(context: $context);
-	}//end registerGdpr()
+	private static function registerTenantKeyService(IRegistrationContext $context): void {
+		$context->registerService(
+			TenantKeyService::class,
+			static fn (ContainerInterface $container): TenantKeyService => new TenantKeyService(
+				db: $container->get(IDBConnection::class),
+				crypto: $container->get(ICrypto::class),
+				logger: $container->get(LoggerInterface::class)
+			)
+		);
+	}//end registerTenantKeyService()
 }//end class

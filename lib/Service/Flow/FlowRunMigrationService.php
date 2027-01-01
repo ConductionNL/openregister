@@ -35,7 +35,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md
+ * @spec openspec/specs/flow-definition-versioning/spec.md
  */
 
 declare(strict_types=1);
@@ -45,15 +45,11 @@ namespace OCA\OpenRegister\Service\Flow;
 use DateTime;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunFilter;
+use OCA\OpenRegister\Db\FlowRunFlows;
 use OCA\OpenRegister\Db\FlowRunListing;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Db\FlowRunSubjectScope;
 use OCA\OpenRegister\Db\FlowRunViewer;
-use OCA\OpenRegister\Db\FlowTimer;
-use OCA\OpenRegister\Db\FlowTimerMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\TimerAnchorMove;
-use OCA\OpenRegister\Kernel\Contracts\TimerChange;
-use OCA\OpenRegister\Service\Flow\Timer\FlowTimerService;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -67,7 +63,7 @@ use Throwable;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md
+ * @spec openspec/specs/flow-definition-versioning/spec.md
  */
 class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 
@@ -79,20 +75,20 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 	 *
 	 * @var string
 	 */
-	public const LOG_ENTRY = 'migrated';
+	public const LOG_ENTRY = FlowRunMigrationFollowers::LOG_ENTRY;
 
 	/**
 	 * Constructor.
 	 *
 	 * @param FlowRunMapperInterface    $runs      The run store.
 	 * @param FlowRunMigrationValidator $validator Whether a run fits the target version.
-	 * @param FlowRunMigrationTimers    $timers    Open timers of a run, and their supersession.
+	 * @param FlowRunMigrationFollowers $followers What follows a migrated run: its timers, open tasks and streams.
 	 * @param LoggerInterface           $logger    The logger.
 	 */
 	public function __construct(
 		private readonly FlowRunMapperInterface $runs,
 		private readonly FlowRunMigrationValidator $validator,
-		private readonly FlowRunMigrationTimers $timers,
+		private readonly FlowRunMigrationFollowers $followers,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -109,7 +105,7 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 	 *
 	 * @return array{ok: bool, marking: array<string, int>, unmapped: array<int, string>, reason: string}
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	public function validate(FlowRun $run, FlowRunMigration $migration): array {
 		return $this->validator->validate(run: $run, migration: $migration);
@@ -124,8 +120,9 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 	 * @return array{migrated: bool, dryRun: bool, run: string, from: int|null, to: int,
 	 *         marking: array<string, int>, unmapped: array<int, string>, reason: string}
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
+	#[\Override]
 	public function migrate(string $runUuid, FlowRunMigrationTarget $target): array {
 		return $this->perform(migration: $target->forRun(runUuid: $runUuid, dryRun: false));
 	}//end migrate()
@@ -146,8 +143,9 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 	 * @return array{migrated: bool, dryRun: bool, run: string, from: int|null, to: int,
 	 *         marking: array<string, int>, unmapped: array<int, string>, reason: string}
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
+	#[\Override]
 	public function preview(string $runUuid, FlowRunMigrationTarget $target): array {
 		return $this->perform(migration: $target->forRun(runUuid: $runUuid, dryRun: true));
 	}//end preview()
@@ -160,7 +158,7 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 	 * @return array{migrated: bool, dryRun: bool, run: string, from: int|null, to: int,
 	 *         marking: array<string, int>, unmapped: array<int, string>, reason: string}
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	private function perform(FlowRunMigration $migration): array {
 		$dryRun = $migration->isDryRun();
@@ -171,9 +169,8 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 			);
 		}
 
-		try {
-			$run = $this->runs->findByUuid(uuid: $migration->runUuid);
-		} catch (Throwable $e) {
+		$run = $this->findRun(runUuid: $migration->runUuid);
+		if ($run === null) {
 			return $this->refusal(migration: $migration, reason: 'That run could not be found, so nothing was migrated.');
 		}
 
@@ -183,6 +180,21 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 	}//end perform()
 
 	/**
+	 * The run with this uuid, or null when it cannot be read.
+	 *
+	 * @param string $runUuid The run's uuid.
+	 *
+	 * @return FlowRun|null The run, or null.
+	 */
+	private function findRun(string $runUuid): ?FlowRun {
+		try {
+			return $this->runs->findByUuid(uuid: $runUuid);
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end findRun()
+
+	/**
 	 * Answer a refused verdict or a dry run without writing; otherwise apply the move.
 	 *
 	 * @param FlowRunMigrationRun  $move    The run being moved, its request and the version it was on.
@@ -190,15 +202,12 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 	 *
 	 * @return array<string, mixed> The answer.
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	private function actOnVerdict(FlowRunMigrationRun $move, array $verdict): array {
 		$migration = $move->migration;
 		if ($verdict['ok'] === false) {
-			return $this->answer(
-				migration: $migration,
-				fields: ['from' => $move->from, 'dryRun' => $migration->isDryRun(), 'unmapped' => $verdict['unmapped'], 'reason' => $verdict['reason']]
-			);
+			return $this->refusedAnswer(move: $move, verdict: $verdict);
 		}
 
 		// 🔑 THE DRY RUN RETURNS BEFORE THE FIRST WRITE, not after a rollback.
@@ -217,6 +226,22 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 	}//end actOnVerdict()
 
 	/**
+	 * The answer to a migration that validate() refused: the version it came
+	 * from, whether it was a dry run, the unmapped nodes and why.
+	 *
+	 * @param FlowRunMigrationRun  $move    The migration and the version it comes from.
+	 * @param array<string, mixed> $verdict What validate() decided.
+	 *
+	 * @return array<string, mixed> The answer.
+	 */
+	private function refusedAnswer(FlowRunMigrationRun $move, array $verdict): array {
+		return $this->answer(
+			migration: $move->migration,
+			fields: ['from' => $move->from, 'dryRun' => $move->migration->isDryRun(), 'unmapped' => $verdict['unmapped'], 'reason' => $verdict['reason']]
+		);
+	}//end refusedAnswer()
+
+	/**
 	 * Write the migration: the run's version, marking and log, then its timers.
 	 *
 	 * @param FlowRunMigrationRun $move    The run, as read, and the migration being applied.
@@ -230,19 +255,53 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 		$log       = $this->appendLog(run: $run, migration: $migration);
 		$run->setFlowVersion($migration->targetVersion);
 		$run->setMarking($marking);
+		$this->moveWaitingState(run: $run, mapping: $migration->mapping());
 		$run->setLog($log);
 		$this->runs->update($run);
 
 		// AFTER the run is written, deliberately. A timer superseded against a
 		// run that then failed to save would point at a node the run is not on.
-		$moved = $this->supersedeTimers(migration: $migration);
+		$moved      = $this->followers->supersedeTimers(migration: $migration);
+		$retargeted = $this->followers->retarget(migration: $migration);
 
+		$this->logApplied(move: $move, timersSuperseded: $moved);
+		$this->logRetargeted(migration: $migration, retargeted: $retargeted);
+	}//end apply()
+
+	/**
+	 * Log an applied migration and how many timers it superseded.
+	 *
+	 * @param FlowRunMigrationRun $move             The run and the migration applied.
+	 * @param int                 $timersSuperseded How many timers were superseded.
+	 *
+	 * @return void
+	 */
+	private function logApplied(FlowRunMigrationRun $move, int $timersSuperseded): void {
+		$migration = $move->migration;
 		$this->logger->info(
 			message: '[FlowRunMigrationService] run ' . $migration->runUuid . ' migrated from version '
 				. (string)$move->from . ' to ' . $migration->targetVersion . ' by ' . $migration->actor,
-			context: ['file' => __FILE__, 'line' => __LINE__, 'timersSuperseded' => $moved]
+			context: ['file' => __FILE__, 'line' => __LINE__, 'timersSuperseded' => $timersSuperseded]
 		);
-	}//end apply()
+	}//end logApplied()
+
+	/**
+	 * Log how many open tasks and streams moved with an applied migration, when any did.
+	 *
+	 * @param FlowRunMigration $migration  The migration applied.
+	 * @param int              $retargeted How many open tasks and streams moved to a renamed node.
+	 *
+	 * @return void
+	 */
+	private function logRetargeted(FlowRunMigration $migration, int $retargeted): void {
+		if ($retargeted > 0) {
+			$this->logger->info(
+				message: '[FlowRunMigrationService] run ' . $migration->runUuid . ': ' . $retargeted
+					. ' open task(s) and stream(s) moved to the renamed node(s)',
+				context: ['file' => __FILE__, 'line' => __LINE__]
+			);
+		}
+	}//end logRetargeted()
 
 	/**
 	 * One migration answer: the defaults of a migration that did not happen, overridden by `$fields`.
@@ -282,10 +341,11 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 	 *
 	 * @return array{migrated: int, skipped: int, results: array<int, array<string, mixed>>}
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-runs-can-be-migrated-in-bulk-per-version
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-runs-can-be-migrated-in-bulk-per-version
 	 */
+	#[\Override]
 	public function migrateRunsOfVersion(VersionRunsMigration $request): array {
-		$listing = new FlowRunListing(filter: new FlowRunFilter(flowId: $request->flowId), limit: $request->limit);
+		$listing = new FlowRunListing(filter: new FlowRunFilter(flows: new FlowRunFlows(flowId: $request->flowId)), limit: $request->limit);
 		$results = array_map(
 			fn (FlowRun $run): array => $this->migrate(runUuid: (string)$run->getUuid(), target: $request->target),
 			$this->runsOnVersion(listing: $listing, version: $request->sourceVersion)
@@ -318,7 +378,7 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 	 *
 	 * @return array{migrated: bool, reason: string, runs: array<int, array<string, mixed>>}
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	public function migrateSubjectRuns(SubjectRunsMigration $request): array {
 		$live = $this->liveRunsOf(subjectUuid: $request->subjectUuid);
@@ -361,7 +421,7 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The answer, or null to proceed.
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	private static function liveRunsRefusal(array $live, string $targetDefinitionRef): ?array {
 		if ($live === []) {
@@ -426,7 +486,7 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 	 *
 	 * @return array<int, FlowRun>|null The live runs, or null.
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	private function liveRunsOf(string $subjectUuid): ?array {
 		$live = [];
@@ -452,7 +512,7 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 	 *
 	 * @return array<int, FlowRun> The runs.
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md
+	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
 	public function runsOnVersion(FlowRunListing $listing, int $version): array {
 		$everyone = new FlowRunViewer(requesterUid: null, ownedFlowIds: []);
@@ -497,7 +557,21 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 			$log = [];
 		}
 
-		$log[] = [
+		$log[] = self::logEntry(run: $run, migration: $migration);
+
+		return $log;
+	}//end appendLog()
+
+	/**
+	 * The `migrated` log entry: both versions, the mapping, the reason, the actor and the moment.
+	 *
+	 * @param FlowRun          $run       The run, still on the version it leaves.
+	 * @param FlowRunMigration $migration The version it joins, mapping, reason and actor.
+	 *
+	 * @return array<string, mixed> The entry.
+	 */
+	private static function logEntry(FlowRun $run, FlowRunMigration $migration): array {
+		return [
 			'type' => self::LOG_ENTRY,
 			'fromVersion' => $run->getFlowVersion(),
 			'toVersion' => $migration->targetVersion,
@@ -506,83 +580,54 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 			'actor' => $migration->actor,
 			'at' => (new DateTime())->format('Y-m-d\TH:i:sP'),
 		];
+	}//end logEntry()
 
-		return $log;
-	}//end appendLog()
-
-	/**
-	 * Supersede the open timers whose node moved under the mapping (D-4).
-	 *
-	 * 🔑 ONLY THE ONES WHOSE NODE CHANGED. A timer on a node the target kept
-	 * under the same id is measuring the same wait against the same deadline,
-	 * and re-arming it would restart a clock the applicant is already counting.
-	 * Elapsed time is kept either way: `supersede()` re-arms from the anchoring
-	 * event, not from now.
-	 *
-	 * @param FlowRunMigration $migration The run, node mapping and actor.
-	 *
-	 * @return int How many were superseded.
-	 */
-	private function supersedeTimers(FlowRunMigration $migration): int {
-		$mapping = $migration->mapping();
-		if ($mapping === []) {
-			return 0;
-		}
-
-		$moved = 0;
-		foreach ($this->timers->timers->findOpenByRun(runUuid: $migration->runUuid) as $timer) {
-			if (self::nodeMoved(timer: $timer, mapping: $mapping) === true && $this->supersede(timer: $timer, migration: $migration) === true) {
-				$moved++;
-			}
-		}
-
-		return $moved;
-	}//end supersedeTimers()
 
 	/**
-	 * Whether a timer's node is one the mapping moves.
+	 * Move what waits at a place along with its token: the items held there and the node's resume state.
 	 *
-	 * @param FlowTimer             $timer   The open timer.
+	 * The marking says where the tokens are; `placeItems` holds the items each
+	 * place carries and `context.resumeState` what a parked node needs to
+	 * resume (the task it asked, when, with which budget). Both are keyed by
+	 * place, so a renamed node left them under its old name and the resumed run
+	 * found nothing at the new one: it stayed suspended after its task was done.
+	 *
+	 * @param FlowRun               $run     The run being moved.
 	 * @param array<string, string> $mapping Old node id to new node id.
 	 *
-	 * @return boolean True when the timer's node is mapped.
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
-	private static function nodeMoved(FlowTimer $timer, array $mapping): bool {
-		$nodeId = trim((string)$timer->getNodeId());
-
-		return $nodeId !== '' && array_key_exists($nodeId, $mapping) === true;
-	}//end nodeMoved()
-
-	/**
-	 * Supersede one timer, logging rather than failing when it cannot be.
-	 *
-	 * NOT fatal to the migration, and said out loud. The run has already
-	 * moved; refusing here would leave it on the target version with the
-	 * caller told it failed, which is the one state nobody can act on.
-	 *
-	 * @param FlowTimer        $timer     The open timer.
-	 * @param FlowRunMigration $migration The run and actor.
-	 *
-	 * @return boolean True when superseded.
-	 */
-	private function supersede(FlowTimer $timer, FlowRunMigration $migration): bool {
-		$uuid = (string)$timer->getUuid();
-		try {
-			$this->timers->timerService->supersede(
-				move: new TimerAnchorMove(uuid: $uuid, anchorEventAt: new DateTime()),
-				change: new TimerChange(reason: self::LOG_ENTRY, actor: $migration->actor)
-			);
-		} catch (Throwable $e) {
-			$this->logger->error(
-				message: '[FlowRunMigrationService] run ' . $migration->runUuid . ' migrated, but timer '
-					. $uuid . ' could not be superseded: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-			return false;
+	private function moveWaitingState(FlowRun $run, array $mapping): void {
+		if ($mapping === []) {
+			return;
 		}
 
-		return true;
-	}//end supersede()
+		$placeItems = $run->getPlaceItems();
+		if (is_array($placeItems) === true) {
+			$run->setPlaceItems($this->followers->rekeyed(byPlace: $placeItems, mapping: $mapping));
+		}
+
+		$context = $run->getContext();
+		if (is_array($context) === true && is_array($context['resumeState'] ?? null) === true) {
+			$context['resumeState'] = $this->followers->rekeyed(byPlace: $context['resumeState'], mapping: $mapping);
+			$run->setContext($context);
+		}
+	}//end moveWaitingState()
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 	/**
 	 * A refusal shaped like every other answer.

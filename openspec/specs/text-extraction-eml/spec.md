@@ -18,6 +18,7 @@ The MIME branch in `extractSourceText` (or equivalent cascade method) MUST recog
 - **WHEN** `TextExtractionService::extractFile($fileId)` is called
 - **THEN** the persisted extracted-text for the file is non-empty
 - **AND** the text contains at minimum the email's body content
+- @e2e exclude no screen of its own; the parser output extractFile persists is asserted by phpunit:tests/Unit/Service/TextExtraction/EmlStructuredHeadersTest.php::testTheFlatTextHoldsTheHeadersAndTheBody
 
 #### Scenario: Pre-change EML inputs that previously returned null now return populated text
 
@@ -42,12 +43,14 @@ The flat output (returned by `extractEml`) MUST be ordered:
 - **THEN** the output begins with `From: alice@example` (and the other headers in order)
 - **AND** a blank line separates the header block from the body
 - **AND** the body content "Hello Bob" follows
+- @e2e exclude {no screen: the flat text goes into index chunks and the structure is a PHP API for other apps; no page shows the text, its nesting, attachment fields or the logs; asserted by EmlFlattenerTest::testHeadersInFixedOrderSkippingEmptyOnesThenPlainBody}
 
 #### Scenario: HTML-only body falls back to stripped text
 
 - **GIVEN** an EML whose body has only a `text/html` part (no `text/plain`)
 - **WHEN** `extractEml` runs
 - **THEN** the body section contains the HTML stripped to text (no `<p>`, `<a>` tags; entities decoded; whitespace collapsed)
+- @e2e exclude {no screen: the flat text goes into index chunks and the structure is a PHP API for other apps; no page shows the text, its nesting, attachment fields or the logs; asserted by EmlParserTest::testFlatPathFallsBackToHtmlWhenPlainIsAbsent and EmlFlattenerTest::testHtmlBodyIsUsedWhenPlainIsEmptyAndStripsMarkup}
 
 #### Scenario: multipart/alternative — `text/plain` is preferred when both parts are present
 
@@ -56,26 +59,29 @@ The flat output (returned by `extractEml`) MUST be ordered:
 - **THEN** the body section MUST contain the `text/plain` content "Hello Bob"
 - **AND** the body section MUST NOT contain raw HTML tags (`<p>`, `<b>`)
 - **AND** the HTML part MUST NOT be concatenated to the plain part — only one is emitted
+- @e2e exclude {no screen: the flat text goes into index chunks and the structure is a PHP API for other apps; no page shows the text, its nesting, attachment fields or the logs; asserted by EmlParserTest::testMultipartAlternativePrefersTextPlainOnFlatPath}
 
-#### Scenario: Recursive attachment extraction for PDF attachment
+#### Scenario: A PDF attachment is marked, not inlined, in v1
 
 - **GIVEN** an EML with a PDF attachment named `report.pdf`
 - **WHEN** `extractEml` runs
-- **THEN** the output contains a marker line `--- Attachment: report.pdf ---`
-- **AND** below the marker, the extracted text from the PDF is inlined
+- **THEN** the output contains a marker line `--- Attachment: report.pdf (application/pdf, not extractable inline in v1) ---`
+- **AND** no body content follows the marker (inlining a PDF attachment's text is a later item, not v1 behaviour)
+- @e2e exclude {no screen: the flat text goes into index chunks; no page shows it; asserted by EmlFlattenerTest::testAttachmentsAreMarkedAndNestedMessagesFlattenedInline}
 
 #### Scenario: Non-extractable attachment listed by name + MIME
 
 - **GIVEN** an EML with a PNG attachment named `image.png`
 - **WHEN** `extractEml` runs
-- **THEN** the output contains exactly one marker line `--- Attachment: image.png (image/png, not extractable) ---`
+- **THEN** the output contains exactly one marker line `--- Attachment: image.png (image/png, not extractable inline in v1) ---`
 - **AND** no body content follows the marker
+- @e2e exclude {no screen: the flat text goes into index chunks; no page shows it; asserted by EmlFlattenerTest::testAttachmentsAreMarkedAndNestedMessagesFlattenedInline}
 
 ### Requirement: A new public method `parseEmlStructured()` MUST return an `EmlStructure` value object
 
 The method MUST be public and accept an `\OCP\Files\File`. It MUST return an immutable `EmlStructure` value object with:
 
-- `headers` — associative array including `from` (string), `to` (string array), `cc` (string array), `subject` (string), `date` (DateTimeImmutable or null), `messageId` (string or null), and any other parsed headers the implementation chooses to expose.
+- `headers` — associative array including `from` (string, the sender's address), `fromName` (string or null, the sender's display name), `to` (string array), `cc` (string array), `subject` (string), `date` (DateTimeImmutable or null), `messageId` (string or null), and any other parsed headers the implementation chooses to expose.
 - `body` — value object with `plainText` (string or null) AND `html` (string or null). Both populated when each part exists; either or both can be null.
 - `attachments` — array of `EmlAttachment` value objects in multipart order.
 
@@ -83,9 +89,11 @@ The method MUST be public and accept an `\OCP\Files\File`. It MUST return an imm
 
 - **GIVEN** an EML with full standard headers
 - **WHEN** `parseEmlStructured($file)` is called
-- **THEN** `result.headers['from']` is the parsed From line (RFC 2047-decoded if encoded)
+- **THEN** `result.headers['from']` is the sender's address, without a display name
+- **AND** `result.headers['fromName']` is the sender's display name, RFC 2047-decoded if encoded
 - **AND** `result.headers['to']` is an array of recipients
 - **AND** `result.headers['date']` is a `DateTimeImmutable` matching the Date header
+- @e2e exclude no screen of its own; asserted by phpunit:tests/Unit/Service/TextExtraction/EmlStructuredHeadersTest.php::testTheStructuredParseReturnsPopulatedHeaders
 
 #### Scenario: Both plainText and html bodies are exposed when present
 
@@ -94,6 +102,7 @@ The method MUST be public and accept an `\OCP\Files\File`. It MUST return an imm
 - **THEN** `result.body->plainText` contains the plain part
 - **AND** `result.body->html` contains the HTML part
 - **AND** both are populated (consumer chooses)
+- @e2e exclude {no screen: the Message sidebar tab renders only the HTML part when both parts exist and no page shows plainText next to it; asserted by EmlParserGoldenTest::testEmlParserMatchesGolden}
 
 #### Scenario: Single-body EMLs populate only the present part
 
@@ -101,6 +110,7 @@ The method MUST be public and accept an `\OCP\Files\File`. It MUST return an imm
 - **WHEN** `parseEmlStructured` runs
 - **THEN** `result.body->plainText` is null
 - **AND** `result.body->html` contains the HTML
+- @e2e exclude {no screen: the Message sidebar tab hides the plain-text block whenever HTML exists, so a null plainText looks the same as a filled one; asserted by EmlParserGoldenTest::testEmlParserMatchesGolden}
 
 #### Scenario: Date header malformed — date field is null
 
@@ -109,6 +119,7 @@ The method MUST be public and accept an `\OCP\Files\File`. It MUST return an imm
 - **THEN** `result.headers['date']` is null
 - **AND** the rest of the structure is populated normally
 - **AND** no exception is thrown
+- @e2e exclude {no screen: the flat text goes into index chunks and the structure is a PHP API for other apps; no page shows the text, its nesting, attachment fields or the logs; asserted by EmlHeaderParserTest::testUnparseableDateIsNull and EmlParserGoldenTest::testEmlParserMatchesGolden}
 
 ### Requirement: Each `EmlAttachment` MUST carry filename, MIME type, raw bytes, and inline / contentId metadata
 
@@ -126,6 +137,7 @@ Each entry in `EmlStructure.attachments[]` MUST be an `EmlAttachment` with:
 - **GIVEN** an EML with a single PDF attachment
 - **WHEN** structured-parse runs
 - **THEN** `result.attachments[0]` has `filename: "<original.pdf>"`, `mimeType: "application/pdf"`, populated `content` bytes, `isInline: false`, `contentId: null`, `nestedEml: null`
+- @e2e exclude {no screen: the flat text goes into index chunks and the structure is a PHP API for other apps; no page shows the text, its nesting, attachment fields or the logs; asserted by EmlParserGoldenTest::testEmlParserMatchesGolden}
 
 #### Scenario: Inline image attachment
 
@@ -133,12 +145,14 @@ Each entry in `EmlStructure.attachments[]` MUST be an `EmlAttachment` with:
 - **AND** the EML carries the inline image as an attachment with Content-ID `<image1@example>`
 - **WHEN** structured-parse runs
 - **THEN** the matching attachment has `isInline: true`, `contentId: "image1@example"`
+- @e2e exclude {no screen: the flat text goes into index chunks and the structure is a PHP API for other apps; no page shows the text, its nesting, attachment fields or the logs; asserted by EmlParserTest::testInlineAttachmentExposesContentIdWithoutAngleBrackets}
 
 #### Scenario: Nested EML attachment
 
 - **GIVEN** an EML that contains another EML as an attachment (forwarded message)
 - **WHEN** structured-parse runs
 - **THEN** the nested attachment has `mimeType: "message/rfc822"`, `nestedEml` populated with its own `EmlStructure`
+- @e2e exclude {no screen: the flat text goes into index chunks and the structure is a PHP API for other apps; no page shows the text, its nesting, attachment fields or the logs; asserted by EmlParserCoverageTest::testNestedMessageParsesWithTheRealParser and EmlParserGoldenTest::testEmlParserMatchesGolden}
 
 #### Scenario: Attachment with neither Content-Disposition filename nor Content-Type name
 
@@ -146,6 +160,7 @@ Each entry in `EmlStructure.attachments[]` MUST be an `EmlAttachment` with:
 - **WHEN** structured-parse runs
 - **THEN** `result.attachments[1].filename` MUST be `attachment-2` (1-indexed position fallback)
 - **AND** the value MUST NOT be empty or null
+- @e2e exclude {no screen: the flat text goes into index chunks and the structure is a PHP API for other apps; no page shows the text, its nesting, attachment fields or the logs; asserted by EmlParserTest::testMissingFilenameFallsBackToPositionalAttachmentName}
 
 ### Requirement: Recursive nesting of `message/rfc822` MUST be capped at depth 3
 
@@ -157,6 +172,7 @@ The structured parse MUST follow `message/rfc822` attachments recursively, but o
 - **WHEN** `parseEmlStructured(A)` runs
 - **THEN** A, B, C, and D are all parsed (`nestedEml` populated on A.attachments[B], B.attachments[C], and C.attachments[D])
 - **AND** any `message/rfc822` attachment inside D (which would be at depth 4) has `nestedEml: null`
+- @e2e exclude {no screen: the flat text goes into index chunks and the structure is a PHP API for other apps; no page shows the text, its nesting, attachment fields or the logs; asserted by EmlParserGoldenTest::testEmlParserMatchesGolden}
 
 #### Scenario: Depth-4+ chain stops at the limit
 
@@ -165,6 +181,7 @@ The structured parse MUST follow `message/rfc822` attachments recursively, but o
 - **THEN** at the depth-3 level, the next-level EML attachment carries `nestedEml: null` even though `mimeType: "message/rfc822"`
 - **AND** no exception is thrown
 - **AND** a debug-level log entry notes the depth-cap activation
+- @e2e exclude {no screen: the flat text goes into index chunks and the structure is a PHP API for other apps; no page shows the text, its nesting, attachment fields or the logs; asserted by EmlParserGoldenTest::testEmlParserMatchesGolden}
 
 ### Requirement: Header block in flat output MUST decode RFC 2047 encoded-words
 
@@ -175,6 +192,7 @@ When a header value uses RFC 2047 encoded-word form (`=?utf-8?B?<base64>?=` or `
 - **GIVEN** an EML whose From header is `From: =?utf-8?B?QnVyZ2VtZWVzdGVyIERlIFZyaWVz?= <burg@gemeente.nl>`
 - **WHEN** `extractEml` runs
 - **THEN** the From line in the output is `From: Burgemeester De Vries <burg@gemeente.nl>` (decoded)
+- @e2e exclude {no screen: the flat text goes into index chunks; no page shows it; asserted by EmlParserBytesTest::testAnEncodedWordFromKeepsTheDecodedNameOnTheFlatPath and EmlParserBytesTest::testAFromWithoutANameStaysTheBareAddress}
 
 ### Requirement: Malformed input MUST NOT throw from `extractEml`; `parseEmlStructured` MUST throw a typed exception
 
@@ -187,6 +205,7 @@ When a header value uses RFC 2047 encoded-word form (`=?utf-8?B?<base64>?=` or `
 - **THEN** the extracted-text is null (or the existing failure marker)
 - **AND** an error is logged with details
 - **AND** no exception propagates to the caller
+- @e2e exclude covered by tests/Unit/Files/Service/TextExtractionServiceTest.php::testExtractEmlReturnsNullAndLogsOnParseException (phpunit)
 
 #### Scenario: Catastrophically broken EML throws from parseEmlStructured
 
@@ -194,6 +213,7 @@ When a header value uses RFC 2047 encoded-word form (`=?utf-8?B?<base64>?=` or `
 - **WHEN** `parseEmlStructured($file)` is called directly
 - **THEN** `EmlParseException` is thrown
 - **AND** the exception's message identifies the parse failure point
+- @e2e exclude {no screen: binary garbage parses without error, so the Message sidebar tab's error state is only reached through a failing parser, which no upload can cause; asserted by TextExtractionServiceTest::testParseEmlStructuredPropagatesEmlParseException and EmlParserCoverageTest::testParseBytesWrapsAParserFailureNamingOnlyTheClass}
 
 ### Requirement: `extractEml` and `parseEmlStructured` MUST NOT log PII (ADR-005)
 
@@ -214,6 +234,7 @@ Permitted log content is restricted to **structural** failure information: the N
 - **WHEN** `extractEml` runs and the failure is logged
 - **THEN** the log entry MUST NOT contain `alice@example.com`, "Confidential", or "case 123"
 - **AND** the log entry MUST contain at most: the file ID, the MIME type `message/rfc822`, the exception class name, and any sanitised structural detail
+- @e2e exclude {no screen: the flat text goes into index chunks and the structure is a PHP API for other apps; no page shows the text, its nesting, attachment fields or the logs; asserted by EmlParserTest::testSanitisePiiForLoggingRedactsEmailsAndAngleBrackets and EmlParserTest::testSanitisePiiForLoggingRedactsQuotedStrings}
 
 #### Scenario: `EmlParseException` message is sanitised before logging
 
@@ -221,6 +242,7 @@ Permitted log content is restricted to **structural** failure information: the N
 - **WHEN** the consumer catches the exception and the implementation logs it
 - **THEN** the logged message MUST have addresses, names, and subject content replaced with `<redacted>`
 - **AND** the exception class name and the file ID MUST remain in the log line
+- @e2e exclude {no screen: the flat text goes into index chunks and the structure is a PHP API for other apps; no page shows the text, its nesting, attachment fields or the logs; asserted by EmlParserTest::testSanitisePiiForLoggingRedactsEmailsAndAngleBrackets and EmlParserCoverageTest::testParseBytesWrapsAParserFailureNamingOnlyTheClass}
 
 ### Requirement: Non-UTF-8 body parts MUST be transcoded to UTF-8 on a best-effort basis
 
@@ -233,6 +255,7 @@ If transcoding fails (an undetectable or unsupported source charset), the raw by
 - **GIVEN** an EML with `Content-Type: text/plain; charset=ISO-8859-1` and a body containing the bytes for "Café" in ISO-8859-1 encoding (`C` `a` `f` `0xE9`)
 - **WHEN** `extractEml` runs
 - **THEN** the body section in the flat output contains the UTF-8 string `Café` (bytes `C` `a` `f` `0xC3 0xA9`)
+- @e2e exclude {no screen: the flat text goes into index chunks and the structure is a PHP API for other apps; no page shows the text, its nesting, attachment fields or the logs; asserted by EmlParserTest::testEnsureUtf8TranscodesIso88591BodyToUtf8}
 
 ### Requirement: The change MUST NOT modify behaviour for non-EML files
 
@@ -243,10 +266,12 @@ All existing MIME branches in `TextExtractionService` (PDF, Word, spreadsheet, p
 - **GIVEN** a PDF file
 - **WHEN** `extractFile` runs after this change is applied
 - **THEN** the extracted text is identical to what the pre-change code produced for the same file
+- @e2e exclude {no screen: the flat text goes into index chunks and the structure is a PHP API for other apps; no page shows the text, its nesting, attachment fields or the logs; asserted by PdfExtractorGoldenTest::testPdfExtractorMatchesGolden and TextExtractionFixturesTest::testPdfFixtureExtractsToText}
 
 #### Scenario: Word document extraction unchanged
 
 - **GIVEN** a DOCX file
 - **WHEN** `extractFile` runs after this change is applied
 - **THEN** the extracted text is identical to pre-change behaviour
+- @e2e exclude {no screen: the flat text goes into index chunks and the structure is a PHP API for other apps; no page shows the text, its nesting, attachment fields or the logs; asserted by WordExtractorGoldenTest::testWordExtractorMatchesGolden and TextExtractionFixturesTest::testDocxFixtureExtractsToText}
 

@@ -1,4 +1,4 @@
-/**
+/*!
  * The initial state of the ImportConfiguration modal, one group per tab.
  * Every call returns fresh objects so no two modals share state.
  *
@@ -31,6 +31,9 @@ export function tokenAvailability() {
 	return {
 		hasGithubToken: false,
 		hasGitlabToken: false,
+		// Why GitHub/GitLab refused the saved token (expired, revoked), '' when not refused
+		githubTokenRefusal: '',
+		gitlabTokenRefusal: '',
 	}
 }
 

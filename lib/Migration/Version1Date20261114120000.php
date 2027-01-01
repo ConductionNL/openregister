@@ -30,7 +30,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -45,12 +45,22 @@ use OCP\Migration\IOutput;
 /**
  * Add the run lineage, the prune mark, the submitted row and the row outcome.
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 class Version1Date20261114120000 extends TargetedMigrationStep {
 	private const PREVIEWS = 'openregister_import_previews';
 
 	private const ROWS = 'openregister_import_preview_rows';
+
+	/**
+	 * The submitted row and its outcome, in the order they are added.
+	 *
+	 * @var array<string, array{0: string, 1: array<string, mixed>}>
+	 */
+	private const ROW_COLUMNS = [
+		'source'  => [Types::TEXT, ['notnull' => false]],
+		'outcome' => [Types::STRING, ['notnull' => false, 'length' => 16]],
+	];
 
 	/**
 	 * Add the four columns.
@@ -63,42 +73,24 @@ class Version1Date20261114120000 extends TargetedMigrationStep {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is Nextcloud's.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-import-export/spec.md#requirement-an-import-leaves-a-durable-record-with-an-outcome-per-row-req-rcn-005
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-import-leaves-a-durable-record-with-an-outcome-per-row-req-rcn-005
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
 		 */
 
 		$schema = $schemaClosure();
-		$changed = false;
-
-		if ($schema->hasTable(self::PREVIEWS) === true) {
-			$table = $schema->getTable(self::PREVIEWS);
-			if ($table->hasColumn('cause_run') === false) {
-				$table->addColumn('cause_run', Types::STRING, ['notnull' => false, 'length' => 36]);
-				$table->addIndex(['cause_run'], 'idx_or_imprev_cause');
-				$changed = true;
-			}
-
-			if ($table->hasColumn('rows_pruned_at') === false) {
-				$table->addColumn('rows_pruned_at', Types::DATETIME, ['notnull' => false]);
-				$changed = true;
-			}
-		}
-
-		if ($schema->hasTable(self::ROWS) === true) {
-			$table = $schema->getTable(self::ROWS);
-			if ($table->hasColumn('source') === false) {
-				$table->addColumn('source', Types::TEXT, ['notnull' => false]);
-				$changed = true;
-			}
-
-			if ($table->hasColumn('outcome') === false) {
-				$table->addColumn('outcome', Types::STRING, ['notnull' => false, 'length' => 16]);
-				$changed = true;
-			}
-		}
+		$changed = in_array(
+			true,
+			[
+				$this->extendPreviews(schema: $schema),
+				$schema->hasTable(self::ROWS) === true
+					&& $this->addMissingColumns(table: $schema->getTable(self::ROWS), columns: self::ROW_COLUMNS) === true,
+			],
+			true
+		);
 
 		if ($changed === true) {
 			$output->info('Added the import run lineage, prune mark, submitted row and row outcome columns');
@@ -106,4 +98,68 @@ class Version1Date20261114120000 extends TargetedMigrationStep {
 
 		return $schema;
 	}//end changeTargetedSchema()
+
+	/**
+	 * Add the run lineage column (with its index) and the prune mark to the previews table.
+	 *
+	 * @param ISchemaWrapper $schema The schema wrapper.
+	 *
+	 * @return bool True when a column was added.
+	 */
+	private function extendPreviews(ISchemaWrapper $schema): bool {
+		if ($schema->hasTable(self::PREVIEWS) === false) {
+			return false;
+		}
+
+		$table   = $schema->getTable(self::PREVIEWS);
+		$changed = $this->addCauseRun(table: $table);
+
+		if ($table->hasColumn('rows_pruned_at') === false) {
+			$table->addColumn('rows_pruned_at', Types::DATETIME, ['notnull' => false]);
+			$changed = true;
+		}
+
+		return $changed;
+	}//end extendPreviews()
+
+	/**
+	 * Add the cause_run column and its index, when the column is missing.
+	 *
+	 * @param mixed $table The previews table: Doctrine's Table before Nextcloud 35, ITable from 35 on, so it carries no type hint.
+	 *
+	 * @return bool Whether the column was added.
+	 */
+	private function addCauseRun($table): bool {
+		if ($table->hasColumn('cause_run') === true) {
+			return false;
+		}
+
+		$table->addColumn('cause_run', Types::STRING, ['notnull' => false, 'length' => 36]);
+		$table->addIndex(['cause_run'], 'idx_or_imprev_cause');
+		return true;
+	}//end addCauseRun()
+
+	/**
+	 * Add every column of the list that the table does not have yet, in list order.
+	 *
+	 * Untyped on purpose: Nextcloud 35 hands an ITable, Nextcloud 32-34 a Doctrine Table.
+	 *
+	 * @param object                                                  $table   The table (ITable or Doctrine Table).
+	 * @param array<string, array{0: string, 1: array<string, mixed>}> $columns Column name to type and options.
+	 *
+	 * @return bool True when a column was added.
+	 */
+	private function addMissingColumns(object $table, array $columns): bool {
+		$changed = false;
+		foreach ($columns as $name => [$type, $options]) {
+			if ($table->hasColumn($name) === true) {
+				continue;
+			}
+
+			$table->addColumn($name, $type, $options);
+			$changed = true;
+		}
+
+		return $changed;
+	}//end addMissingColumns()
 }//end class

@@ -126,4 +126,30 @@ class ReportReferenceLoopSchemasTest extends TestCase {
 
 		(new ReportReferenceLoopSchemas($this->container(schemas: null), $this->createMock(LoggerInterface::class)))->run($output);
 	}//end testAnUnavailableMapperSkipsTheScan()
+
+	/**
+	 * A row the mapper answers that is no schema is passed over, not read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/unit-test-coverage/tasks.md
+	 */
+	public function testARowThatIsNoSchemaIsPassedOver(): void {
+		$looping = $this->schema(id: 7, slug: 'besluit', properties: ['a' => ['$ref' => '#/properties/a']]);
+
+		$warnings = [];
+		$output = $this->createMock(IOutput::class);
+		$output->method('warning')->willReturnCallback(function (string $message) use (&$warnings): void {
+			$warnings[] = $message;
+		});
+
+		(new ReportReferenceLoopSchemas(
+			$this->container(schemas: [['id' => 9, 'slug' => 'raw'], 'not a schema', $looping]),
+			$this->createMock(LoggerInterface::class)
+		))->run($output);
+
+		$this->assertCount(1, $warnings);
+		$this->assertStringContainsString('Schema "besluit" (id=7)', $warnings[0]);
+	}//end testARowThatIsNoSchemaIsPassedOver()
 }//end class
+

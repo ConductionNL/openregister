@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+ * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ final class FlowStreamHop extends FlowHop {
 	 *
 	 * @return array<int, string> The taken places, ordered.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
 	 */
 	public function takenInOrder(array $taken): array {
 		$takenTos = [];
@@ -72,7 +72,7 @@ final class FlowStreamHop extends FlowHop {
 	 *
 	 * @return array<string, mixed> The entry with the stream and its ordinal path.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function onStream(array $entry): array {
 		$entry['streamId'] = $this->streamId;
@@ -89,7 +89,7 @@ final class FlowStreamHop extends FlowHop {
 	 *
 	 * @return array<string, mixed> The entry, marked as recorded and placed on this hop's stream.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
 	 */
 	public function committedEntry(array $entry, int $firings): array {
 		$entry['recorded'] = true;
@@ -106,7 +106,7 @@ final class FlowStreamHop extends FlowHop {
 	 *
 	 * @return FlowFiring The firing.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
 	 */
 	public function firing(array $takenTos): FlowFiring {
 		$froms = array_map('strval', $this->transition->getFroms());
@@ -145,7 +145,7 @@ final class FlowStreamHop extends FlowHop {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function parked(FlowSuspension $suspension): void {
 		$pass = $this->pass;
@@ -156,7 +156,7 @@ final class FlowStreamHop extends FlowHop {
 		// which a parallel worker picks up immediately.
 		$enabled = $pass->streams->workRemains(
 			transitions: $pass->workflow->getEnabledTransitions(subject: $pass->subject),
-			settling: $this->streamId
+			commit: new FlowPendingCommit(settling: $this->streamId)
 		);
 		$halt = new FlowStreamHalt(streamId: $this->streamId, claimed: $this->claimed, enabled: $enabled);
 		$pass->streams->park(halt: $halt->because(reason: $suspension->getMessage()), resumeAt: $suspension->getResumeAt());
@@ -171,13 +171,13 @@ final class FlowStreamHop extends FlowHop {
 	 * and it has to be made in BOTH places or which walk happened to run
 	 * decides whether a wreck is queryable. The stream row already carries the
 	 * message; the RUN row is what a query reads, so the envelope carries it
-	 * too and `persistResult()` puts it on `error`.
+	 * too and `FlowRunResultWriter::persist()` puts it on `error`.
 	 *
 	 * @param array<string, mixed> $entry The failure's log entry, holding `error`.
 	 *
 	 * @return array The terminal run result.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function ended(array $entry): array {
 		$pass = $this->pass;
@@ -203,7 +203,7 @@ final class FlowStreamHop extends FlowHop {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
 	 */
 	public function settle(FlowFiringResult $result): void {
 		$pass = $this->pass;

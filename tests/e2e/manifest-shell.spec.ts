@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -27,6 +27,7 @@
  *
  * Uses storageState from global-setup.
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -142,7 +143,7 @@ test.describe('openregister-app-manifest — registry dispatch', () => {
 		const dash = page.locator('[data-testid="cn-dashboard-page"]').first()
 		await expect(dash).toBeVisible({ timeout: 15_000 })
 		await expect(
-			dash.getByText('Objects by Register', { exact: true }).first(),
+			dash.getByText('Objects by register', { exact: true }).first(),
 		).toBeVisible({ timeout: 15_000 })
 		await expect(
 			dash.locator('table tbody tr, .widget-empty').first(),

@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,9 @@ use OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgrade;
 use OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgradeOptions;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuthorizationDecision;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedBaselineStore;
+use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuditTrail;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard;
+use OCA\OpenRegister\Service\ShippedBaseline\ShippedPartReset;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -43,6 +45,43 @@ use Psr\Log\LoggerInterface;
  * Verifies REQ-LCA-001, the unattended half of REQ-LCA-003 and REQ-LCA-004.
  */
 class ShippedConfigurationGuardTest extends TestCase {
+
+	/**
+	 * The reset rules built alongside the last guard.
+	 *
+	 * @var ShippedPartReset|null
+	 */
+	private ?ShippedPartReset $lastResets = null;
+
+	/**
+	 * The audit trail built alongside the last guard.
+	 *
+	 * @var ShippedAuditTrail|null
+	 */
+	private ?ShippedAuditTrail $lastTrail = null;
+
+	/**
+	 * The reset rules over the same seams as guard().
+	 */
+	private function resetsOf(?array $baseline, ?IUserSession $session = null, ?ShippedAuthorizationDecision $decision = null, bool $readFails = false): ShippedPartReset {
+		$this->guard(baseline: $baseline, session: $session, decision: $decision, readFails: $readFails);
+		return $this->lastResets;
+	}//end resetsOf()
+
+	/**
+	 * The audit trail over the same seams as guard().
+	 */
+	private function trailOf(?array $baseline, ?IUserSession $session = null, ?ShippedAuthorizationDecision $decision = null, bool $readFails = false): ShippedAuditTrail {
+		$this->guard(baseline: $baseline, session: $session, decision: $decision, readFails: $readFails);
+		return $this->lastTrail;
+	}//end trailOf()
+
+	/**
+	 * The audit rows written, in order.
+	 *
+	 * @var array<int, \OCA\OpenRegister\Db\AuditTrail>
+	 */
+	private array $auditRows = [];
 
 	/**
 	 * The recorded audit rows.
@@ -101,6 +140,7 @@ class ShippedConfigurationGuardTest extends TestCase {
 			function (array $entries): array {
 				foreach ($entries as $entry) {
 					$this->actions[] = (string)$entry->getAction();
+					$this->auditRows[] = $entry;
 				}
 
 				return $entries;
@@ -112,12 +152,14 @@ class ShippedConfigurationGuardTest extends TestCase {
 			$session->method('getUser')->willReturn(null);
 		}
 
+		$trail = new ShippedAuditTrail(audit: $audit, session: $session, logger: $this->createMock(LoggerInterface::class));
+		$this->lastTrail = $trail;
+		$this->lastResets = new ShippedPartReset(baselines: $store, comparator: $comparator, trail: $trail);
+
 		return new ShippedConfigurationGuard(
 			baselines: $store,
 			merge: new GuardedDescriptorMerge(parts: $parts, comparator: $comparator, decision: $decision),
-			comparator: $comparator,
-			audit: $audit,
-			session: $session,
+			trail: $trail,
 			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end guard()
@@ -243,12 +285,14 @@ class ShippedConfigurationGuardTest extends TestCase {
 	 * A reset shows its effect and writes nothing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/schema-import/spec.md#requirement-a-diverged-part-can-be-reset-to-what-was-shipped-req-lca-004
 	 */
 	public function testAResetShowsItsEffectFirst(): void {
 		$baseline = ['properties' => ['toelichting' => ['maxLength' => 500]]];
 		$live = ['properties' => ['toelichting' => ['maxLength' => 2000]]];
 
-		$preview = $this->guard(baseline: $baseline)->previewPartReset(request: new ResetRequest(slug: 'zaak', live: $live, path: 'properties.toelichting.maxLength'));
+		$preview = $this->resetsOf(baseline: $baseline)->previewPartReset(request: new ResetRequest(slug: 'zaak', live: $live, path: 'properties.toelichting.maxLength'));
 
 		$this->assertTrue($preview['applicable']);
 		$this->assertSame(2000, $preview['from']);
@@ -266,7 +310,7 @@ class ShippedConfigurationGuardTest extends TestCase {
 		$baseline = ['properties' => ['toelichting' => ['maxLength' => 500]]];
 		$live = ['properties' => ['toelichting' => ['maxLength' => 2000]]];
 
-		$result = $this->guard(baseline: $baseline)->resetToBaseline(
+		$result = $this->resetsOf(baseline: $baseline)->resetToBaseline(
 			slug: 'zaak',
 			live: $live,
 			path: 'properties.toelichting.maxLength'
@@ -291,7 +335,7 @@ class ShippedConfigurationGuardTest extends TestCase {
 		$baseline = ['properties' => ['toelichting' => ['maxLength' => 500]]];
 		$live = ['properties' => ['toelichting' => ['maxLength' => 2000]]];
 
-		$result = $this->guard(baseline: $baseline, session: $this->sessionOf('beheerder'))->resetToBaseline(
+		$result = $this->resetsOf(baseline: $baseline, session: $this->sessionOf('beheerder'))->resetToBaseline(
 			slug: 'zaak',
 			live: $live,
 			path: 'properties.toelichting.maxLength'
@@ -303,6 +347,12 @@ class ShippedConfigurationGuardTest extends TestCase {
 			[ShippedConfigurationGuard::ACTION_RESET],
 			$this->actions,
 			'the trail carries the reset'
+		);
+		// The row names the actor and both definitions: the local one taken back and the shipped one restored.
+		$this->assertSame('beheerder', $this->auditRows[0]->getUser());
+		$this->assertSame(
+			['schema' => 'zaak', 'path' => 'properties.toelichting.maxLength', 'from' => 2000, 'to' => 500],
+			$this->auditRows[0]->getChanged()
 		);
 	}//end testAResetWithAnActorIsAudited()
 
@@ -320,7 +370,7 @@ class ShippedConfigurationGuardTest extends TestCase {
 			],
 		];
 
-		$preview = $this->guard(baseline: $baseline)->previewPartReset(request: new ResetRequest(slug: 'zaak', live: $live, path: 'properties.wijk.type'));
+		$preview = $this->resetsOf(baseline: $baseline)->previewPartReset(request: new ResetRequest(slug: 'zaak', live: $live, path: 'properties.wijk.type'));
 
 		$this->assertTrue($preview['applicable']);
 		$this->assertArrayNotHasKey(
@@ -338,7 +388,7 @@ class ShippedConfigurationGuardTest extends TestCase {
 	public function testResettingAnUnchangedPartIsRefused(): void {
 		$baseline = ['properties' => ['zaaknummer' => ['type' => 'string']]];
 
-		$preview = $this->guard(baseline: $baseline)->previewPartReset(request: new ResetRequest(slug: 'zaak', live: $baseline, path: 'properties.zaaknummer.type'));
+		$preview = $this->resetsOf(baseline: $baseline)->previewPartReset(request: new ResetRequest(slug: 'zaak', live: $baseline, path: 'properties.zaaknummer.type'));
 
 		$this->assertFalse($preview['applicable']);
 		$this->assertStringContainsString('already matches', $preview['reason']);
@@ -379,6 +429,8 @@ class ShippedConfigurationGuardTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/schema-import/spec.md#requirement-a-shipped-property-missing-from-the-instance-is-restored-on-upgrade
+	 *
+	 * @spec openspec/specs/schema-import/spec.md#scenario-an-upgrade-puts-back-properties-an-earlier-import-did-not-land
 	 */
 	public function testAShippedPropertyMissingFromTheInstanceIsRestored(): void {
 		$baseline = [
@@ -488,7 +540,7 @@ class ShippedConfigurationGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function testAnAdministratorsReimportTakesTheShippedAuthorization(): void {
 		$baseline = ['authorization' => ['read' => ['authenticated']]];
@@ -609,7 +661,7 @@ class ShippedConfigurationGuardTest extends TestCase {
 		$guard = $this->guard(baseline: $baseline);
 
 		$this->assertSame([], $guard->divergenceFor(slug: 'zaak', live: $live)['divergences']);
-		$preview = $guard->previewPartReset(request: new ResetRequest(slug: 'zaak', live: $live, path: 'configuration.x-openregister-quota.perOrganisation'));
+		$preview = $this->lastResets->previewPartReset(request: new ResetRequest(slug: 'zaak', live: $live, path: 'configuration.x-openregister-quota.perOrganisation'));
 		$this->assertFalse($preview['applicable'], 'an annotation the instance never changed is not removed by a reset');
 	}//end testAnOldBaselineReportsNoAnnotationDivergenceAndRefusesTheirReset()
 }//end class

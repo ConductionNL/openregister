@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Db;
 use DateTime;
 use JsonSerializable;
 use OCA\OpenRegister\Db\JobRun\JobRunFieldTypes;
-use OCA\OpenRegister\Service\Operations\JobRunContext;
+use OCA\OpenRegister\Kernel\Contracts\JobRunContext;
 use OCP\AppFramework\Db\Entity;
 
 /**
@@ -182,7 +182,7 @@ class JobRun extends Entity implements JsonSerializable {
 	 * Constructor.
 	 */
 	public function __construct() {
-		foreach (JobRunFieldTypes::TYPES as $fieldName => $type) {
+		foreach (JobRunFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()
@@ -212,6 +212,7 @@ class JobRun extends Entity implements JsonSerializable {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$typed = new TypedFieldsJson();
 		$json = array_merge(

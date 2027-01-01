@@ -17,7 +17,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Notification;
+namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver;
@@ -34,9 +34,9 @@ use Psr\Log\LoggerInterface;
  * Pins the uids and unresolved entries for a corpus of recipient specs that
  * reaches every recipient kind. Expected results live in
  * `fixtures/notification-recipient-resolver-golden.json`.
- *
- * @coversDefaultClass \OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\GroupRecipients::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\WatcherRecipients::class)]
 class NotificationRecipientResolverCharacterizationTest extends TestCase {
 
 	/**

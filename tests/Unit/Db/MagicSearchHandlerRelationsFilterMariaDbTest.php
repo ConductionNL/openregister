@@ -65,13 +65,17 @@ class MagicSearchHandlerRelationsFilterMariaDbTest extends TestCase {
 		$this->db->method('getDatabasePlatform')->willReturn(new MariaDBPlatform());
 
 		$this->handler = new MagicSearchHandler(
-			db: $this->db,
-			logger: $this->logger,
-			rbacHandler: $this->rbacHandler,
-			organizationHandler: $this->organizationHandler,
-			schemaTypeConverter: new SchemaTypeConverter(),
-			dateTimeNormalizer: new DateTimeNormalizer($this->logger),
-			relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $this->db,
+				logger: $this->logger,
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: new DateTimeNormalizer($this->logger)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->rbacHandler,
+				organizationHandler: $this->organizationHandler,
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			)
 		);
 	}//end setUp()
 
@@ -178,6 +182,8 @@ class MagicSearchHandlerRelationsFilterMariaDbTest extends TestCase {
 		$this->assertStringNotContainsString('@>', $captured);
 		$this->assertStringContainsString("JSON_SEARCH(t._relations, 'one', 'uuid-abc')", $captured);
 		$this->assertStringContainsString('IS NOT NULL', $captured);
+		// A relation stored as an object URL ending in the uuid matches too.
+		$this->assertStringContainsString("JSON_SEARCH(t._relations, 'one', '%/uuid-abc') IS NOT NULL", $captured);
 	}//end testRelationsContainsFilterEmitsPortableJsonSearchOnMariaDb()
 
 	/**

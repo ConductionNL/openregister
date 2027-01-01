@@ -17,7 +17,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
+ * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
  */
 
 declare(strict_types=1);
@@ -27,14 +27,21 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
+use OCA\OpenRegister\Db\MagicMapper\OrganisationScopeResolverInterface;
+use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationCache;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
+use OCA\OpenRegister\Service\Aggregation\AggregationAccess;
+use OCA\OpenRegister\Service\Aggregation\AggregationCaller;
+use OCA\OpenRegister\Service\Aggregation\AggregationPresentation;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
+use OCA\OpenRegister\Service\Aggregation\AggregationSources;
 use OCA\OpenRegister\Service\Aggregation\NativeAggregationQuery;
+use OCA\OpenRegister\Service\Aggregation\NativeAggregationRequest;
 use OCA\OpenRegister\Service\LanguageService;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
@@ -49,6 +56,18 @@ use ReflectionMethod;
  * REQ-APS-006 on the aggregation path.
  */
 class AggregationRunnerPreservedPredicateTest extends TestCase {
+
+	/**
+	 * An organisation handler that puts no boundary on the scan.
+	 *
+	 * @return MagicOrganizationHandler
+	 */
+	private function organisationHandler(): MagicOrganizationHandler {
+		$handler = $this->createMock(MagicOrganizationHandler::class);
+		$handler->method('resolveOrganizationScope')->willReturn(['mode' => OrganisationScopeResolverInterface::SCOPE_ALL, 'uuids' => []]);
+
+		return $handler;
+	}
 
 	/**
 	 * A runner whose session holds the given user id (null: nobody signed in).
@@ -74,21 +93,29 @@ class AggregationRunnerPreservedPredicateTest extends TestCase {
 		$userSession->method('getUser')->willReturn($user);
 
 		return new AggregationRunner(
-			catalog: new SchemaCatalog(registers: $this->createMock(RegisterMapper::class), schemas: $this->createMock(SchemaMapper::class), tables: $magicMapper),
-			placeholders: new PlaceholderResolver($userSession),
-			db: $this->createMock(IDBConnection::class),
+			sources: new AggregationSources(
+				catalog: new SchemaCatalog(registers: $this->createMock(RegisterMapper::class), schemas: $this->createMock(SchemaMapper::class), tables: $magicMapper),
+				db: $this->createMock(IDBConnection::class)
+			),
 			cache: $this->createMock(AggregationCache::class),
-			permissionHandler: $this->createMock(PermissionHandler::class),
-			userSession: $userSession,
-			organisationService: $this->createMock(OrganisationService::class),
-			organizationHandler: $this->createMock(MagicOrganizationHandler::class),
-			translationHandler: $this->createMock(TranslationHandler::class),
-			languageService: $this->createMock(LanguageService::class),
+			access: new AggregationAccess(
+				permissionHandler: $this->createMock(PermissionHandler::class),
+				organizationHandler: $this->organisationHandler()
+			),
+			caller: new AggregationCaller(
+				userSession: $userSession,
+				organisationService: $this->createMock(OrganisationService::class),
+				placeholders: new PlaceholderResolver($userSession)
+			),
+			presentation: new AggregationPresentation(
+				translationHandler: $this->createMock(TranslationHandler::class),
+				languageService: $this->createMock(LanguageService::class)
+			)
 		);
 	}
 
 	/**
-	 * The WHERE clause addLifecyclePredicates() builds for a schema on a platform.
+	 * The WHERE clause buildNativeWhere() builds for a schema on a platform.
 	 *
 	 * @param AggregationRunner $runner   The runner.
 	 * @param Schema            $schema   The schema.
@@ -98,7 +125,7 @@ class AggregationRunnerPreservedPredicateTest extends TestCase {
 	 */
 	private function lifecycle(AggregationRunner $runner, Schema $schema, string $platform = 'postgres'): string {
 		$query = new NativeAggregationQuery(platform: $platform, quote: '"', tableName: 'register_1_schema_2', metric: 'count');
-		(new ReflectionMethod(AggregationRunner::class, 'addLifecyclePredicates'))->invoke($runner, $query, $schema);
+		(new ReflectionMethod(AggregationRunner::class, 'buildNativeWhere'))->invoke($runner, $query, new NativeAggregationRequest(register: new Register(), schema: $schema, spec: ['rowRbac' => false]));
 
 		return $query->whereSql();
 	}//end lifecycle()

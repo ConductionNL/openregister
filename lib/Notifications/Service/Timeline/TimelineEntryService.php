@@ -34,10 +34,10 @@ namespace OCA\OpenRegister\Notifications\Service\Timeline;
 
 use DateTime;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Notifications\Db\TimelineEntry;
 use OCA\OpenRegister\Notifications\Db\TimelineEntryMapper;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
-use OCP\IUserSession;
+use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
 use Throwable;
@@ -55,25 +55,30 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
  * read its source, tie its siblings, forget it. They share the visibility
  * guard and the mapper, which is what keeps them one class.
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 class TimelineEntryService {
 	use OptionalPayloadString;
 
 	/**
+	 * The audit action of a withdrawal.
+	 */
+	public const WITHDRAW_AUDIT_ACTION = 'timeline.entry.withdrawn';
+
+	/**
 	 * Constructor.
 	 *
-	 * @param TimelineEntryRecords      $records     The record store, kind registry and language detector.
-	 * @param TimelineVisibilityService $visibility  Normalises the flag and decides who may set it.
-	 * @param IUserSession              $userSession The caller.
-	 * @param LoggerInterface           $logger      Logger for the fail-open paths.
+	 * @param TimelineEntryRecords      $records    The record store, kind registry and language detector.
+	 * @param TimelineVisibilityServiceInterface $visibility Normalises the flag and decides who may set it.
+	 * @param TimelineEntryGuards       $guards     The audience (the caller and the groups) and the closure check.
+	 * @param LoggerInterface           $logger     Logger for the fail-open paths.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly TimelineEntryRecords $records,
-		private readonly TimelineVisibilityService $visibility,
-		private readonly IUserSession $userSession,
+		private readonly TimelineVisibilityServiceInterface $visibility,
+		private readonly TimelineEntryGuards $guards,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -93,17 +98,23 @@ class TimelineEntryService {
 	 * @return TimelineEntry The stored record.
 	 *
 	 * @throws TimelineValidationException When the kind is undeclared or a field does not fit.
+	 * @throws \OCA\OpenRegister\Exception\EntriesClosedException When the object is closed to new entries.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	public function record(ObjectEntity $object, array $data): TimelineEntry {
+		// Before anything is validated or written: a closed record takes no new entry (REQ-OAS-006).
+		$this->assertAcceptsEntries(object: $object);
+
 		$kind = $this->stringOrNull(data: $data, key: 'kind');
 		$accepted = $this->records->kinds->validateFields(kindSlug: $kind, fields: $this->arrayOrEmpty(data: $data, key: 'fields'));
 
-		$entry = $this->newEntry(object: $object, data: $data);
+		$entry = $this->newEntry(objectUuid: (string)$object->getUuid(), data: $data);
 		$entry->setKind($kind);
 		$entry->setFields($accepted);
 		$this->writeText(entry: $entry, data: $data);
+		$this->guards->audience->writeRequested(entry: $entry, data: $data);
 		$this->writeInbound(entry: $entry, data: $data);
 
 		if ($this->records->kinds->carriesFollowUp(kindSlug: $kind) === true) {
@@ -114,19 +125,62 @@ class TimelineEntryService {
 	}//end record()
 
 	/**
+	 * Write the record of a stored note under the note's own author and time, or bring its record in line.
+	 *
+	 * The trusted path for a note a flow wrote: the author and time come from the stored note,
+	 * never from a caller's payload, so record() keeps crediting the caller.
+	 *
+	 * @param NoteByline $byline The stored note and the object it is on.
+	 *
+	 * @return TimelineEntry The stored record.
+	 *
+	 * The note itself was refused on an object closed to new entries, so no closure is checked again.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-synced-note-is-on-the-timeline-under-its-sources-author-and-time-req-syn-014
+	 */
+	public function recordByline(NoteByline $byline): TimelineEntry {
+		$entry = $this->records->entryMapper->findByComment(commentId: $byline->commentId());
+		if ($entry !== null) {
+			$this->writeText(entry: $entry, data: $byline->data());
+			return $this->records->entryMapper->update($byline->stamp(entry: $entry));
+		}
+
+		$entry = $byline->stamp(entry: $this->newEntry(objectUuid: $byline->objectUuid, data: $byline->data()));
+		$this->writeText(entry: $entry, data: $byline->data());
+		$this->guards->audience->writeRequested(entry: $entry, data: $byline->data());
+
+		return $this->records->entryMapper->insert($entry);
+	}//end recordByline()
+
+	/**
+	 * Refuse when the object is closed to new entries; without a closure check every object accepts them.
+	 *
+	 * @param ObjectEntity $object The object an entry would hang on.
+	 *
+	 * @return void
+	 *
+	 * @throws \OCA\OpenRegister\Exception\EntriesClosedException When the object is closed to new entries.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 */
+	public function assertAcceptsEntries(ObjectEntity $object): void {
+		$this->guards->closures?->assertOpen(objectUuid: (string)$object->getUuid());
+	}//end assertAcceptsEntries()
+
+	/**
 	 * A record with its identity, place and author, not yet stored.
 	 *
-	 * @param ObjectEntity        $object The object the entry hangs on.
-	 * @param array<string,mixed> $data   The payload.
+	 * @param string              $objectUuid The object the entry hangs on.
+	 * @param array<string,mixed> $data       The payload.
 	 *
 	 * @return TimelineEntry The new record.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v4() is the standard utility pattern in this app
 	 */
-	private function newEntry(ObjectEntity $object, array $data): TimelineEntry {
+	private function newEntry(string $objectUuid, array $data): TimelineEntry {
 		$entry = new TimelineEntry();
 		$entry->setUuid((string)Uuid::v4());
-		$entry->setObjectUuid((string)$object->getUuid());
+		$entry->setObjectUuid($objectUuid);
 		$entry->setRegister($this->stringOrNull(data: $data, key: 'register'));
 		$entry->setSchema($this->stringOrNull(data: $data, key: 'schema'));
 		$entry->setCommentId($this->readInt(data: $data, key: 'commentId'));
@@ -189,7 +243,7 @@ class TimelineEntryService {
 	 *
 	 * @return TimelineEntry|null The rewritten record, or null when the comment has none.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function syncFromNote(NoteRewrite $rewrite): ?TimelineEntry {
 		$entry = $this->records->entryMapper->findByComment(commentId: $rewrite->commentId);
@@ -220,16 +274,99 @@ class TimelineEntryService {
 	 *
 	 * @return array<int, TimelineEntry> The entries.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function listForObject(ObjectEntity $object, ListQuery $query = new ListQuery(limit: 50)): array {
 		return $this->records->entryMapper->findForObject(
 			objectUuid: (string)$object->getUuid(),
-			visibility: ($query->filters['visibility'] ?? null),
-			limit: $query->limit,
-			offset: ($query->offset ?? 0)
+			page: $query,
+			readerGroups: $this->guards->audience->readerGroups()
 		);
 	}//end listForObject()
+
+	/**
+	 * Refuse a withdrawal before anything is written: the caller must manage the
+	 * object and give a reason. A request that changes more than the withdrawal
+	 * checks this first, so a refused withdrawal leaves the entry untouched.
+	 *
+	 * @param ObjectEntity $object The object the entry hangs on.
+	 * @param string       $reason Why it is withdrawn.
+	 *
+	 * @return string The reason, trimmed.
+	 *
+	 * @throws TimelinePermissionException When the caller may not manage the object.
+	 * @throws TimelineValidationException When no reason is given.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 */
+	public function assertMayWithdraw(ObjectEntity $object, string $reason): string {
+		if ($this->visibility->mayManage(object: $object) === false) {
+			throw new TimelinePermissionException('You do not have permission to withdraw entries on this object');
+		}
+
+		$reason = trim($reason);
+		if ($reason === '') {
+			throw new TimelineValidationException(['withdrawn.reason' => 'A withdrawal needs a reason']);
+		}
+
+		return $reason;
+	}//end assertMayWithdraw()
+
+	/**
+	 * Withdraw an entry: it leaves the working timeline and stays in the record,
+	 * with who withdrew it, when and why (D-C29-4).
+	 *
+	 * A withdrawal is a fact about the record, so it is not undone and a second
+	 * withdrawal answers the entry unchanged. It is written on the object's audit
+	 * trail.
+	 *
+	 * @param ObjectEntity  $object The object the entry hangs on.
+	 * @param TimelineEntry $entry  The entry.
+	 * @param string        $reason Why it is withdrawn.
+	 *
+	 * @return TimelineEntry The written record.
+	 *
+	 * @throws TimelinePermissionException When the caller may not manage the object.
+	 * @throws TimelineValidationException When no reason is given.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 */
+	public function withdraw(ObjectEntity $object, TimelineEntry $entry, string $reason): TimelineEntry {
+		$reason = $this->assertMayWithdraw(object: $object, reason: $reason);
+
+		if ($entry->getWithdrawnAt() !== null) {
+			return $entry;
+		}
+
+		$entry->setWithdrawnBy($this->callerUid());
+		$entry->setWithdrawnAt(new DateTime());
+		$entry->setWithdrawnReason($reason);
+		$entry->setUpdated(new DateTime());
+		$written = $this->records->entryMapper->update($entry);
+		$this->auditWithdrawal(object: $object, entry: $written);
+
+		return $written;
+	}//end withdraw()
+
+	/**
+	 * Write the withdrawal on the object's audit trail; a failure is logged, never thrown.
+	 *
+	 * @param ObjectEntity  $object The object.
+	 * @param TimelineEntry $entry  The withdrawn entry.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 */
+	private function auditWithdrawal(ObjectEntity $object, TimelineEntry $entry): void {
+		$this->visibility->auditTimelineEvent(
+			event: new ObjectAuditEntry(
+				object: $object,
+				action: self::WITHDRAW_AUDIT_ACTION,
+				context: ['entry' => $entry->getUuid()] + ($entry->withdrawal() ?? [])
+			)
+		);
+	}//end auditWithdrawal()
 
 	/**
 	 * One entry by its stable id, scoped to the object it must hang on.
@@ -243,11 +380,16 @@ class TimelineEntryService {
 	 *
 	 * @return TimelineEntry|null The entry, or null when it is not on this object.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function get(ObjectEntity $object, string $entryUuid): ?TimelineEntry {
 		$entry = $this->records->entryMapper->findByUuid(uuid: $entryUuid);
 		if ($entry === null || $entry->getObjectUuid() !== (string)$object->getUuid()) {
+			return null;
+		}
+
+		// An entry for named groups does not exist for a reader outside them (404, not 403).
+		if ($this->guards->audience->mayRead(entry: $entry) === false) {
 			return null;
 		}
 
@@ -265,7 +407,7 @@ class TimelineEntryService {
 	 *
 	 * @return TimelineEntry|null The record, or null for a note written before this change.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function entryForNote(int $commentId): ?TimelineEntry {
 		return $this->records->entryMapper->findByComment(commentId: $commentId);
@@ -286,7 +428,7 @@ class TimelineEntryService {
 	 *
 	 * @throws TimelinePermissionException When the caller may not pin on this object.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function pin(ObjectEntity $object, EntryPin $pin): TimelineEntry {
 		if ($this->visibility->mayManage(object: $object) === false) {
@@ -323,7 +465,7 @@ class TimelineEntryService {
 	 * @throws TimelinePermissionException When the caller may not close follow-ups here.
 	 * @throws TimelineValidationException When the entry carries no follow-up.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function closeFollowUp(ObjectEntity $entryObject, TimelineEntry $entry): TimelineEntry {
 		if ($this->visibility->mayManage(object: $entryObject) === false) {
@@ -354,7 +496,7 @@ class TimelineEntryService {
 	 *
 	 * @return array{source: string|null, headers: array<string,mixed>} The stored source.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function sourceFor(TimelineEntry $entry): array {
 		return [
@@ -374,7 +516,7 @@ class TimelineEntryService {
 	 *
 	 * @return array<int, TimelineEntry> The entries, each carrying the others.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function linkSiblings(array $entries): array {
 		if (count($entries) < 2) {
@@ -426,7 +568,7 @@ class TimelineEntryService {
 	 *
 	 * @return integer The number of records removed.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function forgetNote(int $commentId): int {
 		try {
@@ -448,7 +590,7 @@ class TimelineEntryService {
 	 *
 	 * @return integer The number of records removed.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function forgetObject(string $objectUuid): int {
 		try {
@@ -469,12 +611,7 @@ class TimelineEntryService {
 	 * @return string|null The uid.
 	 */
 	private function callerUid(): ?string {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return null;
-		}
-
-		return $user->getUID();
+		return $this->guards->audience->readerUid();
 	}//end callerUid()
 
 	/**

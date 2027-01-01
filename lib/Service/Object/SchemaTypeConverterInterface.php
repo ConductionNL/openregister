@@ -31,6 +31,24 @@ namespace OCA\OpenRegister\Service\Object;
 interface SchemaTypeConverterInterface {
 
 	/**
+	 * The read type of a string-stored property whose JSON container text reads back decoded.
+	 *
+	 * A property without a declared type, and a translatable one (stored as its locale map),
+	 * read this way. A property that declares `type: string` reads back exactly as stored.
+	 *
+	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
+	 */
+	public const DECODED_STRING = 'string-json-container';
+
+	/**
+	 * The read type of a property that declares no type: its column holds JSON text,
+	 * decoded back to the value's own JSON type (see MagicMapper\UntypedProperty).
+	 *
+	 * @spec openspec/specs/schema-import/spec.md
+	 */
+	public const UNTYPED = 'untyped-json';
+
+	/**
 	 * Convert a raw column value to the PHP type its schema property declares.
 	 *
 	 * @param mixed  $value      The raw column value as returned by the DB driver.
@@ -45,13 +63,15 @@ interface SchemaTypeConverterInterface {
 	/**
 	 * Restore untouched string-typed properties that the read decoded into arrays.
 	 *
-	 * @param array $data         The object data about to be saved.
-	 * @param array $properties   The schema's property definitions, keyed by property name.
-	 * @param array $suppliedKeys Keys the caller actually sent; these are left exactly as merged.
+	 * A key without a property definition is left exactly as it is, so a caller that must keep the keys it
+	 * was sent passes the definitions without those keys.
+	 *
+	 * @param array $data       The object data about to be saved.
+	 * @param array $properties The property definitions to restore by, keyed by property name.
 	 *
 	 * @return array The data with untouched string-typed JSON values restored to their stored form.
 	 *
 	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
 	 */
-	public function restoreStringTypedValues(array $data, array $properties, array $suppliedKeys=[]): array;
+	public function restoreStringTypedValues(array $data, array $properties): array;
 }//end interface

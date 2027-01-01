@@ -20,12 +20,12 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-dpia-detection/spec.md
+ * @spec openspec/specs/dsar-dpia-detection/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Gdpr;
+namespace OCA\OpenRegister\Tests\Unit\Service\Gdpr;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Gdpr\DpiaDetectionRequest;

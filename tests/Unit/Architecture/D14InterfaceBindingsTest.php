@@ -30,10 +30,11 @@ use OCA\OpenRegister\Files\Service\File\ShareUrlBuilderInterface;
 use OCA\OpenRegister\Files\Service\NoteService;
 use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
 use OCA\OpenRegister\Listener\ListenerRegistrar;
+use OCA\OpenRegister\Listener\CoreListenerRegistrar;
 use OCA\OpenRegister\Listener\SchemaFlowImportListener;
 use OCA\OpenRegister\Listener\SchemaFlowImportListenerInterface;
 use OCA\OpenRegister\Listener\UniqueConstraintListener;
-use OCA\OpenRegister\Listener\UniqueConstraintListenerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\UniqueConstraintListenerInterface;
 use OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionListener;
 use OCA\OpenRegister\ContextChat\Listener\ContextChatSubmissionListenerInterface;
 use OCA\OpenRegister\Mcp\McpRegistrar;
@@ -44,14 +45,13 @@ use OCA\OpenRegister\Search\Service\Geo\GeoFeatureCollectionBuilder;
 use OCA\OpenRegister\Search\Service\Geo\GeoFeatureCollectionBuilderInterface;
 use OCA\OpenRegister\Search\Service\Search\SearchIndexMaintenance;
 use OCA\OpenRegister\Search\Service\Search\SearchIndexMaintenanceInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class D14InterfaceBindingsTest extends TestCase {
 
 	/**
@@ -75,21 +75,18 @@ final class D14InterfaceBindingsTest extends TestCase {
 		SearchIndexMaintenance::class => [SearchIndexMaintenanceInterface::class, SearchRegistrar::class],
 		ShareUrlBuilder::class => [ShareUrlBuilderInterface::class, FilesRegistrar::class],
 		ToolRegistry::class => [ToolRegistryInterface::class, McpRegistrar::class],
-		UniqueConstraintListener::class => [UniqueConstraintListenerInterface::class, ListenerRegistrar::class],
+		UniqueConstraintListener::class => [UniqueConstraintListenerInterface::class, CoreListenerRegistrar::class],
 	];
 
 	/**
 	 * Outside files still allowed to name the class, and why.
 	 *
-	 * ListenerRegistrar registers ContextChatSubmissionListener as the listener of the
-	 * object created, updated and deleted events. Moving those three lines would change
-	 * the order listeners run in, so the registration is kept as it is.
+	 * None: the ordered listener list registers ContextChatSubmissionListener's Kernel
+	 * contract (ContextChatObjectListenerInterface) at its position, and McpWiring binds it.
 	 *
 	 * @var array<class-string, list<string>>
 	 */
-	private const KEPT_CALLERS = [
-		ContextChatSubmissionListener::class => ['Listener/ListenerRegistrar.php'],
-	];
+	private const KEPT_CALLERS = [];
 
 	/**
 	 * One case per class.
@@ -130,7 +127,7 @@ final class D14InterfaceBindingsTest extends TestCase {
 	#[DataProvider('classes')]
 	public function testTheInterfaceIsBound(string $class): void {
 		[$contract, $registrar] = self::CLASSES[$class];
-		$bindings = constant($registrar . '::BINDINGS');
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
 		$this->assertArrayHasKey($contract, $bindings);
 		$this->assertSame($class, $bindings[$contract]);
 	}//end testTheInterfaceIsBound()

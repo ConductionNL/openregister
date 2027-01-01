@@ -26,20 +26,21 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 use OCA\OpenRegister\Service\AuthenticationService;
 use OCA\OpenRegister\Service\AuthenticationTokenFetcherInterface;
 use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\Integration\IntegrationWiring;
+use OCA\OpenRegister\Service\ProcessesServiceBindings;
 use OCA\OpenRegister\Service\Credential\DoriathApplicationRegistrar;
 use OCA\OpenRegister\Service\Credential\DoriathApplicationRegistrarInterface;
 use OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter;
 use OCA\OpenRegister\Service\Reference\ObjectPreviewFormatterInterface;
 use OCA\OpenRegister\Service\Task\TaskMetricsProvider;
 use OCA\OpenRegister\Service\Task\TaskMetricsProviderInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class C10InterfaceBindingsTest extends TestCase {
 
 	/**
@@ -55,10 +56,10 @@ final class C10InterfaceBindingsTest extends TestCase {
 	 * @var array<class-string, array{class-string, class-string}>
 	 */
 	private const CLASSES = [
-		AuthenticationService::class => [AuthenticationTokenFetcherInterface::class, ContractBindings::class],
-		DoriathApplicationRegistrar::class => [DoriathApplicationRegistrarInterface::class, ContractBindings::class],
+		AuthenticationService::class => [AuthenticationTokenFetcherInterface::class, IntegrationWiring::class],
+		DoriathApplicationRegistrar::class => [DoriathApplicationRegistrarInterface::class, IntegrationWiring::class],
 		ObjectPreviewFormatter::class => [ObjectPreviewFormatterInterface::class, ContractBindings::class],
-		TaskMetricsProvider::class => [TaskMetricsProviderInterface::class, ContractBindings::class],
+		TaskMetricsProvider::class => [TaskMetricsProviderInterface::class, ProcessesServiceBindings::class],
 	];
 
 	/**
@@ -107,7 +108,7 @@ final class C10InterfaceBindingsTest extends TestCase {
 	#[DataProvider('classes')]
 	public function testTheInterfaceIsBound(string $class): void {
 		[$contract, $registrar] = self::CLASSES[$class];
-		$bindings = constant($registrar . '::BINDINGS');
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
 		$this->assertArrayHasKey($contract, $bindings);
 		$this->assertSame($class, $bindings[$contract]);
 	}//end testTheInterfaceIsBound()
@@ -137,17 +138,22 @@ final class C10InterfaceBindingsTest extends TestCase {
 	 * AppHostSettingsService looks the service up by a string id so leaf apps need
 	 * no compile-time dependency; the id is the Core import contract
 	 * AppConfigurationImporterInterface, which ContractBindings aliases to
-	 * ConfigurationService.
+	 * ConfigurationService. Both aliases live in ContractBindings, so the
+	 * import port counts to Configuration with its implementation.
 	 *
 	 * @return void
 	 */
 	public function testAppHostResolvesConfigurationServiceByItsContract(): void {
 		$source = (string) file_get_contents(self::LIB . '/AppHost/Service/AppHostSettingsService.php');
 		$this->assertStringNotContainsString("'OCA\\OpenRegister\\Service\\ConfigurationService'", $source);
-		$this->assertStringContainsString("'OCA\\OpenRegister\\Service\\AppConfigurationImporterInterface'", $source);
+		$this->assertStringContainsString("'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\AppConfigurationImportInterface'", $source);
+		$this->assertSame(
+			\OCA\OpenRegister\Service\AppConfigurationImporterInterface::class,
+			ContractBindings::bindings()[\OCA\OpenRegister\Kernel\Contracts\Core\AppConfigurationImportInterface::class]
+		);
 		$this->assertSame(
 			\OCA\OpenRegister\Service\ConfigurationService::class,
-			ContractBindings::BINDINGS[\OCA\OpenRegister\Service\AppConfigurationImporterInterface::class]
+			ContractBindings::bindings()[\OCA\OpenRegister\Service\AppConfigurationImporterInterface::class]
 		);
 	}//end testAppHostResolvesConfigurationServiceByItsContract()
 

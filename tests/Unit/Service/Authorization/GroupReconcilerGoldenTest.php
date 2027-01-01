@@ -38,7 +38,6 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Authorization\GroupDeclarationSources;
 use OCA\OpenRegister\Service\Authorization\GroupProvisioner;
 use OCA\OpenRegister\Service\Authorization\GroupReconciler;
-use OCA\OpenRegister\Service\Authorization\RbacGroupCollector;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use PHPUnit\Framework\TestCase;
@@ -90,7 +89,6 @@ class GroupReconcilerGoldenTest extends TestCase {
 
 		return new GroupReconciler(
 			new GroupDeclarationSources(new SchemaCatalog($registers, $schemas, $this->createMock(MagicMapperInterface::class)), $appConfig),
-			new RbacGroupCollector(),
 			new GroupProvisioner($groups, new NullLogger()),
 			new NullLogger()
 		);
@@ -224,7 +222,7 @@ class GroupReconcilerGoldenTest extends TestCase {
 		$registers = $this->createMock(RegisterMapperInterface::class);
 		$registers->method('findAll')->willReturnCallback(
 			function (...$args) use (&$seen): array {
-				$seen['registers'] = array_slice($args, -2);
+				$seen['registers'] = array_slice($args, -1);
 				return [];
 			}
 		);
@@ -238,6 +236,6 @@ class GroupReconcilerGoldenTest extends TestCase {
 
 		$this->reconciler($registers, $schemas, $config, [])->collectDeclared();
 
-		$this->assertSame(['registers' => [false, false], 'schemas' => [false, false]], $seen);
+		$this->assertSame(['registers' => [false], 'schemas' => [false, false]], $seen);
 	}//end testTheLiveReadsBypassRbacAndTenancy()
 }//end class

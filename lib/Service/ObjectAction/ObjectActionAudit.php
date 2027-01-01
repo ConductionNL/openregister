@@ -26,22 +26,23 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
+ * @spec openspec/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ObjectAction;
 
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
  * Writes `action.run` entries.
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
+ * @spec openspec/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
  */
 class ObjectActionAudit {
 
@@ -62,12 +63,12 @@ class ObjectActionAudit {
 	/**
 	 * Constructor.
 	 *
-	 * @param AuditTrailMapperInterface $auditTrail Writes the entry.
+	 * @param ObjectAuditRecorderInterface $auditTrail Writes the entry.
 	 * @param LoggerInterface           $logger     Records a failure to write it.
 	 * @param ObjectActionGate          $gate       The acting user.
 	 */
 	public function __construct(
-		private readonly AuditTrailMapperInterface $auditTrail,
+		private readonly ObjectAuditRecorderInterface $auditTrail,
 		private readonly LoggerInterface $logger,
 		private readonly ObjectActionGate $gate,
 	) {
@@ -83,7 +84,7 @@ class ObjectActionAudit {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
+	 * @spec openspec/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
 	 */
 	public function record(
 		ObjectEntity $object,
@@ -91,25 +92,47 @@ class ObjectActionAudit {
 		ObjectActionRunOutcome $outcome,
 		string $inputsDigest,
 	): void {
+		$context = self::runContext(definition: $definition, outcome: $outcome);
+		$context['inputsDigest'] = $inputsDigest;
 		try {
-			$this->auditTrail->createAuditTrailEntry(
-				object: $object,
-				action: self::ACTION_RUN,
-				context: [
-					'declaredAction' => $definition->key,
-					'kind' => (string)$definition->kind,
-					'run' => $outcome->run,
-					'inputsDigest' => $inputsDigest,
-					'changes' => $outcome->changes,
-					'outcome' => $outcome->outcome,
-				],
-				actorId: $this->gate->userId()
-			);
+			$entry = new ObjectAuditEntry(object: $object, action: self::ACTION_RUN, context: $context, actorId: $this->gate->userId());
+			$this->auditTrail->writeObjectEvent(entry: $entry);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				message: '[ObjectActionAudit] Could not write the audit entry for action "' . $definition->key . '": ' . $e->getMessage(),
-				context: ['action' => $definition->key, 'run' => $outcome->run]
-			);
+			$this->logFailure(failure: $e, context: $context);
 		}
 	}//end record()
+
+	/**
+	 * The audit context of a run, with `inputsDigest` in its place for the caller to fill in.
+	 *
+	 * @param ObjectActionDefinition $definition The declared action: its key and kind.
+	 * @param ObjectActionRunOutcome $outcome    The run's uuid, its changes and its outcome.
+	 *
+	 * @return array<string, mixed> The context.
+	 */
+	private static function runContext(ObjectActionDefinition $definition, ObjectActionRunOutcome $outcome): array {
+		return [
+			'declaredAction' => $definition->key,
+			'kind' => (string)$definition->kind,
+			'run' => $outcome->run,
+			'inputsDigest' => null,
+			'changes' => $outcome->changes,
+			'outcome' => $outcome->outcome,
+		];
+	}//end runContext()
+
+	/**
+	 * Log that the entry of a run could not be written.
+	 *
+	 * @param Throwable            $failure Why the write failed.
+	 * @param array<string, mixed> $context The run's audit context.
+	 *
+	 * @return void
+	 */
+	private function logFailure(Throwable $failure, array $context): void {
+		$this->logger->error(
+			message: '[ObjectActionAudit] Could not write the audit entry for action "' . $context['declaredAction'] . '": ' . $failure->getMessage(),
+			context: ['action' => $context['declaredAction'], 'run' => $context['run']]
+		);
+	}//end logFailure()
 }//end class

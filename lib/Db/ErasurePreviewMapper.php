@@ -76,6 +76,7 @@ class ErasurePreviewMapper extends QBMapper implements ErasurePreviewMapperInter
 	 *
 	 * @throws DoesNotExistException When no such preview exists.
 	 */
+	#[\Override]
 	public function findByUuid(string $uuid): ErasurePreview {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -114,17 +115,11 @@ class ErasurePreviewMapper extends QBMapper implements ErasurePreviewMapperInter
 	 *
 	 * @return ErasurePreview The persisted preview.
 	 */
+	#[\Override]
 	public function createFromArray(array $data): ErasurePreview {
 		$preview = new ErasurePreview();
 		$preview->hydrate($data);
-
-		if ($preview->getUuid() === null) {
-			$preview->setUuid(Uuid::v4()->toRfc4122());
-		}
-
-		if ($preview->getStatus() === null) {
-			$preview->setStatus(ErasurePreview::STATUS_PENDING);
-		}
+		self::defaultIdentity(preview: $preview);
 
 		$now = new DateTime();
 		if ($preview->getCreated() === null) {
@@ -137,12 +132,30 @@ class ErasurePreviewMapper extends QBMapper implements ErasurePreviewMapperInter
 	}//end createFromArray()
 
 	/**
+	 * Give a new preview a uuid and the pending status when the data named neither.
+	 *
+	 * @param ErasurePreview $preview The hydrated preview.
+	 *
+	 * @return void
+	 */
+	private static function defaultIdentity(ErasurePreview $preview): void {
+		if ($preview->getUuid() === null) {
+			$preview->setUuid(Uuid::v4()->toRfc4122());
+		}
+
+		if ($preview->getStatus() === null) {
+			$preview->setStatus(ErasurePreview::STATUS_PENDING);
+		}
+	}//end defaultIdentity()
+
+	/**
 	 * Persist a preview, refreshing the updated timestamp.
 	 *
 	 * @param ErasurePreview $preview The preview to persist.
 	 *
 	 * @return ErasurePreview The updated preview.
 	 */
+	#[\Override]
 	public function save(ErasurePreview $preview): ErasurePreview {
 		$preview->setUpdated(new DateTime());
 

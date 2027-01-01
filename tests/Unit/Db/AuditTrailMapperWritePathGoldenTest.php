@@ -34,12 +34,12 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapper;
-use OCA\OpenRegister\Db\AuditTrail\ToolInvocation;
-use OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusalOptions;
-use OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusal;
+use OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\SharedMasterDataRefusalOptions;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\SharedMasterDataRefusal;
 use OCA\OpenRegister\Db\AuditTrail\NamedActor;
-use OCA\OpenRegister\Db\AuditTrail\ExportOutcome;
-use OCA\OpenRegister\Db\AuditTrail\AuditedObject;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExportOutcome;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
@@ -50,14 +50,45 @@ use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
 use ReflectionMethod;
 
-/**
- * @coversNothing
- */
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrailMapper::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrailPayloadHelper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChange::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ExportOutcome::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\Audit\SharedMasterDataRefusal::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\Audit\SharedMasterDataRefusalOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditAggregationService::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AuditCategory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditRowAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailCollaborators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailAttributionFactories::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailContainerReads::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\OrganisationContextAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\PurposeAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\TokenAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ActingAgentAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ActingAgentContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails::class)]
 final class AuditTrailMapperWritePathGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/audit-trail-write-path-golden.json';

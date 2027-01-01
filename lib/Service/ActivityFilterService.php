@@ -39,7 +39,8 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use Throwable;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ActivityEntriesOptions;
 
 /**
  * Filtered + paginated read access to NC Activity entries linked to an
@@ -89,11 +90,11 @@ class ActivityFilterService implements ActivityFilterServiceInterface {
 	 * Constructor.
 	 *
 	 * @param IDBConnection      $db      NC DB connection.
-	 * @param LinkServiceRuntime $runtime App availability check and the logger for the degraded (empty result) path.
+	 * @param LinkServiceRuntimeInterface $runtime App availability check and the logger for the degraded (empty result) path.
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
-		private readonly LinkServiceRuntime $runtime,
+		private readonly LinkServiceRuntimeInterface $runtime,
 	) {
 	}//end __construct()
 
@@ -102,6 +103,7 @@ class ActivityFilterService implements ActivityFilterServiceInterface {
 	 *
 	 * @return bool
 	 */
+	#[\Override]
 	public function isActivityAvailable(): bool {
 		return $this->runtime->appManager()->isInstalled(self::REQUIRED_APP);
 	}//end isActivityAvailable()
@@ -116,8 +118,9 @@ class ActivityFilterService implements ActivityFilterServiceInterface {
 	 *
 	 * @return array{results: array<int,array<string,mixed>>, total: int, nextCursor: ?int}
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @spec openspec/specs/integration-activity/spec.md
 	 */
+	#[\Override]
 	public function getActivityEntries(ActivityFilter $filter, ActivityEntriesOptions $options): array {
 		if ($this->servesEntries(visibility: $options->visibility) === false) {
 			return self::EMPTY_PAGE;
@@ -140,7 +143,7 @@ class ActivityFilterService implements ActivityFilterServiceInterface {
 		}
 
 		return (is_string($visibility) === true
-			&& strtolower(trim($visibility)) === TimelineVisibilityServiceInterface::PUBLIC_ENTRY) === false;
+			&& strtolower(trim($visibility)) === ObjectTimelineInterface::PUBLIC_ENTRY) === false;
 	}//end servesEntries()
 
 	/**
@@ -190,6 +193,7 @@ class ActivityFilterService implements ActivityFilterServiceInterface {
 	 *
 	 * @return array<int,string>
 	 */
+	#[\Override]
 	public function getActivityTypes(string $objectUuid): array {
 		return $this->distinctColumn(objectUuid: $objectUuid, column: 'type');
 	}//end getActivityTypes()
@@ -201,6 +205,7 @@ class ActivityFilterService implements ActivityFilterServiceInterface {
 	 *
 	 * @return array<int,string>
 	 */
+	#[\Override]
 	public function getActivityActors(string $objectUuid): array {
 		return $this->distinctColumn(objectUuid: $objectUuid, column: 'affecteduser');
 	}//end getActivityActors()
@@ -348,16 +353,27 @@ class ActivityFilterService implements ActivityFilterServiceInterface {
 			$qb->select($qb->func()->count('*', 'cnt'))->from('activity');
 			$this->applyFilters(qb: $qb, filter: $filter);
 
-			$result = $qb->executeQuery();
-			$row = $result->fetch();
-			$result->closeCursor();
-
-			return (int)($row['cnt'] ?? 0);
+			return self::countOf(qb: $qb);
 		} catch (Throwable $e) {
 			$this->logFailure(context: 'countRows', e: $e);
 			return 0;
 		}//end try
 	}//end countRows()
+
+	/**
+	 * Run a count query built with the `cnt` alias and read the count.
+	 *
+	 * @param IQueryBuilder $qb The count query.
+	 *
+	 * @return int
+	 */
+	private static function countOf(IQueryBuilder $qb): int {
+		$result = $qb->executeQuery();
+		$row = $result->fetch();
+		$result->closeCursor();
+
+		return (int)($row['cnt'] ?? 0);
+	}//end countOf()
 
 	/**
 	 * Fetch distinct non-empty values of a column across the marker set.
@@ -375,7 +391,6 @@ class ActivityFilterService implements ActivityFilterServiceInterface {
 		try {
 			$result = $this->distinctQuery(objectUuid: $objectUuid, column: $column)->executeQuery();
 			$values = self::nonEmptyValues(result: $result, column: $column);
-
 			$result->closeCursor();
 			return array_values(array_unique($values));
 		} catch (Throwable $e) {
@@ -431,6 +446,9 @@ class ActivityFilterService implements ActivityFilterServiceInterface {
 	 * bespoke CnActivityTab reads type / timestamp / actor at the row
 	 * root without hand-walking `data.*`.
 	 *
+	 * An NC Activity row records what a handler did, so its visibility is always
+	 * internal; only a note ever carries the public flag.
+	 *
 	 * @param array<string,mixed> $row Raw upstream row.
 	 *
 	 * @return array<string,mixed>
@@ -444,16 +462,27 @@ class ActivityFilterService implements ActivityFilterServiceInterface {
 			'subject' => (string)($row['subject'] ?? ''),
 			'type' => (string)($row['type'] ?? ''),
 			'timestamp' => (int)($row['timestamp'] ?? 0),
-			'affecteduser' => (string)($row['affecteduser'] ?? ''),
-			'actor_id' => (string)($row['affecteduser'] ?? ''),
-			'object_id' => (string)($row['object_id'] ?? ''),
+			...self::actorFields(row: $row),
 			'url' => '/index.php/apps/activity/' . $activityId,
-			// An NC Activity row records what a handler did, so it is always
-			// internal; only a note ever carries the public flag.
-			'visibility' => TimelineVisibilityServiceInterface::INTERNAL,
+			'visibility' => ObjectTimelineInterface::INTERNAL,
 			'data' => $row,
 		];
 	}//end normaliseRow()
+
+	/**
+	 * Who an activity row is about and which object it concerns.
+	 *
+	 * @param array<string, mixed> $row The raw activity row.
+	 *
+	 * @return array{affecteduser: string, actor_id: string, object_id: string} The fields.
+	 */
+	private static function actorFields(array $row): array {
+		return [
+			'affecteduser' => (string)($row['affecteduser'] ?? ''),
+			'actor_id' => (string)($row['affecteduser'] ?? ''),
+			'object_id' => (string)($row['object_id'] ?? ''),
+		];
+	}//end actorFields()
 
 	/**
 	 * Log a degraded-path failure (AD-23: any DB error → empty result).

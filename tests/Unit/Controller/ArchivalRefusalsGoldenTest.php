@@ -35,15 +35,21 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @coversNothing
- */
+#[CoversClass(\OCA\OpenRegister\Controller\ArchivalController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalDecisions::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalNomination::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\DestructionReviewService::class)]
 final class ArchivalRefusalsGoldenTest extends TestCase {
 	/**
 	 * The request parameters.
@@ -159,9 +165,9 @@ final class ArchivalRefusalsGoldenTest extends TestCase {
 	 */
 	public static function reasonRoutes(): array {
 		return [
-			'reject' => ['rejectDestructionList', 'Een reden voor afwijzing is verplicht'],
-			'hold' => ['createLegalHold', 'Een reden voor de bewaarplicht is verplicht'],
-			'release' => ['releaseLegalHold', 'Een reden voor het opheffen van de bewaarplicht is verplicht'],
+			'reject' => ['rejectDestructionList', 'A reason for the rejection is required'],
+			'hold' => ['createLegalHold', 'A reason for the legal hold is required'],
+			'release' => ['releaseLegalHold', 'A reason for releasing the legal hold is required'],
 		];
 	}//end reasonRoutes()
 
@@ -173,14 +179,14 @@ final class ArchivalRefusalsGoldenTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('reasonRoutes')]
-	public function testANonArchivistIsRefusedFirst(string $route): void {
+	public function testANonArchivistIsRefusedFirst(string $route, string $message): void {
 		$this->params = [];
 		$controller = $this->controller(isArchivist: false);
 		$this->objectMapper->expects($this->never())->method('find');
 
 		$response = $this->call(controller: $controller, route: $route);
 
-		$this->assertSame([403, ['error' => 'Onvoldoende rechten: archivaris rol is vereist']], [$response->getStatus(), $response->getData()]);
+		$this->assertSame([403, ['error' => 'Insufficient rights: the archivist role is required']], [$response->getStatus(), $response->getData()]);
 	}//end testANonArchivistIsRefusedFirst()
 
 	/**
@@ -214,7 +220,7 @@ final class ArchivalRefusalsGoldenTest extends TestCase {
 			'approveDestructionList' => ['approve destruction list', ['file', 'line', 'id', 'exception'], 'dl-1'],
 			'rejectDestructionList' => ['reject destruction list', ['file', 'line', 'id', 'exception'], 'dl-1'],
 			'createLegalHold' => ['create legal hold', ['file', 'line', 'exception'], null],
-			'releaseLegalHold' => ['release legal hold', null, null],
+			'releaseLegalHold' => ['release legal hold', ['file', 'line', 'id', 'exception'], 'dl-1'],
 		];
 		foreach ($expected as $route => [$action, $keys, $id]) {
 			$this->params = ['reason' => 'kept', 'objectId' => 'o-1'];
@@ -222,13 +228,9 @@ final class ArchivalRefusalsGoldenTest extends TestCase {
 
 			$response = $this->call(controller: $this->controller(), route: $route);
 
-			$this->assertSame([500, ['error' => 'Failed to ' . $action . ': gone']], [$response->getStatus(), $response->getData()], $route);
-			$logged = [];
-			if ($keys !== null) {
-				$logged = [['[ArchivalController] Failed to ' . $action, $keys, $id]];
-			}
-
-			$this->assertSame($logged, $this->errors, $route);
+			// The body names the action only; the cause stays in the log.
+			$this->assertSame([500, ['error' => 'Failed to ' . $action]], [$response->getStatus(), $response->getData()], $route);
+			$this->assertSame([['[ArchivalController] Failed to ' . $action, $keys, $id]], $this->errors, $route);
 		}
 	}//end testAFailingWriteIs500AndLogged()
 

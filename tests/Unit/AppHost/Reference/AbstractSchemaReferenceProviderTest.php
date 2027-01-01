@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\AppHost\Reference;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\AppHost\SchemaScopeLookups;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\SchemaCatalog;
@@ -38,6 +40,9 @@ use OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter;
 use OCA\OpenRegister\Service\Reference\ObjectPreviewSources;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -46,6 +51,7 @@ use Psr\Log\LoggerInterface;
  * Minimal concrete subclass — the only configuration surface a consuming
  * app has: two slug methods, nothing else.
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class TestLeadReferenceProvider extends AbstractSchemaReferenceProvider {
 	public function getRegisterSlug(): string {
 		return 'pipelinq';
@@ -57,26 +63,40 @@ final class TestLeadReferenceProvider extends AbstractSchemaReferenceProvider {
 }//end class
 
 /**
- * Tests for AbstractSchemaReferenceProvider.
- *
- * @covers \OCA\OpenRegister\AppHost\Reference\AbstractSchemaReferenceProvider
- * @uses \OCA\OpenRegister\AppHost\SchemaScopedProvider
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\MdiIconRenderer
- * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter
- * @uses \OCA\OpenRegister\AppHost\SchemaScopeLookups
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewSources
+ * A second consuming app's subclass, for a different (register, schema) pair.
  */
+final class TestCaseReferenceProvider extends AbstractSchemaReferenceProvider {
+	public function getRegisterSlug(): string {
+		return 'procest';
+	}//end getRegisterSlug()
+
+	public function getSchemaSlug(): string {
+		return 'case';
+	}//end getSchemaSlug()
+}//end class
+
+/**
+ * Tests for AbstractSchemaReferenceProvider.
+ */
+#[CoversClass(\OCA\OpenRegister\AppHost\Reference\AbstractSchemaReferenceProvider::class)]
+#[UsesTrait(\OCA\OpenRegister\AppHost\SchemaScopedProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MdiIconRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\SchemaScopeLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaRefInRegister::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions::class)]
 class AbstractSchemaReferenceProviderTest extends TestCase {
 
 	/**
@@ -129,7 +149,7 @@ class AbstractSchemaReferenceProviderTest extends TestCase {
 			$this->urlGenerator,
 			$l10n,
 			new ObjectPreviewSources(
-				objectService: $objectService,
+				container: new OneServiceContainer(ObjectOperationsInterface::class, $objectService),
 				deepLinkRegistry: $deepLinkRegistry,
 				schemaMapper: $this->schemaMapper,
 				registerMapper: $this->registerMapper
@@ -173,6 +193,44 @@ class AbstractSchemaReferenceProviderTest extends TestCase {
 		$this->assertSame(['openregister_objects_pipelinq_lead'], $this->buildProvider()->getSupportedSearchProviderIds());
 	}//end testGetSupportedSearchProviderIdsIsDerivedFromSlugs()
 
+	/**
+	 * Two consuming apps' providers for different (register, schema) pairs sit side by side:
+	 * each has its own computed id, search-provider id and title.
+	 *
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#scenario-multiple-schema-scoped-providers-coexist
+	 *
+	 * @return void
+	 */
+	public function testTwoProvidersForDifferentSchemasKeepTheirOwnIdentity(): void {
+		$this->registerMapper->method('find')->willReturnCallback(
+			fn (mixed $slug): Register => $this->makeRegister($slug === 'procest' ? 7 : 5)
+		);
+		$this->schemaMapper->method('find')->willReturnCallback(
+			static function (mixed $schemaRef): Schema {
+				$ids = ['lead' => 12, 'case' => 34];
+				$titles = [12 => 'Sales Lead', 34 => 'Case'];
+				$schema = new Schema();
+				$schema->setId($ids[$schemaRef] ?? (int)$schemaRef);
+				$schema->setTitle($titles[$ids[$schemaRef] ?? (int)$schemaRef] ?? '');
+				return $schema;
+			}
+		);
+
+		$lead = $this->buildProvider();
+		$case = new TestCaseReferenceProvider(
+			$this->formatter,
+			new SchemaScopeLookups(new SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->createMock(MagicMapperInterface::class)), $this->createMock(LoggerInterface::class)),
+			'test-user'
+		);
+
+		$this->assertSame('openregister-ref-pipelinq-lead', $lead->getId());
+		$this->assertSame('openregister-ref-procest-case', $case->getId());
+		$this->assertSame(['openregister_objects_pipelinq_lead'], $lead->getSupportedSearchProviderIds());
+		$this->assertSame(['openregister_objects_procest_case'], $case->getSupportedSearchProviderIds());
+		$this->assertSame('Sales Lead', $lead->getTitle());
+		$this->assertSame('Case', $case->getTitle());
+	}//end testTwoProvidersForDifferentSchemasKeepTheirOwnIdentity()
+
 	// --- Title / icon sourced live from SchemaMapper ---------------------------
 
 	/**
@@ -189,6 +247,33 @@ class AbstractSchemaReferenceProviderTest extends TestCase {
 
 		$this->assertSame('Sales Lead', $this->buildProvider()->getTitle());
 	}//end testGetTitleReadsSchemaTitleLive()
+
+	/**
+	 * An administrator renames "Lead" to "Sales Lead": the next request's
+	 * provider shows the new title with no change to the consuming app, and a
+	 * subclass cannot override getTitle().
+	 *
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#scenario-title-reflects-the-schemas-current-title
+	 *
+	 * @return void
+	 */
+	public function testARenamedSchemaRetitlesTheNextRequest(): void {
+		$this->registerMapper->method('find')->willReturn($this->makeRegister(5));
+		$title = 'Lead';
+		$this->schemaMapper->method('find')->willReturnCallback(
+			static function () use (&$title): Schema {
+				$schema = new Schema();
+				$schema->setTitle($title);
+				return $schema;
+			}
+		);
+
+		$before = $this->buildProvider()->getTitle();
+		$title  = 'Sales Lead';
+
+		$this->assertSame(['Lead', 'Sales Lead'], [$before, $this->buildProvider()->getTitle()]);
+		$this->assertTrue((new \ReflectionMethod(AbstractSchemaReferenceProvider::class, 'getTitle'))->isFinal());
+	}//end testARenamedSchemaRetitlesTheNextRequest()
 
 	/**
 	 * Test getTitle() falls back to the raw slug when the schema cannot be resolved.
@@ -282,6 +367,30 @@ class AbstractSchemaReferenceProviderTest extends TestCase {
 		$this->assertNull($provider->resolveReference($url));
 		$this->assertSame($url, $provider->getCachePrefix($url));
 	}//end testDisabledFlagMakesProviderInert()
+
+	/**
+	 * Setting smartPickerEnabled back to true makes the next request's provider
+	 * match and resolve its own schema's URLs again, with no code change.
+	 *
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#scenario-toggling-the-flag-back-on-restores-functionality-without-any-redeployment
+	 *
+	 * @return void
+	 */
+	public function testSwitchingTheFlagBackOnRestoresTheProvider(): void {
+		$this->registerMapper->method('find')->willReturn($this->makeRegister(5));
+		$enabled = false;
+		$this->schemaMapper->method('find')->willReturnCallback(
+			function () use (&$enabled): Schema {
+				return $this->makeSchema(12, $enabled);
+			}
+		);
+		$url = 'https://cloud.example.com/apps/openregister/#/registers/5/schemas/12/objects/550e8400-e29b-41d4-a716-446655440000';
+
+		$whileOff = $this->buildProvider()->matchReference($url);
+		$enabled  = true;
+
+		$this->assertSame([false, true], [$whileOff, $this->buildProvider()->matchReference($url)]);
+	}//end testSwitchingTheFlagBackOnRestoresTheProvider()
 
 	/**
 	 * Test the class remains instantiable/registered (jsonSerialize still

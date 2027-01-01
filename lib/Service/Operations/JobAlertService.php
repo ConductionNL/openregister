@@ -124,23 +124,28 @@ class JobAlertService implements JobAlertServiceInterface {
 	 * @spec openspec/specs/operations-console/spec.md#requirement-a-recurring-jobs-schedule-is-administered-and-failures-raise-an-alert-req-aoc-003
 	 */
 	public function settings(): array {
-		$threshold = (int)$this->config->getAppValue(
-			self::APP_ID,
-			self::SETTING_THRESHOLD,
-			(string)self::DEFAULT_THRESHOLD
-		);
-		$period = (int)$this->config->getAppValue(
-			self::APP_ID,
-			self::SETTING_PERIOD_MINUTES,
-			(string)self::DEFAULT_PERIOD_MINUTES
-		);
-
 		return [
-			'threshold' => max(1, $threshold),
-			'periodMinutes' => max(1, $period),
+			'threshold' => $this->positiveSetting(key: self::SETTING_THRESHOLD, default: self::DEFAULT_THRESHOLD),
+			'periodMinutes' => $this->positiveSetting(
+				key: self::SETTING_PERIOD_MINUTES,
+				default: self::DEFAULT_PERIOD_MINUTES
+			),
 		];
 
 	}//end settings()
+
+	/**
+	 * One administered whole-number setting, never below one.
+	 *
+	 * @param string $key     The app-config key.
+	 * @param int    $default The value when nothing is administered.
+	 *
+	 * @return int The setting, at least 1.
+	 */
+	private function positiveSetting(string $key, int $default): int {
+		return max(1, (int)$this->config->getAppValue(self::APP_ID, $key, (string)$default));
+
+	}//end positiveSetting()
 
 	/**
 	 * Administer the threshold and the period.
@@ -152,6 +157,7 @@ class JobAlertService implements JobAlertServiceInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-a-recurring-jobs-schedule-is-administered-and-failures-raise-an-alert-req-aoc-003
 	 */
+	#[\Override]
 	public function administer(?int $threshold, ?int $periodMinutes): array {
 		if ($threshold !== null) {
 			$this->config->setAppValue(self::APP_ID, self::SETTING_THRESHOLD, (string)max(1, $threshold));
@@ -189,13 +195,7 @@ class JobAlertService implements JobAlertServiceInterface {
 			return null;
 		}
 
-		$this->config->setAppValue(
-			self::APP_ID,
-			// NOSEMGREP: php.lang.security.weak-crypto.weak-crypto -- The hash only builds a cache, lock or settings key, not a security value.
-			(self::MARKER_PREFIX.md5($jobClass)),
-			(string)$breach['firstFailure']
-		);
-
+		$this->markRaised(jobClass: $jobClass, firstFailure: $breach['firstFailure']);
 		$this->deliver(breach: $breach);
 
 		return $breach;
@@ -238,10 +238,7 @@ class JobAlertService implements JobAlertServiceInterface {
 	private function breach(string $jobClass): ?array
 	{
 		$settings = $this->settings();
-		$since = (new DateTime())->setTimestamp(
-			($this->time->getTime() - ($settings['periodMinutes'] * 60))
-		);
-
+		$since    = $this->windowStart(periodMinutes: $settings['periodMinutes']);
 		$failures = $this->runs->failuresSince(jobClass: $jobClass, since: $since);
 
 		if (count($failures) <= $settings['threshold']) {
@@ -250,21 +247,61 @@ class JobAlertService implements JobAlertServiceInterface {
 			return null;
 		}
 
-		$first = $failures[0];
+		return array_merge(
+			['job' => $jobClass, 'failures' => count($failures)],
+			$settings,
+			['since' => $since->format(DateTime::ATOM)],
+			$this->firstFailureFields(first: $failures[0])
+		);
 
+	}//end breach()
+
+	/**
+	 * The start of the period that failures are counted over.
+	 *
+	 * @param int $periodMinutes The period, in minutes.
+	 *
+	 * @return DateTime The moment the period starts.
+	 */
+	private function windowStart(int $periodMinutes): DateTime {
+		return (new DateTime())->setTimestamp(($this->time->getTime() - ($periodMinutes * 60)));
+
+	}//end windowStart()
+
+	/**
+	 * What a breach says about its first failure.
+	 *
+	 * @param JobRun $first The first failure in the period.
+	 *
+	 * @return array<string, mixed> The job's short name and the first failure's moment and message.
+	 */
+	private function firstFailureFields(JobRun $first): array {
 		return [
-			'job' => $jobClass,
 			'name' => $first->shortName(),
-			'failures' => count($failures),
-			'threshold' => $settings['threshold'],
-			'periodMinutes' => $settings['periodMinutes'],
-			'since' => $since->format(DateTime::ATOM),
 			'firstFailure' => (int)($first->getStarted()?->getTimestamp() ?? 0),
 			'firstFailureAt' => $first->getStarted()?->format(DateTime::ATOM),
 			'firstFailureMessage' => $first->getMessage(),
 		];
 
-	}//end breach()
+	}//end firstFailureFields()
+
+	/**
+	 * Remember that the alert for this breach went out.
+	 *
+	 * @param string $jobClass     The job.
+	 * @param int    $firstFailure The timestamp of the breach's first failure.
+	 *
+	 * @return void
+	 */
+	private function markRaised(string $jobClass, int $firstFailure): void {
+		$this->config->setAppValue(
+			self::APP_ID,
+			// NOSEMGREP: php.lang.security.weak-crypto.weak-crypto -- The hash only builds a cache, lock or settings key, not a security value.
+			(self::MARKER_PREFIX.md5($jobClass)),
+			(string)$firstFailure
+		);
+
+	}//end markRaised()
 
 	/**
 	 * Has an alert already gone out for this breach.

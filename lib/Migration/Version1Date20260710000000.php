@@ -28,7 +28,6 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
@@ -36,8 +35,18 @@ use OCP\Migration\SimpleMigrationStep;
  * Creates the `openregister_federated_shares` table (idempotent).
  *
  * @package OCA\OpenRegister\Migration
+ *
+ * @spec openspec/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
  */
 class Version1Date20260710000000 extends SimpleMigrationStep {
+	/**
+	 * The file that describes the federated shares table: its columns in order, the unique share token index, and
+	 * the organisation-direction and register-schema indexes.
+	 *
+	 * @var string
+	 */
+	private const TABLE_FILE = __DIR__ . '/federated-shares-table.json';
+
 	/**
 	 * Change the database schema.
 	 *
@@ -46,38 +55,22 @@ class Version1Date20260710000000 extends SimpleMigrationStep {
 	 * @param array $options Migration options.
 	 *
 	 * @return ISchemaWrapper|null The updated schema, or null if no changes.
+	 *
+	 * @spec openspec/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
 
-		if ($schema->hasTable('openregister_federated_shares') === true) {
+		if ($schema->hasTable(tableName: 'openregister_federated_shares') === true) {
 			return $schema;
 		}
 
-		$table = $schema->createTable('openregister_federated_shares');
-
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'length' => 20]);
-		$table->addColumn('uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
-		$table->addColumn('direction', Types::STRING, ['notnull' => true, 'length' => 16]);
-		$table->addColumn('remote_instance_url', Types::STRING, ['notnull' => false, 'length' => 1024, 'default' => null]);
-		$table->addColumn('remote_provider_id', Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
-		$table->addColumn('share_token', Types::STRING, ['notnull' => true, 'length' => 128]);
-		$table->addColumn('scope', Types::STRING, ['notnull' => true, 'length' => 16, 'default' => 'schema']);
-		$table->addColumn('register', Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
-		$table->addColumn('schema', Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
-		$table->addColumn('object_uri', Types::STRING, ['notnull' => false, 'length' => 1024, 'default' => null]);
-		$table->addColumn('query_filter', Types::TEXT, ['notnull' => false, 'default' => null]);
-		$table->addColumn('permissions', Types::STRING, ['notnull' => true, 'length' => 16, 'default' => 'read']);
-		$table->addColumn('organisation', Types::STRING, ['notnull' => false, 'length' => 64, 'default' => null]);
-		$table->addColumn('shared_with', Types::STRING, ['notnull' => false, 'length' => 512, 'default' => null]);
-		$table->addColumn('status', Types::STRING, ['notnull' => true, 'length' => 16, 'default' => 'pending']);
-		$table->addColumn('created', Types::DATETIME, ['notnull' => true]);
-		$table->addColumn('updated', Types::DATETIME, ['notnull' => true]);
-
-		$table->setPrimaryKey(['id']);
-		$table->addUniqueIndex(['share_token'], 'or_fedshare_token');
-		$table->addIndex(['organisation', 'direction'], 'or_fedshare_org_dir');
-		$table->addIndex(['register', 'schema'], 'or_fedshare_reg_sch');
+		$table = (new MigrationData())->read(file: self::TABLE_FILE);
+		(new TableBlueprint(columns: $table['columns'], indexes: $table['indexes']))->createIn(
+			schema: $schema,
+			tableName: 'openregister_federated_shares'
+		);
 
 		$output->info('   ✓ Created openregister_federated_shares table');
 

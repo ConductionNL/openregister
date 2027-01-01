@@ -262,6 +262,7 @@ final class FlowResumeState implements JsonSerializable {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-must-be-able-to-resume-from-where-it-stopped
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return $this->byNode;
 	}//end jsonSerialize()

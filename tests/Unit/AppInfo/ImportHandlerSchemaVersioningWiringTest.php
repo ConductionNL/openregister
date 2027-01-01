@@ -29,11 +29,12 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MappingMapper;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Service\Configuration\ConfigurationServiceRegistrar;
+use OCA\OpenRegister\Service\Configuration\ConfigurationServiceFactories;
 use OCA\OpenRegister\Service\Configuration\ImportHandler;
+use OCA\OpenRegister\Service\Configuration\ImportHandlerBuildRun;
 use OCA\OpenRegister\Service\Configuration\UploadHandler;
 use OCA\OpenRegister\Service\ObjectService;
-use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaEvolutionInterface;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -48,7 +49,7 @@ use RuntimeException;
 class ImportHandlerSchemaVersioningWiringTest extends TestCase {
 
 	/**
-	 * The optional import services include the schema versioning service.
+	 * The optional import services include the schema versioning, through its Kernel contract.
 	 *
 	 * @return void
 	 */
@@ -59,22 +60,24 @@ class ImportHandlerSchemaVersioningWiringTest extends TestCase {
 				schemas: $this->createMock(SchemaMapper::class),
 				tables: $this->createMock(MagicMapper::class)
 			),
-			records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
-				configurations: $this->createMock(ConfigurationMapper::class),
-				mappings: $this->createMock(MappingMapper::class),
-				appConfig: $this->createMock(IAppConfig::class)
-			),
-			schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
-			logger: $this->createMock(LoggerInterface::class),
-			appDataPath: '/tmp',
-			objectService: $this->createMock(ObjectService::class)
+			services: new \OCA\OpenRegister\Service\Configuration\ImportHandlerServices(
+				records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
+					configurations: $this->createMock(ConfigurationMapper::class),
+					mappings: $this->createMock(MappingMapper::class),
+					appConfig: $this->createMock(IAppConfig::class)
+				),
+				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
+				objectService: $this->createMock(ObjectService::class),
+				appDataPath: '/tmp',
+				logger: $this->createMock(LoggerInterface::class)
+			)
 		);
 
-		$versioning = $this->createMock(SchemaVersioningService::class);
+		$versioning = $this->createMock(SchemaEvolutionInterface::class);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($versioning): object {
-				if ($id === SchemaVersioningService::class) {
+				if ($id === SchemaEvolutionInterface::class) {
 					return $versioning;
 				}
 
@@ -82,11 +85,10 @@ class ImportHandlerSchemaVersioningWiringTest extends TestCase {
 			}
 		);
 
-		(new ReflectionMethod(ConfigurationServiceRegistrar::class, 'attachOptionalImportServices'))->invoke(
+		(new ReflectionMethod(ConfigurationServiceFactories::class, 'attachOptionalImportServices'))->invoke(
 			null,
 			$handler,
-			$container,
-			$this->createMock(LoggerInterface::class)
+			new ImportHandlerBuildRun(container: $container, logger: $this->createMock(LoggerInterface::class))
 		);
 
 		$this->assertSame($versioning, (new ReflectionProperty(ImportHandler::class, 'schemaVersioning'))->getValue($handler));
@@ -106,22 +108,24 @@ class ImportHandlerSchemaVersioningWiringTest extends TestCase {
 				schemas: $this->createMock(SchemaMapper::class),
 				tables: $this->createMock(MagicMapper::class)
 			),
-			records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
-				configurations: $this->createMock(ConfigurationMapper::class),
-				mappings: $this->createMock(MappingMapper::class),
-				appConfig: $this->createMock(IAppConfig::class)
-			),
-			schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
-			logger: $this->createMock(LoggerInterface::class),
-			appDataPath: '/tmp',
-			objectService: $this->createMock(ObjectService::class)
+			services: new \OCA\OpenRegister\Service\Configuration\ImportHandlerServices(
+				records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
+					configurations: $this->createMock(ConfigurationMapper::class),
+					mappings: $this->createMock(MappingMapper::class),
+					appConfig: $this->createMock(IAppConfig::class)
+				),
+				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
+				objectService: $this->createMock(ObjectService::class),
+				appDataPath: '/tmp',
+				logger: $this->createMock(LoggerInterface::class)
+			)
 		);
 
-		$seeder = $this->createMock(\OCA\OpenRegister\Service\Archival\SelectionListSeeder::class);
+		$seeder = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Compliance\SelectionListSeedingInterface::class);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($seeder): object {
-				if ($id === \OCA\OpenRegister\Service\Archival\SelectionListSeeder::class) {
+				if ($id === \OCA\OpenRegister\Kernel\Contracts\Compliance\SelectionListSeedingInterface::class) {
 					return $seeder;
 				}
 
@@ -129,11 +133,10 @@ class ImportHandlerSchemaVersioningWiringTest extends TestCase {
 			}
 		);
 
-		(new ReflectionMethod(ConfigurationServiceRegistrar::class, 'attachOptionalImportServices'))->invoke(
+		(new ReflectionMethod(ConfigurationServiceFactories::class, 'attachOptionalImportServices'))->invoke(
 			null,
 			$handler,
-			$container,
-			$this->createMock(LoggerInterface::class)
+			new ImportHandlerBuildRun(container: $container, logger: $this->createMock(LoggerInterface::class))
 		);
 
 		$this->assertSame($seeder, (new ReflectionProperty(ImportHandler::class, 'selectionListSeeder'))->getValue($handler));

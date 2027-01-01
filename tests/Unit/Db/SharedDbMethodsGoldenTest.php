@@ -35,34 +35,37 @@ use OCA\OpenRegister\Db\ObjectReadStateMapper;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\ProcessingPurpose;
 use OCA\OpenRegister\Db\Task;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
+use OCA\OpenRegister\Db\ProcessingActivity;
 use OCA\OpenRegister\Notifications\Db\WatcherMapper;
 use OCA\OpenRegister\Db\WebhookLogMapper;
 use OCA\OpenRegister\Search\Db\View;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Db\Application
- * @covers \OCA\OpenRegister\Db\CaseItem
- * @covers \OCA\OpenRegister\Db\CaseItemMapper
- * @covers \OCA\OpenRegister\Db\Configuration
- * @covers \OCA\OpenRegister\Db\ContentReport
- * @covers \OCA\OpenRegister\Db\EndpointLogMapper
- * @covers \OCA\OpenRegister\Db\ObjectReadStateMapper
- * @covers \OCA\OpenRegister\Db\Organisation
- * @covers \OCA\OpenRegister\Db\ProcessingPurpose
- * @covers \OCA\OpenRegister\Db\Task
- * @covers \OCA\OpenRegister\Db\Verwerkingsactiviteit
- * @covers \OCA\OpenRegister\Notifications\Db\WatcherMapper
- * @covers \OCA\OpenRegister\Db\WebhookLogMapper
- * @covers \OCA\OpenRegister\Search\Db\View
- * @uses   \OCA\OpenRegister\Db\EndpointLog
- * @uses   \OCA\OpenRegister\Db\WebhookLog
- * @uses   \OCA\OpenRegister\Db\QueryPage
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- */
+#[CoversClass(\OCA\OpenRegister\Db\Application::class)]
+#[CoversClass(\OCA\OpenRegister\Db\CaseItem::class)]
+#[CoversClass(\OCA\OpenRegister\Db\CaseItemMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Configuration::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ContentReport::class)]
+#[CoversClass(\OCA\OpenRegister\Db\EndpointLogMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ObjectReadStateMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ProcessingPurpose::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Task::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ProcessingActivity::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\WatcherMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\WebhookLogMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Db\View::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EndpointLog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\WebhookLog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\QueryPage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\Watcher::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class SharedDbMethodsGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -86,9 +89,8 @@ class SharedDbMethodsGoldenTest extends TestCase {
 	 * @param class-string $class The mapper.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider findAllMappers
 	 */
+	#[DataProvider('findAllMappers')]
 	public function testFindAllOrdersNewestFirstAndPages(string $class): void {
 		$mapper = new $class($this->connection());
 		$this->queuedRows = [[], [['id' => 4]]];
@@ -130,9 +132,8 @@ class SharedDbMethodsGoldenTest extends TestCase {
 	 * @param class-string $class The mapper.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider objectMappers
 	 */
+	#[DataProvider('objectMappers')]
 	public function testDeleteByObjectRemovesTheRowsOfOneObject(string $class): void {
 		$mapper = new $class($this->connection());
 
@@ -148,6 +149,28 @@ class SharedDbMethodsGoldenTest extends TestCase {
 			$this->queryLog
 		);
 	}//end testDeleteByObjectRemovesTheRowsOfOneObject()
+
+	public function testAUsersWatchersAreReadOldestFirst(): void {
+		$mapper = new WatcherMapper($this->connection());
+		$this->queuedRows = [[['id' => 7, 'user_id' => 'anja'], ['id' => 9, 'user_id' => 'anja']]];
+
+		$found = $mapper->findByUser('anja');
+
+		$this->assertSame([7, 9], array_map(static fn ($watcher): int => $watcher->getId(), $found));
+		$this->assertSame('anja', $found[0]->getUserId());
+		$this->assertSame(
+			[
+				'#1 select(*)',
+				'#1 from(' . $this->tableOf($mapper) . ', NULL)',
+				'#1 param :p1 = anja, 2',
+				'#1 expr.eq(user_id, :p1, NULL)',
+				'#1 where(eq(user_id, :p1, NULL))',
+				'#1 orderBy(id, ASC)',
+				'#1 executeQuery()',
+			],
+			$this->queryLog
+		);
+	}//end testAUsersWatchersAreReadOldestFirst()
 
 	public function testTimestampsAreIsoOrNull(): void {
 		foreach ([new Organisation(), new Configuration(), new Application(), new View()] as $entity) {
@@ -165,7 +188,7 @@ class SharedDbMethodsGoldenTest extends TestCase {
 
 	public function testStatusVocabularyAcceptsOnlyItsOwnStatuses(): void {
 		$verdicts = [];
-		foreach ([ContentReport::class, ProcessingPurpose::class, Verwerkingsactiviteit::class] as $class) {
+		foreach ([ContentReport::class, ProcessingPurpose::class, ProcessingActivity::class] as $class) {
 			foreach ([null, '', 'open', 'upheld', 'active', 'retired', 'concept', 'archived', 'Open', 'unknown'] as $status) {
 				$verdicts[] = $class::isValidStatus($status);
 			}

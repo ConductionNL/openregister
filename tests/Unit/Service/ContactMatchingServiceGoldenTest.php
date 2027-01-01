@@ -32,18 +32,21 @@ use OCA\OpenRegister\Service\ContactMatchingService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\ContactMatchingService
- * @covers \OCA\OpenRegister\Service\ContactMatchQuery
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Kernel\Contracts\ContactDetails
- * @uses \OCA\OpenRegister\Service\ContactMatchingMappers
- */
+#[CoversClass(\OCA\OpenRegister\Service\ContactMatchingService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ContactMatchQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ContactDetails::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ContactMatchingMappers::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ContactMatchFormatter::class)]
 class ContactMatchingServiceGoldenTest extends TestCase {
 
 	/**
@@ -93,9 +96,7 @@ class ContactMatchingServiceGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider scenarios
-	 */
+	#[DataProvider('scenarios')]
 	public function testMatchingGolden(string $call, array $args, string $cacheMode, string $searchMode, bool $linked): void {
 		$log = [];
 		$objects = $this->createMock(ObjectService::class);
@@ -110,8 +111,9 @@ class ContactMatchingServiceGoldenTest extends TestCase {
 			}
 		);
 
-		$linkedSchema = $this->createMock(Schema::class);
-		$linkedSchema->method('getLinkedTypes')->willReturn($linked === true ? ['contact'] : []);
+		$linkedSchema = new Schema();
+		$linkedSchema->setId(2);
+		$linkedSchema->setConfiguration(['linkedTypes' => $linked === true ? ['contacts'] : []]);
 		$schemas = $this->createMock(SchemaMapper::class);
 		$schemas->method('findAll')->willReturn([$linkedSchema]);
 		$schemas->method('find')->willReturnCallback(
@@ -126,6 +128,7 @@ class ContactMatchingServiceGoldenTest extends TestCase {
 			}
 		);
 		$registers = $this->createMock(RegisterMapper::class);
+		$registers->method('getAllRegisterIdsWithSchema')->willReturn([1]);
 		$registers->method('find')->willReturnCallback(
 			function ($id) {
 				if ($id === 9) {

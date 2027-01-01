@@ -28,6 +28,8 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\TranslationMapper;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Files\Service\File\FileRestrictionGuard;
+use OCA\OpenRegister\Files\Service\File\FileRestrictionGuardInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
 use OCA\OpenRegister\Files\Service\File\FileRestrictionStore;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\LanguageService;
@@ -38,10 +40,10 @@ use OCA\OpenRegister\Service\Object\RenderObject;
 use OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
-use OCA\OpenRegister\Files\Service\Sharing\AccessLinkReader;
+use OCA\OpenRegister\Files\Service\Sharing\AccessLinkFileFinder;
 use OCA\OpenRegister\Files\Service\Sharing\AccessLinkReaderSources;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\Sharing\AccessLinkSubjectInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkSubjectInterface;
 use OCA\OpenRegister\Service\TranslationStatusService;
 use OCA\OpenRegister\Service\UrnService;
 use OCP\SystemTag\ISystemTagManager;
@@ -61,6 +63,13 @@ class FileRestrictionRenderAndLinkTest extends TestCase {
 	private const RESTRICTED = 42;
 
 	private const OPEN = 43;
+
+	/**
+	 * The ids the renderer asked the container for, in order.
+	 *
+	 * @var list<string>
+	 */
+	private array $requestedServices = [];
 
 	/**
 	 * A FileMapper record.
@@ -104,7 +113,12 @@ class FileRestrictionRenderAndLinkTest extends TestCase {
 			static fn (array $ids): array => array_combine($ids, array_map(static fn (int $id): bool => $id !== self::RESTRICTED, $ids))
 		);
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturnCallback(static fn (string $id): object => $guard);
+		$container->method('get')->willReturnCallback(
+			function (string $id) use ($guard): object {
+				$this->requestedServices[] = $id;
+				return $guard;
+			}
+		);
 
 		return new RenderObject(
 			stores: new \OCA\OpenRegister\Service\Object\RenderStores(
@@ -122,7 +136,7 @@ class FileRestrictionRenderAndLinkTest extends TestCase {
 			enrichers: new \OCA\OpenRegister\Service\Object\RenderEnrichers(
 				translations: new \OCA\OpenRegister\Service\Object\RenderTranslations(
 					translationHandler: $this->createMock(TranslationHandler::class),
-					translationStatusService: $this->createMock(TranslationStatusService::class),
+					translationStatus: $this->createMock(TranslationStatusService::class),
 					translationMapper: $this->createMock(TranslationMapper::class),
 					languageService: $this->createMock(LanguageService::class)
 				),
@@ -166,6 +180,21 @@ class FileRestrictionRenderAndLinkTest extends TestCase {
 
 		$this->assertSame([(string)self::OPEN], array_column($rendered->getFiles(), 'id'));
 	}//end testTheRenderedFilesLeaveTheRestrictedFileOut()
+
+	/**
+	 * The renderer asks the Core port for the verdict, not the Files guard by its own interface.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-areas-reference-only-lower-areas
+	 */
+	public function testTheRendererAsksTheCoreFileRestrictionPort(): void {
+		$object = new ObjectEntity();
+		$object->setUuid('c0ffee00-0000-4000-8000-000000000001');
+
+		$this->call($this->renderer(), 'renderFiles', [$object]);
+
+		$this->assertContains(FileReadRestrictionInterface::class, $this->requestedServices);
+		$this->assertNotContains(FileRestrictionGuardInterface::class, $this->requestedServices);
+	}//end testTheRendererAsksTheCoreFileRestrictionPort()
 
 	public function testTheLightweightFileIdsLeaveTheRestrictedFileOut(): void {
 		$object = new ObjectEntity();
@@ -229,20 +258,19 @@ class FileRestrictionRenderAndLinkTest extends TestCase {
 	public function testAnAccessLinkNeverDescribesARestrictedFile(): void {
 		$store = $this->createMock(FileRestrictionStore::class);
 		$store->method('find')->willReturnCallback(static fn (int $id): ?array => $id === self::RESTRICTED ? ['fileId' => $id] : null);
-		$reader = (new \ReflectionClass(AccessLinkReader::class))->newInstanceWithoutConstructor();
-		$sources = new AccessLinkReaderSources(
-			objects: $this->createMock(ObjectOperationsInterface::class),
-			subjects: $this->createMock(AccessLinkSubjectInterface::class),
-			restrictions: $store
+		$finder = new AccessLinkFileFinder(
+			sources: new AccessLinkReaderSources(
+				objects: $this->createMock(ObjectOperationsInterface::class),
+				subjects: $this->createMock(AccessLinkSubjectInterface::class),
+				restrictions: $store
+			),
+			logger: new NullLogger()
 		);
-		$property = new \ReflectionProperty(AccessLinkReader::class, 'sources');
-		$property->setAccessible(true);
-		$property->setValue($reader, $sources);
 
 		$object = new ObjectEntity();
 		$object->setFiles([['id' => (string)self::RESTRICTED], ['id' => (string)self::OPEN]]);
 
-		$this->assertNull($this->call($reader, 'fileDescriptor', [$object, (string)self::RESTRICTED]));
-		$this->assertSame(['id' => (string)self::OPEN], $this->call($reader, 'fileDescriptor', [$object, (string)self::OPEN]));
+		$this->assertNull($finder->fileDescriptor(object: $object, fileId: (string)self::RESTRICTED));
+		$this->assertSame(['id' => (string)self::OPEN], $finder->fileDescriptor(object: $object, fileId: (string)self::OPEN));
 	}//end testAnAccessLinkNeverDescribesARestrictedFile()
 }//end class

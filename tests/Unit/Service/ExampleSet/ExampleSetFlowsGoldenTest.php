@@ -28,23 +28,39 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapper;
+use OCA\OpenRegister\Db\FlowVersionMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowDefinitionsInterface;
+use OCA\OpenRegister\Service\Flow\FlowCaller;
+use OCA\OpenRegister\Service\Flow\FlowDefinitionVersions;
+use OCA\OpenRegister\Service\Flow\FlowDefinitions;
+use OCA\OpenRegister\Service\Flow\FlowNewOwnership;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetFlows;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
 use OCA\OpenRegister\Service\Flow\FlowService;
 use OCA\OpenRegister\Service\Flow\FlowVersionService;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFlows
- * @uses \OCA\OpenRegister\Db\Flow
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRunCheck
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRuns
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRow
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFlows::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRunCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRuns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDefinitions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDefinitionVersions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNewOwnership::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowPublishOptions::class)]
 class ExampleSetFlowsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__.'/fixtures/example-set-flows-golden.json';
 
@@ -99,15 +115,31 @@ class ExampleSetFlowsGoldenTest extends TestCase {
 
 	private function subject(): ExampleSetFlows {
 		$services  = [
-			FlowMapper::class         => $this->flowMapper(),
-			FlowVersionService::class => $this->versions(),
-			FlowService::class        => $this->flowService(),
-			OrganisationServiceInterface::class => $this->createMock(OrganisationServiceInterface::class),
+			FlowDefinitionsInterface::class => new FlowDefinitions(
+				mapper: $this->flowMapper(),
+				flows: $this->flowService(),
+				versions: new FlowDefinitionVersions(service: $this->versions(), published: $this->createMock(FlowVersionMapperInterface::class)),
+				owners: new FlowNewOwnership(
+					caller: $this->createMock(FlowCaller::class),
+					active: $this->activeOrganisation(),
+					defaults: $this->createMock(DefaultOrganisationInterface::class)
+				)
+			),
 		];
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static fn (string $id): object => $services[$id]);
 
 		return new ExampleSetFlows($container);
+	}
+
+	/**
+	 * An active organisation for a new flow (not recorded: no insert succeeds in this test).
+	 */
+	private function activeOrganisation(): ActiveOrganisationReaderInterface {
+		$active = $this->createMock(ActiveOrganisationReaderInterface::class);
+		$active->method('activeOrganisationUuid')->willReturn('org-1');
+
+		return $active;
 	}
 
 	private function storedFlow(): Flow {

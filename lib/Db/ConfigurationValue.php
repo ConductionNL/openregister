@@ -28,7 +28,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 
 declare(strict_types=1);
@@ -163,7 +163,7 @@ class ConfigurationValue extends Entity implements JsonSerializable {
 	 *
 	 * @return mixed The configured value.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function readValue(): mixed {
 		return ($this->configValue['value'] ?? null);
@@ -175,6 +175,7 @@ class ConfigurationValue extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string, mixed> The serialised value.
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->id,
@@ -189,6 +190,5 @@ class ConfigurationValue extends Entity implements JsonSerializable {
 			'created' => $this->created?->format(DateTime::ATOM),
 			'updated' => $this->updated?->format(DateTime::ATOM),
 		];
-
 	}//end jsonSerialize()
 }//end class

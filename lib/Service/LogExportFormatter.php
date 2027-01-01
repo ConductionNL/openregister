@@ -26,6 +26,7 @@
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditExportFormatterInterface;
 use OCA\OpenRegister\Service\Export\SpreadsheetCell;
 use InvalidArgumentException;
 use JsonSerializable;
@@ -39,7 +40,7 @@ use SimpleXMLElement;
  *
  * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-be-exportable-for-compliance-audits
  */
-final class LogExportFormatter {
+final class LogExportFormatter implements AuditExportFormatterInterface {
 
 	/**
 	 * Fields every exported row carries, in column order. The chain fields
@@ -76,6 +77,7 @@ final class LogExportFormatter {
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-be-exportable-for-compliance-audits
 	 */
+	#[\Override]
 	public function rows(array $entries, array $config): array {
 		$flags = [
 			'changes' => (($config['includeChanges'] ?? true) === true),
@@ -83,12 +85,133 @@ final class LogExportFormatter {
 		];
 
 		$rows = [];
+		$settings = [];
 		foreach ($entries as $entry) {
-			$rows[] = self::row(logData: self::dataOf(entry: $entry), flags: $flags);
+			$data = self::dataOf(entry: $entry);
+			$rows[] = self::row(logData: $data, flags: $flags);
+			$settings[] = self::settingColumns(logData: $data);
+		}
+
+		return self::withSettingColumns(rows: $rows, settings: $settings);
+	}//end rows()
+
+	/**
+	 * Give every row the setting and its diff when the export holds a settings change, so a CSV keeps one header for all rows.
+	 *
+	 * @param array<int, array<string, mixed>> $rows     The export rows.
+	 * @param array<int, array|null>           $settings Each row's setting columns, or null.
+	 *
+	 * @return array<int, array<string, mixed>> The rows, with the columns when any row has them.
+	 */
+	private static function withSettingColumns(array $rows, array $settings): array {
+		if (array_filter($settings) === []) {
+			return $rows;
+		}
+
+		foreach ($rows as $index => $row) {
+			$rows[$index] = array_merge($row, ($settings[$index] ?? ['setting' => '', 'diff' => '']));
 		}
 
 		return $rows;
-	}//end rows()
+	}//end withSettingColumns()
+
+	/**
+	 * The setting a settings row names and what it changed; null for any other row.
+	 *
+	 * A secret's values arrive masked on the row, so the diff shows the mask.
+	 *
+	 * @param mixed $logData The entry's data.
+	 *
+	 * @return array{setting: string, diff: string}|null The columns.
+	 *
+	 * @spec openspec/specs/apphost-settings-plane/spec.md#requirement-the-audit-page-lists-settings-changes
+	 */
+	private static function settingColumns(mixed $logData): ?array {
+		$changed = self::settingChange(logData: $logData);
+		if ($changed === null) {
+			return null;
+		}
+
+		$app = (string)($changed['app'] ?? '');
+		if (array_key_exists('key', $changed) === false) {
+			return [
+				'setting' => $app,
+				'diff' => 'import, keys overwritten: '.(int)($changed['keysOverwritten'] ?? 0),
+			];
+		}
+
+		return self::keyColumns(app: $app, changed: $changed);
+	}//end settingColumns()
+
+	/**
+	 * The columns of a change to one setting key: its name and the old and new value.
+	 *
+	 * @param string               $app     The app the setting belongs to.
+	 * @param array<string, mixed> $changed The `changed` block of the entry.
+	 *
+	 * @return array{setting: string, diff: string} The columns.
+	 */
+	private static function keyColumns(string $app, array $changed): array {
+		return [
+			'setting' => trim($app.' '.(string)$changed['key']),
+			'diff' => self::settingValue(value: ($changed['old'] ?? null)).' -> '.self::settingValue(value: ($changed['new'] ?? null)),
+		];
+	}//end keyColumns()
+
+	/**
+	 * The `changed` block of a settings log entry, or null when the entry is not one.
+	 *
+	 * @param mixed $logData The decoded log data.
+	 *
+	 * @return array<string, mixed>|null The changed block.
+	 */
+	private static function settingChange(mixed $logData): ?array {
+		if (is_array($logData) === false) {
+			return null;
+		}
+
+		$action  = ($logData['action'] ?? null);
+		$changed = ($logData['changed'] ?? null);
+		if (self::isSettingsChange(action: $action, changed: $changed) === false) {
+			return null;
+		}
+
+		return $changed;
+	}//end settingChange()
+
+	/**
+	 * Whether an entry records a settings change: a `settings.` action with its changes.
+	 *
+	 * @param mixed $action  The entry's action.
+	 * @param mixed $changed The entry's changes.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true string $action
+	 * @psalm-assert-if-true array $changed
+	 */
+	private static function isSettingsChange(mixed $action, mixed $changed): bool {
+		return is_string($action) === true && str_starts_with($action, 'settings.') === true && is_array($changed) === true;
+	}//end isSettingsChange()
+
+	/**
+	 * A settings value as text: a string as it is, null as `(not set)`, anything else as JSON.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string The text.
+	 */
+	private static function settingValue(mixed $value): string {
+		if ($value === null) {
+			return '(not set)';
+		}
+
+		if (is_string($value) === true) {
+			return $value;
+		}
+
+		return (string)json_encode($value);
+	}//end settingValue()
 
 	/**
 	 * Render rows as a file in one of csv, json, xml, txt (case-insensitive).
@@ -102,6 +225,7 @@ final class LogExportFormatter {
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-be-exportable-for-compliance-audits
 	 */
+	#[\Override]
 	public function render(string $format, array $rows): array {
 		return match (strtolower($format)) {
 			'csv' => self::toCsv(data: $rows),
@@ -174,7 +298,7 @@ final class LogExportFormatter {
 	 */
 	private static function formatChanges(mixed $changed): string {
 		if (is_array($changed) === true) {
-			return json_encode($changed);
+			return json_encode($changed, JSON_THROW_ON_ERROR);
 		}
 
 		return (string)$changed;

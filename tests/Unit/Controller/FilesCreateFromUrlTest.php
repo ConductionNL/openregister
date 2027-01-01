@@ -13,7 +13,7 @@
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/files-create-from-url/specs
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -29,17 +29,22 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Files\Controller\FilesController;
 use OCA\OpenRegister\Files\Controller\Support\FileEditing;
+use OCA\OpenRegister\Files\Controller\Support\FileAccessGuards;
 use OCA\OpenRegister\Files\Controller\Support\FileGuards;
+use OCA\OpenRegister\Files\Controller\Support\FileTransferGuards;
 use OCA\OpenRegister\Files\Controller\Support\FilePlatform;
 use OCA\OpenRegister\Files\Controller\Support\FilesControllerServices;
 use OCA\OpenRegister\Files\Controller\Support\FileStore;
 use OCA\OpenRegister\Files\Service\File\FileAuditHandler;
 use OCA\OpenRegister\Files\Service\File\ObjectFileAccess;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\UploadCeilingInterface;
 use OCA\OpenRegister\Service\File\FileTarget;
 use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\File\FileValidationHandler;
 use OCA\OpenRegister\Service\File\UrlFileFetcher;
+use OCA\OpenRegister\Service\File\UrlFileIntake;
+use OCA\OpenRegister\Service\File\UrlFileProvenance;
 use OCA\OpenRegister\Service\File\UrlFileSource;
 use OCA\OpenRegister\Service\File\UrlStreamOpener;
 use OCA\OpenRegister\Service\FileServiceInterface;
@@ -53,6 +58,8 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -61,39 +68,45 @@ use Psr\Log\LoggerInterface;
  * The opener (HTTP), the file service, the object services, the metadata
  * manager and the audit handler are stubs; the fetcher, the address guard and
  * the upload checks are the real ones.
- *
- * @covers \OCA\OpenRegister\Files\Controller\FilesController
- * @uses   \OCA\OpenRegister\Files\Controller\Support\FileAccessCheck
- * @uses   \OCA\OpenRegister\Files\Controller\Support\FileActionRefusal
- * @uses   \OCA\OpenRegister\Files\Controller\Support\FilesControllerServices
- * @uses   \OCA\OpenRegister\Files\Controller\Support\FileStore
- * @uses   \OCA\OpenRegister\Files\Controller\Support\FilePlatform
- * @uses   \OCA\OpenRegister\Files\Controller\Support\FileGuards
- * @uses   \OCA\OpenRegister\Files\Controller\Support\FileEditing
- * @uses   \OCA\OpenRegister\Files\Controller\Support\FileObjectRoute
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses   \OCA\OpenRegister\Exception\NotAuthorizedException
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses   \OCA\OpenRegister\Service\File\FileTarget
- * @uses   \OCA\OpenRegister\Service\File\FileUpload
- * @uses   \OCA\OpenRegister\Service\File\FetchedFile
- * @uses   \OCA\OpenRegister\Service\File\UrlFileSource
- * @uses   \OCA\OpenRegister\Service\File\UrlFileFetcher
- * @uses   \OCA\OpenRegister\Service\File\UrlFetchRefused
- * @uses   \OCA\OpenRegister\Service\File\FileValidationHandler
- * @uses   \OCA\OpenRegister\Service\File\ExecutableContentDetector
- * @uses   \OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesService
- * @uses   \OCA\OpenRegister\Service\SecurityService
- * @uses   \OCA\OpenRegister\Service\Security\SafeFetchUrl
- * @uses   \OCA\OpenRegister\Service\Security\OutboundAddressGuard
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  */
+#[CoversClass(\OCA\OpenRegister\Files\Controller\FilesController::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileAccessCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileActionRefusal::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FilesControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileStore::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FilePlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileAccessGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileTransferGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileEditing::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileObjectRoute::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileUpload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FetchedFile::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\UrlFileSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\UrlFileFetcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\UrlFetchRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileValidationHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ExecutableContentDetector::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SecurityService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Security\SafeFetchUrl::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Security\OutboundAddressGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectFileEvent::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\UrlFileIntake::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\UrlFileProvenance::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\DangerousFileExtensions::class)]
 class FilesCreateFromUrlTest extends TestCase {
 
 	/**
@@ -121,6 +134,13 @@ class FilesCreateFromUrlTest extends TestCase {
 	 * @var ObjectFileAccess&MockObject
 	 */
 	private ObjectFileAccess&MockObject $access;
+
+	/**
+	 * The upload ceiling the instance reports; null when PHP sets none.
+	 *
+	 * @var integer|null
+	 */
+	private ?int $ceilingBytes = null;
 
 	/**
 	 * The audit.
@@ -173,10 +193,12 @@ class FilesCreateFromUrlTest extends TestCase {
 		$clock->method('getDateTime')->willReturn(new DateTime('2026-10-05T09:30:00', new DateTimeZone('UTC')));
 
 		$source = new UrlFileSource(
-			new UrlFileFetcher($this->opener),
-			new FileValidationHandler($this->createMock(LoggerInterface::class)),
-			$this->metadataManager,
-			$clock,
+			new UrlFileIntake(
+				new UrlFileFetcher($this->opener),
+				new FileValidationHandler($this->createMock(LoggerInterface::class), new \OCA\OpenRegister\Service\File\ExecutableContentDetector()),
+				$this->uploadCeiling()
+			),
+			new UrlFileProvenance($this->metadataManager, $clock),
 			$this->createMock(LoggerInterface::class),
 		);
 
@@ -194,7 +216,7 @@ class FilesCreateFromUrlTest extends TestCase {
 					eventDispatcher: $this->createMock(IEventDispatcher::class),
 					userSession: $session,
 				),
-				guards: new FileGuards(objectFileAccess: $this->access, fileAuditHandler: $this->audit),
+				guards: new FileGuards(access: new FileAccessGuards(objectFileAccess: $this->access, fileAuditHandler: $this->audit), transfer: new FileTransferGuards(malwareCheck: new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck())),
 				editing: new FileEditing(),
 			)
 		);
@@ -245,7 +267,7 @@ class FilesCreateFromUrlTest extends TestCase {
 		$response = $this->controller($params)->create('reg', 'sch', 'obj');
 
 		$this->assertSame(200, $response->getStatus());
-		$this->assertSame(['id' => 77, 'title' => 'besluit.pdf', 'metadata' => $provenance], $response->getData());
+		$this->assertSame(['id' => 77, 'title' => 'besluit.pdf', 'metadata' => $provenance + ['malwareScan' => \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck::VERDICT]], $response->getData());
 		$this->assertSame('aGVsbG8=', $written);
 	}
 
@@ -319,7 +341,9 @@ class FilesCreateFromUrlTest extends TestCase {
 
 	public function testTheCeilingStopsTheReadNotTheWrite(): void {
 		$this->mayChange();
-		$this->serve(200, str_repeat('x', UrlFileSource::ceilingBytes() + 1));
+		// The instance reports a 1 MiB ceiling, so ceiling + 1 bytes stays well inside the test memory limit.
+		$this->ceilingBytes = 1048576;
+		$this->serve(200, str_repeat('x', $this->ceilingBytes + 1));
 		$this->fileService->expects($this->never())->method('addFile');
 
 		$response = $this->controller(['name' => 'a.pdf', 'source' => ['url' => self::PUBLIC_URL]])->create('reg', 'sch', 'obj');
@@ -362,6 +386,17 @@ class FilesCreateFromUrlTest extends TestCase {
 
 		$response = $this->controller(['name' => 'a.txt', 'content' => 'https://example.org/x.pdf'])->create('reg', 'sch', 'obj');
 
-		$this->assertSame(['id' => 5], $response->getData());
+		$this->assertSame(['id' => 5, 'metadata' => ['malwareScan' => \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck::VERDICT]], $response->getData());
+	}
+
+	/**
+	 * The upload ceiling, read from $ceilingBytes when the source asks.
+	 *
+	 * @return UploadCeilingInterface The ceiling.
+	 */
+	private function uploadCeiling(): UploadCeilingInterface {
+		$ceiling = $this->createMock(UploadCeilingInterface::class);
+		$ceiling->method('uploadCeilingBytes')->willReturnCallback(fn (): ?int => $this->ceilingBytes);
+		return $ceiling;
 	}
 }

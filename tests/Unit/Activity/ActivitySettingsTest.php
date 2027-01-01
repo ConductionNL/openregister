@@ -27,16 +27,17 @@ use OCA\OpenRegister\Activity\Setting\RegisterSetting;
 use OCA\OpenRegister\Activity\Setting\SchemaSetting;
 use OCP\Activity\ActivitySettings;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each activity setting answers its identifier, name, group, priority and stream/mail defaults.
- *
- * @covers \OCA\OpenRegister\Activity\Setting\OpenRegisterActivitySetting
- * @covers \OCA\OpenRegister\Activity\Setting\ObjectSetting
- * @covers \OCA\OpenRegister\Activity\Setting\RegisterSetting
- * @covers \OCA\OpenRegister\Activity\Setting\SchemaSetting
  */
+#[CoversClass(\OCA\OpenRegister\Activity\Setting\OpenRegisterActivitySetting::class)]
+#[CoversClass(\OCA\OpenRegister\Activity\Setting\ObjectSetting::class)]
+#[CoversClass(\OCA\OpenRegister\Activity\Setting\RegisterSetting::class)]
+#[CoversClass(\OCA\OpenRegister\Activity\Setting\SchemaSetting::class)]
 class ActivitySettingsTest extends TestCase {
 
 	/**
@@ -57,13 +58,16 @@ class ActivitySettingsTest extends TestCase {
 	/**
 	 * The setting answers as recorded.
 	 *
-	 * @dataProvider settings
 	 *
 	 * @param class-string $class The setting class.
 	 * @param array<int, mixed> $expected Identifier, name, group id, group name, priority and the four flags.
 	 *
 	 * @return void
+	 * @spec openspec/specs/activity-provider/spec.md#scenario-object-activity-setting
+	 * @spec openspec/specs/activity-provider/spec.md#scenario-register-activity-setting
+	 * @spec openspec/specs/activity-provider/spec.md#scenario-schema-activity-setting
 	 */
+	#[DataProvider('settings')]
 	public function testTheSettingAnswersAsRecorded(string $class, array $expected): void {
 		$l = $this->createMock(IL10N::class);
 		$l->method('t')->willReturnCallback(static fn (string $text): string => 't:' . $text);

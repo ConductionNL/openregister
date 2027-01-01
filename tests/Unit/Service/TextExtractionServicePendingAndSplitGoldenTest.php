@@ -24,6 +24,9 @@ use OCA\OpenRegister\Files\Service\TextExtractionService;
 use OCA\OpenRegister\Tests\Unit\Service\Support\TextExtractionServiceFactory;
 use OCP\Files\IRootFolder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -34,31 +37,23 @@ use OCA\OpenRegister\Files\Service\SplitLevel;
  * Records extractPendingFiles() (windows asked, files extracted, log lines, result) and the
  * chunks of recursiveSplit(), per scenario, against fixtures/text-extraction-pending-split-golden.json.
  * Set UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Files\Service\TextExtractionService
- * @uses   \OCA\OpenRegister\Files\Service\PendingExtractionWalk
- * @uses   \OCA\OpenRegister\Files\Service\TextSplitPass
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\SpreadsheetExtractor
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Files\Service\ChunkSizing
- * @uses \OCA\OpenRegister\Files\Service\FileExtractionOptions
- * @uses \OCA\OpenRegister\Files\Service\SplitLevel
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionAnalysis
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionObjects
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionReaders
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionSources
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionStorage
- * @uses   \OCA\OpenRegister\Files\Service\ChunkSizing
- * @uses   \OCA\OpenRegister\Files\Service\FileExtractionOptions
- * @uses   \OCA\OpenRegister\Files\Service\SplitLevel
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionAnalysis
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionObjects
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionReaders
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionSources
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionStorage
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtractionService::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\PendingExtractionWalk::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextSplitPass::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\DocumentChunker::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\SpreadsheetExtractor::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\ChunkSizing::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileExtractionOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\SplitLevel::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionAnalysis::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionReaders::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionSources::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionStorage::class)]
 class TextExtractionServicePendingAndSplitGoldenTest extends TestCase {
 
 	/**
@@ -163,9 +158,7 @@ class TextExtractionServicePendingAndSplitGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider pendingScenarios
-	 */
+	#[DataProvider('pendingScenarios')]
 	public function testExtractPendingFilesGolden(array $s): void {
 		$service = $this->service($s);
 		$this->calls[] = ['result', $service->extractPendingFiles($s['limit'])];
@@ -196,13 +189,11 @@ class TextExtractionServicePendingAndSplitGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider splitScenarios
-	 */
+	#[DataProvider('splitScenarios')]
 	public function testRecursiveSplitGolden(string $text, array $separators, int $size, int $overlap): void {
 		$service = $this->service([]);
-		$method = new ReflectionMethod(TextExtractionService::class, 'recursiveSplit');
-		$this->calls[] = ['chunks', $method->invoke($service, $text, new SplitLevel(separators: $separators, sizing: new ChunkSizing($size, $overlap)))];
+		$method = new ReflectionMethod(\OCA\OpenRegister\Files\Service\DocumentChunker::class, 'recursiveSplit');
+		$this->calls[] = ['chunks', $method->invoke($service->chunker, $text, new SplitLevel(separators: $separators, sizing: new ChunkSizing($size, $overlap)))];
 		$this->assertGolden();
 	}
 

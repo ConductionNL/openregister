@@ -33,7 +33,7 @@ use InvalidArgumentException;
 /**
  * Refuses any query-backed SQL that is not a single read (design D-1).
  *
- * @spec openspec/changes/dbal-query-schema-guarded-and-previewed/specs/dbal-virtual-registers/spec.md
+ * @spec openspec/specs/dbal-virtual-registers/spec.md
  */
 class ReadOnlyQueryGuard {
 
@@ -66,7 +66,7 @@ class ReadOnlyQueryGuard {
 	 *
 	 * @throws InvalidArgumentException When the query is not a single read.
 	 *
-	 * @spec openspec/changes/dbal-query-schema-guarded-and-previewed/specs/dbal-virtual-registers/spec.md
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function assert(string $sql, string $platform): void {
 		$bare = $this->withoutLiteralsAndComments(sql: $sql, platform: $platform);
@@ -80,16 +80,45 @@ class ReadOnlyQueryGuard {
 			throw new InvalidArgumentException('A query-backed schema must begin with SELECT or WITH.');
 		}
 
+		self::assertNoForbiddenKeyword(bare: $bare);
+		self::assertNoPlaceholder(bare: $bare);
+	}//end assert()
+
+	/**
+	 * Refuse a query that uses a keyword a read-only query may not use.
+	 *
+	 * @param string $bare The query without literals and comments.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the query uses a forbidden keyword.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	private static function assertNoForbiddenKeyword(string $bare): void {
 		foreach (self::FORBIDDEN as $keyword) {
 			if (preg_match('/\b' . $keyword . '\b/i', $bare) === 1) {
 				throw new InvalidArgumentException(sprintf('A query-backed schema may not use "%s".', $keyword));
 			}
 		}
+	}//end assertNoForbiddenKeyword()
 
+	/**
+	 * Refuse a query that binds a positional or named placeholder.
+	 *
+	 * @param string $bare The query without literals and comments.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the query binds a placeholder.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	private static function assertNoPlaceholder(string $bare): void {
 		if (preg_match('/\?/', $bare) === 1 || preg_match('/(?<!:):[a-zA-Z_]/', $bare) === 1) {
 			throw new InvalidArgumentException('A query-backed schema may not bind placeholders; it runs as a derived table.');
 		}
-	}//end assert()
+	}//end assertNoPlaceholder()
 
 	/**
 	 * The SQL with its comments and string literals replaced by single spaces.

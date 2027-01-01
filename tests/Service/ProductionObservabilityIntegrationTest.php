@@ -27,16 +27,16 @@ use OCA\OpenRegister\AppHost\Controller\GenericHealthController;
 use OCA\OpenRegister\AppHost\Controller\GenericMetricsController;
 use OCA\OpenRegister\AppHost\Observability\HealthCheckExecutor;
 use OCA\OpenRegister\AppHost\Observability\ManifestLoader;
+use OCA\OpenRegister\AppHost\Observability\MetricsAccessGuard;
 use OCA\OpenRegister\AppHost\Observability\MetricsEngine;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\TextPlainResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class ProductionObservabilityIntegrationTest extends TestCase {
 	private GenericHealthController $healthController;
 	private GenericMetricsController $metricsController;
@@ -58,8 +58,21 @@ class ProductionObservabilityIntegrationTest extends TestCase {
 			'openregister',
 			$request,
 			\OC::$server->get(ManifestLoader::class),
-			\OC::$server->get(MetricsEngine::class)
+			\OC::$server->get(MetricsEngine::class),
+			$this->admittingGuard()
 		);
+	}
+
+	/**
+	 * These tests are about what is rendered; who is admitted is MetricsAccessGuardTest's.
+	 *
+	 * @return MetricsAccessGuard
+	 */
+	private function admittingGuard(): MetricsAccessGuard {
+		$guard = $this->createMock(MetricsAccessGuard::class);
+		$guard->method('decide')->willReturn(Http::STATUS_OK);
+
+		return $guard;
 	}
 
 	public function testHealthEndpointReturnsOkStructure(): void {
@@ -141,11 +154,17 @@ class ProductionObservabilityIntegrationTest extends TestCase {
 				$body,
 				"metrics output MUST type '$metric' as a Prometheus counter"
 			);
-			$this->assertMatchesRegularExpression(
-				'/' . preg_quote($metric, '/') . ' \d+/',
-				$body,
-				"'$metric' MUST emit a non-negative integer value"
-			);
+			// The counters are grouped by register and schema (src/manifest.json
+			// observability.metrics, groupBy), so each sample line carries labels,
+			// and a counter with no audit rows yet has HELP/TYPE and no sample.
+			preg_match_all('/^' . preg_quote($metric, '/') . '(\{[^}\n]*\})? (\S+)$/m', $body, $lines);
+			foreach ($lines[2] as $value) {
+				$this->assertMatchesRegularExpression(
+					'/^\d+$/',
+					$value,
+					"'$metric' MUST emit a non-negative integer value"
+				);
+			}
 		}
 	}
 

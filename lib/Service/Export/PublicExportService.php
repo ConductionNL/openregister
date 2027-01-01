@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -32,13 +32,13 @@ use OCA\OpenRegister\Service\ExportService;
  * Serves an export to the public principal (design D-2 to D-5).
  *
  * The schema's effective export grant must name `public`
- * ({@see ExportRightService::refusalForAnonymous()}); only the open formats are
+ * ({@see ExportRightServiceInterface::refusalForAnonymous()}); only the open formats are
  * written; the rows are read as the anonymous caller, so RBAC leaves only the
  * rows and columns the public may read; and at most one page of
  * {@see ExportPage::PUBLIC_SIZE} rows leaves per response. Every served and
  * every refused export is written to the audit trail with actor `anonymous`.
  *
- * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 class PublicExportService {
 
@@ -60,14 +60,14 @@ class PublicExportService {
 	 * Wire the collaborators.
 	 *
 	 * @param ExportService                $exports The export writer.
-	 * @param ExportRightService           $rights  Decides whether the public may export the schema.
+	 * @param ExportRightServiceInterface           $rights  Decides whether the public may export the schema.
 	 * @param ExportAuditRecorderInterface $audit   The export audit trail.
 	 *
-	 * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function __construct(
 		private readonly ExportService $exports,
-		private readonly ExportRightService $rights,
+		private readonly ExportRightServiceInterface $rights,
 		private readonly ExportAuditRecorderInterface $audit,
 	) {
 	}//end __construct()
@@ -83,13 +83,10 @@ class PublicExportService {
 	 *
 	 * @return PublicExportResult The page, or the refusal.
 	 *
-	 * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function export(ExportRequest $request, string $format): PublicExportResult {
-		// The rows are read as nobody, whoever the request was built for.
-		$request = (new ExportRequest(register: $request->register, schema: $request->schema, filters: $request->filters))
-			->withPage(page: ($request->page() ?? new ExportPage()))
-			->forThePublic();
+		$request = self::asThePublic(request: $request);
 
 		$refusal = $this->refusal(request: $request, format: $format);
 		if ($refusal !== null) {
@@ -104,18 +101,51 @@ class PublicExportService {
 			total: $this->exports->countExportTotal(request: $request)
 		);
 
-		$this->audit->recordCompleted(
-			profile: 'ad-hoc',
-			rowCount: $result->rowCount(),
-			format: $format,
-			valueMode: null,
-			register: $request->register?->getId(),
-			schema: $request->schema?->getId(),
-			actorId: self::ACTOR
+		$this->audit->recordCompletion(
+			completion: new ExportCompletion(profile: 'ad-hoc', rowCount: $result->rowCount(), format: $format, valueMode: null),
+			scope: self::scopeOf(request: $request)
 		);
 
 		return $result;
 	}//end export()
+
+	/**
+	 * The request as the public makes it: the rows are read as nobody, whoever it was built for.
+	 *
+	 * @param ExportRequest $request The export.
+	 *
+	 * @return ExportRequest The same export, anonymous.
+	 */
+	private static function asThePublic(ExportRequest $request): ExportRequest {
+		return (new ExportRequest(register: $request->register, schema: $request->schema, filters: $request->filters))
+			->withPage(page: ($request->page() ?? new ExportPage()))
+			->forThePublic();
+	}//end asThePublic()
+
+	/**
+	 * Where an anonymous export is written in the trail.
+	 *
+	 * @param ExportRequest $request The export.
+	 *
+	 * @return ExportScope The register and schema, under actor `anonymous`.
+	 */
+	private static function scopeOf(ExportRequest $request): ExportScope {
+		return new ExportScope(register: $request->register?->getId(), schema: $request->schema?->getId(), actorId: self::ACTOR);
+	}//end scopeOf()
+
+	/**
+	 * The refusal of a format that is not open to anonymous readers.
+	 *
+	 * @return ExportRefusedException The refusal, naming the open formats.
+	 */
+	private static function formatRefusal(): ExportRefusedException {
+		return new ExportRefusedException(
+			rule: 'format-not-open',
+			reason: 'Without an account an export is available as ' . implode(', ', self::FORMATS) . '.',
+			statusCode: 406,
+			context: ['formats' => self::FORMATS]
+		);
+	}//end formatRefusal()
 
 	/**
 	 * Why an anonymous export may not run, or null when it may.
@@ -140,12 +170,7 @@ class PublicExportService {
 			return $refused;
 		}
 
-		return new ExportRefusedException(
-			rule: 'format-not-open',
-			reason: 'Without an account an export is available as ' . implode(', ', self::FORMATS) . '.',
-			statusCode: 406,
-			context: ['formats' => self::FORMATS]
-		);
+		return self::formatRefusal();
 	}//end refusal()
 
 	/**
@@ -157,13 +182,9 @@ class PublicExportService {
 	 * @return void
 	 */
 	private function recordRefusal(ExportRequest $request, ExportRefusedException $refused): void {
-		$this->audit->recordRefused(
-			profile: 'ad-hoc',
-			rule: $refused->getRule(),
-			reason: $refused->getMessage(),
-			register: $request->register?->getId(),
-			schema: $request->schema?->getId(),
-			actorId: self::ACTOR
+		$this->audit->recordRefusal(
+			refusal: new ExportRefusal(profile: 'ad-hoc', rule: $refused->getRule(), reason: $refused->getMessage()),
+			scope: self::scopeOf(request: $request)
 		);
 	}//end recordRefusal()
 

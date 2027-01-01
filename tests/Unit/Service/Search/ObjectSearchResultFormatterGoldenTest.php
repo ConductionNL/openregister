@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Search;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\DeepLinkRegistryService;
@@ -31,18 +33,24 @@ use OCA\OpenRegister\Service\Reference\ObjectPreviewSources;
 use OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Golden outcomes of ObjectSearchResultFormatter::format().
- *
- * @covers \OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter
- * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter
- * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewSources
- * @uses \OCA\OpenRegister\Service\Search\ObjectSearchHit
  */
+#[CoversClass(\OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\ObjectSearchHit::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\DeepLinkRegistration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitExcerpt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLinks::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLanguage::class)]
 class ObjectSearchResultFormatterGoldenTest extends TestCase {
 
 	/**
@@ -84,7 +92,7 @@ class ObjectSearchResultFormatterGoldenTest extends TestCase {
 			$urlGenerator,
 			$l10n,
 			new ObjectPreviewSources(
-				objectService: $this->createMock(ObjectService::class),
+				container: new OneServiceContainer(ObjectOperationsInterface::class, $this->createMock(ObjectService::class)),
 				deepLinkRegistry: $this->deepLinkRegistry,
 				schemaMapper: $this->schemaMapper,
 				registerMapper: $this->createMock(RegisterMapper::class)
@@ -92,7 +100,7 @@ class ObjectSearchResultFormatterGoldenTest extends TestCase {
 			$this->createMock(LoggerInterface::class)
 		);
 
-		return new ObjectSearchResultFormatter($urlGenerator, $this->deepLinkRegistry, $preview);
+		return new ObjectSearchResultFormatter(new \OCA\OpenRegister\Service\Search\SearchHitLinks($urlGenerator, $this->deepLinkRegistry, new \OCA\OpenRegister\Service\Search\SearchHitExcerpt()), $preview);
 	}//end formatter()
 
 	/**
@@ -113,7 +121,7 @@ class ObjectSearchResultFormatterGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testExcerptWindowIsExactAndCaseInsensitive(): void {
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn('Dossiq');
+		$this->deepLinkRegistry->method('resolve')->willReturn(new \OCA\OpenRegister\Dto\DeepLinkRegistration(appId: 'dossiq', registerSlug: 'r', schemaSlug: 's', urlTemplate: '', displayName: 'Dossiq'));
 		$value = str_repeat('a', 70) . 'JaNsEn' . str_repeat('b', 70);
 
 		$entry = $this->formatter()->format(['notes' => $value, 'id' => 'u1'], 'jansen')->jsonSerialize();
@@ -152,7 +160,7 @@ class ObjectSearchResultFormatterGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testNullTermUsesSummaryAndBareOwnerOtherwise(): void {
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn('');
+		$this->deepLinkRegistry->method('resolve')->willReturn(new \OCA\OpenRegister\Dto\DeepLinkRegistration(appId: '', registerSlug: 'r', schemaSlug: 's', urlTemplate: '', displayName: ''));
 		$formatter = $this->formatter();
 
 		$this->assertSame('Open Register — Sum', $formatter->format(['summary' => 'Sum', 'x' => 'Sum'], null)->jsonSerialize()['subline']);
@@ -170,11 +178,11 @@ class ObjectSearchResultFormatterGoldenTest extends TestCase {
 			->with(7, 9, ['title' => 'T', 'id' => 'u7', 'register' => 7, 'schema' => 9, 'uuid' => 'u7'])
 			->willReturn('/apps/x/{missing}');
 		$this->deepLinkRegistry->expects($this->once())->method('resolveIcon')->with(7, 9)->willReturn('icon-x');
-		$this->deepLinkRegistry->method('resolveDisplayName')->with(7, 9)->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->with(7, 9)->willReturn(null);
 
 		$entry = $this->formatter()->format(['title' => 'T', 'id' => 'u7', 'register' => '7', 'schema' => '9'], null)->jsonSerialize();
 
-		$this->assertSame('/route/openregister.objects.show', $entry['resourceUrl']);
+		$this->assertSame('/route/openregister.ui.objectDetail', $entry['resourceUrl']);
 		$this->assertSame([['register' => 7, 'schema' => 9, 'id' => 'u7']], $this->routeCalls);
 		$this->assertSame('icon-x', $entry['icon']);
 		$this->assertFalse($entry['rounded']);
@@ -189,7 +197,7 @@ class ObjectSearchResultFormatterGoldenTest extends TestCase {
 	public function testClaimedPairIsRoundedAndKeepsItsDeepLink(): void {
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn('/apps/x/u1');
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn('App');
+		$this->deepLinkRegistry->method('resolve')->willReturn(new \OCA\OpenRegister\Dto\DeepLinkRegistration(appId: 'app', registerSlug: 'r', schemaSlug: 's', urlTemplate: '', displayName: 'App'));
 
 		$entry = $this->formatter()->format(['@self' => ['id' => 'u1', 'name' => 'Nm']], null)->jsonSerialize();
 
@@ -209,7 +217,7 @@ class ObjectSearchResultFormatterGoldenTest extends TestCase {
 	public function testTitleFallsBackFromTitleToNameToUuidToUnknown(): void {
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 		$formatter = $this->formatter();
 
 		$titles = [
@@ -222,4 +230,33 @@ class ObjectSearchResultFormatterGoldenTest extends TestCase {
 
 		$this->assertSame(['T', 'Nm', 'u1', 'u1', 'Unknown Object'], $titles);
 	}//end testTitleFallsBackFromTitleToNameToUuidToUnknown()
+
+	/**
+	 * A row carrying `@self.snippet` shows that passage as plain text, not the
+	 * excerpt of the first own value that holds the term (search-dutch-language-quality).
+	 *
+	 * @return void
+	 */
+	public function testTheSnippetIsTheSublineAsPlainText(): void {
+		$row = [
+			'bsn'         => 'term in a write-only value',
+			'toelichting' => 'A & B: the term',
+			'@self'       => ['snippet' => ['source' => 'property', 'property' => 'toelichting', 'text' => 'A &amp; B: the <mark>term</mark>']],
+		];
+
+		$entry = $this->formatter()->format($row, 'term')->jsonSerialize();
+
+		$this->assertSame('Open Register — A & B: the term', $entry['subline']);
+	}//end testTheSnippetIsTheSublineAsPlainText()
+
+	/**
+	 * Without a snippet the excerpt is as before.
+	 *
+	 * @return void
+	 */
+	public function testWithoutASnippetTheExcerptIsKept(): void {
+		$entry = $this->formatter()->format(['notes' => 'xx term'], 'term')->jsonSerialize();
+
+		$this->assertSame('Open Register — xx term', $entry['subline']);
+	}//end testWithoutASnippetTheExcerptIsKept()
 }//end class

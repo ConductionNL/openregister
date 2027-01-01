@@ -26,6 +26,8 @@ use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyHandler;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectFileProperties;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectFileWrite;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectUpdateRun;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -33,16 +35,16 @@ use RuntimeException;
 
 /**
  * The create path, the update path and the image reset.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\ObjectFileProperties
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectFileWrite
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectUpdateRun
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectFileProperties::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectFileWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectUpdateRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ObjectFilePropertiesStoreTest extends TestCase {
 
 	/**
@@ -124,6 +126,7 @@ class ObjectFilePropertiesStoreTest extends TestCase {
 		$saved = new ObjectEntity();
 		$write = $this->write(data: ['photo' => 'data:image/png;base64,AA', 'name' => 'Ann']);
 		$entity = $write->entity;
+		$entity->setObject(['photo' => 'data:image/png;base64,AA', 'name' => 'Ann']);
 		$this->objects->expects($this->once())->method('update')->with($this->identicalTo($entity), null, $this->identicalTo($this->schema))->willReturn($saved);
 
 		$this->assertSame($saved, $this->properties()->storeForCreate($write));
@@ -131,6 +134,26 @@ class ObjectFilePropertiesStoreTest extends TestCase {
 		$this->assertNull($entity->getImage());
 		$this->assertSame($saved, $write->entity, 'the write carries the saved entity onward');
 	}//end testCreateWritesTheFileIdsBack()
+
+	/**
+	 * What the creating listeners filled in survives the file write-back (#4598).
+	 *
+	 * A lifecycle's initial state is filled on the saved object, not in the request
+	 * data; writing the request data back used to null it, and the update then
+	 * failed with lifecycle-invalid-value.
+	 *
+	 * @return void
+	 */
+	public function testCreateKeepsWhatTheCreatingListenersFilledIn(): void {
+		$write = $this->write(data: ['photo' => null, 'name' => 'Ann']);
+		$entity = $write->entity;
+		$entity->setObject(['photo' => null, 'name' => 'Ann', 'status' => 'Draft']);
+		$this->objects->method('update')->willReturnArgument(0);
+
+		$this->properties()->storeForCreate($write);
+
+		$this->assertSame(['photo' => 42, 'name' => 'Ann', 'status' => 'Draft'], array_intersect_key($entity->getObject(), ['photo' => 1, 'name' => 1, 'status' => 1]));
+	}//end testCreateKeepsWhatTheCreatingListenersFilledIn()
 
 	/**
 	 * Without file properties nothing is written and the entity comes back as it was.
@@ -215,4 +238,50 @@ class ObjectFilePropertiesStoreTest extends TestCase {
 		$this->properties()->clearImage($object, $this->schema);
 		$this->assertNull($object->getImage());
 	}//end testTheImageIsClearedOnlyForAFileImageField()
+
+	/**
+	 * A file property the handler leaves as the saved object holds it (an empty list) writes the object no second time.
+	 *
+	 * @return void
+	 */
+	public function testAFilePropertyThatHoldsNoFileWritesNothingMore(): void {
+		$files = $this->createMock(FilePropertyHandler::class);
+		$files->method('isFileInSchema')->willReturnCallback(fn (?Schema $schema, ?string $name): bool => $name === 'photo');
+		$files->method('handleFileProperty')->willReturnCallback(static function (ObjectFileWrite $write, string $name): void {
+		});
+		$this->files = $files;
+		$this->schema->setConfiguration([]);
+		$this->objects->expects($this->never())->method('update');
+
+		$write = $this->write(data: ['photo' => [], 'name' => 'Ann']);
+		$write->entity->setObject(['photo' => [], 'name' => 'Ann']);
+		$this->assertSame($write->entity, $this->properties()->storeForCreate($write));
+
+		$updated = new ObjectEntity();
+		$updated->setObject(['photo' => [], 'name' => 'Ann']);
+		$run = new ObjectUpdateRun();
+		$run->schema = $this->schema;
+		$run->data = ['photo' => [], 'name' => 'Ann'];
+		$this->assertSame($updated, $this->properties()->storeForUpdate($run, $updated));
+	}//end testAFilePropertyThatHoldsNoFileWritesNothingMore()
+
+	/**
+	 * Values in step still write the object again when its image has to be cleared for a file image field.
+	 *
+	 * @return void
+	 */
+	public function testAnImageToClearStillWritesTheObject(): void {
+		$files = $this->createMock(FilePropertyHandler::class);
+		$files->method('isFileInSchema')->willReturnCallback(fn (?Schema $schema, ?string $name): bool => $name === 'photo');
+		$files->method('handleFileProperty')->willReturnCallback(static function (ObjectFileWrite $write, string $name): void {
+		});
+		$this->files = $files;
+		$this->objects->expects($this->once())->method('update')->willReturnArgument(0);
+
+		$write = $this->write(data: ['photo' => 7]);
+		$write->entity->setObject(['photo' => 7]);
+		$this->properties()->storeForCreate($write);
+
+		$this->assertNull($write->entity->getImage());
+	}//end testAnImageToClearStillWritesTheObject()
 }//end class

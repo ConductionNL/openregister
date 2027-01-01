@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
  */
 
 declare(strict_types=1);
@@ -18,22 +18,24 @@ use OCA\OpenRegister\Exception\FormSubmitRefusedException;
 use OCA\OpenRegister\Service\Form\FormDefinitionResolver;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Published forms resolve; unknown, unpublished and destination-less ones answer the same 404.
- *
- * @covers \OCA\OpenRegister\Service\Form\FormDefinitionResolver
- * @uses \OCA\OpenRegister\Exception\FormSubmitRefusedException
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  */
+#[CoversClass(\OCA\OpenRegister\Service\Form\FormDefinitionResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FormSubmitRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FormDefinitionResolverTest extends TestCase {
 
 	/**
@@ -108,4 +110,24 @@ class FormDefinitionResolverTest extends TestCase {
 
 		$this->assertCount(1, array_unique(array_map('serialize', $messages)));
 	}//end testEverythingElseIsTheSame404()
+
+	/**
+	 * `access: anonymous` opens a form to visitors; any other `access` closes it, whatever the audience says.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/form-and-journey-registry/spec.md
+	 */
+	public function testAccessDecidesTheAudience(): void {
+		$destination = ['register' => 'meldingen', 'schema' => 'melding'];
+
+		$open = $this->resolver(body: ['status' => 'published', 'access' => 'anonymous', 'audience' => 'authenticated', 'destination' => $destination]);
+		$this->assertSame('public', $open->resolve(formId: 'form-1')['audience']);
+
+		$closed = $this->resolver(body: ['status' => 'published', 'access' => 'authenticated', 'audience' => 'public', 'destination' => $destination]);
+		$this->assertSame('authenticated', $closed->resolve(formId: 'form-1')['audience']);
+
+		$empty = $this->resolver(body: ['status' => 'published', 'access' => '', 'destination' => $destination]);
+		$this->assertSame('authenticated', $empty->resolve(formId: 'form-1')['audience']);
+	}//end testAccessDecidesTheAudience()
 }//end class

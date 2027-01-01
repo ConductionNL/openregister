@@ -22,11 +22,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Decision;
 
 use OCA\OpenRegister\Db\Decision;
-use OCA\OpenRegister\Db\DecisionMetadataEdit;
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Exception\DecisionConflictException;
-use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
 use OCA\OpenRegister\Service\Decision\DecisionOwnedException;
 use OCA\OpenRegister\Service\Decision\DecisionOwnership;
 use OCA\OpenRegister\Service\Decision\DecisionQuestion;
@@ -37,27 +36,27 @@ use OCA\OpenRegister\Service\Decision\ReviewPolicy;
 use OCA\OpenRegister\Service\Decision\ReviewPolicyResolver;
 use OCP\IDBConnection;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Decision\RelationDecisionService
- * @uses   \OCA\OpenRegister\Service\Decision\RelationDecisionStores
- * @uses   \OCA\OpenRegister\Service\Decision\DecisionOwnedException
- * @uses   \OCA\OpenRegister\Service\Decision\ReviewPolicy
- * @uses   \OCA\OpenRegister\Exception\CustomValidationException
- * @uses   \OCA\OpenRegister\Db\Decision
- * @uses   \OCA\OpenRegister\Db\EntityRelation
- * @uses \OCA\OpenRegister\Db\DecisionMetadataEdit
- * @uses \OCA\OpenRegister\Service\Decision\DecisionQuestion
- * @uses \OCA\OpenRegister\Service\Decision\DecisionRun
- * @uses \OCA\OpenRegister\Service\Decision\GivenDecision
- */
+#[CoversClass(\OCA\OpenRegister\Service\Decision\RelationDecisionService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\RelationDecisionStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\DecisionOwnedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\ReviewPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\CustomValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Decision::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\DecisionQuestion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\DecisionRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\GivenDecision::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\DecisionConflictException::class)]
 class RelationDecisionServiceBehaviourTest extends TestCase
 {
-    /** @var EntityRelationMapperInterface&MockObject */
-    private EntityRelationMapperInterface $relations;
+    /** @var EntityMentionDecisionsInterface&MockObject */
+    private EntityMentionDecisionsInterface $relations;
 
     /** @var DecisionService&MockObject */
     private DecisionService $decisions;
@@ -80,9 +79,12 @@ class RelationDecisionServiceBehaviourTest extends TestCase
     /** @var list<array{0: string, 1: ?string, 2: bool}> */
     private array $links = [];
 
+    /** @var list<array{0: array<string, mixed>, 1: ?string}> The audited metadata writes: fields and actor. */
+    private array $metadataWrites = [];
+
     protected function setUp(): void
     {
-        $this->relations = $this->createMock(EntityRelationMapperInterface::class);
+        $this->relations = $this->createMock(EntityMentionDecisionsInterface::class);
         $this->decisions = $this->createMock(DecisionService::class);
         $this->db        = $this->createMock(IDBConnection::class);
         $this->ownership = $this->createMock(DecisionOwnership::class);
@@ -100,8 +102,8 @@ class RelationDecisionServiceBehaviourTest extends TestCase
             ['policy' => ReviewPolicy::fromDeclaration(declaration: ['ownership' => 'decider']), 'subject' => ['subjectId' => '5']]
         );
         $this->relations->method('updateDecisionMetadata')->willReturnCallback(
-            static function (DecisionMetadataEdit $edit): EntityRelation {
-                [$relation, $fields] = [$edit->relation, $edit->fields];
+            function (EntityRelation $relation, array $fields, ?IUser $actor = null): EntityRelation {
+                $this->metadataWrites[] = [$fields, $actor?->getUID()];
                 if (array_key_exists('bases', $fields) === true) {
                     $relation->setBases($fields['bases']);
                 }
@@ -230,6 +232,44 @@ class RelationDecisionServiceBehaviourTest extends TestCase
         $this->assertNull($this->recorded[0]->getNote());
         $this->assertSame('sup', $this->recorded[0]->getDecidedBy());
     }//end testASupervisorChangingTheVerdictDoesNotInheritTheDecidersNote()
+
+    /**
+     * The coordinator (a supervisor) changes a decision someone else took: a new decision in the
+     * coordinator's name supersedes the first, and the change goes through the audited metadata write
+     * (which writes the relation's audit row: EntityRelationMapperUpdateDecisionMetadataTest::testFlippingSkipEmitsAuditEntry).
+     *
+     * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-a-reviewers-decision-is-changed-only-by-that-reviewer-or-a-supervisor-req-rod-001
+     */
+    public function testACoordinatorChangingTheDecisionSupersedesItInTheirNameThroughTheAuditedWrite(): void
+    {
+        $first = $this->current('j.devries', 'redact: 5.1.2e');
+        $first->setVerdict('redact');
+        $this->decisions->method('find')->with('cur-1')->willReturn($first);
+        $this->ownership->method('refusal')->willReturn(null);
+        $this->linkSucceeds();
+
+        $result = $this->service()->decide(
+            $this->relation('cur-1', ['5.1.2e']),
+            ['skipAnonymization' => true],
+            $this->actor('coordinator')
+        );
+
+        $this->assertSame([[['skipAnonymization' => true], 'coordinator']], $this->metadataWrites);
+        $this->assertCount(1, $this->recorded);
+        $decision = $this->recorded[0];
+        $this->assertSame(
+            ['release', 'coordinator', 'cur-1'],
+            [$decision->getVerdict(), $decision->getDecidedBy(), $decision->getSupersedes()]
+        );
+        $this->assertSame([['new-1', 'cur-1', true]], $this->links);
+        $this->assertSame(['beginTransaction', 'commit'], $this->tx);
+        $this->assertSame('new-1', $result['relation']->getDecisionUuid());
+        // The first decision is left as it was: superseded, not overwritten.
+        $this->assertSame(
+            ['cur-1', 'redact', 'j.devries', 'redact: 5.1.2e'],
+            [$first->getUuid(), $first->getVerdict(), $first->getDecidedBy(), $first->getNote()]
+        );
+    }//end testACoordinatorChangingTheDecisionSupersedesItInTheirNameThroughTheAuditedWrite()
 
     public function testAnUnchangedVerdictWithTheSameNoteRecordsNothing(): void
     {

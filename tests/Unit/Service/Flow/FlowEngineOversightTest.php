@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Flow;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\FlowDefinitionBuilder;
 use OCA\OpenRegister\Service\Flow\FlowEngine;
@@ -16,6 +16,9 @@ use OCA\OpenRegister\Service\Flow\FlowRunStart;
 use OCA\OpenRegister\Service\Flow\IFlowOversightCheck;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Workflow\MarkingStore\MethodMarkingStore;
+
+// FlowSubject and RecordingDispatcher live beside FlowEngineTest; load them so this file also runs on its own.
+require_once __DIR__ . '/FlowEngineTest.php';
 
 /**
  * The pre-hop oversight gate, at the engine level.
@@ -82,6 +85,31 @@ class FlowEngineOversightTest extends TestCase {
 		$this->assertSame('stopped', $result['log'][0]['status']);
 		$this->assertSame('test.kill', $result['log'][0]['checkId'], 'the run must name what stopped it');
 	}//end testAVetoStopsTheRunRatherThanSkippingTheHop()
+
+	/**
+	 * Thrown mid-walk: the hop already taken keeps its result, the next one does not run and the stop names the check.
+	 *
+	 * @return void
+	 */
+	public function testAKillSwitchThrownMidWalkStopsTheNextHopAndKeepsTheFirst(): void {
+		$check = $this->createMock(IFlowOversightCheck::class);
+		$check->method('getId')->willReturn('test.kill');
+		$check->method('veto')->willReturnOnConsecutiveCalls(null, 'The kill switch is set.');
+		$registry = new FlowOversightRegistry(new \Psr\Log\NullLogger());
+		$registry->register($check);
+
+		$result = $this->runGated($registry);
+
+		$this->assertSame(FlowEngine::STATUS_STOPPED, $result['status']);
+		$this->assertCount(2, $result['log']);
+		$this->assertSame('first', $result['log'][0]['transition']);
+		$this->assertSame('completed', $result['log'][0]['status'], 'the completed hop keeps its result');
+		$this->assertSame([['ranBy' => 'first']], $result['log'][0]['produced']);
+		$this->assertSame('second', $result['log'][1]['transition']);
+		$this->assertArrayNotHasKey('produced', $result['log'][1], 'the vetoed hop does not execute');
+		$this->assertSame('stopped', $result['log'][1]['status']);
+		$this->assertSame('test.kill', $result['log'][1]['checkId']);
+	}//end testAKillSwitchThrownMidWalkStopsTheNextHopAndKeepsTheFirst()
 
 	/**
 	 * Positive control: the same flow, same shape, with a consenting check runs

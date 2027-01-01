@@ -24,13 +24,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Gdpr\Seam;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Gdpr\Seam\SeamStatusSet;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins which statuses a seam result accepts and the refusal for the rest.
- *
- * @covers \OCA\OpenRegister\Service\Gdpr\Seam\SeamStatusSet
  */
+#[CoversClass(\OCA\OpenRegister\Service\Gdpr\Seam\SeamStatusSet::class)]
 final class SeamStatusSetTest extends TestCase {
 
 	/**
@@ -43,7 +43,7 @@ final class SeamStatusSetTest extends TestCase {
 
 		$set->assert(status: 'held');
 
-		$this->assertSame(expected: ['done', 'held'], actual: $set->allowed);
+		$this->assertSame(['done', 'held'], $set->allowed);
 	}//end testAnAllowedStatusPasses()
 
 	/**
@@ -54,8 +54,8 @@ final class SeamStatusSetTest extends TestCase {
 	public function testAnotherStatusIsRefused(): void {
 		$set = new SeamStatusSet(resultName: 'Erasure', allowed: ['done', 'held']);
 
-		$this->expectException(exception: InvalidArgumentException::class);
-		$this->expectExceptionMessage(message: 'Erasure status "Done" is invalid; expected one of: done, held');
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Erasure status "Done" is invalid; expected one of: done, held');
 
 		$set->assert(status: 'Done');
 	}//end testAnotherStatusIsRefused()

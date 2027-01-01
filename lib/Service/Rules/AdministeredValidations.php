@@ -36,7 +36,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -46,14 +46,14 @@ namespace OCA\OpenRegister\Service\Rules;
 /**
  * Evaluates the validations a schema declares, in the administrator's words.
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 class AdministeredValidations {
 
 	/**
 	 * The schema annotation validations are declared under.
 	 *
-	 * 🔴 IT MUST BE IN `Schema::ANNOTATION_VOCABULARY`. Absent from that list,
+	 * 🔴 IT MUST BE IN `AnnotationVocabulary::keys()`. Absent from that list,
 	 * `setConfiguration()` DROPS it, and a schema whose author had just added a
 	 * mandatory check would read a 200 and then watch every violating object
 	 * save happily. That is the silent no-op the vocabulary list exists to
@@ -92,12 +92,30 @@ class AdministeredValidations {
 	public const FALLBACK_LANGUAGE = 'nl';
 
 	/**
+	 * The writes a validation runs on: every save, creates included (the default).
+	 *
+	 * @var string
+	 */
+	public const ON_SAVE = 'save';
+
+	/**
+	 * The writes a validation runs on: only updates, which have a value before the write.
+	 *
+	 * @var string
+	 */
+	public const ON_UPDATE = 'update';
+
+	/**
 	 * Constructor.
 	 *
-	 * @param NamedConditionEvaluator $evaluator The evaluator, so a validation can use a named condition.
+	 * Without an evaluator only the declaration checks work (the schema save
+	 * path, which reads declarations and evaluates nothing). Evaluating
+	 * without one refuses every validation, never passes it.
+	 *
+	 * @param NamedConditionEvaluator|null $evaluator The evaluator, so a validation can use a named condition.
 	 */
 	public function __construct(
-		private readonly NamedConditionEvaluator $evaluator,
+		private readonly ?NamedConditionEvaluator $evaluator = null,
 	) {
 	}//end __construct()
 
@@ -108,7 +126,7 @@ class AdministeredValidations {
 	 *
 	 * @return array<string, array<string, mixed>> The validations.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function declarationsFrom(?array $annotation): array {
 		$declarations = [];
@@ -129,19 +147,79 @@ class AdministeredValidations {
 	 *
 	 * @return string|null The reason, naming the validation.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	public function refusalFor(?array $annotation, array $declaredProperties = []): ?string {
+	public function refusalFor(array|null $annotation, array $declaredProperties = []): string|null {
 		foreach ($this->declarationsFrom(annotation: $annotation) as $name => $declaration) {
 			$reason = ($this->severityRefusal(declaration: $declaration) ?? $this->contentRefusal(declaration: $declaration))
 				?? $this->propertyRefusal(declaration: $declaration, declaredProperties: $declaredProperties);
 			if ($reason !== null) {
 				return sprintf('validation "%s" %s', $name, $reason);
 			}
+
+			$reason = $this->triggerRefusal(name: $name, declaration: $declaration);
+			if ($reason !== null) {
+				return $reason;
+			}
 		}
 
 		return null;
 	}//end refusalFor()
+
+	/**
+	 * Why a validation may not run on the writes it is attached to, or null.
+	 *
+	 * A validation runs on every save unless it declares `"on": "update"`. One
+	 * that reads the value before the write must declare `requiresPrior`, and
+	 * then may only run on updates: a create has no before, and the check would
+	 * silently never match (REQ-RCT-002, task 2.2b). The refusal names it.
+	 *
+	 * @param string               $name        The validation's name.
+	 * @param array<string, mixed> $declaration The validation.
+	 *
+	 * @return string|null The reason, naming the validation.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	private function triggerRefusal(string $name, array $declaration): ?string {
+		$trigger = ($declaration['on'] ?? self::ON_SAVE);
+		if (in_array($trigger, [self::ON_SAVE, self::ON_UPDATE], true) === false) {
+			return sprintf('validation "%s" declares "on": use "%s" or "%s"', $name, self::ON_SAVE, self::ON_UPDATE);
+		}
+
+		return (new TransitionDocument())->refusalFor(
+			attachment: new RuleAttachment(ruleName: $name, declaration: $declaration, trigger: self::triggerOf(declaration: $declaration)),
+			node: ($declaration['condition'] ?? null)
+		);
+	}//end triggerRefusal()
+
+	/**
+	 * The trigger a validation is attached to, as {@see TransitionDocument} reads it.
+	 *
+	 * @param array<string, mixed> $declaration The validation.
+	 *
+	 * @return string `update` for an update-only validation, else `create`: one that runs on every save runs on creates.
+	 */
+	private static function triggerOf(array $declaration): string {
+		if (($declaration['on'] ?? self::ON_SAVE) === self::ON_UPDATE) {
+			return self::ON_UPDATE;
+		}
+
+		return 'create';
+	}//end triggerOf()
+
+	/**
+	 * Whether a validation sits out this write: an update-only one on a create.
+	 *
+	 * @param array<string, mixed> $declaration The validation.
+	 * @param array<string, mixed> $document    The document; a create carries no `$before`.
+	 *
+	 * @return bool True when it does not run.
+	 */
+	private static function sitsOut(array $declaration, array $document): bool {
+		return self::triggerOf(declaration: $declaration) === self::ON_UPDATE
+			&& array_key_exists(TransitionDocument::BEFORE, $document) === false;
+	}//end sitsOut()
 
 	/**
 	 * Why a validation's condition or severity is refused, after its name.
@@ -224,11 +302,15 @@ class AdministeredValidations {
 	 *
 	 * @return array{refusals: array<int, array<string, mixed>>, warnings: array<int, array<string, mixed>>} The outcome.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function evaluate(?array $annotation, ValidationInput $input): array {
 		$outcome = ['refusals' => [], 'warnings' => []];
 		foreach ($this->declarationsFrom(annotation: $annotation) as $name => $declaration) {
+			if (self::sitsOut(declaration: $declaration, document: $input->document) === true) {
+				continue;
+			}
+
 			$entry = $this->entryFor(declaration: $declaration, input: $input);
 			if ($entry === null) {
 				continue;
@@ -250,11 +332,7 @@ class AdministeredValidations {
 	 */
 	private function entryFor(array $declaration, ValidationInput $input): ?array {
 		try {
-			$node     = ($declaration['condition'] ?? null);
-			$violated = $this->evaluator->holds(
-				node: $node,
-				evaluation: new ConditionEvaluation(document: $input->document, library: $input->library, depth: 0)
-			);
+			$violated = $this->violated(declaration: $declaration, input: $input);
 		} catch (ConditionRefusedException $refused) {
 			return $this->unevaluableEntry(declaration: $declaration, refused: $refused);
 		}
@@ -265,6 +343,30 @@ class AdministeredValidations {
 
 		return $this->violationEntry(declaration: $declaration, language: $input->language);
 	}//end entryFor()
+
+	/**
+	 * Whether the validation's condition holds, which means the check failed.
+	 *
+	 * @param array<string, mixed> $declaration The validation.
+	 * @param ValidationInput      $input       What the evaluation reads.
+	 *
+	 * @return bool True when the condition holds.
+	 *
+	 * @throws ConditionRefusedException When there is no evaluator, or the condition cannot be evaluated.
+	 */
+	private function violated(array $declaration, ValidationInput $input): bool {
+		if ($this->evaluator === null) {
+			throw new ConditionRefusedException(conditionName: 'validation', why: 'no condition evaluator is available');
+		}
+
+		$evaluation = new ConditionEvaluation(
+			document: $input->document,
+			library: $input->library,
+			depth: 0,
+			organisation: $input->organisation
+		);
+		return $this->evaluator->holds(node: ($declaration['condition'] ?? null), evaluation: $evaluation);
+	}//end violated()
 
 	/**
 	 * The entry for a validation whose condition holds: the check failed.
@@ -332,7 +434,7 @@ class AdministeredValidations {
 	 *
 	 * @return string The message, verbatim.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function messageIn(array $declaration, string $language): string {
 		$messages = $this->messagesOf(declaration: $declaration);

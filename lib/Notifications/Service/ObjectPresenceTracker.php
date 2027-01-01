@@ -25,7 +25,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectPresenceInterface;
 /**
  * Turns the object API's presence questions into heartbeats and lookups on the register.
  *
- * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+ * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
  */
 final class ObjectPresenceTracker implements ObjectPresenceInterface {
 
@@ -47,8 +47,9 @@ final class ObjectPresenceTracker implements ObjectPresenceInterface {
 	 *
 	 * @return bool True when this beat was an arrival.
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
+	#[\Override]
 	public function beat(string $userId, string $objectUuid): bool {
 		$beat = $this->presence->heartbeat(beat: new PresenceBeat(userId: $userId, objectUuid: $objectUuid, now: new DateTimeImmutable()));
 		return $beat['arrived'] === true;
@@ -62,8 +63,9 @@ final class ObjectPresenceTracker implements ObjectPresenceInterface {
 	 *
 	 * @return bool True when they were present and are now not.
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
+	#[\Override]
 	public function depart(string $userId, string $objectUuid): bool {
 		return $this->presence->depart(userId: $userId, objectUuid: $objectUuid);
 	}//end depart()
@@ -76,8 +78,9 @@ final class ObjectPresenceTracker implements ObjectPresenceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The readers, oldest arrival first.
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
+	#[\Override]
 	public function present(string $objectUuid, string $exceptUser = ''): array {
 		return $this->presence->present(lookup: new PresenceLookup(objectUuid: $objectUuid, exceptUser: $exceptUser));
 	}//end present()

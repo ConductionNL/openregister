@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/calendar-change-recomputes-timers/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Flow\Timer;
 /**
  * Re-projects the timers a changed calendar governs, once per calendar version.
  *
- * @spec openspec/changes/calendar-change-recomputes-timers/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 interface CalendarRecomputeInterface {
 

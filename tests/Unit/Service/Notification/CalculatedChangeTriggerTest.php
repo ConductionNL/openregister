@@ -19,7 +19,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Notification;
+namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -34,6 +34,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\MessageRendering;
 use OCA\OpenRegister\Notifications\Service\Notification\DispatchThrottle;
 use OCA\OpenRegister\Notifications\Service\Notification\DeliveryHold;
 use OCA\OpenRegister\Notifications\Service\Notification\NcNotificationSender;
+use OCA\OpenRegister\Notifications\Service\Notification\NcWebPushQueue;
 use OCA\OpenRegister\Notifications\Service\Notification\EmailSender;
 use OCA\OpenRegister\Notifications\Service\Notification\TalkSender;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver;
@@ -328,7 +329,7 @@ class CalculatedChangeTriggerTest extends TestCase {
 				ncSender: new NcNotificationSender(
 					notificationManager: $this->notificationManager,
 					logger: $this->logger,
-					userManager: $this->userManager
+					webPush: new NcWebPushQueue(userManager: $this->userManager)
 				),
 				emailSender: new EmailSender(
 					userManager: $this->userManager,

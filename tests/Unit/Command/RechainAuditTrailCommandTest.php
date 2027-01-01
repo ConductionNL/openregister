@@ -27,7 +27,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Command;
+namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use OCA\OpenRegister\Command\RechainAuditTrailCommand;
 use OCA\OpenRegister\Service\AuditHashService;
@@ -153,6 +153,28 @@ class RechainAuditTrailCommandTest extends TestCase {
 		$this->assertStringContainsString('Aborted', $this->tester->getDisplay());
 
 	}//end testAnsweringNoRechainsNothing()
+
+	/**
+	 * Answering yes at the prompt lets the repair run, without --force.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/audit-hash-chain/spec.md
+	 * @spec openspec/changes/unit-test-coverage/tasks.md
+	 */
+	public function testAnsweringYesRechains(): void {
+		$this->hashes->method('verifyChain')
+			->willReturnOnConsecutiveCalls($this->verification(false), $this->verification(true));
+		$this->hashes->method('countUnsealed')->willReturn(0);
+		$this->hashes->expects($this->once())->method('rechainAll')
+			->willReturn(['rechained' => 5, 'tombstonesPreserved' => 0]);
+
+		$this->tester->setInputs(['yes']);
+
+		$this->assertSame(Command::SUCCESS, $this->tester->execute([]));
+		$this->assertStringNotContainsString('Aborted', $this->tester->getDisplay());
+
+	}//end testAnsweringYesRechains()
 
 	/**
 	 * --force skips the prompt and repairs, reporting success once valid.

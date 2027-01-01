@@ -29,11 +29,11 @@ namespace OCA\OpenRegister\Mcp\BuiltIn;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Controller\Support\RegisterAccessAudit;
-use OCA\OpenRegister\Controller\Support\RegisterUpdate;
+use OCA\OpenRegister\Kernel\Contracts\RegisterUpdate;
 use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Service\AuthorizationAuditService;
-use OCA\OpenRegister\Service\Rbac\DefinitionWriteRightsInterface;
-use OCA\OpenRegister\Service\RegisterServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DefinitionManageRightsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterAccessChangeLogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -58,47 +58,26 @@ class RegistersToolProvider extends AbstractBuiltInToolProvider {
 	/**
 	 * Constructor
 	 *
-	 * @param RegisterServiceInterface       $registerService Register service for CRUD operations
-	 * @param DefinitionWriteRightsInterface $rights          The rights of the signed-in user
-	 * @param AuthorizationAuditService      $audit           Logs authorization and role changes, as the register routes do
-	 * @param LoggerInterface                $logger          Notes an audit entry that could not be written
+	 * @param RegisterServiceInterface         $registerService Register service for CRUD operations
+	 * @param DefinitionManageRightsInterface  $rights          The rights of the signed-in user
+	 * @param RegisterAccessChangeLogInterface $audit           Logs authorization and role changes, as the register routes do
+	 * @param LoggerInterface                  $logger          Notes an audit entry that could not be written
 	 */
 	public function __construct(
 		private readonly RegisterServiceInterface $registerService,
-		private readonly DefinitionWriteRightsInterface $rights,
-		private readonly AuthorizationAuditService $audit,
+		private readonly DefinitionManageRightsInterface $rights,
+		private readonly RegisterAccessChangeLogInterface $audit,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
 	/**
-	 * The tool definitions.
+	 * The tool descriptors, in a JSON file beside this provider; the action and paging
+	 * properties there match CrudToolSchema.
 	 *
-	 * @var array<int, array<string, mixed>>
+	 * @var string
 	 */
-	protected const TOOLS = [
-		[
-			'id' => self::TOOL_ID,
-			'name' => 'registers',
-			'description' => 'Manage registers (data containers that group schemas and objects)',
-			'inputSchema' => [
-				'type' => 'object',
-				'properties' => [
-					...CrudToolSchema::ACTION,
-					'id' => [
-						'type' => 'integer',
-						'description' => 'Register ID (required for get, update, delete)',
-					],
-					'data' => [
-						'type' => 'object',
-						'description' => 'Register fields (for create and update)',
-					],
-					...CrudToolSchema::PAGING,
-				],
-				'required' => ['action'],
-			],
-		],
-	];
+	protected const TOOLS_FILE = __DIR__ . '/registers-mcp-tools.json';
 
 	/**
 	 * Invoke the registers tool.
@@ -109,7 +88,11 @@ class RegistersToolProvider extends AbstractBuiltInToolProvider {
 	 * @return array<string, mixed> JSON-encodable result
 	 *
 	 * @throws InvalidArgumentException If action is unknown or required params missing
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The tool-provider contract passes the tool id;
+	 *     this provider serves one tool.
 	 */
+	#[\Override]
 	public function invokeTool(string $toolId, array $arguments): array {
 		$action = $arguments['action'] ?? null;
 
@@ -215,7 +198,7 @@ class RegistersToolProvider extends AbstractBuiltInToolProvider {
 	 */
 	private function logAccessChanges(RegisterAccessAudit $audit, Register $register): void {
 		try {
-			$audit->log(service: $this->audit, after: $register);
+			$this->recordAccessChanges(audit: $audit, register: $register);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				message: '[RegistersToolProvider] Register access change not written to the audit trail',
@@ -223,6 +206,26 @@ class RegistersToolProvider extends AbstractBuiltInToolProvider {
 			);
 		}
 	}//end logAccessChanges()
+
+	/**
+	 * Record the authorization change and the role change of a register save, each when there is one.
+	 *
+	 * @param RegisterAccessAudit $audit The register's access before the save.
+	 * @param Register $register The register after the save.
+	 *
+	 * @return void
+	 */
+	private function recordAccessChanges(RegisterAccessAudit $audit, Register $register): void {
+		$change = $audit->authorizationChange(after: $register);
+		if ($change !== null) {
+			$this->audit->recordRegisterChange(change: $change);
+		}
+
+		$change = $audit->roleChange(after: $register);
+		if ($change !== null) {
+			$this->audit->recordRoleChange(change: $change);
+		}
+	}//end recordAccessChanges()
 
 	/**
 	 * The fields without internal parameters, those starting with '_', as the REST routes drop them.

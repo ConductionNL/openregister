@@ -25,9 +25,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use DateTime;
-use OCA\OpenRegister\Kernel\Contracts\Core\JobRunRecordingInterface;
-use OCA\OpenRegister\Service\Operations\JobRunStart;
-use OCA\OpenRegister\Service\Operations\JobRunContext;
+use OCA\OpenRegister\Kernel\Contracts\JobRunRecordingInterface;
+use OCA\OpenRegister\Kernel\Contracts\JobRunStart;
+use OCA\OpenRegister\Kernel\Contracts\JobRunContext;
 use OCA\OpenRegister\Service\Operations\JobScheduleServiceInterface;
 use OCP\BackgroundJob\TimedJob;
 
@@ -79,6 +79,7 @@ abstract class RecordedTimedJob extends TimedJob implements RecordsItsRuns {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md
 	 */
+	#[\Override]
 	final protected function run($argument): void {
 		if ($this->schedule->mayRun(jobClass: static::class, moment: new DateTime()) === false) {
 			// Disabled, or outside its window. Not a run, so not a row: a

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/calendar-change-recomputes-timers/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 
 declare(strict_types=1);
@@ -68,6 +68,7 @@ class Version1Date20260918235900 extends TargetedMigrationStep {
 	 *
 	 * @return ISchemaWrapper The schema, changed or not.
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
@@ -79,12 +80,24 @@ class Version1Date20260918235900 extends TargetedMigrationStep {
 			return $schema;
 		}
 
-		$table = $schema->getTable(self::TABLE);
+		$this->addCalendarIndex(table: $schema->getTable(self::TABLE), output: $output);
 
+		return $schema;
+	}//end changeTargetedSchema()
+
+	/**
+	 * Add the calendar index once both calendar columns exist, and say so when they do not.
+	 *
+	 * @param object  $table  The flow timers table (an ITable or a Doctrine Table).
+	 * @param IOutput $output Migration output.
+	 *
+	 * @return void
+	 */
+	private function addCalendarIndex(object $table, IOutput $output): void {
 		// Idempotent, like every other step here: a re-run on an instance that
 		// already has it must not fail the upgrade.
 		if ($table->hasIndex(self::INDEX) === true) {
-			return $schema;
+			return;
 		}
 
 		if ($table->hasColumn('calendar_slug') === false || $table->hasColumn('state') === false) {
@@ -92,7 +105,7 @@ class Version1Date20260918235900 extends TargetedMigrationStep {
 			// column here would otherwise throw during an upgrade on an
 			// instance that predates the calendar columns.
 			$output->info('openregister_flow_timers has no calendar columns yet; skipping the calendar index');
-			return $schema;
+			return;
 		}
 
 		// `calendar_slug` LEADS. It is the selective half: one calendar out of
@@ -100,7 +113,5 @@ class Version1Date20260918235900 extends TargetedMigrationStep {
 		// give an index that narrows almost nothing.
 		$table->addIndex(['calendar_slug', 'state'], self::INDEX);
 		$output->info('Added ' . self::INDEX . ' to ' . self::TABLE);
-
-		return $schema;
-	}//end changeTargetedSchema()
+	}//end addCalendarIndex()
 }//end class

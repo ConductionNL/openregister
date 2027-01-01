@@ -27,15 +27,19 @@ import ContentDuplicate from 'vue-material-design-icons/ContentDuplicate.vue'
 import DatabaseArrowRightOutline from 'vue-material-design-icons/DatabaseArrowRightOutline.vue'
 import DatabaseOutline from 'vue-material-design-icons/DatabaseOutline.vue'
 import DeleteRestore from 'vue-material-design-icons/DeleteRestore.vue'
+import Download from 'vue-material-design-icons/Download.vue'
 import EmailOutline from 'vue-material-design-icons/EmailOutline.vue'
 import FileDocumentMultipleOutline from 'vue-material-design-icons/FileDocumentMultipleOutline.vue'
 import FileDocumentOutline from 'vue-material-design-icons/FileDocumentOutline.vue'
+import FileExportOutline from 'vue-material-design-icons/FileExportOutline.vue'
 import FileOutline from 'vue-material-design-icons/FileOutline.vue'
 import FileReplaceOutline from 'vue-material-design-icons/FileReplaceOutline.vue'
 import FileTreeOutline from 'vue-material-design-icons/FileTreeOutline.vue'
+import FormatListChecks from 'vue-material-design-icons/FormatListChecks.vue'
 import Gavel from 'vue-material-design-icons/Gavel.vue'
 import History from 'vue-material-design-icons/History.vue'
 import InformationOutline from 'vue-material-design-icons/InformationOutline.vue'
+import KeyChainVariant from 'vue-material-design-icons/KeyChainVariant.vue'
 import Magnify from 'vue-material-design-icons/Magnify.vue'
 import MagnifyPlus from 'vue-material-design-icons/MagnifyPlus.vue'
 import MapMarkerPath from 'vue-material-design-icons/MapMarkerPath.vue'
@@ -43,7 +47,9 @@ import Merge from 'vue-material-design-icons/Merge.vue'
 import MessageTextOutline from 'vue-material-design-icons/MessageTextOutline.vue'
 import MonitorDashboard from 'vue-material-design-icons/MonitorDashboard.vue'
 import OfficeBuildingOutline from 'vue-material-design-icons/OfficeBuildingOutline.vue'
+import Plus from 'vue-material-design-icons/Plus.vue'
 import PowerPlugOutline from 'vue-material-design-icons/PowerPlugOutline.vue'
+import Regex from 'vue-material-design-icons/Regex.vue'
 import RobotOutline from 'vue-material-design-icons/RobotOutline.vue'
 import ShieldAccountOutline from 'vue-material-design-icons/ShieldAccountOutline.vue'
 import ShieldLockOutline from 'vue-material-design-icons/ShieldLockOutline.vue'
@@ -52,6 +58,7 @@ import StoreOutline from 'vue-material-design-icons/StoreOutline.vue'
 import SwapHorizontal from 'vue-material-design-icons/SwapHorizontal.vue'
 import TextBoxOutline from 'vue-material-design-icons/TextBoxOutline.vue'
 import TrayFull from 'vue-material-design-icons/TrayFull.vue'
+import Upload from 'vue-material-design-icons/Upload.vue'
 import ViewDashboardOutline from 'vue-material-design-icons/ViewDashboardOutline.vue'
 import Webhook from 'vue-material-design-icons/Webhook.vue'
 
@@ -71,15 +78,19 @@ export default {
 	DatabaseArrowRightOutline,
 	DatabaseOutline,
 	DeleteRestore,
+	Download,
 	EmailOutline,
 	FileDocumentMultipleOutline,
 	FileDocumentOutline,
+	FileExportOutline,
 	FileOutline,
 	FileReplaceOutline,
 	FileTreeOutline,
+	FormatListChecks,
 	Gavel,
 	History,
 	InformationOutline,
+	KeyChainVariant,
 	Magnify,
 	MagnifyPlus,
 	MapMarkerPath,
@@ -87,7 +98,9 @@ export default {
 	MonitorDashboard,
 	MessageTextOutline,
 	OfficeBuildingOutline,
+	Plus,
 	PowerPlugOutline,
+	Regex,
 	RobotOutline,
 	ShieldAccountOutline,
 	ShieldLockOutline,
@@ -96,6 +109,7 @@ export default {
 	SwapHorizontal,
 	TextBoxOutline,
 	TrayFull,
+	Upload,
 	ViewDashboardOutline,
 	Webhook,
 }

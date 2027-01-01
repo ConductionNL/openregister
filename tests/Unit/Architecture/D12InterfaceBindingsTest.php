@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\Case\Nodes\CaseOpenNodeInterface;
 use OCA\OpenRegister\Service\Case\ZaaktypeCaseSkeletonMapper;
 use OCA\OpenRegister\Service\Case\ZaaktypeCaseSkeletonMapperInterface;
 use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\ProcessesServiceBindings;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Flow\FlowLocator;
 use OCA\OpenRegister\Service\Flow\FlowLocatorInterface;
@@ -94,7 +95,7 @@ use OCA\OpenRegister\Service\Rules\RuleRunRecorderInterface;
 use OCA\OpenRegister\Service\Rules\RuleTrialService;
 use OCA\OpenRegister\Service\Rules\RuleTrialServiceInterface;
 use OCA\OpenRegister\Service\Schemas\ExtendingFormDeclaration;
-use OCA\OpenRegister\Service\Schemas\ExtendingFormDeclarationInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExtendingFormDeclarationInterface;
 use OCA\OpenRegister\Service\Schemas\FacetResultCacheClearer;
 use OCA\OpenRegister\Service\Schemas\FacetResultCacheClearerInterface;
 use OCA\OpenRegister\Service\Schemas\PropertyVocabulary;
@@ -102,7 +103,7 @@ use OCA\OpenRegister\Service\Schemas\PropertyVocabularyInterface;
 use OCA\OpenRegister\Service\Schemas\SchemaCacheHandler;
 use OCA\OpenRegister\Service\Schemas\SchemaCacheHandlerInterface;
 use OCA\OpenRegister\Service\Schemas\SemanticRoleHandler;
-use OCA\OpenRegister\Service\Schemas\SemanticRoleHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SemanticRoleHandlerInterface;
 use OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator;
 use OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluatorInterface;
 use OCA\OpenRegister\Service\Task\TaskFormCompletion;
@@ -115,14 +116,13 @@ use OCA\OpenRegister\Service\Task\TaskSubjectLocator;
 use OCA\OpenRegister\Service\Task\TaskSubjectLocatorInterface;
 use OCA\OpenRegister\Service\Task\TaskVtodoWriteBackGate;
 use OCA\OpenRegister\Service\Task\TaskVtodoWriteBackGateInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class D12InterfaceBindingsTest extends TestCase {
 
 	/**
@@ -138,65 +138,62 @@ final class D12InterfaceBindingsTest extends TestCase {
 	 * @var array<class-string, array{class-string, class-string}>
 	 */
 	private const CLASSES = [
-		CaseAdvanceNode::class => [CaseAdvanceNodeInterface::class, ContractBindings::class],
-		CaseOpenNode::class => [CaseOpenNodeInterface::class, ContractBindings::class],
-		CasePlanItemTimers::class => [CasePlanItemTimersInterface::class, ContractBindings::class],
-		CasePlanService::class => [CasePlanServiceInterface::class, ContractBindings::class],
-		CasePlanTimerRearm::class => [CasePlanTimerRearmInterface::class, ContractBindings::class],
-		ConditionTracer::class => [ConditionTracerInterface::class, ContractBindings::class],
+		CaseAdvanceNode::class => [CaseAdvanceNodeInterface::class, ProcessesServiceBindings::class],
+		CaseOpenNode::class => [CaseOpenNodeInterface::class, ProcessesServiceBindings::class],
+		CasePlanItemTimers::class => [CasePlanItemTimersInterface::class, ProcessesServiceBindings::class],
+		CasePlanService::class => [CasePlanServiceInterface::class, ProcessesServiceBindings::class],
+		CasePlanTimerRearm::class => [CasePlanTimerRearmInterface::class, ProcessesServiceBindings::class],
+		ConditionTracer::class => [ConditionTracerInterface::class, ProcessesServiceBindings::class],
 		ConsistencyCheckService::class => [ConsistencyCheckServiceInterface::class, ContractBindings::class],
 		ConsistencyRepairService::class => [ConsistencyRepairServiceInterface::class, ContractBindings::class],
-		EndNode::class => [EndNodeInterface::class, ContractBindings::class],
+		EndNode::class => [EndNodeInterface::class, ProcessesServiceBindings::class],
 		ExtendingFormDeclaration::class => [ExtendingFormDeclarationInterface::class, CoreServiceBindings::class],
 		FacetResultCacheClearer::class => [FacetResultCacheClearerInterface::class, CoreServiceBindings::class],
-		FlowLocator::class => [FlowLocatorInterface::class, ContractBindings::class],
-		FlowNodeRegistry::class => [FlowNodeRegistryInterface::class, ContractBindings::class],
-		FlowRunMigrationService::class => [FlowRunMigrationServiceInterface::class, ContractBindings::class],
-		FlowService::class => [FlowServiceInterface::class, ContractBindings::class],
-		FlowTriggerValidator::class => [FlowTriggerValidatorInterface::class, ContractBindings::class],
-		FlowVersionService::class => [FlowVersionServiceInterface::class, ContractBindings::class],
+		FlowLocator::class => [FlowLocatorInterface::class, ProcessesServiceBindings::class],
+		FlowNodeRegistry::class => [FlowNodeRegistryInterface::class, ProcessesServiceBindings::class],
+		FlowRunMigrationService::class => [FlowRunMigrationServiceInterface::class, ProcessesServiceBindings::class],
+		FlowService::class => [FlowServiceInterface::class, ProcessesServiceBindings::class],
+		FlowTriggerValidator::class => [FlowTriggerValidatorInterface::class, ProcessesServiceBindings::class],
+		FlowVersionService::class => [FlowVersionServiceInterface::class, ProcessesServiceBindings::class],
 		JobRunRecorder::class => [JobRunRecorderInterface::class, ContractBindings::class],
 		JobScheduleService::class => [JobScheduleServiceInterface::class, ContractBindings::class],
-		LoopNode::class => [LoopNodeInterface::class, ContractBindings::class],
+		LoopNode::class => [LoopNodeInterface::class, ProcessesServiceBindings::class],
 		MaintenanceModeService::class => [MaintenanceModeServiceInterface::class, ContractBindings::class],
-		ObjectActionBulk::class => [ObjectActionBulkInterface::class, ContractBindings::class],
-		ObjectActionDefinitions::class => [ObjectActionDefinitionsInterface::class, ContractBindings::class],
-		ObjectActionList::class => [ObjectActionListInterface::class, ContractBindings::class],
-		ObjectActionRunner::class => [ObjectActionRunnerInterface::class, ContractBindings::class],
+		ObjectActionBulk::class => [ObjectActionBulkInterface::class, ProcessesServiceBindings::class],
+		ObjectActionDefinitions::class => [ObjectActionDefinitionsInterface::class, ProcessesServiceBindings::class],
+		ObjectActionList::class => [ObjectActionListInterface::class, ProcessesServiceBindings::class],
+		ObjectActionRunner::class => [ObjectActionRunnerInterface::class, ProcessesServiceBindings::class],
 		PropertyVocabulary::class => [PropertyVocabularyInterface::class, CoreServiceBindings::class],
-		RuleEnablementService::class => [RuleEnablementServiceInterface::class, ContractBindings::class],
-		RuleInventoryService::class => [RuleInventoryServiceInterface::class, ContractBindings::class],
-		RuleReplayService::class => [RuleReplayServiceInterface::class, ContractBindings::class],
-		RuleRunRecorder::class => [RuleRunRecorderInterface::class, ContractBindings::class],
-		RuleTrialService::class => [RuleTrialServiceInterface::class, ContractBindings::class],
+		RuleEnablementService::class => [RuleEnablementServiceInterface::class, ProcessesServiceBindings::class],
+		RuleInventoryService::class => [RuleInventoryServiceInterface::class, ProcessesServiceBindings::class],
+		RuleReplayService::class => [RuleReplayServiceInterface::class, ProcessesServiceBindings::class],
+		RuleRunRecorder::class => [RuleRunRecorderInterface::class, ProcessesServiceBindings::class],
+		RuleTrialService::class => [RuleTrialServiceInterface::class, ProcessesServiceBindings::class],
 		SchemaCacheHandler::class => [SchemaCacheHandlerInterface::class, CoreServiceBindings::class],
 		SemanticRoleHandler::class => [SemanticRoleHandlerInterface::class, CoreServiceBindings::class],
-		SendEmailNode::class => [SendEmailNodeInterface::class, ContractBindings::class],
-		SendNotificationNode::class => [SendNotificationNodeInterface::class, ContractBindings::class],
-		SendTalkMessageNode::class => [SendTalkMessageNodeInterface::class, ContractBindings::class],
+		SendEmailNode::class => [SendEmailNodeInterface::class, ProcessesServiceBindings::class],
+		SendNotificationNode::class => [SendNotificationNodeInterface::class, ProcessesServiceBindings::class],
+		SendTalkMessageNode::class => [SendTalkMessageNodeInterface::class, ProcessesServiceBindings::class],
 		SupportBundleService::class => [SupportBundleServiceInterface::class, ContractBindings::class],
-		TaskFormCompletion::class => [TaskFormCompletionInterface::class, ContractBindings::class],
-		TaskFormResolver::class => [TaskFormResolverInterface::class, ContractBindings::class],
-		TaskProjectionService::class => [TaskProjectionServiceInterface::class, ContractBindings::class],
-		TaskSubjectLocator::class => [TaskSubjectLocatorInterface::class, ContractBindings::class],
-		TaskVtodoWriteBackGate::class => [TaskVtodoWriteBackGateInterface::class, ContractBindings::class],
-		TriggerManualNode::class => [TriggerManualNodeInterface::class, ContractBindings::class],
+		TaskFormCompletion::class => [TaskFormCompletionInterface::class, ProcessesServiceBindings::class],
+		TaskFormResolver::class => [TaskFormResolverInterface::class, ProcessesServiceBindings::class],
+		TaskProjectionService::class => [TaskProjectionServiceInterface::class, ProcessesServiceBindings::class],
+		TaskSubjectLocator::class => [TaskSubjectLocatorInterface::class, ProcessesServiceBindings::class],
+		TaskVtodoWriteBackGate::class => [TaskVtodoWriteBackGateInterface::class, ProcessesServiceBindings::class],
+		TriggerManualNode::class => [TriggerManualNodeInterface::class, ProcessesServiceBindings::class],
 		UniqueConstraintEvaluator::class => [UniqueConstraintEvaluatorInterface::class, CoreServiceBindings::class],
-		ZaaktypeCaseSkeletonMapper::class => [ZaaktypeCaseSkeletonMapperInterface::class, ContractBindings::class],
+		ZaaktypeCaseSkeletonMapper::class => [ZaaktypeCaseSkeletonMapperInterface::class, ProcessesServiceBindings::class],
 	];
 
 	/**
 	 * Outside files still allowed to name the class, and why.
 	 *
-	 * UniqueConstraintEvaluator: its caller is Db code that constructs the
-	 * class with `new` (the schema entity is not container-built); it is left
-	 * as it is.
+	 * None: `Db/Schema.php` constructed UniqueConstraintEvaluator for
+	 * `getUpsertKeys()`, which is removed (functional-areas-depend-in-one-direction 2.1).
 	 *
 	 * @var array<class-string, list<string>>
 	 */
-	private const KEPT_CALLERS = [
-		UniqueConstraintEvaluator::class => ['Db/Schema.php'],
-	];
+	private const KEPT_CALLERS = [];
 
 	/**
 	 * The class, its interface and its registrar, one case per class.
@@ -221,7 +218,7 @@ final class D12InterfaceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('classes')]
-	public function testTheClassImplementsItsInterface(string $class, string $contract): void {
+	public function testTheClassImplementsItsInterface(string $class, string $contract, string $registrar): void {
 		$this->assertTrue(interface_exists($contract), $contract . ' exists');
 		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
 	}//end testTheClassImplementsItsInterface()
@@ -237,7 +234,7 @@ final class D12InterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('classes')]
 	public function testTheInterfaceIsBound(string $class, string $contract, string $registrar): void {
-		$bindings = constant($registrar . '::BINDINGS');
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
 		$this->assertArrayHasKey($contract, $bindings);
 		$this->assertSame($class, $bindings[$contract]);
 	}//end testTheInterfaceIsBound()
@@ -265,7 +262,7 @@ final class D12InterfaceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('classes')]
-	public function testNoOutsideFileNamesTheClass(string $class, string $contract): void {
+	public function testNoOutsideFileNamesTheClass(string $class, string $contract, string $registrar): void {
 		$naming = [];
 		foreach ($this->outsideFiles(class: $class) as $relative => $path) {
 			if ($this->namesClass(source: (string) file_get_contents($path), class: $class) === true) {

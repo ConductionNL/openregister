@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/aggregation-dialect-repair/specs/annotation-validation-surfacing/spec.md
+ * @spec openspec/specs/annotation-validation-surfacing/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCA\OpenRegister\Db\Schema;
  * Recording changes nothing about the save: the annotation is still ignored and the
  * log line is still written by the check that found the fault.
  *
- * @spec openspec/changes/aggregation-dialect-repair/specs/annotation-validation-surfacing/spec.md
+ * @spec openspec/specs/annotation-validation-surfacing/spec.md
  */
 final class DiscardedAnnotations {
 
@@ -56,7 +56,7 @@ final class DiscardedAnnotations {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/specs/annotation-validation-surfacing/spec.md
+	 * @spec openspec/specs/annotation-validation-surfacing/spec.md
 	 */
 	public function record(string $family, Schema $schema, array $errors): void {
 		if ($errors === []) {
@@ -79,7 +79,7 @@ final class DiscardedAnnotations {
 	 *
 	 * @return list<array{family: string, schema: string, messages: list<string>}>
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/specs/annotation-validation-surfacing/spec.md
+	 * @spec openspec/specs/annotation-validation-surfacing/spec.md
 	 */
 	public function all(): array {
 		return $this->entries;

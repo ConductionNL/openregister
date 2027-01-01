@@ -28,14 +28,13 @@ use OCA\OpenRegister\Service\Object\FileWriteGuard;
 use OCA\OpenRegister\Service\Object\FileWriteGuardInterface;
 use OCA\OpenRegister\Service\Object\RunLockRegistry;
 use OCA\OpenRegister\Service\Object\RunLockReleaseInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class F07AccessInterfaceBindingsTest extends TestCase {
 
 	/**
@@ -81,10 +80,10 @@ final class F07AccessInterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('classes')]
 	public function testTheInterfaceIsImplementedAndBound(string $class, string $contract, string $registrar, string $component): void {
-		$this->assertTrue(condition: interface_exists($contract), message: $contract . ' exists');
-		$this->assertContains(needle: $contract, haystack: class_implements($class), message: $class . ' implements ' . $contract);
-		$bindings = constant($registrar . '::BINDINGS');
-		$this->assertSame(expected: $class, actual: ($bindings[$contract] ?? null), message: $contract . ' is bound in ' . $registrar);
+		$this->assertTrue(interface_exists($contract), $contract . ' exists');
+		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
+		$this->assertSame($class, ($bindings[$contract] ?? null), $contract . ' is bound in ' . $registrar);
 	}//end testTheInterfaceIsImplementedAndBound()
 
 	/**
@@ -108,7 +107,7 @@ final class F07AccessInterfaceBindingsTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: [], actual: $naming, message: 'Type against ' . $contract . ' instead.');
+		$this->assertSame([], $naming, 'Type against ' . $contract . ' instead.');
 	}//end testNoFileOutsideTheComponentNamesTheClass()
 
 	/**

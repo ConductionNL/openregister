@@ -59,6 +59,13 @@ use Psr\Log\LoggerInterface;
  */
 class MetadataHydrationHandler {
 	/**
+	 * Resolves relation UUIDs to the names of the objects they point at.
+	 *
+	 * @var RelationNameResolver
+	 */
+	private readonly RelationNameResolver $relationNames;
+
+	/**
 	 * The metadata columns, each with its schema configuration key and the
 	 * common field names tried, in order, when the configured field is empty.
 	 */
@@ -80,6 +87,7 @@ class MetadataHydrationHandler {
 		private readonly LoggerInterface $logger,
 		private readonly CacheHandlerInterface $cacheHandler,
 	) {
+		$this->relationNames = new RelationNameResolver(logger: $this->logger, cacheHandler: $this->cacheHandler);
 	}//end __construct()
 
 	/**
@@ -140,7 +148,7 @@ class MetadataHydrationHandler {
 			$data = $data['object'];
 		}
 
-		return new TemplateSource(data: $data, schemaProperties: $schema->getProperties() ?? []);
+		return new TemplateSource(data: $data, schemaProperties: $schema->getProperties());
 	}//end businessSource()
 
 	/**
@@ -300,7 +308,7 @@ class MetadataHydrationHandler {
 			return $value;
 		}
 
-		return $this->resolveLanguageMap(value: $value) ?? json_encode($value);
+		return $this->resolveLanguageMap(value: $value) ?? json_encode($value, JSON_THROW_ON_ERROR);
 	}//end plainMetadataValue()
 
 	/**
@@ -403,7 +411,7 @@ class MetadataHydrationHandler {
 			return null;
 		}
 
-		$resolved = $this->resolveRelationValue(
+		$resolved = $this->relationNames->resolve(
 			field: new FieldValue(name: $field, value: $value),
 			schemaProperties: $source->schemaProperties
 		);
@@ -552,7 +560,7 @@ class MetadataHydrationHandler {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function plainTemplateValue(string $expression, TemplateSource $source): ?string {
-		return $this->resolveRelationValue(
+		return $this->relationNames->resolve(
 			field: new FieldValue(name: $expression, value: $this->getValueFromPath(data: $source->data, path: $expression)),
 			schemaProperties: $source->schemaProperties
 		);
@@ -594,7 +602,7 @@ class MetadataHydrationHandler {
 	public function ifFilledValue(mixed $fieldValue, string $definition): string {
 		$parts = array_map('trim', explode(',', $definition, 2));
 		if (count($parts) < 2) {
-			return $parts[0] ?? null;
+			return $parts[0];
 		}
 
 		// $parts holds "valueIfFilled, valueIfEmpty".
@@ -620,96 +628,6 @@ class MetadataHydrationHandler {
 			&& (is_string($value) === false || trim($value) !== '')
 			&& (is_array($value) === false || empty($value) === false);
 	}//end isFilled()
-
-	/**
-	 * Resolve a relation field value (UUID) to an object name.
-	 *
-	 * Checks if the field is a relation property (has $ref or format: uuid) in the schema,
-	 * extracts the UUID from the value (which may be a string, array, or object), and
-	 * resolves it to the referenced object's name via CacheHandler.
-	 *
-	 * @param FieldValue $field The field name in the schema and its raw value.
-	 * @param array $schemaProperties The schema properties for relation detection.
-	 *
-	 * @return string|null The resolved name, or the original string value if not a relation.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function resolveRelationValue(FieldValue $field, array $schemaProperties): ?string {
-		$uuid = $this->relationUuid(field: $field, schemaProperties: $schemaProperties);
-		if ($uuid === null) {
-			return $this->stringOrNull(value: $field->value);
-		}
-
-		return $this->objectName(uuid: $uuid, fieldName: $field->name);
-	}//end resolveRelationValue()
-
-	/**
-	 * The UUID a relation field refers to.
-	 *
-	 * @param FieldValue $field The field name in the schema and its raw value.
-	 * @param array $schemaProperties The schema properties for relation detection.
-	 *
-	 * @return string|null The UUID, or null when the value is null, the field is
-	 *                     not a relation property, or no UUID is found in the value.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function relationUuid(FieldValue $field, array $schemaProperties): ?string {
-		if ($field->value === null) {
-			return null;
-		}
-
-		$property = $schemaProperties[$field->name] ?? null;
-		if ($property === null) {
-			return null;
-		}
-
-		return (new RelationPropertyShape(property: $property))->uuidIn(value: $field->value);
-	}//end relationUuid()
-
-	/**
-	 * The name of the object a UUID refers to, via CacheHandler.
-	 *
-	 * @param string $uuid The UUID.
-	 * @param string $fieldName The relation field, for the log.
-	 *
-	 * @return string The name, or the UUID itself when name resolution fails.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function objectName(string $uuid, string $fieldName): string {
-		try {
-			$names = $this->cacheHandler->getMultipleObjectNames([$uuid]);
-			if (empty($names[$uuid]) === false) {
-				return $names[$uuid];
-			}
-		} catch (\Exception $e) {
-			$this->logger->warning(
-				message: '[MetadataHydrationHandler] Failed to resolve UUID to name',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'field' => $fieldName, 'uuid' => $uuid, 'error' => $e->getMessage()]
-			);
-		}
-
-		return $uuid;
-	}//end objectName()
-
-	/**
-	 * A value when it is a string.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string|null The value, or null when it is not a string.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function stringOrNull(mixed $value): ?string {
-		if (is_string($value) === true) {
-			return $value;
-		}
-
-		return null;
-	}//end stringOrNull()
 
 	/**
 	 * Creates a URL-friendly slug from text.

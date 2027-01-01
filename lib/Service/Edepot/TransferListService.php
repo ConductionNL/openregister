@@ -32,7 +32,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
-use Symfony\Component\Uid\Uuid;
+use Symfony\Component\Uid\UuidV4;
 
 /**
  * Service for managing e-Depot transfer lists.
@@ -44,7 +44,7 @@ use Symfony\Component\Uid\Uuid;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+ * @spec openspec/specs/edepot-durable-retry/spec.md
  */
 class TransferListService implements TransferListServiceInterface, TransferListRunInterface {
 
@@ -72,7 +72,7 @@ class TransferListService implements TransferListServiceInterface, TransferListR
 	 *
 	 * @return array<string,mixed> The persisted (or in-memory on failure) list.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-proof-of-transfer/spec.md
+	 * @spec openspec/specs/edepot-proof-of-transfer/spec.md
 	 *   (Requirement: Durable transfer-list objects served over the API)
 	 */
 	private function persist(array $transferList): array {
@@ -117,6 +117,7 @@ class TransferListService implements TransferListServiceInterface, TransferListR
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-support-transfer-list-management
 	 * @spec openspec/specs/edepot-transfer/spec.md
 	 */
+	#[\Override]
 	public function createTransferList(array $objects): array {
 		if (empty($objects) === true) {
 			throw new InvalidArgumentException('No objects provided for transfer list');
@@ -142,6 +143,7 @@ class TransferListService implements TransferListServiceInterface, TransferListR
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-support-transfer-list-management
 	 * @spec openspec/specs/edepot-transfer/spec.md
 	 */
+	#[\Override]
 	public function approveTransferList(array $transferList, string $archivistId): array {
 		self::refuseUnlessInReview(transferList: $transferList, refusal: "Cannot approve transfer list with status '%s'; expected 'in_review'");
 
@@ -169,6 +171,7 @@ class TransferListService implements TransferListServiceInterface, TransferListR
 	 *
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-support-transfer-list-management
 	 */
+	#[\Override]
 	public function reject(array $transferList, TransferRejection $rejection): array {
 		self::refuseUnlessInReview(transferList: $transferList, refusal: "Cannot reject transfer list with status '%s'; expected 'in_review'");
 		if (empty($rejection->reason) === true) {
@@ -239,6 +242,7 @@ class TransferListService implements TransferListServiceInterface, TransferListR
 	 *
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-support-transfer-list-management
 	 */
+	#[\Override]
 	public function getObjectsOnActiveTransferLists(array $activeTransferLists): array {
 		$uuids = [];
 		foreach ($activeTransferLists as $list) {
@@ -261,6 +265,7 @@ class TransferListService implements TransferListServiceInterface, TransferListR
 	 *
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-support-transfer-list-management
 	 */
+	#[\Override]
 	public function notifyArchivists(array $transferList): void {
 		try {
 			$this->notificationManager->notify($this->archivistNotification(transferList: $transferList));
@@ -304,13 +309,35 @@ class TransferListService implements TransferListServiceInterface, TransferListR
 		foreach ($objects as $object) {
 			$objectReferences[] = [
 				'uuid' => $object->getUuid(),
-				'schema' => $object->getSchema(),
-				'register' => $object->getRegister(),
+				'schema' => self::idOf(value: $object->getSchema()),
+				'register' => self::idOf(value: $object->getRegister()),
 			];
 		}
 
 		return $objectReferences;
 	}//end referencesOf()
+
+	/**
+	 * A register or schema id as the integer the transfer schema stores.
+	 *
+	 * An object carries its register and schema as strings; stored as such the
+	 * transfer list failed validation and was never persisted.
+	 *
+	 * @param mixed $value The id as the object carries it.
+	 *
+	 * @return int|null The id, or null when there is none.
+	 */
+	private static function idOf(mixed $value): ?int {
+		if (is_int($value) === true) {
+			return $value;
+		}
+
+		if (is_string($value) === true && ctype_digit($value) === true) {
+			return (int)$value;
+		}
+
+		return null;
+	}//end idOf()
 
 	/**
 	 * The configured package format (zip default | bagit).
@@ -336,7 +363,7 @@ class TransferListService implements TransferListServiceInterface, TransferListR
 	 */
 	private static function newList(array $objectReferences, string $packageFormat): array {
 		return [
-			'uuid' => (string)Uuid::v4(),
+			'uuid' => (string) new UuidV4(),
 			'status' => self::STATUS_IN_REVIEW,
 			'objectReferences' => $objectReferences,
 			'exclusions' => [],
@@ -424,11 +451,40 @@ class TransferListService implements TransferListServiceInterface, TransferListR
 		$notification->setUser('admin');
 		$notification->setDateTime(new DateTime());
 		$notification->setObject('transfer_list', $transferList['uuid']);
-		$notification->setSubject(
-			'edepot_transfer_list_created',
-			['uuid' => $transferList['uuid'], 'objectCount' => $transferList['objectCount']]
-		);
+		$parameters = ['uuid' => $transferList['uuid'], 'objectCount' => self::objectCountOf(transferList: $transferList)];
+		$subject    = 'edepot_transfer_list_created';
+		// A list that ran out of attempts is an escalation, not a new list to review.
+		if (($transferList['status'] ?? '') === self::STATUS_FAILED) {
+			$subject = 'edepot_transfer_failed';
+			$parameters['attempts'] = count((array)($transferList['attempts'] ?? []));
+		}
+
+		$notification->setSubject($subject, $parameters);
 
 		return $notification;
 	}//end archivistNotification()
+
+	/**
+	 * How many objects a list carries.
+	 *
+	 * The stored list has no `objectCount` (the schema does not declare it), so a
+	 * list read back from the store counts its references.
+	 *
+	 * @param array<string,mixed> $transferList The transfer list.
+	 *
+	 * @return int The count.
+	 */
+	private static function objectCountOf(array $transferList): int {
+		if (isset($transferList['objectCount']) === true) {
+			return (int)$transferList['objectCount'];
+		}
+
+		$references = ($transferList['objectReferences'] ?? []);
+
+		if (is_array($references) === false) {
+			return 0;
+		}
+
+		return count($references);
+	}//end objectCountOf()
 }//end class

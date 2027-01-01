@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Kernel\Contracts\AuditorGroupInterface;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 
@@ -35,13 +36,15 @@ final class AuditTrailPlatform {
 	 * Bundle the services.
 	 *
 	 * @param IUserSession  $userSession  Active user session for caller identity.
-	 * @param IGroupManager $groupManager Group manager for admin / role checks.
+	 * @param IGroupManager     $groupManager Group manager for admin / role checks.
+	 * @param AuditorGroupInterface|null $auditorGroup The auditor group that also reads the instance-wide trails (#2001).
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-use-cryptographic-hash-chaining
 	 */
 	public function __construct(
 		public readonly IUserSession $userSession,
 		public readonly IGroupManager $groupManager,
+		public readonly ?AuditorGroupInterface $auditorGroup = null,
 	) {
 	}//end __construct()
 }//end class

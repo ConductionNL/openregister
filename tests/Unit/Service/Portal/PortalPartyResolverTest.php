@@ -19,7 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Portal;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\PortalPartyNotFoundException;
 use OCA\OpenRegister\Service\Portal\PortalCase;
@@ -27,18 +27,21 @@ use OCA\OpenRegister\Service\Portal\PortalPartyResolver;
 use OCA\OpenRegister\Service\Portal\PortalSubject;
 use OCA\OpenRegister\Service\Portal\PortalSubjectClaims;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for {@see PortalPartyResolver}.
- *
- * @covers \OCA\OpenRegister\Service\Portal\PortalPartyResolver
- * @covers \OCA\OpenRegister\Service\Portal\PortalSubject
- * @covers \OCA\OpenRegister\Exception\PortalPartyNotFoundException
- * @uses \OCA\OpenRegister\Service\Portal\PortalCase
- * @uses \OCA\OpenRegister\Service\Portal\PortalSubjectClaims
  */
+#[CoversClass(\OCA\OpenRegister\Service\Portal\PortalPartyResolver::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Portal\PortalSubject::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\PortalPartyNotFoundException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Portal\PortalCase::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Portal\PortalSubjectClaims::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class PortalPartyResolverTest extends TestCase {
 
 	/**
@@ -105,9 +108,9 @@ class PortalPartyResolverTest extends TestCase {
 	 * @return void
 	 */
 	public function testResolutionByUuidReadsTheCaseFromTheStore(): void {
-		$object = $this->createMock(ObjectEntity::class);
-		$object->method('getObject')->willReturn(['initiator' => ['subjectRef' => 'sub-9']]);
-		$objects = $this->createMock(MagicMapperInterface::class);
+		$object = new ObjectEntity();
+		$object->setObject(['initiator' => ['subjectRef' => 'sub-9']]);
+		$objects = $this->createMock(ObjectReaderInterface::class);
 		$objects->expects($this->once())
 			->method('find')
 			->with('case-7', null, null, false, false, false)
@@ -122,7 +125,7 @@ class PortalPartyResolverTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableCaseOrAbsentStoreRefuses(): void {
-		$objects = $this->createMock(MagicMapperInterface::class);
+		$objects = $this->createMock(ObjectReaderInterface::class);
 		$objects->method('find')->willThrowException(new DoesNotExistException('gone'));
 		try {
 			(new PortalPartyResolver(objects: $objects))->resolveFromObject(objectUuid: 'case-7', role: 'initiator');

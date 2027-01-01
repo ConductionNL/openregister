@@ -20,18 +20,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\File;
 
-use DateTime;
 use Exception;
-use OCA\OpenRegister\Files\Db\File as OrFile;
 use OCA\OpenRegister\Files\Db\FileMapperInterface;
 use OCA\OpenRegister\Service\FileHandlerSupportInterface;
 use OCP\Files\InvalidPathException;
 use OCP\Files\Lock\ILockManager;
 use OCP\Files\Node;
 use OCP\Files\NotFoundException;
-use OCP\IUserSession;
-use OCP\Lock\LockedException;
-use Psr\Log\LoggerInterface;
 
 /**
  * Handles file formatting and filtering operations.
@@ -54,9 +49,9 @@ class FileFormattingHandler {
 	 * The publication fields of a file that was never published; an OR-side
 	 * row overwrites them.
 	 *
-	 * @var array{published: null, depublished: null, isPublished: false}
+	 * @var array{published: null, depublished: null, isPublished: false, publishedDigest: null}
 	 */
-	private const UNPUBLISHED = ['published' => null, 'depublished' => null, 'isPublished' => false];
+	private const UNPUBLISHED = ['published' => null, 'depublished' => null, 'isPublished' => false, 'publishedDigest' => null];
 
 	/**
 	 * Reference to FileService for cross-handler coordination (circular dependency break).
@@ -66,11 +61,11 @@ class FileFormattingHandler {
 	private ?FileHandlerSupportInterface $fileService = null;
 
 	/**
-	 * Builds the lock envelope shown to authenticated callers.
+	 * The lock fields and the locked-file stub, shown to authenticated callers only.
 	 *
-	 * @var FileLockEnvelope
+	 * @var FileLockFields
 	 */
-	private readonly FileLockEnvelope $lockEnvelope;
+	private readonly FileLockFields $lockFields;
 
 	/**
 	 * Filters and pages a formatted listing.
@@ -80,18 +75,19 @@ class FileFormattingHandler {
 	private readonly FileListFilter $listFilter;
 
 	/**
-	 * Session used to gate lock fields for authenticated callers only.
+	 * The session that gates lock fields for authenticated callers only.
 	 *
-	 * @var IUserSession
+	 * @var FileSession
 	 */
-	private readonly IUserSession $userSession;
+	private readonly FileSession $session;
 
 	/**
-	 * Logger for logging operations.
+	 * Adds the OR-side metadata row's fields; null when no mapper was given.
 	 *
-	 * @var LoggerInterface
+	 * @var FileOrMetadata|null
 	 */
-	private readonly LoggerInterface $logger;
+	private readonly ?FileOrMetadata $orMetadata;
+
 
 	/**
 	 * Constructor for FileFormattingHandler.
@@ -101,16 +97,24 @@ class FileFormattingHandler {
 	 * @param FileMapperInterface|null $fileMapper  Optional OR-side metadata mapper for description / category /
 	 *                                              labels / downloadCount enrichment. When null (test fixtures,
 	 *                                              legacy callers), enrichment is skipped silently.
+	 * @param PublishedDigestReader|null $publishedDigests The seal of a published file, for `publishedDigest`;
+	 *                                                     when null the key stays null.
 	 */
 	public function __construct(
 		ILockManager $lockManager,
 		FileSession $session,
-		private readonly ?FileMapperInterface $fileMapper = null,
+		?FileMapperInterface $fileMapper = null,
+		private readonly ?PublishedDigestReader $publishedDigests = null,
 	) {
-		$this->userSession = $session->userSession;
-		$this->logger = $session->logger;
-		$this->lockEnvelope = new FileLockEnvelope(lockManager: $lockManager, logger: $session->logger);
+		$this->session = $session;
+		$this->lockFields = new FileLockFields(lockManager: $lockManager, logger: $session->logger);
 		$this->listFilter = new FileListFilter();
+		$orMetadata = null;
+		if ($fileMapper !== null) {
+			$orMetadata = new FileOrMetadata(fileMapper: $fileMapper, userSession: $session->userSession, logger: $session->logger);
+		}
+
+		$this->orMetadata = $orMetadata;
 	}//end __construct()
 
 	/**
@@ -133,6 +137,11 @@ class FileFormattingHandler {
 	 *
 	 * Anonymous callers MUST NOT see who holds a lock (design.md Decision 6).
 	 *
+	 * A published file carries `publishedDigest` (`sha256`, `size`,
+	 * `publishedAt`, `sealedBy.uuid|hash`) beside the `published` date, so a
+	 * reader of any listing can verify the bytes; it is null otherwise
+	 * (REQ-PFD-002, decided as a new key so `published` keeps its type).
+	 *
 	 * @param Node $file The file node to format.
 	 *
 	 * @psalm-return   array{labels: list<string>,...}
@@ -143,18 +152,25 @@ class FileFormattingHandler {
 	 * @throws Exception If formatting fails.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
 	public function formatFile(Node $file): array {
 		$metadata = $this->baseMetadata(file: $file);
-		if ($this->userSession->getUser() !== null) {
-			$metadata = $this->withLock(fileId: (int)$file->getId(), metadata: $metadata);
+		if ($this->session->userSession->getUser() !== null) {
+			$metadata = $this->lockFields->withLock(fileId: (int)$file->getId(), metadata: $metadata);
 		}
 
-		if ($this->fileMapper !== null) {
-			$metadata = $this->withOrMetadata(file: $file, metadata: $metadata);
+		if ($this->orMetadata !== null) {
+			$metadata = $this->orMetadata->enrich(file: $file, metadata: $metadata);
 		}
 
-		return $this->withLabelFields(metadata: $metadata);
+		$metadata = $this->withLabelFields(metadata: $metadata);
+		if ($this->publishedDigests !== null) {
+			// After the label fields, so a `publishedDigest:` label cannot stand in for the seal.
+			$metadata['publishedDigest'] = $this->publishedDigests->publishedOf(fileId: (int)$file->getId());
+		}
+
+		return $metadata;
 	}//end formatFile()
 
 	/**
@@ -206,32 +222,18 @@ class FileFormattingHandler {
 	 * @return list<array<string, mixed>> The formatted files and stubs.
 	 */
 	private function formatEach(array $files): array {
-		$isAuthenticated = $this->userSession->getUser() !== null;
+		$isAuthenticated = $this->session->userSession->getUser() !== null;
 		$formattedFiles = [];
 		foreach ($files as $file) {
-			$formattedFiles[] = $this->formatOrStub(file: $file, isAuthenticated: $isAuthenticated);
+			$formattedFiles[] = $this->lockFields->formatOrStub(
+				file: $file,
+				isAuthenticated: $isAuthenticated,
+				format: fn (): array => $this->formatFile(file: $file)
+			);
 		}
 
 		return $formattedFiles;
 	}//end formatEach()
-
-	/**
-	 * One file formatted, or its stub when it raised LockedException.
-	 *
-	 * @param Node $file            The file node.
-	 * @param bool $isAuthenticated Whether the request has a user session.
-	 *
-	 * @return array<string, mixed> The formatted file or its stub.
-	 */
-	private function formatOrStub(Node $file, bool $isAuthenticated): array {
-		try {
-			return $this->formatFile(file: $file);
-		} catch (LockedException $lockedException) {
-			$stub = $this->buildLockedStubEntry(file: $file, isAuthenticated: $isAuthenticated);
-			$this->logLockedStub(stub: $stub, reason: $lockedException->getMessage());
-			return $stub;
-		}
-	}//end formatOrStub()
 
 	/**
 	 * The metadata every formatted file carries: node properties, share links
@@ -250,8 +252,8 @@ class FileFormattingHandler {
 		$identity = ['id' => $file->getId(), 'path' => $file->getPath(), 'title' => $file->getName()];
 
 		return $identity + $this->shareUrls(file: $file) + $this->nodeProperties(file: $file) + self::UNPUBLISHED + [
-			'created' => (new DateTime())->setTimestamp($file->getCreationTime())->format('c'),
-			'modified' => (new DateTime())->setTimestamp($file->getUploadTime())->format('c'),
+			'created' => date('c', $file->getCreationTime()),
+			'modified' => date('c', $file->getUploadTime()),
 			'labels' => $this->fileService->getFileTags((string)$file->getId()),
 		];
 	}//end baseMetadata()
@@ -292,134 +294,6 @@ class FileFormattingHandler {
 			'hash' => $file->getEtag(),
 		];
 	}//end nodeProperties()
-
-	/**
-	 * Add the `locked` flag and, when there is one, the lock envelope.
-	 *
-	 * Only called for authenticated callers.
-	 *
-	 * @param int                  $fileId   The file id.
-	 * @param array<string, mixed> $metadata The metadata so far.
-	 *
-	 * @return array<string, mixed> The metadata with the lock fields.
-	 */
-	private function withLock(int $fileId, array $metadata): array {
-		$lockEnvelope = $this->lockEnvelope->forFile(fileId: $fileId);
-		$metadata['locked'] = $lockEnvelope !== null;
-		if ($lockEnvelope !== null) {
-			$metadata['lock'] = $lockEnvelope;
-		}
-
-		return $metadata;
-	}//end withLock()
-
-	/**
-	 * Add the OR-side row's metadata, when a row exists for the file. A failed
-	 * lookup is logged and leaves the metadata as it was.
-	 *
-	 * @param Node                 $file     The file node.
-	 * @param array<string, mixed> $metadata The metadata so far.
-	 *
-	 * @return array<string, mixed> The metadata, enriched from the row.
-	 *
-	 * @spec openspec/specs/file-actions/spec.md
-	 */
-	private function withOrMetadata(Node $file, array $metadata): array {
-		try {
-			$orFile = $this->fileMapper?->findByFileId(fileId: (int)$file->getId());
-			if ($orFile !== null) {
-				$metadata = $this->applyOrFile(orFile: $orFile, metadata: $metadata);
-			}
-		} catch (\Throwable $e) {
-			$this->logOrLookupFailure(fileId: (int)$file->getId(), error: $e);
-		}
-
-		return $metadata;
-	}//end withOrMetadata()
-
-	/**
-	 * Log a failed OR-side metadata lookup.
-	 *
-	 * @param int        $fileId The file id.
-	 * @param \Throwable $error  The failure.
-	 *
-	 * @return void
-	 */
-	private function logOrLookupFailure(int $fileId, \Throwable $error): void {
-		$this->logger->warning(
-			message: '[FileFormattingHandler] OR-side metadata lookup failed; continuing without enrichment',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'fileId' => $fileId, 'error' => $error->getMessage()]
-		);
-	}//end logOrLookupFailure()
-
-	/**
-	 * Copy an OR-side row onto the metadata.
-	 *
-	 * Description, category, OR-managed labels and the publication window are
-	 * public-safe. The download count and the OR-side lock, which operators can
-	 * persist beside the NC lock state, are for authenticated callers only.
-	 *
-	 * @param OrFile               $orFile   The OR-side row.
-	 * @param array<string, mixed> $metadata The metadata so far.
-	 *
-	 * @return array<string, mixed> The metadata with the row's fields.
-	 *
-	 * @spec openspec/specs/file-actions/spec.md
-	 */
-	private function applyOrFile(OrFile $orFile, array $metadata): array {
-		$metadata = $this->withPublicOrFields(orFile: $orFile, metadata: $metadata);
-		if ($this->userSession->getUser() === null) {
-			return $metadata;
-		}
-
-		return $this->withAuthenticatedOrFields(orFile: $orFile, metadata: $metadata);
-	}//end applyOrFile()
-
-	/**
-	 * The row's public-safe fields: description, category, publication window,
-	 * and the OR-managed labels joined to the tag-backed labels, de-duplicated.
-	 *
-	 * @param OrFile               $orFile   The OR-side row.
-	 * @param array<string, mixed> $metadata The metadata so far.
-	 *
-	 * @return array<string, mixed> The metadata with the public fields.
-	 */
-	private function withPublicOrFields(OrFile $orFile, array $metadata): array {
-		$metadata['description'] = $orFile->getDescription();
-		$metadata['category'] = $orFile->getCategory();
-		$metadata['published'] = $orFile->getPublished()?->format('c');
-		$metadata['depublished'] = $orFile->getDepublished()?->format('c');
-		$metadata['isPublished'] = $orFile->isPublishedAt();
-
-		$orLabels = ($orFile->getLabels() ?? []);
-		if (empty($orLabels) === false) {
-			$metadata['labels'] = array_values(array_unique(array_merge($metadata['labels'], $orLabels)));
-		}
-
-		return $metadata;
-	}//end withPublicOrFields()
-
-	/**
-	 * The row's fields for authenticated callers: the download count and the
-	 * OR-side lock.
-	 *
-	 * @param OrFile               $orFile   The OR-side row.
-	 * @param array<string, mixed> $metadata The metadata so far.
-	 *
-	 * @return array<string, mixed> The metadata with those fields.
-	 */
-	private function withAuthenticatedOrFields(OrFile $orFile, array $metadata): array {
-		$metadata['downloadCount'] = $orFile->getDownloadCount();
-		if ($orFile->getLockedBy() !== null) {
-			$metadata['orLock'] = [
-				'lockedBy' => $orFile->getLockedBy(),
-				'lockedAt' => $orFile->getLockedAt()?->format('c'),
-				'lockExpires' => $orFile->getLockExpires()?->format('c'),
-			];
-		}
-
-		return $metadata;
-	}//end withAuthenticatedOrFields()
 
 	/**
 	 * Turn `key:value` labels into metadata fields.
@@ -473,69 +347,4 @@ class FileFormattingHandler {
 		return ['key' => $key, 'value' => trim($parts[1])];
 	}//end labelField()
 
-	/**
-	 * Build a minimal stub entry for a file that raised `LockedException`
-	 * during formatting.
-	 *
-	 * For authenticated callers the stub carries the standard `locked`/`lock`
-	 * fields populated with best-effort lock metadata; for anonymous callers
-	 * it omits both fields entirely so the authentication gate is honoured
-	 * even on the error path. See design.md Decisions 3 and 6.
-	 *
-	 * @param Node $file            The file node that failed to format.
-	 * @param bool $isAuthenticated Whether the request has a user session.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function buildLockedStubEntry(Node $file, bool $isAuthenticated): array {
-		$stub = ['id' => (int)$file->getId(), 'title' => $file->getName(), 'error' => 'locked'];
-		if ($isAuthenticated === false) {
-			return $stub;
-		}
-
-		return $this->withStubLock(stub: $stub, lock: $this->lockEnvelope->forFile(fileId: (int)$file->getId()));
-	}//end buildLockedStubEntry()
-
-	/**
-	 * The stub's `locked` flag and, when one was found, its lock envelope.
-	 *
-	 * Only called for authenticated callers.
-	 *
-	 * @param array<string, mixed>      $stub The stub.
-	 * @param array<string, mixed>|null $lock The best-effort lock envelope.
-	 *
-	 * @return array<string, mixed> The stub with its lock fields.
-	 */
-	private function withStubLock(array $stub, ?array $lock): array {
-		$stub['locked'] = true;
-		if ($lock !== null) {
-			$stub['lock'] = $lock;
-		}
-
-		return $stub;
-	}//end withStubLock()
-
-	/**
-	 * Log that a locked file is listed as a stub.
-	 *
-	 * @param array<string, mixed> $stub   The stub entry, with its best-effort lock envelope when one was found.
-	 * @param string               $reason The LockedException message.
-	 *
-	 * @return void
-	 */
-	private function logLockedStub(array $stub, string $reason): void {
-		$fileId = $stub['id'];
-		$name = $stub['title'];
-		$lock = ($stub['lock'] ?? null);
-		$this->logger->info(
-			message: "[FileFormattingHandler] formatFiles: file {$name} (ID: {$fileId}) is locked, emitting stub entry",
-			context: [
-				'file' => __FILE__, 'line' => __LINE__, 'app' => 'openregister',
-				'fileId' => $fileId, 'name' => $name,
-				'lockType' => $lock['type'] ?? null,
-				'lockOwner' => $lock['owner'] ?? null,
-				'reason' => $reason,
-			]
-		);
-	}//end logLockedStub()
 }//end class

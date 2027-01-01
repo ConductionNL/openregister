@@ -21,11 +21,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Service\File\UrlStreamOpener;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\UrlStreamOpener
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\UrlStreamOpener::class)]
 class UrlStreamOpenerTest extends TestCase {
 
 	/**
@@ -58,6 +57,18 @@ class UrlStreamOpenerTest extends TestCase {
 			stream_wrapper_unregister('orteststream');
 		}
 	}//end testAStreamWithoutHeadersHasNoStatus()
+
+	/**
+	 * Header lines without an HTTP status line give no status.
+	 *
+	 * @return void
+	 */
+	public function testHeaderLinesWithoutAStatusLineGiveNoStatus(): void {
+		$statusOf = new \ReflectionMethod(UrlStreamOpener::class, 'statusOf');
+
+		self::assertNull($statusOf->invoke(null, ['Content-Type: text/plain', 200, 'X-HTTP/1.1 200 OK']));
+		self::assertSame(404, $statusOf->invoke(null, ['Server: x', 'HTTP/1.1 404 Not Found']));
+	}//end testHeaderLinesWithoutAStatusLineGiveNoStatus()
 
 	/**
 	 * Redirects are not followed and a non-2xx answer is still read, so the caller judges the status.

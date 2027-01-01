@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Settings;
 
 use Exception;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface;
 use OCP\IAppConfig;
 use RuntimeException;
 
@@ -41,7 +42,7 @@ use RuntimeException;
  *
  * @link https://www.OpenRegister.nl
  */
-class ObjectRetentionHandler implements ArchivalSettingsReaderInterface, RetentionSettingsReaderInterface {
+class ObjectRetentionHandler implements ArchivalSettingsInterface, RetentionSettingsReaderInterface {
 	use SettingsSectionDefaults;
 
 	/**
@@ -60,7 +61,14 @@ class ObjectRetentionHandler implements ArchivalSettingsReaderInterface, Retenti
 		'maxNestingDepth' => 10,
 		'batchSize' => 25,
 		'autoRetry' => true,
+		'objectExtractionMode' => 'background',
 	];
+
+	/**
+	 * The object text extraction modes the admin settings offer (FileConfiguration
+	 * extractionModes) plus 'none', which ObjectTextExtractionJob reads as off.
+	 */
+	private const OBJECT_EXTRACTION_MODES = ['none', 'immediate', 'background', 'cron', 'manual'];
 
 	/**
 	 * The retention settings returned when none are stored, and the default of every key on update.
@@ -94,6 +102,9 @@ class ObjectRetentionHandler implements ArchivalSettingsReaderInterface, Retenti
 		// restorable copy is written before it is destroyed; null writes none
 		// (import-preview-and-conflict-policy REQ-IPC-004).
 		'destructionCopyLocation' => null,
+		// Whether that copy is encrypted with the organisation's export key:
+		// `off`, `when-key` or `required` (exchange-encrypted-instance-export D-6).
+		'destructionCopyEncryption' => 'off',
 	];
 
 	/**
@@ -128,7 +139,8 @@ class ObjectRetentionHandler implements ArchivalSettingsReaderInterface, Retenti
 	 *     vectorizeOnCreate: mixed|true, vectorizeOnUpdate: false|mixed,
 	 *     vectorizeAllViews: mixed|true, enabledViews: array<never, never>|mixed,
 	 *     includeMetadata: mixed|true, includeRelations: mixed|true,
-	 *     maxNestingDepth: 10|mixed, batchSize: 25|mixed, autoRetry: mixed|true}
+	 *     maxNestingDepth: 10|mixed, batchSize: 25|mixed, autoRetry: mixed|true,
+	 *     objectExtractionMode: 'background'|mixed}
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-retention-settings-must-be-configurable-via-api
 	 */
@@ -177,14 +189,20 @@ class ObjectRetentionHandler implements ArchivalSettingsReaderInterface, Retenti
 	 *     vectorizeOnCreate: mixed|true, vectorizeOnUpdate: false|mixed,
 	 *     vectorizeAllViews: mixed|true, enabledViews: array<never, never>|mixed,
 	 *     includeMetadata: mixed|true, includeRelations: mixed|true,
-	 *     maxNestingDepth: 10|mixed, batchSize: 25|mixed, autoRetry: mixed|true}
+	 *     maxNestingDepth: 10|mixed, batchSize: 25|mixed, autoRetry: mixed|true,
+	 *     objectExtractionMode: 'background'|mixed}
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-retention-settings-must-be-configurable-via-api
 	 */
 	public function updateObjectSettingsOnly(array $objectData): array {
 		$beforeChange = $this->changeRecorder?->snapshot(keys: ['objectManagement']);
 		try {
-			$objectConfig = $this->overDefaults(defaults: self::OBJECT_DEFAULTS, values: $objectData);
+			$defaults = $this->objectDefaultsKeepingMode();
+			$objectConfig = $this->overDefaults(defaults: $defaults, values: $objectData);
+			if (in_array($objectConfig['objectExtractionMode'], self::OBJECT_EXTRACTION_MODES, true) === false) {
+				$objectConfig['objectExtractionMode'] = $defaults['objectExtractionMode'];
+			}
+
 			$this->appConfig->setValueString(AppIdentity::APP_ID, 'objectManagement', json_encode($objectConfig));
 			$this->recordSettingsChange(before: $beforeChange, keys: ['objectManagement']);
 			return $objectConfig;
@@ -192,6 +210,29 @@ class ObjectRetentionHandler implements ArchivalSettingsReaderInterface, Retenti
 			throw new RuntimeException('Failed to update Object Management settings: ' . $e->getMessage());
 		}
 	}//end updateObjectSettingsOnly()
+
+	/**
+	 * The object defaults, with the stored extraction mode as the mode's default.
+	 *
+	 * The vectorization modals save their own keys only, so a save without the
+	 * mode keeps the one the admin chose on the file configuration section.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function objectDefaultsKeepingMode(): array {
+		$defaults = self::OBJECT_DEFAULTS;
+		$stored = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, 'objectManagement', ''), true);
+		if (is_array($stored) === false) {
+			return $defaults;
+		}
+
+		$mode = $stored['objectExtractionMode'] ?? null;
+		if (in_array($mode, self::OBJECT_EXTRACTION_MODES, true) === true) {
+			$defaults['objectExtractionMode'] = $mode;
+		}
+
+		return $defaults;
+	}//end objectDefaultsKeepingMode()
 
 	/**
 	 * Get focused Retention settings only
@@ -210,6 +251,7 @@ class ObjectRetentionHandler implements ArchivalSettingsReaderInterface, Retenti
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-retention-settings-must-be-configurable-via-api
 	 */
+	#[\Override]
 	public function getRetentionSettingsOnly(): array {
 		try {
 			$retentionConfig = $this->appConfig->getValueString(AppIdentity::APP_ID, 'retention', '');
@@ -263,12 +305,13 @@ class ObjectRetentionHandler implements ArchivalSettingsReaderInterface, Retenti
 	/**
 	 * Get archival settings (destruction scheduling, selectielijst config, etc.)
 	 *
-	 * @return array Archival configuration settings
+	 * @return array<string, mixed> Archival configuration settings
 	 *
 	 * @throws \RuntimeException If archival settings retrieval fails
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-retention-settings-must-be-configurable-via-api
 	 */
+	#[\Override]
 	public function getArchivalSettingsOnly(): array {
 		try {
 			$archivalConfig = $this->appConfig->getValueString(AppIdentity::APP_ID, 'archival', '');
@@ -328,21 +371,15 @@ class ObjectRetentionHandler implements ArchivalSettingsReaderInterface, Retenti
 	 *
 	 * @return string[] Version information
 	 *
-	 * @throws \RuntimeException If version information retrieval fails
-	 *
 	 * @psalm-return array{appName: 'Open Register', appVersion: '0.2.3'}
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function getVersionInfoOnly(): array {
-		try {
-			return [
-				'appName' => 'Open Register',
-				'appVersion' => '0.2.3',
-			];
-		} catch (Exception $e) {
-			throw new RuntimeException('Failed to retrieve version information: ' . $e->getMessage());
-		}
+		return [
+			'appName' => 'Open Register',
+			'appVersion' => '0.2.3',
+		];
 	}//end getVersionInfoOnly()
 
 	/**

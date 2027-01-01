@@ -64,4 +64,13 @@ interface FlowStateMapperInterface {
 	 *                     concurrent insert of the same flow.
 	 */
 	public function put(string $flowId, array $state): FlowState;
+
+	/**
+	 * Drop a flow's state, so its bookkeeping does not outlive the flow.
+	 *
+	 * @param string $flowId The flow's uuid.
+	 *
+	 * @return void
+	 */
+	public function deleteByFlow(string $flowId): void;
 }//end interface

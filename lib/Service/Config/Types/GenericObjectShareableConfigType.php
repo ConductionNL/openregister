@@ -75,6 +75,7 @@ class GenericObjectShareableConfigType implements IShareableConfigType {
 	 *
 	 * @return string The id.
 	 */
+	#[\Override]
 	public function getId(): string {
 		return $this->identity->id;
 	}//end getId()
@@ -84,6 +85,7 @@ class GenericObjectShareableConfigType implements IShareableConfigType {
 	 *
 	 * @return string The name.
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->identity->name;
 	}//end getDisplayName()
@@ -93,6 +95,7 @@ class GenericObjectShareableConfigType implements IShareableConfigType {
 	 *
 	 * @return string The topic.
 	 */
+	#[\Override]
 	public function getTopic(): string {
 		return $this->identity->topic;
 	}//end getTopic()
@@ -119,6 +122,7 @@ class GenericObjectShareableConfigType implements IShareableConfigType {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function serialise(array $selection): array {
 		$wanted = array_map('strval', (array)($selection['ids'] ?? []));
 
@@ -180,6 +184,7 @@ class GenericObjectShareableConfigType implements IShareableConfigType {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function deserialise(array $bundle): array {
 		$installed = [];
 		foreach ((array)($bundle['objects'] ?? []) as $object) {

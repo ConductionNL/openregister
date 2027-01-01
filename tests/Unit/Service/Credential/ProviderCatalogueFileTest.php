@@ -21,16 +21,17 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The catalogue is read once from the app path; a missing or malformed file yields no providers.
- *
- * @covers \OCA\OpenRegister\Service\Credential\ProviderCatalogue
  */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\ProviderCatalogue::class)]
 final class ProviderCatalogueFileTest extends TestCase {
 
 	private string $appPath;
@@ -59,6 +60,7 @@ final class ProviderCatalogueFileTest extends TestCase {
 	 * @return void
 	 */
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		@unlink($this->appPath . '/lib/Settings/credential-providers.json');
 		@rmdir($this->appPath . '/lib/Settings');
 		@rmdir($this->appPath . '/lib');
@@ -114,6 +116,24 @@ final class ProviderCatalogueFileTest extends TestCase {
 
 		$this->assertSame([], $this->catalogue()->all());
 	}//end testAMissingFileYieldsNoProviders()
+
+	/**
+	 * A file that exists but cannot be read yields no providers and a warning naming the path.
+	 *
+	 * @return void
+	 */
+	public function testAFileThatCannotBeReadYieldsNoProviders(): void {
+		$path = $this->appPath . '/lib/Settings/credential-providers.json';
+		$this->write('{"providers": {"github": {"label": "GitHub"}}}');
+		FunctionShadow::override(
+			'file_get_contents',
+			static fn (array $args, callable $real): mixed => $args[0] === $path ? false : $real(...$args)
+		);
+		$this->logger->expects($this->once())->method('warning')
+			->with('[ProviderCatalogue] catalogue file could not be read: ' . $path);
+
+		$this->assertSame([], $this->catalogue()->all());
+	}//end testAFileThatCannotBeReadYieldsNoProviders()
 
 	/**
 	 * A file that is not provider JSON yields no providers and a warning.

@@ -1,4 +1,4 @@
-/**
+/*!
  * The AVG case dialogs that act on one case (RedactionDialog,
  * DenialComposerDialog) take the same props and offer the active pack's
  * denial grounds the same way.
@@ -8,6 +8,7 @@
  *
  * @spec exclude Unit test of presentational dialog props.
  */
+
 import DenialComposerDialog from './DenialComposerDialog.vue'
 import RedactionDialog from './RedactionDialog.vue'
 
@@ -37,8 +38,15 @@ describe.each([
 
 	it('offers the pack denial grounds that have a key', () => {
 		const options = dialog.computed.groundOptions.call({ pack })
-		expect(options.map((o) => o.value)).toEqual(['art15_4', 'manifestly_unfounded'])
-		expect(options[0]).toEqual({ value: 'art15_4', label: 'Rights of others', citation: 'Art. 15(4)' })
+		expect(options.map((o) => o.value)).toEqual([
+			'art15_4',
+			'manifestly_unfounded',
+		])
+		expect(options[0]).toEqual({
+			value: 'art15_4',
+			label: 'Rights of others',
+			citation: 'Art. 15(4)',
+		})
 	})
 
 	it('offers no grounds without a pack', () => {

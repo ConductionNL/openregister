@@ -28,7 +28,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -37,17 +37,35 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest;
 use OCA\OpenRegister\Service\ExportService;
+use OCA\OpenRegister\Service\Export\ExportServiceAccess;
+use OCA\OpenRegister\Service\Export\ExportServiceReaders;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCP\IGroupManager;
-use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PhpOffice\PhpSpreadsheet\Reader\Csv as CsvReader;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExportService
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExportService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportTable::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\SheetTitle::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\SpreadsheetCell::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyAccessRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaProperty::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\StoredEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CsvCell::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportServiceAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportServiceReaders::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Export\ExportServiceOutput::class)]
 class ExportServiceTsvTest extends TestCase {
 
 	private ExportService $service;
@@ -61,12 +79,16 @@ class ExportServiceTsvTest extends TestCase {
 		$this->propertyRbacHandler = $this->createMock(PropertyRbacHandler::class);
 
 		$this->service = new ExportService(
-			$this->createMock(RegisterMapper::class),
-			$this->createMock(IUserManager::class),
-			$this->createMock(IGroupManager::class),
-			$this->objectService,
-			$this->createMock(CacheHandler::class),
-			$this->propertyRbacHandler,
+			new ExportServiceReaders(
+				$this->createMock(RegisterMapper::class),
+				$this->objectService,
+				$this->createMock(CacheHandler::class)
+			),
+			new ExportServiceAccess(
+				$this->createMock(IGroupManager::class),
+				$this->propertyRbacHandler,
+				(new \ReflectionClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class))->newInstanceWithoutConstructor()
+			)
 		);
 	}//end setUp()
 

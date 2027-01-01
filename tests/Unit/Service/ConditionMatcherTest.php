@@ -1,6 +1,6 @@
 <?php
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\ConditionUserResolvers;
@@ -123,8 +123,8 @@ class ConditionMatcherTest extends TestCase {
 			'@self' => ['organisation' => 'self-value'],
 		];
 
-		$this->assertFalse(condition: $this->matcher->objectMatchesConditions(object: $object, match: ['_organisation' => 'direct-value']));
-		$this->assertTrue(condition: $this->matcher->objectMatchesConditions(object: $object, match: ['_organisation' => 'self-value']));
+		$this->assertFalse($this->matcher->objectMatchesConditions(object: $object, match: ['_organisation' => 'direct-value']));
+		$this->assertTrue($this->matcher->objectMatchesConditions(object: $object, match: ['_organisation' => 'self-value']));
 	}
 
 	public function testObjectMatchesConditionsWithOperatorArray(): void {
@@ -310,6 +310,26 @@ class ConditionMatcherTest extends TestCase {
 		$this->assertFalse($this->matcher->objectMatchesConditions($object, $match));
 	}
 
+	/**
+	 * A nested path reads the stored JSON: a JSON object under `$contains` reads as missing, a relation is not unwrapped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md
+	 */
+	public function testANestedPathComparesTheStoredJson(): void {
+		$object = ['meta' => ['flags' => ['a' => 'on'], 'owner' => ['id' => 'uuid-1']]];
+
+		$this->operatorEvaluator
+			->expects($this->once())
+			->method('valueMatchesOperator')
+			->with(null, ['$contains' => 'on'])
+			->willReturn(false);
+
+		$this->assertFalse($this->matcher->objectMatchesConditions($object, ['meta.flags' => ['$contains' => 'on']]));
+		$this->assertFalse($this->matcher->objectMatchesConditions($object, ['meta.owner' => 'uuid-1']));
+	}//end testANestedPathComparesTheStoredJson()
+
 	public function testObjectMatchesPlainArrayValueWithoutIdKeyStaysArray(): void {
 		// Arrays without an 'id' key are NOT resolved relations — they stay as-is.
 		// The comparison falls into the "null/array" branch below and returns true
@@ -329,10 +349,10 @@ class ConditionMatcherTest extends TestCase {
 	public function testSelfAnswersMetadataBeforeTheBody(): void {
 		$object = ['_organisation' => 'org-forged', '_owner' => 'eve', '@self' => ['organisation' => 'org-real', 'owner' => 'alice']];
 
-		$this->assertFalse(condition: $this->matcher->objectMatchesConditions(object: $object, match: ['_organisation' => 'org-forged']));
-		$this->assertTrue(condition: $this->matcher->objectMatchesConditions(object: $object, match: ['_organisation' => 'org-real']));
-		$this->assertFalse(condition: $this->matcher->objectMatchesConditions(object: $object, match: ['_owner' => 'eve']));
-		$this->assertTrue(condition: $this->matcher->objectMatchesConditions(object: $object, match: ['_owner' => 'alice']));
+		$this->assertFalse($this->matcher->objectMatchesConditions(object: $object, match: ['_organisation' => 'org-forged']));
+		$this->assertTrue($this->matcher->objectMatchesConditions(object: $object, match: ['_organisation' => 'org-real']));
+		$this->assertFalse($this->matcher->objectMatchesConditions(object: $object, match: ['_owner' => 'eve']));
+		$this->assertTrue($this->matcher->objectMatchesConditions(object: $object, match: ['_owner' => 'alice']));
 	}//end testSelfAnswersMetadataBeforeTheBody()
 
 	/**
@@ -341,8 +361,8 @@ class ConditionMatcherTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFlatRowStillAnswersMetadata(): void {
-		$this->assertTrue(condition: $this->matcher->objectMatchesConditions(object: ['_organisation' => 'org-a'], match: ['_organisation' => 'org-a']));
-		$this->assertFalse(condition: $this->matcher->objectMatchesConditions(object: ['_organisation' => 'org-a'], match: ['_organisation' => 'org-b']));
+		$this->assertTrue($this->matcher->objectMatchesConditions(object: ['_organisation' => 'org-a'], match: ['_organisation' => 'org-a']));
+		$this->assertFalse($this->matcher->objectMatchesConditions(object: ['_organisation' => 'org-a'], match: ['_organisation' => 'org-b']));
 	}//end testAFlatRowStillAnswersMetadata()
 
 	/**

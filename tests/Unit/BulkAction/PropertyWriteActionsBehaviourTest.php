@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\BulkJobMember;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -109,9 +110,7 @@ class PropertyWriteActionsBehaviourTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider badPropertiesProvider
-	 */
+	#[DataProvider('badPropertiesProvider')]
 	public function testSetPropertiesRefusesAMissingEmptyOrScalarProperties(array $parameters): void {
 		$this->assertSame(
 			'refused: The action openregister:set-properties needs a properties object holding at least one property to write.',
@@ -141,9 +140,7 @@ class PropertyWriteActionsBehaviourTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider badPropertyProvider
-	 */
+	#[DataProvider('badPropertyProvider')]
 	public function testAssignRefusesAMissingBlankOrNonStringProperty(array $parameters): void {
 		$this->assertSame(
 			'refused: The action openregister:assign needs a property naming the field that holds the handler.',

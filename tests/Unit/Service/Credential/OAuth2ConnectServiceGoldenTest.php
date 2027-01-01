@@ -23,14 +23,14 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Credential;
+namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
-use OCA\OpenRegister\Service\Credential\CredentialMintOptions;
-use OCA\OpenRegister\Service\Credential\CredentialMint;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMint;
 use OCA\OpenRegister\Service\Credential\OAuth2AuthorizationRequest;
 use OCA\OpenRegister\Service\Credential\TokenSetAddress;
 use OCA\OpenRegister\Service\Credential\OAuth2AccountIdentity;
@@ -46,6 +46,7 @@ use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -141,6 +142,11 @@ class OAuth2ConnectServiceGoldenTest extends TestCase {
 		}
 	}
 
+	/**
+	 * The tenant's client id lands on the object and its secret only as a reference to a separate credential.
+	 *
+	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#scenario-a-client-secret-is-referenced-never-stored
+	 */
 	public function testAFirstConnectPostsTheExactTokenRequestAndMintsTheCredential(): void {
 		$id = $this->service(provider: $this->mastodon())->complete(claims: [
 				'p' => 'mastodon', 'u' => 'alice', 'h' => 'https://mastodon.example', 's' => 'organisation', 'o' => 'org-1',
@@ -282,11 +288,11 @@ class OAuth2ConnectServiceGoldenTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider refusedReauthorisations
 	 *
 	 * @param array<string, mixed>|null $stored The stored credential.
 	 * @param string $message The expected refusal.
 	 */
+	#[DataProvider('refusedReauthorisations')]
 	public function testAReauthorisationThatWouldRepointIsRefusedBeforeAnyExchange(?array $stored, string $message): void {
 		$this->stored = $stored;
 

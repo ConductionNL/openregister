@@ -137,7 +137,7 @@ class ApiSurfaceController extends Controller {
 	 *
 	 * @return JSONResponse The capabilities.
 	 *
-	 * @psalm-return JSONResponse<200, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200, array<string, mixed>, array{}>
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-publishes-its-capabilities-and-its-limits-req-avs-002
 	 *
@@ -145,8 +145,8 @@ class ApiSurfaceController extends Controller {
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
-	#[AnonRateLimit(limit: 60, period: 60)]
 	#[UserRateLimit(limit: 600, period: 60)]
+	#[AnonRateLimit(limit: 120, period: 60)]
 	public function capabilities(): JSONResponse {
 		if ($this->userSession->isLoggedIn() === true) {
 			return new JSONResponse(data: $this->capabilities->sessionCapabilities());
@@ -165,7 +165,7 @@ class ApiSurfaceController extends Controller {
 	 *
 	 * @return JSONResponse The version list.
 	 *
-	 * @psalm-return JSONResponse<200, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200, array<string, mixed>, array{}>
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md#requirement-two-contract-versions-are-served-at-once-with-a-declared-lifecycle-req-avs-005
 	 *
@@ -173,8 +173,8 @@ class ApiSurfaceController extends Controller {
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
-	#[AnonRateLimit(limit: 60, period: 60)]
 	#[UserRateLimit(limit: 600, period: 60)]
+	#[AnonRateLimit(limit: 120, period: 60)]
 	public function versions(): JSONResponse {
 		return new JSONResponse(
 			data: [
@@ -201,7 +201,7 @@ class ApiSurfaceController extends Controller {
 	 *
 	 * @return JSONResponse The description, or the refusal.
 	 *
-	 * @psalm-return JSONResponse<200|404|410|500, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200|404|410|500, array<string, mixed>, array{}>
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md#requirement-two-contract-versions-are-served-at-once-with-a-declared-lifecycle-req-avs-005
 	 *
@@ -231,18 +231,30 @@ class ApiSurfaceController extends Controller {
 			return $this->withdrawn(versionId: $declared->id, successor: $declared->successor);
 		}
 
+		return $this->documentOrFailure(
+			versionId: $declared->id,
+			build: fn (): array => $this->contracts->documentFor(version: $declared, registerId: $this->registerFilter())
+		);
+
+	}//end contract()
+
+	/**
+	 * The contract document a builder returns, or 500 when it cannot be generated.
+	 *
+	 * @param string                           $versionId The served version.
+	 * @param callable(): array<string, mixed> $build     Generates the document.
+	 *
+	 * @return JSONResponse
+	 */
+	private function documentOrFailure(string $versionId, callable $build): JSONResponse {
 		try {
-			$document = $this->contracts->documentFor(
-				version: $declared,
-				registerId: $this->registerFilter(),
-			);
+			$document = $build();
 		} catch (Throwable $e) {
-			return $this->generationFailed(versionId: $declared->id, exception: $e);
+			return $this->generationFailed(versionId: $versionId, exception: $e);
 		}
 
 		return new JSONResponse(data: $document);
-
-	}//end contract()
+	}//end documentOrFailure()
 
 	/**
 	 * The answer for a version this instance does not declare.

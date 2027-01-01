@@ -31,7 +31,7 @@
           {"id": 203, "type": "date", "name": "Deadline", "order": 3, "primary": false, "date_include_time": false},
           {"id": 204, "type": "boolean", "name": "Afgerond", "order": 4, "primary": false}
         ],
-        "views": [],
+        "views": [{"id": 1, "type": "grid", "name": "Alle taken"}, {"id": 2, "type": "kanban", "name": "Per status"}, {"id": 3, "type": "form", "name": "Nieuwe taak"}],
         "rows": [
           {"id": 1, "order": "1.00000000000000000000", "field_200": "Graven", "field_201": [1], "field_202": 7, "field_203": "2026-12-01", "field_204": false},
           {"id": 2, "order": "2.00000000000000000000", "field_200": "Schommel plaatsen", "field_201": [2], "field_202": 8, "field_203": null, "field_204": true},

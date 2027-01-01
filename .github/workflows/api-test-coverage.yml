@@ -21,12 +21,18 @@ name: api-test-coverage
 # PR ref). Override per-job if a future step needs more.
 permissions:
   contents: read
+  actions: read
 
 on:
-  push:
-    branches: [main]
+  # Release path only (ADR-145): a live Nextcloud on every pull request into main and every push to main took most of
+  # the org's runners (28 Dec 2026: openregister jobs waited about 48 minutes for one, other repos about 2).
   pull_request:
-    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [beta, 'stable*']
+  release:
+    types: [published]
+  schedule:
+    - cron: '43 3 * * *'
   workflow_dispatch:
     inputs:
       collections:
@@ -45,6 +51,7 @@ concurrency:
 
 jobs:
   newman-suite:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     name: Newman API Test Suite
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -52,40 +59,107 @@ jobs:
       contents: read
 
     steps:
-      - name: Checkout repo
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      # Changed paths (ADR-145 shape, decided inside this job so the check still
+      # reports and a required status is satisfied). Every later step carries
+      # `if: steps.scope.outputs.code != 'false'`. FAILS SAFE TOWARDS RUNNING:
+      # schedule, dispatch, branch creation, an unreadable or truncated diff,
+      # or a source file outside the globs all run the suite.
+      - name: Changed paths
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BEFORE: ${{ github.event.before }}
+          BRANCH: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          GLOBS: 'lib/ src/ tests/ appinfo/ tools/ scripts/ templates/ composer.json composer.lock package.json package-lock.json phpunit .github/ sigrid'
+        run: |
+          set -uo pipefail
+          emit() {
+            echo "code=$1" >> "$GITHUB_OUTPUT"
+            echo "### Changed-path filter: this suite $([ "$1" = true ] && echo RUNS || echo is SKIPPED). $2" >> "$GITHUB_STEP_SUMMARY"
+            echo "$2"
+            exit 0
+          }
+          case "$EVENT" in
+            pull_request) BASE="$BASE_SHA" ;;
+            push)
+              case "$BEFORE" in ""|0000000000000000000000000000000000000000) emit true "the push created the branch." ;; esac
+              # Diff from the last push run on this branch that finished
+              # uncancelled: a cancelled run gave no verdict on its commits.
+              WF="$(gh api "repos/$REPO/actions/runs/$RUN_ID" --jq '"\(.workflow_id) \(.run_number)"' 2>/dev/null)" || emit true "could not read this run."
+              read -r WORKFLOW_ID RUN_NUMBER <<< "$WF"
+              BASE="$(gh api "repos/$REPO/actions/workflows/$WORKFLOW_ID/runs?branch=$BRANCH&event=push&status=completed&per_page=50" \
+                --jq "[.workflow_runs[] | select(.run_number < $RUN_NUMBER and .conclusion != \"cancelled\" and .conclusion != \"skipped\")] | sort_by(.run_number) | last | .head_sha // empty" 2>/dev/null)" \
+                || emit true "could not list earlier runs."
+              [ -n "$BASE" ] || emit true "no finished earlier push run to diff against."
+              ;;
+            *) emit true "the $EVENT event always runs." ;;
+          esac
+          [ -n "$BASE" ] || emit true "no base commit."
+          RESP="$(gh api "repos/$REPO/compare/${BASE}...${HEAD_SHA}" --paginate --jq '.files[].filename' 2>/dev/null)" || emit true "the compare API failed."
+          [ -n "$RESP" ] || emit true "the diff lists no files."
+          N="$(printf '%s\n' "$RESP" | wc -l)"
+          [ "$N" -lt 300 ] || emit true "the diff lists $N files (the API truncates at 300)."
+          for G in $GLOBS; do
+            if printf '%s\n' "$RESP" | grep -q "^$G"; then emit true "a changed path starts with $G."; fi
+          done
+          if printf '%s\n' "$RESP" | grep -qE '\.(php|js|mjs|cjs|ts|tsx|vue|css|scss)$'; then
+            emit true "a source file changed outside the code paths, so the filter is not trusted."
+          fi
+          emit false "no changed path touches code, tests, manifests or workflows ($N file(s))."
 
-      - name: Set up PHP
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+      - if: steps.scope.outputs.code != 'false'
+        name: Checkout repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - if: steps.scope.outputs.code != 'false'
+        name: Set up PHP
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
-          php-version: '8.3'
+          php-version: '8.4'
           tools: composer:v2
           coverage: none
 
-      - name: Cache composer deps
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      - if: steps.scope.outputs.code != 'false'
+        name: Cache composer deps
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.composer/cache
           key: composer-${{ hashFiles('**/composer.lock') }}
           restore-keys: composer-
 
-      - name: Install composer deps (production)
+      - if: steps.scope.outputs.code != 'false'
+        name: Install composer deps (production)
         run: composer install --no-dev --no-interaction --no-progress --prefer-dist
 
-      - name: Set up Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - if: steps.scope.outputs.code != 'false'
+        name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
 
-      - name: Install Newman
+      - if: steps.scope.outputs.code != 'false'
+        name: Install Newman
         run: |
           npm ci --prefix tests/integration --ignore-scripts --no-audit --no-fund
           echo "$PWD/tests/integration/node_modules/.bin" >> "$GITHUB_PATH"
 
-      - name: Boot CI stack (db + Nextcloud)
+      - if: steps.scope.outputs.code != 'false'
+        name: Install Spectral
+        # Pinned to the root package.json devDependency's version; installed on
+        # its own so the job does not need the whole frontend npm ci.
+        run: npm install -g --ignore-scripts --no-audit --no-fund @stoplight/spectral-cli@6.17.0
+
+      - if: steps.scope.outputs.code != 'false'
+        name: Boot CI stack (db + Nextcloud)
         run: docker compose -f .github/docker-compose.ci.yml up -d
 
-      - name: Wait for Nextcloud to be installed
+      - if: steps.scope.outputs.code != 'false'
+        name: Wait for Nextcloud to be installed
         run: |
           for i in $(seq 1 60); do
             if docker exec nextcloud su -s /bin/bash www-data -c "php /var/www/html/occ status" 2>/dev/null | grep -q "installed: true"; then
@@ -97,19 +171,22 @@ jobs:
           done
           docker exec nextcloud su -s /bin/bash www-data -c "php /var/www/html/occ status"
 
-      - name: Copy openregister into container
+      - if: steps.scope.outputs.code != 'false'
+        name: Copy openregister into container
         run: |
           docker exec nextcloud mkdir -p /var/www/html/custom_apps/openregister
           # Stream the working tree (excluding heavy/local junk) into the container.
           tar --exclude='.git' --exclude='node_modules' --exclude='.claude' --exclude='tests/e2e/playwright-report' --exclude='tests/e2e/test-results' -cf - . | docker exec -i nextcloud tar -xf - -C /var/www/html/custom_apps/openregister
           docker exec nextcloud chown -R www-data:www-data /var/www/html/custom_apps/openregister
 
-      - name: Enable openregister app
+      - if: steps.scope.outputs.code != 'false'
+        name: Enable openregister app
         run: |
           docker exec nextcloud su -s /bin/bash www-data -c "php /var/www/html/occ app:enable openregister"
           docker exec nextcloud su -s /bin/bash www-data -c "php /var/www/html/occ app:list" | grep openregister
 
-      - name: Provide composer inside the container
+      - if: steps.scope.outputs.code != 'false'
+        name: Provide composer inside the container
         # The unit-suite step below runs INSIDE the nextcloud container, which
         # ships no composer — which is why this repo used to carry a committed
         # `composer.phar` at its root and invoke `php composer.phar install`.
@@ -142,7 +219,8 @@ jobs:
           # than 40 lines later where it reads as a dependency-install failure.
           docker exec nextcloud php /usr/local/bin/composer --version
 
-      - name: Provide git inside the container
+      - if: steps.scope.outputs.code != 'false'
+        name: Provide git inside the container
         # Same shape as the composer step above, and for the same reason: the
         # unit suite runs INSIDE the nextcloud container, and that image ships
         # no git.
@@ -172,7 +250,8 @@ jobs:
           # 40 lines later where it reads as a broken gate.
           docker exec -u www-data nextcloud git --version
 
-      - name: PHPUnit unit suite (in-container, HARD GATE)
+      - if: steps.scope.outputs.code != 'false'
+        name: PHPUnit unit suite (in-container, HARD GATE)
         # The unit suite requires the full Nextcloud runtime — the OCP stubs
         # reference Doctrine\DBAL\* and OC\* internals that only resolve once
         # lib/base.php is bootstrapped, so it CANNOT run in a bare PHP CI
@@ -205,7 +284,41 @@ jobs:
             OPENREGISTER_TEST_NC_ROOT=/var/www/html php vendor/bin/phpunit -c phpunit.xml --no-coverage --colors=never tests/Unit
           '
 
-      - name: Wait for openregister API to respond
+      - if: steps.scope.outputs.code != 'false'
+        name: Load PCOV for server coverage
+        # Measures which lib/ lines the Newman suite reaches. Loaded after the
+        # unit suite so that run is unchanged. collect.php (auto_prepend_file)
+        # writes each web request's executed lines to /tmp/or-coverage; it does
+        # nothing on the CLI. continue-on-error: a failed PCOV build costs the
+        # coverage report, never the API suite.
+        continue-on-error: true
+        run: |
+          docker exec -u root nextcloud bash -lc '
+            set -e
+            apt-get install -y -qq --no-install-recommends $PHPIZE_DEPS > /dev/null
+            pecl install pcov > /dev/null
+            docker-php-ext-enable pcov
+            printf "pcov.enabled=1\npcov.directory=/var/www/html/custom_apps/openregister/lib\nauto_prepend_file=/var/www/html/custom_apps/openregister/tests/newman/coverage/collect.php\n" > /usr/local/etc/php/conf.d/zz-openregister-coverage.ini
+            install -d -o www-data -g www-data /tmp/or-coverage
+            apache2ctl -k graceful
+          '
+          docker exec nextcloud php -r 'exit(extension_loaded("pcov") ? 0 : 1);'
+
+      - if: steps.scope.outputs.code != 'false'
+        name: Give OpenRegister a working malware scanner
+        # Every upload is refused with 503 unless files_antivirus runs over a
+        # working scanner (upload-malware-scan, REQ-UMS-001). Without this step
+        # the crud collection's six file operations failed on main from the
+        # first upload on ("files_antivirus is not installed and enabled").
+        # The or-clamav service comes up with the stack; the script waits for
+        # it, then installs and configures files_antivirus in the container.
+        env:
+          OCC: docker exec -u www-data nextcloud php /var/www/html/occ
+          AV_HOST: or-clamav
+        run: bash tests/integration/ci/files-antivirus.sh
+
+      - if: steps.scope.outputs.code != 'false'
+        name: Wait for openregister API to respond
         run: |
           # app:enable returns before the magic-mapping repair step + PHP-FPM
           # opcache warm-up finish. Newman starts firing requests within ~1s
@@ -240,7 +353,21 @@ jobs:
             sleep 2
           done
 
-      - name: Run Newman orchestrator
+      - if: steps.scope.outputs.code != 'false'
+        name: Lint the generated OpenAPI document (NL API Design Rules)
+        # Runs on the fresh instance, before Newman seeds and tears down its
+        # own registers, so the document is the same on every run. Fails on an
+        # error in .spectral.yml: ruleset 2.2.1 (tests/oas/) minus the declared
+        # deviations (design D-4), with the rules main does not pass yet as
+        # warnings. Spec: api-nl-design-rules-conformance task 6.1.
+        env:
+          BASE_URL: http://localhost:8080
+          ADMIN_USER: admin
+          ADMIN_PASSWORD: admin
+        run: bash scripts/lint-oas.sh
+
+      - if: steps.scope.outputs.code != 'false'
+        name: Run Newman orchestrator
         env:
           BASE_URL: http://localhost:8080
           ADMIN_USER: admin
@@ -265,9 +392,67 @@ jobs:
           COLLECTIONS: ${{ inputs.collections || 'crud graphql relations auth-matrix error-matrix referential-integrity flow-subjects' }}
         run: bash tests/newman/run-all.sh
 
+      - if: steps.scope.outputs.code != 'false'
+        name: Checkout the request budget helper
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: ConductionNL/.github
+          path: gates
+          sparse-checkout: hydra-gates/scripts/lib
+
+      - if: steps.scope.outputs.code != 'false'
+        name: Seed from a mounted directory, then assert it with Newman
+        # seed-from-a-mounted-directory task 1.3. The working tree copied into
+        # the container carries tests/fixtures/seed/; pointing
+        # openregister.seed_directory at it and running the repair step
+        # imports it the way an operator's mounted directory is imported.
+        # Runs after the Newman orchestrator so its register does not change
+        # the state the other collections start from.
+        run: |
+          docker exec nextcloud su -s /bin/bash www-data -c "php /var/www/html/occ config:system:set openregister.seed_directory --value=/var/www/html/custom_apps/openregister/tests/fixtures/seed"
+          docker exec nextcloud su -s /bin/bash www-data -c "php /var/www/html/occ maintenance:repair"
+          # The copy carries the ADR-124 request budget (gate 124), the same
+          # test the shared workflow adds to every collection it runs.
+          BUDGETED="$RUNNER_TEMP/seed-directory.postman_collection.json"
+          python3 "$PERF_HELPER" inject tests/integration/openregister-seed-directory.postman_collection.json "$BUDGETED" --budget-file tests/performance/budget.json
+          # An app password, not the account password: Nextcloud's password hash
+          # check adds about 300 ms to every Basic-auth request, which the budget
+          # would read as a slow route. Falls back to the account password.
+          APP_PASSWORD="$(curl -fsS -u admin:admin -H 'OCS-APIRequest: true' -H 'Accept: application/json' http://localhost:8080/ocs/v2.php/core/getapppassword | python3 -c 'import json,sys; print(json.load(sys.stdin)["ocs"]["data"]["apppassword"])' 2>/dev/null || true)"
+          if [ -n "$APP_PASSWORD" ]; then
+            echo "::add-mask::$APP_PASSWORD"
+          else
+            echo "::warning::Could not fetch an app password for admin; Newman keeps the account password."
+            APP_PASSWORD=admin
+          fi
+          newman run "$BUDGETED" \
+            --env-var base_url=http://localhost:8080 \
+            --env-var admin_user=admin \
+            --env-var "admin_password=$APP_PASSWORD"
+        env:
+          PERF_HELPER: ${{ github.workspace }}/gates/hydra-gates/scripts/lib/check_perf_budget.py
+          # The real target on a manual run, three times it on pull requests and pushes (shared runners).
+          PERF_API_BUDGET_MS: ${{ github.event_name == 'workflow_dispatch' && '100' || '300' }}
+
+      - name: Server coverage report
+        # Merges the per-request files into clover.xml and a summary, with the
+        # phpunit/php-code-coverage of the unit suite's dev install in /tmp/ortest.
+        # Lands in tests/newman/reports/coverage/, uploaded with the reports.
+        if: ${{ steps.scope.outputs.code != 'false' && (always()) }}
+        continue-on-error: true
+        run: |
+          docker exec -u www-data nextcloud php -d pcov.enabled=0 -d memory_limit=2G \
+            /var/www/html/custom_apps/openregister/tests/newman/coverage/report.php \
+            /tmp/ortest/vendor/autoload.php /tmp/or-coverage \
+            /var/www/html/custom_apps/openregister/lib /tmp/or-coverage-report
+          mkdir -p tests/newman/reports/coverage
+          docker cp nextcloud:/tmp/or-coverage-report/. tests/newman/reports/coverage/
+          { echo '### Server coverage of the Newman run'; echo '```'; cat tests/newman/reports/coverage/summary.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload Newman reports
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: ${{ steps.scope.outputs.code != 'false' && (always()) }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: newman-reports
           path: |
@@ -277,20 +462,20 @@ jobs:
           if-no-files-found: ignore
 
       - name: Collect docker logs on failure
-        if: failure()
+        if: ${{ steps.scope.outputs.code != 'false' && (failure()) }}
         run: |
           mkdir -p ci-logs
           docker compose -f .github/docker-compose.ci.yml logs --no-color > ci-logs/docker-compose.log
           docker exec nextcloud cat /var/www/html/data/nextcloud.log > ci-logs/nextcloud.log 2>&1 || true
 
       - name: Upload docker logs
-        if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: ${{ steps.scope.outputs.code != 'false' && (failure()) }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ci-logs
           path: ci-logs/
           retention-days: 14
 
       - name: Tear down CI stack
-        if: always()
+        if: ${{ steps.scope.outputs.code != 'false' && (always()) }}
         run: docker compose -f .github/docker-compose.ci.yml down -v

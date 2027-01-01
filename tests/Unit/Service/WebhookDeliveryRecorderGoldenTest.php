@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
+use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Exception\RequestException;
 use GuzzleHttp\Psr7\Request as GuzzleRequest;
 use GuzzleHttp\Psr7\Response as GuzzleResponse;
@@ -21,6 +22,8 @@ use OCA\OpenRegister\Db\WebhookLogMapper;
 use OCA\OpenRegister\Db\WebhookMapper;
 use OCA\OpenRegister\Service\WebhookDeliveryAttempt;
 use OCA\OpenRegister\Service\WebhookDeliveryRecorder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\StreamInterface;
 use Psr\Log\AbstractLogger;
@@ -29,12 +32,12 @@ use RuntimeException;
 /**
  * Golden test for WebhookDeliveryRecorder: pins the log entry, the statistics call,
  * the saved log row and the structured log lines of every delivery outcome.
- *
- * @covers \OCA\OpenRegister\Service\WebhookDeliveryRecorder
- * @uses \OCA\OpenRegister\Db\Webhook
- * @uses \OCA\OpenRegister\Db\WebhookLog
- * @uses \OCA\OpenRegister\Service\WebhookDeliveryAttempt
  */
+#[CoversClass(\OCA\OpenRegister\Service\WebhookDeliveryRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
+#[UsesClass(\OCA\OpenRegister\Db\WebhookLog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookDeliveryAttempt::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 final class WebhookDeliveryRecorderGoldenTest extends TestCase {
 
 	/** @var array<int,array{level:string,message:string,context:array}> */
@@ -126,6 +129,7 @@ final class WebhookDeliveryRecorderGoldenTest extends TestCase {
 		$this->assertTrue($this->recorder->recordResponse($delivery, ['status_code' => 204, 'body' => 'ok']));
 
 		$this->assertTrue($delivery->log->getSuccess());
+		$this->assertNull($delivery->log->getNextRetryAt(), 'a delivered webhook schedules no retry');
 		$this->assertSame(204, $delivery->log->getStatusCode());
 		$this->assertSame('ok', $delivery->log->getResponseBody());
 		$this->assertNull($delivery->log->getRequestBody());
@@ -193,6 +197,7 @@ final class WebhookDeliveryRecorderGoldenTest extends TestCase {
 		$this->recorder->recordResponse($delivery, ['status_code' => 199, 'body' => str_repeat('x', 1048577)]);
 
 		$this->assertNull($delivery->log->getNextRetryAt());
+		$this->assertFalse($delivery->log->getSuccess(), 'the last attempt stays failed');
 		$this->assertSame(str_repeat('x', 1048576) . '... [truncated]', $delivery->log->getResponseBody());
 		$this->assertCount(1, $this->logLines);
 		$this->assertSame([$delivery->log], $this->inserted);
@@ -254,6 +259,28 @@ final class WebhookDeliveryRecorderGoldenTest extends TestCase {
 		$this->assertNotNull($delivery->log->getNextRetryAt());
 		$this->assertSame('[WebhookService] Scheduling webhook retry', $this->logLines[1]['message']);
 		$this->assertSame(240, $this->logLines[1]['context']['delay']);
+	}
+
+	public function testARefusedConnectionIsRetried(): void {
+		// Guzzle 7's ConnectException is not a RequestException; a refused port is still a failed delivery.
+		$delivery = $this->delivery($this->webhook(), 1);
+		$exception = new ConnectException('Failed to connect to peer port 9', new GuzzleRequest('PUT', 'https://example.test/hook'));
+
+		$this->assertFalse($this->recorder->recordRequestFailure($delivery, $exception));
+
+		$log = $delivery->log;
+		$this->assertFalse($log->getSuccess());
+		$this->assertNull($log->getStatusCode());
+		$this->assertSame('Failed to connect to peer port 9', $log->getErrorMessage());
+		$this->assertSame('{"a":1}', $log->getRequestBody());
+		$this->assertNotNull($log->getNextRetryAt());
+		$this->assertSame([false], $this->statistics);
+		$this->assertSame([$log], $this->inserted);
+		$this->assertSame(
+			['connection_error' => true, 'request_url' => 'https://example.test/hook', 'request_method' => 'PUT', 'timeout' => 12],
+			$this->logLines[0]['context']['error_details']
+		);
+		$this->assertSame('[WebhookService] Scheduling webhook retry', $this->logLines[1]['message']);
 	}
 
 	public function testErrorResponseBodies(): void {

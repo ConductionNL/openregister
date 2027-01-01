@@ -20,19 +20,19 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
-use OCA\OpenRegister\Service\ConditionMatcher;
+use OCA\OpenRegister\Service\ConditionMatcherInterface;
 
 /**
  * Reads the tenancy meaning of a read rule.
  *
- * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 final class ReadRuleTenancy {
 
@@ -43,7 +43,7 @@ final class ReadRuleTenancy {
 	 *
 	 * @return bool True when the rule is marked.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function isMarked(mixed $rule): bool {
 		return is_array($rule) === true && ($rule[MatrixRowWhere::CROSS_ORGANISATION_KEY] ?? false) === true;
@@ -57,7 +57,7 @@ final class ReadRuleTenancy {
 	 *
 	 * @return array<string, true> `['crossOrganisation' => true]` or an empty list.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function markerOf(mixed $rule): array {
 		return array_filter([MatrixRowWhere::CROSS_ORGANISATION_KEY => $this->isMarked(rule: $rule)]);
@@ -71,7 +71,7 @@ final class ReadRuleTenancy {
 	 *
 	 * @return bool True when `public` reads unconditionally.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function readsPublicUnconditionally(mixed $readRules): bool {
 		if (is_array($readRules) === false) {
@@ -79,19 +79,30 @@ final class ReadRuleTenancy {
 		}
 
 		foreach ($readRules as $rule) {
-			if ($rule === 'public') {
-				return true;
-			}
-
-			if (is_array($rule) === true && ($rule['group'] ?? null) === 'public'
-				&& (is_array($rule['match'] ?? null) === false || $rule['match'] === [])
-			) {
+			if ($rule === 'public' || self::isUnmatchedPublicGroup(rule: $rule) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end readsPublicUnconditionally()
+
+	/**
+	 * Whether a rule is `{"group": "public"}` with no match, or an empty one.
+	 *
+	 * @param mixed $rule One read rule.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	private static function isUnmatchedPublicGroup(mixed $rule): bool {
+		if (is_array($rule) === false || ($rule['group'] ?? null) !== 'public') {
+			return false;
+		}
+
+		return is_array($rule['match'] ?? null) === false || $rule['match'] === [];
+	}//end isUnmatchedPublicGroup()
 
 	/**
 	 * Whether a rule's match binds a field other than `_organisation` to the
@@ -102,7 +113,7 @@ final class ReadRuleTenancy {
 	 *
 	 * @return bool True when such a field is bound.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function bindsFieldToCallerTenancy(array $rule): bool {
 		$match = ($rule['match'] ?? null);
@@ -128,7 +139,7 @@ final class ReadRuleTenancy {
 	 *
 	 * @return bool True when the value binds the row to the caller's tenancy.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function bindsCallerTenancy(mixed $value): bool {
 		if (is_array($value) === true && array_key_exists(MemberOfResolver::OPERATOR, $value) === true) {
@@ -146,13 +157,13 @@ final class ReadRuleTenancy {
 	 *
 	 * @return bool True when the value equals the caller's organisation.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function pinsCallerOrganisation(mixed $value): bool {
 		if (is_array($value) === true && count($value) === 1 && array_key_exists('$eq', $value) === true) {
 			$value = $value['$eq'];
 		}
 
-		return is_string($value) === true && in_array($value, ConditionMatcher::ORGANISATION_TOKENS, true) === true;
+		return is_string($value) === true && in_array($value, ConditionMatcherInterface::ORGANISATION_TOKENS, true) === true;
 	}//end pinsCallerOrganisation()
 }//end class

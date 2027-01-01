@@ -22,18 +22,19 @@ use OCA\OpenRegister\Controller\ObjectsController;
 use OCA\OpenRegister\Controller\RegistersController;
 use OCA\OpenRegister\Controller\SchemasController;
 use OCA\OpenRegister\Middleware\AnonymousEnvelopeMiddleware;
-use OCA\OpenRegister\Service\Rbac\AnonymousEnvelopeInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AnonymousRedactionInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\AnonymousEnvelopeMiddleware
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\AnonymousEnvelopeMiddleware::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class AnonymousEnvelopeConfigurationTest extends TestCase {
 
 	/**
@@ -72,7 +73,7 @@ class AnonymousEnvelopeConfigurationTest extends TestCase {
 
 	#[DataProvider('configurationControllers')]
 	public function testAnAnonymousConfigurationAnswerIsRedactedAsConfiguration(string $class): void {
-		$envelope = $this->createMock(AnonymousEnvelopeInterface::class);
+		$envelope = $this->createMock(AnonymousRedactionInterface::class);
 		$envelope->expects($this->once())->method('redactConfiguration')
 			->with(['title' => 'Register', 'owner' => 'alice'])
 			->willReturn(['title' => 'Register']);
@@ -88,7 +89,7 @@ class AnonymousEnvelopeConfigurationTest extends TestCase {
 	}//end testAnAnonymousConfigurationAnswerIsRedactedAsConfiguration()
 
 	public function testAnAnonymousDataAnswerIsRedactedAsData(): void {
-		$envelope = $this->createMock(AnonymousEnvelopeInterface::class);
+		$envelope = $this->createMock(AnonymousRedactionInterface::class);
 		$envelope->expects($this->once())->method('redact')
 			->with(['name' => 'x', 'owner' => 'alice'])
 			->willReturn(['name' => 'x']);

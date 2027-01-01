@@ -23,8 +23,8 @@ namespace OCA\OpenRegister\Files\Service\File;
 use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\RetainedAuditRowInterface;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -42,18 +42,28 @@ use Symfony\Component\Uid\Uuid;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/openregister
  * @version  1.0.0
+ *
+ * @spec openspec/specs/file-actions/spec.md#requirement-download-with-access-logging
  */
 class FileAuditHandler implements FileAuditHandlerInterface {
+
+	/**
+	 * The actions a public caller makes: without a session they are `anonymous`, every other one is `System`.
+	 *
+	 * @var array<int, string>
+	 */
+	private const PUBLIC_ACTIONS = ['file.downloaded', 'file.bulk_downloaded'];
+
 	/**
 	 * Constructor for FileAuditHandler.
 	 *
-	 * @param AuditTrailMapperInterface $auditTrailMapper Audit trail mapper for persisting entries.
+	 * @param RetainedAuditRowInterface $auditTrailMapper Core's audit-row port: retention expiry and insert.
 	 * @param IUserSession $userSession User session for current user context.
 	 * @param IRequest $request Request object for IP and user-agent.
 	 * @param LoggerInterface $logger Logger for logging operations.
 	 */
 	public function __construct(
-		private readonly AuditTrailMapperInterface $auditTrailMapper,
+		private readonly RetainedAuditRowInterface $auditTrailMapper,
 		private readonly IUserSession $userSession,
 		private readonly IRequest $request,
 		private readonly LoggerInterface $logger,
@@ -74,35 +84,12 @@ class FileAuditHandler implements FileAuditHandlerInterface {
 	 *
 	 * @return AuditTrail|null The persisted audit row, or null on failure.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-audit-trail-immutable/tasks.md#task-4
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
+	#[\Override]
 	public function logBulkDownload(ObjectEntity $object, BulkDownloadArchive $archive): ?AuditTrail {
-		$fileIds = $archive->fileIds;
-		$fileNames = $archive->fileNames;
-		$zipName = $archive->zipName;
-		$totalBytes = $archive->totalBytes;
-
 		try {
-			$auditTrail = $this->newAuditRow(object: $object, action: 'file.bulk_downloaded');
-			$auditTrail->setChanged(
-				[
-					'fileIds' => array_values($fileIds),
-					'fileNames' => array_values($fileNames),
-					'fileCount' => count($fileIds),
-					'zipName' => $zipName,
-					'totalBytes' => $totalBytes,
-				]
-			);
-
-			if ($this->stampSessionUser(auditTrail: $auditTrail) === false) {
-				// Anonymous bulk downloads still get attributed by IP + UA so the
-				// download can be traced back even without a logged-in user.
-				$remote = $this->request->getRemoteAddress();
-				$auditTrail->setUser('Anonymous');
-				$auditTrail->setUserName('Anonymous (' . $remote . ')');
-			}
-
-			return $this->persistRow(auditTrail: $auditTrail, object: $object);
+			return $this->persistRow(auditTrail: $this->bulkDownloadRow(object: $object, archive: $archive), object: $object);
 		} catch (Exception $e) {
 			$this->logger->warning(
 				message: '[FileAuditHandler] Failed to log bulk download: ' . $e->getMessage(),
@@ -111,6 +98,42 @@ class FileAuditHandler implements FileAuditHandlerInterface {
 			return null;
 		}//end try
 	}//end logBulkDownload()
+
+	/**
+	 * The bulk-download audit row, attributed to the session user or, without one,
+	 * to the anonymous caller as a single download is.
+	 *
+	 * @param ObjectEntity        $object  The parent object whose files were zipped.
+	 * @param BulkDownloadArchive $archive The file ids, file names, ZIP name and byte total of the archive.
+	 *
+	 * @return AuditTrail The unsaved row.
+	 */
+	private function bulkDownloadRow(ObjectEntity $object, BulkDownloadArchive $archive): AuditTrail {
+		$auditTrail = $this->newAuditRow(object: $object, action: 'file.bulk_downloaded');
+		$auditTrail->setChanged(
+			$this->attribute(auditTrail: $auditTrail, data: $this->bulkDownloadChanges(archive: $archive))
+		);
+
+		return $auditTrail;
+	}//end bulkDownloadRow()
+
+	/**
+	 * The archive's contents as the row's `changed` payload, so consumers can
+	 * reconstruct what was in the ZIP.
+	 *
+	 * @param BulkDownloadArchive $archive The file ids, file names, ZIP name and byte total of the archive.
+	 *
+	 * @return array<string, mixed> The payload.
+	 */
+	private function bulkDownloadChanges(BulkDownloadArchive $archive): array {
+		return [
+			'fileIds' => array_values($archive->fileIds),
+			'fileNames' => array_values($archive->fileNames),
+			'fileCount' => count($archive->fileIds),
+			'zipName' => $archive->zipName,
+			'totalBytes' => $archive->totalBytes,
+		];
+	}//end bulkDownloadChanges()
 
 	/**
 	 * Log a file-action audit trail entry tied to the parent object.
@@ -124,6 +147,11 @@ class FileAuditHandler implements FileAuditHandlerInterface {
 	 * timeline as object updates -- this matches how the existing
 	 * `createAuditTrail` flow stamps rows.
 	 *
+	 * Without a signed-in user, a public download is recorded as `anonymous`
+	 * with its address and user-agent, and any other action as `System`: a
+	 * background job that runs inside a web request (AJAX or webcron mode)
+	 * is not a visitor.
+	 *
 	 * Failures are swallowed and logged: audit logging must never break
 	 * the underlying file operation.
 	 *
@@ -134,16 +162,13 @@ class FileAuditHandler implements FileAuditHandlerInterface {
 	 *
 	 * @return AuditTrail|null The persisted audit row, or null on failure.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-audit-trail-immutable/tasks.md#task-4
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
+	#[\Override]
 	public function logFileAction(ObjectEntity $object, int $fileId, string $action, array $data=[]): ?AuditTrail {
 		try {
 			$auditTrail = $this->newAuditRow(object: $object, action: $action);
-			$auditTrail->setChanged(['fileId' => $fileId, 'data' => $data]);
-			if ($this->stampSessionUser(auditTrail: $auditTrail) === false) {
-				$auditTrail->setUser('System');
-				$auditTrail->setUserName('System');
-			}
+			$auditTrail->setChanged(['fileId' => $fileId, 'data' => $this->attribute(auditTrail: $auditTrail, data: $data)]);
 
 			return $this->persistRow(auditTrail: $auditTrail, object: $object);
 		} catch (Exception $e) {
@@ -156,6 +181,76 @@ class FileAuditHandler implements FileAuditHandlerInterface {
 		}//end try
 
 	}//end logFileAction()
+
+	/**
+	 * Attribute the row to the signed-in user, or else to the caller without a session,
+	 * by the action the row carries.
+	 *
+	 * @param AuditTrail           $auditTrail The row to attribute.
+	 * @param array<string, mixed> $data       The action's metadata.
+	 *
+	 * @return array<string, mixed> The metadata, with an anonymous caller's address and user-agent added.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#requirement-download-with-access-logging
+	 */
+	private function attribute(AuditTrail $auditTrail, array $data): array {
+		if ($this->stampSessionUser(auditTrail: $auditTrail) === true) {
+			return $data;
+		}
+
+		if (in_array($auditTrail->getAction(), self::PUBLIC_ACTIONS, true) === false) {
+			$this->stampSystem(auditTrail: $auditTrail);
+
+			return $data;
+		}
+
+		return $this->stampWithoutSession(auditTrail: $auditTrail, data: $data);
+	}//end attribute()
+
+	/**
+	 * Attribute a row that has no signed-in user.
+	 *
+	 * A web request without a session is an anonymous caller: the row says
+	 * `anonymous` and its data gains the caller's address and user-agent, so
+	 * the trail can say who saw a public file. Without a remote address there
+	 * is no web caller (a background job or the command line), and the row
+	 * says `System` as before.
+	 *
+	 * @param AuditTrail           $auditTrail The row to attribute.
+	 * @param array<string, mixed> $data       The action's metadata.
+	 *
+	 * @return array<string, mixed> The metadata, with the caller's address and user-agent for an anonymous caller.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#requirement-download-with-access-logging
+	 */
+	private function stampWithoutSession(AuditTrail $auditTrail, array $data): array {
+		$remote = $this->request->getRemoteAddress();
+		if ($remote === '') {
+			$this->stampSystem(auditTrail: $auditTrail);
+
+			return $data;
+		}
+
+		$auditTrail->setUser('anonymous');
+		$auditTrail->setUserName('anonymous');
+		$auditTrail->setIpAddress($remote);
+		$data['remoteAddress'] = $remote;
+		$data['userAgent'] = $this->request->getHeader('User-Agent');
+
+		return $data;
+	}//end stampWithoutSession()
+
+	/**
+	 * Attribute a row to the system: a background job or the command line.
+	 *
+	 * @param AuditTrail $auditTrail The row.
+	 *
+	 * @return void
+	 */
+	private function stampSystem(AuditTrail $auditTrail): void {
+		$auditTrail->setUser('System');
+		$auditTrail->setUserName('System');
+	}//end stampSystem()
 
 	/**
 	 * A new audit row keyed off the parent object, carrying the action.
@@ -172,8 +267,7 @@ class FileAuditHandler implements FileAuditHandlerInterface {
 		$auditTrail->setUuid((string)Uuid::v4());
 		$auditTrail->setObject($object->getId());
 		$auditTrail->setObjectUuid($object->getUuid());
-		$auditTrail->setRegister($object->getRegister());
-		$auditTrail->setSchema($object->getSchema());
+		$auditTrail->stampObjectScope(register: $object->getRegister(), schema: $object->getSchema());
 		$auditTrail->setAction($action);
 
 		return $auditTrail;

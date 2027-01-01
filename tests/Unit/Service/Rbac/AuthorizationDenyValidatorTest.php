@@ -26,24 +26,25 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Rbac;
+namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Exception\AuthorizationBlockException;
 use OCA\OpenRegister\Service\Rbac\AuthorizationDenyValidator;
 use OCA\OpenRegister\Service\Rbac\DenyEntryMatcher;
 use OCA\OpenRegister\Service\Rbac\DenyResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the save-time refusals.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\AuthorizationDenyValidator
- * @uses \OCA\OpenRegister\Exception\AuthorizationBlockException
- * @uses \OCA\OpenRegister\Service\Rbac\DenyEntryMatcher
- * @uses \OCA\OpenRegister\Service\Rbac\DenyResolver
- * @uses \OCA\OpenRegister\Service\Rbac\DenyCollision
- * @uses   \OCA\OpenRegister\Service\Rbac\DenyCollision
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\AuthorizationDenyValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\AuthorizationBlockException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEntryMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyCollision::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class AuthorizationDenyValidatorTest extends TestCase {
 
 	/**

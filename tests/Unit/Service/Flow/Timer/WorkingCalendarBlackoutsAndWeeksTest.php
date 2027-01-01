@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
+ * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
  */
 
 declare(strict_types=1);
@@ -30,20 +30,21 @@ use DateTimeZone;
 use OCA\OpenRegister\Exception\FlowTimerValidationException;
 use OCA\OpenRegister\Service\Flow\Timer\CalendarBlackoutRefusal;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Timer\CalendarBlackouts
- * @covers \OCA\OpenRegister\Service\Flow\Timer\CalendarBlackoutRefusal
- * @covers \OCA\OpenRegister\Service\Flow\Timer\CalendarWeekNumbering
- * @covers \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar
- * @covers \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinition
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\ServiceHours
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarHolidays
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\CalendarBlackouts::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\CalendarBlackoutRefusal::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\CalendarWeekNumbering::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\ServiceHours::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarHolidays::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class WorkingCalendarBlackoutsAndWeeksTest extends TestCase {
 
 	private const STEMBUS = ['name' => 'Stembusperiode', 'from' => '2027-03-08', 'to' => '2027-03-19', 'refuses' => ['hearing']];

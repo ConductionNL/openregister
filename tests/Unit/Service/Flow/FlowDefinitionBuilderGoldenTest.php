@@ -26,17 +26,20 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\FlowDefinitionBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Workflow\Transition;
 use Throwable;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowDefinitionBuilder
- * @uses \OCA\OpenRegister\Service\Flow\FlowGraph
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeDeclarations
- * @uses \OCA\OpenRegister\Service\Flow\LoweredFlow
- * @uses \OCA\OpenRegister\Service\Flow\EdgeArrival
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowDefinitionBuilder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowGraph::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\LoweredFlow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\EdgeArrival::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowErrorPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepRetry::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FlowDefinitionBuilderGoldenTest extends TestCase {
 
 	/**

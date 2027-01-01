@@ -24,7 +24,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -229,7 +229,7 @@ class ImportPreviewRow extends Entity implements JsonSerializable {
 	 *
 	 * @return bool True for a row an operator has to correct and load again.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-import-export/spec.md#requirement-the-failed-rows-of-an-import-are-exportable-and-retryable-req-rcn-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-failed-rows-of-an-import-are-exportable-and-retryable-req-rcn-006
 	 */
 	public function failed(): bool {
 		return $this->writes() === false || $this->outcome === self::OUTCOME_FAILED;
@@ -240,9 +240,13 @@ class ImportPreviewRow extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string, mixed> The serialised row.
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return array_merge(
-			(new TypedFieldsJson())->renamed(json: (new TypedFieldsJson())->serialise(fieldTypes: $this->getFieldTypes(), values: get_object_vars($this)), names: ['sourceRow' => 'row']),
+			(new TypedFieldsJson())->renamed(
+				json: (new TypedFieldsJson())->serialise(fieldTypes: $this->getFieldTypes(), values: get_object_vars($this)),
+				names: ['sourceRow' => 'row']
+			),
 			[
 				'candidates' => ($this->candidates ?? []),
 				'payload' => ($this->payload ?? []),

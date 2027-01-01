@@ -10,7 +10,7 @@
  * lookup misses) — accepted `_rbac`/`_multitenancy` parameters but never
  * applied them. A non-admin authenticated caller could therefore read ANY
  * object by UUID across ANY organisation, bypassing the multitenancy
- * boundary the scoped lookup (`findInRegisterSchemaTable`) already enforces
+ * boundary the scoped lookup (`findInTable`) already enforces
  * via `MagicSearchHandler::applyAccessControlToQuery()`.
  *
  * The fix re-runs that SAME access-control check against the one candidate
@@ -34,7 +34,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
+use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
+use OCA\OpenRegister\Db\MagicMapper\ReadPosture;
+use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
@@ -66,6 +70,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
 
 class MagicMapperFindAcrossAllMagicTablesAccessControlTest extends TestCase {
 
@@ -474,14 +479,16 @@ class MagicMapperFindAcrossAllMagicTablesAccessControlTest extends TestCase {
 				return $object;
 			}
 		);
-
-		$statisticsProperty = new \ReflectionProperty(MagicMapper::class, 'statisticsHandler');
-		$statisticsProperty->setAccessible(true);
-		$statisticsProperty->setValue($mapper, $statisticsHandler);
+		MagicMapperFields::set('statisticsHandler', $mapper, $statisticsHandler);
 
 		$searchHandler = $this->createMock(MagicSearchHandler::class);
 		$searchHandler->method('applyAccessControlToQuery')->willReturnCallback(
-			function (IQueryBuilder $qb, Schema $schema, bool $_rbac = true, bool $_multitenancy = true): void {
+			function (TableFilterRun $run, ReadPosture $posture): void {
+				$qb    = $run->qb;
+				$table = $run->table;
+				$schema = $table->schema;
+				$_rbac = $posture->rbac;
+				$_multitenancy = $posture->multitenancy;
 				// Recorded for assertion; the fake DB driver (not this seam)
 				// decides allow/deny for this test — see makeQueryBuilder().
 				$this->accessControlCalls[] = [
@@ -491,10 +498,7 @@ class MagicMapperFindAcrossAllMagicTablesAccessControlTest extends TestCase {
 				];
 			}
 		);
-
-		$searchProperty = new \ReflectionProperty(MagicMapper::class, 'searchHandler');
-		$searchProperty->setAccessible(true);
-		$searchProperty->setValue($mapper, $searchHandler);
+		MagicMapperFields::set('searchHandler', $mapper, $searchHandler);
 
 		$this->registerMapper->method('find')->willReturnCallback(
 			function (int $id) {
@@ -645,7 +649,7 @@ class MagicMapperFindAcrossAllMagicTablesAccessControlTest extends TestCase {
 
 		$this->expectException(DoesNotExistException::class);
 
-		\OCA\OpenRegister\Service\OrganisationContext::run(
+		(new \OCA\OpenRegister\Service\OrganisationContext())->run(
 			'org-a',
 			fn () => $this->makeMapper()->findAcross(
 				find: new MagicIdentifierFind(identifier: 'uuid-bypass'),
@@ -741,4 +745,35 @@ class MagicMapperFindAcrossAllMagicTablesAccessControlTest extends TestCase {
 
 		$this->makeMapper()->findAcross(find: new MagicIdentifierFind(identifier: 'uuid-unhydratable'));
 	}//end testAnUnhydratableRowIsSkipped()
+	/**
+	 * An administrator's bypass on a scale that binds administrators is checked like a scoped read: the hit the
+	 * access query denies is not returned.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 */
+	public function testABypassThatABindingScaleNarrowsIsStillChecked(): void {
+		$table = $this->givenLiveTable(
+			registerId: 9,
+			schemaId: 10,
+			rows: [$this->row(id: 3, uuid: 'uuid-team-only')]
+		);
+		$this->deniedTables = [$table];
+
+		$mapper = $this->makeMapper();
+		$rbac   = $this->createMock(\OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler::class);
+		$rbac->method('administratorClassificationSql')->willReturn("`level` IN ('open')");
+		MagicMapperFields::set('rbacHandler', $mapper, $rbac);
+
+		try {
+			$mapper->findAcross(find: new MagicIdentifierFind(identifier: 'uuid-team-only'), _rbac: false, _multitenancy: false);
+			$this->fail('a hit the access query denies must not be returned');
+		} catch (DoesNotExistException) {
+			// Expected.
+		}
+
+		$this->assertSame(1, $this->accessControlQueries);
+		$this->assertSame([['schemaId' => 10, '_rbac' => false, '_multitenancy' => false]], $this->accessControlCalls);
+	}//end testABypassThatABindingScaleNarrowsIsStillChecked()
 }//end class

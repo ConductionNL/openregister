@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\File\FolderManagementHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderLookupInterface;
 use OCA\OpenRegister\Service\Rbac\HierarchyDescender;
 use OCA\OpenRegister\Service\Rbac\InheritedGrantLister;
 use OCA\OpenRegister\Service\Rbac\ObjectShareReader;
@@ -34,22 +34,21 @@ use OCP\IUser;
 use OCP\Share\IManager;
 use OCP\Share\IAttributes;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
  * Task 2.1.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\ObjectShareReader
- * @covers \OCA\OpenRegister\Service\Rbac\InheritedGrantLister
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Rbac\FolderShareScan
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses   \OCA\OpenRegister\Service\Rbac\FolderShareScan
- * @uses   \OCA\OpenRegister\Service\Rbac\ShareGrantAttributes
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ObjectRef
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ObjectShareReader::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\InheritedGrantLister::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\FolderShareScan::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ShareGrantAttributes::class)]
 class ObjectShareReaderTest extends TestCase {
 
 	/**
@@ -81,7 +80,7 @@ class ObjectShareReaderTest extends TestCase {
 		$node = $this->createMock(Folder::class);
 		$node->method('getOwner')->willReturn($folder === 'ownerless' ? null : $systemUser);
 
-		$folders = $this->createMock(FolderManagementHandler::class);
+		$folders = $this->createMock(ObjectFolderLookupInterface::class);
 		$folders->method('getObjectFolder')->willReturnCallback(
 			function () use ($node): Folder {
 				$this->created = true;
@@ -201,6 +200,32 @@ class ObjectShareReaderTest extends TestCase {
 
 		$this->assertSame(['ocinternal:7', 'ocinternal:9'], array_keys($reader->sharesOn(object: $this->object(), sharers: ['bea'])));
 	}//end testThePanelReadingListsEveryGrantButNoSharerView()
+
+	/**
+	 * A share made through the platform sharing surface on the object's folder
+	 * is the core folder share itself, so its sharer's reading and the folder
+	 * owner's re-share reading both answer it; the object's share list holds it
+	 * once (platform-share-provider REQ-PSH-001, "one model, one answer").
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/platform-share-provider/spec.md
+	 */
+	public function testAShareMadeThroughThePlatformSurfaceIsListedOnce(): void {
+		$platformShare = $this->share('ocinternal:12', 'carla');
+		$reader = $this->readerFor(
+			static fn (string $sharer, int $type): array => (in_array($sharer, ['bea', 'openregister'], true) === true && $type === IShare::TYPE_USER)
+				? [$platformShare]
+				: []
+		);
+
+		$found = $reader->sharesOn(object: $this->object(), sharers: ['bea']);
+
+		$this->assertSame(['ocinternal:12'], array_keys($found));
+		$this->assertSame('user', $found['ocinternal:12']['type']);
+		$this->assertSame($platformShare, $found['ocinternal:12']['share']);
+		$this->assertSame(['bea', 'openregister'], array_values(array_unique(array_column($this->asked, 0))));
+	}//end testAShareMadeThroughThePlatformSurfaceIsListedOnce()
 
 	/**
 	 * The complete reading also asks as the folder owner with re-shares, so a colleague's share is found.

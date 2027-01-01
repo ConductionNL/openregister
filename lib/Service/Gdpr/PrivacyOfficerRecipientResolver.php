@@ -29,7 +29,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+ * @spec openspec/specs/dsar-deadline-escalation/spec.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\RecipientResolverInterfa
 /**
  * Resolve the pack-declared privacy-officer group to notification uids.
  *
- * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+ * @spec openspec/specs/dsar-deadline-escalation/spec.md
  *   (Requirement: Deadline breach is stamped on the case and visible to the privacy officer)
  */
 class PrivacyOfficerRecipientResolver implements RecipientResolverInterface {
@@ -78,11 +78,12 @@ class PrivacyOfficerRecipientResolver implements RecipientResolverInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $context is part of the resolver contract.
 	 *
-	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md
 	 *   (Scenario: Breach notifies handler and privacy officer)
 	 */
+	#[\Override]
 	public function resolve(ObjectEntity $object, array $context): array {
-		$case = ($object->getObject() ?? []);
+		$case = $object->getObject();
 
 		// Notification dispatch may run from a user write OR a system sweep;
 		// resolve the pack system-scoped so both paths see the same pack.

@@ -28,7 +28,6 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 
 /**
@@ -37,6 +36,12 @@ use OCP\Migration\IOutput;
  * @spec openspec/changes/automation-run-records/design.md
  */
 class Version1Date20261113120000 extends TargetedMigrationStep {
+
+	/**
+	 * The JSON file beside this migration that holds the table it creates: its columns (name => [type, options])
+	 * and its indexes (name => [columns, unique]). The primary key is `id`.
+	 */
+	private const TABLE_FILE = __DIR__ . '/automation-records-table.json';
 
 	/**
 	 * Change the database schema.
@@ -49,38 +54,17 @@ class Version1Date20261113120000 extends TargetedMigrationStep {
 	 *
 	 * @spec openspec/changes/automation-run-records/design.md
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
-		/*
-		 * @var ISchemaWrapper $schema
-		 */
-
 		$schema = $schemaClosure();
 
 		if ($schema->hasTable('openregister_automation_records') === true) {
 			return $schema;
 		}
 
-		$table = $schema->createTable('openregister_automation_records');
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-		$table->addColumn('kind', Types::STRING, ['notnull' => true, 'length' => 32]);
-		$table->addColumn('automation_key', Types::STRING, ['notnull' => true, 'length' => 191, 'default' => '']);
-		$table->addColumn('name', Types::STRING, ['notnull' => true, 'length' => 191, 'default' => '']);
-		$table->addColumn('transition', Types::STRING, ['notnull' => false, 'length' => 191]);
-		$table->addColumn('schema_id', Types::STRING, ['notnull' => false, 'length' => 64]);
-		$table->addColumn('register_id', Types::STRING, ['notnull' => false, 'length' => 64]);
-		$table->addColumn('object_uuid', Types::STRING, ['notnull' => false, 'length' => 64]);
-		$table->addColumn('event_id', Types::STRING, ['notnull' => false, 'length' => 64]);
-		$table->addColumn('outcome', Types::STRING, ['notnull' => true, 'length' => 16]);
-		$table->addColumn('reason', Types::STRING, ['notnull' => false, 'length' => 64]);
-		$table->addColumn('channels', Types::TEXT, ['notnull' => false]);
-		$table->addColumn('message', Types::TEXT, ['notnull' => false]);
-		$table->addColumn('recorded_at', Types::DATETIME, ['notnull' => true]);
-
-		$table->setPrimaryKey(['id']);
-		$table->addIndex(['automation_key', 'recorded_at'], 'idx_or_autrec_key_at');
-		$table->addIndex(['object_uuid'], 'idx_or_autrec_object');
-		$table->addIndex(['recorded_at'], 'idx_or_autrec_at');
-
+		$definition = (new MigrationData())->read(file: self::TABLE_FILE);
+		$blueprint  = new TableBlueprint(columns: $definition['columns'], indexes: $definition['indexes']);
+		$blueprint->createIn(schema: $schema, tableName: 'openregister_automation_records');
 		$output->info('Created openregister_automation_records table');
 
 		return $schema;

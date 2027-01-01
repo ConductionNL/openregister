@@ -40,19 +40,6 @@ interface DestructionServiceInterface {
 	public const STATUS_COMPLETED = 'completed';
 
 	/**
-	 * The choice an archivist makes when approving a list.
-	 *
-	 * @param string                $action           The approval action: 'approve_all' or 'approve_partial'.
-	 * @param array<int, string>    $excludedIds      UUIDs of objects to exclude (for partial approval).
-	 * @param array<string, string> $exclusionReasons Reasons per excluded object UUID.
-	 *
-	 * @return ApprovalChoice The choice, to hand to {@see approveList()}.
-	 *
-	 * @spec openspec/specs/archival-destruction-workflow/spec.md
-	 */
-	public function approvalChoice(string $action, array $excludedIds, array $exclusionReasons): ApprovalChoice;
-
-	/**
 	 * Approve a destruction list (full or partial).
 	 *
 	 * The approval is recorded under the CANONICAL `userId` key: it is the shape
@@ -68,7 +55,7 @@ interface DestructionServiceInterface {
 	 * handlePartialApproval(), which REPLACES `objects`.
 	 *
 	 * @param array<string, mixed> $destructionList The destruction list data.
-	 * @param ApprovalRequest      $request         The choice (from {@see approvalChoice()}), whether two-step
+	 * @param ApprovalRequest      $request         The choice (an {@see ApprovalChoice}), whether two-step
 	 *                                              approval is required, and the persisted list's uuid the
 	 *                                              execution job reloads.
 	 *
@@ -102,7 +89,7 @@ interface DestructionServiceInterface {
 	 *
 	 * @return array<string, mixed> The list, with decided-against entries withheld.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function withholdDecidedEntries(array $destructionList): array;
 }//end interface

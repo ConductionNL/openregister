@@ -61,6 +61,7 @@ class NarrowMagicJsonColumnsCommand extends Command {
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-a-json-column-does-not-slow-every-schema-read-of-the-instance-req-mtc-003
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:tables:narrow-json')
 			->setDescription(
@@ -80,6 +81,7 @@ class NarrowMagicJsonColumnsCommand extends Command {
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-a-json-column-does-not-slow-every-schema-read-of-the-instance-req-mtc-003
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		if ($this->narrower->applies() === false) {
 			$output->writeln('<comment>This database stores JSON natively — nothing to narrow.</comment>');
@@ -90,6 +92,19 @@ class NarrowMagicJsonColumnsCommand extends Command {
 			return $this->listPending(output: $output);
 		}
 
+		return $this->narrow(output: $output);
+	}//end execute()
+
+	/**
+	 * Narrow every pending table, name each one that could not be, and answer FAILURE when any could not.
+	 *
+	 * @param OutputInterface $output Console output.
+	 *
+	 * @return int Symfony command exit code.
+	 *
+	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-a-json-column-does-not-slow-every-schema-read-of-the-instance-req-mtc-003
+	 */
+	private function narrow(OutputInterface $output): int {
 		$result = $this->narrower->narrowPending();
 		foreach ($result['failed'] as $table => $reason) {
 			$output->writeln(sprintf('<error>%s: left as it is: %s</error>', $table, $reason));
@@ -101,7 +116,7 @@ class NarrowMagicJsonColumnsCommand extends Command {
 		}
 
 		return Command::SUCCESS;
-	}//end execute()
+	}//end narrow()
 
 	/**
 	 * Print the tables that still hold JSON in LONGTEXT, with their size.

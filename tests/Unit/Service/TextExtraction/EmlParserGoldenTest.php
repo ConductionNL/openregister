@@ -30,34 +30,31 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\TextExtraction;
 
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlBody;
+use OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderReader;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlParser;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 use Throwable;
 use ZBateson\MailMimeParser\MailMimeParser;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\EmlParser
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\AddressListSplitter
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachment
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentFile
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentPart
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlBody
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlFlattener
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderParser
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\AddressListSplitter
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachment
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentFile
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentPart
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlBody
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlFlattener
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderParser
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlParser::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\AddressListSplitter::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachment::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentFile::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentPart::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlBody::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlFlattener::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderParser::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentReader::class)]
 class EmlParserGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/eml-parser-golden.json';
@@ -189,9 +186,7 @@ class EmlParserGoldenTest extends TestCase {
 		return $eml . '--' . $boundary . "--\r\n";
 	}//end mixed()
 
-	/**
-	 * @dataProvider cases
-	 */
+	#[DataProvider('cases')]
 	public function testEmlParserMatchesGolden(string $name): void {
 		$recorded = $this->record(scenario: self::scenarios()[$name]);
 
@@ -243,15 +238,16 @@ class EmlParserGoldenTest extends TestCase {
 		);
 		try {
 			if (array_key_exists('split', $scenario) === true) {
-				$split = new \ReflectionMethod(EmlParser::class, 'splitAddressList');
-				$out['split'] = $split->invoke($parser, $scenario['split']);
+				// The address splitter moved to EmlHeaderReader when EmlParser was split (954047e3).
+				$split = new \ReflectionMethod(EmlHeaderReader::class, 'splitAddressList');
+				$out['split'] = $split->invoke(new EmlHeaderReader(), $scenario['split']);
 				return $out;
 			}
 
 			$structure = $this->structureFor(parser: $parser, scenario: $scenario);
 			$out['structure'] = $this->normalise(value: json_decode((string)json_encode($structure, JSON_INVALID_UTF8_SUBSTITUTE), true));
 			if (($scenario['flatten'] ?? true) === true) {
-				$out['flat'] = $this->attempt(fn () => $parser->flatten(structure: $structure));
+				$out['flat'] = $this->attemptCall(fn () => $parser->flatten(structure: $structure));
 			}
 		} catch (Throwable $e) {
 			$out['threw'] = get_class($e) . ': ' . $e->getMessage();
@@ -307,13 +303,13 @@ class EmlParserGoldenTest extends TestCase {
 	/**
 	 * @return array<string, string>
 	 */
-	private function attempt(callable $call): array {
+	private function attemptCall(callable $call): array {
 		try {
 			return ['returned' => (string)json_encode($call(), JSON_INVALID_UTF8_SUBSTITUTE)];
 		} catch (Throwable $e) {
 			return ['threw' => get_class($e) . ': ' . $e->getMessage()];
 		}
-	}//end attempt()
+	}//end attemptCall()
 
 	/**
 	 * Attachment bytes are recorded by length and hash so the fixture stays readable.

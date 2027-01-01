@@ -139,6 +139,7 @@ class RateLimiter implements RateLimiterInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-8
 	 */
+	#[\Override]
 	public function tryConsume(string $ruleId, string $recipient, ?array $perRuleOverride = null): bool {
 		return $this->consume(subject: new RateLimitSubject(ruleId: $ruleId, recipient: $recipient), perRuleOverride: $perRuleOverride);
 	}//end tryConsume()
@@ -455,7 +456,7 @@ class RateLimiter implements RateLimiterInterface {
 	 *
 	 * @return int|null Null when the value does not override.
 	 */
-	private function overrideValue(mixed $raw): ?int {
+	private function overrideValue(mixed $raw): int|null {
 		if (is_string($raw) === true && ctype_digit($raw) === true) {
 			$raw = (int)$raw;
 		}

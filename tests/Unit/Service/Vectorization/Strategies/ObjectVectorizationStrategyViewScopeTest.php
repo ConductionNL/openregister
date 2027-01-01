@@ -36,6 +36,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Vectorization\Strategies;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 // phpcs:disable Squiz.Commenting.VariableComment.Missing -- typed mock fixtures; the declaration IS the description.
 
+use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\SettingsService;
 use OCA\OpenRegister\Service\Vectorization\Strategies\ObjectVectorizationStrategy;
@@ -69,14 +70,26 @@ class ObjectVectorizationStrategyViewScopeTest extends TestCase {
 				$this->anything(),
 				false,
 				false,
-				null,
-				null,
-				['view-uuid'],
-				true
+				$this->equalTo(new SearchOptions(views: ['view-uuid'], viewScopeRequired: true))
 			)
 			->willReturn([]);
 
 		$this->strategy->fetchEntities(['views' => ['view-uuid'], 'batch_size' => 10]);
+	}
+
+	public function testABatchStartsWhereTheEarlierBatchesEnded(): void {
+		// Without the offset every batch of a run re-read and re-vectorized the first page.
+		$this->objects->expects($this->exactly(2))
+			->method('searchObjects')
+			->willReturnCallback(function (array $query): array {
+				static $calls = 0;
+				$expected = [['_limit' => 10, '_offset' => 20, '_source' => 'database'], ['_limit' => 25, '_offset' => 0, '_source' => 'database']][$calls++];
+				$this->assertSame($expected, $query);
+				return [];
+			});
+
+		$this->strategy->fetchEntities(['views' => null, 'batch_size' => 10, 'offset' => 20]);
+		$this->strategy->fetchEntities(['offset' => -5]);
 	}
 
 	public function testARefusalToApplyTheViewReachesTheCallerRatherThanBeingSwallowed(): void {

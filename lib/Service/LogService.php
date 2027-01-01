@@ -23,17 +23,20 @@
 namespace OCA\OpenRegister\Service;
 
 use Exception;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\RegisterSchema;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditExportFormatterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExplicitRevealTrailMaskerInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Service\Rbac\ExplicitRevealTrailMasker;
+use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCP\AppFramework\Db\DoesNotExistException;
 
 /**
@@ -57,7 +60,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The object history resolves an object within its register and
  *   schema (#4037), so those entities and the lookup's two outcomes are part of this service's vocabulary.
  */
-class LogService {
+class LogService implements LogServiceInterface {
 
 	/**
 	 * Audit trail mapper
@@ -73,9 +76,9 @@ class LogService {
 	 *
 	 * Used to find objects across all magic tables.
 	 *
-	 * @var MagicMapperInterface Unified object mapper instance
+	 * @var MagicObjectFinderInterface Unified object mapper instance
 	 */
-	private readonly MagicMapperInterface $unifiedObjectMapper;
+	private readonly MagicObjectFinderInterface $unifiedObjectMapper;
 
 	/**
 	 * Register mapper
@@ -98,9 +101,9 @@ class LogService {
 	/**
 	 * Masks explicit-reveal values in the change sets this service hands out.
 	 *
-	 * @var ExplicitRevealTrailMasker
+	 * @var ExplicitRevealTrailMaskerInterface
 	 */
-	private readonly ExplicitRevealTrailMasker $revealMasker;
+	private readonly ExplicitRevealTrailMaskerInterface $revealMasker;
 
 	/**
 	 * Looks the object of a history request up in its register+schema table.
@@ -112,9 +115,9 @@ class LogService {
 	/**
 	 * Shapes and renders the audit export.
 	 *
-	 * @var LogExportFormatter
+	 * @var AuditExportFormatterInterface
 	 */
-	private readonly LogExportFormatter $exportFormatter;
+	private readonly AuditExportFormatterInterface $exportFormatter;
 
 	/**
 	 * Constructor for LogService
@@ -122,19 +125,27 @@ class LogService {
 	 * Initializes the LogService with required mapper dependencies for handling
 	 * audit trail logs and related entities.
 	 *
-	 * @param AuditTrailMapperInterface $auditTrailMapper Mapper for audit trail database operations.
-	 * @param SchemaCatalogInterface    $catalog          The register, schema and unified object (magic) mappers.
+	 * @param AuditTrailMapperInterface          $auditTrailMapper Mapper for audit trail database operations.
+	 * @param RegisterSchemaCatalogInterface     $catalog          The register, schema and unified object (magic) mappers.
+	 * @param ExplicitRevealTrailMaskerInterface $revealMasker     Core's explicit-reveal masking of change sets.
+	 * @param AuditExportFormatterInterface      $exportFormatter  Core's audit export shaping and rendering.
 	 *
 	 * @return void
 	 */
-	public function __construct(AuditTrailMapperInterface $auditTrailMapper, SchemaCatalogInterface $catalog) {
+	public function __construct(
+		AuditTrailMapperInterface $auditTrailMapper,
+		RegisterSchemaCatalogInterface $catalog,
+		ExplicitRevealTrailMaskerInterface $revealMasker,
+		AuditExportFormatterInterface $exportFormatter
+	) {
 		$this->auditTrailMapper = $auditTrailMapper;
-		$this->unifiedObjectMapper = $catalog->tables();
+		$tables = $catalog->tables();
+		$this->unifiedObjectMapper = $tables;
 		$this->registerMapper = $catalog->registers();
 		$this->schemaMapper = $catalog->schemas();
-		$this->revealMasker = new ExplicitRevealTrailMasker(schemaMapper: $this->schemaMapper);
-		$this->objectInTable = new LogObjectInTable(objectMapper: $this->unifiedObjectMapper);
-		$this->exportFormatter = new LogExportFormatter();
+		$this->revealMasker = $revealMasker;
+		$this->objectInTable = new LogObjectInTable(objectMapper: $tables);
+		$this->exportFormatter = $exportFormatter;
 	}//end __construct()
 
 	/**
@@ -164,6 +175,7 @@ class LogService {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-4
 	 */
+	#[\Override]
 	public function getLogs(string $register, string $schema, string $id, array $config = []): array {
 		return $this->logsOf(ref: new ObjectRef(register: $register, schema: $schema, id: $id), config: $config);
 	}//end getLogs()
@@ -234,6 +246,7 @@ class LogService {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-4
 	 */
+	#[\Override]
 	public function count(string $register, string $schema, string $id, array $config = []): int {
 		return $this->countOf(ref: new ObjectRef(register: $register, schema: $schema, id: $id), config: $config);
 	}//end count()
@@ -273,7 +286,7 @@ class LogService {
 	/**
 	 * The object whose history is asked for, looked up within the register and schema of the route.
 	 *
-	 * The lookup is the one the object routes use (`MagicMapper::findInRegisterSchemaTable()`):
+	 * The lookup is the one the object routes use (`MagicMapper::findInTable()`):
 	 * an id, uuid or slug of THIS register and schema, an exact id/uuid match winning over a
 	 * slug, a slug two objects hold refused as ambiguous. Before #4037 the history was looked
 	 * up across all tables and the register/schema check was swallowed, so a slug URL could
@@ -295,7 +308,10 @@ class LogService {
 		$id = $ref->id;
 		try {
 			$registerEntity = $this->registerMapper->find($ref->register, _multitenancy: false, _rbac: false);
-			$schemaEntity = $this->schemaMapper->find($ref->schema, _multitenancy: false, _rbac: false);
+			// Inside the register just read: a slug two apps share names this
+			// register's schema.
+			$schemaEntity = (new SchemaRefInRegister(schemas: $this->schemaMapper))
+				->find(schemaRef: $ref->schema, register: $registerEntity, _rbac: false, _multitenancy: false);
 		} catch (DoesNotExistException $e) {
 			// Register or schema gone (soft-deleted): no scope to search in; the
 			// history of the object itself stays readable, as before. Any other
@@ -316,11 +332,10 @@ class LogService {
 	 * @return ObjectEntity The object.
 	 */
 	private function findAcrossTables(string $id): ObjectEntity {
-		$result = $this->unifiedObjectMapper->findAcrossAllSources(
-			identifier: $id,
-			includeDeleted: true,
-			_multitenancy: false,
-			_rbac: false
+		$result = $this->unifiedObjectMapper->findAcross(
+			find: new MagicIdentifierFind(identifier: $id, includeDeleted: true),
+			_rbac: false,
+			_multitenancy: false
 		);
 		return $result['object'];
 	}//end findAcrossTables()
@@ -342,6 +357,7 @@ class LogService {
 	 *
 	 * @spec exclude Thin delegation to AuditTrailMapper::findAll with default pagination/sort; no business logic.
 	 */
+	#[\Override]
 	public function getAllLogs(array $config = []): array {
 		return $this->auditTrailMapper->findTrail(
 			query: new ListQuery(
@@ -363,11 +379,14 @@ class LogService {
 	 *
 	 * @psalm-return int<0, max>
 	 *
-	 * @spec exclude Thin delegation to AuditTrailMapper::findAll + count(); no business logic.
+	 * Counted in the database with the listing's filters (it read and hydrated
+	 * every matching row before, ~60 ms for 4,000 rows and growing with the trail).
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-audit-trail-list-counts-in-the-database/tasks.md#task-1.2
 	 */
+	#[\Override]
 	public function countAllLogs(array $filters = []): int {
-		$logs = $this->auditTrailMapper->findTrail(query: ListQuery::unbounded(filters: $filters, sort: ['created' => 'DESC']));
-		return count($logs);
+		return max(0, $this->auditTrailMapper->countTrail(filters: $filters));
 	}//end countAllLogs()
 
 	/**
@@ -378,6 +397,7 @@ class LogService {
 	 * @return mixed The audit trail entry
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException If audit trail not found
 	 */
+	#[\Override]
 	public function getLog(int $id) {
 		return $this->auditTrailMapper->find($id);
 	}//end getLog()
@@ -390,8 +410,9 @@ class LogService {
 	 *
 	 * @return array<int, mixed> The entries; a masked one as an array.
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function maskExplicitReveal(array $entries): array {
 		return $this->revealMasker->mask(entries: $entries);
 	}//end maskExplicitReveal()
@@ -417,6 +438,7 @@ class LogService {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-4
 	 */
+	#[\Override]
 	public function exportLogs(string $format, array $config = []): array {
 		// Get all logs with current filters.
 		$logs = $this->auditTrailMapper->findTrail(
@@ -446,8 +468,9 @@ class LogService {
 	 *
 	 * @throws InvalidArgumentException When the format is not supported.
 	 *
-	 * @spec openspec/changes/audit-log-page/specs/audit-trail-immutable/spec.md#requirement-the-filtered-audit-list-exports-with-its-hash-chain
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-filtered-audit-list-exports-with-its-hash-chain
 	 */
+	#[\Override]
 	public function exportRows(string $format, array $logs, array $config = []): array {
 		$rows = $this->exportFormatter->rows(entries: $this->maskExplicitReveal(entries: $logs), config: $config);
 

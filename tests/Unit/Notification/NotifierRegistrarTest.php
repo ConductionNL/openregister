@@ -24,7 +24,7 @@ class NotifierRegistrarTest extends TestCase {
 	 */
 	public function testRegistersBothNotifiers(): void {
 		$registered = [];
-		$context    = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context    = $this->createMock(IRegistrationContext::class);
 		$context->method('registerNotifierService')->willReturnCallback(
 			function (string $class) use (&$registered): void {
 				$registered[] = $class;
@@ -32,14 +32,14 @@ class NotifierRegistrarTest extends TestCase {
 		);
 		$context->expects($this->never())->method('registerService');
 
-		NotifierRegistrar::register(context: $context);
+		(new NotifierRegistrar())->register(context: $context);
 
 		$this->assertSame(
-			expected: [
+			[
 				'OCA\OpenRegister\Notification\AnnotationNotifier',
 				'OCA\OpenRegister\Notification\Notifier',
 			],
-			actual: $registered
+			$registered
 		);
 	}//end testRegistersBothNotifiers()
 }//end class

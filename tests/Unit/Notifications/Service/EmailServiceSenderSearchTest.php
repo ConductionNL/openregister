@@ -23,7 +23,8 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service;
 use Exception;
 use OCA\OpenRegister\Db\EmailLink;
 use OCA\OpenRegister\Db\EmailLinkMapperInterface;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\MagicMapper\LinkedEntityRef;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -36,26 +37,28 @@ use OCP\DB\IPreparedStatement;
 use OCP\IDBConnection;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Notifications\Service\EmailLinkRequest;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\EmailService
- * @uses   \OCA\OpenRegister\Notifications\Service\EmailMailAppReader
- * @uses   \OCA\OpenRegister\Notifications\Service\EmailLinkedSchemas
- * @uses   \OCA\OpenRegister\Db\EmailLink
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses   \OCA\OpenRegister\Db\Schema\LinkedTypesRule
- * @uses \OCA\OpenRegister\Notifications\Service\EmailLinkRequest
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\EmailService::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\EmailMailAppReader::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\EmailLinkedSchemas::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EmailLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\LinkedEntityRef::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\LinkedTypesRule::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\EmailLinkRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 final class EmailServiceSenderSearchTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -74,8 +77,8 @@ final class EmailServiceSenderSearchTest extends TestCase {
 	/** @var SchemaMapperInterface&MockObject */
 	private SchemaMapperInterface $schemas;
 
-	/** @var MagicMapperInterface&MockObject */
-	private MagicMapperInterface $magic;
+	/** @var ObjectReaderInterface&MockObject */
+	private ObjectReaderInterface $magic;
 
 	/** @var LoggerInterface&MockObject */
 	private LoggerInterface $logger;
@@ -88,7 +91,7 @@ final class EmailServiceSenderSearchTest extends TestCase {
 		$this->db->method('getQueryBuilder')->willReturnCallback(fn () => $this->recordingBuilder());
 		$this->session = $this->createMock(IUserSession::class);
 		$this->schemas = $this->createMock(SchemaMapperInterface::class);
-		$this->magic = $this->createMock(MagicMapperInterface::class);
+		$this->magic = $this->createMock(ObjectReaderInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 	}
 
@@ -158,10 +161,10 @@ final class EmailServiceSenderSearchTest extends TestCase {
 		$hit->setRegister('4');
 		$hit->setSchema('1');
 		$lookups = [];
-		$this->magic->method('findByLinkedEntity')->willReturnCallback(
-			function (Schema $schema, string $column, string $entityId) use (&$lookups, $hit): array {
-				$lookups[] = [$schema->getId(), $column, $entityId];
-				return $entityId === '3/17' ? [$hit] : [];
+		$this->magic->method('findLinkedTo')->willReturnCallback(
+			function (Schema $schema, LinkedEntityRef $link) use (&$lookups, $hit): array {
+				$lookups[] = [$schema->getId(), $link->columnName, $link->entityId];
+				return $link->entityId === '3/17' ? [$hit] : [];
 			}
 		);
 
@@ -196,7 +199,7 @@ final class EmailServiceSenderSearchTest extends TestCase {
 		$this->loginAs('alice');
 		$this->db->method('prepare')->willThrowException(new Exception('no mail tables'));
 		$this->logger->expects($this->once())->method('warning')->with('[EmailService] findMessageIdsBySender failed: no mail tables');
-		$this->magic->expects($this->never())->method('findByLinkedEntity');
+		$this->magic->expects($this->never())->method('findLinkedTo');
 
 		$this->assertSame([], $this->service()->searchBySender('a@x.nl'));
 	}
@@ -208,7 +211,7 @@ final class EmailServiceSenderSearchTest extends TestCase {
 		$executedWith = [];
 		$this->db->method('prepare')->willReturn($this->statementYielding([['account_id' => 1, 'message_id' => 2]], $executedWith));
 		$this->schemas->method('findAll')->willThrowException(new RuntimeException('db'));
-		$this->magic->expects($this->never())->method('findByLinkedEntity');
+		$this->magic->expects($this->never())->method('findLinkedTo');
 
 		$this->assertSame([], $this->service()->searchBySender('a@x.nl'));
 	}

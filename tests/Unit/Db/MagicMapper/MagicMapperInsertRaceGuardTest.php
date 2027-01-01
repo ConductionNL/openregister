@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectInsert;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
@@ -49,65 +51,102 @@ use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\OpenRegister\Db\MagicMapper
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnSql
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe
- * @uses   \OCA\OpenRegister\Db\MagicMapper\SearchFolding
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableCreator
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicBulkHandler
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicStatisticsHandler
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicTableHandler
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRowWrite
- * @uses \OCA\OpenRegister\Service\Query\PropertyReadGuard
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowAccess
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowQueryApplier
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Event\ObjectCreatedEvent
- * @uses   \OCA\OpenRegister\Event\AbstractPreWriteObjectEvent
- * @uses \OCA\OpenRegister\Event\ObjectCreatingEvent
- * @uses \OCA\OpenRegister\Event\ObjectUpdatedEvent
- * @uses \OCA\OpenRegister\Service\Object\ObjectEventGate
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
- * @uses \OCA\OpenRegister\Service\WritePhaseProbe
- * @uses \OCA\OpenRegister\Event\ObjectUpdatingEvent
- * @uses \OCA\OpenRegister\Exception\HookStoppedException
- * @uses \OCA\OpenRegister\Exception\ObjectExistsException
- * @uses   \OCA\OpenRegister\Service\Rbac\RuleColumns
- * @uses   \OCA\OpenRegister\Service\Rbac\UnknownRuleKeyFindings
- * @uses \OCA\OpenRegister\Service\Rbac\StoredRuleBlocks
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicObjectChange
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicObjectInsert
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicTableSql
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowLookups
- * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
- * @uses \OCA\OpenRegister\Service\WritePhase
- *
- * @spec openspec/changes/insert-race-runs-update-guard/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchFolding::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableCreator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicBulkHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicStatisticsHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicRowWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\PropertyReadGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowQueryApplier::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractPreWriteObjectEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectEventGate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WritePhaseProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\HookStoppedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ObjectExistsException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RuleColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\UnknownRuleKeyFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\StoredRuleBlocks::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicObjectChange::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicObjectInsert::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchGrammar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WritePhase::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ObjectEventDeferral::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\EmptyTables::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacResolvers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\TextSearchConfiguration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicDroppedProperties::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicBulkPropertyColumns::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicBulkRowPreparer::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicBulkTableColumns::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicExpiredRowPurge::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnCache::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPacketSizing::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicRowHydrator::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchCore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableCatalogQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUpsertLog::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrganisationBoundaryRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsEntityCache::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowExistsClause::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowFilterApplication::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowFilterReading::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowNames::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowReadRefusal::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowReferenceFollowing::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowReferenceJoins::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSqlParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSubqueries::class)]
 class MagicMapperInsertRaceGuardTest extends TestCase {
 
 	private const UUID = '11111111-2222-3333-4444-555555555555';
@@ -282,8 +321,8 @@ class MagicMapperInsertRaceGuardTest extends TestCase {
 				$objectData = $write->objectData;
 				$failIfExists = $write->failIfExists;
 				$liveOnly = null;
-				if (property_exists(MagicMapper::class, 'liveRowOnlyWrites') === true) {
-					$liveOnly = ((new \ReflectionProperty(MagicMapper::class, 'liveRowOnlyWrites'))->getValue($this->liveMapper)[self::UUID] ?? null);
+				if (method_exists(MagicMapper::class, 'writeState') === true) {
+					$liveOnly = ((new \ReflectionMethod(MagicMapper::class, 'writeState'))->invoke($this->liveMapper)->liveRowOnlyWrites[self::UUID] ?? null);
 				}
 
 				if ($liveOnly !== null && ($this->taken === false || $this->deletedNow === true)) {
@@ -386,7 +425,7 @@ class MagicMapperInsertRaceGuardTest extends TestCase {
 		$mapper = $this->mapper(taken: true);
 
 		try {
-			$mapper->insertObjectEntity(entity: $this->entity('in-deliberation'), register: $register, schema: $schema);
+			$mapper->insertObjectIn(table: new RegisterSchema(register: $register, schema: $schema), insert: new MagicObjectInsert(entity: $this->entity('in-deliberation'), dispatchEvents: true, failIfExists: false));
 			$this->fail('The update guard should have refused the write.');
 		} catch (HookStoppedException $e) {
 			$this->assertSame(self::REFUSAL, $e->getMessage());
@@ -400,7 +439,7 @@ class MagicMapperInsertRaceGuardTest extends TestCase {
 		[$register, $schema] = $this->target();
 		$mapper = $this->mapper(taken: true);
 
-		$saved = $mapper->insertObjectEntity(entity: $this->entity('closed'), register: $register, schema: $schema);
+		$saved = $mapper->insertObjectIn(table: new RegisterSchema(register: $register, schema: $schema), insert: new MagicObjectInsert(entity: $this->entity('closed'), dispatchEvents: true, failIfExists: false));
 
 		$this->assertSame([true, false], $this->writes);
 		$this->assertSame(5, $saved->getId());
@@ -416,7 +455,7 @@ class MagicMapperInsertRaceGuardTest extends TestCase {
 
 		$this->expectException(ObjectExistsException::class);
 		try {
-			$mapper->insertObjectEntity(entity: $this->entity('closed'), register: $register, schema: $schema, failIfExists: true);
+			$mapper->insertObjectIn(table: new RegisterSchema(register: $register, schema: $schema), insert: new MagicObjectInsert(entity: $this->entity('closed'), dispatchEvents: true, failIfExists: true));
 		} finally {
 			$this->assertSame([true], $this->writes);
 			$this->assertSame([ObjectCreatingEvent::class], $this->eventClasses());
@@ -427,7 +466,7 @@ class MagicMapperInsertRaceGuardTest extends TestCase {
 		[$register, $schema] = $this->target();
 		$mapper = $this->mapper(taken: false);
 
-		$saved = $mapper->insertObjectEntity(entity: $this->entity('in-deliberation'), register: $register, schema: $schema);
+		$saved = $mapper->insertObjectIn(table: new RegisterSchema(register: $register, schema: $schema), insert: new MagicObjectInsert(entity: $this->entity('in-deliberation'), dispatchEvents: true, failIfExists: false));
 
 		$this->assertSame([true], $this->writes);
 		$this->assertSame(41, $saved->getId());
@@ -458,7 +497,7 @@ class MagicMapperInsertRaceGuardTest extends TestCase {
 	public function testAnInsertAfterALostOneAnnouncesACreateAgain(): void {
 		[$register, $schema] = $this->target();
 		$mapper = $this->mapper(taken: true);
-		$mapper->insertObjectEntity(entity: $this->entity('closed'), register: $register, schema: $schema);
+		$mapper->insertObjectIn(table: new RegisterSchema(register: $register, schema: $schema), insert: new MagicObjectInsert(entity: $this->entity('closed'), dispatchEvents: true, failIfExists: false));
 
 		$this->taken      = false;
 		$this->dispatched = [];
@@ -494,7 +533,7 @@ class MagicMapperInsertRaceGuardTest extends TestCase {
 
 		$this->taken      = false;
 		$this->dispatched = [];
-		$mapper->insertObjectEntity(entity: $this->entity('closed'), register: $register, schema: $schema);
+		$mapper->insertObjectIn(table: new RegisterSchema(register: $register, schema: $schema), insert: new MagicObjectInsert(entity: $this->entity('closed'), dispatchEvents: true, failIfExists: false));
 		$this->dispatched = [];
 		$mapper->insert(entity: $this->entity('closed'), register: $register, schema: $schema);
 
@@ -550,7 +589,7 @@ class MagicMapperInsertRaceGuardTest extends TestCase {
 		$mapper = $this->mapper(taken: true);
 
 		try {
-			$mapper->insertObjectEntity(entity: $this->entity('archived'), register: $register, schema: $schema, failIfExists: true);
+			$mapper->insertObjectIn(table: new RegisterSchema(register: $register, schema: $schema), insert: new MagicObjectInsert(entity: $this->entity('archived'), dispatchEvents: true, failIfExists: true));
 			$this->fail('The creating refusal should stand.');
 		} catch (HookStoppedException $e) {
 			$this->assertSame(self::NOT_INITIAL, $e->getMessage());
@@ -564,7 +603,7 @@ class MagicMapperInsertRaceGuardTest extends TestCase {
 		$mapper = $this->mapper(taken: false);
 		$this->writtenData = [];
 
-		$mapper->insertObjectEntity(entity: $this->entity('numbered'), register: $register, schema: $schema);
+		$mapper->insertObjectIn(table: new RegisterSchema(register: $register, schema: $schema), insert: new MagicObjectInsert(entity: $this->entity('numbered'), dispatchEvents: true, failIfExists: false));
 
 		$this->assertSame('N-1', ($this->writtenData[0]['number'] ?? $this->writtenData[0]['object']['number'] ?? null));
 	}//end testWhatACreatingHookSetsIsWritten()
@@ -709,7 +748,7 @@ class MagicMapperInsertRaceGuardTest extends TestCase {
 		$entity = new ObjectEntity();
 		$entity->setObject(['status' => 'open']);
 
-		$inserted = $this->mapper(taken: false)->insertObjectEntity(entity: $entity, register: $register, schema: $schema);
+		$inserted = $this->mapper(taken: false)->insertObjectIn(table: new RegisterSchema(register: $register, schema: $schema), insert: new MagicObjectInsert(entity: $entity, dispatchEvents: true, failIfExists: false));
 
 		$this->assertSame('3', $inserted->getRegister());
 		$this->assertSame('7', $inserted->getSchema());
@@ -728,7 +767,7 @@ class MagicMapperInsertRaceGuardTest extends TestCase {
 		$entity->setRegister('30');
 		$entity->setSchema('70');
 
-		$inserted = $this->mapper(taken: false)->insertObjectEntity(entity: $entity, register: $register, schema: $schema);
+		$inserted = $this->mapper(taken: false)->insertObjectIn(table: new RegisterSchema(register: $register, schema: $schema), insert: new MagicObjectInsert(entity: $entity, dispatchEvents: true, failIfExists: false));
 
 		$this->assertSame(['30', '70', self::UUID], [$inserted->getRegister(), $inserted->getSchema(), $inserted->getUuid()]);
 	}//end testAnInsertKeepsTheRegisterSchemaAndUuidItCarries()
@@ -741,7 +780,7 @@ class MagicMapperInsertRaceGuardTest extends TestCase {
 	public function testAWonInsertTakesTheGeneratedId(): void {
 		[$register, $schema] = $this->target();
 
-		$inserted = $this->mapper(taken: false)->insertObjectEntity(entity: $this->entity('open'), register: $register, schema: $schema);
+		$inserted = $this->mapper(taken: false)->insertObjectIn(table: new RegisterSchema(register: $register, schema: $schema), insert: new MagicObjectInsert(entity: $this->entity('open'), dispatchEvents: true, failIfExists: false));
 
 		$this->assertSame(41, $inserted->getId());
 	}//end testAWonInsertTakesTheGeneratedId()
@@ -754,7 +793,7 @@ class MagicMapperInsertRaceGuardTest extends TestCase {
 	public function testALostInsertReadsTheStoredId(): void {
 		[$register, $schema] = $this->target();
 
-		$inserted = $this->mapper(taken: true)->insertObjectEntity(entity: $this->entity('open'), register: $register, schema: $schema);
+		$inserted = $this->mapper(taken: true)->insertObjectIn(table: new RegisterSchema(register: $register, schema: $schema), insert: new MagicObjectInsert(entity: $this->entity('open'), dispatchEvents: true, failIfExists: false));
 
 		$this->assertSame(5, $inserted->getId());
 	}//end testALostInsertReadsTheStoredId()
@@ -771,7 +810,7 @@ class MagicMapperInsertRaceGuardTest extends TestCase {
 
 		$this->expectExceptionMessage('is not there afterwards');
 
-		$mapper->insertObjectEntity(entity: $this->entity('open'), register: $register, schema: $schema);
+		$mapper->insertObjectIn(table: new RegisterSchema(register: $register, schema: $schema), insert: new MagicObjectInsert(entity: $this->entity('open'), dispatchEvents: true, failIfExists: false));
 	}//end testAWriteThatIsGoneAfterwardsIsRefused()
 
 	/**
@@ -782,7 +821,7 @@ class MagicMapperInsertRaceGuardTest extends TestCase {
 	public function testAnInsertWithoutEventsRunsNoHooks(): void {
 		[$register, $schema] = $this->target();
 
-		$this->mapper(taken: false)->insertObjectEntity(entity: $this->entity('open'), register: $register, schema: $schema, dispatchEvents: false);
+		$this->mapper(taken: false)->insertObjectIn(table: new RegisterSchema(register: $register, schema: $schema), insert: new MagicObjectInsert(entity: $this->entity('open'), dispatchEvents: false, failIfExists: false));
 
 		$this->assertSame([], $this->eventClasses());
 	}//end testAnInsertWithoutEventsRunsNoHooks()

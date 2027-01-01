@@ -4,10 +4,10 @@
 #
 # Component independence and entanglement of this repository, in two views (ADR-012, ADR-013):
 #
-#   sigrid view      the components Sigrid rates today: sigrid.yaml as it is in the tree
-#                    (`component_base_dirs`, or its `components:` block once that is switched);
-#   functional view  the ADR-012 `components:` block in sigrid.components.yaml, read through
-#                    SIG_COMPONENTS_YAML; skipped when that file does not exist.
+#   sigrid view      the components the scan rates: the `components:` block of sigrid.yaml as it
+#                    is in the tree (ADR-014; on an older tree, its `component_base_dirs`);
+#   functional view  the `components:` block in sigrid.components.yaml, the generated copy of the
+#                    same block, read through SIG_COMPONENTS_YAML; skipped when that file does not exist.
 #
 # Both runs are the `report` mode of tools/sig/check_sig_maintainability.py (gate 122 with the
 # pattern-components patch). Prints, per view, the PHP exposed LOC (module LOC minus the LOC whose

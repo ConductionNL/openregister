@@ -32,18 +32,21 @@ use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
 use UnexpectedValueException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowNodePreflight
- * @covers \OCA\OpenRegister\Service\Flow\FlowConnectivity
- * @uses \OCA\OpenRegister\Service\Flow\FlowGraph
- * @uses \OCA\OpenRegister\Service\Flow\FlowPreflightStep
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowNodePreflight::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowConnectivity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowGraph::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowPreflightStep::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowEdgeConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepCondition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepConditionReader::class)]
 class FlowNodePreflightGoldenTest extends TestCase {
 
 	/**

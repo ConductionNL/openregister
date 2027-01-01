@@ -252,6 +252,25 @@
         }
     ],
     "prop-calc": [],
+    "prop-dotted-cycle": [
+        {
+            "code": "calculation-cycle",
+            "message": "Calculation cycle detected: a -> b -> a."
+        }
+    ],
+    "prop-dotted-empty-head": [
+        {
+            "code": "calculation-prop-unknown",
+            "message": "Calculation \"a\": prop \".value\" is not a property or calculation."
+        }
+    ],
+    "prop-dotted-ok": [],
+    "prop-dotted-unknown-head": [
+        {
+            "code": "calculation-prop-unknown",
+            "message": "Calculation \"a\": prop \"nope.value\" is not a property or calculation."
+        }
+    ],
     "prop-empty": [
         {
             "code": "calculation-prop-unknown",
@@ -348,6 +367,13 @@
     ],
     "refs-not-array": [],
     "scalar-expression": [],
+    "self-default-in-a-cycle": [
+        {
+            "code": "calculation-cycle",
+            "message": "Calculation cycle detected: a -> b -> a."
+        }
+    ],
+    "self-default-materialised": [],
     "self-ok": [],
     "self-unknown": [
         {

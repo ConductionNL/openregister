@@ -69,26 +69,34 @@ class Version1Date20261003090000 extends TargetedMigrationStep {
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-history-of-one-object-is-read-through-an-index
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
-		if ($schema->hasTable(self::TABLE) === false) {
+		if ($this->needsIndex(schema: $schema) === false) {
 			return $schema;
 		}
 
-		$table = $schema->getTable(self::TABLE);
-		if ($table->hasIndex(self::INDEX) === true) {
-			return $schema;
-		}
-
-		foreach (self::COLUMNS as $column) {
-			if ($table->hasColumn($column) === false) {
-				return $schema;
-			}
-		}
-
-		$table->addIndex(self::COLUMNS, self::INDEX);
+		$schema->getTable(self::TABLE)->addIndex(self::COLUMNS, self::INDEX);
 		$output->info('Added index '.self::INDEX.' on '.self::TABLE.' (object_uuid, created)');
 
 		return $schema;
 	}//end changeTargetedSchema()
+
+	/**
+	 * Whether the table is there with every indexed column but without the index yet.
+	 *
+	 * @param ISchemaWrapper $schema The schema.
+	 *
+	 * @return bool True when the index should be added.
+	 */
+	private function needsIndex(ISchemaWrapper $schema): bool {
+		if ($schema->hasTable(self::TABLE) === false) {
+			return false;
+		}
+
+		$table = $schema->getTable(self::TABLE);
+
+		return $table->hasIndex(self::INDEX) === false
+			&& array_filter(self::COLUMNS, fn (string $column): bool => $table->hasColumn($column) === false) === [];
+	}//end needsIndex()
 }//end class

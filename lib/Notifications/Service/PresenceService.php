@@ -36,7 +36,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md
+ * @spec openspec/specs/realtime-updates/spec.md
  */
 
 declare(strict_types=1);
@@ -56,7 +56,7 @@ use Throwable;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md
+ * @spec openspec/specs/realtime-updates/spec.md
  */
 class PresenceService implements PresenceServiceInterface {
 
@@ -92,8 +92,9 @@ class PresenceService implements PresenceServiceInterface {
 	 *
 	 * @return array{arrived: bool, presence: ObjectPresence|null} Whether this was an ARRIVAL.
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
+	#[\Override]
 	public function heartbeat(PresenceBeat $beat): array {
 		$beat = $beat->trimmed();
 		if ($beat->userId === '' || $beat->objectUuid === '') {
@@ -187,7 +188,7 @@ class PresenceService implements PresenceServiceInterface {
 	 *
 	 * @return ObjectPresence The stored row.
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
 	private function store(ObjectPresence $row, bool $isNew): ObjectPresence {
 		if ($isNew === true) {
@@ -205,8 +206,9 @@ class PresenceService implements PresenceServiceInterface {
 	 *
 	 * @return boolean True when they were present and are now not.
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
+	#[\Override]
 	public function depart(string $userId, string $objectUuid): bool {
 		if (trim($userId) === '' || trim($objectUuid) === '') {
 			return false;
@@ -231,8 +233,9 @@ class PresenceService implements PresenceServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The readers, oldest arrival first.
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
+	#[\Override]
 	public function present(PresenceLookup $lookup): array {
 		$rows = $this->presentRows(objectUuid: $lookup->objectUuid, now: ($lookup->now ?? new DateTimeImmutable()));
 
@@ -295,19 +298,35 @@ class PresenceService implements PresenceServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The readers who expired, with their objects.
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-presence-changes-are-pushed-not-polled
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-presence-changes-are-pushed-not-polled
 	 */
 	public function expire(?DateTimeInterface $now = null): array {
 		$now = ($now ?? new DateTimeImmutable());
 		$cutoff = $this->asMutable(moment: $this->cutoff(now: $now));
 
+		$stale = $this->sweepStale(cutoff: $cutoff);
+		if ($stale === []) {
+			return [];
+		}
+
+		return $this->departures(stale: $stale);
+	}//end expire()
+
+	/**
+	 * Find and prune the presence rows older than the cutoff.
+	 *
+	 * @param DateTime $cutoff The moment before which presence is stale.
+	 *
+	 * @return array<int, mixed> The stale rows that were pruned; empty when there were none or the sweep failed.
+	 */
+	private function sweepStale(DateTime $cutoff): array {
 		try {
 			$stale = $this->presence->findStale(before: $cutoff);
-			if ($stale === []) {
-				return [];
+			if ($stale !== []) {
+				$this->presence->pruneStale(before: $cutoff);
 			}
 
-			$this->presence->pruneStale(before: $cutoff);
+			return $stale;
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[PresenceService] stale presence could not be swept: ' . $e->getMessage(),
@@ -316,9 +335,7 @@ class PresenceService implements PresenceServiceInterface {
 
 			return [];
 		}
-
-		return $this->departures(stale: $stale);
-	}//end expire()
+	}//end sweepStale()
 
 	/**
 	 * Who went from where, one entry per expired presence row.
@@ -343,7 +360,7 @@ class PresenceService implements PresenceServiceInterface {
 	 *
 	 * @return DateTimeImmutable The cutoff.
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md
+	 * @spec openspec/specs/realtime-updates/spec.md
 	 */
 	public function cutoff(DateTimeInterface $now): DateTimeImmutable {
 		return (new DateTimeImmutable('@' . $now->getTimestamp()))

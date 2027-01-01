@@ -35,6 +35,7 @@ class SchemaSetting extends OpenRegisterActivitySetting {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	public function getIdentifier(): string {
 		return 'openregister_schemas';
 	}//end getIdentifier()
@@ -46,6 +47,7 @@ class SchemaSetting extends OpenRegisterActivitySetting {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return $this->l->t('Schema changes');
 	}//end getName()
@@ -57,6 +59,7 @@ class SchemaSetting extends OpenRegisterActivitySetting {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	public function getPriority(): int {
 		return 53;
 	}//end getPriority()

@@ -23,13 +23,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Listener;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectQuotaRefusal;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Service\Quota\ObjectQuotaServiceInterface;
-use OCA\OpenRegister\Listener\Support\EventSchemaLookup;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -51,7 +52,7 @@ use Throwable;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md
+ * @spec openspec/specs/tenant-quotas/spec.md
  */
 class ObjectQuotaListener implements IEventListener {
 
@@ -73,13 +74,15 @@ class ObjectQuotaListener implements IEventListener {
 	 * Constructor.
 	 *
 	 * @param ObjectQuotaServiceInterface $quotas  Reads the cap and counts.
-	 * @param EventSchemaLookup $lookup Resolves the object's schema and logs a failure.
+	 * @param SchemaLookupInterface       $schemas Resolves the object's schema.
+	 * @param LoggerInterface             $logger  Where a failed count is reported.
 	 *
-	 * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md
+	 * @spec openspec/specs/tenant-quotas/spec.md
 	 */
 	public function __construct(
 		private readonly ObjectQuotaServiceInterface $quotas,
-		private readonly EventSchemaLookup $lookup,
+		private readonly SchemaLookupInterface $schemas,
+		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -90,8 +93,9 @@ class ObjectQuotaListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md
+	 * @spec openspec/specs/tenant-quotas/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatingEvent) === false) {
 			return;
@@ -139,7 +143,7 @@ class ObjectQuotaListener implements IEventListener {
 	 */
 	private function schemaOf(string $reference): ?Schema {
 		try {
-			return $this->lookup->catalog->schemas()->find(id: $reference, _rbac: false, _multitenancy: false);
+			return $this->schemas->resolveSchema(schemaRef: $reference);
 		} catch (Throwable $failure) {
 			// No schema, no quota to read: the save path refuses an unknown schema itself.
 			return null;
@@ -201,7 +205,7 @@ class ObjectQuotaListener implements IEventListener {
 	 * @return array<string, string> The refusal.
 	 */
 	private function uncheckedRefusal(array $scope, Throwable $failure): array {
-		$this->lookup->logger->error(
+		$this->logger->error(
 			message: '[ObjectQuotaListener] The quota count failed, refusing the create: ' . $failure->getMessage(),
 			context: ['app' => 'openregister', 'schema' => $scope['schema'], 'organisation' => $scope['organisation']]
 		);
@@ -223,7 +227,7 @@ class ObjectQuotaListener implements IEventListener {
 	private static function exceededRefusal(array $scope, Schema $schema): array {
 		return [
 			'code' => self::ERROR_CODE,
-			'message' => self::exceededMessage(count: $scope['count'], limit: $scope['limit'], schema: (string)$schema->getSlug()),
+			'message' => self::exceededMessage(held: $scope, schema: (string)$schema->getSlug()),
 			'schema' => (string)$schema->getSlug(),
 			'organisation' => $scope['organisation'],
 			'count' => $scope['count'],
@@ -234,16 +238,15 @@ class ObjectQuotaListener implements IEventListener {
 	/**
 	 * The refusal message of a create past the cap, shared with the bulk path.
 	 *
-	 * @param int    $count  How many the organisation holds.
-	 * @param int    $limit  The cap.
-	 * @param string $schema The schema slug.
+	 * @param array{count: int, limit: int} $held   How many the organisation holds, and the cap.
+	 * @param string                        $schema The schema slug.
 	 *
 	 * @return string The message.
 	 *
-	 * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md#requirement-a-create-past-an-organisations-cap-is-refused-req-oqp-002
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-a-create-past-an-organisations-cap-is-refused-req-oqp-002
 	 */
-	public static function exceededMessage(int $count, int $limit, string $schema): string {
-		return (new ObjectQuotaRefusal(schema: $schema, held: $count, limit: $limit))->message();
+	public static function exceededMessage(array $held, string $schema): string {
+		return (new ObjectQuotaRefusal(schema: $schema, held: $held['count'], limit: $held['limit']))->message();
 	}//end exceededMessage()
 
 	/**
@@ -253,7 +256,7 @@ class ObjectQuotaListener implements IEventListener {
 	 *
 	 * @return string The message.
 	 *
-	 * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md#requirement-a-create-past-an-organisations-cap-is-refused-req-oqp-002
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-a-create-past-an-organisations-cap-is-refused-req-oqp-002
 	 */
 	public static function uncheckedMessage(string $schema): string {
 		return (new ObjectQuotaRefusal(schema: $schema))->message();

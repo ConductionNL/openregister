@@ -29,16 +29,18 @@ use JsonSerializable;
 use OCA\OpenRegister\Controller\Support\LinkedSourceActions;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The request-reading closures behind the link and unlink endpoints.
- *
- * @covers \OCA\OpenRegister\Controller\Support\LinkedSourceActions
- * @uses   \OCA\OpenRegister\Controller\Support\LinkedSourceResponses
- * @uses   \OCA\OpenRegister\Db\LockTerms
- * @uses   \OCA\OpenRegister\Db\SoftDeletion
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\LinkedSourceActions::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\LinkedSourceResponses::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LockTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SoftDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class LinkedSourceActionsTest extends TestCase {
 	private function request(array $params): IRequest {
 		$request = $this->createMock(IRequest::class);
@@ -68,14 +70,31 @@ class LinkedSourceActionsTest extends TestCase {
 	public function testOptionalStringIsNullWhenAbsentAndTextOtherwise(): void {
 		$request = $this->request(['n' => 12, 'search' => 'case']);
 
-		$this->assertNull(LinkedSourceActions::optionalString($request, 'missing'));
-		$this->assertSame('12', LinkedSourceActions::optionalString($request, 'n'));
-		$this->assertSame('case', LinkedSourceActions::search($request));
-		$this->assertNull(LinkedSourceActions::search($this->request([])));
+		$actions = new LinkedSourceActions(request: $request);
+
+		$this->assertNull($actions->optionalString('missing'));
+		$this->assertSame('12', $actions->optionalString('n'));
+		$this->assertSame('case', $actions->search());
+		$this->assertNull((new LinkedSourceActions(request: $this->request([])))->search());
+	}
+
+	public function testSearchPageReadsQThenSearchAndTheLimitAndOffset(): void {
+		$page = (new LinkedSourceActions(request: $this->request(['q' => 'beleid', 'search' => 'other', 'limit' => '10', 'offset' => '20'])))->searchPage();
+
+		$this->assertSame('beleid', $page->search);
+		$this->assertSame(10, $page->limit);
+		$this->assertSame(20, $page->offset);
+
+		$fallback = (new LinkedSourceActions(request: $this->request(['search' => 'case'])))->searchPage();
+
+		$this->assertSame('case', $fallback->search);
+		$this->assertSame(25, $fallback->limit);
+		$this->assertSame(0, $fallback->offset);
+		$this->assertNull((new LinkedSourceActions(request: $this->request([])))->searchPage()->search);
 	}
 
 	public function testLinkByIdPassesTheObjectAndTheIntegerId(): void {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 		$seen   = [];
 		$action = (new LinkedSourceActions($this->request(['cardId' => '42'])))->linkById(
 			'cardId',
@@ -101,7 +120,7 @@ class LinkedSourceActionsTest extends TestCase {
 		};
 
 		foreach ([[], ['cardId' => '0'], ['cardId' => 'abc']] as $params) {
-			$response = (new LinkedSourceActions($this->request($params)))->linkById('cardId', $link)($this->createMock(ObjectEntity::class));
+			$response = (new LinkedSourceActions($this->request($params)))->linkById('cardId', $link)(new ObjectEntity());
 			$this->assertSame(400, $response->getStatus());
 			$this->assertSame(['error' => 'cardId is required'], $response->getData());
 		}
@@ -119,7 +138,7 @@ class LinkedSourceActionsTest extends TestCase {
 			}
 		);
 
-		$this->assertSame(201, $action($this->createMock(ObjectEntity::class))->getStatus());
+		$this->assertSame(201, $action(new ObjectEntity())->getStatus());
 		$this->assertSame(['https://x', 'X'], $seen);
 	}
 
@@ -129,7 +148,7 @@ class LinkedSourceActionsTest extends TestCase {
 			static fn (): JsonSerializable => throw new \LogicException('must not link')
 		);
 
-		$response = $action($this->createMock(ObjectEntity::class));
+		$response = $action(new ObjectEntity());
 
 		$this->assertSame(400, $response->getStatus());
 		$this->assertSame(['error' => 'url is required'], $response->getData());
@@ -138,15 +157,15 @@ class LinkedSourceActionsTest extends TestCase {
 			['url', 'title'],
 			static fn (): JsonSerializable => throw new \LogicException('must not link')
 		);
-		$this->assertSame(['error' => 'title is required'], $second($this->createMock(ObjectEntity::class))->getData());
+		$this->assertSame(['error' => 'title is required'], $second(new ObjectEntity())->getData());
 	}
 
 	public function testUnlinkPassesTheObjectUuid(): void {
-		$object = $this->createMock(ObjectEntity::class);
-		$object->method('getUuid')->willReturn('uuid-1');
+		$object = new ObjectEntity();
+		$object->setUuid('uuid-1');
 		$seen = null;
 
-		$response = LinkedSourceActions::unlink(static function (string $uuid) use (&$seen): void {
+		$response = (new LinkedSourceActions(request: $this->request([])))->unlink(static function (string $uuid) use (&$seen): void {
 			$seen = $uuid;
 		})($object);
 

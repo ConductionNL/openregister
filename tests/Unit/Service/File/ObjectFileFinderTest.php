@@ -30,16 +30,16 @@ use OCA\OpenRegister\Service\FileHandlerSupportInterface;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\NotFoundException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\ObjectFileFinder
- * @uses   \OCA\OpenRegister\Service\File\ObjectFileLookup
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\ObjectFileFinder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ObjectFileLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class ObjectFileFinderTest extends TestCase {
 
 	/**

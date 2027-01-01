@@ -13,7 +13,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md#requirement-a-create-past-an-organisations-cap-is-refused-req-oqp-002
+ * @spec openspec/specs/tenant-quotas/spec.md#requirement-a-create-past-an-organisations-cap-is-refused-req-oqp-002
  */
 
 declare(strict_types=1);
@@ -25,6 +25,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object\SaveObjects;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\SaveObjects\BulkObjectQuota;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectQuotaInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -33,15 +35,16 @@ use RuntimeException;
 /**
  * Creates up to the cap pass in order, the rest are refused; updates and rows
  * in no organisation are never counted; a failed count refuses the group.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObjects\BulkObjectQuota
- * @covers \OCA\OpenRegister\Service\Object\SaveObjects\BulkQuotaTally
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ObjectQuotaRefusal
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkObjectQuota::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkQuotaTally::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectQuotaRefusal::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkQuotaTallies::class)]
 final class BulkObjectQuotaTest extends TestCase {
 
 	private ObjectQuotaInterface&MockObject $quotas;
@@ -180,5 +183,28 @@ final class BulkObjectQuotaTest extends TestCase {
 		$this->assertSame(['b1'], $passed);
 		$this->assertSame(['object-quota-unchecked', 'object-quota-unchecked'], array_column($refused, 'code'));
 		$this->assertStringContainsString('could not be checked', $refused[0]['error']);
+	}
+
+	public function testARegisterThatCannotBeResolvedRefusesTheGroupAndIsLogged(): void {
+		$this->storedCounts(['org-a' => 0]);
+		$this->logger->expects($this->once())->method('error')->with(
+			'[BulkObjectQuota] The quota count failed, refusing the bulk creates: no such register',
+			['app' => 'openregister', 'schema' => '7', 'organisation' => 'org-a']
+		);
+		$schema = new Schema();
+		$schema->setSlug('schedule');
+
+		[$passed, $refused] = (new BulkObjectQuota($this->quotas, $this->logger))->screen(
+			rows: [self::row('a1')],
+			storedUuids: [],
+			schemaOf: static fn (string $ref): Schema => $schema,
+			registerOf: static function (string $ref): int {
+				throw new RuntimeException('no such register');
+			}
+		);
+
+		$this->assertSame([], $passed);
+		$this->assertSame(['object-quota-unchecked'], array_column($refused, 'code'));
+		$this->assertSame([], $this->counted);
 	}
 }

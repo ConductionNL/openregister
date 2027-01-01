@@ -27,15 +27,16 @@ use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Service\Flow\FlowDeadEnd;
 use OCA\OpenRegister\Service\Flow\FlowDeadEndVerdict;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowDeadEndVerdict
- * @uses   \OCA\OpenRegister\Service\Flow\FlowDeadEnd
- * @uses   \OCA\OpenRegister\Db\Flow
- * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowDeadEndVerdict::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDeadEnd::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FlowDeadEndVerdictTest extends TestCase {
 
 	/**
@@ -56,6 +57,7 @@ class FlowDeadEndVerdictTest extends TestCase {
 	 * Dead ends mark the flow in error with the refusal's message, store it, and return the refusal.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-refused-flow-is-distinguishable-from-one-that-never-ran
 	 */
 	public function testDeadEndsMarkTheFlowInError(): void {
 		$flow   = $this->flow(status: Flow::STATUS_OK);

@@ -25,6 +25,8 @@ use OCA\OpenRegister\Search\Db\ViewMapperInterface;
 use OCA\OpenRegister\Search\Service\ViewAudience;
 use OCA\OpenRegister\Search\Service\ViewDefinition;
 use OCA\OpenRegister\Search\Service\ViewService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,15 +36,18 @@ use OCA\OpenRegister\Search\Service\ViewEdit;
 /**
  * Every presentation shape create() accepts or refuses, with the message;
  * and which fields update() leaves untouched when given null.
- *
- * @covers \OCA\OpenRegister\Search\Service\ViewService
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Search\Db\View
- * @uses \OCA\OpenRegister\Search\Service\PresentationCheck
- * @uses \OCA\OpenRegister\Search\Service\ViewAudience
- * @uses \OCA\OpenRegister\Search\Service\ViewDefinition
- * @uses \OCA\OpenRegister\Search\Service\ViewEdit
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\ViewService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\View::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\PresentationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewAudience::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewEdit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaRefInRegister::class)]
+#[UsesClass(\OCA\OpenRegister\Service\View\ViewAlertDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewEditApplier::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewPresentationRules::class)]
 final class ViewServiceSaveGoldenTest extends TestCase {
 
 	/**
@@ -91,7 +96,7 @@ final class ViewServiceSaveGoldenTest extends TestCase {
 		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->method('find')->willReturn($schema);
 
-		return new ViewService($mapper, $this->createMock(LoggerInterface::class), $schemas);
+		return new ViewService(viewMapper: $mapper, logger: $this->createMock(LoggerInterface::class), edits: new \OCA\OpenRegister\Search\Service\ViewEditApplier(viewMapper: $mapper, viewAlerts: new \OCA\OpenRegister\Service\View\ViewAlertDeclarations(), presentationRules: new \OCA\OpenRegister\Search\Service\ViewPresentationRules(schemaMapper: $schemas, objectAccess: new \OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess())));
 	}//end service()
 
 	/**
@@ -179,6 +184,8 @@ final class ViewServiceSaveGoldenTest extends TestCase {
 	/**
 	 * Null optional fields leave the stored values; given ones replace them.
 	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#update-only-clears-the-default-when-newly-promoting
+	 *
 	 * @return void
 	 */
 	public function testUpdateNullLeavesFieldsUntouched(): void {
@@ -200,6 +207,8 @@ final class ViewServiceSaveGoldenTest extends TestCase {
 
 	/**
 	 * Given optional fields replace the stored ones; becoming default clears the old default first.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#update-only-clears-the-default-when-newly-promoting
 	 *
 	 * @return void
 	 */

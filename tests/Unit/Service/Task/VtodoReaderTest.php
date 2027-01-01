@@ -9,13 +9,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Task;
 
 use OCA\OpenRegister\Kernel\Contracts\TaskLocation;
 use OCA\OpenRegister\Service\Task\VtodoReader;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Sabre\VObject\Reader;
 
-/**
- * @covers \OCA\OpenRegister\Service\Task\VtodoReader
- * @uses \OCA\OpenRegister\Kernel\Contracts\TaskLocation
- */
+#[CoversClass(\OCA\OpenRegister\Service\Task\VtodoReader::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\TaskLocation::class)]
 class VtodoReaderTest extends TestCase {
 
 	/**
@@ -55,5 +55,15 @@ class VtodoReaderTest extends TestCase {
 		$task = (new VtodoReader())->taskArray(self::vtodo("X-OPENREGISTER-DATA:@@@\r\n"), new TaskLocation('5', 'x.ics'));
 
 		$this->assertSame([], $task['fields']);
+	}
+
+	public function testATickedOffTaskWithoutStatusIsCompleted(): void {
+		$reader = new VtodoReader();
+		$at     = new TaskLocation('5', 'x.ics');
+
+		$this->assertSame('completed', $reader->taskArray(self::vtodo("PERCENT-COMPLETE:100\r\n"), $at)['status']);
+		$this->assertSame('completed', $reader->taskArray(self::vtodo("COMPLETED:20261212T090000Z\r\n"), $at)['status']);
+		$this->assertSame('needs-action', $reader->taskArray(self::vtodo("PERCENT-COMPLETE:40\r\n"), $at)['status']);
+		$this->assertSame('in-process', $reader->taskArray(self::vtodo("STATUS:IN-PROCESS\r\nPERCENT-COMPLETE:100\r\n"), $at)['status']);
 	}
 }

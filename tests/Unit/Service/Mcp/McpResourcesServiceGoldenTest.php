@@ -37,6 +37,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
 
 /**
  * Golden tests for McpResourcesService::listResources() and the URI parsing of readResource().
@@ -101,7 +102,8 @@ class McpResourcesServiceGoldenTest extends TestCase {
 		$this->service = new McpResourcesService(
 			new SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->createMock(MagicMapperInterface::class)),
 			$this->objectService,
-			$logger
+			$logger,
+			new ExplicitReveal()
 		);
 	}//end setUp()
 
@@ -114,14 +116,10 @@ class McpResourcesServiceGoldenTest extends TestCase {
 	 * @return Register
 	 */
 	private function register(int $id, array $schemas): Register {
-		$register = $this->getMockBuilder(Register::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['getSchemas'])
-			->addMethods(['getId', 'getTitle'])
-			->getMock();
-		$register->method('getId')->willReturn($id);
-		$register->method('getTitle')->willReturn('Register '.$id);
-		$register->method('getSchemas')->willReturn($schemas);
+		$register = new Register();
+		$register->setId($id);
+		$register->setTitle('Register '.$id);
+		$register->setSchemas($schemas);
 		return $register;
 	}//end register()
 
@@ -133,14 +131,10 @@ class McpResourcesServiceGoldenTest extends TestCase {
 	 * @return Schema
 	 */
 	private function schema(int $id): Schema {
-		$schema = $this->getMockBuilder(Schema::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['jsonSerialize'])
-			->addMethods(['getId', 'getTitle'])
-			->getMock();
-		$schema->method('getId')->willReturn($id);
-		$schema->method('getTitle')->willReturn('Schema '.$id);
-		$schema->method('jsonSerialize')->willReturn(['schema' => $id]);
+		$schema = new Schema();
+		$schema->setId($id);
+		$schema->setTitle('Schema '.$id);
+
 		return $schema;
 	}//end schema()
 
@@ -241,7 +235,7 @@ class McpResourcesServiceGoldenTest extends TestCase {
 
 		self::assertSame('[]', $this->service->readResource(uri: 'openregister://registers')['contents'][0]['text']);
 		self::assertSame(
-			json_encode(['schema' => 7], JSON_PRETTY_PRINT),
+			json_encode($this->schema(7)->jsonSerialize(), JSON_PRETTY_PRINT),
 			$this->service->readResource(uri: 'openregister://schemas/7')['contents'][0]['text']
 		);
 
@@ -291,4 +285,27 @@ class McpResourcesServiceGoldenTest extends TestCase {
 
 		self::assertSame($cases, $seen);
 	}//end testRefusalMessages()
+
+	/**
+	 * The schemas URI lists every schema; an objects URI with an id reads that object.
+	 *
+	 * @return void
+	 */
+	public function testTheSchemaListAndOneObjectRead(): void {
+		$this->schemaMapper->method('findAll')->willReturn([$this->schema(7), $this->schema(8)]);
+		$this->schemaMapper->method('find')->willReturn($this->schema(9));
+		$object = new \OCA\OpenRegister\Db\ObjectEntity();
+		$object->setUuid('abc-1');
+		$object->setObject(['naam' => 'Melding']);
+		$this->objectService->expects($this->once())->method('find')->with('abc-1')->willReturn($object);
+
+		self::assertSame(
+			json_encode([$this->schema(7)->jsonSerialize(), $this->schema(8)->jsonSerialize()], JSON_PRETTY_PRINT),
+			$this->service->readResource(uri: 'openregister://schemas')['contents'][0]['text']
+		);
+
+		$read = json_decode($this->service->readResource(uri: 'openregister://objects/4/9/abc-1')['contents'][0]['text'], true);
+		self::assertSame('Melding', $read['naam']);
+		self::assertSame('abc-1', $read['@self']['id'] ?? $read['id']);
+	}//end testTheSchemaListAndOneObjectRead()
 }//end class

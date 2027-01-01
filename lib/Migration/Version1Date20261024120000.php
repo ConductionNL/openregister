@@ -35,7 +35,9 @@ use OCP\Migration\IOutput;
  *
  * An instance whose tasks already share a key cannot take the index; the
  * upgrade then says so, names the count and leaves the table as it was, rather
- * than failing the upgrade or rewriting somebody's keys.
+ * than failing the upgrade or rewriting somebody's keys. Nextcloud never runs
+ * this migration again, so the post-migration repair step
+ * EnsureTaskKeyUniqueIndex adds the index later, once the keys are distinct.
  *
  * @spec openspec/specs/flow-tasks/spec.md
  */
@@ -80,6 +82,7 @@ class Version1Date20261024120000 extends TargetedMigrationStep {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is Nextcloud's.
 	 * @spec openspec/specs/flow-tasks/spec.md
 	 */
+	#[\Override]
 	protected function beforeTargetedSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		if ($schemaClosure()->hasTable(self::TABLE) === false) {
 			return;
@@ -89,7 +92,7 @@ class Version1Date20261024120000 extends TargetedMigrationStep {
 		if ($this->collisions > 0) {
 			$output->warning(
 				$this->collisions . ' task keys are shared by more than one task, so task_key is not made unique. '
-				. 'Give those tasks distinct keys and run the upgrade again.'
+				. 'Give those tasks distinct keys, then run occ maintenance:repair to add the index.'
 			);
 		}
 	}//end beforeTargetedSchemaChange()
@@ -106,25 +109,33 @@ class Version1Date20261024120000 extends TargetedMigrationStep {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is Nextcloud's.
 	 * @spec openspec/specs/flow-tasks/spec.md
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
-		/*
-		 * @var ISchemaWrapper $schema
-		 */
-
 		$schema = $schemaClosure();
-		if ($schema->hasTable(self::TABLE) === false || $this->collisions > 0) {
-			return $schema;
+		if ($this->mayAddIndex(schema: $schema) === true) {
+			$schema->getTable(self::TABLE)->addUniqueIndex(['task_key'], self::INDEX);
 		}
-
-		$table = $schema->getTable(self::TABLE);
-		if ($table->hasColumn('task_key') === false || $table->hasIndex(self::INDEX) === true) {
-			return $schema;
-		}
-
-		$table->addUniqueIndex(['task_key'], self::INDEX);
 
 		return $schema;
 	}//end changeTargetedSchema()
+
+	/**
+	 * Whether the unique task_key index can be added: the table and column are there, the index is
+	 * not yet, and the pre-check found no duplicate keys.
+	 *
+	 * @param ISchemaWrapper $schema The schema.
+	 *
+	 * @return bool True when the index should be added.
+	 */
+	private function mayAddIndex(ISchemaWrapper $schema): bool {
+		if ($schema->hasTable(self::TABLE) === false || $this->collisions > 0) {
+			return false;
+		}
+
+		$table = $schema->getTable(self::TABLE);
+
+		return $table->hasColumn('task_key') === true && $table->hasIndex(self::INDEX) === false;
+	}//end mayAddIndex()
 
 	/**
 	 * The number of non-null keys carried by more than one task.

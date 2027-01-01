@@ -26,9 +26,8 @@ namespace OCA\OpenRegister\Service\Gdpr\Erasure;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Deletion\DestroyRightService;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectDestructionInterface;
 use OCA\OpenRegister\Service\Deletion\DestructionRefusedException;
-use OCA\OpenRegister\Service\Deletion\RetentionClockService;
 
 /**
  * Asks the destroy right, then the retention clocks, for one object.
@@ -42,14 +41,12 @@ class ErasureDestroyGuard {
 	/**
 	 * Wire the guard.
 	 *
-	 * @param DestroyRightService   $destroyRight Whether this caller may destroy.
-	 * @param RetentionClockService $clockService Whether the clocks allow it.
+	 * @param ObjectDestructionInterface $destruction Asks the destroy right, then the retention clocks.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly DestroyRightService $destroyRight,
-		private readonly RetentionClockService $clockService,
+		private readonly ObjectDestructionInterface $destruction,
 	) {
 	}//end __construct()
 
@@ -64,7 +61,6 @@ class ErasureDestroyGuard {
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
 	public function refusalFor(ObjectEntity $object, ?Schema $schema): ?DestructionRefusedException {
-		return ($this->destroyRight->refusalFor(object: $object, schema: $schema)
-			?? $this->clockService->refusalFor(object: $object));
+		return $this->destruction->destructionRefusal(object: $object, schema: $schema);
 	}//end refusalFor()
 }//end class

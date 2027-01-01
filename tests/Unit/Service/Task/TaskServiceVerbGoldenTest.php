@@ -35,6 +35,7 @@ use OCA\OpenRegister\Service\Task\TaskAnswer;
 use OCA\OpenRegister\Service\Task\TaskAnswerPayload;
 use OCA\OpenRegister\Service\Task\TaskAuthorizationService;
 use OCA\OpenRegister\Service\Task\TaskBuilder;
+use OCA\OpenRegister\Service\Task\TaskCarryOver;
 use OCA\OpenRegister\Service\Task\TaskCommit;
 use OCA\OpenRegister\Service\Task\TaskImport;
 use OCA\OpenRegister\Service\Task\TaskIntake;
@@ -45,6 +46,7 @@ use OCA\OpenRegister\Service\Task\TaskTables;
 use OCA\OpenRegister\Service\Task\TaskTrigger;
 use OCA\OpenRegister\Service\Task\TimerOutcome;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -685,9 +687,7 @@ class TaskServiceVerbGoldenTest extends TestCase {
 		];
 	}//end timerOutcomes()
 
-	/**
-	 * @dataProvider timerOutcomes
-	 */
+	#[DataProvider('timerOutcomes')]
 	public function testATimerOutcomeLandsWhereItIsMapped(string $outcome, string $state, string $recorded, string $action, bool $completed): void {
 		$task = $this->task();
 		$task->setBlockedReason('b');
@@ -717,9 +717,7 @@ class TaskServiceVerbGoldenTest extends TestCase {
 		];
 	}//end refusedTimerOutcomes()
 
-	/**
-	 * @dataProvider refusedTimerOutcomes
-	 */
+	#[DataProvider('refusedTimerOutcomes')]
 	public function testAnUnmappedTimerOutcomeIsRefusedBeforeTheTaskIsRead(string $outcome, string $message): void {
 		$this->tasks->expects($this->never())->method('findByUuid');
 
@@ -789,7 +787,7 @@ class TaskServiceVerbGoldenTest extends TestCase {
 		$created = new \DateTime('2024-02-03T04:05:06+00:00');
 
 		$task = $this->service()->importTask(
-			import: new TaskImport(data: ['title' => 'T', 'candidateUsers' => ['u1']], actor: 'sys', createdAt: $created)
+			import: new TaskImport(data: ['title' => 'T', 'candidateUsers' => ['u1']], actor: 'sys', carryOver: new TaskCarryOver(createdAt: $created))
 		);
 
 		$this->assertSame(41, $task->getId());

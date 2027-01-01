@@ -33,15 +33,12 @@ use OCA\OpenRegister\Lifecycle\LifecycleGuardContext;
 use OCA\OpenRegister\Lifecycle\LifecycleTransitionGuardInterface;
 use OCA\OpenRegister\Listener\Support\LifecycleTransitionAccess;
 use OCA\OpenRegister\Listener\Support\LifecycleTransitionChecks;
-use OCA\OpenRegister\Service\Rules\ConditionJudgement;
-use OCA\OpenRegister\Service\Rules\RuleDescriptor;
+use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeResolver;
 use OCA\OpenRegister\Service\Rules\RuleRunRecorderInterface;
-use OCA\OpenRegister\Service\Rules\RuleRunSubject;
-use OCA\OpenRegister\Service\Rules\RuleTrace;
-use OCA\OpenRegister\Service\Rules\RuleVocabulary;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
 /**
  * Rejects invalid lifecycle transitions before they are written.
@@ -76,11 +73,26 @@ use OCP\EventDispatcher\IEventListener;
  */
 class LifecycleValidationListener implements IEventListener {
 	/**
+	 * The system-operation scope; null on an instance built without its constructor.
+	 *
+	 * @var SystemOperationContextInterface|null
+	 */
+	private ?SystemOperationContextInterface $systemScope = null;
+
+	/**
+	 * Evaluates and records a transition's condition.
+	 *
+	 * @var LifecycleConditionCheck
+	 */
+	private readonly LifecycleConditionCheck $conditionCheck;
+
+	/**
 	 * Wire collaborators used to validate transitions and run guards.
 	 *
 	 * @param LifecycleTransitionAccess $access   The edit reader, the current user session and the RBAC handler.
 	 * @param LifecycleTransitionChecks $checks   The guard registry and the condition evaluator and tracer.
 	 * @param RuleRunRecorderInterface  $ruleRuns Records each condition's verdict for the rule inventory.
+	 * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
 	 *
 	 * @return void
 	 *
@@ -89,8 +101,12 @@ class LifecycleValidationListener implements IEventListener {
 	public function __construct(
 		private readonly LifecycleTransitionAccess $access,
 		private readonly LifecycleTransitionChecks $checks,
-		private readonly RuleRunRecorderInterface $ruleRuns,
+		RuleRunRecorderInterface $ruleRuns,
+		?SystemOperationContextInterface $systemScope = null,
 	) {
+		$this->systemScope    = $systemScope;
+		$this->conditionCheck = new LifecycleConditionCheck(checks: $checks, ruleRuns: $ruleRuns);
+
 	}//end __construct()
 
 	/**
@@ -105,6 +121,7 @@ class LifecycleValidationListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectUpdatingEvent) === true) {
 			$this->validate(event: $event);
@@ -114,13 +131,18 @@ class LifecycleValidationListener implements IEventListener {
 	/**
 	 * Refuse the update when its change of state may not go ahead.
 	 *
+	 * A self-transition the engine names (from and to the same state, e.g.
+	 * `succeeded -> succeeded`) is judged like any other move (#4074): its
+	 * authorization list, condition and guard run. A plain save that leaves
+	 * the field unchanged names no transition and is not judged.
+	 *
 	 * @param ObjectUpdatingEvent $event The update.
 	 *
 	 * @return void
 	 */
 	private function validate(ObjectUpdatingEvent $event): void {
 		$edit = $this->access->edits->editOf(event: $event, logAs: 'Lifecycle listener');
-		if ($edit === null || $edit->changesState() === false) {
+		if ($edit === null || $this->isAMove(edit: $edit) === false) {
 			return;
 		}
 
@@ -129,6 +151,23 @@ class LifecycleValidationListener implements IEventListener {
 			$edit->refuse(error: $refusal);
 		}
 	}//end validate()
+
+	/**
+	 * Whether the edit moves the lifecycle: a changed value, or a self-transition the engine names.
+	 *
+	 * @param LifecycleEdit $edit The edit.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function isAMove(LifecycleEdit $edit): bool {
+		if ($edit->changesState() === true) {
+			return true;
+		}
+
+		return $edit->hasTextState() === true && $this->access->edits->namesTransition(edit: $edit) === true;
+	}//end isAMove()
 
 	/**
 	 * What refuses this change of state, or null when it may go ahead.
@@ -151,12 +190,33 @@ class LifecycleValidationListener implements IEventListener {
 			return $this->invalidValue(edit: $edit);
 		}
 
+		return $this->refusalOfAMove(edit: $edit);
+	}//end refusal()
+
+	/**
+	 * What refuses a move to a text state, or null when it may go ahead.
+	 *
+	 * @param LifecycleEdit $edit The edit, writing a text state.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function refusalOfAMove(LifecycleEdit $edit): ?array {
+		// A move off the transitions an app asked for: the app checked its
+		// caller and LifecycleOffEdgeMove checked the target is a known state.
+		if ($this->access->edits->movesOffTheEdges(edit: $edit) === true) {
+			return null;
+		}
+
+		if ($edit->declaration->edgesRefusal !== null) {
+			return $this->edgesRefusal(edit: $edit, code: $edit->declaration->edgesRefusal);
+		}
+
 		if (empty($edit->declaration->transitions()) === true) {
 			return null;
 		}
 
 		return $this->transitionRefusal(edit: $edit);
-	}//end refusal()
+	}//end refusalOfAMove()
 
 	/**
 	 * Whether this is a seed or example-set refresh writing the state its declaration names.
@@ -167,13 +227,39 @@ class LifecycleValidationListener implements IEventListener {
 	 * @param LifecycleEdit $edit The edit.
 	 *
 	 * @return bool
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext::isActive is the static scope check every system guard reads.
 	 */
 	private function writesDeclaredState(LifecycleEdit $edit): bool {
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		return SystemOperationContext::isActive() === true && $this->access->edits->writesDeclaredState(edit: $edit) === true;
+		$scope = ($this->systemScope ?? new SystemOperationContext());
+
+		return $scope->isActive() === true && $this->access->edits->writesDeclaredState(edit: $edit) === true;
 	}//end writesDeclaredState()
+
+	/**
+	 * The refusal of an edges lifecycle whose object has no single definition.
+	 *
+	 * @param LifecycleEdit $edit The edit.
+	 * @param string        $code `lifecycle-edges-no-definition` or `lifecycle-edges-ambiguous-definition`.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function edgesRefusal(LifecycleEdit $edit, string $code): array {
+		$field = $edit->declaration->field();
+		$message = sprintf('No lifecycle definition gives "%s" its moves, so it cannot change.', $field);
+		if ($code === LifecycleEdgeResolver::AMBIGUOUS) {
+			$message = sprintf('More than one lifecycle definition matches, so "%s" cannot change until one remains.', $field);
+		}
+
+		return [
+			'code' => $code,
+			'field' => $field,
+			'from' => $edit->getOldValue(),
+			'attempted' => $edit->getNewValue(),
+			'message' => $message,
+		];
+	}//end edgesRefusal()
 
 	/**
 	 * The refusal of a lifecycle value that is not a non-empty string.
@@ -211,7 +297,7 @@ class LifecycleValidationListener implements IEventListener {
 		}
 
 		return ($this->authorizationRefusal(attempt: $attempt)
-			?? $this->conditionRefusal(attempt: $attempt)
+			?? $this->conditionCheck->refusal(attempt: $attempt)
 			?? $this->guardRefusal(attempt: $attempt));
 	}//end transitionRefusal()
 
@@ -280,37 +366,13 @@ class LifecycleValidationListener implements IEventListener {
 	}//end unauthorized()
 
 	/**
-	 * The refusal of the transition's JSONLogic `condition` on the object's own data, recorded either way.
-	 *
-	 * @param LifecycleAttempt $attempt The matched transition.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function conditionRefusal(LifecycleAttempt $attempt): ?array {
-		$edit    = $attempt->edit;
-		$refusal = $this->checks->conditionEvaluator->refusal(
-			spec: $attempt->spec,
-			newData: $edit->getNewData(),
-			oldData: $edit->getOldData(),
-			action: $attempt->action,
-			from: $edit->getFromState(),
-			to: $edit->getToState(),
-			schemaSlug: (string)$edit->declaration->schema->getSlug(),
-			field: $edit->declaration->field()
-		);
-		$this->recordCondition(attempt: $attempt, refusal: $refusal);
-
-		return $refusal;
-	}//end conditionRefusal()
-
-	/**
 	 * The refusal of the transition's `requires` guard, or null when it allows or there is none.
 	 *
 	 * @param LifecycleAttempt $attempt The matched transition.
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/lifecycle-guards-see-the-stored-object/specs/object-lifecycle/spec.md#requirement-a-transition-guard-can-judge-the-stored-object
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-transition-guard-can-judge-the-stored-object
 	 */
 	private function guardRefusal(LifecycleAttempt $attempt): ?array {
 		$requires = ($attempt->spec['requires'] ?? null);
@@ -350,7 +412,7 @@ class LifecycleValidationListener implements IEventListener {
 	 *
 	 * @return LifecycleGuardContext
 	 *
-	 * @spec openspec/changes/lifecycle-guards-see-the-stored-object/specs/object-lifecycle/spec.md#requirement-a-transition-guard-can-judge-the-stored-object
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-transition-guard-can-judge-the-stored-object
 	 */
 	private function guardContext(LifecycleAttempt $attempt): LifecycleGuardContext {
 		return new LifecycleGuardContext(
@@ -369,7 +431,7 @@ class LifecycleValidationListener implements IEventListener {
 	 *
 	 * @return GuardResult
 	 *
-	 * @spec openspec/changes/lifecycle-guards-see-the-stored-object/specs/object-lifecycle/spec.md#requirement-a-transition-guard-can-judge-the-stored-object
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-transition-guard-can-judge-the-stored-object
 	 */
 	private function runGuard(string $requires, LifecycleGuardContext $context): GuardResult {
 		$guard = $this->checks->guardRegistry->resolve($requires);
@@ -379,98 +441,4 @@ class LifecycleValidationListener implements IEventListener {
 
 		return $guard->check($context->object, $context->action, $context->userId);
 	}//end runGuard()
-
-	/**
-	 * Record what a transition's condition decided, and on which operand.
-	 *
-	 * This is the run log's whole purpose: "waarom is de flow niet gelopen" is
-	 * answered here rather than out of a log file. A transition with no
-	 * condition is not a rule and records nothing, and a condition switched off
-	 * records nothing either, because it was not evaluated.
-	 *
-	 * @param LifecycleAttempt $attempt The matched transition.
-	 * @param array<string, mixed>|null $refusal The refusal the evaluator produced, or null.
-	 *
-	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) RuleDescriptor::idFor is the published
-	 *   derivation of a rule id.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md
-	 */
-	private function recordCondition(LifecycleAttempt $attempt, ?array $refusal): void {
-		$slug = (string)($attempt->edit->declaration->schema->getSlug() ?? '');
-		if ($this->conditionRuns(spec: $attempt->spec) === false || $slug === '') {
-			return;
-		}
-
-		$this->ruleRuns->record(
-			subject: new RuleRunSubject(
-				ruleId: RuleDescriptor::idFor(kind: RuleVocabulary::KIND_LIFECYCLE_CONDITION, schemaSlug: $slug, key: $attempt->action),
-				schemaSlug: $slug,
-				objectUuid: ($attempt->edit->object()->getUuid() ?? null),
-				registerSlug: ($attempt->edit->object()->getRegister() ?? null)
-			),
-			trace: $this->conditionTrace(attempt: $attempt, refusal: $refusal)
-		);
-	}//end recordCondition()
-
-	/**
-	 * Whether a transition has a condition that is switched on.
-	 *
-	 * @param array<string, mixed> $spec The matched transition's spec.
-	 *
-	 * @return bool
-	 */
-	private function conditionRuns(array $spec): bool {
-		return ($spec['condition'] ?? null) !== null && ($spec['enabled'] ?? true) !== false;
-	}//end conditionRuns()
-
-	/**
-	 * The trace of a condition's verdict.
-	 *
-	 * A condition that held against the write did what it declares, which is to
-	 * refuse: `refused`, not `no_match`.
-	 *
-	 * @param LifecycleAttempt $attempt The matched transition.
-	 * @param array<string, mixed>|null $refusal The refusal the evaluator produced, or null.
-	 *
-	 * @return RuleTrace
-	 */
-	private function conditionTrace(LifecycleAttempt $attempt, ?array $refusal): RuleTrace {
-		$verdict = RuleVocabulary::VERDICT_FIRED;
-		$message = null;
-		if ($refusal !== null) {
-			$verdict = RuleVocabulary::VERDICT_REFUSED;
-			$message = (string)($refusal['message'] ?? '');
-		}
-
-		return $this->checks->conditionTracer->trace(
-			judgement: new ConditionJudgement(
-				condition: $attempt->spec['condition'],
-				document: $this->conditionDocument(attempt: $attempt),
-				verdict: $verdict,
-				message: $message
-			)
-		);
-	}//end conditionTrace()
-
-	/**
-	 * The document a transition's condition is evaluated against.
-	 *
-	 * @param LifecycleAttempt $attempt The matched transition.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function conditionDocument(LifecycleAttempt $attempt): array {
-		$edit = $attempt->edit;
-
-		return $this->checks->conditionEvaluator->document(
-			newData: $edit->getNewData(),
-			oldData: $edit->getOldData(),
-			action: $attempt->action,
-			from: $edit->getFromState(),
-			to: $edit->getToState()
-		);
-	}//end conditionDocument()
 }//end class

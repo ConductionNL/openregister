@@ -22,57 +22,18 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search;
 
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCA\OpenRegister\Listener\UniqueHintDeclarationCheckListener;
-use OCA\OpenRegister\Search\Db\ViewMapper;
-use OCA\OpenRegister\Kernel\Contracts\Core\ViewFinderInterface;
 use OCA\OpenRegister\Search\Listener\AggregationDeclarationCheckListener;
-use OCA\OpenRegister\Kernel\Contracts\EmbeddingGeneratorInterface;
-use OCA\OpenRegister\Kernel\Contracts\MetricsRetentionInterface;
-use OCA\OpenRegister\Search\Db\ViewMapperInterface;
-use OCA\OpenRegister\Search\Service\Aggregation\AggregationCache;
-use OCA\OpenRegister\Search\Service\Aggregation\AggregationCacheInterface;
-use OCA\OpenRegister\Search\Service\Aggregation\AggregationAnnotationValidator;
-use OCA\OpenRegister\Search\Service\Aggregation\AggregationAnnotationValidatorInterface;
-use OCA\OpenRegister\Search\Service\Geo\GeoFeatureCollectionBuilder;
-use OCA\OpenRegister\Search\Service\Geo\GeoFeatureCollectionBuilderInterface;
-use OCA\OpenRegister\Search\Service\Geo\GeoFilterApplier;
-use OCA\OpenRegister\Search\Service\Geo\GeoFilterApplierInterface;
-use OCA\OpenRegister\Search\Service\Geo\GeoFilterParser;
-use OCA\OpenRegister\Search\Service\Geo\GeoFilterParserInterface;
-use OCA\OpenRegister\Search\Service\Geo\SpatialFilter;
-use OCA\OpenRegister\Kernel\Contracts\Core\SpatialFilterInterface;
-use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
-use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidatorInterface;
-use OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionService;
-use OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionServiceInterface;
-use OCA\OpenRegister\Search\Service\Quality\DedupCreatePolicy;
-use OCA\OpenRegister\Search\Service\Quality\DedupCreatePolicyInterface;
-use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
-use OCA\OpenRegister\Search\Service\Search\PlaceholderResolverInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\FilterPlaceholdersInterface;
-use OCA\OpenRegister\Search\Service\Search\SearchIndexMaintenance;
-use OCA\OpenRegister\Search\Service\Search\SearchIndexMaintenanceInterface;
-use OCA\OpenRegister\Search\Service\Quality\UniqueHintAnnotationValidator;
-use OCA\OpenRegister\Service\Quality\UniqueHintAnnotationValidatorInterface;
 use OCA\OpenRegister\Search\Service\VectorizationService;
-use OCA\OpenRegister\Search\Service\MetricsService;
 use OCA\OpenRegister\Search\Service\VectorizationServiceInterface;
-use OCA\OpenRegister\Search\Service\Vectorization\Handlers\ChunkVectorFactory;
-use OCA\OpenRegister\Search\Service\Vectorization\Handlers\ChunkVectorFactoryInterface;
-use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStorageHandler;
-use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStorageHandlerInterface;
-use OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddings;
 use OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddingsInterface;
-use OCA\OpenRegister\Kernel\Contracts\PropertySearchProfileInterface;
-use OCA\OpenRegister\Search\Service\Search\PropertySearchProfile;
 use OCA\OpenRegister\Service\Vectorization\Strategies\FileVectorizationStrategyInterface;
 use OCA\OpenRegister\Service\Vectorization\Strategies\ObjectVectorizationStrategyInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\StoredViewQueriesInterface;
-use OCA\OpenRegister\Search\Service\StoredViewQueries;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 
 
 /**
@@ -86,35 +47,30 @@ use Psr\Log\LoggerInterface;
 final class SearchWiring {
 
 	/**
+	 * The file of interface => the class bound to it.
+	 */
+	public const MAP_FILE = __DIR__ . '/search-wiring-bindings.json';
+
+	/**
+	 * The decoded pairs, read once per process.
+	 *
+	 * @var array<class-string, class-string>|null
+	 */
+	private static ?array $pairs = null;
+
+	/**
 	 * The interfaces callers outside the component type against, bound to their class.
 	 *
-	 * @var array<class-string, class-string>
+	 * Read here rather than through BindingMap, which counts to Configuration:
+	 * Search comes before Configuration in the area order and may not use it.
+	 *
+	 * @return array<class-string, class-string>
+	 *
+	 * @spec exclude Container wiring; no behaviour of its own.
 	 */
-	public const BINDINGS = [
-		VectorEmbeddingsInterface::class => VectorEmbeddings::class,
-		EmbeddingGeneratorInterface::class => VectorEmbeddings::class,
-		GeoFeatureCollectionBuilderInterface::class => GeoFeatureCollectionBuilder::class,
-		GeoFilterApplierInterface::class => GeoFilterApplier::class,
-		GeoFilterParserInterface::class => GeoFilterParser::class,
-		SpatialFilterInterface::class => SpatialFilter::class,
-		MetricsRetentionInterface::class => MetricsService::class,
-		PlaceholderResolverInterface::class => PlaceholderResolver::class,
-		FilterPlaceholdersInterface::class => PlaceholderResolver::class,
-		SearchIndexMaintenanceInterface::class => SearchIndexMaintenance::class,
-		DuplicateDetectionServiceInterface::class => DuplicateDetectionService::class,
-		UniqueHintAnnotationValidatorInterface::class => UniqueHintAnnotationValidator::class,
-		AggregationAnnotationValidatorInterface::class => AggregationAnnotationValidator::class,
-		DedupCreatePolicyInterface::class => DedupCreatePolicy::class,
-		TimeseriesRequestValidatorInterface::class => TimeseriesRequestValidator::class,
-		VectorizationServiceInterface::class => VectorizationService::class,
-		VectorStorageHandlerInterface::class => VectorStorageHandler::class,
-		AggregationCacheInterface::class => AggregationCache::class,
-		ViewMapperInterface::class => ViewMapper::class,
-		ViewFinderInterface::class => ViewMapper::class,
-		ChunkVectorFactoryInterface::class => ChunkVectorFactory::class,
-		PropertySearchProfileInterface::class => PropertySearchProfile::class,
-		StoredViewQueriesInterface::class => StoredViewQueries::class,
-	];
+	public static function bindings(): array {
+		return self::$pairs ??= json_decode((string) file_get_contents(self::MAP_FILE), true, 2, JSON_THROW_ON_ERROR);
+	}//end bindings()
 
 	/**
 	 * Register the Search component's services and its schema-save listener.
@@ -128,16 +84,14 @@ final class SearchWiring {
 	public static function register(IRegistrationContext $context): void {
 		$context->registerService(VectorizationService::class, self::buildVectorizationService(...));
 
-		foreach (self::BINDINGS as $contract => $service) {
-			$context->registerServiceAlias($contract, $service);
-		}
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: self::bindings());
 
 		// The aggregations declaration check runs inside the schema save, in the
 		// AGGREGATIONS slot of SchemaDeclarationOrder the mapper keeps for it.
-		$context->registerEventListener(SchemaDeclarationChecksEvent::class, AggregationDeclarationCheckListener::class);
+		$context->registerEventListener(SchemaDeclarationChecksInterface::class, AggregationDeclarationCheckListener::class);
 
 		// The unique-hint declaration check runs inside the schema save, in its slot of SchemaDeclarationOrder.
-		$context->registerEventListener(SchemaDeclarationChecksEvent::class, UniqueHintDeclarationCheckListener::class);
+		$context->registerEventListener(SchemaDeclarationChecksInterface::class, UniqueHintDeclarationCheckListener::class);
 	}//end register()
 
 	/**

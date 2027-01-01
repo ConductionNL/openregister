@@ -37,19 +37,20 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Controller\CorrectionsController
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Exception\NotAuthorizedException
- * @uses \OCA\OpenRegister\Exception\CorrectionRefusedException
- * @uses \OCA\OpenRegister\Controller\Support\CorrectionsControllerServices
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Service\Object\CorrectionTarget
- * @uses \OCA\OpenRegister\Service\Object\CorrectionTargets
- */
+#[CoversClass(\OCA\OpenRegister\Controller\CorrectionsController::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\CorrectionRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\CorrectionsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\CorrectionTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\CorrectionTargets::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class CorrectionsControllerTest extends TestCase {
 
 	private const REGISTER = 'zaken';
@@ -69,8 +70,8 @@ final class CorrectionsControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->corrections = $this->createMock(originalClassName: CorrectionService::class);
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->corrections = $this->createMock(CorrectionService::class);
+		$this->request = $this->createMock(IRequest::class);
 	}//end setUp()
 
 	/**
@@ -81,11 +82,11 @@ final class CorrectionsControllerTest extends TestCase {
 	 * @return CorrectionsController The controller.
 	 */
 	private function controller(bool $signedIn = true): CorrectionsController {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 
 		$user = null;
 		if ($signedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn('anna');
 		}
 

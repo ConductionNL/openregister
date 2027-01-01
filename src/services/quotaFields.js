@@ -1,4 +1,4 @@
-/**
+/*!
  * The quota fields of the organisation and application edit modals. Storage
  * and bandwidth are entered in MB and stored in bytes, 0 means unlimited.
  *
@@ -107,6 +107,22 @@ export const quotaFields = {
 		 */
 		updateGroupQuota(value) {
 			quotaOf(this.quotaItem).groups = quotaNumber(value)
+		},
+
+		/**
+		 * @param {string|number} value The records entered
+		 * @spec exclude Reactive quota form binding; UI plumbing.
+		 */
+		updateObjectQuota(value) {
+			quotaOf(this.quotaItem).objects = quotaNumber(value)
+		},
+
+		/**
+		 * @param {string} value The schema slug entered; empty counts every schema
+		 * @spec exclude Reactive quota form binding; UI plumbing.
+		 */
+		updateObjectQuotaSchema(value) {
+			quotaOf(this.quotaItem).objectsSchema = (value || '').trim() || null
 		},
 	},
 }

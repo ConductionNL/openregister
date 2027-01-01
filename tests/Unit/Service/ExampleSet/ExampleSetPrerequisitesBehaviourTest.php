@@ -25,18 +25,21 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetAppVersions;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetPeople;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetPrerequisites;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRecord;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRegisters;
+use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetPrerequisites
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetRequiredRegister
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPrerequisites::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRequiredRegister::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppVersions::class)]
 class ExampleSetPrerequisitesBehaviourTest extends TestCase {
 
 	/**
@@ -84,7 +87,10 @@ class ExampleSetPrerequisitesBehaviourTest extends TestCase {
 		$this->instance  = $this->createMock(ExampleSetInstance::class);
 		$this->record    = $this->createMock(ExampleSetRecord::class);
 		$this->people    = $this->createMock(ExampleSetPeople::class);
-		$this->subject   = new ExampleSetPrerequisites($this->registers, $this->instance, $this->record, $this->people);
+		$apps = $this->createMock(IAppManager::class);
+		$apps->method('getEnabledApps')->willReturn(['thematiq']);
+		$apps->method('getAppVersion')->willReturn('1.4.0');
+		$this->subject   = new ExampleSetPrerequisites($this->registers, $this->instance, $this->record, $this->people, new ExampleSetAppVersions($apps));
 	}//end setUp()
 
 	/**
@@ -216,6 +222,53 @@ class ExampleSetPrerequisitesBehaviourTest extends TestCase {
 	}//end testOrganisationsAreRecordedOnlyWhenCreated()
 
 	/**
+	 * An organisation created but not completed is still recorded, so remove deletes it, and its error is refused.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-quota-and-its-members
+	 *
+	 * @return void
+	 */
+	public function testACreatedOrganisationIsRecordedEvenWhenCompletingItFailed(): void {
+		$this->instance->method('ensure')->willReturn(
+			value: ['uuid' => 'u-new', 'created' => true, 'error' => 'its members could not join the default organisation: down']
+		);
+		$this->record->expects($this->once())->method('write')
+			->with('demo', ['registers' => [], 'organisations' => ['u-new']]);
+		$book = ['registers' => [], 'organisations' => []];
+
+		$result = $this->subject->ensure(plan: ['set' => 'demo', 'organisations' => [['slug' => 'waterland']]], record: $book);
+
+		$this->assertSame(
+			['OpenRegister organisation "waterland" could not be created or completed: its members could not join the default organisation: down'],
+			$result['refusals']
+		);
+		$this->assertSame(['u-new'], $book['organisations']);
+	}//end testACreatedOrganisationIsRecordedEvenWhenCompletingItFailed()
+
+	/**
+	 * Only the organisation named after the set becomes its members' active organisation.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-quota-and-its-members
+	 *
+	 * @return void
+	 */
+	public function testOnlyTheSetsOwnOrganisationIsMadeActive(): void {
+		$asked = [];
+		$this->instance->method('ensure')->willReturnCallback(
+			function (array $declared, array $made, bool $active) use (&$asked): array {
+				$asked[$declared['slug']] = $active;
+				return ['uuid' => 'u-'.$declared['slug'], 'created' => false, 'error' => ''];
+			}
+		);
+		$book = ['registers' => [], 'organisations' => []];
+		$plan = ['set' => 'zuiddrecht', 'organisations' => [['slug' => 'zuiddrecht'], ['slug' => 'waterland']]];
+
+		$this->subject->ensure(plan: $plan, record: $book);
+
+		$this->assertSame(['zuiddrecht' => true, 'waterland' => false], $asked);
+	}//end testOnlyTheSetsOwnOrganisationIsMadeActive()
+
+	/**
 	 * The fill context carries the cast, the day, the service accounts by key, and the instance's organisations.
 	 *
 	 * @return void
@@ -236,6 +289,7 @@ class ExampleSetPrerequisitesBehaviourTest extends TestCase {
 				'accounts'      => ['bot' => ['uid' => 'svc-bot', 'displayName' => 'Bot']],
 				'organisations' => ['acme' => 'u-acme'],
 				'instance'      => ['name' => 'Zuiddrecht'],
+				'apps'          => ['thematiq.version' => '1.4.0'],
 			],
 			$this->subject->context(plan: $plan, today: $today)
 		);

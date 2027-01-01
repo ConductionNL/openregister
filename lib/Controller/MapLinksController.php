@@ -103,6 +103,9 @@ class MapLinksController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject resolves the object through ObjectService under read RBAC +
+	 *   multitenancy and answers 404 when the caller cannot read it; the listing is that readable object's own link rows.
 	 */
 	public function index(string $register, string $schema, string $id): JSONResponse {
 		return $this->linkedPois(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
@@ -122,6 +125,9 @@ class MapLinksController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject answers 404 unless the caller can read the object (ObjectService, read
+	 *   RBAC + multitenancy); MapLinkService reads the favorite through Maps' FavoritesService::getFavoriteFromDB with the caller's uid.
 	 */
 	public function link(string $register, string $schema, string $id): JSONResponse {
 		return $this->poiLinked(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
@@ -141,6 +147,9 @@ class MapLinksController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject answers 404 unless the caller can read the object (ObjectService, read
+	 *   RBAC + multitenancy); the favorite is created through Maps as the session user.
 	 */
 	public function createAndLink(string $register, string $schema, string $id): JSONResponse {
 		return $this->poiCreated(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
@@ -162,22 +171,39 @@ class MapLinksController extends Controller {
 
 		$latParam = $this->request->getParam('lat');
 		$lngParam = $this->request->getParam('lng');
-		if ($latParam === null || $latParam === '' || $lngParam === null || $lngParam === '') {
+		if (self::isBlank(value: $latParam) === true || self::isBlank(value: $lngParam) === true) {
 			return new JSONResponse(['error' => 'lat and lng are required'], 400);
 		}
 
-		$category = $this->request->getParam('category');
-		if ($category !== null) {
-			$category = (string)$category;
-		}
-
-		$comment = $this->request->getParam('comment');
-		if ($comment !== null) {
-			$comment = (string)$comment;
-		}
-
-		return [$name, (float)$latParam, (float)$lngParam, $category, $comment];
+		return [$name, (float)$latParam, (float)$lngParam, $this->optionalParam(key: 'category'), $this->optionalParam(key: 'comment')];
 	}//end parsePoiRequestParams()
+
+	/**
+	 * Whether a request parameter is missing or empty.
+	 *
+	 * @param mixed $value The parameter.
+	 *
+	 * @return bool
+	 */
+	private static function isBlank(mixed $value): bool {
+		return $value === null || $value === '';
+	}//end isBlank()
+
+	/**
+	 * An optional request parameter as a string, or null when it is absent.
+	 *
+	 * @param string $key The parameter name.
+	 *
+	 * @return string|null
+	 */
+	private function optionalParam(string $key): ?string {
+		$value = $this->request->getParam($key);
+		if ($value === null) {
+			return null;
+		}
+
+		return (string)$value;
+	}//end optionalParam()
 
 	/**
 	 * Unlink a Maps POI.
@@ -192,6 +218,9 @@ class MapLinksController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject answers 404 unless the caller can read the object (ObjectService, read
+	 *   RBAC + multitenancy); the delete is scoped to that object's uuid (ObjectKeyLinkTrait::deleteObjectLinks).
 	 */
 	public function destroy(string $register, string $schema, string $id, string $favoriteId): JSONResponse {
 		return $this->poiUnlinked(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id), favoriteId: $favoriteId);

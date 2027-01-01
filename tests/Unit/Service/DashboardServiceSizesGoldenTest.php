@@ -41,30 +41,32 @@ use OCA\OpenRegister\Search\Service\DashboardService;
 use OCA\OpenRegister\Search\Service\DashboardSizes;
 use OCA\OpenRegister\Search\Service\RegisterSchemaLookup;
 use OCA\OpenRegister\Tests\Support\AuditTrailListing;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\DashboardService
- * @covers \OCA\OpenRegister\Search\Service\DashboardSizes
- * @covers \OCA\OpenRegister\Search\Service\RegisterSchemaLookup
- * @uses   \OCA\OpenRegister\Search\Service\DashboardErrorLog
- * @uses   \OCA\OpenRegister\Search\Service\DashboardScope
- * @uses   \OCA\OpenRegister\Search\Service\RegisterSchemaPair
- * @uses   \OCA\OpenRegister\Search\Service\SizeTally
- * @uses   \OCA\OpenRegister\Db\AuditTrail
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditStatisticsScope
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\Register\RegisterJson
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Search\Service\DashboardMappers
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\DashboardService::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\DashboardSizes::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\RegisterSchemaLookup::class)]
+#[UsesTrait(\OCA\OpenRegister\Search\Service\DashboardErrorLog::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\DashboardScope::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\RegisterSchemaPair::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\SizeTally::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditStatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\DashboardMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\PropertySourceConfigShape::class)]
 class DashboardServiceSizesGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/Golden/dashboard-service-sizes.json';
 
@@ -164,6 +166,7 @@ class DashboardServiceSizesGoldenTest extends TestCase {
 
 	private function objects(): MagicMapperInterface {
 		$mapper = $this->createMock(MagicMapperInterface::class);
+		$mapper->method('rememberPairCounts')->willReturnCallback(static fn (callable $work): mixed => $work());
 		$mapper->method('getAllRegisterSchemaPairs')->willReturnCallback(
 			function (): array {
 				if ($this->pairsFail === true) {
@@ -223,6 +226,8 @@ class DashboardServiceSizesGoldenTest extends TestCase {
 			}
 		);
 		$mapper->method('statisticsTotals')->willReturn(['total' => 21, 'size' => 22]);
+		// Per-scope reads, as recorded: the grouped audit read is unavailable to this double.
+		$mapper->method('statisticsTotalsPerPair')->willThrowException(new Exception('per-scope double'));
 		return $mapper;
 	}//end audit()
 
@@ -253,6 +258,10 @@ class DashboardServiceSizesGoldenTest extends TestCase {
 
 				return [$this->schema(id: 10), $this->schema(id: 11)];
 			}
+		);
+		// The dashboard hands over the register it holds: recorded as the id lookup it replaces.
+		$mapper->method('getSchemasOfRegister')->willReturnCallback(
+			fn (Register $register): array => $mapper->getSchemasByRegisterId($register->getId())
 		);
 		return $mapper;
 	}//end registers()

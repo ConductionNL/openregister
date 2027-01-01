@@ -5,8 +5,10 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use DateTime;
 use DateTimeImmutable;
 use Exception;
@@ -21,7 +23,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ContactMatchCacheInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectPreviewCacheInterface;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Service\DeepLinkRegistryService;
-use OCA\OpenRegister\Service\DeepLinkResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\DeepLinkResolverInterface;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionPass;
 use OCA\OpenRegister\Service\Object\AuditHandler;
@@ -160,6 +162,7 @@ class ObjectServiceSaveObjectGoldenTest extends TestCase {
 			'preset scope restored' => [['object' => ['title' => 'x'], 'preset' => true]],
 			'preset scope restored on failure' => [['object' => ['title' => 'x'], 'preset' => true, 'invalid' => true]],
 			'invalid on update' => [['object' => ['title' => 'x'], 'uuid' => 'u-1', 'existing' => ['title' => 'Old'], 'invalid' => true]],
+			'trusted organisation' => [['object' => ['title' => 'x', '@self' => ['organisation' => 'org-payload']], 'rbac' => false, 'multi' => false, 'organisation' => 'org-share']],
 			'generated uuid with failIfExists and every flag off' => [['object' => ['title' => 'x'], 'generateUuid' => 'gen-3', 'failIfExists' => true, 'rbac' => false, 'multi' => false, 'validation' => false, 'silent' => true]],
 		];
 	}//end cases()
@@ -197,7 +200,7 @@ class ObjectServiceSaveObjectGoldenTest extends TestCase {
 					extend: array_key_exists('extend', $case) === true ? $case['extend'] : [],
 					uploadedFiles: ($case['files'] ?? null),
 					policy: new SavePolicy(silent: ($case['silent'] ?? false), validation: ($case['validation'] ?? true), failIfExists: ($case['failIfExists'] ?? false), dedupOverride: ($case['dedup'] ?? false)),
-					actor: new SaveActor(currentUser: $user, owner: ($case['owner'] ?? null), unowned: ($case['unowned'] ?? false))
+					actor: new SaveActor(currentUser: $user, owner: ($case['owner'] ?? null), unowned: ($case['unowned'] ?? false), organisation: ($case['organisation'] ?? null))
 				),
 				_rbac: ($case['rbac'] ?? true),
 				_multitenancy: ($case['multi'] ?? true)
@@ -274,7 +277,7 @@ class ObjectServiceSaveObjectGoldenTest extends TestCase {
 						]),
 						$this->createStub(IL10N::class),
 						new ObjectPreviewSources(
-							objectService: $this->createStub(ObjectService::class),
+							container: new OneServiceContainer(ObjectOperationsInterface::class, $this->createStub(ObjectService::class)),
 							deepLinkRegistry: $this->createStub(DeepLinkRegistryService::class),
 							schemaMapper: $this->createStub(SchemaMapper::class),
 							registerMapper: $this->createStub(RegisterMapper::class)
@@ -303,7 +306,7 @@ class ObjectServiceSaveObjectGoldenTest extends TestCase {
 			getHandler: $this->recorder(GetObject::class, 'getHandler', []),
 			permissionHandler: $this->recorder(PermissionHandler::class, 'permissions', []),
 			renderHandler: $this->recorder(RenderObject::class, 'render', [
-				'renderEntity' => function (array $a) use ($case): ObjectEntity {
+				'render' => function (array $a) use ($case): ObjectEntity {
 					if (($case['renderThrows'] ?? false) === true) {
 						throw new Exception('render broke');
 					}
@@ -417,6 +420,17 @@ class ObjectServiceSaveObjectGoldenTest extends TestCase {
 		if ($method === 'permissions.checkPermission' && ($args[2] ?? null) instanceof PermissionCheckOptions) {
 			$options = $args[2];
 			$args    = [$args[0], $args[1], $options->userId, $options->objectOwner, $args[3], $options->object, $options->register];
+		}
+
+		if ($method === 'render.render' && ($args[1] ?? null) instanceof \OCA\OpenRegister\Service\Object\RenderRequest) {
+			// Recorded in renderEntity()'s positional shape, so the golden file stays as it was before render() (#19121).
+			$request = $args[1];
+			$method  = 'render.renderEntity';
+			$args    = [
+				$args[0], $request->selection->extend, $request->path->depth, $request->selection->filter, $request->selection->fields,
+				$request->selection->unset, $request->preloads->registers, $request->preloads->schemas, $request->preloads->objects,
+				$request->path->visitedIds, ($args[2] ?? true), ($args[3] ?? true),
+			];
 		}
 
 		if ($method === 'saveHandler.saveObject') {

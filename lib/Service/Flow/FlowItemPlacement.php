@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
+use Symfony\Component\Workflow\Workflow;
 
 /**
  * Holds the per-place item buffers and moves items as transitions fire.
@@ -81,7 +82,7 @@ class FlowItemPlacement {
 	 * @return array<string, array> Items keyed by place.
 	 *
 	 * @spec openspec/specs/flow-merge/spec.md
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function seed(ItemSeed $seed): array {
 		$placeItems = [];
@@ -98,14 +99,52 @@ class FlowItemPlacement {
 		}
 
 		if ($placeItems === []) {
-			// The definition's initial places, when no token is marked yet.
-			foreach ($seed->workflow->getDefinition()->getInitialPlaces() as $place) {
-				$placeItems[(string)$place] = $seed->items;
-			}
+			$placeItems = self::initialPlaceItems(seed: $seed);
 		}
 
 		return $placeItems;
 	}//end seed()
+
+	/**
+	 * The seed's items on each of the definition's initial places, for a run with no token marked yet.
+	 *
+	 * @param ItemSeed $seed The seed.
+	 *
+	 * @return array<string, array<mixed>> The items per place.
+	 */
+	private static function initialPlaceItems(ItemSeed $seed): array {
+		$placeItems = [];
+		foreach ($seed->workflow->getDefinition()->getInitialPlaces() as $place) {
+			$placeItems[(string)$place] = $seed->items;
+		}
+
+		return $placeItems;
+	}//end initialPlaceItems()
+
+	/**
+	 * The items per place a run starts with.
+	 *
+	 * Items belong to the PLACES a token sits on, not to the run globally. With
+	 * a stream walk the buffers persisted by the last commit win, so each
+	 * branch resumes with the items ITS branch produced.
+	 *
+	 * @param FlowRunStart $start    What the run starts from.
+	 * @param Workflow     $workflow The workflow of the run.
+	 *
+	 * @return array<string, array> The items per place.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	public function seedRun(FlowRunStart $start, Workflow $workflow): array {
+		return $this->seed(
+			seed: new ItemSeed(
+				workflow: $workflow,
+				subject: $start->subject,
+				items: $start->items,
+				stored: $start->streams?->run()->getPlaceItems()
+			)
+		);
+	}//end seedRun()
 
 	/**
 	 * Move a fired transition's items: onto its output places, off its inputs.
@@ -209,10 +248,7 @@ class FlowItemPlacement {
 			// always backed by an unconsumed token (a firing clears its input
 			// places below), so what is already there is pending work, never a
 			// stale copy.
-			$placeItems[(string)$to] = array_merge(
-				($placeItems[(string)$to] ?? []),
-				$this->itemsForOutput(items: $firing->items, output: (string)$to)
-			);
+			$placeItems[(string)$to] = array_merge(($placeItems[(string)$to] ?? []), $this->landing(firing: $firing, place: (string)$to));
 		}
 
 		return $placeItems;
@@ -228,6 +264,8 @@ class FlowItemPlacement {
 	 * @return array<int, array> The items for that output, tag removed.
 	 *
 	 * @spec openspec/specs/flow-per-item-routing/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	public function itemsForOutput(array $items, string $output): array {
 		// A routing step tags an item with the NODE it is routing to, and a
@@ -253,6 +291,28 @@ class FlowItemPlacement {
 
 		return $out;
 	}//end itemsForOutput()
+
+	/**
+	 * The items a firing lands on one output place, each recording the branch
+	 * it arrived over when the place belongs to a merge.
+	 *
+	 * @param ItemFiring $firing The firing.
+	 * @param string     $place  The output place.
+	 *
+	 * @return array The items.
+	 *
+	 * @spec openspec/specs/flow-token-semantics/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function landing(ItemFiring $firing, string $place): array {
+		$branch = ($firing->branches[self::nodeOfPlace(place: $place)] ?? null);
+
+		return array_map(
+			static fn (array $item): array => FlowItems::onBranch(item: $item, branch: $branch),
+			$this->itemsForOutput(items: $firing->items, output: $place)
+		);
+	}//end landing()
 
 	/**
 	 * The node a place belongs to: the place itself, or the part before `#` for a join's edge place.
@@ -285,6 +345,8 @@ class FlowItemPlacement {
 	 * @return array<int, mixed>|null The pinned items, or null when not pinned.
 	 *
 	 * @spec openspec/specs/flow-pins/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	public function pinnedItems(FlowWalkPass|FlowStreamPass $pass, string $transitionName): ?array {
 		$pins = (array)($pass->context['pins'] ?? ($pass->flow['pins'] ?? []));

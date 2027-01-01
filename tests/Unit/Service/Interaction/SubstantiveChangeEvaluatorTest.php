@@ -17,21 +17,25 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Interaction;
+namespace OCA\OpenRegister\Tests\Unit\Service\Interaction;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Lifecycle\SchemaReading;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Interaction\SubstantiveChangeEvaluator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The declared case, the undeclared default, and the computed-field exemption.
- *
- * @coversDefaultClass \OCA\OpenRegister\Service\Interaction\SubstantiveChangeEvaluator
  */
+#[CoversClass(\OCA\OpenRegister\Service\Interaction\SubstantiveChangeEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\SchemaReading::class)]
 class SubstantiveChangeEvaluatorTest extends TestCase {
 
 	/**
@@ -47,7 +51,7 @@ class SubstantiveChangeEvaluatorTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
+		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 
 	}//end setUp()
 
@@ -76,7 +80,7 @@ class SubstantiveChangeEvaluatorTest extends TestCase {
 		$schema->setConfiguration($configuration);
 		$this->schemaMapper->method('find')->willReturn($schema);
 
-		return new SubstantiveChangeEvaluator(schemas: new SchemaReading(schemaMapper: $this->schemaMapper, logger: $this->createMock(originalClassName: LoggerInterface::class)));
+		return new SubstantiveChangeEvaluator(schemas: new SchemaReading(schemaMapper: $this->schemaMapper, logger: $this->createMock(LoggerInterface::class)));
 
 	}//end evaluatorFor()
 
@@ -88,10 +92,11 @@ class SubstantiveChangeEvaluatorTest extends TestCase {
 	 * @return ObjectEntity
 	 */
 	private function objectWith(array $body): ObjectEntity {
-		$object = $this->createMock(originalClassName: ObjectEntity::class);
-		$object->method('getUuid')->willReturn('uuid-case-1');
-		$object->method('getSchema')->willReturn('777');
-		$object->method('getObject')->willReturn($body);
+		$object = new ObjectEntity();
+		$object->setUuid('uuid-case-1');
+		$object->setSchema('777');
+		$object->setObject($body);
+
 
 		return $object;
 
@@ -222,7 +227,7 @@ class SubstantiveChangeEvaluatorTest extends TestCase {
 		];
 
 		$this->assertFalse(
-			condition: $this->evaluatorFor()->isSubstantive(
+			$this->evaluatorFor()->isSubstantive(
 				new: $this->objectWith(
 					body: [
 						'groupName' => '',
@@ -256,19 +261,19 @@ class SubstantiveChangeEvaluatorTest extends TestCase {
 		$evaluator = $this->evaluatorFor();
 
 		$this->assertTrue(
-			condition: $evaluator->isSubstantive(
+			$evaluator->isSubstantive(
 				new: $this->objectWith(body: ['statusHistory' => json_encode(value: [['status' => 'closed']])]),
 				old: $this->objectWith(body: ['statusHistory' => [['status' => 'received']]])
 			)
 		);
 		$this->assertTrue(
-			condition: $evaluator->isSubstantive(
+			$evaluator->isSubstantive(
 				new: $this->objectWith(body: ['daysRemaining' => 0]),
 				old: $this->objectWith(body: ['daysRemaining' => null])
 			)
 		);
 		$this->assertTrue(
-			condition: $evaluator->isSubstantive(
+			$evaluator->isSubstantive(
 				new: $this->objectWith(body: ['steps' => ['b', 'a']]),
 				old: $this->objectWith(body: ['steps' => ['a', 'b']])
 			)

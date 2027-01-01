@@ -12,13 +12,14 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
+use OCA\OpenRegister\Db\MagicMapper\ArchivedLens;
 use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
 use OCA\OpenRegister\Db\MagicMapper\WhereClauseRequest;
 use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
@@ -31,37 +32,53 @@ use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\MagicMapper\NestedPathFilter
- * @uses \OCA\OpenRegister\Service\Object\DraftListLens
- * @uses \OCA\OpenRegister\Service\Object\PreservedListLens
- * @uses \OCA\OpenRegister\Service\Object\PreservedListing
- * @uses \OCA\OpenRegister\Db\MagicMapper\DeletedLens
- * @uses \OCA\OpenRegister\Service\Object\DraftStatusPolicy
- * @uses \OCA\OpenRegister\Service\OrganisationContext
- * @uses \OCA\OpenRegister\Db\MagicMapper\ConditionSqlRun
- * @uses \OCA\OpenRegister\Db\MagicMapper\DraftListRequest
- * @uses \OCA\OpenRegister\Db\MagicMapper\LifecycleColumns
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicReadTable
- * @uses \OCA\OpenRegister\Db\MagicMapper\OrganisationBoundary
- * @uses \OCA\OpenRegister\Db\MagicMapper\RbacAccessCall
- * @uses \OCA\OpenRegister\Db\MagicMapper\ReadPosture
- * @uses \OCA\OpenRegister\Db\MagicMapper\WhereClauseRequest
- * @uses \OCA\OpenRegister\Service\Object\DraftListing
- * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\NestedPathFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftListLens::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PreservedListLens::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PreservedListing::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\DeletedLens::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftStatusPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ConditionSqlRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\DraftListRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\LifecycleColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicReadTable::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrganisationBoundary::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacAccessCall::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ReadPosture::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\WhereClauseRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftListing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchGrammar::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ArchivedLens::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchCore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchTables::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrganisationBoundaryRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchFolding::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchLeaf::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchLeafScope::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\TmloFilterSql::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\EnabledAnnotation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Search\SearchTermParser::class)]
 final class MagicSearchHandlerArchiveLensTest extends TestCase {
 
 	/**
 	 * A handler with no constructor run.
 	 *
-	 * `resolveArchivedMode()` reads nothing but its argument, so wiring the
+	 * The reserved-parameter list reads nothing but the handler, so wiring the
 	 * handler's full collaborator graph to ask it a question about an array
 	 * would test the container rather than the lens.
 	 *
@@ -84,7 +101,7 @@ final class MagicSearchHandlerArchiveLensTest extends TestCase {
 	public function testNoParameterMeansTheWorkingSet(): void {
 		$this->assertSame(
 			MagicSearchHandler::ARCHIVED_EXCLUDE,
-			$this->handler()->resolveArchivedMode(query: ['_limit' => 20])
+			(new ArchivedLens())->modeOf(query: ['_limit' => 20])
 		);
 	}//end testNoParameterMeansTheWorkingSet()
 
@@ -94,13 +111,12 @@ final class MagicSearchHandlerArchiveLensTest extends TestCase {
 	 * @param mixed $value A spelling of true that arrives over the wire.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider trueSpellings
 	 */
+	#[DataProvider('trueSpellings')]
 	public function testTrueMeansTheArchivedLensAlone(mixed $value): void {
 		$this->assertSame(
 			MagicSearchHandler::ARCHIVED_ONLY,
-			$this->handler()->resolveArchivedMode(query: ['_archived' => $value])
+			(new ArchivedLens())->modeOf(query: ['_archived' => $value])
 		);
 	}//end testTrueMeansTheArchivedLensAlone()
 
@@ -130,7 +146,7 @@ final class MagicSearchHandlerArchiveLensTest extends TestCase {
 	public function testAnyShowsBoth(): void {
 		$this->assertSame(
 			MagicSearchHandler::ARCHIVED_ANY,
-			$this->handler()->resolveArchivedMode(query: ['_archived' => 'any'])
+			(new ArchivedLens())->modeOf(query: ['_archived' => 'any'])
 		);
 	}//end testAnyShowsBoth()
 
@@ -143,7 +159,7 @@ final class MagicSearchHandlerArchiveLensTest extends TestCase {
 	public function testAnyIsCaseInsensitive(): void {
 		$this->assertSame(
 			MagicSearchHandler::ARCHIVED_ANY,
-			$this->handler()->resolveArchivedMode(query: ['_archived' => 'ANY'])
+			(new ArchivedLens())->modeOf(query: ['_archived' => 'ANY'])
 		);
 	}//end testAnyIsCaseInsensitive()
 
@@ -156,13 +172,12 @@ final class MagicSearchHandlerArchiveLensTest extends TestCase {
 	 * @param mixed $value The unrecognised value.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider unrecognisedValues
 	 */
+	#[DataProvider('unrecognisedValues')]
 	public function testAnUnrecognisedValueFallsBackToTheWorkingSet(mixed $value): void {
 		$this->assertSame(
 			MagicSearchHandler::ARCHIVED_EXCLUDE,
-			$this->handler()->resolveArchivedMode(query: ['_archived' => $value])
+			(new ArchivedLens())->modeOf(query: ['_archived' => $value])
 		);
 	}//end testAnUnrecognisedValueFallsBackToTheWorkingSet()
 
@@ -206,12 +221,12 @@ final class MagicSearchHandlerArchiveLensTest extends TestCase {
 	 * @return MagicSearchHandler The handler.
 	 */
 	private function handlerWithDb(): MagicSearchHandler {
-		$queryBuilder = $this->createMock(originalClassName: IQueryBuilder::class);
-		$queryBuilder->method('getConnection')->willReturn(
-			$this->createMock(originalClassName: IDBConnection::class)
-		);
+		$queryBuilder = $this->createMock(IQueryBuilder::class);
+		$connection = $this->createMock(IDBConnection::class);
+		$connection->method('quote')->willReturnCallback(static fn (string $value): string => "'".$value."'");
+		$queryBuilder->method('getConnection')->willReturn($connection);
 
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($queryBuilder);
 		$db->method('getDatabasePlatform')->willReturn(new MySQLPlatform());
 
@@ -219,26 +234,30 @@ final class MagicSearchHandlerArchiveLensTest extends TestCase {
 		// RBAC double that answers an empty array makes the production code
 		// read a key that is not there — a warning about the DOUBLE, mistakable
 		// for one about the subject.
-		$rbac = $this->createMock(originalClassName: MagicRbacHandler::class);
+		$rbac = $this->createMock(MagicRbacHandler::class);
 		$rbac->method('buildRbacConditionsSql')->willReturn(['bypass' => true, 'conditions' => []]);
 
 		// Tenancy waved through for the same reason RBAC is: this test is about
 		// the archive condition. An organisation double that answers nothing
 		// makes the renderer fail closed and add `1 = 0`, which is correct
 		// behaviour and irrelevant noise here.
-		$organisation = $this->createMock(originalClassName: MagicOrganizationHandler::class);
+		$organisation = $this->createMock(MagicOrganizationHandler::class);
 		$organisation->method('resolveOrganizationScope')->willReturn(
 			['mode' => MagicOrganizationHandler::SCOPE_ALL, 'uuids' => []]
 		);
 
 		return new MagicSearchHandler(
-			$db,
-			$this->createMock(originalClassName: LoggerInterface::class),
-			$rbac,
-			$organisation,
-			$this->createMock(originalClassName: SchemaTypeConverter::class),
-			$this->createMock(originalClassName: DateTimeNormalizer::class),
-			relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: $this->createMock(LoggerInterface::class),
+				schemaTypeConverter: $this->createMock(SchemaTypeConverter::class),
+				dateTimeNormalizer: $this->createMock(DateTimeNormalizer::class)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $rbac,
+				organizationHandler: $organisation,
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			)
 		);
 	}//end handlerWithDb()
 
@@ -260,6 +279,18 @@ final class MagicSearchHandlerArchiveLensTest extends TestCase {
 
 		$this->assertContains('_archived IS NULL', $conditions);
 	}//end testTheUnionPathExcludesArchivedByDefault()
+
+	/**
+	 * A free-text search is a working-list read too: the word never reaches
+	 * an archived row.
+	 *
+	 * @return void
+	 */
+	public function testASearchForAWordExcludesArchivedRows(): void {
+		$conditions = $this->handlerWithDb()->buildWhereClause(request: new WhereClauseRequest(query: ['_search' => 'Bouwvergunning'], table: new MagicReadTable(schema: new Schema())));
+
+		$this->assertContains('_archived IS NULL', $conditions);
+	}//end testASearchForAWordExcludesArchivedRows()
 
 	/**
 	 * `_archived=true` flips the same path to the archived lens.

@@ -33,6 +33,8 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use DateTime;
 use InvalidArgumentException;
+use OCA\OpenRegister\Controller\Support\VersionsControllerServices;
+use OCA\OpenRegister\Controller\Support\VersionsObjectLookup;
 use OCA\OpenRegister\Controller\VersionsController;
 use OCA\OpenRegister\Db\DraftVersion;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -42,32 +44,44 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Service\Object\DraftAccess;
 use OCA\OpenRegister\Service\Object\DraftService;
+use OCA\OpenRegister\Kernel\Contracts\Value\NewDraft;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use OCA\OpenRegister\Service\Object\DraftPromoter;
+use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
 
 /**
- * @covers \OCA\OpenRegister\Controller\VersionsController
- * @uses   \OCA\OpenRegister\Db\DraftVersion
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  */
+#[CoversClass(\OCA\OpenRegister\Controller\VersionsController::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DraftVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\DraftTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\VersionsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\VersionsObjectLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\VersionsTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\NewDraft::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class VersionsControllerRoutesTest extends TestCase {
 
 	private IRequest&MockObject $request;
@@ -109,11 +123,17 @@ class VersionsControllerRoutesTest extends TestCase {
 	private function controller(): VersionsController {
 		return new VersionsController(
 			request: $this->request,
-			registers: $this->registers,
-			schemas: $this->schemas,
-			objects: $this->objects,
-			drafts: $this->drafts,
-			userSession: $this->userSession
+			lookup: new VersionsObjectLookup(
+				registers: $this->registers,
+				schemas: $this->schemas,
+				objects: $this->objects,
+				userSession: $this->userSession
+			),
+			services: new VersionsControllerServices(
+				drafts: $this->drafts,
+				promoter: $this->createMock(DraftPromoter::class),
+				links: $this->createMock(AccessLinkServiceInterface::class)
+			)
 		);
 	}
 
@@ -162,6 +182,7 @@ class VersionsControllerRoutesTest extends TestCase {
 			'baseVersion' => '1.0.0',
 			'created' => '2026-11-01T10:00:00+00:00',
 			'updated' => null,
+			'changedFields' => [],
 		];
 	}
 
@@ -210,7 +231,7 @@ class VersionsControllerRoutesTest extends TestCase {
 	public function testIndexListsTheDraftsTheCallerMaySee(): void {
 		$this->objectFound();
 		$this->drafts->expects($this->once())->method('visibleDrafts')
-			->with($this->object, $this->schema, 'anna')
+			->with($this->accessBy('anna'))
 			->willReturn([$this->draft('v2'), $this->draft('v3')]);
 
 		$response = $this->controller()->index('reg', 'sch', 'obj-1');
@@ -229,7 +250,7 @@ class VersionsControllerRoutesTest extends TestCase {
 
 	public function testCreateIsRefusedWith403WhenTheCallerMayNotChangeTheObject(): void {
 		$this->objectFound();
-		$this->drafts->method('mayCreate')->with($this->object, $this->schema, 'anna')->willReturn(false);
+		$this->drafts->method('mayCreate')->with($this->accessBy('anna'))->willReturn(false);
 		$this->drafts->expects($this->never())->method('create');
 
 		$response = $this->controller()->create('reg', 'sch', 'obj-1');
@@ -243,7 +264,7 @@ class VersionsControllerRoutesTest extends TestCase {
 		$this->params = ['key' => 'v2', 'name' => 'Second try', 'object' => ['title' => 'New']];
 		$this->drafts->method('mayCreate')->willReturn(true);
 		$this->drafts->expects($this->once())->method('create')
-			->with($this->object, 'v2', 'Second try', ['title' => 'New'], 'anna')
+			->with($this->object, new NewDraft('v2', 'Second try', ['title' => 'New'], 'anna'))
 			->willReturn($this->draft());
 
 		$response = $this->controller()->create('reg', 'sch', 'obj-1');
@@ -257,7 +278,7 @@ class VersionsControllerRoutesTest extends TestCase {
 		$this->params = ['object' => 'not-an-array'];
 		$this->drafts->method('mayCreate')->willReturn(true);
 		$this->drafts->expects($this->once())->method('create')
-			->with($this->object, '', '', [], 'anna')
+			->with($this->object, new NewDraft('', '', [], 'anna'))
 			->willReturn($this->draft());
 
 		$this->assertSame(Http::STATUS_CREATED, $this->controller()->create('reg', 'sch', 'obj-1')->getStatus());
@@ -276,7 +297,7 @@ class VersionsControllerRoutesTest extends TestCase {
 
 	public function testAnUnknownDraftAnswers404ForShowUpdateAndDestroy(): void {
 		$this->objectFound();
-		$this->drafts->method('find')->with($this->object, $this->schema, 'v9', 'anna')->willReturn(null);
+		$this->drafts->method('find')->with($this->accessBy('anna'), 'v9')->willReturn(null);
 		$this->drafts->expects($this->never())->method('update');
 		$this->drafts->expects($this->never())->method('discard');
 		$this->drafts->expects($this->never())->method('merged');
@@ -325,7 +346,7 @@ class VersionsControllerRoutesTest extends TestCase {
 		$this->params = ['object' => ['title' => 'Newer']];
 		$this->drafts->method('find')->willReturn($draft);
 		$this->drafts->expects($this->once())->method('update')
-			->with($draft, $this->object, $this->schema, ['title' => 'Newer'], 'anna')
+			->with($draft, $this->accessBy('anna'), ['title' => 'Newer'])
 			->willReturn($saved);
 
 		$response = $this->controller()->update('reg', 'sch', 'obj-1', 'v2');
@@ -338,11 +359,22 @@ class VersionsControllerRoutesTest extends TestCase {
 		$this->objectFound();
 		$draft = $this->draft();
 		$this->drafts->method('find')->willReturn($draft);
-		$this->drafts->expects($this->once())->method('discard')->with($draft, $this->object, $this->schema, 'anna');
+		$this->drafts->expects($this->once())->method('discard')->with($draft, $this->accessBy('anna'));
 
 		$response = $this->controller()->destroy('reg', 'sch', 'obj-1', 'v2');
 
 		$this->assertSame(Http::STATUS_NO_CONTENT, $response->getStatus());
 		$this->assertNull($response->getData());
+	}
+
+	/**
+	 * Matches the DraftAccess the controller hands the drafts: the found object and schema, and the caller.
+	 *
+	 * @param string $caller The calling user.
+	 */
+	private function accessBy(string $caller): \PHPUnit\Framework\Constraint\Callback {
+		return $this->callback(
+			fn (DraftAccess $access): bool => $access->object === $this->object && $access->schema === $this->schema && $access->caller === $caller
+		);
 	}
 }//end class

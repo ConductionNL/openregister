@@ -48,6 +48,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Integration;
 
+use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
 use OCA\OpenRegister\Controller\SchemasController;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -66,6 +67,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -79,11 +81,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * Exercises the controller round-trip (POST → cache → GET → PUT → cache →
  * DELETE without/with force) directly against the real services to prove the
  * cache invalidation chain holds in the same PHP worker.
- *
- * @group DB
- * @group integration
- * @group runtime-schema-api
  */
+#[Group('DB')]
+#[Group('integration')]
+#[Group('runtime-schema-api')]
 class RuntimeSchemaReloadTest extends TestCase {
 
 	/**
@@ -530,8 +531,7 @@ class RuntimeSchemaReloadTest extends TestCase {
 		// we just need to prove the slug path doesn't throw DoesNotExistException
 		// on a freshly-created pair, which would expose a missed invalidation).
 		$result = $this->objectService->searchObjectsBySlug(
-			$register->getSlug(),
-			$schema->getSlug(),
+			new RegisterSchemaSlugs(register: $register->getSlug(), schema: $schema->getSlug()),
 			[]
 		);
 		$this->assertIsArray($result);

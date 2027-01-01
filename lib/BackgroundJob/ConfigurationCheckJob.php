@@ -185,6 +185,7 @@ class ConfigurationCheckJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$this->debug(message: 'Starting configuration check job', line: __LINE__);
 		if ($this->isJobDisabled() === true) {

@@ -156,6 +156,39 @@ function scan(root) {
  * Composable: observes the document for attachment elements and makes them
  * draggable until the parent component unmounts.
  */
+/**
+ * What a Mail attachment element offers, as the drag carries it: the message,
+ * the attachment and its download URL; null when it cannot be read.
+ *
+ * @param {Element} el The `.attachment` element.
+ * @return {object|null}
+ */
+export function attachmentPayloadOf(el) {
+	const props = readAttachmentProps(el)
+	const messageId = currentMessageId()
+	return props && messageId ? dragPayload(props, messageId) : null
+}
+
+/**
+ * Patch a node the DOM just gained, when it is an element: the node itself
+ * when it is an attachment, and every attachment inside it.
+ *
+ * @param {Node} node The added node.
+ * @return {void}
+ */
+function handleAddedNode(node) {
+	if (node.nodeType !== 1) {
+		return
+	}
+	if (node.matches && node.matches(ATTACHMENT_SELECTOR)) {
+		patchElement(node)
+	}
+	scan(node)
+}
+
+/**
+ *
+ */
 export function useAttachmentDrag() {
 	let observer = null
 
@@ -165,15 +198,7 @@ export function useAttachmentDrag() {
 
 		observer = new MutationObserver((mutations) => {
 			for (const m of mutations) {
-				for (const node of m.addedNodes) {
-					if (node.nodeType !== 1) {
-						continue
-					}
-					if (node.matches && node.matches(ATTACHMENT_SELECTOR)) {
-						patchElement(node)
-					}
-					scan(node)
-				}
+				m.addedNodes.forEach(handleAddedNode)
 			}
 		})
 

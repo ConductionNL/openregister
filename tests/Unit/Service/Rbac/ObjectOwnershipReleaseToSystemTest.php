@@ -67,7 +67,7 @@ final class ObjectOwnershipReleaseToSystemTest extends TestCase {
 	private function service(string $configured = ''): ObjectOwnershipService {
 		$this->ownerWriter = $this->createMock(ObjectOwnerWriter::class);
 		$this->auditTrailMapper = $this->createMock(AuditTrailMapper::class);
-		$this->auditTrailMapper->method('createAuditTrail')->willReturn($this->createMock(AuditTrail::class));
+		$this->auditTrailMapper->method('createAuditTrail')->willReturn(new AuditTrail());
 		$this->notificationManager = $this->createMock(INotificationManager::class);
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturn($configured);
@@ -122,7 +122,7 @@ final class ObjectOwnershipReleaseToSystemTest extends TestCase {
 		);
 		$this->notificationManager->expects($this->never())->method('notify');
 
-		$outcome = SystemOperationContext::run(static fn (): array => $service->releaseToSystem(record: self::record(owner: 'editor')));
+		$outcome = (new SystemOperationContext())->run(static fn (): array => $service->releaseToSystem(record: self::record(owner: 'editor')));
 
 		$this->assertTrue($outcome['changed']);
 		$this->assertSame('editor', $outcome['previousOwner']);
@@ -133,7 +133,7 @@ final class ObjectOwnershipReleaseToSystemTest extends TestCase {
 		$this->ownerWriter->expects($this->never())->method('writeOwner');
 		$this->auditTrailMapper->expects($this->never())->method('createAuditTrail');
 
-		$outcome = SystemOperationContext::run(static fn (): array => $service->releaseToSystem(record: self::record(owner: 'svc-system')));
+		$outcome = (new SystemOperationContext())->run(static fn (): array => $service->releaseToSystem(record: self::record(owner: 'svc-system')));
 
 		$this->assertFalse($outcome['changed']);
 		$this->assertSame('svc-system', $outcome['newOwner']);

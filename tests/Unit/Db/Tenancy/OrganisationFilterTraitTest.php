@@ -28,6 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\Tenancy;
 
+use OCA\OpenRegister\Tests\Unit\Support\AdminFollowsGroups;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait;
 use OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait;
@@ -38,6 +39,9 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -118,13 +122,14 @@ final class OrganisationFilterHost {
 	}//end call()
 }//end class
 
-/**
- * @covers \OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait
- * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
- * @uses   \OCA\OpenRegister\Service\TenancyCollaborators
- * @uses   \OCA\OpenRegister\Service\TenantLogRedactor
- */
+#[CoversTrait(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TenancyCollaborators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TenantLogRedactor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
 final class OrganisationFilterTraitTest extends TestCase {
+	use AdminFollowsGroups;
+
 
 	private const ORG = 'aaaaaaaa-0000-0000-0000-000000000001';
 
@@ -210,6 +215,8 @@ final class OrganisationFilterTraitTest extends TestCase {
 		);
 
 		$groupManager = $this->createMock(IGroupManager::class);
+
+		$this->adminFollowsGroups(groupManager: $groupManager);
 		$groupManager->method('getUserGroupIds')->willReturn($groups);
 
 		$deps = ['userSession' => $session, 'organisationMapper' => $organisations, 'appConfig' => $appConfig, 'groupManager' => $groupManager];
@@ -331,6 +338,22 @@ final class OrganisationFilterTraitTest extends TestCase {
 		$this->assertStringStartsWith('actor:', $info[0][2]['actor']);
 		$this->assertNotSame('root', $info[0][2]['actor']);
 	}//end testAnAdminOverrideAddsNoClauseAndIsLogged()
+
+	/**
+	 * Without a logger the admin override still adds no clause, and the actor is read once (the admin check), not again for a line nobody writes.
+	 *
+	 * @return void
+	 */
+	public function testAnAdminOverrideWithoutALoggerReadsNoActor(): void {
+		$admin = $this->createMock(IUser::class);
+		$admin->expects($this->once())->method('getUID')->willReturn('root');
+
+		$host = $this->host(active: self::ORG, config: ['multitenancy' => '{"adminOverride":true}'], groups: ['admin'], withLog: false);
+		$host->call(method: 'applyActiveOrgFilter', args: ['qb' => $this->queryBuilder(), 'scope' => self::scope(overrides: ['user' => $admin])]);
+
+		$this->assertSame([], $this->where);
+		$this->assertSame([], $this->logged);
+	}//end testAnAdminOverrideWithoutALoggerReadsNoActor()
 
 	/**
 	 * Without an active organisation: rows without one when allowed, otherwise none.

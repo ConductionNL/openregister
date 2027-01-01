@@ -31,21 +31,21 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Credential;
+namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Event\CredentialRelinkRequiredEvent;
 use OCA\OpenRegister\Service\Credential\OAuth2TokenSet;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use OCA\OpenRegister\Service\Credential\TokenResponseOptions;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\OAuth2TokenSet
- * @covers \OCA\OpenRegister\Event\CredentialRelinkRequiredEvent
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2Issuance
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2Tokens
- * @uses \OCA\OpenRegister\Service\Credential\TokenResponseOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenSet::class)]
+#[CoversClass(\OCA\OpenRegister\Event\CredentialRelinkRequiredEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2Issuance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2Tokens::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\TokenResponseOptions::class)]
 class OAuth2NoTokenLeakTest extends TestCase {
 	/**
 	 * The properties `brokeredcredential` declares, all of them non-secret.
@@ -69,6 +69,8 @@ class OAuth2NoTokenLeakTest extends TestCase {
 		'instanceBaseUrl',
 		'kind',
 		'lastError',
+		// When an outside credential's secret was last read from its vault: a time, never the value.
+		'lastReadAt',
 		'lastRefreshedAt',
 		'name',
 		'organisation',

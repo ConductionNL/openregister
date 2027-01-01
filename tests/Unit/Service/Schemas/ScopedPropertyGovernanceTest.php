@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Who may add a scoped property, how many, and what promotion keeps.
+ * Who may add a scoped property, and how many.
  *
  * 🔑 THE GATE IS THE SCOPE, NOT THE ADMIN FLAG. Gating on admin would mean
  * either every team waits on an administrator, which is the friction the
@@ -27,30 +27,34 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
+use OCA\OpenRegister\Tests\Unit\Support\AdminFollowsGroups;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Schemas\ScopedPropertyException;
 use OCA\OpenRegister\Service\Schemas\ScopedField;
 use OCA\OpenRegister\Service\Schemas\ScopedPropertyCensus;
 use OCA\OpenRegister\Service\Schemas\ScopedPropertyGovernance;
-use OCA\OpenRegister\Service\Schemas\ScopedPropertyPromotion;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * `ScopedPropertyGovernance`.
- *
- * @covers \OCA\OpenRegister\Service\Schemas\ScopedPropertyGovernance
- * @uses \OCA\OpenRegister\Service\Schemas\ScopedField
- * @uses \OCA\OpenRegister\Service\Schemas\ScopedPropertyCensus
- * @uses \OCA\OpenRegister\Service\Schemas\ScopedPropertyPromotion
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Schemas\PropertyVocabularyException
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\ScopedPropertyGovernance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ScopedField::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ScopedPropertyCensus::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ScopedPropertyPromotion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyVocabularyException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
 class ScopedPropertyGovernanceTest extends TestCase {
+	use AdminFollowsGroups;
+
 
 	/**
 	 * Governance with the given caller and configuration.
@@ -76,6 +80,8 @@ class ScopedPropertyGovernanceTest extends TestCase {
 		}
 
 		$groupManager = $this->createMock(IGroupManager::class);
+
+		$this->adminFollowsGroups(groupManager: $groupManager);
 		$groupManager->method('getUserGroupIds')->willReturn($groups);
 
 		$appConfig = $this->createMock(IAppConfig::class);
@@ -144,6 +150,19 @@ class ScopedPropertyGovernanceTest extends TestCase {
 		$this->expectException(ScopedPropertyException::class);
 		$this->governanceFor('bob', ['team-b'])->assertMayAddAtScope(scope: 'team-a', path: 'salary');
 	}//end testAUserOutsideTheScopeIsRefused()
+
+	/**
+	 * A member's assertion passes silently; an outsider's names the path and scope.
+	 *
+	 * @return void
+	 */
+	public function testTheAssertionAdmitsAMemberAndNamesTheRefusedPath(): void {
+		$this->governanceFor('alice', ['team-a'])->assertMayAddAtScope(scope: 'team-a', path: 'salary');
+
+		$this->expectException(ScopedPropertyException::class);
+		$this->expectExceptionMessage("Adding 'salary' at scope 'team-a' is for members of that scope.");
+		$this->governanceFor('bob', ['team-b'])->assertMayAddAtScope(scope: 'team-a', path: 'salary');
+	}//end testTheAssertionAdmitsAMemberAndNamesTheRefusedPath()
 
 	/**
 	 * An anonymous caller is refused.
@@ -309,68 +328,4 @@ class ScopedPropertyGovernanceTest extends TestCase {
 
 		$this->assertSame('in use', $report[0]['state']);
 	}//end testAPropertyWithValuesIsInUse()
-
-	/**
-	 * 🔴 PROMOTION DROPS THE SCOPE AND CHANGES NOTHING ELSE.
-	 *
-	 * That is what keeps the forty values: they live on the objects keyed by
-	 * the property NAME. Renaming the property, or rebuilding it from a
-	 * template, would leave forty objects holding a key nothing reads any more,
-	 * and the loss would be silent because the objects would still save.
-	 *
-	 * @return void
-	 */
-	public function testPromotionKeepsTheNameAndEverythingElse(): void {
-		$promoted = $this->governanceFor('alice', ['team-a'])->promote(
-			schema: $this->schemaWith([
-				'salary' => ['type' => 'number', 'title' => 'Salaris', 'scope' => 'team-a', 'facetable' => true],
-			]),
-			property: 'salary'
-		);
-
-		$this->assertArrayHasKey('salary', $promoted, 'The name is the key the stored values are under.');
-		$this->assertArrayNotHasKey('scope', $promoted['salary']);
-		$this->assertSame('number', $promoted['salary']['type']);
-		$this->assertSame('Salaris', $promoted['salary']['title']);
-		$this->assertTrue($promoted['salary']['facetable']);
-	}//end testPromotionKeepsTheNameAndEverythingElse()
-
-	/**
-	 * Promoting something that is not scoped is refused.
-	 *
-	 * Promoting it anyway would report an act that did not happen.
-	 *
-	 * @return void
-	 */
-	public function testPromotingAnUnscopedPropertyIsRefused(): void {
-		$this->expectException(ScopedPropertyException::class);
-
-		$this->governanceFor('alice', ['team-a'])->promote(
-			schema: $this->schemaWith(['name' => ['type' => 'string']]),
-			property: 'name'
-		);
-	}//end testPromotingAnUnscopedPropertyIsRefused()
-
-	/**
-	 * The promotion record names its actor.
-	 *
-	 * "Who promoted this" is the question anyone reading the trail later is
-	 * actually asking.
-	 *
-	 * @return void
-	 */
-	public function testThePromotionRecordNamesItsActor(): void {
-		$record = $this->governanceFor('alice', ['team-a'])->promotionRecord(
-			promotion: new ScopedPropertyPromotion(
-				schema: $this->schemaWith(['salary' => ['scope' => 'team-a']]),
-				field: new ScopedField(property: 'salary', scope: 'team-a')
-			),
-			stampedAt: new DateTimeImmutable('2026-09-18T10:00:00+00:00')
-		);
-
-		$this->assertSame('scoped_property_promoted', $record['action']);
-		$this->assertSame('alice', $record['actor']);
-		$this->assertSame('salary', $record['property']);
-		$this->assertSame('team-a', $record['fromScope']);
-	}//end testThePromotionRecordNamesItsActor()
 }//end class

@@ -62,6 +62,7 @@ class SearchIndexCommand extends Command {
 	 *
 	 * @spec openspec/specs/search-index/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:tables:search-index')
 			->setDescription(
@@ -127,27 +128,37 @@ class SearchIndexCommand extends Command {
 	 *
 	 * @return int 0 when nothing failed, 1 otherwise.
 	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) One branch per action, plus the argument guard.
-	 *
 	 * @spec openspec/specs/search-index/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		$action = (string)$input->getArgument('action');
 		$run = new IndexMaintenanceRun(input: $input, output: $output);
 
 		try {
-			return match ($action) {
-				'rebuild' => $this->rebuild(run: $run),
-				'snapshot' => $this->snapshot(run: $run),
-				'restore' => $this->restore(run: $run),
-				'status' => $this->status(output: $output),
-				default => $this->unknownAction(output: $output, action: $action),
-			};
+			return $this->perform(run: $run);
 		} catch (Throwable $exception) {
 			$output->writeln('<error>' . $exception->getMessage() . '</error>');
 			return 1;
 		}
 	}//end execute()
+
+	/**
+	 * Run the action the `action` argument names.
+	 *
+	 * @param IndexMaintenanceRun $run The run: input and output.
+	 *
+	 * @return int 0 when nothing failed, 1 otherwise.
+	 */
+	private function perform(IndexMaintenanceRun $run): int {
+		$action = (string)$run->input->getArgument('action');
+		return match ($action) {
+			'rebuild' => $this->rebuild(run: $run),
+			'snapshot' => $this->snapshot(run: $run),
+			'restore' => $this->restore(run: $run),
+			'status' => $this->status(output: $run->output),
+			default => $this->unknownAction(output: $run->output, action: $action),
+		};
+	}//end perform()
 
 	/**
 	 * Rebuild the indexes, reporting each one as it goes.
@@ -157,27 +168,36 @@ class SearchIndexCommand extends Command {
 	 * @return int 0 when nothing failed.
 	 */
 	private function rebuild(IndexMaintenanceRun $run): int {
-		$output = $run->output;
-		$apply  = $run->apply();
 		$report = $this->maintenance->rebuild(
 			registerId: $run->registerId(),
-			pass: new SearchIndexPass(apply: $apply, progress: $this->progressPrinter(output: $output))
+			pass: new SearchIndexPass(apply: $run->apply(), progress: $this->progressPrinter(output: $run->output))
 		);
 
 		if (($report['state'] ?? '') === 'refused') {
-			$output->writeln('<error>' . ($report['reason'] ?? 'Refused.') . '</error>');
+			$run->output->writeln('<error>' . ($report['reason'] ?? 'Refused.') . '</error>');
 			return 1;
 		}
 
-		$this->writeRebuildSummary(output: $output, report: $report);
+		$this->writeRebuildSummary(output: $run->output, report: $report);
+		return $this->rebuildResult(run: $run, report: $report);
+	}//end rebuild()
 
-		if ($apply === false) {
-			$output->writeln('<comment>Dry run. Nothing was rebuilt. Add --apply.</comment>');
+	/**
+	 * Close a rebuild: a dry run says nothing was rebuilt, an applied one reports its failures.
+	 *
+	 * @param IndexMaintenanceRun  $run    The run: output and --apply.
+	 * @param array<string, mixed> $report The rebuild report.
+	 *
+	 * @return int 0 when nothing failed.
+	 */
+	private function rebuildResult(IndexMaintenanceRun $run, array $report): int {
+		if ($run->apply() === false) {
+			$run->output->writeln('<comment>Dry run. Nothing was rebuilt. Add --apply.</comment>');
 			return 0;
 		}
 
-		return $this->rebuildOutcome(output: $output, report: $report);
-	}//end rebuild()
+		return $this->rebuildOutcome(output: $run->output, report: $report);
+	}//end rebuildResult()
 
 	/**
 	 * The progress callback that prints each index as the rebuild reaches it.
@@ -277,17 +297,27 @@ class SearchIndexCommand extends Command {
 			return 1;
 		}
 
-		$apply  = $run->apply();
-		$report = $this->maintenance->restore(path: $path, apply: $apply);
+		$report = $this->maintenance->restore(path: $path, apply: $run->apply());
 		$this->writeRestorePlan(output: $output, report: $report);
+		return $this->restoreResult(run: $run, report: $report);
+	}//end restore()
 
-		if ($apply === false) {
-			$output->writeln('<comment>Dry run. Nothing was created. Add --apply.</comment>');
+	/**
+	 * Close a restore: a dry run says nothing was created, an applied one reports its failures.
+	 *
+	 * @param IndexMaintenanceRun  $run    The run: output and --apply.
+	 * @param array<string, mixed> $report The restore report.
+	 *
+	 * @return int 0 when nothing failed.
+	 */
+	private function restoreResult(IndexMaintenanceRun $run, array $report): int {
+		if ($run->apply() === false) {
+			$run->output->writeln('<comment>Dry run. Nothing was created. Add --apply.</comment>');
 			return 0;
 		}
 
-		return $this->restoreOutcome(output: $output, report: $report);
-	}//end restore()
+		return $this->restoreOutcome(output: $run->output, report: $report);
+	}//end restoreResult()
 
 	/**
 	 * Report an applied restore's failures: 1 when any index failed, else 0.

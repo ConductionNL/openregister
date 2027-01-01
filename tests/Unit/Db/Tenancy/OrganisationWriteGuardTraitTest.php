@@ -33,11 +33,14 @@ use OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait;
 use OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait;
 use OCA\OpenRegister\Exception\SharedMasterDataWriteException;
 use OCA\OpenRegister\Service\DeclaredRow;
-use OCA\OpenRegister\Service\SharedMasterDataServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SharedMasterDataServiceInterface;
 use OCP\AppFramework\Db\Entity;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -156,14 +159,12 @@ final class WriteGuardHost {
 	}//end call()
 }//end class
 
-/**
- * @covers \OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait
- * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
- * @uses   \OCA\OpenRegister\Exception\SharedMasterDataWriteException
- * @uses   \OCA\OpenRegister\Service\DeclaredRow
- * @uses   \OCA\OpenRegister\Service\TenancyCollaborators
- * @uses   \OCA\OpenRegister\Service\TenantLogRedactor
- */
+#[CoversTrait(\OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\SharedMasterDataWriteException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DeclaredRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TenancyCollaborators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TenantLogRedactor::class)]
 final class OrganisationWriteGuardTraitTest extends TestCase {
 
 	private const ORG = 'aaaaaaaa-0000-0000-0000-000000000001';
@@ -388,6 +389,36 @@ final class OrganisationWriteGuardTraitTest extends TestCase {
 		$this->assertSame('register', $context['resourceType']);
 		$this->assertStringStartsWith('actor:', $context['actor']);
 	}//end testSharedMasterDataIsRefusedByItsHolder()
+
+	/**
+	 * Without a logger the holder's refusal still propagates, and the log context (holder, actor) is never built.
+	 *
+	 * @return void
+	 */
+	public function testSharedMasterDataIsRefusedWithoutALogger(): void {
+		$refusal = $this->getMockBuilder(SharedMasterDataWriteException::class)
+			->setConstructorArgs(['holderUuid' => self::OTHER, 'holderName' => 'Gemeente B', 'resourceType' => 'register'])
+			->onlyMethods(['getHolderUuid', 'getResourceType'])
+			->getMock();
+		$refusal->expects($this->never())->method('getHolderUuid');
+		$refusal->expects($this->never())->method('getResourceType');
+		$shared = $this->createMock(SharedMasterDataServiceInterface::class);
+		$shared->expects($this->once())->method('assertWritable')->willThrowException($refusal);
+
+		$host = new WriteGuardHost(
+			deps: ['userSession' => $this->session(uid: 'anna'), 'organisationMapper' => $this->organisations(active: self::ORG), 'shared' => $shared],
+			table: SharedMasterDataServiceInterface::REGISTERS
+		);
+
+		try {
+			$host->call(method: 'verifyOrganisationAccess', args: ['entity' => self::entity(organisation: self::OTHER, id: 12)]);
+			$this->fail('a write to shared master data was not refused');
+		} catch (SharedMasterDataWriteException $e) {
+			$this->assertSame($refusal, $e);
+		}
+
+		$this->assertSame([], $this->warnings);
+	}//end testSharedMasterDataIsRefusedWithoutALogger()
 
 	/**
 	 * A shared row the caller may write clears the shared cache and is still refused as another organisation's.

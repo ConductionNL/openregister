@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Operations;
+namespace OCA\OpenRegister\Tests\Unit\Service\Operations;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -31,6 +31,7 @@ use DateTime;
 use OCA\OpenRegister\Db\JobRun;
 use OCA\OpenRegister\Db\JobRunMapperInterface;
 use OCA\OpenRegister\Db\JobRunMapper;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Exception\JobRunRefusedException;
 use OCA\OpenRegister\Service\Operations\JobAlertService;
 use OCA\OpenRegister\Service\Operations\JobRunFilter;
@@ -93,7 +94,7 @@ final class OperationsJobsServiceTest extends TestCase {
 
 		$this->runs = $this->createMock(JobRunMapper::class);
 		$this->runs->method('findRunning')->willReturnCallback(fn (): ?JobRun => $this->holding);
-		$this->runs->method('findRecent')->willReturnCallback(fn (): array => $this->written);
+		$this->runs->method('findPage')->willReturnCallback(fn (): array => $this->written);
 		$this->runs->method('insert')->willReturnCallback(
 			function (JobRun $run): JobRun {
 				$this->written[] = $run;
@@ -137,6 +138,7 @@ final class OperationsJobsServiceTest extends TestCase {
 	 * Starting a job by hand runs it once and records who asked.
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-a-run-is-started-again-from-the-console-once-req-aoc-002
+	 * @spec openspec/specs/operations-console/spec.md#scenario-a-stuck-queue-is-cleared-by-hand
 	 *
 	 * @return void
 	 */
@@ -154,6 +156,7 @@ final class OperationsJobsServiceTest extends TestCase {
 	 * refusal names the run that holds it.
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-a-run-is-started-again-from-the-console-once-req-aoc-002
+	 * @spec openspec/specs/operations-console/spec.md#scenario-a-running-job-is-not-started-twice
 	 *
 	 * @return void
 	 */
@@ -234,7 +237,7 @@ final class OperationsJobsServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRunHistoryReportsTheFiltersItApplied(): void {
-		$this->runs->method('countRecent')->willReturn(0);
+		$this->runs->method('countMatching')->willReturn(0);
 
 		$answer = $this->service()->runs(new JobRunFilter('Acme\\NightlyJob', JobRun::OUTCOME_FAILED, 24));
 
@@ -247,8 +250,8 @@ final class OperationsJobsServiceTest extends TestCase {
 		$row = new JobRun();
 		$row->setJobClass('Acme\\NightlyJob');
 		$this->written = [$row];
-		$this->runs->expects($this->once())->method('findRecent')->with($this->anything(), 5, 10);
-		$this->runs->method('countRecent')->willReturn(11);
+		$this->runs->expects($this->once())->method('findPage')->with($this->anything(), new ListQuery(limit: 5, offset: 10));
+		$this->runs->method('countMatching')->willReturn(11);
 
 		$answer = $this->service()->runs(new JobRunFilter(), new \OCA\OpenRegister\Kernel\Contracts\ListQuery(limit: 5, offset: 10));
 
@@ -258,7 +261,7 @@ final class OperationsJobsServiceTest extends TestCase {
 	}
 
 	public function testTheRunHistoryStartsAtTheFirstRowByDefault(): void {
-		$this->runs->expects($this->once())->method('findRecent')->with($this->anything(), JobRunMapperInterface::DEFAULT_LIMIT, 0);
+		$this->runs->expects($this->once())->method('findPage')->with($this->anything(), new ListQuery(limit: JobRunMapperInterface::DEFAULT_LIMIT, offset: 0));
 
 		$this->assertSame([], $this->service()->runs()['results']);
 	}

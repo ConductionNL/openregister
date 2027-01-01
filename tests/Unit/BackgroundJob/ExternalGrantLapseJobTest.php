@@ -16,7 +16,7 @@ use OCA\OpenRegister\BackgroundJob\ExternalGrantLapseJob;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Rbac\ExternalGrantGuard;
-use OCA\OpenRegister\Service\Rbac\ExternalGrantLapseNotifierInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExternalGrantLapseNotifierInterface;
 use OCA\OpenRegister\Service\Rbac\GrantConstraints;
 use OCA\OpenRegister\Service\Rbac\LapseWindow;
 use OCA\OpenRegister\Service\Rbac\RbacChecks;

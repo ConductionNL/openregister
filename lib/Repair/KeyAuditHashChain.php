@@ -70,6 +70,7 @@ class KeyAuditHashChain implements IRepairStep {
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Key the OpenRegister audit hash chain from the next row on';
 	}//end getName()
@@ -83,6 +84,7 @@ class KeyAuditHashChain implements IRepairStep {
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$result = $this->hashes->startKeyedChain();
@@ -96,27 +98,59 @@ class KeyAuditHashChain implements IRepairStep {
 			return;
 		}
 
+		$this->recordVerdict(output: $output, result: $result);
+	}//end run()
+
+	/**
+	 * Store the verdict on the unkeyed chain a new keyed chain started after, and report it.
+	 *
+	 * @param IOutput $output The repair output.
+	 * @param array<string, mixed> $result The outcome of starting the keyed chain.
+	 *
+	 * @return void
+	 */
+	private function recordVerdict(IOutput $output, array $result): void {
 		$verdict = (array)$result['unkeyedChain'];
 		$this->config->setValueString('openregister', self::VERDICT_KEY, (string)json_encode(['keyedFrom' => $result['keyedFrom'], 'verdict' => $verdict]));
+		$this->reportVerdict(output: $output, result: $result);
+	}//end recordVerdict()
 
+	/**
+	 * Report the verdict on the unkeyed rows: a warning when broken, otherwise how many were verified.
+	 *
+	 * @param IOutput              $output Progress output.
+	 * @param array<string, mixed> $result The outcome of starting the keyed chain: its unkeyedChain verdict and keyedFrom row.
+	 *
+	 * @return void
+	 */
+	private function reportVerdict(IOutput $output, array $result): void {
+		$verdict   = (array)$result['unkeyedChain'];
+		$keyedFrom = (int)$result['keyedFrom'];
 		if (($verdict['brokenAt'] ?? null) !== null) {
-			$output->warning(
-				sprintf(
-					'The unkeyed audit chain is broken at row %d; the verdict is kept under %s. Rows from %d on are keyed.',
-					(int)$verdict['brokenAt'],
-					self::VERDICT_KEY,
-					(int)$result['keyedFrom']
-				)
-			);
+			$output->warning($this->brokenMessage(brokenAt: (int)$verdict['brokenAt'], keyedFrom: $keyedFrom));
 			return;
 		}
 
-		$output->info(
-			sprintf(
-				'Verified %d unkeyed audit row(s); rows from %d on are chained with the key.',
-				(int)($verdict['entriesVerified'] ?? 0),
-				(int)$result['keyedFrom']
-			)
+		$message = 'Verified %d unkeyed audit row(s); rows from %d on are chained with the key.';
+		$output->info(sprintf($message, (int)($verdict['entriesVerified'] ?? 0), $keyedFrom));
+	}//end reportVerdict()
+
+	/**
+	 * The warning for a broken unkeyed chain: where it breaks, where the verdict is kept and where keying starts.
+	 *
+	 * @param int $brokenAt  The first unkeyed row whose hash does not chain.
+	 * @param int $keyedFrom The first row chained with the key.
+	 *
+	 * @return string The warning text.
+	 *
+	 * @spec openspec/specs/audit-hash-chain/spec.md
+	 */
+	private function brokenMessage(int $brokenAt, int $keyedFrom): string {
+		return sprintf(
+			'The unkeyed audit chain is broken at row %d; the verdict is kept under %s. Rows from %d on are keyed.',
+			$brokenAt,
+			self::VERDICT_KEY,
+			$keyedFrom
 		);
-	}//end run()
+	}//end brokenMessage()
 }//end class

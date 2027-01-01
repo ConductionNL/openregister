@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-object-attribution/specs/audit-hash-chain/spec.md
+ * @spec openspec/specs/audit-hash-chain/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Repair;
  * One walk of the audit chain under v1: the link carried forward, the
  * paging cursor and the counts the verdict reports.
  *
- * @spec openspec/changes/flow-object-attribution/specs/audit-hash-chain/spec.md
+ * @spec openspec/specs/audit-hash-chain/spec.md
  */
 final class V1ChainVerificationRun {
 
@@ -82,7 +82,7 @@ final class V1ChainVerificationRun {
 	 *
 	 * @return array{valid: bool, entriesVerified: int, brokenAt: int|null, skippedNullHashes: int, purgedTombstones: int} The verdict.
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/audit-hash-chain/spec.md
+	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
 	public function verdict(): array {
 		return [

@@ -38,7 +38,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-10-05-integration-kvk-opencorporates/tasks.md
+ * @spec openspec/specs/integration-company-lookup/spec.md
  */
 
 declare(strict_types=1);
@@ -118,6 +118,7 @@ class OpenCorporatesProvider extends AbstractIntegrationProvider implements Open
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'opencorporates';
 	}//end getId()
@@ -127,6 +128,7 @@ class OpenCorporatesProvider extends AbstractIntegrationProvider implements Open
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getLabel(): string {
 		return $this->l10n->t('OpenCorporates');
 	}//end getLabel()
@@ -136,6 +138,7 @@ class OpenCorporatesProvider extends AbstractIntegrationProvider implements Open
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return 'Domain';
 	}//end getIcon()
@@ -158,7 +161,7 @@ class OpenCorporatesProvider extends AbstractIntegrationProvider implements Open
 	 * @throws ProviderUnavailableException When the source is missing/down —
 	 *                                      the controller maps the cause.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-integration-kvk-opencorporates/tasks.md
+	 * @spec openspec/specs/integration-company-lookup/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) register/schema/objectId
 	 *   are mandated by the IntegrationProvider contract; this leaf is
@@ -182,8 +185,9 @@ class OpenCorporatesProvider extends AbstractIntegrationProvider implements Open
 	 *                             success, or `{ unavailable, cause, ... }`
 	 *                             when the source is unconfigured/down.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-integration-kvk-opencorporates/tasks.md
+	 * @spec openspec/specs/integration-company-lookup/spec.md
 	 */
+	#[\Override]
 	public function searchCompanies(CompanySearch $search): array {
 		$run = $search->run(operation: 'OpenCorporatesProvider::searchCompanies');
 		$params = ['per_page' => (string)$run->limit, 'page' => (string)$run->page, 'order' => 'score'];

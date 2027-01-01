@@ -1,4 +1,4 @@
-/**
+/*!
  * The row menus of the registers and schemas lists: which entries they hold,
  * when edit and delete are locked, the lock reasons, and what each entry runs.
  *
@@ -6,13 +6,13 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import RegistersIndex from './RegistersIndex.vue'
 import {
 	configurationStore,
 	navigationStore,
 	registerStore,
 } from '../../store/store.js'
-
 
 jest.mock('@nextcloud/axios', () => ({ post: jest.fn() }))
 jest.mock('@nextcloud/dialogs', () => ({
@@ -26,6 +26,7 @@ jest.mock('@nextcloud/l10n', () => ({
 }))
 jest.mock('@nextcloud/vue', () => ({}))
 jest.mock('vue-material-design-icons/Api.vue', () => ({}))
+jest.mock('vue-material-design-icons/ClipboardCheckOutline.vue', () => ({}))
 jest.mock('vue-material-design-icons/CloudUploadOutline.vue', () => ({}))
 jest.mock('vue-material-design-icons/CogOutline.vue', () => ({}))
 jest.mock('vue-material-design-icons/DotsHorizontal.vue', () => ({}))
@@ -44,7 +45,12 @@ jest.mock('../../store/store.js', () => ({
 	schemaStore: { setSchemaItem: jest.fn() },
 }))
 
-const EXTERNAL = { id: 9, title: 'Remote config', sourceType: 'github', registers: [1] }
+const EXTERNAL = {
+	id: 9,
+	title: 'Remote config',
+	sourceType: 'github',
+	registers: [1],
+}
 
 /**
  * A list instance with the page's methods and a spied form dialog.
@@ -60,7 +66,10 @@ function page() {
 		downloadOas: jest.fn(),
 	}
 	for (const [name, method] of Object.entries(vm)) {
-		if (typeof method === 'function' && RegistersIndex.methods[name] === method) {
+		if (
+			typeof method === 'function'
+			&& RegistersIndex.methods[name] === method
+		) {
 			vm[name] = method.bind(vm)
 		}
 	}
@@ -84,22 +93,30 @@ beforeEach(() => {
 
 describe('RegistersIndex.registerActions', () => {
 	it('leaves edit and delete open for a free, empty register', () => {
-		expect(shown(page().registerActions({ id: 1, title: 'R' }))).toMatchSnapshot()
+		expect(
+			shown(page().registerActions({ id: 1, title: 'R' })),
+		).toMatchSnapshot()
 	})
 
 	it('locks edit for an externally managed register and names the configuration', () => {
 		configurationStore.configurationList = [EXTERNAL]
-		expect(shown(page().registerActions({ id: 1, title: 'R' }))).toMatchSnapshot()
+		expect(
+			shown(page().registerActions({ id: 1, title: 'R' })),
+		).toMatchSnapshot()
 	})
 
 	it('leaves edit open for a locally managed register', () => {
 		configurationStore.configurationList = [{ ...EXTERNAL, sourceType: 'local' }]
-		expect(shown(page().registerActions({ id: 1, title: 'R' }))).toMatchSnapshot()
+		expect(
+			shown(page().registerActions({ id: 1, title: 'R' })),
+		).toMatchSnapshot()
 	})
 
 	it('locks delete while objects are attached', () => {
 		expect(
-			shown(page().registerActions({ id: 1, title: 'R', stats: { total: 3 } })),
+			shown(
+				page().registerActions({ id: 1, title: 'R', stats: { total: 3 } }),
+			),
 		).toMatchSnapshot()
 	})
 
@@ -115,6 +132,7 @@ describe('RegistersIndex.registerActions', () => {
 			[register],
 			[register],
 			[register],
+			[register],
 			[{ id: 1 }],
 		])
 		expect(navigationStore.setModal.mock.calls).toEqual([
@@ -124,6 +142,7 @@ describe('RegistersIndex.registerActions', () => {
 		expect(navigationStore.setDialog.mock.calls).toEqual([['deleteRegister']])
 		expect(vm.viewOasDoc.mock.calls).toEqual([[register]])
 		expect(vm.downloadOas.mock.calls).toEqual([[register]])
+		expect(vm.conformanceRegister).toBe(register)
 		expect(vm.$router.push.mock.calls).toEqual([['/registers/1']])
 	})
 })

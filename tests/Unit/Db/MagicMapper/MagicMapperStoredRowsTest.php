@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicStatisticsHandler;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -36,28 +37,31 @@ use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicCrossTableScan
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnNameClaims
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnSql
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe
- * @uses   \OCA\OpenRegister\Db\MagicMapper\SearchFolding
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicSchemaColumns
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableCreator
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\MagicMapper\UuidBatchLookup
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicCrossTableScan::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnNameClaims::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchFolding::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSchemaColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableCreator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\UuidBatchLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CatalogueScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
 class MagicMapperStoredRowsTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -71,7 +75,7 @@ class MagicMapperStoredRowsTest extends TestCase {
 	private array $converted = [];
 
 	public function testAMatchIsConvertedWithEveryColumnOfItsRow(): void {
-		$found = $this->makeMapper()->findStoredAcrossAllMagicTables(['u-1'], true);
+		$found = $this->makeMapper()->findStoredAcrossAllMagicTablesIncludingDeleted(['u-1']);
 
 		$this->assertCount(1, $found);
 		$this->assertSame('alice', $found[0]->getOwner());
@@ -96,16 +100,21 @@ class MagicMapperStoredRowsTest extends TestCase {
 		$this->assertSame([], $this->makeMapper(converts: false)->findStoredAcrossAllMagicTables(['u-1']));
 	}//end testARowThatDoesNotConvertIsLeftOut()
 
-	private function makeMapper(bool $converts = true): MagicMapper {
+	public function testWithoutMagicTablesNothingIsRead(): void {
+		$this->assertSame([], $this->makeMapper(withTables: false)->findStoredAcrossAllMagicTables(['u-1']));
+		$this->assertSame([], $this->converted, 'no row is fetched or converted');
+	}//end testWithoutMagicTablesNothingIsRead()
+
+	private function makeMapper(bool $converts = true, bool $withTables = true): MagicMapper {
 		$this->queuedRows = [[self::ROW]];
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getDatabasePlatform')->willReturn($this->createMock(PostgreSQLPlatform::class));
 		$db->method('getQueryBuilder')->willReturnCallback(fn () => $this->recordingBuilder());
 		$db->method('prepare')->willReturnCallback(
-			function (string $sql): IPreparedStatement {
+			function (string $sql) use ($withTables): IPreparedStatement {
 				$rows = [['_source_table' => 'oc_openregister_table_9101_9201', 'found_uuid' => 'u-1']];
 				if (str_contains($sql, 'information_schema') === true) {
-					$rows = [['table_name' => 'oc_openregister_table_9101_9201']];
+					$rows = ($withTables === true ? [['table_name' => 'oc_openregister_table_9101_9201']] : []);
 				}
 
 				$result = $this->createMock(IResult::class);
@@ -154,7 +163,7 @@ class MagicMapperStoredRowsTest extends TestCase {
 			'statisticsHandler' => $statistics,
 		];
 		foreach ($values as $name => $value) {
-			$reflection->getProperty($name)->setValue($mapper, $value);
+			MagicMapperFields::set($name, $mapper, $value);
 		}
 
 		return $mapper;

@@ -44,7 +44,7 @@ interface CalculationPayloadBuilderInterface {
 	 *
 	 * @return array<string, mixed> The enriched evaluation payload.
 	 *
-	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md
 	 */
 	public function build(ObjectEntity $object, Schema $schema): array;
 
@@ -55,7 +55,7 @@ interface CalculationPayloadBuilderInterface {
 	 *
 	 * @return array<string, mixed> The payload without `@self` / `@ref` / `@aggregate` / the unresolved list.
 	 *
-	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md
 	 */
 	public function stripSyntheticKeys(array $data): array;
 
@@ -67,7 +67,7 @@ interface CalculationPayloadBuilderInterface {
 	 *
 	 * @return list<string> The unresolved reference names the expression reads, in first-read order.
 	 *
-	 * @spec openspec/changes/calculations-resolve-references-regardless-of-saver/specs/computed-fields/spec.md
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public function unresolvedReferencesUsedBy(array $payload, mixed $expression): array;
 }//end interface

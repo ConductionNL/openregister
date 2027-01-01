@@ -23,12 +23,12 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/integration-analytics/tasks.md
+ * @spec openspec/specs/integration-analytics/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\AnalyticsReportDraft;
 use Exception;
@@ -40,6 +40,7 @@ use OCA\OpenRegister\Service\LinkServiceRuntime;
 use OCP\App\IAppManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -53,9 +54,8 @@ if (class_exists('OCA\\Analytics\\Service\\ReportService') === false) {
  * AnalyticsLinkServiceTest.
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
- *
- * @group requires-app-analytics
  */
+#[Group('requires-app-analytics')]
 class AnalyticsLinkServiceTest extends TestCase {
 
 	private AnalyticsLinkMapper&MockObject $mapper;

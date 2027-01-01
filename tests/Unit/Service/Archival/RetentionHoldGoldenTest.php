@@ -20,8 +20,9 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\OpenRegister\BackgroundJob\BulkLegalHoldJob;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -38,9 +39,11 @@ use OCA\OpenRegister\Service\Archival\RetentionRowScanner;
 use OCP\BackgroundJob\IJobList;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\OpenRegister\Service\Archival\AnnotatedRow;
 use OCA\OpenRegister\Service\HoldOrder;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Service\Archival\HoldAction;
@@ -94,7 +97,7 @@ class RetentionHoldGoldenTest extends TestCase {
 	 * @return LegalHoldService The service.
 	 */
 	private function holds(?string $uid = 'officer', ?RetentionRowScanner $scanner = null): LegalHoldService {
-		$mapper = $this->createMock(MagicMapperInterface::class);
+		$mapper = $this->createMock(ObjectWriterInterface::class);
 		$mapper->method('update')->willReturnCallback(
 			function (ObjectEntity $object): ObjectEntity {
 				$this->updates[] = $object->getRetention();
@@ -119,7 +122,7 @@ class RetentionHoldGoldenTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 
 		return new LegalHoldService(
-			records: new LegalHoldRecords(objectMapper: $mapper, auditTrailMapper: $this->createMock(AuditTrailMapperInterface::class), scanner: $scanner),
+			records: new LegalHoldRecords(objectWriter: $mapper, auditTrailMapper: $this->createMock(AuditTrailMapper::class), scanner: $scanner),
 			userSession: $session,
 			jobList: $jobs,
 			logger: $this->createMock(LoggerInterface::class)
@@ -277,8 +280,11 @@ class RetentionHoldGoldenTest extends TestCase {
 
 	public function testTheGuardRefusesHeldArchivalAndUnreadableRecordsOnly(): void {
 		$schema = function (bool $archival, int $id, ?string $slug): Schema {
-			$schema = $this->getMockBuilder(Schema::class)->onlyMethods(['hasArchivalAnnotation'])->getMock();
-			$schema->method('hasArchivalAnnotation')->willReturn($archival);
+			$schema = new Schema();
+			if ($archival === true) {
+				$schema->setConfiguration(['x-openregister-archival' => []]);
+			}
+
 			$schema->setId($id);
 			$schema->setSlug($slug);
 			return $schema;
@@ -395,23 +401,23 @@ class RetentionHoldGoldenTest extends TestCase {
 				'useRestriction' => ['type' => 'none'],
 				'temporalCoverage' => ['type' => 'period', 'start' => '2019', 'end' => '2019-03-04'],
 			],
-			$evaluator->evaluate($annotation, ['kind' => 'a', 'age' => 20, 'from' => '2019xyz', 'to' => '2019-03-04T00:00:00Z'], $created)
+			$evaluator->evaluate(subject: new AnnotatedRow(annotation: $annotation, row: ['kind' => 'a', 'age' => 20, 'from' => '2019xyz', 'to' => '2019-03-04T00:00:00Z'], createdAt: $created))
 		);
 		$this->assertSame([['Skipping malformed retention condition: Malformed retention condition: "kind = 1". Expected "<field> <op> <literal>".', ['rule_index' => 2]]], $warnings);
 
 		$this->assertSame(
 			['effectiveRetention' => 'P1M', 'matchedRule' => 3, 'expiresAt' => '2020-03-02T12:00:00+00:00', 'aggregationLevel' => 'dossier', 'useRestriction' => ['type' => 'none']],
-			$evaluator->evaluate($annotation, ['kind' => 'b', 'from' => ''], $created)
+			$evaluator->evaluate(subject: new AnnotatedRow(annotation: $annotation, row: ['kind' => 'b', 'from' => ''], createdAt: $created))
 		);
 
 		$bare = ['retention' => ['default' => 'P1D', 'rules' => 'none'], 'aggregationLevel' => '', 'useRestriction' => ['type' => 'x', 'description' => 'why'], 'temporalCoverage' => ['type' => '', 'startProperty' => 'from']];
 		$this->assertSame(
 			['effectiveRetention' => 'P1D', 'matchedRule' => null, 'expiresAt' => '2020-02-01T12:00:00+00:00', 'useRestriction' => ['type' => 'x', 'description' => 'why']],
-			$evaluator->evaluate($bare, ['from' => '2019'], $created)
+			$evaluator->evaluate(subject: new AnnotatedRow(annotation: $bare, row: ['from' => '2019'], createdAt: $created))
 		);
 		$this->assertSame(
 			['effectiveRetention' => 'P1D', 'matchedRule' => null, 'expiresAt' => '2020-02-01T12:00:00+00:00'],
-			$evaluator->evaluate(['retention' => ['default' => 'P1D'], 'useRestriction' => ['type' => 3], 'temporalCoverage' => ['type' => 't', 'startProperty' => 'from']], ['from' => 'no date'], $created)
+			$evaluator->evaluate(subject: new AnnotatedRow(annotation: ['retention' => ['default' => 'P1D'], 'useRestriction' => ['type' => 3], 'temporalCoverage' => ['type' => 't', 'startProperty' => 'from']], row: ['from' => 'no date'], createdAt: $created))
 		);
 	}//end testEvaluationPicksTheFirstMatchingRuleAndTheDeclaredFacts()
 
@@ -429,14 +435,14 @@ class RetentionHoldGoldenTest extends TestCase {
 	}//end refusedAnnotations()
 
 	/**
-	 * @dataProvider refusedAnnotations
 	 *
 	 * @param array<string, mixed> $annotation The annotation.
 	 * @param string               $message    The start of the refusal.
 	 */
+	#[DataProvider('refusedAnnotations')]
 	public function testEvaluationRefuses(array $annotation, string $message): void {
 		try {
-			(new RetentionEvaluator())->evaluate($annotation, [], new DateTimeImmutable('2020-01-01T00:00:00+00:00'));
+			(new RetentionEvaluator())->evaluate(subject: new AnnotatedRow(annotation: $annotation, row: [], createdAt: new DateTimeImmutable('2020-01-01T00:00:00+00:00')));
 			$this->fail('expected a refusal');
 		} catch (InvalidArgumentException $e) {
 			$this->assertStringStartsWith($message, $e->getMessage());
@@ -466,12 +472,12 @@ class RetentionHoldGoldenTest extends TestCase {
 	}//end conditions()
 
 	/**
-	 * @dataProvider conditions
 	 *
 	 * @param string               $condition The condition.
 	 * @param array<string, mixed> $row       The row.
 	 * @param bool|string          $expected  The outcome, or the refusal message.
 	 */
+	#[DataProvider('conditions')]
 	public function testConditionLiterals(string $condition, array $row, bool|string $expected): void {
 		$evaluator = new RetentionConditionEvaluator();
 		if (is_string($expected) === true) {
@@ -505,9 +511,11 @@ class RetentionHoldGoldenTest extends TestCase {
 		];
 
 		$mapper = $this->createMock(SchemaMapperInterface::class);
-		$mapper->expects($this->once())->method('findAll')->willReturn($schemas);
+		// Only schemas whose archive settings mention sourceRelation are read; entryFor() still decides.
+		$mapper->expects($this->never())->method('findAll');
+		$mapper->expects($this->once())->method('findAllWithArchiveKey')->with('sourceRelation', false)->willReturn($schemas);
 		$calculator = new ArchiveActionDateCalculator(
-			objectMapper: $this->createMock(MagicMapperInterface::class),
+			objectReader: $this->createMock(ObjectReaderInterface::class),
 			logger: $this->createMock(LoggerInterface::class)
 		);
 		$index = new DependantRetentionIndex(schemaMapper: $mapper, calculator: $calculator);

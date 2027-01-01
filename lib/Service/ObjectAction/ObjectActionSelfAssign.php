@@ -8,7 +8,7 @@
  * `update` right, because the action's own grant has already been checked by
  * the runner; the session user stays the actor, so the audit trail and the
  * object's history name the caller. The write is conditional on the property
- * still being empty (EmptyPropertyClaim), so two callers cannot both take it.
+ * still being empty (the Core writer port's empty-property claim), so two callers cannot both take it.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -29,9 +29,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ObjectAction;
 
-use OCA\OpenRegister\Db\EmptyPropertyClaim;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\PropertyAlreadySetException;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\IUserSession;
 use RuntimeException;
@@ -41,8 +41,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 /**
  * The write of a self-assign action.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) EmptyPropertyClaim is the request-scoped claim the mapper reads, as DraftStatusPolicy is.
- *
  * @spec openspec/specs/declared-actions/spec.md
  */
 class ObjectActionSelfAssign {
@@ -51,11 +49,13 @@ class ObjectActionSelfAssign {
 	 * Constructor.
 	 *
 	 * @param ObjectOperationsInterface $objects     Writes the property.
-	 * @param IUserSession  $userSession The caller.
+	 * @param IUserSession              $userSession The caller.
+	 * @param ObjectWriterInterface     $writes      Holds the property empty for this write only.
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objects,
 		private readonly IUserSession $userSession,
+		private readonly ObjectWriterInterface $writes,
 	) {
 	}//end __construct()
 
@@ -80,9 +80,11 @@ class ObjectActionSelfAssign {
 		}
 
 		$uuid = (string)$object->getUuid();
-		EmptyPropertyClaim::hold(uuid: $uuid, property: $field);
-		try {
-			return $this->objects->patchObject(
+
+		return $this->writes->fillWhileEmpty(
+			uuid: $uuid,
+			property: $field,
+			write: fn (): ObjectEntity => $this->objects->patchObject(
 				patch: new ObjectPatch(
 					objectId: $uuid,
 					data: [$field => $user->getUID()],
@@ -90,9 +92,7 @@ class ObjectActionSelfAssign {
 					currentUser: $user
 				),
 				_rbac: false
-			);
-		} finally {
-			EmptyPropertyClaim::consume(uuid: $uuid);
-		}
+			)
+		);
 	}//end assign()
 }//end class

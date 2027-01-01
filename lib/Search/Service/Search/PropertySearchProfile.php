@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -84,8 +84,9 @@ final class PropertySearchProfile implements PropertySearchProfileInterface {
 	 *
 	 * @return array{matchType: string, inputControl: string, declared: bool}
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function declaredBy(array $property): array {
 		return [
 			'matchType' => self::matchTypeFor(property: $property),
@@ -105,7 +106,7 @@ final class PropertySearchProfile implements PropertySearchProfileInterface {
 	 *
 	 * @return bool True when `matchType` is set to a non-empty string.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function declaresMatchType(array $property): bool {
 		$declared = ($property['matchType'] ?? null);
@@ -124,8 +125,9 @@ final class PropertySearchProfile implements PropertySearchProfileInterface {
 	 *
 	 * @return string One of the MATCH_* constants.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public static function matchTypeFor(array $property): string {
 		if (self::declaresMatchType(property: $property) === true) {
 			$declared = strtolower(trim((string)$property['matchType']));
@@ -148,7 +150,7 @@ final class PropertySearchProfile implements PropertySearchProfileInterface {
 	 *
 	 * @return string One of the MATCH_* constants.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function autoDetect(array $property): string {
 		if (self::isDate(property: $property) === true) {
@@ -178,10 +180,11 @@ final class PropertySearchProfile implements PropertySearchProfileInterface {
 	 *
 	 * @return bool True when the free-text scan should read this column.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal's rules are pure functions.
 	 */
+	#[\Override]
 	public static function participatesInFreeText(array $property): bool {
 		if (($property['x-openregister-encrypted'] ?? false) === true) {
 			return false;
@@ -212,7 +215,7 @@ final class PropertySearchProfile implements PropertySearchProfileInterface {
 	 *
 	 * @return string One of the INPUT_CONTROLS values.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function inputControlFor(array $property): string {
 		$declared = self::declaredInputControl(property: $property);

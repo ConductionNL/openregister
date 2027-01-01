@@ -97,6 +97,7 @@ class PropertyConversionService implements PropertyConversionServiceInterface {
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
+	#[\Override]
 	public function supported(): array {
 		$published = [];
 		foreach (self::SUPPORTED as $from => $targets) {
@@ -119,6 +120,7 @@ class PropertyConversionService implements PropertyConversionServiceInterface {
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
+	#[\Override]
 	public function isSupported(string $from, string $to): bool {
 		if ($from === $to) {
 			return true;
@@ -137,6 +139,7 @@ class PropertyConversionService implements PropertyConversionServiceInterface {
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
+	#[\Override]
 	public function refusalReason(string $from, string $to): string {
 		$targets = (self::SUPPORTED[$from] ?? []);
 		if ($targets === []) {
@@ -162,6 +165,7 @@ class PropertyConversionService implements PropertyConversionServiceInterface {
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
+	#[\Override]
 	public function preview(array $values, string $from, string $to): array {
 		if ($this->isSupported(from: $from, to: $to) === false) {
 			return $this->refusedPreview(total: count($values), reason: $this->refusalReason(from: $from, to: $to));

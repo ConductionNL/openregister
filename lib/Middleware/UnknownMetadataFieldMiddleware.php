@@ -69,6 +69,7 @@ class UnknownMetadataFieldMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-self-metadata-filters-support-comparison-operators
 	 */
+	#[\Override]
 	public function afterException(Controller $controller, string $methodName, Exception $exception): Response {
 		return $this->refuseUnknownField(method: new DispatchedMethod(controller: $controller, methodName: $methodName), exception: $exception);
 	}//end afterException()
@@ -90,18 +91,30 @@ class UnknownMetadataFieldMiddleware extends Middleware {
 			throw $exception;
 		}
 
+		$this->logRejection(field: $exception->getField(), method: $method);
+
+		return $this->refusal(exception: $exception);
+	}//end refuseUnknownField()
+
+	/**
+	 * Log a refused unknown @self field.
+	 *
+	 * @param string           $field  The unknown field.
+	 * @param DispatchedMethod $method The controller method that was dispatched.
+	 *
+	 * @return void
+	 */
+	private function logRejection(string $field, DispatchedMethod $method): void {
 		$this->logger->info(
 			sprintf(
 				'[UnknownMetadataFieldMiddleware] rejected unknown @self field "%s" in %s::%s',
-				$exception->getField(),
+				$field,
 				$method->controller::class,
 				$method->methodName
 			),
 			['file' => __FILE__, 'line' => __LINE__]
 		);
-
-		return $this->refusal(exception: $exception);
-	}//end refuseUnknownField()
+	}//end logRejection()
 
 	/**
 	 * The 400 response naming the unknown field and the fields that do exist.

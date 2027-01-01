@@ -115,4 +115,17 @@ final class ImportRun
 		public readonly Configuration $configuration,
 	) {
 	}//end __construct()
+
+	/**
+	 * Take the app id and version from the caller, or else from the payload's `appId` and `version`.
+	 *
+	 * @param string|null $appId   The app id the caller passed, if any.
+	 * @param string|null $version The version the caller passed, if any.
+	 *
+	 * @return void
+	 */
+	public function identify(?string $appId, ?string $version): void {
+		$this->appId   = $appId ?? ($this->data['appId'] ?? null);
+		$this->version = $version ?? ($this->data['version'] ?? null);
+	}//end identify()
 }//end class

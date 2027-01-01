@@ -81,6 +81,13 @@ use Throwable;
 class RegisterScopedSchemaResolver implements RegisterScopedSchemaResolverInterface {
 
 	/**
+	 * What the caller is told when the named register does not exist.
+	 */
+	private const BOUNDARY_REMEDY = 'The schema was therefore not resolved, because naming a register makes it a '
+		.'boundary and falling back to instance-wide resolution would serve a schema from '
+		.'outside it. Omit the register to resolve the identifier globally.';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param RegisterMapperInterface $registerMapper Resolves the register ref (id, uuid, or slug).
@@ -117,6 +124,7 @@ class RegisterScopedSchemaResolver implements RegisterScopedSchemaResolverInterf
 	 *
 	 * @spec openspec/specs/register-scoped-slug-resolution/spec.md
 	 */
+	#[\Override]
 	public function resolveRegister(int|string $registerRef): Register {
 		try {
 			return $this->registerMapper->find(id: $registerRef, _rbac: false, _multitenancy: false);
@@ -124,6 +132,22 @@ class RegisterScopedSchemaResolver implements RegisterScopedSchemaResolverInterf
 			throw self::registerNotFound(registerRef: $registerRef, error: $e);
 		}
 	}//end resolveRegister()
+
+	/**
+	 * Resolve a schema by its id, uuid or slug on the whole instance, with no access or tenant filter.
+	 *
+	 * @param int|string $schemaRef The schema id, uuid, or slug.
+	 *
+	 * @return Schema The schema.
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException When no schema has the reference.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	#[\Override]
+	public function resolveSchema(int|string $schemaRef): Schema {
+		return $this->schemaMapper->find(id: $schemaRef, _rbac: false, _multitenancy: false);
+	}//end resolveSchema()
 
 	/**
 	 * The refusal of a register reference that does not resolve.
@@ -137,19 +161,27 @@ class RegisterScopedSchemaResolver implements RegisterScopedSchemaResolverInterf
 		// RegisterNotFoundException::__construct types `$previous` as
 		// \Exception, but mapper failures can surface as any \Throwable — an
 		// \Error would be dropped rather than chained.
-		$previous = null;
-		if (($error instanceof \Exception) === true) {
-			$previous = $error;
-		}
-
 		return new RegisterNotFoundException(
 			registerSlugOrId: (string)$registerRef,
-			previous: $previous,
-			remedies: 'The schema was therefore not resolved, because naming a register makes it a '
-				. 'boundary and falling back to instance-wide resolution would serve a schema from '
-				. 'outside it. Omit the register to resolve the identifier globally.'
+			previous: self::chainable(error: $error),
+			remedies: self::BOUNDARY_REMEDY
 		);
 	}//end registerNotFound()
+
+	/**
+	 * The error as the exception's `previous`, or null when it is not an \Exception.
+	 *
+	 * @param Throwable $error The mapper failure.
+	 *
+	 * @return \Exception|null
+	 */
+	private static function chainable(Throwable $error): ?\Exception {
+		if (($error instanceof \Exception) === true) {
+			return $error;
+		}
+
+		return null;
+	}//end chainable()
 
 
 	/**
@@ -170,21 +202,37 @@ class RegisterScopedSchemaResolver implements RegisterScopedSchemaResolverInterf
 	 *
 	 * @spec openspec/specs/register-scoped-slug-resolution/spec.md
 	 */
+	#[\Override]
 	public function resolveSchemaWithin(Register $register, int|string $schemaRef): Schema {
-		$registerSchemaIds = ($register->getSchemas() ?? []);
+		$registerSchemaIds = $register->getSchemas();
 
-		$scoped = $this->schemaMapper->findInIds(id: $schemaRef, schemaIds: $registerSchemaIds);
-		if ($scoped !== null) {
-			return $scoped;
-		}
-
-		$unique = $this->uniquelyIdentifiedSchema(schemaRef: $schemaRef);
-		if ($unique !== null) {
-			return $unique;
-		}
-
-		throw $this->notInRegister(register: $register, schemaRef: $schemaRef);
+		// Each lookup runs only when the one before it found nothing.
+		return ($this->schemaMapper->findInIds(id: $schemaRef, schemaIds: $registerSchemaIds)
+			?? $this->uniquelyIdentifiedSchema(schemaRef: $schemaRef)
+			?? $this->renamedSchemaWithin(registerSchemaIds: $registerSchemaIds, schemaRef: $schemaRef)
+			?? throw $this->notInRegister(register: $register, schemaRef: $schemaRef));
 	}//end resolveSchemaWithin()
+
+	/**
+	 * A schema of this register that answered to the slug before it was renamed.
+	 *
+	 * Asked last, so a schema carrying the slug now always wins. Ids and uuids
+	 * never change, so only a slug is looked up this way.
+	 *
+	 * @param array<int|string> $registerSchemaIds The register's schema ids.
+	 * @param int|string        $schemaRef         The schema reference.
+	 *
+	 * @return Schema|null The renamed schema, or null.
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
+	 */
+	private function renamedSchemaWithin(array $registerSchemaIds, int|string $schemaRef): ?Schema {
+		if ($this->isUniqueIdentifier(ref: $schemaRef) === true) {
+			return null;
+		}
+
+		return $this->schemaMapper->findByFormerSlugInIds(slug: (string)$schemaRef, schemaIds: $registerSchemaIds);
+	}//end renamedSchemaWithin()
 
 	/**
 	 * A schema named by a unique identifier, resolved instance-wide.
@@ -232,7 +280,7 @@ class RegisterScopedSchemaResolver implements RegisterScopedSchemaResolverInterf
 			registerId: $register->getId(),
 			registerSlug: $register->getSlug(),
 			candidatesElsewhere: $this->schemaMapper->countBySlug(slug: (string)$schemaRef),
-			registerSchemaCount: count(($register->getSchemas() ?? []))
+			registerSchemaCount: count($register->getSchemas())
 		);
 	}//end notInRegister()
 
@@ -257,6 +305,7 @@ class RegisterScopedSchemaResolver implements RegisterScopedSchemaResolverInterf
 	 *
 	 * @spec openspec/specs/register-scoped-slug-resolution/spec.md
 	 */
+	#[\Override]
 	public function resolvePair(int|string $registerRef, int|string $schemaRef): array {
 		$register = $this->resolveRegister(registerRef: $registerRef);
 

@@ -30,15 +30,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Task;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Exception\TaskValidationException;
 use OCA\OpenRegister\Service\Task\TaskState;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The legacy-status mapping table, and its refusals.
- *
- * @covers \OCA\OpenRegister\Service\Task\TaskState
- * @covers \OCA\OpenRegister\Exception\TaskValidationException
- * @covers \OCA\OpenRegister\Db\Task
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskState::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\TaskValidationException::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Task::class)]
 class TaskStateTest extends TestCase {
 
 	/**
@@ -78,7 +79,6 @@ class TaskStateTest extends TestCase {
 	/**
 	 * The table maps as published.
 	 *
-	 * @dataProvider mappingProvider
 	 *
 	 * @param string $value The incoming value.
 	 * @param string $state The expected state.
@@ -86,6 +86,7 @@ class TaskStateTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('mappingProvider')]
 	public function testMapping(string $value, string $state, ?string $outcome): void {
 		$result = TaskState::normalise(value: $value);
 		$this->assertSame($state, $result['state']);
@@ -96,6 +97,7 @@ class TaskStateTest extends TestCase {
 	 * Two legacy spellings converge on one state without losing what they said.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-two-legacy-spellings-converge-without-losing-the-distinction
 	 */
 	public function testDoneAndApprovedCollapseButOutcomesDiffer(): void {
 		$done = TaskState::normalise(value: 'done');
@@ -110,6 +112,7 @@ class TaskStateTest extends TestCase {
 	 * A value in no vocabulary is refused, naming itself.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-an-unmapped-status-is-refused-not-defaulted
 	 */
 	public function testUnknownValueIsRefusedByName(): void {
 		$this->expectException(TaskValidationException::class);
@@ -125,6 +128,7 @@ class TaskStateTest extends TestCase {
 	 * loudly at migration instead of laundering silently.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-an-unmapped-status-is-refused-not-defaulted
 	 */
 	public function testOpenAgainstAVocabularyWithoutItIsRefused(): void {
 		$procestEnum = ['pending', 'in_progress', 'done', 'cancelled'];

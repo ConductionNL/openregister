@@ -95,7 +95,9 @@ describe.each(STORES)(
 		it.each(ANSWERS)('fetch: %s', async (_label, answer) => {
 			answer()
 			const store = useStore()
-			const result = await outcome(() => store.fetch('r', 's', 7))
+			const result = await outcome(() =>
+				store.fetch({ register: 'r', schema: 's', id: 7 }),
+			)
 			expect({
 				result,
 				state: plain(store),
@@ -106,12 +108,12 @@ describe.each(STORES)(
 		it('a second fetch clears the unavailable flag and the error', async () => {
 			const store = useStore()
 			axios.get.mockRejectedValueOnce({ response: { status: 501 } })
-			await store.fetch('r', 's', 1)
+			await store.fetch({ register: 'r', schema: 's', id: 1 })
 			axios.get.mockRejectedValueOnce({ message: 'm' })
-			await outcome(() => store.fetch('r', 's', 2))
+			await outcome(() => store.fetch({ register: 'r', schema: 's', id: 2 }))
 			const between = plain(store)
 			axios.get.mockResolvedValue({ data: [{ id: 3 }] })
-			await store.fetch('r', 's', 2)
+			await store.fetch({ register: 'r', schema: 's', id: 2 })
 			expect({ between, after: plain(store) }).toMatchSnapshot()
 		})
 
@@ -120,7 +122,12 @@ describe.each(STORES)(
 			const store = useStore()
 			const results = []
 			for (const writer of writers) {
-				results.push(await store[writer]('r', 's', 7, { title: writer }))
+				results.push(
+					await store[writer](
+						{ register: 'r', schema: 's', id: 7 },
+						{ title: writer },
+					),
+				)
 			}
 			expect({
 				results,
@@ -141,8 +148,14 @@ describe.each(STORES)(
 					{ id: 'keep' },
 				],
 			}
-			const pruned = await store.unlink('r', 's', 7, 'a')
-			const missing = await store.unlink('r', 's', 8, 'a b/c')
+			const pruned = await store.unlink(
+				{ register: 'r', schema: 's', id: 7 },
+				'a',
+			)
+			const missing = await store.unlink(
+				{ register: 'r', schema: 's', id: 8 },
+				'a b/c',
+			)
 			expect({
 				pruned,
 				missing,
@@ -168,10 +181,10 @@ describe.each(STORES)(
 			const store = useStore()
 			store.byObject = { 'r:s:7': [{ id: 1 }] }
 			expect({
-				hit: store.get('r', 's', 7),
-				miss: store.get('r', 's', 8),
-				url: store._url('r', 's', 7),
-				suffixed: store._url('r', 's', 7, '/x'),
+				hit: store.get({ register: 'r', schema: 's', id: 7 }),
+				miss: store.get({ register: 'r', schema: 's', id: 8 }),
+				url: store._url({ register: 'r', schema: 's', id: 7 }),
+				suffixed: store._url({ register: 'r', schema: 's', id: 7 }, '/x'),
 			}).toMatchSnapshot()
 		})
 	},

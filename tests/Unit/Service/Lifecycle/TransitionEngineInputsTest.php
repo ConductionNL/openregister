@@ -24,7 +24,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Lifecycle;
+namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -44,9 +44,6 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Service\Lifecycle\TransitionEngine
- */
 class TransitionEngineInputsTest extends TestCase {
 	private const OBJ = '00000000-0000-0000-0000-0000000000ee';
 
@@ -87,15 +84,57 @@ class TransitionEngineInputsTest extends TestCase {
 				}
 			);
 
-		$this->engine = new TransitionEngine(
+		$this->engine = new TransitionEngine(new \OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices(
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionSubjects($this->objectService, new \OCA\OpenRegister\Db\SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class))),
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionDispatch($this->dispatcher, new \OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary(
 				new \OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext()
 			), $this->createMock(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionProviderRegistry::class)),
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionPlatform($this->userSession, $this->appConfig, $this->logger),
 			$this->permission
-		);
+		));
 	}//end setUp()
+
+	/**
+	 * A static transition's declared `label` is published with the action, so
+	 * the menu reads the schema's words instead of the action key.
+	 *
+	 * @return void
+	 */
+	public function testAvailableActionsPublishTheDeclaredLabel(): void {
+		$annotation = $this->annotation();
+		$annotation['transitions']['submit']['label'] = 'Hand in';
+		$annotation['transitions']['withdraw'] = ['from' => ['draft'], 'to' => 'withdrawn'];
+		$this->wire(object: $this->timesheet(), annotation: $annotation);
+
+		$actions = $this->engine->availableActions(objectId: self::OBJ);
+
+		$byAction = array_column(array: $actions, column_key: null, index_key: 'action');
+		$this->assertSame('Hand in', $byAction['submit']['label']);
+		$this->assertArrayNotHasKey('label', $byAction['withdraw']);
+	}//end testAvailableActionsPublishTheDeclaredLabel()
+
+	/**
+	 * A static action without a label publishes exactly its key, target, guard
+	 * tag, description and inputs; one leaving another state is not offered.
+	 *
+	 * @return void
+	 */
+	public function testAvailableActionsPublishTheStaticItemShape(): void {
+		$annotation = $this->annotation();
+		$annotation['transitions'] = [
+			'withdraw' => ['from' => ['draft'], 'to' => 'withdrawn', 'requires' => 'guard.tag'],
+			'reopen'   => ['from' => ['withdrawn'], 'to' => 'draft'],
+			'broken'   => 'not-an-array',
+		];
+		$this->wire(object: $this->timesheet(), annotation: $annotation);
+
+		$actions = $this->engine->availableActions(objectId: self::OBJ);
+
+		$this->assertSame(
+			[['action' => 'withdraw', 'to' => 'withdrawn', 'requires' => 'guard.tag', 'description' => null, 'inputs' => []]],
+			$actions
+		);
+	}//end testAvailableActionsPublishTheStaticItemShape()
 
 	/**
 	 * Build the timesheet object in `draft` state.
@@ -136,8 +175,8 @@ class TransitionEngineInputsTest extends TestCase {
 	 */
 	private function wire(ObjectEntity $object, array $annotation): void {
 		$this->objectService->method('find')->willReturn($object);
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn(['x-openregister-lifecycle' => $annotation]);
+		$schema = new Schema();
+		$schema->setConfiguration(['x-openregister-lifecycle' => $annotation]);
 		$this->schemaMapper->method('find')->willReturn($schema);
 	}//end wire()
 
@@ -420,6 +459,35 @@ class TransitionEngineInputsTest extends TestCase {
 	}//end testAvailableActionsPublishesDeclaredInputs()
 
 	/**
+	 * An input declared `offer: false` is accepted on the move but not published in the available actions.
+	 *
+	 * @return void
+	 */
+	public function testAnUnofferedInputIsAcceptedButNotPublished(): void {
+		$this->wire(
+			$this->timesheet(),
+			$this->annotation([['field' => 'hours', 'required' => true], ['field' => 'note', 'required' => false, 'offer' => false]])
+		);
+
+		$actions = $this->engine->availableActions(self::OBJ);
+		$this->assertSame([['field' => 'hours', 'required' => true]], $actions[0]['inputs']);
+
+		$captured = null;
+		$this->objectService->expects($this->once())
+			->method('saveObject')
+			->willReturnCallback(
+				function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true) use (&$captured): ObjectEntity {
+					$captured = $object;
+					return $this->timesheet();
+				}
+			);
+
+		$this->engine->transition(self::OBJ, 'submit', ['hours' => 8, 'note' => 'week 33']);
+
+		$this->assertSame('week 33', $captured['note']);
+	}//end testAnUnofferedInputIsAcceptedButNotPublished()
+
+	/**
 	 * A transition declaring no inputs publishes an EMPTY list: the key is present,
 	 * because empty is the positive statement "this transition accepts no payload".
 	 *
@@ -485,14 +553,14 @@ class TransitionEngineInputsTest extends TestCase {
 		$this->wire($this->timesheet(), $this->annotation([['field' => 'secretReason', 'required' => true]]));
 		$permission = $this->createMock(PermissionHandler::class);
 		$permission->method('hasPermission')->willReturn(false);
-		$engine = new TransitionEngine(
+		$engine = new TransitionEngine(new \OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices(
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionSubjects($this->objectService, new \OCA\OpenRegister\Db\SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class))),
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionDispatch($this->dispatcher, new \OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary(
 				new \OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext()
 			), $this->createMock(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionProviderRegistry::class)),
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionPlatform($this->userSession, $this->appConfig, $this->logger),
 			$permission
-		);
+		));
 
 		try {
 			$engine->availableActions(self::OBJ);
@@ -510,20 +578,20 @@ class TransitionEngineInputsTest extends TestCase {
 	 * @return void
 	 */
 	public function testDeclaredInputsReadsTheTransitionOrAnswersNull(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn(
+		$schema = new Schema();
+		$schema->setConfiguration(
 			['x-openregister-lifecycle' => $this->annotation([['field' => 'reason', 'required' => true]])]
 		);
 
 		$this->assertSame([['field' => 'reason', 'required' => true]], $this->engine->declaredInputs($schema, 'submit'));
 		$this->assertNull($this->engine->declaredInputs($schema, 'vanish'));
 
-		$plain = $this->createMock(Schema::class);
-		$plain->method('getConfiguration')->willReturn(['x-openregister-lifecycle' => $this->annotation()]);
+		$plain = new Schema();
+		$plain->setConfiguration(['x-openregister-lifecycle' => $this->annotation()]);
 		$this->assertSame([], $this->engine->declaredInputs($plain, 'submit'), 'declared without inputs is an empty list');
 
-		$lifeless = $this->createMock(Schema::class);
-		$lifeless->method('getConfiguration')->willReturn([]);
+		$lifeless = new Schema();
+		$lifeless->setConfiguration([]);
 		$this->assertNull($this->engine->declaredInputs($lifeless, 'submit'));
 	}//end testDeclaredInputsReadsTheTransitionOrAnswersNull()
 
@@ -577,4 +645,70 @@ class TransitionEngineInputsTest extends TestCase {
 		$this->assertSame($viaWrite->getFields(), $viaForm->getFields());
 		$this->assertSame($viaWrite->getMessage(), $viaForm->getMessage());
 	}//end testBothCallSitesRefuseTheSamePayloads()
+
+	/**
+	 * A dotted input names a field inside an object property: the dialog's
+	 * nested payload is accepted, merged into the same write, and the
+	 * parent's other stored fields survive.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 *
+	 * @return void
+	 */
+	public function testDottedInputAcceptsTheNestedPayload(): void {
+		$sheet = $this->timesheet();
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- magic Entity setter takes no named argument.
+		$sheet->setObject(['status' => 'draft', 'feedback' => ['receivedOn' => '2026-11-01']]);
+		$inputs = [
+			['field' => 'feedback.route', 'required' => true],
+			['field' => 'feedback.note'],
+		];
+		$this->wire(object: $sheet, annotation: $this->annotation(inputs: $inputs));
+
+		$captured = null;
+		$this->objectService->expects($this->once())
+			->method('saveObject')
+			->willReturnCallback(
+				callback: function (array|ObjectEntity $object) use (&$captured): ObjectEntity {
+					$captured = $object;
+					return $this->timesheet();
+				}
+			);
+
+		$this->engine->transition(self::OBJ, 'submit', ['feedback' => ['route' => 'mas', 'note' => 'n']]);
+
+		$this->assertIsArray($captured);
+		$this->assertSame('submitted', $captured['status']);
+		$this->assertSame(
+			['receivedOn' => '2026-11-01', 'route' => 'mas', 'note' => 'n'],
+			$captured['feedback']
+		);
+	}//end testDottedInputAcceptsTheNestedPayload()
+
+	/**
+	 * A required dotted input is checked inside its parent, and an undeclared
+	 * child is refused by its dotted path; nothing is saved.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 *
+	 * @return void
+	 */
+	public function testDottedInputRefusesAMissingOrUndeclaredChild(): void {
+		$inputs = [['field' => 'feedback.route', 'required' => true]];
+		$this->wire(object: $this->timesheet(), annotation: $this->annotation(inputs: $inputs));
+		$this->objectService->expects($this->never())->method('saveObject');
+
+		$cases = [
+			[['feedback' => ['other' => 'x']], ['feedback.other']],
+			[['feedback' => []], ['feedback.route']],
+		];
+		foreach ($cases as [$payload, $fields]) {
+			try {
+				$this->engine->transition(self::OBJ, 'submit', $payload);
+				$this->fail('Expected InvalidTransitionInputException was not thrown.');
+			} catch (InvalidTransitionInputException $e) {
+				$this->assertSame($fields, $e->getFields());
+			}
+		}
+	}//end testDottedInputRefusesAMissingOrUndeclaredChild()
 }//end class

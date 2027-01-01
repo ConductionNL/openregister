@@ -30,26 +30,33 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\Translation\LanguageCoverageCheck;
 use OCA\OpenRegister\Db\TranslationFilter;
 use OCA\OpenRegister\Db\TranslationSlot;
-use OCA\OpenRegister\Db\TranslationEdit;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationEdit;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Translation;
 use OCA\OpenRegister\Db\TranslationMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\DerivedTranslationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationCompletenessBatchInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TranslationCompletenessInterface;
-use OCA\OpenRegister\Service\Object\TranslationHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationStatusServiceInterface;
+use OCA\OpenRegister\Service\Object\TranslationHandlerInterface;
 use OCP\IUserSession;
 
-class TranslationStatusService implements TranslationStatusServiceInterface, DerivedTranslationsInterface, TranslationCompletenessInterface {
+class TranslationStatusService implements
+	TranslationStatusServiceInterface,
+	DerivedTranslationsInterface,
+	TranslationCompletenessInterface,
+	TranslationCompletenessBatchInterface
+{
 	/**
 	 * Constructor.
 	 *
 	 * @param TranslationMapperInterface $translationMapper The translation mapper.
-	 * @param TranslationHandler $translationHandler The translation handler.
+	 * @param TranslationHandlerInterface $translationHandler The translation handler.
 	 * @param IUserSession $userSession The user session.
 	 */
 	public function __construct(
 		private readonly TranslationMapperInterface $translationMapper,
-		private readonly TranslationHandler $translationHandler,
+		private readonly TranslationHandlerInterface $translationHandler,
 		private readonly IUserSession $userSession,
 	) {
 	}//end __construct()
@@ -68,6 +75,7 @@ class TranslationStatusService implements TranslationStatusServiceInterface, Der
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md
 	 */
+	#[\Override]
 	public function setStatus(TranslationSlot $slot, string $status): Translation {
 		$this->assertKnownStatus(status: $status);
 		$existing = $this->requireSlot(slot: $slot);
@@ -143,6 +151,7 @@ class TranslationStatusService implements TranslationStatusServiceInterface, Der
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md
 	 */
+	#[\Override]
 	public function completenessForObject(string $objectUuid, Schema $schema): array {
 		$translatableProps = $this->translationHandler->getTranslatableProperties($schema);
 		$total = count($translatableProps);
@@ -153,6 +162,35 @@ class TranslationStatusService implements TranslationStatusServiceInterface, Der
 		$counts = $this->translationMapper->getCompletenessByObject($objectUuid);
 		return array_map(fn ($count): array => $this->completenessEntry(count: $count, total: $total), $counts);
 	}//end completenessForObject()
+
+	/**
+	 * Per-object completeness ratio per language for many objects of one schema, in one query.
+	 *
+	 * Each entry equals what completenessForObject() answers for that object; every
+	 * asked uuid is a key, an object without translated slots maps to an empty array.
+	 * A schema without translatable properties asks the store nothing.
+	 *
+	 * @param list<string> $objectUuids The object UUIDs.
+	 * @param Schema       $schema      Their schema.
+	 *
+	 * @return array<string, array<string, array{translated: int, total: int, ratio: float}>>
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md
+	 */
+	#[\Override]
+	public function completenessForObjects(array $objectUuids, Schema $schema): array {
+		$out = array_fill_keys($objectUuids, []);
+		$total = count($this->translationHandler->getTranslatableProperties($schema));
+		if ($total === 0 || $out === []) {
+			return $out;
+		}
+
+		foreach ($this->translationMapper->getCompletenessByObjects(array_keys($out)) as $uuid => $counts) {
+			$out[$uuid] = array_map(fn ($count): array => $this->completenessEntry(count: $count, total: $total), $counts);
+		}
+
+		return $out;
+	}//end completenessForObjects()
 
 	/**
 	 * One language's completeness entry; the ratio is capped at 1 and rounded to 2dp.
@@ -179,6 +217,7 @@ class TranslationStatusService implements TranslationStatusServiceInterface, Der
 	 *
 	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-3
 	 */
+	#[\Override]
 	public function search(TranslationSearch $search): array {
 		return array_map(fn (Translation $t) => $t->jsonSerialize(), $this->findRows(search: $search));
 	}//end search()
@@ -196,6 +235,7 @@ class TranslationStatusService implements TranslationStatusServiceInterface, Der
 	 *
 	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-3
 	 */
+	#[\Override]
 	public function searchWithSourceValues(TranslationSearch $search): array {
 		return $this->withSourceValues(rows: $this->findRows(search: $search));
 	}//end searchWithSourceValues()
@@ -273,6 +313,7 @@ class TranslationStatusService implements TranslationStatusServiceInterface, Der
 	 *
 	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-2
 	 */
+	#[\Override]
 	public function markDerivedTranslationsOutdated(TranslationSlot $source): int {
 		if ($source->objectUuid === '' || $source->property === '' || $source->language === '') {
 			return 0;

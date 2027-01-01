@@ -30,14 +30,13 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-inline-steps-are-a-straight-line-lowered-to-the-one-flow-engine
+ * @spec openspec/specs/object-actions/spec.md#requirement-inline-steps-are-a-straight-line-lowered-to-the-one-flow-engine
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ObjectAction;
 
-use DateTime;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\FlowVersion;
@@ -46,15 +45,12 @@ use OCA\OpenRegister\Service\Flow\FlowDefinitionBuilder;
 use OCA\OpenRegister\Service\Flow\FlowNodeCatalogueInterface;
 use OCA\OpenRegister\Service\Flow\FlowVersionService;
 use RuntimeException;
-use Symfony\Component\Uid\Uuid;
 use Throwable;
 
 /**
  * Validates, lowers and stores the inline steps of declared actions.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v4() mints the flow's identity, as everywhere else.
- *
- * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-inline-steps-are-a-straight-line-lowered-to-the-one-flow-engine
+ * @spec openspec/specs/object-actions/spec.md#requirement-inline-steps-are-a-straight-line-lowered-to-the-one-flow-engine
  */
 class ObjectActionStepsFlow {
 
@@ -112,7 +108,7 @@ class ObjectActionStepsFlow {
 	 *
 	 * @return list<string> The refusals, each naming the action and the step.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-inline-steps-are-a-straight-line-lowered-to-the-one-flow-engine
+	 * @spec openspec/specs/object-actions/spec.md#requirement-inline-steps-are-a-straight-line-lowered-to-the-one-flow-engine
 	 */
 	public function refusals(array $configuration): array {
 		$refusals = [];
@@ -160,7 +156,7 @@ class ObjectActionStepsFlow {
 	 *
 	 * @throws RuntimeException When the flow cannot be stored or published.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-inline-steps-are-a-straight-line-lowered-to-the-one-flow-engine
+	 * @spec openspec/specs/object-actions/spec.md#requirement-inline-steps-are-a-straight-line-lowered-to-the-one-flow-engine
 	 */
 	public function flowFor(Schema $schema, ObjectActionDefinition $definition): string {
 		$document   = $this->builder->lowerSteps(steps: (array)$definition->body, next: $definition->next);
@@ -173,7 +169,7 @@ class ObjectActionStepsFlow {
 		}
 
 		try {
-			$stored ??= $this->flows->insert($this->newFlow(identity: $identity, document: $document));
+			$stored ??= $this->flows->insert($identity->newFlow(document: $document));
 
 			return $this->publish(flow: $stored);
 		} catch (Throwable $e) {
@@ -266,42 +262,4 @@ class ObjectActionStepsFlow {
 			|| $this->registry->isTrigger(type: $type) === true
 			|| $this->registry->isEnd(type: $type) === true;
 	}//end bendsTheLine()
-
-	/**
-	 * A new, inert, system-held flow for a lowered document.
-	 *
-	 * @param StepsFlowIdentity                                                            $identity The flow name and the declaring schema.
-	 * @param array{nodes: list<array<string, mixed>>, edges: list<array<string, string>>} $document The lowered document.
-	 *
-	 * @return Flow The unsaved flow.
-	 */
-	private function newFlow(StepsFlowIdentity $identity, array $document): Flow {
-		$flow = new Flow();
-		$flow->setUuid((string)Uuid::v4());
-		$flow->setApp('openregister');
-		$flow->setName($identity->name);
-		$flow->setDescription('Inline steps of a declared action; run only through that action.');
-		$flow->setTriggerSchema($identity->schemaSlug);
-		$flow->setExecutionMode(Flow::MODE_SYNC);
-		$flow->setNodes($document['nodes']);
-		$flow->setEdges($document['edges']);
-
-		return $this->inert(flow: $flow);
-	}//end newFlow()
-
-	/**
-	 * Mark a new flow disabled and unowned, so only its action runs it, and stamp it.
-	 *
-	 * @param Flow $flow The unsaved flow.
-	 *
-	 * @return Flow The same flow.
-	 */
-	private function inert(Flow $flow): Flow {
-		$flow->setEnabled(false);
-		$flow->setOwner(null);
-		$flow->setCreated(new DateTime());
-		$flow->setUpdated(new DateTime());
-
-		return $flow;
-	}//end inert()
 }//end class

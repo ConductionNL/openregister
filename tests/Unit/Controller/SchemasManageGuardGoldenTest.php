@@ -35,6 +35,8 @@ use OCA\OpenRegister\Tests\Unit\Controller\Support\SchemasControllerFactory;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -42,9 +44,19 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @coversNothing
- */
+#[CoversClass(\OCA\OpenRegister\Controller\SchemasController::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SchemaPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SchemaSemantics::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SchemaServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SchemasControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterScopedSchemaResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterScopedSchemaResolvers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ReferenceFilterOperandGuard::class)]
 final class SchemasManageGuardGoldenTest extends TestCase {
 	/**
 	 * The request parameters.
@@ -85,7 +97,6 @@ final class SchemasManageGuardGoldenTest extends TestCase {
 		$container->method('get')->willThrowException(new RuntimeException('no session'));
 
 		return SchemasControllerFactory::create(
-			'openregister',
 			$request,
 			$this->createMock(IAppConfig::class),
 			$this->schemaMapper,

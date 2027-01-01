@@ -28,19 +28,21 @@ use DateTime;
 use Exception;
 use OCA\OpenRegister\Controller\Support\CalendarEventsControllerServices;
 use OCA\OpenRegister\Controller\Trait\ChecksObjectUpdateRight;
+use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectCalendarEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\CalendarEventKey;
-use OCA\OpenRegister\Service\CalendarPickerWindow;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CalendarEventKey;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CalendarPickerWindow;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\CalendarLinkServiceInterface;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\LinkTarget;
 
 /**
@@ -53,6 +55,14 @@ use OCA\OpenRegister\Service\LinkTarget;
  */
 class CalendarEventsController extends Controller {
 	use ChecksObjectUpdateRight;
+	use HandlesExceptionsTrait;
+
+	/**
+	 * Logger, read by HandlesExceptionsTrait to log the detail of a failure.
+	 *
+	 * @var LoggerInterface|null
+	 */
+	protected readonly ?LoggerInterface $logger;
 
 	/**
 	 * Calendar event service (legacy X-OR-* CalDAV custom properties).
@@ -78,9 +88,9 @@ class CalendarEventsController extends Controller {
 	/**
 	 * Answers the object update right
 	 *
-	 * @var PermissionHandlerInterface
+	 * @var ObjectAccessInterface
 	 */
-	private readonly PermissionHandlerInterface $permissions;
+	private readonly ObjectAccessInterface $permissions;
 
 	/**
 	 * Constructor.
@@ -100,6 +110,7 @@ class CalendarEventsController extends Controller {
 		$this->calendarEventService = $services->calendarEventService;
 		$this->calendarLinkService = $services->calendarLinkService;
 		$this->objectService = $services->objectService;
+		$this->logger = $services->logger;
 	}//end __construct()
 
 	/**
@@ -240,7 +251,7 @@ class CalendarEventsController extends Controller {
 		} catch (DoesNotExistException $e) {
 			return new JSONResponse(['error' => 'Object not found'], 404);
 		} catch (Exception $e) {
-			return new JSONResponse(['error' => $e->getMessage()], 500);
+			return $this->handleApiException(e: $e, context: 'Failed to list the calendar events of an object');
 		}
 	}//end listEvents()
 
@@ -448,7 +459,7 @@ class CalendarEventsController extends Controller {
 			$calendars = $this->calendarLinkService->getAvailableCalendars();
 			return new JSONResponse(['results' => $calendars, 'total' => count($calendars)]);
 		} catch (Exception $e) {
-			return new JSONResponse(['error' => $e->getMessage()], 500);
+			return $this->handleApiException(e: $e, context: 'Failed to list the calendars');
 		}
 	}//end listCalendars()
 
@@ -469,20 +480,34 @@ class CalendarEventsController extends Controller {
 	 */
 	public function listCalendarEvents(string $calendarUri): JSONResponse {
 		try {
-			$params = $this->request->getParams();
-			$limit = (int)($params['limit'] ?? 100);
-			$after = $this->pickerWindowStart(after: ($params['after'] ?? null));
-
 			$events = $this->calendarLinkService->getEventsForCalendar(
 				calendarUri: $calendarUri,
-				window: new CalendarPickerWindow(after: $after, limit: $limit)
+				window: $this->requestedWindow()
 			);
 
 			return new JSONResponse(['results' => $events, 'total' => count($events)]);
 		} catch (Exception $e) {
-			return new JSONResponse(['error' => $e->getMessage()], $this->listingFailureStatus(error: $e));
+			if ($this->isUnknownCalendar(error: $e) === true) {
+				return new JSONResponse(['error' => $e->getMessage()], 404);
+			}
+
+			return $this->handleApiException(e: $e, context: 'Failed to list the events of a calendar');
 		}//end try
 	}//end listCalendarEvents()
+
+	/**
+	 * The picker window the request asks for: from `after` (one week ago by default), at most `limit` events (100 by default).
+	 *
+	 * @return CalendarPickerWindow The window.
+	 */
+	private function requestedWindow(): CalendarPickerWindow {
+		$params = $this->request->getParams();
+
+		return new CalendarPickerWindow(
+			after: $this->pickerWindowStart(after: ($params['after'] ?? null)),
+			limit: (int)($params['limit'] ?? 100)
+		);
+	}//end requestedWindow()
 
 	/**
 	 * Where the event picker's window starts: the requested date, else one week ago.
@@ -521,19 +546,17 @@ class CalendarEventsController extends Controller {
 	}//end requestedWindowStart()
 
 	/**
-	 * The status of a failed event listing: 404 for the service's unknown-calendar refusal, else 500.
+	 * Whether a failed event listing is the service's unknown-calendar refusal (code 404).
 	 *
 	 * @param Exception $error The failure.
 	 *
-	 * @return int The HTTP status.
+	 * @return bool True for the 404-coded refusal.
+	 *
+	 * @spec openspec/changes/archive/2026-12-26-apphost-settings-plane/tasks.md
 	 */
-	private function listingFailureStatus(Exception $error): int {
-		if ($error->getCode() === 404) {
-			return 404;
-		}
-
-		return 500;
-	}//end listingFailureStatus()
+	private function isUnknownCalendar(Exception $error): bool {
+		return $error->getCode() === 404;
+	}//end isUnknownCalendar()
 
 	/**
 	 * Validate that the object exists.

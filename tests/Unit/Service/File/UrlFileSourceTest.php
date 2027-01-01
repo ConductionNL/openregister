@@ -12,7 +12,7 @@
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/files-create-from-url/specs
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -24,15 +24,20 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use DateTime;
 use DateTimeZone;
+use OCA\OpenRegister\Kernel\Contracts\UploadCeilingInterface;
 use OCA\OpenRegister\Service\File\FetchedFile;
 use OCA\OpenRegister\Service\File\FileValidationHandler;
 use OCA\OpenRegister\Service\File\UrlFetchRefused;
 use OCA\OpenRegister\Service\File\UrlFileFetcher;
+use OCA\OpenRegister\Service\File\UrlFileIntake;
+use OCA\OpenRegister\Service\File\UrlFileProvenance;
 use OCA\OpenRegister\Service\File\UrlFileSource;
 use OCA\OpenRegister\Service\File\UrlStreamOpener;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\FilesMetadata\IFilesMetadataManager;
 use OCP\FilesMetadata\Model\IFilesMetadata;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,19 +45,20 @@ use Psr\Log\LoggerInterface;
 /**
  * The opener (HTTP), the metadata manager, the clock and the logger are stubs;
  * the fetcher, the address guard and the upload checks are the real ones.
- *
- * @covers \OCA\OpenRegister\Service\File\UrlFileSource
- * @covers \OCA\OpenRegister\Service\File\FetchedFile
- * @uses   \OCA\OpenRegister\Service\File\UrlFileFetcher
- * @uses   \OCA\OpenRegister\Service\File\UrlFetchRefused
- * @uses   \OCA\OpenRegister\Service\File\FileValidationHandler
- * @uses   \OCA\OpenRegister\Service\File\ExecutableContentDetector
- * @uses   \OCA\OpenRegister\Service\File\DangerousExtensionLists
- * @uses   \OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesService
- * @uses   \OCA\OpenRegister\Service\SecurityService
- * @uses   \OCA\OpenRegister\Service\Security\SafeFetchUrl
- * @uses   \OCA\OpenRegister\Service\Security\OutboundAddressGuard
  */
+#[CoversClass(\OCA\OpenRegister\Service\File\UrlFileSource::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\FetchedFile::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\UrlFileFetcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\UrlFetchRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileValidationHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ExecutableContentDetector::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SecurityService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Security\SafeFetchUrl::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Security\OutboundAddressGuard::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\UrlFileIntake::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\UrlFileProvenance::class)]
 class UrlFileSourceTest extends TestCase {
 
 	/**
@@ -81,10 +87,13 @@ class UrlFileSourceTest extends TestCase {
 	 */
 	private LoggerInterface&MockObject $logger;
 
+	private UploadCeilingInterface&MockObject $ceiling;
+
 	protected function setUp(): void {
 		$this->opener = $this->createMock(UrlStreamOpener::class);
 		$this->metadataManager = $this->createMock(IFilesMetadataManager::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->ceiling = $this->createMock(UploadCeilingInterface::class);
 	}
 
 	private function source(): UrlFileSource {
@@ -92,10 +101,12 @@ class UrlFileSourceTest extends TestCase {
 		$clock->method('getDateTime')->willReturn(new DateTime('2026-10-05T09:30:00', new DateTimeZone('UTC')));
 
 		return new UrlFileSource(
-			new UrlFileFetcher($this->opener),
-			new FileValidationHandler($this->createMock(LoggerInterface::class)),
-			$this->metadataManager,
-			$clock,
+			new UrlFileIntake(
+				new UrlFileFetcher($this->opener),
+				new FileValidationHandler($this->createMock(LoggerInterface::class), new \OCA\OpenRegister\Service\File\ExecutableContentDetector()),
+				$this->ceiling
+			),
+			new UrlFileProvenance($this->metadataManager, $clock),
 			$this->logger,
 		);
 	}
@@ -195,22 +206,15 @@ class UrlFileSourceTest extends TestCase {
 		$this->assertFalse($this->source()->remember(42, new FetchedFile('b', self::PUBLIC_URL, 'now', 'abc')));
 	}
 
-	public function testTheCeilingIsTheLowerPhpUploadLimit(): void {
-		$upload = ini_get('upload_max_filesize');
-		$post = ini_get('post_max_size');
-		$expected = UrlFileSource::DEFAULT_CEILING_BYTES;
-		$limits = array_filter(
-			array_map(
-				static fn (string $v): ?int => \OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesService::toBytes($v),
-				[(string)$upload, (string)$post]
-			),
-			static fn (?int $b): bool => $b !== null && $b > 0
-		);
-		if ($limits !== []) {
-			$expected = min($limits);
-		}
+	public function testTheCeilingIsTheReportedUploadLimit(): void {
+		$this->ceiling->method('uploadCeilingBytes')->willReturn(2097152);
 
-		$this->assertSame($expected, UrlFileSource::ceilingBytes());
-		$this->assertGreaterThan(0, UrlFileSource::ceilingBytes());
+		$this->assertSame(2097152, $this->source()->ceilingBytes());
+	}
+
+	public function testWithoutAReportedLimitTheCeilingIsTheDefault(): void {
+		$this->ceiling->method('uploadCeilingBytes')->willReturn(null);
+
+		$this->assertSame(UrlFileSource::DEFAULT_CEILING_BYTES, $this->source()->ceilingBytes());
 	}
 }

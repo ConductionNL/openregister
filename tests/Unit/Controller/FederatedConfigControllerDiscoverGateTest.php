@@ -28,7 +28,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\FederatedConfigController;
 use OCA\OpenRegister\Service\Config\FederatedConfigAccess;
@@ -38,16 +38,17 @@ use OCP\IConfig;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The install gate on the discover and fetch endpoints.
- *
- * @covers \OCA\OpenRegister\Controller\FederatedConfigController
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Controller\Support\FederatedConfigControllerServices
  */
+#[CoversClass(\OCA\OpenRegister\Controller\FederatedConfigController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FederatedConfigControllerServices::class)]
 class FederatedConfigControllerDiscoverGateTest extends TestCase {
 
 	/**

@@ -33,7 +33,7 @@ use Psr\Log\LoggerInterface;
  * administrator writes the exported configuration to a project, branch and
  * path, and the configuration records that GitLab file as its source.
  *
- * @spec openspec/changes/capability-rows-verified-b/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 class ConfigurationControllerGitLabPublishTest extends TestCase {
 
@@ -188,6 +188,16 @@ class ConfigurationControllerGitLabPublishTest extends TestCase {
 
 		$this->assertSame(403, $response->getStatus());
 		$this->assertSame(['error' => 'Only administrators may publish configurations to GitLab'], $response->getData());
+	}
+
+	public function testAnUnknownConfigurationIsA404NotAServerError(): void {
+		$this->mapper->method('find')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('Did expect one result but found none'));
+		$this->gitlab->expects($this->never())->method('publishFile');
+		$this->logger->expects($this->never())->method('error');
+
+		$response = $this->controller()->publishToGitLab(999999999);
+
+		$this->assertSame([404, ['error' => 'Configuration not found']], [$response->getStatus(), $response->getData()]);
 	}
 
 	public function testOnlyALocalConfigurationIsPublished(): void {

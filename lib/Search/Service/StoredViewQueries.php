@@ -51,6 +51,7 @@ final class StoredViewQueries implements StoredViewQueriesInterface {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function queryOf(int|string $viewId, bool $guarded): ?array {
 		return $this->viewMapper->find($viewId, _rbac: $guarded, _multitenancy: $guarded)->getQuery();
 	}//end queryOf()
@@ -63,8 +64,9 @@ final class StoredViewQueries implements StoredViewQueriesInterface {
 	 *
 	 * @return array<string, mixed>|null The stored query.
 	 *
-	 * @spec openspec/changes/search-file-text-and-vector-facade
+	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function usableQueryOf(int|string $viewId, string $owner): ?array {
 		return $this->views->find(id: $viewId, owner: $owner)->getQuery();
 	}//end usableQueryOf()

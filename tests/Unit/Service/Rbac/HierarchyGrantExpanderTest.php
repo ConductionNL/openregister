@@ -43,7 +43,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Rbac;
+namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Rbac\HierarchyLevel;
@@ -134,11 +134,8 @@ class HierarchyGrantExpanderTest extends TestCase {
 	 * @return Schema The schema.
 	 */
 	private function schema(?array $hierarchy): Schema {
-		$schema = $this->getMockBuilder(Schema::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['getConfiguration'])
-			->getMock();
-		$schema->method('getConfiguration')->willReturn(
+		$schema = new Schema();
+		$schema->setConfiguration(
 			$hierarchy === null ? [] : [HierarchyGrantExpander::ANNOTATION => $hierarchy]
 		);
 
@@ -407,7 +404,7 @@ class HierarchyGrantExpanderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testANonInheritableGrantStopsAtItsOwnObject(): void {
 		$expander = new HierarchyGrantExpander(
@@ -442,7 +439,7 @@ class HierarchyGrantExpanderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testALocalGrantDoesNotStopTheOthers(): void {
 		$expander = new HierarchyGrantExpander(
@@ -475,7 +472,7 @@ class HierarchyGrantExpanderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testALocalGrantOnAChildIsNotReopenedByItsAncestor(): void {
 		$expander = new HierarchyGrantExpander(
@@ -509,7 +506,7 @@ class HierarchyGrantExpanderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testNoSeedsMeansEveryGrantTravels(): void {
 		$expander = new HierarchyGrantExpander(

@@ -17,17 +17,20 @@ Negotiates the language of API responses from a `?_lang=`/`?language=` query par
 - WHEN the middleware resolves
 - THEN `LanguageService::getPreferredLanguage()` MUST return `"fr"`
 - AND `LanguageService::getRequestedLanguageSource()` MUST return `"query"`
+- @e2e exclude a request parameter of the REST API with no screen; asserted by LanguageMiddlewareTest::testQueryParameterOverridesAcceptLanguage and newman openregister-i18n-api-language-negotiation '?_lang=en wins over Accept-Language: nl'
 
 #### Scenario: `?language=` alias works identically
 - GIVEN a request `GET /api/objects/r/s/uuid?language=fr`
 - WHEN the middleware resolves
 - THEN `LanguageService::getPreferredLanguage()` MUST return `"fr"`
 - AND `LanguageService::getRequestedLanguageSource()` MUST return `"query"`
+- @e2e exclude a request parameter of the REST API with no screen; asserted by LanguageMiddlewareTest::testLanguageAliasResolvesIdenticallyToCanonical and newman openregister-i18n-api-language-negotiation '?language=en alias works'
 
 #### Scenario: `?_lang=` wins over `?language=` on conflict
 - GIVEN a request `GET /api/objects/r/s/uuid?_lang=en&language=fr`
 - WHEN the middleware resolves
 - THEN `LanguageService::getPreferredLanguage()` MUST return `"en"` (canonical wins)
+- @e2e exclude a request parameter of the REST API with no screen; asserted by LanguageMiddlewareTest::testCanonicalWinsOverAliasOnConflict
 
 ### Requirement: Resolution precedence MUST be query → header → register-default → 'nl'
 
@@ -45,6 +48,7 @@ When multiple sources of language are available, the middleware MUST resolve in 
 - WHEN the middleware resolves
 - THEN `LanguageService::getPreferredLanguage()` MUST return `"nl"` (register default)
 - AND `LanguageService::getRequestedLanguageSource()` MUST return `"default"`
+- @e2e exclude request language negotiation of the REST API with no screen; asserted by LanguageMiddlewareTest::testDefaultFallbackWhenNothingSet
 
 #### Scenario: Hardcoded `nl` fallback when register has no languages
 - GIVEN a request with no language hints
@@ -52,6 +56,7 @@ When multiple sources of language are available, the middleware MUST resolve in 
 - WHEN the middleware resolves
 - THEN `LanguageService::getPreferredLanguage()` MUST return `"nl"`
 - AND `LanguageService::getRequestedLanguageSource()` MUST return `"default"`
+- @e2e exclude request language negotiation of the REST API with no screen; asserted by LanguageServiceGoldenTest::testDefaultsAndSetters (nl, source default) and LanguageServiceGoldenTest::testEmptyRegisterLanguagesReturnPreferredWithoutFallback
 
 ### Requirement: Invalid BCP-47 tags on query parameters MUST fall through, not 400
 
@@ -64,6 +69,7 @@ If `?_lang=` or `?language=` is set but does NOT match the BCP-47 syntax (basic 
 - THEN a `LoggerInterface::warning()` MUST be emitted: `Invalid ?_lang value 'GARBAGE_TAG' — falling through`
 - AND `LanguageService::getPreferredLanguage()` MUST return `"en"` (Accept-Language)
 - AND the request MUST NOT 400
+- @e2e exclude a request parameter of the REST API with no screen; asserted by LanguageMiddlewareTest::testInvalidQueryFallsThroughToHeader and newman openregister-i18n-api-language-negotiation '?_lang=zz-NEVER falls through, no 400'
 
 ### Requirement: The write-side `X-Translation-Target-Language` header MUST be honoured on POST/PUT/PATCH
 
@@ -76,12 +82,14 @@ When a write request (POST / PUT / PATCH) carries `X-Translation-Target-Language
 - WHEN OR persists the change
 - THEN the stored object MUST have `title.en = "Welcome"`
 - AND `title.nl` (the register default) MUST be unchanged
+- @e2e exclude a write header of the REST API with no screen (the object editor sends no such header); asserted by TranslationHandlerTargetLanguageTest::testScalarBodyAndHeaderWrapsUnderTarget and newman openregister-i18n-api-language-negotiation 'PATCH scalar body + X-Translation-Target-Language: de'
 
 #### Scenario: Target-language header on GET is silently ignored
 - GIVEN a GET request with `X-Translation-Target-Language: en`
 - WHEN OR resolves
 - THEN the header MUST be silently ignored (no warning, no error)
 - AND `LanguageService::getTargetLanguage()` MUST return null
+- @e2e exclude a write header of the REST API with no screen; asserted by LanguageMiddlewareTest::testTargetLanguageHeaderIgnoredOnGet
 
 ### Requirement: Conflict between full language-object body + target-language header MUST 400
 
@@ -93,6 +101,7 @@ If a write request body sends a full language-keyed object for a translatable pr
 - WHEN OR receives the request
 - THEN OR MUST return status `400 Bad Request`
 - AND the response body MUST include `error.code: "TRANSLATION_TARGET_CONFLICT"`, `error.property: "title"`, `error.targetLanguage: "en"`
+- @e2e exclude a write header of the REST API with no screen; asserted by TranslationHandlerTargetLanguageTest::testFullLanguageBodyAndHeaderThrowsConflict, TranslationHandlerTargetLanguageTest::testConflictExceptionCarriesPropertyAndTarget and newman openregister-i18n-api-language-negotiation 'Conflict: language-keyed body + header -> 400'
 
 ### Requirement: Legacy scalar-body without header MUST preserve current behaviour
 
@@ -104,6 +113,15 @@ When a write request sends a scalar body for a translatable property AND no `X-T
 - AND the register's `defaultLanguage = "nl"`
 - WHEN OR persists the change
 - THEN the stored object MUST have `title.nl = "Welcome"` (existing behaviour)
+- AND the other languages already stored for `title` MUST stay as they are
+- @e2e exclude a write contract of the REST API with no screen; asserted by TranslationHandlerTargetLanguageTest::testScalarBodyWithoutHeaderWrapsUnderRegisterDefault and TranslationHandlerTargetLanguageTest::testWithoutAHeaderAChangedScalarKeepsTheOtherLanguages
+
+#### Scenario: A value read and written back unchanged keeps every language
+- GIVEN an object whose `name` is stored as `{"nl": "Ontvangen", "en": "Received"}`
+- AND a client that read it (as `"Received"` for an English reader, `"Ontvangen"` for a Dutch one) and writes it back with only `colour` changed, without the header
+- WHEN OR persists the change
+- THEN `name` MUST still be `{"nl": "Ontvangen", "en": "Received"}`: the string the reader was shown is no new value for the default language
+- @e2e exclude a write contract of the REST API with no screen of its own; asserted by TranslationHandlerTargetLanguageTest::testARenderedValueWrittenBackKeepsEveryLanguage and TranslationHandlerTargetLanguageTest::testAnEnglishReadersValueWrittenBackDoesNotOverwriteTheDefault
 
 ### Requirement: Both query parameter and header MAY appear on a single request
 
@@ -122,6 +140,7 @@ These two surfaces are distinct contracts and MUST NOT influence each other.
 - THEN the stored object MUST have `title.de = "Willkommen"` (header governs body)
 - AND the response body MUST be rendered in English (query governs response)
 - AND the response MUST include header `Content-Language: en`
+- @e2e exclude a request parameter plus write header of the REST API with no screen; asserted by LanguageMiddlewareTest::testTargetLanguageHeaderStashedOnPatch with LanguageMiddlewareTest::testQueryParameterOverridesAcceptLanguage, and newman openregister-i18n-api-language-negotiation 'PATCH ... X-Translation-Target-Language: de' then 'GET ?_lang=de returns Willkommen'
 
 ### Requirement: Bulk listings MUST honour the same precedence
 
@@ -132,4 +151,5 @@ These two surfaces are distinct contracts and MUST NOT influence each other.
 - WHEN `GET /api/objects/r/s?_lang=fr` is called
 - THEN every object's `title` in the response MUST be rendered in French (or fall through to the fallback chain per object)
 - AND the response MUST include header `Content-Language: fr`
+- @e2e exclude a request parameter of the REST API list endpoint with no screen; asserted by LanguageMiddlewareBehaviourTest::testResponseCarriesLanguageFallbackAndSourceHeaders (Content-Language) and LanguageQueryResolutionTest::testAQueryLanguageTheRegisterOffersIsUsed; gap: no test reads a list of several objects in one language
 

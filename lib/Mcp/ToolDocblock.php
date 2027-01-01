@@ -84,7 +84,8 @@ final class ToolDocblock {
 		$params = [];
 
 		foreach ($docLines as $line) {
-			if (preg_match('/^@param\s+\S+\s+\$(\w+)(?:\s+(.*))?$/', $line, $matches) === 1) {
+			// The type may hold spaces (`array<string, mixed>`, `array{a: int}`): it runs up to the first ` $name`.
+			if (preg_match('/^@param\s+[^\s$][^$]*?\s+\$(\w+)(?:\s+(.*))?$/', $line, $matches) === 1) {
 				$params[$matches[1]] = trim($matches[2] ?? '');
 			}
 		}

@@ -53,6 +53,9 @@ class FlowStepReportTest extends TestCase {
 		$this->assertSame([], $report->take());
 	}
 
+	/**
+	 * @spec openspec/specs/flow-step-log-lines/spec.md#scenario-the-cap-is-stated-not-silent
+	 */
 	public function testAStepKeepsAtMostTheCapAndSaysHowManyWereLeftOut(): void {
 		$report = new FlowStepReport();
 		for ($i = 0; $i < (FlowStepReport::MAX_LINES + 3); $i++) {

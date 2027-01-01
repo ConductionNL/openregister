@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md
+ * @spec openspec/specs/data-quality-scoring/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCP\AppFramework\Db\Entity;
  *
  * @psalm-suppress PropertyNotSetInConstructor $id is set by Nextcloud's Entity base class
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md
+ * @spec openspec/specs/data-quality-scoring/spec.md
  */
 class QualityAuditFailure extends Entity implements JsonSerializable {
 
@@ -77,10 +77,26 @@ class QualityAuditFailure extends Entity implements JsonSerializable {
 	 *
 	 * @return array{record: string|null, rules: array<int, string>} The failure.
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'record' => $this->record,
 			'rules' => ($this->rules ?? []),
 		];
 	}//end jsonSerialize()
+
+	/**
+	 * A new entity of this class hydrated from one database row, reached through an instance.
+	 *
+	 * Same as Nextcloud's Entity::fromRow(), for callers that should not reach the class statically.
+	 *
+	 * @param array<string, mixed> $row The row, keyed by column.
+	 *
+	 * @return static A new entity holding the row.
+	 *
+	 * @spec openspec/specs/data-quality-scoring/spec.md
+	 */
+	public function withRow(array $row): static {
+		return static::fromRow(row: $row);
+	}//end withRow()
 }//end class

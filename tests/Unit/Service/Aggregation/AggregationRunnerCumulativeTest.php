@@ -37,8 +37,9 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Aggregation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
+use OCA\OpenRegister\Search\Service\Aggregation\AggregationSlot;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
@@ -50,8 +51,13 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationCache;
+use OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
+use OCA\OpenRegister\Service\Aggregation\AggregationAccess;
+use OCA\OpenRegister\Service\Aggregation\AggregationCaller;
+use OCA\OpenRegister\Service\Aggregation\AggregationPresentation;
+use OCA\OpenRegister\Service\Aggregation\AggregationSources;
 use OCA\OpenRegister\Service\LanguageService;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
@@ -106,8 +112,8 @@ class AggregationRunnerCumulativeTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn(null);
 		$this->organisationService->method('getActiveOrganisation')->willReturn(null);
 		$this->permissionHandler->method('hasPermission')->willReturn(true);
-		$this->cache->method('getAdhoc')->willReturn(null);
-		$this->cache->method('setAdhoc');
+		$this->cache->method('get')->willReturn(null);
+		$this->cache->method('set');
 		$this->magicMapper->method('getTableNameForRegisterSchema')->willReturn('register_1_schema_calllogs');
 
 	}//end setUp()
@@ -120,15 +126,17 @@ class AggregationRunnerCumulativeTest extends TestCase {
 		$this->expectException(\InvalidArgumentException::class);
 		$this->expectExceptionMessage('cumulative MUST only be combined with a dateBucket');
 
-		AggregationQuery::create(metric: 'count', cumulative: true);
+		AggregationQuery::create(metric: 'count', layout: new AggregationLayout(cumulative: true));
 
 	}//end testCumulativeRequiresDateBucket()
 
 	public function testCumulativeWithDateBucketIsAccepted(): void {
 		$query = AggregationQuery::create(
 			metric: 'count',
-			dateBucket: ['field' => 'created', 'start' => '2026-05-01T00:00:00Z', 'end' => '2026-05-22T00:00:00Z', 'gap' => 'day'],
-			cumulative: true
+			layout: new AggregationLayout(
+				dateBucket: ['field' => 'created', 'start' => '2026-05-01T00:00:00Z', 'end' => '2026-05-22T00:00:00Z', 'gap' => 'day'],
+				cumulative: true
+			)
 		);
 
 		$this->assertTrue($query->isCumulative());
@@ -249,6 +257,9 @@ class AggregationRunnerCumulativeTest extends TestCase {
 	// PHP fallback (unrecognised engine).
 	// -----------------------------------------------------------------------
 
+	/**
+	 * @spec openspec/specs/aggregation-api/spec.md#scenario-running-total-over-months
+	 */
 	public function testPhpFallbackComputesRunningTotal(): void {
 		$this->wirePlatform(platform: $this->createMock(AbstractPlatform::class));
 		$this->db->expects($this->never())->method('prepare');
@@ -356,16 +367,24 @@ class AggregationRunnerCumulativeTest extends TestCase {
 		$mysqlDb->method('prepare')->willReturn($stmt);
 
 		$mysqlRunner = new AggregationRunner(
-			catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->magicMapper),
-			placeholders: $this->placeholderResolver,
-			db: $mysqlDb,
+			sources: new AggregationSources(
+				catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->magicMapper),
+				db: $mysqlDb
+			),
 			cache: $this->cache,
-			permissionHandler: $this->permissionHandler,
-			userSession: $this->userSession,
-			organisationService: $this->organisationService,
-			organizationHandler: $this->orgHandlerScopedTo('__no_active_org__'),
-			translationHandler: $this->createMock(TranslationHandler::class),
-			languageService: $this->createMock(LanguageService::class),
+			access: new AggregationAccess(
+				permissionHandler: $this->permissionHandler,
+				organizationHandler: $this->orgHandlerScopedTo('__no_active_org__')
+			),
+			caller: new AggregationCaller(
+				userSession: $this->userSession,
+				organisationService: $this->organisationService,
+				placeholders: $this->placeholderResolver
+			),
+			presentation: new AggregationPresentation(
+				translationHandler: $this->createMock(TranslationHandler::class),
+				languageService: $this->createMock(LanguageService::class)
+			)
 		);
 		$mysqlResult = $mysqlRunner->runAdhoc(
 			register: $this->makeRegister(),
@@ -397,9 +416,9 @@ class AggregationRunnerCumulativeTest extends TestCase {
 
 	public function testCacheKeyDiffersBetweenCumulativeAndPlainRequests(): void {
 		$captured = [];
-		$this->cache->method('getAdhoc')->willReturnCallback(
-			function (string $registerSlug, string $schemaSlug, AggregationQuery $q) use (&$captured) {
-				$captured[] = $q->toArray();
+		$this->cache->method('get')->willReturnCallback(
+			function (AggregationSlot $slot) use (&$captured) {
+				$captured[] = [$slot->name, $slot->filter];
 				return null;
 			}
 		);
@@ -439,13 +458,15 @@ class AggregationRunnerCumulativeTest extends TestCase {
 	private function dayBucketQuery(bool $cumulative = false): AggregationQuery {
 		return AggregationQuery::create(
 			metric: 'count',
-			dateBucket: [
+			layout: new AggregationLayout(
+				dateBucket: [
 				'field' => 'created',
 				'start' => '2026-05-01T00:00:00Z',
 				'end' => '2026-05-22T00:00:00Z',
 				'gap' => 'day',
 			],
-			cumulative: $cumulative
+				cumulative: $cumulative
+			)
 		);
 
 	}//end dayBucketQuery()
@@ -512,16 +533,24 @@ class AggregationRunnerCumulativeTest extends TestCase {
 
 	private function makeRunner(): AggregationRunner {
 		return new AggregationRunner(
-			catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->magicMapper),
-			placeholders: $this->placeholderResolver,
-			db: $this->db,
+			sources: new AggregationSources(
+				catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->magicMapper),
+				db: $this->db
+			),
 			cache: $this->cache,
-			permissionHandler: $this->permissionHandler,
-			userSession: $this->userSession,
-			organisationService: $this->organisationService,
-			organizationHandler: $this->orgHandlerScopedTo('__no_active_org__'),
-			translationHandler: $this->createMock(TranslationHandler::class),
-			languageService: $this->createMock(LanguageService::class),
+			access: new AggregationAccess(
+				permissionHandler: $this->permissionHandler,
+				organizationHandler: $this->orgHandlerScopedTo('__no_active_org__')
+			),
+			caller: new AggregationCaller(
+				userSession: $this->userSession,
+				organisationService: $this->organisationService,
+				placeholders: $this->placeholderResolver
+			),
+			presentation: new AggregationPresentation(
+				translationHandler: $this->createMock(TranslationHandler::class),
+				languageService: $this->createMock(LanguageService::class)
+			)
 		);
 
 	}//end makeRunner()

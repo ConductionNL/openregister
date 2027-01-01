@@ -5,10 +5,12 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Service\Aggregation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationAnnotationValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -18,19 +20,20 @@ use PHPUnit\Framework\TestCase;
  * full error list (codes, messages and order) is compared with
  * fixtures/aggregation-annotation-golden.json. Set UPDATE_GOLDEN=1 to rewrite
  * the fixture.
- *
- * @covers \OCA\OpenRegister\Search\Service\Aggregation\AggregationAnnotationValidator
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationJoinAnnotationValidator
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationMetricsAnnotationValidator
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\MetricEntrySite
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\MetricsDeclaration
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationSpecEntry
- * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape
- * @uses \OCA\OpenRegister\Search\Service\Aggregation\CrossSchemaAggregationValidator
- * @uses \OCA\OpenRegister\Search\Service\Aggregation\GroupByMember
- * @uses \OCA\OpenRegister\Search\Service\Aggregation\JoinClause
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationJoinAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationMetricsAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\MetricEntrySite::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\MetricsDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationSpecEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\CrossSchemaAggregationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\GroupByMember::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\JoinClause::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\CrossSchemaTarget::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class AggregationAnnotationValidatorGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/aggregation-annotation-golden.json';
 

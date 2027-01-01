@@ -26,11 +26,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetExternalTask;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetExternalTask
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetExternalTask::class)]
 class ExampleSetExternalTaskGoldenTest extends TestCase {
 	/**
 	 * Task rows and their exact refusal.
@@ -63,9 +63,8 @@ class ExampleSetExternalTaskGoldenTest extends TestCase {
 	 * @param string               $expected The refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testRefusal(array $data, string $expected): void {
 		$this->assertSame($expected, ExampleSetExternalTask::refusal($data));
 	}//end testRefusal()

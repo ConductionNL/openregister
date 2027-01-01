@@ -65,19 +65,19 @@
     "bad-trigger-type": [
         {
             "code": "notification-bad-trigger",
-            "message": "Notification \"r\" trigger.type must be one of [created, updated, transition, scheduled, threshold, calculatedChange], or the trigger must name an app-defined event as a namespaced string (e.g. \"booking.confirmed\")."
+            "message": "Notification \"r\" trigger.type must be one of [created, updated, deleted, transition, scheduled, threshold, calculatedChange, noteAdded], or the trigger must name an app-defined event as a namespaced string (e.g. \"booking.confirmed\")."
         }
     ],
     "no-trigger": [
         {
             "code": "notification-bad-trigger",
-            "message": "Notification \"r\" trigger.type must be one of [created, updated, transition, scheduled, threshold, calculatedChange], or the trigger must name an app-defined event as a namespaced string (e.g. \"booking.confirmed\")."
+            "message": "Notification \"r\" trigger.type must be one of [created, updated, deleted, transition, scheduled, threshold, calculatedChange, noteAdded], or the trigger must name an app-defined event as a namespaced string (e.g. \"booking.confirmed\")."
         }
     ],
     "trigger-int": [
         {
             "code": "notification-bad-trigger",
-            "message": "Notification \"r\" trigger.type must be one of [created, updated, transition, scheduled, threshold, calculatedChange], or the trigger must name an app-defined event as a namespaced string (e.g. \"booking.confirmed\")."
+            "message": "Notification \"r\" trigger.type must be one of [created, updated, deleted, transition, scheduled, threshold, calculatedChange, noteAdded], or the trigger must name an app-defined event as a namespaced string (e.g. \"booking.confirmed\")."
         }
     ],
     "scheduled-no-interval": [
@@ -220,11 +220,11 @@
     "channels-bad": [
         {
             "code": "notification-bad-channel",
-            "message": "Notification \"r\" channel \"fax\" is not in [nc-notification, email, activity, webhook, talk, web-push]."
+            "message": "Notification \"r\" channel \"fax\" is not in [nc-notification, email, activity, webhook, talk, web-push, sms]."
         },
         {
             "code": "notification-bad-channel",
-            "message": "Notification \"r\" channel \"7\" is not in [nc-notification, email, activity, webhook, talk, web-push]."
+            "message": "Notification \"r\" channel \"7\" is not in [nc-notification, email, activity, webhook, talk, web-push, sms]."
         }
     ],
     "webhook-missing": [
@@ -262,21 +262,21 @@
     "opt-in-string": [
         {
             "code": "notification-bad-opt-in-channel",
-            "message": "Notification \"r\" opt-in channel \"NULL\" is not in [nc-notification, email, activity, web-push]."
+            "message": "Notification \"r\" opt-in channel \"NULL\" is not in [nc-notification, email, activity, web-push, sms]."
         }
     ],
     "opt-in-mixed": [
         {
             "code": "notification-bad-opt-in-channel",
-            "message": "Notification \"r\" opt-in channel \"webhook\" is not in [nc-notification, email, activity, web-push]."
+            "message": "Notification \"r\" opt-in channel \"webhook\" is not in [nc-notification, email, activity, web-push, sms]."
         },
         {
             "code": "notification-bad-opt-in-channel",
-            "message": "Notification \"r\" opt-in channel \"integer\" is not in [nc-notification, email, activity, web-push]."
+            "message": "Notification \"r\" opt-in channel \"integer\" is not in [nc-notification, email, activity, web-push, sms]."
         },
         {
             "code": "notification-bad-opt-in-channel",
-            "message": "Notification \"r\" opt-in channel \"NULL\" is not in [nc-notification, email, activity, web-push]."
+            "message": "Notification \"r\" opt-in channel \"NULL\" is not in [nc-notification, email, activity, web-push, sms]."
         }
     ],
     "opt-in-ok": [],
@@ -598,11 +598,11 @@
     "recipient-bad-kind": [
         {
             "code": "notification-bad-recipient-kind",
-            "message": "Notification \"r\" recipient[0] kind \"robots\" not in [users, field, groups, role, relation, object-acl, expression, watchers, parties, email]."
+            "message": "Notification \"r\" recipient[0] kind \"robots\" not in [users, field, groups, role, relation, object-acl, expression, watchers, parties, email, referrers]."
         },
         {
             "code": "notification-bad-recipient-kind",
-            "message": "Notification \"r\" recipient[1] kind \"\" not in [users, field, groups, role, relation, object-acl, expression, watchers, parties, email]."
+            "message": "Notification \"r\" recipient[1] kind \"\" not in [users, field, groups, role, relation, object-acl, expression, watchers, parties, email, referrers]."
         }
     ],
     "recipient-names-nobody": [
@@ -702,11 +702,11 @@
         },
         {
             "code": "notification-bad-channel",
-            "message": "Notification \"r\" channel \"fax\" is not in [nc-notification, email, activity, webhook, talk, web-push]."
+            "message": "Notification \"r\" channel \"fax\" is not in [nc-notification, email, activity, webhook, talk, web-push, sms]."
         },
         {
             "code": "notification-bad-opt-in-channel",
-            "message": "Notification \"r\" opt-in channel \"fax\" is not in [nc-notification, email, activity, web-push]."
+            "message": "Notification \"r\" opt-in channel \"fax\" is not in [nc-notification, email, activity, web-push, sms]."
         },
         {
             "code": "notification-bad-message-category",
@@ -754,7 +754,7 @@
         },
         {
             "code": "notification-bad-recipient-kind",
-            "message": "Notification \"r\" recipient[0] kind \"robots\" not in [users, field, groups, role, relation, object-acl, expression, watchers, parties, email]."
+            "message": "Notification \"r\" recipient[0] kind \"robots\" not in [users, field, groups, role, relation, object-acl, expression, watchers, parties, email, referrers]."
         },
         {
             "code": "notification-recipient-role-missing",

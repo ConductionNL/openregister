@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Query;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -53,7 +52,6 @@ use Throwable;
  * @spec openspec/specs/zoeken-filteren/spec.md
  */
 final class RelatedRowExistsClause {
-	use MagicColumnNameTrait;
 
 	/**
 	 * PostgreSQL. Exercised against a live database.
@@ -142,16 +140,10 @@ final class RelatedRowExistsClause {
 	 * @throws InvalidArgumentException When the engine is unknown or no access predicate was given.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
-	 * @spec openspec/changes/query-referenced-schema-rows/specs/zoeken-filteren/spec.md
 	 */
 	public function render(RelatedRowFilter $filter, RelatedRowSubquery $subquery): array {
 		$inner = $subquery->inner;
-		if (trim($inner->accessPredicate) === '') {
-			throw new InvalidArgumentException(
-				'A related-row subquery needs the access predicate for the related schema. '
-				. 'Without it the existence of rows the caller may not read decides which objects they see.'
-			);
-		}
+		self::assertAccessPredicate(subquery: $subquery);
 
 		$clause     = $this->rowConditions(filter: $filter, subquery: $subquery);
 		$conditions = $this->filterConditions(filter: $filter, subquery: $subquery);
@@ -168,6 +160,70 @@ final class RelatedRowExistsClause {
 	}//end render()
 
 	/**
+	 * Refuse a subquery without the access predicate for the related schema.
+	 *
+	 * @param RelatedRowSubquery $subquery The subquery.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the predicate is empty: the existence of rows the caller may not read would decide which objects they see.
+	 */
+	private static function assertAccessPredicate(RelatedRowSubquery $subquery): void {
+		if (trim($subquery->inner->accessPredicate) === '') {
+			throw new InvalidArgumentException(
+				'A related-row subquery needs the access predicate for the related schema. '
+				. 'Without it the existence of rows the caller may not read decides which objects they see.'
+			);
+		}
+	}//end assertAccessPredicate()
+
+	/**
+	 * The conditions joining one related row to the outer row, without the block's own conditions.
+	 *
+	 * The join, the soft-delete exclusion and the related schema's access
+	 * predicate, exactly as the EXISTS clause carries them, for a query that
+	 * joins the related row instead of testing for it (a facet over a
+	 * referenced field groups by the related row's value).
+	 *
+	 * @param RelatedRowFilter   $filter   The filter naming the schema, the reference and its shape.
+	 * @param RelatedRowSubquery $subquery The related table, outer alias and access predicate.
+	 *
+	 * @return array{sql: string, parameters: array<string, mixed>} The ON condition and its parameters.
+	 *
+	 * @throws InvalidArgumentException When the access predicate is missing.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	public function joinOn(RelatedRowFilter $filter, RelatedRowSubquery $subquery): array {
+		if (trim($subquery->inner->accessPredicate) === '') {
+			throw new InvalidArgumentException(
+				'A related-row join needs the access predicate for the related schema. '
+				. 'Without it rows the caller may not read would be counted.'
+			);
+		}
+
+		$clause = $this->rowConditions(filter: $filter, subquery: $subquery);
+
+		return ['sql' => implode(' AND ', $clause['where']), 'parameters' => $clause['parameters']];
+	}//end joinOn()
+
+	/**
+	 * The SQL expression of a field of the related row.
+	 *
+	 * @param RelatedRowSubquery $subquery The related table and its alias.
+	 * @param string             $field    The field.
+	 *
+	 * @return string The expression.
+	 *
+	 * @throws InvalidArgumentException When the field is not a column name.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	public function innerFieldExpression(RelatedRowSubquery $subquery, string $field): string {
+		return $this->columnSql()->field(target: $subquery->target, field: $subquery->innerField(name: $field));
+	}//end innerFieldExpression()
+
+	/**
 	 * Every condition of the filter, in order, with their bindings.
 	 *
 	 * @param RelatedRowFilter   $filter   The parsed filter.
@@ -181,15 +237,8 @@ final class RelatedRowExistsClause {
 		$where      = [];
 		$parameters = [];
 		foreach ($filter->conditions as $index => $condition) {
-			$rendered = $this->condition(
-				target: $subquery->target,
-				bound: new RelatedRowBoundCondition(
-					left: $this->fieldExpression(target: $subquery->target, field: $subquery->innerField(name: $condition['field'])),
-					placeholder: $subquery->placeholderFor(index: $index),
-					operator: $condition['operator'],
-					value: $condition['value']
-				)
-			);
+			$placed   = ['placeholder' => $subquery->placeholderFor(index: $index)] + $condition;
+			$rendered = $this->condition(target: $subquery->target, bound: $this->boundCondition(subquery: $subquery, condition: $placed));
 
 			$where[]    = $rendered['where'];
 			$parameters = array_merge($parameters, $rendered['parameters']);
@@ -197,6 +246,24 @@ final class RelatedRowExistsClause {
 
 		return ['where' => $where, 'parameters' => $parameters];
 	}//end filterConditions()
+
+	/**
+	 * One filter condition bound to the related row's field and its placeholder.
+	 *
+	 * @param RelatedRowSubquery   $subquery  The subquery.
+	 * @param array<string, mixed> $condition The condition: field, operator, value and the placeholder its value binds to.
+	 *
+	 * @return RelatedRowBoundCondition
+	 */
+	private function boundCondition(RelatedRowSubquery $subquery, array $condition): RelatedRowBoundCondition {
+		return new RelatedRowBoundCondition(
+			left: $this->columnSql()->field(target: $subquery->target, field: $subquery->innerField(name: $condition['field'])),
+			placeholder: (string) $condition['placeholder'],
+			operator: $condition['operator'],
+			value: $condition['value'],
+			field: (string) $condition['field']
+		);
+	}//end boundCondition()
 
 	/**
 	 * The conditions every related row must meet before any filter condition: schema, join, not deleted, access.
@@ -220,7 +287,8 @@ final class RelatedRowExistsClause {
 			// A magic table IS one schema, so naming it there would imply the
 			// table holds more than one.
 			$parameters[$inner->parameterPrefix . '_schema'] = $filter->schema;
-			$where[] = sprintf('%s."schema" = :%s_schema', $innerAlias, $inner->parameterPrefix);
+			$schemaColumn = $this->columnSql()->quoted(name: 'schema', engine: $target->engine);
+			$where[]      = sprintf('%s.%s = :%s_schema', $innerAlias, $schemaColumn, $inner->parameterPrefix);
 		}
 
 		$where[] = $this->joinCondition(filter: $filter, subquery: $subquery);
@@ -228,11 +296,7 @@ final class RelatedRowExistsClause {
 		// Soft-deleted related rows are not rows. Without this a case keeps
 		// matching on a property somebody removed, which reads as the removal
 		// not having worked.
-		$where[] = sprintf(
-			'%s.%s IS NULL',
-			$innerAlias,
-			$this->metadataColumn(storage: $target->storage, name: 'deleted')
-		);
+		$where[] = sprintf('%s.%s IS NULL', $innerAlias, $this->columnSql()->metadataColumn(storage: $target->storage, name: 'deleted'));
 
 		$where[] = '(' . $inner->accessPredicate . ')';
 
@@ -418,6 +482,11 @@ final class RelatedRowExistsClause {
 	 * exists solely because the JSON operator erases the type and hands back
 	 * text. Equality, and a bound that is not a number, are plain too.
 	 *
+	 * A typed column that holds TEXT is the exception: a `string` property
+	 * stores its numbers as text (dossiq's `caseProperty.value`), and
+	 * `'80' >= '100'` is true there just as it was on the JSON path. Such a
+	 * column, named in the target's `textColumns`, takes the numeric guard.
+	 *
 	 * Only called once `comparison()` has checked the operator has SQL, so
 	 * `eq` and `ne` are exactly the operators that render as `=` and `!=`.
 	 *
@@ -427,7 +496,7 @@ final class RelatedRowExistsClause {
 	 * @return bool True when the comparison is plain.
 	 */
 	private function isPlainComparison(RelatedRowSqlTarget $target, RelatedRowBoundCondition $bound): bool {
-		return $target->storage === self::STORAGE_COLUMNS
+		return $target->ordersAsTyped(field: $bound->field) === true
 			|| in_array($bound->operator, ['eq', 'ne'], true) === true
 			|| is_scalar($bound->value) === false
 			|| preg_match('/' . self::NUMERIC_PATTERN . '/', (string)$bound->value) !== 1;
@@ -457,156 +526,106 @@ final class RelatedRowExistsClause {
 	}//end numericComparison()
 
 	/**
-	 * The expression for one property, in whichever storage holds it.
-	 *
-	 * @param RelatedRowSqlTarget $target The engine and storage shape.
-	 * @param RelatedRowField     $field  The row's alias and the property name.
-	 *
-	 * @return string The SQL expression.
-	 *
-	 * @throws InvalidArgumentException When the storage or engine is unknown.
-	 */
-	private function fieldExpression(RelatedRowSqlTarget $target, RelatedRowField $field): string {
-		if ($target->storage === self::STORAGE_COLUMNS) {
-			return sprintf('%s.%s', $field->alias, $this->quoteIdentifier(name: $this->sanitizeColumnName(name: $field->name)));
-		}
-
-		if ($target->storage === self::STORAGE_JSON) {
-			return $this->jsonField(engine: $target->engine, field: $field);
-		}
-
-		throw new InvalidArgumentException(
-			sprintf('No related-row SQL for storage \'%s\'.', $target->storage)
-		);
-	}//end fieldExpression()
-
-	/**
-	 * The name of one metadata column, which differs between the two storages.
-	 *
-	 * The objects table calls them `uuid` and `deleted`; a magic table prefixes
-	 * every metadata column with an underscore to keep them clear of the
-	 * schema's own properties, which is exactly why a schema may legitimately
-	 * have a property called `deleted` (one on this instance does).
-	 *
-	 * @param string $storage The storage shape.
-	 * @param string $name    The bare metadata name.
-	 *
-	 * @return string The column name.
-	 *
-	 * @throws InvalidArgumentException When the storage is unknown.
-	 */
-	private function metadataColumn(string $storage, string $name): string {
-		if ($storage === self::STORAGE_COLUMNS) {
-			return '_' . $name;
-		}
-
-		if ($storage === self::STORAGE_JSON) {
-			return $name;
-		}
-
-		throw new InvalidArgumentException(
-			sprintf('No related-row SQL for storage \'%s\'.', $storage)
-		);
-	}//end metadataColumn()
-
-	/**
 	 * How the related row joins the object.
 	 *
 	 * Inverse (`_related`): the related row's property holds the object's uuid.
 	 * Forward (`_referenced`): the object's property holds the related row's uuid.
+	 * Forward through a list (`_ref` on a list property): the object's property
+	 * holds a JSON list of uuids, and the related row's uuid is in it.
 	 *
 	 * @param RelatedRowFilter   $filter   The parsed filter.
 	 * @param RelatedRowSubquery $subquery The engine, the storage shape, and the aliases of the object row and the related row.
 	 *
 	 * @return string The join condition.
 	 *
-	 * @spec openspec/changes/query-referenced-schema-rows/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function joinCondition(RelatedRowFilter $filter, RelatedRowSubquery $subquery): string {
-		$target = $subquery->target;
-		$uuid   = $this->metadataColumn(storage: $target->storage, name: 'uuid');
-
 		if ($filter->direction === RelatedRowFilter::DIRECTION_FORWARD) {
-			return sprintf(
-				'%s.%s = %s',
-				$subquery->inner->alias,
-				$uuid,
-				$this->fieldExpression(target: $target, field: $subquery->outerField(name: $filter->foreignKey))
-			);
+			return $this->forwardJoin(filter: $filter, subquery: $subquery);
 		}
 
+		$target = $subquery->target;
 		return sprintf(
 			'%s = %s.%s',
-			$this->fieldExpression(target: $target, field: $subquery->innerField(name: $filter->foreignKey)),
+			$this->columnSql()->field(target: $target, field: $subquery->innerField(name: $filter->foreignKey)),
 			$target->outerAlias,
-			$uuid
+			$this->columnSql()->metadataColumn(storage: $target->storage, name: 'uuid')
 		);
 	}//end joinCondition()
 
 	/**
-	 * Quote a column name, refusing anything that is not one.
+	 * The join of a forward relation: the object's foreign key names the related row, as one value or through a list.
 	 *
-	 * A magic-table property becomes a bare identifier in the SQL, not a bound
-	 * parameter, because no engine accepts a placeholder where a column goes.
-	 * So the name is checked rather than escaped: the parser produced it, but
-	 * "the parser produced it" is the reasoning behind most injection, and the
-	 * check costs nothing.
+	 * @param RelatedRowFilter   $filter   The filter: its foreign key and whether it is a list.
+	 * @param RelatedRowSubquery $subquery The subquery.
 	 *
-	 * @param string $name The column name.
-	 *
-	 * @return string The quoted name.
-	 *
-	 * @throws InvalidArgumentException When the name is not a plain identifier.
+	 * @return string
 	 */
-	private function quoteIdentifier(string $name): string {
-		if (preg_match('/^[A-Za-z_][A-Za-z0-9_]*\z/', $name) !== 1) {
-			throw new InvalidArgumentException(
-				sprintf('\'%s\' is not a column name a related-row filter may reference.', $name)
-			);
+	private function forwardJoin(RelatedRowFilter $filter, RelatedRowSubquery $subquery): string {
+		$outer = $subquery->outerField(name: $filter->foreignKey);
+		if ($filter->throughList === true) {
+			return $this->listContains(subquery: $subquery, outerField: $outer);
 		}
 
-		return '"' . $name . '"';
-	}//end quoteIdentifier()
+		return sprintf('%s = %s', $this->innerUuid(subquery: $subquery), $this->columnSql()->field(target: $subquery->target, field: $outer));
+	}//end forwardJoin()
 
 	/**
-	 * A JSON field of the object column, in the engine's own spelling.
+	 * The related row's uuid column, with the related row's alias.
 	 *
-	 * 🔴 BOTH SPELLINGS RETURN TEXT, and that is deliberate rather than
-	 * incidental. Postgres `->` returns json and `->>` returns text; comparing
-	 * json to a bound string raises "operator does not exist: json = unknown"
-	 * on some casts and, worse, compares the QUOTED form on others, so `"7"`
-	 * never equals `7`. MariaDB's `JSON_EXTRACT` keeps the quotes for the same
-	 * reason, which is why it is wrapped in `JSON_UNQUOTE`.
+	 * @param RelatedRowSubquery $subquery The storage shape and the related row's alias.
 	 *
-	 * The field name is embedded rather than bound. It is a property name that
-	 * came through `RelatedRowFilterParser`, and it is quoted here as a SQL
-	 * string literal with the quotes doubled, because neither engine accepts a
-	 * placeholder inside a JSON path expression.
+	 * @return string The qualified uuid column.
 	 *
-	 * @param string          $engine The database engine.
-	 * @param RelatedRowField $field  The row's alias and the property name.
-	 *
-	 * @return string The SQL expression, yielding text.
-	 *
-	 * @throws InvalidArgumentException When the engine is unknown.
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	private function jsonField(string $engine, RelatedRowField $field): string {
-		$alias = $field->alias;
-		$safe  = str_replace("'", "''", $field->name);
+	private function innerUuid(RelatedRowSubquery $subquery): string {
+		return $subquery->inner->alias . '.' . $this->columnSql()->metadataColumn(storage: $subquery->target->storage, name: 'uuid');
+	}//end innerUuid()
 
+	/**
+	 * Whether the object's JSON list holds the related row's uuid, in the engine's own spelling.
+	 *
+	 * Postgres: jsonb containment of a one-element array, which matches a list
+	 * holding the uuid as one of its strings. MariaDB: `JSON_CONTAINS` with the
+	 * uuid quoted as a JSON string. A list in a magic-table column is read from
+	 * that JSON column; a list in the objects table from the `object` document.
+	 * A NULL or non-list value contains nothing, so its object does not match.
+	 *
+	 * @param RelatedRowSubquery $subquery   The engine, the storage shape and the related row's alias.
+	 * @param RelatedRowField    $outerField The object's list property.
+	 *
+	 * @return string The join condition.
+	 *
+	 * @throws InvalidArgumentException When the engine or storage is unknown.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function listContains(RelatedRowSubquery $subquery, RelatedRowField $outerField): string {
+		$engine    = $subquery->target->engine;
+		$innerUuid = $this->innerUuid(subquery: $subquery);
+		$list      = $this->columnSql()->list(target: $subquery->target, field: $outerField);
 		if ($engine === self::ENGINE_POSTGRES) {
-			return sprintf("%s.object ->> '%s'", $alias, $safe);
+			return sprintf('CAST(%s AS jsonb) @> jsonb_build_array(%s)', $list, $innerUuid);
 		}
 
 		if ($engine === self::ENGINE_MARIADB) {
-			// MariaDB reads a backslash as an escape inside a string literal.
-			return sprintf("JSON_UNQUOTE(JSON_EXTRACT(%s.object, '$.%s'))", $alias, str_replace('\\', '\\\\', $safe));
+			return sprintf('JSON_CONTAINS(%s, JSON_QUOTE(%s))', $list, $innerUuid);
 		}
 
-		throw new InvalidArgumentException(
-			sprintf('No related-row SQL for engine \'%s\'.', $engine)
-		);
-	}//end jsonField()
+		throw new InvalidArgumentException(sprintf('No related-row SQL for engine \'%s\'.', $engine));
+	}//end listContains()
+
+	/**
+	 * The builder of the column, metadata and JSON field expressions this clause compares and joins on.
+	 *
+	 * @return RelatedRowColumnSql The builder.
+	 */
+	private function columnSql(): RelatedRowColumnSql {
+		return new RelatedRowColumnSql();
+	}//end columnSql()
+
 
 	/**
 	 * Which engine the SQL must be written for.

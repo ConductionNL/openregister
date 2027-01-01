@@ -24,6 +24,8 @@ use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use stdClass;
@@ -31,9 +33,12 @@ use stdClass;
 /**
  * The changes since the caller read are the dated audit records after that
  * moment; anything that is not an audit record, or has no date, is left out.
- *
- * @covers \OCA\OpenRegister\Controller\Support\ConflictTrail
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ConflictTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\VersionMismatch::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class ConflictTrailTest extends TestCase {
 
 	/**
@@ -61,7 +66,7 @@ class ConflictTrailTest extends TestCase {
 		$changes = (new ConflictTrail(auditTrail: $trail, logger: $this->createMock(LoggerInterface::class)))
 			->interveningChanges(mismatch: self::mismatch(expected: '2026-05-01T10:00:00+00:00'));
 
-		$this->assertSame(expected: [$after], actual: $changes);
+		$this->assertSame([$after], $changes);
 	}//end testOnlyDatedAuditRecordsAfterTheReadAreIntervening()
 
 	/**
@@ -76,7 +81,7 @@ class ConflictTrailTest extends TestCase {
 		$changes = (new ConflictTrail(auditTrail: $trail, logger: $this->createMock(LoggerInterface::class)))
 			->interveningChanges(mismatch: self::mismatch(expected: 'not a date'));
 
-		$this->assertSame(expected: [], actual: $changes);
+		$this->assertSame([], $changes);
 	}//end testAnUnreadableVersionGivesNoChanges()
 
 	/**

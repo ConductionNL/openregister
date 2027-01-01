@@ -18,6 +18,7 @@ Links external XWiki pages to OpenRegister objects, routing all CRUD through an 
 - **WHEN** `IntegrationRegistry::listIds()` is called after app boot
 - **THEN** the result MUST include `xwiki`
 - **AND** the provider MUST return `storage='external'` and `getOpenConnectorSource()='xwiki'`
+- @e2e exclude a registry listing with no screen of its own; asserted by phpunit:Service\Integration\Providers\XwikiProviderTest::testTheRegistryListsTheXwikiProviderAsExternalViaItsOpenConnectorSource
 
 ### Requirement: External Routing via OpenConnector
 
@@ -104,6 +105,7 @@ The provider SHALL set `requiresPermission() === null`; XWiki's own ACLs govern 
 - **WHEN** the user opens the XWiki tab
 - **THEN** OR MUST NOT block the call at the NC layer
 - **AND** the XWiki backend MUST return its native `403` which the provider surfaces verbatim
+- @e2e exclude a provider contract with no screen of its own; asserted by phpunit:Service\Integration\Providers\XwikiProviderTest::testListSurfacesXwikisRefusalInsteadOfTheCachedRow and phpunit:Service\Integration\Providers\XwikiProviderTest::testListKeepsTheCachedRowWhenXwikiAnswersWithAnOutage
 
 ### Requirement: Object-Independent Free-Text Page Search
 
@@ -135,7 +137,7 @@ SHALL never raise a fatal. The service method SHALL return
   an authenticated user
 - **THEN** the response is `200 { results, total, limit: 10, offset: 0 }` with
   normalised page rows matching the query
-- @e2e exclude Backend API endpoint resolved through OpenConnector; verified by PHPUnit + Newman, not a browser flow.
+- @e2e exclude an HTTP contract of the search endpoint, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\XwikiLinkServiceTest::testSearchPagesReturnsPaginatedEnvelope and phpunit:OCA\OpenRegister\Tests\Unit\Controller\XwikiLinksControllerA24GoldenTest::testSearchForwardsQueryAndPaging
 
 #### Scenario: unconfigured source fails closed
 
@@ -143,11 +145,11 @@ SHALL never raise a fatal. The service method SHALL return
 - **WHEN** `GET /api/integrations/xwiki/search?q=anything` is called
 - **THEN** the response is `503 { error, details: { cause } }` with a cause of
   `openconnector-down` or `openconnector-source-missing`, and no fatal/500
-- @e2e exclude Backend degradation path; verified by PHPUnit + Newman, not a browser flow.
+- @e2e exclude an HTTP contract of the search endpoint, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\XwikiLinkServiceTest::testSearchPagesReturnsUnconfiguredWhenConnectorAbsent and phpunit:OCA\OpenRegister\Tests\Unit\Controller\XwikiLinksControllerA24GoldenTest::testSearchUnavailableAnswers503
 
 #### Scenario: limit and offset are clamped
 
 - **GIVEN** the search endpoint
 - **WHEN** it is called with `limit=9999` and `offset=-5`
 - **THEN** the resolved `limit` is 100 and `offset` is 0 in the response envelope
-- @e2e exclude Backend input-clamping; verified by PHPUnit, not a browser flow.
+- @e2e exclude an HTTP contract of the search endpoint, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\XwikiLinkServiceTest::testSearchPagesClampsLimitAndOffset

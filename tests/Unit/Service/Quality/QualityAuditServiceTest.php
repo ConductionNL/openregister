@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md
+ * @spec openspec/specs/data-quality-scoring/spec.md
  */
 
 declare(strict_types=1);
@@ -39,11 +39,13 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Quality\QualityAuditEvaluator;
+use OCA\OpenRegister\Service\Quality\QualityAuditPassRunner;
 use OCA\OpenRegister\Service\Quality\QualityAuditRefusedException;
 use OCA\OpenRegister\Service\Quality\QualityAuditService;
 use OCA\OpenRegister\Service\Quality\QualityAuditStores;
 use OCA\OpenRegister\Service\Quality\QualityScopeMappers;
 use OCA\OpenRegister\Service\Quality\QualityScorer;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -125,8 +127,11 @@ final class QualityAuditServiceTest extends TestCase {
 	private function service(): QualityAuditService {
 		return new QualityAuditService(
 			new QualityAuditStores($this->audits, $this->runs),
-			new QualityAuditEvaluator(new QualityScorer()),
-			$this->objects,
+			new QualityAuditPassRunner(
+				new QualityAuditEvaluator(new QualityScorer()),
+				new QualityAuditStores($this->audits, $this->runs),
+				$this->objects
+			),
 			new QualityScopeMappers($this->schemas, $this->registers),
 			$this->logger
 		);
@@ -335,6 +340,13 @@ final class QualityAuditServiceTest extends TestCase {
 		$this->assertSame($runs, $this->service()->trend($this->audit(), $query));
 	}
 
+	/**
+	 * The failures export has one row per failing record, naming it and the rules it failed.
+	 *
+	 * @spec openspec/specs/data-quality-scoring/spec.md#scenario-the-failures-are-workable
+	 *
+	 * @return void
+	 */
 	public function testTheFailuresExportNamesEachRecordAndItsRules(): void {
 		$failure = new QualityAuditFailure();
 		$failure->setRecord('addr-4');
@@ -350,6 +362,21 @@ final class QualityAuditServiceTest extends TestCase {
 			"record,rules\naddr-4,\"required:postcode; house number present\"\n",
 			$this->service()->failuresCsv($run)
 		);
+	}
+
+	public function testTheFailuresExportIsEmptyWhenNoTempStreamOpens(): void {
+		$this->runs->expects($this->never())->method('findFailures');
+		$run = new QualityAuditRun();
+		$run->setId(11);
+
+		FunctionShadow::override('fopen', static fn (array $args): bool => false);
+		try {
+			$csv = $this->service()->failuresCsv($run);
+		} finally {
+			FunctionShadow::reset();
+		}
+
+		$this->assertSame('', $csv);
 	}
 
 	public function testDeletingAnAuditRemovesItsRunsFirst(): void {

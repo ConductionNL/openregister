@@ -1,0 +1,2027 @@
+{
+	"_comment": "Every scheduled trigger.filter in the fleet's lib/Settings/**/*.json, read 2026-12-05 from the default branch of each ConductionNL app (zaakafhandelapp left out). notification-scheduled-filter-grammar task 6.1 replays it.",
+	"entries": [
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/decidesk_register.json",
+			"schema": "ActionItem",
+			"rule": "actionOverdue",
+			"filter": {
+				"dueDate": {
+					"operator": "olderThan",
+					"value": "PT0S"
+				},
+				"taskStatus": {
+					"operator": "notEquals",
+					"value": "completed"
+				}
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/decidesk_register.json",
+			"schema": "BudgetProposal",
+			"rule": "budgetProposalVotingDeadline",
+			"filter": {
+				"status": "voting"
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/decidesk_register.json",
+			"schema": "Meeting",
+			"rule": "meetingReminder",
+			"filter": {
+				"lifecycle": "scheduled"
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/decidesk_register.json",
+			"schema": "Meeting",
+			"rule": "meetingStartingSoon",
+			"filter": {
+				"lifecycle": "scheduled"
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/decidesk_register.json",
+			"schema": "PublicConsultation",
+			"rule": "consultationDeadline",
+			"filter": {
+				"status": "open"
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/decidiq_mock_register.json",
+			"schema": "ActionItem",
+			"rule": "actionOverdue",
+			"filter": {
+				"dueDate": {
+					"operator": "olderThan",
+					"value": "PT0S"
+				},
+				"taskStatus": {
+					"operator": "notEquals",
+					"value": "completed"
+				}
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/decidiq_mock_register.json",
+			"schema": "BudgetProposal",
+			"rule": "budgetProposalVotingDeadline",
+			"filter": {
+				"status": "voting"
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/decidiq_mock_register.json",
+			"schema": "Meeting",
+			"rule": "meetingReminder",
+			"filter": {
+				"lifecycle": "scheduled"
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/decidiq_mock_register.json",
+			"schema": "Meeting",
+			"rule": "meetingStartingSoon",
+			"filter": {
+				"lifecycle": "scheduled"
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/decidiq_mock_register.json",
+			"schema": "PublicConsultation",
+			"rule": "consultationDeadline",
+			"filter": {
+				"status": "open"
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/register.d/45-toezeggingen-ingekomen-stukken.json",
+			"schema": "Toezegging",
+			"rule": "toezeggingRappelBeforeDeadline",
+			"filter": {
+				"lifecycle": [
+					"open",
+					"in-uitvoering"
+				]
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/register.d/45-toezeggingen-ingekomen-stukken.json",
+			"schema": "Toezegging",
+			"rule": "toezeggingRappelOverdue",
+			"filter": {
+				"lifecycle": [
+					"open",
+					"in-uitvoering"
+				]
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/register.d/46-urgency-policy.json",
+			"schema": "Decision",
+			"rule": "urgentRatificationDue",
+			"filter": {
+				"awaitingRatification": true
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/register.d/47-works-council-consultation.json",
+			"schema": "ConsultationRequest",
+			"rule": "consultationOpschortingExpiry",
+			"filter": {
+				"lifecycle": [
+					"besluit-ontvangen"
+				]
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/register.d/47-works-council-consultation.json",
+			"schema": "ConsultationRequest",
+			"rule": "consultationRappelBeforeResponseDate",
+			"filter": {
+				"lifecycle": [
+					"ontvangen",
+					"in-behandeling",
+					"constituencyConsultation",
+					"consultationMeeting",
+					"vastgesteld"
+				]
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/register.d/47-works-council-consultation.json",
+			"schema": "ConsultationRequest",
+			"rule": "consultationRappelOverdue",
+			"filter": {
+				"lifecycle": [
+					"ontvangen",
+					"in-behandeling",
+					"constituencyConsultation",
+					"consultationMeeting",
+					"vastgesteld"
+				]
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/register.d/48-constituency-consultation.json",
+			"schema": "MemberConsultation",
+			"rule": "consultationClosingSoon",
+			"filter": {
+				"lifecycle": "open"
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/register.d/50-termijnagenda.json",
+			"schema": "TermijnagendaItem",
+			"rule": "termijnagendaRappelPeriodeAangebroken",
+			"filter": {
+				"lifecycle": [
+					"gepland",
+					"verschoven"
+				]
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/register.d/52-pc-cyclus.json",
+			"schema": "CyclusStap",
+			"rule": "aanleveringLate",
+			"filter": {
+				"status": "planned"
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/register.d/52-pc-cyclus.json",
+			"schema": "CyclusStap",
+			"rule": "behandelingApproachingUnscheduled",
+			"filter": {
+				"status": [
+					"gepland",
+					"stukken-ontvangen",
+					"in-behandeling"
+				]
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/register.d/53-verordeningenregister.json",
+			"schema": "RegelingVersie",
+			"rule": "inwerkingtredingApproaching14",
+			"filter": {
+				"status": [
+					"concept",
+					"vastgesteld"
+				]
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/register.d/53-verordeningenregister.json",
+			"schema": "RegelingVersie",
+			"rule": "inwerkingtredingApproaching3",
+			"filter": {
+				"status": [
+					"concept",
+					"vastgesteld"
+				]
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/register.d/54-delegatie-mandaatregister.json",
+			"schema": "Bevoegdheidstoedeling",
+			"rule": "bevoegdheidExpiry14",
+			"filter": {
+				"status": "effective"
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/register.d/54-delegatie-mandaatregister.json",
+			"schema": "Bevoegdheidstoedeling",
+			"rule": "bevoegdheidExpiry60",
+			"filter": {
+				"status": "effective"
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/register.d/56-shared-governance-bodies.json",
+			"schema": "Zienswijze",
+			"rule": "zienswijzeRappelBeforeDeadline",
+			"filter": {
+				"status": [
+					"uitstaand",
+					"in-voorbereiding"
+				]
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/register.d/56-shared-governance-bodies.json",
+			"schema": "Zienswijze",
+			"rule": "zienswijzeRappelOverdue",
+			"filter": {
+				"status": [
+					"uitstaand",
+					"in-voorbereiding"
+				]
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/register.d/59-member-onboarding.json",
+			"schema": "OffboardingTraject",
+			"rule": "offboardingStepDueSoon",
+			"filter": {
+				"lifecycle": [
+					"gestart",
+					"in-uitvoering"
+				]
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/register.d/59-member-onboarding.json",
+			"schema": "OffboardingTraject",
+			"rule": "offboardingStepOverdue",
+			"filter": {
+				"lifecycle": [
+					"gestart",
+					"in-uitvoering"
+				]
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/register.d/59-member-onboarding.json",
+			"schema": "OnboardingTraject",
+			"rule": "onboardingStepDueSoon",
+			"filter": {
+				"lifecycle": [
+					"gestart",
+					"in-uitvoering"
+				]
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/register.d/59-member-onboarding.json",
+			"schema": "OnboardingTraject",
+			"rule": "onboardingStepOverdue",
+			"filter": {
+				"lifecycle": [
+					"gestart",
+					"in-uitvoering"
+				]
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/register.d/60-advisory-opinion-workflow.json",
+			"schema": "Adviesaanvraag",
+			"rule": "adviesaanvraagRappelBeforeDeadline",
+			"filter": {
+				"lifecycle": [
+					"verzonden",
+					"in-behandeling"
+				]
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/register.d/60-advisory-opinion-workflow.json",
+			"schema": "Adviesaanvraag",
+			"rule": "adviesaanvraagRappelOverdue",
+			"filter": {
+				"lifecycle": [
+					"verzonden",
+					"in-behandeling"
+				]
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/register.d/61-appointments-and-terms.json",
+			"schema": "RoosterRegel",
+			"rule": "herbenoemingsrappel3Maanden",
+			"filter": {
+				"reappointable": true
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/register.d/61-appointments-and-terms.json",
+			"schema": "RoosterRegel",
+			"rule": "herbenoemingsrappel6Maanden",
+			"filter": {
+				"reappointable": true
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/register.d/62-interests-and-integrity.json",
+			"schema": "Nevenfunctie",
+			"rule": "nevenfunctieJaarlijkseReview",
+			"filter": {
+				"lifecycle": [
+					"gemeld",
+					"openbaar",
+					"intern"
+				]
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/register.d/65-embargo-geheimhouding.json",
+			"schema": "Geheimhouding",
+			"rule": "geheimhoudingBekrachtigingDue",
+			"filter": {
+				"lifecycle": "imposed"
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/register.d/81-integrity-disclosures-in-plain-words.json",
+			"schema": "AncillaryPosition",
+			"rule": "nevenfunctieJaarlijkseReview",
+			"filter": {
+				"lifecycle": [
+					"gemeld",
+					"openbaar",
+					"intern"
+				]
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/register.d/82-planning-cycle-in-plain-words.json",
+			"schema": "PlanningCycleStep",
+			"rule": "aanleveringLate",
+			"filter": {
+				"status": "planned"
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/register.d/82-planning-cycle-in-plain-words.json",
+			"schema": "PlanningCycleStep",
+			"rule": "behandelingApproachingUnscheduled",
+			"filter": {
+				"status": [
+					"gepland",
+					"stukken-ontvangen",
+					"in-behandeling"
+				]
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/register.d/83-confidentiality-in-plain-words.json",
+			"schema": "ConfidentialityRestriction",
+			"rule": "geheimhoudingBekrachtigingDue",
+			"filter": {
+				"lifecycle": "imposed"
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/register.d/84-commitment-in-plain-words.json",
+			"schema": "Commitment",
+			"rule": "toezeggingRappelBeforeDeadline",
+			"filter": {
+				"lifecycle": [
+					"open",
+					"in-uitvoering"
+				]
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/register.d/84-commitment-in-plain-words.json",
+			"schema": "Commitment",
+			"rule": "toezeggingRappelOverdue",
+			"filter": {
+				"lifecycle": [
+					"open",
+					"in-uitvoering"
+				]
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/register.d/86-the-last-two-dutch-names.json",
+			"schema": "AuthorityDelegation",
+			"rule": "bevoegdheidExpiry14",
+			"filter": {
+				"status": "effective"
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/register.d/86-the-last-two-dutch-names.json",
+			"schema": "AuthorityDelegation",
+			"rule": "bevoegdheidExpiry60",
+			"filter": {
+				"status": "effective"
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/register.d/86-the-last-two-dutch-names.json",
+			"schema": "PlannedAgendaItem",
+			"rule": "termijnagendaRappelPeriodeAangebroken",
+			"filter": {
+				"lifecycle": [
+					"gepland",
+					"verschoven"
+				]
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/register.d/88-member-onboarding-in-plain-words.json",
+			"schema": "MemberOffboarding",
+			"rule": "offboardingStepDueSoon",
+			"filter": {
+				"lifecycle": [
+					"started",
+					"in-execution"
+				]
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/register.d/88-member-onboarding-in-plain-words.json",
+			"schema": "MemberOffboarding",
+			"rule": "offboardingStepOverdue",
+			"filter": {
+				"lifecycle": [
+					"started",
+					"in-execution"
+				]
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/register.d/88-member-onboarding-in-plain-words.json",
+			"schema": "MemberOnboarding",
+			"rule": "onboardingStepDueSoon",
+			"filter": {
+				"lifecycle": [
+					"started",
+					"in-execution"
+				]
+			}
+		},
+		{
+			"repo": "decidesk",
+			"file": "lib/Settings/register.d/88-member-onboarding-in-plain-words.json",
+			"schema": "MemberOnboarding",
+			"rule": "onboardingStepOverdue",
+			"filter": {
+				"lifecycle": [
+					"started",
+					"in-execution"
+				]
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/decidesk_register.json",
+			"schema": "ActionItem",
+			"rule": "actionOverdue",
+			"filter": {
+				"dueDate": {
+					"operator": "olderThan",
+					"value": "PT0S"
+				},
+				"taskStatus": {
+					"operator": "notEquals",
+					"value": "completed"
+				}
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/decidesk_register.json",
+			"schema": "BudgetProposal",
+			"rule": "budgetProposalVotingDeadline",
+			"filter": {
+				"status": "voting"
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/decidesk_register.json",
+			"schema": "Meeting",
+			"rule": "meetingReminder",
+			"filter": {
+				"lifecycle": "scheduled"
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/decidesk_register.json",
+			"schema": "Meeting",
+			"rule": "meetingStartingSoon",
+			"filter": {
+				"lifecycle": "scheduled"
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/decidesk_register.json",
+			"schema": "PublicConsultation",
+			"rule": "consultationDeadline",
+			"filter": {
+				"status": "open"
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/decidiq_mock_register.json",
+			"schema": "ActionItem",
+			"rule": "actionOverdue",
+			"filter": {
+				"dueDate": {
+					"operator": "olderThan",
+					"value": "PT0S"
+				},
+				"taskStatus": {
+					"operator": "notEquals",
+					"value": "completed"
+				}
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/decidiq_mock_register.json",
+			"schema": "BudgetProposal",
+			"rule": "budgetProposalVotingDeadline",
+			"filter": {
+				"status": "voting"
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/decidiq_mock_register.json",
+			"schema": "Meeting",
+			"rule": "meetingReminder",
+			"filter": {
+				"lifecycle": "scheduled"
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/decidiq_mock_register.json",
+			"schema": "Meeting",
+			"rule": "meetingStartingSoon",
+			"filter": {
+				"lifecycle": "scheduled"
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/decidiq_mock_register.json",
+			"schema": "PublicConsultation",
+			"rule": "consultationDeadline",
+			"filter": {
+				"status": "open"
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/register.d/45-toezeggingen-ingekomen-stukken.json",
+			"schema": "Toezegging",
+			"rule": "toezeggingRappelBeforeDeadline",
+			"filter": {
+				"lifecycle": [
+					"open",
+					"in-uitvoering"
+				]
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/register.d/45-toezeggingen-ingekomen-stukken.json",
+			"schema": "Toezegging",
+			"rule": "toezeggingRappelOverdue",
+			"filter": {
+				"lifecycle": [
+					"open",
+					"in-uitvoering"
+				]
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/register.d/46-urgency-policy.json",
+			"schema": "Decision",
+			"rule": "urgentRatificationDue",
+			"filter": {
+				"awaitingRatification": true
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/register.d/47-works-council-consultation.json",
+			"schema": "ConsultationRequest",
+			"rule": "consultationOpschortingExpiry",
+			"filter": {
+				"lifecycle": [
+					"besluit-ontvangen"
+				]
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/register.d/47-works-council-consultation.json",
+			"schema": "ConsultationRequest",
+			"rule": "consultationRappelBeforeResponseDate",
+			"filter": {
+				"lifecycle": [
+					"ontvangen",
+					"in-behandeling",
+					"constituencyConsultation",
+					"consultationMeeting",
+					"vastgesteld"
+				]
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/register.d/47-works-council-consultation.json",
+			"schema": "ConsultationRequest",
+			"rule": "consultationRappelOverdue",
+			"filter": {
+				"lifecycle": [
+					"ontvangen",
+					"in-behandeling",
+					"constituencyConsultation",
+					"consultationMeeting",
+					"vastgesteld"
+				]
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/register.d/48-constituency-consultation.json",
+			"schema": "MemberConsultation",
+			"rule": "consultationClosingSoon",
+			"filter": {
+				"lifecycle": "open"
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/register.d/50-termijnagenda.json",
+			"schema": "TermijnagendaItem",
+			"rule": "termijnagendaRappelPeriodeAangebroken",
+			"filter": {
+				"lifecycle": [
+					"gepland",
+					"verschoven"
+				]
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/register.d/52-pc-cyclus.json",
+			"schema": "CyclusStap",
+			"rule": "aanleveringLate",
+			"filter": {
+				"status": "planned"
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/register.d/52-pc-cyclus.json",
+			"schema": "CyclusStap",
+			"rule": "behandelingApproachingUnscheduled",
+			"filter": {
+				"status": [
+					"gepland",
+					"stukken-ontvangen",
+					"in-behandeling"
+				]
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/register.d/53-verordeningenregister.json",
+			"schema": "RegelingVersie",
+			"rule": "inwerkingtredingApproaching14",
+			"filter": {
+				"status": [
+					"concept",
+					"vastgesteld"
+				]
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/register.d/53-verordeningenregister.json",
+			"schema": "RegelingVersie",
+			"rule": "inwerkingtredingApproaching3",
+			"filter": {
+				"status": [
+					"concept",
+					"vastgesteld"
+				]
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/register.d/54-delegatie-mandaatregister.json",
+			"schema": "Bevoegdheidstoedeling",
+			"rule": "bevoegdheidExpiry14",
+			"filter": {
+				"status": "effective"
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/register.d/54-delegatie-mandaatregister.json",
+			"schema": "Bevoegdheidstoedeling",
+			"rule": "bevoegdheidExpiry60",
+			"filter": {
+				"status": "effective"
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/register.d/56-shared-governance-bodies.json",
+			"schema": "Zienswijze",
+			"rule": "zienswijzeRappelBeforeDeadline",
+			"filter": {
+				"status": [
+					"uitstaand",
+					"in-voorbereiding"
+				]
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/register.d/56-shared-governance-bodies.json",
+			"schema": "Zienswijze",
+			"rule": "zienswijzeRappelOverdue",
+			"filter": {
+				"status": [
+					"uitstaand",
+					"in-voorbereiding"
+				]
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/register.d/59-member-onboarding.json",
+			"schema": "OffboardingTraject",
+			"rule": "offboardingStepDueSoon",
+			"filter": {
+				"lifecycle": [
+					"gestart",
+					"in-uitvoering"
+				]
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/register.d/59-member-onboarding.json",
+			"schema": "OffboardingTraject",
+			"rule": "offboardingStepOverdue",
+			"filter": {
+				"lifecycle": [
+					"gestart",
+					"in-uitvoering"
+				]
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/register.d/59-member-onboarding.json",
+			"schema": "OnboardingTraject",
+			"rule": "onboardingStepDueSoon",
+			"filter": {
+				"lifecycle": [
+					"gestart",
+					"in-uitvoering"
+				]
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/register.d/59-member-onboarding.json",
+			"schema": "OnboardingTraject",
+			"rule": "onboardingStepOverdue",
+			"filter": {
+				"lifecycle": [
+					"gestart",
+					"in-uitvoering"
+				]
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/register.d/60-advisory-opinion-workflow.json",
+			"schema": "Adviesaanvraag",
+			"rule": "adviesaanvraagRappelBeforeDeadline",
+			"filter": {
+				"lifecycle": [
+					"verzonden",
+					"in-behandeling"
+				]
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/register.d/60-advisory-opinion-workflow.json",
+			"schema": "Adviesaanvraag",
+			"rule": "adviesaanvraagRappelOverdue",
+			"filter": {
+				"lifecycle": [
+					"verzonden",
+					"in-behandeling"
+				]
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/register.d/61-appointments-and-terms.json",
+			"schema": "RoosterRegel",
+			"rule": "herbenoemingsrappel3Maanden",
+			"filter": {
+				"reappointable": true
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/register.d/61-appointments-and-terms.json",
+			"schema": "RoosterRegel",
+			"rule": "herbenoemingsrappel6Maanden",
+			"filter": {
+				"reappointable": true
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/register.d/62-interests-and-integrity.json",
+			"schema": "Nevenfunctie",
+			"rule": "nevenfunctieJaarlijkseReview",
+			"filter": {
+				"lifecycle": [
+					"gemeld",
+					"openbaar",
+					"intern"
+				]
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/register.d/65-embargo-geheimhouding.json",
+			"schema": "Geheimhouding",
+			"rule": "geheimhoudingBekrachtigingDue",
+			"filter": {
+				"lifecycle": "imposed"
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/register.d/81-integrity-disclosures-in-plain-words.json",
+			"schema": "AncillaryPosition",
+			"rule": "nevenfunctieJaarlijkseReview",
+			"filter": {
+				"lifecycle": [
+					"gemeld",
+					"openbaar",
+					"intern"
+				]
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/register.d/82-planning-cycle-in-plain-words.json",
+			"schema": "PlanningCycleStep",
+			"rule": "aanleveringLate",
+			"filter": {
+				"status": "planned"
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/register.d/82-planning-cycle-in-plain-words.json",
+			"schema": "PlanningCycleStep",
+			"rule": "behandelingApproachingUnscheduled",
+			"filter": {
+				"status": [
+					"gepland",
+					"stukken-ontvangen",
+					"in-behandeling"
+				]
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/register.d/83-confidentiality-in-plain-words.json",
+			"schema": "ConfidentialityRestriction",
+			"rule": "geheimhoudingBekrachtigingDue",
+			"filter": {
+				"lifecycle": "imposed"
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/register.d/84-commitment-in-plain-words.json",
+			"schema": "Commitment",
+			"rule": "toezeggingRappelBeforeDeadline",
+			"filter": {
+				"lifecycle": [
+					"open",
+					"in-uitvoering"
+				]
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/register.d/84-commitment-in-plain-words.json",
+			"schema": "Commitment",
+			"rule": "toezeggingRappelOverdue",
+			"filter": {
+				"lifecycle": [
+					"open",
+					"in-uitvoering"
+				]
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/register.d/86-the-last-two-dutch-names.json",
+			"schema": "AuthorityDelegation",
+			"rule": "bevoegdheidExpiry14",
+			"filter": {
+				"status": "effective"
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/register.d/86-the-last-two-dutch-names.json",
+			"schema": "AuthorityDelegation",
+			"rule": "bevoegdheidExpiry60",
+			"filter": {
+				"status": "effective"
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/register.d/86-the-last-two-dutch-names.json",
+			"schema": "PlannedAgendaItem",
+			"rule": "termijnagendaRappelPeriodeAangebroken",
+			"filter": {
+				"lifecycle": [
+					"gepland",
+					"verschoven"
+				]
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/register.d/88-member-onboarding-in-plain-words.json",
+			"schema": "MemberOffboarding",
+			"rule": "offboardingStepDueSoon",
+			"filter": {
+				"lifecycle": [
+					"started",
+					"in-execution"
+				]
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/register.d/88-member-onboarding-in-plain-words.json",
+			"schema": "MemberOffboarding",
+			"rule": "offboardingStepOverdue",
+			"filter": {
+				"lifecycle": [
+					"started",
+					"in-execution"
+				]
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/register.d/88-member-onboarding-in-plain-words.json",
+			"schema": "MemberOnboarding",
+			"rule": "onboardingStepDueSoon",
+			"filter": {
+				"lifecycle": [
+					"started",
+					"in-execution"
+				]
+			}
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/register.d/88-member-onboarding-in-plain-words.json",
+			"schema": "MemberOnboarding",
+			"rule": "onboardingStepOverdue",
+			"filter": {
+				"lifecycle": [
+					"started",
+					"in-execution"
+				]
+			}
+		},
+		{
+			"repo": "docudesk",
+			"file": "lib/Settings/filinq_mock_register.json",
+			"schema": "publicationConsent",
+			"rule": "objectionDeadline",
+			"filter": {
+				"consentStatus": "pending"
+			}
+		},
+		{
+			"repo": "docudesk",
+			"file": "lib/Settings/filinq_mock_register.json",
+			"schema": "signerRecord",
+			"rule": "signingDeadline",
+			"filter": {
+				"status": "PENDING"
+			}
+		},
+		{
+			"repo": "docudesk",
+			"file": "lib/Settings/filinq_mock_register.json",
+			"schema": "signingRequest",
+			"rule": "signingCompleted",
+			"filter": {
+				"status": "COMPLETED"
+			}
+		},
+		{
+			"repo": "docudesk",
+			"file": "lib/Settings/filinq_register.json",
+			"schema": "publicationConsent",
+			"rule": "objectionDeadline",
+			"filter": {
+				"consentStatus": "pending"
+			}
+		},
+		{
+			"repo": "docudesk",
+			"file": "lib/Settings/filinq_register.json",
+			"schema": "signerRecord",
+			"rule": "signingDeadline",
+			"filter": {
+				"status": "PENDING"
+			}
+		},
+		{
+			"repo": "docudesk",
+			"file": "lib/Settings/filinq_register.json",
+			"schema": "signingRequest",
+			"rule": "signingCompleted",
+			"filter": {
+				"status": "COMPLETED"
+			}
+		},
+		{
+			"repo": "dossiq",
+			"file": "lib/Settings/register.d/77-supplier-notices.json",
+			"schema": "",
+			"rule": "contractExpiring",
+			"filter": {
+				"endDate": {
+					"operator": "withinNext",
+					"value": "P90D"
+				}
+			}
+		},
+		{
+			"repo": "dossiq",
+			"file": "lib/Settings/register.d/77-supplier-notices.json",
+			"schema": "",
+			"rule": "invoiceDue",
+			"filter": {
+				"dueDate": {
+					"operator": "withinNext",
+					"value": "P7D"
+				},
+				"status": {
+					"operator": "in",
+					"values": [
+						"received",
+						"under_review",
+						"approved"
+					]
+				}
+			}
+		},
+		{
+			"repo": "dossiq",
+			"file": "lib/Settings/register.d/99-supplier-qualification.json",
+			"schema": "supplierQualification",
+			"rule": "qualificationExpiringOfficers",
+			"filter": {
+				"validUntil": {
+					"operator": "withinNext",
+					"value": "P90D"
+				}
+			}
+		},
+		{
+			"repo": "dossiq",
+			"file": "lib/Settings/register.d/99-supplier-qualification.json",
+			"schema": "supplierQualification",
+			"rule": "qualificationExpiringSupplier",
+			"filter": {
+				"validUntil": {
+					"operator": "withinNext",
+					"value": "P90D"
+				}
+			}
+		},
+		{
+			"repo": "filinq",
+			"file": "lib/Settings/filinq_mock_register.json",
+			"schema": "publicationConsent",
+			"rule": "objectionDeadline",
+			"filter": {
+				"consentStatus": "pending"
+			}
+		},
+		{
+			"repo": "filinq",
+			"file": "lib/Settings/filinq_mock_register.json",
+			"schema": "signerRecord",
+			"rule": "signingDeadline",
+			"filter": {
+				"status": "PENDING"
+			}
+		},
+		{
+			"repo": "filinq",
+			"file": "lib/Settings/filinq_mock_register.json",
+			"schema": "signingRequest",
+			"rule": "signingCompleted",
+			"filter": {
+				"status": "COMPLETED"
+			}
+		},
+		{
+			"repo": "filinq",
+			"file": "lib/Settings/filinq_register.json",
+			"schema": "publicationConsent",
+			"rule": "objectionDeadline",
+			"filter": {
+				"consentStatus": "pending"
+			}
+		},
+		{
+			"repo": "filinq",
+			"file": "lib/Settings/filinq_register.json",
+			"schema": "signerRecord",
+			"rule": "signingDeadline",
+			"filter": {
+				"status": "PENDING"
+			}
+		},
+		{
+			"repo": "filinq",
+			"file": "lib/Settings/filinq_register.json",
+			"schema": "signingRequest",
+			"rule": "signingCompleted",
+			"filter": {
+				"status": "COMPLETED"
+			}
+		},
+		{
+			"repo": "integriq",
+			"file": "lib/Settings/integriq_mock_register.json",
+			"schema": "job",
+			"rule": "job-overdue",
+			"filter": {
+				"isEnabled": true,
+				"nextRun": {
+					"operator": "before",
+					"value": "now"
+				}
+			}
+		},
+		{
+			"repo": "integriq",
+			"file": "lib/Settings/integriq_register.json",
+			"schema": "job",
+			"rule": "job-overdue",
+			"filter": {
+				"isEnabled": true,
+				"nextRun": {
+					"operator": "before",
+					"value": "now"
+				}
+			}
+		},
+		{
+			"repo": "larpinq",
+			"file": "lib/Settings/larpinq_register.json",
+			"schema": "event",
+			"rule": "event-reminder",
+			"filter": {
+				"field": "startDate"
+			}
+		},
+		{
+			"repo": "learniq",
+			"file": "lib/Settings/learniq_mock_register.json",
+			"schema": "BpvVisitReport",
+			"rule": "visitDueReminder",
+			"filter": {
+				"nextVisitDue": {
+					"operator": "olderThan",
+					"value": "PT0S"
+				}
+			}
+		},
+		{
+			"repo": "learniq",
+			"file": "lib/Settings/learniq_mock_register.json",
+			"schema": "ConferenceRound",
+			"rule": "bookingAutoClosed",
+			"filter": {
+				"lifecycle": "booking-open",
+				"bookingClosesAt": {
+					"operator": "olderThan",
+					"value": "PT0S"
+				}
+			}
+		},
+		{
+			"repo": "learniq",
+			"file": "lib/Settings/learniq_mock_register.json",
+			"schema": "Enrolment",
+			"rule": "dueReminder",
+			"filter": {
+				"mandatory": true,
+				"dueDate": {
+					"operator": "withinNext",
+					"value": "P3D"
+				}
+			}
+		},
+		{
+			"repo": "learniq",
+			"file": "lib/Settings/learniq_mock_register.json",
+			"schema": "Enrolment",
+			"rule": "overdue",
+			"filter": {
+				"mandatory": true,
+				"dueDate": {
+					"operator": "olderThan",
+					"value": "PT0S"
+				}
+			}
+		},
+		{
+			"repo": "learniq",
+			"file": "lib/Settings/learniq_mock_register.json",
+			"schema": "EvaluationInvitation",
+			"rule": "reminder",
+			"filter": {
+				"hasResponded": false,
+				"campaignClosesAt": {
+					"operator": "withinNext",
+					"value": "P5D"
+				}
+			}
+		},
+		{
+			"repo": "learniq",
+			"file": "lib/Settings/learniq_mock_register.json",
+			"schema": "GradeEntry",
+			"rule": "gradePublished",
+			"filter": {
+				"lifecycle": "published",
+				"visibleFrom": {
+					"operator": "olderThan",
+					"value": "PT0S"
+				}
+			}
+		},
+		{
+			"repo": "learniq",
+			"file": "lib/Settings/learniq_mock_register.json",
+			"schema": "GradeNotification",
+			"rule": "gradePublished",
+			"filter": {
+				"visibleFrom": {
+					"operator": "olderThan",
+					"value": "PT0S"
+				}
+			}
+		},
+		{
+			"repo": "learniq",
+			"file": "lib/Settings/learniq_mock_register.json",
+			"schema": "Order",
+			"rule": "dueSoon",
+			"filter": {
+				"dueDate": {
+					"operator": "withinNext",
+					"value": "P3D"
+				}
+			}
+		},
+		{
+			"repo": "learniq",
+			"file": "lib/Settings/learniq_mock_register.json",
+			"schema": "Order",
+			"rule": "overdue",
+			"filter": {
+				"dueDate": {
+					"operator": "olderThan",
+					"value": "PT0S"
+				}
+			}
+		},
+		{
+			"repo": "learniq",
+			"file": "lib/Settings/learniq_mock_register.json",
+			"schema": "ReportCardParentNotification",
+			"rule": "reportCardPublished",
+			"filter": {
+				"visibleFrom": {
+					"operator": "olderThan",
+					"value": "PT0S"
+				}
+			}
+		},
+		{
+			"repo": "learniq",
+			"file": "lib/Settings/learniq_mock_register.json",
+			"schema": "ReportPeriod",
+			"rule": "lockDatePassed",
+			"filter": {
+				"lifecycle": "open",
+				"lockDate": {
+					"operator": "olderThan",
+					"value": "PT0S"
+				}
+			}
+		},
+		{
+			"repo": "learniq",
+			"file": "lib/Settings/learniq_register.json",
+			"schema": "BpvVisitReport",
+			"rule": "visitDueReminder",
+			"filter": {
+				"nextVisitDue": {
+					"operator": "olderThan",
+					"value": "PT0S"
+				}
+			}
+		},
+		{
+			"repo": "learniq",
+			"file": "lib/Settings/learniq_register.json",
+			"schema": "ConferenceRound",
+			"rule": "bookingAutoClosed",
+			"filter": {
+				"lifecycle": "booking-open",
+				"bookingClosesAt": {
+					"operator": "olderThan",
+					"value": "PT0S"
+				}
+			}
+		},
+		{
+			"repo": "learniq",
+			"file": "lib/Settings/learniq_register.json",
+			"schema": "Enrolment",
+			"rule": "dueReminder",
+			"filter": {
+				"mandatory": true,
+				"dueDate": {
+					"operator": "withinNext",
+					"value": "P3D"
+				}
+			}
+		},
+		{
+			"repo": "learniq",
+			"file": "lib/Settings/learniq_register.json",
+			"schema": "Enrolment",
+			"rule": "overdue",
+			"filter": {
+				"mandatory": true,
+				"dueDate": {
+					"operator": "olderThan",
+					"value": "PT0S"
+				}
+			}
+		},
+		{
+			"repo": "learniq",
+			"file": "lib/Settings/learniq_register.json",
+			"schema": "EvaluationInvitation",
+			"rule": "reminder",
+			"filter": {
+				"hasResponded": false,
+				"campaignClosesAt": {
+					"operator": "withinNext",
+					"value": "P5D"
+				}
+			}
+		},
+		{
+			"repo": "learniq",
+			"file": "lib/Settings/learniq_register.json",
+			"schema": "GradeEntry",
+			"rule": "gradePublished",
+			"filter": {
+				"lifecycle": "published",
+				"visibleFrom": {
+					"operator": "olderThan",
+					"value": "PT0S"
+				}
+			}
+		},
+		{
+			"repo": "learniq",
+			"file": "lib/Settings/learniq_register.json",
+			"schema": "GradeNotification",
+			"rule": "gradePublished",
+			"filter": {
+				"visibleFrom": {
+					"operator": "olderThan",
+					"value": "PT0S"
+				}
+			}
+		},
+		{
+			"repo": "learniq",
+			"file": "lib/Settings/learniq_register.json",
+			"schema": "Order",
+			"rule": "dueSoon",
+			"filter": {
+				"dueDate": {
+					"operator": "withinNext",
+					"value": "P3D"
+				}
+			}
+		},
+		{
+			"repo": "learniq",
+			"file": "lib/Settings/learniq_register.json",
+			"schema": "Order",
+			"rule": "overdue",
+			"filter": {
+				"dueDate": {
+					"operator": "olderThan",
+					"value": "PT0S"
+				}
+			}
+		},
+		{
+			"repo": "learniq",
+			"file": "lib/Settings/learniq_register.json",
+			"schema": "ReportCardParentNotification",
+			"rule": "reportCardPublished",
+			"filter": {
+				"visibleFrom": {
+					"operator": "olderThan",
+					"value": "PT0S"
+				}
+			}
+		},
+		{
+			"repo": "learniq",
+			"file": "lib/Settings/learniq_register.json",
+			"schema": "ReportPeriod",
+			"rule": "lockDatePassed",
+			"filter": {
+				"lifecycle": "open",
+				"lockDate": {
+					"operator": "olderThan",
+					"value": "PT0S"
+				}
+			}
+		},
+		{
+			"repo": "openconnector",
+			"file": "lib/Settings/integriq_mock_register.json",
+			"schema": "job",
+			"rule": "job-overdue",
+			"filter": {
+				"isEnabled": true,
+				"nextRun": {
+					"operator": "before",
+					"value": "now"
+				}
+			}
+		},
+		{
+			"repo": "openconnector",
+			"file": "lib/Settings/integriq_register.json",
+			"schema": "job",
+			"rule": "job-overdue",
+			"filter": {
+				"isEnabled": true,
+				"nextRun": {
+					"operator": "before",
+					"value": "now"
+				}
+			}
+		},
+		{
+			"repo": "procest",
+			"file": "lib/Settings/register.d/77-supplier-notices.json",
+			"schema": "",
+			"rule": "contractExpiring",
+			"filter": {
+				"endDate": {
+					"operator": "withinNext",
+					"value": "P90D"
+				}
+			}
+		},
+		{
+			"repo": "procest",
+			"file": "lib/Settings/register.d/77-supplier-notices.json",
+			"schema": "",
+			"rule": "invoiceDue",
+			"filter": {
+				"dueDate": {
+					"operator": "withinNext",
+					"value": "P7D"
+				},
+				"status": {
+					"operator": "in",
+					"values": [
+						"received",
+						"under_review",
+						"approved"
+					]
+				}
+			}
+		},
+		{
+			"repo": "procest",
+			"file": "lib/Settings/register.d/99-supplier-qualification.json",
+			"schema": "supplierQualification",
+			"rule": "qualificationExpiringOfficers",
+			"filter": {
+				"validUntil": {
+					"operator": "withinNext",
+					"value": "P90D"
+				}
+			}
+		},
+		{
+			"repo": "procest",
+			"file": "lib/Settings/register.d/99-supplier-qualification.json",
+			"schema": "supplierQualification",
+			"rule": "qualificationExpiringSupplier",
+			"filter": {
+				"validUntil": {
+					"operator": "withinNext",
+					"value": "P90D"
+				}
+			}
+		},
+		{
+			"repo": "shillinq",
+			"file": "lib/Settings/register.d/bookkeeping-accounts-payable-core.json",
+			"schema": "APTransaction",
+			"rule": "overdue",
+			"filter": {
+				"all": [
+					{
+						"field": "state",
+						"operator": "notIn",
+						"values": [
+							"paid",
+							"written-off",
+							"voided"
+						]
+					},
+					{
+						"field": "dueDate",
+						"operator": "before",
+						"value": "now"
+					}
+				]
+			}
+		},
+		{
+			"repo": "shillinq",
+			"file": "lib/Settings/register.d/bookkeeping-ccm-rule-engine.json",
+			"schema": "CcmFinding",
+			"rule": "onAutoEscalate",
+			"filter": {
+				"severity": "critical",
+				"status": "open"
+			}
+		},
+		{
+			"repo": "shillinq",
+			"file": "lib/Settings/register.d/bookkeeping-sbr-xbrl-reporting.json",
+			"schema": "SBRDocumentType",
+			"rule": "filingDeadlineApproaching",
+			"filter": {
+				"deadlineApproaching": true
+			}
+		},
+		{
+			"repo": "shillinq",
+			"file": "lib/Settings/register.d/bookkeeping-subsidie-verantwoording.json",
+			"schema": "SubsidieVerantwoording",
+			"rule": "onOverdue",
+			"filter": {
+				"isOverdue": true
+			}
+		},
+		{
+			"repo": "shillinq",
+			"file": "lib/Settings/register.d/contract-lifecycle-management.json",
+			"schema": "Contract",
+			"rule": "expiredWithoutRenewal",
+			"filter": {
+				"all": [
+					{
+						"field": "status",
+						"operator": "equals",
+						"value": "expired"
+					}
+				]
+			}
+		},
+		{
+			"repo": "shillinq",
+			"file": "lib/Settings/register.d/contract-lifecycle-management.json",
+			"schema": "Contract",
+			"rule": "renewalDecisionWindow",
+			"filter": {
+				"all": [
+					{
+						"field": "status",
+						"operator": "notIn",
+						"values": [
+							"renewed",
+							"terminated",
+							"expired"
+						]
+					},
+					{
+						"field": "renewalDecisionDate",
+						"operator": "before",
+						"value": "now"
+					}
+				]
+			}
+		},
+		{
+			"repo": "shillinq",
+			"file": "lib/Settings/register.d/contract-lifecycle-management.json",
+			"schema": "ContractObligation",
+			"rule": "obligationDeadline",
+			"filter": {
+				"all": [
+					{
+						"field": "status",
+						"operator": "notIn",
+						"values": [
+							"done",
+							"waived"
+						]
+					},
+					{
+						"field": "dueDate",
+						"operator": "before",
+						"value": "now"
+					}
+				]
+			}
+		},
+		{
+			"repo": "shillinq",
+			"file": "lib/Settings/register.d/recurring-invoicing.json",
+			"schema": "RecurringInvoiceProfile",
+			"rule": "onProfileEndingSoon",
+			"filter": {
+				"isEndingSoon": true
+			}
+		},
+		{
+			"repo": "shillinq",
+			"file": "lib/Settings/register.d/shillinq-notifications.json",
+			"schema": "",
+			"rule": "overdue",
+			"filter": {
+				"lifecycleState": "overdue"
+			}
+		},
+		{
+			"repo": "shillinq",
+			"file": "lib/Settings/shillinq_register.json",
+			"schema": "SBRDocumentType",
+			"rule": "filingDeadlineReminder",
+			"filter": {
+				"filingDeadline": {
+					"operator": "withinNext",
+					"value": "P30D"
+				},
+				"filingState": {
+					"operator": "notIn",
+					"values": [
+						"submitted",
+						"approved"
+					]
+				}
+			}
+		},
+		{
+			"repo": "softwarecatalog",
+			"file": "lib/Settings/softwarecatalogus_register.json",
+			"schema": "catalogContract",
+			"rule": "contract-expiry",
+			"filter": {
+				"status": {
+					"operator": "equals",
+					"value": "Actief"
+				},
+				"endDate": {
+					"operator": "withinNext",
+					"value": "P90D"
+				}
+			}
+		},
+		{
+			"repo": "softwarecatalog",
+			"file": "lib/Settings/softwarecatalogus_register.json",
+			"schema": "module",
+			"rule": "dpia-review-overdue",
+			"filter": {
+				"dpiaStatus": {
+					"operator": "equals",
+					"value": "executed"
+				},
+				"dpiaNextAssessment": {
+					"operator": "withinNext",
+					"value": "P0D"
+				}
+			}
+		},
+		{
+			"repo": "softwarecatalog",
+			"file": "lib/Settings/softwarecatalogus_register.json",
+			"schema": "moduleVersion",
+			"rule": "eol-approaching",
+			"filter": {
+				"dateEndSupport": {
+					"operator": "withinNext",
+					"value": "P180D"
+				}
+			}
+		},
+		{
+			"repo": "softwarecatalog",
+			"file": "lib/Settings/softwarecatalogus_register.json",
+			"schema": "usage",
+			"rule": "phaseout-approaching",
+			"filter": {
+				"startDateOutPhasing": {
+					"operator": "withinNext",
+					"value": "P180D"
+				}
+			}
+		},
+		{
+			"repo": "softwarecatalog",
+			"file": "lib/Settings/stackiq_mock_register.json",
+			"schema": "catalogContract",
+			"rule": "contract-expiry",
+			"filter": {
+				"status": {
+					"operator": "equals",
+					"value": "Actief"
+				},
+				"endDate": {
+					"operator": "withinNext",
+					"value": "P90D"
+				}
+			}
+		},
+		{
+			"repo": "softwarecatalog",
+			"file": "lib/Settings/stackiq_mock_register.json",
+			"schema": "module",
+			"rule": "dpia-review-overdue",
+			"filter": {
+				"dpiaStatus": {
+					"operator": "equals",
+					"value": "executed"
+				},
+				"dpiaNextAssessment": {
+					"operator": "withinNext",
+					"value": "P0D"
+				}
+			}
+		},
+		{
+			"repo": "softwarecatalog",
+			"file": "lib/Settings/stackiq_mock_register.json",
+			"schema": "moduleVersion",
+			"rule": "eol-approaching",
+			"filter": {
+				"dateEndSupport": {
+					"operator": "withinNext",
+					"value": "P180D"
+				}
+			}
+		},
+		{
+			"repo": "softwarecatalog",
+			"file": "lib/Settings/stackiq_mock_register.json",
+			"schema": "usage",
+			"rule": "phaseout-approaching",
+			"filter": {
+				"startDateOutPhasing": {
+					"operator": "withinNext",
+					"value": "P180D"
+				}
+			}
+		},
+		{
+			"repo": "stackiq",
+			"file": "lib/Settings/softwarecatalogus_register.json",
+			"schema": "catalogContract",
+			"rule": "contract-expiry",
+			"filter": {
+				"status": {
+					"operator": "equals",
+					"value": "Actief"
+				},
+				"endDate": {
+					"operator": "withinNext",
+					"value": "P90D"
+				}
+			}
+		},
+		{
+			"repo": "stackiq",
+			"file": "lib/Settings/softwarecatalogus_register.json",
+			"schema": "module",
+			"rule": "dpia-review-overdue",
+			"filter": {
+				"dpiaStatus": {
+					"operator": "equals",
+					"value": "executed"
+				},
+				"dpiaNextAssessment": {
+					"operator": "withinNext",
+					"value": "P0D"
+				}
+			}
+		},
+		{
+			"repo": "stackiq",
+			"file": "lib/Settings/softwarecatalogus_register.json",
+			"schema": "moduleVersion",
+			"rule": "eol-approaching",
+			"filter": {
+				"dateEndSupport": {
+					"operator": "withinNext",
+					"value": "P180D"
+				}
+			}
+		},
+		{
+			"repo": "stackiq",
+			"file": "lib/Settings/softwarecatalogus_register.json",
+			"schema": "usage",
+			"rule": "phaseout-approaching",
+			"filter": {
+				"startDateOutPhasing": {
+					"operator": "withinNext",
+					"value": "P180D"
+				}
+			}
+		},
+		{
+			"repo": "stackiq",
+			"file": "lib/Settings/stackiq_mock_register.json",
+			"schema": "catalogContract",
+			"rule": "contract-expiry",
+			"filter": {
+				"status": {
+					"operator": "equals",
+					"value": "Actief"
+				},
+				"endDate": {
+					"operator": "withinNext",
+					"value": "P90D"
+				}
+			}
+		},
+		{
+			"repo": "stackiq",
+			"file": "lib/Settings/stackiq_mock_register.json",
+			"schema": "module",
+			"rule": "dpia-review-overdue",
+			"filter": {
+				"dpiaStatus": {
+					"operator": "equals",
+					"value": "executed"
+				},
+				"dpiaNextAssessment": {
+					"operator": "withinNext",
+					"value": "P0D"
+				}
+			}
+		},
+		{
+			"repo": "stackiq",
+			"file": "lib/Settings/stackiq_mock_register.json",
+			"schema": "moduleVersion",
+			"rule": "eol-approaching",
+			"filter": {
+				"dateEndSupport": {
+					"operator": "withinNext",
+					"value": "P180D"
+				}
+			}
+		},
+		{
+			"repo": "stackiq",
+			"file": "lib/Settings/stackiq_mock_register.json",
+			"schema": "usage",
+			"rule": "phaseout-approaching",
+			"filter": {
+				"startDateOutPhasing": {
+					"operator": "withinNext",
+					"value": "P180D"
+				}
+			}
+		}
+	]
+}

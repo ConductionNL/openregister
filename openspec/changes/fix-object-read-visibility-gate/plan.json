@@ -1,0 +1,71 @@
+{
+  "change": "fix-object-read-visibility-gate",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 17001,
+  "feature_branch": "feature/17001/fix-object-read-visibility-gate",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "0.1 Trace the live read path. It is",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "0.2 Explain the anomaly. The `create` gate never ran —",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "0.3 Record the answer in `design.md`, including the cross-handler contract",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "1.1 Add `\"read\": [\"authenticated\"]` to the authorization block of all six (live pass, decision 139)",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "1.2 Re-import with **force**. A normal import advances the version WITHOUT (live pass, decision 139)",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "1.3 Verify against the live instance, not by reading the JSON: a non-admin (live pass, decision 139)",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "2.1 Un-skip `versionRouting` 9.2 and the three `schema-access-scopes-rbac` (live pass, decision 139)",
+      "status": "done"
+    },
+    {
+      "id": 8,
+      "title": "2.2 Full openbuild e2e suite green. (live pass, decision 139)",
+      "status": "pending"
+    },
+    {
+      "id": 9,
+      "title": "3.1 `filterObjectsForPermissions()` — remove it, or wire it up. Removing is (verified: lib/Service/Object/PermissionHandler.php (method removed; no remaining callers or test references))",
+      "status": "done"
+    },
+    {
+      "id": 10,
+      "title": "3.2 `docs/features/organisation-roles.md:670,673` — point Read and List at (verified: docs/features/organisation-roles.md)",
+      "status": "done"
+    },
+    {
+      "id": 11,
+      "title": "3.3 Post the correction to Conduction/openbuild#76, which currently carries",
+      "status": "pending"
+    },
+    {
+      "id": 12,
+      "title": "4.1 `resolveReadGroupIds()` treats a missing `read` key as broadcast; the",
+      "status": "done"
+    }
+  ]
+}

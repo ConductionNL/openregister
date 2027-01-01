@@ -52,6 +52,7 @@ class FilterNode extends LogicNodeBase implements IFlowNode, FilterNodeInterface
 	 *
 	 * @return string The id.
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister.filter';
 	}//end getId()
@@ -61,6 +62,7 @@ class FilterNode extends LogicNodeBase implements IFlowNode, FilterNodeInterface
 	 *
 	 * @return string The display name.
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Filter');
 	}//end getDisplayName()
@@ -70,6 +72,7 @@ class FilterNode extends LogicNodeBase implements IFlowNode, FilterNodeInterface
 	 *
 	 * @return string The description.
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Keep only the items matching a condition.');
 	}//end getDescription()
@@ -79,6 +82,7 @@ class FilterNode extends LogicNodeBase implements IFlowNode, FilterNodeInterface
 	 *
 	 * @return string The icon URL.
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/filter.svg');
 	}//end getIcon()
@@ -90,6 +94,7 @@ class FilterNode extends LogicNodeBase implements IFlowNode, FilterNodeInterface
 	 *
 	 * @spec openspec/specs/flow-preflight/spec.md
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return ['condition'];
 	}//end configKeys()
@@ -101,6 +106,7 @@ class FilterNode extends LogicNodeBase implements IFlowNode, FilterNodeInterface
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
 	 */
+	#[\Override]
 	public function configForm(): array {
 		return [
 			[
@@ -130,34 +136,33 @@ class FilterNode extends LogicNodeBase implements IFlowNode, FilterNodeInterface
 	 *
 	 * @spec openspec/specs/flow-nodes/spec.md
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		$condition = ($config['condition'] ?? null);
 		if ($condition === null || $condition === []) {
 			throw new UnexpectedValueException($this->l10n->t('A filter needs a condition.'));
 		}
 
-		// A CONSTANT is not a filter. `FlowExpression::isValid()` accepts any
-		// scalar because a bare literal is legal JSONLogic — true where a value
-		// is wanted, useless where a predicate is. Evaluated per item a constant
-		// gives the same answer every time, so the step keeps everything or
-		// drops everything while reading like a rule.
-		//
-		// Measured: a condition of `'{{ status == "synced" }}'` passed this
-		// guard and then kept all eleven items. The run was green end to end and
-		// the sweep flagged every object instead of the nine it meant to.
+		// A constant is not a filter: see refuseConstant().
 		if (is_array($condition) === false) {
 			$this->refuseConstant(condition: $condition);
 		}
 
-		if (FlowExpression::isValid(logic: $condition) === false) {
+		if ((new FlowExpression())->isValid(logic: $condition) === false) {
 			throw new UnexpectedValueException($this->l10n->t('That condition is not a valid expression.'));
 		}
-
 	}//end validateConfig()
 
 	/**
 	 * Refuse a condition that is not an expression: a template string gets
 	 * the template hint, anything else is named as a fixed value.
+	 *
+	 * A CONSTANT is not a filter. `FlowExpression::isValid()` accepts any
+	 * scalar because a bare literal is legal JSONLogic: true where a value is
+	 * wanted, useless where a predicate is. Evaluated per item a constant gives
+	 * the same answer every time, so the step keeps or drops everything while
+	 * reading like a rule. Measured: a condition of `'{{ status == "synced" }}'`
+	 * passed the guard and then kept all eleven items.
 	 *
 	 * @param mixed $condition The configured condition, not an array.
 	 *
@@ -167,15 +172,7 @@ class FilterNode extends LogicNodeBase implements IFlowNode, FilterNodeInterface
 	 */
 	private function refuseConstant(mixed $condition): never {
 		if (is_string($condition) === true && str_contains($condition, '{{') === true) {
-			throw new UnexpectedValueException(
-				$this->l10n->t(
-					'A filter condition is an expression, not a template. Write {example} rather than "{given}".',
-					[
-						'example' => '{"==": [{"var": "json.status"}, "synced"]}',
-						'given' => $condition,
-					]
-				)
-			);
+			$this->refuseTemplate(condition: $condition);
 		}
 
 		throw new UnexpectedValueException(
@@ -185,6 +182,27 @@ class FilterNode extends LogicNodeBase implements IFlowNode, FilterNodeInterface
 			)
 		);
 	}//end refuseConstant()
+
+	/**
+	 * Refuse a condition written as a template instead of an expression.
+	 *
+	 * @param string $condition The configured condition.
+	 *
+	 * @return never
+	 *
+	 * @throws UnexpectedValueException Always.
+	 */
+	private function refuseTemplate(string $condition): never {
+		throw new UnexpectedValueException(
+			$this->l10n->t(
+				'A filter condition is an expression, not a template. Write {example} rather than "{given}".',
+				[
+					'example' => '{"==": [{"var": "json.status"}, "synced"]}',
+					'given' => $condition,
+				]
+			)
+		);
+	}//end refuseTemplate()
 
 	/**
 	 * Keep the matching items.
@@ -217,16 +235,11 @@ class FilterNode extends LogicNodeBase implements IFlowNode, FilterNodeInterface
 	 */
 	private function documentsFor(array $items, array $context): array {
 		$count = count($items);
+		$expression = new FlowExpression();
 		$documents = [];
 		foreach ($items as $index => $item) {
-			$documents[$index] = FlowExpression::documentFor(
-				item: $item,
-				options: new FlowExpressionDataOptions(
-					itemIndex: $index,
-					itemCount: $count,
-					context: $context
-				)
-			);
+			$options = new FlowExpressionDataOptions(itemIndex: $index, itemCount: $count, context: $context);
+			$documents[$index] = $expression->documentFor(item: $item, options: $options);
 		}
 
 		return $documents;
@@ -243,7 +256,7 @@ class FilterNode extends LogicNodeBase implements IFlowNode, FilterNodeInterface
 	private function verdicts(mixed $condition, array $documents): array {
 		$verdicts = [];
 		foreach ($documents as $index => $data) {
-			$verdicts[$index] = FlowExpression::isTrue(logic: $condition, data: $data);
+			$verdicts[$index] = (new FlowExpression())->isTrue(logic: $condition, data: $data);
 		}
 
 		return $verdicts;
@@ -256,6 +269,8 @@ class FilterNode extends LogicNodeBase implements IFlowNode, FilterNodeInterface
 	 * @param array $verdicts The verdict per input index.
 	 *
 	 * @return array The items that matched.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function kept(array $items, array $verdicts): array {
 		$kept = [];
@@ -278,8 +293,9 @@ class FilterNode extends LogicNodeBase implements IFlowNode, FilterNodeInterface
 	 *
 	 * @return string The BPMN kind.
 	 *
-	 * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
+	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
+	#[\Override]
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_SCRIPT_TASK;
 

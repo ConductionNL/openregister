@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
+use OCA\OpenRegister\Tests\Unit\Support\AdminFollowsGroups;
 use OCA\OpenRegister\Service\ProtectedCarryForward;
 use OCA\OpenRegister\Service\PropertyAccessRequest;
 use OCA\OpenRegister\Service\PropertyWriteCheck;
@@ -42,28 +43,37 @@ use OCA\OpenRegister\Service\Rbac\RevealCollector;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\PropertyRbacHandler
- * @uses \OCA\OpenRegister\Service\Lifecycle\StateFieldLists
- * @uses \OCA\OpenRegister\Service\Lifecycle\StateFieldRules
- * @uses \OCA\OpenRegister\Service\PropertyAccessRequest
- * @uses \OCA\OpenRegister\Service\PropertyRbacCaller
- * @uses \OCA\OpenRegister\Service\PropertyRbacRules
- * @uses \OCA\OpenRegister\Service\PropertyWriteCheck
- * @uses \OCA\OpenRegister\Service\ProtectedCarryForward
- * @uses \OCA\OpenRegister\Service\ProtectedPropertyRead
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
- * @uses \OCA\OpenRegister\Service\Rbac\OmittedWriteOnly
- * @uses \OCA\OpenRegister\Service\Rbac\PropertyReveal
- * @uses \OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker
- * @uses \OCA\OpenRegister\Service\Rbac\WriteOnlyValue
- * @uses \OCA\OpenRegister\Service\SchemaProperty
- */
+#[CoversClass(\OCA\OpenRegister\Service\PropertyRbacHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\PropertyWriteRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldLists::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyAccessRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyRbacCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyRbacRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyWriteOnlyRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyRevealRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyWriteCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ProtectedCarryForward::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ProtectedPropertyRead::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OmittedWriteOnly::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PropertyReveal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\WriteOnlyValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaProperty::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
 final class PropertyRbacHandlerFilterGoldenTest extends TestCase {
+	use AdminFollowsGroups;
+
 
 	/**
 	 * Property authorization blocks by property name.
@@ -204,6 +214,7 @@ final class PropertyRbacHandlerFilterGoldenTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$groups = $this->createMock(IGroupManager::class);
+		$this->adminFollowsGroups(groupManager: $groups);
 		$groups->method('getUserGroupIds')->willReturn($spec[1] ?? []);
 
 		$matcher = $this->createMock(ConditionMatcher::class);
@@ -244,14 +255,14 @@ final class PropertyRbacHandlerFilterGoldenTest extends TestCase {
 	 * @return Schema
 	 */
 	private function schema(): Schema {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('hasPropertyAuthorization')->willReturn(true);
-		$schema->method('getPropertiesWithAuthorization')->willReturn(self::AUTH);
-		$schema->method('getPropertyAuthorization')->willReturnCallback(fn (string $p): ?array => (self::AUTH[$p] ?? null));
-		$schema->method('hasWriteOnlyProperties')->willReturn(true);
-		$schema->method('getWriteOnlyProperties')->willReturn(['token']);
-		$schema->method('getWriteOnlyPaths')->willReturn(['cfg.auth.secret']);
-		$schema->method('__call')->willReturnCallback(fn (string $name): ?int => ($name === 'getId') ? 7 : null);
+		$properties = array_map(static fn (array $authorization): array => ['type' => 'string', 'authorization' => $authorization], self::AUTH);
+		$properties['token'] = ['type' => 'string', 'writeOnly' => true];
+		$properties['cfg'] = ['type' => 'object', 'properties' => ['auth' => ['type' => 'object', 'properties' => ['secret' => ['type' => 'string']]]]];
+
+		$schema = new Schema();
+		$schema->setId(7);
+		$schema->setProperties($properties);
+		$schema->setConfiguration([Schema::WRITEONLY_PATHS_ANNOTATION => ['cfg.auth.secret']]);
 
 		return $schema;
 	}

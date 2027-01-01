@@ -48,7 +48,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+ * @spec openspec/specs/flow-object-attribution/spec.md
  */
 
 declare(strict_types=1);
@@ -58,28 +58,10 @@ namespace OCA\OpenRegister\Service\Flow;
 /**
  * Holds the ambient attribution frame for the step currently being dispatched.
  *
- * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+ * @spec openspec/specs/flow-object-attribution/spec.md
  */
 class FlowRunContext implements FlowRunContextInterface {
-	/**
-	 * The context key carrying the executing run's uuid into the engine.
-	 *
-	 * @var string
-	 */
-	public const CONTEXT_RUN = 'x-openregister-attribution-run';
-
-	/**
-	 * The context key carrying the run's step-sequence base into the engine.
-	 *
-	 * Steps are numbered continuously across a resume, so a segment that starts
-	 * after a suspension must begin where the previous one stopped rather than
-	 * at zero. The base is read once before the walk and the engine adds each
-	 * hop's index to it, which is what makes an attributed audit row's step
-	 * number the SAME number the matching `FlowRunStep` row is given.
-	 *
-	 * @var string
-	 */
-	public const CONTEXT_BASE = 'x-openregister-attribution-base';
+	// CONTEXT_RUN and CONTEXT_BASE are FlowRunContextInterface's constants.
 
 	/**
 	 * The stack of attribution frames, innermost last.
@@ -110,8 +92,9 @@ class FlowRunContext implements FlowRunContextInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
+	#[\Override]
 	public function push(FlowRunFrame $frame): void {
 		if ($frame->runUuid === null || trim($frame->runUuid) === '') {
 			$this->frames[] = null;
@@ -135,8 +118,9 @@ class FlowRunContext implements FlowRunContextInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
+	#[\Override]
 	public function pop(): void {
 		array_pop($this->frames);
 	}//end pop()
@@ -146,8 +130,9 @@ class FlowRunContext implements FlowRunContextInterface {
 	 *
 	 * @return array{run: string, node: string, step: int}|null The innermost frame, or null outside any run.
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
+	#[\Override]
 	public function current(): ?array {
 		if ($this->frames === []) {
 			return null;
@@ -177,8 +162,9 @@ class FlowRunContext implements FlowRunContextInterface {
 	 *
 	 * @return string|null The executing run's uuid, or null.
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
 	 */
+	#[\Override]
 	public function currentRunUuid(): ?string {
 		$frame = $this->current();
 		if ($frame === null) {
@@ -202,7 +188,7 @@ class FlowRunContext implements FlowRunContextInterface {
 	 *
 	 * @return integer The number of frames currently held.
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
 	public function depth(): int {
 		return count($this->frames);

@@ -7,7 +7,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/example-set-task-waiting-run-and-claim/specs/example-sets/spec.md
+ * @spec openspec/specs/example-sets/spec.md
  */
 
 declare(strict_types=1);
@@ -15,127 +15,161 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Db\FlowRun;
+use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFlows
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRuns
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskClaim
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetTasks
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetValues
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineKinds
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstaller
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover
- * @uses \OCA\OpenRegister\Db\Flow
- * @uses \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Db\TaskAudit
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinks
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppConfig
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppointments
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetArchival
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAuditEntries
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetCasePlans
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChanges
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetCollectivesPages
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetDeckCards
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetEmailLinks
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetExportRuns
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetExternalTask
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFiles
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetGrants
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetLock
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetNotes
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOrder
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetParties
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPaths
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPeople
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPrerequisites
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetProof
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetReadStates
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRecord
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRewriter
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkConversations
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskChecklist
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskDates
- * @uses \OCA\OpenRegister\Notifications\Service\ExampleSet\ExampleSetTimelineEntries
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetUserPreferences
- * @uses \OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetWatchers
- * @uses \OCA\OpenRegister\Service\Task\TaskState
- * @uses \OCA\OpenRegister\Service\WriteCause
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetCastShape
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigShape
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentFile
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentShape
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetProofPlace
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Service\ExampleSet\CastOrganisationsRun
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountTerms
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountsInstall
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppAndHistoryRowKinds
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppRowKinds
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetCastOrganisations
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFields
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFollower
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeReadBack
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetCheckRun
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigStore
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetDateValue
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFillRun
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentCheck
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentRows
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentWrite
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetHistoryRowKinds
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallRequest
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallRun
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallerObjects
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallerSetup
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallerWriters
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetKeptObject
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetLinkRowKinds
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetMoment
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetNewAccount
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnRowKinds
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRun
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRecordPart
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverObjects
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverRows
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverSettings
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetResolveScope
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetResolvedObject
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRow
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRowInstall
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRunSlot
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRunsWrite
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetVouchedAccounts
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetWorkRowKinds
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetWrittenValue
- * @uses \OCA\OpenRegister\Service\ExampleSet\FilledRow
- * @uses \OCA\OpenRegister\Service\ExampleSet\FragmentDeclarations
- * @uses \OCA\OpenRegister\Service\ExampleSet\FragmentOrdering
- * @uses \OCA\OpenRegister\Service\ExampleSet\FragmentPart
- * @uses \OCA\OpenRegister\Service\ExampleSet\KeptObjectRewrite
- * @uses \OCA\OpenRegister\Service\ExampleSet\ObjectCheck
- * @uses \OCA\OpenRegister\Service\ExampleSet\RecordLedger
- * @uses \OCA\OpenRegister\Service\ExampleSet\RewriteRun
- * @uses \OCA\OpenRegister\Service\ExampleSet\RewriteTally
- * @uses \OCA\OpenRegister\Service\ExampleSet\RewrittenObject
- * @uses \OCA\OpenRegister\Service\ExampleSet\RowInstallRun
- * @uses \OCA\OpenRegister\Service\ExampleSet\RowInstallStep
- * @uses \OCA\OpenRegister\Service\Flow\FlowPublishOptions
- * @uses \OCA\OpenRegister\Service\Task\TaskImport
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountsRemoval
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRecordedObject
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemovalRun
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRestorePart
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRunCheck
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFlows::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRuns::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskClaim::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTasks::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetValues::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineKinds::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetInstaller::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRemoval::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinkMint::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppConfig::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppointments::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetArchival::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAuditEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCasePlans::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChanges::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCollectivesPages::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDeckCards::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEmailLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetExportRuns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetExternalTask::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFiles::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnFilesAccount::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetGrants::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOrganisationCreator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetLock::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetNotes::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetParties::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPaths::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPeople::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPrerequisites::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetProof::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetReadStates::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRewriter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkConversations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskChecklist::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskDates::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\ExampleSet\ExampleSetTimelineEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetUserPreferences::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetWatchers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCastShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentFile::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetProofPlace::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\CastOrganisationsRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountsInstall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppAndHistoryRowKinds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppRowKinds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCastOrganisations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFields::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFollower::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeReadBack::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCheckRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDateValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFillRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetHistoryRowKinds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallerObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallerSetup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallerWriters::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetKeptObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetLinkRowKinds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetMoment::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetNewAccount::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnRowKinds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRecordPart::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverSettings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetResolveScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetResolvedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowInstall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRunSlot::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRunsWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetVouchedAccounts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetWorkRowKinds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetWrittenValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\FilledRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\FragmentDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\FragmentOrdering::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\FragmentPart::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\KeptObjectRewrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ObjectCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\RecordLedger::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\RewriteRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\RewriteTally::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\RewrittenObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\RowInstallRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\RowInstallStep::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowPublishOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskImport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountsRemoval::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRecordedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemovalRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRestorePart::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRunCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskCalendar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\VtodoCalendarLocator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ExampleSetInstalledEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunSeeds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskSeeds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskSeedRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDefinitions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDefinitionVersions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNewOwnership::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunSharedValues::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeResolver::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEntryCompleteness::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEventIcs::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetLetGo::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPeoplePlan::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRefusals::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetSeedShape::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskFieldChecks::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Task\TaskCarryOver::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Support\NameList::class)]
 class ExampleSetFlowRunsTest extends ExampleSetTestCase {
 	/**
 	 * The cast and a case schema.
@@ -235,56 +269,56 @@ class ExampleSetFlowRunsTest extends ExampleSetTestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-set-task-waiting-run-and-claim/specs/example-sets/spec.md#requirement-a-fragments-flow-may-carry-a-run-that-waits-on-a-task
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragments-flow-may-carry-a-run-that-waits-on-a-task
 	 */
 	public function testAWaitingRunIsWrittenAsALiveWaitAndItsTaskFillsTheSlot(): void {
 		$this->fragment(runs: [self::waitingRun()], tasks: [self::hearingTask()]);
 		$plan = $this->catalogue->gather(set: 'demo');
 
-		$this->assertSame(expected: [], actual: $this->installer->check(plan: $plan, today: $this->today())['refusals']);
-		$this->assertSame(expected: [], actual: $this->flowRuns, message: 'the check writes no run');
+		$this->assertSame([], $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
+		$this->assertSame([], $this->flowRuns, 'the check writes no run');
 
-		$report = $this->installer->install(plan: $plan, today: $this->today());
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertTrue($report['ok'], (string) json_encode($report));
 
 		$flow = array_values($this->flows)[0];
-		$this->assertCount(expectedCount: 1, haystack: $this->flowRuns);
+		$this->assertCount(1, $this->flowRuns);
 		$run = array_values($this->flowRuns)[0];
-		$this->assertSame(expected: FlowRun::STATUS_SUSPENDED, actual: $run->getStatus());
-		$this->assertSame(expected: $flow->getUuid(), actual: $run->getFlowId());
-		$this->assertSame(expected: ['hoorzitting' => 1], actual: $run->getMarking());
-		$this->assertCount(expectedCount: 1, haystack: (array) $run->getPlaceItems()['hoorzitting']);
-		$this->assertCount(expectedCount: 1, haystack: (array) $run->getItems());
-		$this->assertSame(expected: 'esra.demir', actual: $run->getTriggeredBy());
+		$this->assertSame(FlowRun::STATUS_SUSPENDED, $run->getStatus());
+		$this->assertSame($flow->getUuid(), $run->getFlowId());
+		$this->assertSame(['hoorzitting' => 1], $run->getMarking());
+		$this->assertCount(1, (array) $run->getPlaceItems()['hoorzitting']);
+		$this->assertCount(1, (array) $run->getItems());
+		$this->assertSame('esra.demir', $run->getTriggeredBy());
 
 		$task = array_values($this->engineTasks)[0];
-		$this->assertSame(expected: $run->getUuid(), actual: $task->getRunUuid());
-		$this->assertSame(expected: 'hoorzitting', actual: $task->getNodeId());
+		$this->assertSame($run->getUuid(), $task->getRunUuid());
+		$this->assertSame('hoorzitting', $task->getNodeId());
 
 		$context = (array) $run->getContext();
-		$this->assertSame(expected: $run->getUuid(), actual: $context['runUuid']);
-		$this->assertSame(expected: $flow->getUuid(), actual: $context['flowId']);
-		$this->assertSame(expected: $task->getUuid(), actual: $context['resumeState']['hoorzitting']['taskUuid']);
-		$this->assertNotNull(actual: $run->getResumeAt(), message: 'a filled wait has a heartbeat, so the reaper never takes it');
-		$this->assertGreaterThan(expected: new \DateTime(), actual: $run->getResumeAt());
+		$this->assertSame($run->getUuid(), $context['runUuid']);
+		$this->assertSame($flow->getUuid(), $context['flowId']);
+		$this->assertSame($task->getUuid(), $context['resumeState']['hoorzitting']['taskUuid']);
+		$this->assertNotNull($run->getResumeAt(), 'a filled wait has a heartbeat, so the reaper never takes it');
+		$this->assertGreaterThan(new \DateTime(), $run->getResumeAt());
 
-		$this->assertCount(expectedCount: 1, haystack: $this->taskAudits);
+		$this->assertCount(1, $this->taskAudits);
 		$claim = $this->taskAudits[0];
-		$this->assertSame(expected: 'claim', actual: $claim->getAction());
-		$this->assertSame(expected: 'esra.demir', actual: $claim->getActor());
-		$this->assertSame(expected: (int) $task->getId(), actual: $claim->getTaskId());
-		$this->assertSame(expected: '2026-10-12 09:05', actual: $this->local(moment: $claim->getCreated()));
+		$this->assertSame('claim', $claim->getAction());
+		$this->assertSame('esra.demir', $claim->getActor());
+		$this->assertSame((int) $task->getId(), $claim->getTaskId());
+		$this->assertSame('2026-10-12 09:05', $this->local(moment: $claim->getCreated()));
 
-		$again = $this->installer->install(plan: $plan, today: $this->today());
-		$this->assertTrue(condition: $again['ok'], message: (string) json_encode($again));
-		$this->assertCount(expectedCount: 1, haystack: $this->flowRuns, message: 'a kept flow writes its run once');
-		$this->assertCount(expectedCount: 1, haystack: $this->taskAudits, message: 'a kept task is claimed once');
+		$again = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertTrue($again['ok'], (string) json_encode($again));
+		$this->assertCount(1, $this->flowRuns, 'a kept flow writes its run once');
+		$this->assertCount(1, $this->taskAudits, 'a kept task is claimed once');
 
 		$removed = $this->remover->remove(set: 'demo');
-		$this->assertSame(expected: [], actual: $removed['failed']);
-		$this->assertSame(expected: [], actual: $this->engineTasks);
-		$this->assertSame(expected: [], actual: $this->flowRuns);
-		$this->assertSame(expected: [], actual: $this->flows);
+		$this->assertSame([], $removed['failed']);
+		$this->assertSame([], $this->engineTasks);
+		$this->assertSame([], $this->flowRuns);
+		$this->assertSame([], $this->flows);
 	}//end testAWaitingRunIsWrittenAsALiveWaitAndItsTaskFillsTheSlot()
 
 	/**
@@ -292,17 +326,17 @@ class ExampleSetFlowRunsTest extends ExampleSetTestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-set-task-waiting-run-and-claim/specs/example-sets/spec.md#requirement-a-fragments-flow-may-carry-a-run-that-waits-on-a-task
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragments-flow-may-carry-a-run-that-waits-on-a-task
 	 */
 	public function testARefreshKeepsTheWaitingRun(): void {
 		$this->fragment(runs: [self::waitingRun()], tasks: [self::hearingTask()]);
-		$this->installer->install(plan: $this->catalogue->gather(set: 'demo'), today: $this->today());
+		$this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 		$run = array_key_first($this->flowRuns);
 
-		$report = $this->installer->install(plan: ($this->catalogue->gather(set: 'demo') + ['refresh' => true]), today: $this->today());
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
-		$this->assertSame(expected: [$run], actual: array_keys($this->flowRuns));
-		$this->assertSame(expected: $run, actual: array_values($this->engineTasks)[0]->getRunUuid());
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: ($this->catalogue->gather(set: 'demo') + ['refresh' => true]), today: $this->today()));
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		$this->assertSame([$run], array_keys($this->flowRuns));
+		$this->assertSame($run, array_values($this->engineTasks)[0]->getRunUuid());
 	}//end testARefreshKeepsTheWaitingRun()
 
 	/**
@@ -313,18 +347,17 @@ class ExampleSetFlowRunsTest extends ExampleSetTestCase {
 	 * @param string                           $reason A part of the refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusedWaits
 	 */
+	#[DataProvider('refusedWaits')]
 	public function testACheckRefusesAFaultyWaitAndWritesNothing(array $runs, array $tasks, string $reason): void {
 		$this->fragment(runs: $runs, tasks: $tasks);
-		$refusals = $this->installer->check(plan: $this->catalogue->gather(set: 'demo'), today: $this->today())['refusals'];
+		$refusals = $this->installer->check(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()))['refusals'];
 
-		$this->assertNotSame(expected: [], actual: $refusals);
-		$this->assertStringContainsString(needle: $reason, haystack: implode("\n", $refusals));
-		$this->assertSame(expected: [], actual: $this->flowRuns);
-		$this->assertSame(expected: [], actual: $this->engineTasks);
-		$this->assertSame(expected: [], actual: $this->taskAudits);
+		$this->assertNotSame([], $refusals);
+		$this->assertStringContainsString($reason, implode("\n", $refusals));
+		$this->assertSame([], $this->flowRuns);
+		$this->assertSame([], $this->engineTasks);
+		$this->assertSame([], $this->taskAudits);
 	}//end testACheckRefusesAFaultyWaitAndWritesNothing()
 
 	/**

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Characterisation of the processing register entities (ProcessingLogEntry, Verwerkingsactiviteit, ProcessingPurpose): the registered field types and the serialised shape,
+ * Characterisation of the processing register entities (ProcessingLogEntry, ProcessingActivity, ProcessingPurpose): the registered field types and the serialised shape,
  * empty and with every field set, pinned key for key and in order against a golden file.
  *
  * @category Test
@@ -22,18 +22,21 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use DateTime;
 use OCA\OpenRegister\Db\ProcessingLogEntry;
 use OCA\OpenRegister\Db\ProcessingPurpose;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
+use OCA\OpenRegister\Db\ProcessingActivity;
 use OCP\AppFramework\Db\Entity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden field types and serialisation.
- *
- * @covers \OCA\OpenRegister\Db\ProcessingLogEntry
- * @covers \OCA\OpenRegister\Db\Verwerkingsactiviteit
- * @covers \OCA\OpenRegister\Db\ProcessingPurpose
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  */
+#[CoversClass(\OCA\OpenRegister\Db\ProcessingLogEntry::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ProcessingActivity::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ProcessingPurpose::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ProcessingEntitiesSerialisationGoldenTest extends TestCase {
 
 	/**
@@ -44,7 +47,7 @@ final class ProcessingEntitiesSerialisationGoldenTest extends TestCase {
 	public static function entities(): array {
 		return [
 			'ProcessingLogEntry' => [ProcessingLogEntry::class],
-			'Verwerkingsactiviteit' => [Verwerkingsactiviteit::class],
+			'ProcessingActivity' => [ProcessingActivity::class],
 			'ProcessingPurpose' => [ProcessingPurpose::class],
 		];
 	}//end entities()
@@ -55,9 +58,8 @@ final class ProcessingEntitiesSerialisationGoldenTest extends TestCase {
 	 * @param class-string<Entity> $class The entity.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider entities
 	 */
+	#[DataProvider('entities')]
 	public function testFieldTypesAndSerialisedShape(string $class): void {
 		$golden = json_decode((string) file_get_contents(__DIR__ . '/fixtures/processingEntitiesSerialisationGoldenTest.json'), true)[$class];
 

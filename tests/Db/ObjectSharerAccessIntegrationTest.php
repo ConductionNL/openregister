@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 
 declare(strict_types=1);
@@ -33,15 +33,21 @@ namespace OCA\OpenRegister\Tests\Db;
 
 use OCA\OpenRegister\BackgroundJob\SharerAccessSweepJob;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectInsert;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Service\Rbac\LinkInvitation;
+use OCA\OpenRegister\Service\Rbac\LinkProtection;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantResolver;
 use OCA\OpenRegister\Service\Rbac\ObjectOwnershipService;
 use OCA\OpenRegister\Service\Rbac\ObjectSharingService;
+use OCA\OpenRegister\Service\Rbac\OwnedRecord;
+use OCA\OpenRegister\Service\Rbac\OwnershipHandover;
 use OCA\OpenRegister\Service\Rbac\ShareGrantAttributes;
 use OCP\Constants;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -52,12 +58,11 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Share\IManager;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class ObjectSharerAccessIntegrationTest extends TestCase {
 
 	private const PASSWORD = 'Sharer-Test-Pass-123';
@@ -162,7 +167,7 @@ class ObjectSharerAccessIntegrationTest extends TestCase {
 
 		$this->as('stranger');
 		$this->assertRefused(fn () => $this->sharing()->grant(object: $object, type: 'user', shareWith: $this->uid('recipient')));
-		$this->assertRefused(fn () => $this->sharing()->createLink(object: $object));
+		$this->assertRefused(fn () => $this->sharing()->createLink(object: $object, invitation: new LinkInvitation(recipient: null, permissions: Constants::PERMISSION_READ, protection: new LinkProtection(password: null, expiration: null))));
 
 		$this->assertSame([], $this->sharesTo(role: 'recipient', object: $object), 'a refused grant must leave no share behind');
 		$this->assertSame([], $this->sharesTo(role: 'stranger', object: $object), 'a refused caller must get no view of the folder');
@@ -184,7 +189,7 @@ class ObjectSharerAccessIntegrationTest extends TestCase {
 
 		$this->assertRefused(fn () => $this->sharing()->grant(object: $object, type: 'user', shareWith: $this->uid('stranger'), permissions: Constants::PERMISSION_READ));
 		$this->assertRefused(fn () => $this->sharing()->grant(object: $object, type: 'user', shareWith: $this->uid('stranger'), permissions: 15));
-		$this->assertRefused(fn () => $this->sharing()->createLink(object: $object));
+		$this->assertRefused(fn () => $this->sharing()->createLink(object: $object, invitation: new LinkInvitation(recipient: null, permissions: Constants::PERMISSION_READ, protection: new LinkProtection(password: null, expiration: null))));
 
 		$this->assertSame([], $this->sharesTo(role: 'stranger', object: $object));
 		$this->assertSame([], $this->sharesTo(role: 'recipient', object: $object), 'a refused reader must get no view of the folder');
@@ -201,7 +206,7 @@ class ObjectSharerAccessIntegrationTest extends TestCase {
 
 		$this->as('owner');
 		$this->assertRefused(fn () => $this->sharing()->grant(object: $object, type: 'user', shareWith: $this->uid('recipient')));
-		$this->assertRefused(fn () => $this->sharing()->createLink(object: $object));
+		$this->assertRefused(fn () => $this->sharing()->createLink(object: $object, invitation: new LinkInvitation(recipient: null, permissions: Constants::PERMISSION_READ, protection: new LinkProtection(password: null, expiration: null))));
 		$this->assertSame([], $this->sharesTo(role: 'owner', object: $object));
 	}//end testAFormerOwnerCannotShare()
 
@@ -238,7 +243,7 @@ class ObjectSharerAccessIntegrationTest extends TestCase {
 	public function testTheOwnerLinksInTheirOwnNameAndCanRevoke(): void {
 		[, , $object] = $this->object(key: 'linked', private: true);
 
-		$link = $this->sharing()->createLink(object: $object);
+		$link = $this->sharing()->createLink(object: $object, invitation: new LinkInvitation(recipient: null, permissions: Constants::PERMISSION_READ, protection: new LinkProtection(password: null, expiration: null)));
 		$stored = $this->shareManager()->getShareByToken((string)$link['token']);
 		$this->assertSame($this->uid('owner'), $stored->getSharedBy(), 'the link must be in the name of the user who asked');
 
@@ -263,9 +268,9 @@ class ObjectSharerAccessIntegrationTest extends TestCase {
 		$view = $views[0];
 		$this->assertTrue((new ShareGrantAttributes())->isSharerAccess(share: $view), 'the view is marked as a sharer view');
 		$this->assertSame(
-			(Constants::PERMISSION_READ | Constants::PERMISSION_UPDATE | Constants::PERMISSION_CREATE | Constants::PERMISSION_DELETE),
+			(Constants::PERMISSION_READ | Constants::PERMISSION_UPDATE | Constants::PERMISSION_CREATE | Constants::PERMISSION_DELETE | Constants::PERMISSION_SHARE),
 			$view->getPermissions(),
-			'the owner may read and change the files, and may re-share only through OpenRegister'
+			'the owner may read and change the files; the view carries the share bit core needs to let them share through OpenRegister (SharerFolderAccess::viewRights)'
 		);
 
 		$this->assertNotContains(
@@ -274,11 +279,12 @@ class ObjectSharerAccessIntegrationTest extends TestCase {
 			'the sharer view must not be listed as a grant'
 		);
 
-		$resolver = \OC::$server->get(ObjectGrantResolver::class);
-		$resolver->forget();
-		$this->assertNotContains(
-			$object->getUuid(),
-			array_keys($resolver->grantedObjectUuids(userId: $this->uid('owner'))),
+		// The owner's grant map DOES hold the object: the owner issued the
+		// recipient's grant, and the issuer keeps what they issued (D-3,
+		// ObjectGrantResolver::resolve()). So the view itself is asked: the
+		// funnel every grant passes through reads no object from it.
+		$this->assertNull(
+			(new ShareGrantAttributes())->objectUuidOf(share: $view),
 			'the sharer view must not admit anybody as an object grant'
 		);
 	}//end testTheSharersViewIsNoGrantAndCarriesNoMoreThanTheirRights()
@@ -296,10 +302,8 @@ class ObjectSharerAccessIntegrationTest extends TestCase {
 
 		$this->as('admin');
 		\OC::$server->get(ObjectOwnershipService::class)->assign(
-			register: $register,
-			schema: $schema,
-			object: $object,
-			newOwner: $this->uid('successor')
+			record: new OwnedRecord(register: $register, schema: $schema, object: $object),
+			handover: new OwnershipHandover(newOwner: $this->uid('successor'), cascade: false)
 		);
 
 		$this->assertSame([], $this->sharesTo(role: 'owner', object: $object), 'the former owner must lose their view at once');
@@ -487,7 +491,7 @@ class ObjectSharerAccessIntegrationTest extends TestCase {
 		$entity->setSchema((string)$schema->getId());
 		$entity->setObject(['key' => $key]);
 		$entity->setOwner($this->uid('owner'));
-		$stored = $this->mapper->insertObjectEntity($entity, $register, $schema, false);
+		$stored = $this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 
 		if ($private === true) {
 			$qb = $this->db->getQueryBuilder();

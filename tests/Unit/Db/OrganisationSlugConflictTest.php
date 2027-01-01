@@ -24,6 +24,8 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
+use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
+use OCA\OpenRegister\Service\Organisation\OrganisationUserServices;
 use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\OrganisationControllerFactory;
 use OC\DB\Exceptions\DbalException;
@@ -51,29 +53,57 @@ use OCP\ISession;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Runs the organisation create path, endpoint to SQL, against the migrated table.
- *
- * @covers \OCA\OpenRegister\Db\OrganisationMapper
- * @covers \OCA\OpenRegister\Service\OrganisationService
- * @covers \OCA\OpenRegister\Controller\OrganisationController
- * @uses \OCA\OpenRegister\Controller\Support\OrganisationMappers
- * @uses \OCA\OpenRegister\Controller\Support\OrganisationDomain
- * @uses \OCA\OpenRegister\Controller\Support\OrganisationAuditing
- * @uses \OCA\OpenRegister\Controller\Support\OrganisationControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @covers \OCA\OpenRegister\Exception\OrganisationSlugConflictException
- * @covers \OCA\OpenRegister\Service\ObjectSource\OrganisationObjectSourceProvider
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses   \OCA\OpenRegister\Db\Organisation
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Event\OrganisationCreatedEvent
- * @uses   \OCA\OpenRegister\Event\OrganisationUpdatedEvent
  */
+#[CoversClass(\OCA\OpenRegister\Db\OrganisationMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Service\OrganisationService::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\OrganisationController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\OrganisationMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\OrganisationDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\OrganisationAuditing::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\OrganisationControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\OrganisationSlugConflictException::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationObjectSourceProvider::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\OrganisationCreatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\OrganisationUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Support\ConfigServices::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractOrganisationEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Organisation\NewOrganisation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\EntityEventPublisher::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationActingUser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\SourcedTable::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Organisation\OrganisationUserServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationListing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationProjectionParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationSourceAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationSourceContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationWrites::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\OrganisationActiveSelection::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\OrganisationHierarchy::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\OrganisationHierarchyDatabase::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\OrganisationHierarchyLookups::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\OrganisationHierarchyReading::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\OrganisationHierarchyStorage::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\OrganisationMergeChain::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\OrganisationSaveChecks::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Registers\ApplicationConfigurationEvents::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Registers\EntityNarrowing::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Registers\OrganisationSourceEvents::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Registers\RegisterSchemaEvents::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Registers\RelationFlowEvents::class)]
 class OrganisationSlugConflictTest extends TestCase {
 
 	private const TABLE = 'openregister_organisations';
@@ -227,12 +257,12 @@ class OrganisationSlugConflictTest extends TestCase {
 	}//end testSavingAnExistingOrganisationUpdatesIt()
 
 	/**
-	 * Creating the default organisation when its slug is taken uses that organisation
-	 * as it is: its uuid and owner stay.
+	 * Creating the default organisation when its slug is taken by an organisation no
+	 * user owns uses that organisation as it is: its uuid and owner stay.
 	 */
 	public function testTheDefaultOrganisationAdoptsTheRowHoldingItsSlug(): void {
 		$this->database->nameTheIndexInUniqueErrors();
-		$existing = $this->newOrganisation(slug: 'default-organisation', owner: 'alice');
+		$existing = $this->newOrganisation(slug: 'default-organisation', owner: '');
 		$existing->setName('Default Organisation');
 		$existing->setUuid(self::FIRST_UUID);
 		$this->mapper->save($existing);
@@ -241,9 +271,30 @@ class OrganisationSlugConflictTest extends TestCase {
 
 		$this->assertSame(self::FIRST_UUID, $default->getUuid());
 		$this->assertSame([self::FIRST_UUID], $this->column(name: 'uuid'));
-		$this->assertSame(['alice'], $this->column(name: 'owner'));
+		$this->assertSame([''], array_map(static fn ($owner): string => (string) $owner, $this->column(name: 'owner')));
 		$this->assertSame(self::FIRST_UUID, ($this->appValues['defaultOrganisation'] ?? ''));
 	}//end testTheDefaultOrganisationAdoptsTheRowHoldingItsSlug()
+
+	/**
+	 * An organisation a user created under the default organisation's slug is not
+	 * adopted: the default is created under the next reserved name, and the user's
+	 * organisation is left as it is.
+	 */
+	public function testTheDefaultOrganisationPassesOverAUserOwnedRowHoldingItsSlug(): void {
+		$this->database->nameTheIndexInUniqueErrors();
+		$existing = $this->newOrganisation(slug: 'default-organisation', owner: 'alice');
+		$existing->setName('Default Organisation');
+		$existing->setUuid(self::FIRST_UUID);
+		$this->mapper->save($existing);
+
+		$default = $this->service()->ensureDefaultOrganisation();
+
+		$this->assertNotSame(self::FIRST_UUID, $default->getUuid());
+		$this->assertNotSame('default-organisation', $default->getSlug());
+		$this->assertCount(2, $this->column(name: 'uuid'));
+		$this->assertContains('alice', $this->column(name: 'owner'));
+		$this->assertSame($default->getUuid(), ($this->appValues['defaultOrganisation'] ?? ''));
+	}//end testTheDefaultOrganisationPassesOverAUserOwnedRowHoldingItsSlug()
 
 	/**
 	 * Creating through the organisation projection is refused the same way, so the
@@ -405,13 +456,17 @@ class OrganisationSlugConflictTest extends TestCase {
 
 		return new OrganisationService(
 			organisationMapper: $this->mapper,
-			userSession: $userSession,
-			session: $this->createMock(ISession::class),
-			config: $this->createMock(IConfig::class),
-			appConfig: $appConfig,
-			groupManager: $this->createMock(IGroupManager::class),
-			userManager: $this->createMock(IUserManager::class),
-			logger: new NullLogger()
+			users: new OrganisationUserServices(
+				userSession: $userSession,
+				session: $this->createMock(ISession::class),
+				groupManager: $this->createMock(IGroupManager::class),
+				userManager: $this->createMock(IUserManager::class)
+			),
+			platform: new OrganisationPlatformServices(
+				config: $this->createMock(IConfig::class),
+				appConfig: $appConfig,
+				logger: new NullLogger()
+			)
 		);
 	}//end service()
 

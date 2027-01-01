@@ -17,6 +17,7 @@ use OCA\OpenRegister\Exception\RegisterNotFoundException;
 use OCA\OpenRegister\Exception\SchemaNotFoundException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectExporterInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectImporterInterface;
+use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectsControllerFactory;
 use OCA\OpenRegister\Tests\Unit\Support\FindCallShape;
@@ -26,6 +27,8 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -36,41 +39,44 @@ use RuntimeException;
  * Golden test for GET .../reference-options: every refusal, the record it reads and the search it runs.
  *
  * Set UPDATE_GOLDEN=1 to rewrite fixtures/objects-reference-options-golden.json.
- *
- * @covers \OCA\OpenRegister\Controller\ObjectsController
- * @uses   \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses   \OCA\OpenRegister\Controller\Support\GeoServices
- * @uses   \OCA\OpenRegister\Controller\Support\LinkedDataServices
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectGovernanceServices
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectStore
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectTransfer
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectsControllerServices
- * @covers \OCA\OpenRegister\Controller\Support\ReferenceOptionsAnswer
- * @covers \OCA\OpenRegister\Controller\Support\ReferenceOptionsAsk
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectsExtensions
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Exception\RegisterNotFoundException
- * @uses   \OCA\OpenRegister\Exception\SchemaNotFoundException
- * @uses   \OCA\OpenRegister\Service\Schemas\PropertyVocabularyException
- * @uses   \OCA\OpenRegister\Service\Schemas\ReferenceFilterDeclaration
- * @uses   \OCA\OpenRegister\Service\Schemas\ReferenceFilterException
- * @uses   \OCA\OpenRegister\Service\Schemas\ReferenceOptionsReader
- * @uses   \OCA\OpenRegister\Service\WriteCause
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Service\Schemas\ReferenceOptionsReaders
- * @uses \OCA\OpenRegister\Service\Schemas\ReferencePick
- * @uses \OCA\OpenRegister\Support\FilterParams
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectsController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GeoServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\LinkedDataServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectGovernanceServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectStore::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectTransfer::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectsControllerServices::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ReferenceOptionsAnswer::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ReferenceOptionsAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectsExtensions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\RegisterNotFoundException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\SchemaNotFoundException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyVocabularyException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ReferenceFilterDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ReferenceFilterException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ReferenceOptionsReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ReferenceOptionsReaders::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ReferencePick::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FilterParams::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FormerSlugSignal::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\LazyObjectTransfer::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ReferenceOptionsSources::class)]
 class ObjectsControllerReferenceOptionsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/objects-reference-options-golden.json';
 
@@ -149,7 +155,8 @@ class ObjectsControllerReferenceOptionsGoldenTest extends TestCase {
 			return $service;
 		});
 		$service->method('getCurrentSchemaEntity')->willReturn(($setup['noSchema'] ?? false) ? null : $this->schema());
-		$service->method('searchObjectsPaginated')->willReturnCallback(function (...$args) use ($setup): array {
+		$service->method('searchObjectsPaginated')->willReturnCallback(function (array $query = [], bool $_rbac = true, bool $_multitenancy = true, SearchOptions $options = new SearchOptions()) use ($setup): array {
+			$args = [$query, $_rbac, $_multitenancy, $options->deleted, $options->selection->ids, $options->selection->uses, $options->views];
 			$this->calls[] = ['searchObjectsPaginated' => $args];
 			if (($setup['searchFails'] ?? false) === true) {
 				throw new RuntimeException('no search');

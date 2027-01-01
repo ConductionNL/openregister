@@ -1,0 +1,26 @@
+{
+    "problems-only": {
+        "mode": [
+            "none"
+        ],
+        "description": "Show only registers that are absent, behind or missing a schema of the descriptor their app ships"
+    },
+    "import": {
+        "mode": [
+            "required"
+        ],
+        "description": "Re-import the app's REAL register configuration (lib/Settings/<app>_register.json plus register.d), forced, the same import an install or upgrade runs. The slug must be a register that configuration declares. Each schema's authorization becomes the file's, also where it was changed on this instance; every such replacement is counted and recorded on the audit trail. Requires --app."
+    },
+    "mock": {
+        "mode": [
+            "none"
+        ],
+        "description": "With --import: import the app's SAMPLE descriptor (x-openregister.type: mock, demo objects) instead of its real configuration. A mock declares the real register's slug, so the register takes the mock's version."
+    },
+    "app": {
+        "mode": [
+            "required"
+        ],
+        "description": "The app whose configuration --import re-imports."
+    }
+}

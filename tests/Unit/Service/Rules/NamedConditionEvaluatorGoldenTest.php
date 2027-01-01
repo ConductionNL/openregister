@@ -12,7 +12,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -28,6 +28,8 @@ use OCA\OpenRegister\Service\Rules\ConditionEvaluation;
 use OCA\OpenRegister\Service\Rules\ConditionRefusedException;
 use OCA\OpenRegister\Service\Rules\NamedConditionEvaluator;
 use OCA\OpenRegister\Service\Rules\NamedConditionLibrary;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -36,14 +38,13 @@ use PHPUnit\Framework\TestCase;
  * A fixed library and document over the real JSONLogic dialect. Each node's
  * verdict, or its refusal's condition name and reason, was recorded from the
  * code as it stood before the refactor.
- *
- * @covers \OCA\OpenRegister\Service\Rules\NamedConditionEvaluator
- * @uses   \OCA\OpenRegister\Service\Rules\NamedConditionLibrary
- * @uses   \OCA\OpenRegister\Service\Rules\ConditionDialect
- * @uses   \OCA\OpenRegister\Service\Rules\ConditionRefusedException
- * @uses \OCA\OpenRegister\Service\Flow\FlowExpression
- * @uses \OCA\OpenRegister\Service\Rules\ConditionEvaluation
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rules\NamedConditionEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\NamedConditionLibrary::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ConditionDialect::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ConditionRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpression::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ConditionEvaluation::class)]
 class NamedConditionEvaluatorGoldenTest extends TestCase {
 
 	private static function ref(string $name): array {
@@ -118,6 +119,10 @@ class NamedConditionEvaluatorGoldenTest extends TestCase {
 			'two refs inside ==' => [
 				['==' => [true, true], 'and' => [self::ref('hoog'), self::ref('laag')]],
 				'!hoog, laag: a named condition sits inside "==", which this evaluator cannot compose',
+			],
+			'relative time inside if' => [
+				['if' => [['$age' => ['property' => 'ontvangen', 'olderThan' => ['value' => 6, 'unit' => 'weeks']]], true, false]],
+				'!$age: a relative-time condition sits inside "if", which this evaluator cannot compose',
 			],
 			'and with a scalar' => [
 				['and' => 'nope', 'or' => [self::ref('hoog')]],

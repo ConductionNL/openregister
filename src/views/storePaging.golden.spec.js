@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the paging handlers of the deleted-items, audit-trail
  * and search-trail lists: what each asks its store for, the selection it
  * clears, and what it logs when the store fails.
@@ -7,14 +7,11 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import DeletedIndex from './deleted/DeletedIndex.vue'
 import AuditTrailIndex from './logs/AuditTrailIndex.vue'
 import SearchTrailIndex from './logs/SearchTrailIndex.vue'
-import {
-	auditTrailStore,
-	deletedStore,
-	searchTrailStore,
-} from '../store/store.js'
+import { auditTrailStore, deletedStore, searchTrailStore } from '../store/store.js'
 
 jest.mock('../store/store.js', () => ({
 	auditTrailStore: {},
@@ -33,7 +30,10 @@ jest.mock('@nextcloud/l10n', () => ({
 	translatePlural: (app, s) => s,
 }))
 jest.mock('@nextcloud/vue', () => ({}))
-jest.mock('@nextcloud/dialogs', () => ({ showError: () => {}, showSuccess: () => {} }))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: () => {},
+	showSuccess: () => {},
+}))
 jest.mock('@conduction/nextcloud-vue', () => ({}))
 jest.mock('../components/PaginationComponent.vue', () => ({}))
 jest.mock('vue-material-design-icons/TrashCanOutline.vue', () => ({}))
@@ -132,7 +132,8 @@ describe('list paging golden', () => {
 		it(`deleted ${handler}`, async () => {
 			const ctx = context(DeletedIndex)
 			ctx.selectedItems = ['a', 'b', 'c']
-			ctx.loadItems = async () => log.push(['loadItems', [...ctx.selectedItems]])
+			ctx.loadItems = async () =>
+				log.push(['loadItems', [...ctx.selectedItems]])
 			await ctx[handler](['c', 'x', 'a'])
 			expect({ log, selection: ctx.selectedItems }).toMatchSnapshot()
 		})

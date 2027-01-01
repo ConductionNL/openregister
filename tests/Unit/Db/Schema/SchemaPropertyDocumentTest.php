@@ -19,11 +19,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\Schema;
 
 use OCA\OpenRegister\Db\Schema\SchemaPropertyDocument;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument
- */
+#[CoversClass(\OCA\OpenRegister\Db\Schema\SchemaPropertyDocument::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class SchemaPropertyDocumentTest extends TestCase {
 
 	/**

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -6,6 +6,7 @@
  *
  * @spec exclude Unit test of the client-side settings card.
  */
+
 import { mount } from '@vue/test-utils'
 import SettingsCard from './SettingsCard.vue'
 
@@ -58,6 +59,8 @@ describe('SettingsCard', () => {
 			props: { title: 'Cache', collapsible: true, defaultCollapsed: true },
 		})
 		expect(wrapper.find('.up').exists()).toBe(true)
-		expect(wrapper.find('.collapsible-content').element.style.display).toBe('none')
+		expect(wrapper.find('.collapsible-content').element.style.display).toBe(
+			'none',
+		)
 	})
 })

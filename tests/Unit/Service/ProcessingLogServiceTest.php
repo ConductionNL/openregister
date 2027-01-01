@@ -31,7 +31,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\ProcessingLogEntry;
@@ -40,27 +40,36 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapper;
+use OCA\OpenRegister\Service\ProcessingLogLookups;
 use OCA\OpenRegister\Service\ProcessingLogService;
-use OCA\OpenRegister\Service\ProcessingRead;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingRead;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\ProcessingLogService
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\ProcessingLogEntry
- * @uses \OCA\OpenRegister\Db\Verwerkingsactiviteit
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Service\ProcessingRead
- * @uses \OCA\OpenRegister\Service\ReadCaptureRun
- */
+#[CoversClass(\OCA\OpenRegister\Service\ProcessingLogService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ProcessingConfigResolver::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ProcessingAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ProcessingLogEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ProcessingActivity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingRead::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ReadCaptureRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\ProcessingAnnotationReader::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ProcessingLogReadScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ProcessingLogLookups::class)]
 class ProcessingLogServiceTest extends TestCase {
 
 	/**
@@ -69,7 +78,7 @@ class ProcessingLogServiceTest extends TestCase {
 	private $logMapper;
 
 	/**
-	 * @var VerwerkingsactiviteitMapper&MockObject
+	 * @var ProcessingActivityMapper&MockObject
 	 */
 	private $vrwMapper;
 
@@ -97,7 +106,7 @@ class ProcessingLogServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->logMapper = $this->createMock(ProcessingLogMapper::class);
-		$this->vrwMapper = $this->createMock(VerwerkingsactiviteitMapper::class);
+		$this->vrwMapper = $this->createMock(ProcessingActivityMapper::class);
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 		$this->registerMapper = $this->createMock(RegisterMapper::class);
 		$this->userSession = $this->createMock(IUserSession::class);
@@ -108,8 +117,7 @@ class ProcessingLogServiceTest extends TestCase {
 
 		$this->service = new ProcessingLogService(
 			logMapper: $this->logMapper,
-			vrwMapper: $this->vrwMapper,
-			catalog: new SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->createMock(MagicMapperInterface::class)),
+			lookups: new ProcessingLogLookups(catalog: new SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->createMock(MagicMapperInterface::class)), activities: $this->vrwMapper),
 			userSession: $this->userSession,
 			logger: new NullLogger()
 		);
@@ -141,12 +149,12 @@ class ProcessingLogServiceTest extends TestCase {
 	 * @return void
 	 */
 	private function stubSchemaConfig(?array $config): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn($config);
+		$schema = new Schema();
+		$schema->setConfiguration($config);
 		$this->schemaMapper->method('find')->willReturn($schema);
 
-		$register = $this->createMock(Register::class);
-		$register->method('getConfiguration')->willReturn([]);
+		$register = new Register();
+		$register->setConfiguration([]);
 		$this->registerMapper->method('find')->willReturn($register);
 
 	}//end stubSchemaConfig()
@@ -160,7 +168,7 @@ class ProcessingLogServiceTest extends TestCase {
 	 * @return void
 	 */
 	private function stubResolvableActivity(string $uuid, string $status = 'published'): void {
-		$activity = new Verwerkingsactiviteit();
+		$activity = new ProcessingActivity();
 		$activity->setUuid($uuid);
 		$activity->setStatus($status);
 		$this->vrwMapper->method('resolveReference')->willReturn($activity);
@@ -267,7 +275,7 @@ class ProcessingLogServiceTest extends TestCase {
 		$this->vrwMapper->method('resolveReference')->willReturn(null);
 		// No existing fallback → it is seeded; insert returns it with a uuid.
 		$this->vrwMapper->method('findByCode')->willReturn(null);
-		$seeded = new Verwerkingsactiviteit();
+		$seeded = new ProcessingActivity();
 		$seeded->setUuid('fallback-uuid');
 		$this->vrwMapper->method('insert')->willReturn($seeded);
 
@@ -297,7 +305,7 @@ class ProcessingLogServiceTest extends TestCase {
 			]
 		);
 		$this->stubResolvableActivity('retired-uuid', status: 'retired');
-		$fallback = new Verwerkingsactiviteit();
+		$fallback = new ProcessingActivity();
 		$fallback->setUuid('fallback-uuid');
 		$this->vrwMapper->method('findByCode')->willReturn($fallback);
 
@@ -327,7 +335,7 @@ class ProcessingLogServiceTest extends TestCase {
 				],
 			]
 		);
-		$exportActivity = new Verwerkingsactiviteit();
+		$exportActivity = new ProcessingActivity();
 		$exportActivity->setUuid('export-uuid');
 		$exportActivity->setStatus('published');
 		$this->vrwMapper->expects($this->once())
@@ -351,7 +359,11 @@ class ProcessingLogServiceTest extends TestCase {
 	/**
 	 * A list read collapses to a single entry carrying objectCount.
 	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-log-bulk-data-operations
+	 * @e2e avg-verwerkingsregister::log-bulk-data-operations
+	 *
 	 * @return void
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-bulk-list-collapses-to-one-entry
 	 */
 	public function testListReadCollapsesToOneEntry(): void {
 		$this->stubSchemaConfig(
@@ -366,19 +378,55 @@ class ProcessingLogServiceTest extends TestCase {
 			$objects[] = $this->makeObject(['bsn' => (string)$i]);
 		}
 
-		$this->service->recordReadList(objects: $objects, read: new ProcessingRead(action: 'read'));
+		$this->service->recordReadList(objects: $objects, read: new ProcessingRead(action: 'read', query: ['status' => 'open']));
 
 		$this->assertSame(1, $this->service->pendingCount());
 		$this->logMapper->method('insertBatch')->willReturnCallback(
 			function (array $entries): int {
 				$this->assertCount(1, $entries);
 				$this->assertSame(50, $entries[0]->getObjectCount());
+				$this->assertSame(['status' => 'open'], $entries[0]->getQueryParams());
+				$this->assertCount(50, $entries[0]->getObjectUuids());
 				return 1;
 			}
 		);
 		$this->assertSame(1, $this->service->flush());
 
 	}//end testListReadCollapsesToOneEntry()
+
+	/**
+	 * A list of more than 100 objects is still one entry with its count, but names no individual object.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-log-bulk-data-operations
+	 * @e2e avg-verwerkingsregister::log-bulk-data-operations
+	 *
+	 * @return void
+	 */
+	public function testALargeListReadNamesNoIndividualObjects(): void {
+		$this->stubSchemaConfig(
+			[
+				'x-openregister-processing' => ['logReads' => true, 'attribution' => ['default' => 'act']],
+			]
+		);
+		$this->stubResolvableActivity('act-uuid');
+
+		$objects = [];
+		for ($i = 0; $i < 101; $i++) {
+			$objects[] = $this->makeObject(['bsn' => (string)$i]);
+		}
+
+		$this->service->recordReadList(objects: $objects, read: new ProcessingRead(action: 'read'));
+
+		$this->logMapper->method('insertBatch')->willReturnCallback(
+			function (array $entries): int {
+				$this->assertCount(1, $entries);
+				$this->assertSame(101, $entries[0]->getObjectCount());
+				$this->assertEmpty($entries[0]->getObjectUuids());
+				return 1;
+			}
+		);
+		$this->assertSame(1, $this->service->flush());
+	}//end testALargeListReadNamesNoIndividualObjects()
 
 	/**
 	 * A failing flush is fail-soft: it returns 0 and retains the buffer,
@@ -411,8 +459,8 @@ class ProcessingLogServiceTest extends TestCase {
 	 */
 	public function testCaptureIsFailSoftOnSchemaError(): void {
 		$this->schemaMapper->method('find')->willThrowException(new \RuntimeException('boom'));
-		$register = $this->createMock(Register::class);
-		$register->method('getConfiguration')->willReturn([]);
+		$register = new Register();
+		$register->setConfiguration([]);
 		$this->registerMapper->method('find')->willReturn($register);
 
 		// Must NOT throw.

@@ -36,10 +36,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Listener\Support\HandlesObjectDeletion;
 use OCA\OpenRegister\Service\Audit\ContentReportServiceInterface;
 use OCP\EventDispatcher\IEventListener;
@@ -60,12 +60,12 @@ class ContentReportRemovalListener implements IEventListener {
 	 * Wire collaborators.
 	 *
 	 * @param ContentReportServiceInterface $reports The reports and their copies.
-	 * @param AuditTrailMapperInterface $auditTrail Records the removal against the copy.
+	 * @param ObjectAuditRecorderInterface $auditTrail Records the removal against the copy.
 	 * @param LoggerInterface $logger PSR logger for warnings.
 	 */
 	public function __construct(
 		private readonly ContentReportServiceInterface $reports,
-		private readonly AuditTrailMapperInterface $auditTrail,
+		private readonly ObjectAuditRecorderInterface $auditTrail,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -79,7 +79,10 @@ class ContentReportRemovalListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Called by the HandlesObjectDeletion trait.
 	 */
+	#[\Override]
 	private function onObjectDeleted(ObjectEntity $object, string $uuid): void {
 		$copies = $this->reports->noteRemoval(objectUuid: $uuid);
 		if ($copies === []) {
@@ -89,11 +92,26 @@ class ContentReportRemovalListener implements IEventListener {
 			return;
 		}
 
-		// The removal record names the copy, which is the half of the
-		// requirement the report row alone does not satisfy: somebody
-		// reading the TRAIL has to be able to get to the evidence too.
-		$this->auditTrail->recordObjectEvent(
-			event: new ObjectAuditEvent(
+		$this->recordRemoval(object: $object, copies: $copies);
+	}//end onObjectDeleted()
+
+	/**
+	 * Write the removal record that names the copies taken at filing time.
+	 *
+	 * The removal record names the copy, which is the half of the
+	 * requirement the report row alone does not satisfy: somebody
+	 * reading the TRAIL has to be able to get to the evidence too.
+	 *
+	 * @param ObjectEntity      $object The removed object.
+	 * @param array<int, mixed> $copies The copies named on its reports.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 */
+	private function recordRemoval(ObjectEntity $object, array $copies): void {
+		$this->auditTrail->writeObjectEvent(
+			entry: new ObjectAuditEntry(
 				object: $object,
 				action: ContentReportServiceInterface::ACTION_REMOVAL_NAMED,
 				context: [
@@ -102,7 +120,7 @@ class ContentReportRemovalListener implements IEventListener {
 				]
 			)
 		);
-	}//end onObjectDeleted()
+	}//end recordRemoval()
 
 	/**
 	 * Warn that the copies could not be named; the removal itself stands.
@@ -112,7 +130,10 @@ class ContentReportRemovalListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Called by the HandlesObjectDeletion trait.
 	 */
+	#[\Override]
 	private function onDeletionFailure(Throwable $error): void {
 		$this->logger->warning(
 			message: '[ContentReportRemovalListener] Could not name the copies on a removal',

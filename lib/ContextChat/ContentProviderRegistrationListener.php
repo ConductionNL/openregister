@@ -67,6 +67,7 @@ class ContentProviderRegistrationListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/context-chat-provider/spec.md#openregister-registers-a-context-chat-content-provider-only-when-the-platform-is-available
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ContentProviderRegisterEvent) === false) {
 			return;

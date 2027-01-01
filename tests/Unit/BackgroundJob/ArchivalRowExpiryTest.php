@@ -26,23 +26,27 @@ use OCA\OpenRegister\BackgroundJob\ArchivalRowExpiry;
 use OCA\OpenRegister\BackgroundJob\ArchivalSweep;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * When one row of an archival sweep expires, and how unusable rows are skipped.
- *
- * @covers \OCA\OpenRegister\BackgroundJob\ArchivalRowExpiry
- * @covers \OCA\OpenRegister\BackgroundJob\ArchivalSweep
- * @uses   \OCA\OpenRegister\Service\Archival\RetentionEvaluatorFactory
- * @uses   \OCA\OpenRegister\Service\Archival\RetentionEvaluator
- * @uses   \OCA\OpenRegister\Service\Archival\RetentionConditionEvaluator
- * @uses   \OCA\OpenRegister\Service\Archival\AnnotatedRow
- * @uses   \OCA\OpenRegister\Service\Archival\IndexedRule
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\ArchivalRowExpiry::class)]
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\ArchivalSweep::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\RetentionEvaluatorFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\RetentionEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\RetentionClock::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\RetentionConditionEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\AnnotatedRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\IndexedRule::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalContainment::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalParties::class)]
 class ArchivalRowExpiryTest extends TestCase {
 
 	/**
@@ -200,4 +204,19 @@ class ArchivalRowExpiryTest extends TestCase {
 		);
 
 	}//end testUnusableAnnotationWarns()
+	/**
+	 * #3552: a row whose named date property is empty is not swept; a set one is the expiry.
+	 *
+	 * @return void
+	 */
+	public function testADatePropertyDecidesAndAnEmptyOneIsNeverDue(): void {
+		$sweep  = $this->sweep(['retention' => ['default' => 'P1Y', 'dateProperty' => 'archiveActionDate']]);
+		$expiry = new ArchivalRowExpiry($this->logger);
+
+		$this->assertNull($expiry->expiryOf($sweep, ['_created' => '2000-01-01T00:00:00+00:00', 'archiveActionDate' => null]));
+		$this->assertSame(
+			'2040-05-06',
+			$expiry->expiryOf($sweep, ['_created' => '2000-01-01T00:00:00+00:00', 'archiveActionDate' => '2040-05-06'])->format('Y-m-d')
+		);
+	}//end testADatePropertyDecidesAndAnEmptyOneIsNeverDue()
 }//end class

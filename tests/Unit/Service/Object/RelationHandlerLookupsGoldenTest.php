@@ -24,6 +24,8 @@ use OCA\OpenRegister\Service\Object\RelationHandler;
 use OCA\OpenRegister\Service\Object\RelationHandlerStores;
 use OCA\OpenRegister\Service\Object\RelationLookup;
 use OCA\OpenRegister\Service\Relation\RelationTypeResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -35,41 +37,37 @@ use Psr\Log\LoggerInterface;
  * session user; forged user, owner and requester values travel in the query and in the stored
  * object data. Set OR_GOLDEN_RECORD=1 to rewrite the fixture.
  *
- * @covers \OCA\OpenRegister\Service\Object\RelationHandler
- * @covers \OCA\OpenRegister\Service\Object\RelationMap
- * @covers \OCA\OpenRegister\Service\Object\RelationTables
- * @covers \OCA\OpenRegister\Service\Object\RelatedReadFilter
- * @covers \OCA\OpenRegister\Service\Object\RelationLookup
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Object\DraftCallerRule
- * @uses   \OCA\OpenRegister\Service\Object\DraftStatusPolicy
- * @uses   \OCA\OpenRegister\Service\Object\PinnedTable
- * @uses   \OCA\OpenRegister\Service\Object\ReferrerPage
- * @uses   \OCA\OpenRegister\Service\Object\RelatedObjectSet
- * @uses   \OCA\OpenRegister\Service\Object\RelationLink
- * @uses   \OCA\OpenRegister\Service\Object\RelationSource
- * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacPermissionAsk
- * @uses   \OCA\OpenRegister\Db\RegisterSchema
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Service\Object\DraftCaller
- * @uses   \OCA\OpenRegister\Service\Object\DraftSubject
- * @uses   \OCA\OpenRegister\Service\Object\RelationHandlerStores
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Db\MagicMapper\RbacPermissionAsk
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Object\DraftCaller
- * @uses \OCA\OpenRegister\Service\Object\DraftSubject
- * @uses \OCA\OpenRegister\Service\Object\RelationHandlerStores
- *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
  * @SuppressWarnings(PHPMD.TooManyFields)
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\RelationHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\RelationMap::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\RelationTables::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\RelatedReadFilter::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\RelationLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftCallerRule::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftStatusPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PinnedTable::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ReferrerPage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RelatedObjectSet::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RelationLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RelationSource::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacPermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RelationHandlerStores::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
 class RelationHandlerLookupsGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/relation-handler-lookups-golden.json';
@@ -133,7 +131,7 @@ class RelationHandlerLookupsGoldenTest extends TestCase {
 		}
 
 		$expected = json_decode((string) file_get_contents(self::FIXTURE), true);
-		$this->assertSame(expected: $expected, actual: json_decode((string) json_encode($actual, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), true));
+		$this->assertSame($expected, json_decode((string) json_encode($actual, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), true));
 	}//end testScenariosMatchTheGolden()
 
 	/**

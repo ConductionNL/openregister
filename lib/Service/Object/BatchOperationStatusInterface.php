@@ -23,8 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object;
 
 /**
- * The failure read of a streaming batch status, as the bulk save outcome
- * summarises it. Recording outcomes stays on the value object itself.
+ * The read of a streaming batch status (counts, failures, summary array), as the
+ * bulk save controller and outcome summarise it. Recording outcomes stays on the value object itself.
  *
  * @spec openspec/specs/reference-existence-validation/spec.md
  */
@@ -47,4 +47,92 @@ interface BatchOperationStatusInterface {
 	 * @spec openspec/specs/reference-existence-validation/spec.md
 	 */
 	public function getFailedCount(): int;
+	/**
+	 * Number of rows recorded as created.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/specs/reference-existence-validation/spec.md
+	 */
+	public function getCreatedCount(): int;
+
+	/**
+	 * Number of rows recorded as updated.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/specs/reference-existence-validation/spec.md
+	 */
+	public function getUpdatedCount(): int;
+
+	/**
+	 * Number of rows recorded as unchanged.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/specs/reference-existence-validation/spec.md
+	 */
+	public function getUnchangedCount(): int;
+
+	/**
+	 * The whole status as an array, for the streamed bulk save summary.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/reference-existence-validation/spec.md
+	 */
+	public function toArray(): array;
+	/**
+	 * The UUIDs of the rows recorded as created.
+	 *
+	 * @return list<string>
+	 *
+	 * @spec openspec/specs/reference-existence-validation/spec.md
+	 */
+	public function getCreated(): array;
+
+	/**
+	 * The UUIDs of the rows recorded as updated.
+	 *
+	 * @return list<string>
+	 *
+	 * @spec openspec/specs/reference-existence-validation/spec.md
+	 */
+	public function getUpdated(): array;
+
+	/**
+	 * The UUIDs of the rows recorded as unchanged.
+	 *
+	 * @return list<string>
+	 *
+	 * @spec openspec/specs/reference-existence-validation/spec.md
+	 */
+	public function getUnchanged(): array;
+
+	/**
+	 * Number of reference-cache hits during the batch.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/specs/reference-existence-validation/spec.md
+	 */
+	public function getReferenceCacheHits(): int;
+
+	/**
+	 * Number of reference-cache misses during the batch.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/specs/reference-existence-validation/spec.md
+	 */
+	public function getReferenceCacheMisses(): int;
+
+	/**
+	 * Wall-clock duration in seconds, or null while the batch is not completed.
+	 *
+	 * @return float|null
+	 *
+	 * @spec openspec/specs/reference-existence-validation/spec.md
+	 */
+	public function getDurationSeconds(): ?float;
 }//end interface

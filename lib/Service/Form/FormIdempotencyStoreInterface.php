@@ -35,7 +35,7 @@ interface FormIdempotencyStoreInterface {
 	 *
 	 * @return int How many were deleted, so a zero is a counted zero.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+	 * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
 	 */
 	public function purge(): int;
 }//end interface

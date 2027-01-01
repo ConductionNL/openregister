@@ -36,7 +36,7 @@ use OCA\OpenRegister\Db\Schema;
  * this scale cannot place ranks at the most restrictive index: an unlabelled
  * object is maximally protected, never maximally exposed.
  *
- * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md
+ * @spec openspec/specs/classification-clearance/spec.md
  */
 final class ClassificationScale {
 
@@ -46,19 +46,57 @@ final class ClassificationScale {
 	public const ANNOTATION = Schema::CLASSIFICATION_ANNOTATION;
 
 	/**
+	 * The block key choosing how an administrator is cleared.
+	 */
+	public const ADMINISTRATOR_CLEARANCE = 'administratorClearance';
+
+	/**
+	 * An administrator is cleared to the top level (the default).
+	 */
+	public const ADMINISTRATORS_TOP = 'top';
+
+	/**
+	 * An administrator is cleared from the group mappings like everyone else.
+	 */
+	public const ADMINISTRATORS_FROM_GROUPS = 'groups';
+
+	/**
+	 * Group to level mappings.
+	 *
+	 * @var array<int, array{group: string, level: string}>
+	 */
+	private readonly array $clearances;
+
+	/**
+	 * The level of a principal no mapping names.
+	 *
+	 * @var string|null
+	 */
+	private readonly ?string $default;
+
+	/**
+	 * Whether an administrator is cleared from the mappings.
+	 *
+	 * @var boolean
+	 */
+	private readonly bool $bindsAdmin;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string                                          $property   The object property carrying the label.
-	 * @param array<int, string>                              $levels     The labels, least restrictive first.
-	 * @param array<int, array{group: string, level: string}> $clearances Group to level mappings.
-	 * @param string|null                                     $default    The level of a principal no mapping names.
+	 * @param string                            $property The object property carrying the label.
+	 * @param array<int, string>                $levels   The labels, least restrictive first.
+	 * @param ClassificationClearanceRules|null $rules    Who is cleared for which level; nobody when null.
 	 */
 	public function __construct(
 		private readonly string $property,
 		private readonly array $levels,
-		private readonly array $clearances=[],
-		private readonly ?string $default=null,
+		?ClassificationClearanceRules $rules=null,
 	) {
+		$rules            = ($rules ?? new ClassificationClearanceRules());
+		$this->clearances = $rules->clearances;
+		$this->default    = $rules->default;
+		$this->bindsAdmin = $rules->bindsAdmin;
 	}//end __construct()
 
 	/**
@@ -68,7 +106,8 @@ final class ClassificationScale {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-schema-declares-its-own-ordered-classification-vocabulary
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-schema-declares-its-own-ordered-classification-vocabulary
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	public static function fromBlock(array $block): self {
 		$default = null;
@@ -79,17 +118,21 @@ final class ClassificationScale {
 		return new self(
 			property: (string)($block['property'] ?? ''),
 			levels: array_values(array_map('strval', (array)($block['levels'] ?? []))),
-			clearances: array_values(array_filter((array)($block['clearances'] ?? []), 'is_array')),
-			default: $default
+			rules: new ClassificationClearanceRules(
+				clearances: array_values(array_filter((array)($block['clearances'] ?? []), 'is_array')),
+				default: $default,
+				bindsAdmin: ($block[self::ADMINISTRATOR_CLEARANCE] ?? null) === self::ADMINISTRATORS_FROM_GROUPS
+			)
 		);
 	}//end fromBlock()
+
 
 	/**
 	 * The object property that carries the label.
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-schema-declares-its-own-ordered-classification-vocabulary
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-schema-declares-its-own-ordered-classification-vocabulary
 	 */
 	public function property(): string {
 		return $this->property;
@@ -100,29 +143,35 @@ final class ClassificationScale {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-schema-declares-its-own-ordered-classification-vocabulary
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-schema-declares-its-own-ordered-classification-vocabulary
 	 */
 	public function levels(): array {
 		return $this->levels;
 	}//end levels()
 
 	/**
-	 * The group to level mappings.
+	 * The group to level mappings and how an administrator is cleared.
 	 *
-	 * @return array<int, array{group: string, level: string}>
+	 * @return ClassificationClearances
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-principals-clearance-comes-from-declared-group-mappings
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-principals-clearance-comes-from-declared-group-mappings
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
-	public function clearances(): array {
-		return $this->clearances;
-	}//end clearances()
+	public function clearanceRules(): ClassificationClearances {
+		$administrator = self::ADMINISTRATORS_TOP;
+		if ($this->bindsAdmin === true) {
+			$administrator = self::ADMINISTRATORS_FROM_GROUPS;
+		}
+
+		return new ClassificationClearances(mappings: $this->clearances, administrator: $administrator);
+	}//end clearanceRules()
 
 	/**
 	 * The declared default clearance, else the lowest level.
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-principals-clearance-comes-from-declared-group-mappings
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-principals-clearance-comes-from-declared-group-mappings
 	 */
 	public function defaultClearance(): string {
 		if ($this->default !== null && $this->isKnown(label: $this->default) === true) {
@@ -137,7 +186,7 @@ final class ClassificationScale {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-principals-clearance-comes-from-declared-group-mappings
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-principals-clearance-comes-from-declared-group-mappings
 	 */
 	public function highest(): string {
 		return $this->levels[count($this->levels) - 1];
@@ -150,7 +199,7 @@ final class ClassificationScale {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-an-unknown-label-is-most-restrictive-and-an-unresolvable-clearance-is-the-default
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-an-unknown-label-is-most-restrictive-and-an-unresolvable-clearance-is-the-default
 	 */
 	public function isKnown(mixed $label): bool {
 		return is_string($label) === true && in_array($label, $this->levels, true) === true;
@@ -163,7 +212,7 @@ final class ClassificationScale {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-an-unknown-label-is-most-restrictive-and-an-unresolvable-clearance-is-the-default
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-an-unknown-label-is-most-restrictive-and-an-unresolvable-clearance-is-the-default
 	 */
 	public function rankOf(mixed $label): int {
 		if ($this->isKnown(label: $label) === false) {
@@ -181,7 +230,7 @@ final class ClassificationScale {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
 	 */
 	public function admits(string $clearance, mixed $label): bool {
 		return $this->rankOf(label: $label) <= $this->clearanceRank(clearance: $clearance);
@@ -198,7 +247,7 @@ final class ClassificationScale {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
 	 */
 	public function admittedLabels(string $clearance): array {
 		return array_slice($this->levels, 0, $this->clearanceRank(clearance: $clearance) + 1);

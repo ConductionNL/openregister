@@ -19,6 +19,8 @@ use OCA\OpenRegister\Service\Object\ValidationSchemaSource;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -28,11 +30,10 @@ use ReflectionMethod;
  * relations on arrays and objects, array items (as arrays or objects, with inversedBy, a `$ref`
  * or object items with their own properties), direct object properties, string and untyped `$ref`s
  * and nested properties. Set OR_GOLDEN_RECORD=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Service\Object\ValidateObject
- * @uses \OCA\OpenRegister\Service\Object\ValidationLookups
- * @uses \OCA\OpenRegister\Service\Object\ValidationSchemaSource
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ValidateObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ValidationLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ValidationSchemaSource::class)]
 class ValidateObjectTransformPropertyGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/validate-object-transform-property-golden.json';
@@ -99,6 +100,6 @@ class ValidateObjectTransformPropertyGoldenTest extends TestCase {
 		}
 
 		$expected = json_decode((string) file_get_contents(self::FIXTURE), true);
-		$this->assertSame(expected: $expected, actual: $actual);
+		$this->assertSame($expected, $actual);
 	}//end testScenariosMatchTheGolden()
 }//end class

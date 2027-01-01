@@ -10,7 +10,7 @@
  * lifecycle. The two are kept apart by path, not by hope (design — Risks).
  *
  * Structural guarantees, in order of importance:
- * - No verb mutates before {@see TaskAuthorizationService::assertMay()} has
+ * - No verb mutates before {@see TaskAuthorizationServiceInterface::assertMay()} has
  *   passed, and a denial is itself audited (`authorized: false`).
  * - Every mutation and its audit entry commit in ONE transaction: a
  *   completed task without its audit entry is not a reachable state.
@@ -44,11 +44,12 @@ namespace OCA\OpenRegister\Service\Task;
 use DateTime;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskAudit;
-use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Event\TaskTerminalEvent;
 use OCA\OpenRegister\Event\TaskTransitionedEvent;
 use OCA\OpenRegister\Exception\TaskAccessDeniedException;
 use OCA\OpenRegister\Exception\TaskConflictException;
+use OCA\OpenRegister\Exception\TaskMandateRefusedException;
+use OCA\OpenRegister\Exception\TaskSeparationOfDutiesException;
 use OCA\OpenRegister\Exception\TaskSubjectNotFoundException;
 use OCA\OpenRegister\Exception\TaskValidationException;
 use OCA\OpenRegister\Kernel\Contracts\TaskManagerInterface;
@@ -98,41 +99,58 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	private const SEQUENCE_FIELDS = ['sequenceUuid', 'sequencePosition', 'legacyStepId'];
 
 	/**
+	 * Refuses a self-decision on a sequence position; null enforces no sequence policy.
+	 *
+	 * @var TaskSequenceDecisionGuard|null
+	 */
+	private readonly ?TaskSequenceDecisionGuard $sequenceGuard;
+
+	/**
+	 * Refuses a CREATE on an unreadable subject; null uses a guard that refuses every named subject.
+	 *
+	 * @var TaskSubjectAccessGuard|null
+	 */
+	private readonly ?TaskSubjectAccessGuard $subjects;
+
+	/**
+	 * Refuses a delegation without mandate; null uses a guard without collaborators.
+	 *
+	 * @var TaskMandateGuard|null
+	 */
+	private readonly ?TaskMandateGuard $mandates;
+
+	/**
+	 * Routes a task of an absent assignee to a stand-in; null substitutes nobody.
+	 *
+	 * @var TaskSubstitution|null
+	 */
+	private readonly ?TaskSubstitution $substitution;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param TaskAuthorizationService $authorization The per-verb, fail-closed
+	 * @param TaskAuthorizationServiceInterface $authorization The per-verb, fail-closed
 	 *                                                decisions.
 	 * @param TaskLifecycleServices $services The tables, the commit (transaction,
 	 *                                        logger, after-commit announcer),
 	 *                                        the intake (builder, form reader,
 	 *                                        subject locator, editor) and the
 	 *                                        routing strategies.
-	 * @param TaskSequenceDecisionGuard|null $sequenceGuard Refuses a
-	 *                                                      self-decision on a
-	 *                                                      sequence position
-	 *                                                      BEFORE the performer
-	 *                                                      check, so the reason
-	 *                                                      is honest. Nullable
-	 *                                                      for hand-built test
-	 *                                                      services; absent, no
-	 *                                                      sequence policy is
-	 *                                                      enforced here.
-	 * @param TaskSubjectAccessGuard|null $subjects Refuses a CREATE whose
-	 *                                              subject object the caller
-	 *                                              may not read. Absence does
-	 *                                              NOT mean "skipped": the
-	 *                                              guard itself refuses every
-	 *                                              named subject when it has no
-	 *                                              object service to ask, so a
-	 *                                              missing collaborator denies
-	 *                                              rather than admits.
+	 * @param TaskGuards|null $guards The optional guards (sequence decision,
+	 *                               subject access, mandate, substitution);
+	 *                               absent, each guard is absent, with the
+	 *                               meaning {@see TaskGuards} documents.
 	 */
 	public function __construct(
-		private readonly TaskAuthorizationService $authorization,
+		private readonly TaskAuthorizationServiceInterface $authorization,
 		private readonly TaskLifecycleServices $services,
-		private readonly ?TaskSequenceDecisionGuard $sequenceGuard = null,
-		private readonly ?TaskSubjectAccessGuard $subjects = null,
+		?TaskGuards $guards=null,
 	) {
+		$guards ??= new TaskGuards();
+		$this->sequenceGuard = $guards->sequenceGuard;
+		$this->subjects      = $guards->subjects;
+		$this->mandates      = $guards->mandates;
+		$this->substitution  = $guards->substitution;
 
 	}//end __construct()
 
@@ -148,6 +166,25 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 * @var array{assignee: string|null, state: string|null, actor: string|null}|null
 	 */
 	private ?array $pending = null;
+
+	/**
+	 * Audit actions that hand a task to somebody else: after one of these, a
+	 * substitution is no longer the reason the task sits where it sits.
+	 *
+	 * @var array<int, string>
+	 */
+	private const REASSIGNING_ACTIONS = ['assign', 'reassign', 'delegate', 'claim', 'unclaim', 'offer', TaskSubstitution::ACTION_RETURN];
+
+	/**
+	 * The reserved enforcing timer outcomes: outcome => (target state, recorded outcome, audited action).
+	 *
+	 * @var array<string, array{0: string, 1: string, 2: string}>
+	 */
+	private const RESERVED_TIMER_OUTCOMES = [
+		'skip' => [Task::STATE_COMPLETED, 'skipped', 'skip'],
+		'error' => [Task::STATE_TERMINATED, 'failed', 'error'],
+		'dead_letter' => [Task::STATE_DISABLED, 'dead_letter', 'dead_letter'],
+	];
 
 	/**
 	 * Create a task.
@@ -179,9 +216,10 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-is-a-first-class-record-not-a-flow-artefact
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-only-be-created-on-an-object-its-creator-may-read
-	 * @spec openspec/changes/a-task-may-wait-on-another-task/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
 	 * @spec openspec/specs/flow-approval-consolidation/spec.md
 	 */
+	#[\Override]
 	public function create(array $data, ?string $actor): Task {
 		$this->refuseSequenceFields(data: $data);
 
@@ -195,30 +233,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 		(new TaskBlockerGuard(tasks: $this->services->tables->tasks))->refuseHandWrittenState(data: $data);
 
 		if ($this->authorization->isAdministrator(uid: $actor) === false) {
-			// A task is an annotation ON an object, so it inherits that
-			// object's read authorization: knowing a uuid is not entitlement
-			// to write onto what it names, and this endpoint used to treat it
-			// as exactly that. The check runs BEFORE any validation or write,
-			// and before the requester is pinned, so a refused caller leaves
-			// no trace on the record and learns nothing about the object.
-			// Administrators skip it for the reason ObjectsController::show()
-			// skips RBAC for them: they read every object, so it could only
-			// pass.
-			($this->subjects ?? new TaskSubjectAccessGuard())->assertReadable(data: $data);
-
-			// An ordinary caller is the requester of what they create: they
-			// may not write somebody else's name into the seat that owns
-			// cancel and reassign. And they may not create a task that is
-			// born closed (state 'approved' maps to completed with nobody
-			// having completed it): those states arrive only through the
-			// verbs, or through a trusted migration path.
-			$data['requester'] = $actor;
-			$state = (string)($data['state'] ?? Task::STATE_AVAILABLE);
-			if (TaskState::isTerminal(state: TaskState::normalise(value: $state)['state']) === true) {
-				throw new TaskValidationException(
-					message: sprintf("A task cannot be created in terminal state '%s'; it reaches that state through a lifecycle verb.", $state)
-				);
-			}
+			$data = $this->asOrdinaryCaller(data: $data, actor: $actor);
 		}
 
 		// An ordinary caller may only name a blocker they may read; an
@@ -232,6 +247,45 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	}//end create()
 
 	/**
+	 * The fields of a task an ordinary (non-administrator) caller creates, after the checks only they get.
+	 *
+	 * @param array<string, mixed> $data  The located task fields.
+	 * @param string|null          $actor The caller.
+	 *
+	 * @return array<string, mixed> The fields, with the caller pinned as requester.
+	 *
+	 * @throws TaskValidationException When the task would be born in a terminal state.
+	 */
+	private function asOrdinaryCaller(array $data, ?string $actor): array {
+		// A task is an annotation ON an object, so it inherits that
+		// object's read authorization: knowing a uuid is not entitlement
+		// to write onto what it names, and this endpoint used to treat it
+		// as exactly that. The check runs BEFORE any validation or write,
+		// and before the requester is pinned, so a refused caller leaves
+		// no trace on the record and learns nothing about the object.
+		// Administrators skip it for the reason ObjectsController::show()
+		// skips RBAC for them: they read every object, so it could only
+		// pass.
+		($this->subjects ?? new TaskSubjectAccessGuard())->assertReadable(data: $data);
+
+		// An ordinary caller is the requester of what they create: they
+		// may not write somebody else's name into the seat that owns
+		// cancel and reassign. And they may not create a task that is
+		// born closed (state 'approved' maps to completed with nobody
+		// having completed it): those states arrive only through the
+		// verbs, or through a trusted migration path.
+		$data['requester'] = $actor;
+		$state = (string)($data['state'] ?? Task::STATE_AVAILABLE);
+		if (TaskState::isTerminal(state: TaskState::normalise(value: $state)['state']) === true) {
+			throw new TaskValidationException(
+				message: sprintf("A task cannot be created in terminal state '%s'; it reaches that state through a lifecycle verb.", $state)
+			);
+		}
+
+		return $data;
+	}//end asOrdinaryCaller()
+
+	/**
 	 * Refuse a sequence field on the create path, naming it.
 	 *
 	 * @param array<string, mixed> $data The task fields.
@@ -243,6 +297,23 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 * @spec openspec/specs/flow-approval-consolidation/spec.md
 	 */
 	private function refuseSequenceFields(array $data): void {
+		$given = self::givenSequenceFields(data: $data);
+		if ($given !== []) {
+			throw new TaskValidationException(
+				message: sprintf("Field '%s' is set by the task sequence only and cannot be given when creating a task.", $given[0])
+			);
+		}
+	}//end refuseSequenceFields()
+
+	/**
+	 * The sequence fields the create data carries a value for, in SEQUENCE_FIELDS order,
+	 * then the snapshot's approving outcomes.
+	 *
+	 * @param array<string, mixed> $data The task fields.
+	 *
+	 * @return list<string> The given sequence fields.
+	 */
+	private static function givenSequenceFields(array $data): array {
 		$given = [];
 		foreach (self::SEQUENCE_FIELDS as $field) {
 			if (($data[$field] ?? null) !== null) {
@@ -255,12 +326,8 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 			$given[] = 'templateSnapshot.approvingOutcomes';
 		}
 
-		if ($given !== []) {
-			throw new TaskValidationException(
-				message: sprintf("Field '%s' is set by the task sequence only and cannot be given when creating a task.", $given[0])
-			);
-		}
-	}//end refuseSequenceFields()
+		return $given;
+	}//end givenSequenceFields()
 
 	/**
 	 * Create a task on the TRUSTED path: migrations and in-process callers
@@ -276,10 +343,15 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 * @throws TaskValidationException On any refused value.
 	 * @throws TaskAccessDeniedException Without an acting identity.
 	 *
+	 * A closed task imported here keeps the moment and identity it was
+	 * completed with (`completedAt`, `completedBy`); create() never reads them,
+	 * so an HTTP caller cannot claim a task finished last Tuesday (#3575).
+	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-one-lifecycle-with-every-legacy-value-mapped-onto-it
 	 */
+	#[\Override]
 	public function import(array $data, ?string $actor): Task {
-		return $this->importTask(import: new TaskImport(data: $data, actor: $actor));
+		return $this->importTask(import: new TaskImport(data: $data, actor: $actor, carryOver: new TaskCarryOver(completion: $data)));
 	}//end import()
 
 	/**
@@ -295,19 +367,47 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 * @throws TaskAccessDeniedException Without an acting identity.
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-one-lifecycle-with-every-legacy-value-mapped-onto-it
-	 * @spec openspec/changes/a-task-may-wait-on-another-task/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragments-task-may-carry-the-moment-it-was-created
 	 */
+	#[\Override]
 	public function importTask(TaskImport $import): Task {
 		$data = $this->locate(data: $import->data);
-		$task = $this->services->intake->builder->fromData(data: $data, actor: $import->actor);
-		$task->setCreated($import->createdAt);
+		$task = $this->builtForImport(import: $import, data: $data);
 		$this->refuseUnrenderableForm(task: $task);
 		(new TaskBlockerGuard(tasks: $this->services->tables->tasks))->assertDeclarable(task: $task, mayRead: $import->mayReadBlocker);
 		$act = $this->authorizedCreation(task: $task, actor: $import->actor);
+		$substitution = $this->substituted(task: $task);
 
-		return $this->transactional(mutation: fn (): Task => $this->audited(task: $this->inserted(task: $task, data: $data), act: $act));
+		return $this->transactional(
+			mutation: fn (): Task => $this->withSubstitution(
+				task: $this->audited(task: $this->inserted(task: $task, data: $data), act: $act),
+				substitution: $substitution
+			)
+		);
 	}//end importTask()
+
+	/**
+	 * Build an imported task: its data, its completion when it has one, and the moment it was created.
+	 *
+	 * @param TaskImport $import The import.
+	 * @param array      $data   The located task data.
+	 *
+	 * @return Task The built task, not yet stored.
+	 *
+	 * @throws TaskValidationException On any refused value.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragments-task-may-carry-the-moment-it-was-created
+	 */
+	private function builtForImport(TaskImport $import, array $data): Task {
+		$task = $this->services->intake->builder->fromData(data: $data, actor: $import->actor);
+		if ($import->completion !== null) {
+			$this->services->intake->builder->applyCompletion(task: $task, data: $import->completion);
+		}
+
+		$task->setCreated($import->createdAt);
+		return $task;
+	}//end builtForImport()
 
 	/**
 	 * Authorize the creation of a built task, and remember that it had no
@@ -408,6 +508,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-performer-model-spans-people-groups-agents-and-workers
 	 */
+	#[\Override]
 	public function offer(
 		TaskActorRef|string|null $ref = null,
 		array $pool = [],
@@ -471,12 +572,13 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	private function reroute(Task $task, ?string $actor): Task {
 		$act = new TaskAct(verb: 'offer', actor: $actor, state: $this->route(task: $task));
 		$this->applyState(task: $task, act: $act);
+		$substitution = $this->substituted(task: $task);
 
 		$persisted = $this->persistOpen(task: $task);
 		$this->rewriteCandidateIndex(task: $persisted);
 		$this->appendAudit(task: $persisted, act: $act);
 
-		return $persisted;
+		return $this->withSubstitution(task: $persisted, substitution: $substitution);
 	}//end reroute()
 
 	/**
@@ -528,7 +630,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	}//end route()
 
 	/**
-	 * Edit a task's own fields: title, description, due date, priority.
+	 * Edit a task's own fields: title, description, due date, priority and metadata (never the engine's own keys).
 	 *
 	 * Authorization runs first (the assignee, a pool member or an
 	 * administrator; a denial is audited and writes nothing), then the
@@ -544,12 +646,68 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-s-own-fields-can-be-edited-by-the-people-working-it
 	 */
+	#[\Override]
 	public function edit(TaskActorRef $ref, array $changes): Task {
 		$task = $this->openTaskFor(act: new TaskAct(verb: 'edit', actor: $ref->actor), uuid: $ref->uuid);
-		$changed = ($this->services->intake->editor ?? new TaskEdit())->apply(task: $task, changes: $changes);
+		$changed = $this->services->intake->editor->apply(task: $task, changes: $changes);
 
 		return $this->saveEdit(task: $task, act: new TaskAct(verb: 'edit', actor: $ref->actor, reason: $this->editReason(changed: $changed)));
 	}//end edit()
+
+	/**
+	 * Annotate a terminal task: merge metadata keys into it without moving it.
+	 *
+	 * Authorization runs first (the requester or an administrator; a denial
+	 * is audited and writes nothing). An open task is refused, because an
+	 * open task is edited. The engine's own keys are refused; the change and
+	 * its audit entry are written in one transaction, and an annotation that
+	 * changes nothing writes nothing.
+	 *
+	 * @param TaskActorRef         $ref      The task and the annotating identity.
+	 * @param array<string, mixed> $metadata The metadata keys to set, or null to remove.
+	 *
+	 * @return Task The task as it now stands.
+	 *
+	 * @throws TaskValidationException When the annotation is empty, not a map or names an engine key.
+	 * @throws TaskConflictException When the task is still open.
+	 *
+	 * @spec openspec/changes/task-annotate/specs/flow-tasks/spec.md
+	 */
+	#[\Override]
+	public function annotate(TaskActorRef $ref, array $metadata): Task {
+		$task = $this->services->tables->tasks->findByUuid(uuid: $ref->uuid);
+		$act  = new TaskAct(verb: 'annotate', actor: $ref->actor);
+		$this->authorizeOrRecord(task: $task, act: $act);
+		self::refuseOpenAnnotation(task: $task);
+
+		$changed = ($this->services->intake->editor ?? new TaskEdit())->annotate(task: $task, metadata: $metadata);
+		if ($changed === []) {
+			return $task;
+		}
+
+		$reason = sprintf('Annotated: %s.', implode(', ', $changed));
+
+		return $this->updateAudited(task: $task, act: new TaskAct(verb: 'annotate', actor: $ref->actor, reason: $reason));
+	}//end annotate()
+
+	/**
+	 * Refuse to annotate an open task: an open task is edited.
+	 *
+	 * @param Task $task The task to annotate.
+	 *
+	 * @return void
+	 *
+	 * @throws TaskConflictException When the task is still open.
+	 */
+	private static function refuseOpenAnnotation(Task $task): void {
+		if ($task->isInTerminalState() === true) {
+			return;
+		}
+
+		throw new TaskConflictException(
+			message: sprintf("Verb 'annotate' refused: task '%s' is still open; an open task is edited.", (string)$task->getUuid())
+		);
+	}//end refuseOpenAnnotation()
 
 	/**
 	 * Persist and audit an applied edit, or nothing when nothing changed.
@@ -599,26 +757,37 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
 	 */
+	#[\Override]
 	public function claim(string $uuid, ?string $actor): Task {
 		$act = new TaskAct(verb: 'claim', actor: $actor);
 		$task = $this->openTaskFor(act: $act, uuid: $uuid);
 
-		return $this->transactional(
-			mutation: function () use ($task, $act): Task {
-				$won = $this->services->tables->tasks->claim(taskId: (int)$task->getId(), uid: (string)$act->actor);
-				if ($won === false) {
-					throw new TaskConflictException(
-						message: sprintf("Task '%s' was not claimable: another claim won, or the task is no longer open.", (string)$task->getUuid())
-					);
-				}
-
-				$fresh = $this->services->tables->tasks->findByUuid(uuid: (string)$task->getUuid());
-				$this->appendAudit(task: $fresh, act: $act);
-
-				return $fresh;
-			}
-		);
+		return $this->transactional(mutation: fn (): Task => $this->claimOpen(task: $task, act: $act));
 	}//end claim()
+
+	/**
+	 * Claim an open task for the act's actor and audit it; the caller runs this in a transaction.
+	 *
+	 * @param Task    $task The open task.
+	 * @param TaskAct $act  The claim act; its actor becomes the assignee.
+	 *
+	 * @throws TaskConflictException When another claim won, or the task is no longer open.
+	 *
+	 * @return Task The claimed task, read back.
+	 */
+	private function claimOpen(Task $task, TaskAct $act): Task {
+		$won = $this->services->tables->tasks->claim(taskId: (int)$task->getId(), uid: (string)$act->actor);
+		if ($won === false) {
+			throw new TaskConflictException(
+				message: sprintf("Task '%s' was not claimable: another claim won, or the task is no longer open.", (string)$task->getUuid())
+			);
+		}
+
+		$fresh = $this->services->tables->tasks->findByUuid(uuid: (string)$task->getUuid());
+		$this->appendAudit(task: $fresh, act: $act);
+
+		return $fresh;
+	}//end claimOpen()
 
 	/**
 	 * Unclaim: the assignee returns the task to its pool.
@@ -630,6 +799,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
 	 */
+	#[\Override]
 	public function unclaim(string $uuid, ?string $actor): Task {
 		$act = new TaskAct(verb: 'unclaim', actor: $actor, state: Task::STATE_ENABLED);
 		$task = $this->openTaskFor(act: $act, uuid: $uuid);
@@ -639,6 +809,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 				$task->setAssignee(null);
 				$task->setOnBehalfOf(null);
 				$task->setMandate(null);
+				$task->setMandateEvidence(null);
 
 				return $this->settle(task: $task, act: $act);
 			}
@@ -655,6 +826,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
 	 */
+	#[\Override]
 	public function assign(TaskActorRef $ref, string $assignee): Task {
 		$act = new TaskAct(verb: 'assign', actor: $ref->actor, state: Task::STATE_ACTIVE);
 
@@ -671,6 +843,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
 	 */
+	#[\Override]
 	public function reassign(TaskActorRef $ref, string $assignee): Task {
 		$act = new TaskAct(verb: 'reassign', actor: $ref->actor, state: Task::STATE_ACTIVE);
 
@@ -690,14 +863,25 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @return Task The delegated task.
 	 *
+	 * @throws TaskMandateRefusedException When the delegate does not hold the
+	 *                                     task's mandate; nothing is changed.
+	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-performer-model-spans-people-groups-agents-and-workers
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
 	 */
+	#[\Override]
 	public function delegate(TaskActorRef $ref, TaskDelegation $delegation): Task {
 		$act = new TaskAct(verb: 'delegate', actor: $ref->actor, reason: $delegation->mandate, state: Task::STATE_ACTIVE);
 		$task = $this->openTaskFor(act: $act, uuid: $ref->uuid);
 		$this->refuseBlankDelegation(delegation: $delegation);
 
-		return $this->transactional(mutation: fn (): Task => $this->settle(task: $this->handedOver(task: $task, delegation: $delegation), act: $act));
+		// The delegate must hold what the task requires, BEFORE anything is
+		// written: a refused delegation leaves the task and its audit as they were.
+		$evidence = ($this->mandates ?? new TaskMandateGuard())->assertHolds(task: $task, uid: trim($delegation->delegate));
+
+		return $this->transactional(
+			mutation: fn (): Task => $this->settle(task: $this->handedOver(task: $task, delegation: $delegation, evidence: $evidence), act: $act)
+		);
 	}//end delegate()
 
 	/**
@@ -723,13 +907,15 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @param Task $task The task.
 	 * @param TaskDelegation $delegation The delegate and mandate.
+	 * @param array|null $evidence What the system confirmed the delegate holds.
 	 *
 	 * @return Task The same task, handed over.
 	 */
-	private function handedOver(Task $task, TaskDelegation $delegation): Task {
+	private function handedOver(Task $task, TaskDelegation $delegation, ?array $evidence = null): Task {
 		$task->setOnBehalfOf($task->getOnBehalfOf() ?? $task->getAssignee());
 		$task->setAssignee($delegation->delegate);
 		$task->setMandate($delegation->mandate);
+		$task->setMandateEvidence($evidence);
 
 		return $task;
 	}//end handedOver()
@@ -760,6 +946,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
 	 */
+	#[\Override]
 	public function resolve(TaskActorRef $ref, TaskResolution $resolution): Task {
 		$answer = new TaskAnswer(outcome: 'resolved', resultText: $resolution->resultText, comment: $resolution->comment);
 
@@ -782,9 +969,115 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
 	 */
+	#[\Override]
 	public function completeWithAnswer(string $uuid, TaskAnswer $answer, ?string $actor): Task {
 		return $this->finish(completion: new TaskCompletion(verb: 'complete', uuid: $uuid, answer: $answer, actor: $actor));
 	}//end completeWithAnswer()
+
+	/**
+	 * Complete a task that ended `expired` with a late answer.
+	 *
+	 * The task is reopened and completed as `received`, so it stays the only
+	 * record; the audit trail shows the expiry, the reopening and the
+	 * completion. Any other terminal task stays closed, and the caller needs
+	 * the same rights as for `complete`.
+	 *
+	 * @param TaskActorRef $ref    The task and the answering identity, who needs the same rights as for `complete`.
+	 * @param TaskAnswer   $answer The late answer: result text, comment and any submitted fields.
+	 *
+	 * @return Task The task, completed as `received`.
+	 *
+	 * @throws TaskConflictException When the task did not end `expired`.
+	 * @throws TaskAccessDeniedException When the caller has no rights on the task (audited).
+	 * @throws TaskSeparationOfDutiesException When the caller requested the approval this task decides.
+	 *
+	 * @spec openspec/changes/late-answer-reopens-expired-task/specs/task-expiry-and-outcomes/spec.md
+	 */
+	#[\Override]
+	public function completeLate(TaskActorRef $ref, TaskAnswer $answer): Task {
+		$uuid = $ref->uuid;
+		$actor = $ref->actor;
+		// Separation of duties first, as for every completion (flow-approval-consolidation D-8):
+		// a requester who answers their own expired approval late is refused like an on-time one.
+		$this->assertSequenceDecidable(completion: new TaskCompletion(verb: 'complete', uuid: $uuid, answer: $answer, actor: $actor));
+
+		$task = $this->services->tables->tasks->findByUuid(uuid: $uuid);
+		$this->authorizeOrRecord(task: $task, act: new TaskAct(verb: 'complete', actor: $actor));
+		$this->assertExpired(task: $task);
+
+		$received = new TaskAnswer(outcome: 'received', resultText: $answer->resultText, comment: $answer->comment, payload: $answer->payload);
+
+		return $this->reopenedAndCompleted(task: $task, completion: new TaskCompletion(verb: 'complete', uuid: $uuid, answer: $received, actor: $actor));
+	}//end completeLate()
+
+	/**
+	 * Refuse a task that did not end expired.
+	 *
+	 * @param Task $task The task.
+	 *
+	 * @return void
+	 *
+	 * @throws TaskConflictException When the task is open or ended another way.
+	 */
+	private function assertExpired(Task $task): void {
+		if ($task->isInTerminalState() === true && $task->getOutcome() === 'expired') {
+			return;
+		}
+
+		throw new TaskConflictException(
+			message: sprintf(
+				"Verb 'complete_late' refused: task '%s' is in state '%s' with outcome '%s', not expired.",
+				(string)$task->getUuid(),
+				(string)$task->getState(),
+				(string)$task->getOutcome()
+			)
+		);
+	}//end assertExpired()
+
+	/**
+	 * Reopen an expired task and complete it as received, in one transaction.
+	 *
+	 * @param Task           $task       The expired task.
+	 * @param TaskCompletion $completion The late completion.
+	 *
+	 * @return Task The completed task.
+	 */
+	private function reopenedAndCompleted(Task $task, TaskCompletion $completion): Task {
+		return $this->transactional(
+			mutation: function () use ($task, $completion): Task {
+				$this->reopenExpired(task: $task, actor: $completion->actor);
+				$task->setOutcome('received');
+				$this->writeCompletion(task: $task, completion: $completion);
+				$act = new TaskAct(verb: 'complete', actor: $completion->actor, reason: $completion->comment, state: Task::STATE_COMPLETED);
+
+				return $this->settle(task: $task, act: $act);
+			}
+		);
+	}//end reopenedAndCompleted()
+
+	/**
+	 * Move an expired task back to active and audit the reopening.
+	 *
+	 * @param Task        $task  The expired task.
+	 * @param string|null $actor The identity that answered late.
+	 *
+	 * @return void
+	 *
+	 * @throws TaskConflictException When the row stopped being expired meanwhile.
+	 */
+	private function reopenExpired(Task $task, ?string $actor): void {
+		$act = new TaskAct(verb: 'reopen', actor: $actor, reason: 'Reopened to accept a late answer.', state: Task::STATE_ACTIVE);
+		$this->applyState(task: $task, act: $act);
+		$task->setOutcome(null);
+
+		if ($this->services->tables->tasks->reopenIfExpired(task: $task) === false) {
+			throw new TaskConflictException(
+				message: sprintf("Task '%s' changed while it was being reopened; the late answer was not applied.", (string)$task->getUuid())
+			);
+		}
+
+		$this->appendAudit(task: $task, act: $act);
+	}//end reopenExpired()
 
 	/**
 	 * Cancel: the requester (or an administrator) terminates the task.
@@ -796,6 +1089,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
 	 */
+	#[\Override]
 	public function cancel(TaskActorRef $ref, ?string $reason): Task {
 		$act = new TaskAct(verb: 'cancel', actor: $ref->actor, reason: $reason, state: Task::STATE_TERMINATED);
 		$task = $this->openTaskFor(act: $act, uuid: $ref->uuid);
@@ -829,6 +1123,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-templated-task-freezes-its-template-at-creation
 	 */
+	#[\Override]
 	public function checkChecklistItem(TaskActorRef $ref, ChecklistTick $tick): Task {
 		$task = $this->openTaskFor(act: new TaskAct(verb: 'checklist', actor: $ref->actor), uuid: $ref->uuid);
 		$act = new TaskAct(verb: 'checklist', actor: $ref->actor, reason: $tick->reason());
@@ -893,51 +1188,111 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-that-has-become-moot-is-terminated-not-orphaned
 	 */
+	#[\Override]
 	public function terminateForRun(string $runUuid, string $runStatus): int {
 		if (trim($runUuid) === '') {
 			return 0;
 		}
 
-		$open = $this->services->tables->tasks->findOpenByRunUuid(runUuid: $runUuid);
-		$act = new TaskAct(
+		$act = $this->runTerminationAct(runUuid: $runUuid, runStatus: $runStatus);
+		[$terminated, $failed] = $this->terminateOpenTasks(
+			open: $this->services->tables->tasks->findOpenByRunUuid(runUuid: $runUuid),
+			act: $act
+		);
+		$this->warnUntouched(runUuid: $runUuid, failed: $failed);
+
+		return $terminated;
+	}//end terminateForRun()
+
+	/**
+	 * Terminate each of a run's open tasks; one task's failure must not orphan the rest.
+	 *
+	 * @param array<int, Task> $open The run's open tasks.
+	 * @param TaskAct          $act  The terminate act.
+	 *
+	 * @return array{0: int, 1: array<int, string>} How many were terminated, and the uuids left open by a failure.
+	 */
+	private function terminateOpenTasks(array $open, TaskAct $act): array {
+		$terminated = 0;
+		$failed     = [];
+		foreach ($open as $task) {
+			$outcome = $this->attemptRunTask(task: $task, act: $act);
+			if ($outcome === null) {
+				$failed[] = (string)$task->getUuid();
+			}
+
+			$terminated += (int)($outcome === true);
+		}
+
+		return [$terminated, $failed];
+	}//end terminateOpenTasks()
+
+	/**
+	 * Terminate one of a run's open tasks; a failure is logged, then the caller goes on with the next task.
+	 *
+	 * @param Task    $task The open task.
+	 * @param TaskAct $act  The terminate act; its actor names the run.
+	 *
+	 * @return bool|null True when this call terminated it, false when somebody else closed it first, null when it failed.
+	 */
+	private function attemptRunTask(Task $task, TaskAct $act): ?bool {
+		try {
+			return $this->terminateRunTask(task: $task, act: $act);
+		} catch (Throwable $failure) {
+			$this->services->commit->logger->error(
+				'[TaskService] Propagation could not terminate a task: ' . $failure->getMessage(),
+				['task' => $task->getUuid(), 'run' => $task->getRunUuid(), 'exception' => $failure]
+			);
+			return null;
+		}
+	}//end attemptRunTask()
+
+	/**
+	 * The act that terminates a run's open tasks, with the propagation source as actor.
+	 *
+	 * @param string $runUuid   The terminal run's uuid.
+	 * @param string $runStatus Its terminal status.
+	 *
+	 * @return TaskAct The terminate act.
+	 */
+	private function runTerminationAct(string $runUuid, string $runStatus): TaskAct {
+		return new TaskAct(
 			verb: 'terminate',
 			actor: sprintf('flow-run:%s', $runUuid),
 			reason: sprintf("Run '%s' reached terminal status '%s'.", $runUuid, $runStatus),
 			state: Task::STATE_TERMINATED
 		);
-		$terminated = 0;
-		$failed = [];
-		foreach ($open as $task) {
-			// One task's failure must not orphan the rest of the run's
-			// tasks: each is its own transaction, and a failure is logged
-			// and counted, then the loop continues. A task closed
-			// concurrently (conflict) is already where propagation wanted it.
-			try {
-				$this->transactional(
-					mutation: function () use ($task, $act): Task {
-						$task->setOutcome('terminated');
-						$task->setBlockedReason(null);
+	}//end runTerminationAct()
 
-						return $this->settle(task: $task, act: $act);
-					}
-				);
-				$terminated++;
-			} catch (TaskConflictException) {
-				// Closed by somebody else in the meantime: not our failure.
-				continue;
-			} catch (Throwable $failure) {
-				$failed[] = (string)$task->getUuid();
-				$this->services->commit->logger->error(
-					'[TaskService] Propagation could not terminate a task: ' . $failure->getMessage(),
-					['task' => $task->getUuid(), 'run' => $runUuid, 'exception' => $failure]
-				);
-			}//end try
-		}//end foreach
+	/**
+	 * Terminate one of a run's open tasks in its own transaction.
+	 *
+	 * A task closed concurrently (conflict) is already where propagation
+	 * wanted it: not a failure, and not counted.
+	 *
+	 * @param Task    $task The open task.
+	 * @param TaskAct $act  The terminate act.
+	 *
+	 * @throws Throwable Any other failure, for the caller to log and count.
+	 *
+	 * @return bool True when this call terminated it, false when somebody else closed it first.
+	 */
+	private function terminateRunTask(Task $task, TaskAct $act): bool {
+		try {
+			$this->transactional(
+				mutation: function () use ($task, $act): Task {
+					$task->setOutcome('terminated');
+					$task->setBlockedReason(null);
 
-		$this->warnUntouched(runUuid: $runUuid, failed: $failed);
+					return $this->settle(task: $task, act: $act);
+				}
+			);
+		} catch (TaskConflictException) {
+			return false;
+		}
 
-		return $terminated;
-	}//end terminateForRun()
+		return true;
+	}//end terminateRunTask()
 
 	/**
 	 * Warn about the tasks a run's propagation could not terminate.
@@ -973,6 +1328,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-that-has-become-moot-is-terminated-not-orphaned
 	 */
+	#[\Override]
 	public function terminateAsMoot(
 		string $uuid,
 		TaskTrigger|string|null $trigger = null,
@@ -1033,6 +1389,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-a-human-in-the-loop-semantic-is-not-retired-until-it-has-a-named-home
 	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-a-human-in-the-loop-semantic-is-not-retired-until-it-has-a-named-home
 	 */
+	#[\Override]
 	public function consume(string $uuid, TaskTrigger $trigger): Task {
 		$task = $this->unconsumedApproval(uuid: $uuid);
 		$this->markConsumed(task: $task, source: $trigger->source);
@@ -1140,27 +1497,33 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	private function assertApprovingDecision(Task $task): void {
 		$completed = ((string)$task->getState() === Task::STATE_COMPLETED);
 		if ($completed === false || TaskState::isRejectingOutcome(outcome: $task->getOutcome()) === true) {
-			throw new TaskConflictException(
-				message: sprintf(
-					"Verb 'consume' refused: task '%s' is not an approving decision (state '%s', outcome '%s').",
-					(string)$task->getUuid(),
-					(string)$task->getState(),
-					(string)$task->getOutcome()
-				)
-			);
+			throw self::notApprovingDecision(task: $task);
 		}
 
 		$approving = TaskState::approvingSetOrDefault(declared: (($task->getTemplateSnapshot() ?? [])['approvingOutcomes'] ?? null));
 		if (TaskState::isApprovingOutcome(outcome: $task->getOutcome(), approving: $approving) === false) {
-			throw new TaskConflictException(
-				message: sprintf(
-					"Verb 'consume' refused: task '%s' is undecided: outcome '%s' neither approves nor rejects.",
-					(string)$task->getUuid(),
-					(string)$task->getOutcome()
-				)
-			);
+			$message = "Verb 'consume' refused: task '%s' is undecided: outcome '%s' neither approves nor rejects.";
+			throw new TaskConflictException(message: sprintf($message, (string)$task->getUuid(), (string)$task->getOutcome()));
 		}
 	}//end assertApprovingDecision()
+
+	/**
+	 * The refusal to consume a task that is open or rejected.
+	 *
+	 * @param Task $task The task.
+	 *
+	 * @return TaskConflictException The refusal, naming its state and outcome.
+	 */
+	private static function notApprovingDecision(Task $task): TaskConflictException {
+		return new TaskConflictException(
+			message: sprintf(
+				"Verb 'consume' refused: task '%s' is not an approving decision (state '%s', outcome '%s').",
+				(string)$task->getUuid(),
+				(string)$task->getState(),
+				(string)$task->getOutcome()
+			)
+		);
+	}//end notApprovingDecision()
 
 	/**
 	 * Enable a position: the sequence's own promotion verb.
@@ -1185,6 +1548,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-is-an-ordered-task-sequence-with-one-position-enabled-at-a-time
 	 */
+	#[\Override]
 	public function enable(string $uuid, TaskTrigger $trigger): Task {
 		$act = new TaskAct(verb: 'enable', actor: $trigger->source, reason: $trigger->reason, state: Task::STATE_ENABLED);
 
@@ -1247,6 +1611,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-an-advisory-due-date-notifies-an-enforcing-expiry-transitions
 	 */
+	#[\Override]
 	public function applyTimerOutcome(
 		string $uuid,
 		TimerOutcome|string $outcome,
@@ -1312,17 +1677,12 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-an-advisory-due-date-notifies-an-enforcing-expiry-transitions
 	 */
 	private function timerOutcomeTarget(string $outcome): array {
-		$reserved = [
-			'skip' => [Task::STATE_COMPLETED, 'skipped', 'skip'],
-			'error' => [Task::STATE_TERMINATED, 'failed', 'error'],
-			'dead_letter' => [Task::STATE_DISABLED, 'dead_letter', 'dead_letter'],
-		];
-		if (array_key_exists($outcome, $reserved) === true) {
-			return $reserved[$outcome];
+		if (array_key_exists($outcome, self::RESERVED_TIMER_OUTCOMES) === true) {
+			return self::RESERVED_TIMER_OUTCOMES[$outcome];
 		}
 
 		if (str_starts_with($outcome, 'transition:') === true) {
-			return $this->transitionTarget(outcome: $outcome, reserved: $reserved);
+			return $this->transitionTarget(outcome: $outcome, reserved: self::RESERVED_TIMER_OUTCOMES);
 		}
 
 		throw new TaskValidationException(
@@ -1362,6 +1722,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-is-a-first-class-record-not-a-flow-artefact
 	 */
+	#[\Override]
 	public function get(string $uuid): Task {
 		return $this->services->tables->tasks->findByUuid(uuid: $uuid);
 	}//end get()
@@ -1378,6 +1739,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md
 	 */
+	#[\Override]
 	public function findByKey(string $key): array {
 		$key = trim($key);
 		if ($key === '') {
@@ -1386,6 +1748,26 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 
 		return $this->services->tables->tasks->findByKey(key: $key);
 	}//end findByKey()
+
+	/**
+	 * The open tasks of one kind, oldest first, at most `$limit` of them.
+	 *
+	 * @param string $kind  The kind, as the creator named it.
+	 * @param int    $limit The most tasks to return, clamped to 1..500.
+	 *
+	 * @return array<int, Task> The open tasks; empty for a blank kind.
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-open-tasks-of-one-kind-can-be-listed-outside-an-inbox
+	 */
+	#[\Override]
+	public function findOpenByKind(string $kind, int $limit=100): array {
+		$kind = trim($kind);
+		if ($kind === '') {
+			return [];
+		}
+
+		return $this->services->tables->tasks->findOpenByKind(kind: $kind, limit: min(500, max(1, $limit)));
+	}//end findOpenByKind()
 
 	/**
 	 * Resolve, authorize and audit a verb's task WITHOUT running the verb.
@@ -1406,8 +1788,9 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 * @throws TaskConflictException When the task is already terminal.
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When no such task exists.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
 	 */
+	#[\Override]
 	public function openFor(TaskAct $act, string $uuid): Task {
 		return $this->openTaskFor(act: $act, uuid: $uuid);
 	}//end openFor()
@@ -1423,14 +1806,53 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When no such task exists.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
 	 */
+	#[\Override]
 	public function record(TaskAuditEntry $entry): Task {
 		$task = $this->services->tables->tasks->findByUuid(uuid: $entry->uuid);
 		$act = new TaskAct(verb: $entry->action, actor: $entry->actor, reason: $entry->reason);
 
 		return $this->transactional(mutation: fn (): Task => $this->audited(task: $task, act: $act));
 	}//end record()
+
+	/**
+	 * Record a NAMED action on an open task without moving its state.
+	 *
+	 * Unlike {@see record()}, the action becomes the task's last action, so
+	 * the committed act is announced AS that action and the notification
+	 * rules that address it deliver it (the `due-soon` warning a timer
+	 * raises). A system act: it is not authorized against a person, which is
+	 * why only the engine calls it. The state is untouched; the row is written
+	 * only while still open, so a task closed concurrently is never stamped.
+	 *
+	 * @param TaskAuditEntry $entry The task uuid, the action, the identity recorded as acting and the reason.
+	 *
+	 * @return Task The task, its state unchanged and its last action set.
+	 *
+	 * @throws TaskConflictException When the task is terminal, or was closed concurrently.
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException When no such task exists.
+	 *
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
+	 */
+	public function recordAction(TaskAuditEntry $entry): Task {
+		$task = $this->services->tables->tasks->findByUuid(uuid: $entry->uuid);
+		if ($task->isInTerminalState() === true) {
+			throw new TaskConflictException(
+				message: sprintf("Action '%s' refused: task '%s' is already in terminal state '%s'.", $entry->action, $entry->uuid, (string)$task->getState())
+			);
+		}
+
+		$act = new TaskAct(verb: $entry->action, actor: $entry->actor, reason: $entry->reason);
+
+		return $this->transactional(
+			mutation: function () use ($task, $act): Task {
+				$task->setLastAction($act->verb);
+
+				return $this->persistAudited(task: $task, act: $act);
+			}
+		);
+	}//end recordAction()
 
 	/**
 	 * Append an audit entry without changing the task.
@@ -1455,6 +1877,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-task-audit-is-append-only-and-names-the-performer-type
 	 */
+	#[\Override]
 	public function auditTrail(string $uuid): array {
 		$task = $this->services->tables->tasks->findByUuid(uuid: $uuid);
 
@@ -1475,10 +1898,215 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 		$task = $this->openTaskFor(act: $act, uuid: $assignment->uuid);
 		$this->refuseBlank(value: $assignment->assignee, message: 'An assignment requires a non-empty assignee.');
 
-		$assigned = fn (): Task => $this->assignedTo(task: $task, assignee: $assignment->assignee);
-
-		return $this->transactional(mutation: fn (): Task => $this->settle(task: $assigned(), act: $act));
+		return $this->transactional(mutation: fn (): Task => $this->assignedAndSubstituted(
+			task: $this->assignedTo(task: $task, assignee: $assignment->assignee),
+			act: $act
+		));
 	}//end assignInternal()
+
+	/**
+	 * Hand a just-assigned task to the assignee's stand-in when they are away,
+	 * persist, and audit both.
+	 *
+	 * @param Task    $task The task, its new assignee already set.
+	 * @param TaskAct $act  The assign or reassign act.
+	 *
+	 * @return Task The persisted task.
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+	 */
+	private function assignedAndSubstituted(Task $task, TaskAct $act): Task {
+		$substitution = $this->substituted(task: $task);
+
+		return $this->withSubstitution(task: $this->settle(task: $task, act: $act), substitution: $substitution);
+	}//end assignedAndSubstituted()
+
+	/**
+	 * Route a task to its assignee's stand-in when the assignee is away.
+	 *
+	 * @param Task $task The task, its assignee just set.
+	 *
+	 * @return TaskAct|null The substitution to audit, or null.
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+	 */
+	private function substituted(Task $task): ?TaskAct {
+		if ($this->substitution === null || trim((string)$task->getAssignee()) === '') {
+			return null;
+		}
+
+		return $this->substitution->routeIfAbsent(task: $task);
+	}//end substituted()
+
+	/**
+	 * Audit a substitution decided for a persisted task, if there was one.
+	 *
+	 * @param Task         $task         The persisted task.
+	 * @param TaskAct|null $substitution The substitution, or null.
+	 *
+	 * @return Task The same task.
+	 */
+	private function withSubstitution(Task $task, ?TaskAct $substitution): Task {
+		if ($substitution !== null) {
+			$this->appendAudit(task: $task, act: $substitution);
+		}
+
+		return $task;
+	}//end withSubstitution()
+
+	/**
+	 * Send an open task to its assignee's stand-in, for an absence that began
+	 * after the task was assigned. The system acts; nobody's rights are asked.
+	 *
+	 * @param string $uuid The task uuid.
+	 *
+	 * @return Task|null The task when a substitution was decided (or refused), null when nothing happened.
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+	 */
+	public function substituteForAbsence(string $uuid): ?Task {
+		$task = $this->services->tables->tasks->findByUuid(uuid: $uuid);
+		$substitution = $this->substitutionFor(task: $task);
+		if ($substitution === null) {
+			return null;
+		}
+
+		if ($substitution->verb !== TaskSubstitution::ACTION_SUBSTITUTE) {
+			return $this->transactional(mutation: fn (): Task => $this->audited(task: $task, act: $substitution));
+		}
+
+		return $this->transactional(mutation: fn (): Task => $this->persistAudited(task: $task, act: $substitution));
+	}//end substituteForAbsence()
+
+	/**
+	 * The substitution an open, not yet handed-on task gets, or null.
+	 *
+	 * @param Task $task The task.
+	 *
+	 * @return TaskAct|null The decided substitution (or refusal), or null when nothing happens.
+	 */
+	private function substitutionFor(Task $task): ?TaskAct {
+		if ($task->isInTerminalState() === true || $task->getOnBehalfOf() !== null) {
+			// Closed, or already handled for somebody: a delegated task is not
+			// the absent person's to hand on.
+			return null;
+		}
+
+		return $this->substituted(task: $task);
+	}//end substitutionFor()
+
+	/**
+	 * Give a substituted task back to the person it was substituted for, when
+	 * the stand-in has not acted on it since.
+	 *
+	 * Returns only a task whose LAST substitution was for this absence, so a
+	 * later delegation or reassignment is never undone, and only when no
+	 * audit entry after that substitution names the stand-in as actor:
+	 * taking half-done work away is worse than leaving it.
+	 *
+	 * @param string $uuid      The task uuid.
+	 * @param string $absenceId The absence that ended.
+	 *
+	 * @return Task|null The returned task, or null when it stays.
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-untouched-tasks-return-when-the-absence-ends
+	 */
+	public function returnFromStandIn(string $uuid, string $absenceId): ?Task {
+		$task  = $this->services->tables->tasks->findByUuid(uuid: $uuid);
+		$actor = TaskSubstitution::ACTOR_PREFIX . $absenceId;
+		$pair  = $this->untouchedStandIn(task: $task, actor: $actor);
+		if ($pair === null) {
+			return null;
+		}
+
+		[$absent, $standIn] = $pair;
+		$task->setAssignee($absent);
+		$task->setOnBehalfOf(null);
+		$task->setMandateEvidence(null);
+		$reason = sprintf("The absence of '%s' ended; '%s' had not acted on the task.", $absent, $standIn);
+		$act    = new TaskAct(verb: TaskSubstitution::ACTION_RETURN, actor: $actor, reason: $reason);
+
+		return $this->transactional(mutation: fn (): Task => $this->persistAudited(task: $task, act: $act));
+	}//end returnFromStandIn()
+
+	/**
+	 * The absent person and the stand-in of a substituted task the stand-in has not acted on since the substitution.
+	 *
+	 * @param Task   $task  The task.
+	 * @param string $actor The substitution actor of the ended absence.
+	 *
+	 * @return array{0: string, 1: string}|null The absent person and the stand-in; null when the task stays.
+	 */
+	private function untouchedStandIn(Task $task, string $actor): ?array {
+		$pair = self::absentAndStandIn(task: $task);
+		if ($pair === null) {
+			return null;
+		}
+
+		$entries = $this->services->tables->audits->findForTask(taskId: (int)$task->getId());
+		if ($this->untouchedSince(entries: $entries, actor: $actor, standIn: $pair[1]) === false) {
+			return null;
+		}
+
+		return $pair;
+	}//end untouchedStandIn()
+
+	/**
+	 * The absent person and the stand-in of an open substituted task, or null.
+	 *
+	 * @param Task $task The task.
+	 *
+	 * @return array{0: string, 1: string}|null The absent person and the stand-in, or null.
+	 */
+	private static function absentAndStandIn(Task $task): ?array {
+		$absent = trim((string)$task->getOnBehalfOf());
+		$standIn = trim((string)$task->getAssignee());
+		if ($task->isInTerminalState() === true || $absent === '' || $standIn === '') {
+			return null;
+		}
+
+		return [$absent, $standIn];
+	}//end absentAndStandIn()
+
+	/**
+	 * Whether the task's last move was this absence's substitution and the
+	 * stand-in has not acted since.
+	 *
+	 * @param array<int, TaskAudit> $entries The audit trail, oldest first.
+	 * @param string                $actor   The absence actor.
+	 * @param string                $standIn The stand-in.
+	 *
+	 * @return bool True when it may go back.
+	 */
+	private function untouchedSince(array $entries, string $actor, string $standIn): bool {
+		$found = false;
+		foreach ($entries as $entry) {
+			if ($entry->getAuthorized() === false) {
+				continue;
+			}
+
+			if ($entry->getAction() === TaskSubstitution::ACTION_SUBSTITUTE) {
+				$found = ($entry->getActor() === $actor);
+				continue;
+			}
+
+			$found = ($found === true && self::movesAwayFrom(entry: $entry, standIn: $standIn) === false);
+		}
+
+		return $found;
+	}//end untouchedSince()
+
+	/**
+	 * Whether an audit entry ends the stand-in's untouched hold: the stand-in acted, or the task was reassigned.
+	 *
+	 * @param TaskAudit $entry   The audit entry.
+	 * @param string    $standIn The stand-in.
+	 *
+	 * @return bool
+	 */
+	private static function movesAwayFrom(TaskAudit $entry, string $standIn): bool {
+		return $entry->getActor() === $standIn || in_array($entry->getAction(), self::REASSIGNING_ACTIONS, true) === true;
+	}//end movesAwayFrom()
 
 	/**
 	 * Make an identity the task's own performer, ending any delegation.
@@ -1492,6 +2120,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 		$task->setAssignee($assignee);
 		$task->setOnBehalfOf(null);
 		$task->setMandate(null);
+		$task->setMandateEvidence(null);
 
 		return $task;
 	}//end assignedTo()
@@ -1509,35 +2138,13 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 * @spec openspec/specs/task-expiry-and-outcomes/spec.md#requirement-a-rejecting-completion-honours-the-tasks-declared-reject-behaviour
 	 */
 	private function finish(TaskCompletion $completion): Task {
-		// Separation of duties FIRST (flow-approval-consolidation D-8): a
-		// requester who claimed their own approval would PASS the assignee
-		// check, and refusing after it would report the wrong reason.
-		if ($this->sequenceGuard !== null) {
-			$this->sequenceGuard->assertDecidable(task: $this->services->tables->tasks->findByUuid(uuid: $completion->uuid), actor: $completion->actor);
-		}
+		$this->assertSequenceDecidable(completion: $completion);
 
 		$task = $this->openTaskFor(act: new TaskAct(verb: $completion->verb, actor: $completion->actor), uuid: $completion->uuid);
 		$this->refuseUncommentedRejection(completion: $completion);
+		$this->refuseUnofferedOutcome(task: $task, completion: $completion);
 
-		// Declared reject behaviour (task-expiry-and-outcomes D-5): only
-		// `dead_letter` reroutes the record, through the SAME mapping the
-		// timer path resolves; `skip` and `error` are the resuming
-		// consumer's contract and change nothing about the completion.
-		$recordedOutcome = $completion->outcome;
-		$act = new TaskAct(verb: $completion->verb, actor: $completion->actor, reason: $completion->comment, state: Task::STATE_COMPLETED);
-		if (TaskState::isRejectingOutcome(outcome: $completion->outcome) === true && $task->getOnReject() === 'dead_letter') {
-			[$targetState, $recordedOutcome] = $this->timerOutcomeTarget(outcome: 'dead_letter');
-			$act = new TaskAct(
-				verb: $completion->verb,
-				actor: $completion->actor,
-				reason: sprintf(
-					"Rejected as '%s'; declared onReject 'dead_letter' routed it to the dead letter state. %s",
-					$completion->outcome,
-					(string)$completion->comment
-				),
-				state: $targetState
-			);
-		}
+		[$recordedOutcome, $act] = $this->completionRoute(task: $task, completion: $completion);
 
 		return $this->transactional(
 			mutation: function () use ($task, $completion, $recordedOutcome, $act): Task {
@@ -1549,6 +2156,85 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 		);
 
 	}//end finish()
+
+	/**
+	 * Separation of duties FIRST (flow-approval-consolidation D-8): a
+	 * requester who claimed their own approval would PASS the assignee
+	 * check, and refusing after it would report the wrong reason.
+	 *
+	 * @param TaskCompletion $completion The task and the actor deciding it.
+	 *
+	 * @return void
+	 */
+	private function assertSequenceDecidable(TaskCompletion $completion): void {
+		if ($this->sequenceGuard !== null) {
+			$this->sequenceGuard->assertDecidable(task: $this->services->tables->tasks->findByUuid(uuid: $completion->uuid), actor: $completion->actor);
+		}
+	}//end assertSequenceDecidable()
+
+	/**
+	 * The outcome a completion records and the act that settles it.
+	 *
+	 * Declared reject behaviour (task-expiry-and-outcomes D-5): only
+	 * `dead_letter` reroutes the record, through the SAME mapping the
+	 * timer path resolves; `skip` and `error` are the resuming
+	 * consumer's contract and change nothing about the completion.
+	 *
+	 * @param Task           $task       The open task.
+	 * @param TaskCompletion $completion The verb, outcome, comment and actor.
+	 *
+	 * @return array{0: string|null, 1: TaskAct} The recorded outcome and the settling act.
+	 */
+	private function completionRoute(Task $task, TaskCompletion $completion): array {
+		if (TaskState::isRejectingOutcome(outcome: $completion->outcome) === false || $task->getOnReject() !== 'dead_letter') {
+			$act = new TaskAct(verb: $completion->verb, actor: $completion->actor, reason: $completion->comment, state: Task::STATE_COMPLETED);
+			return [$completion->outcome, $act];
+		}
+
+		[$targetState, $recordedOutcome] = $this->timerOutcomeTarget(outcome: 'dead_letter');
+		$reason = sprintf(
+			"Rejected as '%s'; declared onReject 'dead_letter' routed it to the dead letter state. %s",
+			$completion->outcome,
+			(string)$completion->comment
+		);
+
+		return [$recordedOutcome, new TaskAct(verb: $completion->verb, actor: $completion->actor, reason: $reason, state: $targetState)];
+	}//end completionRoute()
+
+	/**
+	 * A completion's outcome is one the task offers, BEFORE any mutation.
+	 *
+	 * A task that declares `outcomes` (a flow's user task, from its node's
+	 * config) routes its run on them: an outcome it does not offer takes no
+	 * exit it was built for, so a caller who sends `approved` to a task that
+	 * offers `endorsed, rejected, returned` would move the run along a path
+	 * the task's author never offered. A task that declares none keeps every
+	 * outcome, `done` included. Only the `complete` verb is checked: `resolve`
+	 * records a resolution, not a choice among the offered answers.
+	 *
+	 * @param Task           $task       The open task.
+	 * @param TaskCompletion $completion The completion.
+	 *
+	 * @return void
+	 *
+	 * @throws TaskValidationException When the task offers outcomes and this is not one of them.
+	 *
+	 * @spec openspec/specs/task-expiry-and-outcomes/spec.md#requirement-a-completion-outcome-is-one-the-task-offers
+	 */
+	private function refuseUnofferedOutcome(Task $task, TaskCompletion $completion): void {
+		if ($completion->verb !== 'complete') {
+			return;
+		}
+
+		$offered = array_values(array_filter(array_map('strval', (array)(($task->getMetadata() ?? [])['outcomes'] ?? []))));
+		if ($offered === [] || in_array($completion->outcome, $offered, true) === true) {
+			return;
+		}
+
+		throw new TaskValidationException(
+			message: sprintf("Outcome '%s' is not one this task offers (%s).", $completion->outcome, implode(', ', $offered))
+		);
+	}//end refuseUnofferedOutcome()
 
 	/**
 	 * Comment-mandatory-on-reject, BEFORE any mutation: refused means the
@@ -1609,6 +2295,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-task-forms/spec.md#requirement-a-completion-payload-is-validated-by-the-lifecycle-input-allowlist-and-by-nothing-else
 	 */
+	#[\Override]
 	public function authorizedOpenTask(TaskAct $act, string $uuid): Task {
 		return $this->openTaskFor(act: $act, uuid: $uuid);
 	}//end authorizedOpenTask()
@@ -1629,6 +2316,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-task-forms/spec.md#requirement-a-validation-failure-names-its-fields-and-completes-nothing
 	 */
+	#[\Override]
 	public function recordRefusedCompletion(Task $task, TaskAct $attempt): void {
 		if ($task->getId() === null) {
 			return;
@@ -1890,6 +2578,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 		$entry->setPerformerType($task->getPerformerType());
 		$entry->setOnBehalfOf($task->getOnBehalfOf());
 		$entry->setMandate($task->getMandate());
+		$entry->setMandateEvidence($task->getMandateEvidence());
 		$entry->setReason($act->reason);
 
 		return $entry;
@@ -1927,27 +2616,41 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 		// (that walk can complete further tasks re-entrantly).
 		$this->announce(task: $result);
 
-		// Terminality is announced HERE, after the commit and from the one
-		// place every mutation passes, so no verb can forget it (the same
-		// choke-point argument FlowRunMapper::update() makes for runs). After
-		// the commit, never inside it: the flow-side listener may continue the
-		// task's run in-request, and that walk must find a completion that
-		// already exists on its own. A listener failure is logged and
-		// swallowed: the caller has a committed task in hand and must be told
-		// so, whatever the run did with it afterwards.
-		if ($this->services->commit->dispatcher !== null && $result->isInTerminalState() === true) {
-			try {
-				$this->services->commit->dispatcher->dispatchTyped(new TaskTerminalEvent(task: $result));
-			} catch (Throwable $listenerFailure) {
-				$this->services->commit->logger->warning(
-					'[TaskService] A terminal-task listener failed; the task itself is unaffected: ' . $listenerFailure->getMessage(),
-					['task' => $result->getUuid(), 'exception' => $listenerFailure]
-				);
-			}
-		}
+		$this->announceTerminal(task: $result);
 
 		return $result;
 	}//end transactional()
+
+	/**
+	 * Announce a committed task that reached a terminal state.
+	 *
+	 * Terminality is announced HERE, after the commit and from the one
+	 * place every mutation passes, so no verb can forget it (the same
+	 * choke-point argument FlowRunMapper::update() makes for runs). After
+	 * the commit, never inside it: the flow-side listener may continue the
+	 * task's run in-request, and that walk must find a completion that
+	 * already exists on its own. A listener failure is logged and
+	 * swallowed: the caller has a committed task in hand and must be told
+	 * so, whatever the run did with it afterwards.
+	 *
+	 * @param Task $task The committed task.
+	 *
+	 * @return void
+	 */
+	private function announceTerminal(Task $task): void {
+		if ($this->services->commit->dispatcher === null || $task->isInTerminalState() === false) {
+			return;
+		}
+
+		try {
+			$this->services->commit->dispatcher->dispatchTyped(new TaskTerminalEvent(task: $task));
+		} catch (Throwable $listenerFailure) {
+			$this->services->commit->logger->warning(
+				'[TaskService] A terminal-task listener failed; the task itself is unaffected: ' . $listenerFailure->getMessage(),
+				['task' => $task->getUuid(), 'exception' => $listenerFailure]
+			);
+		}
+	}//end announceTerminal()
 
 	/**
 	 * Announce a COMMITTED transition to the projections.
@@ -1961,7 +2664,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-delivery-failure-never-fails-the-task
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-delivery-failure-never-fails-the-task
 	 */
 	private function announce(Task $task): void {
 		$pending = $this->pending;
@@ -1972,14 +2675,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 		}
 
 		try {
-			$this->services->commit->dispatcher->dispatchTyped(
-				new TaskTransitionedEvent(
-					task: $task,
-					previousAssignee: ($pending['assignee'] ?? $task->getAssignee()),
-					previousState: ($pending['state'] ?? null),
-					actor: ($pending['actor'] ?? null)
-				)
-			);
+			$this->services->commit->dispatcher->dispatchTyped(self::transitionedEvent(task: $task, pending: $pending));
 		} catch (Throwable $failure) {
 			$this->services->commit->logger->warning(
 				'[TaskService] A projection failed after the transition committed; the task is unchanged by it: ' . $failure->getMessage(),
@@ -1987,6 +2683,23 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 			);
 		}
 	}//end announce()
+
+	/**
+	 * The transition event of a committed task, from the state it held before the verb.
+	 *
+	 * @param Task                      $task    The committed task.
+	 * @param array<string, mixed>|null $pending The assignee, state and actor recorded before the mutation.
+	 *
+	 * @return TaskTransitionedEvent The event.
+	 */
+	private static function transitionedEvent(Task $task, ?array $pending): TaskTransitionedEvent {
+		return new TaskTransitionedEvent(
+			task: $task,
+			previousAssignee: ($pending['assignee'] ?? $task->getAssignee()),
+			previousState: ($pending['state'] ?? null),
+			actor: ($pending['actor'] ?? null)
+		);
+	}//end transitionedEvent()
 
 	/**
 	 * Rewrite the candidate INDEX rows from the task's JSON record.
@@ -2001,36 +2714,37 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-performer-model-spans-people-groups-agents-and-workers
 	 */
 	private function rewriteCandidateIndex(Task $task): void {
-		$rows = [];
-		foreach (($task->getCandidateUsers() ?? []) as $uid) {
-			$rows[] = [
-				'kind' => 'user',
-				'ref' => (string)$uid,
-			];
-		}
-
-		foreach (($task->getCandidateGroups() ?? []) as $groupId) {
-			// A typed `{type, id}` entry is never a bare group name.
-			if (is_array($groupId) === true) {
-				continue;
-			}
-
-			$rows[] = [
-				'kind' => 'group',
-				'ref' => (string)$groupId,
-			];
-		}
+		// A typed `{type, id}` entry is never a bare group name.
+		$groups = array_filter(($task->getCandidateGroups() ?? []), static fn (mixed $groupId): bool => is_array($groupId) === false);
+		$rows   = [
+			...self::candidateRows(kind: 'user', refs: ($task->getCandidateUsers() ?? [])),
+			...self::candidateRows(kind: 'group', refs: $groups),
+		];
 
 		$role = trim((string)$task->getCandidateRole());
 		if ($role !== '') {
-			$rows[] = [
-				'kind' => 'role',
-				'ref' => $role,
-			];
+			$rows[] = ['kind' => 'role', 'ref' => $role];
 		}
 
 		$this->services->tables->candidates->replaceForTask(taskId: (int)$task->getId(), candidates: $rows);
 	}//end rewriteCandidateIndex()
+
+	/**
+	 * One candidate index row per reference, in order.
+	 *
+	 * @param string            $kind The candidate kind: `user` or `group`.
+	 * @param array<int, mixed> $refs The user ids or group names.
+	 *
+	 * @return list<array{kind: string, ref: string}> The rows.
+	 */
+	private static function candidateRows(string $kind, array $refs): array {
+		$rows = [];
+		foreach ($refs as $ref) {
+			$rows[] = ['kind' => $kind, 'ref' => (string)$ref];
+		}
+
+		return $rows;
+	}//end candidateRows()
 
 	/**
 	 * The trigger of a call that gave its source and reason separately.

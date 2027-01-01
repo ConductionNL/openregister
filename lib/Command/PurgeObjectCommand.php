@@ -39,16 +39,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Command;
 
+use OCA\OpenRegister\Command\Support\CommandOptions;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
-use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use OCA\OpenRegister\Command\Support\PurgeSwitches;
 
@@ -60,22 +57,9 @@ use OCA\OpenRegister\Command\Support\PurgeSwitches;
 class PurgeObjectCommand extends Command {
 
 	/**
-	 * The options, in declaration order: name => [mode, description]. None has a shortcut.
+	 * Why an archival record is not purged without --force; %s is the schema's label.
 	 */
-	private const OPTIONS = [
-		'import-job' => [
-			InputOption::VALUE_REQUIRED,
-			'Also purge every object this import job created, such as an app\'s example set',
-		],
-		'force' => [
-			InputOption::VALUE_NONE,
-			'Also purge records on archival schemas, and records that are still live',
-		],
-		'apply' => [
-			InputOption::VALUE_NONE,
-			'Actually destroy the rows. Without it the command reports what it would do',
-		],
-	];
+	private const ARCHIVAL_REFUSAL = 'schema "%s" declares x-openregister-archival. Pass --force to purge a legally retained record.';
 
 	/**
 	 * Magic-table object lookup and delete.
@@ -85,11 +69,11 @@ class PurgeObjectCommand extends Command {
 	private readonly MagicMapperInterface $objectMapper;
 
 	/**
-	 * Schema lookup, to read the archival annotation.
+	 * Finds a named object, deleted or not, with the schema that says whether it is archival.
 	 *
-	 * @var SchemaMapperInterface
+	 * @var PurgeCandidates
 	 */
-	private readonly SchemaMapperInterface $schemaMapper;
+	private readonly PurgeCandidates $candidates;
 
 	/**
 	 * Wire the mappers.
@@ -104,7 +88,7 @@ class PurgeObjectCommand extends Command {
 		private readonly AuditTrailMapperInterface $auditTrailMapper,
 	) {
 		$this->objectMapper = $catalog->tables();
-		$this->schemaMapper = $catalog->schemas();
+		$this->candidates = new PurgeCandidates(catalog: $catalog);
 		parent::__construct();
 	}//end __construct()
 
@@ -115,6 +99,7 @@ class PurgeObjectCommand extends Command {
 	 *
 	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:objects:purge')
 			->setDescription(
@@ -125,9 +110,7 @@ class PurgeObjectCommand extends Command {
 				mode: InputArgument::IS_ARRAY,
 				description: 'One or more object UUIDs to purge (optional with --import-job)'
 			);
-		foreach (self::OPTIONS as $name => [$mode, $description]) {
-			$this->addOption(name: $name, shortcut: null, mode: $mode, description: $description);
-		}
+		CommandOptions::addTo(command: $this, file: __DIR__ . '/purge-object-options.json');
 	}//end configure()
 
 	/**
@@ -143,9 +126,9 @@ class PurgeObjectCommand extends Command {
 	 *
 	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$uuids = array_map('strval', (array)$input->getArgument('uuid'));
-		$switches = new PurgeSwitches(force: (bool)$input->getOption('force'), apply: (bool)$input->getOption('apply'));
 		$fromJob = $this->importJobUuids(importJobId: (string)($input->getOption('import-job') ?? ''), output: $output);
 
 		if ($uuids === [] && $fromJob === null) {
@@ -153,17 +136,36 @@ class PurgeObjectCommand extends Command {
 			return 1;
 		}
 
-		$run = new PurgeRun(switches: $switches, output: $output);
-		$failures = $this->purgeEachNamed(run: $run, uuids: $uuids);
+		$run = new PurgeRun(
+			switches: new PurgeSwitches(force: (bool)$input->getOption('force'), apply: (bool)$input->getOption('apply')),
+			output: $output
+		);
 
-		// In job mode a missing object was removed already, so a re-run after
-		// a partial purge reports it rather than failing on it.
-		$failures += $this->purgeEachFromJob(run: $run, uuids: array_diff(($fromJob ?? []), $uuids));
+		return $this->purgeAll(run: $run, targets: ['named' => $uuids, 'fromJob' => $fromJob]);
+	}//end execute()
+
+	/**
+	 * Purge the named objects, then those of the import job, and exit with the result.
+	 *
+	 * In job mode a missing object was removed already, so a re-run after a
+	 * partial purge reports it rather than failing on it.
+	 *
+	 * @param PurgeRun             $run     The run being reported.
+	 * @param array<string, mixed> $targets The objects named on the command line (`named`), and those of
+	 *                                      the import job (`fromJob`, null without one).
+	 *
+	 * @psalm-param array{named: array<int, string>, fromJob: ?array<int, string>} $targets
+	 *
+	 * @return int The command exit code.
+	 */
+	private function purgeAll(PurgeRun $run, array $targets): int {
+		$failures  = $this->purgeEachNamed(run: $run, uuids: $targets['named']);
+		$failures += $this->purgeEachFromJob(run: $run, uuids: array_diff(($targets['fromJob'] ?? []), $targets['named']));
 
 		self::noteDryRun(run: $run);
 
 		return self::exitCode(failures: $failures);
-	}//end execute()
+	}//end purgeAll()
 
 	/**
 	 * 1 when any named object was refused or failed, 0 otherwise.
@@ -268,13 +270,13 @@ class PurgeObjectCommand extends Command {
 	 */
 	private function purgeNamed(PurgeRun $run, string $uuid): int {
 		try {
-			$object = $this->findIncludingDeleted(uuid: $uuid);
+			$candidate = $this->candidates->find(uuid: $uuid);
 		} catch (\Throwable $e) {
 			$run->output->writeln(sprintf('<error>%s: not found (%s)</error>', $uuid, $e->getMessage()));
 			return 1;
 		}
 
-		return $this->purgeCandidate(run: $run, candidate: $this->candidateFor(uuid: $uuid, object: $object));
+		return $this->purgeCandidate(run: $run, candidate: $candidate);
 	}//end purgeNamed()
 
 	/**
@@ -287,46 +289,14 @@ class PurgeObjectCommand extends Command {
 	 */
 	private function purgeFromJob(PurgeRun $run, string $uuid): int {
 		try {
-			$object = $this->findIncludingDeleted(uuid: $uuid);
+			$candidate = $this->candidates->find(uuid: $uuid);
 		} catch (\Throwable $e) {
 			$run->output->writeln(sprintf('%s: already gone', $uuid));
 			return 0;
 		}
 
-		return $this->purgeCandidate(run: $run, candidate: $this->candidateFor(uuid: $uuid, object: $object));
+		return $this->purgeCandidate(run: $run, candidate: $candidate);
 	}//end purgeFromJob()
-
-	/**
-	 * Find an object by UUID, trashed ones included, outside RBAC and tenancy.
-	 *
-	 * @param string $uuid The object UUID.
-	 *
-	 * @return ObjectEntity The object.
-	 *
-	 * @throws \Throwable When no object matches.
-	 */
-	private function findIncludingDeleted(string $uuid): ObjectEntity {
-		return $this->objectMapper->find(
-			identifier: $uuid,
-			register: null,
-			schema: null,
-			includeDeleted: true,
-			_rbac: false,
-			_multitenancy: false
-		);
-	}//end findIncludingDeleted()
-
-	/**
-	 * The candidate a found object makes, with its schema resolved.
-	 *
-	 * @param string       $uuid   The UUID as named.
-	 * @param ObjectEntity $object The object it resolved to.
-	 *
-	 * @return PurgeCandidate The candidate.
-	 */
-	private function candidateFor(string $uuid, ObjectEntity $object): PurgeCandidate {
-		return new PurgeCandidate(uuid: $uuid, object: $object, schema: $this->resolveSchema(object: $object));
-	}//end candidateFor()
 
 	/**
 	 * Refuse, report or destroy one found object.
@@ -410,11 +380,7 @@ class PurgeObjectCommand extends Command {
 		}
 
 		if ($candidate->isArchival() === true) {
-			return sprintf(
-				'schema "%s" declares x-openregister-archival. '
-				. 'Pass --force to purge a legally retained record.',
-				$candidate->label()
-			);
+			return sprintf(self::ARCHIVAL_REFUSAL, $candidate->label());
 		}
 
 		if ($candidate->object->isSoftDeleted() === false) {
@@ -424,23 +390,4 @@ class PurgeObjectCommand extends Command {
 		return null;
 	}//end refusalReason()
 
-	/**
-	 * Resolve an object's schema, or null when it cannot be found.
-	 *
-	 * @param ObjectEntity $object The object whose schema to resolve.
-	 *
-	 * @return Schema|null The schema, or null.
-	 */
-	private function resolveSchema(ObjectEntity $object): ?Schema {
-		$schemaId = $object->getSchema();
-		if ($schemaId === null || $schemaId === '') {
-			return null;
-		}
-
-		try {
-			return $this->schemaMapper->find((int)$schemaId);
-		} catch (\Throwable $e) {
-			return null;
-		}
-	}//end resolveSchema()
 }//end class

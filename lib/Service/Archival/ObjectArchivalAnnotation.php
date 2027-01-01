@@ -129,32 +129,80 @@ class ObjectArchivalAnnotation {
 		}
 
 		try {
-			$configuration = $this->lookup->schemaMapper->find($schemaId)->getConfiguration();
-			$annotation = ($configuration['x-openregister-archival'] ?? null);
-			if (is_array($annotation) === false) {
-				return [];
-			}
-
-			$row = ($object->getObject() ?? []);
-			if (is_array($row) === false) {
-				$row = [];
-			}
-
-			return $this->evaluator->evaluate(
-				annotation: $annotation,
-				row: $row,
-				createdAt: ($object->getCreated() ?? new DateTimeImmutable())
-			);
+			return $this->evaluateSchemaAnnotation(object: $object, schemaId: $schemaId);
 		} catch (Throwable $e) {
-			$this->lookup->logger->debug(
-				sprintf(
-					'[ObjectArchivalAnnotation] could not evaluate the archival annotation for %s: %s',
-					(string)$object->getUuid(),
-					$e->getMessage()
-				)
-			);
-
+			$this->logEvaluationFailure(object: $object, error: $e);
 			return [];
-		}//end try
+		}
 	}//end evaluateFor()
+
+	/**
+	 * Evaluate the object against its schema's archival annotation, when the schema declares one.
+	 *
+	 * @param ObjectEntity $object   The object.
+	 * @param int|string   $schemaId The object's schema id.
+	 *
+	 * @return array<string, mixed> The evaluated fields, or none without an annotation.
+	 */
+	private function evaluateSchemaAnnotation(ObjectEntity $object, int|string $schemaId): array {
+		$annotation = $this->archivalAnnotation(schemaId: $schemaId);
+		if ($annotation === null) {
+			return [];
+		}
+
+		return $this->evaluateAnnotation(object: $object, annotation: $annotation);
+	}//end evaluateSchemaAnnotation()
+
+	/**
+	 * The schema's archival annotation, or null when it declares none.
+	 *
+	 * @param int|string $schemaId The object's schema id.
+	 *
+	 * @return array<string, mixed>|null The x-openregister-archival block.
+	 */
+	private function archivalAnnotation(int|string $schemaId): ?array {
+		$configuration = $this->lookup->schemaMapper->find($schemaId)->getConfiguration();
+		$annotation    = ($configuration['x-openregister-archival'] ?? null);
+		if (is_array($annotation) === false) {
+			return null;
+		}
+
+		return $annotation;
+	}//end archivalAnnotation()
+
+	/**
+	 * Evaluate the archival annotation against the object's data and creation time.
+	 *
+	 * @param ObjectEntity         $object     The object.
+	 * @param array<string, mixed> $annotation The schema's archival annotation.
+	 *
+	 * @return array<string, mixed> The evaluated archival fields.
+	 */
+	private function evaluateAnnotation(ObjectEntity $object, array $annotation): array {
+		return $this->evaluator->evaluate(
+			subject: new AnnotatedRow(
+				annotation: $annotation,
+				row: $object->getObject(),
+				createdAt: ($object->getCreated() ?? new DateTimeImmutable())
+			)
+		);
+	}//end evaluateAnnotation()
+
+	/**
+	 * Log, at debug level, that the archival annotation could not be evaluated for an object.
+	 *
+	 * @param ObjectEntity $object The object.
+	 * @param Throwable    $error  The failure.
+	 *
+	 * @return void
+	 */
+	private function logEvaluationFailure(ObjectEntity $object, Throwable $error): void {
+		$this->lookup->logger->debug(
+			sprintf(
+				'[ObjectArchivalAnnotation] could not evaluate the archival annotation for %s: %s',
+				(string)$object->getUuid(),
+				$error->getMessage()
+			)
+		);
+	}//end logEvaluationFailure()
 }//end class

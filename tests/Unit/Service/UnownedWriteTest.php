@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveFlags;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectTenancy;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Object\SaveObject;
 use OCP\IUser;
@@ -95,7 +96,7 @@ class UnownedWriteTest extends TestCase {
 		// them real values would make the test about construction instead.
 		$handler = (new \ReflectionClass(SaveObject::class))->newInstanceWithoutConstructor();
 		$this->setPrivate($handler, 'userSession', $session);
-		$this->setPrivate($handler, 'organisationService', $organisation);
+		$this->setPrivate($handler, 'tenancy', new SaveObjectTenancy(organisationService: $organisation));
 
 		return $handler;
 	}

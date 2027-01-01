@@ -26,7 +26,6 @@
 namespace OCA\OpenRegister\Service\Object\SaveObject;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 
@@ -46,7 +45,7 @@ use OCA\OpenRegister\Db\Schema;
  * @SuppressWarnings(PHPMD.TooManyPublicMethods) Design D1: this is the one owner of every slug
  *   write (save, bulk, restore, move, seed, backfill), so each writer has its entry point here.
  */
-class ObjectSlugHandler implements ObjectSlugTargetInterface {
+class ObjectSlugHandler implements ObjectSlugTargetInterface, ObjectSlugSeedInterface {
 
 	/**
 	 * The `objectSlugField` value that builds the slug from the schema name and the
@@ -55,12 +54,6 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface {
 	 * Zondervan, 2026-10-26); frozen like every slug once set.
 	 */
 	public const SCHEMA_NAME_SOURCE = '@schema.name';
-
-	/**
-	 * Paths whose suffixed outcome is always logged: the object silently changes its
-	 * public slug there.
-	 */
-	private const SUFFIX_ALWAYS_SAID = ['restore', 'move', 'seed'];
 
 	/**
 	 * Decides the slugs of a bulk save group.
@@ -93,6 +86,7 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-schema-configuration-must-accept-and-persist-the-object-slug-keys
 	 */
+	#[\Override]
 	public function isManaged(Schema $schema): bool {
 		$field = ($schema->getConfiguration() ?? [])['objectSlugField'] ?? null;
 		return is_string($field) === true && trim($field) !== '';
@@ -111,6 +105,7 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-client-supplied-slug-must-follow-the-same-uniqueness-and-freeze-rules
 	 */
+	#[\Override]
 	public function clientCandidate(string|null $clientSlug): string|null {
 		return $this->source->normaliseClient(clientSlug: $clientSlug);
 	}//end clientCandidate()
@@ -128,6 +123,7 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-an-object-slug-must-come-only-from-the-configured-slug-field-and-must-not-be-written-into-the-object-data
 	 */
+	#[\Override]
 	public function candidate(array $objectData, Schema $schema): string|null {
 		if ($this->isManaged(schema: $schema) === false) {
 			return null;
@@ -195,6 +191,7 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-object-slugs-must-be-unique-within-a-register-and-schema-and-a-colliding-slug-must-not-be-written
 	 */
+	#[\Override]
 	public function applyOnSeed(SlugRequest $request): void {
 		if ($this->isManaged(schema: $request->schema) === false) {
 			$this->applyLegacy(request: $request);
@@ -214,7 +211,7 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface {
 	 */
 	private function write(SlugRequest $request, string $path): ObjectSlugWrite {
 		$entity = $request->entity;
-		$scope  = new ObjectSlugScope(register: $this->store->register(registerId: $entity->getRegister()), schema: $request->schema);
+		$scope  = $this->store->scope(register: $this->store->register(registerId: $entity->getRegister()), schema: $request->schema);
 		return new ObjectSlugWrite(entity: $entity, scope: $scope, clientSlug: $request->clientSlug, path: $path);
 	}//end write()
 
@@ -253,7 +250,7 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface {
 	 */
 	private function freshSlug(ObjectSlugWrite $write): string|null {
 		$candidate = $this->clientCandidate(clientSlug: $write->clientSlug)
-			?? $this->candidate(objectData: $write->entity->getObject() ?? [], schema: $write->scope->schema);
+			?? $this->candidate(objectData: $write->entity->getObject(), schema: $write->scope->schema);
 		if ($candidate === null) {
 			return null;
 		}
@@ -317,8 +314,9 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-object-slugs-must-be-unique-within-a-register-and-schema-and-a-colliding-slug-must-not-be-written
 	 */
+	#[\Override]
 	public function slugForRestore(ObjectEntity $entity, RegisterSchema $table): string|null {
-		$scope = new ObjectSlugScope(register: $table->register, schema: $table->schema);
+		$scope = $this->store->scope(register: $table->register, schema: $table->schema);
 		return $this->slugAtTarget(write: new ObjectSlugWrite(entity: $entity, scope: $scope, clientSlug: null, path: 'restore'));
 	}//end slugForRestore()
 
@@ -339,8 +337,9 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-object-slugs-must-be-unique-within-a-register-and-schema-and-a-colliding-slug-must-not-be-written
 	 */
+	#[\Override]
 	public function slugForMove(ObjectEntity $entity, RegisterSchema $table): string|null {
-		$scope = new ObjectSlugScope(register: $table->register, schema: $table->schema);
+		$scope = $this->store->scope(register: $table->register, schema: $table->schema);
 		return $this->slugAtTarget(write: new ObjectSlugWrite(entity: $entity, scope: $scope, clientSlug: null, path: 'move'));
 	}//end slugForMove()
 
@@ -384,19 +383,18 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface {
 	 * to a top-level `slug` property. Two queries per group (ADR-009).
 	 *
 	 * @param array<int|string, array{uuid: ?string, clientSlug: ?string, data: array}> $rows The group's rows.
-	 * @param Register $register The register of the group.
-	 * @param Schema   $schema   The schema of the group.
+	 * @param RegisterSchema                                                            $table The group's register and schema.
 	 *
 	 * @return array<int|string, string|null> Row index => slug; empty when the schema did not opt in.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-bulk-save-must-apply-the-same-slug-rules-as-a-single-save
 	 */
-	public function decideBatch(array $rows, Register $register, Schema $schema): array {
-		if ($this->isManaged(schema: $schema) === false) {
+	public function decideBatch(array $rows, RegisterSchema $table): array {
+		if ($this->isManaged(schema: $table->schema) === false) {
 			return [];
 		}
 
-		return $this->batch->decide(rows: $rows, scope: new ObjectSlugScope(register: $register, schema: $schema));
+		return $this->batch->decide(rows: $rows, scope: $this->store->scope(register: $table->register, schema: $table->schema));
 	}//end decideBatch()
 
 	/**
@@ -416,9 +414,9 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface {
 			return $want->slug;
 		}
 
-		$clash = new ObjectSlugClash(want: $want, holderUuid: $holder, suffixed: $this->suffixedToTry(want: $want, suffixed: $decision->suffixed));
+		$clash = $want->clash(holderUuid: $holder, suffixed: $this->suffixedToTry(want: $want, suffixed: $decision->suffixed));
 		if ($clash->suffixed !== null && ($decision->holderOf)($clash->suffixed) === null) {
-			$this->saySuffixed(clash: $clash, log: $decision->log);
+			$this->log->suffixedOutcome(clash: $clash, log: $decision->log);
 			return $clash->suffixed;
 		}
 
@@ -446,20 +444,6 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface {
 	}//end suffixedToTry()
 
 	/**
-	 * Log a suffixed outcome on the paths where the object silently changes its public slug.
-	 *
-	 * @param ObjectSlugClash $clash The clash the suffixed slug resolved.
-	 * @param bool            $log   Whether this decision logs at all.
-	 *
-	 * @return void
-	 */
-	private function saySuffixed(ObjectSlugClash $clash, bool $log): void {
-		if ($log === true && in_array($clash->want->path, self::SUFFIX_ALWAYS_SAID, true) === true) {
-			$this->log->suffixedInstead(clash: $clash);
-		}
-	}//end saySuffixed()
-
-	/**
 	 * Append `-YYYYMMDDHHMMSS` (UTC), cutting the base so the result fits the column.
 	 *
 	 * @param string      $slug  The taken slug.
@@ -469,6 +453,7 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-objectslugsuffix-must-append-a-utc-date-time-suffix-to-a-colliding-slug
 	 */
+	#[\Override]
 	public function withSuffix(string $slug, string|null $stamp=null): string {
 		return $this->source->withSuffix(slug: $slug, stamp: $stamp);
 	}//end withSuffix()
@@ -483,6 +468,7 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-objectslugsuffix-must-append-a-utc-date-time-suffix-to-a-colliding-slug
 	 */
+	#[\Override]
 	public function isSuffixOf(string $slug, string $candidate): bool {
 		return $this->source->isSuffixOf(slug: $slug, candidate: $candidate);
 	}//end isSuffixOf()

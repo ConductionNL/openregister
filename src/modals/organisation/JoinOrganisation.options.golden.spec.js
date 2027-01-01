@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of JoinOrganisation's option loading: the organisation and
  * user options the initial loads and the debounced searches build, the
  * requests they send, and what a failure leaves behind.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import JoinOrganisation from './JoinOrganisation.vue'
 
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
@@ -30,7 +31,14 @@ jest.mock('../../store/store.js', () => ({
 const { organisationStore } = jest.requireMock('../../store/store.js')
 
 const ORGANISATIONS = [
-	{ uuid: 'u-1', id: 1, name: 'One', description: 'First', users: ['a'], isDefault: true },
+	{
+		uuid: 'u-1',
+		id: 1,
+		name: 'One',
+		description: 'First',
+		users: ['a'],
+		isDefault: true,
+	},
 	{ id: 2, name: 'Two' },
 ]
 
@@ -153,10 +161,30 @@ describe('JoinOrganisation joining (golden)', () => {
 	it.each([
 		['refuses without an organisation', null, { id: 'ann' }, null],
 		['refuses without a user', { uuid: 'o-1', name: 'One' }, null, null],
-		['adds the user', { uuid: 'o-1', name: 'One' }, { id: 'ann' }, () => Promise.resolve({})],
-		['adds a user without an id as nobody', { uuid: 'o-1', name: 'One' }, { label: 'x' }, () => Promise.resolve({})],
-		['reports a refusal', { uuid: 'o-1', name: 'One' }, { id: 'ann' }, () => Promise.reject(new Error('Already a member'))],
-		['reports a failure without a message', { uuid: 'o-1', name: 'One' }, { id: 'ann' }, () => Promise.reject({})],
+		[
+			'adds the user',
+			{ uuid: 'o-1', name: 'One' },
+			{ id: 'ann' },
+			() => Promise.resolve({}),
+		],
+		[
+			'adds a user without an id as nobody',
+			{ uuid: 'o-1', name: 'One' },
+			{ label: 'x' },
+			() => Promise.resolve({}),
+		],
+		[
+			'reports a refusal',
+			{ uuid: 'o-1', name: 'One' },
+			{ id: 'ann' },
+			() => Promise.reject(new Error('Already a member')),
+		],
+		[
+			'reports a failure without a message',
+			{ uuid: 'o-1', name: 'One' },
+			{ id: 'ann' },
+			() => Promise.reject({}),
+		],
 	])('%s', async (name, organisation, user, answer) => {
 		if (answer) organisationStore.joinOrganisation.mockImplementation(answer)
 		const ctx = context()

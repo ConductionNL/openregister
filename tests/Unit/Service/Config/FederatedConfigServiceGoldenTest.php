@@ -25,6 +25,7 @@ use OCA\OpenRegister\Service\Config\BundleSigner;
 use OCA\OpenRegister\Service\Config\ConfigPublishTarget;
 use OCA\OpenRegister\Service\Config\FederatedConfigService;
 use OCA\OpenRegister\Service\Config\FederatedConfigTransport;
+use OCA\OpenRegister\Service\Config\GitHubReadAccess;
 use OCA\OpenRegister\Service\Config\IShareableConfigType;
 use OCA\OpenRegister\Service\Config\ShareableConfigTypeRegistry;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
@@ -32,7 +33,9 @@ use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -42,14 +45,18 @@ use Psr\Log\LoggerInterface;
  * client call, and every warning logged. Install cases pin which bundles are
  * refused and which are installed. Compared with
  * fixtures/federated-config-service-golden.json; set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Service\Config\FederatedConfigService
- * @uses \OCA\OpenRegister\Service\Config\BrokeredPublishTarget
- * @uses \OCA\OpenRegister\Service\Config\BundleFetchRequest
- * @uses \OCA\OpenRegister\Service\Config\ConfigPublishRequest
- * @uses \OCA\OpenRegister\Service\Config\ConfigPublishTarget
- * @uses \OCA\OpenRegister\Service\Config\FederatedConfigTransport
  */
+#[CoversClass(\OCA\OpenRegister\Service\Config\FederatedConfigService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\BrokeredPublishTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\BundleFetchRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\ConfigPublishRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\ConfigPublishTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\FederatedConfigTransport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\BrokerIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\GitHubApiBase::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\GitHubReadAccess::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Config\FederatedConfigRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\GitHubApiCall::class)]
 class FederatedConfigServiceGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/federated-config-service-golden.json';
 
@@ -71,7 +78,8 @@ class FederatedConfigServiceGoldenTest extends TestCase {
 			],
 		]);
 		return [
-			'install no allowlist unsigned allowed'   => ['install', ['source' => 'any/repo']],
+			'install no allowlist refused'             => ['install', ['allowlist' => '', 'source' => 'any/repo']],
+			'install allowlisted unsigned allowed'     => ['install', ['source' => 'o/r']],
 			'install source refused'                   => ['install', ['allowlist' => 'ConductionNL, other/x', 'source' => 'evil/repo']],
 			'install source exact'                     => ['install', ['allowlist' => 'ConductionNL, other/x', 'source' => 'other/x']],
 			'install source org prefix'                => ['install', ['allowlist' => 'ConductionNL, other/x', 'source' => 'ConductionNL/pack']],
@@ -175,7 +183,7 @@ class FederatedConfigServiceGoldenTest extends TestCase {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
-				'federated_config_source_allowlist' => ($scenario['allowlist'] ?? ''),
+				'federated_config_source_allowlist' => ($scenario['allowlist'] ?? 'o'),
 				'federated_config_allow_unverified_bundles' => ($scenario['allowUnverified'] ?? 'true'),
 				default => $default,
 			}
@@ -195,7 +203,7 @@ class FederatedConfigServiceGoldenTest extends TestCase {
 			}
 		);
 
-		$service = new FederatedConfigService(new FederatedConfigTransport($broker, $signer, $clientService), $registry, $config, $logger);
+		$service = new FederatedConfigService(new FederatedConfigTransport($broker, $signer, $clientService), $registry, new \OCA\OpenRegister\Service\Config\FederatedConfigRuntime($config, $logger));
 
 		try {
 			$outcome = match ($operation) {
@@ -206,7 +214,7 @@ class FederatedConfigServiceGoldenTest extends TestCase {
 					new ConfigPublishTarget(($scenario['repo'] ?? 'o/r'), '/dir/set.json', ($scenario['branch'] ?? 'main'), ($scenario['private'] ?? false)),
 					'cred-1'
 				),
-				'discover' => $service->discover(($scenario['topic'] ?? 'demo'), ($scenario['credentialId'] ?? null)),
+				'discover' => $service->discover(($scenario['topic'] ?? 'demo'), GitHubReadAccess::of(credentialId: ($scenario['credentialId'] ?? null))),
 				default => $service->fetchBundle(($scenario['repo'] ?? 'o/r'), ($scenario['path'] ?? 'b.json'), ($scenario['credentialId'] ?? null)),
 			};
 		} catch (\Throwable $e) {
@@ -238,12 +246,12 @@ class FederatedConfigServiceGoldenTest extends TestCase {
 	 */
 	public function testRefusedInstallsNeverDeserialise(): void {
 		$golden = json_decode((string) file_get_contents(self::FIXTURE), true);
-		foreach (['install source refused', 'install tampered', 'install untrusted', 'install unverified not allowed', 'install unsigned untrusted', 'install source prefix not a segment'] as $case) {
+		foreach (['install no allowlist refused', 'install empty source with allowlist', 'install source refused', 'install tampered', 'install untrusted', 'install unverified not allowed', 'install unsigned untrusted', 'install source prefix not a segment'] as $case) {
 			$this->assertArrayHasKey('thrown', $golden[$case]['outcome'], $case);
 			$this->assertSame([], $golden[$case]['record']['deserialised'], $case);
 		}
 
-		foreach (['install no allowlist unsigned allowed', 'install enforced valid', 'install source org prefix'] as $case) {
+		foreach (['install allowlisted unsigned allowed', 'install enforced valid', 'install source org prefix'] as $case) {
 			$this->assertArrayNotHasKey('thrown', $golden[$case]['outcome'], $case);
 			$this->assertCount(1, $golden[$case]['record']['deserialised'], $case);
 		}

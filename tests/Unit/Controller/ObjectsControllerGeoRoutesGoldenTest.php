@@ -10,7 +10,9 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use InvalidArgumentException;
 use OCA\OpenRegister\Controller\ObjectsController;
 use OCA\OpenRegister\Controller\Support\GeoServices;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectListingInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Search\Controller\GeoController;
 use OCA\OpenRegister\Search\Service\Geo\FeatureShape;
 use OCA\OpenRegister\Search\Service\Geo\GeoFeatureCollectionBuilder;
 use OCA\OpenRegister\Search\Service\Geo\GetFeatureRequest;
@@ -21,26 +23,33 @@ use OCA\OpenRegister\Service\Geo\GeocodeOptions;
 use OCA\OpenRegister\Service\Geo\PdokGeocoder;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
- * Golden test for the geo routes of ObjectsController and the spatial post-filter of a listing.
+ * Golden test for the geo routes (Search GeoController since search.md S4c; geocode on ObjectsController)
+ * and the spatial post-filter of a listing. The fixture was recorded before the move and is unchanged.
  *
  * Every case records each collaborator call in order and the answer, and
  * compares them with fixtures/objects-geo-routes-golden.json.
  * Set UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Controller\ObjectsController
- * @uses \OCA\OpenRegister\Search\Service\Geo\GeoResponseCrs
- * @uses   \OCA\OpenRegister\Controller\Support\GeoServices
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Search\Service\Geo\FeatureShape
- * @uses \OCA\OpenRegister\Search\Service\Geo\GeoResponseCrsFactory
- * @uses \OCA\OpenRegister\Search\Service\Geo\GetFeatureRequest
- * @uses \OCA\OpenRegister\Service\Geo\GeocodeOptions
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectsController::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Controller\GeoController::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Geo\GeoResponseCrs::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GeoServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GeoListingParams::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Geo\FeatureShape::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Geo\GeoResponseCrsFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Geo\GetFeatureRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Geo\GeocodeOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Geo\SpatialFilter::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Geo\GeoRequestParams::class)]
 class ObjectsControllerGeoRoutesGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/objects-geo-routes-golden.json';
 
@@ -147,19 +156,19 @@ class ObjectsControllerGeoRoutesGoldenTest extends TestCase {
 	#[DataProvider('geoSearchCases')]
 	public function testGeoSearchMatchesTheRecording(array $case): void {
 		$service = $this->createMock(ObjectOperationsInterface::class);
-		$this->compareResponse(key: 'search ' . $this->dataName(), response: $this->controller(case: $case)->geoSearch('r', 's', $service));
+		$this->compareResponse(key: 'search ' . $this->dataName(), response: $this->geoController(case: $case)->geoSearch('r', 's', $service));
 	}
 
 	#[DataProvider('featureCases')]
 	public function testGeoJsonMatchesTheRecording(array $case): void {
 		$service = $this->createMock(ObjectOperationsInterface::class);
-		$this->compareResponse(key: 'geojson ' . $this->dataName(), response: $this->controller(case: $case)->geoJson('r', 's', $service));
+		$this->compareResponse(key: 'geojson ' . $this->dataName(), response: $this->geoController(case: $case)->geoJson('r', 's', $service));
 	}
 
 	#[DataProvider('featureCases')]
 	public function testWfsMatchesTheRecording(array $case): void {
 		$service = $this->createMock(ObjectOperationsInterface::class);
-		$this->compareResponse(key: 'wfs ' . $this->dataName(), response: $this->controller(case: $case)->wfs('r', 's', $service));
+		$this->compareResponse(key: 'wfs ' . $this->dataName(), response: $this->geoController(case: $case)->wfs('r', 's', $service));
 	}
 
 	#[DataProvider('geocodeCases')]
@@ -199,6 +208,36 @@ class ObjectsControllerGeoRoutesGoldenTest extends TestCase {
 	}
 
 	/**
+	 * The Search GeoController over a listing that records each read as the index() call it was.
+	 *
+	 * @param array<string, mixed> $case
+	 */
+	private function geoController(array $case): GeoController {
+		$this->calls = [];
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParams')->willReturn($case['params']);
+
+		$listing = $this->createMock(ObjectListingInterface::class);
+		$listing->method('renderScopedListing')->willReturnCallback(function (string $register, string $schema) use ($case): JSONResponse {
+			$this->calls[] = ['index' => [$register, $schema]];
+			return new JSONResponse(data: $case['listing'] ?? []);
+		});
+
+		$wanted = ($case['services'] ?? ['parser', 'applier', 'builder', 'geocoder']);
+		$spatialFilter = null;
+		if (in_array('parser', $wanted, true) === true && in_array('applier', $wanted, true) === true) {
+			$spatialFilter = new SpatialFilter(parser: $this->parser(mode: $case['parse'] ?? 'filters'), applier: $this->applier());
+		}
+
+		return new GeoController(
+			$request,
+			$listing,
+			$spatialFilter,
+			in_array('builder', $wanted, true) ? $this->builder() : null,
+		);
+	}
+
+	/**
 	 * @param array<string, mixed> $case
 	 */
 	private function services(array $case): GeoServices {
@@ -210,7 +249,6 @@ class ObjectsControllerGeoRoutesGoldenTest extends TestCase {
 
 		return new GeoServices(
 			spatialFilter: $spatialFilter,
-			geoFeatureBuilder: in_array('builder', $wanted, true) ? $this->builder() : null,
 			pdokGeocoder: in_array('geocoder', $wanted, true) ? $this->geocoder(available: $case['available'] ?? true) : null,
 		);
 	}
@@ -235,6 +273,10 @@ class ObjectsControllerGeoRoutesGoldenTest extends TestCase {
 		$applier->method('applyAll')->willReturnCallback(function (array $rows, array $filters): array {
 			$this->calls[] = ['applyAll' => [$rows, $filters]];
 			return array_slice($rows, 0, 1);
+		});
+		$applier->method('nearestFirst')->willReturnCallback(function (array $rows, array $filters): array {
+			$this->calls[] = ['nearestFirst' => [$rows, $filters]];
+			return $rows;
 		});
 		return $applier;
 	}

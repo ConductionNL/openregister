@@ -35,8 +35,12 @@ use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\RegisterWriteRules;
+use OCA\OpenRegister\Db\RegisterListing;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\SourceMapper;
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -45,15 +49,63 @@ use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
 use OCA\OpenRegister\Db\RegisterMapperServices;
 
-/**
- * @coversNothing
- */
+#[CoversClass(\OCA\OpenRegister\Db\ApplicationMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ConsumerMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\OrganisationMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\RegisterMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SourceMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Application::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\AuthorizationRulesTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Consumer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RequestIdentityMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\EntityRbacTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Event\PermissionsDeclaringEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AuthorizationDenyValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AuthorizationEdit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyCollision::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEntryMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\MetadataConditionFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PermissionCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RbacChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RecordMetadataConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RuleColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\StoredRuleBlocks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\UnknownRuleKeyFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\EntityEventPublisher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SharedMasterDataService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TenancyCollaborators::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterListing::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Support\ConsumerRowsByName::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApplicationMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SourceMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\MapperTenancy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TenantedTable::class)]
 final class FindAllMappersGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -77,6 +129,42 @@ final class FindAllMappersGoldenTest extends TestCase {
 			'everything' => [3, 6, ['slug' => 'abc'], ['a = :a'], ['a' => 1]],
 		];
 	}//end readCases()
+
+	/**
+	 * The register listing one read case asks for: the page, column filters, raw
+	 * search conditions and parameters the case lists, nulls read as "none".
+	 * The RBAC flag of the old seven-argument findAll() narrowed nothing, so the
+	 * rbac true and false rows of the golden read the same listing.
+	 *
+	 * @param array<int, mixed> $args         The case's limit, offset, filters, search conditions and params.
+	 * @param bool              $multitenancy Whether the organisation filter applies.
+	 *
+	 * @return RegisterListing The listing.
+	 */
+	private static function registerListing(array $args, bool $multitenancy): RegisterListing {
+		[$limit, $offset, $filters, $conditions, $params] = ($args + [null, null, [], [], []]);
+
+		return new RegisterListing(
+			query: new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: ($offset ?? 0), filters: ($filters ?? [])),
+			searchConditions: ($conditions ?? []),
+			searchParams: ($params ?? []),
+			multitenancy: $multitenancy
+		);
+	}//end registerListing()
+
+	/**
+	 * The source list query one read case asks for: the page and column filters,
+	 * nulls read as "none" (the search conditions do not apply to sources).
+	 *
+	 * @param array<int, mixed> $args The case's limit, offset and filters.
+	 *
+	 * @return ListQuery The query.
+	 */
+	private static function sourceQuery(array $args): ListQuery {
+		[$limit, $offset, $filters] = ($args + [null, null, []]);
+
+		return new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: $offset, filters: ($filters ?? []));
+	}//end sourceQuery()
 
 	/**
 	 * The callers a read is made as.
@@ -103,13 +191,13 @@ final class FindAllMappersGoldenTest extends TestCase {
 			foreach ([[true, true], [false, true], [true, false], [false, false]] as [$rbac, $mt]) {
 				$label = 'register rbac ' . var_export($rbac, true) . ' mt ' . var_export($mt, true) . ': ' . $name;
 				$actual[$label] = $this->recorded(
-					fn () => $this->registerMapper(persona: self::personas()['granted user'])->findAll(...[...($args + [null, null, [], [], []]), $rbac, $mt])
+					fn () => $this->registerMapper(persona: self::personas()['granted user'])->findListed(listing: self::registerListing(args: $args, multitenancy: $mt))
 				);
 			}
 
 			foreach (self::personas() as $who => $persona) {
 				$actual['application ' . $who . ': ' . $name] = $this->recorded(fn () => $this->applicationMapper(persona: $persona)->findAll(...$this->applicationArgs($args)));
-				$actual['source ' . $who . ': ' . $name] = $this->recorded(fn () => $this->sourceMapper(persona: $persona)->findAll(...$args));
+				$actual['source ' . $who . ': ' . $name] = $this->recorded(fn () => $this->sourceMapper(persona: $persona)->findList(query: self::sourceQuery(args: $args)));
 			}
 		}
 
@@ -278,7 +366,11 @@ final class FindAllMappersGoldenTest extends TestCase {
 	 */
 	private function invokePrivate(string $method, Register $register): Register {
 		$register = clone $register;
-		(new ReflectionMethod(RegisterMapper::class, $method))->invoke($this->registerMapper(persona: self::personas()['admin']), $register);
+		$rules = (new ReflectionMethod(RegisterMapper::class, 'writeRules'))->invoke($this->registerMapper(persona: self::personas()['admin']));
+		$owner = [
+			'cleanObject' => 'clean',
+		];
+		(new ReflectionMethod(RegisterWriteRules::class, ($owner[$method] ?? $method)))->invoke($rules, $register);
 		return $register;
 	}//end invokePrivate()
 
@@ -352,7 +444,7 @@ final class FindAllMappersGoldenTest extends TestCase {
 	 */
 	private function applicationMapper(array $persona): ApplicationMapper {
 		[$session, $groups, $organisations] = $this->caller(persona: $persona);
-		return new ApplicationMapper($this->connection(), new TenancyServices($organisations, $session, $groups), new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class)));
+		return new ApplicationMapper($this->connection(), new \OCA\OpenRegister\Db\ApplicationMapperServices(new MapperTenancy($this->connection(), $organisations, $session, $groups), new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class))));
 	}//end applicationMapper()
 
 	/**
@@ -364,7 +456,7 @@ final class FindAllMappersGoldenTest extends TestCase {
 	 */
 	private function sourceMapper(array $persona): SourceMapper {
 		[$session, $groups, $organisations] = $this->caller(persona: $persona);
-		return new SourceMapper($this->connection(), new TenancyServices($organisations, $session, $groups), new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class)), $this->createMock(IAppConfig::class));
+		return new SourceMapper(new \OCA\OpenRegister\Db\TenantedTable($this->connection(), new MapperTenancy($this->connection(), $organisations, $session, $groups)), new \OCA\OpenRegister\Db\SourceMapperServices(new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class)), $this->createMock(IAppConfig::class)));
 	}//end sourceMapper()
 
 	/**

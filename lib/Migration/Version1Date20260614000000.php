@@ -14,7 +14,7 @@
  *
  *  - id (bigint, PK, autoincrement)
  *  - uuid (string 36, not null) — VNG resource identity
- *  - activity_id (string 36, not null) — Verwerkingsactiviteit uuid
+ *  - activity_id (string 36, not null) — ProcessingActivity uuid
  *  - action (string 16, not null) — `read` | `export`
  *  - actor (string 191, not null) — NC user id or API-client identifier
  *  - channel (string 16, not null) — ui | api | graphql | mcp | public | background
@@ -58,7 +58,6 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
@@ -68,6 +67,11 @@ use OCP\Migration\SimpleMigrationStep;
  * @spec openspec/specs/avg-verwerkingsregister/spec.md
  */
 class Version1Date20260614000000 extends SimpleMigrationStep {
+	/**
+	 * The openregister_processing_log table's columns and indexes.
+	 */
+	private const TABLE_FILE = __DIR__ . '/processing-log-table.json';
+
 	/**
 	 * Change the database schema.
 	 *
@@ -79,6 +83,7 @@ class Version1Date20260614000000 extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
@@ -90,30 +95,9 @@ class Version1Date20260614000000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table = $schema->createTable('openregister_processing_log');
-
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-		$table->addColumn('uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
-		$table->addColumn('activity_id', Types::STRING, ['notnull' => true, 'length' => 36]);
-		$table->addColumn('action', Types::STRING, ['notnull' => true, 'length' => 16, 'default' => 'read']);
-		$table->addColumn('actor', Types::STRING, ['notnull' => true, 'length' => 191, 'default' => '']);
-		$table->addColumn('channel', Types::STRING, ['notnull' => true, 'length' => 16, 'default' => 'ui']);
-		$table->addColumn('register_id', Types::STRING, ['notnull' => false, 'length' => 36]);
-		$table->addColumn('schema_id', Types::STRING, ['notnull' => false, 'length' => 36]);
-		$table->addColumn('object_uuid', Types::STRING, ['notnull' => false, 'length' => 36]);
-		$table->addColumn('subject_id_type', Types::STRING, ['notnull' => false, 'length' => 64]);
-		$table->addColumn('subject_id_value', Types::STRING, ['notnull' => false, 'length' => 191]);
-		$table->addColumn('object_count', Types::INTEGER, ['notnull' => true, 'default' => 1, 'unsigned' => true]);
-		$table->addColumn('confidential', Types::BOOLEAN, ['notnull' => true, 'default' => false]);
-		$table->addColumn('organisation_id', Types::STRING, ['notnull' => false, 'length' => 36]);
-		$table->addColumn('created', Types::DATETIME, ['notnull' => true]);
-
-		$table->setPrimaryKey(['id']);
-		$table->addUniqueIndex(['uuid'], 'idx_proclog_uuid');
-		$table->addIndex(['subject_id_type', 'subject_id_value'], 'idx_proclog_subject');
-		$table->addIndex(['register_id', 'activity_id', 'created'], 'idx_proclog_slice');
-		$table->addIndex(['created'], 'idx_proclog_created');
-		$table->addIndex(['actor'], 'idx_proclog_actor');
+		$table = (new MigrationData())->read(file: self::TABLE_FILE);
+		$blueprint = new TableBlueprint(columns: $table['columns'], indexes: $table['indexes']);
+		$blueprint->createIn(schema: $schema, tableName: 'openregister_processing_log');
 
 		$output->info('Created openregister_processing_log table');
 

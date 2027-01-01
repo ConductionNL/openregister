@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 
 declare(strict_types=1);
@@ -56,7 +56,7 @@ final class ShippedBaselineStoreReadGoldenTest extends TestCase {
 	 */
 	private function store(ConfigurationSnapshot|RuntimeException $answer): ShippedBaselineStore {
 		$values = $this->createMock(ConfigurationValueStore::class);
-		$read = $values->expects($this->once())->method('read')->with(ConfigurationLayer::SUBJECT, 'schema:zaak', 'baseline-key');
+		$read = $values->expects($this->once())->method('readAt')->with(new ConfigurationAddress(ConfigurationLayer::SUBJECT, 'schema:zaak', 'baseline-key'));
 		if ($answer instanceof RuntimeException) {
 			$read->willThrowException($answer);
 		} else {
@@ -94,6 +94,22 @@ final class ShippedBaselineStoreReadGoldenTest extends TestCase {
 		);
 		$this->assertSame([], $this->warnings);
 	}//end testARecordedBaselineIsReadWhole()
+
+	public function testConflictsAreReadFromTheirOwnKeyOnTheSchemaSubject(): void {
+		$values = $this->createMock(ConfigurationValueStore::class);
+		$values->expects($this->once())->method('readAt')->with(new ConfigurationAddress(ConfigurationLayer::SUBJECT, 'schema:zaak', ShippedBaselineStore::KEY_SCHEMA_CONFLICTS))->willReturn(
+			new ConfigurationSnapshot(
+				address: new ConfigurationAddress(layer: ConfigurationLayer::SUBJECT, layerRef: 'schema:zaak', configKey: ShippedBaselineStore::KEY_SCHEMA_CONFLICTS),
+				value: ['definition' => ['conflicts' => []], 'app' => 'procest', 'appVersion' => '2.0.0', 'recordedAt' => 'x'],
+				present: true
+			)
+		);
+
+		$this->assertSame(
+			['definition' => ['conflicts' => []], 'app' => 'procest', 'appVersion' => '2.0.0', 'recordedAt' => 'x'],
+			(new ShippedBaselineStore($values, $this->createMock(LoggerInterface::class)))->readConflicts(slug: 'zaak')
+		);
+	}//end testConflictsAreReadFromTheirOwnKeyOnTheSchemaSubject()
 
 	public function testAbsentMalformedAndUnreadableBaselinesAreNone(): void {
 		$absent = ConfigurationSnapshot::absent(address: new ConfigurationAddress(layer: ConfigurationLayer::SUBJECT, layerRef: 'schema:zaak', configKey: 'baseline-key'));

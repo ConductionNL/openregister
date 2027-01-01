@@ -23,7 +23,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Rbac;
+namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -44,6 +44,9 @@ final class ExternalGrantGuardTest extends TestCase {
 		$this->guard = new ExternalGrantGuard();
 	}//end setUp()
 
+	/**
+	 * @spec openspec/specs/authorization-rbac/spec.md#requirement-a-grant-to-a-principal-outside-the-organisation-carries-an-end-date-req-dsr-005
+	 */
 	public function testATemporaryAdviserStaysTemporary(): void {
 		$block = [
 			'read' => [

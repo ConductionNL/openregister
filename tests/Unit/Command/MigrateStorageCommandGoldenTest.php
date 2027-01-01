@@ -11,7 +11,9 @@ use OCA\OpenRegister\Command\MigrateStorageCommand;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\MigrationService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
@@ -22,12 +24,11 @@ use Symfony\Component\Console\Output\BufferedOutput;
  * Each case runs the command once; the recording holds the exit code, the full
  * output and every call to the migration service.
  * Compared with fixtures/migrate-storage-command-golden.json; set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Command\MigrateStorageCommand
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Command\MigrateStorageRun
  */
+#[CoversClass(\OCA\OpenRegister\Command\MigrateStorageCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Command\MigrateStorageRun::class)]
 class MigrateStorageCommandGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/migrate-storage-command-golden.json';
 
@@ -70,17 +71,11 @@ class MigrateStorageCommandGoldenTest extends TestCase {
 	#[DataProvider('cases')]
 	public function testExecuteMatchesGolden(array $args, array $world): void {
 		$calls = [];
-		$register = new class extends Register {
-			public function getName(): string {
-				return 'Zaken';
-			}
-		};
+		$register = new Register();
+		$register->setTitle('Zaken');
 		$register->setId(1);
-		$schema = new class extends Schema {
-			public function getName(): string {
-				return 'Five';
-			}
-		};
+		$schema = new Schema();
+		$schema->setTitle('Five');
 		$schema->setId(5);
 
 		$service = $this->createMock(MigrationService::class);

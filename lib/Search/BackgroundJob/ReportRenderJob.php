@@ -38,6 +38,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicTableRowReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Search\BackgroundJob\Support\DashboardRenderRun;
 use OCA\OpenRegister\Search\BackgroundJob\Support\ReportRenderDelivery;
 use OCA\OpenRegister\Search\BackgroundJob\Support\ReportRenderPlatform;
@@ -46,9 +47,10 @@ use OCA\OpenRegister\Search\BackgroundJob\Support\ScheduledRenderPassRun;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRenderService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use OCP\Files\File;
 use OCP\Files\Folder;
-use OCP\Files\Node;
 use OCP\Files\NotFoundException;
+use RuntimeException;
 
 /**
  * Daily scheduled-report renderer.
@@ -165,6 +167,7 @@ class ReportRenderJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		if ($this->scheduledRendersEnabled() === false) {
 			$this->platform->logger->info(
@@ -260,9 +263,9 @@ class ReportRenderJob extends TimedJob {
 	 * @return void
 	 */
 	private function renderIfDue(ObjectEntity $dashboard, ScheduledRenderPassRun $pass): void {
-		$payload = $dashboard->getObject() ?? [];
+		$payload = $dashboard->getObject();
 		$dashboardRun = new DashboardRenderRun(dashboard: $dashboard, payload: $payload);
-		if ($this->shouldRender(run: $dashboardRun, now: $pass->now) === false) {
+		if ($dashboardRun->isDueAt(now: $pass->now) === false) {
 			$pass->skipped++;
 			return;
 		}
@@ -292,72 +295,6 @@ class ReportRenderJob extends TimedJob {
 			]
 		);
 	}//end logRenderFailure()
-
-	/**
-	 * Should the dashboard be rendered now?
-	 *
-	 * @param DashboardRenderRun $run The dashboard and its data.
-	 * @param DateTime           $now Reference time.
-	 *
-	 * @return bool
-	 */
-	private function shouldRender(DashboardRenderRun $run, DateTime $now): bool {
-		$intervalSec = self::scheduledIntervalOf(run: $run);
-		if ($intervalSec <= 0) {
-			return false;
-		}
-
-		// Never rendered, or a malformed timestamp → fire now.
-		$last = self::lastRenderedAt(run: $run);
-		if ($last === null) {
-			return true;
-		}
-
-		$diff = ($now->getTimestamp() - $last->getTimestamp());
-		return $diff >= $intervalSec;
-	}//end shouldRender()
-
-	/**
-	 * The render interval of an active schedule, in seconds; 0 without an active schedule.
-	 *
-	 * @param DashboardRenderRun $run The dashboard and its data.
-	 *
-	 * @return int
-	 */
-	private static function scheduledIntervalOf(DashboardRenderRun $run): int {
-		$schedule = $run->schedule();
-		if (is_array($schedule) === false) {
-			return 0;
-		}
-
-		$active = filter_var($schedule['active'] ?? false, FILTER_VALIDATE_BOOLEAN);
-		if ($active === false) {
-			return 0;
-		}
-
-		return (int)($schedule['intervalSec'] ?? 0);
-	}//end scheduledIntervalOf()
-
-	/**
-	 * When the dashboard was last rendered; null when never or unreadable.
-	 *
-	 * @param DashboardRenderRun $run The dashboard and its data.
-	 *
-	 * @return DateTime|null
-	 */
-	private static function lastRenderedAt(DashboardRenderRun $run): ?DateTime {
-		$lastRendered = ($run->payload['lastRenderedAt'] ?? null);
-		if (is_string($lastRendered) === false || $lastRendered === '') {
-			return null;
-		}
-
-		try {
-			return new DateTime($lastRendered);
-		} catch (\Throwable $e) {
-			// Malformed timestamp — fall through to render.
-			return null;
-		}
-	}//end lastRenderedAt()
 
 	/**
 	 * Render + deliver a single dashboard.
@@ -513,28 +450,41 @@ class ReportRenderJob extends TimedJob {
 	 * @param Folder $userFolder The owner's home folder.
 	 * @param string $folderPath The delivery folder, relative to the home.
 	 *
-	 * @return Node
+	 * @return Folder
+	 *
+	 * @throws RuntimeException When the path is taken by a file.
 	 */
-	private static function deliveryFolder(Folder $userFolder, string $folderPath): Node {
+	private static function deliveryFolder(Folder $userFolder, string $folderPath): Folder {
 		if ($userFolder->nodeExists(path: $folderPath) === false) {
 			$userFolder->newFolder(path: $folderPath);
 		}
 
-		return $userFolder->get(path: $folderPath);
+		$folder = $userFolder->get(path: $folderPath);
+		if ($folder instanceof Folder === false) {
+			throw new RuntimeException('Delivery folder ' . $folderPath . ' is a file, not a folder.');
+		}
+
+		return $folder;
 	}//end deliveryFolder()
 
 	/**
 	 * Write the rendered bytes into the delivery folder, overwriting an existing file.
 	 *
-	 * @param Node                 $folder   The delivery folder.
+	 * @param Folder               $folder   The delivery folder.
 	 * @param array<string, mixed> $rendered ReportRenderService::render output.
 	 *
 	 * @return void
+	 *
+	 * @throws RuntimeException When the file name is taken by a folder.
 	 */
-	private function writeRendered(Node $folder, array $rendered): void {
+	private function writeRendered(Folder $folder, array $rendered): void {
 		$filename = (string)$rendered['filename'];
 		if ($folder->nodeExists(path: $filename) === true) {
 			$existing = $folder->get(path: $filename);
+			if ($existing instanceof File === false) {
+				throw new RuntimeException('Report file ' . $filename . ' is a folder, not a file.');
+			}
+
 			$existing->putContent(data: (string)$rendered['bytes']);
 			return;
 		}
@@ -592,6 +542,23 @@ class ReportRenderJob extends TimedJob {
 	 * @psalm-return list<ObjectEntity>
 	 */
 	private function loadDashboards(Register $register): array {
+		$dashboards = [];
+		foreach ($this->dashboardSchemas(register: $register) as $schema) {
+			$dashboards = [...$dashboards, ...$this->dashboardsOfSchema(register: $register, schema: $schema)];
+		}
+
+		return $dashboards;
+	}//end loadDashboards()
+
+	/**
+	 * The schemas of the reports register, read without RBAC or multitenancy.
+	 * An empty list is logged: the register then holds no dashboards.
+	 *
+	 * @param Register $register Reports register.
+	 *
+	 * @return Schema[]
+	 */
+	private function dashboardSchemas(Register $register): array {
 		$schemas = $this->sources->schemaMapper->findMultiple(
 			ids: $register->getSchemas(),
 			_rbac: false,
@@ -601,47 +568,40 @@ class ReportRenderJob extends TimedJob {
 		if (empty($schemas) === true) {
 			$this->platform->logger->warning(
 				message: '[ReportRenderJob] Reports register has no resolvable schemas',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'registerId' => $register->getId(),
-					'schemaRefs' => $register->getSchemas(),
-				]
+				context: ['file' => __FILE__, 'line' => __LINE__, 'registerId' => $register->getId(), 'schemaRefs' => $register->getSchemas()]
 			);
 			return [];
 		}
 
-		$dashboards = [];
-		foreach ($schemas as $schema) {
-			try {
-				$found = $this->objectMapper->findAllInRegisterSchemaTable(
-					table: new RegisterSchema(register: $register, schema: $schema),
-					listing: new ListQuery(
-						limit: self::DASHBOARD_SCAN_LIMIT,
-						offset: 0,
-						// Reserved query params — see the class docblock.
-						filters: ['_rbac' => false, '_multitenancy' => false]
-					)
-				);
-			} catch (\Throwable $e) {
-				$this->platform->logger->warning(
-					message: '[ReportRenderJob] Failed to enumerate dashboards for schema',
-					context: [
-						'registerId' => $register->getId(),
-						'schemaId' => $schema->getId(),
-						'error' => $e->getMessage(),
-					]
-				);
-				continue;
-			}//end try
+		return $schemas;
+	}//end dashboardSchemas()
 
-			foreach ($found as $entity) {
-				$dashboards[] = $entity;
-			}
-		}//end foreach
-
-		return $dashboards;
-	}//end loadDashboards()
+	/**
+	 * The dashboards in one register+schema table; a table that cannot be read
+	 * is logged and yields none, so one broken schema does not stop the run.
+	 *
+	 * @param Register $register Reports register.
+	 * @param Schema   $schema   One of its schemas.
+	 *
+	 * @return ObjectEntity[]
+	 *
+	 * @psalm-return list<ObjectEntity>
+	 */
+	private function dashboardsOfSchema(Register $register, Schema $schema): array {
+		try {
+			return $this->objectMapper->findAllInRegisterSchemaTable(
+				table: new RegisterSchema(register: $register, schema: $schema),
+				// Reserved query params — see the class docblock.
+				listing: new ListQuery(limit: self::DASHBOARD_SCAN_LIMIT, offset: 0, filters: ['_rbac' => false, '_multitenancy' => false])
+			);
+		} catch (\Throwable $e) {
+			$this->platform->logger->warning(
+				message: '[ReportRenderJob] Failed to enumerate dashboards for schema',
+				context: ['registerId' => $register->getId(), 'schemaId' => $schema->getId(), 'error' => $e->getMessage()]
+			);
+			return [];
+		}
+	}//end dashboardsOfSchema()
 
 	/**
 	 * Slugify a title for a folder path.

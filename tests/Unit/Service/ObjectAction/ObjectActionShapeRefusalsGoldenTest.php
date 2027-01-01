@@ -27,23 +27,25 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ObjectAction;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionEntry;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionShape;
 use OCA\OpenRegister\Service\ObjectAction\SchemaRules;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden pins for the shape refusals of a declared action.
- *
- * @covers \OCA\OpenRegister\Service\ObjectAction\ObjectActionShape
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionDeclarationReader
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionDefinition
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionElevation
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionEntry
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionInputSchema
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionSelfAssignShape
- * @uses \OCA\OpenRegister\Service\ObjectAction\SchemaRules
- * @uses \OCA\OpenRegister\Service\Flow\FlowExpression
- * @uses \OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions
  */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionDeclarationReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionElevation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionInputSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionSelfAssignShape::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ReservedPermissionNames::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\SchemaRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpression::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions::class)]
 class ObjectActionShapeRefusalsGoldenTest extends TestCase {
 
 	private const LIFECYCLE = ['transitions' => ['submit' => ['from' => 'draft', 'to' => 'submitted']]];

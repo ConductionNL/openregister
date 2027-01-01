@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-a-view-alert-fires-once-per-crossing-and-re-arms
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-alert-fires-once-per-crossing-and-re-arms
  */
 
 declare(strict_types=1);
@@ -34,6 +34,14 @@ use OCA\OpenRegister\Listener\ViewAlertAudience;
 use OCA\OpenRegister\Listener\ViewAlertCrossedListener;
 use OCA\OpenRegister\Listener\ViewAlertMail;
 use OCA\OpenRegister\Notifications\Service\Notification\EmailSender;
+use OCA\OpenRegister\Notifications\Service\Notification\MessageAudience;
+use OCA\OpenRegister\Notifications\Service\Notification\MessageChannels;
+use OCA\OpenRegister\Notifications\Service\Notification\NcNotificationSenderInterface;
+use OCA\OpenRegister\Notifications\Service\Notification\NotificationChannelPolicyInterface;
+use OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceServiceInterface;
+use OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplatingInterface;
+use OCA\OpenRegister\Notifications\Service\Notification\RateLimiterInterface;
+use OCA\OpenRegister\Notifications\Service\Notification\TalkSenderInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver;
 use OCA\OpenRegister\Service\Rbac\ViewerReachResolver;
 use OCA\OpenRegister\Service\View\ViewAlert;
@@ -48,30 +56,38 @@ use OCP\Mail\IMailer;
 use OCP\Mail\IMessage;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 
-/**
- * @covers \OCA\OpenRegister\Listener\ViewAlertCrossedListener
- * @uses \OCA\OpenRegister\Search\Db\View
- * @uses \OCA\OpenRegister\Event\ViewAlertCrossedEvent
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\EmailSender
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver
- * @uses \OCA\OpenRegister\Service\Rbac\ViewerReachResolver
- * @uses \OCA\OpenRegister\Service\Rbac\ViewShareResolver
- * @uses \OCA\OpenRegister\Service\View\ViewAlert
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\RecipientSource
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\UnsubscribeHeaders
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Event\ObjectUpdatingEvent
- * @uses \OCA\OpenRegister\Listener\ViewAlertAudience
- * @uses \OCA\OpenRegister\Listener\ViewAlertMail
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\MailContent
- * @uses \OCA\OpenRegister\Search\Db\ViewFormatting
- * @uses \OCA\OpenRegister\Service\Rbac\CallerContext
- * @uses \OCA\OpenRegister\Service\Rbac\ViewerReach
- * @uses \OCA\OpenRegister\Service\View\ViewAlertLine
- */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\GroupRecipients::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\WatcherRecipients::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\ViewAlertCrossedListener::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\ViewAlertMailer::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\ViewAlertNotifier::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\View::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ViewAlertCrossedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\EmailSender::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\MessageAudience::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\MessageChannels::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ViewerReachResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AlertRecipientReach::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ViewShareResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\View\ViewAlert::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RecipientSource::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\UnsubscribeHeaders::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\ViewAlertAudience::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\ViewAlertMail::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\MailContent::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\ViewFormatting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\CallerContext::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach::class)]
+#[UsesClass(\OCA\OpenRegister\Service\View\ViewAlertLine::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ViewAlertCrossedListenerTest extends TestCase {
 
 	/**
@@ -203,12 +219,22 @@ class ViewAlertCrossedListenerTest extends TestCase {
 
 		return new ViewAlertCrossedListener(
 			audience: new ViewAlertAudience(
-				recipients: new NotificationRecipientResolver(userManager: $userManager, groupManager: $groupManager, logger: $logger),
+				recipients: new MessageAudience(
+					recipients: new NotificationRecipientResolver(userManager: $userManager, groupManager: $groupManager, logger: $logger),
+					preferences: $this->createMock(NotificationPreferenceServiceInterface::class),
+					rateLimiter: $this->createMock(RateLimiterInterface::class)
+				),
 				viewers: new ViewerReachResolver(caller: new \OCA\OpenRegister\Service\Rbac\CallerContext($this->createMock(IUserSession::class), $groupManager), logger: $logger)
 			),
 			notifications: $manager,
 			mail: new ViewAlertMail(
-				email: new EmailSender(userManager: $userManager, mailer: $mailer, logger: $logger),
+				email: new MessageChannels(
+					emailSender: new EmailSender(userManager: $userManager, mailer: $mailer, logger: $logger),
+					inAppSender: $this->createMock(NcNotificationSenderInterface::class),
+					talkSender: $this->createMock(TalkSenderInterface::class),
+					channelPolicy: $this->createMock(NotificationChannelPolicyInterface::class),
+					templating: $this->createMock(NotificationTemplatingInterface::class)
+				),
 				l10nFactory: $factory,
 				userManager: $userManager
 			),
@@ -307,6 +333,7 @@ class ViewAlertCrossedListenerTest extends TestCase {
 
 	/**
 	 * A user named `user:<uid>` and the members of a group named by its id are each told once.
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-the-crossing-reaches-each-named-person-once
 	 */
 	public function testEachRecipientIsNotifiedOnceAboutTheView(): void {
 		$this->listener()->handle(

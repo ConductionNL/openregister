@@ -39,18 +39,21 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\CrossRegisterExistenceService;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Service\CrossRegisterExistenceService
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
- *
  * @spec openspec/specs/cross-register-existence-query/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\CrossRegisterExistenceService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaPropertyFlags::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\SearchAnswerRows::class)]
 final class CrossRegisterExistenceServiceTest extends TestCase {
 
 	private ObjectService&MockObject $objects;
@@ -204,6 +207,7 @@ final class CrossRegisterExistenceServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/cross-register-existence-query/spec.md#requirement-revealed-fields-are-bounded-by-the-schema-not-by-the-caller
+	 * @spec openspec/specs/cross-register-existence-query/spec.md#scenario-a-contact-field-is-revealed-on-request
 	 */
 	public function testADeclaredFieldIsRevealedOnRequest(): void {
 		$this->answers([self::ROW]);

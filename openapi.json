@@ -2,8 +2,8 @@
     "openapi": "3.0.3",
     "info": {
         "title": "openregister",
-        "version": "2.2.0-dev.0",
-        "description": "The OpenRegister API for the endpoints this document covers: the object file actions (upload, download, rename, copy, move, versions, locks, labels, previews and batches) and the GitHub issues proxy behind the features and roadmap menu. OpenRegister serves many more endpoints than are described here; the OpenAPI document of each register is generated at `/api/registers/{id}/oas`. Errors are RFC 9457 problem details (`application/problem+json`, schema `Problem`). Every path is served under `/api/v1/`, the version this document describes. The same paths without the version (`/api/...`) still answer and are listed here as deprecated; their responses carry a `Deprecation` header and a `Link` to the `/api/v1/` path. The old upload path `filesMultipart` still answers, with the same headers, but is not listed: use `files-multipart`.",
+        "version": "2.2.0-beta.5",
+        "description": "The OpenRegister API for the endpoints this document covers: the object file actions (upload, download, rename, copy, move, versions, locks, labels, previews and batches) the GitHub issues proxy behind the features and roadmap menu, and the support diagnostics behind the report-a-bug dialog. OpenRegister serves many more endpoints than are described here; the OpenAPI document of each register is generated at `/api/registers/{id}/oas`. Errors are RFC 9457 problem details (`application/problem+json`, schema `Problem`). Every path is served under `/api/v1/`, the version this document describes. The same paths without the version (`/api/...`) still answer and are listed here as deprecated; their responses carry a `Deprecation` header and a `Link` to the `/api/v1/` path. The old upload path `filesMultipart` still answers, with the same headers, but is not listed: use `files-multipart`.",
         "license": {
             "name": "EUPL-1.2",
             "url": "https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12"
@@ -572,6 +572,243 @@
                         "example": "/index.php/apps/openregister/api/objects/zaken/zaak/42/files"
                     }
                 }
+            },
+            "UploadSessionOpenRequest": {
+                "type": "object",
+                "description": "The file an upload in parts will deliver.",
+                "required": [
+                    "name",
+                    "size",
+                    "sha256"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "example": "mail-export.mbox"
+                    },
+                    "size": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "description": "The file size in bytes."
+                    },
+                    "sha256": {
+                        "type": "string",
+                        "pattern": "^[0-9a-fA-F]{64}$",
+                        "description": "The SHA-256 of the whole file, checked on completion."
+                    }
+                }
+            },
+            "UploadSessionPlan": {
+                "type": "object",
+                "description": "An upload session and its part boundaries. `partSize` comes from the setting `upload.partSizeBytes` (default 10485760, 1 MiB to 100 MiB); every part but the last is exactly that long.",
+                "required": [
+                    "uploadId",
+                    "partSize",
+                    "partCount",
+                    "parts",
+                    "expiresAt"
+                ],
+                "properties": {
+                    "uploadId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "partSize": {
+                        "type": "integer",
+                        "example": 10485760
+                    },
+                    "partCount": {
+                        "type": "integer"
+                    },
+                    "parts": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "n",
+                                "start",
+                                "end"
+                            ],
+                            "properties": {
+                                "n": {
+                                    "type": "integer",
+                                    "minimum": 1
+                                },
+                                "start": {
+                                    "type": "integer",
+                                    "description": "First byte of the part, from 0."
+                                },
+                                "end": {
+                                    "type": "integer",
+                                    "description": "Last byte of the part, inclusive."
+                                }
+                            }
+                        }
+                    },
+                    "expiresAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "When the unfinished session is removed; every part moves it on."
+                    }
+                }
+            },
+            "UploadSessionStatus": {
+                "description": "The plan plus what has arrived.",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/UploadSessionPlan"
+                    },
+                    {
+                        "type": "object",
+                        "required": [
+                            "name",
+                            "size",
+                            "sha256",
+                            "received",
+                            "missing",
+                            "complete"
+                        ],
+                        "properties": {
+                            "name": {
+                                "type": "string"
+                            },
+                            "size": {
+                                "type": "integer"
+                            },
+                            "sha256": {
+                                "type": "string"
+                            },
+                            "received": {
+                                "type": "array",
+                                "items": {
+                                    "type": "integer"
+                                },
+                                "description": "The part numbers received."
+                            },
+                            "missing": {
+                                "type": "array",
+                                "items": {
+                                    "type": "integer"
+                                },
+                                "description": "The part numbers still to send."
+                            },
+                            "complete": {
+                                "type": "boolean",
+                                "description": "True when every part has arrived; the file exists only after completion."
+                            }
+                        }
+                    }
+                ]
+            },
+            "SupportDiagnostics": {
+                "type": "object",
+                "required": [
+                    "nextcloud",
+                    "apps",
+                    "isAdmin"
+                ],
+                "properties": {
+                    "nextcloud": {
+                        "type": "object",
+                        "required": [
+                            "version"
+                        ],
+                        "properties": {
+                            "version": {
+                                "type": "string",
+                                "example": "33.0.1.2"
+                            }
+                        }
+                    },
+                    "apps": {
+                        "type": "array",
+                        "description": "Enabled apps sorted by id: every enabled app for an admin, only the Conduction apps for anyone else.",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "id",
+                                "name",
+                                "version"
+                            ],
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "name": {
+                                    "type": "string"
+                                },
+                                "version": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "isAdmin": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "SupportLogLines": {
+                "type": "object",
+                "required": [
+                    "lines"
+                ],
+                "properties": {
+                    "lines": {
+                        "type": "array",
+                        "description": "Newest first. Empty when the server has no readable file log.",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "time",
+                                "level",
+                                "app",
+                                "message",
+                                "reqId"
+                            ],
+                            "properties": {
+                                "time": {
+                                    "type": "string",
+                                    "description": "The entry time as Nextcloud logged it."
+                                },
+                                "level": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 4
+                                },
+                                "app": {
+                                    "type": "string"
+                                },
+                                "message": {
+                                    "type": "string",
+                                    "maxLength": 500,
+                                    "description": "Redacted on the server: emails, IP addresses, user ids and display names, credentials, long hex and base64 strings and data-directory paths are replaced by placeholders."
+                                },
+                                "reqId": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "SupportError": {
+                "type": "object",
+                "required": [
+                    "error"
+                ],
+                "properties": {
+                    "error": {
+                        "type": "string",
+                        "description": "Machine-readable error code. Stable across releases.",
+                        "enum": [
+                            "forbidden",
+                            "invalid_request_ids",
+                            "invalid_number",
+                            "invalid_parameter"
+                        ]
+                    }
+                }
             }
         },
         "headers": {
@@ -902,6 +1139,164 @@
                                         },
                                         {
                                             "$ref": "#/components/schemas/StructuredError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/support/diagnostics": {
+            "get": {
+                "operationId": "support-diagnostics",
+                "summary": "Environment summary for a bug report",
+                "description": "The Nextcloud version and the enabled apps with versions. Any logged-in user: a non-admin sees only the Conduction apps, an admin every enabled app. Holds no user data.",
+                "tags": [
+                    "support"
+                ],
+                "security": [
+                    {
+                        "bearer_auth": []
+                    },
+                    {
+                        "basic_auth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The diagnostics.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SupportDiagnostics"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/support/log": {
+            "get": {
+                "operationId": "support-log",
+                "summary": "Redacted Nextcloud log lines for a bug report",
+                "description": "Administrators only; the admin check runs before any log read. Reads the newest 500 entries of the Nextcloud file log and keeps those matching `requestIds` (when given) and the last `minutes` (default 15 when no request ids are given). Returns only time, level, app, request id and the redacted message, cut at 500 characters.",
+                "tags": [
+                    "support"
+                ],
+                "security": [
+                    {
+                        "bearer_auth": []
+                    },
+                    {
+                        "basic_auth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "requestIds",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated request ids, at most 20, each 1 to 64 alphanumeric characters.",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9]{1,64}(,[A-Za-z0-9]{1,64}){0,19}$"
+                        },
+                        "example": "aB3dE5fG7hI9jK1lM3nO"
+                    },
+                    {
+                        "name": "minutes",
+                        "in": "query",
+                        "required": false,
+                        "description": "Only lines from the last N minutes; values above 60 are capped at 60.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "description": "The most lines returned; values above 200 are capped at 200.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "default": 50
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The matching lines.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SupportLogLines"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid `requestIds` (`invalid_request_ids`), a `minutes`/`limit` that is not a positive integer (`invalid_number`), or a parameter sent as a list (`invalid_parameter`).",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/SupportError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The caller is not an administrator.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/SupportError"
                                         }
                                     ]
                                 }
@@ -3042,6 +3437,629 @@
                 }
             }
         },
+        "/objects/{register}/{schema}/{id}/uploads": {
+            "parameters": [
+                {
+                    "name": "register",
+                    "in": "path",
+                    "required": true,
+                    "description": "Register slug or id.",
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "schema",
+                    "in": "path",
+                    "required": true,
+                    "description": "Schema slug or id.",
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "id",
+                    "in": "path",
+                    "required": true,
+                    "description": "Object UUID or id.",
+                    "schema": {
+                        "type": "string"
+                    }
+                }
+            ],
+            "post": {
+                "operationId": "uploads-open",
+                "summary": "Open an upload in parts",
+                "description": "Opens an upload session for a declared name, size and SHA-256 and states the part boundaries. Parts are kept in the app data store, never in the object folder, until the upload is completed; an unfinished session expires after `upload.sessionTtl` (default `PT24H`) and is removed by an hourly job. Auth posture: `#[NoAdminRequired]`, with the object update check (`addFiles`) and the session owner check run in the method.",
+                "tags": [
+                    "files"
+                ],
+                "security": [
+                    {
+                        "bearer_auth": []
+                    },
+                    {
+                        "basic_auth": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UploadSessionOpenRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "The session and its plan.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UploadSessionPlan"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Missing name, a size that is not positive, or a SHA-256 that is not 64 hex digits.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/FileError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/FileError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The caller may read the object but not add files to it.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/FileError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The object, or the upload session, is not one the caller can reach. A session is reachable only by the user who opened it, on its own object, before it expires.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/FileError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "The object is frozen or archived.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/FileError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/objects/{register}/{schema}/{id}/uploads/{uploadId}": {
+            "parameters": [
+                {
+                    "name": "register",
+                    "in": "path",
+                    "required": true,
+                    "description": "Register slug or id.",
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "schema",
+                    "in": "path",
+                    "required": true,
+                    "description": "Schema slug or id.",
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "id",
+                    "in": "path",
+                    "required": true,
+                    "description": "Object UUID or id.",
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "uploadId",
+                    "in": "path",
+                    "required": true,
+                    "description": "The upload id the session was opened with.",
+                    "schema": {
+                        "type": "string",
+                        "format": "uuid"
+                    }
+                }
+            ],
+            "get": {
+                "operationId": "uploads-status",
+                "summary": "Read what an upload has received",
+                "description": "Lists the received and missing parts and whether the upload is complete. A client whose connection broke reads this and sends only the missing parts. Auth posture: `#[NoAdminRequired]`, with the object update check (`addFiles`) and the session owner check run in the method.",
+                "tags": [
+                    "files"
+                ],
+                "security": [
+                    {
+                        "bearer_auth": []
+                    },
+                    {
+                        "basic_auth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The session status.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UploadSessionStatus"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/FileError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The caller may read the object but not add files to it.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/FileError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The object, or the upload session, is not one the caller can reach. A session is reachable only by the user who opened it, on its own object, before it expires.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/FileError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/objects/{register}/{schema}/{id}/uploads/{uploadId}/parts/{n}": {
+            "parameters": [
+                {
+                    "name": "register",
+                    "in": "path",
+                    "required": true,
+                    "description": "Register slug or id.",
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "schema",
+                    "in": "path",
+                    "required": true,
+                    "description": "Schema slug or id.",
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "id",
+                    "in": "path",
+                    "required": true,
+                    "description": "Object UUID or id.",
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "uploadId",
+                    "in": "path",
+                    "required": true,
+                    "description": "The upload id the session was opened with.",
+                    "schema": {
+                        "type": "string",
+                        "format": "uuid"
+                    }
+                },
+                {
+                    "name": "n",
+                    "in": "path",
+                    "required": true,
+                    "description": "The part number, from 1 to `partCount`.",
+                    "schema": {
+                        "type": "integer",
+                        "minimum": 1
+                    }
+                }
+            ],
+            "put": {
+                "operationId": "uploads-part",
+                "summary": "Send one part",
+                "description": "Stores part n. The body is the raw bytes of the part and its length must be exactly the length of the part's stated range. Every part moves the session expiry on. Auth posture: `#[NoAdminRequired]`, with the object update check (`addFiles`) and the session owner check run in the method.",
+                "tags": [
+                    "files"
+                ],
+                "security": [
+                    {
+                        "bearer_auth": []
+                    },
+                    {
+                        "basic_auth": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/octet-stream": {
+                            "schema": {
+                                "type": "string",
+                                "format": "binary"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The session status after the part.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UploadSessionStatus"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "A part number outside the plan, or a body whose length differs from the part's range.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/FileError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/FileError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The caller may read the object but not add files to it.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/FileError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The object, or the upload session, is not one the caller can reach. A session is reachable only by the user who opened it, on its own object, before it expires.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/FileError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "The object is frozen or archived.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/FileError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/objects/{register}/{schema}/{id}/uploads/{uploadId}/complete": {
+            "parameters": [
+                {
+                    "name": "register",
+                    "in": "path",
+                    "required": true,
+                    "description": "Register slug or id.",
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "schema",
+                    "in": "path",
+                    "required": true,
+                    "description": "Schema slug or id.",
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "id",
+                    "in": "path",
+                    "required": true,
+                    "description": "Object UUID or id.",
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "uploadId",
+                    "in": "path",
+                    "required": true,
+                    "description": "The upload id the session was opened with.",
+                    "schema": {
+                        "type": "string",
+                        "format": "uuid"
+                    }
+                }
+            ],
+            "post": {
+                "operationId": "uploads-complete",
+                "summary": "Complete an upload",
+                "description": "Assembles the parts in order, verifies the declared size and SHA-256, runs the same upload checks as a single-request upload and creates the file on the object through the same path. Anything missing or mismatched is refused and no file is created; the parts stay for a retry until the session expires. On success the parts and the session are removed. Auth posture: `#[NoAdminRequired]`, with the object update check (`addFiles`) and the session owner check run in the method.",
+                "tags": [
+                    "files"
+                ],
+                "security": [
+                    {
+                        "bearer_auth": []
+                    },
+                    {
+                        "basic_auth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "The created file.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/File"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "The upload checks refused the assembled file.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/FileError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/FileError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The caller may read the object but not add files to it.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/FileError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The object, or the upload session, is not one the caller can reach. A session is reachable only by the user who opened it, on its own object, before it expires.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/FileError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Parts are missing (named), the assembled size or SHA-256 differs from the declared one, or the object is frozen or archived.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/FileError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/github/issues": {
             "servers": [
                 {
@@ -3381,6 +4399,190 @@
                 },
                 "deprecated": true
             }
+        },
+        "/api/support/diagnostics": {
+            "get": {
+                "operationId": "support-diagnostics-unversioned",
+                "summary": "Environment summary for a bug report",
+                "description": "Deprecated: use `/api/v1/support/diagnostics`, which answers the same. The Nextcloud version and the enabled apps with versions. Any logged-in user: a non-admin sees only the Conduction apps, an admin every enabled app. Holds no user data.",
+                "tags": [
+                    "support"
+                ],
+                "security": [
+                    {
+                        "bearer_auth": []
+                    },
+                    {
+                        "basic_auth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The diagnostics.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SupportDiagnostics"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": true
+            },
+            "servers": [
+                {
+                    "url": "https://{host}/index.php/apps/openregister",
+                    "description": "The unversioned paths, deprecated in favour of `/api/v1/`.",
+                    "variables": {
+                        "host": {
+                            "default": "localhost",
+                            "description": "The host name of the Nextcloud instance."
+                        }
+                    }
+                }
+            ]
+        },
+        "/api/support/log": {
+            "get": {
+                "operationId": "support-log-unversioned",
+                "summary": "Redacted Nextcloud log lines for a bug report",
+                "description": "Deprecated: use `/api/v1/support/log`, which answers the same. Administrators only; the admin check runs before any log read. Reads the newest 500 entries of the Nextcloud file log and keeps those matching `requestIds` (when given) and the last `minutes` (default 15 when no request ids are given). Returns only time, level, app, request id and the redacted message, cut at 500 characters.",
+                "tags": [
+                    "support"
+                ],
+                "security": [
+                    {
+                        "bearer_auth": []
+                    },
+                    {
+                        "basic_auth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "requestIds",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated request ids, at most 20, each 1 to 64 alphanumeric characters.",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9]{1,64}(,[A-Za-z0-9]{1,64}){0,19}$"
+                        },
+                        "example": "aB3dE5fG7hI9jK1lM3nO"
+                    },
+                    {
+                        "name": "minutes",
+                        "in": "query",
+                        "required": false,
+                        "description": "Only lines from the last N minutes; values above 60 are capped at 60.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "description": "The most lines returned; values above 200 are capped at 200.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "default": 50
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The matching lines.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SupportLogLines"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid `requestIds` (`invalid_request_ids`), a `minutes`/`limit` that is not a positive integer (`invalid_number`), or a parameter sent as a list (`invalid_parameter`).",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/SupportError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The caller is not an administrator.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/SupportError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": true
+            },
+            "servers": [
+                {
+                    "url": "https://{host}/index.php/apps/openregister",
+                    "description": "The unversioned paths, deprecated in favour of `/api/v1/`.",
+                    "variables": {
+                        "host": {
+                            "default": "localhost",
+                            "description": "The host name of the Nextcloud instance."
+                        }
+                    }
+                }
+            ]
         },
         "/api/objects/{register}/{schema}/{id}/files": {
             "servers": [
@@ -5736,6 +6938,681 @@
                 },
                 "deprecated": true
             }
+        },
+        "/api/objects/{register}/{schema}/{id}/uploads": {
+            "servers": [
+                {
+                    "url": "https://{host}/index.php/apps/openregister",
+                    "description": "The unversioned paths, deprecated in favour of `/api/v1/`.",
+                    "variables": {
+                        "host": {
+                            "default": "localhost",
+                            "description": "The host name of the Nextcloud instance."
+                        }
+                    }
+                }
+            ],
+            "parameters": [
+                {
+                    "name": "register",
+                    "in": "path",
+                    "required": true,
+                    "description": "Register slug or id.",
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "schema",
+                    "in": "path",
+                    "required": true,
+                    "description": "Schema slug or id.",
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "id",
+                    "in": "path",
+                    "required": true,
+                    "description": "Object UUID or id.",
+                    "schema": {
+                        "type": "string"
+                    }
+                }
+            ],
+            "post": {
+                "operationId": "uploads-open-unversioned",
+                "summary": "Open an upload in parts",
+                "description": "Deprecated: use `/api/v1/objects/{register}/{schema}/{id}/uploads`, which answers the same. Opens an upload session for a declared name, size and SHA-256 and states the part boundaries. Parts are kept in the app data store, never in the object folder, until the upload is completed; an unfinished session expires after `upload.sessionTtl` (default `PT24H`) and is removed by an hourly job. Auth posture: `#[NoAdminRequired]`, with the object update check (`addFiles`) and the session owner check run in the method.",
+                "tags": [
+                    "files"
+                ],
+                "security": [
+                    {
+                        "bearer_auth": []
+                    },
+                    {
+                        "basic_auth": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UploadSessionOpenRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "The session and its plan.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UploadSessionPlan"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Missing name, a size that is not positive, or a SHA-256 that is not 64 hex digits.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/FileError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/FileError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The caller may read the object but not add files to it.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/FileError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The object, or the upload session, is not one the caller can reach. A session is reachable only by the user who opened it, on its own object, before it expires.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/FileError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "The object is frozen or archived.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/FileError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": true
+            }
+        },
+        "/api/objects/{register}/{schema}/{id}/uploads/{uploadId}": {
+            "servers": [
+                {
+                    "url": "https://{host}/index.php/apps/openregister",
+                    "description": "The unversioned paths, deprecated in favour of `/api/v1/`.",
+                    "variables": {
+                        "host": {
+                            "default": "localhost",
+                            "description": "The host name of the Nextcloud instance."
+                        }
+                    }
+                }
+            ],
+            "parameters": [
+                {
+                    "name": "register",
+                    "in": "path",
+                    "required": true,
+                    "description": "Register slug or id.",
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "schema",
+                    "in": "path",
+                    "required": true,
+                    "description": "Schema slug or id.",
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "id",
+                    "in": "path",
+                    "required": true,
+                    "description": "Object UUID or id.",
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "uploadId",
+                    "in": "path",
+                    "required": true,
+                    "description": "The upload id the session was opened with.",
+                    "schema": {
+                        "type": "string",
+                        "format": "uuid"
+                    }
+                }
+            ],
+            "get": {
+                "operationId": "uploads-status-unversioned",
+                "summary": "Read what an upload has received",
+                "description": "Deprecated: use `/api/v1/objects/{register}/{schema}/{id}/uploads/{uploadId}`, which answers the same. Lists the received and missing parts and whether the upload is complete. A client whose connection broke reads this and sends only the missing parts. Auth posture: `#[NoAdminRequired]`, with the object update check (`addFiles`) and the session owner check run in the method.",
+                "tags": [
+                    "files"
+                ],
+                "security": [
+                    {
+                        "bearer_auth": []
+                    },
+                    {
+                        "basic_auth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The session status.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UploadSessionStatus"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/FileError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The caller may read the object but not add files to it.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/FileError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The object, or the upload session, is not one the caller can reach. A session is reachable only by the user who opened it, on its own object, before it expires.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/FileError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": true
+            }
+        },
+        "/api/objects/{register}/{schema}/{id}/uploads/{uploadId}/parts/{n}": {
+            "servers": [
+                {
+                    "url": "https://{host}/index.php/apps/openregister",
+                    "description": "The unversioned paths, deprecated in favour of `/api/v1/`.",
+                    "variables": {
+                        "host": {
+                            "default": "localhost",
+                            "description": "The host name of the Nextcloud instance."
+                        }
+                    }
+                }
+            ],
+            "parameters": [
+                {
+                    "name": "register",
+                    "in": "path",
+                    "required": true,
+                    "description": "Register slug or id.",
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "schema",
+                    "in": "path",
+                    "required": true,
+                    "description": "Schema slug or id.",
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "id",
+                    "in": "path",
+                    "required": true,
+                    "description": "Object UUID or id.",
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "uploadId",
+                    "in": "path",
+                    "required": true,
+                    "description": "The upload id the session was opened with.",
+                    "schema": {
+                        "type": "string",
+                        "format": "uuid"
+                    }
+                },
+                {
+                    "name": "n",
+                    "in": "path",
+                    "required": true,
+                    "description": "The part number, from 1 to `partCount`.",
+                    "schema": {
+                        "type": "integer",
+                        "minimum": 1
+                    }
+                }
+            ],
+            "put": {
+                "operationId": "uploads-part-unversioned",
+                "summary": "Send one part",
+                "description": "Deprecated: use `/api/v1/objects/{register}/{schema}/{id}/uploads/{uploadId}/parts/{n}`, which answers the same. Stores part n. The body is the raw bytes of the part and its length must be exactly the length of the part's stated range. Every part moves the session expiry on. Auth posture: `#[NoAdminRequired]`, with the object update check (`addFiles`) and the session owner check run in the method.",
+                "tags": [
+                    "files"
+                ],
+                "security": [
+                    {
+                        "bearer_auth": []
+                    },
+                    {
+                        "basic_auth": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/octet-stream": {
+                            "schema": {
+                                "type": "string",
+                                "format": "binary"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The session status after the part.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UploadSessionStatus"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "A part number outside the plan, or a body whose length differs from the part's range.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/FileError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/FileError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The caller may read the object but not add files to it.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/FileError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The object, or the upload session, is not one the caller can reach. A session is reachable only by the user who opened it, on its own object, before it expires.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/FileError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "The object is frozen or archived.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/FileError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": true
+            }
+        },
+        "/api/objects/{register}/{schema}/{id}/uploads/{uploadId}/complete": {
+            "servers": [
+                {
+                    "url": "https://{host}/index.php/apps/openregister",
+                    "description": "The unversioned paths, deprecated in favour of `/api/v1/`.",
+                    "variables": {
+                        "host": {
+                            "default": "localhost",
+                            "description": "The host name of the Nextcloud instance."
+                        }
+                    }
+                }
+            ],
+            "parameters": [
+                {
+                    "name": "register",
+                    "in": "path",
+                    "required": true,
+                    "description": "Register slug or id.",
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "schema",
+                    "in": "path",
+                    "required": true,
+                    "description": "Schema slug or id.",
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "id",
+                    "in": "path",
+                    "required": true,
+                    "description": "Object UUID or id.",
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "name": "uploadId",
+                    "in": "path",
+                    "required": true,
+                    "description": "The upload id the session was opened with.",
+                    "schema": {
+                        "type": "string",
+                        "format": "uuid"
+                    }
+                }
+            ],
+            "post": {
+                "operationId": "uploads-complete-unversioned",
+                "summary": "Complete an upload",
+                "description": "Deprecated: use `/api/v1/objects/{register}/{schema}/{id}/uploads/{uploadId}/complete`, which answers the same. Assembles the parts in order, verifies the declared size and SHA-256, runs the same upload checks as a single-request upload and creates the file on the object through the same path. Anything missing or mismatched is refused and no file is created; the parts stay for a retry until the session expires. On success the parts and the session are removed. Auth posture: `#[NoAdminRequired]`, with the object update check (`addFiles`) and the session owner check run in the method.",
+                "tags": [
+                    "files"
+                ],
+                "security": [
+                    {
+                        "bearer_auth": []
+                    },
+                    {
+                        "basic_auth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "The created file.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/File"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "The upload checks refused the assembled file.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/FileError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/FileError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The caller may read the object but not add files to it.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/FileError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The object, or the upload session, is not one the caller can reach. A session is reachable only by the user who opened it, on its own object, before it expires.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/FileError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Parts are missing (named), the assembled size or SHA-256 differs from the declared one, or the object is frozen or archived.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/FileError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": true
+            }
         }
     },
     "tags": [
@@ -5750,6 +7627,10 @@
         {
             "name": "open-api",
             "description": "The OpenAPI document that describes this API."
+        },
+        {
+            "name": "support",
+            "description": "Environment summary and redacted log lines for the report-a-bug dialog."
         }
     ],
     "servers": [

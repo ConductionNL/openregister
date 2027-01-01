@@ -28,20 +28,20 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskChecklist;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskDates;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskDates
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskChecklist
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetDateValue
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskDates::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskChecklist::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDateValue::class)]
 class ExampleSetTaskChecksGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__.'/fixtures/example-set-task-checks-golden.json';
 
 	public function testTaskChecksMatchGolden(): void {
 		$actual = ['dates' => [], 'moment' => [], 'checklist' => []];
 		foreach ($this->dates() as $name => $data) {
-			$actual['dates'][$name] = ExampleSetTaskDates::refusal(data: $data);
+			$actual['dates'][$name] = ExampleSetTaskDates::refusal(data: $data, now: time());
 		}
 
 		$values = ['date' => '2024-01-02', 'moment' => '2024-01-02T10:00:00+02:00', 'blank' => ' ', 'garbage' => 'nope', 'int' => 5, 'null' => null];
@@ -50,7 +50,7 @@ class ExampleSetTaskChecksGoldenTest extends TestCase {
 		}
 
 		foreach ($this->checklists() as $name => $data) {
-			$actual['checklist'][$name] = ExampleSetTaskChecklist::refusal(data: $data);
+			$actual['checklist'][$name] = (new ExampleSetTaskChecklist())->refusal(data: $data);
 		}
 
 		if (getenv('UPDATE_GOLDEN') === '1') {

@@ -16,20 +16,21 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/dbal-query-schema-guarded-and-previewed/specs/dbal-virtual-registers/spec.md
+ * @spec openspec/specs/dbal-virtual-registers/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ObjectSource;
 
+use OCA\OpenRegister\Service\ObjectSource\DbalReadGuards;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Source;
-use OCA\OpenRegister\Db\SourceMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
 use OCA\OpenRegister\Service\Dbal\ReadOnlyReadScope;
@@ -97,10 +98,8 @@ class DbalObjectSourceProviderQueryBackedTest extends TestCase {
 		$source->setType('database');
 		$source->setAuthConfig(['driver' => 'pdo_sqlite', 'path' => $this->dbPath]);
 
-		$sourceMapper = $this->createMock(SourceMapper::class);
-		$sourceMapper->method('find')->willReturn($source);
-		$sourceMapper->method('findAll')->willReturn([$source]);
-		$sourceMapper->method('findForSystem')->willReturn($source);
+		$sourceMapper = $this->createMock(ConnectedSourcesInterface::class);
+		$sourceMapper->method('forSystem')->willReturn($source);
 
 		$store = new class implements CredentialStore {
 			/**
@@ -158,10 +157,10 @@ class DbalObjectSourceProviderQueryBackedTest extends TestCase {
 		};
 
 		return new DbalObjectSourceProvider(
-			sourceMapper: $sourceMapper,
+			sources: $sourceMapper,
 			connectionFactory: new DbalConnectionFactory(credentialStore: $store, logger: new NullLogger()),
 			logger: new NullLogger(),
-			readScope: $scope
+			guards: new DbalReadGuards(readScope: $scope)
 		);
 	}//end provider()
 
@@ -177,17 +176,18 @@ class DbalObjectSourceProviderQueryBackedTest extends TestCase {
 	/**
 	 * The sourced table of a schema over a query, or over the table.
 	 *
-	 * @param array<string, mixed> $config The config fields that differ.
+	 * @param array<string, mixed>       $config     The config fields that differ.
+	 * @param array<string, mixed>|null $properties The schema properties, when not the orders table.
 	 *
 	 * @return SourcedTable
 	 */
-	private static function sourced(array $config): SourcedTable {
+	private static function sourced(array $config, ?array $properties = null): SourcedTable {
 		$register = new Register();
 		$register->setId(1);
 		$schema = new Schema();
 		$schema->setId(12);
 		$schema->setSlug('open-orders');
-		$schema->setProperties(['id' => ['type' => 'integer'], 'status' => ['type' => 'string'], 'amount' => ['type' => 'integer']]);
+		$schema->setProperties($properties ?? ['id' => ['type' => 'integer'], 'status' => ['type' => 'string'], 'amount' => ['type' => 'integer']]);
 
 		return new SourcedTable(new RegisterSchema($register, $schema), array_merge(['sourceId' => '9', 'idColumn' => 'id'], $config));
 	}//end sourced()
@@ -211,6 +211,41 @@ class DbalObjectSourceProviderQueryBackedTest extends TestCase {
 		$this->assertNotNull($provider->find(source: $sourced, id: '3'));
 		$this->assertSame(3, $this->scopedReads);
 	}//end testQueryBackedReadsRunInTheReadOnlyScope()
+
+	/**
+	 * The scenario's own join lists as objects, page by page.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md#scenario-a-makers-join-becomes-a-table
+	 *
+	 * @return void
+	 */
+	public function testTheMakersJoinListsItsRowsWithPaging(): void {
+		$connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'path' => $this->dbPath]);
+		$connection->executeStatement('CREATE TABLE applicant (id INTEGER PRIMARY KEY, naam VARCHAR(32))');
+		$connection->executeStatement('CREATE TABLE permit (id INTEGER PRIMARY KEY, status VARCHAR(16), applicant_id INTEGER)');
+		$connection->executeStatement("INSERT INTO applicant (id, naam) VALUES (1, 'Jansen'), (2, 'De Vries')");
+		for ($i = 1; $i <= 5; $i++) {
+			$connection->executeStatement('INSERT INTO permit (id, status, applicant_id) VALUES (?, ?, ?)', [$i, 'open', (($i % 2) + 1)]);
+		}
+
+		$connection->close();
+
+		$provider = $this->provider();
+		$sourced  = self::sourced(
+			['query' => 'SELECT p.id, p.status, a.naam FROM permit p JOIN applicant a ON a.id = p.applicant_id'],
+			['id' => ['type' => 'integer'], 'status' => ['type' => 'string'], 'naam' => ['type' => 'string']]
+		);
+
+		$first  = $provider->findAll(source: $sourced, query: ['limit' => 2, 'offset' => 0]);
+		$second = $provider->findAll(source: $sourced, query: ['limit' => 2, 'offset' => 2]);
+
+		$this->assertSame(5, $provider->count(source: $sourced));
+		$this->assertCount(2, $first);
+		$this->assertCount(2, $second);
+		$ids = array_map(static fn ($object): string => (string) $object->getObject()['id'], array_merge($first, $second));
+		$this->assertCount(4, array_unique($ids), 'the second page continues where the first stopped');
+		$this->assertContains($first[0]->getObject()['naam'], ['Jansen', 'De Vries'], 'the joined column comes along');
+	}//end testTheMakersJoinListsItsRowsWithPaging()
 
 	/**
 	 * A table-backed schema reads without the scope, as before.

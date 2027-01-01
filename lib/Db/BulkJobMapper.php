@@ -57,6 +57,7 @@ class BulkJobMapper extends QBMapper implements BulkJobMapperInterface {
 	 *
 	 * @throws DoesNotExistException When no such job exists.
 	 */
+	#[\Override]
 	public function find(int $id): BulkJob {
 		return $this->findEntity(query: $this->selectWhere(column: new LinkColumn(name: 'id', value: $id)));
 	}//end find()
@@ -86,6 +87,7 @@ class BulkJobMapper extends QBMapper implements BulkJobMapperInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
+	#[\Override]
 	public function countByState(): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('state')
@@ -94,11 +96,23 @@ class BulkJobMapper extends QBMapper implements BulkJobMapperInterface {
 			->groupBy('state');
 
 		$result = $qb->executeQuery();
+		$rows   = $result->fetchAll();
+		$result->closeCursor();
+
+		return self::countsOf(rows: $rows);
+	}//end countByState()
+
+	/**
+	 * The job count per state from the grouped rows, skipping rows without a state.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The rows, each with a state and a job_count.
+	 *
+	 * @return array<string, int> Map of state to count.
+	 */
+	private static function countsOf(array $rows): array {
 		$counts = [];
-
-		foreach ($result->fetchAll() as $row) {
+		foreach ($rows as $row) {
 			$state = ($row['state'] ?? null);
-
 			if ($state === null || $state === '') {
 				continue;
 			}
@@ -106,27 +120,8 @@ class BulkJobMapper extends QBMapper implements BulkJobMapperInterface {
 			$counts[(string)$state] = (int)($row['job_count'] ?? 0);
 		}
 
-		$result->closeCursor();
-
 		return $counts;
-	}//end countByState()
-
-	/**
-	 * List the jobs of one actor, newest first.
-	 *
-	 * @param string $startedBy The actor's uid.
-	 * @param string|null $state Optional state filter.
-	 * @param int|null $limit Optional page size.
-	 * @param int|null $offset Optional page offset.
-	 *
-	 * @return BulkJob[] The actor's jobs.
-	 */
-	public function findByActor(string $startedBy, ?string $state = null, ?int $limit = null, ?int $offset = null): array {
-		return $this->findJobsOf(
-			startedBy: $startedBy,
-			query: new ListQuery(limit: $limit ?? ListQuery::UNBOUNDED, offset: $offset, filters: ['state' => $state])
-		);
-	}//end findByActor()
+	}//end countsOf()
 
 	/**
 	 * List the jobs of one actor, newest first.
@@ -136,8 +131,9 @@ class BulkJobMapper extends QBMapper implements BulkJobMapperInterface {
 	 *
 	 * @return BulkJob[] The actor's jobs.
 	 *
-	 * @spec exclude ADR-011 ListQuery variant of findByActor(), no capability of its own
+	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
 	 */
+	#[\Override]
 	public function findJobsOf(string $startedBy, ListQuery $query): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -156,6 +152,7 @@ class BulkJobMapper extends QBMapper implements BulkJobMapperInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
 	 */
+	#[\Override]
 	public function findJobs(ListQuery $query): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')->from($this->getTableName());
@@ -195,6 +192,7 @@ class BulkJobMapper extends QBMapper implements BulkJobMapperInterface {
 	 *
 	 * @return string|null The state, or null when the job is gone.
 	 */
+	#[\Override]
 	public function readState(int $id): ?string {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('state')
@@ -220,6 +218,7 @@ class BulkJobMapper extends QBMapper implements BulkJobMapperInterface {
 	 *
 	 * @return BulkJob The persisted job.
 	 */
+	#[\Override]
 	public function createFromArray(array $data): BulkJob {
 		$job = new BulkJob();
 		$job->hydrate($data);
@@ -245,6 +244,7 @@ class BulkJobMapper extends QBMapper implements BulkJobMapperInterface {
 	 *
 	 * @return BulkJob The updated job.
 	 */
+	#[\Override]
 	public function save(BulkJob $job): BulkJob {
 		$job->setUpdated(new DateTime());
 

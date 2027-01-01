@@ -23,6 +23,7 @@ use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -30,9 +31,8 @@ use RuntimeException;
 
 /**
  * The cache-backend fallbacks, the RBAC-aware key and the failure tolerance of get and put.
- *
- * @covers \OCA\OpenRegister\Service\Object\FacetResponseCache
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\FacetResponseCache::class)]
 class FacetResponseCacheBehaviourTest extends TestCase {
 
 	/**
@@ -159,6 +159,8 @@ class FacetResponseCacheBehaviourTest extends TestCase {
 
 	/**
 	 * Put stores the result for an hour and logs its strategy.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-facet-caching-for-performance
 	 *
 	 * @return void
 	 */
@@ -308,4 +310,22 @@ class FacetResponseCacheBehaviourTest extends TestCase {
 		);
 
 	}//end testTheKeyIsTheMd5DigestOfTheRbacScope()
+	/**
+	 * The same query asks for the same entry; a different register, schema or
+	 * active filter asks for another, so a cached answer never serves a stale scope.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-facet-caching-for-performance
+	 *
+	 * @return void
+	 */
+	public function testTheKeyCarriesRegisterSchemaAndFilters(): void {
+		$cache = $this->cache();
+		$query = ['@self' => ['register' => 1, 'schema' => 2], 'status' => 'open'];
+		$key   = $cache->keyFor($query, ['status' => []]);
+
+		$this->assertSame($key, $cache->keyFor($query, ['status' => []]), 'a repeated query asks for the cached entry');
+		$this->assertNotSame($key, $cache->keyFor(['@self' => ['register' => 3, 'schema' => 2], 'status' => 'open'], ['status' => []]));
+		$this->assertNotSame($key, $cache->keyFor(['@self' => ['register' => 1, 'schema' => 4], 'status' => 'open'], ['status' => []]));
+		$this->assertNotSame($key, $cache->keyFor(['@self' => ['register' => 1, 'schema' => 2], 'status' => 'closed'], ['status' => []]));
+	}//end testTheKeyCarriesRegisterSchemaAndFilters()
 }//end class

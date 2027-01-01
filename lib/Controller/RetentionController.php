@@ -30,17 +30,18 @@ namespace OCA\OpenRegister\Controller;
 
 use DateTime;
 use Exception;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\HoldOrder;
 use OCA\OpenRegister\BackgroundJob\DestructionExecutionJobInterface;
 use OCA\OpenRegister\Controller\Support\DestructionListApproval;
+use OCA\OpenRegister\Controller\Support\DestructionListReview;
 use OCA\OpenRegister\Controller\Support\RetentionControllerServices;
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Service\Archival\DestructionServiceInterface;
-use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface;
 use OCP\AppFramework\Controller;
@@ -61,12 +62,7 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
 class RetentionController extends Controller {
-	/**
-	 * Statuses in which a destruction list can be approved or rejected.
-	 *
-	 * @var list<string>
-	 */
-	private const REVIEWABLE_STATUSES = ['in_review', 'awaiting_second_approval'];
+	use HandlesExceptionsTrait;
 
 	/**
 	 * Retention service
@@ -83,13 +79,6 @@ class RetentionController extends Controller {
 	private readonly ArchivalSettingsInterface $settingsHandler;
 
 	/**
-	 * Save object service
-	 *
-	 * @var SaveObjectWriterInterface
-	 */
-	private readonly SaveObjectWriterInterface $saveObject;
-
-	/**
 	 * Object mapper
 	 *
 	 * @var MagicMapperInterface
@@ -97,18 +86,11 @@ class RetentionController extends Controller {
 	private readonly MagicMapperInterface $objectMapper;
 
 	/**
-	 * Schema mapper
-	 *
-	 * @var SchemaMapperInterface
-	 */
-	private readonly SchemaMapperInterface $schemaMapper;
-
-	/**
 	 * Audit trail mapper
 	 *
-	 * @var AuditTrailMapperInterface
+	 * @var ObjectAuditRecorderInterface
 	 */
-	private readonly AuditTrailMapperInterface $auditMapper;
+	private readonly ObjectAuditRecorderInterface $auditMapper;
 
 	/**
 	 * Withholds entries a reviewer decided against
@@ -139,28 +121,32 @@ class RetentionController extends Controller {
 	private readonly LoggerInterface $logger;
 
 	/**
+	 * Rejection, archive date extension and the dual approval rule of a destruction list.
+	 *
+	 * @var DestructionListReview
+	 */
+	private readonly DestructionListReview $review;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string $appName App name
 	 * @param IRequest $request Request
 	 * @param RetentionControllerServices $services The retention controller services.
 	 */
 	public function __construct(
-		string $appName,
 		IRequest $request,
 		RetentionControllerServices $services,
 	) {
-		parent::__construct(appName: $appName, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->retentionService = $services->domain->retentionService;
 		$this->settingsHandler = $services->domain->settingsHandler;
-		$this->saveObject = $services->domain->saveObject;
 		$this->objectMapper = $services->mappers->objectMapper;
-		$this->schemaMapper = $services->mappers->schemaMapper;
 		$this->auditMapper = $services->mappers->auditMapper;
 		$this->destructionService = $services->domain->destructionService;
 		$this->jobList = $services->platform->jobList;
 		$this->userSession = $services->platform->userSession;
 		$this->logger = $services->platform->logger;
+		$this->review = new DestructionListReview(services: $services, extendDate: $this->extendObject(...));
 	}//end __construct()
 
 	/**
@@ -173,25 +159,42 @@ class RetentionController extends Controller {
 	 * @return JSONResponse Response with updated destruction list
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function approveDestructionList(string $id): JSONResponse {
 		try {
 			$listObject = $this->objectMapper->find($id, null, null, false, false, false);
 
-			$approval = new DestructionListApproval();
-			$approval->id = $id;
-			$approval->listData = $listObject->getObject();
-			$approval->status = $approval->listData['status'] ?? '';
-			if (in_array($approval->status, self::REVIEWABLE_STATUSES, true) === false) {
+			$approval = self::approvalOf(id: $id, listObject: $listObject);
+			if (in_array($approval->status, DestructionListReview::REVIEWABLE_STATUSES, true) === false) {
 				return new JSONResponse(['error' => 'Destruction list is not in reviewable status: ' . $approval->status], 409);
 			}
 
-			$approval->userId = $this->currentUserId();
+			$approval->userId = $this->review->currentUserId();
 			return $this->approveReviewable(listObject: $listObject, approval: $approval);
 		} catch (Exception $e) {
-			return new JSONResponse(['error' => $e->getMessage()], 500);
+			return $this->handleApiException(e: $e, context: 'Destruction list approval failed');
 		}
 	}//end approveDestructionList()
+
+	/**
+	 * The approval being worked on: the list's id, its data and its current status.
+	 *
+	 * @param string       $id         Destruction list UUID
+	 * @param ObjectEntity $listObject The destruction list object
+	 *
+	 * @return DestructionListApproval
+	 */
+	private static function approvalOf(string $id, ObjectEntity $listObject): DestructionListApproval {
+		$approval = new DestructionListApproval();
+		$approval->id = $id;
+		$approval->listData = $listObject->getObject();
+		$approval->status = $approval->listData['status'] ?? '';
+
+		return $approval;
+	}//end approvalOf()
 
 	/**
 	 * Record an approval on a reviewable list: exclusions, then the first or the final step.
@@ -203,11 +206,8 @@ class RetentionController extends Controller {
 	 */
 	private function approveReviewable(ObjectEntity $listObject, DestructionListApproval $approval): JSONResponse {
 		$this->applyExclusions(approval: $approval);
-		$requiresDualApproval = $this->checkDualApprovalRequired(listData: $approval->listData);
-		$approval->listData['approvals'][] = [
-			'userId' => $approval->userId,
-			'timestamp' => (new DateTime())->format('c'),
-		];
+		$requiresDualApproval = $this->review->requiresDualApproval(listData: $approval->listData);
+		self::recordApproval(approval: $approval);
 		if ($requiresDualApproval === true && $approval->status === 'in_review') {
 			return $this->awaitSecondApproval(listObject: $listObject, listData: $approval->listData);
 		}
@@ -221,6 +221,20 @@ class RetentionController extends Controller {
 		$approval->listData = $this->destructionService->withholdDecidedEntries($approval->listData);
 		return $this->approveInFull(listObject: $listObject, approval: $approval);
 	}//end approveReviewable()
+
+	/**
+	 * Append the current approver and the moment of approval to the list's approvals.
+	 *
+	 * @param DestructionListApproval $approval The approval being worked on
+	 *
+	 * @return void
+	 */
+	private static function recordApproval(DestructionListApproval $approval): void {
+		$approval->listData['approvals'][] = [
+			'userId' => $approval->userId,
+			'timestamp' => (new DateTime())->format('c'),
+		];
+	}//end recordApproval()
 
 	/**
 	 * Move the request's excluded entries off the list, extending their archive action date.
@@ -240,7 +254,7 @@ class RetentionController extends Controller {
 			$exclUuid = $approval->exclude(excl: $excl);
 			if ($exclUuid !== null) {
 				$excludeUuids[] = $exclUuid;
-				$this->extendArchiveDate(uuid: $exclUuid, kind: 'excluded');
+				$this->review->extendArchiveDate(uuid: $exclUuid, kind: 'excluded');
 			}
 		}
 
@@ -277,22 +291,34 @@ class RetentionController extends Controller {
 	 * @return JSONResponse The approved response
 	 */
 	private function approveInFull(ObjectEntity $listObject, DestructionListApproval $approval): JSONResponse {
-		$approval->listData['status'] = 'approved';
-		$listObject->setObject($approval->listData);
-		$this->objectMapper->update($listObject);
-		$this->jobList->add(DestructionExecutionJobInterface::JOB_CLASS, [DestructionExecutionJobInterface::ARGUMENT_LIST_UUID => $approval->id]);
+		$this->saveApproved(listObject: $listObject, approval: $approval);
 		$objectCount = count($approval->listData['objects']);
 		$excludedCount = count($approval->listData['excluded'] ?? []);
-		$this->auditMapper->recordObjectEvent(
-			event: new ObjectAuditEvent(
-				object: $listObject,
-				action: 'archival.destruction_approved',
-				context: ['approvedBy' => $approval->userId, 'objectCount' => $objectCount, 'excluded' => $excludedCount]
-			)
+		$this->writeAudit(
+			object: $listObject,
+			event: [
+				'action' => 'archival.destruction_approved',
+				'context' => ['approvedBy' => $approval->userId, 'objectCount' => $objectCount, 'excluded' => $excludedCount],
+			]
 		);
 
 		return new JSONResponse(['status' => 'approved', 'objectCount' => $objectCount, 'excludedCount' => $excludedCount]);
 	}//end approveInFull()
+
+	/**
+	 * Mark the list approved, persist it and queue the job that executes the destruction.
+	 *
+	 * @param ObjectEntity            $listObject The destruction list object
+	 * @param DestructionListApproval $approval   The approval being worked on
+	 *
+	 * @return void
+	 */
+	private function saveApproved(ObjectEntity $listObject, DestructionListApproval $approval): void {
+		$approval->listData['status'] = 'approved';
+		$listObject->setObject($approval->listData);
+		$this->objectMapper->update($listObject);
+		$this->jobList->add(DestructionExecutionJobInterface::JOB_CLASS, [DestructionExecutionJobInterface::ARGUMENT_LIST_UUID => $approval->id]);
+	}//end saveApproved()
 
 	/**
 	 * Reject a destruction list.
@@ -304,43 +330,36 @@ class RetentionController extends Controller {
 	 * @return JSONResponse Response with updated status
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function rejectDestructionList(string $id): JSONResponse {
 		try {
 			$listObject = $this->objectMapper->find($id, null, null, false, false, false);
 
 			$reason = $this->request->getParam('reason');
-			if (empty($reason) === true) {
-				return new JSONResponse(['error' => 'Rejection reason is required'], 400);
+			$refusal = $this->review->rejectionRefusal(listObject: $listObject, reason: $reason);
+			if ($refusal !== null) {
+				return $refusal;
 			}
 
-			$listData = $listObject->getObject();
-			if (in_array($listData['status'] ?? '', self::REVIEWABLE_STATUSES, true) === false) {
-				return new JSONResponse(['error' => 'Destruction list is not in reviewable status'], 409);
-			}
-
-			return $this->reject(listObject: $listObject, reason: $reason);
+			return $this->storeRejection(listObject: $listObject, reason: $reason);
 		} catch (Exception $e) {
-			return new JSONResponse(['error' => $e->getMessage()], 500);
+			return $this->handleApiException(e: $e, context: 'Destruction list rejection failed');
 		}
 	}//end rejectDestructionList()
 
 	/**
-	 * Store a rejection on the list and extend the archive action date of every entry.
+	 * Store the rejected list, with every entry's deadline extended.
 	 *
 	 * @param ObjectEntity $listObject The stored destruction list
 	 * @param mixed        $reason     The rejection reason
 	 *
 	 * @return JSONResponse The rejected response
 	 */
-	private function reject(ObjectEntity $listObject, mixed $reason): JSONResponse {
-		$listData = $listObject->getObject();
-		$listData['status'] = 'rejected';
-		$listData['rejectedBy'] = $this->currentUserId();
-		$listData['rejectionReason'] = $reason;
-		$listData['rejectedAt'] = (new DateTime())->format('c');
-		$this->extendEntries(objects: $listData['objects'] ?? []);
-		$listObject->setObject($listData);
+	private function storeRejection(ObjectEntity $listObject, mixed $reason): JSONResponse {
+		$listObject->setObject($this->review->rejected(listObject: $listObject, reason: $reason));
 		$this->objectMapper->update($listObject);
 
 		return new JSONResponse(
@@ -350,56 +369,20 @@ class RetentionController extends Controller {
 				'message' => 'Destruction list rejected. All object deadlines extended.',
 			]
 		);
-	}//end reject()
+	}//end storeRejection()
 
 	/**
-	 * Extend the archive action date of every list entry that names a uuid.
-	 *
-	 * @param array $objects The list entries
-	 *
-	 * @return void
-	 */
-	private function extendEntries(array $objects): void {
-		foreach ($objects as $objRef) {
-			$uuid = $objRef['uuid'] ?? null;
-			if ($uuid !== null) {
-				$this->extendArchiveDate(uuid: $uuid, kind: 'rejected');
-			}
-		}
-	}//end extendEntries()
-
-	/**
-	 * Extend one object's archive action date; a failure is logged, not raised.
+	 * Extend one object's archive action date and store it.
 	 *
 	 * @param string $uuid The object uuid
-	 * @param string $kind Why it is extended, for the log line
 	 *
 	 * @return void
 	 */
-	private function extendArchiveDate(string $uuid, string $kind): void {
-		try {
-			// The find() call throws rather than returning null; the catch handles a missing object.
-			$object = $this->objectMapper->find($uuid, null, null, false, false, false);
-			$this->retentionService->extendArchiveActionDate($object);
-			$this->objectMapper->update($object);
-		} catch (Exception $e) {
-			$this->logger->warning('[RetentionController] Failed to extend ' . $kind . ' object: ' . $e->getMessage());
-		}
-	}//end extendArchiveDate()
-
-	/**
-	 * The session user's id, or 'unknown' without a session user.
-	 *
-	 * @return string The user id
-	 */
-	private function currentUserId(): string {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return 'unknown';
-		}
-
-		return $user->getUID();
-	}//end currentUserId()
+	private function extendObject(string $uuid): void {
+		$object = $this->objectMapper->find($uuid, null, null, false, false, false);
+		$this->retentionService->extendArchiveActionDate($object);
+		$this->objectMapper->update($object);
+	}//end extendObject()
 
 	/**
 	 * Place a legal hold on a single object.
@@ -409,6 +392,9 @@ class RetentionController extends Controller {
 	 * @return JSONResponse Response with updated object
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function placeLegalHold(): JSONResponse {
 		try {
@@ -416,41 +402,34 @@ class RetentionController extends Controller {
 			$reason = $this->request->getParam('reason');
 
 			if (empty($objectId) === true || empty($reason) === true) {
-				return new JSONResponse(
-					['error' => 'objectId and reason are required'],
-					400
-				);
+				return new JSONResponse(['error' => 'objectId and reason are required'], 400);
 			}
 
+			// A missing object throws DoesNotExistException from find(); handleApiException answers 404.
 			$object = $this->objectMapper->find($objectId, null, null, false, false, false);
 
-			if ($object === null) {
-				return new JSONResponse(['error' => 'Object not found'], 404);
-			}
+			$legalHold = $this->placeHoldOn(object: $object, reason: $reason);
 
-			$this->retentionService->placeHold($object, new HoldOrder($reason, $this->ownerKeyParam()));
-			$this->objectMapper->update($object);
-
-			// Create audit trail.
-			$this->auditMapper->recordObjectEvent(
-				event: new ObjectAuditEvent(
-					object: $object,
-					action: 'archival.legal_hold_placed',
-					context: ['reason' => $reason]
-				)
-			);
-
-			return new JSONResponse(
-				[
-					'status' => 'legal_hold_placed',
-					'objectId' => $objectId,
-					'legalHold' => $object->getRetention()['legalHold'] ?? null,
-				]
-			);
+			return new JSONResponse(['status' => 'legal_hold_placed', 'objectId' => $objectId, 'legalHold' => $legalHold]);
 		} catch (Exception $e) {
-			return new JSONResponse(['error' => $e->getMessage()], 500);
+			return $this->handleApiException(e: $e, context: 'Legal hold placement failed');
 		}//end try
 	}//end placeLegalHold()
+
+	/**
+	 * Place a legal hold on an object, persist it and record it in the audit trail.
+	 *
+	 * @param ObjectEntity $object The object to hold
+	 * @param mixed        $reason The reason for the hold
+	 *
+	 * @return mixed The legal hold as the object now records it
+	 */
+	private function placeHoldOn(ObjectEntity $object, mixed $reason): mixed {
+		$this->retentionService->placeHold($object, new HoldOrder(reason: $reason, ownerKey: $this->ownerKeyParam()));
+		$this->saveHoldChange(object: $object, event: ['action' => 'archival.legal_hold_placed', 'context' => ['reason' => $reason]]);
+
+		return $object->getRetention()['legalHold'] ?? null;
+	}//end placeHoldOn()
 
 	/**
 	 * Release a legal hold on an object.
@@ -462,6 +441,9 @@ class RetentionController extends Controller {
 	 * @return JSONResponse Response with updated object
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function releaseLegalHold(string $id): JSONResponse {
 		try {
@@ -471,34 +453,44 @@ class RetentionController extends Controller {
 				return new JSONResponse(['error' => 'Release reason is required'], 400);
 			}
 
+			// A missing object throws DoesNotExistException from find(); handleApiException answers 404.
 			$object = $this->objectMapper->find($id, null, null, false, false, false);
 
-			if ($object === null) {
-				return new JSONResponse(['error' => 'Object not found'], 404);
-			}
+			$this->retentionService->releaseHold($object, new HoldOrder(reason: $reason, ownerKey: $this->ownerKeyParam()));
+			$this->saveHoldChange(object: $object, event: ['action' => 'archival.legal_hold_released', 'context' => ['reason' => $reason]]);
 
-			$this->retentionService->releaseHold($object, new HoldOrder($reason, $this->ownerKeyParam()));
-			$this->objectMapper->update($object);
-
-			// Create audit trail.
-			$this->auditMapper->recordObjectEvent(
-				event: new ObjectAuditEvent(
-					object: $object,
-					action: 'archival.legal_hold_released',
-					context: ['reason' => $reason]
-				)
-			);
-
-			return new JSONResponse(
-				[
-					'status' => 'legal_hold_released',
-					'objectId' => $id,
-				]
-			);
+			return new JSONResponse(['status' => 'legal_hold_released', 'objectId' => $id]);
 		} catch (Exception $e) {
-			return new JSONResponse(['error' => $e->getMessage()], 500);
+			return $this->handleApiException(e: $e, context: 'Legal hold release failed');
 		}//end try
 	}//end releaseLegalHold()
+
+	/**
+	 * Persist an object whose legal hold changed and record the change in its audit trail.
+	 *
+	 * @param ObjectEntity $object The object whose hold changed
+	 * @param array        $event  The audit event: 'action' and 'context'
+	 *
+	 * @return void
+	 */
+	private function saveHoldChange(ObjectEntity $object, array $event): void {
+		$this->objectMapper->update($object);
+		$this->writeAudit(object: $object, event: $event);
+	}//end saveHoldChange()
+
+	/**
+	 * Record an archival event in the audit trail of an object.
+	 *
+	 * @param ObjectEntity $object The object the event is about
+	 * @param array        $event  The audit event: 'action' and 'context'
+	 *
+	 * @return void
+	 */
+	private function writeAudit(ObjectEntity $object, array $event): void {
+		$this->auditMapper->writeObjectEvent(
+			entry: new ObjectAuditEntry(object: $object, action: $event['action'], context: $event['context'])
+		);
+	}//end writeAudit()
 
 	/**
 	 * The matter a hold request speaks for, when it names one (#4172)
@@ -522,6 +514,9 @@ class RetentionController extends Controller {
 	 * @return JSONResponse Response confirming the bulk operation
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function placeBulkLegalHold(): JSONResponse {
 		try {
@@ -529,61 +524,35 @@ class RetentionController extends Controller {
 			$reason = $this->request->getParam('reason');
 
 			if (empty($schemaId) === true || empty($reason) === true) {
-				return new JSONResponse(
-					['error' => 'schemaId and reason are required'],
-					400
-				);
+				return new JSONResponse(['error' => 'schemaId and reason are required'], 400);
 			}
 
-			// Queue via background job for large datasets.
-			$this->jobList->add(
-				\OCA\OpenRegister\BackgroundJob\ComplianceJobHandlesInterface::BULK_LEGAL_HOLD,
-				[
-					'schemaId' => $schemaId,
-					'reason' => $reason,
-					'userId' => $this->userSession->getUser()?->getUID() ?? 'system',
-				]
-			);
+			$this->queueBulkLegalHold(schemaId: $schemaId, reason: $reason);
 
 			return new JSONResponse(
-				[
-					'status' => 'queued',
-					'message' => 'Bulk legal hold queued for processing via background job',
-				]
+				['status' => 'queued', 'message' => 'Bulk legal hold queued for processing via background job']
 			);
 		} catch (Exception $e) {
-			return new JSONResponse(['error' => $e->getMessage()], 500);
+			return $this->handleApiException(e: $e, context: 'Bulk legal hold placement failed');
 		}//end try
 	}//end placeBulkLegalHold()
 
 	/**
-	 * Check if any objects in the destruction list require dual approval.
+	 * Queue a bulk legal hold as a background job, since a schema may hold a large dataset.
 	 *
-	 * @param array $listData The destruction list data
+	 * @param mixed $schemaId The schema whose objects get the hold
+	 * @param mixed $reason   The reason for the hold
 	 *
-	 * @return bool True if dual approval is required
+	 * @return void
 	 */
-	private function checkDualApprovalRequired(array $listData): bool {
-		$schemaIds = array_unique(
-			array_column($listData['objects'] ?? [], 'schema')
+	private function queueBulkLegalHold(mixed $schemaId, mixed $reason): void {
+		$this->jobList->add(
+			\OCA\OpenRegister\BackgroundJob\ComplianceJobHandlesInterface::BULK_LEGAL_HOLD,
+			[
+				'schemaId' => $schemaId,
+				'reason' => $reason,
+				'userId' => $this->userSession->getUser()?->getUID() ?? 'system',
+			]
 		);
-
-		foreach ($schemaIds as $schemaId) {
-			if ($schemaId === null) {
-				continue;
-			}
-
-			try {
-				$schema = $this->schemaMapper->find((int)$schemaId);
-				$archive = $schema->getArchive();
-				if (($archive['requireDualApproval'] ?? false) === true) {
-					return true;
-				}
-			} catch (Exception $e) {
-				continue;
-			}
-		}
-
-		return false;
-	}//end checkDualApprovalRequired()
+	}//end queueBulkLegalHold()
 }//end class

@@ -35,7 +35,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md
+ * @spec openspec/specs/unified-search-provider/spec.md
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ namespace OCA\OpenRegister\Search;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md
+ * @spec openspec/specs/unified-search-provider/spec.md
  */
 final class SearchScopes {
 
@@ -87,20 +87,34 @@ final class SearchScopes {
 	public readonly array $schemas;
 
 	/**
+	 * Whether only file hits were asked for.
+	 *
+	 * @var boolean
+	 */
+	public readonly bool $filesOnly;
+
+	/**
+	 * Scopes that named nothing this search understands.
+	 *
+	 * @var array<int, string>
+	 */
+	public readonly array $unparsed;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param SearchScopeTargets $targets   The apps, registers and schemas to keep.
-	 * @param boolean            $filesOnly Whether only file hits were asked for.
-	 * @param array<int, string> $unparsed  Scopes that named nothing this search understands.
+	 * @param SearchScopeTargets   $targets The apps, registers and schemas to keep.
+	 * @param array<string, mixed> $rest    Whether only file hits were asked for (`filesOnly`), and the
+	 *                                      scopes that named nothing this search understands (`unparsed`).
+	 *
+	 * @psalm-param array{filesOnly: bool, unparsed: array<int, string>} $rest
 	 */
-	private function __construct(
-		SearchScopeTargets $targets,
-		public readonly bool $filesOnly,
-		public readonly array $unparsed,
-	) {
+	private function __construct(SearchScopeTargets $targets, array $rest) {
 		$this->apps      = $targets->apps;
 		$this->registers = $targets->registers;
 		$this->schemas   = $targets->schemas;
+		$this->filesOnly = $rest['filesOnly'];
+		$this->unparsed  = $rest['unparsed'];
 	}//end __construct()
 
 	/**
@@ -110,7 +124,7 @@ final class SearchScopes {
 	 *
 	 * @return self The scopes.
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
 	public static function parse(mixed $raw): self {
 		$found = ['app' => [], 'register' => [], 'schema' => [], self::FILES => [], 'unparsed' => []];
@@ -120,15 +134,27 @@ final class SearchScopes {
 		}
 
 		return new self(
-			targets: new SearchScopeTargets(
-				apps: self::distinct(values: $found['app']),
-				registers: self::distinct(values: $found['register']),
-				schemas: self::distinct(values: $found['schema'])
-			),
-			filesOnly: $found[self::FILES] !== [],
-			unparsed: self::distinct(values: $found['unparsed']),
+			targets: self::targetsOf(found: $found),
+			rest: ['filesOnly' => ($found[self::FILES] !== []), 'unparsed' => self::distinct(values: $found['unparsed'])],
 		);
 	}//end parse()
+
+	/**
+	 * The apps, registers and schemas a caller named, each once.
+	 *
+	 * @param array<string, list<string>> $found The scopes read, by bucket.
+	 *
+	 * @return SearchScopeTargets The targets.
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 */
+	private static function targetsOf(array $found): SearchScopeTargets {
+		return new SearchScopeTargets(
+			apps: self::distinct(values: $found['app']),
+			registers: self::distinct(values: $found['register']),
+			schemas: self::distinct(values: $found['schema'])
+		);
+	}//end targetsOf()
 
 	/**
 	 * Whether anything was asked for at all.
@@ -141,7 +167,7 @@ final class SearchScopes {
 	 *
 	 * @return boolean True when at least one scope narrows something.
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
 	public function narrows(): bool {
 		return ($this->apps !== [] || $this->registers !== [] || $this->schemas !== [] || $this->filesOnly === true);
@@ -163,10 +189,10 @@ final class SearchScopes {
 	 *
 	 * @return array<int, int> The schema ids to search.
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
 	public function narrowSchemas(array $schemas): array {
-		if ($this->schemas === [] && $this->registers === [] && $this->apps === []) {
+		if ($this->isUnscoped() === true) {
 			return array_values(array_map(static fn (array $row): int => (int)$row['id'], $schemas));
 		}
 
@@ -179,6 +205,17 @@ final class SearchScopes {
 
 		return array_values(array_unique($kept));
 	}//end narrowSchemas()
+
+	/**
+	 * Whether no schema, register or app scope is set, so every schema is kept.
+	 *
+	 * @return bool True when unscoped.
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 */
+	private function isUnscoped(): bool {
+		return $this->schemas === [] && $this->registers === [] && $this->apps === [];
+	}//end isUnscoped()
 
 	/**
 	 * Whether a schema row is named by a schema, register or app scope.
@@ -195,12 +232,24 @@ final class SearchScopes {
 	 * @return boolean True when the row is kept.
 	 */
 	private function keeps(array $schema): bool {
-		$bySchema = ($this->schemas !== [] && in_array(strtolower((string)$schema['slug']), $this->schemas, true) === true);
-		$byRegister = ($this->registers !== [] && in_array(strtolower((string)$schema['register']), $this->registers, true) === true);
+		$bySchema = self::listed(list: $this->schemas, value: (string)($schema['slug'] ?? ''));
+		$byRegister = self::listed(list: $this->registers, value: (string)($schema['register'] ?? ''));
 		$byApp = ($this->apps !== [] && array_intersect(array_map('strtolower', ($schema['apps'] ?? [])), $this->apps) !== []);
 
 		return $bySchema === true || $byRegister === true || $byApp === true;
 	}//end keeps()
+
+	/**
+	 * Whether a scope list names the value; an empty list names nothing.
+	 *
+	 * @param array<int, string> $list  The scope list, lower-cased.
+	 * @param string             $value The value.
+	 *
+	 * @return bool True when the list holds the value.
+	 */
+	private static function listed(array $list, string $value): bool {
+		return $list !== [] && in_array(strtolower($value), $list, true) === true;
+	}//end listed()
 
 	/**
 	 * The scopes as a client reads them back.

@@ -60,6 +60,13 @@ class ReferencedByService implements ReferencedByServiceInterface {
 	public const MAX_GROUP_LIMIT = 100;
 
 	/**
+	 * Summarises the referencing records of one group.
+	 *
+	 * @var ReferencingRecordSummary
+	 */
+	private readonly ReferencingRecordSummary $summaries;
+
+	/**
 	 * Wire the mappers the reverse view reads through.
 	 *
 	 * @param SchemaCatalogInterface $catalog The register and schema lookups and the object tables.
@@ -71,33 +78,31 @@ class ReferencedByService implements ReferencedByServiceInterface {
 		private readonly SchemaCatalogInterface $catalog,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->summaries = new ReferencingRecordSummary();
 	}//end __construct()
 
 	/**
 	 * Read the records that reference one object, grouped by schema.
 	 *
-	 * @param ObjectEntity $object The object being read as the hinge.
-	 * @param array        $query  Paging: `_limit`, `_offset`, and `_schema` to page one group.
-	 * @param bool         $_rbac  Apply the caller's access inside the query.
+	 * @param ObjectEntity             $object  The object being read as the hinge.
+	 * @param ReferencedByRequest|null $request The paging query and the access flag; the first page with access applied when null.
 	 *
 	 * @return array{object: array, groups: array<int, array>, total: int}
 	 *                                                                    The grouped reverse view.
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) `_rbac` is the established
-	 *   access-flag convention across the object layer (MagicSearchHandler,
-	 *   PermissionHandlerInterface, ObjectService all take it); splitting this one method
-	 *   in two would make it the exception rather than the rule.
-	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
-	public function getReferencingGroups(ObjectEntity $object, array $query = [], bool $_rbac = true): array {
-		$page = new ReferencedByPage(
+	#[\Override]
+	public function getReferencingGroups(ObjectEntity $object, ?ReferencedByRequest $request=null): array {
+		$request ??= new ReferencedByRequest(query: [], rbac: true);
+		$query     = $request->query;
+		$page      = new ReferencedByPage(
 			targetUuid: (string)$object->getUuid(),
 			limit: $this->resolveLimit(value: ($query['_limit'] ?? null)),
 			offset: max(0, (int)($query['_offset'] ?? 0)),
-			rbac: $_rbac
+			rbac: $request->rbac
 		);
-		$groups = $this->groupsFor(page: $page, onlySchema: ($query['_schema'] ?? null));
+		$groups    = $this->groupsFor(page: $page, onlySchema: ($query['_schema'] ?? null));
 
 		return ['object' => $this->describeObject(object: $object), 'groups' => $groups, 'total' => $this->totalOf(groups: $groups)];
 	}//end getReferencingGroups()
@@ -108,11 +113,22 @@ class ReferencedByService implements ReferencedByServiceInterface {
 	 * @param ReferencedByPage $page       The reference, page and access flag every group is read with.
 	 * @param string|null      $onlySchema Restrict to one schema (id or slug) when given.
 	 *
+	 * Only the tables one probe finds a row mentioning the hinge in are resolved
+	 * and counted; the others cannot hold a referencing record. Without a probe
+	 * answer every table is read, as before.
+	 *
 	 * @return array<int, array> The groups.
+	 *
+	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-any-object-reads-the-records-that-reference-it-req-ohc-001
 	 */
-	private function groupsFor(ReferencedByPage $page, ?string $onlySchema): array {
-		$groups = [];
+	private function groupsFor(ReferencedByPage $page, string|null $onlySchema): array {
+		$relating = $this->relatingTableKeys(uuid: $page->targetUuid);
+		$groups   = [];
 		foreach ($this->catalog->tables()->getExistingRegisterSchemaTables() as $tableInfo) {
+			if ($relating !== null && isset($relating[self::tableKey(tableInfo: $tableInfo)]) === false) {
+				continue;
+			}
+
 			$group = $this->readGroup(table: $this->resolveWantedTable(tableInfo: $tableInfo, onlySchema: $onlySchema), page: $page);
 			if ($group !== null) {
 				$groups[] = $group;
@@ -123,6 +139,47 @@ class ReferencedByService implements ReferencedByServiceInterface {
 
 		return $groups;
 	}//end groupsFor()
+
+	/**
+	 * The `<registerId>_<schemaId>` keys of the tables with a row mentioning the uuid, or null to read every table.
+	 *
+	 * @param string $uuid The hinge's uuid.
+	 *
+	 * @return array<string, true>|null
+	 *
+	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-any-object-reads-the-records-that-reference-it-req-ohc-001
+	 */
+	private function relatingTableKeys(string $uuid): ?array {
+		try {
+			$tables = $this->catalog->tables()->tablesRelatingTo(uuid: $uuid);
+		} catch (Throwable) {
+			return null;
+		}
+
+		if ($tables === null) {
+			return null;
+		}
+
+		$keys = [];
+		foreach ($tables as $table) {
+			$keys[self::tableKey(tableInfo: $table)] = true;
+		}
+
+		return $keys;
+	}//end relatingTableKeys()
+
+	/**
+	 * A table's `<registerId>_<schemaId>` key.
+	 *
+	 * @param array<string, mixed> $tableInfo The table (registerId, schemaId).
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-any-object-reads-the-records-that-reference-it-req-ohc-001
+	 */
+	private static function tableKey(array $tableInfo): string {
+		return (int)($tableInfo['registerId'] ?? 0).'_'.(int)($tableInfo['schemaId'] ?? 0);
+	}//end tableKey()
 
 	/**
 	 * The records referencing the hinge across every group.
@@ -186,7 +243,7 @@ class ReferencedByService implements ReferencedByServiceInterface {
 		}
 
 		$records = $this->referencingRecords(rows: $found['rows'], targetUuid: $page->targetUuid);
-		$results = $this->summarisedRecords(schema: $table->schema, records: $records);
+		$results = $this->summaries->summarisedRecords(schema: $table->schema, records: $records);
 
 		return $this->describeTable(table: $table) + [
 			'total' => $found['total'],
@@ -209,24 +266,6 @@ class ReferencedByService implements ReferencedByServiceInterface {
 			'schema' => $this->describe(entity: $table->schema),
 		];
 	}//end describeTable()
-
-	/**
-	 * Summarise the referencing records of a group, with the status its schema's lifecycle field gives.
-	 *
-	 * @param Schema         $schema  The group's schema.
-	 * @param ObjectEntity[] $records The referencing records.
-	 *
-	 * @return array<int, array> The summaries, in order.
-	 */
-	private function summarisedRecords(Schema $schema, array $records): array {
-		$statusField = $this->resolveStatusField(schema: $schema);
-		$results     = [];
-		foreach ($records as $record) {
-			$results[] = $this->summarise(record: $record, statusField: $statusField);
-		}
-
-		return $results;
-	}//end summarisedRecords()
 
 	/**
 	 * Resolve a table's register and schema, keeping it only when it is the schema asked for.
@@ -279,12 +318,7 @@ class ReferencedByService implements ReferencedByServiceInterface {
 		} catch (Throwable $e) {
 			$this->logger->debug(
 				message: '[ReferencedByService] Could not resolve register/schema for a table',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'table' => ($tableInfo['tableName'] ?? 'unknown'),
-					'error' => $e->getMessage(),
-				]
+				context: $this->failureContext(tableInfo: $tableInfo, e: $e)
 			);
 			return null;
 		}
@@ -301,40 +335,70 @@ class ReferencedByService implements ReferencedByServiceInterface {
 	 * @return array{total: int, rows: array}|null The total and rows, or null when empty or unreadable.
 	 */
 	private function queryGroup(ReferencingTable $table, ReferencedByPage $page): ?array {
-		$filters  = $page->filters();
-		$register = $table->register;
-		$schema   = $table->schema;
-
 		try {
-			$groupTotal = $this->catalog->tables()->countObjectsInRegisterSchemaTable(
-				query: $filters,
-				register: $register,
-				schema: $schema
-			);
-
+			$groupTotal = $this->countGroup(table: $table, page: $page);
 			if ($groupTotal === 0) {
 				return null;
 			}
 
-			$rows = $this->catalog->tables()->findAllInRegisterSchemaTable(
-				table: new RegisterSchema(register: $register, schema: $schema),
-				listing: new ListQuery(limit: $page->limit, offset: $page->offset, filters: $filters, sort: ['_updated' => 'DESC'])
-			);
+			return ['total' => $groupTotal, 'rows' => $this->pageOfGroup(table: $table, page: $page)];
 		} catch (Throwable $e) {
 			$this->logger->debug(
 				message: '[ReferencedByService] Reverse lookup failed for a table',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'table' => ($table->tableInfo['tableName'] ?? 'unknown'),
-					'error' => $e->getMessage(),
-				]
+				context: $this->failureContext(tableInfo: $table->tableInfo, e: $e)
 			);
 			return null;
-		}//end try
+		}
 
-		return ['total' => $groupTotal, 'rows' => $rows];
 	}//end queryGroup()
+
+	/**
+	 * How many records of one group the caller may read.
+	 *
+	 * @param ReferencingTable $table The table with its register and schema.
+	 * @param ReferencedByPage $page  The reference and access flag to count with.
+	 *
+	 * @return int The group's total.
+	 */
+	private function countGroup(ReferencingTable $table, ReferencedByPage $page): int {
+		return $this->catalog->tables()->countObjectsInRegisterSchemaTable(
+			query: $page->filters(),
+			register: $table->register,
+			schema: $table->schema
+		);
+	}//end countGroup()
+
+	/**
+	 * One page of a group, newest change first.
+	 *
+	 * @param ReferencingTable $table The table with its register and schema.
+	 * @param ReferencedByPage $page  The reference, page and access flag to query with.
+	 *
+	 * @return array The rows of the page.
+	 */
+	private function pageOfGroup(ReferencingTable $table, ReferencedByPage $page): array {
+		return $this->catalog->tables()->findAllInRegisterSchemaTable(
+			table: new RegisterSchema(register: $table->register, schema: $table->schema),
+			listing: new ListQuery(limit: $page->limit, offset: $page->offset, filters: $page->filters(), sort: ['_updated' => 'DESC'])
+		);
+	}//end pageOfGroup()
+
+	/**
+	 * The log context for a table that could not be read.
+	 *
+	 * @param array     $tableInfo The register+schema table descriptor.
+	 * @param Throwable $e         What went wrong.
+	 *
+	 * @return array<string, mixed> The context.
+	 */
+	private function failureContext(array $tableInfo, Throwable $e): array {
+		return [
+			'file' => __FILE__,
+			'line' => __LINE__,
+			'table' => ($tableInfo['tableName'] ?? 'unknown'),
+			'error' => $e->getMessage(),
+		];
+	}//end failureContext()
 
 	/**
 	 * The loaded rows that are referencing records: anything that is not a record and the hinge itself are left out.
@@ -360,73 +424,6 @@ class ReferencedByService implements ReferencedByServiceInterface {
 
 		return $records;
 	}//end referencingRecords()
-
-	/**
-	 * Summarise one referencing record: what it is, where it stands, when it moved.
-	 *
-	 * @param ObjectEntity $record      The referencing record.
-	 * @param string|null  $statusField The schema's declared lifecycle field, when it has one.
-	 *
-	 * @return array{id: string, title: string|null, status: string|null, updated: string|null}
-	 *                                                                                         The summary.
-	 */
-	private function summarise(ObjectEntity $record, ?string $statusField): array {
-		$updated = $record->getUpdated();
-		$updatedFormatted = null;
-		if ($updated !== null) {
-			$updatedFormatted = $updated->format(\DateTimeInterface::ATOM);
-		}
-
-		$status = null;
-		if ($statusField !== null) {
-			$status = $this->statusOf(record: $record, statusField: $statusField);
-		}
-
-		return [
-			'id' => (string)$record->getUuid(),
-			'title' => $record->getName(),
-			'status' => $status,
-			'updated' => $updatedFormatted,
-		];
-	}//end summarise()
-
-	/**
-	 * The lifecycle status a record holds in its schema's status field.
-	 *
-	 * @param ObjectEntity $record      The referencing record.
-	 * @param string       $statusField The schema's declared lifecycle field.
-	 *
-	 * @return string|null The status, or null when the record holds no scalar there.
-	 */
-	private function statusOf(ObjectEntity $record, string $statusField): ?string {
-		$data = $record->getObject();
-		if (is_array($data) === true && is_scalar(($data[$statusField] ?? null)) === true) {
-			return (string)$data[$statusField];
-		}
-
-		return null;
-	}//end statusOf()
-
-	/**
-	 * The property a schema keeps its status in, from its lifecycle annotation.
-	 *
-	 * @param Schema $schema The referencing record's schema.
-	 *
-	 * @return string|null The status property name, or null when the schema declares none.
-	 */
-	private function resolveStatusField(Schema $schema): ?string {
-		$annotation = (($schema->getConfiguration() ?? [])['x-openregister-lifecycle'] ?? null);
-		if (is_array($annotation) === false) {
-			return null;
-		}
-
-		$field = ($annotation['field'] ?? ($annotation['property'] ?? null));
-		if (is_string($field) === false || $field === '') {
-			return null;
-		}
-
-		return $field;
-	}//end resolveStatusField()
 
 	/**
 	 * Whether a schema is the one the caller asked to page.

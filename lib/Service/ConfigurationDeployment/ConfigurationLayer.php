@@ -23,7 +23,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 
 declare(strict_types=1);
@@ -76,7 +76,7 @@ final class ConfigurationLayer implements ConfigurationLayerInterface {
 	 *
 	 * @return boolean True when the layer is known.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public static function isKnown(string $layer): bool {
 		return in_array($layer, self::ORDER, true);
@@ -90,7 +90,7 @@ final class ConfigurationLayer implements ConfigurationLayerInterface {
 	 *
 	 * @return integer The rank, or -1 when the layer is unknown.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public static function rank(string $layer): int {
 		$rank = array_search($layer, self::ORDER, true);
@@ -113,7 +113,7 @@ final class ConfigurationLayer implements ConfigurationLayerInterface {
 	 *
 	 * @return boolean True when the layer requires a reference.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public static function requiresReference(string $layer): bool {
 		return $layer !== self::INSTANCE;

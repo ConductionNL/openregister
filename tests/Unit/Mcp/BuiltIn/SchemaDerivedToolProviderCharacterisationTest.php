@@ -16,6 +16,8 @@ use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolProvider;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -25,23 +27,30 @@ use OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolServices;
 /**
  * Pins the full derived-tool catalogue (golden), derived-vs-derived duplicate
  * handling, search paging edges and tool-id resolution.
- *
- * @covers \OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolProvider
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditedObject
- * @uses \OCA\OpenRegister\Db\AuditTrail\ToolInvocation
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Mcp\BuiltIn\AuditedInvocation
- * @uses \OCA\OpenRegister\Mcp\BuiltIn\DerivedSearchPage
- * @uses \OCA\OpenRegister\Mcp\BuiltIn\DerivedToolCall
- * @uses \OCA\OpenRegister\Mcp\BuiltIn\DerivedToolDefinition
- * @uses \OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolServices
- * @uses \OCA\OpenRegister\Mcp\BuiltIn\ToolAuditTarget
- * @uses \OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationAudit
- * @uses \OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationDigest
- * @uses \OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationOutcome
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\AuditedInvocation::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\DerivedSearchPage::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\DerivedToolCall::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\DerivedToolDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolServices::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\ToolAuditTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationDigest::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationOutcome::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\DerivedToolArguments::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\DerivedToolDescriptors::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\DerivedToolInvocation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\DerivedToolResults::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\DerivedToolVerbs::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Capability\ToolGrantCodec::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Support\NameList::class)]
 class SchemaDerivedToolProviderCharacterisationTest extends TestCase
 {
 
@@ -176,7 +185,7 @@ class SchemaDerivedToolProviderCharacterisationTest extends TestCase
 
         $result = $this->provider([$this->schema(1, 'lead', ['enabled' => true])])->invokeTool('app.sub.lead.search', $arguments);
 
-        $this->assertSame(['limit' => $limit, 'offset' => $offset, 'filters' => []], $seen);
+        $this->assertSame(['limit' => $limit, 'offset' => $offset, 'filters' => [], 'extend' => ['calculations']], $seen);
         $this->assertSame($limit, $result['pageSize']);
         $this->assertFalse($result['hasMore']);
     }

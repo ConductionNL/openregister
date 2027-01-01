@@ -26,17 +26,13 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/platform-user-migrator/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
+ * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\UserMigration;
 
-use OCA\OpenRegister\Notifications\Db\Watcher;
-use OCA\OpenRegister\Notifications\Db\WatcherMapperInterface;
-use OCA\OpenRegister\Search\Db\View;
-use OCA\OpenRegister\Search\Db\ViewMapperInterface;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\UserMigration\IExportDestination;
@@ -50,10 +46,11 @@ use Throwable;
 /**
  * Exports and imports a user's saved views and watches, never objects.
  *
- * @spec openspec/changes/platform-user-migrator/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
- * @spec openspec/changes/platform-user-migrator/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
+ * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
+ * @spec openspec/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
  */
 class PersonalStateMigrator implements IMigrator {
+	use ExportValues;
 	use TMigratorBasicVersionHandling;
 
 	/**
@@ -85,19 +82,59 @@ class PersonalStateMigrator implements IMigrator {
 	public const WATCHES = self::PATH . 'watches.json';
 
 	/**
+	 * The calendar feed tokens' metadata in an export; never their values.
+	 *
+	 * @var string
+	 */
+	public const FEED_TOKENS = self::PATH . 'feed-tokens.json';
+
+	/**
+	 * The user's own notes, as a readable archive.
+	 *
+	 * @var string
+	 */
+	public const NOTES = self::PATH . 'notes.json';
+
+	/**
+	 * The user's own timeline entries, as a readable archive.
+	 *
+	 * @var string
+	 */
+	public const TIMELINE = self::PATH . 'timeline.json';
+
+	/**
+	 * The objects the user opened most recently, as a list to read.
+	 *
+	 * @var string
+	 */
+	public const RECENTS = self::PATH . 'recents.json';
+
+	/**
+	 * The user's own notification preferences, global and scoped.
+	 *
+	 * @var string
+	 */
+	public const NOTIFICATION_PREFERENCES = self::PATH . 'notification-preferences.json';
+
+	/**
+	 * The scope type of a feed token that shows one schema, whose id travels as a portable reference.
+	 * The calendar feed's own value (CalendarFeedToken::SCOPE_SCHEMA), restated so this Platform
+	 * class names no Processes entity; a test pins the two equal.
+	 *
+	 * @var string
+	 */
+	public const FEED_SCOPE_SCHEMA = 'schema';
+
+	/**
 	 * Constructor.
 	 *
-	 * @param PersonalStateReader    $reader     Reads what the user holds.
-	 * @param RegisterReferences     $references Translates register and schema references.
-	 * @param ViewMapperInterface    $views      Stores a restored view.
-	 * @param WatcherMapperInterface $watchers   Stores a restored watch.
-	 * @param IL10N                  $l10n       The display name and description.
+	 * @param PersonalStateStores $stores The readers of the personal state and the watch store.
+	 * @param PersonalStateRestore $restore Restores the views, watches and notification preferences.
+	 * @param IL10N               $l10n   The display name and description.
 	 */
 	public function __construct(
-		private readonly PersonalStateReader $reader,
-		private readonly RegisterReferences $references,
-		private readonly ViewMapperInterface $views,
-		private readonly WatcherMapperInterface $watchers,
+		private readonly PersonalStateStores $stores,
+		private readonly PersonalStateRestore $restore,
 		private readonly IL10N $l10n,
 	) {
 	}//end __construct()
@@ -113,19 +150,21 @@ class PersonalStateMigrator implements IMigrator {
 	 *
 	 * @throws UserMigrationException When the export cannot be written.
 	 *
-	 * @spec openspec/changes/platform-user-migrator/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
-	 * @spec openspec/changes/platform-user-migrator/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
+	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
+	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
 	 */
+	#[\Override]
 	public function export(IUser $user, IExportDestination $exportDestination, OutputInterface $output): void {
-		$output->writeln('Exporting OpenRegister saved views and watches…');
-
-		$views = array_map(fn (View $view): array => $this->portableView(view: $view), $this->reader->ownedViews(userId: $user->getUID()));
-		$watches = array_map(fn (Watcher $watch): array => $this->portableWatch(watch: $watch), $this->reader->watches(userId: $user->getUID()));
+		$output->writeln(self::exportTables()['exportNotice']);
+		$items = (new PersonalStateExport(stores: $this->stores))->collect(uid: $user->getUID());
 
 		try {
-			$exportDestination->addFileContents(self::VIEWS, self::json(data: $views));
-			$exportDestination->addFileContents(self::WATCHES, self::json(data: $watches));
-			$exportDestination->addFileContents(self::MANIFEST, self::json(data: self::manifest(views: count($views), watches: count($watches))));
+			foreach (self::exportTables()['files'] as $kind => $path) {
+				$exportDestination->addFileContents($path, self::json(data: $items[$kind]));
+			}
+
+			$manifest = self::manifest(counts: array_map('count', $items));
+			$exportDestination->addFileContents(self::MANIFEST, self::json(data: $manifest));
 		} catch (Throwable $e) {
 			throw new UserMigrationException('Could not export the OpenRegister personal state', 0, $e);
 		}
@@ -142,8 +181,9 @@ class PersonalStateMigrator implements IMigrator {
 	 *
 	 * @throws UserMigrationException When the export's version is newer than this migrator reads.
 	 *
-	 * @spec openspec/changes/platform-user-migrator/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
+	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
 	 */
+	#[\Override]
 	public function import(IUser $user, IImportSource $importSource, OutputInterface $output): void {
 		if ($importSource->getMigratorVersion($this->getId()) === null) {
 			$output->writeln('No OpenRegister personal state in this export.');
@@ -151,13 +191,8 @@ class PersonalStateMigrator implements IMigrator {
 		}
 
 		$report = new ImportReport();
-		foreach (self::listIn(source: $importSource, path: self::VIEWS) as $view) {
-			$this->restoreView(data: $view, userId: $user->getUID(), report: $report);
-		}
-
-		foreach (self::listIn(source: $importSource, path: self::WATCHES) as $watch) {
-			$this->restoreWatch(data: $watch, userId: $user->getUID(), report: $report);
-		}
+		$this->restore->restoreAll(source: $importSource, userId: $user->getUID(), report: $report);
+		self::reportSkipped(source: $importSource, report: $report);
 
 		foreach ($report->lines() as $line) {
 			$output->writeln($line);
@@ -165,12 +200,69 @@ class PersonalStateMigrator implements IMigrator {
 	}//end import()
 
 	/**
+	 * Report what the export holds that is not restored: recents, feed tokens, notes and timeline entries.
+	 *
+	 * @param IImportSource $source The export.
+	 * @param ImportReport  $report The report to add to.
+	 *
+	 * @return void
+	 */
+	private static function reportSkipped(IImportSource $source, ImportReport $report): void {
+		self::reportRecents(recents: count(self::listIn(source: $source, path: self::RECENTS)), report: $report);
+
+		foreach (self::listIn(source: $source, path: self::FEED_TOKENS) as $token) {
+			$report->skipped(
+				what: 'calendar feed token "' . self::reference(value: ($token['label'] ?? '')) . '"',
+				reason: 'a token is not migrated; create a new one on this instance'
+			);
+		}
+
+		$archived = (count(self::listIn(source: $source, path: self::NOTES)) + count(self::listIn(source: $source, path: self::TIMELINE)));
+		self::reportArchived(archived: $archived, report: $report);
+	}//end reportSkipped()
+
+	/**
+	 * Report the recently opened objects the export lists, which are not restored.
+	 *
+	 * @param int          $recents How many the export lists.
+	 * @param ImportReport $report  The report to add to.
+	 *
+	 * @return void
+	 */
+	private static function reportRecents(int $recents, ImportReport $report): void {
+		if ($recents > 0) {
+			$report->skipped(
+				what: $recents . ' recently opened objects',
+				reason: 'recently opened is read from this instance\'s audit trail and starts afresh here; the list stays in the export'
+			);
+		}
+	}//end reportRecents()
+
+	/**
+	 * Report the notes and timeline entries the export archives, which are not restored.
+	 *
+	 * @param int          $archived How many the export archives.
+	 * @param ImportReport $report   The report to add to.
+	 *
+	 * @return void
+	 */
+	private static function reportArchived(int $archived, ImportReport $report): void {
+		if ($archived > 0) {
+			$report->skipped(
+				what: $archived . ' notes and timeline entries',
+				reason: 'they are kept in the export as an archive; the objects they were written on are not in it'
+			);
+		}
+	}//end reportSkipped()
+
+	/**
 	 * The migrator's id.
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/platform-user-migrator/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
+	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister';
 	}//end getId()
@@ -180,8 +272,9 @@ class PersonalStateMigrator implements IMigrator {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/platform-user-migrator/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
+	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('OpenRegister');
 	}//end getDisplayName()
@@ -191,8 +284,9 @@ class PersonalStateMigrator implements IMigrator {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/platform-user-migrator/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
+	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Your saved views and the objects you watch. The objects themselves stay with your organisation.');
 	}//end getDescription()
@@ -200,226 +294,31 @@ class PersonalStateMigrator implements IMigrator {
 	/**
 	 * The manifest of an export.
 	 *
-	 * @param int $views   The number of views exported.
-	 * @param int $watches The number of watches exported.
+	 * The counts are keyed as the manifest's `contains` lists them: views and watches exported,
+	 * calendar feed tokens whose details were exported, the user's notes and timeline entries in
+	 * the archive, recently opened objects listed and the user's own notification preferences
+	 * exported. A count left out is zero.
+	 *
+	 * @param array<string, int> $counts The number of each kind of item the export holds.
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/platform-user-migrator/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
+	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
+	 * @spec openspec/changes/archive/2026-12-05-platform-user-migrator/tasks.md#task-1.2
 	 */
-	public static function manifest(int $views, int $watches): array {
+	public static function manifest(array $counts): array {
+		$contains = [];
+		foreach (array_keys(self::exportTables()['files']) as $kind) {
+			$contains[$kind] = (int)($counts[$kind] ?? 0);
+		}
+
 		return [
-			'contains' => [
-				'views' => $views,
-				'watches' => $watches,
-			],
+			'contains' => $contains,
 			'objectsIncluded' => false,
 			'secretsIncluded' => false,
-			'notes' => [
-				'Objects are not exported: they belong to the organisation that holds them.',
-				'A watch names an object by its uuid; the object itself is not in this export.',
-				'Register and schema references are slugs; an import resolves them on the target and creates none.',
-				'Views are restored private.',
-			],
+			'notes' => self::exportTables()['manifestNotes'],
 		];
 	}//end manifest()
-
-	/**
-	 * A view as the export holds it.
-	 *
-	 * @param View $view The view.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function portableView(View $view): array {
-		$query = ($view->getQuery() ?? []);
-		foreach ([RegisterReferences::REGISTER => 'registers', RegisterReferences::SCHEMA => 'schemas'] as $kind => $key) {
-			if (is_array($query[$key] ?? null) === true) {
-				$query[$key] = array_map(
-					fn (mixed $reference): string => $this->references->portable(kind: $kind, reference: self::reference(value: $reference)),
-					array_values($query[$key])
-				);
-			}
-		}
-
-		return [
-			'name' => $view->getName(),
-			'description' => $view->getDescription(),
-			'isDefault' => $view->getIsDefault(),
-			'query' => $query,
-			'presentation' => $view->getPresentation(),
-		];
-	}//end portableView()
-
-	/**
-	 * A watch as the export holds it: the object's uuid and where it lives, never the object.
-	 *
-	 * @param Watcher $watch The watch.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function portableWatch(Watcher $watch): array {
-		return [
-			'objectUuid' => $watch->getObjectUuid(),
-			'register' => $this->references->portable(kind: RegisterReferences::REGISTER, reference: (string)$watch->getRegister()),
-			'schema' => $this->references->portable(kind: RegisterReferences::SCHEMA, reference: (string)$watch->getSchema()),
-			'notify' => $watch->getNotify(),
-		];
-	}//end portableWatch()
-
-	/**
-	 * Restore one view, or report why not.
-	 *
-	 * @param array<string, mixed> $data   The view from the export.
-	 * @param string               $userId The owner on this instance.
-	 * @param ImportReport         $report The report.
-	 *
-	 * @return void
-	 */
-	private function restoreView(array $data, string $userId, ImportReport $report): void {
-		$name = (string)($data['name'] ?? '');
-		$query = self::arrayOrNull(value: ($data['query'] ?? null)) ?? [];
-		$missing = [];
-		foreach ([RegisterReferences::REGISTER => 'registers', RegisterReferences::SCHEMA => 'schemas'] as $kind => $key) {
-			if (is_array($query[$key] ?? null) === false) {
-				continue;
-			}
-
-			$local = [];
-			foreach (array_values($query[$key]) as $reference) {
-				$id = $this->references->local(kind: $kind, reference: self::reference(value: $reference));
-				if ($id === null) {
-					$missing[] = $kind . ' ' . self::reference(value: $reference);
-					continue;
-				}
-
-				$local[] = $id;
-			}
-
-			$query[$key] = $local;
-		}
-
-		if ($missing !== []) {
-			$report->skipped(what: 'view "' . $name . '"', reason: 'this instance has no ' . implode(', ', $missing));
-			return;
-		}
-
-		$view = new View();
-		$view->setName($name);
-		$view->setDescription(self::stringOrNull(value: ($data['description'] ?? null)));
-		$view->setOwner($userId);
-		$view->setIsPublic(false);
-		$view->setIsDefault(($data['isDefault'] ?? false) === true);
-		$view->setQuery($query);
-		$view->setPresentation(self::arrayOrNull(value: ($data['presentation'] ?? null)));
-
-		try {
-			$this->views->insert($view);
-			$report->restored(what: 'view "' . $name . '"');
-		} catch (Throwable $e) {
-			$report->skipped(what: 'view "' . $name . '"', reason: 'it could not be stored: ' . $e->getMessage());
-		}
-	}//end restoreView()
-
-	/**
-	 * Restore one watch, or report why not.
-	 *
-	 * @param array<string, mixed> $data   The watch from the export.
-	 * @param string               $userId The watcher on this instance.
-	 * @param ImportReport         $report The report.
-	 *
-	 * @return void
-	 */
-	private function restoreWatch(array $data, string $userId, ImportReport $report): void {
-		$objectUuid = (string)($data['objectUuid'] ?? '');
-		$what = 'watch on object ' . $objectUuid;
-		$register = $this->references->local(kind: RegisterReferences::REGISTER, reference: (string)($data['register'] ?? ''));
-		$schema = $this->references->local(kind: RegisterReferences::SCHEMA, reference: (string)($data['schema'] ?? ''));
-		if ($objectUuid === '' || $register === null || $schema === null) {
-			$where = 'register "' . ($data['register'] ?? '') . '" with schema "' . ($data['schema'] ?? '') . '"';
-			$report->skipped(what: $what, reason: 'this instance has no ' . $where);
-			return;
-		}
-
-		$watch = new Watcher();
-		$watch->setUserId($userId);
-		$watch->setObjectUuid($objectUuid);
-		$watch->setRegister($register);
-		$watch->setSchema($schema);
-
-		try {
-			$this->watchers->subscribe($watch, ($data['notify'] ?? true) !== false);
-			$report->restored(what: $what);
-		} catch (Throwable $e) {
-			$report->skipped(what: $what, reason: 'it could not be stored: ' . $e->getMessage());
-		}
-	}//end restoreWatch()
-
-	/**
-	 * The list a JSON file of the export holds; an absent or unreadable file holds none.
-	 *
-	 * @param IImportSource $source The export.
-	 * @param string        $path   The file.
-	 *
-	 * @return list<array<string, mixed>>
-	 */
-	private static function listIn(IImportSource $source, string $path): array {
-		if ($source->pathExists($path) === false) {
-			return [];
-		}
-
-		$decoded = json_decode($source->getFileContents($path), true);
-		if (is_array($decoded) === false) {
-			return [];
-		}
-
-		return array_values(array_filter($decoded, 'is_array'));
-	}//end listIn()
-
-	/**
-	 * A register or schema reference as a string; a non-scalar is no reference.
-	 *
-	 * @param mixed $value The reference.
-	 *
-	 * @return string
-	 */
-	private static function reference(mixed $value): string {
-		if (is_scalar($value) === true) {
-			return (string)$value;
-		}
-
-		return '';
-	}//end reference()
-
-	/**
-	 * An array, or null for anything else.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return array<mixed>|null
-	 */
-	private static function arrayOrNull(mixed $value): ?array {
-		if (is_array($value) === true) {
-			return $value;
-		}
-
-		return null;
-	}//end arrayOrNull()
-
-	/**
-	 * A string, or null for anything else.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string|null
-	 */
-	private static function stringOrNull(mixed $value): ?string {
-		if (is_string($value) === true) {
-			return $value;
-		}
-
-		return null;
-	}//end stringOrNull()
 
 	/**
 	 * Encode for the export.
@@ -431,4 +330,24 @@ class PersonalStateMigrator implements IMigrator {
 	private static function json(array $data): string {
 		return json_encode($data, (JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
 	}//end json()
+	/**
+	 * The export's fixed texts and files, read once per process from
+	 * personal-state-export.json beside this class.
+	 *
+	 * - `exportNotice`: what the export command says it writes.
+	 * - `files`: the export file of each kind of item, in the order they are
+	 *   written; each path is one of the public path constants. Its keys are
+	 *   also the kinds the manifest counts under `contains`, in that order.
+	 * - `manifestNotes`: the notes the manifest carries for whoever reads the
+	 *   export.
+	 *
+	 * @return array{exportNotice: string, files: array<string, string>, manifestNotes: list<string>} The tables
+	 */
+	private static function exportTables(): array {
+		static $export = null;
+		$export ??= json_decode((string) file_get_contents(__DIR__ . '/personal-state-export.json'), true, 3, JSON_THROW_ON_ERROR);
+
+		return $export;
+	}//end exportTables()
+
 }//end class

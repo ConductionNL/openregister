@@ -29,6 +29,8 @@
 
 declare(strict_types=1);
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
 namespace OCA\OpenRegister\Tests\Unit\Service\Delegation;
 
 use DateTime;
@@ -281,6 +283,35 @@ class DelegationConsentServiceTest extends TestCase {
 	}
 
 	/**
+	 * A request that names no principal or no identity (blank after trimming) is refused.
+	 *
+	 * @return void
+	 */
+	public function testARequestWithoutBothPartiesIsRefused(): void {
+		foreach ([['  ', 'mayor'], ['alice', ''], ['', '']] as [$principal, $actingAs]) {
+			try {
+				$this->service()->request($principal, $actingAs, [], 'why');
+				$this->fail('A request without both parties was accepted.');
+			} catch (InvalidArgumentException $refusal) {
+				$this->assertSame('A consent request needs both a principal and an identity.', $refusal->getMessage());
+			}
+		}
+	}
+
+	/**
+	 * The caller the service builds carries the uid and the administrator flag it was given.
+	 *
+	 * @return void
+	 */
+	public function testTheCallerCarriesTheUidAndAdministratorFlag(): void {
+		$caller = $this->service()->caller('mayor', true);
+
+		$this->assertSame('mayor', $caller->uid);
+		$this->assertTrue($caller->isAdmin);
+		$this->assertFalse($this->service()->caller('alice', false)->isAdmin);
+	}
+
+	/**
 	 * Only the named identity or an admin may revoke.
 	 *
 	 * @return void
@@ -337,5 +368,27 @@ class DelegationConsentServiceTest extends TestCase {
 			'requester text must never reach the sentence the system speaks in its own voice'
 		);
 		$this->assertStringContainsString('alice', $described['summary']);
+	}
+
+	/**
+	 * The moments are ISO 8601, a moment that has not happened is null, and the
+	 * prompt keeps its field order.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/delegation-grants/spec.md
+	 */
+	public function testThePromptStatesItsMomentsInIsoFormatAndNullWhenNotYetThere(): void {
+		$grant = $this->pendingRequest();
+
+		$described = $this->service()->describe($grant);
+
+		$this->assertSame($this->now->format('c'), $described['requestedAt']);
+		$this->assertNull($described['answeredAt']);
+		$this->assertNull($described['revokedAt']);
+		$this->assertSame(
+			['uuid', 'status', 'principal', 'actingAs', 'scope', 'expiresAt', 'requestedAt', 'answeredAt', 'revokedAt', 'grantedBy', 'statedReason', 'summary'],
+			array_keys($described)
+		);
 	}
 }

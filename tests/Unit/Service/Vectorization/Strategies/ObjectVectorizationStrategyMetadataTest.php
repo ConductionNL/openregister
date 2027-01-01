@@ -30,21 +30,22 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Vectorization\Strategies;
 
 use JsonSerializable;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Contract\SearchOptions;
+use OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface;
 use OCA\OpenRegister\Service\Vectorization\Strategies\ObjectVectorizationStrategy;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Vectorization\Strategies\ObjectVectorizationStrategy
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- */
+#[CoversClass(\OCA\OpenRegister\Service\Vectorization\Strategies\ObjectVectorizationStrategy::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
 class ObjectVectorizationStrategyMetadataTest extends TestCase {
 
 	private ObjectOperationsInterface&MockObject $objects;
@@ -91,7 +92,7 @@ class ObjectVectorizationStrategyMetadataTest extends TestCase {
 	public function testFetchUsesTheDefaultBatchSizeAndDatabaseSource(): void {
 		$rows = [['id' => 1], ['id' => 2]];
 		$this->objects->expects($this->once())->method('searchObjects')
-			->with(['_limit' => 25, '_source' => 'database'], false, false, null, null, null, true)
+			->with(['_limit' => 25, '_offset' => 0, '_source' => 'database'], false, false, $this->equalTo(new SearchOptions(viewScopeRequired: false)))
 			->willReturn($rows);
 
 		$this->assertSame($rows, $this->strategy->fetchEntities([]));
@@ -99,7 +100,7 @@ class ObjectVectorizationStrategyMetadataTest extends TestCase {
 
 	public function testFetchPassesBatchSizeAndViews(): void {
 		$this->objects->expects($this->once())->method('searchObjects')
-			->with(['_limit' => 3, '_source' => 'database'], false, false, null, null, ['v1'], true)
+			->with(['_limit' => 3, '_offset' => 0, '_source' => 'database'], false, false, $this->equalTo(new SearchOptions(views: ['v1'], viewScopeRequired: true)))
 			->willReturn([]);
 
 		$this->assertSame([], $this->strategy->fetchEntities(['batch_size' => 3, 'views' => ['v1']]));
@@ -222,4 +223,15 @@ class ObjectVectorizationStrategyMetadataTest extends TestCase {
 		);
 		$this->assertSame('Dutch', $meta['additional_metadata']['description']);
 	}
+
+	/**
+	 * Object data handed over as an array is read as it is, not serialized: it has no jsonSerialize().
+	 *
+	 * @return void
+	 */
+	public function testObjectDataGivenAsAnArrayIsReadAsItIs(): void {
+		self::assertSame(7, $this->strategy->getEntityIdentifier(['id' => 7, 'title' => 'Plan']));
+		self::assertSame('unknown', $this->strategy->getEntityIdentifier(['title' => 'Plan']));
+		self::assertSame(9, $this->strategy->getEntityIdentifier(self::entity(['id' => 9])), 'an entity is still serialized');
+	}//end testObjectDataGivenAsAnArrayIsReadAsItIs()
 }

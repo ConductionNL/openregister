@@ -39,67 +39,59 @@ use OCA\OpenRegister\Service\OrganisationService;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
 use OCA\OpenRegister\Service\Flow\FlowRunFrame;
+use OCA\OpenRegister\Kernel\Contracts\Core\CurrentFlowRunInterface;
 
 /**
  * Caller `alice` sends one row naming a stored row in a given state. The permission handler
  * admits or refuses as the test says; the row's state decides the rest.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObjects
- * @covers \OCA\OpenRegister\Service\Object\BulkRowRules
- * @covers \OCA\OpenRegister\Service\Object\BulkSafeguardRun
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunContext
- * @uses   \OCA\OpenRegister\Service\Object\DraftCallerRule
- * @uses   \OCA\OpenRegister\Service\Object\DraftStatusPolicy
- * @uses   \OCA\OpenRegister\Service\Rbac\ExplicitReveal
- * @uses   \OCA\OpenRegister\Exception\LockedException
- * @uses   \OCA\OpenRegister\Exception\ObjectStateWriteException
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Db\Schema\PropertyAuthorization
- * @uses   \OCA\OpenRegister\Exception\ObjectStateMarker
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses   \OCA\OpenRegister\Service\Object\BulkRowChecks
- * @uses   \OCA\OpenRegister\Service\Object\BulkSaveReporting
- * @uses   \OCA\OpenRegister\Service\Object\BulkSaveSession
- * @uses   \OCA\OpenRegister\Service\Object\BulkSaveStores
- * @uses   \OCA\OpenRegister\Service\Object\DottedParamTree
- * @uses   \OCA\OpenRegister\Service\Object\DraftCaller
- * @uses   \OCA\OpenRegister\Service\Object\DraftSubject
- * @uses   \OCA\OpenRegister\Service\Object\SafeguardBatchRun
- * @uses   \OCA\OpenRegister\Service\Object\SafeguardRejection
- * @uses   \OCA\OpenRegister\Service\Object\SearchQueryParts
- * @uses   \OCA\OpenRegister\Service\Object\SearchReferenceText
- * @uses   \OCA\OpenRegister\Service\Object\SearchScopeFilters
- * @uses   \OCA\OpenRegister\Service\Rbac\MaskedWrite
- * @uses   \OCA\OpenRegister\Service\SearchPeriod
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunFrame
- * @uses   \OCA\OpenRegister\Service\Object\ObjectUpdateOptions
- * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
- * @uses \OCA\OpenRegister\Exception\ObjectStateMarker
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Service\Object\BulkRowChecks
- * @uses \OCA\OpenRegister\Service\Object\BulkSaveReporting
- * @uses \OCA\OpenRegister\Service\Object\BulkSaveSession
- * @uses \OCA\OpenRegister\Service\Object\BulkSaveStores
- * @uses \OCA\OpenRegister\Service\Object\DraftCaller
- * @uses \OCA\OpenRegister\Service\Object\DraftSubject
- * @uses \OCA\OpenRegister\Service\Object\SafeguardBatchRun
- * @uses \OCA\OpenRegister\Service\Object\SafeguardRejection
- * @uses \OCA\OpenRegister\Service\Rbac\MaskedWrite
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunFrame
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObjects::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\BulkRowRules::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\BulkSafeguardRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftCallerRule::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftStatusPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\LockedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ObjectStateWriteException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ObjectStateMarker::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkRowChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkSaveReporting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkSaveSession::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkSaveStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DottedParamTree::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SafeguardBatchRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SafeguardRejection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchQueryParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchReferenceText::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchScopeFilters::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\MaskedWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SearchPeriod::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectUpdateOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectLocking::class)]
 class SaveObjectsStoredStateGuardTest extends TestCase {
 
 	private const UUID = '11111111-1111-4111-8111-111111111111';
@@ -135,6 +127,13 @@ class SaveObjectsStoredStateGuardTest extends TestCase {
 	 * The flow-run stack the write happens under.
 	 */
 	private FlowRunContext $flow;
+
+	/**
+	 * A run context other than the flow engine's stack, when a test sets one.
+	 *
+	 * @var CurrentFlowRunInterface|null
+	 */
+	private ?CurrentFlowRunInterface $runContext = null;
 
 	protected function setUp(): void {
 		$this->flow = new FlowRunContext();
@@ -186,13 +185,13 @@ class SaveObjectsStoredStateGuardTest extends TestCase {
 		$mapper->method('findObjectsByUuidsInRegisterSchema')->willReturnCallback(fn (): array => $this->prefetched);
 		$mapper->method('callerOrganisationsHold')->willReturn(true);
 		$permissions = $this->createMock(PermissionHandler::class);
-		$permissions->method('hasPermission')->willReturnCallback(fn (): bool => $this->granted);
+		$permissions->method('hasPermission')->willReturnCallback(PermissionAskArgs::spread(fn (): bool => $this->granted));
 
 		return new SaveObjects(
 			stores: new BulkSaveStores(catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->createMock(RegisterMapper::class), schemas: $this->createMock(SchemaMapper::class), tables: $mapper), saveHandler: $this->createMock(SaveObject::class)),
 			session: new BulkSaveSession(userSession: $session, organisationService: $this->createMock(OrganisationService::class), groupManager: $this->createMock(IGroupManager::class)),
 			reporting: new BulkSaveReporting(logger: new NullLogger()),
-			checks: new BulkRowChecks(permissionHandler: $permissions, rowRules: new BulkRowRules(runContext: $this->flow))
+			checks: new BulkRowChecks(permissionHandler: $permissions, rowRules: new BulkRowRules(runContext: $this->runContext ?? $this->flow))
 		);
 	}//end handler()
 
@@ -200,8 +199,8 @@ class SaveObjectsStoredStateGuardTest extends TestCase {
 		$this->stored->setLocked(self::BOB_LOCK);
 
 		$this->assertSame(
-			expected: 'Cannot update object: Object is locked by bob. Please unlock the object before attempting to update it.',
-			actual: $this->screen()
+			'Cannot update object: Object is locked by bob. Please unlock the object before attempting to update it.',
+			$this->screen()
 		);
 	}
 
@@ -209,8 +208,8 @@ class SaveObjectsStoredStateGuardTest extends TestCase {
 		$this->stored->setLocked(self::BOB_LOCK);
 
 		$this->assertStringContainsString(
-			needle: 'locked by bob',
-			haystack: (string)$this->screen(flags: ['rbac' => false, 'multitenancy' => false])
+			'locked by bob',
+			(string)$this->screen(flags: ['rbac' => false, 'multitenancy' => false])
 		);
 	}
 
@@ -227,10 +226,29 @@ class SaveObjectsStoredStateGuardTest extends TestCase {
 		$this->assertNull($this->screen());
 	}
 
+	/**
+	 * The bulk rules need only the Core port that names the writing run, not the flow engine's stack.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-areas-reference-only-lower-areas
+	 */
+	public function testAnyCurrentRunPortAdmitsTheRunHoldingALock(): void {
+		$this->stored->setLocked(self::RUN_LOCK);
+		$this->runContext = new class(self::RUN) implements CurrentFlowRunInterface {
+			public function __construct(private readonly string $run) {
+			}
+
+			public function currentRunUuid(): ?string {
+				return $this->run;
+			}
+		};
+
+		$this->assertNull($this->screen());
+	}//end testAnyCurrentRunPortAdmitsTheRunHoldingALock()
+
 	public function testARunLockRefusesAPerson(): void {
 		$this->stored->setLocked(self::RUN_LOCK);
 
-		$this->assertStringContainsString(needle: 'Object is locked by', haystack: (string)$this->screen());
+		$this->assertStringContainsString('Object is locked by', (string)$this->screen());
 	}
 
 	public function testALockIsNotAnnouncedToACallerWithoutTheUpdateRight(): void {
@@ -238,8 +256,8 @@ class SaveObjectsStoredStateGuardTest extends TestCase {
 		$this->granted = false;
 
 		$this->assertSame(
-			expected: 'Permission denied for action update on schema planned',
-			actual: $this->screen()
+			'Permission denied for action update on schema planned',
+			$this->screen()
 		);
 	}
 
@@ -247,8 +265,8 @@ class SaveObjectsStoredStateGuardTest extends TestCase {
 		$this->stored->setArchived(self::STATE);
 
 		$this->assertStringContainsString(
-			needle: 'Cannot write to this object: it was archived by',
-			haystack: (string)$this->screen()
+			'Cannot write to this object: it was archived by',
+			(string)$this->screen()
 		);
 	}
 
@@ -256,8 +274,8 @@ class SaveObjectsStoredStateGuardTest extends TestCase {
 		$this->stored->setFrozen(self::STATE);
 
 		$this->assertStringContainsString(
-			needle: 'Cannot write to this object: it was frozen by',
-			haystack: (string)$this->screen()
+			'Cannot write to this object: it was frozen by',
+			(string)$this->screen()
 		);
 	}
 

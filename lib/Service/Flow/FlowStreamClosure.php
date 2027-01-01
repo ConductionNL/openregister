@@ -30,7 +30,7 @@ use OCA\OpenRegister\Db\FlowRun;
  * One stream stopping: parked on a suspension with its wake time, or ended
  * in a terminal status, with its reason and what the pass releases.
  *
- * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+ * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
  */
 final class FlowStreamClosure {
 
@@ -55,7 +55,7 @@ final class FlowStreamClosure {
 	 * @param string            $status  FlowRun::STATUS_SUSPENDED to park, or one of FlowRun::TERMINAL.
 	 * @param FlowStreamRelease $release What the pass releases.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function __construct(
 		public readonly FlowStreamRef $stream,
@@ -72,7 +72,7 @@ final class FlowStreamClosure {
 	 *
 	 * @return self The copy.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function wakingAt(?DateTime $resumeAt): self {
 		$copy = clone $this;
@@ -87,7 +87,7 @@ final class FlowStreamClosure {
 	 *
 	 * @return self The copy.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function because(?string $error): self {
 		$copy = clone $this;
@@ -100,7 +100,7 @@ final class FlowStreamClosure {
 	 *
 	 * @return bool True for a suspension.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function parks(): bool {
 		return $this->status === FlowRun::STATUS_SUSPENDED;
@@ -111,7 +111,7 @@ final class FlowStreamClosure {
 	 *
 	 * @return DateTime|null The wake time.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function resumeAt(): ?DateTime {
 		return $this->resumeAt;
@@ -122,7 +122,7 @@ final class FlowStreamClosure {
 	 *
 	 * @return string|null The reason.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function error(): ?string {
 		return $this->error;

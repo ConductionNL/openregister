@@ -156,6 +156,7 @@ final class DependentValueTable implements DependentValueTableInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function violations(array $properties, DependentValueWrite $write): array {
 		$violations = [];
 		foreach ($this->tablesOf(properties: $properties) as $name => $table) {
@@ -247,6 +248,7 @@ final class DependentValueTable implements DependentValueTableInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function declaresAny(array $properties): bool {
 		return (new AnnotatedProperties())->declares(properties: $properties, annotation: self::ANNOTATION);
 	}//end declaresAny()

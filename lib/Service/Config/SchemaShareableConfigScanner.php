@@ -29,7 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Config;
 
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Service\Config\Types\GenericObjectShareableConfigType;
 use OCA\OpenRegister\Service\Config\Types\ShareableTypeIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
@@ -43,12 +43,12 @@ class SchemaShareableConfigScanner implements SchemaShareableConfigScannerInterf
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaCatalogInterface $catalog Enumerates schemas and their markers, and the registers a schema belongs to.
+	 * @param RegisterSchemaCatalogInterface $catalog Enumerates schemas and their markers, and the registers a schema belongs to.
 	 * @param ObjectOperationsInterface $objectService Handed to each generated type.
 	 * @param LoggerInterface $logger The logger.
 	 */
 	public function __construct(
-		private readonly SchemaCatalogInterface $catalog,
+		private readonly RegisterSchemaCatalogInterface $catalog,
 		private readonly ObjectOperationsInterface $objectService,
 		private readonly LoggerInterface $logger,
 	) {
@@ -62,6 +62,7 @@ class SchemaShareableConfigScanner implements SchemaShareableConfigScannerInterf
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function scan(): array {
 		try {
 			$schemas = $this->catalog->schemas()->findAll();
@@ -163,7 +164,7 @@ class SchemaShareableConfigScanner implements SchemaShareableConfigScannerInterf
 	 *
 	 * Follows the `x-openregister-*` vendor-extension convention (sibling of
 	 * `x-openregister-lifecycle`, `-mcp`, …). The key must also be declared in
-	 * {@see Schema::ANNOTATION_VOCABULARY}, otherwise setConfiguration() drops
+	 * {@see AnnotationVocabulary::keys()}, otherwise setConfiguration() drops
 	 * it before it ever reaches this scanner.
 	 *
 	 * @var string

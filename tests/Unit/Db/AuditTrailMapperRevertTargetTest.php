@@ -18,20 +18,24 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrail\RevertOptions;
 use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Db\AuditTrailPayloadHelper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Db\AuditTrailMapper
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\AuditTrail\RevertOptions
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- */
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrailMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\RevertOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrailPayloadHelper::class)]
 class AuditTrailMapperRevertTargetTest extends TestCase {
 
 	/**
@@ -98,4 +102,44 @@ class AuditTrailMapperRevertTargetTest extends TestCase {
 		$this->assertSame(['found-uuid'], $this->trailReads);
 		$this->assertSame('1.0.4', $reverted->getVersion());
 	}
+	/**
+	 * A rollback from 1.0.5 to 1.0.2 undoes the three later entries into a NEW
+	 * version 1.0.6 and removes no audit entry: history is only ever added to.
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md#scenario-rollback-preserves-intermediate-history
+	 *
+	 * @return void
+	 */
+	public function testARollbackAddsVersion106AndDeletesNoEntry(): void {
+		$mapper = $this->getMockBuilder(AuditTrailMapper::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['findByObjectUntil', 'delete'])
+			->getMock();
+		$mapper->expects($this->never())->method('delete');
+
+		$entries = [];
+		foreach (['1.0.5' => ['Vijf', 'Vier'], '1.0.4' => ['Vier', 'Drie'], '1.0.3' => ['Drie', 'Twee']] as $version => [$new, $old]) {
+			$entry = new AuditTrail();
+			$entry->setAction('update');
+			$entry->setVersion($version);
+			$entry->setChanged(['title' => ['old' => $old, 'new' => $new]]);
+			$entries[] = $entry;
+		}
+
+		$mapper->expects($this->once())->method('findByObjectUntil')->with('melding-1', '1.0.2')->willReturn($entries);
+		\Closure::bind(function (): void {
+			$this->payloadHelper = new AuditTrailPayloadHelper();
+		}, $mapper, AuditTrailMapper::class)();
+
+		$melding = new ObjectEntity();
+		$melding->setUuid('melding-1');
+		$melding->setVersion('1.0.5');
+		$melding->setObject(['title' => 'Vijf']);
+
+		$reverted = $mapper->revertObjectWith(identifier: $melding, options: new RevertOptions(until: '1.0.2'));
+
+		$this->assertSame('1.0.6', $reverted->getVersion());
+		$this->assertSame('Twee', $reverted->getObject()['title']);
+		$this->assertSame('1.0.5', $melding->getVersion(), 'the stored version is not rewritten');
+	}//end testARollbackAddsVersion106AndDeletesNoEntry()
 }//end class

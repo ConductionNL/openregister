@@ -20,21 +20,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
-use OCA\OpenRegister\Event\ObjectCreatedEvent;
-use OCA\OpenRegister\Event\ObjectCreatingEvent;
-use OCA\OpenRegister\Event\ObjectDeletedEvent;
-use OCA\OpenRegister\Event\ObjectDeletingEvent;
-use OCA\OpenRegister\Event\ObjectLeavingEvent;
-use OCA\OpenRegister\Event\ObjectTransitionedEvent;
-use OCA\OpenRegister\Event\ObjectUpdatedEvent;
-use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCA\OpenRegister\Event\RegisterDeletedEvent;
-use OCA\OpenRegister\Event\RegisterUpdatedEvent;
-use OCA\OpenRegister\Event\SchemaCreatedEvent;
-use OCA\OpenRegister\Event\SchemaDeletedEvent;
-use OCA\OpenRegister\Event\SchemaUpdatedEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\UniqueConstraintListenerInterface;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
+use OCA\OpenRegister\Reference\ObjectTeamResourceProvider;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
-use OCP\User\Events\UserLoggedInEvent;
+use InvalidArgumentException;
 
 /**
  * Subscribes the Core area's listeners, one public slot per position.
@@ -44,7 +35,8 @@ use OCP\User\Events\UserLoggedInEvent;
  * register its listeners in a block of its own: each slot holds the lines of
  * one position, and the registrar that owns the ordered list calls the slot
  * exactly where those lines stood. The sequence is unchanged; only the file
- * that names the Core listeners is Core's own.
+ * that names the Core listeners is Core's own. The lines of each slot are
+ * in CoreListenerSlots, which only this registrar reads.
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) A registrar names every listener
  *   and every event it subscribes to; that coupling is what it is for.
@@ -54,107 +46,34 @@ use OCP\User\Events\UserLoggedInEvent;
 final class CoreListenerRegistrar {
 
 	/**
-	 * Access derived from what an identity provider asserted, once per sign-in.
+	 * The interfaces callers outside the component type against, bound to their Core class.
 	 *
-	 * Costs one app-config read on an instance that declares no rule, and
-	 * never fails a sign-in: see the listener.
+	 * @var array<class-string, class-string>
+	 */
+	public const BINDINGS = [
+		UniqueConstraintListenerInterface::class => UniqueConstraintListener::class,
+	];
+
+	/**
+	 * Register the lines of one slot, in their order.
 	 *
 	 * @param IRegistrationContext $context The registration context.
+	 * @param string               $slot    A key of {@see CoreListenerSlots}.
 	 *
 	 * @return void
 	 *
-	 * @spec exclude Container wiring; the listener carries its own spec.
+	 * @throws InvalidArgumentException When the slot is not declared.
+	 *
+	 * @spec exclude Container wiring; each listener carries its own spec.
 	 */
-	public static function identityClaims(IRegistrationContext $context): void {
-		$context->registerEventListener(UserLoggedInEvent::class, IdentityClaimsLoginListener::class);
-	}//end identityClaims()
+	public static function slot(IRegistrationContext $context, string $slot): void {
+		foreach ((new CoreListenerSlots())->linesOf(slot: $slot) as [$event, $listener]) {
+			$context->registerEventListener($event, $listener);
+		}
+	}//end slot()
 
 	/**
-	 * The generated identifier: issued on create, frozen on update.
-	 *
-	 * The value has to be in the object's body BEFORE it is written, or the
-	 * object's first version is the one without a number.
-	 *
-	 * @param IRegistrationContext $context The registration context.
-	 *
-	 * @return void
-	 *
-	 * @spec exclude Container wiring; the listener carries its own spec.
-	 */
-	public static function generatedIdentifier(IRegistrationContext $context): void {
-		$context->registerEventListener(ObjectCreatingEvent::class, GeneratedIdentifierListener::class);
-		$context->registerEventListener(ObjectUpdatingEvent::class, GeneratedIdentifierListener::class);
-	}//end generatedIdentifier()
-
-	/**
-	 * The survivorship annotation: a declared golden record and its provenance, before persistence.
-	 *
-	 * @param IRegistrationContext $context The registration context.
-	 *
-	 * @return void
-	 *
-	 * @spec exclude Container wiring; the listener carries its own spec.
-	 */
-	public static function survivorship(IRegistrationContext $context): void {
-		$context->registerEventListener(ObjectCreatingEvent::class, SurvivorshipRecomputeListener::class);
-		$context->registerEventListener(ObjectUpdatingEvent::class, SurvivorshipRecomputeListener::class);
-	}//end survivorship()
-
-	/**
-	 * Code-list lifecycle: validity window, leaf-only and exclusive groups, refused at write time.
-	 *
-	 * @param IRegistrationContext $context The registration context.
-	 *
-	 * @return void
-	 *
-	 * @spec exclude Container wiring; the listener carries its own spec.
-	 */
-	public static function codedValueValidation(IRegistrationContext $context): void {
-		$context->registerEventListener(ObjectCreatingEvent::class, CodedValueValidationListener::class);
-		$context->registerEventListener(ObjectUpdatingEvent::class, CodedValueValidationListener::class);
-	}//end codedValueValidation()
-
-	/**
-	 * A code-list value the product defines, or one objects still hold, refuses its delete.
-	 *
-	 * @param IRegistrationContext $context The registration context.
-	 *
-	 * @return void
-	 *
-	 * @spec exclude Container wiring; the listener carries its own spec.
-	 */
-	public static function conceptDeleteGuard(IRegistrationContext $context): void {
-		$context->registerEventListener(ObjectDeletingEvent::class, ConceptDeleteGuardListener::class);
-	}//end conceptDeleteGuard()
-
-	/**
-	 * An object in a state that forbids it refuses its delete.
-	 *
-	 * @param IRegistrationContext $context The registration context.
-	 *
-	 * @return void
-	 *
-	 * @spec exclude Container wiring; the listener carries its own spec.
-	 */
-	public static function objectStateDeleteGuard(IRegistrationContext $context): void {
-		$context->registerEventListener(ObjectDeletingEvent::class, ObjectStateDeleteGuardListener::class);
-	}//end objectStateDeleteGuard()
-
-	/**
-	 * A move takes the row away without a delete: a code-list value others hold is refused there as well.
-	 *
-	 * @param IRegistrationContext $context The registration context.
-	 *
-	 * @return void
-	 *
-	 * @spec exclude Container wiring; the listener carries its own spec.
-	 */
-	public static function conceptLeavingGuard(IRegistrationContext $context): void {
-		$context->registerEventListener(ObjectLeavingEvent::class, ConceptDeleteGuardListener::class);
-	}//end conceptLeavingGuard()
-
-	/**
-	 * Named uniqueness constraints: a `refuse` constraint stops the write, a `report` one records the breach.
+	 * Named uniqueness constraints: bind the listener's interface, then register the slot's lines.
 	 *
 	 * @param IRegistrationContext $context The registration context.
 	 *
@@ -163,88 +82,9 @@ final class CoreListenerRegistrar {
 	 * @spec exclude Container wiring; the listener carries its own spec.
 	 */
 	public static function uniqueConstraints(IRegistrationContext $context): void {
-		$context->registerEventListener(ObjectCreatingEvent::class, UniqueConstraintListener::class);
-		$context->registerEventListener(ObjectUpdatingEvent::class, UniqueConstraintListener::class);
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: self::BINDINGS);
+		self::slot(context: $context, slot: 'uniqueConstraints');
 	}//end uniqueConstraints()
-
-	/**
-	 * A schema's identity values do not change once an object exists.
-	 *
-	 * @param IRegistrationContext $context The registration context.
-	 *
-	 * @return void
-	 *
-	 * @spec exclude Container wiring; the listener carries its own spec.
-	 */
-	public static function identityGuard(IRegistrationContext $context): void {
-		$context->registerEventListener(ObjectUpdatingEvent::class, IdentityGuardListener::class);
-	}//end identityGuard()
-
-	/**
-	 * The cached menu of grantable rights is dropped on any schema write.
-	 *
-	 * Deliberately has no TTL to fall back on: a right removed from a schema
-	 * must stop being offered at the moment of the write.
-	 *
-	 * @param IRegistrationContext $context The registration context.
-	 *
-	 * @return void
-	 *
-	 * @spec exclude Container wiring; the listener carries its own spec.
-	 */
-	public static function grantableRights(IRegistrationContext $context): void {
-		$context->registerEventListener(SchemaCreatedEvent::class, GrantableRightsInvalidationListener::class);
-		$context->registerEventListener(SchemaUpdatedEvent::class, GrantableRightsInvalidationListener::class);
-		$context->registerEventListener(SchemaDeletedEvent::class, GrantableRightsInvalidationListener::class);
-	}//end grantableRights()
-
-	/**
-	 * Facet freshness on every object write (openregister#3560).
-	 *
-	 * Bumps the counter for the written object's (register, schema) scope so
-	 * the next facet read cannot serve a bucket list computed before the write.
-	 *
-	 * @param IRegistrationContext $context The registration context.
-	 *
-	 * @return void
-	 *
-	 * @spec exclude Container wiring; the listener carries its own spec.
-	 */
-	public static function facetCache(IRegistrationContext $context): void {
-		$context->registerEventListener(ObjectCreatedEvent::class, FacetCacheInvalidationListener::class);
-		$context->registerEventListener(ObjectUpdatedEvent::class, FacetCacheInvalidationListener::class);
-		$context->registerEventListener(ObjectDeletedEvent::class, FacetCacheInvalidationListener::class);
-		$context->registerEventListener(ObjectTransitionedEvent::class, FacetCacheInvalidationListener::class);
-	}//end facetCache()
-
-	/**
-	 * A transition becomes an interval a history filter can join.
-	 *
-	 * The listener never fails the move: the projection is derived and
-	 * rebuildable, the transition is not.
-	 *
-	 * @param IRegistrationContext $context The registration context.
-	 *
-	 * @return void
-	 *
-	 * @spec exclude Container wiring; the listener carries its own spec.
-	 */
-	public static function stateHistory(IRegistrationContext $context): void {
-		$context->registerEventListener(ObjectTransitionedEvent::class, StateHistoryProjectionListener::class);
-	}//end stateHistory()
-
-	/**
-	 * The notes and tasks of a deleted object are cleaned up.
-	 *
-	 * @param IRegistrationContext $context The registration context.
-	 *
-	 * @return void
-	 *
-	 * @spec exclude Container wiring; the listener carries its own spec.
-	 */
-	public static function objectCleanup(IRegistrationContext $context): void {
-		$context->registerEventListener(ObjectDeletedEvent::class, ObjectCleanupListener::class);
-	}//end objectCleanup()
 
 	/**
 	 * The facet cache follows a draft event the caller names.
@@ -277,4 +117,34 @@ final class CoreListenerRegistrar {
 	public static function draftCleanup(IRegistrationContext $context, string $draftEvent): void {
 		$context->registerEventListener($draftEvent, ObjectCleanupListener::class);
 	}//end draftCleanup()
+
+	/**
+	 * Objects of schemas declaring x-openregister-team-resources appear on their owning team's page;
+	 * the declaration's check runs inside the schema save, in its slot of SchemaDeclarationOrder.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Container wiring; the provider and the listener carry their own spec.
+	 */
+	public static function teamResources(IRegistrationContext $context): void {
+		$context->registerTeamResourceProvider(ObjectTeamResourceProvider::class);
+		$context->registerEventListener(SchemaDeclarationChecksInterface::class, TeamResourcesDeclarationCheckListener::class);
+	}//end teamResources()
+
+	/**
+	 * The semantic provider list the integrations capability advertises follows schemas, registers and apps.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Container wiring; the listener carries its own spec.
+	 */
+	public static function semanticProviders(IRegistrationContext $context): void {
+		foreach (SemanticProviderCacheListener::EVENTS as $providerEvent) {
+			$context->registerEventListener($providerEvent, SemanticProviderCacheListener::class);
+		}
+	}//end semanticProviders()
 }//end class

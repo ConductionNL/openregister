@@ -30,17 +30,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Service\Rbac\EffectiveAuthorization;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\EffectiveAuthorization
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Service\Rbac\RoleBlockExpander
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Service\Rbac\RoleBlockExpander
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\EffectiveAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RoleBlockExpander::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class EffectiveAuthorizationGoldenTest extends TestCase {
 
 	private const NOTHING = ['read' => [], 'create' => [], 'update' => [], 'delete' => []];

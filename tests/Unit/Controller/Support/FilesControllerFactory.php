@@ -33,6 +33,8 @@ final class FilesControllerFactory {
 	 * @param ?AttachNodeHandler $attachNodeHandler Constructor argument.
 	 * @param ?FileWriteGuard $fileWriteGuard Constructor argument.
 	 * @param ?FileRestrictionGuard $fileRestrictions Constructor argument.
+	 * @param ?PublishedDigestReader $publishedDigests Constructor argument.
+	 * @param ?UploadMalwareCheck $malwareCheck The upload scan; a clean one when omitted.
 	 *
 	 * @return array<int, mixed>
 	 */
@@ -52,6 +54,10 @@ final class FilesControllerFactory {
 		?\OCA\OpenRegister\Files\Service\File\AttachNodeHandler $attachNodeHandler = null,
 		?\OCA\OpenRegister\Service\Object\FileWriteGuard $fileWriteGuard = null,
 		?\OCA\OpenRegister\Files\Service\File\FileRestrictionGuard $fileRestrictions = null,
+		?\OCA\OpenRegister\Service\File\PublishedDigestReader $publishedDigests = null,
+		?\OCA\OpenRegister\Service\File\PublishedDownloadGuard $publishedDownloads = null,
+		?\OCA\OpenRegister\Service\File\UploadMalwareCheck $malwareCheck = null,
+		?\OCA\OpenRegister\Service\FileActionHandlersInterface $handlers = null,
 	): array {
 		return [
 			$request,
@@ -61,6 +67,7 @@ final class FilesControllerFactory {
 					objectService: $objectService,
 					rootFolder: $rootFolder,
 					fileMapper: $fileMapper,
+					handlers: $handlers,
 				),
 				platform: new \OCA\OpenRegister\Files\Controller\Support\FilePlatform(
 					userManager: $userManager,
@@ -69,10 +76,17 @@ final class FilesControllerFactory {
 					l10n: $l10n,
 				),
 				guards: new \OCA\OpenRegister\Files\Controller\Support\FileGuards(
-					objectFileAccess: $objectFileAccess,
-					fileWriteGuard: $fileWriteGuard,
-					fileRestrictions: $fileRestrictions,
-					fileAuditHandler: $fileAuditHandler,
+					access: new \OCA\OpenRegister\Files\Controller\Support\FileAccessGuards(
+						objectFileAccess: $objectFileAccess,
+						fileWriteGuard: $fileWriteGuard,
+						fileRestrictions: $fileRestrictions,
+						fileAuditHandler: $fileAuditHandler,
+					),
+					transfer: new \OCA\OpenRegister\Files\Controller\Support\FileTransferGuards(
+						publishedDigests: $publishedDigests,
+						publishedDownloads: $publishedDownloads,
+						malwareCheck: ($malwareCheck ?? new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck()),
+					),
 				),
 				editing: new \OCA\OpenRegister\Files\Controller\Support\FileEditing(
 					officeSessionService: $officeSessionService,

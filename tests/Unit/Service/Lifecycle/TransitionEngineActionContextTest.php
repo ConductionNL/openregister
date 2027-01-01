@@ -23,7 +23,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Lifecycle;
+namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -78,8 +78,8 @@ class TransitionEngineActionContextTest extends TestCase {
 		$this->objectService->method('find')->willReturn($object);
 
 		// Two transitions sharing a from/to pair: the case the declaration exists for.
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn(
+		$schema = new Schema();
+		$schema->setConfiguration(
 			[
 				'x-openregister-lifecycle' => [
 					'field' => 'status',
@@ -93,12 +93,12 @@ class TransitionEngineActionContextTest extends TestCase {
 		$schemaMapper->method('find')->willReturn($schema);
 
 		$this->context = new LifecycleActionContext();
-		$this->engine = new TransitionEngine(
+		$this->engine = new TransitionEngine(new \OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices(
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionSubjects($this->objectService, new \OCA\OpenRegister\Db\SchemaCatalog($this->createMock(RegisterMapper::class), $schemaMapper, $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class))),
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionDispatch($this->createMock(IEventDispatcher::class), new LifecycleWriteBoundary($this->context), $this->createMock(LifecycleActionProviderRegistry::class)),
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionPlatform($this->createMock(IUserSession::class), $appConfig, $this->createMock(LoggerInterface::class)),
 			$permission
-		);
+		));
 	}//end setUp()
 
 	/**

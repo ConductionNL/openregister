@@ -37,23 +37,21 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\ObjectGrantCeilingCheck;
 use OCA\OpenRegister\Controller\Support\ObjectSharingControllerServices;
 use OCA\OpenRegister\Controller\Support\ObjectSharingEndpoint;
+use OCA\OpenRegister\Controller\Support\ObjectSharingRequestParams;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Db\RegisterSchema;
-use OCA\OpenRegister\Service\Rbac\GrantRequest;
-use OCA\OpenRegister\Service\Rbac\GrantTerms;
-use OCA\OpenRegister\Service\Rbac\LinkInvitation;
-use OCA\OpenRegister\Service\Rbac\LinkProtection;
 use OCA\OpenRegister\Service\Rbac\ScopeChange;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -81,6 +79,20 @@ class ObjectSharingController extends Controller {
 	private readonly ObjectSharingEndpoint $endpoint;
 
 	/**
+	 * Judges a requested grant against the granter's own rights.
+	 *
+	 * @var ObjectGrantCeilingCheck
+	 */
+	private readonly ObjectGrantCeilingCheck $ceiling;
+
+	/**
+	 * Reads the grant, link and invitation terms from the request.
+	 *
+	 * @var ObjectSharingRequestParams
+	 */
+	private readonly ObjectSharingRequestParams $params;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest                        $request  Request.
@@ -94,6 +106,8 @@ class ObjectSharingController extends Controller {
 		$this->services = $services;
 		$failure = 'Could not complete the sharing request';
 		$this->endpoint = new ObjectSharingEndpoint(objectService: $services->objectService, logger: $services->logger, file: __FILE__, failure: $failure);
+		$this->ceiling = new ObjectGrantCeilingCheck(services: $services);
+		$this->params  = new ObjectSharingRequestParams(request: $request);
 	}//end __construct()
 
 	/**
@@ -106,6 +120,9 @@ class ObjectSharingController extends Controller {
 	 * @return JSONResponse The scope.
 	 *
 	 * @NoAdminRequired
+	 *
+	 * @no-admin-idor-exempt ObjectSharingEndpoint::resolve answers 404 for a record the caller cannot read (RBAC + multitenancy on the
+	 *   lookup); scope returns only that readable record's sharing scope.
 	 */
 	#[NoAdminRequired]
 	public function scope(string $register, string $schema, string $id): JSONResponse {
@@ -122,11 +139,43 @@ class ObjectSharingController extends Controller {
 	 * @return JSONResponse The stored block, or an error.
 	 *
 	 * @NoAdminRequired
+	 *
+	 * @no-admin-idor-exempt ObjectSharingEndpoint::resolve answers 404 for an unreadable record; ObjectSharingService::setScope then calls
+	 *   requireOwnerOrAdmin (403 for anyone but the owner or an admin).
 	 */
 	#[NoAdminRequired]
 	public function setScope(string $register, string $schema, string $id): JSONResponse {
 		return $this->setScopeOn(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
 	}//end setScope()
+
+	/**
+	 * Replace one object's own deny list, as its owner or an administrator.
+	 *
+	 * @param string $register Register slug or id.
+	 * @param string $schema Schema slug or id.
+	 * @param string $id Object uuid.
+	 *
+	 * @return JSONResponse The deny list as stored, or an error.
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-rule-may-deny-a-verb-and-a-deny-is-not-overridden-req-ppd-002
+	 */
+	#[NoAdminRequired]
+	public function setDeny(string $register, string $schema, string $id): JSONResponse {
+		$object = $this->resolved(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
+		if ($object instanceof JSONResponse) {
+			return $object;
+		}
+
+		$deny = $this->request->getParam('deny');
+		if (is_array($deny) === false || $this->services->denies === null) {
+			return new JSONResponse(['message' => 'A deny list is required: {"deny": {"read": ["group"]}}'], Http::STATUS_BAD_REQUEST);
+		}
+
+		$store = fn (): array => ['deny' => $this->services->denies->setDeny(table: $this->currentTable(), object: $object, deny: $deny)];
+		return $this->endpoint->answerValidated(operation: $store, context: 'setDeny');
+	}//end setDeny()
 
 	/**
 	 * List the grants on one object.
@@ -266,11 +315,13 @@ class ObjectSharingController extends Controller {
 			return $object;
 		}
 
-		$type = (string)($this->request->getParam('type') ?? 'user');
-		$shareWith = (string)($this->request->getParam('shareWith') ?? '');
-		$permissions = $this->requestedPermissions();
+		$permissions = $this->params->permissions();
+		$refusal     = $this->ceiling->refusal(object: $object, permissions: $permissions);
+		if ($refusal !== null) {
+			return $refusal;
+		}
 
-		$grantRequest = new GrantRequest(type: $type, shareWith: $shareWith, terms: new GrantTerms(permissions: $permissions));
+		$grantRequest = $this->params->grant(permissions: $permissions);
 		$grant        = fn (): array => $this->services->sharing->grantWithTerms(object: $object, request: $grantRequest);
 		return $this->endpoint->answerCreated(operation: $grant, context: 'createShare');
 	}//end createShareOn()
@@ -288,6 +339,11 @@ class ObjectSharingController extends Controller {
 			return $object;
 		}
 
+		$refusal = $this->ceiling->refusal(object: $object, permissions: $this->params->permissions());
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
 		$link = fn (): array => $this->linkTo(object: $object);
 		return $this->endpoint->answerCreated(operation: $link, context: 'createLink');
 	}//end createLinkOn()
@@ -303,6 +359,11 @@ class ObjectSharingController extends Controller {
 		$object = $this->resolved(ref: $ref);
 		if ($object instanceof JSONResponse) {
 			return $object;
+		}
+
+		$refusal = $this->ceiling->refusal(object: $object, permissions: $this->params->permissions());
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		$invite = fn (): array => $this->invitationTo(object: $object);
@@ -337,44 +398,11 @@ class ObjectSharingController extends Controller {
 	 *
 	 * @return ObjectEntity|JSONResponse The object, or the response to return.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	private function resolved(ObjectRef $ref): ObjectEntity|JSONResponse {
 		return $this->endpoint->resolve(ref: $ref);
 	}//end resolved()
-
-	/**
-	 * The requested permission bitmask, defaulting to READ.
-	 *
-	 * Defaulting to read is the safe direction: a grant or link that silently
-	 * carried write because the caller omitted a field would be the wrong surprise.
-	 *
-	 * @return integer The bitmask.
-	 */
-	private function requestedPermissions(): int {
-		$requested = $this->request->getParam('permissions');
-		if (is_numeric($requested) === true) {
-			return (int)$requested;
-		}
-
-		return 1;
-	}//end requestedPermissions()
-
-	/**
-	 * A request parameter, or null when it is absent or blank.
-	 *
-	 * @param string $name The parameter name.
-	 *
-	 * @return string|null The value.
-	 */
-	private function optionalParam(string $name): ?string {
-		$value = $this->request->getParam($name);
-		if (is_string($value) === false || trim($value) === '') {
-			return null;
-		}
-
-		return $value;
-	}//end optionalParam()
 
 	/**
 	 * Revoke one grant.
@@ -402,13 +430,20 @@ class ObjectSharingController extends Controller {
 	 * @return array The stored authorization block.
 	 */
 	private function storeScope(ObjectEntity $object, string $scope): array {
-		$table = new RegisterSchema(
+		return $this->services->sharing->setScope(table: $this->currentTable(), change: new ScopeChange(object: $object, scope: $scope));
+	}//end storeScope()
+
+	/**
+	 * The register and schema the resolved object lives in.
+	 *
+	 * @return RegisterSchema The table.
+	 */
+	private function currentTable(): RegisterSchema {
+		return new RegisterSchema(
 			register: $this->services->catalog->registers()->find($this->services->objectService->getRegister()),
 			schema: $this->services->catalog->schemas()->find($this->services->objectService->getSchema())
 		);
-
-		return $this->services->sharing->setScope(table: $table, change: new ScopeChange(object: $object, scope: $scope));
-	}//end storeScope()
+	}//end currentTable()
 
 	/**
 	 * Create the link the request describes.
@@ -418,7 +453,7 @@ class ObjectSharingController extends Controller {
 	 * @return array The created link.
 	 */
 	private function linkTo(ObjectEntity $object): array {
-		return $this->services->sharing->createLink(object: $object, invitation: $this->invitation(recipient: null));
+		return $this->services->sharing->createLink(object: $object, invitation: $this->params->invitation(recipient: null));
 	}//end linkTo()
 
 	/**
@@ -431,19 +466,7 @@ class ObjectSharingController extends Controller {
 	private function invitationTo(ObjectEntity $object): array {
 		$email = (string)($this->request->getParam('email') ?? '');
 
-		return $this->services->sharing->inviteByEmail(object: $object, invitation: $this->invitation(recipient: $email));
+		return $this->services->sharing->inviteByEmail(object: $object, invitation: $this->params->invitation(recipient: $email));
 	}//end invitationTo()
 
-	/**
-	 * The link or invitation the request describes: its permissions (READ unless asked otherwise), password and expiry.
-	 *
-	 * @param string|null $recipient The address to invite, or null for a link.
-	 *
-	 * @return LinkInvitation The invitation.
-	 */
-	private function invitation(?string $recipient): LinkInvitation {
-		$protection = new LinkProtection(password: $this->optionalParam(name: 'password'), expiration: $this->optionalParam(name: 'expiration'));
-
-		return new LinkInvitation(recipient: $recipient, permissions: $this->requestedPermissions(), protection: $protection);
-	}//end invitation()
 }//end class

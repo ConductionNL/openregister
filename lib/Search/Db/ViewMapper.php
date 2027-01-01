@@ -23,24 +23,20 @@
 
 namespace OCA\OpenRegister\Search\Db;
 
+use OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions;
 use DateTime;
 use OCA\OpenRegister\Event\ViewCreatedEvent;
 use OCA\OpenRegister\Event\ViewDeletedEvent;
 use OCA\OpenRegister\Event\ViewUpdatedEvent;
-use OCA\OpenRegister\Service\Rbac\ViewerReach;
+use OCA\OpenRegister\Kernel\Contracts\Core\MapperTenancyInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach;
 use OCA\OpenRegister\Service\Rbac\RbacChecks;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\EventDispatcher\IEventDispatcher;
-use OCP\IAppConfig;
 use OCP\IDBConnection;
-use OCP\IGroupManager;
-use OCP\IUserSession;
 use Symfony\Component\Uid\Uuid;
-use OCA\OpenRegister\Db\MultiTenancyTrait;
-use OCA\OpenRegister\Db\Organisation;
-use OCA\OpenRegister\Db\OrganisationMapperInterface;
 
 /**
  * ViewMapper handles database operations for View entities
@@ -72,44 +68,12 @@ use OCA\OpenRegister\Db\OrganisationMapperInterface;
  * @SuppressWarnings(PHPMD.UnusedFormalParameter)
  */
 class ViewMapper extends QBMapper implements ViewMapperInterface {
-	use MultiTenancyTrait;
-
 	/**
-	 * Organisation mapper for multi-tenancy (from trait)
+	 * The organisation filter, organisation checks and RBAC check, bound to this table (Core's port).
 	 *
-	 * Used to get active organisation UUID and apply organisation filters.
-	 *
-	 * @var OrganisationMapperInterface Organisation mapper instance
+	 * @var MapperTenancyInterface
 	 */
-	protected OrganisationMapperInterface $organisationMapper;
-
-	/**
-	 * App configuration for multitenancy settings (from trait)
-	 *
-	 * Used by MultiTenancyTrait to check multitenancy configuration and
-	 * resolve the default organisation UUID when no session org is set.
-	 *
-	 * @var IAppConfig App configuration instance
-	 */
-	protected IAppConfig $appConfig;
-
-	/**
-	 * User session for current user
-	 *
-	 * Used to determine current user context for RBAC filtering.
-	 *
-	 * @var IUserSession User session instance
-	 */
-	private readonly IUserSession $userSession;
-
-	/**
-	 * Group manager for RBAC
-	 *
-	 * Used to check user group memberships for access control.
-	 *
-	 * @var IGroupManager Group manager instance
-	 */
-	private readonly IGroupManager $groupManager;
+	private readonly MapperTenancyInterface $tenancy;
 
 	/**
 	 * Event dispatcher for dispatching view events
@@ -127,7 +91,7 @@ class ViewMapper extends QBMapper implements ViewMapperInterface {
 	 * Calls parent constructor to set up base mapper functionality.
 	 *
 	 * @param IDBConnection $db Database connection
-	 * @param ViewMapperAccess $access The organisation mapper, app config, user session and group manager for multi-tenancy and RBAC
+	 * @param ViewMapperAccess $access The tenancy port and the app config it reads for multi-tenancy and RBAC
 	 * @param IEventDispatcher $eventDispatcher Event dispatcher for view lifecycle events
 	 *
 	 * @return void
@@ -140,11 +104,8 @@ class ViewMapper extends QBMapper implements ViewMapperInterface {
 		// Call parent constructor to initialize base mapper with table name and entity class.
 		parent::__construct(db: $db, tableName: 'openregister_views', entityClass: View::class);
 
-		// Store dependencies for use in mapper methods.
-		$this->organisationMapper = $access->tenancy->organisationMapper;
-		$this->appConfig = $access->appConfig;
-		$this->userSession = $access->tenancy->userSession;
-		$this->groupManager = $access->tenancy->groupManager;
+		// The app config decides whether multitenancy applies and which organisation is the default; no logger, as before.
+		$this->tenancy = $access->tenancy->forTable(tableName: 'openregister_views', appConfig: $access->appConfig);
 		$this->eventDispatcher = $eventDispatcher;
 	}//end __construct()
 
@@ -163,14 +124,20 @@ class ViewMapper extends QBMapper implements ViewMapperInterface {
 	 *
 	 * @psalm-return array<int, View>
 	 *
-	 * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-the-alert-sweep-is-bounded
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-alert-sweep-is-bounded
 	 */
+	#[\Override]
 	public function findWithAlerts(int $limit): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($this->getTableName())
 			->where($qb->expr()->isNotNull('alert'))
-			->orderBy('alert_evaluated_at', 'ASC')
+			// Never-evaluated first on every database: PostgreSQL sorts NULL
+			// LAST in an ascending order, so without this a new alert waits
+			// behind every evaluated one and, with more than $limit of those,
+			// is never evaluated at all.
+			->orderBy($qb->createFunction('CASE WHEN alert_evaluated_at IS NULL THEN 0 ELSE 1 END'), 'ASC')
+			->addOrderBy('alert_evaluated_at', 'ASC')
 			->setMaxResults($limit);
 
 		return $this->findEntities(query: $qb);
@@ -205,11 +172,12 @@ class ViewMapper extends QBMapper implements ViewMapperInterface {
 	 *
 	 * @spec openspec/specs/mariadb-ci-matrix/spec.md#requirement-a-text-identifier-is-never-bound-as-an-integer
 	 */
+	#[\Override]
 	public function find($id, bool $_rbac = true, bool $_multitenancy = true): View {
 		// Step 1: Verify RBAC permission to read views.
 		// Throws exception if user doesn't have required permissions.
 		if ($_rbac === true) {
-			$this->verifyRbacPermission(action: 'read', entityType: 'view');
+			$this->tenancy->verifyRbacPermission(action: 'read', entityType: 'view');
 		}
 
 		// Steps 2 and 3: SELECT the view by its ID or UUID.
@@ -217,7 +185,12 @@ class ViewMapper extends QBMapper implements ViewMapperInterface {
 
 		// Step 4: Apply organisation filter for multi-tenancy.
 		// All users including admins must have active organisation.
-		$this->applyOrganisationFilter(qb: $qb, multiTenancyEnabled: $_multitenancy);
+		$this->tenancy->applyOrganisationScope(
+			qb: $qb,
+			options: new OrganisationFilterOptions(
+				multiTenancyEnabled: $_multitenancy
+			)
+		);
 
 		$entity = $this->findEntity(query: $qb);
 
@@ -266,14 +239,15 @@ class ViewMapper extends QBMapper implements ViewMapperInterface {
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Search\Db\View>
 	 */
+	#[\Override]
 	public function findAll(?string $owner = null): array {
 		// Verify RBAC permission to read.
-		$this->verifyRbacPermission(action: 'read', entityType: 'view');
+		$this->tenancy->verifyRbacPermission(action: 'read', entityType: 'view');
 
 		$qb = $this->selectViewsOf(owner: $owner);
 
 		// Apply organisation filter (all users including admins must have active org).
-		$this->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationScope(qb: $qb);
 
 		$entities = $this->findEntities(query: $qb);
 
@@ -338,11 +312,12 @@ class ViewMapper extends QBMapper implements ViewMapperInterface {
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function findAllFor(ViewerReach $reach): array {
-		$this->verifyRbacPermission(action: 'read', entityType: 'view');
+		$this->tenancy->verifyRbacPermission(action: 'read', entityType: 'view');
 
 		$qb = $this->selectViewsReachableBy(reach: $reach);
-		$this->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationScope(qb: $qb);
 
 		return $this->grantedViews(views: $this->findEntities(query: $qb), reach: $reach);
 	}//end findAllFor()
@@ -403,16 +378,17 @@ class ViewMapper extends QBMapper implements ViewMapperInterface {
 	/**
 	 * Create a new view from an Entity
 	 *
-	 * @param Entity $entity The view entity to create
+	 * @param View $entity The view entity to create
 	 *
 	 * @return View The created view
 	 * @throws \Exception If user doesn't have create permission
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v4 is standard Symfony UID pattern
 	 */
+	#[\Override]
 	public function insert(Entity $entity): View {
 		// Verify RBAC permission to create.
-		$this->verifyRbacPermission(action: 'create', entityType: 'view');
+		$this->tenancy->verifyRbacPermission(action: 'create', entityType: 'view');
 
 		// Generate UUID if not present.
 		if (empty($entity->getUuid()) === true) {
@@ -424,7 +400,7 @@ class ViewMapper extends QBMapper implements ViewMapperInterface {
 		$entity->setUpdated(new DateTime());
 
 		// Auto-set organisation from active session.
-		$this->setOrganisationOnCreate(entity: $entity);
+		$this->tenancy->setOrganisationOnCreate(entity: $entity);
 
 		$entity = parent::insert(entity: $entity);
 
@@ -437,17 +413,18 @@ class ViewMapper extends QBMapper implements ViewMapperInterface {
 	/**
 	 * Update an existing view
 	 *
-	 * @param Entity $entity The view entity to update
+	 * @param View $entity The view entity to update
 	 *
 	 * @return View The updated view
 	 * @throws \Exception If user doesn't have update permission or access to this organisation
 	 */
+	#[\Override]
 	public function update(Entity $entity): View {
 		// Verify RBAC permission to update.
-		$this->verifyRbacPermission(action: 'update', entityType: 'view');
+		$this->tenancy->verifyRbacPermission(action: 'update', entityType: 'view');
 
 		// Verify user has access to this organisation.
-		$this->verifyOrganisationAccess(entity: $entity);
+		$this->tenancy->verifyOrganisationAccess(entity: $entity);
 
 		// Get old state before update.
 		$oldEntity = $this->find(id: $entity->getId());
@@ -466,19 +443,20 @@ class ViewMapper extends QBMapper implements ViewMapperInterface {
 	/**
 	 * Delete a view
 	 *
-	 * @param Entity $entity The view entity to delete
+	 * @param View $entity The view entity to delete
 	 *
 	 * @return View The deleted view
 	 * @throws \Exception If user doesn't have delete permission or access to this organisation
 	 *
 	 * @psalm-suppress PossiblyUnusedReturnValue
 	 */
+	#[\Override]
 	public function delete(Entity $entity): View {
 		// Verify RBAC permission to delete.
-		$this->verifyRbacPermission(action: 'delete', entityType: 'view');
+		$this->tenancy->verifyRbacPermission(action: 'delete', entityType: 'view');
 
 		// Verify user has access to this organisation.
-		$this->verifyOrganisationAccess(entity: $entity);
+		$this->tenancy->verifyOrganisationAccess(entity: $entity);
 
 		$entity = parent::delete(entity: $entity);
 

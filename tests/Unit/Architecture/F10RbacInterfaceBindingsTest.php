@@ -32,7 +32,7 @@ use OCA\OpenRegister\Service\Rbac\ExternalGrantGuard;
 use OCA\OpenRegister\Service\Rbac\ExternalGrantGuardInterface;
 use OCA\OpenRegister\Service\Rbac\MetadataConditionFindings;
 use OCA\OpenRegister\Service\Rbac\MetadataConditionFindingsInterface;
-use OCA\OpenRegister\Service\Rbac\ExplicitRevealTrailMaskerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExplicitRevealTrailMaskerInterface;
 use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights;
 use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRightsInterface;
 use OCA\OpenRegister\Service\Rbac\RbacChecks;
@@ -41,14 +41,13 @@ use OCA\OpenRegister\Service\Rbac\UnknownRuleKeyFindingsInterface;
 use OCA\OpenRegister\Service\Rbac\ViewShareResolver;
 use OCA\OpenRegister\Service\Rbac\ViewShareResolverInterface;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class F10RbacInterfaceBindingsTest extends TestCase {
 
 	/**
@@ -114,7 +113,7 @@ final class F10RbacInterfaceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFactoryBuildsWhatTheCallersBuilt(): void {
-		$db    = $this->createMock(originalClassName: IDBConnection::class);
+		$db    = $this->createMock(IDBConnection::class);
 		$built = [
 			MetadataConditionFindings::class => static fn (): object => RbacChecks::metadataConditions(db: $db),
 			UnknownRuleKeyFindings::class => static fn (): object => RbacChecks::unknownRuleKeys(db: $db),
@@ -123,13 +122,13 @@ final class F10RbacInterfaceBindingsTest extends TestCase {
 		];
 		foreach ($built as $class => $build) {
 			$first = $build();
-			$this->assertSame(expected: $class, actual: get_class($first));
-			$this->assertInstanceOf(expected: self::BUILT[$class], actual: $first);
-			$this->assertNotSame(expected: $first, actual: $build());
+			$this->assertSame($class, get_class($first));
+			$this->assertInstanceOf(self::BUILT[$class], $first);
+			$this->assertNotSame($first, $build());
 		}
 
-		$this->assertSame(expected: get_class(RbacChecks::metadataConditions()), actual: MetadataConditionFindings::class);
-		$this->assertSame(expected: get_class(RbacChecks::unknownRuleKeys()), actual: UnknownRuleKeyFindings::class);
+		$this->assertSame(get_class(RbacChecks::metadataConditions()), MetadataConditionFindings::class);
+		$this->assertSame(get_class(RbacChecks::unknownRuleKeys()), UnknownRuleKeyFindings::class);
 	}//end testTheFactoryBuildsWhatTheCallersBuilt()
 
 	/**
@@ -142,9 +141,9 @@ final class F10RbacInterfaceBindingsTest extends TestCase {
 	#[DataProvider('classes')]
 	public function testTheClassImplementsItsInterface(string $class): void {
 		[$contract, $registrar] = self::CLASSES[$class];
-		$this->assertTrue(condition: interface_exists($contract), message: $contract . ' exists');
-		$this->assertContains(needle: $contract, haystack: class_implements($class), message: $class . ' implements ' . $contract);
-		$this->assertSame(expected: explode('\\', $class)[2], actual: explode('\\', $registrar)[2], message: 'Bound in its own component');
+		$this->assertTrue(interface_exists($contract), $contract . ' exists');
+		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
+		$this->assertSame(explode('\\', $class)[2], explode('\\', $registrar)[2], 'Bound in its own component');
 	}//end testTheClassImplementsItsInterface()
 
 	/**
@@ -157,9 +156,9 @@ final class F10RbacInterfaceBindingsTest extends TestCase {
 	#[DataProvider('classes')]
 	public function testTheInterfaceIsBound(string $class): void {
 		[$contract, $registrar] = self::CLASSES[$class];
-		$bindings = constant($registrar . '::BINDINGS');
-		$this->assertArrayHasKey(key: $contract, array: $bindings);
-		$this->assertSame(expected: $class, actual: $bindings[$contract]);
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
+		$this->assertArrayHasKey($contract, $bindings);
+		$this->assertSame($class, $bindings[$contract]);
 	}//end testTheInterfaceIsBound()
 
 	/**
@@ -178,7 +177,7 @@ final class F10RbacInterfaceBindingsTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: [], actual: $naming, message: 'Type against ' . (self::CLASSES[$class][0] ?? self::BUILT[$class]) . ' instead.');
+		$this->assertSame([], $naming, 'Type against ' . (self::CLASSES[$class][0] ?? self::BUILT[$class]) . ' instead.');
 	}//end testNoOutsideFileNamesTheClass()
 
 	/**

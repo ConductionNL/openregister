@@ -37,6 +37,14 @@ use OCP\Migration\SimpleMigrationStep;
  * @package OCA\OpenRegister\Migration
  */
 class Version1Date20251107140000 extends SimpleMigrationStep {
+
+	/**
+	 * The nullable JSON columns added to configurations when missing, in order.
+	 *
+	 * @var list<string>
+	 */
+	private const JSON_COLUMNS = ['views', 'agents', 'sources', 'applications'];
+
 	/**
 	 * Change the database schema
 	 *
@@ -46,6 +54,7 @@ class Version1Date20251107140000 extends SimpleMigrationStep {
 	 *
 	 * @return null|ISchemaWrapper The schema wrapper
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
@@ -53,61 +62,18 @@ class Version1Date20251107140000 extends SimpleMigrationStep {
 
 		$schema = $schemaClosure();
 
-		// Check if the configurations table exists.
-		if ($schema->hasTable('openregister_configurations') === true) {
-			$table = $schema->getTable('openregister_configurations');
-
-			// Add views column if it doesn't exist.
-			if ($table->hasColumn('views') === false) {
-				$table->addColumn(
-					'views',
-					Types::JSON,
-					[
-						'notnull' => false,
-						'default' => null,
-					]
-				);
-			}
-
-			// Add agents column if it doesn't exist.
-			if ($table->hasColumn('agents') === false) {
-				$table->addColumn(
-					'agents',
-					Types::JSON,
-					[
-						'notnull' => false,
-						'default' => null,
-					]
-				);
-			}
-
-			// Add sources column if it doesn't exist.
-			if ($table->hasColumn('sources') === false) {
-				$table->addColumn(
-					'sources',
-					Types::JSON,
-					[
-						'notnull' => false,
-						'default' => null,
-					]
-				);
-			}
-
-			// Add applications column if it doesn't exist.
-			if ($table->hasColumn('applications') === false) {
-				$table->addColumn(
-					'applications',
-					Types::JSON,
-					[
-						'notnull' => false,
-						'default' => null,
-					]
-				);
-			}
-
+		if ($schema->hasTable('openregister_configurations') === false) {
 			return $schema;
-		}//end if
+		}
+
+		$table = $schema->getTable('openregister_configurations');
+		foreach (self::JSON_COLUMNS as $column) {
+			if ($table->hasColumn($column) === false) {
+				$table->addColumn($column, Types::JSON, ['notnull' => false, 'default' => null]);
+			}
+		}
 
 		return $schema;
 	}//end changeSchema()
+
 }//end class

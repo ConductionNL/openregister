@@ -21,13 +21,14 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\OpenRegister\Service\Oas\OasRequestValidator;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionCatalogue;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionDefinitions;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationEntries;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionGate;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionInputs;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionList;
+use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -63,10 +64,10 @@ class ObjectActionListGoldenTest extends TestCase {
 	 * @return ObjectActionList The list.
 	 */
 	private function list(): ObjectActionList {
-		$permissions = $this->createMock(PermissionHandlerInterface::class);
-		$permissions->method('hasPermission')->willReturnCallback(
+		$permissions = $this->createMock(ObjectAccessInterface::class);
+		$permissions->method('hasPermission')->willReturnCallback(PermissionAskArgs::spread(
 			fn ($schema, string $action): bool => ($this->rights[$action] ?? true)
-		);
+		));
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('anna');
 		$session = $this->createMock(IUserSession::class);

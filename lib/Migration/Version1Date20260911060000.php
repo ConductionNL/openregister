@@ -54,6 +54,17 @@ final class Version1Date20260911060000 extends TargetedMigrationStep {
 	private const COLUMN = 'retained_at';
 
 	/**
+	 * The options of the column this migration adds.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const COLUMN_OPTIONS = [
+		'notnull' => false,
+		'comment' => 'When the organisation entered the retained state: access ended, data kept. '
+			. 'The start of its retention period. TenantPurgeJob never reads it.',
+	];
+
+	/**
 	 * Add the column when it is absent.
 	 *
 	 * @param IOutput $output Migration output.
@@ -62,8 +73,8 @@ final class Version1Date20260911060000 extends TargetedMigrationStep {
 	 *
 	 * @return ISchemaWrapper The changed schema.
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ISchemaWrapper {
-		/* @var ISchemaWrapper $schema The schema wrapper. */
 		$schema = $schemaClosure();
 
 		if ($schema->hasTable(self::TABLE) === false) {
@@ -77,15 +88,7 @@ final class Version1Date20260911060000 extends TargetedMigrationStep {
 			return $schema;
 		}
 
-		$table->addColumn(
-			self::COLUMN,
-			Types::DATETIME,
-			[
-				'notnull' => false,
-				'comment' => 'When the organisation entered the retained state: access ended, data kept. '
-					. 'The start of its retention period. TenantPurgeJob never reads it.',
-			]
-		);
+		$table->addColumn(self::COLUMN, Types::DATETIME, self::COLUMN_OPTIONS);
 
 		$output->info(message: 'openregister_organisations: added ' . self::COLUMN);
 

@@ -37,7 +37,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+ * @spec openspec/specs/settings-management/spec.md
  */
 
 declare(strict_types=1);
@@ -45,15 +45,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\ConfigurationDeployment;
 
 use OCA\OpenRegister\Db\ConfigurationDraftSet;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use Throwable;
 
 /**
  * Seed the working defaults into a draft set an administrator reviews.
- *
- * @SuppressWarnings(PHPMD.StaticAccess) ConfigurationLayer is a closed
- * vocabulary of compile-time constants. A settings default is always an
- * instance key.
  */
 class ConfigurationSeedService {
 
@@ -83,18 +79,37 @@ class ConfigurationSeedService {
 	];
 
 	/**
+	 * An outcome for a key that was drafted.
+	 */
+	private const SEEDED = SeedEntryStager::SEEDED;
+
+	/**
+	 * An outcome for a key that was left alone.
+	 */
+	private const SKIPPED = SeedEntryStager::SKIPPED;
+
+	/**
+	 * Turns seed entries into addresses, checks them against the live values and drafts them.
+	 *
+	 * @var SeedEntryStager
+	 */
+	private readonly SeedEntryStager $entries;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ConfigurationDraftsInterface $drafts   The draft half of the lifecycle.
 	 * @param ConfigurationValueStore      $store    The live values.
-	 * @param SettingsServiceInterface     $settings The settings facade, read for its defaults.
+	 * @param AppSettingsInterface         $settings The settings facade, read for its defaults.
+	 * @param SeedActionProviderRegistry|null $providers The leaf apps' seed providers; none without it.
 	 */
 	public function __construct(
 		private readonly ConfigurationDraftsInterface $drafts,
-		private readonly ConfigurationValueStore $store,
-		private readonly SettingsServiceInterface $settings
+		ConfigurationValueStore $store,
+		private readonly AppSettingsInterface $settings,
+		private readonly ?SeedActionProviderRegistry $providers=null
 	) {
-
+		$this->entries = new SeedEntryStager(drafts: $drafts, store: $store);
 	}//end __construct()
 
 	/**
@@ -106,7 +121,7 @@ class ConfigurationSeedService {
 	 *
 	 * @throws DeploymentRefusedException When the set cannot be opened.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	public function seed(?string $name = null): array {
 		$set = $this->drafts->openSet(
@@ -114,41 +129,101 @@ class ConfigurationSeedService {
 			description: 'the defaults this instance would run with, staged for review'
 		);
 
-		$seeded = [];
-		$skipped = [];
+		$outcomes = [];
+		foreach (array_keys(self::DEFAULT_SOURCES) as $configKey) {
+			$outcomes[] = $this->stageDefault(set: $set, configKey: $configKey);
+		}
 
-		foreach (self::DEFAULT_SOURCES as $configKey => $source) {
-			$live = $this->store->read(
-				layer: ConfigurationLayer::INSTANCE,
-				layerRef: null,
-				configKey: $configKey
-			);
-
-			if ($live->present === true) {
-				$skipped[] = ['key' => $configKey, 'reason' => 'this instance already sets it'];
-				continue;
-			}
-
-			$value = $this->defaultFor(getter: $source[0], section: $source[1]);
-			if ($value === null) {
-				$skipped[] = ['key' => $configKey, 'reason' => 'the settings screen answers no default for it'];
-				continue;
-			}
-
-			$this->drafts->draftValue(
-				target: new ConfigurationDraftTarget(
-					setUuid: (string)$set->getUuid(),
-					address: new ConfigurationAddress(layer: ConfigurationLayer::INSTANCE, layerRef: null, configKey: $configKey)
-				),
-				value: $value
-			);
-
-			$seeded[] = ['key' => $configKey, 'value' => $value];
-		}//end foreach
-
-		return $this->answer(set: $set, seeded: $seeded, skipped: $skipped);
+		return $this->answerOf(set: $set, outcomes: $outcomes);
 
 	}//end seed()
+
+	/**
+	 * Stage one domain's working default, unless the instance sets it or no default answers.
+	 *
+	 * @param ConfigurationDraftSet $set       The set being filled.
+	 * @param string                $configKey The domain's key, one of DEFAULT_SOURCES.
+	 *
+	 * @return array{0: string, 1: array<string, mixed>} Whether it was seeded or skipped, and its row.
+	 */
+	private function stageDefault(ConfigurationDraftSet $set, string $configKey): array {
+		$target = $this->entries->instanceTarget(set: $set, configKey: $configKey);
+		if ($this->entries->isSet(address: $target->address) === true) {
+			return self::skipped(key: $configKey, reason: 'this instance already sets it');
+		}
+
+		[$getter, $section] = self::DEFAULT_SOURCES[$configKey];
+		$value = $this->defaultFor(getter: $getter, section: $section);
+		if ($value === null) {
+			return self::skipped(key: $configKey, reason: 'the settings screen answers no default for it');
+		}
+
+		$this->drafts->draftValue(target: $target, value: $value);
+
+		return [self::SEEDED, ['key' => $configKey, 'value' => $value]];
+	}//end stageDefault()
+
+	/**
+	 * Stage a leaf app's seed as a draft set: the values its repair seeder
+	 * would write, each value the instance already sets skipped and named.
+	 *
+	 * @param string      $providerId The provider (normally the app id).
+	 * @param string|null $name       The set's name; a dated one when null.
+	 *
+	 * @return array{set: array<string, mixed>, seeded: list<array<string, mixed>>, skipped: list<array<string, mixed>>, message: string}
+	 *
+	 * @throws DeploymentRefusedException 404 when no installed app offers that provider.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#task-5.1
+	 */
+	public function seedFrom(string $providerId, ?string $name=null): array {
+		$provider = $this->providerOf(providerId: $providerId);
+		$set      = $this->drafts->openSet(
+			name: ($name ?? sprintf('%s seeded on %s', $provider->getLabel(), date('Y-m-d'))),
+			description: sprintf('what %s would write at install, staged for review', $provider->getLabel())
+		);
+
+		$outcomes = [];
+		foreach ($provider->seedEntries() as $entry) {
+			$outcomes[] = $this->entries->stage(set: $set, entry: $entry);
+		}
+
+		return $this->answerOf(set: $set, outcomes: $outcomes);
+	}//end seedFrom()
+
+	/**
+	 * The installed provider with this id.
+	 *
+	 * @param string $providerId The provider (normally the app id).
+	 *
+	 * @return SeedActionProviderInterface The provider.
+	 *
+	 * @throws DeploymentRefusedException 404 when no installed app offers it.
+	 */
+	private function providerOf(string $providerId): SeedActionProviderInterface {
+		$provider = $this->providers?->get(id: $providerId);
+		if ($provider === null) {
+			throw new DeploymentRefusedException(
+				reason: DeploymentRefusedException::REASON_UNKNOWN,
+				message: sprintf('No installed app offers the seed "%s".', $providerId),
+				statusCode: 404
+			);
+		}
+
+		return $provider;
+	}//end providerOf()
+
+	/**
+	 * A skipped outcome.
+	 *
+	 * @param string $key    The key that was left alone.
+	 * @param string $reason Why.
+	 *
+	 * @return array{0: string, 1: array<string, mixed>} The outcome.
+	 */
+	private static function skipped(string $key, string $reason): array {
+		return [self::SKIPPED, ['key' => $key, 'reason' => $reason]];
+	}//end skipped()
 
 	/**
 	 * The working default for one domain, read from the settings facade.
@@ -162,9 +237,9 @@ class ConfigurationSeedService {
 	 *
 	 * @return array<string, mixed>|null The default, or null when there is none.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
-	private function defaultFor(string $getter, ?string $section): ?array {
+	private function defaultFor(string $getter, string|null $section): array|null {
 		try {
 			$answer = $this->settings->{$getter}();
 		} catch (Throwable $exception) {
@@ -184,36 +259,49 @@ class ConfigurationSeedService {
 	}//end defaultFor()
 
 	/**
-	 * What the seed did, in the shape the screen and the API both read.
+	 * What the seed did, in the shape the screen and the API both read: the set,
+	 * then seeded and skipped each in the order they came, and the message.
 	 *
-	 * @param ConfigurationDraftSet            $set     The set that was opened.
-	 * @param array<int, array<string, mixed>> $seeded  What was drafted.
-	 * @param array<int, array<string, mixed>> $skipped What was left alone.
+	 * @param ConfigurationDraftSet                            $set      The set that was opened.
+	 * @param list<array{0: string, 1: array<string, mixed>}> $outcomes What happened to each key.
 	 *
 	 * @return array<string, mixed> The answer.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
-	private function answer(ConfigurationDraftSet $set, array $seeded, array $skipped): array {
-		$message = sprintf(
-			'%d default%s staged as drafts. Review the set and deploy it to make them live.',
-			count($seeded),
-			match (count($seeded)) {
-				1 => '',
-				default => 's',
-			}
-		);
-
-		if ($seeded === []) {
-			$message = 'this instance already sets every default, so nothing was staged';
+	private function answerOf(ConfigurationDraftSet $set, array $outcomes): array {
+		$rows = [self::SEEDED => [], self::SKIPPED => []];
+		foreach ($outcomes as [$kind, $row]) {
+			$rows[$kind][] = $row;
 		}
 
 		return [
 			'set' => $set->jsonSerialize(),
-			'seeded' => $seeded,
-			'skipped' => $skipped,
-			'message' => $message,
+			'seeded' => $rows[self::SEEDED],
+			'skipped' => $rows[self::SKIPPED],
+			'message' => self::messageFor(seeded: count($rows[self::SEEDED])),
 		];
+	}//end answerOf()
 
-	}//end answer()
+	/**
+	 * What to tell the administrator about how many defaults were staged.
+	 *
+	 * @param int $seeded How many were staged.
+	 *
+	 * @return string The message.
+	 */
+	private static function messageFor(int $seeded): string {
+		if ($seeded === 0) {
+			return 'this instance already sets every default, so nothing was staged';
+		}
+
+		return sprintf(
+			'%d default%s staged as drafts. Review the set and deploy it to make them live.',
+			$seeded,
+			match ($seeded) {
+				1 => '',
+				default => 's',
+			}
+		);
+	}//end messageFor()
 }//end class

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Oversight;
 
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
-use OCA\OpenRegister\Service\Flow\FlowRunContext;
+use OCA\OpenRegister\Service\Flow\FlowRunContextInterface;
 use OCA\OpenRegister\Service\Flow\IFlowOversightCheck;
 use Throwable;
 
@@ -34,7 +34,7 @@ use Throwable;
  * organisation cannot be established is refused while a halt matches its
  * node type: running it unattributed could be exactly the work that was halted.
  *
- * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 class OrganisationHaltCheck implements IFlowOversightCheck, OrganisationHaltCheckInterface {
 
@@ -55,8 +55,9 @@ class OrganisationHaltCheck implements IFlowOversightCheck, OrganisationHaltChec
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister.organisation-halt';
 	}//end getId()
@@ -68,8 +69,9 @@ class OrganisationHaltCheck implements IFlowOversightCheck, OrganisationHaltChec
 	 *
 	 * @return string|null The reason, or null to proceed.
 	 *
-	 * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function veto(array $context): ?string {
 		$matching = $this->halts->haltsMatching(nodeType: (string) ($context['nodeType'] ?? ''));
 		if ($matching === []) {
@@ -127,7 +129,7 @@ class OrganisationHaltCheck implements IFlowOversightCheck, OrganisationHaltChec
 	 * @return string|null The organisation uuid.
 	 */
 	private function runOrganisation(array $context): ?string {
-		$runUuid = trim((string) ($context[FlowRunContext::CONTEXT_RUN] ?? ($context['runUuid'] ?? '')));
+		$runUuid = trim((string) ($context[FlowRunContextInterface::CONTEXT_RUN] ?? ($context['runUuid'] ?? '')));
 		if ($runUuid === '') {
 			return null;
 		}

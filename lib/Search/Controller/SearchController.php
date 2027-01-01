@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/zoeken-filteren/spec.md#requirement-dutch-language-search-support-i18n
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-dutch-language-search-must-match-case-insensitively-on-the-database-backend
  */
 
 namespace OCA\OpenRegister\Search\Controller;
@@ -88,7 +88,7 @@ class SearchController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200, array{results: array<int, array{id: mixed|null, name: 'Unknown'|mixed,
 	 *                                type: 'object', url: mixed|null, source: 'openregister'}>, total: 0|int,
-	 *                                facets: array<never, never>}, array<never, never>>
+	 *                                facets: array<never, never>}, array{}>
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
@@ -244,7 +244,7 @@ class SearchController extends Controller {
 	 *
 	 * @return string The processed search query ready for the database search
 	 *
-	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-dutch-language-search-support-i18n
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-dutch-language-search-must-match-case-insensitively-on-the-database-backend
 	 */
 	private function processSearchQuery(string $query): string {
 		$searchTerms = $this->searchTerms(query: $query);

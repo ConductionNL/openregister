@@ -23,6 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Configuration;
 
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
+use OCA\OpenRegister\Kernel\Contracts\SchemaConfigurationCheckInterface;
 
 /**
  * Compares an incoming schema with the stored one, ignoring order.
@@ -43,12 +45,25 @@ final class ImportedSchemaComparison
 	private const COMPARED_CONFIGURATION_KEYS = ['partyKinds', 'linkRoles', 'orphanCleanup'];
 
 	/**
+	 * Constructor.
+	 *
+	 * @param SchemaConfigurationCheckInterface|null $configurationCheck What a schema write stores a configuration as;
+	 *                                                                   without it the declared values are compared.
+	 */
+	public function __construct(
+		private readonly ?SchemaConfigurationCheckInterface $configurationCheck = null,
+	) {
+	}//end __construct()
+
+	/**
 	 * Whether an incoming schema says anything different from the stored one.
 	 *
 	 * @param array<string, mixed> $data The incoming schema definition.
 	 * @param Schema $existing The schema already stored.
 	 *
 	 * @return bool True when the properties, the required list, the authorization or the annotations differ.
+	 *
+	 * @spec openspec/specs/schema-catalogue-metadata/spec.md#requirement-catalogue-metadata-travels-with-the-register
 	 */
 	public function differs(array $data, Schema $existing): bool
 	{
@@ -64,8 +79,35 @@ final class ImportedSchemaComparison
 			}
 		}
 
-		return $this->annotationsDiffer(data: $data, existing: $existing);
+		return $this->catalogueDiffers(data: $data, existing: $existing)
+			|| $this->annotationsDiffer(data: $data, existing: $existing);
 	}//end differs()
+
+	/**
+	 * Whether the incoming classification or catalogue block differs from the stored one.
+	 *
+	 * Compared only when the file carries the key: a file written before these
+	 * fields existed says nothing about them, and must not count as a change
+	 * on every import.
+	 *
+	 * @param array<string, mixed> $data     The incoming schema definition.
+	 * @param Schema               $existing The schema already stored.
+	 *
+	 * @return bool True when a carried field differs.
+	 *
+	 * @spec openspec/specs/schema-catalogue-metadata/spec.md#requirement-catalogue-metadata-travels-with-the-register
+	 */
+	private function catalogueDiffers(array $data, Schema $existing): bool
+	{
+		$stored = ['classification' => $existing->getClassification(), 'catalogue' => $existing->getCatalogue()];
+		foreach ($stored as $key => $storedValue) {
+			if (array_key_exists($key, $data) === true && $this->normalised(value: $data[$key]) !== $this->normalised(value: $storedValue)) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end catalogueDiffers()
 
 	/**
 	 * Whether the incoming schema declares an `x-openregister-*` annotation
@@ -92,7 +134,7 @@ final class ImportedSchemaComparison
 	 *
 	 * TWO DELIBERATE NARROWINGS, both to avoid re-importing on every load:
 	 *
-	 *  1. Only keys in `Schema::ANNOTATION_VOCABULARY` are compared. An
+	 *  1. Only keys in `AnnotationVocabulary::keys()` are compared. An
 	 *     unknown key (openbuild really does declare
 	 *     `x-openregister-lifecycle-exception`) is dropped on every save, so
 	 *     comparing it would differ forever.
@@ -116,7 +158,7 @@ final class ImportedSchemaComparison
 	{
 		$stored = ($existing->getConfiguration() ?? []);
 
-		foreach ($this->declaredKeys(data: $data) as $key => $value) {
+		foreach ($this->asStored(declared: $this->declaredKeys(data: $data)) as $key => $value) {
 			if ($this->normalised(value: $value) !== $this->normalised(value: ($stored[$key] ?? null))) {
 				return true;
 			}
@@ -124,6 +166,39 @@ final class ImportedSchemaComparison
 
 		return false;
 	}//end annotationsDiffer()
+
+	/**
+	 * The declared keys in the form a schema stores them.
+	 *
+	 * A schema write normalises some keys (a `partyKinds` shorthand list becomes
+	 * key/label entries), so the incoming value is run through the same Core
+	 * check before it is compared; a key the check refuses or drops is compared
+	 * as declared.
+	 *
+	 * @param array<string,mixed> $declared The compared keys an incoming schema declares.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function asStored(array $declared): array
+	{
+		if ($declared === []) {
+			return [];
+		}
+
+		try {
+			$normalised = ($this->configurationCheck?->checked(configuration: $declared, properties: null) ?? []);
+		} catch (\Throwable) {
+			return $declared;
+		}
+
+		foreach (array_keys($declared) as $key) {
+			if (array_key_exists($key, $normalised) === true) {
+				$declared[$key] = $normalised[$key];
+			}
+		}
+
+		return $declared;
+	}//end asStored()
 
 	/**
 	 * The compared keys an incoming schema declares.
@@ -172,7 +247,7 @@ final class ImportedSchemaComparison
 		}
 
 		return str_starts_with($key, 'x-openregister-') === true
-			&& in_array($key, Schema::ANNOTATION_VOCABULARY, true) === true;
+			&& in_array($key, AnnotationVocabulary::keys(), true) === true;
 	}//end isComparedKey()
 
 	/**
@@ -194,7 +269,7 @@ final class ImportedSchemaComparison
 		}
 
 		if (is_array($value) === false) {
-			return json_encode($value);
+			return json_encode($value, JSON_THROW_ON_ERROR);
 		}
 
 		if (array_keys($value) === range(0, (count($value) - 1))) {

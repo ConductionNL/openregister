@@ -40,7 +40,7 @@ class ApiTokenSettingsControllerTest extends TestCase {
 			$this->settingsService,
 			$this->clientService,
 			$this->logger,
-			$this->createMock(originalClassName: \OCA\OpenRegister\Service\Connection\ConnectionReporter::class)
+			$this->createMock(\OCA\OpenRegister\Service\Connection\ConnectionReporter::class)
 		);
 	}
 

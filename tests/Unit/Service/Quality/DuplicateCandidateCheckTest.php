@@ -24,7 +24,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Quality;
+namespace OCA\OpenRegister\Tests\Unit\Service\Quality;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -91,11 +91,10 @@ class DuplicateCandidateCheckTest extends TestCase {
 		$this->dismissals = $this->createMock(DismissedPairStore::class);
 		$this->dismissals->method('activeFor')->willReturn([]);
 		$this->service = new DuplicateDetectionService(
-			$this->objectService,
+			new \OCA\OpenRegister\Search\Service\Quality\DedupRunSources(objects: $this->objectService, schemaLookup: \OCA\OpenRegister\Service\RegisterScopedSchemaResolvers::over(registerMapper: $this->registerMapper, schemaMapper: $this->schemaMapper), dismissals: $this->dismissals),
 			new \OCA\OpenRegister\Search\Service\Quality\DedupScoringSources(new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)), new SimilarityCalculator()),
-			$this->dismissals,
-			$this->createMock(LoggerInterface::class),
-			$this->createMock(\OCA\OpenRegister\Search\Service\Quality\TextGroupFinder::class)
+			new \OCA\OpenRegister\Search\Service\Quality\DedupTextSources(groups: $this->createMock(\OCA\OpenRegister\Search\Service\Quality\TextGroupFinder::class)),
+			$this->createMock(LoggerInterface::class)
 		);
 	}//end setUp()
 

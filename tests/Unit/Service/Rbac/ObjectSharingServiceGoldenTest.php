@@ -32,7 +32,7 @@ use OCA\OpenRegister\Service\Rbac\LinkInvitation;
 use OCA\OpenRegister\Service\Rbac\GrantTerms;
 use OCA\OpenRegister\Service\Rbac\GrantRequest;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\File\FolderManagementHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderLookupInterface;
 use OCA\OpenRegister\Service\Rbac\GrantChangeAuditor;
 use OCA\OpenRegister\Service\Rbac\GrantManageGuard;
 use OCA\OpenRegister\Service\Rbac\InheritedGrantLister;
@@ -48,37 +48,26 @@ use OCP\IUserSession;
 use OCP\Share\IAttributes;
 use OCP\Share\IManager;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\ObjectSharingService
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Rbac\GrantCaller
- * @uses \OCA\OpenRegister\Service\Rbac\GrantManageGuard
- * @uses \OCA\OpenRegister\Service\Rbac\GrantRequest
- * @uses \OCA\OpenRegister\Service\Rbac\GrantTerms
- * @uses \OCA\OpenRegister\Service\Rbac\GrantedPrincipal
- * @uses \OCA\OpenRegister\Service\Rbac\LinkInvitation
- * @uses \OCA\OpenRegister\Service\Rbac\LinkProtection
- * @uses \OCA\OpenRegister\Service\Rbac\ObjectGrantRecords
- * @uses \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
- * @uses \OCA\OpenRegister\Service\Rbac\ObjectShareSurface
- * @uses \OCA\OpenRegister\Service\Rbac\ObjectSharingContext
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Service\Rbac\GrantCaller
- * @uses   \OCA\OpenRegister\Service\Rbac\GrantManageGuard
- * @uses   \OCA\OpenRegister\Service\Rbac\GrantRequest
- * @uses   \OCA\OpenRegister\Service\Rbac\GrantTerms
- * @uses   \OCA\OpenRegister\Service\Rbac\GrantedPrincipal
- * @uses   \OCA\OpenRegister\Service\Rbac\LinkInvitation
- * @uses   \OCA\OpenRegister\Service\Rbac\LinkProtection
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectGrantRecords
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectShareSurface
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectSharingContext
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ObjectSharingService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantManageGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantedPrincipal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\LinkInvitation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\LinkProtection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectGrantRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectScopeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectShareSurface::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectShareGrantParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectSharingContext::class)]
 final class ObjectSharingServiceGoldenTest extends TestCase {
 
 	/**
@@ -205,7 +194,7 @@ final class ObjectSharingServiceGoldenTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('getUserGroupIds')->willReturn($spec[1] ?? []);
-		$folders = $this->createMock(FolderManagementHandler::class);
+		$folders = $this->createMock(ObjectFolderLookupInterface::class);
 		$folders->method('getObjectFolder')->willReturn($hasFolder === true ? $this->createMock(Folder::class) : null);
 
 		$shares = $this->createMock(IManager::class);

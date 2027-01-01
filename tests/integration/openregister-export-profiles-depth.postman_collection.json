@@ -1,0 +1,2348 @@
+{
+	"info": {
+		"name": "openregister-export-profiles-depth",
+		"description": "Depth for the 7 /api/export-profiles routes: contract, validation messages per rule, owner-only access (another user gets a 403 EXPORT_REFUSED), 404s, anonymous refusals, csv and json run output with its headers. Seeds its own register, schema and objects.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "00 setup",
+			"item": [
+				{
+					"name": "create non-admin user",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/ocs/v2.php/cloud/users?format=json",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"userid\": \"{{mp_user}}\", \"password\": \"{{mp_pass}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"created or already there\", function(){ pm.expect([200,102]).to.include(pm.response.json().ocs.meta.statuscode); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "create a register",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/registers",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\":\"EP depth {{ep_ts}}\",\"slug\":\"ep-depth-{{ep_ts}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.collectionVariables.set(\"ep_ts\", String(Date.now()));"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 201\", function(){ pm.response.to.have.status(201); });",
+									"pm.collectionVariables.set(\"ep_reg\", pm.response.json().id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "create a schema",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/schemas",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\":\"EP depth schema {{ep_ts}}\",\"slug\":\"ep-depth-schema-{{ep_ts}}\",\"properties\":{\"name\":{\"type\":\"string\"},\"age\":{\"type\":\"integer\"}}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 201\", function(){ pm.response.to.have.status(201); });",
+									"pm.collectionVariables.set(\"ep_sch\", pm.response.json().id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "attach the schema to the register",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/registers/{{ep_reg}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\":\"EP depth {{ep_ts}}\",\"slug\":\"ep-depth-{{ep_ts}}\",\"schemas\":[{{ep_sch}}]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "seed object one",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{ep_reg}}/{{ep_sch}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"Alice\", \"age\": 30}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 201\", function(){ pm.response.to.have.status(201); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "seed object two",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{ep_reg}}/{{ep_sch}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"Bob\", \"age\": 41}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 201\", function(){ pm.response.to.have.status(201); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "01 contract and list",
+			"item": [
+				{
+					"name": "contract lists value modes, formats and headers",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/export-profiles/contract",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"var j = pm.response.json();",
+									"pm.test(\"contract\", function(){ pm.expect(j.csvMetadataPrefix).to.eql(\"#openregister-export \"); pm.expect(j.valueModes).to.eql([\"stored\",\"rendered\"]); pm.expect(j.formats).to.eql([\"csv\",\"json\"]); pm.expect(j.headers).to.eql({valueMode:\"X-OpenRegister-Export-Value-Mode\",rowCount:\"X-OpenRegister-Export-Row-Count\",profile:\"X-OpenRegister-Export-Profile\"}); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "contract as non-admin is allowed",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/export-profiles/contract",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"formats\", function(){ pm.expect(pm.response.json().formats).to.include(\"csv\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "contract anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/export-profiles/contract",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "list starts without our profile",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/export-profiles",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"var j = pm.response.json();",
+									"pm.test(\"shape\", function(){ pm.expect(j.results).to.be.an(\"array\"); pm.expect(j.total).to.eql(j.results.length); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "list anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/export-profiles",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "02 create",
+			"item": [
+				{
+					"name": "create without a name is a 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/export-profiles",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 400\", function(){ pm.response.to.have.status(400); });",
+									"var j = pm.response.json();",
+									"pm.test(\"error body\", function(){ pm.expect(j.status).to.eql(400); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"An export profile needs a name.\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "create without fields is a 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/export-profiles",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\":\"x\",\"registerId\":{{ep_reg}}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 400\", function(){ pm.response.to.have.status(400); });",
+									"var j = pm.response.json();",
+									"pm.test(\"error body\", function(){ pm.expect(j.status).to.eql(400); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"An export profile needs a fields.\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "create with an empty field list is a 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/export-profiles",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\":\"x\",\"registerId\":{{ep_reg}},\"fields\":[]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 400\", function(){ pm.response.to.have.status(400); });",
+									"var j = pm.response.json();",
+									"pm.test(\"error body\", function(){ pm.expect(j.status).to.eql(400); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"An export profile needs at least one field.\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "create with a blank field name is a 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/export-profiles",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\":\"x\",\"registerId\":{{ep_reg}},\"fields\":[\"\"]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 400\", function(){ pm.response.to.have.status(400); });",
+									"var j = pm.response.json();",
+									"pm.test(\"error body\", function(){ pm.expect(j.status).to.eql(400); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"Every field in an export profile is a non-empty name.\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "create with an unknown value mode is a 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/export-profiles",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\":\"x\",\"registerId\":{{ep_reg}},\"fields\":[\"a\"],\"valueMode\":\"weird\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 400\", function(){ pm.response.to.have.status(400); });",
+									"var j = pm.response.json();",
+									"pm.test(\"error body\", function(){ pm.expect(j.status).to.eql(400); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"An export profile writes stored values or rendered ones, and names which.\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "create with an unknown format is a 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/export-profiles",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\":\"x\",\"registerId\":{{ep_reg}},\"fields\":[\"a\"],\"format\":\"xml\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 400\", function(){ pm.response.to.have.status(400); });",
+									"var j = pm.response.json();",
+									"pm.test(\"error body\", function(){ pm.expect(j.status).to.eql(400); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"An export profile writes csv or json.\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "create with a non-map filter is a 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/export-profiles",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\":\"x\",\"registerId\":{{ep_reg}},\"fields\":[\"a\"],\"filters\":\"x\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 400\", function(){ pm.response.to.have.status(400); });",
+									"var j = pm.response.json();",
+									"pm.test(\"error body\", function(){ pm.expect(j.status).to.eql(400); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"The filter of an export profile is a map.\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "create anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/export-profiles",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "create a profile",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/export-profiles",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\":\"Depth profile\",\"registerId\":{{ep_reg}},\"schemaId\":{{ep_sch}},\"fields\":[\"name\",\"age\"]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 201\", function(){ pm.response.to.have.status(201); });",
+									"var j = pm.response.json();",
+									"pm.collectionVariables.set(\"ep_id\", String(j.id));",
+									"pm.test(\"body shape and defaults\", function(){ pm.expect(j.name).to.eql(\"Depth profile\"); pm.expect(j.owner).to.eql(\"admin\"); pm.expect(j.fields).to.eql([\"name\",\"age\"]); pm.expect(j.valueMode).to.eql(\"stored\"); pm.expect(j.format).to.eql(\"csv\"); pm.expect(j.wholeSet).to.eql(false); pm.expect(j.uuid).to.be.a(\"string\").and.not.empty; });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "03 read and ownership",
+			"item": [
+				{
+					"name": "show returns the profile",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/export-profiles/{{ep_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"same profile\", function(){ var j = pm.response.json(); pm.expect(String(j.id)).to.eql(pm.collectionVariables.get(\"ep_id\")); pm.expect(j.registerId).to.eql(Number(pm.collectionVariables.get(\"ep_reg\"))); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "list holds the profile for its owner",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/export-profiles",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"listed\", function(){ var m = pm.response.json().results.filter(function(x){ return String(x.id) === pm.collectionVariables.get(\"ep_id\"); }); pm.expect(m).to.have.lengthOf(1); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "list hides it from another user",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/export-profiles",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"not listed\", function(){ var m = pm.response.json().results.filter(function(x){ return String(x.id) === pm.collectionVariables.get(\"ep_id\"); }); pm.expect(m).to.have.lengthOf(0); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "show by another user is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/export-profiles/{{ep_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 403\", function(){ pm.response.to.have.status(403); });",
+									"var j = pm.response.json();",
+									"pm.test(\"error body\", function(){ pm.expect(j.status).to.eql(403); });",
+									"pm.test(\"message\", function(){ pm.expect(j.message).to.eql(\"This export profile belongs to another user.\"); });",
+									"pm.test(\"refusal rule\", function(){ pm.expect(j.error).to.eql(\"EXPORT_REFUSED\"); pm.expect(j.rule).to.eql(\"profile-not-yours\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "update by another user is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/export-profiles/{{ep_id}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"hijack\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 403\", function(){ pm.response.to.have.status(403); });",
+									"var j = pm.response.json();",
+									"pm.test(\"error body\", function(){ pm.expect(j.status).to.eql(403); });",
+									"pm.test(\"message\", function(){ pm.expect(j.message).to.eql(\"This export profile belongs to another user.\"); });",
+									"pm.test(\"refusal rule\", function(){ pm.expect(j.error).to.eql(\"EXPORT_REFUSED\"); pm.expect(j.rule).to.eql(\"profile-not-yours\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete by another user is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/export-profiles/{{ep_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 403\", function(){ pm.response.to.have.status(403); });",
+									"var j = pm.response.json();",
+									"pm.test(\"error body\", function(){ pm.expect(j.status).to.eql(403); });",
+									"pm.test(\"message\", function(){ pm.expect(j.message).to.eql(\"This export profile belongs to another user.\"); });",
+									"pm.test(\"refusal rule\", function(){ pm.expect(j.error).to.eql(\"EXPORT_REFUSED\"); pm.expect(j.rule).to.eql(\"profile-not-yours\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "run by another user is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/export-profiles/{{ep_id}}/run",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 403\", function(){ pm.response.to.have.status(403); });",
+									"var j = pm.response.json();",
+									"pm.test(\"error body\", function(){ pm.expect(j.status).to.eql(403); });",
+									"pm.test(\"message\", function(){ pm.expect(j.message).to.eql(\"This export profile belongs to another user.\"); });",
+									"pm.test(\"refusal rule\", function(){ pm.expect(j.error).to.eql(\"EXPORT_REFUSED\"); pm.expect(j.rule).to.eql(\"profile-not-yours\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "show anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/export-profiles/{{ep_id}}",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "show an unknown id is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/export-profiles/999999999",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"error body\", function(){ pm.expect(j.status).to.eql(404); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"Export profile not found\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "show with a non-numeric id does not route",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/export-profiles/abc",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"404 not routed\", function(){ pm.response.to.have.status(404); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "04 run",
+			"item": [
+				{
+					"name": "run writes a csv with a metadata line and the rows",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/export-profiles/{{ep_id}}/run",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"download headers\", function(){ pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"text/csv\"); pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.include(\"depth-profile_\").and.include(\".csv\"); pm.expect(pm.response.headers.get(\"X-OpenRegister-Export-Value-Mode\")).to.eql(\"stored\"); pm.expect(pm.response.headers.get(\"X-OpenRegister-Export-Row-Count\")).to.eql(\"2\"); });",
+									"pm.test(\"profile header is the profile uuid\", function(){ pm.expect(pm.response.headers.get(\"X-OpenRegister-Export-Profile\")).to.match(/^[0-9a-f-]{36}$/); });",
+									"var t = pm.response.text();",
+									"pm.test(\"csv body\", function(){ pm.expect(t).to.include(\"#openregister-export profile=Depth profile\").and.include(\"valueMode=stored\"); pm.expect(t).to.include('\"name\",\"age\"').and.include('\"Alice\",\"30\"').and.include('\"Bob\",\"41\"'); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "run anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/export-profiles/{{ep_id}}/run",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "run an unknown id is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/export-profiles/999999999/run",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"error body\", function(){ pm.expect(j.status).to.eql(404); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"Export profile not found\"); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "05 update",
+			"item": [
+				{
+					"name": "update to json changes the name and the format",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/export-profiles/{{ep_id}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"Depth profile 2\", \"format\": \"json\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"revised, rest kept\", function(){ var j = pm.response.json(); pm.expect(j.name).to.eql(\"Depth profile 2\"); pm.expect(j.format).to.eql(\"json\"); pm.expect(j.fields).to.eql([\"name\",\"age\"]); pm.expect(j.owner).to.eql(\"admin\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "update with an empty field list is a 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/export-profiles/{{ep_id}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"fields\": []}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 400\", function(){ pm.response.to.have.status(400); });",
+									"var j = pm.response.json();",
+									"pm.test(\"error body\", function(){ pm.expect(j.status).to.eql(400); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"An export profile needs at least one field.\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "update with an unknown format is a 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/export-profiles/{{ep_id}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"format\": \"xml\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 400\", function(){ pm.response.to.have.status(400); });",
+									"var j = pm.response.json();",
+									"pm.test(\"error body\", function(){ pm.expect(j.status).to.eql(400); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"An export profile writes csv or json.\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "update an unknown id is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/export-profiles/999999999",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"x\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"error body\", function(){ pm.expect(j.status).to.eql(404); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"Export profile not found\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "update anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/export-profiles/{{ep_id}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"x\"}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a failed update left the profile intact",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/export-profiles/{{ep_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"still json with two fields\", function(){ var j = pm.response.json(); pm.expect(j.format).to.eql(\"json\"); pm.expect(j.fields).to.have.lengthOf(2); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "run after the update serves json",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/export-profiles/{{ep_id}}/run",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"json download\", function(){ pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.include(\"depth-profile-2_\").and.include(\".json\"); pm.expect(pm.response.headers.get(\"X-OpenRegister-Export-Row-Count\")).to.eql(\"2\"); });",
+									"pm.test(\"body parses\", function(){ pm.expect(function(){ JSON.parse(pm.response.text()); }).to.not.throw(); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "06 delete",
+			"item": [
+				{
+					"name": "delete anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/export-profiles/{{ep_id}}",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete removes the profile",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/export-profiles/{{ep_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"deleted\", function(){ pm.expect(pm.response.json()).to.eql({deleted:true}); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "show after delete is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/export-profiles/{{ep_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"error body\", function(){ pm.expect(j.status).to.eql(404); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"Export profile not found\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete again is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/export-profiles/{{ep_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"error body\", function(){ pm.expect(j.status).to.eql(404); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"Export profile not found\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "run after delete is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/export-profiles/{{ep_id}}/run",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"error body\", function(){ pm.expect(j.status).to.eql(404); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"Export profile not found\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete an unknown id is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/export-profiles/999999999",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"error body\", function(){ pm.expect(j.status).to.eql(404); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"Export profile not found\"); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "99 cleanup",
+			"item": [
+				{
+					"name": "remove the seeded register",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/registers/{{ep_reg}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"removed or already gone\", function(){ pm.expect(pm.response.code).to.be.oneOf([200,204,404,409,400]); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "admin_user",
+			"value": "admin"
+		},
+		{
+			"key": "admin_pass",
+			"value": "admin"
+		},
+		{
+			"key": "mp_user",
+			"value": "mpdepth"
+		},
+		{
+			"key": "mp_pass",
+			"value": "Mpdepth-Pass-2026!x"
+		},
+		{
+			"key": "ep_ts",
+			"value": ""
+		},
+		{
+			"key": "ep_reg",
+			"value": ""
+		},
+		{
+			"key": "ep_sch",
+			"value": ""
+		},
+		{
+			"key": "ep_id",
+			"value": ""
+		}
+	]
+}

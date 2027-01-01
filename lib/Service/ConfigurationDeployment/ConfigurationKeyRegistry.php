@@ -32,7 +32,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 
 declare(strict_types=1);
@@ -85,54 +85,6 @@ class ConfigurationKeyRegistry implements ConfigurationKeyRegistryInterface {
 	public const TYPE_ANY = 'any';
 
 	/**
-	 * The instance-layer keys the settings surface writes today, with the
-	 * shape each one is stored in. Spelled exactly as the app config key, so
-	 * a deployment writes where every existing reader already looks.
-	 *
-	 * @var array<string, string>
-	 */
-	private const DECLARED = [
-		'rbac' => self::TYPE_OBJECT,
-		'multitenancy' => self::TYPE_OBJECT,
-		'retention' => self::TYPE_OBJECT,
-		'archival' => self::TYPE_OBJECT,
-		'organisation' => self::TYPE_OBJECT,
-		'llm' => self::TYPE_OBJECT,
-		'fileManagement' => self::TYPE_OBJECT,
-		'objectManagement' => self::TYPE_OBJECT,
-		'flow_run_retention_days' => self::TYPE_STRING,
-		'flow_audit_enabled' => self::TYPE_BOOLEAN,
-		'flow_kill_switch' => self::TYPE_BOOLEAN,
-		'party_query_cap' => self::TYPE_INTEGER,
-	];
-
-	/**
-	 * Keys that may never travel inside a deployment, and why.
-	 *
-	 * @var array<string, string>
-	 */
-	private const RESERVED = [
-		'configuration_four_eyes' => 'the approval requirement governs deployments and cannot be changed by one',
-		'configuration_drafting' => 'the drafting switch governs deployments and cannot be changed by one',
-		'configuration_draft_set' => 'a set that could move where drafts land could redirect its own review',
-	];
-
-	/**
-	 * Prefixes whose keys are accepted at any layer with no type constraint.
-	 *
-	 * @var array<int, string>
-	 */
-	private const OPEN_PREFIXES = [
-		'register.',
-		'schema.',
-		'integration.',
-		'notification.',
-		'lifecycle.',
-		'permission.',
-		'bundle.',
-	];
-
-	/**
 	 * Why an address may not hold a drafted value, when it may not.
 	 *
 	 * @param string $layer     The layer.
@@ -140,15 +92,15 @@ class ConfigurationKeyRegistry implements ConfigurationKeyRegistryInterface {
 	 *
 	 * @return string|null The reason, or null when the address is fine.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function refusalFor(string $layer, string $configKey): ?string {
 		if (ConfigurationLayer::isKnown($layer) === false) {
 			return sprintf('unknown layer "%s"', $layer);
 		}
 
-		if (isset(self::RESERVED[$configKey]) === true) {
-			return sprintf('"%s" is reserved: %s', $configKey, self::RESERVED[$configKey]);
+		if (isset(self::keys(table: 'reserved')[$configKey]) === true) {
+			return sprintf('"%s" is reserved: %s', $configKey, self::keys(table: 'reserved')[$configKey]);
 		}
 
 		if ($this->isOpenKey(configKey: $configKey) === true) {
@@ -168,7 +120,7 @@ class ConfigurationKeyRegistry implements ConfigurationKeyRegistryInterface {
 	 * @return string|null The refusal, or null when the address may be set.
 	 */
 	private function declaredKeyRefusal(string $layer, string $configKey): ?string {
-		if (isset(self::DECLARED[$configKey]) === false) {
+		if (isset(self::keys(table: 'declared')[$configKey]) === false) {
 			return sprintf(
 				'"%s" is not a declared configuration key and matches no open prefix',
 				$configKey
@@ -207,10 +159,10 @@ class ConfigurationKeyRegistry implements ConfigurationKeyRegistryInterface {
 	 *
 	 * @return string One of the TYPE_* constants.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function typeOf(string $configKey): string {
-		return (self::DECLARED[$configKey] ?? self::TYPE_ANY);
+		return (self::keys(table: 'declared')[$configKey] ?? self::TYPE_ANY);
 
 	}//end typeOf()
 
@@ -222,7 +174,7 @@ class ConfigurationKeyRegistry implements ConfigurationKeyRegistryInterface {
 	 *
 	 * @return string|null The reason, or null when the value fits.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function valueRefusalFor(string $configKey, mixed $value): ?string {
 		$type = $this->typeOf(configKey: $configKey);
@@ -273,13 +225,14 @@ class ConfigurationKeyRegistry implements ConfigurationKeyRegistryInterface {
 	 *                              prefixes, and the keys no deployment may
 	 *                              carry, each with the reason.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function vocabulary(): array {
 		return [
-			'instanceKeys' => self::DECLARED,
-			'openPrefixes' => self::OPEN_PREFIXES,
-			'reserved' => self::RESERVED,
+			'instanceKeys' => self::keys(table: 'declared'),
+			'openPrefixes' => self::keys(table: 'openPrefixes'),
+			'reserved' => self::keys(table: 'reserved'),
 			'layers' => ConfigurationLayer::ORDER,
 		];
 
@@ -292,10 +245,10 @@ class ConfigurationKeyRegistry implements ConfigurationKeyRegistryInterface {
 	 *
 	 * @return boolean True when a prefix claims it.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private function isOpenKey(string $configKey): bool {
-		foreach (self::OPEN_PREFIXES as $prefix) {
+		foreach (self::keys(table: 'openPrefixes') as $prefix) {
 			if (str_starts_with($configKey, $prefix) === true) {
 				return true;
 			}
@@ -304,4 +257,27 @@ class ConfigurationKeyRegistry implements ConfigurationKeyRegistryInterface {
 		return false;
 
 	}//end isOpenKey()
+	/**
+	 * One of the key tables, read once per process from configuration-keys.json
+	 * beside this class.
+	 *
+	 * - `declared`: the instance-layer keys the settings surface writes today,
+	 *   with the shape each one is stored in (a TYPE_* value). Spelled exactly
+	 *   as the app config key, so a deployment writes where every existing
+	 *   reader already looks.
+	 * - `reserved`: keys that may never travel inside a deployment, and why.
+	 * - `openPrefixes`: prefixes whose keys are accepted at any layer with no
+	 *   type constraint.
+	 *
+	 * @param string $table The table's key in the JSON file
+	 *
+	 * @return array<int|string, string> The table
+	 */
+	private static function keys(string $table): array {
+		static $tables = null;
+		$tables ??= json_decode((string) file_get_contents(__DIR__ . '/configuration-keys.json'), true, 3, JSON_THROW_ON_ERROR);
+
+		return $tables[$table];
+	}//end keys()
+
 }//end class

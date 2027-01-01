@@ -1,16 +1,23 @@
-/**
+/*!
  * The settings store's warning getter, the loadSettings re-entry guard and
  * the confirmation dialog toggles.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { createPinia, setActivePinia } from 'pinia'
 import { useSettingsStore } from './settings.js'
 
 jest.mock('@nextcloud/axios', () => ({
 	__esModule: true,
-	default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), patch: jest.fn(), delete: jest.fn() },
+	default: {
+		get: jest.fn(),
+		post: jest.fn(),
+		put: jest.fn(),
+		patch: jest.fn(),
+		delete: jest.fn(),
+	},
 }))
 jest.mock('@nextcloud/dialogs', () => ({
 	__esModule: true,

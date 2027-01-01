@@ -25,39 +25,41 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
 use OCP\AppFramework\Db\Entity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\Application
- * @covers \OCA\OpenRegister\Db\AuditTrail
- * @covers \OCA\OpenRegister\Db\BulkJob
- * @covers \OCA\OpenRegister\Db\BulkJobMember
- * @covers \OCA\OpenRegister\Db\Configuration
- * @covers \OCA\OpenRegister\Db\ConfigurationDeployment
- * @covers \OCA\OpenRegister\Db\ConfigurationDraft
- * @covers \OCA\OpenRegister\Db\ConfigurationDraftSet
- * @covers \OCA\OpenRegister\Db\ConfigurationValue
- * @covers \OCA\OpenRegister\Db\Endpoint
- * @covers \OCA\OpenRegister\Db\EndpointLog
- * @covers \OCA\OpenRegister\Db\ErasurePreview
- * @covers \OCA\OpenRegister\Db\FederatedShare
- * @covers \OCA\OpenRegister\Db\Mapping
- * @covers \OCA\OpenRegister\Db\ObjectEntity
- * @covers \OCA\OpenRegister\Db\ObjectRelation
- * @covers \OCA\OpenRegister\Db\Register
- * @covers \OCA\OpenRegister\Db\Schema
- * @covers \OCA\OpenRegister\Db\SchemaChangelog
- * @covers \OCA\OpenRegister\Db\SchemaRun
- * @covers \OCA\OpenRegister\Db\SchemaRunEntry
- * @covers \OCA\OpenRegister\Db\SearchTrail
- * @covers \OCA\OpenRegister\Db\Source
- * @covers \OCA\OpenRegister\Db\SubjectExport
- * @covers \OCA\OpenRegister\Db\SyncRecord
- * @covers \OCA\OpenRegister\Db\JsonFieldsTrait
- * @covers \OCA\OpenRegister\Db\HydrateEmptyJsonAsNullTrait
- * @covers \OCA\OpenRegister\Db\HydrateBySettersTrait
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- */
+#[CoversClass(\OCA\OpenRegister\Db\Application::class)]
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[CoversClass(\OCA\OpenRegister\Db\BulkJob::class)]
+#[CoversClass(\OCA\OpenRegister\Db\BulkJobMember::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Configuration::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ConfigurationDeployment::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ConfigurationDraft::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ConfigurationDraftSet::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ConfigurationValue::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Endpoint::class)]
+#[CoversClass(\OCA\OpenRegister\Db\EndpointLog::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ErasurePreview::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FederatedShare::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Mapping::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ObjectRelation::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Register::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Schema::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SchemaChangelog::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SchemaRun::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SchemaRunEntry::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SearchTrail::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Source::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SubjectExport::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SyncRecord::class)]
+#[CoversTrait(\OCA\OpenRegister\Db\JsonFieldsTrait::class)]
+#[CoversTrait(\OCA\OpenRegister\Db\HydrateEmptyJsonAsNullTrait::class)]
+#[CoversTrait(\OCA\OpenRegister\Db\HydrateBySettersTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 class EntityHydrationGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/entity-hydration-golden.json';

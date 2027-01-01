@@ -19,7 +19,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\MagicMapper;
 
 use Doctrine\DBAL\Platforms\AbstractPlatform;
-use OCA\OpenRegister\Support\FilterParams;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
 
@@ -87,7 +86,7 @@ final class FacetColumnFilter {
 			return;
 		}
 
-		$this->equals(value: FilterParams::comparableValue(value: $value, propertyType: $propertyType));
+		$this->equals(value: (new ComparableFilterValue())->of(value: $value, propertyType: $propertyType));
 	}//end matchesProperty()
 
 	/**
@@ -132,7 +131,7 @@ final class FacetColumnFilter {
 		);
 		if ($platform instanceof \Doctrine\DBAL\Platforms\PostgreSQLPlatform === true) {
 			$condition = $queryBuilder->createFunction(
-				"LOWER($column) ILIKE LOWER(" . $queryBuilder->createNamedParameter($pattern) . ')'
+				"LOWER($column) ILIKE LOWER(" . (string) $queryBuilder->createNamedParameter($pattern) . ')'
 			);
 		}
 

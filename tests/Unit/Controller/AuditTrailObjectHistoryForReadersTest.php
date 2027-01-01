@@ -18,10 +18,9 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\BackgroundJob\AuditExportSource;
-use OCA\OpenRegister\Service\Rbac\CallerContext;
 use OCA\OpenRegister\Tests\Support\AuditTrailListing;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\AuditTrailControllerFactory;
 use OCA\OpenRegister\Controller\AuditTrailController;
@@ -35,6 +34,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Audit\AuditTrailPageService;
 use OCA\OpenRegister\Service\Audit\HistoryEntryRedactor;
 use OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders;
+use OCA\OpenRegister\Service\Audit\ObjectHistoryPurpose;
 use OCA\OpenRegister\Service\Audit\ObjectHistoryServices;
 use OCA\OpenRegister\Service\Audit\PurposeGuard;
 use OCA\OpenRegister\Service\Audit\PurposeRefusedException;
@@ -144,11 +144,10 @@ class AuditTrailObjectHistoryForReadersTest extends TestCase {
 				$this->readAccess,
 				new ObjectHistoryServices(
 					$this->auditTrailMapper,
-					new HistoryEntryRedactor($properties),
-					$this->registerMapper
+					new HistoryEntryRedactor($properties, new \OCA\OpenRegister\Service\Rbac\ExplicitReveal()),
+					new ObjectHistoryPurpose($this->registerMapper, $this->purposeGuard)
 				),
-				$this->purposeGuard,
-				new ReadEventVisibility($appConfig, new CallerContext($this->userSession, $this->groupManager))
+				new ReadEventVisibility($appConfig, $this->userSession, $this->groupManager)
 			)
 		);
 	}
@@ -192,6 +191,9 @@ class AuditTrailObjectHistoryForReadersTest extends TestCase {
 		return $entry;
 	}
 
+	/**
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-history-of-one-object-is-readable-by-whoever-may-read-that-object
+	 */
 	public function testAReaderOfTheObjectGetsItsHistory(): void {
 		$this->readableObject();
 		$this->auditTrailMapper->expects($this->once())
@@ -216,6 +218,32 @@ class AuditTrailObjectHistoryForReadersTest extends TestCase {
 		}
 	}
 
+	/**
+	 * A reader of the object sees which run, node and step wrote an entry.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-object-attribution/spec.md#scenario-attribution-is-visible-only-to-readers-of-the-row
+	 */
+	public function testAReaderSeesTheRunNodeAndStepOfAnEntry(): void {
+		$this->readableObject();
+		$entry = $this->updateEntry();
+		$entry->setFlowRun('run-abc');
+		$entry->setFlowNode('node-1');
+		$entry->setFlowStep(7);
+		$this->auditTrailMapper->method('findTrail')->willReturnCallback(AuditTrailListing::positional(static fn (...$args): array => [$entry]));
+
+		$result = $this->controllerFor('behandelaar', false, ['behandelaars'])->objects('dossiq', 'zaak', self::OBJECT_UUID);
+
+		$this->assertSame(200, $result->getStatus());
+		$row = $result->getData()['results'][0];
+		$this->assertSame(['run-abc', 'node-1', 7], [$row['flowRun'], $row['flowNode'], $row['flowStep']]);
+	}//end testAReaderSeesTheRunNodeAndStepOfAnEntry()
+
+	/**
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-a-property-hidden-from-the-reader-is-absent-from-the-history
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-a-write-only-value-never-reaches-the-reader
+	 */
 	public function testPropertiesHiddenFromTheReaderAreFilteredFromEveryEntry(): void {
 		$this->readableObject();
 		$this->auditTrailMapper->method('findTrail')->willReturn([$this->updateEntry()]);
@@ -293,6 +321,10 @@ class AuditTrailObjectHistoryForReadersTest extends TestCase {
 		$this->assertSame([], $result->getData()['results']);
 	}
 
+	/**
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-a-caller-who-may-not-read-the-object-gets-404
+	 * @spec openspec/specs/flow-object-attribution/spec.md#scenario-attribution-is-visible-only-to-readers-of-the-row
+	 */
 	public function testAUserWhoMayNotReadTheObjectGets404AndNoEntryIsRead(): void {
 		$this->readAccess->method('readableOrAmbiguous')->willReturn(null);
 		$this->auditTrailMapper->expects($this->never())->method('findTrail');
@@ -343,6 +375,9 @@ class AuditTrailObjectHistoryForReadersTest extends TestCase {
 		return [$read, $this->updateEntry()];
 	}
 
+	/**
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-a-handler-outside-the-named-groups
+	 */
 	public function testAReaderOutsideTheNamedGroupsDoesNotSeeWhoReadTheObject(): void {
 		$this->readableObject();
 		$this->readEventGroups = '["dossiq-sensitive"]';
@@ -365,6 +400,9 @@ class AuditTrailObjectHistoryForReadersTest extends TestCase {
 		$this->assertFalse($data['readEventsVisible']);
 	}
 
+	/**
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-a-member-of-a-named-group
+	 */
 	public function testAMemberOfANamedGroupSeesWhoReadTheObject(): void {
 		$this->readableObject();
 		$this->readEventGroups = '["dossiq-sensitive"]';
@@ -376,6 +414,10 @@ class AuditTrailObjectHistoryForReadersTest extends TestCase {
 		$this->assertTrue($data['readEventsVisible']);
 	}
 
+	/**
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-history-of-one-object-is-readable-by-whoever-may-read-that-object
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-an-administrator
+	 */
 	public function testAnAdministratorReadsTheHistoryAsBefore(): void {
 		$entry = $this->updateEntry();
 		$this->logService->expects($this->once())->method('getLogs')->willReturn([$entry]);
@@ -409,7 +451,7 @@ class AuditTrailObjectHistoryForReadersTest extends TestCase {
 		$this->assertSame(401, $controller->objects('dossiq', 'zaak', self::OBJECT_UUID)->getStatus());
 	}
 
-	public function testOnlyThePerObjectHistoryIsOpenToANonAdminAtTheFrameworkLevel(): void {
+	public function testTheInstanceWideReadsAreGatedInTheBodyAndExportStaysAdminOnly(): void {
 		// Nextcloud's middleware blocks a non-admin before the body runs unless
 		// the method carries @NoAdminRequired. A unit call to objects() would
 		// pass without it, so the annotation is asserted directly.
@@ -421,8 +463,16 @@ class AuditTrailObjectHistoryForReadersTest extends TestCase {
 		};
 
 		$this->assertTrue($openToNonAdmins('objects'), 'objects() is blocked for non-admins by the middleware');
-		foreach (['index', 'show', 'statistics', 'export'] as $adminOnly) {
-			$this->assertFalse($openToNonAdmins($adminOnly), $adminOnly.'() is an instance-wide listing and must stay admin-only');
+		$this->assertFalse($openToNonAdmins('export'), 'export() dumps the whole trail and must stay admin-only at the framework level');
+
+		// The instance-wide reads reach the body so the auditor group (#2001)
+		// can read them; the body gate must then be the auditor-or-admin one.
+		$source = (string)file_get_contents((string)$reflection->getFileName());
+		foreach (['index', 'show', 'statistics'] as $auditorRead) {
+			$this->assertTrue($openToNonAdmins($auditorRead), $auditorRead.'() must reach its body gate');
+			$method = $reflection->getMethod($auditorRead);
+			$body = implode("\n", array_slice(explode("\n", $source), $method->getStartLine() - 1, $method->getEndLine() - $method->getStartLine() + 1));
+			$this->assertStringContainsString('$this->requireAuditorOrAdmin()', $body, $auditorRead.'() must refuse anyone but administrators and auditors');
 		}
 	}
 }

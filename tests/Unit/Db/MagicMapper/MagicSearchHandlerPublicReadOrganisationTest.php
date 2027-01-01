@@ -26,8 +26,10 @@
 
 declare(strict_types=1);
 
-namespace Unit\Db\MagicMapper;
+namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
+use OCA\OpenRegister\Tests\Unit\Support\AdminFollowsGroups;
+use OCA\OpenRegister\Db\MagicMapper\ReadPosture;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
@@ -62,6 +64,7 @@ use RuntimeException;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
+use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
 
 /**
  * Tests the organisation filter decision for schemas with a `public` read rule:
@@ -69,6 +72,8 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
  * signed-in caller only when the rule is marked `crossOrganisation: true`.
  */
 class MagicSearchHandlerPublicReadOrganisationTest extends TestCase {
+	use AdminFollowsGroups;
+
 
 	private const ALL_ROWS = ['no-org', 'other-org', 'own-org'];
 
@@ -101,24 +106,25 @@ class MagicSearchHandlerPublicReadOrganisationTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
-		$registerMapper = $this->createMock(originalClassName: RegisterMapper::class);
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->groupManager = $this->createMock(IGroupManager::class);
+		$this->adminFollowsGroups(groupManager: $this->groupManager);
+		$registerMapper = $this->createMock(RegisterMapper::class);
 		$registerMapper->method('getAllRegisterIdsWithSchema')->willReturn([]);
-		$userManager = $this->createMock(originalClassName: IUserManager::class);
-		$conditionMatcher = $this->createMock(originalClassName: ConditionMatcher::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$userManager = $this->createMock(IUserManager::class);
+		$conditionMatcher = $this->createMock(ConditionMatcher::class);
+		$logger = $this->createMock(LoggerInterface::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueBool')->willReturn(true);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 
 		$permissionHandler = \OCA\OpenRegister\Tests\Unit\Service\Object\Support\PermissionHandlerFactory::create(
 			$this->userSession,
 			$userManager,
 			$this->groupManager,
-			$this->createMock(originalClassName: SchemaMapper::class),
-			$this->createMock(originalClassName: MagicMapper::class),
+			$this->createMock(SchemaMapper::class),
+			$this->createMock(MagicMapper::class),
 			$conditionMatcher,
 			$appConfig,
 			$logger,
@@ -223,8 +229,8 @@ class MagicSearchHandlerPublicReadOrganisationTest extends TestCase {
 		$this->logIn(caller: $caller);
 
 		$this->assertSame(
-			expected: $expected,
-			actual: $this->visibleRows(schema: $this->schema(read: $read, inherit: $inherit))
+			$expected,
+			$this->visibleRows(schema: $this->schema(read: $read, inherit: $inherit))
 		);
 
 	}//end testListReturnsTheExpectedRows()
@@ -245,8 +251,8 @@ class MagicSearchHandlerPublicReadOrganisationTest extends TestCase {
 		$this->logIn(caller: $caller);
 
 		$this->assertSame(
-			expected: in_array('other-org', $expected, true),
-			actual: $this->searchHandler()->organisationBoundaryWaivedByRbac(
+			in_array('other-org', $expected, true),
+			$this->searchHandler()->getOrganisationBoundary()->organisationBoundaryWaivedByRbac(
 				schema: $this->schema(read: $read, inherit: $inherit)
 			)
 		);
@@ -266,8 +272,8 @@ class MagicSearchHandlerPublicReadOrganisationTest extends TestCase {
 		$organisation->expects($this->once())->method('applyOrganizationFilter');
 
 		$this->searchHandler(organisation: $organisation)->applyAccessControlToQuery(
-			qb: $this->queryBuilder(),
-			schema: $this->schema(read: ['public', 'authenticated'], inherit: false)
+			run: new TableFilterRun(qb: $this->queryBuilder(), query: [], table: new MagicReadTable(schema: $this->schema(read: ['public', 'authenticated'], inherit: false))),
+			posture: new ReadPosture(rbac: true, multitenancy: true, multitenancyExplicit: false)
 		);
 
 	}//end testSingleObjectReadKeepsTheOrganisationFilterWhenPublicIsNotInherited()
@@ -285,8 +291,8 @@ class MagicSearchHandlerPublicReadOrganisationTest extends TestCase {
 		$organisation->expects($this->never())->method('applyOrganizationFilter');
 
 		$this->searchHandler(organisation: $organisation)->applyAccessControlToQuery(
-			qb: $this->queryBuilder(),
-			schema: $this->schema(read: ['public', 'authenticated'], inherit: false)
+			run: new TableFilterRun(qb: $this->queryBuilder(), query: [], table: new MagicReadTable(schema: $this->schema(read: ['public', 'authenticated'], inherit: false))),
+			posture: new ReadPosture(rbac: true, multitenancy: true, multitenancyExplicit: false)
 		);
 
 	}//end testSingleObjectReadDropsTheOrganisationFilterForAnonymous()
@@ -304,8 +310,8 @@ class MagicSearchHandlerPublicReadOrganisationTest extends TestCase {
 		$organisation->expects($this->once())->method('applyOrganizationFilter');
 
 		$this->searchHandler(organisation: $organisation)->applyAccessControlToQuery(
-			qb: $this->queryBuilder(),
-			schema: $this->schema(read: ['public', 'authenticated'], inherit: true)
+			run: new TableFilterRun(qb: $this->queryBuilder(), query: [], table: new MagicReadTable(schema: $this->schema(read: ['public', 'authenticated'], inherit: true))),
+			posture: new ReadPosture(rbac: true, multitenancy: true, multitenancyExplicit: false)
 		);
 
 	}//end testSingleObjectReadKeepsTheOrganisationFilterWhenAnUnmarkedPublicIsInherited()
@@ -323,8 +329,8 @@ class MagicSearchHandlerPublicReadOrganisationTest extends TestCase {
 		$organisation->expects($this->never())->method('applyOrganizationFilter');
 
 		$this->searchHandler(organisation: $organisation)->applyAccessControlToQuery(
-			qb: $this->queryBuilder(),
-			schema: $this->schema(read: [['group' => 'public', 'crossOrganisation' => true], 'authenticated'], inherit: true)
+			run: new TableFilterRun(qb: $this->queryBuilder(), query: [], table: new MagicReadTable(schema: $this->schema(read: [['group' => 'public', 'crossOrganisation' => true], 'authenticated'], inherit: true))),
+			posture: new ReadPosture(rbac: true, multitenancy: true, multitenancyExplicit: false)
 		);
 
 	}//end testSingleObjectReadDropsTheOrganisationFilterWhenAMarkedPublicIsInherited()
@@ -360,8 +366,8 @@ class MagicSearchHandlerPublicReadOrganisationTest extends TestCase {
 		$this->logIn(caller: $caller);
 
 		$this->assertSame(
-			expected: $expected,
-			actual: $this->rbac->publicReadLiftsOrganisationFilter(
+			$expected,
+			$this->rbac->publicReadLiftsOrganisationFilter(
 				schema: $this->schema(read: ['public', 'authenticated'], inherit: $inherit)
 			)
 		);
@@ -382,7 +388,7 @@ class MagicSearchHandlerPublicReadOrganisationTest extends TestCase {
 			return;
 		}
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($caller . '-01');
 		$this->userSession->method('getUser')->willReturn($user);
 
@@ -401,8 +407,8 @@ class MagicSearchHandlerPublicReadOrganisationTest extends TestCase {
 	 * @return IQueryBuilder&MockObject
 	 */
 	private function queryBuilder(): IQueryBuilder&MockObject {
-		$qb = $this->createMock(originalClassName: IQueryBuilder::class);
-		$qb->method('expr')->willReturn($this->createMock(originalClassName: IExpressionBuilder::class));
+		$qb = $this->createMock(IQueryBuilder::class);
+		$qb->method('expr')->willReturn($this->createMock(IExpressionBuilder::class));
 
 		return $qb;
 
@@ -432,7 +438,7 @@ class MagicSearchHandlerPublicReadOrganisationTest extends TestCase {
 	 * @return MagicOrganizationHandler&MockObject
 	 */
 	private function organisationHandler(): MagicOrganizationHandler&MockObject {
-		$organisation = $this->createMock(originalClassName: MagicOrganizationHandler::class);
+		$organisation = $this->createMock(MagicOrganizationHandler::class);
 		$organisation->method('resolveOrganizationScope')->willReturn(
 			['mode' => MagicOrganizationHandler::SCOPE_IN, 'uuids' => ['org-home']]
 		);
@@ -450,26 +456,30 @@ class MagicSearchHandlerPublicReadOrganisationTest extends TestCase {
 	 * @return MagicSearchHandler
 	 */
 	private function searchHandler(?MagicOrganizationHandler $organisation = null): MagicSearchHandler {
-		$connection = $this->createMock(originalClassName: IDBConnection::class);
+		$connection = $this->createMock(IDBConnection::class);
 		$connection->method('quote')->willReturnCallback(
 			static fn ($value): string => "'" . str_replace("'", "''", (string) $value) . "'"
 		);
 
-		$queryBuilder = $this->createMock(originalClassName: IQueryBuilder::class);
+		$queryBuilder = $this->createMock(IQueryBuilder::class);
 		$queryBuilder->method('getConnection')->willReturn($connection);
 
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($queryBuilder);
 		$db->method('getDatabasePlatform')->willReturn(new SqlitePlatform());
 
 		return new MagicSearchHandler(
-			$db,
-			$this->createMock(originalClassName: LoggerInterface::class),
-			$this->rbac,
-			($organisation ?? $this->organisationHandler()),
-			$this->createMock(originalClassName: SchemaTypeConverter::class),
-			$this->createMock(originalClassName: DateTimeNormalizer::class),
-			relatedRows: $this->createMock(originalClassName: RelatedRowQueryApplier::class)
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: $this->createMock(LoggerInterface::class),
+				schemaTypeConverter: $this->createMock(SchemaTypeConverter::class),
+				dateTimeNormalizer: $this->createMock(DateTimeNormalizer::class)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->rbac,
+				organizationHandler: ($organisation ?? $this->organisationHandler()),
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			)
 		);
 
 	}//end searchHandler()

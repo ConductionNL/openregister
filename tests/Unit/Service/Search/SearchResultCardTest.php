@@ -15,13 +15,15 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+ * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Search;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -35,6 +37,8 @@ use OCA\OpenRegister\Service\Search\SearchResultDeclaration;
 use OCA\OpenRegister\Service\Search\SearchResultDeclarations;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -42,17 +46,21 @@ use RuntimeException;
 /**
  * The picker offers objects through the unified search, so a result reads the
  * card a schema declares when it declares no search result of its own.
- *
- * @covers \OCA\OpenRegister\Service\Search\SearchResultDeclarations
- * @covers \OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\MdiIconRenderer
- * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter
- * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewSources
- * @uses \OCA\OpenRegister\Service\Reference\ReferenceCardDeclaration
- * @uses \OCA\OpenRegister\Service\Search\ObjectSearchHit
- * @uses \OCA\OpenRegister\Service\Search\SearchResultDeclaration
  */
+#[CoversClass(\OCA\OpenRegister\Service\Search\SearchResultDeclarations::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MdiIconRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ReferenceCardDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\ObjectSearchHit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchResultDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\DeepLinkRegistration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitExcerpt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLinks::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLanguage::class)]
 class SearchResultCardTest extends TestCase {
 
 	/**
@@ -84,7 +92,7 @@ class SearchResultCardTest extends TestCase {
 		$deepLinks = $this->createMock(DeepLinkRegistryService::class);
 		$deepLinks->method('resolveUrl')->willReturn(null);
 		$deepLinks->method('resolveIcon')->willReturn(null);
-		$deepLinks->method('resolveDisplayName')->willReturn('Dossiq');
+		$deepLinks->method('resolve')->willReturn(new \OCA\OpenRegister\Dto\DeepLinkRegistration(appId: 'dossiq', registerSlug: 'r', schemaSlug: 's', urlTemplate: '', displayName: 'Dossiq'));
 
 		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('find')->willReturn($schema);
@@ -96,7 +104,7 @@ class SearchResultCardTest extends TestCase {
 			$urls,
 			$l10n,
 			new ObjectPreviewSources(
-				objectService: $this->createMock(ObjectService::class),
+				container: new OneServiceContainer(ObjectOperationsInterface::class, $this->createMock(ObjectService::class)),
 				deepLinkRegistry: $deepLinks,
 				schemaMapper: $schemaMapper,
 				registerMapper: $this->createMock(RegisterMapper::class)
@@ -109,7 +117,7 @@ class SearchResultCardTest extends TestCase {
 			$declarations = new SearchResultDeclarations($schemaMapper, $this->createMock(LoggerInterface::class));
 		}
 
-		return new ObjectSearchResultFormatter($urls, $deepLinks, $preview, $declarations);
+		return new ObjectSearchResultFormatter(new \OCA\OpenRegister\Service\Search\SearchHitLinks($urls, $deepLinks, new \OCA\OpenRegister\Service\Search\SearchHitExcerpt()), $preview, $declarations);
 	}//end formatter()
 
 	/**

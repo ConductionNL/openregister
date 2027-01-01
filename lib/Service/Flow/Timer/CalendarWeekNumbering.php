@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
+ * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
  */
 
 declare(strict_types=1);
@@ -63,29 +63,52 @@ final class CalendarWeekNumbering {
 	 * @throws FlowTimerValidationException When it names no known declaration.
 	 */
 	public function __construct(string $slug, mixed $value) {
-		if ($value === null || (is_string($value) === true && trim($value) === '')) {
+		if (self::isUnset(value: $value) === true) {
 			$this->firstWeek = self::ISO;
 			return;
 		}
 
 		if (is_string($value) === false || in_array(trim($value), self::DECLARATIONS, true) === false) {
-			$shown = gettype($value);
-			if (is_scalar($value) === true) {
-				$shown = (string) $value;
-			}
-
-			throw new FlowTimerValidationException(
-				message: sprintf(
-					"Working calendar '%s' declares firstWeekOfYear '%s'; it must be one of %s.",
-					$slug,
-					$shown,
-					implode(', ', self::DECLARATIONS)
-				)
-			);
+			throw self::unknown(slug: $slug, value: $value);
 		}
 
 		$this->firstWeek = trim($value);
 	}//end __construct()
+
+	/**
+	 * Whether a declaration is absent: null or a blank string.
+	 *
+	 * @param mixed $value The declared `firstWeekOfYear`.
+	 *
+	 * @return bool
+	 */
+	private static function isUnset(mixed $value): bool {
+		return $value === null || (is_string($value) === true && trim($value) === '');
+	}//end isUnset()
+
+	/**
+	 * The refusal of a declaration that names no known first week.
+	 *
+	 * @param string $slug  The calendar slug, for the message.
+	 * @param mixed  $value The declared value.
+	 *
+	 * @return FlowTimerValidationException
+	 */
+	private static function unknown(string $slug, mixed $value): FlowTimerValidationException {
+		$shown = gettype($value);
+		if (is_scalar($value) === true) {
+			$shown = (string) $value;
+		}
+
+		return new FlowTimerValidationException(
+			message: sprintf(
+				"Working calendar '%s' declares firstWeekOfYear '%s'; it must be one of %s.",
+				$slug,
+				$shown,
+				implode(', ', self::DECLARATIONS)
+			)
+		);
+	}//end unknown()
 
 	/**
 	 * The week-year and week number of a day.
@@ -94,7 +117,7 @@ final class CalendarWeekNumbering {
 	 *
 	 * @return array{year: int, week: int}
 	 *
-		 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
 	 */
 	public function weekOf(DateTimeInterface $moment): array {
 		$day  = new DateTimeImmutable($moment->format('Y-m-d'), new DateTimeZone('UTC'));

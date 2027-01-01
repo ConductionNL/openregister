@@ -3,7 +3,7 @@
 /**
  * Tests for IntegrationProvider interface contract and AbstractIntegrationProvider defaults.
  *
- * @spec openspec/changes/integration-openproject/tasks.md#task-6
+ * @spec openspec/specs/integration-openproject/spec.md
  */
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Integration;
@@ -63,42 +63,42 @@ class IntegrationProviderTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/integration-openproject/tasks.md#task-1
+	 * @spec openspec/specs/integration-openproject/spec.md
 	 */
 	public function testImplementsInterface(): void {
 		$this->assertInstanceOf(IntegrationProvider::class, $this->provider);
 	}
 
 	/**
-	 * @spec openspec/changes/integration-openproject/tasks.md#task-1
+	 * @spec openspec/specs/integration-openproject/spec.md
 	 */
 	public function testGetIdReturnsConcreteValue(): void {
-		$this->assertSame(expected: 'test', actual: $this->provider->getId());
+		$this->assertSame('test', $this->provider->getId());
 	}
 
 	/**
-	 * @spec openspec/changes/integration-openproject/tasks.md#task-1
+	 * @spec openspec/specs/integration-openproject/spec.md
 	 */
 	public function testGetRequiredAppDefaultsToNull(): void {
 		$this->assertNull($this->provider->getRequiredApp());
 	}
 
 	/**
-	 * @spec openspec/changes/integration-openproject/tasks.md#task-1
+	 * @spec openspec/specs/integration-openproject/spec.md
 	 */
 	public function testGetStorageStrategyDefaultsToLocal(): void {
-		$this->assertSame(expected: 'local', actual: $this->provider->getStorageStrategy());
+		$this->assertSame('local', $this->provider->getStorageStrategy());
 	}
 
 	/**
-	 * @spec openspec/changes/integration-openproject/tasks.md#task-1
+	 * @spec openspec/specs/integration-openproject/spec.md
 	 */
 	public function testAuthRequirementsDefaultsToNone(): void {
-		$this->assertSame(expected: ['type' => 'none'], actual: $this->provider->authRequirements());
+		$this->assertSame(['type' => 'none'], $this->provider->authRequirements());
 	}
 
 	/**
-	 * @spec openspec/changes/integration-openproject/tasks.md#task-1
+	 * @spec openspec/specs/integration-openproject/spec.md
 	 */
 	public function testRequiresPermissionDefaultsToNull(): void {
 		$this->assertNull($this->provider->requiresPermission());
@@ -107,33 +107,33 @@ class IntegrationProviderTest extends TestCase {
 	/**
 	 * Default getOpenConnectorSource() returns null for non-external providers.
 	 *
-	 * @spec openspec/changes/integration-openproject/tasks.md#task-1
+	 * @spec openspec/specs/integration-openproject/spec.md
 	 */
 	public function testGetOpenConnectorSourceDefaultsToNull(): void {
 		$this->assertNull($this->provider->getOpenConnectorSource());
 	}
 
 	/**
-	 * @spec openspec/changes/integration-openproject/tasks.md#task-1
+	 * @spec openspec/specs/integration-openproject/spec.md
 	 */
 	public function testHealthDefaultsToOkConfigured(): void {
 		$this->assertSame(
-			expected: [
+			[
 				'status' => 'ok',
 				'authStatus' => 'configured',
 				'message' => null,
 			],
-			actual: $this->provider->health()
+			$this->provider->health()
 		);
 	}
 
 	/**
-	 * @spec openspec/changes/integration-openproject/tasks.md#task-1
+	 * @spec openspec/specs/integration-openproject/spec.md
 	 */
 	public function testLabelAndIconAreAccessible(): void {
-		$this->assertSame(expected: 'Test Integration', actual: $this->provider->getLabel());
-		$this->assertSame(expected: 'TestIcon', actual: $this->provider->getIcon());
-		$this->assertSame(expected: 'builtin', actual: $this->provider->getGroup());
+		$this->assertSame('Test Integration', $this->provider->getLabel());
+		$this->assertSame('TestIcon', $this->provider->getIcon());
+		$this->assertSame('builtin', $this->provider->getGroup());
 		$this->assertTrue($this->provider->isEnabled());
 	}
 

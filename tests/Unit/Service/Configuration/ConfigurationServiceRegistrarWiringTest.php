@@ -40,7 +40,7 @@ class ConfigurationServiceRegistrarWiringTest extends TestCase {
 			$actual[$name] = $requested;
 		}
 
-		$this->assertSame(expected: self::expectedRequests(), actual: $actual);
+		$this->assertSame(self::expectedRequests(), $actual);
 	}//end testEveryFactoryAsksForTheSameServicesInOrder()
 
 	/**
@@ -143,35 +143,42 @@ class ConfigurationServiceRegistrarWiringTest extends TestCase {
 				'OCA\\OpenRegister\\Service\\ShippedBaseline\\ShippedConfigurationGuard',
 				'OCA\\OpenRegister\\Service\\Configuration\\AppImportJobRecorder',
 				'OCA\\OpenRegister\\Service\\Configuration\\SchemaImportInstaller',
-				'OCA\\OpenRegister\\Db\\SchemaMapperInterface',
-				'OCA\\OpenRegister\\Db\\RegisterMapperInterface',
-				'OCA\\OpenRegister\\Db\\MagicMapperInterface',
+				'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RegisterSchemaCatalogInterface',
 				'OCA\\OpenRegister\\Db\\ConfigurationMapper',
-				'OCA\\OpenRegister\\Db\\MappingMapper',
+				'OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\MappingImportStoreInterface',
 				'OCP\\IAppConfig',
+				'OCA\\OpenRegister\\Service\\Oas\\OasRequestValidatorInterface',
+				'OCA\\OpenRegister\\Kernel\\Contracts\\SchemaConfigurationCheckInterface',
 				'OCA\\OpenRegister\\Kernel\\Contracts\\ObjectOperationsInterface',
 				'OCA\\OpenRegister\\Db\\MagicMapperInterface',
 				'OCA\\OpenRegister\\Db\\MagicMapperInterface',
-				'OCA\\OpenRegister\\Service\\FileService',
-				'OCA\\OpenRegister\\Files\\Service\\File\\RegisterFolderProvisionerInterface',
+				'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\StoredFileWriterInterface',
+				'OCA\\OpenRegister\\Kernel\\Contracts\\Files\\RegisterFolderProvisioningInterface',
 				'OCA\\OpenRegister\\Kernel\\Contracts\\NoteServiceInterface',
-				'OCA\\OpenRegister\\Service\\TaskService',
+				'OCA\\OpenRegister\\Kernel\\Contracts\\ObjectCalendarTasksInterface',
 				'OCP\\IUserSession',
 				'OCP\\IGroupManager',
 				'OCP\\IUserManager',
-				'OCA\\OpenRegister\\Service\\Authorization\\GroupProvisioner',
-				'OCA\\OpenRegister\\Service\\Schema\\SchemaVersioningService',
-				'OCA\\OpenRegister\\Service\\Archival\\SelectionListSeeder',
-				'OCA\\OpenRegister\\Service\\Object\\SaveObject\\ObjectSlugHandler',
+				'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DeclaredGroupProvisionerInterface',
+				'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DeclaredGroupCollectorInterface',
+				'OCA\\OpenRegister\\Kernel\\Contracts\\DeclaredGroupsReconcileInterface',
+				'OCA\\OpenRegister\\Kernel\\Contracts\\DeclaredGroupRightsInterface',
+				'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\SchemaEvolutionInterface',
+				'OCA\\OpenRegister\\Kernel\\Contracts\\Compliance\\SelectionListSeedingInterface',
+				'OCA\\OpenRegister\\Kernel\\Contracts\\ProcessingCatalogueSeederInterface',
+				'OCA\\OpenRegister\\Service\\Object\\SaveObject\\ObjectSlugSeedInterface',
+				'OCA\\OpenRegister\\Kernel\\Contracts\\ConfigurationFlowTransferInterface',
 			],
 			'OCA\\OpenRegister\\Service\\Configuration\\ExportHandler' => [
 				'OCA\\OpenRegister\\Db\\SchemaMapperInterface',
 				'OCA\\OpenRegister\\Db\\RegisterMapperInterface',
-				'OCA\\OpenRegister\\Db\\MagicMapperInterface',
+				'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectReaderInterface',
 				'OCA\\OpenRegister\\Db\\ConfigurationMapper',
-				'OCA\\OpenRegister\\Db\\MappingMapper',
+				'OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\MappingLookupInterface',
+				'OCA\\OpenRegister\\Kernel\\Contracts\\ConfigurationFlowTransferInterface',
 				'Psr\\Log\\LoggerInterface',
 				'OCA\\OpenRegister\\Service\\Configuration\\ReadableExportObjects',
+				'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DeclaredGroupCollectorInterface',
 			],
 			'OCA\\OpenRegister\\Service\\ConfigurationService' => [
 				'OCA\\OpenRegister\\Db\\ConfigurationMapper',
@@ -196,19 +203,14 @@ class ConfigurationServiceRegistrarWiringTest extends TestCase {
 				'OCP\\IConfig',
 				'Psr\\Log\\LoggerInterface',
 				'OCP\\IDBConnection',
-				'OCA\\OpenRegister\\Service\\Settings\\ValidationOperationsHandler',
-				'OCA\\OpenRegister\\Service\\Settings\\SearchBackendHandler',
 				'OCA\\OpenRegister\\Service\\Settings\\LlmSettingsHandler',
 				'OCA\\OpenRegister\\Service\\Settings\\FileSettingsHandler',
 				'OCA\\OpenRegister\\Service\\Settings\\ObjectRetentionHandler',
-				'OCA\\OpenRegister\\Service\\Settings\\CacheSettingsHandler',
 				'OCA\\OpenRegister\\Service\\Settings\\ConfigurationSettingsHandler',
+				'OCA\\OpenRegister\\Service\\Settings\\ValidationOperationsHandler',
+				'OCA\\OpenRegister\\Service\\Settings\\SearchBackendHandler',
+				'OCA\\OpenRegister\\Service\\Settings\\CacheSettingsHandler',
 				'OCA\\OpenRegister\\Service\\ConfigurationDeployment\\SettingsDraftGate',
-			],
-			'OCA\\OpenRegister\\Service\\TenantKeyService' => [
-				'OCP\\IDBConnection',
-				'OCP\\Security\\ICrypto',
-				'Psr\\Log\\LoggerInterface',
 			],
 			'OCA\\OpenRegister\\Service\\ShippedBaseline\\ShippedBaselineStore' => [
 				'OCA\\OpenRegister\\Service\\ConfigurationDeployment\\ConfigurationValueStore',
@@ -218,8 +220,9 @@ class ConfigurationServiceRegistrarWiringTest extends TestCase {
 			'OCA\\OpenRegister\\Service\\ShippedBaseline\\ShippedConfigurationGuard' => [
 				'OCA\\OpenRegister\\Service\\ShippedBaseline\\ShippedBaselineStore',
 				'OCA\\OpenRegister\\Service\\ShippedBaseline\\ShippedAuthorizationDecision',
-				'OCA\\OpenRegister\\Db\\AuditTrailMapperInterface',
+				'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\Audit\\RowStoreInterface',
 				'OCP\\IUserSession',
+				'Psr\\Log\\LoggerInterface',
 				'Psr\\Log\\LoggerInterface',
 			],
 			'OCA\\OpenRegister\\Service\\ConfigurationDeployment\\ConfigurationValueStore' => [
@@ -230,9 +233,7 @@ class ConfigurationServiceRegistrarWiringTest extends TestCase {
 				'OCA\\OpenRegister\\Db\\ConfigurationDraftSetMapperInterface',
 				'OCA\\OpenRegister\\Db\\ConfigurationDraftMapperInterface',
 				'OCA\\OpenRegister\\Service\\ConfigurationDeployment\\ConfigurationValueStore',
-				'OCA\\OpenRegister\\Service\\ConfigurationDeployment\\ConfigurationKeyRegistry',
 				'OCP\\IUserSession',
-				'OCP\\IAppConfig',
 			],
 			'OCA\\OpenRegister\\Service\\ConfigurationDeployment\\DeploymentPreviewService' => [
 				'OCA\\OpenRegister\\Service\\ConfigurationDeployment\\ConfigurationDraftService',
@@ -255,6 +256,8 @@ class ConfigurationServiceRegistrarWiringTest extends TestCase {
 				'OCA\\OpenRegister\\Db\\ConfigurationBindingMapperInterface',
 				'OCA\\OpenRegister\\Db\\SchemaMapperInterface',
 				'OCA\\OpenRegister\\Service\\ShippedBaseline\\ShippedBaselineStore',
+				'OCA\\OpenRegister\\Kernel\\Contracts\\SchemaEditHistoryInterface',
+				'Psr\\Log\\LoggerInterface',
 			],
 			'OCA\\OpenRegister\\Service\\ConfigurationDeployment\\ConfigurationBundleService' => [
 				'OCA\\OpenRegister\\Db\\ConfigurationBindingMapperInterface',
@@ -271,6 +274,7 @@ class ConfigurationServiceRegistrarWiringTest extends TestCase {
 				'OCA\\OpenRegister\\Service\\ConfigurationDeployment\\ConfigurationDraftService',
 				'OCA\\OpenRegister\\Service\\ConfigurationDeployment\\ConfigurationValueStore',
 				'OCA\\OpenRegister\\Service\\SettingsService',
+				'OCA\\OpenRegister\\Service\\ConfigurationDeployment\\SeedActionProviderRegistry',
 			],
 		];
 	}//end expectedRequests()

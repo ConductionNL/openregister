@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The PHPStan rule tests. Separate from the Unit suite: PHPStan's RuleTestCase
+  boots its own (prefixed) parser, which the Unit bootstrap's php-parser breaks.
+  Run: composer test:phpstan-rules
+-->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="../../vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="../../vendor/autoload.php"
+         colors="true">
+    <testsuites>
+        <testsuite name="PHPStan rules">
+            <file>MagicSetterNamedArgumentRuleTest.php</file>
+        </testsuite>
+    </testsuites>
+</phpunit>

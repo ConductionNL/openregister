@@ -32,25 +32,29 @@ use OCA\OpenRegister\Service\Task\TaskFormSources;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Resolving and describing a task's form, per read.
- *
- * @covers \OCA\OpenRegister\Service\Task\TaskFormResolver
- * @covers \OCA\OpenRegister\Service\Task\TaskFormReader
- * @covers \OCA\OpenRegister\Service\Task\TaskForm
- * @uses \OCA\OpenRegister\Db\Flow
- * @uses \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\Db\FormLink
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Service\Form\FormDestinationValidator
- * @uses \OCA\OpenRegister\Service\Task\TaskFormFields
- * @uses \OCA\OpenRegister\Service\Task\TaskFormResolverServices
- * @uses \OCA\OpenRegister\Service\Task\TaskFormSources
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskFormResolver::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskFormReader::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskForm::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FormLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDestinationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskFormFields::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskFormResolverServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskFormSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDestinationAccessFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormFieldValueFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormRequiredFindings::class)]
 class TaskFormResolverTest extends TestCase {
 
 	private const FLOW = 'flow-1';
@@ -200,6 +204,42 @@ class TaskFormResolverTest extends TestCase {
 			$form['fields']
 		);
 	}//end testARunlessTaskCarriesItsOwnDeclaration()
+
+	/**
+	 * Three declared fields come out in the declared order, which is neither the
+	 * schema's own order nor alphabetical.
+	 *
+	 * @spec openspec/specs/flow-task-forms/spec.md#scenario-declared-order-survives-to-the-screen
+	 */
+	public function testThreeFieldsRenderInTheDeclaredOrder(): void {
+		$schema = new Schema();
+		$schema->setId(6);
+		$schema->setSlug('request');
+		$schema->setTitle('Request');
+		$schema->setProperties(
+			[
+				'title' => ['type' => 'string', 'order' => 1],
+				'amount' => ['type' => 'string', 'order' => 2],
+				'note' => ['type' => 'string', 'order' => 3],
+			]
+		);
+		$this->schemas->method('find')->willReturn($schema);
+		$task = $this->taskOfRun(runUuid: null);
+		$task->setMetadata(
+			[
+				'form' => [
+					'kind' => 'fields',
+					'schema' => 'request',
+					'fields' => [['field' => 'note'], ['field' => 'title'], ['field' => 'amount']],
+				],
+			]
+		);
+
+		$fields = $this->resolver->describe(task: $task)['form']['fields'];
+
+		$this->assertSame(['note', 'title', 'amount'], array_column($fields, 'field'));
+		$this->assertSame([0, 1, 2], array_column($fields, 'order'));
+	}//end testThreeFieldsRenderInTheDeclaredOrder()
 
 	/**
 	 * A pinned task resolves through the run's version and NEVER reads the editable head.

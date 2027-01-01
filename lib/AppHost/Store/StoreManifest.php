@@ -45,6 +45,10 @@ namespace OCA\OpenRegister\AppHost\Store;
  * browsable store whose installs are all refused, rather than an open door.
  *
  * @spec openspec/specs/apphost-store-plane/spec.md#requirement-a-leaf-app-must-declare-its-store-rather-than-implement-one
+ *
+ * @SuppressWarnings(PHPMD.TooManyFields) A flat readonly projection of the manifest's
+ *     `store` block: one property per key, read by name. The keys arrive grouped
+ *     (StoreManifestContent, StoreManifestPermissions); the projection stays flat on purpose.
  */
 class StoreManifest {
 	/**
@@ -156,70 +160,77 @@ class StoreManifest {
 	 *
 	 * @var string
 	 */
-	public readonly string $schema;
+	public private(set) string $schema;
 
 	/**
 	 * Default remote register slug.
 	 *
 	 * @var string
 	 */
-	public readonly string $register;
+	public private(set) string $register;
 
 	/**
 	 * Local register an install writes into.
 	 *
 	 * @var string
 	 */
-	public readonly string $localRegister;
+	public private(set) string $localRegister;
+
+	/**
+	 * Where inside the local register an install can go (`installTarget`).
+	 *
+	 * @var StoreInstallTarget
+	 */
+	public private(set) StoreInstallTarget $installTarget;
 
 	/**
 	 * Schema slugs an install may write.
 	 *
 	 * @var array<int, string>
 	 */
-	public readonly array $installable;
+	public private(set) array $installable;
 
 	/**
 	 * Kind quick-filters offered on the page.
 	 *
 	 * @var array<int, string>
 	 */
-	public readonly array $kinds;
+	public private(set) array $kinds;
 
 	/**
 	 * Remote field to card field map.
 	 *
 	 * @var array<string, string>
 	 */
-	public readonly array $cardFields;
+	public private(set) array $cardFields;
 
 	/**
 	 * The app's own items, for the no-registry case.
 	 *
 	 * @var array<int, array<string, mixed>>
 	 */
-	public readonly array $builtIn;
+	public private(set) array $builtIn;
 
 	/**
 	 * Shareable configuration type ids this store surfaces.
 	 *
 	 * @var array<int, string>
 	 */
-	public readonly array $types;
+	public private(set) array $types;
 
 	/**
 	 * Discovery source: one of self::SOURCES.
 	 *
 	 * @var string
 	 */
-	public readonly string $source;
+	public private(set) string $source;
 
 	/**
 	 * GitHub topics searched when $source is `github`.
 	 *
 	 * @var array<int, string>
 	 */
-	public readonly array $topics;
+	public private(set) array $topics;
 
 	/**
 	 * Who may install: see self::INSTALL_AUTH.
@@ -269,9 +280,25 @@ class StoreManifest {
 	) {
 		$this->appId         = $appId;
 		$this->enabled       = $enabled;
+		$this->copyContent(content: $content);
+		$this->installAuth   = $permissions->installAuth;
+		$this->configurable  = $permissions->configurable;
+		$this->publishFields = $permissions->publishFields;
+		$this->publishGroups = $permissions->publishGroups;
+	}//end __construct()
+
+	/**
+	 * Copy the target, catalogue and discovery keys onto their own properties.
+	 *
+	 * @param StoreManifestContent $content Target, catalogue and discovery.
+	 *
+	 * @return void
+	 */
+	private function copyContent(StoreManifestContent $content): void {
 		$this->schema        = $content->target->schema;
 		$this->register      = $content->target->register;
 		$this->localRegister = $content->target->localRegister;
+		$this->installTarget = $content->target->installTarget;
 		$this->installable   = $content->catalogue->installable;
 		$this->kinds         = $content->catalogue->kinds;
 		$this->cardFields    = $content->catalogue->cardFields;
@@ -279,11 +306,7 @@ class StoreManifest {
 		$this->types         = $content->discovery->types;
 		$this->source        = $content->discovery->source;
 		$this->topics        = $content->discovery->topics;
-		$this->installAuth   = $permissions->installAuth;
-		$this->configurable  = $permissions->configurable;
-		$this->publishFields = $permissions->publishFields;
-		$this->publishGroups = $permissions->publishGroups;
-	}//end __construct()
+	}//end copyContent()
 
 	/**
 	 * Parse the `store` block out of a leaf app's manifest.
@@ -380,9 +403,30 @@ class StoreManifest {
 			// land in another app's register. Defaults to the app id, which is
 			// the fleet's register-slug convention, and an app whose register
 			// slug differs from its app id says so here.
-			localRegister: (string)($block['localRegister'] ?? $appId)
+			localRegister: (string)($block['localRegister'] ?? $appId),
+			installTarget: self::installTargetOf(block: ($block['installTarget'] ?? null))
 		);
 	}//end targetOf()
+
+	/**
+	 * Where inside the local register an install can go; anything malformed declares none.
+	 *
+	 * @param mixed $block The manifest's `store.installTarget` value.
+	 *
+	 * @return StoreInstallTarget
+	 *
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
+	 */
+	private static function installTargetOf(mixed $block): StoreInstallTarget {
+		$property = '';
+		$schemas  = [];
+		if (is_array($block) === true && is_string($block['property'] ?? null) === true && is_array($block['schemas'] ?? null) === true) {
+			$property = $block['property'];
+			$schemas  = self::stringList(value: $block['schemas']);
+		}
+
+		return new StoreInstallTarget(property: $property, schemas: $schemas);
+	}//end installTargetOf()
 
 	/**
 	 * What the store offers and how its cards read.
@@ -548,6 +592,8 @@ class StoreManifest {
 	 * Whether this engine can enforce the declared posture today.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-a-store-must-declare-who-may-install-defaulting-to-admin
 	 */
 	public function isInstallAuthEnforceable(): bool {
 		return $this->isKnownInstallAuth(value: $this->installAuth);
@@ -558,6 +604,8 @@ class StoreManifest {
 	 *
 	 * @return string|null The action name, or null when the posture is not an
 	 *                     action posture.
+	 *
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-an-action-posture-must-resolve-against-the-declaring-app
 	 */
 	public function installAction(): ?string {
 		if (str_starts_with($this->installAuth, self::INSTALL_AUTH_ACTION_PREFIX) === false) {
@@ -577,6 +625,8 @@ class StoreManifest {
 	 * @param bool $isAdmin    Whether that user is an instance administrator.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-a-store-must-declare-who-may-install-defaulting-to-admin
 	 */
 	public function permitsInstall(bool $isSignedIn, bool $isAdmin): bool {
 		if ($isSignedIn === false) {

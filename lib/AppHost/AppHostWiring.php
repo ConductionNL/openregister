@@ -24,15 +24,18 @@ namespace OCA\OpenRegister\AppHost;
 
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleManifestLoader;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleManifestLoaderInterface;
-use OCA\OpenRegister\AppHost\Scheduling\ScheduleRefusalReportInterface;
-use OCA\OpenRegister\AppHost\Scheduling\ScheduleRefusals;
+use OCA\OpenRegister\AppHost\Scheduling\ScheduleManifestReader;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ScheduleManifestReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\OnDiskSchedulesInterface;
 use OCA\OpenRegister\AppHost\Service\RegisterDocumentLoader;
 use OCA\OpenRegister\AppHost\Service\RegisterDocumentLoaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\RegisterDocumentsInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppContainerFinderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TwigFunctionsInstallerInterface;
 use OCA\OpenRegister\Twig\MappingTwigInstaller;
 use OCA\OpenRegister\Twig\MappingTwigInstallerInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 
 /**
  * The wiring behind AppHostRegistrar.
@@ -53,8 +56,10 @@ final class AppHostWiring {
 	 */
 	public const BINDINGS = [
 		ScheduleManifestLoaderInterface::class => ScheduleManifestLoader::class,
-		ScheduleRefusalReportInterface::class => ScheduleRefusals::class,
+		OnDiskSchedulesInterface::class => ScheduleManifestLoader::class,
+		ScheduleManifestReaderInterface::class => ScheduleManifestReader::class,
 		RegisterDocumentLoaderInterface::class => RegisterDocumentLoader::class,
+		RegisterDocumentsInterface::class => RegisterDocumentLoader::class,
 		AppContainerFinderInterface::class => AppContainerLocator::class,
 		// The lib/Twig component has no registrar of its own; its bindings live here.
 		MappingTwigInstallerInterface::class => MappingTwigInstaller::class,
@@ -71,8 +76,6 @@ final class AppHostWiring {
 	 * @spec exclude Container wiring; no behaviour of its own.
 	 */
 	public static function register(IRegistrationContext $context): void {
-		foreach (self::BINDINGS as $contract => $service) {
-			$context->registerServiceAlias($contract, $service);
-		}
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: self::BINDINGS);
 	}//end register()
 }//end class

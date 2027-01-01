@@ -1,4 +1,4 @@
-/**
+/*!
  * The debounced option search waits for the typing to stop, then fills the
  * options with the answer and the selected items it misses.
  *
@@ -7,6 +7,7 @@
  *
  * @spec exclude Unit test of select-option search plumbing.
  */
+
 import { debouncedOptionSearch, searchUrl } from './optionSearch.js'
 
 const FIELDS = {
@@ -30,7 +31,7 @@ afterEach(() => {
 describe('searchUrl', () => {
 	it('encodes the query and limits to 10', () => {
 		expect(searchUrl('schemas', 'a b&c')).toBe(
-			'/index.php/apps/openregister/api/schemas?_search=a%20b%26c&_limit=10',
+			'/index.php/apps/openregister/api/v1/schemas?_search=a%20b%26c&_limit=10',
 		)
 	})
 })
@@ -67,7 +68,12 @@ describe('debouncedOptionSearch', () => {
 	})
 
 	it('empties the options and logs when the search fails', async () => {
-		const vm = { timer: null, loading: false, options: [{ id: 1 }], selected: [] }
+		const vm = {
+			timer: null,
+			loading: false,
+			options: [{ id: 1 }],
+			selected: [],
+		}
 		global.fetch = jest.fn(() => Promise.reject(new Error('down')))
 		debouncedOptionSearch(vm, { ...FIELDS, url: () => '/u' })
 		await jest.runAllTimersAsync()

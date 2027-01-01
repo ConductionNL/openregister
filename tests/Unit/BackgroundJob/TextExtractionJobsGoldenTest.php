@@ -29,6 +29,8 @@ use OCA\OpenRegister\Files\Service\FileExtractionOptions;
 use OCA\OpenRegister\Files\Service\TextExtractionService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -36,13 +38,12 @@ use RuntimeException;
 /**
  * Records the config reads, extractor calls and log lines of both jobs in every
  * situation, against a golden recorded before the jobs shared a base.
- *
- * @covers \OCA\OpenRegister\BackgroundJob\AbstractTextExtractionJob
- * @covers \OCA\OpenRegister\BackgroundJob\FileTextExtractionJob
- * @covers \OCA\OpenRegister\BackgroundJob\ObjectTextExtractionJob
- * @uses \OCA\OpenRegister\BackgroundJob\ConfiguredJobRuntime
- * @uses \OCA\OpenRegister\Files\Service\FileExtractionOptions
  */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\AbstractTextExtractionJob::class)]
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\FileTextExtractionJob::class)]
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\ObjectTextExtractionJob::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\ConfiguredJobRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileExtractionOptions::class)]
 class TextExtractionJobsGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/Golden/text-extraction-jobs.json';
@@ -86,6 +87,11 @@ class TextExtractionJobsGoldenTest extends TestCase {
 			$logger->method($level)->willReturnCallback(function (string $message, array $context = []) use ($level, &$seen) {
 				$context['file'] = basename((string)($context['file'] ?? ''));
 				unset($context['line'], $context['trace']);
+				// Job::getId() is an int on Nextcloud 32 and a string from 33, so the golden records it as a string.
+				if (array_key_exists('job_id', $context) === true) {
+					$context['job_id'] = (string)$context['job_id'];
+				}
+
 				if (isset($context['processing_time_ms']) === true) {
 					$context['processing_time_ms'] = is_float($context['processing_time_ms']) ? 'float' : 'other';
 				}

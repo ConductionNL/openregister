@@ -44,26 +44,27 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Controller\ObjectDraftController
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Controller\Support\ObjectDraftControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\ObjectDraftDomain
- * @uses \OCA\OpenRegister\Controller\Support\ObjectDraftPlatform
- * @uses \OCA\OpenRegister\Controller\Support\ObjectLinkRoute
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Exception\DraftActivationRefusedException
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Service\Object\DraftAddress
- * @uses \OCA\OpenRegister\Service\Object\UserDraftActivation
- */
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectDraftController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectDraftControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectDraftDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectDraftPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectLinkRoute::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\DraftActivationRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftAddress::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\UserDraftActivation::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ObjectDraftControllerA24GoldenTest extends TestCase {
 
 	/**

@@ -24,14 +24,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Edepot;
 use OCA\OpenRegister\Service\Edepot\SipArchiveWriter;
 use OCA\OpenRegister\Service\Edepot\SipPart;
 use OCP\ITempManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
-/**
- * @covers \OCA\OpenRegister\Service\Edepot\SipArchiveWriter
- * @uses \OCA\OpenRegister\Service\Edepot\BagitPayload
- * @uses \OCA\OpenRegister\Service\Edepot\SipPart
- */
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\SipArchiveWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\BagitPayload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\SipPart::class)]
 class SipArchiveWriterTest extends TestCase {
 
 	public function testAZipHoldsTheEntriesAndABagHoldsThemUnderData(): void {
@@ -67,5 +67,36 @@ class SipArchiveWriterTest extends TestCase {
 		$this->expectException(\InvalidArgumentException::class);
 		$this->expectExceptionMessage('Failed to allocate a temporary file for the SIP archive');
 		(new SipArchiveWriter(tempManager: $temp))->write(part: $part, entries: []);
+	}
+	public function testAFileEntryIsAddedFromItsPath(): void {
+		$base   = (string)tempnam(sys_get_temp_dir(), 'sipf');
+		$source = $base.'.source.pdf';
+		file_put_contents($source, '%PDF-1.4 bijlage');
+		$temp = $this->createMock(ITempManager::class);
+		$temp->method('getTemporaryFile')->willReturnCallback(static fn (string $postFix): string => $base.$postFix);
+
+		$zipPath = (new SipArchiveWriter(tempManager: $temp))->write(
+			part: new SipPart(transferId: 't', sequenceNumber: 1, totalPackages: 1, format: 'zip'),
+			entries: [['path' => 'bijlagen/besluit.pdf', 'kind' => 'file', 'filePath' => $source]]
+		);
+
+		$zip = new ZipArchive();
+		$this->assertTrue($zip->open($zipPath) === true);
+		$this->assertSame('%PDF-1.4 bijlage', $zip->getFromName('bijlagen/besluit.pdf'));
+		$zip->close();
+		@unlink($zipPath);
+		@unlink($source);
+		@unlink($base);
+	}
+
+	public function testAZipThatCannotBeCreatedIsARefusal(): void {
+		$temp = $this->createMock(ITempManager::class);
+		// A directory is no file a zip can be created at.
+		$temp->method('getTemporaryFile')->willReturn(sys_get_temp_dir());
+		$part = new SipPart(transferId: 't', sequenceNumber: 1, totalPackages: 1, format: 'zip');
+
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage('Failed to create ZIP archive: error code');
+		(new SipArchiveWriter(tempManager: $temp))->write(part: $part, entries: [['path' => 'a.txt', 'kind' => 'string', 'content' => 'abc']]);
 	}
 }//end class

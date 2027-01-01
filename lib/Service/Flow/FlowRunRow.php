@@ -37,6 +37,7 @@ use OCA\OpenRegister\Db\FlowRun;
  * @spec openspec/specs/flow-definition-versioning/spec.md
  */
 class FlowRunRow {
+
 	/**
 	 * Name whose rights the run uses and which graph it is pinned to.
 	 *
@@ -46,12 +47,14 @@ class FlowRunRow {
 	 * @param array        $attribution The resolved user/organisation/declaredBy.
 	 * @param integer|null $version     The published version this run is pinned to,
 	 *                                  or null for an interactive test run of a draft.
+	 * @param string|null  $credentialIdentity Whose credentials the run resolves as; null for its acting user.
 	 *
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
 	public function __construct(
 		private readonly array $attribution,
 		private readonly ?int $version,
+		private readonly ?string $credentialIdentity = null,
 	) {
 	}//end __construct()
 
@@ -75,9 +78,34 @@ class FlowRunRow {
 		$run = $this->queued(flowId: $flowId, trigger: $options->trigger);
 		$run->setContext($options->context);
 		$this->placeSubject(run: $run, subject: $options->subject);
+		$run->setParentRunUuid($this->parentRunUuid(options: $options));
+		if (($options->context[FlowRunQueueOptions::HELD_BY_CALLER] ?? false) === true) {
+			$run->setStatus(FlowRun::STATUS_RUNNING);
+		}
 
 		return $this->attributedAndPinned(run: $run);
 	}//end build()
+
+	/**
+	 * The run that called a sub-flow run: the `runUuid` its starting context inherited from the parent.
+	 *
+	 * Only a `sub-flow` dispatch has a parent; the child's own `runUuid` replaces
+	 * the inherited one once the child executes.
+	 *
+	 * @param FlowRunQueueOptions $options The dispatch options: trigger and starting context.
+	 *
+	 * @return string|null The parent run's uuid, or null.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-run-outcome-summary/spec.md#requirement-a-sub-flow-run-names-the-run-that-called-it-req-fesr-021
+	 */
+	private function parentRunUuid(FlowRunQueueOptions $options): ?string {
+		$parent = ($options->context['runUuid'] ?? null);
+		if ($options->trigger !== 'sub-flow' || is_string($parent) === false || $parent === '') {
+			return null;
+		}
+
+		return $parent;
+	}//end parentRunUuid()
 
 	/**
 	 * A fresh queued run row for this flow and trigger, with an empty log.
@@ -127,6 +155,9 @@ class FlowRunRow {
 		// is a schedule and the acting identity is the user its trigger names.
 		$run->setTriggeredBy($this->attribution['user']);
 		$run->setRunAs($this->attribution['user']);
+		// Whose credentials the steps resolve as: the acting user, or the
+		// owner of a flow that lends its credential (shared-credentials-and-flows D4).
+		$run->setCredentialIdentity($this->credentialIdentity ?? $this->attribution['user']);
 		$run->setOrganisation($this->attribution['organisation']);
 		$run->setCreated(new DateTime());
 		$run->setUpdated(new DateTime());

@@ -43,8 +43,10 @@ use OCA\OpenRegister\Exception\NotImplementedException;
 use OCA\OpenRegister\Exception\ProviderUnavailableException;
 use OCA\OpenRegister\Service\Integration\AbstractIntegrationProvider;
 use OCA\OpenRegister\Service\Integration\IntegrationRegistry;
+use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -65,6 +67,7 @@ class _ControllerStubProvider extends AbstractIntegrationProvider {
 		private bool $listThrowsNotImplemented = false,
 		private bool $createThrowsUnavailable = false,
 		private ?array $listEnvelope = null,
+		private string $unavailableCause = ProviderUnavailableException::CAUSE_UPSTREAM_SERVICE_DOWN,
 	) {
 	}//end __construct()
 
@@ -113,7 +116,7 @@ class _ControllerStubProvider extends AbstractIntegrationProvider {
 		if ($this->createThrowsUnavailable === true) {
 			throw new ProviderUnavailableException(
 				'upstream down',
-				ProviderUnavailableException::CAUSE_UPSTREAM_SERVICE_DOWN
+				$this->unavailableCause
 			);
 		}
 		return ['id' => 'new-id'];
@@ -160,8 +163,10 @@ class ObjectIntegrationsControllerTest extends TestCase {
 		IntegrationRegistry $registry,
 		?IRequest $request = null,
 		?\OCA\OpenRegister\Service\ObjectService $objectService = null,
-		?\OCA\OpenRegister\Notifications\Service\TimelineVisibilityService $visibility = null,
+		?\OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface $visibility = null,
 		?\OCA\OpenRegister\Service\Object\PermissionHandler $permissions = null,
+		\OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency $idempotency = new \OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency(),
+		?SchemaMapper $schemaMapper = null,
 	): ObjectIntegrationsController {
 		$request = $request ?? $this->createMock(IRequest::class);
 		return new ObjectIntegrationsController(
@@ -170,16 +175,61 @@ class ObjectIntegrationsControllerTest extends TestCase {
 				domain: new ObjectIntegrationsDomain(
 					registry: $registry,
 					objectService: $objectService ?? $this->accessibleObjectService(),
-					schemaMapper: $this->createMock(SchemaMapper::class)
+					schemaMapper: $schemaMapper ?? $this->createMock(SchemaMapper::class)
 				),
 				access: new ObjectIntegrationsAccess(
 					visibility: $visibility ?? $this->passThroughVisibility(),
 					permissions: $permissions ?? $this->permissions(mayUpdate: true)
 				),
-				logger: new NullLogger()
+				logger: new NullLogger(),
+				idempotency: $idempotency
 			)
 		);
 	}//end buildController()
+
+	/**
+	 * An idempotency runner over an in-memory answer store, for the signed-in user `daan`.
+	 *
+	 * @return \OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency
+	 */
+	private function idempotency(): \OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency {
+		$entries = new \ArrayObject();
+		$store = $this->createMock(\OCA\OpenRegister\Service\Form\FormIdempotencyStore::class);
+		$store->method('bindingFor')->willReturnCallback(fn (string $subject, array $payload): string => hash('sha256', $subject . json_encode($payload)));
+		$store->method('answerFor')->willReturnCallback(
+			function (\OCA\OpenRegister\Service\Form\IdempotentRequest $request) use ($entries): ?array {
+				$entry = $entries[$request->scope . '|' . $request->key] ?? null;
+				if ($entry !== null && $entry['binding'] !== $request->binding) {
+					throw new \OCA\OpenRegister\Exception\FormSubmitRefusedException('taken', 409);
+				}
+				return $entry['response'] ?? null;
+			}
+		);
+		$store->method('keep')->willReturnCallback(
+			function (\OCA\OpenRegister\Service\Form\IdempotentRequest $request, array $response) use ($entries): void {
+				$entries[$request->scope . '|' . $request->key] = ['binding' => $request->binding, 'response' => $response];
+			}
+		);
+		$user = $this->createMock(\OCP\IUser::class);
+		$user->method('getUID')->willReturn('daan');
+		$session = $this->createMock(\OCP\IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		return new \OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency(new \OCA\OpenRegister\Service\Form\IdempotentAnswerStore($store), $session);
+	}//end idempotency()
+
+	/**
+	 * A request with these params and this Idempotency-Key header.
+	 *
+	 * @param array<string, mixed> $params The params.
+	 * @param string               $key    The header value.
+	 *
+	 * @return IRequest
+	 */
+	private function keyedRequest(array $params, string $key): IRequest {
+		$request = $this->buildRequest($params);
+		$request->method('getHeader')->willReturnCallback(fn (string $name): string => $name === 'Idempotency-Key' ? $key : '');
+		return $request;
+	}//end keyedRequest()
 
 	/**
 	 * A permission handler that answers the `update` right with $mayUpdate and records the actions asked.
@@ -190,12 +240,12 @@ class ObjectIntegrationsControllerTest extends TestCase {
 	 */
 	private function permissions(bool $mayUpdate): \OCA\OpenRegister\Service\Object\PermissionHandler {
 		$permissions = $this->createMock(\OCA\OpenRegister\Service\Object\PermissionHandler::class);
-		$permissions->method('hasPermission')->willReturnCallback(
+		$permissions->method('hasPermission')->willReturnCallback(PermissionAskArgs::spread(
 			function (\OCA\OpenRegister\Db\Schema $schema, string $action) use ($mayUpdate): bool {
 				$this->askedActions[] = $action;
 				return $action === 'update' ? $mayUpdate : true;
 			}
-		);
+		));
 		return $permissions;
 	}//end permissions()
 
@@ -203,10 +253,10 @@ class ObjectIntegrationsControllerTest extends TestCase {
 	 * A visibility service that lets every row through, for the dispatch tests
 	 * that are not about the timeline leaves.
 	 *
-	 * @return \OCA\OpenRegister\Notifications\Service\TimelineVisibilityService
+	 * @return \OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface
 	 */
-	private function passThroughVisibility(): \OCA\OpenRegister\Notifications\Service\TimelineVisibilityService {
-		$visibility = $this->createMock(\OCA\OpenRegister\Notifications\Service\TimelineVisibilityService::class);
+	private function passThroughVisibility(): \OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface {
+		$visibility = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface::class);
 		$visibility->method('isTimelineIntegration')->willReturn(false);
 		return $visibility;
 	}//end passThroughVisibility()
@@ -277,9 +327,8 @@ class ObjectIntegrationsControllerTest extends TestCase {
 
 	/**
 	 * The same holds for the other four verbs, which share the guard.
-	 *
-	 * @dataProvider guardedVerbProvider
 	 */
+	#[DataProvider('guardedVerbProvider')]
 	public function testEveryGuardedVerbReturns404WhenTheObjectDoesNotExist(string $verb): void {
 		$registry = new IntegrationRegistry(new NullLogger());
 		$registry->addProvider(new _ControllerStubProvider('stub'));
@@ -355,6 +404,37 @@ class ObjectIntegrationsControllerTest extends TestCase {
 		$this->assertNull($body['nextCursor']);
 		$this->assertSame(['_limit' => '5'], $stub->listCalled['filters']);
 	}//end testIndexDispatchesAndReturnsItems()
+
+	public function testIndexOfAnObjectSourcedSchemaIsEmptyWithoutAskingTheProvider(): void {
+		$registry = new IntegrationRegistry(new NullLogger());
+		$stub = new _ControllerStubProvider('stub');
+		$registry->addProvider($stub);
+		$schema = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
+		$schema->method('getObjectSource')->willReturn(['provider' => 'dbal']);
+		$schemaMapper = $this->createMock(SchemaMapper::class);
+		$schemaMapper->method('find')->willReturn($schema);
+
+		$controller = $this->buildController($registry, $this->buildRequest(), schemaMapper: $schemaMapper);
+		$response = $controller->index('r', 's', 'o', 'stub');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame([], $response->getData()['results']);
+		$this->assertSame([], $stub->listCalled);
+	}//end testIndexOfAnObjectSourcedSchemaIsEmptyWithoutAskingTheProvider()
+
+	public function testIndexWhoseSchemaCannotBeResolvedIsDispatchedAsUsual(): void {
+		$registry = new IntegrationRegistry(new NullLogger());
+		$stub = new _ControllerStubProvider('stub');
+		$registry->addProvider($stub);
+		$schemaMapper = $this->createMock(SchemaMapper::class);
+		$schemaMapper->method('find')->willThrowException(new \RuntimeException('no schema'));
+
+		$controller = $this->buildController($registry, $this->buildRequest(), schemaMapper: $schemaMapper);
+		$response = $controller->index('r', 's', 'o', 'stub');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame([['id' => 'a'], ['id' => 'b']], $response->getData()['items']);
+	}//end testIndexWhoseSchemaCannotBeResolvedIsDispatchedAsUsual()
 
 	public function testIndexPassesThroughProviderEnvelope(): void {
 		$registry = new IntegrationRegistry(new NullLogger());
@@ -483,6 +563,100 @@ class ObjectIntegrationsControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_NOT_FOUND, $this->buildController($registry)->create('r', 's', 'o', 'missing')->getStatus());
 	}//end testAFailedCreateKeepsItsStatus()
 
+	/**
+	 * A create sent again under the same Idempotency-Key gets the first answer, marked as replayed, and creates nothing.
+	 *
+	 * @spec openspec/specs/integration-registry/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAReplayedCreateGetsTheFirstAnswer(): void {
+		$provider = new class('stub') extends _ControllerStubProvider {
+			public int $creates = 0;
+			public function create(ObjectRef $ref, array $payload): array {
+				$this->creates++;
+				return ['id' => 'entry-' . $this->creates];
+			}
+		};
+		$registry = new IntegrationRegistry(new NullLogger());
+		$registry->addProvider($provider);
+		$idempotency = $this->idempotency();
+		$params = ['minutes' => 30, 'register' => 'r', 'schema' => 's', 'id' => 'o', 'integrationId' => 'stub'];
+
+		$first = $this->buildController($registry, $this->keyedRequest($params, 'k-1'), idempotency: $idempotency)->create('r', 's', 'o', 'stub');
+		$second = $this->buildController($registry, $this->keyedRequest($params, 'k-1'), idempotency: $idempotency)->create('r', 's', 'o', 'stub');
+
+		$this->assertSame(1, $provider->creates);
+		$this->assertSame(Http::STATUS_CREATED, $first->getStatus());
+		$this->assertSame('false', $first->getHeaders()['Idempotent-Replayed']);
+		$this->assertSame(Http::STATUS_CREATED, $second->getStatus());
+		$this->assertSame(['id' => 'entry-1'], $second->getData());
+		$this->assertSame('true', $second->getHeaders()['Idempotent-Replayed']);
+	}//end testAReplayedCreateGetsTheFirstAnswer()
+
+	/**
+	 * The same key with another payload answers 409 and creates nothing.
+	 *
+	 * @spec openspec/specs/integration-registry/spec.md
+	 *
+	 * @return void
+	 */
+	public function testATakenKeyWithAnotherPayloadAnswers409(): void {
+		$registry = new IntegrationRegistry(new NullLogger());
+		$stub = new _ControllerStubProvider('stub');
+		$registry->addProvider($stub);
+		$idempotency = $this->idempotency();
+
+		$this->buildController($registry, $this->keyedRequest(['minutes' => 30], 'k-1'), idempotency: $idempotency)->create('r', 's', 'o', 'stub');
+		$stub->createCalled = [];
+		$response = $this->buildController($registry, $this->keyedRequest(['minutes' => 45], 'k-1'), idempotency: $idempotency)->create('r', 's', 'o', 'stub');
+
+		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+		$this->assertSame([], $stub->createCalled);
+	}//end testATakenKeyWithAnotherPayloadAnswers409()
+
+	/**
+	 * A create refused by the update right never reaches the idempotency store.
+	 *
+	 * @spec openspec/specs/integration-registry/spec.md
+	 *
+	 * @return void
+	 */
+	public function testARefusedCreateNeverReachesTheKeyStore(): void {
+		$registry = new IntegrationRegistry(new NullLogger());
+		$registry->addProvider(new _ControllerStubProvider('stub'));
+		$store = $this->createMock(\OCA\OpenRegister\Service\Form\FormIdempotencyStore::class);
+		$store->expects($this->never())->method('reserve');
+		$idempotency = new \OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency(new \OCA\OpenRegister\Service\Form\IdempotentAnswerStore($store), $this->createMock(\OCP\IUserSession::class));
+
+		$response = $this->buildController(
+			$registry,
+			$this->keyedRequest([], 'k-1'),
+			permissions: $this->permissions(mayUpdate: false),
+			idempotency: $idempotency
+		)->create('r', 's', 'o', 'stub');
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+	}//end testARefusedCreateNeverReachesTheKeyStore()
+
+	public function testAWriteWhoseSchemaDoesNotResolveIsForbiddenWithoutAskingForRights(): void {
+		$registry = new IntegrationRegistry(new NullLogger());
+		$stub = new _ControllerStubProvider('stub');
+		$registry->addProvider($stub);
+		$objectService = $this->createMock(\OCA\OpenRegister\Service\ObjectService::class);
+		$object = new \OCA\OpenRegister\Db\ObjectEntity();
+		$object->setUuid('o-uuid');
+		$objectService->method('getObject')->willReturn($object);
+		$objectService->method('getCurrentSchemaEntity')->willReturn(null);
+		$permissions = $this->createMock(\OCA\OpenRegister\Service\Object\PermissionHandler::class);
+		$permissions->expects($this->never())->method('hasPermission');
+
+		$controller = $this->buildController(registry: $registry, request: $this->buildRequest(['title' => 'X']), objectService: $objectService, permissions: $permissions);
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $controller->create('r', 's', 'o', 'stub')->getStatus());
+		$this->assertSame([], $stub->createCalled);
+	}//end testAWriteWhoseSchemaDoesNotResolveIsForbiddenWithoutAskingForRights()
+
 	public function testAnItemOfAnotherObjectAnswers404(): void {
 		$provider = new class('stub') extends _ControllerStubProvider {
 			public function delete(ObjectRef $ref, string $entityId): void {
@@ -556,6 +730,31 @@ class ObjectIntegrationsControllerTest extends TestCase {
 		$this->assertSame('o-uuid', $stub->deleteCalled['objectId']);
 	}//end testProvidersReceiveTheResolvedUuidNotTheRouteId()
 
+	/**
+	 * Every verb hands its provider the route's register and schema, the resolved uuid
+	 * and the route's linked-thing id.
+	 */
+	public function testEveryVerbHandsTheProviderTheRouteAddress(): void {
+		$registry = new IntegrationRegistry(new NullLogger());
+		$stub = new _ControllerStubProvider('stub');
+		$registry->addProvider($stub);
+		$controller = $this->buildController(registry: $registry, request: $this->buildRequest(['role' => 'x']));
+
+		$controller->index('reg', 'sch', 'my-slug', 'stub');
+		$controller->show('reg', 'sch', 'my-slug', 'stub', 'e1');
+		$controller->create('reg', 'sch', 'my-slug', 'stub');
+		$controller->update('reg', 'sch', 'my-slug', 'stub', 'e2');
+		$controller->destroy('reg', 'sch', 'my-slug', 'stub', 'e3');
+
+		foreach ([$stub->listCalled, $stub->getCalled, $stub->createCalled, $stub->updateCalled, $stub->deleteCalled] as $call) {
+			$this->assertSame(['reg', 'sch', 'o-uuid'], [$call['register'], $call['schema'], $call['objectId']]);
+		}
+
+		$this->assertSame('e1', $stub->getCalled['entityId']);
+		$this->assertSame('e2', $stub->updateCalled['entityId']);
+		$this->assertSame('e3', $stub->deleteCalled['entityId']);
+	}//end testEveryVerbHandsTheProviderTheRouteAddress()
+
 	public function testALinkOfAnotherObjectAnswers404Not500(): void {
 		$contacts = $this->createMock(\OCA\OpenRegister\Service\ContactService::class);
 		$contacts->expects($this->once())
@@ -590,6 +789,29 @@ class ObjectIntegrationsControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_NOT_FOUND, $controller->destroy('r', 's', 'o', 'stub', 'e')->getStatus());
 		$this->assertSame([], $stub->deleteCalled);
 	}//end testAnObjectWithoutAUuidIsNotFound()
+
+	/**
+	 * A provider refusing an argument answers 400 with the provider's own message.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md
+	 */
+	public function testAnInvalidArgumentFromTheProviderAnswers400(): void {
+		$registry = new IntegrationRegistry(new NullLogger());
+		$registry->addProvider(
+			new class('stub') extends _ControllerStubProvider {
+				public function get(ObjectRef $ref, string $entityId): array {
+					throw new \InvalidArgumentException('entityId must be numeric');
+				}//end get()
+			}
+		);
+
+		$response = $this->buildController($registry)->show('r', 's', 'o', 'stub', 'not-a-number');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame(['message' => 'entityId must be numeric'], $response->getData());
+	}//end testAnInvalidArgumentFromTheProviderAnswers400()
 
 	public function testUnknownIntegrationReturns404(): void {
 		$registry = new IntegrationRegistry(new NullLogger());
@@ -626,6 +848,57 @@ class ObjectIntegrationsControllerTest extends TestCase {
 		$this->assertSame(ProviderUnavailableException::CAUSE_UPSTREAM_SERVICE_DOWN, $body['details']['cause']);
 	}//end testProviderUnavailableReturns503WithCause()
 
+	/**
+	 * A provider refusal (the upstream answered 401 or 403) answers 403, not 503.
+	 *
+	 * @spec openspec/changes/integrations-refusal-403/specs/generic-integrations/spec.md#requirement-the-object-integrations-endpoint-answers-a-provider-refusal-with-403
+	 */
+	public function testProviderAuthRefusalReturns403WithCause(): void {
+		$registry = new IntegrationRegistry(new NullLogger());
+		$registry->addProvider(
+			new _ControllerStubProvider(
+				id: 'stub',
+				createThrowsUnavailable: true,
+				unavailableCause: ProviderUnavailableException::CAUSE_PROVIDER_AUTH
+			)
+		);
+
+		$request = $this->buildRequest([]);
+		$controller = $this->buildController($registry, $request);
+		$response = $controller->create('r', 's', 'o', 'stub');
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		$body = $response->getData();
+		$this->assertSame(Http::STATUS_FORBIDDEN, $body['code']);
+		$this->assertSame(ProviderUnavailableException::CAUSE_PROVIDER_AUTH, $body['details']['cause']);
+	}//end testProviderAuthRefusalReturns403WithCause()
+
+	/**
+	 * Every cause other than provider-auth still answers 503 (AD-23).
+	 *
+	 * @spec openspec/changes/integrations-refusal-403/specs/generic-integrations/spec.md#requirement-the-object-integrations-endpoint-answers-a-provider-refusal-with-403
+	 */
+	public function testOtherUnavailableCausesStill503(): void {
+		$causes = [
+			ProviderUnavailableException::CAUSE_OPENCONNECTOR_DOWN,
+			ProviderUnavailableException::CAUSE_OPENCONNECTOR_SOURCE_MISSING,
+			ProviderUnavailableException::CAUSE_UPSTREAM_SERVICE_DOWN,
+			ProviderUnavailableException::CAUSE_CONNECTOR_CANNOT_WITHHOLD_BODIES,
+		];
+		foreach ($causes as $cause) {
+			$registry = new IntegrationRegistry(new NullLogger());
+			$registry->addProvider(
+				new _ControllerStubProvider(id: 'stub', createThrowsUnavailable: true, unavailableCause: $cause)
+			);
+
+			$controller = $this->buildController($registry, $this->buildRequest([]));
+			$response = $controller->create('r', 's', 'o', 'stub');
+
+			$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $response->getStatus(), $cause);
+			$this->assertSame($cause, $response->getData()['details']['cause']);
+		}
+	}//end testOtherUnavailableCausesStill503()
+
 
 	/**
 	 * The notes leaf, read by someone who cannot update the object, answers
@@ -633,7 +906,7 @@ class ObjectIntegrationsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @spec openspec/specs/integration-activity/spec.md
 	 */
 	public function testATimelineLeafIsFilteredForACallerWithoutUpdate(): void {
 		$registry = new IntegrationRegistry(new NullLogger());
@@ -648,10 +921,13 @@ class ObjectIntegrationsControllerTest extends TestCase {
 			)
 		);
 
-		$visibility = new \OCA\OpenRegister\Notifications\Service\TimelineVisibilityService(
-			new \OCA\OpenRegister\Notifications\Service\TimelineVisibilityPlatform($this->createMock(SchemaMapper::class), $this->createMock(\OCP\IUserSession::class), new NullLogger()),
-			$this->permissionHandlerAnswering(false),
-			$this->createMock(\OCA\OpenRegister\Db\AuditTrailMapper::class)
+		$visibility = new \OCA\OpenRegister\Notifications\Service\ObjectTimeline(
+			new \OCA\OpenRegister\Notifications\Service\TimelineVisibilityService(
+				new \OCA\OpenRegister\Notifications\Service\TimelineVisibilityPlatform($this->createMock(SchemaMapper::class), $this->createMock(\OCP\IUserSession::class), new NullLogger()),
+				$this->permissionHandlerAnswering(false),
+				$this->createMock(\OCA\OpenRegister\Db\AuditTrailMapper::class)
+			),
+			$this->createMock(\Psr\Container\ContainerInterface::class)
 		);
 
 		$controller = $this->buildController(
@@ -673,16 +949,19 @@ class ObjectIntegrationsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @spec openspec/specs/integration-activity/spec.md
 	 */
 	public function testANonTimelineLeafIsUntouched(): void {
 		$registry = new IntegrationRegistry(new NullLogger());
 		$registry->addProvider(new _ControllerStubProvider('files'));
 
-		$visibility = new \OCA\OpenRegister\Notifications\Service\TimelineVisibilityService(
-			new \OCA\OpenRegister\Notifications\Service\TimelineVisibilityPlatform($this->createMock(SchemaMapper::class), $this->createMock(\OCP\IUserSession::class), new NullLogger()),
-			$this->permissionHandlerAnswering(false),
-			$this->createMock(\OCA\OpenRegister\Db\AuditTrailMapper::class)
+		$visibility = new \OCA\OpenRegister\Notifications\Service\ObjectTimeline(
+			new \OCA\OpenRegister\Notifications\Service\TimelineVisibilityService(
+				new \OCA\OpenRegister\Notifications\Service\TimelineVisibilityPlatform($this->createMock(SchemaMapper::class), $this->createMock(\OCP\IUserSession::class), new NullLogger()),
+				$this->permissionHandlerAnswering(false),
+				$this->createMock(\OCA\OpenRegister\Db\AuditTrailMapper::class)
+			),
+			$this->createMock(\Psr\Container\ContainerInterface::class)
 		);
 
 		$controller = $this->buildController(
@@ -709,4 +988,125 @@ class ObjectIntegrationsControllerTest extends TestCase {
 		$handler->method('hasPermission')->willReturn($verdict);
 		return $handler;
 	}//end permissionHandlerAnswering()
+
+	/**
+	 * A provider whose read throws the given failure.
+	 *
+	 * @param \Throwable $failure The failure.
+	 *
+	 * @return IntegrationRegistry A registry holding it under `stub`.
+	 */
+	private static function registryFailingWith(\Throwable $failure): IntegrationRegistry {
+		$registry = new IntegrationRegistry(new NullLogger());
+		$registry->addProvider(
+			new class($failure) extends _ControllerStubProvider {
+				public function __construct(private \Throwable $failure) {
+					parent::__construct('stub');
+				}
+
+				public function get(ObjectRef $ref, string $entityId): array {
+					throw $this->failure;
+				}
+			}
+		);
+
+		return $registry;
+	}//end registryFailingWith()
+
+	/**
+	 * The `visibility` query parameters a timeline listing may receive, and what reaches the filter.
+	 *
+	 * @return array<string, array{0: array<string, mixed>, 1: string|null}>
+	 */
+	public static function requestedVisibilityProvider(): array {
+		return [
+			'a string is passed on' => [['visibility' => 'internal'], 'internal'],
+			'an absent parameter is null' => [[], null],
+			'an array is null' => [['visibility' => ['internal']], null],
+		];
+	}//end requestedVisibilityProvider()
+
+	/**
+	 * A timeline listing hands the visibility filter the `visibility` parameter only when it is a string.
+	 *
+	 * @param array<string, mixed> $params   The query parameters.
+	 * @param string|null          $expected What the filter receives as the requested visibility.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('requestedVisibilityProvider')]
+	public function testATimelineListingPassesTheRequestedVisibilityOnlyAsAString(array $params, ?string $expected): void {
+		$registry = new IntegrationRegistry(new NullLogger());
+		$registry->addProvider(new _ControllerStubProvider(id: 'notes', listEnvelope: [['id' => '1']]));
+
+		$received   = new \ArrayObject();
+		$visibility = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface::class);
+		$visibility->method('isTimelineIntegration')->willReturn(true);
+		$visibility->method('effectiveFilter')->willReturnCallback(
+			function (?\OCA\OpenRegister\Db\ObjectEntity $object, ?string $requested) use ($received): ?string {
+				$received['requested'] = $requested;
+				return null;
+			}
+		);
+		$visibility->method('filterRows')->willReturnArgument(0);
+
+		$controller = $this->buildController($registry, $this->buildRequest($params), null, $visibility);
+		$response   = $controller->index('r', 's', 'o', 'notes');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertTrue($received->offsetExists('requested'), 'the visibility filter must be asked');
+		$this->assertSame($expected, $received['requested']);
+	}//end testATimelineListingPassesTheRequestedVisibilityOnlyAsAString()
+
+	/**
+	 * A provider failure answers a fixed 500 message, never the provider's own text.
+	 *
+	 * @return void
+	 */
+	public function testAProviderFailureAnswersAFixed500(): void {
+		$response = $this->buildController(self::registryFailingWith(new \RuntimeException('imap password rejected')))
+			->show('r', 's', 'o', 'stub', 'entity-id');
+
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		$this->assertSame(['message' => 'Integration call failed'], $response->getData());
+	}//end testAProviderFailureAnswersAFixed500()
+
+	/**
+	 * A linked thing the provider cannot find answers 404 with its message.
+	 *
+	 * @return void
+	 */
+	public function testALinkedThingThatIsNotFoundAnswers404(): void {
+		$response = $this->buildController(self::registryFailingWith(new \Exception('Mail not found', Http::STATUS_NOT_FOUND)))
+			->show('r', 's', 'o', 'stub', 'entity-id');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['message' => 'Mail not found'], $response->getData());
+	}//end testALinkedThingThatIsNotFoundAnswers404()
+
+	/**
+	 * An error (not an exception) carrying 404 is a 404 too.
+	 *
+	 * @return void
+	 */
+	public function testAnErrorCarrying404Answers404(): void {
+		$response = $this->buildController(self::registryFailingWith(new \Error('Gone', Http::STATUS_NOT_FOUND)))
+			->show('r', 's', 'o', 'stub', 'entity-id');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['message' => 'Gone'], $response->getData());
+	}//end testAnErrorCarrying404Answers404()
+
+	/**
+	 * A provider refusing its arguments answers 400 with its message.
+	 *
+	 * @return void
+	 */
+	public function testAProviderRefusingItsArgumentsAnswers400(): void {
+		$response = $this->buildController(self::registryFailingWith(new \InvalidArgumentException('entity id must be numeric')))
+			->show('r', 's', 'o', 'stub', 'entity-id');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame(['message' => 'entity id must be numeric'], $response->getData());
+	}//end testAProviderRefusingItsArgumentsAnswers400()
 }//end class

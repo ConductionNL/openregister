@@ -8,6 +8,6 @@
 use OCA\OpenRegister\Service\ScriptManifestLoader;
 
 $appId = OCA\OpenRegister\AppInfo\Application::APP_ID;
-ScriptManifestLoader::addEntryScripts($appId, 'accessLink', $appId.'-access-link');
+(new ScriptManifestLoader())->addEntryScripts($appId, 'accessLink', $appId.'-access-link');
 ?>
 <div id="openregister-access-link"></div>

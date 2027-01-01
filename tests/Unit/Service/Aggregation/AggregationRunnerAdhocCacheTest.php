@@ -21,8 +21,9 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Aggregation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
+use OCA\OpenRegister\Search\Service\Aggregation\AggregationSlot;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -31,8 +32,13 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationCache;
+use OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
+use OCA\OpenRegister\Service\Aggregation\AggregationAccess;
+use OCA\OpenRegister\Service\Aggregation\AggregationCaller;
+use OCA\OpenRegister\Service\Aggregation\AggregationPresentation;
+use OCA\OpenRegister\Service\Aggregation\AggregationSources;
 use OCA\OpenRegister\Service\LanguageService;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
@@ -105,33 +111,46 @@ class AggregationRunnerAdhocCacheTest extends TestCase {
 		$this->magicMapper->method('findAllInRegisterSchemaTable')->willReturn([]);
 
 		$this->runner = new AggregationRunner(
-			catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->magicMapper),
-			placeholders: $this->placeholderResolver,
-			db: $this->db,
+			sources: new AggregationSources(
+				catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->magicMapper),
+				db: $this->db
+			),
 			cache: $this->cache,
-			permissionHandler: $this->permissionHandler,
-			userSession: $this->userSession,
-			organisationService: $this->organisationService,
-			organizationHandler: $this->orgHandlerScopedTo('__no_active_org__'),
-			translationHandler: $this->translationHandler,
-			languageService: $this->languageService,
+			access: new AggregationAccess(
+				permissionHandler: $this->permissionHandler,
+				organizationHandler: $this->orgHandlerScopedTo('__no_active_org__')
+			),
+			caller: new AggregationCaller(
+				userSession: $this->userSession,
+				organisationService: $this->organisationService,
+				placeholders: $this->placeholderResolver
+			),
+			presentation: new AggregationPresentation(
+				translationHandler: $this->translationHandler,
+				languageService: $this->languageService
+			)
 		);
 
 	}//end setUp()
 
+	/**
+	 * @spec openspec/specs/aggregation-api/spec.md#scenario-cache-miss-populates-second-call-hits
+	 */
 	public function testCacheHitFlipsCachedFlagAndSkipsDispatch(): void {
 		$stored = ['groups' => [['key' => '2026-05-01T00:00:00Z', 'value' => 7]], 'backend' => 'postgres', 'cached' => false];
 
 		// Cache hit: getAdhoc returns the stored envelope; the runner MUST
 		// NOT execute the underlying dispatch (magicMapper::findAll would
 		// be called by bucketInPhp on a miss; assert it's not called).
-		$this->cache->method('getAdhoc')->willReturn($stored);
+		$this->cache->method('get')->willReturn($stored);
 		$this->magicMapper->expects($this->never())->method('findAllInRegisterSchemaTable');
-		$this->cache->expects($this->never())->method('setAdhoc');
+		$this->cache->expects($this->never())->method('set');
 
 		$query = AggregationQuery::create(
 			metric: 'count',
-			dateBucket: ['field' => 'created', 'start' => '2026-05-01T00:00:00Z', 'end' => '2026-05-22T00:00:00Z', 'gap' => 'day']
+			layout: new AggregationLayout(
+				dateBucket: ['field' => 'created', 'start' => '2026-05-01T00:00:00Z', 'end' => '2026-05-22T00:00:00Z', 'gap' => 'day']
+			)
 		);
 
 		$result = $this->runner->runAdhoc(
@@ -146,20 +165,25 @@ class AggregationRunnerAdhocCacheTest extends TestCase {
 
 	}//end testCacheHitFlipsCachedFlagAndSkipsDispatch()
 
+	/**
+	 * @spec openspec/specs/aggregation-api/spec.md#scenario-cache-miss-populates-second-call-hits
+	 */
 	public function testCacheMissPopulatesCacheWithEnvelope(): void {
 		// Cache miss: dispatch runs, envelope is written back via setAdhoc.
-		$this->cache->method('getAdhoc')->willReturn(null);
+		$this->cache->method('get')->willReturn(null);
 
 		$stored = null;
 		$this->cache->expects($this->once())
-			->method('setAdhoc')
-			->willReturnCallback(function ($_reg, $_sch, $_query, array $result) use (&$stored) {
+			->method('set')
+			->willReturnCallback(function ($_slot, array $result) use (&$stored) {
 				$stored = $result;
 			});
 
 		$query = AggregationQuery::create(
 			metric: 'count',
-			dateBucket: ['field' => 'created', 'start' => '2026-05-01T00:00:00Z', 'end' => '2026-05-22T00:00:00Z', 'gap' => 'day']
+			layout: new AggregationLayout(
+				dateBucket: ['field' => 'created', 'start' => '2026-05-01T00:00:00Z', 'end' => '2026-05-22T00:00:00Z', 'gap' => 'day']
+			)
 		);
 
 		$result = $this->runner->runAdhoc(
@@ -176,16 +200,14 @@ class AggregationRunnerAdhocCacheTest extends TestCase {
 	}//end testCacheMissPopulatesCacheWithEnvelope()
 
 	public function testCachePassesResolvedQueryToBothGetAndSet(): void {
-		$this->cache->method('getAdhoc')->willReturn(null);
-
 		$capturedGet = null;
 		$capturedSet = null;
-		$this->cache->method('getAdhoc')->willReturnCallback(function ($_reg, $_sch, AggregationQuery $q) use (&$capturedGet) {
-			$capturedGet = $q;
+		$this->cache->method('get')->willReturnCallback(function (AggregationSlot $slot) use (&$capturedGet) {
+			$capturedGet = $slot;
 			return null;
 		});
-		$this->cache->method('setAdhoc')->willReturnCallback(function ($_reg, $_sch, AggregationQuery $q) use (&$capturedSet) {
-			$capturedSet = $q;
+		$this->cache->method('set')->willReturnCallback(function (AggregationSlot $slot) use (&$capturedSet) {
+			$capturedSet = $slot;
 		});
 
 		$query = AggregationQuery::create(
@@ -202,9 +224,9 @@ class AggregationRunnerAdhocCacheTest extends TestCase {
 		$this->assertNotNull($capturedGet);
 		$this->assertNotNull($capturedSet);
 		$this->assertSame(
-			$capturedGet->toArray(),
-			$capturedSet->toArray(),
-			'cache read and cache write MUST use the same resolved query value'
+			[$capturedGet->registerSlug, $capturedGet->schemaSlug, $capturedGet->name, $capturedGet->filter],
+			[$capturedSet->registerSlug, $capturedSet->schemaSlug, $capturedSet->name, $capturedSet->filter],
+			'cache read and cache write MUST use the same slot of the resolved query'
 		);
 
 	}//end testCachePassesResolvedQueryToBothGetAndSet()
@@ -230,16 +252,24 @@ class AggregationRunnerAdhocCacheTest extends TestCase {
 		);
 
 		$runner = new AggregationRunner(
-			catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->magicMapper),
-			placeholders: $this->placeholderResolver,
-			db: $this->db,
+			sources: new AggregationSources(
+				catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->magicMapper),
+				db: $this->db
+			),
 			cache: $this->cache,
-			permissionHandler: $this->permissionHandler,
-			userSession: $this->userSession,
-			organisationService: $this->organisationService,
-			organizationHandler: $this->orgHandlerScopedTo('__no_active_org__'),
-			translationHandler: $translationHandler,
-			languageService: $languageService,
+			access: new AggregationAccess(
+				permissionHandler: $this->permissionHandler,
+				organizationHandler: $this->orgHandlerScopedTo('__no_active_org__')
+			),
+			caller: new AggregationCaller(
+				userSession: $this->userSession,
+				organisationService: $this->organisationService,
+				placeholders: $this->placeholderResolver
+			),
+			presentation: new AggregationPresentation(
+				translationHandler: $translationHandler,
+				languageService: $languageService
+			)
 		);
 
 		// Group keys come back raw from the DB: native SQL as a JSON string,
@@ -252,11 +282,13 @@ class AggregationRunnerAdhocCacheTest extends TestCase {
 			'backend' => 'postgres',
 			'cached' => false,
 		];
-		$this->cache->method('getAdhoc')->willReturn($stored);
+		$this->cache->method('get')->willReturn($stored);
 
 		$query = AggregationQuery::create(
 			metric: 'count',
-			groupBy: ['field' => 'stage']
+			layout: new AggregationLayout(
+				groupBy: ['field' => 'stage']
+			)
 		);
 
 		$result = $runner->runAdhoc(

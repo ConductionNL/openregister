@@ -29,19 +29,20 @@ use OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler;
 use OCA\OpenRegister\Twig\MappingExtension;
 use OCA\OpenRegister\Twig\MappingRuntimeLoader;
 use OCA\OpenRegister\Twig\MappingTwigInstallerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Twig\Environment;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Twig\MappingExtension
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ComputedExpression
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldCycleWalk
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ComputedPass
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Twig\MappingExtension::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ComputedExpression::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldCycleWalk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ComputedPass::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ComputedFieldCycleTest extends TestCase {
 
 	/**
@@ -114,6 +115,32 @@ class ComputedFieldCycleTest extends TestCase {
 
 		$this->assertSame(['aantal' => 2, 'prijs' => 5, 'subtotaal' => 10, 'totaal' => 11], $data);
 	}//end testAValidChainIsEvaluated()
+
+	/**
+	 * A field declared before the computed field it reads is still evaluated after it, and no cycle is flagged.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-valid-dependency-chain-is-not-flagged
+	 * @e2e computed-fields::valid-dependency-chain-is-not-flagged
+	 *
+	 * @return void
+	 */
+	public function testAChainIsEvaluatedInDependencyOrderNotDeclarationOrder(): void {
+		$schema = $this->schema(
+			[
+				'totaal' => $this->computed(expression: '{{ subtotaal + 1 }}'),
+				'subtotaal' => $this->computed(expression: '{{ aantal * prijs }}'),
+				'aantal' => ['type' => 'number'],
+				'prijs' => ['type' => 'number'],
+			]
+		);
+		$handler = $this->handler();
+
+		$this->assertSame([], $handler->detectCircularDependencies(schema: $schema));
+		$this->assertSame(
+			['aantal' => 2, 'prijs' => 5, 'totaal' => 11, 'subtotaal' => 10],
+			$handler->evaluateComputedFields(data: ['aantal' => 2, 'prijs' => 5], pass: new ComputedPass(schema: $schema))
+		);
+	}//end testAChainIsEvaluatedInDependencyOrderNotDeclarationOrder()
 
 	/**
 	 * A field that references itself is null and logged.

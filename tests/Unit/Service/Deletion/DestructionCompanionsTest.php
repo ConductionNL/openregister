@@ -25,17 +25,17 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTimelineLinksInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectCalendarTasksInterface;
 use OCA\OpenRegister\Service\Deletion\DestructionCompanions;
 use OCA\OpenRegister\Service\FileService;
-use OCA\OpenRegister\Service\ObjectFilesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface;
 use OCA\OpenRegister\Service\ObjectRelationCleanupService;
 use OCA\OpenRegister\Service\TaskService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * The tasks and timeline links are reached through contracts owned below Core, and every companion stays optional.
- *
- * @covers \OCA\OpenRegister\Service\Deletion\DestructionCompanions
  */
+#[CoversClass(\OCA\OpenRegister\Service\Deletion\DestructionCompanions::class)]
 final class DestructionCompanionsTest extends TestCase {
 
 	/**

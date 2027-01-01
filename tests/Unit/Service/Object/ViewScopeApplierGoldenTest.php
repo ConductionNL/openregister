@@ -24,6 +24,8 @@ use Exception;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
 use OCA\OpenRegister\Service\Object\ViewScopeApplier;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -31,12 +33,12 @@ use RuntimeException;
 
 /**
  * The merged queries, lookups, refusals and log lines of the view scope.
- *
- * @covers \OCA\OpenRegister\Service\Object\ViewScopeApplier
- * @uses   \OCA\OpenRegister\Service\Object\ViewScopeRun
- * @uses   \OCA\OpenRegister\Search\Db\View
- * @uses   \OCA\OpenRegister\Search\Service\StoredViewQueries
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ViewScopeApplier::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ViewScopeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\View::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\StoredViewQueries::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ViewScopeApplierGoldenTest extends TestCase {
 	/**
 	 * Stored queries by view id. A missing id cannot be resolved.

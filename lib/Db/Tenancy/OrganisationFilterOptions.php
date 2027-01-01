@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Db\Tenancy;
 /**
  * The optional settings of an organisation filter (ADR-011 Rule 2 Options object).
  *
- * The defaults are the ones MultiTenancyTrait::applyOrganisationFilter() has
+ * The defaults are the ones MultiTenancyTrait::applyOrganisationScope() has
  * always applied: the `organisation` column, no NULL-organisation rows, no
  * table alias, multitenancy on.
  */
@@ -37,6 +37,8 @@ final class OrganisationFilterOptions {
 	 * @param bool   $allowNullOrg        Whether admins see rows without an organisation.
 	 * @param string $tableAlias          Optional table alias for the column.
 	 * @param bool   $multiTenancyEnabled Whether the filter applies at all.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly string $columnName = 'organisation',

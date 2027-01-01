@@ -21,19 +21,22 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+ * @spec openspec/specs/flow-typed-principals/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Flow\Principal;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Principal;
 
+use OCA\OpenRegister\Service\Flow\Principal\IPrincipalExistence;
 use OCA\OpenRegister\Service\Flow\Principal\IPrincipalResolver;
 use OCA\OpenRegister\Service\Flow\Principal\PrincipalReference;
 use OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry;
 use OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -98,12 +101,39 @@ class MutableResolver implements IPrincipalResolver {
 }//end class
 
 /**
- * Tests for {@see PrincipalResolverRegistry}.
- *
- * @covers \OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry
- * @uses \OCA\OpenRegister\Service\Flow\Principal\PrincipalReference
- * @uses \OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent
+ * A resolver that also says whether a principal exists.
  */
+class ExistenceResolver extends MutableResolver implements IPrincipalExistence {
+
+	/**
+	 * The ids that exist, members or not.
+	 *
+	 * @var array<int, string>
+	 */
+	public array $known = [];
+
+	/**
+	 * Whether the id exists.
+	 *
+	 * @param string $id The id.
+	 *
+	 * @return bool True when known.
+	 */
+	public function exists(string $id): bool {
+		if ($id === 'boom') {
+			throw new RuntimeException('directory down');
+		}
+
+		return in_array($id, $this->known, true);
+	}//end exists()
+}//end class
+
+/**
+ * Tests for {@see PrincipalResolverRegistry}.
+ */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Principal\PrincipalReference::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent::class)]
 final class PrincipalResolverRegistryTest extends TestCase {
 
 	/**
@@ -283,4 +313,24 @@ final class PrincipalResolverRegistryTest extends TestCase {
 
 		$this->assertSame(1, $dispatched);
 	}//end testContributionIsCollectedOncePerRequest()
+
+	/**
+	 * A group that exists without members, one that does not exist, an unknown
+	 * type, a resolver that cannot say and one that throws are told apart.
+	 *
+	 * @return void
+	 */
+	public function testExistenceIsToldApartFromMembership(): void {
+		$groups        = new ExistenceResolver();
+		$groups->known = ['empty'];
+		$silent        = new MutableResolver(type: 'position');
+		$registry      = $this->registryOf([$groups, $silent]);
+
+		$this->assertTrue($registry->exists(reference: PrincipalReference::from(value: ['type' => 'group', 'id' => 'empty'])));
+		$this->assertSame([], $registry->resolve(reference: PrincipalReference::from(value: ['type' => 'group', 'id' => 'empty'])));
+		$this->assertFalse($registry->exists(reference: PrincipalReference::from(value: ['type' => 'group', 'id' => 'nope'])));
+		$this->assertFalse($registry->exists(reference: PrincipalReference::from(value: ['type' => 'gremium', 'id' => 'raad'])));
+		$this->assertNull($registry->exists(reference: PrincipalReference::from(value: ['type' => 'position', 'id' => 'chair'])));
+		$this->assertNull($registry->exists(reference: PrincipalReference::from(value: ['type' => 'group', 'id' => 'boom'])));
+	}//end testExistenceIsToldApartFromMembership()
 }//end class

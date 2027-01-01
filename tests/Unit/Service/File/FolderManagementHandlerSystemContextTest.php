@@ -20,7 +20,7 @@ declare(strict_types=1);
  * @category Tests
  * @package  OCA\OpenRegister\Tests\Unit\Service\File
  *
- * @spec openspec/changes/validate-self-folder-access/specs/self-folder-access-control/spec.md
+ * @spec openspec/specs/self-folder-access-control/spec.md
  */
 
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
@@ -32,6 +32,11 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Exception\FolderAccessDeniedException;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
+use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
+use OCA\OpenRegister\Service\File\FolderSignals;
+use OCA\OpenRegister\Service\File\FolderCaller;
+use OCA\OpenRegister\Service\File\FolderRecordMappers;
+use OCA\OpenRegister\Service\File\FolderTree;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\Files\Config\ICachedMountFileInfo;
@@ -44,7 +49,8 @@ use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Service\File\FolderAccessCheck;
+use OCA\OpenRegister\Kernel\Contracts\Core\FolderAccessCheck;
+use OCA\OpenRegister\Tests\Unit\Support\FolderDenialAuditDispatcher;
 
 /**
  * System-context recognition and managed-folder re-validation.
@@ -88,15 +94,19 @@ class FolderManagementHandlerSystemContextTest extends TestCase {
 		$this->fileService = $this->createMock(FileService::class);
 
 		$this->handler = new FolderManagementHandler(
-			rootFolder: $this->rootFolder,
-			objectEntityMapper: $this->createMock(MagicMapper::class),
-			registerMapper: $this->createMock(RegisterMapper::class),
-			userSession: $this->userSession,
-			groupManager: $this->createMock(IGroupManager::class),
-			logger: $this->createMock(LoggerInterface::class),
-			auditTrailMapper: $this->auditTrailMapper,
-			mountCache: $this->mountCache,
-			folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class)
+			services: new FolderManagementHandlerServices(
+				tree: new FolderTree($this->rootFolder, $this->mountCache),
+				records: new FolderRecordMappers(
+					$this->createMock(MagicMapper::class),
+					$this->createMock(RegisterMapper::class),
+					$this->createMock(RegisterFolderRecordsInterface::class)
+				),
+				caller: new FolderCaller($this->userSession, $this->createMock(IGroupManager::class)),
+				signals: new FolderSignals(
+					$this->createMock(LoggerInterface::class),
+					new FolderDenialAuditDispatcher($this->auditTrailMapper, $this->createMock(LoggerInterface::class))
+				)
+			)
 		);
 		$this->handler->setFileService($this->fileService);
 
@@ -180,7 +190,7 @@ class FolderManagementHandlerSystemContextTest extends TestCase {
 
 		$this->auditTrailMapper->expects($this->never())->method('insert');
 
-		$resolved = SystemOperationContext::run(
+		$resolved = (new SystemOperationContext())->run(
 			fn (): Folder => $this->handler->assertFolderIsAccessible(check: new FolderAccessCheck(folderId: '42'))
 		);
 
@@ -204,7 +214,7 @@ class FolderManagementHandlerSystemContextTest extends TestCase {
 		$this->auditTrailMapper->expects($this->once())->method('insert');
 		$this->expectException(FolderAccessDeniedException::class);
 
-		SystemOperationContext::run(
+		(new SystemOperationContext())->run(
 			fn (): Folder => $this->handler->assertFolderIsAccessible(check: new FolderAccessCheck(folderId: '77'))
 		);
 

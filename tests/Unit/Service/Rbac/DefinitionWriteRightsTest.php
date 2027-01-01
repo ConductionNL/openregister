@@ -29,12 +29,13 @@ use OCA\OpenRegister\Service\Rbac\DefinitionWriteRights;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\DefinitionWriteRights
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\DefinitionWriteRights::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class DefinitionWriteRightsTest extends TestCase {
 
 	/**

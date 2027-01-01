@@ -44,6 +44,19 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20260430180000 extends SimpleMigrationStep {
 	/**
+	 * The nullable 64-character columns added where missing, in order.
+	 */
+	private const COLUMNS = ['register_id', 'schema_id', 'object_uuid'];
+
+	/**
+	 * The indexes added where missing, in order: name => columns.
+	 */
+	private const INDEXES = [
+		'idx_relations_register_schema' => ['register_id', 'schema_id'],
+		'idx_relations_object_uuid'     => ['object_uuid'],
+	];
+
+	/**
 	 * Add register_id + schema_id + object_uuid + indexes when missing.
 	 *
 	 * @param IOutput $output Migration output sink.
@@ -52,6 +65,7 @@ class Version1Date20260430180000 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
@@ -63,46 +77,41 @@ class Version1Date20260430180000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table = $schema->getTable(tableName: 'openregister_entity_relations');
-
-		if ($table->hasColumn(name: 'register_id') === false) {
-			$table->addColumn(
-				name: 'register_id',
-				typeName: Types::STRING,
-				options: ['notnull' => false, 'length' => 64]
-			);
-		}
-
-		if ($table->hasColumn(name: 'schema_id') === false) {
-			$table->addColumn(
-				name: 'schema_id',
-				typeName: Types::STRING,
-				options: ['notnull' => false, 'length' => 64]
-			);
-		}
-
-		if ($table->hasColumn(name: 'object_uuid') === false) {
-			$table->addColumn(
-				name: 'object_uuid',
-				typeName: Types::STRING,
-				options: ['notnull' => false, 'length' => 64]
-			);
-		}
-
-		if ($table->hasIndex(name: 'idx_relations_register_schema') === false) {
-			$table->addIndex(
-				columnNames: ['register_id', 'schema_id'],
-				indexName: 'idx_relations_register_schema'
-			);
-		}
-
-		if ($table->hasIndex(name: 'idx_relations_object_uuid') === false) {
-			$table->addIndex(
-				columnNames: ['object_uuid'],
-				indexName: 'idx_relations_object_uuid'
-			);
-		}
+		$this->addMissingColumns(schema: $schema);
+		$this->addMissingIndexes(schema: $schema);
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Add the register, schema and object columns the relations table does not have yet, in order.
+	 *
+	 * @param ISchemaWrapper $schema The schema.
+	 *
+	 * @return void
+	 */
+	private function addMissingColumns(ISchemaWrapper $schema): void {
+		$table = $schema->getTable(tableName: 'openregister_entity_relations');
+		foreach (self::COLUMNS as $name) {
+			if ($table->hasColumn(name: $name) === false) {
+				$table->addColumn(name: $name, typeName: Types::STRING, options: ['notnull' => false, 'length' => 64]);
+			}
+		}
+	}//end addMissingColumns()
+
+	/**
+	 * Add the indexes the relations table does not have yet, in order.
+	 *
+	 * @param ISchemaWrapper $schema The schema.
+	 *
+	 * @return void
+	 */
+	private function addMissingIndexes(ISchemaWrapper $schema): void {
+		$table = $schema->getTable(tableName: 'openregister_entity_relations');
+		foreach (self::INDEXES as $index => $columns) {
+			if ($table->hasIndex(name: $index) === false) {
+				$table->addIndex(columnNames: $columns, indexName: $index);
+			}
+		}
+	}//end addMissingIndexes()
 }//end class

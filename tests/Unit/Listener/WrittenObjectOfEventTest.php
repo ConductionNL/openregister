@@ -33,35 +33,38 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Listener\AggregationCacheInvalidationListener;
 use OCA\OpenRegister\Listener\AnnotationNotificationListener;
 use OCA\OpenRegister\Listener\FacetCacheInvalidationListener;
-use OCA\OpenRegister\Notifications\Service\Notification\NotificationRuleDispatcherInterface;
-use OCA\OpenRegister\Search\Service\Aggregation\AggregationCacheInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationCacheInterface;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
 use OCA\OpenRegister\Service\Lifecycle\TransitionActor;
 use OCA\OpenRegister\Service\Lifecycle\TransitionMove;
 use OCA\OpenRegister\Service\Object\FacetCacheVersion;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each listener takes the object from getObject(), else from getNewObject(), else none.
- *
- * @covers \OCA\OpenRegister\Listener\AggregationCacheInvalidationListener
- * @covers \OCA\OpenRegister\Listener\AnnotationNotificationListener
- * @uses   \OCA\OpenRegister\Listener\NotificationTrigger
- * @covers \OCA\OpenRegister\Listener\FacetCacheInvalidationListener
- * @covers \OCA\OpenRegister\Listener\WrittenObjectOfEvent
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Event\ObjectCreatedEvent
- * @uses   \OCA\OpenRegister\Event\ObjectDeletedEvent
- * @uses   \OCA\OpenRegister\Event\ObjectTransitionedEvent
- * @uses   \OCA\OpenRegister\Event\ObjectUpdatedEvent
- * @uses   \OCA\OpenRegister\Event\ObjectUpdatingEvent
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionActor
- * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionMove
- * @uses   \OCA\OpenRegister\Service\Deferral\DeferralOptions
  */
+#[CoversClass(\OCA\OpenRegister\Listener\AggregationCacheInvalidationListener::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\AnnotationNotificationListener::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\NotificationTrigger::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\FacetCacheInvalidationListener::class)]
+#[CoversTrait(\OCA\OpenRegister\Listener\WrittenObjectOfEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectDeletedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectTransitionedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionActor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionMove::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deferral\DeferralOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites::class)]
 class WrittenObjectOfEventTest extends TestCase {
 
 	/**
@@ -74,7 +77,7 @@ class WrittenObjectOfEventTest extends TestCase {
 			'facet' => new FacetCacheInvalidationListener($this->createMock(FacetCacheVersion::class)),
 			'aggregation' => new AggregationCacheInvalidationListener($this->createMock(AggregationCacheInterface::class)),
 			'notification' => new AnnotationNotificationListener(
-				$this->createMock(NotificationRuleDispatcherInterface::class),
+				$this->createMock(NotificationRulesInterface::class),
 				$this->createMock(SchemaMapperInterface::class),
 				$this->createMock(ListenerDeferralService::class)
 			),

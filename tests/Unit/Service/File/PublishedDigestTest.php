@@ -21,7 +21,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
  */
 
 declare(strict_types=1);
@@ -38,9 +38,12 @@ use OCA\OpenRegister\Db\FileDigestMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Files\Db\FileMapperInterface;
+use OCA\OpenRegister\Files\Db\PublicShareRequest;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
 use OCA\OpenRegister\Service\File\FilePublishingHandler;
 use OCA\OpenRegister\Service\File\PublishedDigestService;
+use OCA\OpenRegister\Service\File\PublishedDigestTrail;
+use OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal;
 use OCA\OpenRegister\Service\FileHandlerSupportInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\PublicationRefusalInterface;
 use OCA\OpenRegister\Tests\Unit\Db\RecordingQueryBuilderTrait;
@@ -54,37 +57,57 @@ use OCP\IRequest;
 use OCP\IServerContainer;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\PublishedDigestService
- * @covers \OCA\OpenRegister\Service\File\FilePublishingHandler
- * @covers \OCA\OpenRegister\Db\FileDigestMapper
- * @covers \OCA\OpenRegister\Db\FileDigest
- * @uses   \OCA\OpenRegister\Db\AuditFlowAttribution
- * @uses   \OCA\OpenRegister\Db\AuditTrail
- * @uses   \OCA\OpenRegister\Db\AuditTrailMapper
- * @uses   \OCA\OpenRegister\Db\AuditTrailPayloadHelper
- * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices
- * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChange
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses   \OCA\OpenRegister\Service\Audit\AuditRowAttribution
- * @uses   \OCA\OpenRegister\Service\Audit\AuditTrailCollaborators
- * @uses   \OCA\OpenRegister\Service\Audit\OrganisationContextAttribution
- * @uses   \OCA\OpenRegister\Service\Audit\PurposeAttribution
- * @uses   \OCA\OpenRegister\Service\Audit\TokenAttribution
- * @uses   \OCA\OpenRegister\Service\File\ObjectFileFinder
- * @uses   \OCA\OpenRegister\Service\File\ObjectFileLookup
- * @uses   \OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope
- * @uses   \OCA\OpenRegister\Service\OrganisationContext
- * @uses   \OCA\OpenRegister\Service\SystemOperationContext
- * @uses   \OCA\OpenRegister\Service\WriteCause
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\PublishedDigestService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\FilePublishingHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FileDigestMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FileDigest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditFlowAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\PublicShareRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrailMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrailPayloadHelper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChange::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditRowAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailCollaborators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailAttributionFactories::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailContainerReads::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\OrganisationContextAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\PurposeAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\TokenAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ObjectFileFinder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ObjectFileLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\OriginalCustodyService::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AuditCategory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\PublishedDigestTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ActingAgentAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ActingAgentContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\AnonymisedCopyName::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\PublicationWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\FilePublicShares::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\FilePublicationGuard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\FilePublishingParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\RedactedCopyCustody::class)]
 class PublishedDigestTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -145,8 +168,7 @@ class PublishedDigestTest extends TestCase {
 		$db = $this->digestConnection();
 		$service = new PublishedDigestService(
 			new FileDigestMapper($db),
-			$this->auditTrailMapper(logger: $logger),
-			$this->metadataManager(),
+			new PublishedDigestTrail(new ObjectAuditSeal($this->auditTrailMapper(logger: $logger)), $this->metadataManager()),
 			$db,
 			$logger
 		);
@@ -173,11 +195,13 @@ class PublishedDigestTest extends TestCase {
 	 * Publishing a file through publishFile() records the SHA-256 of its bytes,
 	 * the bytes it covers, the etag and the moment, writes the digest into the
 	 * file's metadata, and only then creates the share, all in one transaction.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#scenario-publishing-seals-the-files-digest
 	 */
 	public function testPublishingRecordsTheDigest(): void {
 		$this->shares->expects($this->once())->method('publishFile')->willReturnCallback(
-			function (int $fileId): array {
-				$this->transactions[] = 'share ' . $fileId;
+			function (PublicShareRequest $request): array {
+				$this->transactions[] = 'share ' . $request->fileId;
 				return ['id' => 7, 'token' => 'tok', 'accessUrl' => 'https://x/s/tok'];
 			}
 		);
@@ -207,6 +231,8 @@ class PublishedDigestTest extends TestCase {
 	 * The `file.published` audit row goes through insertAuditTrails() and
 	 * carries the file id, the object uuid, the digest and the size, and the
 	 * digest record names that row.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#scenario-publishing-seals-the-files-digest
 	 */
 	public function testTheAuditRowCarriesTheDigest(): void {
 		$this->shares->method('publishFile')->willReturn(['id' => 7, 'token' => 'tok', 'accessUrl' => 'https://x/s/tok']);
@@ -258,6 +284,35 @@ class PublishedDigestTest extends TestCase {
 		$this->assertStringContainsString('audit table is read-only', $thrown->getMessage());
 		$this->assertSame(['begin', 'rollBack'], $this->transactions, 'the digest record and metadata are rolled back');
 	}//end testAFailedAuditWriteKeepsTheFilePrivate()
+
+	/**
+	 * The publication window opens when its share is created (`stime` = now,
+	 * file-publication-window), and the only place that creates it is
+	 * publishFile(). At that moment the digest is already recorded and the
+	 * `file.published` audit row written: the window never opens on an
+	 * unsealed file.
+	 */
+	public function testTheWindowOpeningRecordsTheDigest(): void {
+		$atOpening = null;
+		$this->shares->expects($this->once())->method('publishFile')->willReturnCallback(
+			function (PublicShareRequest $request) use (&$atOpening): array {
+				$atOpening = [
+					'digests' => $this->digestInserts(),
+					'auditRows' => count($this->auditStatements),
+					'window' => $request->depublished,
+				];
+				return ['id' => 7, 'token' => 'tok', 'accessUrl' => 'https://x/s/tok'];
+			}
+		);
+
+		$this->handler->publishFile($this->object(), self::FILE_ID);
+
+		$this->assertNotNull($atOpening, 'publishFile() opens the window');
+		$this->assertCount(1, $atOpening['digests'], 'the digest is recorded before the window opens');
+		$this->assertSame(hash('sha256', self::BYTES), $atOpening['digests'][0]['sha256']);
+		$this->assertSame(1, $atOpening['auditRows'], 'the file.published row is written before the window opens');
+		$this->assertNull($atOpening['window'], 'publishing opens the window now; nothing defers the opening');
+	}//end testTheWindowOpeningRecordsTheDigest()
 
 	/**
 	 * Unpublishing closes the open record; publishing again writes a new record

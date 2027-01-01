@@ -24,17 +24,19 @@ use OCA\OpenRegister\Db\FlowRunStep;
 use OCA\OpenRegister\Db\FlowRunStepMapper;
 use OCA\OpenRegister\Service\Flow\FlowRunMarkingStore;
 use OCA\OpenRegister\Service\Flow\FlowStepHistory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowRunMarkingStore
- * @covers \OCA\OpenRegister\Service\Flow\FlowStepHistory
- * @uses \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\Db\FlowRunStep
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunCommit
- * @uses \OCA\OpenRegister\Service\Flow\FlowStepOutcome
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowRunMarkingStore::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowStepHistory::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunStep::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunCommit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepOutcome::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunValues::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class FlowDuplicationGoldenTest extends TestCase {
 
 	/**

@@ -15,6 +15,7 @@ The system SHALL register `MapsProvider` with id='maps', group='docs', requiredA
 
 - **WHEN** the integration registry is built
 - **THEN** the system MUST register `MapsProvider` with id='maps', group='docs', requiredApp='maps', storage='link-table'
+- @e2e exclude {a provider registration with no screen of its own; asserted by phpunit:Service\Integration\Providers\LeafProvidersMetadataTest::testGreenfieldProviderContract (data set maps: id maps, group docs, requiredApp maps, storage link-table)}
 
 ### Requirement: Cached lat/lon
 
@@ -25,6 +26,7 @@ Link table SHALL include `lat`, `lon`, `address`, `address_source`. Rendering SH
 - **GIVEN** 20 linked locations on a dashboard
 - **WHEN** `CnMapCard` renders
 - **THEN** NO geocoding API calls MUST be made
+- @e2e exclude a provider rule with no screen of its own; asserted by phpunit:Service\Integration\Providers\MapsProviderCachedRowsTest::testRowsCarryTheCachedCoordinates (twenty links become twenty rows from their cached coordinates) and ::testTheProviderHasNoWayToGeocode (the provider has no HTTP client or geocoder to call)
 
 ### Requirement: Two Add Flows
 
@@ -62,4 +64,5 @@ The system SHALL expose `requiresPermission() === null`; object and Maps ACLs ap
 
 - **WHEN** `requiresPermission()` is evaluated for the Maps provider
 - **THEN** it MUST return `null` so that the object and Maps ACLs apply
+- @e2e exclude {a provider descriptor with no screen of its own; asserted by phpunit:Service\Integration\Providers\LeafProvidersMetadataTest::testGreenfieldProviderContract (data set maps: requiresPermission() is null; mutation: a non-null default turns it red)}
 

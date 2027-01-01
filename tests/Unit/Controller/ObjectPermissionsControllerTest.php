@@ -56,6 +56,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -63,34 +65,37 @@ use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectPermissionsControllerFa
 
 /**
  * Tasks 7.2 and 7.3, over the wire.
- *
- * @covers \OCA\OpenRegister\Controller\ObjectPermissionsController
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Rbac\AccessReviewGate
- * @uses \OCA\OpenRegister\Service\Rbac\DenyEnforcementMode
- * @uses \OCA\OpenRegister\Service\Rbac\DenyResolver
- * @uses \OCA\OpenRegister\Service\Rbac\ObjectAccessHistory
- * @uses \OCA\OpenRegister\Service\Rbac\ObjectAccessReport
- * @uses \OCA\OpenRegister\Service\Rbac\ObjectPermissionsResolver
- * @uses \OCA\OpenRegister\Service\Rbac\PermissionCatalogue
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Controller\Support\ObjectPermissionsControllerServices
- * @uses \OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions
- * @uses \OCA\OpenRegister\Db\JsonArrayColumn
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Service\Object\GroupRuleRequest
- * @uses \OCA\OpenRegister\Service\Rbac\CallerContext
- * @uses \OCA\OpenRegister\Service\Rbac\HoldersRun
- * @uses \OCA\OpenRegister\Service\Rbac\ObjectAccessReportSources
- * @uses \OCA\OpenRegister\Service\Rbac\ReportedPlace
- * @uses \OCA\OpenRegister\Service\Rbac\RoleActionMap
- * @uses \OCA\OpenRegister\Service\Rbac\RuleOrigin
- * @uses \OCA\OpenRegister\Service\Rbac\WrittenRuleRun
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectPermissionsController::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AccessReviewGate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEnforcementMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectAccessHistory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectAccessReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectPermissionsResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PermissionCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectPermissionsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\CallerContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\HoldersRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectAccessReportSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ReportedPlace::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RoleActionMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RuleOrigin::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\WrittenRuleRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ObjectTrailReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\WrittenRuleAdmission::class)]
 class ObjectPermissionsControllerTest extends TestCase {
 
 	/**
@@ -131,7 +136,7 @@ class ObjectPermissionsControllerTest extends TestCase {
 		$object->setOwner($owner);
 		$object->setAuthorization(['read' => ['stagiairs'], 'deny' => ['read' => ['waarnemers']]]);
 
-		$permissionHandler = $this->createMock(originalClassName: PermissionHandler::class);
+		$permissionHandler = $this->createMock(PermissionHandler::class);
 		$permissionHandler->method('hasPermission')->willReturn($manages);
 		$permissionHandler->method('hasGroupPermission')->willReturn($manages);
 		// The schema below writes rules down, which is what the guard requires
@@ -148,7 +153,7 @@ class ObjectPermissionsControllerTest extends TestCase {
 
 		$permissionHandler->method('resolveAuthorization')->willReturn($resolved);
 
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(ObjectService::class);
 		$objectService->method('getObject')->willReturn($object);
 		if ($registerUnset === true) {
 			$objectService->method('getRegister')->willThrowException(new \RuntimeException('Register not set in ObjectService.'));
@@ -164,7 +169,7 @@ class ObjectPermissionsControllerTest extends TestCase {
 		$register->setAuthorization(['read' => ['directie']]);
 		$register->setConfiguration(['roles' => [['name' => 'behandelaar', 'actions' => ['read', 'update']]]]);
 
-		$registerMapper = $this->createMock(originalClassName: RegisterMapper::class);
+		$registerMapper = $this->createMock(RegisterMapper::class);
 		$registerMapper->method('find')->willReturn($register);
 
 		$schema = new Schema();
@@ -172,22 +177,22 @@ class ObjectPermissionsControllerTest extends TestCase {
 		$schema->setSlug('zaak');
 		$schema->setAuthorization(['roles' => ['behandelaar' => ['behandelaars']]]);
 
-		$schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
+		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('find')->willReturn($schema);
 
-		$auditTrailMapper = $this->createMock(originalClassName: AuditTrailMapper::class);
+		$auditTrailMapper = $this->createMock(AuditTrailMapper::class);
 		$auditTrailMapper->method('findObjectActions')->willReturn($trail);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($userId);
 
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(IUserSession::class);
 		$userSession->method('getUser')->willReturn($user);
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturn($isAdmin);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn(DenyEnforcementMode::MODE_STAGING);
 
 		$report = new ObjectAccessReport(
@@ -199,14 +204,14 @@ class ObjectPermissionsControllerTest extends TestCase {
 
 		return ObjectPermissionsControllerFactory::create(
 			appName: 'openregister',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			objectService: $objectService,
 			report: $report,
 			gate: new AccessReviewGate(
 				objectService: $objectService,
 				report: $report,
 				caller: new CallerContext(userSession: $userSession, groupManager: $groupManager),
-				grantManage: $this->createMock(originalClassName: GrantManageGuard::class)
+				grantManage: $this->createMock(GrantManageGuard::class)
 			),
 			logger: ($logger ?? new NullLogger())
 		);
@@ -281,16 +286,16 @@ class ObjectPermissionsControllerTest extends TestCase {
 	 */
 	public function testAnAccessSetThatCannotBeAssembledIsReportedAsSuch(): void {
 		// The generic message must not be the only trace: the cause is logged.
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error');
 
 		$response = $this->controllerFor(userId: 'bea', owner: 'bea', registerUnset: true, logger: $logger)
 			->index('zaken', 'zaak', self::UUID);
 
-		$this->assertSame(expected: 500, actual: $response->getStatus());
+		$this->assertSame(500, $response->getStatus());
 		$this->assertSame(
-			expected: ['message' => 'The access set for this object could not be assembled'],
-			actual: $response->getData()
+			['message' => 'The access set for this object could not be assembled'],
+			$response->getData()
 		);
 	}//end testAnAccessSetThatCannotBeAssembledIsReportedAsSuch()
 

@@ -23,7 +23,7 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExpressionDefaultsInterface;
-use OCA\OpenRegister\Search\Service\Quality\DedupCreatePolicyInterface;
+use OCA\OpenRegister\Kernel\Contracts\CreateGuardInterface;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
@@ -36,7 +36,7 @@ use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Service\Quality\UniqueHintChecker;
-use OCA\OpenRegister\Service\RetentionServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RecordRetentionStampsInterface;
 use OCA\OpenRegister\Service\Rules\ExpressionDefaultException;
 use OCA\OpenRegister\Service\SettingsService;
 use OCA\OpenRegister\Service\SharedMasterDataService;
@@ -45,6 +45,9 @@ use OCA\OpenRegister\Service\TranslationProjectionService;
 use OCA\OpenRegister\Service\TranslationStatusService;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -54,30 +57,33 @@ use stdClass;
 
 /**
  * Pins the four lazy resolvers: no container, a found service, a container that throws, and a wrong type.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\NestedSaveTransaction
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugBatch
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugClientValue
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugLog
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSource
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugStore
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectHandlers
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectMappers
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPersistence
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPropertyHandlers
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRecords
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectServices
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectTenancy
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\NestedSaveTransaction::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugBatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugClientValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugLog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPersistence::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPropertyHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectTenancy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ExpressionDefaultException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectWriting::class)]
 class SaveObjectContainerServicesGoldenTest extends TestCase {
 
 	/** @var list<string> */
@@ -91,9 +97,9 @@ class SaveObjectContainerServicesGoldenTest extends TestCase {
 	public static function resolvers(): array {
 		return [
 			'shared master data' => ['resolveSharedMasterDataService', SharedMasterDataService::class, 'SharedMasterDataService'],
-			'retention' => ['resolveRetentionService', RetentionServiceInterface::class, 'RetentionService'],
+			'retention' => ['resolveRetentionService', RecordRetentionStampsInterface::class, 'RetentionService'],
 			'unique hints' => ['resolveUniqueHintChecker', UniqueHintChecker::class, 'UniqueHintChecker'],
-			'dedup policy' => ['resolveDedupCreatePolicy', DedupCreatePolicyInterface::class, 'DedupCreatePolicy'],
+			'dedup policy' => ['resolveDedupCreatePolicy', CreateGuardInterface::class, 'DedupCreatePolicy'],
 		];
 	}//end resolvers()
 
@@ -150,8 +156,8 @@ class SaveObjectContainerServicesGoldenTest extends TestCase {
 					),
 					values: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers(
 						translationHandler: $this->createMock(TranslationHandler::class),
-						translationProjectionService: $this->createMock(TranslationProjectionService::class),
-						translationStatusService: $this->createMock(TranslationStatusService::class)
+						sourceLanguages: $this->createMock(TranslationProjectionService::class),
+						translationStatus: $this->createMock(TranslationStatusService::class)
 					)
 				),
 				platform: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform(
@@ -191,34 +197,26 @@ class SaveObjectContainerServicesGoldenTest extends TestCase {
 		return $container;
 	}//end container()
 
-	/**
-	 * @dataProvider resolvers
-	 */
+	#[DataProvider('resolvers')]
 	public function testNoContainerResolvesNothingAndLogsNothing(string $method, string $id, string $label): void {
 		$this->assertNull($this->resolve($method, null));
 		$this->assertSame([], $this->debug);
 	}//end testNoContainerResolvesNothingAndLogsNothing()
 
-	/**
-	 * @dataProvider resolvers
-	 */
+	#[DataProvider('resolvers')]
 	public function testTheContainersServiceIsReturnedAsIs(string $method, string $id, string $label): void {
 		$service = $this->createMock($id);
 		$this->assertSame($service, $this->resolve($method, $this->container($id, $service)));
 		$this->assertSame([], $this->debug);
 	}//end testTheContainersServiceIsReturnedAsIs()
 
-	/**
-	 * @dataProvider resolvers
-	 */
+	#[DataProvider('resolvers')]
 	public function testAFailingContainerResolvesNothingAndLogsWhy(string $method, string $id, string $label): void {
 		$this->assertNull($this->resolve($method, $this->container($id, new RuntimeException('boom'))));
 		$this->assertSame(['[SaveObject] ' . $label . ' not available: boom'], $this->debug);
 	}//end testAFailingContainerResolvesNothingAndLogsWhy()
 
-	/**
-	 * @dataProvider resolvers
-	 */
+	#[DataProvider('resolvers')]
 	public function testAnAnswerOfTheWrongTypeResolvesNothing(string $method, string $id, string $label): void {
 		$this->assertNull($this->resolve($method, $this->container($id, new stdClass())));
 		$this->assertSame([], $this->debug);

@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
  */
 
 declare(strict_types=1);
@@ -30,24 +30,31 @@ use OCA\OpenRegister\Search\Service\ViewAudience;
 use OCA\OpenRegister\Search\Service\ViewDefinition;
 use OCA\OpenRegister\Search\Service\ViewEdit;
 use OCA\OpenRegister\Search\Service\ViewService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Which tree presentations a view save accepts, and why it refuses the others.
- *
- * @covers \OCA\OpenRegister\Search\Service\ViewService
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Search\Db\View
- * @uses \OCA\OpenRegister\Search\Db\ViewFormatting
- * @uses \OCA\OpenRegister\Search\Service\PresentationCheck
- * @uses \OCA\OpenRegister\Search\Service\ViewAudience
- * @uses \OCA\OpenRegister\Search\Service\ViewDefinition
- * @uses \OCA\OpenRegister\Search\Service\ViewEdit
- * @uses \OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators
- * @uses \OCA\OpenRegister\Service\Rbac\HierarchyGrantExpander
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\ViewService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\View::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\ViewFormatting::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\PresentationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewAudience::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewEdit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\HierarchyGrantExpander::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaRefInRegister::class)]
+#[UsesClass(\OCA\OpenRegister\Service\View\ViewAlertDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewEditApplier::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewPresentationRules::class)]
 final class ViewServiceTreeTest extends TestCase {
 
 	/**
@@ -83,10 +90,11 @@ final class ViewServiceTreeTest extends TestCase {
 
 		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->method('find')->willReturnCallback(
-			static fn (string|int $id): Schema => ['afdelingen' => $afdelingen, 'legacy' => $legacy, 'meldingen' => $meldingen, 'blank' => $blank][$id]
+			static fn (string|int $id): Schema => (['afdelingen' => $afdelingen, 'legacy' => $legacy, 'meldingen' => $meldingen, 'blank' => $blank][$id]
+				?? throw new \OCP\AppFramework\Db\DoesNotExistException('no schema '.$id))
 		);
 
-		return new ViewService($mapper, $this->createMock(LoggerInterface::class), $schemas);
+		return new ViewService(viewMapper: $mapper, logger: $this->createMock(LoggerInterface::class), edits: new \OCA\OpenRegister\Search\Service\ViewEditApplier(viewMapper: $mapper, viewAlerts: new \OCA\OpenRegister\Service\View\ViewAlertDeclarations(), presentationRules: new \OCA\OpenRegister\Search\Service\ViewPresentationRules(schemaMapper: $schemas, objectAccess: new \OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess())));
 	}//end service()
 
 	/**
@@ -106,6 +114,7 @@ final class ViewServiceTreeTest extends TestCase {
 			'an unknown label' => ['afdelingen', ['labelField' => 'nope'], 'Presentation tree.labelField "nope" is not a property of the view\'s schema'],
 			'an unknown extra field' => ['afdelingen', ['labelField' => 'naam', 'fields' => ['code', 'nope']], 'Presentation tree.fields ""nope"" is not a property of the view\'s schema'],
 			'extra fields not a list' => ['afdelingen', ['labelField' => 'naam', 'fields' => 'code'], 'Presentation tree.fields must be a list of property names'],
+			'a schema that cannot be found' => ['onbekend', ['labelField' => 'naam'], 'Cannot validate tree: schema "onbekend" could not be resolved'],
 		];
 	}//end trees()
 
@@ -117,6 +126,8 @@ final class ViewServiceTreeTest extends TestCase {
 	 * @param string               $expected 'ok' or the exact refusal.
 	 *
 	 * @return void
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-a-functional-administrator-saves-a-department-tree
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-a-flat-schema-cannot-be-a-tree
 	 */
 	#[DataProvider('trees')]
 	public function testTreeSave(string $schema, array $tree, string $expected): void {

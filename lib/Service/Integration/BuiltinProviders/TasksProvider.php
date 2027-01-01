@@ -29,19 +29,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Integration\BuiltinProviders;
 
-use OCA\OpenRegister\Db\RegisterSchema;
-use OCA\OpenRegister\Kernel\Contracts\LinkedTaskDraft;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\NotImplementedException;
 use OCA\OpenRegister\Exception\NoVtodoCalendarException;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Integration\CoreIntegrationProvider;
 use OCA\OpenRegister\Kernel\Contracts\TaskLocation;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectCalendarTasksInterface;
-use OCA\OpenRegister\Service\WriteCause;
 use OCP\IL10N;
 use RuntimeException;
 
@@ -55,34 +47,6 @@ use RuntimeException;
  */
 class TasksProvider extends CoreIntegrationProvider {
 	/**
-	 * Tasks service.
-	 *
-	 * @var ObjectCalendarTasksInterface
-	 */
-	private ObjectCalendarTasksInterface $taskService;
-
-	/**
-	 * Register lookup (slug/uuid/id → entity).
-	 *
-	 * @var RegisterMapperInterface
-	 */
-	private RegisterMapperInterface $registerMapper;
-
-	/**
-	 * Schema lookup (slug/uuid/id → entity).
-	 *
-	 * @var SchemaMapperInterface
-	 */
-	private SchemaMapperInterface $schemaMapper;
-
-	/**
-	 * Object lookup (for the LINK label title).
-	 *
-	 * @var ObjectOperationsInterface
-	 */
-	private ObjectOperationsInterface $objectService;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param TasksProviderServices $services The task, register, schema and object services.
@@ -91,13 +55,9 @@ class TasksProvider extends CoreIntegrationProvider {
 	 * @return void
 	 */
 	public function __construct(
-		TasksProviderServices $services,
+		private readonly TasksProviderServices $services,
 		private IL10N $l10n,
 	) {
-		$this->taskService = $services->taskService;
-		$this->registerMapper = $services->registerMapper;
-		$this->schemaMapper = $services->schemaMapper;
-		$this->objectService = $services->objectService;
 	}//end __construct()
 
 	/**
@@ -105,6 +65,7 @@ class TasksProvider extends CoreIntegrationProvider {
 	 *
 	 * @return string Stable provider identifier.
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'tasks';
 	}//end getId()
@@ -114,6 +75,7 @@ class TasksProvider extends CoreIntegrationProvider {
 	 *
 	 * @return string Translated, human-readable provider label.
 	 */
+	#[\Override]
 	public function getLabel(): string {
 		return $this->l10n->t('Tasks');
 	}//end getLabel()
@@ -123,6 +85,7 @@ class TasksProvider extends CoreIntegrationProvider {
 	 *
 	 * @return string MDI icon name for the provider.
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return 'CheckboxMarkedOutline';
 	}//end getIcon()
@@ -132,6 +95,7 @@ class TasksProvider extends CoreIntegrationProvider {
 	 *
 	 * @return string Storage strategy hint for the registry.
 	 */
+	#[\Override]
 	public function getStorageStrategy(): string {
 		return 'link-table';
 	}//end getStorageStrategy()
@@ -145,6 +109,7 @@ class TasksProvider extends CoreIntegrationProvider {
 	 * @return array<int,array<string,mixed>> Tasks rows.
 	 *
 	 * @spec openspec/changes/pluggable-integration-registry/tasks.md#task-14
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) IntegrationProviderInvoker calls list() by name with the RefIntegrationProvider shape.
 	 */
 	public function list(ObjectRef $ref, array $filters = []): array {
 		return $this->tasksOf(objectId: $ref->id);
@@ -159,7 +124,7 @@ class TasksProvider extends CoreIntegrationProvider {
 	 */
 	private function tasksOf(string $objectId): array {
 		try {
-			return $this->taskService->getTasksForObject(objectUuid: $objectId);
+			return $this->services->taskService->getTasksForObject(objectUuid: $objectId);
 		} catch (NoVtodoCalendarException $e) {
 			// User has no VTODO-capable calendar yet — that's a setup
 			// state, not a crash. Empty list keeps the contract honest
@@ -192,78 +157,11 @@ class TasksProvider extends CoreIntegrationProvider {
 	 *
 	 * @spec openspec/changes/pluggable-integration-registry/tasks.md#task-14
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	public function create(ObjectRef $ref, array $payload): array {
-		return $this->createTaskFor(ref: $ref, payload: $payload);
+		return (new LinkedTaskCreator(services: $this->services))->create(ref: $ref, payload: $payload);
 	}//end create()
-
-	/**
-	 * Create a task in the user's calendar, linked to the object.
-	 *
-	 * @param ObjectRef           $ref     The owning object.
-	 * @param array<string,mixed> $payload The task fields.
-	 *
-	 * @return array<string,mixed>
-	 *
-	 * @throws RuntimeException When the task service answers nothing.
-	 */
-	private function createTaskFor(ObjectRef $ref, array $payload): array {
-		$table = new RegisterSchema(register: $this->registerMapper->find(id: $ref->register), schema: $this->schemaMapper->find(id: $ref->schema));
-		$task = $this->taskService->createObjectTask(
-			ref: new ObjectRef(register: $table->registerId(), schema: $table->schemaId(), id: $ref->id),
-			draft: new LinkedTaskDraft(objectTitle: $this->objectTitle(table: $table, objectId: $ref->id), data: self::taskData(payload: $payload))
-		);
-
-		if ($task === null) {
-			throw new RuntimeException('TaskService::createObjectTask returned null — calendar invalid or auth failure.');
-		}
-
-		return $task;
-	}//end createTaskFor()
-
-	/**
-	 * The object's name, for the task's link label; the uuid when the object cannot be found.
-	 *
-	 * Object lookup is best-effort — the LINK label is cosmetic. A missing
-	 * object still allows the task to be created with a synthetic fallback
-	 * title; the linked-entity scan finds it via the X-OPENREGISTER-OBJECT
-	 * uuid regardless.
-	 *
-	 * @param RegisterSchema $table    The object's register and schema.
-	 * @param string         $objectId The object uuid.
-	 *
-	 * @return string
-	 */
-	private function objectTitle(RegisterSchema $table, string $objectId): string {
-		$objectEntity = WriteCause::asLookup(fn () => $this->objectService->find(
-			id: $objectId,
-			options: new ObjectFindOptions(register: $table->register, schema: $table->schema)
-		));
-
-		return $objectEntity?->getName() ?? $objectId;
-	}//end objectTitle()
-
-	/**
-	 * The task fields the task service takes, with their defaults.
-	 *
-	 * @param array<string,mixed> $payload The caller's task fields.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private static function taskData(array $payload): array {
-		$data = [
-			'summary' => (string)($payload['summary'] ?? ''),
-			'description' => (string)($payload['description'] ?? ''),
-			'priority' => (int)($payload['priority'] ?? 0),
-			'status' => (string)($payload['status'] ?? 'NEEDS-ACTION'),
-		];
-		if (isset($payload['due']) === true) {
-			$data['due'] = (string)$payload['due'];
-		}
-
-		return $data;
-	}//end taskData()
 
 	/**
 	 * Update a VTODO task linked to the OR object.
@@ -279,7 +177,9 @@ class TasksProvider extends CoreIntegrationProvider {
 	public function update(ObjectRef $ref, string $entityId, array $payload): array {
 		[$calendarId, $taskUri] = $this->ownedTask(objectId: $ref->id, entityId: $entityId);
 
-		return self::updatedOrFail(updated: $this->taskService->changeTask(at: new TaskLocation(calendarId: $calendarId, uri: $taskUri), data: $payload));
+		$updated = $this->services->taskService->changeTask(at: new TaskLocation(calendarId: $calendarId, uri: $taskUri), data: $payload);
+
+		return self::updatedOrFail(updated: $updated);
 	}//end update()
 
 	/**
@@ -311,7 +211,7 @@ class TasksProvider extends CoreIntegrationProvider {
 	 */
 	public function delete(ObjectRef $ref, string $entityId): void {
 		[$calendarId, $taskUri] = $this->ownedTask(objectId: $ref->id, entityId: $entityId);
-		$this->taskService->deleteTask(calendarId: $calendarId, taskUri: $taskUri);
+		$this->services->taskService->deleteTask(calendarId: $calendarId, taskUri: $taskUri);
 	}//end delete()
 
 	/**
@@ -327,7 +227,7 @@ class TasksProvider extends CoreIntegrationProvider {
 	 */
 	private function ownedTask(string $objectId, string $entityId): array {
 		[$calendarId, $taskUri] = $this->splitEntityId(entityId: $entityId);
-		$this->taskService->requireTaskAt(objectUuid: $objectId, at: new TaskLocation(calendarId: $calendarId, uri: $taskUri));
+		$this->services->taskService->requireTaskAt(objectUuid: $objectId, at: new TaskLocation(calendarId: $calendarId, uri: $taskUri));
 
 		return [$calendarId, $taskUri];
 	}//end ownedTask()

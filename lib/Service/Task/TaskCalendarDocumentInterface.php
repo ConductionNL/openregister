@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md
+ * @spec openspec/specs/flow-task-projections/spec.md
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Service\Task;
  * Implemented by TaskCalendarDocument; the calendar write-back listener asks this
  * instead of naming the class.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md
+ * @spec openspec/specs/flow-task-projections/spec.md
  */
 interface TaskCalendarDocumentInterface {
 
@@ -39,7 +39,7 @@ interface TaskCalendarDocumentInterface {
 	 *
 	 * @return string|null The task uuid.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md
+	 * @spec openspec/specs/flow-task-projections/spec.md
 	 */
 	public function taskUuidOf(string $calendarData): ?string;
 }//end interface

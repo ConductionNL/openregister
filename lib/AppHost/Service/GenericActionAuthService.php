@@ -44,7 +44,7 @@ use OCP\IUser;
 /**
  * Generic action-level authorization service for AppHost-adopting apps.
  *
- * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.2
+ * @spec openspec/specs/apphost-boilerplate/spec.md
  */
 class GenericActionAuthService {
 	/**
@@ -105,7 +105,7 @@ class GenericActionAuthService {
 	 *
 	 * @throws OCSForbiddenException When the user's groups don't match.
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.2
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	public function requireAction(IUser $user, string $action): void {
 		if ($this->groupManager->isAdmin($user->getUID()) === true) {
@@ -121,17 +121,36 @@ class GenericActionAuthService {
 			return;
 		}
 
+		$refusal = $this->groupGrantRefusal(user: $user, allowedGroups: $allowedGroups);
+		if ($refusal !== null) {
+			throw new OCSForbiddenException("Action '{$action}' {$refusal}");
+		}
+	}//end requireAction()
+
+	/**
+	 * Why a non-admin user may not take an action granted to these groups, or null when they may.
+	 *
+	 * The user may when they are in one of the action's non-admin groups.
+	 *
+	 * @param IUser    $user          The authenticated user, not an admin.
+	 * @param string[] $allowedGroups The groups the action is granted to.
+	 *
+	 * @return string|null 'requires admin rights', 'not allowed for your groups', or null.
+	 */
+	private function groupGrantRefusal(IUser $user, array $allowedGroups): ?string {
 		if (count($allowedGroups) === 0 || $allowedGroups === ['admin']) {
-			throw new OCSForbiddenException("Action '{$action}' requires admin rights");
+			return 'requires admin rights';
 		}
 
 		$userGroups = $this->groupManager->getUserGroupIds($user);
 		$nonAdminAllowed = array_values(array_diff($allowedGroups, ['admin']));
 
 		if (count(array_intersect($userGroups, $nonAdminAllowed)) === 0) {
-			throw new OCSForbiddenException("Action '{$action}' not allowed for your groups");
+			return 'not allowed for your groups';
 		}
-	}//end requireAction()
+
+		return null;
+	}//end groupGrantRefusal()
 
 	/**
 	 * Check whether the user may perform the named action (non-throwing).
@@ -141,7 +160,7 @@ class GenericActionAuthService {
 	 *
 	 * @return bool True if the user may perform the action.
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.2
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	public function can(IUser $user, string $action): bool {
 		try {
@@ -159,7 +178,7 @@ class GenericActionAuthService {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.2
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	public function getAllowedGroups(string $action): array {
 		$matrix = $this->getMatrix();
@@ -172,7 +191,7 @@ class GenericActionAuthService {
 	 *
 	 * @return array<string, array<int, string>>
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.2
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	public function getMatrix(): array {
 		$matrix = [];
@@ -236,7 +255,7 @@ class GenericActionAuthService {
 	 *
 	 * @throws \JsonException When the matrix cannot be encoded.
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.2
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	public function setMatrix(array $matrix): void {
 		$normalized = [];
@@ -267,7 +286,7 @@ class GenericActionAuthService {
 	 *
 	 * @throws \JsonException When the matrix cannot be encoded.
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	public function addMissing(array $actions): array {
 		$existing = $this->getMatrix();
@@ -276,7 +295,7 @@ class GenericActionAuthService {
 			return [];
 		}
 
-		$this->setMatrix(array_merge($existing, $missing));
+		$this->setMatrix(matrix: array_merge($existing, $missing));
 		return array_map('strval', array_keys($missing));
 	}//end addMissing()
 

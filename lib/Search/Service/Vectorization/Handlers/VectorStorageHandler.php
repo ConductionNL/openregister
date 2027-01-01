@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Vectorization\Handlers;
 
 use Exception;
+use OCA\OpenRegister\Search\Service\Vectorization\EmbeddingCodec;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
@@ -66,6 +67,7 @@ class VectorStorageHandler implements VectorStorageHandlerInterface {
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function storeVector(StoredVector $vector): int {
 		return $this->storeVectorInDatabase(vector: $vector);
 	}//end storeVector()
@@ -124,21 +126,45 @@ class VectorStorageHandler implements VectorStorageHandlerInterface {
 	 * @return array<string, mixed> The column values.
 	 */
 	private function rowValues(IQueryBuilder $qb, StoredVector $vector): array {
-		$chunkText = $this->sanitizedChunkText(vector: $vector);
+		return $this->chunkValues(qb: $qb, vector: $vector) + $this->embeddingValues(qb: $qb, vector: $vector);
+	}//end rowValues()
+
+	/**
+	 * The bound columns that say which chunk of which entity the row holds.
+	 *
+	 * @param IQueryBuilder $qb     The insert being built.
+	 * @param StoredVector  $vector The vector to insert.
+	 *
+	 * @return array<string, mixed> entity_type, entity_id, chunk_index, total_chunks and chunk_text.
+	 */
+	private function chunkValues(IQueryBuilder $qb, StoredVector $vector): array {
 		return [
 			'entity_type' => $qb->createNamedParameter($vector->entityType),
 			'entity_id' => $qb->createNamedParameter($vector->entityId),
 			'chunk_index' => $qb->createNamedParameter($vector->chunkIndex, \PDO::PARAM_INT),
 			'total_chunks' => $qb->createNamedParameter($vector->totalChunks, \PDO::PARAM_INT),
-			'chunk_text' => $qb->createNamedParameter($chunkText),
-			'embedding' => $qb->createNamedParameter(serialize($vector->embedding), \PDO::PARAM_LOB),
+			'chunk_text' => $qb->createNamedParameter($this->sanitizedChunkText(vector: $vector)),
+		];
+	}//end chunkValues()
+
+	/**
+	 * The bound columns of the embedding itself, its metadata and the row's timestamps.
+	 *
+	 * @param IQueryBuilder $qb     The insert being built.
+	 * @param StoredVector  $vector The vector to insert.
+	 *
+	 * @return array<string, mixed> embedding, embedding_model, embedding_dimensions, metadata, created_at and updated_at.
+	 */
+	private function embeddingValues(IQueryBuilder $qb, StoredVector $vector): array {
+		return [
+			'embedding' => $qb->createNamedParameter(EmbeddingCodec::encode(embedding: $vector->embedding), \PDO::PARAM_LOB),
 			'embedding_model' => $qb->createNamedParameter($vector->model),
 			'embedding_dimensions' => $qb->createNamedParameter($vector->dimensions, \PDO::PARAM_INT),
 			'metadata' => $qb->createNamedParameter($this->metadataJson(vector: $vector)),
 			'created_at' => $qb->createNamedParameter(date('Y-m-d H:i:s')),
 			'updated_at' => $qb->createNamedParameter(date('Y-m-d H:i:s')),
 		];
-	}//end rowValues()
+	}//end embeddingValues()
 
 	/**
 	 * The metadata as JSON, or null when there is none.
@@ -336,6 +362,7 @@ class VectorStorageHandler implements VectorStorageHandlerInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-hybrid-document-search/tasks.md#2.2
 	 */
+	#[\Override]
 	public function backfillEmbeddingVectors(int $batchSize = 100, int $afterId = 0): array {
 		$tally = $this->emptyTally(afterId: $afterId);
 
@@ -346,20 +373,49 @@ class VectorStorageHandler implements VectorStorageHandlerInterface {
 		}
 
 		try {
-			foreach ($this->selectBackfillRows(batchSize: $batchSize, afterId: $afterId) as $row) {
-				$tally['last_id'] = (int)$row['id'];
-				$tally[$this->backfillRow(row: $row, columnDimension: $columnDimension)]++;
-			}
-
+			$rows  = $this->selectBackfillRows(batchSize: $batchSize, afterId: $afterId);
+			$tally = array_replace($tally, $this->tallyRows(rows: $rows, columnDimension: $columnDimension));
 			$tally['remaining'] = $this->countRemainingBackfill(columnDimension: $columnDimension);
+			return $tally;
 		} catch (Exception $e) {
-			$this->logBackfillFailure(error: $e);
-
-			$tally['remaining'] = 0;
+			return $this->failedBatch(tally: $tally, error: $e);
 		}//end try
+	}//end backfillEmbeddingVectors()
+
+	/**
+	 * The tally of a batch the database failed on: logged, and nothing counted as remaining.
+	 *
+	 * @param array{converted: int, failed: int, last_id: int, remaining: int} $tally The tally so far.
+	 * @param Exception                                                         $error The failure.
+	 *
+	 * @return array{converted: int, failed: int, last_id: int, remaining: int} The tally with `remaining` 0.
+	 */
+	private function failedBatch(array $tally, Exception $error): array {
+		$this->logBackfillFailure(error: $error);
+		$tally['remaining'] = 0;
 
 		return $tally;
-	}//end backfillEmbeddingVectors()
+	}//end failedBatch()
+
+	/**
+	 * Convert a batch of BLOB rows and count the outcomes.
+	 *
+	 * Never throws: backfillRow() logs and counts a row it cannot convert.
+	 *
+	 * @param array<int, array<string, mixed>> $rows            The selected vector rows, in id order.
+	 * @param int                              $columnDimension Sidecar column dimension.
+	 *
+	 * @return array{converted: int, failed: int, last_id?: int} The counts, and the last row's id when there was a row.
+	 */
+	private function tallyRows(array $rows, int $columnDimension): array {
+		$tally = ['converted' => 0, 'failed' => 0];
+		foreach ($rows as $row) {
+			$tally['last_id'] = (int)$row['id'];
+			$tally[$this->backfillRow(row: $row, columnDimension: $columnDimension)]++;
+		}
+
+		return $tally;
+	}//end tallyRows()
 
 	/**
 	 * The tally of a backfill batch before any row is processed.
@@ -486,32 +542,14 @@ class VectorStorageHandler implements VectorStorageHandlerInterface {
 	}//end logUnparseableBlob()
 
 	/**
-	 * Decode a stored embedding BLOB.
-	 *
-	 * PostgreSQL returns BLOB columns as stream resources (live-verified on
-	 * PG16); they are normalised to a string first. SEC-SVC-9: embeddings are
-	 * plain float arrays; never allow object instantiation during unserialize.
-	 * The error-control operator suppresses the E_WARNING malformed input
-	 * emits — the false return value is handled by the caller.
+	 * Decode a stored embedding BLOB: JSON, or the legacy PHP-serialized form (EmbeddingCodec).
 	 *
 	 * @param mixed $blob Raw column value
 	 *
 	 * @return mixed The decoded value, false when undecodable
-	 *
-	 * @SuppressWarnings(PHPMD.ErrorControlOperator)  @unserialize: malformed BLOBs emit
-	 *   E_WARNING; the false return is handled explicitly (row skipped + logged).
 	 */
 	private function decodeEmbeddingBlob(mixed $blob): mixed {
-		if (is_resource($blob) === true) {
-			$blob = stream_get_contents($blob);
-		}
-
-		if (is_string($blob) === false) {
-			return false;
-		}
-
-		// NOSEMGREP: php.lang.security.unserialize-use.unserialize-use -- Allowed_classes is false, so no object can be created.
-		return @unserialize($blob, ['allowed_classes' => false]);
+		return EmbeddingCodec::decode(stored: $blob) ?? false;
 	}//end decodeEmbeddingBlob()
 
 	/**

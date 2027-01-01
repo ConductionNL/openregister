@@ -67,7 +67,7 @@ class UploadHandler {
 	 *
 	 * @psalm-return JSONResponse<400, array{error?: string, 'MIME-type'?: string,
 	 *     message?: 'Expected only 1 file.', 'Content-Type'?: string},
-	 *     array<never, never>>|array
+	 *     array{}>|array
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
 	 */
@@ -97,7 +97,7 @@ class UploadHandler {
 	 * @return array|JSONResponse A PHP array with the uploaded json data or a JSONResponse in case of an error.
 	 *
 	 * @psalm-return JSONResponse<400, array{error?: string, 'MIME-type'?: string,
-	 *     message?: 'Expected only 1 file.'}, array<never, never>>|array
+	 *     message?: 'Expected only 1 file.'}, array{}>|array
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
 	 */
@@ -166,7 +166,7 @@ class UploadHandler {
 	 *
 	 * @return array|JSONResponse A PHP array with the uploaded json data or a JSONResponse in case of an error.
 	 *
-	 * @psalm-return JSONResponse<400, array{error: string, 'MIME-type'?: string}, array<never, never>>|array
+	 * @psalm-return JSONResponse<400, array{error: string, 'MIME-type'?: string}, array{}>|array
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
 	 */
@@ -194,7 +194,7 @@ class UploadHandler {
 	 *
 	 * @throws GuzzleException
 	 *
-	 * @psalm-return JSONResponse<400, array{error: string, 'Content-Type'?: string}, array<never, never>>|array
+	 * @psalm-return JSONResponse<400, array{error: string, 'Content-Type'?: string}, array{}>|array
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
 	 */
@@ -202,8 +202,7 @@ class UploadHandler {
 		try {
 			$response = $this->client->request('GET', $url);
 		} catch (GuzzleException $e) {
-			$error = ['error' => 'Failed to do a GET api-call on url: ' . $url . ' ' . $e->getMessage()];
-			return new JSONResponse(data: $error, statusCode: 400);
+			return $this->fetchFailed(url: $url, failure: $e);
 		}
 
 		$contentType = $response->getHeaderLine('Content-Type');
@@ -217,13 +216,30 @@ class UploadHandler {
 	}//end getJSONfromURL()
 
 	/**
+	 * Log a failed fetch of an import and answer it with a 400.
+	 *
+	 * @param string           $url     The URL that was called.
+	 * @param GuzzleException $failure Why the call failed.
+	 *
+	 * @return JSONResponse The 400 naming the URL and the failure.
+	 *
+	 * @psalm-return JSONResponse<400, array{error: string}, array{}>
+	 */
+	private function fetchFailed(string $url, GuzzleException $failure): JSONResponse {
+		$this->logger->warning('[UploadHandler] Fetching an import from {url} failed', ['url' => $url, 'exception' => $failure]);
+		$error = ['error' => 'Failed to do a GET api-call on url: ' . $url . ' ' . $failure->getMessage()];
+
+		return new JSONResponse(data: $error, statusCode: 400);
+	}//end fetchFailed()
+
+	/**
 	 * Uses the given string or array as PHP array for creating/updating an object.
 	 *
 	 * @param array|string $phpArray An array or string containing a json blob of data.
 	 *
 	 * @return array|JSONResponse A PHP array with the uploaded json data or a JSONResponse in case of an error.
 	 *
-	 * @psalm-return JSONResponse<400, array{error: 'Failed to decode JSON input'}, array<never, never>>|array
+	 * @psalm-return JSONResponse<400, array{error: 'Failed to decode JSON input'}, array{}>|array
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
 	 */

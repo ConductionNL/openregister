@@ -24,6 +24,8 @@ use OCA\OpenRegister\Db\SchemaMapper\AdvisoryAnnotationChecks;
 use OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations;
 use OCA\OpenRegister\Listener\SchemaDeclarationChecksListener;
 use OCA\OpenRegister\Search\Listener\AggregationDeclarationCheckListener;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -31,32 +33,39 @@ use Psr\Log\LoggerInterface;
 /**
  * Advisory annotations never refuse a save: an invalid block is logged and
  * ignored, a valid or absent one is silent.
- *
- * @covers \OCA\OpenRegister\Db\SchemaMapper\AdvisoryAnnotationChecks
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationAnnotationValidator
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationSpecEntry
- * @uses   \OCA\OpenRegister\Search\Service\SearchAnnotationValidators
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\CrossSchemaTarget
- * @uses   \OCA\OpenRegister\Service\Hinge\DeclaredLens
- * @uses   \OCA\OpenRegister\Service\Hinge\HingeAnnotationValidator
- * @uses   \OCA\OpenRegister\Service\Merge\MergeAnnotationValidator
- * @uses   \OCA\OpenRegister\Service\Party\PartyAnnotationValidator
- * @uses   \OCA\OpenRegister\Service\Party\PartyPropertyFields
- * @uses   \OCA\OpenRegister\Service\Quality\DedupAnnotationValidator
- * @uses   \OCA\OpenRegister\Service\Quality\MasterDataAnnotationValidators
- * @uses   \OCA\OpenRegister\Service\Quality\QualityAnnotationValidator
- * @uses   \OCA\OpenRegister\Service\Schemas\SchemaAnnotationValidators
- * @uses   \OCA\OpenRegister\Service\Survivorship\MdmAnnotationChecks
- * @uses   \OCA\OpenRegister\Service\Survivorship\SurvivorshipAnnotationValidator
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationJoinAnnotationValidator
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\CrossSchemaAggregationValidator
  */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\AdvisoryAnnotationChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AnnotationVocabulary::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationSpecEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\SearchAnnotationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\CrossSchemaTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hinge\DeclaredLens::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hinge\HingeAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Merge\MergeAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyPropertyFields::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Quality\DedupAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Quality\MasterDataAnnotationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Quality\QualityAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaAnnotationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\MdmAnnotationChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\SurvivorshipAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationJoinAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\CrossSchemaAggregationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AdvisoryAnnotationRule::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\SchemaDeclarationChecksListener::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\PartyAnnotationRule::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\SchemaActionStepDeclarationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\SchemaAnnotatedDeclarationChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\SchemaStructuralDeclarationChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Listener\AggregationDeclarationCheckListener::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class AdvisoryAnnotationChecksTest extends TestCase {
 	/**
 	 * Each check, its annotation key, the start of its warning and a block it rejects.
@@ -129,7 +138,7 @@ final class AdvisoryAnnotationChecksTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/specs/annotation-validation-surfacing/spec.md
+	 * @spec openspec/specs/annotation-validation-surfacing/spec.md
 	 */
 	#[DataProvider('checks')]
 	public function testAnInvalidBlockIsRecordedForTheSaveResponse(string $method, string $key, string $prefix, array $block): void {
@@ -189,10 +198,10 @@ final class AdvisoryAnnotationChecksTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/specs/annotation-validation-surfacing/spec.md
+	 * @spec openspec/specs/annotation-validation-surfacing/spec.md
 	 */
 	#[DataProvider('checks')]
-	public function testNothingIsRecordedWithoutAFault(string $method, string $key): void {
+	public function testNothingIsRecordedWithoutAFault(string $method, string $key, string $prefix, array $block): void {
 		$discarded = new DiscardedAnnotations();
 		$checks = new AdvisoryAnnotationChecks(logger: $this->createMock(LoggerInterface::class), discarded: $discarded);
 
@@ -213,7 +222,7 @@ final class AdvisoryAnnotationChecksTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('checks')]
-	public function testAnAbsentOrScalarAnnotationIsSilent(string $method, string $key): void {
+	public function testAnAbsentOrScalarAnnotationIsSilent(string $method, string $key, string $prefix, array $block): void {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::never())->method('warning');
 		$checks = new AdvisoryAnnotationChecks(logger: $logger);
@@ -233,7 +242,7 @@ final class AdvisoryAnnotationChecksTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/specs/aggregation-api/spec.md#requirement-the-named-annotation-aggregation-surface-must-validate-filtergroupby-fields-against-the-schema-that-owns-them
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-the-named-annotation-aggregation-surface-must-validate-filtergroupby-fields-against-the-schema-that-owns-them
 	 */
 	public function testAnAggregationOverARelatedSchemaIsKeptAtSave(): void {
 		$logged = [];

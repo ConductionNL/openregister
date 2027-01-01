@@ -1,7 +1,8 @@
 # Dockerfile for ByteDance Dolphin Document Parser
-# This creates a REST API for Dolphin document parsing
+# This creates a REST API for Dolphin document parsing.
+# For demos and local development only, not a production image.
 
-FROM nvidia/cuda:12.1.0-runtime-ubuntu22.04@sha256:402700b179eb764da6d60d99fe106aa16c36874f7d7fb3e122251ff6aea8b2f7
+FROM nvidia/cuda:13.5.1-runtime-ubuntu22.04@sha256:2ee56a7dc53984d2ce0986a41e710fde4d957a22fad9d7779968d032db2d5bb0
 
 ENV DEBIAN_FRONTEND=noninteractive
 ENV PYTHONUNBUFFERED=1
@@ -30,14 +31,20 @@ COPY requirements.lock /app/requirements.lock
 RUN pip3 install --no-cache-dir --require-hashes -r /app/requirements.lock
 RUN apt-get update && apt-get install -y poppler-utils && rm -rf /var/lib/apt/lists/*
 
-# Download model
-RUN python3 -c "from huggingface_hub import snapshot_download; \
-    snapshot_download(repo_id='ByteDance/Dolphin-1.5', local_dir='/app/models')"
+# Download the model at a fixed revision of its Hugging Face repository
+ARG DOLPHIN_MODEL_REVISION=0fe42a93fa2a8f7b537606710ea45ad8b2b0f349
+RUN python3 -c "import sys; from huggingface_hub import snapshot_download; \
+    snapshot_download(repo_id='ByteDance/Dolphin-1.5', revision=sys.argv[1], local_dir='/app/models')" \
+    "${DOLPHIN_MODEL_REVISION}"
 
 # Copy API server
 COPY api_server.py /app/api_server.py
 
 WORKDIR /app
+
+# Serve as an unprivileged user that cannot change the code or the model
+RUN useradd --system --create-home --uid 10001 --user-group dolphin
+USER dolphin
 
 EXPOSE 5000
 

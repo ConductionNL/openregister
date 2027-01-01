@@ -2,13 +2,20 @@ import { flushPromises, mount } from '@vue/test-utils'
 import DeleteRegister from './DeleteRegister.vue'
 import { navigationStore, registerStore } from '../../store/store.js'
 
-jest.mock('@nextcloud/l10n', () => ({ __esModule: true, translate: (app, s) => s }))
+jest.mock('@nextcloud/l10n', () => ({
+	__esModule: true,
+	translate: (app, s, vars = {}) =>
+		s.replace(/{(\w+)}/g, (m, k) => (k in vars ? String(vars[k]) : m)),
+}))
 jest.mock('../../store/store.js', () => {
 	const { reactive } = require('vue')
 	return {
 		__esModule: true,
 		registerStore: reactive({ registerItem: null, deleteRegister: jest.fn() }),
-		navigationStore: reactive({ dialog: 'deleteRegister', setDialog: jest.fn() }),
+		navigationStore: reactive({
+			dialog: 'deleteRegister',
+			setDialog: jest.fn(),
+		}),
 	}
 })
 // The shared frame is presentational; a stand-in exposes its props, renders
@@ -46,20 +53,21 @@ describe('DeleteRegister', () => {
 	it('offers the delete for a register without schemas', () => {
 		const wrapper = mount(DeleteRegister)
 		expect(attrs(wrapper).showConfirm).toBe(true)
-		expect(attrs(wrapper).closeLabel).toBe('Annuleer')
+		expect(attrs(wrapper).closeLabel).toBe('Cancel')
 		expect(wrapper.find('b').text()).toBe('Personen')
 	})
 
 	it.each([
-		[['s1'], 'is', '1', 'schema in'],
-		[['s1', 's2'], 'zijn', '2', "schema's"],
-	])('refuses a register that still holds schemas %j', (schemas, verb, count, noun) => {
+		[['s1'], '1'],
+		[['s1', 's2'], '2'],
+	])('refuses a register that still holds schemas %j', (schemas, count) => {
 		registerStore.registerItem = { id: 2, title: 'Personen', schemas }
 		const wrapper = mount(DeleteRegister)
 		expect(attrs(wrapper).showConfirm).toBe(false)
-		expect(attrs(wrapper).closeLabel).toBe('Sluiten')
+		expect(attrs(wrapper).closeLabel).toBe('Close')
 		const text = wrapper.text().replace(/\s+/g, ' ')
-		expect(text).toContain(`Er ${verb} nog ${count} ${noun}`)
+		expect(text).toContain('it still contains schemas')
+		expect(text).toContain(`Schemas in this register: ${count}`)
 	})
 
 	it('confirm on a register with schemas does not delete', async () => {
@@ -76,8 +84,14 @@ describe('DeleteRegister', () => {
 		frame(wrapper).vm.$emit('confirm')
 		expect(wrapper.vm.loading).toBe(true)
 		await flushPromises()
-		expect(registerStore.deleteRegister).toHaveBeenCalledWith({ id: 2, title: 'Personen', schemas: [] })
-		expect(registerStore.deleteRegister.mock.calls[0][0]).not.toBe(registerStore.registerItem)
+		expect(registerStore.deleteRegister).toHaveBeenCalledWith({
+			id: 2,
+			title: 'Personen',
+			schemas: [],
+		})
+		expect(registerStore.deleteRegister.mock.calls[0][0]).not.toBe(
+			registerStore.registerItem,
+		)
 		expect(attrs(wrapper).success).toBe(true)
 		expect(attrs(wrapper).loading).toBe(false)
 		expect(navigationStore.setDialog).not.toHaveBeenCalled()
@@ -90,7 +104,9 @@ describe('DeleteRegister', () => {
 		const wrapper = mount(DeleteRegister)
 		frame(wrapper).vm.$emit('confirm')
 		await flushPromises()
-		expect(attrs(wrapper).error).toBe('Er is een fout opgetreden bij het verwijderen van het register')
+		expect(attrs(wrapper).error).toBe(
+			'Er is een fout opgetreden bij het verwijderen van het register',
+		)
 		expect(attrs(wrapper).success).toBe(false)
 	})
 

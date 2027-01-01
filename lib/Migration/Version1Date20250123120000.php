@@ -23,7 +23,6 @@ namespace OCA\OpenRegister\Migration;
 use Closure;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
-use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
@@ -31,24 +30,15 @@ use OCP\Migration\SimpleMigrationStep;
  * Migration to add active column to organisations table
  */
 class Version1Date20250123120000 extends SimpleMigrationStep {
-
 	/**
-	 * Database connection
+	 * The options of the active column.
 	 *
-	 * @var IDBConnection
+	 * @var array<string, mixed>
 	 */
-	private IDBConnection $connection;
-
-	/**
-	 * Constructor
-	 *
-	 * @param IDBConnection $connection Database connection
-	 *
-	 * @return void
-	 */
-	public function __construct(IDBConnection $connection) {
-		$this->connection = $connection;
-	}//end __construct()
+	private const COLUMN_OPTIONS = [
+		'notnull' => false,
+		'default' => true,
+	];
 
 	/**
 	 * Pre-schema change operations
@@ -59,6 +49,7 @@ class Version1Date20250123120000 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function preSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		// No pre-schema changes required.
 	}//end preSchemaChange()
@@ -72,6 +63,7 @@ class Version1Date20250123120000 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		// Get schema from closure.
 		$schema = $schemaClosure();
@@ -82,14 +74,7 @@ class Version1Date20250123120000 extends SimpleMigrationStep {
 
 			// Add active field (boolean flag for active organisation).
 			if ($table->hasColumn('active') === false) {
-				$table->addColumn(
-					'active',
-					Types::BOOLEAN,
-					[
-						'notnull' => false,
-						'default' => true,
-					]
-				);
+				$table->addColumn('active', Types::BOOLEAN, self::COLUMN_OPTIONS);
 				$output->info(message: 'Added active column to organisations table');
 			}
 		}
@@ -106,6 +91,7 @@ class Version1Date20250123120000 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		// No post-schema changes required.
 	}//end postSchemaChange()

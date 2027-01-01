@@ -421,7 +421,7 @@ class SchemaMigrationPlanner {
 	 * @return string The rendered string.
 	 */
 	private function renderSimpleTemplate(string $template, array $context): string {
-		return preg_replace_callback(
+		return (string) preg_replace_callback(
 			'/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/',
 			fn (array $matches): string => $this->templateValue(context: $context, key: $matches[1]),
 			$template

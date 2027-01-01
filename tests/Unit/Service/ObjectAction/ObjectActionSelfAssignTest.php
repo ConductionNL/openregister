@@ -10,7 +10,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/declared-self-assign-action/specs/declared-actions/spec.md
+ * @spec openspec/specs/declared-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -21,8 +21,8 @@ use OCA\OpenRegister\Db\EmptyPropertyClaim;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\ConditionUserResolvers;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\UsesClass;
 use ReflectionMethod;
 use OCA\OpenRegister\Service\Flow\FlowService;
 use OCA\OpenRegister\Service\Flow\MacroActionResolver;
@@ -60,6 +61,7 @@ use OCA\OpenRegister\Service\ObjectAction\ObjectActionTarget;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\OperatorEvaluator;
 use OCA\OpenRegister\Service\Flow\MacroActionValidator;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Rbac\GrantLookup;
 use OCA\OpenRegister\Service\Rbac\DepartmentMatrixValidator;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantResolver;
@@ -77,18 +79,26 @@ use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectWriterInterface;
+use OCA\OpenRegister\Service\Merge\MasterRecomputeInterface;
+use OCA\OpenRegister\Service\Object\ObjectWrites;
+use OCA\OpenRegister\Service\Object\ObjectWriteRunState;
+use OCA\OpenRegister\Service\Object\ObjectWriteChecks;
+use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
+use OCA\OpenRegister\Service\Object\RunLockReleaseInterface;
+use OCA\OpenRegister\Service\Object\ObjectValidatorInterface;
 
 /**
  * Who may take an unassigned object, and what the action may write.
- * @uses \OCA\OpenRegister\Db\SchemaMapper\AccessDeclarationChecks
- * @uses \OCA\OpenRegister\Db\SchemaMapper\AuthorizationBlockCheck
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SubjectDeclarationRefusals
- * @uses \OCA\OpenRegister\Db\SchemaMapper\PropertyDeclarationRefusals
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses \OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults
- * @uses \OCA\OpenRegister\Service\Object\RefLoopGuard
- * @uses \OCA\OpenRegister\Service\Object\RefLoopGuardParser
  */
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AccessDeclarationChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AuthorizationBlockCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SubjectDeclarationRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\PropertyDeclarationRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RefLoopGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RefLoopGuardParser::class)]
 class ObjectActionSelfAssignTest extends TestCase {
 
 	/**
@@ -295,11 +305,11 @@ class ObjectActionSelfAssignTest extends TestCase {
 		);
 		// The real ObjectActionAudit writes the entry, so the acting user is
 		// the one its gate reads: record() no longer takes a userId argument.
-		$trail = $this->createMock(AuditTrailMapperInterface::class);
-		$trail->method('createAuditTrailEntry')->willReturnCallback(
-			function (ObjectEntity $object, string $action, array $context, ?string $actorId): AuditTrail {
+		$trail = $this->createMock(ObjectAuditRecorderInterface::class);
+		$trail->method('writeObjectEvent')->willReturnCallback(
+			function (ObjectAuditEntry $entry): void {
+				[$object, $context, $actorId] = [$entry->object, $entry->context, $entry->actorId];
 				$this->audited[] = [$object, $context['declaredAction'], $context['kind'], $context['run'], $context['inputsDigest'], $context['changes'], $context['outcome'], $actorId];
-				return new AuditTrail();
 			}
 		);
 
@@ -308,7 +318,7 @@ class ObjectActionSelfAssignTest extends TestCase {
 
 		return new ObjectActionRunner(
 			$checks,
-			new ObjectActionWriters($this->createMock(TransitionEngine::class), new ObjectActionSelfAssign($objects, $session)),
+			new ObjectActionWriters($this->createMock(TransitionEngine::class), new ObjectActionSelfAssign($objects, $session, $this->writes())),
 			$recorder,
 			new ObjectActionFlowRun(new ObjectActionFlowEngines($this->createMock(ObjectActionStepsFlow::class), $this->createMock(FlowService::class), $this->createMock(MacroActionResolver::class)), $checks->inputs, $recorder, new NullLogger())
 		);
@@ -498,7 +508,7 @@ class ObjectActionSelfAssignTest extends TestCase {
 			$l10n
 		);
 
-		$this->assertTrue($permissions->hasPermission(schema: $schema, action: self::ACTION, userId: 'root'), 'the control: an administrator passes the rules');
+		$this->assertTrue($permissions->hasPermission(ask: (new PermissionAsk(schema: $schema, action: self::ACTION))->askedBy(userId: 'root', objectOwner: null)), 'the control: an administrator passes the rules');
 		$this->assertSame(403, $answer['status']);
 		$this->assertSame([self::ACTION => false], $list->canRun(object: self::object(assignee: null), schema: $schema));
 	}//end testAnAdministratorIsNotGrantedAnUngrantedAction()
@@ -772,7 +782,7 @@ class ObjectActionSelfAssignTest extends TestCase {
 		);
 
 		try {
-			(new ObjectActionSelfAssign($objects, $session))->assign(object: self::object(assignee: null), definition: $definition);
+			(new ObjectActionSelfAssign($objects, $session, $this->writes()))->assign(object: self::object(assignee: null), definition: $definition);
 			$this->fail('the failed write must still fail');
 		} catch (\RuntimeException $e) {
 			$this->assertSame('validation failed', $e->getMessage());
@@ -916,4 +926,18 @@ class ObjectActionSelfAssignTest extends TestCase {
 		);
 	}//end testASelectionOffersTheActionToTheGrantedCallerOnly()
 
+
+	/**
+	 * The Core writer port as Core builds it, so the empty-property claim is the real one.
+	 *
+	 * @return ObjectWrites
+	 */
+	private function writes(): ObjectWrites {
+		return new ObjectWrites(
+$this->createMock(MagicObjectWriterInterface::class),
+$this->createMock(SaveObjectWriterInterface::class),
+new ObjectWriteChecks($this->createMock(ObjectValidatorInterface::class)),
+new ObjectWriteRunState($this->createMock(RunLockReleaseInterface::class), $this->createMock(MasterRecomputeInterface::class))
+);
+	}//end writes()
 }//end class

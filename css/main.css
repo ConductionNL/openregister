@@ -839,16 +839,26 @@
 }
 
 .detail-item {
+	position: relative;
 	display: flex;
 	flex-direction: column;
 	padding: 15px;
 	background-color: var(--color-background-soft);
 	border-radius: var(--border-radius);
-	border-left: 3px solid var(--color-primary);
 	box-shadow: 0 1px 3px var(--color-box-shadow);
 	transition:
 		transform 0.1s ease,
 		box-shadow 0.1s ease;
+}
+
+/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.detail-item::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius);
+	border-inline-start: 3px solid var(--color-primary);
+	pointer-events: none;
 }
 
 .detail-item:hover {
@@ -1074,7 +1084,19 @@
 /* File Labels */
 .fileLabelsContainer {
 	display: inline-flex;
+	flex-wrap: wrap;
 	gap: 3px;
+}
+
+/* A file label is text; NcCounterBubble formats its content as a number and showed NaN. */
+.fileLabel {
+	padding: 0 8px;
+	border-radius: var(--border-radius-pill);
+	background-color: var(--color-primary-element-light);
+	color: var(--color-primary-element-light-text);
+	font-size: var(--default-font-size);
+	line-height: 22px;
+	white-space: nowrap;
 }
 
 /* ========================================

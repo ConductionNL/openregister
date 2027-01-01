@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/dbal-virtual-registers/specs/dbal-virtual-registers/spec.md
+ * @spec openspec/specs/dbal-virtual-registers/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\Source;
-use OCA\OpenRegister\Db\SourceMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
 use OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
@@ -46,17 +46,39 @@ use OCA\OpenRegister\Service\Dbal\IntrospectionTools;
 use OCA\OpenRegister\Service\Dbal\SqlTypeMapper;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
-use OCA\OpenRegister\Service\Schema\SchemaDiffService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionClass;
 
 /**
  * Introspect, read and follow a relation over the permits fixture.
- *
- * @covers \OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService
- * @covers \OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider
  */
+#[CoversClass(\OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dbal\DbalConnectionFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dbal\IntrospectionTools::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dbal\SourceIntrospection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dbal\SqlTypeMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dbal\TableForeignKey::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dbal\TableRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalAggregator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalListClauses::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalStatement::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\SourcedTable::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalIdShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalReadGuards::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class VirtualRegisterReadThroughTest extends TestCase {
 
 	/**
@@ -159,8 +181,7 @@ class VirtualRegisterReadThroughTest extends TestCase {
 		$service = new DatabaseIntrospectionService(
 			tools: new IntrospectionTools(
 				connectionFactory: $this->connectionFactory(),
-				typeMapper: new SqlTypeMapper(logger: new NullLogger()),
-				diffService: new SchemaDiffService()
+				typeMapper: new SqlTypeMapper(logger: new NullLogger())
 			),
 			registerMapper: (new ReflectionClass(RegisterMapper::class))->newInstanceWithoutConstructor(),
 			schemaMapper: (new ReflectionClass(SchemaMapper::class))->newInstanceWithoutConstructor(),
@@ -181,13 +202,11 @@ class VirtualRegisterReadThroughTest extends TestCase {
 	 * @return DbalObjectSourceProvider The provider.
 	 */
 	private function provider(): DbalObjectSourceProvider {
-		$sourceMapper = $this->createMock(SourceMapper::class);
-		$sourceMapper->method('find')->willReturn($this->source());
-		$sourceMapper->method('findAll')->willReturn([$this->source()]);
-		$sourceMapper->method('findForSystem')->willReturn($this->source());
+		$sourceMapper = $this->createMock(ConnectedSourcesInterface::class);
+		$sourceMapper->method('forSystem')->willReturn($this->source());
 
 		return new DbalObjectSourceProvider(
-			sourceMapper: $sourceMapper,
+			sources: $sourceMapper,
 			connectionFactory: $this->connectionFactory(),
 			logger: new NullLogger()
 		);
@@ -223,7 +242,7 @@ class VirtualRegisterReadThroughTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dbal-virtual-registers/specs/dbal-virtual-registers/spec.md
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function testIntrospectedSchemasReadRowsAndResolveTheirRelation(): void {
 		$schemas = $this->blueprintSchemas();
@@ -254,7 +273,7 @@ class VirtualRegisterReadThroughTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dbal-virtual-registers/specs/dbal-virtual-registers/spec.md
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function testARelatedIdWithoutARowResolvesToNull(): void {
 		$schemas = $this->blueprintSchemas();

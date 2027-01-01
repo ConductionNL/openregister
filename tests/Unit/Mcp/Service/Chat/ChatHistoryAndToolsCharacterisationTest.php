@@ -17,23 +17,26 @@ use OCA\OpenRegister\Mcp\Service\ToolRegistry;
 use OCA\OpenRegister\Mcp\Tool\ToolInterface;
 use OCA\OpenRegister\Notifications\Db\Message;
 use OCA\OpenRegister\Notifications\Db\MessageMapperInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Mcp\Service\ChatMessageRequest;
+use OCA\OpenRegister\Kernel\Contracts\Value\ChatMessageRequest;
 use OCA\OpenRegister\Mcp\Service\Chat\ChatReply;
 
 /**
  * Pins message-history building, message storage and agent tool loading.
- *
- * @covers \OCA\OpenRegister\Mcp\Service\Chat\MessageHistoryHandler
- * @covers \OCA\OpenRegister\Mcp\Service\Chat\ToolManagementHandler
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Mcp\Db\Agent
- * @uses \OCA\OpenRegister\Mcp\Service\ChatMessageRequest
- * @uses \OCA\OpenRegister\Mcp\Service\Chat\ChatReply
- * @uses \OCA\OpenRegister\Notifications\Db\Message
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\Service\Chat\MessageHistoryHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Mcp\Service\Chat\ToolManagementHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\ToolParameterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Db\Agent::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ChatMessageRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\ChatReply::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\Message::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ChatHistoryAndToolsCharacterisationTest extends TestCase
 {
 

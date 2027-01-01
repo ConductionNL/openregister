@@ -23,7 +23,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Gdpr\Erasure;
+namespace OCA\OpenRegister\Tests\Unit\Service\Gdpr\Erasure;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -31,7 +31,11 @@ namespace Unit\Service\Gdpr\Erasure;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard;
+use OCA\OpenRegister\Service\Deletion\DestroyRightService;
+use OCA\OpenRegister\Service\Deletion\DestructionRecorder;
 use OCA\OpenRegister\Service\Deletion\DestructionScopeService;
+use OCA\OpenRegister\Service\Deletion\DestructionServices;
+use OCA\OpenRegister\Service\Deletion\RetentionClockService;
 use OCA\OpenRegister\Service\Gdpr\DataSubjectRequestService;
 use OCA\OpenRegister\Service\Gdpr\Erasure\CoSubjectProbe;
 use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureBucket;
@@ -160,9 +164,12 @@ final class ErasurePreviewServiceTest extends TestCase {
 
 		$parties = new SubjectPartyCounter();
 
-		return new ErasurePreviewService($subjects, new ErasureProtectionResolver($guard, $retention, new NullLogger()), new ErasureCounters(new CoSubjectProbe($this->db($coRows), $parties, new NullLogger()), new ErasureScopeCounter($scopeService, new ErasureSchemaResolver($this->createMock(SchemaMapper::class)), new NullLogger()), $parties));
+		return new ErasurePreviewService($subjects, new ErasureProtectionResolver($guard, $retention, new NullLogger()), new ErasureCounters(new CoSubjectProbe($this->db($coRows), $parties, new NullLogger()), new ErasureScopeCounter(new DestructionServices($scopeService, $this->createMock(DestructionRecorder::class), $this->createMock(DestroyRightService::class), $this->createMock(RetentionClockService::class)), new ErasureSchemaResolver($this->createMock(SchemaMapper::class)), new NullLogger())));
 	}//end service()
 
+	/**
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#scenario-the-gemeente-can-answer-the-subject-honestly
+	 */
 	public function testTheGemeenteCanAnswerTheSubjectHonestly(): void {
 		$objects = [];
 		for ($i = 1; $i <= 12; $i++) {
@@ -230,6 +237,9 @@ final class ErasurePreviewServiceTest extends TestCase {
 		self::assertFalse($object->isSoftDeleted());
 	}//end testThePreviewWritesNothing()
 
+	/**
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-an-erasure-is-previewed-with-counts-before-it-runs-req-dsr-001
+	 */
 	public function testAnUnresolvableHoldIsProtectedNotErased(): void {
 		$service = $this->service(
 			hits: [$this->hit($this->object('zaak-onbekend'))],
@@ -368,7 +378,7 @@ final class ErasurePreviewServiceTest extends TestCase {
 				$this->createMock(ArchivalRetentionGuard::class),
 				$this->createMock(RetentionService::class),
 				new NullLogger()
-			), new ErasureCounters(new CoSubjectProbe($db, $parties, new NullLogger()), new ErasureScopeCounter($scopeService, new ErasureSchemaResolver($this->createMock(SchemaMapper::class)), new NullLogger()), $parties));
+			), new ErasureCounters(new CoSubjectProbe($db, $parties, new NullLogger()), new ErasureScopeCounter(new DestructionServices($scopeService, $this->createMock(DestructionRecorder::class), $this->createMock(DestroyRightService::class), $this->createMock(RetentionClockService::class)), new ErasureSchemaResolver($this->createMock(SchemaMapper::class)), new NullLogger())));
 
 		$preview = $service->preview(new \OCA\OpenRegister\Service\Gdpr\SubjectQuery(self::SUBJECT), DataSubjectRequestService::ERASE_MODE_WHOLE_OBJECT);
 

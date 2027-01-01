@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\SharedSchema;
 
 use Doctrine\DBAL\Platforms\MariaDBPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
@@ -34,6 +34,8 @@ use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -42,25 +44,17 @@ use RuntimeException;
 /**
  * Covers planUnmapped(), countRows(), the absent-source short-circuit of migrate(),
  * the tolerated `_uri` rewrite failure, and the prefix / quote fallbacks.
- *
- * @covers \OCA\OpenRegister\Service\SharedSchema\SchemaTableMigrator
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\RegisterSchema
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Service\SharedSchema\RowRestamp
- * @uses   \OCA\OpenRegister\Service\SharedSchema\SplitTableColumns
- * @uses   \OCA\OpenRegister\Service\SharedSchema\TableCopy
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold
- * @uses \OCA\OpenRegister\Service\SharedSchema\RowRestamp
- * @uses \OCA\OpenRegister\Service\SharedSchema\SplitTableColumns
- * @uses \OCA\OpenRegister\Service\SharedSchema\TableCopy
  */
+#[CoversClass(\OCA\OpenRegister\Service\SharedSchema\SchemaTableMigrator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SharedSchema\RowRestamp::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SharedSchema\SplitTableColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SharedSchema\TableCopy::class)]
 class SchemaTableMigratorBehaviourTest extends TestCase {
 
 	/**
@@ -74,9 +68,9 @@ class SchemaTableMigratorBehaviourTest extends TestCase {
 	private IConfig $config;
 
 	/**
-	 * @var MagicMapperInterface&MockObject
+	 * @var ObjectTablesInterface&MockObject
 	 */
-	private MagicMapperInterface $magic;
+	private ObjectTablesInterface $magic;
 
 	/**
 	 * @var LoggerInterface&MockObject
@@ -91,7 +85,7 @@ class SchemaTableMigratorBehaviourTest extends TestCase {
 	protected function setUp(): void {
 		$this->db     = $this->createMock(IDBConnection::class);
 		$this->config = $this->createMock(IConfig::class);
-		$this->magic  = $this->createMock(MagicMapperInterface::class);
+		$this->magic  = $this->createMock(ObjectTablesInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
@@ -101,7 +95,7 @@ class SchemaTableMigratorBehaviourTest extends TestCase {
 	 * @return SchemaTableMigrator
 	 */
 	private function migrator(): SchemaTableMigrator {
-		return new SchemaTableMigrator(db: $this->db, config: $this->config, magicMapper: $this->magic, logger: $this->logger);
+		return new SchemaTableMigrator(db: $this->db, config: $this->config, tables: $this->magic, logger: $this->logger);
 	}//end migrator()
 
 	/**
@@ -286,6 +280,19 @@ class SchemaTableMigratorBehaviourTest extends TestCase {
 
 		$this->assertSame(-1, $this->migrator()->countRows(table: 't; DROP TABLE x'));
 	}//end testCountRowsRefusesUnsafeTableName()
+
+	/**
+	 * A table name with a trailing newline is no plain identifier either.
+	 *
+	 * @return void
+	 */
+	public function testCountRowsRefusesATableNameWithALineEnding(): void {
+		$this->config->method('getSystemValue')->willReturn('oc_');
+		$this->tableProbe(answer: 1);
+		$this->db->expects($this->never())->method('executeQuery');
+
+		$this->assertSame(-1, $this->migrator()->countRows(table: "openregister_table_1_2\n"));
+	}//end testCountRowsRefusesATableNameWithALineEnding()
 
 	/**
 	 * migrate() with no source table moves nothing and touches no DDL.

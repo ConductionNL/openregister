@@ -26,12 +26,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigKey;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigValue;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigValue
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigKey
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigKey::class)]
 class ExampleSetConfigValueTest extends TestCase {
 
 	public function testDefaultsToAnExactTextValue(): void {
@@ -45,4 +45,16 @@ class ExampleSetConfigValueTest extends TestCase {
 
 		$this->assertSame(['8', 'int', 'floor'], [$value->value, $value->type, $value->kind]);
 	}
+
+	/**
+	 * Generating wins over a floor; a floor wins over the exact default.
+	 *
+	 * @return void
+	 */
+	public function testKindOfReadsGenerateThenAtLeastThenExact(): void {
+		$this->assertSame(ExampleSetConfigValue::KIND_GENERATED, ExampleSetConfigValue::kindOf(['generate' => true, 'atLeast' => true]));
+		$this->assertSame(ExampleSetConfigValue::KIND_FLOOR, ExampleSetConfigValue::kindOf(['atLeast' => true]));
+		$this->assertSame(ExampleSetConfigValue::KIND_EXACT, ExampleSetConfigValue::kindOf(['generate' => 'yes']));
+		$this->assertSame(ExampleSetConfigValue::KIND_EXACT, ExampleSetConfigValue::kindOf([]));
+	}//end testKindOfReadsGenerateThenAtLeastThenExact()
 }//end class

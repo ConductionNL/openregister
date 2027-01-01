@@ -1,4 +1,4 @@
-/**
+/*!
  * LabeledOption renders the markup FileConfiguration's select options wrote
  * inline before: with and without the icon span.
  *
@@ -7,6 +7,7 @@
  *
  * @spec exclude Unit test of a presentational select option.
  */
+
 import { mount } from '@vue/test-utils'
 import LabeledOption from './LabeledOption.vue'
 
@@ -72,8 +73,8 @@ describe('LabeledOption', () => {
 
 	it('keeps an empty icon span for an option without an icon', () => {
 		const props = { label: 'None', description: 'Off' }
-		expect(html(mount(LabeledOption, { props: { ...props, withIcon: true } }))).toBe(
-			html(mount(OLD_WITH_ICON, { props })),
-		)
+		expect(
+			html(mount(LabeledOption, { props: { ...props, withIcon: true } })),
+		).toBe(html(mount(OLD_WITH_ICON, { props })))
 	})
 })

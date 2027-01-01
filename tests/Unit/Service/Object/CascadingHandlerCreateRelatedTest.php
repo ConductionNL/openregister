@@ -28,6 +28,8 @@ use OCA\OpenRegister\Service\Object\CascadingHandler;
 use OCA\OpenRegister\Service\Object\SaveObjectInterface;
 use OCA\OpenRegister\Service\Object\UtilityHandler;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use ReflectionProperty;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -35,10 +37,12 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Tests\Unit\Service\Object\Support\SaveObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 
 /**
  * The save handler as the cascade sees it: the interface plus the URL generator it reads by reflection.
  */
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards::class)]
 abstract class CascadeSaveHandlerDouble implements SaveObjectInterface {
 
 	/**
@@ -51,21 +55,23 @@ abstract class CascadeSaveHandlerDouble implements SaveObjectInterface {
 
 /**
  * Each branch of one cascade create.
- *
- * @covers \OCA\OpenRegister\Service\Object\CascadingHandler
- * @covers \OCA\OpenRegister\Service\Object\CascadeTarget
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Exception\NotAuthorizedException
- * @uses \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Service\Object\ObjectUpdateOptions
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\CascadingHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\CascadeSaves::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\CascadeCreator::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\CascadeTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\SchemaPropertyDocument::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectUpdateOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\InlineComposition::class)]
 class CascadingHandlerCreateRelatedTest extends TestCase {
 
 	/**
@@ -134,11 +140,10 @@ class CascadingHandlerCreateRelatedTest extends TestCase {
 			->with(
 				['street' => 'Main', 'owner' => 'parent-1', '@self' => ['register' => 4]],
 				$this->callback(fn (ObjectSaveOptions $options): bool => $options->target->register === 4 && $options->target->schema === $this->address && $options->uuid === null),
-				true,
-				true
+				new ObjectSaveGuards()
 			)
 			->willReturn($created);
-		$this->save->expects($this->once())->method('trackCreatedSubObject')->with('child-1', $this->isType('array'));
+		$this->save->expects($this->once())->method('trackCreatedSubObject')->with('child-1', $this->isArray());
 
 		$uuid = $this->handler()->createRelatedObject(objectData: ['id' => 'x', 'street' => 'Main', '@self' => ['id' => 'x', 'uuid' => 'y', 'register' => 4]], target: (new CascadeTarget(parentUuid: 'parent-1', register: 4))->with(definition: ['$ref' => '#/components/schemas/address', 'inversedBy' => 'owner']));
 
@@ -186,7 +191,7 @@ class CascadingHandlerCreateRelatedTest extends TestCase {
 	public function testARefusalEscapesAndOtherFailuresAreLogged(): void {
 		$this->save->method('saveObject')->willThrowException(new RuntimeException('constraint'));
 		$this->logger->expects($this->once())->method('error')
-			->with('[CascadingHandler] Failed to create related object: constraint', $this->isType('array'));
+			->with('[CascadingHandler] Failed to create related object: constraint', $this->isArray());
 		$definition = ['$ref' => '#/components/schemas/address'];
 
 		$this->assertNull($this->handler()->createRelatedObject(objectData: ['a' => 1], target: (new CascadeTarget(parentUuid: 'parent-1', register: 4))->with(definition: $definition)));

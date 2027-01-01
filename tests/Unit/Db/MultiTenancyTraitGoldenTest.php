@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions;
 use Exception;
 use OCA\OpenRegister\Db\MultiTenancyTrait;
 use OCA\OpenRegister\Db\Organisation;
@@ -46,6 +47,9 @@ use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -60,6 +64,7 @@ use Stringable;
  * @method string|null getOwner()
  * @method void setOwner(?string $owner)
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class TenancyGoldenEntity extends Entity {
 
 	/**
@@ -215,9 +220,23 @@ class TenancyGoldenHost {
 	}//end call()
 }//end class
 
-/**
- * @coversNothing
- */
+#[CoversTrait(\OCA\OpenRegister\Db\MultiTenancyTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\AuthorizationRulesTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\EntityRbacTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\SharedMasterDataWriteException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DeclaredRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SharedMasterDataService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TenancyCollaborators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TenantLogRedactor::class)]
 final class MultiTenancyTraitGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/multi-tenancy-trait-golden.json';
@@ -424,8 +443,8 @@ final class MultiTenancyTraitGoldenTest extends TestCase {
 		$host = $this->host(s: $scenario);
 		$recorded = [];
 		$qb = $this->recordingBuilder(recorded: $recorded);
-		$args = array_merge(['qb' => $qb], ($scenario['args'] ?? []));
-		$host->call(method: 'applyOrganisationFilter', args: $args);
+		$args = ['qb' => $qb, 'options' => new OrganisationFilterOptions(...($scenario['args'] ?? []))];
+		$host->call(method: 'applyOrganisationScope', args: $args);
 		return ['where' => $recorded, 'log' => $host->logger->lines];
 	}//end filterOutcome()
 
@@ -472,12 +491,12 @@ final class MultiTenancyTraitGoldenTest extends TestCase {
 		};
 		if (($scenario['anonymous'] ?? false) === true) {
 			$inner = $run;
-			$run = fn (): array => AnonymousEvaluationContext::run($inner);
+			$run = fn (): array => (new AnonymousEvaluationContext())->run($inner);
 		}
 
 		if (($scenario['system'] ?? false) === true) {
 			$inner2 = $run;
-			$run = fn (): array => SystemOperationContext::run($inner2);
+			$run = fn (): array => (new SystemOperationContext())->run($inner2);
 		}
 
 		return $run();

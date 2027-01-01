@@ -31,32 +31,38 @@ use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Listener\AnnotationNotificationListener;
-use OCA\OpenRegister\Notifications\Service\Notification\NotificationRuleDispatcherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
 use OCA\OpenRegister\Service\Lifecycle\TransitionActor;
 use OCA\OpenRegister\Service\Lifecycle\TransitionMove;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Records every dispatch() and defer() for each event, schema state and deferral
  * setting, against a golden recorded before the listener was split.
- *
- * @covers \OCA\OpenRegister\Listener\AnnotationNotificationListener
- * @uses   \OCA\OpenRegister\Listener\NotificationTrigger
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Event\ObjectCreatedEvent
- * @uses   \OCA\OpenRegister\Event\ObjectDeletedEvent
- * @uses   \OCA\OpenRegister\Event\ObjectTransitionedEvent
- * @uses   \OCA\OpenRegister\Event\ObjectUpdatedEvent
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionActor
- * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionMove
  */
+#[CoversClass(\OCA\OpenRegister\Listener\AnnotationNotificationListener::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\NotificationTrigger::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectDeletedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectTransitionedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionActor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionMove::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deferral\DeferralOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Notification\UpdatedDataChanges::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites::class)]
 class AnnotationNotificationListenerGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/Golden/annotation-notification-listener.json';
@@ -112,7 +118,7 @@ class AnnotationNotificationListenerGoldenTest extends TestCase {
 			foreach (['inline' => false, 'deferred' => true] as $mode => $deferral) {
 				foreach ($this->events(schema: $schemaRef) as $name => $event) {
 					$calls = [];
-					$dispatcher = $this->createMock(NotificationRuleDispatcherInterface::class);
+					$dispatcher = $this->createMock(NotificationRulesInterface::class);
 					$dispatcher->method('dispatch')->willReturnCallback(function (...$args) use (&$calls) {
 						$calls[] = 'dispatch ' . json_encode([$args[0]->getUuid(), ...array_slice($args, 1)]);
 					});

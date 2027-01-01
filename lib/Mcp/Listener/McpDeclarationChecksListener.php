@@ -22,9 +22,9 @@ namespace OCA\OpenRegister\Mcp\Listener;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper\McpDeclarationCheck;
-use OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck;
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\McpDeclarationChecksListenerInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 
@@ -34,11 +34,11 @@ use OCP\EventDispatcher\IEventListener;
  * The slot is the one the schema mapper ran this check in itself, so a schema
  * with several faults is still refused for the same one.
  *
- * @template-implements IEventListener<SchemaDeclarationChecksEvent>
+ * @template-implements IEventListener<Event>
  *
  * @spec openspec/specs/ai-mcp/spec.md
  */
-final class McpDeclarationChecksListener implements IEventListener {
+final class McpDeclarationChecksListener implements IEventListener, McpDeclarationChecksListenerInterface {
 
 	/**
 	 * Contribute the check.
@@ -49,17 +49,16 @@ final class McpDeclarationChecksListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/ai-mcp/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
-		if (($event instanceof SchemaDeclarationChecksEvent) === false) {
+		if (($event instanceof SchemaDeclarationChecksInterface) === false) {
 			return;
 		}
 
 		$check = new McpDeclarationCheck();
-		$event->add(
-			check: new PositionedDeclarationCheck(
-				position: SchemaDeclarationOrder::MCP,
-				check: static fn (Schema $schema) => $check->check(schema: $schema)
-			)
+		$event->addAt(
+			position: SchemaDeclarationOrder::MCP,
+			check: static fn (Schema $schema) => $check->check(schema: $schema)
 		);
 	}//end handle()
 }//end class

@@ -18,12 +18,12 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/mdm-surface-api/tasks.md#task-2
+ * @spec openspec/specs/mdm-quality-api/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Service\Quality\QualityListingRequest;
 use OCA\OpenRegister\Service\Quality\QualityListingWindow;
@@ -35,9 +35,6 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Controller\QualityController
- */
 class QualityControllerGoldenTest extends TestCase {
 
 	private QualityStatisticsService&MockObject $statistics;

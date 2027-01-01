@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/stored-decision-tables/specs/flow-decision-tables/spec.md
+ * @spec openspec/specs/flow-decision-tables/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Psr\Container\ContainerInterface;
 /**
  * Refuses the decision-table rows of a bulk save that the single save would have refused.
  *
- * @spec openspec/changes/stored-decision-tables/specs/flow-decision-tables/spec.md
+ * @spec openspec/specs/flow-decision-tables/spec.md
  */
 class DecisionTableBulkGuard implements BulkRowRefusalsInterface {
 
@@ -67,7 +67,7 @@ class DecisionTableBulkGuard implements BulkRowRefusalsInterface {
 	 *
 	 * @return DecisionTableValidationListenerInterface The listener.
 	 *
-	 * @spec openspec/changes/stored-decision-tables/specs/flow-decision-tables/spec.md
+	 * @spec openspec/specs/flow-decision-tables/spec.md
 	 */
 	private function listener(): DecisionTableValidationListenerInterface {
 		if ($this->listener === null) {
@@ -86,8 +86,9 @@ class DecisionTableBulkGuard implements BulkRowRefusalsInterface {
 	 *
 	 * @return array<int|string, string> The refusal reason per refused row.
 	 *
-	 * @spec openspec/changes/stored-decision-tables/specs/flow-decision-tables/spec.md
+	 * @spec openspec/specs/flow-decision-tables/spec.md
 	 */
+	#[\Override]
 	public function refusals(array $objects, Register|string|int|null $register, Schema|string|int|null $schema): array {
 		$run = new DecisionTableBatchRun();
 		$run->defaultSchema   = $this->reference(value: $schema);
@@ -223,7 +224,7 @@ class DecisionTableBulkGuard implements BulkRowRefusalsInterface {
 	 *
 	 * @return string|null The problem, or null when the key is free or the same row claims it again.
 	 */
-	private function claim(DecisionTableBatchRun $run, string $key): ?string {
+	private function claim(DecisionTableBatchRun $run, string $key): string|null {
 		if ($key === '') {
 			return null;
 		}
@@ -249,7 +250,7 @@ class DecisionTableBulkGuard implements BulkRowRefusalsInterface {
 			$value = $value->getId();
 		}
 
-		if ($value === null || $value === '' || $value === 0 || $value === '0') {
+		if (in_array($value, [null, '', 0, '0'], true) === true) {
 			return null;
 		}
 

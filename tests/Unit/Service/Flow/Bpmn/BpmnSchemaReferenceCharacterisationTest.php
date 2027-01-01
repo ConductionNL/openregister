@@ -15,11 +15,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Bpmn;
 
 use OCA\OpenRegister\Service\Flow\Bpmn\BpmnSchemaValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Bpmn\BpmnSchemaValidator
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnSchemaValidator::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class BpmnSchemaReferenceCharacterisationTest extends TestCase {
 
 	/**

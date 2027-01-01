@@ -41,18 +41,16 @@ use OCP\Files\Node;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Lock\LockedException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\FileFormattingHandler
- * @uses \OCA\OpenRegister\Service\File\FileListFilter
- * @uses \OCA\OpenRegister\Service\File\FileLockEnvelope
- * @uses \OCA\OpenRegister\Service\File\FileSession
- * @uses   \OCA\OpenRegister\Service\File\FileListFilter
- * @uses   \OCA\OpenRegister\Service\File\FileLockEnvelope
- * @uses   \OCA\OpenRegister\Service\File\FileSession
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\FileFormattingHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileListFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileLockEnvelope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileSession::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FileFormattingHandlerLockGateGoldenTest extends TestCase {
 
 	private const LOCK = ['type' => 'user', 'scope' => 'exclusive', 'owner' => 'alice', 'createdAt' => '~', 'expiresAt' => '~'];

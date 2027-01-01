@@ -24,7 +24,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+ * @spec openspec/specs/flow-typed-principals/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCP\IGroupManager;
 /**
  * Resolves `{type: 'group'}` references.
  */
-class GroupPrincipalResolver implements IPrincipalResolver, GroupPrincipalResolverInterface {
+class GroupPrincipalResolver implements IPrincipalResolver, GroupPrincipalResolverInterface, IPrincipalExistence {
 
 	/**
 	 * The type this resolver answers for.
@@ -50,7 +50,7 @@ class GroupPrincipalResolver implements IPrincipalResolver, GroupPrincipalResolv
 	 *
 	 * @param IGroupManager $groups Nextcloud's group manager.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function __construct(private readonly IGroupManager $groups) {
 
@@ -61,8 +61,9 @@ class GroupPrincipalResolver implements IPrincipalResolver, GroupPrincipalResolv
 	 *
 	 * @return string `group`.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
+	#[\Override]
 	public function type(): string {
 		return self::TYPE;
 
@@ -72,15 +73,16 @@ class GroupPrincipalResolver implements IPrincipalResolver, GroupPrincipalResolv
 	 * The group's current members.
 	 *
 	 * A group that does not exist and a group with no members both resolve to
-	 * nothing, deliberately: from the caller's side they are the same fact —
-	 * there is nobody to ask — and the caller reports it the same way.
+	 * nothing: either way there is nobody to ask. Which of the two it is, is
+	 * {@see exists()}'s question, so a failing step can name it.
 	 *
 	 * @param string $id The group id.
 	 *
 	 * @return array<int, string> The members' uids.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
+	#[\Override]
 	public function resolve(string $id): array {
 		$gid = trim($id);
 		if ($gid === '') {
@@ -100,4 +102,21 @@ class GroupPrincipalResolver implements IPrincipalResolver, GroupPrincipalResolv
 		return $uids;
 
 	}//end resolve()
+
+	/**
+	 * Whether the group exists, members or not.
+	 *
+	 * @param string $id The group id.
+	 *
+	 * @return bool True when the group exists.
+	 *
+	 * @spec openspec/specs/flow-typed-principals/spec.md#requirement-a-reference-that-resolves-to-nobody-refuses-the-task
+	 */
+	#[\Override]
+	public function exists(string $id): bool {
+		$gid = trim($id);
+
+		return $gid !== '' && $this->groups->groupExists($gid) === true;
+
+	}//end exists()
 }//end class

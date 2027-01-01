@@ -25,7 +25,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\BulkJob;
+namespace OCA\OpenRegister\Tests\Unit\Service\BulkJob;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -35,7 +35,7 @@ use OCA\OpenRegister\BulkAction\BulkActionResult;
 use OCA\OpenRegister\BulkAction\BulkStep;
 use OCA\OpenRegister\BulkAction\ReversibleBulkActionInterface;
 use OCA\OpenRegister\BulkAction\StepBulkActionInterface;
-use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Db\BulkJob;
 use OCA\OpenRegister\Db\BulkJobMapper;
 use OCA\OpenRegister\Db\BulkJobMember;
@@ -145,7 +145,7 @@ final class BulkJobPriorValueCaptureTest extends TestCase {
 				$this->jobMapper,
 				$this->memberMapper,
 				$schemaMapper,
-				$this->createMock(AuditTrailMapper::class)
+				$this->createMock(ObjectAuditRecorderInterface::class)
 			),
 			new BulkJobExecutorServices(
 				$this->resolver,

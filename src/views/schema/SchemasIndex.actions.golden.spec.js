@@ -1,4 +1,4 @@
-/**
+/*!
  * The row menus of the registers and schemas lists: which entries they hold,
  * when edit and delete are locked, the lock reasons, and what each entry runs.
  *
@@ -6,13 +6,13 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import SchemasIndex from './SchemasIndex.vue'
 import {
 	configurationStore,
 	navigationStore,
 	schemaStore,
 } from '../../store/store.js'
-
 
 jest.mock('@nextcloud/axios', () => ({ post: jest.fn() }))
 jest.mock('@nextcloud/dialogs', () => ({
@@ -45,7 +45,12 @@ jest.mock('../../store/store.js', () => ({
 	schemaStore: { setSchemaItem: jest.fn() },
 }))
 
-const EXTERNAL = { id: 9, title: 'Remote config', sourceType: 'github', schemas: [{ id: 1 }] }
+const EXTERNAL = {
+	id: 9,
+	title: 'Remote config',
+	sourceType: 'github',
+	schemas: [{ id: 1 }],
+}
 
 /**
  * A list instance with the page's methods.

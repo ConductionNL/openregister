@@ -495,7 +495,7 @@ class CaseItem extends Entity implements JsonSerializable, CaseItemInterface {
 	 * Constructor: declare field types so the mapper hydrates them correctly.
 	 */
 	public function __construct() {
-		foreach (CaseItemFieldTypes::TYPES as $fieldName => $type) {
+		foreach (CaseItemFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()
@@ -510,6 +510,7 @@ class CaseItem extends Entity implements JsonSerializable, CaseItemInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-one-lifecycle-table-governs-every-plan-item
 	 */
+	#[\Override]
 	public function isInTerminalState(): bool {
 		return in_array($this->state, self::TERMINAL_STATES, true);
 	}//end isInTerminalState()
@@ -534,9 +535,13 @@ class CaseItem extends Entity implements JsonSerializable, CaseItemInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-the-case-is-the-openregister-object
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return array_merge(
-			(new TypedFieldsJson())->renamed(json: (new TypedFieldsJson())->serialise(fieldTypes: $this->getFieldTypes(), values: get_object_vars($this)), names: ['itemKey' => 'key', 'planItemType' => 'type', 'authorizationRules' => 'authorization']),
+			(new TypedFieldsJson())->renamed(
+				json: (new TypedFieldsJson())->serialise(fieldTypes: $this->getFieldTypes(), values: get_object_vars($this)),
+				names: ['itemKey' => 'key', 'planItemType' => 'type', 'authorizationRules' => 'authorization']
+			),
 			[
 				'entryCriteria' => ($this->entryCriteria ?? []),
 				'exitCriteria' => ($this->exitCriteria ?? []),

@@ -25,6 +25,9 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 use DateTimeImmutable;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterEvaluator;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterTarget;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 
@@ -34,15 +37,16 @@ use Psr\Log\AbstractLogger;
  * `fixtures/scheduled-filter-evaluator-golden.json`. All dates are absolute
  * with an explicit offset; relative operands are measured from the fixed
  * moment, never from today. Set `OR_GOLDEN_WRITE=1` to regenerate the fixture.
- *
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterEvaluator
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterClause
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterDates
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterGrammar
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterParser
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterPosition
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterTarget
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterClause::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterDates::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterGrammar::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterParser::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterPosition::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterOperands::class)]
 final class ScheduledFilterEvaluatorGoldenTest extends TestCase {
 
 	/**
@@ -132,9 +136,8 @@ final class ScheduledFilterEvaluatorGoldenTest extends TestCase {
 	 * @param string $name The filter name.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testFilterMatchesGolden(string $name): void {
 		$logger = new class extends AbstractLogger {
 			/**

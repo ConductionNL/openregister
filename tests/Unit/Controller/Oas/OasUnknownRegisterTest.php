@@ -52,7 +52,7 @@ class OasUnknownRegisterTest extends TestCase {
 
 	public function testUnknownRegisterAnswers404WithoutTheQuery(): void {
 		$this->oasService->expects($this->once())->method('createOas')
-			->with('999999999', false)
+			->with('999999999')
 			->willThrowException(new DoesNotExistException('Did expect one result but found none when executing: query "SELECT * FROM registers"'));
 
 		$response = $this->controller->generate('999999999');
@@ -63,7 +63,7 @@ class OasUnknownRegisterTest extends TestCase {
 
 	public function testOtherFailureStaysA500(): void {
 		$this->oasService->expects($this->once())->method('createOas')
-			->with('7', false)
+			->with('7')
 			->willThrowException(new RuntimeException('generator broke'));
 
 		$response = $this->controller->generate('7');

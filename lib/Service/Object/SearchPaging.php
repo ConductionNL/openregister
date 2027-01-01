@@ -33,9 +33,11 @@ final class SearchPaging {
 	/**
 	 * The limit, offset and page of a paginated search.
 	 *
-	 * `_limit=0` is valid for count- or facets-only requests; the limit is
-	 * clamped to MAX_PAGE_SIZE so an oversized `_limit` cannot force an
-	 * unbounded load. A page gives the offset and an offset gives the page.
+	 * The limit is clamped to MAX_PAGE_SIZE so an oversized `_limit` cannot force
+	 * an unbounded load. A count- or facets-only read sends `_limit=1`: on the
+	 * list endpoint `_limit=0` means UNLIMITED (QueryLimit; objects-crud spec
+	 * 'limit supports an explicit unlimited value') and returns every row.
+	 * A page gives the offset and an offset gives the page.
 	 *
 	 * @param array $query The search query
 	 *
@@ -45,7 +47,7 @@ final class SearchPaging {
 	 */
 	public function window(array $query): array {
 		$limit  = min(max(0, (int) ($query['_limit'] ?? QueryHandler::DEFAULT_PAGE_SIZE)), QueryHandler::MAX_PAGE_SIZE);
-		$offset = $query['_offset'] ?? null;
+		$offset = $this->numeric(value: ($query['_offset'] ?? null));
 		$page   = $query['_page'] ?? null;
 
 		if ($page === null) {
@@ -56,6 +58,28 @@ final class SearchPaging {
 
 		return ['limit' => $limit, 'offset' => $offset ?? (($page - 1) * $limit), 'page' => $page];
 	}//end window()
+
+	/**
+	 * An asked offset as an integer, so the answer echoes `offset` as a number.
+	 *
+	 * A value that is not a number (`_offset=abc`) counts as no offset, as `_limit` and
+	 * `_page` do; it used to reach the page arithmetic and answer 500.
+	 *
+	 * @param mixed $value The asked value.
+	 *
+	 * @return int|null The offset, or null when none was asked or it is not a number.
+	 */
+	private function numeric(mixed $value): ?int {
+		if (is_int($value) === true) {
+			return $value;
+		}
+
+		if (is_string($value) === true && is_numeric($value) === true) {
+			return (int) $value;
+		}
+
+		return null;
+	}//end numeric()
 
 	/**
 	 * The page an asked page stands for.
@@ -124,30 +148,41 @@ final class SearchPaging {
 	/**
 	 * The response skeleton: rows, totals and the pagination window.
 	 *
-	 * @param mixed $results      The rows
-	 * @param array $searchResult The search result
+	 * @param array $searchResult The search result, its `results` the rows to answer with
 	 * @param array $window       The pagination window
 	 *
 	 * @return array
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-view-based-search-composition
 	 */
-	public function response(mixed $results, array $searchResult, array $window): array {
+	public function response(array $searchResult, array $window): array {
 		$total = $searchResult['total'];
-		$pages = 0;
-		if ($window['limit'] > 0) {
-			$pages = max(1, (int) ceil($total / $window['limit']));
-		}
 
 		return [
-			'results' => $results,
+			'results' => $searchResult['results'],
 			'total'   => $total,
 			'page'    => $window['page'],
-			'pages'   => $pages,
+			'pages'   => self::pageCount(total: $total, limit: $window['limit']),
 			'limit'   => $window['limit'],
 			'offset'  => $window['offset'],
 			'facets'  => [],
 			'@self'   => ['source' => $searchResult['source'] ?? 'database'],
 		];
 	}//end response()
+
+	/**
+	 * How many pages the total fills: at least one when there is a limit, none without one.
+	 *
+	 * @param int $total The total number of rows.
+	 * @param int $limit The page size; 0 or less means no paging.
+	 *
+	 * @return int The page count.
+	 */
+	private static function pageCount(int $total, int $limit): int {
+		if ($limit <= 0) {
+			return 0;
+		}
+
+		return max(1, (int) ceil($total / $limit));
+	}//end pageCount()
 }//end class

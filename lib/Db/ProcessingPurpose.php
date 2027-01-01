@@ -159,7 +159,7 @@ class ProcessingPurpose extends Entity implements JsonSerializable {
 	 * Register the entity's typed columns.
 	 */
 	public function __construct() {
-		foreach (ProcessingPurposeFieldTypes::TYPES as $fieldName => $type) {
+		foreach (ProcessingPurposeFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()
@@ -197,6 +197,7 @@ class ProcessingPurpose extends Entity implements JsonSerializable {
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$typed = new TypedFieldsJson();
 		$json = $typed->serialise(fieldTypes: $this->getFieldTypes(), values: get_object_vars($this));

@@ -30,17 +30,17 @@ use OCA\OpenRegister\Db\FeedbackMapper;
 use OCA\OpenRegister\Db\FeedbackMapperInterface;
 use OCA\OpenRegister\Service\AnalyticsSeriesService;
 use OCA\OpenRegister\Service\AnalyticsSeriesServiceInterface;
-use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\Integration\IntegrationWiring;
+use OCA\OpenRegister\Service\ComplianceServiceBindings;
 use OCA\OpenRegister\Service\Object\CorrectionService;
 use OCA\OpenRegister\Service\Object\CorrectionServiceInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class C01MiscInterfaceBindingsTest extends TestCase {
 
 	/**
@@ -56,9 +56,9 @@ final class C01MiscInterfaceBindingsTest extends TestCase {
 	 * @var array<class-string, array{class-string, class-string}>
 	 */
 	private const CLASSES = [
-		AnalyticsSeriesService::class => [AnalyticsSeriesServiceInterface::class, ContractBindings::class],
+		AnalyticsSeriesService::class => [AnalyticsSeriesServiceInterface::class, IntegrationWiring::class],
 		ConsumerMapper::class => [ConsumerMapperInterface::class, IntegrationsMapperRegistrar::class],
-		CorrectionService::class => [CorrectionServiceInterface::class, ContractBindings::class],
+		CorrectionService::class => [CorrectionServiceInterface::class, ComplianceServiceBindings::class],
 		FeedbackMapper::class => [FeedbackMapperInterface::class, PlatformMapperRegistrar::class],
 	];
 
@@ -97,9 +97,9 @@ final class C01MiscInterfaceBindingsTest extends TestCase {
 	#[DataProvider('classes')]
 	public function testTheClassImplementsItsInterface(string $class): void {
 		[$contract, $registrar] = self::CLASSES[$class];
-		$this->assertTrue(condition: interface_exists($contract), message: $contract . ' exists');
-		$this->assertContains(needle: $contract, haystack: class_implements($class), message: $class . ' implements ' . $contract);
-		$this->assertSame(expected: explode('\\', $class)[2], actual: explode('\\', $registrar)[2], message: 'Bound in its own component');
+		$this->assertTrue(interface_exists($contract), $contract . ' exists');
+		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
+		$this->assertSame(explode('\\', $class)[2], explode('\\', $registrar)[2], 'Bound in its own component');
 	}//end testTheClassImplementsItsInterface()
 
 	/**
@@ -112,9 +112,9 @@ final class C01MiscInterfaceBindingsTest extends TestCase {
 	#[DataProvider('classes')]
 	public function testTheInterfaceIsBound(string $class): void {
 		[$contract, $registrar] = self::CLASSES[$class];
-		$bindings = constant($registrar . '::BINDINGS');
-		$this->assertArrayHasKey(key: $contract, array: $bindings);
-		$this->assertSame(expected: $class, actual: $bindings[$contract]);
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
+		$this->assertArrayHasKey($contract, $bindings);
+		$this->assertSame($class, $bindings[$contract]);
 	}//end testTheInterfaceIsBound()
 
 	/**
@@ -133,7 +133,7 @@ final class C01MiscInterfaceBindingsTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: self::KEPT_CALLERS[$class] ?? [], actual: $naming, message: 'Type against ' . self::CLASSES[$class][0] . ' instead.');
+		$this->assertSame(self::KEPT_CALLERS[$class] ?? [], $naming, 'Type against ' . self::CLASSES[$class][0] . ' instead.');
 	}//end testNoOutsideFileNamesTheClass()
 
 	/**

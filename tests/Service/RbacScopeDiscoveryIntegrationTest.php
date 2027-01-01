@@ -43,12 +43,11 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class RbacScopeDiscoveryIntegrationTest extends TestCase {
 
 	private ScopesController $controller;
@@ -105,9 +104,11 @@ class RbacScopeDiscoveryIntegrationTest extends TestCase {
 	}//end setUp()
 
 	protected function tearDown(): void {
-		if ($this->previousUser !== null) {
-			$this->userSession->setUser($this->previousUser);
-		}
+		// Restore even a null previous user: the tests log in as the scope test
+		// user, and leaving that (deleted) user as the session user made every
+		// later test in the run act as it (SaveObjectHandlersIntegrationTest's
+		// cascading save was refused 'does not have permission to create').
+		$this->userSession->setUser($this->previousUser);
 
 		if ($this->testUser !== null) {
 			try {

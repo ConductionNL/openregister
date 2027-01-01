@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Notifications\BackgroundJob;
 use DateTime;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison;
 
 /**
  * The rule being fired, the scan time, the object in hand and the per-fire counters.
@@ -99,6 +100,20 @@ final class ScheduledFire {
 	public int $deduplicated = 0;
 
 	/**
+	 * The rule's `reminder` block, empty for a plain scheduled rule.
+	 *
+	 * @var array<string, mixed>
+	 */
+	public array $reminder = [];
+
+	/**
+	 * Declared JSON Schema type of each property, for the type-aware filter comparison.
+	 *
+	 * @var array<string, string>
+	 */
+	public readonly array $types;
+
+	/**
 	 * Constructor
 	 *
 	 * @param Schema               $schema  Schema the rule is declared on
@@ -116,6 +131,7 @@ final class ScheduledFire {
 	) {
 		$this->schemaId = (int)$schema->getId();
 		$this->filter   = (array)($trigger['filter'] ?? []);
+		$this->types    = (new FilterValueComparison())->declaredTypes(properties: (array)$schema->getProperties());
 		$this->seenAt   = new DateTime($nowDt->format('Y-m-d H:i:s.u'), $nowDt->getTimezone());
 	}//end __construct()
 

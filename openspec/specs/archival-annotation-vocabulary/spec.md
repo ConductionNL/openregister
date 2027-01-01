@@ -18,11 +18,13 @@ The `Schema::ANNOTATION_VOCABULARY` constant in `lib/Db/Schema.php` SHALL includ
 - **THEN** `Schema::getConfiguration()['x-openregister-archival']` SHALL return the full retention block exactly as declared
 - **AND** no "Dropped unknown x-openregister-* key(s)" warning SHALL be emitted for `x-openregister-archival` or `x-openregister-seed`
 - **AND** subsequent `GET /api/schemas/<slug>` SHALL include the annotation in the response
+- @e2e exclude {no screen: the annotation is validated and evaluated server-side on schema save, delete, purge, the retention job and occ commands; no page shows these validation codes, sweep results or CLI output; asserted by SchemaArchivalVocabularyTest::testArchivalAnnotationSurvivesConfigurationRoundTrip and SchemaArchivalVocabularyTest::testArchivalAndProcessingNotRecordedAsDroppedKeys}
 
 #### Scenario: Re-importing an unrelated schema still drops actual typos
 - **GIVEN** a schema declares `x-openregister-lifecycl` (typo, missing final 'e')
 - **WHEN** the schema is imported
 - **THEN** the typo SHALL still be dropped by `validateConfigurationArray()` AND surfaced via the SchemaMapper warning, exactly as before this change
+- @e2e exclude {no screen: the annotation is validated and evaluated server-side on schema save, delete, purge, the retention job and occ commands; no page shows these validation codes, sweep results or CLI output; asserted by SchemaArchivalVocabularyTest::testUnknownAnnotationKeyStillDropped and SchemaMapperDroppedConfigurationWarningsTest::testAnUnknownAnnotationKeyIsAWarning}
 
 ### Requirement: ArchivalAnnotationValidator rejects malformed retention declarations
 
@@ -33,50 +35,56 @@ The platform SHALL ship an `OCA\OpenRegister\Service\Archival\ArchivalAnnotation
 - **WHEN** the schema is saved
 - **THEN** `SchemaMapper::insert()` SHALL throw an `\Exception` whose message contains `archival-retention-default-missing`
 - **AND** the schema row SHALL NOT be persisted
+- @e2e exclude {no screen: the annotation is validated and evaluated server-side on schema save, delete, purge, the retention job and occ commands; no page shows these validation codes, sweep results or CLI output; asserted by ArchivalAnnotationValidatorTest::testMissingRetentionDefaultIsRejected and ArchivalDeclarationRefusalsTest::testAnArchivalBlockWithoutRetentionRefusesTheSave}
 
 #### Scenario: Non-ISO-8601 retention.default is rejected
 - **GIVEN** a schema declares `x-openregister-archival.retention.default = "30 days"`
 - **WHEN** the schema is saved
 - **THEN** `SchemaMapper::insert()` SHALL throw an `\Exception` whose message contains `archival-retention-default-malformed`
+- @e2e exclude {no screen: the annotation is validated and evaluated server-side on schema save, delete, purge, the retention job and occ commands; no page shows these validation codes, sweep results or CLI output; asserted by ArchivalAnnotationValidatorTest::testMalformedRetentionDefaultIsRejected}
 
 #### Scenario: Rule with non-string condition is rejected
 - **GIVEN** a schema declares `x-openregister-archival.retention.rules = [{ condition: 42, retention: "P7D" }]`
 - **WHEN** the schema is saved
 - **THEN** `SchemaMapper::insert()` SHALL throw an `\Exception` whose message contains `archival-rule-condition-not-string`
+- @e2e exclude {no screen: the annotation is validated and evaluated server-side on schema save, delete, purge, the retention job and occ commands; no page shows these validation codes, sweep results or CLI output; asserted by ArchivalAnnotationValidatorTest::testRuleConditionNotStringIsRejected}
 
 #### Scenario: Rule with malformed retention is rejected
 - **GIVEN** a schema declares `x-openregister-archival.retention.rules = [{ condition: "statusCode < 400", retention: "1h" }]`
 - **WHEN** the schema is saved
 - **THEN** `SchemaMapper::insert()` SHALL throw an `\Exception` whose message contains `archival-rule-retention-malformed`
+- @e2e exclude {no screen: the annotation is validated and evaluated server-side on schema save, delete, purge, the retention job and occ commands; no page shows these validation codes, sweep results or CLI output; asserted by ArchivalAnnotationValidatorTest::testRuleRetentionMalformedIsRejected}
 
 #### Scenario: Unknown key under retention is rejected
 - **GIVEN** a schema declares `x-openregister-archival.retention = { default: "P30D", strategy: "oldest-first" }`
 - **WHEN** the schema is saved
 - **THEN** `SchemaMapper::insert()` SHALL throw an `\Exception` whose message contains `archival-retention-unknown-key` and mentions `strategy`
+- @e2e exclude {no screen: the annotation is validated and evaluated server-side on schema save, delete, purge, the retention job and occ commands; no page shows these validation codes, sweep results or CLI output; asserted by ArchivalAnnotationValidatorTest::testUnknownKeyUnderRetentionIsRejected}
 
 #### Scenario: Unknown key at the top level is reported, not rejected
-- @e2e exclude schema-save validation — covered by PHPUnit
 - **GIVEN** a schema declares `x-openregister-archival = { retention: { default: "P7Y" }, aggregatieniveau: "Dossier" }`
 - **WHEN** the schema is saved
 - **THEN** the save SHALL succeed
 - **AND** `SchemaMapper` SHALL log one warning naming the schema and every ignored key
 - **AND** the import of a register declaring that schema SHALL link it, not drop it
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Archival\ArchivalAnnotationValidatorTest::testUnknownTopLevelKeyIsReportedAsAWarningNotAnError
 
 #### Scenario: A key the archive reader reads is not unknown
-- @e2e exclude schema-save validation — covered by PHPUnit
 - **GIVEN** a schema declares `x-openregister-archival = { retention: { default: "P7Y" }, category: "1.1", categoryProperty: "selectielijstCategorie", action: "bewaren" }`
 - **WHEN** the schema is saved
 - **THEN** no `archival-unknown-key` finding SHALL be made, because `ArchivalDeclarationReader` and `ClassificationOverride` read all three keys
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Archival\ArchivalAnnotationValidatorTest::testKeysTheArchiveReaderReadsAreNotUnknown
 
 #### Scenario: Well-formed annotation passes
 - **GIVEN** a schema declares `x-openregister-archival.retention = { default: "P30D", rules: [{ condition: "statusCode < 400", retention: "PT1H", reason: "successful integrations" }] }`
 - **WHEN** the schema is saved
 - **THEN** the save SHALL succeed
 - **AND** the annotation SHALL round-trip exactly in subsequent reads
+- @e2e exclude {no screen: the annotation is validated and evaluated server-side on schema save, delete, purge, the retention job and occ commands; no page shows these validation codes, sweep results or CLI output; asserted by ArchivalAnnotationValidatorTest::testWellFormedAnnotationPasses}
 
 ### Requirement: DELETE on an archival schema returns 403 SCHEMA_ARCHIVAL_IMMUTABLE
 
-When a schema declares `x-openregister-archival`, `ObjectService::deleteObject()` SHALL reject user-driven delete attempts with `OCA\OpenRegister\Exception\ArchivalImmutableException`. The exception's HTTP code SHALL be `403` and its structured body SHALL be `{ error: "SCHEMA_ARCHIVAL_IMMUTABLE", message, schema, operation: "delete", hint }`. The only exempt caller SHALL be the `ArchivalRetentionTask` cron, which passes a private `_retentionSweep: true` flag.
+When a schema declares `x-openregister-archival`, `ObjectService::deleteObject()` SHALL reject user-driven delete attempts with `OCA\OpenRegister\Exception\ArchivalImmutableException`. The exception's HTTP code SHALL be `403` and its structured body SHALL be `{ error: "SCHEMA_ARCHIVAL_IMMUTABLE", message, schema, operation: "delete", hint }`. The only exempt caller SHALL be the `OCA\OpenRegister\BackgroundJob\ArchivalRetentionTask` background job, which passes a private `_retentionSweep: true` flag.
 
 #### Scenario: Admin DELETE on an archival schema is rejected
 - **GIVEN** the `openconnector/call_log` schema declares `x-openregister-archival`
@@ -85,12 +93,14 @@ When a schema declares `x-openregister-archival`, `ObjectService::deleteObject()
 - **THEN** the response SHALL be HTTP 403
 - **AND** the body SHALL be `{ error: "SCHEMA_ARCHIVAL_IMMUTABLE", schema: "call_log", operation: "delete", ... }`
 - **AND** the underlying row SHALL still exist in the magic table
+- @e2e exclude {an API refusal with no screen of its own; the 403 and its structured body (`error` SCHEMA_ARCHIVAL_IMMUTABLE, `schema`, `operation` delete, `hint`) are asserted by phpunit:Controller\ObjectsControllerArchivalRefusalTest::testARefusedArchivalDeleteAnswersItsStructuredBody, and that the row is left in place by phpunit:Service\ObjectServiceDeleteObjectsGoldenTest::testDeleteObjectsMatchesGolden (cases 'archival schema' and 'restrict then archival then ok': the archival row is refused and not deleted)}
 
-#### Scenario: Cron deletes via the sweep flag pass through
+#### Scenario: The retention job's deletes via the sweep flag pass through
 - **GIVEN** a `call_log` row whose `_created` is older than the matched rule's retention
 - **WHEN** `ArchivalRetentionTask` calls `ObjectService::deleteObject($uuid, _retentionSweep: true)`
 - **THEN** the immutability gate SHALL be bypassed
 - **AND** the row SHALL be deleted via the standard `DeleteObject` handler with an audit-trail entry
+- @e2e exclude {no screen: the annotation is validated and evaluated server-side on schema save, delete, purge, the retention job and occ commands; no page shows these validation codes, sweep results or CLI output; asserted by ObjectServiceDeleteObjectGoldenTest::testScenariosMatchTheGolden}
 
 ### Requirement: Purging an archival record is refused on the same terms as deleting one
 
@@ -104,17 +114,20 @@ The gate SHALL read `Schema::hasArchivalAnnotation()`, which is the single defin
 - **WHEN** `DELETE /api/deleted/<uuid>` is called
 - **THEN** the response SHALL be HTTP 403 with `error: "SCHEMA_ARCHIVAL_IMMUTABLE"`
 - **AND** the underlying row SHALL still exist in the magic table
+- @e2e exclude {no screen: the annotation is validated and evaluated server-side on schema save, delete, purge, the retention job and occ commands; no page shows these validation codes, sweep results or CLI output; asserted by DeletedControllerPurgeGuardTest::testPurgeRefusesALiveArchivalObject}
 
 #### Scenario: Purging a soft-deleted archival record is refused
 - **GIVEN** a soft-deleted `case` row on the same archival schema
 - **WHEN** `DELETE /api/deleted/<uuid>` is called
 - **THEN** the response SHALL be HTTP 403 with `operation: "purge"`
 - **AND** the row SHALL still exist
+- @e2e exclude {no screen: the annotation is validated and evaluated server-side on schema save, delete, purge, the retention job and occ commands; no page shows these validation codes, sweep results or CLI output; asserted by DeletedControllerPurgeGuardTest::testPurgeRefusesATrashedArchivalObject}
 
 #### Scenario: Emptying the trash still works for an ordinary record
 - **GIVEN** a soft-deleted row on a schema that does NOT declare `x-openregister-archival`
 - **WHEN** `DELETE /api/deleted/<uuid>` is called
 - **THEN** the response SHALL be HTTP 200 and the row SHALL be destroyed
+- @e2e exclude {no screen: the annotation is validated and evaluated server-side on schema save, delete, purge, the retention job and occ commands; no page shows these validation codes, sweep results or CLI output; asserted by DeletedControllerPurgeGuardTest::testPurgeAllowsATrashedNonArchivalObject}
 
 ### Requirement: A live object cannot be purged through the trash endpoints
 
@@ -125,11 +138,13 @@ The gate SHALL read `Schema::hasArchivalAnnotation()`, which is the single defin
 - **WHEN** `DELETE /api/deleted/<uuid>` is called
 - **THEN** the response SHALL be HTTP 400 with `error: "Object is not deleted"`
 - **AND** the row SHALL still exist
+- @e2e exclude {no screen: the annotation is validated and evaluated server-side on schema save, delete, purge, the retention job and occ commands; no page shows these validation codes, sweep results or CLI output; asserted by DeletedControllerPurgeGuardTest::testPurgeRefusesALiveObject}
 
 #### Scenario: Bulk purge skips live rows
 - **GIVEN** a request naming one live row and one soft-deleted non-archival row
 - **WHEN** `DELETE /api/deleted` is called
 - **THEN** exactly one row SHALL be destroyed and the live row SHALL be counted as `failed`
+- @e2e exclude {no screen: the annotation is validated and evaluated server-side on schema save, delete, purge, the retention job and occ commands; no page shows these validation codes, sweep results or CLI output; asserted by DeletedControllerPurgeGuardTest::testPurgeMultipleRefusesLiveAndArchivalRows}
 
 ### Requirement: Schema-wide object deletion is refused on an archival schema
 
@@ -149,28 +164,34 @@ The audit trail SHALL NOT be treated as a substitute for the record. `SchemaDele
 - **THEN** the response SHALL be HTTP 403 with `error: "SCHEMA_ARCHIVAL_IMMUTABLE"` and `operation: "delete"`
 - **AND** all 3 rows SHALL still exist in the magic table
 - **AND** no `schema.cascade_delete` audit entry SHALL be written
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\SchemaDeletionArchivalGateTest::testBulkSchemaDeleteRefusesAnArchivalSchema
 
 #### Scenario: A soft schema-wide delete is refused too
 - **WHEN** the same call is made with `{"hardDelete": false}`
 - **THEN** the response SHALL be HTTP 403 and no row SHALL be tombstoned
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\SchemaDeletionArchivalGateTest::testBulkSoftDeleteIsRefusedAsWell
 
 #### Scenario: The HTTP schema cascade on an archival schema is refused
 - **WHEN** `DELETE /api/schemas/{id}?deleteObjects=true` names the archival schema
 - **THEN** the response SHALL be HTTP 403 with `error: "SCHEMA_ARCHIVAL_IMMUTABLE"`
 - **AND** no transaction SHALL be opened, no row removed, no magic table dropped, and the schema entity SHALL still exist
+- @e2e exclude {no screen: the annotation is validated and evaluated server-side on schema save, delete, purge, the retention job and occ commands; no page shows these validation codes, sweep results or CLI output; asserted by SchemasDestroySafetyTest::testCascadeOnAnArchivalSchemaIsRefusedWith403 and SchemaDeletionArchivalGateTest::testCascadeRefusesAnArchivalSchema}
 
 #### Scenario: The prune CLI refuses without the archival flag
 - **WHEN** `occ openregister:schemas:prune-retired --app dossiq --slug retained-case --apply --force` names the archival schema
 - **THEN** the command SHALL skip it, SHALL name `x-openregister-archival` and `--force-archival`, and SHALL destroy nothing
+- @e2e exclude {no screen: the annotation is validated and evaluated server-side on schema save, delete, purge, the retention job and occ commands; no page shows these validation codes, sweep results or CLI output; asserted by PruneRetiredSchemasArchivalTest::testForceAloneDoesNotPruneAnArchivalSchema}
 
 #### Scenario: The prune CLI proceeds with the archival flag and says so
 - **WHEN** the same command is re-run with `--force-archival`
 - **THEN** the cascade SHALL run and the output SHALL mark the schema as holding ARCHIVAL RECORDS
+- @e2e exclude {no screen: the annotation is validated and evaluated server-side on schema save, delete, purge, the retention job and occ commands; no page shows these validation codes, sweep results or CLI output; asserted by PruneRetiredSchemasArchivalTest::testForceArchivalPrunesAndNamesTheRecords}
 
 #### Scenario: An ordinary schema is unaffected
 - **GIVEN** a schema that does NOT declare `x-openregister-archival`
 - **WHEN** any of these paths deletes its objects
 - **THEN** the deletion SHALL succeed exactly as before, reporting the count and the UUIDs
+- @e2e exclude {a delete path with no screen of its own; asserted by phpunit:Service\ObjectServiceDeleteObjectsGoldenTest::testDeleteObjectsMatchesGolden (the cases on a schema without the annotation delete and report the count and uuids, and in 'restrict then archival then ok' the ordinary row is deleted next to a refused archival one)}
 
 ### Requirement: A failed bulk upsert never resolves itself by dropping the table
 
@@ -183,6 +204,7 @@ The message test that selects this recovery is wider than a missing table: Postg
 - **WHEN** `bulkUpsert()` fails with an error whose message contains `does not exist` while that table exists
 - **THEN** the original exception SHALL propagate
 - **AND** the table SHALL NOT be dropped and its rows SHALL remain
+- @e2e exclude {no screen: the annotation is validated and evaluated server-side on schema save, delete, purge, the retention job and occ commands; no page shows these validation codes, sweep results or CLI output; asserted by MagicMapperBulkUpsertRecoveryGoldenTest::testAnExistingTableIsNeverRecreated}
 
 ### Requirement: An administrative CLI purge is the only path that can destroy an archival record
 
@@ -193,10 +215,12 @@ This is deliberately a CLI surface: `occ` requires shell access to the server, w
 #### Scenario: Archival record refused without force
 - **WHEN** `occ openregister:objects:purge <uuid> --apply` names a row on an archival schema
 - **THEN** the command SHALL exit non-zero, SHALL name `x-openregister-archival`, and SHALL destroy nothing
+- @e2e exclude {no screen: the annotation is validated and evaluated server-side on schema save, delete, purge, the retention job and occ commands; no page shows these validation codes, sweep results or CLI output; asserted by PurgeObjectCommandTest::testRefusesAnArchivalRecordWithoutForce}
 
 #### Scenario: Force purges an archival record
 - **WHEN** `occ openregister:objects:purge <uuid> --apply --force` names the same row
 - **THEN** the command SHALL exit zero, SHALL report the row as an ARCHIVAL RECORD, and the row SHALL be destroyed
+- @e2e exclude {no screen: the annotation is validated and evaluated server-side on schema save, delete, purge, the retention job and occ commands; no page shows these validation codes, sweep results or CLI output; asserted by PurgeObjectCommandTest::testForcePurgesAnArchivalRecord}
 
 ### Requirement: RetentionConditionEvaluator parses the minimal condition DSL
 
@@ -208,18 +232,22 @@ The platform SHALL ship `OCA\OpenRegister\Service\Archival\RetentionConditionEva
 
 - **WHEN** `evaluate("statusCode >= 400", ["statusCode" => 200])`
 - **THEN** result SHALL be `false`
+- @e2e exclude {no screen: the annotation is validated and evaluated server-side on schema save, delete, purge, the retention job and occ commands; no page shows these validation codes, sweep results or CLI output; asserted by RetentionConditionEvaluatorTest::testNumericLessThanTrue and RetentionConditionEvaluatorTest::testGreaterOrEqual}
 
 #### Scenario: String equality
 - **WHEN** `evaluate("status == 'success'", ["status" => "success"])`
 - **THEN** result SHALL be `true`
+- @e2e exclude {no screen: the annotation is validated and evaluated server-side on schema save, delete, purge, the retention job and occ commands; no page shows these validation codes, sweep results or CLI output; asserted by RetentionConditionEvaluatorTest::testEqualityStringSingleQuoted}
 
 #### Scenario: Missing field
 - **WHEN** `evaluate("statusCode < 400", ["foo" => "bar"])`
 - **THEN** result SHALL be `false` (no exception)
+- @e2e exclude {no screen: the annotation is validated and evaluated server-side on schema save, delete, purge, the retention job and occ commands; no page shows these validation codes, sweep results or CLI output; asserted by RetentionConditionEvaluatorTest::testMissingFieldReturnsFalse}
 
 #### Scenario: Malformed condition
 - **WHEN** `evaluate("statusCode 400", ["statusCode" => 200])`
 - **THEN** the call SHALL throw `\InvalidArgumentException`
+- @e2e exclude {no screen: the annotation is validated and evaluated server-side on schema save, delete, purge, the retention job and occ commands; no page shows these validation codes, sweep results or CLI output; asserted by RetentionConditionEvaluatorTest::testMalformedConditionThrows}
 
 ### Requirement: RetentionEvaluator computes effectiveRetention, matchedRule, expiresAt
 
@@ -230,16 +258,18 @@ The platform SHALL ship `OCA\OpenRegister\Service\Archival\RetentionConditionEva
 - **AND** row `{ statusCode: 200 }` created at 2026-01-01T00:00:00+00:00
 - **WHEN** `evaluate(...)` is called
 - **THEN** result SHALL be `{ effectiveRetention: "PT1H", matchedRule: 0, expiresAt: "2026-01-01T01:00:00+00:00" }`
+- @e2e exclude {no screen: the annotation is validated and evaluated server-side on schema save, delete, purge, the retention job and occ commands; no page shows these validation codes, sweep results or CLI output; asserted by RetentionEvaluatorTest::testFirstMatchingRuleWins}
 
 #### Scenario: Falls back to default when no rule matches
 - **GIVEN** annotation `retention = { default: "P30D", rules: [{ condition: "statusCode < 400", retention: "PT1H" }] }`
 - **AND** row `{ statusCode: 500 }` created at 2026-01-01T00:00:00+00:00
 - **WHEN** `evaluate(...)` is called
 - **THEN** result SHALL be `{ effectiveRetention: "P30D", matchedRule: null, expiresAt: "2026-01-31T00:00:00+00:00" }`
+- @e2e exclude {no screen: the annotation is validated and evaluated server-side on schema save, delete, purge, the retention job and occ commands; no page shows these validation codes, sweep results or CLI output; asserted by RetentionEvaluatorTest::testFallsBackToDefaultWhenNoRuleMatches}
 
 ### Requirement: ArchivalRetentionTask sweeps expired rows hourly
 
-The platform SHALL register `OCA\OpenRegister\Cron\ArchivalRetentionTask` in `appinfo/info.xml` `<background-jobs>`. The task SHALL run on a 1-hour interval, marked `TIME_INSENSITIVE`, single-instance. Per execution it SHALL: (a) enumerate every schema whose `configuration['x-openregister-archival']` is set; (b) for each, resolve the magic table via `MagicTableHandler::getTableNameForRegisterSchema()`; (c) iterate rows with native SQL, run `RetentionEvaluator::evaluate()` per row, delete rows whose `expiresAt < now()` via `ObjectService::deleteObject(..., _retentionSweep: true)`; (d) emit one structured log entry per schema: `{schemaSlug, scanned, expired, deleted}`.
+The platform SHALL register `OCA\OpenRegister\BackgroundJob\ArchivalRetentionTask` as a `<job>` element under `<background-jobs>` in `appinfo/info.xml`. The task SHALL run on a 1-hour interval, marked `TIME_INSENSITIVE`, single-instance. Per execution it SHALL: (a) enumerate every schema whose `configuration['x-openregister-archival']` is set; (b) for each, resolve the magic table via `MagicTableHandler::getTableNameForRegisterSchema()`; (c) iterate rows with native SQL, run `RetentionEvaluator::evaluate()` per row, delete rows whose `expiresAt < now()` via `ObjectService::deleteObject(..., _retentionSweep: true)`; (d) emit one structured log entry per schema: `{schemaSlug, scanned, expired, deleted}`.
 
 #### Scenario: Backdated row past retention is deleted
 - **GIVEN** the `openconnector/call_log` schema declares `x-openregister-archival.retention.default = "P30D"`
@@ -247,12 +277,14 @@ The platform SHALL register `OCA\OpenRegister\Cron\ArchivalRetentionTask` in `ap
 - **WHEN** `ArchivalRetentionTask::run()` executes
 - **THEN** the row SHALL be deleted from the magic table
 - **AND** the cron log SHALL contain `{ schemaSlug: "call_log", scanned: N, expired: 1, deleted: 1 }`
+- @e2e exclude {no screen: the annotation is validated and evaluated server-side on schema save, delete, purge, the retention job and occ commands; no page shows these validation codes, sweep results or CLI output; asserted by ArchivalRetentionTaskTest::testRunDeletesExpiredAndKeepsLiveRow}
 
 #### Scenario: Row within retention is kept
 - **GIVEN** a `call_log` row with `_created = now() - 10 minutes` matched by a rule with `retention: "PT1H"`
 - **WHEN** `ArchivalRetentionTask::run()` executes
 - **THEN** the row SHALL still exist
 - **AND** the cron log's `deleted` count SHALL NOT include this row
+- @e2e exclude {no screen: the annotation is validated and evaluated server-side on schema save, delete, purge, the retention job and occ commands; no page shows these validation codes, sweep results or CLI output; asserted by ArchivalRetentionTaskTest::testRunKeepsAllLiveRows and ArchivalRetentionTaskTest::testRunDeletesExpiredAndKeepsLiveRow}
 
 ### Requirement: GET on an archival schema row surfaces _retention block
 
@@ -290,6 +322,7 @@ object SHALL carry the same block, key for key.
 - **WHEN** `GET /api/objects/openconnector/call_log/<uuid>` returns the row
 - **THEN** the JSON SHALL include `"_retention"` carrying `"retentionPeriod": "PT1H"`, `"disposalDate": "<created+1h>"` and `"basis": "schema_annotation"`
 - **AND** `_retention.annotation` SHALL carry `{ "effectiveRetention": "PT1H", "matchedRule": 0, "defaulted": false, "expiresAt": "<created+1h, ATOM>" }`
+- @e2e exclude resolver-internal, the decision a read and a create compute is not a screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Archival\ArchivalDecisionResolverTest::testAMatchedRuleKeepsItsIndexAndIsNotDefaulted
 
 #### Scenario: No matching rule reads the same on create and on read
 - **GIVEN** the same schema annotation
@@ -298,11 +331,13 @@ object SHALL carry the same block, key for key.
 - **AND** it SHALL NOT carry `matchedRule`
 - **AND** no key anywhere in `_retention` SHALL hold `null`
 - **AND** `GET /api/objects/openconnector/call_log/<uuid>` SHALL return a `_retention` block identical to the create response's
+- @e2e exclude resolver-internal, the decision a read and a create compute is not a screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Archival\ArchivalDecisionResolverTest::testNoMatchedRuleIsReportedAsDefaultedAndNothingIsNulled and phpunit:OCA\OpenRegister\Tests\Unit\Service\Archival\ArchivalDecisionResolverTest::testTheDecisionIsUnchangedByTheReadPathStrip
 
 #### Scenario: Non-archival schema read does not show _retention
 - **GIVEN** a `register/widget` schema with no `x-openregister-archival`
 - **WHEN** a widget row is read
 - **THEN** the JSON response SHALL NOT include a `_retention` key
+- @e2e exclude {an object read's serialised shape, no screen of its own; asserted by phpunit:Db\ObjectEntityArchivalRetentionTest::testRetentionBlockAbsentWhenNotSet (an object with no archival retention serialises without `_retention`; the paired testRetentionBlockPresentWhenSet shows the key appears once one is set)}
 
 ### Requirement: A schema may declare the archival facts MDTO asks for
 
@@ -355,30 +390,31 @@ name its own begrippenlijst, which is a change to the annotation's shape.
 term and the document that cites it cannot disagree.
 
 #### Scenario: A schema declares the three facts
-- @e2e exclude schema-save validation and metadata resolution — covered by PHPUnit
 - **GIVEN** a schema whose `x-openregister-archival` declares `aggregationLevel: Dossier`, a `useRestriction` and a `temporalCoverage` naming `startProperty`
 - **WHEN** a row of that schema is read
 - **THEN** `_retention` SHALL carry `aggregationLevel`, `useRestriction` and `temporalCoverage`, the last resolved from the row's own properties
+- @e2e exclude read and export payloads, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Archival\ObjectArchivalAnnotationLookupTest::testASchemaDeclaringTheThreeFactsCarriesThemResolvedFromTheRow
 
 #### Scenario: The object overrides its schema
-- @e2e exclude metadata resolution order — covered by PHPUnit
 - **GIVEN** a row whose `retention` block carries `aggregationLevel: Archiefstuk` while its schema declares `Dossier`
 - **THEN** `_retention` and the MDTO export SHALL carry `Archiefstuk`
+- @e2e exclude read and export payloads, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Archival\ArchivalDecisionResolverTest::testTheObjectOverridesTheSchema and phpunit:OCA\OpenRegister\Tests\Unit\Service\Edepot\MdtoSourceReaderFactsDirectTest::testTheObjectsOwnLevelOverridesTheSchemas
 
 #### Scenario: An undeclared fact is absent, not defaulted
-- @e2e exclude metadata resolution — covered by PHPUnit
 - **GIVEN** a row whose schema declares none of the three and whose own blocks carry none
 - **THEN** `_retention` SHALL NOT contain those keys at all, and the MDTO document SHALL NOT contain the elements
+- @e2e exclude read and export payloads, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Archival\ObjectArchivalAnnotationLookupTest::testAnUndeclaredFactIsAbsentNotDefaulted and phpunit:OCA\OpenRegister\Tests\Unit\Service\Archival\ArchivalDecisionResolverTest::testAnUndeclaredFactIsAbsentFromTheDecision
 
 #### Scenario: A term outside the cited begrippenlijst is refused
-- @e2e exclude schema-save validation — covered by PHPUnit
 - **WHEN** a schema declares `aggregationLevel: Map`, or a `useRestriction.type` that is not a BeperkingGebruikTypeLijst term
 - **THEN** the schema save SHALL fail, naming the allowed terms
+- @e2e exclude covered by tests/Unit/Service/Archival/ArchivalAnnotationValidatorTest.php::testAggregationLevelOutsideTheListIsRejected and ::testUseRestrictionTypeOutsideTheListIsRejected (phpunit)
 
 #### Scenario: An unknown annotation key is refused
-- @e2e exclude schema-save validation — covered by PHPUnit
-- **WHEN** a schema declares `aggregatieniveau` at the top level, or a literal `start` inside `temporalCoverage`
+- **WHEN** a schema declares a literal `start` inside `temporalCoverage` (or any unknown key inside a block)
 - **THEN** the schema save SHALL fail, naming the allowed keys, so a typo cannot declare nothing in silence
+- **AND** an unknown key at the top level of the annotation (such as `aggregatieniveau`) SHALL be reported as a warning naming the key and the allowed keys, not refused (see "Unknown key at the top level is reported, not rejected")
+- @e2e exclude covered by tests/Unit/Service/Archival/ArchivalAnnotationValidatorTest.php::testAnUnknownAnnotationKeyIsNamedWithTheAllowedKeys and ::testTemporalCoverageWithALiteralDateIsRejected (phpunit)
 
 ### Requirement: The CLI purge MUST accept an import job instead of a list of UUIDs
 
@@ -398,6 +434,7 @@ command can be re-run after a partial purge.
 - **WHEN** `occ openregister:objects:purge --import-job <id> --apply` runs
 - **THEN** every non-archival object the job created MUST be destroyed
 - **AND** every archival one MUST be refused, naming `--force`
+- @e2e exclude {no screen: the annotation is validated and evaluated server-side on schema save, delete, purge, the retention job and occ commands; no page shows these validation codes, sweep results or CLI output; asserted by PurgeObjectCommandTest::testImportJobPurgesTheObjectsTheJobCreated and PurgeObjectCommandTest::testImportJobKeepsTheArchivalRefusal}
 
 #### Scenario: Re-running after a partial purge
 
@@ -405,8 +442,56 @@ command can be re-run after a partial purge.
 - **WHEN** the command runs again with `--import-job <id> --apply`
 - **THEN** the destroyed ones MUST be reported as already gone
 - **AND** the exit code MUST be 0 when nothing else failed
+- @e2e exclude {no screen: the annotation is validated and evaluated server-side on schema save, delete, purge, the retention job and occ commands; no page shows these validation codes, sweep results or CLI output; asserted by PurgeObjectCommandTest::testImportJobReportsAMissingObjectAsAlreadyGone}
 
 #### Scenario: Nothing named
 
 - **WHEN** the command runs with no UUID and no `--import-job`
 - **THEN** it MUST exit 1 and destroy nothing
+- @e2e exclude {no screen: the annotation is validated and evaluated server-side on schema save, delete, purge, the retention job and occ commands; no page shows these validation codes, sweep results or CLI output; asserted by PurgeObjectCommandTest::testRefusesToRunWithNeitherUuidsNorAnImportJob}
+
+### Requirement: A schema may name the property its destruction date comes from
+
+`x-openregister-archival.retention` MAY carry `dateProperty`, the name of an object
+property that holds the destruction date an app computed (for example dossiq's
+`archiveActionDate`, derived from the case result and its brondatum). When it is
+set, `RetentionEvaluator` SHALL use that property's date as `expiresAt` and SHALL
+NOT add a duration to `_created`. A row whose named property is empty, absent or
+not a calendar date SHALL NOT be due: `expiresAt` is null and the sweep skips the
+row. `ArchivalAnnotationValidator` SHALL accept the key and refuse a value that is
+not a non-empty string (`archival-retention-date-property-malformed`). A schema
+without `dateProperty` SHALL behave exactly as before.
+
+#### Scenario: The stored date is the expiry
+
+- **GIVEN** a schema whose annotation has `retention: {default: "P10Y", dateProperty: "archiveActionDate"}`
+- **WHEN** a row with `archiveActionDate: "2031-01-01"` is evaluated
+- **THEN** `expiresAt` MUST be `2031-01-01T00:00:00+00:00`, whatever `_created` is
+- @e2e exclude {no screen: the annotation is validated and evaluated server-side on schema save, delete, purge, the retention job and occ commands; no page shows these validation codes, sweep results or CLI output; asserted by RetentionEvaluatorTest::testADatePropertyIsTheExpiry}
+
+#### Scenario: An empty date is never due
+
+- **GIVEN** the same schema
+- **WHEN** a row whose `archiveActionDate` is empty, absent or a relative phrase is evaluated
+- **THEN** `expiresAt` MUST be null
+- **AND** the archival sweep MUST NOT delete the row
+- @e2e exclude {no screen: the annotation is validated and evaluated server-side on schema save, delete, purge, the retention job and occ commands; no page shows these validation codes, sweep results or CLI output; asserted by RetentionEvaluatorTest::testAnEmptyOrUnusableDatePropertyIsNotDue and ArchivalRowExpiryTest::testADatePropertyDecidesAndAnEmptyOneIsNeverDue}
+
+
+### Requirement: A retention term can count from the end of a period (REQ-ARC-CF-001)
+
+`x-openregister-archival.retention` MAY carry `countFrom`: `created` (the default, the row's `_created` as before), `monthEnd`, `quarterEnd` or `yearEnd`. With a period end, `RetentionEvaluator` SHALL add the duration to the first moment after the month, quarter or year the row was created in, so a Dutch selectielijst term (counted from 1 January following the year of afhandeling) is expressed as `{default: "P10Y", countFrom: "yearEnd"}` instead of destroying up to 364 days early (#3552 item 3). `dateProperty` still wins when set. `ArchivalAnnotationValidator` SHALL accept the key and refuse any other value (`archival-retention-count-from-unknown`). A schema without `countFrom` SHALL behave exactly as before.
+
+#### Scenario: A ten-year term from the end of the year
+
+- **GIVEN** a schema whose annotation has `retention: {default: "P10Y", countFrom: "yearEnd"}`
+- **WHEN** a row created on 2026-05-14 is evaluated
+- **THEN** `expiresAt` MUST be `2037-01-01T00:00:00+00:00`
+- @e2e exclude {no screen: the annotation is validated and evaluated server-side on schema save, delete, purge, the retention job and occ commands; no page shows these validation codes, sweep results or CLI output; asserted by RetentionEvaluatorTest::testATermCanCountFromTheEndOfAPeriod}
+
+#### Scenario: A misspelt period is refused
+
+- **WHEN** a schema is saved with `countFrom: "yearend"`
+- **THEN** the save is refused with `archival-retention-count-from-unknown`
+- @e2e exclude {no screen: the annotation is validated and evaluated server-side on schema save, delete, purge, the retention job and occ commands; no page shows these validation codes, sweep results or CLI output; asserted by ArchivalAnnotationValidatorTest::testCountFromIsAcceptedWithAKnownValue}
+

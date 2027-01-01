@@ -43,29 +43,26 @@ use OCA\OpenRegister\Service\SchemaProperty;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecordInterface;
+use OCA\OpenRegister\Kernel\Contracts\AuditRecordInterface;
 use OCA\OpenRegister\Service\Object\ConflictReport;
 use OCA\OpenRegister\Service\Object\RefusedWrite;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\Object\ConflictReport
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Object\ConflictRun
- * @uses \OCA\OpenRegister\Service\Object\RefusedWrite
- * @uses \OCA\OpenRegister\Service\PropertyAccessRequest
- * @uses \OCA\OpenRegister\Service\SchemaProperty
- *
- * @spec openspec/changes/a-conflicting-save-shows-the-other-value/specs/objects-crud/spec.md
- * @uses \OCA\OpenRegister\Service\Object\ConflictRun
- * @uses \OCA\OpenRegister\Service\Object\RefusedWrite
- * @uses \OCA\OpenRegister\Service\PropertyAccessRequest
- * @uses \OCA\OpenRegister\Service\SchemaProperty
+ * @spec openspec/specs/objects-crud/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ConflictReport::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ConflictRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RefusedWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyAccessRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaProperty::class)]
 final class ConflictReportTest extends TestCase {
 
 	private PropertyRbacHandler&MockObject $rbac;
@@ -130,7 +127,7 @@ final class ConflictReportTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-conflicting-save-shows-the-other-value/specs/objects-crud/spec.md#requirement-a-refused-write-names-the-values-that-conflict-req-cso-001
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-refused-write-names-the-values-that-conflict-req-cso-001
 	 */
 	public function testTheSecondPersonIsToldWhatTheFirstOneWrote(): void {
 		$body = $this->report()->build(
@@ -161,7 +158,9 @@ final class ConflictReportTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-conflicting-save-shows-the-other-value/specs/objects-crud/spec.md#requirement-a-refused-write-names-the-values-that-conflict-req-cso-001
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-refused-write-names-the-values-that-conflict-req-cso-001
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-refused-write-names-the-values-that-conflict-req-cso-001
 	 */
 	public function testAnUntouchedPropertyIsNotAConflict(): void {
 		$body = $this->report()->build(
@@ -189,7 +188,7 @@ final class ConflictReportTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-conflicting-save-shows-the-other-value/specs/objects-crud/spec.md#requirement-a-refused-write-names-the-values-that-conflict-req-cso-001
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-refused-write-names-the-values-that-conflict-req-cso-001
 	 */
 	public function testAPropertyOnlyTheCallerChangedIsNotAConflict(): void {
 		$body = $this->report()->build(
@@ -209,7 +208,7 @@ final class ConflictReportTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-conflicting-save-shows-the-other-value/specs/objects-crud/spec.md#requirement-a-refused-write-names-the-values-that-conflict-req-cso-001
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-refused-write-names-the-values-that-conflict-req-cso-001
 	 */
 	public function testSendingTheStoredValueBackIsNotAConflict(): void {
 		$body = $this->report()->build(
@@ -230,7 +229,7 @@ final class ConflictReportTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-conflicting-save-shows-the-other-value/specs/objects-crud/spec.md#requirement-a-refused-write-names-the-values-that-conflict-req-cso-001
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-refused-write-names-the-values-that-conflict-req-cso-001
 	 */
 	public function testTheRefusalNamesTheActorAndTheMoment(): void {
 		$body = $this->report()->build(
@@ -318,7 +317,7 @@ final class ConflictReportTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-conflicting-save-shows-the-other-value/specs/objects-crud/spec.md#requirement-a-refused-write-names-the-values-that-conflict-req-cso-001
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-refused-write-names-the-values-that-conflict-req-cso-001
 	 */
 	public function testTheReadValueIsTheOldestAcrossSeveralWrites(): void {
 		$body = $this->report()->build(
@@ -347,7 +346,9 @@ final class ConflictReportTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-conflicting-save-shows-the-other-value/specs/objects-crud/spec.md#requirement-the-conflict-body-discloses-no-more-than-a-read-would-req-cso-002
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-the-conflict-body-discloses-no-more-than-a-read-would-req-cso-002
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-the-conflict-body-discloses-no-more-than-a-read-would-req-cso-002
 	 */
 	public function testARestrictedPropertyConflictsWithoutShowingItself(): void {
 		$rbac = $this->createMock(PropertyRbacHandler::class);
@@ -395,7 +396,7 @@ final class ConflictReportTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-conflicting-save-shows-the-other-value/specs/objects-crud/spec.md#requirement-a-refused-write-names-the-values-that-conflict-req-cso-001
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-refused-write-names-the-values-that-conflict-req-cso-001
 	 */
 	public function testAScalarRoundTripIsNotAConflict(): void {
 		$body = $this->report()->build(
@@ -419,7 +420,7 @@ final class ConflictReportTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-conflicting-save-shows-the-other-value/specs/objects-crud/spec.md#requirement-every-write-path-asserts-the-expected-version-req-cso-003
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-every-write-path-asserts-the-expected-version-req-cso-003
 	 */
 	public function testNoOverlapStillRefusesAndSaysSoPlainly(): void {
 		$body = $this->report()->build(

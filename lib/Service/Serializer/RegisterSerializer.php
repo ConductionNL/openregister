@@ -107,6 +107,7 @@ final class RegisterSerializer implements RegisterSerializerInterface {
 	 *
 	 * @spec openspec/specs/register-service-extensions/spec.md
 	 */
+	#[\Override]
 	public function serializePage(array $registers, RegisterListExtension $extension=new RegisterListExtension()): array {
 		// PERF (N+1): expandSchemas() resolves each schema id through
 		// findSchemaCached() → SchemaMapper::find(), i.e. ONE query per schema.
@@ -114,11 +115,11 @@ final class RegisterSerializer implements RegisterSerializerInterface {
 		// register-schema pair (~1,200 on the dev instance) on a single page
 		// load. Warm the cache with one batched lookup up front; the per-id path
 		// below then only runs for ids the batch could not resolve.
-		$this->warmSchemaCache(registers: $registers, extend: $extension->extend);
+		$this->warmSchemaCache(registers: $registers, extension: $extension);
 
 		$out = [];
 		foreach ($registers as $register) {
-			$stats     = ($extension->schemaStatsByRegisterId[(int)$register->getId()] ?? null);
+			$stats     = ($extension->statsByRegister[(int)$register->getId()] ?? null);
 			$expansion = RegisterExpansion::fromExtend(extend: $extension->extend, schemaStats: $stats);
 			$out[]     = $this->serializeExpanded(register: $register, expansion: $expansion);
 		}
@@ -225,6 +226,8 @@ final class RegisterSerializer implements RegisterSerializerInterface {
 		$key = (string)$schemaId;
 
 		if (isset($this->schemaCache[$key]) === false) {
+			// Stays global: the id IS the register's own entry for the schema, so there is no id set to narrow a
+			// legacy slug entry against.
 			$this->schemaCache[$key] = $this->schemaMapper->find(id: $schemaId, _multitenancy: false);
 		}
 
@@ -245,17 +248,20 @@ final class RegisterSerializer implements RegisterSerializerInterface {
 	 * applies no organisation filter, and find()'s `_rbac` branch is currently a
 	 * no-op, so this is a pure query-count optimisation.
 	 *
-	 * @param Register[] $registers The registers about to be serialized.
-	 * @param array<string> $extend Extension keys; schemas are only resolved when requested.
+	 * @param Register[]            $registers The registers about to be serialized.
+	 * @param RegisterListExtension $extension The extension keys (schemas are only resolved when requested)
+	 *                                         and the schemas the caller already read for this page, by id.
 	 *
 	 * @return void
 	 *
-	 * @spec exclude batched warm-up of the request-scoped cache; no behaviour change
+	 * @spec openspec/changes/archive/2026-11-30-registers-list-reads-once/tasks.md#task-1
 	 */
-	private function warmSchemaCache(array $registers, array $extend): void {
-		if (in_array('schemas', $extend, true) === false) {
+	private function warmSchemaCache(array $registers, RegisterListExtension $extension): void {
+		if (in_array('schemas', $extension->extend, true) === false) {
 			return;
 		}
+
+		$this->adoptReadSchemas(extension: $extension);
 
 		$ids = $this->uncachedSchemaIds(registers: $registers);
 		if (empty($ids) === true) {
@@ -266,6 +272,24 @@ final class RegisterSerializer implements RegisterSerializerInterface {
 			$this->schemaCache[(string)$id] = $schema;
 		}
 	}//end warmSchemaCache()
+
+	/**
+	 * Take the schemas the caller already read into the cache, unless it holds them.
+	 *
+	 * They came from the same batched lookup (the statistics of
+	 * `_extend[]=@self.stats`): read once per request, not twice.
+	 *
+	 * @param RegisterListExtension $extension The extension with the schemas read, by id.
+	 *
+	 * @return void
+	 */
+	private function adoptReadSchemas(RegisterListExtension $extension): void {
+		foreach ($extension->schemasById as $id => $schema) {
+			if ($schema instanceof Schema && isset($this->schemaCache[(string)$id]) === false) {
+				$this->schemaCache[(string)$id] = $schema;
+			}
+		}
+	}//end adoptReadSchemas()
 
 	/**
 	 * The numeric schema ids of a page that are not cached yet, each once, in first-seen order.

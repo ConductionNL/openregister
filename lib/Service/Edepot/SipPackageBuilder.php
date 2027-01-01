@@ -43,7 +43,7 @@ use Psr\Log\LoggerInterface;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-bagit-output/spec.md
+ * @spec openspec/specs/edepot-bagit-output/spec.md
  */
 class SipPackageBuilder {
 
@@ -85,14 +85,14 @@ class SipPackageBuilder {
 	 *
 	 * @throws InvalidArgumentException If no objects are provided or the format is unknown.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-bagit-output/spec.md
+	 * @spec openspec/specs/edepot-bagit-output/spec.md
 	 *   (Requirement: BagIt is a serialization option on the existing builder)
 	 */
 	public function package(TransferPackageRequest $request): array {
-		self::assertBuildable(objectsWithFiles: $request->objectsWithFiles, format: $request->format);
+		$request->assertBuildable();
 
 		$maxSize  = $this->maxPackageSize(requested: $request->maxPackageSize);
-		$batches  = self::splitIntoBatches(objectsWithFiles: $request->objectsWithFiles, maxSize: $maxSize);
+		$batches  = $request->batches(maxSize: $maxSize);
 
 		return $this->buildBatches(request: $request, batches: $batches);
 	}//end package()
@@ -121,26 +121,6 @@ class SipPackageBuilder {
 	}//end buildBatches()
 
 	/**
-	 * Refuse an empty transfer and an unknown format.
-	 *
-	 * @param array  $objectsWithFiles Objects and their file metadata.
-	 * @param string $format           The output format.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException If no objects are provided or the format is unknown.
-	 */
-	private static function assertBuildable(array $objectsWithFiles, string $format): void {
-		if (empty($objectsWithFiles) === true) {
-			throw new InvalidArgumentException('No objects provided for SIP package');
-		}
-
-		if (in_array($format, ['zip', 'bagit'], true) === false) {
-			throw new InvalidArgumentException("Unknown SIP output format '{$format}' (expected 'zip' or 'bagit')");
-		}
-	}//end assertBuildable()
-
-	/**
 	 * The maximum package size: the requested one, else the configured one.
 	 *
 	 * @param int $requested The requested size, or 0 or less for the configured one.
@@ -160,33 +140,6 @@ class SipPackageBuilder {
 	}//end maxPackageSize()
 
 	/**
-	 * Split objects into batches that each fit within the maximum package size.
-	 *
-	 * An object is never split: one larger than the maximum gets a batch of its own.
-	 *
-	 * @param array $objectsWithFiles Objects with file metadata (never empty).
-	 * @param int   $maxSize          Maximum batch size in bytes.
-	 *
-	 * @return array<int, array> Array of batches.
-	 */
-	private static function splitIntoBatches(array $objectsWithFiles, int $maxSize): array {
-		$batches     = [[]];
-		$currentSize = 0;
-		foreach ($objectsWithFiles as $item) {
-			$itemSize = array_sum(array_column($item['files'], 'size'));
-			if (end($batches) !== [] && ($currentSize + $itemSize) > $maxSize) {
-				$batches[]   = [];
-				$currentSize = 0;
-			}
-
-			$batches[array_key_last($batches)][] = $item;
-			$currentSize += $itemSize;
-		}
-
-		return $batches;
-	}//end splitIntoBatches()
-
-	/**
 	 * Build one SIP package.
 	 *
 	 * @param SipPackageRun $run The package: its part, its objects and its contents.
@@ -201,8 +154,8 @@ class SipPackageBuilder {
 			$this->addObject(contents: $contents, item: $item);
 		}
 
-		$contents->addDocument(path: 'mets.xml', content: self::metsXml(run: $run));
-		$contents->addDocument(path: 'premis.xml', content: self::premisXml(run: $run));
+		$contents->addDocument(path: 'mets.xml', content: $run->metsXml());
+		$contents->addDocument(path: 'premis.xml', content: $run->premisXml());
 		if ($run->part->isSplit() === true) {
 			$contents->addDocument(path: 'sip-sequence.json', content: $run->part->sequenceJson());
 		}
@@ -262,40 +215,6 @@ class SipPackageBuilder {
 			$contents->listAsMetadata(uuid: $object->getUuid(), row: $row);
 		}
 	}//end addContentFiles()
-
-	/**
-	 * The package's mets.xml.
-	 *
-	 * @param SipPackageRun $run The package, with its contents for the MDTO documents.
-	 *
-	 * @return string The document.
-	 */
-	private static function metsXml(SipPackageRun $run): string {
-		$mets = new SipMetsDocument(transferId: $run->part->transferId);
-		foreach ($run->objectsWithFiles as $item) {
-			$mets->addObject(item: $item, contents: $run->contents);
-		}
-
-		return $mets->xml();
-	}//end metsXml()
-
-	/**
-	 * The package's premis.xml.
-	 *
-	 * @param SipPackageRun $run The package.
-	 *
-	 * @return string The document.
-	 */
-	private static function premisXml(SipPackageRun $run): string {
-		$premis = new SipPremisDocument(transferId: $run->part->transferId);
-		foreach ($run->objectsWithFiles as $item) {
-			foreach ($item['files'] as $file) {
-				$premis->addFile(uuid: $item['object']->getUuid(), file: $file);
-			}
-		}
-
-		return $premis->xml();
-	}//end premisXml()
 
 	/**
 	 * Log a built package.

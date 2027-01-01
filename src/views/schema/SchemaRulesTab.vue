@@ -194,8 +194,11 @@ export default {
 		 *
 		 * @param {Array} context The vocabulary, inventory and operators.
 		 *
+		 * @param {*} context."0" Element of the destructured array.
 		 * @return {void}
+		 * @param {*} context."2" Element of the destructured array.
 		 *
+		 * @param {*} context."1" Element of the destructured array.
 		 * @spec openspec/specs/flow-engine/spec.md
 		 */
 		showRuleContext([vocabulary, inventory, operators]) {
@@ -259,8 +262,7 @@ export default {
 			this.error = ''
 
 			try {
-				await setRuleEnabled(this.schemaReference, rule.id, enabled)
-				await this.reloadRules()
+				await this.writeToggle(rule, enabled)
 			} catch (failure) {
 				this.error = messageFor(
 					failure,
@@ -269,6 +271,24 @@ export default {
 			} finally {
 				this.switching = ''
 			}
+		},
+
+		/**
+		 * Write the switch, then read the inventory again.
+		 *
+		 * @param {object} rule The inventory row.
+		 * @param {boolean} enabled What the operator asked for.
+		 *
+		 * @return {Promise<void>}
+		 *
+		 * @spec openspec/specs/flow-engine/spec.md
+		 */
+		async writeToggle(rule, enabled) {
+			await setRuleEnabled(
+				{ schema: this.schemaReference, ruleId: rule.id },
+				enabled,
+			)
+			await this.reloadRules()
 		},
 
 		/**

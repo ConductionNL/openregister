@@ -33,20 +33,23 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
 
-/**
- * @covers \OCA\OpenRegister\Service\PollLinkService
- * @covers \OCA\OpenRegister\Service\PollDraft
- * @uses   \OCA\OpenRegister\Db\PollLink
- * @uses   \OCA\OpenRegister\Service\LinkTarget
- * @uses \OCA\OpenRegister\Service\LinkServiceRuntime
- * @uses \OCA\OpenRegister\Service\PollIdentity
- * @uses \OCA\OpenRegister\Service\PollOptionRow
- */
+#[CoversClass(\OCA\OpenRegister\Service\PollLinkService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\PollRecordWriter::class)]
+#[CoversClass(\OCA\OpenRegister\Service\PollRowReader::class)]
+#[CoversClass(\OCA\OpenRegister\Service\PollDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Db\PollLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PollIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PollOptionRow::class)]
 class PollLinkServiceCreateGoldenTest extends TestCase {
 
 	/**
@@ -69,9 +72,7 @@ class PollLinkServiceCreateGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider scenarios
-	 */
+	#[DataProvider('scenarios')]
 	public function testCreateAndLinkPollGolden(string $title, string $description, string $type, array $options, ?string $deadline, int $insertId, int $failOnInsert): void {
 		$writes = [];
 		$db = $this->createMock(IDBConnection::class);

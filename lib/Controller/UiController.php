@@ -17,6 +17,7 @@
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Kernel\Contracts\ShellBootReadsInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IRequest;
@@ -57,12 +58,19 @@ class UiController extends Controller {
 	 * Initializes controller with application name and request object.
 	 * Calls parent constructor to set up base controller functionality.
 	 *
-	 * @param string $appName The application name
-	 * @param IRequest $request The HTTP request object
+	 * @param string                       $appName   The application name
+	 * @param IRequest                     $request   The HTTP request object
+	 * @param ShellBootReadsInterface|null $bootReads The shell reads the page carries; null renders without them
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
-	public function __construct(string $appName, IRequest $request) {
+	public function __construct(
+		string $appName,
+		IRequest $request,
+		private readonly ?ShellBootReadsInterface $bootReads=null,
+	) {
 		// Call parent constructor to initialize base controller.
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -81,10 +89,13 @@ class UiController extends Controller {
 	 * @psalm-return TemplateResponse<200|500, array<string, mixed>>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-misc/tasks.md#task-1
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	private function makeSpaResponse(): TemplateResponse {
 		try {
 			$response = new TemplateResponse(appName: $this->appName, templateName: 'index', params: []);
+			// The shell's setup and walkthrough reads ride along with the page.
+			$this->bootReads?->provide();
 
 			return $response;
 		} catch (\Exception $e) {
@@ -246,30 +257,6 @@ class UiController extends Controller {
 	public function objects(): TemplateResponse {
 		return $this->makeSpaResponse();
 	}//end objects()
-
-	/**
-	 * Returns the standalone integrations view template.
-	 *
-	 * Used by the per-leaf screenshot harness so a single URL of the form
-	 * `/integrations/{register}/{schema}/{objectId}` lands on a Vue Router
-	 * route that mounts IntegrationsView.vue — bypassing ObjectDetails and
-	 * its legacy sub-resource plugin races.
-	 *
-	 * @NoAdminRequired
-	 *
-	 * @NoCSRFRequired
-	 *
-	 * @phpstan-return TemplateResponse
-	 *
-	 * @psalm-return TemplateResponse<200|500, array<string, mixed>>
-	 *
-	 * @return TemplateResponse The SPA template response
-	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-misc/tasks.md#task-1
-	 */
-	public function integrationsView(): TemplateResponse {
-		return $this->makeSpaResponse();
-	}//end integrationsView()
 
 	/**
 	 * Returns the tables page template.
@@ -651,13 +638,57 @@ class UiController extends Controller {
 	}//end applicationDetails()
 
 	/**
+	 * Render the Applications list UI (`/applications`).
+	 *
+	 * Served here, like every other OpenRegister page, so the page carries the
+	 * shell's boot reads (walkthrough preferences, setup status, organisations,
+	 * user preferences) instead of the app asking for each after it boots.
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @NoCSRFRequired
+	 *
+	 * @phpstan-return TemplateResponse
+	 *
+	 * @psalm-return TemplateResponse<200|500, array<string, mixed>>
+	 *
+	 * @return TemplateResponse The SPA template response
+	 *
+	 * @spec openspec/changes/spa-pages-carry-boot-reads/tasks.md
+	 */
+	public function applications(): TemplateResponse {
+		return $this->makeSpaResponse();
+	}//end applications()
+
+	/**
+	 * Render the Files UI (`/files`).
+	 *
+	 * Served here, like every other OpenRegister page, so the page carries the
+	 * shell's boot reads instead of the app asking for each after it boots.
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @NoCSRFRequired
+	 *
+	 * @phpstan-return TemplateResponse
+	 *
+	 * @psalm-return TemplateResponse<200|500, array<string, mixed>>
+	 *
+	 * @return TemplateResponse The SPA template response
+	 *
+	 * @spec openspec/changes/spa-pages-carry-boot-reads/tasks.md
+	 */
+	public function files(): TemplateResponse {
+		return $this->makeSpaResponse();
+	}//end files()
+
+	/**
 	 * Render Object-detail (deep-link) UI
 	 *
 	 * Serves the Single Page Application template for
 	 * `/objects/{register}/{schema}/{id}`. Has its own action name (distinct
 	 * from `ui#objects`) so OC's `OC\Route\Router` duplicate-route-name guard
-	 * does not drop one of the two — same trick as `ui#integrationsView` at
-	 * `appinfo/routes.php`. See ConductionNL/openregister#1962.
+	 * does not drop one of the two. See ConductionNL/openregister#1962.
 	 *
 	 * @NoAdminRequired
 	 *

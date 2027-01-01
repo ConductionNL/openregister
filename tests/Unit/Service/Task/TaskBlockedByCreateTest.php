@@ -13,7 +13,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/a-task-may-wait-on-another-task/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
  */
 
 declare(strict_types=1);
@@ -36,28 +36,30 @@ use OCA\OpenRegister\Service\Task\TaskService;
 use OCA\OpenRegister\Service\Task\TaskTables;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * The blocked state is derived, so a caller can declare a blocker but never the state.
- *
- * @covers \OCA\OpenRegister\Service\Task\TaskService
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Service\Task\TaskBuilder
- * @uses \OCA\OpenRegister\Service\Task\TaskPriority
- * @uses \OCA\OpenRegister\Service\Task\TaskState
- * @uses \OCA\OpenRegister\Db\TaskAudit
- * @covers \OCA\OpenRegister\Service\Task\TaskBlockerGuard
- * @uses \OCA\OpenRegister\Service\Task\TaskSubjectAccessGuard
- * @uses \OCA\OpenRegister\Service\Task\TaskAct
- * @uses \OCA\OpenRegister\Service\Task\TaskCommit
- * @uses \OCA\OpenRegister\Service\Task\TaskImport
- * @uses \OCA\OpenRegister\Service\Task\TaskIntake
- * @uses \OCA\OpenRegister\Service\Task\TaskLifecycleServices
- * @uses \OCA\OpenRegister\Service\Task\TaskTables
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskBuilder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskPriority::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskState::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskAudit::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskBlockerGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskSubjectAccessGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskAct::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskCommit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskImport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskIntake::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskLifecycleServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskTables::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskGuards::class)]
 class TaskBlockedByCreateTest extends TestCase {
 
 	/**
@@ -185,6 +187,7 @@ class TaskBlockedByCreateTest extends TestCase {
 	 * The legacy state `blocked` is refused on the create path too.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-the-blocked-state-cannot-be-set-by-hand
 	 */
 	public function testTheStateBlockedIsRefusedOnCreate(): void {
 		$this->tasks->expects($this->never())->method('insert');
@@ -197,6 +200,7 @@ class TaskBlockedByCreateTest extends TestCase {
 	 * A task cannot wait on itself.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-task-cannot-wait-on-itself-or-on-a-loop
 	 */
 	public function testATaskCannotWaitOnItself(): void {
 		$this->tasks->expects($this->never())->method('insert');
@@ -209,6 +213,7 @@ class TaskBlockedByCreateTest extends TestCase {
 	 * A blocker no task carries is refused, naming it.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-task-cannot-wait-on-itself-or-on-a-loop
 	 */
 	public function testAnUnknownBlockerIsRefused(): void {
 		$this->tasks->expects($this->never())->method('insert');
@@ -222,6 +227,7 @@ class TaskBlockedByCreateTest extends TestCase {
 	 * A chain that leads back to the new task is a loop, and is refused.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-task-cannot-wait-on-itself-or-on-a-loop
 	 */
 	public function testALoopOfBlockersIsRefused(): void {
 		// B waits on A; creating A blocked by B closes the loop.
@@ -237,6 +243,7 @@ class TaskBlockedByCreateTest extends TestCase {
 	 * An ordinary caller may not name a blocker they cannot read: it answers like a task that does not exist.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-blocker-the-caller-may-not-read-is-refused-like-a-missing-one
 	 */
 	public function testABlockerTheCallerMayNotReadAnswersLikeOneThatDoesNotExist(): void {
 		$this->store(uuid: 'task-elsewhere');

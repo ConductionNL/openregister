@@ -5,11 +5,14 @@
  * template's values, as they still fit the schema, to the dialog. Values that
  * no longer fit are dropped and named.
  *
- * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md
+ * @spec openspec/specs/record-templates/spec.md
  */
 import { translate as t } from '@nextcloud/l10n'
 import { NcNoteCard, NcSelect } from '@nextcloud/vue'
-import { applyTemplate, fetchRecordTemplates } from '../../services/recordTemplates.js'
+import {
+	applyTemplate,
+	fetchRecordTemplates,
+} from '../../services/recordTemplates.js'
 
 export default {
 	name: 'RecordTemplatePicker',
@@ -84,20 +87,23 @@ export default {
 		/**
 		 * Fetch the templates for the current register and schema.
 		 *
-		 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md
+		 * @spec openspec/specs/record-templates/spec.md
 		 * @return {Promise<void>}
 		 */
 		async load() {
 			this.chosen = null
 			this.dropped = []
-			this.templates = await fetchRecordTemplates({ register: this.register, schema: this.schema?.id })
+			this.templates = await fetchRecordTemplates({
+				register: this.register,
+				schema: this.schema?.id,
+			})
 		},
 
 		/**
 		 * Apply a chosen template: emit the values that still fit, keep the dropped ones to say which.
 		 *
 		 * @param {object|null} template The chosen template.
-		 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md
+		 * @spec openspec/specs/record-templates/spec.md
 		 * @return {void}
 		 */
 		choose(template) {
@@ -125,7 +131,13 @@ export default {
 			:clearable="true"
 			@update:modelValue="choose" />
 		<NcNoteCard v-if="dropped.length > 0" type="warning">
-			{{ t('openregister', 'Not taken from the template, because the field no longer fits: {fields}', { fields: droppedFields }) }}
+			{{
+				t(
+					'openregister',
+					'Not taken from the template, because the field no longer fits: {fields}',
+					{ fields: droppedFields },
+				)
+			}}
 		</NcNoteCard>
 	</div>
 </template>

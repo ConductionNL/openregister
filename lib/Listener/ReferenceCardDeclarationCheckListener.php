@@ -20,10 +20,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Listener;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation;
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCA\OpenRegister\Service\Reference\ReferenceCardDeclaration;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -31,9 +30,9 @@ use OCP\EventDispatcher\IEventListener;
 /**
  * Adds the `x-openregister-card` check, in the slot it held in the mapper.
  *
- * @template-implements IEventListener<SchemaDeclarationChecksEvent>
+ * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+ * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
  */
 final class ReferenceCardDeclarationCheckListener implements IEventListener {
 
@@ -46,8 +45,9 @@ final class ReferenceCardDeclarationCheckListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
-		if (($event instanceof SchemaDeclarationChecksEvent) === false) {
+		if (($event instanceof SchemaDeclarationChecksInterface) === false) {
 			return;
 		}
 
@@ -55,7 +55,7 @@ final class ReferenceCardDeclarationCheckListener implements IEventListener {
 			SchemaDeclarationOrder::REFERENCE_CARD => fn (Schema $schema) => $this->checkReferenceCard(schema: $schema),
 		];
 		foreach ($checks as $position => $check) {
-			$event->add(check: new PositionedDeclarationCheck(position: $position, check: $check));
+			$event->addAt(position: $position, check: $check);
 		}
 	}//end handle()
 
@@ -71,14 +71,14 @@ final class ReferenceCardDeclarationCheckListener implements IEventListener {
 	 *
 	 * @throws \Exception When the card names something the schema does not have.
 	 *
-	 * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
 	public function checkReferenceCard(Schema $schema): void {
 		$annotation = new SchemaAnnotation(schema: $schema, key: ReferenceCardDeclaration::ANNOTATION);
 		$annotation->faults()->refuseWith(
 			messages: ReferenceCardDeclaration::faults(
 				block: $annotation->value(),
-				properties: ($schema->getProperties() ?? [])
+				properties: $schema->getProperties()
 			)
 		);
 	}//end checkReferenceCard()

@@ -32,76 +32,98 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
+use OCA\OpenRegister\Service\Object\RenderPreloads;
+use OCA\OpenRegister\Kernel\Contracts\RenderSelection;
+use OCA\OpenRegister\Service\Object\RenderRequest;
+use OCA\OpenRegister\Service\Object\RenderPath;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Object\RenderObject;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use OCA\OpenRegister\Tests\Support\BuildsStateFieldRuleResolver;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\RenderObject
- * @uses \OCA\OpenRegister\Service\Object\RecordAnnotations
- * @uses \OCA\OpenRegister\Service\Object\RecurrenceOccurrences
- * @uses \OCA\OpenRegister\Service\Object\VirtualCalculations
- * @uses \OCA\OpenRegister\Service\Object\InverseBatch
- * @uses \OCA\OpenRegister\Service\Object\InverseLookup
- * @uses \OCA\OpenRegister\Service\Object\ExtendTargetReads
- * @uses \OCA\OpenRegister\Service\Object\InverseRelationCache
- * @uses \OCA\OpenRegister\Service\Object\InverseRelationPreload
- * @uses \OCA\OpenRegister\Service\Object\InverseRelationRender
- * @uses \OCA\OpenRegister\Service\Object\InverseRenderSupport
- * @uses \OCA\OpenRegister\Service\Object\InverseSchemaLookups
- * @uses \OCA\OpenRegister\Service\Object\InverseObjectHooks
- * @uses \OCA\OpenRegister\Service\Object\InverseTarget
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses \OCA\OpenRegister\Service\Archival\ArchivalDecisionResolver
- * @uses \OCA\OpenRegister\Service\Archival\UnestablishedValues
- * @uses \OCA\OpenRegister\Service\Calculation\CalculationEvaluator
- * @uses \OCA\OpenRegister\Service\Lifecycle\StateFieldRuleResolver
- * @uses \OCA\OpenRegister\Service\Lifecycle\StateFieldRules
- * @uses \OCA\OpenRegister\Service\PropertyRbacHandler
- * @uses \OCA\OpenRegister\Service\PropertyAccessRequest
- * @uses \OCA\OpenRegister\Service\Rules\ConditionDialect
- * @uses \OCA\OpenRegister\Search\Service\Search\PlaceholderResolver
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
- * @uses \OCA\OpenRegister\Service\Object\RenderContext
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
- * @uses \OCA\OpenRegister\Kernel\Contracts\RenderSelection
- * @uses \OCA\OpenRegister\Service\Archival\ArchivalDecisionSources
- * @uses \OCA\OpenRegister\Service\Archival\ArchivalText
- * @uses \OCA\OpenRegister\Service\Lifecycle\StateFieldLists
- * @uses \OCA\OpenRegister\Service\Object\EntityRead
- * @uses \OCA\OpenRegister\Service\Object\RenderDerivations
- * @uses \OCA\OpenRegister\Service\Object\RenderEnrichers
- * @uses \OCA\OpenRegister\Service\Object\RenderFileSources
- * @uses \OCA\OpenRegister\Service\Object\RenderMappers
- * @uses \OCA\OpenRegister\Service\Object\RenderPath
- * @uses \OCA\OpenRegister\Service\Object\RenderPreloads
- * @uses \OCA\OpenRegister\Service\Object\RenderReadExtensions
- * @uses \OCA\OpenRegister\Service\Object\RenderRequest
- * @uses \OCA\OpenRegister\Service\Object\RenderRun
- * @uses \OCA\OpenRegister\Service\Object\RenderRuntime
- * @uses \OCA\OpenRegister\Service\Object\RenderStores
- * @uses \OCA\OpenRegister\Service\Object\RenderTranslations
- * @uses \OCA\OpenRegister\Service\Object\TranslationScope
- * @uses \OCA\OpenRegister\Service\Object\WithheldProperties
- * @uses \OCA\OpenRegister\Service\PropertyRbacCaller
- * @uses \OCA\OpenRegister\Service\PropertyRbacRules
- * @uses \OCA\OpenRegister\Service\ProtectedPropertyRead
- * @uses \OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker
- * @uses \OCA\OpenRegister\Service\SchemaProperty
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
- * @uses \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
- * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\RenderObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RecordAnnotations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RecurrenceOccurrences::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\VirtualCalculations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseBatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExtendTargetReads::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseRelationCache::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseRelationPreload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseRelationRender::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseRenderSupport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseSchemaLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseObjectHooks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalDecisionResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\UnestablishedValues::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\CalculationEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldRuleResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyRbacHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyAccessRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ConditionDialect::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\PlaceholderResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RenderSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalDecisionSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalText::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldLists::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\EntityRead::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderDerivations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderEnrichers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderFileSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderPath::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderPreloads::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderReadExtensions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderTranslations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\TranslationScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\WithheldProperties::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyRbacCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyRbacRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyWriteOnlyRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyRevealRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ProtectedPropertyRead::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaProperty::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\FieldDecryptionScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\NamedConditionEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\LanguageMetaSubject::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaPropertyFlags::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldAudience::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ConfidentialityReading::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\PropertyRuleEvaluation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\PropertyWriteRefusals::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\RevealMaskRun::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\StateHiddenProperties::class)]
 class RenderObjectWriteOnlyRedactionTest extends TestCase {
 	use BuildsStateFieldRuleResolver;
 
@@ -110,6 +132,13 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 	 *
 	 * @return Schema
 	 */
+	/**
+	 * Schemas find() returns by id instead of the renderer's own schema.
+	 *
+	 * @var array<string, Schema>
+	 */
+	private array $otherSchemas = [];
+
 	private function schemaWithWriteOnlySecrets(): Schema {
 		$schema = new Schema();
 		$ref = new ReflectionClass($schema);
@@ -138,9 +167,15 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 	 *
 	 * @return RenderObject
 	 */
-	private function renderer(Schema $schema, ?\Psr\Container\ContainerInterface $container = null): RenderObject {
+	private function renderer(
+		Schema $schema,
+		?\Psr\Container\ContainerInterface $container = null,
+		?\OCA\OpenRegister\Service\Object\RenderReadExtensions $extensions = null
+	): RenderObject {
 		$schemaMapper = $this->createMock(SchemaMapper::class);
-		$schemaMapper->method('find')->willReturn($schema);
+		$schemaMapper->method('find')->willReturnCallback(
+			fn (int|string $id): Schema => ($this->otherSchemas[(string) $id] ?? $schema)
+		);
 
 		return new RenderObject(
 			stores: new \OCA\OpenRegister\Service\Object\RenderStores(
@@ -158,7 +193,7 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 			enrichers: new \OCA\OpenRegister\Service\Object\RenderEnrichers(
 				translations: new \OCA\OpenRegister\Service\Object\RenderTranslations(
 					translationHandler: $this->translationPassthrough(),
-					translationStatusService: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class),
+					translationStatus: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class),
 					translationMapper: $this->createMock(\OCA\OpenRegister\Db\TranslationMapper::class),
 					languageService: $this->createMock(\OCA\OpenRegister\Service\LanguageService::class)
 				),
@@ -171,7 +206,7 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 			),
 			runtime: new \OCA\OpenRegister\Service\Object\RenderRuntime(
 				logger: $this->createMock(\Psr\Log\LoggerInterface::class),
-				extensions: new \OCA\OpenRegister\Service\Object\RenderReadExtensions(),
+				extensions: ($extensions ?? new \OCA\OpenRegister\Service\Object\RenderReadExtensions()),
 				container: $container
 			),
 			propertyRbacHandler: $this->realPropertyRbacHandler()
@@ -253,7 +288,7 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 	 */
 	public function testWriteOnlyPropertiesAreStrippedFromTheRenderedObject(): void {
 		$entity = $this->sourceEntity();
-		$rendered = $this->renderer($this->schemaWithWriteOnlySecrets())->renderEntity($entity);
+		$rendered = $this->renderer($this->schemaWithWriteOnlySecrets())->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$data = $rendered->getObject();
 
@@ -286,14 +321,7 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 	 */
 	public function testACallerSuppliedFieldsListCannotWidenTheRedaction(): void {
 		$entity = $this->sourceEntity();
-		$rendered = $this->renderer($this->schemaWithWriteOnlySecrets())->renderEntity(
-			$entity,
-			[],
-			0,
-			[],
-			['name', 'apiKey', 'secret'],
-			[]
-		);
+		$rendered = $this->renderer($this->schemaWithWriteOnlySecrets())->render(entity: $entity, request: new RenderRequest(selection: new RenderSelection(extend: [], filter: [], fields: ['name', 'apiKey', 'secret'], unset: []), preloads: new RenderPreloads(registers: [], schemas: [], objects: []), path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$data = $rendered->getObject();
 
@@ -343,19 +371,7 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 	public function testWriteOnlyIsStrippedEvenForARbacFalseRender(): void {
 		$entity = $this->sourceEntity();
 
-		$rendered = $this->renderer($this->schemaWithWriteOnlySecrets())->renderEntity(
-			$entity,
-			[],
-			0,
-			[],
-			[],
-			[],
-			[],
-			[],
-			[],
-			[],
-			false
-		);
+		$rendered = $this->renderer($this->schemaWithWriteOnlySecrets())->render(entity: $entity, request: new RenderRequest(selection: new RenderSelection(extend: [], filter: [], fields: [], unset: []), preloads: new RenderPreloads(registers: [], schemas: [], objects: []), path: new RenderPath(depth: 0, visitedIds: [])), _rbac: false);
 
 		$data = $rendered->getObject();
 
@@ -390,7 +406,7 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 		$entity->setRegister(1);
 		$entity->setObject(['name' => 'x', 'token' => 'not-flagged-so-kept']);
 
-		$rendered = $this->renderer($schema)->renderEntity($entity);
+		$rendered = $this->renderer($schema)->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 		$data = $rendered->getObject();
 
 		// `token` is NOT marked writeOnly, so it is returned. Opt-in means opt-in.
@@ -429,6 +445,25 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	public function testAPageMixingSchemasRedactsEachRowByItsOwnSchema(): void {
+		$plain = new Schema();
+		$plain->setId(214);
+		$plain->setSlug('plain');
+		$plain->setProperties(['name' => ['type' => 'string'], 'apiKey' => ['type' => 'string']]);
+		$this->otherSchemas = ['214' => $plain];
+
+		$row = static fn (int $schema): array => [
+			'name' => 'n',
+			'apiKey' => 'KEY',
+			'@self' => ['schema' => $schema, 'relations' => []],
+		];
+		$rows = [$row(213), $row(213), $row(214), $row(214), $row(213)];
+
+		$this->renderer($this->schemaWithWriteOnlySecrets())->redactWriteOnlyFromRows($rows, true);
+
+		$this->assertSame([false, false, true, true, false], array_map(static fn (array $r): bool => array_key_exists('apiKey', $r), $rows));
+	}
+
 	public function testCheapPathRowRedactionStripsWriteOnlyFromArrayRows(): void {
 		$rows = [
 			[
@@ -493,7 +528,7 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 	public function testCheapPathRowRedactionStripsWriteOnlyUnderSystemOperationContext(): void {
 		$rows = [$this->sourceEntity()];
 
-		\OCA\OpenRegister\Service\SystemOperationContext::run(
+		(new \OCA\OpenRegister\Service\SystemOperationContext())->run(
 			function () use (&$rows) {
 				$this->renderer($this->schemaWithWriteOnlySecrets())->redactWriteOnlyFromRows($rows, true);
 			}
@@ -614,7 +649,7 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 		$outside = [clone $entityRow, $arrayRow];
 		$this->renderer($schema)->redactWriteOnlyFromRows($outside, true);
 		$inside = [clone $entityRow, $arrayRow];
-		\OCA\OpenRegister\Service\SystemOperationContext::run(function () use (&$inside, $schema): void {
+		(new \OCA\OpenRegister\Service\SystemOperationContext())->run(function () use (&$inside, $schema): void {
 			$this->renderer($schema)->redactWriteOnlyFromRows($inside, true);
 		});
 
@@ -633,16 +668,20 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 		$schema = $this->schemaWithReadRules();
 		$schema->setProperties(array_merge($schema->getProperties(), ['pin' => ['type' => 'string', 'writeOnly' => true]]));
 		$masker = $this->createMock(\OCA\OpenRegister\Service\Rbac\ExplicitRevealMasker::class);
-		$masker->method('maskObject')->willReturnCallback(
-			static function ($schema, array $object): array {
-				$masked = [];
-				if (array_key_exists('bsn', $object) === true) {
-					$object['bsn'] = '***';
-					$masked = ['bsn'];
-				}
-
-				return [$object, $masked];
+		$maskBsn = static function (array $object): array {
+			$masked = [];
+			if (array_key_exists('bsn', $object) === true) {
+				$object['bsn'] = '***';
+				$masked = ['bsn'];
 			}
+
+			return [$object, $masked];
+		};
+		$masker->method('maskObject')->willReturnCallback(
+			static fn ($schema, array $object): array => $maskBsn($object)
+		);
+		$masker->method('mask')->willReturnCallback(
+			static fn (\OCA\OpenRegister\Service\Rbac\RevealMaskRun $run): array => $maskBsn($run->object)
 		);
 		$container = $this->createMock(\Psr\Container\ContainerInterface::class);
 		$container->method('get')->willReturn($masker);
@@ -659,5 +698,118 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 		$this->assertSame(['title' => 'Case', 'bsn' => '***', '@self' => ['schema' => 214]], $rows[1]);
 		$this->assertSame(['title' => 'Plain', 'bsn' => '***', '@self' => ['schema' => 214]], $rows[2]);
 	}
-}
 
+	/**
+	 * A schema with one encrypted property and no property read rules.
+	 *
+	 * @return Schema
+	 */
+	private function schemaWithAnEncryptedProperty(): Schema {
+		$schema = new Schema();
+		$ref = new ReflectionClass($schema);
+		$idProp = $ref->getProperty('id');
+		$idProp->setAccessible(true);
+		$idProp->setValue($schema, 213);
+		$schema->setSlug('care-record');
+		$schema->setProperties(
+			[
+				'player' => ['type' => 'string'],
+				'allergies' => ['type' => 'string', 'x-openregister-encrypted' => true],
+			]
+		);
+
+		return $schema;
+	}
+
+	/**
+	 * Read extensions whose encryption handler turns `enc:<value>` into `<value>` for the encrypted properties.
+	 *
+	 * @return \OCA\OpenRegister\Service\Object\RenderReadExtensions
+	 */
+	private function decryptingExtensions(): \OCA\OpenRegister\Service\Object\RenderReadExtensions {
+		$handler = $this->createMock(\OCA\OpenRegister\Service\FieldEncryptionHandler::class);
+		$handler->method('decryptInScope')->willReturnCallback(
+			static function (array $data, \OCA\OpenRegister\Service\FieldDecryptionScope $scope): array {
+				foreach ($scope->schema->getEncryptedProperties() as $property) {
+					if (is_string($data[$property] ?? null) === true && str_starts_with($data[$property], 'enc:') === true) {
+						$data[$property] = substr($data[$property], 4);
+					}
+				}
+
+				return $data;
+			}
+		);
+
+		return new \OCA\OpenRegister\Service\Object\RenderReadExtensions(fieldEncryption: $handler);
+	}
+
+	/**
+	 * An entity row of the care-record schema with an encrypted allergy.
+	 *
+	 * @return ObjectEntity
+	 */
+	private function careRecord(): ObjectEntity {
+		$entity = new ObjectEntity();
+		$entity->setUuid('aaaaaaaa-bbbb-cccc-dddd-ffffffffffff');
+		$entity->setSchema(213);
+		$entity->setRegister(65);
+		$entity->setObject(['player' => 'Anna', 'allergies' => 'enc:hazelnuts']);
+
+		return $entity;
+	}
+
+	/**
+	 * A list row of a schema without property read rules is decrypted, as the
+	 * single-object read of the same object is; it used to keep the envelope.
+	 *
+	 * @spec openspec/specs/field-level-encryption/spec.md#requirement-authorized-reads-are-decrypted-unauthorized-reads-never-see-ciphertext
+	 *
+	 * @return void
+	 */
+	public function testCheapPathDecryptsEntityRowsOfASchemaWithoutReadRules(): void {
+		$rows = [$this->careRecord()];
+
+		$this->renderer(schema: $this->schemaWithAnEncryptedProperty(), extensions: $this->decryptingExtensions())->redactWriteOnlyFromRows($rows, true);
+
+		$this->assertSame('hazelnuts', $rows[0]->getObject()['allergies']);
+	}
+
+	/**
+	 * An admin's list (`_rbac: false` from ObjectsController) is decrypted too,
+	 * for entity and array rows alike.
+	 *
+	 * @spec openspec/specs/field-level-encryption/spec.md#requirement-authorized-reads-are-decrypted-unauthorized-reads-never-see-ciphertext
+	 *
+	 * @return void
+	 */
+	public function testCheapPathDecryptsAnAdminsRbacFalseList(): void {
+		$rows = [
+			$this->careRecord(),
+			['player' => 'Karel', 'allergies' => 'enc:gluten', '@self' => ['schema' => 213]],
+		];
+
+		$this->renderer(schema: $this->schemaWithAnEncryptedProperty(), extensions: $this->decryptingExtensions())->redactWriteOnlyFromRows($rows, false);
+
+		$this->assertSame('hazelnuts', $rows[0]->getObject()['allergies']);
+		$this->assertSame('gluten', $rows[1]['allergies']);
+	}
+
+	/**
+	 * A system operation reads the stored envelope, as before.
+	 *
+	 * @spec openspec/specs/field-level-encryption/spec.md
+	 *
+	 * @return void
+	 */
+	public function testCheapPathLeavesTheEnvelopeInASystemOperation(): void {
+		$rows = [$this->careRecord()];
+
+		(new \OCA\OpenRegister\Service\SystemOperationContext())->run(
+			function () use (&$rows) {
+				$this->renderer(schema: $this->schemaWithAnEncryptedProperty(), extensions: $this->decryptingExtensions())->redactWriteOnlyFromRows($rows, true);
+			}
+		);
+
+		$this->assertSame('enc:hazelnuts', $rows[0]->getObject()['allergies']);
+	}
+}

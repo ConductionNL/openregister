@@ -16,7 +16,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
+ * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
  */
 
 declare(strict_types=1);
@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * REQ-APS-006: in the preservation state an object leaves the working views.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(PreservedListLens::class)]
 #[CoversClass(PreservedListing::class)]
 #[UsesClass(Schema::class)]

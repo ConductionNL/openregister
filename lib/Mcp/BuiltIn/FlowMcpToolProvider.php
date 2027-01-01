@@ -34,6 +34,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Mcp\BuiltIn;
 
 use OCA\OpenRegister\Exception\FlowRunRefused;
+use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Service\Flow\FlowNodePreflightInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
@@ -93,7 +94,7 @@ class FlowMcpToolProvider extends AbstractBuiltInToolProvider {
 	}//end __construct()
 
 	/**
-	 * The tool definitions.
+	 * The tool definitions, in flow-mcp-tools.json beside this class.
 	 *
 	 * Every descriptor declares its MCP 2025-11-25 annotation hints and an
 	 * advisory `scope` (ADR-063, ConductionNL/openregister#2159) rather than
@@ -106,96 +107,23 @@ class FlowMcpToolProvider extends AbstractBuiltInToolProvider {
 	 * advisory UX metadata only; OpenRegister RBAC remains the authoritative
 	 * invoke-time gate.
 	 *
-	 * @var array<int, array<string, mixed>>
+	 * Each tool's `reach` is the floor of what it touches, not a ceiling:
+	 * - `runFlow` is `instance`: a flow can write objects other users read and can
+	 *   drive an outbound integration, so a consumer composing reach should take the
+	 *   MAX of this and whatever the flow's own steps reach.
+	 * - `saveFlow` is `instance` too: it authors something that can later write
+	 *   objects and call outbound integrations, so its reach is the reach of what it
+	 *   may become, not the reach of one save.
+	 * - `flowRunStatus` is `user`: it polls a run the caller already started, through
+	 *   the same RBAC as any other read, and nothing observes an effect. Declaring it
+	 *   matters: a consumer that fails closed on an absent reach would otherwise gate
+	 *   the status poll of a flow it had just been granted permission to start.
+	 *
+	 * @var string
 	 *
 	 * @spec openspec/specs/flow-mcp/spec.md
 	 */
-	protected const TOOLS = [
-		[
-			'id' => 'openregister.runFlow',
-			'name' => 'Run a flow',
-			'description' => 'Queue an OpenRegister flow against an object. Returns the run uuid; poll it with openregister.flowRunStatus.',
-			'inputSchema' => [
-				'type' => 'object',
-				'properties' => [
-					'flowId' => ['type' => 'string', 'description' => 'The id of the flow to run.'],
-					'uuid' => ['type' => 'string', 'description' => 'The subject object uuid (optional for a subjectless flow).'],
-					'register' => ['type' => 'string', 'description' => 'The subject object register slug (optional).'],
-					'schema' => ['type' => 'string', 'description' => 'The subject object schema slug (optional).'],
-				],
-				'required' => ['flowId'],
-			],
-			'readOnlyHint' => false,
-			'destructiveHint' => true,
-			'idempotentHint' => false,
-			'scope' => 'create',
-			// A flow can write objects other users read, and can drive an
-			// outbound integration. `instance` is the floor, not a ceiling:
-			// a consumer composing reach should take the MAX of this and
-			// whatever the flow's own steps reach.
-			'reach' => 'instance',
-		],
-		[
-			'id' => 'openregister.saveFlow',
-			'name' => 'Create or update a flow',
-			'description' => 'Author an OpenRegister flow: its nodes (each with a type and config) and the '
-				. 'edges between them. Omit uuid to create, pass one to update. A flow needs at least one trigger '
-				. 'node (openregister.trigger-manual, .trigger-schedule or .trigger-object) and at least one end '
-				. 'node (openregister.end). A node carries the step; an edge carries only from/to — an edge with a '
-				. 'type is refused. List the available node types first.',
-			'inputSchema' => [
-				'type' => 'object',
-				'properties' => [
-					'uuid' => ['type' => 'string', 'description' => 'The flow to update. Omit to create a new one.'],
-					'name' => ['type' => 'string', 'description' => 'The flow name.'],
-					'description' => ['type' => 'string', 'description' => 'What the flow does.'],
-					'app' => ['type' => 'string', 'description' => 'The owning app id (defaults to openregister).'],
-					'enabled' => ['type' => 'boolean', 'description' => 'Whether triggers may fire it.'],
-					'nodes' => [
-						'type' => 'array',
-						'description' => 'The nodes. Each: {id, type, config, x?, y?}.',
-						'items' => ['type' => 'object'],
-					],
-					'edges' => [
-						'type' => 'array',
-						'description' => 'The connections. Each: {id, from, to}. NEVER a type.',
-						'items' => ['type' => 'object'],
-					],
-				],
-				'required' => ['name'],
-			],
-			'readOnlyHint' => false,
-			'destructiveHint' => true,
-			'idempotentHint' => false,
-			'scope' => 'create',
-			// Authoring a flow is authoring something that can later write
-			// objects and call outbound integrations, so its reach is the
-			// reach of what it may become — not the reach of one save.
-			'reach' => 'instance',
-		],
-		[
-			'id' => 'openregister.flowRunStatus',
-			'name' => 'Get a flow run status',
-			'description' => 'Read the status, per-step log and result items of a flow run by its uuid.',
-			'inputSchema' => [
-				'type' => 'object',
-				'properties' => [
-					'runUuid' => ['type' => 'string', 'description' => 'The uuid returned by openregister.runFlow.'],
-				],
-				'required' => ['runUuid'],
-			],
-			'readOnlyHint' => true,
-			'destructiveHint' => false,
-			'idempotentHint' => true,
-			'scope' => 'read',
-			// Polling a run the caller already started, through the same
-			// RBAC as any other read. Nothing observes an effect, so `user`
-			// — and declaring it matters: a consumer that fails closed on an
-			// absent reach would otherwise gate the STATUS POLL of a flow it
-			// had just been granted permission to start.
-			'reach' => 'user',
-		],
-	];
+	protected const TOOLS_FILE = __DIR__ . '/flow-mcp-tools.json';
 
 	/**
 	 * Invoke a flow tool.
@@ -209,6 +137,7 @@ class FlowMcpToolProvider extends AbstractBuiltInToolProvider {
 	 *
 	 * @spec openspec/specs/flow-mcp/spec.md
 	 */
+	#[\Override]
 	public function invokeTool(string $toolId, array $arguments): array {
 		if ($toolId === 'openregister.runFlow') {
 			return $this->runFlow(arguments: $arguments);
@@ -272,46 +201,74 @@ class FlowMcpToolProvider extends AbstractBuiltInToolProvider {
 		// Through FlowService, never FlowMapper: the service is where the
 		// organisation scoping, the owner stamping and the per-flow guard live,
 		// and an MCP call is exactly the caller that must not bypass them.
+		$flow = $this->flows->save(
+			data: ['name' => $name] + self::flowFields(arguments: $arguments),
+			uuid: self::targetUuid(arguments: $arguments)
+		);
+
+		return $this->savedFlowSummary(flow: $flow);
+	}//end saveFlow()
+
+	/**
+	 * The flow fields of a saveFlow call besides its name, with their defaults.
+	 *
+	 * @param array<string, mixed> $arguments The tool arguments.
+	 *
+	 * @return array<string, mixed> The description, app, enabled flag, nodes and edges.
+	 */
+	private static function flowFields(array $arguments): array {
+		return [
+			'description' => (string)($arguments['description'] ?? ''),
+			'app' => (string)($arguments['app'] ?? 'openregister'),
+			'enabled' => (bool)($arguments['enabled'] ?? false),
+			'nodes' => (array)($arguments['nodes'] ?? []),
+			'edges' => (array)($arguments['edges'] ?? []),
+		];
+	}//end flowFields()
+
+	/**
+	 * The uuid of the flow a saveFlow call updates, or null to create one.
+	 *
+	 * @param array<string, mixed> $arguments The tool arguments.
+	 *
+	 * @return string|null The trimmed uuid, or null when none was given.
+	 */
+	private static function targetUuid(array $arguments): ?string {
 		$uuid = trim((string)($arguments['uuid'] ?? ''));
-		$target = null;
-		if ($uuid !== '') {
-			$target = $uuid;
+		if ($uuid === '') {
+			return null;
 		}
 
-		$flow = $this->flows->save(
-			data: [
-				'name' => $name,
-				'description' => (string)($arguments['description'] ?? ''),
-				'app' => (string)($arguments['app'] ?? 'openregister'),
-				'enabled' => (bool)($arguments['enabled'] ?? false),
-				'nodes' => (array)($arguments['nodes'] ?? []),
-				'edges' => (array)($arguments['edges'] ?? []),
-			],
-			uuid: $target
-		);
+		return $uuid;
+	}//end targetUuid()
 
-		// The preflight's findings come back with the flow. An agent that saved
-		// a half-wired document otherwise learns nothing until the run silently
-		// completes having done nothing — which is the failure this engine's
-		// dead-end check exists to make visible.
-		$report = $this->preflight->inspect(
-			flow: [
-				'nodes' => ($flow->getNodes() ?? []),
-				'edges' => ($flow->getEdges() ?? []),
-			]
-		);
+	/**
+	 * The saved flow's identity and size, with the preflight's findings.
+	 *
+	 * The preflight's findings come back with the flow. An agent that saved
+	 * a half-wired document otherwise learns nothing until the run silently
+	 * completes having done nothing — which is the failure this engine's
+	 * dead-end check exists to make visible.
+	 *
+	 * @param Flow $flow The saved flow.
+	 *
+	 * @return array<string, mixed> Its uuid, name, enabled flag, node and edge counts, blocking findings and warnings.
+	 */
+	private function savedFlowSummary(Flow $flow): array {
+		$nodes  = ($flow->getNodes() ?? []);
+		$edges  = ($flow->getEdges() ?? []);
+		$report = $this->preflight->inspect(flow: ['nodes' => $nodes, 'edges' => $edges]);
 
 		return [
 			'uuid' => $flow->getUuid(),
 			'name' => $flow->getName(),
 			'enabled' => $flow->getEnabled(),
-			'nodes' => count($flow->getNodes() ?? []),
-			'edges' => count($flow->getEdges() ?? []),
+			'nodes' => count($nodes),
+			'edges' => count($edges),
 			'blocking' => $report['blocking'],
 			'warnings' => $report['warnings'],
 		];
-
-	}//end saveFlow()
+	}//end savedFlowSummary()
 
 	/**
 	 * Queue a run of a flow the caller may run.
@@ -338,18 +295,7 @@ class FlowMcpToolProvider extends AbstractBuiltInToolProvider {
 		// action, rather than by widening the RBAC vocabulary.
 		$this->assertRunnable(flowId: $flowId);
 
-		$run = $this->runner->queueRun(
-			flowId: $flowId,
-			options: new FlowRunQueueOptions(
-				subject: [
-					'uuid' => (string)($arguments['uuid'] ?? ''),
-					'register' => (string)($arguments['register'] ?? ''),
-					'schema' => (string)($arguments['schema'] ?? ''),
-				],
-				trigger: 'mcp',
-				user: $this->actingUser()
-			)
-		);
+		$run = $this->runner->queueRun(flowId: $flowId, options: $this->queueOptions(arguments: $arguments));
 
 		return [
 			'runUuid' => $run->getUuid(),
@@ -358,6 +304,77 @@ class FlowMcpToolProvider extends AbstractBuiltInToolProvider {
 		];
 
 	}//end runFlow()
+
+	/**
+	 * The queue options of an MCP run: its subject, its parameters and the acting user.
+	 *
+	 * @param array<string, mixed> $arguments The tool arguments.
+	 *
+	 * @return FlowRunQueueOptions The options to queue the run with.
+	 *
+	 * @throws UnexpectedValueException When `parameters` is not an object of named values.
+	 */
+	private function queueOptions(array $arguments): FlowRunQueueOptions {
+		return new FlowRunQueueOptions(
+			subject: [
+				'uuid' => (string)($arguments['uuid'] ?? ''),
+				'register' => (string)($arguments['register'] ?? ''),
+				'schema' => (string)($arguments['schema'] ?? ''),
+			],
+			trigger: 'mcp',
+			context: $this->runContext(arguments: $arguments),
+			user: $this->actingUser()
+		);
+	}//end queueOptions()
+
+	/**
+	 * The run context carrying the call's command parameters.
+	 *
+	 * The parameters travel as the run's `inputs`, the same channel an object
+	 * action's validated inputs use, so the flow's `openregister.action-inputs`
+	 * step puts them on its items and later steps read `{{inputs.<name>}}`.
+	 * Before this a command payload (a target label, say) had to be smuggled
+	 * through fields of the subject object (#2159).
+	 *
+	 * @param array<string, mixed> $arguments The tool arguments.
+	 *
+	 * @return array<string, mixed> The run context: `inputs` when parameters were given, else empty.
+	 *
+	 * @throws UnexpectedValueException When `parameters` is not an object of named values.
+	 *
+	 * @spec openspec/specs/flow-mcp/spec.md
+	 */
+	private function runContext(array $arguments): array {
+		$parameters = ($arguments['parameters'] ?? null);
+		if ($parameters === null || $parameters === []) {
+			return [];
+		}
+
+		if (is_array($parameters) === false || array_is_list($parameters) === true) {
+			throw new UnexpectedValueException('runFlow parameters must be an object of named values.');
+		}
+
+		self::assertPlainIdentifiers(names: array_keys($parameters));
+
+		return ['inputs' => $parameters];
+	}//end runContext()
+
+	/**
+	 * Refuse a parameter name that is not a plain identifier.
+	 *
+	 * @param array<int|string> $names The parameter names.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException On the first name that is not a plain identifier.
+	 */
+	private static function assertPlainIdentifiers(array $names): void {
+		foreach ($names as $name) {
+			if (is_string($name) === false || preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $name) !== 1) {
+				throw new UnexpectedValueException(sprintf("runFlow parameter name '%s' is not a plain identifier.", (string)$name));
+			}
+		}
+	}//end assertPlainIdentifiers()
 
 	/**
 	 * Refuse unless the acting user may run this flow.

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/platform-capability/specs/deep-link-registry/spec.md
+ * @spec openspec/specs/deep-link-registry/spec.md
  */
 
 declare(strict_types=1);
@@ -24,11 +24,10 @@ namespace OCA\OpenRegister\Tests\Unit\Capabilities;
 
 use Composer\Autoload\ClassLoader;
 use OCA\OpenRegister\Capabilities\PlatformIntegrations;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Capabilities\PlatformIntegrations
- */
+#[CoversClass(\OCA\OpenRegister\Capabilities\PlatformIntegrations::class)]
 class PlatformIntegrationsTest extends TestCase {
 
 	/**
@@ -46,7 +45,7 @@ class PlatformIntegrationsTest extends TestCase {
 			],
 			array_keys($switches)
 		);
-		self::assertContainsOnly('bool', $switches);
+		self::assertContainsOnlyBool($switches);
 		self::assertTrue($switches['capability']);
 		self::assertFalse($switches['user-migrator']);
 	}//end testTheTenIntegrationsEachHaveASwitch()
@@ -85,7 +84,12 @@ class PlatformIntegrationsTest extends TestCase {
 			}
 
 			self::assertIsString($file, $name.' names '.$class.', which has no file.');
-			self::assertStringStartsWith($lib.'/', (string)realpath($file), $name.' must be implemented in OpenRegister.');
+			// The Newman job copies the tests aside while the autoloader maps the installed app, so
+			// accept the installed app's lib/ too; a vendor or other-app file never qualifies.
+			$real     = (string)realpath($file);
+			$inLib    = str_starts_with($real, $lib.'/');
+			$inApp    = str_starts_with($class, 'OCA\\OpenRegister\\') && str_contains($real, '/openregister/lib/');
+			self::assertTrue(($inLib === true || $inApp === true), $name.' must be implemented in OpenRegister.');
 		}
 	}//end testEveryNamedImplementationExists()
 }//end class

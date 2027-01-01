@@ -64,6 +64,10 @@ final class LeafRegistration {
 	private const GENERIC_INITIALIZE_ACTIONS = 'OCA\\OpenRegister\\AppHost\\Repair\\GenericInitializeActions';
 	private const GENERIC_ADMIN_SETTINGS = 'OCA\\OpenRegister\\AppHost\\Settings\\GenericAdminSettings';
 	private const GENERIC_SETTINGS_SECTION = 'OCA\\OpenRegister\\AppHost\\Settings\\GenericSettingsSection';
+	private const SETTINGS_PLACEMENT = 'OCA\\OpenRegister\\AppHost\\Settings\\SettingsPlacement';
+	private const SECTION_APPEARANCE = 'OCA\\OpenRegister\\AppHost\\Settings\\SectionAppearance';
+	private const ADMIN_FORM_SERVICES = 'OCA\\OpenRegister\\AppHost\\Settings\\AdminFormServices';
+	private const CREDENTIAL_ONBOARDING = 'OCA\\OpenRegister\\AppHost\\Repair\\CredentialOnboarding';
 	private const GENERIC_DEEPLINK_LISTENER = 'OCA\\OpenRegister\\AppHost\\Listener\\GenericDeepLinkRegistrationListener';
 
 	/**
@@ -77,6 +81,7 @@ final class LeafRegistration {
 	private const OBSERVABILITY_MANIFEST_LOADER = 'OCA\\OpenRegister\\AppHost\\Observability\\ManifestLoader';
 	private const OBSERVABILITY_EXECUTOR = 'OCA\\OpenRegister\\AppHost\\Observability\\HealthCheckExecutor';
 	private const OBSERVABILITY_METRICS_ENGINE = 'OCA\\OpenRegister\\AppHost\\Observability\\MetricsEngine';
+	private const OBSERVABILITY_METRICS_ACCESS_GUARD = 'OCA\\OpenRegister\\AppHost\\Observability\\MetricsAccessGuard';
 
 	private const DEEPLINK_EVENT = 'OCA\\OpenRegister\\Event\\DeepLinkRegistrationEvent';
 
@@ -209,6 +214,26 @@ final class LeafRegistration {
 	}//end aliasControllerUnlessLeafDefinesIt()
 
 	/**
+	 * Register only the app-scoped settings service, under the generic class
+	 * name and the leaf's conventional `SettingsService` name.
+	 *
+	 * For a leaf that drops its own settings service and settings controller
+	 * but keeps its own action-auth service: registerServices() would replace
+	 * that service with the generic one, which its type hints refuse.
+	 *
+	 * @param string $serviceNs Leaf service namespace.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
+	 */
+	public function registerSettingsServices(string $serviceNs): void {
+		$settingsFactory = self::settingsServiceFactory(class: self::GENERIC_SETTINGS_SERVICE, appId: $this->appId);
+		$this->context->registerService(self::GENERIC_SETTINGS_SERVICE, $settingsFactory);
+		$this->context->registerService($serviceNs . '\\SettingsService', $settingsFactory);
+	}//end registerSettingsServices()
+
+	/**
 	 * Register the app-scoped settings + action-auth services under both the
 	 * generic class name (so the controllers resolve them) and the leaf's
 	 * conventional service class names (so leaf code keeps working).
@@ -218,9 +243,7 @@ final class LeafRegistration {
 	 * @return void
 	 */
 	public function registerServices(string $serviceNs): void {
-		$settingsFactory = self::settingsServiceFactory(class: self::GENERIC_SETTINGS_SERVICE, appId: $this->appId);
-		$this->context->registerService(self::GENERIC_SETTINGS_SERVICE, $settingsFactory);
-		$this->context->registerService($serviceNs . '\\SettingsService', $settingsFactory);
+		$this->registerSettingsServices(serviceNs: $serviceNs);
 
 		$actionAuthFactory = self::actionAuthServiceFactory(appId: $this->appId);
 		$this->context->registerService(self::GENERIC_ACTION_AUTH_SERVICE, $actionAuthFactory);
@@ -236,9 +259,9 @@ final class LeafRegistration {
 			self::settingsServiceFactory(class: self::GENERIC_SETTINGS_PLANE_SERVICE, appId: $this->appId)
 		);
 
-		$registerConfigResolverFactory = self::registerConfigResolverFactory(appId: $this->appId);
-		$this->context->registerService(self::REGISTER_CONFIG_RESOLVER, $registerConfigResolverFactory);
-		$this->context->registerService($serviceNs . '\\RegisterConfigResolver', $registerConfigResolverFactory);
+		$resolverFactory = self::registerConfigResolverFactory(appId: $this->appId);
+		$this->context->registerService(self::REGISTER_CONFIG_RESOLVER, $resolverFactory);
+		$this->context->registerService($serviceNs . '\\RegisterConfigResolver', $resolverFactory);
 	}//end registerServices()
 
 	/**
@@ -310,7 +333,8 @@ final class LeafRegistration {
 			return new $class(
 				appId: $appId,
 				appManager: $c->get('OCP\\App\\IAppManager'),
-				logger: $c->get('Psr\\Log\\LoggerInterface')
+				logger: $c->get('Psr\\Log\\LoggerInterface'),
+				cacheFactory: $c->get('OCP\\ICacheFactory')
 			);
 		};
 		$this->context->registerService(self::GENERIC_DEEPLINK_LISTENER, $factory);
@@ -335,10 +359,29 @@ final class LeafRegistration {
 				// The leaf's OWN initial state, so the public flag lands
 				// under the leaf app id the SPA reads it with.
 				publicPages: $c->get(self::PUBLIC_PAGE_RESOLVER),
-				initialState: $c->get('OCP\\AppFramework\\Services\\IInitialState')
+				initialState: $c->get('OCP\\AppFramework\\Services\\IInitialState'),
+				// The leaf's merged feature toggles, handed to the SPA as
+				// initial state `features`; null for a leaf without the
+				// settings plane.
+				settings: self::optionalSettingsService(c: $c)
 			);
 		};
 	}//end dashboardControllerFactory()
+
+	/**
+	 * The leaf's settings plane, or null when the leaf did not register it.
+	 *
+	 * @param ContainerInterface $c The leaf app's container.
+	 *
+	 * @return object|null
+	 */
+	private static function optionalSettingsService(ContainerInterface $c): ?object {
+		try {
+			return $c->get(self::GENERIC_SETTINGS_SERVICE);
+		} catch (\Throwable) {
+			return null;
+		}
+	}//end optionalSettingsService()
 
 	/**
 	 * Factory for the generic preferences controller of a leaf app.
@@ -410,7 +453,8 @@ final class LeafRegistration {
 				appName: $appId,
 				request: $c->get('OCP\\IRequest'),
 				manifestLoader: $c->get(self::OBSERVABILITY_MANIFEST_LOADER),
-				engine: $c->get(self::OBSERVABILITY_METRICS_ENGINE)
+				engine: $c->get(self::OBSERVABILITY_METRICS_ENGINE),
+				accessGuard: $c->get(self::OBSERVABILITY_METRICS_ACCESS_GUARD)
 			);
 		};
 	}//end metricsControllerFactory()
@@ -503,12 +547,26 @@ final class LeafRegistration {
 				appId: $appId,
 				settingsService: $c->get(self::GENERIC_SETTINGS_SERVICE),
 				logger: $c->get('Psr\\Log\\LoggerInterface'),
-				appManager: $c->get('OCP\\App\\IAppManager'),
-				tokenService: $c->get('OCA\\OpenRegister\\Service\\Credential\\CredentialAppTokenService'),
-				applicationRegistrar: $c->get('OCA\\OpenRegister\\Service\\Credential\\DoriathApplicationRegistrar')
+				onboarding: self::credentialOnboarding(c: $c)
 			);
 		};
 	}//end initializeSettingsFactory()
+
+	/**
+	 * The credential onboarding the InitializeSettings repair step of a leaf app runs.
+	 *
+	 * @param ContainerInterface $c The container.
+	 *
+	 * @return object The onboarding.
+	 */
+	private static function credentialOnboarding(ContainerInterface $c): object {
+		$onboarding = self::CREDENTIAL_ONBOARDING;
+		return new $onboarding(
+			appManager: $c->get('OCP\\App\\IAppManager'),
+			tokenService: $c->get('OCA\\OpenRegister\\Service\\Credential\\CredentialAppTokenService'),
+			applicationRegistrar: $c->get('OCA\\OpenRegister\\Service\\Credential\\DoriathApplicationRegistrar')
+		);
+	}//end credentialOnboarding()
 
 	/**
 	 * Factory for the generic InitializeActions repair step of a leaf app.
@@ -543,16 +601,29 @@ final class LeafRegistration {
 
 		return static function (ContainerInterface $c) use ($appId, $sectionId, $adminPriority) {
 			$class = self::GENERIC_ADMIN_SETTINGS;
+			$placement = self::SETTINGS_PLACEMENT;
 			return new $class(
-				appId: $appId,
-				sectionId: $sectionId,
-				priority: $adminPriority,
-				appManager: $c->get('OCP\\App\\IAppManager'),
-				initialState: $c->get('OCP\\AppFramework\\Services\\IInitialState'),
-				appConfig: $c->get('OCP\\IAppConfig')
+				placement: new $placement(appId: $appId, sectionId: $sectionId, priority: $adminPriority),
+				services: self::adminFormServices(c: $c)
 			);
 		};
 	}//end adminSettingsFactory()
+
+	/**
+	 * The services the generic admin settings form of a leaf app reads.
+	 *
+	 * @param ContainerInterface $c The container.
+	 *
+	 * @return object The form's services.
+	 */
+	private static function adminFormServices(ContainerInterface $c): object {
+		$services = self::ADMIN_FORM_SERVICES;
+		return new $services(
+			appManager: $c->get('OCP\\App\\IAppManager'),
+			initialState: $c->get('OCP\\AppFramework\\Services\\IInitialState'),
+			appConfig: $c->get('OCP\\IAppConfig')
+		);
+	}//end adminFormServices()
 
 	/**
 	 * Factory for the generic settings section of a leaf app.
@@ -565,12 +636,11 @@ final class LeafRegistration {
 	private static function settingsSectionFactory(string $appId, array $section): \Closure {
 		return static function (ContainerInterface $c) use ($appId, $section) {
 			$class = self::GENERIC_SETTINGS_SECTION;
+			$placement = self::SETTINGS_PLACEMENT;
+			$appearance = self::SECTION_APPEARANCE;
 			return new $class(
-				sectionId: $section['id'],
-				name: $section['name'],
-				appId: $appId,
-				iconFile: $section['icon'],
-				priority: $section['priority'],
+				placement: new $placement(appId: $appId, sectionId: $section['id'], priority: $section['priority']),
+				appearance: new $appearance(name: $section['name'], iconFile: $section['icon']),
 				urlGenerator: $c->get('OCP\\IURLGenerator')
 			);
 		};

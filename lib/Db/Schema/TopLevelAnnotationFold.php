@@ -20,7 +20,7 @@ namespace OCA\OpenRegister\Db\Schema;
 
 
 /**
- * Folds top-level `x-openregister-*` blocks and a top-level `x-schema-org` into `configuration`.
+ * Folds top-level `x-openregister-*` blocks and the top-level markers (`x-schema-org`, `x-ooapi`) into `configuration`.
  *
  * No strict_types: moved out of Schema, which declares none, so every value
  * keeps the coercion it had there.
@@ -28,6 +28,19 @@ namespace OCA\OpenRegister\Db\Schema;
  * @spec exclude schema plumbing moved out of the entity, not a capability of its own
  */
 final class TopLevelAnnotationFold {
+
+	/**
+	 * Schema-level markers other apps declare as a sibling of `properties`.
+	 *
+	 * `x-schema-org` is the schema.org type (ADR-048). `x-ooapi` is the OOAPI 5.0
+	 * resource a schema is offered as (opencatalogi ooapi-catalog-publication,
+	 * OOAPI-004): left at the top level it fell through to a non-existent
+	 * setter like `x-schema-org` once did, so every course, program and offering
+	 * schema lost it and each OOAPI list answered empty forever.
+	 *
+	 * @var array<int, string>
+	 */
+	public const MARKERS = ['x-schema-org', 'x-ooapi'];
 
 	/**
 	 * Fold top-level annotation blocks into the `configuration` array.
@@ -64,21 +77,35 @@ final class TopLevelAnnotationFold {
 		$annotations = $this->annotations(object: $object);
 		$object = array_diff_key($object, $annotations);
 		$existingConfig = array_replace($this->existingConfiguration(object: $object), $annotations);
-		$annotationsFolded = ($annotations !== []);
-
-		if ($this->foldsMarker(object: $object, existingConfig: $existingConfig) === true) {
-			$existingConfig['x-schema-org'] = $object['x-schema-org'];
-			$annotationsFolded = true;
-		}
-
-		unset($object['x-schema-org']);
-
-		if ($annotationsFolded === true) {
+		$markers = $this->foldedMarkers(object: $object, existingConfig: $existingConfig);
+		$existingConfig = array_replace($existingConfig, $markers);
+		$object = array_diff_key($object, array_flip(self::MARKERS));
+		if ($annotations !== [] || $markers !== []) {
 			$object['configuration'] = $existingConfig;
 		}
 
 		return $object;
 	}//end folded()
+
+	/**
+	 * The markers the object carries that the configuration does not name itself, with
+	 * the object's value of each, in MARKERS order.
+	 *
+	 * @param array<string, mixed> $object         The schema data, annotations already taken out.
+	 * @param array<string, mixed> $existingConfig The configuration so far.
+	 *
+	 * @return array<string, mixed> The markers to fold, by name.
+	 */
+	private function foldedMarkers(array $object, array $existingConfig): array {
+		$folded = [];
+		foreach (self::MARKERS as $marker) {
+			if (array_key_exists($marker, $object) === true && array_key_exists($marker, $existingConfig) === false) {
+				$folded[$marker] = $object[$marker];
+			}
+		}
+
+		return $folded;
+	}//end foldedMarkers()
 
 	/**
 	 * The top-level `x-openregister-*` blocks of the input, in input order.
@@ -110,17 +137,4 @@ final class TopLevelAnnotationFold {
 
 		return $existingConfig;
 	}//end existingConfiguration()
-
-	/**
-	 * Whether a top-level `x-schema-org` folds in: it does unless the configuration names one itself.
-	 *
-	 * @param array<int|string, mixed> $object         The hydrate input.
-	 * @param array<int|string, mixed> $existingConfig The configuration it folds into.
-	 *
-	 * @return bool
-	 */
-	private function foldsMarker(array $object, array $existingConfig): bool {
-		return array_key_exists('x-schema-org', $object) === true
-			&& array_key_exists('x-schema-org', $existingConfig) === false;
-	}//end foldsMarker()
 }//end class

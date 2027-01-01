@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/extended-field-types-range-and-image/specs/extended-field-types/spec.md#requirement-a-calendar-range-property-holds-a-start-and-an-end-as-one-value
+ * @spec openspec/specs/extended-field-types/spec.md#requirement-a-calendar-range-property-holds-a-start-and-an-end-as-one-value
  */
 
 declare(strict_types=1);
@@ -27,15 +27,16 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\NestedPathFilter;
 use OCA\OpenRegister\Db\MagicMapper\NestedPathTarget;
 use PDO;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
 
 /**
  * `?period.start.gte=…&period.end.lte=…` on a calendar-range property.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\NestedPathFilter
- * @uses \OCA\OpenRegister\Db\MagicMapper\NestedPathTarget
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\NestedPathFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\NestedPathTarget::class)]
 final class NestedPathFilterCalendarRangeTest extends TestCase {
 
 	/**

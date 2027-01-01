@@ -17,12 +17,15 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Notification;
+namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 
 use OCA\OpenRegister\Notifications\Service\Notification\RateLimiter;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -31,12 +34,11 @@ use Psr\Log\LoggerInterface;
  * a controlled clock, and compares every answer, cache call, config read and
  * log line with `fixtures/rate-limiter-golden.json`. Set `OR_GOLDEN_WRITE=1`
  * to regenerate the fixture.
- *
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\RateLimiter
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\TokenBucket
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\BucketReading
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\RateLimitSubject
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\RateLimiter::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\TokenBucket::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\BucketReading::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RateLimitSubject::class)]
 final class RateLimiterGoldenTest extends TestCase {
 
 	/**
@@ -131,9 +133,8 @@ final class RateLimiterGoldenTest extends TestCase {
 	 * @param string $name The scenario name.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testTryConsumeMatchesGolden(string $name): void {
 		$actual = $this->runScenario(scenario: self::scenarios()[$name]);
 

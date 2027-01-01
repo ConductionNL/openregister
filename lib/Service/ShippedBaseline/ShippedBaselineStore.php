@@ -29,7 +29,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 
 declare(strict_types=1);
@@ -51,7 +51,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.StaticAccess) ConfigurationLayer is a closed
  * vocabulary of compile-time constants, for the reason its own docblock gives.
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 class ShippedBaselineStore {
 
@@ -71,6 +71,17 @@ class ShippedBaselineStore {
 	 * @var string
 	 */
 	public const KEY_REGISTER = 'register.shippedBaseline';
+
+	/**
+	 * The configuration key a schema's kept-local conflicts live under, beside its baseline.
+	 *
+	 * Each conflict is `{path, shipped, live}`: the definition the app shipped
+	 * and the one the instance kept, so an administrator can still take the
+	 * shipped one after the upgrade that reported it.
+	 *
+	 * @var string
+	 */
+	public const KEY_SCHEMA_CONFLICTS = 'schema.shippedConflicts';
 
 	/**
 	 * Constructor.
@@ -98,14 +109,12 @@ class ShippedBaselineStore {
 	 *
 	 * @return array{definition: array<string, mixed>, app: string, appVersion: string, recordedAt: string}|null The baseline.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function read(string $subject, string $configKey = self::KEY_SCHEMA): ?array {
 		try {
-			$snapshot = $this->values->read(
-				layer: ConfigurationLayer::SUBJECT,
-				layerRef: $subject,
-				configKey: $configKey
+			$snapshot = $this->values->readAt(
+				address: new ConfigurationAddress(layer: ConfigurationLayer::SUBJECT, layerRef: $subject, configKey: $configKey)
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning(
@@ -125,12 +134,8 @@ class ShippedBaselineStore {
 	 * @return array{definition: array<string, mixed>, app: string, appVersion: string, recordedAt: string}|null The baseline.
 	 */
 	private static function baselineIn(ConfigurationSnapshot $snapshot): ?array {
-		if ($snapshot->present === false) {
-			return null;
-		}
-
 		$stored = $snapshot->value;
-		if (is_array($stored) === false || is_array(($stored['definition'] ?? null)) === false) {
+		if ($snapshot->present === false || is_array($stored) === false || is_array(($stored['definition'] ?? null)) === false) {
 			return null;
 		}
 
@@ -155,7 +160,7 @@ class ShippedBaselineStore {
 	 *
 	 * @return bool True when it was recorded.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function record(string $subject, ShippedDefinition $shipped): bool {
 		$address = new ConfigurationAddress(layer: ConfigurationLayer::SUBJECT, layerRef: $subject, configKey: self::KEY_SCHEMA);
@@ -174,17 +179,12 @@ class ShippedBaselineStore {
 	 *
 	 * @return bool True when it was recorded.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function recordAt(ConfigurationAddress $address, ShippedDefinition $shipped): bool {
-		$value = [
-			'definition' => $shipped->definition,
-			'app' => $shipped->app,
-			'appVersion' => $shipped->appVersion,
-			'recordedAt' => (new DateTime())->format(DATE_ATOM),
-		];
 		try {
-			$this->values->write(address: $address, write: new ConfigurationWrite(value: $value, deploymentUuid: null, actor: null));
+			$write = new ConfigurationWrite(value: self::baselineValue(shipped: $shipped), deploymentUuid: null, actor: null);
+			$this->values->write(address: $address, write: $write);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'[ShippedBaselineStore] baseline not recorded for ' . $address->layerRef . ': ' . $e->getMessage()
@@ -194,6 +194,22 @@ class ShippedBaselineStore {
 
 		return true;
 	}//end recordAt()
+
+	/**
+	 * The stored form of a shipped definition: what shipped, by which app and release, and when it was recorded.
+	 *
+	 * @param ShippedDefinition $shipped What the app ships, and which release.
+	 *
+	 * @return array<string, mixed> The value to store.
+	 */
+	private static function baselineValue(ShippedDefinition $shipped): array {
+		return [
+			'definition' => $shipped->definition,
+			'app' => $shipped->app,
+			'appVersion' => $shipped->appVersion,
+			'recordedAt' => (new DateTime())->format(DATE_ATOM),
+		];
+	}//end baselineValue()
 
 	/**
 	 * The subject reference of a schema slug.
@@ -206,9 +222,78 @@ class ShippedBaselineStore {
 	 *
 	 * @return string The reference.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function schemaSubject(string $slug): string {
 		return ('schema:' . $slug);
 	}//end schemaSubject()
+
+	/**
+	 * The conflicts an import kept local for a schema, with the release that reported them, or null.
+	 *
+	 * @param string $slug The schema slug.
+	 *
+	 * @return array{definition: array<string, mixed>, app: string, appVersion: string, recordedAt: string}|null
+	 *         The record; its definition holds `conflicts`.
+	 *
+	 * @spec openspec/specs/schema-import/spec.md
+	 */
+	public function readConflicts(string $slug): ?array {
+		return $this->read(subject: $this->schemaSubject(slug: $slug), configKey: self::KEY_SCHEMA_CONFLICTS);
+	}//end readConflicts()
+
+	/**
+	 * Record the conflicts an import kept local for a schema, replacing what was recorded before.
+	 *
+	 * @param string            $slug      The schema slug.
+	 * @param ShippedDefinition $conflicts `{conflicts: list}` and the release that reported them.
+	 *
+	 * @return bool Whether it was recorded.
+	 *
+	 * @spec openspec/specs/schema-import/spec.md
+	 */
+	public function recordConflicts(string $slug, ShippedDefinition $conflicts): bool {
+		$address = new ConfigurationAddress(
+			layer: ConfigurationLayer::SUBJECT,
+			layerRef: $this->schemaSubject(slug: $slug),
+			configKey: self::KEY_SCHEMA_CONFLICTS
+		);
+
+		return $this->recordAt(address: $address, shipped: $conflicts);
+	}//end recordConflicts()
+
+	/**
+	 * Record what an app shipped for a register, under the register key.
+	 *
+	 * NEVER THROWS, for the reason {@see self::record()} gives.
+	 *
+	 * @param string            $slug    The register slug.
+	 * @param ShippedDefinition $shipped What the app ships, and which release.
+	 *
+	 * @return bool True when it was recorded.
+	 *
+	 * @spec openspec/specs/schema-import/spec.md
+	 */
+	public function recordRegister(string $slug, ShippedDefinition $shipped): bool {
+		$address = new ConfigurationAddress(
+			layer: ConfigurationLayer::SUBJECT,
+			layerRef: $this->registerSubject(slug: $slug),
+			configKey: self::KEY_REGISTER
+		);
+
+		return $this->recordAt(address: $address, shipped: $shipped);
+	}//end recordRegister()
+
+	/**
+	 * The subject reference of a register slug.
+	 *
+	 * @param string $slug The register slug.
+	 *
+	 * @return string The reference.
+	 *
+	 * @spec openspec/specs/schema-import/spec.md
+	 */
+	public function registerSubject(string $slug): string {
+		return ('register:' . $slug);
+	}//end registerSubject()
 }//end class

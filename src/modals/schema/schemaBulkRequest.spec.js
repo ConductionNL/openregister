@@ -1,4 +1,4 @@
-/**
+/*!
  * The bulk request helpers of the schema object modals: the POST they send
  * and how they read the answer back.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { bulkResultOf, postJson } from './schemaBulkRequest.js'
 
 jest.mock('@nextcloud/auth', () => ({
@@ -37,7 +38,9 @@ describe('postJson', () => {
 	})
 
 	it('posts the payload as JSON with the request token', async () => {
-		await expect(postJson('/api/bulk/delete', { ids: [1, 2] })).resolves.toBe('answer')
+		await expect(postJson('/api/bulk/delete', { ids: [1, 2] })).resolves.toBe(
+			'answer',
+		)
 
 		expect(global.fetch).toHaveBeenCalledTimes(1)
 		expect(global.fetch).toHaveBeenCalledWith('/api/bulk/delete', {
@@ -72,23 +75,32 @@ describe('postJson', () => {
 
 describe('bulkResultOf', () => {
 	it('returns the body of a successful answer', async () => {
-		await expect(bulkResultOf(response(true, { deleted: 3 }), 'Deletion')).resolves.toEqual({ deleted: 3 })
+		await expect(
+			bulkResultOf(response(true, { deleted: 3 }), 'Deletion'),
+		).resolves.toEqual({ deleted: 3 })
 	})
 
 	it('reports a failed status with the action and status text, without reading the body', async () => {
 		const failed = response(false, {}, 'Forbidden')
 
-		await expect(bulkResultOf(failed, 'Deletion')).rejects.toThrow('Deletion failed: Forbidden')
+		await expect(bulkResultOf(failed, 'Deletion')).rejects.toThrow(
+			'Deletion failed: Forbidden',
+		)
 		expect(failed.json).not.toHaveBeenCalled()
 	})
 
 	it('reports the error a successful answer carries', async () => {
-		await expect(bulkResultOf(response(true, { error: 'Schema is locked' }), 'Validation'))
-			.rejects.toThrow('Schema is locked')
+		await expect(
+			bulkResultOf(
+				response(true, { error: 'Schema is locked' }),
+				'Validation',
+			),
+		).rejects.toThrow('Schema is locked')
 	})
 
 	it('ignores an empty error', async () => {
-		await expect(bulkResultOf(response(true, { error: '', done: true }), 'Validation'))
-			.resolves.toEqual({ error: '', done: true })
+		await expect(
+			bulkResultOf(response(true, { error: '', done: true }), 'Validation'),
+		).resolves.toEqual({ error: '', done: true })
 	})
 })

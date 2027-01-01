@@ -64,6 +64,7 @@ class CalendarFeedTokenMapper extends QBMapper implements CalendarFeedTokenMappe
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md
 	 */
+	#[\Override]
 	public function findByToken(string $token): ?CalendarFeedToken {
 		$found = $this->findOneOrNull(query: $this->selectWhere(column: new LinkColumn(name: 'token', value: $token)));
 		if ($found instanceof CalendarFeedToken) {
@@ -82,6 +83,7 @@ class CalendarFeedTokenMapper extends QBMapper implements CalendarFeedTokenMappe
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md
 	 */
+	#[\Override]
 	public function findById(int $id): ?CalendarFeedToken {
 		$found = $this->findOneOrNull(query: $this->selectWhere(column: new LinkColumn(name: 'id', value: $id)));
 		if ($found instanceof CalendarFeedToken) {
@@ -100,6 +102,7 @@ class CalendarFeedTokenMapper extends QBMapper implements CalendarFeedTokenMappe
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md
 	 */
+	#[\Override]
 	public function findByUser(string $userId): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')

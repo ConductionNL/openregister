@@ -57,6 +57,7 @@ class SchemaRunMapper extends QBMapper implements SchemaRunMapperInterface {
 	 *
 	 * @throws DoesNotExistException When not found.
 	 */
+	#[\Override]
 	public function find(int $id): SchemaRun {
 		return $this->findEntity(query: $this->selectWhere(column: new LinkColumn(name: 'id', value: $id)));
 	}//end find()
@@ -69,6 +70,7 @@ class SchemaRunMapper extends QBMapper implements SchemaRunMapperInterface {
 	 *
 	 * @return SchemaRun[] The runs.
 	 */
+	#[\Override]
 	public function findBySchema(int $schemaId, ListQuery $query): array {
 		$qb = $this->selectWhere(column: new LinkColumn(name: 'schema_id', value: $schemaId));
 		$qb->orderBy('id', 'DESC');
@@ -85,6 +87,7 @@ class SchemaRunMapper extends QBMapper implements SchemaRunMapperInterface {
 	 *
 	 * @return SchemaRun|null The active run, or null.
 	 */
+	#[\Override]
 	public function findActiveForSchema(int $schemaId): ?SchemaRun {
 		$qb = $this->selectWhere(column: new LinkColumn(name: 'schema_id', value: $schemaId));
 		$qb->andWhere($qb->expr()->in('state', $qb->createNamedParameter(SchemaRun::ACTIVE_STATES, IQueryBuilder::PARAM_STR_ARRAY)))
@@ -105,6 +108,7 @@ class SchemaRunMapper extends QBMapper implements SchemaRunMapperInterface {
 	 *
 	 * @return SchemaRun The persisted run.
 	 */
+	#[\Override]
 	public function createFromArray(array $data): SchemaRun {
 		$run = new SchemaRun();
 		$run->hydrate($data);
@@ -130,6 +134,7 @@ class SchemaRunMapper extends QBMapper implements SchemaRunMapperInterface {
 	 *
 	 * @return SchemaRun The updated run.
 	 */
+	#[\Override]
 	public function save(SchemaRun $run): SchemaRun {
 		$run->setUpdated(new DateTime());
 

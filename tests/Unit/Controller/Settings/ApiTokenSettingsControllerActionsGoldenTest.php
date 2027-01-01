@@ -34,6 +34,8 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -47,12 +49,13 @@ use TypeError;
  * and compares the recording with fixtures/api-token-actions-golden.json.
  * A TypeError that escapes an action is recorded by class only.
  * Set UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Controller\Settings\ApiTokenSettingsController
- * @uses \OCA\OpenRegister\Controller\Support\ApiTokenSettingsControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\ApiTokenProbe
- * @uses \OCA\OpenRegister\Controller\Support\ConnectionReporting
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Settings\ApiTokenSettingsController::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ApiTokenUserRequests::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ApiTokenSettingsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ApiTokenProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ConnectionReporting::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ApiTokenSettingsControllerActionsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/api-token-actions-golden.json';
 

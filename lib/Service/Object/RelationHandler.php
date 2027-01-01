@@ -82,7 +82,7 @@ class RelationHandler {
 	 * @param ReadPurposeGuardInterface|null $purposeGuard The doelbinding guard the referrer tables are read under.
 	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function __construct(
 		private readonly RelationHandlerStores $stores,
@@ -195,7 +195,7 @@ class RelationHandler {
 			return [];
 		}
 
-		$batchTime = round((microtime(true) - $batchStart) * 1000, 2) . 'ms';
+		$batchTime = (string) round((microtime(true) - $batchStart) * 1000.0, 2) . 'ms';
 		$loadedStats = ['batch' => $number, 'idsInBatch' => count($batch), 'objectsLoaded' => count($chunkObjects), 'batchTime' => $batchTime];
 		$this->logger->debug(message: '[RelationHandler] ✅ Batch loaded', context: ['file' => __FILE__, 'line' => __LINE__] + $loadedStats);
 		return $loaded;
@@ -305,7 +305,7 @@ class RelationHandler {
 	 *
 	 * Rows are serialised rather than entities, and each carries a `relation`
 	 * block naming the property the link came in through and what it is called
-	 * from each side (openspec/changes/relation-types-with-inverses).
+	 * from each side (openspec/changes/archive/2026-12-05-relation-types-with-inverses).
 	 *
 	 * @param RelationLookup $lookup The object, paging, access filters and pinned register and schema.
 	 *
@@ -609,7 +609,7 @@ class RelationHandler {
 	 *
 	 * @return array<string, mixed> The row, with `relation` attached.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function withRelation(array $row, RelationLink $link): array {
 		if ($this->stores->relationTypes === null) {

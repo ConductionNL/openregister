@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectLock;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\LockTerms;
@@ -45,6 +47,8 @@ use ReflectionProperty;
 /**
  * Tests for the atomic lock claim.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\LockedException::class)]
 #[CoversClass(MagicMapper::class)]
 #[UsesClass(MagicLockClaim::class)]
 #[UsesClass(ObjectEntity::class)]
@@ -52,6 +56,8 @@ use ReflectionProperty;
 #[UsesClass(RegisterSchema::class)]
 #[UsesClass(Register::class)]
 #[UsesClass(Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicObjectLock::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
 class MagicMapperAtomicClaimTest extends TestCase {
 
 	/**
@@ -106,7 +112,7 @@ class MagicMapperAtomicClaimTest extends TestCase {
 		);
 
 		foreach (['userSession' => $session, 'eventDispatcher' => $events, 'logger' => new NullLogger(), 'db' => $this->db()] as $name => $value) {
-			(new ReflectionProperty(MagicMapper::class, $name))->setValue($mapper, $value);
+			MagicMapperFields::set($name, $mapper, $value);
 		}
 
 		return $mapper;
@@ -194,12 +200,12 @@ class MagicMapperAtomicClaimTest extends TestCase {
 		$second = self::object();
 
 		$this->rows = [1];
-		$this->assertTrue($this->mapper(user: null)->claimObjectEntity($first, $register, $schema, 'worker-a', 60));
+		$this->assertTrue($this->mapper(user: null)->claimObjectEntity($first, new RegisterSchema(register: $register, schema: $schema), 'worker-a', new LockTerms(duration: 60)));
 
 		// The second claimer's UPDATE matches no row: the row now holds worker-a's lock.
 		$this->rows   = [0];
 		$this->stored = json_encode($first->getLocked());
-		$this->assertFalse($this->mapper(user: null)->claimObjectEntity($second, $register, $schema, 'worker-b', 60));
+		$this->assertFalse($this->mapper(user: null)->claimObjectEntity($second, new RegisterSchema(register: $register, schema: $schema), 'worker-b', new LockTerms(duration: 60)));
 
 		$this->assertSame('worker-a', $first->getLocked()['user']);
 		$this->assertSame('worker-a', $second->getLocked()['user'], 'the loser sees the lock the table holds');
@@ -211,7 +217,7 @@ class MagicMapperAtomicClaimTest extends TestCase {
 		$entity = self::object(locked: self::lockOf(owner: 'worker-a', expires: '-1 minute'));
 
 		$this->rows = [1];
-		$this->assertTrue($this->mapper(user: null)->claimObjectEntity($entity, $register, $schema, 'worker-b', 60));
+		$this->assertTrue($this->mapper(user: null)->claimObjectEntity($entity, new RegisterSchema(register: $register, schema: $schema), 'worker-b', new LockTerms(duration: 60)));
 		$this->assertSame('worker-b', $entity->getLocked()['user']);
 		$this->assertTrue($entity->isLocked());
 	}//end testAnExpiredLockIsClaimable()
@@ -222,7 +228,7 @@ class MagicMapperAtomicClaimTest extends TestCase {
 		$entity = self::object(locked: $held);
 
 		$this->rows = [1];
-		$this->assertFalse($this->mapper(user: null)->claimObjectEntity($entity, $register, $schema, 'worker-b', 60));
+		$this->assertFalse($this->mapper(user: null)->claimObjectEntity($entity, new RegisterSchema(register: $register, schema: $schema), 'worker-b', new LockTerms(duration: 60)));
 		$this->assertSame([1], $this->rows, 'no UPDATE ran');
 		$this->assertSame($held, $entity->getLocked());
 	}//end testALiveLockOfAnotherOwnerIsNotClaimedAndNothingIsWritten()
@@ -233,7 +239,7 @@ class MagicMapperAtomicClaimTest extends TestCase {
 		$entity = self::object(locked: $held);
 
 		$this->rows = [1];
-		$this->assertTrue($this->mapper(user: null)->claimObjectEntity($entity, $register, $schema, 'worker-a', 600));
+		$this->assertTrue($this->mapper(user: null)->claimObjectEntity($entity, new RegisterSchema(register: $register, schema: $schema), 'worker-a', new LockTerms(duration: 600)));
 		$this->assertSame('worker-a', $entity->getLocked()['user']);
 		$this->assertSame($held['created'], $entity->getLocked()['created']);
 		$this->assertSame(600, $entity->getLocked()['duration']);
@@ -244,14 +250,25 @@ class MagicMapperAtomicClaimTest extends TestCase {
 		$entity = self::object();
 
 		$this->rows = [1];
-		$this->assertFalse($this->mapper(user: null)->claimObjectEntity($entity, $register, $schema, ' ', 60));
+		$this->assertFalse($this->mapper(user: null)->claimObjectEntity($entity, new RegisterSchema(register: $register, schema: $schema), ' ', new LockTerms(duration: 60)));
 		$this->assertNull($entity->getLocked());
 
-		$this->assertTrue($this->mapper(user: null)->claimObjectEntity($entity, $register, $schema, 'job:sync', 60, 'sync', 'run-1'));
+		$this->assertTrue($this->mapper(user: null)->claimObjectEntity($entity, new RegisterSchema(register: $register, schema: $schema), 'job:sync', new LockTerms(duration: 60, process: 'sync', runUuid: 'run-1')));
 		$this->assertSame('job:sync', $entity->getLocked()['user']);
 		$this->assertSame('run-1', $entity->getLockedByRun());
 		$this->assertSame('sync', $entity->getLocked()['process']);
 	}//end testAJobClaimsWithoutASignedInUserAndAnEmptyOwnerClaimsNothing()
+
+	public function testAClaimWithoutAProcessIsRecordedAsAMapperClaimWithTheGivenDuration(): void {
+		[$register, $schema] = self::table();
+		$entity = self::object();
+
+		$this->rows = [1];
+		$this->assertTrue($this->mapper(user: null)->claimObjectEntity($entity, new RegisterSchema(register: $register, schema: $schema), 'worker-a', new LockTerms(duration: null)));
+		$this->assertSame('MagicMapper claim', $entity->getLocked()['process']);
+		$this->assertNull($entity->getLocked()['duration']);
+		$this->assertNull($entity->getLockedByRun());
+	}//end testAClaimWithoutAProcessIsRecordedAsAMapperClaimWithTheGivenDuration()
 
 	public function testAStaleReadIsJudgedAgainOnTheLockTheTableHolds(): void {
 		[$register, $schema] = self::table();
@@ -260,7 +277,7 @@ class MagicMapperAtomicClaimTest extends TestCase {
 
 		$this->rows   = [0, 1];
 		$this->stored = false;
-		$this->assertTrue($this->mapper(user: null)->claimObjectEntity($entity, $register, $schema, 'worker-b', 60));
+		$this->assertTrue($this->mapper(user: null)->claimObjectEntity($entity, new RegisterSchema(register: $register, schema: $schema), 'worker-b', new LockTerms(duration: 60)));
 		$this->assertSame('worker-b', $entity->getLocked()['user']);
 		$this->assertSame([], $this->rows, 'a second UPDATE ran, on the lock read back');
 	}//end testAStaleReadIsJudgedAgainOnTheLockTheTableHolds()
@@ -272,7 +289,7 @@ class MagicMapperAtomicClaimTest extends TestCase {
 		$this->rows   = [0];
 		$this->stored = json_encode(self::lockOf(owner: 'bob', expires: '+10 minutes'));
 		try {
-			$this->mapper(user: 'anna')->lockObjectEntity($entity, $register, $schema, 60);
+			$this->mapper(user: 'anna')->lockIn(new RegisterSchema($register, $schema), new MagicObjectLock($entity, 60));
 			$this->fail('A lock another caller took first must be refused.');
 		} catch (Exception $e) {
 			$this->assertStringStartsWith('Object is locked by', $e->getMessage());
@@ -286,6 +303,6 @@ class MagicMapperAtomicClaimTest extends TestCase {
 		[$register, $schema] = self::table();
 
 		$this->expectExceptionMessage('No user logged in');
-		$this->mapper(user: null)->lockObjectEntity(self::object(), $register, $schema, 60);
+		$this->mapper(user: null)->lockIn(new RegisterSchema($register, $schema), new MagicObjectLock(self::object(), 60));
 	}//end testALockForAPersonStillNeedsASignedInUser()
 }//end class

@@ -19,6 +19,7 @@
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\ScriptManifestLoader;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 
 class ScriptManifestLoaderTest extends TestCase {
@@ -46,9 +47,12 @@ class ScriptManifestLoaderTest extends TestCase {
 	 * @return void
 	 */
 	protected function tearDown(): void {
-		$manifest = $this->jsDir . '/openregister-entrypoints.json';
-		if (is_file($manifest) === true) {
-			unlink($manifest);
+		FunctionShadow::reset();
+		foreach (['entrypoints', 'page-chunks'] as $name) {
+			$manifest = $this->jsDir . '/openregister-' . $name . '.json';
+			if (is_file($manifest) === true) {
+				unlink($manifest);
+			}
 		}
 
 		if (is_dir($this->jsDir) === true) {
@@ -88,7 +92,7 @@ class ScriptManifestLoaderTest extends TestCase {
 			)
 		);
 
-		$result = ScriptManifestLoader::resolveEntryScripts(
+		$result = (new ScriptManifestLoader())->resolveEntryScripts(
 			appId: 'openregister',
 			entry: 'main',
 			jsDirectory: $this->jsDir
@@ -112,7 +116,7 @@ class ScriptManifestLoaderTest extends TestCase {
 	 */
 	public function testReturnsNullWhenManifestMissing(): void {
 		// No manifest written into the temp directory.
-		$result = ScriptManifestLoader::resolveEntryScripts(
+		$result = (new ScriptManifestLoader())->resolveEntryScripts(
 			appId: 'openregister',
 			entry: 'main',
 			jsDirectory: $this->jsDir
@@ -130,7 +134,7 @@ class ScriptManifestLoaderTest extends TestCase {
 	public function testReturnsNullWhenManifestMalformed(): void {
 		$this->writeManifest('this is not valid json');
 
-		$result = ScriptManifestLoader::resolveEntryScripts(
+		$result = (new ScriptManifestLoader())->resolveEntryScripts(
 			appId: 'openregister',
 			entry: 'main',
 			jsDirectory: $this->jsDir
@@ -138,6 +142,28 @@ class ScriptManifestLoaderTest extends TestCase {
 
 		$this->assertNull($result);
 	}//end testReturnsNullWhenManifestMalformed()
+
+	/**
+	 * Unreadable manifest: a manifest file that exists but cannot be read resolves to null.
+	 *
+	 * @return void
+	 */
+	public function testReturnsNullWhenManifestUnreadable(): void {
+		$this->writeManifest('{"main": ["openregister-main.js"]}');
+		$manifest = $this->jsDir . '/openregister-entrypoints.json';
+		FunctionShadow::override(
+			'file_get_contents',
+			static fn (array $args, callable $real): string|false => ($args[0] === $manifest) ? false : $real(...$args)
+		);
+
+		$result = (new ScriptManifestLoader())->resolveEntryScripts(
+			appId: 'openregister',
+			entry: 'main',
+			jsDirectory: $this->jsDir
+		);
+
+		$this->assertNull($result);
+	}//end testReturnsNullWhenManifestUnreadable()
 
 	/**
 	 * Unknown entry: a valid manifest that does not list the requested entry
@@ -148,7 +174,7 @@ class ScriptManifestLoaderTest extends TestCase {
 	public function testReturnsNullWhenEntryNotInManifest(): void {
 		$this->writeManifest(json_encode(['main' => ['openregister-main.js']]));
 
-		$result = ScriptManifestLoader::resolveEntryScripts(
+		$result = (new ScriptManifestLoader())->resolveEntryScripts(
 			appId: 'openregister',
 			entry: 'doesNotExist',
 			jsDirectory: $this->jsDir
@@ -156,5 +182,92 @@ class ScriptManifestLoaderTest extends TestCase {
 
 		$this->assertNull($result);
 	}//end testReturnsNullWhenEntryNotInManifest()
+
+	/**
+	 * Write a page chunks manifest into the temp js/ directory.
+	 *
+	 * @param array<string, mixed> $routes Route -> files.
+	 *
+	 * @return void
+	 */
+	private function writePageChunks(array $routes): void {
+		file_put_contents($this->jsDir . '/openregister-page-chunks.json', json_encode($routes));
+	}//end writePageChunks()
+
+	/**
+	 * A request path resolves to the chunks of its route, '.js' stripped; a
+	 * ':param' segment matches one path segment, also behind '/index.php'.
+	 *
+	 * @return void
+	 */
+	public function testResolvesThePageChunksOfTheRequestRoute(): void {
+		$this->writePageChunks(
+			[
+				'/'            => ['openregister-dashboard.js'],
+				'/schemas'     => ['openregister-schemas.js', 'openregister-vendors-index.js'],
+				'/schemas/:id' => ['openregister-schema-detail.js'],
+			]
+		);
+
+		$this->assertSame(
+			['openregister-schemas', 'openregister-vendors-index'],
+			(new ScriptManifestLoader())->resolvePageScripts(appId: 'openregister', pathInfo: '/apps/openregister/schemas', jsDirectory: $this->jsDir)
+		);
+		$this->assertSame(
+			['openregister-schema-detail'],
+			(new ScriptManifestLoader())->resolvePageScripts(appId: 'openregister', pathInfo: '/index.php/apps/openregister/schemas/12/', jsDirectory: $this->jsDir)
+		);
+		$this->assertSame(
+			['openregister-dashboard'],
+			(new ScriptManifestLoader())->resolvePageScripts(appId: 'openregister', pathInfo: '/apps/openregister', jsDirectory: $this->jsDir)
+		);
+		$this->assertSame(
+			[],
+			(new ScriptManifestLoader())->resolvePageScripts(appId: 'openregister', pathInfo: '/apps/openregister/schemas/12/extra', jsDirectory: $this->jsDir)
+		);
+	}//end testResolvesThePageChunksOfTheRequestRoute()
+
+	/**
+	 * Without a manifest, outside the app, or with a file name that is not a
+	 * plain script name, nothing is added.
+	 *
+	 * @return void
+	 */
+	public function testResolvesNoPageChunksWhenNothingSafeMatches(): void {
+		$this->assertSame(
+			[],
+			(new ScriptManifestLoader())->resolvePageScripts(appId: 'openregister', pathInfo: '/apps/openregister/schemas', jsDirectory: $this->jsDir)
+		);
+
+		$this->writePageChunks(['/schemas' => ['../evil.js', 'openregister-ok.js', 42], '/x' => 'not-a-list']);
+
+		$this->assertSame(
+			[],
+			(new ScriptManifestLoader())->resolvePageScripts(appId: 'openregister', pathInfo: '/apps/files/schemas', jsDirectory: $this->jsDir)
+		);
+		$this->assertSame(
+			['openregister-ok'],
+			(new ScriptManifestLoader())->resolvePageScripts(appId: 'openregister', pathInfo: '/apps/openregister/schemas', jsDirectory: $this->jsDir)
+		);
+		$this->assertSame(
+			[],
+			(new ScriptManifestLoader())->resolvePageScripts(appId: 'openregister', pathInfo: '/apps/openregister/x', jsDirectory: $this->jsDir)
+		);
+	}//end testResolvesNoPageChunksWhenNothingSafeMatches()
+
+	/**
+	 * The in-app route of a request path, and a route as its pattern.
+	 *
+	 * @return void
+	 */
+	public function testAppRouteAndRoutePattern(): void {
+		$this->assertSame('/', (new ScriptManifestLoader())->appRoute(appId: 'openregister', pathInfo: '/apps/openregister/'));
+		$this->assertSame('/registers/5/api', (new ScriptManifestLoader())->appRoute(appId: 'openregister', pathInfo: '/index.php/apps/openregister/registers/5/api'));
+		$this->assertNull((new ScriptManifestLoader())->appRoute(appId: 'openregister', pathInfo: '/apps/openregisterx/schemas'));
+		$this->assertNull((new ScriptManifestLoader())->appRoute(appId: 'openregister', pathInfo: '/apps/files/'));
+
+		$this->assertSame('#^/objects/[^/]+/[^/]+$#', (new ScriptManifestLoader())->routePattern(route: '/objects/:register/:schema'));
+		$this->assertSame('#^/a\\.b$#', (new ScriptManifestLoader())->routePattern(route: '/a.b'));
+	}//end testAppRouteAndRoutePattern()
 
 }//end class

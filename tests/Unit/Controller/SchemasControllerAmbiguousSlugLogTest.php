@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+ * @spec openspec/specs/schema-slug-resolution/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\SchemasController;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\SchemasControllerFactory;
@@ -48,23 +48,28 @@ use OCA\OpenRegister\Files\Service\UploadService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Controller\SchemasController
- * @uses \OCA\OpenRegister\Controller\Support\RegisterMappers
- * @uses \OCA\OpenRegister\Controller\Support\SchemaPlatform
- * @uses \OCA\OpenRegister\Controller\Support\SchemaSemantics
- * @uses \OCA\OpenRegister\Controller\Support\SchemaServices
- * @uses \OCA\OpenRegister\Controller\Support\SchemasControllerServices
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
- * @uses \OCA\OpenRegister\Service\RegisterScopedSchemaResolvers
- * @uses \OCA\OpenRegister\Service\Schemas\PropertyTitles
- * @uses \OCA\OpenRegister\Service\Schemas\ReferenceFilterOperandGuard
- */
+#[CoversClass(\OCA\OpenRegister\Controller\SchemasController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SchemaPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SchemaSemantics::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SchemaServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SchemasControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterScopedSchemaResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterScopedSchemaResolvers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyTitles::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ReferenceFilterOperandGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\PropertySourceConfigShape::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaJson::class)]
 class SchemasControllerAmbiguousSlugLogTest extends TestCase {
 
 	/**
@@ -133,7 +138,6 @@ class SchemasControllerAmbiguousSlugLogTest extends TestCase {
 		);
 
 		$this->controller = SchemasControllerFactory::create(
-			'openregister',
 			$this->request,
 			$this->createMock(IAppConfig::class),
 			$this->schemaMapper,

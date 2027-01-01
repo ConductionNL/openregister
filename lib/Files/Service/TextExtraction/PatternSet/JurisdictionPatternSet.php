@@ -32,7 +32,7 @@ namespace OCA\OpenRegister\Files\Service\TextExtraction\PatternSet;
  * country's set, which finds candidates and confirms each with the validator
  * in `lib/Formats/` rather than carrying its own copy of the rule.
  *
- * @spec openspec/changes/detection-dutch-licence-plates/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-12-05-detection-dutch-licence-plates/tasks.md#task-2.2
  */
 interface JurisdictionPatternSet {
 	/**
@@ -40,7 +40,7 @@ interface JurisdictionPatternSet {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/detection-dutch-licence-plates/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-05-detection-dutch-licence-plates/tasks.md#task-2.2
 	 */
 	public function getCode(): string;
 
@@ -52,7 +52,7 @@ interface JurisdictionPatternSet {
 	 * @return array<int, array{type: string, value: string, category: string, position_start: int, position_end: int, confidence: float}>
 	 *               The entities found, in the shape EntityRecognitionHandler::detectWithRegex() builds.
 	 *
-	 * @spec openspec/changes/detection-dutch-licence-plates/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-05-detection-dutch-licence-plates/tasks.md#task-2.2
 	 */
 	public function detect(string $text): array;
 }//end interface

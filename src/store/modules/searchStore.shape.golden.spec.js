@@ -27,7 +27,11 @@ describe('the search store', () => {
 	it('exposes the same state, in the same order, and the same actions', () => {
 		const store = useSearchStore()
 		expect(Object.keys(store.$state)).toMatchSnapshot('state')
-		expect(Object.keys(store).filter((key) => typeof store[key] === 'function' && !key.startsWith('$'))).toMatchSnapshot('actions')
+		expect(
+			Object.keys(store).filter(
+				(key) => typeof store[key] === 'function' && !key.startsWith('$'),
+			),
+		).toMatchSnapshot('actions')
 		expect(store.$state).toMatchSnapshot('initial state')
 	})
 
@@ -38,13 +42,29 @@ describe('the search store', () => {
 		expect([store.search, store.searchResults]).toEqual(['jan', 'results'])
 		store.searchError = 'old'
 		store.clearSearch()
-		expect([store.search, store.searchError, store.searchResults]).toEqual(['', '', 'results'])
+		expect([store.search, store.searchError, store.searchResults]).toEqual([
+			'',
+			'',
+			'results',
+		])
 	})
 
 	it.each([
-		['an answer', () => Promise.resolve({ json: () => Promise.resolve({ results: [1] }) })],
-		['a refusal with a message', () => Promise.resolve({ json: () => Promise.resolve({ code: 403, message: 'Denied' }) })],
-		['a refusal without a message', () => Promise.resolve({ json: () => Promise.resolve({ code: 403 }) })],
+		[
+			'an answer',
+			() => Promise.resolve({ json: () => Promise.resolve({ results: [1] }) }),
+		],
+		[
+			'a refusal with a message',
+			() =>
+				Promise.resolve({
+					json: () => Promise.resolve({ code: 403, message: 'Denied' }),
+				}),
+		],
+		[
+			'a refusal without a message',
+			() => Promise.resolve({ json: () => Promise.resolve({ code: 403 }) }),
+		],
 		['a failure', () => Promise.reject(new Error('offline'))],
 		['a failure without a message', () => Promise.reject({})],
 	])('runs a legacy search for %s', async (label, answer) => {

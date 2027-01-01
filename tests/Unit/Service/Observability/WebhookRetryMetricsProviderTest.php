@@ -23,12 +23,13 @@ use OCA\OpenRegister\AppHost\Observability\MetricSample;
 use OCA\OpenRegister\Db\WebhookLogMapperInterface;
 use OCA\OpenRegister\Service\Observability\WebhookRetryMetricsProvider;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Observability\WebhookRetryMetricsProvider
- * @uses   \OCA\OpenRegister\AppHost\Observability\MetricSample
- */
+#[CoversClass(\OCA\OpenRegister\Service\Observability\WebhookRetryMetricsProvider::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\MetricSample::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 final class WebhookRetryMetricsProviderTest extends TestCase {
 
 	/**

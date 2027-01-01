@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Service\Rules;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\SaveWarningsInterface;
 use OCA\OpenRegister\Service\Rules\Support\AdministeredValidationChecks;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -37,9 +38,16 @@ use Throwable;
  * wiring detail of Nextcloud's event bus; whether a write is refused is not,
  * and the two were only in one class because the listener grew into it.
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 class AdministeredValidationEnforcer implements AdministeredValidationEnforcerInterface {
+
+	/**
+	 * Evaluates the declared validations over a write.
+	 *
+	 * @var AdministeredValidationEvaluation
+	 */
+	private readonly AdministeredValidationEvaluation $evaluation;
 
 	/**
 	 * Constructor.
@@ -48,13 +56,16 @@ class AdministeredValidationEnforcer implements AdministeredValidationEnforcerIn
 	 * @param AdministeredValidationChecks $checks The declared checks, the named-condition vocabulary and the caller's language.
 	 * @param AdministeredValidationRunLog $runLog Records what a validation decided.
 	 * @param LoggerInterface $logger The logger.
+	 * @param SaveWarningsInterface|null $saveWarnings The request's save warnings, which the response carries (task 4.3b).
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemaMapper,
-		private readonly AdministeredValidationChecks $checks,
+		AdministeredValidationChecks $checks,
 		private readonly AdministeredValidationRunLog $runLog,
 		private readonly LoggerInterface $logger,
+		private readonly ?SaveWarningsInterface $saveWarnings=null,
 	) {
+		$this->evaluation = new AdministeredValidationEvaluation(checks: $checks);
 	}//end __construct()
 
 	/**
@@ -70,11 +81,12 @@ class AdministeredValidationEnforcer implements AdministeredValidationEnforcerIn
 	 *
 	 * @return array<string, mixed>|null The refusal to put on the event, or null when the write may proceed.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function refusalFor(ObjectEntity $newObject, ?ObjectEntity $oldObject): ?array {
 		$schema = $this->schemaOf(object: $newObject);
-		$declared = $this->declaredOn(schema: $schema);
+		$declared = $this->evaluation->declaredOn(schema: $schema);
 		if ($schema === null || $declared === null) {
 			// No validations declared: every schema saved before this change
 			// takes this exit, and pays one array lookup for it.
@@ -94,30 +106,21 @@ class AdministeredValidationEnforcer implements AdministeredValidationEnforcerIn
 	 * @return array<string, mixed>|null The refusal to put on the event, or null when the write may proceed.
 	 */
 	private function refusalOfWrite(ValidatedWrite $write, array $document): ?array {
-		$outcome = $this->evaluate(write: $write, document: $document);
-		$this->recordOutcome(write: $write, outcome: $outcome);
+		$outcome = $this->evaluation->evaluate(write: $write, document: $document);
+		$this->recordOutcome(outcome: $outcome, side: new WriteVerdictSide(write: $write, document: $document));
 		if ($outcome['refusals'] === []) {
+			// The write proceeds: its warnings travel to the response beside
+			// the event, which carries errors only. A refused write carries
+			// them in its refusal instead.
+			foreach ($outcome['warnings'] as $warning) {
+				$this->saveWarnings?->add(object: $write->object->getUuid(), warning: $warning);
+			}
+
 			return null;
 		}
 
 		return $this->refusal(outcome: $outcome);
 	}//end refusalOfWrite()
-
-	/**
-	 * The validations a schema declares, or null when it declares none.
-	 *
-	 * @param Schema|null $schema The schema, or null when it could not be resolved.
-	 *
-	 * @return array<string, mixed>|null The declared validations; null when absent, empty or not a map.
-	 */
-	private function declaredOn(?Schema $schema): ?array {
-		$declared = (($schema?->getConfiguration() ?? [])[AdministeredValidations::ANNOTATION] ?? null);
-		if (is_array($declared) === false || $declared === []) {
-			return null;
-		}
-
-		return $declared;
-	}//end declaredOn()
 
 	/**
 	 * The document a validation reads: BOTH sides of the write.
@@ -134,49 +137,32 @@ class AdministeredValidationEnforcer implements AdministeredValidationEnforcerIn
 	private function documentOf(ObjectEntity $newObject, ?ObjectEntity $oldObject): array {
 		$before = null;
 		if ($oldObject !== null) {
-			$before = ($oldObject->getObject() ?? []);
+			$before = $oldObject->getObject();
 		}
 
-		return (new TransitionDocument())->build(after: ($newObject->getObject() ?? []), before: $before);
+		return (new TransitionDocument())->build(after: $newObject->getObject(), before: $before);
 	}//end documentOf()
-
-	/**
-	 * Evaluate the declared validations over the document, in the caller's language.
-	 *
-	 * @param ValidatedWrite       $write    The write, whose schema declares the validations and the condition library they may use.
-	 * @param array<string, mixed> $document The document to evaluate.
-	 *
-	 * @return array{refusals: array<int, array<string, mixed>>, warnings: array<int, array<string, mixed>>} The outcome.
-	 */
-	private function evaluate(ValidatedWrite $write, array $document): array {
-		$library = $this->checks->conditions->libraryFrom(annotation: ($write->configuration()[NamedConditionLibrary::ANNOTATION] ?? null));
-		$input   = new ValidationInput(document: $document, library: $library, language: $this->checks->l10n->getLanguageCode());
-
-		return $this->checks->validations->evaluate(annotation: $this->declaredOn(schema: $write->schema), input: $input);
-	}//end evaluate()
 
 	/**
 	 * Put every warning and the first refusal on the run log.
 	 *
-	 * @param ValidatedWrite $write The object being saved and its schema.
 	 * @param array{refusals: array<int, array<string, mixed>>, warnings: array<int, array<string, mixed>>} $outcome The outcome.
+	 * @param WriteVerdictSide $side The write and the document its validations read, for which side decided.
 	 *
 	 * @return void
 	 */
-	private function recordOutcome(ValidatedWrite $write, array $outcome): void {
+	private function recordOutcome(array $outcome, WriteVerdictSide $side): void {
+		$declared = ($this->evaluation->declaredOn(schema: $side->write->schema) ?? []);
 		foreach ($outcome['warnings'] as $warning) {
-			// 🔑 RECORDED, NOT RETURNED — and that is a gap, not a decision.
-			// The spec says a warning saves AND returns its message, and the
-			// save events carry `setErrors()` and nothing else: there is no
-			// warnings channel on a save response to put it in. Writing it to
-			// the run log keeps the evaluation honest and visible while the
-			// channel is missing, and `tasks.md` names the missing half rather
-			// than letting a silent drop look like a feature.
-			$this->runLog->recordWarning(write: $write, entry: $warning);
+			// Recorded AND returned: the run log keeps the evaluation
+			// visible after the fact, and `refusalOfWrite()` hands the
+			// warning to the response through `SaveWarningsInterface`.
+			$this->runLog->recordWarning(write: $side->write, entry: $warning, decidedBy: $side->of(entry: $warning, declared: $declared));
 		}
 
 		if ($outcome['refusals'] !== []) {
-			$this->runLog->recordRefusal(write: $write, entry: $outcome['refusals'][0]);
+			$first = $outcome['refusals'][0];
+			$this->runLog->recordRefusal(write: $side->write, entry: $first, decidedBy: $side->of(entry: $first, declared: $declared));
 		}
 	}//end recordOutcome()
 

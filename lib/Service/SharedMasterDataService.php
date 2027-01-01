@@ -43,7 +43,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md
+ * @spec openspec/specs/saas-multi-tenant/spec.md
  */
 
 declare(strict_types=1);
@@ -51,10 +51,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Exception\SharedMasterDataWriteException;
+use OCA\OpenRegister\Kernel\Contracts\Core\SharedMasterDataServiceInterface;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use Throwable;
+use WeakMap;
 
 /**
  * Resolves, and enforces, shared master data declarations across organisations.
@@ -65,13 +67,26 @@ use Throwable;
 class SharedMasterDataService implements SharedMasterDataServiceInterface {
 
 	/**
-	 * Every declared share, per table, read once per request.
+	 * Every declared share, per table, read once per request and per connection.
 	 *
-	 * Shape: table => list of ['id' => int, 'holder' => string, 'consumers' => string[], 'title' => ?string].
+	 * Shared by every resolver on the same connection: each tenancy-aware
+	 * mapper builds a resolver of its own, so a per-instance memo read the
+	 * same two tables once per mapper, and a declaration written through one
+	 * mapper stayed cached in the others. Keyed weakly on the connection, so a
+	 * resolver on another connection (a test double) never sees these rows.
 	 *
-	 * @var array<string, array<int, array{id: int, holder: string, consumers: array<int, string>, title: ?string}>>|null
+	 * Shape: connection => table => list of ['id' => int, 'holder' => string, 'consumers' => string[], 'title' => ?string].
+	 *
+	 * @var WeakMap<IDBConnection, array<string, array<int, array{id: int, holder: string, consumers: array<int, string>, title: ?string}>>>|null
 	 */
-	private ?array $declarations = null;
+	private static ?WeakMap $declarationMemo = null;
+
+	/**
+	 * Reads one row as a declaration.
+	 *
+	 * @var SharedDeclarationRow
+	 */
+	private readonly SharedDeclarationRow $rows;
 
 	/**
 	 * Build the resolver.
@@ -81,6 +96,7 @@ class SharedMasterDataService implements SharedMasterDataServiceInterface {
 	public function __construct(
 		private readonly IDBConnection $db,
 	) {
+		$this->rows = new SharedDeclarationRow();
 	}//end __construct()
 
 	/**
@@ -91,10 +107,12 @@ class SharedMasterDataService implements SharedMasterDataServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
+	#[\Override]
 	public function clearCache(): void {
-		$this->declarations = null;
+		self::$declarationMemo ??= new WeakMap();
+		unset(self::$declarationMemo[$this->db]);
 
 	}//end clearCache()
 
@@ -109,16 +127,19 @@ class SharedMasterDataService implements SharedMasterDataServiceInterface {
 	 * @return array<string, array<int, array{id: int, holder: string, consumers: array<int, string>, title: ?string}>> Declarations per table.
 	 */
 	private function declarations(): array {
-		if ($this->declarations !== null) {
-			return $this->declarations;
+		self::$declarationMemo ??= new WeakMap();
+		$memoised = (self::$declarationMemo[$this->db] ?? null);
+		if ($memoised !== null) {
+			return $memoised;
 		}
 
-		$this->declarations = [
+		$declarations = [
 			self::REGISTERS => $this->readDeclarations(table: self::REGISTERS),
 			self::SCHEMAS => $this->readDeclarations(table: self::SCHEMAS),
 		];
+		self::$declarationMemo[$this->db] = $declarations;
 
-		return $this->declarations;
+		return $declarations;
 
 	}//end declarations()
 
@@ -178,7 +199,7 @@ class SharedMasterDataService implements SharedMasterDataServiceInterface {
 	private function declarationsOf(IResult $result): array {
 		$rows = [];
 		while (($row = $result->fetch()) !== false) {
-			$declaration = $this->parseRow(row: $row);
+			$declaration = $this->rows->parse(row: $row);
 			if ($declaration !== null) {
 				$rows[] = $declaration;
 			}
@@ -186,132 +207,6 @@ class SharedMasterDataService implements SharedMasterDataServiceInterface {
 
 		return $rows;
 	}//end declarationsOf()
-
-	/**
-	 * Turn one database row into a declaration, or into null when it declares nothing.
-	 *
-	 * @param array<string, mixed> $row The raw row.
-	 *
-	 * @return array{id: int, holder: string, consumers: array<int, string>, title: ?string}|null The declaration.
-	 */
-	private function parseRow(array $row): ?array {
-		$holder = self::holderOf(row: $row);
-		$consumers = $this->consumersOf(row: $row, holder: $holder);
-		if ($consumers === []) {
-			return null;
-		}
-
-		return [
-			'id' => (int)($row['id'] ?? 0),
-			'holder' => $holder,
-			'consumers' => $consumers,
-			'title' => $this->titleOf(row: $row),
-		];
-
-	}//end parseRow()
-
-	/**
-	 * The organisation a row belongs to.
-	 *
-	 * @param array<string, mixed> $row The row.
-	 *
-	 * @return string|null Null when the row has no holder.
-	 */
-	private static function holderOf(array $row): ?string {
-		$holder = ($row['organisation'] ?? null);
-		if (is_string($holder) === false || $holder === '') {
-			return null;
-		}
-
-		return $holder;
-	}//end holderOf()
-
-	/**
-	 * The organisations a row is shared with.
-	 *
-	 * A row with no holder is not shared BY anyone, so it cannot be
-	 * shared WITH anyone either. Treating it as shared would make an
-	 * org-less legacy row readable across every tenant at once.
-	 *
-	 * @param array<string, mixed> $row    The row.
-	 * @param string|null          $holder The organisation the row belongs to.
-	 *
-	 * @return array<int, string> The consumers, none for a row without a holder.
-	 */
-	private function consumersOf(array $row, ?string $holder): array {
-		if ($holder === null) {
-			return [];
-		}
-
-		return $this->parseConsumers(raw: ($row['shared_with'] ?? null), holder: $holder);
-	}//end consumersOf()
-
-	/**
-	 * The row's title, when it is a string.
-	 *
-	 * @param array<string, mixed> $row The raw row.
-	 *
-	 * @return string|null The title.
-	 */
-	private function titleOf(array $row): ?string {
-		$title = ($row['title'] ?? null);
-		if (is_string($title) === false) {
-			return null;
-		}
-
-		return $title;
-
-	}//end titleOf()
-
-	/**
-	 * Read the consumer list out of one raw `shared_with` value.
-	 *
-	 * Everything that is not a non-empty string is dropped rather than
-	 * rejected: a declaration is a list of organisation UUIDs, and anything
-	 * else in it is noise somebody wrote by hand. The HOLDER is dropped too,
-	 * because a row that names its own holder as a consumer declares nothing,
-	 * and reading it literally would refuse the holder's own writes. That is
-	 * the feature locking out the only organisation entitled to change the
-	 * data.
-	 *
-	 * @param mixed $raw The raw column value.
-	 * @param string $holder The holding organisation UUID.
-	 *
-	 * @return array<int, string> The consumer UUIDs, deduplicated.
-	 */
-	private function parseConsumers(mixed $raw, string $holder): array {
-		if (is_string($raw) === false || trim($raw) === '') {
-			return [];
-		}
-
-		$decoded = json_decode($raw, true);
-		if (is_array($decoded) === false) {
-			return [];
-		}
-
-		return array_values(array_unique($this->consumerUuids(decoded: $decoded, holder: $holder)));
-
-	}//end parseConsumers()
-
-	/**
-	 * The non-empty string entries of a decoded consumer list, other than the holder.
-	 *
-	 * @param array  $decoded The decoded `shared_with` value.
-	 * @param string $holder  The holding organisation UUID.
-	 *
-	 * @return array<int, string> The consumer UUIDs, in order, duplicates kept.
-	 */
-	private function consumerUuids(array $decoded, string $holder): array {
-		$consumers = [];
-		foreach ($decoded as $consumer) {
-			if (is_string($consumer) === true && $consumer !== '' && $consumer !== $holder) {
-				$consumers[] = $consumer;
-			}
-		}
-
-		return $consumers;
-
-	}//end consumerUuids()
 
 	/**
 	 * The ids in one table that the given organisations may read through a share.
@@ -325,8 +220,9 @@ class SharedMasterDataService implements SharedMasterDataServiceInterface {
 	 *
 	 * @return array<int, int> The row ids.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
+	#[\Override]
 	public function sharedIds(string $table, array $consumerOrgUuids): array {
 		if ($consumerOrgUuids === []) {
 			return [];
@@ -366,8 +262,9 @@ class SharedMasterDataService implements SharedMasterDataServiceInterface {
 	 *
 	 * @return array<int, string> The holder organisation UUIDs to widen by.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
+	#[\Override]
 	public function holdersForResource(DeclaredPair $pair, array $consumerOrgUuids): array {
 		// The register first, then the schema; an unknown one asks nothing.
 		return $this->holdersAcross(
@@ -442,7 +339,7 @@ class SharedMasterDataService implements SharedMasterDataServiceInterface {
 	 *
 	 * @return array{id: int, holder: string, consumers: array<int, string>, title: ?string}|null The declaration.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
 	private function consumedDeclaration(DeclaredRow $row, array $orgUuids): ?array {
 		foreach (($this->declarations()[$row->table] ?? []) as $declaration) {
@@ -496,8 +393,9 @@ class SharedMasterDataService implements SharedMasterDataServiceInterface {
 	 *
 	 * @throws SharedMasterDataWriteException When the acting organisation only consumes the row.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
+	#[\Override]
 	public function assertWritable(DeclaredRow $row, array $activeOrgUuids): void {
 		$declaration = null;
 		if ($row->id !== null && $activeOrgUuids !== []) {
@@ -543,7 +441,7 @@ class SharedMasterDataService implements SharedMasterDataServiceInterface {
 	 *
 	 * @return string|null The name, or null when it could not be read.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
 	public function holderName(string $uuid): ?string {
 		// Not memoised, deliberately. This is reached only when a write is

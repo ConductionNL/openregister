@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\BackgroundJob;
+namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use DateTime;
 use OCA\OpenRegister\BackgroundJob\FlowRunRecoveryServices;
@@ -17,7 +17,6 @@ use OCA\OpenRegister\Db\FlowClaim;
 use OCA\OpenRegister\Db\FlowClaimMapper;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapper;
-use OCA\OpenRegister\Db\FlowRunQueueExpiry;
 use OCA\OpenRegister\Db\FlowStream;
 use OCA\OpenRegister\Db\FlowStreamMapper;
 use OCA\OpenRegister\Service\Flow\FlowLocator;
@@ -97,10 +96,16 @@ class FlowRunWorkerPassTrailTest extends TestCase {
 				return [$signal];
 			}
 		);
-		$mapper->method('expireQueuedBefore')->willReturnCallback(
-			function (FlowRunQueueExpiry $expiry) use (&$cutoffs, $now) {
-				$cutoffs[] = ['queued', $this->minutesBefore($now, $expiry->before), $expiry->limit, $expiry->reason];
-				return ['a', 'b'];
+		$queuedA = $this->flowRun('qa');
+		$queuedA->setStatus(FlowRun::STATUS_QUEUED);
+		$queuedA->resetUpdatedFields();
+		$queuedB = $this->flowRun('qb');
+		$queuedB->setStatus(FlowRun::STATUS_QUEUED);
+		$queuedB->resetUpdatedFields();
+		$mapper->method('queuedBefore')->willReturnCallback(
+			function (DateTime $before, int $limit) use (&$cutoffs, $now, $queuedA, $queuedB) {
+				$cutoffs[] = ['queued', $this->minutesBefore($now, $before), $limit];
+				return [$queuedA, $queuedB];
 			}
 		);
 		$mapper->method('pruneBefore')->willReturnCallback(
@@ -189,7 +194,7 @@ class FlowRunWorkerPassTrailTest extends TestCase {
 			[
 				['claims', 65, 25],
 				['stale', 65, 25],
-				['queued', 180, 500, $queuedReason],
+				['queued', 180, 500],
 				['signal', 2880, 25],
 				['prune', 1440],
 			],
@@ -203,6 +208,8 @@ class FlowRunWorkerPassTrailTest extends TestCase {
 				'release broken other',
 				'update stale status,error,updated failed | Abandoned: no worker pass has touched this run for over 65 minutes, '
 					. 'so the pass that started it did not finish (a fatal, a timeout or a restart). Retry it to run it again from the start.',
+				'update qa status,error,updated failed | ' . $queuedReason,
+				'update qb status,error,updated failed | ' . $queuedReason,
 				'update signal status,error,updated failed | Abandoned: this run suspended waiting for an external signal '
 					. '(an approval, a webhook, a child run) and none arrived within 2 days. Retry it to run it again from the start.',
 				'streams orphans',

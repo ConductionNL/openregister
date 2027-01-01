@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use OCA\OpenRegister\Service\Configuration\GitHubRequestValidator;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -32,10 +33,9 @@ use PHPUnit\Framework\TestCase;
  *
  * @package OCA\OpenRegister\Tests\Unit\Service\Configuration
  *
- * @covers \OCA\OpenRegister\Service\Configuration\GitHubRequestValidator
- *
- * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-11
+ * @spec openspec/specs/features-roadmap-menu/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\GitHubRequestValidator::class)]
 class GitHubRequestValidatorTest extends TestCase {
 
 	private GitHubRequestValidator $validator;
@@ -52,6 +52,23 @@ class GitHubRequestValidatorTest extends TestCase {
 	}//end testValidRepoSlugPasses()
 
 	/**
+	 * An empty repo is named as missing, not as a wrong format.
+	 *
+	 * @spec openspec/specs/github-issue-proxy/spec.md#scenario-missing-repo-parameter
+	 *
+	 * @return void
+	 */
+	public function testMissingRepoReturns400RepoRequired(): void {
+		$response = $this->validator->validateRepoFormat('');
+		$this->assertEquals(400, $this->extractStatus(response: $response));
+		$this->assertEquals('repo_required', $this->extractErrorCode(response: $response));
+		// Whitespace is a value, and stays a wrong format.
+		$this->assertEquals('repo_invalid_format', $this->extractErrorCode(response: $this->validator->validateRepoFormat(' ')));
+	}//end testMissingRepoReturns400RepoRequired()
+
+	/**
+	 * @spec openspec/specs/github-issue-proxy/spec.md#scenario-invalid-repo-format
+	 *
 	 * @return void
 	 */
 	public function testInvalidRepoFormatReturns400(): void {
@@ -70,6 +87,8 @@ class GitHubRequestValidatorTest extends TestCase {
 	}//end testPerPageWithinRangePasses()
 
 	/**
+	 * @spec openspec/specs/github-issue-proxy/spec.md#scenario-per-page-out-of-range
+	 *
 	 * @return void
 	 */
 	public function testPerPageOutOfRangeReturns400(): void {
@@ -113,6 +132,8 @@ class GitHubRequestValidatorTest extends TestCase {
 	}//end testBodyAtMinimumPasses()
 
 	/**
+	 * @spec openspec/specs/github-issue-proxy/spec.md#scenario-body-too-short
+	 *
 	 * @return void
 	 */
 	public function testBodyTooShortReturns400(): void {
@@ -185,6 +206,8 @@ class GitHubRequestValidatorTest extends TestCase {
 	}//end testValidTwoLabelsPasses()
 
 	/**
+	 * @spec openspec/specs/github-issue-proxy/spec.md#scenario-too-many-labels
+	 *
 	 * @return void
 	 */
 	public function testLabelsTooManyReturns400(): void {
@@ -207,6 +230,17 @@ class GitHubRequestValidatorTest extends TestCase {
 		$response = $this->validator->validateLabels([str_repeat('x', 51)]);
 		$this->assertEquals('labels_invalid_format', $this->extractErrorCode(response: $response));
 	}//end testLabelExceedingFiftyCharsReturns400()
+
+	/**
+	 * A slug, spec ref or label with one trailing newline is refused: `$` alone matched before it.
+	 *
+	 * @return void
+	 */
+	public function testATrailingNewlineIsRefusedEverywhere(): void {
+		$this->assertEquals('repo_invalid_format', $this->extractErrorCode(response: $this->validator->validateRepoFormat("ConductionNL/openregister\n")));
+		$this->assertEquals('specref_invalid_format', $this->extractErrorCode(response: $this->validator->validateSpecRef("add-features-roadmap-menu\n")));
+		$this->assertEquals('labels_invalid_format', $this->extractErrorCode(response: $this->validator->validateLabels(["enhancement\n"])));
+	}//end testATrailingNewlineIsRefusedEverywhere()
 
 	/**
 	 * Extract the HTTP status code from a JSONResponse.

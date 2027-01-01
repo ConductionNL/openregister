@@ -39,7 +39,7 @@ interface FlowStreamMapperInterface {
 	 *
 	 * @return array<int, FlowStream> The streams.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function findByRun(string $runUuid): array;
 
@@ -51,7 +51,7 @@ interface FlowStreamMapperInterface {
 	 *
 	 * @return FlowStream|null The stream, or null when absent.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function findByRunAndStream(string $runUuid, string $streamId): ?FlowStream;
 
@@ -63,7 +63,7 @@ interface FlowStreamMapperInterface {
 	 *
 	 * @return int The reserved position, or 0 when the stream row does not exist.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function allocateNextSequence(string $runUuid, string $streamId): int;
 
@@ -74,7 +74,7 @@ interface FlowStreamMapperInterface {
 	 *
 	 * @return FlowStream The inserted stream.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function insert(Entity $entity): Entity;
 
@@ -85,7 +85,7 @@ interface FlowStreamMapperInterface {
 	 *
 	 * @return FlowStream The updated stream.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function update(Entity $entity): Entity;
 
@@ -94,7 +94,7 @@ interface FlowStreamMapperInterface {
 	 *
 	 * @return int Rows deleted.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function deleteOrphans(): int;
 }//end interface

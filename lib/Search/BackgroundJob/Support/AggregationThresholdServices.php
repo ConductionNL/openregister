@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Search\BackgroundJob\Support;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\ThresholdEvaluationService;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
-use OCA\OpenRegister\Service\Rbac\ProcessRevealAuditInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ProcessRevealAuditInterface;
 
 /**
  * What re-fetches a deferred entry, finds its schema and evaluates the schema's thresholds.

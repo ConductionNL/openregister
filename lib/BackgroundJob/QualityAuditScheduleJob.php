@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md
+ * @spec openspec/specs/data-quality-scoring/spec.md
  */
 
 declare(strict_types=1);
@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use DateTimeImmutable;
-use OCA\OpenRegister\Service\Quality\QualityAuditService;
+use OCA\OpenRegister\Service\Quality\QualityAuditServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use Psr\Log\LoggerInterface;
@@ -33,20 +33,20 @@ use Throwable;
  * The schedule of the quality audits: an audit declaring `daily`, `weekly` or
  * `monthly` runs when its period has passed since its last run.
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md
+ * @spec openspec/specs/data-quality-scoring/spec.md
  */
 class QualityAuditScheduleJob extends TimedJob {
 
 	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory        $time    The clock.
-	 * @param QualityAuditService $audits  The audits.
-	 * @param LoggerInterface     $logger  The logger.
+	 * @param ITimeFactory                 $time   The clock.
+	 * @param QualityAuditServiceInterface $audits The audits.
+	 * @param LoggerInterface              $logger The logger.
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		private readonly QualityAuditService $audits,
+		private readonly QualityAuditServiceInterface $audits,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(time: $time);
@@ -64,24 +64,33 @@ class QualityAuditScheduleJob extends TimedJob {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is Nextcloud's.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
 	 */
+	#[\Override]
 	protected function run($argument): void {
-		try {
-			$ran = $this->audits->runDue(now: new DateTimeImmutable('@'.$this->time->getTime()));
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'[QualityAuditSchedule] Pass failed: '.$e->getMessage(),
-				['file' => __FILE__, 'line' => __LINE__]
-			);
-			return;
-		}
-
-		if ($ran > 0) {
+		$ran = $this->ranAudits();
+		if ($ran !== null && $ran > 0) {
 			$this->logger->info(
 				'[QualityAuditSchedule] Ran '.$ran.' scheduled quality audits.',
 				['file' => __FILE__, 'line' => __LINE__]
 			);
 		}
 	}//end run()
+
+	/**
+	 * Run the quality audits that are due; a failed pass is logged.
+	 *
+	 * @return int|null How many audits ran; null when the pass failed.
+	 */
+	private function ranAudits(): ?int {
+		try {
+			return $this->audits->runDue(now: new DateTimeImmutable('@'.$this->time->getTime()));
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'[QualityAuditSchedule] Pass failed: '.$e->getMessage(),
+				['file' => __FILE__, 'line' => __LINE__]
+			);
+			return null;
+		}
+	}//end ranAudits()
 }//end class

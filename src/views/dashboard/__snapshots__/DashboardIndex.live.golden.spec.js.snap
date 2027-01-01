@@ -20,6 +20,10 @@ exports[`DashboardIndex live subscription golden drops a subscription released w
       "1-2",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
     [
       "subscribe",
@@ -47,6 +51,10 @@ exports[`DashboardIndex live subscription golden keeps the pending type of a new
       "1-2",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
     [
       "subscribe",
@@ -82,6 +90,10 @@ exports[`DashboardIndex live subscription golden subscribes: fails 1`] = `
       "1-2",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
     [
       "subscribe",
@@ -110,6 +122,10 @@ exports[`DashboardIndex live subscription golden subscribes: failsWithoutMessage
       "1-2",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
     [
       "subscribe",
@@ -155,6 +171,10 @@ exports[`DashboardIndex live subscription golden subscribes: newType 1`] = `
       "1-2",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
     [
       "subscribe",
@@ -218,6 +238,10 @@ exports[`DashboardIndex live subscription golden subscribes: otherLive 1`] = `
       "1-2",
       2,
       1,
+      {
+        "registerSlug": null,
+        "schemaSlug": null,
+      },
     ],
     [
       "subscribe",

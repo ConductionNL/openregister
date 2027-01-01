@@ -34,7 +34,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 
 declare(strict_types=1);
@@ -80,8 +80,9 @@ class DestructionListRepository implements DestructionListRepositoryInterface {
 	 *
 	 * @return bool True when a register and a schema are named in the archival settings.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	public function isConfigured(): bool {
 		try {
 			$settings = $this->settingsHandler->getArchivalSettingsOnly();
@@ -103,8 +104,9 @@ class DestructionListRepository implements DestructionListRepositoryInterface {
 	 *
 	 * @return ObjectEntity[] The destruction lists, empty when there are none or none are configured.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	public function findLists(?array $statuses = null): array {
 		try {
 			return $this->listsInScope(statuses: $statuses);
@@ -127,7 +129,7 @@ class DestructionListRepository implements DestructionListRepositoryInterface {
 			return [];
 		}
 
-		return $this->mappers->objectMapper->findAllListed(
+		return $this->mappers->objectReader->findAllListed(
 			request: new MagicListRequest(
 				table: new RegisterSchema(register: $scope['register'], schema: $scope['schema']),
 				query: ListQuery::unbounded(filters: $this->statusFilter(statuses: $statuses))
@@ -178,11 +180,12 @@ class DestructionListRepository implements DestructionListRepositoryInterface {
 	 *
 	 * @return ObjectEntity|null The list, or null when there is no such object.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	public function find(string $uuid): ?ObjectEntity {
 		try {
-			return $this->mappers->objectMapper->find($uuid, null, null, false, false, false);
+			return $this->mappers->objectReader->findUnscoped(identifier: $uuid);
 		} catch (Throwable $e) {
 			$this->logger->debug(
 				'[DestructionListRepository] Destruction list ' . $uuid . ' not found: ' . $e->getMessage()
@@ -206,6 +209,7 @@ class DestructionListRepository implements DestructionListRepositoryInterface {
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
+	#[\Override]
 	public function findCertificates(?string $listUuid = null): array {
 		$results = [];
 		$missing = [];
@@ -218,7 +222,7 @@ class DestructionListRepository implements DestructionListRepositoryInterface {
 
 			// The list's own uuid, not the certificate's copy: the job builds the
 			// certificate from list data that does not always carry it.
-			$results[] = array_merge(($certificate->getObject() ?? []), ['uuid' => $certificate->getUuid(), 'destructionListUuid' => $list->getUuid()]);
+			$results[] = array_merge($certificate->getObject(), ['uuid' => $certificate->getUuid(), 'destructionListUuid' => $list->getUuid()]);
 		}
 
 		return ['results' => $this->newestFirst(certificates: $results), 'missing' => $missing];
@@ -248,7 +252,7 @@ class DestructionListRepository implements DestructionListRepositoryInterface {
 	 * @return ObjectEntity|null The certificate.
 	 */
 	private function certificateOf(ObjectEntity $list): ?ObjectEntity {
-		$certUuid = (($list->getObject() ?? [])['certificateUuid'] ?? null);
+		$certUuid = ($list->getObject()['certificateUuid'] ?? null);
 		if (is_string($certUuid) === false || $certUuid === '') {
 			return null;
 		}
@@ -283,11 +287,12 @@ class DestructionListRepository implements DestructionListRepositoryInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	public function save(ObjectEntity $list, array $listData): void {
 		$list->setObject($listData);
 
-		$this->mappers->objectMapper->update($list);
+		$this->mappers->objectWriter->update($list);
 	}//end save()
 }//end class

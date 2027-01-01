@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/list-query-condition-groups/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -101,13 +101,17 @@ class MagicSearchHandlerConditionGroupScopeTest extends TestCase {
 		$relatedRows->method('mayReadProperty')->willReturn(true);
 
 		return new MagicSearchHandler(
-			db: $db,
-			logger: $this->createMock(LoggerInterface::class),
-			rbacHandler: $rbac,
-			organizationHandler: $organisations,
-			schemaTypeConverter: new SchemaTypeConverter(),
-			dateTimeNormalizer: $this->createMock(DateTimeNormalizer::class),
-			relatedRows: $relatedRows
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: $this->createMock(LoggerInterface::class),
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: $this->createMock(DateTimeNormalizer::class)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $rbac,
+				organizationHandler: $organisations,
+				relatedRows: $relatedRows
+			)
 		);
 	}//end handler()
 
@@ -131,7 +135,9 @@ class MagicSearchHandlerConditionGroupScopeTest extends TestCase {
 		$expr->method('orX')->willReturnCallback(static fn (...$parts): ICompositeExpression => self::composite(type: 'OR', parts: $parts));
 
 		$qb = $this->createMock(IQueryBuilder::class);
+		$qb->method('getColumnName')->willReturnArgument(0);
 		$qb->method('expr')->willReturn($expr);
+		$qb->method('getColumnName')->willReturnCallback(static fn (string $column, string $alias = ''): string => $column);
 		$qb->method('from')->willReturnSelf();
 		$qb->method('createNamedParameter')->willReturnCallback(static fn ($value): string => ':' . json_encode($value));
 		$qb->method('createFunction')->willReturnCallback(static fn ($sql): string => (string)$sql);
@@ -210,7 +216,7 @@ class MagicSearchHandlerConditionGroupScopeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/list-query-condition-groups/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function testTheTreeIsANarrowingConditionBesideTheScope(): void {
 		$without = $this->listConditions(query: []);

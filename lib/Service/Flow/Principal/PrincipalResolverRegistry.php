@@ -23,7 +23,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+ * @spec openspec/specs/flow-typed-principals/spec.md
  */
 
 declare(strict_types=1);
@@ -60,7 +60,7 @@ class PrincipalResolverRegistry implements PrincipalResolverRegistryInterface {
 	 * @param IEventDispatcher $dispatcher Dispatches the contribution event.
 	 * @param LoggerInterface  $logger     Where a failing resolver is reported.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function __construct(
 		private readonly IEventDispatcher $dispatcher,
@@ -83,7 +83,7 @@ class PrincipalResolverRegistry implements PrincipalResolverRegistryInterface {
 	 *
 	 * @throws UnexpectedValueException When the type is already claimed.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function register(IPrincipalResolver $resolver): void {
 		$type = trim($resolver->type());
@@ -113,8 +113,9 @@ class PrincipalResolverRegistry implements PrincipalResolverRegistryInterface {
 	 *
 	 * @return bool Whether a resolver answers for it.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
+	#[\Override]
 	public function has(string $type): bool {
 		$this->load();
 
@@ -127,8 +128,9 @@ class PrincipalResolverRegistry implements PrincipalResolverRegistryInterface {
 	 *
 	 * @return array<int, string> The types, sorted so the list is stable.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
+	#[\Override]
 	public function types(): array {
 		$this->load();
 		$types = array_keys($this->resolvers);
@@ -150,8 +152,9 @@ class PrincipalResolverRegistry implements PrincipalResolverRegistryInterface {
 	 *
 	 * @return array<int, string> The user ids, possibly empty.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
+	#[\Override]
 	public function resolve(PrincipalReference $reference): array {
 		$this->load();
 
@@ -169,6 +172,59 @@ class PrincipalResolverRegistry implements PrincipalResolverRegistryInterface {
 		return $this->cleanIds(ids: $this->idsFrom(resolver: $resolver, reference: $reference));
 
 	}//end resolve()
+
+	/**
+	 * Whether the principal a reference names exists, apart from who holds it.
+	 *
+	 * False for a type nothing on this instance resolves (no such principal
+	 * either). Null when the type's resolver cannot say (it does not implement
+	 * IPrincipalExistence, or it threw): the caller then reports the reference
+	 * as resolving to nobody, as before.
+	 *
+	 * @param PrincipalReference $reference The reference.
+	 *
+	 * @return bool|null Whether it exists, or null when unknown.
+	 *
+	 * @spec openspec/specs/flow-typed-principals/spec.md#requirement-a-reference-that-resolves-to-nobody-refuses-the-task
+	 */
+	#[\Override]
+	public function exists(PrincipalReference $reference): ?bool {
+		$this->load();
+
+		$resolver = ($this->resolvers[$reference->type] ?? null);
+		if ($resolver === null) {
+			return false;
+		}
+
+		if (($resolver instanceof IPrincipalExistence) === false) {
+			return null;
+		}
+
+		return $this->askExistence(resolver: $resolver, reference: $reference);
+	}//end exists()
+
+	/**
+	 * Ask one resolver whether the principal exists, null when it throws.
+	 *
+	 * @param IPrincipalExistence $resolver  The resolver for the reference's type.
+	 * @param PrincipalReference  $reference The reference.
+	 *
+	 * @return bool|null Whether it exists, or null when the resolver failed.
+	 *
+	 * @spec openspec/specs/flow-typed-principals/spec.md#requirement-a-reference-that-resolves-to-nobody-refuses-the-task
+	 */
+	private function askExistence(IPrincipalExistence $resolver, PrincipalReference $reference): ?bool {
+		try {
+			return $resolver->exists(id: $reference->id);
+		} catch (Throwable $e) {
+			$this->logger->error(
+				message: '[PrincipalResolverRegistry] Checking "' . (string)$reference . '" failed: ' . $e->getMessage(),
+				context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => $e]
+			);
+
+			return null;
+		}
+	}//end askExistence()
 
 	/**
 	 * The ids one resolver gives for a reference, or none when it throws.
@@ -220,8 +276,9 @@ class PrincipalResolverRegistry implements PrincipalResolverRegistryInterface {
 	 *
 	 * @return array<int, string> The user ids.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
+	#[\Override]
 	public function resolveAll(array $references): array {
 		$ids = [];
 		foreach ($references as $reference) {
@@ -237,7 +294,7 @@ class PrincipalResolverRegistry implements PrincipalResolverRegistryInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	private function load(): void {
 		if ($this->loaded === true) {

@@ -17,7 +17,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Interaction;
+namespace OCA\OpenRegister\Tests\Unit\Service\Interaction;
 
 use DateTime;
 use OCA\OpenRegister\Service\Interaction\AddressedObject;
@@ -31,6 +31,8 @@ use OCA\OpenRegister\Service\Interaction\SubstantiveChangeEvaluator;
 use OCA\OpenRegister\Service\Interaction\UnreadCountCalculator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -40,9 +42,12 @@ use Psr\Log\LoggerInterface;
  * Each test names the CONSEQUENCE rather than the mechanism, because a service
  * that quietly does nothing looks identical to one that worked when only the
  * mechanism is asserted.
- *
- * @coversDefaultClass \OCA\OpenRegister\Service\Interaction\ReadStateService
  */
+#[CoversClass(\OCA\OpenRegister\Service\Interaction\ReadStateService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectReadState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Interaction\AddressedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Interaction\UnreadCountCalculator::class)]
 class ReadStateServiceTest extends TestCase {
 
 	/**
@@ -72,9 +77,9 @@ class ReadStateServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->mapper = $this->createMock(originalClassName: ObjectReadStateMapper::class);
-		$this->evaluator = $this->createMock(originalClassName: SubstantiveChangeEvaluator::class);
-		$this->fileMapper = $this->createMock(originalClassName: FileMapper::class);
+		$this->mapper = $this->createMock(ObjectReadStateMapper::class);
+		$this->evaluator = $this->createMock(SubstantiveChangeEvaluator::class);
+		$this->fileMapper = $this->createMock(FileMapper::class);
 
 	}//end setUp()
 
@@ -86,10 +91,11 @@ class ReadStateServiceTest extends TestCase {
 	 * @return ObjectEntity
 	 */
 	private function makeObject(array $body = []): ObjectEntity {
-		$object = $this->createMock(originalClassName: ObjectEntity::class);
-		$object->method('getUuid')->willReturn('uuid-case-1');
-		$object->method('getSchema')->willReturn('777');
-		$object->method('getObject')->willReturn($body);
+		$object = new ObjectEntity();
+		$object->setUuid('uuid-case-1');
+		$object->setSchema('777');
+		$object->setObject($body);
+
 
 		return $object;
 
@@ -103,16 +109,16 @@ class ReadStateServiceTest extends TestCase {
 	 * @return ReadStateService
 	 */
 	private function serviceAs(?string $uid): ReadStateService {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		if ($uid === null) {
 			$session->method('getUser')->willReturn(null);
 		} else {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$session->method('getUser')->willReturn($user);
 		}
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 
 		// A REAL calculator over the mocked evaluator and file mapper, not a
 		// mocked one. The counting rules are what the unreadCounts cases below

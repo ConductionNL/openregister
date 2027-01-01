@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Audit;
 
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
+use OCA\OpenRegister\Db\ProcessingActivity;
 use Psr\Container\ContainerInterface;
 
 /**
@@ -73,6 +73,7 @@ class PurposeAttribution implements PurposeAttributionInterface {
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
+	#[\Override]
 	public function apply(AuditTrail $auditTrail): void {
 		$rows    = new AuditRowAttribution();
 		$context = $rows->requestContext(container: $this->container, class: PurposeContext::class);
@@ -117,13 +118,13 @@ class PurposeAttribution implements PurposeAttributionInterface {
 	 * The summary entry of an accepted purpose: its code and the activity it resolved to.
 	 *
 	 * @param string                     $code     The purpose code.
-	 * @param Verwerkingsactiviteit|null $activity The activity the purpose resolved to, if any.
+	 * @param ProcessingActivity|null $activity The activity the purpose resolved to, if any.
 	 *
 	 * @return array{code: string, activity: string|null, activityUuid: string|null} The entry.
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
-	private function purposeEntry(string $code, ?Verwerkingsactiviteit $activity): array {
+	private function purposeEntry(string $code, ?ProcessingActivity $activity): array {
 		return [
 			'code' => $code,
 			'activity' => $activity?->getCode(),
@@ -145,7 +146,7 @@ class PurposeAttribution implements PurposeAttributionInterface {
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
-	private function claimActivity(AuditTrail $auditTrail, ?string $activityUuid): void {
+	private function claimActivity(AuditTrail $auditTrail, string|null $activityUuid): void {
 		if ($activityUuid === null || $activityUuid === '') {
 			return;
 		}

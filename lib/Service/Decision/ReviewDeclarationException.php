@@ -25,13 +25,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Decision;
 
 use Exception;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeclarationRefusalInterface;
 
 /**
  * Raised when an `x-openregister-review` declaration is refused at schema save.
  *
  * @spec openspec/specs/entity-relation-grondslagen/spec.md
  */
-final class ReviewDeclarationException extends Exception {
+final class ReviewDeclarationException extends Exception implements DeclarationRefusalInterface {
 	/**
 	 * Constructor.
 	 *
@@ -55,6 +56,7 @@ final class ReviewDeclarationException extends Exception {
 	 *
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
+	#[\Override]
 	public function getErrors(): array {
 		return $this->errors;
 	}//end getErrors()

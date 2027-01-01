@@ -23,15 +23,17 @@ use DateTime;
 use OCA\OpenRegister\Db\ConfigurationDraft;
 use OCA\OpenRegister\Db\DelegationGrant;
 use OCP\AppFramework\Db\Entity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden field types and serialisation.
- *
- * @covers \OCA\OpenRegister\Db\ConfigurationDraft
- * @covers \OCA\OpenRegister\Db\DelegationGrant
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  */
+#[CoversClass(\OCA\OpenRegister\Db\ConfigurationDraft::class)]
+#[CoversClass(\OCA\OpenRegister\Db\DelegationGrant::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 final class DraftAndGrantSerialisationGoldenTest extends TestCase {
 
 	/**
@@ -72,9 +74,8 @@ final class DraftAndGrantSerialisationGoldenTest extends TestCase {
 	 * @param class-string<Entity> $class The entity.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider entities
 	 */
+	#[DataProvider('entities')]
 	public function testFieldTypesAndSerialisedShape(string $class): void {
 		$golden = json_decode((string) file_get_contents(__DIR__ . '/fixtures/draftAndGrantSerialisationGoldenTest.json'), true)[$class];
 

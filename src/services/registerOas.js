@@ -1,10 +1,11 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
  * A register's generated OpenAPI specification: download it as a JSON file or
  * open it in the ReDoc viewer.
  */
+
 import axios from '@nextcloud/axios'
 import { saveJson } from './saveFile.js'
 
@@ -16,7 +17,7 @@ import { saveJson } from './saveFile.js'
  * @return {string} The URL
  */
 export function registerOasUrl(id) {
-	return `${window.location.origin}/index.php/apps/openregister/api/registers/${id}/oas`
+	return `${window.location.origin}/index.php/apps/openregister/api/v1/registers/${id}/oas`
 }
 
 /**

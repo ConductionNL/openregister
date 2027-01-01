@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-an-upload-completion-lands-as-a-file-attachment-on-the-case-object
+ * @spec openspec/specs/flow-portal-task/spec.md#requirement-an-upload-completion-lands-as-a-file-attachment-on-the-case-object
  */
 
 declare(strict_types=1);
@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Service\Portal;
  * One portal task completion: who completes which task, with what, and through
  * which app (ADR-011 Rule 2 operation object).
  *
- * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-an-upload-completion-lands-as-a-file-attachment-on-the-case-object
+ * @spec openspec/specs/flow-portal-task/spec.md#requirement-an-upload-completion-lands-as-a-file-attachment-on-the-case-object
  */
 final class TaskCompletionCommand {
 
@@ -41,8 +41,8 @@ final class TaskCompletionCommand {
 	public function __construct(
 		public readonly PortalSubject $subject,
 		public readonly string $uuid,
-		public readonly PortalCompletion $completion,
-		public readonly string $viaApp,
+		public readonly PortalCompletion $completion=new PortalCompletion(),
+		public readonly string $viaApp='',
 	) {
 	}//end __construct()
 }//end class

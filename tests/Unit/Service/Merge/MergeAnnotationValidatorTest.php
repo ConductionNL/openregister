@@ -13,12 +13,12 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#6.1
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Merge;
+namespace OCA\OpenRegister\Tests\Unit\Service\Merge;
 
 use OCA\OpenRegister\Service\Merge\MergeAnnotationValidator;
 use PHPUnit\Framework\TestCase;

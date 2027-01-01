@@ -36,7 +36,7 @@ use Throwable;
  *
  * Authorization is the caller's: the broker runs its guards before it asks.
  *
- * @spec openspec/changes/credential-outside-vault-reference/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
+ * @spec openspec/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
  */
 final class OutsideVaultReader {
 
@@ -65,7 +65,7 @@ final class OutsideVaultReader {
 	 * @param IClientService  $clientService Makes the HTTP calls.
 	 * @param LoggerInterface $logger        Logs failures by status only.
 	 *
-	 * @spec openspec/changes/credential-outside-vault-reference/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
 	 */
 	public function __construct(
 		private readonly IClientService $clientService,
@@ -83,7 +83,7 @@ final class OutsideVaultReader {
 	 *
 	 * @throws CredentialUpstreamException When the vault cannot be reached, refuses, or holds no such key.
 	 *
-	 * @spec openspec/changes/credential-outside-vault-reference/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
 	 */
 	public function read(OutsideVaultConnection $connection, VaultReference $reference): string {
 		$cacheKey = $reference->connection."\0".$reference->path."\0".$reference->key;
@@ -91,14 +91,43 @@ final class OutsideVaultReader {
 			return $this->values[$cacheKey];
 		}
 
-		$token = $this->token(connection: $connection, reference: $reference);
-		$data  = $this->call(
-			connection: $reference->connection,
-			method: 'get',
-			url: $connection->address().'/v1/'.$connection->mount.'/data/'.$reference->path,
-			options: ['headers' => ['X-Vault-Token' => $token, 'Accept' => 'application/json']]
-		);
+		$value = $this->valueIn(data: $this->secretData(connection: $connection, reference: $reference), reference: $reference);
+		$this->values[$cacheKey] = $value;
+		return $this->values[$cacheKey];
+	}//end read()
 
+	/**
+	 * The secret data stored at a reference's path, read with the connection's token.
+	 *
+	 * @param OutsideVaultConnection $connection The vault connection.
+	 * @param VaultReference         $reference  The path and key.
+	 *
+	 * @return array<mixed> The vault's answer.
+	 *
+	 * @throws CredentialUpstreamException When the vault cannot be reached or refuses.
+	 */
+	private function secretData(OutsideVaultConnection $connection, VaultReference $reference): array {
+		return $this->call(
+			connection: $reference->connection,
+			request: [
+				'method' => 'get',
+				'url' => $connection->address().'/v1/'.$connection->mount.'/data/'.$reference->path,
+				'options' => ['headers' => ['X-Vault-Token' => $this->token(connection: $connection, reference: $reference), 'Accept' => 'application/json']],
+			]
+		);
+	}//end secretData()
+
+	/**
+	 * The value a reference's key holds in the vault's answer, as a string.
+	 *
+	 * @param array<mixed>   $data      The vault's answer.
+	 * @param VaultReference $reference The path and key.
+	 *
+	 * @return string The value.
+	 *
+	 * @throws CredentialUpstreamException When the answer holds no string or number under the key.
+	 */
+	private function valueIn(array $data, VaultReference $reference): string {
 		$value = ($data['data']['data'][$reference->key] ?? null);
 		if (is_string($value) === false && is_int($value) === false && is_float($value) === false) {
 			$this->logger->warning(
@@ -108,9 +137,8 @@ final class OutsideVaultReader {
 			throw new CredentialUpstreamException('The outside vault holds no value for this reference.');
 		}
 
-		$this->values[$cacheKey] = (string) $value;
-		return $this->values[$cacheKey];
-	}//end read()
+		return (string) $value;
+	}//end valueIn()
 
 	/**
 	 * The token to read with: the connection's token, or one from an AppRole login made once per request.
@@ -131,13 +159,7 @@ final class OutsideVaultReader {
 			return $this->tokens[$reference->connection];
 		}
 
-		$data  = $this->call(
-			connection: $reference->connection,
-			method: 'post',
-			url: $connection->address().'/v1/auth/approle/login',
-			options: ['json' => ['role_id' => (string) $connection->roleId, 'secret_id' => $connection->secret]]
-		);
-		$token = ($data['auth']['client_token'] ?? null);
+		$token = ($this->appRoleLogin(connection: $connection, reference: $reference)['auth']['client_token'] ?? null);
 		if (is_string($token) === false || $token === '') {
 			$this->logger->warning('[OutsideVaultReader] The outside vault gave no token on login', ['connection' => $reference->connection]);
 			throw new CredentialUpstreamException('The outside vault refused the login.');
@@ -148,19 +170,39 @@ final class OutsideVaultReader {
 	}//end token()
 
 	/**
+	 * Log in to the vault with the connection's AppRole.
+	 *
+	 * @param OutsideVaultConnection $connection The connection, with its role id and secret id.
+	 * @param VaultReference         $reference  The reference, for the connection uuid.
+	 *
+	 * @return array<string, mixed> The vault's answer.
+	 *
+	 * @throws CredentialUpstreamException When the vault cannot be reached or refuses.
+	 */
+	private function appRoleLogin(OutsideVaultConnection $connection, VaultReference $reference): array {
+		return $this->call(
+			connection: $reference->connection,
+			request: [
+				'method' => 'post',
+				'url' => $connection->address().'/v1/auth/approle/login',
+				'options' => ['json' => ['role_id' => (string) $connection->roleId, 'secret_id' => $connection->secret]],
+			]
+		);
+	}//end appRoleLogin()
+
+	/**
 	 * One call to the vault, decoded; a transport failure or a non-2xx status raises.
 	 *
-	 * @param string               $connection The connection uuid, for the log.
-	 * @param string               $method     get or post.
-	 * @param string               $url        The URL.
-	 * @param array<string, mixed> $options    The request options.
+	 * @param string                                                         $connection The connection uuid, for the log.
+	 * @param array{method: string, url: string, options: array<string, mixed>} $request    get or post, the URL and the request options.
 	 *
 	 * @return array<string, mixed> The decoded body.
 	 *
 	 * @throws CredentialUpstreamException When the call fails.
 	 */
-	private function call(string $connection, string $method, string $url, array $options): array {
-		$options += ['timeout' => self::TIMEOUT, 'http_errors' => false];
+	private function call(string $connection, array $request): array {
+		['method' => $method, 'url' => $url] = $request;
+		$options = $request['options'] + ['timeout' => self::TIMEOUT, 'http_errors' => false];
 		try {
 			$client = $this->clientService->newClient();
 			$response = match ($method) {

@@ -38,19 +38,22 @@ use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
 
-/**
- * @covers \OCA\OpenRegister\Service\PollLinkService
- * @uses   \OCA\OpenRegister\Db\PollLink
- * @uses   \OCA\OpenRegister\Service\LinkTarget
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Service\LinkServiceRuntime
- * @uses \OCA\OpenRegister\Service\PollIdentity
- */
+#[CoversClass(\OCA\OpenRegister\Service\PollLinkService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\PollRecordWriter::class)]
+#[CoversClass(\OCA\OpenRegister\Service\PollRowReader::class)]
+#[UsesClass(\OCA\OpenRegister\Db\PollLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PollIdentity::class)]
 class PollLinkServiceReadGoldenTest extends TestCase {
 
 	/**
@@ -92,9 +95,7 @@ class PollLinkServiceReadGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider scenarios
-	 */
+	#[DataProvider('scenarios')]
 	public function testReadPathsGolden(string $kind, int|string|null $arg): void {
 		$service = $this->service();
 		try {

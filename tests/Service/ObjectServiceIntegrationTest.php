@@ -26,6 +26,7 @@ use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions;
@@ -41,9 +42,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
  * Tests object CRUD operations, context management, search functionality,
  * bulk operations, validation, and rendering using the real Nextcloud DI
  * container and database.
- *
- * @group DB
  */
+#[Group('DB')]
 class ObjectServiceIntegrationTest extends TestCase {
 	/**
 	 * The object service instance
@@ -1400,8 +1400,7 @@ class ObjectServiceIntegrationTest extends TestCase {
 		$this->createTestObject(['name' => 'Schema Delete Test']);
 
 		$result = $this->service->deleteObjectsOfTable(
-			new RegisterSchemaRef(register: $this->testRegister->getId(), schema: $this->testSchema->getId()),
-			false
+			new RegisterSchemaRef(register: $this->testRegister->getId(), schema: $this->testSchema->getId())
 		);
 
 		$this->assertIsArray($result);
@@ -1475,34 +1474,6 @@ class ObjectServiceIntegrationTest extends TestCase {
 		);
 
 		$this->assertIsArray($result);
-	}
-
-	// =========================================================================
-	// Disabled feature tests (verify they throw as expected)
-	// =========================================================================
-
-	/**
-	 * Test vectorizeBatchObjects throws disabled exception
-	 *
-	 * @return void
-	 */
-	public function testVectorizeBatchObjectsThrowsDisabled(): void {
-		$this->expectException(\Exception::class);
-		$this->expectExceptionMessage('Vectorization temporarily disabled');
-
-		$this->service->vectorizeBatchObjects();
-	}
-
-	/**
-	 * Test getVectorizationStatistics throws disabled exception
-	 *
-	 * @return void
-	 */
-	public function testGetVectorizationStatisticsThrowsDisabled(): void {
-		$this->expectException(\Exception::class);
-		$this->expectExceptionMessage('Vectorization temporarily disabled');
-
-		$this->service->getVectorizationStatistics();
 	}
 
 	// =========================================================================

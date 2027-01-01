@@ -23,11 +23,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 use OCA\OpenRegister\Service\File\OcrWordLocator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\OcrWordLocator
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\OcrWordLocator::class)]
 final class OcrWordLocatorTest extends TestCase {
 
 	private static function word(string $text, ?int $page, float $x, float $y = 0.5): array {
@@ -74,4 +73,12 @@ final class OcrWordLocatorTest extends TestCase {
 		$this->assertCount(1, $found);
 		$this->assertEqualsWithDelta(0.3, $found[0]['box']['w'], 1e-9);
 	}//end testAPunctuationOnlyWordInsideAValueIsSpanned()
+	public function testAMatchStartsAtTheFirstRealWordNotAtLeadingPunctuation(): void {
+		$words = [self::word('—', 1, 0.1), self::word('Jan', 1, 0.3), self::word('Jansen,', 1, 0.5)];
+
+		$found = (new OcrWordLocator())->locate('Jan Jansen', $words);
+
+		$this->assertCount(1, $found);
+		$this->assertEqualsWithDelta(0.3, $found[0]['box']['x'], 1e-9, 'the box starts at "Jan", not at the dash before it');
+	}//end testAMatchStartsAtTheFirstRealWordNotAtLeadingPunctuation()
 }//end class

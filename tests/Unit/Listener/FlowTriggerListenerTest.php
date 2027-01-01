@@ -7,10 +7,9 @@
 
 declare(strict_types=1);
 
-namespace Unit\Listener;
+namespace OCA\OpenRegister\Tests\Unit\Listener;
 
-use OCA\OpenRegister\Db\SchemaCatalog;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
 use OCA\OpenRegister\Db\CaseItem;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\CaseItemTransitionedEvent;
@@ -33,34 +32,36 @@ use OCA\OpenRegister\Service\Lifecycle\TransitionMove;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\Event;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
- * @covers \OCA\OpenRegister\Listener\FlowTriggerListener
- * @covers \OCA\OpenRegister\Service\Flow\FlowTriggerSlugs
  *
  * Every collaborator the tests execute is named in the uses-list because
  * `beStrictAboutCoverageMetadata` is on: an unlisted executed class marks the
  * test risky and PHPUnit then discards its coverage wholesale.
- *
- * @uses \OCA\OpenRegister\Db\CaseItem
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Event\CaseItemTransitionedEvent
- * @uses \OCA\OpenRegister\Event\ObjectCreatedEvent
- * @uses \OCA\OpenRegister\Event\ObjectDeletedEvent
- * @uses \OCA\OpenRegister\Event\ObjectLockedEvent
- * @uses \OCA\OpenRegister\Event\ObjectUnlockedEvent
- * @uses \OCA\OpenRegister\Event\ObjectRevertedEvent
- * @uses \OCA\OpenRegister\Event\ObjectTransitionedEvent
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionActor
- * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionMove
  */
+#[CoversClass(\OCA\OpenRegister\Listener\FlowTriggerListener::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTriggerSlugs::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItem::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\CaseItemTransitionedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectDeletedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectLockedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUnlockedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectRevertedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectTransitionedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterScopedSchemaResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionActor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionMove::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\RegisterNotFoundException::class)]
 class FlowTriggerListenerTest extends TestCase {
 	private FlowTriggerService $triggers;
 
@@ -111,7 +112,7 @@ class FlowTriggerListenerTest extends TestCase {
 			}
 		);
 
-		return new FlowTriggerSlugs(new SchemaCatalog($registers, $schemas, $this->createMock(MagicMapperInterface::class)), new NullLogger());
+		return new FlowTriggerSlugs(new RegisterScopedSchemaResolver($registers, $schemas), new NullLogger());
 	}
 
 	private function object(): ObjectEntity {
@@ -216,6 +217,22 @@ class FlowTriggerListenerTest extends TestCase {
 			->willReturn(1);
 
 		$this->listener->handle(new ObjectDeletedEvent($object));
+	}
+
+	/**
+	 * A soft delete (the row only marked deleted) fires `object.deleted` like a permanent one,
+	 * so a flow triggered on deletion runs for an ordinary API delete.
+	 *
+	 * @spec openspec/specs/object-events/spec.md#scenario-a-normal-delete-runs-the-delete-listeners
+	 */
+	public function testASoftDeleteFiresTheDeletedTrigger(): void {
+		$object = $this->object();
+
+		$this->triggers->expects($this->once())->method('fire')
+			->with('object.deleted', $this->anything(), null, ['payload' => $object->jsonSerialize()])
+			->willReturn(1);
+
+		$this->listener->handle((new ObjectDeletedEvent($object))->asSoft());
 	}
 
 	/**

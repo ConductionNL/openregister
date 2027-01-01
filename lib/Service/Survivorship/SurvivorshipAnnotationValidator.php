@@ -33,7 +33,7 @@ namespace OCA\OpenRegister\Service\Survivorship;
 /**
  * Shape validator for the `x-openregister-survivorship` annotation.
  *
- * @spec openspec/changes/mdm-survivorship-engine/tasks.md#3.2
+ * @spec openspec/specs/mdm-survivorship/spec.md
  */
 class SurvivorshipAnnotationValidator implements SurvivorshipAnnotationValidatorInterface {
 	/**
@@ -74,8 +74,9 @@ class SurvivorshipAnnotationValidator implements SurvivorshipAnnotationValidator
 	 *
 	 * @return array<int, array{code: string, message: string}> Errors; empty when valid or absent.
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#3.2
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
+	#[\Override]
 	public function validate(array $schema): array {
 		$annotation = ($schema['x-openregister-survivorship'] ?? null);
 		$shapeErrors = (new MdmAnnotationChecks(annotation: 'survivorship'))->shapeErrors(annotation: $annotation);
@@ -136,7 +137,7 @@ class SurvivorshipAnnotationValidator implements SurvivorshipAnnotationValidator
 	 *
 	 * @return array<int, array{code: string, message: string}>
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#1.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private function validateSourceLink(array $annotation): array {
 		return (new MdmAnnotationChecks(annotation: 'survivorship'))->errors(sourceLink: ($annotation['sourceLink'] ?? null));
@@ -149,7 +150,7 @@ class SurvivorshipAnnotationValidator implements SurvivorshipAnnotationValidator
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#1.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private function hasReverseFkSourceLink(array $annotation): bool {
 		$sourceLink = ($annotation['sourceLink'] ?? null);
@@ -169,7 +170,7 @@ class SurvivorshipAnnotationValidator implements SurvivorshipAnnotationValidator
 	 *
 	 * @return array<int, array{code: string, message: string}>
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#3.2
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	private function validateTierOrder(array $annotation): array {
 		$tierOrder = ($annotation['tierOrder'] ?? self::DEFAULT_TIER_ORDER);

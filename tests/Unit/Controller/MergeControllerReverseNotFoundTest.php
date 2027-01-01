@@ -18,12 +18,12 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#5.1
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\MergeController;
 use OCA\OpenRegister\Controller\Support\MergeControllerServices;
@@ -35,9 +35,6 @@ use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Controller\MergeController
- */
 class MergeControllerReverseNotFoundTest extends TestCase {
 
 	/**

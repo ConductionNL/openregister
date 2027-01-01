@@ -18,7 +18,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Registry;
+namespace OCA\OpenRegister\Tests\Unit\Service\Registry;
 
 use OCA\OpenRegister\Service\Registry\RegistryIdentity;
 use OCA\OpenRegister\Service\Registry\InboundUpdate;
@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\RegistrySubscription;
 use OCA\OpenRegister\Db\RegistrySubscriptionMapper;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Registry\RegistryInboundServices;
+use OCA\OpenRegister\Service\Registry\RegistryInboundUpdateApplier;
 use OCA\OpenRegister\Service\Registry\RegistrySubscriptionNotifier;
 use OCA\OpenRegister\Service\Registry\RegistrySubscriptionService;
 use OCA\OpenRegister\Service\Registry\RegistryUpdateTargetGuard;
@@ -54,7 +55,7 @@ class RegistryInboundUpdateGoldenTest extends TestCase {
 		$applied = $this->row(uuid: 'applied');
 
 		$mapper = $this->createMock(RegistrySubscriptionMapper::class);
-		$mapper->method('findActiveByIdentity')->willReturnCallback(
+		$mapper->method('findLiveByIdentity')->willReturnCallback(
 			function (string $registry, string $identityValue) use ($refused, $failing, $applied): array {
 				self::assertSame('brp', $registry);
 				self::assertSame('999990019', $identityValue);
@@ -111,8 +112,7 @@ class RegistryInboundUpdateGoldenTest extends TestCase {
 		$service = new RegistrySubscriptionService(
 			$mapper,
 			$notifier,
-			new RegistryInboundServices(objectService: $objects, updateTargetGuard: $guard),
-			$logger,
+			new RegistryInboundUpdateApplier($mapper, $notifier, new RegistryInboundServices(objectService: $objects, updateTargetGuard: $guard), $logger),
 		);
 
 		$result = $service->applyInboundUpdate(new InboundUpdate(new RegistryIdentity('brp', '999990019'), ['address' => 'Dam 1', 'givenNames' => 'S'], 'evt-2'));

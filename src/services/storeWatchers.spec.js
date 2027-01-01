@@ -22,44 +22,140 @@ jest.mock('@nextcloud/l10n', () => ({
 	translatePlural: (app, one) => one,
 }))
 jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: {} }))
-jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('@nextcloud/vue', () => ({ __esModule: true }))
 jest.mock('vue3-apexcharts', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/AlertCircle.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/Cancel.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/ChartLine.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/CheckCircle.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/Cog.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/CogOutline.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/Delete.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/ContentCopy.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/ContentSave.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/Database.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/DatabaseOutline.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/DeleteOutline.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/DeleteSweep.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/Eye.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/FilterOffOutline.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/FilterOutline.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/MagnifyPlus.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/Monitor.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/Pencil.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/Plus.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/TrashCanOutline.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/TrendingUp.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/Tune.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/Webhook.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/AccountMultiple.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/ContentSaveOutline.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/Shield.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/AccountCircle.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/AccountMinus.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/AccountPlus.vue', () => ({ __esModule: true, default: {} }))
+jest.mock('vue-material-design-icons/AlertCircle.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/Cancel.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/ChartLine.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/CheckCircle.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/Cog.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/CogOutline.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/Delete.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/ContentCopy.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/ContentSave.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/Database.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/DatabaseOutline.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/DeleteOutline.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/DeleteSweep.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/Eye.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/FilterOffOutline.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/FilterOutline.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/MagnifyPlus.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/Monitor.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/Pencil.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/Plus.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/TrashCanOutline.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/TrendingUp.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/Tune.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/Webhook.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/AccountMultiple.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/ContentSaveOutline.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/Shield.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/AccountCircle.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/AccountMinus.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/AccountPlus.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
 jest.mock('../store/store.js', () => {
 	const { reactive: shared } = require('vue')
 	const lenient = (fields) => shared(fields)
 	return {
-		auditTrailStore: lenient({ auditTrailList: [], auditTrailPagination: { total: 3 } }),
+		auditTrailStore: lenient({
+			auditTrailList: [],
+			auditTrailPagination: { total: 3 },
+		}),
 		navigationStore: lenient({ dialog: null, modal: null, sidebarState: {} }),
 		objectStore: lenient({ objectItem: null }),
 		organisationStore: lenient({ organisationItem: null }),
@@ -91,7 +187,10 @@ function watched(component, names, mounted) {
 		{ ...component, methods, mounted, render: () => null },
 		{
 			global: {
-				mocks: { $route: { path: '/', query: {} }, $router: { replace: jest.fn() } },
+				mocks: {
+					$route: { path: '/', query: {} },
+					$router: { replace: jest.fn() },
+				},
 				config: { warnHandler: () => {} },
 			},
 		},
@@ -159,8 +258,18 @@ describe('watchers on a store', () => {
 		stores.auditTrailStore.auditTrailList = [{ id: 1 }]
 		stores.schemaStore.schemaItem = { id: 2 }
 		await flushPromises()
-		expect(log.sort()).toEqual([
+		// The list's first answer: mount() already read the statistics.
+		expect([...log].sort()).toEqual([
 			'applyFilters',
+			'loadActionDistribution',
+			'loadTopObjects',
+			'updateFilteredCount',
+		])
+
+		log.length = 0
+		stores.auditTrailStore.auditTrailList = [{ id: 1 }, { id: 2 }]
+		await flushPromises()
+		expect([...log].sort()).toEqual([
 			'loadActionDistribution',
 			'loadStatistics',
 			'loadTopObjects',

@@ -95,6 +95,10 @@ use OCP\AppFramework\Db\Entity;
  * @method void setOnBehalfOf(?string $onBehalfOf)
  * @method string|null getMandate()
  * @method void setMandate(?string $mandate)
+ * @method string|null getRequiredMandate()
+ * @method void setRequiredMandate(?string $requiredMandate)
+ * @method array|null getMandateEvidence()
+ * @method void setMandateEvidence(?array $mandateEvidence)
  * @method string|null getRequester()
  * @method void setRequester(?string $requester)
  * @method array|null getWatchers()
@@ -187,9 +191,8 @@ class Task extends Entity implements JsonSerializable, TaskInterface {
 
 	/**
 	 * The six CMMN plan-item states (ADR-098 D4). Nothing else is persistable.
+	 * The first, `STATE_AVAILABLE`, is declared on TaskInterface and inherited.
 	 */
-	public const STATE_AVAILABLE = 'available';
-
 	public const STATE_ENABLED = 'enabled';
 
 	public const STATE_ACTIVE = 'active';
@@ -473,6 +476,22 @@ class Task extends Entity implements JsonSerializable, TaskInterface {
 	protected ?string $mandate = null;
 
 	/**
+	 * The verb a delegate must hold on the task's subject to receive it
+	 * (tasks-delegation-and-substitution). Null means the subject's read verb.
+	 *
+	 * @var string|null
+	 */
+	protected ?string $requiredMandate = null;
+
+	/**
+	 * The authority a delegation was granted on: `{verb, source, rule, until}`,
+	 * recorded by TaskMandateGuard when the delegate was let through.
+	 *
+	 * @var array|null
+	 */
+	protected ?array $mandateEvidence = null;
+
+	/**
 	 * Who asked for this work. Distinct from the performer.
 	 *
 	 * @var string|null
@@ -739,10 +758,10 @@ class Task extends Entity implements JsonSerializable, TaskInterface {
 
 	/**
 	 * Constructor: declare field types so the mapper hydrates them correctly.
-	 * @spec openspec/changes/a-task-may-wait-on-another-task/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
 	 */
 	public function __construct() {
-		foreach (TaskFieldTypes::TYPES as $fieldName => $type) {
+		foreach (TaskFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()
@@ -758,6 +777,7 @@ class Task extends Entity implements JsonSerializable, TaskInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-one-lifecycle-with-every-legacy-value-mapped-onto-it
 	 */
+	#[\Override]
 	public function isInTerminalState(): bool {
 		return in_array($this->state, self::TERMINAL_STATES, true);
 	}//end isInTerminalState()
@@ -774,8 +794,9 @@ class Task extends Entity implements JsonSerializable, TaskInterface {
 	 * @return array<string, mixed> The task as plain data.
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-is-a-first-class-record-not-a-flow-artefact
-	 * @spec openspec/changes/a-task-may-wait-on-another-task/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$typed = new TypedFieldsJson();
 		$json = $typed->serialise(fieldTypes: $this->getFieldTypes(), values: get_object_vars($this));

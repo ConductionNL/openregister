@@ -62,6 +62,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\AppHost\Controller;
 
+use OCA\OpenRegister\AppHost\Exception\FeatureToggleRefusedException;
 use OCA\OpenRegister\AppHost\Service\GenericSettingsService;
 use OCA\OpenRegister\AppHost\Settings\GenericAdminSettings;
 use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
@@ -78,7 +79,7 @@ use Throwable;
  *
  * @psalm-suppress UnusedClass Subclassed by leaf apps (adoption waves per ADR-066).
  *
- * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md — Requirement: Generic settings surface
+ * @spec openspec/specs/apphost-settings-plane/spec.md — Requirement: Generic settings surface
  */
 abstract class GenericSettingsControllerBase extends Controller {
 	use HandlesExceptionsTrait;
@@ -108,7 +109,7 @@ abstract class GenericSettingsControllerBase extends Controller {
 	 *
 	 * @return JSONResponse The current settings map.
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 *   — Requirement: Generic settings surface (Scenario: Canonical settings round-trip)
 	 */
 	#[NoAdminRequired]
@@ -124,7 +125,7 @@ abstract class GenericSettingsControllerBase extends Controller {
 			unset($settings['register']);
 		}
 
-		return new JSONResponse($settings);
+		return new JSONResponse(array_merge($settings, $this->settingsService->featureSettings()));
 	}//end index()
 
 	/**
@@ -132,18 +133,26 @@ abstract class GenericSettingsControllerBase extends Controller {
 	 *
 	 * @return JSONResponse The refreshed settings map (flat ADR-050 payload).
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 *   — Requirement: Generic settings surface (Scenario: Canonical settings round-trip)
 	 */
 	#[AuthorizedAdminSetting(settings: GenericAdminSettings::class)]
 	public function update(): JSONResponse {
+		$params = $this->request->getParams();
 		try {
-			$settings = $this->settingsService->updateSettings($this->request->getParams());
+			// The toggles first: an undeclared key refuses the whole request, settings included.
+			if (is_array($params['features'] ?? null) === true) {
+				$this->settingsService->updateFeatures($params['features']);
+			}
+
+			$settings = $this->settingsService->updateSettings($params);
+		} catch (FeatureToggleRefusedException $e) {
+			return new JSONResponse(data: ['message' => $e->getMessage(), 'error' => 'feature-toggle-refused'], statusCode: 422);
 		} catch (Throwable $e) {
 			return $this->handleApiException(e: $e, context: 'Failed to update settings');
 		}
 
-		return new JSONResponse($settings);
+		return new JSONResponse(array_merge($settings, $this->settingsService->featureSettings()));
 	}//end update()
 
 	/**
@@ -159,7 +168,7 @@ abstract class GenericSettingsControllerBase extends Controller {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The `force` flag is the API-level
 	 * disposition mandated by the spec ("import register config with a boolean force parameter").
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 *   — Requirement: Generic settings surface (Scenario: Foundation missing is explicit)
 	 */
 	#[AuthorizedAdminSetting(settings: GenericAdminSettings::class)]
@@ -182,7 +191,7 @@ abstract class GenericSettingsControllerBase extends Controller {
 	 *
 	 * @return JSONResponse The refreshed settings map.
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md — Requirement: Generic settings surface
+	 * @spec openspec/specs/apphost-settings-plane/spec.md — Requirement: Generic settings surface
 	 */
 	#[AuthorizedAdminSetting(settings: GenericAdminSettings::class)]
 	public function create(): JSONResponse {

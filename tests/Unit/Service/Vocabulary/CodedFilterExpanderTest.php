@@ -25,7 +25,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Vocabulary;
+namespace OCA\OpenRegister\Tests\Unit\Service\Vocabulary;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -66,7 +66,6 @@ class CodedFilterExpanderTest extends TestCase {
 			scheme: new \OCA\OpenRegister\Service\Vocabulary\ConceptSchemeAccess(concepts: $concepts, hierarchy: new ConceptHierarchy(lifecycle: $lifecycle), lifecycle: $lifecycle),
 			tables: new \OCA\OpenRegister\Service\Vocabulary\CodedSchemaTables(
 				schemas: $this->schemas,
-				declarations: new \OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclarationFactory(),
 				objects: $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)
 			)
 		);

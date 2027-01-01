@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
+use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectLock;
 use OCA\OpenRegister\Kernel\Contracts\Value\LockRunStep;
 use OCA\OpenRegister\Kernel\Contracts\Value\LockRequest;
 use OCA\OpenRegister\Db\AuditTrailMapper;
@@ -41,19 +43,23 @@ use OCA\OpenRegister\Service\Object\LockStores;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\LockHandler
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Exception\NotAuthorizedException
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\LockRequest
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\LockRunStep
- * @uses \OCA\OpenRegister\Service\Object\LockAuthorization
- * @uses \OCA\OpenRegister\Service\Object\LockStores
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\LockHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\LockRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\LockRunStep::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\LockAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\LockStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChange::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails::class)]
 final class LockHandlerUpdatePermissionTest extends TestCase {
 
 	private const OBJ = 'obj-11111111-2222-3333-4444-555555555555';
@@ -93,18 +99,18 @@ final class LockHandlerUpdatePermissionTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->magic = $this->createMock(originalClassName: MagicMapper::class);
-		$this->permissions = $this->createMock(originalClassName: PermissionHandler::class);
-		$this->schema = $this->createMock(originalClassName: Schema::class);
+		$this->magic = $this->createMock(MagicMapper::class);
+		$this->permissions = $this->createMock(PermissionHandler::class);
+		$this->schema = new Schema();
 
 		$this->object = new ObjectEntity();
 		$this->object->setUuid(self::OBJ);
 		$this->object->setOwner('owner-uid');
 
-		$this->magic->method('findAcrossAllSources')->willReturn(
+		$this->magic->method('findAcross')->willReturn(
 			[
 				'object' => $this->object,
-				'register' => $this->createMock(originalClassName: Register::class),
+				'register' => new Register(),
 				'schema' => $this->schema,
 			]
 		);
@@ -119,15 +125,15 @@ final class LockHandlerUpdatePermissionTest extends TestCase {
 		return new LockHandler(
 			stores: new LockStores(
 				magicMapper: $this->magic,
-				auditTrailMapper: $this->createMock(originalClassName: AuditTrailMapper::class),
-				advisory: $this->createMock(originalClassName: AdvisoryLockStore::class),
+				auditTrailMapper: $this->createMock(AuditTrailMapper::class),
+				advisory: $this->createMock(AdvisoryLockStore::class),
 				runLocks: null
 			),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			authorization: new LockAuthorization(
-				userSession: $this->createMock(originalClassName: IUserSession::class),
-				groupManager: $this->createMock(originalClassName: IGroupManager::class),
-				schemaMapper: $this->createMock(originalClassName: SchemaMapper::class),
+				userSession: $this->createMock(IUserSession::class),
+				groupManager: $this->createMock(IGroupManager::class),
+				schemaMapper: $this->createMock(SchemaMapper::class),
 				permissionHandler: $this->permissions
 			)
 		);
@@ -148,9 +154,9 @@ final class LockHandlerUpdatePermissionTest extends TestCase {
 				true
 			)
 			->willThrowException(new NotAuthorizedException(message: 'No update permission'));
-		$this->magic->expects($this->never())->method('lockObjectEntity');
+		$this->magic->expects($this->never())->method('lockIn');
 
-		$this->expectException(exception: NotAuthorizedException::class);
+		$this->expectException(NotAuthorizedException::class);
 		$this->handler()->lock(
 			request: new LockRequest(identifier: self::OBJ, process: null, duration: null, runStep: new LockRunStep(runUuid: null, nodeId: null))
 		);
@@ -160,19 +166,44 @@ final class LockHandlerUpdatePermissionTest extends TestCase {
 	 * A user who may update the object takes the lock.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/lock-needs-update-permission/spec.md#scenario-a-handler-locks-a-finished-ticket
 	 */
 	public function testAWriterTakesTheLock(): void {
 		$this->permissions->expects($this->once())->method('checkPermission');
+		// No duration asked: the lock is taken without one, so it holds until unlocked.
 		$this->magic->expects($this->once())
-			->method('lockObjectEntity')
+			->method('lockIn')
+			->with(
+				$this->isInstanceOf(RegisterSchema::class),
+				$this->callback(fn (MagicObjectLock $lock): bool => $lock->entity === $this->object && $lock->duration === null)
+			)
 			->willReturn($this->object);
 
 		$result = $this->handler()->lock(
 			request: new LockRequest(identifier: self::OBJ, process: null, duration: null, runStep: new LockRunStep(runUuid: null, nodeId: null))
 		);
 
-		$this->assertSame(expected: self::OBJ, actual: $result['uuid']);
+		$this->assertSame(self::OBJ, $result['uuid']);
 	}//end testAWriterTakesTheLock()
+
+	/**
+	 * A Default Organisation row the caller reads only as shipped configuration
+	 * is not locked, even with update permission.
+	 *
+	 * @return void
+	 */
+	public function testShippedConfigurationOfAnotherOrganisationIsNotLocked(): void {
+		$this->permissions->expects($this->once())->method('checkPermission');
+		$this->magic->method('readsOnlyAsShippedConfiguration')->with($this->object)->willReturn(true);
+		$this->magic->expects($this->never())->method('lockIn');
+
+		$this->expectException(NotAuthorizedException::class);
+		$this->expectExceptionMessage('You may not lock this object.');
+		$this->handler()->lock(
+			request: new LockRequest(identifier: self::OBJ, process: null, duration: null, runStep: new LockRunStep(runUuid: null, nodeId: null))
+		);
+	}//end testShippedConfigurationOfAnotherOrganisationIsNotLocked()
 
 	/**
 	 * A flow run authorizes at its own call site, so the handler does not ask.
@@ -189,9 +220,9 @@ final class LockHandlerUpdatePermissionTest extends TestCase {
 				true
 			)
 			->willThrowException(new NotAuthorizedException(message: 'No update permission'));
-		$this->magic->expects($this->never())->method('lockObjectEntity');
+		$this->magic->expects($this->never())->method('lockIn');
 
-		$this->expectException(exception: NotAuthorizedException::class);
+		$this->expectException(NotAuthorizedException::class);
 		$this->handler()->lock(
 			request: new LockRequest(identifier: self::OBJ, process: null, duration: null, runStep: new LockRunStep(runUuid: 'run-1', nodeId: null))
 		);

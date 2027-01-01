@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Object\LockHandler;
 use OCA\OpenRegister\Service\Object\LockStores;
 use OCA\OpenRegister\Service\Object\RunLockRegistry;
+use OCA\OpenRegister\Tests\Support\AuditChangeCalls;
 use OCA\OpenRegister\Tests\Support\AuditTrailEvents;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
@@ -37,6 +38,8 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectUnlock;
+use OCA\OpenRegister\Db\RegisterSchema;
 
 /**
  * Golden order of a lock release.
@@ -82,12 +85,12 @@ final class LockHandlerReleaseOrderGoldenTest extends TestCase {
 				return new AuditTrail();
 			}
 		));
-		$audit->method('createAuditTrail')->willReturnCallback(
+		$audit->method('recordChange')->willReturnCallback(AuditChangeCalls::positional(
 			function (?ObjectEntity $old=null, ?ObjectEntity $new=null, ?string $action='update'): AuditTrail {
 				$this->events[] = 'trail:' . $action . ':' . ($old?->getUuid()) . '>' . ($new?->getUuid());
 				return new AuditTrail();
 			}
-		);
+		));
 		$advisory = $this->createMock(AdvisoryLockStore::class);
 		$advisory->method('release')->willReturnCallback(
 			function (string $identifier): bool {
@@ -137,15 +140,15 @@ final class LockHandlerReleaseOrderGoldenTest extends TestCase {
 		$holderSession->method('getUser')->willReturn($user);
 		$object->lock($holderSession, 'step', 3600, $runUuid);
 
-		$this->magic->method('findAcrossAllSources')->willReturnCallback(
+		$this->magic->method('findAcross')->willReturnCallback(
 			function (...$args) use ($object): array {
 				$this->events[] = 'find:' . json_encode(array_slice($args, 1));
 				return ['object' => $object, 'register' => $this->register, 'schema' => $this->schema];
 			}
 		);
-		$this->magic->method('unlockObjectEntity')->willReturnCallback(
-			function (ObjectEntity $entity, ?Register $register=null, ?Schema $schema=null, ?string $runUuid=null, bool $break=false): ObjectEntity {
-				$this->events[] = 'unlock-write:' . json_encode([$register === $this->register, $schema === $this->schema, $runUuid, $break]);
+		$this->magic->method('unlockIn')->willReturnCallback(
+			function (RegisterSchema $table, MagicObjectUnlock $unlock): ObjectEntity {
+				$this->events[] = 'unlock-write:' . json_encode([$table->register === $this->register, $table->schema === $this->schema, $unlock->runUuid, $unlock->break]);
 				$after = new ObjectEntity();
 				$after->setUuid(self::OBJ . '-after');
 				return $after;
@@ -221,8 +224,8 @@ final class LockHandlerReleaseOrderGoldenTest extends TestCase {
 	}
 
 	public function testAnUnknownIdentifierReleasesTheAdvisoryLock(): void {
-		$this->magic->method('findAcrossAllSources')->willThrowException(new DoesNotExistException('none'));
-		$this->magic->expects($this->never())->method('unlockObjectEntity');
+		$this->magic->method('findAcross')->willThrowException(new DoesNotExistException('none'));
+		$this->magic->expects($this->never())->method('unlockIn');
 
 		$this->assertTrue($this->handler()->unlock(
 			request: new UnlockRequest(identifier: 'pending-key', advisory: false, runUuid: null, break: false)
@@ -231,7 +234,7 @@ final class LockHandlerReleaseOrderGoldenTest extends TestCase {
 	}
 
 	public function testTheAdvisoryFlagSkipsTheLookup(): void {
-		$this->magic->expects($this->never())->method('findAcrossAllSources');
+		$this->magic->expects($this->never())->method('findAcross');
 
 		$this->assertTrue($this->handler()->unlock(
 			request: new UnlockRequest(identifier: 'pending-key', advisory: true, runUuid: null, break: false)

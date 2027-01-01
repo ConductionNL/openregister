@@ -64,9 +64,6 @@ trait ValidatesPreWriteObject {
 	 */
 	private function writtenData(ObjectEntity $object): array {
 		$data = $object->getObject();
-		if (is_array($data) === false) {
-			return [];
-		}
 
 		return $data;
 	}//end writtenData()

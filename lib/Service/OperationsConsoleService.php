@@ -49,13 +49,11 @@ namespace OCA\OpenRegister\Service;
 
 use DateInterval;
 use DateTime;
-use OCA\OpenRegister\BackgroundJob\ProcessesJobHandlesInterface;
 use OCA\OpenRegister\BackgroundJob\RecordsItsRuns;
-use OCA\OpenRegister\Db\BulkJob;
-use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Db\RuleRun;
-use OCA\OpenRegister\Db\RuleRunSummary;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FailedFlowRunsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\OperationsRunsInterface;
 use OCP\BackgroundJob\IJob;
+use OCP\BackgroundJob\IJobList;
 use Throwable;
 
 /**
@@ -96,19 +94,28 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	public const STATUS_DISPATCHED = 'dispatched';
 
 	/**
-	 * The background jobs recorded somewhere OTHER than the run log.
+	 * The dispatch statuses that record a choice, not a failure.
 	 *
-	 * `BulkJobRunner`'s runs are the bulk job rows, which predate the run log
-	 * and carry more than it does, so it is observed without implementing
-	 * {@see RecordsItsRuns}. Every other observed job is observed because its
-	 * base class writes the row, and is recognised by that interface rather
-	 * than by being named here: a hand-kept list of what a monitor watches is
-	 * exactly how a job goes missing from the monitor, and a missing job reads
-	 * the same as a job that never failed.
+	 * A recipient who opted out, a notice folded into an earlier one, a notice held for the
+	 * digest and a notice held for the recipient's quiet hours all did what was asked of
+	 * them, so none of them wants a look. Any other
+	 * status is still counted, so a reason invented later is not hidden.
+	 *
+	 * @var list<string>
+	 */
+	public const STATUSES_BY_CHOICE = ['preference-off', 'coalesced', 'queued-digest', 'queued-quiet-hours'];
+
+	/**
+	 * The jobs whose runs are kept in the flow run history rather than in the run log.
 	 *
 	 * @var array<int, string>
 	 */
-	public const OBSERVED_JOBS = [ProcessesJobHandlesInterface::BULK_JOB_RUNNER];
+	public const FLOW_RUN_JOBS = [
+		'OCA\\OpenRegister\\BackgroundJob\\FlowRunWorker',
+		'OCA\\OpenRegister\\BackgroundJob\\FlowScheduleWorker',
+		'OCA\\OpenRegister\\BackgroundJob\\FlowTimerWorker',
+		'OCA\\OpenRegister\\BackgroundJob\\FlowCalendarWorker',
+	];
 
 	/**
 	 * The job-list page the console reads.
@@ -129,30 +136,74 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	private const OWN_JOB_PREFIX = 'OCA\\OpenRegister\\';
 
 	/**
+	 * A bulk job row's `state` values the console reads, as the bulk job record stores them.
+	 *
+	 * @var string
+	 */
+	private const STATE_PREVIEWED = 'previewed';
+
+	/**
+	 * A bulk job that is running.
+	 *
+	 * @var string
+	 */
+	private const STATE_RUNNING = 'running';
+
+	/**
+	 * A bulk job that is paused.
+	 *
+	 * @var string
+	 */
+	private const STATE_PAUSED = 'paused';
+
+	/**
+	 * A bulk job that was cancelled.
+	 *
+	 * @var string
+	 */
+	private const STATE_CANCELLED = 'cancelled';
+
+	/**
+	 * A bulk job that completed.
+	 *
+	 * @var string
+	 */
+	private const STATE_COMPLETED = 'completed';
+
+	/**
+	 * A bulk job that failed.
+	 *
+	 * @var string
+	 */
+	private const STATE_FAILED = 'failed';
+
+	/**
 	 * The states from which a bulk job can be started again.
 	 *
 	 * @var list<string>
 	 */
-	private const RETRYABLE_STATES = [BulkJob::STATE_FAILED, BulkJob::STATE_CANCELLED, BulkJob::STATE_COMPLETED];
+	private const RETRYABLE_STATES = [self::STATE_FAILED, self::STATE_CANCELLED, self::STATE_COMPLETED];
 
 	/**
 	 * The states from which a bulk job can be given up on.
 	 *
 	 * @var list<string>
 	 */
-	private const CANCELLABLE_STATES = [BulkJob::STATE_RUNNING, BulkJob::STATE_PREVIEWED, BulkJob::STATE_PAUSED];
+	private const CANCELLABLE_STATES = [self::STATE_RUNNING, self::STATE_PREVIEWED, self::STATE_PAUSED];
 
 	/**
 	 * Constructor.
 	 *
-	 * @param OperationsConsoleJobs          $jobs          The bulk job records and Nextcloud's background job list
+	 * @param OperationsRunsInterface        $runs          The bulk jobs and rule-engine runs, through the Processes port
 	 * @param OperationsConsoleNotifications $notifications The notification dispatch history, queue and templates
-	 * @param OperationsConsoleRules         $rules         The rules engine's run log and per-rule summaries
+	 * @param IJobList                       $jobList       Nextcloud's background job list
+	 * @param FailedFlowRunsInterface|null    $flowRuns      The flow run history (Processes port), for counting failed flow runs
 	 */
 	public function __construct(
-		private readonly OperationsConsoleJobs $jobs,
+		private readonly OperationsRunsInterface $runs,
 		private readonly OperationsConsoleNotifications $notifications,
-		private readonly OperationsConsoleRules $rules,
+		private readonly IJobList $jobList,
+		private readonly ?FailedFlowRunsInterface $flowRuns = null,
 	) {
 	}//end __construct()
 
@@ -170,6 +221,7 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
+	#[\Override]
 	public function panes(int $windowHours = self::DEFAULT_WINDOW_HOURS): array {
 		$since = $this->windowStart(windowHours: $windowHours);
 
@@ -179,7 +231,7 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 				'since' => $since->format(DateTime::ATOM),
 			],
 			'panes' => [
-				$this->jobsPane(),
+				$this->jobsPane(since: $since),
 				$this->notificationsPane(since: $since),
 				$this->ruleRunsPane(since: $since),
 			],
@@ -187,26 +239,43 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	}//end panes()
 
 	/**
-	 * The job pane: the bulk jobs by state, and how much runs unwatched.
+	 * The job pane: the bulk jobs by state, failed flow runs, and how much runs unwatched.
+	 *
+	 * @param DateTime $since The start of the window.
 	 *
 	 * @return array<string, mixed> The pane.
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
-	private function jobsPane(): array {
-		$states = $this->jobs->bulkJobs->countByState();
+	private function jobsPane(DateTime $since): array {
+		$states = $this->runs->bulkJobCounts();
 		$inventory = $this->backgroundJobs();
 		$unobserved = count(array_filter($inventory, static fn (array $job): bool => $job['observed'] === false));
+		$failedFlowRuns = ($this->flowRuns?->failedSince(since: $since) ?? 0);
 
 		return [
 			'id' => 'jobs',
 			'total' => array_sum($states),
-			'attention' => (int)($states[BulkJob::STATE_FAILED] ?? 0),
+			'attention' => ((int)($states[self::STATE_FAILED] ?? 0) + $failedFlowRuns),
 			'counts' => $states,
+			'failedFlowRuns' => $failedFlowRuns,
 			'registered' => count($inventory),
 			'unobserved' => $unobserved,
 		];
 	}//end jobsPane()
+
+	/**
+	 * Dispatches that neither reached anybody nor were held back by choice.
+	 *
+	 * @param array<string, int> $statuses The dispatch count by status.
+	 *
+	 * @return int The count.
+	 */
+	private static function needingALook(array $statuses): int {
+		$ignored = array_flip(array: [self::STATUS_DISPATCHED, ...self::STATUSES_BY_CHOICE]);
+
+		return (int) array_sum(array: array_diff_key($statuses, $ignored));
+	}//end needingALook()
 
 	/**
 	 * The notification pane: dispatches by outcome, the queue, the gaps.
@@ -218,7 +287,7 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
 	private function notificationsPane(DateTime $since): array {
-		$statuses = $this->notifications->dispatches->countByStatus(since: $since);
+		$statuses = $this->notifications->statistics->countByStatus(since: $since);
 		$delivered = (int)($statuses[self::STATUS_DISPATCHED] ?? 0);
 		$total = array_sum($statuses);
 		$gaps = $this->notifications->templates->gaps();
@@ -226,16 +295,32 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 		return [
 			'id' => 'notifications',
 			'total' => $total,
-			// Anything the dispatcher did not send, plus every platform event
-			// that would have no words if it fired. Both are things a reader
-			// has to decide about; neither is an error in the log.
-			'attention' => (($total - $delivered) + count($gaps)),
+			// Anything the dispatcher did not send for a reason other than a choice, plus
+			// every platform event that would have no words if it fired.
+			'attention' => (self::needingALook(statuses: $statuses) + count($gaps)),
 			'counts' => $statuses,
 			'delivered' => $delivered,
 			'queued' => $this->queueDepth(),
 			'templateGaps' => count($gaps),
 		];
 	}//end notificationsPane()
+
+	/**
+	 * Where a job's runs are kept when that is not the run log.
+	 *
+	 * @param string $class The job class.
+	 *
+	 * @return string|null The place, or null for the run log.
+	 *
+	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
+	 */
+	private function recordedIn(string $class): ?string {
+		if (in_array($class, self::FLOW_RUN_JOBS, true) === true) {
+			return 'flow-runs';
+		}
+
+		return null;
+	}//end recordedIn()
 
 	/**
 	 * The rule pane: runs by verdict, and the rules holding an error.
@@ -247,8 +332,8 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
 	private function ruleRunsPane(DateTime $since): array {
-		$runs = $this->rules->ruleRuns->findRecent(since: $since, limit: self::MAX_ROWS);
-		$failing = $this->rules->ruleSummaries->findHoldingAnError(limit: self::MAX_ROWS);
+		$runs = $this->runs->ruleRuns(since: $since, limit: self::MAX_ROWS);
+		$failing = $this->runs->failingRules(limit: self::MAX_ROWS);
 
 		return [
 			'id' => 'rule-runs',
@@ -262,7 +347,7 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	/**
 	 * The runs counted by verdict; a run without a verdict is not counted.
 	 *
-	 * @param iterable<RuleRun> $runs The runs.
+	 * @param iterable<array<string, mixed>> $runs The runs, as rows.
 	 *
 	 * @return array<string, int> The count per verdict, in first-seen order.
 	 *
@@ -271,7 +356,7 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	private function countVerdicts(iterable $runs): array {
 		$verdicts = [];
 		foreach ($runs as $run) {
-			$verdict = (string)$run->getVerdict();
+			$verdict = (string)($run['verdict'] ?? '');
 			if ($verdict !== '') {
 				$verdicts[$verdict] = ((int)($verdicts[$verdict] ?? 0) + 1);
 			}
@@ -290,15 +375,14 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
+	#[\Override]
 	public function jobs(?string $state = null, int $limit = 50): array {
-		$jobs = $this->jobs->bulkJobs->findJobs(
-			query: new ListQuery(limit: max(1, min($limit, self::MAX_ROWS)), offset: 0, filters: ['state' => $state])
-		);
+		$jobs = $this->runs->bulkJobs(state: $state, limit: max(1, min($limit, self::MAX_ROWS)));
 
 		$inventory = $this->backgroundJobs();
 
 		return [
-			'results' => array_map(fn (BulkJob $job): array => $this->describeBulkJob(job: $job), $jobs),
+			'results' => array_map(fn (array $job): array => $this->describeBulkJob(job: $job), $jobs),
 			'registered' => $inventory,
 			'unobserved' => array_values(
 				array_filter($inventory, static fn (array $job): bool => $job['observed'] === false)
@@ -316,19 +400,20 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
+	#[\Override]
 	public function ruleRuns(int $windowHours = self::DEFAULT_WINDOW_HOURS, int $limit = 50): array {
-		$runs = $this->rules->ruleRuns->findRecent(
+		$runs = $this->runs->ruleRuns(
 			since: $this->windowStart(windowHours: $windowHours),
 			limit: max(1, min($limit, self::MAX_ROWS))
 		);
 
 		$failing = [];
-		foreach ($this->rules->ruleSummaries->findHoldingAnError(limit: self::MAX_ROWS) as $summary) {
+		foreach ($this->runs->failingRules(limit: self::MAX_ROWS) as $summary) {
 			$failing[] = $this->describeFailingRule(summary: $summary);
 		}
 
 		return [
-			'results' => array_map(static fn (RuleRun $run): array => $run->jsonSerialize(), $runs),
+			'results' => $runs,
 			'holdingAnError' => $failing,
 		];
 	}//end ruleRuns()
@@ -336,20 +421,22 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	/**
 	 * One rule holding an error, as the rule-run listing shows it.
 	 *
-	 * @param RuleRunSummary $summary The rule's run summary.
+	 * The summary row names the schema `schema`; this listing has always called it `schemaSlug`.
+	 *
+	 * @param array<string, mixed> $summary The rule's run summary, as a row.
 	 *
 	 * @return array<string, mixed> The row.
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
-	private function describeFailingRule(RuleRunSummary $summary): array {
+	private function describeFailingRule(array $summary): array {
 		return [
-			'ruleId' => $summary->getRuleId(),
-			'schemaSlug' => $summary->getSchemaSlug(),
-			'lastVerdict' => $summary->getLastVerdict(),
-			'lastError' => $summary->getLastError(),
-			'lastErrorAt' => $summary->getLastErrorAt()?->format(DateTime::ATOM),
-			'lastRun' => $summary->getLastRun()?->format(DateTime::ATOM),
+			'ruleId' => ($summary['ruleId'] ?? null),
+			'schemaSlug' => ($summary['schema'] ?? null),
+			'lastVerdict' => ($summary['lastVerdict'] ?? null),
+			'lastError' => ($summary['lastError'] ?? null),
+			'lastErrorAt' => ($summary['lastErrorAt'] ?? null),
+			'lastRun' => ($summary['lastRun'] ?? null),
 		];
 	}//end describeFailingRule()
 
@@ -360,21 +447,21 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	 * verb from a state it happens to recognise. The service refuses the same
 	 * transitions; these flags decide what is offered, never what is allowed.
 	 *
-	 * @param BulkJob $job The job.
+	 * @param array<string, mixed> $job The job, as a row.
 	 *
 	 * @return array<string, mixed> The job and its verbs.
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-a-run-is-started-again-from-the-console-once-req-aoc-002
 	 */
-	private function describeBulkJob(BulkJob $job): array {
-		$state = (string)$job->getState();
+	private function describeBulkJob(array $job): array {
+		$state = (string)($job['state'] ?? '');
 
 		return array_merge(
-			$job->jsonSerialize(),
+			$job,
 			[
 				'actions' => [
-					'pause' => ($state === BulkJob::STATE_RUNNING),
-					'resume' => ($state === BulkJob::STATE_PAUSED),
+					'pause' => ($state === self::STATE_RUNNING),
+					'resume' => ($state === self::STATE_PAUSED),
 					'retry' => in_array($state, self::RETRYABLE_STATES, true),
 					'cancel' => in_array($state, self::CANCELLABLE_STATES, true),
 				],
@@ -422,12 +509,26 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
 	private function inventoryRow(?array $row, IJob $job): array {
-		$class = $job::class;
 		if ($row !== null) {
 			$row['queued'] = ((int)$row['queued'] + 1);
 			$row['lastRun'] = max((int)$row['lastRun'], $job->getLastRun());
 			return $row;
 		}
+
+		return $this->firstInventoryRow(job: $job);
+	}//end inventoryRow()
+
+	/**
+	 * The inventory row of the first queued job of a class.
+	 *
+	 * @param IJob $job The queued job.
+	 *
+	 * @return array<string, mixed> The row.
+	 *
+	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
+	 */
+	private function firstInventoryRow(IJob $job): array {
+		$class = $job::class;
 
 		return [
 			'class' => $class,
@@ -435,8 +536,9 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 			'queued' => 1,
 			'lastRun' => $job->getLastRun(),
 			'observed' => $this->isObserved(class: $class),
+			'recordedIn' => $this->recordedIn(class: $class),
 		];
-	}//end inventoryRow()
+	}//end firstInventoryRow()
 
 	/**
 	 * Does this job leave a run row behind.
@@ -453,7 +555,12 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
 	private function isObserved(string $class): bool {
-		if (in_array($class, self::OBSERVED_JOBS, true) === true) {
+		// The jobs recorded somewhere OTHER than the run log come from the Processes port:
+		// the bulk job runner's runs are the bulk job rows, which predate the run log and carry
+		// more than it does, so it is observed without implementing RecordsItsRuns. Every other
+		// observed job is recognised by that interface rather than by being named here: a
+		// hand-kept list of what a monitor watches is exactly how a job goes missing from it.
+		if (in_array($class, $this->runs->observedJobs(), true) === true || in_array($class, self::FLOW_RUN_JOBS, true) === true) {
 			return true;
 		}
 
@@ -472,7 +579,7 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	 */
 	private function jobListPage(): iterable {
 		try {
-			return $this->jobs->jobList->getJobsIterator(null, self::JOB_INVENTORY_LIMIT, 0);
+			return $this->jobList->getJobsIterator(null, self::JOB_INVENTORY_LIMIT, 0);
 		} catch (Throwable $exception) {
 			return [];
 		}
@@ -484,7 +591,7 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	 * @return int The queue depth.
 	 */
 	private function queueDepth(): int {
-		return count($this->notifications->queue->findAll());
+		return $this->notifications->statistics->queuedCount();
 	}//end queueDepth()
 
 	/**

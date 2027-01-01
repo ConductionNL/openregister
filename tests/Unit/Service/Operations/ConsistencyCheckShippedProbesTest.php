@@ -25,7 +25,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Operations;
+namespace OCA\OpenRegister\Tests\Unit\Service\Operations;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -36,6 +36,7 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
+use OCP\IAppConfig;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -130,8 +131,9 @@ final class ConsistencyCheckShippedProbesTest extends TestCase {
 		$this->assertNull($finding['unavailable']);
 		$this->assertSame(
 			[
-				['select id,uuid,source_uuid,target_uuid', 'from openregister_object_relations', 'where isNotNull(target_uuid)', 'andWhere notIn(target_uuid,(SELECT * FROM openregister_objects))'],
+				['select id,uuid,source_uuid,target_uuid', 'from openregister_object_relations', 'where isNotNull(target_uuid)', 'andWhere notIn(target_uuid,(SELECT * FROM openregister_objects))', 'andWhere notIn(target_uuid,(SELECT * FROM openregister_object_index))'],
 				['select uuid', 'from openregister_objects'],
+				['select uuid', 'from openregister_object_index'],
 			],
 			$this->calls
 		);
@@ -143,9 +145,37 @@ final class ConsistencyCheckShippedProbesTest extends TestCase {
 
 		$this->assertSame(0, $finding['count']);
 		$this->assertSame(
-			['select id,object_uuid,user_id', 'from openregister_watchers', 'where isNotNull(object_uuid)', 'andWhere notIn(object_uuid,(SELECT * FROM openregister_objects))'],
+			['select id,object_uuid,user_id', 'from openregister_watchers', 'where isNotNull(object_uuid)', 'andWhere notIn(object_uuid,(SELECT * FROM openregister_objects))', 'andWhere notIn(object_uuid,(SELECT * FROM openregister_object_index))'],
 			$this->calls[0]
 		);
+	}
+
+	public function testTheOrphanProbesLookInTheObjectIndexOfTheMagicTables(): void {
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->with('openregister', 'object_index_complete', '0')->willReturn('1');
+
+		foreach (['orphan-relations', 'orphan-follows'] as $slug) {
+			$this->calls = [];
+			$finding = (new ConsistencyCheckService($this->db, null, null, null, $config))->checkOne($slug);
+
+			$this->assertNull($finding['unavailable']);
+			$this->assertContains('from openregister_object_index', array_merge(...$this->calls), $slug.' reads the object index');
+		}
+	}
+
+	public function testTheOrphanProbesDoNotRunWhileTheObjectIndexIsIncomplete(): void {
+		$this->tables = ['openregister_object_relations' => [['id' => 1, 'uuid' => 'r1', 'source_uuid' => 'a', 'target_uuid' => 'live']]];
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturn('0');
+
+		foreach (['orphan-relations', 'orphan-follows'] as $slug) {
+			$this->calls = [];
+			$finding = (new ConsistencyCheckService($this->db, null, null, null, $config))->checkOne($slug);
+
+			$this->assertSame(0, $finding['count'], $slug.' reports nothing it cannot be sure of');
+			$this->assertStringContainsString('object index is not complete', (string)$finding['unavailable']);
+			$this->assertSame([], $this->calls, $slug.' builds no query');
+		}
 	}
 
 	public function testTheStaleRunsProbeLooksForRunsStillRunningAfterADay(): void {
@@ -193,11 +223,11 @@ final class ConsistencyCheckShippedProbesTest extends TestCase {
 		$service = new ConsistencyCheckService($this->db);
 
 		$this->assertSame(
-			['slug' => 'runs-never-closed', 'table' => 'openregister_job_runs', 'action' => 'Mark the runs failed, naming the worker that did not come back.'],
+			['slug' => 'runs-never-closed', 'table' => 'openregister_job_runs', 'action' => 'Mark the runs failed, naming the worker that did not come back.', 'kind' => 'delete', 'column' => 'id'],
 			$service->repairPlan('runs-never-closed')
 		);
 		$this->assertSame(
-			['slug' => 'orphan-relations', 'table' => 'openregister_object_relations', 'action' => 'Delete the relation rows.'],
+			['slug' => 'orphan-relations', 'table' => 'openregister_object_relations', 'action' => 'Delete the relation rows.', 'kind' => 'delete', 'column' => 'id'],
 			$service->repairPlan('orphan-relations')
 		);
 	}

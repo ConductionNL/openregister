@@ -20,7 +20,7 @@ declare(strict_types=1);
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/scoped-object-delete-api/tasks.md#5
+ * @spec openspec/specs/object-lifecycle/spec.md#requirement-the-delete-pipeline-must-honour-registerschema-scope-when-both-are-supplied
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\Object\DeleteObject;
 use OCA\OpenRegister\Service\Object\DeletionRequest;
@@ -51,7 +52,7 @@ use ReflectionClass;
 /**
  * Tests the scoped delete path on DeleteObject::deleteObject().
  *
- * The legacy unscoped path (cross-table scan via `findAcrossAllSources`) is
+ * The legacy unscoped path (cross-table scan via `findAcross`) is
  * exercised by DeleteObjectTest. This file exercises ONLY the scoped path —
  * the bug that motivated #1638.
  *
@@ -133,12 +134,18 @@ class DeleteObjectScopedTest extends TestCase {
 		$this->integrityService = $this->createMock(ReferentialIntegrityService::class);
 
 		$this->handler = new DeleteObject(
-			$this->objectMapper,
-			$this->cacheHandler,
-			new \OCA\OpenRegister\Service\Object\AuditRecording($this->auditTrailMapper, $this->logger),
-			$this->settingsService,
-			new \OCA\OpenRegister\Service\Object\DeletionIntegrity($this->integrityService, $this->createMock(IDBConnection::class)),
-			new \OCA\OpenRegister\Service\Object\DeletionAttribution($this->userSession, $this->createMock(OrganisationMapper::class), $this->logger)
+			store: new \OCA\OpenRegister\Service\Object\DeletionStore(
+				objectEntityMapper: $this->objectMapper,
+				cacheHandler: $this->cacheHandler
+			),
+			recording: new \OCA\OpenRegister\Service\Object\DeletionRecording(
+				audit: new \OCA\OpenRegister\Service\Object\AuditRecording($this->auditTrailMapper, $this->logger),
+				settingsService: $this->settingsService,
+				attribution: new \OCA\OpenRegister\Service\Object\DeletionAttribution($this->userSession, $this->createMock(OrganisationMapper::class), $this->logger)
+			),
+			checks: new \OCA\OpenRegister\Service\Object\DeletionChecks(
+				integrity: new \OCA\OpenRegister\Service\Object\DeletionIntegrity($this->integrityService, $this->createMock(IDBConnection::class))
+			)
 		);
 
 	}//end setUp()
@@ -238,10 +245,10 @@ class DeleteObjectScopedTest extends TestCase {
 			)
 			->willThrowException(new DoesNotExistException('not in scope'));
 
-		// findAcrossAllSources MUST NOT be called when scoped=true.
+		// findAcross MUST NOT be called when scoped=true.
 		$this->objectMapper
 			->expects($this->never())
-			->method('findAcrossAllSources');
+			->method('findAcross');
 
 		// No mutating call must happen.
 		$this->objectMapper
@@ -249,7 +256,7 @@ class DeleteObjectScopedTest extends TestCase {
 			->method('update');
 		$this->objectMapper
 			->expects($this->never())
-			->method('deleteObjectEntity');
+			->method('deleteObjectIn');
 
 		$this->expectException(DoesNotExistException::class);
 
@@ -293,7 +300,7 @@ class DeleteObjectScopedTest extends TestCase {
 		// path proceeds. The PUBLIC scoped contract is enforced by the
 		// outer ::find() call above (#1638).
 		$this->objectMapper
-			->method('findAcrossAllSources')
+			->method('findAcross')
 			->willReturn(
 				[
 					'object' => $entity,
@@ -324,6 +331,62 @@ class DeleteObjectScopedTest extends TestCase {
 		$this->assertTrue($result);
 
 	}//end testScopedDeleteSucceedsWhenInScope()
+
+	/**
+	 * A caller that already resolved the entity is not looked up again.
+	 *
+	 * @return void
+	 */
+	public function testAPreResolvedEntityIsUsedWithoutALookup(): void {
+		$register = $this->makeRegister(1);
+		$schema = $this->makeSchema(10);
+		$entity = $this->makeEntity('abc-123', '1', '10');
+
+		$this->objectMapper->expects($this->never())->method('find');
+		$this->objectMapper->method('findAcross')->willReturn(['object' => $entity, 'register' => $register, 'schema' => $schema]);
+		$this->integrityService->method('hasIncomingOnDeleteReferences')->willReturn(false);
+		$this->objectMapper->expects($this->once())->method('update')->willReturn($entity);
+		$this->userSession->method('getUser')->willReturn(null);
+		$this->settingsService->method('getRetentionSettingsOnly')->willReturn(['auditTrailsEnabled' => false]);
+
+		$result = $this->handler->deleteObject(
+			new DeletionRequest(register: $register, schema: $schema, uuid: 'abc-123', options: new DeletionOptions(scoped: true, preResolved: $entity)),
+			_rbac: true,
+			_multitenancy: true
+		);
+
+		$this->assertTrue($result);
+	}//end testAPreResolvedEntityIsUsedWithoutALookup()
+
+	/**
+	 * A guard's refusal during the write reaches the caller unchanged.
+	 *
+	 * @return void
+	 */
+	public function testAGuardRefusalDuringTheWriteIsPassedOn(): void {
+		$register = $this->makeRegister(1);
+		$schema = $this->makeSchema(10);
+		$entity = $this->makeEntity('abc-123', '1', '10');
+		$refusal = new HookStoppedException('Closed cases cannot be deleted');
+
+		$this->objectMapper->method('findAcross')->willReturn(['object' => $entity, 'register' => $register, 'schema' => $schema]);
+		$this->integrityService->method('hasIncomingOnDeleteReferences')->willReturn(false);
+		$this->objectMapper->method('update')->willThrowException($refusal);
+		$this->userSession->method('getUser')->willReturn(null);
+		$this->settingsService->method('getRetentionSettingsOnly')->willReturn(['auditTrailsEnabled' => false]);
+		$this->logger->expects($this->never())->method('warning');
+
+		try {
+			$this->handler->deleteObject(
+				new DeletionRequest(register: $register, schema: $schema, uuid: 'abc-123', options: new DeletionOptions(scoped: true, preResolved: $entity)),
+				_rbac: true,
+				_multitenancy: true
+			);
+			$this->fail('The refusal was swallowed.');
+		} catch (HookStoppedException $e) {
+			$this->assertSame($refusal, $e);
+		}
+	}//end testAGuardRefusalDuringTheWriteIsPassedOn()
 
 	/**
 	 * Cross-magic-table UUID collision: only the matching-scope row is touched.
@@ -360,12 +423,12 @@ class DeleteObjectScopedTest extends TestCase {
 			)
 			->willReturn($entityInB);
 
-		// The inner ::delete() helper does its own findAcrossAllSources for
+		// The inner ::delete() helper does its own findAcross for
 		// cascade-context — return the entity from the (B, Y) scope so the
 		// PUBLIC contract (scoped find at the outer boundary) is what we
 		// assert. The (A, X) row is never seen by the handler.
 		$this->objectMapper
-			->method('findAcrossAllSources')
+			->method('findAcross')
 			->willReturn(
 				[
 					'object' => $entityInB,
@@ -414,7 +477,7 @@ class DeleteObjectScopedTest extends TestCase {
 	 *
 	 * Backward compatibility guarantee: callers passing
 	 * `deleteObject($register, $schema, $uuid)` (positional, without the new
-	 * `scoped` flag) continue to hit `findAcrossAllSources`. The new scope
+	 * `scoped` flag) continue to hit `findAcross`. The new scope
 	 * check is opt-in via `scoped: true`.
 	 *
 	 * @return void
@@ -425,12 +488,12 @@ class DeleteObjectScopedTest extends TestCase {
 		$entity = $this->makeEntity('legacy-uuid', '1', '10');
 
 		// Legacy path: cross-table scan, NOT the scoped find(). The handler
-		// (and the inner ::delete() helper) both call findAcrossAllSources;
+		// (and the inner ::delete() helper) both call findAcross;
 		// we set up the mock with `atLeastOnce` so both calls resolve to the
 		// same context.
 		$this->objectMapper
 			->expects($this->atLeastOnce())
-			->method('findAcrossAllSources')
+			->method('findAcross')
 			->willReturn(
 				[
 					'object' => $entity,

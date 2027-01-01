@@ -45,7 +45,7 @@ namespace OCA\OpenRegister\Service\Calculation;
  *   would require a rule registry that is out of scope for this single-responsibility class.
  *
  * @spec openspec/changes/retrofit-2026-05-24-b-svc-compute-profile-org/tasks.md#task-2
- * @spec openspec/changes/calc-engine-reference-lookup/tasks.md#task-3
+ * @spec openspec/specs/computed-fields/spec.md
  */
 final class CalculationAnnotationValidator implements CalculationAnnotationValidatorInterface {
 	use PropNameReading;
@@ -54,15 +54,6 @@ final class CalculationAnnotationValidator implements CalculationAnnotationValid
 	 * Supported unit values for the dateDiff operator.
 	 */
 	private const VALID_DATE_DIFF_UNITS = ['years', 'months', 'weeks', 'days', 'hours', 'minutes', 'seconds'];
-
-	/**
-	 * Operator vocabulary recognised by the calculation evaluator.
-	 *
-	 * Read from the published catalogue rather than restated here, so a schema
-	 * can never be refused for an operator the catalogue offers an author. The
-	 * catalogue in turn sits beside the evaluator's dispatch.
-	 */
-	private const VALID_OPS = CalculationEvaluator::OPERATORS;
 
 	/**
 	 * Allowed `metric` values for an aggregate-reference declaration.
@@ -88,6 +79,7 @@ final class CalculationAnnotationValidator implements CalculationAnnotationValid
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-compute-profile-org/tasks.md#task-2
 	 */
+	#[\Override]
 	public function validate(array $schema): array {
 		if (isset($schema['x-openregister-calculations']) === false) {
 			return [];
@@ -214,6 +206,16 @@ final class CalculationAnnotationValidator implements CalculationAnnotationValid
 		$this->checkDependsOn(spec: $spec, walk: $walk);
 		$walk->deps[$walk->name] = [];
 		$this->walk(expr: $spec['expression'], walk: $walk);
+
+		// A materialised calculation reading its own name reads the value stored
+		// before this evaluation, never its own result: a default
+		// (coalesce(startDate, now)) or a write-once stamp (the DSAR breachedAt,
+		// ADR-031). The evaluator always read it so; only this check called it a
+		// cycle. A virtual self-reference, and any cycle through another
+		// calculation, is still refused.
+		if (($spec['materialise'] ?? false) === true) {
+			$walk->deps[$walk->name] = array_values(array_diff($walk->deps[$walk->name], [$walk->name]));
+		}
 	}//end validateCalculation()
 
 	/**
@@ -337,7 +339,7 @@ final class CalculationAnnotationValidator implements CalculationAnnotationValid
 		}
 
 		$op = (string)array_key_first($expr);
-		if (array_key_exists($op, self::VALID_OPS) === false) {
+		if (CalculationOperatorTable::has($op) === false) {
 			$walk->fail(code: 'calculation-unknown-op', message: sprintf('Calculation "%s": unknown operator "%s".', $walk->name, $op));
 			return null;
 		}
@@ -380,7 +382,10 @@ final class CalculationAnnotationValidator implements CalculationAnnotationValid
 			return;
 		}
 
-		if ($name === '' || in_array($name, $walk->allRefs, true) === false) {
+		// A dotted name reads into its first segment (the evaluator walks the
+		// path), so that segment is what must exist and what it depends on.
+		$head = explode('.', $name)[0];
+		if ($head === '' || in_array($head, $walk->allRefs, true) === false) {
 			$walk->fail(
 				code: 'calculation-prop-unknown',
 				message: sprintf('Calculation "%s": prop "%s" is not a property or calculation.', $walk->name, $name)
@@ -388,7 +393,7 @@ final class CalculationAnnotationValidator implements CalculationAnnotationValid
 			return;
 		}
 
-		$walk->dependOn(dependency: $name);
+		$walk->dependOn(dependency: $head);
 	}//end walkProp()
 
 	/**

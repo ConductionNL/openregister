@@ -16,8 +16,8 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/modelling-stated-requirements/specs/objects-crud/spec.md#REQ-MSR-001
- * @spec openspec/changes/modelling-stated-requirements/specs/objects-crud/spec.md#REQ-MSR-002
+ * @spec openspec/specs/objects-crud/spec.md#REQ-MSR-001
+ * @spec openspec/specs/objects-crud/spec.md#REQ-MSR-002
  */
 
 declare(strict_types=1);
@@ -33,23 +33,38 @@ use OCA\OpenRegister\Service\Object\ValidationSchemaSource;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Validation through ValidateObject::validateObject(), messages through generateErrorMessage().
- *
- * @covers \OCA\OpenRegister\Service\Object\ValidateObject
- * @covers \OCA\OpenRegister\Service\Object\ValidationErrorMessages
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Formats\FormatFactory
- * @uses \OCA\OpenRegister\Formats\UserFormat
- * @uses \OCA\OpenRegister\Service\Object\ExtendedFieldCheck
- * @uses \OCA\OpenRegister\Service\Object\RefLoopGuardParser
- * @uses \OCA\OpenRegister\Service\Object\ValidationLookups
- * @uses \OCA\OpenRegister\Service\Object\ValidationSchemaSource
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ValidateObject::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\ValidationErrorMessages::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\FormatFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UserFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExtendedFieldCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RefLoopGuardParser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ValidationLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ValidationSchemaSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalSchemaParser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExactMultipleOfKeywordParser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeclaredErrorMessage::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\EmailFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\IbanFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExactMultipleOfParsers::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Formats\DutchStringFormats::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Formats\FormattedProperty::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Formats\WebStringFormats::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft06::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft07::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft201909::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft202012::class)]
 class ValidateObjectStatedRequirementsTest extends TestCase {
 
 	/**
@@ -141,6 +156,8 @@ class ValidateObjectStatedRequirementsTest extends TestCase {
 	/**
 	 * A refused save names the property path and the rule it broke (REQ-MSR-001).
 	 *
+	 * @spec openspec/specs/objects-crud/spec.md#scenario-a-nested-field-has-the-wrong-format
+	 *
 	 * @param array<string, mixed> $object  The object.
 	 * @param string               $message The expected message.
 	 *
@@ -154,6 +171,8 @@ class ValidateObjectStatedRequirementsTest extends TestCase {
 	/**
 	 * An object-typed property is checked against its own schema, and a missing
 	 * nested key is named by its full path (REQ-MSR-002).
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md#scenario-a-json-field-that-misses-a-nested-required-key
 	 *
 	 * @return void
 	 */
@@ -169,6 +188,8 @@ class ValidateObjectStatedRequirementsTest extends TestCase {
 
 	/**
 	 * An object-typed property without its own schema accepts any JSON object (REQ-MSR-002).
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md#scenario-a-free-json-field
 	 *
 	 * @return void
 	 */

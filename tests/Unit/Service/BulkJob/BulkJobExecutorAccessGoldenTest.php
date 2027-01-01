@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\BulkJob;
+namespace OCA\OpenRegister\Tests\Unit\Service\BulkJob;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -31,7 +31,7 @@ use OCA\OpenRegister\BulkAction\BulkActionInterface;
 use OCA\OpenRegister\BulkAction\BulkActionResult;
 use OCA\OpenRegister\BulkAction\BulkStep;
 use OCA\OpenRegister\BulkAction\StepBulkActionInterface;
-use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Db\BulkJob;
 use OCA\OpenRegister\Db\BulkJobMapper;
 use OCA\OpenRegister\Db\BulkJobMember;
@@ -46,6 +46,7 @@ use OCA\OpenRegister\Service\BulkJob\BulkJobExecutorServices;
 use OCA\OpenRegister\Service\BulkJob\BulkJobExecutorStores;
 use OCA\OpenRegister\Service\BulkJob\BulkSelectionResolver;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
 use OCP\IUser;
 use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
@@ -189,7 +190,7 @@ final class BulkJobExecutorAccessGoldenTest extends TestCase {
 		$schemaMapper->method('find')->willReturn($schema);
 
 		$permissions = $this->createMock(PermissionHandlerInterface::class);
-		$permissions->method('hasPermission')->willReturnCallback(
+		$permissions->method('hasPermission')->willReturnCallback(PermissionAskArgs::spread(
 			function (
 				Schema $schema,
 				string $action,
@@ -202,14 +203,14 @@ final class BulkJobExecutorAccessGoldenTest extends TestCase {
 
 				return ($verdicts[(string)$object?->getUuid()] ?? false);
 			}
-		);
+		));
 
 		return new BulkJobExecutor(
 			new BulkJobExecutorStores(
 				$this->createMock(BulkJobMapper::class),
 				$memberMapper,
 				$schemaMapper,
-				$this->createMock(AuditTrailMapper::class)
+				$this->createMock(ObjectAuditRecorderInterface::class)
 			),
 			new BulkJobExecutorServices(
 				$this->createMock(BulkSelectionResolver::class),

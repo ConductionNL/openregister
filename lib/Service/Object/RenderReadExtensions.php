@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Object;
 use OCA\OpenRegister\Kernel\Contracts\Core\RecordArchivalReadingInterface;
 use OCA\OpenRegister\Service\FieldEncryptionHandler;
 use OCA\OpenRegister\Service\Hinge\LensResolver;
-use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
+use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistryInterface;
 
 /**
  * The optional read-time extensions of a render: object sources, field encryption, lenses and the archival reading.
@@ -39,16 +39,16 @@ final class RenderReadExtensions {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param ObjectSourceRegistry|null           $objectSourceRegistry   Resolves object-source providers for `$ref` extends into virtual schemas.
-	 * @param FieldEncryptionHandler|null         $fieldEncryptionHandler Field-level encryption handler (x-openregister-encrypted).
+	 * @param ObjectSourceRegistryInterface|null $objectSourceRegistry   Resolves object-source providers for `$ref` extends into virtual schemas.
+	 * @param FieldEncryptionHandler|null         $fieldEncryption        Field-level encryption handler (x-openregister-encrypted).
 	 * @param LensResolver|null                   $lensResolver           Resolves a schema's declared lenses at read time.
 	 * @param RecordArchivalReadingInterface|null $archivalReading        The archival retention and decision of a rendered record (Compliance binds it).
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	public function __construct(
-		public readonly ?ObjectSourceRegistry $objectSourceRegistry = null,
-		public readonly ?FieldEncryptionHandler $fieldEncryptionHandler = null,
+		public readonly ?ObjectSourceRegistryInterface $objectSourceRegistry = null,
+		public readonly ?FieldEncryptionHandler $fieldEncryption = null,
 		public readonly ?LensResolver $lensResolver = null,
 		public readonly ?RecordArchivalReadingInterface $archivalReading = null,
 	) {

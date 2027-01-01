@@ -11,7 +11,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
+ * @spec openspec/specs/pii-entity-detection/spec.md
  */
 
 declare(strict_types=1);
@@ -80,6 +80,11 @@ final class NlPatternSetTest extends TestCase {
 		$this->assertSame('111222333', $entities[0]['value']);
 	}
 
+	/**
+	 * Case numbers, dates, postcodes and article codes shaped like plates yield no LICENSE_PLATE.
+	 *
+	 * @spec openspec/specs/pii-entity-detection/spec.md#scenario-a-case-number-that-looks-like-a-plate-is-left-alone
+	 */
 	public function testPlateShapedNonPlatesYieldNothing(): void {
 		$nonPlates = [
 			'zaak ZK-12-AB-34',

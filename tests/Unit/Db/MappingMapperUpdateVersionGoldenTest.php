@@ -24,24 +24,31 @@ use Exception;
 use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Db\MappingMapper;
 use OCA\OpenRegister\Db\OrganisationMapper;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
+use OCA\OpenRegister\Kernel\Contracts\Core\MapperTenancyInterface;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Golden version bump, write order and cache start-up of MappingMapper.
- *
- * @covers \OCA\OpenRegister\Db\MappingMapper
- * @uses \OCA\OpenRegister\Db\Mapping
- * @uses \OCA\OpenRegister\Db\Mapping\MappingSlug
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
  */
+#[CoversClass(\OCA\OpenRegister\Db\MappingMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Mapping::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Mapping\MappingSlug::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\MapperTenancy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MappingMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TenantedTable::class)]
 final class MappingMapperUpdateVersionGoldenTest extends TestCase {
 
 	/**
@@ -84,9 +91,8 @@ final class MappingMapperUpdateVersionGoldenTest extends TestCase {
 	 * @param string      $expected The written version.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider versions
 	 */
+	#[DataProvider('versions')]
 	public function testVersionOnUpdate(?string $current, ?string $given, string $expected): void {
 		$this->stored = new Mapping();
 		$this->stored->setId(5);
@@ -136,7 +142,7 @@ final class MappingMapperUpdateVersionGoldenTest extends TestCase {
 			['error' => 'no redis']
 		);
 
-		$this->assertInstanceOf(MappingMapper::class, new MappingMapper($this->createMock(IDBConnection::class), $this->tenancy(), $factory, $logger));
+		$this->assertInstanceOf(MappingMapper::class, new MappingMapper(new \OCA\OpenRegister\Db\TenantedTable($this->createMock(IDBConnection::class), $this->tenancy()), new \OCA\OpenRegister\Db\MappingMapperServices($factory, $logger)));
 	}//end testUnavailableCacheIsLogged()
 
 	/**
@@ -149,11 +155,9 @@ final class MappingMapperUpdateVersionGoldenTest extends TestCase {
 	private function mapper(bool $refuse=false): MappingMapper {
 		$factory = $this->createMock(ICacheFactory::class);
 		$factory->method('createDistributed')->willReturn($this->createMock(ICache::class));
-		$mapper = $this->getMockBuilder(MappingMapper::class)
-			->setConstructorArgs([$this->createMock(IDBConnection::class), $this->tenancy(), $factory, $this->createMock(LoggerInterface::class)])
-			->onlyMethods(['verifyRbacPermission', 'find', 'verifyOrganisationAccess', 'update'])
-			->getMock();
-		$mapper->method('verifyRbacPermission')->willReturnCallback(
+		$tenancy = $this->createMock(MapperTenancyInterface::class);
+		$tenancy->method('forTable')->willReturnSelf();
+		$tenancy->method('verifyRbacPermission')->willReturnCallback(
 			function (string $action, string $entityType) use ($refuse): void {
 				$this->steps[] = 'rbac ' . $action . ' ' . $entityType;
 				if ($refuse === true) {
@@ -161,15 +165,19 @@ final class MappingMapperUpdateVersionGoldenTest extends TestCase {
 				}
 			}
 		);
+		$tenancy->method('verifyOrganisationAccess')->willReturnCallback(
+			function (Mapping $entity): void {
+				$this->steps[] = 'organisation access ' . $entity->getId();
+			}
+		);
+		$mapper = $this->getMockBuilder(MappingMapper::class)
+			->setConstructorArgs([new \OCA\OpenRegister\Db\TenantedTable($this->createMock(IDBConnection::class), $tenancy), new \OCA\OpenRegister\Db\MappingMapperServices($factory, $this->createMock(LoggerInterface::class))])
+			->onlyMethods(['find', 'update'])
+			->getMock();
 		$mapper->method('find')->willReturnCallback(
 			function (int|string $id): Mapping {
 				$this->steps[] = 'find ' . $id;
 				return ($this->stored ?? new Mapping());
-			}
-		);
-		$mapper->method('verifyOrganisationAccess')->willReturnCallback(
-			function (Mapping $entity): void {
-				$this->steps[] = 'organisation access ' . $entity->getId();
 			}
 		);
 		$mapper->method('update')->willReturnCallback(
@@ -185,10 +193,11 @@ final class MappingMapperUpdateVersionGoldenTest extends TestCase {
 	/**
 	 * Tenancy collaborators.
 	 *
-	 * @return TenancyServices
+	 * @return MapperTenancy
 	 */
-	private function tenancy(): TenancyServices {
-		return new TenancyServices(
+	private function tenancy(): MapperTenancy {
+		return new MapperTenancy(
+			$this->createMock(IDBConnection::class),
 			$this->createMock(OrganisationMapper::class),
 			$this->createMock(IUserSession::class),
 			$this->createMock(IGroupManager::class)

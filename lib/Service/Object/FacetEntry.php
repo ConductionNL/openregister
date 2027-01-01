@@ -110,23 +110,27 @@ final class FacetEntry {
 	}//end placed()
 
 	/**
-	 * The response entry for the computed facet; buckets use value/count/label rather than key/results.
+	 * The response entry for the computed facet; buckets use value/count/label rather than key/results,
+	 * and the missing bucket, when computed, is `data.missing.count`.
 	 *
 	 * @param array<string, mixed> $facetData The computed facet.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-facet-response-standardized-format
+	 * @spec openspec/specs/faceting-configuration/spec.md
 	 */
 	public function build(array $facetData): array {
 		$type = $facetData['type'] ?? 'terms';
-		$buckets = [];
-		foreach ($facetData['buckets'] ?? [] as $bucket) {
-			$buckets[] = self::bucket(bucket: $bucket);
-		}
+		$buckets = array_values(array_map(static fn ($bucket): array => self::bucket(bucket: $bucket), ($facetData['buckets'] ?? [])));
 
 		$entry = $this->head(type: $type);
 		$entry['data'] = ['type' => $type, 'total_count' => count($buckets), 'buckets' => $buckets];
+		// The objects without the value (REQ-SQF-001), counted beside the value buckets, never as one of them.
+		if (is_array($facetData['missing'] ?? null) === true) {
+			$entry['data']['missing'] = ['count' => (int)($facetData['missing']['results'] ?? $facetData['missing']['count'] ?? 0)];
+		}
+
 		if ($this->schemaId !== null) {
 			$entry['schema'] = $this->schemaId;
 		}

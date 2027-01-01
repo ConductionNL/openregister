@@ -25,10 +25,7 @@
 			</p>
 		</div>
 
-		<NcButton
-			variant="primary"
-			:disabled="loading || saving"
-			@click="save">
+		<NcButton variant="primary" :disabled="loading || saving" @click="save">
 			<template #icon>
 				<NcLoadingIcon v-if="saving" :size="20" />
 				<Save v-else :size="20" />
@@ -45,6 +42,19 @@ import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcLoadingIcon, NcTextField } from '@nextcloud/vue'
 import Save from 'vue-material-design-icons/ContentSave.vue'
 import SettingsSection from '../../../components/shared/SettingsSection.vue'
+
+/**
+ * Store the e-Depot host key fingerprint in the settings.
+ *
+ * @param {string} fingerprint The trimmed fingerprint.
+ * @return {Promise<void>}
+ * @spec openspec/specs/edepot-transfer/spec.md
+ */
+async function saveFingerprint(fingerprint) {
+	await axios.patch(generateUrl('/apps/openregister/api/v1/settings/edepot'), {
+		hostKeyFingerprint: fingerprint,
+	})
+}
 
 /**
  * The pinned host key fingerprint of the e-Depot SFTP server.
@@ -86,7 +96,7 @@ export default {
 			this.loading = true
 			try {
 				const response = await axios.get(
-					generateUrl('/apps/openregister/api/settings/edepot'),
+					generateUrl('/apps/openregister/api/v1/settings/edepot'),
 				)
 				this.fingerprint = response.data?.hostKeyFingerprint || ''
 			} catch {
@@ -108,10 +118,7 @@ export default {
 			this.saving = true
 			try {
 				const fingerprint = this.fingerprint.trim()
-				await axios.patch(
-					generateUrl('/apps/openregister/api/settings/edepot'),
-					{ hostKeyFingerprint: fingerprint },
-				)
+				await saveFingerprint(fingerprint)
 				this.fingerprint = fingerprint
 				showSuccess(this.t('openregister', 'e-Depot host key saved'))
 			} catch {

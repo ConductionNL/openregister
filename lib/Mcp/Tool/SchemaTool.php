@@ -25,10 +25,10 @@ namespace OCA\OpenRegister\Mcp\Tool;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaEvolutionInterface;
 use OCA\OpenRegister\Service\Schema\IncomingDefinition;
 use OCA\OpenRegister\Service\Schema\SchemaChangeRecord;
 use OCA\OpenRegister\Service\Schema\SchemaChangeSet;
-use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
 
 /**
  * Schema Tool
@@ -51,14 +51,14 @@ class SchemaTool extends AbstractTool {
 	/**
 	 * Constructor
 	 *
-	 * @param ToolCallTrail                $trail            The session that names the caller and the log of each call.
-	 * @param SchemaMapperInterface        $schemaMapper     Schema mapper
-	 * @param SchemaVersioningService|null $schemaVersioning Classifies, versions and logs a definition change (#4102)
+	 * @param ToolCallTrail                 $trail            The session that names the caller and the log of each call.
+	 * @param SchemaMapperInterface         $schemaMapper     Schema mapper
+	 * @param SchemaEvolutionInterface|null $schemaVersioning Classifies, versions and logs a definition change (#4102)
 	 */
 	public function __construct(
 		ToolCallTrail $trail,
 		private readonly SchemaMapperInterface $schemaMapper,
-		private readonly ?SchemaVersioningService $schemaVersioning = null,
+		private readonly ?SchemaEvolutionInterface $schemaVersioning = null,
 	) {
 		parent::__construct(trail: $trail);
 	}//end __construct()
@@ -72,6 +72,7 @@ class SchemaTool extends AbstractTool {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'schema';
 	}//end getName()
@@ -83,6 +84,7 @@ class SchemaTool extends AbstractTool {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		$description = 'Manage schemas: list, view, create, update, or delete schemas. ';
 		$description .= 'Schemas define structure and validation rules.';
@@ -108,32 +110,6 @@ class SchemaTool extends AbstractTool {
 		'required' => 'setRequired',
 	];
 
-	protected const FUNCTIONS = [
-		['list_schemas', 'schema', 'list', 'Get a list of all accessible schemas', [
-			'limit' => ['integer', 'Maximum number of schemas to return (default: 100)'],
-			'offset' => ['integer', 'Number of schemas to skip for pagination (default: 0)'],
-			'register' => ['string', 'Filter schemas by register ID (optional)'],
-		], []],
-		['get_schema', 'schema', 'get', 'Get details about a specific schema by ID', [
-			'id' => ['string', 'The schema ID to retrieve'],
-		], ['id']],
-		['create_schema', 'schema', 'create', 'Create a new schema with properties definition', [
-			'title' => ['string', 'The title of the schema'],
-			'description' => ['string', 'A description of what this schema represents'],
-			'properties' => ['object', 'JSON Schema properties definition'],
-			'required' => ['array', 'Array of required property names'],
-		], ['title', 'properties']],
-		['update_schema', 'schema', 'update', 'Update an existing schema', [
-			'id' => ['string', 'The schema ID to update'],
-			'title' => ['string', 'New title for the schema'],
-			'description' => ['string', 'New description for the schema'],
-			'properties' => ['object', 'Updated JSON Schema properties definition'],
-		], ['id']],
-		['delete_schema', 'schema', 'delete', 'Delete a schema (only if it has no objects)', [
-			'id' => ['string', 'The schema ID to delete'],
-		], ['id']],
-	];
-
 	/**
 	 * Execute a function
 	 *
@@ -147,6 +123,7 @@ class SchemaTool extends AbstractTool {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function executeFunction(string $functionName, array $parameters, ?string $userId = null): array {
 		return $this->executeWithUser(call: new ToolCall(functionName: $functionName, parameters: $parameters), userId: $userId);
 	}//end executeFunction()
@@ -244,27 +221,55 @@ class SchemaTool extends AbstractTool {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function getSchema(string $id): array {
+		// Stays global: the agent tool takes no register parameter.
 		$schema = $this->schemaMapper->find(id: $id);
 
 		return $this->formatSuccess(
-			data: [
-				'id' => $schema->getId(),
-				'uuid' => $schema->getUuid(),
-				'title' => $schema->getTitle(),
-				'description' => $schema->getDescription(),
-				'version' => $schema->getVersion(),
-				'properties' => $schema->getProperties(),
-				'required' => $schema->getRequired(),
-				'allOf' => $schema->getAllOf(),
-				'oneOf' => $schema->getOneOf(),
-				'anyOf' => $schema->getAnyOf(),
-				'organisation' => $schema->getOrganisation(),
-				'created' => $schema->getCreated()?->format('Y-m-d H:i:s'),
-				'updated' => $schema->getUpdated()?->format('Y-m-d H:i:s'),
-			],
+			data: array_merge(self::identityOf(schema: $schema), self::definitionOf(schema: $schema)),
 			message: 'Schema retrieved successfully'
 		);
 	}//end getSchema()
+
+	/**
+	 * A schema's ids, title, description and version, as get_schema answers them.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private static function identityOf(Schema $schema): array {
+		return [
+			'id' => $schema->getId(),
+			'uuid' => $schema->getUuid(),
+			'title' => $schema->getTitle(),
+			'description' => $schema->getDescription(),
+			'version' => $schema->getVersion(),
+		];
+	}//end identityOf()
+
+	/**
+	 * A schema's definition, organisation and timestamps, as get_schema answers them.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private static function definitionOf(Schema $schema): array {
+		return [
+			'properties' => $schema->getProperties(),
+			'required' => $schema->getRequired(),
+			'allOf' => $schema->getAllOf(),
+			'oneOf' => $schema->getOneOf(),
+			'anyOf' => $schema->getAnyOf(),
+			'organisation' => $schema->getOrganisation(),
+			'created' => $schema->getCreated()?->format('Y-m-d H:i:s'),
+			'updated' => $schema->getUpdated()?->format('Y-m-d H:i:s'),
+		];
+	}//end definitionOf()
 
 	/**
 	 * Create a new schema
@@ -324,6 +329,7 @@ class SchemaTool extends AbstractTool {
 	 */
 	public function updateSchema(UpdateSchemaCommand $command): array {
 		return $this->applyUpdate(
+			// Stays global: UpdateSchemaCommand carries no register.
 			schema: $this->schemaMapper->find(id: $command->id),
 			changes: ['title' => $command->title, 'description' => $command->description, 'properties' => $command->properties, 'required' => null]
 		);
@@ -351,16 +357,31 @@ class SchemaTool extends AbstractTool {
 		}
 
 		$schema = $this->schemaMapper->update(entity: $schema);
-
-		if ($changeSet !== null) {
-			$this->schemaVersioning?->recordChange(
-				schemaId: (int)$schema->getId(),
-				record: new SchemaChangeRecord(changeSet: $changeSet, acknowledged: false, version: $schema->getVersion(), origin: 'agent tool')
-			);
-		}
+		$this->recordAgentChange(schema: $schema, changeSet: $changeSet);
 
 		return $this->writtenResult(schema: $schema, message: 'Schema updated successfully');
 	}//end applyUpdate()
+
+	/**
+	 * Record a classified definition change on the updated schema's history.
+	 *
+	 * @param Schema               $schema    The schema as stored after the update.
+	 * @param SchemaChangeSet|null $changeSet The change set, or null when nothing was classified.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md
+	 */
+	private function recordAgentChange(Schema $schema, ?SchemaChangeSet $changeSet): void {
+		if ($changeSet === null) {
+			return;
+		}
+
+		$this->schemaVersioning?->recordChange(
+			schemaId: (int)$schema->getId(),
+			record: new SchemaChangeRecord(changeSet: $changeSet, acknowledged: false, version: $schema->getVersion(), origin: 'agent tool')
+		);
+	}//end recordAgentChange()
 
 	/**
 	 * Classify a definition change against the stored schema and bump its version.
@@ -375,7 +396,7 @@ class SchemaTool extends AbstractTool {
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
-	private function classifyAndBump(Schema $schema, array $changes): ?SchemaChangeSet {
+	private function classifyAndBump(Schema $schema, array $changes): SchemaChangeSet|null {
 		$properties = $changes['properties'];
 		$required = $changes['required'];
 		if ($this->schemaVersioning === null || ($properties === null && $required === null)) {
@@ -384,12 +405,7 @@ class SchemaTool extends AbstractTool {
 
 		$changeSet = $this->schemaVersioning->classify(
 			existing: $schema,
-			incoming: new IncomingDefinition(
-				definition: [
-					'properties' => ($properties ?? $schema->getProperties() ?? []),
-					'required' => ($required ?? $schema->getRequired() ?? []),
-				]
-			)
+			incoming: self::incomingDefinition(schema: $schema, changes: $changes)
 		);
 		if ($changeSet->hasChanges() === true) {
 			$schema->setVersion($this->schemaVersioning->nextVersion(existing: $schema, changeSet: $changeSet));
@@ -397,6 +413,25 @@ class SchemaTool extends AbstractTool {
 
 		return $changeSet;
 	}//end classifyAndBump()
+
+	/**
+	 * The definition an update brings: its properties and required list, the stored ones where it keeps them.
+	 *
+	 * @param Schema                    $schema  The stored schema, not yet changed.
+	 * @param array<string, mixed|null> $changes The new `properties` and `required`, each null to keep it.
+	 *
+	 * @return IncomingDefinition
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md
+	 */
+	private static function incomingDefinition(Schema $schema, array $changes): IncomingDefinition {
+		return new IncomingDefinition(
+			definition: [
+				'properties' => ($changes['properties'] ?? $schema->getProperties()),
+				'required' => ($changes['required'] ?? $schema->getRequired()),
+			]
+		);
+	}//end incomingDefinition()
 
 	/**
 	 * Delete a schema
@@ -417,9 +452,10 @@ class SchemaTool extends AbstractTool {
 	 *
 	 * @psalm-return array{success: true, message: string, data: mixed}
 	 *
-	 * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function deleteSchema(string $id): array {
+		// Stays global: the agent tool takes no register parameter.
 		$schema = $this->schemaMapper->find(id: $id);
 		$this->schemaMapper->delete(entity: $schema);
 

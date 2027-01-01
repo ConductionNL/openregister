@@ -65,7 +65,7 @@ final class RelationScanner {
 		try {
 			$scan->schemaProperties = $this->schemaProperties(schema: $scan->schema);
 			foreach ($data as $key => $value) {
-				if (is_string($key) === true && empty($key) === false && $scan->withholds(key: $key) === false) {
+				if (self::isScannedKey(key: $key, scan: $scan) === true) {
 					$scan->moveTo(key: $key);
 					$this->scanValue(scan: $scan, value: $value);
 				}
@@ -76,6 +76,18 @@ final class RelationScanner {
 
 		return $scan->relations;
 	}//end scan()
+
+	/**
+	 * Whether a top-level key is scanned: a non-empty string key the run does not withhold.
+	 *
+	 * @param mixed           $key  The key.
+	 * @param RelationScanRun $scan The scan run.
+	 *
+	 * @return bool
+	 */
+	private static function isScannedKey(mixed $key, RelationScanRun $scan): bool {
+		return is_string($key) === true && empty($key) === false && $scan->withholds(key: $key) === false;
+	}//end isScannedKey()
 
 	/**
 	 * Whether a string looks like a reference to another object.
@@ -111,7 +123,7 @@ final class RelationScanner {
 		}
 
 		try {
-			$schemaObject = json_decode(json_encode($schema->getSchemaObject($this->urls)), associative: true);
+			$schemaObject = $schema->getSchemaArray($this->urls);
 			return $schemaObject['properties'] ?? [];
 		} catch (Exception $e) {
 			return null;

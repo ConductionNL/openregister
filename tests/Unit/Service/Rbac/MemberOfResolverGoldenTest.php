@@ -27,7 +27,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Rbac;
+namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -236,13 +236,13 @@ class MemberOfResolverGoldenTest extends TestCase {
 		$identity = static fn ($value) => $value;
 
 		$answers = [
-			'alone' => $this->resolver(self::rows())->resolveOperators(['$memberOf' => $op], 'anna', $identity),
-			'with in' => $this->resolver(self::rows())->resolveOperators(['$memberOf' => $op, '$in' => ['A3', 'Z9', 'A1']], 'anna', $identity),
-			'with ne kept' => $this->resolver(self::rows())->resolveOperators(['$memberOf' => $op, '$ne' => 'A2'], 'anna', $identity),
-			'in not a list' => $this->resolver(self::rows())->resolveOperators(['$memberOf' => $op, '$in' => ['a' => 'A1']], 'anna', $identity),
-			'in scalar' => $this->resolver(self::rows())->resolveOperators(['$memberOf' => $op, '$in' => 'A1'], 'anna', $identity),
-			'malformed' => $this->resolver(self::rows())->resolveOperators(['$memberOf' => ['schema' => 'membership']], 'anna', $identity),
-			'no user' => $this->resolver(self::rows())->resolveOperators(['$memberOf' => $op, '$in' => ['A1']], null, $identity),
+			'alone' => $this->resolver(self::rows())->resolveOperators(['$memberOf' => $op], ['userId' => 'anna', 'resolveSibling' => $identity]),
+			'with in' => $this->resolver(self::rows())->resolveOperators(['$memberOf' => $op, '$in' => ['A3', 'Z9', 'A1']], ['userId' => 'anna', 'resolveSibling' => $identity]),
+			'with ne kept' => $this->resolver(self::rows())->resolveOperators(['$memberOf' => $op, '$ne' => 'A2'], ['userId' => 'anna', 'resolveSibling' => $identity]),
+			'in not a list' => $this->resolver(self::rows())->resolveOperators(['$memberOf' => $op, '$in' => ['a' => 'A1']], ['userId' => 'anna', 'resolveSibling' => $identity]),
+			'in scalar' => $this->resolver(self::rows())->resolveOperators(['$memberOf' => $op, '$in' => 'A1'], ['userId' => 'anna', 'resolveSibling' => $identity]),
+			'malformed' => $this->resolver(self::rows())->resolveOperators(['$memberOf' => ['schema' => 'membership']], ['userId' => 'anna', 'resolveSibling' => $identity]),
+			'no user' => $this->resolver(self::rows())->resolveOperators(['$memberOf' => $op, '$in' => ['A1']], ['userId' => null, 'resolveSibling' => $identity]),
 		];
 
 		$this->assertSame(

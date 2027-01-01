@@ -62,8 +62,10 @@ final class ObjectFileProperties {
 		$this->logger->debug(message: '[SaveObject] processFilePropertiesWithRollback called', context: $context);
 
 		try {
-			if ($this->storeProperties(write: $write) !== []) {
-				$this->writeFileIds(write: $write);
+			$properties = $this->storeProperties(write: $write);
+			$stored = ['data' => $write->data, 'schema' => $write->schema, 'properties' => $properties];
+			if ($this->changesSaved(object: $write->entity, write: $stored) === true) {
+				$this->writeFileIds(write: $write, properties: $properties);
 			}
 
 			return $write->entity;
@@ -111,11 +113,11 @@ final class ObjectFileProperties {
 		$write->schema = $run->schema;
 		$properties = $this->storeProperties(write: $write);
 		$run->data = $write->data;
-		if ($properties === []) {
+		if ($this->changesSaved(object: $updated, write: ['data' => $run->data, 'schema' => $run->schema, 'properties' => $properties]) === false) {
 			return $updated;
 		}
 
-		$updated->setObject(array_replace($updated->getObject() ?? [], array_intersect_key($run->data, array_flip($properties))));
+		$updated->setObject(array_replace($updated->getObject(), array_intersect_key($run->data, array_flip($properties))));
 		$this->clearImage(object: $updated, schema: $run->schema);
 
 		return $this->objects->update(entity: $updated, register: $run->register, schema: $run->schema);
@@ -158,21 +160,76 @@ final class ObjectFileProperties {
 	}//end isFile()
 
 	/**
-	 * Write the data with file ids back onto the saved object and update it.
+	 * Write the file ids back onto the saved object and update it.
 	 *
-	 * @param ObjectFileWrite $write The file write.
+	 * Only the stored file properties are written over the saved data: what the
+	 * creating listeners filled in (a lifecycle's initial state) stays (#4598).
+	 *
+	 * @param ObjectFileWrite $write      The file write.
+	 * @param array           $properties The names of the stored file properties.
 	 *
 	 * @return void
 	 */
-	private function writeFileIds(ObjectFileWrite $write): void {
+	private function writeFileIds(ObjectFileWrite $write, array $properties): void {
 		$this->logger->debug(
 			message: '[SaveObject] File properties processed, updating object with file IDs',
 			context: ['app' => 'openregister', 'uuid' => $write->entity->getUuid()]
 		);
-		$write->entity->setObject($write->data);
-		$this->clearImage(object: $write->entity, schema: $write->schema);
+		$write->entity->setObject(array_replace($write->entity->getObject(), array_intersect_key($write->data, array_flip($properties))));
+		// A schemaless write has no objectImageField to clear.
+		if ($write->schema !== null) {
+			$this->clearImage(object: $write->entity, schema: $write->schema);
+		}
+
 		$write->entity = $this->objects->update(entity: $write->entity, register: $write->register, schema: $write->schema);
 	}//end writeFileIds()
+
+	/**
+	 * Whether storing the file properties leaves the saved object to be written again.
+	 *
+	 * It does when a stored file property now holds other values than the saved
+	 * object (the file ids of new content), or when the object's image has to be
+	 * cleared. A property that holds no file, such as an empty list, leaves the
+	 * object as saved, so the second write and its update events are skipped.
+	 *
+	 * @param ObjectEntity        $object The saved object.
+	 * @param array<string,mixed> $write  The `data` after the files were stored, the `schema` (or null) and the stored `properties`.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function changesSaved(ObjectEntity $object, array $write): bool {
+		if ($write['properties'] === []) {
+			return false;
+		}
+
+		$saved = $object->getObject();
+		foreach ($write['properties'] as $name) {
+			if (($saved[$name] ?? null) !== ($write['data'][$name] ?? null)) {
+				return true;
+			}
+		}
+
+		return $this->imageToClear(object: $object, schema: $write['schema']);
+	}//end changesSaved()
+
+	/**
+	 * Whether the object holds an image that clearImage() would clear: its schema's objectImageField is a file property.
+	 *
+	 * @param ObjectEntity $object The saved object.
+	 * @param Schema|null  $schema The schema, or null for a schemaless write.
+	 *
+	 * @return bool
+	 */
+	private function imageToClear(ObjectEntity $object, ?Schema $schema): bool {
+		$field = ($schema?->getConfiguration()['objectImageField'] ?? null);
+		if ($field === null || $object->getImage() === null) {
+			return false;
+		}
+
+		return ($schema->getProperties()[$field]['type'] ?? '') === 'file';
+	}//end imageToClear()
 
 	/**
 	 * Clear the image metadata when objectImageField points to a file property.
@@ -192,7 +249,7 @@ final class ObjectFileProperties {
 			return;
 		}
 
-		if ((($schema->getProperties() ?? [])[$field]['type'] ?? '') === 'file') {
+		if (($schema->getProperties()[$field]['type'] ?? '') === 'file') {
 			$object->setImage(null);
 		}
 	}//end clearImage()

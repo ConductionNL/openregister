@@ -94,27 +94,39 @@ class AutomationRecordRetentionJob extends TimedJob {
 	 * @return void
 	 *
 	 * @spec openspec/changes/automation-run-records/design.md
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by OCP TimedJob::run(); this job takes no argument.
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$days   = $this->retentionDays();
 		$cutoff = new DateTime('@' . ($this->time->getTime() - ($days * 86400)));
 		$cutoff->setTimezone(new DateTimeZone('UTC'));
 
-		try {
-			$deleted = $this->records->deleteOlderThan(cutoff: $cutoff);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[AutomationRecordRetention] Sweep failed: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-			return;
-		}
-
-		if ($deleted > 0) {
+		$deleted = $this->deleteBefore(cutoff: $cutoff);
+		if ($deleted !== null && $deleted > 0) {
 			$this->logger->info(
 				message: '[AutomationRecordRetention] Deleted ' . $deleted . ' expired automation record(s).',
 				context: ['retentionDays' => $days]
 			);
 		}
 	}//end run()
+
+	/**
+	 * Delete the automation records older than the cutoff; a failure is logged.
+	 *
+	 * @param DateTime $cutoff The moment before which records expire.
+	 *
+	 * @return int|null How many were deleted, or null when the sweep failed.
+	 */
+	private function deleteBefore(DateTime $cutoff): ?int {
+		try {
+			return $this->records->deleteOlderThan(cutoff: $cutoff);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				message: '[AutomationRecordRetention] Sweep failed: ' . $e->getMessage(),
+				context: ['file' => __FILE__, 'line' => __LINE__]
+			);
+			return null;
+		}
+	}//end deleteBefore()
 }//end class

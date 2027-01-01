@@ -81,11 +81,9 @@ final class UniqueFieldScope {
 	 * @return bool True inside an organisation context.
 	 *
 	 * @spec openspec/specs/object-validation/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is an ambient scope marker, read statically by design.
 	 */
 	public function countsOrganisationlessSeparately(): bool {
-		return OrganisationContext::isActive();
+		return (new OrganisationContext())->isActive();
 	}//end countsOrganisationlessSeparately()
 
 	/**
@@ -98,11 +96,9 @@ final class UniqueFieldScope {
 	 * @param array<string, mixed> $object The object being written.
 	 *
 	 * @return string|null The organisation uuid, or null when none is known.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is an ambient scope marker, read statically by design.
 	 */
 	private function writeOrganisation(array $object): ?string {
-		$context = OrganisationContext::current();
+		$context = (new OrganisationContext())->current();
 		if ($context !== null) {
 			return $context;
 		}
@@ -111,18 +107,44 @@ final class UniqueFieldScope {
 			return null;
 		}
 
-		$requested = ($object['@self']['organisation'] ?? null);
-		if (is_string($requested) === true && $requested !== ''
-			&& $this->organisations->hasAccessToOrganisation($requested) === true
-		) {
+		return $this->requestedOrNewOrganisation(object: $object, organisations: $this->organisations);
+	}//end writeOrganisation()
+
+	/**
+	 * The organisation the object asks for when the caller may use it, else the one for a new entity.
+	 *
+	 * @param array                              $object        The object being written.
+	 * @param OrganisationServiceInterface $organisations The organisation lookup.
+	 *
+	 * @return string|null The organisation uuid, or null when none is known.
+	 */
+	private function requestedOrNewOrganisation(array $object, OrganisationServiceInterface $organisations): ?string {
+		$requested = $this->accessibleRequestedOrganisation(object: $object);
+		if ($requested !== null) {
 			return $requested;
 		}
 
-		$organisation = $this->organisations->getOrganisationForNewEntity();
-		if ($organisation === null || $organisation === '') {
+		$organisation = $organisations->getOrganisationForNewEntity();
+		if ($organisation === '') {
 			return null;
 		}
 
 		return $organisation;
-	}//end writeOrganisation()
+	}//end requestedOrNewOrganisation()
+
+	/**
+	 * The organisation the object asks to be written under, when the caller may use it.
+	 *
+	 * @param array $object The object being written.
+	 *
+	 * @return string|null The organisation uuid, or null when none is asked for or it is not accessible.
+	 */
+	private function accessibleRequestedOrganisation(array $object): ?string {
+		$requested = ($object['@self']['organisation'] ?? null);
+		if (is_string($requested) === true && $requested !== '' && $this->organisations?->hasAccessToOrganisation($requested) === true) {
+			return $requested;
+		}
+
+		return null;
+	}//end accessibleRequestedOrganisation()
 }//end class

@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/tasks-progress-report/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/tasks.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCP\Migration\IOutput;
  * `created`; this index answers the window directly. Idempotent: added only
  * when the table exists and the index does not.
  *
- * @spec openspec/changes/tasks-progress-report/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/tasks.md
  */
 class Version1Date20261113220000 extends TargetedMigrationStep {
 
@@ -53,8 +53,9 @@ class Version1Date20261113220000 extends TargetedMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null
 	 *
-	 * @spec openspec/changes/tasks-progress-report/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/tasks.md
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema

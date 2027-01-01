@@ -13,12 +13,12 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Import;
+namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -28,8 +28,8 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\Import\MatchLookupFailedException;
-use OCA\OpenRegister\Service\Import\MatchQuery;
+use OCA\OpenRegister\Kernel\Contracts\Core\Import\MatchLookupFailedException;
+use OCA\OpenRegister\Kernel\Contracts\Core\Import\MatchQuery;
 use OCA\OpenRegister\Service\Import\MatchResolver;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -175,11 +175,5 @@ final class MatchResolverTest extends TestCase {
 		$this->objects->method('findAll')->willReturn([new ObjectEntity()]);
 
 		$this->assertSame([], $this->resolve(['bsn' => '1'], ['bsn']));
-	}
-
-	public function testTheKeyIsNormalisedFromAStringOrAList(): void {
-		$this->assertSame([], MatchResolver::normaliseKey(null));
-		$this->assertSame(['bsn', 'naam'], MatchResolver::normaliseKey(' bsn , naam,,bsn '));
-		$this->assertSame(['bsn', '1'], MatchResolver::normaliseKey(['bsn', ' ', 1]));
 	}
 }

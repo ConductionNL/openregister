@@ -35,6 +35,18 @@ use Opis\JsonSchema\Parsers\SchemaParser;
  */
 final class ExactMultipleOfKeywordParser extends MultipleOfKeywordParser {
 	/**
+	 * Constructor.
+	 *
+	 * Declared here, not inherited from opis's trait, so static analysis sees
+	 * an ordinary constructor on this class.
+	 *
+	 * @param string $keyword The keyword this parser reads (`multipleOf`).
+	 */
+	public function __construct(string $keyword) {
+		$this->keyword = $keyword;
+	}//end __construct()
+
+	/**
 	 * Parse the keyword, keeping opis's checks on the divisor.
 	 *
 	 * @param SchemaInfo   $info   The schema node.
@@ -45,6 +57,7 @@ final class ExactMultipleOfKeywordParser extends MultipleOfKeywordParser {
 	 *
 	 * @spec openspec/specs/object-validation/spec.md
 	 */
+	#[\Override]
 	public function parse(SchemaInfo $info, SchemaParser $parser, object $shared): ?Keyword {
 		$keyword = parent::parse(info: $info, parser: $parser, shared: $shared);
 		if ($keyword === null || get_class($keyword) !== MultipleOfKeyword::class) {
@@ -53,23 +66,4 @@ final class ExactMultipleOfKeywordParser extends MultipleOfKeywordParser {
 
 		return new ExactMultipleOfKeyword(divisor: $this->keywordValue(schema: $info->data()));
 	}//end parse()
-
-	/**
-	 * Replace opis's multipleOf parser in a draft's keyword parser list.
-	 *
-	 * @param array<int, mixed> $parsers The draft's keyword parsers.
-	 *
-	 * @return array<int, mixed> The same list with the exact parser in its place.
-	 *
-	 * @spec openspec/specs/object-validation/spec.md
-	 */
-	public static function swapInto(array $parsers): array {
-		foreach ($parsers as $index => $parser) {
-			if ($parser instanceof MultipleOfKeywordParser) {
-				$parsers[$index] = new self(keyword: 'multipleOf');
-			}
-		}
-
-		return $parsers;
-	}//end swapInto()
 }//end class

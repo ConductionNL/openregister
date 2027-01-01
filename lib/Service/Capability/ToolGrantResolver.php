@@ -169,7 +169,7 @@ class ToolGrantResolver {
 	 *
 	 * @var string
 	 */
-	public const CONSTRAINT_OPENER = '?';
+	public const CONSTRAINT_OPENER = ToolGrantCodec::CONSTRAINT_OPENER;
 
 	/**
 	 * Optional trailing fragment marking a grant entry as approval-waived,
@@ -183,14 +183,14 @@ class ToolGrantResolver {
 	 *
 	 * @var string
 	 */
-	public const WAIVER_FRAGMENT = '#noapproval';
+	public const WAIVER_FRAGMENT = ToolGrantCodec::WAIVER_FRAGMENT;
 
 	/**
 	 * Separates one argument constraint from the next.
 	 *
 	 * @var string
 	 */
-	public const CONSTRAINT_SEPARATOR = '&';
+	public const CONSTRAINT_SEPARATOR = ToolGrantCodec::CONSTRAINT_SEPARATOR;
 
 	/**
 	 * Marks a constraint value as a CLOSED SET rather than a pinned literal:
@@ -198,24 +198,44 @@ class ToolGrantResolver {
 	 *
 	 * @var string
 	 */
-	public const CONSTRAINT_SET_PREFIX = 'in:';
+	public const CONSTRAINT_SET_PREFIX = ToolGrantCodec::CONSTRAINT_SET_PREFIX;
 
 	/**
 	 * Constraint mode: the argument must equal one literal value exactly.
 	 *
 	 * @var string
 	 */
-	public const CONSTRAINT_MODE_PIN = 'pin';
+	public const CONSTRAINT_MODE_PIN = ToolGrantCodec::CONSTRAINT_MODE_PIN;
 
 	/**
 	 * Constraint mode: the argument must be a member of a closed value set.
 	 *
 	 * @var string
 	 */
-	public const CONSTRAINT_MODE_SET = 'set';
+	public const CONSTRAINT_MODE_SET = ToolGrantCodec::CONSTRAINT_MODE_SET;
 
 	/**
 	 * Resolve `Agent.tools` grants into a concrete tool id whitelist.
+	 *
+	 * AN AGENT WITH NO CONFIGURED TOOLS GETS NONE. This used to fall through to
+	 * "all discovered tools allowed", relying on `applyDefaultDeny()` to strip
+	 * the write verbs. Measured on the development instance 2026-08-16: the full
+	 * catalogue was 122 tools (~108,300 tokens), the legacy default yielded 81
+	 * tools (~101,000 tokens), an agent with 10 explicit grants got 10 tools
+	 * (~1,900 tokens). 89% of agents took that branch and received over half a
+	 * 200K context window of tool definitions on every turn; the write-verb strip
+	 * barely helped, because write tools are the cheap ones (no outputSchema).
+	 * Deny is also the safer direction: "unconfigured" meaning "may use
+	 * everything discovered" is a grant nobody made, widening as apps are installed.
+	 *
+	 * THERE IS NO OVERRIDE, deliberately. An earlier `HERMIQ_LEGACY_UNSCOPED_TOOLS=1`
+	 * escape hatch was the defect rather than the mitigation: invisible in the
+	 * product, and unscoped (unblocking one agent widened every unconfigured one).
+	 *
+	 * Text-only, NOT an error. `resolvesToNothing()` still returns false for this
+	 * case, because ToolLoop THROWS on it: an agent with no tools is a legitimate
+	 * conversational agent; only one whose CONFIGURED grants resolve to nothing is
+	 * broken.
 	 *
 	 * @param array<int, string> $grants Raw `Agent.tools` entries (exact ids,
 	 *                                   schema wildcards, verb subsets, `:write`
@@ -230,79 +250,59 @@ class ToolGrantResolver {
 	 */
 	public function resolve(array $grants, array $catalog): array {
 		$descriptorsById = $this->descriptorsById(catalog: $catalog);
-		$catalogIds = array_keys($descriptorsById);
-		$cleanGrants = $this->sanitizeGrants(grants: $grants);
-
+		$cleanGrants     = $this->sanitizeGrants(grants: $grants);
 		if ($cleanGrants === []) {
-			// AN AGENT WITH NO CONFIGURED TOOLS GETS NONE.
-			//
-			// This used to fall through to "all discovered tools allowed", relying
-			// on `applyDefaultDeny()` to strip the write verbs. Measured on the
-			// development instance 2026-08-16, that default was neither small nor
-			// rare:
-			//
-			//   full catalog                       122 tools  433,198 B  ~108,300 tok
-			//   what the legacy default yielded      81 tools  403,904 B  ~101,000 tok
-			//   an agent with 10 explicit grants     10 tools    7,777 B  ~  1,900 tok
-			//   an agent with  3 explicit grants      3 tools    2,412 B  ~    600 tok
-			//
-			// 89 of 111 agents had `tools` NULL and 10 more had `[]` — 89% of them
-			// took this branch and received ~101,000 tokens of tool definitions on
-			// every turn, over half a 200K context window, before the user said
-			// anything. The write-verb strip barely helped: write tools are the
-			// CHEAP ones (no outputSchema), so denying them removed 7% of the bytes
-			// while leaving the expensive read verbs in place.
-			//
-			// Deny is also the safer direction on its own terms. "Unconfigured"
-			// meaning "may use everything discovered on the instance" is a grant
-			// nobody made, widening automatically as apps are installed.
-			//
-			// THERE IS NO OVERRIDE, deliberately. An earlier revision of this
-			// change shipped `HERMIQ_LEGACY_UNSCOPED_TOOLS=1` as an escape hatch.
-			// From a security-by-design position that hatch was the defect rather
-			// than the mitigation: it is invisible (nothing in the product shows
-			// it is set, so an agent's true capability cannot be read from the
-			// agent) and it is unscoped (setting it to unblock ONE agent widens
-			// every unconfigured agent on the instance).
-			//
-			// Text-only, NOT an error. `resolvesToNothing()` deliberately still
-			// returns false for this case, because ToolLoop THROWS on it: routing
-			// unconfigured agents through that would have turned a tool-scoping
-			// change into 99 broken agents. An agent with no tools is a legitimate
-			// conversational agent; an agent whose CONFIGURED grants resolve to
-			// nothing is broken, and only the second is an exception.
 			return [];
 		}
 
-		// A tool has two names; canonicalise to the one the catalogue leads with.
-		//
-		// `McpProviderBridge` emits a dotted `mcpId` (`pipelinq.lead.get`) and an
-		// underscored `name` alias (`pipelinq_lead_get`), and the agent editor's
-		// own endpoint shows an operator the UNDERSCORED one. `expandGrant()`
-		// returns an exact grant verbatim, so an underscored grant stayed
-		// underscored and every downstream comparison against a dotted catalogue
-		// id missed — the tool-catalogue annotation reported ZERO granted tools
-		// for an agent that had just been given three (measured 2026-08-17).
-		//
-		// Mapping both aliases onto the descriptor's primary id here means the
-		// rest of the system sees exactly one id space, whichever form the
-		// operator wrote.
-		$canonical = [];
-		foreach ($descriptorsById as $id => $descriptor) {
-			$canonical[$id] = ($descriptor['mcpId'] ?? ($descriptor['name'] ?? $id));
-		}
+		return $this->expandGrants(grants: $cleanGrants, descriptorsById: $descriptorsById);
+	}//end resolve()
 
-		$resolved = [];
-		foreach ($cleanGrants as $grant) {
+	/**
+	 * Expand sanitised grants against the catalogue into canonical tool ids.
+	 *
+	 * @param array<int, string>                  $grants          Sanitised, non-empty grants.
+	 * @param array<string, array<string, mixed>> $descriptorsById The catalogue keyed by tool id.
+	 *
+	 * @return array<int, string> The resolved ids, each once.
+	 */
+	private function expandGrants(array $grants, array $descriptorsById): array {
+		$catalogIds = array_keys($descriptorsById);
+		$canonical  = self::canonicalIds(descriptorsById: $descriptorsById);
+		$resolved   = [];
+		foreach ($grants as $grant) {
 			foreach ($this->expandGrant(grant: $grant, catalogIds: $catalogIds) as $id) {
 				$resolved[($canonical[$id] ?? $id)] = true;
 			}
 		}
 
-		// `array_keys()` already returns a list — the array_values() this
-		// replaces was a no-op.
 		return array_keys($resolved);
-	}//end resolve()
+	}//end expandGrants()
+
+	/**
+	 * Each catalogue id mapped onto the name the catalogue leads with.
+	 *
+	 * A tool has two names: `McpProviderBridge` emits a dotted `mcpId`
+	 * (`pipelinq.lead.get`) and an underscored `name` alias (`pipelinq_lead_get`),
+	 * and the agent editor shows an operator the underscored one. `expandGrant()`
+	 * returns an exact grant verbatim, so an underscored grant used to miss every
+	 * comparison against a dotted catalogue id (the tool-catalogue annotation
+	 * reported ZERO granted tools for an agent just given three, measured
+	 * 2026-08-17). Mapping both aliases onto the primary id gives the rest of the
+	 * system one id space, whichever form the operator wrote.
+	 *
+	 * @param array<string, array<string, mixed>> $descriptorsById The catalogue keyed by tool id.
+	 *
+	 * @return array<string, string> Catalogue id => canonical id.
+	 */
+	private static function canonicalIds(array $descriptorsById): array {
+		$canonical = [];
+		foreach ($descriptorsById as $id => $descriptor) {
+			$canonical[$id] = ($descriptor['mcpId'] ?? ($descriptor['name'] ?? $id));
+		}
+
+		return $canonical;
+	}//end canonicalIds()
 
 	/**
 	 * Whether these grants say "no tools" ON PURPOSE — i.e. every entry is the
@@ -380,11 +380,14 @@ class ToolGrantResolver {
 	 *                            original order preserved.
 	 *
 	 * @spec openspec/specs/agent-tool-governance/spec.md#scenario-an-argument-scoped-grant-resolves-to-the-underlying-tool
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `ToolGrantCodec` is the stateless owner of the tool-id grammar
+	 *      (structured-tool-grants); there is nothing to inject.
 	 */
 	public function baseToolIds(array $grants): array {
 		$ids = [];
 		foreach ($this->sanitizeGrants(grants: $grants) as $grant) {
-			[$base] = $this->splitGrant(grant: $grant);
+			[$base] = ToolGrantCodec::splitGrantQuery(grant: $grant);
 			$ids[$base] = true;
 		}
 
@@ -418,13 +421,16 @@ class ToolGrantResolver {
 	 *                                                                                                Tool id => list of alternative constraint sets.
 	 *
 	 * @spec openspec/specs/agent-tool-governance/spec.md#requirement-argument-constraints-on-a-grant-are-enforced-at-invocation
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `ToolGrantCodec` is the stateless owner of the tool-id grammar
+	 *      (structured-tool-grants); there is nothing to inject.
 	 */
 	public function argumentConstraints(array $grants): array {
 		$constrained = [];
 		$sets = [];
 
 		foreach ($this->sanitizeGrants(grants: $grants) as $grant) {
-			[$base, $query] = $this->splitGrant(grant: $grant);
+			[$base, $query] = ToolGrantCodec::splitGrantQuery(grant: $grant);
 			if ($this->isWildcardGrant(grant: $base) === true) {
 				// A wildcard cannot be argument-scoped: the constraints would have
 				// to apply to ids only the catalog knows. `expandGrant()` drops
@@ -448,13 +454,16 @@ class ToolGrantResolver {
 	 * @param string|null $query The grant's constraint query, null when it has none.
 	 *
 	 * @return array<string, array{mode:string, values:array<int,string>}>
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `ToolGrantCodec` is the stateless owner of the tool-id grammar
+	 *      (structured-tool-grants); there is nothing to inject.
 	 */
 	private function constraintSetOf(?string $query): array {
 		if ($query === null) {
 			return [];
 		}
 
-		return $this->parseConstraints(query: $query);
+		return ToolGrantCodec::parseConstraintSet(query: $query);
 	}//end constraintSetOf()
 
 	/**
@@ -507,7 +516,7 @@ class ToolGrantResolver {
 
 		$violations = [];
 		foreach ($constraintSets as $set) {
-			$violation = self::violationForSet(set: $set, arguments: $arguments);
+			$violation = (new ConstraintSetMatcher())->violation(set: $set, arguments: $arguments);
 			if ($violation === null) {
 				// This alternative is satisfied — the call is permitted.
 				return null;
@@ -519,131 +528,6 @@ class ToolGrantResolver {
 		// Every alternative is violated: report the first one's.
 		return $violations[0];
 	}//end violationFor()
-
-	/**
-	 * The first constraint in ONE set that `$arguments` does not satisfy.
-	 *
-	 * An argument the set does not mention is left to the tool's own validation. An
-	 * argument the set DOES mention but the call omits is a violation, not a pass:
-	 * a pin that can be skipped by leaving the argument out is not a pin.
-	 *
-	 * @param array<string, array{mode:string, values:array<int,string>}> $set One constraint set.
-	 * @param array<string, mixed> $arguments The call's arguments.
-	 *
-	 * @return array{argument:string, mode:string, values:array<int,string>}|null
-	 */
-	private static function violationForSet(array $set, array $arguments): ?array {
-		foreach ($set as $argument => $constraint) {
-			if (array_key_exists($argument, $arguments) === false
-				|| self::valueConforms(value: $arguments[$argument], values: $constraint['values']) === false
-			) {
-				return ['argument' => $argument, 'mode' => $constraint['mode'], 'values' => $constraint['values']];
-			}
-		}
-
-		return null;
-	}//end violationForSet()
-
-	/**
-	 * Whether one present argument value is among a constraint's permitted values.
-	 *
-	 * @param mixed              $value  The argument value.
-	 * @param array<int, string> $values The permitted values.
-	 *
-	 * @return bool
-	 */
-	private static function valueConforms(mixed $value, array $values): bool {
-		if (is_scalar($value) === false && $value !== null) {
-			// A structured value cannot satisfy a scalar constraint — fail closed
-			// rather than stringify it into an accidental match.
-			return false;
-		}
-
-		return in_array(self::scalarToString(value: $value), $values, true);
-	}//end valueConforms()
-
-	/**
-	 * Render a scalar argument value as the string a constraint compares against.
-	 *
-	 * Booleans become `true`/`false` rather than `1`/``, so a grant can pin a
-	 * boolean argument readably and an unset-looking empty string can never
-	 * accidentally satisfy a `false` pin.
-	 *
-	 * @param mixed $value The scalar (or null) argument value.
-	 *
-	 * @return string
-	 */
-	private static function scalarToString(mixed $value): string {
-		if (is_bool($value) === true) {
-			if ($value === true) {
-				return 'true';
-			}
-
-			return 'false';
-		}
-
-		if ($value === null) {
-			return '';
-		}
-
-		return (string)$value;
-	}//end scalarToString()
-
-	/**
-	 * Split a grant into its base id and its raw constraint query, if any.
-	 *
-	 * Splits on the FIRST `?` only, so a constraint value may itself contain one.
-	 *
-	 * 🔴 The `#noapproval` fragment is stripped FIRST, before the `?` split.
-	 * Order is the whole correctness argument here: `mail.send?to=in:a,b#noapproval`
-	 * split the other way round yields a closed set whose last member is
-	 * `b#noapproval` — a constraint that can never be satisfied, silently
-	 * disabling the grant the owner thought they had widened. Doing it here, in
-	 * the ONE place every caller reaches the `?`, is why `baseToolIds()`,
-	 * `argumentConstraints()`, `hasWildcardGrant()` and `expandGrant()` all get
-	 * the fragment handled without each remembering to.
-	 *
-	 * @param string $grant The grant entry.
-	 *
-	 * @return array{0:string, 1:string|null} `[baseId, query|null]`.
-	 *
-	 * @spec openspec/specs/agent-capability-reach/spec.md#requirement-a-grant-may-carry-a-noapproval-waiver-fragment-parsed-before-any-other-grant-parsing
-	 */
-	private function splitGrant(string $grant): array {
-		[$grant] = self::splitWaiver(grant: $grant);
-
-		$position = strpos($grant, self::CONSTRAINT_OPENER);
-		if ($position === false) {
-			return [$grant, null];
-		}
-
-		$base = substr($grant, 0, $position);
-		$query = substr($grant, ($position + 1));
-		if ($query === '') {
-			// `id?` with nothing after it declares no constraint — identical to the
-			// bare exact-id grant rather than a grant that can never be satisfied.
-			return [$base, null];
-		}
-
-		return [$base, $query];
-	}//end splitGrant()
-
-	/**
-	 * Split a trailing `#noapproval` fragment off a grant entry.
-	 *
-	 * @param string $grant The raw grant entry.
-	 *
-	 * @return array{0:string, 1:bool} `[grantWithoutFragment, waived]`.
-	 *
-	 * @spec openspec/specs/agent-capability-reach/spec.md#requirement-a-grant-may-carry-a-noapproval-waiver-fragment-parsed-before-any-other-grant-parsing
-	 */
-	private static function splitWaiver(string $grant): array {
-		if (str_ends_with($grant, self::WAIVER_FRAGMENT) === false) {
-			return [$grant, false];
-		}
-
-		return [substr($grant, 0, (0 - strlen(self::WAIVER_FRAGMENT))), true];
-	}//end splitWaiver()
 
 	/**
 	 * The constraint sets belonging to WAIVED grant entries only, keyed by tool id.
@@ -668,35 +552,48 @@ class ToolGrantResolver {
 	 * @return array<string, array<int, array<string, array{mode:string, values:array<int,string>}>>>
 	 *
 	 * @spec openspec/specs/agent-capability-reach/spec.md#requirement-the-waiver-suppresses-the-approval-gate-and-nothing-else
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `ToolGrantCodec` is the stateless owner of the tool-id grammar
+	 *      (structured-tool-grants); there is nothing to inject.
 	 */
 	public function waivedConstraintSets(array $grants): array {
 		$sets = [];
 		foreach ($this->sanitizeGrants(grants: $grants) as $grant) {
-			[$stripped, $waived] = self::splitWaiver(grant: $grant);
-			if ($waived === false) {
-				continue;
+			$waived = $this->waivedBaseAndConstraints(grant: $grant);
+			if ($waived !== null) {
+				$sets[$waived[0]][] = $waived[1];
 			}
-
-			[$base, $query] = $this->splitGrant(grant: $stripped);
-			if ($this->isWildcardGrant(grant: $base) === true) {
-				// A waived wildcard would hand the model unattended use of every
-				// id the catalogue happens to contain, including ones added
-				// after the owner wrote the grant. `expandGrant()` already
-				// refuses a CONSTRAINED wildcard for the same reason; a waived
-				// one is the same mistake with a worse blast radius.
-				continue;
-			}
-
-			$parsed = [];
-			if ($query !== null) {
-				$parsed = $this->parseConstraints(query: $query);
-			}
-
-			$sets[$base][] = $parsed;
-		}//end foreach
+		}
 
 		return $sets;
 	}//end waivedConstraintSets()
+
+	/**
+	 * The base and parsed constraints of a waived, non-wildcard grant, or null for any other grant.
+	 *
+	 * @param string $grant One sanitised grant.
+	 *
+	 * @return array{0: string, 1: array}|null The base and its constraints, or null.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `ToolGrantCodec` is the stateless owner of the tool-id grammar
+	 *      (structured-tool-grants); there is nothing to inject.
+	 */
+	private function waivedBaseAndConstraints(string $grant): ?array {
+		[$stripped, $waived] = ToolGrantCodec::splitWaiver(grant: $grant);
+		if ($waived === false) {
+			return null;
+		}
+
+		[$base, $query] = ToolGrantCodec::splitGrantQuery(grant: $stripped);
+		// A waived wildcard would hand the model unattended use of every id the catalogue
+		// happens to contain, including ones added after the owner wrote the grant;
+		// `expandGrant()` refuses a CONSTRAINED wildcard for the same reason.
+		if ($this->isWildcardGrant(grant: $base) === true) {
+			return null;
+		}
+
+		return [$base, $this->constraintSetOf(query: $query)];
+	}//end waivedBaseAndConstraints()
 
 	/**
 	 * Whether a specific invocation is covered by a waived grant entry.
@@ -726,70 +623,6 @@ class ToolGrantResolver {
 	}//end waivedBy()
 
 	/**
-	 * Parse a grant's raw constraint query into an `argument => constraint` map.
-	 *
-	 * `key=value` pins; `key=in:a,b,c` declares a closed set. Keys and values are
-	 * percent-decoded, so a value containing `&` or `,` can be expressed. An entry
-	 * with no `=`, or an empty key, is DROPPED — a constraint nobody can satisfy
-	 * would silently disable the grant, and a constraint nobody can violate would
-	 * silently widen it; dropping the malformed entry leaves the well-formed ones
-	 * enforced.
-	 *
-	 * @param string $query The raw constraint query (everything after the `?`).
-	 *
-	 * @return array<string, array{mode:string, values:array<int,string>}>
-	 */
-	private function parseConstraints(string $query): array {
-		$constraints = [];
-		foreach (explode(self::CONSTRAINT_SEPARATOR, $query) as $pair) {
-			if (str_contains($pair, '=') === false) {
-				continue;
-			}
-
-			[$rawKey, $rawValue] = explode('=', $pair, 2);
-
-			$key = rawurldecode(trim($rawKey));
-			if ($key === '') {
-				continue;
-			}
-
-			$constraints[$key] = $this->parseConstraintValue(rawValue: $rawValue);
-		}
-
-		return $constraints;
-	}//end parseConstraints()
-
-	/**
-	 * Parse one constraint's right-hand side into its mode and permitted values.
-	 *
-	 * @param string $rawValue The raw (still percent-encoded) value.
-	 *
-	 * @return array{mode:string, values:array<int,string>}
-	 */
-	private function parseConstraintValue(string $rawValue): array {
-		if (str_starts_with($rawValue, self::CONSTRAINT_SET_PREFIX) === false) {
-			return [
-				'mode' => self::CONSTRAINT_MODE_PIN,
-				'values' => [rawurldecode($rawValue)],
-			];
-		}
-
-		$members = explode(',', substr($rawValue, strlen(self::CONSTRAINT_SET_PREFIX)));
-
-		$values = [];
-		foreach ($members as $member) {
-			$decoded = rawurldecode($member);
-			if ($decoded === '' || in_array($decoded, $values, true) === true) {
-				continue;
-			}
-
-			$values[] = $decoded;
-		}
-
-		return ['mode' => self::CONSTRAINT_MODE_SET, 'values' => $values];
-	}//end parseConstraintValue()
-
-	/**
 	 * Whether any grant entry uses the `{app}.{schema}.*` (or `.*:write`) wildcard
 	 * form — used by `ToolLoop` to decide whether the full catalog must be fetched
 	 * to expand grants (an exact-id-only whitelist never needs it).
@@ -799,10 +632,13 @@ class ToolGrantResolver {
 	 * @return bool
 	 *
 	 * @spec openspec/specs/agent-tool-governance/spec.md#requirement-schema-scoped-whitelist-grants-with-default-deny-for-writedestructive-tools
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `ToolGrantCodec` is the stateless owner of the tool-id grammar
+	 *      (structured-tool-grants); there is nothing to inject.
 	 */
 	public function hasWildcardGrant(array $grants): bool {
 		foreach ($this->sanitizeGrants(grants: $grants) as $grant) {
-			[$base] = $this->splitGrant(grant: $grant);
+			[$base] = ToolGrantCodec::splitGrantQuery(grant: $grant);
 			if ($this->isWildcardGrant(grant: $base) === true) {
 				return true;
 			}
@@ -840,18 +676,21 @@ class ToolGrantResolver {
 	 * @spec openspec/specs/agent-tool-governance/spec.md#requirement-schema-scoped-whitelist-grants-with-default-deny-for-writedestructive-tools
 	 * @spec openspec/specs/agent-tool-governance/spec.md#scenario-a-declared-hint-overrides-a-conflicting-verb-suffix
 	 * @spec openspec/specs/agent-tool-governance/spec.md#scenario-a-hint-less-curated-tool-fails-closed
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `ToolGrantCodec` is the stateless owner of the tool-id grammar
+	 *      (structured-tool-grants); there is nothing to inject.
 	 */
 	public static function isWriteOrDestructive(string $id, ?array $descriptor = null): bool {
 		if ($descriptor !== null) {
-			$fromHints = self::classifyFromHints(descriptor: $descriptor);
+			$fromHints = (new ToolHintClassifier())->classify(descriptor: $descriptor);
 			if ($fromHints !== null) {
 				return $fromHints;
 			}
 		}
 
-		$parts = explode('.', $id);
-		if (count($parts) === 3) {
-			return in_array(end($parts), self::WRITE_VERBS, true);
+		$action = (new ToolGrantCodec())->derivedActionOf(id: $id);
+		if ($action !== null) {
+			return in_array($action, self::WRITE_VERBS, true);
 		}
 
 		// Hint-less, non-3-segment id: unclassifiable by any positive signal —
@@ -901,68 +740,6 @@ class ToolGrantResolver {
 	}//end requiresGrant()
 
 	/**
-	 * Classify a descriptor from its declared hint keys only — `scope` first
-	 * (closed vocabulary), then `destructiveHint`, then `readOnlyHint`; the
-	 * first key the descriptor actually sets wins.
-	 *
-	 * @param array<string,mixed> $descriptor The catalog descriptor.
-	 *
-	 * @return bool|null `true`/`false` when a hint key is present and usable,
-	 *                   `null` when the descriptor sets none of them (caller
-	 *                   falls back to the verb-suffix/fail-closed rules).
-	 */
-	private static function classifyFromHints(array $descriptor): ?bool {
-		$fromScope = self::scopeVerdict(descriptor: $descriptor);
-		if ($fromScope !== null) {
-			return $fromScope;
-		}
-
-		$destructive = self::boolHint(descriptor: $descriptor, key: 'destructiveHint');
-		if ($destructive !== null) {
-			return ($destructive === true);
-		}
-
-		$readOnly = self::boolHint(descriptor: $descriptor, key: 'readOnlyHint');
-		if ($readOnly !== null) {
-			return ($readOnly === false);
-		}
-
-		return null;
-	}//end classifyFromHints()
-
-	/**
-	 * Classify from the descriptor's `scope` alone: a write verb is a write, any
-	 * other string is not; null when `scope` is absent or not a string.
-	 *
-	 * @param array<string,mixed> $descriptor The catalog descriptor.
-	 *
-	 * @return bool|null
-	 */
-	private static function scopeVerdict(array $descriptor): ?bool {
-		if (isset($descriptor['scope']) === true && is_string($descriptor['scope']) === true) {
-			return in_array($descriptor['scope'], self::WRITE_VERBS, true);
-		}
-
-		return null;
-	}//end scopeVerdict()
-
-	/**
-	 * A boolean hint the descriptor sets, or null when the key is absent or not a bool.
-	 *
-	 * @param array<string,mixed> $descriptor The catalog descriptor.
-	 * @param string              $key        The hint key.
-	 *
-	 * @return bool|null
-	 */
-	private static function boolHint(array $descriptor, string $key): ?bool {
-		if (array_key_exists($key, $descriptor) === false || is_bool($descriptor[$key]) === false) {
-			return null;
-		}
-
-		return $descriptor[$key];
-	}//end boolHint()
-
-	/**
 	 * Expand one grant entry into zero or more concrete catalog ids.
 	 *
 	 * An argument-scoped grant contributes its BASE id only — the constraints
@@ -979,9 +756,12 @@ class ToolGrantResolver {
 	 * @return array<int, string>
 	 *
 	 * @spec openspec/specs/agent-tool-governance/spec.md#scenario-an-argument-scoped-grant-resolves-to-the-underlying-tool
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `ToolGrantCodec` is the stateless owner of the tool-id grammar
+	 *      (structured-tool-grants); there is nothing to inject.
 	 */
 	private function expandGrant(string $grant, array $catalogIds): array {
-		[$grant, $query] = $this->splitGrant(grant: $grant);
+		[$grant, $query] = ToolGrantCodec::splitGrantQuery(grant: $grant);
 
 		if ($query !== null && $this->isWildcardGrant(grant: $grant) === true) {
 			return [];

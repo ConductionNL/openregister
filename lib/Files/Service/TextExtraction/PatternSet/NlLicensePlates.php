@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Service\TextExtraction\PatternSet;
 
-use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
+use OCA\OpenRegister\Files\Service\TextExtraction\EntityVocabulary;
 use OCA\OpenRegister\Formats\IdentifierFormats;
 use OCA\OpenRegister\Formats\LicensePlateNlFormat;
 
@@ -41,7 +41,7 @@ use OCA\OpenRegister\Formats\LicensePlateNlFormat;
  *
  * The sidecode rule itself is the Formats component's; none is copied here.
  *
- * @spec openspec/changes/detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
+ * @spec openspec/specs/pii-entity-detection/spec.md
  */
 final class NlLicensePlates {
 
@@ -105,7 +105,7 @@ final class NlLicensePlates {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) IdentifierFormats is the Formats component's factory, as NlPatternSet uses it for the BSN.
 	 *
-	 * @spec openspec/changes/detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
+	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
 	public function __construct(?LicensePlateNlFormat $format=null) {
 		$this->format = ($format ?? IdentifierFormats::licensePlateNl());
@@ -118,26 +118,53 @@ final class NlLicensePlates {
 	 *
 	 * @return array<int, array{type: string, value: string, category: string, position_start: int, position_end: int, confidence: float, sidecode: int}>
 	 *
-	 * @spec openspec/changes/detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
+	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
 	public function detect(string $text): array {
+		return array_merge($this->hyphenatedPlates(text: $text), $this->compactPlates(text: $text));
+	}//end detect()
+
+	/**
+	 * The hyphenated plates in a text: every candidate with a known sidecode.
+	 *
+	 * @param string $text The text to scan.
+	 *
+	 * @return array<int, array{type: string, value: string, category: string, position_start: int, position_end: int, confidence: float, sidecode: int}>
+	 *
+	 * @spec openspec/specs/pii-entity-detection/spec.md
+	 */
+	private function hyphenatedPlates(string $text): array {
 		$plates = [];
 		foreach ($this->candidates(pattern: self::HYPHENATED, text: $text) as [$candidate, $offset]) {
 			$sidecode = $this->format->sidecode(value: $candidate);
 			if ($sidecode !== null) {
-				$plates[] = $this->plate(candidate: $candidate, offset: $offset, found: [$sidecode, self::HYPHENATED_CONFIDENCE]);
-			}
-		}
-
-		foreach ($this->candidates(pattern: self::COMPACT, text: $text) as [$candidate, $offset]) {
-			$sidecode = $this->format->sidecode(value: $candidate);
-			if ($sidecode !== null && $this->hasContextBefore(text: $text, offset: $offset) === true) {
-				$plates[] = $this->plate(candidate: $candidate, offset: $offset, found: [$sidecode, self::COMPACT_CONFIDENCE]);
+				$plates[] = $this->plate(match: [$candidate, $offset], found: [$sidecode, self::HYPHENATED_CONFIDENCE]);
 			}
 		}
 
 		return $plates;
-	}//end detect()
+	}//end hyphenatedPlates()
+
+	/**
+	 * The compact plates in a text: a candidate with a known sidecode counts only after a context word.
+	 *
+	 * @param string $text The text to scan.
+	 *
+	 * @return array<int, array{type: string, value: string, category: string, position_start: int, position_end: int, confidence: float, sidecode: int}>
+	 *
+	 * @spec openspec/specs/pii-entity-detection/spec.md
+	 */
+	private function compactPlates(string $text): array {
+		$plates = [];
+		foreach ($this->candidates(pattern: self::COMPACT, text: $text) as [$candidate, $offset]) {
+			$sidecode = $this->format->sidecode(value: $candidate);
+			if ($sidecode !== null && $this->hasContextBefore(text: $text, offset: $offset) === true) {
+				$plates[] = $this->plate(match: [$candidate, $offset], found: [$sidecode, self::COMPACT_CONFIDENCE]);
+			}
+		}
+
+		return $plates;
+	}//end compactPlates()
 
 	/**
 	 * The matches of a candidate pattern with their byte offsets.
@@ -178,17 +205,17 @@ final class NlLicensePlates {
 	/**
 	 * One plate entity.
 	 *
-	 * @param string                    $candidate The matched text.
-	 * @param int                       $offset    Its byte offset.
-	 * @param array{0: int, 1: float} $found     The sidecode and the confidence.
+	 * @param array{0: string, 1: int} $match The matched text and its byte offset.
+	 * @param array{0: int, 1: float}  $found The sidecode and the confidence.
 	 *
 	 * @return array{type: string, value: string, category: string, position_start: int, position_end: int, confidence: float, sidecode: int}
 	 */
-	private function plate(string $candidate, int $offset, array $found): array {
+	private function plate(array $match, array $found): array {
+		[$candidate, $offset] = $match;
 		return [
-			'type' => EntityRecognitionHandler::ENTITY_TYPE_LICENSE_PLATE,
+			'type' => EntityVocabulary::ENTITY_TYPE_LICENSE_PLATE,
 			'value' => $candidate,
-			'category' => EntityRecognitionHandler::CATEGORY_PERSONAL_DATA,
+			'category' => EntityVocabulary::CATEGORY_PERSONAL_DATA,
 			'position_start' => $offset,
 			'position_end' => ($offset + strlen($candidate)),
 			'confidence' => $found[1],

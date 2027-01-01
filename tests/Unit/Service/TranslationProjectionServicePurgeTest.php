@@ -21,25 +21,24 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\RegisterMapper;
-use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\TranslationMapper;
-use OCA\OpenRegister\Service\Object\TranslationHandler;
-use OCA\OpenRegister\Service\RegisterSchemaMappers;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
 use OCA\OpenRegister\Service\TranslationProjectionService;
-use OCA\OpenRegister\Service\TranslationStores;
+use OCA\OpenRegister\Service\TranslationRows;
+use OCA\OpenRegister\Service\TranslationTargets;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\TranslationProjectionService
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Service\RegisterSchemaMappers
- * @uses   \OCA\OpenRegister\Service\TranslationStores
- */
+#[CoversClass(\OCA\OpenRegister\Service\TranslationProjectionService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\TranslationRows::class)]
+#[CoversClass(\OCA\OpenRegister\Service\TranslationTargets::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class TranslationProjectionServicePurgeTest extends TestCase {
 
 	/**
@@ -68,9 +67,9 @@ final class TranslationProjectionServicePurgeTest extends TestCase {
 		$this->translationMapper = $this->createMock(TranslationMapper::class);
 		$this->logger            = $this->createMock(LoggerInterface::class);
 		$this->service           = new TranslationProjectionService(
-			new TranslationStores($this->translationMapper, $this->createMock(TranslationHandler::class)),
-			new RegisterSchemaMappers($this->createMock(RegisterMapper::class), $this->createMock(SchemaMapper::class)),
-			$this->createMock(IUserSession::class),
+			new TranslationRows($this->translationMapper, $this->createMock(IUserSession::class), $this->logger),
+			$this->createMock(ObjectReaderInterface::class),
+			new TranslationTargets($this->createMock(SchemaLookupInterface::class)),
 			$this->logger
 		);
 	}//end setUp()
@@ -92,6 +91,8 @@ final class TranslationProjectionServicePurgeTest extends TestCase {
 	 * purge() drops every translation row of the object.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#purge-drops-every-translation-row-for-an-object
 	 */
 	public function testPurgeDeletesTheObjectsRows(): void {
 		$this->translationMapper->expects($this->once())->method('deleteByObject')->with('uuid-1')->willReturn(3);
@@ -116,6 +117,8 @@ final class TranslationProjectionServicePurgeTest extends TestCase {
 	 * A failing delete is logged as a warning and not rethrown.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#purge-drops-every-translation-row-for-an-object
 	 */
 	public function testPurgeFailureIsLoggedNotThrown(): void {
 		$this->translationMapper->method('deleteByObject')->willThrowException(new RuntimeException('db down'));

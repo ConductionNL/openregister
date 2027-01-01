@@ -69,6 +69,7 @@ OpenRegister recognizes these entity types for GDPR compliance:
 | **DATE** | Dates and times | 2025-01-15, January 15th | Temporal Data |
 | **IBAN** | Bank account numbers | NL91 ABNA 0417 1643 00 | Sensitive PII |
 | **SSN** | Social security numbers | 123-45-6789 | Sensitive PII |
+| **LICENSE_PLATE** | Vehicle registration (Dutch plates, from the `nl` set) | 12-GBK-3, AB-12-CD | Personal Data |
 
 ### NER Process Flow
 
@@ -395,6 +396,56 @@ return [
     ]
 ];
 ```
+
+## Country-specific identifiers
+
+Some identifiers only exist in one country and need that country's rules to be
+found reliably. OpenRegister groups these rules in **jurisdiction sets**. An enabled
+set runs after every detection method (regex, MITIE, Presidio, LLM or hybrid), so
+a Dutch licence plate is found whichever method you choose.
+
+### The Dutch set (`nl`)
+
+The `nl` set finds two identifiers:
+
+- **Licence plates** (`LICENSE_PLATE`). The fourteen Dutch sidecodes and their letter
+  rules live in `lib/Formats/LicensePlateNlFormat.php`, also used to validate the
+  `license-plate-nl` format on a schema property.
+- **BSN** (`SSN`), checked with the eleven test.
+
+When a backend such as Presidio already found an entity on the same text span,
+the backend's entity is kept.
+
+### The false-positive guard
+
+A plate is six characters in three groups, which is also the shape of many case
+numbers, dates and product codes. A candidate only counts as a plate when:
+
+1. A hyphenated candidate matches one sidecode exactly and stands alone: no letter,
+   digit or hyphen directly before or after it. `ZK-12-AB-34` and `2024-12-AB`
+   yield nothing.
+2. An unhyphenated candidate such as `12GBK3` has one of the words `kenteken`,
+   `kentekenplaat`, `voertuig`, `license plate`, `licence plate` or `registration`
+   within 30 characters before it.
+3. Its letters are allowed for that sidecode.
+4. Its span is not already a BSN or IBAN.
+
+A hyphenated match has confidence 0.8, an unhyphenated match with a context word 0.6.
+Both clear the default threshold of 0.5.
+
+### The setting
+
+**Administration settings > Open Register > Search and text**, in the **Entity Recognition**
+card (shown once entity recognition is on), **Country-specific identifiers** chooses the enabled
+sets. The default follows the server's default phone region
+(`default_phone_region` in `config.php`): `NL` enables `nl`, any other region enables
+none. Through the API the setting is `entityPatternSets` on `PATCH /api/settings/files`;
+an unknown code is refused with 400 naming it, and `[]` switches every set off.
+
+![The Country-specific identifiers setting](../images/settings/country-specific-identifiers.png)
+
+When a file is anonymised, a detected plate is replaced by its label in the reader's
+language, for example `[KENTEKEN: 1]` for a Dutch reader.
 
 ## GDPR Compliance
 

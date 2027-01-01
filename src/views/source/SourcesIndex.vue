@@ -7,6 +7,7 @@ import { navigationStore, sourceStore } from '../../store/store.js'
 <template>
 	<NcAppContent>
 		<CnIndexPage
+			:documentationUrl="documentationUrl"
 			:title="t('openregister', 'Sources')"
 			:description="
 				t(
@@ -23,7 +24,7 @@ import { navigationStore, sourceStore } from '../../store/store.js'
 			:selectedIds="selectedSources"
 			v-bind="builtinActionsOff"
 			showViewToggle
-			:addLabel="t('openregister', 'Add Source')"
+			:addLabel="t('openregister', 'Add source')"
 			rowKey="id"
 			:emptyText="emptyContentName"
 			:refreshing="isRefreshing"
@@ -145,6 +146,17 @@ export default {
 	},
 
 	mixins: [localPagination],
+
+	props: {
+		/**
+		 * Documentation link for the Actions menu, from the manifest page's
+		 * `config.documentationUrl` (CnPageRenderer forwards config as props).
+		 */
+		documentationUrl: {
+			type: String,
+			default: '',
+		},
+	},
 
 	data() {
 		return {

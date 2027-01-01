@@ -29,7 +29,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
+use OCA\OpenRegister\Files\Service\File\TagCaller;
 use OCA\OpenRegister\Files\Service\File\TaggingHandler;
+use OCA\OpenRegister\Files\Service\File\FileOwnershipHandlerInterface;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\SystemTag\ISystemTag;
@@ -38,14 +40,20 @@ use OCP\SystemTag\ISystemTagObjectMapper;
 use OCP\SystemTag\TagAlreadyExistsException;
 use OCP\SystemTag\TagCreationForbiddenException;
 use OCP\SystemTag\TagNotFoundException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 use Throwable;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\TaggingHandler
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\TaggingHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\TagCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\TagColour::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\InternalTagHider::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\NamedTagResolver::class)]
 class TaggingHandlerGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/tagging-handler-golden.json';
@@ -141,9 +149,7 @@ class TaggingHandlerGoldenTest extends TestCase {
 		];
 	}//end scenarios()
 
-	/**
-	 * @dataProvider cases
-	 */
+	#[DataProvider('cases')]
 	public function testTaggingHandlerMatchesGolden(string $name): void {
 		$recorded = $this->record(scenario: self::scenarios()[$name]);
 
@@ -187,10 +193,14 @@ class TaggingHandlerGoldenTest extends TestCase {
 		};
 
 		$handler = new TaggingHandler(
-			$this->manager(scenario: $scenario),
+			$manager = $this->manager(scenario: $scenario),
 			$this->mapper(scenario: $scenario),
 			$logger,
-			$this->session(scenario: $scenario)
+			new TagCaller(
+				userSession: $this->session(scenario: $scenario),
+				systemTagManager: $manager,
+				fileAccount: $this->createMock(FileOwnershipHandlerInterface::class)
+			)
 		);
 
 		$call = $scenario['call'];
@@ -218,6 +228,22 @@ class TaggingHandlerGoldenTest extends TestCase {
 				}
 
 				return $this->tagsMatching(pattern: $pattern);
+			}
+		);
+		$manager->method('getTag')->willReturnCallback(
+			function (string $tagName, bool $userVisible, bool $userAssignable) use ($scenario): ISystemTag {
+				$this->calls[] = 'getTag(' . $tagName . ', ' . var_export($userVisible, true) . ', ' . var_export($userAssignable, true) . ')';
+				if (($scenario['all'] ?? null) === 'throw') {
+					throw new RuntimeException('store down');
+				}
+
+				foreach ($this->store as $id => $data) {
+					if ($data['name'] === $tagName && $data['visible'] === $userVisible && $data['assignable'] === $userAssignable) {
+						return $this->tag(id: (string)$id);
+					}
+				}
+
+				throw new TagNotFoundException('no such tag');
 			}
 		);
 		$manager->method('getTagsByIds')->willReturnCallback(

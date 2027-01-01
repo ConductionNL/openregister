@@ -84,6 +84,7 @@ class CaseAccessControl implements CaseAccessControlInterface {
 	 *
 	 * @spec openspec/specs/dsar-case-api/spec.md
 	 */
+	#[\Override]
 	public function mayAct(array $case): bool {
 		$user = $this->membership->userSession->getUser();
 		if ($user === null) {

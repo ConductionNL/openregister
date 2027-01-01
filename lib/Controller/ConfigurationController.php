@@ -70,53 +70,6 @@ class ConfigurationController extends Controller {
 	use \OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 
 	/**
-	 * The fields a create reads, in order, with their defaults.
-	 *
-	 * @var array<string, mixed>
-	 */
-	private const CREATE_DEFAULTS = [
-		'title' => 'New Configuration',
-		'description' => '',
-		'type' => 'manual',
-		'sourceType' => 'local',
-		'sourceUrl' => null,
-		'app' => null,
-		'version' => '1.0.0',
-		'localVersion' => null,
-		'registers' => [],
-		'schemas' => [],
-		'objects' => [],
-		'autoUpdate' => false,
-		'notificationGroups' => [],
-		'githubRepo' => null,
-		'githubBranch' => null,
-		'githubPath' => null,
-	];
-
-	/**
-	 * The fields an update may change (when given and not null) with their setters.
-	 *
-	 * @var array<string, string>
-	 */
-	private const UPDATE_SETTERS = [
-		'title' => 'setTitle',
-		'description' => 'setDescription',
-		'type' => 'setType',
-		'sourceType' => 'setSourceType',
-		'sourceUrl' => 'setSourceUrl',
-		'app' => 'setApp',
-		'localVersion' => 'setLocalVersion',
-		'registers' => 'setRegisters',
-		'schemas' => 'setSchemas',
-		'objects' => 'setObjects',
-		'autoUpdate' => 'setAutoUpdate',
-		'notificationGroups' => 'setNotificationGroups',
-		'githubRepo' => 'setGithubRepo',
-		'githubBranch' => 'setGithubBranch',
-		'githubPath' => 'setGithubPath',
-	];
-
-	/**
 	 * Configuration mapper instance.
 	 *
 	 * @var ConfigurationMapperInterface The configuration mapper instance.
@@ -212,7 +165,7 @@ class ConfigurationController extends Controller {
 	 *
 	 * @NoCSRFRequired
 	 *
-	 * @psalm-return JSONResponse<200|500, array<'Failed to fetch configurations'|Configuration>, array<never, never>>
+	 * @psalm-return JSONResponse<200|500, array<'Failed to fetch configurations'|Configuration>, array{}>
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
@@ -246,9 +199,9 @@ class ConfigurationController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @psalm-return JSONResponse<200, Configuration,
-	 *     array<never, never>>|JSONResponse<403|404|500,
+	 *     array{}>|JSONResponse<403|404|500,
 	 *     array{error: string},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
@@ -433,7 +386,7 @@ class ConfigurationController extends Controller {
 	 */
 	private function newConfiguration(array $data): Configuration {
 		$configuration = new Configuration();
-		foreach (self::CREATE_DEFAULTS as $field => $default) {
+		foreach (self::fields(key: 'createDefaults') as $field => $default) {
 			$setter = 'set' . ucfirst($field);
 			$configuration->$setter($data[$field] ?? $default);
 		}
@@ -496,7 +449,7 @@ class ConfigurationController extends Controller {
 	 * @return void
 	 */
 	private function applyConfigurationUpdates(Configuration $configuration, array $data): void {
-		foreach (self::UPDATE_SETTERS as $field => $setter) {
+		foreach (self::fields(key: 'updateSetters') as $field => $setter) {
 			if (($data[$field] ?? null) !== null) {
 				$configuration->$setter($data[$field]);
 			}
@@ -695,7 +648,7 @@ class ConfigurationController extends Controller {
 	 *
 	 * @NoCSRFRequired
 	 *
-	 * @psalm-return JSONResponse<200|403|404|500, array, array<never, never>>
+	 * @psalm-return JSONResponse<200|403|404|500, array, array{}>
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
@@ -748,7 +701,7 @@ class ConfigurationController extends Controller {
 	 *     organization?: array{name: string, avatar_url: ''|mixed,
 	 *     type: 'User'|mixed, url: ''|mixed}, config: array,
 	 *     project_id?: mixed, ref?: 'main'|mixed}|mixed,...},
-	 *     page?: int, per_page?: int}, array<never, never>>
+	 *     page?: int, per_page?: int}, array{}>
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
@@ -772,8 +725,8 @@ class ConfigurationController extends Controller {
 	}//end discover()
 
 	/**
-	 * Search configurations on a source. The GitLab search always runs; a
-	 * GitHub request then replaces its result with the GitHub search.
+	 * Search configurations on the requested source only. A GitHub search no
+	 * longer calls GitLab first, so a GitLab outage cannot fail it.
 	 *
 	 * @param string               $source The lower-cased source
 	 * @param array<string, mixed> $data   The request parameters
@@ -789,12 +742,11 @@ class ConfigurationController extends Controller {
 			return new JSONResponse(data: ['error' => 'Invalid source. Must be "github" or "gitlab"'], statusCode: 400);
 		}
 
-		$results = $this->searchGitLab(search: $search, page: $page);
 		if ($source === 'github') {
-			$results = $this->searchGitHub(search: $search, page: $page);
+			return new JSONResponse(data: $this->searchGitHub(search: $search, page: $page), statusCode: 200);
 		}
 
-		return new JSONResponse(data: $results, statusCode: 200);
+		return new JSONResponse(data: $this->searchGitLab(search: $search, page: $page), statusCode: 200);
 	}//end discoverIn()
 
 	/**
@@ -1104,15 +1056,27 @@ class ConfigurationController extends Controller {
 		}
 
 		$projectId = $this->gitlabHandler->getProjectByPath(namespace: $namespace, project: $project)['id'];
-		$this->logger->debug(
-			message: '[ConfigurationController] Fetching GitLab configurations',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'namespace' => $namespace, 'project' => $project,
-				'project_id' => $projectId, 'ref' => $ref]
+		$this->logGitLabConfigurationsFetch(
+			context: ['namespace' => $namespace, 'project' => $project, 'project_id' => $projectId, 'ref' => $ref]
 		);
 
 		$files = $this->gitlabHandler->listConfigurationFiles(project: new GitLabProjectRef(projectId: $projectId, ref: $ref));
 		return new JSONResponse(data: ['files' => $files], statusCode: 200);
 	}//end gitLabConfigurations()
+
+	/**
+	 * Log the fetch of the configuration files of a GitLab project.
+	 *
+	 * @param array<string, mixed> $context The namespace, project, project id and ref
+	 *
+	 * @return void
+	 */
+	private function logGitLabConfigurationsFetch(array $context): void {
+		$this->logger->debug(
+			message: '[ConfigurationController] Fetching GitLab configurations',
+			context: ['file' => __FILE__, 'line' => __LINE__] + $context
+		);
+	}//end logGitLabConfigurationsFetch()
 
 	/**
 	 * Fetch configuration data from GitHub repository.
@@ -1240,6 +1204,8 @@ class ConfigurationController extends Controller {
 	 * @return string The URL
 	 *
 	 * @throws Exception With code 400 when the URL may not be fetched
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SafeFetchUrl is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function safeFetchUrl(mixed $url): string {
 		if (empty($url) === true) {
@@ -1730,7 +1696,7 @@ class ConfigurationController extends Controller {
 	 *
 	 * @return JSONResponse JSON response with publish result
 	 *
-	 * @spec openspec/changes/capability-rows-verified-b/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function publishToGitLab(int $id): JSONResponse {
 		// Authorization: like publishToGitHub, this writes with the shared
@@ -1775,8 +1741,25 @@ class ConfigurationController extends Controller {
 		}
 
 		$params['path'] = $this->publishPath(path: $params['path'], configuration: $configuration);
-		$projectId      = $this->gitlabHandler->getProjectByPath(namespace: $params['namespace'], project: $params['project'])['id'];
-		$result         = $this->gitlabHandler->publishFile(
+		$published      = $this->publishGitLabFile(configuration: $configuration, params: $params);
+
+		return $this->gitLabPublishResponse(configuration: $configuration, published: $published);
+	}//end publishGitLab()
+
+	/**
+	 * Write the exported configuration to its GitLab file and record that
+	 * file as the configuration's source URL.
+	 *
+	 * @param Configuration         $configuration The configuration
+	 * @param array<string, string> $params        The namespace, project, path, branch and commit message
+	 *
+	 * @return array<string, mixed> The params plus `file_url` and `is_update`
+	 *
+	 * @throws Exception When the project lookup, export or publish fails
+	 */
+	private function publishGitLabFile(Configuration $configuration, array $params): array {
+		$projectId = $this->gitlabHandler->getProjectByPath(namespace: $params['namespace'], project: $params['project'])['id'];
+		$result    = $this->gitlabHandler->publishFile(
 			project: new GitLabProjectRef(projectId: (int) $projectId, ref: $params['branch']),
 			path: $params['path'],
 			content: $this->prepareConfigurationForGitLab(configuration: $configuration, params: $params),
@@ -1789,19 +1772,31 @@ class ConfigurationController extends Controller {
 		$configuration->setSourceUrl($sourceUrl);
 		$this->configurationMapper->update($configuration);
 
+		return $params + ['file_url' => $sourceUrl, 'is_update' => $result['is_update']];
+	}//end publishGitLabFile()
+
+	/**
+	 * The success response of a GitLab publish.
+	 *
+	 * @param Configuration        $configuration The published configuration
+	 * @param array<string, mixed> $published     The branch, path, file_url and is_update of the publish
+	 *
+	 * @return JSONResponse The 200 response
+	 */
+	private function gitLabPublishResponse(Configuration $configuration, array $published): JSONResponse {
 		return new JSONResponse(
 			data: [
 				'success' => true,
 				'message' => 'Configuration published successfully to GitLab',
 				'configurationId' => $configuration->getId(),
-				'branch' => $params['branch'],
-				'path' => $params['path'],
-				'file_url' => $sourceUrl,
-				'is_update' => $result['is_update'],
+				'branch' => $published['branch'],
+				'path' => $published['path'],
+				'file_url' => $published['file_url'],
+				'is_update' => $published['is_update'],
 			],
 			statusCode: 200
 		);
-	}//end publishGitLab()
+	}//end gitLabPublishResponse()
 
 	/**
 	 * The exported configuration as JSON, with the local source dropped and
@@ -1877,7 +1872,7 @@ class ConfigurationController extends Controller {
 	 *
 	 * @return JSONResponse|null Error response if validation fails, null if valid.
 	 *
-	 * @psalm-return JSONResponse<400, array{error: 'Only local configurations can be published'}, array<never, never>>|null
+	 * @psalm-return JSONResponse<400, array{error: 'Only local configurations can be published'}, array{}>|null
 	 */
 	private function validateConfigurationForPublishing(Configuration $configuration): ?JSONResponse {
 		if ($configuration->getIsLocal() !== true) {
@@ -2078,22 +2073,49 @@ class ConfigurationController extends Controller {
 	 * @return JSONResponse JSON response with publish success data
 	 */
 	private function buildPublishSuccessResponse(GitHubPublishRun $run, array $result): JSONResponse {
-		$params        = $run->params;
-		$defaultBranch = $this->getRepositoryDefaultBranch(params: $params);
+		$branches = $this->publishedBranches(params: $run->params);
 
 		return new JSONResponse(
 			data: [
 				'success' => true,
-				'message' => $this->publishMessage(defaultBranch: $defaultBranch, branch: $params['branch']),
+				'message' => $this->publishMessage(defaultBranch: $branches['default_branch'], branch: $branches['branch']),
 				'configurationId' => $run->configuration->getId(),
-				'commit_sha' => $result['commit_sha'], 'commit_url' => $result['commit_url'], 'file_url' => $result['file_url'],
-				'branch' => $params['branch'],
-				'default_branch' => $defaultBranch,
-				'indexing_note' => $this->getIndexingNote(defaultBranch: $defaultBranch, branch: $params['branch']),
-			],
+			] + $this->publishedCommit(result: $result) + $branches,
 			statusCode: 200
 		);
 	}//end buildPublishSuccessResponse()
+
+	/**
+	 * The branch published to, the repository default branch and the indexing note.
+	 *
+	 * @param array<string, mixed> $params The publish parameters (owner, repo, branch)
+	 *
+	 * @return array{branch: string, default_branch: string|null, indexing_note: string}
+	 */
+	private function publishedBranches(array $params): array {
+		$defaultBranch = $this->getRepositoryDefaultBranch(params: $params);
+
+		return [
+			'branch' => $params['branch'],
+			'default_branch' => $defaultBranch,
+			'indexing_note' => $this->getIndexingNote(defaultBranch: $defaultBranch, branch: $params['branch']),
+		];
+	}//end publishedBranches()
+
+	/**
+	 * The commit and file links of a GitHub publish result.
+	 *
+	 * @param array<string, mixed> $result GitHub API result.
+	 *
+	 * @return array<string, mixed> The commit_sha, commit_url and file_url
+	 */
+	private function publishedCommit(array $result): array {
+		return [
+			'commit_sha' => $result['commit_sha'],
+			'commit_url' => $result['commit_url'],
+			'file_url' => $result['file_url'],
+		];
+	}//end publishedCommit()
 
 	/**
 	 * The success message of a publish, with a note on GitHub indexing.
@@ -2147,6 +2169,11 @@ class ConfigurationController extends Controller {
 	 * @return JSONResponse JSON response with error message
 	 */
 	private function handlePublishingError(Exception $exception, string $host='GitHub'): JSONResponse {
+		// A made-up configuration id is the caller's 404, not a publishing failure.
+		if ($exception instanceof \OCP\AppFramework\Db\DoesNotExistException) {
+			return new JSONResponse(data: ['error' => 'Configuration not found'], statusCode: 404);
+		}
+
 		$this->logger->error(
 			message: "[ConfigurationController] Failed to publish to {$host}: " . $exception->getMessage(),
 			context: ['file' => __FILE__, 'line' => __LINE__]
@@ -2197,4 +2224,23 @@ class ConfigurationController extends Controller {
 
 		return $string;
 	}//end toSnakeCase()
+
+	/**
+	 * One table of configuration-fields.json beside this class, read once per process:
+	 * createDefaults (the fields a create reads, in order, with their defaults) or
+	 * updateSetters (the fields an update may change when given and not null, with
+	 * their setters).
+	 *
+	 * @param string $key The table's name.
+	 *
+	 * @return array<string, mixed> Field => default, or field => setter.
+	 */
+	private static function fields(string $key): array {
+		static $fields = null;
+		if ($fields === null) {
+			$fields = json_decode((string) file_get_contents(__DIR__ . '/configuration-fields.json'), true, 4, JSON_THROW_ON_ERROR);
+		}
+
+		return $fields[$key];
+	}//end fields()
 }//end class

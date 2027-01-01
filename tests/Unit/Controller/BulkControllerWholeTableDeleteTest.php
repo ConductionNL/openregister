@@ -29,24 +29,33 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * `mallory` manages the schema and the register through the `planners` group; only `root` is
  * an administrator, and the lookup answers per user id, so a check for anybody but the caller fails.
- *
- * @covers \OCA\OpenRegister\Controller\BulkController
- * @uses \OCA\OpenRegister\Controller\Support\BulkStore
- * @uses \OCA\OpenRegister\Controller\Support\BulkPlatform
- * @uses \OCA\OpenRegister\Controller\Support\BulkControllerServices
- * @uses   \OCA\OpenRegister\Service\Rbac\SchemaManageGate
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Controller\Support\SessionPrincipal
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Service\Rbac\RbacCollaborators
  */
+#[CoversClass(\OCA\OpenRegister\Controller\BulkController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkStore::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\SchemaManageGate::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SessionPrincipal::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RbacCollaborators::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FormerSlugSignal::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkBatchWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkSaveResponses::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\BulkSchemaGate::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\BulkTableDeletion::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\BulkTableIds::class)]
 class BulkControllerWholeTableDeleteTest extends TestCase {
 
 	/**
@@ -93,7 +102,7 @@ class BulkControllerWholeTableDeleteTest extends TestCase {
 		$objects->method('setSchema')->willReturnSelf();
 		$objects->method('getRegister')->willReturn(1);
 		$objects->method('getSchema')->willReturn(2);
-		$objects->method('deleteObjectsOfTable')->willReturnCallback(
+		$objects->method($this->matchesRegularExpression('/^(hardD|d)eleteObjectsOfTable$/'))->willReturnCallback(
 			function (): array {
 				$this->deletes[] = 'schema';
 				return ['deleted_count' => 1, 'deleted_uuids' => ['u'], 'schema_id' => 2];
@@ -125,25 +134,19 @@ class BulkControllerWholeTableDeleteTest extends TestCase {
 		];
 	}//end routes()
 
-	/**
-	 * @dataProvider routes
-	 */
-	public function testAManagerWhoIsNoAdministratorIsRefused(callable $route): void {
+	#[DataProvider('routes')]
+	public function testAManagerWhoIsNoAdministratorIsRefused(callable $route, string $door): void {
 		$this->assertSame(403, $route($this->controller('mallory'))->getStatus());
 		$this->assertSame([], $this->deletes);
 	}
 
-	/**
-	 * @dataProvider routes
-	 */
-	public function testACallerWithoutASessionIsRefused(callable $route): void {
+	#[DataProvider('routes')]
+	public function testACallerWithoutASessionIsRefused(callable $route, string $door): void {
 		$this->assertSame(403, $route($this->controller(null))->getStatus());
 		$this->assertSame([], $this->deletes);
 	}
 
-	/**
-	 * @dataProvider routes
-	 */
+	#[DataProvider('routes')]
 	public function testAnAdministratorDeletes(callable $route, string $door): void {
 		$this->assertSame(200, $route($this->controller('root'))->getStatus());
 		$this->assertSame([$door], $this->deletes);

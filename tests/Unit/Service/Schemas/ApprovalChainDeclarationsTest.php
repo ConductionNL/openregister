@@ -7,7 +7,7 @@
  * The schema body's approval-chain declaration, read the way the guard read it
  * before the reading moved to Core.
  *
- * @spec openspec/changes/approval-position-task-form/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
+ * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
  */
 
 declare(strict_types=1);
@@ -21,11 +21,12 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ApprovalPositionFormCheckInterface;
 use OCA\OpenRegister\Service\Flow\FlowWiring;
 use OCA\OpenRegister\Service\Schemas\ApprovalChainDeclarations;
 use OCA\OpenRegister\Service\Task\ApprovalPositionFormGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Schemas\ApprovalChainDeclarations
- */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\ApprovalChainDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\ApprovalPositionFormGuard::class)]
 final class ApprovalChainDeclarationsTest extends TestCase {
 	/**
 	 * A body declaring the given chains.
@@ -65,6 +66,6 @@ final class ApprovalChainDeclarationsTest extends TestCase {
 
 	public function testTheGuardAnswersTheCorePortInItsOwnRegistrar(): void {
 		$this->assertTrue(is_subclass_of(ApprovalPositionFormGuard::class, ApprovalPositionFormCheckInterface::class));
-		$this->assertSame(ApprovalPositionFormGuard::class, FlowWiring::BINDINGS[ApprovalPositionFormCheckInterface::class]);
+		$this->assertSame(ApprovalPositionFormGuard::class, FlowWiring::bindings()[ApprovalPositionFormCheckInterface::class]);
 	}
 }//end class

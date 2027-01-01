@@ -1,10 +1,10 @@
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="navigationStore.modal === 'editWebhook'"
 		:name="
 			webhookItem?.id
-				? t('openregister', 'Edit Webhook')
-				: t('openregister', 'Create Webhook')
+				? t('openregister', 'Edit webhook')
+				: t('openregister', 'Create webhook')
 		"
 		size="large"
 		:open="true"
@@ -16,12 +16,7 @@
 		<div class="tabContainer">
 			<AppTabs v-model="activeTab" contentClass="mt-3" justified>
 				<!-- Settings Tab -->
-				<AppTab active>
-					<template #title>
-						<Cog :size="16" />
-						<span>{{ t('openregister', 'Settings') }}</span>
-					</template>
-
+				<SettingsTab>
 					<div class="form-editor">
 						<NcTextField
 							:label="t('openregister', 'Name') + ' *'"
@@ -51,14 +46,14 @@
 
 						<FormSelectField
 							v-model="selectedMethod"
-							:title="t('openregister', 'HTTP Method')"
+							:title="t('openregister', 'HTTP method')"
 							:hint="
 								t(
 									'openregister',
 									'HTTP method used to send webhook requests',
 								)
 							"
-							inputLabel="Selected Method"
+							:inputLabel="t('openregister', 'HTTP method')"
 							:options="httpMethodOptions"
 							label="label"
 							trackBy="value"
@@ -75,7 +70,7 @@
 							{{ t('openregister', 'Enabled') }}
 						</FormCheckboxField>
 					</div>
-				</AppTab>
+				</SettingsTab>
 
 				<!-- Events Tab -->
 				<AppTab>
@@ -94,7 +89,7 @@
 									'Select the event this webhook should listen to',
 								)
 							"
-							inputLabel="Selected Event"
+							:inputLabel="t('openregister', 'Event')"
 							:options="eventOptions"
 							label="label"
 							trackBy="value"
@@ -133,14 +128,16 @@
 						<FormSelectField
 							v-if="selectedEvent"
 							v-model="selectedEventProperty"
-							:title="t('openregister', 'Event Property for Payload')"
+							:title="t('openregister', 'Event property for payload')"
 							:hint="
 								t(
 									'openregister',
 									'Select which property from the event should be used as the webhook payload data',
 								)
 							"
-							inputLabel="Selected Event Property"
+							:inputLabel="
+								t('openregister', 'Event property for payload')
+							"
 							:options="eventPropertyOptions"
 							label="label"
 							trackBy="value"
@@ -152,6 +149,33 @@
 								)
 							"
 							@update:modelValue="updateEventProperty" />
+
+						<template v-if="ownerView">
+							<FormSelectField
+								:modelValue="selectedRegisterOption"
+								:title="t('openregister', 'Register') + ' *'"
+								:inputLabel="t('openregister', 'Register')"
+								:options="registerOptions"
+								label="label"
+								trackBy="value"
+								:labelOutside="true"
+								:placeholder="t('openregister', 'Select a register')"
+								@update:modelValue="updateScopeRegister" />
+
+							<FormSelectField
+								:modelValue="selectedSchemaOptions"
+								:title="t('openregister', 'Schemas') + ' *'"
+								:inputLabel="t('openregister', 'Schemas')"
+								:options="schemaOptions"
+								label="label"
+								trackBy="value"
+								:multiple="true"
+								:labelOutside="true"
+								:placeholder="
+									t('openregister', 'Select one or more schemas')
+								"
+								@update:modelValue="updateScopeSchemas" />
+						</template>
 					</div>
 				</AppTab>
 
@@ -176,6 +200,7 @@
 						</FormCheckboxField>
 
 						<FormCheckboxField
+							v-if="!ownerView"
 							:modelValue="configuration.waitForResponse === true"
 							:hint="
 								t(
@@ -184,10 +209,11 @@
 								)
 							"
 							@update:modelValue="updateWaitForResponse">
-							{{ t('openregister', 'Wait for Response') }}
+							{{ t('openregister', 'Wait for response') }}
 						</FormCheckboxField>
 
 						<FormCheckboxField
+							v-if="!ownerView"
 							:modelValue="configuration.allowPrivateTargets === true"
 							:hint="
 								t(
@@ -201,14 +227,14 @@
 
 						<FormSelectField
 							v-model="selectedRetryPolicy"
-							:title="t('openregister', 'Retry Policy')"
+							:title="t('openregister', 'Retry policy')"
 							:hint="
 								t(
 									'openregister',
 									'How to handle retries for failed webhook deliveries',
 								)
 							"
-							inputLabel="Selected Retry Policy"
+							:inputLabel="t('openregister', 'Retry policy')"
 							:options="retryPolicyOptions"
 							label="label"
 							trackBy="value"
@@ -260,7 +286,7 @@
 						</div>
 
 						<NcTextField
-							:label="t('openregister', 'Max Retries')"
+							:label="t('openregister', 'Max retries')"
 							placeholder="3"
 							:modelValue="webhookItem?.maxRetries?.toString() || '3'"
 							type="number"
@@ -387,24 +413,24 @@
 				{{ t('openregister', 'Save') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
 import { showSuccess } from '@nextcloud/dialogs'
 import { t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcButton,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcSelect,
 	NcTextArea,
 	NcTextField,
 } from '@nextcloud/vue'
-import Cog from 'vue-material-design-icons/Cog.vue'
 import ContentSave from 'vue-material-design-icons/ContentSave.vue'
 import Database from 'vue-material-design-icons/Database.vue'
 import Tune from 'vue-material-design-icons/Tune.vue'
@@ -415,12 +441,18 @@ import FormSelectField from '../../components/shared/FormSelectField.vue'
 import SelectOption from '../../components/shared/SelectOption.vue'
 import AppTab from '../../components/tabs/AppTab.vue'
 import AppTabs from '../../components/tabs/AppTabs.vue'
+import SettingsTab from '../../components/tabs/SettingsTab.vue'
 import {
 	defaultMethodOption,
 	storedSelections,
 	webhookPayload,
 } from '../../services/webhookForm.js'
-import { navigationStore, webhookStore } from '../../store/store.js'
+import {
+	navigationStore,
+	registerStore,
+	schemaStore,
+	webhookStore,
+} from '../../store/store.js'
 import {
 	defaultWebhookConfiguration,
 	defaultWebhookItem,
@@ -431,10 +463,177 @@ import {
 	retryPolicyOptions,
 } from './webhookDefaults.js'
 
+/**
+ * The events a webhook owned by a person may subscribe to (webhooks-for-owners).
+ *
+ * @type {Array<string>}
+ */
+export const OWNED_WEBHOOK_EVENTS = [
+	'OCA\\OpenRegister\\Event\\ObjectCreatedEvent',
+	'OCA\\OpenRegister\\Event\\ObjectUpdatedEvent',
+	'OCA\\OpenRegister\\Event\\ObjectDeletedEvent',
+]
+
+/**
+ * Whether an owned webhook names its scope: at least one event, a register and
+ * at least one schema.
+ *
+ * @param {object|null} webhookItem The webhook being edited
+ * @return {boolean} True when the scope is complete
+ */
+export function ownedScopeComplete(webhookItem) {
+	const filters = webhookItem?.filters || {}
+	return (
+		(webhookItem?.events || []).length > 0
+		&& Boolean(filters.register)
+		&& schemaListOf(filters).length > 0
+	)
+}
+
+/**
+ * The schemas a webhook's filters name.
+ *
+ * @param {object} filters The webhook's filters
+ * @return {Array} The schemas, or none when the filter is not a list
+ */
+function schemaListOf(filters) {
+	return Array.isArray(filters.schema) ? filters.schema : []
+}
+
+/**
+ * The id of a register or schema, whether given as an id or as the entity.
+ *
+ * @param {string|number|object} item The id or the entity
+ * @return {string} The id as a string
+ */
+function scopeId(item) {
+	return String(item && typeof item === 'object' ? item.id : item)
+}
+
+/**
+ * Make sure the form has a webhook to write into.
+ *
+ * @param {object} vm The modal
+ * @return {void}
+ */
+function ensureWebhookItem(vm) {
+	if (!vm.webhookItem) {
+		vm.webhookItem = {}
+	}
+}
+
+/**
+ * The event class a select option stands for.
+ *
+ * @param {object|string|null} value The chosen option or class
+ * @return {string|null} The class, or null when nothing is chosen
+ */
+function eventClassOf(value) {
+	return value ? value.value || value : null
+}
+
+/**
+ * Reset the event property when the event changes.
+ *
+ * @param {object} vm The modal
+ * @return {void}
+ */
+function resetEventProperty(vm) {
+	vm.selectedEventProperty = null
+	if (!vm.webhookItem.configuration) {
+		vm.webhookItem.configuration = {}
+	}
+	vm.webhookItem.configuration.eventProperty = null
+}
+
+/**
+ * The register id of a select option.
+ *
+ * @param {object|string|null} option The chosen register option
+ * @return {string|null} The id, or null when none is chosen
+ */
+function registerIdOf(option) {
+	return option ? String(option.value ?? option) : null
+}
+
+/**
+ * The webhook's filters scoped to a register; the schemas are chosen again
+ * when the register changes.
+ *
+ * @param {object} webhookItem The webhook being edited
+ * @param {string|null} registerId The chosen register id
+ * @return {object} The new filters
+ */
+function scopedFilters(webhookItem, registerId) {
+	const filters = { ...(webhookItem.filters || {}) }
+	if (registerId === null) {
+		delete filters.register
+	} else {
+		filters.register = registerId
+	}
+	if (registerChanged(webhookItem, registerId)) {
+		filters.schema = []
+	}
+	return filters
+}
+
+/**
+ * Whether a register id differs from the one the webhook is scoped to.
+ *
+ * @param {object} webhookItem The webhook being edited
+ * @param {string|null} registerId The chosen register id
+ * @return {boolean} True when the register changes
+ */
+function registerChanged(webhookItem, registerId) {
+	return String(webhookItem.filters?.register ?? '') !== String(registerId ?? '')
+}
+
+/**
+ * The events a webhook may subscribe to: an owner's webhook only to object events.
+ *
+ * @param {Array<object>} events Every event
+ * @param {boolean} ownerView Whether an owner edits the webhook
+ * @return {Array<object>} The events to offer
+ */
+function subscribableEvents(events, ownerView) {
+	return ownerView
+		? events.filter((event) => OWNED_WEBHOOK_EVENTS.includes(event.class))
+		: events
+}
+
+/**
+ * Fetch the events a webhook can subscribe to.
+ *
+ * @return {Promise<Array<object>|undefined>} The events
+ */
+async function fetchWebhookEvents() {
+	const response = await axios.get(
+		generateUrl('/apps/openregister/api/v1/webhooks/events'),
+	)
+	return response.data.events
+}
+
+/**
+ * The select option of a subscribable event.
+ *
+ * @param {object} event The event
+ * @return {object} The option
+ */
+function eventOption(event) {
+	return {
+		value: event.class,
+		label: `${event.name} (${event.category})`,
+		description: event.description,
+		category: event.category,
+		type: event.type,
+		properties: event.properties,
+	}
+}
+
 export default {
 	name: 'EditWebhook',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcButton,
 		NcLoadingIcon,
 		NcNoteCard,
@@ -446,9 +645,9 @@ export default {
 		FormSelectField,
 		SelectOption,
 		AppTab,
+		SettingsTab,
 		CloseCancelButton,
 		ContentSave,
-		Cog,
 		Database,
 		Tune,
 		Webhook,
@@ -477,9 +676,87 @@ export default {
 			return navigationStore
 		},
 
+		/**
+		 * Whether the caller is not an administrator, so the webhook is their own:
+		 * object events in one register and its schemas, and no interception or
+		 * private targets. An unknown user keeps the administrator's form; the
+		 * server decides either way.
+		 *
+		 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
+		 * @return {boolean}
+		 */
+		ownerView() {
+			return getCurrentUser()?.isAdmin === false
+		},
+
 		isValid() {
-			return Boolean(
+			const basics = Boolean(
 				this.webhookItem?.name?.trim() && this.webhookItem?.url?.trim(),
+			)
+			if (!this.ownerView) {
+				return basics
+			}
+			return basics && ownedScopeComplete(this.webhookItem)
+		},
+
+		/**
+		 * The registers an owner may scope a webhook to.
+		 *
+		 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
+		 * @return {Array<{value: string, label: string}>}
+		 */
+		registerOptions() {
+			return (registerStore?.registerList || []).map((register) => ({
+				value: scopeId(register),
+				label: register.title || register.name || scopeId(register),
+			}))
+		},
+
+		/**
+		 * The schemas of the chosen register.
+		 *
+		 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
+		 * @return {Array<{value: string, label: string}>}
+		 */
+		schemaOptions() {
+			const registerId = this.webhookItem?.filters?.register
+			const register = (registerStore?.registerList || []).find(
+				(item) => scopeId(item) === String(registerId),
+			)
+			if (!register) {
+				return []
+			}
+
+			const inRegister = (register.schemas || []).map(scopeId)
+			return (schemaStore?.schemaList || [])
+				.filter((schema) => inRegister.includes(scopeId(schema)))
+				.map((schema) => ({
+					value: scopeId(schema),
+					label: schema.title || schema.name || scopeId(schema),
+				}))
+		},
+
+		/**
+		 * @spec exclude UI accessor — the chosen register as a select option.
+		 * @return {object|null}
+		 */
+		selectedRegisterOption() {
+			const registerId = this.webhookItem?.filters?.register
+			return (
+				this.registerOptions.find(
+					(option) => option.value === String(registerId),
+				) || null
+			)
+		},
+
+		/**
+		 * @spec exclude UI accessor — the chosen schemas as select options.
+		 * @return {Array<object>}
+		 */
+		selectedSchemaOptions() {
+			const chosen = (this.webhookItem?.filters?.schema || []).map(String)
+			return this.schemaOptions.filter((option) =>
+				chosen.includes(option.value),
 			)
 		},
 
@@ -573,7 +850,11 @@ export default {
 	 * @spec exclude Vue lifecycle hook — loads events and initializes the webhook form.
 	 */
 	async created() {
-		await Promise.all([this.loadAvailableEvents(), this.loadMappings()])
+		await Promise.all([
+			this.loadAvailableEvents(),
+			this.loadMappings(),
+			this.loadScopeOptions(),
+		])
 		this.initializeWebhook()
 	},
 
@@ -647,23 +928,12 @@ export default {
 		 * @spec exclude Form-field binding — sets the subscribed event and resets event property.
 		 */
 		updateEvent(value) {
-			if (!this.webhookItem) {
-				this.webhookItem = {}
-			}
+			ensureWebhookItem(this)
 			// Store as array with single event for backend compatibility.
-			const eventClass = value ? value.value || value : null
+			const eventClass = eventClassOf(value)
 			this.webhookItem.events = eventClass ? [eventClass] : []
 			this.selectedEvent = eventClass
-			// Reset event property when event changes.
-			if (eventClass) {
-				this.selectedEventProperty = null
-				if (!this.webhookItem.configuration) {
-					this.webhookItem.configuration = {}
-				}
-				this.webhookItem.configuration.eventProperty = null
-			} else {
-				this.selectedEvent = null
-			}
+			if (eventClass) resetEventProperty(this)
 		},
 
 		/**
@@ -732,7 +1002,7 @@ export default {
 			this.loadingMappings = true
 			try {
 				const response = await axios.get(
-					generateUrl('/apps/openregister/api/mappings'),
+					generateUrl('/apps/openregister/api/v1/mappings'),
 					{ params: { _limit: 500 } },
 				)
 				const rows = response.data?.results || []
@@ -872,25 +1142,68 @@ export default {
 		},
 
 		/**
+		 * Load the registers and schemas an owner scopes a webhook to.
+		 *
+		 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
+		 * @return {Promise<void>}
+		 */
+		async loadScopeOptions() {
+			if (!this.ownerView) {
+				return
+			}
+
+			try {
+				await Promise.all([
+					registerStore.refreshRegisterList(),
+					schemaStore.refreshSchemaList(),
+				])
+			} catch {
+				// The pickers stay empty and saving stays disabled; the server checks the scope anyway.
+			}
+		},
+
+		/**
+		 * Scope the webhook to a register; its schemas are chosen again.
+		 *
+		 * @param {object|null} option The chosen register option
+		 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
+		 */
+		updateScopeRegister(option) {
+			ensureWebhookItem(this)
+			this.webhookItem.filters = scopedFilters(
+				this.webhookItem,
+				registerIdOf(option),
+			)
+		},
+
+		/**
+		 * Scope the webhook to schemas of its register.
+		 *
+		 * @param {Array<object>|null} options The chosen schema options
+		 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
+		 */
+		updateScopeSchemas(options) {
+			if (!this.webhookItem) {
+				this.webhookItem = {}
+			}
+			this.webhookItem.filters = {
+				...(this.webhookItem.filters || {}),
+				schema: (options || []).map((option) =>
+					String(option.value ?? option),
+				),
+			}
+		},
+
+		/**
 		 * @spec exclude Modal data-load plumbing — fetches subscribable webhook events.
 		 */
 		async loadAvailableEvents() {
 			this.loadingEvents = true
 			try {
-				const response = await axios.get(
-					generateUrl('/apps/openregister/api/webhooks/events'),
-				)
-
-				if (response.data.events) {
-					this.availableEvents = response.data.events
-					this.eventOptions = response.data.events.map((event) => ({
-						value: event.class,
-						label: `${event.name} (${event.category})`,
-						description: event.description,
-						category: event.category,
-						type: event.type,
-						properties: event.properties,
-					}))
+				const all = await fetchWebhookEvents()
+				if (all) {
+					this.availableEvents = subscribableEvents(all, this.ownerView)
+					this.eventOptions = this.availableEvents.map(eventOption)
 				}
 			} catch (error) {
 				console.error('Failed to load available events:', error)
@@ -1011,7 +1324,7 @@ function previewFailedText() {
  * @return {Promise<object>} The axios response
  */
 function requestPreview(webhookItem, selectedEvent) {
-	return axios.post(generateUrl('/apps/openregister/api/webhooks/preview'), {
+	return axios.post(generateUrl('/apps/openregister/api/v1/webhooks/preview'), {
 		mapping: webhookItem.mapping ?? null,
 		configuration: webhookItem.configuration || {},
 		event: selectedEvent || undefined,

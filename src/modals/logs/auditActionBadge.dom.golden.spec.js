@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the action badge in the audit trail changes and details
  * modals: its classes, icon and label for every action, and the rest of the
  * open dialog around it.
@@ -7,10 +7,16 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import AuditTrailChanges from './AuditTrailChanges.vue'
 import AuditTrailDetails from './AuditTrailDetails.vue'
 
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showInfo: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars) => `t:${text}${vars ? JSON.stringify(vars) : ''}`,
 	translatePlural: (app, one) => one,

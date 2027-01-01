@@ -24,119 +24,142 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Db\Organisation;
+use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetException;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstaller
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFiles
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppConfig
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetChanges
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue
- * @uses \OCA\OpenRegister\Db\Organisation
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOrder
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPaths
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPeople
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPrerequisites
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetProof
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRecord
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetUserPreferences
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetValues
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineKinds
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTasks
- * @uses \OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppointments
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetArchival
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAuditEntries
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetCasePlans
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetCollectivesPages
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetDeckCards
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetEmailLinks
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetExportRuns
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFlows
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetLock
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetNotes
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetParties
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetReadStates
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRewriter
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetStore
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkConversations
- * @uses \OCA\OpenRegister\Notifications\Service\ExampleSet\ExampleSetTimelineEntries
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetWatchers
- * @uses \OCA\OpenRegister\Service\WriteCause
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinks
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRuns
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetGrants
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetCastShape
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigShape
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentFile
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentShape
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetProofPlace
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Service\ExampleSet\AttachedFile
- * @uses \OCA\OpenRegister\Service\ExampleSet\CastOrganisationsRun
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountTerms
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountsInstall
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountsRemoval
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppAndHistoryRowKinds
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppRowKinds
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetCastOrganisations
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFields
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFollower
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeReadBack
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetCheckRun
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigKey
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigStore
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigValue
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFillRun
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentCheck
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentRows
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentWrite
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetHistoryRowKinds
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallRequest
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallRun
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallerObjects
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallerSetup
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallerWriters
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetKeptObject
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetLinkRowKinds
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetMadeEntry
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetNewAccount
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnRowKinds
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPathValue
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRun
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRecordPart
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRecordedObject
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemovalRun
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverObjects
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverRows
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverSettings
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetResolveScope
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetResolvedObject
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRestorePart
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRowInstall
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetVouchedAccounts
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetWorkRowKinds
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetWrittenValue
- * @uses \OCA\OpenRegister\Service\ExampleSet\FileAttachRun
- * @uses \OCA\OpenRegister\Service\ExampleSet\FragmentDeclarations
- * @uses \OCA\OpenRegister\Service\ExampleSet\FragmentOrdering
- * @uses \OCA\OpenRegister\Service\ExampleSet\FragmentPart
- * @uses \OCA\OpenRegister\Service\ExampleSet\LocalFile
- * @uses \OCA\OpenRegister\Service\ExampleSet\ObjectCheck
- * @uses \OCA\OpenRegister\Service\ExampleSet\RecordLedger
- * @uses \OCA\OpenRegister\Service\ExampleSet\RowInstallRun
- * @uses \OCA\OpenRegister\Service\File\FileTarget
- * @uses \OCA\OpenRegister\Service\File\FileUpload
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetMoment
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetInstaller::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRemoval::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFiles::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnFilesAccount::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppConfig::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOrganisationCreator::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChanges::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeTarget::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPaths::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPeople::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPrerequisites::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetProof::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetUserPreferences::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetValues::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineKinds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTasks::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppointments::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetArchival::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAuditEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCasePlans::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCollectivesPages::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDeckCards::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEmailLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetExportRuns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFlows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetLock::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetNotes::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetParties::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetReadStates::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRewriter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkConversations::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\ExampleSet\ExampleSetTimelineEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetWatchers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinkMint::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRuns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetGrants::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCastShape::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigShape::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentFile::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetProofPlace::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\AttachedFile::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\CastOrganisationsRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountsInstall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountsRemoval::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppAndHistoryRowKinds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppRowKinds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCastOrganisations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFields::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFollower::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeReadBack::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCheckRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigKey::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFillRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetHistoryRowKinds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallerObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallerSetup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallerWriters::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetKeptObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetLinkRowKinds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetMadeEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetNewAccount::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnRowKinds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPathValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRecordPart::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRecordedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemovalRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverSettings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetResolveScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetResolvedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRestorePart::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowInstall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetVouchedAccounts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetWorkRowKinds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetWrittenValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\FileAttachRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\FragmentDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\FragmentOrdering::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\FragmentPart::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\LocalFile::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ObjectCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\RecordLedger::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\RowInstallRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileUpload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetMoment::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ExampleSetInstalledEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeResolver::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\DeclaredFileCheck::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEntryCompleteness::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEntryMark::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEventIcs::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetLetGo::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetNextcloudSettings::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPeoplePlan::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRefusals::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowValues::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetSecretFollow::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetSeedShape::class)]
 class ExampleSetFragmentPartsTest extends ExampleSetTestCase {
 	protected function setUp(): void {
 		parent::setUp();
@@ -170,18 +193,49 @@ class ExampleSetFragmentPartsTest extends ExampleSetTestCase {
 		]]]);
 		$plan = $this->catalogue->gather(set: 'demo');
 
-		$report = $this->installer->install(plan: $plan, today: $this->today());
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 
 		$this->assertTrue($report['ok'], json_encode($report));
 		$this->assertSame(1, $report['files']);
 		$objectId = $this->store->ids(register: 'pub', schema: 'publication')[0];
 		$this->assertSame([['name' => '01-besluit.pdf', 'shared' => true, 'content' => '%PDF-1.4 example']], array_values($this->files[$objectId]));
-		$this->assertSame(1, $this->installer->install(plan: $plan, today: $this->today())['ok'] === true ? count($this->files[$objectId]) : -1, 'a second install attaches nothing');
+		$this->assertSame(1, $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['ok'] === true ? count($this->files[$objectId]) : -1, 'a second install attaches nothing');
 
 		$removed = $this->remover->remove(set: 'demo');
 		$this->assertSame(1, $removed['removed']['files']);
 		$this->assertSame([], $this->files[$objectId]);
 		$this->assertSame([], $this->store->ids(register: 'pub', schema: 'publication'));
+	}
+
+	/**
+	 * A file the instance takes away right after the write (files_antivirus without a scanner) is named
+	 * with its reason, and the install is not ok, although the object itself was written.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-object-of-a-set-may-carry-files-from-its-fragment-req-exs-013
+	 */
+	public function testAFileTheInstanceRefusesIsNamedAndTheInstallIsNotOk(): void {
+		$this->alpha(['objects' => [[
+			'key'      => 'pub-1',
+			'register' => 'pub',
+			'schema'   => 'publication',
+			'data'     => ['title' => 'Besluit'],
+			'files'    => [['path' => 'demo/pub-1/01-besluit.pdf', 'title' => 'Besluit']],
+		]]]);
+		$this->scannerRefusesFiles = ['01-besluit.pdf'];
+
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
+
+		$this->assertFalse($report['ok'], json_encode($report));
+		$this->assertSame(0, $report['files']);
+		$this->assertSame([], $report['dropped']);
+		$this->assertCount(1, $report['refusedFiles']);
+		$this->assertStringContainsString(
+			'object "pub-1": file "demo/pub-1/01-besluit.pdf": refused by the instance: it was gone right after it was written',
+			$report['refusedFiles'][0]
+		);
+		$this->assertCount(1, $this->store->ids(register: 'pub', schema: 'publication'), 'the object itself is written');
 	}
 
 	/**
@@ -200,16 +254,16 @@ class ExampleSetFragmentPartsTest extends ExampleSetTestCase {
 			'files'    => [['path' => 'demo/pub-1/01-besluit.pdf', 'title' => 'Besluit']],
 		]]]);
 		$plan = $this->catalogue->gather(set: 'demo');
-		$this->installer->install(plan: $plan, today: $this->today());
+		$this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 
 		$objectId = $this->store->ids(register: 'pub', schema: 'publication')[0];
 		$this->files['case-folder'] = $this->files[$objectId];
 		$this->files[$objectId]     = [];
 
-		$report = $this->installer->install(plan: $plan, today: $this->today());
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 
-		$this->assertSame(expected: [], actual: $report['missing']);
-		$this->assertSame(expected: [], actual: $this->files[$objectId], message: 'a moved file is not attached again');
+		$this->assertSame([], $report['missing']);
+		$this->assertSame([], $this->files[$objectId], 'a moved file is not attached again');
 	}//end testAFileMovedToAnotherFolderStillArrived()
 
 	/**
@@ -222,23 +276,23 @@ class ExampleSetFragmentPartsTest extends ExampleSetTestCase {
 	public function testFilesDeclaredLaterAreAttachedToTheKeptObjectOnce(): void {
 		$object = ['key' => 'pub-1', 'register' => 'pub', 'schema' => 'publication', 'data' => ['title' => 'Besluit']];
 		$this->alpha(fragment: ['objects' => [$object]]);
-		$this->installer->install(plan: $this->catalogue->gather(set: 'demo'), today: $this->today());
+		$this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 		$objectId = $this->store->ids(register: 'pub', schema: 'publication')[0];
-		$this->assertSame(expected: [], actual: array_values($this->files[$objectId] ?? []));
+		$this->assertSame([], array_values($this->files[$objectId] ?? []));
 
 		$object['files'] = [['path' => 'demo/pub-1/01-besluit.pdf', 'title' => 'Besluit']];
 		$this->alpha(fragment: ['objects' => [$object]]);
 		$plan   = $this->catalogue->gather(set: 'demo');
-		$report = $this->installer->install(plan: $plan, today: $this->today());
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
-		$this->assertSame(expected: 1, actual: $report['files']);
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		$this->assertSame(1, $report['files']);
 		$ids = $this->store->ids(register: 'pub', schema: 'publication');
-		$this->assertSame(expected: [$objectId], actual: $ids, message: 'the object is kept, not written again');
-		$this->assertCount(expectedCount: 1, haystack: $this->files[$objectId]);
+		$this->assertSame([$objectId], $ids, 'the object is kept, not written again');
+		$this->assertCount(1, $this->files[$objectId]);
 
-		$this->installer->install(plan: $plan, today: $this->today());
-		$this->assertCount(expectedCount: 1, haystack: $this->files[$objectId], message: 'a third install attaches nothing');
+		$this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertCount(1, $this->files[$objectId], 'a third install attaches nothing');
 	}//end testFilesDeclaredLaterAreAttachedToTheKeptObjectOnce()
 
 	public function testAFileThatIsNotThereRefusesTheCheck(): void {
@@ -247,7 +301,7 @@ class ExampleSetFragmentPartsTest extends ExampleSetTestCase {
 			'files' => [['path' => 'demo/pub-1/missing.pdf']],
 		]]]);
 
-		$result = $this->installer->check(plan: $this->catalogue->gather(set: 'demo'), today: $this->today());
+		$result = $this->installer->check(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 
 		$this->assertSame(
 			['alpha/lib/Settings/example-sets/demo.json: object "pub-1" (pub publication): file "demo/pub-1/missing.pdf" is not a readable file inside the fragment\'s folder'],
@@ -268,9 +322,7 @@ class ExampleSetFragmentPartsTest extends ExampleSetTestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider unsafePaths
-	 */
+	#[DataProvider('unsafePaths')]
 	public function testAPathOutsideTheFragmentsFolderRefusesTheSet(string $path): void {
 		$this->alpha(['objects' => [['key' => 'pub-1', 'register' => 'pub', 'schema' => 'publication', 'data' => [], 'files' => [['path' => $path]]]]]);
 
@@ -304,19 +356,19 @@ class ExampleSetFragmentPartsTest extends ExampleSetTestCase {
 		$this->alpha(fragment: $this->serviceFragment());
 		$this->accounts->unseenUsers = ['demo_background'];
 
-		$report = $this->installer->install(plan: $this->catalogue->gather(set: 'demo'), today: $this->today());
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 
 		$dropped = array_filter($report['dropped'], static fn (string $line): bool => str_contains($line, 'demo_background'));
-		$this->assertSame(expected: [], actual: array_values($dropped));
-		$this->assertSame(expected: 'adopted', actual: $report['users']['demo_background']);
+		$this->assertSame([], array_values($dropped));
+		$this->assertSame('adopted', $report['users']['demo_background']);
 		$this->remover->remove(set: 'demo');
-		$this->assertArrayHasKey(key: 'demo_background', array: $this->accounts->users, message: 'remove leaves an adopted account');
+		$this->assertArrayHasKey('demo_background', $this->accounts->users, 'remove leaves an adopted account');
 	}//end testAServiceAccountThatAppearedIsAdoptedNotDropped()
 
 	public function testAServiceAccountIsMadeWithoutAPasswordAnyoneSeesAndJoinsItsGroup(): void {
 		$this->alpha($this->serviceFragment());
 
-		$report = $this->installer->install(plan: $this->catalogue->gather(set: 'demo'), today: $this->today());
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 
 		$this->assertTrue($report['ok'], json_encode($report));
 		$this->assertSame('created', $report['users']['demo_background']);
@@ -335,11 +387,11 @@ class ExampleSetFragmentPartsTest extends ExampleSetTestCase {
 		$this->alpha($this->serviceFragment());
 		$plan = $this->catalogue->gather(set: 'demo');
 
-		$report = $this->installer->install(plan: $plan, today: $this->today());
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 
 		$this->assertSame(['catalog_slug' => 'demo', 'background_service_account' => 'demo_background', 'groups' => 'demo-staff'], $this->appValues['alpha']);
 		$this->assertSame(['alpha/background_service_account' => 'created', 'alpha/catalog_slug' => 'created', 'alpha/groups' => 'created'], $report['appConfig']);
-		$this->assertSame('kept', $this->installer->install(plan: $plan, today: $this->today())['appConfig']['alpha/catalog_slug']);
+		$this->assertSame('kept', $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['appConfig']['alpha/catalog_slug']);
 
 		// An administrator changes one key after the install; remove must leave it.
 		$this->appValues['alpha']['groups'] = 'their-own';
@@ -363,11 +415,11 @@ class ExampleSetFragmentPartsTest extends ExampleSetTestCase {
 		$this->alpha(['appConfig' => [['key' => 'counter', 'value' => '402', 'type' => 'int']]]);
 		$plan = $this->catalogue->gather(set: 'demo');
 
-		$this->assertSame([], $this->installer->check(plan: $plan, today: $this->today())['refusals']);
-		$report = $this->installer->install(plan: $plan, today: $this->today());
+		$this->assertSame([], $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 		$this->assertSame('created', $report['appConfig']['alpha/counter'], (string) json_encode($report));
 		$this->assertSame(['402', 'int'], [$this->appValues['alpha']['counter'], $this->appTypes['alpha']['counter']]);
-		$this->assertTrue($this->installer->install(plan: $plan, today: $this->today())['ok']);
+		$this->assertTrue($this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['ok']);
 
 		$this->remover->remove(set: 'demo');
 		$this->assertSame('7', $this->appValues['alpha']['counter']);
@@ -391,14 +443,14 @@ class ExampleSetFragmentPartsTest extends ExampleSetTestCase {
 		$this->sensitive['alpha'] = ['secret' => true];
 		$this->alpha(['appConfig' => [['key' => 'secret', 'value' => 'from-a-file']]]);
 
-		$check = $this->installer->check(plan: $this->catalogue->gather(set: 'demo'), today: $this->today());
+		$check = $this->installer->check(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 		$this->assertStringContainsString('app config "secret": app config alpha secret is kept as sensitive', $check['refusals'][0]);
 		$this->assertSame('theirs', $this->appValues['alpha']['secret']);
 
 		$this->appValues = [];
 		$this->sensitive = [];
 		$this->alpha(['appConfig' => [['key' => 'secret', 'generate' => true]]]);
-		$report = $this->installer->install(plan: $this->catalogue->gather(set: 'demo'), today: $this->today());
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 
 		$this->assertTrue($report['ok'], json_encode($report));
 		$this->assertTrue($this->sensitive['alpha']['secret']);
@@ -410,7 +462,7 @@ class ExampleSetFragmentPartsTest extends ExampleSetTestCase {
 
 	public function testAGeneratedKeyAnAdministratorReplacedStaysAndIsNamed(): void {
 		$this->alpha(['appConfig' => [['key' => 'secret', 'generate' => true]]]);
-		$this->installer->install(plan: $this->catalogue->gather(set: 'demo'), today: $this->today());
+		$this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 
 		// The administrator puts a real token there after the install.
 		$this->appValues['alpha']['secret'] = 'their-real-api-token';
@@ -424,7 +476,7 @@ class ExampleSetFragmentPartsTest extends ExampleSetTestCase {
 	public function testAGeneratedKeyThatHeldAnEmptyValueGetsItBack(): void {
 		$this->appValues['alpha'] = ['secret' => ''];
 		$this->alpha(['appConfig' => [['key' => 'secret', 'generate' => true]]]);
-		$this->installer->install(plan: $this->catalogue->gather(set: 'demo'), today: $this->today());
+		$this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 		$this->assertNotSame('', $this->appValues['alpha']['secret']);
 
 		$this->remover->remove(set: 'demo');
@@ -435,12 +487,12 @@ class ExampleSetFragmentPartsTest extends ExampleSetTestCase {
 
 	public function testTheInstanceAddressFillsAPlaceholderAndIsNeverEmpty(): void {
 		$this->alpha(['objects' => [['key' => 'pub-1', 'register' => 'pub', 'schema' => 'publication', 'data' => ['url' => '{{instance:baseUrl}}/apps/x']]]]);
-		$this->installer->install(plan: $this->catalogue->gather(set: 'demo'), today: $this->today());
+		$this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 		$this->assertSame('https://cloud.example.test/apps/x', $this->store->find(table: new RegisterSchemaRef(register: 'pub', schema: 'publication'), filters: [])[0]['url']);
 
 		$this->remover->remove(set: 'demo');
 		$this->baseUrl = '';
-		$check         = $this->installer->check(plan: $this->catalogue->gather(set: 'demo'), today: $this->today());
+		$check         = $this->installer->check(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 		$this->assertStringContainsString('cannot resolve {{instance:baseUrl}}', $check['refusals'][0]);
 	}
 
@@ -454,8 +506,8 @@ class ExampleSetFragmentPartsTest extends ExampleSetTestCase {
 		]);
 		$plan = $this->catalogue->gather(set: 'demo');
 
-		$this->assertSame([], $this->installer->check(plan: $plan, today: $this->today())['refusals']);
-		$report = $this->installer->install(plan: $plan, today: $this->today());
+		$this->assertSame([], $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 
 		$this->assertTrue($report['ok'], json_encode($report));
 		$case   = $this->store->find(table: new RegisterSchemaRef(register: 'cases', schema: 'case'), filters: [])[0];
@@ -496,16 +548,16 @@ class ExampleSetFragmentPartsTest extends ExampleSetTestCase {
 			],
 		]);
 
-		$report = $this->installer->install(plan: $this->catalogue->gather(set: 'demo'), today: $this->today());
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 
-		$this->assertSame(expected: [], actual: $report['lost']);
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
+		$this->assertSame([], $report['lost']);
+		$this->assertTrue($report['ok'], (string) json_encode($report));
 	}
 
 	public function testAChangeToAnObjectNotWrittenEarlierIsRefused(): void {
 		$this->alpha(['changes' => [['key' => 'c', 'register' => 'cases', 'schema' => 'case', 'object' => 'nope', 'set' => ['x' => 1]]]]);
 
-		$result = $this->installer->check(plan: $this->catalogue->gather(set: 'demo'), today: $this->today());
+		$result = $this->installer->check(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 
 		$this->assertStringContainsString('object "nope" is not written earlier in this fragment', $result['refusals'][0]);
 	}
@@ -528,8 +580,8 @@ class ExampleSetFragmentPartsTest extends ExampleSetTestCase {
 		]]]]);
 		$plan = $this->catalogue->gather(set: 'demo');
 
-		$report = $this->installer->install(plan: $plan, today: $this->today());
-		$this->installer->install(plan: $plan, today: $this->today());
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 
 		$this->assertTrue($report['ok'], json_encode($report));
 		$this->assertCount(2, $this->organisations, 'created once');
@@ -542,12 +594,32 @@ class ExampleSetFragmentPartsTest extends ExampleSetTestCase {
 		$this->assertSame(['org-existing'], array_keys($this->organisations));
 	}
 
+	public function testAnOrganisationThatCannotBeDeletedIsNamedAsFailedAndStaysRecorded(): void {
+		$file = $this->castFile();
+		$file['cast']['openregisterOrganisations'] = [['key' => 'gemeente', 'name' => 'Gemeente Demo', 'slug' => 'demo']];
+		$this->app(app: 'openregister', fragment: $file);
+		$this->alpha(['objects' => [['key' => 'pub-1', 'register' => 'pub', 'schema' => 'publication', 'data' => ['organization' => '{{organisation:demo}}']]]]);
+		$this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
+		$this->organisationDeleteFails = true;
+
+		$removed = $this->remover->remove(set: 'demo');
+
+		$this->assertSame(0, $removed['removed']['organisations']);
+		$this->assertContains('OpenRegister organisation org-1', $removed['failed']);
+		$this->assertSame(['org-1'], array_keys($this->organisations));
+		$this->assertSame(['org-1'], $this->record->read(set: 'demo')['organisations'], 'it stays in the record for the next remove');
+
+		$this->organisationDeleteFails = false;
+		$this->assertSame(1, $this->remover->remove(set: 'demo')['removed']['organisations']);
+		$this->assertSame([], $this->organisations);
+	}
+
 	public function testAnOrganisationWithAMemberTheSetDidNotAddSurvivesRemoveAndIsNamed(): void {
 		$file = $this->castFile();
 		$file['cast']['openregisterOrganisations'] = [['key' => 'gemeente', 'name' => 'Gemeente Demo', 'slug' => 'demo']];
 		$this->app(app: 'openregister', fragment: $file);
 		$this->alpha(['objects' => [['key' => 'pub-1', 'register' => 'pub', 'schema' => 'publication', 'data' => ['organization' => '{{organisation:demo}}']]]]);
-		$this->installer->install(plan: $this->catalogue->gather(set: 'demo'), today: $this->today());
+		$this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 		$this->accounts->users['real.person'] = ['displayName' => 'Real Person', 'email' => '', 'password' => 'x'];
 		$this->organisations['org-1']->setUsers(['sanne.devries', 'real.person']);
 
@@ -562,6 +634,36 @@ class ExampleSetFragmentPartsTest extends ExampleSetTestCase {
 		unset($this->accounts->users['real.person']);
 		$again = $this->remover->remove(set: 'demo');
 		$this->assertSame(1, $again['removed']['organisations'], 'once only its own accounts and leftovers of deleted ones are members it goes');
+		$this->assertSame([], $this->organisations);
+	}
+
+	/**
+	 * An organisation the set made that an object outside the record belongs to survives remove and is named.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-exactly-what-the-install-made-req-exs-007
+	 */
+	public function testAnOrganisationThatAnObjectOutsideTheRecordBelongsToSurvivesRemoveAndIsNamed(): void {
+		$file = $this->castFile();
+		$file['cast']['openregisterOrganisations'] = [['key' => 'gemeente', 'name' => 'Gemeente Demo', 'slug' => 'demo']];
+		$this->app(app: 'openregister', fragment: $file);
+		$this->alpha(['objects' => [['key' => 'pub-1', 'register' => 'pub', 'schema' => 'publication', 'data' => ['organization' => '{{organisation:demo}}']]]]);
+		$this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
+		$this->organisationObjects['org-1'] = 1;
+
+		$removed = $this->remover->remove(set: 'demo');
+
+		$this->assertSame(1, $removed['removed']['objects'], 'the set\'s own object still goes');
+		$this->assertSame(0, $removed['removed']['organisations']);
+		$this->assertSame(['org-1'], array_keys($this->organisations), 'a tenant an outside object belongs to is not deleted');
+		$this->assertSame(['OpenRegister organisation org-1, which objects the set did not remove still belong to'], $removed['left']);
+		$this->assertSame([], $removed['failed']);
+		$this->assertSame(['org-1'], $this->record->read(set: 'demo')['organisations'], 'it stays in the record');
+
+		$this->organisationObjects = [];
+		$again = $this->remover->remove(set: 'demo');
+		$this->assertSame(1, $again['removed']['organisations'], 'once no object belongs to it any more it goes');
 		$this->assertSame([], $this->organisations);
 	}
 
@@ -581,16 +683,16 @@ class ExampleSetFragmentPartsTest extends ExampleSetTestCase {
 		$this->app(app: 'openregister', fragment: $file);
 		$this->alpha(fragment: ['objects' => [['key' => 'pub-1', 'register' => 'pub', 'schema' => 'publication', 'data' => ['organization' => '{{organisation:demo}}']]]]);
 
-		$report = $this->installer->install(plan: $this->catalogue->gather(set: 'demo'), today: $this->today());
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
+		$this->assertTrue($report['ok'], (string) json_encode($report));
 		$organisation = array_values($this->organisations)[0];
-		$this->assertSame(expected: 107374182400, actual: $organisation->getStorageQuota());
-		$this->assertSame(expected: 5000, actual: $organisation->getRequestQuota());
-		$this->assertSame(expected: ['sanne.devries'], actual: $organisation->getUserIds());
+		$this->assertSame(107374182400, $organisation->getStorageQuota());
+		$this->assertSame(5000, $organisation->getRequestQuota());
+		$this->assertSame(['sanne.devries'], $organisation->getUserIds());
 
 		$removed = $this->remover->remove(set: 'demo');
-		$this->assertSame(expected: 1, actual: $removed['removed']['organisations'], message: 'its members are the set\'s own accounts');
+		$this->assertSame(1, $removed['removed']['organisations'], 'its members are the set\'s own accounts');
 	}//end testAnOrganisationIsCreatedWithItsQuotaAndMembers()
 
 	/**
@@ -605,9 +707,9 @@ class ExampleSetFragmentPartsTest extends ExampleSetTestCase {
 			$this->app(app: 'openregister', fragment: $file);
 			try {
 				$this->catalogue->gather(set: 'demo');
-				$this->fail(message: 'refused: '.json_encode($extra));
+				$this->fail('refused: '.json_encode($extra));
 			} catch (ExampleSetException $e) {
-				$this->assertStringContainsString(needle: 'OpenRegister organisation', haystack: $e->getMessage());
+				$this->assertStringContainsString('OpenRegister organisation', $e->getMessage());
 			}
 		}
 	}//end testAFaultyQuotaOrMemberRefusesTheSet()

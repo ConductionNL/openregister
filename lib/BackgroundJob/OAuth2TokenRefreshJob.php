@@ -34,7 +34,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
-use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerStoreInterface;
 use OCA\OpenRegister\Service\Credential\CredentialRelinkRequiredException;
 use OCA\OpenRegister\Service\Credential\OAuth2CredentialSweepInterface;
 use OCA\OpenRegister\Service\Credential\ProviderCatalogueInterface;
@@ -127,12 +127,24 @@ class OAuth2TokenRefreshJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-a-daily-job-refreshes-active-token-sets-before-they-expire
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$credentials = $this->listedCredentials();
 		if ($credentials === null) {
 			return;
 		}
 
+		$this->logSwept(swept: count($credentials), tally: $this->sweepAll(credentials: $credentials));
+	}//end run()
+
+	/**
+	 * Sweep every listed credential and count the outcomes.
+	 *
+	 * @param array<string, array<string, mixed>> $credentials The credentials to sweep.
+	 *
+	 * @return array{refreshed: int, failed: int} How many were refreshed and how many failed.
+	 */
+	private function sweepAll(array $credentials): array {
 		$tally = ['refreshed' => 0, 'failed' => 0];
 		foreach ($credentials as $credentialId => $data) {
 			$outcome = $this->sweepOne(credentialId: $credentialId, data: $data);
@@ -141,8 +153,8 @@ class OAuth2TokenRefreshJob extends TimedJob {
 			}
 		}
 
-		$this->logSwept(swept: count($credentials), tally: $tally);
-	}//end run()
+		return $tally;
+	}//end sweepAll()
 
 	/**
 	 * The credentials to sweep; null, logged, when they cannot be listed.
@@ -164,6 +176,12 @@ class OAuth2TokenRefreshJob extends TimedJob {
 	 * @param int|string           $credentialId The credential id.
 	 * @param array<string, mixed> $data         The stored credential.
 	 *
+	 * A grant that needs re-authorisation is already recorded on the credential
+	 * and already notified to its owner by the refresh service, so it does not
+	 * count as a failure: a healthy sweep of a dead grant would otherwise look
+	 * like a broken sweep. Any other failure is counted and does not stop the
+	 * others, so one credential's provider being down leaves the rest swept.
+	 *
 	 * @return string|null `refreshed` or `failed`; null when nothing was refreshed
 	 *                     (not a token set, not due, or it needs re-authorisation).
 	 */
@@ -173,17 +191,11 @@ class OAuth2TokenRefreshJob extends TimedJob {
 				return 'refreshed';
 			}
 		} catch (CredentialRelinkRequiredException $relink) {
-			// Already recorded on the credential and already notified to its
-			// owner by the refresh service. Counting it as a failure here would
-			// make a healthy sweep of a dead grant look like a broken sweep.
 			$this->logger->info('[OAuth2TokenRefreshJob] credential ' . $credentialId . ' needs re-authorisation');
 		} catch (Throwable $failure) {
-			// One credential's provider being down must not stop the others.
-			$this->logger->warning(
-				'[OAuth2TokenRefreshJob] refresh failed for ' . $credentialId . ': ' . $failure->getMessage()
-			);
+			$this->logger->warning('[OAuth2TokenRefreshJob] refresh failed for ' . $credentialId . ': ' . $failure->getMessage());
 			return 'failed';
-		}//end try
+		}
 
 		return null;
 	}//end sweepOne()
@@ -241,24 +253,38 @@ class OAuth2TokenRefreshJob extends TimedJob {
 	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-a-daily-job-refreshes-active-token-sets-before-they-expire
 	 */
 	private function activeTokenSetCredentials(): array {
-		$objects = $this->objectService
-			->setRegister(CredentialBrokerService::REGISTER)
-			->setSchema(CredentialBrokerService::SCHEMA)
-			->findAll(config: [], _rbac: false, _multitenancy: false);
-
 		$candidates = [];
-		foreach ($objects as $object) {
+		foreach ($this->credentialObjects() as $object) {
 			$data = $object->jsonSerialize();
-			if ((string)($data['kind'] ?? '') !== self::KIND || (string)($data['status'] ?? '') !== 'active') {
-				continue;
-			}
-
 			$uuid = (string)$object->getUuid();
-			if ($uuid !== '') {
+			if ($uuid !== '' && self::isActiveTokenSet(data: $data) === true) {
 				$candidates[$uuid] = $data;
 			}
 		}
 
 		return $candidates;
 	}//end activeTokenSetCredentials()
+
+	/**
+	 * Every stored credential, read without RBAC or multitenancy.
+	 *
+	 * @return iterable<mixed> The credential objects.
+	 */
+	private function credentialObjects(): iterable {
+		return $this->objectService
+			->setRegister(CredentialBrokerStoreInterface::REGISTER)
+			->setSchema(CredentialBrokerStoreInterface::SCHEMA)
+			->findAll(config: [], _rbac: false, _multitenancy: false);
+	}//end credentialObjects()
+
+	/**
+	 * Whether a stored credential is an active token set.
+	 *
+	 * @param array<string, mixed> $data The stored credential.
+	 *
+	 * @return bool
+	 */
+	private static function isActiveTokenSet(array $data): bool {
+		return (string)($data['kind'] ?? '') === self::KIND && (string)($data['status'] ?? '') === 'active';
+	}//end isActiveTokenSet()
 }//end class

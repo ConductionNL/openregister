@@ -39,23 +39,24 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
 
-/**
- * @covers \OCA\OpenRegister\Service\TimeTrackerLinkService
- * @uses   \OCA\OpenRegister\Db\TimeTrackerLink
- * @uses   \OCA\OpenRegister\Service\LinkTarget
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Service\LinkServiceRuntime
- * @uses \OCA\OpenRegister\Service\TimeTracker\ClientSearch
- * @uses \OCA\OpenRegister\Service\TimeTracker\EntryRowLookup
- * @uses \OCA\OpenRegister\Service\TimeTracker\NewClient
- * @uses \OCA\OpenRegister\Service\TimeTracker\TimeEntry
- */
+#[CoversClass(\OCA\OpenRegister\Service\TimeTrackerLinkService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TimeTrackerLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TimeTracker\ClientSearch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TimeTracker\EntryRowLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TimeTracker\NewClient::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TimeTracker\TimeEntry::class)]
 class TimeTrackerLinkServiceGoldenTest extends TestCase {
 
 	/**
@@ -135,9 +136,7 @@ class TimeTrackerLinkServiceGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider scenarios
-	 */
+	#[DataProvider('scenarios')]
 	public function testGolden(string $kind, mixed $arg): void {
 		$this->rows = [
 			'cli-1' => ['name' => 'Acme', 'payed' => 1],

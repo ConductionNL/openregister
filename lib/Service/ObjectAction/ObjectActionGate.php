@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+ * @spec openspec/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
  */
 
 declare(strict_types=1);
@@ -30,34 +30,29 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\ObjectAction;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Service\Flow\FlowExpression;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
-use OCA\OpenRegister\Service\Rbac\DepartmentMatrixCompiler;
-use OCA\OpenRegister\Service\Rbac\ObjectScopeResolverInterface;
 use OCP\IL10N;
 use OCP\IUserSession;
 
 /**
  * The right and the precondition of an action.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression::isTrue() is the JSONLogic evaluator flows use;
- *   ObjectActionElevationScope is the request-scoped elevation frame.
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+ * @spec openspec/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
  */
 class ObjectActionGate {
 
 	/**
 	 * Constructor.
 	 *
-	 * @param PermissionHandlerInterface $permissions The authorization block's judge, and its app matrix rows.
+	 * @param ObjectAccessInterface $permissions The authorization block's judge, and its app matrix rows.
 	 * @param IUserSession      $userSession The acting user.
 	 * @param IL10N             $l10n        Picks the reason's language.
 	 * @param ObjectActionElevationEntries $elevation Resolves an action's `elevate` entries.
 	 */
 	public function __construct(
-		private readonly PermissionHandlerInterface $permissions,
+		private readonly ObjectAccessInterface $permissions,
 		private readonly IUserSession $userSession,
 		private readonly IL10N $l10n,
 		private readonly ObjectActionElevationEntries $elevation,
@@ -65,11 +60,20 @@ class ObjectActionGate {
 	}//end __construct()
 
 	/**
+	 * The permission questions this gate asks.
+	 *
+	 * @return ObjectActionRights
+	 */
+	private function rights(): ObjectActionRights {
+		return new ObjectActionRights(permissions: $this->permissions);
+	}//end rights()
+
+	/**
 	 * The acting user's id.
 	 *
 	 * @return string|null The uid, or null without a session.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+	 * @spec openspec/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
 	 */
 	public function userId(): ?string {
 		return $this->userSession->getUser()?->getUID();
@@ -82,17 +86,10 @@ class ObjectActionGate {
 	 *
 	 * @return bool True when they do.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+	 * @spec openspec/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
 	 */
 	public function holds(RightCheck $check): bool {
-		return $this->permissions->hasPermission(
-			schema: $check->schema,
-			action: $check->right,
-			userId: $this->userId(),
-			objectOwner: $check->object?->getOwner(),
-			_rbac: true,
-			object: $check->object
-		);
+		return $this->rights()->holds(check: $check, userId: $this->userId());
 	}//end holds()
 
 	/**
@@ -118,64 +115,8 @@ class ObjectActionGate {
 			return $this->holds(check: $check);
 		}
 
-		return $this->selfAssignNamed(schema: $check->schema, key: $definition->key)
-			&& $this->permissions->hasPermission(
-				schema: $check->schema,
-				action: $definition->key,
-				userId: $this->userId(),
-				objectOwner: null,
-				_rbac: true,
-				object: $this->withoutOwnership(object: $check->object)
-			);
+		return $this->rights()->selfAssignHolds(check: $check, key: $definition->key, userId: $this->userId());
 	}//end mayRun()
-
-	/**
-	 * The object as the permission check sees it for a self-assign: without its owner or owning group.
-	 *
-	 * A private-scope object admits its owner and its owning group for every
-	 * action; for a self-assign that would let owning the object grant it.
-	 *
-	 * @param ObjectEntity|null $object The object, or null for a selection.
-	 *
-	 * @return ObjectEntity|null A copy without owner and owning group.
-	 */
-	private function withoutOwnership(?ObjectEntity $object): ?ObjectEntity {
-		if ($object === null) {
-			return null;
-		}
-
-		$probe = clone $object;
-		$probe->setOwner(null);
-		$authorization = $probe->getAuthorization();
-		if (is_array($authorization) === true) {
-			unset($authorization[ObjectScopeResolverInterface::OWNER_GROUP_KEY]);
-			$probe->setAuthorization($authorization);
-		}
-
-		return $probe;
-	}//end withoutOwnership()
-
-	/**
-	 * Whether the schema names this self-assign action in a rule or in a matrix row, its app rows included.
-	 *
-	 * @param Schema $schema The schema.
-	 * @param string $key    The action key.
-	 *
-	 * @return bool True when a rule or a row grants it by name.
-	 */
-	private function selfAssignNamed(Schema $schema, string $key): bool {
-		$authorization = ($schema->getAuthorization() ?? []);
-		if (empty($authorization[$key]) === false) {
-			return true;
-		}
-
-		$matrix = ($authorization[DepartmentMatrixCompiler::KEY] ?? null);
-		if (is_array($matrix) === false) {
-			return false;
-		}
-
-		return $this->rowsName(rows: ($this->permissions->matrixRowsFromApps()->withAppRows(schema: $schema, matrix: $matrix)['rows'] ?? null), key: $key);
-	}//end selfAssignNamed()
 
 	/**
 	 * Whether a self-assign action's property is still empty on this object.
@@ -193,37 +134,10 @@ class ObjectActionGate {
 			return true;
 		}
 
-		$value = (($object->getObject() ?? [])[$field] ?? null);
+		$value = ($object->getObject()[$field] ?? null);
 
 		return in_array($value, [null, '', []], true);
 	}//end selfAssignOpen()
-
-	/**
-	 * Whether any declared matrix row grants this action.
-	 *
-	 * @param mixed  $rows The declared rows.
-	 * @param string $key  The action key.
-	 *
-	 * @return bool True when a row names it.
-	 */
-	private function rowsName(mixed $rows, string $key): bool {
-		if (is_array($rows) === false) {
-			return false;
-		}
-
-		foreach ($rows as $row) {
-			if (is_array($row) === false) {
-				continue;
-			}
-
-			$actions = array_map(static fn ($action): string => trim((string)$action), (array)($row['actions'] ?? []));
-			if (in_array($key, $actions, true) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end rowsName()
 
 	/**
 	 * Whether the action's `when` holds for this object and these inputs.
@@ -233,17 +147,17 @@ class ObjectActionGate {
 	 *
 	 * @return bool True when it holds, or when the action declares none.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+	 * @spec openspec/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
 	 */
 	public function whenHolds(ObjectActionInvocation $invocation, ObjectEntity $object): bool {
 		if ($invocation->definition->when === null) {
 			return true;
 		}
 
-		return FlowExpression::isTrue(
+		return (new FlowExpression())->isTrue(
 			logic: $invocation->definition->when,
 			data: [
-				'object' => ($object->getObject() ?? []),
+				'object' => ($object->getObject()),
 				'user' => ['id' => $this->userId()],
 				'inputs' => $invocation->inputs,
 			]
@@ -262,16 +176,15 @@ class ObjectActionGate {
 	 *
 	 * @return mixed Whatever the body returned.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+	 * @spec openspec/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
 	 */
 	public function elevated(ObjectActionDefinition $definition, callable $operation): mixed {
-		$elevation = new ActionElevation(
-			action: $definition->key,
+		return (new ObjectActionElevator())->run(
+			definition: $definition,
 			person: $this->userId(),
-			entries: $this->elevation->resolve(entries: $definition->elevate)
+			entries: $this->elevation,
+			operation: $operation
 		);
-
-		return ObjectActionElevationScope::run(elevation: $elevation, operation: $operation);
 	}//end elevated()
 
 	/**
@@ -281,7 +194,7 @@ class ObjectActionGate {
 	 *
 	 * @return string The reason.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
+	 * @spec openspec/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
 	 */
 	public function reason(ObjectActionDefinition $definition): string {
 		$message = $this->localised(value: $definition->whenMessage);
@@ -299,7 +212,7 @@ class ObjectActionGate {
 	 *
 	 * @return string The text, or '' when there is none.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
+	 * @spec openspec/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
 	 */
 	public function localised(mixed $value): string {
 		if (is_string($value) === true) {

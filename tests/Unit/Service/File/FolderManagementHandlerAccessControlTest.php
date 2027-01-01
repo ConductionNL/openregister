@@ -13,7 +13,7 @@ declare(strict_types=1);
  * @category Tests
  * @package  OCA\OpenRegister\Tests\Unit\Service\File
  *
- * @spec openspec/changes/validate-self-folder-access/specs/self-folder-access-control/spec.md
+ * @spec openspec/specs/self-folder-access-control/spec.md
  */
 
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
@@ -28,6 +28,11 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Exception\FolderAccessDeniedException;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
+use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
+use OCA\OpenRegister\Service\File\FolderSignals;
+use OCA\OpenRegister\Service\File\FolderCaller;
+use OCA\OpenRegister\Service\File\FolderRecordMappers;
+use OCA\OpenRegister\Service\File\FolderTree;
 use OCP\Files\File;
 use OCP\Files\Config\IUserMountCache;
 use OCP\Files\Folder;
@@ -39,6 +44,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\File\ObjectFolderOptions;
+use OCA\OpenRegister\Tests\Unit\Support\FolderDenialAuditDispatcher;
 
 /**
  * Unit tests for `@self.folder` access-control on `createObjectFolderById()`.
@@ -100,15 +106,19 @@ class FolderManagementHandlerAccessControlTest extends TestCase {
 		$this->mountCache = $this->createMock(IUserMountCache::class);
 
 		$this->handler = new FolderManagementHandler(
-			rootFolder: $this->rootFolder,
-			objectEntityMapper: $this->objectEntityMapper,
-			registerMapper: $this->registerMapper,
-			userSession: $this->userSession,
-			groupManager: $this->groupManager,
-			logger: $this->logger,
-			auditTrailMapper: $this->auditTrailMapper,
-			mountCache: $this->mountCache,
-			folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class)
+			services: new FolderManagementHandlerServices(
+				tree: new FolderTree($this->rootFolder, $this->mountCache),
+				records: new FolderRecordMappers(
+					$this->objectEntityMapper,
+					$this->registerMapper,
+					$this->createMock(RegisterFolderRecordsInterface::class)
+				),
+				caller: new FolderCaller($this->userSession, $this->groupManager),
+				signals: new FolderSignals(
+					$this->logger,
+					new FolderDenialAuditDispatcher($this->auditTrailMapper, $this->logger)
+				)
+			)
 		);
 
 	}//end setUp()
@@ -382,6 +392,8 @@ class FolderManagementHandlerAccessControlTest extends TestCase {
 	/**
 	 * (j) Audit-trail entry is written on denial — and a mapper failure does
 	 * NOT swallow the denial.
+	 *
+	 * @spec openspec/specs/self-folder-access-control/spec.md#scenario-audit-write-failure-does-not-swallow-denial
 	 */
 	public function testAuditFailureDoesNotSwallowDenial(): void {
 		$this->mockSessionUser(uid: 'alice');

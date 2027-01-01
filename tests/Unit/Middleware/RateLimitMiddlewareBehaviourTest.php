@@ -20,29 +20,29 @@ namespace OCA\OpenRegister\Tests\Unit\Middleware;
 use OCA\OpenRegister\Middleware\AuthRateLimitExceededException;
 use OCA\OpenRegister\Middleware\InboundCall;
 use OCA\OpenRegister\Middleware\RateLimitMiddleware;
-use OCA\OpenRegister\Service\FailedAttempt;
-use OCA\OpenRegister\Service\InboundAuthRateLimitInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FailedAttempt;
+use OCA\OpenRegister\Kernel\Contracts\Core\RequestSecurityInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Utility\IControllerMethodReflector;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\RateLimitMiddleware
- * @uses   \OCA\OpenRegister\Middleware\AuthRateLimitExceededException
- * @uses \OCA\OpenRegister\Middleware\DispatchedMethod
- * @uses \OCA\OpenRegister\Middleware\InboundCall
- * @uses \OCA\OpenRegister\Service\FailedAttempt
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\RateLimitMiddleware::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\AuthRateLimitExceededException::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\DispatchedMethod::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\InboundCall::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\FailedAttempt::class)]
 class RateLimitMiddlewareBehaviourTest extends TestCase {
 
-	private InboundAuthRateLimitInterface&MockObject $security;
+	private RequestSecurityInterface&MockObject $security;
 
 	private LoggerInterface&MockObject $logger;
 
@@ -51,7 +51,7 @@ class RateLimitMiddlewareBehaviourTest extends TestCase {
 	private RateLimitProbeReflector&MockObject $reflector;
 
 	protected function setUp(): void {
-		$this->security = $this->createMock(InboundAuthRateLimitInterface::class);
+		$this->security = $this->createMock(RequestSecurityInterface::class);
 		$this->security->method('getTrustedClientIpAddress')->willReturn('10.0.0.1');
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->session = $this->createMock(IUserSession::class);
@@ -124,6 +124,18 @@ class RateLimitMiddlewareBehaviourTest extends TestCase {
 		$this->security->expects($this->never())->method('checkAuthRateLimit');
 
 		$this->middleware()->beforeController($controller, 'index');
+	}
+
+	public function testAPublicPageIsReadFromAReflectorWithoutReflect(): void {
+		$reflector = $this->createMock(\OCP\AppFramework\Utility\IControllerMethodReflector::class);
+		$reflector->method('hasAnnotation')->with('PublicPage')->willReturn(true);
+		$this->security->expects($this->never())->method('checkAuthRateLimit');
+
+		$middleware = new RateLimitMiddleware(
+			new InboundCall($this->createMock(IRequest::class), $this->session, $reflector, $this->logger),
+			$this->security
+		);
+		$middleware->beforeController($this->controller(), 'index');
 	}
 
 	public function testAReflectorFailureTreatsThePageAsNonPublic(): void {

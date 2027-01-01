@@ -247,4 +247,4 @@ The `docs/features/` directory contains additional documentation for specific AI
 - [Real-Time Updates](realtime-updates.md) — SSE for agent event subscriptions
 - [Event-Driven Architecture](event-driven-architecture.md) — hooks that trigger AI agent pipelines
 - [Workflow Automation](workflow-automation.md) — n8n workflows that orchestrate AI agents
-- [Access Control (RBAC)](access-control.md) — AI agents respect the same RBAC as human users
+- [Access Control (RBAC)](../Features/access-control.md) — AI agents respect the same RBAC as human users

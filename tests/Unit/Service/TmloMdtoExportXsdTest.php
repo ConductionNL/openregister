@@ -99,7 +99,6 @@ class TmloMdtoExportXsdTest extends TestCase {
 			$this->createMock(LoggerInterface::class),
 			new MdtoXmlGenerator(
 				new MdtoValueSources($appConfig, $eventMapper, new MdtoSourceReader(values: new MdtoValueReader(), annotations: $this->objectAnnotations())),
-				$writer,
 				new MdtoBestandGenerator($writer),
 				$preconditions
 			)
@@ -252,7 +251,7 @@ class TmloMdtoExportXsdTest extends TestCase {
 	 * @return ObjectArchivalAnnotation The resolver.
 	 */
 	private function objectAnnotations(): ObjectArchivalAnnotation {
-		return new ObjectArchivalAnnotation(lookup: new \OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup(schemaMapper: $this->createMock(originalClassName: SchemaMapper::class), logger: new NullLogger()), evaluator: new RetentionEvaluator(logger: new NullLogger()));
+		return new ObjectArchivalAnnotation(lookup: new \OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup(schemaMapper: $this->createMock(SchemaMapper::class), logger: new NullLogger()), evaluator: new RetentionEvaluator(logger: new NullLogger()));
 	}
 
 }

@@ -28,6 +28,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
+use OCA\OpenRegister\Notifications\Service\Notification\MessageChannels;
+use OCA\OpenRegister\Notifications\Service\Notification\MessageAudience;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowMessagingService;
@@ -37,6 +39,7 @@ use OCA\OpenRegister\Service\Flow\MessageSend;
 use OCA\OpenRegister\Notifications\Service\Notification\OptOutAuthorityFactory;
 use OCA\OpenRegister\Notifications\Service\Notification\EmailSender;
 use OCA\OpenRegister\Notifications\Service\Notification\NcNotificationSender;
+use OCA\OpenRegister\Notifications\Service\Notification\NcWebPushQueue;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationChannelPolicy;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceService;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver;
@@ -44,7 +47,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating;
 use OCA\OpenRegister\Notifications\Service\Notification\RateLimiter;
 use OCA\OpenRegister\Notifications\Service\Notification\TalkMessage;
 use OCA\OpenRegister\Notifications\Service\Notification\TalkSender;
-use OCA\OpenRegister\Notifications\Service\Notification\TalkSendException;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\TalkSendException;
 use OCP\BackgroundJob\IJobList;
 use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
@@ -183,7 +186,13 @@ class FlowMessagingServiceTest extends TestCase {
 			fn (string $app, string $key, string $default = ''): string => ($this->appValues[$key] ?? $default)
 		);
 		$this->appConfig->method('getValueInt')->willReturnCallback(
-			fn (string $app, string $key, int $default = 0): int => (int)($this->appValues[$key] ?? $default)
+			function (string $app, string $key, int $default = 0): int {
+				if (($this->appValues[$key] ?? null) === 'unreadable') {
+					throw new RuntimeException('app config down');
+				}
+
+				return (int)($this->appValues[$key] ?? $default);
+			}
 		);
 
 		$this->userManager = $this->createMock(IUserManager::class);
@@ -248,38 +257,41 @@ class FlowMessagingServiceTest extends TestCase {
 
 		return new FlowMessagingService(
 			channels: new FlowMessagingChannels(
-				channelPolicy: $this->channelPolicy(),
-				ncSender: new NcNotificationSender(
-					notificationManager: $this->notificationManager,
-					logger: $logger,
-					userManager: $this->userManager,
-					jobList: $this->jobList,
-					channelPolicy: $this->channelPolicy()
-				),
-				emailSender: new EmailSender(
+				messages: new MessageChannels(
+					emailSender: new EmailSender(
 					userManager: $this->userManager,
 					mailer: $this->mailer,
 					logger: $logger,
 					channelPolicy: $this->channelPolicy()
 				),
-				talkSender: $this->talkSender
+					inAppSender: new NcNotificationSender(
+					notificationManager: $this->notificationManager,
+					logger: $logger,
+					webPush: new NcWebPushQueue(userManager: $this->userManager, jobList: $this->jobList),
+					channelPolicy: $this->channelPolicy()
+				),
+					talkSender: $this->talkSender,
+					channelPolicy: $this->channelPolicy(),
+					templating: new NotificationTemplating(logger: $logger)
+				)
 			),
 			recipients: new FlowMessagingRecipients(
-				recipientResolver: new NotificationRecipientResolver(
+				audience: new MessageAudience(
+					recipients: new NotificationRecipientResolver(
 					userManager: $this->userManager,
 					groupManager: $this->groupManager,
 					logger: $logger
 				),
-				preferences: new NotificationPreferenceService(
+					preferences: new NotificationPreferenceService(
 					config: $this->config,
 					schemaMapper: $this->createMock(SchemaMapper::class),
 					logger: $logger
 				),
-				rateLimiter: $this->rateLimiter(),
+					rateLimiter: $this->rateLimiter()
+				),
 				userManager: $this->userManager
 			),
 			platform: new FlowMessagingPlatform(
-				templating: new NotificationTemplating(logger: $logger),
 				appConfig: $this->appConfig,
 				logger: $logger,
 				eventDispatcher: $this->createMock(\OCP\EventDispatcher\IEventDispatcher::class)
@@ -421,6 +433,15 @@ class FlowMessagingServiceTest extends TestCase {
 		$this->makeService()->notify(request: new \OCA\OpenRegister\Service\Flow\MessageSend(config: ['recipients' => ['bob'], 'message' => 'hi'], items: $this->itemsOf(), context: $this->contextFor(runAs: null), stepName: 'openregister.send-notification'));
 	}//end testMissingActingUserFailsTheStepAndSendsNothing()
 
+	public function testAnActingUserWithoutAnAccountFailsTheStepAndSendsNothing(): void {
+		$this->notificationManager->expects($this->never())->method('notify');
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('This flow run\'s acting identity "nobody" (runAs) is not a user account; nothing was sent.');
+
+		$this->makeService()->notify(request: new \OCA\OpenRegister\Service\Flow\MessageSend(config: ['recipients' => ['bob'], 'message' => 'hi'], items: $this->itemsOf(), context: $this->contextFor(runAs: ' nobody '), stepName: 'openregister.send-notification'));
+	}//end testAnActingUserWithoutAnAccountFailsTheStepAndSendsNothing()
+
 	public function testDisabledActingUserFailsTheStepAndSendsNothing(): void {
 		$this->users['ghosted'] = false;
 		$this->notificationManager->expects($this->never())->method('notify');
@@ -441,6 +462,22 @@ class FlowMessagingServiceTest extends TestCase {
 		$this->assertSame('alice', $report['actor']);
 		$this->assertSame(1, $report['delivered']['count']);
 	}//end testTalkPostIsAttributedToTheActingUser()
+
+	/**
+	 * A Talk post from a run with no acting user fails the step and posts nothing.
+	 *
+	 * @spec openspec/specs/flow-messaging-nodes/spec.md#scenario-a-send-is-attributed-to-the-acting-user
+	 */
+	public function testATalkPostWithoutAnActingUserFailsAndPostsNothing(): void {
+		try {
+			$this->makeService()->talk(request: new \OCA\OpenRegister\Service\Flow\MessageSend(config: ['conversation' => 'room-token', 'message' => 'hi'], items: $this->itemsOf(), context: $this->contextFor(runAs: null), stepName: 'openregister.send-talk-message'));
+			$this->fail('a Talk message was sent without an acting user');
+		} catch (RuntimeException $e) {
+			$this->assertStringContainsString('runAs', $e->getMessage());
+		}
+
+		$this->assertSame([], $this->talkSender->posts);
+	}//end testATalkPostWithoutAnActingUserFailsAndPostsNothing()
 
 	public function testTalkNonParticipantIsAStepFailureNotAnAutoJoin(): void {
 		$this->talkSender->throwOnPost = new TalkSendException(
@@ -536,6 +573,32 @@ class FlowMessagingServiceTest extends TestCase {
 		}
 	}//end testExplodingRecipientListIsRefusedBeforeAnythingSends()
 
+	public function testAnUnreadableRecipientBoundFallsBackToTheDefault(): void {
+		$this->appValues[FlowMessagingService::CONFIG_RECIPIENT_BOUND] = 'unreadable';
+		$members = [];
+		for ($i = 0; $i < 26; $i++) {
+			$uid = sprintf('member%02d', $i);
+			$this->users[$uid] = true;
+			$member = $this->createMock(IUser::class);
+			$member->method('getUID')->willReturn($uid);
+			$members[] = $member;
+		}
+
+		$group = $this->createMock(IGroup::class);
+		$group->method('getUsers')->willReturn($members);
+		$this->groupManager->method('groupExists')->willReturn(true);
+		$this->groupManager->method('get')->willReturn($group);
+		$this->notificationManager->expects($this->never())->method('notify');
+
+		try {
+			$this->makeService()->notify(request: new \OCA\OpenRegister\Service\Flow\MessageSend(config: ['recipients' => ['everyone'], 'message' => 'hi'], items: $this->itemsOf(), context: $this->contextFor(), stepName: 'openregister.send-notification'));
+			$this->fail('26 recipients exceed the default bound.');
+		} catch (RuntimeException $e) {
+			$this->assertStringContainsString('26', $e->getMessage());
+			$this->assertStringContainsString('25', $e->getMessage());
+		}
+	}//end testAnUnreadableRecipientBoundFallsBackToTheDefault()
+
 	public function testRecipientBoundIsAppConfigRaisable(): void {
 		$this->appValues[FlowMessagingService::CONFIG_RECIPIENT_BOUND] = '2';
 		$this->notificationManager->method('createNotification')->willReturn($this->fluentNotification());
@@ -560,11 +623,17 @@ class FlowMessagingServiceTest extends TestCase {
 		$this->notificationManager->method('createNotification')->willReturn($this->fluentNotification());
 		$this->notificationManager->expects($this->exactly(1))->method('notify');
 
-		$report = $this->makeService()->notify(request: new \OCA\OpenRegister\Service\Flow\MessageSend(config: ['recipients' => ['bob', 'carol'], 'message' => 'hi'], items: $this->itemsOf(), context: $this->contextFor(), stepName: 'openregister.send-notification'));
+		$context = $this->contextFor();
+		$report  = $this->makeService()->notify(request: new \OCA\OpenRegister\Service\Flow\MessageSend(config: ['recipients' => ['bob', 'carol'], 'message' => 'hi'], items: $this->itemsOf(), context: $context, stepName: 'openregister.send-notification'));
 
 		$this->assertSame(1, $report['rateLimited']['count']);
 		$this->assertSame(['bob'], $report['rateLimited']['sample']);
 		$this->assertSame(['carol'], $report['delivered']['sample']);
+
+		// The reason reaches the run log entry, not only the return value.
+		$detail = $context[FlowStepReport::CONTEXT_KEY]->take();
+		$this->assertSame(1, $detail['messaging']['rateLimited']['count']);
+		$this->assertSame(['bob'], $detail['messaging']['rateLimited']['sample']);
 	}//end testDeclarativeFillBlocksTheFlowSendTheBudgetIsShared()
 
 	// ---- Failures and the run log -----------------------------------------
@@ -607,6 +676,9 @@ class FlowMessagingServiceTest extends TestCase {
 		$this->assertSame(['carol'], $report['delivered']['sample']);
 	}//end testTemplateRecipientResolvesAFieldOnTheItem()
 
+	/**
+	 * @spec openspec/specs/flow-messaging-nodes/spec.md#scenario-web-push-rides-along-with-a-notification-send
+	 */
 	public function testWebPushRidesAlongWithADeliveredNotification(): void {
 		$this->notificationManager->method('createNotification')->willReturn($this->fluentNotification());
 		// One notification, one ride-along job — with no flow-side

@@ -1,0 +1,10 @@
+{
+	"deepLinks": [
+		{
+			"registerSlug": "e2e-search-first",
+			"schemaSlug": "e2e-search-first-record",
+			"urlTemplate": "/apps/search_claim_first_stand_in/#/{uuid}",
+			"displayName": "Search claim first"
+		}
+	]
+}

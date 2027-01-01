@@ -15,13 +15,14 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
+ * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Exchange;
 
+use Generator;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -39,7 +40,7 @@ use RuntimeException;
  * stretching one is the caller's work, and the parameters it used go in the
  * header it passes.
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
+ * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
  */
 class EncryptedSetWriter {
 
@@ -56,33 +57,61 @@ class EncryptedSetWriter {
 	 * @throws InvalidArgumentException When the key is not 32 bytes or is not the key the header names.
 	 * @throws RuntimeException When the output cannot be written.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) EncryptedSetHeader's named constructor and key checks are pure functions of their arguments.
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
 	 */
 	public function write($plain, $encrypted, string $key, EncryptedSetHeader $header): void {
-		EncryptedSetHeader::assertKey(key: $key);
-		if ($header->usesKey() === true && $header->fields['keyFingerprint'] !== EncryptedSetHeader::fingerprint(key: $key)) {
-			throw new InvalidArgumentException('The header names another export key.');
-		}
+		self::assertKeyFitsHeader(key: $key, header: $header);
 
 		[$state, $streamHeader] = sodium_crypto_secretstream_xchacha20poly1305_init_push($key);
 		$this->put(stream: $encrypted, bytes: $header->bytes . $streamHeader);
 
+		// The first chunk carries the header as additional data, so the header cannot be swapped.
 		$additional = $header->bytes;
-		$chunk = self::readChunk(stream: $plain);
+		foreach (self::taggedChunks(stream: $plain) as [$chunk, $tag]) {
+			$this->put(stream: $encrypted, bytes: sodium_crypto_secretstream_xchacha20poly1305_push($state, $chunk, $additional, $tag));
+			$additional = '';
+		}
+	}//end write()
+
+	/**
+	 * Refuse a key that is not 32 bytes, or that is not the export key the header names.
+	 *
+	 * @param string             $key    The key.
+	 * @param EncryptedSetHeader $header The header naming how the key was made.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the key does not fit the header.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) EncryptedSetHeader's key checks are pure functions of their arguments.
+	 */
+	private static function assertKeyFitsHeader(string $key, EncryptedSetHeader $header): void {
+		EncryptedSetHeader::assertKey(key: $key);
+		if ($header->usesKey() === true && $header->fields['keyFingerprint'] !== EncryptedSetHeader::fingerprint(key: $key)) {
+			throw new InvalidArgumentException('The header names another export key.');
+		}
+	}//end assertKeyFitsHeader()
+
+	/**
+	 * The plaintext one chunk at a time, each with its secretstream tag; the last chunk is tagged final.
+	 *
+	 * @param resource $stream The set in the clear, read to its end.
+	 *
+	 * @return Generator<int, array{0: string, 1: int}> The chunk and its tag.
+	 */
+	private static function taggedChunks($stream): Generator {
+		$chunk = self::readChunk(stream: $stream);
 		do {
-			$next = self::readChunk(stream: $plain);
+			$next = self::readChunk(stream: $stream);
 			$tag = SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_TAG_MESSAGE;
 			if ($next === '') {
 				$tag = SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_TAG_FINAL;
 			}
 
-			$this->put(stream: $encrypted, bytes: sodium_crypto_secretstream_xchacha20poly1305_push($state, $chunk, $additional, $tag));
-			$additional = '';
+			yield [$chunk, $tag];
 			$chunk = $next;
 		} while ($tag !== SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_TAG_FINAL);
-	}//end write()
+	}//end taggedChunks()
 
 	/**
 	 * Up to one chunk of plaintext, reading on through short reads; '' at the end.

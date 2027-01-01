@@ -22,19 +22,23 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Edepot;
 
 use OCA\OpenRegister\Service\Edepot\TransferContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Edepot\TransferContext
- */
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\TransferContext::class)]
 class TransferContextTest extends TestCase {
 
 	public function testTheContextReadsTheListFormat(): void {
 		$this->assertSame('zip', TransferContext::formatOf(transferList: []));
-		$context = TransferContext::now(transferList: ['uuid' => 'u', 'packageFormat' => 'bagit'], transportName: 'sftp');
+		$context = TransferContext::confirmed(
+			transferList: ['uuid' => 'u', 'packageFormat' => 'bagit'],
+			transportName: 'sftp',
+			confirmedAt: '2026-12-07T12:00:00+00:00'
+		);
 
 		$this->assertSame('u', $context->transferUuid);
 		$this->assertSame('bagit', $context->packageFormat);
 		$this->assertSame('sftp', $context->transportName);
+		$this->assertSame('2026-12-07T12:00:00+00:00', $context->confirmedAt);
 	}
 }//end class

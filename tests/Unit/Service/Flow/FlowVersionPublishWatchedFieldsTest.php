@@ -12,7 +12,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-trigger-transitions-and-changed-fields/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
+ * @spec openspec/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -34,34 +34,33 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Flow\FlowDefinitionPin;
 use OCA\OpenRegister\Service\Flow\FlowLifecycleGuard;
 use OCA\OpenRegister\Service\Flow\FlowLifecycleRefused;
-use OCA\OpenRegister\Service\Flow\FlowSemanticVersion;
 use OCA\OpenRegister\Service\Flow\FlowTriggerFieldsCheck;
 use OCA\OpenRegister\Service\Flow\FlowTriggerIndex;
 use OCA\OpenRegister\Service\Flow\FlowVersionGraphs;
 use OCA\OpenRegister\Service\Flow\FlowVersionRows;
 use OCA\OpenRegister\Service\Flow\FlowVersionService;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowVersionService
- * @uses \OCA\OpenRegister\Service\Flow\FlowTriggerFieldsCheck
- * @uses \OCA\OpenRegister\Service\Flow\FlowLifecycleRefused
- * @uses \OCA\OpenRegister\Service\Flow\FlowVersionGraphs
- * @uses \OCA\OpenRegister\Service\Flow\FlowVersionRows
- * @uses \OCA\OpenRegister\Service\Flow\FlowDefinitionPin
- * @uses \OCA\OpenRegister\Service\Flow\FlowSemanticVersion
- * @uses \OCA\OpenRegister\Service\Flow\FlowPublishOptions
- * @uses \OCA\OpenRegister\Service\Flow\FlowPublishRun
- * @uses \OCA\OpenRegister\Db\Flow
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Service\Flow\FlowGraphDiff
- * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowVersionService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTriggerFieldsCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowLifecycleRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowVersionGraphs::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowVersionRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDefinitionPin::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSemanticVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowPublishOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowPublishRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowGraphDiff::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 final class FlowVersionPublishWatchedFieldsTest extends TestCase {
 
 	/**
@@ -105,7 +104,6 @@ final class FlowVersionPublishWatchedFieldsTest extends TestCase {
 				new FlowDefinitionPin($this->createMock(FlowDefinitionMapper::class), new NullLogger()),
 				$this->createMock(FlowLifecycleGuard::class),
 				$this->createMock(FlowTriggerIndex::class),
-				new FlowSemanticVersion(),
 				new FlowTriggerFieldsCheck($registers, $schemas)
 			)
 		);

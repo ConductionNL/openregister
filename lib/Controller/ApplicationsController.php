@@ -22,6 +22,8 @@
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\ResourceWrite;
+use OCA\OpenRegister\Controller\Trait\AnswersResourceWrites;
 use Exception;
 use OCA\OpenRegister\Controller\Support\ApplicationsControllerServices;
 use OCA\OpenRegister\Db\Application;
@@ -31,7 +33,6 @@ use OCA\OpenRegister\Service\ApplicationServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
 
@@ -57,6 +58,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/openapi-generation/spec.md
  */
 class ApplicationsController extends Controller {
+	use AnswersResourceWrites;
 
 	/**
 	 * Application service for business logic
@@ -110,32 +112,6 @@ class ApplicationsController extends Controller {
 	}//end __construct()
 
 	/**
-	 * Render the Applications page
-	 *
-	 * Returns the template for the main applications page.
-	 * All routing is handled client-side by the SPA.
-	 *
-	 * @NoAdminRequired
-	 *
-	 * @NoCSRFRequired
-	 *
-	 * @return TemplateResponse Template response for applications SPA
-	 *
-	 * @psalm-return TemplateResponse<200, array<never, never>>
-	 *
-	 * @spec exclude Trivial SPA-mount route stub: returns the Vue index template for client-side routing.
-	 *              SPA-mount contract owned by no-code-app-builder via retrofit-2026-05-24-b-ctrl-misc/tasks.md#task-1.
-	 */
-	public function page(): TemplateResponse {
-		// Return SPA template response (routing handled client-side).
-		return new TemplateResponse(
-			appName: 'openregister',
-			templateName: 'index',
-			params: []
-		);
-	}//end page()
-
-	/**
 	 * Get all applications
 	 *
 	 * Retrieves a list of all applications with optional pagination and filtering.
@@ -150,7 +126,7 @@ class ApplicationsController extends Controller {
 	 * @psalm-return JSONResponse<200|500,
 	 *     array{error?: 'Failed to retrieve applications',
 	 *     results?: array<\OCA\OpenRegister\Db\Application>},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 *
@@ -189,8 +165,8 @@ class ApplicationsController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @psalm-return JSONResponse<200, \OCA\OpenRegister\Db\Application,
-	 *     array<never, never>>|JSONResponse<404,
-	 *     array{error: 'Application not found'}, array<never, never>>
+	 *     array{}>|JSONResponse<404,
+	 *     array{error: 'Application not found'}, array{}>
 	 *
 	 * @spec exclude Thin read endpoint for the applications resource route; delegates to
 	 *     ApplicationService (domain layer), not a raw ObjectService duplication. gate-17's
@@ -233,17 +209,32 @@ class ApplicationsController extends Controller {
 		try {
 			$data = $this->request->getParams();
 			unset($data['_route']);
+			$missing = $this->missingField(data: $data, fields: ['name']);
+			if ($missing !== null) {
+				return $missing;
+			}
 
 			return new JSONResponse(data: $this->applicationService->create($data), statusCode: Http::STATUS_CREATED);
 		} catch (Exception $e) {
-			$this->logFailure(
-				message: '[ApplicationsController] Failed to create application',
-				context: ['line' => __LINE__, 'error' => $e->getMessage(), 'trace' => $e->getTraceAsString()]
-			);
-
-			return new JSONResponse(data: ['error' => 'Failed to create application: ' . $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
+			return $this->createFailed(e: $e);
 		}
 	}//end create()
+
+	/**
+	 * Log a failed create and answer with the failure.
+	 *
+	 * @param Exception $e What went wrong.
+	 *
+	 * @return JSONResponse
+	 */
+	private function createFailed(Exception $e): JSONResponse {
+		$this->logFailure(
+			message: '[ApplicationsController] Failed to create application',
+			context: ['line' => __LINE__, 'error' => $e->getMessage(), 'trace' => $e->getTraceAsString()]
+		);
+
+		return $this->writeFailed(error: $e, write: new ResourceWrite(noun: 'Application', verb: 'create'));
+	}//end createFailed()
 
 	/**
 	 * Update an existing application
@@ -276,7 +267,7 @@ class ApplicationsController extends Controller {
 				context: ['line' => __LINE__, 'id' => $id, 'error' => $e->getMessage()]
 			);
 
-			return new JSONResponse(data: ['error' => 'Failed to update application: ' . $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
+			return $this->writeFailed(error: $e, write: new ResourceWrite(noun: 'Application', verb: 'update'));
 		}
 	}//end update()
 
@@ -293,8 +284,8 @@ class ApplicationsController extends Controller {
 	 * @return JSONResponse JSON response containing patched application
 	 *
 	 * @psalm-return JSONResponse<200, \OCA\OpenRegister\Db\Application,
-	 *     array<never, never>>|JSONResponse<400, array{error: string},
-	 *     array<never, never>>
+	 *     array{}>|JSONResponse<400, array{error: string},
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 *
@@ -320,7 +311,7 @@ class ApplicationsController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200|400,
 	 *     array{error?: 'Failed to delete application',
-	 *     message?: 'Application deleted successfully'}, array<never, never>>
+	 *     message?: 'Application deleted successfully'}, array{}>
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 *
@@ -339,7 +330,7 @@ class ApplicationsController extends Controller {
 				context: ['line' => __LINE__, 'id' => $id, 'error' => $e->getMessage()]
 			);
 
-			return new JSONResponse(data: ['error' => 'Failed to delete application'], statusCode: Http::STATUS_BAD_REQUEST);
+			return $this->writeFailedWithoutDetail(error: $e, write: new ResourceWrite(noun: 'Application', verb: 'delete'));
 		}
 	}//end destroy()
 

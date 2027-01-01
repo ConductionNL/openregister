@@ -37,6 +37,17 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20250831130000 extends SimpleMigrationStep {
 	/**
+	 * The options of the expires column.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const COLUMN_OPTIONS = [
+		'notnull' => false,
+		'default' => null,
+		'comment' => 'Expiration timestamp for permanent deletion',
+	];
+
+	/**
 	 * Add tags column to objects table
 	 *
 	 * @param IOutput $output Migration output interface
@@ -45,6 +56,7 @@ class Version1Date20250831130000 extends SimpleMigrationStep {
 	 *
 	 * @return null|ISchemaWrapper Updated schema or null
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
 
@@ -57,15 +69,7 @@ class Version1Date20250831130000 extends SimpleMigrationStep {
 
 		// Add expires column if it doesn't exist.
 		if ($table->hasColumn('expires') === false) {
-			$table->addColumn(
-				'expires',
-				'datetime',
-				[
-					'notnull' => false,
-					'default' => null,
-					'comment' => 'Expiration timestamp for permanent deletion',
-				]
-			);
+			$table->addColumn('expires', 'datetime', self::COLUMN_OPTIONS);
 			$output->info(message: 'Added expires column to openregister_objects table');
 		}
 

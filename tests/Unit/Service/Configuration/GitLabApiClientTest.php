@@ -30,14 +30,16 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * GitLabApiClient.
- *
- * @covers \OCA\OpenRegister\Service\Configuration\GitLabApiClient
- * @uses \OCA\OpenRegister\Service\Configuration\GitLabApiSettings
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\GitLabApiClient::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\GitLabApiSettings::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class GitLabApiClientTest extends TestCase {
 
 	private IClient $http;

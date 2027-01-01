@@ -13,13 +13,34 @@ namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Event\DraftDeletedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Processes\ObjectWriteCacheFollowerInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectWriteValidatorInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\ObjectWritePushInterface;
+use OCA\OpenRegister\Kernel\Contracts\RegisterFlowWriteThroughInterface;
 use OCA\OpenRegister\Listener\NotifyPushListener;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ContextChatObjectListenerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialSecretPurgeListenerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffDeclarationChecksListenerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffQueueDrainListenerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\LeafScriptListenerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\McpDeclarationChecksListenerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\WebhookDeliveryListenerInterface;
+use OCA\OpenRegister\Listener\DetectionPatternValidationListener;
+use OCA\OpenRegister\Listener\HandoffDeclarationChecksListener;
+use OCA\OpenRegister\Listener\CredentialSecretPurgeListener;
+use OCA\OpenRegister\Listener\HandoffQueueDrainListener;
+use OCA\OpenRegister\Listener\LeafScriptListener;
+use OCA\OpenRegister\Listener\WebhookEventListener;
+use OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionListener;
+use OCA\OpenRegister\Mcp\Listener\McpDeclarationChecksListener;
+use OCA\OpenRegister\Mcp\McpRegistrar;
+use OCA\OpenRegister\Service\Integration\IntegrationRegistrar;
 use OCA\OpenRegister\Listener\RedactionPolicyCacheListener;
+use OCA\OpenRegister\Listener\RegisterFlowWriteThroughListener;
 use OCA\OpenRegister\Listener\ListenerRegistrar;
-use OCA\OpenRegister\Notifications\Listener\NotificationDedupePruneListener;
+use OCA\OpenRegister\Service\Archival\DraftTrailRedactionListener;
 use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\PlatformServiceRegistrar;
+use OCA\OpenRegister\Service\ProcessesServiceBindings;
 use OCP\EventDispatcher\IEventListener;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use PHPUnit\Framework\TestCase;
@@ -38,7 +59,7 @@ class ListenerRegistrarTest extends TestCase {
 		$context = new RecordingRegistrationContext();
 		ListenerRegistrar::register(context: $context);
 
-		$this->assertGreaterThan(expected: 200, actual: count($context->listeners));
+		$this->assertGreaterThan(200, count($context->listeners));
 
 		$missing = [];
 		foreach ($context->listeners as $registration) {
@@ -47,7 +68,7 @@ class ListenerRegistrarTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: [], actual: array_values(array_unique($missing)));
+		$this->assertSame([], array_values(array_unique($missing)));
 	}//end testEveryListenerExists()
 
 	/**
@@ -61,7 +82,9 @@ class ListenerRegistrarTest extends TestCase {
 	public function testEveryListenerContractIsBoundToAListenerThatImplementsIt(): void {
 		$context = new RecordingRegistrationContext();
 		ListenerRegistrar::register(context: $context);
-		$bindings = ContractBindings::BINDINGS + PlatformServiceRegistrar::LISTENER_BINDINGS;
+		$bindings = ContractBindings::bindings() + PlatformServiceRegistrar::LISTENER_BINDINGS
+			+ IntegrationRegistrar::LISTENER_BINDINGS + McpRegistrar::LISTENER_BINDINGS
+			+ ProcessesServiceBindings::BINDINGS;
 
 		$contracts = [];
 		foreach ($context->listeners as $registration) {
@@ -71,15 +94,24 @@ class ListenerRegistrarTest extends TestCase {
 		}
 
 		$this->assertSame(
-			expected: [
+			[
+				WebhookDeliveryListenerInterface::class => WebhookEventListener::class,
+				LeafScriptListenerInterface::class => LeafScriptListener::class,
+				HandoffDeclarationChecksListenerInterface::class => HandoffDeclarationChecksListener::class,
+				McpDeclarationChecksListenerInterface::class => McpDeclarationChecksListener::class,
+				RegisterFlowWriteThroughInterface::class => RegisterFlowWriteThroughListener::class,
+				ObjectWriteValidatorInterface::class => DetectionPatternValidationListener::class,
+				ContextChatObjectListenerInterface::class => ContextChatSubmissionListener::class,
 				ObjectWriteCacheFollowerInterface::class => RedactionPolicyCacheListener::class,
+				HandoffQueueDrainListenerInterface::class => HandoffQueueDrainListener::class,
+				CredentialSecretPurgeListenerInterface::class => CredentialSecretPurgeListener::class,
 				ObjectWritePushInterface::class => NotifyPushListener::class,
 			],
-			actual: $contracts
+			$contracts
 		);
 		foreach ($contracts as $contract => $listener) {
-			$this->assertContains(needle: $contract, haystack: class_implements($listener), message: $listener.' implements '.$contract);
-			$this->assertContains(needle: IEventListener::class, haystack: class_implements($listener), message: $listener.' is a listener');
+			$this->assertContains($contract, class_implements($listener), $listener.' implements '.$contract);
+			$this->assertContains(IEventListener::class, class_implements($listener), $listener.' is a listener');
 		}
 	}//end testEveryListenerContractIsBoundToAListenerThatImplementsIt()
 
@@ -100,14 +132,15 @@ class ListenerRegistrarTest extends TestCase {
 			'event'
 		);
 
-		$this->assertSame(expected: [\OCA\OpenRegister\Event\ObjectDeletingEvent::class], actual: $events);
+		$this->assertSame([\OCA\OpenRegister\Event\ObjectDeletingEvent::class], $events);
 	}//end testTheObjectStateGuardListensToTheDeletingEvent()
 
 	/**
 	 * Every OpenRegister event a listener is registered on exists.
 	 *
-	 * Events dispatch by class name, so a listener on a name no event carries
-	 * stays silent.
+	 * Events dispatch by class name, or (the schema declaration checks) by the
+	 * Kernel port's interface name, so a listener on a name no event or port
+	 * carries stays silent.
 	 *
 	 * @return void
 	 */
@@ -119,12 +152,13 @@ class ListenerRegistrarTest extends TestCase {
 		foreach ($context->listeners as $registration) {
 			if (str_starts_with($registration['event'], 'OCA\\OpenRegister\\') === true
 				&& class_exists($registration['event']) === false
+				&& interface_exists($registration['event']) === false
 			) {
 				$missing[] = $registration['event'];
 			}
 		}
 
-		$this->assertSame(expected: [], actual: array_values(array_unique($missing)));
+		$this->assertSame([], array_values(array_unique($missing)));
 	}//end testEveryOpenRegisterEventExists()
 
 	/**
@@ -145,11 +179,12 @@ class ListenerRegistrarTest extends TestCase {
 		);
 
 		$this->assertSame(
-			expected: [
+			[
 				\OCA\OpenRegister\Listener\WorkingCalendarDeleteGuardListener::class,
 				\OCA\OpenRegister\Listener\ConceptDeleteGuardListener::class,
+				\OCA\OpenRegister\Listener\StateDeleteGuardListener::class,
 			],
-			actual: $listeners
+			$listeners
 		);
 	}//end testAMoveAsksTheGuardsOfHeldValues()
 
@@ -163,8 +198,70 @@ class ListenerRegistrarTest extends TestCase {
 		ListenerRegistrar::register(context: $context);
 
 		$this->assertSame(
-			expected: ['event' => DraftDeletedEvent::class, 'listener' => NotificationDedupePruneListener::class],
-			actual: end($context->listeners)
+			['event' => DraftDeletedEvent::class, 'listener' => DraftTrailRedactionListener::class],
+			end($context->listeners)
 		);
 	}//end testTheDraftListenersComeLast()
+	/**
+	 * The working-calendar and decision-table guards hear every object write, before it is stored.
+	 *
+	 * @return void
+	 */
+	public function testTheCalendarAndDecisionTableGuardsHearEveryObjectWrite(): void {
+		$context = new RecordingRegistrationContext();
+		ListenerRegistrar::register(context: $context);
+
+		foreach ([\OCA\OpenRegister\Event\ObjectCreatingEvent::class, \OCA\OpenRegister\Event\ObjectUpdatingEvent::class] as $event) {
+			$listeners = $this->listenersOf(context: $context, event: $event);
+			$this->assertContains(needle: \OCA\OpenRegister\Listener\WorkingCalendarValidationListener::class, haystack: $listeners);
+			$this->assertContains(needle: \OCA\OpenRegister\Listener\DecisionTableValidationListener::class, haystack: $listeners);
+		}
+	}//end testTheCalendarAndDecisionTableGuardsHearEveryObjectWrite()
+
+	/**
+	 * The authorization cache is evicted when a schema or a register is updated or deleted, and on nothing else.
+	 *
+	 * @return void
+	 */
+	public function testTheAuthorizationCacheIsEvictedOnSchemaAndRegisterChanges(): void {
+		$context = new RecordingRegistrationContext();
+		ListenerRegistrar::register(context: $context);
+
+		$evictor = \OCA\OpenRegister\Listener\AuthorizationCacheInvalidationListener::class;
+		$events  = array_column(
+			array: array_filter(
+				array: $context->listeners,
+				callback: static fn (array $registration): bool => $registration['listener'] === $evictor
+			),
+			column_key: 'event'
+		);
+
+		$this->assertSame(
+			expected: [
+				\OCA\OpenRegister\Event\SchemaUpdatedEvent::class,
+				\OCA\OpenRegister\Event\SchemaDeletedEvent::class,
+				\OCA\OpenRegister\Event\RegisterUpdatedEvent::class,
+				\OCA\OpenRegister\Event\RegisterDeletedEvent::class,
+			],
+			actual: $events
+		);
+	}//end testTheAuthorizationCacheIsEvictedOnSchemaAndRegisterChanges()
+
+	/**
+	 * The listeners registered for one event, in registration order.
+	 *
+	 * @param RecordingRegistrationContext $context The recorded registrations.
+	 * @param string                       $event   The event class.
+	 *
+	 * @return array<int, string>
+	 */
+	private function listenersOf(RecordingRegistrationContext $context, string $event): array {
+		return array_column(
+			array: array_filter(
+				array: $context->listeners,
+				callback: static fn (array $registration): bool => $registration['event'] === $event
+			),
+			column_key: 'listener'
+		);
+	}//end listenersOf()
 }//end class

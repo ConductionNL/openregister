@@ -19,6 +19,8 @@ use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -32,10 +34,11 @@ use RuntimeException;
  * response, and compares the recording with
  * fixtures/cache-appstore-golden.json. Log line numbers and file paths are
  * left out. Set UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Controller\Settings\CacheSettingsController
- * @uses \OCA\OpenRegister\Controller\Support\CacheSettingsControllerServices
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Settings\CacheSettingsController::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\AppStoreCacheFiles::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\CacheSettingsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class CacheSettingsControllerAppStoreGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/cache-appstore-golden.json';
 

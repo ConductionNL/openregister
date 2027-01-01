@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
+ * @spec openspec/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
  */
 
 declare(strict_types=1);
@@ -53,7 +53,7 @@ class MailThreadAssembler {
 	 *
 	 * @return array<int, array<int, array<string, mixed>>> The threads, each a date-ordered list of nodes.
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
+	 * @spec openspec/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
 	 */
 	public function assemble(array $messages): array {
 		$byId    = $this->dedupeByMessageId(messages: $messages);
@@ -103,13 +103,11 @@ class MailThreadAssembler {
 		foreach ($byId as $key => $message) {
 			$inReplyTo  = trim((string)($message['inReplyTo'] ?? ''));
 			$references = array_values(array_filter(array_map('strval', ($message['references'] ?? []))));
-			if ($inReplyTo !== '') {
-				$parents[$key] = $inReplyTo;
-			} else if ($references !== []) {
-				$parents[$key] = (string)end($references);
-			} else {
-				$parents[$key] = '';
-			}
+			$parents[$key] = match (true) {
+				$inReplyTo !== '' => $inReplyTo,
+				$references !== [] => (string)end($references),
+				default => '',
+			};
 		}
 
 		return $parents;
@@ -124,33 +122,38 @@ class MailThreadAssembler {
 	 * @return array<int, array<int, string>> The component members (keys), by component.
 	 */
 	private function group(array $byId, array $parents): array {
-		$find = [];
-		foreach (array_keys($byId) as $key) {
-			$find[$key] = $key;
-		}
-
-		$root = static function (string $key) use (&$find): string {
-			while ($find[$key] !== $key) {
-				$find[$key] = $find[$find[$key]];
-				$key        = $find[$key];
-			}
-
-			return $key;
-		};
+		$find = array_combine(array_keys($byId), array_keys($byId));
 
 		foreach ($parents as $key => $parentId) {
 			if ($parentId !== '' && array_key_exists($parentId, $byId) === true) {
-				$find[$root($key)] = $root($parentId);
+				$find[$this->rootOf(find: $find, key: $key)] = $this->rootOf(find: $find, key: $parentId);
 			}
 		}
 
 		$components = [];
 		foreach (array_keys($byId) as $key) {
-			$components[$root($key)][] = $key;
+			$components[$this->rootOf(find: $find, key: $key)][] = $key;
 		}
 
 		return array_values($components);
 	}//end group()
+
+	/**
+	 * The root of a key's component, halving the path on the way up.
+	 *
+	 * @param array<string, string> $find The parent of each key in the union-find forest; compressed in place.
+	 * @param string                $key  The key.
+	 *
+	 * @return string The key at the root of its component.
+	 */
+	private function rootOf(array &$find, string $key): string {
+		while ($find[$key] !== $key) {
+			$find[$key] = $find[$find[$key]];
+			$key        = $find[$key];
+		}
+
+		return $key;
+	}//end rootOf()
 
 	/**
 	 * Build and date-order one thread's nodes, inserting a gap before the earliest child of an absent parent.
@@ -224,6 +227,8 @@ class MailThreadAssembler {
 	 * @param array<string, mixed> $right The other.
 	 *
 	 * @return int
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Passed to usort as a callable.
 	 */
 	private function byDate(array $left, array $right): int {
 		$a = (string)($left['sentAt'] ?? '');

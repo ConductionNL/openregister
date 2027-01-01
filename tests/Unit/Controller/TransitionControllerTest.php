@@ -21,7 +21,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\TransitionController;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -37,9 +37,6 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Controller\TransitionController
- */
 class TransitionControllerTest extends TestCase {
 
 	private TransitionController $controller;
@@ -55,7 +52,6 @@ class TransitionControllerTest extends TestCase {
 		$this->request = $this->createMock(IRequest::class);
 		$this->engine = $this->createMock(TransitionEngine::class);
 		$this->controller = new TransitionController(
-			'openregister',
 			$this->request,
 			$this->engine
 		);
@@ -83,8 +79,7 @@ class TransitionControllerTest extends TestCase {
 	 */
 	public function testTransitionReturnsOk(): void {
 		$this->stubParams(['action' => 'open']);
-		$object = $this->createMock(ObjectEntity::class);
-		$object->method('jsonSerialize')->willReturn(['uuid' => 'u-1', 'state' => 'open']);
+		$object = new ObjectEntity();
 		$this->engine->method('transition')->willReturn($object);
 
 		$response = $this->controller->transition('obj-1');
@@ -213,8 +208,7 @@ class TransitionControllerTest extends TestCase {
 	 */
 	public function testTransitionForwardsDataToEngine(): void {
 		$this->stubParams(['action' => 'submit', 'data' => ['hours' => 8]]);
-		$object = $this->createMock(ObjectEntity::class);
-		$object->method('jsonSerialize')->willReturn(['uuid' => 'u-1']);
+		$object = new ObjectEntity();
 		$this->engine->expects($this->once())
 			->method('transition')
 			->with('obj-1', 'submit', ['hours' => 8])
@@ -412,4 +406,29 @@ class TransitionControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertSame(['error' => 'Missing required field "action".'], $response->getData());
 	}//end testTransitionRefusesAMissingActionExactly()
+	/**
+	 * The action list's refusals keep their three statuses: 403 for a caller who may not see the moves,
+	 * 502 for a provider that could not answer (matched before the RuntimeException it extends), 404 otherwise.
+	 *
+	 * @return void
+	 */
+	public function testTheActionListRefusalsKeepTheirStatuses(): void {
+		$cases = [
+			[new NotAuthorizedException('no'), Http::STATUS_FORBIDDEN],
+			[new LifecycleProviderException('provider down'), Http::STATUS_BAD_GATEWAY],
+			[new RuntimeException('no lifecycle'), Http::STATUS_NOT_FOUND],
+		];
+		$respond = new \ReflectionMethod(TransitionController::class, 'availableActionsResponse');
+
+		foreach ($cases as [$error, $status]) {
+			$engine = $this->createMock(TransitionEngine::class);
+			$engine->method('availableActions')->willThrowException($error);
+			$controller = new TransitionController($this->createMock(IRequest::class), $engine);
+
+			$response = $respond->invoke($controller, 'obj-1');
+
+			$this->assertSame($status, $response->getStatus(), $error::class);
+			$this->assertSame(['error' => $error->getMessage()], $response->getData());
+		}
+	}//end testTheActionListRefusalsKeepTheirStatuses()
 }//end class

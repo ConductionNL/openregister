@@ -21,18 +21,19 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Resolving a schema reference, with and without the caller's RBAC and tenancy.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler::resolveSchemaReference
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\EntityLookup
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\EntityLookup::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class RelationCascadeHandlerSchemaReferenceTest extends TestCase {
 
 	/**

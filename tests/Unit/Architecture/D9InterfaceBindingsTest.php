@@ -50,7 +50,7 @@ use OCA\OpenRegister\Notifications\Service\Webhook\WebhookInterceptionCache;
 use OCA\OpenRegister\Notifications\Service\Webhook\WebhookInterceptionCacheInterface;
 use OCA\OpenRegister\Search\SearchRegistrar;
 use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
-use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidatorInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TimeseriesRequestValidatorInterface;
 use OCA\OpenRegister\Search\Service\Geo\GeoFilterApplier;
 use OCA\OpenRegister\Search\Service\Geo\GeoFilterApplierInterface;
 use OCA\OpenRegister\Search\Service\Geo\GeoFilterParser;
@@ -61,14 +61,14 @@ use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolverInterface;
 use OCA\OpenRegister\Search\Service\VectorizationService;
 use OCA\OpenRegister\Search\Service\VectorizationServiceInterface;
+use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Flow\FlowRegistrar;
 use OCA\OpenRegister\Service\Integration\IntegrationRegistrar;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class D9InterfaceBindingsTest extends TestCase {
 
 	/**
@@ -109,10 +109,11 @@ final class D9InterfaceBindingsTest extends TestCase {
 			SearchRegistrar::class,
 			[],
 		],
+		// Counts to Core by its csv row, so Core's own map binds it.
 		PlaceholderResolver::class => [
 			PlaceholderResolverInterface::class,
-			SearchRegistrar::class,
-			[],
+			CoreServiceBindings::class,
+			['lib/Service/CoreServiceBindings.php'],
 		],
 		RestorePriorValuesAction::class => [
 			RestorePriorValuesActionInterface::class,
@@ -208,7 +209,7 @@ final class D9InterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('hiddenClasses')]
 	public function testRegistrarBindsTheInterface(string $class, array $spec): void {
-		$bindings = constant($spec[1] . '::BINDINGS');
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($spec[1]);
 		$this->assertSame($class, ($bindings[$spec[0]] ?? null), $spec[1] . '::BINDINGS binds ' . $spec[0]);
 	}//end testRegistrarBindsTheInterface()
 

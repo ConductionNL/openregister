@@ -26,21 +26,22 @@ use OCA\OpenRegister\Service\Flow\Nodes\DecisionTableNode;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\DecisionTableNode
- * @uses \OCA\OpenRegister\Service\Dmn\DecisionTableColumns
- * @uses \OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator
- * @uses \OCA\OpenRegister\Service\Dmn\DecisionTableValidator
- * @uses \OCA\OpenRegister\Service\Dmn\UnaryTestEvaluator
- * @uses \OCA\OpenRegister\Service\Dmn\UnaryTestValue
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase
- * @uses \OCA\OpenRegister\Service\Dmn\TableValidationRun
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\TableConfigCheck
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\DecisionTableNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\DecisionTableColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\DecisionTableValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\UnaryTestEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\UnaryTestValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\TableValidationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TableConfigCheck::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class DecisionTableNodeConfigShapeBehaviourTest extends TestCase {
 
 	private DecisionTableNode $node;

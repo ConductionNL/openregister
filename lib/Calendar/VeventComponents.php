@@ -1,0 +1,210 @@
+<?php
+
+/**
+ * VeventComponents — ICalendar::search() results as Sabre VEVENT components.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Calendar
+ * @package  OCA\OpenRegister\Calendar
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://www.OpenRegister.app
+ *
+ * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Calendar;
+
+use Sabre\VObject\Component;
+use Sabre\VObject\Component\VCalendar;
+use Sabre\VObject\Component\VEvent;
+
+/**
+ * Answers Nextcloud's CalDAV wrapper of an app calendar.
+ *
+ * The wrapper (AppCalendar) reads search() results as Sabre components and
+ * wraps them in a VCalendar; the calendar manager reads the same call's
+ * result rows. This turns the rows into components, property for property,
+ * so the CalDAV calendar and the feed carry the same event.
+ *
+ * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+ */
+class VeventComponents {
+
+	/**
+	 * Whether a search() call comes from Nextcloud's CalDAV wrapper of an app calendar.
+	 *
+	 * The platform reads one ICalendar::search() two ways. The calendar manager
+	 * (searchForPrincipal) always passes options (at least `types`) and reads the
+	 * result rows. The CalDAV wrapper (AppCalendar) passes no options, searches
+	 * everything, a filename or a UID, and reads each result as a Sabre component
+	 * (`$object['UID']`, `new VCalendar($results)`). Rows break the wrapper, so a
+	 * calendar answers that call with components.
+	 *
+	 * @param CalDavWrapperSearch $search  The searched value and the properties searched in.
+	 * @param array               $options The search options.
+	 *
+	 * @return bool True for the CalDAV wrapper's call: `search('')`, or a search on `UID` or `X-FILENAME` alone.
+	 *
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+	 */
+	public function wantsComponents(CalDavWrapperSearch $search, array $options): bool {
+		if ($options !== []) {
+			return false;
+		}
+
+		if ($search->properties === []) {
+			return $search->pattern === '';
+		}
+
+		return $search->properties === ['UID'] || $search->properties === ['X-FILENAME'];
+	}//end wantsComponents()
+
+	/**
+	 * The search results as VEVENT components, narrowed the way the CalDAV wrapper searches.
+	 *
+	 * An empty pattern keeps every result; a `UID` search keeps the result with
+	 * that UID; an `X-FILENAME` search keeps the result whose name `<UID>.ics` is.
+	 *
+	 * @param array<int, array<string, mixed>> $results The search result rows.
+	 * @param CalDavWrapperSearch              $search  The searched value and the properties searched in.
+	 *
+	 * @return array<int, Component> The VEVENT components.
+	 *
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+	 */
+	public function components(array $results, CalDavWrapperSearch $search): array {
+		$components = [];
+		foreach ($results as $result) {
+			$vevent = ($result['objects'][0] ?? null);
+			if (is_array($vevent) === false || $search->matches(vevent: $vevent) === false) {
+				continue;
+			}
+
+			$name         = (string)($result['type'] ?? 'VEVENT');
+			$components[] = $this->toComponent(document: new VCalendar(), named: [$name => $vevent]);
+		}
+
+		return $components;
+	}//end components()
+
+	/**
+	 * One component built from its property map: `[value, parameters]` pairs,
+	 * lists of pairs for a repeated property, lists of maps for nested components.
+	 *
+	 * @param VCalendar                           $document The document the component belongs to.
+	 * @param array<string, array<string, mixed>> $named    The property map, keyed by the component name.
+	 *
+	 * @return Component The component.
+	 */
+	private function toComponent(VCalendar $document, array $named): Component {
+		$name      = (string)array_key_first($named);
+		$props     = $named[$name];
+		$component = $document->createComponent($name, [], false);
+		if ($name === 'VEVENT') {
+			$component = $this->newEvent(document: $document);
+		}
+
+		foreach ($props as $propName => $entry) {
+			foreach ($this->additionsOf(document: $document, named: [(string)$propName => $entry]) as $addition) {
+				$component->add(...$addition);
+			}
+		}
+
+		return $component;
+	}//end toComponent()
+
+	/**
+	 * What one property map entry adds to its component, in order: a nested
+	 * component per child for a component list, else one property per value pair.
+	 * An empty or non-array entry adds nothing.
+	 *
+	 * @param VCalendar            $document The document the component belongs to.
+	 * @param array<string, mixed> $named    The entry, keyed by its property or component name.
+	 *
+	 * @return array<int, array<int, mixed>> The argument lists for Component::add().
+	 */
+	private function additionsOf(VCalendar $document, array $named): array {
+		$name  = (string)array_key_first($named);
+		$entry = $named[$name];
+		if (is_array($entry) === false || $entry === []) {
+			return [];
+		}
+
+		if ($this->isComponentList(entry: $entry) === true) {
+			return array_map(fn (array $child): array => [$this->toComponent(document: $document, named: [$name => $child])], array_values($entry));
+		}
+
+		return array_map(fn (array $pair): array => [$name, $pair[0], (array)($pair[1] ?? [])], array_values($this->pairsOf(entry: $entry)));
+	}//end additionsOf()
+
+	/**
+	 * A property entry as a list of value pairs.
+	 *
+	 * @param array $entry One pair, or a list of pairs.
+	 *
+	 * @return array The pairs.
+	 */
+	private function pairsOf(array $entry): array {
+		if ($this->isPairList(entry: $entry) === true) {
+			return $entry;
+		}
+
+		return [$entry];
+	}//end pairsOf()
+
+	/**
+	 * A VEVENT that also answers a property name as an array key.
+	 *
+	 * Nextcloud's AppCalendar groups the search results by `$object['UID']`.
+	 * On a plain Sabre component that reads a numeric child list and warns
+	 * "Undefined array key"; this event answers the UID property instead.
+	 *
+	 * @param VCalendar $document The document the event belongs to.
+	 *
+	 * @return VEvent The empty event.
+	 */
+	private function newEvent(VCalendar $document): VEvent {
+		return new KeyedVEvent($document, 'VEVENT', [], false);
+	}//end newEvent()
+
+	/**
+	 * Whether an entry is a list of nested components (each a property map with string keys).
+	 *
+	 * @param array $entry The entry.
+	 *
+	 * @return bool True for nested components.
+	 */
+	private function isComponentList(array $entry): bool {
+		$first = ($entry[0] ?? null);
+
+		return is_array($first) === true && $first !== [] && array_is_list($first) === false;
+	}//end isComponentList()
+
+	/**
+	 * Whether an entry is a list of `[value, parameters]` pairs (a repeated property such as ATTENDEE).
+	 *
+	 * A single pair whose value is a list (CATEGORIES) is not: its second item is
+	 * a parameter map, not a pair.
+	 *
+	 * @param array $entry The entry.
+	 *
+	 * @return bool True for a list of pairs.
+	 */
+	private function isPairList(array $entry): bool {
+		foreach ($entry as $pair) {
+			if (is_array($pair) === false || array_is_list($pair) === false || is_array($pair[1] ?? null) === false) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end isPairList()
+}//end class

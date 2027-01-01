@@ -21,26 +21,29 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\ApplicationMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\MapperTenancyInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\OrganisationMapper;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Golden single-column reads of ApplicationMapper.
- *
- * @covers \OCA\OpenRegister\Db\ApplicationMapper
- * @uses \OCA\OpenRegister\Db\Application
- * @uses \OCA\OpenRegister\Db\LinkColumn
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\Db\ApplicationMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Application::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LinkColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApplicationMapperServices::class)]
 final class ApplicationMapperReadsGoldenTest extends TestCase {
 	use RecordsQueries;
 
@@ -59,15 +62,13 @@ final class ApplicationMapperReadsGoldenTest extends TestCase {
 	 * @return ApplicationMapper&MockObject
 	 */
 	private function mapper(bool $refuse=false): ApplicationMapper&MockObject {
+		$tenancy = $this->createMock(MapperTenancyInterface::class);
+		$tenancy->method('forTable')->willReturnSelf();
 		$mapper = $this->getMockBuilder(ApplicationMapper::class)
-			->setConstructorArgs([
-				$this->recordingDb(),
-				new TenancyServices($this->createMock(OrganisationMapper::class), $this->createMock(IUserSession::class), $this->createMock(IGroupManager::class)),
-				$this->createMock(EntityEventsInterface::class),
-			])
-			->onlyMethods(['verifyRbacPermission', 'applyOrganisationFilter'])
+			->setConstructorArgs([$this->recordingDb(), new \OCA\OpenRegister\Db\ApplicationMapperServices($tenancy, $this->createMock(EntityEventsInterface::class))])
+			->onlyMethods([])
 			->getMock();
-		$mapper->method('verifyRbacPermission')->willReturnCallback(
+		$tenancy->method('verifyRbacPermission')->willReturnCallback(
 			function (string $action, string $entityType) use ($refuse): void {
 				$this->steps[] = 'rbac ' . $action . ' ' . $entityType . ' after ' . count($this->queries) . ' queries';
 				if ($refuse === true) {
@@ -75,7 +76,7 @@ final class ApplicationMapperReadsGoldenTest extends TestCase {
 				}
 			}
 		);
-		$mapper->method('applyOrganisationFilter')->willReturnCallback(
+		$tenancy->method('applyOrganisationScope')->willReturnCallback(
 			function (IQueryBuilder $qb): void {
 				$this->steps[] = 'organisation filter after: ' . implode(' ', end($this->queries));
 			}
@@ -167,4 +168,58 @@ final class ApplicationMapperReadsGoldenTest extends TestCase {
 
 		$this->assertSame([], $this->queries);
 	}//end testRefusedReadsSendNoQuery()
+
+	/**
+	 * findAllBy() pages newest first, applies the known-column filters, then the organisation filter.
+	 *
+	 * @return void
+	 */
+	public function testFindAllByPagesFiltersAndScopesToTheOrganisation(): void {
+		$this->results[] = [['id' => 3], ['id' => 2]];
+		$mapper = $this->mapper();
+
+		$found = $mapper->findAllBy(new ListQuery(limit: 10, offset: 20, filters: ['name' => 'Zaken', 'no_such_column' => 'x']));
+
+		$this->assertSame([3, 2], array_map(static fn ($app): int => $app->getId(), $found));
+		$this->assertSame(
+			'select(*) from(openregister_applications) setMaxResults(10) setFirstResult(20) orderBy(created, DESC) andWhere(eq(name, :p0)) executeQuery()',
+			$this->sql(0)
+		);
+		$this->assertSame(
+			[
+				'rbac read application after 0 queries',
+				'organisation filter after: select(*) from(openregister_applications) setMaxResults(10) setFirstResult(20) orderBy(created, DESC) andWhere(eq(name, :p0))',
+			],
+			$this->steps
+		);
+	}//end testFindAllByPagesFiltersAndScopesToTheOrganisation()
+
+	/**
+	 * An unbounded listing sets no row limit and starts at 0; findAll() without a limit is the same read.
+	 *
+	 * @return void
+	 */
+	public function testFindAllByUnboundedSetsNoLimit(): void {
+		$this->mapper()->findAllBy(new ListQuery(limit: ListQuery::UNBOUNDED, offset: null));
+		$this->mapper()->findAll();
+
+		$this->assertStringContainsString('setMaxResults() setFirstResult(0)', $this->sql(0));
+		$this->assertSame($this->sql(0), $this->sql(1));
+	}//end testFindAllByUnboundedSetsNoLimit()
+
+	/**
+	 * A refused RBAC check stops findAllBy() before its query.
+	 *
+	 * @return void
+	 */
+	public function testFindAllByRefusedSendsNoQuery(): void {
+		try {
+			$this->mapper(refuse: true)->findAllBy(new ListQuery(limit: 5, offset: 0));
+			$this->fail('The read was let through.');
+		} catch (RuntimeException $e) {
+			$this->assertSame('refused', $e->getMessage());
+		}
+
+		$this->assertSame([], $this->queries);
+	}//end testFindAllByRefusedSendsNoQuery()
 }//end class

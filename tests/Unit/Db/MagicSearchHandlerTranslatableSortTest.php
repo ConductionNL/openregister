@@ -29,7 +29,7 @@
  * "Leverancier accreditatie").
  *
  * @spec openspec/specs/register-i18n/spec.md#requirement-ordering-by-a-translatable-property-must-follow-the-value-a-person-sees
- * @spec openspec/changes/notification-links-in-releases-and-case-insensitive-order/specs/register-i18n/spec.md#requirement-ordering-by-a-text-property-must-ignore-case
+ * @spec openspec/specs/register-i18n/spec.md#requirement-ordering-by-a-text-property-must-ignore-case
  */
 
 declare(strict_types=1);
@@ -93,22 +93,22 @@ class MagicSearchHandlerTranslatableSortTest extends TestCase {
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getDatabasePlatform')->willReturn($platform);
 
-		$arguments = [
-			'db' => $db,
-			'logger' => $logger,
-			'rbacHandler' => $this->createMock(MagicRbacHandler::class),
-			'organizationHandler' => $this->createMock(MagicOrganizationHandler::class),
-			'schemaTypeConverter' => new SchemaTypeConverter(),
-			'dateTimeNormalizer' => new DateTimeNormalizer($logger),
-			'relatedRows' => $this->createMock(RelatedRowQueryApplier::class),
-		];
-		// Passed only when a test needs it, so the ordering tests also run
-		// against the handler as it was before the language service arrived.
-		if ($languageService !== null) {
-			$arguments['languageService'] = $languageService;
-		}
-
-		return new MagicSearchHandler(...$arguments);
+		return new MagicSearchHandler(
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: $logger,
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: new DateTimeNormalizer($logger)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			),
+			// Without a language service the ordering tests run against the handler as it
+			// sorts when no request languages are known.
+			columns: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns(languageService: $languageService)
+		);
 	}//end makeHandler()
 
 	/**
@@ -174,6 +174,9 @@ class MagicSearchHandlerTranslatableSortTest extends TestCase {
 		return $this->pdo->query($sql)->fetchAll(PDO::FETCH_COLUMN);
 	}//end sortRows()
 
+	/**
+	 * @spec openspec/specs/register-i18n/spec.md#requirement-ordering-by-a-translatable-property-must-follow-the-value-a-person-sees
+	 */
 	public function testMixedPlainAndLanguageMapTitlesSortAsOneList(): void {
 		$result = $this->sortRows(
 			stored: [
@@ -214,6 +217,11 @@ class MagicSearchHandlerTranslatableSortTest extends TestCase {
 		);
 	}//end testMixedTitlesSortDescendingAsOneList()
 
+	/**
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-the-accepted-language-decides-the-order
+	 *
+	 * @return void
+	 */
 	public function testTheFirstLanguageOfTheChainDecides(): void {
 		$result = $this->sortRows(
 			stored: ['{"nl":"Aanvraag","en":"Zoning"}', '{"nl":"Zienswijze","en":"Appeal"}'],
@@ -277,9 +285,9 @@ class MagicSearchHandlerTranslatableSortTest extends TestCase {
 		$this->assertSame(
 			[
 				['LOWER("t"."_name")', 'ASC'],
-				['"t"."_name"', 'ASC'],
+				['t._name', 'ASC'],
 				['LOWER("t"."_summary")', 'DESC'],
-				['"t"."_summary"', 'DESC'],
+				['t._summary', 'DESC'],
 				['t._created', 'DESC'],
 				['t._updated', 'ASC'],
 				['t._id', 'ASC'],
@@ -307,7 +315,7 @@ class MagicSearchHandlerTranslatableSortTest extends TestCase {
 		$method = new ReflectionMethod(MagicSearchHandler::class, 'applySorting');
 		$method->invoke($this->makeHandler(new PostgreSQLPlatform()), $this->makeQueryBuilder(), $this->sortRequest(['title' => 'asc'], $schema, ['nl']));
 
-		$this->assertSame([['LOWER(CAST("t"."title" AS TEXT))', 'ASC'], ['"t"."title"', 'ASC'], ['t._id', 'ASC']], $this->orderBy);
+		$this->assertSame([['LOWER(CAST("t"."title" AS TEXT))', 'ASC'], ['t.title', 'ASC'], ['t._id', 'ASC']], $this->orderBy);
 	}//end testPostgresLowersTextAfterACastToText()
 
 	public function testPostgresExpressionNeverCastsToJson(): void {
@@ -323,6 +331,11 @@ class MagicSearchHandlerTranslatableSortTest extends TestCase {
 		$this->assertStringNotContainsString("x')", $sql);
 	}//end testPostgresExpressionNeverCastsToJson()
 
+	/**
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-the-accepted-language-decides-the-order
+	 *
+	 * @return void
+	 */
 	public function testTheChainFollowsTheAcceptedLanguageTheRegisterOffers(): void {
 		$languageService = new LanguageService();
 		$languageService->setAcceptedLanguages(['en-GB', 'de']);

@@ -10,19 +10,21 @@ declare(strict_types=1);
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-5-7
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md
  */
 
-namespace Unit\BackgroundJob;
+namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\ArchivalRetentionTask;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\RetentionService;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -83,7 +85,7 @@ class ArchivalRetentionTaskTest extends TestCase {
 
 		$this->task = new ArchivalRetentionTask(
 			$timeFactory,
-			new ArchivalRetentionSources($this->db, new SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->magicMapper)),
+			new ArchivalRetentionSources($this->db, $this->catalog(registers: $this->registerMapper, schemas: $this->schemaMapper), $this->magicMapper, $this->magicMapper),
 			new ArchivalRetentionPlatform($this->objectService, $this->retentionService, $this->container, $this->logger)
 		);
 	}
@@ -201,7 +203,7 @@ class ArchivalRetentionTaskTest extends TestCase {
 			->willReturn($schema);
 
 		$this->magicMapper->expects($this->once())
-			->method('tableExistsForRegisterSchema')
+			->method('existsTableForRegisterSchema')
 			->willReturn(true);
 
 		// Row 1 is 90 days old → expired (default P30D). Row 2 is 5 days old → live.
@@ -280,7 +282,7 @@ class ArchivalRetentionTaskTest extends TestCase {
 
 		$this->registerMapper->method('findAll')->willReturn([$register]);
 		$this->schemaMapper->method('find')->willReturn($schema);
-		$this->magicMapper->method('tableExistsForRegisterSchema')->willReturn(true);
+		$this->magicMapper->method('existsTableForRegisterSchema')->willReturn(true);
 
 		$row = [
 			'_uuid' => 'live-uuid',
@@ -322,7 +324,7 @@ class ArchivalRetentionTaskTest extends TestCase {
 		$this->registerMapper->method('findAll')->willReturn([$register]);
 		$this->schemaMapper->method('find')->willReturn($schema);
 
-		$this->magicMapper->expects($this->never())->method('tableExistsForRegisterSchema');
+		$this->magicMapper->expects($this->never())->method('existsTableForRegisterSchema');
 		$this->objectService->expects($this->never())->method('deleteObject');
 
 		$this->runTask();
@@ -346,7 +348,7 @@ class ArchivalRetentionTaskTest extends TestCase {
 
 		$this->registerMapper->method('findAll')->willReturn([$register]);
 		$this->schemaMapper->method('find')->willReturn($schema);
-		$this->magicMapper->method('tableExistsForRegisterSchema')->willReturn(true);
+		$this->magicMapper->method('existsTableForRegisterSchema')->willReturn(true);
 
 		$heldRow = [
 			'_uuid' => 'held-uuid-ccc',
@@ -388,7 +390,7 @@ class ArchivalRetentionTaskTest extends TestCase {
 
 		$this->registerMapper->method('findAll')->willReturn([$register]);
 		$this->schemaMapper->method('find')->willReturn($schema);
-		$this->magicMapper->method('tableExistsForRegisterSchema')->willReturn(true);
+		$this->magicMapper->method('existsTableForRegisterSchema')->willReturn(true);
 
 		$expiredAt = (new \DateTimeImmutable())->modify('-90 days')->format('Y-m-d H:i:s');
 		$this->wireRowsFetch(
@@ -457,7 +459,7 @@ class ArchivalRetentionTaskTest extends TestCase {
 
 		$this->registerMapper->method('findAll')->willReturn([$register]);
 		$this->schemaMapper->method('find')->willReturn($schema);
-		$this->magicMapper->method('tableExistsForRegisterSchema')->willReturn(true);
+		$this->magicMapper->method('existsTableForRegisterSchema')->willReturn(true);
 		$this->magicMapper->method('find')->willThrowException(new DoesNotExistException('gone'));
 		$this->wireRealHoldPredicate();
 
@@ -502,7 +504,7 @@ class ArchivalRetentionTaskTest extends TestCase {
 
 		$this->registerMapper->method('findAll')->willReturn([$register]);
 		$this->schemaMapper->method('find')->willReturn($schema);
-		$this->magicMapper->method('tableExistsForRegisterSchema')->willReturn(true);
+		$this->magicMapper->method('existsTableForRegisterSchema')->willReturn(true);
 		$this->wireRealHoldPredicate();
 
 		$this->wireRowsFetch([['_uuid' => 'dateless-uuid', '_created' => null, 'message' => 'no date']]);
@@ -523,5 +525,20 @@ class ArchivalRetentionTaskTest extends TestCase {
 		$this->assertSame(1, $loggedSummary['scanned']);
 		$this->assertSame(0, $loggedSummary['expired']);
 		$this->assertSame(0, $loggedSummary['deleted']);
+	}
+
+	/**
+	 * A catalog handing out the given register and schema mappers.
+	 *
+	 * @param RegisterMapperInterface $registers The register mapper.
+	 * @param SchemaMapperInterface   $schemas   The schema mapper.
+	 *
+	 * @return RegisterSchemaCatalogInterface
+	 */
+	private function catalog(RegisterMapperInterface $registers, SchemaMapperInterface $schemas): RegisterSchemaCatalogInterface {
+		$catalog = $this->createStub(RegisterSchemaCatalogInterface::class);
+		$catalog->method('registers')->willReturn($registers);
+		$catalog->method('schemas')->willReturn($schemas);
+		return $catalog;
 	}
 }

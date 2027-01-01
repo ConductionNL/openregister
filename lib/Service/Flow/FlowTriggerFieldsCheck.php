@@ -35,7 +35,7 @@ use Throwable;
  * A register or schema that does not resolve leaves the check to the run: the
  * trigger index would not match it either.
  *
- * @spec openspec/changes/flow-trigger-transitions-and-changed-fields/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
+ * @spec openspec/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
  */
 class FlowTriggerFieldsCheck {
 
@@ -61,37 +61,67 @@ class FlowTriggerFieldsCheck {
 	 *
 	 * @throws FlowLifecycleRefused When a trigger watches an unknown property.
 	 *
-	 * @spec openspec/changes/flow-trigger-transitions-and-changed-fields/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
 	 */
 	public function refuseUnknownChangedFields(string $flowId, array $graph): void {
 		foreach ((array)($graph['nodes'] ?? []) as $node) {
-			$config = $this->watchingConfig(node: $node);
-			if ($config === null) {
-				continue;
-			}
-
-			$schema = $this->schemaOf(register: (string)$config['register'], slug: (string)$config['schema']);
-			if ($schema === null) {
-				continue;
-			}
-
-			$properties = array_map('strval', array_keys($schema->getProperties() ?? []));
-			$unknown = array_values(array_diff(array_map('strval', (array)$config['changedFields']), $properties));
+			$unknown = $this->unknownFieldsOf(node: $node);
 			if ($unknown !== []) {
 				throw new FlowLifecycleRefused(
 					reason: FlowLifecycleRefused::REASON_UNKNOWN_CHANGED_FIELD,
 					flowId: $flowId,
 					state: null,
-					detail: sprintf(
-						'Step "%s" watches %s, which schema "%s" does not have.',
-						(string)($node['id'] ?? ''),
-						implode(', ', array_map(static fn (string $field): string => '"' . $field . '"', $unknown)),
-						(string)$config['schema']
-					)
+					detail: self::refusalDetail(node: $node, unknown: $unknown)
 				);
 			}
 		}
 	}//end refuseUnknownChangedFields()
+
+	/**
+	 * The fields a watching trigger node names that its schema does not have; none for any other node.
+	 *
+	 * A node that does not watch fields, or whose register or schema does not
+	 * resolve, has none: the run is left to deal with it.
+	 *
+	 * @param mixed $node A graph node.
+	 *
+	 * @return list<string>
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
+	 */
+	private function unknownFieldsOf(mixed $node): array {
+		$config = $this->watchingConfig(node: $node);
+		if ($config === null) {
+			return [];
+		}
+
+		$schema = $this->schemaOf(register: (string)$config['register'], slug: (string)$config['schema']);
+		if ($schema === null) {
+			return [];
+		}
+
+		$properties = array_map('strval', array_keys($schema->getProperties()));
+		return array_values(array_diff(array_map('strval', (array)$config['changedFields']), $properties));
+	}//end unknownFieldsOf()
+
+	/**
+	 * The refusal's detail: the step, the fields it watches that do not exist, and its schema.
+	 *
+	 * @param mixed        $node    The refused trigger node.
+	 * @param list<string> $unknown The fields its schema does not have.
+	 *
+	 * @return string
+	 */
+	private static function refusalDetail(mixed $node, array $unknown): string {
+		$node = (array)$node;
+
+		return sprintf(
+			'Step "%s" watches %s, which schema "%s" does not have.',
+			(string)($node['id'] ?? ''),
+			implode(', ', array_map(static fn (string $field): string => '"' . $field . '"', $unknown)),
+			(string)(((array)($node['config'] ?? []))['schema'] ?? '')
+		);
+	}//end refusalDetail()
 
 	/**
 	 * The config of an object trigger that watches fields, or null.
@@ -106,12 +136,25 @@ class FlowTriggerFieldsCheck {
 		}
 
 		$config = (array)($node['config'] ?? []);
-		if (is_array($config['changedFields'] ?? null) === false || $config['changedFields'] === []) {
+		if (self::watchesFields(config: $config) === false) {
 			return null;
 		}
 
 		return $config + ['register' => '', 'schema' => ''];
 	}//end watchingConfig()
+
+	/**
+	 * Whether a trigger config names at least one changed field to watch.
+	 *
+	 * @param array<string, mixed> $config The trigger config.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
+	 */
+	private static function watchesFields(array $config): bool {
+		return is_array($config['changedFields'] ?? null) === true && $config['changedFields'] !== [];
+	}//end watchesFields()
 
 	/**
 	 * The schema with this slug among the register's schemas, or null.
@@ -122,24 +165,63 @@ class FlowTriggerFieldsCheck {
 	 * @return Schema|null
 	 */
 	private function schemaOf(string $register, string $slug): ?Schema {
-		try {
-			$schemaIds = $this->registers->find(id: $register, _rbac: false, _multitenancy: false)->getSchemas();
-		} catch (Throwable $e) {
-			return null;
-		}
-
-		foreach ($schemaIds as $schemaId) {
-			try {
-				$schema = $this->schemas->find(id: $schemaId, _rbac: false, _multitenancy: false);
-			} catch (Throwable $e) {
-				continue;
-			}
-
-			if (strtolower((string)$schema->getSlug()) === strtolower($slug) || (string)$schema->getId() === $slug || (string)$schema->getUuid() === $slug) {
+		foreach ($this->schemaIdsOf(register: $register) as $schemaId) {
+			$schema = $this->findSchema(schemaId: $schemaId);
+			if ($schema !== null && self::answersTo(schema: $schema, reference: $slug) === true) {
 				return $schema;
 			}
 		}
 
 		return null;
 	}//end schemaOf()
+
+	/**
+	 * The schema ids of a register, or none when it cannot be read.
+	 *
+	 * @param string $register The register identifier.
+	 *
+	 * @return array<int, mixed>
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
+	 */
+	private function schemaIdsOf(string $register): array {
+		try {
+			return $this->registers->find(id: $register, _rbac: false, _multitenancy: false)->getSchemas();
+		} catch (Throwable $e) {
+			return [];
+		}
+	}//end schemaIdsOf()
+
+	/**
+	 * The schema with this id, or null when it cannot be read.
+	 *
+	 * @param mixed $schemaId The schema id.
+	 *
+	 * @return Schema|null
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
+	 */
+	private function findSchema(mixed $schemaId): ?Schema {
+		try {
+			return $this->schemas->find(id: $schemaId, _rbac: false, _multitenancy: false);
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end findSchema()
+
+	/**
+	 * Whether a schema answers to a reference: its slug (any case), its id or its uuid.
+	 *
+	 * @param Schema $schema    The schema.
+	 * @param string $reference The reference as written in the trigger.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
+	 */
+	private static function answersTo(Schema $schema, string $reference): bool {
+		return strtolower((string)$schema->getSlug()) === strtolower($reference)
+			|| (string)$schema->getId() === $reference
+			|| (string)$schema->getUuid() === $reference;
+	}//end answersTo()
 }//end class

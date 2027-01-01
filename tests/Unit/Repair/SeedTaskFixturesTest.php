@@ -36,19 +36,20 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Gate, content and idempotency of the seed step.
- *
- * @covers \OCA\OpenRegister\Repair\SeedTaskFixtures
- * @covers \OCA\OpenRegister\Db\Task
- * @covers \OCA\OpenRegister\Db\TaskAudit
- * @uses \OCA\OpenRegister\Repair\Support\ApprovalTaskStores
- * @uses \OCA\OpenRegister\Repair\Support\RepairPlatform
  */
+#[CoversClass(\OCA\OpenRegister\Repair\SeedTaskFixtures::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Task::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TaskAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\ApprovalTaskStores::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\RepairPlatform::class)]
 class SeedTaskFixturesTest extends TestCase {
 
 	/**
@@ -78,9 +79,9 @@ class SeedTaskFixturesTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->tasks = $this->createMock(originalClassName: TaskMapper::class);
-		$this->candidates = $this->createMock(originalClassName: TaskCandidateMapper::class);
-		$this->audits = $this->createMock(originalClassName: TaskAuditMapper::class);
+		$this->tasks = $this->createMock(TaskMapper::class);
+		$this->candidates = $this->createMock(TaskCandidateMapper::class);
+		$this->audits = $this->createMock(TaskAuditMapper::class);
 		// Sequential ids in insertion order, so a test can address "the
 		// second fixture" by id.
 		$next = 0;
@@ -103,7 +104,7 @@ class SeedTaskFixturesTest extends TestCase {
 	 * @return SeedTaskFixtures The step.
 	 */
 	private function step(bool $enabled): SeedTaskFixtures {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueBool')->with('openregister', SeedTaskFixtures::FLAG, false)->willReturn($enabled);
 
 		return new SeedTaskFixtures(
@@ -126,7 +127,7 @@ class SeedTaskFixturesTest extends TestCase {
 		$this->tasks->expects($this->never())->method('findByUuid');
 		$this->tasks->expects($this->never())->method('insert');
 		$this->audits->expects($this->never())->method('insert');
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with($this->stringContains('skipped'));
 
 		$this->step(enabled: false)->run(output: $output);
@@ -160,7 +161,7 @@ class SeedTaskFixturesTest extends TestCase {
 				return $entry;
 			}
 		);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with($this->stringContains('5 seeded'));
 
 		$step = $this->step(enabled: true);
@@ -214,7 +215,7 @@ class SeedTaskFixturesTest extends TestCase {
 		$this->tasks->method('findByUuid')->willReturn(new Task());
 		$this->tasks->expects($this->never())->method('insert');
 		$this->audits->expects($this->never())->method('insert');
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with($this->stringContains('0 seeded, 5 already present'));
 
 		$this->step(enabled: true)->run(output: $output);
@@ -234,7 +235,7 @@ class SeedTaskFixturesTest extends TestCase {
 				}
 			}
 		);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning')->with($this->stringContains('index down'));
 		$output->expects($this->once())->method('info')->with($this->stringContains('4 seeded'));
 

@@ -12,32 +12,34 @@
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Listener
  *
- * @spec openspec/changes/platform-comments-entity/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Listener;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Listener\CommentsEntityListener;
 use OCA\OpenRegister\Service\CommentsCollectionCatalog;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Comments\CommentsEntityEvent;
 use OutOfBoundsException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Listener\CommentsEntityListener
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\CommentsEntityListener::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class CommentsEntityListenerAppCollectionsTest extends TestCase {
 
-	private MagicMapperInterface&MockObject $mapper;
+	private ObjectReaderInterface&MockObject $mapper;
 
 	private LoggerInterface&MockObject $logger;
 
@@ -52,7 +54,7 @@ class CommentsEntityListenerAppCollectionsTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->mapper = $this->createMock(MagicMapperInterface::class);
+		$this->mapper = $this->createMock(ObjectReaderInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->catalog = $this->createMock(CommentsCollectionCatalog::class);
 	}
@@ -96,7 +98,7 @@ class CommentsEntityListenerAppCollectionsTest extends TestCase {
 			]
 		);
 		$this->catalog->expects($this->exactly(2))->method('accepts')->willReturnCallback(
-			static fn (string $collection, int $registerId, int $schemaId): bool => ($collection === 'dossiq' && $registerId === 3 && $schemaId === 7)
+			static fn (string $collection, ObjectEntity $object): bool => ($collection === 'dossiq' && $object->getRegister() === '3' && $object->getSchema() === '7')
 		);
 
 		$this->handle();

@@ -44,10 +44,13 @@ use OCA\OpenRegister\Service\WebhookDelivery;
 use OCA\OpenRegister\Service\WebhookDispatchServices;
 use OCA\OpenRegister\Service\WebhookEvent;
 use OCA\OpenRegister\Service\WebhookRequestOptions;
+use OCA\OpenRegister\Service\Webhook\WebhookPayloadFilter;
+use OCA\OpenRegister\Service\Webhook\WebhookResponseBodyPreview;
 use OCA\OpenRegister\Service\WebhookService;
 use OCA\OpenRegister\Service\WebhookStores;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\BackgroundJob\IJobList;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -277,10 +280,119 @@ class WebhookServiceTest extends TestCase {
 	 * @return mixed
 	 */
 	private function invokePrivateMethod(string $methodName, array $args): mixed {
-		$method = $this->reflection->getMethod($methodName);
-		$method->setAccessible(true);
-		return $method->invokeArgs($this->service, $args);
+		return $this->invokeOn(object: $this->service, methodName: $methodName, args: $args);
 	}//end invokePrivateMethod()
+
+	/**
+	 * Invoke a method on the service, or on the collaborator that took it over.
+	 *
+	 * The payload methods moved to WebhookPayloadBuilder (build) and WebhookMappingRunner (apply,
+	 * getShortEventName), the interception helpers to WebhookInterception, the interception selection to
+	 * WebhookInterceptionMatcher, the filters to WebhookPayloadFilter, the URL checks to the service's
+	 * OutboundUrlGuard and sendRequest to WebhookRequestSender; the old names still reach them.
+	 *
+	 * @param object $object     The service
+	 * @param string $methodName The method name as the service used to have it
+	 * @param array  $args       Named arguments
+	 *
+	 * @return mixed
+	 */
+	private function invokeOn(object $object, string $methodName, array $args): mixed {
+		$moved = [
+			'buildPayload' => ['builder', 'build'],
+			'applyMappingTransformation' => ['runner', 'apply'],
+			'getShortEventName' => ['runner', 'getShortEventName'],
+			'shouldProcessResponse' => ['interception', 'shouldProcessResponse'],
+			'passesFilters' => ['filter', 'passes'],
+			'getNestedValue' => ['filter', 'nestedValue'],
+		];
+		$matched = [
+			'findWebhooksForInterception' => 'find',
+			'hasInterceptionWebhooks' => 'any',
+			'matchesInterception' => 'matches',
+			'eventTypeToEventClass' => 'eventClass',
+		];
+		$target = $object;
+		$guarded = ['assertSafeWebhookUri' => 'checkedAddresses', 'blockedIpv6Reason' => 'blockedIpv6Reason'];
+		if (isset($guarded[$methodName]) === true) {
+			$guard = (new \ReflectionMethod(objectOrMethod: $object, method: 'urlGuard'))->invoke($object);
+			return (new \ReflectionMethod(objectOrMethod: $guard, method: $guarded[$methodName]))->invokeArgs($guard, $args);
+		}
+
+		if ($methodName === 'sendRequest') {
+			return self::sendThroughSender(service: $object, delivery: $args['delivery'], payload: $args['payload']);
+		}
+
+		if (isset($moved[$methodName]) === true && $moved[$methodName][0] === 'filter') {
+			$filter = new WebhookPayloadFilter();
+			return (new \ReflectionMethod(objectOrMethod: $filter, method: $moved[$methodName][1]))->invokeArgs($filter, $args);
+		}
+
+		if (isset($matched[$methodName]) === true) {
+			$interception = (new \ReflectionMethod(objectOrMethod: $object, method: 'interception'))->invoke($object);
+			$matcher = (new \ReflectionProperty(class: $interception, property: 'matcher'))->getValue($interception);
+			return (new \ReflectionMethod(objectOrMethod: $matcher, method: $matched[$methodName]))->invokeArgs($matcher, $args);
+		}
+
+		if (isset($moved[$methodName]) === true && $moved[$methodName][0] === 'interception') {
+			$target = (new \ReflectionMethod(objectOrMethod: $object, method: 'interception'))->invoke($object);
+			$method = new \ReflectionMethod(objectOrMethod: $target, method: $moved[$methodName][1]);
+			return $method->invokeArgs($target, $args);
+		}
+
+		if (isset($moved[$methodName]) === true) {
+			$builder = (new \ReflectionMethod(objectOrMethod: $object, method: 'payloadBuilder'))->invoke($object);
+			$target = $builder;
+			if ($moved[$methodName][0] === 'runner') {
+				$property = new \ReflectionProperty(class: $builder, property: 'mappings');
+				$target = $property->getValue($builder);
+			}
+
+			$methodName = $moved[$methodName][1];
+		}
+
+		$method = new \ReflectionMethod(objectOrMethod: $target, method: $methodName);
+		$method->setAccessible(true);
+		return $method->invokeArgs($target, $args);
+	}//end invokeOn()
+
+	/**
+	 * Send a delivery the way the service does: through a WebhookRequestSender over its client and URL guard.
+	 *
+	 * @param WebhookService                           $service  The service.
+	 * @param \OCA\OpenRegister\Service\WebhookDelivery $delivery The delivery.
+	 * @param array                                    $payload  The payload.
+	 *
+	 * @return array{status_code: int, body: string}
+	 */
+	public static function sendThroughSender(
+		WebhookService $service,
+		\OCA\OpenRegister\Service\WebhookDelivery $delivery,
+		array $payload
+	): array {
+		$call = static fn (string $name, array $args = []): mixed => (new \ReflectionMethod(objectOrMethod: $service, method: $name))
+			->invokeArgs($service, $args);
+		$sender = new \OCA\OpenRegister\Service\Webhook\WebhookRequestSender(
+			client: (new \ReflectionProperty(class: $service, property: 'client'))->getValue($service),
+			guard: $call('urlGuard'),
+			capBody: static fn (string $body): string => $call('deliveryRecorder')->capResponseBody(body: $body)
+		);
+		return $sender->send(delivery: $delivery, payload: $payload, allowPrivate: $call('allowsPrivateTargets', ['webhook' => $delivery->webhook]));
+	}//end sendThroughSender()
+
+	/**
+	 * The log preview of a response body, judged with the service's own address guard.
+	 *
+	 * @param string $body The response body.
+	 * @param string $url  The webhook target URL.
+	 *
+	 * @return string The preview.
+	 */
+	private function previewOf(string $body, string $url): string {
+		$isPrivateHost = (new \ReflectionMethod(objectOrMethod: $this->service, method: 'isPrivateHost'))->getClosure($this->service);
+
+		return (new WebhookResponseBodyPreview(isPrivateHost: $isPrivateHost))->preview(body: $body, url: $url);
+	}//end previewOf()
 
 	/**
 	 * Invoke a private method of the service's delivery recorder.
@@ -482,10 +594,9 @@ class WebhookServiceTest extends TestCase {
 		// CloudEventFormatter should NOT be called.
 		$cloudEventFormatter->expects($this->never())->method('formatAsCloudEvent');
 
-		$method = $reflection->getMethod('buildPayload');
-		$method->setAccessible(true);
-		$result = $method->invokeArgs(
+		$result = $this->invokeOn(
 			$service,
+			'buildPayload',
 			[
 				'delivery' => new \OCA\OpenRegister\Service\WebhookDelivery(webhook: $webhook, event: new \OCA\OpenRegister\Service\WebhookEvent(name: 'OCA\\OpenRegister\\Event\\ObjectCreatedEvent', payload: $payload), attempt: 1),
 			]
@@ -666,10 +777,9 @@ class WebhookServiceTest extends TestCase {
 		// MappingMapper should NOT be called.
 		$this->mappingMapper->expects($this->never())->method('find');
 
-		$method = $reflection->getMethod('buildPayload');
-		$method->setAccessible(true);
-		$result = $method->invokeArgs(
+		$result = $this->invokeOn(
 			$service,
+			'buildPayload',
 			[
 				'delivery' => new \OCA\OpenRegister\Service\WebhookDelivery(webhook: $webhook, event: new \OCA\OpenRegister\Service\WebhookEvent(name: 'OCA\\OpenRegister\\Event\\ObjectCreatedEvent', payload: $payload), attempt: 1),
 			]
@@ -772,6 +882,29 @@ class WebhookServiceTest extends TestCase {
 		$this->service->dispatchEvent('SomeEvent', ['test' => str_repeat('x', 5000)]);
 
 		$this->assertSame([2], $enqueued, 'the refusal is contained to the one delivery');
+	}
+
+	/**
+	 * Characterisation: a broadcast whose job is refused logs the webhook, event,
+	 * payload length and error under the broadcast message.
+	 */
+	public function testARefusedBroadcastJobLogsThePayloadLength(): void {
+		$this->webhookMapper->method('findForEvent')->willReturn([$this->createTestWebhook(id: 1)]);
+		$this->jobList->method('add')->willThrowException(new \InvalidArgumentException('too long'));
+		$logged = [];
+		$this->logger->method('error')->willReturnCallback(
+			function (string $message, array $context) use (&$logged): void {
+				$logged[] = [$message, $context];
+			}
+		);
+
+		$this->service->dispatchEvent('SomeEvent', ['test' => 'x']);
+
+		$this->assertCount(1, $logged);
+		$this->assertSame('[WebhookService] A webhook delivery could not be enqueued and was not sent', $logged[0][0]);
+		$this->assertSame(['file', 'line', 'webhook_id', 'event', 'payload_length', 'error'], array_keys($logged[0][1]));
+		$this->assertSame(strlen((string)json_encode(['test' => 'x'])), $logged[0][1]['payload_length']);
+		$this->assertSame('too long', $logged[0][1]['error']);
 	}
 
 	// ─── deliverWebhook tests ────────────────────────────────────────
@@ -1097,6 +1230,17 @@ class WebhookServiceTest extends TestCase {
 		$property->setAccessible(true);
 		$property->setValue($target, $mockClient);
 	}//end injectMockClient()
+
+	/**
+	 * A delivery of an empty event to the given webhook.
+	 *
+	 * @param Webhook $webhook The webhook.
+	 *
+	 * @return WebhookDelivery
+	 */
+	private function deliveryOf(Webhook $webhook): WebhookDelivery {
+		return new WebhookDelivery(webhook: $webhook, event: new \OCA\OpenRegister\Service\WebhookEvent(name: 'SomeEvent', payload: []));
+	}//end deliveryOf()
 
 	// ─── sendRequest tests (via reflection) ─────────────────────────
 
@@ -2396,25 +2540,106 @@ class WebhookServiceTest extends TestCase {
 	}//end testGuzzleClientHasTlsVerificationEnabled()
 
 	/**
-	 * The Guzzle client must not blindly follow redirects.
-	 *
-	 * The `allow_redirects` config must be an array (configured with an
-	 * `on_redirect` callback that re-validates each Location), not the
-	 * boolean `true` that the old config used.
+	 * The shared Guzzle client follows no redirect: a second host would be
+	 * resolved again by curl, past the address pin.
 	 */
-	public function testGuzzleClientRedirectsUseAllowlistCallback(): void {
+	public function testGuzzleClientFollowsNoRedirect(): void {
 		$clientProp = $this->reflection->getProperty('client');
 		$clientProp->setAccessible(true);
 		$client = $clientProp->getValue($this->service);
 
-		$redirectsConfig = $client->getConfig('allow_redirects');
-		$this->assertIsArray(
-			$redirectsConfig,
-			'allow_redirects must be configured as an array with an on_redirect callback (C9).'
+		$this->assertFalse($client->getConfig('allow_redirects'));
+	}//end testGuzzleClientFollowsNoRedirect()
+
+	/**
+	 * A delivery to a host the guard resolved is pinned to the checked address
+	 * and follows no redirect.
+	 *
+	 * @return void
+	 */
+	public function testSendRequestPinsTheCheckedAddressAndFollowsNoRedirect(): void {
+		$this->resolveHostTo('hooks.example.org', ['93.184.216.34', '2606:2800:220:1::1']);
+
+		$captured = null;
+		$mockClient = $this->createMock(GuzzleClient::class);
+		$mockClient->method('request')->willReturnCallback(
+			static function (string $method, string $uri, array $options) use (&$captured): GuzzleResponse {
+				$captured = $options;
+				return new GuzzleResponse(200, [], 'ok');
+			}
 		);
-		$this->assertArrayHasKey('on_redirect', $redirectsConfig);
-		$this->assertIsCallable($redirectsConfig['on_redirect']);
-	}//end testGuzzleClientRedirectsUseAllowlistCallback()
+		$this->injectMockClient($mockClient);
+
+		$webhook = $this->createTestWebhook(url: 'https://hooks.example.org/x');
+		$webhook->setMethod('POST');
+		$this->invokePrivateMethod('sendRequest', ['delivery' => $this->deliveryOf($webhook), 'payload' => []]);
+
+		$this->assertSame(
+			['hooks.example.org:443:93.184.216.34,[2606:2800:220:1::1]'],
+			$captured['curl'][CURLOPT_RESOLVE] ?? null
+		);
+		$this->assertFalse($captured['allow_redirects'] ?? null);
+	}//end testSendRequestPinsTheCheckedAddressAndFollowsNoRedirect()
+
+	/**
+	 * An owned hook is never treated as opted into private targets: it follows no
+	 * redirect and is pinned, whatever its configuration says.
+	 *
+	 * @return void
+	 */
+	public function testSendRequestOwnedHookIsPinnedDespitePrivateOptIn(): void {
+		$this->resolveHostTo('hooks.example.org', ['93.184.216.34']);
+
+		$captured = null;
+		$mockClient = $this->createMock(GuzzleClient::class);
+		$mockClient->method('request')->willReturnCallback(
+			static function (string $method, string $uri, array $options) use (&$captured): GuzzleResponse {
+				$captured = $options;
+				return new GuzzleResponse(200, [], 'ok');
+			}
+		);
+		$this->injectMockClient($mockClient);
+
+		$webhook = $this->createTestWebhook(url: 'http://hooks.example.org:8080/x', configuration: '{"allowPrivateTargets":true}');
+		$webhook->setOwner('alice');
+		$webhook->setMethod('POST');
+		$this->invokePrivateMethod('sendRequest', ['delivery' => $this->deliveryOf($webhook), 'payload' => []]);
+
+		$this->assertSame(['hooks.example.org:8080:93.184.216.34'], $captured['curl'][CURLOPT_RESOLVE] ?? null);
+		$this->assertFalse($captured['allow_redirects'] ?? null);
+	}//end testSendRequestOwnedHookIsPinnedDespitePrivateOptIn()
+
+	/**
+	 * A hook an administrator opted into private targets keeps following
+	 * (re-checked) redirects and is not pinned; an IP-literal host is not pinned.
+	 *
+	 * @return void
+	 */
+	public function testSendRequestPrivateOptInFollowsRedirectsUnpinned(): void {
+		$captured = [];
+		$mockClient = $this->createMock(GuzzleClient::class);
+		$mockClient->method('request')->willReturnCallback(
+			static function (string $method, string $uri, array $options) use (&$captured): GuzzleResponse {
+				$captured[] = $options;
+				return new GuzzleResponse(200, [], 'ok');
+			}
+		);
+		$this->injectMockClient($mockClient);
+
+		$optedIn = $this->createTestWebhook(url: 'http://localhost:8000/x', configuration: '{"allowPrivateTargets":true}');
+		$optedIn->setMethod('POST');
+		$this->invokePrivateMethod('sendRequest', ['delivery' => $this->deliveryOf($optedIn), 'payload' => []]);
+
+		$literal = $this->createTestWebhook(url: 'https://93.184.216.34/x');
+		$literal->setMethod('POST');
+		$this->invokePrivateMethod('sendRequest', ['delivery' => $this->deliveryOf($literal), 'payload' => []]);
+
+		$this->assertIsArray($captured[0]['allow_redirects']);
+		$this->assertIsCallable($captured[0]['allow_redirects']['on_redirect']);
+		$this->assertArrayNotHasKey('curl', $captured[0]);
+		$this->assertFalse($captured[1]['allow_redirects']);
+		$this->assertArrayNotHasKey('curl', $captured[1]);
+	}//end testSendRequestPrivateOptInFollowsRedirectsUnpinned()
 
 	/**
 	 * Provider: URLs that the SSRF guard must reject.
@@ -2441,9 +2666,8 @@ class WebhookServiceTest extends TestCase {
 	 * The private SSRF guard must reject internal/private/loopback/metadata URLs.
 	 *
 	 * @param string $url URL to validate.
-	 *
-	 * @dataProvider blockedWebhookUrls
 	 */
+	#[DataProvider('blockedWebhookUrls')]
 	public function testAssertSafeWebhookUriBlocksInternalRanges(string $url): void {
 		$this->expectException(\RuntimeException::class);
 		$this->invokePrivateMethod('assertSafeWebhookUri', ['uri' => $url]);
@@ -2521,7 +2745,7 @@ class WebhookServiceTest extends TestCase {
 	 */
 	public function testCapResponseBodyKeepsShortBodies(): void {
 		$body = 'short response';
-		$result = $this->invokePrivateMethod('capResponseBody', ['body' => $body]);
+		$result = $this->invokeRecorderMethod('capResponseBody', ['body' => $body]);
 		$this->assertSame($body, $result);
 	}//end testCapResponseBodyKeepsShortBodies()
 
@@ -2531,7 +2755,7 @@ class WebhookServiceTest extends TestCase {
 	public function testCapResponseBodyTruncatesOversize(): void {
 		// 1.5 MB body.
 		$body = str_repeat('A', 1572864);
-		$result = $this->invokePrivateMethod('capResponseBody', ['body' => $body]);
+		$result = $this->invokeRecorderMethod('capResponseBody', ['body' => $body]);
 
 		// Truncated to 1 MB + suffix.
 		$this->assertLessThan(strlen($body), strlen($result));
@@ -2546,10 +2770,7 @@ class WebhookServiceTest extends TestCase {
 	 */
 	public function testPreviewResponseBodyRedactsPrivateTargets(): void {
 		$body = 'internal-secret-data';
-		$result = $this->invokePrivateMethod(
-			'previewResponseBody',
-			['body' => $body, 'url' => 'http://127.0.0.1/probe']
-		);
+		$result = $this->previewOf(body: $body, url: 'http://127.0.0.1/probe');
 
 		$this->assertStringContainsString('redacted', $result);
 		$this->assertStringNotContainsString('internal-secret-data', $result);
@@ -2561,10 +2782,7 @@ class WebhookServiceTest extends TestCase {
 	public function testPreviewResponseBodyTruncatesLongPublicBodies(): void {
 		// 2 KB body.
 		$body = str_repeat('B', 2048);
-		$result = $this->invokePrivateMethod(
-			'previewResponseBody',
-			['body' => $body, 'url' => 'https://example.com/hook']
-		);
+		$result = $this->previewOf(body: $body, url: 'https://example.com/hook');
 
 		$this->assertLessThan(strlen($body), strlen($result));
 		$this->assertStringEndsWith('[truncated]', $result);
@@ -2604,9 +2822,8 @@ class WebhookServiceTest extends TestCase {
 	 * assertSafeWebhookUri must reject IPv6 literal addresses in all blocked ranges.
 	 *
 	 * @param string $url URL to validate.
-	 *
-	 * @dataProvider blockedIpv6WebhookUrls
 	 */
+	#[DataProvider('blockedIpv6WebhookUrls')]
 	public function testAssertSafeWebhookUriBlocksIpv6Literals(string $url): void {
 		$this->expectException(\RuntimeException::class);
 		$this->invokePrivateMethod('assertSafeWebhookUri', ['uri' => $url]);
@@ -2644,9 +2861,8 @@ class WebhookServiceTest extends TestCase {
 	 * assertSafeWebhookUri must reject reserved ranges and embedded IPv4 forms.
 	 *
 	 * @param string $url URL to validate.
-	 *
-	 * @dataProvider reservedWebhookUrls
 	 */
+	#[DataProvider('reservedWebhookUrls')]
 	public function testAssertSafeWebhookUriBlocksReservedRanges(string $url): void {
 		$this->expectException(\RuntimeException::class);
 		$this->expectExceptionMessage('blocked IP range');
@@ -2666,10 +2882,7 @@ class WebhookServiceTest extends TestCase {
 	 * The log preview treats a reserved target as private.
 	 */
 	public function testPreviewResponseBodyRedactsReservedTargets(): void {
-		$result = $this->invokePrivateMethod(
-			'previewResponseBody',
-			['body' => 'internal-secret-data', 'url' => 'http://0.0.0.0:8080/probe']
-		);
+		$result = $this->previewOf(body: 'internal-secret-data', url: 'http://0.0.0.0:8080/probe');
 
 		$this->assertStringNotContainsString('internal-secret-data', $result);
 	}//end testPreviewResponseBodyRedactsReservedTargets()
@@ -2701,9 +2914,8 @@ class WebhookServiceTest extends TestCase {
 	 * With allowPrivate=true the guard permits private/loopback targets.
 	 *
 	 * @param string $url URL to validate.
-	 *
-	 * @dataProvider privateWebhookUrls
 	 */
+	#[DataProvider('privateWebhookUrls')]
 	public function testAssertSafeWebhookUriAllowsPrivateWhenOptedIn(string $url): void {
 		// No exception expected when the per-hook flag is set.
 		$this->assertWebhookUriAccepted(
@@ -2715,9 +2927,8 @@ class WebhookServiceTest extends TestCase {
 	 * Regression: with allowPrivate=false (the default) private targets stay blocked.
 	 *
 	 * @param string $url URL to validate.
-	 *
-	 * @dataProvider privateWebhookUrls
 	 */
+	#[DataProvider('privateWebhookUrls')]
 	public function testAssertSafeWebhookUriBlocksPrivateWhenFlagFalse(string $url): void {
 		$this->expectException(\RuntimeException::class);
 		$this->invokePrivateMethod(
@@ -2846,4 +3057,62 @@ class WebhookServiceTest extends TestCase {
 		$result = $this->invokePrivateMethod('blockedIpv6Reason', ['ip' => 'not-an-ip']);
 		$this->assertNull($result);
 	}//end testBlockedIpv6ReasonNullForInvalidInput()
+
+	/**
+	 * previewPayload without a mapping gives the standard body and says it was not mapped.
+	 *
+	 * @return void
+	 */
+	public function testPreviewPayloadWithoutAMapping(): void {
+		$this->mappingMapper->expects($this->never())->method('find');
+
+		$preview = $this->service->previewPayload(
+			webhook: $this->createTestWebhook(),
+			event: new WebhookEvent(name: 'OCA\\OpenRegister\\Event\\ObjectCreatedEvent', payload: ['uuid' => 'o-1'])
+		);
+
+		$this->assertFalse($preview['mapped']);
+		$this->assertSame('OCA\\OpenRegister\\Event\\ObjectCreatedEvent', $preview['payload']['event']);
+		$this->assertSame(['id' => 'webhook-uuid-1', 'name' => 'Test Webhook'], $preview['payload']['webhook']);
+		$this->assertSame(['uuid' => 'o-1'], $preview['payload']['data']);
+		$this->assertSame(1, $preview['payload']['attempt']);
+	}//end testPreviewPayloadWithoutAMapping()
+
+	/**
+	 * previewPayload with a working mapping gives the mapped body and says so.
+	 *
+	 * @return void
+	 */
+	public function testPreviewPayloadWithAMapping(): void {
+		$mapping = $this->createTestMapping(id: 42);
+		$this->mappingMapper->method('find')->with(42)->willReturn($mapping);
+		$this->mappingService->method('executeMapping')->willReturnCallback(
+			static fn (Mapping $used, array $input): array => ['kanaal' => 'zaken', 'actie' => $input['event'], 'uuid' => $input['uuid']]
+		);
+
+		$preview = $this->service->previewPayload(
+			webhook: $this->createTestWebhook(mapping: 42),
+			event: new WebhookEvent(name: 'OCA\\OpenRegister\\Event\\ObjectCreatedEvent', payload: ['uuid' => 'o-1'])
+		);
+
+		$this->assertTrue($preview['mapped']);
+		$this->assertSame(['kanaal' => 'zaken', 'actie' => 'ObjectCreatedEvent', 'uuid' => 'o-1'], $preview['payload']);
+	}//end testPreviewPayloadWithAMapping()
+
+	/**
+	 * previewPayload with a missing mapping falls back to the standard body and says it was not mapped.
+	 *
+	 * @return void
+	 */
+	public function testPreviewPayloadWithAMissingMapping(): void {
+		$this->mappingMapper->method('find')->willThrowException(new DoesNotExistException('gone'));
+
+		$preview = $this->service->previewPayload(
+			webhook: $this->createTestWebhook(mapping: 42),
+			event: new WebhookEvent(name: 'SomeEvent', payload: ['uuid' => 'o-1'])
+		);
+
+		$this->assertFalse($preview['mapped']);
+		$this->assertSame(['uuid' => 'o-1'], $preview['payload']['data']);
+	}//end testPreviewPayloadWithAMissingMapping()
 }//end class

@@ -33,7 +33,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
  * sends, and its `id` may name another object, so a guard never resolves the
  * object it judges from it.
  *
- * @spec openspec/changes/lifecycle-guards-see-the-stored-object/specs/object-lifecycle/spec.md#requirement-a-transition-guard-can-judge-the-stored-object
+ * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-transition-guard-can-judge-the-stored-object
  */
 final class LifecycleGuardContext {
 
@@ -68,6 +68,6 @@ final class LifecycleGuardContext {
 	 * @return array<string, mixed>
 	 */
 	public function storedData(): array {
-		return ($this->stored->getObject() ?? []);
+		return ($this->stored->getObject());
 	}//end storedData()
 }//end class

@@ -22,7 +22,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\InvalidAuthorizationRuleException;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectScopeResolverInterface;
-use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
+use OCA\OpenRegister\Service\Rbac\PermissionVocabularyInterface;
 use OCA\OpenRegister\Service\Rbac\UndecidablePosture;
 
 /**
@@ -62,31 +62,6 @@ final class AuthorizationControlKeys {
 			return true;
 		}
 
-		// 🔴 EVERY OTHER CONTROL KEY, taken from the ONE list that already
-		// names them. `PermissionCatalogue::CONTROL_KEYS` exists precisely to
-		// say which keys of an authorization block are settings rather than
-		// verbs, and it carries two comments recording what happens when a
-		// control key is read as a verb. This method had its own private copy
-		// of that knowledge — three keys of it — so `matrix`, `deny`, `public`
-		// and the token-grant marker fell through to the CRUD-verb check and
-		// the SAVE was refused with "Invalid authorization action 'matrix'".
-		// Measured on a live instance 2026-09-19: the whole of
-		// rbac-department-role-matrix was unreachable over HTTP for that
-		// reason, while every unit test of the compiler passed because none of
-		// them crosses this validator.
-		//
-		// Reading the list instead of repeating it is the fix, not adding four
-		// names: a fifth control key added to the catalogue tomorrow would
-		// otherwise break the save again in exactly this way.
-		//
-		// Accepting the key here is not accepting its SHAPE. Each control has
-		// its own validator at save time — SchemaMapper::validateDepartmentMatrix()
-		// for the matrix, AuthorizationDenyValidator for `deny` — and those
-		// refuse a malformed block with a message about the block.
-		// `scope` and `roles` are answered above with their own validators, so
-		// they come out of the list here rather than being tested twice. Psalm
-		// reads the constant and calls the second test a paradox otherwise,
-		// and it is right: the branch could never be taken for those two.
 		return in_array((string)$entry->key, $this->unvalidatedKeys(), true);
 	}//end isControlKey()
 
@@ -96,12 +71,38 @@ final class AuthorizationControlKeys {
 	 * `scope`, `roles` and `reveal` are answered with their own validators, so
 	 * they come out of the list rather than being tested twice.
 	 *
+	 * 🔴 EVERY OTHER CONTROL KEY, taken from the ONE list that already
+	 * names them. `PermissionCatalogue::CONTROL_KEYS` exists precisely to
+	 * say which keys of an authorization block are settings rather than
+	 * verbs, and it carries two comments recording what happens when a
+	 * control key is read as a verb. This method had its own private copy
+	 * of that knowledge — three keys of it — so `matrix`, `deny`, `public`
+	 * and the token-grant marker fell through to the CRUD-verb check and
+	 * the SAVE was refused with "Invalid authorization action 'matrix'".
+	 * Measured on a live instance 2026-09-19: the whole of
+	 * rbac-department-role-matrix was unreachable over HTTP for that
+	 * reason, while every unit test of the compiler passed because none of
+	 * them crosses this validator.
+	 *
+	 * Reading the list instead of repeating it is the fix, not adding four
+	 * names: a fifth control key added to the catalogue tomorrow would
+	 * otherwise break the save again in exactly this way.
+	 *
+	 * Accepting the key here is not accepting its SHAPE. Each control has
+	 * its own validator at save time — SchemaMapper::validateDepartmentMatrix()
+	 * for the matrix, AuthorizationDenyValidator for `deny` — and those
+	 * refuse a malformed block with a message about the block.
+	 * `scope` and `roles` are answered above with their own validators, so
+	 * they come out of the list here rather than being tested twice. Psalm
+	 * reads the constant and calls the second test a paradox otherwise,
+	 * and it is right: the branch could never be taken for those two.
+	 *
 	 * @return array<int, string>
 	 */
 	private function unvalidatedKeys(): array {
 		return array_values(
 			array_diff(
-				PermissionCatalogueInterface::CONTROL_KEYS,
+				PermissionVocabularyInterface::CONTROL_KEYS,
 				[ObjectScopeResolverInterface::SCOPE_KEY, Schema::ROLES_KEY, ExplicitRevealInterface::KEY, UndecidablePosture::KEY]
 			)
 		);
@@ -117,12 +118,25 @@ final class AuthorizationControlKeys {
 	 * @return bool TRUE when the key was one of these and has been validated.
 	 */
 	private function validatesKnownKey(AuthorizationEntry $entry): bool {
-		$action = (string)$entry->key;
-		if (in_array($action, self::RESERVED_FLAGS, true) === true) {
+		if (in_array((string)$entry->key, self::RESERVED_FLAGS, true) === true) {
 			$this->requireBooleanFlag(entry: $entry);
 			return true;
 		}
 
+		return $this->validatesScopeOrPostureKey(entry: $entry);
+	}//end validatesKnownKey()
+
+	/**
+	 * Validate the scope or the undecidable posture when the key is one of them, else an assignment key.
+	 *
+	 * @param AuthorizationEntry $entry The authorization key, its value and the context for error messages.
+	 *
+	 * @throws InvalidAuthorizationRuleException When the scope or posture carries the wrong shape.
+	 *
+	 * @return bool TRUE when the key was a known key and has been validated.
+	 */
+	private function validatesScopeOrPostureKey(AuthorizationEntry $entry): bool {
+		$action = (string)$entry->key;
 		if ($action === ObjectScopeResolverInterface::SCOPE_KEY) {
 			$this->validateScopeValue(scope: $entry->value, context: $entry->context);
 			return true;
@@ -134,7 +148,7 @@ final class AuthorizationControlKeys {
 		}
 
 		return $this->validatesAssignmentKey(entry: $entry);
-	}//end validatesKnownKey()
+	}//end validatesScopeOrPostureKey()
 
 	/**
 	 * Refuse a reserved flag whose value is not a boolean.
@@ -196,15 +210,28 @@ final class AuthorizationControlKeys {
 		}
 
 		foreach ($roles as $roleName => $groups) {
-			if (is_string($roleName) === false || trim($roleName) === '') {
-				throw new InvalidAuthorizationRuleException(
-					message: "Authorization '" . Schema::ROLES_KEY . "' in {$context} names a role with no name"
-				);
-			}
-
+			$this->validateRoleName(roleName: $roleName, context: $context);
 			$this->validateRoleGroups(groups: $groups, role: "Role '{$roleName}' in {$context}");
 		}
 	}//end validateRolesAssignment()
+
+	/**
+	 * Refuse a role assignment key that is not a non-empty role name.
+	 *
+	 * @param int|string $roleName The key of one role in the assignment.
+	 * @param string     $context  Context for error messages.
+	 *
+	 * @throws InvalidAuthorizationRuleException When the role has no name.
+	 *
+	 * @return void
+	 */
+	private function validateRoleName(int|string $roleName, string $context): void {
+		if (is_string($roleName) === false || trim($roleName) === '') {
+			throw new InvalidAuthorizationRuleException(
+				message: "Authorization '" . Schema::ROLES_KEY . "' in {$context} names a role with no name"
+			);
+		}
+	}//end validateRoleName()
 
 	/**
 	 * Refuse a role that lists no group, or a group id that is not a non-empty string.
@@ -276,7 +303,7 @@ final class AuthorizationControlKeys {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/an-app-declares-object-access-rather-than-guarding-it/specs/object-access-contract/spec.md#requirement-a-schema-declares-what-an-undecidable-access-question-means
+	 * @spec openspec/specs/object-access-contract/spec.md#requirement-a-schema-declares-what-an-undecidable-access-question-means
 	 */
 	private function validateUndecidablePosture(AuthorizationEntry $entry): void {
 		$refusal = (new UndecidablePosture())->refusalFor(value: $entry->value);

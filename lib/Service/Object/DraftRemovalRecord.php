@@ -29,7 +29,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
+ * @spec openspec/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use Throwable;
 /**
  * Writes the entry, and knows which job is removing drafts right now.
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
+ * @spec openspec/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
  */
 class DraftRemovalRecord {
 
@@ -97,7 +97,7 @@ class DraftRemovalRecord {
 	 *
 	 * @template T
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
+	 * @spec openspec/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
 	 */
 	public static function asJob(string $job, callable $operation): mixed {
 		$previous = self::$actingJob;
@@ -111,6 +111,17 @@ class DraftRemovalRecord {
 	}//end asJob()
 
 	/**
+	 * The job removing drafts in this process right now, or null when none is.
+	 *
+	 * @return string|null The job's name.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
+	 */
+	public static function actingJob(): ?string {
+		return self::$actingJob;
+	}//end actingJob()
+
+	/**
 	 * Write the entry for a draft that was just removed.
 	 *
 	 * Called after the row is gone, with the entity that was read before the
@@ -121,34 +132,55 @@ class DraftRemovalRecord {
 	 *
 	 * @return bool True when the entry was written.
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
+	 * @spec openspec/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
 	 */
 	public function write(RemovedDraft $removed): bool {
-		$draft = $removed->draft;
 		$facts = $this->facts(removed: $removed);
+		[$actorId, $actorName] = self::jobActor();
 
-		$actorId = null;
-		$actorName = null;
-		if (self::$actingJob !== null) {
-			$actorId = self::JOB_ACTOR_PREFIX . self::$actingJob;
-			$actorName = self::$actingJob;
+		return $this->record(
+			entry: new ObjectAuditEntry(object: $removed->draft, action: self::ACTION, context: $facts, actorId: $actorId, actorName: $actorName)
+		);
+	}//end write()
+
+	/**
+	 * The acting job as the entry's actor id and name, or no actor outside a job.
+	 *
+	 * @return array{0: string|null, 1: string|null} The actor id and name.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
+	 */
+	private static function jobActor(): array {
+		if (self::$actingJob === null) {
+			return [null, null];
 		}
 
+		return [self::JOB_ACTOR_PREFIX . self::$actingJob, self::$actingJob];
+	}//end jobActor()
+
+	/**
+	 * Write the entry, or log that it could not be written.
+	 *
+	 * @param ObjectAuditEntry $entry The removal's entry; its context holds the removal's facts.
+	 *
+	 * @return bool True when the entry was written.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
+	 */
+	private function record(ObjectAuditEntry $entry): bool {
 		try {
-			$this->auditTrail->writeObjectEvent(
-				entry: new ObjectAuditEntry(object: $draft, action: self::ACTION, context: $facts, actorId: $actorId, actorName: $actorName)
-			);
+			$this->auditTrail->writeObjectEvent(entry: $entry);
 
 			return true;
 		} catch (Throwable $exception) {
 			$this->logger->error(
 				message: '[DraftRemovalRecord] A draft was removed and its audit-trail entry could not be written',
-				context: ($facts + ['uuid' => (string)$draft->getUuid(), 'exception' => $exception->getMessage()])
+				context: ($entry->context + ['uuid' => (string)$entry->object->getUuid(), 'exception' => $exception->getMessage()])
 			);
 
 			return false;
 		}
-	}//end write()
+	}//end record()
 
 	/**
 	 * What the entry says beside its own columns (actor, moment, register, schema, object).

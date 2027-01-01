@@ -20,11 +20,14 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Controller;
 
 use Exception;
 use OCA\OpenRegister\Files\Controller\ObjectFilesArchiveController;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesArchiveInterface;
+use OCA\OpenRegister\Files\Controller\Support\ObjectFilesArchiveDownload;
+use OCA\OpenRegister\Kernel\Contracts\Files\ObjectFilesArchiveInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use OCP\IUser;
+use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,6 +42,10 @@ class ObjectFilesArchiveControllerTest extends TestCase {
 	private ObjectService&MockObject $objectService;
 
 	private ?ObjectFilesArchiveInterface $archive = null;
+
+	private ?IUser $user = null;
+
+	private ?\OCA\OpenRegister\Kernel\Contracts\ReadPurposeCheckInterface $purposeGuard = null;
 
 	/**
 	 * The mocks the route reads.
@@ -57,11 +64,16 @@ class ObjectFilesArchiveControllerTest extends TestCase {
 	 * @return ObjectFilesArchiveController
 	 */
 	private function controller(): ObjectFilesArchiveController {
-		return new ObjectFilesArchiveController(
-			$this->request,
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($this->user);
+
+		$download = new ObjectFilesArchiveDownload(
 			($this->archive ?? $this->createMock(ObjectFilesArchiveInterface::class)),
-			$this->createMock(LoggerInterface::class)
+			$this->createMock(LoggerInterface::class),
+			$session
 		);
+
+		return new ObjectFilesArchiveController($this->request, $download, $this->purposeGuard);
 	}//end controller()
 
 	/**
@@ -75,7 +87,8 @@ class ObjectFilesArchiveControllerTest extends TestCase {
 			new MultipleObjectsReturnedException('Identifier "hello-world" matches more than one object in this register and schema')
 		);
 		$archive = $this->createMock(ObjectFilesArchiveInterface::class);
-		$archive->expects($this->never())->method('createZip');
+		$archive->expects($this->never())->method('createPublishedFilesZip');
+		$archive->expects($this->never())->method('createAllFilesZip');
 		$this->archive = $archive;
 
 		$response = $this->controller()->downloadFiles('hello-world', 'zaken', 'persoon', $this->objectService);
@@ -111,10 +124,12 @@ class ObjectFilesArchiveControllerTest extends TestCase {
 			return $object;
 		});
 		$archive = $this->createMock(ObjectFilesArchiveInterface::class);
-		$archive->method('createZip')->willReturnCallback(function () use (&$calls): array {
+		$stop = function () use (&$calls): array {
 			$calls[] = ['createZip', []];
 			throw new Exception('stop here');
-		});
+		};
+		$archive->method('createPublishedFilesZip')->willReturnCallback($stop);
+		$archive->method('createAllFilesZip')->willReturnCallback($stop);
 		$this->archive = $archive;
 
 		$response = $this->controller()->downloadFiles('obj-1', 'zaken', 'persoon', $this->objectService);
@@ -331,4 +346,158 @@ class ObjectFilesArchiveControllerTest extends TestCase {
 		// SEC-CTRL-7: internal exception detail must not leak; generic envelope only.
 		$this->assertSame('Internal server error', $data['error']);
 	}
+
+	/**
+	 * Whether downloadFiles() asked the archive for the published-files-only ZIP.
+	 *
+	 * @param IUser|null $user The signed-in user, or null.
+	 *
+	 * @return bool|null True for the published-only ZIP, false for the full one, null when no archive was built.
+	 */
+	private function zipPublishedOnlyFor(?IUser $user): ?bool {
+		$objectEntity = new \OCA\OpenRegister\Db\ObjectEntity();
+		$objectEntity->setUuid('uuid-123');
+		$objectEntity->setOwner('author');
+		$this->objectService->method('find')->willReturn($objectEntity);
+		$this->request->method('getParam')->willReturn(null);
+
+		$captured = null;
+		$archive = $this->createMock(ObjectFilesArchiveInterface::class);
+		$archive->method('createPublishedFilesZip')->willReturnCallback(
+			static function () use (&$captured): array {
+				$captured = true;
+				throw new Exception('stop after the choice');
+			}
+		);
+		$archive->method('createAllFilesZip')->willReturnCallback(
+			static function () use (&$captured): array {
+				$captured = false;
+				throw new Exception('stop after the choice');
+			}
+		);
+		$this->archive = $archive;
+		$this->user = $user;
+
+		$this->controller()->downloadFiles('uuid-123', '1', '2', $this->objectService);
+
+		return $captured;
+	}//end zipPublishedOnlyFor()
+
+	/**
+	 * A signed-in reader who is not the owner gets the files the listing shows them.
+	 *
+	 * @return void
+	 */
+	public function testASignedInReaderGetsEveryFileTheListingShows(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('colleague');
+
+		$this->assertFalse($this->zipPublishedOnlyFor(user: $user));
+	}//end testASignedInReaderGetsEveryFileTheListingShows()
+
+	/**
+	 * Without a user the ZIP holds published files only.
+	 *
+	 * @return void
+	 */
+	public function testACallerWithoutAUserGetsPublishedFilesOnly(): void {
+		$this->assertTrue($this->zipPublishedOnlyFor(user: null));
+	}//end testACallerWithoutAUserGetsPublishedFilesOnly()
+
+	/**
+	 * #3976: a purpose-bound schema without a usable purpose refuses the archive before any file is read.
+	 *
+	 * @return void
+	 */
+	public function testAPurposeBoundSchemaRefusesTheDownloadWithoutAPurpose(): void {
+		$this->objectService->method('setRegister')->willReturnSelf();
+		$this->objectService->method('setSchema')->willReturnSelf();
+		$this->objectService->expects($this->never())->method('find');
+		$guard = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ReadPurposeCheckInterface::class);
+		$guard->method('enforce')->willThrowException(
+			new \OCA\OpenRegister\Service\Audit\PurposeRefusedException(rule: 'doelbinding', reason: 'No processing purpose was declared for this read.', purpose: null)
+		);
+		$this->purposeGuard = $guard;
+		$archive = $this->createMock(ObjectFilesArchiveInterface::class);
+		$archive->expects($this->never())->method('createPublishedFilesZip');
+		$archive->expects($this->never())->method('createAllFilesZip');
+		$this->archive = $archive;
+
+		$response = $this->controller()->downloadFiles('obj-1', 'zaken', 'persoon', $this->objectService);
+
+		$this->assertInstanceOf(JSONResponse::class, $response);
+		$this->assertSame(403, $response->getStatus());
+	}//end testAPurposeBoundSchemaRefusesTheDownloadWithoutAPurpose()
+
+	/**
+	 * #3976: a read whose purpose the guard accepts gets its archive; the guard is asked about the route's register and schema.
+	 *
+	 * @return void
+	 */
+	public function testAPurposeTheGuardAcceptsGetsTheArchive(): void {
+		$register = new \OCA\OpenRegister\Db\Register();
+		$schema   = new \OCA\OpenRegister\Db\Schema();
+		$object   = new \OCA\OpenRegister\Db\ObjectEntity();
+		$object->setUuid('obj-1');
+		$this->objectService->method('setRegister')->willReturnSelf();
+		$this->objectService->method('setSchema')->willReturnSelf();
+		$this->objectService->method('getCurrentRegisterEntity')->willReturn($register);
+		$this->objectService->method('getCurrentSchemaEntity')->willReturn($schema);
+		$this->objectService->method('find')->willReturn($object);
+		$guard = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ReadPurposeCheckInterface::class);
+		$guard->expects($this->once())->method('enforce')->with($register, $schema);
+		$this->purposeGuard = $guard;
+
+		$zip = (string) tempnam(sys_get_temp_dir(), 'purpose_zip_');
+		file_put_contents($zip, 'zip-bytes');
+		$archive = $this->createMock(ObjectFilesArchiveInterface::class);
+		$archive->expects($this->once())->method('createPublishedFilesZip')
+			->willReturn(['path' => $zip, 'filename' => 'obj-1.zip', 'mimeType' => 'application/zip', 'size' => 9]);
+		$this->archive = $archive;
+
+		$response = $this->controller()->downloadFiles('obj-1', 'zaken', 'persoon', $this->objectService);
+
+		$this->assertInstanceOf(\OCP\AppFramework\Http\DataDownloadResponse::class, $response);
+		$this->assertSame('zip-bytes', $response->render());
+		$this->assertFileDoesNotExist($zip, 'the temporary ZIP is removed');
+	}//end testAPurposeTheGuardAcceptsGetsTheArchive()
+
+	/**
+	 * A built ZIP that cannot be read back answers 500, is still removed, and is not audited.
+	 *
+	 * @return void
+	 */
+	public function testAZipThatCannotBeReadBackAnswers500AndIsRemoved(): void {
+		$this->objectService->method('setRegister')->willReturnSelf();
+		$this->objectService->method('setSchema')->willReturnSelf();
+		$this->objectService->method('find')->willReturn(new \OCA\OpenRegister\Db\ObjectEntity());
+		$tempZip = (string) tempnam(directory: sys_get_temp_dir(), prefix: 'test_zip_');
+		file_put_contents(filename: $tempZip, data: 'zip');
+		\OCA\OpenRegister\Tests\Support\FunctionShadow::override(
+			name: 'file_get_contents',
+			override: static function (array $args, callable $real) use ($tempZip): string|false {
+				if ($args[0] === $tempZip) {
+					return false;
+				}
+
+				return $real(...$args);
+			}
+		);
+		$archive = $this->createMock(type: ObjectFilesArchiveInterface::class);
+		$archive->method('createPublishedFilesZip')->willReturn(['path' => $tempZip, 'filename' => 'files.zip', 'mimeType' => 'application/zip']);
+		$archive->method('createAllFilesZip')->willReturn(['path' => $tempZip, 'filename' => 'files.zip', 'mimeType' => 'application/zip']);
+		$archive->expects($this->never())->method('recordDownload');
+		$this->archive = $archive;
+
+		try {
+			$response = $this->controller()->downloadFiles(id: 'obj-1', register: 'zaken', schema: 'persoon', objectService: $this->objectService);
+		} finally {
+			\OCA\OpenRegister\Tests\Support\FunctionShadow::reset();
+		}
+
+		$this->assertInstanceOf(expected: JSONResponse::class, actual: $response);
+		$this->assertSame(expected: 500, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'Internal server error'], actual: $response->getData());
+		$this->assertFileDoesNotExist(filename: $tempZip);
+	}//end testAZipThatCannotBeReadBackAnswers500AndIsRemoved()
 }//end class

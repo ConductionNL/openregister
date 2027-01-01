@@ -13,24 +13,26 @@
 
 declare(strict_types=1);
 
-namespace Unit\Db\MagicMapper;
+namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * Feeds both lookups of one save the caller's rows and all rows, and compares
  * the permission row with the write row, per door.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnSql
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe
- * @uses   \OCA\OpenRegister\Db\MagicMapper\SearchFolding
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableCreator
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchFolding::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableCreator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer::class)]
 class SaveTargetResolutionTest extends TestCase {
 
 	private static bool $caseInsensitive = true;
@@ -79,9 +81,8 @@ class SaveTargetResolutionTest extends TestCase {
 
 	/**
 	 * PUT / PATCH / POST-patch on the PR: read in caller scope, then write by the read row's uuid.
-	 *
-	 * @dataProvider scenarios
 	 */
+	#[DataProvider('scenarios')]
 	public function testControllerDoorWritesTheRowItRead(array $spec, string $urlId): void {
 		$all = $this->rows($spec);
 		$caller = array_values(array_filter($all, fn ($r) => $r['visible']));
@@ -105,9 +106,8 @@ class SaveTargetResolutionTest extends TestCase {
 	 * Doors that pass the caller's identifier straight to saveObject (POST create
 	 * with a body id, MCP and GraphQL updates, credentials): the save continues
 	 * with the uuid of the row its permission check found.
-	 *
-	 * @dataProvider scenarios
 	 */
+	#[DataProvider('scenarios')]
 	public function testRawIdDoorWritesTheRowItChecked(array $spec, string $urlId): void {
 		$all = $this->rows($spec);
 		$caller = array_values(array_filter($all, fn ($r) => $r['visible']));

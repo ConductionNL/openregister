@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
  */
 
 declare(strict_types=1);
@@ -30,9 +30,13 @@ use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\FileDigest;
 use OCA\OpenRegister\Db\FileDigestMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Service\File\PublishedDigestRecords;
 use OCA\OpenRegister\Service\File\PublishedDigestService;
+use OCA\OpenRegister\Service\File\PublishedDigestTrail;
+use OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
@@ -91,8 +95,12 @@ class PublishedDigestVerifyJobTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	private function runJob(array $records, array $files): void {
+	private function runJob(array $records, array $files, bool $flagFails=false, bool $lookupFails=false): void {
 		$digests = $this->createMock(FileDigestMapper::class);
+		if ($flagFails === true) {
+			$digests->method('flagMismatch')->willThrowException(new \RuntimeException('column missing'));
+		}
+
 		$digests->method('findOpenAfter')->willReturnCallback(
 			static fn (int $afterId, int $limit): array => array_values(array_filter($records, static fn (FileDigest $r): bool => $r->getId() > $afterId))
 		);
@@ -114,8 +122,7 @@ class PublishedDigestVerifyJobTest extends TestCase {
 		);
 		$service = new PublishedDigestService(
 			$digests,
-			$auditTrails,
-			$this->createMock(IFilesMetadataManager::class),
+			new PublishedDigestTrail(new ObjectAuditSeal($auditTrails), $this->createMock(IFilesMetadataManager::class)),
 			$this->createMock(IDBConnection::class),
 			$this->createMock(LoggerInterface::class)
 		);
@@ -124,8 +131,13 @@ class PublishedDigestVerifyJobTest extends TestCase {
 		$root->method('getFirstNodeById')->willReturnCallback(static fn (int $id) => ($files[$id] ?? null));
 
 		$objects = $this->createMock(MagicObjectFinderInterface::class);
-		$objects->method('findAcrossAllSources')->willReturnCallback(
-			static function (string|int $identifier): array {
+		$objects->method('findAcross')->willReturnCallback(
+			static function (MagicIdentifierFind $find) use ($lookupFails): array {
+				$identifier = $find->identifier;
+				if ($lookupFails === true) {
+					throw new \RuntimeException('table gone');
+				}
+
 				$object = new ObjectEntity();
 				$object->setUuid((string)$identifier);
 				return ['object' => $object, 'register' => null, 'schema' => null];
@@ -139,7 +151,7 @@ class PublishedDigestVerifyJobTest extends TestCase {
 			}
 		);
 
-		$job = new PublishedDigestVerifyJob($this->createMock(ITimeFactory::class), $digests, $service, $root, $objects, $logger);
+		$job = new PublishedDigestVerifyJob($this->createMock(ITimeFactory::class), new PublishedDigestRecords($digests, $root, $objects), $service, $logger);
 		(new \ReflectionMethod($job, 'run'))->invoke($job, null);
 	}
 
@@ -182,13 +194,31 @@ class PublishedDigestVerifyJobTest extends TestCase {
 	public function testItRunsDaily(): void {
 		$job = new PublishedDigestVerifyJob(
 			$this->createMock(ITimeFactory::class),
-			$this->createMock(FileDigestMapper::class),
+			new PublishedDigestRecords($this->createMock(FileDigestMapper::class), $this->createMock(IRootFolder::class), $this->createMock(MagicObjectFinderInterface::class)),
 			$this->createMock(PublishedDigestService::class),
-			$this->createMock(IRootFolder::class),
-			$this->createMock(MagicObjectFinderInterface::class),
 			$this->createMock(LoggerInterface::class)
 		);
 
 		$this->assertSame(86400, (new \ReflectionProperty(\OCP\BackgroundJob\TimedJob::class, 'interval'))->getValue($job));
+	}
+
+	/**
+	 * A mismatch that cannot be marked or written to the audit trail is still logged, each failure on its own line.
+	 *
+	 * @return void
+	 */
+	public function testAMismatchThatCannotBeMarkedOrAuditedIsStillLogged(): void {
+		$this->runJob(
+			records: [$this->record(1, 10, 'original')],
+			files: [10 => $this->file('replaced', 'etag-10b')],
+			flagFails: true,
+			lookupFails: true
+		);
+
+		$this->assertSame([], $this->written);
+		$messages = array_column($this->errors, 0);
+		$this->assertContains('[PublishedDigestVerifyJob] A published file no longer matches its digest: the bytes changed since publication', $messages);
+		$this->assertContains('[PublishedDigestVerifyJob] The mismatch could not be marked for the operations console: column missing', $messages);
+		$this->assertContains('[PublishedDigestVerifyJob] The mismatch could not be written to the audit trail: table gone', $messages);
 	}
 }

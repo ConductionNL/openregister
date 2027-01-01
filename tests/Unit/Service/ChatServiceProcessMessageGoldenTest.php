@@ -5,7 +5,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  */
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use DateTime;
 use Exception;
@@ -22,12 +22,15 @@ use OCA\OpenRegister\Mcp\Service\Chat\ResponseGenerationHandler;
 use OCA\OpenRegister\Mcp\Service\Chat\StreamYieldChannel;
 use OCA\OpenRegister\Mcp\Service\Chat\ToolManagementHandler;
 use OCA\OpenRegister\Mcp\Service\ChatService;
-use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Mcp\Service\Chat\ChatServiceStores;
 use OCA\OpenRegister\Mcp\Service\Chat\ChatServiceHandlers;
-use OCA\OpenRegister\Mcp\Service\ChatMessageRequest;
+use OCA\OpenRegister\Kernel\Contracts\Value\ChatMessageRequest;
 use OCA\OpenRegister\Mcp\Service\Chat\ChatReply;
 use OCA\OpenRegister\Mcp\Service\Chat\ReplyGrounding;
 use OCA\OpenRegister\Kernel\Contracts\Value\TitleClaim;
@@ -35,19 +38,19 @@ use OCA\OpenRegister\Kernel\Contracts\Value\TitleClaim;
 /**
  * Records every collaborator call processMessage() makes, in order, and its result,
  * against fixtures/chat-process-message-golden.json. Set UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Mcp\Service\ChatService
- * @uses   \OCA\OpenRegister\Mcp\Service\ChatMessageRequest
- * @uses   \OCA\OpenRegister\Mcp\Db\Conversation
- * @uses   \OCA\OpenRegister\Notifications\Db\Message
- * @uses   \OCA\OpenRegister\Mcp\Db\Agent
- * @uses \OCA\OpenRegister\Mcp\Service\Chat\ChatReply
- * @uses \OCA\OpenRegister\Mcp\Service\Chat\ChatServiceHandlers
- * @uses \OCA\OpenRegister\Mcp\Service\Chat\ChatServiceStores
- * @uses \OCA\OpenRegister\Mcp\Service\Chat\ReplyGrounding
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\TitleClaim
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\Service\ChatService::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ChatMessageRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Db\Conversation::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\Message::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Db\Agent::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\ChatReply::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\ChatServiceHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\ChatServiceStores::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\ReplyGrounding::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\TitleClaim::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\StreamYieldChannel::class)]
 class ChatServiceProcessMessageGoldenTest extends TestCase {
 
 	/**
@@ -178,10 +181,10 @@ class ChatServiceProcessMessageGoldenTest extends TestCase {
 	/**
 	 * A reader of special rights that lets everybody use everything; ChatSpecialRightsTest covers refusals.
 	 *
-	 * @return OrganisationSpecialRights
+	 * @return ObjectGrantsInterface
 	 */
-	private function allRights(): OrganisationSpecialRights {
-		$rights = $this->createMock(OrganisationSpecialRights::class);
+	private function allRights(): ObjectGrantsInterface {
+		$rights = $this->createMock(ObjectGrantsInterface::class);
 		$rights->method('mayUse')->willReturn(true);
 
 		return $rights;
@@ -207,18 +210,20 @@ class ChatServiceProcessMessageGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider scenarios
-	 */
+	#[DataProvider('scenarios')]
 	public function testProcessMessageGolden(array $s): void {
 		$service = $this->service($s);
-		$args = [7, 'u1', 'Hi there'];
+		$request = new ChatMessageRequest(7, 'u1', 'Hi there');
 		if ($s['full'] === true) {
-			$args = [7, 'u1', 'Hi there', ['v1'], ['t1'], ['k' => 1], ['app' => 'dossiq'], new StreamYieldChannel()];
+			$request->selectedViews = ['v1'];
+			$request->selectedTools = ['t1'];
+			$request->ragSettings = ['k' => 1];
+			$request->cnAiContext = ['app' => 'dossiq'];
+			$request->channel = new StreamYieldChannel();
 		}
 
 		try {
-			$result = $service->processMessage(...$args);
+			$result = $service->processMessage($request);
 			foreach ($result['timings'] as $key => $value) {
 				$this->assertMatchesRegularExpression('/^[0-9.E-]+s$/', $value, $key);
 			}

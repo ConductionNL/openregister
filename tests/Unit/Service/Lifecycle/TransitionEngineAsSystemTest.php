@@ -39,7 +39,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Lifecycle;
+namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
 use InvalidArgumentException;
@@ -81,6 +81,7 @@ use OCP\IRequest;
 use OCP\IServerContainer;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -90,13 +91,10 @@ use OCA\OpenRegister\Listener\Support\LifecycleTransitionAccess;
 use OCA\OpenRegister\Listener\Support\LifecycleTransitionChecks;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Service\Lifecycle\TransitionEngine
- * @uses \OCA\OpenRegister\Listener\LifecycleAttempt
- * @uses \OCA\OpenRegister\Listener\LifecycleDeclaration
- * @uses \OCA\OpenRegister\Listener\LifecycleEdit
- * @uses \OCA\OpenRegister\Listener\LifecycleEditReader
- */
+#[UsesClass(\OCA\OpenRegister\Listener\LifecycleAttempt::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\LifecycleDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\LifecycleEdit::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\LifecycleEditReader::class)]
 class TransitionEngineAsSystemTest extends TestCase {
 	private const OBJECT_ID = '00000000-0000-0000-0000-00000000a5e1';
 
@@ -251,12 +249,12 @@ class TransitionEngineAsSystemTest extends TestCase {
 	 * Build the real engine around the doubled collaborators.
 	 */
 	private function engine(): TransitionEngine {
-		return new TransitionEngine(
+		return new TransitionEngine(new \OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices(
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionSubjects($this->objectService, new \OCA\OpenRegister\Db\SchemaCatalog($this->createMock(RegisterMapper::class), $this->schemaMapper, $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class))),
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionDispatch($this->createMock(IEventDispatcher::class), new LifecycleWriteBoundary($this->actions), $this->createMock(LifecycleActionProviderRegistry::class)),
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionPlatform($this->userSession, $this->createMock(IAppConfig::class), $this->logger),
 			$this->permission
-		);
+		));
 	}//end engine()
 
 	/**
@@ -386,7 +384,8 @@ class TransitionEngineAsSystemTest extends TestCase {
 	}//end testThePayloadCannotAskForTheSystemPath()
 
 	/**
-	 * No controller reaches the system path: the HTTP API cannot trigger it.
+	 * No controller reaches the system path: the HTTP API cannot trigger it. Inside
+	 * OpenRegister only the lifecycle timer outcome calls it.
 	 *
 	 * Structural, like SystemOperationContextBoundaryTest: adding a call site
 	 * under lib/Controller has to be a deliberate act with a visible diff.
@@ -408,7 +407,15 @@ class TransitionEngineAsSystemTest extends TestCase {
 
 		$controllers = array_values(array_filter($callers, static fn (string $path): bool => preg_match('~(^|/)Controller/~', $path) === 1));
 		$this->assertSame([], $controllers, 'A controller calls transitionAsSystem().');
-		$this->assertSame([], $callers, 'OpenRegister itself has no caller of transitionAsSystem(); it is for apps.');
+
+		// The one caller inside OpenRegister is the timer sweep firing a transition the schema
+		// declared with `firesAt` (scheduled-lifecycle-transition, design D-3): no person and no
+		// request is behind it, so it has no session to check. Any other caller is a deliberate diff here.
+		$this->assertSame(
+			['Service/Flow/Timer/LifecycleTimerOutcome.php'],
+			$callers,
+			'OpenRegister calls transitionAsSystem() only from the lifecycle timer outcome; the rest is for apps.'
+		);
 	}//end testNoControllerCallsTheSystemPath()
 
 	/**

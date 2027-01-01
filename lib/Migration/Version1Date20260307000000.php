@@ -19,7 +19,6 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
@@ -32,6 +31,11 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20260307000000 extends SimpleMigrationStep {
 	/**
+	 * The openregister_consumers table's columns and indexes.
+	 */
+	private const TABLE_FILE = __DIR__ . '/consumers-table.json';
+
+	/**
 	 * Change the database schema.
 	 *
 	 * @param IOutput $output Migration output
@@ -40,6 +44,7 @@ class Version1Date20260307000000 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null The updated schema
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		// @var ISchemaWrapper $schema
 		$schema = $schemaClosure();
@@ -48,94 +53,9 @@ class Version1Date20260307000000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table = $schema->createTable('openregister_consumers');
-
-		$table->addColumn(
-			'id',
-			Types::INTEGER,
-			[
-				'autoincrement' => true,
-				'notnull' => true,
-			]
-		);
-		$table->addColumn(
-			'uuid',
-			Types::STRING,
-			[
-				'notnull' => true,
-				'length' => 36,
-			]
-		);
-		$table->addColumn(
-			'name',
-			Types::STRING,
-			[
-				'notnull' => false,
-				'length' => 255,
-			]
-		);
-		$table->addColumn(
-			'description',
-			Types::TEXT,
-			[
-				'notnull' => false,
-			]
-		);
-		$table->addColumn(
-			'domains',
-			Types::TEXT,
-			[
-				'notnull' => false,
-			]
-		);
-		$table->addColumn(
-			'ips',
-			Types::TEXT,
-			[
-				'notnull' => false,
-			]
-		);
-		$table->addColumn(
-			'authorization_type',
-			Types::STRING,
-			[
-				'notnull' => false,
-				'length' => 50,
-			]
-		);
-		$table->addColumn(
-			'authorization_configuration',
-			Types::TEXT,
-			[
-				'notnull' => false,
-			]
-		);
-		$table->addColumn(
-			'user_id',
-			Types::STRING,
-			[
-				'notnull' => false,
-				'length' => 64,
-			]
-		);
-		$table->addColumn(
-			'created',
-			Types::DATETIME,
-			[
-				'notnull' => false,
-			]
-		);
-		$table->addColumn(
-			'updated',
-			Types::DATETIME,
-			[
-				'notnull' => false,
-			]
-		);
-
-		$table->setPrimaryKey(['id']);
-		$table->addUniqueIndex(['uuid'], 'or_consumers_uuid_idx');
-		$table->addIndex(['name'], 'or_consumers_name_idx');
+		$table = (new MigrationData())->read(file: self::TABLE_FILE);
+		$blueprint = new TableBlueprint(columns: $table['columns'], indexes: $table['indexes']);
+		$blueprint->createIn(schema: $schema, tableName: 'openregister_consumers');
 
 		return $schema;
 	}//end changeSchema()

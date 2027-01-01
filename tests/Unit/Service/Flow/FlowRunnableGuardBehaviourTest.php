@@ -26,13 +26,14 @@ use OCA\OpenRegister\Service\Flow\FlowRunnableGuard;
 use OCA\OpenRegister\Service\Flow\FlowService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowRunnableGuard
- * @uses   \OCA\OpenRegister\Exception\FlowRunRefused
- * @uses   \OCA\OpenRegister\Db\Flow
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowRunnableGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FlowRunRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FlowRunnableGuardBehaviourTest extends TestCase {
 	/**
 	 * Without a flow service every flow is unknown.

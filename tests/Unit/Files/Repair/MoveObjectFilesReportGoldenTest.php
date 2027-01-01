@@ -23,6 +23,8 @@ use OCA\OpenRegister\Files\Command\MoveObjectFilesCommand;
 use OCA\OpenRegister\Files\Repair\MoveObjectFilesToOpenRegisterAccount;
 use OCA\OpenRegister\Files\Service\File\ObjectFileMigration;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -32,11 +34,10 @@ use Symfony\Component\Console\Output\BufferedOutput;
 
 /**
  * Golden reports of the object file move.
- *
- * @covers \OCA\OpenRegister\Files\Repair\MoveObjectFilesToOpenRegisterAccount
- * @covers \OCA\OpenRegister\Files\Command\MoveObjectFilesCommand
- * @uses \OCA\OpenRegister\Files\Repair\ObjectFileMoveCounts
  */
+#[CoversClass(\OCA\OpenRegister\Files\Repair\MoveObjectFilesToOpenRegisterAccount::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Command\MoveObjectFilesCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Repair\ObjectFileMoveCounts::class)]
 final class MoveObjectFilesReportGoldenTest extends TestCase {
 
 	/**
@@ -99,7 +100,7 @@ final class MoveObjectFilesReportGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testRepairReportsTheTally(): void {
-		$counts = 'Object files: 2 folders moved, 5 files moved, 1 published links re-owned, 3 left where they are';
+		$counts = 'Object files: 2 folders moved, 5 files moved, 1 shares re-owned, 3 left where they are';
 
 		$this->assertSame(['info: ' . $counts], $this->repairLines(tally: self::tally(refused: false)));
 		$this->assertSame(
@@ -131,7 +132,7 @@ final class MoveObjectFilesReportGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testCommandReportsTheTally(): void {
-		$counts = '2 folders moved, 5 files moved, 1 published links re-owned, 3 left where they are';
+		$counts = '2 folders moved, 5 files moved, 1 shares re-owned, 3 left where they are';
 		foreach ([false => 0, true => 1] as $refused => $exit) {
 			$output = new BufferedOutput();
 			$command = new MoveObjectFilesCommand($this->migration(tally: self::tally(refused: (bool) $refused)));
@@ -145,4 +146,41 @@ final class MoveObjectFilesReportGoldenTest extends TestCase {
 			$this->assertSame($expected, $output->fetch());
 		}
 	}//end testCommandReportsTheTally()
+
+	/**
+	 * A move that gave files new ids says how many, after the counts.
+	 *
+	 * @return void
+	 */
+	public function testCommandReportsChangedIds(): void {
+		$output = new BufferedOutput();
+		$command = new MoveObjectFilesCommand($this->migration(tally: self::tally(refused: false) + ['idsChanged' => 2]));
+
+		$this->assertSame(0, $command->run(new ArrayInput([]), $output));
+		$this->assertSame(
+			'2 folders moved, 5 files moved, 1 shares re-owned, 3 left where they are, 2 moved under a new file id (see the log)' . "\n",
+			$output->fetch()
+		);
+	}//end testCommandReportsChangedIds()
+
+	/**
+	 * The dry run prints the plan, moves nothing and exits 0.
+	 *
+	 * @return void
+	 */
+	public function testCommandDryRunPrintsThePlanAndDoesNotMove(): void {
+		$migration = $this->createMock(ObjectFileMigration::class);
+		$migration->expects($this->never())->method('run');
+		$migration->method('plan')->willReturn(
+			['homes' => 3, 'folders' => 7, 'files' => 12, 'storages' => ['local' => 1, 'object store' => 2], 'encrypted' => true, 'unreadable' => 1]
+		);
+		$output = new BufferedOutput();
+
+		$this->assertSame(0, (new MoveObjectFilesCommand($migration))->run(new ArrayInput(['--dry-run' => true]), $output));
+		$this->assertSame(
+			'Dry run, nothing moved: 3 homes to move (1 on local storage, 2 on object store storage), 7 folders and 12 files under them, '
+			. '1 homes that cannot be read; server-side encryption on (files are re-encrypted for the openregister account)' . "\n",
+			$output->fetch()
+		);
+	}//end testCommandDryRunPrintsThePlanAndDoesNotMove()
 }//end class

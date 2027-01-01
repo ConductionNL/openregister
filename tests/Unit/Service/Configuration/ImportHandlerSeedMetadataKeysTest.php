@@ -48,58 +48,71 @@ use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Service\Configuration\ImportHandler
- * @uses \OCA\OpenRegister\Service\Configuration\SeedImport
- * @uses \OCA\OpenRegister\Service\Configuration\SeedDataObject
- * @uses   \OCA\OpenRegister\Service\Configuration\ListedSeed
- * @uses \OCA\OpenRegister\Service\Configuration\SeedReferenceIndex
- * @uses   \OCA\OpenRegister\Db\MagicMapper
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicDroppedProperties
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnSql
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableCreator
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Configuration
- * @uses   \OCA\OpenRegister\Service\SystemOperationContext
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\MetadataHydrationHandler
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugBatch
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugClientValue
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugLog
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugScope
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSource
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugStore
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugWant
- * @uses \OCA\OpenRegister\Service\Configuration\SeedRelatedItems
- * @uses \OCA\OpenRegister\Service\Configuration\ImportDuplicates
- * @uses \OCA\OpenRegister\Service\Configuration\ShippedSchemaBaseline
- * @uses \OCA\OpenRegister\Service\Configuration\AppConfigurationRecord
- * @uses \OCA\OpenRegister\Service\Configuration\ImportedSchemaShape
- * @uses \OCA\OpenRegister\Service\Configuration\RejectedSchemaReport
- * @uses \OCA\OpenRegister\Service\Configuration\ForeignSeedSchema
- * @uses \OCA\OpenRegister\Service\Configuration\ArrayStructure
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords
- * @uses \OCA\OpenRegister\Service\Configuration\SchemaImportSteps
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugClash
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugDecision
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugWrite
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SlugRequest
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\TemplateSource
- */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\ImportHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\SeedImport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\SeedDataObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ListedSeed::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\SeedReferenceIndex::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicDroppedProperties::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableCreator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\MetadataHydrationHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugBatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugClientValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugLog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugWant::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\SeedRelatedItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportDuplicates::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ShippedSchemaBaseline::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\AppConfigurationRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportedSchemaShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\RejectedSchemaReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ForeignSeedSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ArrayStructure::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\SchemaImportSteps::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugClash::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugDecision::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SlugRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\TemplateSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\SeedReferenceResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportHandlerServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\AppImportJobRun::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\ApplicationRegisterImport::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\ApplicationRegisterStore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\ExternalSeedTarget::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\SeedImportLog::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\SeedReferenceSite::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\SeedSlugs::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\RelationNameResolver::class)]
 class ImportHandlerSeedMetadataKeysTest extends TestCase {
 	use BuildsObjectSlugHandler;
 
@@ -120,6 +133,9 @@ class ImportHandlerSeedMetadataKeysTest extends TestCase {
 
 	/** @var array<int, ObjectEntity> Every entity handed to the routing mapper's insert(). */
 	private array $inserted = [];
+
+	/** @var list<array{slug: string, uuid: string}> Extra prefix matches the table reports beside the inserted rows. */
+	private array $extraPrefixMatches = [];
 
 	/**
 	 * The measured defect: neither key is declared, so neither may reach the
@@ -265,6 +281,58 @@ class ImportHandlerSeedMetadataKeysTest extends TestCase {
 	}//end testAUuidLessSeedStoredUnderASuffixedSlugIsNotCopiedAgain()
 
 	/**
+	 * A row under the same prefix whose tail is not a suffix stamp is somebody else's object:
+	 * the seed is stored again under its own suffixed slug, and the other row is left alone.
+	 */
+	public function testAPrefixMatchThatIsNoSuffixStampIsNotTakenForTheSeed(): void {
+		$schema = $this->makeSchema(['naam' => ['type' => 'string'], 'title' => ['type' => 'string']]);
+		$schema->setConfiguration(['objectSlugField' => 'naam', 'objectSlugSuffix' => true]);
+		$this->onlyHeldSlug = 'de-linde';
+		$this->extraPrefixMatches = [['slug' => 'de-linde-archief', 'uuid' => 'archief-uuid']];
+
+		$lookups = [];
+		$this->importSeed($schema, $lookups, ['other-uuid'], ['title' => 'School De Linde', 'naam' => 'De Linde']);
+
+		$this->assertCount(1, $this->inserted, 'the seed is stored, not matched to de-linde-archief');
+		$this->assertMatchesRegularExpression('/^de-linde-\d{14}$/', (string)$this->inserted[0]->getSlug());
+		$this->assertNotContains('archief-uuid', $lookups, 'the non-suffix row is never fetched');
+	}//end testAPrefixMatchThatIsNoSuffixStampIsNotTakenForTheSeed()
+
+	/**
+	 * A suffixed slug whose row is gone by the time it is fetched is skipped, and the next match is still tried:
+	 * the second import finds the seed's own suffixed copy behind the gone row and stores nothing new.
+	 */
+	public function testASuffixedMatchThatIsGoneIsSkipped(): void {
+		$schema = $this->makeSchema(['naam' => ['type' => 'string'], 'title' => ['type' => 'string']]);
+		$schema->setConfiguration(['objectSlugField' => 'naam', 'objectSlugSuffix' => true]);
+		$this->onlyHeldSlug = 'de-linde';
+		$this->extraPrefixMatches = [['slug' => 'de-linde-20261101120000', 'uuid' => 'verwijderd-uuid']];
+
+		$lookups = [];
+		$this->importSeed($schema, $lookups, ['other-uuid'], ['title' => 'School De Linde', 'naam' => 'De Linde'], 2);
+
+		$this->assertContains('verwijderd-uuid', $lookups, 'the gone row is looked up');
+		$this->assertCount(1, $this->inserted, 'the second import finds the copy behind it');
+		$this->assertMatchesRegularExpression('/^de-linde-\d{14}$/', (string)$this->inserted[0]->getSlug());
+		$this->assertNotSame('de-linde-20261101120000', $this->inserted[0]->getSlug());
+	}//end testASuffixedMatchThatIsGoneIsSkipped()
+
+	/**
+	 * A uuid-less seed with an empty title and no slug source value has no candidate, so no suffixed variant is searched.
+	 */
+	public function testASeedWithoutASlugSourceSearchesNoSuffixedVariant(): void {
+		$schema = $this->makeSchema(['naam' => ['type' => 'string'], 'nummer' => ['type' => 'integer']]);
+		$schema->setConfiguration(['objectSlugField' => 'naam', 'objectSlugSuffix' => true]);
+		$this->extraPrefixMatches = [['slug' => '-20261101120000', 'uuid' => 'leeg-uuid']];
+
+		$lookups = [];
+		$this->importSeed($schema, $lookups, [], ['title' => '', 'nummer' => 4]);
+
+		$this->assertNotContains('leeg-uuid', $lookups);
+		$this->assertCount(1, $this->inserted);
+	}//end testASeedWithoutASlugSourceSearchesNoSuffixedVariant()
+
+	/**
 	 * Review finding r2save-f3: a uuid-less seed is looked up by the slug it was
 	 * stored under, so importing it twice yields one object.
 	 */
@@ -382,7 +450,7 @@ class ImportHandlerSeedMetadataKeysTest extends TestCase {
 					}
 				}
 
-				return $matches;
+				return array_merge($this->extraPrefixMatches, $matches);
 			}
 		);
 		$routing->method('insert')->willReturnCallback(
@@ -408,15 +476,17 @@ class ImportHandlerSeedMetadataKeysTest extends TestCase {
 				schemas: $this->createMock(SchemaMapper::class),
 				tables: $plainMapper
 			),
-			records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
-				configurations: $this->createMock(ConfigurationMapper::class),
-				mappings: $this->createMock(MappingMapper::class),
-				appConfig: $appConfig
-			),
-			schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
-			logger: $this->createMock(LoggerInterface::class),
-			appDataPath: '/tmp',
-			objectService: $this->createMock(ObjectService::class)
+			services: new \OCA\OpenRegister\Service\Configuration\ImportHandlerServices(
+				records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
+					configurations: $this->createMock(ConfigurationMapper::class),
+					mappings: $this->createMock(MappingMapper::class),
+					appConfig: $appConfig
+				),
+				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
+				objectService: $this->createMock(ObjectService::class),
+				appDataPath: '/tmp',
+				logger: $this->createMock(LoggerInterface::class)
+			)
 		);
 		$handler->setObjectMapper($routing);
 		$handler->setSlugHandler($this->slugHandlerFor(routing: $routing, registerMapper: $registerMapper, holders: $slugHolders));

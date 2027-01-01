@@ -14,21 +14,22 @@
 namespace OCA\OpenRegister\Tests\Db;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectInsert;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\RbacPermissionAsk;
 use OCA\OpenRegister\Db\MagicMapper\RbacAccessCall;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class MagicRbacHandlerIntegrationTest extends TestCase {
 	private MagicMapper $mapper;
 	private MagicRbacHandler $rbacHandler;
@@ -151,7 +152,7 @@ class MagicRbacHandlerIntegrationTest extends TestCase {
 			$entity->setOwner($owner);
 		}
 
-		return $this->mapper->insertObjectEntity($entity, $register, $schema, false);
+		return $this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 	}
 
 	// =========================================================================
@@ -294,10 +295,11 @@ class MagicRbacHandlerIntegrationTest extends TestCase {
 			],
 		]);
 
-		// Public group with match condition - user qualifies (public)
-		// but actual data matching happens at query time
+		// A rule WITH match conditions and no object to test them on does not
+		// grant (#1954): a predicate that cannot be evaluated must not widen to
+		// the whole schema. The rows of a list are narrowed in SQL by the rule.
 		$hasPermission = $this->rbacHandler->hasPermission(new RbacPermissionAsk($schema, 'read'));
-		$this->assertTrue($hasPermission);
+		$this->assertFalse($hasPermission);
 	}
 
 	public function testHasPermissionConditionalRuleNoMatchBlock(): void {
@@ -319,7 +321,21 @@ class MagicRbacHandlerIntegrationTest extends TestCase {
 	public function testBuildRbacConditionsSqlNoAuthorization(): void {
 		$schema = $this->createTestSchema();
 
-		$result = $this->rbacHandler->buildRbacConditionsSql((new RbacAccessCall(schema: $schema))->forAction('read'));
+		// A SIGNED-IN caller: since the unmarked-schema default flipped
+		// (rbac-default-authenticated, #13931) an anonymous caller gets nothing
+		// here, which testBuildRbacConditionsSqlNoAuthorizationAnonymous pins.
+		$users = \OC::$server->get(\OCP\IUserManager::class);
+		$session = \OC::$server->get(\OCP\IUserSession::class);
+		$uid = 'rbac-noauth-' . bin2hex(random_bytes(4));
+		$user = $users->createUser($uid, 'Rbac-NoAuth-Pass-123');
+		$session->setUser($user);
+		try {
+			$result = $this->rbacHandler->buildRbacConditionsSql((new RbacAccessCall(schema: $schema))->forAction('read'));
+		} finally {
+			$session->setUser(null);
+			$user->delete();
+		}
+
 		$this->assertIsArray($result);
 		$this->assertArrayHasKey('bypass', $result);
 		$this->assertArrayHasKey('conditions', $result);
@@ -329,6 +345,15 @@ class MagicRbacHandlerIntegrationTest extends TestCase {
 		// here would leak it. See the `private` object scope.
 		$this->assertFalse($result['bypass']);
 		$this->assertStringContainsString('_authorization', implode(' ', $result['conditions']));
+	}
+
+	public function testBuildRbacConditionsSqlNoAuthorizationAnonymous(): void {
+		$schema = $this->createTestSchema();
+
+		// An unmarked schema requires a signed-in caller: the anonymous one is
+		// admitted to no row (openspec/specs/rbac-default-authenticated).
+		$result = $this->rbacHandler->buildRbacConditionsSql((new RbacAccessCall(schema: $schema))->forAction('read'));
+		$this->assertSame(['bypass' => false, 'conditions' => []], $result);
 	}
 
 	public function testBuildRbacConditionsSqlPublicRule(): void {
@@ -451,9 +476,8 @@ class MagicRbacHandlerIntegrationTest extends TestCase {
 		$this->insertTestObject($register, $schema, ['name' => 'OpenAccess', 'status' => 'active', 'age' => 25]);
 
 		$results = $this->mapper->searchObjectsInRegisterSchemaTable(
-			['_rbac' => false, '_multitenancy' => false],
-			$register,
-			$schema
+			new RegisterSchema($register, $schema),
+			['_rbac' => false, '_multitenancy' => false]
 		);
 		$this->assertIsArray($results);
 		$this->assertNotEmpty($results);
@@ -475,9 +499,8 @@ class MagicRbacHandlerIntegrationTest extends TestCase {
 		$this->insertTestObject($register, $schema, ['name' => 'PublicItem', 'status' => 'live', 'age' => 30]);
 
 		$results = $this->mapper->searchObjectsInRegisterSchemaTable(
-			['_multitenancy' => false],
-			$register,
-			$schema
+			new RegisterSchema($register, $schema),
+			['_multitenancy' => false]
 		);
 		$this->assertIsArray($results);
 		$this->assertNotEmpty($results);
@@ -500,9 +523,8 @@ class MagicRbacHandlerIntegrationTest extends TestCase {
 
 		// Should not crash regardless of whether user has access
 		$results = $this->mapper->searchObjectsInRegisterSchemaTable(
-			['_multitenancy' => false],
-			$register,
-			$schema
+			new RegisterSchema($register, $schema),
+			['_multitenancy' => false]
 		);
 		$this->assertIsArray($results);
 	}
@@ -526,9 +548,8 @@ class MagicRbacHandlerIntegrationTest extends TestCase {
 		$this->insertTestObject($register, $schema, ['name' => 'DraftItem', 'status' => 'draft', 'age' => 22]);
 
 		$results = $this->mapper->searchObjectsInRegisterSchemaTable(
-			['_multitenancy' => false],
-			$register,
-			$schema
+			new RegisterSchema($register, $schema),
+			['_multitenancy' => false]
 		);
 		$this->assertIsArray($results);
 	}
@@ -596,14 +617,13 @@ class MagicRbacHandlerIntegrationTest extends TestCase {
 		$this->insertTestObject($register, $schema, ['name' => 'FacetAuth2', 'status' => 'inactive', 'age' => 20]);
 
 		$facets = $this->mapper->getSimpleFacetsFromRegisterSchemaTable(
+			new RegisterSchema($register, $schema),
 			[
 				'_facets' => [
 					'status' => ['type' => 'terms'],
 				],
 				'_multitenancy' => false,
-			],
-			$register,
-			$schema
+			]
 		);
 		$this->assertIsArray($facets);
 		$this->assertArrayHasKey('status', $facets);
@@ -699,9 +719,8 @@ class MagicRbacHandlerIntegrationTest extends TestCase {
 
 		// With _rbac=false, should bypass RBAC filtering
 		$results = $this->mapper->searchObjectsInRegisterSchemaTable(
-			['_rbac' => false, '_multitenancy' => false],
-			$register,
-			$schema
+			new RegisterSchema($register, $schema),
+			['_rbac' => false, '_multitenancy' => false]
 		);
 		$this->assertIsArray($results);
 		$this->assertNotEmpty($results);

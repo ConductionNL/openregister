@@ -116,7 +116,7 @@ class RenderObjectDeepTest extends TestCase {
 			enrichers: new \OCA\OpenRegister\Service\Object\RenderEnrichers(
 				translations: new \OCA\OpenRegister\Service\Object\RenderTranslations(
 					translationHandler: $this->createMock(\OCA\OpenRegister\Service\Object\TranslationHandler::class),
-					translationStatusService: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class),
+					translationStatus: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class),
 					translationMapper: $this->createMock(\OCA\OpenRegister\Db\TranslationMapper::class),
 					languageService: $this->createMock(\OCA\OpenRegister\Service\LanguageService::class)
 				),
@@ -165,14 +165,11 @@ class RenderObjectDeepTest extends TestCase {
 		string $slug = 'test-schema',
 		array $properties = [],
 	): Schema {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
+		$schema = new Schema();
 		$schema->setId($id);
 		$schema->setSlug($slug);
-		$schema->method('getConfiguration')->willReturn([]);
-		$schema->method('getProperties')->willReturn($properties);
-		$schema->method('hasPropertyAuthorization')->willReturn(false);
+		$schema->setConfiguration([]);
+		$schema->setProperties($properties);
 		return $schema;
 	}
 
@@ -180,9 +177,7 @@ class RenderObjectDeepTest extends TestCase {
 	 * Helper to create a mock Register using getMockBuilder for __call magic.
 	 */
 	private function createMockRegister(int $id = 1, string $slug = 'test-register'): Register {
-		$register = $this->getMockBuilder(Register::class)
-			->onlyMethods([])
-			->getMock();
+		$register = new Register();
 		$register->setId($id);
 		$register->setSlug($slug);
 		return $register;
@@ -510,7 +505,7 @@ class RenderObjectDeepTest extends TestCase {
 	 */
 	public function testPreloadQueriesWithARegisterAndNumericSchema(): void {
 		$this->stubInverseSchema('42');
-		$this->objectMapper->expects($this->once())->method('findByRelationBatchInSchema')->willReturn([]);
+		$this->objectMapper->expects($this->once())->method('findByRelationBatchIn')->willReturn([]);
 
 		$this->invokePrivateMethod('preloadInverseRelationships', [[$this->createObjectEntity(1, 'uuid-1')], ['children']]);
 	}
@@ -520,7 +515,7 @@ class RenderObjectDeepTest extends TestCase {
 	 */
 	public function testPreloadDoesNotQueryWithoutARegister(): void {
 		$this->stubInverseSchema('42');
-		$this->objectMapper->expects($this->never())->method('findByRelationBatchInSchema');
+		$this->objectMapper->expects($this->never())->method('findByRelationBatchIn');
 
 		$this->invokePrivateMethod('preloadInverseRelationships', [[$this->createObjectEntity(1, 'uuid-1', [], '0')], ['children']]);
 	}
@@ -530,7 +525,7 @@ class RenderObjectDeepTest extends TestCase {
 	 */
 	public function testPreloadDoesNotQueryWithoutANumericSchema(): void {
 		$this->stubInverseSchema('unknown-slug');
-		$this->objectMapper->expects($this->never())->method('findByRelationBatchInSchema');
+		$this->objectMapper->expects($this->never())->method('findByRelationBatchIn');
 
 		$this->invokePrivateMethod('preloadInverseRelationships', [[$this->createObjectEntity(1, 'uuid-1')], ['children']]);
 	}
@@ -540,7 +535,7 @@ class RenderObjectDeepTest extends TestCase {
 	 */
 	public function testPreloadDoesNotQueryWithoutEntityUuids(): void {
 		$this->stubInverseSchema('42');
-		$this->objectMapper->expects($this->never())->method('findByRelationBatchInSchema');
+		$this->objectMapper->expects($this->never())->method('findByRelationBatchIn');
 		$entity = new ObjectEntity();
 		$entity->setSchema('1');
 		$entity->setRegister('1');
@@ -700,7 +695,7 @@ class RenderObjectDeepTest extends TestCase {
 	 * Test renderEntities with empty entity list returns empty.
 	 */
 	public function testRenderEntitiesEmptyList(): void {
-		$result = $this->handler->renderEntities(entities: []);
+		$result = $this->handler->renderRows(entities: [], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: []));
 		$this->assertSame([], $result);
 	}
 
@@ -713,10 +708,7 @@ class RenderObjectDeepTest extends TestCase {
 		$this->propertyRbacHandler->method('filterReadableProperties')
 			->willReturnArgument(1);
 
-		$result = $this->handler->renderEntities(
-			entities: [$entity],
-			_extend: 'field1,field2'
-		);
+		$result = $this->handler->renderRows(entities: [$entity], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: 'field1,field2'));
 
 		$this->assertCount(1, $result);
 	}
@@ -730,11 +722,7 @@ class RenderObjectDeepTest extends TestCase {
 		$this->propertyRbacHandler->method('filterReadableProperties')
 			->willReturnArgument(1);
 
-		$result = $this->handler->renderEntities(
-			entities: [$entity],
-			_extend: [],
-			_fields: 'name,age'
-		);
+		$result = $this->handler->renderRows(entities: [$entity], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: ['_fields' => 'name,age'], extend: []));
 
 		$this->assertCount(1, $result);
 	}
@@ -748,10 +736,7 @@ class RenderObjectDeepTest extends TestCase {
 		$this->propertyRbacHandler->method('filterReadableProperties')
 			->willReturnArgument(1);
 
-		$result = $this->handler->renderEntities(
-			entities: [$entity],
-			_filter: 'status=active'
-		);
+		$result = $this->handler->renderRows(entities: [$entity], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: ['_filter' => 'status=active'], extend: []));
 
 		$this->assertCount(1, $result);
 	}
@@ -765,10 +750,7 @@ class RenderObjectDeepTest extends TestCase {
 		$this->propertyRbacHandler->method('filterReadableProperties')
 			->willReturnArgument(1);
 
-		$result = $this->handler->renderEntities(
-			entities: [$entity],
-			_unset: 'secret'
-		);
+		$result = $this->handler->renderRows(entities: [$entity], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: ['_unset' => 'secret'], extend: []));
 
 		$this->assertCount(1, $result);
 	}
@@ -782,10 +764,7 @@ class RenderObjectDeepTest extends TestCase {
 		$this->propertyRbacHandler->method('filterReadableProperties')
 			->willReturnArgument(1);
 
-		$result = $this->handler->renderEntities(
-			entities: [$entity],
-			_extend: null
-		);
+		$result = $this->handler->renderRows(entities: [$entity], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: null));
 
 		$this->assertCount(1, $result);
 	}
@@ -800,10 +779,7 @@ class RenderObjectDeepTest extends TestCase {
 		$this->propertyRbacHandler->method('filterReadableProperties')
 			->willReturnArgument(1);
 
-		$result = $this->handler->renderEntities(
-			entities: [$entity1, $entity2],
-			_extend: []
-		);
+		$result = $this->handler->renderRows(entities: [$entity1, $entity2], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: []));
 
 		$this->assertCount(2, $result);
 	}
@@ -862,6 +838,22 @@ class RenderObjectDeepTest extends TestCase {
 
 		$result = $this->invokePrivateMethod('getRegister', [999]);
 		$this->assertNull($result);
+	}
+
+	/**
+	 * A register lookup skips the organisation filter and remembers a miss (openregister#976).
+	 *
+	 * A register whose organisation is not the caller's, or no longer exists, missed
+	 * the filtered lookup on every rendered row and logged an error each time.
+	 */
+	public function testGetRegisterSkipsOrganisationFilterAndRemembersMiss(): void {
+		$this->registerMapper->expects($this->once())
+			->method('find')
+			->with(976, true, false)
+			->willThrowException(new Exception('Not found'));
+
+		$this->assertNull($this->invokePrivateMethod('getRegister', [976]));
+		$this->assertNull($this->invokePrivateMethod('getRegister', [976]));
 	}
 
 	// ── extractInverseConfig tests ──────────────────────────────────────

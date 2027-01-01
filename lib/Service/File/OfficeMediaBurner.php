@@ -15,13 +15,14 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+ * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\File;
 
+use OCA\OpenRegister\Kernel\Contracts\Files\ImageBurnerInterface;
 use ZipArchive;
 
 /**
@@ -34,7 +35,7 @@ use ZipArchive;
  * re-encoded in its own format under its own name, so the document's
  * references to it stay valid; every other part is copied unchanged.
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+ * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
  */
 class OfficeMediaBurner {
 
@@ -54,15 +55,17 @@ class OfficeMediaBurner {
 		'jpg' => 'image/jpeg',
 		'jpeg' => 'image/jpeg',
 		'webp' => 'image/webp',
+		'tif' => 'image/tiff',
+		'tiff' => 'image/tiff',
 	];
 
 	/**
 	 * Constructor.
 	 *
-	 * @param ImageBurner $burner The burner of one raster.
+	 * @param ImageBurnerInterface $burner The burner of one raster.
 	 */
 	public function __construct(
-		private readonly ImageBurner $burner,
+		private readonly ImageBurnerInterface $burner,
 	) {
 	}//end __construct()
 
@@ -73,29 +76,28 @@ class OfficeMediaBurner {
 	 *
 	 * @return bool True for DOCX and ODT.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
-	public static function handles(string $mimeType): bool {
+	public function handles(string $mimeType): bool {
 		return isset(self::MEDIA_FOLDERS[$mimeType]);
 	}//end handles()
 
 	/**
 	 * The media parts of an office file, in archive order.
 	 *
-	 * @param string $bytes    The office file.
-	 * @param string $mimeType Its type.
-	 * @param string $fileName Its name, for the refusal.
+	 * @param OfficeDocument $document The office file and its type.
+	 * @param string         $fileName Its name, for the refusal.
 	 *
 	 * @throws ImageRegionNotBurnableException When the file is not a readable archive.
 	 *
 	 * @return list<string> The part names; position n-1 is page n.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
-	public function mediaParts(string $bytes, string $mimeType, string $fileName): array {
-		$zip = $this->open(bytes: $bytes, fileName: $fileName);
+	public function mediaParts(OfficeDocument $document, string $fileName): array {
+		$zip = $this->open(bytes: $document->bytes, fileName: $fileName);
 		try {
-			return $this->partsOf(zip: $zip['archive'], folder: (self::MEDIA_FOLDERS[$mimeType] ?? ''));
+			return $this->partsOf(zip: $zip['archive'], folder: (self::MEDIA_FOLDERS[$document->mimeType] ?? ''));
 		} finally {
 			$zip['archive']->close();
 			unlink($zip['path']);
@@ -114,57 +116,114 @@ class OfficeMediaBurner {
 	 *
 	 * @return string The office file with the affected media replaced.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
 	public function burn(string $bytes, string $mimeType, array $regions, string $fileName): string {
+		$folder = $this->mediaFolderOf(mimeType: $mimeType, fileName: $fileName);
+		$zip = $this->open(bytes: $bytes, fileName: $fileName);
+		try {
+			$parts = $this->partsOf(zip: $zip['archive'], folder: $folder);
+			$byPart = $this->regionsByPart(regions: $regions, media: ['parts' => $parts, 'fileName' => $fileName]);
+			$this->burnParts(archive: $zip['archive'], burn: ['byPart' => $byPart, 'fileName' => $fileName]);
+
+			$zip['archive']->close();
+			return (string)file_get_contents($zip['path']);
+		} finally {
+			$this->removeTemporary(path: $zip['path']);
+		}
+	}//end burn()
+
+	/**
+	 * The media folder of an office type.
+	 *
+	 * @param string $mimeType The type.
+	 * @param string $fileName The file name, for the refusal.
+	 *
+	 * @throws ImageRegionNotBurnableException When the type has no media folder this burner knows.
+	 *
+	 * @return string The folder, with a trailing slash.
+	 */
+	private function mediaFolderOf(string $mimeType, string $fileName): string {
 		$folder = (self::MEDIA_FOLDERS[$mimeType] ?? null);
 		if ($folder === null) {
 			throw new ImageRegionNotBurnableException(fileName: $fileName, reason: sprintf('%s files have no media folder this burner knows.', $mimeType));
 		}
 
-		$zip = $this->open(bytes: $bytes, fileName: $fileName);
-		try {
-			$parts = $this->partsOf(zip: $zip['archive'], folder: $folder);
-			foreach ($this->regionsByPart(regions: $regions, parts: $parts, fileName: $fileName) as $part => $partRegions) {
-				$type = (self::EXTENSIONS[strtolower(pathinfo($part, PATHINFO_EXTENSION))] ?? null);
-				if ($type === null) {
-					throw new ImageRegionNotBurnableException(
-						fileName: $fileName,
-						reason: sprintf('the image %s is in a format that cannot be burned.', $part),
-						region: $partRegions[0]
-					);
-				}
+		return $folder;
+	}//end mediaFolderOf()
 
-				$burned = $this->burner->burn(
-					bytes: (string)$zip['archive']->getFromName($part),
-					mimeType: $type,
-					regions: $partRegions,
-					fileName: $fileName
-				);
-				$zip['archive']->addFromString($part, $burned);
-			}
+	/**
+	 * Delete a temporary file if it is still there.
+	 *
+	 * @param string $path The temporary file.
+	 *
+	 * @return void
+	 */
+	private function removeTemporary(string $path): void {
+		if (is_file($path) === true) {
+			unlink($path);
+		}
+	}//end removeTemporary()
 
-			$zip['archive']->close();
-			return (string)file_get_contents($zip['path']);
-		} finally {
-			if (is_file($zip['path']) === true) {
-				unlink($zip['path']);
-			}
-		}//end try
-	}//end burn()
+	/**
+	 * Burn each media part's regions into it and write the result back into the archive.
+	 *
+	 * @param ZipArchive                                                      $archive The open archive.
+	 * @param array{byPart: array<string, list<ImageRegion>>, fileName: string} $burn    The regions per media part, and the file name for the refusal.
+	 *
+	 * @throws ImageRegionNotBurnableException When a part is in a format that cannot be burned.
+	 *
+	 * @return void
+	 */
+	private function burnParts(ZipArchive $archive, array $burn): void {
+		$fileName = $burn['fileName'];
+		foreach ($burn['byPart'] as $part => $partRegions) {
+			$burned = $this->burner->burn(
+				bytes: (string)$archive->getFromName($part),
+				mimeType: $this->imageTypeOf(part: ['name' => $part, 'region' => $partRegions[0]], fileName: $fileName),
+				regions: $partRegions,
+				fileName: $fileName
+			);
+			$archive->addFromString($part, $burned);
+		}
+	}//end burnParts()
+
+	/**
+	 * The image type of a media part, from its extension.
+	 *
+	 * @param array{name: string, region: ImageRegion} $part     The media part name, and the first region on it for the refusal.
+	 * @param string                                   $fileName The file name, for the refusal.
+	 *
+	 * @throws ImageRegionNotBurnableException When the extension is not a burnable image type.
+	 *
+	 * @return string The MIME type.
+	 */
+	private function imageTypeOf(array $part, string $fileName): string {
+		$type = (self::EXTENSIONS[strtolower(pathinfo($part['name'], PATHINFO_EXTENSION))] ?? null);
+		if ($type === null) {
+			throw new ImageRegionNotBurnableException(
+				fileName: $fileName,
+				reason: sprintf('the image %s is in a format that cannot be burned.', $part['name']),
+				region: $part['region']
+			);
+		}
+
+		return $type;
+	}//end imageTypeOf()
 
 	/**
 	 * Group the regions by the media part they address, as standalone regions.
 	 *
-	 * @param list<ImageRegion> $regions  The regions.
-	 * @param list<string>      $parts    The media parts in archive order.
-	 * @param string            $fileName The file name, for the refusal.
+	 * @param list<ImageRegion>                           $regions The regions.
+	 * @param array{parts: list<string>, fileName: string} $media   The media parts in archive order, and the file name for the refusal.
 	 *
 	 * @throws ImageRegionNotBurnableException When a region addresses no image.
 	 *
 	 * @return array<string, list<ImageRegion>> The regions per part, each with page null.
 	 */
-	private function regionsByPart(array $regions, array $parts, string $fileName): array {
+	private function regionsByPart(array $regions, array $media): array {
+		['parts' => $parts, 'fileName' => $fileName] = $media;
+
 		$byPart = [];
 		foreach ($regions as $region) {
 			$part = ($parts[(($region->page ?? 0) - 1)] ?? null);
@@ -176,18 +235,29 @@ class OfficeMediaBurner {
 				);
 			}
 
-			$byPart[$part][] = new ImageRegion(
-				page: null,
-				box: $region->box,
-				entityType: $region->entityType,
-				confidence: $region->confidence,
-				source: $region->source,
-				relationId: $region->relationId
-			);
+			$byPart[$part][] = $this->standalone(region: $region);
 		}
 
 		return $byPart;
 	}//end regionsByPart()
+
+	/**
+	 * The region without its page, as the image burner takes it.
+	 *
+	 * @param ImageRegion $region The region.
+	 *
+	 * @return ImageRegion The same region with page null.
+	 */
+	private function standalone(ImageRegion $region): ImageRegion {
+		return new ImageRegion(
+			page: null,
+			box: $region->box,
+			entityType: $region->entityType,
+			confidence: $region->confidence,
+			source: $region->source,
+			relationId: $region->relationId
+		);
+	}//end standalone()
 
 	/**
 	 * The files directly or deeper under a folder of the archive, in archive order.

@@ -18,21 +18,23 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Service;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectInsert;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
 use OCA\OpenRegister\Service\Aggregation\NamedAggregationRef;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class AggregationRunnerIntegrationTest extends TestCase {
 
 	private AggregationRunner $runner;
@@ -90,7 +92,7 @@ class AggregationRunnerIntegrationTest extends TestCase {
 		// Authenticate as admin and resolve an active organisation so the
 		// runner's RBAC list-gate passes and the native path's
 		// `_organisation = ?` tenant predicate matches the seeded rows.
-		// The low-level insertObjectEntity() seed path does not stamp the
+		// The low-level insertObjectIn() seed path does not stamp the
 		// tenant column (the production SaveObject path does), so the
 		// fixture stamps it explicitly to mirror real inserts — without
 		// this, every native-path assertion fails on tenant isolation.
@@ -377,7 +379,9 @@ class AggregationRunnerIntegrationTest extends TestCase {
 			metric: 'sum',
 			field: 'priority',
 			filter: [],
-			groupBy: ['field' => 'taskStatus']
+			layout: new AggregationLayout(
+				groupBy: ['field' => 'taskStatus']
+			)
 		);
 
 		$result = $this->runner->runAdhocByRef(
@@ -547,13 +551,13 @@ class AggregationRunnerIntegrationTest extends TestCase {
 			$entity->setRegister((string)$register->getId());
 			$entity->setSchema((string)$schema->getId());
 			$entity->setObject(['taskStatus' => $row['status'], 'priority' => $row['priority']]);
-			$this->mapper->insertObjectEntity($entity, $register, $schema, false);
+			$this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 		}
 
 		// Stamp the active-organisation tenant column on the seeded rows so
 		// the native aggregation path's `_organisation = ?` predicate
 		// matches them. The production SaveObject path stamps this column;
-		// the low-level insertObjectEntity() seed path used here does not.
+		// the low-level insertObjectIn() seed path used here does not.
 		if ($this->activeOrgUuid !== null) {
 			$tableName = 'oc_' . $this->mapper->getTableNameForRegisterSchema($register, $schema);
 			$db = \OC::$server->get(\OCP\IDBConnection::class);

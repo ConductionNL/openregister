@@ -278,17 +278,12 @@ class MetricsService implements MetricsRetentionInterface {
 	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public function getEmbeddingStats(int $days = 30): array {
-		// Calculate start timestamp (N days ago).
-		$startTime = time() - ($days * 86400);
-
-		$row = $this->embeddingCountsRow(startTime: $startTime);
+		// Count from N days ago.
+		$row = $this->embeddingCountsRow(startTime: time() - ($days * 86400));
 
 		// Extract and cast values from database result.
 		$total = (int)($row['total'] ?? 0);
 		$successful = (int)($row['successful'] ?? 0);
-
-		// Calculate failed operations (total - successful).
-		$failed = $total - $successful;
 
 		// Calculate success rate percentage.
 		$successRate = $this->calculateSuccessRate(total: $total, successful: $successful);
@@ -297,13 +292,13 @@ class MetricsService implements MetricsRetentionInterface {
 		// Pricing: text-embedding-3-large = $0.00013 per 1K tokens.
 		// Average: 500 tokens per embedding = 0.5K tokens.
 		// Cost per embedding: $0.00013 * 0.5 = $0.000065.
-		$estimatedCost = $successful * 0.000065;
+		$estimatedCost = (float)$successful * 0.000065;
 
 		// Return comprehensive statistics array.
 		return [
 			'total' => $total,
 			'successful' => $successful,
-			'failed' => $failed,
+			'failed' => $total - $successful,
 			'success_rate' => round($successRate, 2),
 			'estimated_cost_usd' => round($estimatedCost, 4),
 			'period_days' => $days,
@@ -567,6 +562,7 @@ class MetricsService implements MetricsRetentionInterface {
 	 * @spec openspec/specs/production-observability/spec.md#metrics-storage-strategy (retention pruning:
 	 *       deletes metric rows older than the retention window to bound table growth)
 	 */
+	#[\Override]
 	public function cleanOldMetrics(int $retentionDays = 90): int {
 		// Get query builder instance.
 		$qb = $this->db->getQueryBuilder();
@@ -641,7 +637,7 @@ class MetricsService implements MetricsRetentionInterface {
 
 		// Calculate percentage: (successful / total) * 100.
 		// Round to 2 decimal places for readability.
-		return round(($successful / $total) * 100, 2);
+		return round(((float) $successful / (float) $total) * 100.0, 2);
 	}//end calculateSuccessRate()
 
 	/**

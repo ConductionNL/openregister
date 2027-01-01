@@ -25,32 +25,61 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\SchemaMapper\NotificationAnnotationCheck;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationDeclarationException;
 use OCA\OpenRegister\Tests\Unit\Support\ProcessDeclarationChecksDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Db\SchemaMapper\NotificationAnnotationCheck
- * @covers \OCA\OpenRegister\Db\SchemaMapper
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\NotificationDeclarationException
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\LinkableUrl
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\DeclaredTrigger
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\ForcedChannelPolicy
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationAnnotationValidator
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationAnnotationValidators
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationContentValidator
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientValidator
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationRuleContext
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationSchemaFacts
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerValidator
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\RecipientEntry
- * @uses \OCA\OpenRegister\Db\SchemaMapper\AdvisoryAnnotationChecks
- * @uses \OCA\OpenRegister\Db\SchemaMapper\RecordAnnotationRefusals
- */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\NotificationAnnotationCheck::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationDeclarationException::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\LinkableUrl::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\DeclaredTrigger::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ForcedChannelPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationAnnotationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationContentValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationRuleContext::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationSchemaFacts::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RecipientEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AdvisoryAnnotationChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\RecordAnnotationRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationReminderValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AdvisoryAnnotationRule::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\ArchivalDeclarationRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\IdentityDeclarationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\ArchivalDeclarationChecksListener::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\HandoffDeclarationChecksListener::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\ReferenceCardDeclarationCheckListener::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\SchemaDeclarationChecksListener::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\PartyAnnotationRule::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\SchemaActionStepDeclarationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\SchemaAnnotatedDeclarationChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\SchemaStructuralDeclarationChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\TeamResourcesDeclarationCheckListener::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\UniqueHintDeclarationCheckListener::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Listener\McpDeclarationChecksListener::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Listener\NotificationDeclarationCheckListener::class)]
+#[UsesClass(\OCA\OpenRegister\Reference\TeamResourceDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Listener\AggregationDeclarationCheckListener::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Listener\SearchDeclarationChecksListener::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ReferenceCardDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Retention\ExpiryDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchResultDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class NotificationActionHrefRefusalTest extends TestCase {
 
 	private static function schemaWith(array $target): Schema {

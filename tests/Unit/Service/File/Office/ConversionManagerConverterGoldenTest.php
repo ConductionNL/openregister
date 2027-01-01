@@ -36,17 +36,17 @@ use OCP\Files\Conversion\IConversionManager;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\NotFoundException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Throwable;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\Office\ConversionManagerConverter
- * @uses \OCA\OpenRegister\Exception\OfficeServerRequiredException
- * @uses \OCA\OpenRegister\Files\Service\File\Office\ConversionJob
- * @uses   \OCA\OpenRegister\Files\Service\File\Office\ConversionJob
- * @uses   \OCA\OpenRegister\Exception\OfficeServerRequiredException
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Office\ConversionManagerConverter::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\OfficeServerRequiredException::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Office\ConversionJob::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ConversionManagerConverterGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/conversion-manager-converter-golden.json';
@@ -118,9 +118,7 @@ class ConversionManagerConverterGoldenTest extends TestCase {
 		];
 	}//end scenarios()
 
-	/**
-	 * @dataProvider cases
-	 */
+	#[DataProvider('cases')]
 	public function testConverterMatchesGolden(string $name): void {
 		$recorded = $this->record(scenario: self::scenarios()[$name]);
 

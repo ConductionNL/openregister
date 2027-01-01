@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
+ * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
  */
 
 declare(strict_types=1);
@@ -26,20 +26,36 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\OrganisationMapper;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCA\OpenRegister\Db\Webhook;
+use OCA\OpenRegister\Db\TenantedTable;
 use OCA\OpenRegister\Db\WebhookMapper;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
 use OCP\IAppConfig;
+use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\WebhookMapper
- * @covers \OCA\OpenRegister\Db\Webhook
- * @covers \OCA\OpenRegister\Migration\Version1Date20261113120200
- */
+#[CoversClass(\OCA\OpenRegister\Db\WebhookMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Webhook::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\QueryPage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\MapperTenancy::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\ViewMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MappingMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\EntityRbacTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TenantedTable::class)]
 class WebhookMapperOwnedByTest extends TestCase {
 
 	private MigratedSqliteDatabase $database;
@@ -57,8 +73,7 @@ class WebhookMapperOwnedByTest extends TestCase {
 		);
 
 		$this->mapper = new WebhookMapper(
-			$this->database->idbConnection(),
-			new TenancyServices($this->createMock(OrganisationMapper::class), $this->createMock(IUserSession::class), $this->createMock(IGroupManager::class)),
+			new TenantedTable($this->database->idbConnection(), new MapperTenancy($this->createMock(IDBConnection::class), $this->createMock(OrganisationMapper::class), $this->createMock(IUserSession::class), $this->createMock(IGroupManager::class))),
 			$appConfig
 		);
 
@@ -92,5 +107,30 @@ class WebhookMapperOwnedByTest extends TestCase {
 		$fresh->hydrate(['name' => 'x', 'url' => 'https://receiver.example/x', 'owner' => 'eve']);
 		$this->assertNull($fresh->getOwner());
 		$this->assertNull($fresh->jsonSerialize()['owner']);
+	}
+
+	public function testDisablingAnOwnersWebhooksKeepsThemAndLeavesOthersAlone(): void {
+		$this->assertSame(2, $this->mapper->disableOwnedBy('sanne'));
+
+		$enabled = [];
+		foreach ($this->mapper->findAll(\OCA\OpenRegister\Kernel\Contracts\ListQuery::unbounded()) as $hook) {
+			$enabled[$hook->getName()] = $hook->getEnabled();
+		}
+
+		ksort($enabled);
+		$this->assertSame(['admin-hook' => true, 'mark-1' => true, 'sanne-1' => false, 'sanne-2' => false], $enabled);
+		$this->assertSame(0, $this->mapper->disableOwnedBy('sanne'), 'already disabled ones are not counted again');
+		$this->assertSame(0, $this->mapper->disableOwnedBy(''));
+	}
+
+	public function testAnOwnedWebhookIsCreatedWithTheGivenOwnerNotTheBodys(): void {
+		$created = $this->mapper->createOwnedFromArray(
+			['name' => 'mine', 'url' => 'https://receiver.example/mine', 'events' => ['OCA\OpenRegister\Event\ObjectCreatedEvent'], 'owner' => 'eve'],
+			'mark'
+		);
+
+		$this->assertSame('mark', $created->getOwner());
+		$this->assertSame(['mark-1', 'mine'], array_map(static fn (Webhook $hook): string => $hook->getName(), $this->mapper->findOwnedBy('mark')));
+		$this->assertSame([], $this->mapper->findOwnedBy('eve'));
 	}
 }

@@ -85,8 +85,10 @@ final class PresentationRead {
 			$this->zip->close();
 		}
 
-		if (is_resource($this->tempFile) === true) {
-			fclose($this->tempFile);
+		$handle = $this->tempFile;
+		$this->tempFile = null;
+		if (is_resource($handle) === true) {
+			fclose($handle);
 		}
 	}//end close()
 }//end class

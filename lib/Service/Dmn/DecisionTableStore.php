@@ -25,7 +25,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Dmn;
 
+use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Throwable;
 use UnexpectedValueException;
 
@@ -40,7 +43,7 @@ use UnexpectedValueException;
  * (working calendars, escalation ladders): a flow runs as a system actor, and
  * who may author a table is the register's RBAC, enforced when it is written.
  *
- * @spec openspec/changes/stored-decision-tables/specs/flow-decision-tables/spec.md
+ * @spec openspec/specs/flow-decision-tables/spec.md
  */
 class DecisionTableStore {
 
@@ -84,7 +87,7 @@ class DecisionTableStore {
 	 *
 	 * @throws UnexpectedValueException When no table carries the reference, more than one does, or the stored table cannot be executed.
 	 *
-	 * @spec openspec/changes/stored-decision-tables/specs/flow-decision-tables/spec.md
+	 * @spec openspec/specs/flow-decision-tables/spec.md
 	 */
 	public function find(string $reference): array {
 		$reference = trim($reference);
@@ -96,6 +99,21 @@ class DecisionTableStore {
 			return $this->resolved[$reference];
 		}
 
+		$this->resolved[$reference] = $this->runnableTable(reference: $reference);
+
+		return $this->resolved[$reference];
+	}//end find()
+
+	/**
+	 * The stored table a trimmed, non-empty reference names, once it is known to run.
+	 *
+	 * @param string $reference The table's key or uuid.
+	 *
+	 * @return array<string, mixed> The table.
+	 *
+	 * @throws UnexpectedValueException When no table carries the reference, more than one does, or the stored table cannot be executed.
+	 */
+	private function runnableTable(string $reference): array {
 		$table = $this->lookup(reference: $reference);
 		if ($table === null) {
 			throw new UnexpectedValueException(sprintf('No decision table has the key or id "%s".', $reference));
@@ -108,10 +126,8 @@ class DecisionTableStore {
 			);
 		}
 
-		$this->resolved[$reference] = $table;
-
 		return $table;
-	}//end find()
+	}//end runnableTable()
 
 	/**
 	 * Evaluate the table a reference names against a set of inputs.
@@ -127,7 +143,7 @@ class DecisionTableStore {
 	 * @throws UnexpectedValueException   When the reference names no executable table.
 	 * @throws DecisionEvaluationException When the evaluation fails, including when no rule matches.
 	 *
-	 * @spec openspec/changes/stored-decision-tables/specs/flow-decision-tables/spec.md
+	 * @spec openspec/specs/flow-decision-tables/spec.md
 	 */
 	public function evaluate(string $reference, array $inputs): array {
 		$table  = $this->find(reference: $reference);
@@ -142,30 +158,81 @@ class DecisionTableStore {
 	}//end evaluate()
 
 	/**
+	 * The table a reference names, as the caller may read it.
+	 *
+	 * Unlike find(), this read applies the register's RBAC and multitenancy:
+	 * it serves a download for a person, not a flow running as the system.
+	 * A table the caller may not read answers null, the same as one that does
+	 * not exist, so the answer does not reveal that it does. The table is not
+	 * validated: an export copies what is stored, runnable or not.
+	 *
+	 * @param string $reference The table's key or uuid.
+	 *
+	 * @return array<string, mixed>|null The table, or null when the caller can read none with that reference.
+	 *
+	 * @throws UnexpectedValueException When the register cannot be read, or more than one readable table carries the key.
+	 *
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md
+	 */
+	public function findReadable(string $reference): ?array {
+		$reference = trim($reference);
+		if ($reference === '') {
+			return null;
+		}
+
+		return $this->lookup(reference: $reference, asCaller: true);
+	}//end findReadable()
+
+	/**
+	 * Store a new table in the register, as the caller.
+	 *
+	 * The write applies the register's RBAC and multitenancy: who may author a
+	 * table is the register's call, as for a save through the object API.
+	 *
+	 * @param array<string, mixed> $table The table, already validated.
+	 *
+	 * @return string The new table's uuid.
+	 *
+	 * @throws \Exception When the register refuses the write (rights, validation).
+	 *
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+	 */
+	public function createAsCaller(array $table): string {
+		// The target goes in the save options: saveObject() does not read it from `@self`,
+		// so the old createObject() call reached the cascade with no schema and failed 500.
+		$saved = $this->objects->saveObject(
+			object: $table,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA)),
+			_rbac: true,
+			_multitenancy: true
+		);
+
+		return (string)$saved->getUuid();
+	}//end createAsCaller()
+
+	/**
 	 * Find the stored row by key first, then by uuid.
 	 *
 	 * @param string $reference The table's key or uuid.
+	 * @param bool   $asCaller  Read with the caller's RBAC and multitenancy instead of as the system.
 	 *
 	 * @return array<string, mixed>|null The table, or null when none carries the reference.
 	 *
 	 * @throws UnexpectedValueException When the register cannot be read, or more than one table carries the key.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) One switch between the system read and the caller's read.
 	 */
-	private function lookup(string $reference): ?array {
+	private function lookup(string $reference, bool $asCaller=false): array|null {
 		$byKey  = [];
 		$byUuid = null;
-		foreach ($this->tableRows() as $entity) {
-			$data = $entity->getObject();
-			if (is_array($data) === false) {
-				continue;
-			}
-
+		foreach ($this->tableObjects(asCaller: $asCaller) as [$uuid, $data]) {
 			if (trim((string)($data['key'] ?? '')) === $reference) {
-				$byKey[(string)$entity->getUuid()] = $data;
+				$byKey[$uuid] = $data;
 				continue;
 			}
 
-			if ($byUuid === null && (string)$entity->getUuid() === $reference) {
-				$byUuid = $data;
+			if ($uuid === $reference) {
+				$byUuid ??= $data;
 			}
 		}
 
@@ -173,33 +240,70 @@ class DecisionTableStore {
 	}//end lookup()
 
 	/**
+	 * The uuid and stored table of every row whose object is an array, in row order.
+	 *
+	 * @param bool $asCaller Read with the caller's RBAC and multitenancy instead of as the system.
+	 *
+	 * @return list<array{0: string, 1: array<string, mixed>}> The uuid and table per row.
+	 *
+	 * @throws UnexpectedValueException When the register cannot be read.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) One switch between the system read and the caller's read.
+	 */
+	private function tableObjects(bool $asCaller): array {
+		$objects = [];
+		foreach ($this->tableRows(asCaller: $asCaller) as $entity) {
+			$data = $entity->getObject();
+			if (is_array($data) === true) {
+				$objects[] = [(string)$entity->getUuid(), $data];
+			}
+		}
+
+		return $objects;
+	}//end tableObjects()
+
+	/**
 	 * Every row of the decision-table register.
+	 *
+	 * @param bool $asCaller Apply the caller's RBAC and multitenancy; the system read skips both.
 	 *
 	 * @return array<int|string, mixed> The rows.
 	 *
 	 * @throws UnexpectedValueException When the register cannot be read.
 	 *
-	 * @spec openspec/changes/stored-decision-tables/specs/flow-decision-tables/spec.md
+	 * @spec openspec/specs/flow-decision-tables/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) One switch between the system read and the caller's read.
 	 */
-	private function tableRows(): array {
+	private function tableRows(bool $asCaller=false): array {
 		try {
 			$rows = $this->objects->searchObjectsBySlug(
-				registerSlug: self::REGISTER,
-				schemaSlug: self::SCHEMA,
+				target: new RegisterSchemaSlugs(register: self::REGISTER, schema: self::SCHEMA),
 				filters: [],
-				_rbac: false,
-				_multitenancy: false
+				_rbac: $asCaller,
+				_multitenancy: $asCaller
 			);
 		} catch (Throwable $failure) {
-			throw new UnexpectedValueException(
-				sprintf('The decision-table register could not be read: %s', $failure->getMessage()),
-				0,
-				$failure
-			);
+			throw self::unreadable(failure: $failure);
 		}
 
 		return (array)$rows;
 	}//end tableRows()
+
+	/**
+	 * The error for a decision-table register that could not be read.
+	 *
+	 * @param Throwable $failure Why the read failed.
+	 *
+	 * @return UnexpectedValueException The error, chained to the failure.
+	 */
+	private static function unreadable(Throwable $failure): UnexpectedValueException {
+		return new UnexpectedValueException(
+			sprintf('The decision-table register could not be read: %s', $failure->getMessage()),
+			0,
+			$failure
+		);
+	}//end unreadable()
 
 	/**
 	 * The one table a key names, else null.
@@ -215,7 +319,7 @@ class DecisionTableStore {
 	 *
 	 * @throws UnexpectedValueException When more than one table carries the key.
 	 *
-	 * @spec openspec/changes/stored-decision-tables/specs/flow-decision-tables/spec.md
+	 * @spec openspec/specs/flow-decision-tables/spec.md
 	 */
 	private function onlyKeyedTable(string $reference, array $byKey): ?array {
 		if (count($byKey) > 1) {

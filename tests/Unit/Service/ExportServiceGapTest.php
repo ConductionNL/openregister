@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\PropertyAccessRequest;
 use OCA\OpenRegister\Service\SchemaProperty;
@@ -11,6 +11,8 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\ExportService;
+use OCA\OpenRegister\Service\Export\ExportServiceAccess;
+use OCA\OpenRegister\Service\Export\ExportServiceReaders;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
@@ -47,36 +49,36 @@ class ExportServiceGapTest extends TestCase {
 		$this->propertyRbacHandler = $this->createMock(PropertyRbacHandler::class);
 
 		$this->exportService = new ExportService(
-			$this->registerMapper,
-			$this->userManager,
-			$this->groupManager,
-			$this->objectService,
-			$this->cacheHandler,
-			$this->propertyRbacHandler);
+			new ExportServiceReaders(
+				$this->registerMapper,
+				$this->objectService,
+				$this->cacheHandler
+			),
+			new ExportServiceAccess(
+				$this->groupManager,
+				$this->propertyRbacHandler,
+				(new \ReflectionClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class))->newInstanceWithoutConstructor()
+			)
+		);
 	}
 
 	/**
 	 * Create a Schema entity mock.
 	 * getProperties() is a real method (onlyMethods), getSlug() is magic (addMethods).
 	 */
-	private function createSchemaEntity(string $slug, array $properties): Schema&MockObject {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getProperties'])
-			->addMethods(['getSlug'])
-			->getMock();
-		$schema->method('getSlug')->willReturn($slug);
-		$schema->method('getProperties')->willReturn($properties);
+	private function createSchemaEntity(string $slug, array $properties): Schema {
+		$schema = new Schema();
+		$schema->setSlug($slug);
+		$schema->setProperties($properties);
 		return $schema;
 	}
 
 	/**
 	 * Create a Register entity mock. getId() is a magic method.
 	 */
-	private function createRegisterEntity(int $id): Register&MockObject {
-		$register = $this->getMockBuilder(Register::class)
-			->addMethods(['getId'])
-			->getMock();
-		$register->method('getId')->willReturn($id);
+	private function createRegisterEntity(int $id): Register {
+		$register = new Register();
+		$register->setId($id);
 		return $register;
 	}
 
@@ -186,6 +188,33 @@ class ExportServiceGapTest extends TestCase {
 		$this->assertEquals('id', $sheet->getCell('A1')->getValue());
 		$this->assertEquals('name', $sheet->getCell('B1')->getValue());
 		$this->assertNull($sheet->getCell('C1')->getValue());
+	}
+
+	/**
+	 * A withheld relation property loses its column and its `_` name companion; a readable one keeps both.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#scenario-property-level-rbac-on-report-columns
+	 */
+	public function testAWithheldRelationPropertyLosesItsCompanionColumnToo(): void {
+		$schema = $this->createSchemaEntity('test', [
+			'name' => ['type' => 'string'],
+			'bsn' => ['type' => 'string', 'format' => 'uuid'],
+			'owner' => ['type' => 'string', 'format' => 'uuid'],
+		]);
+
+		$this->propertyRbacHandler->method('canReadProperty')
+			->willReturnCallback(function (SchemaProperty $read, PropertyAccessRequest $request) {
+				return $read->name !== 'bsn';
+			});
+		$this->objectService->method('searchObjects')->willReturn([]);
+
+		$sheet = $this->exportService->exportToExcel(request: new ObjectExportRequest(schema: $schema))->getActiveSheet();
+		$headers = [];
+		foreach (['A', 'B', 'C', 'D', 'E', 'F'] as $column) {
+			$headers[] = $sheet->getCell($column . '1')->getValue();
+		}
+
+		$this->assertSame(['id', 'name', 'owner', '_owner', null, null], $headers);
 	}
 
 	/**
@@ -340,6 +369,34 @@ class ExportServiceGapTest extends TestCase {
 		$this->assertEquals(2, $spreadsheet->getSheetCount());
 		$this->assertEquals('schema-one', $spreadsheet->getSheet(0)->getTitle());
 		$this->assertEquals('schema-two', $spreadsheet->getSheet(1)->getTitle());
+	}
+
+	/**
+	 * A register whose schema slugs exceed a workbook's 31-character title limit
+	 * and share their first 31 characters still exports, one sheet per schema.
+	 * Before, the first slug over the limit aborted the export with a server error.
+	 *
+	 * @return void
+	 */
+	public function testExportToExcelNamesSheetsWithinTheWorkbookLimits(): void {
+		$register = $this->createRegisterEntity(1);
+
+		$schema1 = $this->createSchemaEntity('e2e-export-profile-schema-k3j9x2a1', []);
+		$schema2 = $this->createSchemaEntity('e2e-export-profile-schema-k3j9x2a1-two', []);
+		$schema3 = $this->createSchemaEntity('zaak:type/[2026]', []);
+
+		$this->registerMapper->method('getSchemasByRegisterId')
+			->with(1)
+			->willReturn([$schema1, $schema2, $schema3]);
+
+		$this->objectService->method('searchObjects')->willReturn([]);
+
+		$spreadsheet = $this->exportService->exportToExcel(request: new ObjectExportRequest(register: $register));
+
+		$this->assertSame(3, $spreadsheet->getSheetCount());
+		$this->assertSame('e2e-export-profile-schema-k3j9x', $spreadsheet->getSheet(0)->getTitle());
+		$this->assertSame('e2e-export-profile-schema-k (2)', $spreadsheet->getSheet(1)->getTitle());
+		$this->assertSame('zaak-type--2026-', $spreadsheet->getSheet(2)->getTitle());
 	}
 
 	/**

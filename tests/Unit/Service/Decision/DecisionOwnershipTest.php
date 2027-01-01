@@ -19,6 +19,8 @@ use OCA\OpenRegister\Service\Decision\DecisionVisibilityPlatform;
 use OCA\OpenRegister\Service\Decision\ReviewPolicy;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -26,17 +28,16 @@ use RuntimeException;
 /**
  * The ownership rule on a decision object (REQ-ROD-001, REQ-DEC-002).
  *
- * @uses \OCA\OpenRegister\Event\AbstractDecisionRequestEvent
- * @covers \OCA\OpenRegister\Service\Decision\DecisionOwnership
- * @covers \OCA\OpenRegister\Event\DecisionChangeRequestedEvent
- * @uses   \OCA\OpenRegister\Service\Decision\ReviewPolicy
- * @uses   \OCA\OpenRegister\Db\Decision
- *
- * @spec openspec/changes/reviewer-owns-their-decisions/specs/entity-relation-grondslagen/spec.md#requirement-a-reviewers-decision-is-changed-only-by-that-reviewer-or-a-supervisor-req-rod-001
- * @uses \OCA\OpenRegister\Service\Decision\DecisionOwnedException
- * @uses \OCA\OpenRegister\Service\Decision\DecisionQuestion
- * @uses \OCA\OpenRegister\Service\Decision\DecisionVisibilityPlatform
+ * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-a-reviewers-decision-is-changed-only-by-that-reviewer-or-a-supervisor-req-rod-001
  */
+#[UsesClass(\OCA\OpenRegister\Event\AbstractDecisionRequestEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Decision\DecisionOwnership::class)]
+#[CoversClass(\OCA\OpenRegister\Event\DecisionChangeRequestedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\ReviewPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Decision::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\DecisionOwnedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\DecisionQuestion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\DecisionVisibilityPlatform::class)]
 class DecisionOwnershipTest extends TestCase {
 
 	/**
@@ -128,7 +129,7 @@ class DecisionOwnershipTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/entity-relation-grondslagen/spec.md#requirement-a-schema-can-hide-one-reviewers-decisions-from-another-req-rod-002
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-a-schema-can-hide-one-reviewers-decisions-from-another-req-rod-002
 	 */
 	public function testUnderHideOthersTheRefusalNamesNoDecider(): void {
 		$policy  = ReviewPolicy::fromDeclaration(declaration: ['ownership' => 'decider', 'supervisors' => ['woo-coordinator'], 'hideOthers' => true]);

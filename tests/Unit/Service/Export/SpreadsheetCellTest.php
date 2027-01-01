@@ -29,6 +29,8 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportContent;
 use OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter;
 use OCA\OpenRegister\Service\Export\SpreadsheetCell;
 use OCA\OpenRegister\Service\Import\ImportErrorsCsv;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -36,13 +38,14 @@ use PhpOffice\PhpSpreadsheet\Writer\Csv;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Export\SpreadsheetCell
- * @uses \OCA\OpenRegister\Search\Service\Reporting\ReportContent
- * @uses \OCA\OpenRegister\Search\Service\Reporting\SheetHeading
- * @uses \OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter
- * @uses \OCA\OpenRegister\Service\Import\ImportErrorsCsv
- */
+#[CoversClass(\OCA\OpenRegister\Service\Export\SpreadsheetCell::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportContent::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\SheetHeading::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\SpreadsheetBytes::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\ImportErrorsCsv::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CsvCell::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class SpreadsheetCellTest extends TestCase {
 
 	/**

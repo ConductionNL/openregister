@@ -19,12 +19,12 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-object-attribution
+ * @spec openspec/changes/archive/2026-11-30-flow-object-attribution
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Service\AuditHashService;
@@ -169,6 +169,14 @@ class AuditHashFlowAttributionTest extends TestCase {
 		$this->assertSame(4, $canonical['flowStep']);
 	}
 
+	/**
+	 * A sealed chain of run-attributed rows verifies from the audit rows alone,
+	 * so pruning the run records they name cannot break it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-object-attribution/spec.md#scenario-pruning-a-run-leaves-its-attribution-intact
+	 */
 	public function testAFreshV2ChainVerifiesEndToEnd(): void {
 		$this->rows = $this->sealedChain();
 

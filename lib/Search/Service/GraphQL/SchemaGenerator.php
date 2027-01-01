@@ -26,16 +26,16 @@
 namespace OCA\OpenRegister\Search\Service\GraphQL;
 
 use GraphQL\Type\Definition\ObjectType;
-use GraphQL\Type\Definition\Type;
 use GraphQL\Type\Schema;
 use GraphQL\Type\SchemaConfig;
 use OCA\OpenRegister\Db\Schema as RegisterSchema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\ObjectTypes;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\SchemaCaller;
+use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\RegisterQualifiedNames;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\SchemaEntryFields;
-use OCA\OpenRegister\Service\GraphQL\GraphQLResolver;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\GraphQLObjectResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 use OCP\IUserSession;
 
 /**
@@ -60,9 +60,9 @@ class SchemaGenerator {
 	/**
 	 * Resolver instance for wiring real resolvers.
 	 *
-	 * @var GraphQLResolver|null
+	 * @var GraphQLObjectResolverInterface|null
 	 */
-	private ?GraphQLResolver $resolver = null;
+	private ?GraphQLObjectResolverInterface $resolver = null;
 
 	/**
 	 * Constructor.
@@ -70,24 +70,26 @@ class SchemaGenerator {
 	 * @param SchemaMapperInterface $schemaMapper Schema mapper
 	 * @param IUserSession $userSession The session that says who is asking
 	 * @param PropertyRbacHandlerInterface $propertyRbac Decides which properties that caller may read
+	 * @param RegisterQualifiedNames|null $qualifiedNames Names a schema whose slug another schema shares by its register
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemaMapper,
 		private readonly IUserSession $userSession,
 		private readonly PropertyRbacHandlerInterface $propertyRbac,
+		private readonly ?RegisterQualifiedNames $qualifiedNames=null,
 	) {
 	}//end __construct()
 
 	/**
 	 * Set the resolver for wiring real resolvers into the schema.
 	 *
-	 * @param GraphQLResolver $resolver The resolver
+	 * @param GraphQLObjectResolverInterface $resolver The resolver
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/graphql-api/spec.md#requirement-cross-register-schema-stitching-must-provide-a-unified-graph
 	 */
-	public function setResolver(GraphQLResolver $resolver): void {
+	public function setResolver(GraphQLObjectResolverInterface $resolver): void {
 		$this->resolver = $resolver;
 
 	}//end setResolver()
@@ -104,12 +106,24 @@ class SchemaGenerator {
 		$this->objectTypes = new ObjectTypes(schemas: $schemas, caller: $this->caller());
 
 		$entryFields = new SchemaEntryFields(typeMapper: $this->objectTypes->typeMapper(), resolver: $this->resolver);
-		foreach ($schemas as $schema) {
-			$entryFields->add(entry: $this->objectTypes->entryFor(schema: $schema));
+		$entries = array_map(fn (RegisterSchema $schema) => $this->objectTypes->entryFor(schema: $schema), array_values($schemas));
+		foreach (($this->qualifiedNames ?? new RegisterQualifiedNames())->entries(entries: $entries) as $entry) {
+			$entryFields->add(entry: $entry);
 		}
 
+		return $this->schemaOf(entryFields: $entryFields);
+	}//end generate()
+
+	/**
+	 * The GraphQL schema of the collected entry fields, with the register lookup added to the queries.
+	 *
+	 * @param SchemaEntryFields $entryFields The query and mutation fields of every schema entry.
+	 *
+	 * @return Schema The schema.
+	 */
+	private function schemaOf(SchemaEntryFields $entryFields): Schema {
 		$queryFields = $entryFields->queryFields();
-		$queryFields['register'] = $this->registerField();
+		$queryFields['register'] = $this->objectTypes->registerField();
 
 		// Types are auto-discovered from query/mutation fields. Do not pass explicit
 		// setTypes(): it can cause duplicate type errors when allOf composition
@@ -119,7 +133,7 @@ class SchemaGenerator {
 				->setQuery(new ObjectType(['name' => 'Query', 'fields' => $queryFields]))
 				->setMutation(new ObjectType(['name' => 'Mutation', 'fields' => $entryFields->mutationFields()]))
 		);
-	}//end generate()
+	}//end schemaOf()
 
 	/**
 	 * Get or create an object type for a register schema.
@@ -141,7 +155,7 @@ class SchemaGenerator {
 	 *
 	 * @return SchemaCaller The caller
 	 *
-	 * @spec openspec/changes/schema-shape-exposure/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function caller(): SchemaCaller {
 		return new SchemaCaller(session: $this->userSession, propertyRbac: $this->propertyRbac);
@@ -150,9 +164,11 @@ class SchemaGenerator {
 	/**
 	 * Load all schemas of the graph.
 	 *
-	 * Bypasses RBAC and multi-tenancy for type generation: the GraphQL schema is
-	 * system-scoped (per-request, APCu-cached), and per-user authorisation happens at
-	 * resolve time on each query. Filtering schemas by the caller's organisation here
+	 * Bypasses RBAC and multi-tenancy for type generation. The GraphQL schema is
+	 * generated fresh on every request and depends on the caller (governed properties
+	 * are described only to callers who may read them), so it must never be cached
+	 * across users; row-level authorisation happens at resolve time on each query.
+	 * Filtering schemas by the caller's organisation here
 	 * produces a different GraphQL schema per org, which silently hides every cross-org
 	 * schema from the type system even though those schemas are readable via REST under
 	 * the same session. Same rationale as PermissionHandlerInterface::resolveSchemaSlug (#1454).
@@ -164,20 +180,4 @@ class SchemaGenerator {
 	private function loadSchemas(): array {
 		return $this->schemaMapper->findAll(_rbac: false, _multitenancy: false);
 	}//end loadSchemas()
-
-	/**
-	 * The register-scoped query field.
-	 *
-	 * @return array<string, mixed> The field
-	 *
-	 * @spec openspec/specs/graphql-api/spec.md#requirement-cross-register-schema-stitching-must-provide-a-unified-graph
-	 */
-	private function registerField(): array {
-		return [
-			'type' => $this->objectTypes->jsonScalar(),
-			'args' => ['id' => Type::nonNull(Type::id())],
-			'resolve' => fn () => null,
-			'description' => 'Query within a specific register scope',
-		];
-	}//end registerField()
 }//end class

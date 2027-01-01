@@ -33,6 +33,10 @@ use OCP\IDBConnection;
 class AnalyticsLinkMapper extends QBMapper implements AnalyticsLinkMapperInterface {
 
 	use ObjectKeyLinkTrait;
+	// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- Psalm only reads @use from a /** */ block.
+	/**
+	 * @use FindLinksByObjectUuidTrait<AnalyticsLink>
+	 */
 	use FindLinksByObjectUuidTrait;
 	use DeleteLinksByObjectUuidTrait;
 	/**
@@ -52,6 +56,7 @@ class AnalyticsLinkMapper extends QBMapper implements AnalyticsLinkMapperInterfa
 	 *
 	 * @return AnalyticsLink|null The link or null if not found.
 	 */
+	#[\Override]
 	public function findByObjectAndReport(string $objectUuid, int $reportId): ?AnalyticsLink {
 		$link = $this->findObjectLink(objectUuid: $objectUuid, key: new LinkColumn(name: 'report_id', value: $reportId));
 		if ($link instanceof AnalyticsLink) {
@@ -73,6 +78,7 @@ class AnalyticsLinkMapper extends QBMapper implements AnalyticsLinkMapperInterfa
 	 *
 	 * @return int Number of deleted rows.
 	 */
+	#[\Override]
 	public function deleteByObjectAndReport(string $objectUuid, int $reportId): int {
 		return $this->deleteObjectLinks(objectUuid: $objectUuid, key: new LinkColumn(name: 'report_id', value: $reportId));
 	}//end deleteByObjectAndReport()

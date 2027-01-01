@@ -26,13 +26,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\JsonArrayContainment;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the operand reading and the SQL of the `contains` operator.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\JsonArrayContainment
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\JsonArrayContainment::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class JsonArrayContainmentTest extends TestCase {
 
 	/**

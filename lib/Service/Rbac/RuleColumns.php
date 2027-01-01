@@ -29,6 +29,8 @@ use OCA\OpenRegister\Db\Schema;
  *
  * A key is known when it names a column the table is built with: a metadata
  * column, a linked-type column the schema declares, or a declared property.
+ * A dotted key reaches into a declared object property's JSON
+ * ({@see NestedMatchPath}, openregister#1472).
  * Whatever a key holds, {@see columnOf()} answers only lowercase letters, digits
  * and underscores.
  *
@@ -45,7 +47,7 @@ class RuleColumns {
 		'_id', '_uuid', '_slug', '_uri', '_version', '_register', '_schema', '_owner', '_organisation',
 		'_application', '_folder', '_name', '_description', '_summary', '_image', '_size', '_schema_version',
 		'_created', '_updated', '_last_user_activity', '_expires', '_files', '_relations', '_locked',
-		'_authorization', '_validation', '_quality', '_deleted', '_archived', '_frozen', '_status', '_geo',
+		'_authorization', '_validation', '_quality', '_not_supplied', '_deleted', '_archived', '_frozen', '_status', '_geo',
 		'_retention', '_groups', '_tmlo',
 	];
 
@@ -81,12 +83,18 @@ class RuleColumns {
 	/**
 	 * Constructor.
 	 *
-	 * @param Schema|null $schema The schema whose table is read; without one only metadata columns are known.
-	 * @param string      $prefix The table alias with its dot, empty when unaliased.
+	 * A table whose magic columns diverged from its schema, as when registers
+	 * share a schema, may lack a declared property's column; `$tableHas` then
+	 * says which columns the queried table really has (openregister#11364).
+	 *
+	 * @param Schema|null                $schema   The schema whose table is read; without one only metadata columns are known.
+	 * @param string                     $prefix   The table alias with its dot, empty when unaliased.
+	 * @param (\Closure(string): bool)|null $tableHas Whether the queried table has a column, by name; null judges by the schema alone.
 	 */
 	public function __construct(
 		private readonly ?Schema $schema = null,
 		public readonly string $prefix = '',
+		private readonly ?\Closure $tableHas = null,
 	) {
 	}//end __construct()
 
@@ -117,7 +125,15 @@ class RuleColumns {
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function admits(array $match): bool {
-		foreach (array_keys($match) as $key) {
+		foreach ($match as $key => $value) {
+			if (NestedMatchPath::isNested(key: (string)$key) === true) {
+				if ($this->admitsNested(key: (string)$key, value: $value) === false) {
+					return false;
+				}
+
+				continue;
+			}
+
 			if ($this->isKnown(key: (string)$key) === false) {
 				return false;
 			}
@@ -143,6 +159,10 @@ class RuleColumns {
 			return false;
 		}
 
+		if (NestedMatchPath::isNested(key: $key) === true) {
+			return $this->reachesJson(path: NestedMatchPath::parse(key: $key)) === false;
+		}
+
 		if (preg_match(self::PROPERTY_KEY, $key) !== 1) {
 			return true;
 		}
@@ -162,8 +182,53 @@ class RuleColumns {
 			return in_array($this->columnOf(key: $key), $this->metadataColumns(), true);
 		}
 
-		return $this->isDeclared(key: $key) && preg_match('/^[a-z0-9]/', $this->columnOf(key: $key)) === 1;
+		return $this->isDeclared(key: $key)
+			&& preg_match('/^[a-z0-9]/', $this->columnOf(key: $key)) === 1
+			&& $this->tableHasColumn(key: $key) === true;
 	}//end isKnown()
+
+	/**
+	 * Whether the queried table has the column a property key renders to.
+	 *
+	 * @param string $key The property key, or a nested path's root.
+	 *
+	 * @return bool True when it has, or when the table's columns are not known.
+	 */
+	private function tableHasColumn(string $key): bool {
+		return $this->tableHas === null || ($this->tableHas)($this->columnOf(key: $key)) === true;
+	}//end tableHasColumn()
+
+	/**
+	 * Whether a nested key and its condition may compile.
+	 *
+	 * @param string $key   The dotted `match` key.
+	 * @param mixed  $value The condition.
+	 *
+	 * @return bool True when the path reaches into an object property and the condition is supported.
+	 */
+	private function admitsNested(string $key, mixed $value): bool {
+		$path = NestedMatchPath::parse(key: $key);
+
+		return NestedMatchPath::supports(value: $value) === true
+			&& $this->reachesJson(path: $path) === true
+			&& $this->tableHasColumn(key: $path->root) === true;
+	}//end admitsNested()
+
+	/**
+	 * Whether a path's property is a plain object property of this schema, stored as JSON.
+	 *
+	 * Without a schema, as for a register's rules, no path is known.
+	 *
+	 * @param NestedMatchPath|null $path The parsed path, null when malformed.
+	 *
+	 * @return bool True when it is.
+	 */
+	private function reachesJson(?NestedMatchPath $path): bool {
+		return $path !== null
+			&& in_array($path->root, self::NOT_COLUMNS, true) === false
+			&& preg_match('/^[a-z0-9]/', $this->columnOf(key: $path->root)) === 1
+			&& NestedMatchPath::isJsonObject(config: ($this->schema?->getProperties()[$path->root] ?? null)) === true;
+	}//end reachesJson()
 
 	/**
 	 * Whether a key has the form of a metadata key.

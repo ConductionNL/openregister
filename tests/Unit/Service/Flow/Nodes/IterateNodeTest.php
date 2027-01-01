@@ -80,6 +80,8 @@ class IterateNodeTest extends TestCase {
 	/**
 	 * A three-page source runs the body three times and returns every item.
 	 *
+	 * @spec openspec/specs/flow-iteration/spec.md#scenario-the-body-runs-once-per-batch
+	 *
 	 * @return void
 	 */
 	public function testItRunsTheBodyOncePerBatchAndAccumulates(): void {
@@ -90,12 +92,14 @@ class IterateNodeTest extends TestCase {
 			[],
 		];
 
+		$bodyRuns = 0;
 		$this->dispatcher->method('dispatch')->willReturnCallback(
-			static function (array $step, array $items, array $context) use (&$pages): array {
+			static function (array $step, array $items, array $context) use (&$pages, &$bodyRuns): array {
 				if ($step['type'] === 'src') {
 					return array_shift($pages);
 				}
 
+				$bodyRuns++;
 				return $items;
 			}
 		);
@@ -110,11 +114,15 @@ class IterateNodeTest extends TestCase {
 		));
 
 		$this->assertCount(3, $out, 'every page must survive, not just the last');
+		$this->assertSame(3, $bodyRuns, 'the empty fourth page ends the loop: the body ran once per page, three times');
+		$this->assertSame([], $pages, 'the source was asked exactly four times, the last answering nothing');
 
 	}//end testItRunsTheBodyOncePerBatchAndAccumulates()
 
 	/**
 	 * An empty first batch means the body never runs.
+	 *
+	 * @spec openspec/specs/flow-iteration/spec.md#scenario-an-immediately-empty-source-runs-the-body-not-at-all
 	 *
 	 * @return void
 	 */
@@ -214,6 +222,8 @@ class IterateNodeTest extends TestCase {
 	 * Every body step runs, in the declared order.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-iteration/spec.md#requirement-a-loop-is-a-declared-region-not-a-drawn-cycle
 	 */
 	public function testTheWholeBodyChainRunsInOrder(): void {
 		$order = [];

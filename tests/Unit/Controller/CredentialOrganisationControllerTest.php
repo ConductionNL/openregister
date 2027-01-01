@@ -27,10 +27,12 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\CredentialOrganisationController;
 use OCA\OpenRegister\Db\Organisation;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -39,22 +41,20 @@ use PHPUnit\Framework\TestCase;
  * flags the caller's active one, returns only uuid/name/active, and refuses an
  * anonymous caller with 401.
  *
- * @covers \OCA\OpenRegister\Controller\CredentialOrganisationController
- *
- * @uses \OCA\OpenRegister\Db\Organisation
- *
- * @spec openspec/changes/broker-acts-for-an-organisation-member/specs/credential-broker/spec.md#requirement-an-organisation-credential-names-and-lets-the-admin-choose-its-organisation
+ * @spec openspec/specs/credential-broker/spec.md#requirement-an-organisation-credential-names-and-lets-the-admin-choose-its-organisation
  */
+#[CoversClass(\OCA\OpenRegister\Controller\CredentialOrganisationController::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
 class CredentialOrganisationControllerTest extends TestCase {
 
-	/** @var OrganisationServiceInterface&MockObject */
-	private OrganisationServiceInterface $organisationService;
+	/** @var TenancyInterface&MockObject */
+	private TenancyInterface $organisationService;
 
 	/** @var IUserSession&MockObject */
 	private IUserSession $userSession;
 
 	protected function setUp(): void {
-		$this->organisationService = $this->createMock(OrganisationServiceInterface::class);
+		$this->organisationService = $this->createMock(TenancyInterface::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 	}//end setUp()
 

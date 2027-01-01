@@ -48,7 +48,6 @@ final class B15SettingsRegistryControllersGoldenTest extends TestCase {
 				'clearAppStoreCache' => [],
 			],
 			ApplicationsController::class => [
-				'page' => ['@NoAdminRequired', '@NoCSRFRequired'],
 				'index' => ['@NoAdminRequired', '@NoCSRFRequired'],
 				'show' => ['@NoAdminRequired', '@NoCSRFRequired'],
 				'create' => ['@NoAdminRequired'],
@@ -57,11 +56,11 @@ final class B15SettingsRegistryControllersGoldenTest extends TestCase {
 				'destroy' => ['@NoAdminRequired'],
 			],
 			ManifestController::class => [
-				'index' => ['NoAdminRequired', 'NoCSRFRequired', 'PublicPage', 'AnonRateLimit', '@NoAdminRequired', '@NoCSRFRequired', '@PublicPage'],
+				'index' => ['NoAdminRequired', 'NoCSRFRequired', 'PublicPage', 'UserRateLimit', 'AnonRateLimit', '@NoAdminRequired', '@NoCSRFRequired', '@PublicPage'],
 			],
 			ContextsController::class => [
-				'register' => ['AnonRateLimit', '@NoAdminRequired', '@NoCSRFRequired', '@PublicPage'],
-				'schema' => ['AnonRateLimit', '@NoAdminRequired', '@NoCSRFRequired', '@PublicPage'],
+				'register' => ['UserRateLimit', 'AnonRateLimit', '@NoAdminRequired', '@NoCSRFRequired', '@PublicPage'],
+				'schema' => ['UserRateLimit', 'AnonRateLimit', '@NoAdminRequired', '@NoCSRFRequired', '@PublicPage'],
 			],
 		];
 		$actual = [];

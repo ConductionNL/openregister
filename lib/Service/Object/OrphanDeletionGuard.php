@@ -23,9 +23,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\TransferredRecordStatesInterface;
-use OCA\OpenRegister\Service\DeclaredRow;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
-use OCA\OpenRegister\Service\SharedMasterDataService;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Throwable;
@@ -99,7 +96,11 @@ class OrphanDeletionGuard {
 	private function callerMayDelete(ObjectEntity $row, RegisterSchema $table): bool {
 		return $this->objectMapper->callerOrganisationsHold(row: $row) === true
 			&& $this->mayWriteSharedData(table: $table) === true
-			&& $this->permissionHandler->hasPermission(schema: $table->schema, action: 'delete', objectOwner: $row->getOwner(), object: $row) === true
+			&& $this->permissionHandler->hasPermission(
+				ask: (new PermissionAsk(schema: $table->schema, action: 'delete'))
+					->askedBy(userId: null, objectOwner: $row->getOwner())
+					->about(object: $row, register: null)
+			) === true
 			&& $this->passesDeleteChecks(row: $row) === true;
 	}//end callerMayDelete()
 
@@ -121,9 +122,6 @@ class OrphanDeletionGuard {
 	/**
 	 * Whether the caller's organisations hold the register and schema, not merely consume them.
 	 *
-	 * The organisation boundary answers a read question and lets a consumer of shared
-	 * master data through, so the write question is asked here.
-	 *
 	 * @param RegisterSchema $table The row's register and schema.
 	 *
 	 * @return bool
@@ -131,18 +129,7 @@ class OrphanDeletionGuard {
 	 * @throws Throwable When the caller only consumes either, or a service is missing.
 	 */
 	private function mayWriteSharedData(RegisterSchema $table): bool {
-		$shared = $this->container->get(SharedMasterDataService::class);
-		$organisations = $this->container->get(OrganisationServiceInterface::class)->getUserActiveOrganisations();
-		$shared->assertWritable(
-			row: new DeclaredRow(table: SharedMasterDataService::REGISTERS, id: $table->register->getId()),
-			activeOrgUuids: $organisations
-		);
-		$shared->assertWritable(
-			row: new DeclaredRow(table: SharedMasterDataService::SCHEMAS, id: $table->schema->getId()),
-			activeOrgUuids: $organisations
-		);
-
-		return true;
+		return (new OrphanSharedDataCheck(container: $this->container))->mayWrite(table: $table);
 	}//end mayWriteSharedData()
 
 	/**

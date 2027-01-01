@@ -29,18 +29,19 @@ use OCA\OpenRegister\Service\Lifecycle\AutoTransitionPassInterface;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionContextInterface;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Db\AuditProcessContext
- * @uses   \OCA\OpenRegister\Db\AuditFlowAttribution
- * @uses   \OCA\OpenRegister\Db\AuditTrail
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunContext
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunFrame
- * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext
- */
+#[CoversClass(\OCA\OpenRegister\Db\AuditProcessContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditFlowAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class AuditProcessContextTest extends TestCase {
 
 	/**

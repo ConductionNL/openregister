@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/enhanced-audit-trail/spec.md
+ * @spec openspec/specs/enhanced-audit-trail/spec.md
  */
 
 declare(strict_types=1);
@@ -30,27 +30,33 @@ use OCA\OpenRegister\Service\WriteCause;
 use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Db\AuditTrailMapper
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\AuditFlowAttribution
- * @uses \OCA\OpenRegister\Db\AuditTrailPayloadHelper
- * @uses \OCA\OpenRegister\Service\Audit\PurposeAttribution
- * @uses \OCA\OpenRegister\Service\Audit\TokenAttribution
- * @uses \OCA\OpenRegister\Service\WriteCause
- * @uses \OCA\OpenRegister\Service\Audit\OrganisationContextAttribution
- * @uses \OCA\OpenRegister\Service\OrganisationContext
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditedChange
- * @uses \OCA\OpenRegister\Service\Audit\AuditRowAttribution
- * @uses \OCA\OpenRegister\Service\Audit\AuditTrailCollaborators
- */
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrailMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditFlowAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrailPayloadHelper::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\PurposeAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\TokenAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\OrganisationContextAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChange::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditRowAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailCollaborators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailAttributionFactories::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailContainerReads::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ActingAgentAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ActingAgentContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class AuditTrailClientSuppliedCauseTest extends TestCase {
 
 	/**
@@ -60,7 +66,7 @@ final class AuditTrailClientSuppliedCauseTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		WriteCause::reset();
+		(new WriteCause())->reset();
 	}//end setUp()
 
 	/**
@@ -69,7 +75,7 @@ final class AuditTrailClientSuppliedCauseTest extends TestCase {
 	 * @return void
 	 */
 	protected function tearDown(): void {
-		WriteCause::reset();
+		(new WriteCause())->reset();
 		parent::tearDown();
 	}//end tearDown()
 
@@ -112,7 +118,7 @@ final class AuditTrailClientSuppliedCauseTest extends TestCase {
 	 * @return void
 	 */
 	public function testAClientSuppliedCauseIsIgnoredAndRecorded(): void {
-		WriteCause::noteClientAttempt(objectUuid: 'u-7');
+		(new WriteCause())->noteClientAttempt(objectUuid: 'u-7');
 
 		$trail = $this->mapper()->buildEntry(change: new AuditedChange(old: $this->object(title: 'A'), new: $this->object(title: 'B')));
 
@@ -137,7 +143,7 @@ final class AuditTrailClientSuppliedCauseTest extends TestCase {
 	 * @return void
 	 */
 	public function testACreateCarriesTheMarkerToo(): void {
-		WriteCause::noteClientAttempt(objectUuid: 'u-7');
+		(new WriteCause())->noteClientAttempt(objectUuid: 'u-7');
 
 		$trail = $this->mapper()->buildEntry(change: new AuditedChange(new: $this->object(title: 'B')));
 
@@ -151,7 +157,7 @@ final class AuditTrailClientSuppliedCauseTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherObjectsRowCarriesNoMarker(): void {
-		WriteCause::noteClientAttempt(objectUuid: 'u-7');
+		(new WriteCause())->noteClientAttempt(objectUuid: 'u-7');
 
 		$other = $this->object(title: 'C');
 		$other->setId(8);

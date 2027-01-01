@@ -24,7 +24,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Object;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\TransitionGate;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -42,9 +42,6 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Service\Object\PermissionHandler
- */
 class PermissionHandlerTransitionAuthTest extends TestCase {
 
 	private PermissionHandler $handler;

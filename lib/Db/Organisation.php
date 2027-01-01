@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Db;
 use DateTime;
 use JsonSerializable;
 use OCA\OpenRegister\Db\Organisation\OrganisationFieldTypes;
+use OCA\OpenRegister\Db\Organisation\OrganisationJson;
 use OCA\OpenRegister\Kernel\Contracts\OrganisationInterface;
 use OCP\AppFramework\Db\Entity;
 use Symfony\Component\Uid\Uuid;
@@ -50,15 +51,12 @@ use Symfony\Component\Uid\Uuid;
  * @method void setDescription(?string $description)
  * @method array|null getUsers()
  * @method void setUsers(?array $users)
- * @method array|null getGroups()
- * @method static setGroups(?array $groups)
  * @method string|null getOwner()
  * @method void setOwner(?string $owner)
  * @method DateTime|null getCreated()
  * @method void setCreated(?DateTime $created)
  * @method DateTime|null getUpdated()
  * @method void setUpdated(?DateTime $updated)
- * @method static setActive(mixed $active)
  * @method int|null getStorageQuota()
  * @method void setStorageQuota(?int $storageQuota)
  * @method int|null getBandwidthQuota()
@@ -71,7 +69,6 @@ use Symfony\Component\Uid\Uuid;
  * @method void setObjectQuota(?int $objectQuota)
  * @method string|null getObjectQuotaSchema()
  * @method void setObjectQuotaSchema(?string $objectQuotaSchema)
- * @method array|null getAuthorization()
  * @method static setAuthorization(array|string|null $authorization)
  * @method string|null getStatus()
  * @method void setStatus(?string $status)
@@ -121,8 +118,6 @@ use Symfony\Component\Uid\Uuid;
  * @method void setMergedInto(?string $mergedInto)
  * @method DateTime|null getMergedAt()
  * @method void setMergedAt(?DateTime $mergedAt)
- * @method string|null getParent()
- * @method static setParent(?string $parent)
  * @method array|null getMail()
  * @method void setMail(?array $mail)
  * @method array|null getContacts()
@@ -663,7 +658,7 @@ class Organisation extends Entity implements JsonSerializable, OrganisationInter
 	 * Sets up the entity type mappings for proper database handling.
 	 */
 	public function __construct() {
-		foreach (OrganisationFieldTypes::TYPES as $fieldName => $type) {
+		foreach (OrganisationFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()
@@ -701,14 +696,7 @@ class Organisation extends Entity implements JsonSerializable, OrganisationInter
 		}
 
 		$originalCount = count($this->users);
-		$this->users = array_values(
-			array_filter(
-				$this->users,
-				function ($id) use ($userId) {
-					return $id !== $userId;
-				}
-			)
-		);
+		$this->users = array_values(array_filter($this->users, static fn ($id): bool => $id !== $userId));
 
 		// Only mark as updated if a user was actually removed.
 		if (count($this->users) !== $originalCount) {
@@ -989,172 +977,18 @@ class Organisation extends Entity implements JsonSerializable, OrganisationInter
 	 *     updated: null|string
 	 * }
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
-		$users = $this->getUserIds();
-		$groups = $this->getGroups();
+		$fields = get_object_vars($this);
+		$fields['userIds'] = $this->getUserIds();
+		$fields['memberGroups'] = $this->getGroups();
+		$fields['isActive'] = $this->isActive();
+		$fields['authorization'] = ($this->authorization ?? $this->getDefaultAuthorization());
+		$fields['createdFormatted'] = $this->getCreatedFormatted();
+		$fields['updatedFormatted'] = $this->getUpdatedFormatted();
 
-		return array_merge(
-			$this->identityJson(users: $users, groups: $groups),
-			[
-				'quota' => $this->quotaJson(),
-				'usage' => $this->usageJson(users: $users, groups: $groups),
-			],
-			$this->tenancyJson(),
-			$this->registryJson(),
-			$this->lifecycleJson(),
-			$this->workspaceJson()
-		);
+		return (new OrganisationJson())->serialise(fields: $fields);
 	}//end jsonSerialize()
-
-	/**
-	 * The usage block of the serialised organisation.
-	 *
-	 * Storage, bandwidth and requests are measured by OrganisationUsageService;
-	 * the entity cannot measure them, so they are null here rather than a 0 that
-	 * reads as "nothing used".
-	 *
-	 * @param array $users  The member user ids.
-	 * @param array $groups The member groups.
-	 *
-	 * @return array<string, int|null> The usage block.
-	 */
-	private function usageJson(array $users, array $groups): array {
-		return [
-			'storage' => null,
-			'bandwidth' => null,
-			'requests' => null,
-			'objects' => null,
-			'users' => count($users),
-			'groups' => count($groups),
-		];
-	}//end usageJson()
-
-	/**
-	 * The identity and membership part of the serialised organisation.
-	 *
-	 * @param array $users  The member user ids.
-	 * @param array $groups The member groups.
-	 *
-	 * @return array<string, mixed> Keys id to children, in output order.
-	 *
-	 * @spec openspec/specs/saas-multi-tenant/spec.md
-	 */
-	private function identityJson(array $users, array $groups): array {
-		return [
-			'id' => $this->id,
-			'uuid' => $this->uuid,
-			'slug' => $this->slug,
-			'name' => $this->name,
-			'description' => $this->description,
-			'users' => $users,
-			'groups' => $groups,
-			'owner' => $this->owner,
-			'active' => $this->isActive(),
-			'parent' => $this->parent,
-			'children' => $this->children ?? [],
-		];
-	}//end identityJson()
-
-	/**
-	 * The quota part of the serialised organisation.
-	 *
-	 * @return array<string, mixed> The configured quotas; groups is set via admin configuration.
-	 *
-	 * @spec openspec/specs/saas-multi-tenant/spec.md
-	 */
-	private function quotaJson(): array {
-		return [
-			'storage' => $this->storageQuota,
-			'bandwidth' => $this->bandwidthQuota,
-			'requests' => $this->requestQuota,
-			'users' => $this->userQuota,
-			'objects' => $this->objectQuota,
-			'objectsSchema' => $this->objectQuotaSchema,
-			'groups' => null,
-		];
-	}//end quotaJson()
-
-	/**
-	 * The tenancy part of the serialised organisation.
-	 *
-	 * @return array<string, mixed> Keys authorization to defaultPermissionLevel, in output order.
-	 *
-	 * @spec openspec/specs/saas-multi-tenant/spec.md
-	 */
-	private function tenancyJson(): array {
-		return [
-			'authorization' => $this->authorization ?? $this->getDefaultAuthorization(),
-			'status' => $this->status ?? 'active',
-			'environment' => $this->environment ?? 'production',
-			'type' => $this->type ?? 'organisation',
-			'isLocalTenant' => ($this->isLocalTenant ?? true),
-			'remoteInstanceUrl' => $this->remoteInstanceUrl,
-			'contactEmail' => $this->contactEmail,
-			'defaultPermissionLevel' => $this->defaultPermissionLevel,
-		];
-	}//end tenancyJson()
-
-	/**
-	 * The registry part of the serialised organisation: quality and legal identifiers.
-	 *
-	 * @return array<string, mixed> Keys qualityScore to mergedInto, in output order.
-	 *
-	 * @spec openspec/specs/saas-multi-tenant/spec.md
-	 */
-	private function registryJson(): array {
-		return [
-			'qualityScore' => $this->qualityScore,
-			'qualityStatus' => $this->qualityStatus,
-			'summary' => $this->summary,
-			'oin' => $this->oin,
-			'tooi' => $this->tooi,
-			'rsin' => $this->rsin,
-			'kvk' => $this->kvk,
-			'legalName' => $this->legalName,
-			'pki' => $this->pki,
-			'image' => $this->image,
-			'registrationStatus' => $this->registrationStatus,
-			'mergedInto' => $this->mergedInto,
-		];
-	}//end registryJson()
-
-	/**
-	 * The lifecycle dates of the serialised organisation, as ISO 8601.
-	 *
-	 * @return array<string, string|null> Keys mergedAt to updated, in output order.
-	 *
-	 * @spec openspec/specs/saas-multi-tenant/spec.md
-	 */
-	private function lifecycleJson(): array {
-		return [
-			'mergedAt' => $this->mergedAt?->format('c'),
-			'provisionedAt' => $this->provisionedAt?->format('c'),
-			'suspendedAt' => $this->suspendedAt?->format('c'),
-			'deprovisionedAt' => $this->deprovisionedAt?->format('c'),
-			'retainedAt' => $this->retainedAt?->format('c'),
-			'created' => $this->getCreatedFormatted(),
-			'updated' => $this->getUpdatedFormatted(),
-		];
-	}//end lifecycleJson()
-
-	/**
-	 * The workspace links of the serialised organisation.
-	 *
-	 * @return array<string, array|null> The linked mail, contacts, notes, todos, calendar, talk and deck.
-	 *
-	 * @spec openspec/specs/saas-multi-tenant/spec.md
-	 */
-	private function workspaceJson(): array {
-		return [
-			'_mail' => $this->mail,
-			'_contacts' => $this->contacts,
-			'_notes' => $this->notes,
-			'_todos' => $this->todos,
-			'_calendar' => $this->calendar,
-			'_talk' => $this->talk,
-			'_deck' => $this->deck,
-		];
-	}//end workspaceJson()
 
 	/**
 	 * String representation of the organisation

@@ -90,6 +90,9 @@ class UploadHandlerTest extends TestCase {
 	// getUploadedJson — single file upload
 	// =========================================================================
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-upload-resolution-accepts-file-url-or-inline-json
+	 */
 	#[Test]
 	public function testGetUploadedJsonParsesJsonFile(): void {
 		$jsonData = ['key' => 'value', 'nested' => ['a' => 1]];
@@ -156,6 +159,9 @@ class UploadHandlerTest extends TestCase {
 	// getUploadedJson — URL-based input
 	// =========================================================================
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-upload-resolution-accepts-file-url-or-inline-json
+	 */
 	#[Test]
 	public function testGetUploadedJsonFetchesFromUrl(): void {
 		$jsonData = json_encode(['from' => 'url']);
@@ -217,6 +223,9 @@ class UploadHandlerTest extends TestCase {
 	// getUploadedJson — JSON body input
 	// =========================================================================
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-upload-resolution-accepts-file-url-or-inline-json
+	 */
 	#[Test]
 	public function testGetUploadedJsonParsesJsonBody(): void {
 		$data = ['json' => ['items' => [1, 2, 3]]];
@@ -311,6 +320,9 @@ class UploadHandlerTest extends TestCase {
 	// getUploadedJson — priority: file > url > json
 	// =========================================================================
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-upload-resolution-accepts-file-url-or-inline-json
+	 */
 	#[Test]
 	public function testGetUploadedJsonPrioritizesFileOverUrl(): void {
 		$jsonData = ['from' => 'file'];
@@ -339,6 +351,9 @@ class UploadHandlerTest extends TestCase {
 		unlink($tmpFile);
 	}
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-upload-resolution-accepts-file-url-or-inline-json
+	 */
 	#[Test]
 	public function testGetUploadedJsonPrioritizesUrlOverJsonBody(): void {
 		$jsonData = json_encode(['from' => 'url']);

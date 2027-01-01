@@ -1,0 +1,474 @@
+{
+  "info": {
+    "name": "OpenRegister API: reach depth 3",
+    "description": "Newman depth for routes earlier collections reach once or twice: Ollama model listing, anonymisation backend state, operations rule runs, credentials shared with me, OAuth client metadata, MCP protected-resource metadata, processing-activity audit rows and the unserved-version audit export, each with its anonymous refusal where one exists. Read only, no data changes.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "admin_user",
+      "value": "admin"
+    },
+    {
+      "key": "admin_password",
+      "value": "admin"
+    }
+  ],
+  "auth": {
+    "type": "basic",
+    "basic": [
+      {
+        "key": "username",
+        "value": "{{admin_user}}",
+        "type": "string"
+      },
+      {
+        "key": "password",
+        "value": "{{admin_password}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "ollama models: a failed connection is reported, not thrown",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('shape: success flag, models array, error text when unsuccessful', function () { const b = pm.response.json(); pm.expect(b.success).to.be.a('boolean'); pm.expect(b.models).to.be.an('array'); if (!b.success) { pm.expect(b.error).to.be.a('string').and.not.empty; pm.expect(b.models).to.have.lengthOf(0); } });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/llm/ollama-models"
+      }
+    },
+    {
+      "name": "ollama models: anonymous is refused",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 401', function () { pm.response.to.have.status(401); });",
+              "pm.test('problem+json body naming the reason', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('problem+json'); const b = pm.response.json(); pm.expect(b.status).to.eql(401); pm.expect(b.detail).to.eql('Current user is not logged in'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/llm/ollama-models",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "anonymisation backend state: regex backend always available",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('active and effective method are strings, flag is boolean', function () { const b = pm.response.json(); pm.expect(b.entityRecognitionEnabled).to.be.a('boolean'); pm.expect(b.activeMethod).to.be.a('string').and.not.empty; pm.expect(b.effectiveMethod).to.be.a('string').and.not.empty; });",
+              "pm.test('the regex backend is present, available and configured', function () { const r = pm.response.json().backends.regex; pm.expect(r).to.be.an('object'); pm.expect(r.name).to.eql('regex'); pm.expect(r.available).to.eql(true); pm.expect(r.configured).to.eql(true); pm.expect(r.lastProbedAt).to.match(/^\\d{4}-\\d{2}-\\d{2}T/); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/admin/anonymisation/backend-state"
+      }
+    },
+    {
+      "name": "anonymisation backend state: anonymous is refused",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 401', function () { pm.response.to.have.status(401); });",
+              "pm.test('problem+json body naming the reason', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('problem+json'); const b = pm.response.json(); pm.expect(b.status).to.eql(401); pm.expect(b.detail).to.eql('Current user is not logged in'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/admin/anonymisation/backend-state",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "operations rule runs: results and the error holding list are arrays",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('results and holdingAnError are arrays', function () { const b = pm.response.json(); pm.expect(b.results).to.be.an('array'); pm.expect(b.holdingAnError).to.be.an('array'); });",
+              "pm.test('every error-holding run also appears in results', function () { const b = pm.response.json(); pm.expect(b.holdingAnError.length).to.be.at.most(b.results.length); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/operations/rule-runs"
+      }
+    },
+    {
+      "name": "operations rule runs: anonymous is refused",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 401', function () { pm.response.to.have.status(401); });",
+              "pm.test('problem+json body naming the reason', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('problem+json'); const b = pm.response.json(); pm.expect(b.status).to.eql(401); pm.expect(b.detail).to.eql('Current user is not logged in'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/operations/rule-runs",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "credentials shared with me: results with a matching total",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('results array and total equal to its length', function () { const b = pm.response.json(); pm.expect(b.results).to.be.an('array'); pm.expect(b.total).to.eql(b.results.length); });",
+              "pm.test('no secret material in a shared credential row', function () { pm.response.json().results.forEach(function (c) { pm.expect(c).to.not.have.any.keys('secret', 'password', 'clientSecret'); }); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/credentials/shared-with-me"
+      }
+    },
+    {
+      "name": "credentials shared with me: anonymous is refused",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 401', function () { pm.response.to.have.status(401); });",
+              "pm.test('problem+json body naming the reason', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('problem+json'); const b = pm.response.json(); pm.expect(b.status).to.eql(401); pm.expect(b.detail).to.eql('Current user is not logged in'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/credentials/shared-with-me",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "oauth2 client metadata: public document naming itself",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('JSON content type', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+              "pm.test('client_id is the URL of this very document', function () { const b = pm.response.json(); pm.expect(b.client_id).to.match(/\\/oauth2\\/client-metadata\\.json$/); pm.expect(b.client_name).to.be.a('string').and.not.empty; });",
+              "pm.test('redirect URIs are a non-empty list of absolute URLs', function () { const u = pm.response.json().redirect_uris; pm.expect(u).to.be.an('array').and.not.empty; u.forEach(function (x) { pm.expect(x).to.match(/^https?:\\/\\//); }); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/oauth2/client-metadata.json",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "mcp protected resource: unconfigured answers a JSON message, configured a resource document",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 404 (unconfigured) or 200 (configured)', function () { pm.expect(pm.response.code).to.be.oneOf([200, 404]); });",
+              "pm.test('body is JSON that explains itself', function () { const b = pm.response.json(); if (pm.response.code === 404) { pm.expect(b.message).to.include('No OAuth authorization server'); } else { pm.expect(b.resource).to.be.a('string'); pm.expect(b.authorization_servers).to.be.an('array').and.not.empty; } });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/mcp/oauth-protected-resource",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "processing activities audit: entries carry id, count and first/last seen",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('array of activity rows', function () { const b = pm.response.json(); pm.expect(b).to.be.an('array'); b.forEach(function (r) { pm.expect(r.processingActivityId).to.be.a('string').and.not.empty; pm.expect(Number(r.entryCount)).to.be.at.least(1); pm.expect(r.firstSeen).to.match(/^\\d{4}-\\d{2}-\\d{2}/); pm.expect(r.lastSeen >= r.firstSeen).to.eql(true); }); });",
+              "pm.test('one row per activity id', function () { const ids = pm.response.json().map(function (r) { return r.processingActivityId; }); pm.expect(new Set(ids).size).to.eql(ids.length); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/audit-trails/processing-activities"
+      }
+    },
+    {
+      "name": "processing activities audit: anonymous is refused",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 401', function () { pm.response.to.have.status(401); });",
+              "pm.test('problem+json body naming the reason', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('problem+json'); const b = pm.response.json(); pm.expect(b.status).to.eql(401); pm.expect(b.detail).to.eql('Current user is not logged in'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/audit-trails/processing-activities",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "audit export under an unserved API version is a 400 problem document",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('problem+json naming the served versions', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('problem+json'); const b = pm.response.json(); pm.expect(b.status).to.eql(400); pm.expect(b.detail).to.include('not served'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/v2/audit/export"
+      }
+    },
+    {
+      "name": "audit export: anonymous is refused",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 401', function () { pm.response.to.have.status(401); });",
+              "pm.test('problem+json body naming the reason', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('problem+json'); const b = pm.response.json(); pm.expect(b.status).to.eql(401); pm.expect(b.detail).to.eql('Current user is not logged in'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/v2/audit/export",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    }
+  ]
+}

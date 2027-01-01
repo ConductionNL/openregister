@@ -32,27 +32,20 @@
 
 namespace OCA\OpenRegister\Service\Object;
 
-use DateTime;
-
-use OCA\OpenRegister\Db\RegisterSchema;
-use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
+use Closure;
 use Exception;
 use JsonSerializable;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Dto\DeletionAnalysis;
-use OCA\OpenRegister\Dto\DeletionEffects;
 use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Exception\ReferentialIntegrityException;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderLookupInterface;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Service\WritePhaseProbe;
 use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 
 /**
  * Handler class for deleting objects in the OpenRegister application.
@@ -105,18 +98,46 @@ class DeleteObject {
 	private array $guardsAsked = [];
 
 	/**
-	 * Audit trail mapper
+	 * Pure shapes of a cascading delete.
 	 *
-	 * @var AuditTrailMapperInterface
+	 * @var CascadeShapes
 	 */
-	private AuditTrailMapperInterface $auditTrailMapper;
+	private readonly CascadeShapes $shapes;
 
 	/**
-	 * Settings service
+	 * Deletes objects of sourced (virtual) schemas through their provider.
 	 *
-	 * @var SettingsServiceInterface
+	 * @var ExternalObjectDelete
 	 */
-	private SettingsServiceInterface $settingsService;
+	private readonly ExternalObjectDelete $externalDelete;
+
+	/**
+	 * Writes the removal of one resolved object.
+	 *
+	 * @var ObjectRemoval
+	 */
+	private readonly ObjectRemoval $removal;
+
+	/**
+	 * What a cascading delete may take, and the refusals.
+	 *
+	 * @var CascadeScope
+	 */
+	private readonly CascadeScope $cascadeScope;
+
+	/**
+	 * The `cascade: true` children a delete may take.
+	 *
+	 * @var CascadeChildren
+	 */
+	private readonly CascadeChildren $cascadeChildren;
+
+	/**
+	 * Writes the soft removal of one resolved object.
+	 *
+	 * @var ObjectSoftRemoval
+	 */
+	private readonly ObjectSoftRemoval $softRemoval;
 
 	/**
 	 * Logger interface
@@ -128,38 +149,26 @@ class DeleteObject {
 	/**
 	 * Constructor for DeleteObject handler.
 	 *
-	 * @param MagicMapperInterface $objectEntityMapper Object entity data mapper.
-	 * @param CacheHandlerInterface $cacheHandler Object entity and query cache
-	 * @param AuditRecording $audit Audit trail mapper for logs, and the logger for error handling
-	 * @param SettingsServiceInterface $settingsService Settings service for trail settings
-	 * @param DeletionIntegrity $integrity The onDelete analysis, refusal and actions, in one transaction
-	 * @param DeletionAttribution $attribution The deleting user and organisation, and the deleted metadata
-	 * @param ObjectFolderLookupInterface|null $fileService File service for object folder cleanup
-	 * @param \OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry|null $objectSourceRegistry Writable object-source provider registry
-	 * @param \OCA\OpenRegister\Db\RegisterMapperInterface|null $registerMapper Register mapper for register lookups
-	 * @param DeleteRowRules|null $rowRules Checks each `cascade: true` child; without it a root with children is refused
-	 * @param IEventDispatcher|null $eventDispatcher Announces a permanent delete to the object-event listeners
+	 * @param DeletionStore     $store     The object rows, their cache and their folders.
+	 * @param DeletionRecording $recording The audit trail, its settings and the deleting user and organisation.
+	 * @param DeletionChecks    $checks    The onDelete integrity, cascade-child row rules and acting-human guard.
+	 * @param DeletionDelegates $delegates Writable object-source providers and the object-event dispatcher.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
-	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) DI constructor wires all delete-path collaborators
 	 */
 	public function __construct(
-		private readonly MagicMapperInterface $objectEntityMapper,
-		private readonly CacheHandlerInterface $cacheHandler,
-		AuditRecording $audit,
-		SettingsServiceInterface $settingsService,
-		private readonly DeletionIntegrity $integrity,
-		private readonly DeletionAttribution $attribution,
-		private readonly ?ObjectFolderLookupInterface $fileService = null,
-		private readonly ?\OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry $objectSourceRegistry = null,
-		private readonly ?\OCA\OpenRegister\Db\RegisterMapperInterface $registerMapper = null,
-		private readonly ?DeleteRowRules $rowRules = null,
-		private readonly ?IEventDispatcher $eventDispatcher = null,
+		private readonly DeletionStore $store,
+		private readonly DeletionRecording $recording,
+		private readonly DeletionChecks $checks,
+		private readonly DeletionDelegates $delegates=new DeletionDelegates(),
 	) {
-		$this->auditTrailMapper = $audit->trail;
-		$this->settingsService = $settingsService;
-		$this->logger = $audit->logger;
+		$this->shapes          = new CascadeShapes();
+		$this->cascadeScope   = new CascadeScope($checks, $recording);
+		$this->cascadeChildren = new CascadeChildren($store, $checks, $this->cascadeScope);
+		$this->removal         = new ObjectRemoval($store, $recording, $delegates);
+		$this->softRemoval     = new ObjectSoftRemoval($store, $recording, $delegates);
+		$this->externalDelete  = new ExternalObjectDelete($recording, $delegates);
+		$this->logger           = $recording->audit->logger;
 	}//end __construct()
 
 	/**
@@ -184,21 +193,34 @@ class DeleteObject {
 		$target = ($given ?? $this->lookUpDeletionTarget(object: $object, identifier: $identifier));
 
 		// Asked before the folder goes and before the row is marked deleted.
-		$uuid = (string)$target->object->getUuid();
-		if (isset($this->guardsAsked[$uuid]) === false) {
-			$this->objectEntityMapper->assertDeletable(entity: $target->object);
-		}
-
-		unset($this->guardsAsked[$uuid]);
+		$this->askGuardsOnce(object: $target->object);
 
 		if ($options->permanent === true) {
-			$this->deletePermanently(target: $target);
+			$this->removal->deletePermanently(target: $target);
 			return true;
 		}
 
-		$this->softDelete(target: $target, cascadeContext: $options->cascadeContext);
+		$this->softRemoval->softDelete(target: $target, cascadeContext: $options->cascadeContext);
 		return true;
 	}//end delete()
+
+	/**
+	 * Ask the object's delete guards, unless a cascade already asked them for this delete.
+	 *
+	 * @param ObjectEntity $object The object about to be deleted.
+	 *
+	 * @return void
+	 *
+	 * @throws HookStoppedException When a delete guard refuses.
+	 */
+	private function askGuardsOnce(ObjectEntity $object): void {
+		$uuid = (string)$object->getUuid();
+		if (isset($this->guardsAsked[$uuid]) === false) {
+			$this->store->objectEntityMapper->assertDeletable(entity: $object);
+		}
+
+		unset($this->guardsAsked[$uuid]);
+	}//end askGuardsOnce()
 
 	/**
 	 * The deletion target the caller already resolved, when it handed in the
@@ -268,9 +290,8 @@ class DeleteObject {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function lookUpDeletionTarget(array|JsonSerializable $object, string|int $identifier): DeletionTarget {
-		$context = $this->objectEntityMapper->findAcrossAllSources(
-			identifier: $identifier,
-			includeDeleted: ($object instanceof ObjectEntity),
+		$context = $this->store->objectEntityMapper->findAcross(
+			find: new MagicIdentifierFind(identifier: $identifier, includeDeleted: ($object instanceof ObjectEntity)),
 			_rbac: false,
 			_multitenancy: false
 		);
@@ -283,215 +304,16 @@ class DeleteObject {
 		return new DeletionTarget(object: $objectEntity, register: $context['register'], schema: $context['schema']);
 	}//end lookUpDeletionTarget()
 
-	/**
-	 * Physically remove an object, its bound folder and its cached queries (archival destruction).
-	 *
-	 * BUG-OBJ-2: the bound Nextcloud folder is destroyed BEFORE the record is removed, so the
-	 * object still resolves its folder binding. A removed draft leaves one audit-trail entry
-	 * without its content (decision 226); every other permanent delete is recorded by the
-	 * workflow that asked for it.
-	 *
-	 * @param DeletionTarget $target The object to remove.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
-	 */
-	private function deletePermanently(DeletionTarget $target): void {
-		$objectEntity = $target->object;
-		$this->logger->info(
-			message: '[DeleteObject] Permanent deletion requested (archival destruction)',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'uuid' => $objectEntity->getUuid(),
-			]
-		);
 
-		$this->deleteObjectFolder(objectEntity: $objectEntity);
 
-		$this->objectEntityMapper->deleteObjectEntity(
-			entity: $objectEntity,
-			register: $target->register,
-			schema: $target->schema,
-			hardDelete: true,
-			// The guards were asked in delete(), before the folder was removed.
-			dispatchEvents: false
-		);
 
-		// The mapper's deleteObjectEntity() never dispatches ObjectDeletedEvent, so listeners such as an
-		// external search-index sync only learn of a permanent delete from here.
-		if ($this->eventDispatcher !== null) {
-			(new ObjectEventGate(events: $this->eventDispatcher))->deleted(object: $objectEntity);
-		}
 
-		if ($objectEntity->isDraft() === true) {
-			(new DraftRemovalRecord(auditTrail: $this->auditTrailMapper, logger: $this->logger))->write(
-				removed: new RemovedDraft(draft: $objectEntity, register: $target->register, schema: $target->schema)
-			);
-		}
 
-		$this->cacheHandler->invalidateForObjectChange(
-			registerId: $target->registerCacheId(),
-			schemaId: $target->schemaCacheId(),
-			operation: 'permanent_delete'
-		);
-	}//end deletePermanently()
 
-	/**
-	 * Mark an object deleted for the session user, then invalidate caches and audit the delete.
-	 *
-	 * Soft delete intentionally LEAVES the bound Nextcloud folder in place so the object and its
-	 * attachments can be restored (BUG-OBJ-2).
-	 *
-	 * @param DeletionTarget            $target         The object to mark deleted.
-	 * @param array<string, mixed>|null $cascadeContext Referential-integrity cascade metadata, if any.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md
-	 */
-	private function softDelete(DeletionTarget $target, ?array $cascadeContext): void {
-		$objectEntity = $target->object;
-		$deletionData = $this->attribution->deletedMetadata(target: $target);
 
-		// PERF: the pre-delete snapshot is the update's old entity, which skips the
-		// mapper's internal pre-update re-find.
-		$preDeleteState = clone $objectEntity;
 
-		$objectEntity->setDeleted($deletionData);
-		// A deletion is a change: `updated` moves to the deletion moment, so a
-		// consumer reading "changed since" with deleted objects included sees it.
-		$objectEntity->setUpdated(new DateTime((string)$deletionData['deletedAt']));
 
-		// @psalm-suppress InvalidArgument - ObjectEntity extends Entity.
-		$this->objectEntityMapper->update(
-			entity: $objectEntity,
-			register: $target->register,
-			schema: $target->schema,
-			oldEntity: $preDeleteState
-		);
 
-		\OCA\OpenRegister\Service\WritePhaseProbe::stamp('del.update');
-
-		try {
-			$this->cacheHandler->invalidateForObjectChange(
-				object: $objectEntity,
-				operation: 'soft_delete',
-				registerId: $target->registerCacheId(),
-				schemaId: $target->schemaCacheId()
-			);
-		} catch (\Exception $e) {
-			// Soft deletion succeeds even if cache invalidation fails.
-		}
-
-		\OCA\OpenRegister\Service\WritePhaseProbe::stamp('del.cache');
-
-		if ($this->isAuditTrailsEnabled() === true) {
-			$auditAction = 'delete';
-			if ($cascadeContext !== null) {
-				$auditAction = $cascadeContext['action_type'] ?? 'referential_integrity.cascade_delete';
-			}
-
-			// The cascade context is folded into the audit trail's initial INSERT by the mapper.
-			$this->auditTrailMapper->createAuditTrail(
-				old: $objectEntity,
-				new: null,
-				action: $auditAction,
-				cascadeContext: $cascadeContext
-			);
-		}
-
-		\OCA\OpenRegister\Service\WritePhaseProbe::stamp('del.audit');
-	}//end softDelete()
-
-	/**
-	 * Delete the Nextcloud folder bound to an object (BUG-OBJ-2).
-	 *
-	 * Resolves the object's bound folder via FileService and removes it, destroying
-	 * any attached file contents. No-op when FileService is unavailable (e.g. unit
-	 * tests), the object has no bound folder, or the folder can no longer be resolved.
-	 * Failures are logged and swallowed so a missing/legacy folder never blocks the
-	 * deletion of the database record.
-	 *
-	 * @param ObjectEntity $objectEntity The object whose folder must be removed
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
-	 */
-	private function deleteObjectFolder(ObjectEntity $objectEntity): void {
-		// Skip objects that never had a folder bound (nothing to clean up).
-		if ($this->fileService === null || self::hasBoundFolder(objectEntity: $objectEntity) === false) {
-			return;
-		}
-
-		try {
-			$this->removeObjectFolder(fileService: $this->fileService, objectEntity: $objectEntity);
-		} catch (\Throwable $e) {
-			// A missing or legacy folder must not abort the permanent delete.
-			$this->logFolderRemovalFailure(objectEntity: $objectEntity, error: $e);
-		}
-	}//end deleteObjectFolder()
-
-	/**
-	 * Whether the object has a folder bound to it.
-	 *
-	 * @param ObjectEntity $objectEntity The object.
-	 *
-	 * @return bool
-	 */
-	private static function hasBoundFolder(ObjectEntity $objectEntity): bool {
-		$folderBinding = $objectEntity->getFolder();
-		return ($folderBinding !== null && $folderBinding !== '');
-	}//end hasBoundFolder()
-
-	/**
-	 * Delete the object's Nextcloud folder, when it resolves, and log the removal.
-	 *
-	 * @param ObjectFolderLookupInterface $fileService  The file service.
-	 * @param ObjectEntity               $objectEntity The object.
-	 *
-	 * @return void
-	 */
-	private function removeObjectFolder(ObjectFolderLookupInterface $fileService, ObjectEntity $objectEntity): void {
-		$folder = $fileService->getObjectFolder(objectEntity: $objectEntity);
-		if ($folder === null) {
-			return;
-		}
-
-		$folder->delete();
-
-		$this->logger->info(
-			message: '[DeleteObject] Removed Nextcloud folder for permanently deleted object',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'uuid' => $objectEntity->getUuid(),
-			]
-		);
-	}//end removeObjectFolder()
-
-	/**
-	 * Log a folder that could not be removed during a permanent delete.
-	 *
-	 * @param ObjectEntity $objectEntity The object.
-	 * @param \Throwable   $error        Why it could not be removed.
-	 *
-	 * @return void
-	 */
-	private function logFolderRemovalFailure(ObjectEntity $objectEntity, \Throwable $error): void {
-		$this->logger->warning(
-			message: '[DeleteObject] Failed to remove Nextcloud folder during permanent delete',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'uuid' => $objectEntity->getUuid(),
-				'error' => $error->getMessage(),
-			]
-		);
-	}//end logFolderRemovalFailure()
 
 	/**
 	 * Perform pre-flight deletion analysis for an object.
@@ -504,7 +326,7 @@ class DeleteObject {
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
 	public function canDelete(ObjectEntity $object): DeletionAnalysis {
-		return $this->integrity->analyse(object: $object);
+		return $this->checks->integrity->analyse(object: $object);
 	}//end canDelete()
 
 	/**
@@ -518,7 +340,7 @@ class DeleteObject {
 	 *                                 `scoped` the register and schema resolve to one magic table and the
 	 *                                 lookup MUST target only that table: a UUID in another scope raises
 	 *                                 DoesNotExistException without touching any row (#1638); otherwise the
-	 *                                 legacy cross-table lookup via `findAcrossAllSources` is used.
+	 *                                 legacy cross-table lookup via `findAcross` is used.
 	 *                                 `preResolved` lets a bulk caller skip the per-object lookup; it is
 	 *                                 ignored unless its uuid matches and both scope values are entities.
 	 * @param bool $_rbac Whether to apply RBAC checks (default: true).
@@ -557,12 +379,16 @@ class DeleteObject {
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException If `scoped` is set and the UUID is not present
 	 *                                                    in the given (register, schema) magic table.
 	 * @throws HookStoppedException When a delete guard refuses.
+	 * @throws \OCA\OpenRegister\Exception\ActingHumanRefusedException When a machine delete names no human it may act for.
 	 * @throws Exception If there is an error during deletion.
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 * @spec openspec/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
 	 */
 	public function deleteObject(DeletionRequest $request, bool $_rbac=true, bool $_multitenancy=true): bool {
 		// Read-only projection guard: a schema served from an external source
@@ -571,11 +397,13 @@ class DeleteObject {
 		// delegateObjectSourceDelete()). Delete RBAC already ran upstream in
 		// ObjectService::delete before this dispatch.
 		$schema = $request->schema;
+		$this->assertActingHuman(schema: $schema);
+
 		if ($schema instanceof Schema && $schema->getObjectSource() !== null) {
-			return $this->delegateObjectSourceDelete(schema: $schema, request: $request);
+			return $this->externalDelete->delete(schema: $schema, request: $request);
 		}
 
-		\OCA\OpenRegister\Service\WritePhaseProbe::stamp('del.handler.in');
+		(new WritePhaseProbe())->stamp('del.handler.in');
 
 		// Reset cascade count for root deletions.
 		if ($request->options->isRoot() === true) {
@@ -584,12 +412,28 @@ class DeleteObject {
 
 		$context = $this->resolveDeletionContext(request: $request, _rbac: $_rbac, _multitenancy: $_multitenancy);
 
-		\OCA\OpenRegister\Service\WritePhaseProbe::stamp('del.ctx');
+		(new WritePhaseProbe())->stamp('del.ctx');
 
 		$caller = new DeleteCaller(userId: $request->options->actingUserId, rbac: $_rbac, multitenancy: $_multitenancy, reach: $request->options->reach);
 
 		return $this->deleteResolved(run: new DeletionRun(context: $context, uuid: $request->uuid, caller: $caller), options: $request->options);
 	}//end deleteObject()
+
+	/**
+	 * A machine delete names the human it acts for, when the instance or schema requires it (REQ-SAT-006).
+	 *
+	 * @param Register|Schema|int|string|null $schema The request's schema reference.
+	 *
+	 * @return void
+	 */
+	private function assertActingHuman(mixed $schema): void {
+		$writtenSchema = null;
+		if ($schema instanceof Schema) {
+			$writtenSchema = $schema;
+		}
+
+		$this->checks->actingHuman?->assertMayWrite(schema: $writtenSchema);
+	}//end assertActingHuman()
 
 	/**
 	 * Run integrity handling for a root deletion, then delete the resolved object.
@@ -603,6 +447,8 @@ class DeleteObject {
 	 * @throws HookStoppedException When a delete guard refuses.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
 	 */
 	private function deleteResolved(DeletionRun $run, DeletionOptions $options): bool {
 		// Root deletions: check referential integrity and handle cascade.
@@ -613,34 +459,62 @@ class DeleteObject {
 			}
 		}
 
-		\OCA\OpenRegister\Service\WritePhaseProbe::stamp('del.integrity');
+		(new WritePhaseProbe())->stamp('del.integrity');
 
+		return $this->deleteOrReportFailure(run: $run, permanent: $options->permanent);
+	}//end deleteResolved()
+
+	/**
+	 * Delete the resolved object; a failure other than a guard's refusal is logged and answered false.
+	 *
+	 * @param DeletionRun $run       The resolved context and the uuid asked for.
+	 * @param bool        $permanent Whether the object is destroyed instead of tombstoned.
+	 *
+	 * @return bool Whether the deletion was successful.
+	 *
+	 * @throws HookStoppedException When a delete guard refuses.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Permanent is the caller's deletion mode, passed through.
+	 */
+	private function deleteOrReportFailure(DeletionRun $run, bool $permanent): bool {
 		try {
 			// Pass the already-resolved scope so delete() skips its own re-find.
-			return $this->delete(object: $run->object(), options: new RemovalOptions(permanent: $options->permanent, table: $run->table()));
+			return $this->delete(object: $run->object(), options: new RemovalOptions(permanent: $permanent, table: $run->table()));
 		} catch (HookStoppedException $e) {
 			// A guard's refusal carries its own message and status for the caller.
 			throw $e;
 		} catch (Exception $e) {
-			$this->logger->warning(
-				message: '[DeleteObject] Delete failed',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'uuid' => $run->uuid,
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->logDeleteFailed(uuid: $run->uuid, error: $e);
 			return false;
 		}//end try
-	}//end deleteResolved()
+	}//end deleteOrReportFailure()
+
+	/**
+	 * Log a delete that failed for any reason other than a guard's refusal.
+	 *
+	 * @param string    $uuid  The object's uuid.
+	 * @param Exception $error Why it failed.
+	 *
+	 * @return void
+	 */
+	private function logDeleteFailed(string $uuid, Exception $error): void {
+		$this->logger->warning(
+			message: '[DeleteObject] Delete failed',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'uuid' => $uuid,
+				'error' => $error->getMessage(),
+			]
+		);
+	}//end logDeleteFailed()
 
 	/**
 	 * Resolve the lookup context for a deletion call.
 	 *
 	 * Centralises the branch between the pre-resolved entity, the scoped
 	 * MagicMapper::find() path (introduced for #1638) and the legacy
-	 * `findAcrossAllSources` cross-table scan.
+	 * `findAcross` cross-table scan.
 	 *
 	 * @param DeletionRequest $request       The scope, the uuid, `scoped` and `preResolved`.
 	 * @param bool            $_rbac         Whether to apply RBAC checks.
@@ -666,28 +540,55 @@ class DeleteObject {
 		// #1638 (cross-scope silent deletes).
 		$table = self::concreteTable(request: $request);
 		if ($request->options->scoped === true && $table !== null) {
-			$scopedObject = $this->objectEntityMapper->find(
-				identifier: $request->uuid,
-				register: $table->register,
-				schema: $table->schema,
-				includeDeleted: true,
-				_rbac: $_rbac,
-				_multitenancy: $_multitenancy
-			);
-
-			return ['object' => $scopedObject, 'register' => $table->register, 'schema' => $table->schema];
+			return $this->findInTable(request: $request, filters: [$_rbac, $_multitenancy]);
 		}
 
-		// Legacy path: cross-table scan via findAcrossAllSources — still in
-		// use by every unscoped caller. Soft-deprecated; preferred call site
-		// is the scoped branch above.
-		return $this->objectEntityMapper->findAcrossAllSources(
-			identifier: $request->uuid,
-			includeDeleted: true,
-			_rbac: $_rbac,
-			_multitenancy: $_multitenancy
-		);
+		return $this->findAcrossSources(request: $request, filters: [$_rbac, $_multitenancy]);
 	}//end resolveDeletionContext()
+
+	/**
+	 * Legacy path: cross-table scan via findAcross — still in use by
+	 * every unscoped caller. Soft-deprecated; the preferred call site is the
+	 * scoped lookup.
+	 *
+	 * @param DeletionRequest $request The request, naming the uuid.
+	 * @param array{bool, bool} $filters Whether to apply RBAC, and whether to apply multitenancy.
+	 *
+	 * @return array{object: ObjectEntity, register: Register|int|string, schema: Schema|int|string} The found context.
+	 */
+	private function findAcrossSources(DeletionRequest $request, array $filters): array {
+		[$rbac, $multitenancy] = $filters;
+		return $this->store->objectEntityMapper->findAcross(
+			find: new MagicIdentifierFind(identifier: $request->uuid, includeDeleted: true),
+			_rbac: $rbac,
+			_multitenancy: $multitenancy
+		);
+	}//end findAcrossSources()
+
+	/**
+	 * Find the object in exactly the request's magic table, deleted rows included.
+	 *
+	 * @param DeletionRequest   $request The uuid asked for, with a concrete register and schema.
+	 * @param array{bool, bool} $filters Whether to apply RBAC, and whether to apply multitenancy.
+	 *
+	 * @return array{object: ObjectEntity, register: Register, schema: Schema}
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException If the UUID is not present in that table.
+	 */
+	private function findInTable(DeletionRequest $request, array $filters): array {
+		// A RegisterSchema, never null: the caller checked that both are concrete entities.
+		$table  = self::concreteTable(request: $request);
+		$object = $this->store->objectEntityMapper->find(
+			identifier: $request->uuid,
+			register: $table->register,
+			schema: $table->schema,
+			includeDeleted: true,
+			_rbac: $filters[0],
+			_multitenancy: $filters[1]
+		);
+
+		return ['object' => $object, 'register' => $table->register, 'schema' => $table->schema];
+	}//end findInTable()
 
 	/**
 	 * The context of a caller that already resolved the entity, or null.
@@ -747,59 +648,72 @@ class DeleteObject {
 	 * @throws Exception If a child may not be deleted, or the cascade transaction fails
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DeletionAnalysis is a stateless helper over its arguments; there is nothing to inject.
+	 * WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
 	 */
 	private function handleIntegrityDeletion(DeletionRun $run, bool $permanent): ?bool {
-		$object = $run->object();
+		$this->askRootGuards(object: $run->object());
 
-		// The root's guards answer before any child is cascaded away.
-		$this->objectEntityMapper->assertDeletable(entity: $object);
-		$this->guardsAsked[(string)$object->getUuid()] = true;
-
-		$children = $this->permittedCascadeChildren(run: $run);
-
-		$schemaId = $object->getSchema();
-		$hasIntegrityAction = $this->integrity->governs(schemaId: $schemaId);
-
-		\OCA\OpenRegister\Service\WritePhaseProbe::stamp('del.relindex');
-
-		if ($hasIntegrityAction === false && $children === []) {
+		$children = $this->cascadeChildren->permittedCascadeChildren(run: $run);
+		$analysis = $this->integrityAnalysis(run: $run);
+		if ($analysis === null && $children === []) {
 			return null;
 		}
 
-		$analysis = DeletionAnalysis::empty();
-		if ($hasIntegrityAction === true) {
-			$analysis = $this->integrity->analyse(object: $object);
-		}
+		$analysis ??= DeletionAnalysis::empty();
+		$this->cascadeScope->refuseUnreachedDependents(run: $run, analysis: $analysis, children: $children);
 
-		if ($analysis->deletable === false) {
-			$this->logAndThrowRestrict(run: $run, analysis: $analysis);
-		}
-
-		$this->refuseUnreachedDependents(run: $run, analysis: $analysis, children: $children);
-
-		return $this->executeIntegrityTransaction(run: $run, analysis: self::withChildren(analysis: $analysis, children: $children), children: $children, permanent: $permanent);
+		return $this->executeIntegrityTransaction(
+			run: $run,
+			analysis: $this->shapes->withChildren(analysis: $analysis, children: $children),
+			children: $children,
+			permanent: $permanent
+		);
 	}//end handleIntegrityDeletion()
 
 	/**
-	 * Log a RESTRICT block and throw the exception.
+	 * The root's onDelete analysis, or null when its schema has no onDelete actions; refused when RESTRICT blocks it.
 	 *
-	 * @param DeletionRun      $run      The resolved context and the uuid asked for.
-	 * @param DeletionAnalysis $analysis The analysis result
+	 * @param DeletionRun $run The root and the caller.
 	 *
-	 * @return never
+	 * @return DeletionAnalysis|null The analysis.
 	 *
-	 * @throws ReferentialIntegrityException Always thrown
+	 * @throws ReferentialIntegrityException If blocked by RESTRICT.
 	 *
-	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 * @SuppressWarnings(PHPMD.StaticAccess) WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
 	 */
-	private function logAndThrowRestrict(DeletionRun $run, DeletionAnalysis $analysis): never {
-		[$userId] = $this->attribution->actingUser();
+	private function integrityAnalysis(DeletionRun $run): ?DeletionAnalysis {
+		$governed = $this->checks->integrity->governs(schemaId: $run->object()->getSchema());
 
-		$this->integrity->refuse(
-			refused: new RefusedDeletion(objectUuid: $run->uuid, schemaId: $run->object()->getSchema(), userId: $userId),
-			analysis: $analysis
-		);
-	}//end logAndThrowRestrict()
+		(new WritePhaseProbe())->stamp('del.relindex');
+
+		if ($governed === false) {
+			return null;
+		}
+
+		$analysis = $this->checks->integrity->analyse(object: $run->object());
+		if ($analysis->deletable === false) {
+			$this->cascadeScope->logAndThrowRestrict(run: $run, analysis: $analysis);
+		}
+
+		return $analysis;
+	}//end integrityAnalysis()
+
+	/**
+	 * The root's guards answer before any child is cascaded away; delete() then skips them.
+	 *
+	 * @param ObjectEntity $object The root.
+	 *
+	 * @return void
+	 *
+	 * @throws HookStoppedException When a delete guard refuses.
+	 */
+	private function askRootGuards(ObjectEntity $object): void {
+		$this->store->objectEntityMapper->assertDeletable(entity: $object);
+		$this->guardsAsked[(string)$object->getUuid()] = true;
+	}//end askRootGuards()
+
 
 	/**
 	 * Run the cascade and the root deletion within one transaction.
@@ -820,10 +734,31 @@ class DeleteObject {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function executeIntegrityTransaction(DeletionRun $run, DeletionAnalysis $analysis, array $children, bool $permanent): bool {
+		$result = $this->applyAtomically(
+			run: $run,
+			work: fn (): bool => $this->applyIntegrityAndDeleteRoot(run: $run, analysis: $analysis, permanent: $permanent)
+		);
+		if ($result === false) {
+			return false;
+		}
+
+		$this->softRemoval->invalidateCachesForDeleted(deleted: $this->shapes->withoutRetained(children: $children, retained: $this->lastRetainedTargets));
+		return true;
+	}//end executeIntegrityTransaction()
+
+	/**
+	 * Run the integrity actions and the root delete in one transaction; a rollback is logged.
+	 *
+	 * @param DeletionRun     $run  The resolved context and the uuid asked for.
+	 * @param Closure(): bool $work The integrity actions and the root delete.
+	 *
+	 * @return bool True if deletion succeeded
+	 *
+	 * @throws Exception If the transaction fails
+	 */
+	private function applyAtomically(DeletionRun $run, Closure $work): bool {
 		try {
-			$result = $this->integrity->atomically(
-				work: fn (): bool => $this->applyIntegrityAndDeleteRoot(run: $run, analysis: $analysis, permanent: $permanent)
-			);
+			return $this->checks->integrity->atomically(work: $work);
 		} catch (Exception $e) {
 			$this->logger->error(
 				message: '[DeleteObject] Transaction rolled back: cascade or delete failed',
@@ -836,14 +771,26 @@ class DeleteObject {
 			);
 			throw $e;
 		}//end try
+	}//end applyAtomically()
 
-		if ($result === false) {
-			return false;
-		}
+	/**
+	 * Who and what a cascade delete of this run is attributed to.
+	 *
+	 * @param DeletionRun $run The run.
+	 *
+	 * @return CascadeDeleteOrigin The origin: acting user and organisation, source, trigger schema and evidence window.
+	 */
+	private function cascadeOrigin(DeletionRun $run): CascadeDeleteOrigin {
+		[$userId, $activeOrg] = $this->recording->attribution->actingUser();
 
-		$this->invalidateCachesForDeleted(deleted: self::withoutRetained(children: $children, retained: $this->lastRetainedTargets));
-		return true;
-	}//end executeIntegrityTransaction()
+		return new CascadeDeleteOrigin(
+			userId: $userId,
+			cascadeSource: $run->uuid,
+			triggerSchemaSlug: $run->triggerSlug(),
+			organisationId: $activeOrg,
+			evidenceUntil: $this->recording->attribution->recoveryWindowEnd(schema: $run->table()?->schema)
+		);
+	}//end cascadeOrigin()
 
 	/**
 	 * Apply the integrity actions and delete the root, counting the cascade.
@@ -857,378 +804,42 @@ class DeleteObject {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function applyIntegrityAndDeleteRoot(DeletionRun $run, DeletionAnalysis $analysis, bool $permanent): bool {
-		[$userId, $activeOrg] = $this->attribution->actingUser();
-
-		$integrityResult = $this->integrity->apply(
-			analysis: $analysis,
-			origin: new CascadeDeleteOrigin(userId: $userId, cascadeSource: $run->uuid, triggerSchemaSlug: $run->triggerSlug(), organisationId: $activeOrg)
-		);
+		$integrityResult = $this->checks->integrity->apply(analysis: $analysis, origin: $this->cascadeOrigin(run: $run));
 
 		// A RETAINED RECORD STAYS LIVE EVEN WHEN ITS PARENT GOES, so it is not
 		// a cascade casualty and must not be counted as one.
 		$this->lastRetainedTargets = $integrityResult['retained'];
-
-		$cCount = (count($analysis->cascadeTargets) - count($this->lastRetainedTargets));
-		$nCount = count($analysis->nullifyTargets);
-		$dCount = count($analysis->defaultTargets);
-		$this->lastCascadeCount = (max(0, $cCount) + $nCount + $dCount);
+		$this->lastCascadeCount    = $this->shapes->cascadeCount(analysis: $analysis, retained: count($this->lastRetainedTargets));
 
 		return $this->delete(
 			object: $run->object(),
-			options: new RemovalOptions(cascadeContext: self::buildCascadeContext(run: $run, analysis: $analysis), permanent: $permanent, table: $run->table())
+			options: new RemovalOptions(
+				cascadeContext: $this->shapes->buildCascadeContext(run: $run, analysis: $analysis),
+				permanent: $permanent,
+				table: $run->table()
+			)
 		);
 	}//end applyIntegrityAndDeleteRoot()
 
-	/**
-	 * The analysis with the `cascade: true` children added as cascade targets.
-	 *
-	 * A child that is an onDelete cascade target already is not added twice.
-	 *
-	 * @param DeletionAnalysis            $analysis The onDelete analysis.
-	 * @param array<string, CascadeChild> $children The checked children, keyed by uuid.
-	 *
-	 * @return DeletionAnalysis
-	 */
-	private static function withChildren(DeletionAnalysis $analysis, array $children): DeletionAnalysis {
-		$targets = $analysis->cascadeTargets;
-		$known   = array_flip(array_map(static fn (array $target): string => (string)($target['objectUuid'] ?? ''), $targets));
-		foreach ($children as $uuid => $child) {
-			if (isset($known[$uuid]) === false) {
-				$targets[] = $child->cascadeTarget();
-			}
-		}
 
-		return new DeletionAnalysis(
-			deletable: true,
-			effects: new DeletionEffects(
-				cascadeTargets: $targets,
-				nullifyTargets: $analysis->nullifyTargets,
-				defaultTargets: $analysis->defaultTargets
-			),
-			chainPaths: $analysis->chainPaths
-		);
-	}//end withChildren()
 
-	/**
-	 * The children the cascade deleted: all but the retained ones.
-	 *
-	 * @param array<string, CascadeChild>      $children The checked children, keyed by uuid.
-	 * @param array<int, array<string, mixed>> $retained The retained reports.
-	 *
-	 * @return array<int, ObjectEntity>
-	 */
-	private static function withoutRetained(array $children, array $retained): array {
-		foreach ($retained as $report) {
-			unset($children[(string)($report['uuid'] ?? '')]);
-		}
 
-		return array_values(array_map(static fn (CascadeChild $child): ObjectEntity => $child->entity, $children));
-	}//end withoutRetained()
 
-	/**
-	 * Refuse the delete when the caller's reach does not cover every object it would change.
-	 *
-	 * Asked of each onDelete cascade, set-null and set-default target and each `cascade: true`
-	 * child, before anything is written. The blocker names the property, not the object.
-	 *
-	 * @param DeletionRun                 $run      The root and the caller's reach.
-	 * @param DeletionAnalysis            $analysis The onDelete analysis.
-	 * @param array<string, CascadeChild> $children The checked `cascade: true` children, keyed by uuid.
-	 *
-	 * @return void
-	 *
-	 * @throws ReferentialIntegrityException When a dependent is outside the reach.
-	 *
-	 * @spec openspec/specs/federation-scope-enforcement/spec.md
-	 */
-	private function refuseUnreachedDependents(DeletionRun $run, DeletionAnalysis $analysis, array $children): void {
-		$reach = $run->caller->reach;
-		if ($reach === null) {
-			return;
-		}
 
-		$dependents = array_merge($analysis->cascadeTargets, $analysis->nullifyTargets, $analysis->defaultTargets);
-		foreach ($children as $child) {
-			$dependents[] = $child->cascadeTarget();
-		}
 
-		foreach ($dependents as $dependent) {
-			if ($reach((string)($dependent['objectUuid'] ?? '')) !== true) {
-				$blocked = self::blockedDependent(run: $run, propertyName: (string)($dependent['property'] ?? ''), reason: 'out_of_reach');
-				$this->logAndThrowRestrict(run: $run, analysis: $blocked);
-			}
-		}
-	}//end refuseUnreachedDependents()
 
-	/**
-	 * The live `cascade: true` children of the root, each checked the way a direct delete of it is.
-	 *
-	 * Each referenced id is looked up in the table its property names, with the caller's RBAC
-	 * and organisation filters. An id that is not there refuses the root delete, so a
-	 * reference cannot reach an object in another register, schema or organisation. A found
-	 * child must pass the direct-delete refusals and the caller's delete right. Already
-	 * deleted children are left out.
-	 *
-	 * @param DeletionRun $run The root, its table and the caller.
-	 *
-	 * @return array<string, CascadeChild> The children to delete, keyed by uuid.
-	 *
-	 * @throws ReferentialIntegrityException When a referenced id is outside its property's table.
-	 * @throws Exception When a child may not be deleted.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function permittedCascadeChildren(DeletionRun $run): array {
-		$table = $run->table();
-		if ($table === null) {
-			return [];
-		}
 
-		$children = [];
-		foreach (($table->schema->getProperties() ?? []) as $propertyName => $property) {
-			if (self::isCascadeProperty(property: $property) === false) {
-				continue;
-			}
 
-			$ids = self::usableCascadeIds(candidates: self::cascadeCandidatesOf(value: $run->object()->getObject()[$propertyName] ?? null));
-			if ($ids === []) {
-				continue;
-			}
 
-			$childTable = $this->integrity->cascadePropertyTable(property: $property, owner: $table);
-			foreach ($ids as $id) {
-				$child = $this->permittedCascadeChild(run: $run, childTable: $childTable, id: $id, propertyName: (string)$propertyName);
-				if ($child !== null) {
-					$children[(string)$child->getUuid()] = new CascadeChild(entity: $child, property: (string)$propertyName);
-				}
-			}
-		}
 
-		return $children;
-	}//end permittedCascadeChildren()
 
-	/**
-	 * One `cascade: true` child, found in its property's table and checked; null when already deleted.
-	 *
-	 * @param DeletionRun         $run          The root and the caller.
-	 * @param RegisterSchema|null $childTable   The table the property names; null when it does not resolve.
-	 * @param string              $id           The referenced id.
-	 * @param string              $propertyName The cascade property.
-	 *
-	 * @return ObjectEntity|null The child, or null when it is deleted already.
-	 *
-	 * @throws ReferentialIntegrityException When the child is not in the table.
-	 * @throws Exception When the child may not be deleted.
-	 */
-	private function permittedCascadeChild(DeletionRun $run, ?RegisterSchema $childTable, string $id, string $propertyName): ?ObjectEntity {
-		$child = null;
-		if ($childTable !== null && $this->rowRules !== null) {
-			$child = $this->findCascadeChild(run: $run, childTable: $childTable, id: $id);
-		}
 
-		if ($child === null) {
-			$this->logAndThrowRestrict(run: $run, analysis: self::blockedDependent(run: $run, propertyName: $propertyName));
-		}
 
-		if ($child->isSoftDeleted() === true) {
-			return null;
-		}
 
-		$this->rowRules->assertDeletable(row: $child, table: $childTable, caller: $run->caller);
-		return $child;
-	}//end permittedCascadeChild()
 
-	/**
-	 * The child with this id in the table, as the caller may see it, or null.
-	 *
-	 * @param DeletionRun    $run        The caller.
-	 * @param RegisterSchema $childTable The table the property names.
-	 * @param string         $id         The referenced id.
-	 *
-	 * @return ObjectEntity|null
-	 */
-	private function findCascadeChild(DeletionRun $run, RegisterSchema $childTable, string $id): ?ObjectEntity {
-		try {
-			return $this->objectEntityMapper->find(
-				identifier: $id,
-				register: $childTable->register,
-				schema: $childTable->schema,
-				includeDeleted: true,
-				_rbac: $run->caller->rbac,
-				_multitenancy: $run->caller->multitenancy
-			);
-		} catch (DoesNotExistException $e) {
-			return null;
-		}
-	}//end findCascadeChild()
 
-	/**
-	 * The analysis that refuses a root over one dependent: a cascade child outside its table, or one outside the reach.
-	 *
-	 * The blocker names the property, not the referenced id.
-	 *
-	 * @param DeletionRun $run          The root.
-	 * @param string      $propertyName The cascade property.
-	 * @param string      $reason       Why the dependent blocks.
-	 *
-	 * @return DeletionAnalysis
-	 */
-	private static function blockedDependent(DeletionRun $run, string $propertyName, string $reason='out_of_scope'): DeletionAnalysis {
-		return new DeletionAnalysis(
-			deletable: false,
-			blockers: [[
-				'objectUuid' => '',
-				'schema' => $run->object()->getSchema(),
-				'property' => $propertyName,
-				'action' => 'CASCADE',
-				'reason' => $reason,
-				'chain' => [],
-			]]
-		);
-	}//end blockedDependent()
 
-	/**
-	 * Build cascade context metadata for audit trail tagging.
-	 *
-	 * @param DeletionRun      $run      The root's context (trigger schema) and uuid.
-	 * @param DeletionAnalysis $analysis The deletion analysis
-	 *
-	 * @return array|null The cascade context, or null if no cascades occurred
-	 *
-	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
-	 */
-	private static function buildCascadeContext(DeletionRun $run, DeletionAnalysis $analysis): ?array {
-		$cascadeCount = count($analysis->cascadeTargets);
-		$nullifyCount = count($analysis->nullifyTargets);
-		$defaultCount = count($analysis->defaultTargets);
 
-		if ($cascadeCount === 0 && $nullifyCount === 0 && $defaultCount === 0) {
-			return null;
-		}
-
-		return [
-			'action_type' => 'referential_integrity.root_delete',
-			'triggerObject' => $run->uuid,
-			'triggerSchema' => $run->triggerSlug(),
-			'cascadeDeleteCount' => $cascadeCount,
-			'setNullCount' => $nullifyCount,
-			'setDefaultCount' => $defaultCount,
-		];
-
-	}//end buildCascadeContext()
-
-	/**
-	 * Whether a schema property declares `cascade: true`.
-	 *
-	 * @param mixed $property The property definition.
-	 *
-	 * @return bool
-	 */
-	private static function isCascadeProperty(mixed $property): bool {
-		return (isset($property['cascade']) === true && $property['cascade'] === true);
-	}//end isCascadeProperty()
-
-	/**
-	 * The candidate references in one cascade property's value: none for null,
-	 * the members of an array, or the single value.
-	 *
-	 * @param mixed $value The property value.
-	 *
-	 * @return array<mixed>
-	 */
-	private static function cascadeCandidatesOf(mixed $value): array {
-		if ($value === null) {
-			return [];
-		}
-
-		if (is_array($value) === true) {
-			return $value;
-		}
-
-		return [$value];
-	}//end cascadeCandidatesOf()
-
-	/**
-	 * The scalar, non-empty candidates as id strings, in order.
-	 *
-	 * @param array<mixed> $candidates The candidate references.
-	 *
-	 * @return array<int, string>
-	 */
-	private static function usableCascadeIds(array $candidates): array {
-		$ids = [];
-		foreach ($candidates as $candidate) {
-			if (is_scalar($candidate) === false || (string)$candidate === '') {
-				continue;
-			}
-
-			$ids[] = (string)$candidate;
-		}
-
-		return $ids;
-	}//end usableCascadeIds()
-
-	/**
-	 * Invalidate caches per soft-deleted object (parity with delete()).
-	 *
-	 * @param ObjectEntity[] $deleted The successfully soft-deleted entities.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function invalidateCachesForDeleted(array $deleted): void {
-		foreach ($deleted as $entity) {
-			$registerIdInt = null;
-			if (is_numeric($entity->getRegister()) === true) {
-				$registerIdInt = (int)$entity->getRegister();
-			}
-
-			$schemaIdInt = null;
-			if (is_numeric($entity->getSchema()) === true) {
-				$schemaIdInt = (int)$entity->getSchema();
-			}
-
-			try {
-				$this->cacheHandler->invalidateForObjectChange(
-					object: $entity,
-					operation: 'soft_delete',
-					registerId: $registerIdInt,
-					schemaId: $schemaIdInt
-				);
-			} catch (\Exception $e) {
-				// Cache invalidation failures never abort a delete (parity with delete()).
-				$this->logger->warning(
-					message: '[DeleteObject] Cache invalidation failed after a soft delete',
-					context: [
-						'uuid' => $entity->getUuid(),
-						'exception' => $e->getMessage(),
-					]
-				);
-			}//end try
-		}//end foreach
-	}//end invalidateCachesForDeleted()
-
-	/**
-	 * Check if audit trails are enabled in the settings
-	 *
-	 * @return bool True if audit trails are enabled, false otherwise
-	 *
-	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
-	 */
-	private function isAuditTrailsEnabled(): bool {
-		try {
-			$retentionSettings = $this->settingsService->getRetentionSettingsOnly();
-			return $retentionSettings['auditTrailsEnabled'] ?? true;
-		} catch (\Exception $e) {
-			// If we can't get settings, default to enabled for safety.
-			$this->logger->warning(
-				message: '[DeleteObject] Failed to check audit trails setting, defaulting to enabled',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
-			return true;
-		}
-	}//end isAuditTrailsEnabled()
 
 	/**
 	 * Get the count of cascade-deleted objects from the last deleteObject() call.
@@ -1259,154 +870,10 @@ class DeleteObject {
 		return $this->lastRetainedTargets;
 	}//end getLastRetainedCascadeTargets()
 
-	/**
-	 * Delegate a delete on an object-source schema to its writable provider.
-	 *
-	 * Preserves the v1 read-only rejection unless the annotation carries
-	 * `readOnly: false` AND a writable provider is registered AND the register
-	 * resolves. External deletes are hard deletes; zero affected rows surfaces
-	 * as the same DoesNotExistException (404) an absent native object produces.
-	 *
-	 * @param Schema          $schema  The sourced schema, carrying the `x-openregister-object-source` annotation.
-	 * @param DeletionRequest $request The register (entity or identifier) and the object id (external key).
-	 *
-	 * @return bool True when the external row was deleted.
-	 *
-	 * @throws \RuntimeException When the schema is not writable (v1 rejection).
-	 * @throws \OCP\AppFramework\Db\DoesNotExistException When no external row matches the id.
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Fail-closed writable checks require explicit branching
-	 * @SuppressWarnings(PHPMD.NPathComplexity)      Fail-closed writable checks require explicit branching
-	 */
-	private function delegateObjectSourceDelete(Schema $schema, DeletionRequest $request): bool {
-		$objectSource   = $schema->getObjectSource();
-		$provider       = $this->objectSourceProvider(objectSource: $objectSource);
-		$registerEntity = $this->objectSourceRegister(register: $request->register);
-		if (self::isWritableSource(objectSource: $objectSource, provider: $provider) === false || $registerEntity === null) {
-			throw self::readOnlySourceRefusal(schema: $schema, objectSource: $objectSource);
-		}
 
-		$source = new SourcedTable(table: new RegisterSchema(register: $registerEntity, schema: $schema), config: ($objectSource['config'] ?? []));
 
-		// Pre-read for the audit record (best effort).
-		$old = $provider->find(source: $source, id: $request->uuid);
-		if ($provider->remove(source: $source, id: $request->uuid) === false) {
-			throw new DoesNotExistException('No external row matches id ' . $request->uuid);
-		}
 
-		$this->auditExternalDelete(old: $old, uuid: $request->uuid);
-		return true;
-	}//end delegateObjectSourceDelete()
 
-	/**
-	 * The provider an object-source block names, or null without a registry.
-	 *
-	 * @param array<string, mixed> $objectSource The schema's object-source block.
-	 *
-	 * @return \OCA\OpenRegister\Service\ObjectSource\ObjectSourceProvider|null The provider.
-	 */
-	private function objectSourceProvider(array $objectSource): ?\OCA\OpenRegister\Service\ObjectSource\ObjectSourceProvider {
-		if ($this->objectSourceRegistry === null) {
-			return null;
-		}
 
-		return $this->objectSourceRegistry->get((string)$objectSource['provider']);
-	}//end objectSourceProvider()
 
-	/**
-	 * Whether the schema opted in to writes AND its provider can write.
-	 *
-	 * @param array<string, mixed> $objectSource The schema's object-source block.
-	 * @param mixed                $provider     The provider, or null.
-	 *
-	 * @return bool
-	 *
-	 * @phpstan-assert-if-true \OCA\OpenRegister\Service\ObjectSource\WritableObjectSourceProvider $provider
-	 */
-	private static function isWritableSource(array $objectSource, mixed $provider): bool {
-		$writableOptIn = (($objectSource['readOnly'] ?? true) === false);
-		$writable = ($provider instanceof \OCA\OpenRegister\Service\ObjectSource\WritableObjectSourceProvider);
-
-		return $writableOptIn === true && $writable === true;
-	}//end isWritableSource()
-
-	/**
-	 * The refusal of a delete on a source that is (for this delete) a read-only projection.
-	 *
-	 * @param Schema               $schema       The schema.
-	 * @param array<string, mixed> $objectSource The schema's object-source block.
-	 *
-	 * @return RuntimeException The refusal.
-	 */
-	private static function readOnlySourceRefusal(Schema $schema, array $objectSource): RuntimeException {
-		return new RuntimeException(
-			sprintf(
-				'Schema "%s" is a read-only projection of object-source provider "%s"; deletes are not allowed.',
-				(string)$schema->getSlug(),
-				$objectSource['provider']
-			)
-		);
-	}//end readOnlySourceRefusal()
-
-	/**
-	 * Record the audit row of an external delete, best effort: a failure is logged, never thrown.
-	 *
-	 * @param ObjectEntity|null $old  The row as it was, or null when the pre-read found none.
-	 * @param string            $uuid The id deleted.
-	 *
-	 * @return void
-	 */
-	private function auditExternalDelete(?ObjectEntity $old, string $uuid): void {
-		if ($old === null) {
-			return;
-		}
-
-		try {
-			$this->auditTrailMapper->createAuditTrail(old: $old, new: null, action: 'delete');
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'[DeleteObject] audit trail for external delete on uuid ' . $uuid . ' could not be recorded: ' . $e->getMessage(),
-				['file' => __FILE__, 'line' => __LINE__]
-			);
-		}
-	}//end auditExternalDelete()
-
-	/**
-	 * The register of an object-source delete as an entity, or null when it does not resolve.
-	 *
-	 * @param Register|int|string|null $register The register (entity or identifier).
-	 *
-	 * @return Register|null The register entity.
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 */
-	private function objectSourceRegister(Register|int|string|null $register): ?Register {
-		if ($register instanceof Register) {
-			return $register;
-		}
-
-		if ($register === null || $this->registerMapper === null) {
-			return null;
-		}
-
-		return self::findRegister(registers: $this->registerMapper, register: $register);
-	}//end objectSourceRegister()
-
-	/**
-	 * Look a register up by id; one that cannot be found resolves to null.
-	 *
-	 * @param \OCA\OpenRegister\Db\RegisterMapperInterface $registers The register mapper.
-	 * @param int|string                                    $register  The register id.
-	 *
-	 * @return Register|null The register entity.
-	 */
-	private static function findRegister(\OCA\OpenRegister\Db\RegisterMapperInterface $registers, int|string $register): ?Register {
-		try {
-			return $registers->find($register);
-		} catch (\Throwable $e) {
-			return null;
-		}
-	}//end findRegister()
 }//end class

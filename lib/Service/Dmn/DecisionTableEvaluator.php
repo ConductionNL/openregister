@@ -23,19 +23,21 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+ * @spec openspec/specs/shared-decision-tables/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Dmn;
 
+use OCA\OpenRegister\Kernel\Contracts\DecisionTableEvaluatorInterface;
+
 /**
  * Evaluates a decisionTable definition against a runtime inputs map.
  *
- * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+ * @spec openspec/specs/shared-decision-tables/spec.md
  */
-class DecisionTableEvaluator {
+class DecisionTableEvaluator implements DecisionTableEvaluatorInterface {
 
 	/**
 	 * The hit policies this evaluator implements.
@@ -119,8 +121,9 @@ class DecisionTableEvaluator {
 	 *                                     `invalid_expression`, `no_rule_matched`,
 	 *                                     `hit_policy_violation`, `hit_policy_not_implemented`.
 	 *
-	 * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+	 * @spec openspec/specs/shared-decision-tables/spec.md
 	 */
+	#[\Override]
 	public function evaluate(array $decisionTable, array $inputs): array {
 		$declaredInputs = self::normaliseFields(fields: ($decisionTable['inputs'] ?? []));
 		$declaredOutputs = self::normaliseFields(fields: ($decisionTable['outputs'] ?? []));
@@ -152,7 +155,8 @@ class DecisionTableEvaluator {
 		foreach ($this->rulesOf(decisionTable: $decisionTable) as $index => $rule) {
 			$cells = ['id' => ($rule['id'] ?? $index), 'inputEntries' => ($rule['inputEntries'] ?? null)];
 			if ($this->ruleMatches(cells: $cells, inputs: $inputs) === true) {
-				$matched[] = $rule;
+				// A rule without an id is reported by its place in the table, not in the match list.
+				$matched[] = $rule + ['id' => (string)$index];
 			}
 		}
 
@@ -290,7 +294,7 @@ class DecisionTableEvaluator {
 	 *
 	 * @throws DecisionEvaluationException `hit_policy_violation` when they differ.
 	 *
-	 * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+	 * @spec openspec/specs/shared-decision-tables/spec.md
 	 */
 	private function assertAllOutputsAgree(RuleMatch $match): void {
 		$first = $match->outputsOf(rule: $match->rules[0]);
@@ -314,7 +318,7 @@ class DecisionTableEvaluator {
 	 *
 	 * @return array<string, array<int, mixed>> The collected outputs.
 	 *
-	 * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+	 * @spec openspec/specs/shared-decision-tables/spec.md
 	 */
 	private function collectOutputs(RuleMatch $match): array {
 		$outputs = [];
@@ -342,7 +346,7 @@ class DecisionTableEvaluator {
 	 *
 	 * @return array<string, mixed> The winning rule.
 	 *
-	 * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+	 * @spec openspec/specs/shared-decision-tables/spec.md
 	 */
 	private function selectWinner(string $hitPolicy, array $matchedRules): array {
 		if ($hitPolicy === 'PRIORITY') {
@@ -364,7 +368,7 @@ class DecisionTableEvaluator {
 	 *
 	 * @return array<string, mixed> The winning rule.
 	 *
-	 * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+	 * @spec openspec/specs/shared-decision-tables/spec.md
 	 */
 	private function highestPriority(array $matchedRules): array {
 		$winner = $matchedRules[0];
@@ -429,6 +433,20 @@ class DecisionTableEvaluator {
 			throw new DecisionEvaluationException(errorCode: 'no_rule_matched');
 		}
 
+		$this->assertHitPolicy(hitPolicy: $hitPolicy, match: $match);
+	}//end assertSingleWinner()
+
+	/**
+	 * Hold a non-empty match to its hit policy: UNIQUE allows one rule, ANY requires the rules to agree.
+	 *
+	 * @param string    $hitPolicy A hit policy other than COLLECT.
+	 * @param RuleMatch $match     The matching rules and the declared outputs.
+	 *
+	 * @return void
+	 *
+	 * @throws DecisionEvaluationException `hit_policy_violation`.
+	 */
+	private function assertHitPolicy(string $hitPolicy, RuleMatch $match): void {
 		if ($hitPolicy === 'UNIQUE' && count($match->rules) > 1) {
 			throw new DecisionEvaluationException(errorCode: 'hit_policy_violation', details: ['matchedRuleIds' => $match->ids()]);
 		}
@@ -436,7 +454,7 @@ class DecisionTableEvaluator {
 		if ($hitPolicy === 'ANY') {
 			$this->assertAllOutputsAgree(match: $match);
 		}
-	}//end assertSingleWinner()
+	}//end assertHitPolicy()
 
 	/**
 	 * The type a declared column type actually evaluates under.

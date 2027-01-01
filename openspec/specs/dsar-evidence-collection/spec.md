@@ -17,11 +17,13 @@ MUST NOT contribute evidence.
 - **WHEN** a leaf app registers an `EvidenceSourceProvider` and a harvest is triggered for a case
 - **THEN** the provider's harvested items MUST be considered for that case
 - **AND** a source that is not registered MUST NOT contribute any evidence item
+- @e2e exclude covered by tests/Unit/Service/Gdpr/Evidence/EvidenceHarvestServiceTest.php::testHarvestEnumeratesExactlyTheRegisteredProviders and ::testUnregisteredSourceContributesNothing (phpunit)
 
 #### Scenario: Providers are discovered through the registry, not hard-coded
 - **WHEN** the harvest service enumerates sources for a case
 - **THEN** it MUST enumerate only the registered providers from the registry
 - **AND** adding a new source MUST NOT require a change to OpenRegister core code
+- @e2e exclude covered by tests/Unit/Service/Gdpr/Evidence/EvidenceHarvestServiceTest.php::testHarvestEnumeratesExactlyTheRegisteredProviders (phpunit)
 
 ### Requirement: Async content-hash-deduplicated evidence collection with per-item status
 OpenRegister SHALL collect evidence asynchronously from the registered providers and record each
@@ -36,11 +38,13 @@ hash-chained audit trail (`AuditTrailMapper`).
 - **WHEN** a harvest collects an item from a provider
 - **THEN** the stored evidence item MUST carry its `sourceId`, its `contentHash`, and a per-item `status`
 - **AND** the attach MUST be recorded in the case's immutable audit trail
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Gdpr\Evidence\EvidenceHarvestServiceTest::testHarvestStoresItemsWithSourceHashStatus (the one save goes through the audited CaseObjectAccessor)
 
 #### Scenario: Re-running a harvest does not duplicate evidence
 - **WHEN** a harvest produces an item whose `contentHash` already exists on the case
 - **THEN** the item MUST NOT be appended again
 - **AND** the case's evidence sub-collection MUST contain exactly one item for that `contentHash`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Gdpr\Evidence\EvidenceHarvestServiceTest::testReHarvestDoesNotDuplicate
 
 #### Scenario: A slow or failing source is visible and re-runnable
 - **WHEN** a provider fails or has not yet returned during an async harvest

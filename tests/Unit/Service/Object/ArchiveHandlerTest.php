@@ -31,29 +31,34 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Object\ArchiveHandler;
 use OCA\OpenRegister\Service\Object\ObjectStateRequest;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
+use OCA\OpenRegister\Tests\Support\AuditChangeCalls;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\ArchiveHandler
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Exception\ArchiveNotOfferedException
- * @uses \OCA\OpenRegister\Exception\NotAuthorizedException
- * @uses \OCA\OpenRegister\Db\FreezeTerms
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Object\ObjectChangeRecording
- * @uses \OCA\OpenRegister\Service\Object\ObjectStateRequest
- * @uses \OCA\OpenRegister\Service\Object\ObjectStateTransition
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ArchiveHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ArchiveNotOfferedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FreezeTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectChangeRecording::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectStateRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectStateTransition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChange::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ArchiveHandlerTest extends TestCase {
 
 	private const OBJ = 'obj-11111111-2222-3333-4444-555555555555';
@@ -73,13 +78,13 @@ final class ArchiveHandlerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->magic = $this->createMock(originalClassName: MagicMapper::class);
-		$this->audit = $this->createMock(originalClassName: AuditTrailMapper::class);
-		$this->permissions = $this->createMock(originalClassName: PermissionHandler::class);
+		$this->magic = $this->createMock(MagicMapper::class);
+		$this->audit = $this->createMock(AuditTrailMapper::class);
+		$this->permissions = $this->createMock(PermissionHandler::class);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('anna');
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
+		$this->session = $this->createMock(IUserSession::class);
 		$this->session->method('getUser')->willReturn($user);
 	}//end setUp()
 
@@ -136,7 +141,7 @@ final class ArchiveHandlerTest extends TestCase {
 		$register->setId(1);
 		$register->setSlug('zaken');
 
-		$this->magic->method('findAcrossAllSources')->willReturn(
+		$this->magic->method('findAcross')->willReturn(
 			[
 				'object' => $object,
 				'register' => $register,
@@ -194,12 +199,12 @@ final class ArchiveHandlerTest extends TestCase {
 		$this->persistsVerbatim();
 
 		$this->audit->expects($this->once())
-			->method('createAuditTrail')
-			->with(
+			->method('recordChange')
+			->with(AuditChangeCalls::matching([
 				$this->anything(),
 				$this->anything(),
 				'archive'
-			);
+			]));
 
 		$this->handler()->archiveWith(new \OCA\OpenRegister\Service\Object\ObjectStateRequest(identifier: self::OBJ, reason: null, register: null, schema: null));
 	}//end testArchiveWritesAnAuditEntry()
@@ -216,8 +221,8 @@ final class ArchiveHandlerTest extends TestCase {
 		$this->persistsVerbatim();
 
 		$this->audit->expects($this->once())
-			->method('createAuditTrail')
-			->with($this->anything(), $this->anything(), 'unarchive');
+			->method('recordChange')
+			->with(AuditChangeCalls::matching([$this->anything(), $this->anything(), 'unarchive']));
 
 		$result = $this->handler()->unarchiveWith(new \OCA\OpenRegister\Service\Object\ObjectStateRequest(identifier: self::OBJ, reason: null, register: null, schema: null));
 
@@ -236,14 +241,14 @@ final class ArchiveHandlerTest extends TestCase {
 	public function testArchivingTwiceKeepsTheOriginalArchiver(): void {
 		$object = $this->object();
 
-		$first = $this->createMock(originalClassName: IUser::class);
+		$first = $this->createMock(IUser::class);
 		$first->method('getUID')->willReturn('bert');
-		$firstSession = $this->createMock(originalClassName: IUserSession::class);
+		$firstSession = $this->createMock(IUserSession::class);
 		$firstSession->method('getUser')->willReturn($first);
 		$object->archive(userSession: $firstSession, reason: 'eerste');
 
 		$this->resolvesTo(object: $object);
-		$this->audit->expects($this->never())->method('createAuditTrail');
+		$this->audit->expects($this->never())->method('recordChange');
 
 		$result = $this->handler()->archiveWith(new \OCA\OpenRegister\Service\Object\ObjectStateRequest(identifier: self::OBJ, reason: 'tweede', register: null, schema: null));
 
@@ -305,6 +310,96 @@ final class ArchiveHandlerTest extends TestCase {
 	}//end testCallerWithoutUpdateCannotArchive()
 
 	/**
+	 * Another organisation reads the Default Organisation's shipped
+	 * configuration, but cannot archive it, and nothing is written.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#requirement-req-ots-004-reads-admit-the-default-organisations-shipped-configuration
+	 */
+	public function testShippedConfigurationReadFromAnotherOrganisationCannotBeArchived(): void {
+		$object = $this->object();
+		$this->resolvesTo(object: $object);
+		$this->magic->method('readsOnlyAsShippedConfiguration')->willReturn(true);
+		$this->magic->expects($this->never())->method('updateObjectEntity');
+		$this->audit->expects($this->never())->method('recordChange');
+
+		$this->expectException(NotAuthorizedException::class);
+
+		try {
+			$this->handler()->archiveWith(new ObjectStateRequest(identifier: self::OBJ, reason: null, register: null, schema: null));
+		} finally {
+			$this->assertFalse($object->isArchived());
+		}
+	}//end testShippedConfigurationReadFromAnotherOrganisationCannotBeArchived()
+
+	/**
+	 * Another organisation cannot freeze the Default Organisation's shipped
+	 * configuration either: every verb goes through the same gate.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#requirement-req-ots-004-reads-admit-the-default-organisations-shipped-configuration
+	 */
+	public function testShippedConfigurationReadFromAnotherOrganisationCannotBeFrozen(): void {
+		$object = $this->object();
+		$this->resolvesTo(object: $object);
+		$this->magic->method('readsOnlyAsShippedConfiguration')->willReturn(true);
+		$this->magic->expects($this->never())->method('updateObjectEntity');
+
+		$this->expectException(NotAuthorizedException::class);
+
+		try {
+			$this->handler()->freeze(request: new ObjectStateRequest(identifier: self::OBJ, reason: 'bezwaar', register: null, schema: null));
+		} finally {
+			$this->assertFalse($object->isFrozen());
+		}
+	}//end testShippedConfigurationReadFromAnotherOrganisationCannotBeFrozen()
+
+	/**
+	 * Undoing an archive of a row another organisation only reads as shipped configuration is refused, and the row stays archived.
+	 *
+	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#scenario-an-archive-or-freeze-stays-with-the-default-organisation
+	 */
+	public function testShippedConfigurationReadFromAnotherOrganisationCannotBeUnarchived(): void {
+		$object = $this->object();
+		$object->archive(userSession: $this->session, reason: 'afgehandeld');
+		$this->resolvesTo(object: $object);
+		$this->magic->method('readsOnlyAsShippedConfiguration')->willReturn(true);
+		$this->magic->expects($this->never())->method('updateObjectEntity');
+		$this->audit->expects($this->never())->method('recordChange');
+
+		$this->expectException(NotAuthorizedException::class);
+
+		try {
+			$this->handler()->unarchiveWith(new ObjectStateRequest(identifier: self::OBJ, reason: null, register: null, schema: null));
+		} finally {
+			$this->assertTrue($object->isArchived());
+		}
+	}//end testShippedConfigurationReadFromAnotherOrganisationCannotBeUnarchived()
+
+	/**
+	 * Unfreezing a row another organisation only reads as shipped configuration is refused, and the row stays frozen.
+	 *
+	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#scenario-an-archive-or-freeze-stays-with-the-default-organisation
+	 */
+	public function testShippedConfigurationReadFromAnotherOrganisationCannotBeUnfrozen(): void {
+		$object = $this->object();
+		$object->freeze(userSession: $this->session, reason: 'bezwaar');
+		$this->resolvesTo(object: $object);
+		$this->magic->method('readsOnlyAsShippedConfiguration')->willReturn(true);
+		$this->magic->expects($this->never())->method('updateObjectEntity');
+
+		$this->expectException(NotAuthorizedException::class);
+
+		try {
+			$this->handler()->unfreezeWith(new ObjectStateRequest(identifier: self::OBJ, reason: null, register: null, schema: null));
+		} finally {
+			$this->assertTrue($object->isFrozen());
+		}
+	}//end testShippedConfigurationReadFromAnotherOrganisationCannotBeUnfrozen()
+
+	/**
 	 * The gate asks for `update`, not `delete`.
 	 *
 	 * Archiving is not a step towards deletion, and a gate that asked for
@@ -357,7 +452,7 @@ final class ArchiveHandlerTest extends TestCase {
 	/**
 	 * An object in another register cannot be archived through this one's url.
 	 *
-	 * `findAcrossAllSources()` resolves a uuid wherever it lives, which is
+	 * `findAcross()` resolves a uuid wherever it lives, which is
 	 * right for a lookup and wrong for an authorization boundary. Without the
 	 * scope check the `update` gate would be asked about the wrong schema, and
 	 * an object would be archivable from an address it is not at.
@@ -389,9 +484,8 @@ final class ArchiveHandlerTest extends TestCase {
 	 * @param string $schema The schema as the url spells it.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider routeSpellings
 	 */
+	#[DataProvider('routeSpellings')]
 	public function testBothRouteSpellingsAreInScope(string $register, string $schema): void {
 		$this->resolvesTo(object: $this->object());
 		$this->persistsVerbatim();
@@ -425,12 +519,72 @@ final class ArchiveHandlerTest extends TestCase {
 		$this->persistsVerbatim();
 
 		$this->audit->expects($this->once())
-			->method('createAuditTrail')
-			->with($this->anything(), $this->anything(), 'unfreeze');
+			->method('recordChange')
+			->with(AuditChangeCalls::matching([$this->anything(), $this->anything(), 'unfreeze']));
 
 		$result = $this->handler()->unfreezeWith(new \OCA\OpenRegister\Service\Object\ObjectStateRequest(identifier: self::OBJ, reason: null, register: null, schema: null));
 
 		$this->assertNull($result['frozen']);
 		$this->assertFalse($object->isFrozen());
 	}//end testUnfreezeClearsTheMarker()
+	/**
+	 * The clearing verbs and a repeated freeze change nothing and write nothing
+	 * when the object is already in the state asked for.
+	 *
+	 * @return void
+	 */
+	public function testAVerbOnAnObjectAlreadyInThatStateWritesNothing(): void {
+		$object = $this->object();
+		$object->freeze(userSession: $this->session, reason: 'bezwaar');
+		$frozen = $object->getFrozen();
+		$this->resolvesTo(object: $object);
+		$this->magic->expects($this->never())->method('updateObjectEntity');
+		$this->audit->expects($this->never())->method('recordChange');
+		$request = new ObjectStateRequest(identifier: self::OBJ, reason: 'nogmaals', register: null, schema: null);
+
+		$this->assertSame(['uuid' => self::OBJ, 'archived' => null], $this->handler()->unarchiveWith($request));
+		$this->assertSame(['uuid' => self::OBJ, 'frozen' => $frozen], $this->handler()->freeze($request, 'besloten'));
+	}//end testAVerbOnAnObjectAlreadyInThatStateWritesNothing()
+
+	/**
+	 * Unfreezing an object that is not frozen answers null and writes nothing.
+	 *
+	 * @return void
+	 */
+	public function testUnfreezingAnOpenObjectWritesNothing(): void {
+		$this->resolvesTo(object: $this->object());
+		$this->magic->expects($this->never())->method('updateObjectEntity');
+
+		$result = $this->handler()->unfreezeWith(new ObjectStateRequest(identifier: self::OBJ, reason: null, register: null, schema: null));
+
+		$this->assertSame(['uuid' => self::OBJ, 'frozen' => null], $result);
+	}//end testUnfreezingAnOpenObjectWritesNothing()
+
+	/**
+	 * An object in another schema than the url names is not found there, and the message names the schema.
+	 *
+	 * @return void
+	 */
+	public function testAnObjectInAnotherSchemaIsNotFoundThere(): void {
+		$this->resolvesTo(object: $this->object());
+
+		$this->expectException(DoesNotExistException::class);
+		$this->expectExceptionMessage('Object "' . self::OBJ . '" is not in schema "melding".');
+
+		$this->handler()->freeze(new ObjectStateRequest(identifier: self::OBJ, reason: null, register: 'zaken', schema: 'melding'));
+	}//end testAnObjectInAnotherSchemaIsNotFoundThere()
+
+	/**
+	 * An object whose schema cannot be resolved cannot be archived.
+	 *
+	 * @return void
+	 */
+	public function testAnUnresolvedSchemaRefuses(): void {
+		$this->magic->method('findAcross')->willReturn(['object' => $this->object(), 'register' => new Register(), 'schema' => null]);
+
+		$this->expectException(ArchiveNotOfferedException::class);
+		$this->expectExceptionMessage('its register and schema could not be resolved');
+
+		$this->handler()->archiveWith(new ObjectStateRequest(identifier: self::OBJ, reason: null, register: null, schema: null));
+	}//end testAnUnresolvedSchemaRefuses()
 }//end class

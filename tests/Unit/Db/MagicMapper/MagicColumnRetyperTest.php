@@ -27,18 +27,19 @@ use OCA\OpenRegister\Db\MagicMapper\MagicColumnRetyper;
 use OCA\OpenRegister\Db\MagicMapper\MagicDdlRunner;
 use OCA\OpenRegister\Db\MagicMapper\TableStructureSync;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicColumnRetyper
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnSql
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicDdlFailure
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicDdlRunner
- * @uses   \OCA\OpenRegister\Db\MagicMapper\TableStructureSync
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnRetyper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicDdlFailure::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicDdlRunner::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TableStructureSync::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class MagicColumnRetyperTest extends TestCase {
 
 	/**
@@ -134,6 +135,81 @@ class MagicColumnRetyperTest extends TestCase {
 		$this->assertSame([], $retyped);
 		$this->assertSame(['warning [MagicMapper] Failed to migrate column from JSONB to JSON {"columnName":"meta","error":"cannot cast"}'], $this->log);
 	}//end testAFailedJsonRetypeIsLoggedAndNotReported()
+
+	/**
+	 * @spec openspec/specs/objects-crud/spec.md
+	 */
+	public function testOrderedJsonMovesMysqlJsonColumnsToCheckedText(): void {
+		$current = [
+			'meta' => ['type' => 'json', 'nullable' => true],
+			'rows' => ['type' => 'json', 'nullable' => false],
+			'done' => ['type' => 'mediumtext', 'nullable' => true],
+			'link' => ['type' => 'json', 'nullable' => true],
+		];
+		$required = [
+			'meta' => ['type' => 'json_ordered'],
+			'rows' => ['type' => 'json_ordered'],
+			'done' => ['type' => 'json_ordered'],
+			'link' => ['type' => 'json'],
+		];
+		$sync = new TableStructureSync('t', 'oc_t', new MagicColumnDrift($current, $required), false, false, true);
+
+		$retyped = $this->retyper()->orderedJson($sync);
+
+		$this->assertSame(['meta', 'rows'], $retyped);
+		$text = 'MEDIUMTEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_bin';
+		$this->assertSame(
+			[
+				'ALTER TABLE `oc_t` MODIFY `meta` ' . $text . ' NULL CHECK (json_valid(`meta`))',
+				'ALTER TABLE `oc_t` MODIFY `rows` ' . $text . ' NOT NULL CHECK (json_valid(`rows`))',
+			],
+			$this->statements
+		);
+		$this->assertSame('debug [MagicMapper] Migrated object-typed column from JSON to checked text for key-order preservation {"columnName":"meta"}', $this->log[0]);
+	}//end testOrderedJsonMovesMysqlJsonColumnsToCheckedText()
+
+	/**
+	 * @spec openspec/specs/objects-crud/spec.md
+	 */
+	public function testAFailedMysqlTextRetypeIsLoggedAndNotReported(): void {
+		$sync = new TableStructureSync('t', 'oc_t', new MagicColumnDrift(['meta' => ['type' => 'json']], ['meta' => ['type' => 'json_ordered']]), false, false, true);
+		$db = $this->createMock(IDBConnection::class);
+		$db->method('executeStatement')->willThrowException(new RuntimeException('no'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with('[MagicMapper] Failed to migrate column from JSON to checked text');
+
+		$this->assertSame([], (new MagicColumnRetyper(new MagicDdlRunner($db, $logger), $logger))->orderedJson($sync));
+	}//end testAFailedMysqlTextRetypeIsLoggedAndNotReported()
+
+	/**
+	 * A text column whose property is now untyped (declared JSON) becomes JSON on
+	 * PostgreSQL, each old value turned into a JSON string; other platforms are left alone.
+	 *
+	 * @return void
+	 */
+	public function testAnUntypedTextColumnBecomesJsonKeepingItsValues(): void {
+		$drift = new MagicColumnDrift(
+			['lts' => ['type' => 'text'], 'code' => ['type' => 'varchar'], 'tags' => ['type' => 'text'], 'done' => ['type' => 'json'], 'name' => ['type' => 'text']],
+			[
+				'lts' => ['type' => 'json', 'untyped' => true],
+				'code' => ['type' => 'json', 'untyped' => true],
+				// An array property whose column still holds its JSON documents as text is left alone.
+				'tags' => ['type' => 'json'],
+				'done' => ['type' => 'json', 'untyped' => true],
+				'name' => ['type' => 'text'],
+			]
+		);
+
+		$this->assertSame([], $this->retyper()->untypedJson(new TableStructureSync('t', 'oc_t', $drift, false)));
+		$this->assertSame(['lts', 'code'], $this->retyper()->untypedJson(new TableStructureSync('t', 'oc_t', $drift, true)));
+		$this->assertSame(
+			[
+				'ALTER TABLE "oc_t" ALTER COLUMN "lts" TYPE JSON USING to_json("lts")',
+				'ALTER TABLE "oc_t" ALTER COLUMN "code" TYPE JSON USING to_json("code")',
+			],
+			$this->statements
+		);
+	}//end testAnUntypedTextColumnBecomesJsonKeepingItsValues()
 
 	public function testRelationsDoesNothingOutsidePostgres(): void {
 		$this->assertSame([], $this->retyper()->relations($this->sync(false)));

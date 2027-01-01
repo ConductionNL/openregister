@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
+ * @spec openspec/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
  */
 
 declare(strict_types=1);
@@ -59,32 +59,49 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * The near-duplicate endpoint resolves the scope, drops what the caller may not read, then groups (REQ-NDT-002).
- *
- * @covers \OCA\OpenRegister\Search\Controller\DuplicateController
- * @covers \OCA\OpenRegister\Search\Service\Quality\NearDuplicateScope
- * @uses   \OCA\OpenRegister\Search\Controller\Support\DuplicateControllerServices
- * @uses   \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses   \OCA\OpenRegister\Files\Service\File\FileReadScope
- * @uses   \OCA\OpenRegister\Files\Service\File\FileReadScopeTree
- * @uses   \OCA\OpenRegister\Files\Service\File\FileReadScopeRules
- * @uses   \OCA\OpenRegister\Files\Service\File\FileScopeReader
- * @uses   \OCA\OpenRegister\Search\Service\Quality\TextGroups
- * @uses   \OCA\OpenRegister\Search\Service\Quality\TextGroupFinder
- * @uses   \OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionService
- * @uses   \OCA\OpenRegister\Search\Service\Quality\DedupScoringSources
- * @uses   \OCA\OpenRegister\Search\Service\Quality\DedupRuleResolver
- * @uses   \OCA\OpenRegister\Search\Service\Quality\PayloadComparator
- * @uses   \OCA\OpenRegister\Search\Service\Quality\SimilarityCalculator
- * @uses   \OCA\OpenRegister\Service\RegisterScopedSchemaResolvers
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Service\Quality\TextSignature
- * @uses   \OCA\OpenRegister\Db\TextSignature
  */
+#[CoversClass(\OCA\OpenRegister\Search\Controller\DuplicateController::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Quality\NearDuplicateScope::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\DuplicateControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\FileReadScope::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\FileReadScopeTree::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\FileReadScopeRules::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\FileScopeReader::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\TextGroups::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\TextGroupFinder::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionService::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DedupScoringSources::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DedupRuleResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\PayloadComparator::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\SimilarityCalculator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterScopedSchemaResolvers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterScopedSchemaResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Quality\TextSignature::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TextSignature::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DedupRunSources::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DedupTextSources::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\DuplicateDetection::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Controller\Support\DuplicatePairDismissals::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Controller\Support\NearDuplicateSearch::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Quality\DismissedPairFilter::class)]
 final class NearDuplicateEndpointTest extends TestCase {
 
 	/**
@@ -193,7 +210,7 @@ final class NearDuplicateEndpointTest extends TestCase {
 		$config->method('getValueString')->willReturnArgument(2);
 
 		$duplicates = new DuplicateDetectionService(
-			$this->createMock(ObjectOperationsInterface::class),
+			new \OCA\OpenRegister\Search\Service\Quality\DedupRunSources(objects: $this->createMock(ObjectOperationsInterface::class), schemaLookup: \OCA\OpenRegister\Service\RegisterScopedSchemaResolvers::over(registerMapper: $this->createMock(RegisterMapper::class), schemaMapper: $this->createMock(SchemaMapper::class)), dismissals: $this->createMock(DismissedPairStore::class)),
 			new DedupScoringSources(
 				new SchemaCatalog(
 					registers: $this->createMock(RegisterMapper::class),
@@ -202,19 +219,17 @@ final class NearDuplicateEndpointTest extends TestCase {
 				),
 				new SimilarityCalculator()
 			),
-			$this->createMock(DismissedPairStore::class),
-			new NullLogger(),
-			new TextGroupFinder($mapper, $config)
+			new \OCA\OpenRegister\Search\Service\Quality\DedupTextSources(groups: new TextGroupFinder($mapper, $config)),
+			new NullLogger()
 		);
 
 		return new DuplicateController(
 			$request,
 			new DuplicateControllerServices(
-				$duplicates,
+				new \OCA\OpenRegister\Search\Controller\Support\DuplicateDetection($duplicates, $scope),
 				$this->createMock(DismissedPairStore::class),
 				$this->createMock(ObjectOperationsInterface::class),
-				new ControllerSession($userSession, $this->createMock(IGroupManager::class), new NullLogger()),
-				$scope
+				new ControllerSession($userSession, $this->createMock(IGroupManager::class), new NullLogger())
 			)
 		);
 	}//end controller()
@@ -334,4 +349,21 @@ final class NearDuplicateEndpointTest extends TestCase {
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $guest->getStatus());
 		$this->assertSame([], $this->asked);
 	}//end testAFolderScopeTakesItsFilesAndAGuestIsRefused()
+
+	/**
+	 * A scope that is not a list is refused; blank and non-scalar entries of a list are skipped.
+	 *
+	 * @return void
+	 */
+	public function testAScopeThatIsNotAListIsRefusedAndBlankEntriesAreSkipped(): void {
+		$this->readable = [10];
+		$response = $this->controller(params: ['fileIds' => 10])->nearDuplicates();
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame(['error' => 'fileIds must be a list'], $response->getData());
+		$this->assertSame([], $this->asked);
+
+		$response = $this->controller(params: ['fileIds' => ['10', '', ' ', ['11'], null]])->nearDuplicates();
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame([[10]], $this->asked);
+	}//end testAScopeThatIsNotAListIsRefusedAndBlankEntriesAreSkipped()
 }//end class

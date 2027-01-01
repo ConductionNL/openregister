@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/platform-collaboration-resources/specs/platform-collaboration-resources/spec.md#requirement-any-object-may-be-a-collaboration-resource-req-pcr-001
+ * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-any-object-may-be-a-collaboration-resource-req-pcr-001
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -27,26 +27,35 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Collaboration;
 
+use OCA\OpenRegister\Collaboration\ObjectResourceCard;
 use OCA\OpenRegister\Collaboration\ObjectResourceProvider;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Service\Reference\ObjectPreviewFormatterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectPreviewInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Collaboration\Reference\IReference;
 use OCP\Collaboration\Resources\IResource;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Collaboration\ObjectResourceProvider
- */
+#[CoversClass(\OCA\OpenRegister\Collaboration\ObjectResourceProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Collaboration\ObjectResourceId::class)]
+#[CoversClass(\OCA\OpenRegister\Collaboration\ObjectResourceCard::class)]
 class ObjectResourceProviderTest extends TestCase {
 
 	private const UUID = '5f0c2a6e-1b2c-4d3e-8f9a-0b1c2d3e4f5a';
@@ -55,7 +64,7 @@ class ObjectResourceProviderTest extends TestCase {
 
 	private SchemaMapperInterface&MockObject $schemas;
 
-	private ObjectPreviewFormatterInterface&MockObject $formatter;
+	private ObjectPreviewInterface&MockObject $formatter;
 
 	private IUserSession&MockObject $session;
 
@@ -69,7 +78,7 @@ class ObjectResourceProviderTest extends TestCase {
 	protected function setUp(): void {
 		$this->objects   = $this->createMock(ObjectOperationsInterface::class);
 		$this->schemas   = $this->createMock(SchemaMapperInterface::class);
-		$this->formatter = $this->createMock(ObjectPreviewFormatterInterface::class);
+		$this->formatter = $this->createMock(ObjectPreviewInterface::class);
 		$this->session   = $this->createMock(IUserSession::class);
 		$this->configurations = [
 			7 => ['collaborationResources' => true],
@@ -82,8 +91,8 @@ class ObjectResourceProviderTest extends TestCase {
 					throw new DoesNotExistException('no schema');
 				}
 
-				$schema = $this->createMock(Schema::class);
-				$schema->method('getConfiguration')->willReturn($this->configurations[(int)$id]);
+				$schema = new Schema();
+				$schema->setConfiguration($this->configurations[(int)$id]);
 				return $schema;
 			}
 		);
@@ -101,8 +110,7 @@ class ObjectResourceProviderTest extends TestCase {
 		return new ObjectResourceProvider(
 			objects: $this->objects,
 			schemas: $this->schemas,
-			formatter: $this->formatter,
-			urls: $urls,
+			cards: new ObjectResourceCard(formatter: $this->formatter, urls: $urls),
 			userSession: $this->session,
 		);
 	}//end provider()
@@ -164,11 +172,14 @@ class ObjectResourceProviderTest extends TestCase {
 				true,
 				true
 			)
-			->willReturn($this->createMock(ObjectEntity::class));
+			->willReturn(new ObjectEntity());
 
 		$this->assertTrue($this->provider()->canAccessResource($this->resource('3/7/' . self::UUID), $this->user('anna')));
 	}//end testTheSignedInUserSeesWhatTheReadPathReturns()
 
+	/**
+	 * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-any-object-may-be-a-collaboration-resource-req-pcr-001
+	 */
 	public function testACollectionDoesNotWidenAccess(): void {
 		$this->session->method('getUser')->willReturn($this->user('anna'));
 		$this->objects->method('find')->willReturnOnConsecutiveCalls(null, $this->throwException(new RuntimeException('denied')));
@@ -196,7 +207,7 @@ class ObjectResourceProviderTest extends TestCase {
 			['title' => 'Zaak 2026-118', 'url' => 'https://cloud.example/apps/dossiq/zaken/x', 'icon_url' => 'https://cloud.example/icon.svg', 'description' => 'ignored']
 		);
 		$this->formatter->expects($this->once())->method('buildReference')
-			->with('https://cloud.example/apps/openregister/api/objects/3/7/' . self::UUID)
+			->with('https://cloud.example/apps/openregister/api/v1/objects/3/7/' . self::UUID)
 			->willReturn($reference);
 
 		$this->assertSame(

@@ -71,6 +71,27 @@ class McpProtocolService {
 	private const SESSION_TTL = 3600;
 
 	/**
+	 * What the server offers, as the initialize answer declares it.
+	 *
+	 * @var array<string, array<string, bool>>
+	 */
+	private const CAPABILITIES = [
+		'tools' => ['listChanged' => false],
+		'resources' => [
+			'subscribe' => false,
+			'listChanged' => false,
+		],
+	];
+
+	/**
+	 * The instructions the initialize answer gives the client.
+	 *
+	 * @var string
+	 */
+	// phpcs:ignore Generic.Files.LineLength.MaxExceeded
+	private const INSTRUCTIONS = 'OpenRegister is a flexible data register platform for Nextcloud. Use tools to manage registers, schemas, and objects. Use resources to browse available data.';
+
+	/**
 	 * Distributed cache for MCP sessions, created on first use
 	 *
 	 * @var ICache|null
@@ -119,25 +140,13 @@ class McpProtocolService {
 	public function initialize(array $params, string $userId): array {
 		$sessionId = $this->createSession(userId: $userId);
 
-		$result = [
-			'protocolVersion' => self::PROTOCOL_VERSION,
-			'capabilities' => [
-				'tools' => ['listChanged' => false],
-				'resources' => [
-					'subscribe' => false,
-					'listChanged' => false,
-				],
-			],
-			'serverInfo' => [
-				'name' => self::SERVER_NAME,
-				'version' => self::SERVER_VERSION,
-			],
-			// phpcs:ignore Generic.Files.LineLength.MaxExceeded
-			'instructions' => 'OpenRegister is a flexible data register platform for Nextcloud. Use tools to manage registers, schemas, and objects. Use resources to browse available data.',
-		];
-
 		return [
-			'result' => $result,
+			'result' => [
+				'protocolVersion' => self::PROTOCOL_VERSION,
+				'capabilities' => self::CAPABILITIES,
+				'serverInfo' => ['name' => self::SERVER_NAME, 'version' => self::SERVER_VERSION],
+				'instructions' => self::INSTRUCTIONS,
+			],
 			'sessionId' => $sessionId,
 		];
 	}//end initialize()
@@ -163,21 +172,9 @@ class McpProtocolService {
 	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-4
 	 */
 	public function createSession(string $userId): string {
-		$sessionId = $this->secureRandom->generate(
-			length: 32,
-			characters: ISecureRandom::CHAR_ALPHANUMERIC
-		);
-
-		$this->sessions()->set(
-			key: $sessionId,
-			value: $userId,
-			ttl: self::SESSION_TTL
-		);
-
-		$this->logger->debug(
-			message: '[MCP] Session created',
-			context: ['sessionId' => $sessionId, 'userId' => $userId]
-		);
+		$sessionId = $this->secureRandom->generate(length: 32, characters: ISecureRandom::CHAR_ALPHANUMERIC);
+		$this->sessions()->set(key: $sessionId, value: $userId, ttl: self::SESSION_TTL);
+		$this->logger->debug(message: '[MCP] Session created', context: ['sessionId' => $sessionId, 'userId' => $userId]);
 
 		return $sessionId;
 	}//end createSession()
@@ -201,6 +198,9 @@ class McpProtocolService {
 			);
 			return null;
 		}
+
+		// Sliding expiry: a session in use stays alive, one left idle for SESSION_TTL ends (#4478).
+		$this->sessions()->set(key: $sessionId, value: $userId, ttl: self::SESSION_TTL);
 
 		return (string)$userId;
 	}//end validateSession()

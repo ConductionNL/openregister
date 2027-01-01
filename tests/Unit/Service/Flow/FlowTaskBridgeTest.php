@@ -20,6 +20,7 @@ use OCA\OpenRegister\Service\Flow\FlowResumeState;
 use OCA\OpenRegister\Service\Flow\FlowRunAdvancer;
 use OCA\OpenRegister\Service\Flow\FlowRunService;
 use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
+use OCA\OpenRegister\Service\Flow\FlowStreamAdvance;
 use OCA\OpenRegister\Service\Flow\FlowTaskBridge;
 use OCA\OpenRegister\Service\Task\TaskService;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -161,6 +162,50 @@ class FlowTaskBridgeTest extends TestCase {
 	}//end testCreationStampsProvenanceAndTheVersionPin()
 
 	/**
+	 * The task belongs to the run's organisation, so the organisation-scoped
+	 * counts (the progress report) see it; an organisation the node set is kept.
+	 */
+	public function testCreationStampsTheRunsOrganisation(): void {
+		$run = $this->suspendedRun(advance: null);
+		$run->setOrganisation('org-zuiddrecht');
+		$this->runs->method('findByUuid')->with('run-1')->willReturn($run);
+
+		$seen = [];
+		$this->tasks->method('import')->willReturnCallback(function (array $data) use (&$seen): Task {
+			$seen[] = ($data['organisation'] ?? null);
+
+			return $this->terminalTask();
+		});
+
+		$this->bridge->createTask(data: ['title' => 'x', 'assignee' => 'alice'], runUuid: 'run-1', nodeId: 'ask', actor: 'owner');
+		$this->bridge->createTask(data: ['title' => 'x', 'assignee' => 'alice', 'organisation' => 'org-other'], runUuid: 'run-1', nodeId: 'ask', actor: 'owner');
+
+		$this->assertSame(['org-zuiddrecht', 'org-other'], $seen);
+	}//end testCreationStampsTheRunsOrganisation()
+
+	/**
+	 * A run that cannot be read leaves the task without an organisation and
+	 * without a version pin, as before.
+	 */
+	public function testAnUnreadableRunStampsNoOrganisation(): void {
+		$this->runs->method('findByUuid')->willThrowException(new \RuntimeException('gone'));
+		$this->tasks->expects($this->once())
+			->method('import')
+			->with(
+				$this->callback(function (array $data): bool {
+					$this->assertArrayNotHasKey('organisation', $data);
+					$this->assertNull($data['definitionVersion']);
+
+					return true;
+				}),
+				'owner'
+			)
+			->willReturn($this->terminalTask());
+
+		$this->bridge->createTask(data: ['title' => 'x', 'assignee' => 'alice'], runUuid: 'run-1', nodeId: 'ask', actor: 'owner');
+	}//end testAnUnreadableRunStampsNoOrganisation()
+
+	/**
 	 * A routing strategy with no direct assignee is resolved by OFFERING the
 	 * task after creation, so the strategy runs now rather than at first claim.
 	 */
@@ -213,6 +258,8 @@ class FlowTaskBridgeTest extends TestCase {
 	 * payload outright, so an empty one sent here erased that, and the node read
 	 * the empty signal as a missed wake. The bag is what `outcomeBagFor()`
 	 * already assembles for the items, `completedBy` included.
+	 *
+	 * @spec openspec/specs/flow-user-task-node/spec.md#scenario-the-wake-carries-the-outcome-bag
 	 */
 	public function testTheWakeCarriesTheOutcomeBagNotAnEmptyPayload(): void {
 		$run = $this->suspendedRun(advance: null);
@@ -252,7 +299,7 @@ class FlowTaskBridgeTest extends TestCase {
 		]);
 		$this->advancer->expects($this->once())
 			->method('advanceStream')
-			->with($run, 's-ask', 4)
+			->with($run, new FlowStreamAdvance(streamId: 's-ask', budget: 4))
 			->willReturn($run);
 
 		$this->bridge->continueRun(task: $this->terminalTask());
@@ -269,7 +316,7 @@ class FlowTaskBridgeTest extends TestCase {
 		$this->streams->method('findByRun')->willReturn([$this->stream('s-ask', 'ask')]);
 		$this->advancer->expects($this->once())
 			->method('advanceStream')
-			->with($run, 's-ask', 'all')
+			->with($run, new FlowStreamAdvance(streamId: 's-ask', budget: 'all'))
 			->willReturn($run);
 
 		$this->bridge->continueRun(task: $this->terminalTask());
@@ -304,8 +351,14 @@ class FlowTaskBridgeTest extends TestCase {
 		$this->streams->method('findByRun')->willReturn([$this->stream('s-ask', 'ask')]);
 		$this->advancer->method('advanceStream')->willThrowException(new RuntimeException('downstream step blew up'));
 
-		$after = $this->bridge->continueRun(task: $this->terminalTask());
+		$task = $this->terminalTask();
+		$after = $this->bridge->continueRun(task: $task);
 
+		// The answer is not lost: the task stays completed and the caller gets
+		// the run back (accepted) rather than an exception.
+		$this->assertTrue($task->getIsTerminal());
+		$this->assertSame(Task::STATE_COMPLETED, $task->getState());
+		$this->assertSame('approved', $task->getOutcome());
 		$this->assertNotNull($after);
 		$this->assertSame(FlowRun::STATUS_SUSPENDED, $after->getStatus());
 		$this->assertNotNull($after->getResumeAt(), 'still due: the worker takes over');
@@ -385,6 +438,7 @@ class FlowTaskBridgeTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/flow-heartbeat-recovery/spec.md#requirement-a-heartbeat-recovered-delivery-is-recorded-on-the-tasks-audit
+	 * @spec openspec/specs/flow-heartbeat-recovery/spec.md#scenario-the-recovery-is-audited-to-the-completer
 	 */
 	public function testAHeartbeatRecoveryIsAuditedToTheTasksCompleter(): void {
 		$task = $this->terminalTask();

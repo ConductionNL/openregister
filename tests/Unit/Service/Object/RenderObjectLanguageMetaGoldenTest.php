@@ -46,6 +46,8 @@ use OCA\OpenRegister\Service\UrnService;
 use OCP\IRequest;
 use OCP\SystemTag\ISystemTagManager;
 use OCP\SystemTag\ISystemTagObjectMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -53,64 +55,48 @@ use ReflectionMethod;
 
 /**
  * Pins the served language, source language, isSource flag and sidecar status per translatable property.
- *
- * @covers \OCA\OpenRegister\Service\Object\RenderObject
- * @uses \OCA\OpenRegister\Service\Object\RecordAnnotations
- * @uses \OCA\OpenRegister\Service\Object\RecurrenceOccurrences
- * @uses \OCA\OpenRegister\Service\Object\VirtualCalculations
- * @uses \OCA\OpenRegister\Service\Object\InverseBatch
- * @uses \OCA\OpenRegister\Service\Object\InverseLookup
- * @uses \OCA\OpenRegister\Service\Object\ExtendTargetReads
- * @uses \OCA\OpenRegister\Service\Object\InverseRelationCache
- * @uses \OCA\OpenRegister\Service\Object\InverseRelationPreload
- * @uses \OCA\OpenRegister\Service\Object\InverseRelationRender
- * @uses \OCA\OpenRegister\Service\Object\InverseRenderSupport
- * @uses \OCA\OpenRegister\Service\Object\InverseSchemaLookups
- * @uses \OCA\OpenRegister\Service\Object\InverseObjectHooks
- * @uses \OCA\OpenRegister\Service\Object\InverseTarget
- * @uses   \OCA\OpenRegister\Service\Object\PropertySourceLanguage
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Translation
- * @uses   \OCA\OpenRegister\Service\Object\LanguageMetaSubject
- * @uses   \OCA\OpenRegister\Db\Register\RegisterLanguages
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Db\TranslationSlot
- * @uses   \OCA\OpenRegister\Kernel\Contracts\RenderSelection
- * @uses   \OCA\OpenRegister\Service\Object\RenderContext
- * @uses   \OCA\OpenRegister\Service\Object\RenderDerivations
- * @uses   \OCA\OpenRegister\Service\Object\RenderEnrichers
- * @uses   \OCA\OpenRegister\Service\Object\RenderFileSources
- * @uses   \OCA\OpenRegister\Service\Object\RenderMappers
- * @uses   \OCA\OpenRegister\Service\Object\RenderPath
- * @uses   \OCA\OpenRegister\Service\Object\RenderPreloads
- * @uses   \OCA\OpenRegister\Service\Object\RenderReadExtensions
- * @uses   \OCA\OpenRegister\Service\Object\RenderRun
- * @uses   \OCA\OpenRegister\Service\Object\RenderRuntime
- * @uses   \OCA\OpenRegister\Service\Object\RenderStores
- * @uses   \OCA\OpenRegister\Service\Object\RenderTranslations
- * @uses   \OCA\OpenRegister\Service\Object\TranslationScope
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Db\Register\RegisterLanguages
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Db\TranslationSlot
- * @uses \OCA\OpenRegister\Kernel\Contracts\RenderSelection
- * @uses \OCA\OpenRegister\Service\Object\RenderContext
- * @uses \OCA\OpenRegister\Service\Object\RenderDerivations
- * @uses \OCA\OpenRegister\Service\Object\RenderEnrichers
- * @uses \OCA\OpenRegister\Service\Object\RenderFileSources
- * @uses \OCA\OpenRegister\Service\Object\RenderMappers
- * @uses \OCA\OpenRegister\Service\Object\RenderPath
- * @uses \OCA\OpenRegister\Service\Object\RenderPreloads
- * @uses \OCA\OpenRegister\Service\Object\RenderReadExtensions
- * @uses \OCA\OpenRegister\Service\Object\RenderRun
- * @uses \OCA\OpenRegister\Service\Object\RenderRuntime
- * @uses \OCA\OpenRegister\Service\Object\RenderStores
- * @uses \OCA\OpenRegister\Service\Object\RenderTranslations
- * @uses \OCA\OpenRegister\Service\Object\TranslationScope
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\RenderObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RecordAnnotations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RecurrenceOccurrences::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\VirtualCalculations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseBatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExtendTargetReads::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseRelationCache::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseRelationPreload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseRelationRender::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseRenderSupport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseSchemaLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseObjectHooks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PropertySourceLanguage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Translation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\LanguageMetaSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterLanguages::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TranslationSlot::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RenderSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderDerivations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderEnrichers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderFileSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderPath::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderPreloads::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderReadExtensions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderTranslations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\TranslationScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TranslationMapper::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class RenderObjectLanguageMetaGoldenTest extends TestCase {
 
 	private TranslationHandler&MockObject $translations;
@@ -152,7 +138,7 @@ class RenderObjectLanguageMetaGoldenTest extends TestCase {
 			enrichers: new \OCA\OpenRegister\Service\Object\RenderEnrichers(
 				translations: new \OCA\OpenRegister\Service\Object\RenderTranslations(
 					translationHandler: $this->translations,
-					translationStatusService: $this->createMock(TranslationStatusService::class),
+					translationStatus: $this->createMock(TranslationStatusService::class),
 					translationMapper: $this->mapper,
 					languageService: $languages
 				),

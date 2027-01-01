@@ -68,6 +68,7 @@ class OpenRegisterAdmin implements IIconSection {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urlGenerator->imagePath(appName: 'openregister', file: 'app-dark.svg');
 	}//end getIcon()
@@ -81,6 +82,7 @@ class OpenRegisterAdmin implements IIconSection {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function getID(): string {
 		return 'openregister';
 	}//end getID()
@@ -92,6 +94,7 @@ class OpenRegisterAdmin implements IIconSection {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return $this->l->t('Open Register');
 	}//end getName()
@@ -105,6 +108,7 @@ class OpenRegisterAdmin implements IIconSection {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function getPriority(): int {
 		return 97;
 	}//end getPriority()

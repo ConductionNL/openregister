@@ -19,7 +19,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use DateTime;
 use OCA\OpenRegister\Notifications\Controller\Support\NotificationHistoryControllerServices;
@@ -43,8 +43,6 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
  * Snooze moments are fixed timestamps, never today's date. Expected values
  * were recorded from the code before its refactor and live in
  * `fixtures/notification-history-controller-golden.json`.
- *
- * @coversDefaultClass \OCA\OpenRegister\Notifications\Controller\NotificationHistoryController
  */
 class NotificationHistoryControllerGoldenTest extends TestCase {
 

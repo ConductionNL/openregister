@@ -40,22 +40,32 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Files\Controller\FileTextController
- * @covers \OCA\OpenRegister\Files\Controller\FileSidebarController
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileSidebarControllerServices
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileTextControllerServices
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileTextDomain
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileTextMappers
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileTextPlatform
- * @uses \OCA\OpenRegister\Files\Service\File\CallerFileAccess
- */
+#[CoversClass(\OCA\OpenRegister\Files\Controller\FileTextController::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Controller\FileSidebarController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileSidebarControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileTextControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileTextDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileTextMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileTextPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\CallerFileAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileExtractionOptions::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Controller\Support\AnonymizationPlanner::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Controller\Support\AnonymizationReport::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Controller\Support\AnonymizeRequestOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileAccessScopes::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileTextEndpoints::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Controller\Support\ManualEntityEndpoint::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Controller\Support\PdfAnonymisationFailure::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Controller\Support\ProvidedTextReader::class)]
 final class FileAccessGuardGoldenTest extends TestCase {
 
 	/**

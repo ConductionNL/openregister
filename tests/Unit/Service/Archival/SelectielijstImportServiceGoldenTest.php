@@ -14,7 +14,7 @@ declare(strict_types=1);
  * @license  EUPL-1.2
  */
 
-namespace Unit\Service\Archival;
+namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use RuntimeException;
 use Throwable;
@@ -26,7 +26,7 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Service\Object\SaveObject;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use Psr\Log\NullLogger;
 use PHPUnit\Framework\TestCase;
@@ -69,8 +69,8 @@ class SelectielijstImportServiceGoldenTest extends TestCase {
 				return $objects;
 			}
 		);
-		$saveObject = $this->createMock(SaveObject::class);
-		$saveObject->method('saveObject')->willReturnCallback(
+		$saveObject = $this->createMock(ObjectWriterInterface::class);
+		$saveObject->method('save')->willReturnCallback(
 			SaveObjectArgs::callback(callback: function ($register, $schema, array $data): ObjectEntity {
 				if (($data['categorie'] ?? null) === 'boom') {
 					throw new RuntimeException('disk full');
@@ -91,7 +91,7 @@ class SelectielijstImportServiceGoldenTest extends TestCase {
 	 *
 	 * @return mixed The outcome.
 	 */
-	private function attempt(callable $call): mixed {
+	private function attemptCall(callable $call): mixed {
 		try {
 			return $call();
 		} catch (Throwable $e) {
@@ -414,18 +414,18 @@ class SelectielijstImportServiceGoldenTest extends TestCase {
 	}
 
 	private function caseParse(): mixed {
-		$s = $this->service(); $csv = "categorie, archiefnominatie ,bewaartermijn\r\n 1.1 ,vernietigen, P5Y \n\n2.1,bewaren,\r3.1,\"a,b\",P1Y"; $out = []; foreach ([[$csv, "list.CSV"], ["", "x.csv"], ["   \n", "x.csv"], ["a,b\n1", "x.csv"], ["a,b\n1,2", "x.csv"], ["categorie\n", "x.csv"], ["[]", "x.json"], ["{bad", "x.json"], ["5", "x.json"], ["[{\"categorie\": \" 4.4 \", \"x\": 1}, {\"categorie\": 5}]", "x.json"], ["[{\"categorie\": \"\"}]", "x.json"], ["[1]", "x.json"], ["{\"a\": {\"categorie\": \"z\"}}", "x.json"], ["x", "x.xml"], ["x", "noext"]] as [$contents, $name]) { $out[] = $this->attempt(fn () => $s->parse($contents, $name)); } return $out;
+		$s = $this->service(); $csv = "categorie, archiefnominatie ,bewaartermijn\r\n 1.1 ,vernietigen, P5Y \n\n2.1,bewaren,\r3.1,\"a,b\",P1Y"; $out = []; foreach ([[$csv, "list.CSV"], ["", "x.csv"], ["   \n", "x.csv"], ["a,b\n1", "x.csv"], ["a,b\n1,2", "x.csv"], ["categorie\n", "x.csv"], ["[]", "x.json"], ["{bad", "x.json"], ["5", "x.json"], ["[{\"categorie\": \" 4.4 \", \"x\": 1}, {\"categorie\": 5}]", "x.json"], ["[{\"categorie\": \"\"}]", "x.json"], ["[1]", "x.json"], ["{\"a\": {\"categorie\": \"z\"}}", "x.json"], ["x", "x.xml"], ["x", "noext"]] as [$contents, $name]) { $out[] = $this->attemptCall(fn () => $s->parse($contents, $name)); } return $out;
 	}
 
 	private function caseTooManyRows(): mixed {
-		$rows = []; for ($i = 0; $i <= 5000; $i++) { $rows[] = ["categorie" => "c" . $i]; } return $this->attempt(fn () => $this->service()->parse(json_encode($rows), "x.json"));
+		$rows = []; for ($i = 0; $i <= 5000; $i++) { $rows[] = ["categorie" => "c" . $i]; } return $this->attemptCall(fn () => $this->service()->parse(json_encode($rows), "x.json"));
 	}
 
 	private function caseImportAndVersions(): mixed {
-		$s = $this->service(); $out = []; $out[] = $this->attempt(fn () => $s->import([["categorie" => "a"]], "  ")); $out[] = $this->attempt(fn () => $this->service(["selectielijstRegister" => 1])->import([["categorie" => "a"]], "v1")); $out[] = $this->attempt(fn () => $s->import([["categorie" => "a", "archiefnominatie" => "bewaren", "bewaartermijn" => "P1Y"], ["categorie" => "boom"], ["categorie" => "b", "bron" => "eigen"]], " v1 ", "upload.csv")); $out[] = $this->attempt(fn () => $s->import([["categorie" => "a"]], "v1")); $out[] = $this->attempt(fn () => $s->import([["categorie" => "a", "archiefnominatie" => "vernietigen", "bewaartermijn" => "P1Y"], ["categorie" => "c", "selectielijstVersie" => "ignored"]], "v2")); $this->stored[] = ["categorie" => "old"]; $this->stored[] = ["categorie" => "older", "versie" => " v0 "]; $this->stored[] = ["categorie" => "", "version" => "v2"]; $out[] = $s->versions(); $out[] = $s->rowsOf("v1"); $out[] = $s->rowsOf("unversioned"); $out[] = $s->rowsOf("v2"); $out[] = $this->stored; $out[] = $this->service([])->versions(); return $out;
+		$s = $this->service(); $out = []; $out[] = $this->attemptCall(fn () => $s->import([["categorie" => "a"]], "  ")); $out[] = $this->attemptCall(fn () => $this->service(["selectielijstRegister" => 1])->import([["categorie" => "a"]], "v1")); $out[] = $this->attemptCall(fn () => $s->import([["categorie" => "a", "archiefnominatie" => "bewaren", "bewaartermijn" => "P1Y"], ["categorie" => "boom"], ["categorie" => "b", "bron" => "eigen"]], " v1 ", "upload.csv")); $out[] = $this->attemptCall(fn () => $s->import([["categorie" => "a"]], "v1")); $out[] = $this->attemptCall(fn () => $s->import([["categorie" => "a", "archiefnominatie" => "vernietigen", "bewaartermijn" => "P1Y"], ["categorie" => "c", "selectielijstVersie" => "ignored"]], "v2")); $this->stored[] = ["categorie" => "old"]; $this->stored[] = ["categorie" => "older", "versie" => " v0 "]; $this->stored[] = ["categorie" => "", "version" => "v2"]; $out[] = $s->versions(); $out[] = $s->rowsOf("v1"); $out[] = $s->rowsOf("unversioned"); $out[] = $s->rowsOf("v2"); $out[] = $this->stored; $out[] = $this->service([])->versions(); return $out;
 	}
 
 	private function caseDiff(): mixed {
-		$s = $this->service(); $this->stored = [["categorie" => "a", "archiefnominatie" => "bewaren", "bewaartermijn" => "P1Y", "selectielijstVersie" => "v1"], ["categorie" => "b", "archiefnominatie" => "vernietigen", "bewaartermijn" => "P5Y", "omschrijving" => "x", "selectielijstVersie" => "v1"], ["categorie" => "c", "selectielijstVersie" => "v1"], ["categorie" => "a", "archiefnominatie" => "vernietigen", "bewaartermijn" => "P2Y", "selectielijstVersie" => "v2"], ["categorie" => "b", "archiefnominatie" => "vernietigen", "bewaartermijn" => "P5Y", "omschrijving" => "y", "selectielijstVersie" => "v2"], ["categorie" => "d", "bewaartermijn" => "P9Y", "selectielijstVersie" => "v2"], ["categorie" => "7", "bewaartermijn" => "P1Y", "selectielijstVersie" => "v1"], ["categorie" => "7", "bewaartermijn" => "P3Y", "selectielijstVersie" => "v2"]]; return [$s->diff("v1", "v2"), $s->diff("v2", "v1"), $this->attempt(fn () => $s->diff("v1", "none")), $this->attempt(fn () => $s->diff("none", "v1")), $this->attempt(fn () => $s->diff("none", "nada"))];
+		$s = $this->service(); $this->stored = [["categorie" => "a", "archiefnominatie" => "bewaren", "bewaartermijn" => "P1Y", "selectielijstVersie" => "v1"], ["categorie" => "b", "archiefnominatie" => "vernietigen", "bewaartermijn" => "P5Y", "omschrijving" => "x", "selectielijstVersie" => "v1"], ["categorie" => "c", "selectielijstVersie" => "v1"], ["categorie" => "a", "archiefnominatie" => "vernietigen", "bewaartermijn" => "P2Y", "selectielijstVersie" => "v2"], ["categorie" => "b", "archiefnominatie" => "vernietigen", "bewaartermijn" => "P5Y", "omschrijving" => "y", "selectielijstVersie" => "v2"], ["categorie" => "d", "bewaartermijn" => "P9Y", "selectielijstVersie" => "v2"], ["categorie" => "7", "bewaartermijn" => "P1Y", "selectielijstVersie" => "v1"], ["categorie" => "7", "bewaartermijn" => "P3Y", "selectielijstVersie" => "v2"]]; return [$s->diff("v1", "v2"), $s->diff("v2", "v1"), $this->attemptCall(fn () => $s->diff("v1", "none")), $this->attemptCall(fn () => $s->diff("none", "v1")), $this->attemptCall(fn () => $s->diff("none", "nada"))];
 	}
 }

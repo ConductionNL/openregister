@@ -47,7 +47,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Migration;
 
 use Closure;
+use Doctrine\DBAL\Schema\Table;
 use OCP\DB\ISchemaWrapper;
+use OCP\DB\Schema\ITable;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
@@ -59,6 +61,29 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20260614100000 extends SimpleMigrationStep {
 	/**
+	 * Sync-pipeline columns, in declaration order. Driven from a spec list so
+	 * changeSchema carries one branch per concern rather than one per column
+	 * (fourteen independent ifs put NPath complexity at 131072 and cyclomatic
+	 * complexity at 18).
+	 */
+	private const SYNC_COLUMNS = [
+		['sync_enabled', Types::BOOLEAN, ['notnull' => true, 'default' => false]],
+		['sync_schedule', Types::STRING, ['notnull' => false, 'length' => 64]],
+		['sync_interval', Types::INTEGER, ['notnull' => false, 'unsigned' => true]],
+		['last_sync_date', Types::DATETIME, ['notnull' => false]],
+		['last_sync_status', Types::STRING, ['notnull' => false, 'length' => 16]],
+		['last_sync_token', Types::STRING, ['notnull' => false, 'length' => 255]],
+		['auth_type', Types::STRING, ['notnull' => false, 'length' => 32]],
+		['auth_config', Types::TEXT, ['notnull' => false]],
+		['mapping_id', Types::INTEGER, ['notnull' => false, 'unsigned' => true]],
+		['target_register', Types::STRING, ['notnull' => false, 'length' => 255]],
+		['target_schema', Types::STRING, ['notnull' => false, 'length' => 255]],
+		['conflict_strategy', Types::STRING, ['notnull' => false, 'length' => 16]],
+		['delete_strategy', Types::STRING, ['notnull' => false, 'length' => 16]],
+		['batch_size', Types::INTEGER, ['notnull' => false, 'unsigned' => true]],
+	];
+
+	/**
 	 * Change the database schema.
 	 *
 	 * @param IOutput $output Output for the migration process
@@ -69,11 +94,8 @@ class Version1Date20260614100000 extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
-		/*
-		 * @var ISchemaWrapper $schema
-		 */
-
 		$schema = $schemaClosure();
 
 		if ($schema->hasTable('openregister_sources') === false) {
@@ -82,30 +104,51 @@ class Version1Date20260614100000 extends SimpleMigrationStep {
 
 		$table = $schema->getTable('openregister_sources');
 
-		// Sync-pipeline columns, in declaration order. Driven from a spec list
-		// so this method carries one branch per concern rather than one per
-		// column (fourteen independent ifs put NPath complexity at 131072 and
-		// cyclomatic complexity at 18).
-		$newColumns = [
-			['sync_enabled', Types::BOOLEAN, ['notnull' => true, 'default' => false]],
-			['sync_schedule', Types::STRING, ['notnull' => false, 'length' => 64]],
-			['sync_interval', Types::INTEGER, ['notnull' => false, 'unsigned' => true]],
-			['last_sync_date', Types::DATETIME, ['notnull' => false]],
-			['last_sync_status', Types::STRING, ['notnull' => false, 'length' => 16]],
-			['last_sync_token', Types::STRING, ['notnull' => false, 'length' => 255]],
-			['auth_type', Types::STRING, ['notnull' => false, 'length' => 32]],
-			['auth_config', Types::TEXT, ['notnull' => false]],
-			['mapping_id', Types::INTEGER, ['notnull' => false, 'unsigned' => true]],
-			['target_register', Types::STRING, ['notnull' => false, 'length' => 255]],
-			['target_schema', Types::STRING, ['notnull' => false, 'length' => 255]],
-			['conflict_strategy', Types::STRING, ['notnull' => false, 'length' => 16]],
-			['delete_strategy', Types::STRING, ['notnull' => false, 'length' => 16]],
-			['batch_size', Types::INTEGER, ['notnull' => false, 'unsigned' => true]],
-		];
+		$changed = $this->addMissingColumns(table: $table, columns: self::SYNC_COLUMNS);
 
+		$changed = $this->addSyncEnabledIndex(table: $table) || $changed;
+
+		if ($changed === true) {
+			$output->info('Added data-sync columns to openregister_sources table');
+		}
+
+		return $schema;
+	}//end changeSchema()
+
+	/**
+	 * Index sync_enabled when it is not indexed yet.
+	 *
+	 * No native type hint on $table: ISchemaWrapper returns Doctrine's Table before
+	 * Nextcloud 35 and ITable from 35 on, and a hint for either is a TypeError on the other.
+	 *
+	 * @param \OCP\DB\Schema\ITable|\Doctrine\DBAL\Schema\Table $table The sources table.
+	 *
+	 * @return bool Whether the index was added.
+	 */
+	private function addSyncEnabledIndex($table): bool {
+		if ($table->hasIndex('sources_sync_enabled_idx') === true) {
+			return false;
+		}
+
+		$table->addIndex(['sync_enabled'], 'sources_sync_enabled_idx');
+		return true;
+	}//end addSyncEnabledIndex()
+
+	/**
+	 * Add every column of the list that the table does not have yet.
+	 *
+	 * No native type hint on $table: ISchemaWrapper returns Doctrine's Table before
+	 * Nextcloud 35 and ITable from 35 on, and a hint for either is a TypeError on the other.
+	 *
+	 * @param ITable|Table                                      $table   The openregister_sources table.
+	 * @param array<int, array{0: string, 1: string, 2: array}> $columns Name, type and options per column.
+	 *
+	 * @return boolean Whether any column was added.
+	 */
+	private function addMissingColumns($table, array $columns): bool {
 		$changed = false;
 
-		foreach ($newColumns as [$columnName, $columnType, $columnOptions]) {
+		foreach ($columns as [$columnName, $columnType, $columnOptions]) {
 			if ($table->hasColumn($columnName) === true) {
 				continue;
 			}
@@ -114,16 +157,6 @@ class Version1Date20260614100000 extends SimpleMigrationStep {
 			$changed = true;
 		}
 
-		if ($table->hasIndex('sources_sync_enabled_idx') === false) {
-			$table->addIndex(['sync_enabled'], 'sources_sync_enabled_idx');
-			$changed = true;
-		}
-
-		if ($changed === true) {
-			$output->info('Added data-sync columns to openregister_sources table');
-			return $schema;
-		}
-
-		return $schema;
-	}//end changeSchema()
+		return $changed;
+	}//end addMissingColumns()
 }//end class

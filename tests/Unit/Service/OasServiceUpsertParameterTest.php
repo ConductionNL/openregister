@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -21,7 +21,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The generated OpenAPI document names `_upsertOn` with the schema's refuse constraints.
  *
- * @spec openspec/changes/api-upsert-on-a-declared-key/specs/objects-crud/spec.md
+ * @spec openspec/specs/objects-crud/spec.md
  */
 class OasServiceUpsertParameterTest extends TestCase {
 

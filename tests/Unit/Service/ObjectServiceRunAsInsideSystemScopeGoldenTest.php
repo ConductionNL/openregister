@@ -40,6 +40,8 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use RuntimeException;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectCallerServices;
 
 /**
  * Pins allowed and refused outcomes of a permission check made as a named user inside a system scope.
@@ -101,9 +103,9 @@ class ObjectServiceRunAsInsideSystemScopeGoldenTest extends TestCase {
 
 		$reflection = new ReflectionClass(ObjectService::class);
 		$this->service = $reflection->newInstanceWithoutConstructor();
-		$property = $reflection->getProperty('userSession');
+		$property = $reflection->getProperty('caller');
 		$property->setAccessible(true);
-		$property->setValue($this->service, $session);
+		$property->setValue($this->service, new ObjectCallerServices(userSession: $session, userManager: $this->createMock(IUserManager::class), groupManager: $this->createMock(IGroupManager::class)));
 	}//end setUp()
 
 	/**
@@ -139,7 +141,7 @@ class ObjectServiceRunAsInsideSystemScopeGoldenTest extends TestCase {
 	 * @return bool The answer.
 	 */
 	private function mayCreate(): bool {
-		return $this->handler->hasPermission(schema: $this->editorsOnly(), action: 'create');
+		return $this->handler->hasPermission(ask: new PermissionAsk(schema: $this->editorsOnly(), action: 'create'));
 	}//end mayCreate()
 
 	/**
@@ -148,7 +150,7 @@ class ObjectServiceRunAsInsideSystemScopeGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSystemScopeAloneIsAllowed(): void {
-		$this->assertTrue(SystemOperationContext::run(fn (): bool => $this->mayCreate()));
+		$this->assertTrue((new SystemOperationContext())->run(fn (): bool => $this->mayCreate()));
 	}//end testTheSystemScopeAloneIsAllowed()
 
 	/**
@@ -157,7 +159,7 @@ class ObjectServiceRunAsInsideSystemScopeGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testANamedUserWithoutTheRightIsRefusedInsideASystemScope(): void {
-		$answer = SystemOperationContext::run(
+		$answer = (new SystemOperationContext())->run(
 			fn (): bool => $this->service->runAs($this->user(uid: 'alice'), fn (): bool => $this->mayCreate())
 		);
 
@@ -170,7 +172,7 @@ class ObjectServiceRunAsInsideSystemScopeGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testANamedUserWithTheRightIsAllowedInsideASystemScope(): void {
-		$answer = SystemOperationContext::run(
+		$answer = (new SystemOperationContext())->run(
 			fn (): bool => $this->service->runAs($this->user(uid: 'editor'), fn (): bool => $this->mayCreate())
 		);
 
@@ -193,10 +195,10 @@ class ObjectServiceRunAsInsideSystemScopeGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSystemScopeIsRestoredAfterRunAs(): void {
-		$after = SystemOperationContext::run(
+		$after = (new SystemOperationContext())->run(
 			function (): array {
 				$this->service->runAs($this->user(uid: 'alice'), static fn (): bool => true);
-				$afterReturn = SystemOperationContext::isActive();
+				$afterReturn = (new SystemOperationContext())->isActive();
 
 				try {
 					$this->service->runAs(
@@ -209,11 +211,11 @@ class ObjectServiceRunAsInsideSystemScopeGoldenTest extends TestCase {
 					// Expected.
 				}
 
-				return [$afterReturn, SystemOperationContext::isActive()];
+				return [$afterReturn, (new SystemOperationContext())->isActive()];
 			}
 		);
 
 		$this->assertSame([true, true], $after);
-		$this->assertFalse(SystemOperationContext::isActive());
+		$this->assertFalse((new SystemOperationContext())->isActive());
 	}//end testTheSystemScopeIsRestoredAfterRunAs()
 }//end class

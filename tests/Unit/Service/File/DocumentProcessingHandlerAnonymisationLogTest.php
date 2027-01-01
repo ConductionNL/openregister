@@ -36,41 +36,44 @@ use OCA\OpenRegister\Files\Db\AnonymisationLog;
 use OCA\OpenRegister\Files\Db\AnonymisationLogMapper;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform;
+use OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords;
 use OCA\OpenRegister\Files\Service\File\DocumentRedactionServices;
 use OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler
- * @uses \OCA\OpenRegister\Files\Db\AnonymisationLog
- * @uses \OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform
- * @uses \OCA\OpenRegister\Files\Service\File\DocumentRedactionServices
- * @uses \OCA\OpenRegister\Files\Service\File\DocumentReplacement
- * @uses \OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator
- * @uses \OCA\OpenRegister\Files\Service\File\PlaceholderLookup
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest
- * @uses   \OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform
- * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionServices
- * @uses   \OCA\OpenRegister\Files\Service\File\DocumentReplacement
- * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator
- * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderLookup
- * @uses   \OCA\OpenRegister\Files\Db\AnonymisationLog
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest
- * @uses \OCA\OpenRegister\Service\Anonymisation\PipelineSteps
- * @uses   \OCA\OpenRegister\Files\Service\File\MaskForm
- * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderText
- * @uses   \OCA\OpenRegister\Service\File\OfficeMediaBurner
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\AnonymisationLog::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionServices::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentReplacement::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\PipelineSteps::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\MaskForm::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderText::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\OfficeMediaBurner::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\AnonymisationLogWriter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\AnonymisationRunRecord::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\DossierFiles::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderRun::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderStoredRows::class)]
 class DocumentProcessingHandlerAnonymisationLogTest extends TestCase {
 
 	/**
@@ -172,7 +175,9 @@ class DocumentProcessingHandlerAnonymisationLogTest extends TestCase {
 			redaction: new DocumentRedactionServices(
 				entityRelationMapper: $this->createMock(EntityRelationMapper::class),
 				sanitizer: $sanitizer,
-				anonymisationLogMapper: $logMapper
+				records: new DocumentRedactionRecords(
+					anonymisationLogs: $logMapper
+				)
 			),
 			logger: $logger
 		);

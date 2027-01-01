@@ -58,10 +58,11 @@ final class OutboundTransportRun {
 		array $transport,
 	) {
 		$this->handler = (string)($transport['handler'] ?? '');
+		$config = [];
 		if (is_array(($transport['config'] ?? null)) === true) {
-			$this->config = $transport['config'];
-		} else {
-			$this->config = [];
+			$config = $transport['config'];
 		}
+
+		$this->config = $config;
 	}//end __construct()
 }//end class

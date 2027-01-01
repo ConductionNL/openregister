@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/settings-change-audit/specs/audit-trail-immutable/spec.md
+ * @spec openspec/specs/audit-trail-immutable/spec.md
  */
 
 declare(strict_types=1);
@@ -32,6 +32,10 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(GenericSettingsService::class)]
 #[UsesClass(AppHostSettingsServices::class)]
 #[UsesClass(SettingsImport::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Service\RegisterDocumentLoader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppHost\Service\AppHostSettingsAudit::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\AppImport::class)]
 class SettingsImportAuditTest extends TestCase {
 
 	/** @var array<int, array{0: string, 1: SettingsImport}> */
@@ -77,7 +81,7 @@ class SettingsImportAuditTest extends TestCase {
 		);
 
 		$configurationService = $this->createMock(ConfigurationService::class);
-		$configurationService->method('importFromApp')->willReturnCallback(
+		$configurationService->method('importApp')->willReturnCallback(
 			function () use ($result): array {
 				$this->imported = true;
 				return $result;

@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Calculation;
 
+use OCA\OpenRegister\Support\NumericValue;
+
 /**
  * A graduated rate schedule, evaluated without I/O.
  *
@@ -130,7 +132,7 @@ final class RateSchedule {
 			throw new EvaluationException('The cap of graduated must be numeric.');
 		}
 
-		return ($cap + 0);
+		return NumericValue::of(value: $cap);
 	}//end checkedCap()
 
 	/**
@@ -168,7 +170,8 @@ final class RateSchedule {
 			}
 
 			$ceiling = $this->ceilingOf(band: $band, quantity: $quantity);
-			$total += (($ceiling - $floor) * $band['rate']);
+			$amount = NumericValue::multiply(left: NumericValue::subtract(left: $ceiling, right: $floor), right: $band['rate']);
+			$total  = NumericValue::add(left: $total, right: $amount);
 			$floor  = $ceiling;
 		}
 
@@ -322,6 +325,6 @@ final class RateSchedule {
 			throw new EvaluationException(self::RISING_BOUNDS);
 		}
 
-		return ($upTo + 0);
+		return NumericValue::of(value: $upTo);
 	}//end closedBound()
 }//end class

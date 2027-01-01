@@ -23,13 +23,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class TestMethodsCanFailTest extends TestCase {
 
 	/**
@@ -89,9 +88,9 @@ final class TestMethodsCanFailTest extends TestCase {
 		}
 
 		$this->assertSame(
-			expected: [],
-			actual: $found,
-			message: "These test methods cannot fail: give each an assertion on the behaviour its name describes,\n"
+			[],
+			$found,
+			"These test methods cannot fail: give each an assertion on the behaviour its name describes,\n"
 			. 'or, when the contract is that it does not throw, call expectNotToPerformAssertions().'
 		);
 	}
@@ -113,7 +112,7 @@ final class TestMethodsCanFailTest extends TestCase {
 		$this->helpers = [];
 		$this->index(path: 'fixture.php', source: $source);
 
-		$this->assertSame(expected: ['fixture.php::testNothing', 'fixture.php::testOnlyTrue'], actual: $this->weakIn(path: 'fixture.php'));
+		$this->assertSame(['fixture.php::testNothing', 'fixture.php::testOnlyTrue'], $this->weakIn(path: 'fixture.php'));
 	}
 
 	/**

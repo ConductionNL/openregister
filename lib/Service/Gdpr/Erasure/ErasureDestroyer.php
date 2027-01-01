@@ -114,12 +114,12 @@ class ErasureDestroyer {
 	 * @throws DestructionRefusedException When the scope may not be destroyed.
 	 */
 	private function destroyScopeAndRecord(ErasureDestruction $destruction): array {
-		$scopeReport = $this->steps->scopeService->destroy(object: $destruction->object, schema: $destruction->schema);
+		$scopeReport = $this->steps->destruction->destroyScope(object: $destruction->object, schema: $destruction->schema);
 
 		// THE DESTRUCTION RECORD NAMES THE REQUEST (D-3). Without this the
 		// destruction log and the data subject request are two histories of
 		// the same act that nobody can join.
-		$this->steps->recorder->recordDestruction(
+		$this->steps->destruction->recordDestruction(
 			command: new RecordDestructionCommand(
 				object: $destruction->object,
 				scope: $scopeReport,
@@ -162,7 +162,7 @@ class ErasureDestroyer {
 	private function deleteRow(ObjectEntity $object, array $scopeReport): array {
 		$uuid = (string)($object->getUuid() ?? '');
 		try {
-			$this->steps->objectMapper->delete($object);
+			$this->steps->objects->delete(object: $object);
 		} catch (Throwable $e) {
 			// The record is already written, so this leaves an over-recorded
 			// destruction rather than an unrecorded one — the same trade the

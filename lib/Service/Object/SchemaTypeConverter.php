@@ -19,7 +19,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://www.OpenRegister.app
  *
- * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-13
+ * @spec openspec/specs/schema-driven-read-coercion/spec.md
  *
  * @since 2.x.x  Extracted from MagicSearchHandler::convertValueByType so both
  *               magic-mapper read paths (statistics + search) share one
@@ -31,6 +31,8 @@
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
+
+use OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface;
 
 /**
  * Stateless converter that maps a database column value onto the runtime PHP
@@ -47,7 +49,7 @@ namespace OCA\OpenRegister\Service\Object;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Match expression unavoidable for typed dispatch
  */
-class SchemaTypeConverter implements SchemaTypeConverterInterface {
+class SchemaTypeConverter implements SchemaTypeConverterInterface, StringTypedValuesRestorerInterface {
 	/**
 	 * The declared types whose stored form is not a string: `convertValue()`
 	 * gives each its own arm instead of the string path.
@@ -68,8 +70,9 @@ class SchemaTypeConverter implements SchemaTypeConverterInterface {
 	 *   'integer'           | (int) when is_numeric, else pass through
 	 *   'boolean'           | true for {true, '1', 1, 'true', 'yes'} (case-insensitive
 	 *                       | for strings), false for everything else; passes native bools
-	 *   default (string + ??) | pass strings through; cast int/float to (string);
-	 *                          | only decode when value starts with '[' or '{' AND parses
+	 *   'string'            | pass strings through unchanged; cast int/float to (string)
+	 *   default (DECODED_STRING, ??) | as 'string', but decode when the value starts
+	 *                          | with '[' or '{' AND parses
 	 *
 	 * `null` always returns `null` regardless of `$schemaType`.
 	 *
@@ -78,8 +81,9 @@ class SchemaTypeConverter implements SchemaTypeConverterInterface {
 	 *
 	 * @return mixed The schema-typed PHP value.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-13
+	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
 	 */
+	#[\Override]
 	public function convertValue(mixed $value, string $schemaType): mixed {
 		// Null is preserved across all schema types - see spec scenario "Null integer column".
 		if ($value === null) {
@@ -87,7 +91,8 @@ class SchemaTypeConverter implements SchemaTypeConverterInterface {
 		}
 
 		return match ($schemaType) {
-			'array', 'object' => $this->convertArrayOrObject(value: $value),
+			// A calendar range is stored and returned as its `{ start, end }` object.
+			'array', 'object', 'calendar-range' => $this->convertArrayOrObject(value: $value),
 			'number' => $this->convertNumber(value: $value),
 			'integer' => $this->convertInteger(value: $value),
 			'boolean' => $this->convertBoolean(value: $value),
@@ -97,11 +102,12 @@ class SchemaTypeConverter implements SchemaTypeConverterInterface {
 			// (RenderObject), not here, since it is a sibling virtual field on the
 			// parent object rather than a transform of the value itself.
 			'color', 'recurrence' => $this->convertString(value: $value),
-			// A calendar range is stored and returned as its `{ start, end }`
-			// object. An image is always read in its object form: a bare URL
+			// A declared string reads back exactly as stored, JSON-looking text included.
+			'string' => $this->stringAsStored(value: $value),
+			// An image is always read in its object form: a bare URL
 			// stored before the save path normalised it reads as `{ url }`.
-			'calendar-range' => $this->convertArrayOrObject(value: $value),
 			'image-url' => $this->convertImageUrl(value: $value),
+			self::UNTYPED => $this->untypedValue(value: $value),
 			default => $this->convertString(value: $value),
 		};
 	}//end convertValue()
@@ -123,20 +129,58 @@ class SchemaTypeConverter implements SchemaTypeConverterInterface {
 	 *
 	 * @return mixed Converted value.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-13
+	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
 	 */
 	private function convertString(mixed $value): mixed {
 		if (is_string($value) === true) {
 			return $this->decodedJsonContainer(value: $value);
 		}
 
-		// Schema expects string but database returned numeric - cast to string.
+		return $this->stringAsStored(value: $value);
+	}//end convertString()
+
+	/**
+	 * A declared `string` value exactly as stored; a numeric scalar cast to its string.
+	 *
+	 * JSON-looking text is not decoded: a reader gets the string the schema promises,
+	 * and a compare of the same write twice sees no change.
+	 *
+	 * @param mixed $value The value to convert.
+	 *
+	 * @return mixed The value.
+	 *
+	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
+	 */
+	private function stringAsStored(mixed $value): mixed {
 		if (is_int($value) === true || is_float($value) === true) {
 			return (string)$value;
 		}
 
 		return $value;
-	}//end convertString()
+	}//end stringAsStored()
+
+	/**
+	 * The value an untyped column's JSON text decodes to. A row written before
+	 * untyped values were JSON-encoded holds plain text, which is returned as it is.
+	 *
+	 * @param mixed $value The column value.
+	 *
+	 * @return mixed The decoded value.
+	 *
+	 * @spec openspec/specs/schema-import/spec.md
+	 */
+	private function untypedValue(mixed $value): mixed {
+		if (is_string($value) === false) {
+			return $value;
+		}
+
+		$decoded = json_decode($value, true);
+		if (json_last_error() !== JSON_ERROR_NONE) {
+			return $value;
+		}
+
+		return $decoded;
+	}//end untypedValue()
 
 	/**
 	 * The array a JSON array or object string decodes to, else the string itself.
@@ -145,7 +189,7 @@ class SchemaTypeConverter implements SchemaTypeConverterInterface {
 	 *
 	 * @return mixed The decoded container or the string.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-13
+	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
 	 */
 	private function decodedJsonContainer(string $value): mixed {
 		$trimmed = trim($value);
@@ -198,20 +242,21 @@ class SchemaTypeConverter implements SchemaTypeConverterInterface {
 	 * which is the failure direction this method must preserve: loud, not
 	 * silent.
 	 *
-	 * @param array $data         The object data about to be saved.
-	 * @param array $properties   The schema's property definitions, keyed by property name.
-	 * @param array $suppliedKeys Keys the caller actually sent; these are left exactly as merged.
+	 * A key without a property definition is left exactly as it is: a PATCH passes the definitions without
+	 * the keys the caller sent, so those stay exactly as merged.
+	 *
+	 * @param array $data       The object data about to be saved.
+	 * @param array $properties The property definitions to restore by, keyed by property name.
 	 *
 	 * @return array The data with untouched string-typed JSON values restored to their stored form.
 	 *
 	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-a-patch-leaves-an-untouched-translatable-property-as-it-is
 	 */
-	public function restoreStringTypedValues(array $data, array $properties, array $suppliedKeys=[]): array {
+	#[\Override]
+	public function restoreStringTypedValues(array $data, array $properties): array {
 		foreach ($data as $key => $value) {
-			if (in_array($key, $suppliedKeys, true) === false) {
-				$data[$key] = $this->restoredValue(value: $value, property: ($properties[$key] ?? null));
-			}
+			$data[$key] = $this->restoredValue(value: $value, property: ($properties[$key] ?? null));
 		}
 
 		return $data;
@@ -306,7 +351,7 @@ class SchemaTypeConverter implements SchemaTypeConverterInterface {
 	 *
 	 * @return bool Coerced boolean.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-13
+	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
 	 */
 	private function convertBoolean(mixed $value): bool {
 		if (is_bool($value) === true) {
@@ -330,7 +375,7 @@ class SchemaTypeConverter implements SchemaTypeConverterInterface {
 	 *
 	 * @return mixed Integer value or original on non-numeric input.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-13
+	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
 	 */
 	private function convertInteger(mixed $value): mixed {
 		if (is_numeric($value) === true) {
@@ -350,7 +395,7 @@ class SchemaTypeConverter implements SchemaTypeConverterInterface {
 	 *
 	 * @return mixed Float value or original on non-numeric input.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-13
+	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
 	 */
 	private function convertNumber(mixed $value): mixed {
 		if (is_numeric($value) === true) {
@@ -370,7 +415,7 @@ class SchemaTypeConverter implements SchemaTypeConverterInterface {
 	 *
 	 * @return mixed The object form, or the value as it is.
 	 *
-	 * @spec openspec/changes/extended-field-types-range-and-image/specs/extended-field-types/spec.md
+	 * @spec openspec/specs/extended-field-types/spec.md
 	 */
 	private function convertImageUrl(mixed $value): mixed {
 		$value = $this->convertArrayOrObject(value: $value);
@@ -391,7 +436,7 @@ class SchemaTypeConverter implements SchemaTypeConverterInterface {
 	 *
 	 * @return mixed Decoded array, original array, or original string.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-13
+	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
 	 */
 	private function convertArrayOrObject(mixed $value): mixed {
 		if (is_string($value) === true) {

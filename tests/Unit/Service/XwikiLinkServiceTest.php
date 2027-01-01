@@ -23,12 +23,12 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/integration-xwiki/tasks.md
+ * @spec openspec/specs/integration-xwiki/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Exception;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
@@ -44,6 +44,7 @@ use OCA\OpenRegister\Service\XwikiPageDraft;
 use OCP\App\IAppManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -53,8 +54,8 @@ use Psr\Log\LoggerInterface;
  * XwikiLinkServiceTest.
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
- * @uses \OCA\OpenRegister\Service\LinkTarget
  */
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
 class XwikiLinkServiceTest extends TestCase {
 
 	private XwikiLinkMapper&MockObject $mapper;
@@ -140,6 +141,34 @@ class XwikiLinkServiceTest extends TestCase {
 		$this->expectExceptionCode(503);
 		$this->service->linkPage((new LinkTarget('obj-1', 1))->inSchema(2), 'Space.Page');
 	}//end testLinkPageThrowsWhenConnectorUnavailable()
+
+	public function testLinkPageRefusesAPageXwikiDoesNotKnow(): void {
+		$this->setupUser();
+		$this->connectorAvailable(true);
+		$this->providerResolves();
+		$this->provider->method('get')->willThrowException(
+			new ProviderUnavailableException('Upstream service answered HTTP 404.', ProviderUnavailableException::CAUSE_UPSTREAM_SERVICE_DOWN, null, 404)
+		);
+		$this->mapper->expects($this->never())->method('insert');
+
+		$this->expectException(Exception::class);
+		$this->expectExceptionCode(404);
+		$this->expectExceptionMessage('xWiki page not found');
+		$this->service->linkPage((new LinkTarget('obj-1', 1))->inSchema(2), 'Space.Missing');
+	}//end testLinkPageRefusesAPageXwikiDoesNotKnow()
+
+	public function testLinkPageStill503WhenXwikiIsDown(): void {
+		$this->setupUser();
+		$this->connectorAvailable(true);
+		$this->providerResolves();
+		$this->provider->method('get')->willThrowException(
+			new ProviderUnavailableException('Upstream service answered HTTP 502.', ProviderUnavailableException::CAUSE_UPSTREAM_SERVICE_DOWN, null, 502)
+		);
+
+		$this->expectException(Exception::class);
+		$this->expectExceptionCode(503);
+		$this->service->linkPage((new LinkTarget('obj-1', 1))->inSchema(2), 'Space.Page');
+	}//end testLinkPageStill503WhenXwikiIsDown()
 
 	public function testLinkPageRequiresReference(): void {
 		$this->setupUser();

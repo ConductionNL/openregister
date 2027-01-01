@@ -1,4 +1,4 @@
-/**
+/*!
  * The clear-audit-trails dialog mounted: the count and active filters it
  * shows when it opens, the warning without filters, the DELETE it sends with
  * those filters, and what it shows and does after a success or a refusal.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import ClearAuditTrails from './ClearAuditTrails.vue'
 
@@ -21,7 +22,9 @@ jest.mock('vue', () => ({
 	...jest.requireActual('vue'),
 	NcNoteCard: mockLibrary().NcNoteCard,
 }))
-jest.mock('vue-material-design-icons/DeleteOutline.vue', () => mockModule('DeleteOutline'))
+jest.mock('vue-material-design-icons/DeleteOutline.vue', () =>
+	mockModule('DeleteOutline'),
+)
 jest.mock('../shared/ConfirmDialogFrame.vue', () => mockModule('ConfirmDialogFrame'))
 jest.mock('../../store/store.js', () => {
 	const { reactive } = jest.requireActual('vue')
@@ -81,8 +84,14 @@ function mockStub(name) {
 		render() {
 			const attrs = Object.fromEntries(
 				Object.entries(this.$attrs)
-					.filter(([key, value]) => !/^on[A-Z]/.test(key) && typeof value !== 'function')
-					.map(([key, value]) => [key, typeof value === 'object' ? JSON.stringify(value) : value]),
+					.filter(
+						([key, value]) =>
+							!/^on[A-Z]/.test(key) && typeof value !== 'function',
+					)
+					.map(([key, value]) => [
+						key,
+						typeof value === 'object' ? JSON.stringify(value) : value,
+					]),
 			)
 			const slots = Object.entries(this.$slots).map(([slot, fn]) =>
 				render('section', { 'data-slot': slot }, fn()),
@@ -102,7 +111,8 @@ async function open() {
 		global: {
 			config: {
 				globalProperties: {
-					t: (app, text, vars) => `t:${text}${vars ? JSON.stringify(vars) : ''}`,
+					t: (app, text, vars) =>
+						`t:${text}${vars ? JSON.stringify(vars) : ''}`,
 				},
 			},
 		},
@@ -120,9 +130,11 @@ const frame = (wrapper) => wrapper.findComponent({ name: 'ConfirmDialogFrame' })
  * @param {object|Error} body The JSON body, or a rejection
  */
 function answer(body) {
-	global.fetch = jest.fn(() => (body instanceof Error
-		? Promise.reject(body)
-		: Promise.resolve({ json: () => Promise.resolve(body) })))
+	global.fetch = jest.fn(() =>
+		body instanceof Error
+			? Promise.reject(body)
+			: Promise.resolve({ json: () => Promise.resolve(body) }),
+	)
 }
 
 beforeEach(() => {
@@ -157,17 +169,19 @@ describe('ClearAuditTrails mounted', () => {
 	it('shows the entry count and every non-empty filter when it opens', async () => {
 		const wrapper = await open()
 		expect(frame(wrapper).vm.$attrs).toMatchObject({
-			name: 't:Clear Filtered Audit Trails',
+			name: 't:Clear filtered audit trails',
 			showConfirm: true,
 			closeLabel: 't:Cancel',
-			confirmLabel: 't:Clear Entries',
+			confirmLabel: 't:Clear entries',
 			loading: false,
 		})
-		expect(wrapper.get('.clear-info p').text()).toBe('t:Entries to be deleted: 12')
+		expect(wrapper.get('.clear-info p').text()).toBe(
+			't:Entries to be deleted: 12',
+		)
 		const filters = wrapper.findAll('.filter-item').map((item) => item.text())
 		expect(filters).toEqual([
 			't:Action:delete',
-			't:Only With Changes:t:Yes',
+			't:Only with changes:t:Yes',
 			't:Schema:5, 6',
 			'custom:7',
 		])
@@ -192,7 +206,7 @@ describe('ClearAuditTrails mounted', () => {
 
 		const [url, init] = global.fetch.mock.calls[0]
 		expect(url).toBe(
-			'/index.php/apps/openregister/api/audit-trails?action=delete&onlyWithChanges=true&schema=5%2C6&custom=7',
+			'/index.php/apps/openregister/api/v1/audit-trails?action=delete&onlyWithChanges=true&schema=5%2C6&custom=7',
 		)
 		expect(init.method).toBe('DELETE')
 		expect(init.headers['Content-Type']).toBe('application/json')
@@ -219,11 +233,16 @@ describe('ClearAuditTrails mounted', () => {
 		const wrapper = await open()
 		frame(wrapper).vm.$emit('confirm')
 		await flushPromises()
-		expect(frame(wrapper).vm.$attrs.successText).toBe('t:{count} audit trails cleared successfully{"count":12}')
+		expect(frame(wrapper).vm.$attrs.successText).toBe(
+			't:{count} audit trails cleared successfully{"count":12}',
+		)
 	})
 
 	it.each([
-		[{ success: false, error: 'Entries are immutable' }, 'Entries are immutable'],
+		[
+			{ success: false, error: 'Entries are immutable' },
+			'Entries are immutable',
+		],
 		[{ success: false }, 'Deletion failed'],
 		[new Error(''), 't:An error occurred while clearing audit trails'],
 	])('shows why a clear was refused or failed %#', async (body, message) => {
@@ -231,9 +250,16 @@ describe('ClearAuditTrails mounted', () => {
 		const wrapper = await open()
 		frame(wrapper).vm.$emit('confirm')
 		await flushPromises()
-		expect(frame(wrapper).vm.$attrs).toMatchObject({ success: false, error: message, loading: false })
+		expect(frame(wrapper).vm.$attrs).toMatchObject({
+			success: false,
+			error: message,
+			loading: false,
+		})
 		expect(auditTrailStore.refreshAuditTrailList).not.toHaveBeenCalled()
-		expect(console.error).toHaveBeenCalledWith('Error clearing audit trails:', expect.any(Error))
+		expect(console.error).toHaveBeenCalledWith(
+			'Error clearing audit trails:',
+			expect.any(Error),
+		)
 	})
 
 	it('cancel closes the dialog and resets its state', async () => {

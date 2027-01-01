@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\MappingMapperInterface;
 use OCA\OpenRegister\Service\MappingServiceInterface;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCP\IAppConfig;
 
 /**
@@ -39,7 +39,7 @@ final class MappingsControllerServices {
 	 * @param IAppConfig          $config              App configuration
 	 * @param MappingMapperInterface       $mappingMapper       Mapping mapper for database operations
 	 * @param MappingServiceInterface      $mappingService      Mapping service for executing mappings
-	 * @param OrganisationServiceInterface $organisationService Organisation service for multi-tenancy
+	 * @param TenancyInterface $organisationService Organisation service for multi-tenancy
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
@@ -47,7 +47,7 @@ final class MappingsControllerServices {
 		public readonly IAppConfig $config,
 		public readonly MappingMapperInterface $mappingMapper,
 		public readonly MappingServiceInterface $mappingService,
-		public readonly OrganisationServiceInterface $organisationService,
+		public readonly TenancyInterface $organisationService,
 	) {
 	}//end __construct()
 }//end class

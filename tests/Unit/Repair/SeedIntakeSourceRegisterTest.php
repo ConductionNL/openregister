@@ -21,20 +21,22 @@ namespace OCA\OpenRegister\Tests\Unit\Repair;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
 use OCA\OpenRegister\Repair\SeedIntakeSourceRegister;
+use OCA\OpenRegister\Tests\Support\AppImportArgs;
 use OCA\OpenRegister\Repair\RegisterDescriptorImport;
 use OCA\OpenRegister\Service\AppConfigurationImporterInterface;
 use OCP\App\IAppManager;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Repair\SeedIntakeSourceRegister
- * @uses \OCA\OpenRegister\Repair\AppRegisterDescriptor
- * @uses \OCA\OpenRegister\Repair\RegisterDescriptorImport
- */
+#[CoversClass(\OCA\OpenRegister\Repair\SeedIntakeSourceRegister::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\AppRegisterDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\RegisterDescriptorImport::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\DescriptorVersion::class)]
 final class SeedIntakeSourceRegisterTest extends TestCase {
 
 	/** @var AppConfigurationImporterInterface&MockObject */
@@ -76,8 +78,8 @@ final class SeedIntakeSourceRegisterTest extends TestCase {
 
 	public function testTheShippedDescriptorIsImportedWithoutForce(): void {
 		file_put_contents($this->root . SeedIntakeSourceRegister::REGISTER_PATH, '{"components":{"schemas":{}}}');
-		$this->importer->expects($this->once())->method('importFromApp')
-			->with('openregister', ['components' => ['schemas' => []]], '1.0.0', false);
+		$this->importer->expects($this->once())->method('importApp')
+			->with(AppImportArgs::matching('openregister', ['components' => ['schemas' => []]], '1.0.0', false));
 		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with('Intake-sources register imported (intake-source schema)');
 		$output->expects($this->never())->method('warning');
@@ -86,7 +88,7 @@ final class SeedIntakeSourceRegisterTest extends TestCase {
 	}
 
 	public function testAMissingDescriptorWarnsAndImportsNothing(): void {
-		$this->importer->expects($this->never())->method('importFromApp');
+		$this->importer->expects($this->never())->method('importApp');
 		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning')
 			->with('Intake-sources register descriptor not found: ' . $this->root . SeedIntakeSourceRegister::REGISTER_PATH);
@@ -96,7 +98,7 @@ final class SeedIntakeSourceRegisterTest extends TestCase {
 
 	public function testAnInvalidDescriptorWarnsAndImportsNothing(): void {
 		file_put_contents($this->root . SeedIntakeSourceRegister::REGISTER_PATH, 'not json');
-		$this->importer->expects($this->never())->method('importFromApp');
+		$this->importer->expects($this->never())->method('importApp');
 		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning')
 			->with('Intake-sources register descriptor is not valid JSON: ' . $this->root . SeedIntakeSourceRegister::REGISTER_PATH);
@@ -106,7 +108,7 @@ final class SeedIntakeSourceRegisterTest extends TestCase {
 
 	public function testAnImportFailureIsLoggedAndReported(): void {
 		file_put_contents($this->root . SeedIntakeSourceRegister::REGISTER_PATH, '{}');
-		$this->importer->method('importFromApp')->willThrowException(new RuntimeException('schema clash'));
+		$this->importer->method('importApp')->willThrowException(new RuntimeException('schema clash'));
 		$this->logger->expects($this->once())->method('warning')->with('[SeedIntakeSourceRegister] import failed: schema clash');
 		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning')->with('Intake-sources register import skipped: schema clash');

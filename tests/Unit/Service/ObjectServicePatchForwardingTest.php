@@ -1,7 +1,7 @@
 <?php
 
 /**
- * A patch hands the caller's flags and user to the save, and reads types without them.
+ * A patch hands the caller's flags to the lookup and the save, the user to the save, and reads types without them.
  *
  * The save is where a patch is authorised, so a flag lost on the way there changes
  * who may write. Every combination is pinned, because a test that only passes
@@ -26,6 +26,8 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\IAppContainer;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,19 +37,17 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 
-/**
- * @covers \OCA\OpenRegister\Service\ObjectService
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses   \OCA\OpenRegister\Service\Object\PatchDataMerge
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Service\Object\AccessFlags
- */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PatchDataMerge::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\AccessFlags::class)]
 class ObjectServicePatchForwardingTest extends TestCase {
 	/**
 	 * The saveObject() arguments a double records, flattened from ObjectSaveOptions in their former order.
@@ -188,6 +188,23 @@ class ObjectServicePatchForwardingTest extends TestCase {
 		$this->assertSame($multitenancy, array_combine(self::SAVE_ARGUMENTS, $save)['_multitenancy']);
 		$this->assertSame($user, array_combine(self::SAVE_ARGUMENTS, $save)['currentUser']);
 	}//end testTheSaveReceivesTheCallersFlagsAndUser()
+
+	/**
+	 * The lookup runs under the caller's flags: a system patch (`_rbac: false`) must find
+	 * a row its acting user may not read, or it 404s before the save is asked.
+	 */
+	#[DataProvider('callers')]
+	public function testTheLookupReceivesTheCallersFlags(bool $rbac, bool $multitenancy, bool $named): void {
+		$user = null;
+		if ($named === true) {
+			$user = $this->createMock(IUser::class);
+		}
+
+		$lookup = $this->patch($rbac, $multitenancy, $user)['lookup'];
+
+		$this->assertSame($rbac, $this->argument(MagicMapper::class, 'find', $lookup, '_rbac'));
+		$this->assertSame($multitenancy, $this->argument(MagicMapper::class, 'find', $lookup, '_multitenancy'));
+	}//end testTheLookupReceivesTheCallersFlags()
 
 	public function testTheSaveIsAddressedAtTheObjectThatWasResolved(): void {
 		$this->identifier = 'a-slug';

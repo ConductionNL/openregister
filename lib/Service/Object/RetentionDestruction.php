@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
+ * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Service\Object;
  * Ambient, like WriteCause: the delete guards answer to an event that carries no such flag,
  * so every instance reads the one count for this call stack.
  *
- * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
+ * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
  */
 final class RetentionDestruction implements RetentionDestructionInterface {
 
@@ -48,8 +48,9 @@ final class RetentionDestruction implements RetentionDestructionInterface {
 	 *
 	 * @return mixed What the delete returns.
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
 	 */
+	#[\Override]
 	public function run(callable $operation): mixed {
 		self::$depth++;
 		try {
@@ -64,8 +65,9 @@ final class RetentionDestruction implements RetentionDestructionInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
 	 */
+	#[\Override]
 	public function isRunning(): bool {
 		return self::$depth > 0;
 	}//end isRunning()

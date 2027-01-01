@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/platform-collaboration-resources/specs/platform-collaboration-resources/spec.md
+ * @spec openspec/specs/platform-collaboration-resources/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use OCP\IUser;
  * is any member of a collection they may not access: what a member is decides
  * the platform's provider for its type, never this class.
  *
- * @spec openspec/changes/platform-collaboration-resources/specs/platform-collaboration-resources/spec.md
+ * @spec openspec/specs/platform-collaboration-resources/spec.md
  */
 class ObjectCollections {
 
@@ -50,7 +50,7 @@ class ObjectCollections {
 	 * @param IManager               $manager  Nextcloud's collaboration resources.
 	 * @param ObjectResourceProvider $provider Says whether the object's schema joins collections.
 	 *
-	 * @spec openspec/changes/platform-collaboration-resources/specs/platform-collaboration-resources/spec.md
+	 * @spec openspec/specs/platform-collaboration-resources/spec.md
 	 */
 	public function __construct(
 		private readonly IManager $manager,
@@ -66,11 +66,11 @@ class ObjectCollections {
 	 *
 	 * @return list<array{id: int, name: string, members: list<array<string, mixed>>}> The collections.
 	 *
-	 * @spec openspec/changes/platform-collaboration-resources/specs/platform-collaboration-resources/spec.md
+	 * @spec openspec/specs/platform-collaboration-resources/spec.md
 	 */
 	public function forObject(ObjectEntity $object, IUser $reader): array {
 		$resourceId = self::resourceId(object: $object);
-		if ($resourceId === null || $this->provider->mayJoin(schemaId: (int)$object->getSchema()) === false) {
+		if ($this->isJoinable(resourceId: $resourceId, object: $object) === false) {
 			return [];
 		}
 
@@ -80,6 +80,18 @@ class ObjectCollections {
 			return [];
 		}
 
+		return $this->accessibleCollections(resource: $resource, reader: $reader);
+	}//end forObject()
+
+	/**
+	 * The resource's collections the reader may access, each with its other readable members.
+	 *
+	 * @param IResource $resource The object's own resource.
+	 * @param IUser     $reader   The reader.
+	 *
+	 * @return list<array{id: int, name: string, members: list<array<string, mixed>>}> The collections.
+	 */
+	private function accessibleCollections(IResource $resource, IUser $reader): array {
 		$collections = [];
 		foreach ($resource->getCollections() as $collection) {
 			if ($collection->canAccess($reader) === false) {
@@ -89,54 +101,78 @@ class ObjectCollections {
 			$collections[] = [
 				'id' => $collection->getId(),
 				'name' => $collection->getName(),
-				'members' => $this->members(collection: $collection, self: $resource, reader: $reader),
+				'members' => $this->readable(resources: $this->others(collection: $collection, self: $resource), reader: $reader),
 			];
 		}
 
 		return $collections;
-	}//end forObject()
+	}//end accessibleCollections()
+
+	/**
+	 * Whether the object has a resource id and its schema lets objects join collections.
+	 *
+	 * @param string|null  $resourceId The object's resource id.
+	 * @param ObjectEntity $object     The object.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true string $resourceId
+	 */
+	private function isJoinable(string|null $resourceId, ObjectEntity $object): bool {
+		return $resourceId !== null && $this->provider->mayJoin(schemaId: (int)$object->getSchema()) === true;
+	}//end isJoinable()
 
 	/**
 	 * The object's resource id, `<registerId>/<schemaId>/<uuid>`, or null when it lacks one.
+	 *
+	 * Delegates to {@see ObjectResourceId::fromObject()}.
 	 *
 	 * @param ObjectEntity $object The object.
 	 *
 	 * @return string|null The id.
 	 *
-	 * @spec openspec/changes/platform-collaboration-resources/specs/platform-collaboration-resources/spec.md
+	 * @spec openspec/specs/platform-collaboration-resources/spec.md
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function resourceId(ObjectEntity $object): ?string {
-		$id = (string)$object->getRegister() . '/' . (string)$object->getSchema() . '/' . (string)$object->getUuid();
-		if (ObjectResourceProvider::parse(resourceId: $id) === null) {
-			return null;
-		}
-
-		return $id;
+		return ObjectResourceId::fromObject(object: $object);
 	}//end resourceId()
 
 	/**
-	 * The other members of a collection the reader may access, as rich objects.
+	 * The members of a collection other than the object's own resource.
 	 *
 	 * @param ICollection $collection The collection.
 	 * @param IResource   $self       The object's own resource, left out.
-	 * @param IUser       $reader     The reader.
+	 *
+	 * @return list<IResource> The other members.
+	 */
+	private function others(ICollection $collection, IResource $self): array {
+		$others = [];
+		foreach ($collection->getResources() as $resource) {
+			if ($resource->getType() !== $self->getType() || $resource->getId() !== $self->getId()) {
+				$others[] = $resource;
+			}
+		}
+
+		return $others;
+	}//end others()
+
+	/**
+	 * The resources the reader may access, as rich objects.
+	 *
+	 * @param list<IResource> $resources The resources.
+	 * @param IUser           $reader    The reader.
 	 *
 	 * @return list<array<string, mixed>> The members.
 	 */
-	private function members(ICollection $collection, IResource $self, IUser $reader): array {
+	private function readable(array $resources, IUser $reader): array {
 		$members = [];
-		foreach ($collection->getResources() as $resource) {
-			if ($resource->getType() === $self->getType() && $resource->getId() === $self->getId()) {
-				continue;
+		foreach ($resources as $resource) {
+			if ($resource->canAccess($reader) === true) {
+				$members[] = $resource->getRichObject();
 			}
-
-			if ($resource->canAccess($reader) === false) {
-				continue;
-			}
-
-			$members[] = $resource->getRichObject();
 		}
 
 		return $members;
-	}//end members()
+	}//end readable()
 }//end class

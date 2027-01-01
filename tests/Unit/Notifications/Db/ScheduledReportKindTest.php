@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/connections-daily-report-mail/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
+ * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
  */
 
 declare(strict_types=1);
@@ -24,13 +24,13 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Db;
 
 use OCA\OpenRegister\Notifications\Db\ScheduledReport;
 use OCA\OpenRegister\Service\Connection\ConnectionReportKind;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The scheduled report owns its kind values; the connection report kind reads them.
- *
- * @covers \OCA\OpenRegister\Notifications\Db\ScheduledReport
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\ScheduledReport::class)]
 final class ScheduledReportKindTest extends TestCase {
 
 	/**
@@ -51,7 +51,7 @@ final class ScheduledReportKindTest extends TestCase {
 	public function testTheConnectionReportKindNamesTheSameValues(): void {
 		$this->assertSame(ScheduledReport::KIND_EXPORT, ConnectionReportKind::EXPORT);
 		$this->assertSame(ScheduledReport::KIND_CONNECTION_HEALTH, ConnectionReportKind::CONNECTION_HEALTH);
-		$this->assertSame([ScheduledReport::KIND_EXPORT, ScheduledReport::KIND_CONNECTION_HEALTH], ConnectionReportKind::KINDS);
+		$this->assertSame([ScheduledReport::KIND_EXPORT, ScheduledReport::KIND_CONNECTION_HEALTH, ScheduledReport::KIND_REPORT_TEMPLATE], ConnectionReportKind::KINDS);
 	}//end testTheConnectionReportKindNamesTheSameValues()
 
 	/**

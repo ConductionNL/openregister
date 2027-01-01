@@ -26,14 +26,13 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\BackgroundJob\ComplianceJobHandlesInterface;
 use OCA\OpenRegister\Controller\RetentionController;
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Archival\DestructionService;
 use OCA\OpenRegister\Service\HoldOrder;
-use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\RetentionService;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\RetentionControllerFactory;
@@ -42,27 +41,29 @@ use OCP\BackgroundJob\IJobList;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\NullLogger;
 
 /**
  * A hold needs its object and a reason, carries the owner key when one is named, and is audited.
- *
- * @covers \OCA\OpenRegister\Controller\RetentionController
- * @uses \OCA\OpenRegister\Controller\Support\RetentionControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\RetentionDomain
- * @uses \OCA\OpenRegister\Controller\Support\RetentionMappers
- * @uses \OCA\OpenRegister\Controller\Support\RetentionPlatform
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\HoldOrder
- * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Object\ObjectUpdateOptions
  */
+#[CoversClass(\OCA\OpenRegister\Controller\RetentionController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RetentionControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\DestructionListReview::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RetentionDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RetentionMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RetentionPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\HoldOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectUpdateOptions::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class RetentionControllerLegalHoldTest extends TestCase {
 
 	private MagicMapper&MockObject $objectMapper;
@@ -74,6 +75,13 @@ class RetentionControllerLegalHoldTest extends TestCase {
 	private IJobList&MockObject $jobList;
 
 	private ObjectEntity $object;
+
+	/**
+	 * Records what the controller logs.
+	 *
+	 * @var \Psr\Log\AbstractLogger&object{lines: list<array{0: mixed, 1: string}>}
+	 */
+	private \Psr\Log\AbstractLogger $logger;
 
 	/**
 	 * A controller whose request answers the given parameters.
@@ -106,20 +114,26 @@ class RetentionControllerLegalHoldTest extends TestCase {
 		$this->retentionService = $this->createMock(RetentionService::class);
 		$this->auditMapper      = $this->createMock(AuditTrailMapper::class);
 		$this->jobList          = $this->createMock(IJobList::class);
+		$this->logger           = new class extends \Psr\Log\AbstractLogger {
+			/** @var list<array{0: mixed, 1: string}> */
+			public array $lines = [];
+
+			public function log($level, \Stringable|string $message, array $context = []): void {
+				$this->lines[] = [$level, (string)$message];
+			}
+		};
 
 		return RetentionControllerFactory::create(
-			'openregister',
 			$request,
 			$this->retentionService,
 			$this->createMock(ObjectRetentionHandler::class),
-			$this->createMock(SaveObject::class),
 			$this->objectMapper,
 			$this->createMock(SchemaMapper::class),
 			$this->auditMapper,
 			$this->createMock(DestructionService::class),
 			$this->jobList,
 			$session,
-			new NullLogger()
+			$this->logger
 		);
 	}
 
@@ -142,9 +156,8 @@ class RetentionControllerLegalHoldTest extends TestCase {
 	 * @param array<string, mixed> $params The request parameters.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider incompletePlacements
 	 */
+	#[DataProvider('incompletePlacements')]
 	public function testPlacingWithoutObjectOrReasonIs400(array $params): void {
 		$controller = $this->controller($params);
 		$this->objectMapper->expects($this->never())->method('find');
@@ -166,8 +179,8 @@ class RetentionControllerLegalHoldTest extends TestCase {
 			))
 			->willReturn($this->object);
 		$this->objectMapper->expects($this->once())->method('update')->with($this->identicalTo($this->object));
-		$this->auditMapper->expects($this->once())->method('recordObjectEvent')->with($this->callback(
-			fn (ObjectAuditEvent $event): bool => $event->object === $this->object
+		$this->auditMapper->expects($this->once())->method('writeObjectEvent')->with($this->callback(
+			fn (ObjectAuditEntry $event): bool => $event->object === $this->object
 				&& $event->action === 'archival.legal_hold_placed'
 				&& $event->context === ['reason' => 'Lawsuit 12']
 		));
@@ -196,9 +209,8 @@ class RetentionControllerLegalHoldTest extends TestCase {
 	 * @param mixed $ownerKey The owner key sent.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider manualOwnerKeys
 	 */
+	#[DataProvider('manualOwnerKeys')]
 	public function testABlankOwnerKeyPlacesAManualHold(mixed $ownerKey): void {
 		$controller = $this->controller(['objectId' => 'obj-1', 'reason' => 'Audit', 'ownerKey' => $ownerKey]);
 		$this->objectMapper->method('find')->willReturn($this->object);
@@ -209,16 +221,16 @@ class RetentionControllerLegalHoldTest extends TestCase {
 		$this->assertSame(200, $controller->placeLegalHold()->getStatus());
 	}
 
-	public function testAnUnreadableObjectIs500AndNothingIsAudited(): void {
+	public function testAnUnknownObjectIs404AndNothingIsAudited(): void {
 		$controller = $this->controller(['objectId' => 'gone', 'reason' => 'Lawsuit 12']);
 		$this->objectMapper->method('find')->willThrowException(new DoesNotExistException('Object not found'));
 		$this->retentionService->expects($this->never())->method('placeHold');
-		$this->auditMapper->expects($this->never())->method('recordObjectEvent');
+		$this->auditMapper->expects($this->never())->method('writeObjectEvent');
 
 		$response = $controller->placeLegalHold();
 
-		$this->assertSame(500, $response->getStatus());
-		$this->assertSame(['error' => 'Object not found'], $response->getData());
+		$this->assertSame(404, $response->getStatus());
+		$this->assertSame(['message' => 'Object not found', 'error' => 'does-not-exist'], $response->getData());
 	}
 
 	public function testReleasingWithoutAReasonIs400(): void {
@@ -242,8 +254,8 @@ class RetentionControllerLegalHoldTest extends TestCase {
 			))
 			->willReturn($this->object);
 		$this->objectMapper->expects($this->once())->method('update')->with($this->identicalTo($this->object));
-		$this->auditMapper->expects($this->once())->method('recordObjectEvent')->with($this->callback(
-			static fn (ObjectAuditEvent $event): bool => $event->action === 'archival.legal_hold_released'
+		$this->auditMapper->expects($this->once())->method('writeObjectEvent')->with($this->callback(
+			static fn (ObjectAuditEntry $event): bool => $event->action === 'archival.legal_hold_released'
 				&& $event->context === ['reason' => 'Case closed']
 		));
 
@@ -258,12 +270,12 @@ class RetentionControllerLegalHoldTest extends TestCase {
 		$this->objectMapper->method('find')->willReturn($this->object);
 		$this->retentionService->method('releaseHold')->willThrowException(new \RuntimeException('Another matter still holds this object'));
 		$this->objectMapper->expects($this->never())->method('update');
-		$this->auditMapper->expects($this->never())->method('recordObjectEvent');
+		$this->auditMapper->expects($this->never())->method('writeObjectEvent');
 
 		$response = $controller->releaseLegalHold('obj-1');
 
 		$this->assertSame(500, $response->getStatus());
-		$this->assertSame(['error' => 'Another matter still holds this object'], $response->getData());
+		$this->assertSame(['error' => 'Internal server error'], $response->getData());
 	}
 
 	public function testABulkHoldIsQueuedForTheSignedInUser(): void {
@@ -305,6 +317,10 @@ class RetentionControllerLegalHoldTest extends TestCase {
 		$response = $controller->placeBulkLegalHold();
 
 		$this->assertSame(500, $response->getStatus());
-		$this->assertSame(['error' => 'queue down'], $response->getData());
+		$this->assertSame(['error' => 'Internal server error'], $response->getData());
+		$this->assertSame(
+			[['error', '[' . RetentionController::class . '] Bulk legal hold placement failed: queue down']],
+			$this->logger->lines
+		);
 	}
 }

@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+ * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Service\File;
 /**
  * Reads `maxSize`, `allowedTypes` and their editor spellings off a file property.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+ * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
  */
 class FilePropertyRules {
 
@@ -41,7 +41,7 @@ class FilePropertyRules {
 	 *
 	 * @return array<string, mixed>|null The file configuration, or null when the property holds no files.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+	 * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
 	 */
 	public function fileConfigOf(array $property): ?array {
 		if (($property['type'] ?? null) === 'file') {
@@ -74,16 +74,12 @@ class FilePropertyRules {
 	 *
 	 * @return array<int, string> The accepted types; empty when any type is accepted.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+	 * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
 	 */
 	public function allowedTypes(array $fileConfig): array {
 		$types = ($fileConfig['allowedTypes'] ?? null);
 		if (is_array($types) === false || $types === []) {
-			$editorConfig = ($fileConfig['fileConfiguration'] ?? []);
-			$types = null;
-			if (is_array($editorConfig) === true) {
-				$types = ($editorConfig['allowedMimeTypes'] ?? null);
-			}
+			$types = $this->editorMimeTypes(fileConfig: $fileConfig);
 		}
 
 		if (is_array($types) === false) {
@@ -92,6 +88,22 @@ class FilePropertyRules {
 
 		return array_values(array_filter($types, 'is_string'));
 	}//end allowedTypes()
+
+	/**
+	 * The mime types the editor's `fileConfiguration` lists, or null when it lists none.
+	 *
+	 * @param array<string, mixed> $fileConfig The file property's configuration.
+	 *
+	 * @return mixed
+	 */
+	private function editorMimeTypes(array $fileConfig): mixed {
+		$editorConfig = ($fileConfig['fileConfiguration'] ?? []);
+		if (is_array($editorConfig) === false) {
+			return null;
+		}
+
+		return ($editorConfig['allowedMimeTypes'] ?? null);
+	}//end editorMimeTypes()
 
 	/**
 	 * The largest upload a file property accepts, in bytes.
@@ -104,7 +116,7 @@ class FilePropertyRules {
 	 *
 	 * @return int The limit in bytes, 0 when there is no limit.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+	 * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
 	 */
 	public function maxSizeBytes(array $fileConfig): int {
 		$bytes = $this->positiveNumber(value: ($fileConfig['maxSize'] ?? null));
@@ -122,7 +134,7 @@ class FilePropertyRules {
 			return 0;
 		}
 
-		return (int)round((float)$megabytes * 1024 * 1024);
+		return (int)round((float)$megabytes * 1024.0 * 1024.0);
 	}//end maxSizeBytes()
 
 	/**

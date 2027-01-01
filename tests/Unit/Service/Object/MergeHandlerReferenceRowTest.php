@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -31,16 +32,16 @@ use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\Object\MergeHandler;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\MergeHandler
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Object\MergeRun
- * @uses \OCA\OpenRegister\Db\SoftDeletion
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\MergeHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\MergeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SoftDeletion::class)]
 class MergeHandlerReferenceRowTest extends TestCase {
 
 	/**
@@ -72,8 +73,8 @@ class MergeHandlerReferenceRowTest extends TestCase {
 		];
 
 		$mapper = $this->createMock(MagicMapper::class);
-		$mapper->method('findAcrossAllSources')->willReturnCallback(
-			static fn (...$args): array => ['object' => $objects[$args[0]], 'register' => $register, 'schema' => $schema]
+		$mapper->method('findAcross')->willReturnCallback(
+			static fn (MagicIdentifierFind $find): array => ['object' => $objects[$find->identifier], 'register' => $register, 'schema' => $schema]
 		);
 		$mapper->method('findByRelation')->willReturn([$slim]);
 		$mapper->method('update')->willReturnCallback(
@@ -84,7 +85,10 @@ class MergeHandlerReferenceRowTest extends TestCase {
 		);
 
 		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn($this->createMock(IUser::class));
+		// NC 34's IUser::getUID() has no return type, so an unstubbed mock answers null.
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('alice');
+		$session->method('getUser')->willReturn($user);
 
 		$handler = new MergeHandler($mapper, $this->createMock(FileService::class), $session);
 		$handler->mergeObjects('src', ['target' => 'tgt', 'object' => ['title' => 'merged'], 'fileAction' => 'delete', 'relationAction' => 'drop']);

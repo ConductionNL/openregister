@@ -39,12 +39,14 @@ single object is addressed; the addressed record is added as a further condition
 - **WHEN** `GET /api/federation/{token}/objects/someone-elses-object` is called
 - **THEN** the response status MUST be `404`
 - **AND** the object read MUST NOT be attempted
+- @e2e exclude {no screen: only by a federation peer calling /api/federation/{token}/objects with a share token; no page shows or drives it; asserted by FederationControllerScopeTest::testAnObjectScopeTokenCannotReadADifferentObject}
 
 #### Scenario: The granted object is still served
 
 - **GIVEN** the same share
 - **WHEN** `GET /api/federation/{token}/objects/granted-1` is called
 - **THEN** the response status MUST be `200` and the object MUST be returned
+- @e2e exclude {no screen: only by a federation peer calling /api/federation/{token}/objects with a share token; no page shows or drives it; asserted by FederationControllerScopeTest::testTheGrantedObjectIsStillServed}
 
 #### Scenario: An object-scope token cannot write or delete a different object
 
@@ -52,6 +54,7 @@ single object is addressed; the addressed record is added as a further condition
 - **WHEN** `PUT` or `DELETE` is called for an id the share does not name
 - **THEN** the response status MUST be `404`
 - **AND** no save or delete MUST reach the object store
+- @e2e exclude {no screen: only by a federation peer calling /api/federation/{token}/objects with a share token; no page shows or drives it; asserted by FederationControllerScopeTest::testAnObjectScopeTokenCannotUpdateADifferentObject and FederationControllerScopeTest::testAnObjectScopeTokenCannotDeleteADifferentObject}
 
 #### Scenario: A write only reaches an object the share could read
 
@@ -60,6 +63,7 @@ single object is addressed; the addressed record is added as a further condition
 - **THEN** the response status MUST be `404`
 - **AND** no save or delete MUST reach the object store
 - **AND** a `PUT` that does reach its object MUST store the share's organisation, whatever `@self.organisation` the body names
+- @e2e exclude {no screen: only by a federation peer calling /api/federation/{token}/objects with a share token; no page shows or drives it; asserted by FederationControllerCreateIdentityTest::testAnUnreachableObjectIsNotUpdated and FederationControllerCreateIdentityTest::testAnUnreachableObjectIsNotDeleted and FederationControllerCreateIdentityTest::testAnUpdatePinsTheSharesOrganisation}
 
 #### Scenario: A query share reaches by id only what its query selects
 
@@ -67,6 +71,7 @@ single object is addressed; the addressed record is added as a further condition
 - **WHEN** `GET`, `PUT` or `DELETE` is called for an id the query does not select
 - **THEN** the response status MUST be `404`
 - **AND** no save or delete MUST reach the object store
+- @e2e exclude {no screen: only by a federation peer calling /api/federation/{token}/objects with a share token; no page shows or drives it; asserted by FederationControllerCreateIdentityTest::testAQueryShareReachesOnlyWhatItsQuerySelects}
 
 #### Scenario: The organisation filter reads the record, not its data
 
@@ -75,6 +80,7 @@ single object is addressed; the addressed record is added as a further condition
 - **WHEN** `GET`, `PUT` or `DELETE` is called for that record, or the share's collection is listed
 - **THEN** the single-object calls MUST answer `404` and no save or delete MUST reach the object store
 - **AND** the collection MUST NOT contain the record
+- @e2e exclude {no screen: only by a federation peer calling /api/federation/{token}/objects with a share token; no page shows or drives it; asserted by FederationControllerCreateIdentityTest::testAStoredSelfOrganisationDoesNotAnswerTheGuard and FederationControllerCreateIdentityTest::testAnOrganisationLessRecordIsNotAnsweredByItsData}
 
 #### Scenario: A query share's own id list is kept
 
@@ -83,6 +89,7 @@ single object is addressed; the addressed record is added as a further condition
 - **THEN** the response status MUST be `404`
 - **AND** no save or delete MUST reach the object store
 - **AND** a record the list names MUST still be reached
+- @e2e exclude {no screen: only by a federation peer calling /api/federation/{token}/objects with a share token; no page shows or drives it; asserted by FederationControllerQueryIdsTest::testAnUnlistedRecordIsNotRead and FederationControllerQueryIdsTest::testAnUnlistedRecordIsNotUpdatedOrDeleted and FederationControllerQueryIdsTest::testARecordListedByUuidIsReached}
 
 #### Scenario: A query share's own uuid filter is kept
 
@@ -90,6 +97,7 @@ single object is addressed; the addressed record is added as a further condition
 - **WHEN** `GET`, `PUT` or `DELETE` is called for `obj-1`
 - **THEN** the response status MUST be `404`
 - **AND** the query asked MUST still carry `uuid: obj-2`, narrowed to `obj-1`
+- @e2e exclude {no screen: only by a federation peer calling /api/federation/{token}/objects with a share token; no page shows or drives it; asserted by FederationControllerCreateIdentityTest::testAQueryShareKeepsItsOwnUuidFilter}
 
 #### Scenario: A share without an organisation fails closed
 
@@ -97,18 +105,21 @@ single object is addressed; the addressed record is added as a further condition
 - **WHEN** `POST`, `PUT` or `DELETE` is called
 - **THEN** the response status MUST be `403` and nothing MUST be written
 - **AND** a `GET` of an object that carries an organisation MUST answer `404`
+- @e2e exclude {no screen: only by a federation peer calling /api/federation/{token}/objects with a share token; no page shows or drives it; asserted by FederationControllerCreateIdentityTest::testAShareWithoutAnOrganisationFailsClosed}
 
 #### Scenario: An object-scope share with no objectUri grants nothing
 
 - **GIVEN** a share with `scope: object` and an empty `objectUri`
 - **WHEN** any single-object endpoint is called with any id
 - **THEN** the response status MUST be `404`
+- @e2e exclude {no screen: only by a federation peer calling /api/federation/{token}/objects with a share token; no page shows or drives it; asserted by FederationControllerScopeTest::testAnObjectScopeShareWithNoObjectUriGrantsNothing}
 
 #### Scenario: A schema-scope share still serves any object it covers
 
 - **GIVEN** an accepted outgoing share with `scope: schema`
 - **WHEN** a non-confidential object of that register/schema is requested by id
 - **THEN** the response status MUST be `200`
+- @e2e exclude {no screen: only by a federation peer calling /api/federation/{token}/objects with a share token; no page shows or drives it; asserted by FederationControllerScopeTest::testASchemaScopeShareStillServesAnyObjectItCovers}
 
 ---
 
@@ -128,12 +139,14 @@ so the scoping obligation sits with the request-facing caller.
 - **WHEN** `GET /api/flow/{flowId}/state` is called
 - **THEN** the response status MUST be `404`
 - **AND** the flow-state store MUST NOT be read
+- @e2e exclude {no screen: only by a GET of /api/flow/{flowId}/state; no page in src/ requests a flow's state; asserted by FlowControllerTest::testStateRefusesAFlowTheCallerMayNotSee}
 
 #### Scenario: The caller's own flow state is still served
 
 - **GIVEN** a flow the caller's organisation owns
 - **WHEN** `GET /api/flow/{flowId}/state` is called
 - **THEN** the response status MUST be `200` and the stored state MUST be returned
+- @e2e exclude {no screen: only by a GET of /api/flow/{flowId}/state; no page in src/ requests a flow's state; asserted by FlowControllerTest::testStateStillServesAFlowTheCallerCanSee}
 
 ---
 
@@ -155,12 +168,14 @@ authenticated HTTP request and MUST NOT use them.
 - **WHEN** `POST /api/federated-config/bundle` is called
 - **THEN** the response status MUST be `403`
 - **AND** no serialisation MUST be performed
+- @e2e exclude {no screen: only by a POST to /api/federated-config/bundle; the configuration store pane only browses and discovers, no page bundles; asserted by FederatedConfigControllerBundleGateTest::testACallerWhoMayNotPublishCannotBundle}
 
 #### Scenario: A caller who may publish still gets the bundle
 
 - **GIVEN** a caller for whom `canPublish()` is true
 - **WHEN** `POST /api/federated-config/bundle` is called with a known type
 - **THEN** the response status MUST be `200` and the bundle MUST be returned
+- @e2e exclude {no screen: only by a POST to /api/federated-config/bundle; the configuration store pane only browses and discovers, no page bundles; asserted by FederatedConfigControllerBundleGateTest::testACallerWhoMayPublishStillGetsTheBundle}
 
 #### Scenario: Another organisation's flow is not bundled
 
@@ -168,6 +183,7 @@ authenticated HTTP request and MUST NOT use them.
 - **WHEN** the flows type is serialised
 - **THEN** that flow MUST be absent from the bundle
 - **AND** the unscoped flow mapper MUST NOT be consulted
+- @e2e exclude {no screen: only by a POST to /api/federated-config/bundle; the configuration store pane only browses and discovers, no page bundles; asserted by FlowShareableConfigTypeTest::testAnotherOrganisationsFlowIsNotBundled and FlowShareableConfigTypeTest::testSerialiseNeverReachesTheUnscopedMapper}
 
 ---
 
@@ -187,12 +203,14 @@ authorisation check at all.
 - **WHEN** the safeguard runs with RBAC in force
 - **THEN** the row MUST NOT be returned as passed
 - **AND** it MUST be recorded as invalid with a reason naming the schema resolution
+- @e2e exclude {no screen: the bulk-save safeguard runs inside the object service's bulk save, reached by API and import calls; no page shows or drives it; asserted by BulkSafeguardSchemaResolutionTest::testARowIsRefusedWhenItsNamedSchemaCannotBeResolved}
 
 #### Scenario: A mixed-schema batch is still passed through
 
 - **GIVEN** a bulk save naming no schema at all
 - **WHEN** the safeguard runs
 - **THEN** the rows MUST be passed through and no schema lookup MUST be attempted
+- @e2e exclude {no screen: the bulk-save safeguard runs inside the object service's bulk save, reached by API and import calls; no page shows or drives it; asserted by BulkSafeguardSchemaResolutionTest::testAMixedSchemaBatchIsStillPassedThrough}
 
 #### Scenario: A resolvable schema still reaches the RBAC gate
 
@@ -200,6 +218,7 @@ authorisation check at all.
 - **WHEN** the safeguard runs with RBAC in force
 - **THEN** the per-row permission check MUST be invoked
 - **AND** a row it allows MUST be passed through, a row it denies MUST be rejected
+- @e2e exclude {no screen: the bulk-save safeguard runs inside the object service's bulk save, reached by API and import calls; no page shows or drives it; asserted by BulkSafeguardSchemaResolutionTest::testAResolvableSchemaStillReachesTheRbacGate and BulkSafeguardSchemaResolutionTest::testAResolvableSchemaStillRefusesADeniedRow}
 
 ### Requirement: A share never grants more than its creator holds (REQ-FSE-005)
 
@@ -235,6 +254,7 @@ outgoing share whose creator no longer holds its rights, no longer exists, or wa
 - **WHEN** they create a `schema`-scope share of `zaak` with `permissions: read-write`
 - **THEN** the response status MUST be `403`
 - **AND** no share MUST be stored
+- @e2e exclude {no screen: outgoing shares are created and listed only through /api/federation/shares; no page in src/ creates or lists federation shares; asserted by ShareCreationRightsChainTest::testAMemberWhoOnlyReadsCannotMintASchemaShare and FederationControllerShareRightsTest::testARefusedShareIsAnswered403}
 
 #### Scenario: An object share needs the creator's own read of the object
 
@@ -242,6 +262,7 @@ outgoing share whose creator no longer holds its rights, no longer exists, or wa
 - **WHEN** they create an `object`-scope read share naming `secret-1`
 - **THEN** the response status MUST be `403`
 - **AND** no share MUST be stored
+- @e2e exclude {no screen: outgoing shares are created and listed only through /api/federation/shares; no page in src/ creates or lists federation shares; asserted by ShareCreationRightsChainTest::testAMemberCannotMintAnObjectShareOfARecordTheyCannotRead and FederationControllerShareRightsTest::testARefusedShareIsAnswered403}
 
 #### Scenario: A manager of a same-named schema cannot share another register's schema
 
@@ -249,15 +270,18 @@ outgoing share whose creator no longer holds its rights, no longer exists, or wa
 - **WHEN** they create a `schema`-scope share naming register `b` and schema `zaak`
 - **THEN** the schema of register `b` MUST be the one judged
 - **AND** the response status MUST be `403`
+- @e2e exclude {no screen: outgoing shares are created and listed only through /api/federation/shares; no page in src/ creates or lists federation shares; asserted by ShareCreationRightsChainTest::testAManagerOfTheSameSlugInAnotherRegisterIsRefused and FederationControllerShareRightsTest::testARefusedShareIsAnswered403}
 
 #### Scenario: A schema manager creates the share and its creator is recorded
 
 - **GIVEN** a signed-in user who may manage schema `zaak`
 - **WHEN** they create a `schema`-scope share of `zaak`
 - **THEN** the share MUST be stored with their user id as its owner and returned with its token
+- @e2e exclude {no screen: outgoing shares are created and listed only through /api/federation/shares; no page in src/ creates or lists federation shares; asserted by ShareCreationRightsChainTest::testAManagerMintsTheShareAndIsRecorded and FederationShareServiceTest::testCreateOutgoingSharePersistsOutgoingAcceptedWithToken}
 
 #### Scenario: Listing hides the tokens of shares the caller could not grant
 
 - **GIVEN** a share of schema `zaak` in organisation `org-a`
 - **WHEN** a member of `org-a` who may not manage `zaak` lists the organisation's shares
 - **THEN** that share MUST be listed with an empty token
+- @e2e exclude {no screen: outgoing shares are created and listed only through /api/federation/shares; no page in src/ creates or lists federation shares; asserted by FederationShareServiceTest::testListingHidesTheTokenOfASharePastTheCallersRights}

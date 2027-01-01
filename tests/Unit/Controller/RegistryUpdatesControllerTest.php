@@ -19,12 +19,12 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
+ * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
  */
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Service\Registry\RegistryIdentity;
 use OCA\OpenRegister\Service\Registry\InboundUpdate;
@@ -32,14 +32,12 @@ use OCA\OpenRegister\Controller\RegistryUpdatesController;
 use OCA\OpenRegister\Controller\Support\RegistryUpdatesControllerServices;
 use OCA\OpenRegister\Service\Registry\RegistrySubscriptionService;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Controller\RegistryUpdatesController
- */
 class RegistryUpdatesControllerTest extends TestCase {
 
 	private RegistrySubscriptionService&MockObject $subscriptions;
@@ -151,6 +149,36 @@ class RegistryUpdatesControllerTest extends TestCase {
 
 		$this->assertSame(200, $response->getStatus());
 		$this->assertSame($result, $response->getData());
+	}
+
+	/**
+	 * @return array<string, array{0: mixed, 1: string|null}>
+	 */
+	public static function subscriptionStateProvider(): array {
+		return [
+			'active' => ['active', 'active'],
+			'failed' => ['failed', 'failed'],
+			'anything else' => ['ended', null],
+			'absent' => [null, null],
+		];
+	}
+
+	/**
+	 * The connector's subscriptionState and error reach the service; an unknown state is dropped.
+	 */
+	#[DataProvider('subscriptionStateProvider')]
+	public function testTheConnectorsSubscriptionStateIsPassedOn(mixed $given, ?string $expected): void {
+		$params = ['identity' => '999990019', 'properties' => [], 'error' => 'why'];
+		if ($given !== null) {
+			$params['subscriptionState'] = $given;
+		}
+
+		$this->givenParams($params);
+		$this->subscriptions->expects($this->once())->method('applyInboundUpdate')
+			->with($this->callback(static fn (InboundUpdate $update): bool => $update->subscriptionState === $expected && $update->error === 'why' && $update->properties === []))
+			->willReturn(['matched' => 1, 'applied' => [], 'rejected' => []]);
+
+		$this->assertSame(200, $this->controller->update('brp')->getStatus());
 	}
 
 	public function testUnexpectedErrorIsAGeneric500(): void {

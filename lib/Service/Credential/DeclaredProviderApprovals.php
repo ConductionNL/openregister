@@ -20,13 +20,15 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-approval-decisions-are-recorded-in-the-audit-trail-with-the-deciding-user
+ * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-approval-decisions-are-recorded-in-the-audit-trail-with-the-deciding-user
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Credential;
 
+use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -34,7 +36,7 @@ use Throwable;
 /**
  * Read side of the declared-provider approval records.
  *
- * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-approval-decisions-are-recorded-in-the-audit-trail-with-the-deciding-user
+ * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-approval-decisions-are-recorded-in-the-audit-trail-with-the-deciding-user
  */
 class DeclaredProviderApprovals {
 
@@ -71,7 +73,7 @@ class DeclaredProviderApprovals {
 	 *
 	 * @return array<int, array<string, mixed>> The decisions; empty when none, or when the read failed.
 	 *
-	 * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-a-novel-declaration-is-unusable-until-an-administrator-approves-it
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-novel-declaration-is-unusable-until-an-administrator-approves-it
 	 */
 	public function decisionsFor(string $identifier): array {
 		if (array_key_exists($identifier, $this->cache) === true) {
@@ -83,6 +85,20 @@ class DeclaredProviderApprovals {
 	}//end decisionsFor()
 
 	/**
+	 * Forget what was read for an identifier, so a decision recorded in this
+	 * request is read back rather than the cached state before it.
+	 *
+	 * @param string $identifier The `<appId>:<localId>` identifier.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-approval-decisions-are-recorded-in-the-audit-trail-with-the-deciding-user
+	 */
+	public function forget(string $identifier): void {
+		unset($this->cache[$identifier]);
+	}//end forget()
+
+	/**
 	 * Read the decisions from the register.
 	 *
 	 * @param string $identifier The provider identifier.
@@ -90,14 +106,27 @@ class DeclaredProviderApprovals {
 	 * @return array<int, array<string, mixed>> The decisions whose `providerIdentifier` is exactly the identifier.
 	 */
 	private function read(string $identifier): array {
+		$decisions = [];
+		foreach ($this->approvalRows(identifier: $identifier) as $object) {
+			$data = $object->getObject();
+			if (is_array($data) === true && ($data['providerIdentifier'] ?? null) === $identifier) {
+				$decisions[] = $data;
+			}
+		}
+
+		return $decisions;
+	}//end read()
+
+	/**
+	 * The approval register's rows for a provider; empty when the read fails (logged) or answers no list.
+	 *
+	 * @param string $identifier The provider identifier.
+	 *
+	 * @return array<int, mixed> The approval objects.
+	 */
+	private function approvalRows(string $identifier): array {
 		try {
-			$result = $this->objectService->searchObjectsBySlug(
-				registerSlug: CredentialBrokerService::REGISTER,
-				schemaSlug: self::SCHEMA,
-				filters: ['providerIdentifier' => $identifier],
-				_rbac: false,
-				_multitenancy: false
-			);
+			$result = $this->searchApprovals(identifier: $identifier);
 		} catch (Throwable $e) {
 			$this->logger->warning('[DeclaredProviderApprovals] approval records could not be read for "' . $identifier . '"');
 			return [];
@@ -107,14 +136,22 @@ class DeclaredProviderApprovals {
 			return [];
 		}
 
-		$decisions = [];
-		foreach ($result as $object) {
-			$data = $object->getObject();
-			if (is_array($data) === true && ($data['providerIdentifier'] ?? null) === $identifier) {
-				$decisions[] = $data;
-			}
-		}
+		return $result;
+	}//end approvalRows()
 
-		return $decisions;
-	}//end read()
+	/**
+	 * Search the approval register for a provider's rows, as the system (no RBAC, no tenant scope).
+	 *
+	 * @param string $identifier The provider identifier.
+	 *
+	 * @return mixed What the object service answers.
+	 */
+	private function searchApprovals(string $identifier): mixed {
+		return $this->objectService->searchObjectsBySlug(
+			target: new RegisterSchemaSlugs(register: CredentialBrokerStoreInterface::REGISTER, schema: self::SCHEMA),
+			filters: ['providerIdentifier' => $identifier],
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end searchApprovals()
 }//end class

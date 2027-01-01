@@ -27,13 +27,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
 use Exception;
 use OCA\OpenRegister\Service\Schemas\FilePropertyOptionsValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The save-time guard on a file property's allowedTypes, maxSize, allowedTags and autoTags.
- *
- * @covers \OCA\OpenRegister\Service\Schemas\FilePropertyOptionsValidator
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\FilePropertyOptionsValidator::class)]
 final class FilePropertyOptionsValidatorTest extends TestCase {
 
 	private FilePropertyOptionsValidator $validator;
@@ -93,6 +93,7 @@ final class FilePropertyOptionsValidatorTest extends TestCase {
 		$this->assertRefused(property: ['allowedTypes' => ['application/pdf', 7]], message: "'allowedTypes[1]' at 'attachment' must be a string");
 		$this->assertRefused(property: ['allowedTypes' => ['pdf']], message: "'allowedTypes[0]' at 'attachment' contains invalid MIME type format: 'pdf'");
 		$this->assertRefused(property: ['allowedTypes' => ['application/']], message: "'allowedTypes[0]' at 'attachment' contains invalid MIME type format: 'application/'");
+		$this->assertRefused(property: ['allowedTypes' => ["application/pdf\n"]], message: "'allowedTypes[0]' at 'attachment' contains invalid MIME type format: 'application/pdf\n'");
 	}//end testAllowedTypesRefusals()
 
 	/**

@@ -21,6 +21,9 @@
  * is compared as it stands, because its order may well carry meaning and this
  * class cannot know.
  *
+ * A schema's `configuration.shacl` block is one leaf as well
+ * (`GuardedAnnotations::WHOLE_PARTS`): its shapes are one document.
+ *
  * @category Service
  * @package  OCA\OpenRegister\Service\ShippedBaseline
  *
@@ -33,7 +36,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 
 declare(strict_types=1);
@@ -43,7 +46,7 @@ namespace OCA\OpenRegister\Service\ShippedBaseline;
 /**
  * Flattening a descriptor to addressable parts, and putting it back together.
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 class DescriptorParts {
 
@@ -66,13 +69,13 @@ class DescriptorParts {
 	public const SEPARATOR = '.';
 
 	/**
-	 * A descriptor as a map of dotted path to leaf value.
+	 * A descriptor as a map of dotted path to leaf value, each leaf as given.
 	 *
 	 * @param array<string, mixed> $descriptor The descriptor.
 	 *
 	 * @return array<string, mixed> Path to value.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function flatten(array $descriptor): array {
 		return $this->flattenAt(descriptor: $descriptor, at: new DescriptorPath(prefix: '', depth: 0));
@@ -89,21 +92,38 @@ class DescriptorParts {
 	private function flattenAt(array $descriptor, DescriptorPath $at): array {
 		$parts = [];
 		foreach ($descriptor as $key => $value) {
-			$path = ($at->prefix . self::SEPARATOR . (string)$key);
-			if ($at->prefix === '') {
-				$path = (string)$key;
-			}
-
-			if ($this->descends(value: $value, depth: $at->depth) === true) {
+			$path = self::pathOf(at: $at, key: $key);
+			if ($this->descends(value: $value, depth: $at->depth) === true
+				&& in_array($path, GuardedAnnotations::WHOLE_PARTS, true) === false
+			) {
 				$parts += $this->flattenAt(descriptor: $value, at: new DescriptorPath(prefix: $path, depth: ($at->depth + 1)));
 				continue;
 			}
 
-			$parts[$path] = $this->normalise(value: $value);
+			// Kept as given: the merged definition is rebuilt from these parts, so a
+			// sorted copy here would reorder ordered lists (enum, levels) on write.
+			// Comparison normalises through same().
+			$parts[$path] = $value;
 		}
 
 		return $parts;
 	}//end flattenAt()
+
+	/**
+	 * The dotted path of a key under a path; a key at the top is its own path.
+	 *
+	 * @param DescriptorPath $at  The path so far.
+	 * @param int|string     $key The key.
+	 *
+	 * @return string The key's path.
+	 */
+	private static function pathOf(DescriptorPath $at, int|string $key): string {
+		if ($at->prefix === '') {
+			return (string) $key;
+		}
+
+		return $at->prefix.self::SEPARATOR.(string) $key;
+	}//end pathOf()
 
 	/**
 	 * Whether the walk goes into a value: a non-empty map above the depth bound.
@@ -127,31 +147,41 @@ class DescriptorParts {
 	 *
 	 * @return array<string, mixed> The descriptor.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function unflatten(array $parts): array {
 		$descriptor = [];
 		foreach ($parts as $path => $value) {
 			$segments = explode(self::SEPARATOR, (string)$path);
-			$cursor = &$descriptor;
-			foreach ($segments as $index => $segment) {
-				if ($index === (count($segments) - 1)) {
-					$cursor[$segment] = $value;
-					continue;
-				}
-
-				if (isset($cursor[$segment]) === false || is_array($cursor[$segment]) === false) {
-					$cursor[$segment] = [];
-				}
-
-				$cursor = &$cursor[$segment];
-			}
-
-			unset($cursor);
+			$last     = array_pop($segments);
+			$parent   = &self::parentAt(descriptor: $descriptor, segments: $segments);
+			$parent[$last] = $value;
+			unset($parent);
 		}
 
 		return $descriptor;
 	}//end unflatten()
+
+	/**
+	 * The array at a path of keys, made on the way where it is missing or a scalar is in the way.
+	 *
+	 * @param array             $descriptor The descriptor being built, changed in place.
+	 * @param array<int,string> $segments   The keys of the path, outermost first.
+	 *
+	 * @return array A reference to the array at the path.
+	 */
+	private static function &parentAt(array &$descriptor, array $segments): array {
+		$cursor = &$descriptor;
+		foreach ($segments as $segment) {
+			if (isset($cursor[$segment]) === false || is_array($cursor[$segment]) === false) {
+				$cursor[$segment] = [];
+			}
+
+			$cursor = &$cursor[$segment];
+		}
+
+		return $cursor;
+	}//end parentAt()
 
 	/**
 	 * A value in the shape two of them are compared in.
@@ -160,7 +190,7 @@ class DescriptorParts {
 	 *
 	 * @return mixed The comparable value.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function normalise(mixed $value): mixed {
 		if (is_array($value) === false) {
@@ -216,7 +246,7 @@ class DescriptorParts {
 	 *
 	 * @return bool True when they are the same.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function same(mixed $a, mixed $b): bool {
 		return ($this->normalise(value: $a) === $this->normalise(value: $b));

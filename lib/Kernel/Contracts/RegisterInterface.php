@@ -19,7 +19,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts;
 
-use OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions;
 use DateTime;
 use Exception;
 use JsonSerializable;
@@ -84,48 +83,11 @@ use JsonSerializable;
  * @method array|null getDeck()
  * @method void setDeck(?array $deck)
  */
-interface RegisterInterface extends JsonSerializable {
-
-	/**
-	 * Get the schemas data
-	 *
-	 * @return array The schemas data or empty array if null
-	 */
-	public function getSchemas(): array;
-
-	/**
-	 * Set the schemas data
-	 *
-	 * @param array|string $schemas Array of schema IDs or JSON string
-	 *
-	 * @return static Returns self for method chaining
-	 */
-	public function setSchemas($schemas): static;
-
-	/**
-	 * Record that a schema belongs to this register.
-	 *
-	 * The `schemas` list is a BOUNDARY since register-scoped slug resolution
-	 * landed: a slug it does not carry is refused with
-	 * {@see \OCA\OpenRegister\Exception\SchemaNotInRegisterException}. A boundary
-	 * that nothing maintains is worse than none — a write addressed by numeric id
-	 * lands while the matching slug read 404s.
-	 *
-	 * Additive and idempotent. Existing entries are preserved VERBATIM: a
-	 * normalising rewrite would silently drop a non-numeric legacy entry, and that
-	 * is data loss rather than cleanup. Repair of an existing list belongs to
-	 * `occ openregister:registers:relink-schemas`.
-	 *
-	 * Mutates the entity only; the caller persists it, so the register's own RBAC
-	 * and cross-tenant checks stay on the mapper where they already are.
-	 *
-	 * @param int $schemaId The schema id to record.
-	 *
-	 * @return bool True when the list gained the id, false when it already had it.
-	 *
-	 * @spec openspec/specs/register-scoped-slug-resolution/spec.md
-	 */
-	public function addSchemaId(int $schemaId): bool;
+interface RegisterInterface extends
+	JsonSerializable,
+	RegisterMagicMappingInterface,
+	RegisterSchemaListInterface,
+	RegisterLanguagesInterface {
 
 	/**
 	 * Get JSON fields from the entity
@@ -154,46 +116,11 @@ interface RegisterInterface extends JsonSerializable {
 	 *
 	 * Prepares the entity data for JSON serialization
 	 *
-	 * @return ((int|mixed|null|string[])[]|int|null|string)[] Array of serializable entity data
+	 * The keys are listed in RegisterJson, which builds the array.
 	 *
-	 * @psalm-return array{
-	 *     id: int,
-	 *     uuid: null|string,
-	 *     slug: null|string,
-	 *     title: null|string,
-	 *     version: null|string,
-	 *     description: null|string,
-	 *     schemas: array<int|string>,
-	 *     source: null|string,
-	 *     tablePrefix: null|string,
-	 *     folder: null|string,
-	 *     updated: null|string,
-	 *     created: null|string,
-	 *     owner: null|string,
-	 *     application: null|string,
-	 *     organisation: null|string,
-	 *     authorization: array|null,
-	 *     sharedWith: array<int, string>,
-	 *     groups: array<string, list<string>>,
-	 *     languages: array<string>|null,
-	 *     configuration: array|null,
-	 *     quota: array{
-	 *         storage: null,
-	 *         bandwidth: null,
-	 *         requests: null,
-	 *         users: null,
-	 *         groups: null
-	 *     },
-	 *     usage: array{
-	 *         storage: 0,
-	 *         bandwidth: 0,
-	 *         requests: 0,
-	 *         users: 0,
-	 *         groups: int<0, max>
-	 *     },
-	 *     deleted: null|string
-	 * }
+	 * @return array<string, mixed> Array of serializable entity data
 	 */
+	#[\Override]
 	public function jsonSerialize(): array;
 
 	/**
@@ -222,25 +149,6 @@ interface RegisterInterface extends JsonSerializable {
 	public function isManagedByConfiguration(array $configurations): bool;
 
 	/**
-	 * Get the default language for this register.
-	 *
-	 * The default language is the first element in the languages array.
-	 * Falls back to 'nl' if no languages are configured.
-	 *
-	 * @return string The default language code (BCP 47)
-	 */
-	public function getDefaultLanguage(): string;
-
-	/**
-	 * Check if a language is available for this register.
-	 *
-	 * @param string $language The language code to check
-	 *
-	 * @return bool True if the language is available
-	 */
-	public function hasLanguage(string $language): bool;
-
-	/**
 	 * Get configuration settings.
 	 *
 	 * @return array Configuration settings or empty array if null.
@@ -258,63 +166,4 @@ interface RegisterInterface extends JsonSerializable {
 	 * @return void
 	 */
 	public function setConfiguration(array|string|null $configuration): void;
-
-	/**
-	 * Check if magic mapping is enabled for a specific schema in this register.
-	 *
-	 * This is the SINGLE SOURCE OF TRUTH for magic mapping checks.
-	 * All other classes should delegate to this method.
-	 *
-	 * Supports two configuration formats:
-	 * - New format: { "schemas": { "<slug>": { "magicMapping": true } } }
-	 * - Legacy format: { "enableMagicMapping": true, "magicMappingSchemas": ["<slug>", "<id>"] }
-	 *
-	 * @param int $schemaId The schema ID to check.
-	 * @param string|null $schemaSlug Optional schema slug to also check in configuration.
-	 *
-	 * @return bool True if magic mapping is enabled for this schema.
-	 */
-	public function isMagicMappingEnabledForSchema(int $schemaId, ?string $schemaSlug = null): bool;
-
-	/**
-	 * Check if auto-create table is enabled for a specific schema in this register.
-	 *
-	 * Supports both configuration formats (new and legacy).
-	 * Note: Legacy format doesn't have per-schema autoCreateTable, so defaults to true if magicMapping is enabled.
-	 *
-	 * @param int $schemaId The schema ID to check.
-	 * @param string|null $schemaSlug Optional schema slug to also check in configuration.
-	 *
-	 * @return bool True if auto-create table is enabled for this schema.
-	 */
-	public function isAutoCreateTableEnabledForSchema(int $schemaId, ?string $schemaSlug = null): bool;
-
-	/**
-	 * Enable magic mapping for a specific schema in this register.
-	 *
-	 * @param int                 $schemaId The schema ID.
-	 * @param MagicMappingOptions $options  Whether to auto-create the table (default: true) and an optional
-	 *                                      comment describing why magic mapping is enabled.
-	 *
-	 * @return static Returns self for method chaining.
-	 */
-	public function enableMagicMappingForSchema(int $schemaId, MagicMappingOptions $options = new MagicMappingOptions()): static;
-
-	/**
-	 * Disable magic mapping for a specific schema in this register.
-	 *
-	 * @param int $schemaId The schema ID.
-	 *
-	 * @return static Returns self for method chaining.
-	 */
-	public function disableMagicMappingForSchema(int $schemaId): static;
-
-	/**
-	 * Get all schema IDs that have magic mapping enabled in this register.
-	 *
-	 * @return int[] Array of schema IDs with magic mapping enabled.
-	 *
-	 * @psalm-return list<int>
-	 */
-	public function getSchemasWithMagicMapping(): array;
 }//end interface

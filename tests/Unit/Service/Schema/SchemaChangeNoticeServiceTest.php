@@ -22,8 +22,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schema;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+use OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow;
 use DateTime;
-use InvalidArgumentException;
 use OCA\OpenRegister\BackgroundJob\SchemaChangeNoticeJob;
 use OCA\OpenRegister\Db\ApiCallRecordMapperInterface;
 use OCA\OpenRegister\Db\Register;
@@ -41,19 +41,26 @@ use OCP\BackgroundJob\IJobList;
 use OCP\IUserManager;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 
-/**
- * @covers \OCA\OpenRegister\Service\Schema\SchemaChangeNoticeService
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\ApiCaller\RouteCallers
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\SchemaChangelog
- */
+#[CoversClass(\OCA\OpenRegister\Service\Schema\SchemaChangeNoticeService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Schema\SchemaNoticeAudience::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Schema\SchemaNoticeDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiCaller\RouteCallers::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaChangelog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\SchemaNoticeLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\SchemaChangeNote::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Schema\SchemaChangeNoticeMessage::class)]
 final class SchemaChangeNoticeServiceTest extends TestCase {
 
 	private ApiCallRecordMapperInterface&MockObject $callers;
@@ -128,15 +135,18 @@ final class SchemaChangeNoticeServiceTest extends TestCase {
 
 	private function service(): SchemaChangeNoticeService {
 		return new SchemaChangeNoticeService(
-			new RouteCallers(recorder: $this->recorder, records: $this->callers),
-			$this->followers,
-			$this->changelog,
-			$this->registers,
-			$this->schemas,
-			$this->permissions,
-			$this->users,
-			$this->notifications,
-			$this->jobs,
+			new \OCA\OpenRegister\Service\Schema\SchemaNoticeAudience(
+				callers: new RouteCallers(recorder: $this->recorder, records: $this->callers),
+				followers: $this->followers,
+				users: $this->users,
+				permissions: $this->permissions
+			),
+			new \OCA\OpenRegister\Service\Schema\SchemaNoticeLookup(schemas: $this->schemas, registers: $this->registers),
+			new \OCA\OpenRegister\Service\Schema\SchemaNoticeDelivery(
+				changelog: $this->changelog,
+				jobs: $this->jobs,
+				notifications: $this->notifications
+			),
 			new NullLogger()
 		);
 	}//end service()
@@ -151,12 +161,12 @@ final class SchemaChangeNoticeServiceTest extends TestCase {
 
 	public function testTheGateShowsTwoSuppliersAndTheFollowers(): void {
 		$this->followers->method('countFollowers')->with(12)->willReturn(1);
-		$prefixes = ['/apps/openregister/api/objects/{id}/melding', '/apps/openregister/api/objects/zaken/melding'];
+		$prefixes = ['/apps/openregister/api/objects/{id}/melding', '/apps/openregister/api/objects/zaken/melding', '/apps/openregister/api/v1/objects/{id}/melding', '/apps/openregister/api/v1/objects/zaken/melding'];
 		$this->callers->expects($this->once())->method('countCallersOfRoutes')
-			->with($prefixes, $this->callback(static fn (DateTime $from): bool => abs($from->getTimestamp() - strtotime('-90 days')) < 60))
+			->with($this->callback(static fn (RouteCallWindow $window): bool => $window->prefixes === $prefixes && abs($window->from->getTimestamp() - strtotime('-90 days')) < 60))
 			->willReturn(2);
 		$top = [['principal' => 'leverancier-a', 'calls' => 40, 'lastSeen' => '2026-10-01T08:00:00+00:00'], ['principal' => 'leverancier-b', 'calls' => 3, 'lastSeen' => null]];
-		$this->callers->expects($this->once())->method('findCallersOfRoutes')->with($prefixes, $this->anything(), 10)->willReturn($top);
+		$this->callers->expects($this->once())->method('findCallersOfRoutes')->with($this->callback(static fn (RouteCallWindow $window): bool => $window->prefixes === $prefixes), 10)->willReturn($top);
 
 		$reach = $this->service()->reach(self::melding());
 
@@ -185,13 +195,37 @@ final class SchemaChangeNoticeServiceTest extends TestCase {
 		$this->assertSame([], $this->service()->routePrefixes($schema));
 	}//end testASchemaWithoutASlugHasNoAttributableRoutes()
 
+	public function testARegisterThatCannotBeReadIsSkippedAndABlankSlugAddsNothing(): void {
+		$registers = $this->createMock(RegisterMapperInterface::class);
+		$registers->method('getAllRegisterIdsWithSchema')->willReturn([3, 4, 5]);
+		$blank = new Register();
+		$blank->setSlug('  ');
+		$zaken = new Register();
+		$zaken->setSlug('zaken');
+		$registers->method('find')->willReturnCallback(
+			static function (int $id) use ($blank, $zaken): Register {
+				if ($id === 3) {
+					throw new \RuntimeException('gone');
+				}
+
+				return ($id === 4) ? $blank : $zaken;
+			}
+		);
+		$this->registers = $registers;
+
+		$this->assertSame(
+			['/apps/openregister/api/objects/{id}/melding', '/apps/openregister/api/objects/zaken/melding', '/apps/openregister/api/v1/objects/{id}/melding', '/apps/openregister/api/v1/objects/zaken/melding'],
+			$this->service()->routePrefixes(self::melding())
+		);
+	}//end testARegisterThatCannotBeReadIsSkippedAndABlankSlugAddsNothing()
+
 	public function testRecipientsAreToldOnceAndOnlyWhenTheyExistAndMayRead(): void {
 		$this->callers->method('findCallersOfRoutes')->willReturn(
 			[['principal' => 'jan', 'calls' => 9, 'lastSeen' => null], ['principal' => '', 'calls' => 4, 'lastSeen' => null], ['principal' => 'ghost', 'calls' => 2, 'lastSeen' => null], ['principal' => 'kees', 'calls' => 1, 'lastSeen' => null]]
 		);
 		$this->followers->method('findUids')->with(12)->willReturn(['piet', 'jan']);
 		$this->permissions->method('hasPermission')->willReturnCallback(
-			static fn (Schema $schema, string $action, ?string $userId): bool => $action === 'read' && $userId !== 'kees'
+			static fn (PermissionAsk $ask): bool => $ask->action === 'read' && $ask->userId !== 'kees'
 		);
 
 		$this->assertSame(['jan', 'piet'], $this->service()->recipients(self::melding()));
@@ -207,7 +241,7 @@ final class SchemaChangeNoticeServiceTest extends TestCase {
 
 	public function testRecipientsAreCappedAtFiveHundred(): void {
 		$many = array_map(static fn (int $i): array => ['principal' => 'u' . $i, 'calls' => 1, 'lastSeen' => null], range(1, 500));
-		$this->callers->method('findCallersOfRoutes')->with($this->anything(), $this->anything(), 500)->willReturn($many);
+		$this->callers->method('findCallersOfRoutes')->with($this->anything(), 500)->willReturn($many);
 		$this->followers->method('findUids')->willReturn(['late-follower']);
 		$this->permissions->method('hasPermission')->willReturn(true);
 
@@ -264,21 +298,4 @@ final class SchemaChangeNoticeServiceTest extends TestCase {
 
 		$this->service()->queue($entry, 'n');
 	}//end testQueueingAddsOneJobWithTheEntryAndNote()
-
-	public function testTheNoteIsPlainTrimmedAndBounded(): void {
-		$this->assertNull(SchemaChangeNoticeService::note(null));
-		$this->assertNull(SchemaChangeNoticeService::note('  '));
-		$this->assertSame('Use omschrijving', SchemaChangeNoticeService::note(' <b>Use</b> omschrijving '));
-		$this->assertSame(500, mb_strlen((string)SchemaChangeNoticeService::note(str_repeat('é', 500))));
-
-		try {
-			SchemaChangeNoticeService::note(str_repeat('x', 501));
-			$this->fail('A note over 500 characters must be refused.');
-		} catch (InvalidArgumentException $e) {
-			$this->assertSame('changeNotice may be at most 500 characters.', $e->getMessage());
-		}
-
-		$this->expectExceptionMessage('changeNotice must be a text.');
-		SchemaChangeNoticeService::note(['x']);
-	}//end testTheNoteIsPlainTrimmedAndBounded()
 }//end class

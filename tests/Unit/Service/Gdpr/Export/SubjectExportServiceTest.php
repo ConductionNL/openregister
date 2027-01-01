@@ -21,7 +21,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Gdpr\Export;
+namespace OCA\OpenRegister\Tests\Unit\Service\Gdpr\Export;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.

@@ -13,15 +13,16 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\SaveObjects\BulkRelationScanner;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
 /**
  * Pins RelationDetectionTrait::isSchemaDeclaredReference() on a table of property definitions.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObjects\BulkRelationScanner
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkRelationScanner::class)]
 class SchemaDeclaredReferenceTest extends TestCase {
 
 	/**
@@ -45,9 +46,7 @@ class SchemaDeclaredReferenceTest extends TestCase {
 		];
 	}//end definitions()
 
-	/**
-	 * @dataProvider definitions
-	 */
+	#[DataProvider('definitions')]
 	public function testDeclaredReference(?array $definition, bool $expected): void {
 		$object = (new ReflectionClass(BulkRelationScanner::class))->newInstanceWithoutConstructor();
 		$method = new ReflectionMethod($object, 'isSchemaDeclaredReference');

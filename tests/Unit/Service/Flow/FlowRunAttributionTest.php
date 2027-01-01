@@ -34,6 +34,9 @@ use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
 use OCA\OpenRegister\Service\Flow\FlowRunService;
 use OCA\OpenRegister\Service\Flow\FlowUnattributed;
 use OCP\EventDispatcher\IEventDispatcher;
+use OCP\IUser;
+use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -60,10 +63,11 @@ class FlowRunAttributionTest extends TestCase {
 	 * @param string|null            $activeOrg The organisation a session would resolve, if any.
 	 * @param DelegationVerdict|null $verdict   The verdict the delegation service answers, or null
 	 *                                          to leave the service unresolvable.
+	 * @param string                 $account   The declared identity's account: enabled, gone or disabled.
 	 *
 	 * @return FlowRunService The service under test.
 	 */
-	private function service(?Flow $flow, ?string $activeOrg = null, ?DelegationVerdict $verdict = null): FlowRunService {
+	private function service(?Flow $flow, ?string $activeOrg = null, ?DelegationVerdict $verdict = null, string $account = 'enabled'): FlowRunService {
 		$runMapper = $this->createMock(FlowRunMapper::class);
 		$runMapper->method('insert')->willReturnArgument(0);
 		$runMapper->method('update')->willReturnArgument(0);
@@ -84,9 +88,22 @@ class FlowRunAttributionTest extends TestCase {
 		$versions = $this->publishedVersionMapper();
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
-			function (string $id) use ($flowMapper, $activeOrg, $delegation, $versions): object {
-				if ($id === 'OCA\OpenRegister\Db\FlowMapper') {
+			function (string $id) use ($flowMapper, $activeOrg, $delegation, $versions, $account): object {
+				if ($id === \OCA\OpenRegister\Db\FlowMapperInterface::class || $id === FlowMapper::class) {
 					return $flowMapper;
+				}
+
+				// The schedule's declared identity is checked against the accounts.
+				if ($id === IUserManager::class) {
+					$user = null;
+					if ($account !== 'gone') {
+						$user = $this->createMock(IUser::class);
+						$user->method('isEnabled')->willReturn($account === 'enabled');
+					}
+
+					$users = $this->createMock(IUserManager::class);
+					$users->method('get')->willReturn($user);
+					return $users;
 				}
 
 				// Version 1 is live. These fixtures are about ATTRIBUTION, so
@@ -96,13 +113,13 @@ class FlowRunAttributionTest extends TestCase {
 					return $versions;
 				}
 
-				if ($id === DelegationService::class && $delegation !== null) {
+				if ($id === \OCA\OpenRegister\Kernel\Contracts\Core\DelegationVerdictsInterface::class && $delegation !== null) {
 					return $delegation;
 				}
 
 				// A session-less caller: OrganisationService is unavailable, so
 				// activeOrganisation() yields null and the flow has to answer.
-				if ($id === 'OCA\OpenRegister\Service\OrganisationServiceInterface' && $activeOrg !== null) {
+				if ($id === \OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface::class && $activeOrg !== null) {
 					return new class($activeOrg) {
 						public function __construct(private readonly string $uuid) {
 						}
@@ -204,6 +221,97 @@ class FlowRunAttributionTest extends TestCase {
 	}
 
 	/**
+	 * A schedule whose declared identity is no longer an account is refused and disabled.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-schedule-whose-identity-has-gone-is-disabled-and-surfaced
+	 */
+	public function testAScheduleWhoseIdentityHasGoneIsRefusedAndDisabled(): void {
+		$this->assertScheduleStopped(account: 'gone', reason: 'is no longer a user account');
+	}
+
+	/**
+	 * A schedule whose declared identity is a disabled account is refused and disabled.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-schedule-whose-identity-has-gone-is-disabled-and-surfaced
+	 */
+	public function testAScheduleWhoseIdentityIsDisabledIsRefusedAndDisabled(): void {
+		$this->assertScheduleStopped(account: 'disabled', reason: 'is a disabled account');
+	}
+
+	/**
+	 * Queue a schedule run as carol, whose account is in the given state, and assert it stopped.
+	 *
+	 * @param string $account The account state: gone or disabled.
+	 * @param string $reason  What the refusal must say.
+	 *
+	 * @return void
+	 */
+	private function assertScheduleStopped(string $account, string $reason): void {
+		$flow = $this->ownedFlow('alice', 'org-a');
+		$flow->setEnabled(true);
+		$flow->setNodes([
+			['id' => 'start', 'type' => 'openregister.trigger-schedule', 'config' => ['runAs' => 'carol']],
+			['id' => 'stop', 'type' => 'end'],
+		]);
+
+		try {
+			$this->service($flow, null, null, $account)
+				->queueRun(flowId: 'flow-1', options: new FlowRunQueueOptions(trigger: 'schedule'));
+			$this->fail('a schedule whose identity is ' . $account . ' must not queue a run');
+		} catch (FlowUnattributed $e) {
+			$this->assertStringContainsString('"carol" (runAs) ' . $reason, $e->getMessage());
+		}
+
+		$this->assertFalse((bool)$flow->getEnabled(), 'the schedule is disabled');
+		$this->assertSame(Flow::STATUS_ERROR, $flow->getStatus(), 'the flow is surfaced as in error');
+		$this->assertStringContainsString('"carol" (runAs) ' . $reason, (string)$flow->getStatusMessage());
+	}
+
+	/**
+	 * A calendar-fired run acts as the calendar trigger's own runAs, not the
+	 * schedule trigger's, when the flow carries both.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-calendar-trigger-starts-a-flow-at-a-date-held-on-a-record
+	 */
+	public function testACalendarRunActsAsTheCalendarTriggersIdentity(): void {
+		$flow = $this->ownedFlow('alice', 'org-a');
+		$flow->setNodes([
+			['id' => 'nightly', 'type' => 'openregister.trigger-schedule', 'config' => ['runAs' => 'carol']],
+			['id' => 'reminder', 'type' => 'openregister.trigger-calendar', 'config' => ['runAs' => 'dave']],
+			['id' => 'stop', 'type' => 'end'],
+		]);
+
+		$run = $this->service($flow)->queueRun(flowId: 'flow-1', options: new FlowRunQueueOptions(trigger: 'calendar'));
+
+		$this->assertSame('dave', $run->getRunAs());
+	}
+
+	/**
+	 * A webhook-fired run acts as the webhook trigger's runAs.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-incoming-webhook-trigger-starts-a-flow-from-a-signed-call-by-another-system
+	 */
+	public function testAWebhookRunActsAsTheWebhookTriggersIdentity(): void {
+		$flow = $this->ownedFlow('alice', 'org-a');
+		$flow->setNodes([
+			['id' => 'hook', 'type' => 'openregister.trigger-webhook', 'config' => ['runAs' => 'betalingen']],
+			['id' => 'stop', 'type' => 'end'],
+		]);
+
+		$run = $this->service($flow)->queueRun(flowId: 'flow-1', options: new FlowRunQueueOptions(trigger: 'webhook'));
+
+		$this->assertSame('betalingen', $run->getRunAs());
+	}
+
+	/**
 	 * A run a case plan queues without a caller (a system or cascade realisation) goes through the real queue
 	 * path and acts as the identity the flow's schedule trigger declares; the flow's owner still does not answer.
 	 *
@@ -221,6 +329,59 @@ class FlowRunAttributionTest extends TestCase {
 		$run = $this->service($flow)->queueRun(flowId: 'flow-1', options: new FlowRunQueueOptions(trigger: 'case', user: null));
 
 		$this->assertSame('carol', $run->getRunAs());
+	}
+
+	/**
+	 * A case flow without a schedule trigger declares its identity on its manual trigger node (#4691).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-cases/spec.md#requirement-in-process-callers-act-as-a-named-app
+	 */
+	public function testACaseRunActsAsTheManualTriggersDeclaredIdentity(): void {
+		$flow = $this->ownedFlow('alice', 'org-a');
+		$flow->setNodes([
+			['id' => 'start', 'type' => 'openregister.trigger-manual', 'config' => ['runAs' => 'dossierbeheer']],
+			['id' => 'stop', 'type' => 'end'],
+		]);
+
+		$run = $this->service($flow)->queueRun(flowId: 'flow-1', options: new FlowRunQueueOptions(trigger: 'case', user: null));
+
+		$this->assertSame('dossierbeheer', $run->getRunAs());
+	}
+
+	/**
+	 * A schedule trigger's identity still answers a case run first, whatever order the nodes are in.
+	 *
+	 * @return void
+	 */
+	public function testAScheduleTriggersIdentityWinsOverTheManualOneForACaseRun(): void {
+		$flow = $this->ownedFlow('alice', 'org-a');
+		$flow->setNodes([
+			['id' => 'manual', 'type' => 'openregister.trigger-manual', 'config' => ['runAs' => 'dossierbeheer']],
+			['id' => 'cron', 'type' => 'openregister.trigger-schedule', 'config' => ['runAs' => 'carol']],
+			['id' => 'stop', 'type' => 'end'],
+		]);
+
+		$run = $this->service($flow)->queueRun(flowId: 'flow-1', options: new FlowRunQueueOptions(trigger: 'case', user: null));
+
+		$this->assertSame('carol', $run->getRunAs());
+	}
+
+	/**
+	 * A manual node's identity answers only a case run: a scheduled run without a schedule identity is still refused.
+	 *
+	 * @return void
+	 */
+	public function testAManualTriggersIdentityDoesNotAnswerAScheduledRun(): void {
+		$flow = $this->ownedFlow('alice', 'org-a');
+		$flow->setNodes([
+			['id' => 'start', 'type' => 'openregister.trigger-manual', 'config' => ['runAs' => 'dossierbeheer']],
+			['id' => 'stop', 'type' => 'end'],
+		]);
+
+		$this->expectException(FlowUnattributed::class);
+		$this->service($flow)->queueRun(flowId: 'flow-1', options: new FlowRunQueueOptions(trigger: 'schedule', user: null));
 	}
 
 	/**
@@ -264,6 +425,8 @@ class FlowRunAttributionTest extends TestCase {
 	 * somebody else's click would be a worse answer than none.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-manual-run-acts-as-the-caller-not-the-flows-author
 	 */
 	public function testAnActingUserOutranksTheDocument(): void {
 		$run = $this->service($this->ownedFlow('alice', 'org-a'), 'org-b')
@@ -272,6 +435,62 @@ class FlowRunAttributionTest extends TestCase {
 		$this->assertSame('bob', $run->getTriggeredBy());
 		$this->assertSame('bob', $run->getRunAs());
 		$this->assertSame('org-b', $run->getOrganisation());
+	}
+
+	/**
+	 * A flow owned by A, run manually by B, runs as B and never as A.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-manual-run-acts-as-the-caller-not-the-flows-author
+	 */
+	public function testAManualRunByAnotherUserIsNeverTheOwnersRun(): void {
+		$run = $this->service($this->ownedFlow('alice', 'org-a'))
+			->queueRun(flowId: 'flow-1', options: new FlowRunQueueOptions(trigger: 'manual', user: 'bob'));
+
+		$this->assertSame('bob', $run->getRunAs());
+		$this->assertNotSame('alice', $run->getRunAs(), "the flow's author must not answer for a click by someone else");
+	}
+
+	/**
+	 * Every dispatch path that can be queued here records a non-empty runAs and triggeredBy.
+	 *
+	 * @param string      $trigger  The dispatch path.
+	 * @param string|null $user     The caller, if the path has one.
+	 * @param string|null $declared The runAs the trigger node declares, if any.
+	 * @param string      $nodeType The first node's type.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-run-records-both-values
+	 */
+	#[DataProvider('dispatchPaths')]
+	public function testARunRecordsBothValuesOnEveryDispatchPath(string $trigger, ?string $user, ?string $declared, string $nodeType): void {
+		$flow = $this->ownedFlow('alice', 'org-a');
+		$flow->setNodes([
+			['id' => 'start', 'type' => $nodeType, 'config' => ($declared === null) ? [] : ['runAs' => $declared]],
+			['id' => 'stop', 'type' => 'end'],
+		]);
+
+		$run = $this->service($flow)->queueRun(flowId: 'flow-1', options: new FlowRunQueueOptions(trigger: $trigger, user: $user));
+
+		$this->assertNotNull($run->getRunAs(), "a $trigger run must carry a runAs");
+		$this->assertNotSame('', $run->getRunAs());
+		$this->assertNotNull($run->getTriggeredBy(), "a $trigger run must carry a triggeredBy");
+		$this->assertNotSame('', $run->getTriggeredBy());
+	}
+
+	/**
+	 * The dispatch paths a run is queued from.
+	 *
+	 * @return array<string, array{string, string|null, string|null, string}>
+	 */
+	public static function dispatchPaths(): array {
+		return [
+			'manual'   => ['manual', 'bob', null, 'openregister.trigger-manual'],
+			'event'    => ['event', 'dave', null, 'openregister.trigger-event'],
+			'schedule' => ['schedule', null, 'carol', 'openregister.trigger-schedule'],
+		];
 	}
 
 	/**
@@ -404,7 +623,7 @@ class FlowRunAttributionTest extends TestCase {
 			// send an operator to different places, and reporting a revocation
 			// as a permission error against the acted-as user sends them to the
 			// RBAC configuration of somebody who did nothing wrong.
-			$this->assertSame(DelegationVerdict::REASON_REVOKED, $e->getVerdict()->reason);
+			$this->assertSame(DelegationVerdict::REASON_REVOKED, $e->getVerdict()->reason());
 			$this->assertSame('alice', $e->getPrincipal());
 			$this->assertSame('carol', $e->getActingAs());
 		}
@@ -457,7 +676,7 @@ class FlowRunAttributionTest extends TestCase {
 			$this->service($this->delegatingFlow())->queueRun(flowId: 'flow-1', options: new FlowRunQueueOptions(trigger: 'schedule'));
 			$this->fail('an unverifiable delegation must not run');
 		} catch (DelegationRefused $e) {
-			$this->assertSame(DelegationVerdict::REASON_UNREADABLE, $e->getVerdict()->reason);
+			$this->assertSame(DelegationVerdict::REASON_UNREADABLE, $e->getVerdict()->reason());
 		}
 	}
 }

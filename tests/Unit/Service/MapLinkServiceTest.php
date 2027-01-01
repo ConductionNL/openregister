@@ -22,12 +22,12 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/integration-maps/tasks.md
+ * @spec openspec/specs/integration-maps/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\LinkServiceRuntime;
 use Exception;
@@ -40,6 +40,8 @@ use OCP\App\IAppManager;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -49,10 +51,9 @@ use Psr\Log\LoggerInterface;
  * MapLinkServiceTest.
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
- *
- * @group requires-app-maps
- * @uses \OCA\OpenRegister\Service\LinkTarget
  */
+#[Group('requires-app-maps')]
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
 class MapLinkServiceTest extends TestCase {
 
 	private MapLinkMapper&MockObject $mapper;

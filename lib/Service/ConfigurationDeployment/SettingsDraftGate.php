@@ -39,7 +39,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+ * @spec openspec/specs/settings-management/spec.md
  */
 
 declare(strict_types=1);
@@ -74,22 +74,27 @@ class SettingsDraftGate {
 	public const TARGET_SET_KEY = 'configuration_draft_set';
 
 	/**
+	 * Which keys a domain writes; a fixed table, so the gate builds its own.
+	 *
+	 * @var SettingsDomainMap
+	 */
+	private readonly SettingsDomainMap $domains;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ConfigurationDraftsInterface $drafts    The draft half of the lifecycle.
 	 * @param ConfigurationValueStore   $store     The live values.
-	 * @param SettingsDomainMap         $domains   Which keys a domain writes.
 	 * @param IAppConfig                $appConfig Nextcloud's app configuration.
 	 * @param string                    $appName   The app the instance keys live under.
 	 */
 	public function __construct(
 		private readonly ConfigurationDraftsInterface $drafts,
 		private readonly ConfigurationValueStore $store,
-		private readonly SettingsDomainMap $domains,
 		private readonly IAppConfig $appConfig,
 		private readonly string $appName = 'openregister'
 	) {
-
+		$this->domains = new SettingsDomainMap();
 	}//end __construct()
 
 	/**
@@ -97,7 +102,7 @@ class SettingsDraftGate {
 	 *
 	 * @return boolean True when drafting is on.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	public function isDrafting(): bool {
 		return $this->appConfig->getValueBool($this->appName, self::DRAFTING_KEY, false);
@@ -115,7 +120,7 @@ class SettingsDraftGate {
 	 *
 	 * @return array<string, mixed>|null The pending write, or null to write through.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	public function draftIfEnabled(string $domain, array $payload): ?array {
 		if ($this->isDrafting() === false) {
@@ -128,34 +133,26 @@ class SettingsDraftGate {
 
 		$projected = $this->domains->project(domain: $domain, payload: $payload);
 		if ($projected === []) {
-			return [
-				'pending' => true,
-				'domain' => $domain,
-				'draftSet' => null,
-				'drafts' => [],
-				'message' => 'drafting is on and this write named no setting, so nothing was staged',
-			];
+			return $this->nothingStaged(domain: $domain);
 		}
 
+		return $this->stageInTargetSet(domain: $domain, projected: $projected);
+
+	}//end draftIfEnabled()
+
+	/**
+	 * Stage the projected addresses in the target set and describe the pending write.
+	 *
+	 * @param string                           $domain    The settings domain being written.
+	 * @param array<int, array<string, mixed>> $projected The projected addresses, at least one.
+	 *
+	 * @return array<string, mixed> The pending write.
+	 *
+	 * @spec openspec/specs/settings-management/spec.md
+	 */
+	private function stageInTargetSet(string $domain, array $projected): array {
 		$set = $this->targetSet();
-		$staged = [];
-
-		foreach ($projected as $entry) {
-			$value = $this->valueFor(entry: $entry);
-			$this->drafts->draftValue(
-				target: new ConfigurationDraftTarget(
-					setUuid: (string)$set->getUuid(),
-					address: new ConfigurationAddress(
-						layer: ConfigurationLayer::INSTANCE,
-						layerRef: null,
-						configKey: (string)$entry['key']
-					)
-				),
-				value: $value
-			);
-
-			$staged[] = ['key' => (string)$entry['key'], 'value' => $value];
-		}
+		$staged = $this->stageAll(set: $set, projected: $projected);
 
 		return [
 			'pending' => true,
@@ -168,14 +165,77 @@ class SettingsDraftGate {
 			),
 		];
 
-	}//end draftIfEnabled()
+	}//end stageInTargetSet()
+
+	/**
+	 * The pending answer for a write that named no setting.
+	 *
+	 * @param string $domain The settings domain being written.
+	 *
+	 * @return array<string, mixed> The pending write with nothing staged.
+	 *
+	 * @spec openspec/specs/settings-management/spec.md
+	 */
+	private function nothingStaged(string $domain): array {
+		return [
+			'pending' => true,
+			'domain' => $domain,
+			'draftSet' => null,
+			'drafts' => [],
+			'message' => 'drafting is on and this write named no setting, so nothing was staged',
+		];
+
+	}//end nothingStaged()
+
+	/**
+	 * Stage every projected address in the set.
+	 *
+	 * @param ConfigurationDraftSet            $set       The set the drafts land in.
+	 * @param array<int, array<string, mixed>> $projected The projected addresses.
+	 *
+	 * @return list<array{key: string, value: mixed}> What was staged, in order.
+	 *
+	 * @spec openspec/specs/settings-management/spec.md
+	 */
+	private function stageAll(ConfigurationDraftSet $set, array $projected): array {
+		$staged = [];
+		foreach ($projected as $entry) {
+			$staged[] = $this->stage(set: $set, entry: $entry);
+		}
+
+		return $staged;
+
+	}//end stageAll()
+
+	/**
+	 * Stage one projected address in the set.
+	 *
+	 * @param ConfigurationDraftSet $set   The set the draft lands in.
+	 * @param array<string, mixed>  $entry The projected address.
+	 *
+	 * @return array{key: string, value: mixed} What was staged.
+	 *
+	 * @spec openspec/specs/settings-management/spec.md
+	 */
+	private function stage(ConfigurationDraftSet $set, array $entry): array {
+		$key = (string)$entry['key'];
+		$value = $this->valueFor(entry: $entry);
+		$address = new ConfigurationAddress(layer: ConfigurationLayer::INSTANCE, layerRef: null, configKey: $key);
+		$this->drafts->draftValue(
+			target: new ConfigurationDraftTarget(setUuid: (string)$set->getUuid(), address: $address),
+			value: $value
+		);
+
+		return ['key' => $key, 'value' => $value];
+
+	}//end stage()
 
 	/**
 	 * The set settings drafts land in, opening one when there is none.
 	 *
 	 * @return ConfigurationDraftSet The open set.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	public function targetSet(): ConfigurationDraftSet {
 		$remembered = $this->appConfig->getValueString($this->appName, self::TARGET_SET_KEY, '');
@@ -207,7 +267,7 @@ class SettingsDraftGate {
 	 *
 	 * @return ConfigurationDraftSet|null The set, or null when it is gone or closed.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	private function rememberedSet(string $uuid): ?ConfigurationDraftSet {
 		try {
@@ -235,7 +295,7 @@ class SettingsDraftGate {
 	 *
 	 * @return mixed The value to draft.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	private function valueFor(array $entry): mixed {
 		$value = $entry['value'];
@@ -243,10 +303,8 @@ class SettingsDraftGate {
 			return $value;
 		}
 
-		$live = $this->store->read(
-			layer: ConfigurationLayer::INSTANCE,
-			layerRef: null,
-			configKey: (string)$entry['key']
+		$live = $this->store->readAt(
+			address: new ConfigurationAddress(layer: ConfigurationLayer::INSTANCE, layerRef: null, configKey: (string)$entry['key'])
 		);
 
 		if ($live->present === false || is_array($live->value) === false) {

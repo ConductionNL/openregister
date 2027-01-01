@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
  */
 
 declare(strict_types=1);
@@ -40,6 +40,8 @@ use OCP\IL10N;
 use OCP\IUser;
 use Opis\JsonSchema\ValidationResult;
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -49,37 +51,40 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * so a draft only leaves draft here when the activation asked for the one
  * promotion the save path allows. The validation is a real opis run against
  * the schema's own properties and `required` list.
- *
- * @covers \OCA\OpenRegister\Service\Object\DraftActivation
- * @uses \OCA\OpenRegister\Service\Object\DraftStatusPolicy
- * @uses \OCA\OpenRegister\Service\Object\DraftOwner
- * @uses \OCA\OpenRegister\Service\Object\DraftFinder
- * @uses \OCA\OpenRegister\Service\Form\FormPayloadFindings
- * @uses \OCA\OpenRegister\Service\Form\FormDestinationValidator
- * @uses \OCA\OpenRegister\Exception\DraftActivationRefusedException
- * @uses \OCA\OpenRegister\Exception\NotAuthorizedException
- * @uses \OCA\OpenRegister\Exception\ValidationException
- * @uses \OCA\OpenRegister\Exception\DraftAlreadyLeftException
- * @uses \OCA\OpenRegister\Event\ObjectActivatedEvent
- * @uses \OCA\OpenRegister\Event\ObjectCreatedEvent
- * @uses \OCA\OpenRegister\Service\Object\ObjectEventGate
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Service\Object\DraftActivationChecks
- * @uses \OCA\OpenRegister\Service\Object\DraftActivationSignals
- * @uses \OCA\OpenRegister\Service\Object\DraftAddress
- * @uses \OCA\OpenRegister\Service\Object\DraftPromotion
- * @uses \OCA\OpenRegister\Service\Object\UserDraftActivation
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\DraftActivation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftStatusPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftOwner::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftFinder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormPayloadFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDestinationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\DraftActivationRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\CustomValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\DraftAlreadyLeftException::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectActivatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectEventGate::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftActivationChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftActivationSignals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftAddress::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftPromotion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\UserDraftActivation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ServerFilledProperty::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites::class)]
 class DraftActivationTest extends TestCase {
 
 	/**
@@ -132,6 +137,13 @@ class DraftActivationTest extends TestCase {
 	private bool $saveSkipsGate = false;
 
 	private DraftActivation $activation;
+
+	/**
+	 * A validation refusal the validator throws instead of returning a result, when set.
+	 *
+	 * @var \OCA\OpenRegister\Exception\CustomValidationException|null
+	 */
+	private ?\OCA\OpenRegister\Exception\CustomValidationException $validatorThrows = null;
 
 	private Register $register;
 
@@ -211,6 +223,10 @@ class DraftActivationTest extends TestCase {
 	 */
 	private function opisValidate(array $object, Schema|int|string|null $schema = null, object $schemaObject = new \stdClass(), array $notSupplied = []): ValidationResult {
 		$this->assertInstanceOf(Schema::class, $schema);
+		if ($this->validatorThrows !== null) {
+			throw $this->validatorThrows;
+		}
+
 		$properties = [];
 		foreach ($schema->getProperties() as $name => $property) {
 			$properties[$name] = array_diff_key($property, ['x-openregister' => true, 'default' => true]);
@@ -312,6 +328,8 @@ class DraftActivationTest extends TestCase {
 
 	/**
 	 * Spec scenario: the owner makes a complete draft definitive.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
 	 */
 	public function testTheOwnerMakesACompleteDraftDefinitive(): void {
 		$this->store(uuid: 'd1', owner: 'agent', status: 'draft', data: ['id' => 'd1', 'subject' => 'Bin not collected', 'channel' => 'phone']);
@@ -400,6 +418,8 @@ class DraftActivationTest extends TestCase {
 
 	/**
 	 * Spec scenario: an incomplete draft is refused with one finding per property, and stays a draft.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
 	 */
 	public function testAnIncompleteDraftIsRefusedPerField(): void {
 		$draft = $this->store(uuid: 'd1', owner: 'agent', status: 'draft', data: ['contactedAt' => '2026-10-12T15:00:00+02:00']);
@@ -425,6 +445,25 @@ class DraftActivationTest extends TestCase {
 		$this->assertSame([], $this->dispatched);
 		$this->assertSame('draft', $draft->getStatus());
 	}//end testAnIncompleteDraftIsRefusedPerField()
+
+	/**
+	 * A custom rule the validator throws (rather than returns) still refuses the activation
+	 * per field, with nothing saved or announced.
+	 */
+	public function testAThrownCustomValidationIsRefusedPerField(): void {
+		$draft = $this->store(uuid: 'd1', owner: 'agent', status: 'draft', data: ['subject' => 'Leak', 'channel' => 'phone']);
+		$this->validatorThrows = new \OCA\OpenRegister\Exception\CustomValidationException('custom rule', ['subject' => 'Subject is taken']);
+
+		$refused = $this->refusalOf(draftId: 'd1', owner: DraftOwner::ofUser(user: $this->user(uid: 'agent')));
+
+		$this->assertSame(422, $refused->getStatus());
+		$this->assertSame('invalid', $refused->getReason());
+		$properties = array_column($refused->getFindings(), 'property');
+		$this->assertSame(['subject'], $properties, (string)json_encode($refused->getFindings()));
+		$this->assertSame([], $this->saves);
+		$this->assertSame([], $this->dispatched);
+		$this->assertSame('draft', $draft->getStatus());
+	}//end testAThrownCustomValidationIsRefusedPerField()
 
 	/**
 	 * A stored draft holds null for every property nobody filled in: a table has a column for each.
@@ -551,6 +590,8 @@ class DraftActivationTest extends TestCase {
 
 	/**
 	 * Decision 195: a scope-value owner activates its own draft; there is no user for RBAC to judge.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
 	 */
 	public function testAScopeValueOwnerActivatesItsOwnDraft(): void {
 		$this->store(uuid: 'p1', owner: 'portal:subject-1', status: 'draft', data: ['subject' => 'A', 'channel' => 'counter']);
@@ -611,7 +652,7 @@ class DraftActivationTest extends TestCase {
 	 * its save. The real policy refuses the save (an allowance for an object
 	 * that is no longer a draft): 409, nothing written, no second creation event.
 	 *
-	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
+	 * @spec openspec/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
 	 */
 	public function testALostRaceToActivateAnnouncesNothing(): void {
 		$this->store(uuid: 'd1', owner: 'agent', status: 'draft', data: ['subject' => 'A', 'channel' => 'phone']);
@@ -632,7 +673,7 @@ class DraftActivationTest extends TestCase {
 	 * The save returns an object that was already `active` without the policy
 	 * consuming the allowance; goes red without the check after the write.
 	 *
-	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
+	 * @spec openspec/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
 	 */
 	public function testASaveThatDidNotUseThePromotionAnnouncesNothing(): void {
 		$this->store(uuid: 'd1', owner: 'agent', status: 'draft', data: ['subject' => 'A', 'channel' => 'phone']);
@@ -654,7 +695,7 @@ class DraftActivationTest extends TestCase {
 	 * draft cannot hold it; excused like `serverSet`, or such a draft could
 	 * never be sent. Goes red without the `x-openregister-generated` excusal.
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
 	 */
 	public function testAGeneratedRequiredIdentifierDoesNotBlockActivation(): void {
 		$this->schema->setRequired(['subject', 'channel', 'caseNumber']);

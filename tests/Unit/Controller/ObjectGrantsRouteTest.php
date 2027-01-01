@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -25,14 +25,14 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use OCA\OpenRegister\Controller\ObjectGrantsController;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * Route reachability for `GET /api/objects/{register}/{schema}/{id}/grants`.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ObjectGrantsRouteTest extends TestCase {
 
 	/**
@@ -48,7 +48,7 @@ class ObjectGrantsRouteTest extends TestCase {
 	 * @return array<int, array<string, mixed>> The routes.
 	 */
 	private function grantsRoutes(): array {
-		$declared = require dirname(__DIR__, 3) . '/appinfo/routes.php';
+		$declared = \OCA\OpenRegister\Tests\Unit\Support\DeclaredRoutes::expanded();
 
 		return array_values(
 			array_filter(

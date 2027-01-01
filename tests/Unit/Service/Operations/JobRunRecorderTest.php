@@ -21,7 +21,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Operations;
+namespace OCA\OpenRegister\Tests\Unit\Service\Operations;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -29,9 +29,9 @@ namespace Unit\Service\Operations;
 use OCA\OpenRegister\Db\JobRun;
 use OCA\OpenRegister\Db\JobRunMapper;
 use OCA\OpenRegister\Service\Operations\OperatorAct;
-use OCA\OpenRegister\Service\Operations\JobRunStart;
+use OCA\OpenRegister\Kernel\Contracts\JobRunStart;
 use OCA\OpenRegister\Service\Operations\JobAlertService;
-use OCA\OpenRegister\Service\Operations\JobRunContext;
+use OCA\OpenRegister\Kernel\Contracts\JobRunContext;
 use OCA\OpenRegister\Service\Operations\JobRunRecorder;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;

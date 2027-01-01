@@ -27,7 +27,7 @@ use OCA\OpenRegister\Db\ObjectRelation;
 /**
  * Shapes the nodes and edges of a relation graph; holds no state.
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 final class RelationGraphShapes {
 	/**
@@ -37,7 +37,7 @@ final class RelationGraphShapes {
 	 *
 	 * @return bool True for an external address.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function isExternal(array $edge): bool {
 		return ($edge['kind'] ?? null) === ObjectRelation::KIND_EXTERNAL;
@@ -49,11 +49,11 @@ final class RelationGraphShapes {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function outgoingDetails(array $row): array {
 		return [
-			'direction' => RelationTypeResolver::DIRECTION_OUTGOING,
+			'direction' => RelationTypeResolverInterface::DIRECTION_OUTGOING,
 			'label' => ($row['displayLabel'] ?? null),
 			'inverseLabel' => ($row['inverseLabel'] ?? null),
 			'type' => ($row['type'] ?? null),
@@ -71,13 +71,13 @@ final class RelationGraphShapes {
 	 *
 	 * @return array<string, mixed> The edge.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function storedEdge(ObjectRelation $stored, array $uuids): array {
 		$source    = (string)$stored->getSourceUuid();
-		$direction = RelationTypeResolver::DIRECTION_INCOMING;
+		$direction = RelationTypeResolverInterface::DIRECTION_INCOMING;
 		if (in_array($source, $uuids, true) === true) {
-			$direction = RelationTypeResolver::DIRECTION_OUTGOING;
+			$direction = RelationTypeResolverInterface::DIRECTION_OUTGOING;
 		}
 
 		return ['from' => $source, 'to' => $this->storedTarget(stored: $stored), 'direction' => $direction] + $this->storedDetails(stored: $stored);
@@ -127,7 +127,7 @@ final class RelationGraphShapes {
 	 *
 	 * @return array<string, mixed> The node.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function externalNode(array $edge, array $node): array {
 		return array_merge(
@@ -144,7 +144,7 @@ final class RelationGraphShapes {
 	 *
 	 * @return array<string, mixed> The node.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function unresolvedNode(string $uuid, int $distance): array {
 		return [

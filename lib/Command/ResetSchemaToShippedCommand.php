@@ -23,10 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Command;
 
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedBaselineResetServiceInterface;
-use OCP\IGroupManager;
-use OCP\IUser;
-use OCP\IUserManager;
-use OCP\IUserSession;
+use OCA\OpenRegister\Command\Support\OccActor;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -48,15 +45,11 @@ class ResetSchemaToShippedCommand extends Command {
 	 * Constructor.
 	 *
 	 * @param ShippedBaselineResetServiceInterface $reset The reset.
-	 * @param IUserManager                $users   To find the actor.
-	 * @param IGroupManager               $groups  To check the actor is an administrator.
-	 * @param IUserSession                $session To act as the actor.
+	 * @param OccActor                             $actor Finds the administrator --actor names and acts as them.
 	 */
 	public function __construct(
 		private readonly ShippedBaselineResetServiceInterface $reset,
-		private readonly IUserManager $users,
-		private readonly IGroupManager $groups,
-		private readonly IUserSession $session,
+		private readonly OccActor $actor,
 	) {
 		parent::__construct();
 	}//end __construct()
@@ -68,6 +61,7 @@ class ResetSchemaToShippedCommand extends Command {
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:schema:reset-to-shipped')
 			->setDescription(
@@ -89,6 +83,7 @@ class ResetSchemaToShippedCommand extends Command {
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$run = new ResetToShippedRun(input: $input, output: $output);
 
@@ -137,41 +132,19 @@ class ResetSchemaToShippedCommand extends Command {
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	private function applyReset(ResetToShippedRun $run): ?array {
-		$user = $this->administrator(actor: $run->actor());
+		$user = $this->actor->administrator(uid: $run->actor());
 		if ($user === null) {
 			$run->output->writeln('<error>--apply needs --actor=UID of an administrator; the reset is recorded under that name.</error>');
 			return null;
 		}
 
-		$this->actAs(user: $user);
+		$this->actor->actAs(user: $user);
 		try {
 			return $this->reset->reset(schema: $run->schema(), path: $run->part());
 		} finally {
-			$this->actAs(user: null);
+			$this->actor->actAs(user: null);
 		}
 	}//end applyReset()
-
-	/**
-	 * The administrator --actor names, or null when it names nobody or a non-administrator.
-	 *
-	 * @param string $actor The trimmed --actor uid.
-	 *
-	 * @return IUser|null The administrator.
-	 *
-	 * @spec openspec/specs/schema-import/spec.md
-	 */
-	private function administrator(string $actor): ?IUser {
-		if ($actor === '') {
-			return null;
-		}
-
-		$user = $this->users->get($actor);
-		if ($user === null || $this->groups->isAdmin($user->getUID()) === false) {
-			return null;
-		}
-
-		return $user;
-	}//end administrator()
 
 	/**
 	 * Print the outcome of an applied reset and pick the exit code.
@@ -199,20 +172,6 @@ class ResetSchemaToShippedCommand extends Command {
 		);
 		return Command::SUCCESS;
 	}//end reportReset()
-
-	/**
-	 * Act as the named administrator for the reset, and as nobody after it.
-	 *
-	 * The session occ runs with lives in memory only, so this signs nobody in
-	 * anywhere else; it is how the guard and the schema mapper see the actor.
-	 *
-	 * @param IUser|null $user The administrator, or null to stop acting.
-	 *
-	 * @return void
-	 */
-	private function actAs(?IUser $user): void {
-		$this->session->setUser($user);
-	}//end actAs()
 
 	/**
 	 * Print what the part is and what it would become.

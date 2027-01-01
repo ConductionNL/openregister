@@ -166,7 +166,7 @@ class SchemasDestroySafetyTest extends TestCase {
 					return $groupManager;
 				}
 
-				if ($id === \OCA\OpenRegister\Service\SchemaTeardownInterface::class) {
+				if ($id === \OCA\OpenRegister\Kernel\Contracts\Core\SchemaTeardownInterface::class) {
 					return $schemaDeletionService;
 				}
 
@@ -175,7 +175,6 @@ class SchemasDestroySafetyTest extends TestCase {
 		);
 
 		$this->controller = SchemasControllerFactory::create(
-			'openregister',
 			$this->request,
 			$this->createMock(IAppConfig::class),
 			$this->schemaMapper,
@@ -242,6 +241,8 @@ class SchemasDestroySafetyTest extends TestCase {
 	 * MUST return HTTP 409 with `{ error: 'schema-has-objects', objectCount: N }`
 	 * — and crucially MUST NOT call SchemaMapper::delete (the schema stays
 	 * persisted). Cache invalidation MUST NOT fire on the rejected path.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#scenario-delete-a-schema-with-objects-no-flag
 	 */
 	public function testDestroyWithoutForceReturns409WhenObjectsExist(): void {
 		$schema = $this->makeSchema(42, 'application');
@@ -329,7 +330,8 @@ class SchemasDestroySafetyTest extends TestCase {
 				$this->callback(
 					function (array $ctx): bool {
 						return ($ctx['schemaId'] ?? null) === 42
-						&& ($ctx['objectCount'] ?? null) === 7;
+						&& ($ctx['objectCount'] ?? null) === 7
+						&& ($ctx['actor'] ?? null) === 'admin';
 					}
 				)
 			);
@@ -476,7 +478,7 @@ class SchemasDestroySafetyTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-a-schema-teardown-refuses-kept-rows-unless-forced-on-the-command-line
+	 * @spec openspec/specs/retention-management/spec.md#requirement-a-schema-teardown-refuses-kept-rows-unless-forced-on-the-command-line
 	 */
 	public function testCascadeOnAFrozenRowIsRefusedWith409(): void {
 		$object = new ObjectEntity();
@@ -495,7 +497,7 @@ class SchemasDestroySafetyTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-a-schema-teardown-refuses-kept-rows-unless-forced-on-the-command-line
+	 * @spec openspec/specs/retention-management/spec.md#requirement-a-schema-teardown-refuses-kept-rows-unless-forced-on-the-command-line
 	 */
 	public function testCascadeOnALockedRowIsRefusedWith423(): void {
 		$object = new ObjectEntity();
@@ -582,6 +584,8 @@ class SchemasDestroySafetyTest extends TestCase {
 	 *
 	 * A caller who fails checkSchemaManagePermission() gets HTTP 403 and NOTHING is
 	 * deleted — not the schema, not one object.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-schema-teardown-is-exempt-from-the-prior-soft-delete-rule
 	 */
 	public function testCascadeWithoutManagePermissionIsRefusedWith403(): void {
 		$schema = $this->makeSchema(42, 'cow');
@@ -654,4 +658,25 @@ class SchemasDestroySafetyTest extends TestCase {
 		$this->assertSame(403, $this->controller->destroy(42)->getStatus());
 
 	}//end testForceByAManagerWhoIsNoAdministratorIsRefusedWith403()
+
+	/**
+	 * Someone outside the schema's manage rule may not delete it, even without objects or flags.
+	 */
+	public function testAPlainDeleteByANonManagerIsRefusedWith403(): void {
+		$schema = $this->makeSchema(42, 'cow');
+		$schema->setAuthorization(['manage' => ['planners']]);
+		$this->schemaMapper->method('find')->willReturn($schema);
+		$this->objectMapper->method('getStatistics')->willReturn(['total' => 0]);
+		$this->isAdmin = false;
+		$this->userGroups = ['visitors'];
+		$this->stubFlags();
+
+		$this->schemaMapper->expects($this->never())->method('delete');
+
+		$response = $this->controller->destroy(42);
+
+		$this->assertSame(403, $response->getStatus());
+		$this->assertSame(['error' => 'User does not have permission to manage this schema'], $response->getData());
+
+	}//end testAPlainDeleteByANonManagerIsRefusedWith403()
 }//end class

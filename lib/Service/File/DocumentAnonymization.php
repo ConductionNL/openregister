@@ -39,6 +39,9 @@ final class DocumentAnonymization {
 	 *                                       back to the file's parent folder.
 	 * @param bool|null   $preserveStructure PDF only: null = auto (preserve iff the input is a tagged PDF),
 	 *                                       true = attempt, false = skip but still measure.
+	 * @param bool|null   $fourEyes          True to require that someone other than the checker
+	 *                                       anonymises on this run; null follows the setting.
+	 * @param array|null  $profile           The redaction profile the run is under (`slug`, `name`, `chosenBy`, `method`, `maskForms`).
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
@@ -47,6 +50,8 @@ final class DocumentAnonymization {
 		public readonly string $scope='document',
 		public readonly ?string $fileKey=null,
 		public readonly ?bool $preserveStructure=null,
+		public readonly ?bool $fourEyes=null,
+		public readonly ?array $profile=null,
 	) {
 	}//end __construct()
 }//end class

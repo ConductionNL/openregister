@@ -25,7 +25,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Db\FlowRun;
+use OCA\OpenRegister\Service\Flow\FlowRunConstants;
+use OCA\OpenRegister\Service\Flow\FlowRunOutcomeSummary;
+use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
+use OCA\OpenRegister\Service\Flow\FlowStepCounts;
+use OCA\OpenRegister\Service\Flow\FlowStepReport;
 use OCA\OpenRegister\Service\Flow\FlowToken;
+use OCA\OpenRegister\Service\Flow\FlowWriteOutcomes;
 
 /**
  * One call of {@see SubFlowNode}.
@@ -78,9 +84,27 @@ final class SubFlowRun {
 	 */
 	public function withChildToken(array $context): array {
 		$context[FlowToken::CONTEXT_KEY] = $this->parentToken()->all();
+		// A waited child runs at once in this process; written as queued, the flow worker could run it too.
+		$context[FlowRunQueueOptions::HELD_BY_CALLER] = (($this->config['wait'] ?? true) === true);
 
 		return $context;
 	}//end withChildToken()
+
+	/**
+	 * The items a child is seeded with: each record without the run's constants,
+	 * which reach the child through its token.
+	 *
+	 * @param array $items The step's items.
+	 *
+	 * @return array The seed items.
+	 *
+	 * @spec openspec/changes/flow-run-constants/specs/flow-token/spec.md
+	 */
+	public function seedItems(array $items): array {
+		$constants = new FlowRunConstants();
+
+		return $constants->strip(items: $items, constants: $constants->of(context: $this->context));
+	}//end seedItems()
 
 	/**
 	 * Merge what a waited-on child gathered into the parent's token; the
@@ -94,7 +118,32 @@ final class SubFlowRun {
 	 */
 	public function absorb(FlowRun $child): void {
 		$this->parentToken()->merge((array)(($child->getContext() ?? [])[FlowToken::CONTEXT_KEY] ?? []));
+		$this->rollUp(child: $child);
 	}//end absorb()
+
+	/**
+	 * Add a finished child's write outcomes to the step's report, so the parent's summary counts what its children wrote.
+	 *
+	 * The outcomes are added to what the step's report already holds, so the children of every
+	 * pass of a repeat step add up in that step's report.
+	 *
+	 * @param FlowRun $child The finished child run.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-run-outcome-summary/spec.md#requirement-a-sub-flow-run-names-the-run-that-called-it-req-fesr-021
+	 */
+	private function rollUp(FlowRun $child): void {
+		$report = ($this->context[FlowStepReport::CONTEXT_KEY] ?? null);
+		if (($report instanceof FlowStepReport) === false) {
+			return;
+		}
+
+		$summary = (new FlowRunOutcomeSummary())->summarize(log: (array)($child->getLog() ?? []));
+		$reported = (array)($report->value(key: FlowWriteOutcomes::REPORT_KEY) ?? []);
+		$report->put(key: FlowWriteOutcomes::REPORT_KEY, value: (new FlowWriteOutcomes())->sum(left: $reported, right: $summary['outcomes']));
+		(new FlowStepCounts())->add(context: $this->context, counts: (array)($summary[FlowStepCounts::REPORT_KEY] ?? []));
+	}//end rollUp()
 
 	/**
 	 * The parent's token: its own instance when the context carries one, so a
@@ -110,6 +159,6 @@ final class SubFlowRun {
 			return $token;
 		}
 
-		return FlowToken::fromArray($token);
+		return (new FlowToken())->restore(stored: $token);
 	}//end parentToken()
 }//end class

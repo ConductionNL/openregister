@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/list-query-condition-groups/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -40,13 +40,41 @@ use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ConditionGroup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ConditionGroupParser::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ConditionLeaf::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ConditionSqlRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\FieldComparison::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicReadTable::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\NestedPathFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ObjectFieldFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ObjectFilterRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RawObjectFieldFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TableFilterRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TypedColumnRef::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ConditionGroupException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchGrammar::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FilterParams::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\NullFilter::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SchemaTypeConverter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchCore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\ComparableFilterValue::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\ConditionNodePosition::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchTables::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrganisationBoundaryRules::class)]
 class MagicSearchHandlerConditionGroupTest extends TestCase {
 
 	private const PROPERTIES = [
@@ -80,13 +108,17 @@ class MagicSearchHandlerConditionGroupTest extends TestCase {
 		$relatedRows->method('mayReadProperty')->willReturnCallback(static fn (Schema $schema, string $property): bool => $property !== 'secret');
 
 		return new MagicSearchHandler(
-			db: $db,
-			logger: $this->createMock(LoggerInterface::class),
-			rbacHandler: $this->createMock(MagicRbacHandler::class),
-			organizationHandler: $this->createMock(MagicOrganizationHandler::class),
-			schemaTypeConverter: new SchemaTypeConverter(),
-			dateTimeNormalizer: $this->createMock(DateTimeNormalizer::class),
-			relatedRows: $relatedRows
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: $this->createMock(LoggerInterface::class),
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: $this->createMock(DateTimeNormalizer::class)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $relatedRows
+			)
 		);
 	}
 
@@ -106,7 +138,9 @@ class MagicSearchHandlerConditionGroupTest extends TestCase {
 		$expr->method('orX')->willReturnCallback(static fn (...$parts): ICompositeExpression => self::composite(type: 'OR', parts: $parts));
 
 		$qb = $this->createMock(IQueryBuilder::class);
+		$qb->method('getColumnName')->willReturnArgument(0);
 		$qb->method('expr')->willReturn($expr);
+		$qb->method('getColumnName')->willReturnCallback(static fn (string $column, string $alias = ''): string => $column);
 		$qb->method('createNamedParameter')->willReturnCallback(static fn ($value): string => ':' . json_encode($value));
 		$qb->method('andWhere')->willReturnCallback(
 			function (...$predicates) use ($qb) {
@@ -236,11 +270,12 @@ class MagicSearchHandlerConditionGroupTest extends TestCase {
 	}
 
 	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-an-unknown-property
+	 *
 	 * @param array<string, mixed> $leaf    The refused leaf.
 	 * @param string               $message The refusal.
-	 *
-	 * @dataProvider refusedLeaves
 	 */
+	#[DataProvider('refusedLeaves')]
 	public function testALeafTheSchemaCannotAnswerIsRefusedWithItsPathOnBothPaths(array $leaf, string $message): void {
 		$tree = ['type' => 'AND', 'children' => [['field' => 'place', 'operator' => 'eq', 'value' => 'x'], ['type' => 'OR', 'children' => [$leaf]]]];
 		foreach (['builder', 'raw'] as $path) {
@@ -253,5 +288,52 @@ class MagicSearchHandlerConditionGroupTest extends TestCase {
 				$this->assertNotContains('AND', array_map(static fn (string $c): string => substr($c, 0, 3), $this->captured), $path);
 			}
 		}
+	}
+	/**
+	 * The spec's tree run against a real table: AND(place eq Zuiddrecht, OR(industry in [horeca], industry in [detailhandel])).
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-one-property-or-one-of-two-others
+	 *
+	 * @return void
+	 */
+	public function testOnARealTableTheTreeReturnsTheSevenZuiddrechtClients(): void {
+		if (in_array('sqlite', \PDO::getAvailableDrivers(), true) === false) {
+			$this->markTestSkipped('pdo_sqlite is not available');
+		}
+
+		$pdo = new \PDO('sqlite::memory:');
+		$pdo->exec('CREATE TABLE clients (place TEXT, industry TEXT)');
+		$rows = [['Zuiddrecht', 'horeca', 4], ['Zuiddrecht', 'detailhandel', 3], ['Zuiddrecht', 'bouw', 5], ['Noordrecht', 'horeca', 6]];
+		foreach ($rows as [$place, $industry, $count]) {
+			for ($i = 0; $i < $count; $i++) {
+				$pdo->exec("INSERT INTO clients VALUES ('{$place}', '{$industry}')");
+			}
+		}
+
+		$connection = $this->createMock(IDBConnection::class);
+		$connection->method('quote')->willReturnCallback(static fn ($value): string => $pdo->quote((string)$value));
+		$tree = [
+			'type'     => 'AND',
+			'children' => [
+				['field' => 'place', 'operator' => 'eq', 'value' => 'Zuiddrecht'],
+				[
+					'type'     => 'OR',
+					'children' => [
+						['field' => 'industry', 'operator' => 'in', 'value' => ['horeca']],
+						['field' => 'industry', 'operator' => 'in', 'value' => ['detailhandel']],
+					],
+				],
+			],
+		];
+		$conditions = (new ReflectionMethod(MagicSearchHandler::class, 'buildObjectFilterConditionsSql'))->invoke(
+			$this->handler(),
+			new ConditionSqlRun(query: ['_where' => $tree], table: $this->table(), connection: $connection, isPostgres: false)
+		);
+		$this->assertCount(1, $conditions);
+
+		$found = $pdo->query('SELECT industry, COUNT(*) FROM clients WHERE '.$conditions[0].' GROUP BY industry ORDER BY industry')->fetchAll(\PDO::FETCH_KEY_PAIR);
+
+		$this->assertSame(['detailhandel' => 3, 'horeca' => 4], array_map('intval', $found));
+		$this->assertSame(7, array_sum($found));
 	}
 }

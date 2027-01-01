@@ -29,19 +29,26 @@ use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaLabelsInterface;
 use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\DeepLinkRegistryService;
-use OCA\OpenRegister\Service\DeepLinkResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\DeepLinkResolverInterface;
 use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter;
 use OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The formatter needs only the two Core ports; Integrations and Configuration bind them.
- *
- * @covers \OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter
- * @uses \OCA\OpenRegister\Service\Search\ObjectSearchHit
  */
+#[CoversClass(\OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\ObjectSearchHit::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\DeepLinkRegistration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitExcerpt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLinks::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\BindingMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ContractBindings::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLanguage::class)]
 final class ObjectSearchResultFormatterPortsTest extends TestCase {
 
 	private const HIT = [
@@ -65,7 +72,7 @@ final class ObjectSearchResultFormatterPortsTest extends TestCase {
 		);
 
 		$deepLinks = $this->createMock(AppDeepLinksInterface::class);
-		$deepLinks->method('resolveDisplayName')->with(3, 5)->willReturn('Dossiq');
+		$deepLinks->method('resolve')->with(3, 5)->willReturn(new \OCA\OpenRegister\Dto\DeepLinkRegistration(appId: 'dossiq', registerSlug: 'r', schemaSlug: 's', urlTemplate: '', displayName: 'Dossiq'));
 		$deepLinks->method('resolveUrl')->willReturn($deepLink);
 		$deepLinks->method('resolveIcon')->with(3, 5)->willReturn('icon-dossiq');
 
@@ -74,7 +81,7 @@ final class ObjectSearchResultFormatterPortsTest extends TestCase {
 		$labels->method('resolveSchemaName')->with(5)->willReturn('Zaak');
 		$labels->method('resolveMdiIconUrl')->with(5)->willReturn($mdiIcon);
 
-		return new ObjectSearchResultFormatter($urls, $deepLinks, $labels);
+		return new ObjectSearchResultFormatter(new \OCA\OpenRegister\Service\Search\SearchHitLinks($urls, $deepLinks, new \OCA\OpenRegister\Service\Search\SearchHitExcerpt()), $labels);
 	}
 
 	public function testAResultIsBuiltFromTheAppsLinkAndLabelAndTheRegisterAndSchemaNames(): void {
@@ -98,13 +105,39 @@ final class ObjectSearchResultFormatterPortsTest extends TestCase {
 	}
 
 	public function testIntegrationsBindsTheDeepLinkPortToItsRegistry(): void {
-		$this->assertSame(DeepLinkRegistryService::class, IntegrationWiring::BINDINGS[AppDeepLinksInterface::class]);
+		$this->assertSame(DeepLinkRegistryService::class, IntegrationWiring::bindings()[AppDeepLinksInterface::class]);
 		$this->assertTrue(is_subclass_of(DeepLinkRegistryService::class, AppDeepLinksInterface::class));
 		$this->assertTrue(is_subclass_of(AppDeepLinksInterface::class, DeepLinkResolverInterface::class));
 	}
 
 	public function testConfigurationBindsTheLabelsPortToItsPreviewFormatter(): void {
-		$this->assertSame(ObjectPreviewFormatter::class, ContractBindings::BINDINGS[RegisterSchemaLabelsInterface::class]);
+		$this->assertSame(ObjectPreviewFormatter::class, ContractBindings::bindings()[RegisterSchemaLabelsInterface::class]);
 		$this->assertTrue(is_subclass_of(ObjectPreviewFormatter::class, RegisterSchemaLabelsInterface::class));
+	}
+
+	/**
+	 * #2060: a register-i18n title (a language map, or its JSON text) shows in the reader's language.
+	 *
+	 * @return void
+	 */
+	public function testATranslatedTitleShowsInTheReadersLanguage(): void {
+		$urls = $this->createMock(IURLGenerator::class);
+		$urls->method('linkToRoute')->willReturn('/or/x');
+		$deepLinks = $this->createMock(AppDeepLinksInterface::class);
+		$labels = $this->createMock(RegisterSchemaLabelsInterface::class);
+		$titleIn = function (string $language, mixed $title) use ($urls, $deepLinks, $labels): string {
+			$factory = $this->createMock(\OCP\L10N\IFactory::class);
+			$factory->method('findLanguage')->willReturn($language);
+			$formatter = new ObjectSearchResultFormatter(new \OCA\OpenRegister\Service\Search\SearchHitLinks($urls, $deepLinks, new \OCA\OpenRegister\Service\Search\SearchHitExcerpt()), $labels, null, $factory);
+
+			return (string)$formatter->format(['title' => $title, '@self' => ['id' => 'u-1', 'register' => 3, 'schema' => 5]], null)->jsonSerialize()['title'];
+		};
+
+		$this->assertSame('Beschikking Standaard', $titleIn('nl', '{"nl":"Beschikking Standaard","en":"Standard decision"}'));
+		$this->assertSame('Standard decision', $titleIn('en', ['nl' => 'Beschikking Standaard', 'en' => 'Standard decision']));
+		$this->assertSame('Beschikking Standaard', $titleIn('nl_NL', ['nl' => 'Beschikking Standaard']));
+		$this->assertSame('Standard decision', $titleIn('de', ['nl' => 'Beschikking Standaard', 'en' => 'Standard decision']));
+		$this->assertSame('Beschikking Standaard', $titleIn('de', ['nl' => 'Beschikking Standaard']));
+		$this->assertSame('{draft}', $titleIn('nl', '{draft}'));
 	}
 }

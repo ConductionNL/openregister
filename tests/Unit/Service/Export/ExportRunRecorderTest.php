@@ -28,7 +28,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -43,25 +43,26 @@ use OCA\OpenRegister\Service\Export\ExportRunRecorder;
 use OCA\OpenRegister\Service\Export\ExportRunContent;
 use OCA\OpenRegister\Service\Export\ExportRunFile;
 use OCA\OpenRegister\Service\Export\ExportRunOrigin;
+use OCA\OpenRegister\Service\Export\ExportRunViewer;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Export\ExportRunRecorder
- * @covers \OCA\OpenRegister\Db\ExportRun
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Export\ExportRunContent
- * @uses \OCA\OpenRegister\Service\Export\ExportRunFile
- * @uses \OCA\OpenRegister\Service\Export\ExportRunOrigin
- * @uses \OCA\OpenRegister\Service\Export\ExportRunViewer
- */
+#[CoversClass(\OCA\OpenRegister\Service\Export\ExportRunRecorder::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ExportRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportRunContent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportRunFile::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportRunOrigin::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportRunViewer::class)]
 class ExportRunRecorderTest extends TestCase {
 
 	/**
@@ -411,16 +412,17 @@ class ExportRunRecorderTest extends TestCase {
 	public function testTheAreaNamesAnExpiredRunAsExpired(): void {
 		$this->recordOne(retention: 3600);
 
-		$before = $this->recorder->listFor(actor: 'alice');
+		$before = $this->recorder->listVisible(new ExportRunViewer(actor: 'alice'), new ListQuery(limit: 50));
 		$this->assertCount(1, $before);
 		$this->assertFalse($before[0]['expired'], 'A run inside its retention was listed as expired.');
 		$this->assertTrue($before[0]['downloadable']);
 
 		$this->clock += 3601;
 
-		$after = $this->recorder->listFor(actor: 'alice');
+		$after = $this->recorder->listVisible(new ExportRunViewer(actor: 'alice'), new ListQuery(limit: 50));
 		$this->assertTrue($after[0]['expired'], 'A run past its retention was listed as available.');
 		$this->assertFalse($after[0]['downloadable'], 'An expired run was offered as a link to nothing.');
+		$this->assertSame('expired', $after[0]['status'], 'The area renders status: an expired run the sweep has not reached read as available.');
 	}//end testTheAreaNamesAnExpiredRunAsExpired()
 
 	/**
@@ -436,7 +438,7 @@ class ExportRunRecorderTest extends TestCase {
 		$this->recordOne(actor: 'alice');
 		$this->recordOne(actor: 'bob');
 
-		$mine = $this->recorder->listFor(actor: 'alice');
+		$mine = $this->recorder->listVisible(new ExportRunViewer(actor: 'alice'), new ListQuery(limit: 50));
 
 		$actors = array_column($mine, 'actor');
 		$this->assertNotContains('bob', $actors, "Another principal's export run was listed.");
@@ -452,7 +454,7 @@ class ExportRunRecorderTest extends TestCase {
 		$this->recordOne(actor: 'alice');
 		$this->recordOne(actor: 'bob');
 
-		$all = $this->recorder->listFor(actor: 'root', isAdmin: true);
+		$all = $this->recorder->listVisible(new ExportRunViewer(actor: 'root', seesEveryRun: true), new ListQuery(limit: 50));
 
 		$this->assertCount(2, $all);
 	}//end testAnAdministratorSeesEveryRun()
@@ -465,7 +467,7 @@ class ExportRunRecorderTest extends TestCase {
 	public function testAnAnonymousCallerSeesNothing(): void {
 		$this->recordOne();
 
-		$this->assertSame([], $this->recorder->listFor(actor: null));
+		$this->assertSame([], $this->recorder->listVisible(new ExportRunViewer(actor: null), new ListQuery(limit: 50)));
 	}//end testAnAnonymousCallerSeesNothing()
 
 	/**
@@ -474,7 +476,7 @@ class ExportRunRecorderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md#requirement-a-produced-export-is-recorded-as-a-run
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-produced-export-is-recorded-as-a-run
 	 */
 	public function testAnAppendedFileIsOneRunWhoseCountGrows(): void {
 		$first = $this->recorder->recordAppended(
@@ -501,7 +503,7 @@ class ExportRunRecorderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md#requirement-a-produced-export-is-recorded-as-a-run
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-produced-export-is-recorded-as-a-run
 	 */
 	public function testAnotherFileOrAnExpiredRunStartsANewRun(): void {
 		$this->recorder->recordAppended(
@@ -536,7 +538,7 @@ class ExportRunRecorderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md#requirement-downloads-are-counted-on-the-run
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-downloads-are-counted-on-the-run
 	 */
 	public function testTheMakerGetsTheFileOfTheirRun(): void {
 		$run = $this->recordOne(retention: 3600);
@@ -552,7 +554,7 @@ class ExportRunRecorderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md#requirement-an-exports-area-lists-the-runs
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-exports-area-lists-the-runs
 	 */
 	public function testAnotherPrincipalsRunReadsAsMissing(): void {
 		$run = $this->recordOne(retention: 3600);
@@ -572,7 +574,7 @@ class ExportRunRecorderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md#requirement-an-exports-area-lists-the-runs
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-exports-area-lists-the-runs
 	 */
 	public function testAnExpiredRunIsGone(): void {
 		$run = $this->recordOne(retention: 3600);
@@ -586,11 +588,28 @@ class ExportRunRecorderTest extends TestCase {
 	}//end testAnExpiredRunIsGone()
 
 	/**
+	 * A run past its expiry answers gone before the sweep has reached it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-exports-area-lists-the-runs
+	 */
+	public function testARunPastItsExpiryIsGoneBeforeTheSweep(): void {
+		$run = $this->recordOne(retention: 3600);
+		$this->clock += 3601;
+
+		$found = $this->recorder->openForDownload(uuid: (string)$run->getUuid(), callerUid: 'alice', seesEveryRun: false);
+
+		$this->assertSame(410, $found['status'], 'A file past its retention was handed out because the daily sweep had not run.');
+		$this->assertArrayNotHasKey('file', $found);
+	}//end testARunPastItsExpiryIsGoneBeforeTheSweep()
+
+	/**
 	 * A run whose file somebody deleted in Files answers gone, not a crash.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md#requirement-downloads-are-counted-on-the-run
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-downloads-are-counted-on-the-run
 	 */
 	public function testARunWhoseFileWasDeletedIsGone(): void {
 		$run = $this->recordOne(retention: 3600);

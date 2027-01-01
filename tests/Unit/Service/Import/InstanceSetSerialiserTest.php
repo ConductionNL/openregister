@@ -11,7 +11,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+ * @spec openspec/specs/data-import-export/spec.md#requirement-the-instance-serialises-and-loads-without-secrets-req-ipc-005
  */
 
 declare(strict_types=1);
@@ -25,7 +25,9 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
 use OCA\OpenRegister\Service\Import\InstanceAppConfigReader;
+use OCA\OpenRegister\Service\Import\InstanceFileCollector;
 use OCA\OpenRegister\Service\Import\InstanceSecretFilter;
+use OCA\OpenRegister\Service\Import\InstanceSetObjectReaders;
 use OCA\OpenRegister\Service\Import\InstanceSetSerialiser;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -36,7 +38,9 @@ use RuntimeException;
 #[CoversClass(InstanceSetSerialiser::class)]
 #[UsesClass(InstanceAppConfigReader::class)]
 #[UsesClass(InstanceSecretFilter::class)]
+#[UsesClass(InstanceSetObjectReaders::class)]
 #[UsesClass(Register::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class InstanceSetSerialiserTest extends TestCase {
 
 	private function register(?string $slug, int $id): Register {
@@ -82,7 +86,7 @@ final class InstanceSetSerialiserTest extends TestCase {
 
 		$filter = new InstanceSecretFilter();
 
-		return new InstanceSetSerialiser($mapper, $handler, new InstanceAppConfigReader($appConfig, $filter), $filter);
+		return new InstanceSetSerialiser($mapper, $handler, new InstanceAppConfigReader($appConfig, $filter));
 	}
 
 	public function testAnInstanceWithCredentialsIsSerialisedWithoutThemAndSaysSo(): void {
@@ -159,5 +163,44 @@ final class InstanceSetSerialiserTest extends TestCase {
 		$this->assertSame([], $set['configuration']);
 		$this->assertTrue($set['secrets']['excluded']);
 		$this->assertNotSame('', $set['secrets']['note']);
+	}
+
+	public function testTheFilesOfEachExportedRegisterAreCollectedUnderItsName(): void {
+		$mapper = $this->createMock(RegisterMapperInterface::class);
+		$mapper->method('findAll')->willReturn([$this->register('zaken', 1), $this->register('kapot', 3), $this->register('leeg', 4)]);
+		$handler = $this->createMock(ExportHandler::class);
+		$handler->method('exportConfig')->willReturnCallback(
+			static function (Register $input): array {
+				if ($input->getId() === 3) {
+					throw new RuntimeException('export broke');
+				}
+
+				return ['components' => ['objects' => ['x' => ['@self' => ['id' => 'u-'.$input->getId()]]]]];
+			}
+		);
+		$collector = $this->createMock(InstanceFileCollector::class);
+		$collector->expects($this->exactly(2))->method('collect')->willReturnCallback(
+			static fn (array $objects, string $register): array => [
+				['u' => [['name' => $register.'.pdf']]],
+				[['register' => $register, 'object' => $objects[0]['@self']['id'], 'status' => 'collected']],
+			]
+		);
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getAllValues')->willReturn([]);
+		$filter = new InstanceSecretFilter();
+
+		$readers = new InstanceSetObjectReaders(files: $collector);
+		$set     = (new InstanceSetSerialiser($mapper, $handler, new InstanceAppConfigReader($appConfig, $filter), $readers))->serialise();
+
+		$this->assertSame(['zaken' => ['u' => [['name' => 'zaken.pdf']]], 'leeg' => ['u' => [['name' => 'leeg.pdf']]]], $set['files']);
+		$this->assertSame(
+			[
+				['register' => 'zaken', 'object' => 'u-1', 'status' => 'collected'],
+				['register' => 'leeg', 'object' => 'u-4', 'status' => 'collected'],
+			],
+			$set['fileOutcome']
+		);
+		$this->assertSame(['zaken', 'leeg'], array_keys($set['registers']));
+		$this->assertSame([], $set['omittedFields']);
 	}
 }

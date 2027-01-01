@@ -42,6 +42,7 @@ use OCA\OpenRegister\Files\Service\File\OfficeSessionService;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Rbac\DenyEnforcementMode;
 use OCA\OpenRegister\Service\Rbac\DenyEntryMatcher;
 use OCA\OpenRegister\Service\Rbac\DenyResolver;
@@ -167,12 +168,10 @@ class FilesControllerFileVerbsTest extends TestCase {
 		$this->objectService->method('find')->willReturnCallback(
 			static function () use ($permissionHandler, $schema, $object): ObjectEntity {
 				$mayRead = $permissionHandler->hasPermission(
-					schema: $schema,
-					action: 'read',
-					userId: null,
-					objectOwner: $object->getOwner(),
-					_rbac: true,
-					object: $object
+					ask: (new PermissionAsk(schema: $schema, action: 'read'))
+						->askedBy(userId: null, objectOwner: $object->getOwner())
+						->about(object: $object, register: null),
+					_rbac: true
 				);
 				if ($mayRead === false) {
 					throw new NotAuthorizedException('Not readable');
@@ -322,4 +321,19 @@ class FilesControllerFileVerbsTest extends TestCase {
 		$this->assertNotSame(403, $response->getStatus());
 		$this->assertNotSame(404, $response->getStatus());
 	}//end testDeleteFilesDeletes()
+
+	/**
+	 * An administrator deletes a file on an object whatever the schema grants and whoever uploaded it.
+	 *
+	 * @return void
+	 */
+	public function testAnAdministratorDeletesAFileTheyDidNotUpload(): void {
+		$this->fileService->expects($this->once())->method('deleteFile')->willReturn(true);
+
+		$response = $this->controllerAs('beheerder', ['admin'])
+			->delete(register: '7', schema: '42', id: self::OBJECT_UUID, fileId: 1);
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(['success' => true], $response->getData());
+	}//end testAnAdministratorDeletesAFileTheyDidNotUpload()
 }//end class

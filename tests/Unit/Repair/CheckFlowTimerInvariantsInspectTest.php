@@ -29,16 +29,19 @@ use OCA\OpenRegister\Db\IdCursor;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Repair\CheckFlowTimerInvariants;
+use OCA\OpenRegister\Repair\Support\FlowTimerTables;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Repair\CheckFlowTimerInvariants
- * @uses \OCA\OpenRegister\Db\FlowTimer
- * @uses \OCA\OpenRegister\Db\IdCursor
- * @uses \OCA\OpenRegister\Db\Task
- */
+#[CoversClass(\OCA\OpenRegister\Repair\CheckFlowTimerInvariants::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowTimer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\IdCursor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\FlowTimerTables::class)]
 class CheckFlowTimerInvariantsInspectTest extends TestCase {
 
 	/**
@@ -84,7 +87,7 @@ class CheckFlowTimerInvariantsInspectTest extends TestCase {
 			}
 		);
 
-		return (new CheckFlowTimerInvariants(timers: $timers, tasks: $tasks, logger: new NullLogger()))->measure();
+		return (new CheckFlowTimerInvariants(pair: new FlowTimerTables(timers: $timers, tasks: $tasks), logger: new NullLogger()))->measure();
 	}
 
 	private function timer(int $id, string $state, string $subjectType, string $subject): FlowTimer {

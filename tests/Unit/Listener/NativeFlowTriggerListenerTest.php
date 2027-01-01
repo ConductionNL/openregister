@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Listener;
+namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Listener\NativeFlowTriggerListener;
 use OCA\OpenRegister\Service\Flow\FlowTriggerService;
@@ -19,6 +19,10 @@ use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Share\Events\ShareCreatedEvent;
 use OCP\Share\IShare;
+use OCP\SystemTag\ISystemTag;
+use OCP\SystemTag\ISystemTagManager;
+use OCP\SystemTag\TagAssignedEvent;
+use OCP\SystemTag\TagUnassignedEvent;
 use OCP\User\Events\UserCreatedEvent;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -33,7 +37,7 @@ class NativeFlowTriggerListenerTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 
-		$this->listener = new NativeFlowTriggerListener($this->triggers, $session);
+		$this->listener = new NativeFlowTriggerListener($this->triggers, $session, $this->createMock(\OCP\SystemTag\ISystemTagManager::class));
 	}
 
 	private function node(): Node {
@@ -45,6 +49,13 @@ class NativeFlowTriggerListenerTest extends TestCase {
 		return $node;
 	}
 
+	/**
+	 * A created file queues a run carrying its id, path, name and mimetype.
+	 *
+	 * @spec openspec/specs/flow-native-triggers/spec.md#scenario-a-file-event-fires-with-its-payload
+	 *
+	 * @return void
+	 */
 	public function testAFileCreationFiresWithItsPayload(): void {
 		$this->triggers->expects($this->once())->method('fire')
 			->with(
@@ -95,6 +106,13 @@ class NativeFlowTriggerListenerTest extends TestCase {
 		$this->listener->handle($event);
 	}
 
+	/**
+	 * A share creation fires `share.created` once with the share's node, type, recipient and path.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-share-tag-triggers/spec.md#scenario-a-share-event-fires-with-its-payload
+	 */
 	public function testAShareCreationFiresWithItsPayload(): void {
 		$node = $this->createMock(Node::class);
 		$node->method('getPath')->willReturn('/admin/files/shared.txt');
@@ -120,9 +138,100 @@ class NativeFlowTriggerListenerTest extends TestCase {
 		$this->listener->handle($event);
 	}
 
-	// Tag events (TagAssignedEvent / TagUnassignedEvent) are newer OCP classes
-	// absent from the composer-only test stubs, so they cannot be mocked here;
-	// the tag path is live-verified on an instance where the class exists.
+	/**
+	 * A tag assignment queues a run carrying the object type, the object ids
+	 * and every assigned tag with its name.
+	 *
+	 * @spec openspec/specs/flow-share-tag-triggers/spec.md#scenario-a-tag-assignment-fires-with-the-object-and-tags
+	 */
+	public function testATagAssignmentFiresWithTheObjectAndTags(): void {
+		$listener = $this->listenerWithTags(['3' => 'urgent', '5' => 'reviewed']);
+
+		$this->triggers->expects($this->once())->method('fire')
+			->with(
+				'tag.assigned',
+				[],
+				null,
+				['payload' => [
+					'objectType' => 'files',
+					'objectIds' => ['42', '43'],
+					'tags' => [['id' => '3', 'name' => 'urgent'], ['id' => '5', 'name' => 'reviewed']],
+				]]
+			)
+			->willReturn(1);
+
+		$listener->handle(new TagAssignedEvent('files', ['42', '43'], [3, 5]));
+	}
+
+	/**
+	 * A tag removal fires the unassigned trigger, and a tag deleted before the
+	 * run keeps its id with a null name.
+	 *
+	 * @spec openspec/specs/flow-share-tag-triggers/spec.md#requirement-flows-fire-on-native-share-and-tag-events-req-st-001
+	 */
+	public function testATagRemovalFiresTheUnassignedTriggerAndKeepsAnUnknownTag(): void {
+		$listener = $this->listenerWithTags(['3' => 'urgent']);
+
+		$this->triggers->expects($this->once())->method('fire')
+			->with(
+				'tag.unassigned',
+				[],
+				null,
+				['payload' => [
+					'objectType' => 'files',
+					'objectIds' => ['42'],
+					'tags' => [['id' => '3', 'name' => 'urgent'], ['id' => '9', 'name' => null]],
+				]]
+			)
+			->willReturn(1);
+
+		$listener->handle(new TagUnassignedEvent('files', ['42'], [3, 9]));
+	}
+
+	/**
+	 * A tag manager that cannot read the tags still lets the run fire, with
+	 * every tag named null.
+	 *
+	 * @spec openspec/specs/flow-share-tag-triggers/spec.md#requirement-flows-fire-on-native-share-and-tag-events-req-st-001
+	 */
+	public function testAnUnreadableTagManagerStillFiresWithUnnamedTags(): void {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$tagManager = $this->createMock(ISystemTagManager::class);
+		$tagManager->method('getTagsByIds')->willThrowException(new \RuntimeException('tag store down'));
+		$listener = new NativeFlowTriggerListener($this->triggers, $session, $tagManager);
+
+		$this->triggers->expects($this->once())->method('fire')
+			->with('tag.assigned', [], null, ['payload' => ['objectType' => 'files', 'objectIds' => ['42'], 'tags' => [['id' => '3', 'name' => null]]]])
+			->willReturn(1);
+
+		$listener->handle(new TagAssignedEvent('files', ['42'], [3]));
+	}
+
+	/**
+	 * A listener whose tag manager knows these tags by id.
+	 *
+	 * @param array<string, string> $names Tag names by tag id.
+	 *
+	 * @return NativeFlowTriggerListener The listener.
+	 */
+	private function listenerWithTags(array $names): NativeFlowTriggerListener {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+
+		$tags = [];
+		foreach ($names as $id => $name) {
+			$tag = $this->createMock(ISystemTag::class);
+			$tag->method('getId')->willReturn((string) $id);
+			$tag->method('getName')->willReturn($name);
+			$tags[(string) $id] = $tag;
+		}
+
+		$tagManager = $this->createMock(ISystemTagManager::class);
+		$tagManager->method('getTagsByIds')->willReturn($tags);
+
+		return new NativeFlowTriggerListener($this->triggers, $session, $tagManager);
+	}
 
 	public function testAnUnrelatedEventFiresNothing(): void {
 		$this->triggers->expects($this->never())->method('fire');
@@ -134,7 +243,7 @@ class NativeFlowTriggerListenerTest extends TestCase {
 		$user->method('getUID')->willReturn('bob');
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$listener = new NativeFlowTriggerListener($this->triggers, $session);
+		$listener = new NativeFlowTriggerListener($this->triggers, $session, $this->createMock(\OCP\SystemTag\ISystemTagManager::class));
 
 		$this->triggers->expects($this->once())->method('fire')
 			->with('user.created', [], 'bob', $this->anything())

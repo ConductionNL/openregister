@@ -162,6 +162,7 @@ class GdprEntity extends Entity implements JsonSerializable {
 	 *     owner: null|string, organisation: null|string,
 	 *     detectedAt: null|string, updatedAt: null|string}
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->id,

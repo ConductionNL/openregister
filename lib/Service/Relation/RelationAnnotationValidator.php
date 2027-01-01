@@ -30,7 +30,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ namespace OCA\OpenRegister\Service\Relation;
  * branches across helper classes to move the number under a threshold would
  * scatter one contract over several files without removing a single decision.
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 final class RelationAnnotationValidator implements RelationAnnotationValidatorInterface {
 	/**
@@ -81,8 +81,9 @@ final class RelationAnnotationValidator implements RelationAnnotationValidatorIn
 	 * @return array<int, array{code: string, message: string}> The refusals,
 	 *         empty when the declarations are valid.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
+	#[\Override]
 	public function validate(array $schema): array {
 		$errors = [];
 		$vocabulary = $this->vocabulary(schema: $schema, errors: $errors);
@@ -92,16 +93,28 @@ final class RelationAnnotationValidator implements RelationAnnotationValidatorIn
 			return $errors;
 		}
 
-		$keys = array_keys($vocabulary);
+		return array_merge($errors, $this->propertyErrors(properties: $properties, vocabularyKeys: array_keys($vocabulary)));
+	}//end validate()
+
+	/**
+	 * The refusals of every declared property, in declaration order.
+	 *
+	 * @param array             $properties     The schema's properties, by name.
+	 * @param array<int, string> $vocabularyKeys The keys the schema's vocabulary declares.
+	 *
+	 * @return array<int, array{code: string, message: string}>
+	 */
+	private function propertyErrors(array $properties, array $vocabularyKeys): array {
+		$errors = [];
 		foreach ($properties as $name => $property) {
 			$errors = array_merge($errors, $this->validateProperty(
 				property: new DeclaredProperty(name: (string)$name, definition: $property),
-				vocabularyKeys: $keys
+				vocabularyKeys: $vocabularyKeys
 			));
 		}
 
 		return $errors;
-	}//end validate()
+	}//end propertyErrors()
 
 	/**
 	 * Read the declared vocabulary, refusing a shape that cannot be resolved.
@@ -111,7 +124,7 @@ final class RelationAnnotationValidator implements RelationAnnotationValidatorIn
 	 *
 	 * @return array<string, array<string, mixed>> The vocabulary entries, keyed by `key`.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function vocabulary(array $schema, array &$errors): array {
 		$raw = ($schema[self::VOCABULARY_ANNOTATION] ?? null);
@@ -211,7 +224,7 @@ final class RelationAnnotationValidator implements RelationAnnotationValidatorIn
 	 *
 	 * @return array<int, array{code: string, message: string}> The refusals.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function validateProperty(DeclaredProperty $property, array $vocabularyKeys): array {
 		$declaration = self::declarationOf(property: $property->definition);
@@ -319,7 +332,7 @@ final class RelationAnnotationValidator implements RelationAnnotationValidatorIn
 	 *
 	 * @return array<int, array{code: string, message: string}> The refusals.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function validateDeclaration(array $declaration, string $subject): array {
 		$symmetric = ($declaration['symmetric'] ?? false);
@@ -368,7 +381,7 @@ final class RelationAnnotationValidator implements RelationAnnotationValidatorIn
 	 *
 	 * @return array<int, array{code: string, message: string}> The refusals.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function validateInherits(array $declaration, string $subject): array {
 		$inherits = self::objectAsArray(value: ($declaration['inherits'] ?? null));
@@ -413,7 +426,6 @@ final class RelationAnnotationValidator implements RelationAnnotationValidatorIn
 
 		return self::mappingRefusals(role: $role, value: $value);
 	}//end inheritRefusals()
-
 
 	/**
 	 * The refusal of a map-form inheritance entry that maps onto no property name.
@@ -498,7 +510,7 @@ final class RelationAnnotationValidator implements RelationAnnotationValidatorIn
 	 *
 	 * @return boolean True when it can be resolved to text.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function isLabel(mixed $value): bool {
 		if (is_string($value) === true) {
@@ -513,7 +525,6 @@ final class RelationAnnotationValidator implements RelationAnnotationValidatorIn
 
 		return self::isLanguageMap(value: $value);
 	}//end isLabel()
-
 
 	/**
 	 * Whether every entry of a non-empty map is a language tag naming a text.
@@ -544,23 +555,10 @@ final class RelationAnnotationValidator implements RelationAnnotationValidatorIn
 	 *
 	 * @return mixed The declaration, or null when there is none.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public static function declarationOf(mixed $property): mixed {
-		$property = self::objectAsArray(value: $property);
-		if (is_array($property) === false) {
-			return null;
-		}
-
-		$declaration = ($property[self::PROPERTY_ANNOTATION] ?? null);
-		if ($declaration === null) {
-			$items = self::objectAsArray(value: ($property['items'] ?? null));
-			if (is_array($items) === true) {
-				$declaration = ($items[self::PROPERTY_ANNOTATION] ?? null);
-			}
-		}
-
-		return self::objectAsArray(value: $declaration);
+		return RelationPropertyShape::declarationOf(property: $property);
 	}//end declarationOf()
 
 	/**
@@ -570,31 +568,10 @@ final class RelationAnnotationValidator implements RelationAnnotationValidatorIn
 	 *
 	 * @return boolean True when the property carries `$ref` or `inversedBy`.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public static function isReferenceProperty(mixed $property): bool {
-		$property = self::objectAsArray(value: $property);
-		if (is_array($property) === false) {
-			return false;
-		}
-
-		if (self::holdsReference(node: $property) === true) {
-			return true;
-		}
-
-		$items = self::objectAsArray(value: ($property['items'] ?? null));
-		return is_array($items) === true && self::holdsReference(node: $items) === true;
+		return RelationPropertyShape::isReferenceProperty(property: $property);
 	}//end isReferenceProperty()
 
-
-	/**
-	 * Whether one level of a property definition carries `$ref` or `inversedBy`.
-	 *
-	 * @param array<mixed> $node The property root or its `items`.
-	 *
-	 * @return boolean True when it does.
-	 */
-	private static function holdsReference(array $node): bool {
-		return isset($node['$ref']) === true || isset($node['inversedBy']) === true;
-	}//end holdsReference()
 }//end class

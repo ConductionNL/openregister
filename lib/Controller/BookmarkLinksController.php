@@ -35,7 +35,6 @@ use OCA\OpenRegister\Controller\Support\ObjectLinkRoute;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\BookmarkDraft;
-use OCA\OpenRegister\Service\BookmarkLinkServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCP\AppFramework\Controller;
@@ -52,11 +51,11 @@ class BookmarkLinksController extends Controller {
 	use ObjectLinkActionsTrait;
 
 	/**
-	 * Backing service.
+	 * The controller's collaborators.
 	 *
-	 * @var BookmarkLinkServiceInterface
+	 * @var BookmarkLinksControllerServices
 	 */
-	private readonly BookmarkLinkServiceInterface $bookmarkLinkService;
+	private readonly BookmarkLinksControllerServices $services;
 
 	/**
 	 * OR object resolver.
@@ -76,7 +75,7 @@ class BookmarkLinksController extends Controller {
 		BookmarkLinksControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->bookmarkLinkService = $services->bookmarkLinkService;
+		$this->services = $services;
 		$this->objectService = $services->objectService;
 	}//end __construct()
 
@@ -93,6 +92,9 @@ class BookmarkLinksController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject resolves the object through ObjectService under read RBAC +
+	 *   multitenancy and answers 404 when the caller cannot read it; the listing is that readable object's own link rows.
 	 */
 	public function index(string $register, string $schema, string $id): JSONResponse {
 		return $this->indexFor(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
@@ -106,13 +108,13 @@ class BookmarkLinksController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function indexFor(ObjectRef $ref): JSONResponse {
-		if ($this->bookmarkLinkService->isBookmarksAvailable() === false) {
+		if ($this->services->bookmarkLinkService->isBookmarksAvailable() === false) {
 			return $this->appNotInstalled(appName: 'Nextcloud Bookmarks');
 		}
 
 		return $this->listLinkedObject(
 			route: $this->routeOf(ref: $ref),
-			action: $this->resultsOf(fetch: fn (ObjectEntity $object): array => $this->bookmarkLinkService->getLinkedBookmarks($object->getUuid()))
+			action: $this->resultsOf(fetch: fn (ObjectEntity $object): array => $this->services->bookmarkLinkService->getLinkedBookmarks($object->getUuid()))
 		);
 	}//end indexFor()
 
@@ -130,6 +132,9 @@ class BookmarkLinksController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject answers 404 unless the caller can read the object (ObjectService, read
+	 *   RBAC + multitenancy); BookmarkLinkService::ownedBookmark refuses a bookmark whose user id is not the caller's.
 	 */
 	public function link(string $register, string $schema, string $id): JSONResponse {
 		return $this->linkFor(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
@@ -143,27 +148,32 @@ class BookmarkLinksController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function linkFor(ObjectRef $ref): JSONResponse {
-		if ($this->bookmarkLinkService->isBookmarksAvailable() === false) {
+		if ($this->services->bookmarkLinkService->isBookmarksAvailable() === false) {
 			return $this->appNotInstalled(appName: 'Nextcloud Bookmarks');
 		}
 
 		return $this->onLinkedObject(
 			route: $this->routeOf(ref: $ref),
-			action: function (ObjectEntity $object): JSONResponse {
-				$bookmarkId = (int)$this->request->getParam('bookmarkId', 0);
-				if ($bookmarkId === 0) {
-					return new JSONResponse(['error' => 'bookmarkId is required'], 400);
-				}
-
-				$link = $this->bookmarkLinkService->linkBookmark(
-					$this->linkTargetOf(object: $object),
-					$bookmarkId
-				);
-
-				return new JSONResponse($link->jsonSerialize(), 201);
-			}
+			action: fn (ObjectEntity $object): JSONResponse => $this->linkBookmarkTo(object: $object)
 		);
 	}//end linkFor()
+
+	/**
+	 * Link the bookmark the request names to an object: 201 with the link, or 400 without a bookmarkId.
+	 *
+	 * @param ObjectEntity $object The object, already read under the caller's access.
+	 *
+	 * @return JSONResponse
+	 */
+	private function linkBookmarkTo(ObjectEntity $object): JSONResponse {
+		$bookmarkId = (int)$this->request->getParam('bookmarkId', 0);
+		if ($bookmarkId === 0) {
+			return new JSONResponse(['error' => 'bookmarkId is required'], 400);
+		}
+
+		$link = $this->services->bookmarkLinkService->linkBookmark($this->linkTargetOf(object: $object), $bookmarkId);
+		return new JSONResponse($link->jsonSerialize(), 201);
+	}//end linkBookmarkTo()
 
 	/**
 	 * Create a new bookmark and link it.
@@ -178,9 +188,12 @@ class BookmarkLinksController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Existing suppression, kept.
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject answers 404 unless the caller can read the object (ObjectService, read
+	 *   RBAC + multitenancy); the new bookmark is created as the session user.
 	 */
 	public function createNew(string $register, string $schema, string $id): JSONResponse {
 		return $this->createNewFor(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
@@ -194,7 +207,7 @@ class BookmarkLinksController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function createNewFor(ObjectRef $ref): JSONResponse {
-		if ($this->bookmarkLinkService->isBookmarksAvailable() === false) {
+		if ($this->services->bookmarkLinkService->isBookmarksAvailable() === false) {
 			return $this->appNotInstalled(appName: 'Nextcloud Bookmarks');
 		}
 
@@ -216,7 +229,30 @@ class BookmarkLinksController extends Controller {
 		$url = (string)$this->request->getParam('url', '');
 		$description = (string)$this->request->getParam('description', '');
 		$tags = $this->textTags(rawTags: $this->request->getParam('tags', []));
+		$missing = self::missingBookmarkField(title: $title, url: $url);
+		if ($missing !== null) {
+			return $missing;
+		}
 
+		$link = $this->services->bookmarkLinkService->createAndLinkBookmark(
+			$this->linkTargetOf(object: $object),
+			(new BookmarkDraft(title: $title, url: $url))->withDetails(description: $description, tags: $tags)
+		);
+
+		return LinkedSourceResponses::created(link: $link);
+	}//end createBookmarkFor()
+
+	/**
+	 * The 400 naming the first required bookmark field that is blank, title before url, or null.
+	 *
+	 * @param string $title The bookmark title.
+	 * @param string $url   The bookmark url.
+	 *
+	 * @return JSONResponse|null
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) LinkedSourceResponses is a stateless helper over its arguments.
+	 */
+	private static function missingBookmarkField(string $title, string $url): ?JSONResponse {
 		if (trim($title) === '') {
 			return LinkedSourceResponses::required(param: 'title');
 		}
@@ -225,13 +261,8 @@ class BookmarkLinksController extends Controller {
 			return LinkedSourceResponses::required(param: 'url');
 		}
 
-		$link = $this->bookmarkLinkService->createAndLinkBookmark(
-			$this->linkTargetOf(object: $object),
-			(new BookmarkDraft(title: $title, url: $url))->withDetails(description: $description, tags: $tags)
-		);
-
-		return LinkedSourceResponses::created(link: $link);
-	}//end createBookmarkFor()
+		return null;
+	}//end missingBookmarkField()
 
 	/**
 	 * The text entries of the requested tags; anything that is not a list is no tags.
@@ -266,6 +297,9 @@ class BookmarkLinksController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject answers 404 unless the caller can read the object (ObjectService, read
+	 *   RBAC + multitenancy); the delete is scoped to that object's uuid (ObjectKeyLinkTrait::deleteObjectLinks).
 	 */
 	public function destroy(string $register, string $schema, string $id, string $bookmarkId): JSONResponse {
 		return $this->destroyFor(ref: new ObjectRef(register: $register, schema: $schema, id: $id), bookmarkId: $bookmarkId);
@@ -280,14 +314,14 @@ class BookmarkLinksController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function destroyFor(ObjectRef $ref, string $bookmarkId): JSONResponse {
-		if ($this->bookmarkLinkService->isBookmarksAvailable() === false) {
+		if ($this->services->bookmarkLinkService->isBookmarksAvailable() === false) {
 			return $this->appNotInstalled(appName: 'Nextcloud Bookmarks');
 		}
 
 		return $this->onLinkedObject(
 			route: $this->routeOf(ref: $ref),
 			action: function (ObjectEntity $object) use ($bookmarkId): JSONResponse {
-				$this->bookmarkLinkService->unlinkBookmark($object->getUuid(), (int)$bookmarkId);
+				$this->services->bookmarkLinkService->unlinkBookmark($object->getUuid(), (int)$bookmarkId);
 
 				return new JSONResponse(['success' => true]);
 			}
@@ -309,7 +343,7 @@ class BookmarkLinksController extends Controller {
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
 	 */
 	public function available(): JSONResponse {
-		if ($this->bookmarkLinkService->isBookmarksAvailable() === false) {
+		if ($this->services->bookmarkLinkService->isBookmarksAvailable() === false) {
 			return $this->appNotInstalled(appName: 'Nextcloud Bookmarks');
 		}
 
@@ -318,7 +352,7 @@ class BookmarkLinksController extends Controller {
 			$search = (string)$search;
 		}
 
-		$bookmarks = $this->bookmarkLinkService->getAvailableBookmarks($search, $this->requestedTags());
+		$bookmarks = $this->services->bookmarkLinkService->getAvailableBookmarks($search, $this->requestedTags());
 
 		return LinkedSourceResponses::listed(items: $bookmarks);
 	}//end available()
@@ -331,14 +365,7 @@ class BookmarkLinksController extends Controller {
 	private function requestedTags(): ?array {
 		$rawTags = $this->request->getParam('tags');
 		if (is_string($rawTags) === true && $rawTags !== '') {
-			return array_values(
-				array_filter(
-					array_map('trim', explode(',', $rawTags)),
-					static function (string $tag): bool {
-						return $tag !== '';
-					}
-				)
-			);
+			return self::commaTags(rawTags: $rawTags);
 		}
 
 		if (is_array($rawTags) === true) {
@@ -347,6 +374,17 @@ class BookmarkLinksController extends Controller {
 
 		return null;
 	}//end requestedTags()
+
+	/**
+	 * The tags of a comma-separated list, trimmed, without empty ones.
+	 *
+	 * @param string $rawTags The list, for example `work, read later`.
+	 *
+	 * @return list<string>
+	 */
+	private static function commaTags(string $rawTags): array {
+		return array_values(array_filter(array_map('trim', explode(',', $rawTags)), static fn (string $tag): bool => $tag !== ''));
+	}//end commaTags()
 
 	/**
 	 * Map a service-layer Exception to a JSONResponse.

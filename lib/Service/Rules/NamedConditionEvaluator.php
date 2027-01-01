@@ -28,7 +28,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ namespace OCA\OpenRegister\Service\Rules;
 /**
  * Evaluates a condition, resolving `$condition` references as it goes.
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 class NamedConditionEvaluator {
 
@@ -46,11 +46,13 @@ class NamedConditionEvaluator {
 	 * Constructor.
 	 *
 	 * @param ConditionDialect      $dialect The evaluator both dialects go through.
-	 * @param NamedConditionLibrary $library The vocabulary and its walk.
+	 * @param NamedConditionLibraryInterface $library The vocabulary and its walk.
+	 * @param RelativeTimeEvaluation|null $time The `$age` evaluation; without it a `$age` node refuses.
 	 */
 	public function __construct(
 		private readonly ConditionDialect $dialect,
-		private readonly NamedConditionLibrary $library,
+		private readonly NamedConditionLibraryInterface $library,
+		private readonly ?RelativeTimeEvaluation $time = null,
 	) {
 	}//end __construct()
 
@@ -64,11 +66,32 @@ class NamedConditionEvaluator {
 	 *
 	 * @throws ConditionRefusedException When a reference cannot be resolved.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function holds(mixed $node, ConditionEvaluation $evaluation): bool {
 		return $this->evaluate(node: $node, evaluation: $evaluation);
 	}//end holds()
+
+	/**
+	 * Whether a condition holds, counting an unresolvable named reference as holding.
+	 *
+	 * For a restriction (a hidden, frozen or required field) an unresolvable
+	 * condition keeps the restriction on rather than quietly lifting it.
+	 *
+	 * @param mixed               $node       The condition node.
+	 * @param ConditionEvaluation $evaluation The document, the named conditions in scope and the composition depth so far.
+	 *
+	 * @return bool True when it holds, or when a named condition in it cannot be resolved.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	public function holdsOrUnresolved(mixed $node, ConditionEvaluation $evaluation): bool {
+		try {
+			return $this->evaluate(node: $node, evaluation: $evaluation);
+		} catch (ConditionRefusedException) {
+			return true;
+		}
+	}//end holdsOrUnresolved()
 
 	/**
 	 * Whether a condition holds within one evaluation.
@@ -81,22 +104,97 @@ class NamedConditionEvaluator {
 	 * @throws ConditionRefusedException When a reference cannot be resolved.
 	 */
 	private function evaluate(mixed $node, ConditionEvaluation $evaluation): bool {
-		if (is_array($node) === false || $node === []) {
+		if ($this->isLeaf(node: $node) === true) {
 			return $this->dialect->holds(node: $node, document: $evaluation->document);
 		}
 
-		if (array_key_exists(NamedConditionLibrary::REF, $node) === true) {
-			return $this->holdsReference(name: (string)$node[NamedConditionLibrary::REF], evaluation: $evaluation);
+		if (array_key_exists(NamedConditionLibraryInterface::REF, $node) === true) {
+			return $this->holdsReference(name: (string)$node[NamedConditionLibraryInterface::REF], evaluation: $evaluation);
+		}
+
+		if (array_key_exists(RelativeTimeCondition::KEY, $node) === true) {
+			return $this->holdsRelativeTime(node: $node, evaluation: $evaluation);
 		}
 
 		// A node with no reference inside goes to the dialect whole: composition costs nothing
 		// on the common case, and the two evaluators cannot disagree about ordinary nodes.
-		if ($this->library->referencesIn(node: $node) === []) {
+		if ($this->composesNothing(node: $node) === true) {
 			return $this->dialect->holds(node: $node, document: $evaluation->document);
 		}
 
 		return $this->holdsBranch(node: $node, evaluation: $evaluation);
 	}//end evaluate()
+
+	/**
+	 * Whether a node is not a non-empty array, so the dialect reads it whole.
+	 *
+	 * @param mixed $node The condition node.
+	 *
+	 * @return bool
+	 */
+	private function isLeaf(mixed $node): bool {
+		return is_array($node) === false || $node === [];
+	}//end isLeaf()
+
+	/**
+	 * Whether an array node has no reference and no relative time inside, so the dialect can take it whole.
+	 *
+	 * @param array<mixed> $node The condition node.
+	 *
+	 * @return bool
+	 */
+	private function composesNothing(array $node): bool {
+		return $this->library->referencesIn(node: $node) === [] && self::containsRelativeTime(node: $node) === false;
+	}//end composesNothing()
+
+	/**
+	 * Whether a `$age` node holds now (task 1.2b, design question 2).
+	 *
+	 * Evaluated here rather than in the dialect, so it works in administered
+	 * validations and inside named conditions alike. Without the time
+	 * evaluation it REFUSES: a dialect handed `$age` reads an unknown operator,
+	 * and a false there fails open one negation later.
+	 *
+	 * @param array<string, mixed> $node       The `$age` node.
+	 * @param ConditionEvaluation  $evaluation The document and the object's organisation.
+	 *
+	 * @return bool True when it holds.
+	 *
+	 * @throws ConditionRefusedException When it cannot be evaluated.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	private function holdsRelativeTime(array $node, ConditionEvaluation $evaluation): bool {
+		if ($this->time === null) {
+			throw new ConditionRefusedException(
+				conditionName: RelativeTimeCondition::KEY,
+				why: 'relative time is not available where this condition is evaluated'
+			);
+		}
+
+		return $this->time->holds(node: $node, evaluation: $evaluation);
+	}//end holdsRelativeTime()
+
+	/**
+	 * Whether a node holds a `$age` condition anywhere inside it.
+	 *
+	 * @param mixed $node The node.
+	 *
+	 * @return bool True when it does.
+	 */
+	private static function containsRelativeTime(mixed $node): bool {
+		if (is_array($node) === false) {
+			return false;
+		}
+
+		foreach ($node as $key => $value) {
+			if ((string)$key === RelativeTimeCondition::KEY || self::containsRelativeTime(node: $value) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end containsRelativeTime()
 
 	/**
 	 * Resolve one reference and evaluate what it names, one level deeper.
@@ -126,8 +224,8 @@ class NamedConditionEvaluator {
 	 * @return string|null The reason.
 	 */
 	private function whyUnresolvable(string $name, ConditionEvaluation $evaluation): ?string {
-		if ($evaluation->depth >= NamedConditionLibrary::MAX_DEPTH) {
-			return sprintf('composition is deeper than the administered depth of %d', NamedConditionLibrary::MAX_DEPTH);
+		if ($evaluation->depth >= NamedConditionLibraryInterface::MAX_DEPTH) {
+			return sprintf('composition is deeper than the administered depth of %d', NamedConditionLibraryInterface::MAX_DEPTH);
 		}
 
 		if (array_key_exists($name, $evaluation->library) === false) {
@@ -177,9 +275,16 @@ class NamedConditionEvaluator {
 			return $this->holdsJunction(node: $node, evaluation: $evaluation);
 		}
 
+		$names = $this->library->referencesIn(node: $node);
+		$what  = 'a named condition';
+		if ($names === []) {
+			$names = [RelativeTimeCondition::KEY];
+			$what  = 'a relative-time condition';
+		}
+
 		throw new ConditionRefusedException(
-			conditionName: implode(', ', $this->library->referencesIn(node: $node)),
-			why: sprintf('a named condition sits inside "%s", which this evaluator cannot compose', $op)
+			conditionName: implode(', ', $names),
+			why: sprintf('%s sits inside "%s", which this evaluator cannot compose', $what, $op)
 		);
 	}//end holdsBranch()
 

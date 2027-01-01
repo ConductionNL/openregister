@@ -23,7 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
@@ -43,13 +43,13 @@ class WidenMagicNumberColumns implements IRepairStep {
 	/**
 	 * Constructor.
 	 *
-	 * @param MagicMapperInterface     $magicMapper Magic-table discovery and widening.
-	 * @param LoggerInterface $logger      Logger.
+	 * @param ObjectTablesInterface $magicMapper Magic-table discovery and widening.
+	 * @param LoggerInterface       $logger      Logger.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly MagicMapperInterface $magicMapper,
+		private readonly ObjectTablesInterface $magicMapper,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -61,6 +61,7 @@ class WidenMagicNumberColumns implements IRepairStep {
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-a-number-column-holds-every-value-its-property-accepts-req-mtc-001
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Widen the number columns of existing object tables so they keep their decimals';
 	}//end getName()
@@ -74,6 +75,7 @@ class WidenMagicNumberColumns implements IRepairStep {
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-a-number-column-holds-every-value-its-property-accepts-req-mtc-001
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$sweep  = new MagicTableSweepRun(step: 'WidenMagicNumberColumns', output: $output);
 		$tables = $sweep->listTables(magicMapper: $this->magicMapper, logger: $this->logger);

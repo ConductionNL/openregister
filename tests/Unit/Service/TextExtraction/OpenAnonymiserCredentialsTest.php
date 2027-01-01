@@ -39,31 +39,35 @@ use OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores;
 use OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction\GuzzleClientServiceTrait;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler
- * @uses \OCA\OpenRegister\Exception\AnalyzeRequestRejectedException
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeCall
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeDialect
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeRequest
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeResponse
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\OpenAnonymiserTransport
- * @uses \OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeCall
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeDialect
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeRequest
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeResponse
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\OpenAnonymiserTransport
- * @uses \OCA\OpenRegister\Service\Anonymisation\TextDisclosureSource
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\AnalyzeRequestRejectedException::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeCall::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeDialect::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeResponse::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\OpenAnonymiserTransport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\TextDisclosureSource::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionPeople::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeEntityMapping::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeServiceClient::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\DetectedEntityStore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\DetectionMarker::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\OpenAnonymiserClient::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PersonDetectionLookups::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PresidioDetector::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\RelationSource::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\RelationWriter::class)]
 class OpenAnonymiserCredentialsTest extends TestCase {
 	use GuzzleClientServiceTrait;
 
@@ -210,7 +214,7 @@ class OpenAnonymiserCredentialsTest extends TestCase {
 				entityRelationMapper: $this->createMock(EntityRelationMapper::class),
 				db: $this->createMock(IDBConnection::class)
 			),
-			backends: new EntityRecognitionBackends(settingsService: $settings, anonymisationBackendService: $backend, clientService: $this->guzzleClientService(), disclosureRecorder: $this->createMock(TextDisclosureRecorder::class)),
+			backends: new EntityRecognitionBackends(settingsService: $settings, anonymiser: $backend, clientService: $this->guzzleClientService(), disclosureRecorder: $this->createMock(TextDisclosureRecorder::class)),
 			logger: $logger
 		);
 

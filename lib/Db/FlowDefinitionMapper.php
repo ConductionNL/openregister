@@ -56,6 +56,7 @@ class FlowDefinitionMapper extends QBMapper implements FlowDefinitionMapperInter
 	 *
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
+	#[\Override]
 	public function findByHash(string $hash): ?FlowDefinition {
 		if (trim($hash) === '') {
 			return null;
@@ -105,6 +106,7 @@ class FlowDefinitionMapper extends QBMapper implements FlowDefinitionMapperInter
 	 *
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
+	#[\Override]
 	public function store(FlowDefinition $definition): ?FlowDefinition {
 		$hash = $definition->getHash();
 		$existing = $this->findByHash(hash: $hash);

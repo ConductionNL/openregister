@@ -22,7 +22,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/example-set-draft-objects/specs/example-sets/spec.md#requirement-an-object-may-be-a-draft-of-a-portal-subject
+ * @spec openspec/specs/example-sets/spec.md#requirement-an-object-may-be-a-draft-of-a-portal-subject
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Throwable;
  *
  * @SuppressWarnings(PHPMD.StaticAccess) -- DraftOwner::scoped() is the one rule for a scoped draft owner.
  *
- * @spec openspec/changes/example-set-draft-objects/specs/example-sets/spec.md#requirement-an-object-may-be-a-draft-of-a-portal-subject
+ * @spec openspec/specs/example-sets/spec.md#requirement-an-object-may-be-a-draft-of-a-portal-subject
  */
 final class ExampleSetDraft {
 	/**
@@ -49,7 +49,7 @@ final class ExampleSetDraft {
 	 *
 	 * @return array{data: array<string, mixed>, owner: DraftOwner|null, refusal: string}
 	 *
-	 * @spec openspec/changes/example-set-draft-objects/specs/example-sets/spec.md#requirement-an-object-may-be-a-draft-of-a-portal-subject
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-object-may-be-a-draft-of-a-portal-subject
 	 */
 	public function split(array $data): array {
 		if (array_key_exists('@self', $data) === false) {
@@ -58,26 +58,50 @@ final class ExampleSetDraft {
 
 		$self = $data['@self'];
 		unset($data['@self']);
+		$owner = self::declaredOwner(self: $self);
+		if (is_string($owner) === true) {
+			return ['data' => $data, 'owner' => null, 'refusal' => $owner];
+		}
+
+		return ['data' => $data, 'owner' => $owner, 'refusal' => ''];
+	}//end split()
+
+	/**
+	 * The draft owner an `@self` declares, or why the declaration cannot be written.
+	 *
+	 * @param mixed $self The object's `@self`.
+	 *
+	 * @return DraftOwner|string The owner, or the refusal.
+	 */
+	private static function declaredOwner(mixed $self): DraftOwner|string {
 		if (is_array($self) === false || array_diff(array_keys($self), ['status', 'owner']) !== []) {
-			return ['data' => $data, 'owner' => null, 'refusal' => '@self may declare status and owner only'];
+			return '@self may declare status and owner only';
 		}
 
 		if (($self['status'] ?? null) !== ObjectEntity::STATUS_DRAFT) {
-			return ['data' => $data, 'owner' => null, 'refusal' => '@self status may only be "'.ObjectEntity::STATUS_DRAFT.'"'];
+			return '@self status may only be "'.ObjectEntity::STATUS_DRAFT.'"';
 		}
 
-		$owner = (string) ($self['owner'] ?? '');
+		return self::parsedOwner(owner: (string) ($self['owner'] ?? ''));
+	}//end declaredOwner()
+
+	/**
+	 * The draft owner a `<scope>:<reference>` string names, or why it names none.
+	 *
+	 * @param string $owner The declared owner.
+	 *
+	 * @return DraftOwner|string The owner, or the refusal.
+	 */
+	private static function parsedOwner(string $owner): DraftOwner|string {
 		$colon = strpos($owner, ':');
 		if ($colon === false) {
-			return ['data' => $data, 'owner' => null, 'refusal' => 'a draft owner is "<scope>:<reference>", not "'.$owner.'"'];
+			return 'a draft owner is "<scope>:<reference>", not "'.$owner.'"';
 		}
 
 		try {
-			$scoped = DraftOwner::scoped(scope: substr($owner, 0, $colon), reference: substr($owner, ($colon + 1)));
+			return DraftOwner::scoped(scope: substr($owner, 0, $colon), reference: substr($owner, ($colon + 1)));
 		} catch (Throwable $e) {
-			return ['data' => $data, 'owner' => null, 'refusal' => 'draft owner "'.$owner.'": '.$e->getMessage()];
+			return 'draft owner "'.$owner.'": '.$e->getMessage();
 		}
-
-		return ['data' => $data, 'owner' => $scoped, 'refusal' => ''];
-	}//end split()
+	}//end parsedOwner()
 }//end class

@@ -12,7 +12,6 @@ retrofit_extensions:
 
 ## Purpose
 
-@e2e exclude Nextcloud Mail IMailProvider backend — covered by PHPUnit
 
 Provide a sidebar panel inside the Nextcloud Mail app that displays OpenRegister objects related to the currently viewed email. This enables case handlers to see at a glance which cases, applications, or records are associated with an email -- and to create new associations -- without leaving the Mail app. The integration builds on the `openregister_email_links` table and `EmailService` established by the nextcloud-entity-relations spec.
 
@@ -32,6 +31,7 @@ The system SHALL provide a REST endpoint that accepts a Nextcloud Mail account I
 The existing `EmailsController` provides forward lookups (object -> emails). The sidebar needs the reverse: email -> objects. This endpoint is the primary data source for the sidebar's "Linked Objects" section.
 
 #### Scenario: Find objects linked to a specific email
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** email with account ID 1 and message ID 42 is linked to objects `abc-123` and `def-456` in the `openregister_email_links` table
 - **WHEN** a GET request is sent to `/api/emails/by-message/1/42`
 - **THEN** the response MUST return HTTP 200 with JSON:
@@ -67,14 +67,40 @@ The existing `EmailsController` provides forward lookups (object -> emails). The
 - **AND** each result MUST include `registerTitle` and `schemaTitle` resolved from the Register and Schema entities
 
 #### Scenario: No objects linked to this email
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** email with account ID 1 and message ID 99 has no entries in `openregister_email_links`
 - **WHEN** a GET request is sent to `/api/emails/by-message/1/99`
 - **THEN** the response MUST return HTTP 200 with `{"results": [], "total": 0}`
 
 #### Scenario: Invalid account ID or message ID
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a GET request with non-numeric account or message ID
 - **WHEN** the request is processed
 - **THEN** the response MUST return HTTP 400 with `{"error": "Invalid account ID or message ID"}`
+
+#### Scenario: A non-admin reads the links of mail in their own Mail account
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+- **GIVEN** a user who is not an administrator owns Mail account 1, and message `1/42` is linked (`_mail`) to object `abc-123`, which they may read, and to object `def-456`, which they may not read
+- **WHEN** they send a GET request to `/api/linked/mail/1/42`
+- **THEN** the account's owner MUST be checked against the session user BEFORE anything is looked up
+- **AND** every object MUST be resolved under the caller's RBAC and multitenancy before it is returned, so the response lists `abc-123` and leaves out `def-456`
+- **AND** register, schema and organisation rows MUST be left out for a non-admin
+
+#### Scenario: A non-admin asks for mail in somebody else's Mail account
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+- **GIVEN** Mail account 2 belongs to another user
+- **WHEN** a non-admin sends a GET request to `/api/linked/mail/2/42`, or names no account (`/api/linked/mail/x`)
+- **THEN** the response MUST be HTTP 403 and nothing MUST be looked up
+
+#### Scenario: A non-admin asks for a type other than mail
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+- **WHEN** a non-admin sends a GET request to `/api/linked/deck/7`
+- **THEN** the response MUST be HTTP 403 (admin only, unchanged)
+
+#### Scenario: An administrator's reverse lookup is unchanged
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+- **WHEN** an administrator sends a GET request to `/api/linked/{type}/{entityId}`
+- **THEN** the full reverse lookup MUST be returned as before
 
 ---
 
@@ -87,6 +113,7 @@ The system SHALL provide a REST endpoint that accepts a sender email address and
 Case handlers need context beyond the current email. Knowing that the sender has 3 other open cases helps prioritize and cross-reference. This query leverages the `sender` column in `openregister_email_links`.
 
 #### Scenario: Discover objects by sender email
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** sender `burger@test.local` has emails linked to objects `abc-123` (2 emails), `ghi-789` (1 email)
 - **WHEN** a GET request is sent to `/api/emails/by-sender?sender=burger@test.local`
 - **THEN** the response MUST return HTTP 200 with:
@@ -118,11 +145,13 @@ Case handlers need context beyond the current email. Knowing that the sender has
 - **AND** results MUST be ordered by `linkedEmailCount` descending (most-linked first)
 
 #### Scenario: No objects found for sender
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** sender `unknown@example.com` has no linked emails in any object
 - **WHEN** a GET request is sent to `/api/emails/by-sender?sender=unknown@example.com`
 - **THEN** the response MUST return HTTP 200 with `{"results": [], "total": 0}`
 
 #### Scenario: Missing sender parameter
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a GET request to `/api/emails/by-sender` without the `sender` query parameter
 - **WHEN** the request is processed
 - **THEN** the response MUST return HTTP 400 with `{"error": "The sender parameter is required"}`
@@ -144,6 +173,7 @@ The system SHALL provide a POST endpoint that creates an email-object link with 
 The existing `POST /api/objects/{register}/{schema}/{id}/emails` endpoint requires knowing the register, schema, and object ID upfront and navigates from the object side. The sidebar needs to link from the email side -- the user sees the email and picks an object to link. The quick-link endpoint inverts the flow.
 
 #### Scenario: Quick-link an email to an object from the sidebar
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an authenticated user viewing email (accountId: 1, messageId: 42, subject: "Aanvraag vergunning", sender: "burger@test.local", date: "2026-03-20T10:00:00Z")
 - **WHEN** a POST request is sent to `/api/emails/quick-link` with body:
   ```json
@@ -163,11 +193,13 @@ The existing `POST /api/objects/{register}/{schema}/{id}/emails` endpoint requir
 - **AND** the response MUST return HTTP 201 with the created link including resolved `objectTitle`, `registerTitle`, `schemaTitle`
 
 #### Scenario: Quick-link with non-existent object
+@e2e exclude the 404 answer of the quick-link API for an unknown uuid; the sidebar only offers existing objects, so no page path sends one
 - **GIVEN** a POST with `objectUuid: "nonexistent-uuid"`
 - **WHEN** the system validates the object
 - **THEN** the response MUST return HTTP 404 with `{"error": "Object not found"}`
 
 #### Scenario: Quick-link duplicate prevention
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** email (accountId: 1, messageId: 42) is already linked to object `abc-123`
 - **WHEN** a POST request tries to create the same link
 - **THEN** the response MUST return HTTP 409 with `{"error": "Email already linked to this object"}`
@@ -194,12 +226,14 @@ Nextcloud's `OCP\Util::addScript()` is the standard mechanism for cross-app scri
 - **WHEN** the user navigates to any page
 - **THEN** no mail sidebar script MUST be registered or loaded
 - **AND** no errors MUST appear in the server log related to the mail sidebar
+- @e2e exclude the CI stack always has the Mail app, so a browser cannot open an instance without it; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Listener\MailAppScriptListenerTest::testIgnoresWhenMailAppNotEnabled (with Mail not enabled for the user, no register is looked up, nothing is injected and no debug, warning or error line is logged)
 
 #### Scenario: Script is NOT injected for users without OpenRegister access
 - **GIVEN** a user who has no access to any OpenRegister registers
 - **WHEN** the user opens the Mail app
 - **THEN** the mail sidebar script MUST NOT be injected
 - **AND** no OpenRegister UI elements MUST appear in the Mail app
+- @e2e exclude a listener decision with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Listener\MailAppScriptListenerTest::testIgnoresWhenUserHasNoRegisters (a Mail user who can reach no register gets no injection and no injection log line) and ::testARegisterLookupThatFailsIsAWarningAndInjectsNothing
 
 ---
 
@@ -321,12 +355,14 @@ The Mail app is a single-page application with client-side routing. The sidebar 
 - **THEN** it MUST extract `accountId: 1` and `messageId: 42`
 - **AND** trigger a sidebar data refresh for that account/message combination
 - **AND** the refresh MUST be debounced (300ms) to avoid rapid-fire requests during quick navigation
+- @e2e exclude {a component contract below the screen; asserted by jest:src/mail-sidebar/composables/useMailObserver.spec.js 'reads #/accounts/1/folders/INBOX/messages/42 as account 1, message 42 and calls back once, 300 ms after the last change' (nothing at 299 ms, one call back at 300 ms) and src/mail-sidebar/MailSidebar.spec.js 'passes the observed ids to its sections' (the refresh reaches the sections)}
 
 #### Scenario: Detect email selection from custom folder
 - **GIVEN** the Mail app URL changes to `#/accounts/2/folders/Archief/messages/108`
 - **WHEN** the URL observer processes the change
 - **THEN** it MUST extract `accountId: 2` and `messageId: 108`
 - **AND** trigger a sidebar data refresh
+- @e2e exclude {a component contract below the screen; asserted by jest:src/mail-sidebar/composables/useMailObserver.spec.js 'reads #/accounts/2/folders/Archief/messages/108 as account 2, message 108 and calls back once, 300 ms after the last change'}
 
 #### Scenario: Handle URL without message selection (folder view)
 - **GIVEN** the Mail app URL changes to `#/accounts/1/folders/INBOX` (no message selected)
@@ -348,6 +384,38 @@ The Mail app is a single-page application with client-side routing. The sidebar 
 - **AND** if the background refresh returns different data, the UI MUST update seamlessly
 
 ---
+
+### Requirement: A connected item takes a note, a task or a Deck card from the mail
+
+Each item the open mail is connected to SHALL offer three actions under its status: Add note, Add task and Add card. Each SHALL open a dialog that writes through the object's own endpoints (`notes`, `tasks`, `deck/new`) and SHALL carry the mail it came from: its subject and the absolute address that opens it in Mail. A note SHALL take the text with the subject and address under it; a task SHALL take a title (the mail's subject by default), an optional due date, and the subject and address as its description; a card SHALL take a title, a Deck board and list the person can use (the board and list last used for that kind of item picked), an optional due date, and the mail as a link in its description. A successful write SHALL say "Added to {title}"; a failed one SHALL say "Could not add to {title}" and keep the dialog open.
+
+#### Scenario: a task with a due date from a mail
+- **GIVEN** a mail from Koepel Digitale Gemeenten connected to the policy note case MVZ-2026-4021
+- **WHEN** the person picks Add task, enters "Hanna Veldkamp antwoorden over de startbijdrage" and 4 December, and confirms
+- **THEN** the case has a task with that title and due date whose description names the mail and the address that opens it
+- @e2e exclude {a request contract the Mail page has no CI stack for; asserted by jest:src/mail-sidebar/connectedItemActions.spec.js 'writes a task with its due date and the mail as description' (POST to the object's tasks route with summary, due and the subject plus open-in-Mail address as description) and 'names the mail by subject and address', with phpunit:Controller\TasksControllerTest::testCreateSuccess (the tasks route creates the task, 201)}
+
+#### Scenario: a Deck card from a mail
+- **GIVEN** the same mail and a Deck board "Wet digitale toegang overheid" with a list Binnengekomen
+- **WHEN** the person picks Add card and confirms with that board and list
+- **THEN** the card is on Binnengekomen, linked to the case, with the mail as a link in its description
+- @e2e exclude {a request contract the Mail page has no CI stack for; asserted by jest:src/mail-sidebar/connectedItemActions.spec.js 'creates a card on the chosen board and list, linking the mail' (POST to deck/new with boardId, stackId, title and the mail as a Markdown link in the description), with phpunit:Controller\DeckControllerCharacterisationTest::testCreatePassesTheObjectItsRegisterAndTheBody (the card is created for the routed object)}
+
+### Requirement: The Mail panel reads only the schemas linked to mail
+
+The panel SHALL learn which schemas it offers by asking the schema list for `linkedType=mail` (`GET /api/v1/schemas?linkedType=mail`), which the server SHALL answer with only the schemas whose `configuration.linkedTypes` holds `mail`, the page parameters applying to those. It SHALL then ask the register list for just the registers holding those schemas (`GET /api/v1/registers?schema[]=<id>`), which the server SHALL answer with only the registers whose schema list holds one of the given ids. With no mail-linked schema the panel SHALL read no register. A Mail page SHALL therefore not download every schema and register of the instance.
+
+#### Scenario: an instance with many schemas, two linked to mail
+- **GIVEN** 297 schemas, of which Leads (register Sales) and Notes (register Office) list `mail` among their linked types
+- **WHEN** a person opens a mail and the panel loads
+- **THEN** the schema read answers Leads and Notes only, and the register read asks for those two schemas and answers Sales and Office only
+- @e2e exclude {an HTTP and component contract the Mail page has no CI stack for; asserted by phpunit:Controller\SchemasControllerLinkedTypeListTest::testOnlyTheSchemasLinkedToTheTypeAreAnswered (linkedType=mail answers only the schemas whose linkedTypes hold mail) and Controller\RegistersControllerIndexGoldenTest::testIndexMatchesTheRecording case 'only the registers holding a schema' (schema[] answers only the registers holding it), and by jest:src/mail-sidebar/components/ActionsTab.spec.js 'asks the schema list for the mail-linked schemas only' (linkedType mail on the one schema read), 'offers only schemas that link to mail, in one row, and reads no object before a search' (Leads and Notes) and 'reads only the registers that hold the mail-linked schemas' (one register read with schema [5, 6])}
+
+#### Scenario: no schema linked to mail
+- **GIVEN** no schema lists `mail` among its linked types
+- **WHEN** the panel loads
+- **THEN** it reads the (empty) mail-linked schema list and no register, and says there is nothing set up to connect the mail to
+- @e2e exclude {a component contract the Mail page has no CI stack for; asserted by jest:src/mail-sidebar/components/ActionsTab.spec.js 'reads the empty mail-linked list, no register, and says there is nothing to connect to' (one schema read, zero register reads, the nothing-set-up text) and 'reads no register when no schema is linked to mail', with phpunit:Controller\SchemasControllerLinkedTypeListTest::testATypeNoSchemaListsAnswersNothing (the server answers an empty list)}
 
 ### Requirement: Webpack entry point for mail sidebar bundle
 
@@ -473,6 +541,10 @@ The sidebar MUST handle API errors, network failures, and unexpected states grac
 
 ### REQ-001: Three-tab sidebar layout (Objects / Link / Entities)
 
+> **SUPERSEDED by REQ-001a (One panel drawn as the mail boards), below.** The
+> tabs, the `NcAppSidebar` shell and the auto-selected tab are gone; the
+> scenarios below record what was built before.
+
 The sidebar panel SHALL render its content inside an `NcAppSidebar` with three `NcAppSidebarTab` children, in this order: (1) **Objects** — the linked-objects list previously specified, (2) **Link** — the search-and-link affordance (replaces the inline "Link to Object" button), (3) **Entities** — the entity-extraction view (see REQ-004). The active tab SHALL be controlled via `active.sync` and the Objects tab SHALL be the default on first render.
 
 #### Rationale
@@ -496,6 +568,7 @@ The original spec described "Linked Objects" + "Related Cases" sections flowing 
 - **WHEN** the `ActionsTab` emits its `linked` event
 - **THEN** `MailSidebar.vue`'s `onLinked()` handler MUST call `this.$refs.objectsTab.loadObjects()`
 - **AND** the Objects tab MUST refresh its linked-object list without a full reload
+- @e2e exclude {a component contract below the screen; asserted by jest:src/mail-sidebar/MailSidebar.spec.js 'reloads the connections after a link' (ActionsTab's linked event calls the ObjectsTab's loadObjects once)}
 
 #### Scenario: Collapsed state hides all tabs
 - **GIVEN** the user has previously collapsed the sidebar (`COLLAPSED_STORAGE_KEY = 'openregister-mail-sidebar-collapsed' = 'true'` in `localStorage`)
@@ -503,9 +576,81 @@ The original spec described "Linked Objects" + "Related Cases" sections flowing 
 - **THEN** `NcAppSidebar` MUST NOT render
 - **AND** a narrow toggle button MUST render in its place
 - **AND** clicking the toggle MUST flip `collapsed` to `false` and persist the new value to `localStorage`
+- @e2e exclude {a component contract below the screen; asserted by jest:src/mail-sidebar/MailSidebar.spec.js 'starts closed when it was left closed' (with the key 'true' in localStorage no panel renders and the Connections toggle shows unpressed) and 'closes from its head and opens again from the pressed Connections button, and remembers it' (the toggle opens the panel and writes 'false')}
 
 #### Notes
 - **Spec consolidation**: this REQ supersedes the "Linked Objects + Related Cases" two-section layout described in the existing "Sidebar panel UI with linked objects display" requirement. The Related-Cases content was not implemented as its own tab — sender-based suggestions remain inside the Objects tab via `useEmailLinks.suggestedObjects`. Future work: rename / split the existing REQ to reflect the tab refactor; flagged as a follow-up.
+
+---
+
+### REQ-001a: One panel drawn as the mail boards
+
+The panel SHALL follow the mail boards WpPanel, MlThreadPanel and MlLinkWorkPackage on identity.conduction.nl/screens: one column, no tabs. From top to bottom: a 48px head with a small uppercase caption ("Connections") and a close button over a hairline; the subject of the open mail; a "Connected to" group with one card per connected item (its kind, its name as a link, a remove button), each card a drop target for Mail attachments; per kind of item a label, a search field ("Number or words") with its matches as rows under it, and a "+ New {name} from this mail" row; and a "Found in this mail" row that folds out the found names, addresses and numbers (REQ-004). The panel docks at the right edge under the header, 400px wide, and Mail's content ends where it starts. There is no panel, and no reopen tab, while no email is open.
+
+#### Scenario: Panel for an open mail with one connection
+- **GIVEN** an open mail connected to one case
+- **WHEN** the panel renders
+- **THEN** it MUST show the caption head, the mail's subject, a "Connected to" card for the case, the search field and "+ New ... from this mail" row per kind, and the folded "Found in this mail" row
+- **AND** dropping an attachment on the case card MUST add it to the case
+
+#### Scenario: Panel for a mail without connections
+- **GIVEN** an open mail connected to nothing
+- **WHEN** the panel renders
+- **THEN** the "Connected to" group MUST NOT render, and the search fields MUST follow the subject directly
+
+#### Scenario: No mail open
+- **GIVEN** the inbox with no mail open
+- **WHEN** the page renders
+- **THEN** the panel root MUST carry `or-mail-sidebar-root--idle` and neither the panel nor its reopen tab MUST show
+
+#### Scenario: Subject unavailable
+- **GIVEN** Mail does not answer `GET /apps/mail/api/messages/{id}`
+- **WHEN** the panel renders
+- **THEN** the subject MUST be left out and the rest of the panel MUST render
+- @e2e exclude {a component contract below the screen; asserted by jest:src/mail-sidebar/MailSidebar.spec.js 'leaves the subject out when Mail does not answer' (no subject line; caption, Link section, connections and the Found row still render)}
+
+---
+
+### REQ-001b: An app's own create dialog for its schema
+
+An app that owns a schema MAY replace the panel's generic "New … from this mail" form with its own create dialog. It offers the dialog by pushing `{ register, schema, open }` (optionally with `title`, the schema's name in the reader's language, see REQ-001c) onto `window.OCA.OpenRegister.mailCreateDialogs` from a script it loads on Mail's page; `register` and `schema` are slugs or ids, and the order in which the app's script and the panel load does not matter. `open(context)` SHALL show the app's dialog and resolve with the created object, or with null when the person cancels. The context carries `initialData` (the schema's `mailObjectTemplate` filled from the open mail), the `register` and `schema` objects, and `mail` (`{ accountId, messageId }`). The panel then connects the mail to the created object exactly as after its own form. Without an offered dialog for the schema, the panel keeps its generic form.
+
+#### Scenario: An app offers its own dialog
+- **GIVEN** an app has pushed a create dialog for register `dossiq` and schema `case`
+- **WHEN** the person presses "+ New case from this mail"
+- **THEN** the app's `open` MUST be called with the filled template, and the generic dialog MUST NOT open
+- **AND** when `open` resolves with an object, the panel MUST connect the mail to it
+- @e2e exclude {a component contract the Mail page has no CI stack for; asserted by jest:src/mail-sidebar/components/ActionsTab.spec.js 'opens the dialog the schema's app offers with the filled template, and connects what it created' (open called once with the filled template, the generic dialog stays shut, the created object is connected)}
+
+#### Scenario: The app's dialog is cancelled or fails
+- **GIVEN** an offered dialog whose `open` resolves with null, or rejects
+- **WHEN** the person presses "+ New case from this mail"
+- **THEN** nothing MUST be connected, and a rejection MUST be reported as a failed create
+- @e2e exclude {a component contract the Mail page has no CI stack for; asserted by jest:src/mail-sidebar/components/ActionsTab.spec.js 'connects nothing when the app's dialog is cancelled, and reports one that fails' (null connects nothing; a rejection shows the failed-create error and connects nothing)}
+
+#### Scenario: No app offers a dialog
+- **GIVEN** no entry for the schema
+- **WHEN** the person presses "+ New … from this mail"
+- **THEN** the panel's generic create dialog MUST open as before
+- @e2e exclude {a component contract the Mail page has no CI stack for; asserted by jest:src/mail-sidebar/components/ActionsTab.spec.js 'prefills the dialog from the template and the email' (without an offered entry the generic CreateConnectedObjectDialog opens, filled)}
+
+---
+
+### REQ-001c: The Link tab names its sections in the reader's language, the offered schemas first
+
+Each section of the Link tab SHALL be titled with the schema's name in the reader's language, first match wins: the `title` an app gave its offered create dialog (REQ-001b; the app translates it), then the schema's `configuration.titles` map (`{ "<language>": "<name>" }`, as a property's `titles` modifier) in the page language and then that language's base (`nl` for `nl_NL`), then the stored `title`. The same name, in sentence case, is used inside the tab's sentences ("New zaak from this mail") unless the schema sets `mailObjectName`. The schemas an app offers a create dialog for SHALL come first, the others after them in their own order.
+
+#### Scenario: A Dutch reader sees the case section first, as "Zaak"
+- **GIVEN** a Dutch UI, mail-linked schemas `ActionItem`, `Lead`, `Case` in that order, and dossiq offers a create dialog for `case` with title `Zaak`
+- **WHEN** the person opens the Link tab
+- **THEN** the first section MUST be titled `Zaak`, followed by the other schemas in their order
+- **AND** its create button MUST read "+ New zaak from this mail" in the reader's language ("+ Nieuwe zaak vanuit deze e-mail"), not the stored title
+
+#### Scenario: A schema translates its own title
+- **GIVEN** a schema `Lead` with `configuration.titles` `{ "nl": "Verkoopkans" }` and no offered dialog
+- **WHEN** a reader with language `nl_NL` opens the Link tab
+- **THEN** its section MUST be titled `Verkoopkans`; a reader in a language the map lacks MUST see `Lead`
+- @e2e exclude {a component contract the Mail page has no CI stack for; asserted by jest:src/mail-sidebar/schemaTitles.spec.js 'reads configuration.titles in the reader language', 'falls back from a regional tag to its base language' (nl_NL reads nl) and 'keeps the stored title without a translation'}
 
 ---
 
@@ -518,29 +663,34 @@ The URL observer SHALL parse both legacy hash-based Mail-app URLs (`#/accounts/{
 The original "Email URL observation for automatic context switching" REQ covered only hash-based routing. Nextcloud Mail 5.x switched to Vue Router history mode with pushState — neither `hashchange` nor `popstate` fires on pushState navigation, so the observer also runs a 500ms polling interval. The path-based pattern is the only one used by current Mail releases.
 
 #### Scenario: Parse path-based URL with numeric mailbox
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the URL is `/apps/mail/box/2/thread/42`
 - **WHEN** `parseMailUrl()` runs
 - **THEN** it MUST return `{ accountId: 1, messageId: 42, sender: null }`
 - **AND** `isMessageView` MUST be `true`
 
 #### Scenario: Parse path-based URL with priority box
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the URL is `/apps/mail/box/priority/thread/6`
 - **WHEN** `parseMailUrl()` runs
 - **THEN** it MUST return `{ accountId: 1, messageId: 6, sender: null }`
 - **AND** `isMessageView` MUST be `true`
 
 #### Scenario: Parse path-based URL without thread (folder view)
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the URL is `/apps/mail/box/2`
 - **WHEN** `parseMailUrl()` runs
 - **THEN** it MUST return `{ accountId: 2, messageId: null, sender: null }`
 - **AND** `isMessageView` MUST be `false`
 
 #### Scenario: Parse legacy hash URL with message
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the URL hash is `#/accounts/1/folders/INBOX/messages/42`
 - **WHEN** `parseMailUrl()` runs
 - **THEN** it MUST return `{ accountId: 1, messageId: 42, sender: null }`
 
 #### Scenario: Parse unrecognised URL
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the URL is `/apps/files/`
 - **WHEN** `parseMailUrl()` runs
 - **THEN** it MUST return `{ accountId: null, messageId: null, sender: null }`
@@ -551,6 +701,7 @@ The original "Email URL observation for automatic context switching" REQ covered
 - **THEN** the observer MUST detect the URL change
 - **AND** debounce by 300ms before updating `accountId` / `messageId` refs
 - **AND** invoke the `onChange` callback exactly once for the new URL
+- @e2e exclude {a component contract below the screen; asserted by jest:src/mail-sidebar/composables/useMailObserver.spec.js 'sees a pushState change on the 500 ms poll and calls back once after the default 300 ms' (no event fired; the poll sees the change, the call back waits 300 ms and comes exactly once, accountId and messageId follow)}
 
 #### Notes
 - **Observed bug — `accountId` fallback heuristic**: for path-based URLs the boxId is a mailbox id (or `priority` / `starred`), not an account id. The observer falls back to `accountId: 1` unconditionally. Setups with multiple Mail accounts will mis-attribute thread linkage. Tracked here as observed behavior; the right fix is to resolve mailbox → account via the Mail app's initial-state payload. Out of scope for this retrofit.
@@ -570,8 +721,10 @@ Mail's `MessageAttachment.vue` (Mail 5.7.x and earlier) does not set `draggable=
 - **WHEN** `useAttachmentDrag()`'s `MutationObserver` scans the new node
 - **THEN** the element MUST receive `draggable="true"` and a `__orAttachmentPatched` flag MUST be set on it
 - **AND** the same element MUST NOT be patched twice on subsequent mutations
+- @e2e exclude {a component contract below the screen; asserted by jest:src/mail-sidebar/composables/useAttachmentDrag.spec.js 'patches attachment element and writes drag payload' (draggable true and the __orAttachmentPatched flag) and 'does not double-patch already scanned attachment', with src/mail-sidebar/composables/useAttachmentDrag.edges.spec.js 'reads Vue 3 props and defaults mime and size' (the props are read from __vueParentComponent)}
 
 #### Scenario: Drag-start writes attachment payload
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** the user starts dragging a patched `.attachment` element and the current URL contains `/apps/mail/box/2/thread/42`
 - **WHEN** the `dragstart` listener fires
 - **THEN** `event.dataTransfer.effectAllowed` MUST be `'copy'`
@@ -588,6 +741,7 @@ Mail's `MessageAttachment.vue` (Mail 5.7.x and earlier) does not set `draggable=
 - **AND** show an error toast `"Failed to add attachment to object"` on any thrown error
 
 #### Scenario: Drop is a no-op when payload mime is missing
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a drop event without `application/x-nc-mail-attachment` data
 - **WHEN** the handler runs
 - **THEN** it MUST early-return without making any HTTP call
@@ -596,6 +750,7 @@ Mail's `MessageAttachment.vue` (Mail 5.7.x and earlier) does not set `draggable=
 - **GIVEN** the sidebar component is being torn down
 - **WHEN** `onBeforeUnmount` fires
 - **THEN** the `MutationObserver` MUST `disconnect()` and the observer reference MUST be cleared
+- @e2e exclude {a component contract below the screen; asserted by jest:src/mail-sidebar/composables/useAttachmentDrag.spec.js 'disconnects observer on unmount' and 'drops the observer on unmount, so a second teardown disconnects nothing' (the reference is cleared)}
 
 #### Notes
 - **Brittle coupling**: the patch logic targets the `.attachment` CSS class and `__vueParentComponent.props` (Vue 3) / `__vue__.$props` (Vue 2) — both Mail-internal. Any Mail-side refactor of `MessageAttachment.vue` can silently break the drag handle without breaking the sidebar's other features. Tracked upstream as nextcloud/mail#10509.
@@ -624,6 +779,7 @@ Case handlers receiving citizen emails frequently need to copy out names, addres
 - **AND** the rendered group titles MUST be `t('openregister', 'Persons')` and `t('openregister', 'IBANs')` respectively
 
 #### Scenario: Unknown type collapses to Other
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** `entities` contains an item with `type: 'PRODUCT_CODE'` (not in the labels map)
 - **WHEN** `formatType('PRODUCT_CODE')` runs
 - **THEN** it MUST return the literal `'PRODUCT_CODE'` (fallthrough)
@@ -634,6 +790,7 @@ Case handlers receiving citizen emails frequently need to copy out names, addres
 - **WHEN** the watcher fires
 - **THEN** `loadEntities()` MUST run again with the new id
 - **AND** stale entities from message 42 MUST NOT remain visible after the new fetch completes
+- @e2e exclude {a component contract below the screen; asserted by jest:src/mail-sidebar/components/EntitiesTab.extract.spec.js 'replaces the values of the previous message with those of the next one' (a second read for message 43, and only its values remain) and src/mail-sidebar/components/mailTabs.dom.golden.spec.js 'renders the found values and reloads when the message changes'}
 
 #### Scenario: API failure shows empty state
 - **GIVEN** the entities endpoint returns HTTP 500 or the request times out
@@ -641,12 +798,14 @@ Case handlers receiving citizen emails frequently need to copy out names, addres
 - **THEN** `entities` MUST be reset to `[]`
 - **AND** the error MUST be logged to the browser console with a `[EntitiesTab]` prefix
 - **AND** the tab MUST render the empty-state message `"No entities detected for this email."`
+- @e2e exclude {a component contract below the screen; asserted by jest:src/mail-sidebar/components/EntitiesTab.extract.spec.js 'logs a failed load and shows the empty state' (entities [], '[EntitiesTab] Load failed:' logged, the 'No entities detected for this email.' text)}
 
 #### Scenario: No messageId selected
 - **GIVEN** the Entities tab is open but the Mail app has no message selected (`messageId === null`)
 - **WHEN** `loadEntities()` runs
 - **THEN** it MUST early-return without an HTTP call
 - **AND** `entities` MUST be set to `[]`
+- @e2e exclude {a component contract below the screen; asserted by jest:src/mail-sidebar/components/EntitiesTab.extract.spec.js 'clears the entities without a request when the message closes' (messageId null: no further read, entities [])}
 
 #### Notes
 - **Confidence-rendering rule**: entities without a `confidence` field do not render a percentage badge — observed in code as `v-if="entity.confidence"`. Confidence values are expected to be floats in `[0,1]`; the tab applies `Math.round(confidence * 100)` without bounds-checking. Out-of-range values would render as ">100%" — flagged as a follow-up.
@@ -668,6 +827,7 @@ The Mail app's Vue root destroys its DOM children during route changes. Mounting
 - **THEN** a `new Vue({ render: h => h(MailSidebar) }).$mount()` MUST execute
 - **AND** the resulting `$el` MUST be assigned `id="openregister-mail-sidebar"` and appended to `document.body`
 - **AND** a `[OpenRegister] Mail sidebar mounted successfully` info log MUST be emitted
+- @e2e exclude {a bootstrap contract the Mail page has no CI stack for; asserted by jest:src/mail-sidebar.spec.js 'registers translations and the integration registry, then mounts on a Mail page' (the app mounts into #openregister-mail-sidebar on document.body) and 'says it mounted, on the body, once the Mail page is there' (the info line)}
 
 #### Scenario: Idempotent on re-entry
 - **GIVEN** an element with `id="openregister-mail-sidebar"` already exists on the page
@@ -675,8 +835,10 @@ The Mail app's Vue root destroys its DOM children during route changes. Mounting
 - **THEN** the existing mount MUST be left untouched
 - **AND** no second Vue instance MUST be created
 - **AND** a `[OpenRegister] Sidebar already mounted` debug log MUST be emitted
+- @e2e exclude {a bootstrap contract the Mail page has no CI stack for; asserted by jest:src/mail-sidebar.spec.js 'leaves an existing sidebar alone and says it is already mounted' (the existing element is untouched, no app is created, the debug line)}
 
 #### Scenario: Retry until initial-state appears
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the bundle loads before the Mail app has rendered its initial-state element
 - **WHEN** `tryMount()` checks `isMailAppPage()` and the element is absent
 - **THEN** `setTimeout(tryMount, 1000)` MUST schedule a retry
@@ -689,8 +851,10 @@ The Mail app's Vue root destroys its DOM children during route changes. Mounting
 - **THEN** the script MUST stop retrying
 - **AND** emit a `[OpenRegister] Not a Mail page, skipping sidebar injection` debug log
 - **AND** no Vue instance MUST be created
+- @e2e exclude {a bootstrap contract the Mail page has no CI stack for; asserted by jest:src/mail-sidebar.spec.js 'stops after 30 attempts on a page that is not Mail and says so' (no timer left, no app, the debug line) and 'gives up after 30 attempts'}
 
 #### Scenario: DOMContentLoaded gating
+@e2e exclude script start-up order against document.readyState; a loaded page cannot show which branch ran
 - **GIVEN** `document.readyState === 'loading'`
 - **WHEN** the module top-level executes
 - **THEN** `mountSidebar` MUST be attached to `DOMContentLoaded` instead of being invoked immediately
@@ -701,6 +865,7 @@ The Mail app's Vue root destroys its DOM children during route changes. Mounting
 - **WHEN** the module top-level executes
 - **THEN** `ensureIntegrationRegistry()` MUST be called once
 - **AND** `useIntegrationRegistry()` MUST return a populated singleton for any sub-component (ADR-019)
+- @e2e exclude {a bootstrap contract the Mail page has no CI stack for; asserted by jest:src/mail-sidebar.spec.js 'registers translations and the integration registry, then mounts on a Mail page' (ensureIntegrationRegistry is called exactly once before the mount)}
 
 #### Notes
 - **30-second cap**: the retry budget (30 × 1s = 30s) was sized empirically; a slow Mail app boot on a busy server (cold APCu, hot reload) can exceed 30s and miss the mount. Failure mode is silent — the user sees no sidebar and no console error. Flagged as a possible follow-up: bump to 60s or hook into a Mail-side ready event when one exists.

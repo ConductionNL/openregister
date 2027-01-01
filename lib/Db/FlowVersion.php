@@ -207,7 +207,7 @@ class FlowVersion extends Entity implements \JsonSerializable {
 	 * Constructor.
 	 */
 	public function __construct() {
-		foreach (FlowVersionFieldTypes::TYPES as $fieldName => $type) {
+		foreach (FlowVersionFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()
@@ -248,6 +248,7 @@ class FlowVersion extends Entity implements \JsonSerializable {
 	 *
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return ['id' => $this->getId()] + (new TypedFieldsJson())->pick(values: get_object_vars($this), names: FlowVersionFieldTypes::JSON_ORDER);
 	}//end jsonSerialize()

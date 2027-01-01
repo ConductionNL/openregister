@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Flow;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use DateTime;
 use OCA\OpenRegister\Db\FlowRun;
@@ -20,7 +20,6 @@ use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
 use OCA\OpenRegister\Service\Flow\FlowNodeResumeState;
 use OCA\OpenRegister\Service\Flow\FlowOversightRegistry;
 use OCA\OpenRegister\Service\Flow\FlowResumeState;
-use OCA\OpenRegister\Service\Flow\FlowRunMarkingStore;
 use OCA\OpenRegister\Service\Flow\FlowRunService;
 use OCA\OpenRegister\Service\Flow\FlowRunStores;
 use OCA\OpenRegister\Service\Flow\FlowRunWalkServices;
@@ -35,7 +34,6 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\Workflow\Marking;
 use OCA\OpenRegister\Service\Flow\FlowRunOrigin;
 use OCA\OpenRegister\Service\Flow\FlowRunPass;
 use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
@@ -269,6 +267,40 @@ class CopyPinNode implements IFlowNode {
 	}
 }
 
+class CopyLabelNode implements IFlowNode {
+	public function getId(): string {
+		return 'test.copy-label';
+	}
+
+	public function getDisplayName(): string {
+		return 'Copy label';
+	}
+
+	public function getDescription(): string {
+		return 'Copies inputs.label to tag, the way a later step reads {{inputs.label}}.';
+	}
+
+	public function getIcon(): string {
+		return 'i.svg';
+	}
+
+	public function isAvailableForScope(int $scope): bool {
+		return true;
+	}
+
+	public function validateConfig(array $config): void {
+	}
+
+	public function execute(FlowNodeCall $call): array {
+		$items = $call->items;
+		foreach ($items as $index => $item) {
+			$items[$index]['json']['tag'] = ($item['json']['inputs']['label'] ?? null);
+		}
+
+		return $items;
+	}
+}
+
 class FlowRunServiceTest extends TestCase {
 
 	private LoggerInterface&\PHPUnit\Framework\MockObject\MockObject $logger;
@@ -309,6 +341,7 @@ class FlowRunServiceTest extends TestCase {
 					$event->registerNode($this->retryBranch);
 					$event->registerNode($this->asker);
 					$event->registerNode(new CopyPinNode());
+					$event->registerNode(new CopyLabelNode());
 					$event->registerNode(
 						new \OCA\OpenRegister\Service\Flow\Nodes\ActionInputsNode(
 							$this->createMock(\OCP\IL10N::class),
@@ -365,6 +398,9 @@ class FlowRunServiceTest extends TestCase {
 		];
 	}
 
+	/**
+	 * @spec openspec/specs/flow-runs/spec.md#scenario-queueing-does-not-execute
+	 */
 	public function testAQueuedRunIsNotExecuted(): void {
 		// An object event carries the user whose action raised it — the real
 		// listener reads it off the session and passes it here — so the fixture
@@ -402,6 +438,30 @@ class FlowRunServiceTest extends TestCase {
 		$this->assertSame(['hop' => 1], $run->getMarking());
 	}
 
+	/**
+	 * Two nodes, the second suspends: the first ran once, and the token waits on the second's place.
+	 *
+	 * @spec openspec/specs/flow-runs/spec.md#scenario-a-suspended-run-stays-where-it-was
+	 */
+	public function testInATwoNodeFlowTheRunWaitsBeforeTheSuspendedStep(): void {
+		$flow = [
+			'id' => 'f1',
+			'nodes' => [
+				['id' => 'first', 'type' => 'test.done'],
+				['id' => 'hop', 'type' => 'test.wait'],
+			],
+			'edges' => [['id' => 'e1', 'from' => 'first', 'to' => 'hop']],
+		];
+
+		$run = $this->service->queueRun(flowId: 'f1', options: new FlowRunQueueOptions(user: 'alice'));
+		$run = $this->service->executePass(pass: new FlowRunPass(run: $run, flow: $flow, subject: new RunSubject()), origin: new FlowRunOrigin());
+
+		$this->assertSame(FlowRun::STATUS_SUSPENDED, $run->getStatus());
+		$this->assertInstanceOf(DateTime::class, $run->getResumeAt());
+		$this->assertSame(1, $this->doneBranch->calls, 'the step before the suspending one runs exactly once');
+		$this->assertSame(['hop' => 1], $run->getMarking(), 'the token must wait on the suspended step, not past it or back on the first');
+	}
+
 	public function testResumingCarriesTheStoredItemsRatherThanReseeding(): void {
 		$run = $this->service->queueRun(flowId: 'f1', options: new FlowRunQueueOptions(user: 'alice'));
 		$run = $this->service->executePass(pass: new FlowRunPass(run: $run, flow: $this->waitFlow(), subject: new RunSubject()), origin: new FlowRunOrigin());
@@ -416,6 +476,30 @@ class FlowRunServiceTest extends TestCase {
 		$this->assertSame('through-the-pause', $run->getItems()[0]['json']['carried']);
 		$this->assertSame(2, $this->waiter->calls);
 	}
+
+	/**
+	 * A start node is a fresh-run concern: on resume the stored marking says
+	 * where to continue, so even an undeclared start node (which fails a fresh
+	 * run) changes nothing.
+	 *
+	 * @spec openspec/specs/flow-partial-run/spec.md#scenario-a-resume-ignores-a-start-node
+	 * @e2e flow-partial-run::a-resume-ignores-a-start-node
+	 *
+	 * @return void
+	 */
+	public function testAResumeIgnoresAStartNode(): void {
+		$run = $this->service->queueRun(flowId: 'f1', options: new FlowRunQueueOptions(user: 'alice'));
+		$run = $this->service->executePass(pass: new FlowRunPass(run: $run, flow: $this->waitFlow(), subject: new RunSubject()), origin: new FlowRunOrigin());
+		$this->assertSame(FlowRun::STATUS_SUSPENDED, $run->getStatus());
+
+		$run = $this->service->executePass(
+			pass: new FlowRunPass(run: $run, flow: $this->waitFlow(), subject: new RunSubject()),
+			origin: new FlowRunOrigin(startAt: 'no-such-node')
+		);
+
+		$this->assertSame(FlowRun::STATUS_COMPLETED, $run->getStatus());
+		$this->assertSame(2, $this->waiter->calls);
+	}//end testAResumeIgnoresAStartNode()
 
 	/**
 	 * 🔴 D2 REGRESSION: a suspended run whose SUBJECT changed while it waited
@@ -659,6 +743,53 @@ class FlowRunServiceTest extends TestCase {
 	}//end testAFreshRunsFirstAskSeesNoSignal()
 
 	/**
+	 * An answer makes the suspended run due at once, and the awaiting node receives the decision on the next pass.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-an-answer-wakes-the-run
+	 */
+	public function testAnAnswerWakesTheRunAndTheAwaitingNodeReceivesTheDecision(): void {
+		$flow = ['id' => 'f1', 'nodes' => [['id' => 'only', 'type' => 'test.ask']], 'edges' => []];
+		$run = $this->service->queueRun(flowId: 'f1', options: new FlowRunQueueOptions(user: 'alice'));
+		$run = $this->service->executePass(pass: new FlowRunPass(run: $run, flow: $flow, subject: new RunSubject()), origin: new FlowRunOrigin());
+		$this->assertSame(FlowRun::STATUS_SUSPENDED, $run->getStatus());
+
+		$before = new \DateTime();
+		$run = $this->service->signal($run, ['decision' => 'approved']);
+
+		$this->assertNotNull($run);
+		$this->assertNotNull($run->getResumeAt(), 'an answer schedules the wake-up');
+		$this->assertLessThanOrEqual(new \DateTime(), $run->getResumeAt(), 'the run is due now, not at the heartbeat');
+		$this->assertGreaterThanOrEqual($before->getTimestamp() - 1, $run->getResumeAt()->getTimestamp());
+
+		$run = $this->service->executePass(pass: new FlowRunPass(run: $run, flow: $flow, subject: new RunSubject()), origin: new FlowRunOrigin());
+
+		$this->assertSame(FlowRun::STATUS_COMPLETED, $run->getStatus());
+		$this->assertSame([null, ['decision' => 'approved']], $this->asker->sawSignal['only'] ?? []);
+	}//end testAnAnswerWakesTheRunAndTheAwaitingNodeReceivesTheDecision()
+
+	/**
+	 * A nudge (a signal with no decision) wakes the run but does not answer it: the run stays suspended.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-nudge-is-not-an-answer
+	 */
+	public function testANudgeIsNotAnAnswer(): void {
+		$flow = ['id' => 'f1', 'nodes' => [['id' => 'only', 'type' => 'test.ask']], 'edges' => []];
+		$run = $this->service->queueRun(flowId: 'f1', options: new FlowRunQueueOptions(user: 'alice'));
+		$run = $this->service->executePass(pass: new FlowRunPass(run: $run, flow: $flow, subject: new RunSubject()), origin: new FlowRunOrigin());
+
+		$run = $this->service->signal($run, []);
+		$this->assertNotNull($run);
+		$run = $this->service->executePass(pass: new FlowRunPass(run: $run, flow: $flow, subject: new RunSubject()), origin: new FlowRunOrigin());
+
+		$this->assertSame(FlowRun::STATUS_SUSPENDED, $run->getStatus(), 'no decision, no progress');
+		$this->assertArrayHasKey('only', ($run->getContext()[FlowResumeState::CONTEXT_KEY] ?? []), 'the node is still waiting');
+	}//end testANudgeIsNotAnAnswer()
+
+	/**
 	 * THE OPERATOR'S STOP LANDS ON THE NEXT OBSERVATION. The kill switch is
 	 * thrown while a run is suspended; the operator nudges it (`resume` with
 	 * an empty body is `signal([])`) and the next worker pass must end the run
@@ -789,7 +920,7 @@ class FlowRunServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAWriteOnlyInputIsNotStoredInTheRunLogOrItems(): void {
-		$ref = ObjectActionSecrets::hold(values: ['pin' => '4321-9876']);
+		$ref = (new ObjectActionSecrets())->hold(values: ['pin' => '4321-9876']);
 		try {
 			$run = $this->service->queueRun(
 				flowId: 'f1',
@@ -801,15 +932,15 @@ class FlowRunServiceTest extends TestCase {
 			$flow = ['id' => 'f1', 'nodes' => [['id' => 'inputs', 'type' => 'openregister.action-inputs']], 'edges' => []];
 			$run = $this->service->executePass(pass: new FlowRunPass(run: $run, flow: $flow, subject: new RunSubject()), origin: new FlowRunOrigin());
 		} finally {
-			ObjectActionSecrets::release(ref: $ref);
+			(new ObjectActionSecrets())->release(ref: $ref);
 		}
 
-		$this->assertSame(expected: FlowRun::STATUS_COMPLETED, actual: $run->getStatus());
-		$this->assertStringNotContainsString(needle: '4321-9876', haystack: (string)json_encode(value: $run->getLog()));
-		$this->assertStringNotContainsString(needle: '4321-9876', haystack: (string)json_encode(value: $run->getItems()));
-		$this->assertStringNotContainsString(needle: '4321-9876', haystack: (string)json_encode(value: $run->getContext()));
+		$this->assertSame(FlowRun::STATUS_COMPLETED, $run->getStatus());
+		$this->assertStringNotContainsString('4321-9876', (string)json_encode(value: $run->getLog()));
+		$this->assertStringNotContainsString('4321-9876', (string)json_encode(value: $run->getItems()));
+		$this->assertStringNotContainsString('4321-9876', (string)json_encode(value: $run->getContext()));
 		// The control: the storable input is still there, so the step did run.
-		$this->assertStringContainsString(needle: 'approved', haystack: (string)json_encode(value: $run->getItems()));
+		$this->assertStringContainsString('approved', (string)json_encode(value: $run->getItems()));
 	}//end testAWriteOnlyInputIsNotStoredInTheRunLogOrItems()
 
 	/**
@@ -821,7 +952,7 @@ class FlowRunServiceTest extends TestCase {
 	 */
 	public function testAShortSecretRedactsOnlyTheInputAndTheResumeKeepsTheSubject(): void {
 		$uuid = '2026aaaa-1111-4111-8111-000000002026';
-		$ref  = ObjectActionSecrets::hold(values: ['pin' => '2026', 'digit' => '1']);
+		$ref  = (new ObjectActionSecrets())->hold(values: ['pin' => '2026', 'digit' => '1']);
 		$flow = [
 			'id' => 'f1',
 			'nodes' => [['id' => 'inputs', 'type' => 'openregister.action-inputs'], ['id' => 'hop', 'type' => 'test.wait']],
@@ -838,20 +969,20 @@ class FlowRunServiceTest extends TestCase {
 			);
 			$run = $this->service->executePass(pass: new FlowRunPass(run: $run, flow: $flow, subject: new IdentifiedSubject(fields: ['uuid' => $uuid, 'count' => 1])), origin: new FlowRunOrigin());
 		} finally {
-			ObjectActionSecrets::release(ref: $ref);
+			(new ObjectActionSecrets())->release(ref: $ref);
 		}
 
-		$this->assertSame(expected: FlowRun::STATUS_SUSPENDED, actual: $run->getStatus());
+		$this->assertSame(FlowRun::STATUS_SUSPENDED, $run->getStatus());
 		$json = $run->getItems()[0]['json'];
-		$this->assertSame(expected: $uuid, actual: $json['uuid']);
-		$this->assertSame(expected: 1, actual: $json['count']);
-		$this->assertSame(expected: ObjectActionSecrets::REDACTED, actual: $json['inputs']['pin']);
-		$this->assertSame(expected: 1, actual: $run->getLog()[0]['itemsIn']);
+		$this->assertSame($uuid, $json['uuid']);
+		$this->assertSame(1, $json['count']);
+		$this->assertSame(ObjectActionSecrets::REDACTED, $json['inputs']['pin']);
+		$this->assertSame(1, $run->getLog()[0]['itemsIn']);
 
 		$run = $this->service->executePass(pass: new FlowRunPass(run: $run, flow: $flow, subject: new IdentifiedSubject(fields: ['uuid' => $uuid, 'count' => 1])), origin: new FlowRunOrigin());
 
-		$this->assertSame(expected: FlowRun::STATUS_COMPLETED, actual: $run->getStatus());
-		$this->assertSame(expected: $uuid, actual: $run->getItems()[0]['json']['uuid']);
+		$this->assertSame(FlowRun::STATUS_COMPLETED, $run->getStatus());
+		$this->assertSame($uuid, $run->getItems()[0]['json']['uuid']);
 	}//end testAShortSecretRedactsOnlyTheInputAndTheResumeKeepsTheSubject()
 
 	/**
@@ -861,7 +992,7 @@ class FlowRunServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testACopiedWriteOnlyInputIsNotStored(): void {
-		$ref = ObjectActionSecrets::hold(values: ['pin' => '4321']);
+		$ref = (new ObjectActionSecrets())->hold(values: ['pin' => '4321']);
 		$flow = [
 			'id' => 'f1',
 			'nodes' => [['id' => 'inputs', 'type' => 'openregister.action-inputs'], ['id' => 'copy', 'type' => 'test.copy-pin']],
@@ -877,13 +1008,38 @@ class FlowRunServiceTest extends TestCase {
 			);
 			$run = $this->service->executePass(pass: new FlowRunPass(run: $run, flow: $flow, subject: new RunSubject()), origin: new FlowRunOrigin());
 		} finally {
-			ObjectActionSecrets::release(ref: $ref);
+			(new ObjectActionSecrets())->release(ref: $ref);
 		}
 
-		$this->assertSame(expected: FlowRun::STATUS_COMPLETED, actual: $run->getStatus());
-		$this->assertSame(expected: ObjectActionSecrets::REDACTED, actual: $run->getItems()[0]['json']['code']);
-		$this->assertStringNotContainsString(needle: '"4321"', haystack: (string)json_encode(value: $run->getLog()));
+		$this->assertSame(FlowRun::STATUS_COMPLETED, $run->getStatus());
+		$this->assertSame(ObjectActionSecrets::REDACTED, $run->getItems()[0]['json']['code']);
+		$this->assertStringNotContainsString('"4321"', (string)json_encode(value: $run->getLog()));
 	}//end testACopiedWriteOnlyInputIsNotStored()
+
+	/**
+	 * The parameters an agent passes to `openregister.runFlow` become the run's
+	 * `inputs` (FlowMcpToolProviderTest), and a later step reads them there: the
+	 * action-inputs step puts them on the items, so `{{inputs.label}}` is "urgent".
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-mcp/spec.md#requirement-flows-are-runnable-by-an-agent-over-mcp-req-fmcp-001
+	 */
+	public function testRunParametersReachALaterStepAsInputs(): void {
+		$flow = [
+			'id' => 'f1',
+			'nodes' => [['id' => 'inputs', 'type' => 'openregister.action-inputs'], ['id' => 'tag', 'type' => 'test.copy-label']],
+			'edges' => [['id' => 'e1', 'from' => 'inputs', 'to' => 'tag']],
+		];
+		$run = $this->service->queueRun(
+			flowId: 'f1',
+			options: new FlowRunQueueOptions(user: 'alice', context: ['inputs' => ['label' => 'urgent']])
+		);
+		$run = $this->service->executePass(pass: new FlowRunPass(run: $run, flow: $flow, subject: new RunSubject()), origin: new FlowRunOrigin());
+
+		$this->assertSame(FlowRun::STATUS_COMPLETED, $run->getStatus());
+		$this->assertSame('urgent', $run->getItems()[0]['json']['tag']);
+	}//end testRunParametersReachALaterStepAsInputs()
 
 	public function testTheLogAccumulatesAcrossASuspension(): void {
 		$run = $this->service->queueRun(flowId: 'f1', options: new FlowRunQueueOptions(user: 'alice'));
@@ -1005,34 +1161,5 @@ class FlowRunServiceTest extends TestCase {
 			'the run decides who it acts as; a caller-supplied context must not'
 		);
 		$this->assertNotSame('mallory', ($this->capturer->seenContext['runAs'] ?? null));
-	}
-}
-
-class FlowRunMarkingStoreTest extends TestCase {
-	public function testTheMarkingRoundTripsThroughTheRun(): void {
-		$run = new FlowRun();
-		$store = new FlowRunMarkingStore($run);
-
-		$store->setMarking(new RunSubject(), new Marking(['a' => 1, 'b' => 1]));
-
-		$this->assertSame(['a' => 1, 'b' => 1], $run->getMarking());
-		$this->assertSame(['a' => 1, 'b' => 1], $store->getMarking(new RunSubject())->getPlaces());
-	}
-
-	public function testAnEmptyRunStartsWithAnEmptyMarking(): void {
-		$store = new FlowRunMarkingStore(new FlowRun());
-
-		$this->assertSame([], $store->getMarking(new RunSubject())->getPlaces());
-	}
-
-	/**
-	 * A hand-authored fixture tends to be a list of place names rather than a
-	 * place => tokens map; accept it rather than silently marking nothing.
-	 */
-	public function testAListOfPlaceNamesIsAccepted(): void {
-		$run = new FlowRun();
-		$run->setMarking(['a', 'b']);
-
-		$this->assertSame(['a' => 1, 'b' => 1], (new FlowRunMarkingStore($run))->getMarking(new RunSubject())->getPlaces());
 	}
 }

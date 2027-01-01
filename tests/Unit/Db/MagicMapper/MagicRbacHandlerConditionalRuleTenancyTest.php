@@ -24,9 +24,10 @@
 
 declare(strict_types=1);
 
-namespace Unit\Db\MagicMapper;
+namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\ReadPosture;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
@@ -52,6 +53,8 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -62,67 +65,97 @@ use RuntimeException;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
+use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
 
 /**
  * Tests that only a rule marked `crossOrganisation: true` reads other organisations' rows.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacFilterCall
- * @uses   \OCA\OpenRegister\Service\Rbac\ReadRuleTenancy
- * @uses   \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
- * @uses   \OCA\OpenRegister\Service\Object\PermissionHandler
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\MagicMapper\DeletedLens
- * @uses   \OCA\OpenRegister\Db\MagicMapper\NestedPathFilter
- * @uses   \OCA\OpenRegister\Service\Object\DraftListLens
- * @uses   \OCA\OpenRegister\Service\Object\DraftStatusPolicy
- * @uses   \OCA\OpenRegister\Service\Rbac\DenyEnforcementMode
- * @uses   \OCA\OpenRegister\Service\Rbac\GrantConstraints
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
- * @uses   \OCA\OpenRegister\Db\MagicMapper\OrganisationScopeCondition
- * @uses   \OCA\OpenRegister\Service\Rbac\DepartmentMatrixCompiler
- * @uses   \OCA\OpenRegister\Service\Rbac\DepartmentMatrixValidator
- * @uses   \OCA\OpenRegister\Service\Rbac\MatrixRowWhere
- * @uses   \OCA\OpenRegister\Service\Rbac\MatrixRowsFromApps
- * @uses   \OCA\OpenRegister\Service\OrganisationContext
- * @uses   \OCA\OpenRegister\Service\Rbac\RuleColumns
- * @uses   \OCA\OpenRegister\Service\Rbac\UnknownRuleKeyFindings
- * @uses \OCA\OpenRegister\Service\Rbac\StoredRuleBlocks
- * @uses \OCA\OpenRegister\Db\MagicMapper\ConditionSqlRun
- * @uses \OCA\OpenRegister\Db\MagicMapper\DraftListRequest
- * @uses \OCA\OpenRegister\Db\MagicMapper\LifecycleColumns
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicReadTable
- * @uses \OCA\OpenRegister\Db\MagicMapper\OrganisationBoundary
- * @uses \OCA\OpenRegister\Db\MagicMapper\RbacAccessCall
- * @uses \OCA\OpenRegister\Db\MagicMapper\RbacMatchSql
- * @uses \OCA\OpenRegister\Db\MagicMapper\RbacOperatorTerm
- * @uses \OCA\OpenRegister\Db\MagicMapper\RbacQueryMatch
- * @uses \OCA\OpenRegister\Db\MagicMapper\RbacSqlDialect
- * @uses \OCA\OpenRegister\Db\MagicMapper\ReadPosture
- * @uses \OCA\OpenRegister\Db\MagicMapper\TableFilterRun
- * @uses \OCA\OpenRegister\Db\MagicMapper\WhereClauseRequest
- * @uses \OCA\OpenRegister\Db\Schema\DeclaredActions
- * @uses \OCA\OpenRegister\Service\Object\DraftListing
- * @uses \OCA\OpenRegister\Service\Object\InheritFromPublicSetting
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDataServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDenyServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
- * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationColumn
- * @uses \OCA\OpenRegister\Service\Rbac\GrantedRows
- * @uses \OCA\OpenRegister\Service\Rbac\MatrixCaller
- * @uses \OCA\OpenRegister\Service\Rbac\MatrixCompileRun
- * @uses \OCA\OpenRegister\Service\Rbac\McpScope
- * @uses \OCA\OpenRegister\Service\Rbac\RbacCollaborators
- * @uses \OCA\OpenRegister\Service\Rbac\RbacFallbacks
- * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacFilterCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ReadRuleTenancy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RecordMetadataConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\DeletedLens::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\NestedPathFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftListLens::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftStatusPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEnforcementMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantConstraints::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectScopeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrganisationScopeCondition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DepartmentMatrixCompiler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\MatrixRowValues::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DepartmentMatrixValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\MatrixRowWhere::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\MatrixRowsFromApps::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RuleColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\UnknownRuleKeyFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\StoredRuleBlocks::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ConditionSqlRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\DraftListRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\LifecycleColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicReadTable::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrganisationBoundary::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacAccessCall::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacMatchSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacOperatorTerm::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacQueryMatch::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacSqlDialect::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ReadPosture::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TableFilterRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\WhereClauseRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\DeclaredActions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftListing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InheritFromPublicSetting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDataServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDenyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AuthorizationColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantedRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\MatrixCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\MatrixCompileRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\McpScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RbacCollaborators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RbacFallbacks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchGrammar::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\AuthorizationBlock::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PreservedListLens::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PreservedListing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationListTerm::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationClearances::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClearanceResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantNarrower::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\UndecidablePosture::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacMatchValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\NarrowedAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\NestedMatchPath::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchCore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\ArchivedLens::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrganisationBoundaryRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\TmloFilterSql::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\EnabledAnnotation::class)]
 class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 
 	/**
@@ -167,12 +200,12 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
-		$registerMapper = $this->createMock(originalClassName: RegisterMapper::class);
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->groupManager = $this->createMock(IGroupManager::class);
+		$registerMapper = $this->createMock(RegisterMapper::class);
 		$registerMapper->method('getAllRegisterIdsWithSchema')->willReturn([]);
-		$userManager = $this->createMock(originalClassName: IUserManager::class);
-		$conditionMatcher = $this->createMock(originalClassName: ConditionMatcher::class);
+		$userManager = $this->createMock(IUserManager::class);
+		$conditionMatcher = $this->createMock(ConditionMatcher::class);
 		$conditionMatcher->method('resolveDynamicValue')->willReturnCallback(
 			static function (mixed $value): mixed {
 				if ($value === '$organisation') {
@@ -182,18 +215,18 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 				return $value;
 			}
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$logger = $this->createMock(LoggerInterface::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueBool')->willReturn(true);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 
 		$permissionHandler = \OCA\OpenRegister\Tests\Unit\Service\Object\Support\PermissionHandlerFactory::create(
 			$this->userSession,
 			$userManager,
 			$this->groupManager,
-			$this->createMock(originalClassName: SchemaMapper::class),
-			$this->createMock(originalClassName: MagicMapper::class),
+			$this->createMock(SchemaMapper::class),
+			$this->createMock(MagicMapper::class),
 			$conditionMatcher,
 			$appConfig,
 			$logger,
@@ -346,7 +379,7 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 	public function testListReturnsTheExpectedRows(array $read, array $groups, array $expected): void {
 		$this->logIn(groups: $groups);
 
-		$this->assertSame(expected: $expected, actual: $this->visibleRows(schema: $this->schema(read: $read)));
+		$this->assertSame($expected, $this->visibleRows(schema: $this->schema(read: $read)));
 
 	}//end testListReturnsTheExpectedRows()
 
@@ -368,9 +401,9 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 		$search = $this->searchHandler();
 
 		$this->assertSame(
-			expected: (preg_grep('/^other-/', $expected) !== []),
-			actual: $search->organisationBoundaryWaivedByRbac(schema: $schema)
-				|| $search->organisationBoundaryHasCrossOrganisationBranch(schema: $schema)
+			(preg_grep('/^other-/', $expected) !== []),
+			$search->getOrganisationBoundary()->organisationBoundaryWaivedByRbac(schema: $schema)
+				|| $search->getOrganisationBoundary()->organisationBoundaryHasCrossOrganisationBranch(schema: $schema)
 		);
 
 	}//end testBoundaryDecisionMatchesTheRows()
@@ -387,8 +420,8 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 		$organisation->expects($this->once())->method('applyOrganizationFilter');
 
 		$this->searchHandler(organisation: $organisation)->applyAccessControlToQuery(
-			qb: $this->queryBuilder(),
-			schema: $this->schema(read: [self::TEAM_RULE])
+			run: new TableFilterRun(qb: $this->queryBuilder(), query: [], table: new MagicReadTable(schema: $this->schema(read: [self::TEAM_RULE]))),
+			posture: new ReadPosture(rbac: true, multitenancy: true, multitenancyExplicit: false)
 		);
 
 	}//end testSingleObjectReadByATeamMemberKeepsTheOrganisationFilter()
@@ -405,8 +438,8 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 		$organisation->expects($this->once())->method('applyOrganizationFilter');
 
 		$this->searchHandler(organisation: $organisation)->applyAccessControlToQuery(
-			qb: $this->queryBuilder(),
-			schema: $this->schema(read: [self::PROVIDER_RULE])
+			run: new TableFilterRun(qb: $this->queryBuilder(), query: [], table: new MagicReadTable(schema: $this->schema(read: [self::PROVIDER_RULE]))),
+			posture: new ReadPosture(rbac: true, multitenancy: true, multitenancyExplicit: false)
 		);
 
 	}//end testSingleObjectReadThroughAnUnmarkedProviderRuleKeepsTheOrganisationFilter()
@@ -424,8 +457,8 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 		$organisation->expects($this->never())->method('resolveOrganizationScope');
 
 		$this->searchHandler(organisation: $organisation)->applyAccessControlToQuery(
-			qb: $this->queryBuilder(),
-			schema: $this->schema(read: [['group' => 'aanbod-beheerder', 'crossOrganisation' => true]])
+			run: new TableFilterRun(qb: $this->queryBuilder(), query: [], table: new MagicReadTable(schema: $this->schema(read: [['group' => 'aanbod-beheerder', 'crossOrganisation' => true]]))),
+			posture: new ReadPosture(rbac: true, multitenancy: true, multitenancyExplicit: false)
 		);
 
 	}//end testSingleObjectReadThroughAMarkedRuleWithoutMatchDropsTheOrganisationFilter()
@@ -444,8 +477,8 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 		$organisation->expects($this->once())->method('resolveOrganizationScope');
 
 		$this->searchHandler(organisation: $organisation)->applyAccessControlToQuery(
-			qb: $this->queryBuilder(),
-			schema: $this->schema(read: [self::MARKED_PROVIDER_RULE])
+			run: new TableFilterRun(qb: $this->queryBuilder(), query: [], table: new MagicReadTable(schema: $this->schema(read: [self::MARKED_PROVIDER_RULE]))),
+			posture: new ReadPosture(rbac: true, multitenancy: true, multitenancyExplicit: false)
 		);
 
 	}//end testSingleObjectReadThroughAMarkedProviderRuleWidensTheOrganisationScope()
@@ -490,11 +523,11 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 		$unmarked = $this->schema(read: [['group' => 'g', 'match' => $match]]);
 		$marked = $this->schema(read: [['group' => 'g', 'match' => $match, 'crossOrganisation' => true]]);
 
-		$this->assertFalse(condition: $this->rbac->hasConditionalRulesBypassingMultitenancy(schema: $unmarked), message: 'unmarked lifts');
-		$this->assertFalse(condition: $this->rbac->hasCrossOrganisationBranch(schema: $unmarked), message: 'unmarked widens');
-		$this->assertFalse(condition: $this->rbac->hasConditionalRulesBypassingMultitenancy(schema: $marked), message: 'marked lifts');
-		$this->assertTrue(condition: $this->rbac->hasCrossOrganisationBranch(schema: $marked), message: 'marked widens');
-		$this->assertSame(expected: $bindsTenancy, actual: (new ReadRuleTenancy())->bindsFieldToCallerTenancy(rule: ['match' => $match]));
+		$this->assertFalse($this->rbac->hasConditionalRulesBypassingMultitenancy(schema: $unmarked), 'unmarked lifts');
+		$this->assertFalse($this->rbac->hasCrossOrganisationBranch(schema: $unmarked), 'unmarked widens');
+		$this->assertFalse($this->rbac->hasConditionalRulesBypassingMultitenancy(schema: $marked), 'marked lifts');
+		$this->assertTrue($this->rbac->hasCrossOrganisationBranch(schema: $marked), 'marked widens');
+		$this->assertSame($bindsTenancy, (new ReadRuleTenancy())->bindsFieldToCallerTenancy(rule: ['match' => $match]));
 
 	}//end testOnlyTheMarkerCrossesOrganisations()
 
@@ -508,10 +541,10 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 
 		foreach ([['group' => 'authenticated'], ['user' => 'femke']] as $holder) {
 			$this->assertFalse(
-				condition: $this->rbac->hasConditionalRulesBypassingMultitenancy(
+				$this->rbac->hasConditionalRulesBypassingMultitenancy(
 					schema: $this->schema(read: [$holder + ['match' => ['provider' => '$organisation']]])
 				),
-				message: json_encode($holder)
+				json_encode($holder)
 			);
 		}
 
@@ -528,7 +561,7 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 		$this->logIn(groups: ['aanbod-beheerder']);
 
 		$this->assertFalse(
-			condition: $this->rbac->hasConditionalRulesBypassingMultitenancy(
+			$this->rbac->hasConditionalRulesBypassingMultitenancy(
 				schema: $this->schema(
 					read: [['user' => 'femke', 'group' => 'aanbod-beheerder', 'match' => ['provider' => '$organisation']]]
 				)
@@ -547,8 +580,8 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 		$this->logIn(groups: ['aanbod-beheerder']);
 		$schema = $this->schema(read: [['group' => 'aanbod-beheerder', 'match' => 'open', 'crossOrganisation' => true]]);
 
-		$this->assertFalse(condition: $this->rbac->hasConditionalRulesBypassingMultitenancy(schema: $schema));
-		$this->assertFalse(condition: $this->rbac->hasCrossOrganisationBranch(schema: $schema));
+		$this->assertFalse($this->rbac->hasConditionalRulesBypassingMultitenancy(schema: $schema));
+		$this->assertFalse($this->rbac->hasCrossOrganisationBranch(schema: $schema));
 
 	}//end testAMarkedRuleWithAMalformedMatchDoesNotCross()
 
@@ -569,12 +602,12 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 		$marked = new Schema();
 		$marked->setId(8);
 		$marked->setAuthorization($matrix(row: $row + ['crossOrganisation' => true]));
-		$this->assertTrue(condition: $this->rbac->hasCrossOrganisationBranch(schema: $marked));
+		$this->assertTrue($this->rbac->hasCrossOrganisationBranch(schema: $marked));
 
 		$unmarked = new Schema();
 		$unmarked->setId(9);
 		$unmarked->setAuthorization($matrix(row: $row));
-		$this->assertFalse(condition: $this->rbac->hasCrossOrganisationBranch(schema: $unmarked));
+		$this->assertFalse($this->rbac->hasCrossOrganisationBranch(schema: $unmarked));
 
 	}//end testAMarkedMatrixRowWidensTheOrganisationFilter()
 
@@ -587,12 +620,12 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 		$this->logIn(groups: ['aanbod-beheerder']);
 
 		$this->assertFalse(
-			condition: $this->rbac->hasConditionalRulesBypassingMultitenancy(
+			$this->rbac->hasConditionalRulesBypassingMultitenancy(
 				schema: $this->schema(read: [['user' => 'someone-else', 'crossOrganisation' => true]])
 			)
 		);
 		$this->assertTrue(
-			condition: $this->rbac->hasConditionalRulesBypassingMultitenancy(
+			$this->rbac->hasConditionalRulesBypassingMultitenancy(
 				schema: $this->schema(read: [['user' => 'femke', 'crossOrganisation' => true]])
 			)
 		);
@@ -612,11 +645,11 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 		$ownOrg = ['group' => 'aanbod-beheerder', 'match' => ['_organisation' => '$organisation']];
 
 		$marked = $this->visibleRows(schema: $this->schema(read: [$ownOrg, self::MARKED_PROVIDER_RULE]));
-		$this->assertContains(needle: 'other-provided', haystack: $marked);
-		$this->assertNotContains(needle: 'other-permit', haystack: $marked);
+		$this->assertContains('other-provided', $marked);
+		$this->assertNotContains('other-permit', $marked);
 
 		$unmarked = $this->visibleRows(schema: $this->schema(read: [$ownOrg, self::PROVIDER_RULE]));
-		$this->assertNotContains(needle: 'other-provided', haystack: $unmarked);
+		$this->assertNotContains('other-provided', $unmarked);
 
 	}//end testProbeStackiqProviderCrossesOnlyWithTheMarker()
 
@@ -628,7 +661,7 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 	 * @return void
 	 */
 	private function logIn(array $groups): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('femke');
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->groupManager->method('getUserGroupIds')->willReturn($groups);
@@ -641,9 +674,9 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 	 * @return IQueryBuilder&MockObject
 	 */
 	private function queryBuilder(): IQueryBuilder&MockObject {
-		$qb = $this->createMock(originalClassName: IQueryBuilder::class);
-		$qb->method('expr')->willReturn($this->createMock(originalClassName: IExpressionBuilder::class));
-		$qb->method('createNamedParameter')->willReturn($this->createMock(originalClassName: IParameter::class));
+		$qb = $this->createMock(IQueryBuilder::class);
+		$qb->method('expr')->willReturn($this->createMock(IExpressionBuilder::class));
+		$qb->method('createNamedParameter')->willReturn($this->createMock(IParameter::class));
 
 		return $qb;
 
@@ -679,7 +712,7 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 	 * @return MagicOrganizationHandler&MockObject
 	 */
 	private function organisationHandler(): MagicOrganizationHandler&MockObject {
-		$organisation = $this->createMock(originalClassName: MagicOrganizationHandler::class);
+		$organisation = $this->createMock(MagicOrganizationHandler::class);
 		$organisation->method('resolveOrganizationScope')->willReturn(
 			['mode' => MagicOrganizationHandler::SCOPE_IN, 'uuids' => ['org-home']]
 		);
@@ -697,26 +730,30 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 	 * @return MagicSearchHandler
 	 */
 	private function searchHandler(?MagicOrganizationHandler $organisation = null): MagicSearchHandler {
-		$connection = $this->createMock(originalClassName: IDBConnection::class);
+		$connection = $this->createMock(IDBConnection::class);
 		$connection->method('quote')->willReturnCallback(
 			static fn ($value): string => "'" . str_replace("'", "''", (string) $value) . "'"
 		);
 
-		$queryBuilder = $this->createMock(originalClassName: IQueryBuilder::class);
+		$queryBuilder = $this->createMock(IQueryBuilder::class);
 		$queryBuilder->method('getConnection')->willReturn($connection);
 
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($queryBuilder);
 		$db->method('getDatabasePlatform')->willReturn(new SqlitePlatform());
 
 		return new MagicSearchHandler(
-			$db,
-			$this->createMock(originalClassName: LoggerInterface::class),
-			$this->rbac,
-			($organisation ?? $this->organisationHandler()),
-			$this->createMock(originalClassName: SchemaTypeConverter::class),
-			$this->createMock(originalClassName: DateTimeNormalizer::class),
-			relatedRows: $this->createMock(originalClassName: RelatedRowQueryApplier::class)
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: $this->createMock(LoggerInterface::class),
+				schemaTypeConverter: $this->createMock(SchemaTypeConverter::class),
+				dateTimeNormalizer: $this->createMock(DateTimeNormalizer::class)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->rbac,
+				organizationHandler: ($organisation ?? $this->organisationHandler()),
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			)
 		);
 
 	}//end searchHandler()

@@ -22,23 +22,23 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob\Support;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RetentionRecordRowsInterface;
 
 /**
  * The mappers that find the records whose retention follows a changed source record.
  *
- * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+ * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
  */
 final class RelatedRetentionLookup {
 	/**
 	 * Reads and writes the records.
 	 *
-	 * @var MagicMapperInterface
+	 * @var RetentionRecordRowsInterface
 	 */
-	public readonly MagicMapperInterface $objectMapper;
+	public readonly RetentionRecordRowsInterface $objectMapper;
 
 	/**
 	 * Resolves the source record's schema.
@@ -57,11 +57,11 @@ final class RelatedRetentionLookup {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param SchemaCatalogInterface $catalog The register, schema and magic-table mappers.
+	 * @param RegisterSchemaCatalogInterface $catalog The register, schema and magic-table mappers.
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
-	public function __construct(SchemaCatalogInterface $catalog) {
+	public function __construct(RegisterSchemaCatalogInterface $catalog) {
 		$this->objectMapper = $catalog->tables();
 		$this->schemaMapper = $catalog->schemas();
 		$this->registerMapper = $catalog->registers();

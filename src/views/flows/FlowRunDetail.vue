@@ -84,6 +84,12 @@
 								:label="versionLabel"
 								variant="info"
 								size="small" />
+							<CnStatusBadge
+								v-if="versionLabel && versionRetired"
+								data-testid="run-detail-version-retired"
+								:label="statusLabel(versionRetired)"
+								variant="warning"
+								size="small" />
 							<span class="runPage__muted">{{
 								formatDateTime(run.created)
 							}}</span>
@@ -130,6 +136,27 @@
 					</p>
 				</NcNoteCard>
 
+				<NcNoteCard
+					v-if="consentWait"
+					type="warning"
+					data-testid="run-detail-consent-wait">
+					<p class="runPage__alertTitle">
+						{{ consentWait.title }}
+					</p>
+					<p v-if="consentWait.error" class="runPage__alertText">
+						{{ consentWait.error }}
+					</p>
+				</NcNoteCard>
+
+				<NcNoteCard
+					v-if="isDryRun"
+					type="info"
+					data-testid="run-detail-dry-run">
+					<p class="runPage__alertTitle">
+						{{ t('openregister', 'Dry run: nothing was written') }}
+					</p>
+				</NcNoteCard>
+
 				<section class="runCard" aria-labelledby="run-summary-heading">
 					<div class="runCard__head">
 						<h2 id="run-summary-heading">
@@ -147,7 +174,21 @@
 						</div>
 						<div v-if="durationMs !== null">
 							<dt>{{ t('openregister', 'Duration') }}</dt>
-							<dd>{{ formatDuration(durationMs) }}</dd>
+							<dd data-testid="run-detail-duration">
+								{{ formatDuration(durationMs) }}
+							</dd>
+						</div>
+						<div v-if="stepTimeMs !== null && stepTimeMs !== durationMs">
+							<dt>{{ t('openregister', 'Time in steps') }}</dt>
+							<dd data-testid="run-detail-step-time">
+								{{ formatDuration(stepTimeMs) }}
+							</dd>
+						</div>
+						<div v-if="outcomes">
+							<dt>{{ t('openregister', 'Writes') }}</dt>
+							<dd data-testid="run-detail-outcomes">
+								{{ outcomeText(outcomes.total) }}
+							</dd>
 						</div>
 						<div v-if="run.trigger">
 							<dt>{{ t('openregister', 'How it started') }}</dt>
@@ -169,13 +210,19 @@
 						</div>
 						<div v-if="run.parentRunUuid">
 							<dt>{{ t('openregister', 'Part of run') }}</dt>
-							<dd class="mono">
+							<dd data-testid="run-detail-parent">
 								<router-link
 									:to="{
 										name: 'flow-run-detail',
 										params: { uuid: String(run.parentRunUuid) },
 									}">
-									{{ shortUuid(run.parentRunUuid) }}
+									{{
+										parentFlowName
+											? t('openregister', 'Run of {flow}', {
+													flow: parentFlowName,
+												})
+											: shortUuid(run.parentRunUuid)
+									}}
 								</router-link>
 							</dd>
 						</div>
@@ -283,6 +330,37 @@
 														)
 													}}</span
 												>
+												<a
+													v-if="
+														isSubFlowStep(step)
+														&& childRuns.length > 0
+													"
+													href="#run-children-heading"
+													data-testid="run-step-children"
+													>{{
+														t(
+															'openregister',
+															'Runs it started',
+														)
+													}}
+													({{ childRuns.length }})</a
+												>
+												<span
+													v-if="
+														outcomes
+														&& outcomes.steps[
+															step.nodeId
+														]
+													"
+													data-testid="run-step-outcomes"
+													>{{
+														outcomeText(
+															outcomes.steps[
+																step.nodeId
+															],
+														)
+													}}</span
+												>
 												<span v-if="step.times > 1">{{
 													t(
 														'openregister',
@@ -293,6 +371,27 @@
 											</template>
 										</div>
 									</div>
+									<details
+										v-if="subStepsOf(step).substeps.length > 0"
+										class="runSteps__more"
+										data-testid="run-step-substeps"
+										:open="subStepsOf(step).failed">
+										<summary>
+											{{
+												t(
+													'openregister',
+													'Sub-steps: {count}',
+													{
+														count: subStepsOf(step)
+															.substeps.length,
+													},
+												)
+											}}
+										</summary>
+										<FlowRunSubSteps
+											:substeps="subStepsOf(step).substeps"
+											:omitted="subStepsOf(step).omitted" />
+									</details>
 									<div
 										v-if="step.status === 'failed'"
 										class="runSteps__io">
@@ -398,6 +497,12 @@
 							</ul>
 						</div>
 
+						<FlowRunItems
+							v-else-if="activeTab === 'items'"
+							:key="run.uuid"
+							class="runCard__body"
+							:run="run" />
+
 						<div
 							v-else-if="activeTab === 'context'"
 							class="runCard__body">
@@ -410,6 +515,42 @@
 					</div>
 				</section>
 
+				<section
+					v-if="childRuns.length > 0"
+					class="runCard"
+					aria-labelledby="run-children-heading"
+					data-testid="run-detail-children">
+					<div class="runCard__head">
+						<h2 id="run-children-heading">
+							{{ t('openregister', 'Runs it started') }}
+						</h2>
+					</div>
+					<div class="runCard__body">
+						<ul class="runList">
+							<li v-for="child in childRuns" :key="child.uuid">
+								<router-link
+									:to="{
+										name: 'flow-run-detail',
+										params: { uuid: String(child.uuid) },
+									}">
+									{{
+										t('openregister', 'Run of {flow}', {
+											flow: childFlowName(child),
+										})
+									}}
+								</router-link>
+								<CnStatusBadge
+									:label="statusLabel(shownStatus(child))"
+									:variant="statusVariant(shownStatus(child))"
+									size="small" />
+								<span class="runPage__muted">{{
+									formatDateTime(child.created)
+								}}</span>
+							</li>
+						</ul>
+					</div>
+				</section>
+
 				<section class="runCard" aria-labelledby="run-changed-heading">
 					<div class="runCard__head">
 						<h2 id="run-changed-heading">
@@ -417,11 +558,13 @@
 						</h2>
 					</div>
 					<div class="runCard__body">
-						<p v-if="changedCount === 0" class="runPage__muted">
+						<p
+							v-if="changedCount === 0 && touched.read.length === 0"
+							class="runPage__muted">
 							{{ t('openregister', 'This run changed no objects.') }}
 						</p>
 						<div
-							v-for="group in changed"
+							v-for="group in touched.changed"
 							v-else
 							:key="group.node"
 							class="runChanged">
@@ -431,14 +574,58 @@
 									v-for="object in group.objects"
 									:key="object.auditUuid || object.objectUuid">
 									<span>{{ object.action }}</span>
-									<span class="runPage__muted"
-										>{{ object.register }} ›
-										{{ object.schema }}</span
+									<span
+										class="runPage__muted"
+										data-testid="run-changed-place"
+										>{{ placeOf(object) }}</span
 									>
-									<span class="mono">{{ object.objectUuid }}</span>
+									<router-link
+										v-if="objectRoute(object)"
+										:class="{
+											mono: !objectTitles[object.objectUuid],
+										}"
+										:to="objectRoute(object)">
+										{{
+											objectTitles[object.objectUuid]
+											|| object.objectUuid
+										}}
+									</router-link>
+									<span v-else class="mono">{{
+										object.objectUuid
+									}}</span>
 								</li>
 							</ul>
 						</div>
+						<details
+							v-if="touched.read.length > 0"
+							class="runChanged"
+							data-testid="run-read-objects">
+							<summary>
+								{{
+									t('openregister', 'Read, not changed: {count}', {
+										count: touched.read.length,
+									})
+								}}
+							</summary>
+							<ul class="runList">
+								<li
+									v-for="object in touched.read"
+									:key="object.auditUuid || object.objectUuid">
+									<span class="runPage__muted">{{
+										placeOf(object)
+									}}</span>
+									<router-link
+										v-if="objectRoute(object)"
+										class="mono"
+										:to="objectRoute(object)">
+										{{ object.objectUuid }}
+									</router-link>
+									<span v-else class="mono">{{
+										object.objectUuid
+									}}</span>
+								</li>
+							</ul>
+						</details>
 					</div>
 				</section>
 			</template>
@@ -452,20 +639,54 @@ import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import PlayCircleOutline from 'vue-material-design-icons/PlayCircleOutline.vue'
+import FlowRunItems from './FlowRunItems.vue'
+import FlowRunSubSteps from './FlowRunSubSteps.vue'
+import { objectName } from '../../modals/object/objectName.js'
 import { pageShellComponents } from '../pageShell.js'
 import {
 	catalogNames,
 	failedStep,
 	nodeLabel,
 	orderedNodes,
+	placeLabel,
 	RUN_FAILED_STATUSES,
 	RUN_TERMINAL_STATUSES,
 	runDuration,
+	runStepTime,
+	runWriteOutcomes,
 	shortUuid,
+	splitReads,
 	stepRows,
 } from './flowDetail.js'
-import { flowPageHelpers, flowVersionLabel } from './flowPageHelpers.js'
+import {
+	flowPageHelpers,
+	flowVersionLabel,
+	flowVersionRetiredStatus,
+} from './flowPageHelpers.js'
 import { flowPageMethods } from './flowPageMethods.js'
+import { anySubStepFailed, subStepsByNode } from './flowRunSubSteps.js'
+
+/**
+ * The empty state of what the run page reads beside the run itself: the runs
+ * it started, the flow names, and the names and titles of its objects.
+ *
+ * @return {object} The data fields.
+ * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+ */
+function relatedState() {
+	return {
+		childRuns: [],
+		flowNames: {},
+		parentFlowName: '',
+		placeNames: { registers: {}, schemas: {} },
+		objectTitles: {},
+	}
+}
+
+/**
+ * The most changed objects whose titles the run page reads.
+ */
+const OBJECT_TITLE_LIMIT = 25
 
 /**
  * The failure alert's title for the step a run stopped at: with its position
@@ -492,6 +713,10 @@ function stoppedAtTitle(step) {
  * @return {{title: string, error: string}|null} The alert, or null
  */
 function failedRunAlert(run) {
+	// A run parked for consent carries who it waits on as its error; it has not failed.
+	if (run.status === 'awaiting_consent') {
+		return null
+	}
 	if (!RUN_FAILED_STATUSES.includes(run.status) && !run.error) {
 		return null
 	}
@@ -506,6 +731,8 @@ export default {
 
 	components: {
 		CnStatusBadge,
+		FlowRunItems,
+		FlowRunSubSteps,
 		...pageShellComponents,
 		PlayCircleOutline,
 	},
@@ -530,6 +757,7 @@ export default {
 			names: {},
 			changed: [],
 			tasks: [],
+			...relatedState(),
 			activeTab: 'steps',
 			actionError: '',
 		}
@@ -547,7 +775,14 @@ export default {
 		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
 		 */
 		steps() {
-			return stepRows(this.run, this.ordered, this.names)
+			return stepRows(this.run, { ordered: this.ordered, names: this.names })
+		},
+
+		/**
+		 * @spec openspec/specs/flow-run-substeps/spec.md#requirement-the-run-page-shows-sub-steps-as-nested-rows-req-frsp-006
+		 */
+		subSteps() {
+			return subStepsByNode(this.run)
 		},
 
 		/**
@@ -603,10 +838,54 @@ export default {
 		},
 
 		/**
+		 * The summed step durations, shown beside the wall-clock duration
+		 * when the two differ.
+		 *
+		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+		 * @return {number|null} Milliseconds, or null.
+		 */
+		stepTimeMs() {
+			return runStepTime(this.run)
+		},
+
+		/**
+		 * What the run's write steps did, in total and per step.
+		 *
+		 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-run-outcome-summary/spec.md#requirement-a-run-rolls-up-the-outcomes-of-its-steps-req-fesr-020
+		 * @return {object|null} The outcomes, or null when nothing was written through a write step.
+		 */
+		outcomes() {
+			return runWriteOutcomes(this.run)
+		},
+
+		/**
+		 * The browser title: "Run of <flow> - Register".
+		 *
+		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+		 * @return {string} The title, or "" while no run is shown.
+		 */
+		documentTitle() {
+			if (!this.run) {
+				return ''
+			}
+			return `${t('openregister', 'Run of {flow}', { flow: this.flowName })} - ${t('openregister', 'Register')}`
+		},
+
+		/**
 		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
 		 */
 		versionLabel() {
 			return flowVersionLabel(this.versions, this.run?.flowVersion)
+		},
+
+		/**
+		 * The status of the run's pinned version when it no longer backs new
+		 * runs (deprecated, or a draft's test run); "" when it is published.
+		 *
+		 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-the-editor-states-which-version-it-is-showing-and-why-it-is-read-only
+		 */
+		versionRetired() {
+			return flowVersionRetiredStatus(this.versions, this.run?.flowVersion)
 		},
 
 		/**
@@ -620,11 +899,41 @@ export default {
 			if (!this.run) {
 				return null
 			}
-			const step = failedStep(this.run, this.ordered, this.names)
+			const step = failedStep(this.run, {
+				ordered: this.ordered,
+				names: this.names,
+			})
 			if (step) {
 				return { title: stoppedAtTitle(step), error: step.error }
 			}
 			return failedRunAlert(this.run)
+		},
+
+		/**
+		 * Whether the run was a dry run, so the page says nothing was written.
+		 *
+		 * @spec openspec/changes/flow-pages-dry-run-and-identity/specs/flow-and-run-detail-pages/spec.md
+		 * @return {boolean} True for a run whose `mode` is `dry-run`.
+		 */
+		isDryRun() {
+			return this.run?.mode === 'dry-run'
+		},
+
+		/**
+		 * The waiting alert of a run parked for consent: who it waits on, read
+		 * from the run, never labelled as a failure.
+		 *
+		 * @spec openspec/specs/delegation-grants/spec.md#requirement-work-blocked-on-consent-must-park-in-a-distinct-state
+		 * @return {{title: string, error: string}|null} The alert, or null.
+		 */
+		consentWait() {
+			if (this.run?.status !== 'awaiting_consent') {
+				return null
+			}
+			return {
+				title: t('openregister', 'Waiting for consent'),
+				error: this.run.error || '',
+			}
 		},
 
 		/**
@@ -637,7 +946,7 @@ export default {
 		subjects() {
 			const rows = []
 			const seen = new Set()
-			const add = (key, uuid, register, schema) => {
+			const add = (key, { uuid, register, schema }) => {
 				if (!uuid || seen.has(uuid)) {
 					return
 				}
@@ -645,17 +954,16 @@ export default {
 				rows.push({
 					key,
 					uuid,
-					where: register && schema ? `${register} › ${schema}` : key,
+					where: this.subjectPlace(key, { register, schema }),
 				})
 			}
-			add(
-				'subject',
-				this.run?.subjectUuid,
-				this.run?.subjectRegister,
-				this.run?.subjectSchema,
-			)
+			add('subject', {
+				uuid: this.run?.subjectUuid,
+				register: this.run?.subjectRegister,
+				schema: this.run?.subjectSchema,
+			})
 			for (const [role, subject] of Object.entries(this.run?.subjects || {})) {
-				add(role, subject?.uuid, subject?.register, subject?.schema)
+				add(role, subject || {})
 			}
 			return rows
 		},
@@ -663,8 +971,15 @@ export default {
 		/**
 		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
 		 */
+		touched() {
+			return splitReads(this.changed)
+		},
+
+		/**
+		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+		 */
 		changedCount() {
-			return this.changed.reduce(
+			return this.touched.changed.reduce(
 				(sum, group) => sum + (group.objects?.length || 0),
 				0,
 			)
@@ -678,6 +993,7 @@ export default {
 				{ id: 'steps', label: t('openregister', 'Steps') },
 				{ id: 'objects', label: t('openregister', 'Objects') },
 				{ id: 'tasks', label: t('openregister', 'Tasks') },
+				{ id: 'items', label: t('openregister', 'Items') },
 				{ id: 'context', label: t('openregister', 'Context') },
 				{ id: 'log', label: t('openregister', 'Raw log') },
 			]
@@ -692,11 +1008,55 @@ export default {
 			handler: 'load',
 			immediate: true,
 		},
+
+		/**
+		 * Put the run's title on the browser tab once the run is shown.
+		 *
+		 * @param {string} title The title, or "" while no run is shown.
+		 * @return {void}
+		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+		 */
+		documentTitle(title) {
+			if (title) {
+				document.title = title
+			}
+		},
 	},
 
 	methods: {
 		...flowPageMethods,
 		...flowPageHelpers,
+
+		/**
+		 * Outcome rows as one line: "Created 0, Updated 0, Unchanged 1, Failed 0".
+		 *
+		 * @param {Array<{label: string, count: number}>} rows The outcome rows.
+		 * @return {string} The line.
+		 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-run-outcome-summary/spec.md#requirement-a-run-rolls-up-the-outcomes-of-its-steps-req-fesr-020
+		 */
+		outcomeText(rows) {
+			return rows.map((row) => `${row.label} ${row.count}`).join(', ')
+		},
+
+		/**
+		 * The sub-steps a step recorded, and whether one of them failed.
+		 *
+		 * @param {object} step The step row.
+		 * @return {{substeps: Array<object>, omitted: object|null, failed: boolean}} The sub-steps.
+		 * @spec openspec/specs/flow-run-substeps/spec.md#requirement-the-run-page-shows-sub-steps-as-nested-rows-req-frsp-006
+		 */
+		subStepsOf(step) {
+			const recorded = this.subSteps.get(step.nodeId) ?? {
+				substeps: [],
+				omitted: null,
+			}
+			return {
+				...recorded,
+				failed:
+					anySubStepFailed(recorded.substeps)
+					|| (recorded.omitted?.failed ?? 0) > 0,
+			}
+		},
 
 		/**
 		 * Read the run, then its flow, version names, objects and tasks.
@@ -715,6 +1075,11 @@ export default {
 				return
 			}
 			this.showRunPanels(await this.fetchRunPanels(this.run?.flowId))
+			await Promise.all([
+				this.readRelatedRuns(),
+				this.readPlaceNames(),
+				this.readObjectTitles(),
+			])
 			this.loading = false
 		},
 
@@ -728,7 +1093,7 @@ export default {
 		async readRun() {
 			try {
 				const response = await axios.get(
-					generateUrl(`/apps/openregister/api/flow-runs/${this.uuid}`),
+					generateUrl(`/apps/openregister/api/v1/flow-runs/${this.uuid}`),
 				)
 				this.run = response?.data || null
 				return true
@@ -752,9 +1117,11 @@ export default {
 		fetchRunPanels(flowId) {
 			return Promise.all([
 				...this.fetchFlowPanels(flowId),
-				this.quietGet('/apps/openregister/api/flow/node-catalog'),
-				this.quietGet(`/apps/openregister/api/flow-runs/${this.uuid}/objects`),
-				this.quietGet('/apps/openregister/api/flow-tasks', {
+				this.quietGet('/apps/openregister/api/v1/flow/node-catalog'),
+				this.quietGet(
+					`/apps/openregister/api/v1/flow-runs/${this.uuid}/objects`,
+				),
+				this.quietGet('/apps/openregister/api/v1/flow-tasks', {
 					runUuid: this.uuid,
 					scope: 'all',
 				}),
@@ -773,8 +1140,8 @@ export default {
 				return [null, null]
 			}
 			return [
-				this.quietGet(`/apps/openregister/api/flows/${flowId}`),
-				this.quietGet(`/apps/openregister/api/flows/${flowId}/versions`),
+				this.quietGet(`/apps/openregister/api/v1/flows/${flowId}`),
+				this.quietGet(`/apps/openregister/api/v1/flows/${flowId}/versions`),
 			]
 		},
 
@@ -783,6 +1150,11 @@ export default {
 		 * keeps only this run's tasks.
 		 *
 		 * @param {Array} panels flow, versions, catalog, objects and tasks
+		 * @param {*} panels."0" Element of the destructured array.
+		 * @param {*} panels."1" Element of the destructured array.
+		 * @param {*} panels."2" Element of the destructured array.
+		 * @param {*} panels."3" Element of the destructured array.
+		 * @param {*} panels."4" Element of the destructured array.
 		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
 		 * @return {void}
 		 */
@@ -797,6 +1169,243 @@ export default {
 		},
 
 		/**
+		 * Read the runs this run started and the flow of the run that started
+		 * it, with the flow names to show them by. A read that fails leaves
+		 * the list empty and the parent shown by its short uuid.
+		 *
+		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+		 * @return {Promise<void>}
+		 */
+		async readRelatedRuns() {
+			const [children, parent] = await Promise.all([
+				this.quietGet('/apps/openregister/api/v1/flow-runs', {
+					parentRunUuid: this.uuid,
+					limit: 200,
+				}),
+				this.readParentRun(),
+			])
+			this.childRuns = (children?.results || []).filter(
+				(child) => String(child?.parentRunUuid || '') === String(this.uuid),
+			)
+			const flowIds = this.childRuns.map((child) => child.flowId)
+			const names = await this.readFlowNames([...flowIds, parent?.flowId])
+			this.flowNames = names
+			this.parentFlowName = names[parent?.flowId] || ''
+		},
+
+		/**
+		 * The run that started this one, or null for a run nothing started.
+		 *
+		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+		 * @return {Promise<object|null>} The parent run.
+		 */
+		readParentRun() {
+			if (!this.run?.parentRunUuid) {
+				return Promise.resolve(null)
+			}
+			return this.quietGet(
+				`/apps/openregister/api/v1/flow-runs/${this.run.parentRunUuid}`,
+			)
+		},
+
+		/**
+		 * The names of these flows, reading each one this page does not know yet.
+		 *
+		 * @param {Array<string|undefined>} flowIds The flows.
+		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+		 * @return {Promise<{[key: string]: string}>} Flow id to name.
+		 */
+		async readFlowNames(flowIds) {
+			const names = { ...this.flowNames }
+			if (this.flow?.name) {
+				names[this.run?.flowId] = this.flow.name
+			}
+			const unknown = [...new Set(flowIds.filter(Boolean))].filter(
+				(flowId) => !names[flowId],
+			)
+			await Promise.all(
+				unknown.map(async (flowId) => {
+					const flow = await this.quietGet(
+						`/apps/openregister/api/v1/flows/${flowId}`,
+					)
+					names[flowId] = flow?.name || ''
+				}),
+			)
+			return names
+		},
+
+		/**
+		 * Read the names of the registers and schemas the run's objects and
+		 * subjects live in, so they show as "Clients › Person" rather than
+		 * "37 › 529". A name that cannot be read keeps its id.
+		 *
+		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+		 * @return {Promise<void>}
+		 */
+		async readPlaceNames() {
+			const rows = this.placeRows()
+			const ids = (key) => [
+				...new Set(
+					rows
+						.map((row) => row?.[key])
+						.filter((id) => id !== undefined && id !== null && id !== '')
+						.map(String),
+				),
+			]
+			const read = async (path, list) => {
+				const names = {}
+				await Promise.all(
+					list.map(async (id) => {
+						const answer = await this.quietGet(
+							`/apps/openregister/api/${path}/${encodeURIComponent(id)}`,
+						)
+						const name = answer?.title || answer?.name
+						if (name) {
+							names[id] = name
+						}
+					}),
+				)
+				return names
+			}
+			const [registers, schemas] = await Promise.all([
+				read('registers', ids('register')),
+				read('schemas', ids('schema')),
+			])
+			this.placeNames = { registers, schemas }
+		},
+
+		/**
+		 * Read the titles of the objects the run changed, so each row reads by
+		 * its title rather than its uuid. Deleted objects are not read, and
+		 * at most OBJECT_TITLE_LIMIT objects are, so a large sync does not
+		 * fire hundreds of requests; the rest keep their uuid. An object the
+		 * viewer may not read keeps its uuid too.
+		 *
+		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+		 * @return {Promise<void>}
+		 */
+		async readObjectTitles() {
+			const seen = new Set()
+			const wanted = splitReads(this.changed)
+				.changed.flatMap((group) => group.objects)
+				.filter((object) => {
+					const route = this.objectRoute(object)
+					if (
+						!route
+						|| object.action === 'delete'
+						|| seen.has(object.objectUuid)
+					) {
+						return false
+					}
+					seen.add(object.objectUuid)
+					return true
+				})
+				.slice(0, OBJECT_TITLE_LIMIT)
+			const titles = {}
+			await Promise.all(
+				wanted.map(async (object) => {
+					const answer = await this.quietGet(
+						`/apps/openregister/api/objects/${encodeURIComponent(object.register)}/${encodeURIComponent(object.schema)}/${encodeURIComponent(object.objectUuid)}`,
+					)
+					const title = answer ? objectName(answer) : null
+					if (title && String(title) !== String(object.objectUuid)) {
+						titles[object.objectUuid] = String(title)
+					}
+				}),
+			)
+			this.objectTitles = titles
+		},
+
+		/**
+		 * The rows that name a register and schema: the changed objects, the
+		 * trigger subject and the subjects by role.
+		 *
+		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+		 * @return {Array<object>} The rows.
+		 */
+		placeRows() {
+			return [
+				...this.changed.flatMap((group) => group?.objects || []),
+				{
+					register: this.run?.subjectRegister,
+					schema: this.run?.subjectSchema,
+				},
+				...Object.values(this.run?.subjects || {}),
+			]
+		},
+
+		/**
+		 * Where a subject lives, or its role when the run did not say.
+		 *
+		 * @param {string} key The subject's role.
+		 * @param {{register: (string|number), schema: (string|number)}} place Its register and schema.
+		 * @return {string} The place or the role.
+		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+		 */
+		subjectPlace(key, place) {
+			return place.register && place.schema
+				? placeLabel(place, this.placeNames)
+				: key
+		},
+
+		/**
+		 * Where an object lives, by register and schema name.
+		 *
+		 * @param {object} object The object row.
+		 * @return {string} The place.
+		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+		 */
+		placeOf(object) {
+			return placeLabel(object, this.placeNames)
+		},
+
+		/**
+		 * The object's detail page, when the row names its register, schema and uuid.
+		 *
+		 * @param {object} object The object row.
+		 * @return {object|null} A router location, or null.
+		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+		 */
+		objectRoute(object) {
+			if (!object?.register || !object?.schema || !object?.objectUuid) {
+				return null
+			}
+			return {
+				name: 'objectDetail',
+				params: {
+					register: String(object.register),
+					schema: String(object.schema),
+					id: String(object.objectUuid),
+				},
+			}
+		},
+
+		/**
+		 * Whether a step is a "Run a flow" step, which starts other runs.
+		 *
+		 * @param {{nodeId: string}} step The step row.
+		 * @return {boolean} True for a sub-flow node.
+		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+		 */
+		isSubFlowStep(step) {
+			const node = (this.flow?.nodes || []).find(
+				(candidate) => candidate?.id === step?.nodeId,
+			)
+			return node?.type === 'openregister.sub-flow'
+		},
+
+		/**
+		 * The name of a child run's flow, or its short id when unknown.
+		 *
+		 * @param {object} child The child run row.
+		 * @return {string} The flow's name.
+		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+		 */
+		childFlowName(child) {
+			return this.flowNames[child?.flowId] || shortUuid(child?.flowId)
+		},
+
+		/**
 		 * Start the run again from the beginning and open the new run.
 		 *
 		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-run-actions-follow-what-the-api-accepts
@@ -806,7 +1415,7 @@ export default {
 			await this.act(async () => {
 				const response = await axios.post(
 					generateUrl(
-						`/apps/openregister/api/flow-runs/${this.uuid}/retry`,
+						`/apps/openregister/api/v1/flow-runs/${this.uuid}/retry`,
 					),
 					{},
 				)
@@ -830,7 +1439,7 @@ export default {
 			await this.act(async () => {
 				await axios.post(
 					generateUrl(
-						`/apps/openregister/api/flow-runs/${this.uuid}/resume`,
+						`/apps/openregister/api/v1/flow-runs/${this.uuid}/resume`,
 					),
 					{},
 				)

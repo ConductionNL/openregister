@@ -35,7 +35,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler;
  * schema as an external node; a ref that resolves to nothing is kept as a
  * dangling edge so the broken link shows. No object is read.
  *
- * @spec openspec/changes/modelling-schema-diagram/specs/schema-diagram/spec.md
+ * @spec openspec/specs/schema-diagram/spec.md
  */
 class RegisterModelService {
 
@@ -67,31 +67,64 @@ class RegisterModelService {
 	 *
 	 * @return array{nodes: list<array<string, mixed>>, edges: list<array<string, mixed>>}
 	 *
-	 * @spec openspec/changes/modelling-schema-diagram/specs/schema-diagram/spec.md
+	 * @spec openspec/specs/schema-diagram/spec.md
 	 */
 	public function model(Register $register): array {
+		$own   = $this->ownSchemas(register: $register);
 		$nodes = [];
-		$own = [];
-		foreach ($this->registers->getSchemasByRegisterId((int)$register->getId()) as $schema) {
-			$id = (string)$schema->getId();
-			$own[$id] = $schema;
+		foreach ($own as $id => $schema) {
 			$nodes[$id] = self::node(schema: $schema, external: false);
 		}
 
+		$edges = (new ModelEdgeMatches())->withoutInverseTwins(edges: $this->schemaEdges(own: $own));
+
+		return ['nodes' => array_values($this->withExternalNodes(nodes: $nodes, edges: $edges)), 'edges' => $edges];
+	}//end model()
+
+	/**
+	 * The register's own schemas by id.
+	 *
+	 * @param Register $register The register.
+	 *
+	 * @return array<array-key, Schema>
+	 */
+	private function ownSchemas(Register $register): array {
+		$own = [];
+		foreach ($this->registers->getSchemasByRegisterId((int)$register->getId()) as $schema) {
+			$own[(string)$schema->getId()] = $schema;
+		}
+
+		return $own;
+	}//end ownSchemas()
+
+	/**
+	 * The property and declared edges of the own schemas, in schema order.
+	 *
+	 * @param array<array-key, Schema> $own The register's own schemas by id.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function schemaEdges(array $own): array {
 		$edges = [];
 		foreach ($own as $id => $schema) {
 			// A numeric id key is an int again here; the model speaks of ids as strings.
-			$id = (string)$id;
-			foreach ($this->propertyEdges(from: $id, schema: $schema) as $edge) {
-				$edges[] = $edge;
-			}
-
-			foreach ($this->declaredEdges(from: $id, schema: $schema, edges: $edges) as $edge) {
-				$edges[] = $edge;
-			}
+			$id    = (string)$id;
+			$edges = array_merge($edges, $this->propertyEdges(from: $id, schema: $schema));
+			$edges = array_merge($edges, self::undrawn(candidates: $this->declaredEdges(from: $id, schema: $schema), edges: $edges));
 		}
 
-		$edges = self::withoutInverseTwins(edges: $edges);
+		return $edges;
+	}//end schemaEdges()
+
+	/**
+	 * The nodes, plus an external node for every edge target outside them.
+	 *
+	 * @param array<array-key, array<string, mixed>> $nodes The nodes by schema id.
+	 * @param list<array<string, mixed>>             $edges The edges.
+	 *
+	 * @return array<array-key, array<string, mixed>>
+	 */
+	private function withExternalNodes(array $nodes, array $edges): array {
 		foreach ($edges as $edge) {
 			$to = $edge['to'];
 			if ($to !== null && isset($nodes[$to]) === false) {
@@ -99,8 +132,8 @@ class RegisterModelService {
 			}
 		}
 
-		return ['nodes' => array_values($nodes), 'edges' => $edges];
-	}//end model()
+		return $nodes;
+	}//end withExternalNodes()
 
 	/**
 	 * The edges of a schema's `$ref` and `items.$ref` properties.
@@ -112,85 +145,136 @@ class RegisterModelService {
 	 */
 	private function propertyEdges(string $from, Schema $schema): array {
 		$edges = [];
-		foreach (($schema->getProperties() ?? []) as $name => $property) {
-			if (is_array($property) === false) {
-				continue;
+		foreach (array_filter($schema->getProperties(), 'is_array') as $name => $property) {
+			$ref = self::refOf(property: $property)[0];
+			if ($ref !== null) {
+				$label   = self::propertyLabel(name: (string)$name, property: $property);
+				$edges[] = $this->edge(from: $from, label: ['target' => $ref] + $label);
 			}
-
-			[$ref, $cardinality] = self::refOf(property: $property);
-			if ($ref === null) {
-				continue;
-			}
-
-			$edges[] = $this->edge(
-				from: $from,
-				target: $ref,
-				label: ['property' => (string)$name, 'cardinality' => $cardinality, 'inverse' => self::text(value: ($property['inversedBy'] ?? null))],
-				source: 'property'
-			);
 		}
 
 		return $edges;
 	}//end propertyEdges()
 
 	/**
-	 * The edges of a schema's declared relations, leaving out one a `$ref` property already draws.
+	 * The edge label of a `$ref` or `items.$ref` property.
 	 *
-	 * @param string                     $from   The schema id.
-	 * @param Schema                     $schema The schema.
-	 * @param list<array<string, mixed>> $edges  The edges drawn so far.
+	 * @param string               $name     The property name.
+	 * @param array<string, mixed> $property The property definition.
+	 *
+	 * @return array{property: string, cardinality: string, inverse: ?string, source: string}
+	 */
+	private static function propertyLabel(string $name, array $property): array {
+		return [
+			'property' => $name,
+			'cardinality' => self::refOf(property: $property)[1],
+			'inverse' => self::text(value: ($property['inversedBy'] ?? null)),
+			'source' => 'property',
+		];
+	}//end propertyLabel()
+
+	/**
+	 * The edges of a schema's declared relations.
+	 *
+	 * @param string $from   The schema id.
+	 * @param Schema $schema The schema.
 	 *
 	 * @return list<array<string, mixed>>
 	 */
-	private function declaredEdges(string $from, Schema $schema, array $edges): array {
+	private function declaredEdges(string $from, Schema $schema): array {
+		$declared = [];
+		foreach (self::declaredRelations(schema: $schema) as $entry) {
+			$edge = $this->declaredEdge(from: $from, entry: $entry);
+			if ($edge !== null) {
+				$declared[] = $edge;
+			}
+		}
+
+		return $declared;
+	}//end declaredEdges()
+
+	/**
+	 * The candidate edges that no edge drawn so far already draws, such as a `$ref` property.
+	 *
+	 * @param list<array<string, mixed>> $candidates The edges to add.
+	 * @param list<array<string, mixed>> $edges      The edges drawn so far.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private static function undrawn(array $candidates, array $edges): array {
+		$matches = new ModelEdgeMatches();
+
+		return array_values(
+			array_filter($candidates, static fn (array $edge): bool => $matches->drawn(edge: $edge, edges: $edges) === false)
+		);
+	}//end undrawn()
+
+	/**
+	 * The relation entries a schema's configuration declares; an entry that is no array is left out.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return array<array-key, array<string, mixed>>
+	 */
+	private static function declaredRelations(Schema $schema): array {
 		$declared = (($schema->getConfiguration() ?? [])[self::RELATIONS_KEY] ?? []);
 		if (is_array($declared) === false) {
 			return [];
 		}
 
-		$added = [];
-		foreach ($declared as $entry) {
-			if (is_array($entry) === false) {
-				continue;
-			}
+		return array_filter($declared, 'is_array');
+	}//end declaredRelations()
 
-			$name = self::text(value: ($entry['name'] ?? null));
-			$target = self::text(value: ($entry['target'] ?? null));
-			if ($name === null || $target === null) {
-				continue;
-			}
-
-			$cardinality = 'one';
-			if (($entry['cardinality'] ?? null) === 'many') {
-				$cardinality = 'many';
-			}
-
-			$edge = $this->edge(
-				from: $from,
-				target: $target,
-				label: ['property' => $name, 'cardinality' => $cardinality, 'inverse' => self::text(value: ($entry['inverseOf'] ?? null))],
-				source: 'declared'
-			);
-			if (self::drawn(edge: $edge, edges: $edges) === false) {
-				$added[] = $edge;
-			}
+	/**
+	 * The edge of one declared relation, or null when it names no relation or no target.
+	 *
+	 * @param string               $from  The schema id.
+	 * @param array<string, mixed> $entry The declared relation.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function declaredEdge(string $from, array $entry): ?array {
+		$name   = self::text(value: ($entry['name'] ?? null));
+		$target = self::text(value: ($entry['target'] ?? null));
+		if ($name === null || $target === null) {
+			return null;
 		}
 
-		return $added;
-	}//end declaredEdges()
+		return $this->edge(from: $from, label: ['target' => $target] + self::declaredLabel(name: $name, entry: $entry));
+	}//end declaredEdge()
+
+	/**
+	 * The edge label of a declared relation; any cardinality but `many` links one.
+	 *
+	 * @param string               $name  The relation name.
+	 * @param array<string, mixed> $entry The declared relation.
+	 *
+	 * @return array{property: string, cardinality: string, inverse: ?string, source: string}
+	 */
+	private static function declaredLabel(string $name, array $entry): array {
+		$cardinality = 'one';
+		if (($entry['cardinality'] ?? null) === 'many') {
+			$cardinality = 'many';
+		}
+
+		return [
+			'property' => $name,
+			'cardinality' => $cardinality,
+			'inverse' => self::text(value: ($entry['inverseOf'] ?? null)),
+			'source' => 'declared',
+		];
+	}//end declaredLabel()
 
 	/**
 	 * One edge; a target that does not resolve leaves it dangling.
 	 *
-	 * @param string                                                         $from   The schema id.
-	 * @param string                                                         $target The reference as declared.
-	 * @param array{property: string, cardinality: string, inverse: ?string} $label  The property, one or many, and the inverse.
-	 * @param string                                                         $source `property` or `declared`.
+	 * @param string                                                                                         $from  The schema id.
+	 * @param array{target: string, property: string, cardinality: string, inverse: ?string, source: string} $label The declared target and the label.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function edge(string $from, string $target, array $label, string $source): array {
-		$to = $this->refs->resolveSchemaReference(reference: $target, scope: RelationCascadeHandler::SYSTEM_SCOPE);
+	private function edge(string $from, array $label): array {
+		$to = $this->refs->resolveSchemaReference(reference: $label['target'], scope: RelationCascadeHandler::SYSTEM_SCOPE);
 
 		return [
 			'from' => $from,
@@ -198,62 +282,11 @@ class RegisterModelService {
 			'property' => $label['property'],
 			'cardinality' => $label['cardinality'],
 			'inverse' => $label['inverse'],
-			'source' => $source,
-			'target' => $target,
+			'source' => $label['source'],
+			'target' => $label['target'],
 			'dangling' => ($to === null),
 		];
 	}//end edge()
-
-	/**
-	 * Whether an edge with the same start, end and name is already drawn.
-	 *
-	 * @param array<string, mixed>       $edge  The edge.
-	 * @param list<array<string, mixed>> $edges The edges drawn so far.
-	 *
-	 * @return bool
-	 */
-	private static function drawn(array $edge, array $edges): bool {
-		foreach ($edges as $other) {
-			if ($other['from'] === $edge['from'] && $other['property'] === $edge['property']
-				&& ($other['to'] === $edge['to'] || $other['target'] === $edge['target'])
-			) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end drawn()
-
-	/**
-	 * The edges, without the second half of each inverse pair.
-	 *
-	 * A link declared on both ends (`a.x` inversedBy `y`, `b.y` inversedBy `x`)
-	 * is one line with two labels, so the second edge is left out.
-	 *
-	 * @param list<array<string, mixed>> $edges The edges.
-	 *
-	 * @return list<array<string, mixed>>
-	 */
-	private static function withoutInverseTwins(array $edges): array {
-		$kept = [];
-		foreach ($edges as $edge) {
-			$twin = false;
-			foreach ($kept as $earlier) {
-				if ($edge['to'] !== null && $earlier['from'] === $edge['to'] && $earlier['to'] === $edge['from']
-					&& $earlier['inverse'] === $edge['property'] && $edge['inverse'] === $earlier['property']
-				) {
-					$twin = true;
-					break;
-				}
-			}
-
-			if ($twin === false) {
-				$kept[] = $edge;
-			}
-		}
-
-		return $kept;
-	}//end withoutInverseTwins()
 
 	/**
 	 * The reference of a property and whether it links one or many.
@@ -300,8 +333,26 @@ class RegisterModelService {
 	 * @return array<string, mixed>
 	 */
 	private static function node(Schema $schema, bool $external): array {
+		return [
+			'id' => (string)$schema->getId(),
+			'slug' => $schema->getSlug(),
+			'title' => $schema->getTitle(),
+			'external' => $external,
+			'readable' => true,
+			'properties' => self::propertyTypes(schema: $schema),
+		];
+	}//end node()
+
+	/**
+	 * The name and type of each property of a schema; a property that is no array has no type.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return list<array{name: string, type: ?string}>
+	 */
+	private static function propertyTypes(Schema $schema): array {
 		$properties = [];
-		foreach (($schema->getProperties() ?? []) as $name => $property) {
+		foreach ($schema->getProperties() as $name => $property) {
 			$type = null;
 			if (is_array($property) === true) {
 				$type = self::text(value: ($property['type'] ?? null));
@@ -310,15 +361,8 @@ class RegisterModelService {
 			$properties[] = ['name' => (string)$name, 'type' => $type];
 		}
 
-		return [
-			'id' => (string)$schema->getId(),
-			'slug' => $schema->getSlug(),
-			'title' => $schema->getTitle(),
-			'external' => $external,
-			'readable' => true,
-			'properties' => $properties,
-		];
-	}//end node()
+		return $properties;
+	}//end propertyTypes()
 
 	/**
 	 * A schema outside the register: drawn in full when the caller may read it, nameless when not.

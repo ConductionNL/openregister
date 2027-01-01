@@ -38,6 +38,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use DateTime;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenantKeyRotationInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\Security\ICrypto;
@@ -144,8 +145,34 @@ class TenantKeyService implements TenantKeyRotationInterface {
 	 *
 	 * @spec openspec/specs/saas-multi-tenant/spec.md#new-active-keys-must-be-stored-encrypted-with-status-active
 	 */
+	#[\Override]
 	public function rotateTenantKey(string $tenantId): array {
-		$rotatedAt = (new DateTime())->format('c');
+		$rotatedAt    = (new DateTime())->format('c');
+		$retiredKeyId = $this->swapActiveKey(tenantId: $tenantId, rotatedAt: $rotatedAt);
+
+		$this->logger->info('Rotated tenant HMAC key', ['tenant_id' => $tenantId, 'rotated_at' => $rotatedAt]);
+
+		return [
+			'tenant_id' => $tenantId,
+			'rotated_at' => $rotatedAt,
+			'retired_key_id' => $retiredKeyId,
+		];
+	}//end rotateTenantKey()
+
+	/**
+	 * Retire the tenant's active key and insert its successor in one transaction;
+	 * a failure in either step rolls both back.
+	 *
+	 * @param string $tenantId  The tenant identifier.
+	 * @param string $rotatedAt The ISO-8601 rotation timestamp, the new key's creation time.
+	 *
+	 * @return int|null The id of the retired row, or null when the tenant had no active key.
+	 *
+	 * @throws \Throwable Whatever either step throws, after the rollback.
+	 *
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#new-active-keys-must-be-stored-encrypted-with-status-active
+	 */
+	private function swapActiveKey(string $tenantId, string $rotatedAt): ?int {
 		$this->db->beginTransaction();
 		try {
 			$retiredKeyId = $this->retireActiveKey(tenantId: $tenantId);
@@ -156,14 +183,8 @@ class TenantKeyService implements TenantKeyRotationInterface {
 			throw $e;
 		}
 
-		$this->logger->info('Rotated tenant HMAC key', ['tenant_id' => $tenantId, 'rotated_at' => $rotatedAt]);
-
-		return [
-			'tenant_id' => $tenantId,
-			'rotated_at' => $rotatedAt,
-			'retired_key_id' => $retiredKeyId,
-		];
-	}//end rotateTenantKey()
+		return $retiredKeyId;
+	}//end swapActiveKey()
 
 	/**
 	 * Retire the tenant's active key row, if there is one.
@@ -192,6 +213,7 @@ class TenantKeyService implements TenantKeyRotationInterface {
 	 *
 	 * @spec openspec/specs/saas-multi-tenant/spec.md
 	 */
+	#[\Override]
 	public function hasActiveKey(string $tenantId): bool {
 		return $this->fetchActiveRow(tenantId: $tenantId) !== null;
 	}//end hasActiveKey()
@@ -282,8 +304,21 @@ class TenantKeyService implements TenantKeyRotationInterface {
 	 */
 	private function insertKey(string $tenantId, string $createdAt): string {
 		$rawKey = $this->generateKey();
-		$encrypted = $this->crypto->encrypt($rawKey);
+		$this->insertActiveRow(tenantId: $tenantId, encrypted: $this->crypto->encrypt($rawKey), createdAt: $createdAt);
 
+		return $rawKey;
+	}//end insertKey()
+
+	/**
+	 * Insert an encrypted key as the tenant's active key row.
+	 *
+	 * @param string $tenantId  Tenant identifier
+	 * @param string $encrypted The encrypted key
+	 * @param string $createdAt ISO-8601 timestamp
+	 *
+	 * @return void
+	 */
+	private function insertActiveRow(string $tenantId, string $encrypted, string $createdAt): void {
 		$qb = $this->db->getQueryBuilder();
 		$qb->insert(self::TABLE)
 			->values(
@@ -295,9 +330,7 @@ class TenantKeyService implements TenantKeyRotationInterface {
 				]
 			)
 			->executeStatement();
-
-		return $rawKey;
-	}//end insertKey()
+	}//end insertActiveRow()
 
 	/**
 	 * Mark a key row as retired.

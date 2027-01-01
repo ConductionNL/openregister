@@ -14,12 +14,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\DAV\CalDAV\CalDavBackend;
 use OCA\OpenRegister\Db\CalendarLink;
 use OCA\OpenRegister\Db\CalendarLinkMapper;
-use OCA\OpenRegister\Service\CalendarEventKey;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CalendarEventKey;
 use OCA\OpenRegister\Service\CalendarEventService;
 use OCA\OpenRegister\Service\CalendarLinkService;
 use OCA\OpenRegister\Service\LinkSessionRuntime;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -30,14 +33,14 @@ use OCA\OpenRegister\Service\LinkTarget;
  * row of linkEvent() and createAndLinkEvent(), against
  * fixtures/calendar-link-write-golden.json. Set UPDATE_GOLDEN=1 to rewrite the fixture.
  * The linkedAt timestamp is replaced by a marker before comparing.
- *
- * @covers \OCA\OpenRegister\Service\CalendarLinkService
- * @uses   \OCA\OpenRegister\Db\CalendarLink
- * @uses \OCA\OpenRegister\Service\CalendarEventKey
- * @uses \OCA\OpenRegister\Service\CalendarObjectRef
- * @uses \OCA\OpenRegister\Service\LinkSessionRuntime
- * @uses \OCA\OpenRegister\Service\LinkTarget
  */
+#[CoversClass(\OCA\OpenRegister\Service\CalendarLinkService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CalendarLink::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\CalendarEventKey::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkSessionRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarVeventReader::class)]
 class CalendarLinkServiceWriteGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/calendar-link-write-golden.json';
@@ -64,8 +67,9 @@ class CalendarLinkServiceWriteGoldenTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 
 		$events = $this->createMock(CalendarEventService::class);
-		$events->method('createEvent')->willReturnCallback(function (...$args) use ($s) {
-			$this->calls[] = ['events.create', $args];
+		$events->method('createEvent')->willReturnCallback(function (LinkTarget $target, ...$rest) use ($s) {
+			// Recorded as register, schema, uuid, title, data: the golden predates the LinkTarget parameter.
+			$this->calls[] = ['events.create', [$target->registerId, $target->schemaId(), $target->objectUuid, ...$rest]];
 			return $s['created'];
 		});
 
@@ -133,10 +137,10 @@ class CalendarLinkServiceWriteGoldenTest extends TestCase {
 	 * @param array  $args The event data, or [calendarUri, eventUid].
 	 * @param array  $s    Scenario settings.
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testWriteMatchesGolden(string $kind, array $args, array $s): void {
 		$service = $this->service($s);
 		try {

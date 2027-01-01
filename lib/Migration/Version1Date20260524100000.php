@@ -60,6 +60,13 @@ class Version1Date20260524100000 extends SimpleMigrationStep {
 	private const TABLE = 'openregister_contact_links';
 
 	/**
+	 * The JSON file beside this migration that holds the Tier-2 columns, in the order they must be appended
+	 * (name => {type, options}). Driving them from a table keeps the change at one branch per concern instead of
+	 * one branch per column (which pushed NPath complexity to 256).
+	 */
+	private const COLUMNS_FILE = __DIR__ . '/contact-link-columns.json';
+
+	/**
 	 * Change the database schema.
 	 *
 	 * @param IOutput $output Migration output stream
@@ -68,6 +75,7 @@ class Version1Date20260524100000 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
@@ -85,54 +93,22 @@ class Version1Date20260524100000 extends SimpleMigrationStep {
 
 		$table = $schema->getTable(self::TABLE);
 
-		// Tier-2 columns, in the order they must be appended. Driving them from
-		// a table keeps this method at one branch per concern instead of one
-		// branch per column (which pushed NPath complexity to 256).
-		$newColumns = [
-			'schema_id' => [
-				'type' => Types::BIGINT,
-				'options' => [
-					'notnull' => false,
-					'default' => null,
-					'unsigned' => true,
-				],
-			],
-			'phone' => [
-				'type' => Types::STRING,
-				'options' => [
-					'notnull' => false,
-					'length' => 64,
-					'default' => null,
-				],
-			],
-			'org' => [
-				'type' => Types::STRING,
-				'options' => [
-					'notnull' => false,
-					'length' => 255,
-					'default' => null,
-				],
-			],
-			'avatar_url' => [
-				'type' => Types::STRING,
-				'options' => [
-					'notnull' => false,
-					'length' => 512,
-					'default' => null,
-				],
-			],
-			'metadata' => [
-				'type' => Types::TEXT,
-				'options' => [
-					'notnull' => false,
-					'default' => null,
-				],
-			],
-		];
+		$this->addMissingColumns(table: $table, output: $output);
+		$this->addMissingUniqueIndex(table: $table, output: $output);
 
-		$changed = false;
+		return $schema;
+	}//end changeSchema()
 
-		foreach ($newColumns as $columnName => $spec) {
+	/**
+	 * Append each Tier-2 column the table lacks, in order, writing a line for each.
+	 *
+	 * @param mixed   $table  The contact links table.
+	 * @param IOutput $output Migration output stream.
+	 *
+	 * @return void
+	 */
+	private function addMissingColumns(mixed $table, IOutput $output): void {
+		foreach ((new MigrationData())->read(file: self::COLUMNS_FILE)['columns'] as $columnName => $spec) {
 			if ($table->hasColumn(name: $columnName) === true) {
 				continue;
 			}
@@ -143,24 +119,28 @@ class Version1Date20260524100000 extends SimpleMigrationStep {
 				options: $spec['options']
 			);
 			$output->info(message: 'Added ' . $columnName . ' column to ' . self::TABLE);
-			$changed = true;
+		}
+	}//end addMissingColumns()
+
+	/**
+	 * Add the unique (object_uuid, contact_uid) index when the table lacks it.
+	 *
+	 * @param mixed   $table  The contact links table.
+	 * @param IOutput $output Migration output stream.
+	 *
+	 * @return void
+	 */
+	private function addMissingUniqueIndex(mixed $table, IOutput $output): void {
+		if ($table->hasIndex(name: 'idx_contact_object_uid_uniq') === true) {
+			return;
 		}
 
-		if ($table->hasIndex(name: 'idx_contact_object_uid_uniq') === false) {
-			$table->addUniqueIndex(
-				columnNames: ['object_uuid', 'contact_uid'],
-				indexName: 'idx_contact_object_uid_uniq'
-			);
-			$output->info(message: 'Added unique (object_uuid, contact_uid) index to ' . self::TABLE);
-			$changed = true;
-		}
-
-		if ($changed === false) {
-			return $schema;
-		}
-
-		return $schema;
-	}//end changeSchema()
+		$table->addUniqueIndex(
+			columnNames: ['object_uuid', 'contact_uid'],
+			indexName: 'idx_contact_object_uid_uniq'
+		);
+		$output->info(message: 'Added unique (object_uuid, contact_uid) index to ' . self::TABLE);
+	}//end addMissingUniqueIndex()
 
 	/**
 	 * Recreate the table when an earlier migration dropped it.

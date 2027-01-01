@@ -13,21 +13,22 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\Object\SaveObject\ClassificationFloorGuard;
 use OCA\OpenRegister\Service\Rbac\ClassificationScale;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A write may raise a classification and not lower it below its floor.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\ClassificationFloorGuard
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses   \OCA\OpenRegister\Service\Rbac\ClassificationLimits
- * @uses   \OCA\OpenRegister\Service\Rbac\ClassificationScale
- * @uses   \OCA\OpenRegister\Exception\ValidationException
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\ClassificationFloorGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AnnotationVocabulary::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationLimits::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationScale::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
 final class ClassificationFloorGuardTest extends TestCase {
 
 	private const LEVELS = ['openbaar', 'intern', 'zaakvertrouwelijk', 'geheim'];
@@ -75,6 +76,9 @@ final class ClassificationFloorGuardTest extends TestCase {
 		);
 	}
 
+	/**
+	 * @spec openspec/specs/classification-clearance/spec.md#scenario-lowering-below-the-type-default-is-refused
+	 */
 	public function testLoweringBelowTheTypeDefaultIsRefusedNamingBothLevels(): void {
 		$asked = [];
 		$guard = self::guard(['type-1' => ['minimum' => 'zaakvertrouwelijk']], $asked);
@@ -92,6 +96,9 @@ final class ClassificationFloorGuardTest extends TestCase {
 		$this->assertSame(['type-1'], $asked);
 	}
 
+	/**
+	 * @spec openspec/specs/classification-clearance/spec.md#scenario-raising-above-the-floor-is-allowed
+	 */
 	public function testRaisingAboveOrMatchingTheFloorIsAllowed(): void {
 		$guard = self::guard(['type-1' => ['minimum' => 'zaakvertrouwelijk']]);
 		$schema = self::schema(['property' => 'minimum', 'sourceRelation' => 'documentType']);

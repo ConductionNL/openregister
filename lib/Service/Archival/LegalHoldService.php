@@ -75,6 +75,7 @@ class LegalHoldService implements LegalHoldServiceInterface {
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
+	#[\Override]
 	public function placeHold(ObjectEntity $object, HoldOrder $order): ObjectEntity {
 		return $this->place(object: $object, action: $this->action(order: $order));
 	}//end placeHold()
@@ -92,7 +93,7 @@ class LegalHoldService implements LegalHoldServiceInterface {
 		// instead of overwriting the first one's reason.
 		$retention = (new LegalHoldLedger())->placeAction(retention: ($object->getRetention() ?? []), action: $action);
 		$object->setRetention($retention);
-		$this->records->objectMapper->update($object);
+		$this->records->objectWriter->update($object);
 
 		$facts = ['reason' => $action->reason, 'ownerKey' => $action->ownerKey, 'placedBy' => $action->stamp->userId];
 		$this->logger->info(message: '[LegalHoldService] Legal hold placed on object', context: $this->logContext(object: $object, facts: $facts));
@@ -123,6 +124,7 @@ class LegalHoldService implements LegalHoldServiceInterface {
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
+	#[\Override]
 	public function releaseHold(ObjectEntity $object, HoldOrder $order): ObjectEntity {
 		return $this->release(object: $object, action: $this->action(order: $order));
 	}//end releaseHold()
@@ -140,7 +142,7 @@ class LegalHoldService implements LegalHoldServiceInterface {
 		// every hold, as a release always did.
 		$retention = (new LegalHoldLedger())->releaseAction(retention: ($object->getRetention() ?? []), action: $action);
 		$object->setRetention($retention);
-		$this->records->objectMapper->update($object);
+		$this->records->objectWriter->update($object);
 
 		$facts = ['releaseReason' => $action->reason, 'ownerKey' => $action->ownerKey, 'releasedBy' => $action->stamp->userId];
 		$this->logger->info(message: '[LegalHoldService] Legal hold released on object', context: $this->logContext(object: $object, facts: $facts));
@@ -199,6 +201,7 @@ class LegalHoldService implements LegalHoldServiceInterface {
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
+	#[\Override]
 	public function bulkPlaceHold(RegisterSchemaRef $table, string $reason): void {
 		$this->queueBulkHold(
 			job: ['schemaId' => (int)$table->schema, 'registerId' => (int)$table->register, 'reason' => $reason, 'placedBy' => $this->getCurrentUserId()]
@@ -232,6 +235,7 @@ class LegalHoldService implements LegalHoldServiceInterface {
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
+	#[\Override]
 	public function listActiveHolds(): array {
 		if ($this->records->scanner === null) {
 			return ['results' => [], 'total' => 0, 'truncated' => false];

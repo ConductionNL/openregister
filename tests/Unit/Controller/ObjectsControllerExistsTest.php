@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\ObjectsController;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectsControllerFactory;
@@ -34,7 +34,7 @@ use Psr\Log\LoggerInterface;
  * for it: checking only the 401 would pass on an implementation that queried
  * every register first and then discarded the answer.
  *
- * @package Unit\Controller
+ * @package OCA\OpenRegister\Tests\Unit\Controller
  *
  * @spec openspec/specs/cross-register-existence-query/spec.md#requirement-a-probe-is-authorised-as-the-read-it-replaces
  */
@@ -72,7 +72,7 @@ class ObjectsControllerExistsTest extends TestCase {
 			$this->createMock(IGroupManager::class),
 			$this->createMock(ExportService::class),
 			$this->createMock(ImportService::class),
-			$this->createMock(originalClassName: IEventDispatcher::class),
+			$this->createMock(IEventDispatcher::class),
 			$this->createMock(LoggerInterface::class)
 		);
 	}

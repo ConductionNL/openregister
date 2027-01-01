@@ -25,41 +25,45 @@ use OCA\OpenRegister\Listener\FlowNodeRegistrationListener;
 use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionNamedType;
 
-/**
- * @covers \OCA\OpenRegister\Listener\FlowNodeRegistrationListener
- * @uses \OCA\OpenRegister\Listener\FlowNodes\ActionFlowNodes
- * @uses \OCA\OpenRegister\Listener\FlowNodes\BoundaryFlowNodes
- * @uses \OCA\OpenRegister\Listener\FlowNodes\BranchFlowNodes
- * @uses \OCA\OpenRegister\Listener\FlowNodes\CaseFlowNodes
- * @uses \OCA\OpenRegister\Listener\FlowNodes\CoordinationFlowNodes
- * @uses \OCA\OpenRegister\Listener\FlowNodes\CoreFlowNodes
- * @uses \OCA\OpenRegister\Listener\FlowNodes\DataMappingFlowNodes
- * @uses \OCA\OpenRegister\Listener\FlowNodes\DataShapingFlowNodes
- * @uses \OCA\OpenRegister\Listener\FlowNodes\DestinationFlowNodes
- * @uses \OCA\OpenRegister\Listener\FlowNodes\EvaluationFlowNodes
- * @uses \OCA\OpenRegister\Listener\FlowNodes\FieldFlowNodes
- * @uses \OCA\OpenRegister\Listener\FlowNodes\HandOffFlowNodes
- * @uses \OCA\OpenRegister\Listener\FlowNodes\HumanTaskFlowNodes
- * @uses \OCA\OpenRegister\Listener\FlowNodes\ItemHandlingFlowNodes
- * @uses \OCA\OpenRegister\Listener\FlowNodes\ItemListFlowNodes
- * @uses \OCA\OpenRegister\Listener\FlowNodes\ItemLoopFlowNodes
- * @uses \OCA\OpenRegister\Listener\FlowNodes\LockFlowNodes
- * @uses \OCA\OpenRegister\Listener\FlowNodes\MessagingFlowNodes
- * @uses \OCA\OpenRegister\Listener\FlowNodes\ObjectChangeFlowNodes
- * @uses \OCA\OpenRegister\Listener\FlowNodes\ObjectFlowNodes
- * @uses \OCA\OpenRegister\Listener\FlowNodes\ObjectLookupFlowNodes
- * @uses \OCA\OpenRegister\Listener\FlowNodes\OutputFlowNodes
- * @uses \OCA\OpenRegister\Listener\FlowNodes\ReshapingFlowNodes
- * @uses \OCA\OpenRegister\Listener\FlowNodes\RoutingFlowNodes
- * @uses \OCA\OpenRegister\Listener\FlowNodes\TriggerFlowNodes
- * @uses \OCA\OpenRegister\Listener\FlowNodes\WaitAndBranchFlowNodes
- * @uses \OCA\OpenRegister\Listener\FlowNodes\WaitFlowNodes
- * @uses \OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent
- */
+#[CoversClass(\OCA\OpenRegister\Listener\FlowNodeRegistrationListener::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\ActionFlowNodes::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\BoundaryFlowNodes::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\BranchFlowNodes::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\CaseFlowNodes::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\CoordinationFlowNodes::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\CoreFlowNodes::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\DataMappingFlowNodes::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\DataShapingFlowNodes::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\DestinationFlowNodes::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\EvaluationFlowNodes::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\FieldFlowNodes::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\HandOffFlowNodes::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\HumanTaskFlowNodes::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\ItemHandlingFlowNodes::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\ItemCombineFlowNodes::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\ItemListFlowNodes::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\JoinFlowNodes::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\ItemLoopFlowNodes::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\LockFlowNodes::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\MessagingFlowNodes::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\ObjectChangeFlowNodes::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\ObjectFlowNodes::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\ObjectLookupFlowNodes::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\OutputFlowNodes::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\ReshapingFlowNodes::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\RoutingFlowNodes::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\TriggerFlowNodes::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\OptionalFlowNodes::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\OutboundFlowNodes::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\WaitAndBranchFlowNodes::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\WaitFlowNodes::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent::class)]
 class FlowNodeRegistrationOrderTest extends TestCase {
 
 	/**
@@ -119,6 +123,10 @@ class FlowNodeRegistrationOrderTest extends TestCase {
 				$ns . 'ActionInputsNodeInterface',
 				$ns . 'ExplodeNodeInterface',
 				$ns . 'FilterNodeInterface',
+				$ns . 'AggregateNodeInterface',
+				$ns . 'AntiJoinNodeInterface',
+				$ns . 'JoinNodeInterface',
+				$ns . 'CollectNodeInterface',
 				$ns . 'WaitNodeInterface',
 				$ns . 'AwaitSignalNodeInterface',
 				$ns . 'SwitchNodeInterface',
@@ -129,8 +137,14 @@ class FlowNodeRegistrationOrderTest extends TestCase {
 				$ns . 'RouterNodeInterface',
 				$ns . 'ObjectWriteNodeInterface',
 				$ns . 'TransitionNodeInterface',
+				$ns . 'TagObjectNodeInterface',
+				$ns . 'ObjectNoteNodeInterface',
+				$ns . 'ObjectFollowNodeInterface',
 				$ns . 'LinkObjectNodeInterface',
 				$ns . 'ObjectReadNodeInterface',
+				$ns . 'AuditTrailNodeInterface',
+				$ns . 'ExtendInputNodeInterface',
+				$ns . 'EntityReadNodeInterface',
 				$ns . 'FlowStateNodeInterface',
 				$ns . 'MapNodeInterface',
 				$ns . 'IterateNodeInterface',
@@ -138,6 +152,7 @@ class FlowNodeRegistrationOrderTest extends TestCase {
 				$ns . 'SendNotificationNodeInterface',
 				$ns . 'SendEmailNodeInterface',
 				$ns . 'SendTalkMessageNodeInterface',
+				$ns . 'SurveyInviteNodeInterface',
 				$ns . 'UserTaskNodeInterface',
 				$ns . 'PortalTaskNodeInterface',
 				$ns . 'LockObjectNodeInterface',
@@ -147,6 +162,13 @@ class FlowNodeRegistrationOrderTest extends TestCase {
 				$ns . 'TriggerObjectNodeInterface',
 				$ns . 'TriggerScheduleNodeInterface',
 				$ns . 'TriggerManualNodeInterface',
+				$ns . 'TriggerCalendarNodeInterface',
+				$ns . 'TriggerWebhookNodeInterface',
+				$ns . 'HarvestSourceNodeInterface',
+				// The code step hides itself while its runner is absent; the write-file step follows it.
+				$ns . 'CodeNodeInterface',
+				$ns . 'WriteFileNodeInterface',
+				$ns . 'McpClientNodeInterface',
 			],
 			$registered
 		);

@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
+ * @spec openspec/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
  */
 
 declare(strict_types=1);
@@ -37,9 +37,19 @@ use OCP\Migration\IOutput;
 /**
  * Add nullable `page` and `box` to openregister_entity_relations.
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
+ * @spec openspec/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
  */
 class Version1Date20261113150000 extends TargetedMigrationStep {
+
+	/**
+	 * Where on its page a relation was found, in the order the columns are added: name => [type, options].
+	 *
+	 * @var array<string, array{0: string, 1: array<string, mixed>}>
+	 */
+	private const POSITION_COLUMNS = [
+		'page' => [Types::INTEGER, ['notnull' => false, 'unsigned' => true]],
+		'box' => [Types::JSON, ['notnull' => false]],
+	];
 
 	/**
 	 * Change the database schema.
@@ -50,8 +60,9 @@ class Version1Date20261113150000 extends TargetedMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null The schema, changed or not.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
@@ -62,14 +73,11 @@ class Version1Date20261113150000 extends TargetedMigrationStep {
 		}
 
 		$table = $schema->getTable('openregister_entity_relations');
-		if ($table->hasColumn('page') === false) {
-			$table->addColumn('page', Types::INTEGER, ['notnull' => false, 'unsigned' => true]);
-			$output->info('Added page to openregister_entity_relations');
-		}
-
-		if ($table->hasColumn('box') === false) {
-			$table->addColumn('box', Types::JSON, ['notnull' => false]);
-			$output->info('Added box to openregister_entity_relations');
+		foreach (self::POSITION_COLUMNS as $column => [$type, $columnOptions]) {
+			if ($table->hasColumn($column) === false) {
+				$table->addColumn($column, $type, $columnOptions);
+				$output->info('Added ' . $column . ' to openregister_entity_relations');
+			}
 		}
 
 		return $schema;

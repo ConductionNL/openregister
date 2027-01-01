@@ -31,7 +31,7 @@ use OCP\IUserManager;
  * concrete format classes. Each method constructs exactly what its caller
  * constructed before.
  *
- * @spec openspec/specs/extended-field-types/spec.md#REQ-EFT-005
+ * @spec openspec/specs/extended-field-types/spec.md#requirement-the-schema-editor-and-the-openapi-document-know-both-types
  */
 final class FormatFactory {
 
@@ -39,7 +39,8 @@ final class FormatFactory {
 	 * The custom string formats ValidateObject registers on its opis validator.
 	 *
 	 * `date-time` accepts ISO 8601 input (optional seconds/timezone), overriding the
-	 * opis built-in format whose regex mandates seconds.
+	 * opis built-in format whose regex mandates seconds. `email` overrides the
+	 * built-in too, with the check the form clients make (see EmailFormat).
 	 *
 	 * @param IUserManager $userManager Resolves the `user` format's uids.
 	 * @param Closure      $planned     Whether a uid is planned in the same save (fn (string $uid): bool).
@@ -47,23 +48,45 @@ final class FormatFactory {
 	 * @return array<string, object> The resolvers by format.
 	 */
 	public static function customStringFormats(IUserManager $userManager, Closure $planned): array {
+		// The Dutch and web formats are built by their own groups; the order of the keys is unchanged.
+		$dutch = DutchStringFormats::all();
+		$web   = WebStringFormats::all();
+
 		return [
-			'bsn'       => new BsnFormat(),
-			'license-plate-nl' => new LicensePlateNlFormat(),
-			'iban'      => new IbanFormat(),
+			'bsn'              => $dutch['bsn'],
+			'license-plate-nl' => $dutch['license-plate-nl'],
+			'iban'             => $dutch['iban'],
+			...self::generalStringFormats(userManager: $userManager, planned: $planned),
+			'website'          => $web['website'],
+			'nl-phone'         => $dutch['nl-phone'],
+			'email'            => $web['email'],
+		];
+	}//end customStringFormats()
+
+	/**
+	 * The string formats that are neither Dutch nor web formats, in their registration order.
+	 *
+	 * @param IUserManager $userManager Resolves the `user` format's uids.
+	 * @param Closure      $planned     Whether a uid is planned in the same save (fn (string $uid): bool).
+	 *
+	 * @return array<string, object> The resolvers by format.
+	 */
+	private static function generalStringFormats(IUserManager $userManager, Closure $planned): array {
+		return [
 			'semver'    => new SemVerFormat(),
 			'cron'      => new CronFormat(),
+			'time-zone' => new TimeZoneFormat(),
 			'user'      => new UserFormat(userManager: $userManager, planned: $planned),
 			'date-time' => new Iso8601DateTimeFormat(),
 		];
-	}//end customStringFormats()
+	}//end generalStringFormats()
 
 	/**
 	 * A new extended field type validator.
 	 *
 	 * @return ExtendedFieldTypeValidatorInterface The validator.
 	 *
-	 * @spec openspec/specs/extended-field-types/spec.md#REQ-EFT-005
+	 * @spec openspec/specs/extended-field-types/spec.md#requirement-the-schema-editor-and-the-openapi-document-know-both-types
 	 */
 	public static function extendedFieldTypes(): ExtendedFieldTypeValidatorInterface {
 		return new ExtendedFieldTypeValidator();
@@ -79,7 +102,7 @@ final class FormatFactory {
 	 *
 	 * @return boolean True for a semantic version.
 	 *
-	 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	public function isSemanticVersion(mixed $value): bool {
 		return (new SemVerFormat())->validate(data: $value);

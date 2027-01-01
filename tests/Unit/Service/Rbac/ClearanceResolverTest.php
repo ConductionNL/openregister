@@ -11,15 +11,18 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Service\Rbac\ClassificationScale;
 use OCA\OpenRegister\Service\Rbac\ClearanceResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A principal's clearance from declared group mappings.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\ClearanceResolver
- * @uses   \OCA\OpenRegister\Service\Rbac\ClassificationScale
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ClearanceResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationClearances::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationScale::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ClearanceResolverTest extends TestCase {
 
 	/**
@@ -44,6 +47,9 @@ final class ClearanceResolverTest extends TestCase {
 		$this->assertSame('intern', $resolver->resolve(self::scale(), 'bob', ['medewerkers', 'stale']));
 	}
 
+	/**
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-principals-clearance-comes-from-declared-group-mappings
+	 */
 	public function testAnUnmappedUserTakesTheDeclaredDefaultAndIsLogged(): void {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with($this->logicalAnd(
@@ -69,5 +75,22 @@ final class ClearanceResolverTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 		$this->assertSame('zeer_geheim', (new ClearanceResolver($logger))->forAdministrator(self::scale()));
+	}
+
+	public function testOnABindingScaleAnAdministratorResolvesFromTheirGroups(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with($this->stringContains('"beheer"'));
+		$resolver = new ClearanceResolver($logger);
+		$binding  = self::scale([ClassificationScale::ADMINISTRATOR_CLEARANCE => 'groups', 'default' => 'intern']);
+
+		$this->assertSame('geheim', $resolver->forAdministrator($binding, ['admin', 'recherche'], 'beheer'));
+		$this->assertSame('intern', $resolver->forAdministrator($binding, ['admin'], 'beheer'));
+	}
+
+	public function testAnUnknownAdministratorClearanceValueKeepsTheTopLevel(): void {
+		$resolver = new ClearanceResolver($this->createMock(LoggerInterface::class));
+
+		$this->assertSame('zeer_geheim', $resolver->forAdministrator(self::scale([ClassificationScale::ADMINISTRATOR_CLEARANCE => 'top']), ['admin']));
+		$this->assertSame('zeer_geheim', $resolver->forAdministrator(self::scale([ClassificationScale::ADMINISTRATOR_CLEARANCE => 'everyone']), ['admin']));
 	}
 }

@@ -154,6 +154,7 @@ class ChatCompatMiddleware extends Middleware {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 */
+	#[\Override]
 	public function beforeController($controller, $methodName): void {
 		$hermiqPath = $this->resolveHermiqPath(controller: $controller, methodName: $methodName);
 		if ($hermiqPath === null) {
@@ -162,9 +163,7 @@ class ChatCompatMiddleware extends Middleware {
 
 		$response = $this->attemptProxy(controller: $controller, hermiqPath: $hermiqPath);
 		if ($response === null) {
-			// Unreachable / transport failure — fall back to local serving.
-			// Do NOT throw; returning normally lets the real controller
-			// method run exactly as it would with the proxy off.
+			// Unreachable: returning lets the controller run as with the proxy off.
 			return;
 		}
 
@@ -242,6 +241,7 @@ class ChatCompatMiddleware extends Middleware {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 */
+	#[\Override]
 	public function afterException($controller, $methodName, Exception $exception): Response {
 		if ($exception instanceof ChatProxiedResponseException) {
 			return $exception->getResponse();
@@ -264,6 +264,7 @@ class ChatCompatMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
+	#[\Override]
 	public function afterController($controller, $methodName, Response $response): Response {
 		if ($this->isChatFamilyController(controller: $controller) === true) {
 			self::addDeprecationHeaders(response: $response);

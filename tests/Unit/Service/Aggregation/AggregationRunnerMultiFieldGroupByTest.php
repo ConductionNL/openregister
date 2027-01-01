@@ -23,12 +23,12 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/aggregation-multi-field-groupby/specs/aggregation-api/spec.md
+ * @spec openspec/specs/aggregation-api/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Aggregation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
@@ -40,8 +40,13 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationCache;
+use OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
+use OCA\OpenRegister\Service\Aggregation\AggregationAccess;
+use OCA\OpenRegister\Service\Aggregation\AggregationCaller;
+use OCA\OpenRegister\Service\Aggregation\AggregationPresentation;
+use OCA\OpenRegister\Service\Aggregation\AggregationSources;
 use OCA\OpenRegister\Service\LanguageService;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
@@ -93,6 +98,8 @@ class AggregationRunnerMultiFieldGroupByTest extends TestCase {
 	/**
 	 * Two-field native groupBy returns one row per distinct (vendor, bucket)
 	 * tuple with the correct SUM, and the emitted SQL is a real GROUP BY a, b.
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md#scenario-two-field-native-groupby-returns-one-row-per-distinct-tuple
 	 */
 	public function testNativeTwoFieldGroupBySum(): void {
 		$runner = $this->makeNativeRunner(capturedSql: $captured);
@@ -100,7 +107,9 @@ class AggregationRunnerMultiFieldGroupByTest extends TestCase {
 			metric: 'sum',
 			field: 'amount',
 			filter: self::STATE_FILTER,
-			groupBy: ['fields' => ['vendorId', 'dueDateBucket']]
+			layout: new AggregationLayout(
+				groupBy: ['fields' => ['vendorId', 'dueDateBucket']]
+			)
 		);
 
 		$result = $runner->runAdhoc(register: $this->makeRegister(), schema: $this->makeSchema(), query: $query);
@@ -130,7 +139,9 @@ class AggregationRunnerMultiFieldGroupByTest extends TestCase {
 		$query = AggregationQuery::create(
 			metric: 'count',
 			filter: self::STATE_FILTER,
-			groupBy: ['vendorId', 'dueDateBucket']
+			layout: new AggregationLayout(
+				groupBy: ['vendorId', 'dueDateBucket']
+			)
 		);
 
 		$result = $runner->runAdhoc(register: $this->makeRegister(), schema: $this->makeSchema(), query: $query);
@@ -146,6 +157,8 @@ class AggregationRunnerMultiFieldGroupByTest extends TestCase {
 	/**
 	 * Single-field groupBy keeps the backward-compatible `{key, value}`
 	 * shape on the native path (no `keys` map).
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md#scenario-single-field-groupby-stays-backward-compatible
 	 */
 	public function testNativeSingleFieldGroupByIsBackwardCompatible(): void {
 		$runner = $this->makeNativeRunner(capturedSql: $captured);
@@ -153,7 +166,9 @@ class AggregationRunnerMultiFieldGroupByTest extends TestCase {
 			metric: 'sum',
 			field: 'amount',
 			filter: self::STATE_FILTER,
-			groupBy: ['field' => 'vendorId']
+			layout: new AggregationLayout(
+				groupBy: ['field' => 'vendorId']
+			)
 		);
 
 		$result = $runner->runAdhoc(register: $this->makeRegister(), schema: $this->makeSchema(), query: $query);
@@ -174,6 +189,8 @@ class AggregationRunnerMultiFieldGroupByTest extends TestCase {
 	/**
 	 * The native-SQL and PHP-fallback paths agree on the exact same grouped
 	 * tuples and values for the two-field sum aggregation.
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md#scenario-native-and-php-fallback-paths-agree
 	 */
 	public function testNativeAndPhpFallbackAgree(): void {
 		$native = $this->makeNativeRunner(capturedSql: $ignored)->runAdhoc(
@@ -183,7 +200,9 @@ class AggregationRunnerMultiFieldGroupByTest extends TestCase {
 				metric: 'sum',
 				field: 'amount',
 				filter: self::STATE_FILTER,
-				groupBy: ['fields' => ['vendorId', 'dueDateBucket']]
+				layout: new AggregationLayout(
+					groupBy: ['fields' => ['vendorId', 'dueDateBucket']]
+				)
 			)
 		);
 
@@ -194,7 +213,9 @@ class AggregationRunnerMultiFieldGroupByTest extends TestCase {
 				metric: 'sum',
 				field: 'amount',
 				filter: self::STATE_FILTER,
-				groupBy: ['fields' => ['vendorId', 'dueDateBucket']]
+				layout: new AggregationLayout(
+					groupBy: ['fields' => ['vendorId', 'dueDateBucket']]
+				)
 			)
 		);
 
@@ -293,8 +314,8 @@ class AggregationRunnerMultiFieldGroupByTest extends TestCase {
 
 		$entities = [];
 		foreach ($this->dataset() as $row) {
-			$entity = $this->createMock(ObjectEntity::class);
-			$entity->method('getObject')->willReturn($row);
+			$entity = new ObjectEntity();
+			$entity->setObject($row);
 			$entities[] = $entity;
 		}
 
@@ -366,7 +387,7 @@ class AggregationRunnerMultiFieldGroupByTest extends TestCase {
 		$permissionHandler->method('hasPermission')->willReturn(true);
 
 		$cache = $this->createMock(AggregationCache::class);
-		$cache->method('getAdhoc')->willReturn(null);
+		$cache->method('get')->willReturn(null);
 
 		$translationHandler = $this->createMock(TranslationHandler::class);
 		$translationHandler->method('getTranslatableProperties')->willReturn([]);
@@ -375,16 +396,24 @@ class AggregationRunnerMultiFieldGroupByTest extends TestCase {
 		$languageService->method('shouldReturnAllTranslations')->willReturn(false);
 
 		return new AggregationRunner(
-			catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->createMock(RegisterMapper::class), schemas: $this->createMock(SchemaMapper::class), tables: $magicMapper),
-			placeholders: new PlaceholderResolver($userSession),
-			db: $db,
+			sources: new AggregationSources(
+				catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->createMock(RegisterMapper::class), schemas: $this->createMock(SchemaMapper::class), tables: $magicMapper),
+				db: $db
+			),
 			cache: $cache,
-			permissionHandler: $permissionHandler,
-			userSession: $userSession,
-			organisationService: $organisationService,
-			organizationHandler: $this->orgHandlerScopedTo('__no_active_org__'),
-			translationHandler: $translationHandler,
-			languageService: $languageService,
+			access: new AggregationAccess(
+				permissionHandler: $permissionHandler,
+				organizationHandler: $this->orgHandlerScopedTo('__no_active_org__')
+			),
+			caller: new AggregationCaller(
+				userSession: $userSession,
+				organisationService: $organisationService,
+				placeholders: new PlaceholderResolver($userSession)
+			),
+			presentation: new AggregationPresentation(
+				translationHandler: $translationHandler,
+				languageService: $languageService
+			)
 		);
 	}
 

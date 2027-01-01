@@ -529,7 +529,7 @@ class FlowTimer extends Entity implements JsonSerializable, FlowTimerInterface {
 	 * Constructor: declares the column types.
 	 */
 	public function __construct() {
-		foreach (FlowTimerFieldTypes::TYPES as $fieldName => $type) {
+		foreach (FlowTimerFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()
@@ -541,6 +541,7 @@ class FlowTimer extends Entity implements JsonSerializable, FlowTimerInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-business-timer-is-durable-subject-bound-and-cancelled-by-completion
 	 */
+	#[\Override]
 	public function isOpen(): bool {
 		return in_array((string)$this->state, self::TERMINAL_STATES, true) === false;
 	}//end isOpen()
@@ -552,6 +553,7 @@ class FlowTimer extends Entity implements JsonSerializable, FlowTimerInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-an-advisory-due-date-notifies-an-enforcing-expiry-transitions
 	 */
+	#[\Override]
 	public function isEnforcing(): bool {
 		return $this->purpose === self::PURPOSE_EXPIRY && $this->onExpiry !== null && $this->onExpiry !== '';
 	}//end isEnforcing()

@@ -77,6 +77,7 @@ class Version1Date20260728000000 extends SimpleMigrationStep {
 	 *
 	 * @spec exclude See class-level note — additive nullable quota columns only.
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema

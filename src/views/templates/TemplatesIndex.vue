@@ -94,6 +94,7 @@ import OffsetPager from '../../components/shared/OffsetPager.vue'
 import { displayDateTime } from '../../services/displayDateTime.js'
 import { refreshAction } from '../../services/menuActions.js'
 import { offsetPaging } from '../offsetPaging.js'
+import { wrappedColumn } from '../wrappedColumn.js'
 
 /**
  * Main view for managing templates
@@ -134,10 +135,10 @@ export default {
 		 */
 		columns() {
 			return [
-				{ key: 'name', label: t('openregister', 'Name'), cellClass: 'cn-cell--wrap' },
+				wrappedColumn('name', t('openregister', 'Name')),
 				{ key: 'type', label: t('openregister', 'Type') },
-				{ key: 'description', label: t('openregister', 'Description'), cellClass: 'cn-cell--wrap' },
-				{ key: 'updatedAt', label: t('openregister', 'Updated At') },
+				wrappedColumn('description', t('openregister', 'Description')),
+				{ key: 'updatedAt', label: t('openregister', 'Updated at') },
 			]
 		},
 	},
@@ -159,7 +160,7 @@ export default {
 		templateActions(template) {
 			return [
 				{
-					label: t('openregister', 'View Details'),
+					label: t('openregister', 'View details'),
 					icon: EyeOutline,
 					run: () => this.viewTemplate(template),
 				},
@@ -199,7 +200,7 @@ export default {
 				// }
 				//
 				// const response = await axios.get(
-				//     generateUrl('/apps/openregister/api/templates'),
+				//     generateUrl('/apps/openregister/api/v1/templates'),
 				//     { params },
 				// )
 				//

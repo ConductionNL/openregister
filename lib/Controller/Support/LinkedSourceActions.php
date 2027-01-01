@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use Closure;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 
@@ -50,28 +51,43 @@ final class LinkedSourceActions {
 	/**
 	 * The optional `search` param of a picker, as a string.
 	 *
-	 * @param IRequest $request The HTTP request.
-	 *
 	 * @return string|null The search, or null when absent.
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
 	 */
-	public static function search(IRequest $request): ?string {
-		return self::optionalString(request: $request, param: 'search');
+	public function search(): ?string {
+		return $this->optionalString(param: 'search');
 	}//end search()
+
+	/**
+	 * The page of a free-text search: the query from `q`, else `search`, and the `limit` (default 25) and `offset`
+	 * (default 0) params as given; the service clamps them.
+	 *
+	 * @return ListQuery The page.
+	 *
+	 * @spec openspec/specs/integration-xwiki/spec.md
+	 */
+	public function searchPage(): ListQuery {
+		$query = ($this->optionalString(param: 'q') ?? $this->search());
+
+		return new ListQuery(
+			limit: (int)$this->request->getParam('limit', 25),
+			offset: (int)$this->request->getParam('offset', 0),
+			search: $query
+		);
+	}//end searchPage()
 
 	/**
 	 * An optional request param, as a string.
 	 *
-	 * @param IRequest $request The HTTP request.
-	 * @param string   $param   The param's name.
+	 * @param string $param The param's name.
 	 *
 	 * @return string|null The value, or null when absent.
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
 	 */
-	public static function optionalString(IRequest $request, string $param): ?string {
-		$value = $request->getParam($param);
+	public function optionalString(string $param): ?string {
+		$value = $this->request->getParam($param);
 		if ($value === null) {
 			return null;
 		}
@@ -137,7 +153,7 @@ final class LinkedSourceActions {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
 	 */
-	public static function unlink(Closure $unlink): Closure {
+	public function unlink(Closure $unlink): Closure {
 		return static function (ObjectEntity $object) use ($unlink): JSONResponse {
 			$unlink($object->getUuid());
 

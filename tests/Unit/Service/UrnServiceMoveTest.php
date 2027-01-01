@@ -16,7 +16,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/capability-rows-stated-requirements/specs/urn-resource-addressing/spec.md#requirement-a-record-keeps-its-urn-when-it-moves-to-another-register-or-schema
+ * @spec openspec/specs/urn-resource-addressing/spec.md#requirement-a-record-keeps-its-urn-when-it-moves-to-another-register-or-schema
  */
 
 declare(strict_types=1);
@@ -40,13 +40,21 @@ use OCA\OpenRegister\Service\UrnService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\UrnService
- */
+#[CoversClass(\OCA\OpenRegister\Service\UrnService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Urn\UrnCatalogLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Urn\UrnInstanceSlug::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Urn\UrnMoveTrail::class)]
 class UrnServiceMoveTest extends TestCase {
 
 	private const UUID = '1c1c970f-d50c-4943-8128-78999e240eec';
@@ -82,8 +90,8 @@ class UrnServiceMoveTest extends TestCase {
 	 * @return AuditTrail
 	 */
 	private function moved(array $from, array $to): AuditTrail {
-		$entry = $this->createMock(AuditTrail::class);
-		$entry->method('getChanged')->willReturn(['from' => $from, 'to' => $to]);
+		$entry = new AuditTrail();
+		$entry->setChanged(['from' => $from, 'to' => $to]);
 
 		return $entry;
 	}
@@ -129,19 +137,24 @@ class UrnServiceMoveTest extends TestCase {
 			}
 		);
 
+		$logger = $this->createMock(LoggerInterface::class);
+		$urls   = $urls;
+
 		return new UrnService(
-			new SchemaCatalog(registers: $registers, schemas: $schemas, tables: $this->createMock(MagicMapperInterface::class)),
-			$urls,
-			$config,
-			$this->createMock(LoggerInterface::class),
-			$trail
+			lookup: new \OCA\OpenRegister\Service\Urn\UrnCatalogLookup(
+				catalog: new SchemaCatalog(registers: $registers, schemas: $schemas, tables: $this->createMock(MagicMapperInterface::class)),
+				logger: $logger
+			),
+			urlGenerator: $urls,
+			moves: new \OCA\OpenRegister\Service\Urn\UrnMoveTrail(trail: $trail, logger: $logger),
+			instance: new \OCA\OpenRegister\Service\Urn\UrnInstanceSlug(appConfig: $config, urlGenerator: $urls)
 		);
 	}
 
 	public function testTheOldUrnOfAMovedRecordAnswersItsNewAddress(): void {
 		$service = $this->service([$this->moved(from: ['register' => 1, 'schema' => 2], to: ['register' => 3, 'schema' => 4])]);
 
-		$this->assertSame(self::BASE . '/apps/openregister/api/objects/archief/besluit/' . self::UUID, $service->resolveUrl(self::OLD_URN));
+		$this->assertSame(self::BASE . '/apps/openregister/api/v1/objects/archief/besluit/' . self::UUID, $service->resolveUrl(self::OLD_URN));
 		$this->assertSame(self::UUID, $this->lookups[0]['uuid'], 'the uuid is kept');
 		$this->assertSame(['moved'], $this->lookups[0]['options']->actions);
 	}
@@ -154,17 +167,17 @@ class UrnServiceMoveTest extends TestCase {
 			]
 		);
 
-		$this->assertSame(self::BASE . '/apps/openregister/api/objects/archief/meeting/' . self::UUID, $service->resolveUrl(self::OLD_URN));
+		$this->assertSame(self::BASE . '/apps/openregister/api/v1/objects/archief/meeting/' . self::UUID, $service->resolveUrl(self::OLD_URN));
 	}
 
 	public function testARecordThatNeverLeftTheUrnsAddressStaysThere(): void {
 		$this->assertSame(
-			self::BASE . '/apps/openregister/api/objects/decidesk/meeting/' . self::UUID,
+			self::BASE . '/apps/openregister/api/v1/objects/decidesk/meeting/' . self::UUID,
 			$this->service([])->resolveUrl(self::OLD_URN),
 			'no move'
 		);
 		$this->assertSame(
-			self::BASE . '/apps/openregister/api/objects/decidesk/meeting/' . self::UUID,
+			self::BASE . '/apps/openregister/api/v1/objects/decidesk/meeting/' . self::UUID,
 			$this->service([$this->moved(from: ['register' => 3, 'schema' => 4], to: ['register' => 3, 'schema' => 2])])->resolveUrl(self::OLD_URN),
 			'it moved, but never from the address this URN names'
 		);
@@ -172,7 +185,7 @@ class UrnServiceMoveTest extends TestCase {
 
 	public function testATrailThatCannotBeReadKeepsTheUrnsOwnAddress(): void {
 		$this->assertSame(
-			self::BASE . '/apps/openregister/api/objects/decidesk/meeting/' . self::UUID,
+			self::BASE . '/apps/openregister/api/v1/objects/decidesk/meeting/' . self::UUID,
 			$this->service(new RuntimeException('db down'))->resolveUrl(self::OLD_URN)
 		);
 	}
@@ -180,6 +193,6 @@ class UrnServiceMoveTest extends TestCase {
 	public function testAMoveTargetThatNoLongerResolvesKeepsTheUrnsOwnAddress(): void {
 		$service = $this->service([$this->moved(from: ['register' => 1, 'schema' => 2], to: ['register' => 9, 'schema' => 9])]);
 
-		$this->assertSame(self::BASE . '/apps/openregister/api/objects/decidesk/meeting/' . self::UUID, $service->resolveUrl(self::OLD_URN));
+		$this->assertSame(self::BASE . '/apps/openregister/api/v1/objects/decidesk/meeting/' . self::UUID, $service->resolveUrl(self::OLD_URN));
 	}
 }

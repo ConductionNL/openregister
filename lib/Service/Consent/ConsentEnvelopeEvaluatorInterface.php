@@ -22,29 +22,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Consent;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ConsentEnvelopeEvaluatorInterface as ConsentEnvelopePort;
+
 /**
- * The consent envelope evaluator, typed for callers outside the Service component.
+ * The consent envelope evaluator, typed for callers inside Core.
  *
- * Its outside caller, the consent on-save listener, calls evaluate(), so that is the
- * whole contract. The listener obtains one through
- * {@see ConsentEnvelopeEvaluators::evaluator()}, so it never names the class.
+ * The whole contract is {@see ConsentEnvelopePort::evaluate()}; callers of other areas,
+ * the consent on-save listener among them, type against that Kernel port.
  *
  * @spec openspec/specs/consent-evidence-envelope/spec.md
  */
-interface ConsentEnvelopeEvaluatorInterface {
-	/**
-	 * Evaluate one consent-shaped property's write.
-	 *
-	 * @param ConsentPropertyWrite  $write  The write: the property's name and declaration, the submitted and the stored value.
-	 * @param ConsentEvidenceSource $source Who writes and from where, already resolved by the caller.
-	 *
-	 * @return array{refused: bool, value: array<int, array<string, mixed>>, message: string|null}
-	 *     `refused` is true when an existing entry was mutated or dropped — `value` is then the
-	 *     normalised-but-unfilled incoming array and `message` names the violation. Otherwise
-	 *     `value` is the array to persist (with evidence filled on every newly appended entry)
-	 *     and `message` is null.
-	 *
-	 * @spec openspec/specs/consent-evidence-envelope/spec.md
-	 */
-	public function evaluate(ConsentPropertyWrite $write, ConsentEvidenceSource $source): array;
+interface ConsentEnvelopeEvaluatorInterface extends ConsentEnvelopePort {
 }//end interface

@@ -25,7 +25,7 @@
  * @version   GIT: <git-id>
  * @link      https://OpenRegister.app
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 
 declare(strict_types=1);
@@ -59,7 +59,7 @@ use Throwable;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 class TimelineAdminController extends Controller {
 
@@ -141,7 +141,7 @@ class TimelineAdminController extends Controller {
 	 * Declaring, rewriting and withdrawing a kind are admin-only and guarded by
 	 * requireAdmin() below.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	#[NoAdminRequired]
 	public function kinds(): JSONResponse {
@@ -169,7 +169,7 @@ class TimelineAdminController extends Controller {
 	 *
 	 * @return JSONResponse The stored declaration.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function declareKind(): JSONResponse {
@@ -196,7 +196,7 @@ class TimelineAdminController extends Controller {
 	 *
 	 * @return JSONResponse Whether anything was withdrawn.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function withdrawKind(string $slug): JSONResponse {
@@ -232,7 +232,7 @@ class TimelineAdminController extends Controller {
 	 * render one. Declaring and withdrawing a pattern are admin-only and guarded
 	 * by requireAdmin() below.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	#[NoAdminRequired]
 	public function patterns(): JSONResponse {
@@ -251,7 +251,7 @@ class TimelineAdminController extends Controller {
 	 *
 	 * @return JSONResponse The stored declaration.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function declarePattern(): JSONResponse {
@@ -278,7 +278,7 @@ class TimelineAdminController extends Controller {
 	 *
 	 * @return JSONResponse Whether anything was withdrawn.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function withdrawPattern(string $slug): JSONResponse {
@@ -317,7 +317,7 @@ class TimelineAdminController extends Controller {
 	 * unscoped blocks plus the ones administered for those groups, so a block
 	 * scoped to a group the caller is not in is never returned.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	#[NoAdminRequired]
 	public function textBlocks(): JSONResponse {
@@ -341,7 +341,7 @@ class TimelineAdminController extends Controller {
 	 *
 	 * @return JSONResponse The stored block.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function declareTextBlock(): JSONResponse {
@@ -368,7 +368,7 @@ class TimelineAdminController extends Controller {
 	 *
 	 * @return JSONResponse Whether anything was withdrawn.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function withdrawTextBlock(string $slug): JSONResponse {

@@ -30,28 +30,30 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
 use OCA\OpenRegister\Tests\Unit\Support\FindCallShape;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A share's targets, read as the caller.
- *
- * @covers \OCA\OpenRegister\Service\Federation\ShareTargets
- * @uses   \OCA\OpenRegister\Db\FederatedShare
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Exception\NotAuthorizedException
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses   \OCA\OpenRegister\Db\HydrationKey
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  */
+#[CoversClass(\OCA\OpenRegister\Service\Federation\ShareTargets::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FederatedShare::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
 class ShareTargetsTest extends TestCase {
 
 	/** @var RegisterScopedSchemaResolver&MockObject */
@@ -85,10 +87,10 @@ class ShareTargetsTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider incompletePairs
 	 *
 	 * @param array<string, string> $fields The share's fields.
 	 */
+	#[DataProvider('incompletePairs')]
 	public function testAShareThatNamesNoRegisterOrSchemaHasNoSchema(array $fields): void {
 		$this->resolver->expects($this->never())->method('resolvePair');
 
@@ -154,5 +156,35 @@ class ShareTargetsTest extends TestCase {
 		$this->objects->expects($this->never())->method('find');
 
 		$this->assertFalse($this->targets->callerReadsObject(share: $this->share(fields: ['objectUri' => ''])));
+	}
+
+	public function testARegisterSharesSchemasAreResolvedInsideTheRegister(): void {
+		$register = new Register();
+		$register->setSchemas([3, 'besluit']);
+		$zaak = new Schema();
+		$besluit = new Schema();
+		$this->resolver->method('resolveRegister')->with('zaken')->willReturn($register);
+		$this->resolver->expects($this->exactly(2))->method('resolveSchemaWithin')
+			->willReturnCallback(
+				static fn (Register $within, int|string $ref): Schema => ($within === $register && $ref === 3) ? $zaak : $besluit
+			);
+
+		$this->assertSame([$zaak, $besluit], $this->targets->registerSchemas(share: $this->share(fields: ['scope' => 'register', 'schema' => null])));
+	}
+
+	public function testARegisterWithASchemaThatDoesNotResolveHasNoSchemas(): void {
+		$register = new Register();
+		$register->setSchemas([3, 4]);
+		$this->resolver->method('resolveRegister')->willReturn($register);
+		$this->resolver->method('resolveSchemaWithin')->willReturnOnConsecutiveCalls(new Schema(), $this->throwException(new DoesNotExistException('gone')));
+
+		$this->assertNull($this->targets->registerSchemas(share: $this->share(fields: [])));
+	}
+
+	public function testARegisterThatDoesNotResolveHasNoSchemas(): void {
+		$this->resolver->method('resolveRegister')->willThrowException(new DoesNotExistException('gone'));
+		$this->resolver->expects($this->never())->method('resolveSchemaWithin');
+
+		$this->assertNull($this->targets->registerSchemas(share: $this->share(fields: [])));
 	}
 }

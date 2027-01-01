@@ -88,7 +88,7 @@ class AutomationRecordService {
 	 *
 	 * @return array<int, AutomationRecord> The visible records.
 	 *
-	 * @spec openspec/changes/automation-run-records/specs/notificatie-engine/spec.md#requirement-every-dispatch-of-a-declared-notification-leaves-a-readable-record
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-every-dispatch-of-a-declared-notification-leaves-a-readable-record
 	 */
 	public function find(AutomationRecordFilter $filter): array {
 		$user = $this->userSession->getUser();
@@ -109,17 +109,15 @@ class AutomationRecordService {
 	 * @param AutomationRecordFilter $filter The filters and page.
 	 *
 	 * @return array<int, AutomationRecord> The visible records.
+	 *
+	 * @SuppressWarnings(PHPMD.CountInLoopExpression) The counted list changes on every pass, so the count cannot be hoisted.
 	 */
 	private function visiblePage(AutomationRecordFilter $filter): array {
 		$visible = [];
 		$offset  = $filter->offset;
 		for ($page = 0; $page < self::MAX_SCANNED_PAGES && count($visible) < $filter->limit; $page++) {
-			$stored = $this->mapper->findFiltered($filter->page(limit: $filter->limit, offset: $offset));
-			foreach ($stored as $record) {
-				if (count($visible) < $filter->limit && $this->mayRead(record: $record) === true) {
-					$visible[] = $record;
-				}
-			}
+			$stored  = $this->mapper->findFiltered($filter->page(limit: $filter->limit, offset: $offset));
+			$visible = array_merge($visible, $this->readableOf(stored: $stored, room: ($filter->limit - count($visible))));
 
 			if (count($stored) < $filter->limit) {
 				break;
@@ -130,6 +128,29 @@ class AutomationRecordService {
 
 		return $visible;
 	}//end visiblePage()
+
+	/**
+	 * The readable records of one stored page, at most as many as there is room for.
+	 *
+	 * Once the room is filled no further record is looked up.
+	 *
+	 * @param array<int, AutomationRecord> $stored One page of stored records.
+	 * @param int                          $room   How many more records the page may take.
+	 *
+	 * @return array<int, AutomationRecord>
+	 *
+	 * @SuppressWarnings(PHPMD.CountInLoopExpression) The counted list grows on every pass, so the count cannot be hoisted.
+	 */
+	private function readableOf(array $stored, int $room): array {
+		$readable = [];
+		foreach ($stored as $record) {
+			if (count($readable) < $room && $this->mayRead(record: $record) === true) {
+				$readable[] = $record;
+			}
+		}
+
+		return $readable;
+	}//end readableOf()
 
 	/**
 	 * Whether the caller may read a record's object.

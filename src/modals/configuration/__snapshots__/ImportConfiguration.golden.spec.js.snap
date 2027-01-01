@@ -31,8 +31,8 @@ exports[`ImportConfiguration.importDiscoveredConfiguration imports both, failing
 
 exports[`ImportConfiguration.importDiscoveredConfiguration imports both, failing none 1`] = `
 {
-  "after": "{"loading":false,"error":null,"success":true,"successMessage":"Configuration imported successfully!","urlError":null}",
-  "before": "{"loading":false,"error":null,"success":true,"successMessage":"Configuration imported successfully!","urlError":null}",
+  "after": "{"loading":false,"error":null,"success":true,"successMessage":"Configuration imported successfully","urlError":null}",
+  "before": "{"loading":false,"error":null,"success":true,"successMessage":"Configuration imported successfully","urlError":null}",
   "log": [
     [
       "importFromGitHub",
@@ -150,8 +150,8 @@ exports[`ImportConfiguration.importDiscoveredConfiguration imports github, faili
 
 exports[`ImportConfiguration.importDiscoveredConfiguration imports github, failing none 1`] = `
 {
-  "after": "{"loading":false,"error":null,"success":true,"successMessage":"Configuration imported successfully!","urlError":null}",
-  "before": "{"loading":false,"error":null,"success":true,"successMessage":"Configuration imported successfully!","urlError":null}",
+  "after": "{"loading":false,"error":null,"success":true,"successMessage":"Configuration imported successfully","urlError":null}",
+  "before": "{"loading":false,"error":null,"success":true,"successMessage":"Configuration imported successfully","urlError":null}",
   "log": [
     [
       "importFromGitHub",
@@ -269,8 +269,8 @@ exports[`ImportConfiguration.importDiscoveredConfiguration imports githubNoRef, 
 
 exports[`ImportConfiguration.importDiscoveredConfiguration imports githubNoRef, failing none 1`] = `
 {
-  "after": "{"loading":false,"error":null,"success":true,"successMessage":"Configuration imported successfully!","urlError":null}",
-  "before": "{"loading":false,"error":null,"success":true,"successMessage":"Configuration imported successfully!","urlError":null}",
+  "after": "{"loading":false,"error":null,"success":true,"successMessage":"Configuration imported successfully","urlError":null}",
+  "before": "{"loading":false,"error":null,"success":true,"successMessage":"Configuration imported successfully","urlError":null}",
   "log": [
     [
       "importFromGitHub",
@@ -388,8 +388,8 @@ exports[`ImportConfiguration.importDiscoveredConfiguration imports gitlab, faili
 
 exports[`ImportConfiguration.importDiscoveredConfiguration imports gitlab, failing none 1`] = `
 {
-  "after": "{"loading":false,"error":null,"success":true,"successMessage":"Configuration imported successfully!","urlError":null}",
-  "before": "{"loading":false,"error":null,"success":true,"successMessage":"Configuration imported successfully!","urlError":null}",
+  "after": "{"loading":false,"error":null,"success":true,"successMessage":"Configuration imported successfully","urlError":null}",
+  "before": "{"loading":false,"error":null,"success":true,"successMessage":"Configuration imported successfully","urlError":null}",
   "log": [
     [
       "importFromGitLab",
@@ -507,8 +507,8 @@ exports[`ImportConfiguration.importDiscoveredConfiguration imports gitlabNoRef, 
 
 exports[`ImportConfiguration.importDiscoveredConfiguration imports gitlabNoRef, failing none 1`] = `
 {
-  "after": "{"loading":false,"error":null,"success":true,"successMessage":"Configuration imported successfully!","urlError":null}",
-  "before": "{"loading":false,"error":null,"success":true,"successMessage":"Configuration imported successfully!","urlError":null}",
+  "after": "{"loading":false,"error":null,"success":true,"successMessage":"Configuration imported successfully","urlError":null}",
+  "before": "{"loading":false,"error":null,"success":true,"successMessage":"Configuration imported successfully","urlError":null}",
   "log": [
     [
       "importFromGitLab",
@@ -626,8 +626,8 @@ exports[`ImportConfiguration.importDiscoveredConfiguration imports neither, fail
 
 exports[`ImportConfiguration.importDiscoveredConfiguration imports neither, failing none 1`] = `
 {
-  "after": "{"loading":false,"error":null,"success":true,"successMessage":"Configuration imported successfully!","urlError":null}",
-  "before": "{"loading":false,"error":null,"success":true,"successMessage":"Configuration imported successfully!","urlError":null}",
+  "after": "{"loading":false,"error":null,"success":true,"successMessage":"Configuration imported successfully","urlError":null}",
+  "before": "{"loading":false,"error":null,"success":true,"successMessage":"Configuration imported successfully","urlError":null}",
   "log": [
     [
       "importFromGitLab",

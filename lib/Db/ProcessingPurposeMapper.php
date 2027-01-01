@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Db;
 use DateTime;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\QBMapper;
+use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
 /**
@@ -61,6 +62,7 @@ class ProcessingPurposeMapper extends QBMapper implements ProcessingPurposeMappe
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
+	#[\Override]
 	public function find(int $id): ProcessingPurpose {
 		return $this->findEntity(query: $this->selectWhere(column: new LinkColumn(name: 'id', value: $id)));
 	}//end find()
@@ -74,6 +76,7 @@ class ProcessingPurposeMapper extends QBMapper implements ProcessingPurposeMappe
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
+	#[\Override]
 	public function findByCode(string $code): ?ProcessingPurpose {
 		$found = $this->findOneByFilledColumn(name: 'code', value: $code);
 		if ($found instanceof ProcessingPurpose) {
@@ -104,7 +107,7 @@ class ProcessingPurposeMapper extends QBMapper implements ProcessingPurposeMappe
 	/**
 	 * Resolve a reference that may be a code or a uuid.
 	 *
-	 * Code first, exactly as {@see VerwerkingsactiviteitMapper::resolveReference()},
+	 * Code first, exactly as {@see ProcessingActivityMapper::resolveReference()},
 	 * so an administrator may write either form wherever a purpose is named.
 	 *
 	 * @param string $reference The reference (code or uuid).
@@ -113,6 +116,7 @@ class ProcessingPurposeMapper extends QBMapper implements ProcessingPurposeMappe
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
+	#[\Override]
 	public function resolveReference(string $reference): ?ProcessingPurpose {
 		if ($reference === '') {
 			return null;
@@ -136,22 +140,33 @@ class ProcessingPurposeMapper extends QBMapper implements ProcessingPurposeMappe
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
-	public function findAll(?string $status = null, ?string $organisationId = null): array {
+	#[\Override]
+	public function findAll(string|null $status = null, string|null $organisationId = null): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($this->getTableName())
 			->orderBy('code', 'ASC');
 
-		if ($status !== null && $status !== '') {
-			$qb->andWhere($qb->expr()->eq('status', $qb->createNamedParameter($status)));
-		}
-
-		if ($organisationId !== null && $organisationId !== '') {
-			$qb->andWhere($qb->expr()->eq('organisation_id', $qb->createNamedParameter($organisationId)));
-		}
+		$this->whereGiven(qb: $qb, filters: ['status' => $status, 'organisation_id' => $organisationId]);
 
 		return $this->findEntities(query: $qb);
 	}//end findAll()
+
+	/**
+	 * Narrow a query to each column value that is given and not empty.
+	 *
+	 * @param IQueryBuilder               $qb      The query.
+	 * @param array<string, string|null> $filters Column to value; null or empty for no filter on it.
+	 *
+	 * @return void
+	 */
+	private function whereGiven(IQueryBuilder $qb, array $filters): void {
+		foreach ($filters as $column => $value) {
+			if ($value !== null && $value !== '') {
+				$qb->andWhere($qb->expr()->eq($column, $qb->createNamedParameter($value)));
+			}
+		}
+	}//end whereGiven()
 
 	/**
 	 * Insert a purpose, filling the uuid and the timestamps.
@@ -162,6 +177,7 @@ class ProcessingPurposeMapper extends QBMapper implements ProcessingPurposeMappe
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
+	#[\Override]
 	public function insert($entity): ProcessingPurpose {
 		(new NewRowStamps())->onInsert(entity: $entity);
 
@@ -177,6 +193,7 @@ class ProcessingPurposeMapper extends QBMapper implements ProcessingPurposeMappe
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
+	#[\Override]
 	public function update($entity): ProcessingPurpose {
 		$entity->setUpdated(new DateTime());
 

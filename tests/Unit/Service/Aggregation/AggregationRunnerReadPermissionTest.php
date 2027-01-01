@@ -33,7 +33,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Aggregation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
 use Doctrine\DBAL\Platforms\SqlitePlatform;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
@@ -41,6 +41,7 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\RbacAccessCall;
+use OCA\OpenRegister\Db\MagicMapper\RbacRowPredicate;
 use OCA\OpenRegister\Db\MagicMapper\RbacResolvers;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -49,8 +50,13 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationCache;
+use OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
+use OCA\OpenRegister\Service\Aggregation\AggregationAccess;
+use OCA\OpenRegister\Service\Aggregation\AggregationCaller;
+use OCA\OpenRegister\Service\Aggregation\AggregationPresentation;
+use OCA\OpenRegister\Service\Aggregation\AggregationSources;
 use OCA\OpenRegister\Service\Aggregation\NamedAggregationRef;
 use OCA\OpenRegister\Service\Aggregation\NamedAggregationOptions;
 use OCA\OpenRegister\Service\ConditionMatcher;
@@ -61,6 +67,7 @@ use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\Rbac\DenyEntryMatcher;
 use OCA\OpenRegister\Service\Rbac\DenyResolver;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
+use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
 use OCP\DB\IPreparedStatement;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
@@ -233,14 +240,14 @@ class AggregationRunnerReadPermissionTest extends TestCase {
 	 */
 	public function testAdhocBypassRbacNeitherReadsNorWritesTheCallerScopedCache(): void {
 		$cache = $this->createMock(AggregationCache::class);
-		$cache->expects($this->never())->method('getAdhoc');
-		$cache->expects($this->never())->method('setAdhoc');
+		$cache->expects($this->never())->method('get');
+		$cache->expects($this->never())->method('set');
 		$runner = $this->runner(userId: 'learner-a', groups: ['students'], grants: [], cache: $cache);
 
 		$result = $runner->runAdhoc(
 			register: $this->register(),
 			schema: $this->schema(),
-			query: AggregationQuery::create(metric: 'count', groupBy: ['field' => 'level']),
+			query: AggregationQuery::create(metric: 'count', layout: new AggregationLayout(groupBy: ['field' => 'level'])),
 			bypassRbac: true
 		);
 
@@ -254,14 +261,14 @@ class AggregationRunnerReadPermissionTest extends TestCase {
 	 */
 	public function testAdhocWithoutBypassStillUsesTheCache(): void {
 		$cache = $this->createMock(AggregationCache::class);
-		$cache->expects($this->once())->method('getAdhoc')->willReturn(null);
-		$cache->expects($this->once())->method('setAdhoc');
+		$cache->expects($this->once())->method('get')->willReturn(null);
+		$cache->expects($this->once())->method('set');
 		$runner = $this->runner(userId: 'learner-a', groups: ['students'], grants: ['read'], cache: $cache);
 
 		$runner->runAdhoc(
 			register: $this->register(),
 			schema: $this->schema(),
-			query: AggregationQuery::create(metric: 'count', groupBy: ['field' => 'level'])
+			query: AggregationQuery::create(metric: 'count', layout: new AggregationLayout(groupBy: ['field' => 'level']))
 		);
 	}//end testAdhocWithoutBypassStillUsesTheCache()
 
@@ -355,7 +362,7 @@ class AggregationRunnerReadPermissionTest extends TestCase {
 	 * @return AggregationQuery The query.
 	 */
 	private function countByLevel(): AggregationQuery {
-		return AggregationQuery::create(metric: 'count', groupBy: ['field' => 'level']);
+		return AggregationQuery::create(metric: 'count', layout: new AggregationLayout(groupBy: ['field' => 'level']));
 	}//end countByLevel()
 
 	/**
@@ -473,7 +480,7 @@ class AggregationRunnerReadPermissionTest extends TestCase {
 		$magicMapper->method('organisationBoundaryWaivedByRbac')->willReturn($boundaryWaived);
 		$magicMapper->method('organisationlessRowsAdmittedByRbac')->willReturn($organisationlessAdmitted);
 		$magicMapper->method('rbacRowPredicateSql')->willReturnCallback(
-			static fn (Schema $s): ?string => $rbac->buildRbacRowPredicateSql((new RbacAccessCall(schema: $s))->forAction('read'))
+			static fn (Schema $s): ?string => (new RbacRowPredicate($rbac))->forCall((new RbacAccessCall(schema: $s))->forAction('read'))
 		);
 		$magicMapper->method('callerQualifiesForAction')->willReturnCallback(
 			static fn (Schema $s, string $action = 'read'): bool => $rbac->callerQualifiesForAction(schema: $s, action: $action)
@@ -487,9 +494,9 @@ class AggregationRunnerReadPermissionTest extends TestCase {
 		);
 
 		$permissionHandler = $this->createMock(PermissionHandler::class);
-		$permissionHandler->method('hasPermission')->willReturnCallback(
+		$permissionHandler->method('hasPermission')->willReturnCallback(PermissionAskArgs::spread(
 			static fn (Schema $schema, string $action): bool => in_array($action, $grants, true)
-		);
+		));
 
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getDatabasePlatform')->willReturn($this->createMock(SqlitePlatform::class));
@@ -498,7 +505,6 @@ class AggregationRunnerReadPermissionTest extends TestCase {
 		if ($cache === null) {
 			$cache = $this->createMock(AggregationCache::class);
 			$cache->method('get')->willReturn(null);
-			$cache->method('getAdhoc')->willReturn(null);
 		}
 
 		$organisationService = $this->createMock(OrganisationService::class);
@@ -518,16 +524,24 @@ class AggregationRunnerReadPermissionTest extends TestCase {
 		$translationHandler = $this->createMock(TranslationHandler::class);
 
 		return new AggregationRunner(
-			catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $registerMapper, schemas: $schemaMapper, tables: $magicMapper),
-			placeholders: new PlaceholderResolver($userSession),
-			db: $db,
+			sources: new AggregationSources(
+				catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $registerMapper, schemas: $schemaMapper, tables: $magicMapper),
+				db: $db
+			),
 			cache: $cache,
-			permissionHandler: $permissionHandler,
-			userSession: $userSession,
-			organisationService: $organisationService,
-			organizationHandler: $orgHandler,
-			translationHandler: $translationHandler,
-			languageService: $this->createMock(LanguageService::class),
+			access: new AggregationAccess(
+				permissionHandler: $permissionHandler,
+				organizationHandler: $orgHandler
+			),
+			caller: new AggregationCaller(
+				userSession: $userSession,
+				organisationService: $organisationService,
+				placeholders: new PlaceholderResolver($userSession)
+			),
+			presentation: new AggregationPresentation(
+				translationHandler: $translationHandler,
+				languageService: $this->createMock(LanguageService::class)
+			)
 		);
 	}//end runner()
 

@@ -23,23 +23,36 @@ use OCA\OpenRegister\Service\Object\ValidationSchemaSource;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use stdClass;
 
 /**
- * @covers \OCA\OpenRegister\Service\Object\ValidateObject
- * @uses \OCA\OpenRegister\Service\Object\NotSuppliedHandler
- *
  * @spec openspec/specs/object-validation/spec.md
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Formats\UserFormat
- * @uses \OCA\OpenRegister\Formats\FormatFactory
- * @uses \OCA\OpenRegister\Service\Object\ExtendedFieldCheck
- * @uses \OCA\OpenRegister\Service\Object\RefLoopGuardParser
- * @uses \OCA\OpenRegister\Service\Object\ValidationLookups
- * @uses \OCA\OpenRegister\Service\Object\ValidationSchemaSource
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ValidateObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\NotSuppliedHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UserFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\FormatFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExtendedFieldCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RefLoopGuardParser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ValidationLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ValidationSchemaSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalSchemaParser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExactMultipleOfKeywordParser::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\SchemaPropertyDocument::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\IbanFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\InlineComposition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExactMultipleOfParsers::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Formats\DutchStringFormats::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Formats\WebStringFormats::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft06::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft07::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft201909::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft202012::class)]
 class ValidateObjectPreparedSchemaTest extends TestCase {
 
 	private function validator(): ValidateObject {
@@ -58,13 +71,12 @@ class ValidateObjectPreparedSchemaTest extends TestCase {
 	 * @return Schema
 	 */
 	private function schema(): Schema {
-		$schema = $this->getMockBuilder(Schema::class)->onlyMethods(['getSchemaObject'])->getMock();
-		(new \ReflectionProperty($schema, 'id'))->setValue($schema, 12);
+		$schema = new Schema();
+		$schema->setId(12);
 		$schema->setVersion('1.0.0');
 		$schema->setSlug('case');
-		$schema->method('getSchemaObject')->willReturnCallback(
-			fn () => json_decode('{"type":"object","required":["title"],"properties":{"title":{"type":"string"}}}')
-		);
+		$schema->setRequired(['title']);
+		$schema->setProperties(['title' => ['type' => 'string']]);
 		return $schema;
 	}//end schema()
 

@@ -28,12 +28,8 @@ namespace OCA\OpenRegister\Controller\Settings;
 
 use OCA\OpenRegister\Controller\Support\EdepotSettingsControllerServices;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Service\Connection\ConnectionReporterInterface;
-use OCA\OpenRegister\Service\Edepot\EdepotTransferServiceInterface;
-use OCA\OpenRegister\Service\Edepot\Transport\OpenConnectorTransportInterface;
-use OCA\OpenRegister\Service\Edepot\Transport\RestApiTransportInterface;
-use OCA\OpenRegister\Service\Edepot\Transport\SftpTransportInterface;
-use OCA\OpenRegister\Service\Edepot\Transport\TransportInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchiveTransferConnectionsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ConnectionReportsInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
@@ -95,39 +91,18 @@ class EdepotSettingsController extends Controller {
 	private readonly IAppConfig $appConfig;
 
 	/**
-	 * The transfer service.
+	 * The e-Depot settings, profiles and connection tests.
 	 *
-	 * @var EdepotTransferServiceInterface
+	 * @var ArchiveTransferConnectionsInterface
 	 */
-	private readonly EdepotTransferServiceInterface $transferService;
-
-	/**
-	 * SFTP transport.
-	 *
-	 * @var SftpTransportInterface
-	 */
-	private readonly SftpTransportInterface $sftpTransport;
-
-	/**
-	 * REST API transport.
-	 *
-	 * @var RestApiTransportInterface
-	 */
-	private readonly RestApiTransportInterface $restTransport;
-
-	/**
-	 * OpenConnector transport.
-	 *
-	 * @var OpenConnectorTransportInterface
-	 */
-	private readonly OpenConnectorTransportInterface $ocTransport;
+	private readonly ArchiveTransferConnectionsInterface $connections;
 
 	/**
 	 * Reports connection test outcomes to integriq's connection registry.
 	 *
-	 * @var ConnectionReporterInterface
+	 * @var ConnectionReportsInterface
 	 */
-	private readonly ConnectionReporterInterface $connectionReporter;
+	private readonly ConnectionReportsInterface $connectionReporter;
 
 	/**
 	 * Constructor.
@@ -141,10 +116,7 @@ class EdepotSettingsController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->appConfig = $services->platform->appConfig;
-		$this->transferService = $services->domain->transferService;
-		$this->sftpTransport = $services->domain->sftpTransport;
-		$this->restTransport = $services->domain->restTransport;
-		$this->ocTransport = $services->domain->ocTransport;
+		$this->connections = $services->domain->connections;
 		$this->connectionReporter = $services->platform->connectionReporter;
 	}//end __construct()
 
@@ -159,8 +131,8 @@ class EdepotSettingsController extends Controller {
 	 */
 	public function getEdepotSettings(): JSONResponse {
 		try {
-			$config = $this->maskedSecrets(config: $this->transferService->getTransportConfig());
-			$config['availableProfiles'] = $this->transferService->getAvailableProfiles();
+			$config = $this->maskedSecrets(config: $this->connections->getTransportConfig());
+			$config['availableProfiles'] = $this->connections->getAvailableProfiles();
 			$config['packageFormat'] = $this->packageFormat();
 			$config['availablePackageFormats'] = self::PACKAGE_FORMATS;
 
@@ -193,16 +165,14 @@ class EdepotSettingsController extends Controller {
 	 * @return JSONResponse The update result.
 	 *
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-support-configurable-e-depot-endpoint-settings
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function updateEdepotSettings(): JSONResponse {
 		try {
-			$params = $this->request->getParams();
-			$invalid = $this->invalidProfile(sipProfile: ($params['sipProfile'] ?? 'default'));
-			if ($invalid !== null) {
-				return $invalid;
-			}
-
-			$invalid = $this->invalidPackageFormat(params: $params);
+			$params  = $this->request->getParams();
+			$invalid = ($this->invalidProfile(sipProfile: ($params['sipProfile'] ?? 'default')) ?? $this->invalidPackageFormat(params: $params));
 			if ($invalid !== null) {
 				return $invalid;
 			}
@@ -238,11 +208,11 @@ class EdepotSettingsController extends Controller {
 	 * @return JSONResponse|null The rejection, or null when the profile is known.
 	 */
 	private function invalidProfile(mixed $sipProfile): ?JSONResponse {
-		if ($this->transferService->isValidProfile($sipProfile) === true) {
+		if ($this->connections->isValidProfile($sipProfile) === true) {
 			return null;
 		}
 
-		$available = implode(', ', array_keys($this->transferService->getAvailableProfiles()));
+		$available = implode(', ', array_keys($this->connections->getAvailableProfiles()));
 		return new JSONResponse(
 			data: ['error' => "Invalid SIP profile '{$sipProfile}'. Available: {$available}"],
 			statusCode: 400
@@ -254,7 +224,7 @@ class EdepotSettingsController extends Controller {
 	 *
 	 * @return string `zip` or `bagit`.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-bagit-output/spec.md
+	 * @spec openspec/specs/edepot-bagit-output/spec.md
 	 */
 	private function packageFormat(): string {
 		$format = $this->appConfig->getValueString('openregister', self::CONFIG_KEYS['packageFormat'], self::PACKAGE_FORMATS[0]);
@@ -272,7 +242,7 @@ class EdepotSettingsController extends Controller {
 	 *
 	 * @return JSONResponse|null The rejection, or null when no format or a known one is asked.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-bagit-output/spec.md
+	 * @spec openspec/specs/edepot-bagit-output/spec.md
 	 */
 	private function invalidPackageFormat(array $params): ?JSONResponse {
 		if (isset($params['packageFormat']) === false
@@ -281,17 +251,28 @@ class EdepotSettingsController extends Controller {
 			return null;
 		}
 
-		$requested = gettype($params['packageFormat']);
-		if (is_scalar($params['packageFormat']) === true) {
-			$requested = (string)$params['packageFormat'];
-		}
-
+		$requested = self::requestedFormat(format: $params['packageFormat']);
 		$available = implode(', ', self::PACKAGE_FORMATS);
 		return new JSONResponse(
 			data: ['error' => "Invalid package format '{$requested}'. Available: {$available}"],
 			statusCode: 400
 		);
 	}//end invalidPackageFormat()
+
+	/**
+	 * A requested package format as text for an error: the value when scalar, else its type.
+	 *
+	 * @param mixed $format The requested format.
+	 *
+	 * @return string
+	 */
+	private static function requestedFormat(mixed $format): string {
+		if (is_scalar($format) === true) {
+			return (string)$format;
+		}
+
+		return gettype($format);
+	}//end requestedFormat()
 
 	/**
 	 * Save every setting the request carries, skipping masked values so secrets are not overwritten with '***'.
@@ -325,12 +306,13 @@ class EdepotSettingsController extends Controller {
 			return null;
 		}
 
-		$transport = $this->resolveTransport(type: ($params['transport'] ?? 'rest_api'));
-		$config = $this->transferService->getTransportConfig();
-		$testResult = $transport->testConnection($config);
-		$this->reportTest(passed: $testResult, transport: $transport->getName());
+		$test = $this->connections->testConnection(
+			transport: ($params['transport'] ?? 'rest_api'),
+			config: $this->connections->getTransportConfig()
+		);
+		$this->reportTest(passed: $test['success'], transport: $test['transport']);
 
-		return $testResult;
+		return $test['success'];
 	}//end requestedConnectionTest()
 
 	/**
@@ -339,16 +321,18 @@ class EdepotSettingsController extends Controller {
 	 * @return JSONResponse The connection test result.
 	 *
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-support-configurable-e-depot-endpoint-settings
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function testEdepotConnection(): JSONResponse {
 		try {
-			$config = $this->transferService->getTransportConfig();
-			$transport = $this->resolveTransport(type: ($config['transport'] ?? 'rest_api'));
-			$result = $transport->testConnection($config);
-			$this->reportTest(passed: $result, transport: $transport->getName());
+			$config = $this->connections->getTransportConfig();
+			$test = $this->connections->testConnection(transport: ($config['transport'] ?? 'rest_api'), config: $config);
+			$this->reportTest(passed: $test['success'], transport: $test['transport']);
 
 			return new JSONResponse(
-				data: ['success' => $result, 'transport' => $transport->getName(), 'message' => $this->testMessage(passed: $result)]
+				data: ['success' => $test['success'], 'transport' => $test['transport'], 'message' => $this->testMessage(passed: $test['success'])]
 			);
 		} catch (\Exception $e) {
 			return $this->testFailed(e: $e);
@@ -424,25 +408,4 @@ class EdepotSettingsController extends Controller {
 			message: 'The connection test failed over ' . $transport . '.'
 		);
 	}//end reportTest()
-
-	/**
-	 * Resolve transport implementation by type name.
-	 *
-	 * @param string $type The transport type.
-	 *
-	 * @return TransportInterface The transport.
-	 *
-	 * @spec openspec/specs/edepot-transfer/spec.md
-	 */
-	private function resolveTransport(string $type): TransportInterface {
-		switch ($type) {
-			case 'sftp':
-				return $this->sftpTransport;
-			case 'openconnector':
-				return $this->ocTransport;
-			case 'rest_api':
-			default:
-				return $this->restTransport;
-		}
-	}//end resolveTransport()
 }//end class

@@ -10,7 +10,7 @@
  * @package  OCA\OpenRegister\Tests\Unit\BackgroundJob
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -21,16 +21,18 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use DateTime;
+use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\BackgroundJob\RecordedJobRuntime;
 use OCA\OpenRegister\BackgroundJob\RecordedTimedJob;
 use OCA\OpenRegister\BackgroundJob\SeedDirectoryJob;
 use OCA\OpenRegister\Service\AppConfigurationImporterInterface;
 use OCA\OpenRegister\Service\CauseFrame;
 use OCA\OpenRegister\Service\Configuration\SeedDirectoryImporter;
+use OCA\OpenRegister\Service\Configuration\SeedReportStore;
 use OCA\OpenRegister\Service\Configuration\SeedReport;
-use OCA\OpenRegister\Service\Operations\JobRunContext;
+use OCA\OpenRegister\Kernel\Contracts\JobRunContext;
 use OCA\OpenRegister\Service\Operations\JobRunRecorderInterface;
-use OCA\OpenRegister\Service\Operations\JobRunStart;
+use OCA\OpenRegister\Kernel\Contracts\JobRunStart;
 use OCA\OpenRegister\Service\Operations\JobScheduleServiceInterface;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -51,6 +53,10 @@ use ReflectionMethod;
 #[UsesClass(CauseFrame::class)]
 #[UsesClass(JobRunStart::class)]
 #[UsesClass(JobRunContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\SeedReportStore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\AppImport::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\SeedFileEntry::class)]
 class SeedDirectoryJobTest extends TestCase {
 
 	private string $dir;
@@ -71,7 +77,7 @@ class SeedDirectoryJobTest extends TestCase {
 	protected function tearDown(): void {
 		array_map('unlink', glob($this->dir . '/*'));
 		rmdir($this->dir);
-		WriteCause::reset();
+		(new WriteCause())->reset();
 	}//end tearDown()
 
 	private function job(): SeedDirectoryJob {
@@ -86,8 +92,9 @@ class SeedDirectoryJobTest extends TestCase {
 			}
 		);
 		$importer = $this->createMock(AppConfigurationImporterInterface::class);
-		$importer->method('importFromApp')->willReturnCallback(
-			function (string $appId): array {
+		$importer->method('importApp')->willReturnCallback(
+			function (AppImport $import): array {
+				$appId = $import->appId;
 				$this->imported[] = $appId;
 				return ['registers' => [], 'schemas' => [], 'objects' => ['o'], 'failed' => ['schemas' => [], 'objects' => []]];
 			}
@@ -110,9 +117,8 @@ class SeedDirectoryJobTest extends TestCase {
 			schedule: $schedule,
 			importer: new SeedDirectoryImporter(
 				config: $config,
-				appConfig: $appConfig,
+				reports: new SeedReportStore(appConfig: $appConfig, time: $time),
 				importer: $importer,
-				time: $time,
 				logger: $this->createMock(LoggerInterface::class)
 			)
 		);

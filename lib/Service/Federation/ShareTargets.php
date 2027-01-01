@@ -98,6 +98,70 @@ class ShareTargets {
 	}//end register()
 
 	/**
+	 * Every schema of the register a register share names, or null when the
+	 * register or one of its schemas does not resolve.
+	 *
+	 * @param FederatedShareInterface $share The register share.
+	 *
+	 * @return array<int, Schema>|null The schemas.
+	 *
+	 * @spec openspec/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
+	 */
+	public function registerSchemas(FederatedShareInterface $share): array|null {
+		$register = $this->register(share: $share);
+		if ($register === null) {
+			return null;
+		}
+
+		$schemas = [];
+		foreach ($register->getSchemas() as $schemaRef) {
+			$schema = $this->schemaWithin(register: $register, schemaRef: $schemaRef);
+			if ($schema === null) {
+				return null;
+			}
+
+			$schemas[] = $schema;
+		}
+
+		return $schemas;
+	}//end registerSchemas()
+
+	/**
+	 * One schema entry of a register, resolved within that register, or null when it is no reference or does not resolve.
+	 *
+	 * @param Register $register  The register.
+	 * @param mixed    $schemaRef The register's schema entry.
+	 *
+	 * @return Schema|null The schema.
+	 *
+	 * @spec openspec/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
+	 */
+	private function schemaWithin(Register $register, mixed $schemaRef): ?Schema {
+		if (self::isSchemaRef(value: $schemaRef) === false) {
+			return null;
+		}
+
+		try {
+			return $this->resolver->resolveSchemaWithin(register: $register, schemaRef: $schemaRef);
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end schemaWithin()
+
+	/**
+	 * Whether a register's schema entry is a reference: an id or a slug.
+	 *
+	 * @param mixed $value The entry.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true int|string $value
+	 */
+	private static function isSchemaRef(mixed $value): bool {
+		return is_int($value) === true || is_string($value) === true;
+	}//end isSchemaRef()
+
+	/**
 	 * Whether the caller's own read reaches the one object an object-scope share names.
 	 *
 	 * @param FederatedShareInterface $share The share.

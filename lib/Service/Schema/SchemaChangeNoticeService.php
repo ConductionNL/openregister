@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md
+ * @spec openspec/specs/schema-migration/spec.md
  */
 
 declare(strict_types=1);
@@ -23,22 +23,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Schema;
 
 use DateTime;
-use InvalidArgumentException;
 use OCA\OpenRegister\BackgroundJob\SchemaChangeNoticeJob;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaChangelog;
-use OCA\OpenRegister\Db\SchemaChangelogMapperInterface;
-use OCA\OpenRegister\Db\SchemaFollowerMapper;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\RouteCallersInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow;
-use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
-use OCP\BackgroundJob\IJobList;
-use OCP\IUserManager;
-use OCP\Notification\IManager;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 
 /**
  * Who builds on a schema: accounts that called its object routes in the last
@@ -50,7 +41,7 @@ use Throwable;
  * the schema by its slug can be attributed to it; the register may be named
  * by slug or by id.
  *
- * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md
+ * @spec openspec/specs/schema-migration/spec.md
  */
 class SchemaChangeNoticeService {
 
@@ -77,7 +68,7 @@ class SchemaChangeNoticeService {
 	/**
 	 * The longest note an administrator may add, in characters.
 	 */
-	public const NOTE_MAX = 500;
+	public const NOTE_MAX = SchemaChangeNote::MAX;
 
 	/**
 	 * The object routes as the caller record stores them.
@@ -85,31 +76,24 @@ class SchemaChangeNoticeService {
 	private const OBJECT_ROUTE = '/apps/openregister/api/objects/';
 
 	/**
+	 * The same object routes reached through the versioned API path.
+	 */
+	private const VERSIONED_OBJECT_ROUTE = '/apps/openregister/api/v1/objects/';
+
+	/**
 	 * Constructor.
 	 *
-	 * @param RouteCallersInterface          $callers     The caller record, and whether it is on.
-	 * @param SchemaFollowerMapper           $followers   The followers.
-	 * @param SchemaChangelogMapperInterface $changelog   The changelog.
-	 * @param RegisterMapperInterface        $registers   The registers that hold a schema.
-	 * @param SchemaMapperInterface          $schemas     The schemas.
-	 * @param PermissionCheckInterface       $permissions Whether a user may read a schema.
-	 * @param IUserManager                   $users       Whether a user exists.
-	 * @param IManager                       $notifications The notification channel.
-	 * @param IJobList                       $jobs        The job queue.
-	 * @param LoggerInterface                $logger      The log.
+	 * @param SchemaNoticeAudience $audience The caller record, the followers, and whether a user exists and may read a schema.
+	 * @param SchemaNoticeLookup   $lookup   The schemas, and the registers that hold one.
+	 * @param SchemaNoticeDelivery $delivery The changelog, the job queue and the notification channel.
+	 * @param LoggerInterface      $logger   The log.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md
+	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	public function __construct(
-		private readonly RouteCallersInterface $callers,
-		private readonly SchemaFollowerMapper $followers,
-		private readonly SchemaChangelogMapperInterface $changelog,
-		private readonly RegisterMapperInterface $registers,
-		private readonly SchemaMapperInterface $schemas,
-		private readonly PermissionCheckInterface $permissions,
-		private readonly IUserManager $users,
-		private readonly IManager $notifications,
-		private readonly IJobList $jobs,
+		private readonly SchemaNoticeAudience $audience,
+		private readonly SchemaNoticeLookup $lookup,
+		private readonly SchemaNoticeDelivery $delivery,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -121,70 +105,60 @@ class SchemaChangeNoticeService {
 	 *
 	 * @return array{affectedCallers: array<string, mixed>, followers: int} The reach.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
 	 */
 	public function reach(Schema $schema): array {
-		$followers = $this->followers->countFollowers(schemaId: (int)$schema->getId());
-		if ($this->callers->isRecording() === false) {
+		return [
+			'affectedCallers' => $this->affectedCallers(schema: $schema),
+			'followers' => $this->audience->followers->countFollowers(schemaId: (int)$schema->getId()),
+		];
+	}//end reach()
+
+	/**
+	 * The recorded callers of the schema's routes in the window, or a note that the record is switched off.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return array<string, mixed> The affected callers: whether they are recorded, and their count and top callers.
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
+	 */
+	private function affectedCallers(Schema $schema): array {
+		if ($this->audience->callers->isRecording() === false) {
 			return [
-				'affectedCallers' => [
-					'recorded' => false,
-					'message' => 'The caller record is switched off, so callers of this schema are not known; only followers will be told.',
-				],
-				'followers' => $followers,
+				'recorded' => false,
+				'message' => 'The caller record is switched off, so callers of this schema are not known; only followers will be told.',
 			];
 		}
 
 		$window = new RouteCallWindow(prefixes: $this->routePrefixes(schema: $schema), from: $this->callerWindowStart());
 
 		return [
-			'affectedCallers' => [
-				'recorded' => true,
-				'count' => $this->callers->countCallersOf(window: $window),
-				'top' => array_map(
-					static fn (array $caller): array => [
-						'principal' => $caller['principal'],
-						'calls' => $caller['calls'],
-						'lastSeen' => $caller['lastSeen'],
-					],
-					$this->callers->callersOf(window: $window, limit: self::TOP)
-				),
-			],
-			'followers' => $followers,
+			'recorded' => true,
+			'count' => $this->audience->callers->countCallersOf(window: $window),
+			'top' => $this->topCallers(window: $window),
 		];
-	}//end reach()
+	}//end affectedCallers()
 
 	/**
-	 * Validate the administrator's note: plain text, at most 500 characters.
+	 * The most frequent callers in the window: who, how often and when last.
 	 *
-	 * @param mixed $note The submitted note.
+	 * @param RouteCallWindow $window The schema's route prefixes and the window start.
 	 *
-	 * @return string|null The note, or null when none was given.
+	 * @return array<int, array{principal: mixed, calls: mixed, lastSeen: mixed}> The top callers.
 	 *
-	 * @throws InvalidArgumentException When it is not a text or too long.
-	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
 	 */
-	public static function note(mixed $note): ?string {
-		if ($note === null) {
-			return null;
-		}
-
-		if (is_string($note) === false) {
-			throw new InvalidArgumentException('changeNotice must be a text.');
-		}
-
-		$text = trim(strip_tags($note));
-		if ($text === '') {
-			return null;
-		}
-
-		if (mb_strlen($text) > self::NOTE_MAX) {
-			throw new InvalidArgumentException(sprintf('changeNotice may be at most %d characters.', self::NOTE_MAX));
-		}
-
-		return $text;
-	}//end note()
+	private function topCallers(RouteCallWindow $window): array {
+		return array_map(
+			static fn (array $caller): array => [
+				'principal' => $caller['principal'],
+				'calls' => $caller['calls'],
+				'lastSeen' => $caller['lastSeen'],
+			],
+			$this->audience->callers->callersOf(window: $window, limit: self::TOP)
+		);
+	}//end topCallers()
 
 	/**
 	 * Queue the notice for an applied, acknowledged breaking change.
@@ -194,10 +168,10 @@ class SchemaChangeNoticeService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
 	 */
 	public function queue(SchemaChangelog $entry, ?string $note): void {
-		$this->jobs->add(SchemaChangeNoticeJob::class, ['changelogId' => (int)$entry->getId(), 'note' => $note]);
+		$this->delivery->jobs->add(SchemaChangeNoticeJob::class, ['changelogId' => (int)$entry->getId(), 'note' => $note]);
 	}//end queue()
 
 	/**
@@ -208,20 +182,21 @@ class SchemaChangeNoticeService {
 	 *
 	 * @return int How many were told.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
 	 */
 	public function send(int $changelogId, ?string $note): int {
-		$entry = $this->changelog->find($changelogId);
-		$schema = $this->schemas->find(id: (int)$entry->getSchemaId(), _rbac: false, _multitenancy: false);
+		$entry = $this->delivery->changelog->find($changelogId);
+		$schema = $this->lookup->schemas->find(id: (int)$entry->getSchemaId(), _rbac: false, _multitenancy: false);
 
-		$told = 0;
+		$message = new SchemaChangeNoticeMessage(schema: $schema, entry: $entry, note: $note);
+		$told    = 0;
 		foreach ($this->recipients(schema: $schema) as $uid) {
-			if ($this->notify(uid: $uid, schema: $schema, entry: $entry, note: $note) === true) {
+			if ($this->notify(uid: $uid, message: $message) === true) {
 				$told++;
 			}
 		}
 
-		$this->changelog->recordNotice(entry: $entry, count: $told);
+		$this->delivery->changelog->recordNotice(entry: $entry, count: $told);
 
 		return $told;
 	}//end send()
@@ -234,26 +209,48 @@ class SchemaChangeNoticeService {
 	 *
 	 * @return array<int, string> The user ids.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
 	 */
 	public function recipients(Schema $schema): array {
-		$candidates = [];
-		if ($this->callers->isRecording() === true) {
-			$callers = $this->callers->callersOf(
-				window: new RouteCallWindow(prefixes: $this->routePrefixes(schema: $schema), from: $this->callerWindowStart()),
-				limit: self::RECIPIENT_CAP
-			);
-			foreach ($callers as $caller) {
-				$candidates[] = $caller['principal'];
-			}
-		}
-
-		foreach ($this->followers->findUids(schemaId: (int)$schema->getId()) as $uid) {
+		$candidates = $this->callerUids(schema: $schema);
+		foreach ($this->audience->followers->findUids(schemaId: (int)$schema->getId()) as $uid) {
 			$candidates[] = $uid;
 		}
 
+		return $this->readers(candidates: array_unique($candidates), schema: $schema);
+	}//end recipients()
+
+	/**
+	 * The recorded callers of the schema's routes, capped; none while the caller record is off.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return array<int, string> The callers' principals.
+	 */
+	private function callerUids(Schema $schema): array {
+		if ($this->audience->callers->isRecording() === false) {
+			return [];
+		}
+
+		$callers = $this->audience->callers->callersOf(
+			window: new RouteCallWindow(prefixes: $this->routePrefixes(schema: $schema), from: $this->callerWindowStart()),
+			limit: self::RECIPIENT_CAP
+		);
+
+		return array_map(static fn(array $caller) => $caller['principal'], array_values($callers));
+	}//end callerUids()
+
+	/**
+	 * The candidates who exist and may read the schema, in order, at most RECIPIENT_CAP.
+	 *
+	 * @param array<int|string, string> $candidates The distinct candidate user ids.
+	 * @param Schema                    $schema     The schema.
+	 *
+	 * @return array<int, string> The user ids.
+	 */
+	private function readers(array $candidates, Schema $schema): array {
 		$recipients = [];
-		foreach (array_unique($candidates) as $uid) {
+		foreach ($candidates as $uid) {
 			if (count($recipients) >= self::RECIPIENT_CAP) {
 				break;
 			}
@@ -264,16 +261,18 @@ class SchemaChangeNoticeService {
 		}
 
 		return $recipients;
-	}//end recipients()
+	}//end readers()
 
 	/**
-	 * The route prefixes a call to the schema's objects is recorded under.
+	 * The route prefixes a call to the schema's objects is recorded under, on the
+	 * unversioned and on the `/api/v1/` path (the recorder keeps the path the caller used).
 	 *
 	 * @param Schema $schema The schema.
 	 *
 	 * @return array<int, string> The prefixes.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
+	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
 	public function routePrefixes(Schema $schema): array {
 		$schemaSlug = trim((string)$schema->getSlug());
@@ -282,21 +281,51 @@ class SchemaChangeNoticeService {
 		}
 
 		// A register named by id is recorded as `{id}`.
-		$prefixes = [self::OBJECT_ROUTE . '{id}/' . $schemaSlug];
-		foreach ($this->registers->getAllRegisterIdsWithSchema((int)$schema->getId()) as $registerId) {
+		$suffixes = ['{id}/' . $schemaSlug];
+		foreach ($this->registerSlugs(schema: $schema) as $registerSlug) {
+			$suffixes[] = $registerSlug . '/' . $schemaSlug;
+		}
+
+		return self::underObjectRoutes(suffixes: $suffixes);
+	}//end routePrefixes()
+
+	/**
+	 * The slugs of the registers that hold the schema; a register that cannot be read or has no slug is left out.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return array<int, string> The register slugs.
+	 */
+	private function registerSlugs(Schema $schema): array {
+		$slugs = [];
+		foreach ($this->lookup->registers->getAllRegisterIdsWithSchema((int)$schema->getId()) as $registerId) {
 			try {
-				$registerSlug = trim((string)$this->registers->find(id: (int)$registerId, _rbac: false, _multitenancy: false)->getSlug());
+				$slugs[] = trim((string)$this->lookup->registers->find(id: (int)$registerId, _rbac: false, _multitenancy: false)->getSlug());
 			} catch (Throwable $e) {
 				continue;
 			}
+		}
 
-			if ($registerSlug !== '') {
-				$prefixes[] = self::OBJECT_ROUTE . $registerSlug . '/' . $schemaSlug;
+		return array_values(array_filter($slugs, static fn(string $slug) => $slug !== ''));
+	}//end registerSlugs()
+
+	/**
+	 * Each suffix under the unversioned and the `/api/v1/` object route, once each.
+	 *
+	 * @param array<int, string> $suffixes The `{register}/{schema}` suffixes.
+	 *
+	 * @return array<int, string> The prefixes.
+	 */
+	private static function underObjectRoutes(array $suffixes): array {
+		$prefixes = [];
+		foreach ([self::OBJECT_ROUTE, self::VERSIONED_OBJECT_ROUTE] as $route) {
+			foreach ($suffixes as $suffix) {
+				$prefixes[] = $route . $suffix;
 			}
 		}
 
 		return array_values(array_unique($prefixes));
-	}//end routePrefixes()
+	}//end underObjectRoutes()
 
 	/**
 	 * Whether a user exists and may read the schema; a failing check refuses.
@@ -307,12 +336,13 @@ class SchemaChangeNoticeService {
 	 * @return bool True when they may read it.
 	 */
 	private function mayRead(string $uid, Schema $schema): bool {
-		if ($this->users->userExists($uid) === false) {
+		if ($this->audience->users->userExists($uid) === false) {
 			return false;
 		}
 
 		try {
-			return $this->permissions->hasPermission(schema: $schema, action: 'read', userId: $uid);
+			return $this->audience->permissions->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'read'))
+				->askedBy(userId: $uid, objectOwner: null));
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[SchemaChangeNoticeService] Read check failed; the user is not told',
@@ -325,34 +355,24 @@ class SchemaChangeNoticeService {
 	/**
 	 * Send one notification.
 	 *
-	 * @param string          $uid    The recipient.
-	 * @param Schema          $schema The schema.
-	 * @param SchemaChangelog $entry  The changelog entry.
-	 * @param string|null     $note   The administrator's note.
+	 * @param string                    $uid     The recipient.
+	 * @param SchemaChangeNoticeMessage $message The schema, changelog entry and note.
 	 *
 	 * @return bool True when it was sent.
 	 */
-	private function notify(string $uid, Schema $schema, SchemaChangelog $entry, ?string $note): bool {
+	private function notify(string $uid, SchemaChangeNoticeMessage $message): bool {
 		try {
-			$notification = $this->notifications->createNotification();
+			$notification = $this->delivery->notifications->createNotification();
 			$notification->setApp('openregister')
 				->setUser($uid)
 				->setDateTime(new DateTime())
-				->setObject('schema_changelog', (string)$entry->getId())
-				->setSubject(
-					self::SUBJECT,
-					[
-						'schemaId' => (int)$schema->getId(),
-						'schema' => (string)($schema->getTitle() ?? $schema->getSlug() ?? $schema->getId()),
-						'version' => (string)($entry->getVersion() ?? ''),
-						'note' => (string)($note ?? ''),
-					]
-				);
-			$this->notifications->notify($notification);
+				->setObject('schema_changelog', $message->objectId())
+				->setSubject(self::SUBJECT, $message->parameters());
+			$this->delivery->notifications->notify($notification);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[SchemaChangeNoticeService] A breaking-change notice could not be sent',
-				context: ['uid' => $uid, 'changelogId' => $entry->getId(), 'error' => $e->getMessage()]
+				context: ['uid' => $uid, 'changelogId' => $message->entry->getId(), 'error' => $e->getMessage()]
 			);
 			return false;
 		}

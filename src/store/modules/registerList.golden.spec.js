@@ -19,23 +19,45 @@ describe('register store refreshRegisterList', () => {
 		calls = []
 		global.fetch = jest.fn(async (...args) => {
 			calls.push(args)
-			return { json: async () => ({ results: [{ id: calls.length, title: `R${calls.length}` }] }) }
+			if (String(args[0]).endsWith('/api/v1/schemas')) {
+				return { ok: true, json: async () => ({ results: [] }) }
+			}
+			return {
+				ok: true,
+				json: async () => ({
+					results: [
+						{ id: calls.length, title: `R${calls.length}`, schemas: [] },
+					],
+				}),
+			}
 		})
 	})
 
 	it('shares one request between plain refreshes in flight', async () => {
-		const [answer, shared] = await Promise.all([store.refreshRegisterList(), store.refreshRegisterList()])
+		const [answer, shared] = await Promise.all([
+			store.refreshRegisterList(),
+			store.refreshRegisterList(),
+		])
 		expect(shared.data).toBe(answer.data)
-		expect({ calls, data: answer.data, list: store.registerList.map((r) => r.title) }).toMatchSnapshot()
+		expect({
+			calls,
+			data: answer.data,
+			list: store.registerList.map((r) => r.title),
+		}).toMatchSnapshot()
 		await store.refreshRegisterList()
-		expect(calls).toHaveLength(2)
+		expect(
+			calls.filter(([url]) => url.includes('/api/v1/registers')),
+		).toHaveLength(2)
 	})
 
 	it.each([
 		['an empty search', ''],
 		['a search', 'a b&c'],
 	])('asks with %s, without sharing', async (label, search) => {
-		await Promise.all([store.refreshRegisterList(search), store.refreshRegisterList(search)])
+		await Promise.all([
+			store.refreshRegisterList(search),
+			store.refreshRegisterList(search),
+		])
 		expect(calls).toMatchSnapshot()
 	})
 })

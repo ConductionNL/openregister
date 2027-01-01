@@ -27,14 +27,13 @@ use OCA\OpenRegister\Controller\ChatController;
 use OCA\OpenRegister\Controller\ChatHealthController;
 use OCA\OpenRegister\Controller\ConversationController;
 use OCA\OpenRegister\Controller\Support\ChatFamilyControllerInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class E18ChatFamilyInterfaceBindingsTest extends TestCase {
 
 	/**
@@ -113,7 +112,7 @@ final class E18ChatFamilyInterfaceBindingsTest extends TestCase {
 			return;
 		}
 
-		$bindings = constant($registrar . '::BINDINGS');
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
 		$this->assertArrayHasKey($contract, $bindings);
 		$this->assertSame($class, $bindings[$contract]);
 	}//end testTheInterfaceIsBound()

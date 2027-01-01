@@ -27,12 +27,13 @@ use OCA\OpenRegister\Db\StateHistory\TrackedProperty;
 use OCA\OpenRegister\Db\StateHistoryMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\StateHistoryMapper
- * @uses \OCA\OpenRegister\Db\StateHistory\TrackedProperty
- */
+#[CoversClass(\OCA\OpenRegister\Db\StateHistoryMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\StateHistory\TrackedProperty::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class StateHistoryCloseGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

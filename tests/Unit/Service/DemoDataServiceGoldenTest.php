@@ -27,14 +27,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\DemoDataService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
-/**
- * @covers \OCA\OpenRegister\Service\DemoDataService
- */
+#[CoversClass(\OCA\OpenRegister\Service\DemoDataService::class)]
 class DemoDataServiceGoldenTest extends TestCase {
 
 	/**
@@ -90,13 +90,13 @@ class DemoDataServiceGoldenTest extends TestCase {
 	}//end scenarios()
 
 	/**
-	 * @dataProvider scenarios
 	 *
 	 * @param string|null          $descriptor The descriptor content.
 	 * @param array<string, mixed> $options    Scenario options.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testDemoDataMatchesGolden(?string $descriptor, array $options): void {
 		$this->log = [];
 		$options = array_merge(['installed' => true, 'result' => ['registers' => [], 'schemas' => []]], $options);
@@ -202,6 +202,10 @@ class DemoDataServiceGoldenTest extends TestCase {
 			 * @param mixed                     $result The reply.
 			 */
 			public function __construct(private $test, private $result) {
+			}
+
+			public function importApp(\OCA\OpenRegister\Kernel\Contracts\Value\AppImport $import): array {
+				return $this->importFromApp(appId: $import->appId, data: $import->data, version: $import->version, force: $import->force);
 			}
 
 			public function importFromApp(...$args) {

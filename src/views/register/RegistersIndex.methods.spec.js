@@ -1,4 +1,4 @@
-/**
+/*!
  * The registers list's own handlers: refreshing, paging, selecting, which
  * configuration manages a row and how the row is marked, saving the form,
  * opening a register and the API documentation, and a failed OAS download.
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { showError } from '@nextcloud/dialogs'
 import RegistersIndex from './RegistersIndex.vue'
 import { downloadRegisterOas, viewRegisterOas } from '../../services/registerOas.js'
@@ -169,7 +170,9 @@ describe('RegistersIndex form, navigation and API documentation', () => {
 			title: 'R',
 			schemas: [11, 12],
 		})
-		expect(vm.$refs.indexPage.setFormResult).toHaveBeenCalledWith({ success: true })
+		expect(vm.$refs.indexPage.setFormResult).toHaveBeenCalledWith({
+			success: true,
+		})
 	})
 
 	it('hands a failed save back to the form', async () => {
@@ -178,7 +181,10 @@ describe('RegistersIndex form, navigation and API documentation', () => {
 
 		await vm.onSaveRegister({ title: 'R' })
 
-		expect(registerStore.saveRegister).toHaveBeenCalledWith({ title: 'R', schemas: [] })
+		expect(registerStore.saveRegister).toHaveBeenCalledWith({
+			title: 'R',
+			schemas: [],
+		})
 		expect(vm.$refs.indexPage.setFormResult).toHaveBeenCalledWith({
 			error: 'Title taken',
 		})
@@ -213,7 +219,9 @@ describe('RegistersIndex form, navigation and API documentation', () => {
 
 		await page().downloadOas({ id: 4 })
 
-		expect(showError).toHaveBeenCalledWith('Failed to download API specification')
+		expect(showError).toHaveBeenCalledWith(
+			'Failed to download API specification',
+		)
 	})
 
 	it('opens the documentation of all registers in a new tab', () => {
@@ -221,11 +229,39 @@ describe('RegistersIndex form, navigation and API documentation', () => {
 
 		page().openAllApisDoc()
 
-		const apiUrl = `${window.location.origin}/apps/openregister/api/registers/oas`
+		const apiUrl = `${window.location.origin}/apps/openregister/api/v1/registers/oas`
 		expect(open).toHaveBeenCalledWith(
 			`https://redocly.github.io/redoc/?url=${encodeURIComponent(apiUrl)}`,
 			'_blank',
 		)
 		open.mockRestore()
+	})
+})
+
+describe('RegistersIndex form schema', () => {
+	it('adds the read-only created and updated dates to the register form', () => {
+		const schema = RegistersIndex.computed.registerSchema.call({})
+
+		expect(Object.keys(schema.properties)).toEqual([
+			'title',
+			'slug',
+			'description',
+			'schemas',
+			'created',
+			'updated',
+		])
+		expect(schema.properties.created).toEqual({
+			type: 'string',
+			format: 'date-time',
+			title: 'Created',
+			readOnly: true,
+		})
+		expect(schema.properties.updated).toEqual({
+			type: 'string',
+			format: 'date-time',
+			title: 'Updated',
+			readOnly: true,
+		})
+		expect(schema.required).toEqual(['title', 'slug'])
 	})
 })

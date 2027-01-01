@@ -3,8 +3,8 @@ import { translate as t } from '@nextcloud/l10n'
 </script>
 
 <template>
-	<NcDialog
-		:name="t('openregister', 'Manage Organisation Roles')"
+	<CnDialog
+		:name="t('openregister', 'Manage organisation roles')"
 		size="normal"
 		@update:open="handleDialogClose">
 		<NcNoteCard v-if="success" type="success">
@@ -31,7 +31,7 @@ import { translate as t } from '@nextcloud/l10n'
 			<!-- Selected Roles -->
 			<div v-if="selectedRoles.length > 0" class="selected-roles-section">
 				<h4>
-					{{ t('openregister', 'Selected Groups') }} ({{
+					{{ t('openregister', 'Selected groups') }} ({{
 						selectedRoles.length
 					}})
 				</h4>
@@ -56,7 +56,7 @@ import { translate as t } from '@nextcloud/l10n'
 
 			<!-- Add Roles -->
 			<div class="add-roles-section">
-				<h4>{{ t('openregister', 'Add Groups') }}</h4>
+				<h4>{{ t('openregister', 'Add groups') }}</h4>
 				<NcSelect
 					v-model="roleToAdd"
 					:options="availableGroupOptions"
@@ -66,7 +66,7 @@ import { translate as t } from '@nextcloud/l10n'
 					:loading="loadingGroups"
 					:filterable="true"
 					labelOutside
-					:inputLabel="t('openregister', 'Nextcloud Groups')"
+					:inputLabel="t('openregister', 'Nextcloud groups')"
 					@update:modelValue="addRole">
 					<template #option="{ name, userCount }">
 						<div class="group-option">
@@ -95,22 +95,17 @@ import { translate as t } from '@nextcloud/l10n'
 					<NcLoadingIcon v-if="loading" :size="20" />
 					<ContentSaveOutline v-else :size="20" />
 				</template>
-				{{ t('openregister', 'Save Roles') }}
+				{{ t('openregister', 'Save roles') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
-import {
-	NcButton,
-	NcDialog,
-	NcLoadingIcon,
-	NcNoteCard,
-	NcSelect,
-} from '@nextcloud/vue'
+import { NcButton, NcLoadingIcon, NcNoteCard, NcSelect } from '@nextcloud/vue'
 import AccountGroup from 'vue-material-design-icons/AccountGroup.vue'
 import Close from 'vue-material-design-icons/Close.vue'
 import ContentSaveOutline from 'vue-material-design-icons/ContentSaveOutline.vue'
@@ -172,7 +167,7 @@ function groupOptions(groupIds) {
 export default {
 	name: 'ManageOrganisationRoles',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcButton,
 		NcLoadingIcon,
 		NcNoteCard,
@@ -273,7 +268,9 @@ export default {
 
 				// v1 API returns groups as a simple array of group IDs
 				if (response.data?.ocs?.data?.groups) {
-					this.availableGroups = groupOptions(response.data.ocs.data.groups)
+					this.availableGroups = groupOptions(
+						response.data.ocs.data.groups,
+					)
 				}
 			} catch (error) {
 				this.showGroupsFailure(error)
@@ -290,10 +287,7 @@ export default {
 		 */
 		showGroupsFailure(error) {
 			console.error('Error loading Nextcloud groups:', error)
-			this.error = this.t(
-				'openregister',
-				'Failed to load Nextcloud groups',
-			)
+			this.error = this.t('openregister', 'Failed to load Nextcloud groups')
 		},
 
 		/**

@@ -23,12 +23,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Configuration;
 
 use OCA\OpenRegister\Kernel\Contracts\LinkedTaskDraft;
-use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
-use OCA\OpenRegister\Service\FileWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface;
 use OCA\OpenRegister\Service\File\FileUpload;
-use OCA\OpenRegister\Service\File\FileTarget;
-use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notes\NoteWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectCalendarTasksInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -42,14 +39,14 @@ final class SeedRelatedItems
 {
 
 	/**
-	 * @var FileWriterInterface|null Writes the seed files, when present.
+	 * @var StoredFileWriterInterface|null Writes the seed files, when present.
 	 */
-	private ?FileWriterInterface $fileService = null;
+	private ?StoredFileWriterInterface $fileService = null;
 
 	/**
-	 * @var NoteServiceInterface|null Writes the seed notes, when present.
+	 * @var NoteWriterInterface|null Writes the seed notes, when present.
 	 */
-	private ?NoteServiceInterface $noteService = null;
+	private ?NoteWriterInterface $noteService = null;
 
 	/**
 	 * @var ObjectCalendarTasksInterface|null Writes the seed tasks, when present.
@@ -68,13 +65,13 @@ final class SeedRelatedItems
 	/**
 	 * Set the service that writes seed files.
 	 *
-	 * @param FileWriterInterface|null $fileService The file service.
+	 * @param StoredFileWriterInterface|null $fileService The file service.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
-	public function useFileService(?FileWriterInterface $fileService): void
+	public function useFileService(?StoredFileWriterInterface $fileService): void
 	{
 		$this->fileService = $fileService;
 	}//end useFileService()
@@ -82,13 +79,13 @@ final class SeedRelatedItems
 	/**
 	 * Set the service that writes seed notes.
 	 *
-	 * @param NoteServiceInterface|null $noteService The note service.
+	 * @param NoteWriterInterface|null $noteService The note service.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
-	public function useNoteService(?NoteServiceInterface $noteService): void
+	public function useNoteService(?NoteWriterInterface $noteService): void
 	{
 		$this->noteService = $noteService;
 	}//end useNoteService()
@@ -195,7 +192,8 @@ final class SeedRelatedItems
 		}
 
 		$created = 0;
-		foreach ($files as $spec) {
+		// A spec that is not an object creates nothing.
+		foreach (array_filter($files, 'is_array') as $spec) {
 			$created += $this->createFile(target: $target, spec: $spec);
 		}
 
@@ -206,11 +204,11 @@ final class SeedRelatedItems
 	 * Attach one file; a failed write is logged and skipped.
 	 *
 	 * @param SeedRelatedTarget $target The seeded object.
-	 * @param mixed             $spec   The file spec.
+	 * @param array             $spec   The file spec.
 	 *
 	 * @return int 1 when the file was created, otherwise 0.
 	 */
-	private function createFile(SeedRelatedTarget $target, mixed $spec): int
+	private function createFile(SeedRelatedTarget $target, array $spec): int
 	{
 		$name    = (string) ($spec['name'] ?? '');
 		$content = $this->fileContent(target: $target, spec: $spec);
@@ -220,7 +218,7 @@ final class SeedRelatedItems
 
 		try {
 			$this->fileService->addFile(
-				new FileTarget(object: $target->object),
+				$target->fileTarget(),
 				new FileUpload(fileName: $name, content: $content, share: (bool) ($spec['share'] ?? false), tags: (array) ($spec['tags'] ?? []))
 			);
 			return 1;
@@ -236,11 +234,11 @@ final class SeedRelatedItems
 	 * A file without a name or with non-string content has none, and neither has one whose base64 does not decode.
 	 *
 	 * @param SeedRelatedTarget $target The seeded object.
-	 * @param mixed             $spec   The file spec.
+	 * @param array             $spec   The file spec.
 	 *
 	 * @return string|null The content, or null to skip the file.
 	 */
-	private function fileContent(SeedRelatedTarget $target, mixed $spec): ?string
+	private function fileContent(SeedRelatedTarget $target, array $spec): ?string
 	{
 		$name    = (string) ($spec['name'] ?? '');
 		$content = ($spec['content'] ?? null);
@@ -259,11 +257,11 @@ final class SeedRelatedItems
 	 * Decode `base64:` content; content that does not decode is logged and skipped.
 	 *
 	 * @param SeedRelatedTarget $target The seeded object.
-	 * @param mixed             $spec   The file spec.
+	 * @param array             $spec   The file spec.
 	 *
 	 * @return string|null The content, or null to skip the file.
 	 */
-	private function decoded(SeedRelatedTarget $target, mixed $spec): ?string
+	private function decoded(SeedRelatedTarget $target, array $spec): ?string
 	{
 		$decoded = base64_decode(substr((string) $spec['content'], 7), strict: true);
 		if ($decoded === false) {
@@ -295,7 +293,8 @@ final class SeedRelatedItems
 		}
 
 		$created = 0;
-		foreach ($notes as $spec) {
+		// A spec that is not an object creates nothing.
+		foreach (array_filter($notes, 'is_array') as $spec) {
 			$created += $this->createNote(target: $target, spec: $spec);
 		}
 
@@ -306,11 +305,11 @@ final class SeedRelatedItems
 	 * Add one note; one without a message is skipped, a failed one logged.
 	 *
 	 * @param SeedRelatedTarget $target The seeded object.
-	 * @param mixed             $spec   The note spec.
+	 * @param array             $spec   The note spec.
 	 *
 	 * @return int 1 when the note was created, otherwise 0.
 	 */
-	private function createNote(SeedRelatedTarget $target, mixed $spec): int
+	private function createNote(SeedRelatedTarget $target, array $spec): int
 	{
 		$message = (string) ($spec['message'] ?? '');
 		if ($message === '') {
@@ -318,7 +317,7 @@ final class SeedRelatedItems
 		}
 
 		try {
-			$this->noteService->createNote(draft: new NoteDraft(objectUuid: (string) $target->object->getUuid(), message: $message));
+			$this->noteService->createNote(draft: $target->noteDraft(message: $message));
 			return 1;
 		} catch (Throwable $e) {
 			$this->failed(target: $target, detail: ['kind' => 'note', 'error' => $e->getMessage()]);
@@ -346,7 +345,8 @@ final class SeedRelatedItems
 		}
 
 		$created = 0;
-		foreach ($tasks as $spec) {
+		// A spec that is not an object creates nothing.
+		foreach (array_filter($tasks, 'is_array') as $spec) {
 			$created += $this->createTask(target: $target, spec: $spec);
 		}
 
@@ -357,11 +357,11 @@ final class SeedRelatedItems
 	 * Add one task; one without a summary is skipped, a failed one logged.
 	 *
 	 * @param SeedRelatedTarget $target The seeded object.
-	 * @param mixed             $spec   The task spec.
+	 * @param array             $spec   The task spec.
 	 *
 	 * @return int 1 when the task was created, otherwise 0.
 	 */
-	private function createTask(SeedRelatedTarget $target, mixed $spec): int
+	private function createTask(SeedRelatedTarget $target, array $spec): int
 	{
 		$summary = (string) ($spec['summary'] ?? '');
 		if ($summary === '') {
@@ -371,7 +371,7 @@ final class SeedRelatedItems
 		try {
 			$data = $this->taskData(spec: $spec);
 			$this->taskService->createObjectTask(
-				ref: new ObjectRef(register: $target->registerId, schema: $target->schemaId, id: (string) $target->object->getUuid()),
+				ref: $target->objectRef(),
 				draft: new LinkedTaskDraft(objectTitle: $target->title, data: $data)
 			);
 			return 1;
@@ -384,11 +384,11 @@ final class SeedRelatedItems
 	/**
 	 * The task fields of a spec, with their defaults.
 	 *
-	 * @param mixed $spec The task spec.
+	 * @param array $spec The task spec.
 	 *
 	 * @return array<string, mixed> The summary, description, status, priority and due date.
 	 */
-	private function taskData(mixed $spec): array
+	private function taskData(array $spec): array
 	{
 		return [
 			'summary'     => (string) ($spec['summary'] ?? ''),

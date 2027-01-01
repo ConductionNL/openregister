@@ -34,31 +34,33 @@ use OCA\OpenRegister\Service\Object\SaveObject\SaveCallStack;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveLookups;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\ReferenceValidator
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\ReferenceExistence
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\ReferenceFilterGuard
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\ReferenceEvents
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\ReferencePropertyRun
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Event\AbstractReferenceValidationEvent
- * @uses   \OCA\OpenRegister\Event\ReferenceValidationFailedEvent
- * @uses   \OCA\OpenRegister\Exception\ValidationException
- * @uses   \OCA\OpenRegister\Exception\ReferenceValidationException
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceStrictness
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceText
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\RegisterReferenceLookup
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SaveCallStack
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SaveLookups
- * @uses   \OCA\OpenRegister\Service\Schemas\ReferenceFilterDeclaration
- * @uses   \OCA\OpenRegister\Formats\UuidFormat
- * @uses \OCA\OpenRegister\Exception\BrokenReference
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceValidator::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceExistence::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceCheck::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceFilterGuard::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceEvents::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferencePropertyRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractReferenceValidationEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ReferenceValidationFailedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ReferenceValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceStrictness::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceText::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\RegisterReferenceLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveCallStack::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ReferenceFilterDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\BrokenReference::class)]
 class ReferenceValidatorTest extends TestCase {
 
 	private const UUID = '11111111-1111-4111-8111-111111111111';
@@ -87,10 +89,11 @@ class ReferenceValidatorTest extends TestCase {
 	 * @param mixed $value    The value.
 	 * @param array $property Extra property definition.
 	 * @param array $data     Other data of the record.
+	 * @param bool  $validateReference Whether the property switches existence validation on.
 	 *
 	 * @return void
 	 */
-	private function validate(mixed $value, array $property = [], array $data = []): void {
+	private function validate(mixed $value, array $property = [], array $data = [], bool $validateReference = true): void {
 		$target = new Schema();
 		$target->setId(2);
 		$target->setSlug('author');
@@ -119,7 +122,7 @@ class ReferenceValidatorTest extends TestCase {
 		);
 
 		$schema = new Schema();
-		$schema->setProperties(['author' => (['type' => 'string', '$ref' => self::REF, 'validateReference' => true] + $property)]);
+		$schema->setProperties(['author' => (['type' => 'string', '$ref' => self::REF, 'validateReference' => $validateReference] + $property)]);
 		$validator->validate(schema: $schema, run: ReferencePropertyRun::forSave(data: (['author' => $value] + $data), register: null));
 	}//end validate()
 
@@ -165,4 +168,64 @@ class ReferenceValidatorTest extends TestCase {
 			['city' => 'Amsterdam']
 		);
 	}//end testAnExistingReferenceOutsideItsFilterIsRefused()
+
+	/**
+	 * A filter is enforced even when the property never switched validation on.
+	 *
+	 * REQ-FUC-003: a write outside the filter is refused whatever client made it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-a-reference-property-may-narrow-its-choices-with-a-query-over-the-record-req-fuc-003
+	 */
+	public function testAFilterIsEnforcedWithoutValidateReference(): void {
+		$found = new ObjectEntity();
+		$found->setUuid(self::UUID);
+		$found->setObject(['city' => 'Utrecht']);
+		$this->mapper->method('find')->willReturn($found);
+
+		$this->expectException(ReferenceValidationException::class);
+		$this->expectExceptionMessage("'author' only accepts an object whose 'city' matches this record.");
+
+		$this->validate(
+			self::UUID,
+			['x-openregister-reference-filter' => [['field' => 'city', 'op' => 'eq', 'from' => 'city']]],
+			['city' => 'Amsterdam'],
+			false
+		);
+	}//end testAFilterIsEnforcedWithoutValidateReference()
+
+	/**
+	 * The control: a reference inside the filter passes without the switch.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-a-reference-property-may-narrow-its-choices-with-a-query-over-the-record-req-fuc-003
+	 */
+	public function testInsideTheFilterPasses(): void {
+		$found = new ObjectEntity();
+		$found->setUuid(self::UUID);
+		$found->setObject(['city' => 'Utrecht']);
+		$this->mapper->expects($this->atLeastOnce())->method('find')->willReturn($found);
+
+		$this->validate(
+			self::UUID,
+			['x-openregister-reference-filter' => [['field' => 'city', 'op' => 'eq', 'from' => 'city']]],
+			['city' => 'Utrecht'],
+			false
+		);
+		$this->assertSame([], array_filter($this->events, static fn ($e): bool => $e instanceof ReferenceValidationFailedEvent));
+	}//end testInsideTheFilterPasses()
+
+	/**
+	 * Without a filter and without the switch, nothing is looked up, as before.
+	 *
+	 * @return void
+	 */
+	public function testNoFilterAndNoSwitchLooksNothingUp(): void {
+		$this->mapper->expects($this->never())->method('find');
+
+		$this->validate(self::UUID, [], [], false);
+		$this->assertSame([], $this->events);
+	}//end testNoFilterAndNoSwitchLooksNothingUp()
 }//end class

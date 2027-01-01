@@ -51,10 +51,10 @@ class RuleEvaluationPointTest extends TestCase {
 	 * @var array<string, string>
 	 */
 	private const WRITE_PATHS = [
-		'API create' => 'insertObjectEntity',
+		'API create' => 'insertObjectIn',
 		'API update' => 'updateObjectEntity',
 		'API patch' => 'updateObjectEntity',
-		'import' => 'insertObjectEntity',
+		'import' => 'insertObjectIn',
 		'flow node write' => 'updateObjectEntity',
 		'bulk job write' => 'updateObjectEntity',
 	];
@@ -117,20 +117,20 @@ class RuleEvaluationPointTest extends TestCase {
 		// The permanent delete. The flag only skips the mapper's ObjectDeletingEvent:
 		// DeleteObject::delete() has dispatched that same event through
 		// assertDeletable() before the folder goes, so the guards answer once.
-		'DeleteObject.php' => 'delete() already asked the guards; the mapper must not ask a second time',
+		'ObjectRemoval.php' => 'DeleteObject::delete() already asked the guards; the mapper must not ask a second time',
 	];
 
 	public function testBothWriteMethodsDispatchTheSaveEvent(): void {
 		$mapper = (string)file_get_contents($this->lib() . '/Db/MagicMapper.php');
 
-		$this->assertStringContainsString(needle: 'new ObjectCreatingEvent(', haystack: $mapper);
-		$this->assertStringContainsString(needle: 'new ObjectUpdatingEvent(', haystack: $mapper);
+		$this->assertStringContainsString('new ObjectCreatingEvent(', $mapper);
+		$this->assertStringContainsString('new ObjectUpdatingEvent(', $mapper);
 
 		foreach (array_unique(array_values(self::WRITE_PATHS)) as $method) {
 			$this->assertStringContainsString(
-				needle: 'public function ' . $method . '(',
-				haystack: $mapper,
-				message: sprintf('MagicMapper no longer declares %s(); a write path has moved.', $method)
+				'public function ' . $method . '(',
+				$mapper,
+				sprintf('MagicMapper no longer declares %s(); a write path has moved.', $method)
 			);
 		}
 
@@ -139,7 +139,7 @@ class RuleEvaluationPointTest extends TestCase {
 	/**
 	 * No caller in lib/ asks the write methods to skip the dispatch.
 	 *
-	 * `insertObjectEntity` takes a `dispatchEvents` flag. Passing it false is
+	 * `MagicObjectInsert` carries a `dispatchEvents` flag. Passing it false is
 	 * exactly the shape of "a path that can skip the rules", so it is refused
 	 * here rather than discovered when a rule stops firing on an import.
 	 *
@@ -158,9 +158,9 @@ class RuleEvaluationPointTest extends TestCase {
 		}
 
 		$this->assertSame(
-			expected: [],
-			actual: $offenders,
-			message: 'These files write objects with the save events suppressed, so the declared rules '
+			[],
+			$offenders,
+			'These files write objects with the save events suppressed, so the declared rules '
 				. 'never see them: ' . implode(', ', $offenders)
 		);
 
@@ -201,16 +201,16 @@ class RuleEvaluationPointTest extends TestCase {
 		$application = (string)file_get_contents($this->lib() . '/Listener/ListenerRegistrar.php');
 
 		$this->assertStringContainsString(
-			needle: 'registerEventListener(ObjectCreatingEvent::class, CalculationOnSaveListener::class)',
-			haystack: $application
+			'registerEventListener(ObjectCreatingEvent::class, CalculationOnSaveListener::class)',
+			$application
 		);
 		$this->assertStringContainsString(
-			needle: 'registerEventListener(ObjectUpdatingEvent::class, CalculationOnSaveListener::class)',
-			haystack: $application
+			'registerEventListener(ObjectUpdatingEvent::class, CalculationOnSaveListener::class)',
+			$application
 		);
 		$this->assertStringContainsString(
-			needle: 'registerEventListener(ObjectUpdatingEvent::class, LifecycleValidationListener::class)',
-			haystack: $application
+			'registerEventListener(ObjectUpdatingEvent::class, LifecycleValidationListener::class)',
+			$application
 		);
 
 	}//end testTheRuleListenersAreSubscribedToThoseEvents()
@@ -227,19 +227,19 @@ class RuleEvaluationPointTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function testTheAdministeredValidationsAreSubscribedToThoseEvents(): void {
 		$application = (string)file_get_contents($this->lib() . '/Listener/ListenerRegistrar.php');
 
 		foreach (['ObjectCreatingEvent', 'ObjectUpdatingEvent'] as $event) {
 			$this->assertStringContainsString(
-				needle: sprintf(
+				sprintf(
 					'registerEventListener(%s::class, AdministeredValidationListener::class)',
 					$event
 				),
-				haystack: $application,
-				message: sprintf(
+				$application,
+				sprintf(
 					'An administered validation no longer reaches %s, so a write on that path skips every check an administrator wrote.',
 					$event
 				)
@@ -253,7 +253,7 @@ class RuleEvaluationPointTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function testTheAdministeredValidationsRecordTheirVerdict(): void {
 		// The decision moved out of the listener into the enforcer, and the
@@ -263,24 +263,24 @@ class RuleEvaluationPointTest extends TestCase {
 		$enforcer = (string)file_get_contents($this->lib() . '/Service/Rules/AdministeredValidationEnforcer.php');
 
 		$this->assertStringContainsString(
-			needle: 'recordWarning(',
-			haystack: $enforcer,
-			message: 'AdministeredValidationEnforcer no longer records a warning; the run log has a blind spot.'
+			'recordWarning(',
+			$enforcer,
+			'AdministeredValidationEnforcer no longer records a warning; the run log has a blind spot.'
 		);
 		$this->assertStringContainsString(
-			needle: 'recordRefusal(',
-			haystack: $enforcer,
-			message: 'AdministeredValidationEnforcer no longer records a refusal; the run log has a blind spot.'
+			'recordRefusal(',
+			$enforcer,
+			'AdministeredValidationEnforcer no longer records a refusal; the run log has a blind spot.'
 		);
 
 		$runLog = (string)file_get_contents($this->lib() . '/Service/Rules/AdministeredValidationRunLog.php');
 
 		$this->assertStringContainsString(
-			needle: 'RuleRunRecorder',
-			haystack: $runLog,
-			message: 'AdministeredValidationRunLog no longer writes to the rule run log.'
+			'RuleRunRecorder',
+			$runLog,
+			'AdministeredValidationRunLog no longer writes to the rule run log.'
 		);
-		$this->assertStringContainsString(needle: '->record(', haystack: $runLog);
+		$this->assertStringContainsString('->record(', $runLog);
 
 	}//end testTheAdministeredValidationsRecordTheirVerdict()
 
@@ -296,15 +296,23 @@ class RuleEvaluationPointTest extends TestCase {
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function testBothListenersRecordTheirVerdict(): void {
-		foreach (['CalculationOnSaveListener', 'LifecycleValidationListener'] as $listener) {
-			$source = (string)file_get_contents($this->lib() . '/Listener/' . $listener . '.php');
+		// The lifecycle listener records through LifecycleConditionCheck, which it builds itself.
+		$files = [
+			'CalculationOnSaveListener'   => ['CalculationOnSaveListener'],
+			'LifecycleValidationListener' => ['LifecycleValidationListener', 'LifecycleConditionCheck'],
+		];
+		foreach ($files as $listener => $classes) {
+			$source = '';
+			foreach ($classes as $class) {
+				$source .= (string)file_get_contents($this->lib() . '/Listener/' . $class . '.php');
+			}
 
 			$this->assertStringContainsString(
-				needle: 'RuleRunRecorder',
-				haystack: $source,
-				message: sprintf('%s no longer records its verdict; the run log has a blind spot.', $listener)
+				'RuleRunRecorder',
+				$source,
+				sprintf('%s no longer records its verdict; the run log has a blind spot.', $listener)
 			);
-			$this->assertStringContainsString(needle: '->record(', haystack: $source);
+			$this->assertStringContainsString('->record(', $source);
 		}
 
 	}//end testBothListenersRecordTheirVerdict()
@@ -323,8 +331,8 @@ class RuleEvaluationPointTest extends TestCase {
 		$calculation = (string)file_get_contents($this->lib() . '/Listener/CalculationOnSaveListener.php');
 		$condition = (string)file_get_contents($this->lib() . '/Service/Lifecycle/LifecycleConditionEvaluator.php');
 
-		$this->assertStringContainsString(needle: "\$spec['enabled'] ?? true) === false", haystack: $calculation);
-		$this->assertStringContainsString(needle: "\$spec['enabled'] ?? true) === false", haystack: $condition);
+		$this->assertStringContainsString("\$spec['enabled'] ?? true) === false", $calculation);
+		$this->assertStringContainsString("\$spec['enabled'] ?? true) === false", $condition);
 
 	}//end testBothEnginesHonourTheSwitch()
 }//end class

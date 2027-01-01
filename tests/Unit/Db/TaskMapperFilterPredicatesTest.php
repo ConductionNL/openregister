@@ -35,21 +35,22 @@ use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IParameter;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * Ordered predicate log of applyFilters() and applyBlockedExclusion().
- *
- * @covers \OCA\OpenRegister\Db\TaskMapper
- * @uses \OCA\OpenRegister\Db\TaskInboxAnchor
- * @uses \OCA\OpenRegister\Db\TaskInboxAudience
- * @uses \OCA\OpenRegister\Db\TaskInboxCriteria
- * @uses \OCA\OpenRegister\Db\TaskInboxDueWindow
- * @uses \OCA\OpenRegister\Db\TaskInboxFilter
- * @uses \OCA\OpenRegister\Db\TaskInboxOrder
- * @uses \OCA\OpenRegister\Db\TaskInboxSelection
  */
+#[CoversClass(\OCA\OpenRegister\Db\TaskMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxAnchor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxAudience::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxCriteria::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxDueWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxSelection::class)]
 class TaskMapperFilterPredicatesTest extends TestCase {
 	use FluentQueryBuilderTrait;
 
@@ -172,6 +173,38 @@ class TaskMapperFilterPredicatesTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	/**
+	 * The flow filter reads the run table through a subquery on run_uuid, and
+	 * the node filter is one equality on node_id.
+	 *
+	 * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-person-sees-the-report-on-the-flow
+	 */
+	public function testFlowAndNodeFiltersNarrowToOneStepOfOneFlow(): void {
+		$node = new TaskInboxSelection(anchor: new TaskInboxAnchor(nodeId: 'legal-review'));
+		$this->assertSame(['param "legal-review" 2', 'expr.eq node_id', 'andWhere'], $this->logOf('applyFilters', [self::criteria($node)]));
+
+		$this->calls = [];
+		$flow = new TaskInboxSelection(anchor: new TaskInboxAnchor(flowId: 'flow-1'));
+		$this->assertSame(
+			['param "flow-1" 2', 'function SELECT subquery', 'expr.in run_uuid', 'andWhere'],
+			$this->logOf('applyFilters', [self::criteria($flow)])
+		);
+		$this->assertTrue($this->saw('from', 'openregister_flow_runs'), 'the subquery reads the runs');
+		$this->assertTrue($this->saw('expr.eq', 'flowrun.flow_id'), 'the subquery narrows to the flow');
+	}//end testFlowAndNodeFiltersNarrowToOneStepOfOneFlow()
+
+	/**
+	 * A flow or node filter is not an anchor: the blocked exclusion still applies.
+	 *
+	 * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-person-sees-the-report-on-the-flow
+	 */
+	public function testAFlowFilterKeepsTheInboxRules(): void {
+		$criteria = self::criteria(new TaskInboxSelection(anchor: new TaskInboxAnchor(flowId: 'flow-1', nodeId: 'n-1')));
+
+		$this->assertSame(['flow-1', 'n-1'], [$criteria->flowId, $criteria->nodeId]);
+		$this->assertContains('expr.isNull blocked_by', $this->logOf('applyBlockedExclusion', [$criteria]));
+	}//end testAFlowFilterKeepsTheInboxRules()
+
 	public function testAllFiltersLandInAFixedOrder(): void {
 		$selection = new TaskInboxSelection(
 			filter: new TaskInboxFilter(states: ['active', 'enabled'], isTerminal: false, priority: 'low', kind: 'form'),
@@ -212,7 +245,7 @@ class TaskMapperFilterPredicatesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/tasks.md#task-1.1
+	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
 	public function testATermMatchesEveryWordInTitleOrDescription(): void {
 		$log = $this->logOf('applyFilters', [self::criteria(new TaskInboxSelection(filter: new TaskInboxFilter(term: '  Terugbellen   jansen terugbellen ')))]);
@@ -231,12 +264,14 @@ class TaskMapperFilterPredicatesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/tasks.md#task-1.1
+	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
 	public function testTermWords(): void {
 		$this->assertSame([], $this->logOf('applyFilters', [self::criteria(new TaskInboxSelection(filter: new TaskInboxFilter(term: '   ')))]));
 		$this->assertSame([], TaskMapper::termWords(null));
 		$this->assertSame(['réünie', 'café'], TaskMapper::termWords("Réünie\tCAFÉ réünie"));
 		$this->assertCount(TaskMapper::MAX_TERM_WORDS, TaskMapper::termWords('a b c d e f g h i j'));
+		// A term that is not valid UTF-8 cannot be split into words, so it filters on none.
+		$this->assertSame([], TaskMapper::termWords("caf\xC3"));
 	}//end testTermWords()
 }//end class

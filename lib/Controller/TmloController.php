@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Controller;
 use Exception;
 use InvalidArgumentException;
 use OCA\OpenRegister\Controller\Support\TmloControllerServices;
+use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
@@ -37,9 +38,8 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExportGuardInterface;
-use OCA\OpenRegister\Service\RegisterScopedSchemaResolverInterface;
-use OCA\OpenRegister\Service\RegisterScopedSchemaResolvers;
-use OCA\OpenRegister\Service\TmloServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TmloServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -60,6 +60,8 @@ use Throwable;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
 class TmloController extends Controller {
+	use HandlesExceptionsTrait;
+
 
 	/**
 	 * The archiefstatus values a summary counts, in response order.
@@ -74,17 +76,16 @@ class TmloController extends Controller {
 	];
 
 	/**
-	 * The shared register-scoped schema resolver.
+	 * The register-scoped schema lookup (the Core schema lookup port).
 	 *
-	 * Built here rather than injected: it is a stateless collaborator over the
-	 * `RegisterMapper` + `SchemaMapper` this class already holds, so constructing
-	 * it directly keeps every existing unit test — all of which mock those two
-	 * mappers — exercising the REAL resolution path instead of a mock of the very
-	 * thing under test.
+	 * The services bag builds it over the register and schema mappers it holds,
+	 * so every existing unit test, all of which mock those two mappers, keeps
+	 * exercising the REAL resolution path instead of a mock of the very thing
+	 * under test.
 	 *
-	 * @var RegisterScopedSchemaResolverInterface
+	 * @var SchemaLookupInterface
 	 */
-	private readonly RegisterScopedSchemaResolverInterface $scopedSchemaResolver;
+	private readonly SchemaLookupInterface $scopedSchemaResolver;
 
 
 	/**
@@ -128,7 +129,7 @@ class TmloController extends Controller {
 	 * @param IRequest $request The request object
 	 * @param TmloControllerServices $services The tmlo controller services.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-tmlo-metadata/tasks.md#task-1
+	 * @spec openspec/specs/tmlo-metadata/spec.md
 	 */
 	public function __construct(
 		IRequest $request,
@@ -141,7 +142,7 @@ class TmloController extends Controller {
 		$this->registerMapper = $records->registerMapper;
 		$this->logger = $services->guards->logger;
 		$this->exportGate = $services->guards->exportGate;
-		$this->scopedSchemaResolver = RegisterScopedSchemaResolvers::over(registerMapper: $records->registerMapper, schemaMapper: $records->schemaMapper);
+		$this->scopedSchemaResolver = $records->schemaLookup;
 	}//end __construct()
 
 	/**
@@ -156,7 +157,7 @@ class TmloController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-tmlo-metadata/tasks.md#task-5
+	 * @spec openspec/specs/tmlo-metadata/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -194,7 +195,7 @@ class TmloController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-tmlo-metadata/tasks.md#task-5
+	 * @spec openspec/specs/tmlo-metadata/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -276,6 +277,9 @@ class TmloController extends Controller {
 	 * @param string            $profile The export profile the gate is asked about.
 	 *
 	 * @return array{0: Register, 1: Schema}|Response The register and schema, or the refusal.
+	 *
+	 * @throws DoesNotExistException        When the register does not exist; the export actions answer 404 through failure().
+	 * @throws SchemaNotInRegisterException When the register does not carry the schema; answered 404 the same way.
 	 */
 	private function exportScope(RegisterSchemaRef $table, string $profile): array|Response {
 		$registerEntity = $this->registerMapper->find($table->register);
@@ -315,7 +319,7 @@ class TmloController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-tmlo-metadata/tasks.md#task-5
+	 * @spec openspec/specs/tmlo-metadata/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -334,6 +338,9 @@ class TmloController extends Controller {
 	 * @param string $schema The schema ID or slug
 	 *
 	 * @return JSONResponse The counts, or a 400 when TMLO is off for the register.
+	 *
+	 * @throws DoesNotExistException        When the register does not exist; summary() answers 404 through failure().
+	 * @throws SchemaNotInRegisterException When the register does not carry the schema; answered 404 the same way.
 	 */
 	private function statusSummary(string $register, string $schema): JSONResponse {
 		$registerEntity = $this->registerMapper->find($register);
@@ -387,7 +394,10 @@ class TmloController extends Controller {
 	 * Flattening it into the generic 'not found' would read as "your slug is
 	 * wrong", the one conclusion that is certainly false when duplicates
 	 * demonstrably exist. An unknown register/schema slug or id is a clean 404
-	 * instead of leaking the internal DBAL SQL through the generic 500.
+	 * instead of leaking the internal DBAL SQL through the generic 500. Any
+	 * other typed failure answers through handleApiException() with its own
+	 * status; an untyped one is a 500 naming the action, its message in the
+	 * server log only.
 	 *
 	 * @param Throwable $e The failure.
 	 * @param string $prefix The log and response prefix for an unexpected failure.
@@ -395,8 +405,35 @@ class TmloController extends Controller {
 	 * @return JSONResponse The mapped error.
 	 *
 	 * @throws Throwable When the failure is not an Exception (it is rethrown unchanged).
+	 *
+	 * @spec openspec/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
 	 */
 	private function failure(Throwable $e, string $prefix): JSONResponse {
+		$notFound = self::notFound(e: $e);
+		if ($notFound !== null) {
+			return $notFound;
+		}
+
+		if ($e instanceof Exception === false) {
+			throw $e;
+		}
+
+		if ($this->exceptionStatus(e: $e) !== null) {
+			return $this->handleApiException(e: $e, context: $prefix);
+		}
+
+		$this->logger->error($prefix . ': ' . $e->getMessage(), ['exception' => $e]);
+		return new JSONResponse(['error' => $prefix], Http::STATUS_INTERNAL_SERVER_ERROR);
+	}//end failure()
+
+	/**
+	 * The 404 for an unknown register or schema, or null for any other failure.
+	 *
+	 * @param Throwable $e The failure.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private static function notFound(Throwable $e): ?JSONResponse {
 		if ($e instanceof SchemaNotInRegisterException) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		}
@@ -405,11 +442,6 @@ class TmloController extends Controller {
 			return new JSONResponse(['error' => 'Register or schema not found'], Http::STATUS_NOT_FOUND);
 		}
 
-		if ($e instanceof Exception === false) {
-			throw $e;
-		}
-
-		$this->logger->error($prefix . ': ' . $e->getMessage(), ['exception' => $e]);
-		return new JSONResponse(['error' => $prefix . ': ' . $e->getMessage()], Http::STATUS_INTERNAL_SERVER_ERROR);
-	}//end failure()
+		return null;
+	}//end notFound()
 }//end class

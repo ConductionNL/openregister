@@ -7,7 +7,7 @@ Connect an external relational database and use it as a read-only **virtual regi
 - GEMMA Gegevensmagazijncomponent — [GEMMA](https://gemmaonline.nl/index.php/GEMMA/id-06321658-50d1-4153-b007-6630ffabcd80) (data warehouse over existing sources)
 - Common Ground principle: data stays at the source; OpenRegister projects it.
 - Hydra ADR-049 (virtual schemas via object-source providers), OpenRegister ADR-004 (credential custody).
-- Spec: [`openspec/specs/dbal-virtual-registers/spec.md`](../../openspec/specs/dbal-virtual-registers/spec.md)
+- Spec: [`openspec/specs/dbal-virtual-registers/spec.md`](https://github.com/ConductionNL/openregister/blob/main/openspec/specs/dbal-virtual-registers/spec.md)
 
 ## Overview
 

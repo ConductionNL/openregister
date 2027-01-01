@@ -25,8 +25,8 @@
  * @version   GIT: <git-id>
  * @link      https://www.OpenRegister.app
  *
- * @spec openspec/specs/extended-field-types/spec.md#REQ-EFT-003
- * @spec openspec/specs/extended-field-types/spec.md#REQ-EFT-005
+ * @spec openspec/specs/extended-field-types/spec.md#requirement-a-calendar-range-property-holds-a-start-and-an-end-as-one-value
+ * @spec openspec/specs/extended-field-types/spec.md#requirement-an-image-url-property-holds-an-image-address-with-its-size-and-alt-text
  */
 
 declare(strict_types=1);
@@ -46,8 +46,8 @@ use Throwable;
  * type stores an RFC 5545 RRULE string validated via sabre/vobject and may emit
  * the next N upcoming occurrences on read.
  *
- * @spec openspec/specs/extended-field-types/spec.md#REQ-EFT-003
- * @spec openspec/specs/extended-field-types/spec.md#REQ-EFT-005
+ * @spec openspec/specs/extended-field-types/spec.md#requirement-a-calendar-range-property-holds-a-start-and-an-end-as-one-value
+ * @spec openspec/specs/extended-field-types/spec.md#requirement-an-image-url-property-holds-an-image-address-with-its-size-and-alt-text
  */
 class ExtendedFieldTypeValidator implements ExtendedFieldTypeValidatorInterface {
 
@@ -56,7 +56,7 @@ class ExtendedFieldTypeValidator implements ExtendedFieldTypeValidatorInterface 
 	 *
 	 * @var string
 	 */
-	private const REGEX_HEX = '/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/';
+	private const REGEX_HEX = '/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/D';
 
 	/**
 	 * OKLCH colour regex: oklch(L% C H) with optional alpha.
@@ -66,7 +66,7 @@ class ExtendedFieldTypeValidator implements ExtendedFieldTypeValidatorInterface 
 	 *
 	 * @var string
 	 */
-	private const REGEX_OKLCH = '/^oklch\(\s*[0-9]*\.?[0-9]+%?\s+[0-9]*\.?[0-9]+\s+[0-9]*\.?[0-9]+(?:deg)?\s*(?:\/\s*[0-9]*\.?[0-9]+%?\s*)?\)$/i';
+	private const REGEX_OKLCH = '/^oklch\(\s*[0-9]*\.?[0-9]+%?\s+[0-9]*\.?[0-9]+\s+[0-9]*\.?[0-9]+(?:deg)?\s*(?:\/\s*[0-9]*\.?[0-9]+%?\s*)?\)$/iD';
 
 	/**
 	 * The pattern each regex-checked colour format must match.
@@ -91,8 +91,9 @@ class ExtendedFieldTypeValidator implements ExtendedFieldTypeValidatorInterface 
 	 *
 	 * @return string|null Null on success, or the exact 422 error message on failure.
 	 *
-	 * @spec openspec/specs/extended-field-types/spec.md#REQ-EFT-005
+	 * @spec openspec/specs/extended-field-types/spec.md#requirement-an-image-url-property-holds-an-image-address-with-its-size-and-alt-text
 	 */
+	#[\Override]
 	public function validateColorProperty(mixed $value, FormattedProperty $property): ?string {
 		$propertyName = $property->name;
 		if (is_string($value) === false) {
@@ -118,7 +119,7 @@ class ExtendedFieldTypeValidator implements ExtendedFieldTypeValidatorInterface 
 	 *
 	 * @return string|null Null when valid, or the message without its property prefix.
 	 *
-	 * @spec openspec/specs/extended-field-types/spec.md#REQ-EFT-005
+	 * @spec openspec/specs/extended-field-types/spec.md#requirement-an-image-url-property-holds-an-image-address-with-its-size-and-alt-text
 	 */
 	private function colorProblem(string $value, string $format): ?string {
 		if ($format === 'rgba') {
@@ -143,10 +144,10 @@ class ExtendedFieldTypeValidator implements ExtendedFieldTypeValidatorInterface 
 	 *
 	 * @return string|null Null when valid, or the message without its property prefix.
 	 *
-	 * @spec openspec/specs/extended-field-types/spec.md#REQ-EFT-005
+	 * @spec openspec/specs/extended-field-types/spec.md#requirement-an-image-url-property-holds-an-image-address-with-its-size-and-alt-text
 	 */
 	private function rgbaProblem(string $value): ?string {
-		if (preg_match('/^rgba\(\s*([^)]*)\)$/i', $value, $matches) !== 1) {
+		if (preg_match('/^rgba\(\s*([^)]*)\)$/iD', $value, $matches) !== 1) {
 			return "declared format 'rgba'; '{$value}' does not match rgba regex";
 		}
 
@@ -188,8 +189,9 @@ class ExtendedFieldTypeValidator implements ExtendedFieldTypeValidatorInterface 
 	 *
 	 * @return string|null Null on success, or the exact 422 error message on failure.
 	 *
-	 * @spec openspec/specs/extended-field-types/spec.md#REQ-EFT-003
+	 * @spec openspec/specs/extended-field-types/spec.md#requirement-a-calendar-range-property-holds-a-start-and-an-end-as-one-value
 	 */
+	#[\Override]
 	public function validateRecurrence(mixed $value, string $propertyName): ?string {
 		if (is_string($value) === false) {
 			return "Property '{$propertyName}': recurrence value must be an RRULE string";
@@ -217,8 +219,9 @@ class ExtendedFieldTypeValidator implements ExtendedFieldTypeValidatorInterface 
 	 *
 	 * @return array<int, string> ISO-8601 occurrence timestamps, or empty on parse failure.
 	 *
-	 * @spec openspec/specs/extended-field-types/spec.md#REQ-EFT-003
+	 * @spec openspec/specs/extended-field-types/spec.md#requirement-a-calendar-range-property-holds-a-start-and-an-end-as-one-value
 	 */
+	#[\Override]
 	public function occurrencesIn(RecurrenceWindow $window): array {
 		try {
 			$iterator = new RRuleIterator($window->rrule, $window->start ?? new DateTimeImmutable('now'));
@@ -277,8 +280,9 @@ class ExtendedFieldTypeValidator implements ExtendedFieldTypeValidatorInterface 
 	 *
 	 * @return string|null Null on success, or the exact 422 error message on failure.
 	 *
-	 * @spec openspec/changes/extended-field-types-range-and-image/specs/extended-field-types/spec.md
+	 * @spec openspec/specs/extended-field-types/spec.md
 	 */
+	#[\Override]
 	public function validateCalendarRange(mixed $value, FormattedProperty $property): ?string {
 		return (new CalendarRangeValue())->validate(value: $value, property: $property);
 	}//end validateCalendarRange()
@@ -291,8 +295,9 @@ class ExtendedFieldTypeValidator implements ExtendedFieldTypeValidatorInterface 
 	 *
 	 * @return string|null Null on success, or the exact 422 error message on failure.
 	 *
-	 * @spec openspec/changes/extended-field-types-range-and-image/specs/extended-field-types/spec.md
+	 * @spec openspec/specs/extended-field-types/spec.md
 	 */
+	#[\Override]
 	public function validateImageUrl(mixed $value, string $propertyName): ?string {
 		return (new ImageUrlValue())->validate(value: $value, propertyName: $propertyName);
 	}//end validateImageUrl()

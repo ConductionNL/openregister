@@ -1,4 +1,4 @@
-/**
+/*!
  * The delete-configuration dialog: when it shows, what it names, and what
  * confirming and cancelling do to the store and its own state.
  *
@@ -6,10 +6,14 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { mount } from '@vue/test-utils'
 import DeleteConfiguration from './DeleteConfiguration.vue'
 
-jest.mock('vue-material-design-icons/Delete.vue', () => ({ name: 'Delete', render: () => null }))
+jest.mock('vue-material-design-icons/Delete.vue', () => ({
+	name: 'Delete',
+	render: () => null,
+}))
 jest.mock('../shared/ConfirmDialogFrame.vue', () => ({
 	name: 'ConfirmDialogFrame',
 	props: ['name', 'error', 'loading', 'closeLabel', 'confirmLabel', 'showConfirm'],
@@ -24,7 +28,9 @@ jest.mock('../../store/store.js', () => ({
 	navigationStore: { dialog: null, setDialog: jest.fn() },
 }))
 
-const { configurationStore, navigationStore } = jest.requireMock('../../store/store.js')
+const { configurationStore, navigationStore } = jest.requireMock(
+	'../../store/store.js',
+)
 
 /**
  * Mount the dialog.
@@ -33,7 +39,12 @@ const { configurationStore, navigationStore } = jest.requireMock('../../store/st
  */
 function dialog() {
 	return mount(DeleteConfiguration, {
-		global: { mocks: { t: (app, text) => text } },
+		global: {
+			mocks: {
+				t: (app, s, vars = {}) =>
+					s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)),
+			},
+		},
 	})
 }
 
@@ -73,7 +84,7 @@ describe('DeleteConfiguration', () => {
 		const wrapper = dialog()
 
 		expect(frame(wrapper).props()).toMatchObject({
-			name: 'Delete Configuration',
+			name: 'Delete configuration',
 			confirmLabel: 'Delete',
 			closeLabel: 'Cancel',
 			error: null,

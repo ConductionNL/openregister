@@ -51,6 +51,13 @@ class Version1Date20260902090000 extends SimpleMigrationStep {
 	private const TABLE_TASKS = 'openregister_tasks';
 
 	/**
+	 * The behaviour columns, each a nullable 32-character string, in the order they are added.
+	 *
+	 * @var array<int, string>
+	 */
+	private const OUTCOME_COLUMNS = ['on_timeout', 'on_reject'];
+
+	/**
 	 * Add the columns and the index, idempotently.
 	 *
 	 * @param IOutput $output Migration output.
@@ -63,6 +70,7 @@ class Version1Date20260902090000 extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/specs/task-expiry-and-outcomes/spec.md#requirement-a-task-declares-its-timeout-and-reject-behaviour-in-one-vocabulary
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
 		if ($schema->hasTable(self::TABLE_TASKS) === false) {
@@ -70,27 +78,30 @@ class Version1Date20260902090000 extends SimpleMigrationStep {
 		}
 
 		$table = $schema->getTable(self::TABLE_TASKS);
-		$changed = false;
 
-		if ($table->hasColumn('on_timeout') === false) {
-			$table->addColumn('on_timeout', Types::STRING, ['notnull' => false, 'length' => 32]);
-			$changed = true;
-		}
-
-		if ($table->hasColumn('on_reject') === false) {
-			$table->addColumn('on_reject', Types::STRING, ['notnull' => false, 'length' => 32]);
-			$changed = true;
-		}
+		$this->addOutcomeColumns(table: $table);
 
 		if ($table->hasIndex('or_tasks_open_expiry') === false) {
 			$table->addIndex(['is_terminal', 'expires_at'], 'or_tasks_open_expiry');
-			$changed = true;
-		}
-
-		if ($changed === false) {
-			return $schema;
 		}
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Add the behaviour columns the task table is missing.
+	 *
+	 * Untyped on purpose: Nextcloud 35 hands an ITable, Nextcloud 32-34 a Doctrine Table.
+	 *
+	 * @param object $table The task table (ITable or Doctrine Table).
+	 *
+	 * @return void
+	 */
+	private function addOutcomeColumns(object $table): void {
+		foreach (self::OUTCOME_COLUMNS as $column) {
+			if ($table->hasColumn($column) === false) {
+				$table->addColumn($column, Types::STRING, ['notnull' => false, 'length' => 32]);
+			}
+		}
+	}//end addOutcomeColumns()
 }//end class

@@ -41,41 +41,10 @@ use ZipArchive;
 final class BaserowBaseReader implements BaseSetReaderInterface {
 
 	/**
-	 * Baserow field types without a stored value.
-	 *
-	 * @var array<int, string>
-	 */
-	private const COMPUTED = [
-		'formula',
-		'lookup',
-		'rollup',
-		'count',
-		'created_on',
-		'last_modified',
-		'created_by',
-		'last_modified_by',
-		'autonumber',
-		'uuid',
-	];
-
-	/**
-	 * Baserow field types by the neutral type they read as; any other type reads as a string.
-	 *
-	 * @var array<string, string>
-	 */
-	private const TYPES = [
-		'long_text' => BaseColumn::TYPE_TEXT,
-		'rating' => BaseColumn::TYPE_INTEGER,
-		'boolean' => BaseColumn::TYPE_BOOLEAN,
-		'email' => BaseColumn::TYPE_EMAIL,
-		'url' => BaseColumn::TYPE_URL,
-		'multiple_select' => BaseColumn::TYPE_LIST,
-	];
-
-	/**
 	 * Constructor.
 	 *
-	 * @param BaserowCells $cells The cell conversion.
+	 * @param BaserowCells        $cells      The cell conversion.
+	 * @param BaseFieldTypeTables $fieldTypes The field-type tables read from baserow-field-types.json.
 	 *
 	 * @return void
 	 *
@@ -83,6 +52,7 @@ final class BaserowBaseReader implements BaseSetReaderInterface {
 	 */
 	public function __construct(
 		private readonly BaserowCells $cells=new BaserowCells(),
+		private readonly BaseFieldTypeTables $fieldTypes=new BaseFieldTypeTables(),
 	) {
 	}//end __construct()
 
@@ -93,6 +63,7 @@ final class BaserowBaseReader implements BaseSetReaderInterface {
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
 	 */
+	#[\Override]
 	public function format(): string {
 		return 'baserow';
 	}//end format()
@@ -108,6 +79,7 @@ final class BaserowBaseReader implements BaseSetReaderInterface {
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
 	 */
+	#[\Override]
 	public function read(string $filePath): BaseSet {
 		$database = $this->database(applications: $this->applications(filePath: $filePath));
 
@@ -116,18 +88,27 @@ final class BaserowBaseReader implements BaseSetReaderInterface {
 			throw new InvalidArgumentException('The Baserow database "'.$this->name(item: $database).'" holds no tables.');
 		}
 
+		$namesById = $this->namesById(tables: $tables);
+		$read      = array_map(fn (array $table): BaseTable => $this->table(table: $table, namesById: $namesById), array_values($tables));
+
+		return new BaseSet(name: $this->name(item: $database), source: $this->format(), tables: $read);
+	}//end read()
+
+	/**
+	 * Table names by Baserow table id.
+	 *
+	 * @param array<int|string, array<string, mixed>> $tables The serialised tables.
+	 *
+	 * @return array<string, string>
+	 */
+	private function namesById(array $tables): array {
 		$namesById = [];
 		foreach ($tables as $table) {
 			$namesById[(string) ($table['id'] ?? '')] = $this->name(item: $table);
 		}
 
-		$read = [];
-		foreach ($tables as $table) {
-			$read[] = $this->table(table: $table, namesById: $namesById);
-		}
-
-		return new BaseSet(name: $this->name(item: $database), source: $this->format(), tables: $read);
-	}//end read()
+		return $namesById;
+	}//end namesById()
 
 	/**
 	 * The application list in the export, from a zip archive or a JSON file.
@@ -140,18 +121,44 @@ final class BaserowBaseReader implements BaseSetReaderInterface {
 	 */
 	private function applications(string $filePath): array {
 		foreach ($this->jsonDocuments(filePath: $filePath) as $document) {
-			$decoded = json_decode($document, true);
-			if (is_array($decoded) === true && isset($decoded['applications']) === true) {
-				$decoded = $decoded['applications'];
-			}
-
-			if (is_array($decoded) === true && array_is_list($decoded) === true && $this->databases(applications: $decoded) !== []) {
+			$decoded = self::unwrapped(decoded: json_decode($document, true));
+			if ($this->isApplicationList(decoded: $decoded) === true) {
 				return $decoded;
 			}
 		}
 
 		throw new InvalidArgumentException('The file is not a Baserow export: no database application was found in it.');
 	}//end applications()
+
+	/**
+	 * The application list of a decoded document: its `applications` member when it has one, else the document.
+	 *
+	 * @param mixed $decoded The decoded document.
+	 *
+	 * @return mixed
+	 */
+	private static function unwrapped(mixed $decoded): mixed {
+		if (is_array($decoded) === true && isset($decoded['applications']) === true) {
+			return $decoded['applications'];
+		}
+
+		return $decoded;
+	}//end unwrapped()
+
+	/**
+	 * Whether a decoded value is a list of applications holding at least one database.
+	 *
+	 * @param mixed $decoded The decoded value.
+	 *
+	 * @return bool
+	 *
+	 * @phpstan-assert-if-true array<int, array<string, mixed>> $decoded
+	 */
+	private function isApplicationList(mixed $decoded): bool {
+		return is_array($decoded) === true
+			&& array_is_list($decoded) === true
+			&& $this->databases(applications: $decoded) !== [];
+	}//end isApplicationList()
 
 	/**
 	 * The JSON documents in the file: every .json entry of a zip, or the file itself.
@@ -163,15 +170,41 @@ final class BaserowBaseReader implements BaseSetReaderInterface {
 	 * @throws InvalidArgumentException When the file cannot be read.
 	 */
 	private function jsonDocuments(string $filePath): array {
-		if (is_file($filePath) === false || is_readable($filePath) === false) {
-			throw new InvalidArgumentException('The Baserow export "'.basename($filePath).'" cannot be read.');
-		}
+		self::assertReadable(filePath: $filePath);
 
 		$zip = new ZipArchive();
 		if ($zip->open($filePath, ZipArchive::RDONLY) !== true) {
 			return [(string) file_get_contents($filePath)];
 		}
 
+		$documents = self::zipJsonEntries(zip: $zip);
+		$zip->close();
+		return $documents;
+	}//end jsonDocuments()
+
+	/**
+	 * Refuse a file that is missing or cannot be read.
+	 *
+	 * @param string $filePath Path to the export on disk.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the file cannot be read.
+	 */
+	private static function assertReadable(string $filePath): void {
+		if (is_file($filePath) === false || is_readable($filePath) === false) {
+			throw new InvalidArgumentException('The Baserow export "'.basename($filePath).'" cannot be read.');
+		}
+	}//end assertReadable()
+
+	/**
+	 * The contents of every .json entry of an open zip archive.
+	 *
+	 * @param ZipArchive $zip The open archive.
+	 *
+	 * @return array<int, string> The documents.
+	 */
+	private static function zipJsonEntries(ZipArchive $zip): array {
 		$documents = [];
 		for ($index = 0; $index < $zip->numFiles; $index++) {
 			$entry = (string) $zip->getNameIndex($index);
@@ -180,9 +213,8 @@ final class BaserowBaseReader implements BaseSetReaderInterface {
 			}
 		}
 
-		$zip->close();
 		return $documents;
-	}//end jsonDocuments()
+	}//end zipJsonEntries()
 
 	/**
 	 * The one database application to read.
@@ -232,26 +264,53 @@ final class BaserowBaseReader implements BaseSetReaderInterface {
 	 * @return BaseTable
 	 */
 	private function table(array $table, array $namesById): BaseTable {
-		$columns = [];
-		$fields  = [];
-		foreach (($table['fields'] ?? []) as $field) {
-			if (is_array($field) === false || in_array(($field['type'] ?? ''), self::COMPUTED, true) === true) {
-				continue;
-			}
+		$fields  = $this->storedFields(fields: ($table['fields'] ?? []));
+		$columns = array_map(fn (array $field): BaseColumn => $this->column(field: $field, namesById: $namesById), $fields);
 
-			$columns[] = $this->column(field: $field, namesById: $namesById);
-			$fields[]  = $field;
-		}
-
-		$rows = [];
-		foreach (($table['rows'] ?? []) as $row) {
-			if (is_array($row) === true) {
-				$rows[(string) ($row['id'] ?? count($rows))] = $this->row(row: $row, fields: $fields);
-			}
-		}
-
-		return new BaseTable(name: $this->name(item: $table), columns: $columns, rows: $rows);
+		return new BaseTable(
+			name: $this->name(item: $table),
+			columns: $columns,
+			rows: $this->rows(rows: ($table['rows'] ?? []), fields: $fields),
+			views: BaseViewNames::of(views: ($table['views'] ?? []))
+		);
 	}//end table()
+
+	/**
+	 * The fields of a table that carry a stored value, in their order.
+	 *
+	 * @param iterable<mixed> $fields The serialised fields.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function storedFields(iterable $fields): array {
+		$stored = [];
+		foreach ($fields as $field) {
+			if (is_array($field) === true && in_array(($field['type'] ?? ''), $this->fieldTypes->of(source: 'baserow')['computed'], true) === false) {
+				$stored[] = $field;
+			}
+		}
+
+		return $stored;
+	}//end storedFields()
+
+	/**
+	 * A table's rows by row id (or position when a row has no id), as values by column name.
+	 *
+	 * @param iterable<mixed>                  $rows   The serialised rows.
+	 * @param array<int, array<string, mixed>> $fields The stored fields of the table.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function rows(iterable $rows, array $fields): array {
+		$read = [];
+		foreach ($rows as $row) {
+			if (is_array($row) === true) {
+				$read[(string) ($row['id'] ?? count($read))] = $this->row(row: $row, fields: $fields);
+			}
+		}
+
+		return $read;
+	}//end rows()
 
 	/**
 	 * One Baserow field as a BaseColumn.
@@ -289,23 +348,45 @@ final class BaserowBaseReader implements BaseSetReaderInterface {
 	private function neutralType(array $field): string {
 		$type = (string) ($field['type'] ?? 'text');
 		if ($type === 'number') {
-			if ((int) ($field['number_decimal_places'] ?? 0) === 0) {
-				return BaseColumn::TYPE_INTEGER;
-			}
-
-			return BaseColumn::TYPE_NUMBER;
+			return self::numberType(field: $field);
 		}
 
 		if ($type === 'date') {
-			if (($field['date_include_time'] ?? false) === true) {
-				return BaseColumn::TYPE_DATETIME;
-			}
-
-			return BaseColumn::TYPE_DATE;
+			return self::dateType(field: $field);
 		}
 
-		return (self::TYPES[$type] ?? BaseColumn::TYPE_STRING);
+		return ($this->fieldTypes->of(source: 'baserow')['types'][$type] ?? BaseColumn::TYPE_STRING);
 	}//end neutralType()
+
+	/**
+	 * A number field reads as an integer without decimal places, else as a number.
+	 *
+	 * @param array<string, mixed> $field The serialised field.
+	 *
+	 * @return string
+	 */
+	private static function numberType(array $field): string {
+		if ((int) ($field['number_decimal_places'] ?? 0) === 0) {
+			return BaseColumn::TYPE_INTEGER;
+		}
+
+		return BaseColumn::TYPE_NUMBER;
+	}//end numberType()
+
+	/**
+	 * A date field reads as a datetime when it includes the time, else as a date.
+	 *
+	 * @param array<string, mixed> $field The serialised field.
+	 *
+	 * @return string
+	 */
+	private static function dateType(array $field): string {
+		if (($field['date_include_time'] ?? false) === true) {
+			return BaseColumn::TYPE_DATETIME;
+		}
+
+		return BaseColumn::TYPE_DATE;
+	}//end dateType()
 
 	/**
 	 * One Baserow row's values by column name.
@@ -335,4 +416,5 @@ final class BaserowBaseReader implements BaseSetReaderInterface {
 	private function name(array $item): string {
 		return trim((string) ($item['name'] ?? ''));
 	}//end name()
+
 }//end class

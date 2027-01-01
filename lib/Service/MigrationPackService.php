@@ -24,7 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use DateTime;
 use OCA\OpenRegister\Db\MigrationPack;
 use OCA\OpenRegister\Db\MigrationPackMapperInterface;
 use OCA\OpenRegister\Exception\BuiltinPackSlugLockedException;
@@ -79,6 +78,7 @@ class MigrationPackService implements MigrationPackServiceInterface {
 	 *
 	 * @spec openspec/specs/migration-mapping-packs/spec.md
 	 */
+	#[\Override]
 	public function findAll(): array {
 		return $this->mapper->findAll();
 	}//end findAll()
@@ -94,6 +94,7 @@ class MigrationPackService implements MigrationPackServiceInterface {
 	 *
 	 * @spec openspec/specs/migration-mapping-packs/spec.md
 	 */
+	#[\Override]
 	public function find(int $id): MigrationPack {
 		return $this->mapper->find(id: $id);
 	}//end find()
@@ -109,6 +110,7 @@ class MigrationPackService implements MigrationPackServiceInterface {
 	 *
 	 * @spec openspec/specs/migration-mapping-packs/spec.md
 	 */
+	#[\Override]
 	public function findByPackSlug(string $packSlug): MigrationPack {
 		return $this->mapper->findByPackSlug(packSlug: $packSlug);
 	}//end findByPackSlug()
@@ -131,6 +133,7 @@ class MigrationPackService implements MigrationPackServiceInterface {
 	 *
 	 * @spec openspec/specs/migration-mapping-packs/spec.md
 	 */
+	#[\Override]
 	public function create(array $definition, ?string $ownerUid = null): MigrationPack {
 		$this->assertInsertable(definition: $definition);
 
@@ -154,6 +157,7 @@ class MigrationPackService implements MigrationPackServiceInterface {
 	 *
 	 * @spec openspec/specs/migration-mapping-packs/spec.md
 	 */
+	#[\Override]
 	public function seedBuiltin(array $definition): MigrationPack {
 		$this->assertInsertable(definition: $definition);
 
@@ -198,14 +202,13 @@ class MigrationPackService implements MigrationPackServiceInterface {
 	 *
 	 * @return MigrationPack The unsaved row.
 	 *
-	 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-slug-of-a-built-in-pack-must-not-change
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#requirement-the-slug-of-a-built-in-pack-must-not-change
 	 */
 	private function newPack(array $definition, ?string $ownerUid): MigrationPack {
 		$pack = new MigrationPack();
 		$this->applyDefinition(pack: $pack, definition: $definition);
 		$pack->setOwner($ownerUid);
-		$pack->setCreatedAt(new DateTime());
-		$pack->setUpdatedAt(new DateTime());
+		$pack->stampCreated();
 
 		return $pack;
 	}//end newPack()
@@ -252,6 +255,7 @@ class MigrationPackService implements MigrationPackServiceInterface {
 	 *
 	 * @spec openspec/specs/migration-mapping-packs/spec.md#the-system-must-validate-migration-pack-definitions-structurally-before-storing-them
 	 */
+	#[\Override]
 	public function revise(int $id, PackRevision $revision): MigrationPack {
 		$definition = $revision->definition;
 		$this->validator->assertValid(definition: $definition);
@@ -261,7 +265,7 @@ class MigrationPackService implements MigrationPackServiceInterface {
 		$this->admitSlugChange(pack: $pack, slug: (string)$definition['id']);
 
 		$this->applyDefinition(pack: $pack, definition: $definition);
-		$pack->setUpdatedAt(new DateTime());
+		$pack->stampSaved();
 
 		return $this->mapper->update(entity: $pack);
 	}//end revise()
@@ -281,6 +285,7 @@ class MigrationPackService implements MigrationPackServiceInterface {
 	 *
 	 * @spec openspec/specs/migration-mapping-packs/spec.md#the-system-must-validate-migration-pack-definitions-structurally-before-storing-them
 	 */
+	#[\Override]
 	public function update(int $id, array $definition): MigrationPack {
 		return $this->revise(id: $id, revision: new PackRevision(definition: $definition));
 	}//end update()
@@ -321,7 +326,7 @@ class MigrationPackService implements MigrationPackServiceInterface {
 	 * @throws BuiltinPackSlugLockedException When the definition renames a built-in pack.
 	 * @throws PackSlugExistsException When its slug collides with a different pack.
 	 *
-	 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-slug-of-a-built-in-pack-must-not-change
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#requirement-the-slug-of-a-built-in-pack-must-not-change
 	 */
 	private function admitSlugChange(MigrationPack $pack, string $slug): void {
 		if ($slug === $pack->getPackSlug()) {
@@ -370,6 +375,7 @@ class MigrationPackService implements MigrationPackServiceInterface {
 	 *
 	 * @spec openspec/specs/migration-mapping-packs/spec.md#migration-packs-must-be-manageable-via-admin-gated-rest-crud-with-json-file-importexport
 	 */
+	#[\Override]
 	public function delete(int $id): MigrationPack {
 		$pack = $this->mapper->find(id: $id);
 		if ($pack->getBuiltin() === true) {
@@ -411,6 +417,7 @@ class MigrationPackService implements MigrationPackServiceInterface {
 	 *
 	 * @spec openspec/specs/migration-mapping-packs/spec.md#the-mapping-engine-must-apply-pack-transforms-per-row-and-never-leak-unresolved-references
 	 */
+	#[\Override]
 	public function previewRows(array $definition, array $rows): array {
 		$this->validator->assertValid(definition: $definition);
 
@@ -442,8 +449,9 @@ class MigrationPackService implements MigrationPackServiceInterface {
 	 *
 	 * @throws InvalidPackDefinitionException When the definition is structurally invalid.
 	 *
-	 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
 	 */
+	#[\Override]
 	public function importDefinition(array $definition, ?string $ownerUid = null): MigrationPackImportResult {
 		$this->validator->assertValid(definition: $definition);
 
@@ -468,7 +476,7 @@ class MigrationPackService implements MigrationPackServiceInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-slug-of-a-built-in-pack-must-not-change
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#requirement-the-slug-of-a-built-in-pack-must-not-change
 	 */
 	private function isDeletedBuiltinSlug(string $packSlug): bool {
 		$slugs = $this->appConfig->getValueArray('openregister', self::DELETED_BUILTIN_SLUGS_KEY, [], true);
@@ -483,7 +491,7 @@ class MigrationPackService implements MigrationPackServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-slug-of-a-built-in-pack-must-not-change
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#requirement-the-slug-of-a-built-in-pack-must-not-change
 	 */
 	private function rememberDeletedBuiltinSlug(string $packSlug): void {
 		if ($this->isDeletedBuiltinSlug(packSlug: $packSlug) === true) {
@@ -502,7 +510,7 @@ class MigrationPackService implements MigrationPackServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-slug-of-a-built-in-pack-must-not-change
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#requirement-the-slug-of-a-built-in-pack-must-not-change
 	 */
 	private function forgetDeletedBuiltinSlug(string $packSlug): void {
 		if ($this->isDeletedBuiltinSlug(packSlug: $packSlug) === false) {

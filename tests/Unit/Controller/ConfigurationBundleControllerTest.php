@@ -21,22 +21,28 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationMatrixCopy;
 use OCA\OpenRegister\Controller\ConfigurationBundleController;
 use OCA\OpenRegister\Db\ConfigurationBinding;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationBundleService;
 use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentRefusedException;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * Tests for ConfigurationBundleController.
- *
- * @covers \OCA\OpenRegister\Controller\ConfigurationBundleController
- * @uses   \OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentRefusedException
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ConfigurationBundleController::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ConfigurationBinding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationMatrixCopy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ConfigurationBundleControllerTest extends TestCase {
 
 	/**
@@ -95,8 +101,9 @@ final class ConfigurationBundleControllerTest extends TestCase {
 	}//end testShowAnswersTheValuesAndBindingsOfOneBundle()
 
 	public function testABindingIsCreatedForASchemaByDefault(): void {
-		$binding = $this->createMock(ConfigurationBinding::class);
-		$binding->method('jsonSerialize')->willReturn(['bundle' => 'gemeente', 'subject' => 's-1']);
+		$binding = new ConfigurationBinding();
+		$binding->setBundle('gemeente');
+		$binding->setSubject('s-1');
 		$this->bundles->expects($this->once())->method('bind')
 			->with('gemeente', 's-1', ConfigurationBinding::TYPE_SCHEMA)
 			->willReturn($binding);
@@ -104,12 +111,12 @@ final class ConfigurationBundleControllerTest extends TestCase {
 		$response = $this->controller(params: ['subject' => 's-1', 'subjectType' => '   '])->bind(id: 'gemeente');
 
 		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
-		$this->assertSame(['bundle' => 'gemeente', 'subject' => 's-1'], $response->getData());
+		$this->assertSame($binding->jsonSerialize(), $response->getData());
+		$this->assertSame('gemeente', $response->getData()['bundle']);
 	}//end testABindingIsCreatedForASchemaByDefault()
 
 	public function testABindingNamesItsSubjectType(): void {
-		$binding = $this->createMock(ConfigurationBinding::class);
-		$binding->method('jsonSerialize')->willReturn([]);
+		$binding = new ConfigurationBinding();
 		$this->bundles->expects($this->once())->method('bind')->with('gemeente', '', 'register')->willReturn($binding);
 
 		$this->controller(params: ['subjectType' => ' register '])->bind(id: 'gemeente');
@@ -153,7 +160,7 @@ final class ConfigurationBundleControllerTest extends TestCase {
 
 	public function testACopyPassesItsAddressAndAnswersADraft(): void {
 		$this->bundles->expects($this->once())->method('copyMatrix')
-			->with('set-1', 'mail.', 'gemeente-a', 'gemeente-b', null)
+			->with('set-1', $this->equalTo(new ConfigurationMatrixCopy('mail.', 'gemeente-a', 'gemeente-b')))
 			->willReturn([['key' => 'mail.from'], ['key' => 'mail.reply']]);
 
 		$response = $this->controller(params: ['prefix' => 'mail.', 'from' => 'gemeente-a', 'to' => 'gemeente-b'])->copy(id: 'set-1');
@@ -171,7 +178,7 @@ final class ConfigurationBundleControllerTest extends TestCase {
 	}//end testACopyPassesItsAddressAndAnswersADraft()
 
 	public function testACopyNamesItsLayer(): void {
-		$this->bundles->expects($this->once())->method('copyMatrix')->with('set-1', '', '', '', 'organisation')->willReturn([]);
+		$this->bundles->expects($this->once())->method('copyMatrix')->with('set-1', $this->equalTo(new ConfigurationMatrixCopy('', '', '', 'organisation')))->willReturn([]);
 
 		$this->controller(params: ['layer' => 'organisation'])->copy(id: 'set-1');
 	}//end testACopyNamesItsLayer()

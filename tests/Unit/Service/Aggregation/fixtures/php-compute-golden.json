@@ -544,28 +544,19 @@
     "grouped array-group-value": {
         "result": [
             {
-                "key": [
-                    "x",
-                    "y"
-                ],
+                "key": "x",
                 "value": 1
             },
             {
-                "key": [
-                    "y"
-                ],
-                "value": 1
-            },
-            {
-                "key": [],
-                "value": 1
-            },
-            {
-                "key": "z",
-                "value": 1
+                "key": "y",
+                "value": 2
             },
             {
                 "key": null,
+                "value": 2
+            },
+            {
+                "key": "z",
                 "value": 1
             }
         ]

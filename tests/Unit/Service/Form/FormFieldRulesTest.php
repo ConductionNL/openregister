@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
+ * @spec openspec/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
  */
 
 declare(strict_types=1);
@@ -14,13 +14,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Form;
 
 use OCA\OpenRegister\Service\Form\FormFieldRules;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The compatibility table, the format derivation, the constraint comparison and fixed values.
- *
- * @covers \OCA\OpenRegister\Service\Form\FormFieldRules
  */
+#[CoversClass(\OCA\OpenRegister\Service\Form\FormFieldRules::class)]
 class FormFieldRulesTest extends TestCase {
 
 	private FormFieldRules $rules;
@@ -113,5 +113,14 @@ class FormFieldRulesTest extends TestCase {
 		$this->assertTrue($this->rules->fixedValueFits(value: ['a'], property: ['type' => 'array']));
 		$this->assertTrue($this->rules->fixedValueFits(value: ['k' => 'v'], property: ['type' => 'object']));
 		$this->assertTrue($this->rules->fixedValueFits(value: 'anything', property: []));
+
+		// Bounds: a 120-character fixed title into maxLength 80 is refused, 80 fits.
+		$this->assertFalse($this->rules->fixedValueFits(value: str_repeat('a', 120), property: ['type' => 'string', 'maxLength' => 80]));
+		$this->assertTrue($this->rules->fixedValueFits(value: str_repeat('é', 80), property: ['type' => 'string', 'maxLength' => 80]));
+		$this->assertFalse($this->rules->fixedValueFits(value: 'ab', property: ['type' => 'string', 'minLength' => 3]));
+		$this->assertFalse($this->rules->fixedValueFits(value: 11, property: ['type' => 'integer', 'maximum' => 10]));
+		$this->assertFalse($this->rules->fixedValueFits(value: 0.5, property: ['type' => 'number', 'minimum' => 1]));
+		$this->assertTrue($this->rules->fixedValueFits(value: 10, property: ['type' => 'integer', 'minimum' => 1, 'maximum' => 10]));
+		$this->assertTrue($this->rules->fixedValueFits(value: 'x', property: ['type' => 'string', 'maxLength' => 'many']));
 	}//end testFixedValueFit()
 }//end class

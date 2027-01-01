@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -33,5 +33,8 @@ export function saveBlob(blob, filename) {
  * @return {void}
  */
 export function saveJson(data, filename) {
-	saveBlob(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), filename)
+	saveBlob(
+		new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
+		filename,
+	)
 }

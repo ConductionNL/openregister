@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Service\Form;
 use OCA\OpenRegister\Exception\DraftAlreadyLeftException;
 use OCA\OpenRegister\Exception\FormSubmitRefusedException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Kernel\Contracts\Core\FormPayloadFindingsInterface;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -32,21 +33,21 @@ use Throwable;
 /**
  * The refusals a submit answers with: 422 payload, 403 not allowed, 404 draft gone, 503 unreachable.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
  */
 final readonly class FormSubmitRefusals {
 
 	/**
 	 * Constructor.
 	 *
-	 * @param FormPayloadFindings $findings Turns a refusal into per-property findings.
-	 * @param IL10N               $l10n     Translates each refusal.
-	 * @param LoggerInterface     $logger   Records an unreachable destination.
+	 * @param FormPayloadFindingsInterface $findings Turns a refusal into per-property findings.
+	 * @param IL10N                        $l10n     Translates each refusal.
+	 * @param LoggerInterface              $logger   Records an unreachable destination.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	public function __construct(
-		private FormPayloadFindings $findings,
+		private FormPayloadFindingsInterface $findings,
 		private IL10N $l10n,
 		private LoggerInterface $logger,
 	) {
@@ -60,7 +61,7 @@ final readonly class FormSubmitRefusals {
 	 *
 	 * @return FormSubmitRefusedException 422 for the payload, 403 for permission, 503 otherwise.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	public function refusalFor(Throwable $exception, array $plan): FormSubmitRefusedException {
 		if ($exception instanceof FormSubmitRefusedException) {
@@ -89,7 +90,7 @@ final readonly class FormSubmitRefusals {
 	 *
 	 * @return FormSubmitRefusedException 422.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	public function payloadRefused(array $findings): FormSubmitRefusedException {
 		return new FormSubmitRefusedException(
@@ -141,7 +142,7 @@ final readonly class FormSubmitRefusals {
 	 *
 	 * @return FormSubmitRefusedException 404.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	public function draftGone(): FormSubmitRefusedException {
 		return new FormSubmitRefusedException(message: $this->l10n->t('This draft does not exist.'), status: 404);
@@ -154,7 +155,7 @@ final readonly class FormSubmitRefusals {
 	 *
 	 * @return string|null The write's name, or null.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	public function writeLabelOf(array $plan): ?string {
 		if ($plan['named'] === true) {

@@ -27,7 +27,7 @@ use InvalidArgumentException;
  * The search settings API (Search) reads and changes them; Configuration keeps the
  * settings and binds its handler in its own registrar.
  *
- * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
  */
 interface SearchBackendSettingsInterface {
 
@@ -36,20 +36,29 @@ interface SearchBackendSettingsInterface {
 	 *
 	 * @return array Backend configuration with 'active', 'available' and 'accentInsensitive' keys.
 	 *
-	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-backend-agnostic-search-architecture
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-database-backed-search-architecture
 	 */
 	public function getSearchBackendConfig(): array;
 
 	/**
-	 * Switch accent-insensitive search on or off; switching it on where the database cannot is refused.
-	 *
-	 * @param bool $enabled Whether object search is to ignore accents.
+	 * Switch accent-insensitive search on; refused where the database cannot fold accents.
 	 *
 	 * @return array{enabled: bool, available: bool, reason: string} The state afterwards.
 	 *
-	 * @throws InvalidArgumentException When enabling it where it is unavailable, or without app config.
+	 * @throws InvalidArgumentException When it is unavailable, or without app config.
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
-	public function setAccentInsensitive(bool $enabled): array;
+	public function enableAccentInsensitive(): array;
+
+	/**
+	 * Switch accent-insensitive search off.
+	 *
+	 * @return array{enabled: bool, available: bool, reason: string} The state afterwards.
+	 *
+	 * @throws InvalidArgumentException When there is no app config to store the setting in.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 */
+	public function disableAccentInsensitive(): array;
 }//end interface

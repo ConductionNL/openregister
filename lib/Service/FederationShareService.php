@@ -31,13 +31,16 @@ namespace OCA\OpenRegister\Service;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\FederatedShare;
 use OCA\OpenRegister\Db\FederatedShareMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FederationShareGrantorInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Exception\FederatedShareNotDeliveredException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Service\Federation\ShareCreatorCheck;
-use OCA\OpenRegister\Service\Federation\ShareGrantor;
-use OCA\OpenRegister\Service\Federation\ShareLifetime;
+use OCA\OpenRegister\Service\Federation\FederationShareRules;
+use OCA\OpenRegister\Service\Federation\FederationShareRuntime;
+use OCA\OpenRegister\Service\Federation\OcmShareSender;
+use OCA\OpenRegister\Service\Federation\ShareCrosses;
+use OCA\OpenRegister\Service\Federation\ShareFields;
 use OCP\Security\ISecureRandom;
-use Psr\Log\LoggerInterface;
 
 /**
  * Create, list, renew and revoke federated shares.
@@ -70,20 +73,16 @@ class FederationShareService implements FederationShareServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param FederatedShareMapperInterface $shareMapper Federated-share persistence.
-	 * @param ShareGrantor $grantor The signed-in user granting or managing a share.
-	 * @param ISecureRandom $secureRandom Secure token generator.
-	 * @param LoggerInterface $logger Logger.
-	 * @param ShareCreatorCheck $creatorCheck Judges a share as its creator when it is used.
-	 * @param ShareLifetime $lifetime How long a share is served.
+	 * @param FederatedShareMapperInterface   $shareMapper Federated-share persistence.
+	 * @param FederationShareGrantorInterface $grantor     The signed-in user granting or managing a share.
+	 * @param FederationShareRules            $rules       The creator check and the lifetime a share is served for.
+	 * @param FederationShareRuntime          $runtime     Token generator, logger and the optional OCM sender.
 	 */
 	public function __construct(
 		private readonly FederatedShareMapperInterface $shareMapper,
-		private readonly ShareGrantor $grantor,
-		private readonly ISecureRandom $secureRandom,
-		private readonly LoggerInterface $logger,
-		private readonly ShareCreatorCheck $creatorCheck,
-		private readonly ShareLifetime $lifetime,
+		private readonly FederationShareGrantorInterface $grantor,
+		private readonly FederationShareRules $rules,
+		private readonly FederationShareRuntime $runtime,
 	) {
 	}//end __construct()
 
@@ -100,12 +99,13 @@ class FederationShareService implements FederationShareServiceInterface {
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-never-grants-more-than-its-creator-holds-req-fse-005
 	 */
+	#[\Override]
 	public function servingRefusal(FederatedShare $share): ?string {
-		if ($this->lifetime->hasExpired(share: $share) === true) {
+		if ($this->rules->lifetime->hasExpired(share: $share) === true) {
 			return 'the share has expired';
 		}
 
-		return $this->creatorCheck->refusal(share: $share);
+		return $this->rules->creatorCheck->refusal(share: $share);
 	}//end servingRefusal()
 
 	/**
@@ -121,9 +121,34 @@ class FederationShareService implements FederationShareServiceInterface {
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md
 	 */
+	#[\Override]
 	public function renewShare(int $id): FederatedShare {
 		$share  = $this->shareMapper->find(id: $id);
 		$caller = $this->grantor->userId();
+		self::assertRenewableBy(share: $share, caller: $caller);
+
+		$refusal = $this->grantor->refusal(share: $share);
+		if ($refusal !== null) {
+			throw new NotAuthorizedException(message: $refusal);
+		}
+
+		$renewed = $this->shareMapper->updateFromArray(id: $id, data: ['expiresAt' => $this->rules->lifetime->newExpiry()]);
+		$this->runtime->logger->info('[Federation] Renewed an outgoing share', ['actor' => $caller, 'share' => $id]);
+
+		return $renewed;
+	}//end renewShare()
+
+	/**
+	 * Refuse a renewal by anyone but the share's creator, or of a share that is not a live outgoing one.
+	 *
+	 * @param FederatedShare $share  The share.
+	 * @param string|null    $caller The calling user id, null when nobody is signed in.
+	 *
+	 * @return void
+	 *
+	 * @throws NotAuthorizedException When the caller did not create the share or it is no longer live.
+	 */
+	private static function assertRenewableBy(FederatedShare $share, string|null $caller): void {
 		if ($caller === null || $caller !== $share->getOwner()) {
 			throw new NotAuthorizedException(message: 'Only the creator of a share may renew it.');
 		}
@@ -131,14 +156,7 @@ class FederationShareService implements FederationShareServiceInterface {
 		if ($share->getDirection() !== 'outgoing' || in_array($share->getStatus(), ['revoked', 'declined'], true) === true) {
 			throw new NotAuthorizedException(message: 'Only a live outgoing share can be renewed.');
 		}
-
-		$refusal = $this->grantor->refusal(share: $share);
-		if ($refusal !== null) {
-			throw new NotAuthorizedException(message: $refusal);
-		}
-
-		return $this->shareMapper->updateFromArray(id: $id, data: ['expiresAt' => $this->lifetime->newExpiry()]);
-	}//end renewShare()
+	}//end assertRenewableBy()
 
 	/**
 	 * Create an outgoing federated share and mint its scoped token.
@@ -152,21 +170,63 @@ class FederationShareService implements FederationShareServiceInterface {
 	 *
 	 * @throws \InvalidArgumentException When scope, permissions or query filter are invalid.
 	 * @throws NotAuthorizedException When the caller does not hold the rights the share grants.
+	 * @throws FederatedShareNotDeliveredException When the recipient's instance could not take the share.
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-serves-exactly-what-its-scope-grants-req-fse-001
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-never-grants-more-than-its-creator-holds-req-fse-005
-	 * @spec openspec/changes/platform-cloud-federation-provider/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
+	 * @spec openspec/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
 	 */
+	#[\Override]
 	public function createOutgoingShare(array $params): FederatedShare {
 		$data  = $this->outgoingShareData(params: $params);
 		$share = (new FederatedShare())->hydrate(object: $data);
+		// Who minted which grant is logged; the share token itself never is.
+		$context = $this->grantContext(data: $data);
 		$refusal = ($this->grantor->refusal(share: $share) ?? $this->grantor->federationRefusal(share: $share));
 		if ($refusal !== null) {
+			$this->runtime->logger->warning('[Federation] Refused to create a share: ' . $refusal, $context);
 			throw new NotAuthorizedException(message: $refusal);
 		}
 
-		return $this->shareMapper->createFromArray(data: $data);
+		$created = $this->shareMapper->createFromArray(data: $data);
+		$this->runtime->logger->info('[Federation] Created an outgoing share', $context + ['share' => $created->getId()]);
+
+		return $this->sendToRemote(share: $created);
 	}//end createOutgoingShare()
+
+	/**
+	 * Send a just-created share to the recipient's instance, when it names one.
+	 *
+	 * A share sent over OCM waits for the recipient's answer as `pending`
+	 * (still served: the local grant stands). A share the other instance could
+	 * not take is revoked at once, so no live token is left behind for a share
+	 * nobody received, and the caller is told.
+	 *
+	 * @param FederatedShare $share The stored outgoing share.
+	 *
+	 * @return FederatedShare The share as it now stands.
+	 *
+	 * @throws FederatedShareNotDeliveredException When the other instance could not take the share.
+	 *
+	 * @spec openspec/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
+	 */
+	private function sendToRemote(FederatedShare $share): FederatedShare {
+		if ($this->runtime->sender === null) {
+			return $share;
+		}
+
+		$outcome = $this->runtime->sender->send(share: $share);
+		if ($outcome === OcmShareSender::SENT) {
+			return $this->shareMapper->updateFromArray(id: (int)$share->getId(), data: ['status' => 'pending']);
+		}
+
+		if ($outcome === OcmShareSender::FAILED) {
+			$this->shareMapper->updateFromArray(id: (int)$share->getId(), data: ['status' => 'revoked']);
+			throw new FederatedShareNotDeliveredException(message: 'The share could not be delivered to the other instance');
+		}
+
+		return $share;
+	}//end sendToRemote()
 
 	/**
 	 * The validated record of an outgoing share, owned by the current user and active organisation.
@@ -190,7 +250,7 @@ class FederationShareService implements FederationShareServiceInterface {
 			'sharedWith' => ($params['sharedWith'] ?? null),
 			'remoteInstanceUrl' => ($params['remoteInstanceUrl'] ?? null),
 			'status' => 'accepted',
-			'expiresAt' => $this->lifetime->newExpiry(),
+			'expiresAt' => $this->rules->lifetime->newExpiry(),
 		];
 	}//end outgoingShareData()
 
@@ -201,9 +261,10 @@ class FederationShareService implements FederationShareServiceInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @throws InvalidArgumentException When the scope, permissions or query filter are invalid.
+	 * @throws InvalidArgumentException When the scope, permissions, query filter or field list are invalid.
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-never-grants-more-than-its-creator-holds-req-fse-005
+	 * @spec openspec/changes/federated-share-field-projection/specs/federation-scope-enforcement/spec.md#requirement-a-share-may-name-the-fields-it-serves-req-fse-006
 	 */
 	private function outgoingGrant(array $params): array {
 		$scope = (string)($params['scope'] ?? 'schema');
@@ -218,8 +279,32 @@ class FederationShareService implements FederationShareServiceInterface {
 
 		$queryFilter = ($params['queryFilter'] ?? null);
 		$this->assertQueryFilterKeepsItsTarget(queryFilter: $queryFilter);
-		return ['scope' => $scope] + $this->shareTarget(params: $params) + ['queryFilter' => $queryFilter, 'permissions' => $permissions];
+		$grant = ['queryFilter' => $queryFilter, 'permissions' => $permissions] + $this->sentParts(params: $params, permissions: $permissions);
+
+		return ['scope' => $scope] + $this->shareTarget(params: $params) + $grant;
 	}//end outgoingGrant()
+
+	/**
+	 * What of each object a share sends: the declared parts and, for a read-only share, the named fields.
+	 *
+	 * @param array<string, mixed> $params      The share parameters.
+	 * @param string               $permissions The share's validated permissions.
+	 *
+	 * @return array{crosses: list<string>, fields: list<string>|null}
+	 *
+	 * @throws InvalidArgumentException When the parts or the field list are invalid.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ShareFields is a stateless helper over its arguments; there is nothing to inject.
+	 *
+	 * @spec openspec/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
+	 * @spec openspec/changes/federated-share-field-projection/specs/federation-scope-enforcement/spec.md#requirement-a-share-may-name-the-fields-it-serves-req-fse-006
+	 */
+	private function sentParts(array $params, string $permissions): array {
+		return [
+			'crosses' => ShareCrosses::declared(requested: ($params['crosses'] ?? null)),
+			'fields' => ShareFields::declared(requested: ($params['fields'] ?? null), permissions: $permissions),
+		];
+	}//end sentParts()
 
 	/**
 	 * What a share points at.
@@ -294,6 +379,7 @@ class FederationShareService implements FederationShareServiceInterface {
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-never-grants-more-than-its-creator-holds-req-fse-005
 	 */
+	#[\Override]
 	public function listShares(?string $direction = null): array {
 		$filters = [];
 		if ($direction !== null && $direction !== '') {
@@ -337,14 +423,86 @@ class FederationShareService implements FederationShareServiceInterface {
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-never-grants-more-than-its-creator-holds-req-fse-005
 	 */
+	#[\Override]
 	public function setStatus(int $id, string $status): FederatedShare {
-		$refusal = $this->grantor->changeRefusal(share: $this->shareMapper->find(id: $id));
+		$current = $this->shareMapper->find(id: $id);
+		$context = ['actor' => $this->actor(), 'share' => $id, 'status' => $status];
+		$refusal = $this->grantor->changeRefusal(share: $current);
 		if ($refusal !== null) {
+			$this->runtime->logger->warning('[Federation] Refused to change a share: ' . $refusal, $context);
 			throw new NotAuthorizedException(message: $refusal);
 		}
 
-		return $this->shareMapper->updateFromArray(id: $id, data: ['status' => $status]);
+		$previous = $current->getStatus();
+		$updated  = $this->shareMapper->updateFromArray(id: $id, data: ['status' => $status]);
+		$this->runtime->logger->info('[Federation] Changed a share status', $context + ['previous' => $previous]);
+		if ($this->runtime->sender !== null && $previous !== $status) {
+			// REQ-PCF-001: the other side learns of a revoke, accept or decline made here.
+			$this->runtime->sender->notify(share: $updated, status: $status);
+		}
+
+		return $updated;
 	}//end setStatus()
+
+	/**
+	 * Accept or decline a share another instance sent here, and answer its sender.
+	 *
+	 * Only a pending incoming share can be answered; the same rights as any
+	 * other change to a share apply.
+	 *
+	 * @param int  $id     The share id.
+	 * @param bool $accept True to accept, false to decline.
+	 *
+	 * @return FederatedShare The answered share.
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException When the share is not one of the active organisation's.
+	 * @throws NotAuthorizedException When the caller may not change the share.
+	 * @throws InvalidArgumentException When the share is not a pending incoming share.
+	 *
+	 * @spec openspec/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
+	 */
+	#[\Override]
+	public function answerIncomingShare(int $id, bool $accept): FederatedShare {
+		$share = $this->shareMapper->find(id: $id);
+		if ($share->getDirection() !== 'incoming' || $share->getStatus() !== 'pending') {
+			throw new InvalidArgumentException('Only a pending share received from another instance can be accepted or declined');
+		}
+
+		$status = 'declined';
+		if ($accept === true) {
+			$status = 'accepted';
+		}
+
+		return $this->setStatus(id: $id, status: $status);
+	}//end answerIncomingShare()
+
+	/**
+	 * The log context of an outgoing grant: who grants what to whom, never the token.
+	 *
+	 * @param array<string, mixed> $data The validated share record.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function grantContext(array $data): array {
+		return [
+			'actor' => $this->actor(),
+			'scope' => $data['scope'],
+			'register' => $data['register'],
+			'schema' => $data['schema'],
+			'permissions' => $data['permissions'],
+			'organisation' => $data['organisation'],
+			'sharedWith' => $data['sharedWith'],
+		];
+	}//end grantContext()
+
+	/**
+	 * The signed-in user's id for a log line.
+	 *
+	 * @return string The uid, or "(no user)".
+	 */
+	private function actor(): string {
+		return ($this->grantor->userId() ?? '(no user)');
+	}//end actor()
 
 	/**
 	 * Resolve the active organisation UUID (null when none).
@@ -355,7 +513,7 @@ class FederationShareService implements FederationShareServiceInterface {
 		try {
 			return $this->grantor->organisation();
 		} catch (\Throwable $e) {
-			$this->logger->warning('[Federation] could not resolve active organisation: ' . $e->getMessage());
+			$this->runtime->logger->warning('[Federation] could not resolve active organisation: ' . $e->getMessage());
 		}
 
 		return null;
@@ -367,6 +525,6 @@ class FederationShareService implements FederationShareServiceInterface {
 	 * @return string A 48-char alphanumeric token.
 	 */
 	private function mintToken(): string {
-		return $this->secureRandom->generate(48, ISecureRandom::CHAR_ALPHANUMERIC);
+		return $this->runtime->secureRandom->generate(48, ISecureRandom::CHAR_ALPHANUMERIC);
 	}//end mintToken()
 }//end class

@@ -234,16 +234,9 @@ __construct(
 - **THEN** it SHALL mock and pass all 9 constructor parameters in the correct order and with correct types
 - **AND** all OrganisationService-related tests SHALL pass without TypeError
 
-### Requirement: Fix missing class references (41 errors)
+### Requirement: Fix missing class references (9 errors)
 
 Tests mock classes that no longer exist in the codebase due to refactoring.
-
-#### Scenario: Update GuzzleSolrService reference (32 errors)
-
-- **GIVEN** `SettingsServiceTest.php` mocks `OCA\OpenRegister\Service\GuzzleSolrService` which does not exist
-- **WHEN** the test setUp creates service mocks
-- **THEN** it SHALL use the current class name (likely `IndexService` or `SolrBackend`) or remove the mock if the dependency was eliminated
-- **AND** the `SettingsService` constructor signature SHALL be checked and all mocks SHALL match it exactly
 
 #### Scenario: Update PublishObject reference (8 errors)
 
@@ -266,11 +259,13 @@ Tests mock classes that no longer exist in the codebase due to refactoring.
 - **WHEN** validating standard versions like `"1.0.0"` and `"0.0.0"`
 - **THEN** they SHALL be marked as valid
 - **AND** the regex/validation logic SHALL be corrected to match the SemVer 2.0.0 specification
+- @e2e exclude a format validator with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Formats\SemVerFormatTest::testAValidVersionIsAccepted
 
 #### Scenario: Invalid semver versions are rejected
 
 - **WHEN** validating strings like `"1.0"`, `"v1.0.0"`, `"1.0.0.0"`, `"abc"`, `""`
 - **THEN** they SHALL be marked as invalid
+- @e2e exclude a format validator with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Formats\SemVerFormatTest::testAnInvalidVersionIsRefused and OCA\OpenRegister\Tests\Unit\Formats\SemVerFormatTest::testANonStringIsRefused
 
 ## Phase 2: Test Untested Source Directories
 
@@ -388,18 +383,6 @@ Service classes contain the bulk of the business logic and branching. Each servi
   - Lock check (locked vs unlocked object)
   - Permission check (authorized vs unauthorized)
 
-#### Scenario: Index backends — Solr and Elasticsearch branches
-
-- **GIVEN** search backend classes (`SolrBackend`, `ElasticsearchBackend` and their sub-handlers)
-- **WHEN** index/search/facet operations are called
-- **THEN** tests SHALL cover:
-  - Successful indexing and search
-  - Connection failure / timeout (mock HTTP client to throw)
-  - Empty search results
-  - Faceted search with and without facet configuration
-  - Schema creation and update paths
-  - Bulk indexing with partial failures
-
 #### Scenario: File service handlers — all file operation branches
 
 - **GIVEN** file service handlers (`CreateFileHandler`, `DeleteFileHandler`, `ReadFileHandler`, `UpdateFileHandler`, etc.)
@@ -475,9 +458,9 @@ Service classes contain the bulk of the business logic and branching. Each servi
 - **AND WHEN** `handle()` is called and the service throws an exception
 - **THEN** the listener SHALL handle it gracefully (log error, not re-throw)
 
-#### Scenario: BackgroundJob classes — run() success and failure paths (7 untested of 8)
+#### Scenario: BackgroundJob classes — run() success and failure paths
 
-- **GIVEN** background job classes (`CacheWarmupJob`, `NameCacheWarmupJob`, `CronFileTextExtractionJob`, `ObjectTextExtractionJob`, `SolrNightlyWarmupJob`, `SolrWarmupJob`, `WebhookDeliveryJob`)
+- **GIVEN** background job classes (`NameCacheWarmupJob`, `CacheClearAndWarmJob`, `CronFileTextExtractionJob`, `ObjectTextExtractionJob`, `SearchIndexSyncJob`, `ObjectIndexBackfillJob`, `WebhookDeliveryJob`)
 - **WHEN** `run()` is called with valid job arguments
 - **THEN** the correct service SHALL be called
 - **AND WHEN** `run()` is called with missing arguments
@@ -485,9 +468,9 @@ Service classes contain the bulk of the business logic and branching. Each servi
 - **AND WHEN** the underlying service throws an exception
 - **THEN** the job SHALL catch it and log the error (verified via `$this->mockLogger->expects($this->once())->method('error')`)
 
-#### Scenario: Command classes — execute() with valid and invalid input (3 files)
+#### Scenario: Command classes — execute() with valid and invalid input (2 files)
 
-- **GIVEN** CLI command classes (`MigrateStorageCommand`, `SolrDebugCommand`, `SolrManagementCommand`)
+- **GIVEN** CLI command classes (`MigrateStorageCommand`, `RebuildObjectIndexCommand`)
 - **WHEN** `execute()` is called with mocked `InputInterface` and `OutputInterface`
 - **THEN** tests SHALL cover:
   - Valid arguments → service called, success message output
@@ -520,6 +503,7 @@ Service classes contain the bulk of the business logic and branching. Each servi
   - Wrong length (too short, too long)
   - Non-numeric input
   - Null/empty input
+- @e2e exclude a format validator with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Formats\BsnFormatTest::testValidBsn, OCA\OpenRegister\Tests\Unit\Formats\BsnFormatTest::testInvalidBsn and OCA\OpenRegister\Tests\Unit\Formats\BsnFormatTest::testNullRejectedAsAllZeroSentinel
 
 #### Scenario: SemVerFormat validation — all branches
 
@@ -528,6 +512,7 @@ Service classes contain the bulk of the business logic and branching. Each servi
 - **THEN** tests SHALL cover (via data provider):
   - Valid versions: `"1.0.0"`, `"0.0.0"`, `"1.2.3-alpha"`, `"1.2.3+build"`
   - Invalid versions: `"1.0"`, `"v1.0.0"`, `"1.0.0.0"`, `""`, `null`
+- @e2e exclude a format validator with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Formats\SemVerFormatTest::testAValidVersionIsAccepted, OCA\OpenRegister\Tests\Unit\Formats\SemVerFormatTest::testAnInvalidVersionIsRefused and OCA\OpenRegister\Tests\Unit\Formats\SemVerFormatTest::testANonStringIsRefused
 
 ## Phase 3: Coverage Enforcement
 

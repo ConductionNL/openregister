@@ -18,12 +18,14 @@ use OCA\OpenRegister\Service\History\StateHistoryProjector;
 use OCA\OpenRegister\Kernel\Contracts\Core\CurrentFlowRunInterface;
 use OCA\OpenRegister\Service\Audit\PurposeRefusedException;
 use OCA\OpenRegister\Service\Interaction\ReadStateService;
-use OCA\OpenRegister\Service\Interaction\ReadStateServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ReadStateServiceInterface;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverterInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -38,18 +40,21 @@ use RuntimeException;
  * Golden test for the paging envelope, the history refusal, the unread badges and the string-typed patch restore.
  *
  * Set UPDATE_GOLDEN=1 to rewrite fixtures/objects-small-units-golden.json.
- *
- * @covers \OCA\OpenRegister\Controller\ObjectsController
- * @covers \OCA\OpenRegister\Controller\Support\ResultWindow
- * @covers \OCA\OpenRegister\Controller\Support\StringTypedPatch
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectGovernanceServices
- * @uses   \OCA\OpenRegister\Service\Object\PaginationLinks
- * @uses   \OCA\OpenRegister\Service\Search\HistoryPredicate
- * @uses   \OCA\OpenRegister\Support\FilterParams
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
- * @uses \OCA\OpenRegister\Support\UnknownFilterKeys
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectsController::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ResultWindow::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\StringTypedPatch::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectGovernanceServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PaginationLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\HistoryPredicate::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FilterParams::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchGrammar::class)]
+#[UsesClass(\OCA\OpenRegister\Support\UnknownFilterKeys::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\PurposeRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ObjectsControllerSmallUnitsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/objects-small-units-golden.json';
 
@@ -143,7 +148,7 @@ class ObjectsControllerSmallUnitsGoldenTest extends TestCase {
 
 	#[DataProvider('unreadCases')]
 	public function testUnreadCountsMatchTheRecording(?string $caller, ?array $counts): void {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 		$readState = $this->createMock(ReadStateService::class);
 		$readState->method('callerUid')->willReturn($caller);
 		if ($counts === null) {
@@ -168,7 +173,7 @@ class ObjectsControllerSmallUnitsGoldenTest extends TestCase {
 		$controller = $this->controller();
 		$this->set($controller, 'container', $container);
 
-		$answer = $this->invoke($controller, 'withUnreadCounts', [['id' => 1], $this->createMock(ObjectEntity::class)]);
+		$answer = $this->invoke($controller, 'withUnreadCounts', [['id' => 1], new ObjectEntity()]);
 
 		$this->compare('unread container fails', ['answer' => $answer, 'logged' => $this->logged]);
 	}
@@ -205,7 +210,7 @@ class ObjectsControllerSmallUnitsGoldenTest extends TestCase {
 	public function testRestoreHandsTheConverterItsThreeInputs(): void {
 		$converter = $this->createMock(SchemaTypeConverter::class);
 		$converter->expects($this->once())->method('restoreStringTypedValues')
-			->with(['a' => [1]], ['p' => 1], ['b'])
+			->with(['a' => [1]], ['p' => 1])
 			->willReturn(['restored' => true]);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->with(SchemaTypeConverterInterface::class)->willReturn($converter);
@@ -243,8 +248,8 @@ class ObjectsControllerSmallUnitsGoldenTest extends TestCase {
 	}
 
 	private function schema(array $properties): Schema {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn($properties);
+		$schema = new Schema();
+		$schema->setProperties($properties);
 		return $schema;
 	}
 

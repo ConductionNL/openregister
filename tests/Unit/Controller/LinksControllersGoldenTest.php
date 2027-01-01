@@ -27,6 +27,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -134,7 +135,8 @@ class LinksControllersGoldenTest extends TestCase {
 			return $mock;
 		}
 
-		if ($class === \OCA\OpenRegister\Service\Object\PermissionHandlerInterface::class) {
+		// EmailLinksController asks the Kernel permission port since the refactoring promotion; both grant.
+		if (in_array($class, [\OCA\OpenRegister\Service\Object\PermissionHandlerInterface::class, \OCA\OpenRegister\Kernel\Contracts\Core\ObjectPermissionCheckInterface::class], true) === true) {
 			$mock->method('hasPermission')->willReturn(true);
 			return $mock;
 		}
@@ -244,9 +246,8 @@ class LinksControllersGoldenTest extends TestCase {
 	 * @param string $scenario   The scenario.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider caseProvider
 	 */
+	#[DataProvider('caseProvider')]
 	public function testTheActionAnswersAsRecorded(string $controller, string $action, string $scenario): void {
 		$key    = substr(strrchr($controller, '\\'), 1) . '::' . $action . ' ' . $scenario;
 		$actual = $this->outcome(controller: $controller, action: $action, scenario: $scenario);

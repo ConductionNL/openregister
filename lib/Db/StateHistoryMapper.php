@@ -26,7 +26,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use OCP\IDBConnection;
  *
  * @template-extends QBMapper<StateHistory>
  *
- * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 class StateHistoryMapper extends QBMapper implements StateHistoryMapperInterface {
 
@@ -84,6 +84,7 @@ class StateHistoryMapper extends QBMapper implements StateHistoryMapperInterface
 	 *
 	 * @return int Rows closed.
 	 */
+	#[\Override]
 	public function closeOpenInterval(TrackedProperty $tracked, DateTimeInterface $leftAt): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->update($this->getTableName())
@@ -109,6 +110,7 @@ class StateHistoryMapper extends QBMapper implements StateHistoryMapperInterface
 	 *
 	 * @psalm-return list<string>
 	 */
+	#[\Override]
 	public function findObjectUuidsEverAt(string $property, string $value): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->selectDistinct('object_uuid')
@@ -134,6 +136,7 @@ class StateHistoryMapper extends QBMapper implements StateHistoryMapperInterface
 	 *
 	 * @psalm-return list<string>
 	 */
+	#[\Override]
 	public function findObjectUuidsChangedBetween(string $property, StateChangePeriod $period): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->selectDistinct('object_uuid')
@@ -157,6 +160,7 @@ class StateHistoryMapper extends QBMapper implements StateHistoryMapperInterface
 	 *
 	 * @return int Rows removed.
 	 */
+	#[\Override]
 	public function deleteForObject(string $objectUuid): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->delete($this->getTableName())
@@ -179,6 +183,7 @@ class StateHistoryMapper extends QBMapper implements StateHistoryMapperInterface
 	 *
 	 * @return int Rows removed.
 	 */
+	#[\Override]
 	public function pruneClosedIntervalsBefore(string $objectUuid, DateTimeInterface $horizon): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->delete($this->getTableName())
@@ -188,6 +193,64 @@ class StateHistoryMapper extends QBMapper implements StateHistoryMapperInterface
 
 		return (int)$qb->executeStatement();
 	}//end pruneClosedIntervalsBefore()
+
+	/**
+	 * How many intervals of one object a set of properties holds.
+	 *
+	 * @param string   $objectUuid The object.
+	 * @param string[] $properties The properties.
+	 *
+	 * @return int The number of intervals.
+	 *
+	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
+	 */
+	#[\Override]
+	public function countForObjectProperties(string $objectUuid, array $properties): int {
+		if ($properties === []) {
+			return 0;
+		}
+
+		$qb = $this->db->getQueryBuilder();
+		$qb->select($qb->func()->count('*', 'intervals'))
+			->from($this->getTableName())
+			->where($qb->expr()->eq('object_uuid', $qb->createNamedParameter($objectUuid)))
+			->andWhere($qb->expr()->in('property', $qb->createNamedParameter(array_values($properties), IQueryBuilder::PARAM_STR_ARRAY)));
+
+		$result = $qb->executeQuery();
+		$count  = (int)$result->fetchOne();
+		$result->closeCursor();
+
+		return $count;
+	}//end countForObjectProperties()
+
+	/**
+	 * Drop every interval of one object for a set of properties, open or closed.
+	 *
+	 * 🔴 THE OPEN INTERVAL GOES TOO, unlike in pruneClosedIntervalsBefore().
+	 * That one keeps the open interval because the object still asserts it; an
+	 * anonymised object no longer does, so any interval of the property holds
+	 * a value the record has given up.
+	 *
+	 * @param string   $objectUuid The object.
+	 * @param string[] $properties The properties.
+	 *
+	 * @return int Rows removed.
+	 *
+	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
+	 */
+	#[\Override]
+	public function deleteForObjectProperties(string $objectUuid, array $properties): int {
+		if ($properties === []) {
+			return 0;
+		}
+
+		$qb = $this->db->getQueryBuilder();
+		$qb->delete($this->getTableName())
+			->where($qb->expr()->eq('object_uuid', $qb->createNamedParameter($objectUuid)))
+			->andWhere($qb->expr()->in('property', $qb->createNamedParameter(array_values($properties), IQueryBuilder::PARAM_STR_ARRAY)));
+
+		return (int)$qb->executeStatement();
+	}//end deleteForObjectProperties()
 
 	/**
 	 * Run a uuid query and flatten it.

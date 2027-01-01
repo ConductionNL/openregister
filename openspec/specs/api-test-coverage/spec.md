@@ -10,16 +10,7 @@ status: draft
 
 Achieve 100% API route coverage with Newman integration tests and measure server-side code coverage from those tests using PCOV. Every API route defined in `appinfo/routes.php` SHALL have at least one Newman test covering the success path and one covering the error path.
 
-## Current State
-
-- **376 API routes** defined in `appinfo/routes.php`
-- **71 Newman requests** in the existing Postman collection
-- **18.9% route coverage** — only CRUD operations on core resources are tested
-- **0% code coverage measurement** from integration tests — PCOV is not configured for API requests
-- Existing collections: `openregister-crud.postman_collection.json`, `openregister-referential-integrity.postman_collection.json`, `magic-mapper-import.postman_collection.json`
-- CI runs Newman against 4 database/storage combinations (PostgreSQL/MySQL x Normal/MagicMapper)
-
-## Code Coverage from Integration Tests
+## Requirements
 
 ### Requirement: PCOV coverage collection during Newman tests
 
@@ -68,6 +59,8 @@ register_shutdown_function(function() {
 
 ### Requirement: Dual coverage reporting (unit + API)
 
+The unit and API coverage reports SHALL be merged into one combined project report.
+
 #### Scenario: Combined coverage report
 
 - **GIVEN** unit test coverage in `coverage/unit-clover.xml`
@@ -75,8 +68,6 @@ register_shutdown_function(function() {
 - **WHEN** both reports are merged with `phpcov merge`
 - **THEN** a combined `coverage/clover.xml` shows total project coverage
 - **AND** the combined coverage SHALL be higher than either individual report
-
-## Route Coverage Requirements
 
 ### Requirement: Test all core CRUD resources
 
@@ -92,36 +83,6 @@ Every resource with standard CRUD endpoints SHALL have tests for all operations.
   - `POST /api/{resource}` — create (valid, missing required fields, invalid data)
   - `PUT /api/{resource}/{id}` — update (valid, not found, invalid data)
   - `DELETE /api/{resource}/{id}` — delete (exists, not found, has dependencies)
-
-### Currently Tested Resources (partial coverage)
-
-| Resource | Routes | Tested | Coverage |
-|----------|--------|--------|----------|
-| Registers | 15 | 3 | 20% |
-| Schemas | 16 | 3 | 19% |
-| Objects | 25 | 9 | 36% |
-| Organisations | 13 | 4 | 31% |
-| Audit Trail | 7 | 2 | 29% |
-| Deleted | 7 | 1 | 14% |
-| **Subtotal** | **83** | **22** | **27%** |
-
-### Untested Resource Groups (0% coverage)
-
-| Resource Group | Routes | Priority |
-|----------------|--------|----------|
-| Settings (12 controllers) | 86 | High |
-| Files & Extraction | 30 | High |
-| Webhooks & Workflow | 18 | High |
-| Dashboard & Analytics | 23 | Medium |
-| Search & SearchTrail | 14 | Medium |
-| Configuration (GitHub/GitLab) | 15 | Medium |
-| Endpoints | 10 | Medium |
-| UI Pages | 19 | Low |
-| Chat/Conversation | 5 | Low |
-| Agents | 4 | Low |
-| Other (Tags, Notes, Tasks, etc.) | 15 | Low |
-| MCP | 8 | Low |
-| **Subtotal** | **247** | |
 
 ### Requirement: Test settings controllers
 
@@ -139,6 +100,8 @@ The 12 settings controllers expose 86 routes for admin configuration. These affe
 
 ### Requirement: Test file operations
 
+The API tests SHALL cover file upload, download, delete, text extraction and vectorization, including their refusals.
+
 #### Scenario: File upload, download, and management
 
 - **GIVEN** the Files controller and FileExtraction controller
@@ -151,6 +114,8 @@ The 12 settings controllers expose 86 routes for admin configuration. These affe
   - Vectorization triggers
 
 ### Requirement: Test webhook lifecycle
+
+The API tests SHALL cover a webhook's create, update, delivery and delete.
 
 #### Scenario: Webhook CRUD and delivery testing
 
@@ -165,6 +130,8 @@ The 12 settings controllers expose 86 routes for admin configuration. These affe
 
 ### Requirement: Test search and filtering
 
+The API tests SHALL cover full-text search, property and date filters, and pagination.
+
 #### Scenario: Advanced search across storage modes
 
 - **GIVEN** the Search controller and Objects controller filtering
@@ -178,6 +145,8 @@ The 12 settings controllers expose 86 routes for admin configuration. These affe
   - Faceted search results
 
 ### Requirement: Test authorization and multi-tenancy
+
+The API tests SHALL prove that RBAC refuses a caller without permission and that one organisation never reads another's data.
 
 #### Scenario: RBAC enforcement on API routes
 
@@ -194,6 +163,8 @@ The 12 settings controllers expose 86 routes for admin configuration. These affe
 
 ### Requirement: Test error responses
 
+The API tests SHALL check that every error answer has the right status, a JSON `message` and no internal details.
+
 #### Scenario: Standard error format across all endpoints
 
 - **GIVEN** any API endpoint
@@ -205,6 +176,8 @@ The 12 settings controllers expose 86 routes for admin configuration. These affe
 
 ### Requirement: Test public endpoints
 
+The API tests SHALL check that public routes answer without authentication and that other routes answer 401.
+
 #### Scenario: Unauthenticated access to public routes
 
 - **GIVEN** routes marked with `@PublicPage` or configured as public
@@ -213,24 +186,28 @@ The 12 settings controllers expose 86 routes for admin configuration. These affe
 - **AND WHEN** non-public routes are accessed without authentication
 - **THEN** they SHALL return 401
 
-## Newman Collection Organization
+### Requirement: Modular collection structure aligned with API domains
 
-### Requirement: Modular collection structure
+The Newman collections SHALL be organised by API domain, one Postman collection per domain, kept under `tests/integration/` unless the domain has its own test folder (`tests/newman/`, `tests/federation/`). `tests/newman/run-all.sh` SHALL name every domain it runs by default (`DOMAIN_ORDER`) and the collection file of each (`DOMAIN_COLLECTIONS`); a domain that needs an external stand-in (an embedding model, a scanner) SHALL be opt-in through `COLLECTIONS=<domain>` rather than part of the default run.
 
-Tests SHALL be organized in separate Postman collections by domain:
+#### Scenario: Every default domain has its collection on disk
 
-| Collection | Routes Covered | Est. Requests |
-|------------|----------------|---------------|
-| `openregister-crud.postman_collection.json` (exists) | Core CRUD | ~100 |
-| `openregister-settings.postman_collection.json` (new) | All settings endpoints | ~120 |
-| `openregister-files.postman_collection.json` (new) | File operations | ~50 |
-| `openregister-webhooks.postman_collection.json` (new) | Webhook lifecycle | ~30 |
-| `openregister-search.postman_collection.json` (new) | Search & filtering | ~40 |
-| `openregister-auth.postman_collection.json` (new) | RBAC & multi-tenancy | ~40 |
-| `openregister-advanced.postman_collection.json` (new) | Dashboard, config, MCP, agents | ~60 |
-| `openregister-referential-integrity.postman_collection.json` (exists) | Cascading deletes | ~30 |
+- **GIVEN** the domains `tests/newman/run-all.sh` runs by default
+- **WHEN** the API coverage unit test reads `DOMAIN_ORDER` and `DOMAIN_COLLECTIONS`
+- **THEN** every domain SHALL map to a collection file
+- **AND** every file SHALL exist and parse as a Postman v2.1 collection
+- @e2e exclude {a test-wiring rule with no screen of its own; asserted by phpunit:ApiCoverage\ApiCoverageCommandsTest::testEveryDefaultDomainHasACollection (every DOMAIN_ORDER domain maps to a collection, listed once) and testEveryCollectionIsAPostmanCollectionOnDisk (each file exists and parses as a Postman v2.1 collection)}
+
+#### Scenario: An opt-in domain runs only when named
+
+- **GIVEN** a domain that needs an external stand-in, such as `vector-search`
+- **WHEN** `run-all.sh` runs without `COLLECTIONS`
+- **THEN** that domain SHALL NOT run
+- **AND** `COLLECTIONS=vector-search bash tests/newman/run-all.sh` SHALL run it
 
 ### Requirement: Postman test patterns
+
+Every Postman request SHALL assert its outcome, and every collection SHALL clean up after itself.
 
 #### Scenario: Every request has assertions
 
@@ -247,22 +224,21 @@ Tests SHALL be organized in separate Postman collections by domain:
 - **THEN** it SHALL have cleanup requests at the end that delete created resources
 - **AND** the collection SHALL be idempotent (can be run multiple times)
 
-## Composer Scripts
+### Requirement: Add API coverage commands to composer.json
 
-### Requirement: Add API coverage commands
+`composer.json` SHALL offer the API test commands: `test:newman` runs every default domain through `tests/newman/run-all.sh`, `test:newman:fail-fast` stops at the first failing domain, and `test:api` runs the PHPUnit `Integration Tests` suite. The PCOV coverage commands belong to the CI integration requirement.
 
-```json
-{
-  "test:api:coverage": "Run Newman tests with PCOV coverage collection",
-  "test:api:all": "Run all Newman collections",
-  "coverage:api": "Generate API coverage report from collected .cov files",
-  "coverage:combined": "Merge unit + API coverage into combined report"
-}
-```
+#### Scenario: The commands run the orchestrator
 
-## CI Integration
+- **GIVEN** `composer.json`
+- **THEN** `test:newman` SHALL be `bash tests/newman/run-all.sh`
+- **AND** `test:newman:fail-fast` SHALL be `FAIL_FAST=1 bash tests/newman/run-all.sh`
+- **AND** `test:api` SHALL run the `Integration Tests` test suite
+- @e2e exclude {composer script wiring with no screen of its own; asserted by phpunit:ApiCoverage\ApiCoverageCommandsTest::testTheApiCoverageCommandsRunTheOrchestrator (test:newman is 'bash tests/newman/run-all.sh', test:newman:fail-fast sets FAIL_FAST=1, test:api runs the Integration Tests suite)}
 
 ### Requirement: Coverage reporting in CI pipeline
+
+The CI pipeline SHALL report API coverage and fail on a coverage regression.
 
 #### Scenario: API coverage in PR comments
 
@@ -271,50 +247,6 @@ Tests SHALL be organized in separate Postman collections by domain:
 - **THEN** the PR comment SHALL include API code coverage percentage
 - **AND** coverage regressions SHALL fail the pipeline
 
-## Estimated Scope
-
-| Category | New Requests | New Collections |
-|----------|-------------|-----------------|
-| Expand existing CRUD collection | ~30 | 0 |
-| Settings endpoints | ~120 | 1 |
-| File operations | ~50 | 1 |
-| Webhooks & workflow | ~30 | 1 |
-| Search & filtering | ~40 | 1 |
-| Authorization & multi-tenancy | ~40 | 1 |
-| Advanced features (dashboard, config, MCP) | ~60 | 1 |
-| Coverage infrastructure | — | 0 |
-| **Total** | **~370 new requests** | **6 new collections** |
-
-### Current Implementation Status
-- **Implemented:**
-  - Existing Postman/Newman collections with 71 requests covering basic CRUD: `tests/integration/openregister-crud.postman_collection.json`, `tests/integration/openregister-referential-integrity.postman_collection.json`, `tests/integration/magic-mapper-import.postman_collection.json`
-  - Additional test collections in `tests/postman/` (GraphQL tests, CRUD tests, relations tests)
-  - Agent CMS testing collection in `tests/newman/agent-cms-testing.postman_collection.json`
-  - CI pipeline running Newman in `.github/workflows/quality.yml` against 4 database/storage combinations
-  - Integration test results tracking in `tests/integration/results.json` and `tests/integration/newman-results.json`
-- **NOT implemented:**
-  - PCOV coverage collection during Newman/API test runs (no `coverage-prepend.php` exists)
-  - Coverage merge or dual reporting (unit + API)
-  - Settings endpoint collections (86 routes untested)
-  - File operations, webhook lifecycle, search, auth, and advanced feature test collections
-  - Coverage guard or regression checks
-  - Composer scripts for API coverage commands
-- **Partial:**
-  - Core CRUD resources have ~27% route coverage; most resource groups at 0%
-
-### Standards & References
-- Newman/Postman collection format v2.1
-- OpenAPI 3.0 (routes should align with OAS spec generated by `OasService`)
-- PHP PCOV extension for code coverage
-- PHPUnit clover XML format for coverage reports
-- Nextcloud CI best practices for app testing
-
-### Specificity Assessment
-- The spec is highly specific and actionable: it lists exact route counts, collection file names, coverage percentages, and implementation code snippets (e.g., `coverage-prepend.php`).
-- The PCOV approach is well-defined but untested; it assumes `auto_prepend_file` can be configured in the Docker container without side effects.
-- Missing: specific priority ordering for which collections to build first, and acceptance thresholds for what coverage percentage constitutes "done" vs incremental milestones.
-- Open question: Should the coverage target be 100% route coverage or a lower practical threshold (e.g., 90%)?
-## Requirements
 ### Requirement: Newman collection per API resource group with full CRUD lifecycle
 
 Every resource group (Registers, Schemas, Objects, Organisations, Sources, Configurations, Applications, Agents, Endpoints, Mappings, Consumers, Views, Webhooks, WorkflowEngines, Conversations, AuditTrails, SearchTrails, Deleted, Files, Tags, Notes, Tasks, Names, Bulk, Chat, Dashboard, Search, FileExtraction, FileText, FileSearch, GDPR Entities, OAS, Revert, User, UserSettings, Migration, Tables, Heartbeat, Metrics, Health) SHALL have dedicated test folders within Newman collections covering the complete CRUD lifecycle. Tests SHALL exercise every HTTP verb defined for the resource in `appinfo/routes.php`.
@@ -369,10 +301,10 @@ Every API endpoint SHALL have tests that verify correct error responses. The err
 - **WHEN** a create or update would violate the constraint (e.g., duplicate UUID, delete with active dependencies)
 - **THEN** the response SHALL return HTTP 409
 
-#### Scenario: 422 Unprocessable Entity on schema validation failure
+#### Scenario: 400 Bad Request on schema validation failure
 - **GIVEN** an object creation endpoint with JSON Schema validation enabled on the schema
 - **WHEN** the submitted data fails schema validation (wrong property types, missing required properties, pattern violations)
-- **THEN** the response SHALL return HTTP 422
+- **THEN** the response SHALL return HTTP 400, the status objects-crud names for an object that fails its schema
 - **AND** the body SHALL contain structured validation errors listing each failing property
 
 #### Scenario: 500 Internal Server Error responses do not leak internals
@@ -393,11 +325,13 @@ Every `GET` endpoint that returns a collection (index routes) SHALL be tested wi
 - **AND** the response SHALL include pagination metadata (`total`, `page`, `pages` or equivalent)
 - **AND WHEN** `_offset=10` is used
 - **THEN** the response SHALL return the next 10 items with no overlap
+- @e2e exclude {an HTTP contract with no screen of its own; asserted by newman:openregister-list-paging (tests/integration/openregister-list-paging.postman_collection.json, a default run-all.sh domain; Newman API Test Suite green on main 51701139), requests 'objects: _limit=10&_offset=0' (exactly 10, total 25, page 1, pages 3) and 'objects: _limit=10&_offset=10 is the next ten'}
 
 #### Scenario: Pagination with page and limit
 - **GIVEN** a register with 25+ objects
 - **WHEN** `GET /api/objects/{register}/{schema}?_page=2&_limit=10` is called
 - **THEN** the response SHALL return items 11-20
+- @e2e exclude {an HTTP contract with no screen of its own; asserted by newman:openregister-list-paging (tests/integration/openregister-list-paging.postman_collection.json, a default run-all.sh domain; Newman API Test Suite green on main 51701139), request 'objects: _page=2&_limit=10 is items 11-20'}
 
 #### Scenario: Sorting ascending and descending
 - **GIVEN** a register with objects having varying `title` values
@@ -405,21 +339,25 @@ Every `GET` endpoint that returns a collection (index routes) SHALL be tested wi
 - **THEN** the results SHALL be sorted alphabetically A-Z by title
 - **AND WHEN** `_order[title]=desc` is used
 - **THEN** results SHALL be sorted Z-A
+- @e2e exclude {an HTTP contract with no screen of its own; asserted by newman:openregister-list-paging (tests/integration/openregister-list-paging.postman_collection.json, a default run-all.sh domain; Newman API Test Suite green on main 51701139), requests 'objects: _order[name]=asc' and 'objects: _order[name]=desc' (sorted A-Z and Z-A)}
 
 #### Scenario: Filtering by property value
 - **GIVEN** objects with a `status` property having values `draft`, `published`, `archived`
 - **WHEN** `GET /api/objects/{register}/{schema}?status=published` is called
 - **THEN** only objects with `status=published` SHALL be returned
+- @e2e exclude {an HTTP contract with no screen of its own; asserted by newman:openregister-list-paging (tests/integration/openregister-list-paging.postman_collection.json, a default run-all.sh domain; Newman API Test Suite green on main 51701139), request 'objects: filter by property value' (colour=blue answers only the 8 blue objects, total 8)}
 
 #### Scenario: Filtering by date range
 - **GIVEN** objects created on different dates
-- **WHEN** `GET /api/objects/{register}/{schema}?_created[after]=2024-01-01&_created[before]=2024-12-31` is called
+- **WHEN** `GET /api/objects/{register}/{schema}?@self[created][gte]=2024-01-01T00:00:00&@self[created][lte]=2024-12-31T23:59:59` is called (the metadata filter syntax of `docs/Features/search.md`)
 - **THEN** only objects created within that range SHALL be returned
+- @e2e exclude {an HTTP contract with no screen of its own; asserted by newman:openregister-list-paging (tests/integration/openregister-list-paging.postman_collection.json, a default run-all.sh domain; Newman API Test Suite green on main 51701139), requests 'objects: created within a range' (all 25), 'objects: created before a past date' (none) and 'objects: created after a past date'}
 
 #### Scenario: Empty collection returns valid response
 - **GIVEN** a register/schema combination with zero objects
 - **WHEN** `GET /api/objects/{register}/{schema}` is called
 - **THEN** the response SHALL return HTTP 200 with an empty array and `total: 0`
+- @e2e exclude {an HTTP contract with no screen of its own; asserted by newman:openregister-list-paging (tests/integration/openregister-list-paging.postman_collection.json, a default run-all.sh domain; Newman API Test Suite green on main 51701139), request 'objects: an empty collection is a valid answer' (200, results [], total 0)}
 
 ### Requirement: Authentication matrix testing (admin, regular user, public, no-auth)
 
@@ -431,7 +369,7 @@ Every endpoint SHALL be tested with at least two authentication contexts. Public
 - **THEN** the request SHALL succeed (200/201) for valid operations
 
 #### Scenario: Unauthenticated user can access public endpoints
-- **GIVEN** endpoints annotated with `@PublicPage` (ObjectsController index/show, GraphQLController execute, McpController discover/discoverCapability, OasController generate/generateAll, NamesController index/show/stats/warmup/create, UserController login, FilesController specific routes)
+- **GIVEN** endpoints annotated with `@PublicPage` (ObjectsController index/show, GraphQLController execute, McpController discover/discoverCapability, OasController generate/generateAll, NamesController index/show/stats/warmup/create, FilesController specific routes)
 - **WHEN** the endpoint is called without authentication
 - **THEN** the response SHALL return 200 with valid data (no 401)
 
@@ -655,10 +593,10 @@ The 12 Settings sub-controllers expose configuration endpoints that affect syste
 - **WHEN** file settings operations are performed
 - **THEN** tests SHALL cover: `GET/PATCH/PUT /api/settings/files`, `GET /api/settings/files/stats`, `POST /api/settings/files/test-dolphin`, `POST /api/settings/files/test-presidio`, `POST /api/settings/files/test-openanonymiser`, `POST /api/solr/warmup/files`, `POST /api/solr/files/{fileId}/index`, `POST /api/solr/files/reindex`, `GET /api/solr/files/stats`
 
-#### Scenario: Security, validation, n8n, and API token settings
-- **GIVEN** the SecuritySettings, ValidationSettings, N8nSettings, and ApiTokenSettings controllers
+#### Scenario: Validation, n8n, and API token settings
+- **GIVEN** the ValidationSettings, N8nSettings, and ApiTokenSettings controllers
 - **WHEN** their operations are performed
-- **THEN** tests SHALL cover: `POST /api/settings/security/unblock-ip`, `POST /api/settings/security/unblock-user`, `POST /api/settings/security/unblock`, `POST /api/settings/validate-all-objects`, `POST /api/settings/mass-validate`, `POST /api/settings/mass-validate/memory-prediction`, `GET /api/settings/n8n`, `POST/PATCH/PUT /api/settings/n8n`, `POST /api/settings/n8n/test`, `POST /api/settings/n8n/initialize`, `GET /api/settings/n8n/workflows`, `GET /api/settings/api-tokens`, `POST /api/settings/api-tokens`, `POST /api/settings/api-tokens/test/github`, `POST /api/settings/api-tokens/test/gitlab`
+- **THEN** tests SHALL cover: `POST /api/settings/validate-all-objects`, `POST /api/settings/mass-validate`, `POST /api/settings/mass-validate/memory-prediction`, `GET /api/settings/n8n`, `POST/PATCH/PUT /api/settings/n8n`, `POST /api/settings/n8n/test`, `POST /api/settings/n8n/initialize`, `GET /api/settings/n8n/workflows`, `GET /api/settings/api-tokens`, `POST /api/settings/api-tokens`, `POST /api/settings/api-tokens/test/github`, `POST /api/settings/api-tokens/test/gitlab`
 
 ### Requirement: File operations testing (upload, download, extraction, search, anonymization)
 
@@ -744,28 +682,37 @@ Search functionality spans multiple controllers (SearchController, SolrControlle
 
 #### Scenario: Basic keyword search
 - **GIVEN** indexed objects
-- **WHEN** `GET /api/search?q=keyword` is called
-- **THEN** matching objects SHALL be returned ranked by relevance
+- **WHEN** `GET /api/search?query=keyword` is called
+- **THEN** the objects holding the keyword SHALL be returned, and none for a keyword no object holds
+- **AND** `_search` on an object list SHALL narrow it the same way, also together with a property filter
+- @e2e exclude {an HTTP contract with no screen of its own; asserted by newman:openregister-search-filtering (tests/integration/openregister-search-filtering.postman_collection.json, a default run-all.sh domain; Newman API Test Suite green on main 51701139), requests 'global search finds a word only one object holds', 'global search for a word nobody holds', '_search on the list matches a property's text' and '_search together with a filter'}
+
+#### Scenario: Faceted search
+- **GIVEN** objects with a property taking several values
+- **WHEN** `GET /api/objects/{register}/{schema}?_facets[<property>][type]=terms` is called
+- **THEN** the facet SHALL count the objects per value, and a filter on the list SHALL narrow the counts
+- **AND** `_facetable=true` SHALL list the metadata and property fields that can be faceted
+- @e2e exclude {an HTTP contract with no screen of its own; asserted by newman:openregister-search-filtering (tests/integration/openregister-search-filtering.postman_collection.json, a default run-all.sh domain; Newman API Test Suite green on main 51701139), requests '_facets terms on a property counts each value', 'facets follow the filter' and '_facetable lists what can be faceted'}
 
 #### Scenario: Semantic vector search
-- **GIVEN** objects with vector embeddings
-- **WHEN** `POST /api/search/semantic` is called with a natural language query
-- **THEN** semantically similar objects SHALL be returned
+- **GIVEN** files with vector embeddings
+- **WHEN** `POST /api/search/files/semantic` is called with a natural language query
+- **THEN** semantically similar file chunks SHALL be returned, ranked by similarity
 
 #### Scenario: Hybrid search combines keyword and semantic
-- **GIVEN** indexed objects with embeddings
-- **WHEN** `POST /api/search/hybrid` is called
-- **THEN** results SHALL combine keyword and semantic relevance scores
+- **GIVEN** files with extracted text and embeddings
+- **WHEN** `POST /api/search/files/hybrid` is called
+- **THEN** results SHALL carry a combined score from keyword and semantic relevance, with the weights reported
 
 #### Scenario: Vector statistics
-- **GIVEN** objects with varying vectorization states
+- **GIVEN** objects and files with varying vectorization states
 - **WHEN** `GET /api/vectors/stats` is called
-- **THEN** the response SHALL include counts of vectorized vs non-vectorized objects
+- **THEN** the response SHALL include the vector counts per entity type and per model
 
 #### Scenario: Test vector embedding
-- **GIVEN** LLM/embedding settings are configured
-- **WHEN** `POST /api/vectors/test` is called with sample text
-- **THEN** the response SHALL return a vector embedding array
+- **GIVEN** an embedding provider
+- **WHEN** `POST /api/vectors/test-embedding` is called with the provider, its configuration and sample text
+- **THEN** the response SHALL report the vector length and sample values
 
 ### Requirement: CI integration with automated Newman runs and PCOV coverage
 
@@ -852,3 +799,87 @@ Every Postman request SHALL have a `Tests` script that validates the response. C
 - **GIVEN** a request expected to return an error (4xx/5xx)
 - **THEN** the test script SHALL verify: the response contains a `message` field, the message is a non-empty string, no stack traces or file paths appear in the response body
 
+## Current State
+
+- **376 API routes** defined in `appinfo/routes.php`
+- **71 Newman requests** in the existing Postman collection
+- **18.9% route coverage** — only CRUD operations on core resources are tested
+- **0% code coverage measurement** from integration tests — PCOV is not configured for API requests
+- Existing collections: `openregister-crud.postman_collection.json`, `openregister-referential-integrity.postman_collection.json`, `magic-mapper-import.postman_collection.json`
+- CI runs Newman against 4 database/storage combinations (PostgreSQL/MySQL x Normal/MagicMapper)
+
+## Route Coverage Requirements
+
+### Currently Tested Resources (partial coverage)
+
+| Resource | Routes | Tested | Coverage |
+|----------|--------|--------|----------|
+| Registers | 15 | 3 | 20% |
+| Schemas | 16 | 3 | 19% |
+| Objects | 25 | 9 | 36% |
+| Organisations | 13 | 4 | 31% |
+| Audit Trail | 7 | 2 | 29% |
+| Deleted | 7 | 1 | 14% |
+| **Subtotal** | **83** | **22** | **27%** |
+
+### Untested Resource Groups (0% coverage)
+
+| Resource Group | Routes | Priority |
+|----------------|--------|----------|
+| Settings (12 controllers) | 86 | High |
+| Files & Extraction | 30 | High |
+| Webhooks & Workflow | 18 | High |
+| Dashboard & Analytics | 23 | Medium |
+| Search & SearchTrail | 14 | Medium |
+| Configuration (GitHub/GitLab) | 15 | Medium |
+| Endpoints | 10 | Medium |
+| UI Pages | 19 | Low |
+| Chat/Conversation | 5 | Low |
+| Agents | 4 | Low |
+| Other (Tags, Notes, Tasks, etc.) | 15 | Low |
+| MCP | 8 | Low |
+| **Subtotal** | **247** | |
+
+## Estimated Scope
+
+| Category | New Requests | New Collections |
+|----------|-------------|-----------------|
+| Expand existing CRUD collection | ~30 | 0 |
+| Settings endpoints | ~120 | 1 |
+| File operations | ~50 | 1 |
+| Webhooks & workflow | ~30 | 1 |
+| Search & filtering | ~40 | 1 |
+| Authorization & multi-tenancy | ~40 | 1 |
+| Advanced features (dashboard, config, MCP) | ~60 | 1 |
+| Coverage infrastructure | — | 0 |
+| **Total** | **~370 new requests** | **6 new collections** |
+
+### Current Implementation Status
+- **Implemented:**
+  - Existing Postman/Newman collections with 71 requests covering basic CRUD: `tests/integration/openregister-crud.postman_collection.json`, `tests/integration/openregister-referential-integrity.postman_collection.json`, `tests/integration/magic-mapper-import.postman_collection.json`
+  - Additional test collections in `tests/postman/` (GraphQL tests, CRUD tests, relations tests)
+  - Agent CMS testing collection in `tests/newman/agent-cms-testing.postman_collection.json`
+  - CI pipeline running Newman in `.github/workflows/quality.yml` against 4 database/storage combinations
+  - Integration test results tracking in `tests/integration/results.json` and `tests/integration/newman-results.json`
+- **NOT implemented:**
+  - PCOV coverage collection during Newman/API test runs (no `coverage-prepend.php` exists)
+  - Coverage merge or dual reporting (unit + API)
+  - Settings endpoint collections (86 routes untested)
+  - File operations, webhook lifecycle, search, auth, and advanced feature test collections
+  - Coverage guard or regression checks
+  - Composer scripts for API coverage commands
+- **Partial:**
+  - Core CRUD resources have ~27% route coverage; most resource groups at 0%
+
+### Standards & References
+- Newman/Postman collection format v2.1
+- OpenAPI 3.0 (routes should align with OAS spec generated by `OasService`)
+- PHP PCOV extension for code coverage
+- PHPUnit clover XML format for coverage reports
+- Nextcloud CI best practices for app testing
+
+### Specificity Assessment
+- The spec is highly specific and actionable: it lists exact route counts, collection file names, coverage percentages, and implementation code snippets (e.g., `coverage-prepend.php`).
+- The PCOV approach is well-defined but untested; it assumes `auto_prepend_file` can be configured in the Docker container without side effects.
+- Missing: specific priority ordering for which collections to build first, and acceptance thresholds for what coverage percentage constitutes "done" vs incremental milestones.
+- Open question: Should the coverage target be 100% route coverage or a lower practical threshold (e.g., 90%)?

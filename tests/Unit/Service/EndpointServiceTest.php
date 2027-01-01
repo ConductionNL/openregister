@@ -1,7 +1,8 @@
 <?php
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
+use OCA\OpenRegister\Tests\Unit\Support\AdminFollowsGroups;
 use OCA\OpenRegister\Mcp\Db\Agent;
 use OCA\OpenRegister\Mcp\Db\AgentMapper;
 use OCA\OpenRegister\Db\Endpoint;
@@ -86,6 +87,8 @@ class TestableEndpointService extends EndpointService {
 }
 
 class EndpointServiceTest extends TestCase {
+	use AdminFollowsGroups;
+
 
 	/**
 	 * @var EndpointLogMapper&MockObject
@@ -119,6 +122,7 @@ class EndpointServiceTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
+		$this->adminFollowsGroups(groupManager: $this->groupManager);
 		$this->agentMapper = $this->createMock(AgentMapper::class);
 
 		$this->service = $this->buildService($this->agentMapper);
@@ -299,9 +303,9 @@ class EndpointServiceTest extends TestCase {
 
 		$result = $this->service->publicExecuteEndpoint($endpoint, $request);
 
-		$this->assertTrue($result['success']);
-		$this->assertSame(200, $result['statusCode']);
-		$this->assertSame('View endpoint executed (placeholder)', $result['response']['message']);
+		$this->assertFalse($result['success']);
+		$this->assertSame(501, $result['statusCode']);
+		$this->assertSame('View endpoint type is not implemented', $result['error']);
 	}
 
 	public function testExecuteEndpointWebhookType(): void {
@@ -310,9 +314,9 @@ class EndpointServiceTest extends TestCase {
 
 		$result = $this->service->publicExecuteEndpoint($endpoint, $request);
 
-		$this->assertTrue($result['success']);
-		$this->assertSame(200, $result['statusCode']);
-		$this->assertSame('Webhook endpoint executed (placeholder)', $result['response']['message']);
+		$this->assertFalse($result['success']);
+		$this->assertSame(501, $result['statusCode']);
+		$this->assertSame('Webhook endpoint type is not implemented', $result['error']);
 	}
 
 	public function testExecuteEndpointRegisterType(): void {
@@ -321,9 +325,9 @@ class EndpointServiceTest extends TestCase {
 
 		$result = $this->service->publicExecuteEndpoint($endpoint, $request);
 
-		$this->assertTrue($result['success']);
-		$this->assertSame(200, $result['statusCode']);
-		$this->assertSame('Register endpoint executed (placeholder)', $result['response']['message']);
+		$this->assertFalse($result['success']);
+		$this->assertSame(501, $result['statusCode']);
+		$this->assertSame('Register endpoint type is not implemented', $result['error']);
 	}
 
 	public function testExecuteEndpointSchemaType(): void {
@@ -332,9 +336,9 @@ class EndpointServiceTest extends TestCase {
 
 		$result = $this->service->publicExecuteEndpoint($endpoint, $request);
 
-		$this->assertTrue($result['success']);
-		$this->assertSame(200, $result['statusCode']);
-		$this->assertSame('Schema endpoint executed (placeholder)', $result['response']['message']);
+		$this->assertFalse($result['success']);
+		$this->assertSame(501, $result['statusCode']);
+		$this->assertSame('Schema endpoint type is not implemented', $result['error']);
 	}
 
 	public function testExecuteEndpointUnknownType(): void {
@@ -697,9 +701,10 @@ class EndpointServiceTest extends TestCase {
 			->method('getUser')
 			->willReturn($user);
 
+		// The admin check may ask with its own IUser double for the same UID, so match on the UID.
 		$this->groupManager
 			->method('getUserGroupIds')
-			->with($user)
+			->with($this->callback(static fn (IUser $asked): bool => $asked->getUID() === 'admin'))
 			->willReturn(['admin', 'users']);
 
 		$this->endpointLogMapper
@@ -708,8 +713,9 @@ class EndpointServiceTest extends TestCase {
 
 		$result = $this->service->testEndpoint($endpoint);
 
-		$this->assertTrue($result['success']);
-		$this->assertSame(200, $result['statusCode']);
+		// Access passed: the unbuilt target answers 501, not a refusal (#1851).
+		$this->assertSame(501, $result['statusCode']);
+		$this->assertSame(501, $result['statusCode']);
 	}
 
 	public function testTestEndpointLogsTheRequestItSent(): void {
@@ -752,7 +758,8 @@ class EndpointServiceTest extends TestCase {
 
 		$result = $this->service->testEndpoint($endpoint);
 
-		$this->assertTrue($result['success']);
+		// Access passed: the unbuilt target answers 501, not a refusal (#1851).
+		$this->assertSame(501, $result['statusCode']);
 	}
 
 	public function testTestEndpointAllowedWhenUserInAllowedGroup(): void {
@@ -774,7 +781,8 @@ class EndpointServiceTest extends TestCase {
 
 		$result = $this->service->testEndpoint($endpoint);
 
-		$this->assertTrue($result['success']);
+		// Access passed: the unbuilt target answers 501, not a refusal (#1851).
+		$this->assertSame(501, $result['statusCode']);
 	}
 
 	public function testTestEndpointDeniedWhenUserNotInGroup(): void {
@@ -809,7 +817,8 @@ class EndpointServiceTest extends TestCase {
 
 		$result = $this->service->testEndpoint($endpoint);
 
-		$this->assertTrue($result['success']);
+		// Access passed: the unbuilt target answers 501, not a refusal (#1851).
+		$this->assertSame(501, $result['statusCode']);
 	}
 
 	// --- testEndpoint: target type routing ---
@@ -820,8 +829,9 @@ class EndpointServiceTest extends TestCase {
 
 		$result = $this->service->testEndpoint($endpoint);
 
-		$this->assertTrue($result['success']);
-		$this->assertSame(200, $result['statusCode']);
+		// Access passed: the unbuilt target answers 501, not a refusal (#1851).
+		$this->assertSame(501, $result['statusCode']);
+		$this->assertSame(501, $result['statusCode']);
 	}
 
 	public function testTestEndpointWebhookTargetType(): void {
@@ -830,7 +840,8 @@ class EndpointServiceTest extends TestCase {
 
 		$result = $this->service->testEndpoint($endpoint);
 
-		$this->assertTrue($result['success']);
+		// Access passed: the unbuilt target answers 501, not a refusal (#1851).
+		$this->assertSame(501, $result['statusCode']);
 	}
 
 	public function testTestEndpointRegisterTargetType(): void {
@@ -839,7 +850,8 @@ class EndpointServiceTest extends TestCase {
 
 		$result = $this->service->testEndpoint($endpoint);
 
-		$this->assertTrue($result['success']);
+		// Access passed: the unbuilt target answers 501, not a refusal (#1851).
+		$this->assertSame(501, $result['statusCode']);
 	}
 
 	public function testTestEndpointSchemaTargetType(): void {
@@ -848,7 +860,8 @@ class EndpointServiceTest extends TestCase {
 
 		$result = $this->service->testEndpoint($endpoint);
 
-		$this->assertTrue($result['success']);
+		// Access passed: the unbuilt target answers 501, not a refusal (#1851).
+		$this->assertSame(501, $result['statusCode']);
 	}
 
 	public function testTestEndpointUnknownTargetType(): void {
@@ -950,8 +963,9 @@ class EndpointServiceTest extends TestCase {
 
 		$result = $this->service->testEndpoint($endpoint, $testData);
 
-		$this->assertTrue($result['success']);
-		$this->assertSame(200, $result['statusCode']);
+		// Access passed: the unbuilt target answers 501, not a refusal (#1851).
+		$this->assertSame(501, $result['statusCode']);
+		$this->assertSame(501, $result['statusCode']);
 	}
 
 	public function testTestEndpointUsesMethodFromEndpoint(): void {
@@ -960,7 +974,8 @@ class EndpointServiceTest extends TestCase {
 
 		$result = $this->service->testEndpoint($endpoint);
 
-		$this->assertTrue($result['success']);
+		// Access passed: the unbuilt target answers 501, not a refusal (#1851).
+		$this->assertSame(501, $result['statusCode']);
 	}
 
 	public function testTestEndpointNullMethodDefaultsToGet(): void {
@@ -970,7 +985,8 @@ class EndpointServiceTest extends TestCase {
 		// The method defaults to 'GET' when null in testEndpoint line 123.
 		$result = $this->service->testEndpoint($endpoint);
 
-		$this->assertTrue($result['success']);
+		// Access passed: the unbuilt target answers 501, not a refusal (#1851).
+		$this->assertSame(501, $result['statusCode']);
 	}
 
 	// --- testEndpoint: error handling ---
@@ -1223,7 +1239,8 @@ class EndpointServiceTest extends TestCase {
 		// Should not throw — error is caught in logEndpointCall.
 		$result = $this->service->testEndpoint($endpoint);
 
-		$this->assertTrue($result['success']);
+		// Access passed: the unbuilt target answers 501, not a refusal (#1851).
+		$this->assertSame(501, $result['statusCode']);
 	}
 
 	// ====================================================================
@@ -1236,8 +1253,9 @@ class EndpointServiceTest extends TestCase {
 
 		$result = $this->service->testEndpoint($endpoint, []);
 
-		$this->assertTrue($result['success']);
-		$this->assertSame(200, $result['statusCode']);
+		// Access passed: the unbuilt target answers 501, not a refusal (#1851).
+		$this->assertSame(501, $result['statusCode']);
+		$this->assertSame(501, $result['statusCode']);
 	}
 
 	public function testTestEndpointWithDifferentEndpointIds(): void {
@@ -1246,7 +1264,8 @@ class EndpointServiceTest extends TestCase {
 
 		$result = $this->service->testEndpoint($endpoint);
 
-		$this->assertTrue($result['success']);
+		// Access passed: the unbuilt target answers 501, not a refusal (#1851).
+		$this->assertSame(501, $result['statusCode']);
 	}
 
 	public function testTestEndpointResponseStructureForSuccess(): void {
@@ -1338,17 +1357,17 @@ class EndpointServiceTest extends TestCase {
 
 		$result = $this->service->testEndpoint($endpoint);
 
-		$this->assertTrue($result['success']);
+		$this->assertSame(501, $result['statusCode']);
 	}
 
-	public function testTestEndpointAllPlaceholderTargetTypesReturnCorrectMessage(): void {
+	public function testTestEndpointAllUnbuiltTargetTypesAnswerNotImplemented(): void {
 		$this->setUpAdminUser();
 
 		$types = [
-			'view' => 'View endpoint executed (placeholder)',
-			'webhook' => 'Webhook endpoint executed (placeholder)',
-			'register' => 'Register endpoint executed (placeholder)',
-			'schema' => 'Schema endpoint executed (placeholder)',
+			'view' => 'View endpoint type is not implemented',
+			'webhook' => 'Webhook endpoint type is not implemented',
+			'register' => 'Register endpoint type is not implemented',
+			'schema' => 'Schema endpoint type is not implemented',
 		];
 
 		foreach ($types as $type => $expectedMessage) {
@@ -1357,8 +1376,8 @@ class EndpointServiceTest extends TestCase {
 
 			$result = $this->service->publicExecuteEndpoint($endpoint, $request);
 
-			$this->assertTrue($result['success'], "Expected success for target type: $type");
-			$this->assertSame($expectedMessage, $result['response']['message'], "Wrong message for type: $type");
+			$this->assertSame(501, $result['statusCode'], "Expected 501 for target type: $type");
+			$this->assertSame($expectedMessage, $result['error'], "Wrong message for type: $type");
 		}
 	}
 

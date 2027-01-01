@@ -34,7 +34,7 @@ use OCP\IAppConfig;
 /**
  * AppConfig integer-value source.
  *
- * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.4
+ * @spec openspec/specs/apphost-observability/spec.md
  */
 class AppConfigMetricSource implements MetricSourceInterface {
 	/**
@@ -52,8 +52,9 @@ class AppConfigMetricSource implements MetricSourceInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.4
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
+	#[\Override]
 	public function kind(): string {
 		return 'appConfig';
 	}//end kind()
@@ -66,8 +67,9 @@ class AppConfigMetricSource implements MetricSourceInterface {
 	 *
 	 * @return MetricSample[]
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.4
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
+	#[\Override]
 	public function collect(string $appId, MetricDescriptor $descriptor): array {
 		$key = (string)$descriptor->source['key'];
 		$help = $descriptor->help ?? sprintf('App config value for %s', $key);

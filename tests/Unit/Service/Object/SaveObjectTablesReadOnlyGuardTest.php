@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/tables-object-source-provider/specs/tables-virtual-register/spec.md
+ * @spec openspec/specs/tables-virtual-register/spec.md
  */
 
 declare(strict_types=1);
@@ -81,8 +81,8 @@ class SaveObjectTablesReadOnlyGuardTest extends TestCase {
 					),
 					values: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers(
 						translationHandler: $this->createMock(\OCA\OpenRegister\Service\Object\TranslationHandler::class),
-						translationProjectionService: $this->createMock(\OCA\OpenRegister\Service\TranslationProjectionService::class),
-						translationStatusService: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class)
+						sourceLanguages: $this->createMock(\OCA\OpenRegister\Service\TranslationProjectionService::class),
+						translationStatus: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class)
 					)
 				),
 				platform: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform(

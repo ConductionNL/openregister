@@ -23,7 +23,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/upload-malware-scan/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
+ * @spec openspec/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
  */
 
 declare(strict_types=1);
@@ -63,7 +63,11 @@ class FilesAntivirusContractTest extends TestCase {
 	}//end testTheAppIdIsTheOneTheAdapterChecks()
 
 	/**
-	 * AntivirusScannerAdapter::scanner() resolves the factory and calls getScanner() with at most the path.
+	 * AntivirusScannerAdapter::scanner() resolves the factory and calls getScanner() with the path and the size.
+	 *
+	 * files_antivirus 6.x declares `getScanner(?string $path, ?int $size)` with
+	 * both required; older releases took the path only or nothing. The adapter
+	 * passes both, so it fits each of those, and nothing that needs more.
 	 *
 	 * @return void
 	 */
@@ -71,9 +75,13 @@ class FilesAntivirusContractTest extends TestCase {
 		$this->assertTrue(class_exists(AntivirusScannerAdapter::FACTORY), AntivirusScannerAdapter::FACTORY . ' is gone: every upload is refused.');
 		$method = new ReflectionMethod(AntivirusScannerAdapter::FACTORY, 'getScanner');
 		$this->assertTrue($method->isPublic());
-		$this->assertLessThanOrEqual(1, $method->getNumberOfRequiredParameters(), 'the adapter passes the path or nothing');
-		if ($method->getNumberOfParameters() > 0) {
-			$this->assertSame('string', (string)$method->getParameters()[0]->getType());
+		$this->assertLessThanOrEqual(2, $method->getNumberOfRequiredParameters(), 'the adapter passes the path and the size, nothing more');
+		$params = $method->getParameters();
+		if (count($params) > 0) {
+			$this->assertSame('string', ltrim((string)$params[0]->getType(), '?'), 'the first argument is the path');
+		}
+		if (count($params) > 1) {
+			$this->assertSame('int', ltrim((string)$params[1]->getType(), '?'), 'the second argument is the size');
 		}
 	}//end testTheFactoryGivesAScannerForAPath()
 

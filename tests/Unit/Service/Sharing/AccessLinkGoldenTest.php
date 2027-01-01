@@ -49,6 +49,8 @@ use OCA\OpenRegister\Search\Db\ViewMapper;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuard;
 use OCA\OpenRegister\Service\Sharing\AccessLinkSecrets;
+use OCA\OpenRegister\Service\Sharing\AccessLinkIssuing;
+use OCA\OpenRegister\Service\Sharing\AccessLinkLedger;
 use OCA\OpenRegister\Service\Sharing\AccessLinkService;
 use OCA\OpenRegister\Service\Sharing\AccessLinkTerms;
 use OCA\OpenRegister\Service\Sharing\LinkMintRequest;
@@ -62,6 +64,7 @@ use OCA\OpenRegister\Tests\Support\AuditTrailEvents;
 use OCP\IURLGenerator;
 use OCP\Security\IHasher;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -125,10 +128,8 @@ class AccessLinkGoldenTest extends TestCase {
 
 	private function service(): AccessLinkService {
 		return new AccessLinkService(
-			mapper: $this->mapper,
-			useLog: new AccessLinkUseLog(recorder: new AccessLinkUseRecorder(auditTrail: $this->auditTrail), logger: $this->logger),
-			secrets: new AccessLinkSecrets(secureRandom: $this->secureRandom, hasher: $this->hasher),
-			urlGenerator: $this->urlGenerator
+			ledger: new AccessLinkLedger(mapper: $this->mapper, useLog: new AccessLinkUseLog(recorder: new AccessLinkUseRecorder(auditTrail: $this->auditTrail), logger: $this->logger)),
+			issuing: new AccessLinkIssuing(secrets: new AccessLinkSecrets(secureRandom: $this->secureRandom, hasher: $this->hasher), urlGenerator: $this->urlGenerator)
 		);
 	}
 
@@ -289,11 +290,11 @@ class AccessLinkGoldenTest extends TestCase {
 			],
 			'unknown capability' => [
 				array_merge($ok, ['capabilities' => ['read', ' Delete ']]),
-				"'delete' is not a link capability: use read, comment, upload.",
+				"'delete' is not a link capability: use read, comment, upload, edit.",
 			],
 			'bad capability beats missing expiry' => [
 				array_merge($ok, ['capabilities' => ['delete'], 'expiresAt' => null]),
-				"'delete' is not a link capability: use read, comment, upload.",
+				"'delete' is not a link capability: use read, comment, upload, edit.",
 			],
 			'missing expiry' => [
 				array_merge($ok, ['expiresAt' => null]),
@@ -317,9 +318,8 @@ class AccessLinkGoldenTest extends TestCase {
 	/**
 	 * @param array<string, mixed> $request The mint arguments.
 	 * @param string $message The exact refusal.
-	 *
-	 * @dataProvider refusedMints
 	 */
+	#[DataProvider('refusedMints')]
 	public function testARefusedMintNamesItsReasonAndWritesNothing(array $request, string $message): void {
 		$this->mapper->expects($this->never())->method('insert');
 		$this->secureRandom->expects($this->never())->method('generate');

@@ -49,15 +49,26 @@ the canvas, not as an unlaid-out graph.
 - **AND** the imported flow's nodes and edges MUST be semantically identical
   to the original (same types, configs, joins and wiring; canvas positions
   preserved via DI)
-- @e2e exclude covered by a PHPUnit round-trip test asserting on the document,
   with XSD validation in the same test
+- @e2e exclude the interchange is a file format with no screen of its own; asserted by phpunit:Service\Flow\Bpmn\FlowBpmnScenarioRoundTripTest::testTheScenarioFlowValidatesAndComesBackTheSame
 
 #### Scenario: A failing end is an error end event
 
 - **GIVEN** a flow whose end node carries `config.error: true`
 - **WHEN** it is exported
-- **THEN** that node MUST serialise as an error end event, not a plain one
-- @e2e exclude covered by exporter unit tests
+- **THEN** that node MUST serialise as an error end event (an `endEvent` with an `errorEventDefinition`), not a plain one
+
+#### Scenario: A plain end stays plain
+
+- **GIVEN** an end node without `config.error`, or with `config.error: false`
+- **WHEN** it is exported
+- **THEN** it MUST serialise as a plain `endEvent`
+
+#### Scenario: An error end event imports back as a failing end
+
+- **GIVEN** an exported file with an error end event
+- **WHEN** it is imported
+- **THEN** the end node MUST come back with `config.error: true`
 
 #### Scenario: Export requires only read access
 
@@ -66,7 +77,7 @@ the canvas, not as an unlaid-out graph.
 - **THEN** it MUST succeed
 - **AND** a user without read access MUST receive the same refusal the flow
   read endpoint gives
-- @e2e exclude covered by controller tests against the rights matrix
+- @e2e exclude a download endpoint whose rule is the right it asks for, with no screen of its own; asserted by phpunit:Controller\FlowControllerLifecycleAccessGoldenTest::testAReaderExportsAndANonReaderGetsTheSameRefusalAsTheRead
 
 ### Requirement: BPMN import accepts a documented subset and reports every loss
 
@@ -117,7 +128,7 @@ constructs.
   kind
 - **AND** with `strict=true` the same file MUST create no flow and return the
   same entries as errors
-- @e2e exclude covered by importer unit tests over fixture files
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\Bpmn\FlowBpmnRoundTripTest::testAnUnsupportedConstructIsNamedAndStrictCreatesNoFlow
 
 #### Scenario: A task with no engine type imports honestly
 
@@ -127,7 +138,7 @@ constructs.
 - **THEN** the created node MUST have no `type`
 - **AND** the report MUST list it as needing a type
 - **AND** running the flow MUST be refused exactly as for any typeless node
-- @e2e exclude covered by importer unit tests
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\Bpmn\BpmnVocabularyAndReportTest::testATaskWithNoEngineTypeImportsTypelessAndIsListed
 
 #### Scenario: A file chosen in the browser imports as a multipart upload
 
@@ -135,7 +146,7 @@ constructs.
 - **WHEN** it is imported
 - **THEN** a flow MUST be created and the report returned, exactly as for a raw body
 - **AND** an upload that failed in transit MUST answer 400 with `malformed: false`
-- @e2e exclude covered by FlowControllerTest over a real temporary upload file
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Controller\FlowControllerTest::testImportBpmnReadsAMultipartUpload and Controller\FlowControllerTest::testImportBpmnRefusesAFailedUploadWith400
 
 #### Scenario: Diagram positions survive, and absence is laid out
 
@@ -144,7 +155,7 @@ constructs.
 - **THEN** the first flow's nodes MUST sit at the DI positions
 - **AND** the second MUST receive an automatic layout with no two nodes
   overlapping, rather than a pile at the origin
-- @e2e exclude covered by importer unit tests asserting on stored positions
+- @e2e exclude the interchange is a file format with no screen of its own; asserted by phpunit:Service\Flow\Bpmn\FlowBpmnScenarioRoundTripTest::testTheScenarioFlowValidatesAndComesBackTheSame (DI positions) and phpunit:Service\Flow\Bpmn\FlowBpmnRoundTripTest::testAFileWithNoDiagramIsLaidOutRatherThanPiled
 
 #### Scenario: An invalid file is refused before mapping
 
@@ -153,7 +164,7 @@ constructs.
 - **THEN** no flow MUST be created
 - **AND** the response MUST name the first schema violation, with its element
   and its line
-- @e2e exclude covered by importer unit tests
+- @e2e exclude covered by tests/Unit/Service/Flow/Bpmn/BpmnSchemaValidationTest.php::testAMalformedFileIsRefusedNamingTheElementAndTheLine (phpunit)
 
 #### Scenario: Malformed and unsupported are two different answers
 
@@ -167,6 +178,7 @@ constructs.
   naming the construct by element id
 - **AND** a caller MUST be able to tell the two apart without reading the
   sentence
+- @e2e exclude covered by tests/Unit/Service/Flow/Bpmn/BpmnSchemaValidationTest.php::testAMalformedFileIsNotReportedAsAnUnsupportedConstruct and ::testAValidFileWithAConstructWeCannotExpressGetsTheOtherAnswer (phpunit)
 
 ### Requirement: The OMG schema set is vendored, pinned and unmodified
 
@@ -201,7 +213,7 @@ a vendored schema reddens by file name.
 - **GIVEN** the vendored schema set and its recorded checksums
 - **WHEN** any of the five files is changed
 - **THEN** the checksum test MUST fail naming that file
-- @e2e exclude covered by BpmnSchemaProvenanceTest
+- @e2e exclude covered by tests/Unit/Service/Flow/Bpmn/BpmnSchemaProvenanceTest.php::testEveryVendoredSchemaMatchesItsRecordedChecksum (phpunit)
 
 #### Scenario: Validation reads the vendored set where the host blocks entity loading
 
@@ -212,7 +224,7 @@ a vendored schema reddens by file name.
   reached from it
 - **AND** it MUST NOT read any other file and MUST NOT reach the network
 - **AND** the resolver in force before the call MUST be in force after it
-- @e2e exclude covered by BpmnSchemaResolutionTest
+- @e2e exclude covered by tests/Unit/Service/Flow/Bpmn/BpmnSchemaResolutionTest.php::testAnExportValidatesUnderNextcloudsNullEntityResolver, ::testAReferenceOutsideTheVendoredSetDoesNotResolve and ::testValidationPutsNextcloudsResolverBack (phpunit)
 
 #### Scenario: The attribution the files cannot carry is recorded beside them
 
@@ -221,7 +233,7 @@ a vendored schema reddens by file name.
 - **THEN** it MUST carry the source URL, the fetch date, the version, a
   SHA-256 per file, the specification's copyright line and its licence
   reference
-- @e2e exclude covered by BpmnSchemaProvenanceTest
+- @e2e exclude covered by tests/Unit/Service/Flow/Bpmn/BpmnSchemaProvenanceTest.php::testTheProvenanceFileRecordsTheSameSumsAndTheAttribution (phpunit)
 
 ### Requirement: BPMN is an interchange boundary, never an execution semantic
 

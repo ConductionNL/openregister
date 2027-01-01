@@ -25,25 +25,27 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * Lists every schema and register rule on unknown metadata, without writing.
- *
- * @covers \OCA\OpenRegister\Command\UnknownMetadataConditionsCommand
- * @uses   \OCA\OpenRegister\Service\Rbac\MetadataConditionFindings
- * @uses \OCA\OpenRegister\Service\Rbac\StoredRuleBlocks
- * @uses   \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
- * @uses   \OCA\OpenRegister\Service\Rbac\RuleColumns
- * @uses   \OCA\OpenRegister\Service\Rbac\UnknownRuleKeyFindings
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationEdit
- * @uses \OCA\OpenRegister\Service\Rbac\RbacChecks
- * @uses \OCA\OpenRegister\Service\Rbac\SchemaSave
  */
+#[CoversClass(\OCA\OpenRegister\Command\UnknownMetadataConditionsCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\MetadataConditionFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\StoredRuleBlocks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RecordMetadataConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RuleColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\UnknownRuleKeyFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AuthorizationEdit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RbacChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\SchemaSave::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\NestedMatchPath::class)]
 class UnknownMetadataConditionsCommandTest extends TestCase {
 
 	/**
@@ -66,8 +68,7 @@ class UnknownMetadataConditionsCommandTest extends TestCase {
 		$schemaMapper->expects($this->never())->method('update');
 		$registerMapper = $this->createMock(RegisterMapper::class);
 		$registerMapper->method('findAll')->willReturnCallback(
-			function (?int $limit = null, ?int $offset = null, ?array $filters = [], ?array $searchConditions = [], ?array $searchParams = [], bool $_rbac = true, bool $_multitenancy = true) use ($registers): array {
-				$this->assertFalse($_rbac, 'The report reads every register past RBAC');
+			function (?array $filters = [], bool $_multitenancy = true) use ($registers): array {
 				$this->assertFalse($_multitenancy, 'The report reads every register past the organisation filter');
 				return $registers;
 			}

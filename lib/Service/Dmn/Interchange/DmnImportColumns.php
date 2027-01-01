@@ -1,0 +1,342 @@
+<?php
+
+/**
+ * OpenRegister DmnImportColumns
+ *
+ * Reads the inputs, outputs and rules of one DMN decision table.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Service\Dmn\Interchange
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://OpenRegister.app
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Service\Dmn\Interchange;
+
+use DOMElement;
+
+/**
+ * The columns and rows of one decision table, refusals into the report.
+ *
+ * Inputs are unary tests and are copied as written (`-` is the empty test);
+ * whether the evaluator can run one is the validator's call, made after.
+ * Outputs must be FEEL literals the evaluator returns as they are: a string,
+ * a number, true, false or null. Anything else (a function call, a path, an
+ * arithmetic expression) is refused with the rule and column named.
+ *
+ * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+ */
+final class DmnImportColumns {
+
+	/**
+	 * Reads FEEL literals and lists of them.
+	 *
+	 * @var FeelLiterals
+	 */
+	private readonly FeelLiterals $feel;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param DmnMappingReport      $report Takes the refusals.
+	 * @param array<string, string> $types  DMN type names to the evaluator's column types.
+	 * @param DmnElements           $dom    DOM reads.
+	 *
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+	 */
+	public function __construct(
+		private readonly DmnMappingReport $report,
+		private readonly array $types,
+		private readonly DmnElements $dom,
+	) {
+		$this->feel = new FeelLiterals();
+	}//end __construct()
+
+	/**
+	 * One input column.
+	 *
+	 * @param DOMElement $input The input.
+	 *
+	 * @return array{name: string, type: string} The column.
+	 *
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+	 */
+	public function input(DOMElement $input): array {
+		$name = trim($input->getAttribute('label'));
+		$type = '';
+		foreach ($this->dom->children(parent: $input) as $child) {
+			if ($child->localName !== 'inputExpression') {
+				$this->report->refuse(element: $this->dom->named(element: $child), reason: 'Input values and other input constraints are not imported.');
+				continue;
+			}
+
+			$type = $child->getAttribute('typeRef');
+			$name = self::orFallback(text: $this->dom->text(element: $child), fallback: $name);
+		}
+
+		return ['name' => $name, 'type' => $this->type(typeRef: $type, where: $this->dom->named(element: $input))];
+	}//end input()
+
+	/**
+	 * One output column.
+	 *
+	 * @param DOMElement $output The output.
+	 *
+	 * @return array<string, mixed> The column: name, type and the declared values when there are any.
+	 *
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+	 */
+	public function output(DOMElement $output): array {
+		$where  = $this->dom->named(element: $output);
+		$column = [
+			'name' => self::orFallback(text: trim($output->getAttribute('name')), fallback: trim($output->getAttribute('label'))),
+			'type' => $this->type(typeRef: $output->getAttribute('typeRef'), where: $where),
+		];
+
+		$values = $this->outputValues(output: $output, where: $where);
+		if ($values !== null) {
+			$column['values'] = $values;
+		}
+
+		return $column;
+	}//end output()
+
+	/**
+	 * The declared values of an output column; any other output content is refused.
+	 *
+	 * @param DOMElement $output The output.
+	 * @param string     $where  The output, for the refusals.
+	 *
+	 * @return array<int, mixed>|null The values of the last `outputValues`, null when there is none.
+	 */
+	private function outputValues(DOMElement $output, string $where): ?array {
+		$values = null;
+		foreach ($this->dom->children(parent: $output) as $child) {
+			if ($child->localName === 'outputValues') {
+				$values = $this->literalList(text: $this->dom->text(element: $child), where: $where . ' outputValues');
+				continue;
+			}
+
+			$this->report->refuse(
+				element: $this->dom->named(element: $child),
+				reason: 'Default output entries and other output constraints are not imported.'
+			);
+		}
+
+		return $values;
+	}//end outputValues()
+
+	/**
+	 * The text, or the fallback when the text is empty.
+	 *
+	 * @param string $text     The text.
+	 * @param string $fallback The fallback.
+	 *
+	 * @return string The text or the fallback.
+	 */
+	private static function orFallback(string $text, string $fallback): string {
+		if ($text === '') {
+			return $fallback;
+		}
+
+		return $text;
+	}//end orFallback()
+
+	/**
+	 * One rule.
+	 *
+	 * @param DOMElement           $rule  The rule.
+	 * @param array<string, mixed> $table The decision table read so far: its key is stripped from rule ids an export wrote,
+	 *                                    its outputs name a cell's column.
+	 *
+	 * @return array<string, mixed> The rule: id, inputEntries, outputEntries, and the description when there is one.
+	 *
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+	 */
+	public function rule(DOMElement $rule, array $table): array {
+		$draft = new DmnRuleDraft(
+			id: $this->ruleId(rule: $rule, key: (string)($table['key'] ?? '')),
+			outputs: (array)($table['outputs'] ?? [])
+		);
+		foreach ($this->dom->children(parent: $rule) as $child) {
+			$this->ruleContent(child: $child, draft: $draft);
+		}
+
+		return $draft->toArray();
+	}//end rule()
+
+	/**
+	 * One child of a rule read into the rule: an input cell, an output cell or the description; anything else is refused.
+	 *
+	 * @param DOMElement   $child The child.
+	 * @param DmnRuleDraft $draft The rule read so far.
+	 *
+	 * @return void
+	 */
+	private function ruleContent(DOMElement $child, DmnRuleDraft $draft): void {
+		$text = $this->dom->text(element: $child);
+		match ($child->localName) {
+			'inputEntry' => $draft->addInput(entry: $this->inputEntry(text: $text, where: $draft->inputWhere())),
+			'outputEntry' => $draft->addOutput(entry: $this->literal(text: $text, where: $draft->outputWhere())),
+			'description' => $draft->describe(text: trim((string)$child->textContent)),
+			default => $this->refuseRuleContent(id: $draft->id, child: $child),
+		};
+	}//end ruleContent()
+
+	/**
+	 * Refuse rule content the import does not take.
+	 *
+	 * @param string     $id    The rule id.
+	 * @param DOMElement $child The content.
+	 *
+	 * @return void
+	 */
+	private function refuseRuleContent(string $id, DOMElement $child): void {
+		$this->report->refuse(
+			element: sprintf('rule %s %s', $id, (string)$child->localName),
+			reason: 'Annotation columns and other rule content are not imported.'
+		);
+	}//end refuseRuleContent()
+
+	/**
+	 * A rule id without the prefix an export wrote.
+	 *
+	 * @param DOMElement $rule The rule.
+	 * @param string     $key  The decision id.
+	 *
+	 * @return string The id.
+	 */
+	private function ruleId(DOMElement $rule, string $key): string {
+		$id     = trim($rule->getAttribute('id'));
+		$prefix = $key . '-rule-';
+		if ($key !== '' && str_starts_with($id, $prefix) === true && strlen($id) > strlen($prefix)) {
+			return substr($id, strlen($prefix));
+		}
+
+		return $id;
+	}//end ruleId()
+
+	/**
+	 * An input cell: `-` and empty are the empty test, a DMN list of values is the evaluator's set, anything else as written.
+	 *
+	 * DMN writes "one of these" as a comma-separated list (`"NL","BE"`); the
+	 * evaluator writes it `in ("NL", "BE")` and would read the DMN form as one
+	 * quoted value, silently matching nothing. A list whose members are not all
+	 * values (`< 2, > 5`) is an OR of tests the evaluator does not run: refused.
+	 *
+	 * @param string $text  The cell.
+	 * @param string $where The cell, for the refusal.
+	 *
+	 * @return string The unary test.
+	 */
+	private function inputEntry(string $text, string $where): string {
+		if ($text === '-') {
+			return '';
+		}
+
+		$members = $this->feel->splitTopLevel(text: $text);
+		if (count($members) < 2) {
+			return $text;
+		}
+
+		if ($this->feel->allValues(members: $members) === false) {
+			return $this->refuseTestList(text: $text, where: $where);
+		}
+
+		return 'in (' . implode(', ', $members) . ')';
+	}//end inputEntry()
+
+	/**
+	 * Refuse a list of tests the evaluator does not run, and keep the cell as written.
+	 *
+	 * @param string $text  The cell.
+	 * @param string $where The cell, for the refusal.
+	 *
+	 * @return string The cell as written.
+	 */
+	private function refuseTestList(string $text, string $where): string {
+		$this->report->refuse(
+			element: $where,
+			reason: sprintf('"%s" is a list of tests; the evaluator only reads a list whose members are all values.', $text)
+		);
+		return $text;
+	}//end refuseTestList()
+
+	/**
+	 * The evaluator type for a DMN typeRef; an unknown one is refused.
+	 *
+	 * @param string $typeRef The typeRef, empty for none.
+	 * @param string $where   The column, for the refusal.
+	 *
+	 * @return string The type.
+	 */
+	private function type(string $typeRef, string $where): string {
+		$typeRef = strtolower(trim($typeRef));
+		if ($typeRef === '') {
+			return 'string';
+		}
+
+		if (isset($this->types[$typeRef]) === false) {
+			$this->report->refuse(
+				element: $where . '@typeRef',
+				reason: sprintf('The type %s is not one the evaluator compares (%s).', $typeRef, implode(', ', array_keys($this->types)))
+			);
+			return 'string';
+		}
+
+		return $this->types[$typeRef];
+	}//end type()
+
+	/**
+	 * A FEEL literal as a value; anything that is not one is refused.
+	 *
+	 * @param string $text  The FEEL text.
+	 * @param string $where The cell, for the refusal.
+	 *
+	 * @return mixed The value.
+	 *
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+	 */
+	public function literal(string $text, string $where): mixed {
+		$value = $this->feel->parse(text: $text);
+		if ($value['ok'] === false) {
+			$this->report->refuse(
+				element: $where,
+				reason: sprintf('"%s" is FEEL the evaluator cannot run: an output must be a string, number, true, false or null.', $text)
+			);
+			return null;
+		}
+
+		return $value['value'];
+	}//end literal()
+
+	/**
+	 * A comma-separated list of FEEL literals, as `outputValues` holds it.
+	 *
+	 * @param string $text  The list.
+	 * @param string $where The element, for the refusal.
+	 *
+	 * @return array<int, mixed> The values.
+	 */
+	private function literalList(string $text, string $where): array {
+		preg_match_all('/\s*("(?:[^"\\\\]|\\\\.)*"|[^,]+)\s*(?:,|$)/', $text, $matches);
+
+		$values = [];
+		foreach ($matches[1] as $item) {
+			$values[] = $this->literal(text: trim($item), where: $where);
+		}
+
+		return $values;
+	}//end literalList()
+}//end class

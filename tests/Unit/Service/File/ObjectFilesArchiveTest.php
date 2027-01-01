@@ -18,15 +18,18 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Files\Service\File\BulkDownloadArchive;
 use OCA\OpenRegister\Files\Service\File\FileAuditHandler;
 use OCA\OpenRegister\Service\File\ObjectFilesArchive;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesArchiveInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\ObjectFilesArchiveInterface;
 use OCA\OpenRegister\Service\FileService;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\ObjectFilesArchive
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\ObjectFilesArchive::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\BulkDownloadArchive::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ObjectFilesArchiveTest extends TestCase {
 
 	public function testItIsTheCorePort(): void {
@@ -39,15 +42,37 @@ final class ObjectFilesArchiveTest extends TestCase {
 		$files = $this->createMock(FileService::class);
 		$files->expects($this->once())->method('createObjectFilesZip')->with($object, 'x')->willReturn($zip);
 
-		$this->assertSame($zip, (new ObjectFilesArchive($files))->createZip($object, 'x'));
+		$this->assertSame($zip, (new ObjectFilesArchive($files))->createPublishedFilesZip($object, 'x'));
+	}
+
+	public function testThePublishedZipHoldsPublishedFilesOnlyAndTheFullZipEveryFile(): void {
+		$object = new ObjectEntity();
+		$zip = ['path' => '/tmp/x.zip', 'filename' => 'x.zip', 'mimeType' => 'application/zip'];
+		$files = $this->createMock(FileService::class);
+		$flags = [];
+		$files->expects($this->once())->method('createObjectFilesZip')
+			->willReturnCallback(static function () use (&$flags, $zip): array {
+				$flags[] = true;
+				return $zip;
+			});
+		$files->expects($this->once())->method('createObjectAllFilesZip')
+			->willReturnCallback(static function () use (&$flags, $zip): array {
+				$flags[] = false;
+				return $zip;
+			});
+
+		(new ObjectFilesArchive($files))->createPublishedFilesZip($object, 'x');
+		(new ObjectFilesArchive($files))->createAllFilesZip($object, 'x');
+
+		$this->assertSame([true, false], $flags);
 	}
 
 	public function testAFailingZipReachesTheCaller(): void {
 		$files = $this->createMock(FileService::class);
-		$files->method('createObjectFilesZip')->willThrowException(new \Exception('Disk full'));
+		$files->method('createObjectAllFilesZip')->willThrowException(new \Exception('Disk full'));
 
 		$this->expectExceptionMessage('Disk full');
-		(new ObjectFilesArchive($files))->createZip(new ObjectEntity(), null);
+		(new ObjectFilesArchive($files))->createAllFilesZip(new ObjectEntity(), null);
 	}
 
 	public function testTheDownloadIsOneAuditEntryNamingEveryFile(): void {

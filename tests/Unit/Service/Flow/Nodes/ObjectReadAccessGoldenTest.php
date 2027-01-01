@@ -36,11 +36,13 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectNodeSources;
+use OCA\OpenRegister\Service\Flow\Nodes\ObjectReadOwner;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectReadNode;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Throwable;
@@ -116,9 +118,8 @@ final class ObjectReadAccessGoldenTest extends TestCase {
 	 * @param array<string, mixed> $expected  The recorded outcome.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider scenarios
 	 */
+	#[DataProvider('scenarios')]
 	public function testAccessOutcomeMatchesTheRecording(array $context, bool $readFails, array $expected): void {
 		$reads = [];
 		$node = $this->node(reads: $reads, readFails: $readFails);
@@ -235,7 +236,7 @@ final class ObjectReadAccessGoldenTest extends TestCase {
 
 		return new ObjectReadNode(
 			sources: new ObjectNodeSources(objects: $objects, registers: $registers, schemas: $schemas),
-			userManager: $users,
+			owner: new ObjectReadOwner(users: $users, presentation: new FlowNodePresentation(l10n: $l10n, urls: $this->createMock(IURLGenerator::class))),
 			presentation: new FlowNodePresentation(l10n: $l10n, urls: $this->createMock(IURLGenerator::class))
 		);
 	}//end node()

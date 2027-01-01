@@ -12,12 +12,12 @@
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://OpenRegister.app
  *
- * @spec openspec/changes/aggregation-dialect-repair/tasks.md
+ * @spec openspec/changes/archive/2026-11-30-aggregation-dialect-repair/tasks.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Calculation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Calculation;
 
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
 use OCA\OpenRegister\Service\Calculation\CalculationAnnotationValidator;
@@ -25,16 +25,21 @@ use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Calculation\EvaluationException;
 use OCA\OpenRegister\Service\Calculation\OperatorCatalogue;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * `add`, `sub`, `mul` and `div` are the same operators as `+`, `-`, `*` and `/`.
- *
- * @covers \OCA\OpenRegister\Service\Calculation\CalculationEvaluator
- * @covers \OCA\OpenRegister\Service\Calculation\CalculationAnnotationValidator
- * @uses   \OCA\OpenRegister\Service\Calculation\OperatorCatalogue
- * @uses   \OCA\OpenRegister\Search\Service\Search\PlaceholderResolver
  */
+#[CoversClass(\OCA\OpenRegister\Service\Calculation\CalculationEvaluator::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Calculation\CalculationAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\OperatorCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\PlaceholderResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\CalculationWalk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\DependencyCycleFinder::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ArithmeticAliasesTest extends TestCase {
 
 	/**
@@ -72,9 +77,8 @@ class ArithmeticAliasesTest extends TestCase {
 	 * @param array<int, mixed> $operands The operands.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider aliases
 	 */
+	#[DataProvider('aliases')]
 	public function testAWordEvaluatesAsItsSymbol(string $word, string $symbol, array $operands): void {
 		$object = ['price' => 10, 'quantity' => 3];
 		$evaluator = $this->evaluator();
@@ -99,6 +103,24 @@ class ArithmeticAliasesTest extends TestCase {
 		$this->assertSame(30, $evaluator->evaluate($object, ['mul' => [['prop' => 'price'], ['prop' => 'quantity']]]));
 		$this->assertEquals(2.5, $evaluator->evaluate($object, ['div' => [['prop' => 'price'], 4]]));
 	}//end testTheWordsComputeTheExpectedValues()
+
+	/**
+	 * The spec's own literals: add [2, 3], sub [5, 2] and div [10, 2] give 5, 3 and 5, as + - / do.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-add-sub-div-aliases-dispatch-identically-to-their-symbol-forms
+	 * @e2e computed-fields::add-sub-div-aliases-dispatch-identically-to-their-symbol-forms
+	 *
+	 * @return void
+	 */
+	public function testAddSubAndDivGiveFiveThreeAndFiveLikeTheirSymbols(): void {
+		$evaluator = $this->evaluator();
+		$cases     = [['add', '+', [2, 3], 5], ['sub', '-', [5, 2], 3], ['div', '/', [10, 2], 5]];
+		foreach ($cases as [$word, $symbol, $operands, $expected]) {
+			$value = $evaluator->evaluate([], [$word => $operands]);
+			$this->assertEquals($expected, $value, $word);
+			$this->assertSame($evaluator->evaluate([], [$symbol => $operands]), $value, $word . ' equals ' . $symbol);
+		}
+	}//end testAddSubAndDivGiveFiveThreeAndFiveLikeTheirSymbols()
 
 	/**
 	 * `div` refuses a zero divisor as `/` does.
@@ -152,11 +174,11 @@ class ArithmeticAliasesTest extends TestCase {
 		foreach (CalculationEvaluator::ARITHMETIC_ALIASES as $word => $symbol) {
 			$this->assertTrue($catalogue->has($word), $word);
 			$this->assertSame(
-				CalculationEvaluator::OPERATORS[$symbol]['arity'],
-				CalculationEvaluator::OPERATORS[$word]['arity'],
+				CalculationEvaluator::operators()[$symbol]['arity'],
+				CalculationEvaluator::operators()[$word]['arity'],
 				$word
 			);
-			$this->assertSame('arithmetic', CalculationEvaluator::OPERATORS[$word]['category']);
+			$this->assertSame('arithmetic', CalculationEvaluator::operators()[$word]['category']);
 		}
 	}//end testTheCatalogueListsTheWords()
 }//end class

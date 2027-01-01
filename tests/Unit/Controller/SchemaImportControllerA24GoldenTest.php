@@ -113,7 +113,7 @@ class SchemaImportControllerA24GoldenTest extends TestCase {
 				importService: $this->service,
 				schemaMapper: $this->schemas,
 				registerMapper: $this->registers,
-				schemaVersioning: $this->versioning
+				updates: new \OCA\OpenRegister\Controller\Support\SchemaImportUpdateServices(versioning: $this->versioning)
 			),
 			$this->logger
 		);
@@ -124,7 +124,7 @@ class SchemaImportControllerA24GoldenTest extends TestCase {
 	}
 
 	private function imported(): ImportedSchema {
-		return new ImportedSchema(new ImportedSchemaHeading('Persoon', 'd'), new ImportedSchemaDefinition(['naam' => []], []), ['dialect' => 'ggm'], ['x']);
+		return new ImportedSchema(['heading' => new ImportedSchemaHeading('Persoon', 'd'), 'definition' => new ImportedSchemaDefinition(['naam' => []], []), 'importSource' => ['dialect' => 'ggm'], 'unknownRequested' => ['x']]);
 	}
 
 	private function persisted(int $id): Schema {
@@ -166,7 +166,7 @@ class SchemaImportControllerA24GoldenTest extends TestCase {
 			->with('[SchemaImportController] Failed to persist imported schema', ['error' => 'db']);
 
 		$this->assertSame([422, ['error' => 'no such type']], $this->pair($this->controller->import('ggm')));
-		$this->assertSame([500, ['error' => 'Failed to persist the imported schema: db']], $this->pair($this->controller->import('ggm')));
+		$this->assertSame([500, ['error' => 'Failed to persist the imported schema']], $this->pair($this->controller->import('ggm')));
 	}
 
 	public function testImportPersistsAndAssociatesWithTheTargetRegister(): void {
@@ -302,6 +302,6 @@ class SchemaImportControllerA24GoldenTest extends TestCase {
 
 		$this->assertSame('1.0.0', $schema->getVersion());
 		$this->assertSame(['importSource' => ['dialect' => 'ggm']], $schema->getConfiguration());
-		$this->assertSame([500, ['error' => 'Failed to persist the imported schema: locked']], $this->pair($response));
+		$this->assertSame([500, ['error' => 'Failed to persist the imported schema']], $this->pair($response));
 	}
 }

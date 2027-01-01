@@ -9,12 +9,12 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/adopt-connection-registry/specs/app-connections/spec.md
+ * @spec openspec/specs/app-connections/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Anonymisation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Anonymisation;
 
 use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendCollaborators;
 use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendPlatform;
@@ -33,11 +33,19 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(AnonymisationBackendService::class)]
 #[UsesClass(AnonymisationBackendPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\OpenAnonymiserConnectionReport::class)]
 #[UsesClass(AnonymisationBackendCollaborators::class)]
 #[UsesClass(AnonymiserCall::class)]
 #[UsesClass(ProbeResultCache::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\OpenAnonymiserExApp::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\BackendMethodRule::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\PresidioHealthProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\DetectorVersionHistory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\DetectorVersionReader::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion::class)]
 final class AnonymisationExAppResolutionTest extends TestCase {
 
 	/**

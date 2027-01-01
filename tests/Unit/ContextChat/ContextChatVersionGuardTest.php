@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\ContextChat;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -68,9 +70,8 @@ use ReflectionClass;
  * Lazy use inside a method body is fine and is the fix: both classes now
  * resolve through the container at call time, behind an `interface_exists()`
  * guard.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ContextChatVersionGuardTest extends TestCase {
 	/**
 	 * Classes the container resolves that sit near the Context Chat feature.
@@ -100,12 +101,11 @@ class ContextChatVersionGuardTest extends TestCase {
 	 * @param string $className Fully-qualified class name.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider containerResolvedClassProvider
 	 */
+	#[DataProvider('containerResolvedClassProvider')]
 	public function testNoConstructorNamesAContextChatType(string $className): void {
 		$constructor = (new ReflectionClass($className))->getConstructor();
-		self::assertNotNull(actual: $constructor, message: $className . ' has no constructor');
+		self::assertNotNull($constructor, $className . ' has no constructor');
 
 		foreach ($constructor->getParameters() as $parameter) {
 			$type = $parameter->getType();
@@ -150,9 +150,9 @@ class ContextChatVersionGuardTest extends TestCase {
 			}
 
 			self::assertSame(
-				expected: [],
-				actual: $offenders,
-				message: sprintf(
+				[],
+				$offenders,
+				sprintf(
 					'%s::__construct($%s) is typed to %s, which requires OCP\\ContextChat to '
 					. 'load. That namespace is not guaranteed to be resolvable on a supported '
 					. 'server — it is absent unless the ContextChat feature is installed — so '
@@ -183,35 +183,36 @@ class ContextChatVersionGuardTest extends TestCase {
 		);
 
 		self::assertStringContainsString(
-			needle: "interface_exists('OCP\\\\ContextChat\\\\IContentProvider')",
-			haystack: $source,
-			message: 'execute() must check for the interface before resolving ContentProvider'
+			"interface_exists('OCP\\\\ContextChat\\\\IContentProvider')",
+			$source,
+			'execute() must check for the interface before resolving ContentProvider'
 		);
 	}//end testTheReindexCommandGuardsItsExecutePath()
 
 	/**
-	 * The submission listener guards both of its content-manager call paths.
+	 * The submission listener's content writer guards both of its content-manager call paths.
 	 *
-	 * Both submitContentItem() and removeContentItem() touch
-	 * `ContentProvider::` constants, and loading that class is fatal below
-	 * NC 32 — so each needs its own guard, not just the shared resolver.
+	 * Both submit() and remove() on ContextChatContentWriter, which the
+	 * listener delegates to, touch `ContentProvider::` constants, and loading
+	 * that class is fatal below NC 32 — so each needs its own guard, not just
+	 * the shared resolver.
 	 *
 	 * @return void
 	 */
 	public function testTheSubmissionListenerGuardsBothCallPaths(): void {
 		$source = (string)file_get_contents(
-			__DIR__ . '/../../../lib/Mcp/Listener/ContextChatSubmissionListener.php'
+			__DIR__ . '/../../../lib/Mcp/Listener/ContextChatContentWriter.php'
 		);
 
 		self::assertSame(
-			expected: 2,
-			actual: substr_count($source, '$contentManager = $this->contentManager();'),
-			message: 'both submitContentItem() and removeContentItem() must resolve behind the guard'
+			2,
+			substr_count($source, '$contentManager = $this->contentManager();'),
+			'both submit() and remove() must resolve behind the guard'
 		);
 		self::assertStringContainsString(
-			needle: "interface_exists('OCP\\\\ContextChat\\\\IContentManager')",
-			haystack: $source,
-			message: 'the lazy resolver must check the interface rather than assume it'
+			"interface_exists('OCP\\\\ContextChat\\\\IContentManager')",
+			$source,
+			'the lazy resolver must check the interface rather than assume it'
 		);
 	}//end testTheSubmissionListenerGuardsBothCallPaths()
 }//end class

@@ -21,14 +21,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\FlowExpression;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowExpression
- * @uses \OCA\OpenRegister\Service\Flow\FlowExpressionOperators
- * @uses \OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowExpression::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpressionOperators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class FlowExpressionOperatorsGoldenTest extends TestCase {
 
 	/**
@@ -74,7 +75,7 @@ final class FlowExpressionOperatorsGoldenTest extends TestCase {
 	 */
 	#[DataProvider('operators')]
 	public function testTheOperator(mixed $logic, mixed $expected): void {
-		$this->assertSame($expected, FlowExpression::evaluate(logic: $logic, data: []));
+		$this->assertSame($expected, (new FlowExpression())->evaluate(logic: $logic, data: []));
 	}//end testTheOperator()
 
 	/**
@@ -83,7 +84,7 @@ final class FlowExpressionOperatorsGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testNowIsRegistered(): void {
-		$this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}T/', (string)FlowExpression::evaluate(logic: ['now' => []], data: []));
-		$this->assertTrue(FlowExpression::isValid(logic: ['upper' => ['a']]));
+		$this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}T/', (string)(new FlowExpression())->evaluate(logic: ['now' => []], data: []));
+		$this->assertTrue((new FlowExpression())->isValid(logic: ['upper' => ['a']]));
 	}//end testNowIsRegistered()
 }//end class

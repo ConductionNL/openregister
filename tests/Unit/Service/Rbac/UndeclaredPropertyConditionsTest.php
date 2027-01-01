@@ -24,19 +24,20 @@ use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\ConditionUserResolvers;
 use OCA\OpenRegister\Service\OperatorEvaluator;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions
- * @covers \OCA\OpenRegister\Service\ConditionMatcher
- * @uses   \OCA\OpenRegister\Service\OperatorEvaluator
- * @uses   \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\ConditionUserResolvers
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ConditionMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\NestedMatchPath::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OperatorEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RecordMetadataConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConditionUserResolvers::class)]
 class UndeclaredPropertyConditionsTest extends TestCase {
 
 	/**
@@ -105,5 +106,35 @@ class UndeclaredPropertyConditionsTest extends TestCase {
 
 	public function testTheListPathIsUnchanged(): void {
 		$this->assertFalse($this->matcher()->namesUnknownMetadata(match: ['bogus' => 'x']));
+	}
+
+	/**
+	 * On find a dotted key reads inside an object property, with the list query's limits (openregister#1472).
+	 *
+	 * @return void
+	 */
+	public function testANestedKeyReadsInsideAnObjectProperty(): void {
+		$record = ['owner' => ['viewers' => ['g1', 'g2'], 'name' => 'alice', 'gone' => null], 'status' => 'open', '@self' => ['schema' => '7']];
+		$matcher = $this->matcher();
+
+		$this->assertTrue($matcher->objectMatchesConditions(object: $record, match: ['owner.viewers' => ['$contains' => 'g2']]));
+		$this->assertFalse($matcher->objectMatchesConditions(object: $record, match: ['owner.viewers' => ['$contains' => 'g3']]));
+		$this->assertTrue($matcher->objectMatchesConditions(object: $record, match: ['owner.name' => 'alice']));
+		$this->assertTrue($matcher->objectMatchesConditions(object: $record, match: ['owner.name' => ['$in' => ['bob', 'alice']]]));
+		$this->assertFalse($matcher->objectMatchesConditions(object: $record, match: ['owner.name' => ['$ne' => 'alice']]));
+		$this->assertTrue($matcher->objectMatchesConditions(object: $record, match: ['owner.gone' => null, 'owner.none' => ['$exists' => false]]));
+		$this->assertFalse($matcher->objectMatchesConditions(object: $record, match: ['owner.none' => ['$ne' => 'x']]));
+
+		// A nested value is the stored JSON, not an unwrapped relation, as on the list.
+		$related = ['owner' => ['manager' => ['id' => 'alice']], '@self' => ['schema' => '7']];
+		$this->assertFalse($matcher->objectMatchesConditions(object: $related, match: ['owner.manager' => 'alice']));
+		$this->assertTrue($matcher->objectMatchesConditions(object: $related, match: ['owner.manager.id' => 'alice']));
+
+		// What the list query cannot compile denies on find too.
+		$this->assertFalse($matcher->objectMatchesConditions(object: $record, match: ['owner.name' => ['$gte' => 'a']]));
+		$this->assertFalse($matcher->objectMatchesConditions(object: $record, match: ['status.x' => null]));
+		$this->assertFalse($matcher->objectMatchesConditions(object: $record, match: ['owner..name' => 'alice']));
+		$this->assertTrue($matcher->namesUnknownMetadata(match: ['owner.name' => ['$gte' => 'a']]));
+		$this->assertFalse($matcher->namesUnknownMetadata(match: ['owner.name' => 'alice']));
 	}
 }

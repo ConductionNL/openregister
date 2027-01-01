@@ -146,4 +146,28 @@ class DecisionTableNodeRefusalsGoldenTest extends TestCase {
 		$this->assertNull($this->refusal(['table' => self::table(), 'defaultOutputs' => ['term' => '', 'intervention' => 'none']]));
 
 	}//end testDefaultRows()
+
+	/**
+	 * Mapping refusals: entries are checked in order, name before path, and an absent mapping is accepted.
+	 *
+	 * @return void
+	 */
+	public function testMappingEntriesInOrder(): void {
+		$this->assertNull($this->refusal(['table' => self::table()]));
+		$this->assertSame('The inputMapping must be an object of name to field path.', $this->refusal(['table' => self::table(), 'inputMapping' => null]));
+		$this->assertNull($this->refusal(['table' => self::table(), 'outputMapping' => ['term' => 'case.term']]));
+		$this->assertSame(
+			'The inputMapping names "weight", which the table does not declare. The step would silently ignore it.',
+			$this->refusal(['table' => self::table(), 'inputMapping' => ['weight' => 'w', 'severity' => '']])
+		);
+		$this->assertSame(
+			'The field path for inputMapping "severity" is empty. A position is never empty.',
+			$this->refusal(['table' => self::table(), 'inputMapping' => ['severity' => '', 'weight' => 'w']])
+		);
+		$this->assertSame(
+			'The outputMapping names "severity", which the table does not declare. The step would silently ignore it.',
+			$this->refusal(['table' => self::table(), 'outputMapping' => ['severity' => 'x']])
+		);
+
+	}//end testMappingEntriesInOrder()
 }//end class

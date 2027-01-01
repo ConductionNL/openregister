@@ -27,6 +27,7 @@ materialised calculations.
 - **WHEN** an open DSAR case's `dueAt` moves inside the active policy pack's reminder window while nobody edits the case
 - **THEN** the next sweep run re-materialises `escalationTier` to `reminder` through the write path
 - **AND** the declared `deadlineAdvanceReminder` notification is dispatched to the case handler
+- @e2e exclude {a background sweep with no screen of its own; asserted by phpunit:Service\Calculation\TemporalCalculationSweepServiceTest::testSweepRewritesOnlyChangedNonTerminalObjects (an untouched case 5 days from its deadline is rewritten to reminder through saveObject) and phpunit:Service\Gdpr\DeadlineRulesDeclarationTest::testCrossingIntoReminderNotifiesTheHandlerOnce (that write fires deadlineAdvanceReminder to the handler, once)}
 
 #### Scenario: Tier crossing notifies exactly once
 
@@ -36,8 +37,8 @@ materialised calculations.
 - **THEN** no write occurs for the unchanged value and no duplicate reminder is dispatched (the `calculatedChange` previously/eq boundary guard fires only on the crossing)
 
 #### Scenario: Terminal cases are left alone
+- @e2e exclude covered by tests/Unit/Service/Calculation/TemporalCalculationSweepServiceTest.php::testSweepRewritesOnlyChangedNonTerminalObjects (phpunit)
 
-@e2e exclude sweep terminal-state skip — covered by PHPUnit TemporalCalculationSweepServiceTest::testSweepRewritesOnlyChangedNonTerminalObjects
 
 - **WHEN** a case is in a terminal lifecycle state (fulfilled, refused, closed)
 - **THEN** the sweep does not recompute or rewrite it
@@ -60,12 +61,39 @@ declared on the register (ADR-031), not hard-coded in the job.
 - **WHEN** an open case passes its (possibly extended) deadline and the sweep re-materialises its tier to `breached`
 - **THEN** the `deadlineBreach` notification is dispatched to the case handler AND to the policy pack's privacy-officer recipient
 - **AND** `breachedAt` is set on the case through the same audited write
+- @e2e exclude {a background sweep with no screen of its own; asserted by phpunit:Service\Calculation\TemporalCalculationSweepServiceTest::testRecomputeMatrixIncludingBreachStamp (past the deadline the tier is breached and breachedAt is stamped in the same recompute) and phpunit:Service\Gdpr\DeadlineRulesDeclarationTest::testCrossingIntoBreachNotifiesHandlerAndPrivacyOfficerOnce (that write fires deadlineBreach to the handler and the pack's privacy officer, once)}
 
 #### Scenario: Breach stamp is written once
+- @e2e exclude covered by tests/Unit/Service/Calculation/TemporalCalculationSweepServiceTest.php::testRecomputeMatrixIncludingBreachStamp (the original stamp is kept) and ::testSweepRewritesOnlyChangedNonTerminalObjects (an unchanged recompute writes nothing, so no second breach notification) (phpunit)
 
-@e2e exclude write-once stamp semantics — covered by PHPUnit TemporalCalculationSweepServiceTest::testRecomputeMatrixIncludingBreachStamp (already-breached case keeps its original stamp)
 
 - **WHEN** later sweeps recompute an already-breached case
 - **THEN** `breachedAt` keeps its original value and no further breach notification is dispatched
 
 @e2e A privacy officer seeds an open DSAR case whose deadline lies inside the reminder window, triggers the temporal sweep, and sees the reminder notification arrive for the handler; moving the clock past the deadline and re-running the sweep shows the breach notification for both handler and privacy officer and the case's breached timestamp in its detail view.
+
+### Requirement: The temporal sweep reads in pages within a page budget and resumes
+The temporal re-evaluation sweep SHALL read each schema table in pages of a fixed size, in
+primary-key order, so its memory does not grow with the size of the table. One run SHALL read at
+most a fixed number of pages over all tables. When a run spends its page budget before the end of
+a table, it MUST store the schema and the offset of the first unread row, and the next run MUST
+continue from there. A run that reaches the end of the last table MUST clear the stored position.
+A stored position that names a schema no longer swept MUST be ignored, and the sweep starts from
+the beginning.
+
+#### Scenario: A large register sweeps within the limit
+
+@e2e exclude memory use of a background job is not UI-observable; covered by PHPUnit TemporalSweepPagingTest (ten thousand rows sweep with flat peak memory)
+
+- **GIVEN** a register with 10,000 objects that have temporal calculations
+- **WHEN** the sweep runs at 512 MB
+- **THEN** it completes, reading in pages, with flat peak memory
+
+#### Scenario: A sweep resumes where it stopped
+
+@e2e exclude the resume position of a background job is not UI-observable; covered by PHPUnit TemporalCalculationSweepServiceTest and TemporalSweepPagingTest
+
+- **GIVEN** a sweep that spent its page budget in the middle of a table
+- **WHEN** the next run starts
+- **THEN** it continues from the stored schema and row offset
+- **AND** it clears the stored position once it has read the last table to its end

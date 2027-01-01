@@ -25,18 +25,20 @@ use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Exception\TaskAccessDeniedException;
 use OCA\OpenRegister\Service\Task\TaskAuthorizationService;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the external branch of {@see TaskAuthorizationService}.
- *
- * @covers \OCA\OpenRegister\Service\Task\TaskAuthorizationService
- * @covers \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Service\Task\Authorization\FailClosedGroups
- * @uses \OCA\OpenRegister\Service\Task\Authorization\TaskVerbAttempt
- * @uses \OCA\OpenRegister\Service\Task\TaskAct
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskAuthorizationService::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\Authorization\FailClosedGroups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\Authorization\TaskVerbAttempt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskAct::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\Authorization\TaskAssigneeMatch::class)]
 class TaskAuthorizationExternalTest extends TestCase {
 
 	/**
@@ -93,6 +95,7 @@ class TaskAuthorizationExternalTest extends TestCase {
 	 * @param string $uid The caller.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-claim-and-delegate-are-refused-on-an-external-task
 	 */
 	#[DataProvider('refusedVerbsAndCallers')]
 	public function testPoolingAndMandateVerbsAreRefusedForEveryoneNamingTheType(string $verb, string $uid): void {
@@ -152,6 +155,25 @@ class TaskAuthorizationExternalTest extends TestCase {
 			}
 		}
 	}//end testAnUndeterminableComparisonDenies()
+
+	/**
+	 * A completion whose acting subject cannot be resolved to a party is denied, and the denial carries a reason.
+	 *
+	 * @return void
+	 * @spec openspec/specs/flow-portal-task/spec.md#scenario-an-unresolvable-subject-is-denied
+	 */
+	public function testAnUnresolvableSubjectIsDeniedWithAReason(): void {
+		$task = $this->externalTask();
+		$task->setAssignee('party:bsn-1');
+
+		try {
+			(new TaskAuthorizationService())->assertMay(act: new TaskAct(verb: 'complete', actor: 'party:'), task: $task);
+			$this->fail('An unresolvable subject was admitted.');
+		} catch (TaskAccessDeniedException $denied) {
+			$this->assertNotSame('', trim($denied->getMessage()));
+			$this->assertStringContainsString('complete', $denied->getMessage());
+		}
+	}//end testAnUnresolvableSubjectIsDeniedWithAReason()
 
 	/**
 	 * Cancel stays the requester's (and the administrator's); the party and a

@@ -75,7 +75,7 @@ class ReferentialIntegrityRewriteGoldenTest extends TestCase {
 		}
 
 		$expected = json_decode((string) file_get_contents(self::FIXTURE), true);
-		$this->assertSame(expected: $expected, actual: json_decode((string) json_encode($actual), true));
+		$this->assertSame($expected, json_decode((string) json_encode($actual), true));
 	}//end testScenariosMatchTheGolden()
 
 	/**
@@ -116,7 +116,7 @@ class ReferentialIntegrityRewriteGoldenTest extends TestCase {
 	 */
 	private function service(array $data, ?string $failure): ReferentialIntegrityService {
 		$objectMapper = $this->createMock(MagicMapper::class);
-		$objectMapper->method('findAcrossAllSources')->willReturnCallback(
+		$objectMapper->method('findAcross')->willReturnCallback(
 			function (...$args) use ($data, $failure): array {
 				if ($failure === 'find' && ($args['includeDeleted'] ?? false) === false) {
 					throw new Exception('not found');

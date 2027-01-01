@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller\Settings;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ChatProbe;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\LlmSettingsControllerFactory;
 use OCA\OpenRegister\Controller\Settings\LlmSettingsController;
 use OCA\OpenRegister\Service\SettingsService;
-use OCA\OpenRegister\Search\Service\VectorizationService;
+use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingAdministrationInterface;
 use OCP\IDBConnection;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -21,7 +22,7 @@ class LlmSettingsControllerTest extends TestCase {
 	private IDBConnection&MockObject $db;
 	private ContainerInterface&MockObject $container;
 	private SettingsService&MockObject $settingsService;
-	private VectorizationService&MockObject $vectorizationService;
+	private EmbeddingAdministrationInterface&MockObject $vectorizationService;
 	private LoggerInterface&MockObject $logger;
 
 	protected function setUp(): void {
@@ -31,7 +32,7 @@ class LlmSettingsControllerTest extends TestCase {
 		$this->db = $this->createMock(IDBConnection::class);
 		$this->container = $this->createMock(ContainerInterface::class);
 		$this->settingsService = $this->createMock(SettingsService::class);
-		$this->vectorizationService = $this->createMock(VectorizationService::class);
+		$this->vectorizationService = $this->createMock(EmbeddingAdministrationInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->controller = LlmSettingsControllerFactory::create(
@@ -42,7 +43,7 @@ class LlmSettingsControllerTest extends TestCase {
 			$this->settingsService,
 			$this->vectorizationService,
 			$this->logger,
-			$this->createMock(originalClassName: \OCA\OpenRegister\Service\Connection\ConnectionReporter::class)
+			$this->createMock(\OCA\OpenRegister\Service\Connection\ConnectionReporter::class)
 		);
 	}
 
@@ -230,14 +231,14 @@ class LlmSettingsControllerTest extends TestCase {
 	}
 
 	/**
-	 * The controller passes the request values to ChatService::testChat() by
-	 * the service's own parameter names, so the call reaches the service.
+	 * The controller passes the request values to ChatService::testChat() as
+	 * one ChatProbe, so the call reaches the service.
 	 */
 	public function testTestChatPassesTheRequestToChatService(): void {
 		$chatServiceMock = $this->createMock(\OCA\OpenRegister\Mcp\Service\ChatService::class);
 		$chatServiceMock->expects($this->once())
 			->method('testChat')
-			->with('openai', ['apiKey' => 'key'], 'Hi')
+			->with(new ChatProbe(provider: 'openai', config: ['apiKey' => 'key'], testMessage: 'Hi'))
 			->willReturn(['success' => true, 'message' => 'ok']);
 
 		$this->request->method('getParam')
@@ -273,8 +274,8 @@ class LlmSettingsControllerTest extends TestCase {
 			/** @var list<bool> */
 			public array $answers = [true, false];
 
-			public function testChat(string $provider, array $config, string $_testMessage): array {
-				return ['success' => array_shift($this->answers), 'provider' => $provider, 'message' => $_testMessage];
+			public function testChat(ChatProbe $probe): array {
+				return ['success' => array_shift($this->answers), 'provider' => $probe->provider, 'message' => $probe->testMessage];
 			}
 		};
 		$this->container->method('get')->willReturn($chat);
@@ -540,7 +541,7 @@ class LlmSettingsControllerTest extends TestCase {
 	}
 
 	public function testGetVectorStatsRouteIsRegistered(): void {
-		$routes = require __DIR__ . '/../../../../appinfo/routes.php';
+		$routes = \OCA\OpenRegister\Tests\Unit\Support\DeclaredRoutes::expanded();
 		$matches = array_filter(
 			$routes['routes'],
 			static fn (array $route): bool => $route['url'] === '/api/vectors/stats'

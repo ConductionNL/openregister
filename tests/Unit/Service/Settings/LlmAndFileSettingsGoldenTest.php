@@ -21,19 +21,34 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
 use OCA\OpenRegister\Service\Settings\LlmSettingsHandler;
 use OCA\OpenRegister\Service\Settings\OwnSettingsChangeRecorder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 
-/**
- * @covers \OCA\OpenRegister\Service\Settings\LlmSettingsHandler
- * @covers \OCA\OpenRegister\Service\Settings\FileSettingsHandler
- * @uses   \OCA\OpenRegister\Service\Decision\ReviewPolicy
- * @uses   \OCA\OpenRegister\Service\Decision\ReviewAnnotationValidator
- */
+#[CoversClass(\OCA\OpenRegister\Service\Settings\LlmSettingsHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Settings\FileSettingsHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\ReviewDefaultSetting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\ReviewPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\ReviewAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\OfficialsSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ArchiveBounds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\EntityPatternSetSetting::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CapacityPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileSettingRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Settings\UploadSettingsValues::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class LlmAndFileSettingsGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/llm-and-file-settings-golden.json';
@@ -110,9 +125,7 @@ class LlmAndFileSettingsGoldenTest extends TestCase {
 		return $out;
 	}
 
-	/**
-	 * @dataProvider scenarios
-	 */
+	#[DataProvider('scenarios')]
 	public function testSettingsGolden(string $store, string $kind, string $call, ?array $argument): void {
 		$log = [];
 		$values = self::stores()[$store];
@@ -153,7 +166,7 @@ class LlmAndFileSettingsGoldenTest extends TestCase {
 		if ($kind === 'llm') {
 			$handler = new LlmSettingsHandler($appConfig, $recorder);
 		} else {
-			$handler = new FileSettingsHandler($appConfig, $recorder);
+			$handler = new FileSettingsHandler($appConfig, $recorder, rules: new FileSettingRules());
 		}
 
 		try {

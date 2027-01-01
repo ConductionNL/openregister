@@ -16,17 +16,19 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/files-create-from-url/specs
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\File;
 
+use RuntimeException;
+
 /**
  * Fetched bytes and their provenance: the URL, the moment and the SHA-256.
  *
- * @spec openspec/changes/files-create-from-url/specs
+ * @spec openspec/specs/file-actions/spec.md
  */
 final class FetchedFile {
 
@@ -51,7 +53,7 @@ final class FetchedFile {
 	 *
 	 * @return array{sourceUrl: string, fetchedAt: string, sha256: string}
 	 *
-	 * @spec openspec/changes/files-create-from-url/specs
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function metadata(): array {
 		return [
@@ -67,10 +69,14 @@ final class FetchedFile {
 	 *
 	 * @return resource The stream, rewound.
 	 *
-	 * @spec openspec/changes/files-create-from-url/specs
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function stream() {
 		$stream = fopen('php://temp', 'r+b');
+		if ($stream === false) {
+			throw new RuntimeException('Could not open a temporary stream.');
+		}
+
 		fwrite($stream, $this->bytes);
 		rewind($stream);
 

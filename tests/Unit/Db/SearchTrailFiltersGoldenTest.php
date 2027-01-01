@@ -27,17 +27,24 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\SearchTrail;
 use OCA\OpenRegister\Db\SearchTrailCriteria;
+use OCA\OpenRegister\Db\SearchTrail\SearchTrailFiller;
 use OCA\OpenRegister\Db\SearchTrailMapper;
 use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
 
-/**
- * @coversNothing
- */
+#[CoversClass(\OCA\OpenRegister\Db\SearchTrailMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SearchTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SearchTrailCriteria::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SearchTrail\SearchTrailFilterRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SearchTrail\SearchTrailStatistics::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SearchTrail\SearchTrailFiller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AuditSessionDigest::class)]
 final class SearchTrailFiltersGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -115,7 +122,7 @@ final class SearchTrailFiltersGoldenTest extends TestCase {
 	}//end testOutcomesMatchGolden()
 
 	/**
-	 * The fields extractSearchParameters() records for one query.
+	 * The fields SearchTrailFiller records for one query.
 	 *
 	 * @param array<string, mixed> $query The query.
 	 *
@@ -123,9 +130,10 @@ final class SearchTrailFiltersGoldenTest extends TestCase {
 	 */
 	private function extracted(array $query): array {
 		$trail = new SearchTrail();
-		$method = new ReflectionMethod(SearchTrailMapper::class, 'extractSearchParameters');
+		$filler = new SearchTrailFiller($this->createMock(IRequest::class), $this->createMock(IUserSession::class), new \OCA\OpenRegister\Service\AuditSessionDigest($this->createMock(\OCP\IConfig::class)));
+		$method = new ReflectionMethod(SearchTrailFiller::class, 'searchParameters');
 		try {
-			$method->invoke($this->mapper(), $trail, $query);
+			$method->invoke($filler, $trail, $query);
 		} catch (\Throwable $e) {
 			return ['thrown' => get_class($e)];
 		}

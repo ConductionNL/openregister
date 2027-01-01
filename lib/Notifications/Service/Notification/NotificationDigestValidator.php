@@ -34,44 +34,15 @@ use DateTimeZone;
 final class NotificationDigestValidator {
 
 	/**
-	 * Every diagnostic this class reports: fault => [error code, sprintf format].
-	 */
-	private const FAULTS = [
-		'digest-malformed'              => ['notification-digest-malformed', 'Notification "%s" `digest` must be an object.'],
-		'digest-and-coalesce'           => [
-			'notification-digest-and-coalesce-mutually-exclusive',
-			'Notification "%s" declares both a rolling `coalesce` window and a fixed-time '
-			.'`digest` schedule; a rule may declare at most one batching mechanism.',
-		],
-		'digest-bad-schedule'           => [
-			'notification-digest-bad-schedule',
-			'Notification "%s" `digest.schedule` must be "daily" or "weekly".',
-		],
-		'digest-bad-time'               => ['notification-digest-bad-time', 'Notification "%s" `digest.at` must be an "HH:MM" time string.'],
-		'digest-bad-timezone'           => [
-			'notification-digest-bad-timezone',
-			'Notification "%s" `digest.timezone` must be a valid IANA timezone name.',
-		],
-		'digest-weekday-not-allowed'    => [
-			'notification-digest-weekday-not-allowed',
-			'Notification "%s" `digest.weekday` is only allowed when `schedule` is "weekly".',
-		],
-		'digest-weekly-missing-weekday' => [
-			'notification-digest-weekly-missing-weekday',
-			'Notification "%s" `digest.weekday` (0-6) is required when `schedule` is "weekly".',
-		],
-	];
-
-	/**
 	 * One error as the annotation reports it.
 	 *
-	 * @param string $fault A key of self::FAULTS.
+	 * @param string $fault A key of the `digest` table in notification-faults.json.
 	 * @param string $name  The rule key the format interpolates.
 	 *
 	 * @return array{code: string, message: string}
 	 */
 	private function fault(string $fault, string $name): array {
-		[$code, $format] = self::FAULTS[$fault];
+		[$code, $format] = NotificationFaults::describe(table: 'digest', fault: $fault);
 
 		return ['code' => $code, 'message' => sprintf($format, $name)];
 	}//end fault()
@@ -136,7 +107,7 @@ final class NotificationDigestValidator {
 	 * @return bool
 	 */
 	private function isDigestTime(mixed $time): bool {
-		return is_string($time) === true && preg_match('/^([01]\d|2[0-3]):([0-5]\d)$/', $time) === 1;
+		return is_string($time) === true && preg_match('/^([01]\d|2[0-3]):([0-5]\d)$/D', $time) === 1;
 	}//end isDigestTime()
 
 	/**

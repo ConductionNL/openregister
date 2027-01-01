@@ -24,7 +24,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 
 declare(strict_types=1);
@@ -185,7 +185,7 @@ class ConfigurationDraftSet extends Entity implements JsonSerializable {
 	 *
 	 * @return boolean True while the set is open.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function isEditable(): bool {
 		return $this->state === self::STATE_OPEN;
@@ -197,7 +197,7 @@ class ConfigurationDraftSet extends Entity implements JsonSerializable {
 	 *
 	 * @return boolean True once an approver is recorded.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function isApproved(): bool {
 		return ($this->state === self::STATE_APPROVED && $this->approvedBy !== null);

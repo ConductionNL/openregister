@@ -25,15 +25,18 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Capability;
 
 use OCA\OpenRegister\Service\Capability\ToolReachResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Capability\ToolReachResolver
- */
+#[CoversClass(\OCA\OpenRegister\Service\Capability\ToolReachResolver::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ToolReachResolverTest extends TestCase {
 
 	/**
 	 * A declared, valid reach wins over any inference.
+	 *
+	 * @spec openspec/specs/agent-capability-reach/spec.md#scenario-a-destructive-tool-confined-to-the-agents-own-memory-is-classified-as-low-reach
 	 */
 	public function testADeclaredReachWins(): void {
 		// The id would infer `instance`; the declaration must beat it.
@@ -46,6 +49,9 @@ class ToolReachResolverTest extends TestCase {
 
 	/**
 	 * A derived read verb infers `user` — no effect, no disclosure.
+	 *
+	 * @spec openspec/specs/agent-capability-reach/spec.md#scenario-reading-data-belonging-to-other-users-is-not-by-itself-instance-reach
+	 * @spec openspec/specs/agent-capability-reach/spec.md#scenario-a-derived-tools-verb-infers-its-reach-when-none-is-declared
 	 */
 	public function testADerivedReadVerbInfersUser(): void {
 		$this->assertSame(ToolReachResolver::REACH_USER, ToolReachResolver::resolve('openregister.zaak.search'));
@@ -55,6 +61,8 @@ class ToolReachResolverTest extends TestCase {
 
 	/**
 	 * A derived write verb infers `instance` — other users can see the result.
+	 *
+	 * @spec openspec/specs/agent-capability-reach/spec.md#scenario-a-derived-tools-verb-infers-its-reach-when-none-is-declared
 	 */
 	public function testADerivedWriteVerbInfersInstance(): void {
 		foreach (['create', 'update', 'delete'] as $verb) {
@@ -69,6 +77,9 @@ class ToolReachResolverTest extends TestCase {
 
 	/**
 	 * 🔴 Everything unknown fails closed to `external` — never `self`.
+	 *
+	 * @spec openspec/specs/agent-capability-reach/spec.md#scenario-a-hint-less-curated-tool-fails-closed-to-external
+	 * @spec openspec/specs/agent-capability-reach/spec.md#scenario-a-derived-tools-verb-infers-its-reach-when-none-is-declared
 	 */
 	public function testUnknownShapesFailClosedToExternal(): void {
 		$cases = [

@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  * @spec openspec/specs/object-lifecycle/spec.md
  */
 
@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
@@ -49,19 +49,21 @@ use Psr\Log\LoggerInterface;
  *
  * Idempotent, and never throws: a table that cannot be altered is logged and
  * the sweep continues, because one table must not abort an app upgrade.
+ *
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 class AddObjectStateColumns implements IRepairStep {
 
 	/**
 	 * Constructor.
 	 *
-	 * @param MagicMapperInterface $magicMapper Magic-table discovery and the shared metadata-column healer.
+	 * @param ObjectTablesInterface $magicMapper Magic-table discovery and the shared metadata-column healer.
 	 * @param LoggerInterface $logger Logger.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly MagicMapperInterface $magicMapper,
+		private readonly ObjectTablesInterface $magicMapper,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -71,8 +73,9 @@ class AddObjectStateColumns implements IRepairStep {
 	 *
 	 * @return string The step name.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Add the archive, freeze and lifecycle status columns to existing object tables';
 	}//end getName()
@@ -86,6 +89,7 @@ class AddObjectStateColumns implements IRepairStep {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-the-upgrade-step-and-reconcile-share-the-healer-req-mth-004
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$sweep  = new MagicTableSweepRun(step: 'AddObjectStateColumns', output: $output);
 		$tables = $sweep->listTables(magicMapper: $this->magicMapper, logger: $this->logger);

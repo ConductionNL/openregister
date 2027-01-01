@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+ * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
  */
 
 declare(strict_types=1);
@@ -23,8 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Exchange;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\AuditTrail\ExportOutcome;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExportOutcome;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -41,7 +41,7 @@ use Throwable;
  * already-gated organisation and owner, and every read of a key goes through
  * the broker's own organisation guard.
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+ * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
  *
  * @SuppressWarnings(PHPMD.StaticAccess) EncryptedSetHeader's and BrokeredKeys' key helpers are pure functions of their arguments.
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) It ties the key helpers, the broker-side store and the audit trail together, which is its job.
@@ -59,12 +59,12 @@ class ExportKeyService {
 	 * Constructor.
 	 *
 	 * @param BrokeredKeys              $keys             Stores, reads and removes the keys in the broker.
-	 * @param AuditTrailMapperInterface $auditTrailMapper Writes the audit rows.
+	 * @param AuditRecorderInterface    $auditTrailMapper Writes the audit rows.
 	 * @param LoggerInterface           $logger           Records an audit row that could not be written.
 	 */
 	public function __construct(
 		private readonly BrokeredKeys $keys,
-		private readonly AuditTrailMapperInterface $auditTrailMapper,
+		private readonly AuditRecorderInterface $auditTrailMapper,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -74,7 +74,7 @@ class ExportKeyService {
 	 *
 	 * @return EncryptedSetHeader The header.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
 	 */
 	public function passphraseHeader(): EncryptedSetHeader {
 		return EncryptedSetHeader::forPassphrase(
@@ -95,7 +95,7 @@ class ExportKeyService {
 	 * @throws InvalidArgumentException When the passphrase is shorter than 12 characters.
 	 * @throws EncryptedSetException    When the header is not a passphrase header.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
 	 */
 	public function passphraseKey(#[\SensitiveParameter] string $passphrase, EncryptedSetHeader $header): string {
 		if (mb_strlen($passphrase, 'UTF-8') < self::MIN_PASSPHRASE_LENGTH) {
@@ -129,15 +129,15 @@ class ExportKeyService {
 	 *
 	 * @return ExportKeyCreated The credential id, the fingerprint and the recovery string.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
 	 */
 	public function create(string $organisation, string $owner): ExportKeyCreated {
 		$created = $this->store(organisation: $organisation, owner: $owner);
-		$this->audit(
+		$this->audit(export: new ExportOutcome(
 			outcome: 'key-created',
 			summary: ['keyId' => $created->keyId, 'fingerprint' => $created->fingerprint, 'organisation' => $organisation],
 			actorId: $owner
-		);
+		));
 
 		return $created;
 	}//end create()
@@ -154,12 +154,12 @@ class ExportKeyService {
 	 * @throws ExportKeyException When the previous key is not an export key.
 	 * @throws \OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException When the broker refuses the previous key.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
 	 */
 	public function rotate(string $previousKeyId, string $organisation, string $owner): ExportKeyCreated {
 		$previous = $this->keys->get(keyId: $previousKeyId, provider: BrokeredKeys::EXPORT_PROVIDER, organisation: $organisation);
 		$created  = $this->store(organisation: $organisation, owner: $owner);
-		$this->audit(
+		$this->audit(export: new ExportOutcome(
 			outcome: 'key-rotated',
 			summary: [
 				'keyId' => $created->keyId,
@@ -169,7 +169,7 @@ class ExportKeyService {
 				'organisation' => $organisation,
 			],
 			actorId: $owner
-		);
+		));
 
 		return $created;
 	}//end rotate()
@@ -186,12 +186,12 @@ class ExportKeyService {
 	 * @throws ExportKeyException When the credential is not an export key.
 	 * @throws \OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException When the broker refuses the key.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
 	 */
 	public function delete(string $keyId, string $organisation, string $owner): bool {
 		$key     = $this->keys->get(keyId: $keyId, provider: BrokeredKeys::EXPORT_PROVIDER, organisation: $organisation);
 		$removed = $this->keys->remove(keyId: $keyId);
-		$this->audit(
+		$this->audit(export: new ExportOutcome(
 			outcome: 'key-deleted',
 			summary: [
 				'keyId' => $keyId,
@@ -200,7 +200,7 @@ class ExportKeyService {
 				'removed' => $removed,
 			],
 			actorId: $owner
-		);
+		));
 
 		return $removed;
 	}//end delete()
@@ -216,15 +216,15 @@ class ExportKeyService {
 	 * @throws ExportKeyException When the credential is not an export key.
 	 * @throws \OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException When the broker refuses the key.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
 	 */
 	public function use(string $keyId, string $organisation): string {
 		$key = $this->keys->get(keyId: $keyId, provider: BrokeredKeys::EXPORT_PROVIDER, organisation: $organisation);
-		$this->audit(
+		$this->audit(export: new ExportOutcome(
 			outcome: 'key-used',
 			summary: ['keyId' => $keyId, 'fingerprint' => EncryptedSetHeader::fingerprint(key: $key), 'organisation' => $organisation],
 			actorId: null
-		);
+		));
 
 		return $key;
 	}//end use()
@@ -256,21 +256,19 @@ class ExportKeyService {
 	/**
 	 * Write one audit row; a failure is logged and never undoes what happened.
 	 *
-	 * @param string               $outcome The event, as `key-created`, `key-rotated`, `key-deleted` or `key-used`.
-	 * @param array<string, mixed> $summary The key id, fingerprint and organisation; never the key.
-	 * @param string|null          $actorId The administrator, or null for the session actor.
+	 * @param ExportOutcome $export The event (`key-created`, `key-rotated`, `key-deleted` or `key-used`),
+	 *                              the key id, fingerprint and organisation (never the key), and the
+	 *                              administrator, or null for the session actor.
 	 *
 	 * @return void
 	 */
-	private function audit(string $outcome, array $summary, ?string $actorId): void {
+	private function audit(ExportOutcome $export): void {
 		try {
-			$this->auditTrailMapper->recordExport(
-				export: new ExportOutcome(outcome: $outcome, summary: $summary, actorId: $actorId)
-			);
+			$this->auditTrailMapper->recordExport(export: $export);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'[ExportKeyService] the audit row could not be written',
-				['event' => 'export.' . $outcome, 'fingerprint' => ($summary['fingerprint'] ?? null)]
+				['event' => 'export.' . $export->outcome, 'fingerprint' => ($export->summary['fingerprint'] ?? null)]
 			);
 		}
 	}//end audit()

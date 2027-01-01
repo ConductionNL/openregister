@@ -33,17 +33,22 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Aggregation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationCache;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
+use OCA\OpenRegister\Service\Aggregation\AggregationAccess;
+use OCA\OpenRegister\Service\Aggregation\AggregationCaller;
+use OCA\OpenRegister\Service\Aggregation\AggregationPresentation;
+use OCA\OpenRegister\Service\Aggregation\AggregationSources;
 use OCA\OpenRegister\Service\Aggregation\NamedAggregationRef;
 use OCA\OpenRegister\Service\Aggregation\NamedAggregationOptions;
 use OCA\OpenRegister\Service\LanguageService;
@@ -51,6 +56,7 @@ use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
+use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
 use OCP\IUserSession;
@@ -129,16 +135,24 @@ class CrossSchemaAggregationRunnerTest extends TestCase {
 		);
 
 		$this->runner = new AggregationRunner(
-			catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->magicMapper),
-			placeholders: $this->placeholderResolver,
-			db: $this->db,
+			sources: new AggregationSources(
+				catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->magicMapper),
+				db: $this->db
+			),
 			cache: $this->cache,
-			permissionHandler: $this->permissionHandler,
-			userSession: $this->userSession,
-			organisationService: $this->organisationService,
-			organizationHandler: $this->orgHandlerScopedTo('__no_active_org__'),
-			translationHandler: $this->createMock(TranslationHandler::class),
-			languageService: $this->createMock(LanguageService::class),
+			access: new AggregationAccess(
+				permissionHandler: $this->permissionHandler,
+				organizationHandler: $this->orgHandlerScopedTo('__no_active_org__')
+			),
+			caller: new AggregationCaller(
+				userSession: $this->userSession,
+				organisationService: $this->organisationService,
+				placeholders: $this->placeholderResolver
+			),
+			presentation: new AggregationPresentation(
+				translationHandler: $this->createMock(TranslationHandler::class),
+				languageService: $this->createMock(LanguageService::class)
+			)
 		);
 
 	}//end setUp()
@@ -188,11 +202,11 @@ class CrossSchemaAggregationRunnerTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $data The object data.
 	 *
-	 * @return ObjectEntity&MockObject
+	 * @return ObjectEntity
 	 */
-	private function makeEntityStub(array $data): ObjectEntity&MockObject {
-		$e = $this->createMock(ObjectEntity::class);
-		$e->method('getObject')->willReturn($data);
+	private function makeEntityStub(array $data): ObjectEntity {
+		$e = new ObjectEntity();
+		$e->setObject($data);
 		return $e;
 	}//end makeEntityStub()
 
@@ -214,7 +228,6 @@ class CrossSchemaAggregationRunnerTest extends TestCase {
 	// -----------------------------------------------------------------------
 
 	/**
-	 * @test
 	 * Cross-schema count uses @self.slug from the parent row when resolving
 	 * the `regulationSlug` filter in the where clause.
 	 */
@@ -266,7 +279,50 @@ class CrossSchemaAggregationRunnerTest extends TestCase {
 	}//end testAtSelfFieldReferenceResolvedFromParentRow()
 
 	/**
-	 * @test
+	 * A cross-schema `from:` slug two registers share resolves to the run's own
+	 * register's schema, and the aggregate runs on that register's table.
+	 *
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
+	 */
+	public function testCrossSchemaFromSlugResolvesInsideTheRunsRegisterFirst(): void {
+		$parentSchema = $this->makeSchema('regulation', 10, [
+			'enrolledCount' => ['from' => 'enrolment', 'select' => 'count'],
+		]);
+		$ownTarget      = $this->makeSchema('enrolment', 20);
+		$otherAppTarget = $this->makeSchema('enrolment', 99);
+		$parentRegister = $this->makeRegister('scholiq', [10, 20]);
+		$otherRegister  = $this->makeRegister('other-app', [99]);
+
+		$this->registerMapper->method('find')->with('scholiq')->willReturn($parentRegister);
+		$this->schemaMapper->method('find')->willReturnMap([
+			['regulation', [], true, false, $parentSchema],
+			['enrolment', [], true, false, $otherAppTarget],
+		]);
+		$this->schemaMapper->method('findBySlugInIds')->willReturnCallback(
+			static fn (string $slug, array $ids): ?Schema => ($slug === 'enrolment' && $ids === [10, 20]) ? $ownTarget : null
+		);
+		$this->registerMapper->method('findAll')->willReturn([$otherRegister, $parentRegister]);
+		$this->permissionHandler->method('hasPermission')->willReturn(true);
+		$this->usePhpFallback();
+
+		$read = [];
+		$this->magicMapper->method('findAllInRegisterSchemaTable')->willReturnCallback(
+			function (RegisterSchema $table) use (&$read): array {
+				$read[] = $table->register->getSlug() . '/' . $table->schema->getId();
+				return [$this->makeEntityStub([]), $this->makeEntityStub([])];
+			}
+		);
+
+		$result = $this->runner->run(
+			ref: new NamedAggregationRef(register: 'scholiq', schema: 'regulation', name: 'enrolledCount'),
+			options: new NamedAggregationOptions(bypassRbac: true, parentRow: [])
+		);
+
+		$this->assertSame(2, $result['value']);
+		$this->assertSame(['scholiq/20'], $read);
+	}//end testCrossSchemaFromSlugResolvesInsideTheRunsRegisterFirst()
+
+	/**
 	 * An `@self.<field>` reference to a field absent in the parent row is
 	 * REFUSED.
 	 *
@@ -321,7 +377,6 @@ class CrossSchemaAggregationRunnerTest extends TestCase {
 	// -----------------------------------------------------------------------
 
 	/**
-	 * @test
 	 * `select` is accepted as an alias for `metric` in an intra-schema spec.
 	 */
 	public function testSelectAliasWorksForIntraSchemaSpec(): void {
@@ -344,7 +399,6 @@ class CrossSchemaAggregationRunnerTest extends TestCase {
 	}//end testSelectAliasWorksForIntraSchemaSpec()
 
 	/**
-	 * @test
 	 * `where` is accepted as an alias for `filter` in an intra-schema spec.
 	 */
 	public function testWhereAliasWorksForIntraSchemaSpec(): void {
@@ -376,7 +430,6 @@ class CrossSchemaAggregationRunnerTest extends TestCase {
 	// -----------------------------------------------------------------------
 
 	/**
-	 * @test
 	 * The `in` operator in a cross-schema `where` clause filters correctly
 	 * in the PHP-fallback path.
 	 */
@@ -421,7 +474,6 @@ class CrossSchemaAggregationRunnerTest extends TestCase {
 	// -----------------------------------------------------------------------
 
 	/**
-	 * @test
 	 * When the target schema named in `from` does not exist, a RuntimeException
 	 * is thrown.
 	 */
@@ -450,7 +502,6 @@ class CrossSchemaAggregationRunnerTest extends TestCase {
 	}//end testCrossSchemaThrowsWhenTargetSchemaNotFound()
 
 	/**
-	 * @test
 	 * When no register contains the target schema, a RuntimeException is thrown.
 	 */
 	public function testCrossSchemaThrowsWhenNoRegisterContainsTargetSchema(): void {
@@ -478,7 +529,6 @@ class CrossSchemaAggregationRunnerTest extends TestCase {
 	}//end testCrossSchemaThrowsWhenNoRegisterContainsTargetSchema()
 
 	/**
-	 * @test
 	 * When the `where` clause is a non-array scalar, the runner is defensive:
 	 * the cast to array produces an empty filter, so all rows pass through.
 	 */
@@ -513,7 +563,6 @@ class CrossSchemaAggregationRunnerTest extends TestCase {
 	}//end testMalformedWhereClauseCastToArrayDoesNotCrash()
 
 	/**
-	 * @test
 	 * When bypassRbac=false and the caller lacks list permission on the target
 	 * schema, the runner throws a RuntimeException (forbidden).
 	 */
@@ -536,13 +585,13 @@ class CrossSchemaAggregationRunnerTest extends TestCase {
 		// Parent schema: permitted. Target schema: forbidden.
 		$callCount = 0;
 		$this->permissionHandler->method('hasPermission')
-			->willReturnCallback(
+			->willReturnCallback(PermissionAskArgs::spread(
 				function () use (&$callCount): bool {
 					$callCount++;
 					// First call = parent schema (allowed), second = target schema (denied).
 					return $callCount === 1;
 				}
-			);
+			));
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('Forbidden');
@@ -557,7 +606,6 @@ class CrossSchemaAggregationRunnerTest extends TestCase {
 	// -----------------------------------------------------------------------
 
 	/**
-	 * @test
 	 * A cross-schema aggregation declaring `metrics` must compute them.
 	 *
 	 * runCrossSchema() resolved only `metric`/`select`, so a spec asking for
@@ -637,7 +685,6 @@ class CrossSchemaAggregationRunnerTest extends TestCase {
 	}//end testCrossSchemaHonoursMetricsArray()
 
 	/**
-	 * @test
 	 * An `@self.<field>` reference the parent row cannot answer must throw.
 	 *
 	 * Resolving it to null did not fail closed as intended: the null was then
@@ -682,7 +729,6 @@ class CrossSchemaAggregationRunnerTest extends TestCase {
 	}//end testCrossSchemaUnresolvableAtSelfThrows()
 
 	/**
-	 * @test
 	 * A parent row that HAS the field with a null value still correlates on
 	 * null, rather than being swept up by the guard above.
 	 */
@@ -722,7 +768,6 @@ class CrossSchemaAggregationRunnerTest extends TestCase {
 	}//end testCrossSchemaAtSelfPresentButNullStillResolves()
 
 	/**
-	 * @test
 	 * A DERIVED metric computes from the aliases beside it, end to end.
 	 *
 	 * This is the shape 41 declarations across the shillinq registers carried in
@@ -796,7 +841,6 @@ class CrossSchemaAggregationRunnerTest extends TestCase {
 	}//end testDerivedMetricComputesFromItsSiblings()
 
 	/**
-	 * @test
 	 * A derived metric that reads an alias defined AFTER it is refused.
 	 *
 	 * The `metrics` list is the dependency order. Returning null here would look

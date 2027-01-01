@@ -34,7 +34,7 @@ use OCA\OpenRegister\Db\WebhookLogMapperInterface;
 use OCA\OpenRegister\Db\WebhookMapperInterface;
 use OCA\OpenRegister\Service\WebhookDelivery;
 use OCA\OpenRegister\Service\WebhookEvent;
-use OCA\OpenRegister\Service\WebhookService;
+use OCA\OpenRegister\Service\WebhookServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use Psr\Log\LoggerInterface;
@@ -76,9 +76,9 @@ class WebhookRetryJob extends TimedJob {
 	/**
 	 * Webhook service
 	 *
-	 * @var WebhookService
+	 * @var WebhookServiceInterface
 	 */
-	private WebhookService $webhookService;
+	private WebhookServiceInterface $webhookService;
 
 	/**
 	 * Logger
@@ -92,7 +92,7 @@ class WebhookRetryJob extends TimedJob {
 	 *
 	 * @param ITimeFactory $time Time factory
 	 * @param WebhookDeliveryStores $stores The webhook and webhook log mappers
-	 * @param WebhookService $webhookService Webhook service
+	 * @param WebhookServiceInterface $webhookService Webhook service
 	 * @param LoggerInterface $logger Logger
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md
@@ -100,7 +100,7 @@ class WebhookRetryJob extends TimedJob {
 	public function __construct(
 		ITimeFactory $time,
 		WebhookDeliveryStores $stores,
-		WebhookService $webhookService,
+		WebhookServiceInterface $webhookService,
 		LoggerInterface $logger,
 	) {
 		parent::__construct(time: $time);
@@ -127,6 +127,7 @@ class WebhookRetryJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$now = new DateTime();
 		$this->logCheckStarted(now: $now);
@@ -215,6 +216,12 @@ class WebhookRetryJob extends TimedJob {
 				return;
 			}
 
+			// The retry writes its own log row, with its own next_retry_at when it fails again.
+			// Without clearing this row's, findFailedForRetry() returns it on every later run
+			// and the same attempt is sent again every five minutes.
+			$log->setNextRetryAt(null);
+			$this->webhookLogMapper->update($log);
+
 			$this->deliverRetry(webhook: $webhook, log: $log);
 		} catch (\Exception $e) {
 			$this->logRetryError(log: $log, error: $e);
@@ -297,8 +304,16 @@ class WebhookRetryJob extends TimedJob {
 	 * @param WebhookLog $log     The failed delivery log
 	 *
 	 * @return bool True when the delivery succeeded
+	 *
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-a-per-target-webhook-delivers-only-to-the-url-it-is-given-req-ptd-001
 	 */
 	private function sendRetry(Webhook $webhook, WebhookLog $log): bool {
+		// A per-target webhook retries to the URL the failed attempt went to.
+		$target = (string) $log->getUrl();
+		if ($webhook->deliversPerTarget() === true && $target !== '') {
+			$webhook = $webhook->forTarget(url: $target);
+		}
+
 		return $this->webhookService->deliverWebhook(
 			new WebhookDelivery(
 				webhook: $webhook,

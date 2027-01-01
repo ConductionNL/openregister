@@ -23,12 +23,12 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+ * @spec openspec/specs/settings-management/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\ConfigurationDeployment;
+namespace OCA\OpenRegister\Tests\Unit\Service\ConfigurationDeployment;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -41,9 +41,10 @@ use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationDraftTarget;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationLayer;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationSnapshot;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationValueStore;
+use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentRefusedException;
 use OCA\OpenRegister\Service\ConfigurationDeployment\SettingsDomainMap;
 use OCA\OpenRegister\Service\ConfigurationDeployment\SettingsDraftGate;
-use OCA\OpenRegister\Db\OrganisationMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCA\OpenRegister\Service\Settings\ConfigurationSettingsHandler;
 use OCA\OpenRegister\Service\Settings\ConfigurationSettingsSupport;
 use OCA\OpenRegister\Service\Settings\SettingsDirectory;
@@ -116,8 +117,9 @@ final class SettingsDraftGateTest extends TestCase {
 
 	private function store(array $live = []): ConfigurationValueStore&MockObject {
 		$store = $this->createMock(ConfigurationValueStore::class);
-		$store->method('read')->willReturnCallback(
-			static function (string $layer, ?string $ref, string $key) use ($live): ConfigurationSnapshot {
+		$store->method('readAt')->willReturnCallback(
+			static function (ConfigurationAddress $address) use ($live): ConfigurationSnapshot {
+				[$layer, $ref, $key] = [$address->layer, $address->layerRef, $address->configKey];
 				if (array_key_exists($key, $live) === false) {
 					return ConfigurationSnapshot::absent(address: new ConfigurationAddress(layer: $layer, layerRef: $ref, configKey: $key));
 				}
@@ -138,7 +140,7 @@ final class SettingsDraftGateTest extends TestCase {
 		$drafts->expects($this->never())->method('openSet');
 		$drafts->expects($this->never())->method('draftValue');
 
-		$gate = new SettingsDraftGate($drafts, $this->store(), new SettingsDomainMap(), $this->appConfig(), 'openregister');
+		$gate = new SettingsDraftGate($drafts, $this->store(), $this->appConfig(), 'openregister');
 
 		$this->assertNull($gate->draftIfEnabled(SettingsDomainMap::DOMAIN_RBAC, ['enabled' => false]));
 		$this->assertFalse($gate->isDrafting());
@@ -165,7 +167,7 @@ final class SettingsDraftGateTest extends TestCase {
 		$store = $this->store();
 		$store->expects($this->never())->method('write');
 
-		$gate = new SettingsDraftGate($drafts, $store, new SettingsDomainMap(), $this->appConfig(), 'openregister');
+		$gate = new SettingsDraftGate($drafts, $store, $this->appConfig(), 'openregister');
 		$pending = $gate->draftIfEnabled(SettingsDomainMap::DOMAIN_RBAC, ['enabled' => false]);
 
 		$this->assertIsArray($pending);
@@ -194,7 +196,6 @@ final class SettingsDraftGateTest extends TestCase {
 		$gate = new SettingsDraftGate(
 			$drafts,
 			$this->store($live),
-			new SettingsDomainMap(),
 			$this->appConfig(),
 			'openregister'
 		);
@@ -222,7 +223,7 @@ final class SettingsDraftGateTest extends TestCase {
 			}
 		);
 
-		$gate = new SettingsDraftGate($drafts, $this->store(), new SettingsDomainMap(), $this->appConfig(), 'openregister');
+		$gate = new SettingsDraftGate($drafts, $this->store(), $this->appConfig(), 'openregister');
 		$gate->draftIfEnabled(
 			SettingsDomainMap::DOMAIN_SETTINGS,
 			[
@@ -253,7 +254,7 @@ final class SettingsDraftGateTest extends TestCase {
 		$drafts->expects($this->once())->method('openSet')->willReturn($this->openSet('set-new'));
 		$drafts->method('draftValue')->willReturn(new ConfigurationDraft());
 
-		$gate = new SettingsDraftGate($drafts, $this->store(), new SettingsDomainMap(), $this->appConfig(), 'openregister');
+		$gate = new SettingsDraftGate($drafts, $this->store(), $this->appConfig(), 'openregister');
 		$gate->draftIfEnabled(SettingsDomainMap::DOMAIN_RBAC, ['enabled' => false]);
 
 		$this->assertSame('set-new', $this->appConfigValues[SettingsDraftGate::TARGET_SET_KEY]);
@@ -282,7 +283,7 @@ final class SettingsDraftGateTest extends TestCase {
 			}
 		);
 
-		$gate = new SettingsDraftGate($drafts, $this->store(), new SettingsDomainMap(), $this->appConfig(), 'openregister');
+		$gate = new SettingsDraftGate($drafts, $this->store(), $this->appConfig(), 'openregister');
 		$gate->draftIfEnabled(SettingsDomainMap::DOMAIN_RBAC, $payload);
 
 		$this->appConfigValues['rbac'] = (string)json_encode($staged['rbac']);
@@ -290,6 +291,84 @@ final class SettingsDraftGateTest extends TestCase {
 
 		$this->assertSame($straightThrough, $afterDeployment);
 	}//end testADraftedDomainReadsBackTheSameAsAStraightWrite()
+
+	public function testAnUnknownDomainWritesThroughEvenWhileDrafting(): void {
+		$this->appConfigValues[SettingsDraftGate::DRAFTING_KEY] = '1';
+
+		$drafts = $this->createMock(ConfigurationDraftService::class);
+		$drafts->expects($this->never())->method('openSet');
+		$drafts->expects($this->never())->method('draftValue');
+
+		$gate = new SettingsDraftGate($drafts, $this->store(), $this->appConfig(), 'openregister');
+
+		$this->assertTrue($gate->isDrafting());
+		$this->assertNull($gate->draftIfEnabled('no-such-domain', ['enabled' => false]));
+		$this->assertArrayNotHasKey(SettingsDraftGate::TARGET_SET_KEY, $this->appConfigValues);
+	}//end testAnUnknownDomainWritesThroughEvenWhileDrafting()
+
+	public function testAWriteNamingNoSettingIsPendingButStagesNothing(): void {
+		$this->appConfigValues[SettingsDraftGate::DRAFTING_KEY] = '1';
+
+		$drafts = $this->createMock(ConfigurationDraftService::class);
+		$drafts->expects($this->never())->method('openSet');
+		$drafts->expects($this->never())->method('draftValue');
+
+		$gate = new SettingsDraftGate($drafts, $this->store(), $this->appConfig(), 'openregister');
+		$pending = $gate->draftIfEnabled(SettingsDomainMap::DOMAIN_SETTINGS, ['unrelated' => true]);
+
+		$this->assertSame(
+			[
+				'pending' => true,
+				'domain' => SettingsDomainMap::DOMAIN_SETTINGS,
+				'draftSet' => null,
+				'drafts' => [],
+				'message' => 'drafting is on and this write named no setting, so nothing was staged',
+			],
+			$pending
+		);
+		$this->assertArrayNotHasKey(SettingsDraftGate::TARGET_SET_KEY, $this->appConfigValues);
+	}//end testAWriteNamingNoSettingIsPendingButStagesNothing()
+
+	public function testARememberedOpenSetTakesTheNextWrite(): void {
+		$this->appConfigValues[SettingsDraftGate::DRAFTING_KEY] = '1';
+		$this->appConfigValues[SettingsDraftGate::TARGET_SET_KEY] = 'set-old';
+
+		$targets = [];
+		$drafts = $this->createMock(ConfigurationDraftService::class);
+		$drafts->expects($this->once())->method('loadSet')->with('set-old')->willReturn($this->openSet('set-old'));
+		$drafts->expects($this->never())->method('openSet');
+		$drafts->method('draftValue')->willReturnCallback(
+			static function (ConfigurationDraftTarget $target, mixed $value) use (&$targets): ConfigurationDraft {
+				$targets[] = $target->setUuid;
+				return new ConfigurationDraft();
+			}
+		);
+
+		$gate = new SettingsDraftGate($drafts, $this->store(), $this->appConfig(), 'openregister');
+		$pending = $gate->draftIfEnabled(SettingsDomainMap::DOMAIN_RBAC, ['enabled' => false]);
+
+		$this->assertSame(['set-old'], $targets);
+		$this->assertSame('set-old', $pending['draftSet']['uuid']);
+		$this->assertSame(
+			'drafting is on, so nothing changed yet. Deploy the set "settings drafted on 2026-09-16" to make it live.',
+			$pending['message']
+		);
+		$this->assertSame('set-old', $this->appConfigValues[SettingsDraftGate::TARGET_SET_KEY]);
+	}//end testARememberedOpenSetTakesTheNextWrite()
+
+	public function testARememberedSetThatIsGoneOpensAFreshOne(): void {
+		$this->appConfigValues[SettingsDraftGate::DRAFTING_KEY] = '1';
+		$this->appConfigValues[SettingsDraftGate::TARGET_SET_KEY] = 'set-gone';
+
+		$drafts = $this->createMock(ConfigurationDraftService::class);
+		$drafts->method('loadSet')->willThrowException(new DeploymentRefusedException('unknown-set', 'no such set'));
+		$drafts->expects($this->once())->method('openSet')->willReturn($this->openSet('set-new'));
+
+		$gate = new SettingsDraftGate($drafts, $this->store(), $this->appConfig(), 'openregister');
+
+		$this->assertSame('set-new', $gate->targetSet()->getUuid());
+		$this->assertSame('set-new', $this->appConfigValues[SettingsDraftGate::TARGET_SET_KEY]);
+	}//end testARememberedSetThatIsGoneOpensAFreshOne()
 
 	private function handler(): ConfigurationSettingsHandler {
 		$groupManager = $this->createMock(IGroupManager::class);
@@ -300,7 +379,7 @@ final class SettingsDraftGateTest extends TestCase {
 
 		return new ConfigurationSettingsHandler(
 			$this->appConfig(),
-			new SettingsDirectory($groupManager, $userManager, $this->createMock(OrganisationMapper::class)),
+			new SettingsDirectory($groupManager, $userManager, $this->createMock(TenancyInterface::class)),
 			new ConfigurationSettingsSupport($this->createMock(LoggerInterface::class), $this->createMock(IAppManager::class))
 		);
 	}//end handler()

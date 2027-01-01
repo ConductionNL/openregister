@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use Exception;
 use OCP\App\IAppManager;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -31,7 +32,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/integration-registry/spec.md
  */
-class LinkServiceRuntime {
+class LinkServiceRuntime implements LinkServiceRuntimeInterface {
 	/**
 	 * Bundle the collaborators.
 	 *
@@ -55,6 +56,7 @@ class LinkServiceRuntime {
 	 *
 	 * @spec openspec/specs/integration-registry/spec.md
 	 */
+	#[\Override]
 	public function appManager(): IAppManager {
 		return $this->appManager;
 	}//end appManager()
@@ -66,9 +68,24 @@ class LinkServiceRuntime {
 	 *
 	 * @spec openspec/specs/integration-registry/spec.md
 	 */
+	#[\Override]
 	public function userSession(): IUserSession {
 		return $this->userSession;
 	}//end userSession()
+
+	/**
+	 * The signed-in user's UID.
+	 *
+	 * @return string The user id.
+	 *
+	 * @throws Exception When there is no active user (code 401).
+	 *
+	 * @spec openspec/specs/integration-registry/spec.md
+	 */
+	#[\Override]
+	public function requireUid(): string {
+		return $this->userSession->getUser()?->getUID() ?? throw new Exception('No user logged in', 401);
+	}//end requireUid()
 
 	/**
 	 * The logger.
@@ -77,6 +94,7 @@ class LinkServiceRuntime {
 	 *
 	 * @spec openspec/specs/integration-registry/spec.md
 	 */
+	#[\Override]
 	public function logger(): LoggerInterface {
 		return $this->logger;
 	}//end logger()

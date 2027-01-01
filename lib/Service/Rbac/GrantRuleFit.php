@@ -15,14 +15,14 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
-use OCA\OpenRegister\Service\ConditionMatcher;
+use OCA\OpenRegister\Service\ConditionMatcherInterface;
 
 /**
  * Evaluates a rule entry's `match` clause against a record for the grants list.
@@ -32,7 +32,7 @@ use OCA\OpenRegister\Service\ConditionMatcher;
  * by construction. The part that reads who is asking cannot be answered for
  * everybody and is reported as relative instead.
  *
- * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 class GrantRuleFit {
 
@@ -53,10 +53,10 @@ class GrantRuleFit {
 	/**
 	 * Constructor.
 	 *
-	 * @param ConditionMatcher $matcher The matcher the single-object decision uses.
+	 * @param ConditionMatcherInterface $matcher The matcher the single-object decision uses.
 	 */
 	public function __construct(
-		private readonly ConditionMatcher $matcher,
+		private readonly ConditionMatcherInterface $matcher,
 	) {
 	}//end __construct()
 
@@ -72,7 +72,7 @@ class GrantRuleFit {
 	 *
 	 * @return array{matchedOn: string[], relative: bool}|null The fit.
 	 *
-	 * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function fitOf(HeldRule $rule, array $envelope): ?array {
 		return $this->fitOfMatch(match: $rule->matchClause(), envelope: $envelope);
@@ -86,18 +86,41 @@ class GrantRuleFit {
 	 *
 	 * @return array{matchedOn: string[], relative: bool}|null The fit.
 	 */
-	private function fitOfMatch(mixed $match, array $envelope): ?array {
-		if (is_array($match) === false || $match === []) {
+	private function fitOfMatch(mixed $match, array $envelope): array|null {
+		if (self::isEmptyMatch(match: $match) === true) {
 			return ['matchedOn' => [], 'relative' => false];
 		}
 
 		$static = $this->staticPart(match: $match);
-		if ($static !== [] && $this->matcher->objectMatchesConditions(object: $envelope, match: $static) === false) {
+		if ($this->staticFits(static: $static, envelope: $envelope) === false) {
 			return null;
 		}
 
 		return ['matchedOn' => array_map('strval', array_keys($match)), 'relative' => count($static) !== count($match)];
 	}//end fitOfMatch()
+
+	/**
+	 * Whether a `match` clause is absent or empty, and so constrains nothing.
+	 *
+	 * @param mixed $match The clause as written.
+	 *
+	 * @return bool
+	 */
+	private static function isEmptyMatch(mixed $match): bool {
+		return is_array($match) === false || $match === [];
+	}//end isEmptyMatch()
+
+	/**
+	 * Whether the record meets a clause's static conditions; no static condition is always met.
+	 *
+	 * @param array<string, mixed> $static   The clause's static conditions.
+	 * @param array<string, mixed> $envelope The record as the matcher reads it.
+	 *
+	 * @return bool
+	 */
+	private function staticFits(array $static, array $envelope): bool {
+		return $static === [] || $this->matcher->objectMatchesConditions(object: $envelope, match: $static) === true;
+	}//end staticFits()
 
 	/**
 	 * The part of a `match` clause that does not read who is asking.
@@ -179,29 +202,19 @@ class GrantRuleFit {
 	}//end anyOperandReadsTheCaller()
 
 	/**
-	 * The type and id of the principal a rule names.
+	 * The type and id of the principal a rule names: `user`, `app`, a pseudo principal, else `group`.
 	 *
 	 * @param string $principal The principal as the rule reader reports it.
 	 * @param mixed  $entry     The entry as written, or a role's holder list.
 	 *
 	 * @return array{0: string, 1: string} The type and id.
 	 *
-	 * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function principalOf(string $principal, mixed $entry): array {
-		if (str_starts_with($principal, 'user:') === true) {
-			return ['user', substr($principal, strlen('user:'))];
-		}
-
-		$entries = [$entry];
-		if (is_array($entry) === true && array_is_list($entry) === true) {
-			$entries = $entry;
-		}
-
-		foreach ($entries as $candidate) {
-			if (is_array($candidate) === true && ($candidate['user'] ?? null) === $principal) {
-				return ['user', $principal];
-			}
+		$named = self::namedPrincipal(principal: $principal, entry: $entry);
+		if ($named !== null) {
+			return $named;
 		}
 
 		if (in_array($principal, self::PSEUDO_PRINCIPALS, true) === true) {
@@ -210,4 +223,80 @@ class GrantRuleFit {
 
 		return ['group', $principal];
 	}//end principalOf()
+
+	/**
+	 * The user or app a principal names, or null when it is a pseudo principal or a group.
+	 *
+	 * @param string $principal The principal as the rule reader reports it.
+	 * @param mixed  $entry     The entry as written, or a role's holder list.
+	 *
+	 * @return array{0: string, 1: string}|null The type and id.
+	 */
+	private static function namedPrincipal(string $principal, mixed $entry): ?array {
+		if (str_starts_with($principal, 'user:') === true) {
+			return ['user', substr($principal, strlen('user:'))];
+		}
+
+		// An app identity (`app:<appId>`, the actor ObjectService::runForOrganisationAsApp()
+		// acts as) is not a Nextcloud group: reported as one, an access card listed
+		// it as a group without a name.
+		$appId = self::appIdOf(principal: $principal);
+		if ($appId !== null) {
+			return ['app', $appId];
+		}
+
+		if (self::entryNamesUser(principal: $principal, entry: $entry) === true) {
+			return ['user', $principal];
+		}
+
+		return null;
+	}//end namedPrincipal()
+
+	/**
+	 * The app id of an app principal (`app:<appId>`), or null for any other principal.
+	 *
+	 * @param string $principal The principal.
+	 *
+	 * @return string|null
+	 */
+	private static function appIdOf(string $principal): ?string {
+		if (str_starts_with($principal, 'app:') === true && strlen($principal) > strlen('app:')) {
+			return substr($principal, strlen('app:'));
+		}
+
+		return null;
+	}//end appIdOf()
+
+	/**
+	 * Whether the entry, or one of a role's holders, names the principal as a user (`{user: <id>}`).
+	 *
+	 * @param string $principal The principal.
+	 * @param mixed  $entry     The entry as written, or a role's holder list.
+	 *
+	 * @return bool
+	 */
+	private static function entryNamesUser(string $principal, mixed $entry): bool {
+		foreach (self::candidatesOf(entry: $entry) as $candidate) {
+			if (is_array($candidate) === true && ($candidate['user'] ?? null) === $principal) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end entryNamesUser()
+
+	/**
+	 * The entries to read: a role's holder list as is, any other entry on its own.
+	 *
+	 * @param mixed $entry The entry as written, or a role's holder list.
+	 *
+	 * @return array<int, mixed>
+	 */
+	private static function candidatesOf(mixed $entry): array {
+		if (is_array($entry) === true && array_is_list($entry) === true) {
+			return $entry;
+		}
+
+		return [$entry];
+	}//end candidatesOf()
 }//end class

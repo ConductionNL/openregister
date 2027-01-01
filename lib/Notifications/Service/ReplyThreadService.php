@@ -19,14 +19,15 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+ * @spec openspec/specs/integration-email/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Service;
 
-use OCA\OpenRegister\Db\EmailLinkMapperInterface;
+use OCA\OpenRegister\Contract\ReplyThreadResolutionInterface;
+use OCA\OpenRegister\Db\EmailLink\EmailLinkMessageIdsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Notifications\Service\Notification\ReplyThreadResolver;
@@ -35,21 +36,27 @@ use Throwable;
 /**
  * Resolves reply headers against the recorded links, within the caller's reach.
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+ * @spec openspec/specs/integration-email/spec.md
  */
-class ReplyThreadService {
+class ReplyThreadService implements ReplyThreadResolutionInterface {
+	/**
+	 * The header rules. Stateless, so this class builds it itself.
+	 *
+	 * @var ReplyThreadResolver
+	 */
+	private readonly ReplyThreadResolver $resolver;
+
 	/**
 	 * Constructor.
 	 *
-	 * @param EmailLinkMapperInterface           $links    The recorded links.
-	 * @param ObjectOperationsInterface $objects  Reads an object under the caller's rights.
-	 * @param ReplyThreadResolver       $resolver The header rules.
+	 * @param EmailLinkMessageIdsInterface $links   The recorded links.
+	 * @param ObjectOperationsInterface    $objects Reads an object under the caller's rights.
 	 */
 	public function __construct(
-		private readonly EmailLinkMapperInterface $links,
+		private readonly EmailLinkMessageIdsInterface $links,
 		private readonly ObjectOperationsInterface $objects,
-		private readonly ReplyThreadResolver $resolver,
 	) {
+		$this->resolver = new ReplyThreadResolver();
 	}//end __construct()
 
 	/**
@@ -59,7 +66,7 @@ class ReplyThreadService {
 	 *
 	 * @return array<string, mixed> The resolver's answer, with `scope: user`.
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	public function resolve(array $headers): array {
 		$answer = $this->resolver->resolve(
@@ -69,6 +76,45 @@ class ReplyThreadService {
 
 		return array_merge($answer, ['scope' => 'user']);
 	}//end resolve()
+
+	/**
+	 * Resolve a reply's headers across every object, for a granted system caller.
+	 *
+	 * Reached only in-process, through {@see ReplyThreadResolutionInterface}:
+	 * no route leads here, so an inbound request never resolves outside the
+	 * caller's reach. The same header order and refusals apply.
+	 *
+	 * @param array<string, mixed> $headers The `In-Reply-To` and `References` headers.
+	 *
+	 * @return array<string, mixed> The resolver's answer, with `scope: system`.
+	 *
+	 * @spec openspec/specs/integration-email/spec.md
+	 */
+	#[\Override]
+	public function resolveAsSystem(array $headers): array {
+		$answer = $this->resolver->resolve(
+			headers: $headers,
+			lookup: fn (string $messageId): ?array => $this->anyLink(messageId: $messageId)
+		);
+
+		return array_merge($answer, ['scope' => 'system']);
+	}//end resolveAsSystem()
+
+	/**
+	 * Every object a message is linked to, read or not.
+	 *
+	 * @param string $messageId The `Message-ID`.
+	 *
+	 * @return array{objectUuids: string[]}|null The link, or null when none.
+	 */
+	private function anyLink(string $messageId): ?array {
+		$uuids = array_values($this->links->objectUuidsByRfcMessageId(rfcMessageId: $messageId));
+		if ($uuids === []) {
+			return null;
+		}
+
+		return ['objectUuids' => $uuids];
+	}//end anyLink()
 
 	/**
 	 * The objects a message is linked to that the caller may read.

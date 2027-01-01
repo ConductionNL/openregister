@@ -16,12 +16,11 @@ use OCA\OpenRegister\Service\Hardening\HardeningPolicy;
 use OCA\OpenRegister\Service\SecurityService;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\SecurityService
- */
+#[CoversClass(\OCA\OpenRegister\Service\SecurityService::class)]
 final class SecurityServiceCeilingPortTest extends TestCase {
 
 	/**
@@ -31,15 +30,15 @@ final class SecurityServiceCeilingPortTest extends TestCase {
 	 */
 	public function testTheCeilingComesFromThePort(): void {
 		$ceiling = ['attemptsPerIdentity' => 3, 'attemptsPerAddress' => 7, 'windowSeconds' => 60, 'lockoutSeconds' => 120];
-		$port = $this->createMock(originalClassName: AuthRateLimitCeilingInterface::class);
+		$port = $this->createMock(AuthRateLimitCeilingInterface::class);
 		$port->expects($this->once())->method('authRateLimit')->willReturn($ceiling);
 
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
-		$cacheFactory->method('createDistributed')->willReturn($this->createMock(originalClassName: ICache::class));
+		$cacheFactory = $this->createMock(ICacheFactory::class);
+		$cacheFactory->method('createDistributed')->willReturn($this->createMock(ICache::class));
 
-		$service = new SecurityService($cacheFactory, $this->createMock(originalClassName: LoggerInterface::class), $port);
+		$service = new SecurityService($cacheFactory, $this->createMock(LoggerInterface::class), $port);
 
-		$this->assertSame(expected: $ceiling, actual: $service->describeAuthRateLimit());
+		$this->assertSame($ceiling, $service->describeAuthRateLimit());
 	}//end testTheCeilingComesFromThePort()
 
 	/**
@@ -48,6 +47,6 @@ final class SecurityServiceCeilingPortTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheHardeningPolicyImplementsThePort(): void {
-		$this->assertTrue(condition: is_subclass_of(HardeningPolicy::class, AuthRateLimitCeilingInterface::class));
+		$this->assertTrue(is_subclass_of(HardeningPolicy::class, AuthRateLimitCeilingInterface::class));
 	}//end testTheHardeningPolicyImplementsThePort()
 }//end class

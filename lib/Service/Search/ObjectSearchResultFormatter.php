@@ -31,45 +31,48 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Search;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaLabelsInterface;
 use OCA\OpenRegister\Service\Reference\ReferenceCardDeclaration;
-use OCP\IURLGenerator;
+use OCP\L10N\IFactory;
 use OCP\Search\SearchResultEntry;
 
 /**
  * Builds a `SearchResultEntry` for one OpenRegister object search result row.
+ *
+ * @spec openspec/specs/unified-search-provider/spec.md
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
 final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterInterface {
 
 	/**
-	 * Number of characters of context shown on each side of an excerpt match.
+	 * Reads a stored title in the reader's language.
 	 *
-	 * @var int
+	 * @var SearchHitLanguage
 	 */
-	private const EXCERPT_CONTEXT = 60;
+	private readonly SearchHitLanguage $language;
 
 	/**
 	 * Constructor for ObjectSearchResultFormatter.
 	 *
-	 * @param IURLGenerator $urlGenerator The URL generator service
-	 * @param AppDeepLinksInterface $deepLinkRegistry Deep link registry for URL, icon and app label resolution
+	 * @param SearchHitLinks $links Builds the links of a hit; its deep-link registry also resolves the
+	 *     icon and app label, and its excerpt draws the excerpt line
 	 * @param RegisterSchemaLabelsInterface $formatter Register and schema names and the schema icon
 	 * @param SearchResultDeclarations|null $declarations What each schema declares a result shows;
 	 *     absent keeps the derived title and subline for every schema
+	 * @param IFactory|null $l10nFactory The reader's language, for a translated title; absent reads English
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-abstractschemasearchprovider-must-search-only-within-its-configured-schema-under-the-same-rbac-and-multitenancy-contract-as-the-generic-search-provider
 	 */
 	public function __construct(
-		private readonly IURLGenerator $urlGenerator,
-		private readonly AppDeepLinksInterface $deepLinkRegistry,
+		private readonly SearchHitLinks $links,
 		private readonly RegisterSchemaLabelsInterface $formatter,
 		private readonly ?SearchResultDeclarations $declarations = null,
+		?IFactory $l10nFactory = null,
 	) {
+		$this->language = new SearchHitLanguage(l10nFactory: $l10nFactory);
 	}//end __construct()
 
 	/**
@@ -83,27 +86,60 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
+	#[\Override]
 	public function format(array|ObjectEntity $result, ?string $term): SearchResultEntry {
 		$hit = self::hitOf(result: $result);
 
-		$objectUrl = $this->resolveObjectUrl(hit: $hit);
+		$objectUrl = $this->links->objectUrl(hit: $hit);
 
 		$hit = $this->labelled(hit: $hit);
 
 		[$thumbnailUrl, $icon, $rounded] = $this->resolveIcon(hit: $hit);
 
+		[$title, $subline] = $this->titleAndSubline(hit: $hit, term: $term);
+
+		return new SearchResultEntry($thumbnailUrl, $title, $subline, $objectUrl, $icon, $rounded);
+	}//end format()
+
+	/**
+	 * A hit's title and subline, from the schema's search result declaration, else its reference card, else the object.
+	 *
+	 * @param ObjectSearchHit $hit  The labelled hit.
+	 * @param string|null     $term The search term.
+	 *
+	 * @return array{0: string, 1: string}
+	 */
+	private function titleAndSubline(ObjectSearchHit $hit, ?string $term): array {
 		$declared = $this->declarations?->forSchema(schemaId: $hit->schemaId());
 		$card = $this->declarations?->cardFor(schemaId: $hit->schemaId());
 
-		return new SearchResultEntry(
-			$thumbnailUrl,
-			($declared?->title(object: $hit->object()) ?? $card?->title(objectData: $hit->object()) ?? self::titleOf(hit: $hit)),
-			$this->buildSubline(hit: $hit, term: $term, declared: $declared, card: $card),
-			$objectUrl,
-			$icon,
-			$rounded
-		);
-	}//end format()
+		// The search result's own declaration wins over the card's summary.
+		$declaredSubline = ($declared?->subline(object: $hit->object()) ?? self::cardSummary(card: $card, object: $hit->object()));
+
+		return [
+			($declared?->title(object: $hit->object()) ?? $card?->title(objectData: $hit->object()) ?? $this->titleOf(hit: $hit)),
+			// A declared subline takes the excerpt's place; it is never empty.
+			$this->buildSubline(hit: $hit, tail: ($declaredSubline ?? $this->excerptOf(hit: $hit, term: $term))),
+		];
+	}//end titleAndSubline()
+
+	/**
+	 * Where a file attached to this object opens: its owning app's file route, or null for the object's own link.
+	 *
+	 * A route with a placeholder left unfilled, or a registry that fails,
+	 * answers null, so a file hit never opens a broken page.
+	 *
+	 * @param array|ObjectEntity $owner  The object the file is attached to.
+	 * @param int                $fileId The file id.
+	 *
+	 * @return string|null The URL, or null.
+	 *
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 */
+	#[\Override]
+	public function fileUrl(array|ObjectEntity $owner, int $fileId): ?string {
+		return $this->links->fileUrl(ids: self::hitOf(result: $owner)->ids(), fileId: $fileId);
+	}//end fileUrl()
 
 	/**
 	 * The search hit for one result, normalising an entity to its rendered data.
@@ -128,12 +164,8 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 * @return ObjectSearchHit The labelled hit.
 	 */
 	private function labelled(ObjectSearchHit $hit): ObjectSearchHit {
-		return $hit->withAppLabel(
-			$this->deepLinkRegistry->resolveDisplayName(
-				registerId: $hit->registerId(),
-				schemaId: $hit->schemaId()
-			)
-		);
+		$registration = $this->links->deepLinkRegistry->resolve(registerId: $hit->registerId(), schemaId: $hit->schemaId());
+		return $hit->withAppLabel($registration?->label());
 	}//end labelled()
 
 	/**
@@ -143,15 +175,20 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 *
 	 * @return string The title, "Unknown Object" when the hit carries none of them.
 	 */
-	private static function titleOf(ObjectSearchHit $hit): string {
-		$result = $hit->object();
+	private function titleOf(ObjectSearchHit $hit): string {
+		return ($this->language->localised(value: ($hit->object()['title'] ?? null)) ?? self::fallbackTitle(hit: $hit));
+	}//end titleOf()
+
+	/**
+	 * A hit's name, else its uuid, else a placeholder: for an object without a title.
+	 *
+	 * @param ObjectSearchHit $hit The hit.
+	 *
+	 * @return string
+	 */
+	private static function fallbackTitle(ObjectSearchHit $hit): string {
 		$name = $hit->selfData()['name'] ?? '';
 		$uuid = $hit->uuid();
-
-		if (isset($result['title']) === true && is_string($result['title']) === true) {
-			return $result['title'];
-		}
-
 		if (is_string($name) === true && $name !== '') {
 			return $name;
 		}
@@ -161,80 +198,7 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 		}
 
 		return 'Unknown Object';
-	}//end titleOf()
-
-	/**
-	 * The hit's link: the owning app's deep link when one is registered and
-	 * every placeholder in it filled, otherwise OpenRegister's own page.
-	 *
-	 * @param ObjectSearchHit $hit The search hit.
-	 *
-	 * @return string The link.
-	 *
-	 * @spec openspec/specs/deep-link-registry/spec.md
-	 */
-	private function resolveObjectUrl(ObjectSearchHit $hit): string {
-		// The object's own scalar properties come first, so a template can
-		// name one (`/apps/dossiq/cases/{case}`), and `@self` plus the
-		// resolved uuid, register and schema are merged over them: an own
-		// property named `uuid` or `owner` never hijacks the metadata.
-		$ids = $hit->ids();
-		$flatData = array_merge($this->ownLinkProperties(object: $hit->object()), $hit->selfData(), $ids);
-
-		$objectUrl = $this->deepLinkRegistry->resolveUrl(
-			registerId: $ids['register'],
-			schemaId: $ids['schema'],
-			objectData: $flatData
-		);
-
-		// A placeholder the object could not fill (its `case` is absent or empty:
-		// ownLinkProperties() passes neither) would leave a literal `{case}` in
-		// the link. Such a hit opens OpenRegister's own page instead of a broken
-		// one.
-		if ($objectUrl !== null && preg_match('/\{[A-Za-z0-9_]+\}/', $objectUrl) !== 1) {
-			return $objectUrl;
-		}
-
-		return $this->urlGenerator->linkToRoute(
-			'openregister.objects.show',
-			['register' => $ids['register'], 'schema' => $ids['schema'], 'id' => $ids['uuid']]
-		);
-	}//end resolveObjectUrl()
-
-	/**
-	 * The object's own properties a deep-link template may name: declared
-	 * (not `@self`, not an `_`-prefixed key the pipeline attached, the same
-	 * line {@see buildExcerpt()} draws) and scalar, and holding a value. An
-	 * empty or blank string and a boolean are left out, so the placeholder
-	 * stays unfilled and the hit falls back to OpenRegister's own page: filled
-	 * with nothing, `/apps/dossiq/cases/{case}` would become `/apps/dossiq/cases/`
-	 * and no brace would be left to notice it by. Values are URL-encoded,
-	 * because they land in a path and a value like `../settings` must not
-	 * walk out of it.
-	 *
-	 * @param array<string|int,mixed> $object The serialised object.
-	 *
-	 * @return array<string,string> Property name to encoded value.
-	 *
-	 * @spec openspec/specs/deep-link-registry/spec.md
-	 */
-	private function ownLinkProperties(array $object): array {
-		$properties = [];
-		foreach ($object as $key => $value) {
-			$key = (string)$key;
-			if ($key === '@self' || str_starts_with($key, '_') === true) {
-				continue;
-			}
-
-			if (is_scalar($value) === false || is_bool($value) === true || trim((string)$value) === '') {
-				continue;
-			}
-
-			$properties[$key] = rawurlencode((string)$value);
-		}
-
-		return $properties;
-	}//end ownLinkProperties()
+	}//end fallbackTitle()
 
 	/**
 	 * Icon precedence:
@@ -261,7 +225,7 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 			return [$mdiIconUrl, 'icon-openregister', false];
 		}
 
-		$icon = $this->deepLinkRegistry->resolveIcon(
+		$icon = $this->links->deepLinkRegistry->resolveIcon(
 			registerId: $hit->registerId(),
 			schemaId: $hit->schemaId()
 		) ?? 'icon-openregister';
@@ -278,38 +242,45 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 * term-driven match (or fallback summary/description) is available.
 	 *
 	 * @param ObjectSearchHit $hit  The search hit.
-	 * @param string|null     $term The search term, or null for filter-only.
-	 * @param SearchResultDeclaration|null  $declared What the hit's schema declares, or null.
-	 * @param ReferenceCardDeclaration|null $card     The reference card the hit's schema declares, or null.
+	 * @param string          $tail What follows the dash: the declared subline, else the excerpt; empty for none.
 	 *
 	 * @return string The composed subline.
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md
-	 * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
-	private function buildSubline(
-		ObjectSearchHit $hit,
-		?string $term,
-		?SearchResultDeclaration $declared = null,
-		?ReferenceCardDeclaration $card = null
-	): string {
-		$subline = implode(' · ', $this->sublineParts(hit: $hit));
-
-		// A declared subline takes the excerpt's place; the owner, register
-		// and schema in front of it stay, so the result still says whose it is.
-		// The search result's own declaration wins over the card's summary.
-		$declaredSubline = ($declared?->subline(object: $hit->object()) ?? self::cardSummary(card: $card, object: $hit->object()));
-		if ($declaredSubline !== null) {
-			return $subline . ' — ' . $declaredSubline;
-		}
-
-		$excerpt = $this->buildExcerpt(object: $hit->object(), term: (string)$term);
-		if ($excerpt !== '') {
-			$subline .= ' — ' . $excerpt;
-		}
-
-		return $subline;
+	private function buildSubline(ObjectSearchHit $hit, string $tail): string {
+		// The owner, register and schema stay in front of the tail, so the result still says whose it is.
+		return self::withExcerpt(subline: implode(' · ', $this->sublineParts(hit: $hit)), excerpt: $tail);
 	}//end buildSubline()
+
+	/**
+	 * The hit's excerpt: the search backend's snippet, else one built around the term.
+	 *
+	 * @param ObjectSearchHit $hit  The hit.
+	 * @param string|null     $term The search term.
+	 *
+	 * @return string The excerpt, possibly empty.
+	 */
+	private function excerptOf(ObjectSearchHit $hit, ?string $term): string {
+		return (self::snippetText(hit: $hit) ?? $this->links->excerpt->of(object: $hit->object(), term: (string)$term));
+	}//end excerptOf()
+
+	/**
+	 * The subline with the excerpt behind a dash, or alone when there is no excerpt.
+	 *
+	 * @param string $subline The owner, register and schema.
+	 * @param string $excerpt The excerpt, possibly empty.
+	 *
+	 * @return string
+	 */
+	private static function withExcerpt(string $subline, string $excerpt): string {
+		if ($excerpt === '') {
+			return $subline;
+		}
+
+		return $subline . ' — ' . $excerpt;
+	}//end withExcerpt()
 
 	/**
 	 * The card's summary as one line, `Label: value · Label: value`, or null when it shows none.
@@ -322,7 +293,7 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 *
 	 * @return string|null The summary.
 	 *
-	 * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
 	private static function cardSummary(?ReferenceCardDeclaration $card, array $object): ?string {
 		$rows = ($card?->summaryRows(objectData: $object) ?? []);
@@ -334,11 +305,37 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	}//end cardSummary()
 
 	/**
-	 * The owner, register and schema names a hit's subline names.
+	 * The matched passage the search attached as `@self.snippet`, as plain text, or null.
+	 *
+	 * The snippet was taken under REQ-SDL-002's rules (never a write-only or
+	 * encrypted property); a subline is text, so the marks are dropped and the
+	 * escaping undone.
+	 *
+	 * @param ObjectSearchHit $hit The search hit.
+	 *
+	 * @return string|null The passage, or null when the row carries none.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
+	 */
+	private static function snippetText(ObjectSearchHit $hit): ?string {
+		$text = ($hit->selfData()['snippet']['text'] ?? null);
+		if (is_string($text) === false || $text === '') {
+			return null;
+		}
+
+		return html_entity_decode(strip_tags($text), (ENT_QUOTES | ENT_HTML5), 'UTF-8');
+	}//end snippetText()
+
+	/**
+	 * The owner, register and schema names a hit's subline names, and the
+	 * archive member a content-search hit was found in.
 	 *
 	 * @param ObjectSearchHit $hit The hit.
 	 *
-	 * @return array<int, string> The owning app (or Open Register), then the register and schema names when known.
+	 * @return array<int, string> The owning app (or Open Register), then the register and schema names when known,
+	 *     then `archive › member` for a hit inside a zip attachment.
+	 *
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private function sublineParts(ObjectSearchHit $hit): array {
 		$parts = [self::ownerOf(appLabel: $hit->appLabel())];
@@ -350,8 +347,44 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 			$parts[] = $this->formatter->resolveSchemaName(schemaId: $hit->schemaId());
 		}
 
+		$member = self::matchedMemberOf(object: $hit->object());
+		if ($member !== null) {
+			$parts[] = $member;
+		}
+
 		return $parts;
 	}//end sublineParts()
+
+	/**
+	 * The archive and member a content-search hit was found in, as `archive.zip › path/in/archive.pdf`.
+	 *
+	 * Only for a hit whose matching text is in a member of a zip attachment;
+	 * a path inside the archive, never text from it.
+	 *
+	 * @param array $object The rendered object.
+	 *
+	 * @return string|null The archive and member, or null for any other hit.
+	 *
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 */
+	private static function matchedMemberOf(array $object): ?string {
+		$self = ($object['@self'] ?? []);
+		if (is_array($self) === false) {
+			return null;
+		}
+
+		$member = self::nonEmptyString(value: ($self['matchedMember'] ?? null));
+		if ($member === null) {
+			return null;
+		}
+
+		$archive = self::nonEmptyString(value: ($self['matchedFile'] ?? null));
+		if ($archive === null) {
+			return $member;
+		}
+
+		return $archive.' › '.$member;
+	}//end matchedMemberOf()
 
 	/**
 	 * The owner a subline names: the hit's app, or Open Register.
@@ -368,127 +401,19 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 		return 'Open Register';
 	}//end ownerOf()
 
-	/**
-	 * Build an excerpt around the first occurrence of the term.
-	 *
-	 * Walks the object's top-level scalar string values in property order
-	 * (skipping `@self`), returns ±EXCERPT_CONTEXT chars around the first
-	 * case-insensitive match of the term (ellipsised, matched substring
-	 * left verbatim). With no string match — numeric/relational hit or a
-	 * filter-only browse — falls back to `summary`, then a truncated
-	 * `description`, then an empty string. The object passed in is the
-	 * rendered object the user is allowed to read, so field-level security
-	 * already redacted hidden fields from the excerpt source.
-	 *
-	 * @param array $object The rendered object data.
-	 * @param string $term The search term (empty for filter-only browse).
-	 *
-	 * @return string The excerpt, or an empty string.
-	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Excerpt walks fields with several optional paths.
-	 * @SuppressWarnings(PHPMD.NPathComplexity)      Excerpt has multiple fallback branches.
-	 *
-	 * @spec openspec/specs/unified-search-provider/spec.md
-	 */
-	private function buildExcerpt(array $object, string $term): string {
-		if ($term !== '') {
-			$excerpt = $this->termExcerpt(object: $object, term: $term);
-			if ($excerpt !== null) {
-				return $excerpt;
-			}
-		}
-
-		return self::fallbackExcerpt(object: $object);
-	}//end buildExcerpt()
 
 	/**
-	 * The excerpt around the term in the first of the object's own string values that holds it.
+	 * A value when it is a non-empty string, else null.
 	 *
-	 * @param array  $object The rendered object data.
-	 * @param string $term   The (non-empty) search term.
+	 * @param mixed $value The value.
 	 *
-	 * @return string|null The excerpt, or null when no own string value holds the term.
+	 * @return string|null
 	 */
-	private function termExcerpt(array $object, string $term): ?string {
-		foreach ($object as $key => $value) {
-			// Only the object's OWN properties are excerpt material.
-			// `@self` is metadata, and an `_`-prefixed key is reserved:
-			// it is something the pipeline attached, not something the
-			// schema declares and field-level security rendered. Now that
-			// file text is in scope, that distinction is load-bearing. A
-			// chunk carries the text of a whole FILE, which can hold
-			// values the reader is redacted out of on the object, so an
-			// excerpt drawn from an attached key would leak past a
-			// redaction that the object itself still honours.
-			if ($key === '@self' || str_starts_with((string)$key, '_') === true || is_string($value) === false) {
-				continue;
-			}
-
-			$excerpt = $this->excerptAround(value: $value, term: $term);
-			if ($excerpt !== null) {
-				return $excerpt;
-			}
-		}
-
-		return null;
-	}//end termExcerpt()
-
-	/**
-	 * The excerpt without a term match: the summary, else the description truncated to 100 characters, else ''.
-	 *
-	 * @param array $object The rendered object data.
-	 *
-	 * @return string The excerpt, or an empty string.
-	 */
-	private static function fallbackExcerpt(array $object): string {
-		// Fallback chain: summary → truncated description → empty.
-		if (isset($object['summary']) === true && is_string($object['summary']) === true && $object['summary'] !== '') {
-			return $object['summary'];
-		}
-
-		if (isset($object['description']) === true && is_string($object['description']) === true && $object['description'] !== '') {
-			$description = $object['description'];
-			if (mb_strlen($description) > 100) {
-				return mb_substr($description, 0, 100) . '…';
-			}
-
-			return $description;
-		}
-
-		return '';
-	}//end fallbackExcerpt()
-
-	/**
-	 * Cut a ±context window around the first case-insensitive match of the
-	 * term, ellipsising the edges.
-	 *
-	 * @param string $value The full field value.
-	 * @param string $term  The (non-empty) search term.
-	 *
-	 * @return string|null The ellipsised fragment with the matched substring
-	 *                     verbatim, or null when the value does not contain the term.
-	 *
-	 * @spec openspec/specs/unified-search-provider/spec.md
-	 */
-	private function excerptAround(string $value, string $term): ?string {
-		$position = mb_stripos($value, $term);
-		if ($position === false) {
+	private static function nonEmptyString(mixed $value): ?string {
+		if (is_string($value) === false || $value === '') {
 			return null;
 		}
 
-		$start = max(0, ($position - self::EXCERPT_CONTEXT));
-		$end = min(mb_strlen($value), ($position + mb_strlen($term) + self::EXCERPT_CONTEXT));
-
-		$fragment = mb_substr($value, $start, ($end - $start));
-
-		if ($start > 0) {
-			$fragment = '…' . $fragment;
-		}
-
-		if ($end < mb_strlen($value)) {
-			$fragment .= '…';
-		}
-
-		return $fragment;
-	}//end excerptAround()
+		return $value;
+	}//end nonEmptyString()
 }//end class

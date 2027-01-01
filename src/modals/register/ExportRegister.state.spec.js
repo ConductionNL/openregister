@@ -1,10 +1,11 @@
-/**
+/*!
  * The export dialog's own state: the titles it shows and what closing resets.
  *
  * @spec exclude Unit tests of client-side export dialog state.
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import ExportRegister from './ExportRegister.vue'
 import { navigationStore, registerStore, schemaStore } from '../../store/store.js'
 
@@ -44,11 +45,18 @@ describe('ExportRegister state', () => {
 		schemaStore.schemaItem = null
 	})
 
-	it('starts with Excel selected and the five formats offered', () => {
+	it('starts with Excel selected and the six formats offered', () => {
 		const ctx = context()
 
 		expect(ctx.exportFormat).toBe('excel')
-		expect(ctx.exportFormats.map((format) => format.value)).toEqual(['excel', 'csv', 'tsv', 'json', 'xml'])
+		expect(ctx.exportFormats.map((format) => format.value)).toEqual([
+			'excel',
+			'csv',
+			'tsv',
+			'json',
+			'xml',
+			'pdf',
+		])
 		expect(ctx.loading).toBe(false)
 		expect(ctx.error).toBeNull()
 	})

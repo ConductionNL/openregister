@@ -1,7 +1,8 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  */
+
 import { qualityStore } from '../../store/store.js'
 
 /**
@@ -30,7 +31,9 @@ export function qualityPaging(fetchAction, prefix) {
 			 * @spec exclude UI pagination handler — delegates to the store's fetch action
 			 */
 			async nextPage() {
-				await this.fetchPage(this[`${prefix}Offset`] + this[`${prefix}Limit`])
+				await this.fetchPage(
+					this[`${prefix}Offset`] + this[`${prefix}Limit`],
+				)
 			},
 
 			/**
@@ -40,8 +43,10 @@ export function qualityPaging(fetchAction, prefix) {
 			 */
 			fetchPage(offset) {
 				return qualityStore[fetchAction](
-					qualityStore.selectedRegister,
-					qualityStore.selectedSchema,
+					{
+						register: qualityStore.selectedRegister,
+						schema: qualityStore.selectedSchema,
+					},
 					{ limit: this[`${prefix}Limit`], offset },
 				)
 			},

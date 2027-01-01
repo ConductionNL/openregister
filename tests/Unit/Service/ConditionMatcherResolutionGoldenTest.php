@@ -41,6 +41,7 @@ use OCA\OpenRegister\Service\Rbac\MemberOfResolver;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -86,7 +87,7 @@ class ConditionMatcherResolutionGoldenTest extends TestCase {
 				}
 
 				$organisation = new Organisation();
-				$organisation->setUuid('org-' . (OrganisationContext::current() ?? 'session'));
+				$organisation->setUuid('org-' . ((new OrganisationContext())->current() ?? 'session'));
 				return $organisation;
 			}
 		);
@@ -108,9 +109,9 @@ class ConditionMatcherResolutionGoldenTest extends TestCase {
 		if ($withResolver === true) {
 			$resolver = $this->createMock(MemberOfResolver::class);
 			$resolver->method('resolveOperators')->willReturnCallback(
-				static fn (array $operators, ?string $userId, callable $resolveSibling): ?array => [
-					'$in' => ['m-' . ($userId ?? 'anon')],
-					'siblings' => array_map($resolveSibling, array_diff_key($operators, [MemberOfResolver::OPERATOR => true])),
+				static fn (array $operators, array $caller): ?array => [
+					'$in' => ['m-' . ($caller['userId'] ?? 'anon')],
+					'siblings' => array_map($caller['resolveSibling'], array_diff_key($operators, [MemberOfResolver::OPERATOR => true])),
 				]
 			);
 		}
@@ -165,10 +166,10 @@ class ConditionMatcherResolutionGoldenTest extends TestCase {
 	 * @param mixed $signedIn  What it resolves to for a signed-in caller.
 	 * @param mixed $anonymous What it resolves to for an anonymous caller.
 	 *
-	 * @dataProvider tokens
 	 *
 	 * @return void
 	 */
+	#[DataProvider('tokens')]
 	public function testTokenResolution(mixed $token, mixed $signedIn, mixed $anonymous): void {
 		self::assertSame($signedIn, $this->matcher(signedIn: true)->resolveDynamicValue(value: $token));
 		self::assertSame($anonymous, $this->matcher(signedIn: false)->resolveDynamicValue(value: $token));
@@ -213,8 +214,8 @@ class ConditionMatcherResolutionGoldenTest extends TestCase {
 		$seen   = [];
 		$seen[] = $matcher->resolveDynamicValue(value: '$organisation');
 		$seen[] = $matcher->resolveDynamicValue(value: '$organisation.uuid');
-		$seen[] = OrganisationContext::run('ctx', static fn (): mixed => $matcher->resolveDynamicValue(value: '$organisation'));
-		$seen[] = OrganisationContext::run('ctx', static fn (): mixed => $matcher->resolveDynamicValue(value: '$activeOrganisation'));
+		$seen[] = (new OrganisationContext())->run('ctx', static fn (): mixed => $matcher->resolveDynamicValue(value: '$organisation'));
+		$seen[] = (new OrganisationContext())->run('ctx', static fn (): mixed => $matcher->resolveDynamicValue(value: '$activeOrganisation'));
 		$seen[] = $matcher->resolveDynamicValue(value: '$activeOrganisation');
 
 		self::assertSame(['org-session', 'org-session', 'org-ctx', 'org-ctx', 'org-session'], $seen);
@@ -270,10 +271,10 @@ class ConditionMatcherResolutionGoldenTest extends TestCase {
 	 * @param bool  $signedIn  The outcome for a signed-in caller.
 	 * @param bool  $anonymous The outcome for an anonymous caller.
 	 *
-	 * @dataProvider conditionCases
 	 *
 	 * @return void
 	 */
+	#[DataProvider('conditionCases')]
 	public function testObjectMatchesConditions(array $object, array $match, bool $signedIn, bool $anonymous): void {
 		self::assertSame($signedIn, $this->matcher(signedIn: true)->objectMatchesConditions($object, $match));
 		self::assertSame($anonymous, $this->matcher(signedIn: false)->objectMatchesConditions($object, $match));

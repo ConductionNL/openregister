@@ -22,13 +22,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Structural: the file extract route.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class FileExtractRouteTest extends TestCase {
 
 	/**
@@ -37,7 +37,7 @@ class FileExtractRouteTest extends TestCase {
 	 * @return void
 	 */
 	public function testOneRouteAnswersFileExtract(): void {
-		$declared = require dirname(__DIR__, 3) . '/appinfo/routes.php';
+		$declared = \OCA\OpenRegister\Tests\Unit\Support\DeclaredRoutes::expanded();
 		$names    = [];
 		foreach (($declared['routes'] ?? []) as $route) {
 			$path = preg_replace(pattern: '/\{[^}]+\}/', replacement: '{}', subject: (string) ($route['url'] ?? ''));
@@ -46,6 +46,6 @@ class FileExtractRouteTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: ['fileExtraction#extract'], actual: $names);
+		$this->assertSame(['fileExtraction#extract'], $names);
 	}//end testOneRouteAnswersFileExtract()
 }//end class

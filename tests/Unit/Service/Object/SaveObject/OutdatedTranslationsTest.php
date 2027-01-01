@@ -23,6 +23,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\OutdatedTranslations;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Kernel\Contracts\Core\SourceLanguagesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\DerivedTranslationsInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -82,14 +83,15 @@ class OutdatedTranslationsTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider changes
 	 *
 	 * @param mixed $old     The old property value.
 	 * @param mixed $new     The new property value.
 	 * @param bool  $flagged Whether the derived translations are marked.
 	 *
 	 * @return void
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-source-text-change-marks-translations-as-outdated
 	 */
+	#[DataProvider('changes')]
 	public function testFlagsOnlyASourceChange(mixed $old, mixed $new, bool $flagged): void {
 		$this->flag(old: ['title' => $old], new: ['title' => $new], uuid: 'u-1');
 

@@ -20,12 +20,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\SearchLeafScope;
 use OCA\OpenRegister\Db\Schema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\SearchLeaf
- * @uses   \OCA\OpenRegister\Db\MagicMapper\SearchLeafScope
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\SearchLeaf::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchLeafScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class SearchLeafNullSafeMatchTest extends TestCase {
 
 	/**
@@ -36,7 +37,7 @@ class SearchLeafNullSafeMatchTest extends TestCase {
 	 * @return SearchLeafScope
 	 */
 	private function scope(bool $isPostgres): SearchLeafScope {
-		return new SearchLeafScope($this->createMock(Schema::class), $isPostgres);
+		return new SearchLeafScope(new Schema(), $isPostgres);
 	}//end scope()
 
 	/**

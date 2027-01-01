@@ -28,7 +28,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+ * @spec openspec/specs/dsar-deadline-escalation/spec.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Psr\Log\LoggerInterface;
  *
  * @psalm-suppress UnusedClass Instantiated by the NC background-job framework (appinfo/info.xml).
  *
- * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+ * @spec openspec/specs/dsar-deadline-escalation/spec.md
  *   (Requirement: Time-dependent calculated fields re-evaluate without object writes)
  */
 class TemporalCalculationSweepJob extends TimedJob {
@@ -103,18 +103,29 @@ class TemporalCalculationSweepJob extends TimedJob {
 	) {
 		parent::__construct(time: $time);
 
+		$this->setInterval(seconds: self::configuredInterval(appConfig: $appConfig));
+
+	}//end __construct()
+
+	/**
+	 * The configured sweep interval in seconds, or the default when it is below the minimum.
+	 *
+	 * @param IAppConfig $appConfig The app configuration.
+	 *
+	 * @return int The interval in seconds.
+	 */
+	private static function configuredInterval(IAppConfig $appConfig): int {
 		$interval = (int)$appConfig->getValueString(
 			app: self::APP_ID,
 			key: self::CONFIG_KEY_INTERVAL,
 			default: (string)self::DEFAULT_INTERVAL_SECONDS
 		);
 		if ($interval < self::MIN_INTERVAL_SECONDS) {
-			$interval = self::DEFAULT_INTERVAL_SECONDS;
+			return self::DEFAULT_INTERVAL_SECONDS;
 		}
 
-		$this->setInterval(seconds: $interval);
-
-	}//end __construct()
+		return $interval;
+	}//end configuredInterval()
 
 	/**
 	 * Drive the temporal re-evaluation sweep.
@@ -125,9 +136,10 @@ class TemporalCalculationSweepJob extends TimedJob {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 *
-	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md
 	 *   (Scenario: Untouched case crosses the reminder tier)
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		if ($this->isSweepEnabled() === false) {
 			$this->logDisabled();

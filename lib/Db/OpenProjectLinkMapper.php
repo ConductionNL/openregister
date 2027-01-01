@@ -33,6 +33,10 @@ use OCP\IDBConnection;
 class OpenProjectLinkMapper extends QBMapper implements OpenProjectLinkMapperInterface {
 
 	use ObjectKeyLinkTrait;
+	// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- Psalm only reads @use from a /** */ block.
+	/**
+	 * @use FindLinksByObjectUuidTrait<OpenProjectLink>
+	 */
 	use FindLinksByObjectUuidTrait;
 	use DeleteLinksByObjectUuidTrait;
 	/**
@@ -52,6 +56,7 @@ class OpenProjectLinkMapper extends QBMapper implements OpenProjectLinkMapperInt
 	 *
 	 * @return OpenProjectLink|null The link or null if not found.
 	 */
+	#[\Override]
 	public function findByObjectAndWorkPackage(string $objectUuid, int $workPackageId): ?OpenProjectLink {
 		$link = $this->findObjectLink(objectUuid: $objectUuid, key: new LinkColumn(name: 'work_package_id', value: $workPackageId));
 		if ($link instanceof OpenProjectLink) {
@@ -73,6 +78,7 @@ class OpenProjectLinkMapper extends QBMapper implements OpenProjectLinkMapperInt
 	 *
 	 * @return int Number of deleted rows.
 	 */
+	#[\Override]
 	public function deleteByObjectAndWorkPackage(string $objectUuid, int $workPackageId): int {
 		return $this->deleteObjectLinks(objectUuid: $objectUuid, key: new LinkColumn(name: 'work_package_id', value: $workPackageId));
 	}//end deleteByObjectAndWorkPackage()

@@ -5,14 +5,15 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 </script>
 
 <template>
-	<NcDialog
-		name="Analyze Schema Properties"
+	<CnDialog
+		:name="t('openregister', 'Analyze schema properties')"
 		size="large"
 		@update:open="handleDialogClose">
 		<NcNoteCard v-if="success" type="success">
 			<p>
-				Schema successfully updated with
-				{{ selectedProperties.length }} properties
+				{{ t('openregister', 'Schema successfully updated') }}.
+				{{ t('openregister', 'Properties') }}:
+				{{ selectedProperties.length }}
 			</p>
 		</NcNoteCard>
 
@@ -114,7 +115,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 					<template #icon>
 						<DatabaseSearch :size="20" />
 					</template>
-					Analyze Objects
+					{{ t('openregister', 'Analyze objects') }}
 				</NcButton>
 
 				<NcButton
@@ -124,19 +125,19 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 					<template #icon>
 						<Refresh :size="20" />
 					</template>
-					Re-analyze
+					{{ t('openregister', 'Re-analyze') }}
 				</NcButton>
 			</div>
 
 			<!-- Discovered Properties -->
 			<div v-if="explorationData && !loading" class="discovered-properties">
-				<h3>{{ t('openregister', 'Discovered Properties') }}</h3>
+				<h3>{{ t('openregister', 'Discovered properties') }}</h3>
 
 				<!-- Filter Controls -->
 				<div class="property-filters">
 					<div class="filter-section">
 						<label class="filter-label">{{
-							t('openregister', 'Filter Properties')
+							t('openregister', 'Filter properties')
 						}}</label>
 						<NcTextField
 							v-model="propertyFilter"
@@ -150,21 +151,21 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 
 					<div class="filter-section">
 						<label class="filter-label">{{
-							t('openregister', 'Confidence Level')
+							t('openregister', 'Confidence level')
 						}}</label>
 						<NcSelect
 							v-model="confidenceFilter"
-							inputLabel="Confidence Filter"
+							:inputLabel="t('openregister', 'Confidence level')"
 							:options="confidenceFilterOptions" />
 					</div>
 
 					<div class="filter-section">
 						<label class="filter-label">{{
-							t('openregister', 'Property Type')
+							t('openregister', 'Property type')
 						}}</label>
 						<NcSelect
 							v-model="typeFilter"
-							inputLabel="Type Filter"
+							:inputLabel="t('openregister', 'Property type')"
 							:options="typeFilterOptions" />
 					</div>
 				</div>
@@ -223,7 +224,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 												!== 'existing'
 										"
 										class="new-property-status">
-										{{ t('openregister', 'New Property') }}
+										{{ t('openregister', 'New property') }}
 									</span>
 									<!-- Existing Property Improvement Status -->
 									<span
@@ -232,7 +233,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 											=== 'existing'
 										"
 										class="improvement-status">
-										{{ t('openregister', 'Improved Property') }}
+										{{ t('openregister', 'Improved property') }}
 									</span>
 									<!-- Issues Badge -->
 									<span
@@ -242,9 +243,15 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 										"
 										class="issues-badge">
 										{{
-											t('openregister', '{count} issues', {
-												count: suggestion.issues.length,
-											})
+											n(
+												'openregister',
+												'{count} issue',
+												'{count} issues',
+												suggestion.issues.length,
+												{
+													count: suggestion.issues.length,
+												},
+											)
 										}}
 									</span>
 								</div>
@@ -268,7 +275,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 						<div class="property-details">
 							<div class="detail-item">
 								<span class="detail-label">{{
-									t('openregister', 'Recommended Type:')
+									t('openregister', 'Recommended type:')
 								}}</span>
 								<span class="detail-value">{{
 									suggestion.recommended_type
@@ -279,7 +286,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 								v-if="suggestion.detected_format"
 								class="detail-item">
 								<span class="detail-label">{{
-									t('openregister', 'Detected Format:')
+									t('openregister', 'Detected format:')
 								}}</span>
 								<span class="detail-value format-badge">{{
 									suggestion.detected_format
@@ -293,7 +300,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 								"
 								class="detail-item">
 								<span class="detail-label">{{
-									t('openregister', 'Type Variations:')
+									t('openregister', 'Type variations:')
 								}}</span>
 								<span class="detail-value">{{
 									suggestion.type_variations.join(', ')
@@ -302,7 +309,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 
 							<div v-if="suggestion.numeric_range" class="detail-item">
 								<span class="detail-label">{{
-									t('openregister', 'Numeric Range:')
+									t('openregister', 'Numeric range:')
 								}}</span>
 								<span class="detail-value"
 									>{{ suggestion.numeric_range.min }} -
@@ -319,18 +326,18 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 								"
 								class="detail-item">
 								<span class="detail-label">{{
-									t('openregister', 'Length Range:')
+									t('openregister', 'Length range:')
 								}}</span>
 								<span class="detail-value"
 									>{{ suggestion.min_length }} -
-									{{ suggestion.max_length }} characters</span
+									{{ suggestion.max_length }}</span
 								>
 							</div>
 							<div
 								v-else-if="suggestion.max_length > 0"
 								class="detail-item">
 								<span class="detail-label">{{
-									t('openregister', 'Max Length:')
+									t('openregister', 'Max length:')
 								}}</span>
 								<span class="detail-value">{{
 									suggestion.max_length
@@ -376,7 +383,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 								"
 								class="detail-item">
 								<span class="detail-label">{{
-									t('openregister', 'Current Type:')
+									t('openregister', 'Current type:')
 								}}</span>
 								<span class="detail-value type-warning">{{
 									suggestion.current_type
@@ -392,7 +399,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 								&& suggestion.issues.length > 0
 							"
 							class="improvement-details">
-							<h5>{{ t('openregister', 'Detected Issues:') }}</h5>
+							<h5>{{ t('openregister', 'Detected issues:') }}</h5>
 							<div class="issues-list">
 								<div
 									v-for="(issue, issueIndex) in getIssueDetails(
@@ -445,7 +452,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 							"
 							class="property-examples">
 							<div class="examples-header">
-								<h5>{{ t('openregister', 'Sample Values:') }}</h5>
+								<h5>{{ t('openregister', 'Sample values:') }}</h5>
 							</div>
 							<div class="example-values">
 								<span
@@ -464,19 +471,22 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 							v-if="isPropertySelected(suggestion.property_name)"
 							class="property-config">
 							<h5>
-								{{ t('openregister', 'Property Configuration:') }}
+								{{ t('openregister', 'Property configuration:') }}
 							</h5>
 
 							<div class="config-fields">
 								<NcTextField
 									v-model="propertyConfig(suggestion).title"
-									:label="t('openregister', 'Property Title')"
+									:label="t('openregister', 'Property title')"
 									:placeholder="suggestion.property_name" />
 
 								<NcTextField
-									v-model="propertyConfig(suggestion).technicalDescription"
+									v-model="
+										propertyConfig(suggestion)
+											.technicalDescription
+									"
 									:label="
-										t('openregister', 'Technical Description')
+										t('openregister', 'Technical description')
 									"
 									:placeholder="
 										t(
@@ -492,7 +502,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 									"
 									v-model="propertyConfig(suggestion).type"
 									:options="typeOptions"
-									:inputLabel="t('openregister', 'Property Type')"
+									:inputLabel="t('openregister', 'Property type')"
 									:labelOutside="true" />
 
 								<NcSelect
@@ -509,11 +519,13 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 									"
 									class="constraints-section">
 									<h5>
-										{{ t('openregister', 'String Constraints') }}
+										{{ t('openregister', 'String constraints') }}
 									</h5>
 									<NcTextField
-										v-model="propertyConfig(suggestion).maxLength"
-										:label="t('openregister', 'Max Length')"
+										v-model="
+											propertyConfig(suggestion).maxLength
+										"
+										:label="t('openregister', 'Max length')"
 										type="number"
 										:placeholder="
 											suggestion.max_length
@@ -522,8 +534,10 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 										" />
 
 									<NcTextField
-										v-model="propertyConfig(suggestion).minLength"
-										:label="t('openregister', 'Min Length')"
+										v-model="
+											propertyConfig(suggestion).minLength
+										"
+										:label="t('openregister', 'Min length')"
 										type="number"
 										:placeholder="
 											suggestion.min_length
@@ -546,7 +560,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 									"
 									class="constraints-section">
 									<h5>
-										{{ t('openregister', 'Number Constraints') }}
+										{{ t('openregister', 'Number constraints') }}
 									</h5>
 									<NcTextField
 										v-model="propertyConfig(suggestion).minimum"
@@ -559,29 +573,37 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 										type="number" />
 
 									<NcTextField
-										v-model="propertyConfig(suggestion).multipleOf"
-										:label="t('openregister', 'Multiple Of')"
+										v-model="
+											propertyConfig(suggestion).multipleOf
+										"
+										:label="t('openregister', 'Multiple of')"
 										type="number" />
 
 									<NcCheckboxRadioSwitch
-										v-model="propertyConfig(suggestion).exclusiveMin">
-										{{ t('openregister', 'Exclusive Minimum') }}
+										v-model="
+											propertyConfig(suggestion).exclusiveMin
+										">
+										{{ t('openregister', 'Exclusive minimum') }}
 									</NcCheckboxRadioSwitch>
 
 									<NcCheckboxRadioSwitch
-										v-model="propertyConfig(suggestion).exclusiveMax">
-										{{ t('openregister', 'Exclusive Maximum') }}
+										v-model="
+											propertyConfig(suggestion).exclusiveMax
+										">
+										{{ t('openregister', 'Exclusive maximum') }}
 									</NcCheckboxRadioSwitch>
 								</div>
 
 								<!-- Property Behaviors - Compact Two Column Layout -->
 								<div class="behaviors-section">
 									<h5>
-										{{ t('openregister', 'Property Behaviors') }}
+										{{ t('openregister', 'Property behaviors') }}
 									</h5>
 									<div class="behaviors-grid">
 										<div
-											v-for="(column, columnIndex) in behaviorColumns"
+											v-for="(
+												column, columnIndex
+											) in behaviorColumns"
 											:key="columnIndex"
 											class="behavior-column">
 											<div
@@ -590,7 +612,9 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 												class="behavior-item">
 												<NcCheckboxRadioSwitch
 													v-model="
-														propertyConfig(suggestion)[behavior.field]
+														propertyConfig(suggestion)[
+															behavior.field
+														]
 													">
 													{{ behavior.label }}
 												</NcCheckboxRadioSwitch>
@@ -606,8 +630,10 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 									:placeholder="suggestion.property_name" />
 
 								<NcTextArea
-									v-model="propertyConfig(suggestion).userDescription"
-									:label="t('openregister', 'User Description')"
+									v-model="
+										propertyConfig(suggestion).userDescription
+									"
+									:label="t('openregister', 'User description')"
 									:placeholder="
 										t(
 											'openregister',
@@ -617,7 +643,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 
 								<NcTextField
 									v-model="propertyConfig(suggestion).example"
-									:label="t('openregister', 'Example Value')"
+									:label="t('openregister', 'Example value')"
 									:placeholder="
 										t(
 											'openregister',
@@ -688,10 +714,10 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 
 					<div class="summary-actions">
 						<NcButton variant="secondary" @click="clearSelection">
-							{{ t('openregister', 'Clear Selection') }}
+							{{ t('openregister', 'Clear selection') }}
 						</NcButton>
 						<NcButton variant="secondary" @click="selectAll">
-							{{ t('openregister', 'Select All') }}
+							{{ t('openregister', 'Select all') }}
 						</NcButton>
 						<NcButton
 							variant="primary"
@@ -700,7 +726,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 							<template #icon>
 								<Check :size="20" />
 							</template>
-							{{ t('openregister', 'Apply Changes') }}
+							{{ t('openregister', 'Apply changes') }}
 						</NcButton>
 					</div>
 				</div>
@@ -718,7 +744,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 						{{
 							analysisStarted
 								? t('openregister', 'Analyzing...')
-								: t('openregister', 'Analyze Objects')
+								: t('openregister', 'Analyze objects')
 						}}
 					</NcButton>
 				</div>
@@ -733,14 +759,14 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 				</div>
 			</div>
 		</div>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcProgressBar,
@@ -798,10 +824,7 @@ const ISSUE_CATEGORIES = {
  */
 function shapeIssueDescriptions() {
 	return {
-		type_mismatch: t(
-			'openregister',
-			'Data type does not match observed values',
-		),
+		type_mismatch: t('openregister', 'Data type does not match observed values'),
 
 		missing_format: t('openregister', 'Format constraint is missing'),
 
@@ -821,10 +844,7 @@ function lengthIssueDescriptions() {
 			'Maximum length constraint is missing',
 		),
 
-		max_length_too_small: t(
-			'openregister',
-			'Maximum length is too restrictive',
-		),
+		max_length_too_small: t('openregister', 'Maximum length is too restrictive'),
 	}
 }
 
@@ -867,13 +887,17 @@ function issueDescriptions() {
  */
 function dateTimeFormatOptions() {
 	return [
-		{ label: 'Date (YYYY-MM-DD)', value: 'date', key: 'date' },
 		{
-			label: 'Date Time (ISO 8601)',
+			label: t('openregister', 'Date (YYYY-MM-DD)'),
+			value: 'date',
+			key: 'date',
+		},
+		{
+			label: t('openregister', 'Date and time (ISO 8601)'),
 			value: 'date-time',
 			key: 'date-time',
 		},
-		{ label: 'Time (HH:MM:SS)', value: 'time', key: 'time' },
+		{ label: t('openregister', 'Time (HH:MM:SS)'), value: 'time', key: 'time' },
 	]
 }
 
@@ -884,13 +908,13 @@ function dateTimeFormatOptions() {
  */
 function commonFormatOptions() {
 	return [
-		{ label: 'None', value: '', key: 'none' },
+		{ label: t('openregister', 'None'), value: '', key: 'none' },
 		...dateTimeFormatOptions(),
-		{ label: 'Email', value: 'email', key: 'email' },
-		{ label: 'URL', value: 'url', key: 'url' },
+		{ label: t('openregister', 'Email'), value: 'email', key: 'email' },
+		{ label: t('openregister', 'URL'), value: 'url', key: 'url' },
 		{ label: 'UUID', value: 'uuid', key: 'uuid' },
-		{ label: 'Hostname', value: 'hostname', key: 'hostname' },
-		{ label: 'Color (Hex)', value: 'color', key: 'color' },
+		{ label: t('openregister', 'Hostname'), value: 'hostname', key: 'hostname' },
+		{ label: t('openregister', 'Colour (hex)'), value: 'color', key: 'color' },
 	]
 }
 
@@ -931,25 +955,246 @@ function propertyUpdateOf(config) {
  * @return {Promise<object>} The endpoint's answer
  */
 async function postPropertyUpdates(propertyUpdates) {
-	const endpoint = `/index.php/apps/openregister/api/schemas/${schemaStore.schemaItem.id}/update-from-exploration`
+	const endpoint = `/index.php/apps/openregister/api/v1/schemas/${schemaStore.schemaItem.id}/update-from-exploration`
 
-	const response = await fetch(endpoint, withRequestToken({
+	const init = withRequestToken({
 		method: 'POST',
-		headers: {
-			'Content-Type': 'application/json',
-		},
-		body: JSON.stringify({
-			properties: propertyUpdates,
-		}),
-	}))
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify({ properties: propertyUpdates }),
+	})
 
-	return jsonOrThrow(response)
+	return jsonOrThrow(await fetch(endpoint, init))
+}
+
+/**
+ * The first column of property behaviour switches.
+ *
+ * @param {Function} tr The translate function
+ * @return {Array<object>} A field and label each
+ */
+function behaviorColumnOne(tr) {
+	return [
+		{ field: 'required', label: tr('openregister', 'Required field') },
+		{ field: 'immutable', label: tr('openregister', 'Immutable') },
+		{ field: 'deprecated', label: tr('openregister', 'Deprecated') },
+		{ field: 'visible', label: tr('openregister', 'Visible to users') },
+	]
+}
+
+/**
+ * The second column of property behaviour switches.
+ *
+ * @param {Function} tr The translate function
+ * @return {Array<object>} A field and label each
+ */
+function behaviorColumnTwo(tr) {
+	return [
+		{
+			field: 'hideOnCollection',
+			label: tr('openregister', 'Hide in list view'),
+		},
+		{ field: 'hideOnForm', label: tr('openregister', 'Hide in forms') },
+		{ field: 'facetable', label: tr('openregister', 'Enable faceting') },
+	]
+}
+
+/**
+ * The counts shown above the analysis results.
+ *
+ * @param {Function} tr The translate function
+ * @param {object} source The exploration `data` and the `selected` properties
+ * @return {Array<object>} One label and value per card
+ */
+function summaryCardList(tr, source) {
+	const { data, selected } = source
+	const summary = data.analysis_summary
+	const discovered = Object.keys(data.discovered_properties || {}).length
+	const added = summary?.new_properties_count || discovered
+	const improved = summary?.existing_properties_improvements || 0
+	return [
+		[tr('openregister', 'Objects analyzed'), data.total_objects],
+		[tr('openregister', 'New properties'), added],
+		[tr('openregister', 'Existing improvements'), improved],
+		[tr('openregister', 'Selected'), selected.length],
+	].map(([label, value]) => ({ label, value }))
+}
+
+/**
+ * Static property-type select options.
+ *
+ * @return {Array<object>} The options
+ */
+function typeOptionList() {
+	return [
+		{ label: 'String', value: 'string', key: 'string' },
+		{ label: 'Integer', value: 'integer', key: 'integer' },
+		{ label: t('openregister', 'Number'), value: 'number', key: 'number' },
+		{ label: 'Boolean', value: 'boolean', key: 'boolean' },
+		{ label: 'Array', value: 'array', key: 'array' },
+		{ label: t('openregister', 'Object'), value: 'object', key: 'object' },
+	]
+}
+
+/**
+ * The analysis steps that gather the data: read the objects and what they hold.
+ *
+ * @return {Array<string>} The translated steps
+ */
+function dataGatheringSteps() {
+	return [
+		t('openregister', 'Retrieve all objects for this schema'),
+		t('openregister', 'Extract properties from each object'),
+		t('openregister', 'Detect data types and patterns'),
+	]
+}
+
+/**
+ * The analysis steps that review the properties: those missing from the schema
+ * and those it already has.
+ *
+ * @return {Array<string>} The translated steps
+ */
+function propertyReviewSteps() {
+	return [
+		t('openregister', 'Identify properties not in the schema'),
+		t(
+			'openregister',
+			'Analyze existing properties for improvement opportunities',
+		),
+	]
+}
+
+/**
+ * The analysis steps that turn the review into recommendations.
+ *
+ * @return {Array<string>} The translated steps
+ */
+function recommendationSteps() {
+	return [
+		t('openregister', 'Compare current schema with real object data'),
+		t('openregister', 'Generate recommendations and confidence scores'),
+	]
+}
+
+/**
+ * The state of an analysis: its run, its results and the chosen properties.
+ *
+ * @return {object} The initial analysis state
+ */
+function initialAnalysisState() {
+	return {
+		loading: false,
+		error: null,
+		success: false,
+		explorationData: null,
+		selectedProperties: [],
+		selectedPropertiesConfig: {},
+		analysisStarted: false,
+		objectCount: 0,
+		objectStats: null,
+	}
+}
+
+/**
+ * The state of the filters over the suggestions, and the page shown.
+ *
+ * @return {object} The initial filter state
+ */
+function initialFilterState() {
+	return {
+		propertyFilter: '',
+		confidenceFilter: 'all',
+		typeFilter: 'all',
+		showOnlySelected: false,
+		currentPage: 1,
+	}
+}
+
+/**
+ * A select option whose key is its value.
+ *
+ * @param {string} label The label shown
+ * @param {string} value The value chosen
+ * @return {{label: string, value: string, key: string}} The option
+ */
+function selectOption(label, value) {
+	return { label, value, key: value }
+}
+
+/**
+ * Whether a suggestion's property name contains the search term (any case).
+ *
+ * @param {object} suggestion The suggestion
+ * @param {string} search The search term; empty matches all
+ * @return {boolean} True when it matches
+ */
+function matchesSearch(suggestion, search) {
+	return (
+		!search
+		|| suggestion.property_name.toLowerCase().includes(search.toLowerCase())
+	)
+}
+
+/**
+ * Whether a suggestion has the chosen confidence level.
+ *
+ * @param {object} suggestion The suggestion
+ * @param {string} confidence The level, or `all`
+ * @return {boolean} True when it matches
+ */
+function matchesConfidence(suggestion, confidence) {
+	return confidence === 'all' || suggestion.confidence === confidence
+}
+
+// The test of each type filter: new properties, or improvements of existing ones.
+const TYPE_FILTERS = new Map([
+	['new', (suggestion) => suggestion.improvement_status !== 'existing'],
+	['existing', (suggestion) => suggestion.improvement_status === 'existing'],
+])
+
+/**
+ * Whether a suggestion is of the chosen kind; any other filter value matches all.
+ *
+ * @param {object} suggestion The suggestion
+ * @param {string} type The type filter: `new`, `existing` or `all`
+ * @return {boolean} True when it matches
+ */
+function matchesType(suggestion, type) {
+	const test = TYPE_FILTERS.get(type)
+	return !test || test(suggestion)
+}
+
+/**
+ * Whether a suggestion passes the search, confidence, type and selection filters.
+ *
+ * @param {object} suggestion The suggestion
+ * @param {object} filters The filter state: propertyFilter, confidenceFilter, typeFilter, showOnlySelected and selectedProperties
+ * @return {boolean} True when it is listed
+ */
+function passesFilters(suggestion, filters) {
+	return (
+		matchesSearch(suggestion, filters.propertyFilter)
+		&& matchesConfidence(suggestion, filters.confidenceFilter)
+		&& matchesType(suggestion, filters.typeFilter)
+		&& (!filters.showOnlySelected
+			|| filters.selectedProperties.includes(suggestion.property_name))
+	)
+}
+
+/**
+ * A string example cut to its first 20 characters.
+ *
+ * @param {string} value The example
+ * @return {string} The example, with `...` when it was cut
+ */
+function truncatedExample(value) {
+	return value.length > 20 ? value.substring(0, 20) + '...' : value
 }
 
 export default {
 	name: 'ExploreSchema',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 		NcButton,
 		NcProgressBar,
@@ -967,21 +1212,9 @@ export default {
 
 	data() {
 		return {
-			loading: false,
-			error: null,
-			success: false,
-			explorationData: null,
-			selectedProperties: [],
-			selectedPropertiesConfig: {},
-			propertyFilter: '',
-			confidenceFilter: 'all',
-			typeFilter: 'all',
-			showOnlySelected: false,
-			currentPage: 1,
+			...initialAnalysisState(),
+			...initialFilterState(),
 			itemsPerPage: 10,
-			analysisStarted: false,
-			objectCount: 0,
-			objectStats: null,
 		}
 	},
 
@@ -994,22 +1227,9 @@ export default {
 		 */
 		analysisSteps() {
 			return [
-				this.t('openregister', 'Retrieve all objects for this schema'),
-				this.t('openregister', 'Extract properties from each object'),
-				this.t('openregister', 'Detect data types and patterns'),
-				this.t('openregister', 'Identify properties not in the schema'),
-				this.t(
-					'openregister',
-					'Analyze existing properties for improvement opportunities',
-				),
-				this.t(
-					'openregister',
-					'Compare current schema with real object data',
-				),
-				this.t(
-					'openregister',
-					'Generate recommendations and confidence scores',
-				),
+				...dataGatheringSteps(),
+				...propertyReviewSteps(),
+				...recommendationSteps(),
 			]
 		},
 
@@ -1018,15 +1238,10 @@ export default {
 		 * @return {Array<object>} One label and value per card.
 		 */
 		summaryCards() {
-			const data = this.explorationData
-			const summary = data.analysis_summary
-			const discovered = Object.keys(data.discovered_properties || {}).length
-			return [
-				{ label: this.t('openregister', 'Objects Analyzed'), value: data.total_objects },
-				{ label: this.t('openregister', 'New Properties'), value: summary?.new_properties_count || discovered },
-				{ label: this.t('openregister', 'Existing Improvements'), value: summary?.existing_properties_improvements || 0 },
-				{ label: this.t('openregister', 'Selected'), value: this.selectedProperties.length },
-			]
+			return summaryCardList(this.t, {
+				data: this.explorationData,
+				selected: this.selectedProperties,
+			})
 		},
 
 		/**
@@ -1034,33 +1249,14 @@ export default {
 		 * @return {Array<Array<object>>} Two columns of a field and label each.
 		 */
 		behaviorColumns() {
-			return [
-				[
-					{ field: 'required', label: this.t('openregister', 'Required field') },
-					{ field: 'immutable', label: this.t('openregister', 'Immutable') },
-					{ field: 'deprecated', label: this.t('openregister', 'Deprecated') },
-					{ field: 'visible', label: this.t('openregister', 'Visible to users') },
-				],
-				[
-					{ field: 'hideOnCollection', label: this.t('openregister', 'Hide in list view') },
-					{ field: 'hideOnForm', label: this.t('openregister', 'Hide in forms') },
-					{ field: 'facetable', label: this.t('openregister', 'Enable faceting') },
-				],
-			]
+			return [behaviorColumnOne(this.t), behaviorColumnTwo(this.t)]
 		},
 
 		/**
 		 * @spec exclude UI display helper — static property-type select options.
 		 */
 		typeOptions() {
-			return [
-				{ label: 'String', value: 'string', key: 'string' },
-				{ label: 'Integer', value: 'integer', key: 'integer' },
-				{ label: 'Number', value: 'number', key: 'number' },
-				{ label: 'Boolean', value: 'boolean', key: 'boolean' },
-				{ label: 'Array', value: 'array', key: 'array' },
-				{ label: 'Object', value: 'object', key: 'object' },
-			]
+			return typeOptionList()
 		},
 
 		/**
@@ -1088,26 +1284,10 @@ export default {
 		 */
 		confidenceFilterOptions() {
 			return [
-				{
-					label: this.t('openregister', 'All Confidence Levels'),
-					value: 'all',
-					key: 'all',
-				},
-				{
-					label: this.t('openregister', 'High Confidence'),
-					value: 'high',
-					key: 'high',
-				},
-				{
-					label: this.t('openregister', 'Medium Confidence'),
-					value: 'medium',
-					key: 'medium',
-				},
-				{
-					label: this.t('openregister', 'Low Confidence'),
-					value: 'low',
-					key: 'low',
-				},
+				selectOption(this.t('openregister', 'All confidence levels'), 'all'),
+				selectOption(this.t('openregister', 'High confidence'), 'high'),
+				selectOption(this.t('openregister', 'Medium confidence'), 'medium'),
+				selectOption(this.t('openregister', 'Low confidence'), 'low'),
 			]
 		},
 
@@ -1116,17 +1296,12 @@ export default {
 		 */
 		typeFilterOptions() {
 			return [
-				{ label: this.t('openregister', 'All'), value: 'all', key: 'all' },
-				{
-					label: this.t('openregister', 'New Properties'),
-					value: 'new',
-					key: 'new',
-				},
-				{
-					label: this.t('openregister', 'Existing Improvements'),
-					value: 'existing',
-					key: 'existing',
-				},
+				selectOption(this.t('openregister', 'All'), 'all'),
+				selectOption(this.t('openregister', 'New properties'), 'new'),
+				selectOption(
+					this.t('openregister', 'Existing improvements'),
+					'existing',
+				),
 			]
 		},
 
@@ -1134,49 +1309,13 @@ export default {
 		 * @spec exclude UI display helper — applies search/confidence/type/selection filters to suggestions.
 		 */
 		filteredSuggestions() {
-			if (!this.explorationData?.suggestions) {
+			const suggestions = this.explorationData?.suggestions
+			if (!suggestions) {
 				return []
 			}
-
-			let filtered = this.explorationData.suggestions
-
-			// Filter by search term
-			if (this.propertyFilter) {
-				const filterLower = this.propertyFilter.toLowerCase()
-				filtered = filtered.filter((suggestion) =>
-					suggestion.property_name.toLowerCase().includes(filterLower),
-				)
-			}
-
-			// Filter by confidence period
-			if (this.confidenceFilter !== 'all') {
-				filtered = filtered.filter(
-					(suggestion) => suggestion.confidence === this.confidenceFilter,
-				)
-			}
-
-			// Filter by property type (new vs existing improvements)
-			if (this.typeFilter !== 'all') {
-				filtered = filtered.filter((suggestion) => {
-					if (this.typeFilter === 'new') {
-						// Show only new properties (not existing improvements)
-						return suggestion.improvement_status !== 'existing'
-					} else if (this.typeFilter === 'existing') {
-						// Show only existing property improvements
-						return suggestion.improvement_status === 'existing'
-					}
-					return true
-				})
-			}
-
-			// Filter by selection status
-			if (this.showOnlySelected) {
-				filtered = filtered.filter((suggestion) =>
-					this.selectedProperties.includes(suggestion.property_name),
-				)
-			}
-
-			return filtered
+			return suggestions.filter((suggestion) =>
+				passesFilters(suggestion, this),
+			)
 		},
 
 		/**
@@ -1234,20 +1373,7 @@ export default {
 		 * @spec exclude Modal state plumbing — resets all local exploration state.
 		 */
 		resetDialog() {
-			this.loading = false
-			this.error = null
-			this.success = false
-			this.explorationData = null
-			this.selectedProperties = []
-			this.selectedPropertiesConfig = {}
-			this.propertyFilter = ''
-			this.confidenceFilter = 'all'
-			this.typeFilter = 'all'
-			this.showOnlySelected = false
-			this.currentPage = 1
-			this.analysisStarted = false
-			this.objectCount = 0
-			this.objectStats = null
+			Object.assign(this, initialAnalysisState(), initialFilterState())
 		},
 
 		/**
@@ -1278,7 +1404,7 @@ export default {
 		 */
 		async fetchExploration(schemaId) {
 			const response = await fetch(
-				`/index.php/apps/openregister/api/schemas/${schemaId}/explore`,
+				`/index.php/apps/openregister/api/v1/schemas/${schemaId}/explore`,
 				{
 					method: 'GET',
 					headers: {
@@ -1300,23 +1426,41 @@ export default {
 			try {
 				const data = await this.fetchExploration(schemaStore.schemaItem.id)
 				this.explorationData = data
-
-				// Initialize configuration for suggestions
-				data.suggestions?.forEach((suggestion) => {
-					if (!this.selectedPropertiesConfig[suggestion.property_name]) {
-						this.selectedPropertiesConfig[suggestion.property_name] =
-							suggestedPropertyConfig(suggestion)
-					}
-				})
+				this.seedSuggestionConfig(data.suggestions)
 			} catch (error) {
-				console.error('Schema exploration failed:', error)
-				this.error =
-					error.message
-					|| this.t('openregister', 'Failed to analyze schema properties')
+				this.analysisFailed(error)
 			} finally {
 				this.loading = false
 				this.analysisStarted = false
 			}
+		},
+
+		/**
+		 * Log a failed analysis and show its message.
+		 *
+		 * @param {Error} error What the exploration threw
+		 * @spec exclude Modal error plumbing — reports a failed exploration.
+		 */
+		analysisFailed(error) {
+			console.error('Schema exploration failed:', error)
+			this.error =
+				error.message
+				|| this.t('openregister', 'Failed to analyze schema properties')
+		},
+
+		/**
+		 * Give every suggestion without a configuration its suggested one.
+		 *
+		 * @param {Array<object>|undefined} suggestions The suggestions of the analysis
+		 * @spec exclude Modal state plumbing — seeds the configuration of each suggestion.
+		 */
+		seedSuggestionConfig(suggestions) {
+			suggestions?.forEach((suggestion) => {
+				if (!this.selectedPropertiesConfig[suggestion.property_name]) {
+					this.selectedPropertiesConfig[suggestion.property_name] =
+						suggestedPropertyConfig(suggestion)
+				}
+			})
 		},
 
 		/**
@@ -1331,14 +1475,26 @@ export default {
 				delete this.selectedPropertiesConfig[propertyName]
 			} else {
 				this.selectedProperties.push(propertyName)
-				if (!this.selectedPropertiesConfig[propertyName]) {
-					const suggestion = this.explorationData.suggestions.find(
-						(s) => s.property_name === propertyName,
-					)
-					this.selectedPropertiesConfig[propertyName] =
-						selectedPropertyConfig(propertyName, suggestion)
-				}
+				this.configureSelected(propertyName)
 			}
+		},
+
+		/**
+		 * Give a newly selected property its configuration from the
+		 * exploration's suggestion, unless it already has one.
+		 *
+		 * @param {string} propertyName The property.
+		 * @return {void}
+		 */
+		configureSelected(propertyName) {
+			if (this.selectedPropertiesConfig[propertyName]) return
+			const suggestion = this.explorationData.suggestions.find(
+				(s) => s.property_name === propertyName,
+			)
+			this.selectedPropertiesConfig[propertyName] = selectedPropertyConfig(
+				propertyName,
+				suggestion,
+			)
 		},
 
 		isPropertySelected(propertyName) {
@@ -1379,18 +1535,29 @@ export default {
 		async updateSchema() {
 			this.loading = true
 			this.error = null
-
 			try {
-				const data = await postPropertyUpdates(this.selectedPropertyUpdates())
-				this.applyUpdatedSchema(data)
+				this.applyUpdatedSchema(
+					await postPropertyUpdates(this.selectedPropertyUpdates()),
+				)
 			} catch (error) {
 				console.error('Schema update failed:', error)
-				this.error =
-					error.message
-					|| this.t('openregister', 'Failed to update schema properties')
+				this.error = this.updateFailure(error)
 			} finally {
 				this.loading = false
 			}
+		},
+
+		/**
+		 * Why the schema update failed, as the modal shows it.
+		 *
+		 * @param {Error} error The failure.
+		 * @return {string} The message.
+		 */
+		updateFailure(error) {
+			return (
+				error.message
+				|| this.t('openregister', 'Failed to update schema properties')
+			)
 		},
 
 		/**
@@ -1446,11 +1613,9 @@ export default {
 				return '{object}'
 			}
 
-			if (typeof value === 'string' && value.length > 20) {
-				return value.substring(0, 20) + '...'
-			}
-
-			return String(value)
+			return typeof value === 'string'
+				? truncatedExample(value)
+				: String(value)
 		},
 
 		/**
@@ -1513,13 +1678,13 @@ export default {
 		getIssueLabel(issueType) {
 			// Get UI-friendly labels for issue types
 			const labelMap = {
-				type: this.t('openregister', 'Type Issue'),
-				constraint: this.t('openregister', 'Constraint Issue'),
-				format: this.t('openregister', 'Format Issue'),
-				pattern: this.t('openregister', 'Pattern Issue'),
-				behavior: this.t('openregister', 'Behavior Issue'),
-				enum: this.t('openregister', 'Enum Issue'),
-				general: this.t('openregister', 'General Issue'),
+				type: this.t('openregister', 'Type issue'),
+				constraint: this.t('openregister', 'Constraint issue'),
+				format: this.t('openregister', 'Format issue'),
+				pattern: this.t('openregister', 'Pattern issue'),
+				behavior: this.t('openregister', 'Behavior issue'),
+				enum: this.t('openregister', 'Enum issue'),
+				general: this.t('openregister', 'General issue'),
 			}
 			return labelMap[issueType] || this.t('openregister', 'Issue')
 		},
@@ -2141,10 +2306,20 @@ export default {
 }
 
 .suggestion-item {
+	position: relative;
 	padding: 0.75rem;
 	background: var(--color-background-hover);
 	border-radius: var(--border-radius);
-	border-left: 3px solid var(--color-primary-element);
+}
+
+/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.suggestion-item::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius);
+	border-inline-start: 3px solid var(--color-primary-element);
+	pointer-events: none;
 }
 
 .suggestion-field {

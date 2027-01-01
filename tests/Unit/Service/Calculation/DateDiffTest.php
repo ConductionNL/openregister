@@ -19,7 +19,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Calculation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Calculation;
 
 use OCA\OpenRegister\Service\Calculation\CalculationAnnotationValidator;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;

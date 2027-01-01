@@ -31,7 +31,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-10-05-integration-brp-haalcentraal/tasks.md
+ * @spec openspec/specs/integration-person-lookup/spec.md
  */
 
 declare(strict_types=1);
@@ -41,6 +41,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Integration\Providers;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- test method names + arrange/act/assert structure make intent obvious; matches KvkProviderTest convention.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers take positional args by convention; mirroring KvkProviderTest in this repo.
 
+use OCA\OpenRegister\Service\Integration\Providers\ConnectorRouting;
 use OCA\OpenRegister\Exception\ProviderUnavailableException;
 use OCA\OpenRegister\Service\Integration\UpstreamRequest;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
@@ -87,9 +88,7 @@ class BrpPersonProviderTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 
 		$this->provider = new BrpPersonProvider(
-			router: $this->router,
-			appManager: $this->appManager,
-			l10n: $l10n,
+			routing: new ConnectorRouting(router: $this->router, appManager: $this->appManager, l10n: $l10n),
 			logger: $logger,
 		);
 	}//end setUp()
@@ -194,8 +193,9 @@ class BrpPersonProviderTest extends TestCase {
 		$this->assertSame('abcd-1234-correlation', $result['meta']['correlationId']);
 		$this->assertSame(137, $result['meta']['durationMs']);
 		$this->assertSame(200, $result['meta']['status']);
-		// The BSN must NEVER appear in the audit metadata.
+		// The BSN must NEVER appear in the audit metadata, and nothing else rides along.
 		$this->assertStringNotContainsString('999993653', json_encode($result['meta']));
+		$this->assertSame(['correlationId', 'durationMs', 'status'], array_keys($result['meta']));
 	}//end testLookupSurfacesAuditMetadataFromUpstreamResponse()
 
 	public function testLookupMetaDefaultsWhenRouterOmitsMeta(): void {
@@ -253,6 +253,7 @@ class BrpPersonProviderTest extends TestCase {
 		$this->assertSame('openconnector-source-missing', $result['cause']);
 		$this->assertSame([], $result['results']);
 		$this->assertSame(0, $result['total']);
+		$this->assertArrayNotHasKey('meta', $result, 'a degraded lookup carries no audit meta');
 	}//end testLookupDegradesOnSourceMissing()
 
 	public function testLookupDegradesOnUpstreamDown(): void {

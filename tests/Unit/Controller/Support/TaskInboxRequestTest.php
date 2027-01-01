@@ -28,15 +28,17 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 use OCA\OpenRegister\Controller\Support\TaskInboxRequest;
 use OCA\OpenRegister\Db\TaskInboxCriteria;
 use OCA\OpenRegister\Exception\ActionParameterTypeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The task inbox query string becomes a scope plus a list query of filters, paging and one sort.
- *
- * @covers \OCA\OpenRegister\Controller\Support\TaskInboxRequest
- * @uses \OCA\OpenRegister\Controller\Support\ActionParameters
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\TaskInboxRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ActionParameters::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class TaskInboxRequestTest extends TestCase {
 	public function testDefaultsAreTheAssignedScopeSortedByDueDateAscending(): void {
 		$request = TaskInboxRequest::fromParams([]);
@@ -51,7 +53,7 @@ class TaskInboxRequestTest extends TestCase {
 		$filters = TaskInboxRequest::fromParams([])->query->filters;
 
 		$this->assertSame(
-			['state', 'isTerminal', 'priority', 'kind', 'objectUuid', 'runUuid', 'overdue', 'dueAfter', 'dueBefore', 'includeBlocked', 'openFirst'],
+			['state', 'isTerminal', 'priority', 'kind', 'objectUuid', 'runUuid', 'overdue', 'dueAfter', 'dueBefore', 'includeBlocked', 'openFirst', 'flow', 'node', '_search'],
 			array_keys($filters)
 		);
 		$this->assertSame([], array_filter($filters, static fn (?string $value): bool => $value !== null));

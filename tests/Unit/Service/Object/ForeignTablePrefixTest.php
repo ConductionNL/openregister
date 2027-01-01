@@ -34,19 +34,20 @@ use OCP\IDBConnection;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\EmailService
- * @covers \OCA\OpenRegister\Service\Object\LinkedEntityEnricher
- * @uses \OCA\OpenRegister\Service\Object\LinkedEntityQuery
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Notifications\Service\EmailLinkedSchemas
- * @uses \OCA\OpenRegister\Notifications\Service\EmailMailAppReader
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\EmailService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\LinkedEntityEnricher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\LinkedEntityQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\EmailLinkedSchemas::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\EmailMailAppReader::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ForeignTablePrefixTest extends TestCase {
 	/** @var string[] The statements prepared. */
 	private array $sql = [];
@@ -106,7 +107,10 @@ class ForeignTablePrefixTest extends TestCase {
 		$apps->method('isEnabledForUser')->willReturn(true);
 		$apps->method('isInstalled')->willReturn(true);
 		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn($this->createMock(IUser::class));
+		// NC 34's IUser::getUID() has no return type, so an unstubbed mock answers null.
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('alice');
+		$session->method('getUser')->willReturn($user);
 
 		$service = new EmailService(
 			$this->createMock(EmailLinkMapper::class),

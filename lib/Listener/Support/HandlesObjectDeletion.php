@@ -4,7 +4,8 @@
  * OpenRegister HandlesObjectDeletion
  *
  * The shared shape of a best-effort ObjectDeletedEvent listener: ignore every
- * other event, skip an object without a uuid, and never let a failure travel
+ * other event and a soft delete (the object can still be restored), skip an
+ * object without a uuid, and never let a failure travel
  * back into the deletion.
  *
  * SPDX-License-Identifier: EUPL-1.2
@@ -43,7 +44,8 @@ trait HandlesObjectDeletion {
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-deleting-an-object-removes-its-watchers
 	 */
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectDeletedEvent) === false) {
+		// A soft-deleted object can be restored; what belongs to it goes with the permanent delete.
+		if (($event instanceof ObjectDeletedEvent) === false || $event->isSoft() === true) {
 			return;
 		}
 

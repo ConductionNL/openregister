@@ -69,6 +69,13 @@ class ConceptDeleteGuardListener implements IEventListener {
 	public const ERROR_CODE_IN_USE = 'concept-in-use';
 
 	/**
+	 * Error code: the guard could not check a concept, so its delete was refused.
+	 *
+	 * @var string
+	 */
+	public const ERROR_CODE_UNCHECKED = 'concept-check-failed';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ConceptDeleteGuardInterface $guard    Recognises a concept and counts its holders.
@@ -94,6 +101,7 @@ class ConceptDeleteGuardListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectDeletingEvent) {
 			$this->guardFailingOpen(event: $event);
@@ -102,48 +110,118 @@ class ConceptDeleteGuardListener implements IEventListener {
 	}//end handle()
 
 	/**
-	 * Run the guard, letting the delete through when the guard itself fails.
+	 * Run the guard: open while it cannot tell what the object is, closed once it is a concept.
+	 *
+	 * Finding out WHETHER the object is a concept reads its schema, and that
+	 * read happens on every delete of every object. A failure there must not
+	 * become the reason nothing can be deleted, so it lets the delete through
+	 * and names the failure in the log.
+	 *
+	 * Once the object IS a concept, a failing check (a lock timeout on the
+	 * usage count, a malformed `inScheme`) refuses the delete with its own code
+	 * (openregister#3975 finding 9). A wrongly permitted delete leaves every
+	 * holder on a code that no longer resolves, and a system-defined concept
+	 * has no reseed step; a refused one only has to be tried again.
 	 *
 	 * @param ObjectDeletingEvent $event The delete event.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
 	private function guardFailingOpen(ObjectDeletingEvent $event): void {
+		$concept = $this->conceptOrAllow(event: $event);
+		if ($concept === null) {
+			return;
+		}
+
 		try {
-			$this->guardDelete(event: $event);
+			$this->guardDelete(event: $event, concept: $concept);
 		} catch (Throwable $failure) {
-			// A guard that cannot read the holding tables must not also become
-			// the reason nothing can be deleted. The delete proceeds and the
-			// failure is named in the log.
-			$this->logger->warning(
-				message: '[ConceptDeleteGuardListener] The guard itself failed, allowing the delete: ' . $failure->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => get_class($failure)]
-			);
+			$this->refuseUnchecked(event: $event, unchecked: ['concept' => (string)($concept['uri'] ?? ''), 'failure' => $failure]);
 		}//end try
 
 	}//end guardFailingOpen()
 
 	/**
-	 * Refuse the delete when the concept is system-defined or still held.
+	 * The concept being deleted, or null when it is not one or the lookup failed (logged; the delete is allowed).
 	 *
-	 * The checks live here so {@see handle()} is only the event guard and the
-	 * fail-open try/catch: a guard that throws must not itself block deletes.
+	 * @param ObjectDeletingEvent $event The delete about to happen.
 	 *
-	 * @param ObjectDeletingEvent $event The delete event.
+	 * @return array|null
+	 */
+	private function conceptOrAllow(ObjectDeletingEvent $event): ?array {
+		try {
+			return $this->conceptOf(object: $event->getObject());
+		} catch (Throwable $failure) {
+			$this->logger->warning(
+				message: '[ConceptDeleteGuardListener] The guard itself failed, allowing the delete: ' . $failure->getMessage(),
+				context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => get_class($failure)]
+			);
+			return null;
+		}
+	}//end conceptOrAllow()
+
+	/**
+	 * Refuse the delete of a concept the guard could not check, and name why in the log.
+	 *
+	 * @param ObjectDeletingEvent                        $event     The delete event.
+	 * @param array{concept: string, failure: Throwable} $unchecked The concept's uri and what stopped the check.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
-	private function guardDelete(ObjectDeletingEvent $event): void {
-		$concept = $this->conceptOf(object: $event->getObject());
-		if ($concept === null) {
-			return;
-		}
+	private function refuseUnchecked(ObjectDeletingEvent $event, array $unchecked): void {
+		$this->logger->error(
+			message: '[ConceptDeleteGuardListener] The holding check could not run, refusing the delete: ' . $unchecked['failure']->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => get_class($unchecked['failure']), 'concept' => $unchecked['concept']]
+		);
+		$this->vetoAsConflict(event: $event, refusal: self::uncheckedRefusal(concept: $unchecked['concept']));
+	}//end refuseUnchecked()
 
+	/**
+	 * The refusal a delete gets when the holding check could not run.
+	 *
+	 * @param string $concept The concept's uri.
+	 *
+	 * @return array<string, mixed> The code, message, concept and `checked: false`.
+	 *
+	 * @spec openspec/specs/skos-concept-registers/spec.md
+	 */
+	private static function uncheckedRefusal(string $concept): array {
+		return [
+			'code' => self::ERROR_CODE_UNCHECKED,
+			'message' => 'We could not check whether this value is still in use, so it was not deleted. '
+				. 'Try again in a moment; if it keeps failing, ask an administrator to look at the log.',
+			'concept' => $concept,
+			'checked' => false,
+		];
+	}//end uncheckedRefusal()
+
+	/**
+	 * Refuse the delete when the concept is system-defined or still held.
+	 *
+	 * The checks live here so {@see guardFailingOpen()} holds the try/catch: a
+	 * check that throws on a concept refuses its delete.
+	 *
+	 * @param ObjectDeletingEvent  $event   The delete event.
+	 * @param array<string, mixed> $concept The concept's data.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/skos-concept-registers/spec.md
+	 */
+	private function guardDelete(ObjectDeletingEvent $event, array $concept): void {
 		if ($this->guard->isSystemDefined(concept: $concept) === true) {
 			$this->vetoAsConflict(
 				event: $event,
-				refusal: ['code' => self::ERROR_CODE_SYSTEM, 'message' => $this->guard->systemDefinedMessage(concept: $concept)],
-				detail: ['concept' => (string)($concept['uri'] ?? ''), 'systemDefined' => true]
+				refusal: [
+					'code' => self::ERROR_CODE_SYSTEM,
+					'message' => $this->guard->systemDefinedMessage(concept: $concept),
+					'concept' => (string)($concept['uri'] ?? ''),
+					'systemDefined' => true,
+				]
 			);
 			return;
 		}
@@ -170,9 +248,6 @@ class ConceptDeleteGuardListener implements IEventListener {
 		}
 
 		$concept = $object->getObject();
-		if (is_array($concept) === false) {
-			return null;
-		}
 
 		return $concept;
 	}//end conceptOf()
@@ -191,12 +266,28 @@ class ConceptDeleteGuardListener implements IEventListener {
 			return;
 		}
 
-		$this->vetoAsConflict(
-			event: $event,
-			refusal: ['code' => self::ERROR_CODE_IN_USE, 'message' => $this->guard->inUseMessage(concept: $concept, usage: $usage)],
-			detail: ['concept' => (string)($concept['uri'] ?? ''), 'inUse' => $usage['count'], 'holders' => $usage['holders']]
-		);
+		$this->vetoAsConflict(event: $event, refusal: $this->inUseRefusal(concept: $concept, usage: $usage));
 	}//end refuseWhenHeld()
+
+	/**
+	 * The refusal a delete gets while objects in the concept's scheme still hold it.
+	 *
+	 * @param array<string,mixed>                       $concept The concept's decoded object data.
+	 * @param array{count: int, holders: array<mixed>} $usage   How many objects hold it, and which.
+	 *
+	 * @return array<string, mixed> The code, message, concept, holder count and holders.
+	 *
+	 * @spec openspec/specs/skos-concept-registers/spec.md
+	 */
+	private function inUseRefusal(array $concept, array $usage): array {
+		return [
+			'code' => self::ERROR_CODE_IN_USE,
+			'message' => $this->guard->inUseMessage(concept: $concept, usage: $usage),
+			'concept' => (string)($concept['uri'] ?? ''),
+			'inUse' => $usage['count'],
+			'holders' => $usage['holders'],
+		];
+	}//end inUseRefusal()
 
 	/**
 	 * Who holds the concept in its scheme, or null when its scheme is unknown or nothing holds it.

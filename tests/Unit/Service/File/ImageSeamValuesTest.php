@@ -30,15 +30,15 @@ use OCA\OpenRegister\Service\File\ImageRegion;
 use OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
 use OCA\OpenRegister\Service\File\OcrWords;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\OcrWords
- * @covers \OCA\OpenRegister\Service\File\ImageRegion
- * @covers \OCA\OpenRegister\Service\File\ImageDetection
- * @covers \OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry
- * @covers \OCA\OpenRegister\Service\File\ImageRegionNotBurnableException
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\OcrWords::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\ImageRegion::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\ImageDetection::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\ImageRegionNotBurnableException::class)]
 final class ImageSeamValuesTest extends TestCase {
 
 	public function testWordsAreNormalisedAndAPageIsOptional(): void {
@@ -60,9 +60,7 @@ final class ImageSeamValuesTest extends TestCase {
 		];
 	}//end badWords()
 
-	/**
-	 * @dataProvider badWords
-	 */
+	#[DataProvider('badWords')]
 	public function testABadWordIsRefusedWithWhatIsWrong(array $words, string $message): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage($message);
@@ -99,9 +97,7 @@ final class ImageSeamValuesTest extends TestCase {
 		];
 	}//end badRegions()
 
-	/**
-	 * @dataProvider badRegions
-	 */
+	#[DataProvider('badRegions')]
 	public function testAMalformedDetectorRegionIsRefused(mixed $region, string $message): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage($message);
@@ -127,7 +123,7 @@ final class ImageSeamValuesTest extends TestCase {
 	public function testANotDetectedFileSaysWhyAndHasNoRegions(): void {
 		$out = ImageDetection::notDetected('no OCR')->toArray();
 
-		$this->assertSame(['detected' => false, 'reason' => 'no OCR', 'regions' => [], 'detectors' => [], 'objectDetection' => 'not-run', 'objectDetectionReason' => 'no detector registered'], $out);
+		$this->assertSame(['detected' => false, 'reason' => 'no OCR', 'regions' => [], 'detectors' => [], 'objectDetection' => 'not-run', 'objectDetectionReason' => 'no detector registered', 'checkedClasses' => null], $out);
 	}//end testANotDetectedFileSaysWhyAndHasNoRegions()
 
 	public function testTheRegistryHoldsAnonymiqAndReplacesByName(): void {

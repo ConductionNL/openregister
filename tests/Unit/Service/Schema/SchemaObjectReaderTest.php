@@ -87,10 +87,10 @@ class SchemaObjectReaderTest extends TestCase {
 	public function testStoredValuesCollectsPropertyValues(): void {
 		$this->request->method('getParam')->willReturn('5');
 		$objects = $this->createMock(MagicMapper::class);
-		$a = $this->createMock(ObjectEntity::class);
-		$a->method('getObject')->willReturn(['name' => 'Alpha']);
-		$b = $this->createMock(ObjectEntity::class);
-		$b->method('getObject')->willReturn(['other' => 'x']);
+		$a = new ObjectEntity();
+		$a->setObject(['name' => 'Alpha']);
+		$b = new ObjectEntity();
+		$b->setObject(['other' => 'x']);
 		$objects->method('searchObjects')->willReturn([$a, $b]);
 
 		$this->assertSame(['Alpha', null], $this->reader($objects)->storedValues(5, 'name'));

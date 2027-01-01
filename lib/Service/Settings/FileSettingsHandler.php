@@ -23,21 +23,27 @@
 namespace OCA\OpenRegister\Service\Settings;
 
 use Exception;
-use InvalidArgumentException;
-use OCA\OpenRegister\Service\Anonymisation\CapacityPolicy;
+use LogicException;
+use OCA\OpenRegister\Kernel\Contracts\AnonymisationMethodsInterface;
+use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
 use OCA\OpenRegister\Service\Anonymisation\OfficialsSource;
+use OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource;
 use OCA\OpenRegister\Exception\ConfidenceThresholdOutOfRangeException;
+use OCA\OpenRegister\Exception\PersonRegisterPurposeMissingException;
 use OCA\OpenRegister\Exception\UnknownMaskFormException;
 use OCA\OpenRegister\Exception\UnknownPatternSetException;
-use OCA\OpenRegister\Files\Service\File\MaskForm;
+use OCA\OpenRegister\Exception\UploadPartSizeOutOfRangeException;
+use OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\CapacityPolicyReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileSettingsReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\FileSettingRulesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface;
-use OCA\OpenRegister\Service\Decision\ReviewAnnotationValidator;
-use OCA\OpenRegister\Service\Decision\ReviewPolicy;
-use OCA\OpenRegister\Service\File\ArchiveBounds;
+use OCA\OpenRegister\Kernel\Contracts\UploadSettingsReaderInterface;
 use OCP\IAppConfig;
+use Psr\Container\ContainerInterface;
 use RuntimeException;
+use Throwable;
 
 /**
  * Handler for file management settings operations.
@@ -56,9 +62,14 @@ use RuntimeException;
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/archive-members-are-searchable/specs
+ * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs
  */
-class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSettingsInterface {
+class FileSettingsHandler implements
+	FileSettingsReaderInterface,
+	RedactionSettingsInterface,
+	UploadSettingsReaderInterface,
+	CapacityPolicyReaderInterface
+{
 
 	/**
 	 * App config key holding the OpenAnonymiser password.
@@ -85,14 +96,48 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 	 *
 	 * @var string
 	 */
-	public const ANONYMISATION_KEY = 'anonymisation';
+	public const ANONYMISATION_KEY = AnonymisationSettingsForm::ANONYMISATION_KEY;
 
 	/**
 	 * The anonymisation settings key holding the mask form per entity type.
 	 *
 	 * @var string
 	 */
-	public const MASK_FORMS_KEY = 'maskForms';
+	public const MASK_FORMS_KEY = AnonymisationSettingsForm::MASK_FORMS_KEY;
+
+	/**
+	 * The file settings key holding the bounds archives are opened under; the
+	 * rules of its value are Files' (FileSettingRulesInterface::archiveBounds()).
+	 *
+	 * @var string
+	 */
+	public const ARCHIVE_KEY = 'archive';
+
+	/**
+	 * The file settings key holding the text extraction settings, among them the ceiling `maxBytes`.
+	 *
+	 * @var string
+	 */
+	public const TEXT_EXTRACTION_KEY = 'textExtraction';
+
+	/**
+	 * The two former ceiling keys, never read by anything and replaced by `textExtraction.maxBytes`.
+	 *
+	 * @var string[]
+	 */
+	public const LEGACY_CEILING_KEYS = ['maxFileSizeMB', 'maxFileSize'];
+
+	/**
+	 * The file settings key holding the upload-in-parts settings.
+	 *
+	 * @var string
+	 */
+	public const UPLOAD_KEY = 'upload';
+
+	/**
+	 * The anonymisation setting that makes output wait for a person's check.
+	 */
+	public const REQUIRE_REVIEW_KEY = AnonymisationSettingsForm::REQUIRE_REVIEW_KEY;
 
 	/**
 	 * The file settings returned when none are stored, and the default of every key on update.
@@ -105,7 +150,8 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 	 * entityRecognitionMethod is regex, presidio, openanonymiser, llm or hybrid,
 	 * or auto: an internal "not yet configured" marker resolved at state-query
 	 * time to the recommended backend, never shown as a UI option.
-	 * openAnonymiserPasswordSet is filled in on every read.
+	 * openAnonymiserPasswordSet is filled in on every read, and the archive
+	 * bounds by fileDefaults(): their defaults are Files' rule.
 	 *
 	 * @var array<string, mixed>
 	 */
@@ -117,11 +163,10 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 		'chunkOverlap' => 200,
 		'enabledFileTypes' => ['txt', 'md', 'html', 'json', 'xml', 'csv', 'pdf', 'docx', 'doc', 'xlsx', 'xls'],
 		'ocrEnabled' => false,
-		'maxFileSizeMB' => 100,
+		self::TEXT_EXTRACTION_KEY => ['maxBytes' => ExtractionCeiling::DEFAULT_BYTES],
 		'extractionScope' => 'objects',
 		'textExtractor' => 'llphant',
 		'extractionMode' => 'background',
-		'maxFileSize' => 100,
 		'batchSize' => 10,
 		'dolphinApiEndpoint' => '',
 		'dolphinApiKey' => '',
@@ -136,8 +181,12 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 			'confidenceThreshold' => self::DEFAULT_CONFIDENCE_THRESHOLD,
 			'capacityPolicy' => CapacityPolicy::DEFAULT,
 			'officialsSource' => null,
+			'personRegister' => null,
+			'personRegisterBoost' => PersonRegisterSource::DEFAULT_BOOST,
+			'placeRegister' => null,
 		],
-		ArchiveBounds::SETTINGS_KEY => ArchiveBounds::DEFAULTS,
+		self::ARCHIVE_KEY => null,
+		self::UPLOAD_KEY => ['partSizeBytes' => self::DEFAULT_PART_SIZE, 'sessionTtl' => self::DEFAULT_SESSION_TTL],
 	];
 
 	/**
@@ -148,6 +197,10 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 	 * @param IAppConfig $appConfig Configuration service.
 	 * @param OwnSettingsChangeRecorder|null $changeRecorder Records every save on the audit trail (openregister#4100).
 	 * @param EntityPatternSetSetting|null $patternSets The enabled jurisdiction pattern sets; without one the default is none.
+	 * @param FileSettingRulesInterface|null $rules Files' rules for the archive bounds, mask forms and pattern sets; the container always gives them.
+	 * @param ContainerInterface|null      $container   Resolves the review policy port when a review default is saved.
+	 *                                                  Looked up then, not injected: the policy's implementation reads
+	 *                                                  the instance default through this handler.
 	 *
 	 * @return void
 	 */
@@ -155,8 +208,37 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 		private readonly IAppConfig $appConfig,
 		private readonly ?OwnSettingsChangeRecorder $changeRecorder = null,
 		private readonly ?EntityPatternSetSetting $patternSets = null,
+		private readonly ?FileSettingRulesInterface $rules = null,
+		private readonly ?ContainerInterface $container = null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Files' rules for the archive bounds, mask forms and pattern sets.
+	 *
+	 * @return FileSettingRulesInterface
+	 *
+	 * @throws LogicException When the handler was built without them.
+	 */
+	private function rules(): FileSettingRulesInterface {
+		if ($this->rules === null) {
+			throw new LogicException('FileSettingsHandler needs the file setting rules (FileSettingRulesInterface).');
+		}
+
+		return $this->rules;
+	}//end rules()
+
+	/**
+	 * The file settings returned when none are stored, and the default of every key on update.
+	 *
+	 * @return array<string, mixed> FILE_DEFAULTS with the archive bounds' defaults.
+	 */
+	private function fileDefaults(): array {
+		$defaults = self::FILE_DEFAULTS;
+		$defaults[self::ARCHIVE_KEY] = $this->rules()->archiveDefaults();
+
+		return $defaults;
+	}//end fileDefaults()
 
 	/**
 	 * Get File Management settings only.
@@ -167,11 +249,12 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-1
 	 */
+	#[\Override]
 	public function getFileSettingsOnly(): array {
 		try {
 			$fileConfig = $this->appConfig->getValueString(AppIdentity::APP_ID, 'fileManagement', '');
 			if (empty($fileConfig) === true) {
-				$defaults = self::FILE_DEFAULTS;
+				$defaults = $this->fileDefaults();
 				$defaults['openAnonymiserPasswordSet'] = $this->hasOpenAnonymiserPassword();
 				$defaults[EntityPatternSetSetting::SETTINGS_KEY] = $this->patternSetSetting()->defaultCodes();
 				return $defaults;
@@ -208,10 +291,15 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 
 		// The archive bounds always read whole: an install saved before they
 		// existed still states the bounds archives are opened under.
-		$fileSettings[ArchiveBounds::SETTINGS_KEY] = ArchiveBounds::fromSettings(fileSettings: $fileSettings)->toArray();
+		$fileSettings[self::ARCHIVE_KEY] = $this->rules()->archiveBounds(fileSettings: $fileSettings);
+
+		// The extraction ceiling always reads as bytes, and an install the repair
+		// step has not reached yet states the ceiling its legacy key held.
+		$fileSettings = self::withCeiling(fileSettings: $fileSettings, source: $fileSettings);
+		$fileSettings[self::UPLOAD_KEY] = (new UploadSettingsValues())->readableUpload(stored: ($fileSettings[self::UPLOAD_KEY] ?? null));
 
 		unset($fileSettings[self::OPENANONYMISER_CREDENTIAL_FIELD]);
-		$fileSettings[self::ANONYMISATION_KEY] = $this->readableAnonymisation(stored: ($fileSettings[self::ANONYMISATION_KEY] ?? null));
+		$fileSettings[self::ANONYMISATION_KEY] = $this->anonymisationForm()->readableAnonymisation(stored: $fileSettings[self::ANONYMISATION_KEY] ?? null);
 		$fileSettings['openAnonymiserUsername'] = (string) ($fileSettings['openAnonymiserUsername'] ?? '');
 		$fileSettings['openAnonymiserPasswordSet'] = $this->hasOpenAnonymiserPassword();
 
@@ -220,6 +308,53 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 
 		return $fileSettings;
 	}//end readableFileSettings()
+
+	/**
+	 * The settings with `textExtraction.maxBytes` stated and the legacy ceiling keys gone.
+	 *
+	 * The ceiling comes from the source: its `textExtraction.maxBytes`, else its
+	 * `maxFileSizeMB` read as mebibytes, else the default (ExtractionCeiling).
+	 * Other keys under `textExtraction` are kept.
+	 *
+	 * @param array<string, mixed> $fileSettings The settings to state the ceiling on.
+	 * @param array<string, mixed> $source       The settings the ceiling is read from.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	public static function withCeiling(array $fileSettings, array $source): array {
+		$textExtraction = ($fileSettings[self::TEXT_EXTRACTION_KEY] ?? []);
+		if (is_array($textExtraction) === false) {
+			$textExtraction = [];
+		}
+
+		$textExtraction['maxBytes'] = ExtractionCeiling::fromSettings(fileSettings: $source)->maxBytes;
+		$fileSettings[self::TEXT_EXTRACTION_KEY] = $textExtraction;
+		foreach (self::LEGACY_CEILING_KEYS as $legacyKey) {
+			unset($fileSettings[$legacyKey]);
+		}
+
+		return $fileSettings;
+	}//end withCeiling()
+
+	/**
+	 * The upload-in-parts settings, from the stored file settings: the part size
+	 * and the session lifetime, each its default when nothing usable is stored.
+	 *
+	 * @return array{partSizeBytes: int, sessionTtl: string}
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	#[\Override]
+	public function uploadSettings(): array {
+		$settings = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, 'fileManagement', ''), true);
+		if (is_array($settings) === false) {
+			return (new UploadSettingsValues())->readableUpload(stored: null);
+		}
+
+		return (new UploadSettingsValues())->readableUpload(stored: ($settings[self::UPLOAD_KEY] ?? null));
+	}//end uploadSettings()
 
 	/**
 	 * A batch size between 1 and 500.
@@ -250,9 +385,9 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 	 *     chunkOverlap: 200|mixed,
 	 *     enabledFileTypes: list{'txt', 'md', 'html', 'json', 'xml', 'csv', 'pdf',
 	 *     'docx', 'doc', 'xlsx', 'xls'}|mixed, ocrEnabled: false|mixed,
-	 *     maxFileSizeMB: 100|mixed, extractionScope: 'objects'|mixed,
+	 *     textExtraction: array{maxBytes: int}, extractionScope: 'objects'|mixed,
 	 *     textExtractor: 'llphant'|mixed, extractionMode: 'background'|mixed,
-	 *     maxFileSize: 100|mixed, batchSize: 10|mixed,
+	 *     batchSize: 10|mixed,
 	 *     dolphinApiEndpoint: ''|mixed, dolphinApiKey: ''|mixed}
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-1
@@ -265,19 +400,38 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 			$fileConfig['openAnonymiserPasswordSet'] = $this->hasOpenAnonymiserPassword();
 
 			return $fileConfig;
-		} catch (ConfidenceThresholdOutOfRangeException $e) {
-			// The caller's value to correct, kept recognisable so the controller answers 400.
-			throw $e;
-		} catch (UnknownPatternSetException $e) {
-			// A refused value, answered as 400 naming the code: not a failure to store.
-			throw $e;
-		} catch (UnknownMaskFormException $e) {
-			// A refused mask form, answered as 400 naming the entity type.
-			throw $e;
 		} catch (Exception $e) {
+			if (self::isUpdateRefusal(exception: $e) === true) {
+				throw $e;
+			}
+
 			throw new RuntimeException('Failed to update File Management settings: ' . $e->getMessage());
 		}//end try
 	}//end updateFileSettingsOnly()
+
+	/**
+	 * Whether an update failed on a refused value rather than on storing it.
+	 *
+	 * A refusal is passed on unchanged, so the controller answers 400 naming what to correct:
+	 * a threshold out of range, an unknown pattern set or mask form, a part size outside the
+	 * bounds, or a persons register without a purpose (REQ-DKP-003).
+	 *
+	 * @param Exception $exception What the update threw.
+	 *
+	 * @return bool
+	 */
+	private static function isUpdateRefusal(Exception $exception): bool {
+		$refusals = [
+			ConfidenceThresholdOutOfRangeException::class,
+			UnknownPatternSetException::class,
+			UnknownMaskFormException::class,
+			UploadPartSizeOutOfRangeException::class,
+			PersonRegisterPurposeMissingException::class,
+		];
+		$matches  = array_filter($refusals, static fn (string $class): bool => $exception instanceof $class);
+
+		return $matches !== [];
+	}//end isUpdateRefusal()
 
 	/**
 	 * Store the file settings and the anonymiser password, recording the change.
@@ -294,33 +448,36 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 		$auditKeys = ['fileManagement', OwnSettingsChangeRecorder::PLAIN_PREFIX . self::OPENANONYMISER_CREDENTIAL_FIELD];
 		$before = $this->changeRecorder?->snapshot(keys: $auditKeys);
 		$this->appConfig->setValueString(AppIdentity::APP_ID, 'fileManagement', json_encode($fileConfig));
-		$this->storeOpenAnonymiserPassword(fileData: $fileData);
+		(new OpenAnonymiserPasswordStore(appConfig: $this->appConfig))->store(fileData: $fileData);
 		if ($before !== null) {
 			$this->changeRecorder?->record(before: $before, keys: $auditKeys);
 		}
 	}//end storeRecorded()
 
 	/**
-	 * The file settings to store: every default key from the submitted values or
-	 * its default, the batch size bounded, the user name trimmed, and the review
-	 * default (who owns a redaction decision on a file that belongs to no schema).
+	 * The file settings to store: every default key from the submitted value, the
+	 * stored value when the save does not name it, or its default; the batch size
+	 * bounded, the user name trimmed, and the review default (who owns a redaction
+	 * decision on a file that belongs to no schema).
 	 *
 	 * @param array<string, mixed> $fileData The submitted settings.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/settings-management/spec.md#requirement-per-domain-settings-must-follow-a-sliced-typed-getupdate-pattern-persisted-as-json-in-iappconfig
 	 */
 	private function submittedFileSettings(array $fileData): array {
-		$fileConfig = [];
-		foreach (self::FILE_DEFAULTS as $key => $default) {
-			$fileConfig[$key] = $fileData[$key] ?? $default;
-		}
+		$stored     = $this->storedFileSettings();
+		$fileConfig = $this->patchedOverDefaults(fileData: $fileData, stored: $stored);
 
 		unset($fileConfig['openAnonymiserPasswordSet']);
 		$fileConfig['batchSize'] = $this->boundedBatchSize(batchSize: $fileConfig['batchSize']);
-		$fileConfig[ArchiveBounds::SETTINGS_KEY] = ArchiveBounds::fromSettings(fileSettings: $fileConfig)->toArray();
+		$fileConfig[self::ARCHIVE_KEY] = $this->rules()->archiveBounds(fileSettings: $fileConfig);
+		$fileConfig = self::withCeiling(fileSettings: $fileConfig, source: $fileData);
+		$fileConfig[self::UPLOAD_KEY] = (new UploadSettingsValues())->uploadToStore(fileData: $fileData, stored: $stored);
 		$fileConfig['openAnonymiserUsername'] = trim((string) $fileConfig['openAnonymiserUsername']);
-		$fileConfig[ReviewPolicy::SETTINGS_KEY] = $this->reviewDefault(fileData: $fileData);
-		$fileConfig[self::ANONYMISATION_KEY] = $this->submittedAnonymisation(fileData: $fileData);
+		$fileConfig[ReviewDefaultSetting::KEY] = (new ReviewDefaultSetting(container: $this->container))->toStore(fileData: $fileData, stored: $stored);
+		$fileConfig[self::ANONYMISATION_KEY] = $this->anonymisationForm()->submittedAnonymisation(fileData: $fileData);
 
 		$patternSets = $this->submittedPatternSets(fileData: $fileData);
 		if ($patternSets !== null) {
@@ -331,6 +488,31 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 	}//end submittedFileSettings()
 
 	/**
+	 * Every default key from the save, PATCH style.
+	 *
+	 * A key the save does not name keeps its stored value; a key it names, null
+	 * included, is taken as sent, with null meaning the default.
+	 *
+	 * @param array<string, mixed> $fileData The submitted settings.
+	 * @param array<string, mixed> $stored   The stored settings.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function patchedOverDefaults(array $fileData, array $stored): array {
+		$fileConfig = [];
+		foreach ($this->fileDefaults() as $key => $default) {
+			if (array_key_exists($key, $fileData) === false && array_key_exists($key, $stored) === true) {
+				$fileConfig[$key] = $stored[$key];
+				continue;
+			}
+
+			$fileConfig[$key] = $fileData[$key] ?? $default;
+		}
+
+		return $fileConfig;
+	}//end patchedOverDefaults()
+
+	/**
 	 * The minimum confidence a detection needs, from the organisation's file settings.
 	 *
 	 * Read at request time by every detection path, so a changed setting applies
@@ -338,55 +520,81 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 	 *
 	 * @return float A number between 0 and 1; the default when none is stored.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
 	 */
+	#[\Override]
 	public function confidenceThreshold(): float {
-		$stored = $this->appConfig->getValueString(AppIdentity::APP_ID, 'fileManagement', '');
-		$settings = json_decode($stored, true);
-		if (is_array($settings) === false) {
-			return self::DEFAULT_CONFIDENCE_THRESHOLD;
-		}
-
-		return $this->readableAnonymisation(stored: ($settings[self::ANONYMISATION_KEY] ?? null))['confidenceThreshold'];
+		return $this->anonymisationForm()->confidenceThreshold();
 	}//end confidenceThreshold()
 
 	/**
-	 * The anonymisation settings as a read returns them: a stored threshold
-	 * between 0 and 1, else the default.
+	 * Whether anonymised output waits for a person's check of every detection.
 	 *
-	 * @param mixed $stored The stored anonymisation settings.
+	 * Off unless an administrator switched it on: only `true` turns it on.
 	 *
-	 * @return array<string, mixed> The settings, with confidenceThreshold a float.
+	 * @return bool True when review is required.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md
 	 */
-	private function readableAnonymisation(mixed $stored): array {
-		$settings = [];
-		if (is_array($stored) === true) {
-			$settings = $stored;
-		}
+	#[\Override]
+	public function requireReview(): bool {
+		return (($this->anonymisationForm()->storedAnonymisation()[self::REQUIRE_REVIEW_KEY] ?? false) === true);
+	}//end requireReview()
 
-		$threshold = ($settings['confidenceThreshold'] ?? null);
-		$settings['confidenceThreshold'] = self::DEFAULT_CONFIDENCE_THRESHOLD;
-		if (self::isThreshold(value: $threshold) === true) {
-			$settings['confidenceThreshold'] = (float) $threshold;
-		}
+	/**
+	 * Whether the person who checked a document may not also anonymise it.
+	 * Off unless an administrator switched it on: only `true` turns it on.
+	 *
+	 * @return bool True when a colleague must anonymise what someone checked.
+	 *
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md
+	 */
+	#[\Override]
+	public function fourEyes(): bool {
+		return (($this->anonymisationForm()->storedAnonymisation()[self::FOUR_EYES_KEY] ?? false) === true);
+	}//end fourEyes()
 
-		$settings['capacityPolicy'] = CapacityPolicy::fromStored(stored: ($settings['capacityPolicy'] ?? null))->rules();
-		$settings['officialsSource'] = OfficialsSource::normalise(value: ($settings['officialsSource'] ?? null));
+	/**
+	 * How long an unredacted original is kept after its redacted copy is
+	 * published: `keep` (the default, nothing is deleted) or an ISO 8601
+	 * duration such as `P90D`.
+	 *
+	 * @return string The retention.
+	 *
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
+	 */
+	#[\Override]
+	public function originalRetention(): string {
+		return self::normaliseRetention(value: ($this->anonymisationForm()->storedAnonymisation()[self::ORIGINAL_RETENTION_KEY] ?? null));
+	}//end originalRetention()
 
-		return $settings;
-	}//end readableAnonymisation()
+	/**
+	 * A retention as stored: an ISO 8601 duration that reads, else `keep`,
+	 * so a value that cannot be read never deletes anything.
+	 *
+	 * Delegates to {@see AnonymisationSettingsNormaliser::normaliseRetention()}.
+	 *
+	 * @param mixed $value The submitted or stored value.
+	 *
+	 * @return string `keep` or the duration.
+	 *
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
+	 */
+	public static function normaliseRetention(mixed $value): string {
+		return AnonymisationSettingsNormaliser::normaliseRetention(value: $value);
+	}//end normaliseRetention()
 
 	/**
 	 * The organisation's capacity policy (REQ-DKP-001): the stored one, else the shipped default.
 	 *
 	 * @return CapacityPolicy
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-1-1
+	 * @spec openspec/specs/person-aware-detection/spec.md
 	 */
+	#[\Override]
 	public function capacityPolicy(): CapacityPolicy {
-		return CapacityPolicy::fromStored(stored: $this->storedAnonymisation()['capacityPolicy'] ?? null);
+		return CapacityPolicy::fromStored(stored: $this->anonymisationForm()->storedAnonymisation()['capacityPolicy'] ?? null);
 	}//end capacityPolicy()
 
 	/**
@@ -394,73 +602,73 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-1-1
+	 * @spec openspec/specs/person-aware-detection/spec.md
 	 */
+	#[\Override]
 	public function officialsSource(): ?array {
-		return OfficialsSource::normalise(value: $this->storedAnonymisation()['officialsSource'] ?? null);
+		return OfficialsSource::normalise(value: $this->anonymisationForm()->storedAnonymisation()['officialsSource'] ?? null);
 	}//end officialsSource()
 
 	/**
-	 * The stored anonymisation settings, as stored.
+	 * The persons register a person detection is matched against, or null when none is configured (REQ-DKP-003).
+	 *
+	 * @return array<string, string>|null The source and its purpose.
+	 *
+	 * @spec openspec/specs/person-aware-detection/spec.md
+	 */
+	#[\Override]
+	public function personRegister(): ?array {
+		return PersonRegisterSource::personRegister(value: $this->anonymisationForm()->storedAnonymisation()['personRegister'] ?? null);
+	}//end personRegister()
+
+	/**
+	 * The confidence a persons register match adds (REQ-DKP-003), default 0.2.
+	 *
+	 * @return float
+	 *
+	 * @spec openspec/specs/person-aware-detection/spec.md
+	 */
+	#[\Override]
+	public function personRegisterBoost(): float {
+		return PersonRegisterSource::boost(value: $this->anonymisationForm()->storedAnonymisation()['personRegisterBoost'] ?? null);
+	}//end personRegisterBoost()
+
+	/**
+	 * The street or place register a person detection is checked against, or null when none is configured (REQ-DKP-003).
+	 *
+	 * @return array<string, string>|null
+	 *
+	 * @spec openspec/specs/person-aware-detection/spec.md
+	 */
+	#[\Override]
+	public function placeRegister(): ?array {
+		return PersonRegisterSource::placeRegister(value: $this->anonymisationForm()->storedAnonymisation()['placeRegister'] ?? null);
+	}//end placeRegister()
+
+	/**
+	 * The stored file settings, as stored.
 	 *
 	 * @return array<string, mixed> Empty when none are stored.
+	 *
+	 * @spec openspec/specs/settings-management/spec.md#requirement-per-domain-settings-must-follow-a-sliced-typed-getupdate-pattern-persisted-as-json-in-iappconfig
 	 */
-	private function storedAnonymisation(): array {
+	private function storedFileSettings(): array {
 		$settings = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, 'fileManagement', ''), true);
-		if (is_array($settings) === false || is_array($settings[self::ANONYMISATION_KEY] ?? null) === false) {
+		if (is_array($settings) === false) {
 			return [];
 		}
 
-		return $settings[self::ANONYMISATION_KEY];
-	}//end storedAnonymisation()
+		return $settings;
+	}//end storedFileSettings()
 
 	/**
-	 * The anonymisation settings to store from a save: the submitted ones, or the
-	 * stored ones when the save does not name them.
+	 * The anonymisation settings over what is stored now.
 	 *
-	 * @param array<string, mixed> $fileData The settings being saved.
-	 *
-	 * @return array<string, mixed> The settings to store.
-	 *
-	 * @throws ConfidenceThresholdOutOfRangeException When the threshold is not a number between 0 and 1.
-	 * @throws UnknownMaskFormException                When a mask form is unknown or its n is below 1.
-	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
-	 * @spec openspec/changes/anonymisation-placeholder-id-scope/specs/entity-relation-grondslagen/spec.md#requirement-a-detection-may-be-masked-in-part-with-the-form-set-per-entity-type-req-pis-010
+	 * @return AnonymisationSettingsForm
 	 */
-	private function submittedAnonymisation(array $fileData): array {
-		$submitted = ($fileData[self::ANONYMISATION_KEY] ?? null);
-		if (is_array($submitted) === false) {
-			$submitted = ['confidenceThreshold' => $this->confidenceThreshold()];
-		}
-
-		if (array_key_exists(self::MASK_FORMS_KEY, $submitted) === true) {
-			$submitted[self::MASK_FORMS_KEY] = MaskForm::normalise(maskForms: $submitted[self::MASK_FORMS_KEY]);
-		}
-
-		if (array_key_exists(self::MASK_FORMS_KEY, $submitted) === false) {
-			$submitted = $this->withStoredMaskForms(settings: $submitted);
-		}
-
-		if (array_key_exists('confidenceThreshold', $submitted) === false) {
-			$submitted['confidenceThreshold'] = $this->confidenceThreshold();
-		}
-
-		// A save that does not name the capacity policy or the officials
-		// source keeps the stored ones (REQ-DKP-001); what is kept is
-		// normalised, so an unknown capacity or decision never reaches a run.
-		$submitted += array_intersect_key($this->storedAnonymisation(), ['capacityPolicy' => true, 'officialsSource' => true]);
-		$submitted['capacityPolicy'] = CapacityPolicy::fromStored(stored: ($submitted['capacityPolicy'] ?? null))->rules();
-		$submitted['officialsSource'] = OfficialsSource::normalise(value: ($submitted['officialsSource'] ?? null));
-
-		if (self::isThreshold(value: $submitted['confidenceThreshold']) === false) {
-			throw new ConfidenceThresholdOutOfRangeException(message: 'anonymisation.confidenceThreshold must be a number between 0 and 1');
-		}
-
-		$submitted['confidenceThreshold'] = (float) $submitted['confidenceThreshold'];
-
-		return $submitted;
-	}//end submittedAnonymisation()
+	private function anonymisationForm(): AnonymisationSettingsForm {
+		return new AnonymisationSettingsForm(rules: $this->rules, stored: $this->storedFileSettings());
+	}//end anonymisationForm()
 
 	/**
 	 * The mask form per entity type, from the organisation's file settings.
@@ -471,54 +679,12 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 	 *
 	 * @return array<string, array{form: string, n?: int}> Entity type to form; empty when none is set.
 	 *
-	 * @spec openspec/changes/anonymisation-placeholder-id-scope/specs/entity-relation-grondslagen/spec.md#requirement-a-detection-may-be-masked-in-part-with-the-form-set-per-entity-type-req-pis-010
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-a-detection-may-be-masked-in-part-with-the-form-set-per-entity-type-req-pis-010
 	 */
+	#[\Override]
 	public function maskForms(): array {
-		$settings = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, 'fileManagement', ''), true);
-		$stored = ($settings[self::ANONYMISATION_KEY][self::MASK_FORMS_KEY] ?? null);
-		if (is_array($stored) === false) {
-			return [];
-		}
-
-		try {
-			return MaskForm::normalise(maskForms: $stored);
-		} catch (UnknownMaskFormException) {
-			return [];
-		}
+		return $this->anonymisationForm()->maskForms();
 	}//end maskForms()
-
-	/**
-	 * The anonymisation settings with the stored mask forms kept, when there are any.
-	 *
-	 * @param array<string, mixed> $settings The anonymisation settings being stored.
-	 *
-	 * @return array<string, mixed> The settings.
-	 */
-	private function withStoredMaskForms(array $settings): array {
-		$maskForms = $this->maskForms();
-		if ($maskForms !== []) {
-			$settings[self::MASK_FORMS_KEY] = $maskForms;
-		}
-
-		return $settings;
-	}//end withStoredMaskForms()
-
-	/**
-	 * Whether a value is a number between 0 and 1, bounds included.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return bool
-	 */
-	private static function isThreshold(mixed $value): bool {
-		if (is_int($value) === false && is_float($value) === false && (is_string($value) === false || is_numeric($value) === false)) {
-			return false;
-		}
-
-		$number = (float) $value;
-
-		return $number >= 0.0 && $number <= 1.0;
-	}//end isThreshold()
 
 	/**
 	 * The enabled pattern sets to store: the submitted list validated, else the
@@ -530,7 +696,7 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 	 *
 	 * @throws UnknownPatternSetException When the submitted list names an unknown code.
 	 *
-	 * @spec openspec/changes/detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
+	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
 	private function submittedPatternSets(array $fileData): ?array {
 		if (array_key_exists(EntityPatternSetSetting::SETTINGS_KEY, $fileData) === true) {
@@ -551,53 +717,8 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 	 * @return EntityPatternSetSetting
 	 */
 	private function patternSetSetting(): EntityPatternSetSetting {
-		return ($this->patternSets ?? new EntityPatternSetSetting());
+		return ($this->patternSets ?? new EntityPatternSetSetting(rules: $this->rules()));
 	}//end patternSetSetting()
-
-	/**
-	 * The instance review default from a settings save, refused when unsound.
-	 *
-	 * A save without the key keeps the stored declaration; an explicit null clears it.
-	 *
-	 * @param array<string, mixed> $fileData The settings being saved.
-	 *
-	 * @return array<string, mixed>|null The declaration to store, or null when there is none.
-	 *
-	 * @throws InvalidArgumentException When the declaration names an ownership nobody can honour.
-	 *
-	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
-	 */
-	private function reviewDefault(array $fileData): ?array {
-		if (array_key_exists(ReviewPolicy::SETTINGS_KEY, $fileData) === false) {
-			return $this->storedReviewDefault();
-		}
-
-		$declaration = $fileData[ReviewPolicy::SETTINGS_KEY];
-		if ($declaration === null) {
-			return null;
-		}
-
-		$errors = (new ReviewAnnotationValidator())->validate(configuration: [ReviewPolicy::ANNOTATION => $declaration]);
-		if ($errors !== []) {
-			throw new InvalidArgumentException(implode(' ', array_column($errors, 'message')));
-		}
-
-		return ReviewPolicy::fromDeclaration(declaration: $declaration)->toArray();
-	}//end reviewDefault()
-
-	/**
-	 * The review default already stored, kept when a save does not name one.
-	 *
-	 * @return array<string, mixed>|null The stored policy, or null when none is stored.
-	 */
-	private function storedReviewDefault(): ?array {
-		$stored = ($this->getFileSettingsOnly()[ReviewPolicy::SETTINGS_KEY] ?? null);
-		if (is_array($stored) === true) {
-			return $stored;
-		}
-
-		return null;
-	}//end storedReviewDefault()
 
 	/**
 	 * The stored OpenAnonymiser password, for the outgoing request only.
@@ -608,6 +729,7 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 	 *
 	 * @spec exclude credential plumbing for the external OpenAnonymiser transport
 	 */
+	#[\Override]
 	public function getOpenAnonymiserPassword(): string {
 		return $this->appConfig->getValueString(AppIdentity::APP_ID, self::OPENANONYMISER_CREDENTIAL_FIELD, '');
 	}//end getOpenAnonymiserPassword()
@@ -620,46 +742,4 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 	private function hasOpenAnonymiserPassword(): bool {
 		return $this->getOpenAnonymiserPassword() !== '';
 	}//end hasOpenAnonymiserPassword()
-
-	/**
-	 * Store or clear the OpenAnonymiser password from a settings write.
-	 *
-	 * A write that does not carry the key leaves the stored password alone,
-	 * so the settings screen can save its other fields without knowing it.
-	 * An empty string clears it.
-	 *
-	 * @param array $fileData The settings being written.
-	 *
-	 * @return void
-	 */
-	private function storeOpenAnonymiserPassword(array $fileData): void {
-		if (array_key_exists(self::OPENANONYMISER_CREDENTIAL_FIELD, $fileData) === false
-			|| is_string($fileData[self::OPENANONYMISER_CREDENTIAL_FIELD]) === false
-		) {
-			return;
-		}
-
-		$this->writeOpenAnonymiserPassword(password: $fileData[self::OPENANONYMISER_CREDENTIAL_FIELD]);
-	}//end storeOpenAnonymiserPassword()
-
-	/**
-	 * Store the OpenAnonymiser password as a sensitive value, or delete it when blank.
-	 *
-	 * @param string $password The submitted password; '' clears the stored one.
-	 *
-	 * @return void
-	 */
-	private function writeOpenAnonymiserPassword(string $password): void {
-		if ($password === '') {
-			$this->appConfig->deleteKey(AppIdentity::APP_ID, self::OPENANONYMISER_CREDENTIAL_FIELD);
-			return;
-		}
-
-		$this->appConfig->setValueString(
-			AppIdentity::APP_ID,
-			self::OPENANONYMISER_CREDENTIAL_FIELD,
-			$password,
-			sensitive: true
-		);
-	}//end writeOpenAnonymiserPassword()
 }//end class

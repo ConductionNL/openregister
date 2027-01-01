@@ -39,7 +39,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+ * @spec openspec/specs/semantic-schema-references/spec.md
  */
 
 declare(strict_types=1);
@@ -49,6 +49,7 @@ namespace OCA\OpenRegister\Service;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SemanticTypeResolverInterface as CoreSemanticTypeResolverInterface;
 use OCA\OpenRegister\Service\JsonLd\JsonLdContextService;
 use OCP\App\IAppManager;
 use Psr\Log\LoggerInterface;
@@ -63,9 +64,9 @@ use Psr\Log\LoggerInterface;
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  *
- * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+ * @spec openspec/specs/semantic-schema-references/spec.md
  */
-final class SemanticTypeResolver implements SemanticTypeResolverInterface {
+final class SemanticTypeResolver implements SemanticTypeResolverInterface, CoreSemanticTypeResolverInterface {
 
 	/**
 	 * Request-scoped cache of resolved schemas, keyed by
@@ -114,9 +115,10 @@ final class SemanticTypeResolver implements SemanticTypeResolverInterface {
 	 *
 	 * @return Schema|null The implementing schema, or null when none is installed.
 	 *
-	 * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+	 * @spec openspec/specs/semantic-schema-references/spec.md
 	 *   (Requirement: Resolution is null-safe across installed schemas)
 	 */
+	#[\Override]
 	public function resolveSchemaByImplements(string $uri, ?int $consumingRegisterId = null): ?Schema {
 		if ($uri === '') {
 			return null;
@@ -322,9 +324,10 @@ final class SemanticTypeResolver implements SemanticTypeResolverInterface {
 	 *
 	 * @return Register|null The owning register, or null when none is found.
 	 *
-	 * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+	 * @spec openspec/specs/semantic-schema-references/spec.md
 	 *   (Requirement: Resolution is null-safe across installed schemas)
 	 */
+	#[\Override]
 	public function findRegisterForSchema(Schema $schema): ?Register {
 		$schemaId = $schema->getId();
 		foreach ($this->allRegisters(schemaId: $schemaId) as $register) {
@@ -384,7 +387,7 @@ final class SemanticTypeResolver implements SemanticTypeResolverInterface {
 	 *
 	 * @return bool True when the owning app is enabled (or the check does not apply); false only when a named owning app is disabled.
 	 *
-	 * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+	 * @spec openspec/specs/semantic-schema-references/spec.md
 	 *   (Requirement: A disabled provider app degrades to no provider)
 	 */
 	private function isSchemaProvidedByEnabledApp(Schema $schema): bool {
@@ -473,12 +476,39 @@ final class SemanticTypeResolver implements SemanticTypeResolverInterface {
 	}//end isAppName()
 
 	/**
+	 * A schema's implemented semantic types, including those it inherits through `allOf`.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return array<int, string> The absolute IRIs the schema provides.
+	 *
+	 * @spec openspec/changes/cross-app-semantic-references/tasks.md#task-4.1
+	 */
+	public function implementedTypesOf(Schema $schema): array {
+		return $this->implementedTypesWithAncestors(schema: $schema);
+	}//end implementedTypesOf()
+
+	/**
+	 * The id of the app that owns a schema (its own `application`, else its register's), or null.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return string|null The owning app id, or null when none is declared.
+	 *
+	 * @spec openspec/changes/cross-app-semantic-references/tasks.md#task-4.1
+	 */
+	public function owningAppOf(Schema $schema): ?string {
+		return $this->owningAppId(schema: $schema);
+	}//end owningAppOf()
+
+	/**
 	 * Clear the request-scoped resolve cache. Test hook.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+	 * @spec openspec/specs/semantic-schema-references/spec.md
 	 */
+	#[\Override]
 	public function clearCache(): void {
 		$this->resolveCache = [];
 

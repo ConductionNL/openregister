@@ -73,11 +73,12 @@
                     "context": [],
                     "log": [],
                     "subjectUuid": "s1",
-                    "subjects": {},
+                    "subjects": [],
                     "subjectRegister": "r",
                     "subjectSchema": "sc",
                     "triggeredBy": "admin",
                     "runAs": null,
+                    "credentialIdentity": null,
                     "trigger": "manual",
                     "organisation": "org-1",
                     "error": null,
@@ -85,7 +86,20 @@
                     "parentRunUuid": null,
                     "correlationKey": null,
                     "created": "2024-01-01T10:00:00+02:00",
-                    "updated": "2024-01-01T11:00:00+00:00"
+                    "updated": "2024-01-01T11:00:00+00:00",
+                    "mode": "run",
+                    "summary": {
+                        "outcomes": {
+                            "created": 0,
+                            "updated": 0,
+                            "unchanged": 0,
+                            "kept": 0,
+                            "deleted": 0,
+                            "skipped": 0,
+                            "failed": 0
+                        },
+                        "steps": []
+                    }
                 },
                 {
                     "id": null,
@@ -101,11 +115,12 @@
                     "context": [],
                     "log": [],
                     "subjectUuid": "s2",
-                    "subjects": {},
+                    "subjects": [],
                     "subjectRegister": null,
                     "subjectSchema": null,
                     "triggeredBy": null,
                     "runAs": null,
+                    "credentialIdentity": null,
                     "trigger": "object.created",
                     "organisation": "org-1",
                     "error": "boom",
@@ -113,7 +128,20 @@
                     "parentRunUuid": null,
                     "correlationKey": null,
                     "created": "2024-02-01T10:00:00+00:00",
-                    "updated": "2024-02-01T10:00:00+00:00"
+                    "updated": "2024-02-01T10:00:00+00:00",
+                    "mode": "run",
+                    "summary": {
+                        "outcomes": {
+                            "created": 0,
+                            "updated": 0,
+                            "unchanged": 0,
+                            "kept": 0,
+                            "deleted": 0,
+                            "skipped": 0,
+                            "failed": 0
+                        },
+                        "steps": []
+                    }
                 },
                 {
                     "id": null,
@@ -157,11 +185,12 @@
                     },
                     "log": [],
                     "subjectUuid": "s3",
-                    "subjects": {},
+                    "subjects": [],
                     "subjectRegister": null,
                     "subjectSchema": null,
                     "triggeredBy": "sanne",
                     "runAs": "sanne",
+                    "credentialIdentity": null,
                     "trigger": "object.created",
                     "organisation": "org-1",
                     "error": null,
@@ -169,7 +198,20 @@
                     "parentRunUuid": null,
                     "correlationKey": null,
                     "created": "2024-03-01T10:00:00+00:00",
-                    "updated": "2024-03-01T10:00:00+00:00"
+                    "updated": "2024-03-01T10:00:00+00:00",
+                    "mode": "run",
+                    "summary": {
+                        "outcomes": {
+                            "created": 0,
+                            "updated": 0,
+                            "unchanged": 0,
+                            "kept": 0,
+                            "deleted": 0,
+                            "skipped": 0,
+                            "failed": 0
+                        },
+                        "steps": []
+                    }
                 },
                 {
                     "id": null,
@@ -213,11 +255,12 @@
                     },
                     "log": [],
                     "subjectUuid": "s4",
-                    "subjects": {},
+                    "subjects": [],
                     "subjectRegister": null,
                     "subjectSchema": null,
                     "triggeredBy": null,
                     "runAs": null,
+                    "credentialIdentity": null,
                     "trigger": "object.created",
                     "organisation": "org-1",
                     "error": null,
@@ -225,7 +268,20 @@
                     "parentRunUuid": null,
                     "correlationKey": null,
                     "created": "2024-03-02T10:00:00+00:00",
-                    "updated": "2024-03-03T00:00:00+00:00"
+                    "updated": "2024-03-03T00:00:00+00:00",
+                    "mode": "run",
+                    "summary": {
+                        "outcomes": {
+                            "created": 0,
+                            "updated": 0,
+                            "unchanged": 0,
+                            "kept": 0,
+                            "deleted": 0,
+                            "skipped": 0,
+                            "failed": 0
+                        },
+                        "steps": []
+                    }
                 }
             ]
         },
@@ -246,11 +302,12 @@
                     "context": [],
                     "log": [],
                     "subjectUuid": "s2",
-                    "subjects": {},
+                    "subjects": [],
                     "subjectRegister": null,
                     "subjectSchema": null,
                     "triggeredBy": null,
                     "runAs": null,
+                    "credentialIdentity": null,
                     "trigger": "object.created",
                     "organisation": "org-1",
                     "error": "boom",
@@ -258,7 +315,20 @@
                     "parentRunUuid": null,
                     "correlationKey": null,
                     "created": "2024-02-01T10:00:00+00:00",
-                    "updated": "2024-02-01T10:00:00+00:00"
+                    "updated": "2024-02-01T10:00:00+00:00",
+                    "mode": "run",
+                    "summary": {
+                        "outcomes": {
+                            "created": 0,
+                            "updated": 0,
+                            "unchanged": 0,
+                            "kept": 0,
+                            "deleted": 0,
+                            "skipped": 0,
+                            "failed": 0
+                        },
+                        "steps": []
+                    }
                 }
             ]
         },
@@ -279,11 +349,12 @@
                     "context": [],
                     "log": [],
                     "subjectUuid": "s2",
-                    "subjects": {},
+                    "subjects": [],
                     "subjectRegister": null,
                     "subjectSchema": null,
                     "triggeredBy": null,
                     "runAs": null,
+                    "credentialIdentity": null,
                     "trigger": "manual",
                     "organisation": null,
                     "error": "boom",
@@ -291,7 +362,20 @@
                     "parentRunUuid": null,
                     "correlationKey": null,
                     "created": "2024-02-01T10:00:00+00:00",
-                    "updated": "2024-02-01T10:00:00+00:00"
+                    "updated": "2024-02-01T10:00:00+00:00",
+                    "mode": "run",
+                    "summary": {
+                        "outcomes": {
+                            "created": 0,
+                            "updated": 0,
+                            "unchanged": 0,
+                            "kept": 0,
+                            "deleted": 0,
+                            "skipped": 0,
+                            "failed": 0
+                        },
+                        "steps": []
+                    }
                 }
             ]
         },

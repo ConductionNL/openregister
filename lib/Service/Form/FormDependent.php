@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
+ * @spec openspec/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use Closure;
  * The form lives in its owning app (buildiq, portaliq, pipelinq, ...), so
  * the owning app unpublishes it; OpenRegister only calls the closure.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
+ * @spec openspec/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
  */
 final class FormDependent {
 

@@ -101,6 +101,7 @@ class AvgRetentionJob extends AbstractRetentionJob {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	protected function runPass(bool $dryRun): array {
 		$summary = $this->retentionService->runRetentionPass(dryRun: $dryRun);
 

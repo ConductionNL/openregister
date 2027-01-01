@@ -91,6 +91,7 @@ class TenantUsageSyncJob extends TimedJob {
 	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-usage-counters-must-be-persisted-via-background-job
 	 * @spec openspec/specs/tenant-quotas/spec.md
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		if (function_exists('apcu_enabled') === false || apcu_enabled() === false) {
 			return;
@@ -109,21 +110,17 @@ class TenantUsageSyncJob extends TimedJob {
 	/**
 	 * The active tenants of this installation, or null when the query failed.
 	 *
+	 * A tenant-scoped read, not findAll: a federated counterparty is an
+	 * organisation in this table but NOT a tenant of this installation, and
+	 * selecting on status alone would sweep it up with the tenants.
+	 *
 	 * @return array<int, Organisation>|null
 	 */
 	private function activeTenants(): ?array {
 		try {
-			// Tenant-scoped read, not findAll: a federated counterparty is an
-			// organisation in this table but NOT a tenant of this installation, and
-			// selecting on status alone would sweep it up with the tenants.
-			return $this->organisationMapper->findLocalTenants(
-				filters: ['status' => TenantLifecycleServiceInterface::STATUS_ACTIVE]
-			);
+			return $this->organisationMapper->findLocalTenants(filters: ['status' => TenantLifecycleServiceInterface::STATUS_ACTIVE]);
 		} catch (\Exception $e) {
-			$this->logger->error(
-				'[TenantUsageSyncJob] Failed to query active organisations',
-				['error' => $e->getMessage()]
-			);
+			$this->logger->error('[TenantUsageSyncJob] Failed to query active organisations', ['error' => $e->getMessage()]);
 			return null;
 		}
 	}//end activeTenants()
@@ -188,10 +185,8 @@ class TenantUsageSyncJob extends TimedJob {
 			return 0;
 		}
 
-		return $this->writeUsage(
-			bucket: new UsageBucket(organisationUuid: $orgUuid, period: $period),
-			measurement: $measurement
-		);
+		$bucket = new UsageBucket(organisationUuid: $orgUuid, period: $period);
+		return $this->writeUsage(bucket: $bucket, measurement: $measurement);
 	}//end syncOrganisation()
 
 	/**

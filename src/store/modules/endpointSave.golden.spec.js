@@ -6,7 +6,7 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { useEndpointStore } from './endpoints.ts'
 
-const LIST_URL = '/index.php/apps/openregister/api/endpoints'
+const LIST_URL = '/index.php/apps/openregister/api/v1/endpoints'
 
 let answer
 let calls

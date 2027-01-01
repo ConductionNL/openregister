@@ -1,0 +1,2 @@
+- [x] 1. `FlowSendItem::objectReference()` carries register and schema from `@self`
+- [x] 2. Unit test: envelope gives register, schema, uuid and name; an empty envelope gives none

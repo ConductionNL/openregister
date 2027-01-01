@@ -23,10 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\MagicMapper;
 
 use Exception;
-use OCA\OpenRegister\Db\ObjectHandling;
 use OCA\OpenRegister\Db\Schema;
-use OCP\IDBConnection;
-use Psr\Log\LoggerInterface;
 
 /**
  * Create the base, platform and property indexes of a magic table.
@@ -53,11 +50,9 @@ final class MagicTableIndexer {
 	public const SORT_SUFFIX = 'sort_idx';
 
 	/**
-	 * The per-property index kinds a sync may drop again: the ones that follow
-	 * the `indexed`, `facetable` and relation flags. Array GIN and trigram
-	 * indexes follow the column type and `searchable`, and are left alone.
+	 * The suffix of the equality index a required scalar property gets by default.
 	 */
-	private const DROPPABLE_SUFFIXES = ['sort_idx', 'facet_idx', 'rel_idx', 'lower_idx'];
+	public const EQUALITY_SUFFIX = 'eq_idx';
 
 	/**
 	 * The suffix of a trigram index on the folded text of a column.
@@ -65,27 +60,40 @@ final class MagicTableIndexer {
 	public const FOLDED_TRIGRAM_SUFFIX = 'foldgin_idx';
 
 	/**
-	 * Says whether `openregister_fold()` exists; built on first use.
+	 * Creates the equality, composite and MySQL owner indexes.
 	 *
-	 * @var MagicUnaccentProbe|null
+	 * @var MagicPlainIndexes
 	 */
-	private ?MagicUnaccentProbe $unaccent = null;
+	private readonly MagicPlainIndexes $plain;
+
+	/**
+	 * Drops the property indexes nothing asks for.
+	 *
+	 * @var MagicIndexDropper
+	 */
+	private readonly MagicIndexDropper $dropper;
+
+	/**
+	 * Reads which indexes a schema and its property definitions ask for.
+	 *
+	 * @var MagicIndexDeclarations
+	 */
+	private readonly MagicIndexDeclarations $declarations;
 
 	/**
 	 * Build the indexer.
 	 *
-	 * @param IDBConnection    $db     The connection.
-	 * @param LoggerInterface  $logger Receives the outcome.
-	 * @param MagicPgTrgmProbe $trgm   Says whether trigram indexes can be made.
-	 * @param MagicUnaccentProbe|null $unaccent Says whether the folded expression exists; asked of the connection when null.
+	 * @param MagicPostgresIndexes $postgres Creates the PostgreSQL-only indexes; its connection, logger
+	 *                                       and trigram probe serve the other index kinds too.
 	 */
 	public function __construct(
-		private readonly IDBConnection $db,
-		private readonly LoggerInterface $logger,
-		private readonly MagicPgTrgmProbe $trgm,
-		?MagicUnaccentProbe $unaccent = null,
+		private readonly MagicPostgresIndexes $postgres,
 	) {
-		$this->unaccent = $unaccent;
+		$db     = $postgres->db;
+		$logger = $postgres->logger;
+		$this->plain        = new MagicPlainIndexes(db: $db, logger: $logger);
+		$this->dropper      = new MagicIndexDropper(db: $db, logger: $logger, trgm: $postgres->trgm);
+		$this->declarations = new MagicIndexDeclarations();
 	}//end __construct()
 
 	/**
@@ -103,10 +111,11 @@ final class MagicTableIndexer {
 			$this->createBaseIndexes(run: $run);
 			$this->createPlatformIndexes(run: $run);
 			$this->createSchemaIndexes(run: $run, schema: $schema);
-			$run->identityIndex = (new MagicTableIdentityIndex(db: $this->db, logger: $this->logger))->create(run: $run, schema: $schema);
+			$run->identityIndex = $this->plain->createIdentityIndex(run: $run, schema: $schema);
+			$this->createCompositeIndexes(run: $run, schema: $schema);
 			$this->logCreated(run: $run);
 		} catch (Exception $e) {
-			$this->logger->warning(
+			$this->postgres->logger->warning(
 				message: '[MagicMapper] Failed to create some table indexes',
 				context: ['tableName' => $run->tableName, 'error' => $e->getMessage()]
 			);
@@ -132,7 +141,7 @@ final class MagicTableIndexer {
 			$context['identityIndex'] = $run->identityIndex;
 		}
 
-		$this->logger->debug(message: '[MagicMapper] Created table indexes', context: $context);
+		$this->postgres->logger->debug(message: '[MagicMapper] Created table indexes', context: $context);
 	}//end logCreated()
 
 	/**
@@ -144,14 +153,7 @@ final class MagicTableIndexer {
 	 * @return void
 	 */
 	private function createBaseIndexes(MagicTableIndexRun $run): void {
-		$table = $run->tableName;
-		$full = $run->fullTableName;
-
-		// Organisation for multitenancy, owner for RBAC, then the frequently filtered fields.
-		$indexes = ["UNIQUE INDEX IF NOT EXISTS {$table}_uuid_idx" => '_uuid', "INDEX IF NOT EXISTS {$table}_register_schema_idx" => '_register, _schema'];
-		foreach (array_merge(['organisation', 'owner'], self::INDEXED_METADATA_FIELDS) as $field) {
-			$indexes["INDEX IF NOT EXISTS {$table}_{$field}_idx"] = "_{$field}";
-		}
+		$indexes = self::baseIndexes(table: $run->tableName);
 
 		// Each index statement is a DDL transaction of its own on MariaDB: ten of
 		// them took 0.4 s a table, 206 of the 270 s it took to install an app with
@@ -159,19 +161,37 @@ final class MagicTableIndexer {
 		// Only for a table created just now: on an older one a missing column
 		// would refuse the whole statement instead of the one index.
 		if ($run->indexesAtOnce === true) {
-			$additions = [];
-			foreach ($indexes as $index => $columns) {
-				$additions[] = "ADD {$index} ({$columns})";
-			}
-
-			$this->db->executeStatement("ALTER TABLE {$full} " . implode(', ', $additions));
+			$additions = array_map(
+				static fn (string $index, string $columns): string => "ADD {$index} ({$columns})",
+				array_keys($indexes),
+				array_values($indexes)
+			);
+			$this->postgres->db->executeStatement("ALTER TABLE {$run->fullTableName} " . implode(', ', $additions));
 			return;
 		}
 
 		foreach ($indexes as $index => $columns) {
-			$this->db->executeStatement("CREATE {$index} ON {$full} ({$columns})");
+			$this->postgres->db->executeStatement("CREATE {$index} ON {$run->fullTableName} ({$columns})");
 		}
 	}//end createBaseIndexes()
+
+	/**
+	 * The base indexes of a table, each index clause with its columns: the unique
+	 * UUID, register and schema, organisation for multitenancy, owner for RBAC,
+	 * then the frequently filtered fields.
+	 *
+	 * @param string $table The table name, without prefix.
+	 *
+	 * @return array<string, string> Columns by index clause.
+	 */
+	private static function baseIndexes(string $table): array {
+		$indexes = ["UNIQUE INDEX IF NOT EXISTS {$table}_uuid_idx" => '_uuid', "INDEX IF NOT EXISTS {$table}_register_schema_idx" => '_register, _schema'];
+		foreach (array_merge(['organisation', 'owner'], self::INDEXED_METADATA_FIELDS) as $field) {
+			$indexes["INDEX IF NOT EXISTS {$table}_{$field}_idx"] = "_{$field}";
+		}
+
+		return $indexes;
+	}//end baseIndexes()
 
 	/**
 	 * Create the indexes that differ per platform.
@@ -181,14 +201,14 @@ final class MagicTableIndexer {
 	 * @return void
 	 */
 	private function createPlatformIndexes(MagicTableIndexRun $run): void {
-		$platform = $this->db->getDatabasePlatform();
+		$platform = $this->postgres->db->getDatabasePlatform();
 		$run->isPostgres = stripos($platform::class, 'PostgreSQL') !== false;
 		if ($run->isPostgres === true) {
-			$this->createPostgresIndexes(run: $run);
+			$this->postgres->create(run: $run);
 			return;
 		}
 
-		$this->createMySqlDeletedOwnerIndex(run: $run);
+		$this->plain->createMySqlDeletedOwnerIndex(run: $run);
 	}//end createPlatformIndexes()
 
 	/**
@@ -201,160 +221,39 @@ final class MagicTableIndexer {
 	 * @return void
 	 */
 	private function createSchemaIndexes(MagicTableIndexRun $run, Schema $schema): void {
-		$sql = new MagicColumnSql(isPostgres: $run->isPostgres);
-		foreach ($schema->getProperties() as $propertyName => $propertyConfig) {
-			if (is_array($propertyConfig) === false) {
-				continue;
-			}
-
-			$run->column = $this->sanitizeColumnName(name: $propertyName);
-			$run->quotedColumn = $sql->quote(name: $run->column);
+		foreach ($this->declarations->definedProperties(schema: $schema) as $propertyName => $propertyConfig) {
+			$run->column = $this->sanitizeColumnName(name: (string)$propertyName);
+			$run->quotedColumn = $this->plain->quotedColumn(run: $run);
 			$this->createPropertyIndexes(run: $run, propertyConfig: $propertyConfig);
+			if ($this->declarations->wantsEqualityIndex(schema: $schema, property: [(string)$propertyName, $propertyConfig]) === true) {
+				$this->plain->createEqualityIndex(run: $run, isText: $this->declarations->isTextProperty(propertyConfig: $propertyConfig));
+			}
 		}
 	}//end createSchemaIndexes()
 
 	/**
-	 * Create the PostgreSQL-only indexes: the GIN index on `_relations` for
-	 * containment lookups, the partial live-owner index and the `_name` trigram index.
+	 * Create the composite indexes a schema declares in `x-openregister-indexes`.
 	 *
-	 * Every list and search query filters `_deleted IS NULL`, so a partial index
-	 * on `_owner` restricted to live rows serves "WHERE _owner = ? AND _deleted IS NULL".
+	 * Each entry is a list of property names, such as `["postcode", "huisnummer"]`,
+	 * indexed together in that order. An entry naming a property the schema
+	 * does not define, or fewer than two, is skipped: it has no columns to
+	 * index together. A failing statement (an index that already exists on
+	 * MySQL, a column type the index does not support) is logged and the next
+	 * entry is still made.
 	 *
-	 * @param MagicTableIndexRun $run The index-creation pass.
-	 *
-	 * @return void
-	 */
-	private function createPostgresIndexes(MagicTableIndexRun $run): void {
-		$table = $run->tableName;
-		$full = $run->fullTableName;
-
-		$this->db->executeStatement("CREATE INDEX IF NOT EXISTS {$table}_relations_gin_idx ON {$full} USING GIN (_relations)");
-		$this->db->executeStatement("CREATE INDEX IF NOT EXISTS {$table}_live_owner_idx ON {$full} (_owner) WHERE _deleted IS NULL");
-
-		// The name column orders case-insensitively (MagicSearchHandler::addMetadataOrder),
-		// so a lower() expression index keeps that order indexable (REQ-CIO-001).
-		$this->db->executeStatement(
-			"CREATE INDEX IF NOT EXISTS {$table}_name_lower_idx ON {$full} (LOWER(CAST(_name AS TEXT)))"
-		);
-
-		if ($this->trgm->available() === true) {
-			$this->createNameTrigramIndex(run: $run);
-		}
-
-		if ($this->foldedIndexesPossible() === true) {
-			$this->createFoldedTrigramIndex(
-				run: $run,
-				name: "{$table}_name_" . self::FOLDED_TRIGRAM_SUFFIX,
-				quotedColumn: '_name'
-			);
-		}
-	}//end createPostgresIndexes()
-
-	/**
-	 * Whether trigram indexes on folded text can be made: PostgreSQL with
-	 * pg_trgm and the `openregister_fold()` wrapper. A failed check counts as no.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-object-search-ignores-accents-where-the-database-supports-it
-	 */
-	private function foldedIndexesPossible(): bool {
-		if ($this->trgm->available() === false) {
-			return false;
-		}
-
-		try {
-			$this->unaccent ??= new MagicUnaccentProbe(db: $this->db, logger: $this->logger);
-			return $this->unaccent->available();
-		} catch (\Throwable $e) {
-			return false;
-		}
-	}//end foldedIndexesPossible()
-
-	/**
-	 * Create a pg_trgm GIN index on the folded text of a column.
-	 *
-	 * The expression is the one a folded search compares
-	 * ({@see SearchFolding::column()}), so the search keeps an index path. A
-	 * failure is logged and the pass goes on.
-	 *
-	 * @param MagicTableIndexRun $run          The index-creation pass.
-	 * @param string             $name         The index name.
-	 * @param string             $quotedColumn The quoted column.
+	 * @param MagicTableIndexRun $run    The index-creation pass.
+	 * @param Schema             $schema The schema.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-object-search-ignores-accents-where-the-database-supports-it
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
 	 */
-	private function createFoldedTrigramIndex(MagicTableIndexRun $run, string $name, string $quotedColumn): void {
-		$expression = (new SearchFolding(platform: SearchFolding::PLATFORM_POSTGRES, folded: true))
-			->column(quotedColumn: $quotedColumn, nullSafe: false);
-
-		try {
-			$this->db->executeStatement(
-				"CREATE INDEX IF NOT EXISTS {$name} ON {$run->fullTableName} USING GIN (({$expression}) gin_trgm_ops)"
-			);
-		} catch (Exception $e) {
-			$this->logger->warning(
-				message: '[MagicMapper] Skipped folded trigram index',
-				context: ['tableName' => $run->tableName, 'index' => $name, 'error' => $e->getMessage()]
-			);
+	private function createCompositeIndexes(MagicTableIndexRun $run, Schema $schema): void {
+		foreach ($this->declarations->compositeIndexColumns(schema: $schema) as $properties) {
+			$columns = array_map(fn (string $name): string => $this->sanitizeColumnName(name: $name), $properties);
+			$this->plain->createCompositeIndex(run: $run, columns: $columns);
 		}
-	}//end createFoldedTrigramIndex()
-
-	/**
-	 * Create the baseline pg_trgm GIN index on the `_name` metadata column.
-	 *
-	 * `_name` is searched for every schema by
-	 * MagicSearchHandler::buildSearchConditionSql() (the ILIKE path and the
-	 * `_fuzzy=true` similarity() path), so a rare-term search without this
-	 * index is a sequential scan (measured 268ms; ~1.5ms once GIN-backed on an
-	 * 81,950-row table). The index is on an existing varchar/text column, so it
-	 * stays invisible to Doctrine's introspectSchema(). A missing extension or
-	 * incompatible column never fails table creation.
-	 *
-	 * @param MagicTableIndexRun $run The index-creation pass.
-	 *
-	 * @return void
-	 */
-	private function createNameTrigramIndex(MagicTableIndexRun $run): void {
-		try {
-			$this->db->executeStatement(
-				"CREATE INDEX IF NOT EXISTS {$run->tableName}_name_trgm_idx ON {$run->fullTableName} USING GIN (_name gin_trgm_ops)"
-			);
-		} catch (Exception $e) {
-			$this->logger->debug(
-				message: '[MagicMapper] Skipped baseline _name trgm index',
-				context: ['tableName' => $run->tableName, 'error' => $e->getMessage()]
-			);
-		}
-	}//end createNameTrigramIndex()
-
-	/**
-	 * Create the composite (_deleted, _owner) index on MySQL/MariaDB.
-	 *
-	 * MySQL/MariaDB have no partial indexes, so the "WHERE _owner = ? AND
-	 * _deleted IS NULL" access pattern gets the closest composite index.
-	 * `CREATE INDEX IF NOT EXISTS` is not portable across older MySQL, so a
-	 * duplicate-index error is treated as a no-op.
-	 *
-	 * @param MagicTableIndexRun $run The index-creation pass.
-	 *
-	 * @return void
-	 */
-	private function createMySqlDeletedOwnerIndex(MagicTableIndexRun $run): void {
-		try {
-			$this->db->executeStatement(
-				"CREATE INDEX {$run->tableName}_deleted_owner_idx ON {$run->fullTableName} (_deleted, _owner)"
-			);
-		} catch (\Exception $e) {
-			// Index already exists (no IF NOT EXISTS on MySQL): ignore.
-			$this->logger->debug(
-				message: '[MagicMapper] Skipped _deleted/_owner index',
-				context: ['tableName' => $run->tableName, 'error' => $e->getMessage()]
-			);
-		}
-	}//end createMySqlDeletedOwnerIndex()
+	}//end createCompositeIndexes()
 
 	/**
 	 * Create the indexes one property asks for: relation, array GIN, facet and searchable.
@@ -365,7 +264,7 @@ final class MagicTableIndexer {
 	 * @return void
 	 */
 	private function createPropertyIndexes(MagicTableIndexRun $run, array $propertyConfig): void {
-		if ($this->isSingleRelation(propertyConfig: $propertyConfig) === true
+		if ($this->declarations->isSingleRelation(propertyConfig: $propertyConfig) === true
 			&& $this->tryCreateColumnIndex(run: $run, suffix: 'rel_idx') === true
 		) {
 			$run->relationIndexes[] = $run->column;
@@ -389,6 +288,24 @@ final class MagicTableIndexer {
 	 * @return void
 	 */
 	private function createOptInIndexes(MagicTableIndexRun $run, array $propertyConfig): void {
+		$this->createBtreeOptInIndexes(run: $run, propertyConfig: $propertyConfig);
+
+		if (($propertyConfig['searchable'] ?? false) === true) {
+			$this->createSearchIndexes(run: $run);
+		}
+
+		$this->createLowerOrderingIndex(run: $run, propertyConfig: $propertyConfig);
+	}//end createOptInIndexes()
+
+	/**
+	 * Create the btree indexes a property opts into with `facetable` and `indexed`.
+	 *
+	 * @param MagicTableIndexRun $run            The index-creation pass, positioned on the property's column.
+	 * @param array              $propertyConfig The property definition.
+	 *
+	 * @return void
+	 */
+	private function createBtreeOptInIndexes(MagicTableIndexRun $run, array $propertyConfig): void {
 		if (($propertyConfig['facetable'] ?? false) === true
 			&& $this->tryCreateColumnIndex(run: $run, suffix: 'facet_idx') === true
 		) {
@@ -398,35 +315,40 @@ final class MagicTableIndexer {
 		// `indexed` asks for the same btree index without the facet; a facet's
 		// index already serves it, so a property that is both gets one index
 		// (modelling-property-index-switch D-1).
-		if ($this->wantsSortIndex(propertyConfig: $propertyConfig) === true
+		if ($this->declarations->wantsSortIndex(propertyConfig: $propertyConfig) === true
 			&& $this->tryCreateColumnIndex(run: $run, suffix: self::SORT_SUFFIX) === true
 		) {
 			$run->sortIndexes[] = $run->column;
 		}
+	}//end createBtreeOptInIndexes()
 
-		if (($propertyConfig['searchable'] ?? false) === true && $this->trgm->available() === true) {
+	/**
+	 * Create a searchable property's indexes: the trigram index where pg_trgm is available, and on
+	 * PostgreSQL the accent-folded trigram index where it can be built.
+	 *
+	 * @param MagicTableIndexRun $run The index-creation pass, positioned on the property's column.
+	 *
+	 * @return void
+	 */
+	private function createSearchIndexes(MagicTableIndexRun $run): void {
+		if ($this->postgres->trgm->available() === true) {
 			$this->createSearchableIndex(run: $run);
 		}
 
-		if (($propertyConfig['searchable'] ?? false) === true
-			&& $run->isPostgres === true
-			&& $this->foldedIndexesPossible() === true
-		) {
-			$this->createFoldedTrigramIndex(
+		if ($run->isPostgres === true && $this->postgres->foldedIndexesPossible() === true) {
+			$this->postgres->createFoldedTrigramIndex(
 				run: $run,
 				name: $run->columnIndexName(suffix: self::FOLDED_TRIGRAM_SUFFIX),
 				quotedColumn: $run->quotedColumn
 			);
 		}
-
-		$this->createLowerOrderingIndex(run: $run, propertyConfig: $propertyConfig);
-	}//end createOptInIndexes()
+	}//end createSearchIndexes()
 
 	/**
 	 * Create a `lower()` expression index for an indexed text column on PostgreSQL.
 	 *
 	 * A text property orders case-insensitively
-	 * (MagicSearchHandler::buildPropertySortExpression), so a string column that
+	 * (the search handler's property sort expression), so a string column that
 	 * already carries an index (because it is facetable or searchable) gets a
 	 * matching `lower()` btree index, keeping that order indexable. MySQL/MariaDB
 	 * get none: the task scopes the expression index to PostgreSQL (REQ-CIO-001).
@@ -436,54 +358,23 @@ final class MagicTableIndexer {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-insensitive-ordering/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
 	 */
 	private function createLowerOrderingIndex(MagicTableIndexRun $run, array $propertyConfig): void {
-		if ($this->wantsLowerIndex(run: $run, propertyConfig: $propertyConfig) === false) {
+		if ($this->dropper->wantsLowerIndex(run: $run, propertyConfig: $propertyConfig) === false) {
 			return;
 		}
 
+		$index = $run->columnIndexName(suffix: 'lower_idx');
 		try {
-			$this->db->executeStatement(
-				"CREATE INDEX IF NOT EXISTS {$run->columnIndexName(suffix: 'lower_idx')} ON {$run->fullTableName} "
-				. "(LOWER(CAST({$run->quotedColumn} AS TEXT)))"
-			);
+			$this->postgres->db->executeStatement("CREATE INDEX IF NOT EXISTS {$index} ON {$run->fullTableName} (LOWER(CAST({$run->quotedColumn} AS TEXT)))");
 		} catch (Exception $e) {
-			$this->logger->debug(
+			$this->postgres->logger->debug(
 				message: '[MagicMapper] Skipped lower() ordering index',
 				context: ['tableName' => $run->tableName, 'column' => $run->column, 'error' => $e->getMessage()]
 			);
 		}
 	}//end createLowerOrderingIndex()
-
-	/**
-	 * Whether a property is a text property: a `string` that is not a date.
-	 *
-	 * @param array $propertyConfig The property definition.
-	 *
-	 * @return bool
-	 */
-	private function isTextProperty(array $propertyConfig): bool {
-		return ($propertyConfig['type'] ?? 'string') === 'string'
-			&& in_array($propertyConfig['format'] ?? null, ['date', 'date-time'], true) === false;
-	}//end isTextProperty()
-
-	/**
-	 * Whether a property is a single object reference that relates objects.
-	 *
-	 * @param array $propertyConfig The property definition.
-	 *
-	 * @return bool
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectHandling::relates() is a pure enum-style helper
-	 */
-	private function isSingleRelation(array $propertyConfig): bool {
-		$handling = ($propertyConfig['objectConfiguration'] ?? [])['handling'] ?? null;
-
-		return ($propertyConfig['type'] ?? 'string') === 'object'
-			&& isset($propertyConfig['$ref']) === true
-			&& ObjectHandling::relates($handling) === true;
-	}//end isSingleRelation()
 
 	/**
 	 * Whether a property is an array of references (or an inversedBy relation)
@@ -521,7 +412,7 @@ final class MagicTableIndexer {
 		}
 
 		try {
-			$this->db->executeStatement(
+			$this->postgres->db->executeStatement(
 				"CREATE INDEX IF NOT EXISTS {$run->columnIndexName(suffix: $suffix)} ON {$run->fullTableName} {$using}({$run->quotedColumn})"
 			);
 			return true;
@@ -531,46 +422,8 @@ final class MagicTableIndexer {
 	}//end tryCreateColumnIndex()
 
 	/**
-	 * Whether a property asks for the `indexed` btree index of its own: it is
-	 * indexed and not a facet, whose index already serves it.
-	 *
-	 * @param array $propertyConfig The property definition.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/changes/modelling-property-index-switch/tasks.md#1-backend
-	 */
-	private function wantsSortIndex(array $propertyConfig): bool {
-		return ($propertyConfig['indexed'] ?? false) === true && ($propertyConfig['facetable'] ?? false) !== true;
-	}//end wantsSortIndex()
-
-	/**
-	 * Whether a text column on PostgreSQL carries an index whose order the
-	 * `lower()` index keeps: facetable, indexed, or searchable with pg_trgm.
-	 *
-	 * @param MagicTableIndexRun $run            The pass, which knows the platform.
-	 * @param array              $propertyConfig The property definition.
-	 *
-	 * @return bool
-	 */
-	private function wantsLowerIndex(MagicTableIndexRun $run, array $propertyConfig): bool {
-		if ($run->isPostgres === false || $this->isTextProperty(propertyConfig: $propertyConfig) === false) {
-			return false;
-		}
-
-		return ($propertyConfig['facetable'] ?? false) === true
-			|| ($propertyConfig['indexed'] ?? false) === true
-			|| (($propertyConfig['searchable'] ?? false) === true && $this->trgm->available() === true);
-	}//end wantsLowerIndex()
-
-	/**
-	 * Drop the convention-named property indexes no property flag asks for
-	 * any more (modelling-property-index-switch D-2). Only an index named
-	 * `{table}_{column}_{kind}` for a column of this schema and a droppable
-	 * kind is touched; a hand-made index, a base index and an index on a
-	 * column the schema no longer has all stay. A failed drop is logged and
-	 * the pass goes on. An identity index the schema's identity no longer
-	 * asks for is dropped the same way (modelling-composite-identity).
+	 * Drop the convention-named property indexes no property flag asks for any more
+	 * (modelling-property-index-switch D-2); see {@see MagicIndexDropper}.
 	 *
 	 * @param MagicTableIndexRun $run      The pass, on the table.
 	 * @param Schema             $schema   The schema whose properties ask for indexes.
@@ -578,59 +431,15 @@ final class MagicTableIndexer {
 	 *
 	 * @return array<int, string> The names dropped.
 	 *
-	 * @spec openspec/changes/modelling-property-index-switch/tasks.md#1-backend
+	 * @spec openspec/changes/archive/2026-11-30-modelling-property-index-switch/tasks.md#1-backend
 	 */
 	public function dropUnasked(MagicTableIndexRun $run, Schema $schema, array $existing): array {
-		$run->isPostgres = stripos($this->db->getDatabasePlatform()::class, 'PostgreSQL') !== false;
-		$dropped = [];
-		$identity = new MagicTableIdentityIndex(db: $this->db, logger: $this->logger);
-		$names = array_merge(
-			$this->unasked(run: $run, schema: $schema, existing: $existing),
-			$identity->stale(tableName: $run->tableName, schema: $schema, existing: $existing)
-		);
-		foreach ($names as $name) {
-			$sql = "DROP INDEX {$name} ON {$run->fullTableName}";
-			if ($run->isPostgres === true) {
-				$sql = "DROP INDEX IF EXISTS {$name}";
-			}
-
-			try {
-				$this->db->executeStatement($sql);
-				$dropped[] = $name;
-			} catch (Exception $e) {
-				$this->logger->warning(
-					message: '[MagicMapper] Could not drop an index no property asks for',
-					context: ['tableName' => $run->tableName, 'index' => $name, 'error' => $e->getMessage()]
-				);
-			}
-		}
-
-		return $dropped;
+		return $this->dropper->dropUnasked(run: $run, schema: $schema, existing: $existing);
 	}//end dropUnasked()
 
 	/**
-	 * The property flag each convention-named index kind serves, and its kind.
-	 *
-	 * @var array<string, array{kind: string, flag: string|null}>
-	 */
-	private const DESCRIBED_SUFFIXES = [
-		'rel_idx' => ['kind' => 'btree', 'flag' => 'relation'],
-		'arr_gin_idx' => ['kind' => 'gin', 'flag' => 'relation'],
-		'facet_idx' => ['kind' => 'btree', 'flag' => 'facetable'],
-		self::SORT_SUFFIX => ['kind' => 'btree', 'flag' => 'indexed'],
-		'lower_idx' => ['kind' => 'btree', 'flag' => null],
-		'trgm_idx' => ['kind' => 'trigram', 'flag' => 'searchable'],
-		self::FOLDED_TRIGRAM_SUFFIX => ['kind' => 'trigram', 'flag' => 'searchable'],
-	];
-
-	/**
 	 * Every index on the table, with the property and flag that asked for it
-	 * (modelling-property-index-switch D-4).
-	 *
-	 * A convention-named index on a column of this schema names its property,
-	 * column, kind and flag. Any other index (a base index, a hand-made one, or
-	 * one on a column the schema no longer has) is listed with kind `other`
-	 * and no property or flag, so the list shows everything the table carries.
+	 * (modelling-property-index-switch D-4); see {@see MagicIndexDescriber}.
 	 *
 	 * @param MagicTableIndexRun $run      The pass, on the table.
 	 * @param Schema             $schema   The schema whose properties ask for indexes.
@@ -638,119 +447,11 @@ final class MagicTableIndexer {
 	 *
 	 * @return array<int, array{name: string, property: string|null, column: string|null, kind: string, flag: string|null}> By name.
 	 *
-	 * @spec openspec/changes/modelling-property-index-switch/specs/zoeken-filteren/spec.md#requirement-a-property-can-ask-for-an-index-without-being-a-facet
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-property-can-ask-for-an-index-without-being-a-facet
 	 */
 	public function describe(MagicTableIndexRun $run, Schema $schema, array $existing): array {
-		$known = [];
-		foreach ($schema->getProperties() as $propertyName => $propertyConfig) {
-			if (is_array($propertyConfig) === false) {
-				continue;
-			}
-
-			$run->column = $this->sanitizeColumnName(name: (string)$propertyName);
-			foreach (self::DESCRIBED_SUFFIXES as $suffix => $described) {
-				$known[$run->columnIndexName(suffix: $suffix)] = [
-					'property' => (string)$propertyName,
-					'column' => $run->column,
-					'kind' => $described['kind'],
-					'flag' => ($described['flag'] ?? self::lowerIndexFlag(propertyConfig: $propertyConfig)),
-				];
-			}
-		}
-
-		$indexes = [];
-		foreach (array_values(array_unique($existing)) as $name) {
-			$indexes[] = ['name' => $name] + ($known[$name] ?? ['property' => null, 'column' => null, 'kind' => 'other', 'flag' => null]);
-		}
-
-		usort($indexes, static fn (array $one, array $two): int => strcmp($one['name'], $two['name']));
-
-		return $indexes;
+		return (new MagicIndexDescriber())->describe(run: $run, schema: $schema, existing: $existing);
 	}//end describe()
-
-	/**
-	 * The flag a `lower()` index serves: the first of facetable, indexed and searchable the property sets.
-	 *
-	 * @param array $propertyConfig The property definition.
-	 *
-	 * @return string|null The flag, or null when none is set any more.
-	 */
-	private static function lowerIndexFlag(array $propertyConfig): ?string {
-		foreach (['facetable', 'indexed', 'searchable'] as $flag) {
-			if (($propertyConfig[$flag] ?? false) === true) {
-				return $flag;
-			}
-		}
-
-		return null;
-	}//end lowerIndexFlag()
-
-	/**
-	 * The existing convention-named property indexes no property asks for.
-	 *
-	 * @param MagicTableIndexRun $run      The pass, on the table.
-	 * @param Schema             $schema   The schema.
-	 * @param array<int, string> $existing The index names on the table.
-	 *
-	 * @return array<int, string> The names to drop.
-	 */
-	private function unasked(MagicTableIndexRun $run, Schema $schema, array $existing): array {
-		$candidates = [];
-		$wanted     = [];
-		foreach ($schema->getProperties() as $propertyName => $propertyConfig) {
-			if (is_array($propertyConfig) === false) {
-				continue;
-			}
-
-			$run->column = $this->sanitizeColumnName(name: (string)$propertyName);
-			foreach (self::DROPPABLE_SUFFIXES as $suffix) {
-				$candidates[] = $run->columnIndexName(suffix: $suffix);
-			}
-
-			$wanted = array_merge($wanted, $this->askedFor(run: $run, propertyConfig: $propertyConfig));
-		}
-
-		// `{table}_name_lower_idx` is a base index of every PostgreSQL table.
-		$base = ["{$run->tableName}_name_lower_idx"];
-
-		return array_values(
-			array_filter(
-				$existing,
-				static fn (string $name): bool => in_array($name, $candidates, true) === true
-					&& in_array($name, $wanted, true) === false
-					&& in_array($name, $base, true) === false
-			)
-		);
-	}//end unasked()
-
-	/**
-	 * The convention-named indexes one property asks for, by its flags.
-	 *
-	 * @param MagicTableIndexRun $run            The pass, positioned on the property's column.
-	 * @param array              $propertyConfig The property definition.
-	 *
-	 * @return array<int, string> The index names.
-	 */
-	private function askedFor(MagicTableIndexRun $run, array $propertyConfig): array {
-		$asked = [];
-		if ($this->isSingleRelation(propertyConfig: $propertyConfig) === true) {
-			$asked[] = $run->columnIndexName(suffix: 'rel_idx');
-		}
-
-		if (($propertyConfig['facetable'] ?? false) === true) {
-			$asked[] = $run->columnIndexName(suffix: 'facet_idx');
-		}
-
-		if ($this->wantsSortIndex(propertyConfig: $propertyConfig) === true) {
-			$asked[] = $run->columnIndexName(suffix: self::SORT_SUFFIX);
-		}
-
-		if ($this->wantsLowerIndex(run: $run, propertyConfig: $propertyConfig) === true) {
-			$asked[] = $run->columnIndexName(suffix: 'lower_idx');
-		}
-
-		return $asked;
-	}//end askedFor()
 
 	/**
 	 * Create the pg_trgm GIN index of a `searchable` property column.
@@ -765,12 +466,12 @@ final class MagicTableIndexer {
 	 */
 	private function createSearchableIndex(MagicTableIndexRun $run): void {
 		try {
-			$this->db->executeStatement(
+			$this->postgres->db->executeStatement(
 				"CREATE INDEX IF NOT EXISTS {$run->columnIndexName(suffix: 'trgm_idx')} ON {$run->fullTableName} USING GIN ({$run->quotedColumn} gin_trgm_ops)"
 			);
 			$run->searchableIndexes[] = $run->column;
 		} catch (Exception $e) {
-			$this->logger->warning(
+			$this->postgres->logger->warning(
 				message: '[MagicMapper] Skipped searchable trgm index (incompatible column or already present)',
 				context: ['tableName' => $run->tableName, 'column' => $run->column, 'error' => $e->getMessage()]
 			);

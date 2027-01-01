@@ -13,7 +13,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Tests
- * @package  Unit\Db
+ * @package  OCA\OpenRegister\Tests\Unit\Db
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -26,17 +26,18 @@
 
 declare(strict_types=1);
 
-namespace Unit\Db;
+namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicTableSql;
 use OCA\OpenRegister\Db\MagicMapper\MagicBulkHandler;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
+use OCA\OpenRegister\Db\MagicMapper\BulkUpsertCommand;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCP\DB\IPreparedStatement;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
-use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -63,7 +64,6 @@ class MagicBulkHandlerRawAppendTest extends TestCase {
 		// A REAL normaliser: the point of the expiry test is the stored format.
 		$this->handler = new MagicBulkHandler(
 			new MagicTableSql($this->db, $this->createMock(IConfig::class), $logger),
-			$this->createMock(IEventDispatcher::class),
 			new DateTimeNormalizer($logger)
 		);
 
@@ -78,10 +78,11 @@ class MagicBulkHandlerRawAppendTest extends TestCase {
 	 * Run the private row preparation on one object.
 	 */
 	private function prepare(array $object): array {
-		$method = new ReflectionMethod(MagicBulkHandler::class, 'prepareObjectsForDynamicTable');
+		$method = new ReflectionMethod(MagicBulkHandler::class, 'preparedRows');
 		$method->setAccessible(true);
 
-		$prepared = $method->invoke($this->handler, [$object], $this->register, $this->schema);
+		$command  = new BulkUpsertCommand(objects: [$object], table: new RegisterSchema(register: $this->register, schema: $this->schema), tableName: 't');
+		$prepared = $method->invoke($this->handler, $command);
 
 		return $prepared[0];
 	}

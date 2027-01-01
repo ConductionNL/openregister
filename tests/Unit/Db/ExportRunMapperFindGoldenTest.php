@@ -30,13 +30,14 @@ use OCA\OpenRegister\Db\ExportRunMapper;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\ExportRunMapper
- * @uses \OCA\OpenRegister\Db\ExportRun
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- */
+#[CoversClass(\OCA\OpenRegister\Db\ExportRunMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ExportRun::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ExportRunMapperFindGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -94,6 +95,15 @@ final class ExportRunMapperFindGoldenTest extends TestCase {
 		$this->assertContains('#1 param :p1 = anna, 2', $scoped['queries']);
 		$this->assertContains('#1 expr.eq(actor, :p1, NULL)', $scoped['queries']);
 	}//end testAnActorReadIsScopedAndAnAdministratorReadIsNot()
+
+	public function testTheFormatFilterNarrowsTheListing(): void {
+		$unfiltered = $this->outcome(args: ['actor' => null]);
+		$filtered = $this->outcome(args: ['actor' => null, 'filters' => ['format' => 'csv']]);
+
+		$this->assertNotSame($unfiltered['queries'], $filtered['queries']);
+		$this->assertContains('#1 param :p1 = csv, 2', $filtered['queries']);
+		$this->assertContains('#1 expr.eq(format, :p1, NULL)', $filtered['queries']);
+	}//end testTheFormatFilterNarrowsTheListing()
 
 	/**
 	 * Run listForActor() against a recording connection.

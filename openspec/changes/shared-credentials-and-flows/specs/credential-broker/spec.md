@@ -33,31 +33,37 @@ credential's organisation SHALL be denied even when named in `sharedWith[]`.
 - **WHEN** an authenticated user named in `sharedWith[]` triggers a broker call for an app listed in `allowedApps`
 - **THEN** the call is admitted and the secret is injected server-side
 - **AND** the allowedApps, allow-rule, and host-lock guards are still evaluated
+- @e2e exclude covered by tests/Unit/Service/Credential/CredentialBrokerShareGuardTest.php::testNamedUserIsAdmitted and tests/Unit/Service/Credential/CredentialBrokerShareGuardTest.php::testShareRecipientNeverReceivesTheSecret and tests/Unit/Service/Credential/CredentialBrokerShareGuardTest.php::testShareRecipientIsStillSubjectToAllowedApps (phpunit)
 
 #### Scenario: Member of a shared group is admitted
 
 - **WHEN** an authenticated user belonging to a group named in `sharedWith[]` triggers a broker call
 - **THEN** the call is admitted
 - **AND** the group is used only as a permission principal, never as a tenant key
+- @e2e exclude covered by tests/Unit/Service/Credential/CredentialBrokerShareGuardTest.php::testMemberOfNamedGroupIsAdmitted and tests/Unit/Service/Credential/CredentialBrokerShareGuardTest.php::testShareCannotCrossATenantBoundary (phpunit)
 
 #### Scenario: Unshared user is denied
 
 - **WHEN** an authenticated user who is neither the owner, an organisation member for an organisation-scoped credential, nor named in `sharedWith[]` triggers a broker call
 - **THEN** the call is denied with the standard static 403
 - **AND** the reason is logged with the credential UUID only
+- @e2e exclude covered by tests/Unit/Service/Credential/CredentialBrokerShareGuardTest.php::testUnsharedUserGetsTheStaticRefusalAndALogKeyedByTheUuidOnly (phpunit)
 
 #### Scenario: The share branch never overrides a later guard
 
 - **WHEN** a user named in `sharedWith[]` triggers a call for an app NOT listed in `allowedApps`
 - **THEN** the call is denied by the allowedApps guard
 - **AND** being a share recipient does not bypass it
+- @e2e exclude covered by tests/Unit/Service/Credential/CredentialBrokerShareGuardTest.php::testShareRecipientIsStillSubjectToAllowedApps (phpunit)
 
 #### Scenario: Existing verdicts are unchanged
 
 - **WHEN** a credential carries no `sharedWith[]`
 - **THEN** the personal-owner and organisation-member branches decide exactly as they did before this change
+- @e2e exclude covered by tests/Unit/Service/Credential/CredentialBrokerShareGuardTest.php::testOwnerIsStillAdmittedWithNoShareList and tests/Unit/Service/Credential/CredentialBrokerShareGuardTest.php::testNonOwnerIsStillDeniedWithNoShareList and tests/Unit/Service/Credential/CredentialBrokerShareGuardTest.php::testOrganisationMemberIsStillAdmittedWithNoShareList and tests/Unit/Service/Credential/CredentialBrokerShareGuardTest.php::testOrganisationNonMemberIsStillDeniedWithNoShareList (phpunit)
 
 #### Scenario: A share cannot cross a tenant boundary
 
 - **WHEN** a user outside the credential's organisation is named in `sharedWith[]` and triggers a broker call
 - **THEN** the call is denied
+- @e2e exclude covered by tests/Unit/Service/Credential/CredentialBrokerShareGuardTest.php::testShareCannotCrossATenantBoundary (phpunit)

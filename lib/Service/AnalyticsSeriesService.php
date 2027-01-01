@@ -101,6 +101,7 @@ class AnalyticsSeriesService implements AnalyticsSeriesServiceInterface {
 	 *
 	 * @spec openspec/specs/integration-leaf-foundation/spec.md
 	 */
+	#[\Override]
 	public function ensureCanRegister(): void {
 		if ($this->userSession->getUser() === null) {
 			throw new InvalidArgumentException('A logged-in user is required to register a series');
@@ -121,6 +122,7 @@ class AnalyticsSeriesService implements AnalyticsSeriesServiceInterface {
 	 *
 	 * @spec openspec/specs/integration-leaf-foundation/spec.md
 	 */
+	#[\Override]
 	public function ensureReadableOrNull(string $seriesKey): ?array {
 		return $this->fetch(seriesKey: $seriesKey);
 	}//end ensureReadableOrNull()
@@ -141,6 +143,7 @@ class AnalyticsSeriesService implements AnalyticsSeriesServiceInterface {
 	 *
 	 * @spec openspec/specs/integration-leaf-foundation/spec.md
 	 */
+	#[\Override]
 	public function registerSeries(AnalyticsSeriesDraft $draft): array {
 		$this->assertRegistrable(draft: $draft);
 		$userUid = $this->registeringUserUid();

@@ -25,7 +25,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 /**
  * Turns an uploaded file into numbered, keyed rows.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 class SourceRowReader implements SourceRowReaderInterface {
 
@@ -56,7 +56,7 @@ class SourceRowReader implements SourceRowReaderInterface {
 	 *
 	 * @throws InvalidArgumentException When the format is unknown or the file cannot be read as that format.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function read(string $filePath, string $format): array {
 		if (in_array($format, self::FORMATS, true) === false) {
@@ -81,8 +81,9 @@ class SourceRowReader implements SourceRowReaderInterface {
 	 *
 	 * @throws InvalidArgumentException When the file cannot be hashed.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function hash(string $filePath): string {
 		$hash = hash_file('sha256', $filePath);
 
@@ -117,8 +118,9 @@ class SourceRowReader implements SourceRowReaderInterface {
 	 *
 	 * @throws InvalidArgumentException When the copy cannot be made.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function stage(string $filePath, string $token): string {
 		$staged = rtrim(sys_get_temp_dir(), '/').'/'.self::STAGE_PREFIX.$token;
 
@@ -136,7 +138,7 @@ class SourceRowReader implements SourceRowReaderInterface {
 	 *
 	 * @return bool True when the path is a staged copy.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function isStaged(?string $filePath): bool {
 		if ($filePath === null || $filePath === '') {
@@ -153,7 +155,7 @@ class SourceRowReader implements SourceRowReaderInterface {
 	 *
 	 * @return string|null The format, or null when the name says nothing.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function formatFromName(string $fileName): ?string {
 		$extension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
@@ -337,6 +339,11 @@ class SourceRowReader implements SourceRowReaderInterface {
 		foreach ($decoded as $index => $entry) {
 			if (is_array($entry) === false) {
 				continue;
+			}
+
+			// An integriq MigrationRecord (#4167) yields its data, carrying its provenance.
+			if (Provenance::isRecord(entry: $entry) === true) {
+				$entry = Provenance::rowData(entry: $entry);
 			}
 
 			$rows[] = [

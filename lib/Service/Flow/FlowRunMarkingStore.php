@@ -71,11 +71,13 @@ class FlowRunMarkingStore implements MarkingStoreInterface {
 	 * @return Marking The current marking.
 	 *
 	 * @spec openspec/specs/flow-runs/spec.md
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) MarkingStoreInterface fixes the signature; the store holds one run's marking.
 	 */
+	#[\Override]
 	public function getMarking(object $subject): Marking {
 		// Stored as `place => tokens`. A list of place names is also accepted,
 		// because that is the shape a hand-authored fixture tends to take.
-		return new Marking(FlowRunCommit::normaliseMarking(places: ($this->run->getMarking() ?? [])));
+		return new Marking(FlowRunValues::normaliseMarking(places: ($this->run->getMarking() ?? [])));
 	}//end getMarking()
 
 	/**
@@ -91,7 +93,9 @@ class FlowRunMarkingStore implements MarkingStoreInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/flow-runs/spec.md
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) MarkingStoreInterface fixes the signature; the store holds one run's marking.
 	 */
+	#[\Override]
 	public function setMarking(object $subject, Marking $marking, array $context = []): void {
 		// A DELTA, never the whole value. Symfony hands over the marking it
 		// computed; the difference against what the run holds is exactly one
@@ -165,7 +169,7 @@ class FlowRunMarkingStore implements MarkingStoreInterface {
 	 *
 	 * @param integer|float $diff The token difference for one place.
 	 *
-	 * @return string `consumed` for a loss, `produced` for a gain.
+	 * @return 'consumed'|'produced' `consumed` for a loss, `produced` for a gain.
 	 */
 	private function deltaSide(int|float $diff): string {
 		if ($diff < 0) {
@@ -181,7 +185,7 @@ class FlowRunMarkingStore implements MarkingStoreInterface {
 	 *
 	 * @return array{consumed: array<int, string>, produced: array<int, string>} The delta.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
 	 */
 	public function lastDelta(): array {
 		return $this->lastDelta;
@@ -196,7 +200,7 @@ class FlowRunMarkingStore implements MarkingStoreInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
 	 */
 	public function syncCommitted(array $marking): void {
 		$this->run->setMarking($this->normalise(places: $marking));
@@ -210,6 +214,6 @@ class FlowRunMarkingStore implements MarkingStoreInterface {
 	 * @return array<string, int> The normalised marking.
 	 */
 	private function normalise(mixed $places): array {
-		return FlowRunCommit::normaliseMarking(places: $places);
+		return FlowRunValues::normaliseMarking(places: $places);
 	}//end normalise()
 }//end class

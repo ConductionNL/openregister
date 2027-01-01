@@ -18,6 +18,7 @@
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -26,7 +27,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectPreviewCacheInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\ContactMatchingService;
 use OCA\OpenRegister\Service\DeepLinkRegistryService;
-use OCA\OpenRegister\Service\DeepLinkResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\DeepLinkResolverInterface;
 use OCA\OpenRegister\Service\Object\ObjectCacheInvalidator;
 use OCA\OpenRegister\Service\Object\SavedObjectScope;
 use OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter;
@@ -35,27 +36,29 @@ use OCP\AppFramework\IAppContainer;
 use OCP\Collaboration\Reference\IReferenceManager;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Both caches are cleared after a save, and a failing one is logged without stopping the other.
- *
- * @covers \OCA\OpenRegister\Service\Object\ObjectCacheInvalidator
- * @uses \OCA\OpenRegister\Service\Object\ReferencePreviewInvalidation
- * @uses \OCA\OpenRegister\Service\Object\SavedObjectScope
- * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter
- * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewSources
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ObjectCacheInvalidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ReferencePreviewInvalidation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SavedObjectScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewSources::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ObjectCacheInvalidatorTest extends TestCase {
 
 	private const UUID = '0b7c2f1e-4d3a-4b5c-9e8f-1a2b3c4d5e6f';
@@ -89,35 +92,35 @@ final class ObjectCacheInvalidatorTest extends TestCase {
 	 * @return ObjectCacheInvalidator
 	 */
 	private function invalidator(array $failing = []): ObjectCacheInvalidator {
-		$contacts = $this->createMock(originalClassName: ContactMatchCacheInterface::class);
+		$contacts = $this->createMock(ContactMatchCacheInterface::class);
 		$contacts->method('invalidateCacheForObject')->willReturnCallback(
 			function (array $object): void {
 				$this->contactDrops[] = $object;
 			}
 		);
 
-		$references = $this->createMock(originalClassName: IReferenceManager::class);
+		$references = $this->createMock(IReferenceManager::class);
 		$references->method('invalidateCache')->willReturnCallback(
 			function (string $cachePrefix): void {
 				$this->cleared[] = $cachePrefix;
 			}
 		);
 
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('getAbsoluteURL')->willReturn('https://cloud.example/');
-		$registry = $this->createMock(originalClassName: DeepLinkRegistryService::class);
-		$deepLinks = $this->createMock(originalClassName: DeepLinkResolverInterface::class);
+		$registry = $this->createMock(DeepLinkRegistryService::class);
+		$deepLinks = $this->createMock(DeepLinkResolverInterface::class);
 		$deepLinks->method('resolveUrl')->willReturn(null);
 		$formatter = new ObjectPreviewFormatter(
 			urlGenerator: $urls,
-			l10n: $this->createMock(originalClassName: IL10N::class),
+			l10n: $this->createMock(IL10N::class),
 			sources: new ObjectPreviewSources(
-				objectService: $this->createMock(originalClassName: ObjectOperationsInterface::class),
+				container: new OneServiceContainer(ObjectOperationsInterface::class, $this->createMock(ObjectOperationsInterface::class)),
 				deepLinkRegistry: $registry,
-				schemaMapper: $this->createMock(originalClassName: SchemaMapperInterface::class),
-				registerMapper: $this->createMock(originalClassName: RegisterMapperInterface::class)
+				schemaMapper: $this->createMock(SchemaMapperInterface::class),
+				registerMapper: $this->createMock(RegisterMapperInterface::class)
 			),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$services = [
@@ -126,7 +129,7 @@ final class ObjectCacheInvalidatorTest extends TestCase {
 			ObjectPreviewCacheInterface::class => $formatter,
 			DeepLinkResolverInterface::class   => $deepLinks,
 		];
-		$container = $this->createMock(originalClassName: IAppContainer::class);
+		$container = $this->createMock(IAppContainer::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($services, $failing): mixed {
 				if (in_array(needle: $id, haystack: $failing, strict: true) === true) {
@@ -137,7 +140,7 @@ final class ObjectCacheInvalidatorTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string $message, array $context = []): void {
 				$this->warnings[] = [$message, $context];
@@ -168,9 +171,9 @@ final class ObjectCacheInvalidatorTest extends TestCase {
 	public function testBothCachesAreCleared(): void {
 		$this->invalidator()->afterSave(saved: self::saved());
 
-		$this->assertSame(expected: [['id' => self::UUID, 'title' => 'Case']], actual: $this->contactDrops);
-		$this->assertSame(expected: ['3/5/'.self::UUID], actual: $this->cleared);
-		$this->assertSame(expected: [], actual: $this->warnings);
+		$this->assertSame([['id' => self::UUID, 'title' => 'Case']], $this->contactDrops);
+		$this->assertSame(['3/5/'.self::UUID], $this->cleared);
+		$this->assertSame([], $this->warnings);
 	}//end testBothCachesAreCleared()
 
 	/**
@@ -181,13 +184,13 @@ final class ObjectCacheInvalidatorTest extends TestCase {
 	public function testAFailingContactCacheIsLoggedAndThePreviewsStillCleared(): void {
 		$this->invalidator(failing: [ContactMatchCacheInterface::class])->afterSave(saved: self::saved());
 
-		$this->assertSame(expected: ['3/5/'.self::UUID], actual: $this->cleared);
-		$this->assertCount(expectedCount: 1, haystack: $this->warnings);
+		$this->assertSame(['3/5/'.self::UUID], $this->cleared);
+		$this->assertCount(1, $this->warnings);
 		[$message, $context] = $this->warnings[0];
-		$this->assertSame(expected: '[ObjectService] Skipped contact-match cache invalidation: invalidation failed', actual: $message);
+		$this->assertSame('[ObjectService] Skipped contact-match cache invalidation: invalidation failed', $message);
 		$this->assertSame(
-			expected: ['exception' => 'cannot resolve '.ContactMatchCacheInterface::class, 'uuid' => self::UUID, 'register' => 3, 'schema' => 5],
-			actual: array_diff_key($context, ['file' => true, 'line' => true])
+			['exception' => 'cannot resolve '.ContactMatchCacheInterface::class, 'uuid' => self::UUID, 'register' => 3, 'schema' => 5],
+			array_diff_key($context, ['file' => true, 'line' => true])
 		);
 	}//end testAFailingContactCacheIsLoggedAndThePreviewsStillCleared()
 
@@ -199,11 +202,11 @@ final class ObjectCacheInvalidatorTest extends TestCase {
 	public function testAFailingReferenceCacheIsLogged(): void {
 		$this->invalidator(failing: [IReferenceManager::class])->afterSave(saved: self::saved());
 
-		$this->assertSame(expected: [['id' => self::UUID, 'title' => 'Case']], actual: $this->contactDrops);
-		$this->assertSame(expected: [], actual: $this->cleared);
-		$this->assertCount(expectedCount: 1, haystack: $this->warnings);
-		$this->assertSame(expected: '[ObjectService] Skipped Smart Picker cache invalidation: invalidation failed', actual: $this->warnings[0][0]);
-		$this->assertSame(expected: self::UUID, actual: $this->warnings[0][1]['uuid']);
+		$this->assertSame([['id' => self::UUID, 'title' => 'Case']], $this->contactDrops);
+		$this->assertSame([], $this->cleared);
+		$this->assertCount(1, $this->warnings);
+		$this->assertSame('[ObjectService] Skipped Smart Picker cache invalidation: invalidation failed', $this->warnings[0][0]);
+		$this->assertSame(self::UUID, $this->warnings[0][1]['uuid']);
 	}//end testAFailingReferenceCacheIsLogged()
 
 	/**
@@ -212,8 +215,8 @@ final class ObjectCacheInvalidatorTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCachesAreTheirAreasImplementationsOfTheCoreContracts(): void {
-		$this->assertTrue(condition: is_a(ContactMatchingService::class, ContactMatchCacheInterface::class, true));
-		$this->assertTrue(condition: is_a(ObjectPreviewFormatter::class, ObjectPreviewCacheInterface::class, true));
-		$this->assertTrue(condition: is_a(DeepLinkRegistryService::class, DeepLinkResolverInterface::class, true));
+		$this->assertTrue(is_a(ContactMatchingService::class, ContactMatchCacheInterface::class, true));
+		$this->assertTrue(is_a(ObjectPreviewFormatter::class, ObjectPreviewCacheInterface::class, true));
+		$this->assertTrue(is_a(DeepLinkRegistryService::class, DeepLinkResolverInterface::class, true));
 	}//end testTheCachesAreTheirAreasImplementationsOfTheCoreContracts()
 }//end class

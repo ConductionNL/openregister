@@ -20,17 +20,18 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Schemas;
+namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
 use OCA\OpenRegister\Service\Schemas\PropertyVocabularyException;
 use OCA\OpenRegister\Service\Schemas\RepeatingGroupDeclarationValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Schemas\RepeatingGroupDeclarationValidator
- * @uses \OCA\OpenRegister\Service\Schemas\PropertyVocabularyException
- * @uses \OCA\OpenRegister\Service\Schemas\RepeatingGroupDeclarationRun
- */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\RepeatingGroupDeclarationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyVocabularyException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\RepeatingGroupDeclarationRun::class)]
 final class RepeatingGroupDeclarationValidatorGoldenTest extends TestCase {
 
 	/**
@@ -103,10 +104,10 @@ final class RepeatingGroupDeclarationValidatorGoldenTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $property The declaration.
 	 *
-	 * @dataProvider acceptedProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('acceptedProvider')]
 	public function testAccepted(array $property): void {
 		(new RepeatingGroupDeclarationValidator())->validate(property: $property, path: '/p');
 
@@ -120,10 +121,10 @@ final class RepeatingGroupDeclarationValidatorGoldenTest extends TestCase {
 	 * @param string               $code     The expected refusal code.
 	 * @param string               $message  The expected message.
 	 *
-	 * @dataProvider refusedProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('refusedProvider')]
 	public function testRefused(array $property, string $code, string $message): void {
 		try {
 			(new RepeatingGroupDeclarationValidator())->validate(property: $property, path: '/p');

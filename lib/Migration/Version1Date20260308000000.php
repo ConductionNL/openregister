@@ -33,6 +33,16 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20260308000000 extends SimpleMigrationStep {
 	/**
+	 * The options of the mappings column.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const COLUMN_OPTIONS = [
+		'notnull' => false,
+		'default' => null,
+	];
+
+	/**
 	 * Change the database schema.
 	 *
 	 * @param IOutput $output Migration output
@@ -41,6 +51,7 @@ class Version1Date20260308000000 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null The updated schema
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		// @var ISchemaWrapper $schema
 		$schema = $schemaClosure();
@@ -55,14 +66,7 @@ class Version1Date20260308000000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table->addColumn(
-			'mappings',
-			Types::TEXT,
-			[
-				'notnull' => false,
-				'default' => null,
-			]
-		);
+		$table->addColumn('mappings', Types::TEXT, self::COLUMN_OPTIONS);
 
 		return $schema;
 	}//end changeSchema()

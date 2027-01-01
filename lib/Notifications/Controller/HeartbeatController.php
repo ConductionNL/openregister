@@ -86,7 +86,7 @@ class HeartbeatController extends Controller {
 	 * @psalm-return JSONResponse<200,
 	 *     array{status: 'alive', timestamp: int<1, max>,
 	 *     message: 'Heartbeat successful - connection kept alive'},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/production-observability/spec.md
 	 */

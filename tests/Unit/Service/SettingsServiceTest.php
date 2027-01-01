@@ -30,6 +30,8 @@ use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use OCA\OpenRegister\Service\Settings\SearchBackendHandler;
 use OCA\OpenRegister\Service\Settings\ValidationOperationsHandler;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\Settings\SettingsOperationHandlers;
+use OCA\OpenRegister\Service\Settings\SettingsStoreHandlers;
 use OCA\OpenRegister\Service\SettingsService;
 use OCP\AppFramework\IAppContainer;
 use OCP\ICacheFactory;
@@ -37,6 +39,7 @@ use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -138,13 +141,17 @@ class SettingsServiceTest extends TestCase {
 			config: $this->config,
 			logger: $this->logger,
 			db: $this->db,
-			validOpsHandler: $this->validationOperationsHandler,
-			searchBackendHandler: $this->searchBackendHandler,
-			llmSettingsHandler: $this->llmSettingsHandler,
-			fileSettingsHandler: $this->fileSettingsHandler,
-			objRetentionHandler: $this->objectRetentionHandler,
-			cacheSettingsHandler: $this->cacheSettingsHandler,
-			cfgSettingsHandler: $this->configurationSettingsHandler
+			stores: new SettingsStoreHandlers(
+				llm: $this->llmSettingsHandler,
+				file: $this->fileSettingsHandler,
+				retention: $this->objectRetentionHandler,
+				configuration: $this->configurationSettingsHandler
+			),
+			operations: new SettingsOperationHandlers(
+				validation: $this->validationOperationsHandler,
+				searchBackend: $this->searchBackendHandler,
+				cache: $this->cacheSettingsHandler
+			)
 		);
 	}
 
@@ -212,6 +219,55 @@ class SettingsServiceTest extends TestCase {
 		// The failing database query leaves every warning count at zero.
 		$this->assertSame(0, $result['warnings']['objectsWithoutOwner']);
 		$this->assertArrayHasKey('timestamp', $result);
+	}
+
+	/**
+	 * Characterisation: a failing database query yields the full all-zero warnings and totals,
+	 * in their documented order, and a failing cache read is reported as an error entry.
+	 */
+	public function testGetStatsFallbacksWhenDatabaseAndCacheFail(): void {
+		$queryBuilder = $this->createMock(\OCP\DB\QueryBuilder\IQueryBuilder::class);
+		$this->db->method('getQueryBuilder')->willReturn($queryBuilder);
+		$this->db->method('executeQuery')->willThrowException(new \Exception('No database in unit test'));
+		$this->cacheSettingsHandler->method('getCacheStats')->willThrowException(new \Exception('cache down'));
+
+		$result = $this->settingsService->getStats();
+
+		$this->assertSame(
+			[
+				'objectsWithoutOwner' => 0,
+				'objectsWithoutOrganisation' => 0,
+				'auditTrailsWithoutExpiry' => 0,
+				'searchTrailsWithoutExpiry' => 0,
+				'expiredAuditTrails' => 0,
+				'expiredSearchTrails' => 0,
+				'expiredObjects' => 0,
+			],
+			$result['warnings']
+		);
+		$this->assertSame(
+			[
+				'totalObjects' => 0,
+				'totalBlobObjects' => 0,
+				'totalMagicObjects' => 0,
+				'totalSize' => 0,
+				'totalBlobSize' => 0,
+				'totalMagicSize' => 0,
+				'totalAuditTrails' => 0,
+				'totalSearchTrails' => 0,
+				'totalConfigurations' => 0,
+				'totalOrganisations' => 0,
+				'totalRegisters' => 0,
+				'totalSchemas' => 0,
+				'totalSources' => 0,
+				'totalWebhookLogs' => 0,
+				'deletedObjects' => 0,
+			],
+			$result['totals']
+		);
+		$this->assertSame(['error' => 'cache down'], $result['cache']);
+		$this->assertSame(['timestamp', 'date', 'warnings', 'totals', 'cache', 'system'], array_keys($result));
+		$this->assertSame(PHP_VERSION, $result['system']['php_version']);
 	}
 
 	/**
@@ -343,6 +399,8 @@ class SettingsServiceTest extends TestCase {
 
 	/**
 	 * Test updating retention settings
+	 *
+	 * @spec openspec/specs/retention-management/spec.md#requirement-retention-configuration-and-rebase-administration-api
 	 */
 	public function testUpdateRetentionSettingsOnly(): void {
 		$retentionData = ['enabled' => true, 'days' => 730];
@@ -787,6 +845,8 @@ class SettingsServiceTest extends TestCase {
 
 	/**
 	 * Test updateOrganisationSettingsOnly delegates to configurationSettingsHandler
+	 *
+	 * @spec openspec/specs/tenant-lifecycle/spec.md#requirement-organisation-and-multitenancy-configuration-api
 	 */
 	public function testUpdateOrganisationSettingsOnly(): void {
 		$data = ['organisation' => ['default_organisation' => 'uuid-2']];
@@ -910,6 +970,8 @@ class SettingsServiceTest extends TestCase {
 
 	/**
 	 * Test hasPostgresExtension returns false for non-PostgreSQL database
+	 *
+	 * @spec openspec/specs/settings-management/spec.md#scenario-postgresql-extension-check-on-a-non-postgres-database
 	 */
 	public function testHasPostgresExtensionNotPostgres(): void {
 		$dbData = json_encode([
@@ -923,6 +985,7 @@ class SettingsServiceTest extends TestCase {
 			->willReturn($dbData);
 
 		$this->assertFalse($this->settingsService->hasPostgresExtension(extensionName: 'vector'));
+		$this->assertSame([], $this->settingsService->getPostgresExtensions());
 	}
 
 	/**
@@ -1129,13 +1192,17 @@ class SettingsServiceTest extends TestCase {
 			logger: $this->logger,
 			db: $this->db,
 			container: $container,
-			validOpsHandler: $this->validationOperationsHandler,
-			searchBackendHandler: $this->searchBackendHandler,
-			llmSettingsHandler: $this->llmSettingsHandler,
-			fileSettingsHandler: $this->fileSettingsHandler,
-			objRetentionHandler: $this->objectRetentionHandler,
-			cacheSettingsHandler: $this->cacheSettingsHandler,
-			cfgSettingsHandler: $this->configurationSettingsHandler
+			stores: new SettingsStoreHandlers(
+				llm: $this->llmSettingsHandler,
+				file: $this->fileSettingsHandler,
+				retention: $this->objectRetentionHandler,
+				configuration: $this->configurationSettingsHandler
+			),
+			operations: new SettingsOperationHandlers(
+				validation: $this->validationOperationsHandler,
+				searchBackend: $this->searchBackendHandler,
+				cache: $this->cacheSettingsHandler
+			)
 		);
 
 		$this->expectException(\InvalidArgumentException::class);
@@ -1155,13 +1222,17 @@ class SettingsServiceTest extends TestCase {
 			logger: $this->logger,
 			db: $this->db,
 			container: $container,
-			validOpsHandler: $this->validationOperationsHandler,
-			searchBackendHandler: $this->searchBackendHandler,
-			llmSettingsHandler: $this->llmSettingsHandler,
-			fileSettingsHandler: $this->fileSettingsHandler,
-			objRetentionHandler: $this->objectRetentionHandler,
-			cacheSettingsHandler: $this->cacheSettingsHandler,
-			cfgSettingsHandler: $this->configurationSettingsHandler
+			stores: new SettingsStoreHandlers(
+				llm: $this->llmSettingsHandler,
+				file: $this->fileSettingsHandler,
+				retention: $this->objectRetentionHandler,
+				configuration: $this->configurationSettingsHandler
+			),
+			operations: new SettingsOperationHandlers(
+				validation: $this->validationOperationsHandler,
+				searchBackend: $this->searchBackendHandler,
+				cache: $this->cacheSettingsHandler
+			)
 		);
 
 		$this->expectException(\InvalidArgumentException::class);
@@ -1181,13 +1252,17 @@ class SettingsServiceTest extends TestCase {
 			logger: $this->logger,
 			db: $this->db,
 			container: $container,
-			validOpsHandler: $this->validationOperationsHandler,
-			searchBackendHandler: $this->searchBackendHandler,
-			llmSettingsHandler: $this->llmSettingsHandler,
-			fileSettingsHandler: $this->fileSettingsHandler,
-			objRetentionHandler: $this->objectRetentionHandler,
-			cacheSettingsHandler: $this->cacheSettingsHandler,
-			cfgSettingsHandler: $this->configurationSettingsHandler
+			stores: new SettingsStoreHandlers(
+				llm: $this->llmSettingsHandler,
+				file: $this->fileSettingsHandler,
+				retention: $this->objectRetentionHandler,
+				configuration: $this->configurationSettingsHandler
+			),
+			operations: new SettingsOperationHandlers(
+				validation: $this->validationOperationsHandler,
+				searchBackend: $this->searchBackendHandler,
+				cache: $this->cacheSettingsHandler
+			)
 		);
 
 		$this->expectException(\InvalidArgumentException::class);
@@ -1357,18 +1432,21 @@ class SettingsServiceTest extends TestCase {
 		$container = $this->createMock(IAppContainer::class);
 
 		$service = new SettingsService(
-			$this->config,
-			$this->logger,
-			$this->db,
-			$container,
-			'openregister',
-			$this->validationOperationsHandler,
-			$this->searchBackendHandler,
-			$this->llmSettingsHandler,
-			$this->fileSettingsHandler,
-			$this->objectRetentionHandler,
-			$this->cacheSettingsHandler,
-			$this->configurationSettingsHandler
+			config: $this->config,
+			logger: $this->logger,
+			db: $this->db,
+			container: $container,
+			stores: new SettingsStoreHandlers(
+				llm: $this->llmSettingsHandler,
+				file: $this->fileSettingsHandler,
+				retention: $this->objectRetentionHandler,
+				configuration: $this->configurationSettingsHandler
+			),
+			operations: new SettingsOperationHandlers(
+				validation: $this->validationOperationsHandler,
+				searchBackend: $this->searchBackendHandler,
+				cache: $this->cacheSettingsHandler
+			)
 		);
 
 		$this->expectException(\InvalidArgumentException::class);
@@ -1384,18 +1462,21 @@ class SettingsServiceTest extends TestCase {
 		$container = $this->createMock(IAppContainer::class);
 
 		$service = new SettingsService(
-			$this->config,
-			$this->logger,
-			$this->db,
-			$container,
-			'openregister',
-			$this->validationOperationsHandler,
-			$this->searchBackendHandler,
-			$this->llmSettingsHandler,
-			$this->fileSettingsHandler,
-			$this->objectRetentionHandler,
-			$this->cacheSettingsHandler,
-			$this->configurationSettingsHandler
+			config: $this->config,
+			logger: $this->logger,
+			db: $this->db,
+			container: $container,
+			stores: new SettingsStoreHandlers(
+				llm: $this->llmSettingsHandler,
+				file: $this->fileSettingsHandler,
+				retention: $this->objectRetentionHandler,
+				configuration: $this->configurationSettingsHandler
+			),
+			operations: new SettingsOperationHandlers(
+				validation: $this->validationOperationsHandler,
+				searchBackend: $this->searchBackendHandler,
+				cache: $this->cacheSettingsHandler
+			)
 		);
 
 		// Both mode and batchSize are invalid, but mode is checked first.
@@ -1664,9 +1745,9 @@ class SettingsServiceTest extends TestCase {
 	// ===== CONSTRUCTOR / INITIALIZATION TESTS =====.
 
 	/**
-	 * Test service can be constructed with custom app name
+	 * Test service can be constructed without a container
 	 */
-	public function testConstructorWithCustomAppName(): void {
+	public function testConstructorWithoutContainer(): void {
 		$config = $this->createMock(IConfig::class);
 		// Stub getAppValue to return a database-backend config so that
 		// getSearchBackendConfig() resolves to 'database'.
@@ -1674,18 +1755,21 @@ class SettingsServiceTest extends TestCase {
 			->willReturn(json_encode(['active' => 'database', 'available' => ['database']]));
 
 		$service = new SettingsService(
-			$config,
-			$this->logger,
-			$this->db,
-			null,
-			'custom_app',
-			$this->validationOperationsHandler,
-			$this->searchBackendHandler,
-			$this->llmSettingsHandler,
-			$this->fileSettingsHandler,
-			$this->objectRetentionHandler,
-			$this->cacheSettingsHandler,
-			$this->configurationSettingsHandler
+			config: $config,
+			logger: $this->logger,
+			db: $this->db,
+			container: null,
+			stores: new SettingsStoreHandlers(
+				llm: $this->llmSettingsHandler,
+				file: $this->fileSettingsHandler,
+				retention: $this->objectRetentionHandler,
+				configuration: $this->configurationSettingsHandler
+			),
+			operations: new SettingsOperationHandlers(
+				validation: $this->validationOperationsHandler,
+				searchBackend: $this->searchBackendHandler,
+				cache: $this->cacheSettingsHandler
+			)
 		);
 
 		$this->assertInstanceOf(SettingsService::class, $service);
@@ -1741,18 +1825,21 @@ class SettingsServiceTest extends TestCase {
 	 */
 	private function createServiceWithContainer($container): SettingsService {
 		return new SettingsService(
-			$this->config,
-			$this->logger,
-			$this->db,
-			$container,
-			'openregister',
-			$this->validationOperationsHandler,
-			$this->searchBackendHandler,
-			$this->llmSettingsHandler,
-			$this->fileSettingsHandler,
-			$this->objectRetentionHandler,
-			$this->cacheSettingsHandler,
-			$this->configurationSettingsHandler
+			config: $this->config,
+			logger: $this->logger,
+			db: $this->db,
+			container: $container,
+			stores: new SettingsStoreHandlers(
+				llm: $this->llmSettingsHandler,
+				file: $this->fileSettingsHandler,
+				retention: $this->objectRetentionHandler,
+				configuration: $this->configurationSettingsHandler
+			),
+			operations: new SettingsOperationHandlers(
+				validation: $this->validationOperationsHandler,
+				searchBackend: $this->searchBackendHandler,
+				cache: $this->cacheSettingsHandler
+			)
 		);
 	}
 
@@ -1765,7 +1852,7 @@ class SettingsServiceTest extends TestCase {
 
 		$container->method('get')
 			->willReturnCallback(function (string $class) use ($objectMapper) {
-				if ($class === \OCA\OpenRegister\Db\MagicMapperInterface::class) {
+				if ($class === \OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableScanInterface::class) {
 					return $objectMapper;
 				}
 				return null;
@@ -1796,7 +1883,7 @@ class SettingsServiceTest extends TestCase {
 
 		$container->method('get')
 			->willReturnCallback(function (string $class) use ($objectMapper) {
-				if ($class === \OCA\OpenRegister\Db\MagicMapperInterface::class) {
+				if ($class === \OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableScanInterface::class) {
 					return $objectMapper;
 				}
 				return null;
@@ -1822,7 +1909,7 @@ class SettingsServiceTest extends TestCase {
 
 		$container->method('get')
 			->willReturnCallback(function (string $class) use ($objectMapper) {
-				if ($class === \OCA\OpenRegister\Db\MagicMapperInterface::class) {
+				if ($class === \OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableScanInterface::class) {
 					return $objectMapper;
 				}
 				return null;
@@ -1855,8 +1942,8 @@ class SettingsServiceTest extends TestCase {
 		$container = $this->createMock(IAppContainer::class);
 		$container->method('get')->willReturnMap(
 			[
-				[\OCA\OpenRegister\Db\MagicMapperInterface::class, $objectMapper],
-				[ObjectService::class, $objectService],
+				[\OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableScanInterface::class, $objectMapper],
+				[\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class, $objectService],
 			]
 		);
 		return $container;
@@ -1882,9 +1969,8 @@ class SettingsServiceTest extends TestCase {
 
 	/**
 	 * Serial and parallel runs re-save every object through the object service.
-	 *
-	 * @dataProvider massValidationModes
 	 */
+	#[DataProvider('massValidationModes')]
 	public function testMassValidateObjectsReSavesEveryObject(string $mode): void {
 		$objectMapper = $this->createMock(\OCA\OpenRegister\Db\MagicMapper::class);
 		$objectMapper->method('countSearchObjects')->willReturn(2);
@@ -1984,7 +2070,7 @@ class SettingsServiceTest extends TestCase {
 
 		$container->method('get')
 			->willReturnCallback(function (string $class) use ($objectMapper) {
-				if ($class === \OCA\OpenRegister\Db\MagicMapperInterface::class) {
+				if ($class === \OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableScanInterface::class) {
 					return $objectMapper;
 				}
 				return null;
@@ -2009,7 +2095,7 @@ class SettingsServiceTest extends TestCase {
 
 		$container->method('get')
 			->willReturnCallback(function (string $class) use ($objectMapper) {
-				if ($class === \OCA\OpenRegister\Db\MagicMapperInterface::class) {
+				if ($class === \OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableScanInterface::class) {
 					return $objectMapper;
 				}
 				return null;
@@ -2034,7 +2120,7 @@ class SettingsServiceTest extends TestCase {
 
 		$container->method('get')
 			->willReturnCallback(function (string $class) use ($objectMapper) {
-				if ($class === \OCA\OpenRegister\Db\MagicMapperInterface::class) {
+				if ($class === \OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableScanInterface::class) {
 					return $objectMapper;
 				}
 				return null;
@@ -2062,7 +2148,7 @@ class SettingsServiceTest extends TestCase {
 
 		$container->method('get')
 			->willReturnCallback(function (string $class) use ($objectMapper) {
-				if ($class === \OCA\OpenRegister\Db\MagicMapperInterface::class) {
+				if ($class === \OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableScanInterface::class) {
 					return $objectMapper;
 				}
 				return null;
@@ -2450,7 +2536,7 @@ class SettingsServiceTest extends TestCase {
 
 		$container->method('get')
 			->willReturnCallback(function (string $class) use ($objectMapper) {
-				if ($class === \OCA\OpenRegister\Db\MagicMapperInterface::class) {
+				if ($class === \OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableScanInterface::class) {
 					return $objectMapper;
 				}
 				return null;
@@ -2479,7 +2565,7 @@ class SettingsServiceTest extends TestCase {
 
 		$container->method('get')
 			->willReturnCallback(function (string $class) use ($objectMapper) {
-				if ($class === \OCA\OpenRegister\Db\MagicMapperInterface::class) {
+				if ($class === \OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableScanInterface::class) {
 					return $objectMapper;
 				}
 				return null;

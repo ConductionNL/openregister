@@ -22,15 +22,19 @@ use OCA\OpenRegister\Service\ContactMatchingService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Pins which cache keys an object's properties invalidate.
- *
- * @covers \OCA\OpenRegister\Service\ContactMatchingService
- * @uses \OCA\OpenRegister\Service\ContactMatchingMappers
  */
+#[CoversClass(\OCA\OpenRegister\Service\ContactMatchingService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ContactMatchingMappers::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ContactMatchFormatter::class)]
 class ContactMatchingCacheInvalidationGoldenTest extends TestCase {
 
 	public static function objects(): array {
@@ -55,9 +59,7 @@ class ContactMatchingCacheInvalidationGoldenTest extends TestCase {
 		];
 	}//end objects()
 
-	/**
-	 * @dataProvider objects
-	 */
+	#[DataProvider('objects')]
 	public function testInvalidatedKeys(bool $withCache, array $object, array $expectedEmails): void {
 		$removed = [];
 		$factory = $this->createMock(ICacheFactory::class);

@@ -21,14 +21,15 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
 use OCA\OpenRegister\Db\FederatedShare;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden field types and serialisation for FederatedShare.
- *
- * @covers \OCA\OpenRegister\Db\FederatedShare
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  */
+#[CoversClass(\OCA\OpenRegister\Db\FederatedShare::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 final class FederatedShareSerialisationGoldenTest extends TestCase {
 
 	/**
@@ -56,6 +57,8 @@ final class FederatedShareSerialisationGoldenTest extends TestCase {
 		'created' => 'datetime',
 		'updated' => 'datetime',
 		'expiresAt' => 'datetime',
+		'crosses' => 'json',
+		'fields' => 'json',
 	];
 
 	/**
@@ -82,6 +85,8 @@ final class FederatedShareSerialisationGoldenTest extends TestCase {
 		'created' => null,
 		'updated' => null,
 		'expiresAt' => null,
+		'crosses' => null,
+		'fields' => null,
 	];
 
 	/**
@@ -110,6 +115,12 @@ final class FederatedShareSerialisationGoldenTest extends TestCase {
 		'created' => '2026-01-02T03:04:05+00:00',
 		'updated' => '2026-01-02T03:04:05+00:00',
 		'expiresAt' => '2026-01-02T03:04:05+00:00',
+		'crosses' => [
+			'k' => 'crosses',
+		],
+		'fields' => [
+			'k' => 'fields',
+		],
 	];
 
 	/**

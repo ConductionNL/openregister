@@ -30,7 +30,7 @@ use OCA\OpenRegister\Service\Relation\RelationGraphServiceInterface;
 /**
  * The domain services of the object relations API.
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 final class ObjectRelationsGraph {
 	/**
@@ -41,7 +41,7 @@ final class ObjectRelationsGraph {
 	 * @param ObjectOperationsInterface      $objectService Reads and writes objects, with RBAC.
 	 * @param ExportGuardInterface                     $exportGate    The export verb, checked before the graph leaves.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function __construct(
 		public readonly ObjectRelationServiceInterface $relations,

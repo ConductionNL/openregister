@@ -25,6 +25,8 @@ use OCA\OpenRegister\Service\Object\ReferentialIntegrityService;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,33 +37,24 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
 /**
  * Golden record of canDelete() over graphs that use every onDelete action, a chain, a cycle,
  * a soft-deleted dependent, a lookup that fails and a chain deeper than the depth limit and an unknown onDelete value. Set OR_GOLDEN_RECORD=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Service\Object\ReferentialIntegrityService
- * @uses \OCA\OpenRegister\Service\Object\IntegrityAuditEntry
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Dto\DeletionAnalysis
- * @uses   \OCA\OpenRegister\Service\Object\ReferenceKey
- * @uses   \OCA\OpenRegister\Service\Object\DeletionGraph\DeletionGraphNode
- * @uses   \OCA\OpenRegister\Service\Object\DeletionGraph\DeletionGraphStep
- * @uses   \OCA\OpenRegister\Service\Object\DeletionGraph\DeletionGraphWalk
- * @uses   \OCA\OpenRegister\Service\Object\DeletionGraph\DeletionGraphNode
- * @uses   \OCA\OpenRegister\Service\Object\DeletionGraph\DeletionGraphStep
- * @uses   \OCA\OpenRegister\Service\Object\DeletionGraph\DeletionGraphWalk
- * @uses   \OCA\OpenRegister\Service\Object\DeletionGraph\DeclaredRelation
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Dto\DeletionEffects
- * @uses   \OCA\OpenRegister\Service\Object\IntegrityCascadeControls
- * @uses   \OCA\OpenRegister\Service\Object\IntegrityRelationIndex
- * @uses   \OCA\OpenRegister\Service\Object\IntegrityStorage
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Dto\DeletionEffects
- * @uses \OCA\OpenRegister\Service\Object\IntegrityCascadeControls
- * @uses \OCA\OpenRegister\Service\Object\IntegrityRelationIndex
- * @uses \OCA\OpenRegister\Service\Object\IntegrityStorage
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ReferentialIntegrityService::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\Audit\IntegrityAuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\DeletionAnalysis::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ReferenceKey::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionGraph\DeletionGraphNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionGraph\DeletionGraphStep::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionGraph\DeletionGraphWalk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionGraph\DeclaredRelation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\DeletionEffects::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\IntegrityCascadeControls::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\IntegrityRelationIndex::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\IntegrityStorage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class ReferentialIntegrityDeletionGraphGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/referential-integrity-deletion-graph.json';
@@ -113,10 +106,10 @@ class ReferentialIntegrityDeletionGraphGoldenTest extends TestCase {
 		}
 
 		$expected = json_decode((string) file_get_contents(self::FIXTURE), true);
-		$this->assertSame(expected: $expected, actual: $actual);
+		$this->assertSame($expected, $actual);
 
 		// An unknown onDelete value adds no target and no blocker.
-		$this->assertStringNotContainsString(needle: 'odd-uuid', haystack: (string) json_encode($actual['mixed']));
+		$this->assertStringNotContainsString('odd-uuid', (string) json_encode($actual['mixed']));
 	}//end testAnalysesMatchTheGolden()
 
 	/**

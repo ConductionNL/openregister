@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
-use OCA\OpenRegister\Db\OrganisationMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCA\OpenRegister\Service\Settings\ConfigurationSettingsHandler;
 use OCA\OpenRegister\Service\Settings\ConfigurationSettingsSupport;
 use OCA\OpenRegister\Service\Settings\SettingsDirectory;
@@ -54,7 +54,7 @@ class ConfigurationVersionInfoGoldenTest extends TestCase {
 
 		return new ConfigurationSettingsHandler(
 			$this->createMock(IAppConfig::class),
-			new SettingsDirectory($this->createMock(IGroupManager::class), $this->createMock(IUserManager::class), $this->createMock(OrganisationMapper::class)),
+			new SettingsDirectory($this->createMock(IGroupManager::class), $this->createMock(IUserManager::class), $this->createMock(TenancyInterface::class)),
 			new ConfigurationSettingsSupport($this->createMock(LoggerInterface::class), $appManager)
 		);
 	}//end handler()

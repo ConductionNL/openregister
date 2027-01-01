@@ -207,7 +207,24 @@ class AutomationRecord extends Entity implements JsonSerializable {
 	 *
 	 * @spec openspec/changes/automation-run-records/design.md
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
+		return $this->subjectFields() + [
+			'eventId'    => $this->eventId,
+			'outcome'    => $this->outcome,
+			'reason'     => $this->reason,
+			'channels'   => $this->channelCounts(),
+			'message'    => $this->message,
+			'recordedAt' => $this->recordedAt?->format(DateTime::ATOM),
+		];
+	}//end jsonSerialize()
+
+	/**
+	 * The record's identity and what it ran on: id, kind, key, name, transition, schema, register and object.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function subjectFields(): array {
 		return [
 			'id'         => $this->id,
 			'kind'       => $this->kind,
@@ -217,12 +234,6 @@ class AutomationRecord extends Entity implements JsonSerializable {
 			'schema'     => $this->schemaId,
 			'register'   => $this->registerId,
 			'object'     => $this->objectUuid,
-			'eventId'    => $this->eventId,
-			'outcome'    => $this->outcome,
-			'reason'     => $this->reason,
-			'channels'   => $this->channelCounts(),
-			'message'    => $this->message,
-			'recordedAt' => $this->recordedAt?->format(DateTime::ATOM),
 		];
-	}//end jsonSerialize()
+	}//end subjectFields()
 }//end class

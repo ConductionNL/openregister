@@ -38,7 +38,7 @@ use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Db\MappingMapper;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Service\Configuration\AppImport;
+use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\Service\Configuration\ImportHandler;
 use OCA\OpenRegister\Service\Configuration\ImportRun;
 use OCA\OpenRegister\Service\ObjectService;
@@ -120,15 +120,17 @@ class ImportHandlerAppConfigurationStepsGoldenTest extends TestCase {
 				schemas: $this->createMock(SchemaMapper::class),
 				tables: $this->createMock(MagicMapper::class)
 			),
-			records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
-				configurations: $configurationMapper,
-				mappings: $mappingMapper,
-				appConfig: $appConfig
-			),
-			schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
-			logger:              $logger,
-			appDataPath:         '/tmp',
-			objectService:       $this->createMock(ObjectService::class)
+			services: new \OCA\OpenRegister\Service\Configuration\ImportHandlerServices(
+				records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
+					configurations: $configurationMapper,
+					mappings: $mappingMapper,
+					appConfig: $appConfig
+				),
+				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
+				objectService: $this->createMock(ObjectService::class),
+				appDataPath: '/tmp',
+				logger: $logger
+			)
 		);
 	}//end handler()
 
@@ -157,7 +159,8 @@ class ImportHandlerAppConfigurationStepsGoldenTest extends TestCase {
 		foreach ($cases as $name => [$configurations, $version, $force]) {
 			$handler = $this->handler();
 			$this->configurations = $configurations;
-			$found = $this->call($handler, 'findAppConfigurationByApp', [new AppImport(appId: 'zaakapp', data: [], version: $version, force: $force)]);
+			$stored = (new \ReflectionMethod(ImportHandler::class, 'storedAppConfiguration'))->invoke($handler);
+			$found = $stored->findAppConfigurationByApp(import: new AppImport(appId: 'zaakapp', data: [], version: $version, force: $force));
 			$out[$name] = ['found' => $found?->getId(), 'calls' => $this->calls];
 		}
 

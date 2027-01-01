@@ -39,7 +39,7 @@ interface ObjectActionDefinitionsInterface {
 	 *
 	 * @return array<string, ObjectActionDefinition> Action key => definition.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-a-register-may-declare-actions-its-schemas-inherit
+	 * @spec openspec/specs/declared-actions/spec.md#requirement-a-register-may-declare-actions-its-schemas-inherit
 	 */
 	public function forSchema(Schema $schema, Register|int|string|null $register = null): array;
 }//end interface

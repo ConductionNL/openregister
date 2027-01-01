@@ -12,7 +12,7 @@
 
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { defineStore } from 'pinia'
 import {
@@ -75,7 +75,7 @@ function massValidateRequest(options) {
  */
 function requestMassValidation(options) {
 	return axios.post(
-		generateUrl('/apps/openregister/api/settings/mass-validate'),
+		generateUrl('/apps/openregister/api/v1/settings/mass-validate'),
 		massValidateRequest(options),
 	)
 }
@@ -89,9 +89,7 @@ function requestMassValidation(options) {
  */
 function reportMassValidation(data) {
 	if (data.success) {
-		showSuccess(
-			t('openregister', 'Mass validation completed successfully'),
-		)
+		showSuccess(t('openregister', 'Mass validation completed successfully'))
 	} else {
 		showMassValidateFailure(data.message)
 	}
@@ -247,7 +245,7 @@ function writeSettings(store, job) {
  * Merge freshly loaded statistics into the store and stamp them.
  *
  * @param {object} store The settings store.
- * @param {object} job `flag`, `key` (the state key), `path`, `log` and `failed(error)`.
+ * @param {object} job `flag`, `key` (the state key), `path`, `log`, `failed(error)` and optionally `settle(data)`, whose fields override the merged answer.
  * @return {Promise<void>}
  * @spec exclude API passthrough helper for the settings statistics endpoints.
  */
@@ -259,7 +257,11 @@ function loadStatistics(store, job) {
 				async () => {
 					const response = await axios.get(api(job.path))
 					if (response.data) {
-						store[job.key] = { ...store[job.key], ...response.data }
+						store[job.key] = {
+							...store[job.key],
+							...response.data,
+							...(job.settle ? job.settle(response.data) : {}),
+						}
 						store[job.key].lastUpdated = new Date().toISOString()
 					}
 				},
@@ -362,14 +364,95 @@ async function dataOf(request) {
 }
 
 /**
+ * Save the settings the data holds: a section's own action when the data names
+ * one, else the general settings PUT.
+ *
+ * @param {object} store - The settings store
+ * @param {object} data - The data to save
+ * @return {Promise<object>} What the section's action or the PUT answers
+ * @spec exclude dispatcher over update*Settings passthroughs + legacy PUT /api/settings
+ */
+async function saveSectionOrAll(store, data) {
+	if (data.rbac) {
+		return store.updateRbacSettings(data.rbac)
+	} else if (data.multitenancy) {
+		return store.updateMultitenancySettings(data.multitenancy)
+	} else if (data.retention) {
+		return store.updateRetentionSettings(data.retention)
+	}
+	const response = await axios.put(api('settings'), data)
+	showSuccess(t('openregister', 'Settings updated successfully'))
+	return response.data
+}
+
+/**
+ * Clear one type of cache and reload the cache figures.
+ *
+ * A refusal used to end silently, and a success said nothing either: the
+ * dialog just closed. The clear report (type, results, totalCleared) carries
+ * no success flag; a failure comes back as an HTTP error, so only an explicit
+ * success: false is a refusal.
+ *
+ * @param {object} store - The settings store
+ * @param {string} type - The type of cache to clear
+ * @return {Promise<void>}
+ * @spec exclude API passthrough to DELETE /api/settings/cache
+ */
+async function clearCacheOfType(store, type) {
+	const response = await axios.delete(api('settings/cache'), {
+		data: { type },
+	})
+	if (response.data?.success === false) {
+		throw new Error(
+			response.data.message
+				|| response.data.error
+				|| t('openregister', 'Unknown error'),
+		)
+	}
+	showSuccess(t('openregister', 'Cache cleared successfully'))
+	await store.loadCacheStats()
+}
+
+/**
  * The URL of an OpenRegister API path.
  *
- * @param {string} path The path below `/apps/openregister/api/`.
+ * @param {string} path The path below `/apps/openregister/api/v1/`.
  * @return {string} The URL.
  * @spec exclude Client-side URL building for the settings API passthroughs.
  */
 function api(path) {
-	return generateUrl(`/apps/openregister/api/${path}`)
+	return generateUrl(`/apps/openregister/api/v1/${path}`)
+}
+
+/**
+ * GET requests in flight, by path, so sections that load at the same time
+ * share one request instead of each sending its own.
+ *
+ * @type {Map<string, Promise<object>>}
+ */
+const readsInFlight = new Map()
+
+/**
+ * GET an OpenRegister API path, or join the same GET already in flight.
+ *
+ * The admin settings page mounts its sections together, and two of them read
+ * GET /api/settings (flow and audit blocks) and two GET /api/files/stats in
+ * the same moment. A finished read is not reused: the next call asks again.
+ *
+ * @param {string} path The path below `/apps/openregister/api/v1/`.
+ * @return {Promise<object>} The axios response.
+ * @spec openspec/specs/frontend-store-client-state/spec.md
+ */
+export function sharedGet(path) {
+	if (readsInFlight.has(path) === false) {
+		readsInFlight.set(
+			path,
+			axios.get(api(path)).finally(() => {
+				readsInFlight.delete(path)
+			}),
+		)
+	}
+	return readsInFlight.get(path)
 }
 
 /**
@@ -445,6 +528,57 @@ function confirmed(job) {
 }
 
 /**
+ * The sentence for a names cache that grew.
+ *
+ * @param {object} sizes `{ old, new }`.
+ * @return {string} The sentence.
+ * @spec exclude Client-side wording of the names cache warmup result.
+ */
+function cacheGrew(sizes) {
+	return n(
+		'openregister',
+		'Cache grew from {old} to {new} entry.',
+		'Cache grew from {old} to {new} entries.',
+		sizes.new,
+		sizes,
+	)
+}
+
+/**
+ * The sentence for a names cache that shrunk.
+ *
+ * @param {object} sizes `{ old, new }`.
+ * @return {string} The sentence.
+ * @spec exclude Client-side wording of the names cache warmup result.
+ */
+function cacheShrunk(sizes) {
+	return n(
+		'openregister',
+		'Cache shrunk from {old} to {new} entry.',
+		'Cache shrunk from {old} to {new} entries.',
+		sizes.new,
+		sizes,
+	)
+}
+
+/**
+ * The sentence for a names cache that kept its size.
+ *
+ * @param {number} size The size.
+ * @return {string} The sentence.
+ * @spec exclude Client-side wording of the names cache warmup result.
+ */
+function cacheUnchanged(size) {
+	return n(
+		'openregister',
+		'Cache stayed the same at {size} entry.',
+		'Cache stayed the same at {size} entries.',
+		size,
+		{ size },
+	)
+}
+
+/**
  * How the names cache size changed during a warmup.
  *
  * @param {number} oldSize The size before.
@@ -455,14 +589,9 @@ function confirmed(job) {
 function cacheSizeChange(oldSize, newSize) {
 	const sizes = { old: oldSize, new: newSize }
 	if (newSize > oldSize) {
-		return t('openregister', 'Cache grew from {old} to {new} entries.', sizes)
+		return cacheGrew(sizes)
 	}
-	if (newSize < oldSize) {
-		return t('openregister', 'Cache shrunk from {old} to {new} entries.', sizes)
-	}
-	return t('openregister', 'Cache stayed the same at {size} entries.', {
-		size: newSize,
-	})
+	return newSize < oldSize ? cacheShrunk(sizes) : cacheUnchanged(newSize)
 }
 
 /**
@@ -704,7 +833,6 @@ export const useSettingsStore = defineStore('settings', {
 			this.massValidateResults = failedMassValidation(errorMessage)
 		},
 
-
 		/**
 		 * Load memory prediction for mass validation
 		 *
@@ -872,7 +1000,7 @@ export const useSettingsStore = defineStore('settings', {
 		 */
 		async loadFlowSettings() {
 			return readSettings(this, {
-				send: () => axios.get(api('settings')),
+				send: () => sharedGet('settings'),
 				apply: (data) => {
 					if (data.flow) {
 						merge(this, { flowOptions: data.flow })
@@ -911,16 +1039,22 @@ export const useSettingsStore = defineStore('settings', {
 		 * Read which groups see who read a record, with the groups to pick from.
 		 * Nothing is kept in the store: the section holds its own copy.
 		 *
-		 * @spec openspec/changes/audit-read-events-visible-to/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
+		 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
 		 * @return {Promise<{readEventsVisibleTo: Array<string>, groups: Array<{id: string, label: string}>}|undefined>} The setting and the group options.
 		 */
 		async loadAuditSettings() {
 			return readSettings(this, {
-				send: () => axios.get(api('settings')),
+				send: () => sharedGet('settings'),
 				apply: (data) => ({
-					readEventsVisibleTo: Array.isArray(data.audit?.readEventsVisibleTo)
+					readEventsVisibleTo: Array.isArray(
+						data.audit?.readEventsVisibleTo,
+					)
 						? data.audit.readEventsVisibleTo
 						: [],
+					domainRetentionFloor:
+						data.audit?.domainRetentionFloor || 'P10Y',
+					domainRetentionFloorReason:
+						data.audit?.domainRetentionFloorReason || '',
 					groups: idLabelOptions(data.availableGroups, []),
 				}),
 				log: 'Failed to load the read entry setting:',
@@ -930,20 +1064,70 @@ export const useSettingsStore = defineStore('settings', {
 		/**
 		 * Store which groups see who read a record.
 		 *
-		 * @param {{readEventsVisibleTo: Array<string>}} auditData The group ids.
-		 * @spec openspec/changes/audit-read-events-visible-to/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
+		 * @param {object} auditData The audit keys to store, such as the group ids or the domain retention floor and its reason.
+		 * @param {{done?: string}} [options] The message shown once stored; the read entry one by default.
+		 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
 		 * @return {Promise<object>} The stored settings.
 		 */
-		async updateAuditSettings(auditData) {
+		async updateAuditSettings(auditData, options = {}) {
 			return writeSettings(this, {
 				flag: 'saving',
 				send: () => axios.put(api('settings'), { audit: auditData }),
-				done: t('openregister', 'Read entry visibility updated'),
+				done:
+					options.done
+					|| t('openregister', 'Read entry visibility updated'),
 				log: 'Failed to update the read entry setting:',
 				failed: (error) =>
-					t('openregister', 'Failed to update the read entry setting: {error}', {
-						error: error.message,
-					}),
+					t(
+						'openregister',
+						'Failed to update the read entry setting: {error}',
+						{
+							error: error.message,
+						},
+					),
+			})
+		},
+
+		/**
+		 * Read the load shedding thresholds in force, with their defaults and bounds.
+		 * Nothing is kept in the store: the section holds its own copy.
+		 *
+		 * @spec openspec/specs/load-shedding/spec.md
+		 * @return {Promise<{values: object, defaults: object, bounds: object}|undefined>} The form.
+		 */
+		async loadLoadSheddingSettings() {
+			return readSettings(this, {
+				send: () => axios.get(api('settings/load-shedding')),
+				apply: (data) => ({
+					values: data.values || {},
+					defaults: data.defaults || {},
+					bounds: data.bounds || {},
+				}),
+				log: 'Failed to load the load shedding settings:',
+			})
+		},
+
+		/**
+		 * Store the load shedding thresholds and the database-pressure switch.
+		 *
+		 * @param {object} values The form values by field name.
+		 * @spec openspec/specs/load-shedding/spec.md
+		 * @return {Promise<object>} The stored form.
+		 */
+		async updateLoadSheddingSettings(values) {
+			return writeSettings(this, {
+				flag: 'saving',
+				send: () => axios.put(api('settings/load-shedding'), values),
+				done: t('openregister', 'Load shedding settings updated'),
+				log: 'Failed to update the load shedding settings:',
+				failed: (error) =>
+					t(
+						'openregister',
+						'Failed to update the load shedding settings: {error}',
+						{
+							error: error.response?.data?.error || error.message,
+						},
+					),
 			})
 		},
 
@@ -1118,6 +1302,47 @@ export const useSettingsStore = defineStore('settings', {
 		},
 
 		/**
+		 * Get the object settings (vectorization and object text extraction mode)
+		 *
+		 * @return {Promise<object|null>} The stored settings, null when they cannot be read.
+		 * @spec exclude API passthrough to GET /api/settings/objects
+		 */
+		async getObjectSettings() {
+			return attempt(
+				async () => {
+					const body = await dataOf(axios.get(api('settings/objects')))
+					return body?.data ?? body ?? null
+				},
+				{ log: 'Failed to load object settings:', fallback: () => null },
+			)
+		},
+
+		/**
+		 * Save part of the object settings, keeping every key it does not name
+		 *
+		 * The endpoint stores the whole set (a key left out goes back to its
+		 * default), so the stored settings are read first and the change is
+		 * laid over them.
+		 *
+		 * @param {object} changes The keys to change, e.g. `{ objectExtractionMode: 'cron' }`.
+		 * @return {Promise<object>} The response body.
+		 * @spec exclude API passthrough to GET + PATCH /api/settings/objects/vectorize
+		 */
+		async saveObjectSettings(changes) {
+			const current = await this.getObjectSettings()
+			return attempt(
+				() =>
+					dataOf(
+						axios.patch(api('settings/objects/vectorize'), {
+							...(current ?? {}),
+							...changes,
+						}),
+					),
+				{ log: 'Failed to save object settings:' },
+			)
+		},
+
+		/**
 		 * Get file extraction statistics
 		 *
 		 * @spec exclude API passthrough to GET /api/files/stats (stat loader)
@@ -1125,7 +1350,7 @@ export const useSettingsStore = defineStore('settings', {
 		async getExtractionStats() {
 			return attempt(
 				async () => {
-					const response = await axios.get(api('files/stats'))
+					const response = await sharedGet('files/stats')
 					const stats = response.data.data || response.data
 					this.extractionStats = stats
 					return stats
@@ -1311,6 +1536,14 @@ export const useSettingsStore = defineStore('settings', {
 				flag: 'loadingCacheStats',
 				key: 'cacheStats',
 				path: 'settings/cache',
+				// The state starts as unavailable ("Loading..."); the server only
+				// says `error` when it could not gather the figures. Without this
+				// the Cache tab kept "statistics unavailable" and a disabled
+				// Clear cache button after every successful load.
+				settle: (data) => ({
+					unavailable: Boolean(data.error),
+					errorMessage: data.error ?? '',
+				}),
 				log: 'Failed to load cache statistics:',
 				failed: (error) =>
 					t('openregister', 'Failed to load cache statistics: {error}', {
@@ -1509,34 +1742,13 @@ export const useSettingsStore = defineStore('settings', {
 			return flagged(this, {
 				flag: 'saving',
 				run: () =>
-					attempt(
-						async () => {
-							// Route to the save action of the section the data holds.
-							if (data.rbac) {
-								return this.updateRbacSettings(data.rbac)
-							} else if (data.multitenancy) {
-								return this.updateMultitenancySettings(
-									data.multitenancy,
-								)
-							} else if (data.retention) {
-								return this.updateRetentionSettings(data.retention)
-							}
-							const response = await axios.put(api('settings'), data)
-							showSuccess(
-								t('openregister', 'Settings updated successfully'),
-							)
-							return response.data
-						},
-						{
-							log: 'Failed to save settings:',
-							failed: (error) =>
-								t(
-									'openregister',
-									'Failed to save settings: {error}',
-									{ error: error.message },
-								),
-						},
-					),
+					attempt(() => saveSectionOrAll(this, data), {
+						log: 'Failed to save settings:',
+						failed: (error) =>
+							t('openregister', 'Failed to save settings: {error}', {
+								error: error.message,
+							}),
+					}),
 			})
 		},
 
@@ -1578,25 +1790,14 @@ export const useSettingsStore = defineStore('settings', {
 			return flagged(this, {
 				flag: 'clearingCache',
 				run: () =>
-					attempt(
-						async () => {
-							const response = await axios.delete(
-								api('settings/cache'),
-								{ data: { type } },
-							)
-							if (response.data.success) {
-								await this.loadCacheStats()
-							}
-						},
-						{
-							log: 'Failed to clear cache:',
-							failed: (error) =>
-								t('openregister', 'Failed to clear cache: {error}', {
-									error: error.message,
-								}),
-							fallback: () => undefined,
-						},
-					),
+					attempt(() => clearCacheOfType(this, type), {
+						log: 'Failed to clear cache:',
+						failed: (error) =>
+							t('openregister', 'Failed to clear cache: {error}', {
+								error: error.message,
+							}),
+						fallback: () => undefined,
+					}),
 			})
 		},
 

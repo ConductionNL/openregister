@@ -11,9 +11,9 @@ duplication, the JavaScript structure and so on). For the PHP backend this scrip
 structure with the scorer's own structure() for each definition, puts it in a copy of the report
 and runs the scorer's rating_estimate() on it:
 
-- A `lib/` as one component (the top-level directories, as sigrid.yaml declares);
+- A `lib/` as one component (the top-level directories, sigrid.yaml's definition until 2026-12-11);
 - B every directory under `lib/` (the scorer's automatic choice without a `components:` block);
-- C the ten functional areas of sigrid.components.yaml (ADR-012);
+- C the ten functional areas, as the components block of sigrid.yaml declares them (ADR-012, ADR-014);
 - D as C, with Core merged into Kernel: the object store and access control as a shared foundation;
 - E as D, without the references from the foundation to the other areas. This is a simulation of
   a foundation that is only depended on, not a measurement of existing code.

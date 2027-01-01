@@ -27,26 +27,30 @@ use OCA\OpenRegister\Event\RegisterUpdatedEvent;
 use OCA\OpenRegister\Event\SchemaDeletedEvent;
 use OCA\OpenRegister\Event\SchemaUpdatedEvent;
 use OCA\OpenRegister\Listener\AuthorizationCacheInvalidationListener;
-use OCA\OpenRegister\Service\Object\PermissionCacheInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A schema change evicts that schema's inherit-from-public entry and the verdict memo; a
  * register change evicts every schema; anything else evicts nothing.
- *
- * @covers \OCA\OpenRegister\Listener\AuthorizationCacheInvalidationListener
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Event\AbstractRegisterEvent
- * @uses \OCA\OpenRegister\Event\AbstractSchemaEvent
- * @uses \OCA\OpenRegister\Event\RegisterUpdatedEvent
- * @uses \OCA\OpenRegister\Event\SchemaUpdatedEvent
  */
+#[CoversClass(\OCA\OpenRegister\Listener\AuthorizationCacheInvalidationListener::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractRegisterEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractSchemaEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\RegisterUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\SchemaUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Event\RegisterDeletedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\SchemaDeletedEvent::class)]
 final class AuthorizationCacheEvictionScopeTest extends TestCase {
 
-	private PermissionCacheInterface&MockObject $cache;
+	private ObjectAccessInterface&MockObject $cache;
 
 	/**
 	 * Recorded cache calls.
@@ -62,7 +66,7 @@ final class AuthorizationCacheEvictionScopeTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->cache = $this->createMock(PermissionCacheInterface::class);
+		$this->cache = $this->createMock(ObjectAccessInterface::class);
 		$this->cache->method('clearInheritFromPublicCache')->willReturnCallback(function (?int $schemaId = null): void {
 			$this->calls[] = 'inherit:' . ($schemaId ?? 'all');
 		});

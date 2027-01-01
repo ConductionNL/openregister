@@ -15,20 +15,21 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
+ * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Service\Notification;
 
+use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
 /**
  * `openregister_scheduled_messages` behind the sweep.
  *
- * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
+ * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
  */
 class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 
@@ -38,21 +39,6 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 	 * @var string
 	 */
 	public const TABLE = 'openregister_scheduled_messages';
-
-	/**
-	 * Row field => column, for every field the sweep writes.
-	 *
-	 * @var array<string, string>
-	 */
-	private const COLUMNS = [
-		'state' => 'state',
-		'attempts' => 'attempts',
-		'claimedBy' => 'claimed_by',
-		'claimedAt' => 'claimed_at',
-		'lastError' => 'last_error',
-		'messageId' => 'message_id',
-		'response' => 'response',
-	];
 
 	/**
 	 * Constructor.
@@ -69,10 +55,13 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 	 *
 	 * @param int $limit The most rows to return.
 	 *
-	 * @return array<int, array<string, mixed>> The rows, in the policy's shape.
+	 * @return array<int, array<string, mixed>> The rows, in the policy's shape, plus the
+	 *                                          channel and bound object the sweep's audit
+	 *                                          entries are written against.
 	 *
-	 * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
 	 */
+	#[\Override]
 	public function open(int $limit): array {
 		$qb = $this->db->getQueryBuilder();
 		$open = [ScheduledMessagePolicy::PENDING, ScheduledMessagePolicy::CLAIMED];
@@ -82,16 +71,29 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 			->orderBy('id', 'ASC')
 			->setMaxResults(max(1, $limit));
 
-		$result = $qb->executeQuery();
-		$rows   = [];
+		return self::openRows(result: $qb->executeQuery());
+	}//end open()
+
+	/**
+	 * The open rows of an executed query, in the policy's shape plus their channel and bound object.
+	 *
+	 * @param IResult $result The executed query; its cursor is closed here.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 */
+	private static function openRows(IResult $result): array {
+		$rows = [];
 		while (($row = $result->fetch()) !== false) {
-			$rows[] = self::rowOf(row: $row);
+			$rows[] = self::rowOf(row: $row) + [
+				'channel' => (string)($row['channel'] ?? ''),
+				'objectUuid' => (string)($row['object_uuid'] ?? ''),
+			];
 		}
 
 		$result->closeCursor();
 
 		return $rows;
-	}//end open()
+	}//end openRows()
 
 	/**
 	 * Write the claim only when id, state and attempts still match.
@@ -101,8 +103,9 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 	 *
 	 * @return bool True when exactly this call changed the row.
 	 *
-	 * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
 	 */
+	#[\Override]
 	public function compareAndSet(array $expect, array $set): bool {
 		$qb = $this->db->getQueryBuilder();
 		$qb->update(self::TABLE);
@@ -122,8 +125,9 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
 	 */
+	#[\Override]
 	public function record(string $id, array $fields): void {
 		$qb = $this->db->getQueryBuilder();
 		$qb->update(self::TABLE);
@@ -139,24 +143,12 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 	 *
 	 * @return string The new row id.
 	 *
-	 * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
 	 */
+	#[\Override]
 	public function insert(array $message): string {
-		$now = gmdate('Y-m-d H:i:s');
-		$values = [
-			'channel' => (string)($message['channel'] ?? ''),
-			'source' => (string)($message['source'] ?? ''),
-			'path' => (string)($message['path'] ?? ''),
-			'body' => (string)json_encode(($message['body'] ?? [])),
-			'headers' => (string)json_encode(($message['headers'] ?? [])),
-			'object_uuid' => ($message['objectUuid'] ?? null),
-			'author' => ($message['author'] ?? null),
-			'send_at' => (string)($message['sendAt'] ?? ''),
-			'state' => ScheduledMessagePolicy::PENDING,
-			'attempts' => 0,
-			'created' => $now,
-			'updated' => $now,
-		];
+		$now    = gmdate('Y-m-d H:i:s');
+		$values = self::columnsOf(message: $message) + ['created' => $now, 'updated' => $now];
 
 		$qb = $this->db->getQueryBuilder();
 		$qb->insert(self::TABLE);
@@ -170,6 +162,28 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 	}//end insert()
 
 	/**
+	 * The row a new message is stored as, pending and not yet tried, without its timestamps.
+	 *
+	 * @param array<string, mixed> $message channel, source, path, body, headers, objectUuid, author, sendAt.
+	 *
+	 * @return array<string, mixed> Column => value.
+	 */
+	private static function columnsOf(array $message): array {
+		return [
+			'channel' => (string)($message['channel'] ?? ''),
+			'source' => (string)($message['source'] ?? ''),
+			'path' => (string)($message['path'] ?? ''),
+			'body' => (string)json_encode(($message['body'] ?? [])),
+			'headers' => (string)json_encode(($message['headers'] ?? [])),
+			'object_uuid' => ($message['objectUuid'] ?? null),
+			'author' => ($message['author'] ?? null),
+			'send_at' => (string)($message['sendAt'] ?? ''),
+			'state' => ScheduledMessagePolicy::PENDING,
+			'attempts' => 0,
+		];
+	}//end columnsOf()
+
+	/**
 	 * The messages bound to one object, newest first.
 	 *
 	 * @param string $objectUuid The object.
@@ -177,8 +191,9 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The rows.
 	 *
-	 * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
 	 */
+	#[\Override]
 	public function forObject(string $objectUuid, int $limit): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -205,8 +220,9 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 	 *
 	 * @return array<string, mixed>|null The row, or null when there is none.
 	 *
-	 * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
 	 */
+	#[\Override]
 	public function find(string $id): ?array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -250,7 +266,7 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 	 */
 	private function setFields(IQueryBuilder $qb, array $fields): void {
 		foreach ($fields as $field => $value) {
-			$column = (self::COLUMNS[$field] ?? null);
+			$column = (self::columnMap(key: 'written')[$field] ?? null);
 			if ($column === null) {
 				continue;
 			}
@@ -273,18 +289,20 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 	 * @return array<string, mixed>
 	 */
 	private static function rowOf(array $row): array {
-		return [
-			'id' => (string)($row['id'] ?? ''),
-			'state' => (string)($row['state'] ?? ScheduledMessagePolicy::PENDING),
-			'attempts' => (int)($row['attempts'] ?? 0),
-			'sendAt' => (string)($row['send_at'] ?? ''),
-			'claimedAt' => (string)($row['claimed_at'] ?? ''),
-			'source' => (string)($row['source'] ?? ''),
-			'path' => (string)($row['path'] ?? ''),
-			'body' => self::decoded(json: $row['body'] ?? null),
-			'headers' => self::decoded(json: $row['headers'] ?? null),
-			'messageId' => (string)($row['message_id'] ?? ''),
-		];
+		// A null column reads as missing; a missing state is pending, missing attempts are none.
+		$row = array_filter($row, static fn (mixed $value): bool => $value !== null) + ['state' => ScheduledMessagePolicy::PENDING, 'attempts' => 0];
+
+		$shaped = [];
+		foreach (self::columnMap(key: 'row') as $field => $column) {
+			$shaped[$field] = (string)($row[$column] ?? '');
+		}
+
+		$shaped['attempts'] = (int)$row['attempts'];
+		foreach (['body', 'headers'] as $json) {
+			$shaped[$json] = self::decoded(json: $shaped[$json]);
+		}
+
+		return $shaped;
 	}//end rowOf()
 
 	/**
@@ -306,4 +324,22 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 
 		return $value;
 	}//end decoded()
+
+	/**
+	 * One map of scheduled-message-columns.json beside this class, read once per
+	 * process: written (row field => column, for every field the sweep writes) or
+	 * row (policy field => column, in the order rowOf() returns them).
+	 *
+	 * @param string $key The table's name.
+	 *
+	 * @return array<string, string> Field => column.
+	 */
+	private static function columnMap(string $key): array {
+		static $tables = null;
+		if ($tables === null) {
+			$tables = json_decode((string) file_get_contents(__DIR__ . '/scheduled-message-columns.json'), true, 3, JSON_THROW_ON_ERROR);
+		}
+
+		return $tables[$key];
+	}//end columnMap()
 }//end class

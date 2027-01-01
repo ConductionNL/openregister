@@ -1,8 +1,9 @@
 <?php
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\DemoDataService;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -34,6 +35,7 @@ class DemoDataServiceTest extends TestCase {
 	}
 
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		$file = $this->descriptor();
 		if (is_file($file) === true) {
 			unlink($file);
@@ -170,6 +172,10 @@ class DemoDataServiceTest extends TestCase {
 		$importer = new class {
 			public array $seen = [];
 
+			public function importApp(\OCA\OpenRegister\Kernel\Contracts\Value\AppImport $import): array {
+				return $this->importFromApp(appId: $import->appId, data: $import->data, version: $import->version, force: $import->force);
+			}
+
 			public function importFromApp(string $appId, array $data, string $version, bool $force): array {
 				$this->seen = ['appId' => $appId, 'version' => $version, 'force' => $force];
 
@@ -191,5 +197,19 @@ class DemoDataServiceTest extends TestCase {
 		// masked by — a pending real configuration update.
 		$this->assertSame('openregister.demo', $importer->seen['appId']);
 		$this->assertTrue($importer->seen['force']);
+	}
+
+	public function testInstallThrowsWhenTheShippedDescriptorCannotBeRead(): void {
+		file_put_contents($this->descriptor(), '{"components":{"objects":[{"@self":{"schema":"a"}}]}}');
+		$descriptor = $this->descriptor();
+		FunctionShadow::override(
+			'file_get_contents',
+			static fn (array $args, callable $real): string|false => ($args[0] === $descriptor) ? false : $real(...$args)
+		);
+		$this->container->expects($this->never())->method('get');
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('The demo dataset could not be read: ' . $descriptor);
+		$this->service()->install();
 	}
 }

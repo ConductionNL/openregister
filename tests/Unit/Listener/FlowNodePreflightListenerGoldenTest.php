@@ -29,6 +29,9 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Listener\FlowNodePreflightListener;
 use OCA\OpenRegister\Service\Flow\FlowNodePreflight;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -37,13 +40,13 @@ use UnexpectedValueException;
 /**
  * Pins every observable effect of handle(): which preflight calls are made with
  * which arguments, the errors set on the event, propagation and the log calls.
- *
- * @covers \OCA\OpenRegister\Listener\FlowNodePreflightListener
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Event\WriteVetoState
- * @uses \OCA\OpenRegister\Event\ObjectUpdatingEvent
  */
+#[CoversClass(\OCA\OpenRegister\Listener\FlowNodePreflightListener::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesTrait(\OCA\OpenRegister\Event\WriteVetoState::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
 class FlowNodePreflightListenerGoldenTest extends TestCase {
 
 	/**
@@ -117,8 +120,16 @@ class FlowNodePreflightListenerGoldenTest extends TestCase {
 	}
 
 	public function testEmptyDataIsIgnored(): void {
-		$entity = $this->createMock(ObjectEntity::class);
-		$entity->method('getObject')->willReturn([]);
+		$entity = new class extends ObjectEntity {
+			/**
+			 * The pinned object data.
+			 *
+			 * @return array
+			 */
+			public function getObject(): array {
+				return [];
+			}
+		};
 		$event = new ObjectCreatingEvent($entity);
 		$this->listener(true, new UnexpectedValueException('x'))->handle($event);
 		$this->assertSame(['calls' => [], 'logs' => [], 'errors' => [], 'stopped' => false], $this->record($event));

@@ -29,26 +29,28 @@ use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\File\FileTarget;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
-use OCA\OpenRegister\Service\ObjectFilesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkActs;
 use OCA\OpenRegister\Service\Sharing\LinkAct;
 use OCA\OpenRegister\Service\Sharing\LinkFile;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The comment and the upload a link makes.
- *
- * @covers \OCA\OpenRegister\Service\Sharing\AccessLinkActs
- * @uses \OCA\OpenRegister\Db\AccessLink
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft
- * @uses \OCA\OpenRegister\Service\Sharing\LinkAct
- * @uses \OCA\OpenRegister\Service\File\FileTarget
- * @uses \OCA\OpenRegister\Service\File\FileUpload
- * @uses \OCA\OpenRegister\Service\Sharing\LinkFile
  */
+#[CoversClass(\OCA\OpenRegister\Service\Sharing\AccessLinkActs::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AccessLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\LinkAct::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileUpload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\LinkFile::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\MalwareScanRefusal::class)]
 class AccessLinkActsTest extends TestCase {
 
 	/**
@@ -72,7 +74,7 @@ class AccessLinkActsTest extends TestCase {
 		$files = $this->createMock(ObjectFilesInterface::class);
 		$files->expects($this->never())->method('addFile');
 
-		$acts = new AccessLinkActs(notes: $notes, files: $files);
+		$acts = new AccessLinkActs(notes: $notes, files: $files, malwareCheck: new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck());
 
 		$this->assertSame(['id' => 9], $acts->comment(act: new LinkAct(link: $link, object: $object), message: 'hello'));
 	}//end testCommentIsWrittenAsTheLink()
@@ -97,11 +99,25 @@ class AccessLinkActsTest extends TestCase {
 		$notes = $this->createMock(NoteServiceInterface::class);
 		$notes->expects($this->never())->method('postNote');
 
-		$acts = new AccessLinkActs(notes: $notes, files: $files);
+		$acts = new AccessLinkActs(notes: $notes, files: $files, malwareCheck: new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck());
 
 		$this->assertSame(
-			['name' => 'a.pdf', 'shared' => false],
+			['name' => 'a.pdf', 'shared' => false, 'metadata' => ['malwareScan' => \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck::VERDICT]],
 			$acts->upload(act: new LinkAct(link: new AccessLink(), object: $object), file: new LinkFile(fileName: 'a.pdf', content: 'bytes'))
 		);
 	}//end testUploadIsStoredWithoutSharing()
+
+	/**
+	 * An infected link upload is refused and nothing is stored (REQ-UMS-001).
+	 *
+	 * @return void
+	 */
+	public function testAnInfectedUploadIsRefusedAndNotStored(): void {
+		$files = $this->createMock(ObjectFilesInterface::class);
+		$files->expects($this->never())->method('addFile');
+		$acts = new AccessLinkActs(notes: $this->createMock(NoteServiceInterface::class), files: $files, malwareCheck: \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck::refusing('eicar.com'));
+
+		$this->expectException(\OCA\OpenRegister\Service\File\MalwareScanRefusal::class);
+		$acts->upload(act: new LinkAct(link: new AccessLink(), object: new ObjectEntity()), file: new LinkFile(fileName: 'eicar.com', content: 'X5O!P'));
+	}//end testAnInfectedUploadIsRefusedAndNotStored()
 }//end class

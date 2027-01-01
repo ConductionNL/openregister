@@ -48,30 +48,31 @@ use OCP\Mail\IMailer;
 use OCP\Mail\IMessage;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use ReflectionNamedType;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\ScheduledReportService
- * @covers \OCA\OpenRegister\Service\ScheduledReportRun
- * @uses   \OCA\OpenRegister\Notifications\Db\ScheduledReport
- * @uses   \OCA\OpenRegister\Db\ExportRun
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest
- * @uses \OCA\OpenRegister\Service\Export\ExportRunContent
- * @uses \OCA\OpenRegister\Service\Export\ExportRunFile
- * @uses \OCA\OpenRegister\Service\Export\ExportRunOrigin
- * @uses \OCA\OpenRegister\Service\ScheduledReportDelivery
- * @uses \OCA\OpenRegister\Service\ScheduledReportExportQuery
- * @uses \OCA\OpenRegister\Service\ScheduledReportExporters
- * @uses \OCA\OpenRegister\Service\ScheduledReportNotice
- * @uses \OCA\OpenRegister\Service\ScheduledReportOwnerServices
- * @uses \OCA\OpenRegister\Service\ScheduledReportStores
- */
+#[CoversClass(\OCA\OpenRegister\Service\ScheduledReportService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ScheduledReportRun::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\ScheduledReport::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ExportRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportRunContent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportRunFile::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportRunOrigin::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ScheduledReportDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ScheduledReportExportQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ScheduledReportExporters::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ScheduledReportNotice::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ScheduledReportOwnerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ScheduledReportStores::class)]
 class ScheduledReportServiceRunGoldenTest extends TestCase {
 
 	/**
@@ -111,9 +112,7 @@ class ScheduledReportServiceRunGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider scenarios
-	 */
+	#[DataProvider('scenarios')]
 	public function testRunGolden(string $mode, array $opt): void {
 		$this->calls = [];
 		$owner = $this->createMock(IUser::class);

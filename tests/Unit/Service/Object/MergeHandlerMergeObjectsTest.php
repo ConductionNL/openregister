@@ -20,6 +20,7 @@ use Exception;
 use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\File\FileTarget;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -155,7 +156,7 @@ class MergeHandlerMergeObjectsTest extends TestCase {
 	 */
 	#[DataProvider('casesWithExpectations')]
 	public function testMergeMakesTheRecordedCalls(array $case, array $expected): void {
-		$this->assertSame(expected: $expected, actual: $this->runCase(case: $case));
+		$this->assertSame($expected, $this->runCase(case: $case));
 	}//end testMergeMakesTheRecordedCalls()
 
 	/**
@@ -165,7 +166,7 @@ class MergeHandlerMergeObjectsTest extends TestCase {
 	 */
 	public function testEveryCaseIsRecorded(): void {
 		$expected = require __DIR__.'/fixtures/merge-objects.php';
-		$this->assertSame(expected: array_keys(self::cases()), actual: array_keys($expected));
+		$this->assertSame(array_keys(self::cases()), array_keys($expected));
 	}//end testEveryCaseIsRecorded()
 
 	/**
@@ -243,9 +244,11 @@ class MergeHandlerMergeObjectsTest extends TestCase {
 		$missing = ($case['missing'] ?? []);
 		$fails   = ($case['updateFails'] ?? []);
 
-		$mapper = $this->createMock(originalClassName: MagicMapper::class);
-		$mapper->method('findAcrossAllSources')->willReturnCallback(
-			function (...$args) use ($objects, $referencing, $missing, $register, $schema): array {
+		$mapper = $this->createMock(MagicMapper::class);
+		$mapper->method('findAcross')->willReturnCallback(
+			function (MagicIdentifierFind $find, bool $rbac, bool $multitenancy) use ($objects, $referencing, $missing, $register, $schema): array {
+				// Recorded in the shape of the old five-argument call, so the fixture keeps its recording.
+				$args = [$find->identifier, $find->includeDeleted, $rbac, $multitenancy, $find->registerIdScope];
 				$this->calls[] = 'findAcrossAllSources '.json_encode($args);
 				$id = $args[0];
 				if (in_array($id, $missing, true) === true) {
@@ -323,9 +326,9 @@ class MergeHandlerMergeObjectsTest extends TestCase {
 		$nodes = [];
 		if (is_array($files) === true) {
 			foreach ($files as $name => $behaviour) {
-				$node = $this->createMock(originalClassName: Folder::class);
+				$node = $this->createMock(Folder::class);
 				if ($behaviour !== 'folder') {
-					$node = $this->createMock(originalClassName: File::class);
+					$node = $this->createMock(File::class);
 					$node->method('getContent')->willReturn('bytes of '.$name);
 				}
 
@@ -334,7 +337,7 @@ class MergeHandlerMergeObjectsTest extends TestCase {
 			}
 		}
 
-		$service = $this->createMock(originalClassName: FileService::class);
+		$service = $this->createMock(FileService::class);
 		$service->method('getFiles')->willReturnCallback(
 			function (ObjectEntity $object) use ($files, $nodes): array {
 				$this->calls[] = 'getFiles '.$object->getUuid();
@@ -353,7 +356,7 @@ class MergeHandlerMergeObjectsTest extends TestCase {
 					throw new Exception('copy failed');
 				}
 
-				$copy = $this->createMock(originalClassName: File::class);
+				$copy = $this->createMock(File::class);
 				$copy->method('getName')->willReturn('copy of '.$args[1]);
 				return $copy;
 			}
@@ -377,12 +380,12 @@ class MergeHandlerMergeObjectsTest extends TestCase {
 	 * @return IUserSession
 	 */
 	private function userSession(bool $loggedIn): IUserSession {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('merger');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		if ($loggedIn === false) {
-			$session = $this->createMock(originalClassName: IUserSession::class);
+			$session = $this->createMock(IUserSession::class);
 			$session->method('getUser')->willReturn(null);
 		}
 

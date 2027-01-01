@@ -1,4 +1,4 @@
-/**
+/*!
  * Publish a local configuration to GitLab: the request body the
  * `POST /api/configurations/{id}/publish/gitlab` endpoint takes.
  *
@@ -6,7 +6,7 @@
  * "group/project" value and this splits it at the last slash: everything
  * before it is the namespace, which may itself hold subgroups.
  *
- * @spec openspec/changes/capability-rows-verified-b/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-30-capability-rows-verified-b/tasks.md#task-2.1
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
@@ -18,7 +18,9 @@
  * @return {{namespace: string, project: string}|null} The parts, or null when the path names no project.
  */
 export function gitlabProject(path) {
-	const trimmed = String(path || '').trim().replace(/^\/+|\/+$/g, '')
+	const trimmed = String(path || '')
+		.trim()
+		.replace(/^\/+|\/+$/g, '')
 	const slash = trimmed.lastIndexOf('/')
 	if (slash <= 0 || slash === trimmed.length - 1) {
 		return null
@@ -38,12 +40,31 @@ export function gitlabPublishBody(form) {
 	if (project === null) {
 		throw new Error('Namespace and project parameters are required')
 	}
-	const body = { namespace: project.namespace, project: project.project }
-	for (const [key, value] of [['branch', form.branch], ['path', form.filePath], ['commitMessage', form.commitMessage]]) {
+	return {
+		namespace: project.namespace,
+		project: project.project,
+		...optionalFields(form),
+	}
+}
+
+/**
+ * The optional publish fields that hold a value, trimmed.
+ *
+ * @param {{branch: string, filePath: string, commitMessage: string}} form The form values.
+ * @return {object} The non-empty fields by request key.
+ * @spec exclude helper of gitlabPublishBody
+ */
+function optionalFields(form) {
+	const fields = {}
+	for (const [key, value] of [
+		['branch', form.branch],
+		['path', form.filePath],
+		['commitMessage', form.commitMessage],
+	]) {
 		const trimmed = String(value || '').trim()
 		if (trimmed !== '') {
-			body[key] = trimmed
+			fields[key] = trimmed
 		}
 	}
-	return body
+	return fields
 }

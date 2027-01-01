@@ -5,7 +5,7 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use Exception;
 use OCA\OpenRegister\Controller\RegistersController;
@@ -45,7 +45,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ImportRequest;
 /**
  * Unit tests for RegistersController
  *
- * @package Unit\Controller
+ * @package OCA\OpenRegister\Tests\Unit\Controller
  */
 
 class RegistersControllerTest extends TestCase {
@@ -87,6 +87,18 @@ class RegistersControllerTest extends TestCase {
 	 * Whether the signed-in user of the mocked session is an administrator.
 	 */
 	private bool $currentUserIsAdmin = true;
+
+	/**
+	 * The grant ceiling the container hands out, when a test sets one.
+	 */
+	private ?\OCA\OpenRegister\Service\Authorization\GrantCeiling $grantCeiling = null;
+
+	/**
+	 * The schemas the ceiling's permission check was asked about, by slug and action.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $askedAbout = [];
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -130,11 +142,13 @@ class RegistersControllerTest extends TestCase {
 			if ($id === \OCA\OpenRegister\Service\Schemas\RegisterModelService::class) {
 				return $this->modelService;
 			}
+			if ($id === \OCA\OpenRegister\Service\Authorization\GrantCeiling::class) {
+				return $this->grantCeiling;
+			}
 			return null;
 		});
 
 		$this->controller = RegistersControllerFactory::create(
-			'openregister',
 			$this->request,
 			$this->registerService,
 			$this->objectMapper,
@@ -159,8 +173,7 @@ class RegistersControllerTest extends TestCase {
 	}
 
 	public function testIndexReturnsRegisters(): void {
-		$register = $this->createMock(Register::class);
-		$register->method('jsonSerialize')->willReturn(['id' => 1, 'title' => 'Test']);
+		$register = new Register();
 
 		$this->request->method('getParams')->willReturn([]);
 		$this->registerService->method('findAll')->willReturn([$register]);
@@ -184,8 +197,7 @@ class RegistersControllerTest extends TestCase {
 	}
 
 	public function testShowReturnsRegister(): void {
-		$register = $this->createMock(Register::class);
-		$register->method('jsonSerialize')->willReturn(['id' => 1, 'title' => 'Test']);
+		$register = new Register();
 
 		// Authenticated caller (setUp default) — the read-visibility guard does not apply.
 		$this->request->method('getParam')->willReturn([]);
@@ -196,6 +208,11 @@ class RegistersControllerTest extends TestCase {
 		$this->assertSame(200, $result->getStatus());
 	}
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/deprecate-published-metadata/spec.md#scenario-anonymous-registerschema-visibility-uses-rbac-not-columns
+	 */
 	public function testShowAnonymousUnpublishedRegisterReturns401(): void {
 		// Anonymous (no user) + register without public read → 401 (RBAC visibility guard).
 		// Use a real Register entity so getAuthorization() (a __call magic) works without mocking.
@@ -211,6 +228,11 @@ class RegistersControllerTest extends TestCase {
 		$this->assertSame(401, $result->getStatus());
 	}
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/deprecate-published-metadata/spec.md#scenario-anonymous-registerschema-visibility-uses-rbac-not-columns
+	 */
 	public function testShowAnonymousPublishedRegisterReturns200(): void {
 		// Anonymous + register with public read authorization → 200.
 		// Use a real Register entity so getAuthorization() (a __call magic) works without mocking.
@@ -238,6 +260,11 @@ class RegistersControllerTest extends TestCase {
 		$this->assertSame(200, $this->controller->show(1)->getStatus());
 	}
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/deprecate-published-metadata/spec.md#scenario-anonymous-registerschema-visibility-uses-rbac-not-columns
+	 */
 	public function testIndexAnonymousFiltersUnpublishedRegisters(): void {
 		// Anonymous list returns only registers whose authorization grants public read.
 		// Use real Register entities so getAuthorization() (a __call magic) works without mocking.
@@ -315,6 +342,23 @@ class RegistersControllerTest extends TestCase {
 		$result = $this->controller->create();
 
 		$this->assertSame(201, $result->getStatus());
+		$this->assertSame('New Register', $this->dataOf($result)['title']);
+	}
+
+	/**
+	 * The answer's data as an array, whether it is the entity or its serialisation.
+	 *
+	 * @param \OCP\AppFramework\Http\JSONResponse $result The answer.
+	 *
+	 * @return array<string, mixed> The data.
+	 */
+	private function dataOf(\OCP\AppFramework\Http\JSONResponse $result): array {
+		$data = $result->getData();
+		if ($data instanceof \JsonSerializable) {
+			$data = $data->jsonSerialize();
+		}
+
+		return (array)$data;
 	}
 
 	public function testCreateRemovesInternalParamsAndId(): void {
@@ -333,6 +377,16 @@ class RegistersControllerTest extends TestCase {
 			->willReturn($register);
 
 		$this->controller->create();
+	}
+
+	public function testCreateRejectsInvalidLanguageCode(): void {
+		$this->request->method('getParams')->willReturn(['title' => 'Test', 'languages' => ['nl', 'invalid!!']]);
+		$this->registerService->expects($this->never())->method('createFromArray');
+
+		$result = $this->controller->create();
+
+		$this->assertSame(400, $result->getStatus());
+		$this->assertSame('Invalid language code: invalid!!', $result->getData()['error']);
 	}
 
 	public function testCreateReturns500OnGenericException(): void {
@@ -356,6 +410,24 @@ class RegistersControllerTest extends TestCase {
 		$result = $this->controller->update(1);
 
 		$this->assertSame(200, $result->getStatus());
+	}
+
+	/**
+	 * A register update whose languages hold an invalid code is refused with 400 and stores nothing.
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-validate-language-codes
+	 * @e2e register-i18n::validate-language-codes
+	 *
+	 * @return void
+	 */
+	public function testUpdateRejectsInvalidLanguageCode(): void {
+		$this->request->method('getParams')->willReturn(['languages' => ['nl', 'invalid!!']]);
+		$this->registerService->expects($this->never())->method('updateFromArray');
+
+		$result = $this->controller->update(1);
+
+		$this->assertSame(400, $result->getStatus());
+		$this->assertSame('Invalid language code: invalid!!', $result->getData()['error']);
 	}
 
 	public function testUpdateRemovesImmutableFields(): void {
@@ -444,8 +516,7 @@ class RegistersControllerTest extends TestCase {
 		$register = $this->createRealRegister(1, 'Test');
 		$this->registerService->method('find')->willReturn($register);
 
-		$schema = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
-		$schema->method('jsonSerialize')->willReturn(['id' => 1, 'title' => 'Schema']);
+		$schema = new \OCA\OpenRegister\Db\Schema();
 
 		$this->registerMapper->method('getSchemasByRegisterId')->willReturn([$schema]);
 
@@ -478,7 +549,7 @@ class RegistersControllerTest extends TestCase {
 	/**
 	 * The model of a readable register is the service's nodes and edges.
 	 *
-	 * @spec openspec/changes/modelling-schema-diagram/specs/schema-diagram/spec.md
+	 * @spec openspec/specs/schema-diagram/spec.md
 	 */
 	public function testModelReturnsTheRegistersNodesAndEdges(): void {
 		$register = $this->createRealRegister(1, 'Zaken');
@@ -496,7 +567,7 @@ class RegistersControllerTest extends TestCase {
 	/**
 	 * A register the caller cannot read is a 404, and no model is built.
 	 *
-	 * @spec openspec/changes/modelling-schema-diagram/specs/schema-diagram/spec.md
+	 * @spec openspec/specs/schema-diagram/spec.md
 	 */
 	public function testModelReturns404WhenRegisterNotFound(): void {
 		$this->registerService->method('find')->willThrowException(new DoesNotExistException('Not found'));
@@ -512,7 +583,7 @@ class RegistersControllerTest extends TestCase {
 	/**
 	 * A failure is a 500 that does not repeat the cause.
 	 *
-	 * @spec openspec/changes/modelling-schema-diagram/specs/schema-diagram/spec.md
+	 * @spec openspec/specs/schema-diagram/spec.md
 	 */
 	public function testModelReturns500WithoutTheCause(): void {
 		$this->registerService->method('find')->willReturn($this->createRealRegister(1, 'Zaken'));
@@ -787,7 +858,52 @@ class RegistersControllerTest extends TestCase {
 		$this->assertSame(200, $result->getStatus());
 		$data = $result->getData();
 		$this->assertArrayHasKey('register', $data);
-		$this->assertArrayHasKey('message', $data);
+		$this->assertArrayNotHasKey('message', $data);
+		$this->assertSame(['register', 'objectCount', 'objects_count', 'objects', 'logs', 'files', 'schemas'], array_keys($data));
+	}
+
+	public function testStatsCountsTheRegistersObjectsAndAuditLogScopedToIt(): void {
+		$register = $this->createRealRegister(7, 'Test');
+		$this->setRegisterSchemas($register, [10, 11]);
+		$this->registerService->method('find')->willReturn($register);
+		$this->objectMapper->expects($this->once())->method('getStatistics')
+			->with($this->callback(static fn ($scope): bool => $scope->registerId === 7 && $scope->schemaId === null))
+			->willReturn(['total' => 12, 'invalid' => 1, 'deleted' => 2, 'locked' => 3, 'size' => 4096]);
+		$this->auditTrailMapper->expects($this->once())->method('statisticsTotals')
+			->with($this->callback(static fn ($scope): bool => $scope->registerId === 7))
+			->willReturn(['total' => 5, 'size' => 900]);
+
+		$data = $this->controller->stats(7)->getData();
+
+		$this->assertSame(12, $data['objectCount']);
+		$this->assertSame(12, $data['objects_count']);
+		$this->assertSame(['total' => 12, 'invalid' => 1, 'deleted' => 2, 'locked' => 3, 'size' => 4096], $data['objects']);
+		$this->assertSame(['total' => 5, 'size' => 900], $data['logs']);
+		$this->assertSame(['total' => 0, 'size' => 0], $data['files']);
+		$this->assertSame(2, $data['schemas']);
+	}
+
+	public function testStatsDefaultsMissingCountsAndHidesTheAuditLogFromANonAdmin(): void {
+		$this->registerService->method('find')->willReturn($this->createRealRegister(3, 'Test'));
+		$this->objectMapper->method('getStatistics')->willReturn(['total' => 2]);
+		$this->currentUserIsAdmin = false;
+		$this->auditTrailMapper->expects($this->never())->method('statisticsTotals');
+
+		$data = $this->controller->stats(3)->getData();
+
+		$this->assertSame(['total' => 2, 'invalid' => 0, 'deleted' => 0, 'locked' => 0, 'size' => 0], $data['objects']);
+		$this->assertSame(['total' => 0, 'size' => 0], $data['logs']);
+		$this->assertSame(0, $data['schemas']);
+	}
+
+	public function testStatsDoesNotLeakAnUnexpectedFailure(): void {
+		$this->registerService->method('find')->willReturn($this->createRealRegister(3, 'Test'));
+		$this->objectMapper->method('getStatistics')->willThrowException(new Exception('table oc_secret gone'));
+
+		$result = $this->controller->stats(3);
+
+		$this->assertSame(500, $result->getStatus());
+		$this->assertStringNotContainsString('oc_secret', (string)json_encode($result->getData()));
 	}
 
 	// ── Create with all fields ────────────────────────────────────────
@@ -813,7 +929,7 @@ class RegistersControllerTest extends TestCase {
 	 * A constraint failure on delete is a conflict, answered through the
 	 * exception-translation trait (apphost-settings-plane, task 3.2).
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
+	 * @spec openspec/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
 	 */
 	public function testDestroyReturns409OnDatabaseConstraintException(): void {
 		$register = $this->createRealRegister(1, 'Test');
@@ -832,7 +948,7 @@ class RegistersControllerTest extends TestCase {
 	/**
 	 * An untyped failure on delete answers a generic 500 and leaks no detail.
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
+	 * @spec openspec/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
 	 */
 	public function testDestroyHidesAnUntypedFailure(): void {
 		$register = $this->createRealRegister(1, 'Test');
@@ -926,10 +1042,12 @@ class RegistersControllerTest extends TestCase {
 		]);
 		$this->registerService->method('findAll')->willReturn([$register]);
 
-		$schema1 = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
-		$schema1->method('jsonSerialize')->willReturn(['id' => 10, 'title' => 'Schema A']);
-		$schema2 = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
-		$schema2->method('jsonSerialize')->willReturn(['id' => 20, 'title' => 'Schema B']);
+		$schema1 = new \OCA\OpenRegister\Db\Schema();
+		$schema1->setId(10);
+		$schema1->setTitle('Schema A');
+		$schema2 = new \OCA\OpenRegister\Db\Schema();
+		$schema2->setId(20);
+		$schema2->setTitle('Schema B');
 
 		$this->schemaMapper->method('find')
 			->willReturnCallback(function ($id) use ($schema1, $schema2) {
@@ -956,8 +1074,9 @@ class RegistersControllerTest extends TestCase {
 		]);
 		$this->registerService->method('findAll')->willReturn([$register]);
 
-		$schema1 = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
-		$schema1->method('jsonSerialize')->willReturn(['id' => 10, 'title' => 'Schema A']);
+		$schema1 = new \OCA\OpenRegister\Db\Schema();
+		$schema1->setId(10);
+		$schema1->setTitle('Schema A');
 
 		$this->schemaMapper->method('find')
 			->willReturnCallback(function ($id) use ($schema1) {
@@ -976,7 +1095,8 @@ class RegistersControllerTest extends TestCase {
 		// than dropping it), so typed JSON clients still see the reference.
 		// Expect both entries: the expanded object (10) and the orphan ID (999).
 		$this->assertCount(2, $data['results'][0]['schemas']);
-		$this->assertSame(['id' => 10, 'title' => 'Schema A'], $data['results'][0]['schemas'][0]);
+		$this->assertSame(10, $data['results'][0]['schemas'][0]['id']);
+		$this->assertSame('Schema A', $data['results'][0]['schemas'][0]['title']);
 		$this->assertSame(999, $data['results'][0]['schemas'][1]);
 	}
 
@@ -1009,8 +1129,9 @@ class RegistersControllerTest extends TestCase {
 		]);
 		$this->registerService->method('findAll')->willReturn([$register]);
 
-		$schema = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
-		$schema->method('jsonSerialize')->willReturn(['id' => 10, 'title' => 'Schema A']);
+		$schema = new \OCA\OpenRegister\Db\Schema();
+		$schema->setId(10);
+		$schema->setTitle('Schema A');
 
 		$this->schemaMapper->method('find')->willReturn($schema);
 		$this->registerService->method('getSchemaObjectCounts')->willReturn([
@@ -1037,8 +1158,7 @@ class RegistersControllerTest extends TestCase {
 		]);
 		$this->registerService->method('findAll')->willReturn([$register]);
 
-		$schema = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
-		$schema->method('jsonSerialize')->willReturn(['id' => 10, 'title' => 'Schema A']);
+		$schema = new \OCA\OpenRegister\Db\Schema();
 
 		$this->schemaMapper->method('find')->willReturn($schema);
 		// Return empty counts — schema 10 is not in the map
@@ -1355,7 +1475,7 @@ class RegistersControllerTest extends TestCase {
 
 	public function testImportCsvWithSchemaSuccess(): void {
 		$register = $this->createRealRegister(1, 'Test');
-		$schema = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
+		$schema = new \OCA\OpenRegister\Db\Schema();
 
 		$this->request->method('getUploadedFile')->willReturn([
 			'name' => 'data.csv',
@@ -1672,6 +1792,87 @@ class RegistersControllerTest extends TestCase {
 		$this->assertSame(404, $result->getStatus());
 		unlink($bundlePath);
 	}
+
+	/**
+	 * REQ-IMP-AC-02: an admin's plain object list for a register that does not
+	 * exist cannot create it, so the import answers 404 naming the register and
+	 * both remedies, before any schema lookup or import runs.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-clear-failure-when-auto-create-is-impossible-req-imp-ac-02
+	 */
+	public function testImportMissingRegisterPlainJsonListAdminAnswers404NamingTheRegister(): void {
+		$listPath = tempnam(sys_get_temp_dir(), 'list_test_') . '.json';
+		file_put_contents($listPath, json_encode([['name' => 'Order 1'], ['name' => 'Order 2']]));
+
+		$this->request->method('getUploadedFile')->willReturn([
+			'name' => 'orders.json',
+			'tmp_name' => $listPath,
+			'size' => 64,
+		]);
+		$this->request->method('getParam')->willReturnMap([
+			['type', null, null],
+			['includeObjects', false, false],
+			['validation', false, false],
+			['events', false, false],
+			['publish', false, false],
+			['enrich', true, true],
+			['rbac', true, true],
+			['multi', true, true],
+			['schema', null, '7'],
+		]);
+
+		$this->registerMapper->method('find')
+			->willThrowException(new DoesNotExistException('Not found'));
+		$this->schemaMapper->expects($this->never())->method('find');
+		$this->importService->expects($this->never())->method('importFromJson');
+
+		$result = $this->controller->import('orders');
+		unlink($listPath);
+
+		$this->assertSame(404, $result->getStatus());
+		$error = $result->getData()['error'];
+		$this->assertStringContainsString("'orders'", $error);
+		$this->assertStringContainsString('Create the register first', $error);
+		$this->assertStringContainsString('full register bundle', $error);
+	}//end testImportMissingRegisterPlainJsonListAdminAnswers404NamingTheRegister()
+
+	/**
+	 * REQ-IMP-AC-02: the same plain list without a schema parameter is refused
+	 * for its missing register, not with the less helpful missing-schema 400.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-clear-failure-when-auto-create-is-impossible-req-imp-ac-02
+	 */
+	public function testImportMissingRegisterPlainJsonListWithoutSchemaNamesTheRegister(): void {
+		$listPath = tempnam(sys_get_temp_dir(), 'list_test_') . '.json';
+		file_put_contents($listPath, json_encode(['results' => [['name' => 'Order 1']]]));
+
+		$this->request->method('getUploadedFile')->willReturn([
+			'name' => 'orders.json',
+			'tmp_name' => $listPath,
+			'size' => 64,
+		]);
+		$this->request->method('getParam')->willReturnMap([
+			['type', null, null],
+			['includeObjects', false, false],
+			['validation', false, false],
+			['events', false, false],
+			['publish', false, false],
+			['enrich', true, true],
+			['rbac', true, true],
+			['multi', true, true],
+			['schema', null, null],
+		]);
+
+		$this->registerMapper->method('find')
+			->willThrowException(new DoesNotExistException('Not found'));
+		$this->importService->expects($this->never())->method('importFromJson');
+
+		$result = $this->controller->import('orders');
+		unlink($listPath);
+
+		$this->assertSame(404, $result->getStatus());
+		$this->assertStringContainsString("Register not found: 'orders'", $result->getData()['error']);
+	}//end testImportMissingRegisterPlainJsonListWithoutSchemaNamesTheRegister()
 
 	/**
 	 * A missing register with a non-JSON upload (e.g. Excel) still 404s
@@ -2222,7 +2423,7 @@ class RegistersControllerTest extends TestCase {
 		$schema = new \OCA\OpenRegister\Db\Schema();
 		$schema->setSlug('zaak');
 
-		$this->registerMapper->method('find')->willReturn($this->createMock(Register::class));
+		$this->registerMapper->method('find')->willReturn(new Register());
 		$this->schemaMapper->method('find')->willReturn($schema);
 
 		$this->exportService->expects($this->once())
@@ -2269,7 +2470,7 @@ class RegistersControllerTest extends TestCase {
 	public function testRollbackImportSoftDeletesTheJobsObjectsForAnAdmin(): void {
 		$this->stubParams(['importJobId' => 'job-1']);
 
-		$auditRow = $this->createMock(\OCA\OpenRegister\Db\AuditTrail::class);
+		$auditRow = new \OCA\OpenRegister\Db\AuditTrail();
 		$this->auditTrailMapper->method('findByImportJobId')->willReturn([$auditRow]);
 
 		$this->importService->expects($this->once())
@@ -2328,7 +2529,33 @@ class RegistersControllerTest extends TestCase {
 		$this->assertSame(['total' => 5], $data['results'][0]['stats']['objects']);
 	}
 
-	public function testAnAdminListingRegistersIsGivenTheTrailCount(): void {
+	/**
+	 * @spec openspec/specs/register-service-extensions/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAnAdminListingRegistersIsGivenTheTrailCountFromOneGroupedRead(): void {
+		$this->auditTrailMapper->expects($this->once())->method('statisticsTotalsPerPair')->with([1, 2])->willReturn([
+			'1' => ['9' => ['total' => 2, 'size' => 20], '' => ['total' => 1, 'size' => 10]],
+		]);
+		$this->auditTrailMapper->expects($this->never())->method('statisticsTotals');
+		$this->request->method('getParams')->willReturn(['_extend' => ['@self.stats']]);
+		$this->registerService->method('findAll')->willReturn([$this->createRealRegister(1, 'Test'), $this->createRealRegister(2, 'Other')]);
+		$this->objectMapper->method('getStatistics')->willReturn(['total' => 5]);
+
+		$data = $this->controller->index()->getData();
+
+		$this->assertSame(['total' => 3, 'size' => 30], $data['results'][0]['stats']['logs'], 'the sum over the stored schema values');
+		$this->assertSame(['total' => 0, 'size' => 0], $data['results'][1]['stats']['logs'], 'a register without rows');
+	}
+
+	/**
+	 * @spec openspec/specs/register-service-extensions/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAFailedGroupedTrailReadCountsEachRegisterOnItsOwn(): void {
+		$this->auditTrailMapper->method('statisticsTotalsPerPair')->willThrowException(new \RuntimeException('no grouped read'));
 		$this->auditTrailMapper->expects($this->once())->method('statisticsTotals')
 			->with(AuditStatisticsCalls::scope(1, null))->willReturn(['total' => 3, 'size' => 30]);
 		$this->request->method('getParams')->willReturn(['_extend' => ['@self.stats']]);
@@ -2338,6 +2565,24 @@ class RegistersControllerTest extends TestCase {
 		$data = $this->controller->index()->getData();
 
 		$this->assertSame(['total' => 3, 'size' => 30], $data['results'][0]['stats']['logs']);
+	}
+
+	/**
+	 * @spec openspec/specs/register-service-extensions/spec.md
+	 *
+	 * @return void
+	 */
+	public function testANonAdminListingRegistersMakesNoTrailRead(): void {
+		$this->currentUserIsAdmin = false;
+		$this->auditTrailMapper->expects($this->never())->method('statisticsTotalsPerPair');
+		$this->auditTrailMapper->expects($this->never())->method('statisticsTotals');
+		$this->request->method('getParams')->willReturn(['_extend' => ['@self.stats']]);
+		$this->registerService->method('findAll')->willReturn([$this->createRealRegister(1, 'Test')]);
+		$this->objectMapper->method('getStatistics')->willReturn(['total' => 5]);
+
+		$data = $this->controller->index()->getData();
+
+		$this->assertSame(['total' => 0, 'size' => 0], $data['results'][0]['stats']['logs']);
 	}
 
 	public function testANonAdminReadingARegisterIsNotGivenTheTrailCount(): void {
@@ -2364,5 +2609,301 @@ class RegistersControllerTest extends TestCase {
 
 		$this->assertSame(['total' => 5, 'size' => 50], $data['stats']['logs']);
 	}
+
+	/**
+	 * A register edit that gives an action the editor does not hold, on a schema
+	 * the register's block decides, is refused naming it; a schema with its own
+	 * block is not judged, because the register's block does not reach it.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 */
+	public function testARegisterBlockBeyondTheEditorsRightsIsRefused(): void {
+		$this->editorHolds(actions: ['read', 'update']);
+		$this->managedRegister(schemas: [$this->schemaFor(id: 5, slug: 'publicatie'), $this->schemaFor(id: 6, slug: 'eigen', authorization: ['read' => ['eigen']])]);
+		$this->request->method('getParams')->willReturn(['authorization' => ['manage' => ['admin'], 'read' => ['redactie'], 'delete' => ['redactie']]]);
+		$this->registerService->expects($this->never())->method('updateFromArray');
+
+		$result = $this->controller->update(1);
+
+		$this->assertSame(403, $result->getStatus());
+		$this->assertSame(
+			['error' => 'grant-exceeds-granter', 'excess' => [['register' => null, 'schema' => 'publicatie', 'action' => 'delete']]],
+			$result->getData()
+		);
+		$this->assertSame(['publicatie:delete'], $this->askedAbout);
+	}//end testARegisterBlockBeyondTheEditorsRightsIsRefused()
+
+	/**
+	 * A register edit within the editor's rights is stored as before.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 */
+	public function testARegisterGrantWithinTheEditorsRightsIsStored(): void {
+		$this->editorHolds(actions: ['read', 'update']);
+		$this->managedRegister(schemas: [$this->schemaFor(id: 5, slug: 'publicatie')]);
+		$this->request->method('getParams')->willReturn(['authorization' => ['manage' => ['admin'], 'read' => ['redactie'], 'update' => ['redactie']]]);
+		$this->registerService->expects($this->once())->method('updateFromArray')->willReturn($this->createRealRegister(1, 'Woo'));
+
+		$result = $this->controller->update(1);
+
+		$this->assertSame(200, $result->getStatus());
+	}//end testARegisterGrantWithinTheEditorsRightsIsStored()
+
+	/**
+	 * A manager cannot hand on manage through the register block either.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 */
+	public function testARegisterManagerCannotGrantManage(): void {
+		$this->editorHolds(actions: ['read', 'update', 'manage']);
+		$this->managedRegister(schemas: [$this->schemaFor(id: 5, slug: 'publicatie')]);
+		$this->request->method('getParams')->willReturn(['authorization' => ['manage' => ['admin', 'redactie'], 'read' => ['redactie']]]);
+		$this->registerService->expects($this->never())->method('updateFromArray');
+
+		$result = $this->controller->update(1);
+
+		$this->assertSame(403, $result->getStatus());
+		$this->assertSame('manage', $result->getData()['excess'][0]['action']);
+	}//end testARegisterManagerCannotGrantManage()
+
+	/**
+	 * With no schema the register decides, a new grant cannot be shown to be
+	 * within the editor's rights and is refused, naming the register.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 */
+	public function testARegisterGrantWithNoSchemaToJudgeIsRefused(): void {
+		$this->editorHolds(actions: ['read', 'update', 'delete']);
+		$this->managedRegister(schemas: []);
+		$this->request->method('getParams')->willReturn(['authorization' => ['manage' => ['admin'], 'read' => ['redactie'], 'delete' => ['redactie']]]);
+		$this->registerService->expects($this->never())->method('updateFromArray');
+
+		$result = $this->controller->update(1);
+
+		$this->assertSame(403, $result->getStatus());
+		$this->assertSame([['register' => 'woo', 'schema' => null, 'action' => 'delete']], $result->getData()['excess']);
+	}//end testARegisterGrantWithNoSchemaToJudgeIsRefused()
+
+	/**
+	 * An unchanged block, and an administrator's edit, are not judged.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 */
+	public function testAnUnchangedBlockAndAnAdministratorsEditAreNotJudged(): void {
+		$this->editorHolds(actions: []);
+		$this->managedRegister(schemas: [$this->schemaFor(id: 5, slug: 'publicatie')]);
+		$this->request->method('getParams')->willReturn(['title' => 'Woo', 'authorization' => ['manage' => ['admin'], 'read' => ['redactie']]]);
+		$this->registerService->method('updateFromArray')->willReturn($this->createRealRegister(1, 'Woo'));
+
+		$this->assertSame(200, $this->controller->update(1)->getStatus());
+		$this->assertSame([], $this->askedAbout);
+	}//end testAnUnchangedBlockAndAnAdministratorsEditAreNotJudged()
+
+	/**
+	 * An editor outside the register's manage rule is refused before anything is judged or stored.
+	 *
+	 * @return void
+	 */
+	public function testAnUpdateByANonManagerIsRefused(): void {
+		$this->editorHolds(actions: ['read', 'update', 'delete']);
+		$this->managedRegister(schemas: [$this->schemaFor(id: 5, slug: 'publicatie')], authorization: ['manage' => ['beheer']]);
+		$this->request->method('getParams')->willReturn(['title' => 'Woo']);
+		$this->registerService->expects($this->never())->method('updateFromArray');
+
+		$result = $this->controller->update(1);
+
+		$this->assertSame(403, $result->getStatus());
+		$this->assertSame(['error' => 'User does not have permission to manage this register'], $result->getData());
+		$this->assertSame([], $this->askedAbout);
+	}//end testAnUpdateByANonManagerIsRefused()
+
+	/**
+	 * Removing the last administrator of a register is refused with a 409 naming the register,
+	 * by its title, else its slug, else its id.
+	 *
+	 * @return void
+	 */
+	public function testRemovingTheLastAdministratorIsRefused(): void {
+		$this->managedRegister(schemas: [$this->schemaFor(id: 5, slug: 'publicatie')]);
+		$this->request->method('getParams')->willReturn(['authorization' => ['read' => ['redactie']]]);
+		$this->registerService->expects($this->never())->method('updateFromArray');
+
+		$result = $this->controller->update(1);
+
+		$this->assertSame(409, $result->getStatus());
+		$this->assertSame('last_administrator', $result->getData()['reason']);
+		$this->assertSame('Woo', $result->getData()['name']);
+
+		$register = $this->registerMapper->find(1);
+		$register->setTitle(null);
+		$register->setSlug(null);
+		$this->assertSame('1', $this->controller->update(1)->getData()['name']);
+	}//end testRemovingTheLastAdministratorIsRefused()
+
+	/**
+	 * An administrator may add any right through the register block.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 */
+	public function testAnAdministratorMayGrantBeyondTheRulesOnARegister(): void {
+		$this->editorHolds(actions: []);
+		$this->currentUserIsAdmin = true;
+		$this->managedRegister(schemas: [$this->schemaFor(id: 5, slug: 'publicatie')]);
+		$this->request->method('getParams')->willReturn(['authorization' => ['manage' => ['admin', 'redactie'], 'read' => ['redactie'], 'delete' => ['redactie']]]);
+		$this->registerService->method('updateFromArray')->willReturn($this->createRealRegister(1, 'Woo'));
+
+		$this->assertSame(200, $this->controller->update(1)->getStatus());
+		$this->assertSame([], $this->askedAbout);
+	}//end testAnAdministratorMayGrantBeyondTheRulesOnARegister()
+
+	/**
+	 * Adding a group to a role in the register's role matrix grants the role's actions, judged like a plain rule.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 */
+	public function testARegisterRoleAssignmentBeyondTheEditorsRightsIsRefused(): void {
+		$this->editorHolds(actions: ['read', 'update']);
+		$this->managedRegister(schemas: [$this->schemaFor(id: 5, slug: 'publicatie')]);
+		$this->request->method('getParams')->willReturn(
+			[
+				'authorization' => ['manage' => ['admin'], 'read' => ['redactie'], 'roles' => ['editor' => ['stagiairs']]],
+				'configuration' => ['roles' => [['name' => 'editor', 'actions' => ['read', 'delete']]]],
+			]
+		);
+		$this->registerService->expects($this->never())->method('updateFromArray');
+
+		$result = $this->controller->update(1);
+
+		$this->assertSame(403, $result->getStatus());
+		$this->assertSame([['register' => null, 'schema' => 'publicatie', 'action' => 'delete']], $result->getData()['excess']);
+	}//end testARegisterRoleAssignmentBeyondTheEditorsRightsIsRefused()
+
+	/**
+	 * An action added to a role definition reaches every group the role is assigned to, here through a schema's own block.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 */
+	public function testARoleDefinitionThatGainsAnActionBeyondTheEditorsRightsIsRefused(): void {
+		$this->editorHolds(actions: ['read', 'update']);
+		$this->managedRegister(schemas: [$this->schemaFor(id: 6, slug: 'eigen', authorization: ['roles' => ['editor' => ['redactie']]])]);
+		$this->request->method('getParams')->willReturn(['configuration' => ['roles' => [['name' => 'editor', 'actions' => ['read', 'delete']]]]]);
+		$this->registerService->expects($this->never())->method('updateFromArray');
+
+		$result = $this->controller->update(1);
+
+		$this->assertSame(403, $result->getStatus());
+		$this->assertSame([['register' => null, 'schema' => 'eigen', 'action' => 'delete']], $result->getData()['excess']);
+	}//end testARoleDefinitionThatGainsAnActionBeyondTheEditorsRightsIsRefused()
+
+	/**
+	 * A role definition that gains an action within the editor's rights, or a role assigned nowhere, is stored.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 */
+	public function testARoleDefinitionWithinTheEditorsRightsOrAssignedNowhereIsStored(): void {
+		$this->editorHolds(actions: ['read', 'update']);
+		$this->managedRegister(schemas: [$this->schemaFor(id: 6, slug: 'eigen', authorization: ['roles' => ['editor' => ['redactie']]])]);
+		$this->request->method('getParams')->willReturn(
+			['configuration' => ['roles' => [['name' => 'editor', 'actions' => ['read', 'update']], ['name' => 'nobody', 'actions' => ['delete']]]]]
+		);
+		$this->registerService->expects($this->once())->method('updateFromArray')->willReturn($this->createRealRegister(1, 'Woo'));
+
+		$result = $this->controller->update(1);
+
+		$this->assertSame(200, $result->getStatus());
+		$this->assertSame(['eigen:read', 'eigen:update'], $this->askedAbout);
+	}//end testARoleDefinitionWithinTheEditorsRightsOrAssignedNowhereIsStored()
+
+	/**
+	 * A role the register's stored block already assigns reaches every schema the register decides,
+	 * so an action its definition gains is judged there even when the request sends no block.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 */
+	public function testARoleTheStoredRegisterBlockAssignsIsJudgedOnTheSchemasItDecides(): void {
+		$this->editorHolds(actions: ['read', 'update']);
+		$this->managedRegister(
+			schemas: [$this->schemaFor(id: 5, slug: 'publicatie')],
+			authorization: ['manage' => ['admin'], 'read' => ['redactie'], 'roles' => ['editor' => ['stagiairs']]]
+		);
+		$this->request->method('getParams')->willReturn(['configuration' => ['roles' => [['name' => 'editor', 'actions' => ['read', 'delete']]]]]);
+		$this->registerService->expects($this->never())->method('updateFromArray');
+
+		$result = $this->controller->update(1);
+
+		$this->assertSame(403, $result->getStatus());
+		$this->assertSame([['register' => null, 'schema' => 'publicatie', 'action' => 'delete']], $result->getData()['excess']);
+	}//end testARoleTheStoredRegisterBlockAssignsIsJudgedOnTheSchemasItDecides()
+
+	/**
+	 * A configuration whose role definitions gain nothing is not judged.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 */
+	public function testRoleDefinitionsThatGainNothingAreNotJudged(): void {
+		$this->editorHolds(actions: []);
+		$this->managedRegister(
+			schemas: [$this->schemaFor(id: 5, slug: 'publicatie')],
+			authorization: ['manage' => ['admin'], 'roles' => ['editor' => ['stagiairs']]]
+		);
+		$this->request->method('getParams')->willReturn(['configuration' => ['roles' => []]]);
+		$this->registerService->method('updateFromArray')->willReturn($this->createRealRegister(1, 'Woo'));
+
+		$this->assertSame(200, $this->controller->update(1)->getStatus());
+		$this->assertSame([], $this->askedAbout);
+	}//end testRoleDefinitionsThatGainNothingAreNotJudged()
+
+	/**
+	 * A signed-in non-administrator who holds these actions, through a real GrantCeiling.
+	 *
+	 * @param array<int, string> $actions The actions the editor holds on every schema.
+	 *
+	 * @return void
+	 */
+	private function editorHolds(array $actions): void {
+		$this->currentUserIsAdmin = false;
+		$permissions = $this->createMock(\OCA\OpenRegister\Service\Object\PermissionHandlerInterface::class);
+		$permissions->method('hasPermission')->willReturnCallback(function (\OCA\OpenRegister\Service\Object\PermissionAsk $ask) use ($actions): bool {
+			$this->askedAbout[] = $ask->schema->getSlug().':'.$ask->action;
+
+			return in_array($ask->action, $actions, true);
+		});
+		$this->grantCeiling = new \OCA\OpenRegister\Service\Authorization\GrantCeiling(groups: $this->groupManager, permissions: $permissions);
+	}//end editorHolds()
+
+	/**
+	 * The stored register `woo`, which the editor manages through group `admin`, holding these schemas.
+	 *
+	 * @param array<int, Schema>   $schemas       The schemas.
+	 * @param array<string, mixed> $authorization The register's stored block.
+	 *
+	 * @return void
+	 */
+	private function managedRegister(array $schemas, array $authorization = ['manage' => ['admin'], 'read' => ['redactie']]): void {
+		$register = $this->createRealRegister(1, 'Woo');
+		$register->setSlug('woo');
+		$register->setAuthorization($authorization);
+		$this->setRegisterSchemas($register, array_map(static fn (Schema $schema): int => $schema->getId(), $schemas));
+		$this->registerMapper->method('find')->willReturn($register);
+		$this->schemaMapper->method('findMultiple')->willReturn($schemas);
+	}//end managedRegister()
+
+	/**
+	 * A schema.
+	 *
+	 * @param int        $id            The id.
+	 * @param string     $slug          The slug.
+	 * @param array|null $authorization Its own block, or null.
+	 *
+	 * @return Schema The schema.
+	 */
+	private function schemaFor(int $id, string $slug, ?array $authorization = null): Schema {
+		$schema = new Schema();
+		$schema->setId($id);
+		$schema->setSlug($slug);
+		$schema->setAuthorization($authorization);
+
+		return $schema;
+	}//end schemaFor()
 
 }

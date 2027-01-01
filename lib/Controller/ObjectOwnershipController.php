@@ -45,6 +45,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Rbac\ObjectScopeResolverInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
+use OCA\OpenRegister\Service\Rbac\ClaimReach;
 use OCA\OpenRegister\Service\Rbac\OwnedRecord;
 use OCA\OpenRegister\Service\Rbac\OwnershipHandover;
 use OCA\OpenRegister\Service\Rbac\OwnershipReassignment;
@@ -108,6 +109,9 @@ class ObjectOwnershipController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/object-ownership/spec.md
+	 *
+	 * @no-admin-idor-exempt ObjectSharingEndpoint::resolve answers 404 for a record the caller cannot read (RBAC + multitenancy on the
+	 *   lookup); show returns only that readable record's owner and owner group.
 	 */
 	#[NoAdminRequired]
 	public function show(string $register, string $schema, string $id): JSONResponse {
@@ -165,6 +169,9 @@ class ObjectOwnershipController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/object-ownership/spec.md
+	 *
+	 * @no-admin-idor-exempt ObjectSharingEndpoint::resolve answers 404 for an unreadable record; ObjectOwnershipService::setOwnerGroupFor
+	 *   then refuses unless requireMayNameOwnerGroup admits the caller (NotAuthorizedException, 403).
 	 */
 	#[NoAdminRequired]
 	public function setOwnerGroup(string $register, string $schema, string $id): JSONResponse {
@@ -239,7 +246,12 @@ class ObjectOwnershipController extends Controller {
 			return $object;
 		}
 
-		$claim = fn (): array => $this->services->ownership->claim(record: $this->record(object: $object), cascade: $this->cascadeRequested());
+		$reach = ClaimReach::Record;
+		if ($this->cascadeRequested() === true) {
+			$reach = ClaimReach::Family;
+		}
+
+		$claim = fn (): array => $this->services->ownership->claim(record: $this->record(object: $object), reach: $reach);
 		return $this->endpoint->answer(operation: $claim, context: 'claim');
 	}//end claimOn()
 

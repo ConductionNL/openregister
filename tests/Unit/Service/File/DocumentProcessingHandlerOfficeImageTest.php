@@ -32,6 +32,8 @@ use OCA\OpenRegister\Files\Db\AnonymisationLogMapper;
 use OCA\OpenRegister\Files\Db\ChunkSourceReaderInterface;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform;
+use OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats;
+use OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords;
 use OCA\OpenRegister\Files\Service\File\DocumentRedactionServices;
 use OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer;
 use OCA\OpenRegister\Files\Service\File\SanitizationReport;
@@ -39,49 +41,74 @@ use OCA\OpenRegister\Files\Service\File\SanitizationResult;
 use OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest;
 use OCA\OpenRegister\Service\File\AnonymiqRegionDetector;
 use OCA\OpenRegister\Service\File\ImageBurner;
+use OCA\OpenRegister\Service\File\ImageRedactionRecords;
 use OCA\OpenRegister\Service\File\ImageRedactionService;
+use OCA\OpenRegister\Service\File\ImageRedactionTools;
 use OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
-use OCA\OpenRegister\Service\File\OcrWordLocator;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ZipArchive;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler
- * @covers \OCA\OpenRegister\Service\File\ImageRedactionService
- * @covers \OCA\OpenRegister\Service\File\OfficeMediaBurner
- * @uses   \OCA\OpenRegister\Db\EntityRelation
- * @uses   \OCA\OpenRegister\Db\GdprEntity
- * @uses   \OCA\OpenRegister\Files\Db\AnonymisationLog
- * @uses   \OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform
- * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionServices
- * @uses   \OCA\OpenRegister\Files\Service\File\DocumentReplacement
- * @uses   \OCA\OpenRegister\Files\Service\File\DocxTextMatch
- * @uses   \OCA\OpenRegister\Files\Service\File\DocxTextReplacer
- * @uses   \OCA\OpenRegister\Files\Service\File\MaskForm
- * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator
- * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderLookup
- * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderText
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationReport
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationResult
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationRevisionCounts
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest
- * @uses   \OCA\OpenRegister\Service\Anonymisation\PipelineSteps
- * @uses   \OCA\OpenRegister\Service\File\ImageBurner
- * @uses   \OCA\OpenRegister\Service\File\ImageRegion
- * @uses   \OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry
- * @uses   \OCA\OpenRegister\Service\File\ImageRegionNotBurnableException
- * @uses   \OCA\OpenRegister\Service\File\OcrWords
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\ImageRedactionService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\OfficeMediaBurner::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\GdprEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\AnonymisationLog::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionServices::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentReplacement::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocxTextMatch::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocxTextReplacer::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\MaskForm::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderText::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationReport::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationResult::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationRevisionCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\PipelineSteps::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ImageBurner::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ImageRegion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ImageRegionNotBurnableException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\OcrWords::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionPackageRouteReader::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Anonymisation\RedactionRegionCutter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ImageRedactionRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ImageRedactionTools::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\OcrWordLocator::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\AnonymisationLogWriter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\AnonymisationRunRecord::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\DossierFiles::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderRun::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderStoredRows::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\WordDocumentReplacement::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\DetectionRunLog::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\DetectorPass::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\DetectorRegionStore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\ImageBurns::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\PdfTextLayerWords::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\StoredRegionReader::class)]
 final class DocumentProcessingHandlerOfficeImageTest extends TestCase {
 
 	private const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
@@ -198,12 +225,15 @@ final class DocumentProcessingHandlerOfficeImageTest extends TestCase {
 		$anonymiq = $this->createMock(AnonymiqRegionDetector::class);
 		$anonymiq->method('name')->willReturn('anonymiq');
 		$images = new ImageRedactionService(
-			$this->createMock(ChunkSourceReaderInterface::class),
-			$this->relations,
-			$entities,
-			new ImageRegionDetectorRegistry($anonymiq),
-			new OcrWordLocator(),
-			new ImageBurner()
+			records: new ImageRedactionRecords(
+				chunks: $this->createMock(ChunkSourceReaderInterface::class),
+				relations: $this->relations,
+				entities: $entities
+			),
+			tools: new ImageRedactionTools(
+				detectors: new ImageRegionDetectorRegistry($anonymiq),
+				burner: new ImageBurner()
+			)
 		);
 
 		$folder = $this->createMock(Folder::class);
@@ -251,8 +281,12 @@ final class DocumentProcessingHandlerOfficeImageTest extends TestCase {
 			redaction: new DocumentRedactionServices(
 				entityRelationMapper: $this->relations,
 				sanitizer: $sanitizer,
-				anonymisationLogMapper: $logMapper,
-				images: $images
+				records: new DocumentRedactionRecords(
+					anonymisationLogs: $logMapper
+				),
+				formats: new DocumentRedactionFormats(
+					images: $images
+				)
 			),
 			logger: $this->createMock(LoggerInterface::class)
 		);

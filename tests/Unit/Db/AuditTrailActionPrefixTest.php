@@ -32,16 +32,20 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Db\AuditTrailMapper
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Db\AuditTrailFilterTerm
- */
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrailMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrailFilterTerm::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditActionStatistics::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\QueryPage::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class AuditTrailActionPrefixTest extends TestCase {
 
 	private MigratedSqliteDatabase $database;
@@ -108,6 +112,8 @@ class AuditTrailActionPrefixTest extends TestCase {
 
 	/**
 	 * The list filter `action=portaliq.*` answers every row of the prefix.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-the-admin-list-filters-on-an-action-prefix
 	 */
 	public function testFindAllFiltersOnAnActionPrefix(): void {
 		$rows = $this->mapper->findTrail(ListQuery::unbounded(['action' => 'portaliq.*'], ['id' => 'ASC']));
@@ -123,4 +129,31 @@ class AuditTrailActionPrefixTest extends TestCase {
 
 		$this->assertSame([1, 2], array_map(fn (AuditTrail $row): int => (int) $row->getId(), $rows));
 	}//end testAnExactActionStillFiltersExactly()
+
+	/**
+	 * A record with four updates and one correction: filtered to corrections, the trail lists only the correction.
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#scenario-an-auditor-can-separate-corrections-from-updates
+	 */
+	public function testTheTrailFilteredToCorrectionsListsOnlyTheCorrection(): void {
+		foreach (['update', 'update', 'correction', 'update', 'update'] as $index => $action) {
+			$id = 20 + $index;
+			$this->database->insert(
+				'openregister_audit_trails',
+				[
+					'id' => $id,
+					'uuid' => sprintf('bbbbbbbb-bbbb-4bbb-8bbb-%012d', $id),
+					'action' => $action,
+					'created' => sprintf('2026-10-01 09:%02d:00', $index),
+					'changed' => '{}',
+				]
+			);
+		}
+
+		$rows = $this->mapper->findTrail(ListQuery::unbounded(['action' => 'correction'], ['id' => 'ASC']));
+
+		$this->assertSame([22], array_map(fn (AuditTrail $row): int => (int) $row->getId(), $rows));
+		// The record's four updates, plus the one update setUp() writes.
+		$this->assertCount(5, $this->mapper->findTrail(ListQuery::unbounded(['action' => 'update'], ['id' => 'ASC'])));
+	}//end testTheTrailFilteredToCorrectionsListsOnlyTheCorrection()
 }//end class

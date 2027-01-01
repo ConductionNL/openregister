@@ -420,7 +420,7 @@ class TextExtractionServiceDeepTest extends TestCase {
 	 */
 	public function testChunkDocumentRecursive(): void {
 		$text = str_repeat('This is a test sentence. ', 200);
-		$chunks = $this->service->chunkDocument($text, [
+		$chunks = $this->service->chunker->chunkDocument($text, [
 			'chunk_size' => 500,
 			'chunk_overlap' => 50,
 			'strategy' => 'RECURSIVE_CHARACTER',
@@ -436,13 +436,37 @@ class TextExtractionServiceDeepTest extends TestCase {
 	}//end testChunkDocumentRecursive()
 
 	/**
+	 * chunkDocument() logs its start with the text length and the resolved settings, in this order.
+	 *
+	 * @return void
+	 */
+	public function testChunkDocumentLogsItsStart(): void {
+		$started = [];
+		$this->logger->method('debug')->willReturnCallback(
+			static function (string|\Stringable $message, array $context = []) use (&$started): void {
+				if ((string) $message === '[TextExtractionService] Chunking document') {
+					unset($context['file'], $context['line']);
+					$started[] = $context;
+				}
+			}
+		);
+
+		$this->service->chunker->chunkDocument('Short text.', ['chunk_size' => 500, 'chunk_overlap' => 50]);
+
+		$this->assertSame(
+			expected: [['text_length' => 11, 'chunk_size' => 500, 'chunk_overlap' => 50, 'strategy' => 'RECURSIVE_CHARACTER']],
+			actual: $started
+		);
+	}//end testChunkDocumentLogsItsStart()
+
+	/**
 	 * Test chunkDocument with fixed size strategy
 	 *
 	 * @return void
 	 */
 	public function testChunkDocumentFixedSize(): void {
 		$text = str_repeat('Hello world test content. ', 100);
-		$chunks = $this->service->chunkDocument($text, [
+		$chunks = $this->service->chunker->chunkDocument($text, [
 			'chunk_size' => 300,
 			'chunk_overlap' => 30,
 			'strategy' => 'FIXED_SIZE',
@@ -459,7 +483,7 @@ class TextExtractionServiceDeepTest extends TestCase {
 	 */
 	public function testChunkDocumentSmallTextSingleChunk(): void {
 		$text = 'This is a small text that should not be chunked.';
-		$chunks = $this->service->chunkDocument($text, [
+		$chunks = $this->service->chunker->chunkDocument($text, [
 			'chunk_size' => 1000,
 			'chunk_overlap' => 100,
 		]);
@@ -476,7 +500,7 @@ class TextExtractionServiceDeepTest extends TestCase {
 	 */
 	public function testChunkDocumentDefaultStrategy(): void {
 		$text = str_repeat('Default strategy content paragraph. ', 100);
-		$chunks = $this->service->chunkDocument($text, [
+		$chunks = $this->service->chunker->chunkDocument($text, [
 			'chunk_size' => 300,
 			'chunk_overlap' => 50,
 			'strategy' => 'UNKNOWN_STRATEGY',
@@ -496,9 +520,9 @@ class TextExtractionServiceDeepTest extends TestCase {
 	 * @return void
 	 */
 	public function testCleanTextNormalization(): void {
-		$method = new \ReflectionMethod(TextExtractionService::class, 'cleanText');
+		$method = new \ReflectionMethod(\OCA\OpenRegister\Files\Service\DocumentChunker::class, 'cleanText');
 
-		$result = $method->invoke($this->service, "hello\0world\r\nline\rother");
+		$result = $method->invoke($this->service->chunker, "hello\0world\r\nline\rother");
 		$this->assertStringNotContainsString("\0", $result);
 		$this->assertStringNotContainsString("\r", $result);
 
@@ -510,9 +534,9 @@ class TextExtractionServiceDeepTest extends TestCase {
 	 * @return void
 	 */
 	public function testCleanTextReducesNewlines(): void {
-		$method = new \ReflectionMethod(TextExtractionService::class, 'cleanText');
+		$method = new \ReflectionMethod(\OCA\OpenRegister\Files\Service\DocumentChunker::class, 'cleanText');
 
-		$result = $method->invoke($this->service, "hello\n\n\n\n\nworld");
+		$result = $method->invoke($this->service->chunker, "hello\n\n\n\n\nworld");
 		// Should reduce to max 2 newlines.
 		$this->assertStringNotContainsString("\n\n\n", $result);
 
@@ -528,9 +552,9 @@ class TextExtractionServiceDeepTest extends TestCase {
 	 * @return void
 	 */
 	public function testCalculateAvgChunkSizeEmpty(): void {
-		$method = new \ReflectionMethod(TextExtractionService::class, 'calculateAvgChunkSize');
+		$method = new \ReflectionMethod(\OCA\OpenRegister\Files\Service\DocumentChunker::class, 'calculateAvgChunkSize');
 
-		$result = $method->invoke($this->service, []);
+		$result = $method->invoke($this->service->chunker, []);
 		$this->assertEquals(0.0, $result);
 
 	}//end testCalculateAvgChunkSizeEmpty()
@@ -541,13 +565,13 @@ class TextExtractionServiceDeepTest extends TestCase {
 	 * @return void
 	 */
 	public function testCalculateAvgChunkSizeWithArrayChunks(): void {
-		$method = new \ReflectionMethod(TextExtractionService::class, 'calculateAvgChunkSize');
+		$method = new \ReflectionMethod(\OCA\OpenRegister\Files\Service\DocumentChunker::class, 'calculateAvgChunkSize');
 
 		$chunks = [
 			['text' => 'hello'],
 			['text' => 'world!'],
 		];
-		$result = $method->invoke($this->service, $chunks);
+		$result = $method->invoke($this->service->chunker, $chunks);
 		// (5 + 6) / 2 = 5.5.
 		$this->assertEquals(5.5, $result);
 
@@ -559,10 +583,10 @@ class TextExtractionServiceDeepTest extends TestCase {
 	 * @return void
 	 */
 	public function testCalculateAvgChunkSizeWithStringChunks(): void {
-		$method = new \ReflectionMethod(TextExtractionService::class, 'calculateAvgChunkSize');
+		$method = new \ReflectionMethod(\OCA\OpenRegister\Files\Service\DocumentChunker::class, 'calculateAvgChunkSize');
 
 		$chunks = ['hello', 'world!'];
-		$result = $method->invoke($this->service, $chunks);
+		$result = $method->invoke($this->service->chunker, $chunks);
 		// (5 + 6) / 2 = 5.5.
 		$this->assertEquals(5.5, $result);
 
@@ -574,10 +598,10 @@ class TextExtractionServiceDeepTest extends TestCase {
 	 * @return void
 	 */
 	public function testCalculateAvgChunkSizeWithNonTextChunks(): void {
-		$method = new \ReflectionMethod(TextExtractionService::class, 'calculateAvgChunkSize');
+		$method = new \ReflectionMethod(\OCA\OpenRegister\Files\Service\DocumentChunker::class, 'calculateAvgChunkSize');
 
 		$chunks = [123, null];
-		$result = $method->invoke($this->service, $chunks);
+		$result = $method->invoke($this->service->chunker, $chunks);
 		$this->assertEquals(0.0, $result);
 
 	}//end testCalculateAvgChunkSizeWithNonTextChunks()
@@ -714,6 +738,49 @@ class TextExtractionServiceDeepTest extends TestCase {
 	}//end testSummarizeMetadataPayload()
 
 	/**
+	 * The summary keeps its key order, defaults and optional extras.
+	 *
+	 * @return void
+	 */
+	public function testSummarizeMetadataPayloadShape(): void {
+		$method = new \ReflectionMethod(TextExtractionService::class, 'summarizeMetadataPayload');
+
+		$this->assertSame(
+			[
+				'source_type'       => null,
+				'source_id'         => null,
+				'chunk_checksum'    => null,
+				'text_length'       => null,
+				'language'          => null,
+				'language_level'    => null,
+				'organisation'      => null,
+				'owner'             => null,
+				'extraction_method' => null,
+				'file_metadata'     => [],
+			],
+			$method->invoke($this->service, ['unrelated' => 'x'])
+		);
+
+		$result = $method->invoke(
+			$this->service,
+			[
+				'method'            => 'ocr',
+				'length'            => 7,
+				'extraction_status' => 'truncated',
+				'ceiling_bytes'     => 10,
+				'archive'           => ['member' => 'a.txt'],
+			]
+		);
+		$this->assertSame('ocr', $result['extraction_method']);
+		$this->assertSame(7, $result['text_length']);
+		$this->assertSame(
+			['extraction_method', 'file_metadata', 'extraction_status', 'ceiling_bytes', 'archive'],
+			array_slice(array_keys($result), 8)
+		);
+		$this->assertSame(['member' => 'a.txt'], $result['archive']);
+	}//end testSummarizeMetadataPayloadShape()
+
+	/**
 	 * Test summarizeMetadataPayload with empty payload
 	 *
 	 * @return void
@@ -795,6 +862,23 @@ class TextExtractionServiceDeepTest extends TestCase {
 		$this->service->extractObject(999);
 	}//end testExtractObjectDeletedObject()
 
+	/**
+	 * A queued entry with a uuid is looked up by that uuid, once, so an object that shares its numeric id
+	 * with an object in another table is found in its own table.
+	 *
+	 * @spec openspec/changes/text-extraction-queue-by-uuid/specs/event-driven-architecture/spec.md
+	 *
+	 * @return void
+	 */
+	public function testExtractObjectLooksTheObjectUpByItsUuid(): void {
+		$this->objectMapper->expects($this->once())
+			->method('find')
+			->with('uuid-in-table-b')
+			->willThrowException(new DoesNotExistException('not found'));
+
+		$this->service->extractObject('uuid-in-table-b');
+	}//end testExtractObjectLooksTheObjectUpByItsUuid()
+
 	// =========================================================================
 	// getStats
 	// =========================================================================
@@ -860,9 +944,9 @@ class TextExtractionServiceDeepTest extends TestCase {
 	 * @return void
 	 */
 	public function testChunkFixedSizeSmallText(): void {
-		$method = new \ReflectionMethod(TextExtractionService::class, 'chunkFixedSize');
+		$method = new \ReflectionMethod(\OCA\OpenRegister\Files\Service\DocumentChunker::class, 'chunkFixedSize');
 
-		$result = $method->invoke($this->service, 'Short text', new ChunkSizing(1000, 100));
+		$result = $method->invoke($this->service->chunker, 'Short text', new ChunkSizing(1000, 100));
 		$this->assertCount(1, $result);
 		$this->assertEquals('Short text', $result[0]['text']);
 
@@ -874,10 +958,10 @@ class TextExtractionServiceDeepTest extends TestCase {
 	 * @return void
 	 */
 	public function testChunkFixedSizeExact(): void {
-		$method = new \ReflectionMethod(TextExtractionService::class, 'chunkFixedSize');
+		$method = new \ReflectionMethod(\OCA\OpenRegister\Files\Service\DocumentChunker::class, 'chunkFixedSize');
 
 		$text = str_repeat('a', 500);
-		$result = $method->invoke($this->service, $text, new ChunkSizing(500, 50));
+		$result = $method->invoke($this->service->chunker, $text, new ChunkSizing(500, 50));
 		$this->assertCount(1, $result);
 
 	}//end testChunkFixedSizeExact()
@@ -892,10 +976,10 @@ class TextExtractionServiceDeepTest extends TestCase {
 	 * @return void
 	 */
 	public function testRecursiveSplitNoSeparators(): void {
-		$method = new \ReflectionMethod(TextExtractionService::class, 'recursiveSplit');
+		$method = new \ReflectionMethod(\OCA\OpenRegister\Files\Service\DocumentChunker::class, 'recursiveSplit');
 
 		$text = str_repeat('a', 500);
-		$result = $method->invoke($this->service, $text, new SplitLevel(separators: [], sizing: new ChunkSizing(200, 20)));
+		$result = $method->invoke($this->service->chunker, $text, new SplitLevel(separators: [], sizing: new ChunkSizing(200, 20)));
 		$this->assertNotEmpty($result);
 
 	}//end testRecursiveSplitNoSeparators()

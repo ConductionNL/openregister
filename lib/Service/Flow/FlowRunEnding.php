@@ -31,7 +31,7 @@ use DateTime;
  * Built by {@see FlowStreamWalk::finalize()}; the moment is shared by every
  * stream a forced terminal ends and by the run row itself.
  *
- * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-runs-status-must-stay-derivable-from-its-streams-with-no-new-value
+ * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-runs-status-must-stay-derivable-from-its-streams-with-no-new-value
  */
 final class FlowRunEnding {
 
@@ -43,7 +43,7 @@ final class FlowRunEnding {
 	 * @param string|null $forcedTerminal A run-level terminal outcome (stop, dead-letter, failure), or null.
 	 * @param DateTime    $endedAt        When the pass ended.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-runs-status-must-stay-derivable-from-its-streams-with-no-new-value
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-runs-status-must-stay-derivable-from-its-streams-with-no-new-value
 	 */
 	public function __construct(
 		public readonly string $owner,
@@ -59,7 +59,7 @@ final class FlowRunEnding {
 	 *
 	 * @return FlowStreamRelease
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-runs-status-must-stay-derivable-from-its-streams-with-no-new-value
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-runs-status-must-stay-derivable-from-its-streams-with-no-new-value
 	 */
 	public function release(): FlowStreamRelease {
 		return new FlowStreamRelease(claimedPlaces: [], owner: $this->owner, enabled: ($this->enabled === true && $this->forcedTerminal === null));

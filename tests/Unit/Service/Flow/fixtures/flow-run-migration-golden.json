@@ -218,13 +218,19 @@
                 [
                     {
                         "filter": {
-                            "flowId": "flow-1",
+                            "flows": {
+                                "flowId": "flow-1",
+                                "flowIds": []
+                            },
                             "status": null,
                             "since": null,
-                            "flowIds": []
+                            "parentRunUuid": null
                         },
                         "limit": 7,
-                        "offset": 0
+                        "offset": 0,
+                        "columns": [
+                            "*"
+                        ]
                     },
                     {
                         "requesterUid": null,
@@ -283,13 +289,19 @@
                 [
                     {
                         "filter": {
-                            "flowId": "flow-1",
+                            "flows": {
+                                "flowId": "flow-1",
+                                "flowIds": []
+                            },
                             "status": null,
                             "since": null,
-                            "flowIds": []
+                            "parentRunUuid": null
                         },
                         "limit": 100,
-                        "offset": 0
+                        "offset": 0,
+                        "columns": [
+                            "*"
+                        ]
                     },
                     {
                         "requesterUid": null,

@@ -33,8 +33,9 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use OCA\OpenRegister\Tests\Unit\Support\AdminFollowsGroups;
 use OCA\OpenRegister\Controller\ProcessingLogController;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\ProcessingLogMapper;
@@ -46,24 +47,27 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Controller\Support\ProcessingLogControllerServices;
 
-/**
- * @covers \OCA\OpenRegister\Controller\ProcessingLogController
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Db\Organisation
- * @uses \OCA\OpenRegister\Controller\Support\GdprRegisterAccess
- * @uses \OCA\OpenRegister\Controller\Support\GdprRegisterReplies
- * @uses \OCA\OpenRegister\Controller\Support\GdprRequestParams
- * @uses \OCA\OpenRegister\Controller\Support\ProcessingLogAccess
- * @uses \OCA\OpenRegister\Controller\Support\ProcessingLogControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\ProcessingLogPolicy
- * @uses \OCA\OpenRegister\Db\ProcessingLogReadScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- */
+#[CoversClass(\OCA\OpenRegister\Controller\ProcessingLogController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GdprRegisterAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GdprRegisterReplies::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GdprRequestParams::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ProcessingLogAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ProcessingLogControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ProcessingLogPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ProcessingLogReadScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
 class ProcessingLogControllerTest extends TestCase {
+	use AdminFollowsGroups;
+
 
 	/**
 	 * @var IRequest&MockObject
@@ -107,6 +111,7 @@ class ProcessingLogControllerTest extends TestCase {
 		$this->logMapper = $this->createMock(ProcessingLogMapper::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
+		$this->adminFollowsGroups(groupManager: $this->groupManager);
 		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->organisationService = $this->createMock(OrganisationService::class);
 
@@ -146,6 +151,8 @@ class ProcessingLogControllerTest extends TestCase {
 	/**
 	 * Anonymous access is rejected with 401 and no data.
 	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#unauthenticated-access-is-rejected
+	 *
 	 * @return void
 	 */
 	public function testAnonymousIsUnauthorized(): void {
@@ -154,6 +161,8 @@ class ProcessingLogControllerTest extends TestCase {
 
 		$response = $this->controller->index();
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+		// Only the refusal travels back: no count, no results, no log content.
+		$this->assertSame(['error' => 'Authentication required'], $response->getData());
 
 	}//end testAnonymousIsUnauthorized()
 
@@ -202,7 +211,8 @@ class ProcessingLogControllerTest extends TestCase {
 	}//end testPrivacyOfficerIsScopedAndSeesConfidential()
 
 	/**
-	 * Admin succeeds and is unscoped (organisationId null).
+	 * Admin succeeds and is unscoped (organisationId null), without the
+	 * confidential entries, which are FG-only.
 	 *
 	 * @return void
 	 */
@@ -217,7 +227,7 @@ class ProcessingLogControllerTest extends TestCase {
 					$organisationId = $scope->organisationId;
 					$includeConfidential = $scope->includeConfidential;
 					$this->assertNull($organisationId);
-					$this->assertTrue($includeConfidential);
+					$this->assertFalse($includeConfidential);
 					return [];
 				}
 			);

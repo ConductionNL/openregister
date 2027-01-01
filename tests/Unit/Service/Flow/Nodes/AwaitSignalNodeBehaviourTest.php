@@ -32,22 +32,25 @@ use OCA\OpenRegister\Service\Flow\Nodes\AwaitSignalNode;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\WorkflowEngine\IManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\AwaitSignalNode
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemShape
- * @uses \OCA\OpenRegister\Service\Flow\FlowItems
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeResumeState
- * @uses \OCA\OpenRegister\Service\Flow\FlowResumeState
- * @uses \OCA\OpenRegister\Service\Flow\FlowSuspension
- * @uses \OCA\OpenRegister\Service\Flow\FlowValueRenderer
- * @uses \OCA\OpenRegister\Service\Flow\FlowValueTemplate
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemOptions
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeCall
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\EveryItemField
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\NodeInvocation
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\AwaitSignalNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeResumeState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowResumeState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSuspension::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowValueRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowValueTemplate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\EveryItemField::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\NodeInvocation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\NodeFormField::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowFieldPath::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\AwaitSignalRequest::class)]
 class AwaitSignalNodeBehaviourTest extends TestCase {
 
 	private AwaitSignalNode $node;
@@ -91,6 +94,18 @@ class AwaitSignalNodeBehaviourTest extends TestCase {
 		self::assertTrue($this->node->isAvailableForScope(IManager::SCOPE_USER));
 		self::assertFalse($this->node->isAvailableForScope(7));
 	}//end testThePaletteEntry()
+
+	public function testTheFormListsItsFieldsInOrderWithOnlyTheQuestionRequired(): void {
+		$form = $this->node->configForm();
+
+		self::assertSame(['question', 'assignee', 'signalKey', 'heartbeatMinutes', 'failOnReject', 'correlationKey'], array_column($form, 'key'));
+		self::assertSame(['text', 'text', 'text', 'number', 'boolean', 'text'], array_column($form, 'type'));
+		self::assertSame(['question' => true], array_column($form, 'required', 'key'));
+		self::assertSame(['key', 'label', 'type', 'help', 'required'], array_keys($form[0]));
+		self::assertSame(['key', 'label', 'type', 'help'], array_keys($form[5]));
+		self::assertSame('What is being asked', $form[0]['label']);
+		self::assertStringStartsWith('Lets the caller answer by key instead of run id', $form[5]['help']);
+	}//end testTheFormListsItsFieldsInOrderWithOnlyTheQuestionRequired()
 
 	public function testTheKeyIsRenderedFromTheFirstArrayEntrySkippingScalars(): void {
 		[, $slot] = $this->suspend(

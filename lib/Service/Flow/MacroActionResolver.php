@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/macro-flows-with-next-item/specs/declared-actions/spec.md#requirement-a-declared-action-may-run-a-manual-flow-as-a-macro
+ * @spec openspec/specs/declared-actions/spec.md#requirement-a-declared-action-may-run-a-manual-flow-as-a-macro
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
  * schema declares by name, the changes a finished run made and the `next`
  * hint it ends with.
  *
- * @spec openspec/changes/macro-flows-with-next-item/specs/declared-actions/spec.md#requirement-a-declared-action-may-run-a-manual-flow-as-a-macro
+ * @spec openspec/specs/declared-actions/spec.md#requirement-a-declared-action-may-run-a-manual-flow-as-a-macro
  */
 class MacroActionResolver {
 
@@ -40,12 +40,12 @@ class MacroActionResolver {
 	 * Constructor.
 	 *
 	 * @param SchemaMapperInterface $schemas   Loads a schema by id or slug.
-	 * @param FlowService           $flows     Reads a flow, for its nodes and `next` hint.
+	 * @param FlowServiceInterface  $flows     Reads a flow, for its nodes and `next` hint.
 	 * @param FlowMapperInterface|null       $flowStore Finds a flow a schema declares by name.
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemas,
-		private readonly FlowService $flows,
+		private readonly FlowServiceInterface $flows,
 		private readonly ?FlowMapperInterface $flowStore = null,
 	) {
 	}//end __construct()
@@ -117,7 +117,7 @@ class MacroActionResolver {
 	 *
 	 * @return string One of FlowNextHint::HINTS.
 	 *
-	 * @spec openspec/changes/macro-flows-with-next-item/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
 	 */
 	public function nextForRun(string $flowUuid, FlowRun $run): string {
 		try {
@@ -138,7 +138,7 @@ class MacroActionResolver {
 	 *
 	 * @return array<string, mixed>|null The end node.
 	 *
-	 * @spec openspec/changes/macro-flows-with-next-item/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
 	 */
 	private function endNodeReached(array $nodes, FlowRun $run): ?array {
 		$reached = $this->reachedEndId(run: $run);
@@ -157,7 +157,7 @@ class MacroActionResolver {
 	 *
 	 * @return array<string, mixed>|null The node, or null when none has the id.
 	 *
-	 * @spec openspec/changes/macro-flows-with-next-item/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
 	 */
 	private static function nodeWithId(array $nodes, string $id): ?array {
 		foreach ($nodes as $node) {
@@ -176,7 +176,7 @@ class MacroActionResolver {
 	 *
 	 * @return string|null The id, or null when the run reached no end node.
 	 *
-	 * @spec openspec/changes/macro-flows-with-next-item/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
 	 */
 	private function reachedEndId(FlowRun $run): ?string {
 		$reached = null;
@@ -196,7 +196,7 @@ class MacroActionResolver {
 	 *
 	 * @return Schema|null The schema.
 	 *
-	 * @spec openspec/changes/macro-flows-with-next-item/specs/declared-actions/spec.md#requirement-a-declared-action-may-run-a-manual-flow-as-a-macro
+	 * @spec openspec/specs/declared-actions/spec.md#requirement-a-declared-action-may-run-a-manual-flow-as-a-macro
 	 */
 	public function loadSchema(string $schema): ?Schema {
 		try {
@@ -205,4 +205,24 @@ class MacroActionResolver {
 			return null;
 		}
 	}//end loadSchema()
+
+	/**
+	 * Load a schema by id or slug within the caller's organisation, or null.
+	 *
+	 * The scoped twin of loadSchema() for a route that lists what a schema
+	 * declares: a schema of another organisation is not found (#4926).
+	 *
+	 * @param string $schema The schema id or slug.
+	 *
+	 * @return Schema|null The schema.
+	 *
+	 * @spec openspec/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+	 */
+	public function loadSchemaInScope(string $schema): ?Schema {
+		try {
+			return $this->schemas->find($schema, _multitenancy: true, _rbac: true);
+		} catch (\Throwable) {
+			return null;
+		}
+	}//end loadSchemaInScope()
 }//end class

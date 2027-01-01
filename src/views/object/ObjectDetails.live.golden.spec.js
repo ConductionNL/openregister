@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the object detail view's live subscription: when it
  * subscribes, what it registers, how it bridges fresh objects into the view,
  * and how it drops a subscription that went stale while it was awaited.
@@ -7,11 +7,19 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import ObjectDetails from './ObjectDetails.vue'
 import { objectStore } from '../../store/store.js'
 
 const mockLog = []
 
+jest.mock(
+	'@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnTasksTab.vue.js',
+	() => ({
+		__esModule: true,
+		default: { name: 'CnTasksTab', render: () => null },
+	}),
+)
 jest.mock('@nextcloud/vue', () => ({}))
 jest.mock('vue-material-design-icons/CubeOutline.vue', () => ({}))
 jest.mock('vue-material-design-icons/DotsHorizontal.vue', () => ({}))
@@ -214,5 +222,26 @@ describe('ObjectDetails live subscription golden', () => {
 		ctx.livePendingKey = 'newer'
 		await pending
 		expect({ log: mockLog, after: written(ctx) }).toMatchSnapshot()
+	})
+
+	it('writes a refreshed copy of the open object into the view in place', async () => {
+		store({ item: SELF_ITEM, reply: 'h1' })
+		const ctx = view({ relationContext: CTX })
+		await ctx.syncLiveSubscription()
+		const fresh = { uuid: 'self-uuid', status: 'in_behandeling' }
+		ctx.watched(fresh)
+		const writes = mockLog.filter((entry) => entry[0] === 'setObjectItem')
+		expect(writes).toEqual([['setObjectItem', fresh]])
+		expect(writes[0][1]).toBe(fresh)
+	})
+
+	it('ignores a refreshed copy once the view follows another object', async () => {
+		store({ item: SELF_ITEM, reply: 'h1' })
+		const ctx = view({ relationContext: CTX })
+		await ctx.syncLiveSubscription()
+		ctx.liveKey = '1-2::another-uuid'
+		ctx.watched({ uuid: 'self-uuid', status: 'in_behandeling' })
+		ctx.watched(null)
+		expect(mockLog.filter((entry) => entry[0] === 'setObjectItem')).toEqual([])
 	})
 })

@@ -30,16 +30,16 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\ReadNoticeClearingInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectFollowsInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Listener\ReadStateInvalidationListener;
 use OCA\OpenRegister\Listener\ReadStatePruneListener;
 use OCA\OpenRegister\Listener\StateHistoryProjectionListener;
 use OCA\OpenRegister\Listener\WatcherPruneListener;
-use OCA\OpenRegister\Notifications\Service\Notification\NotificationClearingServiceInterface;
 use OCA\OpenRegister\Service\History\StateHistoryProjector;
 use OCA\OpenRegister\Service\Interaction\ReadStateService;
 use OCA\OpenRegister\Service\Interaction\SubstantiveChangeEvaluatorInterface;
-use OCA\OpenRegister\Service\Interaction\WatcherServiceInterface;
 use OCA\OpenRegister\Service\Lifecycle\TransitionActor;
 use OCA\OpenRegister\Service\Lifecycle\TransitionMove;
 use OCP\IUser;
@@ -61,7 +61,7 @@ final class TaskAreaListenersBehaviourTest extends TestCase {
 	public function testReadStatesArePrunedOnDelete(): void {
 		$readState = $this->createMock(ReadStateService::class);
 		$readState->expects(self::once())->method('cleanupForObject')->with('uuid-1');
-		$clearing = $this->createMock(NotificationClearingServiceInterface::class);
+		$clearing = $this->createMock(ReadNoticeClearingInterface::class);
 		$clearing->expects(self::once())->method('archiveOrphaned')->with('uuid-1');
 		$listener = new ReadStatePruneListener($readState, $clearing, new NullLogger());
 
@@ -81,7 +81,7 @@ final class TaskAreaListenersBehaviourTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())->method('debug')->with('[ReadStatePruneListener] prune skipped: gone');
 
-		(new ReadStatePruneListener($readState, $this->createMock(NotificationClearingServiceInterface::class), $logger))
+		(new ReadStatePruneListener($readState, $this->createMock(ReadNoticeClearingInterface::class), $logger))
 			->handle(new ObjectDeletedEvent($this->object(uuid: 'uuid-1')));
 	}//end testAFailedReadStatePruneIsSwallowed()
 
@@ -91,7 +91,7 @@ final class TaskAreaListenersBehaviourTest extends TestCase {
 	 * @return void
 	 */
 	public function testWatchersArePrunedOnDelete(): void {
-		$watchers = $this->createMock(WatcherServiceInterface::class);
+		$watchers = $this->createMock(ObjectFollowsInterface::class);
 		$watchers->expects(self::exactly(2))->method('cleanupForObject')->with('uuid-1')
 			->willReturnOnConsecutiveCalls(1, self::throwException(new \RuntimeException('gone')));
 		$logger = $this->createMock(LoggerInterface::class);

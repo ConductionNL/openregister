@@ -2,7 +2,7 @@
     "stats array": {
         "calls": [
             {
-                "getVectorizationStatistics": [
+                "countObjects": [
                     [
                         "a"
                     ]
@@ -13,7 +13,10 @@
         "data": {
             "success": true,
             "stats": {
-                "count": 2
+                "total_objects": 2,
+                "views": [
+                    "a"
+                ]
             }
         },
         "order": [
@@ -24,8 +27,10 @@
     "stats bad json": {
         "calls": [
             {
-                "getVectorizationStatistics": [
-                    null
+                "countObjects": [
+                    [
+                        "{nope"
+                    ]
                 ]
             }
         ],
@@ -33,7 +38,37 @@
         "data": {
             "success": true,
             "stats": {
-                "count": 2
+                "total_objects": 2,
+                "views": [
+                    "{nope"
+                ]
+            }
+        },
+        "order": [
+            "success",
+            "stats"
+        ]
+    },
+    "stats comma list": {
+        "calls": [
+            {
+                "countObjects": [
+                    [
+                        "3",
+                        "4"
+                    ]
+                ]
+            }
+        ],
+        "status": 200,
+        "data": {
+            "success": true,
+            "stats": {
+                "total_objects": 2,
+                "views": [
+                    "3",
+                    "4"
+                ]
             }
         },
         "order": [
@@ -44,7 +79,7 @@
     "stats fails": {
         "calls": [
             {
-                "getVectorizationStatistics": [
+                "countObjects": [
                     null
                 ]
             },
@@ -73,7 +108,7 @@
     "stats json": {
         "calls": [
             {
-                "getVectorizationStatistics": [
+                "countObjects": [
                     [
                         "a",
                         "b"
@@ -85,7 +120,11 @@
         "data": {
             "success": true,
             "stats": {
-                "count": 2
+                "total_objects": 2,
+                "views": [
+                    "a",
+                    "b"
+                ]
             }
         },
         "order": [
@@ -96,7 +135,7 @@
     "stats none": {
         "calls": [
             {
-                "getVectorizationStatistics": [
+                "countObjects": [
                     null
                 ]
             }
@@ -105,7 +144,8 @@
         "data": {
             "success": true,
             "stats": {
-                "count": 2
+                "total_objects": 2,
+                "views": null
             }
         },
         "order": [
@@ -760,9 +800,12 @@
     "vectorize defaults": {
         "calls": [
             {
-                "vectorizeBatchObjects": [
+                "vectorizeObjects": [
                     null,
-                    25
+                    {
+                        "batchSize": 25,
+                        "offset": 0
+                    }
                 ]
             }
         ],
@@ -770,7 +813,37 @@
         "data": {
             "success": true,
             "data": {
-                "done": 1
+                "processed": 1,
+                "vectorized": 1,
+                "failed": 0,
+                "errors": []
+            }
+        },
+        "order": [
+            "success",
+            "data"
+        ]
+    },
+    "vectorize empty views": {
+        "calls": [
+            {
+                "vectorizeObjects": [
+                    null,
+                    {
+                        "batchSize": 25,
+                        "offset": 0
+                    }
+                ]
+            }
+        ],
+        "status": 200,
+        "data": {
+            "success": true,
+            "data": {
+                "processed": 1,
+                "vectorized": 1,
+                "failed": 0,
+                "errors": []
             }
         },
         "order": [
@@ -781,11 +854,14 @@
     "vectorize fails": {
         "calls": [
             {
-                "vectorizeBatchObjects": [
+                "vectorizeObjects": [
                     [
                         "x"
                     ],
-                    25
+                    {
+                        "batchSize": 25,
+                        "offset": 0
+                    }
                 ]
             },
             {
@@ -810,14 +886,15 @@
             "error"
         ]
     },
-    "vectorize views and size": {
+    "vectorize offset": {
         "calls": [
             {
-                "vectorizeBatchObjects": [
-                    [
-                        "a"
-                    ],
-                    7
+                "vectorizeObjects": [
+                    null,
+                    {
+                        "batchSize": 5,
+                        "offset": 10
+                    }
                 ]
             }
         ],
@@ -825,7 +902,39 @@
         "data": {
             "success": true,
             "data": {
-                "done": 1
+                "processed": 1,
+                "vectorized": 1,
+                "failed": 0,
+                "errors": []
+            }
+        },
+        "order": [
+            "success",
+            "data"
+        ]
+    },
+    "vectorize views and size": {
+        "calls": [
+            {
+                "vectorizeObjects": [
+                    [
+                        "a"
+                    ],
+                    {
+                        "batchSize": 7,
+                        "offset": 0
+                    }
+                ]
+            }
+        ],
+        "status": 200,
+        "data": {
+            "success": true,
+            "data": {
+                "processed": 1,
+                "vectorized": 1,
+                "failed": 0,
+                "errors": []
             }
         },
         "order": [
@@ -836,9 +945,12 @@
     "vectorize zero size": {
         "calls": [
             {
-                "vectorizeBatchObjects": [
+                "vectorizeObjects": [
                     null,
-                    0
+                    {
+                        "batchSize": 0,
+                        "offset": 0
+                    }
                 ]
             }
         ],
@@ -846,7 +958,10 @@
         "data": {
             "success": true,
             "data": {
-                "done": 1
+                "processed": 1,
+                "vectorized": 1,
+                "failed": 0,
+                "errors": []
             }
         },
         "order": [

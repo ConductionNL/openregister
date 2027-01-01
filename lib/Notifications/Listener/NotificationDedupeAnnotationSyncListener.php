@@ -63,12 +63,24 @@ final class NotificationDedupeAnnotationSyncListener implements IEventListener {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$schema = $this->resolveSchema(event: $event);
 		if ($schema === null) {
 			return;
 		}
 
+		$this->syncRules(schema: $schema);
+	}//end handle()
+
+	/**
+	 * Prune the dedupe rows of rules the schema no longer declares; a failure is skipped with a debug line.
+	 *
+	 * @param Schema $schema The created or updated schema.
+	 *
+	 * @return void
+	 */
+	private function syncRules(Schema $schema): void {
 		$schemaId = (int)$schema->getId();
 		if ($schemaId === 0) {
 			return;
@@ -81,7 +93,7 @@ final class NotificationDedupeAnnotationSyncListener implements IEventListener {
 				sprintf('[NotificationDedupeAnnotationSyncListener] sync skipped: %s', $e->getMessage())
 			);
 		}
-	}//end handle()
+	}//end syncRules()
 
 	/**
 	 * The notification rule keys a schema declares.

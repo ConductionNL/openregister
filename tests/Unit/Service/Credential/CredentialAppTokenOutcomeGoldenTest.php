@@ -24,21 +24,21 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Credential;
+namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException;
 use OCA\OpenRegister\Service\Credential\CredentialAppTokenService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Security\ICredentialsManager;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Service\Credential\BrokerTokenBinding;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\CredentialAppTokenService
- * @uses \OCA\OpenRegister\Service\Credential\BrokerTokenBinding
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\CredentialAppTokenService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\BrokerTokenBinding::class)]
 class CredentialAppTokenOutcomeGoldenTest extends TestCase {
 	/**
 	 * The clock every token is issued and verified at, in seconds.

@@ -35,7 +35,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
-use OCA\OpenRegister\Service\Configuration\DescriptorConfigIdsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
+use OCA\OpenRegister\Kernel\Contracts\Configuration\DescriptorConfigIdsInterface;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCA\OpenRegister\Kernel\Contracts\VocabularyImporterInterface;
 use OCP\Migration\IOutput;
@@ -47,9 +48,7 @@ use Throwable;
  *
  * @psalm-suppress UnusedClass Instantiated by the NC repair framework (appinfo/info.xml).
  *
- * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext::run() is a static
- *   trusted-scope holder (see the class docblock) — the repair step's fixture seed
- *   must run inside it because repair steps execute without a user session.
+ * @SuppressWarnings(PHPMD.StaticAccess) DescriptorVersion and the descriptor config ids are stateless value helpers.
  *
  * @spec openspec/specs/skos-concept-registers/spec.md
  */
@@ -62,12 +61,6 @@ class SeedVocabularyRegister implements IRepairStep {
 	 */
 	private const REGISTER_PATH = '/lib/Settings/vocabulary_register.json';
 
-	/**
-	 * Descriptor version passed to the importer's version_compare gate.
-	 *
-	 * @var string
-	 */
-	private const REGISTER_VERSION = '1.1.0';
 
 	/**
 	 * Configuration identity for the descriptor (its own appId so the
@@ -85,6 +78,39 @@ class SeedVocabularyRegister implements IRepairStep {
 	private const FIXTURE_PATHS = [
 		'/lib/Resources/Vocabulary/tooi-informatiecategorieen.jsonld',
 		'/lib/Resources/Vocabulary/tooi-documenthandelingen.jsonld',
+	];
+
+	/**
+	 * The synonym scheme uri; the same value as SearchDictionaryProvider::SYNONYM_SCHEME
+	 * (restated: Repair is Platform and may not name the Core provider, ADR-013).
+	 *
+	 * @var string
+	 */
+	private const SYNONYM_SCHEME = 'https://openregister.app/vocabularies/search-synonyms';
+
+	/**
+	 * The stopword scheme uri; the same value as SearchDictionaryProvider::STOPWORD_SCHEME.
+	 *
+	 * @var string
+	 */
+	private const STOPWORD_SCHEME = 'https://openregister.app/vocabularies/search-stopwords';
+
+	/**
+	 * The search dictionary's concept schemes, seeded empty (see SearchDictionaryProvider).
+	 *
+	 * @var array<int, array{uri: string, title: string, description: string}>
+	 */
+	private const DICTIONARY_SCHEMES = [
+		[
+			'uri'         => self::SYNONYM_SCHEME,
+			'title'       => 'Search synonyms',
+			'description' => 'Synonym groups for search: a concept\'s prefLabel and its altLabel entries find each other.',
+		],
+		[
+			'uri'         => self::STOPWORD_SCHEME,
+			'title'       => 'Search stopwords',
+			'description' => 'Words search drops: a concept\'s prefLabel is the word to drop.',
+		],
 	];
 
 	/**
@@ -109,6 +135,7 @@ class SeedVocabularyRegister implements IRepairStep {
 	 *
 	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Import OpenRegister vocabulary register and seed bundled TOOI Woo value lists';
 	}//end getName()
@@ -123,10 +150,61 @@ class SeedVocabularyRegister implements IRepairStep {
 	 *
 	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$this->importRegisterDescriptor(output: $output);
 		$this->seedTooiFixtures(output: $output);
+		$this->seedDictionarySchemes(output: $output);
 	}//end run()
+
+	/**
+	 * Make sure the search dictionary's two concept schemes exist, empty, so an
+	 * administrator has somewhere to write synonym groups and stopwords.
+	 *
+	 * Created only when missing and never through the importer: an import of an
+	 * empty scheme deprecates every concept it does not list, which on every
+	 * upgrade would undo the administrator's dictionary. No synonym or stopword
+	 * is seeded; which words mean the same is each organisation's own decision.
+	 *
+	 * @param IOutput $output Output interface for status messages.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-an-administrator-maintains-synonyms-and-stopwords-per-language-req-shd-003
+	 */
+	private function seedDictionarySchemes(IOutput $output): void {
+		foreach (self::DICTIONARY_SCHEMES as $scheme) {
+			$this->seedDictionaryScheme(scheme: $scheme, output: $output);
+		}
+	}//end seedDictionarySchemes()
+
+	/**
+	 * Ensure one search dictionary scheme exists; a failure is logged and reported, and skips only that scheme.
+	 *
+	 * @param array<string, string> $scheme The scheme's metadata (uri, title).
+	 * @param IOutput               $output The repair output.
+	 *
+	 * @return void
+	 */
+	private function seedDictionaryScheme(array $scheme, IOutput $output): void {
+		try {
+			// Same trusted scope as seedFixture(): repair steps run without a user
+			// session and the vocabulary schemas' writes are admin-gated.
+			// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
+			$result = (new SystemOperationContext())->assertSystem(
+				what: 'seed search dictionary scheme ' . $scheme['uri'],
+				operation: fn (): array => $this->importService->ensureScheme(schemeMeta: $scheme)
+			);
+		} catch (Throwable $e) {
+			$this->descriptors->logger->warning('[SeedVocabularyRegister] dictionary scheme not seeded (' . $scheme['uri'] . '): ' . $e->getMessage());
+			$output->warning('Search dictionary scheme skipped (' . $scheme['uri'] . '): ' . $e->getMessage());
+			return;
+		}
+
+		if (($result['status'] ?? '') === 'created') {
+			$output->info('Created empty search dictionary scheme ' . $result['scheme']);
+		}
+	}//end seedDictionaryScheme()
 
 	/**
 	 * Import the `vocabulary_register.json` descriptor (conceptScheme + concept schemas).
@@ -162,12 +240,12 @@ class SeedVocabularyRegister implements IRepairStep {
 	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
 	private function importDescriptor(array $data): void {
-		$this->descriptors->configurationService->importFromApp(
+		$this->descriptors->configurationService->importApp(import: new AppImport(
 			appId: self::CONFIG_APP_ID,
 			data: $data,
-			version: self::REGISTER_VERSION,
+			version: DescriptorVersion::of(data: $data),
 			force: false
-		);
+		));
 	}//end importDescriptor()
 
 	/**
@@ -208,24 +286,42 @@ class SeedVocabularyRegister implements IRepairStep {
 	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
 	private function seedFixture(string $path, IOutput $output): void {
+		$jsonLd = self::fixtureJsonLd(path: $path, output: $output);
+		if ($jsonLd === null) {
+			return;
+		}
+
+		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
+		$report = (new SystemOperationContext())->assertSystem(
+			what: 'seed TOOI vocabulary fixture',
+			operation: fn (): array => $this->importService->importJsonLd(jsonLd: $jsonLd)
+		);
+
+		$output->info(self::seededLine(report: $report));
+	}//end seedFixture()
+
+	/**
+	 * The fixture's JSON-LD, or null with a warning when the file is missing or not valid JSON.
+	 *
+	 * @param string  $path   The fixture file.
+	 * @param IOutput $output The repair output.
+	 *
+	 * @return array<string, mixed>|null The JSON-LD.
+	 */
+	private static function fixtureJsonLd(string $path, IOutput $output): ?array {
 		if (is_file($path) === false) {
 			$output->warning('TOOI vocabulary fixture not found: ' . $path);
-			return;
+			return null;
 		}
 
 		$jsonLd = json_decode((string)file_get_contents($path), true);
 		if (is_array($jsonLd) === false) {
 			$output->warning('TOOI vocabulary fixture is not valid JSON: ' . $path);
-			return;
+			return null;
 		}
 
-		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		$report = SystemOperationContext::run(
-			fn (): array => $this->importService->importJsonLd(jsonLd: $jsonLd)
-		);
-
-		$output->info(self::seededLine(report: $report));
-	}//end seedFixture()
+		return $jsonLd;
+	}//end fixtureJsonLd()
 
 	/**
 	 * The line for a seeded fixture: its scheme and the importer's counts.

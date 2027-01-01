@@ -29,19 +29,20 @@ use OCA\OpenRegister\Service\Flow\FlowRunSubjectRecorder;
 use OCA\OpenRegister\Service\Flow\FlowRunSubjects;
 use OCA\OpenRegister\Service\Flow\FlowSubjectCandidates;
 use OCA\OpenRegister\Service\Flow\FlowSubjectClaim;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use UnexpectedValueException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowRunSubjectRecorder
- * @uses \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunSubjects
- * @uses \OCA\OpenRegister\Service\Flow\FlowSubjectCandidates
- * @uses \OCA\OpenRegister\Service\Flow\FlowSubjectClaim
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowRunSubjectRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunSubjects::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSubjectCandidates::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSubjectClaim::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FlowRunSubjectRecorderBehaviourTest extends TestCase {
 
 	private FlowRunMapperInterface&MockObject $runs;

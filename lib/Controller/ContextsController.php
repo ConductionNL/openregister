@@ -32,19 +32,16 @@ namespace OCA\OpenRegister\Controller;
 use OCA\OpenRegister\Controller\Support\ContextsControllerServices;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Service\JsonLd\JsonLdContextServiceInterface;
-use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolverInterface;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolvers;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http\Attribute\AnonRateLimit;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\AnonRateLimit;
+use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
-use OCP\IUserSession;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 
 /**
  * Serves JSON-LD context documents.
@@ -55,34 +52,6 @@ use OCP\IUserSession;
  */
 class ContextsController extends Controller {
 	/**
-	 * The register and schema mappers.
-	 *
-	 * @var SchemaCatalogInterface
-	 */
-	private readonly SchemaCatalogInterface $catalog;
-
-	/**
-	 * The JSON-LD context service.
-	 *
-	 * @var JsonLdContextServiceInterface
-	 */
-	private readonly JsonLdContextServiceInterface $contextService;
-
-	/**
-	 * The session, to tell a signed-in caller from an anonymous one.
-	 *
-	 * @var IUserSession
-	 */
-	private readonly IUserSession $userSession;
-
-	/**
-	 * Answers whether a schema is readable anonymously.
-	 *
-	 * @var PermissionCheckInterface
-	 */
-	private readonly PermissionCheckInterface $permissions;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IRequest                      $request        The current request.
@@ -90,13 +59,9 @@ class ContextsController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		ContextsControllerServices $services,
+		private readonly ContextsControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->catalog = $services->catalog;
-		$this->contextService = $services->contextService;
-		$this->userSession = $services->userSession;
-		$this->permissions = $services->permissions;
 	}//end __construct()
 
 	/**
@@ -114,11 +79,12 @@ class ContextsController extends Controller {
 	 *
 	 * @spec openspec/specs/json-ld-output/spec.md
 	 */
+	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function register(string $register): DataResponse {
 		try {
-			$registerEntity = $this->catalog->registers()->find($register);
-		} catch (DoesNotExistException|\Exception $e) {
+			$registerEntity = $this->services->catalog->registers()->find($register);
+		} catch (\Exception $e) {
 			return new DataResponse(['error' => 'Register not found'], Http::STATUS_NOT_FOUND);
 		}
 
@@ -127,7 +93,7 @@ class ContextsController extends Controller {
 			return new DataResponse(['error' => 'Register not found'], Http::STATUS_NOT_FOUND);
 		}
 
-		$contextMap = $this->contextService->buildRegisterContext(register: $registerEntity, schemas: $schemas);
+		$contextMap = $this->services->contextService->buildRegisterContext(register: $registerEntity, schemas: $schemas);
 		$etag = $this->buildEtag(register: $registerEntity, schemas: $schemas);
 
 		return $this->contextResponse(document: ['@context' => $contextMap], etag: $etag);
@@ -149,29 +115,51 @@ class ContextsController extends Controller {
 	 *
 	 * @spec openspec/specs/json-ld-output/spec.md
 	 */
+	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function schema(string $register, string $schema): DataResponse {
 		try {
-			$registerEntity = $this->catalog->registers()->find($register);
-		} catch (DoesNotExistException|\Exception $e) {
+			$registerEntity = $this->services->catalog->registers()->find($register);
+		} catch (\Exception $e) {
 			return new DataResponse(['error' => 'Register not found'], Http::STATUS_NOT_FOUND);
 		}
 
-		// REGISTER-SCOPED. The two refs used to be resolved INDEPENDENTLY, so the
-		// `{register}` segment named a register whose context document then
-		// described a schema from somewhere else entirely — a JSON-LD `@context`
-		// is a published contract, and publishing another app's term definitions
-		// under this register's URL is a durable, cacheable wrong answer.
-		//
-		// The sibling {@see loadSchemas()} was already scoped: it walks
-		// `$register->getSchemas()`. This is the same boundary, applied to the
-		// single-schema variant.
+		$schemaEntity = $this->visibleSchemaWithin(register: $registerEntity, schema: $schema);
+		if ($schemaEntity instanceof DataResponse) {
+			return $schemaEntity;
+		}
+
+		$contextMap = $this->services->contextService->buildSchemaContext(register: $registerEntity, schema: $schemaEntity);
+		$etag = $this->buildEtag(register: $registerEntity, schemas: [$schemaEntity]);
+
+		return $this->contextResponse(document: ['@context' => $contextMap], etag: $etag);
+	}//end schema()
+
+	/**
+	 * The schema a register holds and the caller may see, or the 404 to answer instead.
+	 *
+	 * REGISTER-SCOPED. The two refs used to be resolved INDEPENDENTLY, so the
+	 * `{register}` segment named a register whose context document then
+	 * described a schema from somewhere else entirely — a JSON-LD `@context`
+	 * is a published contract, and publishing another app's term definitions
+	 * under this register's URL is a durable, cacheable wrong answer.
+	 *
+	 * The sibling {@see loadSchemas()} was already scoped: it walks
+	 * `$register->getSchemas()`. This is the same boundary, applied to the
+	 * single-schema variant.
+	 *
+	 * @param Register $register The register named in the URL.
+	 * @param string   $schema   The schema id, uuid or slug named in the URL.
+	 *
+	 * @return Schema|DataResponse The schema, or a 404 response.
+	 */
+	private function visibleSchemaWithin(Register $register, string $schema): Schema|DataResponse {
 		try {
 			$schemaEntity = (RegisterScopedSchemaResolvers::over(
-				registerMapper: $this->catalog->registers(),
-				schemaMapper: $this->catalog->schemas()
-			))->resolveSchemaWithin(register: $registerEntity, schemaRef: $schema);
-		} catch (DoesNotExistException|\Exception $e) {
+				registerMapper: $this->services->catalog->registers(),
+				schemaMapper: $this->services->catalog->schemas()
+			))->resolveSchemaWithin(register: $register, schemaRef: $schema);
+		} catch (\Exception $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		}
 
@@ -179,11 +167,8 @@ class ContextsController extends Controller {
 			return new DataResponse(['error' => 'Schema not found'], Http::STATUS_NOT_FOUND);
 		}
 
-		$contextMap = $this->contextService->buildSchemaContext(register: $registerEntity, schema: $schemaEntity);
-		$etag = $this->buildEtag(register: $registerEntity, schemas: [$schemaEntity]);
-
-		return $this->contextResponse(document: ['@context' => $contextMap], etag: $etag);
-	}//end schema()
+		return $schemaEntity;
+	}//end visibleSchemaWithin()
 
 	/**
 	 * Load the schema entities belonging to a register, skipping any that fail
@@ -197,7 +182,7 @@ class ContextsController extends Controller {
 		$schemas = [];
 		foreach ($register->getSchemas() as $schemaId) {
 			try {
-				$schemas[] = $this->catalog->schemas()->find($schemaId);
+				$schemas[] = $this->services->catalog->schemas()->find($schemaId);
 			} catch (\Throwable $e) {
 				// Skip unresolvable schema references; the context document
 				// covers the schemas that actually exist.
@@ -233,7 +218,7 @@ class ContextsController extends Controller {
 	 */
 	private function isPublished(Schema $schema): bool {
 		try {
-			return $this->permissions->hasPermission(schema: $schema, action: 'read');
+			return $this->services->permissions->hasPermission(ask: new PermissionAsk(schema: $schema, action: 'read'));
 		} catch (\Throwable $e) {
 			return false;
 		}
@@ -245,7 +230,7 @@ class ContextsController extends Controller {
 	 * @return bool True for an anonymous caller.
 	 */
 	private function isAnonymous(): bool {
-		return $this->userSession->getUser() === null;
+		return $this->services->userSession->getUser() === null;
 	}//end isAnonymous()
 
 	/**
@@ -297,17 +282,10 @@ class ContextsController extends Controller {
 	 * @return DataResponse The response (200 or 304), with JSON-LD headers.
 	 */
 	private function contextResponse(array $document, string $etag): DataResponse {
-		$cacheControl = 'public, max-age=3600';
-		if ($this->isAnonymous() === false) {
-			$cacheControl = 'private, max-age=3600';
-		}
-
-		$ifNoneMatch = $this->request->getHeader('If-None-Match');
+		$cacheControl = $this->cacheControl();
+		$ifNoneMatch  = $this->request->getHeader('If-None-Match');
 		if ($ifNoneMatch !== '' && trim($ifNoneMatch) === $etag) {
-			$notModified = new DataResponse([], Http::STATUS_NOT_MODIFIED);
-			$notModified->addHeader('ETag', $etag);
-			$notModified->addHeader('Cache-Control', $cacheControl);
-			return $notModified;
+			return self::notModified(etag: $etag, cacheControl: $cacheControl);
 		}
 
 		$response = new DataResponse($document);
@@ -316,4 +294,33 @@ class ContextsController extends Controller {
 		$response->addHeader('Cache-Control', $cacheControl);
 		return $response;
 	}//end contextResponse()
+
+	/**
+	 * The Cache-Control of a context document: public for an anonymous caller, else private,
+	 * because a signed-in caller may see unpublished schemas.
+	 *
+	 * @return string The Cache-Control value.
+	 */
+	private function cacheControl(): string {
+		if ($this->isAnonymous() === false) {
+			return 'private, max-age=3600';
+		}
+
+		return 'public, max-age=3600';
+	}//end cacheControl()
+
+	/**
+	 * The 304 for a caller whose If-None-Match matches the document's ETag.
+	 *
+	 * @param string $etag         The ETag value.
+	 * @param string $cacheControl The Cache-Control value.
+	 *
+	 * @return DataResponse The 304 response.
+	 */
+	private static function notModified(string $etag, string $cacheControl): DataResponse {
+		$notModified = new DataResponse([], Http::STATUS_NOT_MODIFIED);
+		$notModified->addHeader('ETag', $etag);
+		$notModified->addHeader('Cache-Control', $cacheControl);
+		return $notModified;
+	}//end notModified()
 }//end class

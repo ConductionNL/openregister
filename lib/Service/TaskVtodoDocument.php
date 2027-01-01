@@ -30,8 +30,10 @@ use Exception;
 use OCA\OpenRegister\Kernel\Contracts\LinkedTaskDraft;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\TaskLocation;
+use OCA\OpenRegister\Service\Task\ObjectTaskAssignment;
 use OCA\OpenRegister\Service\Task\VtodoReader;
-use Sabre\VObject\Reader;
+use Sabre\VObject\Document;
+use Sabre\VObject\Parser\MimeDir;
 
 /**
  * Composes and edits VTODO documents; it reads no calendar and decides no access.
@@ -73,7 +75,7 @@ final class TaskVtodoDocument {
 	 * @return array|null Task array or null if not a VTODO
 	 */
 	public function taskOf(string $calendarData, TaskLocation $at): ?array {
-		$vtodo = Reader::read($calendarData)->VTODO;
+		$vtodo = $this->firstVtodo(document: (new MimeDir())->parse($calendarData));
 		if ($vtodo === null) {
 			return null;
 		}
@@ -84,8 +86,9 @@ final class TaskVtodoDocument {
 	/**
 	 * The document of a new standalone task linked to an object.
 	 *
-	 * @param ObjectRef       $ref   The register ID, schema ID and UUID of the object to link.
-	 * @param LinkedTaskDraft $draft The object title for the LINK label, and the task data.
+	 * @param ObjectRef           $ref        The register ID, schema ID and UUID of the object to link.
+	 * @param LinkedTaskDraft     $draft      The object title for the LINK label, and the task data.
+	 * @param ObjectTaskAssignment|null $assignment Who the task is for and who set it; null writes no assignee.
 	 *
 	 * @return array{uri: string, calendarData: string} The object URI and the iCalendar document.
 	 *
@@ -93,13 +96,14 @@ final class TaskVtodoDocument {
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
-	public function composeFor(ObjectRef $ref, LinkedTaskDraft $draft): array {
+	public function composeFor(ObjectRef $ref, LinkedTaskDraft $draft, ?ObjectTaskAssignment $assignment = null): array {
 		$uid = strtoupper(bin2hex(random_bytes(16)));
 		$link = [$ref->register, $ref->schema, $ref->id];
 		return ['uri' => $uid . '.ics', 'calendarData' => implode("\r\n", [
 			...$this->openingLines(uid: $uid, summary: ($draft->data['summary'] ?? 'Untitled task')),
 			...$this->detailLines(data: $draft->data),
 			...$this->propertyLines(link: $link, fields: ($draft->data['fields'] ?? null)),
+			...($assignment?->lines() ?? []),
 			...$this->closingLines(link: $link, objectTitle: $draft->objectTitle),
 		]) . "\r\n"];
 	}//end composeFor()
@@ -115,8 +119,8 @@ final class TaskVtodoDocument {
 	 * @throws Exception When the document holds no VTODO or a due date cannot be parsed.
 	 */
 	public function withChanges(mixed $existing, array $data): string {
-		$vcalendar = Reader::read($existing);
-		$vtodo = $vcalendar->VTODO;
+		$vcalendar = (new MimeDir())->parse($existing);
+		$vtodo = $this->firstVtodo(document: $vcalendar);
 		if ($vtodo === null) {
 			throw new Exception('Calendar object is not a VTODO');
 		}
@@ -169,7 +173,7 @@ final class TaskVtodoDocument {
 	 * @throws Exception When the document holds no VTODO.
 	 */
 	public function withStatus(string $existing, string $status): string {
-		$vcalendar = Reader::read($existing);
+		$vcalendar = (new MimeDir())->parse($existing);
 		$vtodo = ($vcalendar->select('VTODO')[0] ?? null);
 		if ($vtodo === null) {
 			throw new Exception('Calendar object is not a VTODO');
@@ -250,10 +254,11 @@ final class TaskVtodoDocument {
 	 * @param string                           $objectTitle The object title for the LINK label.
 	 *
 	 * @return list<string> The iCalendar lines.
+	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
 	private function closingLines(array $link, string $objectTitle): array {
 		return [
-			'LINK;LINKREL="related";LABEL="' . $this->escape(text: $objectTitle) . '";VALUE=URI:/apps/openregister/api/objects/' . implode('/', $link),
+			'LINK;LINKREL="related";LABEL="' . $this->escape(text: $objectTitle) . '";VALUE=URI:/apps/openregister/api/v1/objects/' . implode('/', $link),
 			'END:VTODO',
 			'END:VCALENDAR',
 		];
@@ -275,7 +280,11 @@ final class TaskVtodoDocument {
 		$vtodo->STATUS = strtoupper($data['status']);
 		if (strtoupper($data['status']) === 'COMPLETED') {
 			$vtodo->COMPLETED = gmdate(self::UTC);
+			return;
 		}
+
+		// A reopened task (an undo) is no longer completed, as the Tasks app writes it.
+		unset($vtodo->COMPLETED);
 	}//end applyStatus()
 
 	/**
@@ -333,4 +342,20 @@ final class TaskVtodoDocument {
 	private function escape(string $text): string {
 		return strtr($text, ['\\' => '\\\\', "\n" => '\\n', ',' => '\\,', ';' => '\\;']);
 	}//end escape()
+
+	/**
+	 * The first VTODO of a parsed iCalendar document, or null when it has none.
+	 *
+	 * @param Document $document The parsed document.
+	 *
+	 * @return mixed The VTODO component.
+	 */
+	private function firstVtodo(Document $document): mixed {
+		$todos = $document->select('VTODO');
+		if ($todos === []) {
+			return null;
+		}
+
+		return current($todos);
+	}//end firstVtodo()
 }//end class

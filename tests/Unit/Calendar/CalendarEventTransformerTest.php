@@ -13,7 +13,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Calendar;
+namespace OCA\OpenRegister\Tests\Unit\Calendar;
 
 use OCA\OpenRegister\Calendar\CalendarDefinition;
 use OCA\OpenRegister\Calendar\CalendarEventTransformer;
@@ -158,6 +158,24 @@ class CalendarEventTransformerTest extends TestCase {
 		$this->assertSame('Kerkstraat 42', $result['objects'][0]['LOCATION'][0]);
 	}
 
+	public function testAnEmptyLocationValueAddsNoLocation(): void {
+		$object = $this->createObjectEntity([
+			'startdatum' => '2026-03-25',
+			'naam' => 'Test',
+			'locatie' => '',
+		]);
+		$config = [
+			'enabled' => true,
+			'dtstart' => 'startdatum',
+			'titleTemplate' => '{naam}',
+			'locationField' => 'locatie',
+		];
+
+		$result = $this->transformer->transform($object, new CalendarDefinition($this->schema, $config));
+
+		$this->assertArrayNotHasKey('LOCATION', $result['objects'][0]);
+	}
+
 	public function testStatusMappingWithConfiguredMapping(): void {
 		$object = $this->createObjectEntity([
 			'startdatum' => '2026-03-25',
@@ -230,6 +248,24 @@ class CalendarEventTransformerTest extends TestCase {
 		$result = $this->transformer->transform($object, new CalendarDefinition($this->schema, $config));
 
 		$this->assertSame('/apps/openregister/objects/5/12/abc-123', $result['objects'][0]['URL'][0]);
+	}
+
+	/**
+	 * With the URL generator the event URL is absolute (RFC 5545 URL is a URI) and
+	 * carries the instance's public address.
+	 */
+	public function testUrlIsAbsoluteThroughTheUrlGenerator(): void {
+		$urls = $this->createMock(\OCP\IURLGenerator::class);
+		$urls->expects($this->once())->method('linkToRouteAbsolute')
+			->with('openregister.ui.objectDetail', ['register' => '5', 'schema' => '12', 'id' => 'abc-123'])
+			->willReturn('https://raad.gemeente.nl/apps/openregister/objects/5/12/abc-123');
+
+		$object = $this->createObjectEntity(['startdatum' => '2026-03-25', 'naam' => 'Test'], 'abc-123', 5);
+		$config = ['enabled' => true, 'dtstart' => 'startdatum', 'titleTemplate' => '{naam}'];
+
+		$result = (new CalendarEventTransformer($urls))->transform($object, new CalendarDefinition($this->schema, $config));
+
+		$this->assertSame('https://raad.gemeente.nl/apps/openregister/objects/5/12/abc-123', $result['objects'][0]['URL'][0]);
 	}
 
 	public function testCategoriesIncludeOpenRegisterAndSchemaName(): void {
@@ -352,6 +388,32 @@ class CalendarEventTransformerTest extends TestCase {
 		$result = $this->transformer->transform($object, new CalendarDefinition($this->schema, $config));
 
 		$this->assertSame('20260410', $result['objects'][0]['DTEND'][0]);
+	}
+
+	/**
+	 * A configured end field the object leaves empty falls back to the default end: the next day for an all-day event.
+	 *
+	 * @return void
+	 */
+	public function testAConfiguredEndFieldTheObjectLeavesEmptyEndsTheNextDay(): void {
+		$object = $this->createObjectEntity([
+			'startdatum' => '2026-03-25',
+			'einddatum' => '',
+			'naam' => 'Test',
+		]);
+
+		$config = [
+			'enabled' => true,
+			'dtstart' => 'startdatum',
+			'dtend' => 'einddatum',
+			'titleTemplate' => '{naam}',
+			'allDay' => true,
+		];
+
+		$result = $this->transformer->transform($object, new CalendarDefinition($this->schema, $config));
+
+		$this->assertSame('20260326', $result['objects'][0]['DTEND'][0]);
+		$this->assertSame('DATE', $result['objects'][0]['DTEND'][1]['VALUE']);
 	}
 
 	public function testNaiveDateTimeKeepsZSuffix(): void {
@@ -518,4 +580,50 @@ class CalendarEventTransformerTest extends TestCase {
 		$this->assertNotNull($result);
 		$this->assertSame('19700101T000000Z', $result['objects'][0]['DTSTART'][0]);
 	}
+
+	/**
+	 * A date-only field on an all-day schema is a DATE event from that day to
+	 * the next, with no time in either value.
+	 *
+	 * @spec openspec/specs/calendar-provider/spec.md#scenario-all-day-events-from-date-only-fields
+	 *
+	 * @return void
+	 */
+	public function testADateOnlyFieldGivesAnAllDayEventEndingTheNextDay(): void {
+		$object = $this->createObjectEntity(['publicatiedatum' => '2026-03-25', 'naam' => 'Besluit']);
+		$config = ['enabled' => true, 'dtstart' => 'publicatiedatum', 'titleTemplate' => '{naam}', 'allDay' => true];
+
+		$vevent = $this->transformer->transform($object, new CalendarDefinition($this->schema, $config))['objects'][0];
+
+		$this->assertSame(['20260325', ['VALUE' => 'DATE']], $vevent['DTSTART']);
+		$this->assertSame(['20260326', ['VALUE' => 'DATE']], $vevent['DTEND']);
+	}//end testADateOnlyFieldGivesAnAllDayEventEndingTheNextDay()
+
+	/**
+	 * Without a dtend field the event still has an end: the start plus one day
+	 * for an all-day deadline, plus one hour for a timed one.
+	 *
+	 * @spec openspec/specs/calendar-provider/spec.md#scenario-events-without-dtend-configured-use-dtstart-as-single-point
+	 *
+	 * @return void
+	 */
+	public function testWithoutADtendTheEventEndsADayOrAnHourAfterItsStart(): void {
+		$allDay = $this->transformer->transform(
+			$this->createObjectEntity(['deadline' => '2026-04-01', 'naam' => 'Termijn']),
+			new CalendarDefinition($this->schema, ['enabled' => true, 'dtstart' => 'deadline', 'titleTemplate' => '{naam}', 'allDay' => true])
+		)['objects'][0];
+		$timed  = $this->transformer->transform(
+			$this->createObjectEntity(['deadline' => '2026-04-01T09:30:00Z', 'naam' => 'Termijn']),
+			new CalendarDefinition($this->schema, ['enabled' => true, 'dtstart' => 'deadline', 'titleTemplate' => '{naam}', 'allDay' => false])
+		)['objects'][0];
+
+		$this->assertSame(
+			[['20260401', ['VALUE' => 'DATE']], ['20260402', ['VALUE' => 'DATE']]],
+			[$allDay['DTSTART'], $allDay['DTEND']]
+		);
+		$this->assertSame(
+			[['20260401T093000Z', ['VALUE' => 'DATE-TIME']], ['20260401T103000Z', ['VALUE' => 'DATE-TIME']]],
+			[$timed['DTSTART'], $timed['DTEND']]
+		);
+	}//end testWithoutADtendTheEventEndsADayOrAnHourAfterItsStart()
 }

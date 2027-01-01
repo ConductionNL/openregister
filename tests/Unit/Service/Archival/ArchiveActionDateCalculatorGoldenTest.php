@@ -14,17 +14,18 @@ declare(strict_types=1);
  * @license  EUPL-1.2
  */
 
-namespace Unit\Service\Archival;
+namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use DateTime;
 use Exception;
 use OCA\OpenRegister\Service\Archival\ArchiveActionDateCalculator;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use Psr\Log\NullLogger;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Service\Archival\RecordDating;
+use OCA\OpenRegister\Service\RetentionClock;
 
 /**
  * Golden outcomes of ArchiveActionDateCalculator.
@@ -39,8 +40,8 @@ class ArchiveActionDateCalculatorGoldenTest extends TestCase {
 	 * @return ArchiveActionDateCalculator The calculator.
 	 */
 	private function calculator(array $related = []): ArchiveActionDateCalculator {
-		$mapper = $this->createMock(MagicMapperInterface::class);
-		$mapper->method('find')->willReturnCallback(
+		$mapper = $this->createMock(ObjectReaderInterface::class);
+		$mapper->method('findOne')->willReturnCallback(
 			static function (string|int $reference) use ($related): ObjectEntity {
 				if (array_key_exists((string)$reference, $related) === false) {
 					throw new Exception('not found');
@@ -96,7 +97,7 @@ class ArchiveActionDateCalculatorGoldenTest extends TestCase {
 		$out = [];
 		foreach ($cases as $case) {
 			$object = $this->record(data: $case[1]);
-			$out[] = $calculator->calculate($object, $this->schema(archive: $case[0]), $case[2]);
+			$out[] = $calculator->calculate(new RetentionClock(object: $object, schema: $this->schema(archive: $case[0]), retentionPeriod: $case[2]));
 			$out[] = $object->getCreated()->format('c');
 		}
 

@@ -21,14 +21,16 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\Configuration;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
 /**
  * Golden hydration for Configuration.
- *
- * @covers \OCA\OpenRegister\Db\Configuration
  */
+#[CoversClass(\OCA\OpenRegister\Db\Configuration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 final class ConfigurationHydrateGoldenTest extends TestCase {
 
 	/**

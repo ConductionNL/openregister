@@ -39,6 +39,7 @@ abstract class CoreIntegrationProvider extends AbstractIntegrationProvider {
 	 *
 	 * @spec openspec/changes/pluggable-integration-registry/tasks.md#task-2
 	 */
+	#[\Override]
 	public function getGroup(): ?string {
 		return 'core';
 	}//end getGroup()
@@ -50,6 +51,7 @@ abstract class CoreIntegrationProvider extends AbstractIntegrationProvider {
 	 *
 	 * @spec openspec/changes/pluggable-integration-registry/tasks.md#task-2
 	 */
+	#[\Override]
 	public function getRequiredApp(): ?string {
 		return null;
 	}//end getRequiredApp()
@@ -61,6 +63,7 @@ abstract class CoreIntegrationProvider extends AbstractIntegrationProvider {
 	 *
 	 * @spec openspec/changes/pluggable-integration-registry/tasks.md#task-2
 	 */
+	#[\Override]
 	public function isEnabled(): bool {
 		return true;
 	}//end isEnabled()

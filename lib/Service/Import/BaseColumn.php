@@ -26,7 +26,8 @@ namespace OCA\OpenRegister\Service\Import;
  * A column of a base table, in the neutral shape every base reader produces.
  *
  * The type is one of the TYPE_* constants. A link column names the table it
- * links to and whether a row may link to more than one row there.
+ * links to and whether a row may link to more than one row there. A file
+ * column's cells hold attachments in the shape of {@see BaseAttachments}.
  *
  * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
  */
@@ -43,6 +44,7 @@ final class BaseColumn {
 	public const TYPE_URL = 'url';
 	public const TYPE_LIST = 'list';
 	public const TYPE_LINK = 'link';
+	public const TYPE_FILE = 'file';
 
 	/**
 	 * Constructor.

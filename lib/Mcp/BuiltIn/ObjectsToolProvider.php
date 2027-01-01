@@ -63,41 +63,12 @@ class ObjectsToolProvider extends AbstractBuiltInToolProvider {
 	}//end __construct()
 
 	/**
-	 * The tool definitions.
+	 * The tool descriptors, in a JSON file beside this provider; the action and paging
+	 * properties there match CrudToolSchema.
 	 *
-	 * @var array<int, array<string, mixed>>
+	 * @var string
 	 */
-	protected const TOOLS = [
-		[
-			'id' => self::TOOL_ID,
-			'name' => 'objects',
-			'description' => 'Manage objects (data records stored in a register under a schema)',
-			'inputSchema' => [
-				'type' => 'object',
-				'properties' => [
-					...CrudToolSchema::ACTION,
-					'register' => [
-						'type' => 'integer',
-						'description' => 'Register ID (required for all object actions)',
-					],
-					'schema' => [
-						'type' => 'integer',
-						'description' => 'Schema ID (required for all object actions)',
-					],
-					'id' => [
-						'type' => 'string',
-						'description' => 'Object UUID (required for get, update, delete)',
-					],
-					'data' => [
-						'type' => 'object',
-						'description' => 'Object data fields (for create and update)',
-					],
-					...CrudToolSchema::PAGING,
-				],
-				'required' => ['action', 'register', 'schema'],
-			],
-		],
-	];
+	protected const TOOLS_FILE = __DIR__ . '/objects-mcp-tools.json';
 
 	/**
 	 * Invoke the objects tool.
@@ -108,19 +79,15 @@ class ObjectsToolProvider extends AbstractBuiltInToolProvider {
 	 * @return array<string, mixed> JSON-encodable result
 	 *
 	 * @throws InvalidArgumentException If action is unknown or required params missing
+	 *
+	 * @spec openspec/specs/ai-mcp/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The tool-provider contract passes the tool id;
+	 *     this provider serves one tool.
 	 */
+	#[\Override]
 	public function invokeTool(string $toolId, array $arguments): array {
-		$registerId = $arguments['register'] ?? null;
-		$schemaId = $arguments['schema'] ?? null;
-
-		if ($registerId === null || $schemaId === null) {
-			throw new InvalidArgumentException(
-				'Both register and schema IDs are required for object operations'
-			);
-		}
-
-		$this->objectService->setRegister($registerId);
-		$this->objectService->setSchema($schemaId);
+		$this->scopeTo(arguments: $arguments);
 
 		$action = $arguments['action'] ?? null;
 
@@ -133,6 +100,28 @@ class ObjectsToolProvider extends AbstractBuiltInToolProvider {
 			default => throw new InvalidArgumentException('Unknown action: ' . $action),
 		};
 	}//end invokeTool()
+
+	/**
+	 * Point the object service at the register and schema the arguments name.
+	 *
+	 * @param array<string, mixed> $arguments The tool arguments, with register and schema.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When either is missing.
+	 */
+	private function scopeTo(array $arguments): void {
+		$registerId = $arguments['register'] ?? null;
+		$schemaId   = $arguments['schema'] ?? null;
+		if ($registerId === null || $schemaId === null) {
+			throw new InvalidArgumentException(
+				'Both register and schema IDs are required for object operations'
+			);
+		}
+
+		$this->objectService->setRegister($registerId);
+		$this->objectService->setSchema($schemaId);
+	}//end scopeTo()
 
 	/**
 	 * List objects.
@@ -172,11 +161,11 @@ class ObjectsToolProvider extends AbstractBuiltInToolProvider {
 	 * @return array<string, mixed> Serialized object
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-only-a-person-opening-an-object-counts-as-recently-opened
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function getObject(array $arguments): array {
 		$this->requireParam(arguments: $arguments, param: 'id');
-		$object = WriteCause::asLookup(fn () => $this->objectService->find($arguments['id']));
+		$object = (new WriteCause())->asLookup(fn () => $this->objectService->find($arguments['id']));
 		return $object->jsonSerialize();
 	}//end getObject()
 
@@ -200,14 +189,14 @@ class ObjectsToolProvider extends AbstractBuiltInToolProvider {
 	 *
 	 * @return array<string, mixed> Serialized updated object
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function updateObject(array $arguments): array {
 		$this->requireParam(arguments: $arguments, param: 'id');
 		$this->requireParam(arguments: $arguments, param: 'data');
 		// Read in the caller's scope first: the save then checks and writes that
 		// object, in its own register and schema, by its uuid.
-		$existing = WriteCause::asLookup(fn () => $this->objectService->find($arguments['id']));
+		$existing = (new WriteCause())->asLookup(fn () => $this->objectService->find($arguments['id']));
 		$object = $this->objectService->saveObject(
 			object: $arguments['data'],
 			options: new ObjectSaveOptions(

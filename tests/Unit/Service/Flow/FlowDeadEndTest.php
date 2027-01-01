@@ -82,6 +82,9 @@ class FlowDeadEndTest extends TestCase {
 	/**
 	 * A node whose token has nowhere to go is reported, by name.
 	 *
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-forgotten-sink-is-named
+	 * @e2e flow-engine::a-forgotten-sink-is-named
+	 *
 	 * @return void
 	 */
 	public function testSinkNodeIsReported(): void {
@@ -105,6 +108,9 @@ class FlowDeadEndTest extends TestCase {
 	 *
 	 * Without this the test above proves only that the method returns a
 	 * non-empty list — which a check hardcoded to complain would also do.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-wired-graph-reports-nothing
+	 * @e2e flow-engine::a-wired-graph-reports-nothing
 	 *
 	 * @return void
 	 */
@@ -145,6 +151,9 @@ class FlowDeadEndTest extends TestCase {
 	 *
 	 * This is what a migrated flow needs: a sink whose step is an ordinary
 	 * action, which was a legitimate end of a path under the old reading.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-exit-true-ends-a-path-whose-type-is-not-terminal
+	 * @e2e flow-engine::exit-true-ends-a-path-whose-type-is-not-terminal
 	 *
 	 * @return void
 	 */

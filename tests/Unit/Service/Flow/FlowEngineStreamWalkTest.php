@@ -23,7 +23,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+ * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
  */
 
 declare(strict_types=1);
@@ -39,14 +39,20 @@ use OCA\OpenRegister\Service\Flow\FlowEngine;
 use OCA\OpenRegister\Service\Flow\FlowFiring;
 use OCA\OpenRegister\Service\Flow\FlowFiringResult;
 use OCA\OpenRegister\Service\Flow\FlowItems;
+use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\FlowOversightRegistry;
 use OCA\OpenRegister\Service\Flow\FlowRunMarkingStore;
 use OCA\OpenRegister\Service\Flow\FlowRunStart;
+use OCA\OpenRegister\Service\Flow\FlowResumeState;
 use OCA\OpenRegister\Service\Flow\FlowStepDispatcher;
+use OCA\OpenRegister\Service\Flow\FlowStepFailure;
 use OCA\OpenRegister\Service\Flow\FlowStreamHalt;
 use OCA\OpenRegister\Service\Flow\FlowStreamWalk;
 use OCA\OpenRegister\Service\Flow\FlowSuspension;
 use OCA\OpenRegister\Service\Flow\IFlowOversightCheck;
+use OCA\OpenRegister\Service\Flow\Nodes\WaitNode;
+use OCP\IL10N;
+use OCP\IURLGenerator;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -254,6 +260,7 @@ class FlowEngineStreamWalkTest extends TestCase {
 		$walk->method('park')->willReturnCallback(function (FlowStreamHalt $halt, ?DateTime $resumeAt) use (&$parked): void {
 			$id = $halt->streamId;
 			$this->seen['parked'][] = $id;
+			$this->seen['resumeAt'][] = $resumeAt;
 			$parked[$id] = true;
 		});
 		$walk->method('endStream')->willReturnCallback(function (FlowStreamHalt $halt, string $status) use (&$streams): void {
@@ -320,6 +327,110 @@ class FlowEngineStreamWalkTest extends TestCase {
 		$this->assertCount(3, $committed);
 	}//end testAHumanTaskOnOneBranchDoesNotStopItsSibling()
 
+	/**
+	 * A real wait node on one branch, carrying the run's item, parks only its own
+	 * stream with the moment it resolved, and the sibling branch keeps advancing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	public function testAWaitCarryingWorkParksItsStreamWithItsResumeAtAndTheSiblingAdvances(): void {
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+		$wait       = new WaitNode($l10n, $this->createMock(IURLGenerator::class));
+		$dispatcher = new class ($wait) implements FlowStepDispatcher {
+			/** @var array<int, string> */
+			public array $dispatched = [];
+
+			public ?DateTime $askedFor = null;
+
+			public function __construct(private readonly WaitNode $wait) {
+			}
+
+			public function dispatch(array $step, array $items, array $context): array {
+				$this->dispatched[] = (string)($step['id'] ?? '');
+				if (($step['id'] ?? '') !== 'advice') {
+					return $items;
+				}
+
+				try {
+					return $this->wait->execute(new FlowNodeCall(items: $items, config: ['for' => '60 seconds'], context: []));
+				} catch (FlowSuspension $suspension) {
+					$this->askedFor = $suspension->getResumeAt();
+					throw $suspension;
+				}
+			}
+		};
+
+		$result = $this->walk($this->splitFlow(), $dispatcher, $this->fakeWalk());
+
+		$this->assertContains('hearing-done', $dispatcher->dispatched, 'the sibling branch must keep advancing');
+		$this->assertCount(1, $this->seen['parked'], 'only the waiting stream parks');
+		$this->assertInstanceOf(DateTime::class, $dispatcher->askedFor);
+		$this->assertEquals($dispatcher->askedFor, $this->seen['resumeAt'][0], 'the stream parks until the moment the wait resolved');
+		$this->assertSame(FlowEngine::STATUS_SUSPENDED, $result['status']);
+	}//end testAWaitCarryingWorkParksItsStreamWithItsResumeAtAndTheSiblingAdvances()
+
+	/**
+	 * A wait on a branch the routing left empty fires with no items, does not
+	 * suspend, and the branch that carries the item advances in the same pass.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	public function testAWaitOnAnEmptyBranchDoesNotPauseTheRun(): void {
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+		$wait = new WaitNode($l10n, $this->createMock(IURLGenerator::class));
+		$flow = [
+			'id' => 'routed',
+			'nodes' => [
+				['id' => 'start', 'type' => 'passthrough'],
+				['id' => 'dispatch-filter', 'type' => 'filter'],
+				['id' => 'dispatch-wait', 'type' => 'wait'],
+				['id' => 'collect', 'type' => 'passthrough'],
+				['id' => 'collect-done', 'type' => 'passthrough'],
+			],
+			'edges' => [
+				['id' => 'e1', 'from' => 'start', 'to' => 'dispatch-filter'],
+				['id' => 'e2', 'from' => 'dispatch-filter', 'to' => 'dispatch-wait'],
+				['id' => 'e3', 'from' => 'start', 'to' => 'collect'],
+				['id' => 'e4', 'from' => 'collect', 'to' => 'collect-done'],
+			],
+		];
+		$dispatcher = new class ($wait) implements FlowStepDispatcher {
+			/** @var array<int, string> */
+			public array $dispatched = [];
+
+			public function __construct(private readonly WaitNode $wait) {
+			}
+
+			public function dispatch(array $step, array $items, array $context): array {
+				$id = (string)($step['id'] ?? '');
+				$this->dispatched[] = $id;
+				if ($id === 'dispatch-filter') {
+					// The routing sends its only item to the collect branch.
+					return [];
+				}
+
+				if ($id === 'dispatch-wait') {
+					return $this->wait->execute(new FlowNodeCall(items: $items, config: ['for' => '60 seconds'], context: []));
+				}
+
+				return $items;
+			}
+		};
+
+		$result = $this->walk($flow, $dispatcher, $this->fakeWalk());
+
+		$this->assertContains('dispatch-wait', $dispatcher->dispatched, 'the wait on the empty branch fired');
+		$this->assertContains('collect-done', $dispatcher->dispatched, 'the collect branch advanced in the same pass');
+		$this->assertSame([], $this->seen['parked'], 'no stream parks');
+		$this->assertNotSame(FlowEngine::STATUS_SUSPENDED, $result['status']);
+	}//end testAWaitOnAnEmptyBranchDoesNotPauseTheRun()
+
 	public function testARefusedClaimSkipsTheCandidateWithoutDispatchingAndLeavesTheRunQueued(): void {
 		$this->refuse = ['hearing'];
 		$dispatcher = new StreamWalkDispatcher();
@@ -361,6 +472,34 @@ class FlowEngineStreamWalkTest extends TestCase {
 		$this->assertSame([], $dispatcher->dispatched);
 		$this->assertSame(FlowRun::STATUS_FAILED, $this->seen['finalized']['forced']);
 	}//end testTheCeilingCountsTheRunAcrossPasses()
+
+	public function testTheFlowsOwnMaxNodesLimitStopsTheStreamWalk(): void {
+		// The run has fired three times and the flow allows three: the stream
+		// walk fires nothing more and names the flow's own limit.
+		$this->firings = 3;
+		$this->run->setFirings(3);
+		$flow = ($this->splitFlow() + ['limits' => ['maxNodes' => 3]]);
+		$dispatcher = new StreamWalkDispatcher();
+		$result = $this->walk($flow, $dispatcher, $this->fakeWalk());
+
+		$this->assertSame(FlowEngine::STATUS_FAILED, $result['status']);
+		$this->assertSame('Flow stopped at its limit of 3 node executions (limits.maxNodes).', $result['error']);
+		$this->assertSame([], $dispatcher->dispatched);
+		$this->assertSame(FlowRun::STATUS_FAILED, $this->seen['finalized']['forced']);
+	}//end testTheFlowsOwnMaxNodesLimitStopsTheStreamWalk()
+
+	public function testTheStreamWalkFiresUpToTheFlowsOwnLimit(): void {
+		// One firing below the limit, the next firing is still allowed.
+		$this->firings = 2;
+		$this->run->setFirings(2);
+		$flow = ($this->splitFlow() + ['limits' => ['maxNodes' => 3]]);
+		$dispatcher = new StreamWalkDispatcher();
+		$result = $this->walk($flow, $dispatcher, $this->fakeWalk());
+
+		$this->assertNotSame([], $dispatcher->dispatched);
+		$this->assertSame(FlowEngine::STATUS_FAILED, $result['status']);
+		$this->assertStringContainsString('limits.maxNodes', (string)$result['error']);
+	}//end testTheStreamWalkFiresUpToTheFlowsOwnLimit()
 
 	public function testAnOversightRefusalEndsTheRunForEveryStream(): void {
 		$check = new class implements IFlowOversightCheck {
@@ -406,6 +545,38 @@ class FlowEngineStreamWalkTest extends TestCase {
 		$this->assertSame(FlowRun::STATUS_FAILED, $this->seen['ended'][0][1]);
 	}//end testATerminalStepFailureEndsTheStreamAndTheRun()
 
+	public function testAStepWithTriesLeftParksItsStreamUntilTheRetry(): void {
+		$flow = $this->splitFlow();
+		$flow['nodes'][2]['retry'] = ['attempts' => 2, 'delaySeconds' => 60, 'backoff' => 'fixed'];
+		$dispatcher = new StreamWalkDispatcher(failOn: 'hearing');
+
+		$result = $this->walk($flow, $dispatcher, $this->fakeWalk(), [FlowResumeState::CONTEXT_KEY => FlowResumeState::fromArray(stored: [])]);
+
+		$retrying = array_values(array_filter($result['log'], static fn (array $e): bool => ($e['outcome'] ?? '') === FlowStepFailure::RETRYING));
+		$this->assertCount(1, $retrying);
+		$this->assertSame(1, $retrying[0]['attempt']);
+		$this->assertArrayHasKey('streamId', $retrying[0]);
+		$this->assertNotContains('hearing-done', $dispatcher->dispatched);
+		$this->assertCount(1, $this->seen['parked'], 'only the retrying stream parks');
+		$this->assertSame([], $this->seen['ended']);
+		$this->assertSame(FlowEngine::STATUS_SUSPENDED, $result['status']);
+	}//end testAStepWithTriesLeftParksItsStreamUntilTheRetry()
+
+	public function testABranchingStepSendsItsFailedItemsDownTheErrorOutputOnItsStream(): void {
+		$flow = $this->splitFlow();
+		$flow['nodes'][2]['onError'] = 'branch';
+		$flow['nodes'][] = ['id' => 'hearing-failed', 'type' => 'passthrough'];
+		$flow['edges'][] = ['id' => 'e4', 'from' => 'hearing', 'fromExit' => 'error', 'to' => 'hearing-failed'];
+		$dispatcher = new StreamWalkDispatcher(failOn: 'hearing');
+
+		$result = $this->walk($flow, $dispatcher, $this->fakeWalk());
+
+		$branched = array_values(array_filter($result['log'], static fn (array $e): bool => ($e['outcome'] ?? '') === FlowStepFailure::BRANCHED));
+		$this->assertCount(1, $branched);
+		$this->assertContains('hearing-failed', $dispatcher->dispatched);
+		$this->assertNotSame(FlowEngine::STATUS_FAILED, $result['status']);
+	}//end testABranchingStepSendsItsFailedItemsDownTheErrorOutputOnItsStream()
+
 	public function testASingleStreamFlowWalksExactlyAsTheLegacyWalk(): void {
 		$flow = [
 			'id' => 'linear',
@@ -442,6 +613,63 @@ class FlowEngineStreamWalkTest extends TestCase {
 		$this->assertSame(array_column($legacy['log'], 'status'), array_column($streamed['log'], 'status'));
 		$this->assertArrayNotHasKey('resumeAt', $streamed);
 	}//end testASingleStreamFlowWalksExactlyAsTheLegacyWalk()
+
+	/**
+	 * A one-branch flow whose step suspends parks as the single-stream walk
+	 * parks it: same stored marking, same resumeAt.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	public function testAOneBranchFlowThatSuspendsParksAsTheLegacyWalk(): void {
+		$flow = [
+			'id' => 'linear',
+			'nodes' => [
+				['id' => 'one', 'type' => 'passthrough'],
+				['id' => 'two', 'type' => 'wait'],
+				['id' => 'three', 'type' => 'passthrough'],
+			],
+			'edges' => [
+				['id' => 'e1', 'from' => 'one', 'to' => 'two'],
+				['id' => 'e2', 'from' => 'two', 'to' => 'three'],
+			],
+		];
+		$resumeAt   = new DateTime('2026-12-21T09:00:00+00:00');
+		$dispatcher = static fn (): FlowStepDispatcher => new class ($resumeAt) implements FlowStepDispatcher {
+			/** @var array<int, string> */
+			public array $dispatched = [];
+
+			public function __construct(private readonly DateTime $resumeAt) {
+			}
+
+			public function dispatch(array $step, array $items, array $context): array {
+				$this->dispatched[] = (string)($step['id'] ?? '');
+				if (($step['id'] ?? '') === 'two') {
+					throw new FlowSuspension(resumeAt: clone $this->resumeAt, reason: 'waiting');
+				}
+
+				return $items;
+			}
+		};
+
+		$legacyRun        = new FlowRun();
+		$legacyDispatcher = $dispatcher();
+		$legacy           = $this->engine->run(
+			start: (new FlowRunStart(flow: $flow, store: new FlowRunMarkingStore(run: $legacyRun), subject: new stdClass(), dispatcher: $legacyDispatcher)),
+			origin: new FlowRunOrigin(items: [FlowItems::item(json: ['n' => 1])])
+		);
+
+		$streamDispatcher = $dispatcher();
+		$streamed         = $this->walk($flow, $streamDispatcher, $this->fakeWalk());
+
+		$this->assertSame(FlowEngine::STATUS_SUSPENDED, $legacy['status']);
+		$this->assertSame($legacy['status'], $streamed['status']);
+		$this->assertSame($legacyDispatcher->dispatched, $streamDispatcher->dispatched);
+		$this->assertSame($legacyRun->getMarking(), $this->run->getMarking());
+		$this->assertEquals($resumeAt, $legacy['resumeAt'] ?? null);
+		$this->assertEquals($legacy['resumeAt'] ?? null, $this->seen['resumeAt'][0] ?? null);
+	}//end testAOneBranchFlowThatSuspendsParksAsTheLegacyWalk()
 
 	public function testPerPlaceItemsSeedFromTheStoredColumnWhenPresent(): void {
 		// A resumed run whose branches produced different items: each branch

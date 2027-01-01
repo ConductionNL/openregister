@@ -16,6 +16,7 @@ immutable hash-chained audit trail (`AuditTrailMapper`) pinned to the DSAR proce
 - **WHEN** a handler applies a redaction to a case field
 - **THEN** the case MUST carry a `redactions` entry with the `field`, its `before` value, its `after` value, and the `ground`
 - **AND** the redaction MUST be recorded in the case's immutable audit trail
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Gdpr\Redaction\RedactionWriteServiceTest::testRedactionRecordsBeforeAfterAndGround
 
 ### Requirement: Redaction is distinct from erase-time pseudonymise
 The redaction write path SHALL be distinct from the erase-time pseudonymise already performed by
@@ -28,5 +29,6 @@ replace or trigger statutory erasure.
 - **WHEN** a handler applies a field-level redaction
 - **THEN** the erase-time pseudonymise path MUST NOT be invoked
 - **AND** the resulting redaction entry MUST be distinguishable from an erase pseudonymise record
+- @e2e exclude covered by tests/Unit/Service/Gdpr/Redaction/RedactionWriteServiceTest.php::testServiceDoesNotDependOnEraseService and ::testRedactionRecordsBeforeAfterAndGround (phpunit)
 
 @e2e A steward redacts a field on a case, and the case shows a redactions entry with before/after and ground in the audit trail, without any statutory erasure being triggered.

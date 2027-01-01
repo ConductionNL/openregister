@@ -35,22 +35,24 @@ use OCA\OpenRegister\Db\TalkLinkMapperInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkConversations;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkStore;
-use OCA\OpenRegister\Service\Party\PartyService;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Service\ExampleSet\HeldTalkCall;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkConversations
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\TalkLink
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFieldRules
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRow
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRowShape
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkRoom
- * @uses \OCA\OpenRegister\Service\ExampleSet\HeldTalkCall
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkConversations::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TalkLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFieldRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkRoom::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\HeldTalkCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectLinkSeeds::class)]
 class ExampleSetTalkConversationsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__.'/fixtures/example-set-talk-conversations-golden.json';
 
@@ -104,8 +106,8 @@ class ExampleSetTalkConversationsGoldenTest extends TestCase {
 	private function subject(): ExampleSetTalkConversations {
 		$services  = [
 			ExampleSetTalkStore::class => $this->talkStore(),
-			TalkLinkMapperInterface::class => $this->linkMapper(),
-			PartyService::class        => $this->parties(),
+			\OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectLinkSeedsInterface::class => new \OCA\OpenRegister\Service\ObjectLinkSeeds($this->createMock(\OCA\OpenRegister\Db\EmailLinkMapperInterface::class), $this->createMock(\OCA\OpenRegister\Db\DeckLinkMapperInterface::class), $this->linkMapper(), $this->createMock(\OCA\OpenRegister\Db\CalendarLinkMapperInterface::class)),
+			ObjectOperationsInterface::class        => $this->objectLayer(),
 		];
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static fn (string $id): object => $services[$id]);
@@ -202,10 +204,11 @@ class ExampleSetTalkConversationsGoldenTest extends TestCase {
 		];
 	}
 
-	private function parties(): PartyService {
-		$parties = $this->createMock(PartyService::class);
-		$parties->method('findUnscoped')->willReturnCallback(function (string $uuid): ?ObjectEntity {
-			$this->calls[] = ['findUnscoped', $uuid];
+	private function objectLayer(): ObjectOperationsInterface {
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects->method('find')->willReturnCallback(function (string $uuid, mixed $options, bool $rbac, bool $multitenancy): ?ObjectEntity {
+			// The read with rbac and multitenancy off is the one the party service's findUnscoped made before.
+			$this->calls[] = [($rbac === false && $multitenancy === false ? 'findUnscoped' : 'find'), $uuid];
 			if ($uuid !== 'obj-1') {
 				return null;
 			}
@@ -216,7 +219,7 @@ class ExampleSetTalkConversationsGoldenTest extends TestCase {
 			return $object;
 		});
 
-		return $parties;
+		return $objects;
 	}
 
 	/**

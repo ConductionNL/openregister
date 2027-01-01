@@ -56,14 +56,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
-use DateTime;
-use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
-use OCA\OpenRegister\Service\Flow\FlowNodeResumeState;
-use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowStop;
 use OCA\OpenRegister\Service\Flow\FlowSuspension;
-use OCA\OpenRegister\Service\Flow\FlowValueTemplate;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
@@ -77,29 +72,15 @@ use UnexpectedValueException;
  * Suspends the run until an external signal decides how it continues.
  */
 class AwaitSignalNode implements IFlowNode, AwaitSignalNodeInterface, IFlowNodeConfigKeys, IFlowNodeConfigForm, IFlowNodeTaxonomy {
+	use FormFieldsTrait;
+
 
 	/**
-	 * Minutes between heartbeats when the flow does not choose.
+	 * Records what is asked and says when to re-ask.
 	 *
-	 * Short enough that a lost signal is an inconvenience rather than an
-	 * outage, long enough that a fortnight-long approval costs a few thousand
-	 * no-op wake-ups rather than a few hundred thousand. The stock system cron
-	 * runs every five minutes, so anything below that buys nothing at all.
-	 *
-	 * @var int
+	 * @var AwaitSignalRequest
 	 */
-	private const DEFAULT_HEARTBEAT_MINUTES = 15;
-
-	/**
-	 * The floor a configured heartbeat is clamped to.
-	 *
-	 * Below the cron period the extra wake-ups cannot happen, so a flow asking
-	 * for one every thirty seconds would get the same behaviour as five minutes
-	 * while looking like it got what it asked for.
-	 *
-	 * @var int
-	 */
-	private const MIN_HEARTBEAT_MINUTES = 5;
+	private readonly AwaitSignalRequest $requests;
 
 	/**
 	 * Constructor.
@@ -113,7 +94,7 @@ class AwaitSignalNode implements IFlowNode, AwaitSignalNodeInterface, IFlowNodeC
 		private readonly IL10N $l10n,
 		private readonly IURLGenerator $urls,
 	) {
-
+		$this->requests = new AwaitSignalRequest();
 	}//end __construct()
 
 	/**
@@ -123,6 +104,7 @@ class AwaitSignalNode implements IFlowNode, AwaitSignalNodeInterface, IFlowNodeC
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-run-suspended-on-an-external-signal-must-be-reachable
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister.await-signal';
 	}//end getId()
@@ -134,6 +116,7 @@ class AwaitSignalNode implements IFlowNode, AwaitSignalNodeInterface, IFlowNodeC
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-run-suspended-on-an-external-signal-must-be-reachable
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Wait for an answer');
 	}//end getDisplayName()
@@ -145,6 +128,7 @@ class AwaitSignalNode implements IFlowNode, AwaitSignalNodeInterface, IFlowNodeC
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-run-suspended-on-an-external-signal-must-be-reachable
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Pause until someone approves, rejects, or another system reports back.');
 	}//end getDescription()
@@ -156,6 +140,7 @@ class AwaitSignalNode implements IFlowNode, AwaitSignalNodeInterface, IFlowNodeC
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-run-suspended-on-an-external-signal-must-be-reachable
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/confirm.svg');
 	}//end getIcon()
@@ -169,6 +154,7 @@ class AwaitSignalNode implements IFlowNode, AwaitSignalNodeInterface, IFlowNodeC
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-run-suspended-on-an-external-signal-must-be-reachable
 	 */
+	#[\Override]
 	public function isAvailableForScope(int $scope): bool {
 		return in_array($scope, [IManager::SCOPE_ADMIN, IManager::SCOPE_USER], true);
 	}//end isAvailableForScope()
@@ -180,6 +166,7 @@ class AwaitSignalNode implements IFlowNode, AwaitSignalNodeInterface, IFlowNodeC
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-run-suspended-on-an-external-signal-must-be-reachable
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return ['question', 'assignee', 'signalKey', 'heartbeatMinutes', 'failOnReject', 'correlationKey'];
 	}//end configKeys()
@@ -191,49 +178,59 @@ class AwaitSignalNode implements IFlowNode, AwaitSignalNodeInterface, IFlowNodeC
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-run-suspended-on-an-external-signal-must-be-reachable
 	 */
+	#[\Override]
 	public function configForm(): array {
-		return [
-			[
-				'key' => 'question',
-				'label' => $this->l10n->t('What is being asked'),
-				'type' => 'text',
-				'help' => $this->l10n->t('Shown to whoever has to answer, and written to the run log so a paused flow explains itself.'),
-				'required' => true,
-			],
-			[
-				'key' => 'assignee',
-				'label' => $this->l10n->t('Who should answer'),
-				'type' => 'text',
-				'help' => $this->l10n->t('A user or group id. Recorded with the request; it does not by itself restrict who may answer.'),
-			],
-			[
-				'key' => 'signalKey',
-				'label' => $this->l10n->t('Field to store the answer in'),
-				'type' => 'text',
-				'help' => $this->l10n->t('The answer is written onto every item under this field, so later steps can route on it. Defaults to "signal".'),
-			],
-			[
-				'key' => 'heartbeatMinutes',
-				'label' => $this->l10n->t('Re-check every (minutes)'),
-				'type' => 'number',
-				'help' => $this->l10n->t('Safety net for a signal that never arrives. Lower is not faster — an answer wakes the run immediately either way.'),
-			],
-			[
-				'key' => 'failOnReject',
-				'label' => $this->l10n->t('Treat a rejection as a failure'),
-				'type' => 'boolean',
-				'help' => $this->l10n->t('Off by default: being told "no" is usually the flow working, not breaking. Route on the answer instead.'),
-			],
-			[
-				'key' => 'correlationKey',
-				'label' => $this->l10n->t('Business key for the answer'),
-				'type' => 'text',
-				'help' => $this->l10n->t(
-					'Lets the caller answer by key instead of run id, like "vote:{{ proposalId }}". Leave empty to keep run-id addressing only.'
-				),
-			],
-		];
+		return [...$this->requestFields(), ...$this->waitFields(), $this->correlationKeyField()];
 	}//end configForm()
+
+	/**
+	 * The fields that say what is asked, of whom, and where the answer goes.
+	 *
+	 * @return array<int, array<string, mixed>> The field descriptions.
+	 */
+	private function requestFields(): array {
+		return [
+			$this->requiredField(field: new NodeFormField(key: 'question', label: $this->l10n->t('What is being asked'), type: 'text', help: $this->l10n->t(
+				'Shown to whoever has to answer, and written to the run log so a paused flow explains itself.'
+			))),
+			$this->field(field: new NodeFormField(key: 'assignee', label: $this->l10n->t('Who should answer'), type: 'text', help: $this->l10n->t(
+				'A user or group id. Recorded with the request; it does not by itself restrict who may answer.'
+			))),
+			$this->field(field: new NodeFormField(key: 'signalKey', label: $this->l10n->t('Field to store the answer in'), type: 'text', help: $this->l10n->t(
+				'The answer is written onto every item under this field, so later steps can route on it. Defaults to "signal".'
+			))),
+		];
+	}//end requestFields()
+
+	/**
+	 * The fields that say how the wait behaves: how often it re-checks and what a rejection means.
+	 *
+	 * @return array<int, array<string, mixed>> The field descriptions.
+	 */
+	private function waitFields(): array {
+		return [
+			$this->field(field: new NodeFormField(
+				key: 'heartbeatMinutes', label: $this->l10n->t('Re-check every (minutes)'), type: 'number', help: $this->l10n->t(
+				'Safety net for a signal that never arrives. Lower is not faster — an answer wakes the run immediately either way.'
+			))),
+			$this->field(field: new NodeFormField(
+				key: 'failOnReject', label: $this->l10n->t('Treat a rejection as a failure'), type: 'boolean', help: $this->l10n->t(
+				'Off by default: being told "no" is usually the flow working, not breaking. Route on the answer instead.'
+			))),
+		];
+	}//end waitFields()
+
+	/**
+	 * The field that lets a caller address the answer by a business key.
+	 *
+	 * @return array<string, mixed> The field description.
+	 */
+	private function correlationKeyField(): array {
+		return $this->field(field: new NodeFormField(
+			key: 'correlationKey', label: $this->l10n->t('Business key for the answer'), type: 'text', help: $this->l10n->t(
+			'Lets the caller answer by key instead of run id, like "vote:{{ proposalId }}". Leave empty to keep run-id addressing only.'
+		)));
+	}//end correlationKeyField()
 
 	/**
 	 * Reject an await that asks nothing.
@@ -246,6 +243,7 @@ class AwaitSignalNode implements IFlowNode, AwaitSignalNodeInterface, IFlowNodeC
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-run-suspended-on-an-external-signal-must-be-reachable
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		if (trim((string)($config['question'] ?? '')) === '') {
 			throw new UnexpectedValueException(
@@ -287,13 +285,13 @@ class AwaitSignalNode implements IFlowNode, AwaitSignalNodeInterface, IFlowNodeC
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-run-suspended-on-an-external-signal-must-be-reachable
 	 */
 	private function await(NodeInvocation $step): array {
-		$signal = $this->decisionFrom(context: $step->context);
+		$signal = $this->requests->decisionFrom(context: $step->context);
 
 		if ($signal === null) {
-			$this->recordRequest(step: $step);
+			$this->requests->recordOn(step: $step);
 
 			throw new FlowSuspension(
-				resumeAt: $this->heartbeatAt(config: $step->config),
+				resumeAt: $this->requests->heartbeatAt(config: $step->config),
 				reason: sprintf('waiting for an answer: %s', trim((string)($step->config['question'] ?? 'approval')))
 			);
 		}
@@ -316,22 +314,43 @@ class AwaitSignalNode implements IFlowNode, AwaitSignalNodeInterface, IFlowNodeC
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-run-suspended-on-an-external-signal-must-be-reachable
 	 */
 	private function refuseIfRejected(array $signal, array $config): void {
-		$decision = strtolower(trim((string)($signal['decision'] ?? '')));
-		if ($decision !== 'reject' && $decision !== 'rejected') {
+		if ($this->isRejection(signal: $signal) === false) {
 			return;
 		}
 
 		if (($config['failOnReject'] ?? false) === true) {
 			throw new FlowStop(
-				reason: sprintf(
-					'Rejected: %s',
-					trim((string)($signal['reason'] ?? $config['question'] ?? 'no reason given'))
-				),
+				reason: sprintf('Rejected: %s', $this->rejectionReason(signal: $signal, config: $config)),
 				isError: true
 			);
 		}
 
 	}//end refuseIfRejected()
+
+	/**
+	 * Whether the signal's decision is a rejection.
+	 *
+	 * @param array<string, mixed> $signal The answer received.
+	 *
+	 * @return bool
+	 */
+	private function isRejection(array $signal): bool {
+		$decision = strtolower(trim((string)($signal['decision'] ?? '')));
+
+		return $decision === 'reject' || $decision === 'rejected';
+	}//end isRejection()
+
+	/**
+	 * The reason a rejection gives: the signal's, else the node's question, else a stock phrase.
+	 *
+	 * @param array<string, mixed> $signal The answer received.
+	 * @param array<string, mixed> $config The node config.
+	 *
+	 * @return string
+	 */
+	private function rejectionReason(array $signal, array $config): string {
+		return trim((string)($signal['reason'] ?? $config['question'] ?? 'no reason given'));
+	}//end rejectionReason()
 
 	/**
 	 * The item key the answer lands under: `signalKey`, or `signal` when unset.
@@ -374,142 +393,13 @@ class AwaitSignalNode implements IFlowNode, AwaitSignalNodeInterface, IFlowNodeC
 	}//end placeAnswer()
 
 	/**
-	 * The decision this node is waiting for, if it has arrived.
-	 *
-	 * Null covers three cases that must all mean "keep waiting": no signal at
-	 * all, a signal that is not a value bag, and a signal carrying no
-	 * `decision`. The last is the one worth being deliberate about — a resume
-	 * posted with an empty body is a nudge, and treating it as an answer would
-	 * let a stray click approve something.
-	 *
-	 * @param array $context Run-level metadata.
-	 *
-	 * @return array<string, mixed>|null The decision payload, or null while unanswered.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-run-suspended-on-an-external-signal-must-be-reachable
-	 */
-	private function decisionFrom(array $context): ?array {
-		$signal = ($context[FlowRunServiceInterface::SIGNAL_CONTEXT_KEY] ?? null);
-		if (is_array($signal) === false) {
-			return null;
-		}
-
-		if (trim((string)($signal['decision'] ?? '')) === '') {
-			return null;
-		}
-
-		return $signal;
-	}//end decisionFrom()
-
-	/**
-	 * Note what is being waited for, so a paused run explains itself.
-	 *
-	 * Written to this node's resume slot, which means it survives the
-	 * suspension and is scoped to this node — two await steps in one flow keep
-	 * their own questions rather than overwriting each other's.
-	 *
-	 * Only on the FIRST pass. A heartbeat that wakes, finds no answer and
-	 * suspends again must not restamp `askedAt`, or the record of how long
-	 * somebody has been waiting resets every quarter of an hour — and "waiting
-	 * 15 minutes" is exactly the reading that would stop anyone chasing it.
-	 *
-	 * @param NodeInvocation $step The step configuration, the run metadata and
-	 *                             the input items, for correlation-key resolution.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-run-suspended-on-an-external-signal-must-be-reachable
-	 */
-	private function recordRequest(NodeInvocation $step): void {
-		$config = $step->config;
-		$resume = ($step->context[FlowNodeResumeState::CONTEXT_KEY] ?? null);
-		if ($resume instanceof FlowNodeResumeState === false) {
-			return;
-		}
-
-		if ($resume->has(key: 'askedAt') === true) {
-			return;
-		}
-
-		$resume->merge(
-			values: [
-				'askedAt' => (new DateTime())->format('c'),
-				'question' => trim((string)($config['question'] ?? '')),
-				'assignee' => trim((string)($config['assignee'] ?? '')),
-				'correlationKey' => $this->resolvedCorrelationKey(config: $config, items: $step->items),
-			]
-		);
-
-	}//end recordRequest()
-
-	/**
-	 * The business key this suspension can be addressed by, resolved once.
-	 *
-	 * Resolved from the step's config against the first item at SUSPENSION
-	 * time and stamped into the resume slot, from where the run service
-	 * copies it onto the run's indexed `correlation_key` column
-	 * (flow-approval-consolidation design D-7). Empty when the step declares
-	 * none: the run then keeps run-uuid addressing only, and behaves exactly
-	 * as before this capability existed.
-	 *
-	 * @param array $config The step configuration.
-	 * @param array $items The input items.
-	 *
-	 * @return string The resolved key, or the empty string.
-	 *
-	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-the-signal-node-keeps-machine-to-machine-work-and-gains-a-correlation-key
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowValueTemplate is the flow
-	 * engine's stateless value renderer; a factory would add a dependency to
-	 * say the same thing.
-	 */
-	private function resolvedCorrelationKey(array $config, array $items): string {
-		$declared = trim((string)($config['correlationKey'] ?? ''));
-		if ($declared === '') {
-			return '';
-		}
-
-		$representative = [];
-		foreach ($items as $item) {
-			if (is_array($item) === true) {
-				// An engine item wraps its payload under the json envelope;
-				// render against the payload, tolerating a bare array too.
-				$payload = ($item[FlowItems::JSON] ?? $item);
-				if (is_array($payload) === true) {
-					$representative = $payload;
-				}
-				break;
-			}
-		}
-
-		return trim((string)FlowValueTemplate::render(value: $declared, json: $representative));
-	}//end resolvedCorrelationKey()
-
-	/**
-	 * When to wake up and re-ask, absent an answer.
-	 *
-	 * @param array $config The step configuration.
-	 *
-	 * @return DateTime The next heartbeat.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-run-suspended-on-an-external-signal-must-be-reachable
-	 */
-	private function heartbeatAt(array $config): DateTime {
-		$minutes = (int)($config['heartbeatMinutes'] ?? self::DEFAULT_HEARTBEAT_MINUTES);
-		if ($minutes < self::MIN_HEARTBEAT_MINUTES) {
-			$minutes = self::MIN_HEARTBEAT_MINUTES;
-		}
-
-		return (new DateTime())->modify('+' . $minutes . ' minutes');
-	}//end heartbeatAt()
-
-	/**
 	 * What kind of step this is. Waits to be told. The machine half of an approval.
 	 *
 	 * @return string The BPMN kind.
 	 *
-	 * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
+	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
+	#[\Override]
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_RECEIVE_TASK;
 
@@ -520,8 +410,9 @@ class AwaitSignalNode implements IFlowNode, AwaitSignalNodeInterface, IFlowNodeC
 	 *
 	 * @return string The palette category.
 	 *
-	 * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-palette-category-independent-of-its-kind
+	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-palette-category-independent-of-its-kind
 	 */
+	#[\Override]
 	public function getCategory(): string {
 		return IFlowNodeTaxonomy::CATEGORY_HUMAN;
 

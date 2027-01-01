@@ -14,7 +14,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/a-task-may-wait-on-another-task/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
  */
 
 declare(strict_types=1);
@@ -30,33 +30,38 @@ use OCA\OpenRegister\Db\TaskInboxCriteria;
 use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Service\Task\TaskBuilder;
 use OCA\OpenRegister\Service\Task\TaskInboxService;
+use OCA\OpenRegister\Service\Task\TaskInboxRowFlags;
 use OCA\OpenRegister\Service\Task\TaskTemporalProjection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * The blocker travels from create to read, and the inbox leaves blocked work out.
- *
- * @covers \OCA\OpenRegister\Db\Task
- * @covers \OCA\OpenRegister\Db\TaskMapper
- * @covers \OCA\OpenRegister\Db\TaskBlockerMapper
- * @covers \OCA\OpenRegister\Db\TaskInboxCriteria
- * @covers \OCA\OpenRegister\Service\Task\TaskBuilder
- * @covers \OCA\OpenRegister\Service\Task\TaskInboxService
- * @uses \OCA\OpenRegister\Service\Task\TaskPriority
- * @uses \OCA\OpenRegister\Service\Task\TaskState
- * @uses \OCA\OpenRegister\Service\Task\TaskTemporalProjection
- * @uses \OCA\OpenRegister\Db\TaskInboxAnchor
- * @uses \OCA\OpenRegister\Db\TaskInboxAudience
- * @uses \OCA\OpenRegister\Db\TaskInboxDueWindow
- * @uses \OCA\OpenRegister\Db\TaskInboxFilter
- * @uses \OCA\OpenRegister\Db\TaskInboxOrder
- * @uses \OCA\OpenRegister\Db\TaskInboxSelection
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Task\InboxListing
- * @uses \OCA\OpenRegister\Service\Task\TaskInboxPage
  */
+#[CoversClass(\OCA\OpenRegister\Db\Task::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TaskMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TaskBlockerMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TaskInboxCriteria::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskBuilder::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskInboxService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskPriority::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskTemporalProjection::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxAnchor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxAudience::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxDueWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\InboxListing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskInboxPage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskInboxRowFlags::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskInboxSubjectSources::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class TaskBlockedByTest extends TestCase {
 	use FluentQueryBuilderTrait;
 
@@ -94,6 +99,7 @@ class TaskBlockedByTest extends TestCase {
 	 * An ordinary inbox read leaves out tasks whose blocker is still open.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-blocked-task-stays-out-of-the-due-list
 	 */
 	public function testTheInboxLeavesBlockedTasksOut(): void {
 		$mapper = new TaskMapper(db: $this->connectionWith());
@@ -108,6 +114,7 @@ class TaskBlockedByTest extends TestCase {
 	 * The total uses the same predicate, so the badge never counts a waiting task.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-blocked-task-stays-out-of-the-due-list
 	 */
 	public function testTheTotalLeavesBlockedTasksOut(): void {
 		$mapper = new TaskMapper(db: $this->connectionWith(rows: [['total' => 0]]));
@@ -121,6 +128,7 @@ class TaskBlockedByTest extends TestCase {
 	 * A read anchored to the case lists blocked tasks: the case shows what waits.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-the-case-shows-what-waits-and-on-what
 	 */
 	public function testAnObjectAnchoredReadKeepsBlockedTasks(): void {
 		$mapper = new TaskMapper(db: $this->connectionWith());
@@ -187,6 +195,7 @@ class TaskBlockedByTest extends TestCase {
 	 * The inbox row carries the derived flag, from ONE lookup for the page.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-the-case-shows-what-waits-and-on-what
 	 */
 	public function testEveryRowCarriesTheDerivedFlagFromOneLookup(): void {
 		$waiting = new Task();
@@ -207,7 +216,7 @@ class TaskBlockedByTest extends TestCase {
 			->with(['task-visit', 'task-closed'])
 			->willReturn(['task-visit']);
 
-		$inbox = new TaskInboxService(tasks: $tasks, logger: new NullLogger(), objects: null, blockers: $blockers);
+		$inbox = new TaskInboxService(tasks: $tasks, logger: new NullLogger(), flags: new TaskInboxRowFlags(blockers: $blockers));
 		$rows = $inbox->inbox(criteria: new TaskInboxCriteria(audience: new TaskInboxAudience(uid: 'anna'), selection: new TaskInboxSelection(anchor: new TaskInboxAnchor(objectUuid: 'case-1'))))['results'];
 
 		$this->assertTrue($rows[0]['blocked']);
@@ -230,7 +239,7 @@ class TaskBlockedByTest extends TestCase {
 		$blockers = $this->createMock(TaskBlockerMapper::class);
 		$blockers->method('openBlockerUuids')->willReturn(['task-visit']);
 
-		$inbox = new TaskInboxService(tasks: $tasks, logger: new NullLogger(), objects: null, blockers: $blockers);
+		$inbox = new TaskInboxService(tasks: $tasks, logger: new NullLogger(), flags: new TaskInboxRowFlags(blockers: $blockers));
 
 		$this->assertTrue($inbox->enrich(task: $waiting)['blocked']);
 	}//end testASingleReadDerivesTheFlagToo()
@@ -263,7 +272,7 @@ class TaskBlockedByTest extends TestCase {
 		$blockers = $this->createMock(TaskBlockerMapper::class);
 		$blockers->method('openBlockerUuids')->willThrowException(new \RuntimeException('database went away'));
 
-		$inbox = new TaskInboxService(tasks: $tasks, logger: new NullLogger(), objects: null, blockers: $blockers);
+		$inbox = new TaskInboxService(tasks: $tasks, logger: new NullLogger(), flags: new TaskInboxRowFlags(blockers: $blockers));
 		$rows = $inbox->inbox(criteria: new TaskInboxCriteria(audience: new TaskInboxAudience(uid: 'anna'), selection: new TaskInboxSelection(anchor: new TaskInboxAnchor(objectUuid: 'case-1'))))['results'];
 
 		$this->assertFalse($rows[0]['blocked']);

@@ -260,4 +260,97 @@ class ToolGrantCodecTest extends TestCase {
 			ToolGrantCodec::sanitiseEntry(entry: ['id' => 'hermiq.runFlow', 'args' => ['flowId' => 'A']])
 		);
 	}//end testSanitiseNormalisesAnArgumentlessEntry()
+
+	/**
+	 * An object entry without arguments, or with an empty list of them, renders as its bare id.
+	 *
+	 * @return void
+	 */
+	public function testAnEntryWithoutArgumentsRendersAsItsBareId(): void {
+		$this->assertSame('hermiq.listFiles', ToolGrantCodec::grantStringFor(entry: ['id' => 'hermiq.listFiles']));
+		$this->assertSame('hermiq.listFiles', ToolGrantCodec::grantStringFor(entry: ['id' => 'hermiq.listFiles', 'args' => []]));
+	}//end testAnEntryWithoutArgumentsRendersAsItsBareId()
+
+	/**
+	 * A derived id yields its action; any other shape yields none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/structured-tool-grants/spec.md#requirement-the-legacy-grant-grammar-lives-in-exactly-one-place
+	 */
+	public function testTheDerivedActionIsReadFromAThreeSegmentIdOnly(): void {
+		$this->assertSame(expected: 'delete', actual: (new ToolGrantCodec())->derivedActionOf(id: 'openregister.case.delete'));
+		$this->assertNull(actual: (new ToolGrantCodec())->derivedActionOf(id: 'hermiq.sendMail'));
+		$this->assertNull(actual: (new ToolGrantCodec())->derivedActionOf(id: 'my.app.case.delete'));
+		$this->assertSame(expected: ['my', 'app', 'case', 'delete'], actual: (new ToolGrantCodec())->segmentsOf(id: 'my.app.case.delete'));
+	}//end testTheDerivedActionIsReadFromAThreeSegmentIdOnly()
+	/**
+	 * The codec and the resolver read a constrained grant through one parser.
+	 *
+	 * @spec openspec/specs/structured-tool-grants/spec.md#requirement-the-legacy-grant-grammar-lives-in-exactly-one-place
+	 *
+	 * @return void
+	 */
+	public function testTheCodecAndTheResolverReadConstraintsThroughOneParser(): void {
+		[, , , $entry] = ToolGrantCodec::coordinatesFor(grant: 'openregister.case.search?status=in:open,won');
+
+		$this->assertSame(expected: ['id' => 'openregister.case.search', 'args' => ['status' => ['open', 'won']]], actual: $entry);
+		$this->assertSame(
+			expected: ['status' => ['mode' => 'set', 'values' => ['open', 'won']]],
+			actual: ToolGrantCodec::parseConstraintSet(query: 'status=in:open,won')
+		);
+		$this->assertSame(
+			expected: ['openregister.case.search', 'status=in:open,won'],
+			actual: ToolGrantCodec::splitGrantQuery(grant: 'openregister.case.search?status=in:open,won#noapproval')
+		);
+	}//end testTheCodecAndTheResolverReadConstraintsThroughOneParser()
+
+	/**
+	 * A waived grant's closed set reads without the waiver fragment, and the waiver survives on the entry.
+	 *
+	 * @spec openspec/specs/structured-tool-grants/spec.md#requirement-the-legacy-grant-grammar-lives-in-exactly-one-place
+	 *
+	 * @return void
+	 */
+	public function testAWaivedGrantsClosedSetReadsWithoutTheFragment(): void {
+		$grant = 'openregister.case.search?status=in:a,b#noapproval';
+
+		[, , , $entry] = ToolGrantCodec::coordinatesFor(grant: $grant);
+
+		$this->assertSame(expected: ['a', 'b'], actual: $entry['args']['status']);
+		$this->assertTrue(condition: $entry['waived']);
+		$this->assertSame(expected: $grant, actual: ToolGrantCodec::grantStringFor(entry: $entry));
+	}//end testAWaivedGrantsClosedSetReadsWithoutTheFragment()
+
+	/**
+	 * A decoded value that holds the grammar's own characters is encoded again when rendered.
+	 *
+	 * The parser URL-decodes keys and values; rendering them back raw would let
+	 * `a%26b` re-read as two pairs, `x%2Cy` as two set members and a pinned
+	 * `in%3Ax` as a closed set, so the grant would change on every save.
+	 *
+	 * @spec openspec/specs/structured-tool-grants/spec.md#scenario-a-grant-round-trips-without-losing-its-identity
+	 *
+	 * @return void
+	 */
+	public function testEncodedValuesSurviveTheRoundTrip(): void {
+		$grants = [
+			'hermiq.sendMail?subject=a%26b',
+			'pipelinq.lead.search?status=in:x%2Cy,z',
+			'hermiq.runFlow?flowId=in%3Ax',
+			'hermiq.runFlow?flowId=100%25#noapproval',
+		];
+
+		foreach ($grants as $grant) {
+			[, , , $entry] = ToolGrantCodec::coordinatesFor(grant: $grant);
+			$rendered      = ToolGrantCodec::grantStringFor(entry: $entry);
+			[, , , $again] = ToolGrantCodec::coordinatesFor(grant: $rendered);
+
+			$this->assertSame(expected: $grant, actual: $rendered, message: "$grant must render back unchanged");
+			$this->assertSame(expected: $entry, actual: $again, message: "$grant must read back to the same entry");
+		}
+
+		[, , , $entry] = ToolGrantCodec::coordinatesFor(grant: 'hermiq.sendMail?subject=a%26b');
+		$this->assertSame(expected: ['subject' => 'a&b'], actual: $entry['args']);
+	}//end testEncodedValuesSurviveTheRoundTrip()
 }//end class

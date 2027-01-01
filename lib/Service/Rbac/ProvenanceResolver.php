@@ -18,6 +18,10 @@
  *   rule     the entry as written, so an administrator can find it
  *   principal which of the caller's principals the entry named
  *   role     the role name, when a role is what carried the grant
+ *   slot     the party role on the record, when a grant to a slot carried it
+ *            (source `slot`, with `declaredAt` naming the level it was written on)
+ *   relationship the current party relationship, when one carried the grant
+ *            (source `relationship`: its record, type, ends and period)
  *   deny     the deny that removed the verb, when one did
  *
  * THE ABSENCES MATTER MOST. A verb a broader rule would have granted and a deny
@@ -93,6 +97,20 @@ class ProvenanceResolver {
 	public const SOURCE_ROLE = 'role';
 
 	/**
+	 * The grant names a party role on the record (a slot) the caller occupies.
+	 *
+	 * @var string
+	 */
+	public const SOURCE_SLOT = 'slot';
+
+	/**
+	 * The grant comes from a current party relationship the caller acts in.
+	 *
+	 * @var string
+	 */
+	public const SOURCE_RELATIONSHIP = 'relationship';
+
+	/**
 	 * A deny removed the verb.
 	 *
 	 * @var string
@@ -164,17 +182,57 @@ class ProvenanceResolver {
 	public function forActions(array $actions, ProvenanceOptions $options = new ProvenanceOptions()): array {
 		$provenance = [];
 		foreach ($actions as $action) {
-			$grant = $this->grantFor(action: $action, blocks: $options->blocks);
-			if ($options->enforced === true) {
-				$provenance[$action] = $this->withDenial(grant: $grant, denial: ($options->denials[$action] ?? null));
-				continue;
-			}
+			$grant  = $this->grantOrRelationship(action: $action, options: $options);
+			$denial = ($options->denials[$action] ?? null);
 
-			$provenance[$action] = $this->withStagedDenial(grant: $grant, denial: ($options->denials[$action] ?? null));
+			$provenance[$action] = (new ProvenanceDenials())->attach(grant: $grant, denial: $denial, enforced: $options->enforced);
 		}
 
 		return $provenance;
 	}//end forActions()
+
+	/**
+	 * The grant half of one action: a level's grant, else the party relationship's.
+	 *
+	 * @param string            $action  The verb.
+	 * @param ProvenanceOptions $options What the resolver was given.
+	 *
+	 * @return array<string, mixed> The grant half of the record.
+	 */
+	private function grantOrRelationship(string $action, ProvenanceOptions $options): array {
+		$grant = $this->grantFor(action: $action, options: $options);
+		if ($grant['granted'] !== true && isset($options->relationships[$action]) === true) {
+			return self::relationshipGrant(action: $action, relationship: $options->relationships[$action]);
+		}
+
+		return $grant;
+	}//end grantOrRelationship()
+
+	/**
+	 * The grant half of a record carried by a party relationship.
+	 *
+	 * Read after every level, the order the verdict takes, so a relationship
+	 * is named only where no rule granted the verb; a deny still beats it.
+	 *
+	 * @param string               $action       The verb.
+	 * @param array<string, mixed> $relationship The relationship, as the resolver names it.
+	 *
+	 * @return array<string, mixed> The grant half of the record.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
+	 */
+	private static function relationshipGrant(string $action, array $relationship): array {
+		return [
+			'action' => $action,
+			'granted' => true,
+			'source' => self::SOURCE_RELATIONSHIP,
+			'rule' => null,
+			'principal' => 'partyRelationship:' . ($relationship['type'] ?? ''),
+			'role' => null,
+			'relationship' => $relationship,
+			'declaredAt' => 'relationship',
+		];
+	}//end relationshipGrant()
 
 	/**
 	 * The cascade's levels, most specific first.
@@ -206,101 +264,62 @@ class ProvenanceResolver {
 	}//end typedBlock()
 
 	/**
-	 * Attach an enforced denial to a grant record: the denial is the answer.
-	 *
-	 * @param array<string, mixed> $grant  The grant half of the record.
-	 * @param array|null           $denial The denial the resolver found, or null.
-	 *
-	 * @return array<string, mixed> The provenance record.
-	 */
-	private function withDenial(array $grant, ?array $denial): array {
-		// An enforced denial is the answer, whatever the grant said. Reporting
-		// the grant as the source with a deny attached would describe the rule
-		// that LOST, and an administrator reading it would go and edit that one.
-		if ($denial !== null) {
-			return $this->deniedRecord(grant: $grant, denial: $denial);
-		}
-
-		return $this->withStagedDenial(grant: $grant, denial: null);
-	}//end withDenial()
-
-	/**
-	 * Attach a denial that does not change the answer yet: staged beside the grant.
-	 *
-	 * @param array<string, mixed> $grant  The grant half of the record.
-	 * @param array|null           $denial The denial the resolver found, or null.
-	 *
-	 * @return array<string, mixed> The provenance record.
-	 */
-	private function withStagedDenial(array $grant, ?array $denial): array {
-		// A staged denial rides beside the grant that still stands. This is the
-		// dry run made readable: the verb is there today and this is the rule
-		// that takes it away the day the switch moves (D15).
-		$grant['deny'] = null;
-		$grant['stagedDeny'] = $denial;
-		$grant['wouldHaveBeenGrantedBy'] = null;
-
-		return $grant;
-	}//end withStagedDenial()
-
-	/**
-	 * The record of an action an enforced denial removed.
-	 *
-	 * @param array<string, mixed> $grant  The grant half the deny beat.
-	 * @param array                $denial The denial.
-	 *
-	 * @return array<string, mixed> The provenance record.
-	 */
-	private function deniedRecord(array $grant, array $denial): array {
-		// The rule the deny beat, named rather than dropped: two rules in
-		// tension is what an administrator has to see to resolve it, and a
-		// deny reported alone reads as "nobody ever granted you this".
-		$beatenBy = null;
-		if ($grant['granted'] === true) {
-			$beatenBy = $grant['source'];
-		}
-
-		return [
-			'action' => $grant['action'],
-			'granted' => false,
-			'source' => self::SOURCE_DENY,
-			'rule' => ($denial['rule'] ?? null),
-			'principal' => ($denial['principal'] ?? null),
-			'role' => null,
-			'deny' => $denial,
-			'stagedDeny' => null,
-			'wouldHaveBeenGrantedBy' => $beatenBy,
-		];
-	}//end deniedRecord()
-
-	/**
 	 * The first level whose rules name this caller for this action.
 	 *
-	 * @param string               $action The verb.
-	 * @param array<string, mixed> $blocks Keys: object, schema, register, roleDefinitions.
+	 * A slot is read on the object's own block only, where a grant to a slot
+	 * is honoured, and after the principals and roles of that level, the same
+	 * order the verdict takes.
+	 *
+	 * @param string            $action  The verb.
+	 * @param ProvenanceOptions $options The cascade blocks (object, schema, register, roleDefinitions)
+	 *                                   and the party roles the caller occupies on the object.
 	 *
 	 * @return array<string, mixed> The grant half of the record.
 	 */
-	private function grantFor(string $action, array $blocks): array {
+	private function grantFor(string $action, ProvenanceOptions $options): array {
 		$configured = $this->configuredLevels(
-			levels: $this->levelsOf(blocks: $blocks)
+			levels: $this->levelsOf(blocks: $options->blocks)
 		);
-		$carrying = $this->rolesCarrying(action: $action, roleDefinitions: ($blocks['roleDefinitions'] ?? null));
+		$carrying = $this->rolesCarrying(action: $action, roleDefinitions: ($options->blocks['roleDefinitions'] ?? null));
 
+		$ask = new ProvenanceGrantAsk(action: $action, carrying: $carrying, heldSlots: $options->heldSlots);
 		foreach ($configured as $source => $block) {
-			$direct = $this->directGrantIn(block: $block, action: $action);
-			if ($direct !== null) {
-				return ['action' => $action, 'granted' => true, 'source' => $source] + $direct + ['role' => null];
-			}
-
-			$viaRole = $this->roleGrantIn(block: $block, carrying: $carrying);
-			if ($viaRole !== null) {
-				return ['action' => $action, 'granted' => true, 'source' => self::SOURCE_ROLE] + $viaRole + ['declaredAt' => $source];
+			$grant = $this->grantInLevel(level: $source, block: $block, ask: $ask);
+			if ($grant !== null) {
+				return $grant;
 			}
 		}
 
 		return $this->ungranted(action: $action, anyBlock: ($configured !== []));
 	}//end grantFor()
+
+	/**
+	 * The grant one configured level gives an action: direct, through a role, then through a slot.
+	 *
+	 * @param string               $level The level's name.
+	 * @param array<string, mixed> $block The level's rule block.
+	 * @param ProvenanceGrantAsk   $ask   The verb, the roles carrying it and the slots the caller holds.
+	 *
+	 * @return array<string, mixed>|null The grant half of the record, or null when the level gives none.
+	 */
+	private function grantInLevel(string $level, array $block, ProvenanceGrantAsk $ask): ?array {
+		$direct = $this->directGrantIn(block: $block, action: $ask->action);
+		if ($direct !== null) {
+			return ['action' => $ask->action, 'granted' => true, 'source' => $level] + $direct + ['role' => null];
+		}
+
+		$viaRole = $this->roleGrantIn(block: $block, carrying: $ask->carrying);
+		if ($viaRole !== null) {
+			return ['action' => $ask->action, 'granted' => true, 'source' => self::SOURCE_ROLE] + $viaRole + ['declaredAt' => $level];
+		}
+
+		$viaSlot = $this->slotGrantIn(entries: ($block[$ask->action] ?? null), heldSlots: self::slotsReadAt(level: $level, heldSlots: $ask->heldSlots));
+		if ($viaSlot !== null) {
+			return ['action' => $ask->action, 'granted' => true, 'source' => self::SOURCE_SLOT] + $viaSlot + ['role' => null, 'declaredAt' => $level];
+		}
+
+		return null;
+	}//end grantInLevel()
 
 	/**
 	 * The names of the roles whose definition carries the action.
@@ -402,13 +421,8 @@ class ProvenanceResolver {
 	 *
 	 * @return array{rule: array, principal: string, role: string}|null The grant, or null.
 	 */
-	private function roleGrantIn(array $block, array $carrying): ?array {
-		$assignments = ($block[self::ROLES_KEY] ?? null);
-		if (is_array($assignments) === false) {
-			return null;
-		}
-
-		foreach ($assignments as $roleName => $holders) {
+	private function roleGrantIn(array $block, array $carrying): array|null {
+		foreach (self::roleAssignmentsIn(block: $block) as $roleName => $holders) {
 			if (is_array($holders) === false || $this->carries(roleName: $roleName, carrying: $carrying) === false) {
 				continue;
 			}
@@ -421,6 +435,72 @@ class ProvenanceResolver {
 
 		return null;
 	}//end roleGrantIn()
+
+	/**
+	 * The role assignments of a block, role name to holders; none when the block has no readable list.
+	 *
+	 * @param array $block The block at one level.
+	 *
+	 * @return array<int|string, mixed> The assignments, or an empty array.
+	 */
+	private static function roleAssignmentsIn(array $block): array {
+		$assignments = ($block[self::ROLES_KEY] ?? null);
+		if (is_array($assignments) === false) {
+			return [];
+		}
+
+		return $assignments;
+	}//end roleAssignmentsIn()
+
+	/**
+	 * The held slots a level's rules are read against: all of them on the object's own block, none elsewhere.
+	 *
+	 * A grant to a slot is honoured on the object's own block only, so at the
+	 * schema and register levels the caller holds no slot a rule could name.
+	 *
+	 * @param string             $level     The cascade level being read.
+	 * @param array<int, string> $heldSlots The party roles the caller occupies on the object.
+	 *
+	 * @return array<int, string> The slots to read that level's rules against.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-grant-may-name-a-role-slot-on-the-record-rather-than-a-principal-req-gsr-001
+	 */
+	private static function slotsReadAt(string $level, array $heldSlots): array {
+		if ($level !== self::SOURCE_OBJECT) {
+			return [];
+		}
+
+		return $heldSlots;
+	}//end slotsReadAt()
+
+	/**
+	 * A grant to a slot on the object that the caller occupies.
+	 *
+	 * The slot is what an administrator edits, so the slot is what the answer
+	 * names: reporting the person would be true and useless, because nobody
+	 * granted that person the verb, the role on the record did.
+	 *
+	 * @param mixed              $entries   One level's rule list for the action.
+	 * @param array<int, string> $heldSlots The party roles the caller occupies there; see slotsReadAt().
+	 *
+	 * @return array{rule: array, principal: string, slot: string}|null The grant, or null.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-grant-may-name-a-role-slot-on-the-record-rather-than-a-principal-req-gsr-001
+	 */
+	private function slotGrantIn(mixed $entries, array $heldSlots): array|null {
+		if ($heldSlots === []) {
+			return null;
+		}
+
+		foreach (PartyRoleSlots::slotEntriesOf(entries: $entries) as $entry) {
+			$slot = (string)PartyRoleSlots::slotOf(entry: $entry);
+			if (in_array(needle: $slot, haystack: $heldSlots, strict: true) === true) {
+				return ['rule' => $entry, 'principal' => PartyRoleSlots::ENTRY_KEY . ':' . $slot, 'slot' => $slot];
+			}
+		}
+
+		return null;
+	}//end slotGrantIn()
 
 	/**
 	 * Whether a role assignment's key names a role that carries the action.

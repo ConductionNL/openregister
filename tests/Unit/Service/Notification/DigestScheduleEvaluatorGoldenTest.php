@@ -19,7 +19,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Notification;
+namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 
 use DateTimeImmutable;
 use DateTimeZone;
@@ -36,8 +36,6 @@ use PHPUnit\Framework\TestCase;
  * of digest blocks and fixed instants (a DST change included, never today's
  * date). Expected values were recorded from the code before its refactor and
  * live in `fixtures/digest-schedule-evaluator-golden.json`.
- *
- * @coversDefaultClass \OCA\OpenRegister\Notifications\Service\Notification\DigestScheduleEvaluator
  */
 class DigestScheduleEvaluatorGoldenTest extends TestCase {
 

@@ -27,7 +27,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 
 declare(strict_types=1);
@@ -36,16 +36,17 @@ namespace OCA\OpenRegister\Controller;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
-use OCA\OpenRegister\Service\Archival\SelectielijstImportServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface;
-use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http\Attribute\NoAdminRequired;
-use OCP\AppFramework\Http\JSONResponse;
-use OCP\AppFramework\Http;
-use OCP\IRequest;
-use Throwable;
 use OCA\OpenRegister\Controller\Support\SelectielijstControllerServices;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface;
+use OCA\OpenRegister\Service\Archival\ArchivistRole;
+use OCA\OpenRegister\Service\Archival\SelectielijstImportServiceInterface;
+use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\JSONResponse;
+use OCP\IRequest;
+use Throwable;
 
 /**
  * Import, list and compare selectielijst versions.
@@ -53,11 +54,6 @@ use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
  * @psalm-suppress UnusedClass
  */
 class SelectielijstController extends Controller {
-
-	/**
-	 * The group that may administer the archival rules.
-	 */
-	private const ARCHIVIST_GROUP = 'archivaris';
 
 	/**
 	 * The refusal of a diff that cannot tell which two versions to compare.
@@ -110,7 +106,7 @@ class SelectielijstController extends Controller {
 	 *
 	 * @return JSONResponse What was stored.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	#[NoAdminRequired]
 	public function import(): JSONResponse {
@@ -176,7 +172,7 @@ class SelectielijstController extends Controller {
 	 *
 	 * @return JSONResponse The versions and their row counts.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	#[NoAdminRequired]
 	public function versions(): JSONResponse {
@@ -204,7 +200,7 @@ class SelectielijstController extends Controller {
 	 *
 	 * @return JSONResponse The changed rows and what each change would do.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	#[NoAdminRequired]
 	public function diff(): JSONResponse {
@@ -342,11 +338,11 @@ class SelectielijstController extends Controller {
 	private function checkArchivistRole(): ?JSONResponse {
 		$user = $this->session->userSession->getUser();
 		if ($user === null) {
-			return $this->refusal(error: 'Niet geauthenticeerd', status: Http::STATUS_UNAUTHORIZED);
+			return $this->refusal(error: 'Not authenticated', status: Http::STATUS_UNAUTHORIZED);
 		}
 
 		if ($this->administersArchive(uid: $user->getUID()) === false) {
-			return $this->refusal(error: 'Onvoldoende rechten: archivaris rol is vereist', status: Http::STATUS_FORBIDDEN);
+			return $this->refusal(error: 'Insufficient rights: the archivist role is required', status: Http::STATUS_FORBIDDEN);
 		}
 
 		return null;
@@ -360,9 +356,6 @@ class SelectielijstController extends Controller {
 	 * @return bool True when the user may administer the archival rules.
 	 */
 	private function administersArchive(string $uid): bool {
-		$isArchivist = $this->session->groupManager->isInGroup($uid, self::ARCHIVIST_GROUP);
-		$isAdmin = $this->session->groupManager->isAdmin($uid);
-
-		return $isArchivist === true || $isAdmin === true;
+		return (new ArchivistRole(groupManager: $this->session->groupManager))->isArchivistOrAdmin(uid: $uid);
 	}//end administersArchive()
 }//end class

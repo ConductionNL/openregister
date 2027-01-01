@@ -19,15 +19,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Object\CorrectionTargets;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The register, schema and id of a correction keep their places.
- *
- * @covers \OCA\OpenRegister\Service\Object\CorrectionTargets
- * @covers \OCA\OpenRegister\Service\Object\CorrectionTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\CorrectionTargets::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\CorrectionTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class CorrectionTargetsTest extends TestCase {
 
 	/**

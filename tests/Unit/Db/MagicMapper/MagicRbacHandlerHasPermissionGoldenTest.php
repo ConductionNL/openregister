@@ -39,6 +39,8 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -47,28 +49,32 @@ use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacPermissionCheck
- * @uses   \OCA\OpenRegister\Exception\AuthorizationUnresolvableException
- * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses   \OCA\OpenRegister\Service\Object\PermissionHandler
- * @uses   \OCA\OpenRegister\Service\Rbac\DenyEnforcementMode
- * @uses   \OCA\OpenRegister\Service\Rbac\DenyEntryMatcher
- * @uses   \OCA\OpenRegister\Service\Rbac\DenyResolver
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport
- * @uses \OCA\OpenRegister\Db\MagicMapper\RbacPermissionAsk
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Rbac\DenyQuestion
- * @uses \OCA\OpenRegister\Service\Rbac\GrantLookup
- * @uses \OCA\OpenRegister\Service\Rbac\McpScope
- * @uses \OCA\OpenRegister\Service\Rbac\RbacCollaborators
- * @uses \OCA\OpenRegister\Service\Rbac\RbacFallbacks
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacPermissionCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\AuthorizationUnresolvableException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEnforcementMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEntryMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectScopeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacPermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyQuestion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\McpScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RbacCollaborators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RbacFallbacks::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\AuthorizationBlock::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\UndecidablePosture::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
 class MagicRbacHandlerHasPermissionGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/rbac-has-permission-golden.json';
@@ -128,6 +134,12 @@ class MagicRbacHandlerHasPermissionGoldenTest extends TestCase {
 		];
 	}//end objects()
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-default-deny/spec.md#requirement-an-empty-authorization-block-shall-preserve-open-default-allow
+	 * @spec openspec/specs/rbac-default-deny/spec.md#requirement-admin-group-and-object-owner-bypasses-shall-be-retained
+	 */
 	public function testHasPermissionMatchesGolden(): void {
 		$actual = [];
 		foreach (['wired', 'inherit off', 'bare', 'unresolvable'] as $wiring) {
@@ -165,10 +177,10 @@ class MagicRbacHandlerHasPermissionGoldenTest extends TestCase {
 		[$action, [$owner, $data, $objectAuthorization, $uuid]] = $call;
 		$this->calls = [];
 
-		$userSession = $this->createMock(IUserSession::class);
-		$groupManager = $this->createMock(IGroupManager::class);
+		$userSession = $this->createStub(IUserSession::class);
+		$groupManager = $this->createStub(IGroupManager::class);
 		if ($uid !== null && $uid !== '@anonymous') {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$userSession->method('getUser')->willReturn($user);
 			$groupManager->method('getUserGroupIds')->willReturnCallback(
@@ -177,13 +189,15 @@ class MagicRbacHandlerHasPermissionGoldenTest extends TestCase {
 					return $groups;
 				}
 			);
+			// Nextcloud's own administrator check, as it answers inside allowed_admin_ranges.
+			$groupManager->method('isAdmin')->willReturn(in_array('admin', $groups, true));
 		}
 
 		$handler = new MagicRbacHandler(
 			identity: new MagicMapperIdentity(
 				userSession: $userSession,
 				groupManager: $groupManager,
-				userManager: $this->createMock(IUserManager::class)
+				userManager: $this->createStub(IUserManager::class)
 			),
 			settings: new MagicRbacSettings(
 				appConfig: $this->appConfig()
@@ -213,7 +227,7 @@ class MagicRbacHandlerHasPermissionGoldenTest extends TestCase {
 			}
 
 			if ($uid === '@anonymous') {
-				$outcome['verdict'] = AnonymousEvaluationContext::run($decide);
+				$outcome['verdict'] = (new AnonymousEvaluationContext())->run($decide);
 			} else {
 				$outcome['verdict'] = $decide();
 			}
@@ -226,7 +240,7 @@ class MagicRbacHandlerHasPermissionGoldenTest extends TestCase {
 	}//end decide()
 
 	private function container(string $wiring): ContainerInterface {
-		$permissionHandler = $this->createMock(PermissionHandlerInterface::class);
+		$permissionHandler = $this->createStub(PermissionHandlerInterface::class);
 		$permissionHandler->method('resolveAuthorization')->willReturnCallback(
 			function (Schema $schema) use ($wiring): ?array {
 				$this->calls[] = 'resolveAuthorization';
@@ -244,7 +258,7 @@ class MagicRbacHandlerHasPermissionGoldenTest extends TestCase {
 			}
 		);
 
-		$grants = $this->createMock(ObjectGrantResolver::class);
+		$grants = $this->createStub(ObjectGrantResolver::class);
 		$grants->method('isGranted')->willReturnCallback(
 			function (GrantLookup $lookup, string $action = 'read'): bool {
 				$this->calls[] = "isGranted {$lookup->userId} {$lookup->objectUuid} {$action}";
@@ -252,7 +266,7 @@ class MagicRbacHandlerHasPermissionGoldenTest extends TestCase {
 			}
 		);
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use ($wiring, $permissionHandler, $grants): object {
 				$this->calls[] = "get {$id}";
@@ -271,7 +285,7 @@ class MagicRbacHandlerHasPermissionGoldenTest extends TestCase {
 	}//end container()
 
 	private function conditionMatcher(): ConditionMatcher {
-		$matcher = $this->createMock(ConditionMatcher::class);
+		$matcher = $this->createStub(ConditionMatcher::class);
 		$matcher->method('objectMatchesConditions')->willReturnCallback(
 			function (array $object, array $match): bool {
 				$this->calls[] = 'objectMatchesConditions ' . json_encode($match);
@@ -294,7 +308,7 @@ class MagicRbacHandlerHasPermissionGoldenTest extends TestCase {
 	}//end conditionMatcher()
 
 	private function logger(): LoggerInterface {
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		foreach (['warning', 'debug', 'info', 'error'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				function (string $message) use ($level): void {
@@ -307,7 +321,7 @@ class MagicRbacHandlerHasPermissionGoldenTest extends TestCase {
 	}//end logger()
 
 	private function appConfig(): IAppConfig {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($key === 'deny_enforcement' ? 'enforcing' : $default)
 		);

@@ -4,7 +4,8 @@
  * Fires object-lifecycle triggers into the flow engine.
  *
  * The object-lifecycle triggers: when an OpenRegister object is created,
- * updated, deleted, locked, unlocked, reverted or changes state, this hands the
+ * updated, deleted, locked, unlocked, reverted or changes state, or a note is
+ * added to it, this hands the
  * event to {@see FlowTriggerServiceInterface}, which queues a run for every flow wired to
  * it. Each is one line in the event map here; the mechanism is written once.
  *
@@ -36,16 +37,22 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Event\AbstractObjectEntityEvent;
 use OCA\OpenRegister\Event\CaseItemTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectLockedEvent;
+use OCA\OpenRegister\Event\ObjectNoteAddedEvent;
+use OCA\OpenRegister\Event\ObjectNoteChangedEvent;
 use OCA\OpenRegister\Event\ObjectRevertedEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUnlockedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Service\Flow\FlowTriggerServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowTriggerSlugsInterface;
+use OCA\OpenRegister\Service\Flow\FlowFiringOrigin;
+use OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IUserSession;
@@ -53,7 +60,9 @@ use OCP\IUserSession;
 /**
  * Queues flow runs on every object-lifecycle event.
  *
- * @template-implements IEventListener<ObjectCreatedEvent|ObjectUpdatedEvent|ObjectDeletedEvent|ObjectLockedEvent|ObjectUnlockedEvent|ObjectRevertedEvent|ObjectTransitionedEvent|CaseItemTransitionedEvent>
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Each object and note event it maps to a trigger is a class it names.
+ *
+ * @template-implements IEventListener<ObjectCreatedEvent|ObjectUpdatedEvent|ObjectDeletedEvent|ObjectLockedEvent|ObjectUnlockedEvent|ObjectRevertedEvent|ObjectTransitionedEvent|CaseItemTransitionedEvent|ObjectNoteAddedEvent|ObjectNoteChangedEvent>
  */
 class FlowTriggerListener implements IEventListener {
 	/**
@@ -77,11 +86,14 @@ class FlowTriggerListener implements IEventListener {
 	 * @param FlowTriggerServiceInterface $triggers Queues the runs.
 	 * @param IUserSession $userSession The acting user, for attribution.
 	 * @param FlowTriggerSlugsInterface $slugs Turns the object's numeric ids into the slugs triggers match on.
+	 * @param FlowFiringOrigin|null $origin Names the flow run writing the change, for `ignoreWritesFrom`, and finds the
+	 *                                      object a note was added to; without it `object.noteAdded` fires nothing.
 	 */
 	public function __construct(
 		private readonly FlowTriggerServiceInterface $triggers,
 		private readonly IUserSession $userSession,
 		private readonly FlowTriggerSlugsInterface $slugs,
+		private readonly ?FlowFiringOrigin $origin = null,
 	) {
 
 	}//end __construct()
@@ -99,15 +111,14 @@ class FlowTriggerListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/flow-triggers/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
-		// A plan item reaching a terminal state (flow-cmmn-case-semantics)
-		// fires its catalog trigger against the ANCHORING object — the same
-		// subject shape as every object event below, so it goes through the
-		// same seam: the item's numeric register/schema ids are resolved to
-		// the slugs the trigger index stores, and the acting user rides along.
-		// A non-terminal transition names no catalog trigger and fires nothing.
-		if ($event instanceof CaseItemTransitionedEvent) {
-			$this->fireCaseItemTrigger(event: $event);
+		// A quiet write starts no flow, so a resync cannot echo back to its source.
+		if ((new QuietWrites())->silences(event: $event) === true) {
+			return;
+		}
+
+		if ($this->firedCaseOrNoteTrigger(event: $event) === true) {
 			return;
 		}
 
@@ -120,6 +131,41 @@ class FlowTriggerListener implements IEventListener {
 	}//end handle()
 
 	/**
+	 * Fire a case item or note event as its trigger; false for any other event.
+	 *
+	 * A plan item reaching a terminal state (flow-cmmn-case-semantics) fires its
+	 * catalog trigger against the ANCHORING object — the same subject shape as
+	 * every object event, so it goes through the same seam: the item's numeric
+	 * register/schema ids are resolved to the slugs the trigger index stores,
+	 * and the acting user rides along. A non-terminal transition names no
+	 * catalog trigger and fires nothing.
+	 *
+	 * @param Event $event The dispatched event.
+	 *
+	 * @return boolean True when the event was a case item or note event.
+	 *
+	 * @spec openspec/specs/flow-triggers/spec.md
+	 */
+	private function firedCaseOrNoteTrigger(Event $event): bool {
+		if ($event instanceof CaseItemTransitionedEvent) {
+			$this->fireCaseItemTrigger(event: $event);
+			return true;
+		}
+
+		if ($event instanceof ObjectNoteAddedEvent) {
+			$this->fireNoteTrigger(event: $event);
+			return true;
+		}
+
+		if ($event instanceof ObjectNoteChangedEvent) {
+			$this->fireNoteChangeTrigger(event: $event);
+			return true;
+		}
+
+		return false;
+	}//end firedCaseOrNoteTrigger()
+
+	/**
 	 * Fire an object event as its trigger, against the object's register and schema slugs.
 	 *
 	 * @param Event  $event   The object event.
@@ -128,7 +174,11 @@ class FlowTriggerListener implements IEventListener {
 	 * @return void
 	 */
 	private function fireObjectTrigger(Event $event, string $eventId): void {
-		$object = $event->getObject();
+		$object = $this->objectOf(event: $event);
+		if ($object === null) {
+			return;
+		}
+
 		$user = $this->callerUid();
 
 		// 🔴 SLUGS, NOT THE OBJECT'S NUMERIC IDS. The trigger index and the
@@ -141,15 +191,105 @@ class FlowTriggerListener implements IEventListener {
 		// 0.3.11-unstable / openregister 2.0.13-unstable.
 		$this->triggers->fire(
 			event: $eventId,
-			subject: [
-				'uuid' => (string)$object->getUuid(),
-				'register' => $this->slugs->registerSlug(identifier: (string)$object->getRegister()),
-				'schema' => $this->slugs->schemaSlug(identifier: (string)$object->getSchema()),
-			],
+			subject: $this->slugSubject(
+				subject: ['uuid' => (string)$object->getUuid(), 'register' => (string)$object->getRegister(), 'schema' => (string)$object->getSchema()]
+			),
 			user: $user,
-			context: $this->contextFor(event: $event)
+			context: $this->contextFor(event: $event) + $this->writeOrigin()
 		);
 	}//end fireObjectTrigger()
+
+	/**
+	 * Fire `object.noteAdded` against the object the note hangs on.
+	 *
+	 * The context names the note, its author and its visibility, so a trigger
+	 * can narrow on visibility and a flow can read the note it was started by.
+	 * It carries the note's text only for a public note without an audience:
+	 * whoever may read the flow's runs reads the context, so a restricted
+	 * note's text stays out and the flow reads the note by its id instead.
+	 *
+	 * @param ObjectNoteAddedEvent $event The note event.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-trigger-origin/spec.md#requirement-an-object-trigger-can-start-a-flow-when-a-note-is-added-g-or9
+	 */
+	private function fireNoteTrigger(ObjectNoteAddedEvent $event): void {
+		$context = [
+			'noteId' => $event->getNoteId(),
+			'actorType' => $event->getActorType(),
+			'actorId' => $event->getActorId(),
+			'visibility' => $event->getVisibility(),
+		];
+		if ($event->getVisibility() === 'public' && $event->getAudienceGroups() === []) {
+			$context['message'] = $event->getMessage();
+		}
+
+		$this->fireOnNoteObject(uuid: $event->getObjectUuid(), trigger: new NoteTriggerFiring(event: 'object.noteAdded', context: $context));
+	}//end fireNoteTrigger()
+
+	/**
+	 * Fire `object.noteEdited` or `object.noteDeleted` against the object the note hangs on.
+	 *
+	 * The context carries the writing run and flow, so a sync's own rewrite is
+	 * skipped by a trigger that lists that flow in `ignoreWritesFrom`.
+	 *
+	 * @param ObjectNoteChangedEvent $event The note event.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-note-edited-or-deleted-here-starts-the-flows-that-sync-it-outward-req-syn-009
+	 */
+	private function fireNoteChangeTrigger(ObjectNoteChangedEvent $event): void {
+		$eventId = 'object.noteEdited';
+		if ($event->getChange() === ObjectNoteChangedEvent::DELETED) {
+			$eventId = 'object.noteDeleted';
+		}
+
+		$context = ['noteId' => $event->getNoteId(), 'visibility' => $event->getVisibility()];
+		$this->fireOnNoteObject(uuid: $event->getObjectUuid(), trigger: new NoteTriggerFiring(event: $eventId, context: $context));
+	}//end fireNoteChangeTrigger()
+
+	/**
+	 * Fire a note trigger against the object the note hangs on; nothing when it cannot be found.
+	 *
+	 * @param string            $uuid    The object uuid.
+	 * @param NoteTriggerFiring $trigger The trigger id and its note context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-note-edited-or-deleted-here-starts-the-flows-that-sync-it-outward-req-syn-009
+	 */
+	private function fireOnNoteObject(string $uuid, NoteTriggerFiring $trigger): void {
+		$object = $this->origin?->noteObject(uuid: $uuid);
+		if ($object === null) {
+			return;
+		}
+
+		$this->triggers->fire(
+			event: $trigger->event,
+			subject: $this->slugSubject(
+				subject: ['uuid' => (string)$object->getUuid(), 'register' => (string)$object->getRegister(), 'schema' => (string)$object->getSchema()]
+			),
+			user: $this->callerUid(),
+			context: $trigger->context + $this->writeOrigin()
+		);
+	}//end fireOnNoteObject()
+
+	/**
+	 * The flow run writing the change, as firing context; empty outside a run.
+	 *
+	 * @return array<string, string> The writing run and flow.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-trigger-origin/spec.md
+	 */
+	private function writeOrigin(): array {
+		if ($this->origin === null) {
+			return [];
+		}
+
+		return $this->origin->context();
+	}//end writeOrigin()
 
 	/**
 	 * The acting user's uid; null when nobody is signed in.
@@ -188,20 +328,43 @@ class FlowTriggerListener implements IEventListener {
 			return;
 		}
 
-		$subject = $event->getSubject();
+		$subject = $this->caseItemSubject(subject: $event->getSubject());
 		$user = $this->userSession->getUser()?->getUID();
 
-		$this->triggers->fire(
-			event: $trigger,
+		$this->triggers->fire(event: $trigger, subject: $subject, user: $user);
+	}//end fireCaseItemTrigger()
+
+	/**
+	 * The fired subject of a plan-item transition, from the subject it carries.
+	 *
+	 * @param array<string, mixed> $subject The transition's subject: uuid, register and schema.
+	 *
+	 * @return array{uuid: string, register: string, schema: string} The subject with slugs.
+	 */
+	private function caseItemSubject(array $subject): array {
+		return $this->slugSubject(
 			subject: [
 				'uuid' => (string)($subject['uuid'] ?? ''),
-				'register' => $this->slugs->registerSlug(identifier: (string)($subject['register'] ?? '')),
-				'schema' => $this->slugs->schemaSlug(identifier: (string)($subject['schema'] ?? '')),
-			],
-			user: $user
+				'register' => (string)($subject['register'] ?? ''),
+				'schema' => (string)($subject['schema'] ?? ''),
+			]
 		);
+	}//end caseItemSubject()
 
-	}//end fireCaseItemTrigger()
+	/**
+	 * A fired subject: the uuid with its register and schema resolved to slugs.
+	 *
+	 * @param array{uuid: string, register: string, schema: string} $subject The uuid, and the register and schema by id or slug.
+	 *
+	 * @return array{uuid: string, register: string, schema: string} The subject.
+	 */
+	private function slugSubject(array $subject): array {
+		return [
+			'uuid' => $subject['uuid'],
+			'register' => $this->slugs->registerSlug(identifier: $subject['register']),
+			'schema' => $this->slugs->schemaSlug(identifier: $subject['schema']),
+		];
+	}//end slugSubject()
 
 	/**
 	 * Extra run context an event carries beyond the object it is about.
@@ -235,20 +398,7 @@ class FlowTriggerListener implements IEventListener {
 	 */
 	private function contextFor(Event $event): array {
 		if ($event instanceof ObjectTransitionedEvent) {
-			$automatic = 'false';
-			if ($event->isAutomatic() === true) {
-				$automatic = 'true';
-			}
-
-			return [
-				'action' => $event->getAction(),
-				'from' => $event->getFrom(),
-				'to' => $event->getTo(),
-				// A flow branching on a state change needs to know whether a
-				// person asked for the move or a rule made it: "notify the
-				// applicant" is right for one and wrong for the other.
-				'automatic' => $automatic,
-			];
+			return self::transitionContext(event: $event);
 		}
 
 		if ($event instanceof ObjectDeletedEvent) {
@@ -263,6 +413,26 @@ class FlowTriggerListener implements IEventListener {
 	}//end contextFor()
 
 	/**
+	 * The run context of a state change: the action, the places, and whether a rule made it.
+	 *
+	 * A flow branching on a state change needs to know whether a person asked
+	 * for the move or a rule made it: "notify the applicant" is right for one
+	 * and wrong for the other.
+	 *
+	 * @param ObjectTransitionedEvent $event The transition.
+	 *
+	 * @return array<string, mixed> The context.
+	 */
+	private static function transitionContext(ObjectTransitionedEvent $event): array {
+		$automatic = 'false';
+		if ($event->isAutomatic() === true) {
+			$automatic = 'true';
+		}
+
+		return ['action' => $event->getAction(), 'from' => $event->getFrom(), 'to' => $event->getTo(), 'automatic' => $automatic];
+	}//end transitionContext()
+
+	/**
 	 * The top-level properties whose values differ between the old and new object.
 	 *
 	 * `@self` metadata is left out. Without the old object nothing proves a
@@ -272,7 +442,7 @@ class FlowTriggerListener implements IEventListener {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/flow-trigger-transitions-and-changed-fields/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
 	 */
 	private function changedFields(ObjectUpdatedEvent $event): array {
 		$old = $event->getOldObject();
@@ -280,8 +450,18 @@ class FlowTriggerListener implements IEventListener {
 			return [];
 		}
 
-		$before = ($old->getObject() ?? []);
-		$after = ($event->getNewObject()->getObject() ?? []);
+		return self::changedKeys(before: $old->getObject(), after: $event->getNewObject()->getObject());
+	}//end changedFields()
+
+	/**
+	 * The top-level keys, `@self` aside, that one side lacks or that hold different values.
+	 *
+	 * @param array<string, mixed> $before The object's data before.
+	 * @param array<string, mixed> $after  The object's data after.
+	 *
+	 * @return array<int, string> The changed keys.
+	 */
+	private static function changedKeys(array $before, array $after): array {
 		$changed = [];
 		foreach (array_keys($before + $after) as $key) {
 			if ((string)$key === '@self') {
@@ -294,7 +474,26 @@ class FlowTriggerListener implements IEventListener {
 		}
 
 		return $changed;
-	}//end changedFields()
+	}//end changedKeys()
+
+	/**
+	 * The object an object event carries; null for an event that carries none.
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @return ObjectEntity|null The object, or null.
+	 */
+	private function objectOf(Event $event): ObjectEntity|null {
+		if ($event instanceof AbstractObjectEntityEvent
+			|| $event instanceof ObjectUpdatedEvent
+			|| $event instanceof ObjectRevertedEvent
+			|| $event instanceof ObjectTransitionedEvent
+		) {
+			return $event->getObject();
+		}
+
+		return null;
+	}//end objectOf()
 
 	/**
 	 * Map an event class to the trigger id flows are wired to.

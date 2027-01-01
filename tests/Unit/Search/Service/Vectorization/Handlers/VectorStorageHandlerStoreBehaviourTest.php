@@ -30,19 +30,21 @@ use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStorageHandler;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSubject;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Lists the value objects as used, so the coverage of these tests is kept
  * under beStrictAboutCoverageMetadata.
- *
- * @covers \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStorageHandler
- * @uses   \OCA\OpenRegister\Search\Service\Vectorization\Handlers\StoredVector
- * @uses   \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorChunkPosition
- * @uses   \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorPayload
- * @uses   \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSubject
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStorageHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\StoredVector::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorChunkPosition::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorPayload::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\EmbeddingCodec::class)]
 class VectorStorageHandlerStoreBehaviourTest extends TestCase
 {
     /** @var array<string, mixed> Named parameters by column, in insert order. */
@@ -132,6 +134,20 @@ class VectorStorageHandlerStoreBehaviourTest extends TestCase
         $this->assertStringEndsWith("='{\"k\":\"v\"}'", $this->params['metadata']);
         $this->assertStringEndsWith("='nomic'", $this->params['embedding_model']);
     }//end testChunkTextIsStrippedOfControlCharsInvalidBytesAndExtraWhitespace()
+
+    /**
+     * The spec's own input: the NUL byte goes, the tab+newline run collapses to one space.
+     *
+     * @spec openspec/specs/vector-embeddings/spec.md#scenario-sanitizetext-strips-control-chars-and-normalises-whitespace
+     *
+     * @return void
+     */
+    public function testSanitizeTextOnTheSpecInput(): void
+    {
+        $this->handler(dimension: null)->storeVector($this->vector("hello\x00world\t\t\nfoo", []));
+
+        $this->assertStringEndsWith("='helloworld foo'", $this->params['chunk_text']);
+    }//end testSanitizeTextOnTheSpecInput()
 
     public function testMissingTextAndEmptyMetadataAreStoredAsNull(): void
     {

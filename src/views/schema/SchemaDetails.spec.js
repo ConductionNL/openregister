@@ -1,4 +1,4 @@
-/**
+/*!
  * The schema detail page: its loading and error states, the header actions,
  * the tabs, the statistics it loads for the schema and the table it renders
  * from them, and the property selection toggle.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import SchemaDetails from './SchemaDetails.vue'
 
@@ -26,15 +27,61 @@ jest.mock('../../components/schema/SchemaDraftBar.vue', () => ({
 }))
 jest.mock('../register/DetailChartGrid.vue', () => ({
 	name: 'DetailChartGrid',
-	props: ['chartData', 'distributionKey', 'distributionTitle', 'auditOptions', 'distributionOptions', 'sizeOptions'],
+	props: [
+		'chartData',
+		'distributionKey',
+		'distributionTitle',
+		'auditOptions',
+		'distributionOptions',
+		'sizeOptions',
+	],
 	render: () => null,
 }))
-jest.mock('../schemas/SchemaWorkflowTab.vue', () => ({ name: 'SchemaWorkflowTab', props: ['schema'], render: () => null }))
-jest.mock('./CalendarProviderTab.vue', () => ({ name: 'CalendarProviderTab', props: ['schema'], render: () => null }))
-jest.mock('./SchemaRulesTab.vue', () => ({ name: 'SchemaRulesTab', props: ['schema'], render: () => null }))
-jest.mock('./SchemaRightsTab.vue', () => ({ name: 'SchemaRightsTab', props: ['schema'], render: () => null }))
+jest.mock('../schemas/SchemaWorkflowTab.vue', () => ({
+	name: 'SchemaWorkflowTab',
+	props: ['schema'],
+	render: () => null,
+}))
+jest.mock('./CalendarProviderTab.vue', () => ({
+	name: 'CalendarProviderTab',
+	props: ['schema'],
+	render: () => null,
+}))
+jest.mock('./SchemaRulesTab.vue', () => ({
+	name: 'SchemaRulesTab',
+	props: ['schema'],
+	render: () => null,
+}))
+jest.mock('./SchemaRightsTab.vue', () => ({
+	name: 'SchemaRightsTab',
+	props: ['schema'],
+	render: () => null,
+}))
+jest.mock('../../components/audit/EntityChangesList.vue', () => ({
+	name: 'EntityChangesList',
+	props: ['kind', 'entityId'],
+	render: () => null,
+}))
+jest.mock('@nextcloud/auth', () => ({
+	getCurrentUser: jest.fn(() => ({ uid: 'admin', isAdmin: true })),
+}))
+jest.mock('./SchemaIndexesTab.vue', () => ({
+	name: 'SchemaIndexesTab',
+	props: ['schema'],
+	render: () => null,
+}))
+jest.mock('./SchemaMigrationsTab.vue', () => ({
+	name: 'SchemaMigrationsTab',
+	props: ['schema'],
+	render: () => null,
+}))
 jest.mock('../../store/store.js', () => ({
-	dashboardStore: { loading: false, error: null, chartData: {}, fetchAllChartData: jest.fn() },
+	dashboardStore: {
+		loading: false,
+		error: null,
+		chartData: {},
+		fetchAllChartData: jest.fn(),
+	},
 	navigationStore: { setModal: jest.fn(), setDialog: jest.fn() },
 	schemaStore: {
 		schemaItem: null,
@@ -42,6 +89,7 @@ jest.mock('../../store/store.js', () => ({
 		setDraftMode: jest.fn(),
 		setSchemaPropertyKey: jest.fn(),
 		downloadSchema: jest.fn(),
+		getSchema: jest.fn(),
 		getSchemaStats: jest.fn(),
 	},
 }))
@@ -52,8 +100,16 @@ jest.mock('../../store/store.js', () => ({
  * @return {object} The components
  */
 function mockLibrary() {
-	const library = jest.requireActual('../../../tests/unit/support/ncGolden.js').ncLibrary()
-	const names = ['NcActionButton', 'NcActions', 'NcAppContent', 'NcEmptyContent', 'NcLoadingIcon']
+	const library = jest
+		.requireActual('../../../tests/unit/support/ncGolden.js')
+		.ncLibrary()
+	const names = [
+		'NcActionButton',
+		'NcActions',
+		'NcAppContent',
+		'NcEmptyContent',
+		'NcLoadingIcon',
+	]
 	const { h } = jest.requireActual('vue')
 	return {
 		...Object.fromEntries(names.map((name) => [name, library[name]])),
@@ -61,23 +117,33 @@ function mockLibrary() {
 			name: 'NcActionButton',
 			emits: ['click'],
 			render() {
-				return h('button', { class: 'actionButton', onClick: () => this.$emit('click') }, this.$slots.default?.())
+				return h(
+					'button',
+					{ class: 'actionButton', onClick: () => this.$emit('click') },
+					this.$slots.default?.(),
+				)
 			},
 		},
 	}
 }
 
-const { dashboardStore, navigationStore, schemaStore } = jest.requireMock('../../store/store.js')
+const { dashboardStore, navigationStore, schemaStore } = jest.requireMock(
+	'../../store/store.js',
+)
 
 const SCHEMA = { id: 12, title: 'Person', description: 'A natural person' }
 
 /**
  * Mount the page and let its mount-time loads finish.
  *
+ * @param {object} [route] The current route, when the page is opened by URL
  * @return {Promise<object>} The wrapper
  */
-async function mountPage() {
-	const wrapper = mount(SchemaDetails)
+async function mountPage(route = undefined) {
+	const options = route
+		? { global: { config: { globalProperties: { $route: route } } } }
+		: {}
+	const wrapper = mount(SchemaDetails, options)
 	await flushPromises()
 	return wrapper
 }
@@ -90,7 +156,9 @@ async function mountPage() {
  * @return {object} The button wrapper
  */
 function action(wrapper, text) {
-	return wrapper.findAllComponents({ name: 'NcActionButton' }).find((button) => button.text().trim() === text)
+	return wrapper
+		.findAllComponents({ name: 'NcActionButton' })
+		.find((button) => button.text().trim() === text)
 }
 
 /**
@@ -101,7 +169,9 @@ function action(wrapper, text) {
  * @return {object} The button wrapper
  */
 function tab(wrapper, text) {
-	return wrapper.findAll('button.tabButton').find((button) => button.text().trim() === text)
+	return wrapper
+		.findAll('button.tabButton')
+		.find((button) => button.text().trim() === text)
 }
 
 /**
@@ -111,7 +181,9 @@ function tab(wrapper, text) {
  * @return {Array<Array<string>>} The body rows
  */
 function statsRows(wrapper) {
-	return wrapper.findAll('table.schemaStats tbody tr').map((row) => row.findAll('td').map((cell) => cell.text().trim()))
+	return wrapper
+		.findAll('table.schemaStats tbody tr')
+		.map((row) => row.findAll('td').map((cell) => cell.text().trim()))
 }
 
 let consoleError
@@ -124,6 +196,10 @@ beforeEach(() => {
 	schemaStore.schemaItem = { ...SCHEMA }
 	schemaStore.schemaPropertyKey = null
 	schemaStore.getSchemaStats.mockResolvedValue(null)
+	schemaStore.getSchema.mockImplementation(async (id) => {
+		schemaStore.schemaItem = { ...SCHEMA, id: Number(id) }
+		return schemaStore.schemaItem
+	})
 	consoleError = jest.spyOn(console, 'error').mockImplementation(() => {})
 })
 
@@ -136,7 +212,9 @@ describe('SchemaDetails states', () => {
 		dashboardStore.loading = true
 		const wrapper = await mountPage()
 
-		expect(wrapper.find('[data-stub="empty"]').text()).toBe('Loading | Loading schema statistics...')
+		expect(wrapper.find('[data-stub="empty"]').text()).toBe(
+			'Loading… | Loading schema statistics…',
+		)
 		expect(wrapper.find('h2.pageHeader').exists()).toBe(false)
 	})
 
@@ -144,7 +222,9 @@ describe('SchemaDetails states', () => {
 		dashboardStore.error = 'Server unreachable'
 		const wrapper = await mountPage()
 
-		expect(wrapper.find('[data-stub="empty"]').text()).toBe('Error | Server unreachable')
+		expect(wrapper.find('[data-stub="empty"]').text()).toBe(
+			'Error | Server unreachable',
+		)
 		expect(wrapper.find('h2.pageHeader').exists()).toBe(false)
 	})
 
@@ -152,8 +232,12 @@ describe('SchemaDetails states', () => {
 		const wrapper = await mountPage()
 
 		expect(wrapper.find('h2.pageHeader').text()).toBe('Person')
-		expect(wrapper.find('.dashboardContent').text()).toContain('A natural person')
-		expect(wrapper.findComponent({ name: 'SchemaDraftBar' }).props('schema')).toEqual(SCHEMA)
+		expect(wrapper.find('.dashboardContent').text()).toContain(
+			'A natural person',
+		)
+		expect(
+			wrapper.findComponent({ name: 'SchemaDraftBar' }).props('schema'),
+		).toEqual(SCHEMA)
 	})
 })
 
@@ -170,10 +254,37 @@ describe('SchemaDetails loading', () => {
 		expect(wrapper.vm.statsError).toBe(null)
 	})
 
+	it('reads the stats while the charts are still loading, not after them', async () => {
+		dashboardStore.chartData = {}
+		let chartsDone
+		dashboardStore.fetchAllChartData.mockReturnValueOnce(
+			new Promise((resolve) => {
+				chartsDone = resolve
+			}),
+		)
+		schemaStore.getSchemaStats.mockResolvedValue({ registers: 2 })
+		const wrapper = await mountPage()
+
+		expect(schemaStore.getSchemaStats).toHaveBeenCalledWith(12)
+		expect(wrapper.vm.schemaStats).toEqual({ registers: 2 })
+		chartsDone()
+	})
+
 	it('keeps chart data that is already loaded', async () => {
 		await mountPage()
 
 		expect(dashboardStore.fetchAllChartData).not.toHaveBeenCalled()
+	})
+
+	it("loads the chart data when every chart key is still empty (the store's initial state)", async () => {
+		dashboardStore.chartData = {
+			auditTrailActions: null,
+			objectsByRegister: null,
+			objectsBySize: null,
+		}
+		await mountPage()
+
+		expect(dashboardStore.fetchAllChartData).toHaveBeenCalledTimes(1)
 	})
 
 	it('fetches chart data when the store holds none at all', async () => {
@@ -201,7 +312,10 @@ describe('SchemaDetails loading', () => {
 		expect(wrapper.vm.statsError).toBe('Stats unavailable')
 		expect(wrapper.vm.statsLoading).toBe(false)
 		expect(wrapper.vm.schemaStats).toBe(null)
-		expect(consoleError).toHaveBeenCalledWith('Error loading schema stats:', failure)
+		expect(consoleError).toHaveBeenCalledWith(
+			'Error loading schema stats:',
+			failure,
+		)
 		expect(wrapper.find('table.schemaStats').exists()).toBe(false)
 	})
 
@@ -245,7 +359,14 @@ describe('SchemaDetails statistics table', () => {
 		schemaStore.getSchemaStats.mockResolvedValue({})
 		const wrapper = await mountPage()
 
-		expect(statsRows(wrapper).map((row) => row[1])).toEqual(['0', '0', '0', '0', '0', '0'])
+		expect(statsRows(wrapper).map((row) => row[1])).toEqual([
+			'0',
+			'0',
+			'0',
+			'0',
+			'0',
+			'0',
+		])
 	})
 
 	it('hands the chart grid the dashboard data and the register distribution', async () => {
@@ -254,7 +375,7 @@ describe('SchemaDetails statistics table', () => {
 
 		expect(grid.props('chartData')).toBe(dashboardStore.chartData)
 		expect(grid.props('distributionKey')).toBe('objectsByRegister')
-		expect(grid.props('distributionTitle')).toBe('Objects by Register')
+		expect(grid.props('distributionTitle')).toBe('Objects by register')
 	})
 })
 
@@ -262,21 +383,79 @@ describe('SchemaDetails tabs', () => {
 	it('starts on the dashboard and mounts one tab at a time for the schema', async () => {
 		const wrapper = await mountPage()
 		expect(tab(wrapper, 'Dashboard').classes()).toContain('active')
-		expect(wrapper.findComponent({ name: 'CalendarProviderTab' }).exists()).toBe(false)
+		expect(wrapper.findComponent({ name: 'CalendarProviderTab' }).exists()).toBe(
+			false,
+		)
 
 		await tab(wrapper, 'Calendar').trigger('click')
-		expect(wrapper.findComponent({ name: 'CalendarProviderTab' }).props('schema')).toEqual(SCHEMA)
+		expect(
+			wrapper.findComponent({ name: 'CalendarProviderTab' }).props('schema'),
+		).toEqual(SCHEMA)
 		expect(tab(wrapper, 'Calendar').classes()).toContain('active')
 		expect(tab(wrapper, 'Dashboard').classes()).not.toContain('active')
 
 		await tab(wrapper, 'Workflows').trigger('click')
-		expect(wrapper.findComponent({ name: 'CalendarProviderTab' }).exists()).toBe(false)
-		expect(wrapper.findComponent({ name: 'SchemaWorkflowTab' }).props('schema')).toEqual(SCHEMA)
+		expect(wrapper.findComponent({ name: 'CalendarProviderTab' }).exists()).toBe(
+			false,
+		)
+		expect(
+			wrapper.findComponent({ name: 'SchemaWorkflowTab' }).props('schema'),
+		).toEqual(SCHEMA)
 
 		await tab(wrapper, 'Rules').trigger('click')
-		expect(wrapper.findComponent({ name: 'SchemaWorkflowTab' }).exists()).toBe(false)
-		expect(wrapper.findComponent({ name: 'SchemaRulesTab' }).props('schema')).toEqual(SCHEMA)
+		expect(wrapper.findComponent({ name: 'SchemaWorkflowTab' }).exists()).toBe(
+			false,
+		)
+		expect(
+			wrapper.findComponent({ name: 'SchemaRulesTab' }).props('schema'),
+		).toEqual(SCHEMA)
 		expect(wrapper.find('.dashboardContent').isVisible()).toBe(false)
+
+		await tab(wrapper, 'Indexes').trigger('click')
+		expect(wrapper.findComponent({ name: 'SchemaRulesTab' }).exists()).toBe(
+			false,
+		)
+		expect(
+			wrapper.findComponent({ name: 'SchemaIndexesTab' }).props('schema'),
+		).toEqual(SCHEMA)
+		expect(tab(wrapper, 'Indexes').classes()).toContain('active')
+	})
+})
+
+describe('SchemaDetails changes tab (history-schema-and-settings-edits-audited)', () => {
+	const { getCurrentUser } = jest.requireMock('@nextcloud/auth')
+
+	it("shows an administrator the schema's edit history", async () => {
+		getCurrentUser.mockReturnValue({ uid: 'admin', isAdmin: true })
+		const wrapper = await mountPage()
+		expect(wrapper.findComponent({ name: 'EntityChangesList' }).exists()).toBe(
+			false,
+		)
+
+		await tab(wrapper, 'Changes').trigger('click')
+
+		const changes = wrapper.findComponent({ name: 'EntityChangesList' })
+		expect(changes.props()).toEqual({ kind: 'schemas', entityId: 12 })
+		expect(tab(wrapper, 'Changes').classes()).toContain('active')
+	})
+
+	it('hides the tab from a user who is no administrator', async () => {
+		getCurrentUser.mockReturnValue({ uid: 'anna', isAdmin: false })
+		const wrapper = await mountPage()
+
+		expect(tab(wrapper, 'Changes')).toBeUndefined()
+		wrapper.vm.activeTab = 'changes'
+		await wrapper.vm.$nextTick()
+		expect(wrapper.findComponent({ name: 'EntityChangesList' }).exists()).toBe(
+			false,
+		)
+	})
+
+	it('hides the tab when nobody is signed in', async () => {
+		getCurrentUser.mockReturnValue(null)
+		const wrapper = await mountPage()
+
+		expect(tab(wrapper, 'Changes')).toBeUndefined()
 	})
 })
 
@@ -288,7 +467,10 @@ describe('SchemaDetails actions', () => {
 		await action(wrapper, 'Edit as draft').trigger('click')
 
 		expect(schemaStore.setDraftMode.mock.calls).toEqual([[false], [true]])
-		expect(navigationStore.setModal.mock.calls).toEqual([['editSchema'], ['editSchema']])
+		expect(navigationStore.setModal.mock.calls).toEqual([
+			['editSchema'],
+			['editSchema'],
+		])
 	})
 
 	it('opens the draft editor from the draft bar', async () => {
@@ -303,7 +485,7 @@ describe('SchemaDetails actions', () => {
 	it('adds a property with no property selected', async () => {
 		const wrapper = await mountPage()
 
-		await action(wrapper, 'Add Property').trigger('click')
+		await action(wrapper, 'Add property').trigger('click')
 
 		expect(schemaStore.setSchemaPropertyKey).toHaveBeenCalledWith(null)
 		expect(navigationStore.setModal).toHaveBeenCalledWith('editSchemaProperty')
@@ -317,7 +499,9 @@ describe('SchemaDetails actions', () => {
 		await action(wrapper, 'Delete').trigger('click')
 
 		expect(navigationStore.setModal).toHaveBeenCalledWith('uploadSchema')
-		expect(schemaStore.downloadSchema).toHaveBeenCalledWith(schemaStore.schemaItem)
+		expect(schemaStore.downloadSchema).toHaveBeenCalledWith(
+			schemaStore.schemaItem,
+		)
 		expect(navigationStore.setDialog).toHaveBeenCalledWith('deleteSchema')
 	})
 })
@@ -338,5 +522,203 @@ describe('SchemaDetails property selection', () => {
 		wrapper.vm.setActiveProperty('name')
 
 		expect(schemaStore.setSchemaPropertyKey).toHaveBeenCalledWith(null)
+	})
+})
+
+/**
+ * Run the page's mount hook on a plain instance whose route names `routeId`.
+ *
+ * @param {string|null} routeId The `:id` route param, or null for no route
+ * @return {Promise<object>} The instance
+ */
+async function mountOnRoute(routeId) {
+	const vm = {
+		...SchemaDetails.data(),
+		$route: { params: routeId === null ? {} : { id: routeId } },
+	}
+	for (const [name, fn] of Object.entries(SchemaDetails.methods)) {
+		vm[name] = fn.bind(vm)
+	}
+	await SchemaDetails.mounted.call(vm)
+	return vm
+}
+
+describe('SchemaDetails opened by a deep link', () => {
+	it('loads the schema the route names when the store holds none', async () => {
+		schemaStore.schemaItem = false
+		await mountOnRoute('12')
+
+		expect(schemaStore.getSchema).toHaveBeenCalledWith('12', { setItem: true })
+		expect(schemaStore.getSchemaStats).toHaveBeenCalledWith(12)
+	})
+
+	it('loads the schema the route names when the store holds another one', async () => {
+		schemaStore.schemaItem = { id: 7, title: 'Other' }
+		await mountOnRoute('12')
+
+		expect(schemaStore.getSchema).toHaveBeenCalledWith('12', { setItem: true })
+		expect(schemaStore.getSchemaStats).toHaveBeenCalledWith(12)
+	})
+
+	it('keeps the schema the store holds when the route names it by id, uuid or slug', async () => {
+		schemaStore.schemaItem = {
+			...SCHEMA,
+			uuid: 'b6c1d1d2-0000-4000-8000-000000000012',
+			slug: 'person',
+		}
+
+		await mountOnRoute('12')
+		await mountOnRoute('b6c1d1d2-0000-4000-8000-000000000012')
+		await mountOnRoute('person')
+
+		expect(schemaStore.getSchema).not.toHaveBeenCalled()
+		expect(schemaStore.getSchemaStats).toHaveBeenCalledTimes(3)
+		expect(schemaStore.getSchemaStats).toHaveBeenCalledWith(12)
+	})
+
+	it('does not fetch when the route names no schema', async () => {
+		await mountOnRoute(null)
+
+		expect(schemaStore.getSchema).not.toHaveBeenCalled()
+		expect(schemaStore.getSchemaStats).toHaveBeenCalledWith(12)
+	})
+
+	it('shows a failed load where the statistics would be, and keeps no early answer', async () => {
+		schemaStore.schemaItem = false
+		schemaStore.getSchema.mockRejectedValue(new Error('Not found'))
+		schemaStore.getSchemaStats.mockResolvedValue({ registers: 3 })
+
+		const vm = await mountOnRoute('99')
+
+		expect(vm.statsError).toBe('Not found')
+		// The stats read went out beside the schema read; with no schema on show its answer is dropped.
+		expect(schemaStore.getSchemaStats).toHaveBeenCalledTimes(1)
+		expect(vm.schemaStats).toBe(null)
+	})
+
+	it('sends the stats and charts beside the schema read for a numeric id, and reads them once', async () => {
+		schemaStore.schemaItem = null
+		dashboardStore.chartData = {}
+		let schemaRead
+		schemaStore.getSchema.mockImplementation(
+			(id) =>
+				new Promise((resolve) => {
+					schemaRead = () => {
+						schemaStore.schemaItem = { ...SCHEMA, id: Number(id) }
+						resolve(schemaStore.schemaItem)
+					}
+				}),
+		)
+		schemaStore.getSchemaStats.mockResolvedValue({ registers: 2 })
+
+		const vm = { ...SchemaDetails.data(), $route: { params: { id: '12' } } }
+		for (const [name, fn] of Object.entries(SchemaDetails.methods)) {
+			vm[name] = fn.bind(vm)
+		}
+		const mounting = SchemaDetails.mounted.call(vm)
+
+		// Before the schema has answered, both reads are out.
+		expect(schemaStore.getSchemaStats).toHaveBeenCalledWith(12)
+		expect(dashboardStore.fetchAllChartData).toHaveBeenCalledWith({
+			schemaId: 12,
+		})
+
+		schemaRead()
+		await mounting
+
+		expect(schemaStore.getSchemaStats).toHaveBeenCalledTimes(1)
+		expect(dashboardStore.fetchAllChartData).toHaveBeenCalledTimes(1)
+		expect(vm.schemaStats).toEqual({ registers: 2 })
+		expect(vm.statsLoading).toBe(false)
+	})
+
+	it('waits for a slug or uuid to resolve before the stats and charts', async () => {
+		schemaStore.schemaItem = null
+		dashboardStore.chartData = {}
+		let schemaRead
+		schemaStore.getSchema.mockImplementation(
+			() =>
+				new Promise((resolve) => {
+					schemaRead = () => {
+						schemaStore.schemaItem = { ...SCHEMA, slug: 'person' }
+						resolve(schemaStore.schemaItem)
+					}
+				}),
+		)
+
+		const vm = { ...SchemaDetails.data(), $route: { params: { id: 'person' } } }
+		for (const [name, fn] of Object.entries(SchemaDetails.methods)) {
+			vm[name] = fn.bind(vm)
+		}
+		const mounting = SchemaDetails.mounted.call(vm)
+
+		expect(schemaStore.getSchemaStats).not.toHaveBeenCalled()
+		expect(dashboardStore.fetchAllChartData).not.toHaveBeenCalled()
+
+		schemaRead()
+		await mounting
+
+		expect(schemaStore.getSchemaStats).toHaveBeenCalledWith(12)
+		expect(dashboardStore.fetchAllChartData).toHaveBeenCalledWith()
+	})
+
+	it('reads the charts again for the schema on show when the route named another one', async () => {
+		schemaStore.schemaItem = { id: 7, title: 'Other' }
+		dashboardStore.chartData = {}
+		schemaStore.getSchema.mockRejectedValue(new Error('404'))
+
+		await mountOnRoute('12')
+
+		expect(dashboardStore.fetchAllChartData.mock.calls).toEqual([
+			[{ schemaId: 12 }],
+			[],
+		])
+		expect(schemaStore.getSchemaStats.mock.calls).toEqual([[12], [7]])
+	})
+})
+
+describe('SchemaDetails opened by URL', () => {
+	it('loads the schema the URL names when the store holds none', async () => {
+		schemaStore.schemaItem = {}
+		schemaStore.getSchema.mockImplementation(async (id) => {
+			schemaStore.schemaItem = { ...SCHEMA, id: Number(id) }
+			return schemaStore.schemaItem
+		})
+
+		const wrapper = await mountPage({ params: { id: '12' } })
+
+		expect(schemaStore.getSchema).toHaveBeenCalledWith('12', { setItem: true })
+		expect(schemaStore.getSchemaStats).toHaveBeenCalledWith(12)
+		expect(wrapper.vm.$options.name ?? 'SchemaDetails').toBeTruthy()
+	})
+
+	it('loads the schema the URL names when the store holds another one', async () => {
+		schemaStore.schemaItem = { id: 7, title: 'Other' }
+		schemaStore.getSchema.mockResolvedValue({ ...SCHEMA })
+
+		await mountPage({ params: { id: '12' } })
+
+		expect(schemaStore.getSchema).toHaveBeenCalledWith('12', { setItem: true })
+	})
+
+	it('does not reload the schema the store already holds', async () => {
+		await mountPage({ params: { id: '12' } })
+
+		expect(schemaStore.getSchema).not.toHaveBeenCalled()
+	})
+
+	it('keeps the page as it was when the schema cannot be read', async () => {
+		schemaStore.getSchema.mockRejectedValue(new Error('404'))
+		schemaStore.schemaItem = { id: 7, title: 'Other' }
+
+		const wrapper = await mountPage({ params: { id: '12' } })
+
+		expect(wrapper.find('h2.pageHeader').text()).toBe('Other')
+	})
+
+	it('asks nothing without a route', async () => {
+		await mountPage()
+
+		expect(schemaStore.getSchema).not.toHaveBeenCalled()
 	})
 })

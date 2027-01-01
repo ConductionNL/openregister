@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md
+ * @spec openspec/specs/app-declared-credential-providers/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ namespace OCA\OpenRegister\Service\Credential;
 /**
  * Validates app-declared provider entries and computes their digest.
  *
- * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-a-declaration-that-widens-beyond-its-base-is-rejected-never-escalated
+ * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-declaration-that-widens-beyond-its-base-is-rejected-never-escalated
  */
 class DeclarationValidator {
 
@@ -63,25 +63,41 @@ class DeclarationValidator {
 	private const ENTRY_FIELDS = ['identifier', 'title', 'baseUrl', 'authScheme', 'allowRules', 'extends', '$why'];
 
 	/**
-	 * The fields one allow-rule may carry.
-	 *
-	 * @var array<int, string>
-	 */
-	private const RULE_FIELDS = ['method', 'pathPattern', '$why'];
-
-	/**
-	 * The fields an auth scheme may carry: one header carrying one secret.
-	 *
-	 * @var array<int, string>
-	 */
-	private const AUTH_FIELDS = ['header', 'template'];
-
-	/**
 	 * A local provider id: lower-case, starting with a letter or digit.
 	 *
 	 * @var string
 	 */
-	private const LOCAL_ID_PATTERN = '/^[a-z0-9][a-z0-9._-]{0,62}$/';
+	private const LOCAL_ID_PATTERN = '/^[a-z0-9][a-z0-9._-]{0,62}$/D';
+
+	/**
+	 * The narrowing test an `extends` declaration must pass.
+	 *
+	 * @var DeclarationNarrowing
+	 */
+	private readonly DeclarationNarrowing $narrowing;
+
+	/**
+	 * The checks on the auth scheme and the allow-rules.
+	 *
+	 * @var DeclarationAccessShape
+	 */
+	private readonly DeclarationAccessShape $access;
+
+	/**
+	 * The per-entry digest an approval is pinned to.
+	 *
+	 * @var DeclarationDigest
+	 */
+	private readonly DeclarationDigest $digests;
+
+	/**
+	 * Constructor.
+	 */
+	public function __construct() {
+		$this->narrowing = new DeclarationNarrowing();
+		$this->digests = new DeclarationDigest();
+		$this->access = new DeclarationAccessShape();
+	}//end __construct()
 
 	/**
 	 * Validate one declared entry of an app.
@@ -93,14 +109,14 @@ class DeclarationValidator {
 	 *
 	 * @return array{valid: bool, reason: string, lane: string} The outcome; `reason` is secret-free.
 	 *
-	 * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-a-declaration-must-be-a-host-locked-proxy-entry
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-declaration-must-be-a-host-locked-proxy-entry
 	 */
 	public function validate(string $appId, string $key, mixed $entry, array $catalogue): array {
 		if (is_array($entry) === false) {
 			return $this->invalid(reason: 'the entry is not an object');
 		}
 
-		$shapeError = $this->shapeError(appId: $appId, key: $key, entry: $entry);
+		$shapeError = $this->shapeError(entry: $entry, origin: ['appId' => $appId, 'key' => $key]);
 		if ($shapeError !== null) {
 			return $this->invalid(reason: $shapeError);
 		}
@@ -109,7 +125,7 @@ class DeclarationValidator {
 			return ['valid' => true, 'reason' => '', 'lane' => self::LANE_APPROVAL];
 		}
 
-		$narrowingError = $this->narrowingError(entry: $entry, catalogue: $catalogue);
+		$narrowingError = $this->narrowing->narrowingError(entry: $entry, catalogue: $catalogue);
 		if ($narrowingError !== null) {
 			return $this->invalid(reason: $narrowingError);
 		}
@@ -127,15 +143,10 @@ class DeclarationValidator {
 	 *
 	 * @return string `sha256:` followed by the hex digest.
 	 *
-	 * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-approval-is-pinned-to-a-digest-of-the-approved-declaration
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-approval-is-pinned-to-a-digest-of-the-approved-declaration
 	 */
 	public function digest(array $entry): string {
-		$canonical = json_encode(
-			$this->canonical(value: $entry),
-			(JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION)
-		);
-
-		return 'sha256:' . hash('sha256', (string)$canonical);
+		return $this->digests->digest(entry: $entry);
 	}//end digest()
 
 	/**
@@ -151,91 +162,59 @@ class DeclarationValidator {
 	 *
 	 * @return bool True only when the inclusion is shown.
 	 *
-	 * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-a-declaration-that-widens-beyond-its-base-is-rejected-never-escalated
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-declaration-that-widens-beyond-its-base-is-rejected-never-escalated
 	 */
 	public function covers(string $basePattern, string $declaredPattern): bool {
-		if ($this->isProvablePattern(pattern: $declaredPattern) === false || $basePattern === '') {
-			return false;
-		}
-
-		if ($basePattern === $declaredPattern) {
-			return true;
-		}
-
-		if (strpbrk($basePattern, '?[\\') !== false) {
-			return false;
-		}
-
-		return $this->absorbs(base: $basePattern, declared: $declaredPattern);
+		return $this->narrowing->covers(basePattern: $basePattern, declaredPattern: $declaredPattern);
 	}//end covers()
-
-	/**
-	 * Whether the base pattern's `*`s can absorb the declared pattern, literal for literal.
-	 *
-	 * @param string $base     The base pattern (literals and `*` only).
-	 * @param string $declared The declared pattern (literals and `*` only).
-	 *
-	 * @return bool True when every declared token is consumed.
-	 */
-	private function absorbs(string $base, string $declared): bool {
-		$baseLength = strlen($base);
-		$declaredLength = strlen($declared);
-
-		// $reach[$j] — the base prefix of length $i can consume the declared prefix of length $j.
-		$reach = array_fill(0, ($declaredLength + 1), false);
-		$reach[0] = true;
-		for ($i = 1; $i <= $baseLength; $i++) {
-			$next = array_fill(0, ($declaredLength + 1), false);
-			$baseChar = $base[($i - 1)];
-			for ($j = 0; $j <= $declaredLength; $j++) {
-				if ($baseChar === '*') {
-					// A base `*` consumes nothing, or extends over the next declared token.
-					$next[$j] = ($reach[$j] === true || ($j > 0 && $next[($j - 1)] === true));
-					continue;
-				}
-
-				// A base literal only matches the same declared literal, never a declared `*`.
-				$next[$j] = ($j > 0 && $reach[($j - 1)] === true && $declared[($j - 1)] === $baseChar);
-			}
-
-			$reach = $next;
-		}
-
-		return $reach[$declaredLength];
-	}//end absorbs()
-
-	/**
-	 * Whether a declared pattern is simple enough to reason about.
-	 *
-	 * @param string $pattern The declared pattern.
-	 *
-	 * @return bool True for a `/`-rooted pattern of literals and `*` with no traversal.
-	 */
-	private function isProvablePattern(string $pattern): bool {
-		if ($pattern === '' || $pattern[0] !== '/' || strpbrk($pattern, '?[\\') !== false) {
-			return false;
-		}
-
-		$segments = explode('/', substr($pattern, 1));
-		foreach ($segments as $index => $segment) {
-			if ($segment === '..' || $segment === '.' || ($segment === '' && $index < (count($segments) - 1))) {
-				return false;
-			}
-		}
-
-		return str_contains($pattern, '..') === false;
-	}//end isProvablePattern()
 
 	/**
 	 * The first shape problem of an entry, or null when the shape is sound.
 	 *
-	 * @param string               $appId The declaring app.
-	 * @param string               $key   The entry's key in the file.
+	 * @param array<string, mixed>              $entry  The entry.
+	 * @param array{appId: string, key: string} $origin The declaring app and the entry's key in the file.
+	 *
+	 * @return string|null The problem.
+	 */
+	private function shapeError(array $entry, array $origin): ?string {
+		return self::firstError(
+			errors: [
+				$this->fieldsError(entry: $entry),
+				self::keyError(identifier: ($entry['identifier'] ?? null), key: $origin['key']),
+				$this->namespaceError(identifier: $origin['key'], prefix: $origin['appId'] . ':'),
+				$this->titleError(title: ($entry['title'] ?? null)),
+				$this->baseUrlError(value: ($entry['baseUrl'] ?? null)),
+				$this->access->authSchemeError(scheme: ($entry['authScheme'] ?? null)),
+				$this->access->rulesError(rules: ($entry['allowRules'] ?? null)),
+			]
+		);
+	}//end shapeError()
+
+	/**
+	 * The first of a series of checks that found a problem, or null when none did.
+	 *
+	 * @param array<int, string|null> $errors The outcome of each check, in order.
+	 *
+	 * @return string|null The first problem.
+	 */
+	private static function firstError(array $errors): ?string {
+		foreach ($errors as $error) {
+			if ($error !== null) {
+				return $error;
+			}
+		}
+
+		return null;
+	}//end firstError()
+
+	/**
+	 * The problem with the entry's own fields: an `inject_only` flag or a field it may not carry.
+	 *
 	 * @param array<string, mixed> $entry The entry.
 	 *
 	 * @return string|null The problem.
 	 */
-	private function shapeError(string $appId, string $key, array $entry): ?string {
+	private function fieldsError(array $entry): ?string {
 		if (($entry['inject_only'] ?? false) === true) {
 			return 'a declared provider cannot be inject_only';
 		}
@@ -245,43 +224,64 @@ class DeclarationValidator {
 			return 'unknown field "' . (string)reset($unknown) . '"';
 		}
 
-		$identifierError = $this->identifierError(appId: $appId, key: $key, entry: $entry);
-		if ($identifierError !== null) {
-			return $identifierError;
-		}
-
-		if (is_string($entry['title'] ?? null) === false || trim($entry['title']) === '') {
-			return 'the entry has no title';
-		}
-
-		if ($this->isHttpsBaseUrl(value: ($entry['baseUrl'] ?? null)) === false) {
-			return 'the entry has no https baseUrl';
-		}
-
-		$authError = $this->authSchemeError(scheme: ($entry['authScheme'] ?? null));
-		if ($authError !== null) {
-			return $authError;
-		}
-
-		return $this->rulesError(rules: ($entry['allowRules'] ?? null));
-	}//end shapeError()
+		return null;
+	}//end fieldsError()
 
 	/**
-	 * Whether the identifier is `<appId>:<localId>` for the declaring app, matching its key.
+	 * The problem with the title, or null when it is a non-blank string.
 	 *
-	 * @param string               $appId The declaring app.
-	 * @param string               $key   The entry's key in the file.
-	 * @param array<string, mixed> $entry The entry.
+	 * @param mixed $title The title.
 	 *
 	 * @return string|null The problem.
 	 */
-	private function identifierError(string $appId, string $key, array $entry): ?string {
-		$identifier = ($entry['identifier'] ?? null);
+	private function titleError(mixed $title): ?string {
+		if (is_string($title) === false || trim($title) === '') {
+			return 'the entry has no title';
+		}
+
+		return null;
+	}//end titleError()
+
+	/**
+	 * The problem with the baseUrl, or null when it can serve as a host-lock.
+	 *
+	 * @param mixed $value The baseUrl.
+	 *
+	 * @return string|null The problem.
+	 */
+	private function baseUrlError(mixed $value): ?string {
+		if ($this->isHttpsBaseUrl(value: $value) === false) {
+			return 'the entry has no https baseUrl';
+		}
+
+		return null;
+	}//end baseUrlError()
+
+	/**
+	 * Whether the entry's identifier equals its key; the key's `<appId>:` namespace is checked by namespaceError.
+	 *
+	 * @param mixed  $identifier The entry's identifier.
+	 * @param string $key        The entry's key in the file.
+	 *
+	 * @return string|null The problem.
+	 */
+	private static function keyError(mixed $identifier, string $key): ?string {
 		if (is_string($identifier) === false || $identifier !== $key) {
 			return 'the identifier must equal its key';
 		}
 
-		$prefix = $appId . ':';
+		return null;
+	}//end keyError()
+
+	/**
+	 * The problem with an identifier's namespace and local id, or null when it is `<prefix><localId>`.
+	 *
+	 * @param string $identifier The identifier.
+	 * @param string $prefix     The declaring app's id and a colon.
+	 *
+	 * @return string|null The problem.
+	 */
+	private function namespaceError(string $identifier, string $prefix): ?string {
 		if (str_starts_with($identifier, $prefix) === false) {
 			return 'the identifier must be namespaced as "' . $prefix . '<localId>"';
 		}
@@ -291,7 +291,7 @@ class DeclarationValidator {
 		}
 
 		return null;
-	}//end identifierError()
+	}//end namespaceError()
 
 	/**
 	 * Whether a value is an absolute https URL with a host and no credentials, query or fragment.
@@ -312,147 +312,6 @@ class DeclarationValidator {
 
 		return array_intersect(['user', 'pass', 'query', 'fragment'], array_keys($parts)) === [];
 	}//end isHttpsBaseUrl()
-
-	/**
-	 * The problem with an auth scheme, or null: one header, a template carrying `{secret}`.
-	 *
-	 * @param mixed $scheme The auth scheme.
-	 *
-	 * @return string|null The problem.
-	 */
-	private function authSchemeError(mixed $scheme): ?string {
-		if (is_array($scheme) === false || array_diff(array_keys($scheme), self::AUTH_FIELDS) !== []) {
-			return 'the authScheme must carry only a header and a template';
-		}
-
-		$header = ($scheme['header'] ?? null);
-		$template = ($scheme['template'] ?? null);
-		if (is_string($header) === false || preg_match('/^[A-Za-z0-9-]+$/', $header) !== 1
-			|| is_string($template) === false || str_contains($template, '{secret}') === false
-		) {
-			return 'the authScheme must name a header and a template carrying {secret}';
-		}
-
-		return null;
-	}//end authSchemeError()
-
-	/**
-	 * The problem with an allow-rule list, or null when every rule is sound.
-	 *
-	 * @param mixed $rules The allow-rules.
-	 *
-	 * @return string|null The problem.
-	 */
-	private function rulesError(mixed $rules): ?string {
-		if (is_array($rules) === false || $rules === [] || array_is_list($rules) === false) {
-			return 'the entry has no allowRules';
-		}
-
-		foreach ($rules as $rule) {
-			if (is_array($rule) === false || array_diff(array_keys($rule), self::RULE_FIELDS) !== []) {
-				return 'an allow-rule may carry only a method and a pathPattern';
-			}
-
-			$method = ($rule['method'] ?? null);
-			$pattern = ($rule['pathPattern'] ?? null);
-			if (is_string($method) === false || preg_match('/^[A-Z]+$/', $method) !== 1) {
-				return 'an allow-rule must name an upper-case method';
-			}
-
-			if (is_string($pattern) === false || $pattern === '' || $pattern[0] !== '/') {
-				return 'an allow-rule must carry a /-rooted pathPattern';
-			}
-		}
-
-		return null;
-	}//end rulesError()
-
-	/**
-	 * The problem with an `extends` declaration, or null when it is provably narrower.
-	 *
-	 * @param array<string, mixed> $entry     The entry.
-	 * @param array<string, mixed> $catalogue The reviewed catalogue.
-	 *
-	 * @return string|null The problem.
-	 */
-	private function narrowingError(array $entry, array $catalogue): ?string {
-		$baseId = ($entry['extends'] ?? null);
-		$base = null;
-		if (is_string($baseId) === true) {
-			$base = ($catalogue[$baseId] ?? null);
-		}
-
-		if (is_array($base) === false) {
-			return 'extends names no reviewed provider';
-		}
-
-		if (($base['inject_only'] ?? false) === true || isset($base['kind']) === true) {
-			return 'extends names a provider that cannot be narrowed';
-		}
-
-		if (($entry['baseUrl'] ?? null) !== ($base['baseUrl'] ?? null)
-			|| ($entry['authScheme'] ?? null) !== ($base['authScheme'] ?? null)
-		) {
-			return 'extends must keep the base baseUrl and authScheme';
-		}
-
-		foreach ($entry['allowRules'] as $rule) {
-			if ($this->ruleIsCovered(rule: $rule, baseRules: ($base['allowRules'] ?? [])) === false) {
-				return 'the rule ' . $rule['method'] . ' ' . $rule['pathPattern'] . ' is not narrower than the base';
-			}
-		}
-
-		return null;
-	}//end narrowingError()
-
-	/**
-	 * Whether one declared rule is covered by a base rule with the same method.
-	 *
-	 * @param array<string, mixed> $rule      The declared rule.
-	 * @param mixed                $baseRules The base entry's allow-rules.
-	 *
-	 * @return bool True when a base rule covers it.
-	 */
-	private function ruleIsCovered(array $rule, mixed $baseRules): bool {
-		if (is_array($baseRules) === false) {
-			return false;
-		}
-
-		foreach ($baseRules as $baseRule) {
-			if (is_array($baseRule) === true
-				&& strtoupper((string)($baseRule['method'] ?? '')) === $rule['method']
-				&& $this->covers(basePattern: (string)($baseRule['pathPattern'] ?? ''), declaredPattern: $rule['pathPattern']) === true
-			) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end ruleIsCovered()
-
-	/**
-	 * A value with every map's keys sorted, recursively; lists keep their order.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return mixed The canonical value.
-	 */
-	private function canonical(mixed $value): mixed {
-		if (is_array($value) === false) {
-			return $value;
-		}
-
-		$out = [];
-		foreach ($value as $key => $item) {
-			$out[$key] = $this->canonical(value: $item);
-		}
-
-		if (array_is_list($out) === false) {
-			ksort($out, SORT_STRING);
-		}
-
-		return $out;
-	}//end canonical()
 
 	/**
 	 * An invalid outcome.

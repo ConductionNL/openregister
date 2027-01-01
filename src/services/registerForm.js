@@ -1,4 +1,4 @@
-/**
+/*!
  * What every form that edits a register shares: its field definitions, its
  * schema options and the payload it saves.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { translate as t } from '@nextcloud/l10n'
 
 /**
@@ -15,6 +16,19 @@ import { translate as t } from '@nextcloud/l10n'
  * @return {object} JSON-schema-like definition for the form
  */
 export function registerFormSchema(extraProperties = {}) {
+	return {
+		title: t('openregister', 'Register'),
+		properties: { ...sharedProperties(), ...extraProperties },
+		required: ['title', 'slug'],
+	}
+}
+
+/**
+ * The properties every register form lists first.
+ *
+ * @return {object} The property definitions
+ */
+function sharedProperties() {
 	const required = (title, order) => ({
 		type: 'string',
 		title,
@@ -23,15 +37,14 @@ export function registerFormSchema(extraProperties = {}) {
 		order,
 	})
 	return {
-		title: t('openregister', 'Register'),
-		properties: {
-			title: required(t('openregister', 'Title'), 1),
-			slug: required(t('openregister', 'Slug'), 2),
-			description: { type: 'string', title: t('openregister', 'Description'), order: 3 },
-			schemas: { type: 'array', title: t('openregister', 'Schemas'), order: 4 },
-			...extraProperties,
+		title: required(t('openregister', 'Title'), 1),
+		slug: required(t('openregister', 'Slug'), 2),
+		description: {
+			type: 'string',
+			title: t('openregister', 'Description'),
+			order: 3,
 		},
-		required: ['title', 'slug'],
+		schemas: { type: 'array', title: t('openregister', 'Schemas'), order: 4 },
 	}
 }
 

@@ -23,6 +23,13 @@ define('PHPUNIT_RUN', 1);
 // Include Composer's autoloader.
 require_once __DIR__ . '/../vendor/autoload.php';
 
+// Namespaced pass-through shadows of tempnam(), file_get_contents(), class_exists()
+// and friends (tests/Support/FunctionShadow.php), so a test can reach a lib class's
+// failure branch for a call that cannot fail on a healthy disk. Loaded before any
+// lib class runs: PHP caches where an unqualified call resolves on its first run.
+require_once __DIR__ . '/Support/FunctionShadow.php';
+\OCA\OpenRegister\Tests\Support\FunctionShadow::loadShadows();
+
 // Nextcloud runs PHP in UTC (lib/OC.php); without a live instance the tests must not inherit the host's zone.
 date_default_timezone_set('UTC');
 
@@ -276,5 +283,15 @@ require_once __DIR__ . '/stubs/DoriathStubs.php';
 // Guarded, so a real context_chat install always wins.
 require_once __DIR__ . '/stubs/ContextChatStubs.php';
 
+// Nextcloud 35's OCP\DB\Schema interfaces when the booted server predates them (migration tests double them).
+require_once __DIR__ . '/stubs/OcpSchemaFallback.php';
+
 // Integriq's events, sent by class-name string; see the stub file.
 require_once __DIR__ . '/stubs/IntegriqStubs.php';
+
+// Keep the old name of every moved class working, as Application::register() does at
+// boot (ADR-012 Rule 4): a test, mock or implementer that still names a class by its
+// old name in appinfo/class-aliases.json resolves without a live Nextcloud. Last,
+// because an eager entry autoloads its new class now, and that class may extend an
+// OCP or stub type registered above. Lazy entries are aliased on first autoload.
+\OCA\OpenRegister\AppInfo\ClassAliasMap::fromFile()->aliasClasses();

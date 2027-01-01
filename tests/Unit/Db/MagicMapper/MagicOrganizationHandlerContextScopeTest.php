@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
+use OCA\OpenRegister\Tests\Unit\Support\AdminFollowsGroups;
 use OCP\IUserManager;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
@@ -33,20 +34,24 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler
- * @uses   \OCA\OpenRegister\Service\OrganisationContext
- * @uses   \OCA\OpenRegister\Service\SystemOperationContext
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity
- * @uses \OCA\OpenRegister\Db\MagicMapper\OrganisationScopeTable
- * @uses \OCA\OpenRegister\Service\DeclaredPair
- * @uses \OCA\OpenRegister\Service\TenancyCollaborators
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrganisationScopeTable::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DeclaredPair::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TenancyCollaborators::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class MagicOrganizationHandlerContextScopeTest extends TestCase {
+	use AdminFollowsGroups;
+
 
 	/**
 	 * A handler whose caller is an admin (or nobody) with the given active organisations.
@@ -55,14 +60,17 @@ class MagicOrganizationHandlerContextScopeTest extends TestCase {
 	 * @param array<int, string> $orgUuids What the organisation service answers.
 	 * @param array<int, string> $holders  The shared master data holders.
 	 * @param string             $multitenancy The stored multitenancy config.
+	 * @param object|null        $resolver     What the container hands out for the shared master data service; null: a service answering $holders.
 	 *
 	 * @return MagicOrganizationHandler
 	 */
-	private function handler(?IUser $user, array $orgUuids, array $holders = [], string $multitenancy = ''): MagicOrganizationHandler {
+	private function handler(?IUser $user, array $orgUuids, array $holders = [], string $multitenancy = '', ?object $resolver = null): MagicOrganizationHandler {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$groups = $this->createMock(IGroupManager::class);
+
+		$this->adminFollowsGroups(groupManager: $groups);
 		$groups->method('getUserGroupIds')->willReturn(['admin']);
 
 		$appConfig = $this->createMock(IAppConfig::class);
@@ -70,6 +78,7 @@ class MagicOrganizationHandlerContextScopeTest extends TestCase {
 
 		$shared = $this->createMock(SharedMasterDataService::class);
 		$shared->method('holdersForResource')->willReturn($holders);
+		$shared = ($resolver ?? $shared);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($shared) {
@@ -97,7 +106,7 @@ class MagicOrganizationHandlerContextScopeTest extends TestCase {
 	}//end admin()
 
 	public function testAnAdminWithTheBypassStaysInsideTheContextsOrganisation(): void {
-		$scope = OrganisationContext::run(
+		$scope = (new OrganisationContext())->run(
 			'org-a',
 			fn (): array => $this->handler($this->admin(), ['org-a', 'org-parent'])->resolveOrganizationScope(adminBypassEnabled: true)
 		);
@@ -106,8 +115,8 @@ class MagicOrganizationHandlerContextScopeTest extends TestCase {
 	}//end testAnAdminWithTheBypassStaysInsideTheContextsOrganisation()
 
 	public function testTheSystemScopeDoesNotWidenTheContext(): void {
-		$scope = SystemOperationContext::run(
-			fn (): array => OrganisationContext::run(
+		$scope = (new SystemOperationContext())->run(
+			fn (): array => (new OrganisationContext())->run(
 				'org-a',
 				fn (): array => $this->handler(null, ['org-a'])->resolveOrganizationScope()
 			)
@@ -117,7 +126,7 @@ class MagicOrganizationHandlerContextScopeTest extends TestCase {
 	}//end testTheSystemScopeDoesNotWidenTheContext()
 
 	public function testAnUnknownContextOrganisationAdmitsNothing(): void {
-		$scope = OrganisationContext::run(
+		$scope = (new OrganisationContext())->run(
 			'org-x',
 			fn (): array => $this->handler($this->admin(), [])->resolveOrganizationScope(adminBypassEnabled: true)
 		);
@@ -126,13 +135,22 @@ class MagicOrganizationHandlerContextScopeTest extends TestCase {
 	}//end testAnUnknownContextOrganisationAdmitsNothing()
 
 	public function testSharedMasterDataHoldersJoinTheContextsScope(): void {
-		$scope = OrganisationContext::run(
+		$scope = (new OrganisationContext())->run(
 			'org-a',
 			fn (): array => $this->handler(null, ['org-a'], ['org-holder', 'org-a'])->resolveOrganizationScope(registerId: 1, schemaId: 2)
 		);
 
 		$this->assertSame(['mode' => MagicOrganizationHandler::SCOPE_IN, 'uuids' => ['org-a', 'org-holder']], $scope);
 	}//end testSharedMasterDataHoldersJoinTheContextsScope()
+
+	public function testAResolverThatIsNotTheSharedMasterDataServiceAddsNoHolders(): void {
+		$scope = (new OrganisationContext())->run(
+			'org-a',
+			fn (): array => $this->handler(null, ['org-a'], [], '', new \stdClass())->resolveOrganizationScope(registerId: 1, schemaId: 2)
+		);
+
+		$this->assertSame(['mode' => MagicOrganizationHandler::SCOPE_IN, 'uuids' => ['org-a']], $scope);
+	}//end testAResolverThatIsNotTheSharedMasterDataServiceAddsNoHolders()
 
 	public function testInSaasModeAnAdminWithTheBypassStaysInsideTheirOrganisation(): void {
 		$scope = $this->handler($this->admin(), ['org-a'], [], '{"saasMode":true}')->resolveOrganizationScope(adminBypassEnabled: true);

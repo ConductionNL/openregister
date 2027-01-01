@@ -92,17 +92,28 @@ class SlaDeclaration {
 	 * @throws FlowTimerValidationException When it is not an integer in range.
 	 */
 	private function validValue(mixed $value): int {
-		$number = $value;
-		if (is_string($number) === true && preg_match('/^\d+$/', $number) === 1) {
-			$number = (int)$number;
-		}
-
+		$number = self::digitsAsInt(value: $value);
 		if (is_int($number) === false || $number < SlaCalculatorInterface::MIN_VALUE || $number > SlaCalculatorInterface::MAX_VALUE) {
 			throw self::valueRefusal(value: $value);
 		}
 
 		return $number;
 	}//end validValue()
+
+	/**
+	 * A string of digits as an int; any other value unchanged.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return mixed The int, or the value as given.
+	 */
+	private static function digitsAsInt(mixed $value): mixed {
+		if (is_string($value) === true && preg_match('/^\d+$/D', $value) === 1) {
+			return (int)$value;
+		}
+
+		return $value;
+	}//end digitsAsInt()
 
 	/**
 	 * The refusal of an SLA value outside the allowed integers.

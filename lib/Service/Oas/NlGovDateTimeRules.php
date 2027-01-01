@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+ * @spec openspec/specs/oas-validation/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\OpenRegister\Service\Oas;
  * not written in that format. A `date` whose example or default carries a time
  * fails /core/date-time/date-omit-time-portion instead.
  *
- * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+ * @spec openspec/specs/oas-validation/spec.md
  */
 final class NlGovDateTimeRules {
 
@@ -79,7 +79,7 @@ final class NlGovDateTimeRules {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	public function check(array $oas): void {
 		$schemas = ($oas['components']['schemas'] ?? null);
@@ -152,62 +152,97 @@ final class NlGovDateTimeRules {
 	private function checkFormat(array $schema, string $path): void {
 		$format = $schema['format'];
 		if (isset(self::RFC_FORMATS[$format]) === false) {
-			if (in_array(strtolower(str_replace(['-', '_'], '', $format)), self::OTHER_DATE_FORMATS, true) === true) {
-				$this->findings->add(
-					ruleId: '/core/date-time/format',
-					path: $path.'.format',
-					message: sprintf('The format "%s" is not an RFC 3339 format (date, date-time or time).', $format)
-				);
-			}
-
+			$this->checkOtherDateFormat(format: $format, path: $path);
 			return;
 		}
 
-		$type = ($schema['type'] ?? 'string');
-		if (in_array('string', (array)$type, true) === false) {
-			$this->findings->add(
-				ruleId: '/core/date-time/format',
-				path: $path.'.type',
-				message: sprintf('The format "%s" is declared on type "%s", not on a string.', $format, implode('|', (array)$type))
-			);
-		}
-
+		$this->checkStringType(schema: $schema, path: $path);
 		foreach (['example', 'default'] as $key) {
 			if (is_string($schema[$key] ?? null) === true) {
-				$this->checkValue(format: $format, value: $schema[$key], path: $path.'.'.$key);
+				$this->checkValue(format: $format, at: ['path' => $path.'.'.$key, 'value' => $schema[$key]]);
 			}
 		}
 	}//end checkFormat()
 
 	/**
-	 * Check one example or default against its RFC 3339 format.
+	 * A finding for a date format that is not one of RFC 3339's; other formats pass.
 	 *
-	 * @param string $format The format.
-	 * @param string $value  The value.
-	 * @param string $path   Where it is in the document.
+	 * @param string $format The declared format.
+	 * @param string $path   The schema's path.
 	 *
 	 * @return void
 	 */
-	private function checkValue(string $format, string $value, string $path): void {
+	private function checkOtherDateFormat(string $format, string $path): void {
+		if (in_array(strtolower(str_replace(['-', '_'], '', $format)), self::OTHER_DATE_FORMATS, true) === true) {
+			$this->findings->add(
+				ruleId: '/core/date-time/format',
+				path: $path.'.format',
+				message: sprintf('The format "%s" is not an RFC 3339 format (date, date-time or time).', $format)
+			);
+		}
+	}//end checkOtherDateFormat()
+
+	/**
+	 * A finding for an RFC 3339 format declared on a type that is not a string.
+	 *
+	 * @param array<string, mixed> $schema The schema, which declares a format.
+	 * @param string               $path   The schema's path.
+	 *
+	 * @return void
+	 */
+	private function checkStringType(array $schema, string $path): void {
+		$type = ($schema['type'] ?? 'string');
+		if (in_array('string', (array)$type, true) === false) {
+			$this->findings->add(
+				ruleId: '/core/date-time/format',
+				path: $path.'.type',
+				message: sprintf('The format "%s" is declared on type "%s", not on a string.', $schema['format'], implode('|', (array)$type))
+			);
+		}
+	}//end checkStringType()
+
+	/**
+	 * Check one example or default against its RFC 3339 format.
+	 *
+	 * @param string                              $format The format.
+	 * @param array{path: string, value: string}  $at     The value, and where it is in the document.
+	 *
+	 * @return void
+	 */
+	private function checkValue(string $format, array $at): void {
+		['path' => $path, 'value' => $value] = $at;
 		if (preg_match(self::RFC_FORMATS[$format], $value) === 1) {
 			return;
 		}
 
+		['ruleId' => $ruleId, 'message' => $message] = self::valueFinding(format: $format, value: $value);
+		$this->findings->add(ruleId: $ruleId, path: $path, message: $message);
+	}//end checkValue()
+
+	/**
+	 * The rule and message for a value that does not match its RFC 3339 format.
+	 *
+	 * A date that carries a time portion has a rule of its own; any other
+	 * mismatch is a plain format finding.
+	 *
+	 * @param string $format The format.
+	 * @param string $value  The value that does not match it.
+	 *
+	 * @return array{ruleId: string, message: string} The finding's rule id and message.
+	 */
+	private static function valueFinding(string $format, string $value): array {
 		if ($format === 'date' && preg_match('/^\d{4}-\d{2}-\d{2}[Tt ]/', $value) === 1) {
-			$this->findings->add(
-				ruleId: '/core/date-time/date-omit-time-portion',
-				path: $path,
-				message: sprintf('The date "%s" carries a time portion.', $value)
-			);
-			return;
+			return [
+				'ruleId'  => '/core/date-time/date-omit-time-portion',
+				'message' => sprintf('The date "%s" carries a time portion.', $value),
+			];
 		}
 
-		$this->findings->add(
-			ruleId: '/core/date-time/format',
-			path: $path,
-			message: sprintf('The value "%s" is not an RFC 3339 %s.', $value, $format)
-		);
-	}//end checkValue()
+		return [
+			'ruleId'  => '/core/date-time/format',
+			'message' => sprintf('The value "%s" is not an RFC 3339 %s.', $value, $format),
+		];
+	}//end valueFinding()
 
 	/**
 	 * The value when it is an array, else an empty array.

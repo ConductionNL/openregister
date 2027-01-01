@@ -24,15 +24,16 @@ namespace OCA\OpenRegister\Service\Flow;
 
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowStream;
+use Symfony\Component\Workflow\Transition;
 
 /**
  * The stream walk's picture entries: one array per live stream, keyed by
  * stream id, built from stream rows or minted for tokens no row carries.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) FlowRunCommit::streamIdFor and FlowStream::childPath
+ * @SuppressWarnings(PHPMD.StaticAccess) FlowRunValues::streamIdFor and FlowStream::childPath
  * are pure id/path helpers; seeding needs their answers before any row exists.
  *
- * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+ * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
  */
 final class FlowStreamEntries {
 
@@ -40,12 +41,28 @@ final class FlowStreamEntries {
 	 * Constructor.
 	 *
 	 * @param string $runUuid The run whose streams these are.
+	 * @param string $owner   The pass that holds the streams' claims.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
-	public function __construct(public readonly string $runUuid) {
+	public function __construct(public readonly string $runUuid, public readonly string $owner='') {
 
 	}//end __construct()
+
+	/**
+	 * The claim a firing of this transition on a stream makes: every place it touches (froms ∪ tos).
+	 *
+	 * @param string     $id         The stream id.
+	 * @param Transition $transition The firing transition.
+	 *
+	 * @return FiringClaim
+	 *
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
+	 */
+	public function firingClaim(string $id, Transition $transition): FiringClaim {
+		$places = array_map('strval', array_merge($transition->getFroms(), $transition->getTos()));
+		return new FiringClaim(runUuid: $this->runUuid, streamId: $id, transition: $transition->getName(), places: $places);
+	}//end firingClaim()
 
 	/**
 	 * The entries with a queued stream added for each unassigned token: the
@@ -56,10 +73,10 @@ final class FlowStreamEntries {
 	 *
 	 * @return array<string, array> The entries.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function seed(array $entries, array $places): array {
-		$rootId = FlowRunCommit::streamIdFor(runUuid: $this->runUuid, path: FlowStream::ROOT_PATH);
+		$rootId = FlowRunValues::streamIdFor(runUuid: $this->runUuid, path: FlowStream::ROOT_PATH);
 		$ordinal = 1;
 		foreach ($places as $place) {
 			if (isset($entries[$rootId]) === false) {
@@ -69,7 +86,7 @@ final class FlowStreamEntries {
 
 			$ordinal++;
 			$path = FlowStream::childPath(parentPath: FlowStream::ROOT_PATH, index: $ordinal);
-			$id = FlowRunCommit::streamIdFor(runUuid: $this->runUuid, path: $path);
+			$id = FlowRunValues::streamIdFor(runUuid: $this->runUuid, path: $path);
 			$entries[$id] = $this->queued(ref: new FlowStreamRef(streamId: $id, path: $path, parent: $rootId, place: $place));
 		}
 
@@ -85,7 +102,7 @@ final class FlowStreamEntries {
 	 *
 	 * @return FlowStreamRef The stream.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function ref(array $entries, string $id): FlowStreamRef {
 		$stream = ($entries[$id] ?? ['path' => FlowStream::ROOT_PATH, 'parent' => null, 'place' => null]);
@@ -94,13 +111,33 @@ final class FlowStreamEntries {
 	}//end ref()
 
 	/**
+	 * The closure the commit writes for a halted stream: its known place, its status, what this pass releases and why.
+	 *
+	 * @param array<string, array> $entries The entries.
+	 * @param FlowStreamHalt       $halt    The halt, carrying the status the stream closes with.
+	 *
+	 * @return FlowStreamClosure The closure.
+	 *
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 */
+	public function closure(array $entries, FlowStreamHalt $halt): FlowStreamClosure {
+		$closure = new FlowStreamClosure(
+			stream: $this->ref(entries: $entries, id: $halt->streamId),
+			status: $halt->status(),
+			release: $halt->releaseFor(owner: $this->owner)
+		);
+
+		return $closure->because(error: $halt->reason());
+	}//end closure()
+
+	/**
 	 * The entries of the live (non-terminal) rows, keyed by stream id.
 	 *
 	 * @param iterable<FlowStream> $rows The run's stream rows.
 	 *
 	 * @return array<string, array{id: string, path: string, parent: string|null, place: string|null, status: string}> The entries.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function live(iterable $rows): array {
 		$entries = [];
@@ -137,7 +174,7 @@ final class FlowStreamEntries {
 	 *
 	 * @return array<string, int> Entries per place.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function covered(array $entries): array {
 		$covered = [];
@@ -158,7 +195,7 @@ final class FlowStreamEntries {
 	 *
 	 * @return array<int, string> The places, once per unassigned token.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function unassigned(array $marking, array $covered): array {
 		$unassigned = [];
@@ -180,7 +217,7 @@ final class FlowStreamEntries {
 	 *
 	 * @return array{id: string, path: string, parent: string|null, place: string|null, status: string} The entry.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	private function queued(FlowStreamRef $ref): array {
 		return ['id' => $ref->streamId, 'path' => $ref->path, 'parent' => $ref->parent, 'place' => $ref->place, 'status' => FlowRun::STATUS_QUEUED];

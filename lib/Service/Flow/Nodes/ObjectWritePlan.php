@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+ * @spec openspec/specs/flow-object-write-node/spec.md
  */
 
 declare(strict_types=1);
@@ -24,18 +24,29 @@ namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\Flow\FlowItemOptions;
+use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowStepReport;
+use OCA\OpenRegister\Service\Flow\FlowWriteOutcomes;
 use OCP\IUser;
+use Throwable;
 
 /**
  * The operation, the acting owner, the register and schema, the match pairs,
  * fields and policies an object-write step resolved once before its first
  * write, and the counts of what it wrote.
  *
- * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+ * @spec openspec/specs/flow-object-write-node/spec.md
  */
 final class ObjectWritePlan
 {
+
+	/**
+	 * How many failed items the step report lists by name; the count covers all.
+	 *
+	 * @var integer
+	 */
+	private const REPORTED_FAILURES = 50;
 
 	/**
 	 * The resolved operation.
@@ -108,11 +119,18 @@ final class ObjectWritePlan
 	public int $writes = 0;
 
 	/**
-	 * Objects created, updated and deleted.
+	 * Objects created, updated and deleted, and objects moved to another owner.
 	 *
-	 * @var array{created: int, updated: int, deleted: int}
+	 * @var array{created: int, updated: int, deleted: int, ownerChanged: int}
 	 */
-	public array $counts = ['created' => 0, 'updated' => 0, 'deleted' => 0];
+	public array $counts = ['created' => 0, 'updated' => 0, 'deleted' => 0, 'ownerChanged' => 0];
+
+	/**
+	 * The step's sync options: keep, compare, lifecycle and item outcomes.
+	 *
+	 * @var ObjectWriteSync
+	 */
+	public readonly ObjectWriteSync $sync;
 
 	/**
 	 * The run context.
@@ -120,6 +138,20 @@ final class ObjectWritePlan
 	 * @var array
 	 */
 	public array $context = [];
+
+	/**
+	 * Whether the step's `onError` is `continue`, so one failing item does not fail the step.
+	 *
+	 * @var boolean
+	 */
+	public bool $continueOnError = false;
+
+	/**
+	 * Items not written under `onError: continue`: their index and the reason.
+	 *
+	 * @var array<int, array{item: int, reason: string}>
+	 */
+	public array $failed = [];
 
 	/**
 	 * Constructor.
@@ -135,6 +167,7 @@ final class ObjectWritePlan
 		public readonly Register $register,
 		public readonly Schema $schema,
 	) {
+		$this->sync = new ObjectWriteSync(config: $config);
 	}//end __construct()
 
 	/**
@@ -142,7 +175,7 @@ final class ObjectWritePlan
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	public function readPolicies(): void {
 		$this->fields = (array)($this->config['fields'] ?? []);
@@ -177,7 +210,7 @@ final class ObjectWritePlan
 	 *
 	 * @return array The outgoing json.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	public function shaped(array $incoming, array $written): array {
 		$key = trim((string)($this->config['output'] ?? ''));
@@ -195,7 +228,7 @@ final class ObjectWritePlan
 	 *
 	 * @return string The slug, or the id when it has none.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	public function registerLabel(): string {
 		$slug = (string)($this->register->getSlug() ?? '');
@@ -211,7 +244,7 @@ final class ObjectWritePlan
 	 *
 	 * @return string The slug, or the id when it has none.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	public function schemaLabel(): string {
 		$slug = (string)($this->schema->getSlug() ?? '');
@@ -230,7 +263,7 @@ final class ObjectWritePlan
 	 *
 	 * @return array{uuid: string, register: string, schema: string, deleted: bool} The record.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	public function deleteRecord(string $uuid, bool $deleted): array {
 		return ['uuid' => $uuid, 'register' => $this->registerLabel(), 'schema' => $this->schemaLabel(), 'deleted' => $deleted];
@@ -243,7 +276,7 @@ final class ObjectWritePlan
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	public function countSave(bool $matched): void {
 		$this->writes++;
@@ -255,19 +288,67 @@ final class ObjectWritePlan
 	 * The created / updated / deleted tally of the per-item path.
 	 *
 	 * The deleted count is not the write count: every delete attempt counts towards
-	 * the cap, but only a delete the service confirms counts as deleted.
+	 * the cap, but only a delete the service confirms counts as deleted. A step that
+	 * names an owner also reports `ownerChanged`: the objects moved to another owner,
+	 * including those otherwise unchanged.
 	 *
 	 * @return array<string, array{count: int}> The report.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	public function itemCounts(): array {
-		return [
+		$counts = [
 			'created' => ['count' => $this->counts['created']],
 			'updated' => ['count' => $this->counts['updated']],
 			'deleted' => ['count' => $this->counts['deleted']],
 		];
+		if (($this->config['owner'] ?? '') !== '') {
+			$counts['ownerChanged'] = ['count' => $this->counts['ownerChanged']];
+		}
+
+		if ($this->failed !== []) {
+			$counts['failed'] = ['count' => count($this->failed), 'items' => array_slice($this->failed, 0, self::REPORTED_FAILURES)];
+		}
+
+		return $counts;
 	}//end itemCounts()
+
+	/**
+	 * The output item of an item that could not be written, carrying why.
+	 *
+	 * Only under the step's `onError: continue`: one object that cannot be
+	 * written then no longer fails the step, and with it the whole page. The
+	 * item carries the reason under {@see ObjectWriteNode::ITEM_ERROR_KEY}, is
+	 * not written, and is listed under `failed` in the step report.
+	 *
+	 * @param ObjectWriteItem $item      The item.
+	 * @param Throwable       $exception Why it was not written.
+	 *
+	 * @return array The output item, without a written object.
+	 *
+	 * @spec openspec/specs/flow-object-write-node/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	public function failedItem(ObjectWriteItem $item, Throwable $exception): array {
+		$this->failed[] = ['item' => $item->index, 'reason' => $exception->getMessage()];
+
+		$json = $item->json;
+		$json[ObjectWriteNode::ITEM_ERROR_KEY] = [
+			'node' => 'openregister.object-write',
+			'kind' => 'object-write',
+			'message' => $exception->getMessage(),
+		];
+
+		$item->outcome = FlowWriteOutcomes::FAILED;
+		$item->error = $exception->getMessage();
+
+		return $this->sync->withOutcome(
+			output: FlowItems::item(json: $json, options: new FlowItemOptions(binary: $item->binary, fromItemIndex: $item->index)),
+			item: $item
+		);
+	}//end failedItem()
+
 
 	/**
 	 * Write this hop's write tally onto the run log, via the context's report handle.
@@ -288,7 +369,7 @@ final class ObjectWritePlan
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	public function report(array $report): void {
 		$handle = ($this->context[FlowStepReport::CONTEXT_KEY] ?? null);

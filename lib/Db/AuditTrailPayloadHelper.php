@@ -125,11 +125,11 @@ class AuditTrailPayloadHelper {
 	 */
 	public function revertChanges(ObjectEntity $object, AuditTrail $audit): void {
 		$changes = $audit->getChanged();
-		if (is_array($changes) === false || $audit->getAction() === 'create') {
+		if ($audit->getAction() === 'create') {
 			return;
 		}
 
-		$object->setObject($this->revertedData(data: ($object->getObject() ?? []), changes: $changes));
+		$object->setObject($this->revertedData(data: $object->getObject(), changes: $changes));
 	}//end revertChanges()
 
 	/**

@@ -17,13 +17,16 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
+ * @spec openspec/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use DateTime;
+use OCA\OpenRegister\Kernel\Contracts\Core\TextSignatureRowsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TextSignatureWritesInterface;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -37,9 +40,9 @@ use OCP\IDBConnection;
  *
  * @template-extends QBMapper<TextSignature>
  *
- * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
+ * @spec openspec/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
  */
-class TextSignatureMapper extends QBMapper {
+class TextSignatureMapper extends QBMapper implements TextSignatureRowsInterface, TextSignatureWritesInterface {
 
 	/**
 	 * The table this mapper holds.
@@ -72,8 +75,9 @@ class TextSignatureMapper extends QBMapper {
 	 *
 	 * @return array<int, TextSignature> The rows.
 	 *
-	 * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
 	 */
+	#[\Override]
 	public function findByFileIds(array $fileIds): array {
 		$rows = [];
 		foreach (array_chunk(array_values(array_unique($fileIds)), self::CHUNK) as $chunk) {
@@ -97,8 +101,9 @@ class TextSignatureMapper extends QBMapper {
 	 *
 	 * @return int The number of rows deleted.
 	 *
-	 * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
 	 */
+	#[\Override]
 	public function deleteByFileId(int $fileId): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->delete($this->getTableName())
@@ -114,11 +119,28 @@ class TextSignatureMapper extends QBMapper {
 	 *
 	 * @return TextSignature The stored row.
 	 *
-	 * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
 	 */
 	public function replaceForFile(TextSignature $row): TextSignature {
 		$this->deleteByFileId(fileId: (int)$row->getFileId());
 
 		return $this->insert(entity: $row);
 	}//end replaceForFile()
+
+	/**
+	 * Store a file's signature record in place of any earlier one.
+	 *
+	 * @param int                                                                      $fileId The file id.
+	 * @param array{signature: list<int>|null, shingleCount: int, textSha256: string} $record The record from the signature service.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) The row is built by its own named constructor.
+	 *
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
+	 */
+	#[\Override]
+	public function storeRecord(int $fileId, array $record): void {
+		$this->replaceForFile(row: TextSignature::fromRecord(fileId: $fileId, record: $record, created: new DateTime()));
+	}//end storeRecord()
 }//end class

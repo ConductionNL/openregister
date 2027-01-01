@@ -22,9 +22,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use DateTime;
+use OCA\OpenRegister\Tests\Support\AppImportArgs;
 use OCA\OpenRegister\Db\FlowTimer;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Repair\CheckFlowTimerInvariants;
+use OCA\OpenRegister\Repair\Support\FlowTimerTables;
 use OCA\OpenRegister\Repair\SeedFlowTimerRegister;
 use OCA\OpenRegister\Repair\RegisterDescriptorImport;
 use OCA\OpenRegister\Service\ConfigurationService;
@@ -32,29 +34,31 @@ use OCA\OpenRegister\Tests\Unit\Service\Flow\Timer\InMemoryTimerStore;
 use OCP\App\IAppManager;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Repair\SeedFlowTimerRegister
- * @covers \OCA\OpenRegister\Repair\CheckFlowTimerInvariants
- * @covers \OCA\OpenRegister\Db\FlowTimer
- * @covers \OCA\OpenRegister\Db\FlowTimerMapper
- * @covers \OCA\OpenRegister\Db\Task
- * @covers \OCA\OpenRegister\Db\TaskMapper
- * @uses \OCA\OpenRegister\Db\IdCursor
- * @uses \OCA\OpenRegister\Repair\AppRegisterDescriptor
- * @uses \OCA\OpenRegister\Repair\RegisterDescriptorImport
- */
+#[CoversClass(\OCA\OpenRegister\Repair\SeedFlowTimerRegister::class)]
+#[CoversClass(\OCA\OpenRegister\Repair\CheckFlowTimerInvariants::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowTimer::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowTimerMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Task::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TaskMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\IdCursor::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\AppRegisterDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\RegisterDescriptorImport::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\DescriptorVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\FlowTimerTables::class)]
 class FlowTimerRepairStepsTest extends TestCase {
 
 	public function testTheSeedImportsTheDecodedDescriptorWithoutForce(): void {
 		$configuration = $this->createMock(ConfigurationService::class);
 		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getAppPath')->with('openregister')->willReturn(realpath(__DIR__ . '/../../..'));
-		$configuration->expects(self::once())->method('importFromApp')
-			->with(
+		$configuration->expects(self::once())->method('importApp')
+			->with(AppImportArgs::matching(
 				'openregister',
 				self::callback(
 					callback: static fn (array $data): bool => count($data['components']['objects']) === 3
@@ -66,9 +70,9 @@ class FlowTimerRepairStepsTest extends TestCase {
 				// already holds the register, and administrator edits survive.
 				// The commit moved the constant and left this expectation
 				// behind, which is the one test this branch broke.
-				'1.4.0',
+				'1.5.0',
 				false
-			)
+			))
 			->willReturn([]);
 		$output = $this->createMock(IOutput::class);
 		$output->expects(self::once())->method('info')->with(self::stringContains('Flow-timers register imported'));
@@ -87,7 +91,7 @@ class FlowTimerRepairStepsTest extends TestCase {
 		(new SeedFlowTimerRegister(descriptors: new RegisterDescriptorImport(configurationService: $configuration, appManager: $appManager, logger: new NullLogger())))->run($output);
 
 		$failing = $this->createMock(ConfigurationService::class);
-		$failing->method('importFromApp')->willThrowException(new RuntimeException('db down'));
+		$failing->method('importApp')->willThrowException(new RuntimeException('db down'));
 		$real = $this->createMock(IAppManager::class);
 		$real->method('getAppPath')->willReturn(realpath(__DIR__ . '/../../..'));
 		$output2 = $this->createMock(IOutput::class);
@@ -129,7 +133,7 @@ class FlowTimerRepairStepsTest extends TestCase {
 		$done->setState(Task::STATE_COMPLETED);
 		$store->tasks['task-done'] = $done;
 
-		$check = new CheckFlowTimerInvariants(timers: $timers, tasks: $store->taskMapper(), logger: new NullLogger());
+		$check = new CheckFlowTimerInvariants(pair: new FlowTimerTables(timers: $timers, tasks: $store->taskMapper()), logger: new NullLogger());
 		self::assertSame(['armedWithoutFireAt' => 1, 'suspendedWithClock' => 1, 'orphaned' => 2], $check->measure());
 
 		$output = $this->createMock(IOutput::class);
@@ -144,7 +148,7 @@ class FlowTimerRepairStepsTest extends TestCase {
 		$store = new InMemoryTimerStore(db: $this->createMock(IDBConnection::class));
 		$output = $this->createMock(IOutput::class);
 		$output->expects(self::once())->method('info')->with(self::stringContains('0 armed without fire_at, 0 suspended with fire_at or running_since, 0 orphaned'));
-		(new CheckFlowTimerInvariants(timers: $store->timerMapper(), tasks: $store->taskMapper(), logger: new NullLogger()))->run($output);
+		(new CheckFlowTimerInvariants(pair: new FlowTimerTables(timers: $store->timerMapper(), tasks: $store->taskMapper()), logger: new NullLogger()))->run($output);
 	}//end testACleanStoreReportsInfo()
 
 	private function timer(string $uuid, string $state, string $subject): FlowTimer {

@@ -26,6 +26,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Case;
 
 use OCA\OpenRegister\Service\Case\ZaaktypeCaseSkeletonMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -35,12 +37,12 @@ use PHPUnit\Framework\TestCase;
  * The full result (definition and report, order included) of each zaaktype
  * document is compared with fixtures/zaaktype-skeleton-golden.json. Set
  * UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Service\Case\ZaaktypeCaseSkeletonMapper
- * @covers \OCA\OpenRegister\Service\Case\ZaaktypeSkeletonDraft
- * @covers \OCA\OpenRegister\Service\Case\ZaaktypeStageBuilder
- * @covers \OCA\OpenRegister\Service\Case\ZaaktypeRoleMapper
  */
+#[CoversClass(\OCA\OpenRegister\Service\Case\ZaaktypeCaseSkeletonMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Case\ZaaktypeSkeletonDraft::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Case\ZaaktypeStageBuilder::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Case\ZaaktypeRoleMapper::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ZaaktypeCaseSkeletonMapperGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/zaaktype-skeleton-golden.json';
 

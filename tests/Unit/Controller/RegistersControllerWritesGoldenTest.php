@@ -22,6 +22,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Exception\AuthorizationBlockException;
 use OCA\OpenRegister\Exception\DatabaseConstraintException;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterAccessChangeLogInterface;
+use OCA\OpenRegister\Kernel\Contracts\GrantHoldInterface;
 use OCA\OpenRegister\Service\Configuration\GitHubHandler;
 use OCA\OpenRegister\Service\ConfigurationService;
 use OCA\OpenRegister\Service\ExportService;
@@ -40,6 +41,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -53,30 +56,37 @@ use OCA\OpenRegister\Service\AuthorizationChange;
  * Every case records each collaborator call in order and the response, and
  * compares the recording with fixtures/registers-writes-golden.json. Set
  * UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Controller\RegistersController
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Controller\Support\RegisterDownloads
- * @uses \OCA\OpenRegister\Controller\Support\RegisterGitHubPublisher
- * @uses \OCA\OpenRegister\Controller\Support\RegisterAccessAudit
- * @uses \OCA\OpenRegister\Controller\Support\RegisterUpdate
- * @uses \OCA\OpenRegister\Controller\Support\RegisterStatistics
- * @uses \OCA\OpenRegister\Controller\Support\RegistersControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\RegisterMappers
- * @uses \OCA\OpenRegister\Controller\Support\RegisterServices
- * @uses \OCA\OpenRegister\Controller\Support\RegisterIntegrations
- * @uses \OCA\OpenRegister\Controller\Support\ObjectTransfer
- * @uses \OCA\OpenRegister\Service\Serializer\RegisterSerializer
- * @uses \OCA\OpenRegister\Service\Rbac\DefinitionWriteRights
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Exception\AuthorizationBlockException
- * @uses \OCA\OpenRegister\Exception\DatabaseConstraintException
- * @uses \OCA\OpenRegister\Db\JsonArrayColumn
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Service\AuthorizationChange
- * @uses \OCA\OpenRegister\Service\Rbac\RbacRuleChecks
- * @uses \OCA\OpenRegister\Exception\DatabaseConstraintMessages
  */
+#[CoversClass(\OCA\OpenRegister\Controller\RegistersController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterDownloads::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterGitHubPublisher::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterAccessAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterUpdate::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterStatistics::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RegistersControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterIntegrations::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectTransfer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Serializer\RegisterSerializer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DefinitionWriteRights::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\AuthorizationBlockException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\DatabaseConstraintException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AuthorizationChange::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RbacRuleChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\DatabaseConstraintMessages::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\HeldGrantAnswer::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\LazyObjectTransfer::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\LastAdministratorGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\RegisterBundleBinding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\RegisterBundles::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MigrationPack\MigrationPackDefinitions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class RegistersControllerWritesGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/registers-writes-golden.json';
 
@@ -138,6 +148,7 @@ class RegistersControllerWritesGoldenTest extends TestCase {
 			'update constraint' => ['throw' => 'constraint'] + $root,
 			'update other failure' => ['throw' => 'other'] + $root,
 			'update cache failure' => ['cacheFails' => true] + $root,
+			'update held for a second administrator' => ['params' => $authorization, 'held' => true] + $root,
 			'patch' => ['action' => 'patch', 'params' => $authorization] + $root,
 			'patch by somebody else' => ['action' => 'patch', 'user' => 'other'],
 		];
@@ -173,6 +184,32 @@ class RegistersControllerWritesGoldenTest extends TestCase {
 
 		$this->assertNotSame([], $recording['data'] ?? $recording['thrown']);
 		$this->assertSame($golden[$name] ?? null, json_decode((string)json_encode($recording), true));
+	}
+
+	/**
+	 * A register created at runtime answers 201 and drops the cached entry of its new id.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#scenario-create-register-at-runtime
+	 */
+	public function testCreatingARegisterAnswers201AndInvalidatesItsCache(): void {
+		$this->calls = [];
+		$recording = $this->answer(controller: $this->buildController(case: ['action' => 'create', 'user' => 'root', 'admin' => true, 'params' => ['title' => 'New']]), action: 'create');
+
+		$this->assertSame(201, $recording['status']);
+		$this->assertSame([['invalidate', 7]], array_values(array_filter($this->calls, static fn (array $call): bool => $call[0] === 'invalidate')));
+	}
+
+	/**
+	 * A PATCH of the register's schemas[] answers 200 and drops the register's cached entry.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#scenario-patch-register-schemas-field
+	 */
+	public function testPatchingTheSchemasListAnswers200AndInvalidatesTheRegister(): void {
+		$this->calls = [];
+		$recording = $this->answer(controller: $this->buildController(case: ['action' => 'patch', 'user' => 'root', 'admin' => true, 'params' => ['schemas' => [3, 4]]]), action: 'patch');
+
+		$this->assertSame(200, $recording['status']);
+		$this->assertSame([['invalidate', 7]], array_values(array_filter($this->calls, static fn (array $call): bool => $call[0] === 'invalidate')));
 	}
 
 	/**
@@ -221,6 +258,10 @@ class RegistersControllerWritesGoldenTest extends TestCase {
 				return $groups;
 			}
 
+			if ($id === GrantHoldInterface::class && ($case['held'] ?? false) === true) {
+				return $this->grantHold();
+			}
+
 			if (($case['auditMissing'] ?? false) === true) {
 				throw new RuntimeException('no audit service');
 			}
@@ -255,7 +296,6 @@ class RegistersControllerWritesGoldenTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 
 		return RegistersControllerFactory::create(
-			'openregister',
 			$request,
 			$this->registerService(case: $case),
 			$this->createMock(MagicMapper::class),
@@ -304,6 +344,19 @@ class RegistersControllerWritesGoldenTest extends TestCase {
 		});
 
 		return $service;
+	}
+
+	/**
+	 * A grant hold that holds every edit: a grant reaching 60% of the register, over a 50% threshold.
+	 */
+	private function grantHold(): GrantHoldInterface {
+		$hold = $this->createMock(GrantHoldInterface::class);
+		$hold->method('hold')->willReturnCallback(function (Register $target, array $document, string $requestedBy): array {
+			$this->calls[] = ['hold', $target->getId(), $document, $requestedBy];
+			return ['share' => 60, 'threshold' => 50, 'grant' => 'owners'];
+		});
+
+		return $hold;
 	}
 
 	/**

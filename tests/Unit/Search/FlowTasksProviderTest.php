@@ -11,9 +11,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Search;
 
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Db\TaskInboxCriteria;
+use OCA\OpenRegister\Search\FlowTaskEntries;
+use OCA\OpenRegister\Search\FlowTaskInboxQuery;
+use OCA\OpenRegister\Search\FlowTaskLinks;
 use OCA\OpenRegister\Search\FlowTasksProvider;
-use OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCA\OpenRegister\Service\Task\TaskInboxPage;
 use OCA\OpenRegister\Service\Task\TaskInboxServiceInterface;
 use OCP\IDateTimeFormatter;
@@ -22,23 +26,28 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\Search\ISearchQuery;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Nextcloud search finds the flow tasks a user may see.
  *
- * @covers \OCA\OpenRegister\Search\FlowTasksProvider
- * @uses   \OCA\OpenRegister\Db\TaskInboxAudience
- * @uses   \OCA\OpenRegister\Db\TaskInboxCriteria
- * @uses   \OCA\OpenRegister\Db\TaskInboxFilter
- * @uses   \OCA\OpenRegister\Db\TaskInboxOrder
- * @uses   \OCA\OpenRegister\Db\TaskInboxSelection
- * @uses   \OCA\OpenRegister\Db\TaskInboxAnchor
- * @uses   \OCA\OpenRegister\Db\TaskInboxDueWindow
- * @uses   \OCA\OpenRegister\Service\Task\TaskInboxPage
  *
- * @spec openspec/changes/flow-task-search-provider/tasks.md#task-2.1
+ * @spec openspec/specs/unified-search-provider/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Search\FlowTasksProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxAudience::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxCriteria::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxAnchor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxDueWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskInboxPage::class)]
+#[UsesClass(\OCA\OpenRegister\Search\FlowTaskEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Search\FlowTaskLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Search\FlowTaskInboxQuery::class)]
 class FlowTasksProviderTest extends TestCase {
 
 	/**
@@ -53,11 +62,11 @@ class FlowTasksProviderTest extends TestCase {
 	 *
 	 * @param array<int, array<string, mixed>> $rows  The rows.
 	 * @param int                              $total The total.
-	 * @param DeepLinkRegistryServiceInterface|null     $deepLinks The deep link registry, if any.
+	 * @param AppDeepLinksInterface|null       $deepLinks The deep link registry, if any.
 	 *
 	 * @return FlowTasksProvider
 	 */
-	private function provider(array $rows, int $total, ?DeepLinkRegistryServiceInterface $deepLinks = null): FlowTasksProvider {
+	private function provider(array $rows, int $total, ?AppDeepLinksInterface $deepLinks = null): FlowTasksProvider {
 		$inbox = $this->createMock(TaskInboxServiceInterface::class);
 		$inbox->method('inbox')->willReturnCallback(function (TaskInboxCriteria $criteria, ?TaskInboxPage $page = null) use ($rows, $total): array {
 			$this->reads[] = [$criteria, $page];
@@ -72,8 +81,36 @@ class FlowTasksProviderTest extends TestCase {
 		$dates = $this->createMock(IDateTimeFormatter::class);
 		$dates->method('formatDate')->willReturnCallback(static fn (int $timestamp): string => gmdate('j M Y', $timestamp));
 
-		return new FlowTasksProvider($inbox, $groups, $l10n, $urls, $dates, $deepLinks);
+		return new FlowTasksProvider(
+			new OneServiceContainer(TaskInboxServiceInterface::class, $inbox),
+			new FlowTaskInboxQuery($groups),
+			new FlowTaskEntries($l10n, $dates),
+			new FlowTaskLinks($urls, $deepLinks)
+		);
 	}//end provider()
+
+	/**
+	 * Nextcloud builds this provider for unified-search requests that ask for
+	 * other providers and reads its id: that never builds the inbox.
+	 *
+	 * @return void
+	 */
+	public function testItsIdentityNeverBuildsTheInbox(): void {
+		$container = $this->createMock(\Psr\Container\ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+		$provider = new FlowTasksProvider(
+			$container,
+			new FlowTaskInboxQuery($this->createMock(IGroupManager::class)),
+			new FlowTaskEntries($l10n, $this->createMock(IDateTimeFormatter::class)),
+			new FlowTaskLinks($this->createMock(IURLGenerator::class))
+		);
+
+		$this->assertSame('openregister_flow_tasks', $provider->getId());
+		$this->assertSame('Tasks', $provider->getName());
+		$this->assertSame(11, $provider->getOrder('files.view.index', []));
+	}//end testItsIdentityNeverBuildsTheInbox()
 
 	/**
 	 * A search query.
@@ -211,7 +248,7 @@ class FlowTasksProviderTest extends TestCase {
 	 */
 	public function testAnAppsOwnTaskRouteWins(): void {
 		$row = ['uuid' => 't-1', 'title' => 'Beoordelen', 'state' => 'enabled', 'objectUuid' => 'case-9', 'registerId' => 4, 'schemaId' => 17];
-		$deepLinks = $this->createMock(DeepLinkRegistryServiceInterface::class);
+		$deepLinks = $this->createMock(AppDeepLinksInterface::class);
 		$deepLinks->expects($this->once())->method('resolveTaskUrl')->with(4, 17, $row)->willReturn('/apps/dossiq/#/tasks/t-1');
 
 		$entry = $this->provider([$row], 1, $deepLinks)->search($this->user(), $this->query('beoordelen'))->jsonSerialize()['entries'][0]->jsonSerialize();
@@ -230,7 +267,7 @@ class FlowTasksProviderTest extends TestCase {
 			['uuid' => 'no-subject', 'title' => 'B', 'state' => 'enabled', 'registerId' => null, 'schemaId' => null],
 			['uuid' => 'fails', 'title' => 'C', 'state' => 'enabled', 'registerId' => 5, 'schemaId' => 18],
 		];
-		$deepLinks = $this->createMock(DeepLinkRegistryServiceInterface::class);
+		$deepLinks = $this->createMock(AppDeepLinksInterface::class);
 		$deepLinks->expects($this->exactly(2))->method('resolveTaskUrl')->willReturnCallback(
 			static function (int $registerId): ?string {
 				if ($registerId === 5) {
@@ -252,4 +289,10 @@ class FlowTasksProviderTest extends TestCase {
 			array_map(static fn ($e): string => $e->jsonSerialize()['resourceUrl'], $entries)
 		);
 	}//end testTheTaskPageIsTheFallbackLink()
+
+	public function testTheProviderIsTranslatedTasksRightAfterTheObjects(): void {
+		$provider = $this->provider([], 0);
+		$this->assertSame('Tasks', $provider->getName());
+		$this->assertSame(11, $provider->getOrder('files.view.index', []));
+	}//end testTheProviderIsTranslatedTasksRightAfterTheObjects()
 }//end class

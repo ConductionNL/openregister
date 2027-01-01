@@ -90,7 +90,7 @@ class StoredRuleBlocks {
 		$storedProperties = ($save->stored?->getProperties() ?? []);
 		$blocks = [];
 
-		foreach (($save->schema->getProperties() ?? []) as $property => $config) {
+		foreach ($save->schema->getProperties() as $property => $config) {
 			if (is_array($config) === false || is_array(($config['authorization'] ?? null)) === false) {
 				continue;
 			}
@@ -130,7 +130,7 @@ class StoredRuleBlocks {
 	 *
 	 * @return array<string, mixed>|null The row, or null when there is none.
 	 */
-	private function row(string $table, ?int $id): ?array {
+	private function row(string $table, int|null $id): array|null {
 		if ($id === null || $this->db === null) {
 			return null;
 		}

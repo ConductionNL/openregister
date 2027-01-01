@@ -52,7 +52,7 @@ abstract class AbstractTaskEvent extends Event {
 	 * @return TaskInterface The task as persisted.
 	 *
 	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-the-run-continues-on-task-terminality-never-on-a-nudge
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-delivery-failure-never-fails-the-task
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-delivery-failure-never-fails-the-task
 	 */
 	public function getTask(): TaskInterface {
 		return $this->task;

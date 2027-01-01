@@ -30,7 +30,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/pluggable-integration-registry/tasks.md#task-11
+ * @spec openspec/specs/linked-entity-types/spec.md#requirement-schema-linkedtypes-configuration
  * @spec openspec/specs/linked-entity-types/spec.md
  */
 
@@ -38,7 +38,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
-use OCA\OpenRegister\Db\Integration\IntegrationIdIndexInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\IntegrationIdIndexInterface;
 use OCP\AppFramework\Db\Entity;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
@@ -76,6 +76,7 @@ class LogDanglingLinkedTypes implements IRepairStep {
 	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Log schemas with linkedTypes referencing unregistered integrations';
 	}//end getName()
@@ -89,6 +90,7 @@ class LogDanglingLinkedTypes implements IRepairStep {
 	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$output->info('[OpenRegister] Scanning schemas for dangling linkedTypes...');
 

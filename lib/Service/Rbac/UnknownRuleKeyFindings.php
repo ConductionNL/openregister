@@ -73,6 +73,7 @@ class UnknownRuleKeyFindings implements UnknownRuleKeyFindingsInterface {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function assertSchemaSavable(Schema $schema): void {
 		if ($this->schemaFindings(schema: $schema) === []) {
 			return;
@@ -93,6 +94,7 @@ class UnknownRuleKeyFindings implements UnknownRuleKeyFindingsInterface {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function assertRegisterSavable(Register $register, string $subject): void {
 		if ($this->registerFindings(authorization: $register->getAuthorization(), context: $subject) === []) {
 			return;
@@ -116,6 +118,7 @@ class UnknownRuleKeyFindings implements UnknownRuleKeyFindingsInterface {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function schemaFindings(Schema $schema, ?Schema $stored = null): array {
 		$name = sprintf('schema "%s"', (string)($schema->getSlug() ?? $schema->getTitle() ?? $schema->getId()));
 		$columns = new RuleColumns(schema: $schema);
@@ -141,6 +144,7 @@ class UnknownRuleKeyFindings implements UnknownRuleKeyFindingsInterface {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function registerFindings(?array $authorization, string $context): array {
 		return $this->findingsIn(block: self::registerBlock(authorization: $authorization, context: $context), stored: null);
 	}//end registerFindings()

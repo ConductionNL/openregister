@@ -36,7 +36,7 @@ its versions.
   trigger, filter, write
 - **WHEN** the overview lists the steps
 - **THEN** they MUST read trigger, filter, write
-- @e2e exclude a pure derivation, covered by the jest spec
+- @e2e exclude {a derivation below the screen; asserted by jest:src/views/flows/flowDetail.spec.js 'orders steps along the edges, not the storage order' (nodes stored write, read, trigger, filter read trigger, filter, read, write along the edges)}
 
 ### Requirement: The overview summarises the run history it loaded
 
@@ -55,14 +55,14 @@ run's own page and, for a failed run, name the step it stopped at.
 - **GIVEN** eleven loaded runs: one completed, nine failed, one stopped
 - **WHEN** the overview renders its health cards
 - **THEN** it MUST read "1 of 11 completed" and "9 failed, 1 stopped"
-- @e2e exclude a pure derivation, covered by the jest spec
+- @e2e exclude {a component contract below the screen; asserted by jest:src/views/flows/FlowOverview.dom.golden.spec.js 'reads the health of the loaded runs and shows no average without step durations' (eleven runs render '1 of 11 completed' and '9 failed, 1 stopped') and src/views/flows/flowDetail.spec.js 'counts the loaded runs by outcome'}
 
 #### Scenario: No step durations means no average
 
 - **GIVEN** loaded runs whose logs carry no `durationMs`
 - **WHEN** the overview renders
 - **THEN** the average duration card MUST be absent
-- @e2e exclude a pure derivation, covered by the jest spec
+- @e2e exclude {a component contract below the screen; asserted by jest:src/views/flows/FlowOverview.dom.golden.spec.js 'reads the health of the loaded runs and shows no average without step durations' (no Average duration card without durationMs; it appears once a step has one) and src/views/flows/flowDetail.spec.js 'has no average when no step recorded a duration'}
 
 ### Requirement: A run has its own page
 
@@ -82,7 +82,6 @@ A run that does not resolve SHALL say so at its own address.
 - **WHEN** the run page renders
 - **THEN** an alert MUST name that step's label and its position
 - **AND** show the step's error
-- @e2e exclude a pure derivation plus a load method, covered by the jest
   spec
 
 #### Scenario: A failed run without a step log still shows its error
@@ -90,14 +89,13 @@ A run that does not resolve SHALL say so at its own address.
 - **GIVEN** a failed run with an error and an empty log
 - **WHEN** the run page renders
 - **THEN** the alert MUST show the run's error without naming a step
-- @e2e exclude covered by the jest spec
+- @e2e exclude {a component contract below the screen; asserted by jest:src/views/flows/flowDetail.spec.js 'still shows the error of a failed run without a step log' (failure is the title and the run's error, no step)}
 
 #### Scenario: An unknown run says so
 
 - **GIVEN** a run uuid the API answers with 404
 - **WHEN** the run page loads
 - **THEN** it MUST show "No such run" and MUST NOT navigate away
-- @e2e exclude covered by the jest spec
 
 ### Requirement: Run actions follow what the API accepts
 
@@ -112,11 +110,10 @@ editor at `/flows/{flowId}?run={uuid}`.
 - **GIVEN** a failed run
 - **WHEN** a person clicks "Retry" and the API answers with a new run
 - **THEN** the page MUST navigate to that new run's address
-- @e2e exclude covered by the jest spec
+- @e2e exclude {a component contract below the screen; asserted by jest:src/views/flows/flowDetail.spec.js 'offers retry on a finished run and opens the new run' (POST .../retry, then the router goes to flow-run-detail of the answered uuid)}
 
 #### Scenario: Resume is not offered on a finished run
 
 - **GIVEN** a completed run
 - **WHEN** the run page renders
 - **THEN** "Resume" MUST NOT be offered
-- @e2e exclude covered by the jest spec

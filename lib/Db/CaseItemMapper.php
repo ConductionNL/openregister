@@ -49,9 +49,6 @@ use Symfony\Component\Uid\Uuid;
 /**
  * Reads and writes plan items.
  *
- * @SuppressWarnings(PHPMD.TooManyPublicMethods) A mapper's public methods
- * are its query vocabulary, one per distinct question the case layer asks of
- * the table (same reasoning as TaskMapper and FlowRunMapper).
  *
  * @template-extends QBMapper<CaseItem>
  *
@@ -79,6 +76,7 @@ class CaseItemMapper extends QBMapper implements CaseItemMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-plan-item-state-is-stored-as-rows-never-as-an-encoded-blob
 	 */
+	#[\Override]
 	public function insert(Entity $entity): CaseItem {
 		if ($entity instanceof CaseItem === false) {
 			throw new InvalidArgumentException('CaseItemMapper persists CaseItem entities only.');
@@ -104,6 +102,7 @@ class CaseItemMapper extends QBMapper implements CaseItemMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-plan-item-state-is-stored-as-rows-never-as-an-encoded-blob
 	 */
+	#[\Override]
 	public function update(Entity $entity): CaseItem {
 		if ($entity instanceof CaseItem === false) {
 			throw new InvalidArgumentException('CaseItemMapper persists CaseItem entities only.');
@@ -128,12 +127,9 @@ class CaseItemMapper extends QBMapper implements CaseItemMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-plan-item-state-is-stored-as-rows-never-as-an-encoded-blob
 	 */
+	#[\Override]
 	public function updateIfState(CaseItem $item, string $expectedState): bool {
-		$id = $item->getId();
-		if ($id === null) {
-			throw new InvalidArgumentException('A plan item must be persisted before it can be transitioned.');
-		}
-
+		$id = $this->persistedId(item: $item);
 		$item->setUpdated(new DateTime());
 
 		$qb = $this->db->getQueryBuilder();
@@ -145,6 +141,24 @@ class CaseItemMapper extends QBMapper implements CaseItemMapperInterface {
 
 		return $qb->executeStatement() === 1;
 	}//end updateIfState()
+
+	/**
+	 * The id of a stored plan item; refuses one that was never persisted.
+	 *
+	 * @param CaseItem $item The plan item.
+	 *
+	 * @throws InvalidArgumentException When the item has no id yet.
+	 *
+	 * @return int
+	 */
+	private function persistedId(CaseItem $item): int {
+		$id = $item->getId();
+		if ($id === null) {
+			throw new InvalidArgumentException('A plan item must be persisted before it can be transitioned.');
+		}
+
+		return $id;
+	}//end persistedId()
 
 	/**
 	 * Set every changed field of an item, except its id, on an update.
@@ -178,6 +192,7 @@ class CaseItemMapper extends QBMapper implements CaseItemMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-the-case-is-the-openregister-object
 	 */
+	#[\Override]
 	public function findByUuid(string $uuid): CaseItem {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -199,6 +214,7 @@ class CaseItemMapper extends QBMapper implements CaseItemMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-the-case-is-the-openregister-object
 	 */
+	#[\Override]
 	public function findByObject(string $objectUuid): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -220,6 +236,7 @@ class CaseItemMapper extends QBMapper implements CaseItemMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-plan-item-state-is-stored-as-rows-never-as-an-encoded-blob
 	 */
+	#[\Override]
 	public function countOpenByObject(string $objectUuid): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select($qb->func()->count('*', 'total'))
@@ -243,6 +260,7 @@ class CaseItemMapper extends QBMapper implements CaseItemMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-human-plan-item-is-realised-by-a-task-and-a-stage-may-be-realised-by-a-flow-run
 	 */
+	#[\Override]
 	public function findByRealisation(string $realisationUuid): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -267,6 +285,7 @@ class CaseItemMapper extends QBMapper implements CaseItemMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-plan-item-state-is-stored-as-rows-never-as-an-encoded-blob
 	 */
+	#[\Override]
 	public function findByTypeAndState(ListQuery $query): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -290,6 +309,7 @@ class CaseItemMapper extends QBMapper implements CaseItemMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-plan-item-state-is-stored-as-rows-never-as-an-encoded-blob
 	 */
+	#[\Override]
 	public function countByTypeAndState(?string $type, ?string $state): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select($qb->func()->count('*', 'total'))

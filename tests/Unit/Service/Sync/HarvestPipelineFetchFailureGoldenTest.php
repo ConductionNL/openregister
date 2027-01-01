@@ -9,7 +9,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Sync;
+namespace OCA\OpenRegister\Tests\Unit\Service\Sync;
 
 use OCA\OpenRegister\Db\MappingMapper;
 use OCA\OpenRegister\Db\Source;
@@ -22,6 +22,7 @@ use OCA\OpenRegister\Service\Sync\HarvestImportServices;
 use OCA\OpenRegister\Service\Sync\HarvestPipelineService;
 use OCA\OpenRegister\Service\Sync\HarvestRun;
 use OCA\OpenRegister\Service\Sync\SourceFetcherInterface;
+use OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator;
 use OCA\OpenRegister\Service\Sync\SyncConflictResolver;
 use OCA\OpenRegister\Service\Sync\SyncRecordStatus;
 use PHPUnit\Framework\TestCase;
@@ -66,12 +67,24 @@ class HarvestPipelineFetchFailureGoldenTest extends TestCase {
 				mappingMapper: $this->createMock(MappingMapper::class),
 				mappingService: $this->createMock(MappingService::class),
 				objectService: $this->createMock(ObjectService::class),
-				conflictResolver: new SyncConflictResolver()
+				conflictResolver: new SyncConflictResolver(new DecisionTableEvaluator())
 			),
 			$logger
 		);
 
 		$fetcher = new class() implements SourceFetcherInterface {
+			public function getType(): string {
+				return 'test';
+			}
+
+			public function getDisplayName(): string {
+				return 'Test';
+			}
+
+			public function getConfigSchema(): array {
+				return [];
+			}
+
 			public function supports(string $type): bool {
 				return true;
 			}

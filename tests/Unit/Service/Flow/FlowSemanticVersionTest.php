@@ -22,18 +22,19 @@ use OCA\OpenRegister\Service\Flow\FlowGraphDiff;
 use OCA\OpenRegister\Service\Flow\FlowGraphFinding;
 use OCA\OpenRegister\Service\Flow\FlowGraphRevision;
 use OCA\OpenRegister\Service\Flow\FlowSemanticVersion;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
 /**
  * Tests for {@see FlowSemanticVersion}.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowSemanticVersion
- * @uses \OCA\OpenRegister\Service\Flow\FlowGraphDiff
- * @uses \OCA\OpenRegister\Service\Flow\FlowGraph
- * @uses \OCA\OpenRegister\Service\Flow\FlowGraphFinding
- * @uses \OCA\OpenRegister\Service\Flow\FlowGraphRevision
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowSemanticVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowGraphDiff::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowGraph::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowGraphFinding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowGraphRevision::class)]
 class FlowSemanticVersionTest extends TestCase {
 
 	/**
@@ -60,6 +61,8 @@ class FlowSemanticVersionTest extends TestCase {
 	 * nothing would be arithmetic rather than meaning.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-semantic-versions/spec.md#scenario-the-first-publish-is-100
 	 */
 	public function testTheFirstPublishIsOneZeroZeroWhateverTheDiffSaid(): void {
 		$this->assertSame('1.0.0', $this->semver->next(previous: null, verdict: FlowGraphDiff::MINOR));
@@ -126,6 +129,8 @@ class FlowSemanticVersionTest extends TestCase {
 	 * went. Evidence can be added to, never argued down.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-an-author-may-raise-the-verdict-and-never-lower-it
 	 */
 	public function testAnAuthorCannotTalkARemovalDown(): void {
 		$this->expectException(UnexpectedValueException::class);
@@ -167,6 +172,8 @@ class FlowSemanticVersionTest extends TestCase {
 	 * teaches an author to stop reading it.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-semantic-versions/spec.md#scenario-the-preflight-names-what-was-removed
 	 */
 	public function testThePreviewNamesTheRemovedStepAndTheRemovedEdge(): void {
 		$published = [

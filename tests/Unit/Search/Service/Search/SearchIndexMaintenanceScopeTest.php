@@ -22,26 +22,24 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalog;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Search\Service\Search\SearchIndexMaintenance;
 use OCA\OpenRegister\Search\Service\Search\SearchIndexStores;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
 /**
  * schemaSlugsByTable: every register, one register, and non-register rows.
- *
- * @covers \OCA\OpenRegister\Search\Service\Search\SearchIndexMaintenance
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Search\Service\Search\SearchIndexStores
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Search\SearchIndexMaintenance::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\SearchIndexStores::class)]
 class SearchIndexMaintenanceScopeTest extends TestCase {
 
 	/**
@@ -75,7 +73,7 @@ class SearchIndexMaintenanceScopeTest extends TestCase {
 		);
 
 		$service = new SearchIndexMaintenance(
-			stores: new SearchIndexStores($this->createMock(IDBConnection::class), new SchemaCatalog(registers: $registerMapper, schemas: $this->createMock(SchemaMapperInterface::class), tables: $magicMapper)),
+			stores: new SearchIndexStores($this->createMock(IDBConnection::class), $registerMapper, $magicMapper),
 			appConfig: $this->createMock(IAppConfig::class),
 			config: $this->createMock(IConfig::class),
 			logger: $this->createMock(LoggerInterface::class)

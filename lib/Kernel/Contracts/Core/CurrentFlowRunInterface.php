@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core;
  * The object delete guard (Core) asks; the flow engine (Processes) keeps the ambient
  * run stack and binds its shared FlowRunContext to this contract in its own wiring.
  *
- * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
+ * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
  */
 interface CurrentFlowRunInterface {
 
@@ -47,7 +47,7 @@ interface CurrentFlowRunInterface {
 	 *
 	 * @return string|null The executing run's uuid, or null.
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
 	 */
 	public function currentRunUuid(): ?string;
 }//end interface

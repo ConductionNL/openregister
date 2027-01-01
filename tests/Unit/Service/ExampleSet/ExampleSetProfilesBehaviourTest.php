@@ -29,16 +29,16 @@ use OCP\Accounts\IAccountManager;
 use OCP\Accounts\IAccountProperty;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetProfiles
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppReach
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppReach
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetProfiles::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppReach::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ExampleSetProfilesBehaviourTest extends TestCase {
 
 	/**
@@ -239,6 +239,28 @@ class ExampleSetProfilesBehaviourTest extends TestCase {
 			$this->calls
 		);
 	}//end testAbsenceAndStatusAreWritten()
+
+	/**
+	 * A status that carries its stamp is written with that stamp, so Nextcloud does not take it for stale presence.
+	 *
+	 * @return void
+	 */
+	public function testAStampedStatusIsWrittenWithItsStamp(): void {
+		$this->user(uid: 'anna');
+
+		$this->subject()->apply(
+			uid: 'anna',
+			profile: ['status' => ['status' => 'online', 'message' => 'Aanwezig', 'icon' => '', 'stampedAt' => 1796428800]] + self::EMPTY
+		);
+
+		$this->assertSame(
+			expected: [
+				['setStatus', 'anna', 'online', 1796428800, true],
+				['setCustomMessage', 'anna', null, 'Aanwezig', null],
+			],
+			actual: $this->calls
+		);
+	}//end testAStampedStatusIsWrittenWithItsStamp()
 
 	/**
 	 * A status without a message sets no custom message, and one without an icon sets a null icon.

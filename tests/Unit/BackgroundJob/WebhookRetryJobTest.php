@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\BackgroundJob;
+namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\Support\WebhookDeliveryStores;
 use OCA\OpenRegister\BackgroundJob\WebhookRetryJob;
@@ -138,6 +138,34 @@ class WebhookRetryJobTest extends TestCase {
 			->willReturn(true);
 
 		$this->logger->expects($this->atLeastOnce())->method('info');
+
+		$this->runJob(null);
+	}
+
+	public function testARetriedRowIsNotPickedUpAgain(): void {
+		$log = $this->createWebhookLogEntity(1, 10, 1);
+		$log->setNextRetryAt(new \DateTime('-1 minute'));
+		$webhook = $this->createWebhookEntity(10, true, 3);
+
+		$this->webhookLogMapper->method('findFailedForRetry')->willReturn([$log]);
+		$this->webhookMapper->method('find')->with(10)->willReturn($webhook);
+		$this->webhookLogMapper->expects($this->once())
+			->method('update')
+			->with($this->callback(fn (WebhookLog $updated): bool => $updated === $log && $updated->getNextRetryAt() === null))
+			->willReturnArgument(0);
+		$this->webhookService->expects($this->once())->method('deliverWebhook')->willReturn(false);
+
+		$this->runJob(null);
+	}
+
+	public function testASkippedRowKeepsItsRetryTime(): void {
+		$log = $this->createWebhookLogEntity(1, 10, 2);
+		$log->setNextRetryAt(new \DateTime('-1 minute'));
+		$webhook = $this->createWebhookEntity(10, false);
+
+		$this->webhookLogMapper->method('findFailedForRetry')->willReturn([$log]);
+		$this->webhookMapper->method('find')->with(10)->willReturn($webhook);
+		$this->webhookLogMapper->expects($this->never())->method('update');
 
 		$this->runJob(null);
 	}

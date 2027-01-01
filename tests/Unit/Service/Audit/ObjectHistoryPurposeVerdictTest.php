@@ -33,23 +33,26 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Audit\HistoryEntryRedactor;
 use OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders;
+use OCA\OpenRegister\Service\Audit\ObjectHistoryPurpose;
 use OCA\OpenRegister\Service\Audit\ObjectHistoryServices;
 use OCA\OpenRegister\Service\Audit\PurposeGuard;
 use OCA\OpenRegister\Service\Audit\PurposeRefusedException;
 use OCA\OpenRegister\Service\Audit\ReadEventVisibility;
-use OCA\OpenRegister\Service\Object\ObjectReadAccess;
+use OCA\OpenRegister\Service\Object\ObjectReadAccessInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Audit\PurposeRefusedException
- * @uses \OCA\OpenRegister\Service\Audit\ObjectHistoryServices
- * @uses \OCA\OpenRegister\Service\Audit\ReadableObject
- */
+#[CoversClass(\OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\PurposeRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ObjectHistoryServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ObjectHistoryPurpose::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ReadableObject::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
 final class ObjectHistoryPurposeVerdictTest extends TestCase {
 
 	/**
@@ -97,16 +100,25 @@ final class ObjectHistoryPurposeVerdictTest extends TestCase {
 			$byUuid[$object->getUuid()] = $object;
 		}
 
-		$access = $this->createMock(ObjectReadAccess::class);
-		$access->method('readable')->willReturnCallback(
+		$access = $this->createMock(ObjectReadAccessInterface::class);
+		$access->method('readableUnlogged')->willReturnCallback(
 			static fn (string $register, string $schema, string $id): ?ObjectEntity => ($byUuid[$id] ?? null)
 		);
 		$access->method('schemaOf')->willReturnCallback(
 			fn (ObjectEntity $object): Schema => $this->schema(schemaId: (int)$object->getSchema())
 		);
+		$access->method('schemaById')->willReturnCallback(
+			function (string|int|null $schemaId): Schema {
+				$schema = $this->schema(schemaId: (int)$schemaId);
+				$schema->setSlug('schema-'.$schemaId);
+
+				return $schema;
+			}
+		);
 
 		$register = new Register();
 		$register->setId(5);
+		$register->setSchemas([7, 8]);
 		$registers = $this->createMock(RegisterMapper::class);
 		$registers->method('find')->willReturn($register);
 
@@ -118,9 +130,8 @@ final class ObjectHistoryPurposeVerdictTest extends TestCase {
 			new ObjectHistoryServices(
 				$this->createMock(AuditTrailMapper::class),
 				$redactor,
-				$registers
+				new ObjectHistoryPurpose($registers, $guard)
 			),
-			$guard,
 			$this->createMock(ReadEventVisibility::class)
 		);
 	}//end history()
@@ -174,4 +185,35 @@ final class ObjectHistoryPurposeVerdictTest extends TestCase {
 		self::assertSame([7, 8], $asked);
 		self::assertSame([[], 'refused', [], 'refused'], $answers);
 	}//end testEachSchemaIsDecidedOnItsOwn()
+
+	/**
+	 * #3976: an administrator's read of one object's history runs the guard on the schema the route names.
+	 *
+	 * @return void
+	 */
+	public function testTheRouteGuardRefusesThePurposeBoundSchemaOfTheRoutesRegister(): void {
+		$guard = $this->createMock(PurposeGuard::class);
+		$guard->expects($this->once())->method('enforce')->willReturnCallback(
+			static function (?Register $register, ?Schema $schema): ?string {
+				self::assertSame(8, $schema?->getId());
+				throw new PurposeRefusedException(rule: 'purpose-missing', reason: 'Name a purpose.');
+			}
+		);
+
+		$this->expectException(PurposeRefusedException::class);
+		$this->history(objects: [], guard: $guard)->enforcePurposeOnRoute(register: '5', schema: 'schema-8');
+	}//end testTheRouteGuardRefusesThePurposeBoundSchemaOfTheRoutesRegister()
+
+	/**
+	 * A schema the route's register does not carry is left to the route, which answers it as before.
+	 *
+	 * @return void
+	 */
+	public function testTheRouteGuardLeavesASchemaOutsideTheRegisterToTheRoute(): void {
+		$guard = $this->createMock(PurposeGuard::class);
+		$guard->expects($this->never())->method('enforce');
+
+		$this->history(objects: [], guard: $guard)->enforcePurposeOnRoute(register: '5', schema: 'schema-9');
+		self::assertTrue(true);
+	}//end testTheRouteGuardLeavesASchemaOutsideTheRegisterToTheRoute()
 }//end class

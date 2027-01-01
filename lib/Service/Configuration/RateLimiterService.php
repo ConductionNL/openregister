@@ -83,8 +83,9 @@ class RateLimiterService implements RateLimiterServiceInterface {
 	 *
 	 * @return bool True when APCu and/or a distributed cache is configured.
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-18
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
+	#[\Override]
 	public function isOperational(): bool {
 		if ($this->cacheFactory->isAvailable() === true) {
 			return true;
@@ -109,9 +110,10 @@ class RateLimiterService implements RateLimiterServiceInterface {
 	 *
 	 * @return int|null Null when permitted, retry-after seconds (≥ 1) when rate-limited.
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-6
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-18
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
+	#[\Override]
 	public function checkFixedWindow(string $bucketKey, int $windowSeconds): ?int {
 		$occupiedAt = $this->cache->get($bucketKey);
 		if ($occupiedAt === null) {
@@ -130,8 +132,9 @@ class RateLimiterService implements RateLimiterServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-6
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
+	#[\Override]
 	public function markFixedWindow(string $bucketKey, int $windowSeconds): void {
 		$this->cache->set($bucketKey, time(), $windowSeconds);
 	}//end markFixedWindow()
@@ -150,8 +153,8 @@ class RateLimiterService implements RateLimiterServiceInterface {
 	 *
 	 * @return int|null Null when within budget, retry-after seconds (≥ 1) when exhausted.
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-19
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-18
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function consumeFromBudget(DistinctKeyBudget $budget, string $distinctKey): ?int {
 		[$bucket, $age] = $this->liveBucket(bucket: $this->cache->get($budget->bucketKey), windowSeconds: $budget->windowSeconds);

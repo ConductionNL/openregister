@@ -33,7 +33,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -71,6 +71,11 @@ final class FlowItems {
 	public const OUTPUT = FlowItemShape::OUTPUT;
 
 	/**
+	 * The key naming the branch an item arrived over at a merge.
+	 */
+	public const BRANCH = FlowItemShape::BRANCH;
+
+	/**
 	 * Coerce whatever a step returned into a well-formed item list.
 	 *
 	 * Steps are written by consuming apps, so the engine cannot assume the
@@ -90,7 +95,7 @@ final class FlowItems {
 	 *
 	 * @return array<int, array<string, mixed>> A well-formed item list.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public static function normalise(mixed $value, ?int $fromItemIndex = null): array {
 		return FlowItemShape::normalise(value: $value, fromItemIndex: $fromItemIndex);
@@ -111,7 +116,7 @@ final class FlowItems {
 	 *
 	 * @return array<string, mixed> The item.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public static function item(
 		array $json,
@@ -144,6 +149,34 @@ final class FlowItems {
 	}//end outputOf()
 
 	/**
+	 * Read the branch an item arrived over at a merge, if it carries one.
+	 *
+	 * @param array $member An item.
+	 *
+	 * @return string|null The branch, or null when none is recorded.
+	 *
+	 * @spec openspec/specs/flow-token-semantics/spec.md
+	 */
+	public static function branchOf(array $member): ?string {
+		return FlowItemShape::branchOf(member: $member);
+	}//end branchOf()
+
+	/**
+	 * The item recording the branch it arrived over at a merge; unchanged
+	 * without one.
+	 *
+	 * @param array       $item   The item.
+	 * @param string|null $branch The branch, or null.
+	 *
+	 * @return array The item.
+	 *
+	 * @spec openspec/specs/flow-token-semantics/spec.md
+	 */
+	public static function onBranch(array $item, ?string $branch): array {
+		return FlowItemShape::onBranch(item: $item, branch: $branch);
+	}//end onBranch()
+
+	/**
 	 * Seed a run's item list from the object it is about.
 	 *
 	 * A run always starts with exactly one item, so a flow that never fans out
@@ -153,7 +186,7 @@ final class FlowItems {
 	 *
 	 * @return array<int, array<string, mixed>> A one-item list.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public static function fromSubject(object $subject): array {
 		return FlowSubjectItems::fromSubject(subject: $subject);

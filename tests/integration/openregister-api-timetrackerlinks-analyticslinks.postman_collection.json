@@ -5,7 +5,9 @@
       "script": {
         "type": "text/javascript",
         "exec": [
-          "pm.request.headers.upsert({ key: 'OCS-APIRequest', value: 'true' });"
+          "pm.request.headers.upsert({ key: 'OCS-APIRequest', value: 'true' });",
+          "// Sign in with an app password: Nextcloud's password hash check adds about 300 ms to every Basic-auth request.",
+          "if (!pm.collectionVariables.get('admin_app_password')) { pm.collectionVariables.set('admin_app_password', pm.variables.get('admin_password')); pm.sendRequest({ url: pm.variables.get('base_url') + '/ocs/v2.php/core/getapppassword', method: 'GET', header: { 'OCS-APIRequest': 'true', Accept: 'application/json', Authorization: 'Basic ' + btoa(pm.variables.get('admin_user') + ':' + pm.variables.get('admin_password')) } }, (err, res) => { try { const token = res.json().ocs.data.apppassword; if (!err && token) { pm.collectionVariables.set('admin_app_password', token); } } catch (e) { /* already an app password: keep it */ } }); }"
         ]
       }
     }
@@ -26,7 +28,7 @@
       },
       {
         "key": "password",
-        "value": "{{admin_password}}",
+        "value": "{{admin_app_password}}",
         "type": "string"
       }
     ]
@@ -270,6 +272,21 @@
             "body": {
               "mode": "raw",
               "raw": "{\"userid\":\"{{nonadmin_user}}\",\"password\":\"{{nonadmin_password}}\"}"
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_password}}",
+                  "type": "string"
+                }
+              ]
             }
           },
           "event": [
@@ -9641,7 +9658,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{base_url}}/index.php/apps/openregister/api/linked/_bogus/x"
+            "url": "{{base_url}}/index.php/apps/openregister/api/linked/bogus/x"
           },
           "event": [
             {
@@ -20789,7 +20806,22 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{base_url}}/ocs/v2.php/cloud/users/{{nonadmin_user}}?format=json"
+            "url": "{{base_url}}/ocs/v2.php/cloud/users/{{nonadmin_user}}?format=json",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_password}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "event": [
             {

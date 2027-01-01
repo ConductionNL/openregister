@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-external-call-that-carries-a-documents-text-is-recorded-per-document-req-adi-005
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-external-call-that-carries-a-documents-text-is-recorded-per-document-req-adi-005
  */
 
 declare(strict_types=1);
@@ -38,7 +38,6 @@ use OCP\AppFramework\Db\Entity;
  * @method string getSourceType()
  * @method void setSourceType(string $sourceType)
  * @method int getSourceId()
- * @method void setSourceId(int $sourceId)
  * @method string getService()
  * @method void setService(string $service)
  * @method string getHost()
@@ -50,7 +49,7 @@ use OCP\AppFramework\Db\Entity;
  *
  * @psalm-suppress PropertyNotSetInConstructor $id is set by Nextcloud's Entity base class
  *
- * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-external-call-that-carries-a-documents-text-is-recorded-per-document-req-adi-005
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-external-call-that-carries-a-documents-text-is-recorded-per-document-req-adi-005
  */
 class TextDisclosure extends Entity implements JsonSerializable {
 	// Serialises every registered field in registration order, dates as ISO 8601.
@@ -119,4 +118,23 @@ class TextDisclosure extends Entity implements JsonSerializable {
 
 		$this->disclosedAt = new DateTime();
 	}//end __construct()
+
+	/**
+	 * Set the source id, and always write it.
+	 *
+	 * The magic setter skips a value equal to the current one, so id 0 (the
+	 * `unknown` source of a call without a known document) was left out of the
+	 * INSERT and the NOT NULL source_id column refused the whole record, which
+	 * stopped the external call.
+	 *
+	 * @param int $sourceId The source id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-external-call-that-carries-a-documents-text-is-recorded-per-document-req-adi-005
+	 */
+	public function setSourceId(int $sourceId): void {
+		$this->sourceId = $sourceId;
+		$this->markFieldUpdated(attribute: 'sourceId');
+	}//end setSourceId()
 }//end class

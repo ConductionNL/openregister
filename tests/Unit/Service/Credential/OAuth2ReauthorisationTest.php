@@ -27,12 +27,12 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Credential;
+namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
-use OCA\OpenRegister\Service\Credential\CredentialMintOptions;
-use OCA\OpenRegister\Service\Credential\CredentialMint;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMint;
 use OCA\OpenRegister\Service\Credential\OAuth2AccountIdentity;
 use OCA\OpenRegister\Service\Credential\OAuth2ClientResolver;
 use OCA\OpenRegister\Service\Credential\OAuth2CodeExchange;
@@ -47,6 +47,8 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -55,32 +57,38 @@ use OCA\OpenRegister\Service\Credential\OAuth2ConnectSteps;
 use OCA\OpenRegister\Service\Credential\OAuth2CodeGrant;
 use OCA\OpenRegister\Service\Credential\TokenSetAddress;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\OAuth2ConnectService
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2InstanceHost
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2TokenSet
- * @uses \OCA\OpenRegister\Service\WriteCause
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2CodeExchange
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2CodeGrant
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2ConnectClients
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2ConnectSteps
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2ConnectionWriter
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2CredentialObjects
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2FlowClaims
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2UpstreamRevoker
- * @uses \OCA\OpenRegister\Service\Credential\CredentialMint
- * @uses \OCA\OpenRegister\Service\Credential\CredentialMintOptions
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2CodeRedemption
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2Issuance
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2ProviderConfig
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2Tokens
- * @uses \OCA\OpenRegister\Service\Credential\RedeemedConnection
- * @uses \OCA\OpenRegister\Service\Credential\TokenResponseOptions
- * @uses \OCA\OpenRegister\Service\Credential\TokenSetAddress
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\OAuth2ConnectService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2AuthorizationUrls::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2ConnectCompletion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2InstanceHost::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenSet::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2CodeExchange::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2CodeGrant::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2ConnectClients::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2ConnectSteps::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2ConnectionWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2CredentialObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2FlowClaims::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2UpstreamRevoker::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\CredentialMint::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2CodeRedemption::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2Issuance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2ProviderConfig::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2Tokens::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\RedeemedConnection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\TokenResponseOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\TokenSetAddress::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2CredentialMinter::class)]
 class OAuth2ReauthorisationTest extends TestCase {
 	/** @var integer How many brand-new credentials were minted. */
 	private int $mints = 0;
@@ -96,6 +104,11 @@ class OAuth2ReauthorisationTest extends TestCase {
 		$this->persists = [];
 	}
 
+	/**
+	 * A repair writes onto the credential it targets and mints no second one.
+	 *
+	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#scenario-re-authorisation-preserves-grants-and-identity
+	 */
 	public function testReauthorisingKeepsTheCredentialIdAndMintsNothingNew(): void {
 		$service = $this->makeService(existing: $this->existingCredential());
 
@@ -123,6 +136,31 @@ class OAuth2ReauthorisationTest extends TestCase {
 		$this->expectExceptionMessage('pinned host');
 
 		$service->complete(claims: array_merge($this->claims(), ['h' => 'https://another.example']), grant: new OAuth2CodeGrant(code: 'AUTH_CODE_HERE', verifier: 'VERIFIER_HERE', redirectUri: 'https://home.example/apps/openregister/oauth2/callback'));
+	}
+
+	/**
+	 * A re-authorisation that would re-point the credential is refused and stores no token set.
+	 *
+	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-a-re-authorised-credential-returns-to-active-in-place
+	 */
+	public function testARefusedRepointStoresNoTokenSet(): void {
+		$grant = new OAuth2CodeGrant(code: 'AUTH_CODE_HERE', verifier: 'VERIFIER_HERE', redirectUri: 'https://home.example/apps/openregister/oauth2/callback');
+		$attempts = [
+			'provider' => [$this->makeService(existing: array_merge($this->existingCredential(), ['provider' => 'x'])), $this->claims()],
+			'pinned host' => [$this->makeService(existing: $this->existingCredential()), array_merge($this->claims(), ['h' => 'https://another.example'])],
+		];
+
+		foreach ($attempts as $what => [$service, $claims]) {
+			try {
+				$service->complete(claims: $claims, grant: $grant);
+				$this->fail('re-pointing the ' . $what . ' must be refused');
+			} catch (RuntimeException $refused) {
+				$this->assertStringContainsString($what, $refused->getMessage());
+			}
+		}
+
+		$this->assertSame([], $this->persists, 'a refused re-authorisation must leave the stored token set alone');
+		$this->assertSame(0, $this->mints);
 	}
 
 	public function testReauthorisingACredentialThatIsGoneIsRefused(): void {

@@ -25,7 +25,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/integration-leaf-foundation-shares-analytics/specs/integration-leaf-foundation/spec.md
+ * @spec openspec/specs/integration-leaf-foundation/spec.md
  */
 
 declare(strict_types=1);
@@ -221,6 +221,8 @@ class AnalyticsSeriesServiceTest extends TestCase {
 	 * fetch() returns a public series to anyone (anonymous included).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/integration-leaf-foundation/spec.md#requirement-fetch-a-page-level-analytics-series-rbac-scoped
 	 */
 	public function testFetchPublicSeriesReadableByAnyone(): void {
 		$series = new AnalyticsSeries();

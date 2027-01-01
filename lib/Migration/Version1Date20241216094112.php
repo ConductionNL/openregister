@@ -32,6 +32,26 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20241216094112 extends SimpleMigrationStep {
 	/**
+	 * The openregister_files columns: name => [type, options]. `file_path` was added without options and then
+	 * made nullable with a null default, which these options do the same way.
+	 */
+	private const FILE_COLUMNS = [
+		'id'           => [Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'length' => 255]],
+		'uuid'         => [Types::STRING, ['notnull' => true, 'length' => 255]],
+		'filename'     => [Types::STRING, ['notnull' => false, 'length' => 255]],
+		'download_url' => [Types::STRING, ['notnull' => false, 'length' => 1023]],
+		'share_url'    => [Types::STRING, ['notnull' => false, 'length' => 1023]],
+		'access_url'   => [Types::STRING, ['notnull' => false, 'length' => 1023]],
+		'extension'    => [Types::STRING, ['notnull' => false, 'length' => 255]],
+		'checksum'     => [Types::STRING, ['notnull' => false, 'length' => 255]],
+		'source'       => [Types::INTEGER, ['notnull' => false, 'length' => 255]],
+		'user_id'      => [Types::STRING, ['notnull' => false, 'length' => 255]],
+		'created'      => [Types::DATETIME_IMMUTABLE, ['notnull' => true, 'length' => 255]],
+		'updated'      => [Types::DATETIME, ['notnull' => true, 'length' => 255]],
+		'file_path'    => [Types::STRING, ['notnull' => false, 'default' => null]],
+	];
+
+	/**
 	 * Execute actions before schema changes
 	 *
 	 * @param IOutput $output Output interface for migration progress
@@ -40,6 +60,7 @@ class Version1Date20241216094112 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function preSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 	}//end preSchemaChange()
 
@@ -52,6 +73,7 @@ class Version1Date20241216094112 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
@@ -60,39 +82,8 @@ class Version1Date20241216094112 extends SimpleMigrationStep {
 		$schema = $schemaClosure();
 
 		if ($schema->hasTable('openregister_files') === false) {
-			$table = $schema->createTable('openregister_files');
-			$table->addColumn(
-				name: 'id',
-				typeName: Types::BIGINT,
-				options: ['autoincrement' => true, 'notnull' => true, 'length' => 255]
-			);
-			$table->addColumn(name: 'uuid', typeName: Types::STRING, options: ['notnull' => true, 'length' => 255]);
-			$table->addColumn(name: 'filename', typeName: Types::STRING, options: ['notnull' => false, 'length' => 255]);
-			$table->addColumn(
-				name: 'download_url',
-				typeName: Types::STRING,
-				options: ['notnull' => false, 'length' => 1023]
-			);
-			$table->addColumn(name: 'share_url', typeName: Types::STRING, options: ['notnull' => false, 'length' => 1023]);
-			$table->addColumn(name: 'access_url', typeName: Types::STRING, options: ['notnull' => false, 'length' => 1023]);
-			$table->addColumn(name: 'extension', typeName: Types::STRING, options: ['notnull' => false, 'length' => 255]);
-			$table->addColumn(name: 'checksum', typeName: Types::STRING, options: ['notnull' => false, 'length' => 255]);
-			$table->addColumn(name: 'source', typeName: Types::INTEGER, options: ['notnull' => false, 'length' => 255]);
-			$table->addColumn(name: 'user_id', typeName: Types::STRING, options: ['notnull' => false, 'length' => 255]);
-			$table->addColumn(
-				name: 'created',
-				typeName: Types::DATETIME_IMMUTABLE,
-				options: ['notnull' => true, 'length' => 255]
-			);
-			$table->addColumn(
-				name: 'updated',
-				typeName: Types::DATETIME,
-				options: ['notnull' => true, 'length' => 255]
-			);
-			$table->addColumn(name: 'file_path', typeName: Types::STRING)->setNotnull(false)->setDefault(null);
-
-			$table->setPrimaryKey(['id']);
-		}//end if
+			(new TableBlueprint(columns: self::FILE_COLUMNS))->createIn(schema: $schema, tableName: 'openregister_files');
+		}
 
 		return $schema;
 	}//end changeSchema()
@@ -106,6 +97,7 @@ class Version1Date20241216094112 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 	}//end postSchemaChange()
 }//end class

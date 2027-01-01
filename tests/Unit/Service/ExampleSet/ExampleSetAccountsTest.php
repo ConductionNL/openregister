@@ -169,6 +169,28 @@ final class ExampleSetAccountsTest extends TestCase {
 		$this->assertTrue($this->accounts()->removeFromGroup('team', 'nobody'));
 	}
 
+	public function testRemovingAMembershipTakesTheUserOutOfTheGroup(): void {
+		$group = $this->createMock(IGroup::class);
+		$user  = $this->createMock(IUser::class);
+		$group->expects($this->once())->method('removeUser')->with($this->identicalTo($user));
+		$this->groups->method('get')->willReturn($group);
+		$this->users->method('get')->willReturn($user);
+
+		$this->assertTrue($this->accounts()->removeFromGroup('team', 'ann'));
+	}
+
+	public function testDeletingAnAbsentGroupSucceedsAndAPresentOneReportsTheDelete(): void {
+		$kept    = $this->createMock(IGroup::class);
+		$deleted = $this->createMock(IGroup::class);
+		$kept->expects($this->once())->method('delete')->willReturn(false);
+		$deleted->expects($this->once())->method('delete')->willReturn(true);
+		$this->groups->method('get')->willReturnMap([['gone', null], ['kept', $kept], ['team', $deleted]]);
+
+		$this->assertTrue($this->accounts()->deleteGroup('gone'));
+		$this->assertFalse($this->accounts()->deleteGroup('kept'));
+		$this->assertTrue($this->accounts()->deleteGroup('team'));
+	}
+
 	public function testExistenceChecksAskTheDirectory(): void {
 		$this->users->method('userExists')->with('ann')->willReturn(true);
 		$this->groups->method('groupExists')->with('team')->willReturn(false);
@@ -215,5 +237,27 @@ final class ExampleSetAccountsTest extends TestCase {
 		$accounts = $this->accounts();
 		$this->assertTrue($accounts->removeSubAdmin('team', 'ann'));
 		$this->assertFalse($accounts->removeSubAdmin('team', 'ann'));
+	}
+
+	/**
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-run-password-is-given-to-the-sets-own-accounts-and-never-recorded
+	 */
+	public function testSetPasswordGivesAnExistingAccountTheRunPassword(): void {
+		$user = $this->createMock(IUser::class);
+		$user->expects($this->once())->method('setPassword')->with('Demo-2026!')->willReturn(true);
+		$this->users->method('get')->willReturnMap([['pieter', $user], ['gone', null]]);
+
+		$this->assertTrue($this->accounts()->setPassword(uid: 'pieter', password: 'Demo-2026!'));
+		$this->assertFalse($this->accounts()->setPassword(uid: 'gone', password: 'Demo-2026!'));
+	}
+
+	public function testARefusedPasswordIsLoggedWithoutThePassword(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('setPassword')->willThrowException(new \RuntimeException('policy: Demo-2026! too weak'));
+		$this->users->method('get')->willReturn($user);
+		$this->logger->expects($this->once())->method('warning')
+			->with($this->logicalNot($this->stringContains('Demo-2026!')), ['uid' => 'pieter']);
+
+		$this->assertFalse($this->accounts()->setPassword(uid: 'pieter', password: 'Demo-2026!'));
 	}
 }

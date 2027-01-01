@@ -27,9 +27,11 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\Consumer;
 use OCA\OpenRegister\Db\ConsumerMapper;
+use OCA\OpenRegister\Db\Support\SealedSecret;
 use OCA\OpenRegister\Db\Support\SecretAtRest;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCA\OpenRegister\Db\Webhook;
+use OCA\OpenRegister\Db\TenantedTable;
 use OCA\OpenRegister\Db\WebhookMapper;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Repair\ProtectStoredSecrets;
@@ -46,6 +48,7 @@ use OCP\Security\ICrypto;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
+use ReflectionProperty;
 use RuntimeException;
 
 class SecretsAtRestTest extends TestCase {
@@ -73,7 +76,7 @@ class SecretsAtRestTest extends TestCase {
 	public function testASecretIsSealedOnceAndOpensToItself(): void {
 		$sealed = $this->secrets()->seal('s3cret');
 
-		$this->assertTrue(SecretAtRest::isSealed($sealed));
+		$this->assertTrue(SealedSecret::isSealed($sealed));
 		$this->assertStringNotContainsString('s3cret', $sealed);
 		$this->assertSame($sealed, $this->secrets()->seal($sealed));
 		$this->assertSame('s3cret', $this->secrets()->open($sealed));
@@ -112,8 +115,8 @@ class SecretsAtRestTest extends TestCase {
 	public function testOnlyTheSecretKeysOfAConsumerConfigurationAreSealed(): void {
 		$sealed = $this->secrets()->sealConfiguration(['apiKey' => 'k', 'algorithm' => 'HS256', 'publicKey' => 'shared', 'grants' => ['a']]);
 
-		$this->assertTrue(SecretAtRest::isSealed($sealed['apiKey']));
-		$this->assertTrue(SecretAtRest::isSealed($sealed['publicKey']));
+		$this->assertTrue(SealedSecret::isSealed($sealed['apiKey']));
+		$this->assertTrue(SealedSecret::isSealed($sealed['publicKey']));
 		$this->assertSame('HS256', $sealed['algorithm']);
 		$this->assertSame(['a'], $sealed['grants']);
 		$plain = ['apiKey' => 'k', 'algorithm' => 'HS256', 'publicKey' => 'shared', 'grants' => ['a']];
@@ -121,13 +124,13 @@ class SecretsAtRestTest extends TestCase {
 	}//end testOnlyTheSecretKeysOfAConsumerConfigurationAreSealed()
 
 	private function webhookMapper(): WebhookMapper {
-		$tenancy = new TenancyServices(
+		$tenancy = new MapperTenancy($this->createMock(IDBConnection::class), 
 			organisationMapper: $this->createMock(OrganisationMapperInterface::class),
 			userSession: $this->createMock(IUserSession::class),
 			groupManager: $this->createMock(IGroupManager::class)
 		);
 
-		return new WebhookMapper($this->createMock(IDBConnection::class), $tenancy, $this->createMock(IAppConfig::class), null, $this->secrets());
+		return new WebhookMapper(new TenantedTable($this->createMock(IDBConnection::class), $tenancy), $this->createMock(IAppConfig::class), null, $this->secrets());
 	}//end webhookMapper()
 
 	public function testAWebhookIsWrittenWithItsSecretSealedAndReadBackOpen(): void {
@@ -135,11 +138,12 @@ class SecretsAtRestTest extends TestCase {
 		$webhook = new Webhook();
 		$webhook->setSecret('hook-secret');
 
-		(new ReflectionMethod(WebhookMapper::class, 'sealSecret'))->invoke($mapper, $webhook);
+		$seal = (new ReflectionProperty(WebhookMapper::class, 'secretSeal'))->getValue($mapper);
+		$seal->seal(entity: $webhook);
 		$written = $webhook->getSecret();
-		(new ReflectionMethod(WebhookMapper::class, 'openSecret'))->invoke($mapper, $webhook);
+		$seal->open(entity: $webhook);
 
-		$this->assertTrue(SecretAtRest::isSealed($written), 'The store receives the sealed secret');
+		$this->assertTrue(SealedSecret::isSealed($written), 'The store receives the sealed secret');
 		$this->assertSame('hook-secret', $webhook->getSecret(), 'The caller keeps the secret open');
 
 		$read = new ReflectionMethod(WebhookMapper::class, 'mapRowToEntity');
@@ -156,7 +160,7 @@ class SecretsAtRestTest extends TestCase {
 		$written = $consumer->getAuthorizationConfiguration();
 		(new ReflectionMethod(ConsumerMapper::class, 'openConfiguration'))->invoke($mapper, $consumer);
 
-		$this->assertTrue(SecretAtRest::isSealed($written['apiKey']));
+		$this->assertTrue(SealedSecret::isSealed($written['apiKey']));
 		$this->assertSame(['apiKey' => 'api-key-1'], $consumer->getAuthorizationConfiguration());
 
 		$read = new ReflectionMethod(ConsumerMapper::class, 'mapRowToEntity');
@@ -183,7 +187,7 @@ class SecretsAtRestTest extends TestCase {
 				['id' => 4, 'authorization_configuration' => json_encode(['apiKey' => 'k'])],
 				['id' => 5, 'authorization_configuration' => json_encode(['grants' => []])],
 			],
-			'openregister_calendar_feed_tokens' => [
+			'openregister_calendar_feeds' => [
 				['id' => 6, 'token' => str_repeat('a', 43), 'expires_at' => null],
 				['id' => 7, 'token' => hash('sha256', 'x'), 'expires_at' => null],
 			],
@@ -193,14 +197,14 @@ class SecretsAtRestTest extends TestCase {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueInt')->willReturnArgument(2);
 
-		$step = new ProtectStoredSecrets($db, $this->crypto(), $config);
+		$step = new ProtectStoredSecrets($db, new SecretAtRest(crypto: $this->crypto()), $config);
 		$step->run($this->createMock(IOutput::class));
-		$step2 = new ProtectStoredSecrets($this->recordingDb(tables: $this->applied($tables, $updates), updates: $second), $this->crypto(), $config);
+		$step2 = new ProtectStoredSecrets($this->recordingDb(tables: $this->applied($tables, $updates), updates: $second), new SecretAtRest(crypto: $this->crypto()), $config);
 		$step2->run($this->createMock(IOutput::class));
 
 		$this->assertSame([1, 4, 6], array_column($updates, 'id'));
-		$this->assertTrue(SecretAtRest::isSealed($updates[0]['values']['secret']));
-		$this->assertTrue(SecretAtRest::isSealed(json_decode($updates[1]['values']['authorization_configuration'], true)['apiKey']));
+		$this->assertTrue(SealedSecret::isSealed($updates[0]['values']['secret']));
+		$this->assertTrue(SealedSecret::isSealed(json_decode($updates[1]['values']['authorization_configuration'], true)['apiKey']));
 		$this->assertSame(hash('sha256', str_repeat('a', 43)), $updates[2]['values']['token'], 'The feed keeps answering the URL the holder subscribed to');
 		$this->assertArrayHasKey('expires_at', $updates[2]['values'], 'A token that never expired gets the default lifetime');
 		$this->assertSame([], $second, 'A second run changes nothing');

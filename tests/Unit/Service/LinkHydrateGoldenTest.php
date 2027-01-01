@@ -32,25 +32,27 @@ use OCA\OpenRegister\Service\TimeTrackerLinkService;
 use OCA\OpenRegister\Service\XwikiLinkService;
 use OCP\AppFramework\Db\Entity;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * Golden pins for the link services' row builders.
- *
- * @covers \OCA\OpenRegister\Service\AnalyticsLinkService
- * @covers \OCA\OpenRegister\Service\CollectiveLinkService
- * @covers \OCA\OpenRegister\Service\OpenProjectLinkService
- * @covers \OCA\OpenRegister\Service\TimeTrackerLinkService
- * @covers \OCA\OpenRegister\Service\XwikiLinkService
- * @covers \OCA\OpenRegister\Service\LinkTarget
- * @uses   \OCA\OpenRegister\Db\AnalyticsLink
- * @uses   \OCA\OpenRegister\Db\CollectiveLink
- * @uses   \OCA\OpenRegister\Db\OpenProjectLink
- * @uses   \OCA\OpenRegister\Db\TimeTrackerLink
- * @uses   \OCA\OpenRegister\Db\XwikiLink
- * @uses \OCA\OpenRegister\Service\TimeTracker\TimeEntry
  */
+#[CoversClass(\OCA\OpenRegister\Service\AnalyticsLinkService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\CollectiveLinkService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\OpenProjectLinkService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\TimeTrackerLinkService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\XwikiLinkService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\LinkTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AnalyticsLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CollectiveLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\OpenProjectLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TimeTrackerLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\XwikiLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TimeTracker\TimeEntry::class)]
 class LinkHydrateGoldenTest extends TestCase {
 
 	/**
@@ -82,9 +84,8 @@ class LinkHydrateGoldenTest extends TestCase {
 	 * @param array<string, mixed>    $info The remote metadata.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider scenarios
 	 */
+	#[DataProvider('scenarios')]
 	public function testBuildsTheLinkRow(string $kind, array $id, array $info): void {
 		$classes = [
 			'analytics' => AnalyticsLinkService::class,

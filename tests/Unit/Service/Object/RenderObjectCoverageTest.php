@@ -24,6 +24,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
+use OCA\OpenRegister\Service\Object\RenderPreloads;
+use OCA\OpenRegister\Kernel\Contracts\RenderSelection;
+use OCA\OpenRegister\Service\Object\RenderRequest;
+use OCA\OpenRegister\Service\Object\RenderPath;
 use Exception;
 use OCA\OpenRegister\Files\Db\FileMapper;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -42,6 +46,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
+use OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup;
+use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 
 /**
  * Coverage tests for RenderObject
@@ -126,7 +132,7 @@ class RenderObjectCoverageTest extends TestCase {
 			enrichers: new \OCA\OpenRegister\Service\Object\RenderEnrichers(
 				translations: new \OCA\OpenRegister\Service\Object\RenderTranslations(
 					translationHandler: $translationHandler,
-					translationStatusService: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class),
+					translationStatus: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class),
 					translationMapper: $this->createMock(\OCA\OpenRegister\Db\TranslationMapper::class),
 					languageService: $this->createMock(\OCA\OpenRegister\Service\LanguageService::class)
 				),
@@ -282,7 +288,7 @@ class RenderObjectCoverageTest extends TestCase {
 		]);
 		$entity->setSource('http://example.com/api');
 
-		$result = $this->handler->renderEntities([$entity]);
+		$result = $this->handler->renderRows(entities: [$entity], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: []));
 
 		$this->assertCount(1, $result);
 		$serialized = $result[0]->jsonSerialize();
@@ -302,15 +308,7 @@ class RenderObjectCoverageTest extends TestCase {
 			'id' => 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',
 		]);
 
-		$result = $this->handler->renderEntities(
-			[$entity],
-			null,
-			null,
-			null,
-			null,
-			false,
-			false
-		);
+		$result = $this->handler->renderRows(entities: [$entity], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: ['_filter' => null, '_fields' => null, '_unset' => null], extend: null), _rbac: false, _multitenancy: false);
 
 		$this->assertCount(1, $result);
 	}
@@ -1177,7 +1175,7 @@ class RenderObjectCoverageTest extends TestCase {
 				return $obj;
 			});
 
-		$result = $this->handler->renderEntity($entity);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 		$serialized = $result->jsonSerialize();
 
 		$this->assertArrayNotHasKey('secret', $serialized);
@@ -1201,18 +1199,7 @@ class RenderObjectCoverageTest extends TestCase {
 		]);
 
 		// Pass same UUID in visitedIds.
-		$result = $this->handler->renderEntity(
-			$entity,
-			[],
-			0,
-			[],
-			[],
-			[],
-			[],
-			[],
-			[],
-			['aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee']
-		);
+		$result = $this->handler->render(entity: $entity, request: new RenderRequest(selection: new RenderSelection(extend: [], filter: [], fields: [], unset: []), preloads: new RenderPreloads(registers: [], schemas: [], objects: []), path: new RenderPath(depth: 0, visitedIds: ['aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'])));
 
 		$serialized = $result->jsonSerialize();
 		$this->assertTrue($serialized['@circular'] ?? false);
@@ -1226,7 +1213,7 @@ class RenderObjectCoverageTest extends TestCase {
 	/**
 	 * A single-entity render (show() path) must resolve inversedBy properties
 	 * through the same schema-targeted batched machinery as the list path
-	 * (preloadInverseRelationships → findByRelationBatchInSchema) — never
+	 * (preloadInverseRelationships → findByRelationBatchIn) — never
 	 * through the generic cross-table findByRelation() reverse-reference scan —
 	 * while preserving the complete legacy response shape: once ANY inverse
 	 * property is extended, ALL inverse properties are resolved (a non-extended
@@ -1304,14 +1291,10 @@ class RenderObjectCoverageTest extends TestCase {
 		// path preloads BOTH inverse properties (2 calls: fieldName org +
 		// group), the list path preloads only the extended one (1 call: org).
 		$this->objectMapper->expects($this->exactly(3))
-			->method('findByRelationBatchInSchema')
+			->method('findByRelationBatchIn')
 			->willReturnCallback(
-				function (
-					array $uuids,
-					int $schemaId,
-					int $registerId,
-					string $fieldName,
-				) use ($makeContact, $makeMembership): array {
+				function (RegisterSchemaRef $ref, RelationBatchLookup $lookup) use ($makeContact, $makeMembership): array {
+					$fieldName = $lookup->fieldName;
 					if ($fieldName === 'org') {
 						return [$makeContact()];
 					}
@@ -1325,20 +1308,14 @@ class RenderObjectCoverageTest extends TestCase {
 			);
 
 		// Single read (renderEntity — the show() path), extending ONLY contacts.
-		$singleRendered = $this->handler->renderEntity(
-			entity: $makeEntity(),
-			_extend: ['contacts']
-		)->jsonSerialize();
+		$singleRendered = $this->handler->render(entity: $makeEntity(), request: RenderRequest::nested(extend: ['contacts'], path: new RenderPath(depth: 0, visitedIds: [])))->jsonSerialize();
 
 		// Reset the per-request inverse caches so the list path starts cold too.
 		$this->setPrivateProperty('inverseRelationCache', []);
 		$this->setPrivateProperty('objectsCache', []);
 
 		// List read (renderEntities — the index() path).
-		$listEntities = $this->handler->renderEntities(
-			entities: [$makeEntity()],
-			_extend: ['contacts']
-		);
+		$listEntities = $this->handler->renderRows(entities: [$makeEntity()], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: ['contacts']));
 		$listRendered = $listEntities[0]->jsonSerialize();
 
 		// The extended inverse property is resolved and identical to the list read.

@@ -25,7 +25,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+ * @spec openspec/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
  */
 
 declare(strict_types=1);
@@ -33,7 +33,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BulkAction;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionCall;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionRequest;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionRunnerInterface;
@@ -47,7 +46,7 @@ use OCP\AppFramework\Http;
  * @SuppressWarnings(PHPMD.StaticAccess) BulkActionResult's named constructors are the outcome
  *   vocabulary every bulk action answers in.
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+ * @spec openspec/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
  */
 class RunActionAction implements RunActionActionInterface {
 
@@ -68,8 +67,9 @@ class RunActionAction implements RunActionActionInterface {
 	 *
 	 * @return string The id.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+	 * @spec openspec/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
 	 */
+	#[\Override]
 	public function getId(): string {
 		return self::ID;
 	}//end getId()
@@ -79,8 +79,9 @@ class RunActionAction implements RunActionActionInterface {
 	 *
 	 * @return string The label.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+	 * @spec openspec/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
 	 */
+	#[\Override]
 	public function getLabel(): string {
 		return 'Run an action';
 	}//end getLabel()
@@ -90,8 +91,9 @@ class RunActionAction implements RunActionActionInterface {
 	 *
 	 * @return string The description.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+	 * @spec openspec/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return 'Runs one declared action on every selected object, each as if it was pressed on that object.';
 	}//end getDescription()
@@ -101,8 +103,9 @@ class RunActionAction implements RunActionActionInterface {
 	 *
 	 * @return bool False.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+	 * @spec openspec/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
 	 */
+	#[\Override]
 	public function requiresJustification(): bool {
 		return false;
 	}//end requiresJustification()
@@ -112,8 +115,9 @@ class RunActionAction implements RunActionActionInterface {
 	 *
 	 * @return array<int, string> The guards.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+	 * @spec openspec/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
 	 */
+	#[\Override]
 	public function getGuards(): array {
 		return [];
 	}//end getGuards()
@@ -127,8 +131,9 @@ class RunActionAction implements RunActionActionInterface {
 	 *
 	 * @throws InvalidArgumentException When they are unusable.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+	 * @spec openspec/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
 	 */
+	#[\Override]
 	public function validateParameters(array $parameters): void {
 		if (is_string($parameters['action'] ?? null) === false || trim((string)$parameters['action']) === '') {
 			throw new InvalidArgumentException('The action '.self::ID.' needs the declared action to run in "action".');
@@ -146,10 +151,10 @@ class RunActionAction implements RunActionActionInterface {
 	 *
 	 * @return BulkActionResult The outcome.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+	 * @spec openspec/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
 	 */
 	public function apply(BulkStep $step): BulkActionResult {
-		$schema = $this->schemaOf(object: $step->object);
+		$schema = $this->access->schemaOf(object: $step->object);
 		if ($schema === null) {
 			return BulkActionResult::refused(rule: 'no-schema');
 		}
@@ -196,30 +201,9 @@ class RunActionAction implements RunActionActionInterface {
 		);
 		$request = new ObjectActionRequest(key: (string)($parameters['action'] ?? ''), given: (array)($parameters['inputs'] ?? []));
 		$run     = fn (): array => $this->runner->run(target: $target, request: $request);
-		if ($step->actor === null) {
-			return $this->resultOf(answer: $run());
-		}
 
-		return $this->resultOf(answer: $this->access->objects->runAs($step->actor, $run));
+		return $this->resultOf(answer: $this->access->asActor(actor: $step->actor, call: $run));
 	}//end run()
-
-	/**
-	 * The member's schema, read the way the single-object run reads it.
-	 *
-	 * Read without RBAC or multitenancy: the declared action's own checks
-	 * decide who may run it. A schema that cannot be read is null.
-	 *
-	 * @param ObjectEntity $object The member.
-	 *
-	 * @return Schema|null The schema, or null.
-	 */
-	private function schemaOf(ObjectEntity $object): ?Schema {
-		try {
-			return $this->access->schemas->find((string)$object->getSchema(), _multitenancy: false, _rbac: false);
-		} catch (\Throwable) {
-			return null;
-		}
-	}//end schemaOf()
 
 	/**
 	 * The bulk outcome of a run's answer.
@@ -236,6 +220,19 @@ class RunActionAction implements RunActionActionInterface {
 			return BulkActionResult::applied();
 		}
 
+		return self::unappliedResult(status: $status, reason: $reason);
+	}//end resultOf()
+
+	/**
+	 * The result for an answer that did not apply the action: skipped on a conflict, refused when
+	 * forbidden or not found, failed otherwise.
+	 *
+	 * @param mixed  $status The HTTP status the action answered.
+	 * @param string $reason The message or error it gave.
+	 *
+	 * @return BulkActionResult The result.
+	 */
+	private static function unappliedResult(mixed $status, string $reason): BulkActionResult {
 		if ($status === Http::STATUS_CONFLICT) {
 			return BulkActionResult::skipped(reason: $reason);
 		}
@@ -245,5 +242,5 @@ class RunActionAction implements RunActionActionInterface {
 		}
 
 		return BulkActionResult::failed(message: $reason);
-	}//end resultOf()
+	}//end unappliedResult()
 }//end class

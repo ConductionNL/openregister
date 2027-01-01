@@ -20,7 +20,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
-use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
@@ -29,33 +28,35 @@ use OCA\OpenRegister\Service\Import\ImportTarget;
 use OCA\OpenRegister\Service\Import\RowImportTarget;
 use OCA\OpenRegister\Service\ImportService;
 use OCA\OpenRegister\Service\MigrationPack\MappingEngine;
-use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Translation\TranslationCsvCodec;
 use OCA\OpenRegister\Tests\Unit\Service\MigrationPack\PassThroughL10nTrait;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use Throwable;
 
-/**
- * @covers \OCA\OpenRegister\Service\ImportService
- * @uses   \OCA\OpenRegister\Service\Import\ImportValueCaster
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\MigrationPack\MappingEngine
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Service\Import\ImportServiceCodecs
- * @uses \OCA\OpenRegister\Service\Import\ImportServiceRuntime
- * @uses \OCA\OpenRegister\Service\Import\ImportServiceStores
- * @uses \OCA\OpenRegister\Service\Import\ImportTarget
- * @uses \OCA\OpenRegister\Service\Import\RowImportTarget
- * @uses \OCA\OpenRegister\Service\MigrationPack\MappingTransformer
- */
+#[CoversClass(\OCA\OpenRegister\Service\ImportService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\ImportValueCaster::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MigrationPack\MappingEngine::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\ImportServiceCodecs::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\ImportServiceRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\ImportServiceStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\ImportTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\RowImportTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MigrationPack\MappingTransformer::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\CollectionHint::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\NotifyPushBatch::class)]
 class ImportServiceCsvRowGoldenTest extends TestCase {
 	use PassThroughL10nTrait;
 
@@ -91,9 +92,7 @@ class ImportServiceCsvRowGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider scenarios
-	 */
+	#[DataProvider('scenarios')]
 	public function testCsvRowGolden(string $who): void {
 		$groups = $this->createMock(IGroupManager::class);
 		$adminGroup = $this->createMock(IGroup::class);
@@ -102,7 +101,7 @@ class ImportServiceCsvRowGoldenTest extends TestCase {
 		$codec = $this->createMock(TranslationCsvCodec::class);
 		$codec->method('unflattenFromCsv')->willReturnCallback(static fn (array $row) => $row);
 		$service = new ImportService(
-			new \OCA\OpenRegister\Service\Import\ImportServiceStores($this->createMock(SchemaMapper::class), $this->createMock(ObjectService::class), $this->createMock(AuditTrailMapper::class), $this->createMock(ValidateObject::class)),
+			new \OCA\OpenRegister\Service\Import\ImportServiceStores($this->createMock(SchemaMapper::class), $this->createMock(ObjectService::class), $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface::class), $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface::class)),
 			new \OCA\OpenRegister\Service\Import\ImportServiceCodecs($codec, new MappingEngine($this->passThroughL10n())),
 			new \OCA\OpenRegister\Service\Import\ImportServiceRuntime($this->createMock(ContainerInterface::class), new \OCA\OpenRegister\Listener\NotifyPushBatch(), $this->createMock(LoggerInterface::class)),
 			$groups

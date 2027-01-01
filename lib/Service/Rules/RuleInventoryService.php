@@ -109,7 +109,7 @@ final class RuleInventoryService implements RuleInventoryServiceInterface {
 		$declared = new DeclaredRuleDescriptors(slug: $slug);
 
 		$descriptors = array_merge(
-			$declared->calculations(merged: $this->calculationsOf(configuration: $configuration, properties: ($schema->getProperties() ?? []))),
+			$declared->calculations(merged: $this->calculationsOf(configuration: $configuration, properties: $schema->getProperties())),
 			$declared->stateFieldRules(states: ($lifecycle['states'] ?? [])),
 			$declared->lifecycleConditions(transitions: ($lifecycle['transitions'] ?? [])),
 			$this->flows->describe(slug: $slug)
@@ -130,6 +130,7 @@ final class RuleInventoryService implements RuleInventoryServiceInterface {
 	 * @spec openspec/specs/flow-engine/spec.md
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function inventory(Schema $schema, RuleInventoryOptions $options = new RuleInventoryOptions()): array {
 		$summaries = $this->summaries->findBySchema(schemaSlug: (string)($schema->getSlug() ?? ''));
 		$window = new RuleInventoryWindow(idleDays: $options->idleDays, now: ($options->now ?? new DateTime()));
@@ -167,6 +168,7 @@ final class RuleInventoryService implements RuleInventoryServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function find(Schema $schema, string $ruleId): ?RuleDescriptor {
 		foreach ($this->describe(schema: $schema) as $descriptor) {
 			if ($descriptor->getId() === $ruleId) {
@@ -193,8 +195,9 @@ final class RuleInventoryService implements RuleInventoryServiceInterface {
 	 *
 	 * @return array<int, array{name: string, description: string, declared: bool, usedBy: array<int, string>}> One row per condition, by name.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md#requirement-a-condition-is-named-once-and-used-inside-other-rules-req-rct-001
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-condition-is-named-once-and-used-inside-other-rules-req-rct-001
 	 */
+	#[\Override]
 	public function namedConditions(Schema $schema): array {
 		$configuration = ($schema->getConfiguration() ?? []);
 		$library = new NamedConditionLibrary();
@@ -232,6 +235,19 @@ final class RuleInventoryService implements RuleInventoryServiceInterface {
 		}
 
 		$slug = (string)($schema->getSlug() ?? '');
+		return array_replace($nodes, $this->administeredConditionNodes(slug: $slug, configuration: $configuration));
+	}//end conditionNodes()
+
+	/**
+	 * The condition nodes of a schema's administered validations, by rule id.
+	 *
+	 * @param string               $slug          The schema slug.
+	 * @param array<string, mixed> $configuration The schema's configuration block.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function administeredConditionNodes(string $slug, array $configuration): array {
+		$nodes = [];
 		foreach ($this->annotationOf(configuration: $configuration, key: AdministeredValidations::ANNOTATION) ?? [] as $key => $validation) {
 			if (is_array($validation) === true && array_key_exists('condition', $validation) === true) {
 				$id = RuleDescriptor::idFor(kind: RuleVocabulary::KIND_ADMINISTERED_VALIDATION, schemaSlug: $slug, key: (string)$key);
@@ -240,7 +256,7 @@ final class RuleInventoryService implements RuleInventoryServiceInterface {
 		}
 
 		return $nodes;
-	}//end conditionNodes()
+	}//end administeredConditionNodes()
 
 	/**
 	 * One annotation of a configuration block, or null when it is absent or not an object.

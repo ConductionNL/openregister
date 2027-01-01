@@ -31,7 +31,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Command;
 
-use OCA\OpenRegister\Service\SchemaApplicationMigratorInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaEvolutionInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -45,11 +45,11 @@ class MigrateSchemaApplicationCommand extends Command {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaApplicationMigratorInterface $migrator The migration service.
+	 * @param SchemaEvolutionInterface $migrator Moves the schemas and registers to another application id.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
-	public function __construct(private readonly SchemaApplicationMigratorInterface $migrator) {
+	public function __construct(private readonly SchemaEvolutionInterface $migrator) {
 		parent::__construct();
 
 	}//end __construct()
@@ -62,6 +62,7 @@ class MigrateSchemaApplicationCommand extends Command {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:migrate-application')
 			->setDescription('Re-point registers and schemas from one owning app id to another (app rename)')
@@ -82,11 +83,12 @@ class MigrateSchemaApplicationCommand extends Command {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$from = (string)$input->getArgument('from');
 		$to   = (string)$input->getArgument('to');
 
-		if ($from === '' || $to === '' || $from === $to) {
+		if (self::isMigration(from: $from, to: $to) === false) {
 			$output->writeln('<error>`from` and `to` must both be given and must differ.</error>');
 			return 1;
 		}
@@ -103,6 +105,18 @@ class MigrateSchemaApplicationCommand extends Command {
 
 	}//end execute()
 
+	/**
+	 * Whether `from` and `to` are both given and differ.
+	 *
+	 * @param string $from The application the schemas belong to now.
+	 * @param string $to   The application they move to.
+	 *
+	 * @return bool
+	 */
+	private static function isMigration(string $from, string $to): bool {
+		return $from !== '' && $to !== '' && $from !== $to;
+	}//end isMigration()
+
 
 	/**
 	 * Print how many schemas and registers the current application id owns.
@@ -116,8 +130,8 @@ class MigrateSchemaApplicationCommand extends Command {
 	 */
 	private function reportOwned(InputInterface $input, OutputInterface $output): int {
 		$from      = (string)$input->getArgument('from');
-		$schemas   = $this->migrator->countFor(table: 'openregister_schemas', application: $from);
-		$registers = $this->migrator->countFor(table: 'openregister_registers', application: $from);
+		$schemas   = $this->migrator->countOwnedBy(table: 'openregister_schemas', application: $from);
+		$registers = $this->migrator->countOwnedBy(table: 'openregister_registers', application: $from);
 
 		$output->writeln(
 			sprintf('Application "%s" currently owns %d schema(s) and %d register(s).', $from, $schemas, $registers)
@@ -145,7 +159,7 @@ class MigrateSchemaApplicationCommand extends Command {
 	private function reportNothingOwned(InputInterface $input, OutputInterface $output): int {
 		$from    = (string)$input->getArgument('from');
 		$to      = (string)$input->getArgument('to');
-		$already = $this->migrator->countFor(table: 'openregister_schemas', application: $to);
+		$already = $this->migrator->countOwnedBy(table: 'openregister_schemas', application: $to);
 		$output->writeln(
 			sprintf('<info>Nothing owned by "%s". "%s" owns %d schema(s).</info>', $from, $to, $already)
 		);
@@ -166,7 +180,7 @@ class MigrateSchemaApplicationCommand extends Command {
 	 */
 	private function migrate(InputInterface $input, OutputInterface $output): int {
 		$rename = ApplicationIdRename::fromInput(input: $input);
-		$result = $this->migrator->migrate(from: $rename->from, to: $rename->to);
+		$result = $this->migrator->moveApplication(from: $rename->from, to: $rename->to);
 
 		if ($result['ok'] === false) {
 			$output->writeln(self::refusalLines(lead: 'Refusing:', collisions: $result['collisions']));
@@ -203,15 +217,15 @@ class MigrateSchemaApplicationCommand extends Command {
 	private function dryRun(InputInterface $input, OutputInterface $output): int {
 		$rename = ApplicationIdRename::fromInput(input: $input);
 
-		$collisions = $this->migrator->collidingSlugs(from: $rename->from, to: $rename->to);
+		$collisions = $this->migrator->collidingSlugsOnRename(from: $rename->from, to: $rename->to);
 		if (empty($collisions) === false) {
 			$output->writeln(self::refusalLines(lead: 'Would refuse:', collisions: $collisions));
 			return 1;
 		}
 
 		$move = $rename->describeMove(
-			schemas: $this->migrator->countFor(table: 'openregister_schemas', application: $rename->from),
-			registers: $this->migrator->countFor(table: 'openregister_registers', application: $rename->from)
+			schemas: $this->migrator->countOwnedBy(table: 'openregister_schemas', application: $rename->from),
+			registers: $this->migrator->countOwnedBy(table: 'openregister_registers', application: $rename->from)
 		);
 		$output->writeln('<comment>Dry run: would move ' . $move . '.</comment>');
 

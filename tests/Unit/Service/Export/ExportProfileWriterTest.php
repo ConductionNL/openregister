@@ -21,7 +21,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Export;
+namespace OCA\OpenRegister\Tests\Unit\Service\Export;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -89,6 +89,9 @@ final class ExportProfileWriterTest extends TestCase {
 		return $schema;
 	}//end schema()
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-the-monthly-aanlevering-has-a-fixed-shape
+	 */
 	public function testTheMonthlyAanleveringHasTheProfilesShapeNotTheSchemas(): void {
 		// The profile names four fields in an order the schema does not use, and
 		// omits two the object carries. The file follows the profile.

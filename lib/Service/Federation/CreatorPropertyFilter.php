@@ -23,10 +23,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Federation;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FederatedShareInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SharedObjectPropertiesInterface;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -41,7 +43,7 @@ use Throwable;
  *
  * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-never-grants-more-than-its-creator-holds-req-fse-005
  */
-class CreatorPropertyFilter {
+class CreatorPropertyFilter implements SharedObjectPropertiesInterface {
 
 	/**
 	 * Constructor.
@@ -72,33 +74,56 @@ class CreatorPropertyFilter {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ExplicitRevealMasks' rules are pure functions.
 	 */
+	#[\Override]
 	public function readable(FederatedShareInterface $share, ObjectEntity $object, array $rendered): array {
-		$bare = $this->withoutProperties(rendered: $rendered);
-
 		$schemaId = trim((string)$object->getSchema());
 		if ($schemaId === '') {
-			return $bare;
+			return $this->withoutProperties(rendered: $rendered);
 		}
 
 		try {
 			$schema = $this->schemas->find(id: $schemaId, _rbac: false, _multitenancy: false);
-			$readable = $this->creator->asCreator(
-				share: $share,
-				check: fn (): array => $object->filterAsRecord(
-					data: $rendered,
-					filter: fn (array $probe): array => $this->properties->filterReadableProperties(schema: $schema, object: $probe)
-				)
-			);
+			$filter = $this->recordFilter(schema: $schema, object: $object);
+			$readable = $this->creator->asCreator(share: $share, check: fn (): array => $filter($rendered));
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'[Federation] shared object served without properties: ' . $e->getMessage(),
-				['shareId' => $share->getId()]
-			);
-			return $bare;
+			return $this->servedBare(rendered: $rendered, context: ['shareId' => $share->getId(), 'error' => $e]);
 		}
 
 		return ExplicitRevealMasks::maskAll(schema: $schema, object: $readable);
 	}//end readable()
+
+	/**
+	 * The filter that reduces a rendered object to the properties the schema's rules let the caller read.
+	 *
+	 * Run inside the share creator's context, so the rules are read as the creator.
+	 *
+	 * @param Schema       $schema The object's schema.
+	 * @param ObjectEntity $object The stored object.
+	 *
+	 * @return callable(array<string, mixed>): array<string, mixed> The filter over the rendered object.
+	 */
+	private function recordFilter(Schema $schema, ObjectEntity $object): callable {
+		return fn (array $rendered): array => $object->filterAsRecord(
+			data: $rendered,
+			filter: fn (array $probe): array => $this->properties->filterReadableProperties(schema: $schema, object: $probe)
+		);
+	}//end recordFilter()
+
+	/**
+	 * Logs why the object is served without its properties, and serves it so: the filter fails closed.
+	 *
+	 * @param array<string, mixed> $rendered The object as rendered.
+	 * @param array{shareId: mixed, error: Throwable} $context The share's id and why the rules could not be applied.
+	 *
+	 * @return array<string, mixed> The rendered object reduced to its record metadata and id.
+	 */
+	private function servedBare(array $rendered, array $context): array {
+		$this->logger->warning(
+			'[Federation] shared object served without properties: ' . $context['error']->getMessage(),
+			['shareId' => $context['shareId']]
+		);
+		return $this->withoutProperties(rendered: $rendered);
+	}//end servedBare()
 
 	/**
 	 * The rendered object reduced to its record metadata and id.

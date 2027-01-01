@@ -13,7 +13,7 @@ exports[`configuration getBranches golden error with text 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/github/branches?owner=o&repo=r",
+      "/index.php/apps/openregister/api/v1/configurations/github/branches?owner=o&repo=r",
       {
         "method": "GET",
       },
@@ -44,7 +44,7 @@ exports[`configuration getBranches golden error without text 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/github/branches?owner=o&repo=r",
+      "/index.php/apps/openregister/api/v1/configurations/github/branches?owner=o&repo=r",
       {
         "method": "GET",
       },
@@ -75,7 +75,7 @@ exports[`configuration getBranches golden network failure 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/github/branches?owner=o&repo=r",
+      "/index.php/apps/openregister/api/v1/configurations/github/branches?owner=o&repo=r",
       {
         "method": "GET",
       },
@@ -101,7 +101,7 @@ exports[`configuration getBranches golden ok empty object 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/github/branches?owner=o&repo=r",
+      "/index.php/apps/openregister/api/v1/configurations/github/branches?owner=o&repo=r",
       {
         "method": "GET",
       },
@@ -132,7 +132,7 @@ exports[`configuration getBranches golden ok null 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/github/branches?owner=o&repo=r",
+      "/index.php/apps/openregister/api/v1/configurations/github/branches?owner=o&repo=r",
       {
         "method": "GET",
       },
@@ -160,7 +160,7 @@ exports[`configuration getBranches golden ok object 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/github/branches?owner=o&repo=r",
+      "/index.php/apps/openregister/api/v1/configurations/github/branches?owner=o&repo=r",
       {
         "method": "GET",
       },
@@ -186,7 +186,7 @@ exports[`configuration getBranches golden ok string 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/github/branches?owner=o&repo=r",
+      "/index.php/apps/openregister/api/v1/configurations/github/branches?owner=o&repo=r",
       {
         "method": "GET",
       },
@@ -217,7 +217,7 @@ exports[`configuration getConfigurationFiles golden error with text 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/gitlab/files?branch=main",
+      "/index.php/apps/openregister/api/v1/configurations/gitlab/files?branch=main",
       {
         "method": "GET",
       },
@@ -248,7 +248,7 @@ exports[`configuration getConfigurationFiles golden error without text 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/gitlab/files?branch=main",
+      "/index.php/apps/openregister/api/v1/configurations/gitlab/files?branch=main",
       {
         "method": "GET",
       },
@@ -279,7 +279,7 @@ exports[`configuration getConfigurationFiles golden network failure 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/gitlab/files?branch=main",
+      "/index.php/apps/openregister/api/v1/configurations/gitlab/files?branch=main",
       {
         "method": "GET",
       },
@@ -305,7 +305,7 @@ exports[`configuration getConfigurationFiles golden ok empty object 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/gitlab/files?branch=main",
+      "/index.php/apps/openregister/api/v1/configurations/gitlab/files?branch=main",
       {
         "method": "GET",
       },
@@ -336,7 +336,7 @@ exports[`configuration getConfigurationFiles golden ok null 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/gitlab/files?branch=main",
+      "/index.php/apps/openregister/api/v1/configurations/gitlab/files?branch=main",
       {
         "method": "GET",
       },
@@ -364,7 +364,7 @@ exports[`configuration getConfigurationFiles golden ok object 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/gitlab/files?branch=main",
+      "/index.php/apps/openregister/api/v1/configurations/gitlab/files?branch=main",
       {
         "method": "GET",
       },
@@ -390,7 +390,7 @@ exports[`configuration getConfigurationFiles golden ok string 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/gitlab/files?branch=main",
+      "/index.php/apps/openregister/api/v1/configurations/gitlab/files?branch=main",
       {
         "method": "GET",
       },
@@ -421,7 +421,7 @@ exports[`configuration importFromGitHub golden error with text 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import/github",
+      "/index.php/apps/openregister/api/v1/configurations/import/github",
       {
         "body": "{"owner":"o","repo":"r"}",
         "headers": {
@@ -457,7 +457,7 @@ exports[`configuration importFromGitHub golden error without text 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import/github",
+      "/index.php/apps/openregister/api/v1/configurations/import/github",
       {
         "body": "{"owner":"o","repo":"r"}",
         "headers": {
@@ -493,7 +493,7 @@ exports[`configuration importFromGitHub golden network failure 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import/github",
+      "/index.php/apps/openregister/api/v1/configurations/import/github",
       {
         "body": "{"owner":"o","repo":"r"}",
         "headers": {
@@ -524,7 +524,7 @@ exports[`configuration importFromGitHub golden ok empty object 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import/github",
+      "/index.php/apps/openregister/api/v1/configurations/import/github",
       {
         "body": "{"owner":"o","repo":"r"}",
         "headers": {
@@ -535,7 +535,7 @@ exports[`configuration importFromGitHub golden ok empty object 1`] = `
       },
     ],
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "method": "GET",
       },
@@ -583,7 +583,7 @@ exports[`configuration importFromGitHub golden ok null 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import/github",
+      "/index.php/apps/openregister/api/v1/configurations/import/github",
       {
         "body": "{"owner":"o","repo":"r"}",
         "headers": {
@@ -594,7 +594,7 @@ exports[`configuration importFromGitHub golden ok null 1`] = `
       },
     ],
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "method": "GET",
       },
@@ -656,7 +656,7 @@ exports[`configuration importFromGitHub golden ok object 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import/github",
+      "/index.php/apps/openregister/api/v1/configurations/import/github",
       {
         "body": "{"owner":"o","repo":"r"}",
         "headers": {
@@ -667,7 +667,7 @@ exports[`configuration importFromGitHub golden ok object 1`] = `
       },
     ],
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "method": "GET",
       },
@@ -715,7 +715,7 @@ exports[`configuration importFromGitHub golden ok string 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import/github",
+      "/index.php/apps/openregister/api/v1/configurations/import/github",
       {
         "body": "{"owner":"o","repo":"r"}",
         "headers": {
@@ -726,7 +726,7 @@ exports[`configuration importFromGitHub golden ok string 1`] = `
       },
     ],
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "method": "GET",
       },
@@ -779,7 +779,7 @@ exports[`configuration importFromGitLab golden error with text 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import/gitlab",
+      "/index.php/apps/openregister/api/v1/configurations/import/gitlab",
       {
         "body": "{"project":"p"}",
         "headers": {
@@ -815,7 +815,7 @@ exports[`configuration importFromGitLab golden error without text 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import/gitlab",
+      "/index.php/apps/openregister/api/v1/configurations/import/gitlab",
       {
         "body": "{"project":"p"}",
         "headers": {
@@ -851,7 +851,7 @@ exports[`configuration importFromGitLab golden network failure 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import/gitlab",
+      "/index.php/apps/openregister/api/v1/configurations/import/gitlab",
       {
         "body": "{"project":"p"}",
         "headers": {
@@ -882,7 +882,7 @@ exports[`configuration importFromGitLab golden ok empty object 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import/gitlab",
+      "/index.php/apps/openregister/api/v1/configurations/import/gitlab",
       {
         "body": "{"project":"p"}",
         "headers": {
@@ -893,7 +893,7 @@ exports[`configuration importFromGitLab golden ok empty object 1`] = `
       },
     ],
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "method": "GET",
       },
@@ -941,7 +941,7 @@ exports[`configuration importFromGitLab golden ok null 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import/gitlab",
+      "/index.php/apps/openregister/api/v1/configurations/import/gitlab",
       {
         "body": "{"project":"p"}",
         "headers": {
@@ -952,7 +952,7 @@ exports[`configuration importFromGitLab golden ok null 1`] = `
       },
     ],
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "method": "GET",
       },
@@ -1014,7 +1014,7 @@ exports[`configuration importFromGitLab golden ok object 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import/gitlab",
+      "/index.php/apps/openregister/api/v1/configurations/import/gitlab",
       {
         "body": "{"project":"p"}",
         "headers": {
@@ -1025,7 +1025,7 @@ exports[`configuration importFromGitLab golden ok object 1`] = `
       },
     ],
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "method": "GET",
       },
@@ -1073,7 +1073,7 @@ exports[`configuration importFromGitLab golden ok string 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import/gitlab",
+      "/index.php/apps/openregister/api/v1/configurations/import/gitlab",
       {
         "body": "{"project":"p"}",
         "headers": {
@@ -1084,7 +1084,7 @@ exports[`configuration importFromGitLab golden ok string 1`] = `
       },
     ],
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "method": "GET",
       },
@@ -1137,7 +1137,7 @@ exports[`configuration importFromUrl golden error with text 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import/url",
+      "/index.php/apps/openregister/api/v1/configurations/import/url",
       {
         "body": "{"url":"https://example.com/c.json"}",
         "headers": {
@@ -1173,7 +1173,7 @@ exports[`configuration importFromUrl golden error without text 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import/url",
+      "/index.php/apps/openregister/api/v1/configurations/import/url",
       {
         "body": "{"url":"https://example.com/c.json"}",
         "headers": {
@@ -1209,7 +1209,7 @@ exports[`configuration importFromUrl golden network failure 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import/url",
+      "/index.php/apps/openregister/api/v1/configurations/import/url",
       {
         "body": "{"url":"https://example.com/c.json"}",
         "headers": {
@@ -1240,7 +1240,7 @@ exports[`configuration importFromUrl golden ok empty object 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import/url",
+      "/index.php/apps/openregister/api/v1/configurations/import/url",
       {
         "body": "{"url":"https://example.com/c.json"}",
         "headers": {
@@ -1251,7 +1251,7 @@ exports[`configuration importFromUrl golden ok empty object 1`] = `
       },
     ],
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "method": "GET",
       },
@@ -1299,7 +1299,7 @@ exports[`configuration importFromUrl golden ok null 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import/url",
+      "/index.php/apps/openregister/api/v1/configurations/import/url",
       {
         "body": "{"url":"https://example.com/c.json"}",
         "headers": {
@@ -1310,7 +1310,7 @@ exports[`configuration importFromUrl golden ok null 1`] = `
       },
     ],
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "method": "GET",
       },
@@ -1372,7 +1372,7 @@ exports[`configuration importFromUrl golden ok object 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import/url",
+      "/index.php/apps/openregister/api/v1/configurations/import/url",
       {
         "body": "{"url":"https://example.com/c.json"}",
         "headers": {
@@ -1383,7 +1383,7 @@ exports[`configuration importFromUrl golden ok object 1`] = `
       },
     ],
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "method": "GET",
       },
@@ -1431,7 +1431,7 @@ exports[`configuration importFromUrl golden ok string 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import/url",
+      "/index.php/apps/openregister/api/v1/configurations/import/url",
       {
         "body": "{"url":"https://example.com/c.json"}",
         "headers": {
@@ -1442,7 +1442,7 @@ exports[`configuration importFromUrl golden ok string 1`] = `
       },
     ],
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "method": "GET",
       },
@@ -1496,7 +1496,7 @@ exports[`configuration saveConfiguration existing golden error with text 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/9",
+      "/index.php/apps/openregister/api/v1/configurations/9",
       {
         "body": "{"title":"e"}",
         "headers": {
@@ -1533,7 +1533,7 @@ exports[`configuration saveConfiguration existing golden error without text 1`] 
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/9",
+      "/index.php/apps/openregister/api/v1/configurations/9",
       {
         "body": "{"title":"e"}",
         "headers": {
@@ -1570,7 +1570,7 @@ exports[`configuration saveConfiguration existing golden network failure 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/9",
+      "/index.php/apps/openregister/api/v1/configurations/9",
       {
         "body": "{"title":"e"}",
         "headers": {
@@ -1627,7 +1627,7 @@ exports[`configuration saveConfiguration existing golden ok empty object 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/9",
+      "/index.php/apps/openregister/api/v1/configurations/9",
       {
         "body": "{"title":"e"}",
         "headers": {
@@ -1638,7 +1638,7 @@ exports[`configuration saveConfiguration existing golden ok empty object 1`] = `
       },
     ],
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "method": "GET",
       },
@@ -1712,7 +1712,7 @@ exports[`configuration saveConfiguration existing golden ok null 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/9",
+      "/index.php/apps/openregister/api/v1/configurations/9",
       {
         "body": "{"title":"e"}",
         "headers": {
@@ -1769,7 +1769,7 @@ exports[`configuration saveConfiguration existing golden ok object 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/9",
+      "/index.php/apps/openregister/api/v1/configurations/9",
       {
         "body": "{"title":"e"}",
         "headers": {
@@ -1780,7 +1780,7 @@ exports[`configuration saveConfiguration existing golden ok object 1`] = `
       },
     ],
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "method": "GET",
       },
@@ -1854,7 +1854,7 @@ exports[`configuration saveConfiguration existing golden ok string 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/9",
+      "/index.php/apps/openregister/api/v1/configurations/9",
       {
         "body": "{"title":"e"}",
         "headers": {
@@ -2044,7 +2044,7 @@ exports[`configuration saveConfiguration new golden error with text 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "body": "{"title":"n"}",
         "headers": {
@@ -2055,7 +2055,7 @@ exports[`configuration saveConfiguration new golden error with text 1`] = `
       },
     ],
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "method": "GET",
       },
@@ -2149,7 +2149,7 @@ exports[`configuration saveConfiguration new golden error without text 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "body": "{"title":"n"}",
         "headers": {
@@ -2160,7 +2160,7 @@ exports[`configuration saveConfiguration new golden error without text 1`] = `
       },
     ],
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "method": "GET",
       },
@@ -2254,7 +2254,7 @@ exports[`configuration saveConfiguration new golden network failure 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "body": "{"title":"n"}",
         "headers": {
@@ -2265,7 +2265,7 @@ exports[`configuration saveConfiguration new golden network failure 1`] = `
       },
     ],
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "method": "GET",
       },
@@ -2359,7 +2359,7 @@ exports[`configuration saveConfiguration new golden ok empty object 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "body": "{"title":"n"}",
         "headers": {
@@ -2370,7 +2370,7 @@ exports[`configuration saveConfiguration new golden ok empty object 1`] = `
       },
     ],
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "method": "GET",
       },
@@ -2464,7 +2464,7 @@ exports[`configuration saveConfiguration new golden ok null 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "body": "{"title":"n"}",
         "headers": {
@@ -2475,7 +2475,7 @@ exports[`configuration saveConfiguration new golden ok null 1`] = `
       },
     ],
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "method": "GET",
       },
@@ -2569,7 +2569,7 @@ exports[`configuration saveConfiguration new golden ok object 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "body": "{"title":"n"}",
         "headers": {
@@ -2580,7 +2580,7 @@ exports[`configuration saveConfiguration new golden ok object 1`] = `
       },
     ],
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "method": "GET",
       },
@@ -2674,7 +2674,7 @@ exports[`configuration saveConfiguration new golden ok string 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "body": "{"title":"n"}",
         "headers": {
@@ -2685,7 +2685,7 @@ exports[`configuration saveConfiguration new golden ok string 1`] = `
       },
     ],
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "method": "GET",
       },
@@ -2736,939 +2736,6 @@ exports[`configuration saveConfiguration new golden ok string 1`] = `
         "version": null,
       },
     ],
-    "filters": [],
-    "pagination": {
-      "limit": 20,
-      "page": 1,
-    },
-  },
-}
-`;
-
-exports[`configuration uploadConfiguration existing golden error with text 1`] = `
-{
-  "logged": [
-    [
-      "Error uploading configuration:",
-      "HTTP error! status: 422",
-    ],
-  ],
-  "outcome": {
-    "cause": "HTTP error! status: 422",
-    "thrown": "Failed to upload configuration: HTTP error! status: 422",
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/configurations/upload/4",
-      {
-        "body": "{"json":"{}"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "PUT",
-      },
-    ],
-  ],
-  "state": {
-    "configurationItem": {
-      "id": 4,
-    },
-    "configurationList": [],
-    "filters": [],
-    "pagination": {
-      "limit": 20,
-      "page": 1,
-    },
-  },
-}
-`;
-
-exports[`configuration uploadConfiguration existing golden error without text 1`] = `
-{
-  "logged": [
-    [
-      "Error uploading configuration:",
-      "HTTP error! status: 500",
-    ],
-  ],
-  "outcome": {
-    "cause": "HTTP error! status: 500",
-    "thrown": "Failed to upload configuration: HTTP error! status: 500",
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/configurations/upload/4",
-      {
-        "body": "{"json":"{}"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "PUT",
-      },
-    ],
-  ],
-  "state": {
-    "configurationItem": {
-      "id": 4,
-    },
-    "configurationList": [],
-    "filters": [],
-    "pagination": {
-      "limit": 20,
-      "page": 1,
-    },
-  },
-}
-`;
-
-exports[`configuration uploadConfiguration existing golden network failure 1`] = `
-{
-  "logged": [
-    [
-      "Error uploading configuration:",
-      "offline",
-    ],
-  ],
-  "outcome": {
-    "cause": "offline",
-    "thrown": "Failed to upload configuration: offline",
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/configurations/upload/4",
-      {
-        "body": "{"json":"{}"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "PUT",
-      },
-    ],
-  ],
-  "state": {
-    "configurationItem": {
-      "id": 4,
-    },
-    "configurationList": [],
-    "filters": [],
-    "pagination": {
-      "limit": 20,
-      "page": 1,
-    },
-  },
-}
-`;
-
-exports[`configuration uploadConfiguration existing golden ok empty object 1`] = `
-{
-  "logged": [],
-  "outcome": {
-    "returned": {
-      "data": {
-        "application": "",
-        "created": "",
-        "description": null,
-        "githubBranch": null,
-        "githubPath": null,
-        "githubRepo": null,
-        "id": "",
-        "lastSyncDate": null,
-        "localVersion": null,
-        "organisation": null,
-        "owner": "",
-        "registers": [],
-        "remoteVersion": null,
-        "schemas": [],
-        "sourceUrl": null,
-        "title": "",
-        "type": "",
-        "updated": "",
-        "version": null,
-      },
-      "response": {
-        "ok": true,
-        "status": 200,
-      },
-    },
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/configurations/upload/4",
-      {
-        "body": "{"json":"{}"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "PUT",
-      },
-    ],
-    [
-      "/index.php/apps/openregister/api/configurations",
-      {
-        "method": "GET",
-      },
-    ],
-  ],
-  "state": {
-    "configurationItem": {
-      "application": "",
-      "created": "",
-      "description": null,
-      "githubBranch": null,
-      "githubPath": null,
-      "githubRepo": null,
-      "id": "",
-      "lastSyncDate": null,
-      "localVersion": null,
-      "organisation": null,
-      "owner": "",
-      "registers": [],
-      "remoteVersion": null,
-      "schemas": [],
-      "sourceUrl": null,
-      "title": "",
-      "type": "",
-      "updated": "",
-      "version": null,
-    },
-    "configurationList": [
-      {
-        "application": "",
-        "created": "",
-        "description": null,
-        "githubBranch": null,
-        "githubPath": null,
-        "githubRepo": null,
-        "id": "listed",
-        "lastSyncDate": null,
-        "localVersion": null,
-        "organisation": null,
-        "owner": "",
-        "registers": [],
-        "remoteVersion": null,
-        "schemas": [],
-        "sourceUrl": null,
-        "title": "",
-        "type": "",
-        "updated": "",
-        "version": null,
-      },
-    ],
-    "filters": [],
-    "pagination": {
-      "limit": 20,
-      "page": 1,
-    },
-  },
-}
-`;
-
-exports[`configuration uploadConfiguration existing golden ok null 1`] = `
-{
-  "logged": [
-    [
-      "Error uploading configuration:",
-      "Invalid response data",
-    ],
-  ],
-  "outcome": {
-    "cause": "Invalid response data",
-    "thrown": "Failed to upload configuration: Invalid response data",
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/configurations/upload/4",
-      {
-        "body": "{"json":"{}"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "PUT",
-      },
-    ],
-  ],
-  "state": {
-    "configurationItem": {
-      "id": 4,
-    },
-    "configurationList": [],
-    "filters": [],
-    "pagination": {
-      "limit": 20,
-      "page": 1,
-    },
-  },
-}
-`;
-
-exports[`configuration uploadConfiguration existing golden ok object 1`] = `
-{
-  "logged": [],
-  "outcome": {
-    "returned": {
-      "data": {
-        "application": "",
-        "created": "",
-        "description": null,
-        "githubBranch": null,
-        "githubPath": null,
-        "githubRepo": null,
-        "id": 5,
-        "lastSyncDate": null,
-        "localVersion": null,
-        "organisation": null,
-        "owner": "",
-        "registers": [],
-        "remoteVersion": null,
-        "schemas": [],
-        "sourceUrl": null,
-        "title": "T",
-        "type": "",
-        "updated": "",
-        "version": null,
-      },
-      "response": {
-        "ok": true,
-        "status": 200,
-      },
-    },
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/configurations/upload/4",
-      {
-        "body": "{"json":"{}"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "PUT",
-      },
-    ],
-    [
-      "/index.php/apps/openregister/api/configurations",
-      {
-        "method": "GET",
-      },
-    ],
-  ],
-  "state": {
-    "configurationItem": {
-      "application": "",
-      "created": "",
-      "description": null,
-      "githubBranch": null,
-      "githubPath": null,
-      "githubRepo": null,
-      "id": 5,
-      "lastSyncDate": null,
-      "localVersion": null,
-      "organisation": null,
-      "owner": "",
-      "registers": [],
-      "remoteVersion": null,
-      "schemas": [],
-      "sourceUrl": null,
-      "title": "T",
-      "type": "",
-      "updated": "",
-      "version": null,
-    },
-    "configurationList": [
-      {
-        "application": "",
-        "created": "",
-        "description": null,
-        "githubBranch": null,
-        "githubPath": null,
-        "githubRepo": null,
-        "id": "listed",
-        "lastSyncDate": null,
-        "localVersion": null,
-        "organisation": null,
-        "owner": "",
-        "registers": [],
-        "remoteVersion": null,
-        "schemas": [],
-        "sourceUrl": null,
-        "title": "",
-        "type": "",
-        "updated": "",
-        "version": null,
-      },
-    ],
-    "filters": [],
-    "pagination": {
-      "limit": 20,
-      "page": 1,
-    },
-  },
-}
-`;
-
-exports[`configuration uploadConfiguration existing golden ok string 1`] = `
-{
-  "logged": [
-    [
-      "Error uploading configuration:",
-      "Invalid response data",
-    ],
-  ],
-  "outcome": {
-    "cause": "Invalid response data",
-    "thrown": "Failed to upload configuration: Invalid response data",
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/configurations/upload/4",
-      {
-        "body": "{"json":"{}"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "PUT",
-      },
-    ],
-  ],
-  "state": {
-    "configurationItem": {
-      "id": 4,
-    },
-    "configurationList": [],
-    "filters": [],
-    "pagination": {
-      "limit": 20,
-      "page": 1,
-    },
-  },
-}
-`;
-
-exports[`configuration uploadConfiguration missing golden error with text 1`] = `
-{
-  "logged": [],
-  "outcome": {
-    "thrown": "No configuration item to upload",
-  },
-  "requests": [],
-  "state": {
-    "configurationItem": false,
-    "configurationList": [],
-    "filters": [],
-    "pagination": {
-      "limit": 20,
-      "page": 1,
-    },
-  },
-}
-`;
-
-exports[`configuration uploadConfiguration missing golden error without text 1`] = `
-{
-  "logged": [],
-  "outcome": {
-    "thrown": "No configuration item to upload",
-  },
-  "requests": [],
-  "state": {
-    "configurationItem": false,
-    "configurationList": [],
-    "filters": [],
-    "pagination": {
-      "limit": 20,
-      "page": 1,
-    },
-  },
-}
-`;
-
-exports[`configuration uploadConfiguration missing golden network failure 1`] = `
-{
-  "logged": [],
-  "outcome": {
-    "thrown": "No configuration item to upload",
-  },
-  "requests": [],
-  "state": {
-    "configurationItem": false,
-    "configurationList": [],
-    "filters": [],
-    "pagination": {
-      "limit": 20,
-      "page": 1,
-    },
-  },
-}
-`;
-
-exports[`configuration uploadConfiguration missing golden ok empty object 1`] = `
-{
-  "logged": [],
-  "outcome": {
-    "thrown": "No configuration item to upload",
-  },
-  "requests": [],
-  "state": {
-    "configurationItem": false,
-    "configurationList": [],
-    "filters": [],
-    "pagination": {
-      "limit": 20,
-      "page": 1,
-    },
-  },
-}
-`;
-
-exports[`configuration uploadConfiguration missing golden ok null 1`] = `
-{
-  "logged": [],
-  "outcome": {
-    "thrown": "No configuration item to upload",
-  },
-  "requests": [],
-  "state": {
-    "configurationItem": false,
-    "configurationList": [],
-    "filters": [],
-    "pagination": {
-      "limit": 20,
-      "page": 1,
-    },
-  },
-}
-`;
-
-exports[`configuration uploadConfiguration missing golden ok object 1`] = `
-{
-  "logged": [],
-  "outcome": {
-    "thrown": "No configuration item to upload",
-  },
-  "requests": [],
-  "state": {
-    "configurationItem": false,
-    "configurationList": [],
-    "filters": [],
-    "pagination": {
-      "limit": 20,
-      "page": 1,
-    },
-  },
-}
-`;
-
-exports[`configuration uploadConfiguration missing golden ok string 1`] = `
-{
-  "logged": [],
-  "outcome": {
-    "thrown": "No configuration item to upload",
-  },
-  "requests": [],
-  "state": {
-    "configurationItem": false,
-    "configurationList": [],
-    "filters": [],
-    "pagination": {
-      "limit": 20,
-      "page": 1,
-    },
-  },
-}
-`;
-
-exports[`configuration uploadConfiguration new golden error with text 1`] = `
-{
-  "logged": [
-    [
-      "Error uploading configuration:",
-      "HTTP error! status: 422",
-    ],
-  ],
-  "outcome": {
-    "cause": "HTTP error! status: 422",
-    "thrown": "Failed to upload configuration: HTTP error! status: 422",
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/configurations/upload",
-      {
-        "body": "{"json":"{}"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "POST",
-      },
-    ],
-  ],
-  "state": {
-    "configurationItem": false,
-    "configurationList": [],
-    "filters": [],
-    "pagination": {
-      "limit": 20,
-      "page": 1,
-    },
-  },
-}
-`;
-
-exports[`configuration uploadConfiguration new golden error without text 1`] = `
-{
-  "logged": [
-    [
-      "Error uploading configuration:",
-      "HTTP error! status: 500",
-    ],
-  ],
-  "outcome": {
-    "cause": "HTTP error! status: 500",
-    "thrown": "Failed to upload configuration: HTTP error! status: 500",
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/configurations/upload",
-      {
-        "body": "{"json":"{}"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "POST",
-      },
-    ],
-  ],
-  "state": {
-    "configurationItem": false,
-    "configurationList": [],
-    "filters": [],
-    "pagination": {
-      "limit": 20,
-      "page": 1,
-    },
-  },
-}
-`;
-
-exports[`configuration uploadConfiguration new golden network failure 1`] = `
-{
-  "logged": [
-    [
-      "Error uploading configuration:",
-      "offline",
-    ],
-  ],
-  "outcome": {
-    "cause": "offline",
-    "thrown": "Failed to upload configuration: offline",
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/configurations/upload",
-      {
-        "body": "{"json":"{}"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "POST",
-      },
-    ],
-  ],
-  "state": {
-    "configurationItem": false,
-    "configurationList": [],
-    "filters": [],
-    "pagination": {
-      "limit": 20,
-      "page": 1,
-    },
-  },
-}
-`;
-
-exports[`configuration uploadConfiguration new golden ok empty object 1`] = `
-{
-  "logged": [],
-  "outcome": {
-    "returned": {
-      "data": {
-        "application": "",
-        "created": "",
-        "description": null,
-        "githubBranch": null,
-        "githubPath": null,
-        "githubRepo": null,
-        "id": "",
-        "lastSyncDate": null,
-        "localVersion": null,
-        "organisation": null,
-        "owner": "",
-        "registers": [],
-        "remoteVersion": null,
-        "schemas": [],
-        "sourceUrl": null,
-        "title": "",
-        "type": "",
-        "updated": "",
-        "version": null,
-      },
-      "response": {
-        "ok": true,
-        "status": 200,
-      },
-    },
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/configurations/upload",
-      {
-        "body": "{"json":"{}"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "POST",
-      },
-    ],
-    [
-      "/index.php/apps/openregister/api/configurations",
-      {
-        "method": "GET",
-      },
-    ],
-  ],
-  "state": {
-    "configurationItem": {
-      "application": "",
-      "created": "",
-      "description": null,
-      "githubBranch": null,
-      "githubPath": null,
-      "githubRepo": null,
-      "id": "",
-      "lastSyncDate": null,
-      "localVersion": null,
-      "organisation": null,
-      "owner": "",
-      "registers": [],
-      "remoteVersion": null,
-      "schemas": [],
-      "sourceUrl": null,
-      "title": "",
-      "type": "",
-      "updated": "",
-      "version": null,
-    },
-    "configurationList": [
-      {
-        "application": "",
-        "created": "",
-        "description": null,
-        "githubBranch": null,
-        "githubPath": null,
-        "githubRepo": null,
-        "id": "listed",
-        "lastSyncDate": null,
-        "localVersion": null,
-        "organisation": null,
-        "owner": "",
-        "registers": [],
-        "remoteVersion": null,
-        "schemas": [],
-        "sourceUrl": null,
-        "title": "",
-        "type": "",
-        "updated": "",
-        "version": null,
-      },
-    ],
-    "filters": [],
-    "pagination": {
-      "limit": 20,
-      "page": 1,
-    },
-  },
-}
-`;
-
-exports[`configuration uploadConfiguration new golden ok null 1`] = `
-{
-  "logged": [
-    [
-      "Error uploading configuration:",
-      "Invalid response data",
-    ],
-  ],
-  "outcome": {
-    "cause": "Invalid response data",
-    "thrown": "Failed to upload configuration: Invalid response data",
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/configurations/upload",
-      {
-        "body": "{"json":"{}"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "POST",
-      },
-    ],
-  ],
-  "state": {
-    "configurationItem": false,
-    "configurationList": [],
-    "filters": [],
-    "pagination": {
-      "limit": 20,
-      "page": 1,
-    },
-  },
-}
-`;
-
-exports[`configuration uploadConfiguration new golden ok object 1`] = `
-{
-  "logged": [],
-  "outcome": {
-    "returned": {
-      "data": {
-        "application": "",
-        "created": "",
-        "description": null,
-        "githubBranch": null,
-        "githubPath": null,
-        "githubRepo": null,
-        "id": 5,
-        "lastSyncDate": null,
-        "localVersion": null,
-        "organisation": null,
-        "owner": "",
-        "registers": [],
-        "remoteVersion": null,
-        "schemas": [],
-        "sourceUrl": null,
-        "title": "T",
-        "type": "",
-        "updated": "",
-        "version": null,
-      },
-      "response": {
-        "ok": true,
-        "status": 200,
-      },
-    },
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/configurations/upload",
-      {
-        "body": "{"json":"{}"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "POST",
-      },
-    ],
-    [
-      "/index.php/apps/openregister/api/configurations",
-      {
-        "method": "GET",
-      },
-    ],
-  ],
-  "state": {
-    "configurationItem": {
-      "application": "",
-      "created": "",
-      "description": null,
-      "githubBranch": null,
-      "githubPath": null,
-      "githubRepo": null,
-      "id": 5,
-      "lastSyncDate": null,
-      "localVersion": null,
-      "organisation": null,
-      "owner": "",
-      "registers": [],
-      "remoteVersion": null,
-      "schemas": [],
-      "sourceUrl": null,
-      "title": "T",
-      "type": "",
-      "updated": "",
-      "version": null,
-    },
-    "configurationList": [
-      {
-        "application": "",
-        "created": "",
-        "description": null,
-        "githubBranch": null,
-        "githubPath": null,
-        "githubRepo": null,
-        "id": "listed",
-        "lastSyncDate": null,
-        "localVersion": null,
-        "organisation": null,
-        "owner": "",
-        "registers": [],
-        "remoteVersion": null,
-        "schemas": [],
-        "sourceUrl": null,
-        "title": "",
-        "type": "",
-        "updated": "",
-        "version": null,
-      },
-    ],
-    "filters": [],
-    "pagination": {
-      "limit": 20,
-      "page": 1,
-    },
-  },
-}
-`;
-
-exports[`configuration uploadConfiguration new golden ok string 1`] = `
-{
-  "logged": [
-    [
-      "Error uploading configuration:",
-      "Invalid response data",
-    ],
-  ],
-  "outcome": {
-    "cause": "Invalid response data",
-    "thrown": "Failed to upload configuration: Invalid response data",
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/configurations/upload",
-      {
-        "body": "{"json":"{}"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "POST",
-      },
-    ],
-  ],
-  "state": {
-    "configurationItem": false,
-    "configurationList": [],
     "filters": [],
     "pagination": {
       "limit": 20,

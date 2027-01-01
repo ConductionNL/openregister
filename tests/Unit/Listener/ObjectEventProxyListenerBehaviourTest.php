@@ -25,12 +25,16 @@ use OCA\OpenRegister\Event\ObjectEventSubscription;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Listener\ObjectEventProxyListener;
+use OCA\OpenRegister\Listener\ObjectEventTrace;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -41,6 +45,15 @@ use RuntimeException;
 /**
  * Counts how often it was handed an event.
  */
+#[CoversClass(\OCA\OpenRegister\Listener\ObjectEventProxyListener::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectEventSubscription::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesTrait(\OCA\OpenRegister\Event\WriteVetoState::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractPreWriteObjectEvent::class)]
 final class ProxyBehaviourSpyListener implements IEventListener {
 
 	/**
@@ -54,22 +67,27 @@ final class ProxyBehaviourSpyListener implements IEventListener {
 }
 
 /**
+ * Refuses every event it is handed by stopping its propagation.
+ */
+final class ProxyBehaviourStoppingListener implements IEventListener {
+
+	/**
+	 * @var Event[]
+	 */
+	public array $seen = [];
+
+	public function handle(Event $event): void {
+		$this->seen[] = $event;
+		$event->stopPropagation();
+	}
+}
+
+/**
  * An event that carries no object at all.
  */
 final class ProxyBehaviourObjectlessEvent extends Event {
 }
 
-/**
- * @covers \OCA\OpenRegister\Listener\ObjectEventProxyListener
- * @uses   \OCA\OpenRegister\Event\ObjectEventSubscription
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Event\ObjectCreatedEvent
- * @uses   \OCA\OpenRegister\Event\ObjectUpdatedEvent
- * @uses   \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses   \OCA\OpenRegister\Event\WriteVetoState
- * @uses   \OCA\OpenRegister\Event\ObjectUpdatingEvent
- * @uses   \OCA\OpenRegister\Event\AbstractPreWriteObjectEvent
- */
 class ObjectEventProxyListenerBehaviourTest extends TestCase {
 
 	private ProxyBehaviourSpyListener $spy;
@@ -120,8 +138,12 @@ class ObjectEventProxyListenerBehaviourTest extends TestCase {
 
 		$proxy = new ObjectEventProxyListener($this->container, $appConfig, $factory, $this->logger);
 		// Tracing is decided by a marker file; pin it off so the host cannot change the outcome.
-		(new ReflectionProperty($proxy, 'traceOn'))->setValue($proxy, false);
+		(new ReflectionProperty(ObjectEventTrace::class, 'traceOn'))->setValue($this->tracerOf($proxy), false);
 		return $proxy;
+	}
+
+	private function tracerOf(ObjectEventProxyListener $proxy): ObjectEventTrace {
+		return (new ReflectionProperty($proxy, 'tracer'))->getValue($proxy);
 	}
 
 	private function subscribe(string $event, ?array $registers = null, ?array $schemas = null, string $listener = ProxyBehaviourSpyListener::class): void {
@@ -282,20 +304,20 @@ class ObjectEventProxyListenerBehaviourTest extends TestCase {
 		$this->subscribe(ObjectCreatedEvent::class, ['7']);
 		$this->subscribe(ObjectCreatedEvent::class, ['8']);
 		$proxy = $this->proxy();
-		(new ReflectionProperty($proxy, 'traceOn'))->setValue($proxy, true);
+		(new ReflectionProperty(ObjectEventTrace::class, 'traceOn'))->setValue($this->tracerOf($proxy), true);
 		// Armed already, so no shutdown hook writes a log file from this test.
-		(new ReflectionProperty($proxy, 'traceArmed'))->setValue($proxy, true);
+		(new ReflectionProperty(ObjectEventTrace::class, 'traceArmed'))->setValue($this->tracerOf($proxy), true);
 
 		$proxy->handle($this->created('7', '1'));
 
-		$trace = (new ReflectionProperty($proxy, 'trace'))->getValue($proxy);
+		$trace = (new ReflectionProperty(ObjectEventTrace::class, 'trace'))->getValue($this->tracerOf($proxy));
 		$this->assertSame(1.0, $trace['dispatch']);
 		$this->assertSame(1.0, $trace['invoked']);
 		$this->assertSame(1.0, $trace['skipped']);
 		$this->assertGreaterThanOrEqual(0.0, $trace['listenerUs']);
 		$this->assertCount(1, $this->spy->seen);
 
-		$line = (new \ReflectionMethod($proxy, 'traceLine'))->invoke($proxy);
+		$line = (new \ReflectionMethod(ObjectEventTrace::class, 'line'))->invoke($this->tracerOf($proxy));
 		$this->assertMatchesRegularExpression('/^\d\d:\d\d:\d\d proxy subscriptions=2 dispatches=1 invoked=1 skipped=1 proxyUs=/', $line);
 	}
 
@@ -303,9 +325,91 @@ class ObjectEventProxyListenerBehaviourTest extends TestCase {
 		$proxy = $this->proxy();
 		$before = @file_exists('/tmp/or-event-proxy.log') ? (string)@file_get_contents('/tmp/or-event-proxy.log') : null;
 
-		(new \ReflectionMethod($proxy, 'flushTrace'))->invoke($proxy);
+		(new \ReflectionMethod(ObjectEventTrace::class, 'flush'))->invoke($this->tracerOf($proxy));
 
 		$after = @file_exists('/tmp/or-event-proxy.log') ? (string)@file_get_contents('/tmp/or-event-proxy.log') : null;
 		$this->assertSame($before, $after);
+	}
+
+	public function testArmingTheTraceRegistersTheFlushOnce(): void {
+		$proxy = $this->proxy();
+		(new ReflectionProperty(ObjectEventTrace::class, 'traceOn'))->setValue($this->tracerOf($proxy), true);
+		$traceEnabled = new \ReflectionMethod(ObjectEventTrace::class, 'enable');
+
+		// No dispatch is traced on this proxy, so the shutdown flush it arms writes nothing.
+		$this->assertTrue($traceEnabled->invoke($this->tracerOf($proxy)));
+		$this->assertTrue((new ReflectionProperty(ObjectEventTrace::class, 'traceArmed'))->getValue($this->tracerOf($proxy)));
+		$this->assertTrue($traceEnabled->invoke($this->tracerOf($proxy)));
+		$this->assertSame(0.0, (new ReflectionProperty(ObjectEventTrace::class, 'trace'))->getValue($this->tracerOf($proxy))['dispatch']);
+	}
+
+	public function testFlushingAfterADispatchAppendsTheTraceLine(): void {
+		$log = '/tmp/or-event-proxy.log';
+		$existed = file_exists($log);
+		$before = $existed === true ? (string)file_get_contents($log) : '';
+		$this->subscribe(ObjectCreatedEvent::class, ['7']);
+		$proxy = $this->proxy();
+		(new ReflectionProperty(ObjectEventTrace::class, 'traceOn'))->setValue($this->tracerOf($proxy), true);
+		(new ReflectionProperty(ObjectEventTrace::class, 'traceArmed'))->setValue($this->tracerOf($proxy), true);
+		$proxy->handle($this->created('7', '1'));
+
+		try {
+			(new \ReflectionMethod(ObjectEventTrace::class, 'flush'))->invoke($this->tracerOf($proxy));
+			$after = (string)file_get_contents($log);
+		} finally {
+			// Leave the host's trace log as it was.
+			if ($existed === true) {
+				file_put_contents($log, $before);
+			} else {
+				@unlink($log);
+			}
+		}
+
+		$this->assertSame($before, substr($after, 0, strlen($before)));
+		$this->assertMatchesRegularExpression('/^\d\d:\d\d:\d\d proxy subscriptions=1 dispatches=1 invoked=1 skipped=0 proxyUs=/', substr($after, strlen($before)));
+	}
+
+	public function testAStoppedEventSkipsTheLaterSubscriptionsOfTheDefaultSlot(): void {
+		$stopper = new ProxyBehaviourStoppingListener();
+		$this->services[ProxyBehaviourStoppingListener::class] = $stopper;
+		$this->subscribe(ObjectCreatedEvent::class, listener: ProxyBehaviourStoppingListener::class);
+		$this->subscribe(ObjectCreatedEvent::class);
+
+		$event = $this->created('1', '2');
+		$this->proxy()->handle($event);
+
+		$this->assertCount(1, $stopper->seen);
+		$this->assertSame([], $this->spy->seen);
+		$this->assertTrue($event->isPropagationStopped());
+	}
+
+	public function testAStoppedEventSkipsTheLaterSubscriptionsOfAPrioritySlot(): void {
+		$stopper = new ProxyBehaviourStoppingListener();
+		$this->services[ProxyBehaviourStoppingListener::class] = $stopper;
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		ObjectEventSubscription::subscribe($dispatcher, ObjectCreatedEvent::class, ProxyBehaviourStoppingListener::class, priority: 0);
+		ObjectEventSubscription::subscribe($dispatcher, ObjectCreatedEvent::class, ProxyBehaviourSpyListener::class, priority: 0);
+
+		$this->proxy()->handleAt($this->created('1', '2'), 0);
+
+		$this->assertCount(1, $stopper->seen);
+		$this->assertSame([], $this->spy->seen);
+	}
+
+	public function testSubscriptionsBeforeTheStoppingOneStillRun(): void {
+		$stopper = new ProxyBehaviourStoppingListener();
+		$this->services[ProxyBehaviourStoppingListener::class] = $stopper;
+		$this->subscribe(ObjectCreatedEvent::class);
+		$this->subscribe(ObjectCreatedEvent::class, listener: ProxyBehaviourStoppingListener::class);
+
+		$this->proxy()->handle($this->created('1', '2'));
+
+		$this->assertCount(1, $this->spy->seen);
+		$this->assertCount(1, $stopper->seen);
+	}
+
+	public function testTheSubscriptionAdvertisesThatASlotStopsOnPropagation(): void {
+		// Apps read this marker before moving refusing guards into a shared slot.
+		$this->assertTrue(ObjectEventSubscription::STOPS_ON_PROPAGATION);
 	}
 }

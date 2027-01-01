@@ -23,7 +23,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteEdit;
@@ -35,7 +35,7 @@ use OCA\OpenRegister\Exception\NoteEditForbiddenException;
 use OCA\OpenRegister\Files\Service\NoteAccounts;
 use OCA\OpenRegister\Files\Service\NoteService;
 use OCA\OpenRegister\Files\Service\NoteVersionService;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCP\Comments\IComment;
 use OCP\Comments\ICommentsManager;
 use OCP\Comments\NotFoundException as CommentsNotFoundException;
@@ -87,15 +87,17 @@ class NoteServiceWriteContractTest extends TestCase {
 		$this->comments = $this->createMock(ICommentsManager::class);
 		$this->session = $this->createMock(IUserSession::class);
 		$this->versions = $this->createMock(NoteVersionService::class);
-		$visibility = $this->createMock(TimelineVisibilityServiceInterface::class);
+		$visibility = $this->createMock(ObjectTimelineInterface::class);
 		$visibility->method('normalise')->willReturnCallback(static fn (?string $value) => ($value ?? 'internal'));
 		$this->versions->method('summaries')->willReturn([]);
 
 		$this->service = new NoteService(
 			commentsManager: $this->comments,
 			accounts: new NoteAccounts(userSession: $this->session, userManager: $this->createMock(IUserManager::class)),
-			visibility: $visibility,
-			versions: $this->versions
+			versions: $this->versions,
+			timeline: new \OCA\OpenRegister\Files\Service\NoteTimeline(
+				visibility: $visibility
+			)
 		);
 	}//end setUp()
 
@@ -265,4 +267,36 @@ class NoteServiceWriteContractTest extends TestCase {
 
 		$this->service->createNote(new NoteDraft(objectUuid: 'u', message: 'm'));
 	}//end testCreateWithoutUserIsRefused()
+
+	/**
+	 * A timeline entry's note keeps the session user when there is one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	public function testAnEntryNoteFilesUnderTheSessionUser(): void {
+		$this->login(uid: 'alice');
+		$this->comments->expects($this->once())->method('create')
+			->with('users', 'alice', 'openregister', 'u')
+			->willReturn($this->comment(actorId: 'alice'));
+
+		$this->service->createEntryNote(new NoteDraft(objectUuid: 'u', message: 'm'));
+	}//end testAnEntryNoteFilesUnderTheSessionUser()
+
+	/**
+	 * With nobody signed in (a listener, a cron job, an import) a timeline
+	 * entry's note is filed under the system actor, not refused.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	public function testAnEntryNoteWithoutUserFilesUnderTheSystemActor(): void {
+		$this->comments->expects($this->once())->method('create')
+			->with(NoteService::SYSTEM_ACTOR_TYPE, NoteService::SYSTEM_ACTOR_ID, 'openregister', 'u')
+			->willReturn($this->comment(actorId: 'system'));
+
+		$this->service->createEntryNote(new NoteDraft(objectUuid: 'u', message: 'reactie ontvangen'));
+	}//end testAnEntryNoteWithoutUserFilesUnderTheSystemActor()
 }//end class

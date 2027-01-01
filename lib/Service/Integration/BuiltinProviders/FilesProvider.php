@@ -35,9 +35,10 @@ namespace OCA\OpenRegister\Service\Integration\BuiltinProviders;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Exception\NotImplementedException;
-use OCA\OpenRegister\Files\Service\File\FileRestrictionGuardInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\EntityFolderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderFindInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Service\FileFolderServiceInterface;
 use OCA\OpenRegister\Service\Integration\CoreIntegrationProvider;
 use OCP\IL10N;
 use Psr\Container\ContainerInterface;
@@ -50,20 +51,20 @@ class FilesProvider extends CoreIntegrationProvider {
 	/**
 	 * Constructor.
 	 *
-	 * @param FileFolderServiceInterface $fileService File service.
+	 * @param EntityFolderInterface $fileService Lists an object's files.
 	 * @param ContainerInterface $container DI container — used to
 	 *                                      resolve an ObjectEntity-
 	 *                                      producing mapper at call
 	 *                                      time (the canonical mapper
 	 *                                      varies across OR builds
 	 *                                      — MagicMapper, through
-	 *                                      MagicMapperInterface).
+	 *                                      Core's ObjectReaderFindInterface port).
 	 * @param IL10N $l10n Localisation.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private FileFolderServiceInterface $fileService,
+		private EntityFolderInterface $fileService,
 		private ContainerInterface $container,
 		private IL10N $l10n,
 	) {
@@ -74,6 +75,7 @@ class FilesProvider extends CoreIntegrationProvider {
 	 *
 	 * @return string Stable provider identifier.
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'files';
 	}//end getId()
@@ -83,6 +85,7 @@ class FilesProvider extends CoreIntegrationProvider {
 	 *
 	 * @return string Translated, human-readable provider label.
 	 */
+	#[\Override]
 	public function getLabel(): string {
 		return $this->l10n->t('Files');
 	}//end getLabel()
@@ -92,6 +95,7 @@ class FilesProvider extends CoreIntegrationProvider {
 	 *
 	 * @return string MDI icon name for the provider.
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return 'Paperclip';
 	}//end getIcon()
@@ -101,6 +105,7 @@ class FilesProvider extends CoreIntegrationProvider {
 	 *
 	 * @return string Storage strategy hint for the registry.
 	 */
+	#[\Override]
 	public function getStorageStrategy(): string {
 		return 'magic-column';
 	}//end getStorageStrategy()
@@ -114,6 +119,7 @@ class FilesProvider extends CoreIntegrationProvider {
 	 * @return array<int,array<string,mixed>> Files rows.
 	 *
 	 * @spec openspec/changes/pluggable-integration-registry/tasks.md#task-12
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) IntegrationProviderInvoker calls list() by name with the RefIntegrationProvider shape.
 	 */
 	public function list(ObjectRef $ref, array $filters = []): array {
 		return $this->readableFilesOf(objectId: $ref->id);
@@ -133,8 +139,8 @@ class FilesProvider extends CoreIntegrationProvider {
 				return [];
 			}
 
-			$nodes = $this->fileService->getFilesForEntity($object);
-			$nodes = $this->container->get(FileRestrictionGuardInterface::class)->readableNodes(nodes: $nodes);
+			$nodes = $this->fileService->getFilesForEntity(entity: $object, sharedFilesOnly: false);
+			$nodes = $this->container->get(FileReadRestrictionInterface::class)->readableNodes(nodes: $nodes);
 
 			return $this->normalize(nodes: $nodes);
 		} catch (\Throwable $e) {
@@ -154,8 +160,7 @@ class FilesProvider extends CoreIntegrationProvider {
 		foreach ([
 			'\OCA\OpenRegister\Db\ObjectEntityMapper',
 			MagicObjectFinderInterface::class,
-			'\OCA\OpenRegister\Db\MagicMapperInterface',
-			'\OCA\OpenRegister\Db\AbstractObjectMapper',
+			ObjectReaderFindInterface::class,
 		] as $candidate
 		) {
 			try {
@@ -184,6 +189,7 @@ class FilesProvider extends CoreIntegrationProvider {
 	 *
 	 * @spec exclude NotImplemented write stub — Files writes still route through FileController;
 	 *              the consolidated write path is owned by pluggable-integration-registry tasks 18-22, not this stub.
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) IntegrationProviderInvoker calls create() by name with the RefIntegrationProvider shape.
 	 */
 	public function create(ObjectRef $ref, array $payload): array {
 		throw new NotImplementedException(

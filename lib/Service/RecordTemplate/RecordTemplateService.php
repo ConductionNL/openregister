@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+ * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
  */
 
 declare(strict_types=1);
@@ -30,10 +30,11 @@ namespace OCA\OpenRegister\Service\RecordTemplate;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\RecordTemplate;
 use OCA\OpenRegister\Exception\RecordTemplateRefused;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
-use OCA\OpenRegister\Service\Rbac\ViewerReach;
-use OCA\OpenRegister\Service\Rbac\ViewerReachResolver;
-use OCA\OpenRegister\Service\Rbac\ViewShareResolver;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReachInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewShareRulesInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Throwable;
 
@@ -50,16 +51,9 @@ use Throwable;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Thirteen: the store, the schema read, the
  * create-rights check, the share rules and their refusals; each is one question this class asks.
  *
- * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+ * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
  */
 class RecordTemplateService implements RecordTemplateStoreInterface {
-
-	/**
-	 * Reads the shares the way a saved view does.
-	 *
-	 * @var ViewShareResolver
-	 */
-	private readonly ViewShareResolver $shares;
 
 	/**
 	 * Checks and applies the writable fields.
@@ -78,18 +72,19 @@ class RecordTemplateService implements RecordTemplateStoreInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param RecordTemplateCollaborators $store The template rows, the schema lookups and the log.
+	 * @param RecordTemplateCollaborators $store       The template rows, the schema lookups and the log.
 	 * @param PermissionCheckInterface    $permissions Answers whether a caller may create in a schema.
-	 * @param ViewerReachResolver  $viewers     Validates shares against existing groups.
+	 * @param ViewerReachInterface        $viewers     Validates shares against existing groups.
+	 * @param ViewShareRulesInterface     $shares      Reads the shares the way a saved view does.
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function __construct(
 		private readonly RecordTemplateCollaborators $store,
 		private readonly PermissionCheckInterface $permissions,
-		private readonly ViewerReachResolver $viewers,
+		private readonly ViewerReachInterface $viewers,
+		private readonly ViewShareRulesInterface $shares,
 	) {
-		$this->shares = new ViewShareResolver();
 		$this->input = new RecordTemplateInput(shareFindings: $this->viewers->shareFindings(...));
 	}//end __construct()
 
@@ -101,8 +96,9 @@ class RecordTemplateService implements RecordTemplateStoreInterface {
 	 *
 	 * @return RecordTemplate[] The usable templates.
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
+	#[\Override]
 	public function listFor(ViewerReach $reach, TemplateListOptions $options=new TemplateListOptions()): array {
 		$scope      = ListQuery::unbounded(filters: ['register' => $options->register, 'schema' => $options->schema]);
 		$candidates = $this->store->mapper->findCandidates(userId: $reach->userId, query: $scope);
@@ -120,8 +116,9 @@ class RecordTemplateService implements RecordTemplateStoreInterface {
 	 *
 	 * @throws RecordTemplateRefused 404 when it is absent or the caller may not use it.
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
+	#[\Override]
 	public function get(string $uuid, ViewerReach $reach): RecordTemplate {
 		$template = $this->find(uuid: $uuid);
 		if ($this->resolveUse(template: $template, reach: $reach) === false) {
@@ -141,8 +138,9 @@ class RecordTemplateService implements RecordTemplateStoreInterface {
 	 *
 	 * @throws RecordTemplateRefused 400 when the input is unusable, 403 when the caller may not create in the schema.
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
+	#[\Override]
 	public function create(array $data, ViewerReach $reach): RecordTemplate {
 		$fields = $this->input->validated(data: $data, partial: false);
 		$this->assertMayCreate(schema: (string)$fields['schema'], reach: $reach);
@@ -152,7 +150,7 @@ class RecordTemplateService implements RecordTemplateStoreInterface {
 		$template->setOwner($reach->userId);
 
 		$stored = $this->store->mapper->insert(entity: $template);
-		$stored->setAccess(ViewShareResolver::ACCESS_OWNER);
+		$stored->setAccess(ViewShareRulesInterface::ACCESS_OWNER);
 
 		return $stored;
 	}//end create()
@@ -167,8 +165,9 @@ class RecordTemplateService implements RecordTemplateStoreInterface {
 	 *
 	 * @throws RecordTemplateRefused 404, 403 or 400.
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
+	#[\Override]
 	public function change(TemplateChange $change, ViewerReach $reach): RecordTemplate {
 		$template = $this->administered(uuid: $change->uuid, reach: $reach);
 		$fields = $this->input->validated(data: $change->data, partial: $change->partial);
@@ -193,8 +192,9 @@ class RecordTemplateService implements RecordTemplateStoreInterface {
 	 *
 	 * @throws RecordTemplateRefused 404 or 403.
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
+	#[\Override]
 	public function delete(string $uuid, ViewerReach $reach): void {
 		$this->store->mapper->delete(entity: $this->administered(uuid: $uuid, reach: $reach));
 	}//end delete()
@@ -210,7 +210,7 @@ class RecordTemplateService implements RecordTemplateStoreInterface {
 	private function resolveUse(RecordTemplate $template, ViewerReach $reach): bool {
 		$access = $this->shares->accessOf(view: $template->jsonSerialize(), reach: $reach);
 		if ($access === null && $reach->isAdmin === true) {
-			$access = ViewShareResolver::ACCESS_WRITE;
+			$access = ViewShareRulesInterface::ACCESS_WRITE;
 		}
 
 		if ($access === null || $this->mayCreateIn(schema: (string)$template->getSchema(), reach: $reach) === false) {
@@ -292,25 +292,35 @@ class RecordTemplateService implements RecordTemplateStoreInterface {
 
 		$key = $reach->userId . '|' . $schema;
 		if (array_key_exists($key, $this->mayCreate) === false) {
-			$verdict = false;
-			try {
-				$verdict = $this->permissions->hasPermission(
-					schema: $this->store->schemas->find(id: $schema, _rbac: false),
-					action: 'create',
-					userId: $reach->userId
-				);
-			} catch (DoesNotExistException $e) {
-				$verdict = false;
-			} catch (Throwable $e) {
-				$this->store->logger->warning(
-					'[RecordTemplateService] Could not read create rights; the template is not offered.',
-					['schema' => $schema, 'exception' => $e->getMessage()]
-				);
-			}
-
-			$this->mayCreate[$key] = $verdict;
+			$this->mayCreate[$key] = $this->askCreateRight(schema: $schema, reach: $reach);
 		}
 
 		return $this->mayCreate[$key];
 	}//end mayCreateIn()
+
+	/**
+	 * Ask the permission handler whether the caller may create records in the schema.
+	 *
+	 * A schema that no longer exists answers no without a warning; any other
+	 * failure answers no and is logged, so a template is never offered on a guess.
+	 *
+	 * @param string      $schema The schema id.
+	 * @param ViewerReach $reach  The caller.
+	 *
+	 * @return bool True when they may.
+	 */
+	private function askCreateRight(string $schema, ViewerReach $reach): bool {
+		try {
+			$ask = new PermissionAsk(schema: $this->store->schemas->find(id: $schema, _rbac: false), action: 'create');
+			return $this->permissions->hasPermission(ask: $ask->askedBy(userId: $reach->userId, objectOwner: null));
+		} catch (DoesNotExistException $e) {
+			return false;
+		} catch (Throwable $e) {
+			$this->store->logger->warning(
+				'[RecordTemplateService] Could not read create rights; the template is not offered.',
+				['schema' => $schema, 'exception' => $e->getMessage()]
+			);
+			return false;
+		}
+	}//end askCreateRight()
 }//end class

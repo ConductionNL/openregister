@@ -15,9 +15,7 @@
  *    broker injects the token it custodies (in Doriath's vault where installed,
  *    the Nextcloud vault otherwise). The token never enters this service.
  *  - **Trust is an org allowlist.** Installing from a source outside the org's
- *    allowlist is refused. An empty allowlist means "not yet enforced" (an
- *    instance opts in by populating it), so this is safe to ship before every
- *    org has curated its sources.
+ *    allowlist is refused, and an empty allowlist allows no source.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -38,9 +36,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Config;
 
-use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
+use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -52,53 +50,126 @@ use UnexpectedValueException;
 class FederatedConfigService implements FederatedConfigServiceInterface {
 
 	/**
-	 * The app its config lives under.
-	 */
-	private const APP_ID = 'openregister';
-
-	/**
-	 * App-config key holding the org's comma-separated source allowlist.
-	 */
-	private const ALLOWLIST_KEY = 'federated_config_source_allowlist';
-
-	/**
-	 * App-config key: `true` lets a bundle in that no trusted key vouches for,
-	 * while the trusted-keys list is empty. Only an administrator can set it.
-	 */
-	private const ALLOW_UNVERIFIED_KEY = 'federated_config_allow_unverified_bundles';
-
-	/**
-	 * Trust-configuration fields → their app-config keys (for the governance API).
+	 * Outcome of discoverOutcome(): GitHub answered the search.
 	 *
-	 * @var array<string, string>
+	 * @var string
 	 */
-	private const TRUST_KEYS = [
-		'sourceAllowlist' => 'federated_config_source_allowlist',
-		'trustedKeys' => 'federated_config_trusted_keys',
-		'publishGroups' => 'federated_config_publish_groups',
-		'installGroups' => 'federated_config_install_groups',
-		'allowUnverifiedBundles' => self::ALLOW_UNVERIFIED_KEY,
-	];
+	public const DISCOVERY_OK = 'ok';
 
 	/**
-	 * The GitHub API host for anonymous discovery.
+	 * Outcome of discoverOutcome(): GitHub refused the search for its rate limit (403 or 429).
+	 *
+	 * @var string
 	 */
-	private const GITHUB_API = 'https://api.github.com';
+	public const DISCOVERY_RATE_LIMITED = 'rate_limited';
+
+	/**
+	 * Outcome of discoverOutcome(): the search failed for any other reason.
+	 *
+	 * @var string
+	 */
+	public const DISCOVERY_UNREACHABLE = 'unreachable';
+
+	/**
+	 * The most bytes one fetchPackage() read returns (16 MiB).
+	 *
+	 * @var int
+	 */
+	public const MAX_PACKAGE_BYTES = 16777216;
+
+	/**
+	 * The most files a file-by-file fetchPackage() read fetches.
+	 *
+	 * @var int
+	 */
+	public const MAX_PACKAGE_FILES = 4096;
+
+	/**
+	 * The org settings store, read for the allowlist and trust settings.
+	 *
+	 * @var IAppConfig
+	 */
+	private readonly IAppConfig $appConfig;
+
+	/**
+	 * The logger.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
+	 * Names who installed a bundle in the log; null logs no actor.
+	 *
+	 * @var IUserSession|null
+	 */
+	private readonly ?IUserSession $userSession;
+
+	/**
+	 * Reads packages out of repositories; built from the transport when null.
+	 *
+	 * @var GitHubRepoReader|null
+	 */
+	private readonly ?GitHubRepoReader $repoReader;
+
+	/**
+	 * Commits many files at once; built from the transport when null.
+	 *
+	 * @var GitHubTreeCommitter|null
+	 */
+	private readonly ?GitHubTreeCommitter $treeCommitter;
+
+	/**
+	 * Makes sure a publish target's repository exists and carries the discovery topics.
+	 *
+	 * @var BrokeredRepoSetup
+	 */
+	private readonly BrokeredRepoSetup $repoSetup;
+
+	/**
+	 * Searches GitHub for published bundles and reads single API paths.
+	 *
+	 * @var GitHubDiscovery
+	 */
+	private readonly GitHubDiscovery $discovery;
+
+	/**
+	 * The trust settings, and the checks an install passes before a bundle is imported.
+	 *
+	 * @var FederatedConfigTrust
+	 */
+	private readonly FederatedConfigTrust $trust;
+
+	/**
+	 * Reads and decodes one published bundle file.
+	 *
+	 * @var PublishedBundleFetch
+	 */
+	private readonly PublishedBundleFetch $bundleFetch;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param FederatedConfigTransport    $transport The credential, signing and HTTP collaborators federated config sharing talks through.
-	 * @param ShareableConfigTypeRegistry $registry  The contributed types.
-	 * @param IAppConfig                  $appConfig Reads the org source allowlist.
-	 * @param LoggerInterface             $logger    The logger.
+	 * @param FederatedConfigTransport      $transport The credential, signing and HTTP collaborators federated config sharing talks through.
+	 * @param ShareableConfigTypeRegistry   $registry  The contributed types.
+	 * @param FederatedConfigRuntime        $runtime   The org settings store, the logger and the user session.
+	 * @param FederatedConfigRepoTools|null $repoTools The repository reader and tree committer; each is built from the transport when null.
 	 */
 	public function __construct(
 		private readonly FederatedConfigTransport $transport,
 		private readonly ShareableConfigTypeRegistry $registry,
-		private readonly IAppConfig $appConfig,
-		private readonly LoggerInterface $logger,
+		FederatedConfigRuntime $runtime,
+		?FederatedConfigRepoTools $repoTools = null,
 	) {
+		$this->appConfig     = $runtime->appConfig;
+		$this->logger        = $runtime->logger;
+		$this->userSession   = $runtime->userSession;
+		$this->repoReader    = $repoTools?->repoReader;
+		$this->treeCommitter = $repoTools?->treeCommitter;
+		$this->repoSetup     = new BrokeredRepoSetup(transport: $transport, logger: $runtime->logger);
+		$this->discovery     = new GitHubDiscovery(transport: $transport, runtime: $runtime);
+		$this->trust         = new FederatedConfigTrust(appConfig: $runtime->appConfig, signer: $transport->signer);
+		$this->bundleFetch   = new PublishedBundleFetch(discovery: $this->discovery);
 	}//end __construct()
 
 	/**
@@ -108,6 +179,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function types(): array {
 		$out = [];
 		foreach ($this->registry->all() as $type) {
@@ -133,6 +205,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function bundle(string $typeId, array $selection): array {
 		return $this->typeOrFail(typeId: $typeId)->serialise(selection: $selection);
 	}//end bundle()
@@ -143,92 +216,85 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 * @param string $typeId The shareable type id.
 	 * @param array $bundle A bundle produced by a type of this id.
 	 * @param string $source Where the bundle came from (a repo/source id), for the allowlist.
+	 * @param (callable(array): array)|null $prepare Runs on the verified bundle before it is imported, such as stamping an install target.
 	 *
 	 * @return array The install result.
 	 *
 	 * @throws UnexpectedValueException When no type owns the id.
 	 * @throws RuntimeException When the source is not allowlisted.
+	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When a type's install guard refuses the bundle for this caller.
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
 	 */
-	public function install(string $typeId, array $bundle, string $source = ''): array {
-		$this->assertSourceAllowed(source: $source);
-		$this->assertBundleVouchedFor(bundle: $bundle);
+	#[\Override]
+	public function install(string $typeId, array $bundle, string $source = '', ?callable $prepare = null): array {
+		// An install writes registers, schemas, objects or flows as the system,
+		// so who installed what, from where, is logged whether it lands or not.
+		$context = $this->installContext(typeId: $typeId, source: $source);
+		try {
+			$prepared = self::prepared(bundle: $this->vouchedBundle(bundle: $bundle, source: $source), prepare: $prepare);
+			$result   = $this->typeOrFail(typeId: $typeId)->deserialise(bundle: $prepared);
+		} catch (Throwable $e) {
+			$this->logger->warning(message: '[FederatedConfig] Refused a bundle install: ' . $e->getMessage(), context: $context);
+			throw $e;
+		}
 
-		return $this->typeOrFail(typeId: $typeId)->deserialise(bundle: $bundle);
+		$this->logger->info(message: '[FederatedConfig] Installed a shared bundle', context: $context);
+
+		return $result;
 	}//end install()
 
 	/**
-	 * Refuse a bundle from a source outside the org's allowlist.
+	 * The log context of an install: who installed which type from where.
 	 *
-	 * @param string $source Where the bundle came from (a repo/source id).
+	 * @param string $typeId The shareable type id.
+	 * @param string $source Where the bundle came from.
 	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the source is not allowlisted.
+	 * @return array{actor: string, type: string, source: string}
 	 */
-	private function assertSourceAllowed(string $source): void {
-		if ($this->isSourceAllowed(source: $source) === false) {
-			throw new RuntimeException(sprintf('Source "%s" is not on this organisation\'s allowlist.', $source));
-		}
-	}//end assertSourceAllowed()
+	private function installContext(string $typeId, string $source): array {
+		return [
+			'actor' => ($this->userSession?->getUser()?->getUID() ?? '(no user)'),
+			'type' => $typeId,
+			'source' => $source,
+		];
+	}//end installContext()
 
 	/**
-	 * Refuse a bundle whose provenance does not hold.
+	 * The bundle, once its source is allowlisted and its signature and publisher are vouched for.
 	 *
-	 * Provenance: a tampered signature is always refused. Anyone can sign with
-	 * a key of their own, so a bundle counts as verified only against a
-	 * non-empty trusted-keys allowlist; without one, an administrator has to
-	 * allow unverified bundles explicitly.
+	 * @param array  $bundle The bundle.
+	 * @param string $source Where the bundle came from.
 	 *
-	 * @param array $bundle The bundle to install.
+	 * @return array The same bundle.
 	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the bundle is tampered, untrusted or unverifiable.
+	 * @throws RuntimeException When the source, signature or trust refuses the bundle.
 	 */
-	private function assertBundleVouchedFor(array $bundle): void {
-		$this->assertSignatureAccepted(verdict: $this->transport->signer->verify(bundle: $bundle));
-		$this->assertVerifiableOrAllowed();
-	}//end assertBundleVouchedFor()
+	private function vouchedBundle(array $bundle, string $source): array {
+		$this->trust->vouchFor(bundle: $bundle, source: $source);
+
+		return $bundle;
+	}//end vouchedBundle()
 
 	/**
-	 * Refuse a tampered signature, then a publisher key nothing trusts.
+	 * The vouched-for bundle after the caller's preparation, if any.
 	 *
-	 * @param array<string, mixed> $verdict The signer's verdict on the bundle.
+	 * Preparation runs AFTER the signature check: the publisher signed
+	 * what it published, and where it lands is this organisation's choice.
 	 *
-	 * @return void
+	 * @param array                         $bundle  The vouched-for bundle.
+	 * @param (callable(array): array)|null $prepare Runs on the bundle before it is imported.
 	 *
-	 * @throws RuntimeException When the bundle is tampered or its publisher untrusted.
+	 * @return array The bundle to import.
 	 */
-	private function assertSignatureAccepted(array $verdict): void {
-		if ($verdict['signed'] === true && $verdict['valid'] === false) {
-			throw new RuntimeException('Bundle signature is invalid — refusing to install a tampered bundle.');
+	private static function prepared(array $bundle, ?callable $prepare): array {
+		if ($prepare === null) {
+			return $bundle;
 		}
 
-		if ($verdict['trusted'] === false) {
-			throw new RuntimeException('Bundle publisher key is not trusted by this organisation.');
-		}
-	}//end assertSignatureAccepted()
-
-	/**
-	 * Refuse when no trusted-keys allowlist can verify the bundle and an
-	 * administrator has not allowed unverified bundles.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the bundle cannot be verified and that is not allowed.
-	 */
-	private function assertVerifiableOrAllowed(): void {
-		if ($this->transport->signer->enforced() === false
-			&& $this->appConfig->getValueString(self::APP_ID, self::ALLOW_UNVERIFIED_KEY, '') !== 'true'
-		) {
-			throw new RuntimeException(
-				'This organisation has no trusted publisher keys, so this bundle cannot be verified. '
-				.'An administrator can add a trusted key or allow unverified bundles.'
-			);
-		}
-	}//end assertVerifiableOrAllowed()
+		return $prepare($bundle);
+	}//end prepared()
 
 	/**
 	 * Publish a bundle to a GitHub repository, with the token supplied by the
@@ -238,15 +304,31 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 * @param array $selection What to share.
 	 * @param ConfigPublishTarget $target Where to publish: repo, path, branch and visibility of a created repo.
 	 * @param string $credentialId The broker credential id custodying the GitHub token.
+	 * @param string|null $appId The app the broker calls are made for; OpenRegister when null.
+	 * @param string|null $actingUserId The acting user for a sessionless call, or null.
 	 *
 	 * @return array `{published: true, path, status}`.
 	 *
 	 * @throws RuntimeException When the push fails.
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
+	 *
+	 * @deprecated Since this release; removed in the next major. Call publishBundle() with a ConfigPublishRequest instead.
 	 */
-	public function publish(string $typeId, array $selection, ConfigPublishTarget $target, string $credentialId): array {
-		$destination = new BrokeredPublishTarget(target: $target, credentialId: $credentialId);
+	#[\Override]
+	public function publish(
+		string $typeId,
+		array $selection,
+		ConfigPublishTarget $target,
+		string $credentialId,
+		?string $appId = null,
+		?string $actingUserId = null
+	): array {
+		$destination = new BrokeredPublishTarget(
+			target: $target,
+			credentialId: $credentialId,
+			identity: BrokerIdentity::of(appId: $appId, actingUserId: $actingUserId)
+		);
 
 		return $this->publishBundle(request: new ConfigPublishRequest(typeId: $typeId, selection: $selection, destination: $destination));
 	}//end publish()
@@ -259,16 +341,19 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 * @return array `{published: true, repo, path, topic, status}`.
 	 *
 	 * @throws RuntimeException When the push fails.
+	 *
+	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
-	private function publishBundle(ConfigPublishRequest $request): array {
+	#[\Override]
+	public function publishBundle(ConfigPublishRequest $request): array {
 		$type = $this->typeOrFail(typeId: $request->typeId);
 
 		// Make the target repo exist and carry the type's discovery topic, so a
 		// freshly published config is findable via discover() (both single-config
 		// and config-set repos rely on this). Best-effort: a failure here still
 		// lets the contents write surface a clear error.
-		$this->ensureRepo(destination: $request->destination);
-		$this->setTopics(destination: $request->destination, topics: [$type->getTopic()]);
+		$this->repoSetup->ensureRepo(destination: $request->destination);
+		$this->repoSetup->setTopics(destination: $request->destination, topics: [$type->getTopic()]);
 
 		$bundle = $this->transport->signer->sign(bundle: $type->serialise(selection: $request->selection));
 		$status = $this->writeBundle(request: $request, bundle: $bundle);
@@ -292,13 +377,12 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 */
 	private function writeBundle(ConfigPublishRequest $request, array $bundle): int {
 		$target = $request->destination->target;
-		$result = $this->transport->broker->request(
-			credentialId: $request->destination->credentialId,
-			appId: self::APP_ID,
-			method: 'PUT',
-			path: sprintf('/repos/%s/contents/%s', $target->repo, ltrim($target->path, '/')),
-			headers: ['Accept' => 'application/vnd.github+json'],
-			body: $this->contentsBody(request: $request, bundle: $bundle)
+		$result = $this->brokerCall(
+			destination: $request->destination,
+			call: GitHubApiCall::put(
+				path: sprintf('/repos/%s/contents/%s', $target->repo, ltrim($target->path, '/')),
+				body: $this->contentsBody(request: $request, bundle: $bundle)
+			)
 		);
 
 		$status = (int)($result['status'] ?? 0);
@@ -328,138 +412,98 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	}//end contentsBody()
 
 	/**
-	 * Ensure a GitHub repository exists, creating it when absent.
+	 * Publish many files into a GitHub repository as ONE commit (G4).
 	 *
-	 * A config store is often published into a fresh, per-set repo. Creation is
-	 * best-effort: when the owner is an organisation the org-repo endpoint is
-	 * used, otherwise the authenticated user's; a failure is logged, not fatal
-	 * (the subsequent contents write reports a missing repo clearly).
+	 * Unlike {@see publish()}, which writes one bundle file with the contents
+	 * API, this builds a Git Data commit on the branch tip's tree, so files
+	 * outside the package survive, an existing repository can be updated
+	 * (a republish, a bundle re-sync), and the new commit's sha comes back.
+	 * The repository is created when absent, with the target's visibility and
+	 * description; the request's topics are added to the repository's own.
+	 * A request made {@see RepoFilesPublish::onlyIntoANewRepository()} refuses a
+	 * repository that exists, and fails when it cannot create one, so it never
+	 * writes into a repository it did not create.
 	 *
-	 * @param BrokeredPublishTarget $destination The target (its `owner/repo`, and whether a freshly created repo
-	 *                                           should be private) and the broker credential.
+	 * @param RepoFilesPublish $request The files, the message, the target and the broker credential.
+	 *
+	 * @return array{published: true, repo: string, branch: string, commit: string, files: int}
+	 *
+	 * @throws RuntimeException When the repository exists for a new-only request, cannot be created
+	 *                          for one, no file is publishable, or a GitHub call fails.
+	 *
+	 * @spec openspec/specs/apphost-store-plane/spec.md
+	 */
+	#[\Override]
+	public function publishFiles(RepoFilesPublish $request): array {
+		$destination = $request->destination();
+		$this->prepareRepository(request: $request, destination: $destination);
+		$this->repoSetup->setTopics(destination: $destination, topics: $request->topics);
+
+		$written = $this->treeCommitter()->commit(destination: $destination, files: $request->files, message: $request->message);
+
+		return [
+			'published' => true,
+			'repo' => $destination->target->repo,
+			'branch' => $destination->target->branch,
+			'commit' => $written['commit'],
+			'files' => $written['files'],
+		];
+	}//end publishFiles()
+
+	/**
+	 * Make sure the target repository is there: create it for a new-only request, else ensure it.
+	 *
+	 * @param RepoFilesPublish      $request     The publish request.
+	 * @param BrokeredPublishTarget $destination Its target and broker credential.
 	 *
 	 * @return void
+	 *
+	 * @throws RuntimeException When a new-only request meets an existing repository or cannot create one.
 	 */
-	private function ensureRepo(BrokeredPublishTarget $destination): void {
+	private function prepareRepository(RepoFilesPublish $request, BrokeredPublishTarget $destination): void {
+		if ($request->requiresNewRepository() === false) {
+			$this->repoSetup->ensureRepo(destination: $destination);
+			return;
+		}
+
 		$repo = $destination->target->repo;
-		[$owner, $name] = $destination->ownerAndName();
-		if ($owner === '' || $name === '') {
-			return;
+		if ($this->repoSetup->repoExists(destination: $destination) === true) {
+			throw new RuntimeException(sprintf('The repository %s already exists.', $repo));
 		}
 
-		if ($this->repoExists(destination: $destination) === true
-			|| $this->createRepo(destination: $destination) === true
-		) {
-			return;
+		if ($this->repoSetup->createRepo(destination: $destination) === false) {
+			throw new RuntimeException(sprintf('The repository %s could not be created.', $repo));
 		}
+	}//end prepareRepository()
 
-		$this->logger->warning(
-			message: '[FederatedConfigService] could not ensure repo ' . $repo . ' exists; relying on the write to report it.',
-			context: ['file' => __FILE__, 'line' => __LINE__]
+	/**
+	 * One GitHub call through the credential broker, as the destination's app and user.
+	 *
+	 * @param BrokeredPublishTarget $destination The broker credential and the identity to call as.
+	 * @param GitHubApiCall         $call        The method, path and body of the request.
+	 *
+	 * @return array{status: int, headers: array<string, mixed>, body: string} The broker's answer.
+	 */
+	private function brokerCall(BrokeredPublishTarget $destination, GitHubApiCall $call): array {
+		return $this->transport->broker->request(
+			credentialId: $destination->credentialId,
+			appId: $destination->identity->appId,
+			method: $call->method,
+			path: $call->path,
+			headers: ['Accept' => 'application/vnd.github+json'],
+			body: $call->body,
+			actingUserId: $destination->identity->actingUserId
 		);
-
-	}//end ensureRepo()
-
-	/**
-	 * Whether the repo answers 200; a failed lookup counts as absent.
-	 *
-	 * @param BrokeredPublishTarget $destination The target (`owner/repo`) and the broker credential.
-	 *
-	 * @return bool
-	 */
-	private function repoExists(BrokeredPublishTarget $destination): bool {
-		[$owner, $name] = $destination->ownerAndName();
-		try {
-			$existing = $this->transport->broker->request(
-				credentialId: $destination->credentialId,
-				appId: self::APP_ID,
-				method: 'GET',
-				path: sprintf('/repos/%s/%s', $owner, $name),
-				headers: ['Accept' => 'application/vnd.github+json']
-			);
-			return (int)($existing['status'] ?? 0) === 200;
-		} catch (Throwable $e) {
-			// Fall through to creation.
-			return false;
-		}
-	}//end repoExists()
+	}//end brokerCall()
 
 	/**
-	 * Create the repo: as an org repo first, then in the authenticated user's namespace.
+	 * The tree committer: the injected one, else one over this service's transport.
 	 *
-	 * @param BrokeredPublishTarget $destination The target (`owner/repo`, privacy) and the broker credential.
-	 *
-	 * @return bool Whether one of the create calls answered 2xx.
+	 * @return GitHubTreeCommitter
 	 */
-	private function createRepo(BrokeredPublishTarget $destination): bool {
-		$owner = $destination->ownerAndName()[0];
-		foreach ([sprintf('/orgs/%s/repos', $owner), '/user/repos'] as $createPath) {
-			if ($this->tryCreateRepo(createPath: $createPath, destination: $destination) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end createRepo()
-
-	/**
-	 * Try one repo-create endpoint; true on a 2xx, false on any other answer or failure.
-	 *
-	 * @param string                $createPath  The create endpoint path.
-	 * @param BrokeredPublishTarget $destination The target (name, privacy) and the broker credential.
-	 *
-	 * @return bool
-	 */
-	private function tryCreateRepo(string $createPath, BrokeredPublishTarget $destination): bool {
-		try {
-			$created = $this->transport->broker->request(
-				credentialId: $destination->credentialId,
-				appId: self::APP_ID,
-				method: 'POST',
-				path: $createPath,
-				headers: ['Accept' => 'application/vnd.github+json'],
-				body: $destination->createBody()
-			);
-			$status = (int)($created['status'] ?? 0);
-			return $status >= 200 && $status < 300;
-		} catch (Throwable $e) {
-			return false;
-		}
-	}//end tryCreateRepo()
-
-	/**
-	 * Set a repository's discovery topics (best-effort).
-	 *
-	 * @param BrokeredPublishTarget $destination The target (`owner/repo`) and the broker credential.
-	 * @param array<int, string>    $topics      The topics to set.
-	 *
-	 * @return void
-	 */
-	private function setTopics(BrokeredPublishTarget $destination, array $topics): void {
-		$repo = $destination->target->repo;
-		$credentialId = $destination->credentialId;
-		$names = array_values(array_filter(array_map('trim', $topics)));
-		if ($names === []) {
-			return;
-		}
-
-		try {
-			$this->transport->broker->request(
-				credentialId: $credentialId,
-				appId: self::APP_ID,
-				method: 'PUT',
-				path: sprintf('/repos/%s/topics', $repo),
-				headers: ['Accept' => 'application/vnd.github+json'],
-				body: (string)json_encode(['names' => $names])
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[FederatedConfigService] could not set topics on ' . $repo . ': ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-		}
-
-	}//end setTopics()
+	private function treeCommitter(): GitHubTreeCommitter {
+		return ($this->treeCommitter ?? new GitHubTreeCommitter(transport: $this->transport, logger: $this->logger));
+	}//end treeCommitter()
 
 	/**
 	 * Discover published bundles across GitHub by their type's discovery topic.
@@ -470,115 +514,50 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 * browse UI — never installs.
 	 *
 	 * @param string $topic The discovery topic to search for.
-	 * @param string|null $credentialId Optional broker credential for an authenticated search.
+	 * @param GitHubReadAccess|null $access Who the search is made as: a broker credential and the app and
+	 *                                      acting user it names; anonymous as OpenRegister when null.
 	 *
 	 * @return array<int, array<string, mixed>> The discovered repositories as
 	 *                                          `{repo, name, description, url, stars, updated, topics}` cards.
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
-	public function discover(string $topic, ?string $credentialId = null): array {
+	#[\Override]
+	public function discover(string $topic, ?GitHubReadAccess $access = null): array {
 		$topic = trim($topic);
 		if ($topic === '') {
 			return [];
 		}
 
-		$path = '/search/repositories?q=' . rawurlencode('topic:' . $topic) . '&sort=updated&per_page=50';
-
-		try {
-			$body = $this->githubGet(path: $path, credentialId: $credentialId);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[FederatedConfigService] discovery failed for topic ' . $topic . ': ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-			return [];
-		}
-
-		return $this->repoCards(body: $body);
+		return $this->discovery->cards(topic: $topic, access: ($access ?? new GitHubReadAccess(credentialId: null, identity: BrokerIdentity::of())));
 	}//end discover()
 
 	/**
-	 * The discovery cards of a repository-search response body; non-array items are skipped.
+	 * Discover published bundles and say how the search went (see the interface).
 	 *
-	 * @param string $body The response body.
+	 * @param string              $topic        The discovery topic to search for.
+	 * @param string              $term         A free-text term searched together with the topic; '' for none.
+	 * @param string|null         $credentialId Optional broker credential for an authenticated search.
+	 * @param BrokerIdentity|null $identity     The app and acting user the broker call is made for; OpenRegister when null.
 	 *
-	 * @return array<int, array<string, mixed>>
+	 * @return array{outcome: string, cards: array<int, array<string, mixed>>, brokerUsed: bool, rateLimited: bool, status: int}
+	 *
+	 * @spec openspec/specs/apphost-store-plane/spec.md
 	 */
-	private function repoCards(string $body): array {
-		$cards = [];
-		foreach ($this->searchItems(body: $body) as $item) {
-			if (is_array($item) === false) {
-				continue;
-			}
-
-			$cards[] = $this->repoCard(item: $item);
+	#[\Override]
+	public function discoverOutcome(string $topic, string $term = '', ?string $credentialId = null, ?BrokerIdentity $identity = null): array {
+		$topic = trim($topic);
+		if ($topic === '') {
+			return $this->discovery->emptyAnswer();
 		}
 
-		return $cards;
-	}//end repoCards()
-
-	/**
-	 * GET a GitHub API path: through the broker with a credential, anonymously otherwise.
-	 *
-	 * @param string      $path         The API path (with query string).
-	 * @param string|null $credentialId The broker credential, or null/'' for anonymous.
-	 *
-	 * @return string The response body.
-	 */
-	private function githubGet(string $path, ?string $credentialId): string {
-		if ($credentialId !== null && $credentialId !== '') {
-			$result = $this->transport->broker->request(
-				credentialId: $credentialId,
-				appId: self::APP_ID,
-				method: 'GET',
-				path: $path,
-				headers: ['Accept' => 'application/vnd.github+json']
-			);
-			return (string)($result['body'] ?? '');
-		}
-
-		$response = $this->transport->clientService->newClient()->get(
-			self::GITHUB_API . $path,
-			['headers' => ['Accept' => 'application/vnd.github+json'], 'http_errors' => false]
+		$read = $this->discovery->read(
+			path: $this->discovery->searchPath(topic: $topic, term: trim($term)),
+			access: new GitHubReadAccess(credentialId: $credentialId, identity: ($identity ?? BrokerIdentity::of()))
 		);
-		return (string)$response->getBody();
-	}//end githubGet()
 
-	/**
-	 * The `items` list of a repository-search response body, or [].
-	 *
-	 * @param string $body The response body.
-	 *
-	 * @return array<mixed>
-	 */
-	private function searchItems(string $body): array {
-		$decoded = json_decode($body, true);
-		if (is_array($decoded) === true && isset($decoded['items']) === true && is_array($decoded['items']) === true) {
-			return $decoded['items'];
-		}
-
-		return [];
-	}//end searchItems()
-
-	/**
-	 * One discovery card from a repository-search item.
-	 *
-	 * @param array<string, mixed> $item The search item.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function repoCard(array $item): array {
-		return [
-			'repo' => (string)($item['full_name'] ?? ''),
-			'name' => (string)($item['name'] ?? ''),
-			'description' => (string)($item['description'] ?? ''),
-			'url' => (string)($item['html_url'] ?? ''),
-			'stars' => (int)($item['stargazers_count'] ?? 0),
-			'updated' => (string)($item['updated_at'] ?? ''),
-			'topics' => array_values(array_filter((array)($item['topics'] ?? []), 'is_string')),
-		];
-	}//end repoCard()
+		return $this->discovery->searchAnswer(topic: $topic, read: $read);
+	}//end discoverOutcome()
 
 	/**
 	 * Fetch a published bundle file from a GitHub repository.
@@ -591,6 +570,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 * @param string $repo The `owner/repo`.
 	 * @param string $path The bundle file path within the repo.
 	 * @param string|null $credentialId Optional broker credential for an authenticated read.
+	 * @param BrokerIdentity|null $identity The app and acting user a brokered read names; OpenRegister when null.
 	 *
 	 * @return array The decoded bundle.
 	 *
@@ -598,63 +578,80 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
-	public function fetchBundle(string $repo, string $path, ?string $credentialId = null): array {
-		return $this->fetchPublishedBundle(
-			request: new BundleFetchRequest(repo: trim($repo), path: ltrim(trim($path), '/'), credentialId: $credentialId)
+	#[\Override]
+	public function fetchBundle(
+		string $repo,
+		string $path,
+		?string $credentialId = null,
+		?BrokerIdentity $identity = null
+	): array {
+		return $this->bundleFetch->fetch(
+			request: new BundleFetchRequest(
+				repo: trim($repo),
+				path: ltrim(trim($path), '/'),
+				credentialId: $credentialId,
+				brokerIdentity: ($identity ?? BrokerIdentity::of())
+			)
 		);
 	}//end fetchBundle()
 
 	/**
-	 * Read and decode the bundle file a fetch request names.
+	 * Read a package's files out of a GitHub repository at a ref (G3).
 	 *
-	 * @param BundleFetchRequest $request The repo, the file path and the optional credential.
+	 * Unlike {@see fetchBundle()}, which reads one JSON file, this reads every
+	 * file the caller names — a markdown package and the auxiliary files beside
+	 * it, or a bundle's `skills/` and `agents/` trees — with ONE tarball download
+	 * where it can, and falls back to the tree and one contents read per file
+	 * when it cannot. A brokered read that the broker refuses is retried
+	 * anonymously. The files are returned as they are; decoding a format is the
+	 * calling type's job.
 	 *
-	 * @return array The decoded bundle.
+	 * @param string              $repo         The `owner/repo`.
+	 * @param string|null         $ref          A branch, tag or commit; the default branch when null.
+	 * @param array<int, string>  $paths        Exact paths, and prefixes ending in `/`; [] reads every file.
+	 * @param string|null         $credentialId Optional broker credential for an authenticated read.
+	 * @param BrokerIdentity|null $identity     The app and acting user a brokered read names; OpenRegister when null.
 	 *
-	 * @throws RuntimeException When the file cannot be fetched or decoded.
+	 * @return array{files: array<string, string>, truncated: bool, source: string} `source` is `archive`,
+	 *                                                                              `tree`, or `none` when
+	 *                                                                              the repository could not be read.
+	 *
+	 * @throws RuntimeException When the repository or the ref is not a safe GitHub coordinate.
+	 *
+	 * @spec openspec/specs/apphost-store-plane/spec.md
 	 */
-	private function fetchPublishedBundle(BundleFetchRequest $request): array {
-		if ($request->repo === '' || $request->path === '') {
-			throw new RuntimeException('Fetching a bundle needs a repo and a path.');
-		}
-
-		try {
-			$body = $this->githubGet(path: $request->contentsPath(), credentialId: $request->credentialId);
-		} catch (Throwable $e) {
-			throw new RuntimeException(sprintf('Could not fetch %s from %s: %s', $request->path, $request->repo, $e->getMessage()));
-		}
-
-		return $this->decodeBundle(body: $body, where: $request->where());
-	}//end fetchPublishedBundle()
+	#[\Override]
+	public function fetchPackage(
+		string $repo,
+		?string $ref = null,
+		array $paths = [],
+		?string $credentialId = null,
+		?BrokerIdentity $identity = null
+	): array {
+		return $this->repoReader()->files(
+			read: GitHubRepoRead::of(repo: $repo, ref: $ref, credentialId: $credentialId, identity: $identity),
+			selection: new GitHubFileSelection(
+				paths: $paths,
+				budget: new GitHubFileBudget(maxBytes: self::MAX_PACKAGE_BYTES, maxFiles: self::MAX_PACKAGE_FILES)
+			)
+		);
+	}//end fetchPackage()
 
 	/**
-	 * Decode a contents-API response body into the bundle it carries.
+	 * The package reader: the injected one, else one over this service's transport.
 	 *
-	 * @param string $body  The response body.
-	 * @param string $where The file path and repo, as `<path> in <repo>` (for messages).
+	 * @return GitHubRepoReader
 	 *
-	 * @return array<string, mixed>
-	 *
-	 * @throws RuntimeException When there is no content, or it is not base64 JSON.
+	 * @spec openspec/specs/federated-config-sharing/spec.md
 	 */
-	private function decodeBundle(string $body, string $where): array {
-		$meta = json_decode($body, true);
-		if (is_array($meta) === false || isset($meta['content']) === false) {
-			throw new RuntimeException(sprintf('No bundle at %s.', $where));
-		}
-
-		$decoded = base64_decode((string)$meta['content'], true);
-		if ($decoded === false) {
-			throw new RuntimeException(sprintf('Bundle at %s is not valid base64.', $where));
-		}
-
-		$bundle = json_decode($decoded, true);
-		if (is_array($bundle) === false) {
-			throw new RuntimeException(sprintf('Bundle at %s is not valid JSON.', $where));
-		}
-
-		return $bundle;
-	}//end decodeBundle()
+	private function repoReader(): GitHubRepoReader {
+		return ($this->repoReader ?? new GitHubRepoReader(
+			transport: $this->transport,
+			extractor: new GitHubArchiveExtractor(),
+			logger: $this->logger,
+			appConfig: $this->appConfig
+		));
+	}//end repoReader()
 
 	/**
 	 * This instance's signing public key (base64) for others to trust.
@@ -663,6 +660,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function publicKey(): string {
 		return $this->transport->signer->publicKey();
 	}//end publicKey()
@@ -674,13 +672,9 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function getTrustConfig(): array {
-		$out = [];
-		foreach (self::TRUST_KEYS as $field => $key) {
-			$out[$field] = $this->appConfig->getValueString(self::APP_ID, $key, '');
-		}
-
-		return $out;
+		return $this->trust->config();
 	}//end getTrustConfig()
 
 	/**
@@ -695,37 +689,10 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function setTrustValue(string $field, string $value): void {
-		if (isset(self::TRUST_KEYS[$field]) === false) {
-			throw new UnexpectedValueException(sprintf('Unknown trust setting "%s".', $field));
-		}
-
-		$value = trim($value);
-		if ($field === 'allowUnverifiedBundles') {
-			$value = $this->allowanceValue(value: $value);
-		}
-
-		$this->appConfig->setValueString(self::APP_ID, self::TRUST_KEYS[$field], $value);
-
+		$this->trust->set(field: $field, value: $value);
 	}//end setTrustValue()
-
-	/**
-	 * The stored form of the unverified-bundle allowance: 'true' or ''.
-	 *
-	 * A JSON `true` arrives as "1" after the controller's string cast, so
-	 * "1" and "true" (any case) both turn it on and anything else turns it off.
-	 *
-	 * @param string $value The value as sent.
-	 *
-	 * @return string 'true' when the allowance is on, '' otherwise.
-	 */
-	private function allowanceValue(string $value): string {
-		if (in_array(strtolower($value), ['1', 'true'], true) === true) {
-			return 'true';
-		}
-
-		return '';
-	}//end allowanceValue()
 
 	/**
 	 * Add a base64 public key to the trusted-keys allowlist (a convenience over
@@ -737,26 +704,16 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function trustPublisherKey(string $publicKey): void {
-		$publicKey = trim($publicKey);
-		if ($publicKey === '') {
-			return;
-		}
-
-		$current = array_filter(array_map('trim', explode(',', $this->appConfig->getValueString(self::APP_ID, self::TRUST_KEYS['trustedKeys'], ''))));
-		if (in_array($publicKey, $current, true) === false) {
-			$current[] = $publicKey;
-		}
-
-		$this->appConfig->setValueString(self::APP_ID, self::TRUST_KEYS['trustedKeys'], implode(',', $current));
-
+		$this->trust->trustKey(publicKey: $publicKey);
 	}//end trustPublisherKey()
 
 	/**
 	 * Whether a source may be installed from.
 	 *
-	 * An empty allowlist is "not yet enforced" — an org opts into enforcement by
-	 * populating it — so this is safe to ship before every org curates sources.
+	 * An empty allowlist allows nothing: an organisation installs only from the
+	 * sources it has listed. An empty source is never allowed.
 	 *
 	 * @param string $source The source id (a repo, an org).
 	 *
@@ -764,22 +721,9 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function isSourceAllowed(string $source): bool {
-		$raw = trim($this->appConfig->getValueString(self::APP_ID, self::ALLOWLIST_KEY, ''));
-		if ($raw === '') {
-			return true;
-		}
-
-		$allow = array_filter(array_map('trim', explode(',', $raw)));
-		foreach ($allow as $entry) {
-			// Exact match, or a prefix match so an org entry covers its repos
-			// (e.g. `ConductionNL` allows `ConductionNL/anything`).
-			if ($source === $entry || str_starts_with($source, $entry . '/') === true) {
-				return true;
-			}
-		}
-
-		return false;
+		return $this->trust->allows(source: $source);
 	}//end isSourceAllowed()
 
 	/**

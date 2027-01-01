@@ -39,22 +39,22 @@ namespace OCA\OpenRegister\Service\Flow;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\FlowEmailSentEvent;
-use OCA\OpenRegister\Notifications\Service\Notification\EmailSenderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MailOptOutInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageChannelsInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\InAppNotice;
 use OCA\OpenRegister\Notifications\Service\Notification\NoticeContent;
 use OCA\OpenRegister\Notifications\Service\Notification\NoticeRule;
-use OCA\OpenRegister\Notifications\Service\Notification\NotificationChannelPolicyInterface;
-use OCA\OpenRegister\Notifications\Service\Notification\OptOutAuthorityInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\PlaceholderValues;
 use OCA\OpenRegister\Notifications\Service\Notification\PreferenceResolution;
 use OCA\OpenRegister\Notifications\Service\Notification\PreferenceTopic;
 use OCA\OpenRegister\Notifications\Service\Notification\PushRideAlong;
 use OCA\OpenRegister\Notifications\Service\Notification\TalkMessage;
-use OCA\OpenRegister\Notifications\Service\Notification\TalkSenderInterface;
-use OCA\OpenRegister\Notifications\Service\Notification\TalkSendException;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\TalkSendException;
 use LogicException;
 use RuntimeException;
 use OCA\OpenRegister\Notifications\Service\Notification\OptOutQuestion;
+use OCA\OpenRegister\Notifications\Service\Notification\MailAddressee;
+use OCA\OpenRegister\Notifications\Service\Notification\MailContent;
 
 /**
  * Sends on behalf of a flow run, through the notification subsystem.
@@ -123,8 +123,6 @@ class FlowMessagingService {
 
 	public const BUCKET_AUTHORITY_UNAVAILABLE = 'authorityUnavailable';
 
-	private const REFUSAL_BUCKETS = [OptOutAuthorityInterface::CODE_AUTHORITY_UNAVAILABLE => self::BUCKET_AUTHORITY_UNAVAILABLE];
-
 	/**
 	 * The address rules: what counts as an address, which may be mailed.
 	 *
@@ -142,17 +140,45 @@ class FlowMessagingService {
 	/**
 	 * Asks integriq whether an external address may be mailed.
 	 *
-	 * @var OptOutAuthorityInterface
+	 * @var MailOptOutInterface
 	 */
-	private readonly OptOutAuthorityInterface $optOut;
+	private readonly MailOptOutInterface $optOut;
+
+	/**
+	 * Resolves each item's recipients.
+	 *
+	 * @var FlowSendRecipients
+	 */
+	private readonly FlowSendRecipients $sendRecipients;
+
+	/**
+	 * Resolves and checks the run's acting user.
+	 *
+	 * @var FlowActingUser
+	 */
+	private readonly FlowActingUser $actingUser;
+
+	/**
+	 * Holds a send to the configured recipient bound.
+	 *
+	 * @var FlowRecipientBound
+	 */
+	private readonly FlowRecipientBound $bound;
+
+	/**
+	 * The per-address opt-out refusal and the shared rate-limit budget.
+	 *
+	 * @var FlowSendGate
+	 */
+	private readonly FlowSendGate $gate;
 
 	/**
 	 * Constructor. Every dependency is one of the subsystem's call-shared
 	 * units — the same objects the declarative dispatcher invokes.
 	 *
-	 * @param FlowMessagingChannels $channels The per-channel kill switches and the in-app, email and Talk senders.
-	 * @param FlowMessagingRecipients $recipients The recipient resolver, preferences, rate limiter and user lookup.
-	 * @param FlowMessagingPlatform $platform The placeholder evaluator, app config, logger and event dispatcher.
+	 * @param FlowMessagingChannels $channels The messaging port: kill switches, in-app, email and Talk senders, templating.
+	 * @param FlowMessagingRecipients $recipients The audience port (recipients, preferences, rate limit) and user lookup.
+	 * @param FlowMessagingPlatform $platform The app config, logger and event dispatcher.
 	 * @param FlowMessagingOverrides $overrides The ambient step frame and the opt-out seam; null fields build the defaults.
 	 *
 	 * @spec openspec/specs/flow-send-email-external-recipients/spec.md#requirement-every-sent-email-is-announced-to-listeners
@@ -164,13 +190,15 @@ class FlowMessagingService {
 		private readonly FlowMessagingPlatform $platform,
 		FlowMessagingOverrides $overrides,
 	) {
-		$events          = $platform->eventDispatcher;
-		$logger          = $platform->logger;
-		$this->addresses = new FlowRecipientAddresses(recipientResolver: $recipients->recipientResolver);
-		$this->announcer = new FlowEmailAnnouncer(eventDispatcher: $events, logger: $logger, runContext: $overrides->runContext);
-		// The container always resolves the bound OptOutAuthorityInterface; a hand-built
+		$this->addresses      = new FlowRecipientAddresses(recipientResolver: $recipients->audience);
+		$this->sendRecipients = new FlowSendRecipients(addresses: $this->addresses, logger: $platform->logger);
+		$this->actingUser     = new FlowActingUser(userManager: $recipients->userManager);
+		$this->bound          = new FlowRecipientBound(appConfig: $platform->appConfig);
+		$this->announcer      = new FlowEmailAnnouncer($platform->eventDispatcher, $platform->logger, $overrides->runContext);
+		// The container always resolves the bound MailOptOutInterface; a hand-built
 		// service without one could not ask integriq, so it is refused rather than guessed.
-		$this->optOut    = ($overrides->optOut ?? throw new LogicException('FlowMessagingService needs an opt-out authority.'));
+		$this->optOut         = ($overrides->optOut ?? throw new LogicException('FlowMessagingService needs an opt-out authority.'));
+		$this->gate           = new FlowSendGate(optOut: $this->optOut, audience: $recipients->audience);
 
 	}//end __construct()
 
@@ -208,7 +236,7 @@ class FlowMessagingService {
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-can-say-what-it-would-do
 	 */
 	public function preview(string $channel, MessageSend $step): array {
-		$preview = new FlowMessagePreview(addresses: $this->addresses, templating: $this->platform->templating);
+		$preview = new FlowMessagePreview(addresses: $this->addresses, templating: $this->channels->messages);
 		$scalar  = new MessageSend(config: $step->config, items: $step->items, context: $this->scalarContext(context: $step->context));
 
 		return $preview->messages(channel: $channel, step: $scalar);
@@ -252,7 +280,7 @@ class FlowMessagingService {
 	public function talk(MessageSend $request): array {
 		$send = new FlowSend(channel: 'talk', config: $request->config, items: $request->items, context: $request->context);
 		$send->stepName = $request->stepName;
-		$send->actor = $this->resolveActingUser(context: $request->context);
+		$send->actor = $this->actingUser->resolve(context: $request->context);
 		foreach ($request->items as $item) {
 			$this->postTalkItem(send: $send, json: (array)($item[FlowItems::JSON] ?? []));
 		}
@@ -266,55 +294,6 @@ class FlowMessagingService {
 
 		return $report;
 	}//end talk()
-
-	/**
-	 * Post one item's Talk message, recording its outcome.
-	 *
-	 * The conversation is not a person: its rate bucket uses the broadcast
-	 * pseudo-recipient convention, outside the shared per-recipient budget.
-	 *
-	 * @param FlowSend $send The Talk send.
-	 * @param array    $json The item's json.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flow-sends-are-attributed-logged-and-bounded
-	 */
-	private function postTalkItem(FlowSend $send, array $json): void {
-		$token = $this->conversationToken(send: $send, json: $json);
-		$message = $this->platform->templating->render(
-			template: (string)($send->config['message'] ?? ''),
-			values: new PlaceholderValues(data: $json, context: $this->scalarContext(context: $send->context))
-		);
-		if ($token === '') {
-			$send->failures[] = 'No Talk conversation resolved for an item; nothing was posted for it.';
-			$send->add(bucket: 'failed', recipient: $token);
-			return;
-		}
-
-		if ($this->recipients->rateLimiter->tryConsume(ruleId: $send->stepName, recipient: '__talk__:' . $token) === false) {
-			$send->add(bucket: 'rateLimited', recipient: $token);
-			return;
-		}
-
-		try {
-			$outcome = $this->channels->talkSender->postAsUser(
-				talkMessage: new TalkMessage(token: $token, message: $message),
-				actorUid: $send->actor
-			);
-		} catch (TalkSendException $e) {
-			$send->failures[] = $e->getMessage();
-			$send->add(bucket: 'failed', recipient: $token);
-			return;
-		}
-
-		if ($outcome === TalkSenderInterface::OUTCOME_KILL_SWITCH) {
-			$send->add(bucket: 'skippedByKillSwitch', recipient: $token);
-			return;
-		}
-
-		$send->add(bucket: 'delivered', recipient: $token);
-	}//end postTalkItem()
 
 	/**
 	 * The shared per-recipient pipeline for nc-notification and email.
@@ -334,18 +313,18 @@ class FlowMessagingService {
 	 * @spec openspec/specs/flow-send-email-external-recipients/spec.md#requirement-a-send-email-step-reaches-an-address-only-as-far-as-the-step-allows
 	 */
 	private function sendPerRecipient(FlowSend $send): array {
-		$send->actor = $this->resolveActingUser(context: $send->context);
-		$this->resolveSendRecipients(send: $send);
+		$send->actor = $this->actingUser->resolve(context: $send->context);
+		$this->sendRecipients->resolve(send: $send);
 
 		// KILL SWITCH, first and channel-wide: a silenced channel is a skip
 		// recorded per recipient, never a failure and never a silent no-op.
-		if ($this->channels->channelPolicy->isChannelEnabled(channel: $send->channel) === false) {
+		if ($this->channels->messages->isChannelEnabled(channel: $send->channel) === false) {
 			$send->addAll(bucket: 'skippedByKillSwitch');
 			return $this->reportSend(send: $send);
 		}
 
 		$this->filterByPreference(send: $send);
-		$this->assertWithinBound(send: $send);
+		$this->bound->assert(send: $send, report: fn (): array => $this->reportSend(send: $send));
 		$this->askOptOut(send: $send);
 
 		// RATE LIMIT then SEND, per recipient per item. The limiter's buckets
@@ -354,6 +333,19 @@ class FlowMessagingService {
 			$this->sendItem(send: $send, item: $item);
 		}
 
+		return $this->reportOrFail(send: $send);
+	}//end sendPerRecipient()
+
+	/**
+	 * Write the send's report, then fail the step when any send failed.
+	 *
+	 * @param FlowSend $send The send, every item sent.
+	 *
+	 * @return array The outcome report.
+	 *
+	 * @throws RuntimeException Naming the first failures.
+	 */
+	private function reportOrFail(FlowSend $send): array {
 		$report = $this->reportSend(send: $send);
 		if ($send->failures !== []) {
 			throw new RuntimeException(
@@ -362,121 +354,7 @@ class FlowMessagingService {
 		}
 
 		return $report;
-	}//end sendPerRecipient()
-
-	/**
-	 * Resolve every item's recipients, post-expansion, before anything sends.
-	 *
-	 * An email step also accepts addresses, screened by the step's external
-	 * recipient mode; every other channel reads an address as an unknown
-	 * recipient, as it always did. The outcome buckets of an email step also
-	 * hold the opt-out refusals.
-	 *
-	 * @param FlowSend $send The send.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/flow-send-email-external-recipients/spec.md#requirement-a-send-email-step-reaches-an-address-only-as-far-as-the-step-allows
-	 */
-	private function resolveSendRecipients(FlowSend $send): void {
-		$mode = $this->addresses->externalRecipientMode(config: $send->config);
-		foreach ($send->items as $index => $item) {
-			$json = (array)($item[FlowItems::JSON] ?? []);
-			$resolved = $this->addresses->resolveAll(
-				recipients: ($send->config['recipients'] ?? []),
-				lookup: new RecipientLookup(json: $json, acceptAddresses: $send->acceptsAddresses())
-			);
-			$screened = $this->addresses->screenAddresses(addresses: $resolved['addresses'], json: $json, mode: $mode);
-			$send->perItem[$index] = new FlowSendItem(json: $json, uids: $resolved['uids'], addresses: $screened['allowed']);
-			$send->note(resolved: $resolved, screened: $screened);
-		}
-
-		$this->logUnknownRecipients(send: $send);
-		if ($send->acceptsAddresses() === true) {
-			$send->outcomes[self::BUCKET_OPTED_OUT] = [];
-			$send->outcomes[self::BUCKET_AUTHORITY_UNAVAILABLE] = [];
-		}
-	}//end resolveSendRecipients()
-
-	/**
-	 * Log the recipient entries that resolved to no user or group.
-	 *
-	 * @param FlowSend $send The send, its recipients resolved.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flow-sends-are-attributed-logged-and-bounded
-	 */
-	private function logUnknownRecipients(FlowSend $send): void {
-		if ($send->unknown === []) {
-			return;
-		}
-
-		$this->platform->logger->info(
-			sprintf(
-				'[FlowMessagingService] %d recipient entries did not resolve to a user or group: %s',
-				count($send->unknown),
-				implode(', ', array_slice(array_keys($send->unknown), 0, self::REPORT_SAMPLE))
-			)
-		);
-	}//end logUnknownRecipients()
-
-	/**
-	 * Keep the users whose own preference allows the channel; record the rest as skipped.
-	 *
-	 * A user who turned the channel off stays not-messaged on it, flow or no
-	 * flow. Applied before the bound, so a preference-skipped user still
-	 * counts toward the total the bound judges. An external address has no
-	 * preferences: the step's `externalRecipients` allowlist is its gate.
-	 *
-	 * @param FlowSend $send The send, its recipients resolved.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flows-send-through-the-notification-subsystem-never-beside-it
-	 */
-	private function filterByPreference(FlowSend $send): void {
-		foreach (array_keys($send->distinct) as $uid) {
-			if ($this->preferenceAllows(uid: (string)$uid, channel: $send->channel) === false) {
-				$send->add(bucket: 'skippedByPreference', recipient: (string)$uid);
-				continue;
-			}
-
-			$send->sendable[(string)$uid] = true;
-		}
-	}//end filterByPreference()
-
-	/**
-	 * Refuse the step when its resolved recipients exceed the bound; nothing has been sent yet.
-	 *
-	 * The bound judges the resolved people, not the config entries. The
-	 * refusal is a step failure naming the count and the bound, routed
-	 * through the step's `onError` policy, with the report written first.
-	 *
-	 * @param FlowSend $send The send, its recipients resolved.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the recipients exceed the bound.
-	 *
-	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flow-sends-are-attributed-logged-and-bounded
-	 */
-	private function assertWithinBound(FlowSend $send): void {
-		$bound = $this->recipientBound();
-		if ($send->recipientCount() <= $bound) {
-			return;
-		}
-
-		$this->reportSend(send: $send);
-		throw new RuntimeException(
-			sprintf(
-				'The recipient list resolved to %d recipients, above the bound of %d; nothing was sent. Narrow the recipients, or raise "%s" in app config.',
-				$send->recipientCount(),
-				$bound,
-				self::CONFIG_RECIPIENT_BOUND
-			)
-		);
-	}//end assertWithinBound()
+	}//end reportOrFail()
 
 	/**
 	 * Ask the opt-out authority about every external address, once for the whole step.
@@ -488,7 +366,7 @@ class FlowMessagingService {
 	 * @spec openspec/specs/external-recipient-opt-out/spec.md#requirement-the-send-email-flow-step-asks-integriq-before-it-mails-an-external-address-req-ero-001
 	 */
 	private function askOptOut(FlowSend $send): void {
-		$runId = (string)($this->scalarContext(context: $send->context)[FlowRunContext::CONTEXT_RUN] ?? '');
+		$runId = (string)($this->scalarContext(context: $send->context)[FlowRunContextInterface::CONTEXT_RUN] ?? '');
 		$send->decisions = $this->optOut->askQuestion(
 			question: new OptOutQuestion(
 				channel: 'email',
@@ -514,8 +392,8 @@ class FlowMessagingService {
 	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flows-send-through-the-notification-subsystem-never-beside-it
 	 */
 	private function sendItem(FlowSend $send, FlowSendItem $item): void {
-		$values = new PlaceholderValues(data: $item->json, context: $this->scalarContext(context: $send->context));
-		$templating = $this->platform->templating;
+		$values = $this->itemValues(send: $send, json: $item->json);
+		$templating = $this->channels->messages;
 		$item->title = $templating->render(template: (string)($send->config[$send->titleKey] ?? ''), values: $values);
 		$item->body = $templating->render(template: (string)($send->config[$send->bodyKey] ?? ''), values: $values);
 		$item->kind = FlowEmailSentEvent::KIND_USER;
@@ -525,17 +403,33 @@ class FlowMessagingService {
 		}
 
 		$this->sendToAddresses(send: $send, item: $item);
-		if ($send->channel === 'nc-notification' && $item->delivered !== []) {
-			$this->channels->ncSender->enqueuePush(
-				push: new PushRideAlong(
-					recipients: $item->delivered,
-					object: $item->objectReference(),
-					rule: new NoticeRule(name: $send->stepName),
-					content: new NoticeContent(subjectKey: '', subject: $item->title, message: $item->body)
-				)
-			);
-		}
+		$this->enqueuePush(send: $send, item: $item);
 	}//end sendItem()
+
+	/**
+	 * Enqueue the web push that rides along with an item's delivered nc-notifications.
+	 *
+	 * @param FlowSend     $send The send.
+	 * @param FlowSendItem $item The item, sent.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flows-send-through-the-notification-subsystem-never-beside-it
+	 */
+	private function enqueuePush(FlowSend $send, FlowSendItem $item): void {
+		if ($send->channel !== 'nc-notification' || $item->delivered === []) {
+			return;
+		}
+
+		$this->channels->messages->enqueuePush(
+			push: new PushRideAlong(
+				recipients: $item->delivered,
+				object: $item->objectReference(),
+				rule: new NoticeRule(name: $send->stepName),
+				content: new NoticeContent(subjectKey: '', subject: $item->title, message: $item->body)
+			)
+		);
+	}//end enqueuePush()
 
 	/**
 	 * Send an item to one of its users, when their preference allows it and the rate budget has room.
@@ -551,12 +445,7 @@ class FlowMessagingService {
 	 */
 	private function sendToUser(FlowSend $send, FlowSendItem $item): void {
 		$uid = $item->recipient;
-		if (isset($send->sendable[$uid]) === false) {
-			return;
-		}
-
-		if ($this->recipients->rateLimiter->tryConsume(ruleId: $send->stepName, recipient: $uid) === false) {
-			$send->add(bucket: 'rateLimited', recipient: $uid);
+		if (isset($send->sendable[$uid]) === false || $this->gate->withinBudget(send: $send, recipient: $uid) === false) {
 			return;
 		}
 
@@ -591,14 +480,9 @@ class FlowMessagingService {
 		foreach ($item->addresses as $address => $name) {
 			$item->recipient = (string)$address;
 			$item->name = $name;
-			$decision = $this->optOut->decisionFor(decisions: $send->decisions, address: $item->recipient);
-			if ($decision['send'] !== true) {
-				$send->add(bucket: (self::REFUSAL_BUCKETS[$decision['code']] ?? self::BUCKET_OPTED_OUT), recipient: $item->recipient);
-				continue;
-			}
-
-			if ($this->recipients->rateLimiter->tryConsume(ruleId: $send->stepName, recipient: $item->recipient) === false) {
-				$send->add(bucket: 'rateLimited', recipient: $item->recipient);
+			if ($this->gate->refused(send: $send, address: $item->recipient) === true
+				|| $this->gate->withinBudget(send: $send, recipient: $item->recipient) === false
+			) {
 				continue;
 			}
 
@@ -620,18 +504,14 @@ class FlowMessagingService {
 	 * @return void
 	 *
 	 * @spec openspec/specs/external-recipient-opt-out/spec.md#requirement-the-send-email-flow-step-asks-integriq-before-it-mails-an-external-address-req-ero-001
+	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	private function mailAddress(FlowSend $send, FlowSendItem $item): void {
-		$unsubscribe = $this->optOut->decisionFor(decisions: $send->decisions, address: $item->recipient)['unsubscribe'];
-		$outcome = $this->channels->emailSender->sendMailTo(
-			addressee: new \OCA\OpenRegister\Notifications\Service\Notification\MailAddressee(address: $item->recipient, displayName: $item->name),
-			content: new \OCA\OpenRegister\Notifications\Service\Notification\MailContent(
-				subject: $item->title,
-				body: $this->optOut->withLink(body: $item->body, unsubscribe: $unsubscribe),
-				unsubscribe: $unsubscribe
-			)
+		$outcome = $this->channels->messages->sendMailTo(
+			addressee: new MailAddressee(address: $item->recipient, displayName: $item->name),
+			content: $this->mailContent(send: $send, item: $item)
 		);
-		if ($outcome === EmailSenderInterface::OUTCOME_DISPATCHED) {
+		if ($outcome === MessageChannelsInterface::OUTCOME_DISPATCHED) {
 			$send->add(bucket: 'delivered', recipient: $item->recipient);
 			$this->announceEmail(send: $send, item: $item);
 			return;
@@ -639,6 +519,26 @@ class FlowMessagingService {
 
 		$send->undelivered(recipient: $item->recipient, outcome: $outcome);
 	}//end mailAddress()
+
+	/**
+	 * The mail to an external address, with the unsubscribe link the opt-out authority gave for it.
+	 *
+	 * @param FlowSend     $send The send, its decisions asked.
+	 * @param FlowSendItem $item The item, its recipient the address.
+	 *
+	 * @return MailContent The subject, the body with its link line, and the object binding.
+	 *
+	 * @spec openspec/specs/external-recipient-opt-out/spec.md#requirement-the-send-email-flow-step-asks-integriq-before-it-mails-an-external-address-req-ero-001
+	 */
+	private function mailContent(FlowSend $send, FlowSendItem $item): MailContent {
+		$unsubscribe = $this->optOut->decisionFor(decisions: $send->decisions, address: $item->recipient)['unsubscribe'];
+		return new MailContent(
+			subject: $item->title,
+			body: $this->optOut->withLink(body: $item->body, unsubscribe: $unsubscribe),
+			unsubscribe: $unsubscribe,
+			object: \OCA\OpenRegister\Kernel\Contracts\MailObjectBinding::fromObjectJson(json: $item->json, linkedBy: $send->actor)
+		);
+	}//end mailContent()
 
 	/**
 	 * Announce a dispatched email with a {@see FlowEmailSentEvent}; other channels announce nothing.
@@ -668,13 +568,13 @@ class FlowMessagingService {
 	 */
 	private function deliver(FlowSend $send, FlowSendItem $item): string {
 		if ($send->channel === 'email') {
-			return $this->channels->emailSender->send(uid: $item->recipient, subject: $item->title, body: $item->body);
+			return $this->channels->messages->send(uid: $item->recipient, subject: $item->title, body: $item->body);
 		}
 
 		// Web-push rides along (enqueued after this item's sends), so the
 		// foreground popup is suppressed for the tag exactly as the
 		// declarative dispatcher suppresses it.
-		return $this->channels->ncSender->notify(
+		return $this->channels->messages->notify(
 			notice: new InAppNotice(
 				uid: $item->recipient,
 				object: $item->objectReference(),
@@ -683,102 +583,6 @@ class FlowMessagingService {
 			)
 		);
 	}//end deliver()
-
-	/**
-	 * The acting user the run executes as — never a system identity.
-	 *
-	 * A run without a resolvable acting user FAILS the step rather than
-	 * sending anonymously: the fallback would be an anonymous messenger
-	 * created by an edge case. The failure names the missing actor.
-	 *
-	 * @param array $context The run context.
-	 *
-	 * @return string The acting user's uid.
-	 *
-	 * @throws RuntimeException When no enabled acting user resolves.
-	 *
-	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flow-sends-are-attributed-logged-and-bounded
-	 */
-	private function resolveActingUser(array $context): string {
-		$uid = ($context[FlowRunServiceInterface::RUN_AS_CONTEXT_KEY] ?? null);
-		if (is_string($uid) === false || trim($uid) === '') {
-			throw new RuntimeException(
-				'This flow run has no acting identity (runAs); a message must have a sender, so nothing was sent.'
-			);
-		}
-
-		$uid = trim($uid);
-		$user = $this->recipients->userManager->get($uid);
-		if ($user === null) {
-			throw new RuntimeException(
-				sprintf('This flow run\'s acting identity "%s" (runAs) is not a user account; nothing was sent.', $uid)
-			);
-		}
-
-		if ($user->isEnabled() === false) {
-			throw new RuntimeException(
-				sprintf('This flow run\'s acting identity "%s" (runAs) is a disabled account; nothing was sent on their behalf.', $uid)
-			);
-		}
-
-		return $uid;
-	}//end resolveActingUser()
-
-	/**
-	 * Whether the recipient's own preference allows this channel.
-	 *
-	 * Resolved through the subsystem's preference service under the flow
-	 * scope, so an override stored there restricts flow sends the same way a
-	 * schema-scoped override restricts declarative ones.
-	 *
-	 * @param string $uid The recipient.
-	 * @param string $channel The channel.
-	 *
-	 * @return bool True when the send may proceed.
-	 *
-	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flows-send-through-the-notification-subsystem-never-beside-it
-	 */
-	private function preferenceAllows(string $uid, string $channel): bool {
-		$effective = $this->recipients->preferences->resolve(
-			resolution: new PreferenceResolution(
-				schemaDefault: [
-					'enabled' => true,
-					'channels' => [$channel],
-				],
-				userId: $uid,
-				topic: new PreferenceTopic(schemaSlug: self::PREFERENCE_SLUG, notificationKey: self::PREFERENCE_KEY)
-			)
-		);
-
-		if ($effective['enabled'] === false) {
-			return false;
-		}
-
-		if ($effective['channels'] !== null && in_array($channel, $effective['channels'], true) === false) {
-			return false;
-		}
-
-		return true;
-	}//end preferenceAllows()
-
-	/**
-	 * The per-step recipient bound: app-config raisable, never below one.
-	 *
-	 * @return int The bound.
-	 */
-	private function recipientBound(): int {
-		try {
-			$configured = (int)$this->platform->appConfig->getValueInt(
-				NotificationChannelPolicyInterface::APP_ID,
-				self::CONFIG_RECIPIENT_BOUND,
-				self::DEFAULT_RECIPIENT_BOUND
-			);
-		} catch (\Throwable $e) {
-			return self::DEFAULT_RECIPIENT_BOUND;
-		}
-
-		return max(1, $configured);
-	}//end recipientBound()
 
 	/**
 	 * The context's scalar values, for template interpolation. The node
@@ -814,6 +618,88 @@ class FlowMessagingService {
 	}//end reportSend()
 
 	/**
+	 * The values a template renders against: an item's json and the run context's scalars.
+	 *
+	 * @param FlowSend $send The send.
+	 * @param array    $json The item's json.
+	 *
+	 * @return PlaceholderValues The values.
+	 */
+	private function itemValues(FlowSend $send, array $json): PlaceholderValues {
+		$context = (new FlowItemUuidContext())->withUuid(context: $this->scalarContext(context: $send->context), json: $json);
+
+		return new PlaceholderValues(data: $json, context: $context);
+	}//end itemValues()
+
+	/**
+	 * Post one item's Talk message, recording its outcome.
+	 *
+	 * The conversation is not a person: its rate bucket uses the broadcast
+	 * pseudo-recipient convention, outside the shared per-recipient budget.
+	 *
+	 * @param FlowSend $send The Talk send.
+	 * @param array    $json The item's json.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flow-sends-are-attributed-logged-and-bounded
+	 */
+	private function postTalkItem(FlowSend $send, array $json): void {
+		$talkMessage = $this->talkMessageFor(send: $send, json: $json);
+		$token = $talkMessage->token;
+		if ($token === '') {
+			$send->failures[] = 'No Talk conversation resolved for an item; nothing was posted for it.';
+			$send->add(bucket: 'failed', recipient: $token);
+			return;
+		}
+
+		if ($this->recipients->audience->tryConsume(ruleId: $send->stepName, recipient: '__talk__:' . $token) === false) {
+			$send->add(bucket: 'rateLimited', recipient: $token);
+			return;
+		}
+
+		$send->add(bucket: $this->postTalk(send: $send, talkMessage: $talkMessage), recipient: $token);
+	}//end postTalkItem()
+	/**
+	 * An item's Talk message: its conversation and the step's rendered message.
+	 *
+	 * @param FlowSend $send The Talk send.
+	 * @param array    $json The item's json.
+	 *
+	 * @return TalkMessage The message; its token is empty when no conversation resolved.
+	 */
+	private function talkMessageFor(FlowSend $send, array $json): TalkMessage {
+		return new TalkMessage(
+			token: $this->conversationToken(send: $send, json: $json),
+			message: $this->channels->messages->render(
+				template: (string)($send->config['message'] ?? ''),
+				values: $this->itemValues(send: $send, json: $json)
+			)
+		);
+	}//end talkMessageFor()
+	/**
+	 * Post one Talk message as the acting user; a refused post is recorded as a failure.
+	 *
+	 * @param FlowSend    $send        The Talk send.
+	 * @param TalkMessage $talkMessage The conversation and the rendered message.
+	 *
+	 * @return string The outcome bucket: delivered, skippedByKillSwitch or failed.
+	 */
+	private function postTalk(FlowSend $send, TalkMessage $talkMessage): string {
+		try {
+			$outcome = $this->channels->messages->postAsUser(talkMessage: $talkMessage, actorUid: $send->actor);
+		} catch (TalkSendException $e) {
+			$send->failures[] = $e->getMessage();
+			return 'failed';
+		}
+
+		if ($outcome === MessageChannelsInterface::OUTCOME_KILL_SWITCH) {
+			return 'skippedByKillSwitch';
+		}
+
+		return 'delivered';
+	}//end postTalk()
+	/**
 	 * The Talk conversation an item posts to: the step's `conversation`, a
 	 * literal token or a single-field template.
 	 *
@@ -828,7 +714,59 @@ class FlowMessagingService {
 			return $value;
 		}
 
-		$values = new PlaceholderValues(data: $json, context: $this->scalarContext(context: $send->context));
-		return trim($this->platform->templating->render(template: $value, values: $values));
+		return trim($this->channels->messages->render(template: $value, values: $this->itemValues(send: $send, json: $json)));
 	}//end conversationToken()
+	/**
+	 * Keep the users whose own preference allows the channel; record the rest as skipped.
+	 *
+	 * A user who turned the channel off stays not-messaged on it, flow or no
+	 * flow. Applied before the bound, so a preference-skipped user still
+	 * counts toward the total the bound judges. An external address has no
+	 * preferences: the step's `externalRecipients` allowlist is its gate.
+	 *
+	 * @param FlowSend $send The send, its recipients resolved.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flows-send-through-the-notification-subsystem-never-beside-it
+	 */
+	private function filterByPreference(FlowSend $send): void {
+		foreach (array_keys($send->distinct) as $uid) {
+			if ($this->preferenceAllows(uid: (string)$uid, channel: $send->channel) === false) {
+				$send->add(bucket: 'skippedByPreference', recipient: (string)$uid);
+				continue;
+			}
+
+			$send->sendable[(string)$uid] = true;
+		}
+	}//end filterByPreference()
+	/**
+	 * Whether the recipient's own preference allows this channel.
+	 *
+	 * Resolved through the subsystem's preference service under the flow
+	 * scope, so an override stored there restricts flow sends the same way a
+	 * schema-scoped override restricts declarative ones.
+	 *
+	 * @param string $uid The recipient.
+	 * @param string $channel The channel.
+	 *
+	 * @return bool True when the send may proceed.
+	 *
+	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flows-send-through-the-notification-subsystem-never-beside-it
+	 */
+	private function preferenceAllows(string $uid, string $channel): bool {
+		$effective = $this->recipients->audience->preferencesFor(
+			resolution: new PreferenceResolution(
+				schemaDefault: [
+					'enabled' => true,
+					'channels' => [$channel],
+				],
+				userId: $uid,
+				topic: new PreferenceTopic(schemaSlug: self::PREFERENCE_SLUG, notificationKey: self::PREFERENCE_KEY)
+			)
+		);
+
+		return $effective['enabled'] !== false
+			&& ($effective['channels'] === null || in_array($channel, $effective['channels'], true) === true);
+	}//end preferenceAllows()
 }//end class

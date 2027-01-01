@@ -43,6 +43,17 @@ class Version1Date20261023090000 extends TargetedMigrationStep {
 	public const TABLE = 'openregister_organisations';
 
 	/**
+	 * The quota columns this step adds when the table lacks them, in order: type and options.
+	 *
+	 * @var array<string, array{0: string, 1: array<string, mixed>}>
+	 */
+	private const ADDED_COLUMNS = [
+		'user_quota' => [Types::BIGINT, ['notnull' => false, 'default' => null]],
+		'object_quota' => [Types::BIGINT, ['notnull' => false, 'default' => null]],
+		'object_quota_schema' => [Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]],
+	];
+
+	/**
 	 * Add the columns when they are absent.
 	 *
 	 * @param IOutput              $output        Migration output.
@@ -55,25 +66,18 @@ class Version1Date20261023090000 extends TargetedMigrationStep {
 	 *
 	 * @spec openspec/specs/organisation-quota/spec.md#requirement-an-organisation-quota-limits-its-users-and-its-objects
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
-		/*
-		 * @var ISchemaWrapper $schema
-		 */
-
 		$schema = $schemaClosure();
 		if ($schema->hasTable(self::TABLE) === false) {
 			return $schema;
 		}
 
 		$table = $schema->getTable(self::TABLE);
-		foreach (['user_quota', 'object_quota'] as $column) {
+		foreach (self::ADDED_COLUMNS as $column => [$type, $columnOptions]) {
 			if ($table->hasColumn($column) === false) {
-				$table->addColumn($column, Types::BIGINT, ['notnull' => false, 'default' => null]);
+				$table->addColumn($column, $type, $columnOptions);
 			}
-		}
-
-		if ($table->hasColumn('object_quota_schema') === false) {
-			$table->addColumn('object_quota_schema', Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
 		}
 
 		return $schema;

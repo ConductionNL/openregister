@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Notifications\Controller\Support;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 
 /**
  * The object lookup and update right of the object email API.
@@ -33,11 +33,11 @@ final readonly class EmailsObjectAccess {
 	 * Bundle the services.
 	 *
 	 * @param ObjectOperationsInterface $objectService Object service for object validation.
-	 * @param PermissionHandlerInterface $permissions Answers the object update right.
+	 * @param ObjectAccessInterface $permissions Answers the object update right.
 	 */
 	public function __construct(
 		public ObjectOperationsInterface $objectService,
-		public PermissionHandlerInterface $permissions,
+		public ObjectAccessInterface $permissions,
 	) {
 	}//end __construct()
 }//end class

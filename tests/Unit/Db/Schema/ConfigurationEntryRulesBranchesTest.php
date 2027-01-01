@@ -20,17 +20,17 @@ namespace OCA\OpenRegister\Tests\Unit\Db\Schema;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema\ConfigurationEntryRules;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses   \OCA\OpenRegister\Service\Calendar\CalendarDateDeclarationCheck
- * @uses   \OCA\OpenRegister\Service\Calendar\ObjectDateDeclaration
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses   \OCA\OpenRegister\Db\Schema\LinkedTypesRule
- * @uses   \OCA\OpenRegister\Db\Schema\VocabularyEntries
- * @uses   \OCA\OpenRegister\Db\Schema\WriteOnlyPathsDeclaration
- */
+#[CoversClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calendar\CalendarDateDeclarationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calendar\ObjectDateDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\LinkedTypesRule::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\VocabularyEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\WriteOnlyPathsDeclaration::class)]
 class ConfigurationEntryRulesBranchesTest extends TestCase {
 
 	/**
@@ -178,4 +178,16 @@ class ConfigurationEntryRulesBranchesTest extends TestCase {
 		$this->assertSame(['title'], self::rules()->validateConfigurationEntry('objectNameField', 'title'));
 		$this->assertSame([null], self::rules()->validateConfigurationEntry('objectSlugField', ''));
 	}//end testAStringFieldIsValidated()
+	/**
+	 * The schema-level markers other apps read back are kept as given: `x-schema-org`
+	 * and opencatalogi's OOAPI resource annotation `x-ooapi` (OOAPI-004). An unknown
+	 * non-`x-openregister` key is still dropped.
+	 *
+	 * @return void
+	 */
+	public function testSchemaLevelMarkersPassThrough(): void {
+		$this->assertSame(['schema:Course'], self::rules()->validateConfigurationEntry('x-schema-org', 'schema:Course'));
+		$this->assertSame([['resource' => 'course']], self::rules()->validateConfigurationEntry('x-ooapi', ['resource' => 'course']));
+		$this->assertSame([], self::rules()->validateConfigurationEntry('x-unknown-marker', ['resource' => 'course']));
+	}//end testSchemaLevelMarkersPassThrough()
 }//end class

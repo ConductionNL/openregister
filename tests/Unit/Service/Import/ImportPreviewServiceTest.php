@@ -22,20 +22,19 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Import;
+namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Service\Import\ImportCommit;
-use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\ImportPreview;
 use OCA\OpenRegister\Db\ImportPreviewMapper;
 use OCA\OpenRegister\Db\ImportPreviewRow;
@@ -50,13 +49,11 @@ use OCA\OpenRegister\Service\Import\ImportPreviewMatching;
 use OCA\OpenRegister\Service\Import\ImportPreviewService;
 use OCA\OpenRegister\Service\Import\ImportPreviewStore;
 use OCA\OpenRegister\Service\Import\ImportPreviewTargets;
-use OCA\OpenRegister\Service\Import\MatchQuery;
+use OCA\OpenRegister\Kernel\Contracts\Core\Import\MatchQuery;
 use OCA\OpenRegister\Service\Import\MatchResolver;
-use OCA\OpenRegister\Service\Import\SourceRowReader;
 use OCA\OpenRegister\Service\ImportService;
 use OCA\OpenRegister\Service\MigrationPack\MappingEngine;
 use OCA\OpenRegister\Service\MigrationPackService;
-use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Service\ObjectService;
 use Opis\JsonSchema\ValidationResult;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -169,13 +166,17 @@ final class ImportPreviewServiceTest extends TestCase {
 			}
 		);
 		$rowMapper->method('findPendingWrites')->willReturnCallback(
-			function (): array {
-				return array_values(
-					array_filter(
-						$this->rows,
-						static fn (ImportPreviewRow $row): bool => $row->writes() === true
-							&& $row->getAppliedAt() === null
-					)
+			function (int $previewId = 0, int $limit = PHP_INT_MAX): array {
+				return array_slice(
+					array_values(
+						array_filter(
+							$this->rows,
+							static fn (ImportPreviewRow $row): bool => $row->writes() === true
+								&& $row->getAppliedAt() === null
+						)
+					),
+					0,
+					$limit
 				);
 			}
 		);
@@ -205,14 +206,14 @@ final class ImportPreviewServiceTest extends TestCase {
 			}
 		);
 
-		$validateObject = $this->createMock(ValidateObject::class);
-		$validateObject->method('validateObject')->willReturn(new ValidationResult(null));
+		$validateObject = $this->createMock(ObjectWriterInterface::class);
+		$validateObject->method('validate')->willReturn(new ValidationResult(null));
 
 		$this->objectService = $this->createMock(ObjectService::class);
 		$this->matchResolver = $this->createMock(MatchResolver::class);
 
 		$this->service = new ImportPreviewService(
-			new ImportPreviewStore($previewMapper, $rowMapper, new SourceRowReader(), new NullLogger()),
+			new ImportPreviewStore($previewMapper, $rowMapper, new NullLogger()),
 			new ImportPreviewMatching(
 				$this->matchResolver,
 				$this->createMock(MappingEngine::class),
@@ -220,7 +221,8 @@ final class ImportPreviewServiceTest extends TestCase {
 				$importService
 			),
 			new ImportPreviewTargets(
-				new SchemaCatalog($registerMapper, $schemaMapper, $this->createMock(MagicMapperInterface::class)),
+				$registerMapper,
+				$schemaMapper,
 				$validateObject,
 				$this->objectService
 			)
@@ -289,6 +291,9 @@ final class ImportPreviewServiceTest extends TestCase {
 		$this->fail('No decision was recorded for row '.$rowNumber);
 	}
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-import-is-previewed-and-the-write-applies-the-preview-req-ipc-002
+	 */
 	public function testAMigrationIsInspectedBeforeItLands(): void {
 		// Two of the three rows already exist; the third does not.
 		$this->matchResolver->method('matchesOf')->willReturnCallback(
@@ -321,6 +326,43 @@ final class ImportPreviewServiceTest extends TestCase {
 		$this->assertSame(0, $preview->getToRefuse());
 	}
 
+	/**
+	 * A large import is saved in bounded batches, one read of the pending rows per batch.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-import-processes-in-chunks
+	 *
+	 * @return void
+	 */
+	public function testALargeImportIsSavedInBoundedBatches(): void {
+		$this->matchResolver->method('matchesOf')->willReturn([]);
+
+		$lines = "bsn,naam\n";
+		for ($row = 1; $row <= 250; $row++) {
+			$lines .= $row.",Persoon ".$row."\n";
+		}
+
+		$path = $this->csv($lines);
+		$preview = $this->service->preview($this->params($path, ConflictPolicy::UPSERT));
+
+		$batchSizes = [];
+		$this->objectService->method('saveObjects')->willReturnCallback(
+			static function (array $objects) use (&$batchSizes): array {
+				$batchSizes[] = count($objects);
+
+				return ['saved' => [], 'updated' => []];
+			}
+		);
+
+		$committed = $this->service->commit($preview, new ImportCommit(hash_file('sha256', $path)));
+
+		$this->assertSame([100, 100, 50], $batchSizes, 'three saves, none above the commit batch size');
+		$this->assertLessThanOrEqual(ImportPreviewService::COMMIT_BATCH, max($batchSizes));
+		$this->assertSame(250, $committed->getApplied(), 'every row is written exactly once');
+	}
+
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-conflict-policy-is-declared-and-a-double-match-is-refused-req-ipc-003
+	 */
 	public function testAFirstMigrationRefusesAnUnexpectedMatch(): void {
 		$this->matchResolver->method('matchesOf')->willReturnCallback(
 			static function (MatchQuery $query): array {

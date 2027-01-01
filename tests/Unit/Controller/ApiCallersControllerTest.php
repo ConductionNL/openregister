@@ -35,21 +35,22 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Controller\ApiCallersController
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Db\ApiCallRecord
- * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersion
- * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersionCatalogue
- * @uses \OCA\OpenRegister\Controller\Support\ApiCallersControllerServices
- * @uses \OCA\OpenRegister\Db\ApiCall\ApiCallPeriod
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersionLifecycle
- */
+#[CoversClass(\OCA\OpenRegister\Controller\ApiCallersController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApiCallRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ApiCallersControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApiCall\ApiCallPeriod::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionLifecycle::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionField::class)]
 class ApiCallersControllerTest extends TestCase {
 
 	/**
@@ -60,6 +61,13 @@ class ApiCallersControllerTest extends TestCase {
 	private ?string $stored = null;
 
 	/**
+	 * Whether the record read and the declaration write throw.
+	 *
+	 * @var bool
+	 */
+	private bool $storageFails = false;
+
+	/**
 	 * Build the controller.
 	 *
 	 * @param bool $isAdmin Whether the caller is an administrator.
@@ -68,14 +76,26 @@ class ApiCallersControllerTest extends TestCase {
 	 *
 	 * @return array{0: ApiCallersController, 1: ApiCallRecordMapper&MockObject} The controller and its mapper.
 	 */
-	private function build(bool $isAdmin = true, array $params = [], array $rows = []): array {
+	private function build(bool $isAdmin = true, array $params = [], array $rows = [], bool $adminCheckFails = false): array {
 		$mapper = $this->createMock(ApiCallRecordMapper::class);
-		$mapper->method('findInPeriod')->willReturn($rows);
+		$mapper->method('findInPeriod')->willReturnCallback(
+			function () use ($rows): array {
+				if ($this->storageFails === true) {
+					throw new \RuntimeException('database down');
+				}
+
+				return $rows;
+			}
+		);
 
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
 		$appConfig->method('setValueString')->willReturnCallback(
 			function (string $app, string $key, string $value): bool {
+				if ($this->storageFails === true) {
+					throw new \RuntimeException('config table down');
+				}
+
 				$this->stored = $value;
 
 				return true;
@@ -88,7 +108,11 @@ class ApiCallersControllerTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 
 		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('isAdmin')->willReturn($isAdmin);
+		if ($adminCheckFails === true) {
+			$groups->method('isAdmin')->willThrowException(new \RuntimeException('group backend down'));
+		} else {
+			$groups->method('isAdmin')->willReturn($isAdmin);
+		}
 
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
@@ -126,10 +150,46 @@ class ApiCallersControllerTest extends TestCase {
 		return $record;
 	}//end record()
 
-	public function testADeprecationBecomesAConversation(): void {
-		[$controller] = $this->build(
-			rows: [self::record('leverancier-a', 4821), self::record('leverancier-b', 17)]
+	public function testAnUnreadableStoredDeclarationReadsAsNotAdministered(): void {
+		$catalogueConfig = $this->createMock(IAppConfig::class);
+		$catalogueConfig->method('getValueString')->willReturn('');
+		$unreadable = $this->createMock(IAppConfig::class);
+		$unreadable->method('getValueString')->willThrowException(new \RuntimeException('config table locked'));
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('beheerder');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$groups = $this->createMock(IGroupManager::class);
+		$groups->method('isAdmin')->willReturn(true);
+
+		$controller = ApiCallersControllerFactory::create(
+			'openregister',
+			$this->createMock(IRequest::class),
+			$this->createMock(ApiCallRecordMapper::class),
+			new ApiVersionCatalogue($catalogueConfig, $this->createMock(LoggerInterface::class)),
+			$unreadable,
+			new \OCA\OpenRegister\Controller\Support\ControllerSession($session, $groups, $this->createMock(LoggerInterface::class)),
 		);
+
+		$response = $controller->readDeclaration();
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertFalse($response->getData()['administered']);
+	}
+
+	/**
+	 * Both suppliers are listed with their call counts and their last call.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/api-surface-governance/spec.md#scenario-a-deprecation-becomes-a-conversation
+	 */
+	public function testADeprecationBecomesAConversation(): void {
+		$first = self::record('leverancier-a', 4821);
+		$first->setLastSeen(new \DateTime('2026-12-18T09:15:00+00:00'));
+		$second = self::record('leverancier-b', 17);
+		$second->setLastSeen(new \DateTime('2026-12-02T14:00:00+00:00'));
+		[$controller] = $this->build(rows: [$first, $second]);
 
 		$response = $controller->index();
 
@@ -139,7 +199,10 @@ class ApiCallersControllerTest extends TestCase {
 			array_column($response->getData()['callers'], 'principal'),
 			'Both suppliers calling the deprecated endpoint are named, with their counts.'
 		);
-		$this->assertSame(4821, $response->getData()['callers'][0]['calls']);
+		$callers = $response->getData()['callers'];
+		$this->assertSame([4821, 17], array_column($callers, 'calls'));
+		$this->assertStringStartsWith('2026-12-18T09:15:00', (string)$callers[0]['lastSeen']);
+		$this->assertStringStartsWith('2026-12-02T14:00:00', (string)$callers[1]['lastSeen']);
 	}//end testADeprecationBecomesAConversation()
 
 	public function testTheRecordCarriesNoBody(): void {
@@ -148,7 +211,7 @@ class ApiCallersControllerTest extends TestCase {
 		$row = $controller->index()->getData()['callers'][0];
 
 		$this->assertSame(
-			['id', 'principal', 'route', 'method', 'version', 'calls', 'firstSeen', 'lastSeen'],
+			['id', 'principal', 'route', 'method', 'version', 'client', 'calls', 'firstSeen', 'lastSeen'],
 			array_keys($row)
 		);
 	}//end testTheRecordCarriesNoBody()
@@ -248,4 +311,40 @@ class ApiCallersControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $controller->writeDeclaration()->getStatus());
 	}//end testAMissingVersionsListIsABadRequest()
+
+	public function testAnAdministratorCheckThatFailsRefusesRatherThanAdmits(): void {
+		[$controller, $mapper] = $this->build(adminCheckFails: true);
+		$mapper->expects($this->never())->method('findInPeriod');
+
+		$this->assertSame(403, $controller->readDeclaration()->getStatus());
+		$this->assertSame(403, $controller->index()->getStatus());
+		$this->assertNull($this->stored);
+	}//end testAnAdministratorCheckThatFailsRefusesRatherThanAdmits()
+
+	public function testAnUnreadableRecordIsAServerErrorNamingTheRecord(): void {
+		$this->storageFails = true;
+		[$controller] = $this->build();
+
+		$response = $controller->index();
+
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		$this->assertSame(['error' => 'The caller record could not be read.'], $response->getData());
+	}//end testAnUnreadableRecordIsAServerErrorNamingTheRecord()
+
+	public function testADeclarationThatCannotBeStoredIsAServerError(): void {
+		$this->storageFails = true;
+		[$controller] = $this->build(params: ['versions' => [['id' => '1', 'status' => 'supported']]]);
+
+		$response = $controller->writeDeclaration();
+
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		$this->assertSame(['error' => 'The declaration could not be stored.'], $response->getData());
+		$this->assertNull($this->stored);
+	}//end testADeclarationThatCannotBeStoredIsAServerError()
+
+	public function testAMissingVersionsListNamesWhatToSend(): void {
+		[$controller] = $this->build();
+
+		$this->assertSame(['error' => 'Send a "versions" list of version declarations.'], $controller->writeDeclaration()->getData());
+	}//end testAMissingVersionsListNamesWhatToSend()
 }//end class

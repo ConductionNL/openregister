@@ -25,8 +25,6 @@ use OCA\OpenRegister\Formats\UuidFormat;
  *
  * @psalm-suppress UnusedClass
  *
- * @SuppressWarnings(PHPMD.StaticAccess)
- *
  * @spec openspec/specs/graphql-api/spec.md#requirement-cross-register-schema-stitching-must-provide-a-unified-graph
  */
 class UuidType extends FormattedStringType {
@@ -50,6 +48,7 @@ class UuidType extends FormattedStringType {
 	 *
 	 * @return string The noun.
 	 */
+	#[\Override]
 	protected function formatNoun(): string {
 		return 'UUID';
 	}//end formatNoun()
@@ -61,6 +60,7 @@ class UuidType extends FormattedStringType {
 	 *
 	 * @return bool True when it is.
 	 */
+	#[\Override]
 	protected function isWellFormed(string $value): bool {
 		return UuidFormat::isCanonical(value: $value) === true;
 	}//end isWellFormed()

@@ -4,7 +4,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="
 			schemaStore.schemaPropertyKey
 				? t('openregister', 'Edit Property \'{key}\' of \'{title}\'', {
@@ -92,16 +92,53 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 				</NcButton>
 			</fieldset>
 
+			<fieldset class="property-titles" data-testid="property-error-messages">
+				<legend>{{ t('openregister', 'Validation messages') }}</legend>
+				<div
+					v-for="(row, index) in messageRows"
+					:key="index"
+					class="property-titles__row"
+					data-testid="property-error-message-row">
+					<NcSelect
+						v-model="row.keyword"
+						:options="messageKeywords"
+						:inputLabel="t('openregister', 'Rule')"
+						:clearable="false"
+						:disabled="loading" />
+					<NcTextField
+						v-model="row.language"
+						:disabled="loading"
+						:label="t('openregister', 'Language code')" />
+					<NcTextField
+						v-model="row.message"
+						:disabled="loading"
+						:label="t('openregister', 'Message')" />
+					<NcButton
+						variant="tertiary"
+						:disabled="loading"
+						@click="removeMessageRow(index)">
+						{{ t('openregister', 'Remove') }}
+					</NcButton>
+				</div>
+				<NcButton
+					variant="secondary"
+					:disabled="loading"
+					data-testid="property-error-message-add"
+					@click="addMessageRow()">
+					{{ t('openregister', 'Add a validation message') }}
+				</NcButton>
+			</fieldset>
+
 			<div class="ASP-selectContainer">
 				<NcSelect
 					v-bind="typeOptions"
 					v-model="properties.type"
-					inputLabel="Properties Type" />
+					:inputLabel="t('openregister', 'Type')" />
 
 				<NcSelect
 					v-bind="propertyFormatOptions"
 					v-model="properties.format"
-					inputLabel="Properties Format"
+					:inputLabel="t('openregister', 'Format')"
 					:disabled="formatDisabled" />
 			</div>
 			<!-- TYPE : OBJECT -->
@@ -109,7 +146,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 				v-if="properties.type === 'object'"
 				class="objectConfigurationContainer">
 				<div class="objectConfigurationTitle">
-					{{ t('openregister', 'Object Configuration:') }}
+					{{ t('openregister', 'Object configuration:') }}
 				</div>
 				<SchemaRelationFields
 					v-bind="relationFieldProps"
@@ -124,23 +161,23 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 				<NcSelect
 					v-bind="fileConfiguration.handling"
 					v-model="properties.fileConfiguration.handling"
-					inputLabel="Properties File Configuration Handling"
-					:label="t('openregister', 'File Handling')" />
+					:inputLabel="t('openregister', 'File handling')"
+					:label="t('openregister', 'File handling')" />
 				<NcSelect
 					v-model="properties.fileConfiguration.allowedMimeTypes"
 					:options="mimeTypes"
-					:inputLabel="t('openregister', 'Allowed MIME Types')"
-					:label="t('openregister', 'Allowed MIME Types')"
+					:inputLabel="t('openregister', 'Allowed MIME types')"
+					:label="t('openregister', 'Allowed MIME types')"
 					multiple />
 				<NcTextField
 					v-model="properties.fileConfiguration.location"
 					:disabled="loading"
-					:label="t('openregister', 'File Location')" />
+					:label="t('openregister', 'File location')" />
 				<NcInputField
 					v-model="properties.fileConfiguration.maxSize"
 					:disabled="loading"
 					type="number"
-					:label="t('openregister', 'Maximum File Size (MB)')" />
+					:label="t('openregister', 'Maximum file size (MB)')" />
 			</div>
 
 			<template
@@ -321,6 +358,13 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 			</NcCheckboxRadioSwitch>
 
 			<NcCheckboxRadioSwitch
+				v-if="properties.type === 'string'"
+				v-model="properties.translatable"
+				:disabled="loading">
+				{{ t('openregister', 'Translatable') }}
+			</NcCheckboxRadioSwitch>
+
+			<NcCheckboxRadioSwitch
 				v-model="properties.deprecated"
 				:disabled="loading">
 				{{ t('openregister', 'Deprecated') }}
@@ -336,6 +380,36 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 				{{ t('openregister', 'Hide in collection view') }}
 			</NcCheckboxRadioSwitch>
 
+			<NcCheckboxRadioSwitch
+				v-model="properties.indexed"
+				:disabled="loading"
+				aria-describedby="indexedHint">
+				{{ t('openregister', 'Index for filtering and sorting') }}
+			</NcCheckboxRadioSwitch>
+			<p id="indexedHint" class="indexSwitchHint">
+				{{
+					t(
+						'openregister',
+						'Keeps filtering and sorting on this field fast on a large schema, without making it a facet. The index is built when the table is synchronised, which can briefly hold up writes on MariaDB.',
+					)
+				}}
+			</p>
+
+			<NcCheckboxRadioSwitch
+				v-model="properties.searchable"
+				:disabled="loading || textSearchIndexAvailable !== true"
+				aria-describedby="searchableHint">
+				{{ t('openregister', 'Index for text search') }}
+			</NcCheckboxRadioSwitch>
+			<p id="searchableHint" class="indexSwitchHint">
+				{{
+					t(
+						'openregister',
+						"Keeps searching inside this field's value fast. Needs PostgreSQL with the pg_trgm extension; the switch is off on an instance without it.",
+					)
+				}}
+			</p>
+
 			<NcCheckboxRadioSwitch v-model="facetableEnabled" :disabled="loading">
 				{{ t('openregister', 'Facetable') }}
 			</NcCheckboxRadioSwitch>
@@ -343,7 +417,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 			<!-- Faceting configuration (shown when facetable is enabled) -->
 			<div v-if="facetableEnabled" class="facetConfigContainer">
 				<div class="facetConfigTitle">
-					{{ t('openregister', 'Faceting Configuration:') }}
+					{{ t('openregister', 'Faceting configuration:') }}
 				</div>
 				<NcCheckboxRadioSwitch
 					v-model="facetConfig.aggregated"
@@ -361,14 +435,14 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 				<NcTextField
 					v-model="facetConfig.title"
 					:disabled="loading"
-					:label="t('openregister', 'Facet Title')"
+					:label="t('openregister', 'Facet title')"
 					:placeholder="
 						t('openregister', 'Custom display title for this facet')
 					" />
 				<NcTextField
 					v-model="facetConfig.description"
 					:disabled="loading"
-					:label="t('openregister', 'Facet Description')"
+					:label="t('openregister', 'Facet description')"
 					:placeholder="
 						t('openregister', 'Description shown as tooltip')
 					" />
@@ -376,7 +450,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 					v-model="facetConfig.order"
 					:disabled="loading"
 					type="number"
-					:label="t('openregister', 'Facet Order')" />
+					:label="t('openregister', 'Facet order')" />
 				<div class="helper-text">
 					{{
 						t(
@@ -389,7 +463,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 				<!-- Date faceting options (shown for date/datetime properties) -->
 				<div v-if="isDateProperty" class="facetDateConfig">
 					<div class="facetConfigTitle">
-						{{ t('openregister', 'Date Faceting:') }}
+						{{ t('openregister', 'Date faceting:') }}
 					</div>
 					<NcSelect
 						:disabled="loading"
@@ -397,7 +471,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 						:options="facetTypeOptions"
 						label="label"
 						trackBy="value"
-						:inputLabel="t('openregister', 'Facet Type')"
+						:inputLabel="t('openregister', 'Facet type')"
 						:clearable="false"
 						@update:modelValue="updateFacetType" />
 
@@ -419,7 +493,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 						<NcTextField
 							v-model="facetFormat"
 							:disabled="loading"
-							:label="t('openregister', 'Display Format')"
+							:label="t('openregister', 'Display format')"
 							:placeholder="
 								t(
 									'openregister',
@@ -444,7 +518,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 						<!-- Custom range editor -->
 						<div v-if="!facetUseDefaultRanges" class="customRangeEditor">
 							<div class="facetConfigTitle">
-								{{ t('openregister', 'Custom Ranges:') }}
+								{{ t('openregister', 'Custom ranges:') }}
 							</div>
 							<div
 								v-for="(range, index) in facetCustomRanges"
@@ -494,6 +568,23 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 						</div>
 					</div>
 				</div>
+			</div>
+
+			<!-- Field rights per role (modelling-field-access-editor 2.1, board OrProperty):
+			the property's authorization block, enforced by PropertyRbacHandler. -->
+			<div class="fieldAccessSection">
+				<h5 class="fieldAccessTitle">
+					{{ t('openregister', 'Field rights per role') }}
+				</h5>
+				<CnPropertyAccessEditor
+					:modelValue="properties.authorization || null"
+					:groups="accessGroups"
+					:required="properties.required === true"
+					:schemaAuthorization="
+						schemaStore.schemaItem?.authorization || null
+					"
+					:disabled="loading"
+					@update:modelValue="setPropertyAuthorization" />
 			</div>
 
 			<!-- Computed value (computed-values-by-json-ast). The JSON AST is the
@@ -752,6 +843,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 			<!-- type integer and number only -->
 			<div
 				v-if="properties.type === 'integer' || properties.type === 'number'">
+				<!-- eslint-disable-next-line vue/no-bare-strings-in-template -- a JSON Schema keyword, not prose -->
 				<h5 class="weightNormal">type: number</h5>
 
 				<NcInputField
@@ -787,19 +879,20 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 
 			<!-- type array only -->
 			<div v-if="properties.type === 'array'">
+				<!-- eslint-disable-next-line vue/no-bare-strings-in-template -- a JSON Schema keyword, not prose -->
 				<h5 class="weightNormal">type: array</h5>
 
 				<div class="ASP-selectContainer">
 					<NcSelect
 						v-bind="itemsTypeOptions"
 						v-model="properties.items.type"
-						inputLabel="Properties Items Type" />
+						:inputLabel="t('openregister', 'Item type')" />
 				</div>
 
 				<!-- type array and sub type object only -->
 				<div v-if="properties.items.type === 'object'">
 					<div class="objectConfigurationTitle">
-						{{ t('openregister', 'Array Object Configuration:') }}
+						{{ t('openregister', 'Array object configuration:') }}
 					</div>
 					<SchemaRelationFields
 						v-bind="relationFieldProps"
@@ -829,13 +922,20 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 
 			<!-- type oneOf only -->
 			<div v-if="properties.type === 'oneOf'">
+				<!-- eslint-disable-next-line vue/no-bare-strings-in-template -- a JSON Schema keyword, not prose -->
 				<h5 class="weightNormal">type: oneOf</h5>
 
 				<div
 					v-for="(oneOfItem, index) in properties.oneOf"
 					:key="index"
 					class="ASP-oneOfItem">
-					<h6>oneOf entry {{ index + 1 }}</h6>
+					<h6>
+						{{
+							t('openregister', 'oneOf entry {number}', {
+								number: index + 1,
+							})
+						}}
+					</h6>
 
 					<div class="ASP-selectContainer">
 						<NcSelect
@@ -863,7 +963,13 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 		</div>
 
 		<template #actions>
-			<CloseCancelButton :label="success !== null ? t('openregister', 'Close') : t('openregister', 'Cancel')" @click="closeModal" />
+			<CloseCancelButton
+				:label="
+					success !== null
+						? t('openregister', 'Close')
+						: t('openregister', 'Cancel')
+				"
+				@click="closeModal" />
 
 			<NcButton
 				v-if="success === null"
@@ -890,17 +996,17 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 				}}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog, CnPropertyAccessEditor } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
 	NcDateTimePicker,
-	NcDialog,
 	NcInputField,
 	NcLoadingIcon,
 	NcNoteCard,
@@ -915,8 +1021,37 @@ import Plus from 'vue-material-design-icons/Plus.vue'
 import CloseCancelButton from '../../components/shared/CloseCancelButton.vue'
 import SchemaRelationFields from './SchemaRelationFields.vue'
 import { ensureRegisterAndSchemaLists } from '../../composables/registerSchemaLists.js'
+import { fetchGroupIds, groupOptions } from '../../services/nextcloudGroups.js'
+import { fetchSchemaIndexes } from '../../services/schemaIndexes.js'
 import {
-	codedStoreOptions,
+	CALCULATION_EVALUATE_URL,
+	parseCalculationTrial,
+} from './calculationTrial.js'
+import {
+	codedConfigFrom,
+	conceptsAnnotation,
+	conceptTreeParams,
+	helpAnnotation,
+	helpTextsFrom,
+} from './codeListAnnotations.js'
+import {
+	dateOptionsOf,
+	facetableValueOf,
+	facetStateFrom,
+	isCustomFacetConfig,
+	isOrderSet,
+} from './facetForm.js'
+import {
+	assignOrRemove,
+	messageRowsFrom,
+	messagesFromRows,
+	titlesFromRows,
+} from './languageRows.js'
+import { objectHandlingSelect } from './objectHandling.js'
+import { mergePropertyDefinition, typeChangeResets } from './propertyDefinition.js'
+import { inversedBySelect, MIME_TYPES } from './propertySelects.js'
+import {
+	codedStoreOptions as codedStoreChoices,
 	emptyCodedConfig,
 	emptyFacetConfig,
 	emptyPropertyDefinition,
@@ -924,8 +1059,24 @@ import {
 	hasFormatChoice,
 	itemsTypeSelect,
 	propertyTypeSelect,
-	semanticRoleOptions,
+	semanticRoleOptions as semanticRoleChoices,
 } from './schemaPropertyForm.js'
+
+/**
+ * The numeric JSON Schema keywords the form edits as text.
+ *
+ * @type {Array<string>}
+ */
+const NUMBER_KEYWORDS = [
+	'order',
+	'minLength',
+	'maxLength',
+	'minimum',
+	'maximum',
+	'multipleOf',
+	'minItems',
+	'maxItems',
+]
 
 /**
  * The form's title, coded-value and semantic-role fields, with their options.
@@ -936,9 +1087,9 @@ function codedAndRoleState() {
 	return {
 		propertyTitle: '',
 		codedConfig: emptyCodedConfig(),
-		codedStoreOptions: codedStoreOptions(),
+		codedStoreOptions: codedStoreChoices(),
 		semanticRole: '',
-		semanticRoleOptions: semanticRoleOptions(),
+		semanticRoleOptions: semanticRoleChoices(),
 	}
 }
 
@@ -955,6 +1106,17 @@ function helpAndTreeState() {
 		treeLoading: false,
 		treeLoaded: false,
 		treeError: '',
+	}
+}
+
+/**
+ * Whether this instance can build a text-search index: null until known.
+ *
+ * @return {object} Fresh state
+ */
+function indexState() {
+	return {
+		textSearchIndexAvailable: null,
 	}
 }
 
@@ -1023,6 +1185,40 @@ function titlesState() {
 }
 
 /**
+ * The validation keywords a declared message may answer; the server's
+ * `ErrorMessagesDeclaration::KEYWORDS`.
+ */
+const MESSAGE_KEYWORDS = [
+	'required',
+	'type',
+	'enum',
+	'const',
+	'pattern',
+	'format',
+	'minimum',
+	'maximum',
+	'exclusiveMinimum',
+	'exclusiveMaximum',
+	'multipleOf',
+	'minLength',
+	'maxLength',
+	'minItems',
+	'maxItems',
+	'uniqueItems',
+]
+
+/**
+ * The property's own validation messages, one editable row per keyword and language.
+ *
+ * @return {object} The rows
+ */
+function messagesState() {
+	return {
+		messageRows: [],
+	}
+}
+
+/**
  * The save request's progress and outcome, and the register and schema
  * picked for a relation.
  *
@@ -1038,13 +1234,14 @@ function requestState() {
 		schemaLoading: false,
 		selectedRegister: null,
 		selectedSchema: null,
+		accessGroups: [],
 	}
 }
 
 export default {
 	name: 'EditSchemaProperty',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcTextField,
 		NcSelect,
 		NcCheckboxRadioSwitch,
@@ -1055,6 +1252,7 @@ export default {
 		NcDateTimePicker,
 		NcTextArea,
 		SchemaRelationFields,
+		CnPropertyAccessEditor,
 	},
 
 	data() {
@@ -1062,19 +1260,31 @@ export default {
 			...codedAndRoleState(),
 			...helpAndTreeState(),
 			...facetState(),
+			...indexState(),
 			...calculationState(),
 			...propertyTypeState(),
 			...requestState(),
 			...titlesState(),
+			...messagesState(),
 		}
 	},
 
 	computed: {
 		/**
+		 * The validation keywords a message row may pick.
+		 *
+		 * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
+		 * @return {Array<string>}
+		 */
+		messageKeywords() {
+			return MESSAGE_KEYWORDS
+		},
+
+		/**
 		 * The format choices of the edited property: geometry formats for an
 		 * object, string formats otherwise.
 		 *
-		 * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
+		 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
 		 * @return {object}
 		 */
 		propertyFormatOptions() {
@@ -1084,7 +1294,7 @@ export default {
 		/**
 		 * Whether the edited property's type has no format to choose.
 		 *
-		 * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
+		 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
 		 * @return {boolean}
 		 */
 		formatDisabled() {
@@ -1207,10 +1417,13 @@ export default {
 			return [
 				{
 					value: 'date_histogram',
-					label: 'Date Histogram (group by interval)',
+					label: t('openregister', 'Date histogram (group by interval)'),
 				},
-				{ value: 'date_range', label: 'Date Range (predefined ranges)' },
-				{ value: 'terms', label: 'Terms (exact values)' },
+				{
+					value: 'date_range',
+					label: t('openregister', 'Date range (predefined ranges)'),
+				},
+				{ value: 'terms', label: t('openregister', 'Terms (exact values)') },
 			]
 		},
 
@@ -1229,11 +1442,11 @@ export default {
 		 */
 		facetIntervalOptions() {
 			return [
-				{ value: 'day', label: 'Day' },
-				{ value: 'week', label: 'Week' },
-				{ value: 'month', label: 'Month' },
-				{ value: 'quarter', label: 'Quarter' },
-				{ value: 'year', label: 'Year' },
+				{ value: 'day', label: t('openregister', 'Day') },
+				{ value: 'week', label: t('openregister', 'Week') },
+				{ value: 'month', label: t('openregister', 'Month') },
+				{ value: 'quarter', label: t('openregister', 'Quarter') },
+				{ value: 'year', label: t('openregister', 'Year') },
 			]
 		},
 
@@ -1252,41 +1465,7 @@ export default {
 		 * @spec exclude UI display helper — static object-handling select configuration.
 		 */
 		objectConfiguration() {
-			return {
-				handling: {
-					inputLabel: 'Object Handling',
-					multiple: false,
-					options: [
-						{
-							value: 'nested-object',
-							label: 'Nested Object',
-							description:
-								'Store object data directly within the parent object (embedded)',
-						},
-						{
-							value: 'nested-schema',
-							label: 'Nested Schema',
-							description:
-								'Store object as separate entity but nest the data in response',
-						},
-						{
-							value: 'related-schema',
-							label: 'Related Schema',
-							description:
-								'Store object as separate entity and reference by UUID/ID',
-						},
-						{
-							value: 'uri',
-							label: 'URI Reference',
-							description: 'Reference external objects by URI/URL',
-						},
-					],
-
-					reduce: (option) => option.value,
-					label: 'label',
-					getOptionLabel: (option) => option.label || option.value || '',
-				},
-			}
+			return { handling: objectHandlingSelect() }
 		},
 
 		/**
@@ -1343,25 +1522,7 @@ export default {
 		 * @spec exclude UI display helper — static list of selectable MIME types.
 		 */
 		mimeTypes() {
-			// The upload check enforces this list (fileConfiguration.allowedMimeTypes).
-			return [
-				'application/pdf',
-				'image/jpeg',
-				'image/png',
-				'image/gif',
-				'image/webp',
-				'text/plain',
-				'text/csv',
-				'application/msword',
-				'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-				'application/vnd.ms-excel',
-				'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-				'application/vnd.oasis.opendocument.text',
-				'application/vnd.oasis.opendocument.spreadsheet',
-				'application/zip',
-				'application/json',
-				'application/xml',
-			]
+			return [...MIME_TYPES]
 		},
 
 		/**
@@ -1382,37 +1543,11 @@ export default {
 		 */
 		// Dynamic inversedBy options based on selected schema
 		inversedByOptions() {
-			const schema =
+			return inversedBySelect(
 				this.selectedSchema
-				|| this.getSchemaFromRef(this.properties.$ref)
-				|| this.getSchemaFromRef(this.properties.items.$ref)
-			if (!schema || !schema.properties) {
-				return {
-					inputLabel: 'Select Property',
-					multiple: false,
-					options: [],
-					disabled: true,
-				}
-			}
-
-			const properties = Object.keys(schema.properties).map((key) => ({
-				value: key,
-				label: schema.properties[key].title || key,
-				title:
-					schema.properties[key].description
-					|| schema.properties[key].title
-					|| key,
-			}))
-
-			return {
-				inputLabel: 'Select Property',
-				multiple: false,
-				options: properties,
-				reduce: (option) => option.value,
-				label: 'label',
-				getOptionLabel: (option) => option.label || option.value || '',
-				disabled: !schema,
-			}
+					|| this.getSchemaFromRef(this.properties.$ref)
+					|| this.getSchemaFromRef(this.properties.items.$ref),
+			)
 		},
 	},
 
@@ -1425,28 +1560,10 @@ export default {
 			 * @spec exclude UI watcher — resets type-specific form fields when the property type changes.
 			 */
 			handler(newVal, oldVal) {
-				if (newVal.type !== oldVal.type) {
-					// switch types between boolean and non boolean, as boolean type expects a boolean, but others expect a string
-					if (newVal.type === 'boolean') this.properties.default = false
-					if (newVal.type !== 'boolean' && oldVal.type === 'boolean')
-						this.properties.default = ''
-
-					// when number and integer are not selected anymore, set number and integer specific properties to 0
-					if (newVal.type !== 'number' && newVal.type === 'integer')
-						this.properties.minimum = 0
-					if (newVal.type !== 'number' && newVal.type === 'integer')
-						this.properties.maximum = 0
-					if (newVal.type !== 'number' && newVal.type === 'integer')
-						this.properties.multipleOf = 0
-					if (newVal.type !== 'number' && newVal.type === 'integer')
-						this.properties.exclusiveMin = 0
-					if (newVal.type !== 'number' && newVal.type === 'integer')
-						this.properties.exclusiveMax = 0
-
-					// when array is not selected anymore, set array specific properties to 0
-					if (newVal.type !== 'array') this.properties.minItems = 0
-					if (newVal.type !== 'array') this.properties.maxItems = 0
-				}
+				Object.assign(
+					this.properties,
+					typeChangeResets(newVal.type, oldVal.type),
+				)
 			},
 		},
 	},
@@ -1458,9 +1575,66 @@ export default {
 		this.initializeSchemaItem()
 		this.loadRegistersAndSchemas()
 		this.loadOperatorCatalogue()
+		this.loadTextSearchIndexAvailability()
+		this.loadAccessGroups()
 	},
 
 	methods: {
+		/**
+		 * Load the Nextcloud groups the field access editor offers. Without
+		 * them the editor still shows Everyone and Signed-in users.
+		 *
+		 * @spec openspec/specs/row-field-level-security/spec.md
+		 * @return {Promise<void>}
+		 */
+		async loadAccessGroups() {
+			try {
+				const ids = await fetchGroupIds()
+				this.accessGroups = ids ? groupOptions(ids) : []
+			} catch {
+				this.accessGroups = []
+			}
+		},
+
+		/**
+		 * Keep the editor's authorization block on the property, or drop the
+		 * key when the editor names nothing.
+		 *
+		 * @spec openspec/specs/row-field-level-security/spec.md
+		 * @param {object|null} block The property's new authorization block
+		 * @return {void}
+		 */
+		setPropertyAuthorization(block) {
+			if (block) {
+				this.properties.authorization = block
+				return
+			}
+			delete this.properties.authorization
+		},
+
+		/**
+		 * Ask the schema's index list whether this instance can build a
+		 * text-search index. A schema that is not saved yet has no list, and a
+		 * failed read leaves the switch off rather than offering an index that
+		 * may never be built.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-the-property-editor-offers-both-index-kinds
+		 */
+		async loadTextSearchIndexAvailability() {
+			const schemaId = schemaStore.schemaItem?.id
+			if (!schemaId) {
+				this.textSearchIndexAvailable = null
+				return
+			}
+			try {
+				const { textSearchIndex } = await fetchSchemaIndexes(schemaId)
+				this.textSearchIndexAvailable = textSearchIndex
+			} catch {
+				this.textSearchIndexAvailable = false
+			}
+		},
+
 		/**
 		 * Read the published operator catalogue and build the picker from it.
 		 *
@@ -1472,7 +1646,7 @@ export default {
 			try {
 				const response = await axios.get(
 					generateUrl(
-						'/apps/openregister/api/schemas/calculation-operators',
+						'/apps/openregister/api/v1/schemas/calculation-operators',
 					),
 				)
 				this.operatorCatalogue = response.data?.operators || []
@@ -1507,46 +1681,74 @@ export default {
 		 * @spec openspec/specs/computed-fields/spec.md
 		 */
 		async tryCalculation() {
-			this.calculationTrying = true
 			this.calculationTrialValue = null
-			this.calculationTrialError = ''
-
-			let expression
-			let sample
+			const trial = this.startCalculationTrial()
+			if (trial === null) return
 			try {
-				expression = JSON.parse(this.calculationExpression || 'null')
-				sample = JSON.parse(this.calculationSample || '{}')
-			} catch {
-				this.calculationTrialError = t(
-					'openregister',
-					'The expression or the sample is not valid JSON.',
-				)
-				this.calculationTrying = false
-				return
-			}
-
-			try {
-				const response = await axios.post(
-					generateUrl(
-						'/apps/openregister/api/schemas/calculation-evaluate',
-					),
-					{
-						calculation: { type: this.calculationType, expression },
-						object: sample,
-					},
-				)
-				this.calculationTrialValue = String(response.data?.value ?? '')
-				this.calculationDependencies = response.data?.dependencies || []
+				await this.evaluateCalculation(trial)
 			} catch (error) {
-				const body = error?.response?.data
-				this.calculationTrialError =
-					body?.error?.message
-					|| body?.error
-					|| t('openregister', 'The expression could not be evaluated.')
-				this.calculationDependencies = body?.dependencies || []
+				this.showCalculationError(error?.response?.data)
 			} finally {
 				this.calculationTrying = false
 			}
+		},
+
+		/**
+		 * Clear the last trial and parse the form's expression and sample.
+		 *
+		 * @return {{expression: object|null, sample: object}|null} The trial, or null when the JSON is not valid.
+		 * @spec exclude Calculation trial plumbing; the trial itself is covered by EditSchemaProperty.calculation.dom.spec.js.
+		 */
+		startCalculationTrial() {
+			const trial = parseCalculationTrial(
+				this.calculationExpression,
+				this.calculationSample,
+			)
+			this.calculationTrying = trial !== null
+			this.calculationTrialError =
+				trial === null
+					? t(
+							'openregister',
+							'The expression or the sample is not valid JSON.',
+						)
+					: ''
+			return trial
+		},
+
+		/**
+		 * Evaluate the trial on the server and show its value and dependencies.
+		 *
+		 * @param {{expression: object|null, sample: object}} trial The parsed trial.
+		 * @return {Promise<void>}
+		 * @spec exclude Calculation trial plumbing; the trial itself is covered by EditSchemaProperty.calculation.dom.spec.js.
+		 */
+		async evaluateCalculation(trial) {
+			const response = await axios.post(
+				generateUrl(CALCULATION_EVALUATE_URL),
+				{
+					calculation: {
+						type: this.calculationType,
+						expression: trial.expression,
+					},
+					object: trial.sample,
+				},
+			)
+			this.calculationTrialValue = String(response.data?.value ?? '')
+			this.calculationDependencies = response.data?.dependencies || []
+		},
+
+		/**
+		 * Show why the server could not evaluate the trial.
+		 *
+		 * @param {object|undefined} body The error response body.
+		 * @spec exclude Calculation trial plumbing; the trial itself is covered by EditSchemaProperty.calculation.dom.spec.js.
+		 */
+		showCalculationError(body) {
+			this.calculationTrialError =
+				body?.error?.message
+				|| body?.error
+				|| t('openregister', 'The expression could not be evaluated.')
+			this.calculationDependencies = body?.dependencies || []
 		},
 
 		/**
@@ -1610,7 +1812,7 @@ export default {
 		/**
 		 * Load an existing property's values into the property form when it opens.
 		 *
-		 * @spec openspec/changes/modelling-stated-requirements/specs/entity-management-modals/spec.md#requirement-a-schemas-fields-are-built-in-a-form-req-msr-004
+		 * @spec openspec/specs/entity-management-modals/spec.md#requirement-a-schemas-fields-are-built-in-a-form-req-msr-004
 		 */
 		initializeSchemaItem() {
 			if (!schemaStore.schemaPropertyKey) return
@@ -1624,13 +1826,66 @@ export default {
 			this.hydrateCodeListState(schemaProperty)
 			this.properties = this.mergedPropertyDefinition(schemaProperty)
 			this.hydrateTitleRows(schemaProperty.titles)
+			this.hydrateMessageRows(schemaProperty['x-error-messages'])
+		},
+
+		/**
+		 * Load the stored validation messages into editable rows: one row per
+		 * keyword and language, and one row without a language for a message
+		 * that is a single string.
+		 *
+		 * @param {object|undefined} messages The stored `x-error-messages`
+		 * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
+		 */
+		hydrateMessageRows(messages) {
+			this.messageRows = messageRowsFrom(messages)
+		},
+
+		/**
+		 * Add an empty validation message row.
+		 *
+		 * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
+		 */
+		addMessageRow() {
+			this.messageRows.push({
+				keyword: 'pattern',
+				language: 'nl',
+				message: '',
+			})
+		},
+
+		/**
+		 * Remove one validation message row.
+		 *
+		 * @param {number} index The row
+		 * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
+		 */
+		removeMessageRow(index) {
+			this.messageRows.splice(index, 1)
+		},
+
+		/**
+		 * The rows as the property's `x-error-messages`: a keyword whose rows
+		 * name languages gets a map from language to message, a keyword with
+		 * only a row without a language gets that message as a single string.
+		 * Rows without a keyword or a message are left out, and the key is
+		 * removed when no message is left.
+		 *
+		 * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
+		 */
+		applyMessageRows() {
+			assignOrRemove(
+				this.properties,
+				'x-error-messages',
+				messagesFromRows(this.messageRows),
+			)
 		},
 
 		/**
 		 * Load the stored names per language into editable rows.
 		 *
 		 * @param {object|undefined} titles The stored `titles`, language code to name
-		 * @spec openspec/changes/modelling-field-names-per-language/specs/schema-property-exploration/spec.md#requirement-a-property-can-carry-its-name-in-several-languages
+		 * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-can-carry-its-name-in-several-languages
 		 */
 		hydrateTitleRows(titles) {
 			if (!titles || typeof titles !== 'object' || Array.isArray(titles)) {
@@ -1646,7 +1901,7 @@ export default {
 		/**
 		 * Add an empty row for a name in another language.
 		 *
-		 * @spec openspec/changes/modelling-field-names-per-language/specs/schema-property-exploration/spec.md#requirement-a-property-can-carry-its-name-in-several-languages
+		 * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-can-carry-its-name-in-several-languages
 		 */
 		addTitleRow() {
 			this.titleRows.push({ language: '', name: '' })
@@ -1656,7 +1911,7 @@ export default {
 		 * Remove one name-per-language row.
 		 *
 		 * @param {number} index The row
-		 * @spec openspec/changes/modelling-field-names-per-language/specs/schema-property-exploration/spec.md#requirement-a-property-can-carry-its-name-in-several-languages
+		 * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-can-carry-its-name-in-several-languages
 		 */
 		removeTitleRow(index) {
 			this.titleRows.splice(index, 1)
@@ -1667,22 +1922,10 @@ export default {
 		 * language or a name, and without the key at all when none is left, so
 		 * clearing every name removes `titles` from the property.
 		 *
-		 * @spec openspec/changes/modelling-field-names-per-language/specs/schema-property-exploration/spec.md#requirement-a-property-can-carry-its-name-in-several-languages
+		 * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-can-carry-its-name-in-several-languages
 		 */
 		applyTitleRows() {
-			const titles = {}
-			for (const row of this.titleRows) {
-				const language = (row.language || '').trim()
-				const name = (row.name || '').trim()
-				if (language !== '' && name !== '') {
-					titles[language] = name
-				}
-			}
-			if (Object.keys(titles).length === 0) {
-				delete this.properties.titles
-				return
-			}
-			this.properties.titles = titles
+			assignOrRemove(this.properties, 'titles', titlesFromRows(this.titleRows))
 		},
 
 		/**
@@ -1709,31 +1952,14 @@ export default {
 		 * @spec exclude Modal hydration plumbing — loads the stored facet settings into the form.
 		 */
 		hydrateFacetState(facetableValue) {
-			if (facetableValue === true) {
-				this.facetableEnabled = true
-				this.facetConfig = emptyFacetConfig()
-			} else if (facetableValue && typeof facetableValue === 'object') {
-				this.facetableEnabled = true
-				this.facetConfig = {
-					aggregated: facetableValue.aggregated !== false,
-					title: facetableValue.title || '',
-					description: facetableValue.description || '',
-					order:
-						facetableValue.order !== null
-						&& facetableValue.order !== undefined
-							? String(facetableValue.order)
-							: '',
-				}
-				// Initialize date faceting options from config
-				if (facetableValue.type) {
-					this.facetType = facetableValue.type
-				}
-				if (facetableValue.options) {
-					this.hydrateFacetOptions(facetableValue.options)
-				}
-			} else {
-				this.facetableEnabled = false
-				this.facetConfig = emptyFacetConfig()
+			const state = facetStateFrom(facetableValue)
+			this.facetableEnabled = state.enabled
+			this.facetConfig = state.config
+			if (state.type) {
+				this.facetType = state.type
+			}
+			if (state.options) {
+				this.hydrateFacetOptions(state.options)
 			}
 		},
 
@@ -1762,52 +1988,7 @@ export default {
 		 * @spec exclude Modal hydration plumbing — merges the stored property over the form defaults.
 		 */
 		mergedPropertyDefinition(schemaProperty) {
-			const objectConfiguration = schemaProperty.objectConfiguration
-			const items = schemaProperty.items
-			const itemsObjectConfiguration = items && items.objectConfiguration
-			return {
-				...this.properties, // Preserve default structure
-				...schemaProperty, // Override with existing values
-				order: schemaProperty.order ?? 0,
-				minLength: schemaProperty.minLength ?? 0,
-				maxLength: schemaProperty.maxLength ?? 0,
-				minimum: schemaProperty.minimum ?? 0,
-				maximum: schemaProperty.maximum ?? 0,
-				multipleOf: schemaProperty.multipleOf ?? 0,
-				minItems: schemaProperty.minItems ?? 0,
-				maxItems: schemaProperty.maxItems ?? 0,
-				oneOf: schemaProperty.oneOf ?? [],
-				// Preserve nested configurations with existing values or defaults
-				objectConfiguration: {
-					...this.properties.objectConfiguration,
-					...(objectConfiguration || {}),
-					queryParams:
-						objectConfiguration && objectConfiguration.queryParams
-							? objectConfiguration.queryParams
-							: '',
-				},
-
-				fileConfiguration: {
-					...this.properties.fileConfiguration,
-					...(schemaProperty.fileConfiguration || {}),
-				},
-
-				// Ensure items configuration is properly loaded
-				items: {
-					...this.properties.items,
-					...(items || {}),
-					objectConfiguration: {
-						...this.properties.items.objectConfiguration,
-						...(itemsObjectConfiguration || {}),
-
-						queryParams:
-							itemsObjectConfiguration
-							&& itemsObjectConfiguration.queryParams
-								? itemsObjectConfiguration.queryParams
-								: '',
-					},
-				},
-			}
+			return mergePropertyDefinition(this.properties, schemaProperty)
 		},
 
 		/**
@@ -1844,32 +2025,13 @@ export default {
 		 * @spec openspec/specs/skos-concept-registers/spec.md
 		 */
 		hydrateCodeListState(schemaProperty) {
-			const coded = schemaProperty['x-openregister-concepts'] || {}
-			this.codedConfig = {
-				scheme: coded.scheme || '',
-				store: coded.store === 'notation' ? 'notation' : 'uri',
-				branch: coded.branch || '',
-				maxDepth:
-					coded.maxDepth !== null && coded.maxDepth !== undefined
-						? String(coded.maxDepth)
-						: '',
-
-				leafOnly: coded.leafOnly === true,
-				allowDeprecated: coded.allowDeprecated === true,
-				contextProperty: coded.contextProperty || '',
-				scoreProperty: (coded.score && coded.score.property) || '',
-			}
-
+			this.codedConfig = codedConfigFrom(
+				schemaProperty['x-openregister-concepts'],
+			)
 			this.semanticRole = schemaProperty['x-openregister-role'] || ''
-
-			const help = schemaProperty['x-openregister-help']
-			if (typeof help === 'string') {
-				this.helpTextNl = help
-				this.helpTextEn = ''
-			} else {
-				this.helpTextNl = (help && help.nl) || ''
-				this.helpTextEn = (help && help.en) || ''
-			}
+			const help = helpTextsFrom(schemaProperty['x-openregister-help'])
+			this.helpTextNl = help.nl
+			this.helpTextEn = help.en
 
 			this.conceptTree = []
 			this.treeLoaded = false
@@ -1889,45 +2051,14 @@ export default {
 		 * @spec openspec/specs/skos-concept-registers/spec.md
 		 */
 		codeListAnnotations() {
-			const annotations = {}
-
-			const scheme = (this.codedConfig.scheme || '').trim()
-			if (scheme) {
-				const coded = { scheme, store: this.codedConfig.store }
-				if (this.codedConfig.branch) {
-					coded.branch = this.codedConfig.branch.trim()
-				}
-				if (
-					this.codedConfig.maxDepth !== ''
-					&& this.codedConfig.maxDepth !== null
-					&& this.codedConfig.maxDepth !== undefined
-				) {
-					const depth = parseInt(this.codedConfig.maxDepth, 10)
-					if (!Number.isNaN(depth)) coded.maxDepth = depth
-				}
-				if (this.codedConfig.leafOnly) coded.leafOnly = true
-				if (this.codedConfig.allowDeprecated) coded.allowDeprecated = true
-				if (this.codedConfig.contextProperty) {
-					coded.contextProperty = this.codedConfig.contextProperty.trim()
-				}
-				if (this.codedConfig.scoreProperty) {
-					coded.score = { property: this.codedConfig.scoreProperty.trim() }
-				}
-				annotations['x-openregister-concepts'] = coded
-			} else {
-				annotations['x-openregister-concepts'] = undefined
+			return {
+				'x-openregister-concepts': conceptsAnnotation(this.codedConfig),
+				'x-openregister-role': this.semanticRole || undefined,
+				'x-openregister-help': helpAnnotation(
+					this.helpTextNl,
+					this.helpTextEn,
+				),
 			}
-
-			annotations['x-openregister-role'] = this.semanticRole || undefined
-
-			const help = {}
-			if ((this.helpTextNl || '').trim()) help.nl = this.helpTextNl.trim()
-			if ((this.helpTextEn || '').trim()) help.en = this.helpTextEn.trim()
-			annotations['x-openregister-help'] = Object.keys(help).length
-				? help
-				: undefined
-
-			return annotations
 		},
 
 		/**
@@ -1942,42 +2073,13 @@ export default {
 		 * @spec openspec/specs/skos-concept-registers/spec.md
 		 */
 		async loadConceptTree() {
-			const scheme = (this.codedConfig.scheme || '').trim()
-			if (!scheme) return
+			const params = conceptTreeParams(this.codedConfig)
+			if (!params) return
 
 			this.treeLoading = true
 			this.treeError = ''
-
-			const params = new URLSearchParams({ scheme, tree: '1' })
-			if (this.codedConfig.branch)
-				params.set('branch', this.codedConfig.branch.trim())
-			if (this.codedConfig.store) params.set('store', this.codedConfig.store)
-			if (
-				this.codedConfig.maxDepth !== ''
-				&& this.codedConfig.maxDepth !== null
-				&& this.codedConfig.maxDepth !== undefined
-			) {
-				params.set('maxDepth', String(this.codedConfig.maxDepth))
-			}
-			if (this.codedConfig.leafOnly) params.set('leafOnly', 'true')
-			if (this.codedConfig.allowDeprecated)
-				params.set('allowDeprecated', 'true')
-
 			try {
-				const response = await fetch(
-					`/index.php/apps/openregister/api/vocabulary/options?${params.toString()}`,
-					{ headers: { Accept: 'application/json' } },
-				)
-				if (!response.ok) {
-					this.conceptTree = []
-					this.treeError = t(
-						'openregister',
-						'That concept scheme could not be read. Check the URI.',
-					)
-					return
-				}
-				const body = await response.json()
-				this.conceptTree = body.tree || []
+				await this.readConceptTree(params)
 			} catch (err) {
 				this.conceptTree = []
 				this.treeError = String(err)
@@ -1988,63 +2090,158 @@ export default {
 		},
 
 		/**
+		 * Read the scheme's hierarchy through the options endpoint into the form.
+		 *
+		 * @param {URLSearchParams} params The tree query.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/skos-concept-registers/spec.md
+		 */
+		async readConceptTree(params) {
+			const response = await fetch(
+				`/index.php/apps/openregister/api/v1/vocabulary/options?${params.toString()}`,
+				{ headers: { Accept: 'application/json' } },
+			)
+			if (!response.ok) {
+				this.conceptTree = []
+				this.treeError = t(
+					'openregister',
+					'That concept scheme could not be read. Check the URI.',
+				)
+				return
+			}
+			this.conceptTree = (await response.json()).tree || []
+		},
+
+		/**
 		 * Save the property form: assemble the property and save the schema through the schema store.
 		 *
-		 * @spec openspec/changes/modelling-stated-requirements/specs/entity-management-modals/spec.md#requirement-a-schemas-fields-are-built-in-a-form-req-msr-004
+		 * @spec openspec/specs/entity-management-modals/spec.md#requirement-a-schemas-fields-are-built-in-a-form-req-msr-004
 		 */
 		addSchemaProperty() {
 			this.applyTitleRows()
+			this.applyMessageRows()
 			this.loading = true
+			this.removeEditedKey()
+			const newSchemaItem = this.schemaItemWithProperty()
+			if (!newSchemaItem?.id) {
+				this.refuseWithoutSchemaId()
+				return
+			}
+			this.saveSchemaItem(newSchemaItem)
+		},
 
-			// delete the key when its an edit modal (the item will be re-created later, so don't worry about it)
-			// this is done incase you are also editing the title which acts as a key
+		/**
+		 * The schema with the form's property under its title, and its required list updated.
+		 *
+		 * @return {object} The schema to save
+		 */
+		schemaItemWithProperty() {
+			const newSchemaItem = {
+				...schemaStore.schemaItem,
+				properties: {
+					...schemaStore.schemaItem.properties,
+					// create the new property with title as key
+					[this.propertyTitle]: this.buildSavedProperty(),
+				},
+			}
+			if (this.properties.required === false) {
+				this.dropFromRequired(newSchemaItem)
+			}
+			return newSchemaItem
+		},
+
+		/**
+		 * Delete the edited property's old key from the schema.
+		 *
+		 * The item is re-created under its (possibly changed) title, which acts as the key.
+		 *
+		 * @return {void}
+		 */
+		removeEditedKey() {
 			if (schemaStore.schemaPropertyKey) {
 				delete schemaStore.schemaItem.properties[
 					schemaStore.schemaPropertyKey
 				]
 			}
+		},
 
-			const newSchemaItem = {
-				...schemaStore.schemaItem,
-				properties: {
-					...schemaStore.schemaItem.properties,
-					[this.propertyTitle]: {
-						// create the new property with title as key
-						...this.properties,
-						...this.codeListAnnotations(),
-						facetable: this.facetableValue(),
-						calculation: this.buildCalculationValue(),
-						// due to bad (no) support for number fields inside nextcloud/vue, parse the text to a number
-						order: parseFloat(this.properties.order) || null,
-						minLength: parseFloat(this.properties.minLength) || null,
-						maxLength: parseFloat(this.properties.maxLength) || null,
-						minimum: parseFloat(this.properties.minimum) || null,
-						maximum: parseFloat(this.properties.maximum) || null,
-						multipleOf: parseFloat(this.properties.multipleOf) || null,
-						minItems: parseFloat(this.properties.minItems) || null,
-						maxItems: parseFloat(this.properties.maxItems) || null,
-					},
-				},
+		/**
+		 * Report that a schema without an id cannot take a property.
+		 *
+		 * @return {void}
+		 */
+		refuseWithoutSchemaId() {
+			this.success = false
+			this.error = t(
+				'openregister',
+				'The property could not be created because the schema has no id',
+			)
+			this.loading = false
+		},
+
+		/**
+		 * The property as it is saved: the form values with numbers parsed and unset keywords left out.
+		 *
+		 * @return {object} The property definition
+		 */
+		buildSavedProperty() {
+			const property = {
+				...this.properties,
+				...this.codeListAnnotations(),
+				facetable: this.facetableValue(),
+				calculation: this.buildCalculationValue(),
+				...this.parsedNumberFields(),
 			}
+			this.dropUnusedKeywords(property)
+			return property
+		},
 
+		/**
+		 * Leave out the keywords a saved property does not use: empty items, unset numbers,
+		 * and the translatable flag outside a switched-on string property.
+		 *
+		 * @param {object} property The property about to be saved; changed in place
+		 * @return {void}
+		 */
+		dropUnusedKeywords(property) {
+			if (!property.items.$ref && !property.items.type) {
+				delete property.items
+			}
+			this.dropUnsetNumbers(property)
+			// Only a string property is translatable, and only when switched on:
+			// an untouched property keeps its stored shape.
+			// @spec openspec/specs/register-i18n/spec.md#scenario-translatable-flag-in-schema-ui-editor
 			if (
-				!newSchemaItem.properties[this.propertyTitle].items.$ref
-				&& !newSchemaItem.properties[this.propertyTitle].items.type
+				this.properties.type !== 'string'
+				|| this.properties.translatable !== true
 			) {
-				delete newSchemaItem.properties[this.propertyTitle].items
+				delete property.translatable
 			}
+		},
 
-			if (this.properties.required === false) {
-				this.dropFromRequired(newSchemaItem)
-			}
+		/**
+		 * The numeric fields parsed from their text inputs, null when empty or zero.
+		 *
+		 * Due to bad (no) support for number fields inside nextcloud/vue, the form holds text.
+		 *
+		 * @return {object} The numeric keywords
+		 */
+		parsedNumberFields() {
+			return Object.fromEntries(
+				NUMBER_KEYWORDS.map((key) => [
+					key,
+					parseFloat(this.properties[key]) || null,
+				]),
+			)
+		},
 
-			if (!newSchemaItem?.id) {
-				this.success = false
-				this.error = 'Schema item could not be created, missing schema id'
-				this.loading = false
-				return
-			}
-
+		/**
+		 * Save the schema through the schema store and close the modal shortly after success.
+		 *
+		 * @param {object} newSchemaItem The schema to save
+		 * @return {void}
+		 */
+		saveSchemaItem(newSchemaItem) {
 			schemaStore
 				.saveSchema(newSchemaItem)
 				.then(({ response }) => {
@@ -2062,13 +2259,36 @@ export default {
 		},
 
 		/**
+		 * Leave out the numeric keywords the form leaves unset.
+		 *
+		 * The form reads an empty or zero field as "not set" and used to save it
+		 * as `null`. JSON Schema wants a number for `minimum`, `maxLength` and the
+		 * rest, so the object validator refused every object of the schema with
+		 * "minimum must contain a valid number": a property added in the form
+		 * made the schema unusable for the next create. An unset keyword is now
+		 * absent, which is what JSON Schema means by "no constraint".
+		 *
+		 * @param {object} property The property about to be saved; changed in place
+		 * @spec openspec/specs/entity-management-modals/spec.md#requirement-a-schemas-fields-are-built-in-a-form-req-msr-004
+		 * @return {void}
+		 */
+		dropUnsetNumbers(property) {
+			for (const keyword of NUMBER_KEYWORDS) {
+				if (property[keyword] === null || property[keyword] === undefined) {
+					delete property[keyword]
+				}
+			}
+		},
+
+		/**
 		 * Remove this property, under its new and its old key, from the schema's required list.
 		 *
 		 * @param {object} newSchemaItem The schema about to be saved
 		 * @spec exclude Modal save plumbing — keeps the required list in step with the property.
 		 */
 		dropFromRequired(newSchemaItem) {
-			if (!newSchemaItem.required || !Array.isArray(newSchemaItem.required)) return
+			if (!newSchemaItem.required || !Array.isArray(newSchemaItem.required))
+				return
 			newSchemaItem.required = newSchemaItem.required.filter(
 				(requiredProp) =>
 					requiredProp !== this.propertyTitle
@@ -2085,27 +2305,12 @@ export default {
 		 * @spec exclude Modal save plumbing — turns the facet form into the stored facetable value.
 		 */
 		facetableValue() {
-			if (!this.facetableEnabled) return false
-			const hasDateConfig = this.isDateProperty && this.facetType
-			if (!this.hasCustomFacetConfig() && !hasDateConfig) return true
-
-			const facetableValue = {
-				aggregated: this.facetConfig.aggregated,
-				title: this.facetConfig.title?.trim() || null,
-				description: this.facetConfig.description?.trim() || null,
-				order: this.hasFacetOrder()
-					? parseFloat(this.facetConfig.order) || null
-					: null,
-			}
-			// Add date faceting type and options
-			if (hasDateConfig) {
-				facetableValue.type = this.facetType
-				const options = this.facetDateOptions()
-				if (Object.keys(options).length > 0) {
-					facetableValue.options = options
-				}
-			}
-			return facetableValue
+			return facetableValueOf({
+				enabled: this.facetableEnabled,
+				config: this.facetConfig,
+				dateType: this.isDateProperty && this.facetType,
+				dateOptions: this.facetDateOptions(),
+			})
 		},
 
 		/**
@@ -2113,13 +2318,7 @@ export default {
 		 * @spec exclude Modal save plumbing — decides whether the facet needs a config object.
 		 */
 		hasCustomFacetConfig() {
-			return Boolean(
-				!this.facetConfig.aggregated
-				|| (this.facetConfig.title && this.facetConfig.title.trim())
-				|| (this.facetConfig.description
-					&& this.facetConfig.description.trim())
-				|| this.hasFacetOrder(),
-			)
+			return isCustomFacetConfig(this.facetConfig)
 		},
 
 		/**
@@ -2127,9 +2326,7 @@ export default {
 		 * @spec exclude Modal save plumbing — reads the facet order field.
 		 */
 		hasFacetOrder() {
-			return this.facetConfig.order !== ''
-				&& this.facetConfig.order !== null
-				&& this.facetConfig.order !== undefined
+			return isOrderSet(this.facetConfig.order)
 		},
 
 		/**
@@ -2137,29 +2334,13 @@ export default {
 		 * @spec exclude Modal save plumbing — turns the date facet form into stored options.
 		 */
 		facetDateOptions() {
-			const options = {}
-			if (this.facetType === 'date_histogram') {
-				options.interval = this.facetInterval
-				if (this.facetFormat) {
-					options.format = this.facetFormat
-				}
-			} else if (this.facetType === 'date_range') {
-				options.useDefaultRanges = this.facetUseDefaultRanges
-				if (
-					!this.facetUseDefaultRanges
-					&& this.facetCustomRanges.length > 0
-				) {
-					options.ranges = this.facetCustomRanges
-						.filter((r) => r.label)
-						.map((r) => {
-							const range = { label: r.label }
-							if (r.from) range.from = r.from
-							if (r.to) range.to = r.to
-							return range
-						})
-				}
-			}
-			return options
+			return dateOptionsOf({
+				type: this.facetType,
+				interval: this.facetInterval,
+				format: this.facetFormat,
+				useDefaultRanges: this.facetUseDefaultRanges,
+				customRanges: this.facetCustomRanges,
+			})
 		},
 
 		/**
@@ -2322,6 +2503,22 @@ export default {
 }
 
 .objectConfigurationContainer,
+.fieldAccessSection {
+	margin-block: calc(var(--default-grid-baseline) * 4);
+	text-align: start;
+}
+
+.fieldAccessTitle {
+	margin-block-end: calc(var(--default-grid-baseline) * 2);
+	font-weight: bold;
+}
+
+.indexSwitchHint {
+	margin-block: 0 calc(var(--default-grid-baseline) * 2);
+	margin-inline-start: calc(var(--default-grid-baseline) * 9);
+	color: var(--color-text-maxcontrast);
+}
+
 .facetConfigContainer {
 	margin-block-end: 15px;
 }

@@ -34,7 +34,10 @@ use OCA\OpenRegister\Service\Sync\HarvestImportServices;
 use OCA\OpenRegister\Service\Sync\HarvestPipelineService;
 use OCA\OpenRegister\Service\Sync\HarvestRun;
 use OCA\OpenRegister\Service\Sync\SourceFetcherInterface;
+use OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator;
 use OCA\OpenRegister\Service\Sync\SyncConflictResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -46,30 +49,37 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * records, every conflict decision, local-lookup failures, and the saved-uuid
  * fallbacks. Compared with fixtures/harvest-pipeline-import-golden.json; set
  * UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Service\Sync\HarvestPipelineService
- * @uses \OCA\OpenRegister\Db\LockTerms
- * @uses \OCA\OpenRegister\Db\Mapping
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\SoftDeletion
- * @uses \OCA\OpenRegister\Db\Source
- * @uses \OCA\OpenRegister\Db\SyncFailure
- * @uses \OCA\OpenRegister\Db\SyncRecord
- * @uses \OCA\OpenRegister\Db\SyncRecordInputs
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Service\Sync\HarvestImportServices
- * @uses \OCA\OpenRegister\Service\Sync\HarvestRun
- * @uses \OCA\OpenRegister\Service\Sync\HarvestedRecord
- * @uses \OCA\OpenRegister\Service\Sync\SourceMapping
- * @uses \OCA\OpenRegister\Service\Sync\SyncConflict
- * @uses \OCA\OpenRegister\Service\Sync\SyncConflictResolver
- * @uses \OCA\OpenRegister\Service\WriteCause
  */
+#[CoversClass(\OCA\OpenRegister\Service\Sync\HarvestPipelineService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LockTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Mapping::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SoftDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SyncFailure::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SyncRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SyncRecordInputs::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\HarvestImportServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\HarvestRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\HarvestedRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\SourceMapping::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\SyncConflict::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\SyncConflictResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\HarvestSourceRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Sync\HarvestBatchRecords::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Sync\HarvestClaimLookup::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Sync\HarvestCollision::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Sync\HarvestCollisionCheck::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Sync\HarvestObjectWriter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Sync\HarvestWriteTarget::class)]
 class HarvestPipelineImportGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/harvest-pipeline-import-golden.json';
 
@@ -204,14 +214,25 @@ class HarvestPipelineImportGoldenTest extends TestCase {
 					throw new \RuntimeException('validation failed');
 				}
 
-				$saved = $this->createMock(ObjectEntity::class);
 				$mode = ($scenario['saved'] ?? 'uuid');
 				if ($mode === 'throw') {
-					$saved->method('getUuid')->willThrowException(new \RuntimeException('no uuid'));
-				} elseif ($mode === 'int') {
-					$saved->method('getUuid')->willReturn(null);
-				} else {
-					$saved->method('getUuid')->willReturn(($mode === '') ? '' : 'saved-uuid');
+					return new class extends ObjectEntity {
+						/**
+						 * The uuid this test pins.
+						 *
+						 * @return ?string
+						 */
+						public function getUuid(): ?string {
+							throw new \RuntimeException('no uuid');
+						}
+					};
+				}
+
+				$saved = new ObjectEntity();
+				if ($mode === '') {
+					$saved->setUuid('');
+				} elseif ($mode !== 'int') {
+					$saved->setUuid('saved-uuid');
 				}
 
 				return $saved;
@@ -231,7 +252,7 @@ class HarvestPipelineImportGoldenTest extends TestCase {
 				mappingMapper: $mappings,
 				mappingService: $mappingService,
 				objectService: $objects,
-				conflictResolver: new SyncConflictResolver()
+				conflictResolver: new SyncConflictResolver(new DecisionTableEvaluator())
 			),
 			$logger
 		);

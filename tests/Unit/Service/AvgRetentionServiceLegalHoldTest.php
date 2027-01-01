@@ -21,14 +21,17 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
-use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapper;
 use OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard;
+use OCA\OpenRegister\Service\AvgRetentionObjects;
 use OCA\OpenRegister\Service\AvgRetentionService;
+use OCA\OpenRegister\Service\AvgRetentionSources;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IFunctionBuilder;
@@ -47,9 +50,16 @@ class AvgRetentionServiceLegalHoldTest extends TestCase {
 	/**
 	 * Object mapper the pass writes its soft deletes through.
 	 *
-	 * @var MagicMapper&MockObject
+	 * @var ObjectReaderInterface&MockObject
 	 */
-	private MagicMapper&MockObject $objectMapper;
+	private ObjectReaderInterface&MockObject $objects;
+
+	/**
+	 * Object mapper the pass writes its soft deletes through.
+	 *
+	 * @var ObjectWriterInterface&MockObject
+	 */
+	private ObjectWriterInterface&MockObject $writer;
 
 	/**
 	 * Build a service whose audit-trail query answers with one overdue row.
@@ -90,12 +100,12 @@ class AvgRetentionServiceLegalHoldTest extends TestCase {
 		);
 		$db->method('getQueryBuilder')->willReturn($queryBuilder);
 
-		$activity = new Verwerkingsactiviteit();
+		$activity = new ProcessingActivity();
 		$activity->setUuid('activity-1');
 		$activity->setName('Klachtafhandeling');
 		$activity->setRetentionPeriod('P1Y');
 
-		$activityMapper = $this->createMock(VerwerkingsactiviteitMapper::class);
+		$activityMapper = $this->createMock(ProcessingActivityMapper::class);
 		$activityMapper->method('findAll')->willReturn([$activity]);
 
 		$candidate = new ObjectEntity();
@@ -104,8 +114,9 @@ class AvgRetentionServiceLegalHoldTest extends TestCase {
 		$candidate->setSchema('klacht');
 		$candidate->setRetention($retention);
 
-		$this->objectMapper = $this->createMock(MagicMapper::class);
-		$this->objectMapper->method('find')->willReturn($candidate);
+		$this->objects = $this->createMock(ObjectReaderInterface::class);
+		$this->writer  = $this->createMock(ObjectWriterInterface::class);
+		$this->objects->method('findUnscoped')->willReturn($candidate);
 
 		// A REAL guard over a schema that declares no archival annotation: the
 		// only thing that can refuse this candidate is the legal hold.
@@ -122,11 +133,9 @@ class AvgRetentionServiceLegalHoldTest extends TestCase {
 		$guard = new ArchivalRetentionGuard(new \OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup($schemaMapper, $this->createMock(LoggerInterface::class)));
 
 		return new AvgRetentionService(
-			$db,
-			$activityMapper,
-			$this->objectMapper,
-			$this->createMock(LoggerInterface::class),
-			$guard
+			new AvgRetentionSources($db, $activityMapper),
+			new AvgRetentionObjects($this->objects, $guard, $this->writer),
+			$this->createMock(LoggerInterface::class)
 		);
 	}//end service()
 
@@ -141,7 +150,7 @@ class AvgRetentionServiceLegalHoldTest extends TestCase {
 			['legalHold' => ['active' => true, 'reason' => 'Bezwaarprocedure loopt']]
 		);
 
-		$this->objectMapper->expects($this->never())->method('update');
+		$this->writer->expects($this->never())->method('update');
 
 		$summary = $service->runRetentionPass();
 
@@ -179,7 +188,7 @@ class AvgRetentionServiceLegalHoldTest extends TestCase {
 	public function testAnOverdueRecordWithoutAHoldIsStillErased(): void {
 		$service = $this->service([]);
 
-		$this->objectMapper->expects($this->once())->method('update');
+		$this->writer->expects($this->once())->method('update');
 
 		$summary = $service->runRetentionPass();
 
@@ -199,7 +208,7 @@ class AvgRetentionServiceLegalHoldTest extends TestCase {
 			['legalHold' => ['active' => false, 'history' => [['reason' => 'Afgerond']]]]
 		);
 
-		$this->objectMapper->expects($this->once())->method('update');
+		$this->writer->expects($this->once())->method('update');
 
 		$summary = $service->runRetentionPass();
 

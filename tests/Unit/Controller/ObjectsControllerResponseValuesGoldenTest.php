@@ -11,6 +11,8 @@ use JsonSerializable;
 use OCA\OpenRegister\Controller\ObjectsController;
 use OCA\OpenRegister\Controller\Support\EmptyValueStripper;
 use OCA\OpenRegister\Kernel\Contracts\ObjectNameCacheInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -19,12 +21,12 @@ use ReflectionClass;
  * Golden test for how ObjectsController strips empty values and collects the uuids of a rendered object.
  *
  * Set UPDATE_GOLDEN=1 to rewrite fixtures/objects-response-values-golden.json.
- *
- * @covers \OCA\OpenRegister\Controller\ObjectsController
- * @covers \OCA\OpenRegister\Controller\Support\EmptyValueStripper
- * @covers \OCA\OpenRegister\Controller\Support\RenderedObjectUuids
- * @uses \OCA\OpenRegister\Formats\UuidFormat
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectsController::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\EmptyValueStripper::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\RenderedObjectUuids::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ObjectsControllerResponseValuesGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/objects-response-values-golden.json';
 	private const A = '11111111-1111-4111-8111-111111111111';

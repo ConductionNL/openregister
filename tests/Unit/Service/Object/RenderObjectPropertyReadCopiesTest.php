@@ -34,6 +34,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Object\RenderObject;
+use OCA\OpenRegister\Service\Object\RenderRequest;
+use OCA\OpenRegister\Service\Object\RenderPath;
 use OCA\OpenRegister\Tests\Support\BuildsStateFieldRuleResolver;
 use OCP\IUser;
 use PHPUnit\Framework\TestCase;
@@ -95,7 +97,7 @@ class RenderObjectPropertyReadCopiesTest extends TestCase {
 			enrichers: new \OCA\OpenRegister\Service\Object\RenderEnrichers(
 				translations: new \OCA\OpenRegister\Service\Object\RenderTranslations(
 					translationHandler: $this->translationPassthrough(),
-					translationStatusService: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class),
+					translationStatus: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class),
 					translationMapper: $this->createMock(\OCA\OpenRegister\Db\TranslationMapper::class),
 					languageService: $this->createMock(\OCA\OpenRegister\Service\LanguageService::class)
 				),
@@ -183,7 +185,7 @@ class RenderObjectPropertyReadCopiesTest extends TestCase {
 	 * The measured leak, single-object path: nothing a rule withholds survives anywhere in the response.
 	 */
 	public function testAnAnonymousRenderCarriesNoWithheldValueAnywhere(): void {
-		$rendered = $this->renderer($this->schema())->renderEntity($this->entity());
+		$rendered = $this->renderer($this->schema())->render(entity: $this->entity(), request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 		$json = json_encode($rendered->jsonSerialize());
 
 		$this->assertStringNotContainsString(self::CONTACT, $json, '@self.relations kept the contact person');
@@ -198,7 +200,7 @@ class RenderObjectPropertyReadCopiesTest extends TestCase {
 	 */
 	public function testASignedInRenderKeepsTheCopies(): void {
 		$this->signIn();
-		$rendered = $this->renderer($this->schema())->renderEntity($this->entity());
+		$rendered = $this->renderer($this->schema())->render(entity: $this->entity(), request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$this->assertSame(self::CONTACT, $rendered->getRelations()['contactPerson']);
 		$this->assertSame('LONG-SECRET', $rendered->getDescription());

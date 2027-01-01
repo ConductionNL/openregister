@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Search;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\DeepLinkRegistryService;
@@ -31,18 +33,24 @@ use OCA\OpenRegister\Service\Reference\ObjectPreviewSources;
 use OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Golden outcomes of ObjectSearchResultFormatter::format().
- *
- * @covers \OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter
- * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter
- * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewSources
- * @uses \OCA\OpenRegister\Service\Search\ObjectSearchHit
  */
+#[CoversClass(\OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\ObjectSearchHit::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitExcerpt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLinks::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLanguage::class)]
 class ObjectSearchResultSublineGoldenTest extends TestCase {
 
 	/**
@@ -84,7 +92,7 @@ class ObjectSearchResultSublineGoldenTest extends TestCase {
 			$urlGenerator,
 			$l10n,
 			new ObjectPreviewSources(
-				objectService: $this->createMock(ObjectService::class),
+				container: new OneServiceContainer(ObjectOperationsInterface::class, $this->createMock(ObjectService::class)),
 				deepLinkRegistry: $this->deepLinkRegistry,
 				schemaMapper: $this->schemaMapper,
 				registerMapper: $this->createMock(RegisterMapper::class)
@@ -92,7 +100,7 @@ class ObjectSearchResultSublineGoldenTest extends TestCase {
 			$this->createMock(LoggerInterface::class)
 		);
 
-		return new ObjectSearchResultFormatter($urlGenerator, $this->deepLinkRegistry, $preview);
+		return new ObjectSearchResultFormatter(new \OCA\OpenRegister\Service\Search\SearchHitLinks($urlGenerator, $this->deepLinkRegistry, new \OCA\OpenRegister\Service\Search\SearchHitExcerpt()), $preview);
 	}//end formatter()
 
 	/**
@@ -112,13 +120,13 @@ class ObjectSearchResultSublineGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testSublineNamesRegisterAndSchemaOnlyWhenKnown(): void {
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 		$formatter = $this->formatter();
 
 		$both = $formatter->format(['@self' => ['id' => 'u1', 'register' => 7, 'schema' => 9]], null)->jsonSerialize()['subline'];
 		$schemaOnly = $formatter->format(['@self' => ['id' => 'u2', 'schema' => 9]], null)->jsonSerialize()['subline'];
 		$neither = $formatter->format(['@self' => ['id' => 'u3']], null)->jsonSerialize()['subline'];
 
-		$this->assertSame(['Open Register · Unknown Register · Unknown Schema', 'Open Register · Unknown Schema', 'Open Register'], [$both, $schemaOnly, $neither]);
+		$this->assertSame(['Open Register · Unknown register · Unknown schema', 'Open Register · Unknown schema', 'Open Register'], [$both, $schemaOnly, $neither]);
 	}//end testSublineNamesRegisterAndSchemaOnlyWhenKnown()
 }//end class

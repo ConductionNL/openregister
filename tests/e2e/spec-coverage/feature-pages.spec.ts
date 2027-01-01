@@ -18,16 +18,14 @@ import type { Page } from '@playwright/test'
  * filtered. Known OR backend gaps (reports register not imported on a bare
  * dev env) are asserted-around, not asserted-on.
  *
- * Only the account anchor survives with a fragment. The My account test
- * lands on a stock instance that has no API tokens, asserts the Tokens
- * section renders with a working "Create new token" entry point, and fails
- * on any console error, which is that scenario's whole claim. The other
- * three named capabilities are REST contracts: files-render-extension is
+ * The My account test asserts the page keeps only the scoped app password
+ * editor: password, avatar and personal settings live in Nextcloud's own
+ * settings. The other three named capabilities are REST contracts: files-render-extension is
  * the `extend` parameter and its file-ID query budget, built-in-dashboards
  * is the rollup and statistics envelope, and avg-verwerkingsregister is
  * the Art 30 activity API. Rendering a page proves none of them.
  *
- * @e2e openspec/specs/account-self-service/spec.md#scenario-tokenssection-silently-tolerates-no-tokens-yet-on-initial-load
+ * @e2e openspec/specs/account-self-service/spec.md#scenario-the-account-page-shows-the-scoped-app-password-editor
  */
 import { expect, test } from '@playwright/test'
 import * as path from 'path'
@@ -142,14 +140,13 @@ async function expectLink(page: Page, name: RegExp): Promise<void> {
 test.describe('feature-pages — real UI render + actions', () => {
 	test.use({ storageState: STORAGE_STATE })
 
-	test('Files: heading + Refresh + Filters toggle + content', async ({ page }) => {
+	test('Files: heading + search + content', async ({ page }) => {
 		const e = trackErrors(page)
 		await gotoPage(page, FilesIndex)
 		await expectHeading(page, /^Files$/)
-		await expectButton(page, /Refresh/i)
-		// FilesIndex exposes a "Toggle search sidebar" action (not a
-		// Show/Hide-Filters toggle — that label does not exist on this page).
-		await expectButton(page, /Toggle search sidebar/i)
+		// The files page is the manifest's `files` page type: a search box
+		// above the extraction table, with the status and risk-level filters.
+		await expect(page.getByRole('searchbox').first()).toBeVisible({ timeout: 15_000 })
 		const surface = page.locator(
 			'table:visible, .empty-content:visible, '
 				+ '[class*="empty-content"]:visible, .list:visible, .viewContainer:visible',
@@ -159,15 +156,35 @@ test.describe('feature-pages — real UI render + actions', () => {
 		expect(e.http, e.http.join(' | ')).toHaveLength(0)
 	})
 
+	test('AVG: an unknown processing activity shows the shared not-found state', async ({
+		page,
+	}) => {
+		await gotoPage(
+			page,
+			`${AvgIndex}/activities/00000000-0000-4000-8000-000000000000`,
+		)
+		await expect(
+			page.getByText(/not found|could not be found|does not exist/i).first(),
+		).toBeVisible({ timeout: 20_000 })
+	})
+
 	test('AVG: heading + New activity + section tabs switch', async ({ page }) => {
 		const e = trackErrors(page)
 		await gotoPage(page, AvgIndex)
 		await expectHeading(page, /GDPR \/ AVG processing register/i)
 		await expectButton(page, /New activity/i)
-		// The four AVG section buttons act as a tab strip.
-		for (const sec of ['Accountability', 'DSAR', 'Compliance', 'Activities']) {
+		// The five declared tabs (Activities, Accountability, DSAR, Cases,
+		// Compliance) switch without a console or HTTP error.
+		for (const sec of [
+			'Accountability',
+			'DSAR',
+			'Cases',
+			'Compliance',
+			'Activities',
+		]) {
 			await page
-				.getByRole('button', { name: new RegExp(`^${sec}$`) })
+				.getByRole('tab', { name: new RegExp(`^${sec}$`) })
+				.or(page.getByRole('button', { name: new RegExp(`^${sec}$`) }))
 				.first()
 				.click()
 			await page.waitForTimeout(400)
@@ -189,9 +206,8 @@ test.describe('feature-pages — real UI render + actions', () => {
 		])
 		await gotoPage(page, ReportsIndex)
 		await expectHeading(page, /^Reports$/)
-		await expectButton(page, /Refresh/i)
 		const surface = page.locator(
-			'table:visible, .empty-content:visible, '
+			'.cn-reports-page:visible, table:visible, .empty-content:visible, '
 				+ '[class*="empty-content"]:visible, .list:visible, .pageContent:visible, '
 				+ '.viewContainer:visible',
 		)
@@ -200,25 +216,19 @@ test.describe('feature-pages — real UI render + actions', () => {
 		expect(e.console, e.console.join(' | ')).toHaveLength(0)
 	})
 
-	test('My account: heading + sections (Password/Avatar/API Tokens) + actions', async ({
+	test('My account: heading + scoped app passwords, no own password or profile forms', async ({
 		page,
 	}) => {
-		// The avatar widget fetches /avatar//512 before the uid resolves → a
-		// harmless core-NC 404; filter both the URL form and the anonymous
-		// browser 404 mirror line (no URL → unattributable by text).
-		const e = trackErrors(page, [
-			'/avatar/',
-			'displayname',
-			'user/',
-			'Failed to load resource: the server responded with a status of 404',
-		])
+		const e = trackErrors(page)
 		await gotoPage(page, MyAccount)
 		await expectHeading(page, /My Account/i)
-		await expectHeading(page, /Password/i)
-		await expectHeading(page, /API Tokens/i)
-		await expectButton(page, /Change password/i)
-		await expectButton(page, /Create new token/i)
-		await expectButton(page, /Export my data/i)
+		await expectHeading(page, /Scoped app passwords/i)
+		await expectButton(page, /Scope an app password/i)
+		await expect(
+			page.getByRole('button', {
+				name: /Change password|Create new token|Export my data/i,
+			}),
+		).toHaveCount(0)
 		expect(e.console, e.console.join(' | ')).toHaveLength(0)
 	})
 

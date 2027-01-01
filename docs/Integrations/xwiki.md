@@ -59,7 +59,7 @@ Install the **openconnector** Nextcloud app. The Articles integration is hidden 
 
 ### 2. Create the `xwiki` source
 
-Open OpenConnector → Sources → New source. Import the template at [xwiki-openconnector-source.yaml](xwiki-openconnector-source.yaml). Set:
+Open OpenConnector → Sources → New source. Import the template at [xwiki-openconnector-source.yaml](https://github.com/ConductionNL/openregister/blob/main/docs/Integrations/xwiki-openconnector-source.yaml). Set:
 
 - **location** — your xWiki REST base URL, for example `https://wiki.example.org/rest/wikis/xwiki`
 - **auth** — HTTP Basic (works on every xWiki version) or OAuth2 (needs `xwiki-platform-oidc`, xWiki 14+)

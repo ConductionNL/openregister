@@ -18,10 +18,9 @@ final class GdprEntitiesControllerFactory {
 	/**
 	 * The constructor arguments of GdprEntitiesController.
 	 *
-	 * @param string $appName Constructor argument.
 	 * @param IRequest $request Constructor argument.
 	 * @param GdprEntityMapper $entityMapper Constructor argument.
-	 * @param EntityRelationMapper $entityRelationMapper Constructor argument.
+	 * @param \OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface $entityRelationMapper Constructor argument.
 	 * @param IDBConnection $db Constructor argument.
 	 * @param LoggerInterface $logger Constructor argument.
 	 * @param IUserSession $userSession Constructor argument.
@@ -32,10 +31,9 @@ final class GdprEntitiesControllerFactory {
 	 * @return array<int, mixed>
 	 */
 	public static function args(
-		string $appName,
 		\OCP\IRequest $request,
 		\OCA\OpenRegister\Db\GdprEntityMapper $entityMapper,
-		\OCA\OpenRegister\Db\EntityRelationMapper $entityRelationMapper,
+		\OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface $entityRelationMapper,
 		\OCP\IDBConnection $db,
 		\Psr\Log\LoggerInterface $logger,
 		\OCP\IUserSession $userSession,
@@ -44,7 +42,6 @@ final class GdprEntitiesControllerFactory {
 		\OCA\OpenRegister\Service\Decision\DecisionVisibility $decisionVisibility,
 	): array {
 		return [
-			$appName,
 			$request,
 			new \OCA\OpenRegister\Controller\Support\GdprEntitiesControllerServices(
 				session: new \OCA\OpenRegister\Controller\Support\ControllerSession(

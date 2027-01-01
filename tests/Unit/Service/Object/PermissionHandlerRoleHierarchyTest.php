@@ -18,12 +18,12 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rbac-scopes/specs/rbac-scopes/spec.md#requirement-role-definitions-and-hierarchy
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-role-definitions-and-hierarchy
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Object;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\Register;
@@ -42,9 +42,6 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Service\Object\PermissionHandler
- */
 class PermissionHandlerRoleHierarchyTest extends TestCase {
 
 	private PermissionHandler $handler;

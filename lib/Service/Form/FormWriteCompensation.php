@@ -32,7 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 /**
  * Undoes the writes a submit made before a later write was refused.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
  */
 final readonly class FormWriteCompensation {
 
@@ -42,7 +42,7 @@ final readonly class FormWriteCompensation {
 	 * @param ObjectOperationsInterface $objects Deletes an earlier write.
 	 * @param LoggerInterface           $logger  Records each undo and each failed undo.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	public function __construct(
 		private ObjectOperationsInterface $objects,
@@ -58,7 +58,7 @@ final readonly class FormWriteCompensation {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	public function compensate(array $created, FormSubmitFailure $failure): void {
 		foreach (array_reverse($created) as $done) {

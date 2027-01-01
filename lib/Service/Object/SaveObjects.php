@@ -60,10 +60,12 @@
 
 namespace OCA\OpenRegister\Service\Object;
 
+use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
 use OCA\OpenRegister\Service\Rbac\MaskedWrite;
-use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
+use OCA\OpenRegister\Service\Rbac\ExplicitRevealRules;
 use Exception;
 use InvalidArgumentException;
+use OCA\OpenRegister\Db\MagicMapper\MagicBulkSaveGroup;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -73,6 +75,7 @@ use OCA\OpenRegister\Exception\LockedException;
 use OCA\OpenRegister\Exception\ObjectStateWriteException;
 use OCA\OpenRegister\Service\Object\SaveObject\BulkObjectSlugs;
 use OCA\OpenRegister\Service\Object\SaveObjects\BulkChunkRun;
+use OCA\OpenRegister\Service\Object\SaveObjects\BulkDroppedProperties;
 use OCA\OpenRegister\Service\Object\SaveObjects\BulkRelationRun;
 use OCA\OpenRegister\Service\Object\SaveObjects\BulkRelationScanner;
 use OCA\OpenRegister\Service\Object\SaveObjects\BulkObjectDefaults;
@@ -112,6 +115,17 @@ use OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults;
  * @SuppressWarnings(PHPMD.UnusedFormalParameter)
  */
 class SaveObjects {
+
+	/**
+	 * How a bulk save updates an existing object: each row writes the
+	 * properties it carries (an explicit null clears one) and keeps every
+	 * property it omits. Rows are written in groups of the same shape, so what
+	 * one row omits is never taken from what another row in the batch carries.
+	 * Reported in the result as `updateMode`. A single save replaces instead;
+	 * patchObject() merges.
+	 */
+	public const UPDATE_MODE = 'merge';
+
 	/**
 	 * Maximum number of audit entries materialised into AuditTrail entities
 	 * and persisted per insertAuditTrails() call. Bounds peak memory: a save
@@ -215,6 +229,13 @@ class SaveObjects {
 	 * @var BulkObjectSlugs|null
 	 */
 	private ?BulkObjectSlugs $bulkSlugs = null;
+
+	/**
+	 * The undeclared properties the current bulk save drops, per object.
+	 *
+	 * @var BulkDroppedProperties|null
+	 */
+	private ?BulkDroppedProperties $droppedProperties = null;
 
 	/**
 	 * Constructor for SaveObjects handler
@@ -401,7 +422,8 @@ class SaveObjects {
 	 */
 	private function openBulkSaveRun(int $totalObjects): BulkSaveRun {
 		$run = new BulkSaveRun();
-		$run->startTime    = microtime(true);
+		$this->droppedProperties = new BulkDroppedProperties(logger: $this->reporting->logger);
+		$run->timings->startTime = microtime(true);
 		$run->totalObjects = $totalObjects;
 		$run->result       = $this->initializeSaveResult(totalObjects: $totalObjects);
 
@@ -428,7 +450,19 @@ class SaveObjects {
 			return $this->nothingPreparedResult(run: $run);
 		}
 
-		$processedObjects = $this->applyBulkQuota(run: $run, rows: $processedObjects);
+		return $this->saveWithinQuota(run: $run, prepared: $processedObjects);
+	}//end runBulkSave()
+
+	/**
+	 * Hold the prepared rows to the quota, then save what is left in chunks.
+	 *
+	 * @param BulkSaveRun                      $run      The bulk save call.
+	 * @param array<int, array<string, mixed>> $prepared The prepared rows (not empty).
+	 *
+	 * @return array The result.
+	 */
+	private function saveWithinQuota(BulkSaveRun $run, array $prepared): array {
+		$processedObjects = $this->applyBulkQuota(run: $run, rows: $prepared);
 		if (empty($processedObjects) === true) {
 			return $this->allRejectedResult(run: $run);
 		}
@@ -438,7 +472,7 @@ class SaveObjects {
 		$this->saveBulkChunks(run: $run, processedObjects: $processedObjects);
 
 		return $this->finishBulkResult(run: $run, processedCount: count($processedObjects));
-	}//end runBulkSave()
+	}//end saveWithinQuota()
 
 	/**
 	 * Hold the prepared creates to each schema's per-organisation cap (object-quota-per-organisation 4.1).
@@ -450,7 +484,7 @@ class SaveObjects {
 	 *
 	 * @return array<int, array<string, mixed>> The rows within the cap.
 	 *
-	 * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md#requirement-a-create-past-an-organisations-cap-is-refused-req-oqp-002
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-a-create-past-an-organisations-cap-is-refused-req-oqp-002
 	 */
 	private function applyBulkQuota(BulkSaveRun $run, array $rows): array {
 		$quota = $this->checks->rowRules?->quota;
@@ -464,6 +498,20 @@ class SaveObjects {
 			schemaOf: fn (string $schemaId): Schema => $this->loadSchemaWithCache(schemaId: $schemaId),
 			registerOf: fn (string $registerId): int => (int)$this->loadRegisterWithCache(registerId: $registerId)->getId()
 		);
+		$this->recordQuotaRefusals(run: $run, refused: $refused);
+
+		return $passed;
+	}//end applyBulkQuota()
+
+	/**
+	 * Add the rows the quota refused to the run's result as invalid rows and errors.
+	 *
+	 * @param BulkSaveRun                      $run     The bulk save call.
+	 * @param array<int, array<string, mixed>> $refused The refusals: `object`, `error` and `code`.
+	 *
+	 * @return void
+	 */
+	private function recordQuotaRefusals(BulkSaveRun $run, array $refused): void {
 		foreach ($refused as $refusal) {
 			$entry = ['error' => $refusal['error'], 'code' => $refusal['code'], 'index' => null, 'type' => 'ObjectQuotaException'];
 			$run->result['invalid'][] = ['object' => $refusal['object']] + $entry;
@@ -471,9 +519,7 @@ class SaveObjects {
 			$run->result['statistics']['invalid']++;
 			$run->result['statistics']['errors']++;
 		}
-
-		return $passed;
-	}//end applyBulkQuota()
+	}//end recordQuotaRefusals()
 
 	/**
 	 * The result of a run none of whose rows could be prepared.
@@ -531,23 +577,34 @@ class SaveObjects {
 	 */
 	private function safeguardBulkObjects(BulkSaveRun $run, array $objects): array {
 		$safeguardStart = microtime(true);
-		$objects = $this->refuseInvalidDecisionTables(run: $run, objects: $objects);
-		$batch   = new SafeguardBatchRun(
-			objects: $objects,
-			defaults: new BulkBatchDefaults(register: $run->register, schema: $run->schema),
-			flags: ['rbac' => $run->rbac, 'validation' => $run->validation, 'multitenancy' => $run->multitenancy],
-			result: $run->result
-		);
+		$batch       = $this->safeguardBatchOf(run: $run, objects: $this->refuseInvalidDecisionTables(run: $run, objects: $objects));
 		$objects     = $this->applyBulkSafeguards(batch: $batch);
 		$run->result = $batch->result;
 		if ($batch->screened === true) {
 			$run->storedUuids = $batch->storedUuids;
 		}
 
-		$run->safeguardMs = round((microtime(true) - $safeguardStart) * 1000, 2);
+		$run->timings->safeguardMs = round((microtime(true) - $safeguardStart) * 1000.0, 2);
 
 		return $objects;
 	}//end safeguardBulkObjects()
+
+	/**
+	 * The safeguard batch of a bulk save call: its rows, defaults, flags and result so far.
+	 *
+	 * @param BulkSaveRun $run     The bulk save call.
+	 * @param array       $objects The rows left after the decision-table check.
+	 *
+	 * @return SafeguardBatchRun
+	 */
+	private function safeguardBatchOf(BulkSaveRun $run, array $objects): SafeguardBatchRun {
+		return new SafeguardBatchRun(
+			objects: $objects,
+			defaults: new BulkBatchDefaults(register: $run->register, schema: $run->schema),
+			flags: ['rbac' => $run->rbac, 'validation' => $run->validation, 'multitenancy' => $run->multitenancy],
+			result: $run->result
+		);
+	}//end safeguardBatchOf()
 
 	/**
 	 * The result of a run whose every input row was rejected by the safeguards.
@@ -559,10 +616,10 @@ class SaveObjects {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function allRejectedResult(BulkSaveRun $run): array {
-		$totalTime = microtime(true) - $run->startTime;
+		$totalTime = microtime(true) - $run->timings->startTime;
 		$run->result['performance'] = [
 			'totalTime' => round($totalTime, 3),
-			'totalTimeMs' => round($totalTime * 1000, 2),
+			'totalTimeMs' => round($totalTime * 1000.0, 2),
 			'objectsPerSecond' => 0.0,
 			'totalProcessed' => 0,
 			'totalRequested' => $run->totalObjects,
@@ -614,7 +671,7 @@ class SaveObjects {
 		$prepareStart = microtime(true);
 		[$processedObjects, $run->schemaCache, $prepInvalidObjs] = $this->prepareByPath(run: $run, objects: $objects);
 
-		$run->prepareMs = round((microtime(true) - $prepareStart) * 1000, 2);
+		$run->timings->prepareMs = round((microtime(true) - $prepareStart) * 1000.0, 2);
 
 		foreach ($prepInvalidObjs as $invalidObj) {
 			$run->result['invalid'][] = $invalidObj;
@@ -667,8 +724,8 @@ class SaveObjects {
 			'count' => count($chunk),
 			...self::chunkCounts(statistics: ($chunkResult['statistics'] ?? [])),
 			// Milliseconds; objects per second; the per-phase breakdown in milliseconds.
-			'processingTime' => round($chunkTime * 1000, 2),
-			'speed' => round(count($chunk) / max($chunkTime, 0.001), 2),
+			'processingTime' => round($chunkTime * 1000.0, 2),
+			'speed' => round((float)count($chunk) / max((float)$chunkTime, 0.001), 2),
 			'phaseMs' => ($chunkResult['statistics']['phaseMs'] ?? []),
 		];
 	}//end saveBulkChunk()
@@ -716,6 +773,11 @@ class SaveObjects {
 	 */
 	private function finishBulkResult(BulkSaveRun $run, int $processedCount): array {
 		$run->result['performance'] = $this->bulkPerformance(run: $run, processedCount: $processedCount);
+		$run->result['updateMode'] = self::UPDATE_MODE;
+		$dropped = ($this->droppedProperties?->all() ?? []);
+		if ($dropped !== []) {
+			$run->result['droppedProperties'] = $dropped;
+		}
 
 		// Add deduplication efficiency if we have unchanged objects.
 		$deduplication = self::deduplicationEfficiency(result: $run->result);
@@ -735,17 +797,17 @@ class SaveObjects {
 	 * @return array<string, int|float>
 	 */
 	private function bulkPerformance(BulkSaveRun $run, int $processedCount): array {
-		$totalTime = microtime(true) - $run->startTime;
+		$totalTime = microtime(true) - $run->timings->startTime;
 
 		return [
 			'totalTime' => round($totalTime, 3),
-			'totalTimeMs' => round($totalTime * 1000, 2),
-			'objectsPerSecond' => round($processedCount / max($totalTime, 0.001), 2),
+			'totalTimeMs' => round($totalTime * 1000.0, 2),
+			'objectsPerSecond' => round((float)$processedCount / max((float)$totalTime, 0.001), 2),
 			'totalProcessed' => $processedCount,
 			'totalRequested' => $run->totalObjects,
 			'efficiency' => self::preparedShare(processedCount: $processedCount, totalObjects: $run->totalObjects),
-			'safeguardsMs' => $run->safeguardMs,
-			'prepareMs' => $run->prepareMs,
+			'safeguardsMs' => $run->timings->safeguardMs,
+			'prepareMs' => $run->timings->prepareMs,
 		];
 	}//end bulkPerformance()
 
@@ -759,7 +821,7 @@ class SaveObjects {
 	 */
 	private static function preparedShare(int $processedCount, int $totalObjects): int|float {
 		if ($processedCount > 0) {
-			return round(($processedCount / $totalObjects) * 100, 1);
+			return round(((float) $processedCount / (float) $totalObjects) * 100.0, 1);
 		}
 
 		return 0;
@@ -780,7 +842,7 @@ class SaveObjects {
 
 		$totalProcessed = count($result['saved']) + count($result['updated']) + $unchangedCount;
 
-		return round(($unchangedCount / $totalProcessed) * 100, 1) . '% operations avoided';
+		return (string) round(((float) $unchangedCount / (float) $totalProcessed) * 100.0, 1) . '% operations avoided';
 	}//end deduplicationEfficiency()
 
 	/**
@@ -797,7 +859,7 @@ class SaveObjects {
 	 */
 	private function initializeSaveResult(int $totalObjects): array {
 		$result = $this->emptyChunkResult();
-		$result['statistics'] = ['totalProcessed' => $totalObjects, ...$result['statistics'], 'processingTimeMs' => 0];
+		$result['statistics'] = ['totalProcessed' => $totalObjects, ...(array) $result['statistics'], 'processingTimeMs' => 0];
 
 		return $result;
 	}//end initializeSaveResult()
@@ -899,7 +961,7 @@ class SaveObjects {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md#requirement-a-create-past-an-organisations-cap-is-refused-req-oqp-002
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-a-create-past-an-organisations-cap-is-refused-req-oqp-002
 	 */
 	private static function noteStoredRow(SafeguardBatchRun $batch, BulkSafeguardRun $run): void {
 		if ($run->rowExisting !== null && (string)$run->rowUuid !== '') {
@@ -1066,7 +1128,7 @@ class SaveObjects {
 
 		$run->rowSchema = $this->resolveSafeguardRowSchema(object: $row, defaultSchema: $run->defaultSchema);
 		if ($run->rowSchema === null) {
-			return [$row, $this->schemalessRowRefusal(run: $run)];
+			return [$row, $this->schemalessRowRefusal(row: $row, run: $run)];
 		}
 
 		$this->resolveSafeguardRowTarget(row: $row, run: $run);
@@ -1106,7 +1168,11 @@ class SaveObjects {
 			return $row;
 		}
 
-		return ExplicitReveal::restoreMasked(write: new MaskedWrite(schema: $run->rowSchema, incoming: $row, stored: ($run->rowExisting->getObject() ?? [])));
+		return ExplicitRevealRules::restoreMasked(write: new MaskedWrite(
+			schema: $run->rowSchema,
+			incoming: $row,
+			stored: $run->rowExisting->getObject()
+		));
 	}//end restoreRevealedValues()
 
 	/**
@@ -1115,15 +1181,28 @@ class SaveObjects {
 	 * A row that names no schema in a mixed-schema batch is let through, so the downstream
 	 * preparation records it as invalid with the proper error. A row without a schema
 	 * because the batch schema could not be loaded is refused while RBAC applies: the RBAC
-	 * gate is the check, and skipping it would be a decision to write without one.
+	 * gate is the check, and skipping it would be a decision to write without one. The
+	 * same holds for a row whose own `@self.schema` names a schema that cannot be loaded
+	 * (#5144): imports, flows and MCP reach saveObjects() without the controller's
+	 * refusedRowSchemas() gate, so a failed load must not become an unchecked write.
 	 *
+	 * @param array            $row The row
 	 * @param BulkSafeguardRun $run The safeguard pass
 	 *
 	 * @return string|null
 	 */
-	private function schemalessRowRefusal(BulkSafeguardRun $run): ?string {
-		if ($run->rbac === true && $run->schemaUnresolved === true) {
+	private function schemalessRowRefusal(array $row, BulkSafeguardRun $run): string|null {
+		if ($run->rbac === false) {
+			return null;
+		}
+
+		if ($run->schemaUnresolved === true) {
 			return 'Schema could not be resolved; refusing to write a row whose permissions cannot be checked.';
+		}
+
+		$named = ($row['@self']['schema'] ?? null);
+		if ($named !== null && $named !== '') {
+			return 'The schema this row names could not be loaded; refusing to write a row whose permissions cannot be checked.';
 		}
 
 		return null;
@@ -1438,12 +1517,10 @@ class SaveObjects {
 	 */
 	private function grantsRowAction(BulkSafeguardRun $run): bool {
 		return $this->checks->permissionHandler->hasPermission(
-			schema: $run->rowSchema,
-			action: $run->rowAction,
-			userId: $run->userId(),
-			objectOwner: $run->rowExisting?->getOwner(),
-			_rbac: true,
-			object: $run->rowExisting
+			ask: (new PermissionAsk(schema: $run->rowSchema, action: $run->rowAction))
+				->askedBy(userId: $run->userId(), objectOwner: $run->rowExisting?->getOwner())
+				->about(object: $run->rowExisting, register: null),
+			_rbac: true
 		) === true;
 	}//end grantsRowAction()
 
@@ -1560,7 +1637,7 @@ class SaveObjects {
 		$schema = $run->rowSchema;
 		// A system operation (cron, runAsSystem, the example-set installer) is trusted here as
 		// PermissionHandlerInterface::hasPermission trusts it for the object rule.
-		if (SystemOperationContext::isActive() === true) {
+		if ((new SystemOperationContext())->isActive() === true) {
 			return [$object, null];
 		}
 
@@ -1586,7 +1663,7 @@ class SaveObjects {
 	 * @return string|null
 	 */
 	private static function unguardedPropertyRefusal(Schema $schema): ?string {
-		if ($schema->hasPropertyAuthorization() === true) {
+		if ((new PropertyAuthorization())->hasAny(properties: $schema->getProperties()) === true) {
 			return 'Property authorization is unavailable, so a row of a schema with property rules cannot be checked';
 		}
 
@@ -1682,7 +1759,7 @@ class SaveObjects {
 	 *
 	 * The call-level register wins when the caller named one, because the writer
 	 * stores every row of such a call in that register's table
-	 * (MagicMapper::ultraFastBulkSave()). Screening a row against the register its
+	 * (MagicMapper::ultraFastBulkSaveGroup()). Screening a row against the register its
 	 * `@self.register` names would judge another table than the one written.
 	 * Only without a call-level register does `@self.register` decide.
 	 *
@@ -2388,8 +2465,8 @@ class SaveObjects {
 			'Single-schema preparation completed',
 			[
 				'objectsProcessed' => count($preparedObjects),
-				'timeMs' => round($elapsed * 1000, 2),
-				'speed' => round(count($preparedObjects) / max($elapsed, 0.001), 2),
+				'timeMs' => round($elapsed * 1000.0, 2),
+				'speed' => round((float)count($preparedObjects) / max((float)$elapsed, 0.001), 2),
 			]
 		);
 	}//end logSingleSchemaPreparation()
@@ -2490,6 +2567,7 @@ class SaveObjects {
 		// `image` / `slug` property is not mistaken for the magic-table column of
 		// the same name (openregister#2781).
 		$businessData = $this->extractBusinessData(object: $object, schema: $defaults->schema);
+		$this->droppedProperties?->record(uuid: (string)($object['@self']['uuid'] ?? ''), data: $businessData, schema: $defaults->schema);
 		$selfData['relations'] = (new BulkRelationScanner())->scan(data: $businessData, run: new BulkRelationRun(schema: $defaults->schema));
 		$this->logBulkRelationScan(selfData: $selfData, businessData: $businessData);
 
@@ -2729,7 +2807,7 @@ class SaveObjects {
 	 */
 	private function persistChunkRows(BulkChunkRun $chunk, array $rows): void {
 		$db = $this->reporting->db;
-		if ($db === null || SystemOperationContext::isActive() === false) {
+		if ($db === null || (new SystemOperationContext())->isActive() === false) {
 			$this->persistChunkRowsNow(chunk: $chunk, rows: $rows);
 			return;
 		}
@@ -2772,7 +2850,7 @@ class SaveObjects {
 
 		$this->timedSideEffects(chunk: $chunk, sideEffects: $sideEffects);
 		// Processing time in the result for transparency and performance monitoring.
-		$chunk->result['statistics']['processingTimeMs'] = round((microtime(true) - $chunk->startTime) * 1000, 2);
+		$chunk->result['statistics']['processingTimeMs'] = round((microtime(true) - $chunk->startTime) * 1000.0, 2);
 	}//end persistChunkRowsNow()
 
 	/**
@@ -3164,12 +3242,10 @@ class SaveObjects {
 	 */
 	private function chunkCreateRefusal(PermissionHandlerInterface $handler, BulkCreateCheck $create): ?array {
 		$hasPermission = $handler->hasPermission(
-			schema: $create->schema,
-			action: 'create',
-			userId: $create->userId,
-			objectOwner: $create->owner,
-			_rbac: true,
-			register: $create->registerId
+			ask: (new PermissionAsk(schema: $create->schema, action: 'create'))
+				->askedBy(userId: $create->userId, objectOwner: $create->owner)
+				->about(object: null, register: $create->registerId),
+			_rbac: true
 		);
 		if ($hasPermission === true) {
 			return null;
@@ -3323,7 +3399,9 @@ class SaveObjects {
 	 * @return bool
 	 */
 	private function writesChunkAudit(bool $audit): bool {
-		return $this->reporting->auditTrailMapper !== null && ($audit === true || SystemOperationContext::isActive() === true);
+		$scope = (new SystemOperationContext());
+
+		return $this->reporting->auditTrailMapper !== null && ($audit === true || $scope->isActive() === true);
 	}//end writesChunkAudit()
 
 	/**
@@ -3338,7 +3416,9 @@ class SaveObjects {
 	 */
 	private function dispatchesChunkEvents(bool $events): bool {
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		return $events === true && $this->reporting->eventDispatcher !== null && SystemOperationContext::isActive() === false;
+		$scope = (new SystemOperationContext());
+
+		return $events === true && $this->reporting->eventDispatcher !== null && $scope->isActive() === false;
 	}//end dispatchesChunkEvents()
 
 	/**
@@ -3389,7 +3469,7 @@ class SaveObjects {
 					context: ['error' => $e->getMessage(), 'entries' => count($slice)]
 				);
 				// Inside a system operation the rows roll back with their audit rows.
-				if (SystemOperationContext::isActive() === true) {
+				if ((new SystemOperationContext())->isActive() === true) {
 					throw $e;
 				}
 			}
@@ -3543,13 +3623,10 @@ class SaveObjects {
 		$this->logBulkPersist(count: count($transformedObjects));
 
 		// MAXIMUM PERFORMANCE: Always use ultra-fast bulk operations for large imports.
-		return $this->stores->catalog->tables()->ultraFastBulkSave(
-			insertObjects: $transformedObjects,
-			updateObjects: [],
-			register: $this->persistRegister(register: $register),
-			schema: $this->persistSchema(schema: $schema),
-			needsPreUpdateState: $needsPreUpdateState
-		);
+		$group           = new MagicBulkSaveGroup(insertObjects: $transformedObjects, needsPreUpdateState: $needsPreUpdateState);
+		$group->register = $this->persistRegister(register: $register);
+		$group->schema   = $this->persistSchema(schema: $schema);
+		return $this->stores->catalog->tables()->ultraFastBulkSaveGroup(group: $group);
 	}//end persistChunk()
 
 	/**
@@ -4001,6 +4078,7 @@ class SaveObjects {
 
 		$cached       = ($schemaCache[$selfData['schema']] ?? null);
 		$businessData = $this->extractBusinessData(object: $row->object, schema: $cached);
+		$this->droppedProperties?->record(uuid: (string)($selfData['uuid'] ?? ''), data: $businessData, schema: $cached);
 		if ($this->hasPreparedRelations(selfData: $selfData) === false && $cached !== null) {
 			$selfData['relations'] = (new BulkRelationScanner())->scan(data: $businessData, run: new BulkRelationRun(schema: $cached));
 			$this->logRelationCount(message: '[SaveObjects] Relations scanned in transformation', selfData: $selfData);
@@ -4268,7 +4346,7 @@ class SaveObjects {
 			return [];
 		}
 
-		$declared = array_keys($schema->getProperties() ?? []);
+		$declared = array_keys($schema->getProperties());
 
 		return array_values(array_filter(self::OVERLAPPING_METADATA_FIELDS, static fn (string $field): bool => in_array($field, $declared, true)));
 	}//end declaredMetadataFields()

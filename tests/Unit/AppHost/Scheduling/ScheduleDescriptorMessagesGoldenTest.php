@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\AppHost\Scheduling;
 
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleDescriptor;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleValidationException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -54,13 +55,13 @@ class ScheduleDescriptorMessagesGoldenTest extends TestCase {
 	}//end entries()
 
 	/**
-	 * @dataProvider entries
 	 *
 	 * @param array  $raw      The raw schedule entry.
 	 * @param string $expected The outcome.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('entries')]
 	public function testEachEntryParsesOrIsRefused(array $raw, string $expected): void {
 		try {
 			$schedule = ScheduleDescriptor::fromArray(raw: $raw, index: 3);

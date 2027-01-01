@@ -30,6 +30,8 @@ namespace OCA\OpenRegister\Db;
 use OCA\OpenRegister\Db\Flow\FlowSelection;
 use OCA\OpenRegister\Db\Flow\TriggerLookup;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Kernel\Contracts\ReleasedArguments;
+use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -40,17 +42,119 @@ use OCP\IDBConnection;
  * @template-extends QBMapper<Flow>
  *
  * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
+ *
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods) insert, update and delete are QBMapper's own write methods, overridden only to drop the
+ * shared lookup answers (FlowReadCache) on every flow write.
  */
 class FlowMapper extends QBMapper implements FlowMapperInterface {
+
+	/**
+	 * The release's separate arguments of findAllFlows() after the first two slots, in its positional
+	 * order, with their defaults; `app` and `applicationSlug` were its first two and are also taken by name.
+	 *
+	 * @var array<string,mixed>
+	 */
+	public const FIND_ALL_FLOWS_RELEASED = [
+		'organisation'    => null,
+		'enabled'         => null,
+		'limit'           => 100,
+		'offset'          => 0,
+		'app'             => null,
+		'applicationSlug' => null,
+	];
 	/**
 	 * Constructor.
 	 *
-	 * @param IDBConnection $db The database connection.
+	 * @param IDBConnection      $db    The database connection.
+	 * @param FlowReadCache|null $reads The per-write lookup answers shared across requests, null to read every time.
 	 */
-	public function __construct(IDBConnection $db) {
+	public function __construct(
+		IDBConnection $db,
+		private readonly ?FlowReadCache $reads = null,
+	) {
 		parent::__construct(db: $db, tableName: 'openregister_flows', entityClass: Flow::class);
 
 	}//end __construct()
+
+	/**
+	 * Insert a flow; the shared lookup answers are read again afterwards.
+	 *
+	 * @param Flow $entity The flow.
+	 *
+	 * @return Flow The inserted flow.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-trigger-matching-must-not-scale-with-the-number-of-flows
+	 */
+	#[\Override]
+	public function insert(Entity $entity): Entity {
+		$this->reads?->forget();
+		$inserted = parent::insert(entity: $entity);
+		$this->reads?->forget();
+
+		return $inserted;
+	}//end insert()
+
+	/**
+	 * Update a flow; the shared lookup answers are read again afterwards.
+	 *
+	 * @param Flow $entity The flow.
+	 *
+	 * @return Flow The updated flow.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-trigger-matching-must-not-scale-with-the-number-of-flows
+	 */
+	#[\Override]
+	public function update(Entity $entity): Entity {
+		$this->reads?->forget();
+		$updated = parent::update(entity: $entity);
+		$this->reads?->forget();
+
+		return $updated;
+	}//end update()
+
+	/**
+	 * Delete a flow; the shared lookup answers are read again afterwards.
+	 *
+	 * @param Flow $entity The flow.
+	 *
+	 * @return Flow The deleted flow.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-trigger-matching-must-not-scale-with-the-number-of-flows
+	 */
+	#[\Override]
+	public function delete(Entity $entity): Entity {
+		$this->reads?->forget();
+		$deleted = parent::delete(entity: $entity);
+		$this->reads?->forget();
+
+		return $deleted;
+	}//end delete()
+
+	/**
+	 * The flows a select answers, from the answers shared across requests when there are any.
+	 *
+	 * @param IQueryBuilder $qb The select, run only when nothing is shared.
+	 *
+	 * @return array<int, Flow> The flows.
+	 */
+	private function sharedFlows(IQueryBuilder $qb): array {
+		if ($this->reads === null) {
+			return $this->findEntities(query: $qb);
+		}
+
+		$rows = $this->reads->remember(
+			question: 'flows' . "\0" . $qb->getSQL() . "\0" . json_encode($qb->getParameters()),
+			read: static function () use ($qb): array {
+				$result = $qb->executeQuery();
+				$rows = $result->fetchAll();
+				$result->closeCursor();
+
+				return $rows;
+			}
+		);
+
+		return array_map(callback: fn (array $row): Flow => $this->mapRowToEntity(row: $row), array: $rows);
+	}//end sharedFlows()
 
 	/**
 	 * Find a flow by its public uuid.
@@ -68,6 +172,7 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 	 *
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
 	 */
+	#[\Override]
 	public function findByUuid(string $uuid): Flow {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -91,6 +196,7 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 	 *
 	 * @spec openspec/specs/declared-actions/spec.md#requirement-a-macro-can-name-a-flow-its-schema-declares
 	 */
+	#[\Override]
 	public function findDeclared(string $name, string $schemaSlug): ?Flow {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -127,51 +233,103 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 	 * @param FlowSelection|string|null $selection       Which flows: owning app id, OpenBuild virtual-app slug, organisation uuid and enabled
 	 *                                                   state; a string here is the release's positional `$app`.
 	 * @param ListQuery|string|null     $query           The page size and offset; a string here is the release's positional `$applicationSlug`.
-	 * @param string|null               $organisation    Only flows of this organisation.
-	 * @param bool|null                 $enabled         Only enabled (true) or disabled (false) flows.
-	 * @param int                       $limit           The page size.
-	 * @param int                       $offset          The offset.
-	 * @param string|null               $app             Only flows of this app.
-	 * @param string|null               $applicationSlug Only flows of this OpenBuild virtual app.
+	 * @param mixed                     ...$released     The release's separate filters and page (see FIND_ALL_FLOWS_RELEASED), by
+	 *                                                   name or by position after the first two.
 	 *
 	 * @return array<int, Flow> The flows.
 	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Main's form plus the release's separate arguments.
+	 * @throws \Error When a released argument is named that the release did not take.
 	 *
-	 * @SuppressWarnings(PHPMD.NPathComplexity) The release's positional form is told apart by type.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The release's flag.
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReleasedArguments::read() is the named constructor of the released arguments.
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function findAllFlows(
 		FlowSelection|string|null $selection = new FlowSelection(),
 		ListQuery|string|null $query = new ListQuery(limit: 100, offset: 0),
-		string|null $organisation = null,
-		bool|null $enabled = null,
-		int $limit = 100,
-		int $offset = 0,
-		string|null $app = null,
-		string|null $applicationSlug = null,
+		mixed ...$released,
 	): array {
-		if (is_string($selection) === true || $selection === null) {
-			$app       ??= $selection;
-			$selection   = null;
+		$values = self::slotValues(
+			values: ReleasedArguments::read(given: $released, defaults: self::FIND_ALL_FLOWS_RELEASED)->all(),
+			slots: ['app' => $selection, 'applicationSlug' => $query]
+		);
+
+		return $this->findPage(
+			selection: self::releasedSelection(selection: $selection, values: $values),
+			query: self::releasedQuery(query: $query, values: $values)
+		);
+	}//end findAllFlows()
+
+	/**
+	 * The release's arguments, with a string (or null) that stood in main's first two slots taken as the release's positional value.
+	 *
+	 * A value given by name wins over the one in the slot.
+	 *
+	 * @param array<string,mixed> $values The release's arguments (FIND_ALL_FLOWS_RELEASED's keys).
+	 * @param array<string,mixed> $slots  What stood in each slot, keyed by the release's name for it.
+	 *
+	 * @return array<string,mixed> The arguments.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	private static function slotValues(array $values, array $slots): array {
+		foreach ($slots as $key => $slot) {
+			if (is_string($slot) === true || $slot === null) {
+				$values[$key] ??= $slot;
+			}
 		}
 
-		if (is_string($query) === true || $query === null) {
-			$applicationSlug ??= $query;
-			$query             = null;
+		return $values;
+	}//end slotValues()
+
+	/**
+	 * Main's FlowSelection, unless it was not given or the release's separate filters were.
+	 *
+	 * @param FlowSelection|string|null $selection Main's selection; a string or null in its slot is not one.
+	 * @param array<string,mixed>       $values    The release's arguments (FIND_ALL_FLOWS_RELEASED's keys).
+	 *
+	 * @return FlowSelection The selection to apply.
+	 */
+	private static function releasedSelection(FlowSelection|string|null $selection, array $values): FlowSelection {
+		$filters = [
+			'app'             => $values['app'],
+			'applicationSlug' => $values['applicationSlug'],
+			'organisation'    => $values['organisation'],
+			'enabled'         => $values['enabled'],
+		];
+		if ($selection instanceof FlowSelection === true && $filters === array_fill_keys(array_keys($filters), null)) {
+			return $selection;
 		}
 
-		if ($selection === null || [$organisation, $enabled, $app, $applicationSlug] !== [null, null, null, null]) {
-			$selection = new FlowSelection(app: $app, applicationSlug: $applicationSlug, organisation: $organisation, enabled: $enabled);
+		return new FlowSelection(...$filters);
+	}//end releasedSelection()
+
+	/**
+	 * Main's ListQuery, unless it was not given or the release's separate page was.
+	 *
+	 * @param ListQuery|string|null $query  Main's page; a string or null in its slot is not one.
+	 * @param array<string,mixed>   $values The release's arguments (FIND_ALL_FLOWS_RELEASED's keys).
+	 *
+	 * @return ListQuery The page to read.
+	 */
+	private static function releasedQuery(ListQuery|string|null $query, array $values): ListQuery {
+		if ($query instanceof ListQuery === true && [$values['limit'], $values['offset']] === [100, 0]) {
+			return $query;
 		}
 
-		if ($query === null || [$limit, $offset] !== [100, 0]) {
-			$query = new ListQuery(limit: $limit, offset: $offset);
-		}
+		return new ListQuery(limit: $values['limit'], offset: $values['offset']);
+	}//end releasedQuery()
 
+	/**
+	 * One page of the selected flows, newest first.
+	 *
+	 * @param FlowSelection $selection Which flows.
+	 * @param ListQuery     $query     The page size and offset.
+	 *
+	 * @return array<int, Flow> The flows.
+	 */
+	private function findPage(FlowSelection $selection, ListQuery $query): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($this->getTableName())
@@ -179,33 +337,10 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 			->setMaxResults($query->limit)
 			->setFirstResult($query->offset ?? 0);
 
-		$this->applySelection(qb: $qb, selection: $selection);
+		$selection->restrict(qb: $qb, db: $this->db);
 
 		return $this->findEntities(query: $qb);
-	}//end findAllFlows()
-
-	/**
-	 * Restrict a query to the selected flows: app, slug and organisation, then enabled.
-	 *
-	 * @param IQueryBuilder $qb        The query.
-	 * @param FlowSelection $selection Which flows.
-	 *
-	 * @return void
-	 */
-	private function applySelection(IQueryBuilder $qb, FlowSelection $selection): void {
-		foreach ($selection->columnValues() as $column => $value) {
-			$qb->andWhere($qb->expr()->eq($column, $qb->createNamedParameter($value)));
-		}
-
-		if ($selection->enabled !== null) {
-			$qb->andWhere(
-				$qb->expr()->eq(
-					'enabled',
-					$qb->createNamedParameter($selection->enabled, IQueryBuilder::PARAM_BOOL)
-				)
-			);
-		}
-	}//end applySelection()
+	}//end findPage()
 
 	/**
 	 * Count flows matching the same scoping as findAllFlows().
@@ -216,12 +351,13 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function countFlows(FlowSelection $selection=new FlowSelection()): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select($qb->func()->count('*', 'total'))
 			->from($this->getTableName());
 
-		$this->applySelection(qb: $qb, selection: $selection);
+		$selection->restrict(qb: $qb, db: $this->db);
 
 		$result = $qb->executeQuery();
 		$row = $result->fetch();
@@ -245,17 +381,9 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 	 *
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
 	 */
+	#[\Override]
 	public function findByTrigger(TriggerLookup $lookup): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('trigger', $qb->createNamedParameter($lookup->trigger)))
-			->andWhere(
-				$qb->expr()->eq(
-					'enabled',
-					$qb->createNamedParameter(true, IQueryBuilder::PARAM_BOOL)
-				)
-			);
+		$qb = $this->enabledWithTrigger(trigger: $lookup->trigger);
 
 		// An empty trigger_register/trigger_schema means "any", so a row matches
 		// when its restriction is null/empty OR equals the subject's. Writing
@@ -270,9 +398,9 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 			);
 		}
 
-		$this->applySelection(qb: $qb, selection: new FlowSelection(organisation: $lookup->organisation));
+		(new FlowSelection(organisation: $lookup->organisation))->restrict(qb: $qb, db: $this->db);
 
-		return $this->findEntities(query: $qb);
+		return $this->sharedFlows(qb: $qb);
 	}//end findByTrigger()
 
 	/**
@@ -284,18 +412,10 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 	 *
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
 	 */
+	#[\Override]
 	public function findScheduled(?string $organisation = null): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('trigger', $qb->createNamedParameter(Flow::TRIGGER_SCHEDULE)))
-			->andWhere(
-				$qb->expr()->eq(
-					'enabled',
-					$qb->createNamedParameter(true, IQueryBuilder::PARAM_BOOL)
-				)
-			)
-			->andWhere($qb->expr()->isNotNull('cron'))
+		$qb = $this->enabledWithTrigger(trigger: Flow::TRIGGER_SCHEDULE);
+		$qb->andWhere($qb->expr()->isNotNull('cron'))
 			->andWhere($qb->expr()->neq('cron', $qb->createNamedParameter('')));
 
 		if ($organisation !== null && $organisation !== '') {
@@ -304,6 +424,65 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 
 		return $this->findEntities(query: $qb);
 	}//end findScheduled()
+
+	/**
+	 * A select of the enabled flows wired to one trigger.
+	 *
+	 * @param string $trigger The catalog trigger id.
+	 *
+	 * @return IQueryBuilder The select, to narrow further.
+	 */
+	private function enabledWithTrigger(string $trigger): IQueryBuilder {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from($this->getTableName())
+			->where($qb->expr()->eq('trigger', $qb->createNamedParameter($trigger)))
+			->andWhere(
+				$qb->expr()->eq(
+					'enabled',
+					$qb->createNamedParameter(true, IQueryBuilder::PARAM_BOOL)
+				)
+			);
+
+		return $qb;
+	}//end enabledWithTrigger()
+
+	/**
+	 * The flows, enabled or not, whose graph holds a node of one type.
+	 *
+	 * A text match on the stored `nodes` JSON narrows the rows; the caller
+	 * still reads the node list itself, so a type named in another field
+	 * of a node never counts. The column is cast to text first: on
+	 * PostgreSQL `nodes` is `json`, which has no LIKE, and the failed
+	 * statement would abort the transaction the caller runs in.
+	 *
+	 * @param string $nodeType The node type, e.g. `openregister.trigger-calendar`.
+	 *
+	 * @return array<int, Flow>
+	 *
+	 * `nodes` is a json column. PostgreSQL has no LIKE on json, and its error
+	 * aborts the surrounding transaction: a flow run that wrote an object
+	 * (the calendar index listener calls this on every object write) then
+	 * failed on its next write. castColumn() casts it to text per platform first.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-like-matches-percent-underscore-and-backslash-literally
+	 * @spec openspec/specs/file-actions/spec.md#requirement-swapping-the-store-is-proven-end-to-end-req-rds-005
+	 */
+	#[\Override]
+	public function findWithNodeType(string $nodeType): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from($this->getTableName())
+			->where(
+				$qb->expr()->like(
+					$qb->expr()->castColumn(column: 'nodes', type: IQueryBuilder::PARAM_STR),
+					$qb->createNamedParameter('%' . $this->db->escapeLikeParameter($nodeType) . '%')
+				)
+			);
+
+		return $this->sharedFlows(qb: $qb);
+	}//end findWithNodeType()
 
 	/**
 	 * The ids of the flows one user owns.
@@ -320,6 +499,7 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 	 *
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
 	 */
+	#[\Override]
 	public function findIdsOwnedBy(string $uid): array {
 		if (trim($uid) === '') {
 			return [];
@@ -330,6 +510,17 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 			->from($this->getTableName())
 			->where($qb->expr()->eq('owner', $qb->createNamedParameter($uid)));
 
+		return self::uuidsOf(qb: $qb);
+	}//end findIdsOwnedBy()
+
+	/**
+	 * The uuids a select of the `uuid` column answers.
+	 *
+	 * @param IQueryBuilder $qb The select.
+	 *
+	 * @return array<int, string> The uuids.
+	 */
+	private static function uuidsOf(IQueryBuilder $qb): array {
 		$result = $qb->executeQuery();
 		$ids = [];
 		while (($row = $result->fetch()) !== false) {
@@ -339,7 +530,7 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 		$result->closeCursor();
 
 		return $ids;
-	}//end findIdsOwnedBy()
+	}//end uuidsOf()
 
 	/**
 	 * Every flow that declares its own retention override.
@@ -351,6 +542,7 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 	 *
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-execution-history/spec.md
 	 */
+	#[\Override]
 	public function findWithRetentionOverride(): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')

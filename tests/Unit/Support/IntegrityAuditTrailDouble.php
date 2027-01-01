@@ -27,7 +27,13 @@ namespace OCA\OpenRegister\Tests\Unit\Support;
 
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use PHPUnit\Framework\MockObject\MockObject;
+use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
+use OCP\IDBConnection;
+use OCP\IRequest;
+use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use ReflectionMethod;
 
@@ -44,8 +50,15 @@ final class IntegrityAuditTrailDouble {
 	 * @return AuditTrailMapper&MockObject
 	 */
 	public static function create(TestCase $test): AuditTrailMapper&MockObject {
-		return $test->getMockBuilder(AuditTrailMapper::class)
-			->disableOriginalConstructor()
+		$services = new AuditTrailMapperServices(
+			(new \PHPUnit\Framework\MockObject\MockBuilder($test, ContainerInterface::class))->getMock(),
+			(new \PHPUnit\Framework\MockObject\MockBuilder($test, LoggerInterface::class))->getMock(),
+			(new \PHPUnit\Framework\MockObject\MockBuilder($test, IUserSession::class))->getMock(),
+			(new \PHPUnit\Framework\MockObject\MockBuilder($test, IRequest::class))->getMock()
+		);
+
+		return (new \PHPUnit\Framework\MockObject\MockBuilder($test, AuditTrailMapper::class))
+			->setConstructorArgs([(new \PHPUnit\Framework\MockObject\MockBuilder($test, IDBConnection::class))->getMock(), $services])
 			->onlyMethods(self::stubbedMethods())
 			->getMock();
 	}//end create()

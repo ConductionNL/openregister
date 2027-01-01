@@ -53,6 +53,8 @@ use OCP\ICacheFactory;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -62,29 +64,33 @@ use ReflectionProperty;
 
 /**
  * The connection double replaces `*PREFIX*` with `nc_`, as Nextcloud's does.
- *
- * @covers \OCA\OpenRegister\BackgroundJob\BlobMigrationJob
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicStatisticsHandler
- * @covers \OCA\OpenRegister\Service\Object\CacheHandler
- * @covers \OCA\OpenRegister\Service\Object\ReferentialIntegrityService
- * @covers \OCA\OpenRegister\Service\SettingsService
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\DateTimeNormalizer
- * @uses \OCA\OpenRegister\Db\JsonArrayColumn
- * @uses \OCA\OpenRegister\Db\Register\MagicMappingConfig
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Service\Object\CacheHandlerRuntime
- * @uses \OCA\OpenRegister\Service\Object\CacheHandlerStores
- * @uses \OCA\OpenRegister\Service\Object\CacheNameScopeSources
- * @uses \OCA\OpenRegister\Service\Object\IntegrityCascadeControls
- * @uses \OCA\OpenRegister\Service\Object\IntegrityRelationIndex
- * @uses \OCA\OpenRegister\Service\Object\IntegrityStorage
- * @uses \OCA\OpenRegister\Service\Object\MagicNameLoadRun
- * @uses \OCA\OpenRegister\Service\Object\NameTableQuery
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicTableSql
  */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\BlobMigrationJob::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicStatisticsHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\CacheHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\ReferentialIntegrityService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\SettingsService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DateTimeNormalizer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\MagicMappingConfig::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\CacheHandlerRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\CacheHandlerStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\CacheNameScopeSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\IntegrityCascadeControls::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\IntegrityRelationIndex::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\IntegrityStorage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\MagicNameLoadRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\NameTableQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\EmptyTables::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SchemaTypeConverter::class)]
 class ConfiguredTablePrefixTest extends TestCase {
 	private const TABLE = 'nc_openregister_table_1_7';
 

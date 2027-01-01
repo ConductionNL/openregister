@@ -34,7 +34,7 @@ namespace OCA\OpenRegister\AppHost\Observability;
  *
  * @psalm-immutable
  *
- * @spec openspec/changes/apphost-observability-engine/tasks.md#task-1.1
+ * @spec openspec/specs/apphost-observability/spec.md
  */
 final class HealthCheckDescriptor {
 	/**
@@ -138,7 +138,7 @@ final class HealthCheckDescriptor {
 	 *
 	 * @throws ObservabilityValidationException When the entry is malformed.
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-1.1
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	public static function fromArray(array $raw, int $index = 0): self {
 		$type = self::oneOf(value: $raw['type'] ?? null, rule: ['allowed' => self::TYPES, 'message' => 'Unknown health check type "%s" (allowed: %s).']);
@@ -147,18 +147,30 @@ final class HealthCheckDescriptor {
 			rule: ['allowed' => self::SEVERITIES, 'message' => 'Invalid severity "%s" for health check (allowed: %s).']
 		);
 
-		$id = $raw['id'] ?? $type . '_' . $index;
-		if (is_string($id) === false || $id === '') {
-			throw new ObservabilityValidationException('Health check id must be a non-empty string.');
-		}
-
 		return new self(
-			id: $id,
+			id: self::idOf(id: $raw['id'] ?? $type . '_' . $index),
 			type: $type,
 			severity: $severity,
 			target: self::targetOf(type: $type, raw: $raw)
 		);
 	}//end fromArray()
+
+	/**
+	 * A health check id, checked to be a non-empty string.
+	 *
+	 * @param mixed $id The declared id, or the generated default.
+	 *
+	 * @return string
+	 *
+	 * @throws ObservabilityValidationException When it is not a non-empty string.
+	 */
+	private static function idOf(mixed $id): string {
+		if (is_string($id) === false || $id === '') {
+			throw new ObservabilityValidationException('Health check id must be a non-empty string.');
+		}
+
+		return $id;
+	}//end idOf()
 
 	/**
 	 * What a check of this type looks at: an app, an app config key, or nothing.
@@ -192,7 +204,7 @@ final class HealthCheckDescriptor {
 	 *
 	 * @throws ObservabilityValidationException When the value is not in the set.
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-1.1
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	private static function oneOf(mixed $value, array $rule): string {
 		if (is_string($value) === false || in_array($value, $rule['allowed'], true) === false) {
@@ -213,11 +225,11 @@ final class HealthCheckDescriptor {
 	 *
 	 * @throws ObservabilityValidationException When the app id is missing or malformed.
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-1.1
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	private static function appId(array $raw): string {
 		$app = $raw['app'] ?? null;
-		if (is_string($app) === false || preg_match('/^[a-z0-9_-]+$/i', $app) !== 1) {
+		if (is_string($app) === false || preg_match('/^[a-z0-9_-]+$/iD', $app) !== 1) {
 			throw new ObservabilityValidationException('appEnabled check requires a valid "app" id.');
 		}
 
@@ -233,7 +245,7 @@ final class HealthCheckDescriptor {
 	 *
 	 * @throws ObservabilityValidationException When the key is empty or the assertion unknown.
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-1.1
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	private static function appConfigTarget(array $raw): HealthCheckTarget {
 		$key = $raw['key'] ?? null;

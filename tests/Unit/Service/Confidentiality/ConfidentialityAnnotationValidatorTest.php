@@ -10,13 +10,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Confidentiality;
 
 use OCA\OpenRegister\Service\Confidentiality\ConfidentialityAnnotationValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A confidentiality block is checked against the schema's own properties.
- *
- * @covers \OCA\OpenRegister\Service\Confidentiality\ConfidentialityAnnotationValidator
  */
+#[CoversClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ConfidentialityAnnotationValidatorTest extends TestCase {
 
 	private const PROPERTIES = [
@@ -111,7 +113,49 @@ final class ConfidentialityAnnotationValidatorTest extends TestCase {
 		$this->assertSame(['clearance for tier "confidential" must be a group name'], self::faults(self::block(['clearance' => ['confidential' => '']])));
 	}
 
+	public function testEveryBadClearanceEntryIsReportedInOrder(): void {
+		$this->assertSame(
+			[
+				'clearance for tier "confidential" must be a group name',
+				'clearance names tier "secret", which is not one of tiers',
+			],
+			self::faults(self::block(['clearance' => ['confidential' => 7, 'secret' => 'college', 'public' => 'iedereen']]))
+		);
+	}
+
 	public function testANonObjectBlockIsRefused(): void {
 		$this->assertSame(['must be an object with tiers, tierProperty and clearance'], self::faults('confidential'));
+	}
+
+	public function testANonListOrNonStringTierIsRefusedOnce(): void {
+		$this->assertSame(['tiers must list at least one tier, least restrictive first'], self::faults(self::block(['tiers' => 'public'])));
+		$this->assertSame(['tiers must be non-empty strings'], self::faults(self::block(['tiers' => ['public', 7, '', '']])));
+		$this->assertSame(
+			['tiers must be non-empty strings', 'tiers names "public" twice'],
+			self::faults(self::block(['tiers' => [7, 'public', 'public', 'public']]))
+		);
+	}
+
+	public function testAMissingOrBlankTierPropertyMustNameAProperty(): void {
+		$block = self::block();
+		unset($block['tierProperty']);
+		$this->assertSame(['tierProperty must name a property'], self::faults($block));
+		$this->assertSame(['tierProperty must name a property'], self::faults(self::block(['tierProperty' => ''])));
+		$this->assertSame(['tierProperty must name a property'], self::faults(self::block(['tierProperty' => 7])));
+	}
+
+	public function testAnAbsentClearanceIsJudgedLikeAnEmptyOne(): void {
+		$block = self::block();
+		unset($block['clearance']);
+		$this->assertSame(['clearance must name the group required for at least one tier'], self::faults($block));
+		$this->assertSame([], self::faults(array_merge($block, ['tiers' => ['public']])));
+		$this->assertSame(['clearance must map tiers to group names'], self::faults(self::block(['clearance' => 'raadsleden'])));
+	}
+
+	public function testAnAbsentGroundOrReleasePropertyIsAllowed(): void {
+		$block = self::block();
+		unset($block['groundProperty'], $block['releaseAtProperty']);
+		$this->assertSame([], self::faults($block));
+		$this->assertSame(['groundProperty must name a property'], self::faults(self::block(['groundProperty' => ''])));
 	}
 }

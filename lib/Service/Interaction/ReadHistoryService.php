@@ -50,11 +50,12 @@ namespace OCA\OpenRegister\Service\Interaction;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingReadLogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ProcessingReadsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ReadHistoryInterface;
-use OCA\OpenRegister\Service\ProcessingLogService;
-use OCA\OpenRegister\Service\ProcessingRead;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\ReadRuleResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingRead;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -104,18 +105,42 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 	public const REASON_UNAVAILABLE = ReadHistoryInterface::REASON_UNAVAILABLE;
 
 	/**
+	 * Recorded processing-log entries after which the log is flushed at once, so a
+	 * long-running process (cron, an occ command) does not hold every entry until it ends.
+	 *
+	 * @var integer
+	 */
+	public const PENDING_READS_MAX = 100;
+
+	/**
+	 * Whether the end-of-request flush of the processing log is registered.
+	 *
+	 * @var boolean
+	 */
+	private bool $flushRegistered = false;
+
+	/**
+	 * Processing-log entries recorded since the last flush.
+	 *
+	 * @var integer
+	 */
+	private int $pendingReads = 0;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param AuditTrailMapperInterface   $auditTrails The audit trail, which holds the read rows.
-	 * @param SettingsServiceInterface    $settings    Reads `retention.auditTrailsEnabled`.
+	 * @param AppSettingsInterface        $settings    Reads `retention.auditTrailsEnabled`.
 	 * @param ContainerInterface $container   Resolves the processing log lazily.
 	 * @param LoggerInterface    $logger      Logger.
+	 * @param ReadRuleResolverInterface|null $readRules Names the read rule that granted a read; null names none.
 	 */
 	public function __construct(
 		private readonly AuditTrailMapperInterface $auditTrails,
-		private readonly SettingsServiceInterface $settings,
+		private readonly AppSettingsInterface $settings,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
+		private readonly ?ReadRuleResolverInterface $readRules = null,
 	) {
 	}//end __construct()
 
@@ -134,7 +159,7 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 		try {
 			$retention = $this->settings->getRetentionSettingsOnly();
 			return ($retention['auditTrailsEnabled'] ?? true) !== false;
-		} catch (\Exception $e) {
+		} catch (\Throwable $e) {
 			return true;
 		}
 
@@ -143,40 +168,45 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 	/**
 	 * Register an audited read of an object on the audit trail.
 	 *
-	 * Writes the `read` row when the caller did not opt out (`$audit`) and the
-	 * instance records audit trails. A write failure is NOT swallowed: the
-	 * audit trail is a legal record and its failure must stay visible, exactly
-	 * as it was when `GetObject` wrote the row itself.
+	 * Builds the `read` row when the caller did not opt out (`$audit`) and the
+	 * instance records audit trails; the row is written when the request ends,
+	 * with every other read row of the request (AuditTrailMapper::deferRead()).
+	 * A failed write is logged at error level.
+	 *
+	 * An internal load that must not be audited does not call this at all.
 	 *
 	 * @param ObjectEntity $object The object that was read.
-	 * @param bool         $audit  False for an internal load that must not be audited.
 	 *
-	 * @return AuditTrail|null The row written, or null when none was due.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Mirrors the `audit` flag of GetObject::find()'s request.
+	 * @return AuditTrail|null The row, written when the request ends, or null when none was due.
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-every-user-facing-read-of-an-object-is-logged-as-a-read
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
 	 */
-	public function registerAuditRead(ObjectEntity $object, bool $audit = true): ?AuditTrail {
-		if ($audit === false || $this->isAuditTrailEnabled() === false) {
+	#[\Override]
+	public function registerAuditRead(ObjectEntity $object): ?AuditTrail {
+		if ($this->isAuditTrailEnabled() === false) {
 			return null;
 		}
 
-		return $this->auditTrails->createAuditTrail(old: null, new: $object, action: self::READ_ACTION);
+		// The rule that let the reader see the object, digested by the one helper every
+		// read path shares; null when no rule mediated the read.
+		$rule = $this->readRules?->resolve(object: $object);
+
+		return $this->auditTrails->deferRead(object: $object, ruleDigest: $rule?->digest, ruleVersion: $rule?->version);
 
 	}//end registerAuditRead()
 
 	/**
 	 * Register a read of an object on the AVG processing log.
 	 *
-	 * Delegates to ProcessingLogService unchanged: the schema opt-in, the
-	 * attribution, the fallback activity, the subject identifier and the
-	 * storage are all its own. Neither the instance audit setting nor a
+	 * Delegates to the processing log (ProcessingReadLogInterface) unchanged:
+	 * the schema opt-in, the attribution, the fallback activity, the subject
+	 * identifier and the storage are all its own. Neither the instance audit setting nor a
 	 * `_audit: false` flag reaches this path, because the processing log must
 	 * record every processing of personal data (AVG art. 5(2), art. 30).
 	 *
 	 * Fail-soft, like the hook it replaces: a logging failure never breaks
-	 * the read. ProcessingLogService keeps a failed flush buffered for retry.
+	 * the read. The processing log keeps a failed flush buffered for retry.
 	 *
 	 * @param ObjectEntity $object The object that was read.
 	 * @param string       $action `read` or `export`.
@@ -185,11 +215,12 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 	 *
 	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#requirement-reads-of-personal-data-are-registered-through-the-one-read-registration
 	 */
+	#[\Override]
 	public function registerProcessingRead(ObjectEntity $object, string $action = self::READ_ACTION): void {
 		try {
-			$service = $this->container->get(ProcessingLogService::class);
+			$service = $this->container->get(ProcessingReadLogInterface::class);
 			$service->recordRead(object: $object, read: new ProcessingRead(action: $action));
-			$service->flush();
+			$this->flushAtShutdown(recorded: 1);
 		} catch (\Throwable $e) {
 			$this->logger->debug(
 				message: '[AVG] processing-log read hook skipped',
@@ -203,7 +234,7 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 	 * Register a list or search read on the AVG processing log.
 	 *
 	 * One collapsed entry per register and schema in the result, through
-	 * ProcessingLogService::recordReadList, which applies the same `logReads`
+	 * ProcessingReadLogInterface::recordReadList, which applies the same `logReads`
 	 * opt-in as a single read and carries the query parameters. A row that
 	 * is a rendered array is read by its `@self` block; a row that names no
 	 * uuid, register and schema cannot be attributed and is reported in the
@@ -223,12 +254,12 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 		}
 
 		try {
-			$service = $this->container->get(ProcessingLogService::class);
+			$service = $this->container->get(ProcessingReadLogInterface::class);
 			foreach ($groups as $group) {
 				$service->recordReadList(objects: $group, read: new ProcessingRead(action: $read->action, query: $read->query));
 			}
 
-			$service->flush();
+			$this->flushAtShutdown(recorded: count($groups));
 		} catch (\Throwable $e) {
 			$this->logger->debug(
 				message: '[AVG] processing-log list read hook skipped',
@@ -237,6 +268,50 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 		}
 
 	}//end registerListRead()
+
+	/**
+	 * Flush the processing log once, when the request or run ends.
+	 *
+	 * Reads are only recorded while the response renders; this writes every
+	 * pending entry in one batch afterwards. Fail-soft, like the registration:
+	 * the processing log keeps a failed flush buffered for retry.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-one-request-flushes-as-one-batch
+	 */
+	public function flushProcessingLog(): void {
+		$this->pendingReads = 0;
+		try {
+			$this->container->get(ProcessingReadLogInterface::class)->flush();
+		} catch (\Throwable $e) {
+			$this->logger->debug(
+				message: '[AVG] processing-log flush skipped',
+				context: ['exception' => $e->getMessage()]
+			);
+		}
+
+	}//end flushProcessingLog()
+
+	/**
+	 * Register the one end-of-request flush of the processing log, and flush at once
+	 * when PENDING_READS_MAX entries are waiting.
+	 *
+	 * @param int $recorded The entries just recorded.
+	 *
+	 * @return void
+	 */
+	private function flushAtShutdown(int $recorded): void {
+		if ($this->flushRegistered === false) {
+			$this->flushRegistered = true;
+			register_shutdown_function([$this, 'flushProcessingLog']);
+		}
+
+		$this->pendingReads += $recorded;
+		if ($this->pendingReads >= self::PENDING_READS_MAX) {
+			$this->flushProcessingLog();
+		}
+	}//end flushAtShutdown()
 
 	/**
 	 * Register a list or search read with its query parameters, as a read.
@@ -251,6 +326,7 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 	 *
 	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#requirement-reads-of-personal-data-are-registered-through-the-one-read-registration
 	 */
+	#[\Override]
 	public function registerQueriedRead(array $objects, array $query): void {
 		$this->registerListRead(objects: $objects, read: new ProcessingListRead(query: $query));
 	}//end registerQueriedRead()
@@ -377,6 +453,7 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-the-recent-lens-says-why-it-is-empty
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-recently-opened-is-read-from-the-audit-trail
 	 */
+	#[\Override]
 	public function resolveRecentLens(?string $userId): array {
 		if ($userId === null || $userId === '') {
 			return ['available' => false, 'reason' => self::REASON_ANONYMOUS, 'views' => []];

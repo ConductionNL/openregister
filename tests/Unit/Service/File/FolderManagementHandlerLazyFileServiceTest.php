@@ -17,7 +17,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/object-files-follow-object-access/specs/file-actions/spec.md#requirement-openregisters-own-account-holds-every-managed-folder-req-ofoa-001
+ * @spec openspec/specs/file-actions/spec.md#requirement-openregisters-own-account-holds-every-managed-folder-req-ofoa-001
  */
 
 declare(strict_types=1);
@@ -33,7 +33,13 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
-use OCA\OpenRegister\Service\FileHandlerSupportInterface;
+use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
+use OCA\OpenRegister\Service\File\FolderSignals;
+use OCA\OpenRegister\Service\File\FolderCaller;
+use OCA\OpenRegister\Service\File\FolderRecordMappers;
+use OCA\OpenRegister\Service\File\FolderTree;
+use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
+use OCA\OpenRegister\Tests\Unit\Support\FolderDenialAuditDispatcher;
 use OCP\Files\Config\IUserMountCache;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
@@ -56,15 +62,22 @@ class FolderManagementHandlerLazyFileServiceTest extends TestCase {
 	 */
 	private function handler(?ContainerInterface $container, IRootFolder $rootFolder): FolderManagementHandler {
 		return new FolderManagementHandler(
-			rootFolder: $rootFolder,
-			objectEntityMapper: $this->createMock(MagicMapper::class),
-			registerMapper: $this->createMock(RegisterMapper::class),
-			userSession: $this->createMock(IUserSession::class),
-			groupManager: $this->createMock(IGroupManager::class),
-			logger: $this->createMock(LoggerInterface::class),
-			auditTrailMapper: $this->createMock(AuditTrailMapper::class),
-			mountCache: $this->createMock(IUserMountCache::class),
-			folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class),
+			services: new FolderManagementHandlerServices(
+				tree: new FolderTree($rootFolder, $this->createMock(IUserMountCache::class)),
+				records: new FolderRecordMappers(
+					$this->createMock(MagicMapper::class),
+					$this->createMock(RegisterMapper::class),
+					$this->createMock(RegisterFolderRecordsInterface::class)
+				),
+				caller: new FolderCaller(
+					$this->createMock(IUserSession::class),
+					$this->createMock(IGroupManager::class)
+				),
+				signals: new FolderSignals(
+					$this->createMock(LoggerInterface::class),
+					new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $this->createMock(LoggerInterface::class))
+				)
+			),
 			fileService: null,
 			container: $container
 		);
@@ -79,13 +92,13 @@ class FolderManagementHandlerLazyFileServiceTest extends TestCase {
 		$account = $this->createMock(IUser::class);
 		$account->method('getUID')->willReturn('openregister');
 
-		$fileService = $this->createMock(FileHandlerSupportInterface::class);
+		$fileService = $this->createMock(FileAccountInterface::class);
 		$fileService->method('getUser')->willReturn($account);
 
 		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->once())
 			->method('get')
-			->with(FileHandlerSupportInterface::class)
+			->with(FileAccountInterface::class)
 			->willReturn($fileService);
 
 		$folder = $this->createMock(Folder::class);

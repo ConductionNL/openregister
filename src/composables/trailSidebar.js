@@ -1,4 +1,4 @@
-/**
+/*!
  * What the audit trail and search trail sidebars share: the filter and
  * statistics components they render, and the user and date range filter
  * state with the user options taken from the loaded trail list.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import CountListItem from '../components/shared/CountListItem.vue'
 import SidebarStatCard from '../components/shared/SidebarStatCard.vue'
 import StatisticsSidebarTab from '../components/shared/StatisticsSidebarTab.vue'
@@ -16,6 +17,18 @@ import SidebarFilterSelect from '../sidebars/SidebarFilterSelect.vue'
 import { trailUserOptions } from '../services/trailFilters.js'
 
 /**
+ * The filter and statistics components every trail sidebar renders.
+ */
+const TRAIL_SIDEBAR_COMPONENTS = {
+	CountListItem,
+	ScopeFiltersTab,
+	SidebarFilterSelect,
+	SidebarStatCard,
+	StatisticsSidebarTab,
+	TrailUserDateFields,
+}
+
+/**
  * A mixin for a trail sidebar.
  *
  * @param {Function} trailList Returns the trail list the users are taken from
@@ -23,14 +36,7 @@ import { trailUserOptions } from '../services/trailFilters.js'
  */
 export function trailSidebar(trailList) {
 	return {
-		components: {
-			CountListItem,
-			ScopeFiltersTab,
-			SidebarFilterSelect,
-			SidebarStatCard,
-			StatisticsSidebarTab,
-			TrailUserDateFields,
-		},
+		components: { ...TRAIL_SIDEBAR_COMPONENTS },
 
 		data() {
 			return {

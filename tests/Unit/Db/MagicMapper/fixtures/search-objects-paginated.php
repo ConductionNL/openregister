@@ -755,7 +755,7 @@ return array (
     'calls' => 
     array (
       0 => 'register find [404,false,false]',
-      1 => 'findMultiple [["u1"],false,null]',
+      1 => 'findMultiple [["u1"],false,null,null]',
       2 => 'searchAcross [{"register":404,"schema":2,"_search":"x","_ids":["u1"],"_rbac":true,"_multitenancy":true},[]]',
       3 => 'countAcross [{"register":404,"schema":2,"_search":"x","_ids":["u1"],"_rbac":true,"_multitenancy":true},[]]',
     ),
@@ -783,10 +783,10 @@ return array (
     array (
       0 => 'register find [1,false,false]',
       1 => 'schema find [2,[],false,false]',
-      2 => 'countTable [{"_rbac":true,"_multitenancy":true,"@self":{"schema":2}},"register:1","schema:2"]',
-      3 => 'schema find [3,[],false,false]',
-      4 => 'countTable [{"_rbac":true,"_multitenancy":true,"@self":{"schema":3}},"register:1","schema:3"]',
-      5 => 'searchAcross [{"@self":{"schema":[2,3]},"register":1,"_rbac":true,"_multitenancy":true},[{"register":"register:1","schema":"schema:2"},{"register":"register:1","schema":"schema:3"}]]',
+      2 => 'schema find [3,[],false,false]',
+      3 => 'searchAcross [{"@self":{"schema":[2,3]},"register":1,"_rbac":true,"_multitenancy":true},[{"register":"register:1","schema":"schema:2"},{"register":"register:1","schema":"schema:3"}]]',
+      4 => 'countTable [{"_rbac":true,"_multitenancy":true,"@self":{"schema":2}},"register:1","schema:2"]',
+      5 => 'countTable [{"_rbac":true,"_multitenancy":true,"@self":{"schema":3}},"register:1","schema:3"]',
     ),
     'log' => 
     array (
@@ -1019,10 +1019,10 @@ return array (
       0 => 'register find [1,false,false]',
       1 => 'register find [5,false,false]',
       2 => 'schema find [2,[],false,false]',
-      3 => 'countTable [{"_ids":["a"],"_relations_contains":"u","_rbac":true,"_multitenancy":true,"@self":{"schema":2}},"register:1","schema:2"]',
-      4 => 'schema find [3,[],false,false]',
-      5 => 'countTable [{"_ids":["a"],"_relations_contains":"u","_rbac":true,"_multitenancy":true,"@self":{"schema":3}},"register:1","schema:3"]',
-      6 => 'searchAcross [{"_schemas":[2,3],"_registers":["1","5"],"_ids":["a"],"_relations_contains":"u","_rbac":true,"_multitenancy":true},[{"register":"register:1","schema":"schema:2"},{"register":"register:1","schema":"schema:3"}]]',
+      3 => 'schema find [3,[],false,false]',
+      4 => 'searchAcross [{"_schemas":[2,3],"_registers":["1","5"],"_ids":["a"],"_relations_contains":"u","_rbac":true,"_multitenancy":true},[{"register":"register:1","schema":"schema:2"},{"register":"register:1","schema":"schema:3"}]]',
+      5 => 'countTable [{"_ids":["a"],"_relations_contains":"u","_rbac":true,"_multitenancy":true,"@self":{"schema":2}},"register:1","schema:2"]',
+      6 => 'countTable [{"_ids":["a"],"_relations_contains":"u","_rbac":true,"_multitenancy":true,"@self":{"schema":3}},"register:1","schema:3"]',
     ),
     'log' => 
     array (
@@ -1288,8 +1288,8 @@ return array (
     array (
       0 => 'register find [1,false,false]',
       1 => 'schema find [2,[],false,false]',
-      2 => 'countTable [{"_rbac":true,"_multitenancy":true,"@self":{"schema":2}},"register:1","schema:2"]',
-      3 => 'searchAcross [{"@self":{"schemas":["2"]},"register":"1","_rbac":true,"_multitenancy":true},[{"register":"register:1","schema":"schema:2"}]]',
+      2 => 'searchAcross [{"@self":{"schemas":["2"]},"register":"1","_rbac":true,"_multitenancy":true},[{"register":"register:1","schema":"schema:2"}]]',
+      3 => 'countTable [{"_rbac":true,"_multitenancy":true,"@self":{"schema":2}},"register:1","schema:2"]',
     ),
     'log' => 
     array (
@@ -1437,8 +1437,8 @@ return array (
     array (
       0 => 'register find [5,false,false]',
       1 => 'schema find [2,[],false,false]',
-      2 => 'countTable [{"_rbac":true,"_multitenancy":true,"@self":{"schema":2}},"register:5","schema:2"]',
-      3 => 'searchAcross [{"_schemas":[2],"register":1,"_registers":[5],"_rbac":true,"_multitenancy":true},[{"register":"register:5","schema":"schema:2"}]]',
+      2 => 'searchAcross [{"_schemas":[2],"register":1,"_registers":[5],"_rbac":true,"_multitenancy":true},[{"register":"register:5","schema":"schema:2"}]]',
+      3 => 'countTable [{"_rbac":true,"_multitenancy":true,"@self":{"schema":2}},"register:5","schema:2"]',
     ),
     'log' => 
     array (
@@ -1586,8 +1586,8 @@ return array (
     array (
       0 => 'register find [1,false,false]',
       1 => 'schema find [2,[],false,false]',
-      2 => 'countTable [{"_rbac":true,"_multitenancy":true,"@self":{"schema":2}},"register:1","schema:2"]',
-      3 => 'searchAcross [{"_schemas":[2],"register":1,"_registers":[],"_rbac":true,"_multitenancy":true},[{"register":"register:1","schema":"schema:2"}]]',
+      2 => 'searchAcross [{"_schemas":[2],"register":1,"_registers":[],"_rbac":true,"_multitenancy":true},[{"register":"register:1","schema":"schema:2"}]]',
+      3 => 'countTable [{"_rbac":true,"_multitenancy":true,"@self":{"schema":2}},"register:1","schema:2"]',
     ),
     'log' => 
     array (
@@ -2066,7 +2066,7 @@ return array (
   array (
     'calls' => 
     array (
-      0 => 'findMultiple [["u1","u2"],false,null]',
+      0 => 'findMultiple [["u1","u2"],false,null,null]',
       1 => 'register find [1,false,false]',
       2 => 'schema find [2,[],false,false]',
       3 => 'register find [5,false,false]',
@@ -2334,7 +2334,7 @@ return array (
     'calls' => 
     array (
       0 => 'register find [404,false,false]',
-      1 => 'findMultiple [["u1"],false,null]',
+      1 => 'findMultiple [["u1"],false,null,null]',
       2 => 'register find [1,false,false]',
       3 => 'schema find [2,[],false,false]',
       4 => 'searchAcross [{"_ids":["u1"],"register":404,"schema":2,"_rbac":true,"_multitenancy":true},[{"register":"register:1","schema":"schema:2"}]]',
@@ -2725,7 +2725,7 @@ return array (
       3 => 'register find [1,false,false]',
       4 => 'schema find [404,[],false,false]',
       5 => 'searchAcross [{"_search":"zaak","_limit":3,"_rbac":true,"_multitenancy":true},[{"register":"register:1","schema":"schema:2"}]]',
-      6 => 'countTable [{"_search":"zaak","_rbac":true,"_multitenancy":true},"register:1","schema:2"]',
+      6 => 'countAcross [{"_search":"zaak","_rbac":true,"_multitenancy":true},[{"register":"register:1","schema":"schema:2"}]]',
     ),
     'log' => 
     array (
@@ -2736,7 +2736,7 @@ return array (
       array (
         0 => 'union-row',
       ),
-      'total' => 12,
+      'total' => 10,
       'registers' => 
       array (
         1 => 
@@ -2947,7 +2947,7 @@ return array (
   array (
     'calls' => 
     array (
-      0 => 'findMultiple [["u1"],false,null]',
+      0 => 'findMultiple [["u1"],false,null,null]',
       1 => 'searchAcross [{"_ids":["u1"],"_relations_contains":"r","_search":"s","_rbac":true,"_multitenancy":true},[]]',
       2 => 'countAcross [{"_ids":["u1"],"_relations_contains":"r","_search":"s","_rbac":true,"_multitenancy":true},[]]',
     ),

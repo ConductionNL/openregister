@@ -6,7 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude backend TMLO auto-populate handler — covered by PHPUnit
 TBD - created by archiving change tmlo-metadata. Update Purpose after archive.
 ## Requirements
 ### Requirement: Auto-populate TMLO metadata on object creation
@@ -24,13 +23,16 @@ The system SHALL automatically populate TMLO metadata when an object is created 
 - **WHEN** an object is created in a TMLO-enabled register
 - **THEN** the TmloService SHALL populate the `tmlo` field with schema-level defaults
 - **THEN** the `archiefstatus` SHALL be set to `actief`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\TmloServiceTest::testPopulateDefaultsMergesSchemaDefaults
 
 #### Scenario: Calculate archiefactiedatum from bewaarTermijn
 
 - **WHEN** an object is created with `tmlo.bewaarTermijn = "P7Y"` and no archiefactiedatum
 - **THEN** the `archiefactiedatum` SHALL be calculated as creation date + 7 years
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\TmloServiceTest::testPopulateDefaultsCalculatesArchiefactiedatum
 
 #### Scenario: Explicit TMLO values override defaults
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **WHEN** an object is created with explicit TMLO values in the request body
 - **THEN** the explicit values SHALL override any schema defaults
@@ -45,6 +47,7 @@ The system SHALL provide a `TmloService` class that encapsulates all TMLO-relate
 - Querying objects by archival status
 
 #### Scenario: TmloService is injectable via DI
+@e2e exclude dependency-injection wiring; no behaviour a page can show
 
 - **WHEN** a controller or service needs TMLO functionality
 - **THEN** `TmloService` SHALL be available via Nextcloud's dependency injection container

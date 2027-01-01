@@ -25,7 +25,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\ObjectSource\CalDavVtodoObjectSourceProvider;
-use OCA\OpenRegister\Service\UserTaskListInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\UserTaskListInterface;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;

@@ -13,7 +13,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/archive/2026-10-05-or-chat-proxy-deprecation/tasks.md
+ * @spec openspec/specs/chat-ai/spec.md
  */
 
 declare(strict_types=1);
@@ -29,13 +29,14 @@ use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Chat\ChatProxyHandler
- * @uses \OCA\OpenRegister\Service\Chat\ChatProxyEndpoint
- */
+#[CoversClass(\OCA\OpenRegister\Service\Chat\ChatProxyHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Chat\ChatProxyEndpoint::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ChatProxyHandlerTest extends TestCase {
 
 	/** @var array<string, mixed>|null Captured client->request() options. */

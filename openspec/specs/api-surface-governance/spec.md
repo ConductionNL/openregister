@@ -18,12 +18,14 @@ can render it without a second call.
 - **GIVEN** a schema declaring a link with the template holding a placeholder for the object's `bagId`
 - **WHEN** an object carrying a `bagId` is read
 - **THEN** the link is returned with the placeholder filled
+- @e2e exclude covered by tests/Unit/Service/ExternalLink/ExternalLinkResolverTest.php::testACaseOpensTheSameAddressInTheBagViewer (phpunit)
 
 #### Scenario: a missing value hides the link
 
 - **GIVEN** the same schema and an object with no `bagId`
 - **WHEN** it is read
 - **THEN** no link is returned for that declaration
+- @e2e exclude covered by tests/Unit/Service/ExternalLink/ExternalLinkResolverTest.php::testAMissingValueHidesTheLink (phpunit)
 
 ### Requirement: The instance publishes its capabilities and its limits (REQ-AVS-002)
 
@@ -38,11 +40,13 @@ operational feature flag SHALL require one.
 - **GIVEN** an instance with an upload limit
 - **WHEN** an unauthenticated client reads the capabilities
 - **THEN** the upload limit and the supported versions are returned
+- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:Service\ApiVersion\ApiCapabilitiesServiceTest::testTheUnauthenticatedAnswerCarriesTheVersionsAndTheLimits (the public answer lists the versions with their status and carries `limits.uploadBytes`) and Controller\ApiSurfaceControllerTest::testAnAnonymousCallerGetsTheLimitsAndNoSwitches (a caller without a session gets 200 with the limits)
 
 #### Scenario: the unauthenticated answer names no register
 
 - **GIVEN** the same read
 - **THEN** the response holds no register name and no schema name
+- @e2e exclude covered by tests/Unit/Service/ApiVersion/ApiCapabilitiesServiceTest.php::testTheUnauthenticatedAnswerNamesNoRegisterNoSchemaAndNoSwitch (phpunit)
 
 ### Requirement: Every API call records its caller, and a caller carries a limit and an address binding (REQ-AVS-003)
 
@@ -58,12 +62,14 @@ source addresses, and a call from another address SHALL be refused.
 - **GIVEN** two suppliers calling a deprecated endpoint
 - **WHEN** an administrator reads the caller record for the last month
 - **THEN** both principals are listed with their call counts and last call
+- @e2e exclude administrator read of the caller record, API only; asserted by phpunit:Controller\ApiCallersControllerTest::testADeprecationBecomesAConversation (both principals, counts and last call; the default period is the last 30 days)
 
 #### Scenario: no payload is kept
 
 - **GIVEN** a call carrying case data in its body
 - **WHEN** the caller record is read
 - **THEN** it holds the principal, route, version and counts, and no body
+- @e2e exclude a stored record with no screen of its own; asserted by phpunit:Middleware\ApiCallerMiddlewareTest::testACallsBodyIsNotKeptInTheCallerRecord (a POST carrying a BSN hands the recorder only path, method, version, moment and client, and neither body value appears in it; the recorder writes only its key and counts)
 
 #### Scenario: a runaway integration is bounded
 
@@ -84,10 +90,11 @@ one is set.
 - **GIVEN** an administered security contact
 - **WHEN** the well-known security path is requested
 - **THEN** it is served with that contact
+- @e2e exclude covered by tests/Unit/Service/WellKnown/SecurityTxtBuilderTest.php::testAResponsibleDisclosureContactIsFindable (phpunit)
 
 #### Scenario: an outbound call goes through the proxy
 
 - **GIVEN** an administered proxy
 - **WHEN** the application makes any outbound call
 - **THEN** the call goes through the proxy
-- @e2e exclude {network condition, covered by unit tests with a fake transport}
+- @e2e exclude outbound client behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Outbound\OutboundHttpClientAsyncDirectTest::testGetAsyncCarriesTheProxyAndDropsTheDependencyName

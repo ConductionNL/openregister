@@ -3,6 +3,8 @@
 Everything for `l10n/*.js` (the **frontend** catalogue, read by `OC.L10N.register` →
 `t()` / `n()`). The backend `l10n/*.json` set is a separate concern with a separate
 consumer (PHP `IL10N`) and no scanner yet.
+The one backend script here is `backend-en.js`: it writes the shipped `l10n/en.json` from
+the hand-kept `l10n/source/en.json` without identity entries (`--check` is the CI gate).
 
 **Read `docs/l10n-workflow.md` first.** It is the runbook: the pass in order, what to
 do when any of these scripts refuses, and the traps catalogue. This file is the
@@ -30,6 +32,7 @@ the conventions already established per locale.
 | `termdrift.js` | English words this bundle renders two ways. The §6.9 term count over *every* word rather than a guessed list. Reading aid, never a gate. |
 | `casing.js` | Mid-sentence capitalisation per term, conditioned on the English key, against the sibling-frontend and core baselines. The §8.10 measurement, which five passes did by hand. `--mine` restricts it to what this working tree changed. Reading aid, never a gate. |
 | `spell.js` | Words absent from a hunspell dictionary — wrong-language stems and typos. Needs `fetch-dicts.js`. Reading aid, never a gate. |
+| `browser-en.js` | Writes `l10n/en.mjs`, the catalogue an English reader's browser loads: `en.js` without identity entries (Nextcloud prefers `.mjs`). `--check` is the `test:l10n:browser-en` gate. |
 | `fetch-dicts.js` | Pulls hunspell dictionaries into `dicts/` (gitignored). One-time per machine; 30 of 36 locales have one. |
 | `detectors/<loc>.js` | Per-locale register detector: closed word lists + must-fire / must-not-fire controls. |
 | `locales/<loc>.json` | Per-locale record: measured register, justified cognates, audited corrections. |

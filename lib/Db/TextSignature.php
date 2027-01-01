@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
+ * @spec openspec/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use OCP\AppFramework\Db\Entity;
  *
  * @psalm-suppress PropertyNotSetInConstructor $id is set by Nextcloud's Entity base class
  *
- * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
+ * @spec openspec/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
  */
 class TextSignature extends Entity implements JsonSerializable {
 
@@ -107,7 +107,7 @@ class TextSignature extends Entity implements JsonSerializable {
 	 *
 	 * @return self The row.
 	 *
-	 * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
 	 */
 	public static function fromRecord(int $fileId, array $record, DateTime $created): self {
 		$row = new self();
@@ -130,34 +130,43 @@ class TextSignature extends Entity implements JsonSerializable {
 	 *
 	 * @return list<int>|null The values.
 	 *
-	 * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
 	 */
-	public function getSignatureValues(): ?array {
+	public function getSignatureValues(): array|null {
 		if ($this->signature === null) {
 			return null;
 		}
 
 		$values = json_decode($this->signature, true);
-		if (is_array($values) === false || array_is_list($values) === false) {
+		if (self::isIntList(values: $values) === false) {
 			return null;
-		}
-
-		foreach ($values as $value) {
-			if (is_int($value) === false) {
-				return null;
-			}
 		}
 
 		return $values;
 	}//end getSignatureValues()
 
 	/**
+	 * Whether a decoded value is a list of integers.
+	 *
+	 * @param mixed $values The decoded value.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true list<int> $values
+	 */
+	private static function isIntList(mixed $values): bool {
+		return is_array($values) === true && array_is_list($values) === true
+			&& count(array_filter($values, 'is_int')) === count($values);
+	}//end isIntList()
+
+	/**
 	 * JSON serialisation, dates as ISO 8601.
 	 *
 	 * @return array<string, mixed> The serialised record.
 	 *
-	 * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return (new TypedFieldsJson())->serialise(fieldTypes: $this->getFieldTypes(), values: get_object_vars($this));
 

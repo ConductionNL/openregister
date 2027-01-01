@@ -23,22 +23,23 @@ use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSearchHandler;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStatsHandler;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStorageHandlerInterface;
 use OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddings;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IFunctionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Pins every report shape and the queries run for it.
- *
- * @covers \OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddings
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorEmbeddingHandlers
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddings::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorEmbeddingHandlers::class)]
 final class VectorEmbeddingsModelCheckGoldenTest extends TestCase {
 
 	/**
@@ -63,7 +64,7 @@ final class VectorEmbeddingsModelCheckGoldenTest extends TestCase {
 				return $this->builder($answers);
 			}
 		);
-		$settingsService = $this->createMock(SettingsServiceInterface::class);
+		$settingsService = $this->createMock(AppSettingsInterface::class);
 		$settingsService->method('getLLMSettingsOnly')->willReturn($settings);
 
 		return new VectorEmbeddings(

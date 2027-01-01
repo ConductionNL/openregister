@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
+ * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
  */
 
 declare(strict_types=1);
@@ -28,9 +28,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Export\Odt;
 
 /**
- * The table header colours and footer lines of a house style.
+ * The table header colours, footer lines, header logo and fonts of a house style.
  *
- * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
+ * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
  */
 final class OdtHouseStyle {
 
@@ -49,18 +49,154 @@ final class OdtHouseStyle {
 	public const MAX_LINE_LENGTH = 200;
 
 	/**
+	 * The table header background as `#rrggbb`, or null for the default.
+	 *
+	 * @var string|null
+	 */
+	public readonly string|null $headBackground;
+
+	/**
+	 * The table header text colour as `#rrggbb`, or null for the default.
+	 *
+	 * @var string|null
+	 */
+	public readonly string|null $headText;
+
+	/**
+	 * The logo in the page header, or null for none; set through withLogo().
+	 *
+	 * @var OdtLogo|null
+	 */
+	public private(set) OdtLogo|null $logo = null;
+
+	/**
+	 * The embedded heading font, or null for the default font; set through withFonts().
+	 *
+	 * @var OdtFont|null
+	 */
+	public private(set) OdtFont|null $headingFont = null;
+
+	/**
+	 * The embedded body font, or null for the default font; set through withFonts().
+	 *
+	 * @var OdtFont|null
+	 */
+	public private(set) OdtFont|null $bodyFont = null;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string|null  $headBackground The table header background as `#rrggbb`, or null for the default.
-	 * @param string|null  $headText       The table header text colour as `#rrggbb`, or null for the default.
-	 * @param list<string> $footerLines    The footer lines printed above the page number.
+	 * @param OdtTableColours|null $colours     The table header colours, or null for the defaults.
+	 * @param list<string>         $footerLines The footer lines printed above the page number.
 	 */
 	public function __construct(
-		public readonly ?string $headBackground = null,
-		public readonly ?string $headText = null,
+		OdtTableColours|null $colours = null,
 		public readonly array $footerLines = [],
 	) {
+		$this->headBackground = $colours?->headBackground;
+		$this->headText       = $colours?->headText;
 	}//end __construct()
+
+	/**
+	 * The embedded fonts of this style, heading first.
+	 *
+	 * @return list<OdtFont>
+	 *
+	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
+	 */
+	public function fonts(): array {
+		return array_values(array_filter([$this->headingFont, $this->bodyFont]));
+	}//end fonts()
+
+	/**
+	 * The logo and font files this style embeds, as ODT package parts.
+	 *
+	 * @return array<string, string> Part path => bytes; empty when the style embeds nothing.
+	 *
+	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
+	 */
+	public function packageParts(): array {
+		$parts = [];
+		if ($this->logo !== null) {
+			$parts[$this->logo->packagePath()] = $this->logo->bytes;
+		}
+
+		foreach ($this->fonts() as $font) {
+			$parts[$font->packagePath()] = $font->bytes;
+		}
+
+		return $parts;
+	}//end packageParts()
+
+	/**
+	 * A style with the fonts added per role, or the style unchanged when there are none.
+	 *
+	 * A font goes to the role it was read for; a role without a font keeps the
+	 * default font. Fonts alone are a house style: the result is null only when
+	 * the style is null and no font was given.
+	 *
+	 * @param self|null     $style The style so far, or null.
+	 * @param list<OdtFont> $fonts The fonts that could be embedded.
+	 *
+	 * @return self|null
+	 *
+	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
+	 */
+	public static function withFonts(?self $style, array $fonts): ?self {
+		$heading = self::fontOfRole(fonts: $fonts, role: OdtFont::ROLE_HEADING);
+		$body = self::fontOfRole(fonts: $fonts, role: OdtFont::ROLE_BODY);
+		if ($heading === null && $body === null) {
+			return $style;
+		}
+
+		$copy = clone ($style ?? new self());
+		$copy->headingFont = $heading;
+		$copy->bodyFont    = $body;
+
+		return $copy;
+	}//end withFonts()
+
+	/**
+	 * The last of the fonts read for a role, or null when none was.
+	 *
+	 * @param list<OdtFont> $fonts The fonts that could be embedded.
+	 * @param string        $role  OdtFont::ROLE_HEADING or OdtFont::ROLE_BODY.
+	 *
+	 * @return OdtFont|null
+	 */
+	private static function fontOfRole(array $fonts, string $role): ?OdtFont {
+		$found = null;
+		foreach ($fonts as $font) {
+			if ($font->role === $role) {
+				$found = $font;
+			}
+		}
+
+		return $found;
+	}//end fontOfRole()
+
+	/**
+	 * A style with the logo added, or the style unchanged when there is no logo.
+	 *
+	 * A logo alone is a house style: the result is null only when both are null.
+	 *
+	 * @param self|null    $style The style read from the profile, or null.
+	 * @param OdtLogo|null $logo  The logo, or null.
+	 *
+	 * @return self|null
+	 *
+	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
+	 */
+	public static function withLogo(?self $style, ?OdtLogo $logo): ?self {
+		if ($logo === null) {
+			return $style;
+		}
+
+		$copy = clone ($style ?? new self());
+		$copy->logo = $logo;
+
+		return $copy;
+	}//end withLogo()
 
 	/**
 	 * The house style of a profile, or null when it carries nothing to apply.
@@ -72,17 +208,34 @@ final class OdtHouseStyle {
 	 *
 	 * @return self|null The style, or null.
 	 *
-	 * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
+	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
 	 */
 	public static function fromProfile(?array $profile): ?self {
 		if ($profile === null) {
 			return null;
 		}
 
-		$colours = self::section(profile: $profile, key: 'colours');
-		$footer = self::section(profile: $profile, key: 'footer');
+		$style = new self(
+			colours: self::tableColours(colours: self::section(profile: $profile, key: 'colours')),
+			footerLines: self::footerLines(footer: self::section(profile: $profile, key: 'footer'))
+		);
 
-		$lines = [];
+		if ($style->carriesNothing() === true) {
+			return null;
+		}
+
+		return $style;
+	}//end fromProfile()
+
+	/**
+	 * The footer lines of the profile's footer section: its `lines`, then the
+	 * accessibility and privacy links, each checked, at most MAX_FOOTER_LINES.
+	 *
+	 * @param array<string, mixed> $footer The footer section.
+	 *
+	 * @return list<string>
+	 */
+	private static function footerLines(array $footer): array {
 		$candidates = ($footer['lines'] ?? []);
 		if (is_array($candidates) === false) {
 			$candidates = [];
@@ -90,25 +243,35 @@ final class OdtHouseStyle {
 
 		$candidates[] = ($footer['accessibilityUrl'] ?? null);
 		$candidates[] = ($footer['privacyUrl'] ?? null);
-		foreach ($candidates as $candidate) {
-			$line = self::line(value: $candidate);
-			if ($line !== null && count($lines) < self::MAX_FOOTER_LINES) {
-				$lines[] = $line;
-			}
-		}
 
-		$style = new self(
+		$lines = array_map(static fn (mixed $candidate): ?string => self::line(value: $candidate), $candidates);
+		$lines = array_values(array_filter($lines, static fn (?string $line): bool => $line !== null));
+
+		return array_slice($lines, 0, self::MAX_FOOTER_LINES);
+	}//end footerLines()
+
+	/**
+	 * Whether this style has no colour and no footer line to apply.
+	 *
+	 * @return bool
+	 */
+	public function carriesNothing(): bool {
+		return $this->headBackground === null && $this->headText === null && $this->footerLines === [];
+	}//end carriesNothing()
+
+	/**
+	 * The table header colours of the profile's colours section; a value that is not a hex colour is dropped.
+	 *
+	 * @param array<string, mixed> $colours The colours section.
+	 *
+	 * @return OdtTableColours
+	 */
+	private static function tableColours(array $colours): OdtTableColours {
+		return new OdtTableColours(
 			headBackground: self::colour(value: ($colours['primary'] ?? null)),
-			headText: self::colour(value: ($colours['primaryText'] ?? null)),
-			footerLines: $lines
+			headText: self::colour(value: ($colours['primaryText'] ?? null))
 		);
-
-		if ($style->headBackground === null && $style->headText === null && $style->footerLines === []) {
-			return null;
-		}
-
-		return $style;
-	}//end fromProfile()
+	}//end tableColours()
 
 	/**
 	 * One array section of the profile, or an empty array.

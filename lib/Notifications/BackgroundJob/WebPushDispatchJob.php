@@ -80,6 +80,7 @@ class WebPushDispatchJob extends QueuedJob {
 	 *
 	 * @spec openspec/specs/web-push-delivery/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$uid = ($argument['uid'] ?? null);
 		if (is_string($uid) === false || $uid === '') {
@@ -87,8 +88,20 @@ class WebPushDispatchJob extends QueuedJob {
 			return;
 		}
 
-		$payload = $this->buildPayload(argument: $argument);
+		$this->deliver(uid: $uid, payload: $this->buildPayload(argument: $argument));
+	}//end run()
 
+	/**
+	 * Deliver the payload to the recipient's subscriptions; a failure is logged, never raised.
+	 *
+	 * @param string               $uid     The recipient.
+	 * @param array<string, mixed> $payload The Service-Worker-facing payload.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/web-push-delivery/spec.md
+	 */
+	private function deliver(string $uid, array $payload): void {
 		try {
 			$delivered = $this->webPushService->deliver(uid: $uid, payload: $payload);
 			$this->logger->debug(
@@ -100,7 +113,7 @@ class WebPushDispatchJob extends QueuedJob {
 				sprintf('[WebPushDispatchJob] Delivery to "%s" failed: %s', $uid, $e->getMessage())
 			);
 		}
-	}//end run()
+	}//end deliver()
 
 	/**
 	 * Build the Service-Worker-facing JSON payload from the job argument.
@@ -115,10 +128,7 @@ class WebPushDispatchJob extends QueuedJob {
 	 * @spec openspec/specs/web-push-delivery/spec.md
 	 */
 	private function buildPayload(array $argument): array {
-		$originApp = (string)($argument['originApp'] ?? 'openregister');
-		$title = (string)($argument['title'] ?? 'OpenRegister');
-		$body = (string)($argument['body'] ?? '');
-		$tag = (string)($argument['tag'] ?? '');
+		$originApp = rawurlencode((string)($argument['originApp'] ?? 'openregister'));
 
 		// Two parallel structures matching the Service Worker contract
 		// (js/openregister-push-sw.js): `actions` is [{action, title}] passed to
@@ -128,16 +138,13 @@ class WebPushDispatchJob extends QueuedJob {
 		$buttons = $this->actionButtons(rawActions: ($argument['actions'] ?? []));
 
 		return [
-			'title' => $title,
-			'body' => $body,
-			'icon' => '/index.php/apps/openregister/webpush/icon/' . rawurlencode($originApp),
-			'badge' => '/index.php/apps/openregister/webpush/badge/' . rawurlencode($originApp),
-			'tag' => $tag,
+			'title' => (string)($argument['title'] ?? 'OpenRegister'),
+			'body' => (string)($argument['body'] ?? ''),
+			'icon' => '/index.php/apps/openregister/webpush/icon/' . $originApp,
+			'badge' => '/index.php/apps/openregister/webpush/badge/' . $originApp,
+			'tag' => (string)($argument['tag'] ?? ''),
 			'actions' => $buttons['actions'],
-			'data' => [
-				'url' => $buttons['url'],
-				'actions' => $buttons['urls'],
-			],
+			'data' => ['url' => $buttons['url'], 'actions' => $buttons['urls']],
 		];
 	}//end buildPayload()
 
@@ -149,11 +156,22 @@ class WebPushDispatchJob extends QueuedJob {
 	 * @return array{actions: list<array{action: string, title: string}>, urls: array<string, string>, url: string}
 	 */
 	private function actionButtons(mixed $rawActions): array {
-		$buttons = ['actions' => [], 'urls' => [], 'url' => ''];
 		if (is_array($rawActions) === false) {
-			return $buttons;
+			return ['actions' => [], 'urls' => [], 'url' => ''];
 		}
 
+		return $this->buttonsOf(rawActions: $rawActions);
+	}//end actionButtons()
+
+	/**
+	 * The buttons of the declared actions that have a URL, keyed `action-<index>`.
+	 *
+	 * @param array<int|string, mixed> $rawActions The declared actions.
+	 *
+	 * @return array{actions: list<array{action: string, title: string}>, urls: array<string, string>, url: string}
+	 */
+	private function buttonsOf(array $rawActions): array {
+		$buttons = ['actions' => [], 'urls' => [], 'url' => ''];
 		foreach ($rawActions as $idx => $action) {
 			$url = $this->actionUrl(action: $action);
 			if ($url === '') {
@@ -169,7 +187,7 @@ class WebPushDispatchJob extends QueuedJob {
 		}
 
 		return $buttons;
-	}//end actionButtons()
+	}//end buttonsOf()
 
 	/**
 	 * An action's URL; empty when the action is not an array or has none.

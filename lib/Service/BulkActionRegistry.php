@@ -78,10 +78,11 @@ class BulkActionRegistry implements BulkActionRegistryInterface {
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function register(BulkActionInterface $action): void {
 		$id = $action->getId();
 
-		if (preg_match('/^[a-z0-9_]+:[a-z0-9-]+$/', $id) === 0) {
+		if (preg_match('/^[a-z0-9_]+:[a-z0-9-]+$/D', $id) === 0) {
 			throw new InvalidArgumentException(
 				"Invalid bulk action id: {$id}. Must be 'app_id:action-name'."
 			);
@@ -150,6 +151,7 @@ class BulkActionRegistry implements BulkActionRegistryInterface {
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function describe(): array {
 		$catalogue = [];
 

@@ -9,7 +9,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Object;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -24,6 +24,7 @@ use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\ObjectAction\ActionElevation;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -35,6 +36,8 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -45,47 +48,67 @@ use Throwable;
  * Walks hasPermission() repeats, the events it fires, the bulk filter and the reader list.
  *
  * The recording was made on the code before these units were split.
- *
- * @covers \OCA\OpenRegister\Service\Object\PermissionHandler
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Event\ActionEvaluatedEvent
- * @uses   \OCA\OpenRegister\Event\CustomScopeEvaluatedEvent
- * @uses   \OCA\OpenRegister\Event\CustomScopeEvaluatingEvent
- * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses   \OCA\OpenRegister\Service\Object\DenialQuestion
- * @uses   \OCA\OpenRegister\Service\Object\DraftCallerRule
- * @uses   \OCA\OpenRegister\Service\Object\PermissionCheck
- * @uses   \OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope
- * @uses   \OCA\OpenRegister\Service\OrganisationContext
- * @uses   \OCA\OpenRegister\Service\Rbac\DenyEnforcementMode
- * @uses   \OCA\OpenRegister\Service\Rbac\DenyEntryMatcher
- * @uses   \OCA\OpenRegister\Service\Rbac\DenyResolver
- * @uses   \OCA\OpenRegister\Service\Rbac\GrantConstraints
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
- * @uses   \OCA\OpenRegister\Service\Rbac\PermissionCatalogue
- * @uses   \OCA\OpenRegister\Service\SystemOperationContext
- * @uses \OCA\OpenRegister\Event\PermissionsDeclaringEvent
- * @uses \OCA\OpenRegister\Service\ObjectAction\ActionElevation
- * @uses \OCA\OpenRegister\Service\ObjectAction\ElevatedWrite
- * @uses \OCA\OpenRegister\Service\Object\BulkCaller
- * @uses \OCA\OpenRegister\Service\Object\DraftCaller
- * @uses \OCA\OpenRegister\Service\Object\DraftStatusPolicy
- * @uses \OCA\OpenRegister\Service\Object\DraftSubject
- * @uses \OCA\OpenRegister\Service\Object\GroupRuleEntries
- * @uses \OCA\OpenRegister\Service\Object\GroupRuleRequest
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDataServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDenyServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
- * @uses \OCA\OpenRegister\Service\Rbac\DenyQuestion
- * @uses \OCA\OpenRegister\Service\Rbac\McpScope
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\PermissionHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ActionEvaluatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\CustomScopeEvaluatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\CustomScopeEvaluatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DenialQuestion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftCallerRule::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEnforcementMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEntryMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantConstraints::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectScopeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PermissionCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Event\PermissionsDeclaringEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ActionElevation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ElevatedWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftStatusPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDataServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDenyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyQuestion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\McpScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\UndecidablePosture::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\AuthorizationBlock::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AppPrincipalContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionWriteElevation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PartyRoleSlotResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantNarrower::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\NarrowedAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PartyRoleSlots::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleReachRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
 class PermissionHandlerDecisionFlowGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__.'/../../../fixtures/permission-handler/decision-flow-golden.json';
@@ -212,6 +235,7 @@ class PermissionHandlerDecisionFlowGoldenTest extends TestCase {
 		$manager = $this->createStub(IUserManager::class);
 		$manager->method('get')->willReturnCallback(static fn (string $uid): ?IUser => ($users[$uid] ?? null));
 		$groups = $this->createStub(IGroupManager::class);
+		$groups->method('isAdmin')->willReturnCallback(static fn (string $uid): bool => in_array('admin', (self::GROUPS[$uid] ?? []), true));
 		$groups->method('getUserGroupIds')->willReturnCallback(static fn (IUser $user): array => self::GROUPS[$user->getUID()]);
 		$editors = $this->createStub(IGroup::class);
 		$editors->method('getUsers')->willReturn([$users['alice'], $users['bob']]);
@@ -307,13 +331,10 @@ class PermissionHandlerDecisionFlowGoldenTest extends TestCase {
 		$schema->setAuthorization($ask['block']);
 		$object = $this->objectOf($ask['object']);
 		$call   = static fn (): bool => $handler->hasPermission(
-			schema: $schema,
-			action: $ask['action'],
-			userId: $ask['user'],
-			objectOwner: $ask['owner'],
-			_rbac: $ask['rbac'],
-			object: $object,
-			register: $ask['register']
+			ask: (new PermissionAsk(schema: $schema, action: $ask['action']))
+				->askedBy(userId: $ask['user'], objectOwner: $ask['owner'])
+				->about(object: $object, register: $ask['register']),
+			_rbac: $ask['rbac']
 		);
 
 		$answers = [$this->answer($call), $this->answer($call)];
@@ -372,7 +393,7 @@ class PermissionHandlerDecisionFlowGoldenTest extends TestCase {
 
 		return [
 			'no rbac'      => $this->repeats($world, array_merge($ask, ['rbac' => false])),
-			'system'       => SystemOperationContext::run(fn (): array => $this->repeats($world, $ask)),
+			'system'       => (new SystemOperationContext())->run(fn (): array => $this->repeats($world, $ask)),
 			'no schema id' => $this->repeats($world, array_merge($ask, ['no schema id' => true])),
 			'elevated'     => ObjectActionElevationScope::run(new ActionElevation('a', 'alice', $entry), fn (): array => $this->repeats($world, $ask)),
 			'elevated by register' => ObjectActionElevationScope::run(
@@ -475,6 +496,68 @@ class PermissionHandlerDecisionFlowGoldenTest extends TestCase {
 
 		return $cases;
 	}//end recordReaders()
+
+	/**
+	 * A read list of only the owner sentinel targets the owner alone; mixed with a group it adds that group.
+	 *
+	 * @return void
+	 */
+	public function testAnOwnerOnlyReadTargetsTheOwnerAlone(): void {
+		$object = $this->bulkObject('r', ['owner' => 'carol', 'schema' => '5']);
+
+		$ownerOnly = $this->newHandler(['block' => ['read' => ['@creator']]]);
+		$this->assertSame(['carol'], $ownerOnly->getReadableByUsers($object));
+
+		$withGroup = $this->newHandler(['block' => ['read' => ['@creator', 'editors']]]);
+		$this->assertSame(['alice', 'bob', 'carol'], $withGroup->getReadableByUsers($object));
+
+		$open = $this->newHandler(['block' => ['update' => ['editors']]]);
+		$this->assertSame([], $open->getReadableByUsers($object), 'no read rule is still no targeted list');
+	}//end testAnOwnerOnlyReadTargetsTheOwnerAlone()
+
+	/**
+	 * A read open to every signed-in user has no targeted list, like `public`; a named group still targets.
+	 *
+	 * `authenticated` is not a Nextcloud group. Resolved as one it had no members, so the
+	 * list held the owner alone and a watcher who could read the object was dropped as
+	 * having lost read on the first notification.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	public function testAnAuthenticatedReadIsABroadcastNotTheOwnerAlone(): void {
+		$object = $this->bulkObject('r', ['owner' => 'carol', 'schema' => '5']);
+
+		$authenticated = $this->newHandler(['block' => ['read' => ['authenticated']]]);
+		$this->assertSame([], $authenticated->getReadableByUsers($object));
+
+		$withGroup = $this->newHandler(['block' => ['read' => ['editors', 'authenticated']]]);
+		$this->assertSame([], $withGroup->getReadableByUsers($object), 'authenticated beside a group still admits every signed-in user');
+
+		$group = $this->newHandler(['block' => ['read' => ['editors']]]);
+		$this->assertSame(['alice', 'bob', 'carol'], $group->getReadableByUsers($object), 'control: a named group still targets its members and the owner');
+	}//end testAnAuthenticatedReadIsABroadcastNotTheOwnerAlone()
+
+	/**
+	 * Only a schema that resolves and names no reader groups reads as open.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/realtime-updates/spec.md
+	 */
+	public function testReadsAreOpenOnlyForAnUnrestrictedSchema(): void {
+		$object = $this->bulkObject('r', ['owner' => 'carol', 'schema' => '5']);
+
+		$this->assertTrue($this->newHandler(['block' => ['update' => ['editors']]])->readsAreOpen($object), 'no read rule');
+		$this->assertTrue($this->newHandler(['block' => ['read' => ['authenticated']]])->readsAreOpen($object), 'every signed-in user');
+		$this->assertFalse($this->newHandler(['block' => ['read' => ['editors']]])->readsAreOpen($object), 'a named group');
+		$this->assertFalse($this->newHandler(['block' => ['read' => ['@creator']]])->readsAreOpen($object), 'owner only');
+		$this->assertFalse($this->newHandler(['broken registers' => true])->readsAreOpen($object), 'unresolvable stays closed');
+
+		$noSchema = $this->bulkObject('r', ['owner' => 'carol', 'schema' => null]);
+		$this->assertFalse($this->newHandler(['block' => ['update' => ['editors']]])->readsAreOpen($noSchema), 'no schema');
+	}//end testReadsAreOpenOnlyForAnUnrestrictedSchema()
 
 	/**
 	 * Every case.

@@ -37,6 +37,17 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20251106000000 extends SimpleMigrationStep {
 	/**
+	 * The tables whose organisation column becomes VARCHAR(36): table => whether a column
+	 * that is already 36 long is left alone.
+	 */
+	private const TABLES = [
+		'openregister_agents'       => false,
+		'openregister_applications' => false,
+		'openregister_views'        => true,
+		'openregister_sources'      => true,
+	];
+
+	/**
 	 * Apply schema changes.
 	 *
 	 * @param IOutput $output Output interface.
@@ -44,135 +55,117 @@ class Version1Date20251106000000 extends SimpleMigrationStep {
 	 * @param array $options Migration options.
 	 *
 	 * @return null|ISchemaWrapper The modified schema.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess)          Type::getType is standard Doctrine DBAL pattern
-	 * @SuppressWarnings(PHPMD.NPathComplexity)       Database migration requires checking many columns
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
-	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
 		 */
 
 		$schema = $schemaClosure();
-		$updated = false;
-
-		// Fix openregister_agents table.
-		if ($schema->hasTable('openregister_agents') === true) {
-			$table = $schema->getTable('openregister_agents');
-			if ($table->hasColumn('organisation') === true) {
-				$column = $table->getColumn('organisation');
-
-				// Change from BIGINT to VARCHAR(36) for UUID.
-				$column->setType(Type::getType(Types::STRING));
-				$column->setLength(36);
-				$column->setNotnull(false);
-				$column->setDefault(null);
-				$column->setComment('Organisation UUID for multi-tenancy');
-
-				$output->info(message: '✅ Updated openregister_agents.organisation to VARCHAR(36)');
-				$updated = true;
-			}
+		foreach (self::TABLES as $table => $skipAt36) {
+			$this->rewriteExisting(output: $output, target: ['schema' => $schema, 'table' => $table, 'skipAt36' => $skipAt36]);
 		}
 
-		// Fix openregister_applications table.
-		if ($schema->hasTable('openregister_applications') === true) {
-			$table = $schema->getTable('openregister_applications');
-			if ($table->hasColumn('organisation') === true) {
-				$column = $table->getColumn('organisation');
-
-				// Change from BIGINT to VARCHAR(36) for UUID.
-				$column->setType(Type::getType(Types::STRING));
-				$column->setLength(36);
-				$column->setNotnull(false);
-				$column->setDefault(null);
-				$column->setComment('Organisation UUID for multi-tenancy');
-
-				$output->info(message: '✅ Updated openregister_applications.organisation to VARCHAR(36)');
-				$updated = true;
-			}
-		}
-
-		// Fix openregister_views table (if it has BIGINT).
-		if ($schema->hasTable('openregister_views') === true) {
-			$table = $schema->getTable('openregister_views');
-			if ($table->hasColumn('organisation') === true) {
-				$column = $table->getColumn('organisation');
-
-				// Ensure it's VARCHAR(36) for UUID.
-				if ($column->getLength() !== 36) {
-					$column->setType(Type::getType(Types::STRING));
-					$column->setLength(36);
-					$column->setNotnull(false);
-					$column->setDefault(null);
-					$column->setComment('Organisation UUID for multi-tenancy');
-
-					$output->info(message: '✅ Updated openregister_views.organisation to VARCHAR(36)');
-					$updated = true;
-				}
-			}
-		}
-
-		// Fix openregister_sources table (if it has BIGINT).
-		if ($schema->hasTable('openregister_sources') === true) {
-			$table = $schema->getTable('openregister_sources');
-			if ($table->hasColumn('organisation') === true) {
-				$column = $table->getColumn('organisation');
-
-				// Ensure it's VARCHAR(36) for UUID.
-				if ($column->getLength() !== 36) {
-					$column->setType(Type::getType(Types::STRING));
-					$column->setLength(36);
-					$column->setNotnull(false);
-					$column->setDefault(null);
-					$column->setComment('Organisation UUID for multi-tenancy');
-
-					$output->info(message: '✅ Updated openregister_sources.organisation to VARCHAR(36)');
-					$updated = true;
-				}
-			}
-		}
-
-		// Fix openregister_configurations table (add organisation column if missing).
-		if ($schema->hasTable('openregister_configurations') === true) {
-			$table = $schema->getTable('openregister_configurations');
-
-			if ($table->hasColumn('organisation') === false) {
-				// Add organisation column if it doesn't exist.
-				$table->addColumn(
-					'organisation',
-					Types::STRING,
-					[
-						'notnull' => false,
-						'length' => 36,
-						'default' => null,
-						'comment' => 'Organisation UUID for multi-tenancy',
-					]
-				);
-
-				$output->info(message: '✅ Added openregister_configurations.organisation column (VARCHAR(36))');
-				$updated = true;
-			}
-
-			if ($table->hasColumn('organisation') === true) {
-				// Ensure existing column is VARCHAR(36) for UUID.
-				$column = $table->getColumn('organisation');
-				$column->setType(\Doctrine\DBAL\Types\Type::getType(Types::STRING));
-				$column->setLength(36);
-				$column->setNotnull(false);
-				$column->setDefault(null);
-				$column->setComment('Organisation UUID for multi-tenancy');
-
-				$output->info(message: '✅ Updated openregister_configurations.organisation to VARCHAR(36)');
-				$updated = true;
-			}//end if
-		}//end if
-
-		if ($updated === false) {
-			return $schema;
-		}
+		$this->fixConfigurations(schema: $schema, output: $output);
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Rewrite a table's existing organisation column, unless it is absent or (when asked) already 36 long.
+	 *
+	 * @param IOutput              $output Migration output
+	 * @param array<string, mixed> $target The schema (`schema`), the table name (`table`) and whether a column
+	 *                                     already 36 long is left alone (`skipAt36`).
+	 *
+	 * @psalm-param array{schema: ISchemaWrapper, table: string, skipAt36: bool} $target
+	 *
+	 * @return void
+	 */
+	private function rewriteExisting(IOutput $output, array $target): void {
+		[$schema, $table] = [$target['schema'], $target['table']];
+		if ($schema->hasTable($table) === false) {
+			return;
+		}
+
+		$tableObject = $schema->getTable($table);
+		if ($tableObject->hasColumn('organisation') === false) {
+			return;
+		}
+
+		$column = $tableObject->getColumn('organisation');
+		if ($target['skipAt36'] === true && $column->getLength() === 36) {
+			return;
+		}
+
+		$this->toUuid(output: $output, target: ['column' => $column, 'table' => $table]);
+	}//end rewriteExisting()
+
+	/**
+	 * Give the configurations table an organisation column when it has none, then rewrite it.
+	 *
+	 * @param ISchemaWrapper $schema The schema
+	 * @param IOutput        $output Migration output
+	 *
+	 * @return void
+	 */
+	private function fixConfigurations(ISchemaWrapper $schema, IOutput $output): void {
+		if ($schema->hasTable('openregister_configurations') === false) {
+			return;
+		}
+
+		$table = $schema->getTable('openregister_configurations');
+		if ($table->hasColumn('organisation') === false) {
+			$this->addOrganisation(table: $table, output: $output);
+		}
+
+		if ($table->hasColumn('organisation') === true) {
+			$this->toUuid(
+				output: $output,
+				target: ['column' => $table->getColumn('organisation'), 'table' => 'openregister_configurations']
+			);
+		}
+	}//end fixConfigurations()
+
+	/**
+	 * Add a nullable VARCHAR(36) organisation column to the configurations table.
+	 *
+	 * @param object  $table  The configurations table (the server's own table type)
+	 * @param IOutput $output Migration output
+	 *
+	 * @return void
+	 */
+	private function addOrganisation(object $table, IOutput $output): void {
+		$table->addColumn(
+			'organisation',
+			Types::STRING,
+			['notnull' => false, 'length' => 36, 'default' => null, 'comment' => 'Organisation UUID for multi-tenancy']
+		);
+		$output->info(message: '✅ Added openregister_configurations.organisation column (VARCHAR(36))');
+	}//end addOrganisation()
+
+	/**
+	 * Make a column a nullable VARCHAR(36) organisation UUID and say so.
+	 *
+	 * @param IOutput              $output Migration output
+	 * @param array<string, mixed> $target The organisation column (`column`, the server's own column type) and the
+	 *                                     table name, for the message (`table`).
+	 *
+	 * @psalm-param array{column: object, table: string} $target
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) Type::getType is standard Doctrine DBAL pattern
+	 */
+	private function toUuid(IOutput $output, array $target): void {
+		[$column, $table] = [$target['column'], $target['table']];
+		$column->setType(Type::getType(Types::STRING));
+		$column->setLength(36);
+		$column->setNotnull(false);
+		$column->setDefault(null);
+		$column->setComment('Organisation UUID for multi-tenancy');
+
+		$output->info(message: '✅ Updated '.$table.'.organisation to VARCHAR(36)');
+	}//end toUuid()
 }//end class

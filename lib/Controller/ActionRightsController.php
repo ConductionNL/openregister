@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+ * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
  */
 
 declare(strict_types=1);
@@ -69,7 +69,7 @@ class ActionRightsController extends Controller {
 	 *
 	 * @return JSONResponse `{actions: [{action, app, description, nodeTypes, groups}], nodeRights: {type: right|null}}`.
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function index(): JSONResponse {
@@ -86,7 +86,7 @@ class ActionRightsController extends Controller {
 	 *
 	 * @return JSONResponse The rights as index() answers them, or 400.
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function update(): JSONResponse {
@@ -101,6 +101,19 @@ class ActionRightsController extends Controller {
 			return new JSONResponse(['error' => '"groups" must be an object of action to group ids.'], Http::STATUS_BAD_REQUEST);
 		}
 
+		return $this->storedRights(groups: $groups, map: $map) ?? $this->current();
+	}//end update()
+
+	/**
+	 * Store the node map (when given) and the action groups; a refused value
+	 * puts the previous node map back.
+	 *
+	 * @param array $groups The action to group ids.
+	 * @param mixed $map    The node rights map, or null to leave it as it is.
+	 *
+	 * @return JSONResponse|null The 400 for a refused value, or null when both were stored.
+	 */
+	private function storedRights(array $groups, mixed $map): ?JSONResponse {
 		$previousMap = $this->nodeRights->adminMap();
 		try {
 			if ($map !== null) {
@@ -113,8 +126,8 @@ class ActionRightsController extends Controller {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 
-		return $this->current();
-	}//end update()
+		return null;
+	}//end storedRights()
 
 	/**
 	 * The rights and the node map.
@@ -146,9 +159,7 @@ class ActionRightsController extends Controller {
 
 		$valid = [];
 		foreach ($map as $type => $right) {
-			$isRight = (is_string($right) === true && str_starts_with($right, NodeRightsMapInterface::RIGHT_PREFIX) === true
-				&& strlen($right) > strlen(NodeRightsMapInterface::RIGHT_PREFIX));
-			if (is_string($type) === false || trim($type) === '' || ($right !== null && $isRight === false)) {
+			if (self::isValidEntry(type: $type, right: $right) === false) {
 				throw new InvalidArgumentException(
 					sprintf('Node type "%s" must map to a right starting with "%s", or to null.', (string) $type, NodeRightsMapInterface::RIGHT_PREFIX)
 				);
@@ -159,4 +170,33 @@ class ActionRightsController extends Controller {
 
 		return $valid;
 	}//end validMap()
+
+	/**
+	 * Whether a node type maps to a valid right: a `flow.node.` right, or null.
+	 *
+	 * @param mixed $type  The node type.
+	 * @param mixed $right The mapped right.
+	 *
+	 * @return bool True when the entry is valid.
+	 */
+	private static function isValidEntry(mixed $type, mixed $right): bool {
+		if (is_string($type) === false || trim($type) === '') {
+			return false;
+		}
+
+		return $right === null || self::isRight(right: $right) === true;
+	}//end isValidEntry()
+
+	/**
+	 * Whether a value is a right: the node prefix followed by a name.
+	 *
+	 * @param mixed $right The value.
+	 *
+	 * @return bool True for a right.
+	 */
+	private static function isRight(mixed $right): bool {
+		return is_string($right) === true
+			&& str_starts_with($right, NodeRightsMapInterface::RIGHT_PREFIX) === true
+			&& strlen($right) > strlen(NodeRightsMapInterface::RIGHT_PREFIX);
+	}//end isRight()
 }//end class

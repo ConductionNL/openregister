@@ -27,7 +27,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/visual-flow-builder/specs/integration-flow/spec.md
+ * @spec openspec/specs/integration-flow/spec.md
  */
 
 declare(strict_types=1);
@@ -73,6 +73,7 @@ class RegisterObjectEntity implements RegisterObjectEntityInterface {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getName(): string {
 		return $this->l10n->t('OpenRegister object');
 	}//end getName()
@@ -82,6 +83,7 @@ class RegisterObjectEntity implements RegisterObjectEntityInterface {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urlGenerator->imagePath('core', 'categories/files.svg');
 	}//end getIcon()
@@ -92,6 +94,7 @@ class RegisterObjectEntity implements RegisterObjectEntityInterface {
 	 *
 	 * @return array<int, GenericEntityEvent>
 	 */
+	#[\Override]
 	public function getEvents(): array {
 		return [
 			new GenericEntityEvent($this->l10n->t('OpenRegister object created'), ObjectCreatedEvent::class),
@@ -108,7 +111,9 @@ class RegisterObjectEntity implements RegisterObjectEntityInterface {
 	 * @param Event $event The dispatched event.
 	 *
 	 * @return void
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) IEntity fixes the signature.
 	 */
+	#[\Override]
 	public function prepareRuleMatcher(IRuleMatcher $ruleMatcher, string $eventName, Event $event): void {
 		$object = (new LifecycleEventObject())->of(event: $event);
 		if ($object !== null) {
@@ -127,7 +132,9 @@ class RegisterObjectEntity implements RegisterObjectEntityInterface {
 	 * @param string $userId The rule owner's user id.
 	 *
 	 * @return bool
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) IEntity fixes the signature.
 	 */
+	#[\Override]
 	public function isLegitimatedForUserId(string $userId): bool {
 		return true;
 	}//end isLegitimatedForUserId()

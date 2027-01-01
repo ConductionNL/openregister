@@ -25,7 +25,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+ * @spec openspec/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
  */
 
 declare(strict_types=1);
@@ -44,10 +44,10 @@ use OCA\OpenRegister\Service\ObjectAction\ObjectActionSecrets;
 /**
  * Copies the run's action inputs onto each item.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) FlowItems::item() and ObjectActionSecrets::read() are the
- *   stateless item builder and the request-scoped holder every reader shares.
+ * @SuppressWarnings(PHPMD.StaticAccess) FlowItems::item() is the
+ *   stateless item builder every reader shares.
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+ * @spec openspec/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
  */
 class ActionInputsNode extends LogicNodeBase implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeTaxonomy, ActionInputsNodeInterface,
 	IFlowNodeConfigForm
@@ -65,8 +65,9 @@ class ActionInputsNode extends LogicNodeBase implements IFlowNode, IFlowNodeConf
 	 *
 	 * @return string The id.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+	 * @spec openspec/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
 	 */
+	#[\Override]
 	public function getId(): string {
 		return self::TYPE;
 	}//end getId()
@@ -76,8 +77,9 @@ class ActionInputsNode extends LogicNodeBase implements IFlowNode, IFlowNodeConf
 	 *
 	 * @return string The display name.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+	 * @spec openspec/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Action inputs');
 	}//end getDisplayName()
@@ -87,8 +89,9 @@ class ActionInputsNode extends LogicNodeBase implements IFlowNode, IFlowNodeConf
 	 *
 	 * @return string The description.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+	 * @spec openspec/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Make the inputs the action was run with readable as {{inputs.name}}.');
 	}//end getDescription()
@@ -98,8 +101,9 @@ class ActionInputsNode extends LogicNodeBase implements IFlowNode, IFlowNodeConf
 	 *
 	 * @return string The icon URL.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+	 * @spec openspec/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/rename.svg');
 	}//end getIcon()
@@ -109,8 +113,9 @@ class ActionInputsNode extends LogicNodeBase implements IFlowNode, IFlowNodeConf
 	 *
 	 * @return array<int, string> The accepted config keys.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+	 * @spec openspec/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return [];
 	}//end configKeys()
@@ -123,9 +128,10 @@ class ActionInputsNode extends LogicNodeBase implements IFlowNode, IFlowNodeConf
 	 *
 	 * @return array<int, array<string, mixed>> The field descriptions.
 	 *
-	 * @spec openspec/changes/flow-node-config-forms/tasks.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
 	 */
+	#[\Override]
 	public function configForm(): array {
 		// The step's configKeys() is empty: the step reads the action's inputs from the run,
 		// not from its own configuration.
@@ -141,8 +147,9 @@ class ActionInputsNode extends LogicNodeBase implements IFlowNode, IFlowNodeConf
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The interface fixes the signature.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+	 * @spec openspec/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 	}//end validateConfig()
 
@@ -153,7 +160,7 @@ class ActionInputsNode extends LogicNodeBase implements IFlowNode, IFlowNodeConf
 	 *
 	 * @return array The items, each carrying `inputs`.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+	 * @spec openspec/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
 	 */
 	public function execute(FlowNodeCall $call): array {
 		$items = $call->items;
@@ -171,7 +178,7 @@ class ActionInputsNode extends LogicNodeBase implements IFlowNode, IFlowNodeConf
 	private function inputsOf(array $context): array {
 		return array_merge(
 			(array)($context['inputs'] ?? []),
-			ObjectActionSecrets::read(ref: ($context[ObjectActionSecrets::CONTEXT_KEY] ?? null))
+			(new ObjectActionSecrets())->read(ref: ($context[ObjectActionSecrets::CONTEXT_KEY] ?? null))
 		);
 	}//end inputsOf()
 
@@ -199,8 +206,9 @@ class ActionInputsNode extends LogicNodeBase implements IFlowNode, IFlowNodeConf
 	 *
 	 * @return string The kind.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+	 * @spec openspec/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
 	 */
+	#[\Override]
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_SCRIPT_TASK;
 	}//end getKind()

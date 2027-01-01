@@ -25,26 +25,27 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use OCA\OpenRegister\Db\AuditTrailMapper;
-use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Archival\LegalHoldService;
 use OCA\OpenRegister\Service\Archival\LegalHoldRecords;
 use OCP\BackgroundJob\IJobList;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Service\HoldOrder;
 
-/**
- * @covers \OCA\OpenRegister\Service\Archival\LegalHoldService
- * @covers \OCA\OpenRegister\Service\Archival\LegalHoldLedger
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Archival\HoldAction
- * @uses \OCA\OpenRegister\Service\Archival\HoldStamp
- * @uses \OCA\OpenRegister\Service\Archival\LegalHoldRecords
- * @uses \OCA\OpenRegister\Service\HoldOrder
- */
+#[CoversClass(\OCA\OpenRegister\Service\Archival\LegalHoldService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Archival\LegalHoldLedger::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\HoldAction::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\HoldStamp::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\LegalHoldRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Service\HoldOrder::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class LegalHoldPerMatterTest extends TestCase {
 
 	private const LAWSUIT = 'filinq:legalHoldCase:11111111-1111-4111-8111-111111111111';
@@ -59,7 +60,7 @@ class LegalHoldPerMatterTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$mapper = $this->getMockBuilder(MagicMapper::class)->disableOriginalConstructor()->onlyMethods(['update'])->getMock();
+		$mapper = $this->createMock(ObjectWriterInterface::class);
 		$mapper->method('update')->willReturnArgument(0);
 
 		$this->service = new LegalHoldService(

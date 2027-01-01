@@ -39,7 +39,7 @@ describe('notificationSubscriptions API helpers', () => {
 
 			expect(fetchMock).toHaveBeenCalledTimes(1)
 			expect(fetchMock.mock.calls[0][0]).toBe(
-				'/index.php/apps/openregister/api/notification-subscriptions',
+				'/index.php/apps/openregister/api/v1/notification-subscriptions',
 			)
 			expect(fetchMock.mock.calls[0][1].method).toBe('GET')
 			expect(result).toEqual([{ id: 1, registerId: 5, schemaId: null }])

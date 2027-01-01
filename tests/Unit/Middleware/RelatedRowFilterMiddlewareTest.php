@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Exception\RegistryLensException;
 use OCA\OpenRegister\Exception\RelatedRowFilterNotSupportedException;
 use OCA\OpenRegister\Middleware\RelatedRowFilterMiddleware;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
@@ -33,20 +34,29 @@ use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * `RelatedRowFilterMiddleware` and the multi-schema facet refusal it answers.
- *
- * @covers \OCA\OpenRegister\Middleware\RelatedRowFilterMiddleware
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
- * @uses \OCA\OpenRegister\Exception\RelatedRowFilterNotSupportedException
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\DateTimeNormalizer
- * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
  */
+#[CoversClass(\OCA\OpenRegister\Middleware\RelatedRowFilterMiddleware::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\RelatedRowFilterNotSupportedException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DateTimeNormalizer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchGrammar::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\RegistryLensException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SchemaTypeConverter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchCore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrganisationBoundaryRules::class)]
 class RelatedRowFilterMiddlewareTest extends TestCase {
 
 	/**
@@ -65,6 +75,24 @@ class RelatedRowFilterMiddlewareTest extends TestCase {
 		$this->assertSame(400, $response->getStatus());
 		$this->assertSame(['error' => '\'_related\' filters are not supported'], $response->getData());
 	}//end testTheRefusalAnswers400WithItsMessage()
+
+	/**
+	 * An unreadable `_registry` lens is an actionable 400, not a 500.
+	 *
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-subscription-state-and-freshness-are-query-lenses
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableRegistryLensAnswers400(): void {
+		$response = (new RelatedRowFilterMiddleware())->afterException(
+			controller: $this->createMock(Controller::class),
+			methodName: 'index',
+			exception: new RegistryLensException("'_registry[state]' takes none, requested, active, ended, failed.")
+		);
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame(['error' => "'_registry[state]' takes none, requested, active, ended, failed."], $response->getData());
+	}//end testAnUnreadableRegistryLensAnswers400()
 
 	/**
 	 * Every other exception, including a plain InvalidArgumentException, is rethrown.
@@ -93,13 +121,17 @@ class RelatedRowFilterMiddlewareTest extends TestCase {
 	public function testTheUnionFacetsRefuseRelatedRowFilters(): void {
 		$logger = $this->createMock(LoggerInterface::class);
 		$search = new MagicSearchHandler(
-			db: $this->createMock(IDBConnection::class),
-			logger: $logger,
-			rbacHandler: $this->createMock(MagicRbacHandler::class),
-			organizationHandler: $this->createMock(MagicOrganizationHandler::class),
-			schemaTypeConverter: new SchemaTypeConverter(),
-			dateTimeNormalizer: new DateTimeNormalizer($logger),
-			relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $this->createMock(IDBConnection::class),
+				logger: $logger,
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: new DateTimeNormalizer($logger)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			)
 		);
 		$facets = new MagicFacetHandler(db: $this->createMock(IDBConnection::class), logger: $logger, searchHandler: $search);
 		$tables = [['tableName' => 'openregister_table_1_2', 'register' => null, 'schema' => new Schema()]];

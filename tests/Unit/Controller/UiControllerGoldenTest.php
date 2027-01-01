@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\UiController;
 use OCP\AppFramework\Http\ContentSecurityPolicy;
@@ -53,7 +53,8 @@ class UiControllerGoldenTest extends TestCase {
 	}
 
 	public function testThereAreRouteMethodsToPin(): void {
-		$this->assertCount(27, $this->routeMethods());
+		// 28: integrationsView() was removed (custom-page-cleanup); 29 before, when applications() and files() joined (spa-pages-carry-boot-reads).
+		$this->assertCount(28, $this->routeMethods());
 	}
 
 	public function testEveryRouteServesTheSpaShell(): void {

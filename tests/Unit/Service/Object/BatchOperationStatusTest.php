@@ -21,14 +21,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\BatchOperationStatus;
 use OCA\OpenRegister\Service\Object\RowFailure;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Counts, the duration guard and the array form. No test pins a clock value.
- *
- * @covers \OCA\OpenRegister\Service\Object\BatchOperationStatus
- * @uses \OCA\OpenRegister\Service\Object\RowFailure
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\BatchOperationStatus::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RowFailure::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class BatchOperationStatusTest extends TestCase {
 
 	/**

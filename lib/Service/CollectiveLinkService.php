@@ -91,13 +91,13 @@ class CollectiveLinkService implements CollectiveLinkServiceInterface {
 	 *
 	 * @param CollectiveLinkMapperInterface $collectiveLinkMapper Persistence for link rows.
 	 * @param ContainerInterface $container Container for late-bound Collectives classes.
-	 * @param LinkServiceRuntime $runtime Whether the app is enabled, the current user, and the logger.
+	 * @param LinkServiceRuntimeInterface $runtime Whether the app is enabled, the current user, and the logger.
 	 * @param IURLGenerator $urlGenerator URL generator for deep links.
 	 */
 	public function __construct(
 		private readonly CollectiveLinkMapperInterface $collectiveLinkMapper,
 		private readonly ContainerInterface $container,
-		private readonly LinkServiceRuntime $runtime,
+		private readonly LinkServiceRuntimeInterface $runtime,
 		private readonly IURLGenerator $urlGenerator,
 	) {
 	}//end __construct()
@@ -107,6 +107,7 @@ class CollectiveLinkService implements CollectiveLinkServiceInterface {
 	 *
 	 * @return bool
 	 */
+	#[\Override]
 	public function isCollectivesAvailable(): bool {
 		return $this->runtime->appManager()->isEnabledForUser(self::REQUIRED_APP);
 	}//end isCollectivesAvailable()
@@ -153,22 +154,6 @@ class CollectiveLinkService implements CollectiveLinkServiceInterface {
 	}//end getPageService()
 
 	/**
-	 * Active session UID, or throw if no user is logged in.
-	 *
-	 * @return string The user id.
-	 *
-	 * @throws Exception When there is no active user.
-	 */
-	private function requireUid(): string {
-		$user = $this->runtime->userSession()->getUser();
-		if ($user === null) {
-			throw new Exception('No user logged in', 401);
-		}
-
-		return $user->getUID();
-	}//end requireUid()
-
-	/**
 	 * Link an existing NC Collectives page to an OR object.
 	 *
 	 * Idempotent: a duplicate link raises a 409 Exception. Page metadata
@@ -184,8 +169,9 @@ class CollectiveLinkService implements CollectiveLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-2
 	 */
+	#[\Override]
 	public function linkPage(LinkTarget $target, int $pageId): CollectiveLink {
-		$uid = $this->requireUid();
+		$uid = $this->runtime->requireUid();
 		$this->assertPageLinkable(target: $target, pageId: $pageId);
 
 		$info = $this->fetchPageInfo(pageId: $pageId, uid: $uid);
@@ -233,6 +219,7 @@ class CollectiveLinkService implements CollectiveLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-2
 	 */
+	#[\Override]
 	public function createAndLinkPage(LinkTarget $target, int $collectiveId, string $title): CollectiveLink {
 		return $this->createAndLinkDraft(target: $target, draft: new CollectivePageDraft(collectiveId: $collectiveId, title: $title));
 	}//end createAndLinkPage()
@@ -251,7 +238,7 @@ class CollectiveLinkService implements CollectiveLinkServiceInterface {
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
 	public function createAndLinkDraft(LinkTarget $target, CollectivePageDraft $draft): CollectiveLink {
-		$uid = $this->requireUid();
+		$uid = $this->runtime->requireUid();
 
 		$title = trim($draft->title);
 		if ($title === '') {
@@ -289,13 +276,38 @@ class CollectiveLinkService implements CollectiveLinkServiceInterface {
 		}
 
 		try {
-			// PageService::create(collectiveId, parentId, title, templateId, userId); parent 0 is the root.
-			return (int)$pageService->create($collectiveId, 0, $title, null, $this->requireUid())->getId();
+			$uid = $this->runtime->requireUid();
+			// PageService::create(collectiveId, parentId, title, templateId, userId).
+			$parentId = $this->landingPageId(pageService: $pageService, collectiveId: $collectiveId, uid: $uid);
+			return (int)$pageService->create($collectiveId, $parentId, $title, null, $uid)->getId();
 		} catch (Throwable $e) {
 			$this->runtime->logger()->warning('CollectiveLinkService::createAndLinkPage failed: ' . $e->getMessage());
 			throw new Exception('Failed to create Collectives page', 500);
 		}
 	}//end createPage()
+
+	/**
+	 * The page a new top-level page is created under: the collective's landing page.
+	 *
+	 * Current Collectives (4.x) read the parent as a page id and refuse 0 ("File
+	 * not found: 0"); `findByPath(collectiveId, '')` answers the landing page.
+	 * A Collectives without that method takes 0 as the root, as before.
+	 *
+	 * @param object $pageService  The Collectives PageService.
+	 * @param int    $collectiveId The collective id.
+	 * @param string $uid          The acting user.
+	 *
+	 * @return int The parent page id.
+	 *
+	 * @spec openspec/specs/generic-integrations/spec.md
+	 */
+	private function landingPageId(object $pageService, int $collectiveId, string $uid): int {
+		if (method_exists($pageService, 'findByPath') === false) {
+			return 0;
+		}
+
+		return (int)$pageService->findByPath($collectiveId, '', $uid)->getId();
+	}//end landingPageId()
 
 	/**
 	 * The cached metadata for a new page whose read came back empty; the url defaults to the page's deep link.
@@ -355,8 +367,9 @@ class CollectiveLinkService implements CollectiveLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-2
 	 */
+	#[\Override]
 	public function unlinkPage(string $objectUuid, int $pageId): void {
-		$this->requireUid();
+		$this->runtime->requireUid();
 
 		$deleted = $this->collectiveLinkMapper->deleteByObjectAndPage($objectUuid, $pageId);
 		if ($deleted === 0) {
@@ -375,6 +388,7 @@ class CollectiveLinkService implements CollectiveLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-2
 	 */
+	#[\Override]
 	public function getLinkedPages(string $objectUuid): array {
 		$links = $this->collectiveLinkMapper->findByObjectUuid($objectUuid);
 		$available = $this->isCollectivesAvailable();
@@ -401,6 +415,7 @@ class CollectiveLinkService implements CollectiveLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-2
 	 */
+	#[\Override]
 	public function getAvailableCollectives(): array {
 		$service = $this->getCollectiveService();
 		$uid = $this->runtime->userSession()->getUser()?->getUID();
@@ -455,6 +470,7 @@ class CollectiveLinkService implements CollectiveLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-2
 	 */
+	#[\Override]
 	public function getAvailablePages(?string $search = null): array {
 		$context = $this->pageContext();
 		if ($context === null) {

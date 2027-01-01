@@ -12,25 +12,25 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\Oas\OasReferenceRepair;
 use OCA\OpenRegister\Service\Oas\OasValidationReport;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\Oas\OasReferenceRepair
- * @uses \OCA\OpenRegister\Service\Oas\OasNames
- * @uses \OCA\OpenRegister\Service\Oas\OasPropertySanitizer
- * @uses \OCA\OpenRegister\Service\Oas\OasReferenceRepair
- * @uses \OCA\OpenRegister\Service\Oas\OasValidationReport
- *
  * @spec openspec/specs/oas-validation/spec.md
- * @uses \OCA\OpenRegister\Service\Oas\OasRbacAnnotator
- * @uses \OCA\OpenRegister\Service\Rbac\EffectiveAuthorization
- * @uses \OCA\OpenRegister\Service\Oas\OasIssue
  */
+#[CoversClass(\OCA\OpenRegister\Service\Oas\OasReferenceRepair::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasNames::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasPropertySanitizer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasValidationReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasRbacAnnotator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\EffectiveAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasIssue::class)]
 class OasServiceSchemaReferencesGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/oas-schema-references-golden.json';
 

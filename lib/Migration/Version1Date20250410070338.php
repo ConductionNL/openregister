@@ -31,6 +31,14 @@ use OCP\Migration\SimpleMigrationStep;
 
 class Version1Date20250410070338 extends SimpleMigrationStep {
 	/**
+	 * The file that describes the configurations table: its columns in order and its type, owner, created and
+	 * updated indexes.
+	 *
+	 * @var string
+	 */
+	private const TABLE_FILE = __DIR__ . '/configurations-table.json';
+
+	/**
 	 * Change the database schema
 	 *
 	 * @param IOutput $output Output for the migration process
@@ -41,132 +49,42 @@ class Version1Date20250410070338 extends SimpleMigrationStep {
 	 *
 	 * @psalm-return ISchemaWrapper|null
 	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
 	 * @return ISchemaWrapper
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
-		/*
-		 * @var ISchemaWrapper $schema
-		 */
-
 		$schema = $schemaClosure();
 
 		if ($schema->hasTable('openregister_configurations') === false) {
-			$table = $schema->createTable('openregister_configurations');
-			$table->addColumn(
-				'id',
-				'integer',
-				[
-					'autoincrement' => true,
-					'notnull' => true,
-				]
-			);
-			$table->addColumn(
-				'title',
-				'string',
-				[
-					'notnull' => true,
-					'length' => 255,
-				]
-			);
-			$table->addColumn(
-				'description',
-				'text',
-				[
-					'notnull' => false,
-					'default' => '',
-				]
-			);
-			$table->addColumn(
-				'type',
-				'string',
-				[
-					'notnull' => true,
-					'length' => 64,
-				]
-			);
-			$table->addColumn(
-				'registers',
-				Types::JSON,
-				[
-					'notnull' => false,
-				]
-			);
-			$table->addColumn(
-				'version',
-				'string',
-				[
-					'notnull' => false,
-					'length' => 255,
-					'default' => '0.0.1',
-				]
-			);
-			$table->addColumn(
-				'owner',
-				'string',
-				[
-					'notnull' => false,
-					'length' => 64,
-				]
-			);
-			$table->addColumn(
-				'created',
-				'datetime',
-				[
-					'notnull' => true,
-				]
-			);
-			$table->addColumn(
-				'updated',
-				'datetime',
-				[
-					'notnull' => true,
-				]
-			);
-
-			$table->setPrimaryKey(['id']);
-			$table->addIndex(['type'], 'openregister_config_type_idx');
-			$table->addIndex(['owner'], 'openregister_config_owner_idx');
-			$table->addIndex(['created'], 'openregister_config_created_idx');
-			$table->addIndex(['updated'], 'openregister_config_updated_idx');
-		}//end if
-
-		// Update the openregister_configurations table.
-		$table = $schema->getTable('openregister_schemas');
-
-		// Add the authorization column if it doesn't exist.
-		if ($table->hasColumn('authorization') === false) {
-			$table->addColumn(
-				'authorization',
-				Types::JSON,
-				[
-					'notnull' => false,
-				]
-			);
-			$table->addColumn(
-				'icon',
-				'string',
-				[
-					'notnull' => false,
-					'length' => 255,
-				]
+			$table = (new MigrationData())->read(file: self::TABLE_FILE);
+			(new TableBlueprint(columns: $table['columns'], indexes: $table['indexes']))->createIn(
+				schema: $schema,
+				tableName: 'openregister_configurations'
 			);
 		}
 
-		// Update the openregister_registers table.
-		$table = $schema->getTable('openregister_registers');
-
-		// Add the authorization column if it doesn't exist.
-		if ($table->hasColumn('authorization') === false) {
-			$table->addColumn(
-				'authorization',
-				Types::JSON,
-				[
-					'notnull' => false,
-				]
-			);
-		}
+		$this->addAuthorizationColumns(schema: $schema);
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Give schemas their authorization and icon columns and registers their authorization column, where missing.
+	 *
+	 * @param ISchemaWrapper $schema The schema.
+	 *
+	 * @return void
+	 */
+	private function addAuthorizationColumns(ISchemaWrapper $schema): void {
+		$schemas = $schema->getTable('openregister_schemas');
+		if ($schemas->hasColumn('authorization') === false) {
+			$schemas->addColumn('authorization', Types::JSON, ['notnull' => false]);
+			$schemas->addColumn('icon', 'string', ['notnull' => false, 'length' => 255]);
+		}
+
+		$registers = $schema->getTable('openregister_registers');
+		if ($registers->hasColumn('authorization') === false) {
+			$registers->addColumn('authorization', Types::JSON, ['notnull' => false]);
+		}
+	}//end addAuthorizationColumns()
 }//end class

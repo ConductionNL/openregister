@@ -28,7 +28,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Flow;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapper;
@@ -37,6 +37,8 @@ use OCA\OpenRegister\Service\Flow\FlowRunSubjectRecorder;
 use OCA\OpenRegister\Service\Flow\FlowRunSubjects;
 use OCA\OpenRegister\Service\Flow\FlowSubjectCandidates;
 use OCA\OpenRegister\Service\Flow\FlowSubjectClaim;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -44,13 +46,12 @@ use UnexpectedValueException;
 
 /**
  * Tests for {@see FlowRunSubjectRecorder}.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowRunSubjectRecorder
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunSubjects
- * @uses \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\Service\Flow\FlowSubjectCandidates
- * @uses \OCA\OpenRegister\Service\Flow\FlowSubjectClaim
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowRunSubjectRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunSubjects::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSubjectCandidates::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSubjectClaim::class)]
 final class FlowRunSubjectRecorderTest extends TestCase {
 
 	/**

@@ -5,12 +5,14 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Service\Aggregation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -20,18 +22,19 @@ use PHPUnit\Framework\TestCase;
  * (every public property) or the client-facing error message is compared
  * with fixtures/timeseries-request-golden.json. Set UPDATE_GOLDEN=1 to
  * rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationMetricsAnnotationValidator
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\MetricEntrySite
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\MetricsDeclaration
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\TimeseriesDateBucketValidator
- * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout
- * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryRules
- * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape
- * @uses \OCA\OpenRegister\Search\Service\Aggregation\ValidatedTimeseriesRequest
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationMetricsAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\MetricEntrySite::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\MetricsDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\TimeseriesDateBucketValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\ValidatedTimeseriesRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\TimeseriesDateRangeFilter::class)]
 class TimeseriesRequestValidatorGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/timeseries-request-golden.json';
 
@@ -101,8 +104,8 @@ class TimeseriesRequestValidatorGoldenTest extends TestCase {
 
 	#[DataProvider('cases')]
 	public function testValidate(array $input): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(self::PROPERTIES);
+		$schema = new Schema();
+		$schema->setProperties(self::PROPERTIES);
 
 		try {
 			$actual = ['query' => get_object_vars((new TimeseriesRequestValidator())->validate($input, $schema))];

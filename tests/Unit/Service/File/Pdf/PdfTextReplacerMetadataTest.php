@@ -68,7 +68,7 @@ class PdfTextReplacerMetadataTest extends TestCase {
 	 * @return PdfTextReplacer
 	 */
 	private function makeReplacer(): PdfTextReplacer {
-		return new PdfTextReplacer(logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new PdfTextReplacer(logger: $this->createMock(LoggerInterface::class));
 	}//end makeReplacer()
 
 	/**

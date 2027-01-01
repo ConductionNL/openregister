@@ -15,14 +15,12 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
-
-use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration;
 
 /**
  * The one definition of "no field needs to": a default, a computation, a generated identifier, or the serverSet marker.
@@ -31,7 +29,12 @@ use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration;
  * draft policy's `required` excusals and the form's mapping check both ask it, so
  * a draft that one accepts the other accepts too.
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
+ * It names no other OpenRegister class, so the component map puts it in Kernel and
+ * Processes (the form's mapping check) may ask it without depending on Core. The
+ * generated-identifier annotation is therefore a literal here; a unit test pins it
+ * equal to GeneratedIdentifierDeclaration::ANNOTATION.
+ *
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
  */
 final class ServerFilledProperty {
 
@@ -50,13 +53,20 @@ final class ServerFilledProperty {
 	public const MARKER_SERVER_SET = 'serverSet';
 
 	/**
+	 * The annotation of a generated identifier, which the creating listener issues.
+	 *
+	 * @var string Equal to GeneratedIdentifierDeclaration::ANNOTATION (pinned by a unit test).
+	 */
+	public const GENERATED = 'x-openregister-generated';
+
+	/**
 	 * Whether the server fills a property: a default, a computation, a generated identifier, or the serverSet marker.
 	 *
 	 * @param array<string, mixed> $property The schema property.
 	 *
 	 * @return bool True when no field needs to.
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
 	 */
 	public static function isServerFilled(array $property): bool {
 		if (array_key_exists('default', $property) === true || isset($property['computed']) === true) {
@@ -65,7 +75,7 @@ final class ServerFilledProperty {
 
 		// An `x-openregister-generated` identifier is issued by the creating
 		// listener, and on the save that leaves draft (decision 227).
-		if (array_key_exists(GeneratedIdentifierDeclaration::ANNOTATION, $property) === true) {
+		if (array_key_exists(self::GENERATED, $property) === true) {
 			return true;
 		}
 

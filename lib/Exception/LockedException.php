@@ -100,7 +100,7 @@ class LockedException extends Exception {
 	 *
 	 * @return self The refusal carrying the holder.
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
 	 */
 	public static function forObject(ObjectEntity $object, string $action = 'update'): self {
 		$holder = (string)$object->describeLockHolder();
@@ -116,6 +116,40 @@ class LockedException extends Exception {
 
 		return $exception;
 	}//end forObject()
+
+	/**
+	 * The refusal of a lock another holder has, worded as the entity has always worded it.
+	 *
+	 * `forObject()` words a refused write; a refused lock keeps the shorter
+	 * "Object is locked by <holder>" that callers and tests match on, and now
+	 * carries the holder so the lock endpoint can answer 423 instead of 500.
+	 *
+	 * @param ObjectEntity $object The object whose lock another holder has.
+	 *
+	 * @return self The refusal carrying the holder.
+	 *
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
+	 */
+	public static function lockHeldBy(ObjectEntity $object): self {
+		return (new self(message: sprintf('Object is locked by %s', (string)$object->describeLockHolder())))->heldOn(object: $object);
+	}//end lockHeldBy()
+
+	/**
+	 * Carry the holder of the given object's lock: the user, the run and their description.
+	 *
+	 * @param ObjectEntity $object The object whose lock another holder has.
+	 *
+	 * @return self This refusal, now naming the holder.
+	 *
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
+	 */
+	public function heldOn(ObjectEntity $object): self {
+		$this->lockedBy    = $object->getLockedBy();
+		$this->lockedByRun = $object->getLockedByRun();
+		$this->holder      = (string)$object->describeLockHolder();
+
+		return $this;
+	}//end heldOn()
 
 	/**
 	 * Get the user holding the lock, when a person holds it.

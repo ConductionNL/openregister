@@ -35,15 +35,13 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Archival;
 
-use DateTimeImmutable;
-use DateTimeInterface;
 use InvalidArgumentException;
 use OCP\AppFramework\Utility\ITimeFactory;
 
@@ -63,6 +61,13 @@ use OCP\AppFramework\Utility\ITimeFactory;
 class DestructionReviewService implements DestructionReviewServiceInterface, DestructionReviewReminderInterface {
 
 	/**
+	 * Selects the entries still waiting on their reviewer, and names an entry's reviewer.
+	 *
+	 * @var PendingReviewSelection
+	 */
+	private readonly PendingReviewSelection $pendingReviews;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ITimeFactory|null                   $clock     Tells the moment a decision is recorded; the system clock when null.
@@ -72,6 +77,7 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 		private readonly ?ITimeFactory $clock = null,
 		private readonly ?DestructionListConflictRefresh $conflicts = null,
 	) {
+		$this->pendingReviews = new PendingReviewSelection();
 	}//end __construct()
 
 	/**
@@ -81,8 +87,9 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	 *
 	 * @return array<int, array<string, mixed>> The entries, empty when there are none.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	public function entries(array $listData): array {
 		$entries = ($listData['objects'] ?? []);
 		if (is_array($entries) === false) {
@@ -100,8 +107,9 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	 *
 	 * @return array<string, mixed>|null The entry, or null when the list has no such entry.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	public function entry(array $listData, string $entryUuid): ?array {
 		foreach ($this->entries(listData: $listData) as $entry) {
 			if (($entry['uuid'] ?? null) === $entryUuid) {
@@ -123,12 +131,13 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	 *
 	 * @return array<int, array{uuid: string, title: string}> The unassigned entries.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	public function unassignedEntries(array $listData): array {
 		$unassigned = [];
 		foreach ($this->entries(listData: $listData) as $entry) {
-			if ($this->reviewerOf(entry: $entry) !== null) {
+			if ($this->pendingReviews->reviewerOf(entry: $entry) !== null) {
 				continue;
 			}
 
@@ -152,18 +161,16 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	 * when an entry is handed to a second reviewer.
 	 *
 	 * @param array<string, mixed> $listData   The destruction list's own data.
-	 * @param string               $entryUuid  The uuid of the object the entry is about.
-	 * @param string|null          $reviewer   The reviewer's user id, or null to unassign.
-	 * @param DateTimeInterface|null $assignedAt The moment of assignment; now when omitted.
+	 * @param ReviewerAssignment   $assignment The entry's object uuid, the reviewer's user id (null to unassign) and the moment.
 	 *
 	 * @return array<string, mixed> The list data, with the entry assigned.
 	 *
 	 * @throws InvalidArgumentException When the list has no such entry, or the entry is decided.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
-	public function assignReviewer(array $listData, string $entryUuid, ?string $reviewer, ?DateTimeInterface $assignedAt = null): array {
-		$assignment = new ReviewerAssignment(entryUuid: $entryUuid, reviewer: $reviewer, assignedAt: ($assignedAt ?? new DateTimeImmutable()));
+	#[\Override]
+	public function assignReviewer(array $listData, ReviewerAssignment $assignment): array {
 		return $this->assign(listData: $listData, assignment: $assignment);
 	}//end assignReviewer()
 
@@ -228,32 +235,32 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	 * @param ReviewerAnswer       $given       The answer (one of ANSWERS), its reason (required for every
 	 *                                          answer), the new archiefactiedatum a retention requires, and
 	 *                                          the reviewer, who must be the one assigned.
-	 * @param string|null          $transferRef The transfer list this entry was handed to, if any.
-	 * @param array<int, array<string, mixed>> $overriddenConflicts The link conflicts an acknowledged destroy
-	 *                                          overrides; recorded on the decision when not empty.
+	 * @param AnswerOutcome        $outcome     The transfer list this entry was handed to, if any, and the
+	 *                                          link conflicts an acknowledged destroy overrides; those are
+	 *                                          recorded on the decision when not empty.
 	 *
 	 * @return array<string, mixed> The list data, with the entry decided and the history appended.
 	 *
 	 * @throws InvalidArgumentException When the answer, the entry, the reviewer or the reason is wrong.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
+	 * @spec openspec/specs/retention-management/spec.md
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
 	 */
+	#[\Override]
 	public function recordAnswer(
 		array $listData,
 		string $entryUuid,
 		ReviewerAnswer $given,
-		?string $transferRef = null,
-		array $overriddenConflicts = []
+		AnswerOutcome $outcome = new AnswerOutcome()
 	): array {
-		$answer = new ReviewAnswer(answer: $given->answer, reason: $given->reason, newDate: $given->newDate, transferRef: $transferRef);
+		$answer = new ReviewAnswer(answer: $given->answer, reason: $given->reason, newDate: $given->newDate, transferRef: $outcome->transferRef);
 		$listData = $this->record(listData: $listData, decided: new DecidedEntry(entryUuid: $entryUuid, given: $given, answer: $answer));
-		if ($overriddenConflicts === [] || $given->answer !== self::ANSWER_DESTROY) {
+		if ($outcome->overriddenConflicts === [] || $given->answer !== self::ANSWER_DESTROY) {
 			return $listData;
 		}
 
 		$last = (count($listData['decisions']) - 1);
-		$listData['decisions'][$last]['overriddenConflicts'] = array_values($overriddenConflicts);
+		$listData['decisions'][$last]['overriddenConflicts'] = array_values($outcome->overriddenConflicts);
 
 		return $listData;
 	}//end recordAnswer()
@@ -266,32 +273,44 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	 * established (`truncated`) needs the acknowledgement too: a check that
 	 * could not run must not read as "nothing to override".
 	 *
-	 * @param string $entryUuid    The uuid of the record the entry is about.
-	 * @param string $answer       The answer given.
-	 * @param bool   $acknowledged Whether the request carries `acknowledgeConflicts: true`.
+	 * @param string                                   $entryUuid The uuid of the record the entry is about.
+	 * @param array{answer: string, acknowledged: bool} $asked     The answer given, and whether the request carries
+	 *                                                             `acknowledgeConflicts: true`.
 	 *
 	 * @return array<int, array<string, mixed>> The conflicts an acknowledged destroy overrides; empty when none.
 	 *
 	 * @throws LinkConflictsNotAcknowledgedException When the entry has conflicts and they were not acknowledged.
 	 *
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
 	 */
-	public function assertConflictsAcknowledged(string $entryUuid, string $answer, bool $acknowledged): array {
-		if ($answer !== self::ANSWER_DESTROY || $this->conflicts === null) {
+	#[\Override]
+	public function assertConflictsAcknowledged(string $entryUuid, array $asked): array {
+		if ($asked['answer'] !== self::ANSWER_DESTROY || $this->conflicts === null) {
 			return [];
 		}
 
 		$found = $this->conflicts->forEntry(entryUuid: $entryUuid);
-		if ($found['conflicts'] === [] && $found['truncated'] === false) {
+		if (self::hasConflicts(found: $found) === false) {
 			return [];
 		}
 
-		if ($acknowledged === false) {
+		if ($asked['acknowledged'] === false) {
 			throw new LinkConflictsNotAcknowledgedException(conflicts: $found['conflicts'], truncated: $found['truncated']);
 		}
 
 		return $found['conflicts'];
 	}//end assertConflictsAcknowledged()
+
+	/**
+	 * Whether a conflict lookup found any conflict, or more than it listed.
+	 *
+	 * @param array{conflicts: array, truncated: bool} $found The lookup result.
+	 *
+	 * @return bool
+	 */
+	private static function hasConflicts(array $found): bool {
+		return $found['conflicts'] !== [] || $found['truncated'] !== false;
+	}//end hasConflicts()
 
 	/**
 	 * Record one decided entry in the list's one decision history.
@@ -311,7 +330,7 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 		$index = $this->indexOf(listData: $listData, entryUuid: $entryUuid);
 		$this->guardReviewer(entry: $listData['objects'][$index], reviewer: $reviewer);
 
-		$moment = $this->now()->format('c');
+		$moment = $this->nowIso();
 		$decision = ['entry' => $entryUuid, 'answer' => $given->answer, 'reviewer' => $reviewer, 'decidedAt' => $moment, 'reason' => $given->reason];
 		$listData['objects'][$index] = $this->decidedEntry(entry: $listData['objects'][$index], decision: $decision);
 		$decision = $this->withAnswerFacts(decision: $decision, given: $answer);
@@ -329,24 +348,25 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	 *
 	 * @return ReviewerAnswer The answer, to carry out and then record.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	public function reviewerAnswer(string $answer, string $reason, ?string $newDate, ?string $reviewer): ReviewerAnswer {
 		return new ReviewerAnswer(answer: $answer, reason: $reason, newDate: $newDate, reviewer: $reviewer);
 	}//end reviewerAnswer()
 
 	/**
-	 * The current moment, from the injected clock when there is one.
+	 * The current moment in ISO 8601, from the injected clock when there is one.
 	 *
-	 * @return DateTimeInterface Now.
+	 * @return string Now, formatted as `c`.
 	 */
-	private function now(): DateTimeInterface {
+	private function nowIso(): string {
 		if ($this->clock === null) {
-			return new DateTimeImmutable();
+			return date('c');
 		}
 
-		return $this->clock->now();
-	}//end now()
+		return $this->clock->now()->format('c');
+	}//end nowIso()
 
 	/**
 	 * An entry, stamped with the answer it was given.
@@ -407,86 +427,21 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	/**
 	 * The entries still waiting on somebody.
 	 *
-	 * @param array<string, mixed>   $listData     The destruction list's own data.
-	 * @param string                 $listUuid     The uuid of the list, carried onto each entry.
-	 * @param string|null            $reviewer     Only this reviewer's entries, or every assigned entry when null.
-	 * @param DateTimeInterface|null $waitingSince Only entries assigned at or before this moment.
+	 * @param array<string, mixed> $listData The destruction list's own data.
+	 * @param PendingReviewQuery   $query    The list's uuid, carried onto each entry, the reviewer (every assigned entry when
+	 *                                       null) and how long an entry must have waited.
 	 *
 	 * @return array<int, array<string, mixed>> The pending entries, each naming its list.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
-	public function pendingEntries(array $listData, string $listUuid, ?string $reviewer = null, ?DateTimeInterface $waitingSince = null): array {
-		$query   = new PendingReviewQuery(listUuid: $listUuid, reviewer: $reviewer, waitingSince: $waitingSince);
-		$list    = ['list' => $query->listUuid, 'listStatus' => ($listData['status'] ?? null)];
-		$pending = [];
-		foreach ($this->openEntries(listData: $listData, reviewer: $query->reviewer) as $entry) {
-			if ($this->waitedLongEnough(entry: $entry, waitingSince: $query->waitingSince) === true) {
-				$pending[] = $this->pendingRow(list: $list, entry: $entry);
-			}
-		}
-
-		return $pending;
+	#[\Override]
+	public function pendingEntries(array $listData, PendingReviewQuery $query): array {
+		return $this->pendingReviews->select(
+			list: new PendingReviewEntries(entries: $this->entries(listData: $listData), status: ($listData['status'] ?? null)),
+			query: $query
+		);
 	}//end pendingEntries()
-
-	/**
-	 * The entries that are assigned, unanswered and this reviewer's, in list order.
-	 *
-	 * @param array<string, mixed> $listData The destruction list's own data.
-	 * @param string|null          $reviewer Only this reviewer's entries, or every assigned entry when null.
-	 *
-	 * @return array<int, array<string, mixed>> The open entries.
-	 */
-	private function openEntries(array $listData, string|null $reviewer): array {
-		$open = [];
-		foreach ($this->entries(listData: $listData) as $entry) {
-			if ($this->isOpenFor(entry: $entry, reviewer: $reviewer) === true) {
-				$open[] = $entry;
-			}
-		}
-
-		return $open;
-	}//end openEntries()
-
-	/**
-	 * Is this entry assigned, unanswered and this reviewer's?
-	 *
-	 * Whether it has waited long enough is asked separately, and only of an open entry.
-	 *
-	 * @param array<string, mixed> $entry    The entry.
-	 * @param string|null          $reviewer Only this reviewer's entries, or every assigned entry when null.
-	 *
-	 * @return bool True when the entry is open for the reviewer.
-	 */
-	private function isOpenFor(array $entry, string|null $reviewer): bool {
-		$assigned = $this->reviewerOf(entry: $entry);
-		if ($assigned === null || ($entry['decision'] ?? null) !== null) {
-			return false;
-		}
-
-		return ($reviewer === null || $assigned === $reviewer);
-	}//end isOpenFor()
-
-	/**
-	 * One pending entry, naming its list.
-	 *
-	 * @param array{list: string, listStatus: mixed} $list  The list's uuid and status.
-	 * @param array<string, mixed>                   $entry The pending entry.
-	 *
-	 * @return array<string, mixed> The pending row.
-	 */
-	private function pendingRow(array $list, array $entry): array {
-		$uuid = (string)($entry['uuid'] ?? '');
-
-		return $list + [
-			'uuid' => $uuid,
-			'title' => (string)($entry['title'] ?? $uuid),
-			'reviewer' => $this->reviewerOf(entry: $entry),
-			'assignedAt' => ($entry['assignedAt'] ?? null),
-			'archiefactiedatum' => ($entry['archiefactiedatum'] ?? null),
-			'classification' => ($entry['classification'] ?? null),
-		];
-	}//end pendingRow()
 
 	/**
 	 * How many entries each reviewer is holding.
@@ -495,8 +450,9 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	 *
 	 * @return array<string, int> Reviewer user id mapped to their pending count.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	public function countByReviewer(array $entries): array {
 		$counts = [];
 		foreach ($entries as $entry) {
@@ -510,69 +466,6 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 
 		return $counts;
 	}//end countByReviewer()
-
-	/**
-	 * The reviewer named on an entry, or null when nobody is.
-	 *
-	 * @param array<string, mixed> $entry The entry.
-	 *
-	 * @return string|null The reviewer's user id.
-	 */
-	private function reviewerOf(array $entry): ?string {
-		$reviewer = ($entry['reviewer'] ?? null);
-		if (is_string($reviewer) === false || trim($reviewer) === '') {
-			return null;
-		}
-
-		return $reviewer;
-	}//end reviewerOf()
-
-	/**
-	 * Has this entry been waiting since before the cutoff?
-	 *
-	 * AN ENTRY WITH NO ASSIGNMENT TIME COUNTS AS WAITING. Lists written before
-	 * assignment existed carry entries with a reviewer and no `assignedAt`, and
-	 * treating those as freshly assigned would mean the reminder for the oldest
-	 * work on the instance never fires.
-	 *
-	 * @param array<string, mixed>   $entry        The entry.
-	 * @param DateTimeInterface|null $waitingSince The cutoff, or null for no cutoff.
-	 *
-	 * @return bool True when the entry counts as waiting.
-	 */
-	private function waitedLongEnough(array $entry, ?DateTimeInterface $waitingSince): bool {
-		if ($waitingSince === null) {
-			return true;
-		}
-
-		$moment = $this->assignedMoment(entry: $entry);
-		if ($moment === null) {
-			return true;
-		}
-
-		return ($moment->getTimestamp() <= $waitingSince->getTimestamp());
-	}//end waitedLongEnough()
-
-	/**
-	 * When this entry was assigned, or null when that is not recorded readably.
-	 *
-	 * @param array<string, mixed> $entry The entry.
-	 *
-	 * @return DateTimeImmutable|null The moment of assignment.
-	 */
-	private function assignedMoment(array $entry): ?DateTimeImmutable {
-		$assignedAt = ($entry['assignedAt'] ?? null);
-		if (is_string($assignedAt) === false || $assignedAt === '') {
-			return null;
-		}
-
-		$moment = date_create_immutable($assignedAt);
-		if ($moment === false) {
-			return null;
-		}
-
-		return $moment;
-	}//end assignedMoment()
 
 	/**
 	 * Where this entry sits in the list's own array.
@@ -600,7 +493,7 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	}//end indexOf()
 
 	/**
-	 * Refuse an answer that is not one of the three, or that says nothing.
+	 * Refuse an answer that is not one of the four, or that says nothing.
 	 *
 	 * @param ReviewAnswer $given The answer, reason and new archiefactiedatum given.
 	 *
@@ -661,7 +554,7 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	 */
 	private function guardReviewer(array $entry, string $reviewer): void {
 		$entryUuid = (string)$entry['uuid'];
-		$assigned = $this->reviewerOf(entry: $entry);
+		$assigned = $this->pendingReviews->reviewerOf(entry: $entry);
 		if ($assigned === null) {
 			throw new InvalidArgumentException(sprintf('Entry %s has no reviewer; assign one before it can be answered', $entryUuid));
 		}

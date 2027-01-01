@@ -30,12 +30,13 @@ use OCA\OpenRegister\Db\FlowClaim;
 use OCA\OpenRegister\Db\FlowClaimMapperInterface;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
+use OCA\OpenRegister\Db\FlowRunStepMapperInterface;
 use OCA\OpenRegister\Db\FlowStream;
 use OCA\OpenRegister\Db\FlowStreamMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectRunLocksInterface;
 use OCA\OpenRegister\Service\Flow\FlowLocatorInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunAdvancerInterface;
 use OCA\OpenRegister\Service\Flow\FlowTokenRouter;
-use OCA\OpenRegister\Service\Object\RunLockReleaseInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -198,12 +199,34 @@ final class FlowRunWorkerHousekeepingTest extends TestCase {
 		$this->assertSame([], $this->logger->trail);
 	}//end testNothingPrunedIsNotLoggedButOrphanRowsAreStillCleared()
 
+	public function testThePruneRemovesTheStepsOfRunsPastTheWindowAndNoNewerOnes(): void {
+		$this->config['flow_run_retention_days'] = '3';
+		$this->mapper->method('findQueued')->willReturn([]);
+		$this->mapper->method('findDue')->willReturn([]);
+		$this->mapper->method('pruneBefore')->willReturn(4);
+		$steps = $this->createMock(FlowRunStepMapperInterface::class);
+		$steps->expects($this->once())->method('deleteOrphansBefore')->with(
+			$this->callback(static fn (\DateTimeInterface $before): bool => abs($before->getTimestamp() - (time() - (3 * 86400))) < 120)
+		)->willReturn(10);
+
+		$this->pass(new FlowRunRecoveryServices(steps: $steps));
+	}//end testThePruneRemovesTheStepsOfRunsPastTheWindowAndNoNewerOnes()
+
+	public function testNoStepsAreSweptWhenRetentionIsOff(): void {
+		$this->mapper->method('findQueued')->willReturn([]);
+		$this->mapper->method('findDue')->willReturn([]);
+		$steps = $this->createMock(FlowRunStepMapperInterface::class);
+		$steps->expects($this->never())->method('deleteOrphansBefore');
+
+		$this->pass(new FlowRunRecoveryServices(steps: $steps));
+	}//end testNoStepsAreSweptWhenRetentionIsOff()
+
 	public function testTheOrphanedLockSweepReportsWhatItReleased(): void {
 		$this->mapper->method('findQueued')->willReturn([]);
 		$this->mapper->method('findDue')->willReturn([]);
-		$locks = $this->createMock(RunLockReleaseInterface::class);
+		$locks = $this->createMock(ObjectRunLocksInterface::class);
 		$locks->expects($this->once())
-			->method('sweepOrphaned')
+			->method('sweepOrphanedRunLocks')
 			->with($this->isInstanceOf(DateTime::class), 25)
 			->willReturn(3);
 
@@ -215,8 +238,8 @@ final class FlowRunWorkerHousekeepingTest extends TestCase {
 	public function testASweepThatReleasesNothingIsSilent(): void {
 		$this->mapper->method('findQueued')->willReturn([]);
 		$this->mapper->method('findDue')->willReturn([]);
-		$locks = $this->createMock(RunLockReleaseInterface::class);
-		$locks->expects($this->once())->method('sweepOrphaned')->willReturn(0);
+		$locks = $this->createMock(ObjectRunLocksInterface::class);
+		$locks->expects($this->once())->method('sweepOrphanedRunLocks')->willReturn(0);
 
 		$this->pass(new FlowRunRecoveryServices(locks: $locks));
 
@@ -228,8 +251,8 @@ final class FlowRunWorkerHousekeepingTest extends TestCase {
 		$this->mapper->method('findQueued')->willReturn([]);
 		$this->mapper->method('findDue')->willReturn([]);
 		$this->mapper->expects($this->once())->method('pruneBefore')->willReturn(2);
-		$locks = $this->createMock(RunLockReleaseInterface::class);
-		$locks->method('sweepOrphaned')->willThrowException(new RuntimeException('lock table locked'));
+		$locks = $this->createMock(ObjectRunLocksInterface::class);
+		$locks->method('sweepOrphanedRunLocks')->willThrowException(new RuntimeException('lock table locked'));
 
 		$this->pass(new FlowRunRecoveryServices(locks: $locks));
 
@@ -283,7 +306,7 @@ final class FlowRunWorkerHousekeepingTest extends TestCase {
 
 	public function testAFlowThatCannotBeResolvedFailsTheReapedRun(): void {
 		$flows = $this->createMock(FlowLocatorInterface::class);
-		$flows->expects($this->once())->method('resolveFlow')->with('flow-r-1')->willThrowException(new RuntimeException('gone'));
+		$flows->expects($this->exactly(2))->method('resolveFlow')->with('flow-r-1')->willThrowException(new RuntimeException('gone'));
 
 		$this->assertSame([FlowRun::STATUS_FAILED, true], $this->reapedRun($flows, []));
 	}//end testAFlowThatCannotBeResolvedFailsTheReapedRun()

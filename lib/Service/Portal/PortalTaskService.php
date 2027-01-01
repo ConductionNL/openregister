@@ -30,7 +30,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-an-upload-completion-lands-as-a-file-attachment-on-the-case-object
+ * @spec openspec/specs/flow-portal-task/spec.md#requirement-an-upload-completion-lands-as-a-file-attachment-on-the-case-object
  */
 
 declare(strict_types=1);
@@ -38,19 +38,22 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Portal;
 
 use DateTime;
+use OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\File\FileTarget;
+use OCA\OpenRegister\Kernel\Contracts\UploadMalwareCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\UploadScanUnavailable;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Exception\TaskCompleteViaAppException;
 use OCA\OpenRegister\Exception\TaskValidationException;
-use OCA\OpenRegister\Service\FileWriterInterface;
 use OCA\OpenRegister\Service\Task\TaskAct;
 use OCA\OpenRegister\Service\Task\InboxListing;
 use OCA\OpenRegister\Service\Task\TaskBlockerGuard;
 use OCA\OpenRegister\Service\Task\TaskAnswer;
 use OCA\OpenRegister\Service\Task\TaskAnswerPayload;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\Files\File;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -60,7 +63,7 @@ use Psr\Log\LoggerInterface;
  * layer (service, mapper, inbox rows, temporal projection) to the file
  * service and the subject value; each import is one side of that join.
  *
- * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-an-upload-completion-lands-as-a-file-attachment-on-the-case-object
+ * @spec openspec/specs/flow-portal-task/spec.md#requirement-an-upload-completion-lands-as-a-file-attachment-on-the-case-object
  */
 class PortalTaskService implements PortalTaskServiceInterface {
 
@@ -84,13 +87,15 @@ class PortalTaskService implements PortalTaskServiceInterface {
 	 * Constructor.
 	 *
 	 * @param PortalTaskSources $sources The task service, the task rows, the inbox and the temporal projection.
-	 * @param FileWriterInterface $files Stores uploads onto the case object.
+	 * @param StoredFileWriterInterface $files Stores uploads onto the case object.
 	 * @param LoggerInterface $logger Diagnostics.
+	 * @param UploadMalwareCheckInterface|null $malwareCheck Scans every upload before any is stored; without it uploads are refused.
 	 */
 	public function __construct(
 		private readonly PortalTaskSources $sources,
-		private readonly FileWriterInterface $files,
+		private readonly StoredFileWriterInterface $files,
 		private readonly LoggerInterface $logger,
+		private readonly ?UploadMalwareCheckInterface $malwareCheck = null,
 	) {
 
 	}//end __construct()
@@ -105,8 +110,9 @@ class PortalTaskService implements PortalTaskServiceInterface {
 	 *
 	 * @return array{results: array<int, array<string, mixed>>, total: int, limit: int, offset: int} The page.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
+	#[\Override]
 	public function listForSubject(PortalSubject $subject, int $limit = 25, int $offset = 0): array {
 		return $this->listPage(subject: $subject, query: new ListQuery(limit: max(1, min($limit, 500)), offset: max(0, $offset)));
 	}//end listForSubject()
@@ -177,8 +183,9 @@ class PortalTaskService implements PortalTaskServiceInterface {
 	 *                               identically, so a stranger learns nothing
 	 *                               from the answer.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
+	#[\Override]
 	public function show(PortalSubject $subject, string $uuid): Task {
 		$task = $this->sources->tasks->get(uuid: $uuid);
 		if ((string)$task->getPerformerType() !== Task::PERFORMER_EXTERNAL
@@ -200,22 +207,23 @@ class PortalTaskService implements PortalTaskServiceInterface {
 	 *
 	 * @return array<string, mixed> The row.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
+	#[\Override]
 	public function row(Task $task): array {
 		return $this->sources->inbox->enrich(task: $task);
 	}//end row()
 
 	/**
-	 * Complete a portal task as the acting subject, storing its uploads on
-	 * the case object first.
+	 * Complete a portal task as the command's subject: authorize, refuse a
+	 * held-back task or the wrong app, validate, store the uploads on the
+	 * case object, then record the completion. In this order and no other.
 	 *
-	 * @param PortalSubject $subject The acting subject.
-	 * @param string $uuid The task uuid.
-	 * @param PortalCompletion $completion What the party submitted: answers, comment, uploads and outcome.
-	 * @param string $viaApp The app completing the task in-process, when it
-	 *                       is the app the task's `completeVia` names; empty
-	 *                       for the portal's own direct completion.
+	 * @param TaskCompletionCommand $command Who completes which task, with what (answers, comment,
+	 *                                       uploads and outcome), and through which app: the app
+	 *                                       completing the task in-process when it is the app the
+	 *                                       task's `completeVia` names, empty for the portal's own
+	 *                                       direct completion.
 	 *
 	 * @return Task The completed task.
 	 *
@@ -227,30 +235,10 @@ class PortalTaskService implements PortalTaskServiceInterface {
 	 * @throws TaskValidationException When an upload constraint is violated (nothing stored).
 	 * @throws DoesNotExistException When no such task exists, or it waits on an open blocker.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-an-upload-completion-lands-as-a-file-attachment-on-the-case-object
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-an-upload-completion-lands-as-a-file-attachment-on-the-case-object
 	 */
-	public function complete(
-		PortalSubject $subject,
-		string $uuid,
-		PortalCompletion $completion=new PortalCompletion(),
-		string $viaApp = '',
-	): Task {
-		return $this->completeTask(command: new TaskCompletionCommand(subject: $subject, uuid: $uuid, completion: $completion, viaApp: $viaApp));
-	}//end complete()
-
-	/**
-	 * Complete a portal task as the command's subject: authorize, refuse a
-	 * held-back task or the wrong app, validate, store the uploads on the
-	 * case object, then record the completion. In this order and no other.
-	 *
-	 * @param TaskCompletionCommand $command Who completes which task, with what, through which app.
-	 *
-	 * @return Task The completed task.
-	 *
-	 * @throws TaskCompleteViaAppException When the task names another app.
-	 * @throws TaskValidationException When an upload constraint is violated (nothing stored).
-	 */
-	private function completeTask(TaskCompletionCommand $command): Task {
+	#[\Override]
+	public function complete(TaskCompletionCommand $command): Task {
 		// 1. Authorize, and audit a denial, BEFORE any other step. A stranger
 		//    who knows the uuid must not get a validation message, let alone a
 		//    file on somebody else's case.
@@ -277,7 +265,7 @@ class PortalTaskService implements PortalTaskServiceInterface {
 			),
 			actor: $command->subject->actor()
 		);
-	}//end completeTask()
+	}//end complete()
 
 	/**
 	 * Refuse a task the matched party may not complete here: one held back
@@ -318,7 +306,7 @@ class PortalTaskService implements PortalTaskServiceInterface {
 	 *
 	 * @return array{app: string, action: string}|null The app and its action.
 	 *
-	 * @spec openspec/changes/a-portal-task-names-the-app-that-completes-it/specs/flow-portal-task/spec.md#requirement-a-task-may-name-the-app-action-that-completes-it
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-task-may-name-the-app-action-that-completes-it
 	 */
 	public function completeVia(Task $task): ?array {
 		// A scalar casts to a list without `app` or `action`, so it reads as none.
@@ -342,138 +330,11 @@ class PortalTaskService implements PortalTaskServiceInterface {
 	 *
 	 * @throws TaskValidationException On the first violated constraint.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-an-upload-completion-lands-as-a-file-attachment-on-the-case-object
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-an-upload-completion-lands-as-a-file-attachment-on-the-case-object
 	 */
 	public function assertUploadConstraints(Task $task, array $files): void {
-		$constraints = (array)(($task->getMetadata() ?? [])['upload'] ?? []);
-		$required = (($constraints['required'] ?? false) === true);
-		$maxFiles = (int)($constraints['maxFiles'] ?? 1);
-		$maxBytes = ($constraints['maxSizeBytes'] ?? null);
-		$accepted = array_values(array_filter(array_map('strval', (array)($constraints['acceptedTypes'] ?? []))));
-
-		if ($required === true && $files === []) {
-			throw new TaskValidationException(message: 'This task requires at least one file (uploadRequired).');
-		}
-
-		if ($maxFiles > 0 && count($files) > $maxFiles) {
-			throw new TaskValidationException(
-				message: sprintf('At most %d file(s) are accepted (uploadMaxFiles); %d were sent.', $maxFiles, count($files))
-			);
-		}
-
-		if ($files !== [] && trim((string)$task->getObjectUuid()) === '') {
-			throw new TaskValidationException(message: 'This task is anchored to no case object, so a file has nowhere to land.');
-		}
-
-		$maxBytesLimit = 0;
-		if (is_numeric($maxBytes) === true) {
-			$maxBytesLimit = (int)$maxBytes;
-		}
-
-		foreach ($files as $file) {
-			$this->assertFileAllowed(file: $file, maxBytes: $maxBytesLimit);
-			$this->assertTypeAccepted(file: $file, accepted: $accepted);
-		}
+		(new PortalUploadConstraints())->assert(task: $task, files: $files);
 	}//end assertUploadConstraints()
-
-	/**
-	 * Refuse ONE file that breaks a per-file constraint, naming it.
-	 *
-	 * The name and the size; the type is assertTypeAccepted()'s, asked next.
-	 *
-	 * @param array<string, mixed> $file     The upload.
-	 * @param int                  $maxBytes The size limit; 0 for none.
-	 *
-	 * @return void
-	 *
-	 * @throws TaskValidationException On the violated constraint.
-	 */
-	private function assertFileAllowed(array $file, int $maxBytes): void {
-		$name = trim((string)($file['name'] ?? ''));
-		if ($name === '') {
-			throw new TaskValidationException(message: 'Every uploaded file needs a name.');
-		}
-
-		$size = (int)($file['size'] ?? 0);
-		if ($maxBytes > 0 && $size > $maxBytes) {
-			throw new TaskValidationException(
-				message: sprintf("File '%s' is %d bytes, larger than the %d byte limit (uploadMaxSizeMb).", $name, $size, $maxBytes)
-			);
-		}
-	}//end assertFileAllowed()
-
-	/**
-	 * Refuse ONE file whose type the accepted-type list does not admit, naming it.
-	 *
-	 * @param array<string, mixed> $file     The upload, its name already checked.
-	 * @param array<int, string>   $accepted The accepted types; empty for any.
-	 *
-	 * @return void
-	 *
-	 * @throws TaskValidationException When the type is not accepted.
-	 */
-	private function assertTypeAccepted(array $file, array $accepted): void {
-		if ($accepted === [] || $this->typeAccepted(file: $file, accepted: $accepted) === true) {
-			return;
-		}
-
-		$name = trim((string)($file['name'] ?? ''));
-		$type = trim((string)($file['type'] ?? ''));
-		throw new TaskValidationException(
-			message: sprintf("File '%s' has type '%s', which is not one of %s (uploadAcceptedTypes).", $name, $type, implode(', ', $accepted))
-		);
-	}//end assertTypeAccepted()
-
-	/**
-	 * Whether a file matches the accepted-type list: an exact media type, a
-	 * `type/*` wildcard, or an extension (`pdf` or `.pdf`).
-	 *
-	 * @param array<string, mixed> $file     The upload: its name and declared media type.
-	 * @param array<int, string>   $accepted The accepted entries.
-	 *
-	 * @return bool True when at least one entry admits the file.
-	 */
-	private function typeAccepted(array $file, array $accepted): bool {
-		$extension = strtolower((string)pathinfo(trim((string)($file['name'] ?? '')), PATHINFO_EXTENSION));
-		$type = strtolower(trim((string)($file['type'] ?? '')));
-		foreach ($accepted as $entry) {
-			$entry = strtolower(trim($entry));
-			if ($entry === '') {
-				continue;
-			}
-
-			if (str_contains($entry, '/') === true) {
-				if ($this->mediaTypeMatches(entry: $entry, type: $type) === true) {
-					return true;
-				}
-
-				continue;
-			}
-
-			if (ltrim($entry, '.') === $extension && $extension !== '') {
-				return true;
-			}
-		}
-
-		return false;
-	}//end typeAccepted()
-
-	/**
-	 * Whether an accepted media-type entry admits a declared type: exactly,
-	 * or as a `type/*` wildcard.
-	 *
-	 * @param string $entry The accepted entry, lower-cased.
-	 * @param string $type The declared media type, lower-cased.
-	 *
-	 * @return bool True when the entry admits the type.
-	 */
-	private function mediaTypeMatches(string $entry, string $type): bool {
-		if ($entry === $type) {
-			return true;
-		}
-
-		return str_ends_with($entry, '/*') === true && $type !== '' && str_starts_with($type, substr($entry, 0, -1)) === true;
-	}//end mediaTypeMatches()
 
 	/**
 	 * Store the uploads on the case object; return what the completion references.
@@ -483,40 +344,110 @@ class PortalTaskService implements PortalTaskServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> One reference per stored file.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-an-upload-completion-lands-as-a-file-attachment-on-the-case-object
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-an-upload-completion-lands-as-a-file-attachment-on-the-case-object
 	 */
 	private function storeFiles(Task $task, array $files): array {
-		$references = [];
+		// REQ-UMS-001: every upload is scanned before any is stored, so a refused one leaves nothing behind.
+		$check   = ($this->malwareCheck ?? throw new UploadScanUnavailable());
+		$scanned = [];
 		foreach ($files as $file) {
-			$name = (string)$file['name'];
-			$content = $this->contentOf(file: $file);
-			$stored = $this->files->addFile(
-				target: new FileTarget(object: (string)$task->getObjectUuid(), registerId: $task->getRegisterId()),
-				upload: new FileUpload(fileName: $name, content: $content, share: false, tags: [self::FILE_TAG_PREFIX . (string)$task->getUuid()])
-			);
+			$upload    = $this->uploadOf(file: $file);
+			$scanned[] = $upload + ['verdict' => $check->scanPosted(fileName: $upload['name'], content: $upload['content'])];
+		}
 
-			if (is_resource($content) === true) {
-				fclose($content);
-			}
-
-			$references[] = [
-				'fileId' => $stored->getId(),
-				'name' => $stored->getName(),
-				'path' => $stored->getPath(),
-				'size' => $stored->getSize(),
-				'mimeType' => $stored->getMimeType(),
-				'storedAt' => (new DateTime())->format('c'),
-				'taskUuid' => $task->getUuid(),
-			];
-
-			$this->logger->info(
-				'[PortalTaskService] Stored portal upload ' . $name . ' on case ' . $task->getObjectUuid() . ' for task ' . $task->getUuid(),
-				['fileId' => $stored->getId()]
-			);
-		}//end foreach
+		$references = [];
+		foreach ($scanned as $upload) {
+			$stored = $this->files->addFile(target: self::caseTarget(task: $task), upload: self::portalUpload(task: $task, upload: $upload));
+			$check->record(fileId: (int)$stored->getId(), verdict: $upload['verdict']);
+			$references[] = $this->finishUpload(task: $task, upload: $upload + ['stored' => $stored]);
+		}
 
 		return $references;
 	}//end storeFiles()
+
+	/**
+	 * An upload's name and content, the content opened by contentOf().
+	 *
+	 * @param array<string, mixed> $file The upload.
+	 *
+	 * @return array{name: string, content: mixed} The name and content.
+	 *
+	 * @throws TaskValidationException When the upload carries no readable content.
+	 */
+	private function uploadOf(array $file): array {
+		return ['name' => (string)$file['name'], 'content' => $this->contentOf(file: $file)];
+	}//end uploadOf()
+
+	/**
+	 * The case object a task's uploads land on.
+	 *
+	 * @param Task $task The task, anchored to the case.
+	 *
+	 * @return FileTarget The target.
+	 */
+	private static function caseTarget(Task $task): FileTarget {
+		return new FileTarget(object: (string)$task->getObjectUuid(), registerId: $task->getRegisterId());
+	}//end caseTarget()
+
+	/**
+	 * One scanned upload as the file to store, unshared and tagged with its task.
+	 *
+	 * @param Task                                                                $task   The task.
+	 * @param array{name: string, content: mixed, verdict: array<string, mixed>} $upload The scanned upload.
+	 *
+	 * @return FileUpload The file to store.
+	 */
+	private static function portalUpload(Task $task, array $upload): FileUpload {
+		return new FileUpload(
+			fileName: $upload['name'],
+			content: $upload['content'],
+			share: false,
+			tags: [self::FILE_TAG_PREFIX . (string)$task->getUuid()]
+		);
+	}//end portalUpload()
+
+	/**
+	 * Release a stored upload's content, log it and return the reference the completion carries.
+	 *
+	 * @param Task                                                                              $task   The task.
+	 * @param array{name: string, content: mixed, verdict: array<string, mixed>, stored: File} $upload The scanned upload and the file it was stored as.
+	 *
+	 * @return array<string, mixed> The reference.
+	 */
+	private function finishUpload(Task $task, array $upload): array {
+		$stored = $upload['stored'];
+		if (is_resource($upload['content']) === true) {
+			fclose($upload['content']);
+		}
+
+		$this->logger->info(
+			'[PortalTaskService] Stored portal upload ' . $upload['name'] . ' on case ' . $task->getObjectUuid() . ' for task ' . $task->getUuid(),
+			['fileId' => $stored->getId()]
+		);
+
+		return self::referenceOf(task: $task, stored: $stored);
+	}//end finishUpload()
+
+	/**
+	 * The reference a completion carries for one stored file.
+	 *
+	 * @param Task $task   The task.
+	 * @param File $stored The stored file.
+	 *
+	 * @return array<string, mixed> The reference.
+	 */
+	private static function referenceOf(Task $task, File $stored): array {
+		return [
+			'fileId' => $stored->getId(),
+			'name' => $stored->getName(),
+			'path' => $stored->getPath(),
+			'size' => $stored->getSize(),
+			'mimeType' => $stored->getMimeType(),
+			'storedAt' => (new DateTime())->format('c'),
+			'taskUuid' => $task->getUuid(),
+		];
+	}//end referenceOf()
+
 
 	/**
 	 * The bytes of an upload: a stream over its temporary path, or the

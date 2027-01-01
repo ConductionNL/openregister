@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ExampleOrganisationsInterface;
 use DateTimeImmutable;
 
 /**
@@ -41,18 +42,20 @@ class ExampleSetPrerequisites {
 	/**
 	 * Constructor.
 	 *
-	 * @param ExampleSetRegisters $registers Imports required registers.
-	 * @param ExampleSetInstance  $instance  The instance's address and organisations.
-	 * @param ExampleSetRecord    $record    What an install made.
-	 * @param ExampleSetPeople    $people    Names the service accounts.
+	 * @param ExampleSetRegisters        $registers   Imports required registers.
+	 * @param ExampleOrganisationsInterface $instance    The instance's address and organisations.
+	 * @param ExampleSetRecord           $record      What an install made.
+	 * @param ExampleSetPeople           $people      Names the service accounts.
+	 * @param ExampleSetAppVersions|null $appVersions The enabled apps' versions, for `{{app:<id>.version}}`.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly ExampleSetRegisters $registers,
-		private readonly ExampleSetInstance $instance,
+		private readonly ExampleOrganisationsInterface $instance,
 		private readonly ExampleSetRecord $record,
 		private readonly ExampleSetPeople $people,
+		private readonly ?ExampleSetAppVersions $appVersions=null,
 	) {
 	}//end __construct()
 
@@ -99,6 +102,7 @@ class ExampleSetPrerequisites {
 			'accounts'      => $accounts,
 			'organisations' => $this->instance->uuids(),
 			'instance'      => $this->instance->values(),
+			'apps'          => $this->appVersions?->versions() ?? [],
 		];
 	}//end context()
 
@@ -246,19 +250,26 @@ class ExampleSetPrerequisites {
 	 * @param array<string, mixed> $record The record; gains the organisations this set created.
 	 *
 	 * @return array<int, string> Refusals.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-quota-and-its-members
 	 */
 	private function ensureOrganisations(array $plan, array &$record): array {
 		$refusals = [];
 		foreach ((array) ($plan['organisations'] ?? []) as $declared) {
-			$made = $this->instance->ensure(declared: $declared, made: (array) ($record['organisations'] ?? []));
-			if ($made['error'] !== '') {
-				$refusals[] = 'OpenRegister organisation "'.$declared['slug'].'" could not be created or completed: '.$made['error'];
-				continue;
-			}
-
+			// The organisation named after the set holds the set's objects, so it becomes its members' active one.
+			$made = $this->instance->ensure(
+				declared: $declared,
+				made: (array) ($record['organisations'] ?? []),
+				active: (string) ($declared['slug'] ?? '') === (string) ($plan['set'] ?? '')
+			);
+			// One created is recorded even when completing it failed, so remove still deletes it.
 			if ($made['created'] === true) {
 				$record['organisations'][] = $made['uuid'];
 				$this->record->write(set: (string) $plan['set'], record: $record);
+			}
+
+			if ($made['error'] !== '') {
+				$refusals[] = 'OpenRegister organisation "'.$declared['slug'].'" could not be created or completed: '.$made['error'];
 			}
 		}
 

@@ -80,13 +80,13 @@ class MapLinkService implements MapLinkServiceInterface {
 	 * @param MapLinkMapperInterface $mapLinkMapper Persistence for link rows.
 	 * @param ContainerInterface $container Container for late-bound Maps classes.
 	 * @param IURLGenerator $urlGenerator URL generator for deep links.
-	 * @param LinkServiceRuntime $runtime Whether the app is enabled, the current user, and the logger.
+	 * @param LinkServiceRuntimeInterface $runtime Whether the app is enabled, the current user, and the logger.
 	 */
 	public function __construct(
 		private readonly MapLinkMapperInterface $mapLinkMapper,
 		private readonly ContainerInterface $container,
 		private readonly IURLGenerator $urlGenerator,
-		private readonly LinkServiceRuntime $runtime,
+		private readonly LinkServiceRuntimeInterface $runtime,
 	) {
 	}//end __construct()
 
@@ -97,6 +97,7 @@ class MapLinkService implements MapLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/integration-maps/spec.md
 	 */
+	#[\Override]
 	public function isMapsAvailable(): bool {
 		return $this->runtime->appManager()->isEnabledForUser(self::REQUIRED_APP);
 	}//end isMapsAvailable()
@@ -127,22 +128,6 @@ class MapLinkService implements MapLinkServiceInterface {
 	}//end getFavoritesService()
 
 	/**
-	 * Active session UID, or throw if no user is logged in.
-	 *
-	 * @return string The user id.
-	 *
-	 * @throws Exception When there is no active user.
-	 */
-	private function requireUid(): string {
-		$user = $this->runtime->userSession()->getUser();
-		if ($user === null) {
-			throw new Exception('No user logged in', 401);
-		}
-
-		return $user->getUID();
-	}//end requireUid()
-
-	/**
 	 * Link an existing NC Maps favorite (POI) to an OR object.
 	 *
 	 * Idempotent: a duplicate link raises a 409 Exception. POI metadata
@@ -158,8 +143,9 @@ class MapLinkService implements MapLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the link-POI contract is owned by the integration-maps capability.
 	 */
+	#[\Override]
 	public function linkPoi(LinkTarget $target, int $favoriteId): MapLink {
-		$uid = $this->requireUid();
+		$uid = $this->runtime->requireUid();
 		if ($this->isMapsAvailable() === false) {
 			throw new Exception('NC Maps is not available', 503);
 		}
@@ -210,8 +196,9 @@ class MapLinkService implements MapLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the create-and-link-POI contract is owned by the integration-maps capability.
 	 */
+	#[\Override]
 	public function createAndLinkPoi(LinkTarget $target, PoiDraft $poi): MapLink {
-		$uid = $this->requireUid();
+		$uid = $this->runtime->requireUid();
 
 		$name = trim($poi->name);
 		if ($name === '') {
@@ -281,8 +268,9 @@ class MapLinkService implements MapLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the unlink-POI contract is owned by the integration-maps capability.
 	 */
+	#[\Override]
 	public function unlinkPoi(string $objectUuid, int $favoriteId): void {
-		$this->requireUid();
+		$this->runtime->requireUid();
 
 		$deleted = $this->mapLinkMapper->deleteByObjectAndFavorite($objectUuid, $favoriteId);
 		if ($deleted === 0) {
@@ -303,6 +291,7 @@ class MapLinkService implements MapLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the linked-POIs listing contract is owned by the integration-maps capability.
 	 */
+	#[\Override]
 	public function getLinkedPois(string $objectUuid): array {
 		$links = $this->mapLinkMapper->findByObjectUuid($objectUuid);
 
@@ -328,6 +317,7 @@ class MapLinkService implements MapLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the picker-source contract is owned by the integration-maps capability.
 	 */
+	#[\Override]
 	public function getAvailablePois(?string $search = null): array {
 		$out = [];
 		foreach ($this->currentUserFavorites() as $favorite) {
@@ -515,6 +505,6 @@ class MapLinkService implements MapLinkServiceInterface {
 	 * @return string
 	 */
 	private function poiDeepLink(float $lat, float $lng): string {
-		return $this->urlGenerator->linkToRoute('maps.page.index') . '#map=16/' . $lat . '/' . $lng;
+		return $this->urlGenerator->linkToRoute('maps.page.index') . '#map=16/' . (string) $lat . '/' . (string) $lng;
 	}//end poiDeepLink()
 }//end class

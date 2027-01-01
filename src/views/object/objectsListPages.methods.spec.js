@@ -12,11 +12,20 @@ import { objectStore } from '../../store/store.js'
  * @spec exclude Client-side behaviour of the objects list pages.
  */
 
-jest.mock('@nextcloud/l10n', () => ({ __esModule: true, translate: (app, text) => `t:${text}` }))
+jest.mock('@nextcloud/l10n', () => ({
+	__esModule: true,
+	translate: (app, text) => `t:${text}`,
+}))
 jest.mock('@nextcloud/vue', () => ({ __esModule: true }))
-jest.mock('@conduction/nextcloud-vue', () => ({ __esModule: true, CnPagination: {} }))
+jest.mock('@conduction/nextcloud-vue', () => ({
+	__esModule: true,
+	CnPagination: {},
+}))
 jest.mock('./ObjectDetails.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('../../composables/openAddObject.js', () => ({ __esModule: true, openAddObjectModal: jest.fn() }))
+jest.mock('../../composables/openAddObject.js', () => ({
+	__esModule: true,
+	openAddObjectModal: jest.fn(),
+}))
 jest.mock('../../composables/liveCollectionSubscription.js', () => ({
 	__esModule: true,
 	liveCollectionLifecycle: {},
@@ -25,7 +34,10 @@ jest.mock('../../composables/liveCollectionSubscription.js', () => ({
 jest.mock('../../store/store.js', () => ({
 	__esModule: true,
 	navigationStore: {},
-	objectStore: { filters: {}, refreshObjectList: jest.fn(() => Promise.resolve()) },
+	objectStore: {
+		filters: {},
+		refreshObjectList: jest.fn(() => Promise.resolve()),
+	},
 	registerStore: {},
 	schemaStore: {},
 }))
@@ -44,7 +56,10 @@ function bare(component, data = {}) {
 	}
 	state.syncLiveSubscription = jest.fn()
 	for (const [name, getter] of Object.entries(component.computed || {})) {
-		Object.defineProperty(state, name, { get: getter.bind(state), configurable: true })
+		Object.defineProperty(state, name, {
+			get: getter.bind(state),
+			configurable: true,
+		})
 	}
 	return state
 }
@@ -61,7 +76,7 @@ beforeEach(() => {
 describe('ObjectsIndex', () => {
 	it.each([
 		[{ path: '/objects', name: 'objects' }, true],
-		[{ path: '/objects/1/2/3', name: 'objectDetail' }, true],
+		[{ path: '/objects/1/2/3', name: 'objectDetail' }, false],
 		[{ path: '/registers/1', name: 'registerDetail' }, false],
 	])('treats %j as an objects route: %s', ($route, expected) => {
 		expect(bare(ObjectsIndex, { $route }).isObjectsRoute).toBe(expected)
@@ -71,21 +86,24 @@ describe('ObjectsIndex', () => {
 		bare(ObjectsIndex).addObject()
 		expect(openAddObjectModal).toHaveBeenCalledTimes(1)
 	})
-
-	it('loads nothing for a route without register, schema and id', async () => {
-		await bare(ObjectsIndex, { $route: { params: { register: '1', schema: '2' } } }).loadFromRoute()
-		await bare(ObjectsIndex, { $route: {} }).loadFromRoute()
-		expect(objectStore.refreshObjectList).not.toHaveBeenCalled()
-	})
 })
 
 describe('ObjectsList', () => {
 	it('reloads the asked page with its page size and search, flagging loading until done', async () => {
 		let release
-		objectStore.refreshObjectList.mockImplementation(() => new Promise((resolve) => { release = resolve }))
+		objectStore.refreshObjectList.mockImplementation(
+			() =>
+				new Promise((resolve) => {
+					release = resolve
+				}),
+		)
 		const state = bare(ObjectsList)
 		state.reloadList(3, 'jan')
-		expect(objectStore.refreshObjectList).toHaveBeenCalledWith({ limit: 200, page: 3, search: 'jan' })
+		expect(objectStore.refreshObjectList).toHaveBeenCalledWith({
+			limit: 200,
+			page: 3,
+			search: 'jan',
+		})
 		expect(state.loading).toBe(true)
 		release()
 		await Promise.resolve()
@@ -97,7 +115,11 @@ describe('ObjectsList', () => {
 		const state = bare(ObjectsList, { search: 'x' })
 		state.onPageSizeChanged(50)
 		expect(state.limit).toBe(50)
-		expect(objectStore.refreshObjectList).toHaveBeenCalledWith({ limit: 50, page: 1, search: 'x' })
+		expect(objectStore.refreshObjectList).toHaveBeenCalledWith({
+			limit: 50,
+			page: 1,
+			search: 'x',
+		})
 	})
 
 	it('only returns to page 1 from another page, leaving the reload to the page watcher', () => {
@@ -110,7 +132,11 @@ describe('ObjectsList', () => {
 	it('reloads a changed page with the current search', () => {
 		const state = bare(ObjectsList, { search: 'q' })
 		ObjectsList.watch.currentPage.call(state, 2)
-		expect(objectStore.refreshObjectList).toHaveBeenCalledWith({ limit: 200, page: 2, search: 'q' })
+		expect(objectStore.refreshObjectList).toHaveBeenCalledWith({
+			limit: 200,
+			page: 2,
+			search: 'q',
+		})
 	})
 
 	it('waits 700 ms after the last keystroke before searching', () => {
@@ -123,27 +149,34 @@ describe('ObjectsList', () => {
 		expect(objectStore.refreshObjectList).not.toHaveBeenCalled()
 		jest.advanceTimersByTime(1)
 		expect(objectStore.refreshObjectList).toHaveBeenCalledTimes(1)
-		expect(objectStore.refreshObjectList).toHaveBeenCalledWith({ limit: 200, page: 2, search: 'jan' })
+		expect(objectStore.refreshObjectList).toHaveBeenCalledWith({
+			limit: 200,
+			page: 2,
+			search: 'jan',
+		})
 	})
 
-	it.each([
-		[{}],
-		[{ register: 1 }],
-		[{ schema: 2 }],
-	])('mounts without loading when the filters %j lack a register or schema', (filters) => {
-		objectStore.filters = filters
-		const state = bare(ObjectsList, { loading: true })
-		ObjectsList.mounted.call(state)
-		expect(state.syncLiveSubscription).toHaveBeenCalledTimes(1)
-		expect(state.loading).toBe(false)
-		expect(objectStore.refreshObjectList).not.toHaveBeenCalled()
-	})
+	it.each([[{}], [{ register: 1 }], [{ schema: 2 }]])(
+		'mounts without loading when the filters %j lack a register or schema',
+		(filters) => {
+			objectStore.filters = filters
+			const state = bare(ObjectsList, { loading: true })
+			ObjectsList.mounted.call(state)
+			expect(state.syncLiveSubscription).toHaveBeenCalledTimes(1)
+			expect(state.loading).toBe(false)
+			expect(objectStore.refreshObjectList).not.toHaveBeenCalled()
+		},
+	)
 
 	it('mounts by loading the first page when a register and schema are in scope', () => {
 		objectStore.filters = { register: 1, schema: 2 }
 		const state = bare(ObjectsList)
 		ObjectsList.mounted.call(state)
-		expect(objectStore.refreshObjectList).toHaveBeenCalledWith({ limit: 200, page: 1, search: '' })
+		expect(objectStore.refreshObjectList).toHaveBeenCalledWith({
+			limit: 200,
+			page: 1,
+			search: '',
+		})
 	})
 
 	it('opens the add-object modal', () => {
@@ -151,7 +184,7 @@ describe('ObjectsList', () => {
 		expect(openAddObjectModal).toHaveBeenCalledTimes(1)
 	})
 
-	it('follows the store\'s current register and schema for live updates', () => {
+	it("follows the store's current register and schema for live updates", () => {
 		objectStore.currentType = 'or-collection-1-2'
 		expect(bare(ObjectsList).liveCollectionType).toBe('or-collection-1-2')
 		expect(liveOptions.tag).toBe('[ObjectsList]')

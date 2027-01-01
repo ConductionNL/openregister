@@ -26,17 +26,16 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Credential;
+namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Service\Credential\CredentialLock;
 use OCP\ICacheFactory;
 use OCP\IMemcache;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\CredentialLock
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\CredentialLock::class)]
 class CredentialLockTest extends TestCase {
 	public function testASecondCallerIsRefusedWhileTheFirstHoldsTheLock(): void {
 		$cache = $this->fakeMemcache();

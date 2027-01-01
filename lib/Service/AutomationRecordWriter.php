@@ -31,7 +31,6 @@ use DateTime;
 use DateTimeZone;
 use OCA\OpenRegister\Db\AutomationRecord;
 use OCA\OpenRegister\Db\AutomationRecordMapper;
-use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRun;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunRecorderInterface;
 use Psr\Log\LoggerInterface;
@@ -59,32 +58,6 @@ class AutomationRecordWriter implements NotificationRunRecorderInterface {
 	}//end __construct()
 
 	/**
-	 * A new record of a kind for an object, not yet written.
-	 *
-	 * @param string            $kind   The record kind.
-	 * @param mixed             $key    The declaration's key (anything but text counts as none).
-	 * @param string            $name   The notification slug or the action name.
-	 * @param ObjectEntity|null $object The object the run was for.
-	 *
-	 * @return AutomationRecord The record.
-	 *
-	 * @spec openspec/changes/automation-run-records/design.md
-	 */
-	public static function draft(string $kind, mixed $key, string $name, ?ObjectEntity $object): AutomationRecord {
-		$record = new AutomationRecord();
-		$record->setKind($kind);
-		$record->setAutomationKey(self::keyOf(key: $key));
-		$record->setName($name);
-		if ($object !== null) {
-			$record->setSchemaId(self::idOf(value: $object->getSchema()));
-			$record->setRegisterId(self::idOf(value: $object->getRegister()));
-			$record->setObjectUuid(self::idOf(value: $object->getUuid()));
-		}
-
-		return $record;
-	}//end draft()
-
-	/**
 	 * Stamp and store a record. A failure is logged, never thrown.
 	 *
 	 * @param AutomationRecord $record The record.
@@ -98,17 +71,29 @@ class AutomationRecordWriter implements NotificationRunRecorderInterface {
 		try {
 			$this->mapper->insert($record);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				sprintf(
-					'[AutomationRecordWriter] could not record %s "%s" for object %s: %s',
-					$record->getKind(),
-					$record->getName(),
-					(string)$record->getObjectUuid(),
-					$e->getMessage()
-				)
-			);
+			$this->logger->warning(self::failureMessage(record: $record, error: $e));
 		}
 	}//end write()
+
+	/**
+	 * The warning for a record that could not be written.
+	 *
+	 * @param AutomationRecord $record The record.
+	 * @param Throwable        $error  Why it was not written.
+	 *
+	 * @return string The message.
+	 *
+	 * @spec openspec/changes/automation-run-records/design.md
+	 */
+	private static function failureMessage(AutomationRecord $record, Throwable $error): string {
+		return sprintf(
+			'[AutomationRecordWriter] could not record %s "%s" for object %s: %s',
+			$record->getKind(),
+			$record->getName(),
+			(string)$record->getObjectUuid(),
+			$error->getMessage()
+		);
+	}//end failureMessage()
 
 	/**
 	 * Record one evaluated notification rule. A failure is logged, never thrown.
@@ -119,46 +104,38 @@ class AutomationRecordWriter implements NotificationRunRecorderInterface {
 	 *
 	 * @spec openspec/changes/automation-run-records/design.md
 	 */
+	#[\Override]
 	public function recordNotificationRun(NotificationRun $run): void {
-		$record = self::draft(kind: AutomationRecord::KIND_NOTIFICATION, key: $run->key, name: $run->name, object: $run->object);
-		$record->setEventId($run->eventId);
-		$record->setOutcome($run->outcome);
-		$record->setReason($run->reason);
-		if ($run->message !== null) {
-			$record->setMessage($run->message);
+		$result = $run->result;
+		$record = self::notificationRecord(run: $run);
+		$record->setOutcome($result->outcome);
+		$record->setReason($result->reason);
+		if ($result->message !== null) {
+			$record->setMessage($result->message);
 		}
 
-		$record->setChannels($run->channels);
+		$record->setChannels($result->channels);
 		$this->write(record: $record);
 	}//end recordNotificationRun()
 
 	/**
-	 * A declaration's key as stored: text, trimmed, at most 191 characters.
+	 * The record of a notification rule, for the rule, object and event it was evaluated for.
 	 *
-	 * @param mixed $key The declared key.
+	 * @param NotificationRun $run The evaluated rule, for its rule, object and event.
 	 *
-	 * @return string The key, '' when none.
+	 * @return AutomationRecord
+	 *
+	 * @spec openspec/changes/automation-run-records/design.md
 	 */
-	private static function keyOf(mixed $key): string {
-		if (is_string($key) === false) {
-			return '';
-		}
-
-		return mb_substr(trim($key), 0, 191);
-	}//end keyOf()
-
-	/**
-	 * An id as stored, or null when empty.
-	 *
-	 * @param mixed $value The id.
-	 *
-	 * @return string|null The id.
-	 */
-	private static function idOf(mixed $value): ?string {
-		if ($value === null || $value === '' || is_scalar($value) === false) {
-			return null;
-		}
-
-		return (string)$value;
-	}//end idOf()
+	private static function notificationRecord(NotificationRun $run): AutomationRecord {
+		$subject = $run->subject;
+		$record  = AutomationRecordDraft::of(
+			kind: AutomationRecord::KIND_NOTIFICATION,
+			key: $subject->key,
+			name: $subject->name,
+			object: $subject->object
+		);
+		$record->setEventId($subject->eventId);
+		return $record;
+	}//end notificationRecord()
 }//end class

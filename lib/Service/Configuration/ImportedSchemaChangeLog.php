@@ -23,10 +23,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Configuration;
 
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaVersioningInterface;
 use OCA\OpenRegister\Service\Schema\IncomingDefinition;
 use OCA\OpenRegister\Service\Schema\SchemaChangeRecord;
 use OCA\OpenRegister\Service\Schema\SchemaChangeSet;
-use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -42,12 +42,12 @@ final class ImportedSchemaChangeLog
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaVersioningService|null $versioning The versioning service, when one is wired.
-	 * @param LoggerInterface              $logger     The logger.
-	 * @param string|null                  $appId      The app whose import makes the change.
+	 * @param ?SchemaVersioningInterface $versioning The versioning service, when one is wired.
+	 * @param LoggerInterface                                              $logger     The logger.
+	 * @param string|null                                                  $appId      The app whose import makes the change.
 	 */
 	public function __construct(
-		private readonly ?SchemaVersioningService $versioning,
+		private readonly ?SchemaVersioningInterface $versioning,
 		private readonly LoggerInterface $logger,
 		private readonly ?string $appId,
 	) {
@@ -78,13 +78,25 @@ final class ImportedSchemaChangeLog
 				incoming: new IncomingDefinition(definition: $this->definition(existing: $existing, data: $data))
 			);
 		} catch (\Throwable $e) {
-			$this->logger->warning(
-				message: ImportLogTag::PREFIX.'Could not classify an imported schema change: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'schema_id' => $existing->getId()]
-			);
+			$this->logUnclassified(existing: $existing, failure: $e);
 			return null;
 		}
 	}//end classify()
+
+	/**
+	 * Log that an imported schema change could not be classified.
+	 *
+	 * @param Schema     $existing The stored schema.
+	 * @param \Throwable $failure  Why classifying failed.
+	 *
+	 * @return void
+	 */
+	private function logUnclassified(Schema $existing, \Throwable $failure): void {
+		$this->logger->warning(
+			message: ImportLogTag::PREFIX.'Could not classify an imported schema change: ' . $failure->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__, 'schema_id' => $existing->getId()]
+		);
+	}//end logUnclassified()
 
 	/**
 	 * Write the changelog entry for an imported schema change.
@@ -128,8 +140,8 @@ final class ImportedSchemaChangeLog
 	 */
 	private function definition(Schema $existing, array $data): array {
 		return [
-			'properties' => ($data['properties'] ?? $existing->getProperties() ?? []),
-			'required' => ($data['required'] ?? $existing->getRequired() ?? []),
+			'properties' => ($data['properties'] ?? $existing->getProperties()),
+			'required' => ($data['required'] ?? $existing->getRequired()),
 		];
 	}//end definition()
 

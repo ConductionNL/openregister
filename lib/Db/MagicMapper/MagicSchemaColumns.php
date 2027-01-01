@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\MagicMapper;
 
-use OCA\OpenRegister\Db\ObjectHandling;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Rbac\RuleColumns;
 use Psr\Log\LoggerInterface;
@@ -37,19 +36,19 @@ final class MagicSchemaColumns {
 	use MagicColumnNameTrait;
 
 	/**
+	 * Decides the column of an object-typed property.
+	 *
+	 * @var MagicObjectReferenceShape
+	 */
+	private readonly MagicObjectReferenceShape $objectReferences;
+
+	/**
 	 * Schema keys that configure the schema instead of naming a property.
 	 *
 	 * `title`, `description` and `type` are absent: they are legitimate
 	 * property names (catalog.title, module.type).
 	 */
-	public const CONFIGURATION_FIELDS = [
-		'objectNameField',
-		'objectDescriptionField',
-		'objectSummaryField',
-		'required',
-		'$schema',
-		'$id',
-	];
+	public const CONFIGURATION_FIELDS = SchemaConfigurationEntry::FIELDS;
 
 	/**
 	 * The column shape of each string format with a column of its own.
@@ -65,11 +64,33 @@ final class MagicSchemaColumns {
 	];
 
 	/**
+	 * Whether a properties entry configures the schema rather than defining a property.
+	 *
+	 * A configuration keyword such as `required` is a list (or a string); a
+	 * property that happens to carry the same name, such as a field's own
+	 * `required` flag, is a definition object (`{"type": "boolean"}`) and gets
+	 * a column like any other. Skipping it by name alone left the table
+	 * without the column while the writer still wrote the value, so every save
+	 * of such an object failed ("column \"required\" ... does not exist").
+	 *
+	 * @param mixed $name   The entry's key.
+	 * @param mixed $config The entry's value.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/magic-table-columns/spec.md
+	 */
+	public static function isConfigurationEntry(mixed $name, mixed $config): bool {
+		return SchemaConfigurationEntry::matches(name: $name, config: $config);
+	}//end isConfigurationEntry()
+
+	/**
 	 * Build the planner.
 	 *
 	 * @param LoggerInterface $logger Receives skipped properties and collisions.
 	 */
 	public function __construct(private readonly LoggerInterface $logger) {
+		$this->objectReferences = new MagicObjectReferenceShape(logger: $logger);
 	}//end __construct()
 
 	/**
@@ -84,7 +105,7 @@ final class MagicSchemaColumns {
 	 * @spec openspec/specs/magic-table-columns/spec.md
 	 */
 	public function forSchema(Schema $schema): array {
-		$columns = array_merge(MagicMetadataColumns::ALL, $this->linkedTypeColumns(schema: $schema));
+		$columns = array_merge(MagicMetadataColumns::all(), $this->linkedTypeColumns(schema: $schema));
 		$claims = new MagicColumnNameClaims(columns: $columns, logger: $this->logger);
 
 		foreach ($schema->getProperties() as $key => $propertyConfig) {
@@ -124,9 +145,28 @@ final class MagicSchemaColumns {
 			'array', 'object' => $this->structuredColumn(propertyName: $propertyName, propertyConfig: $propertyConfig),
 			// Stored as their object form: `{ start, end }` and `{ url, ... }`.
 			'calendar-range', 'image-url' => ['name' => $columnName, 'type' => 'json', 'nullable' => true],
+			'untyped' => $this->untypedColumn(propertyName: $propertyName, propertyConfig: $propertyConfig),
 			default => $this->unknownTypeColumn(propertyName: $propertyName, propertyConfig: $propertyConfig),
 		};
 	}//end forProperty()
+
+	/**
+	 * The JSON column of an untyped property: any JSON value, stored as its JSON text (UntypedProperty::stored()).
+	 *
+	 * @param string $propertyName   The property name.
+	 * @param array  $propertyConfig The property configuration.
+	 *
+	 * @return array Column definition, NOT NULL when the property is required.
+	 */
+	private function untypedColumn(string $propertyName, array $propertyConfig): array {
+		return [
+			'name' => $this->sanitizeColumnName(name: $propertyName),
+			'type' => 'json',
+			'nullable' => $this->isRequiredIn(name: $propertyName, propertyConfig: $propertyConfig) === false,
+			// Marks the column for the one retype that may re-encode its text (MagicColumnRetyper::untypedJson).
+			'untyped' => true,
+		];
+	}//end untypedColumn()
 
 	/**
 	 * Whether a schema entry is a real property.
@@ -137,7 +177,7 @@ final class MagicSchemaColumns {
 	 * @return bool
 	 */
 	private function isProperty(mixed $name, mixed $config): bool {
-		if (in_array($name, self::CONFIGURATION_FIELDS, true) === true) {
+		if (self::isConfigurationEntry(name: $name, config: $config) === true) {
 			return false;
 		}
 
@@ -202,13 +242,20 @@ final class MagicSchemaColumns {
 	}//end linkedTypeColumns()
 
 	/**
-	 * The declared type of a property; untyped is a string, and so is `true`.
+	 * The declared type of a property: `untyped` when it declares none (see
+	 * UntypedProperty), a string when only its format says so, and a string for `true`.
 	 *
 	 * @param array $propertyConfig The property configuration.
 	 *
 	 * @return mixed The type.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UntypedProperty is the one rule for an untyped property.
 	 */
 	private function declaredType(array $propertyConfig): mixed {
+		if (UntypedProperty::applies(config: $propertyConfig) === true) {
+			return 'untyped';
+		}
+
 		$type = $propertyConfig['type'] ?? 'string';
 		if ($type === true) {
 			return 'string';
@@ -313,7 +360,7 @@ final class MagicSchemaColumns {
 	private function structuredColumn(string $propertyName, array $propertyConfig): array {
 		$shape = ['type' => 'json', 'nullable' => true];
 		if ($propertyConfig['type'] === 'object') {
-			$shape = $this->objectShape(propertyName: $propertyName, propertyConfig: $propertyConfig);
+			$shape = $this->objectReferences->shape(propertyName: $propertyName, propertyConfig: $propertyConfig);
 		}
 
 		$shape['nullable'] = $this->isRequiredIn(name: $propertyName, propertyConfig: $propertyConfig) === false;
@@ -322,74 +369,7 @@ final class MagicSchemaColumns {
 	}//end structuredColumn()
 
 	/**
-	 * The column shape of an object property: a reference or ordered JSON.
-	 *
-	 * @param string $propertyName   The property name.
-	 * @param array  $propertyConfig The property configuration.
-	 *
-	 * @return array Shape without name.
-	 */
-	private function objectShape(string $propertyName, array $propertyConfig): array {
-		$reference = $this->resolveObjectReference(propertyConfig: $propertyConfig);
-		if ($reference === null) {
-			return ['type' => 'json_ordered', 'nullable' => true, 'comment' => 'Order-preserving JSON (object-typed schema property)'];
-		}
-
-		$this->logger->debug(
-			message: '[MagicMapper] Detected object reference property, using VARCHAR for UUID storage',
-			context: ['propertyName' => $propertyName, '$ref' => $propertyConfig['$ref'] ?? 'nested in items.oneOf', 'handling' => $reference]
-		);
-
-		return ['type' => 'string', 'length' => 255, 'nullable' => true, 'comment' => 'Object reference (UUID)'];
-	}//end objectShape()
-
-	/**
-	 * The relating handling of a property that references another object, or
-	 * null when it does not. Without a handling of its own, the first
-	 * `items.oneOf` entry with a relating handling decides.
-	 *
-	 * @param array $propertyConfig The property configuration.
-	 *
-	 * @return string|null The handling (`related-object` or `related-schema`), or null.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectHandling::relates() is a pure enum-style helper
-	 */
-	private function resolveObjectReference(array $propertyConfig): ?string {
-		$source = $propertyConfig;
-		if (($propertyConfig['objectConfiguration']['handling'] ?? null) === null) {
-			$source = $this->firstRelatingItem(propertyConfig: $propertyConfig) ?? $propertyConfig;
-		}
-
-		$handling = $source['objectConfiguration']['handling'] ?? null;
-		if (isset($source['$ref']) === true && ObjectHandling::relates($handling) === true) {
-			return $handling;
-		}
-
-		return null;
-	}//end resolveObjectReference()
-
-	/**
-	 * The first `items.oneOf` entry with a relating handling.
-	 *
-	 * @param array $propertyConfig The property configuration.
-	 *
-	 * @return array|null The entry, or null.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectHandling::relates() is a pure enum-style helper
-	 */
-	private function firstRelatingItem(array $propertyConfig): ?array {
-		foreach ($propertyConfig['items']['oneOf'] ?? [] as $item) {
-			$handling = $item['objectConfiguration']['handling'] ?? null;
-			if ($handling !== null && ObjectHandling::relates($handling) === true) {
-				return $item;
-			}
-		}
-
-		return null;
-	}//end firstRelatingItem()
-
-	/**
-	 * The column of a string property.
+	 * The column of a string property; a translatable one is TEXT.
 	 *
 	 * @param string $columnName     The column name.
 	 * @param array  $propertyConfig The property configuration.
@@ -397,6 +377,14 @@ final class MagicSchemaColumns {
 	 * @return (bool|int|string)[]
 	 */
 	private function stringColumn(string $columnName, array $propertyConfig): array {
+		// A translatable string is stored as a language map, `{"nl":"..."}`, so
+		// its maxLength bounds each text, never the stored JSON (REQ-MTC-004).
+		if (($propertyConfig['translatable'] ?? false) === true) {
+			$nullable = $this->isRequiredIn(name: $columnName, propertyConfig: $propertyConfig) === false;
+
+			return ['name' => $columnName, 'type' => 'text', 'nullable' => $nullable];
+		}
+
 		$shape = self::STRING_FORMATS[$this->stringFormat(propertyConfig: $propertyConfig)]
 			?? $this->plainStringShape(maxLength: $propertyConfig['maxLength'] ?? null);
 		$shape['nullable'] = $this->isRequiredIn(name: $columnName, propertyConfig: $propertyConfig) === false;
@@ -419,19 +407,52 @@ final class MagicSchemaColumns {
 	 * The column shape of a string without a special format.
 	 *
 	 * A string of at most 255 characters is a VARCHAR, indexed up to 100
-	 * characters for filtering; anything longer or unbounded is TEXT.
+	 * characters for filtering; anything longer, unbounded or not a whole
+	 * number is TEXT, so only an integer length reaches the DDL.
 	 *
 	 * @param mixed $maxLength The property's maxLength.
 	 *
 	 * @return array Shape without name.
 	 */
 	private function plainStringShape(mixed $maxLength): array {
-		if ($maxLength === null || $maxLength > 255) {
+		$length = self::varcharLength(maxLength: $maxLength);
+		if ($length === null) {
 			return ['type' => 'text', 'nullable' => true];
 		}
 
-		return ['type' => 'string', 'length' => $maxLength, 'nullable' => true, 'index' => $maxLength <= 100];
+		return ['type' => 'string', 'length' => $length, 'nullable' => true, 'index' => $length <= 100];
 	}//end plainStringShape()
+
+	/**
+	 * The varchar length a maxLength asks for: an int (or up to three digits) from 1 to 255, else null.
+	 *
+	 * @param mixed $maxLength The property's maxLength.
+	 *
+	 * @return int|null The length, or null when the column should be text.
+	 */
+	private static function varcharLength(mixed $maxLength): int|null {
+		$length = self::digitsAsInt(value: $maxLength);
+		if (is_int($length) === true && $length >= 1 && $length <= 255) {
+			return $length;
+		}
+
+		return null;
+	}//end varcharLength()
+
+	/**
+	 * A string of up to three digits as an int; any other value unchanged.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return mixed The int, or the value as given.
+	 */
+	private static function digitsAsInt(mixed $value): mixed {
+		if (is_string($value) === true && preg_match('/^[0-9]{1,3}$/', $value) === 1) {
+			return (int)$value;
+		}
+
+		return $value;
+	}//end digitsAsInt()
 
 	/**
 	 * The column of an integer property.

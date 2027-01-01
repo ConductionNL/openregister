@@ -16,7 +16,9 @@ import {
 			'registerSchemaCard--managed': isManagedByExternalConfig,
 			'registerSchemaCard--local': isManagedByLocalConfig,
 			'registerSchemaCard--in-use': type === 'schema' && hasObjects,
-		}">
+		}"
+		@pointerenter="prepareRowActions"
+		@focusin="prepareRowActions">
 		<!-- Card Header -->
 		<div class="cardHeader">
 			<div class="cardHeaderTitleRow">
@@ -30,26 +32,36 @@ import {
 						<span class="cardTitleText">{{ item.title }}</span>
 					</h2>
 				</div>
-				<NcActions :primary="true" :menuName="t('openregister', 'Actions')">
+				<!-- The header menu mounts with the row menus, once the card is
+					pointed at or focused: until then a button drawn like the
+					menu's own primary trigger stands in. -->
+				<div v-if="!rowActionsReady" class="headerActionsStandIn">
+					<NcButton
+						variant="primary"
+						aria-haspopup="menu"
+						@click="openHeaderActions">
+						<template #icon>
+							<DotsHorizontal :size="20" />
+						</template>
+						{{ t('openregister', 'Actions') }}
+					</NcButton>
+				</div>
+				<NcActions
+					v-else
+					:primary="true"
+					:menuName="t('openregister', 'Actions')">
 					<template #icon>
 						<DotsHorizontal :size="20" />
 					</template>
 					<NcActionButton
-						:title="
-							isManagedByExternalConfig
-								? 'Cannot edit: This '
-									+ type
-									+ ' is managed by external configuration '
-									+ (managingConfiguration?.title || '')
-								: ''
-						"
+						:title="editDisabledTooltip"
 						closeAfterClick
 						:disabled="isManagedByExternalConfig"
 						@click="openEdit">
 						<template #icon>
 							<Pencil :size="20" />
 						</template>
-						Edit
+						{{ t('openregister', 'Edit') }}
 					</NcActionButton>
 					<!-- Register-only actions -->
 					<template v-if="type === 'register'">
@@ -59,7 +71,7 @@ import {
 							<template #icon>
 								<CloudUploadOutline :size="20" />
 							</template>
-							Publish OAS
+							{{ t('openregister', 'Publish OAS') }}
 						</NcActionButton>
 						<NcActionButton
 							closeAfterClick
@@ -67,19 +79,19 @@ import {
 							<template #icon>
 								<Upload :size="20" />
 							</template>
-							Import
+							{{ t('openregister', 'Import') }}
 						</NcActionButton>
 						<NcActionButton closeAfterClick @click="viewOasDoc">
 							<template #icon>
 								<ApiIcon :size="20" />
 							</template>
-							View API Documentation
+							{{ t('openregister', 'View API documentation') }}
 						</NcActionButton>
 						<NcActionButton closeAfterClick @click="downloadOas">
 							<template #icon>
 								<Download :size="20" />
 							</template>
-							Download API Specification
+							{{ t('openregister', 'Download API specification') }}
 						</NcActionButton>
 					</template>
 					<NcActionButton
@@ -90,7 +102,7 @@ import {
 						<template #icon>
 							<TrashCanOutline :size="20" />
 						</template>
-						Delete
+						{{ t('openregister', 'Delete') }}
 					</NcActionButton>
 					<!-- Register-only: View Details -->
 					<NcActionButton
@@ -100,7 +112,7 @@ import {
 						<template #icon>
 							<InformationOutline :size="20" />
 						</template>
-						View Details
+						{{ t('openregister', 'View details') }}
 					</NcActionButton>
 				</NcActions>
 			</div>
@@ -170,7 +182,7 @@ import {
 					<thead>
 						<tr>
 							<th scope="col">
-								{{ t('openregister', 'Schema Name') }}
+								{{ t('openregister', 'Schema name') }}
 							</th>
 							<th scope="col">
 								{{ t('openregister', 'Objects') }}
@@ -185,12 +197,12 @@ import {
 							<td class="schemaNameCell">
 								<Table
 									v-if="hasMagicMapping(schema)"
-									title="Magic Table"
+									:title="t('openregister', 'Magic table')"
 									:size="18"
 									class="schemaIcon schemaIcon--magic" />
 								<DatabaseOutline
 									v-else
-									title="Blob Storage"
+									:title="t('openregister', 'Blob storage')"
 									:size="18"
 									class="schemaIcon schemaIcon--blob" />
 								{{ schema.title }}
@@ -217,17 +229,37 @@ import {
 									}}
 									<span class="deletedCount"
 										>({{
-											schema.stats?.objects?.deleted || 0
-										}}
-										deleted)</span
+											t('openregister', 'Deleted: {count}', {
+												count:
+													schema.stats?.objects?.deleted
+													|| 0,
+											})
+										}})</span
 									>
 								</span>
 								<span v-else>
 									{{ schema.stats?.objects?.total || 0 }}
 								</span>
 							</td>
-							<td class="tableColumnActions">
-								<NcActions :primary="false">
+							<td
+								class="tableColumnActions"
+								:data-schema-row="schema.id">
+								<!-- The row menus mount once the card is pointed at or
+									focused: until then a plain trigger stands in, so the
+									list renders without one action menu per schema row. -->
+								<span
+									v-if="!rowActionsReady"
+									class="rowActionsTriggerBox">
+									<button
+										type="button"
+										class="rowActionsTrigger"
+										:aria-label="t('openregister', 'Actions')"
+										aria-haspopup="menu"
+										@click="openRowActions(schema.id)">
+										<DotsHorizontal :size="20" />
+									</button>
+								</span>
+								<NcActions v-else :primary="false">
 									<template #icon>
 										<DotsHorizontal :size="20" />
 									</template>
@@ -243,7 +275,7 @@ import {
 											hasMagicMapping(schema)
 												? '&#10003; '
 												: ''
-										}}Use Magic Table
+										}}{{ t('openregister', 'Use magic table') }}
 									</NcActionButton>
 									<NcActionButton
 										closeAfterClick
@@ -257,7 +289,7 @@ import {
 											!hasMagicMapping(schema)
 												? '&#10003; '
 												: ''
-										}}Use Blob Storage
+										}}{{ t('openregister', 'Use blob storage') }}
 									</NcActionButton>
 									<NcActionButton
 										:title="
@@ -274,7 +306,7 @@ import {
 										<template #icon>
 											<Sync :size="20" />
 										</template>
-										{{ t('openregister', 'Sync Table') }}
+										{{ t('openregister', 'Sync table') }}
 									</NcActionButton>
 									<NcActionButton
 										closeAfterClick
@@ -332,7 +364,7 @@ import {
 										<template #icon>
 											<DeleteOutline :size="20" />
 										</template>
-										{{ t('openregister', 'Delete Objects') }}
+										{{ t('openregister', 'Delete objects') }}
 									</NcActionButton>
 									<NcActionButton
 										v-if="deletedCount(schema) > 0"
@@ -351,7 +383,7 @@ import {
 										{{
 											t(
 												'openregister',
-												'Permanently Delete ({count})',
+												'Permanently delete ({count})',
 												{ count: deletedCount(schema) },
 											)
 										}}
@@ -448,7 +480,6 @@ import {
 		<EditRegisterFormDialog
 			v-if="type === 'register' && showEditRegisterDialog"
 			:item="item"
-			schemasLabel="Schemas"
 			:afterSave="emitRefresh"
 			@close="showEditRegisterDialog = false" />
 	</div>
@@ -457,11 +488,7 @@ import {
 <script>
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
-import {
-	NcActionButton,
-	NcActions,
-	NcButton,
-} from '@nextcloud/vue'
+import { NcActionButton, NcActions, NcButton } from '@nextcloud/vue'
 import ApiIcon from 'vue-material-design-icons/Api.vue'
 import CheckCircle from 'vue-material-design-icons/CheckCircle.vue'
 import ChevronDown from 'vue-material-design-icons/ChevronDown.vue'
@@ -502,7 +529,7 @@ const COLUMN_CHANGES = [
  * @return {string} The URL
  */
 function apiUrl(path) {
-	return `${window.location.origin}/index.php/apps/openregister/api/${path}`
+	return `${window.location.origin}/index.php/apps/openregister/api/v1/${path}`
 }
 
 /**
@@ -512,7 +539,12 @@ function apiUrl(path) {
  * @return {string} The message
  */
 function errorText(error) {
-	return error.response?.data?.message || error.message || 'Unknown error'
+	return (
+		error.response?.data?.message
+		|| error.response?.data?.error
+		|| error.message
+		|| t('openregister', 'Unknown error')
+	)
 }
 
 /**
@@ -577,6 +609,232 @@ function magicTableSyncMessage(data, schema) {
 			? `Magic table synced: ${details.join(' • ')}`
 			: `Magic table synced successfully for ${schema.title}`
 	return t('openregister', message)
+}
+
+/**
+ * Fetch a schema and turn it into the update to send back.
+ *
+ * @param {string} url The schema's API url
+ * @return {Promise<object>} The schema update
+ */
+async function fetchSchemaUpdate(url) {
+	const fetchResponse = await axios.get(url, {
+		headers: { Accept: 'application/json' },
+	})
+	return schemaUpdate(fetchResponse.data)
+}
+
+/**
+ * The notice for a schema whose configuration was updated.
+ *
+ * @param {object} schema The schema
+ * @return {string} The notice
+ */
+function configurationUpdatedText(schema) {
+	return t(
+		'openregister',
+		'Schema configuration updated successfully for {schema}',
+		{ schema: schema.title },
+	)
+}
+
+/**
+ * Log and show a failed schema configuration update.
+ *
+ * @param {object} schema The schema
+ * @param {Error} error What went wrong
+ * @return {void}
+ */
+function reportConfigurationFailure(schema, error) {
+	console.error('Error updating schema configuration:', error)
+	showError(
+		t(
+			'openregister',
+			'Failed to update schema configuration for {schema}: {error}',
+			schemaFailure(schema, error),
+		),
+	)
+}
+
+/**
+ * The notice for a finished validation, with its counts.
+ *
+ * @param {object} schema The schema
+ * @param {object} stats The validation statistics
+ * @return {string} The notice
+ */
+function validationStatsText(schema, stats) {
+	return t(
+		'openregister',
+		'Validation completed for {schema}: {processed} processed, {updated} updated, {failed} failed',
+		{
+			schema: schema.title,
+			processed: stats.processed,
+			updated: stats.updated,
+			failed: stats.failed,
+		},
+	)
+}
+
+/**
+ * Log and show a failed validation.
+ *
+ * @param {object} schema The schema
+ * @param {Error} error What went wrong
+ * @return {void}
+ */
+function reportValidationFailure(schema, error) {
+	console.error('Error validating schema objects:', error)
+	showError(
+		t(
+			'openregister',
+			'Failed to validate {schema}: {error}',
+			schemaFailure(schema, error),
+		),
+	)
+}
+
+/**
+ * Log and show a failed magic table sync.
+ *
+ * @param {object} schema The schema
+ * @param {Error} error What went wrong
+ * @return {void}
+ */
+function reportSyncFailure(schema, error) {
+	console.error('Error syncing magic table:', error)
+	showError(
+		t(
+			'openregister',
+			'Failed to sync magic table for {schema}: {error}',
+			schemaFailure(schema, error),
+		),
+	)
+}
+
+/**
+ * The notice for a validation that finished without statistics.
+ *
+ * @param {object} schema The schema
+ * @return {string} The notice
+ */
+function validationDoneText(schema) {
+	return t('openregister', 'Validation completed for {schema}', {
+		schema: schema.title,
+	})
+}
+
+/**
+ * The notice for a validation that starts.
+ *
+ * @param {object} schema The schema
+ * @return {string} The notice
+ */
+function validationStartText(schema) {
+	return t('openregister', 'Starting validation for {schema}...', {
+		schema: schema.title,
+	})
+}
+
+/**
+ * The configuration that manages a register, if any.
+ *
+ * @param {number|string} id The register id
+ * @return {object|null} The configuration
+ */
+function configurationOfRegister(id) {
+	return (
+		configurationStore.configurationList.find(
+			(config) => config.registers && config.registers.includes(id),
+		) || null
+	)
+}
+
+/**
+ * The configuration that manages a schema, if any; a configuration lists its
+ * schemas as objects with an id.
+ *
+ * @param {number|string} id The schema id
+ * @return {object|null} The configuration
+ */
+function configurationOfSchema(id) {
+	return (
+		configurationStore.configurationList.find(
+			(config) => config.schemas && config.schemas.some((s) => s.id === id),
+		) || null
+	)
+}
+
+/**
+ * The notice for a schema being removed.
+ *
+ * @param {object} schema The schema
+ * @return {string} The notice
+ */
+function removingText(schema) {
+	return t('openregister', 'Removing schema {schema}...', {
+		schema: schema.title,
+	})
+}
+
+/**
+ * The notice for a removed schema.
+ *
+ * @param {object} schema The schema
+ * @return {string} The notice
+ */
+function removedText(schema) {
+	return t('openregister', 'Schema {schema} removed successfully', {
+		schema: schema.title,
+	})
+}
+
+/**
+ * Log and show a failed schema removal.
+ *
+ * @param {object} schema The schema
+ * @param {Error} error What went wrong
+ * @return {void}
+ */
+function reportRemovalFailure(schema, error) {
+	console.error('Error removing schema:', error)
+	showError(
+		t(
+			'openregister',
+			'Failed to remove schema {schema}: {error}',
+			schemaFailure(schema, error),
+		),
+	)
+}
+
+/**
+ * Why a schema that still holds objects cannot be removed.
+ *
+ * @param {object} schema The schema
+ * @param {number} count Its objects
+ * @return {string} The message
+ */
+function notEmptyText(schema, count) {
+	return t(
+		'openregister',
+		'Cannot remove schema {schema} because it contains {count} objects',
+		{ schema: schema.title, count },
+	)
+}
+
+/**
+ * The question confirming a schema's removal from a register.
+ *
+ * @param {object} schema The schema
+ * @param {object} register The register
+ * @return {string} The question
+ */
+function removalQuestion(schema, register) {
+	return t(
+		'openregister',
+		'Are you sure you want to remove the schema "{schema}" from register "{register}"? This action cannot be undone.',
+		{ schema: schema.title, register: register.title },
+	)
 }
 
 /**
@@ -680,6 +938,114 @@ function hardDeletionPrompt(counts) {
 }
 
 /**
+ * Why there is nothing to soft-delete.
+ *
+ * @param {string} schema The schema title
+ * @return {string} The text
+ */
+function noActiveObjectsText(schema) {
+	return t(
+		'openregister',
+		'No active objects to soft-delete for schema {schema}. Use "Permanently delete" to remove soft-deleted objects.',
+		{ schema },
+	)
+}
+
+/**
+ * The rows a card shows before "View more" is clicked.
+ */
+const PREVIEW_ROWS = 5
+
+/**
+ * The schemas a register card lists: the first few until expanded.
+ *
+ * @param {Array<object>|undefined} schemas The register's schemas
+ * @param {boolean} expanded Whether the list is expanded
+ * @return {Array<object>} The schemas to list
+ */
+function previewSchemas(schemas, expanded) {
+	if (!schemas || schemas.length === 0) {
+		return []
+	}
+	return expanded ? schemas : schemas.slice(0, PREVIEW_ROWS)
+}
+
+/**
+ * The properties a schema card lists: the first few until expanded.
+ *
+ * @param {object} properties The sorted properties, keyed by name
+ * @param {boolean} expanded Whether the list is expanded
+ * @return {object} The properties to list
+ */
+function previewProperties(properties, expanded) {
+	if (expanded) {
+		return properties
+	}
+	return Object.fromEntries(Object.entries(properties).slice(0, PREVIEW_ROWS))
+}
+
+/**
+ * Where a property sorts by its explicit order: its order when positive,
+ * otherwise after every ordered property.
+ *
+ * @param {object} property The property definition
+ * @return {number} The rank
+ */
+function orderRank(property) {
+	const order = property.order || 0
+	return order > 0 ? order : Infinity
+}
+
+/**
+ * Sort properties with an explicit order first, by that order, and the
+ * others after them by creation date.
+ *
+ * @param {Array} entryA A `[name, property]` entry
+ * @param {Array} entryB Another entry
+ * @return {number} The sort order
+ */
+function compareProperties(entryA, entryB) {
+	const [a, b] = [entryA[1], entryB[1]]
+	const rankA = orderRank(a)
+	const rankB = orderRank(b)
+	if (rankA === Infinity && rankB === Infinity) {
+		return (a.created || '').localeCompare(b.created || '')
+	}
+	return rankA - rankB
+}
+
+/**
+ * The objects of a schema that are not soft-deleted.
+ *
+ * @param {object|null} schema The schema with its stats
+ * @return {number} The count, 0 without stats
+ */
+function activeObjectCount(schema) {
+	const objects = schema?.stats?.objects
+	if (!objects) {
+		return 0
+	}
+	return (objects.total || 0) - (objects.deleted || 0)
+}
+
+/**
+ * The stand-in that keyboard focus entered the card on, as the header or a
+ * schema row, or null when the card was pointed at or focus landed elsewhere.
+ *
+ * @param {Event} [event] The pointerenter or focusin event
+ * @return {{inHeader: boolean, row: string|undefined}|null} The stand-in
+ */
+function focusedStandIn(event) {
+	const target = event?.type === 'focusin' ? event.target : null
+	const inHeader = Boolean(target?.closest?.('.headerActionsStandIn'))
+	const row = target?.closest?.('[data-schema-row]')?.dataset.schemaRow
+	if (!inHeader && row === undefined) {
+		return null
+	}
+	return { inHeader, row }
+}
+
+/**
  * The confirmation text for a soft delete, or null after explaining that
  * there are no active objects.
  *
@@ -688,13 +1054,7 @@ function hardDeletionPrompt(counts) {
  */
 function softDeletionPrompt(counts) {
 	if (counts.active === 0) {
-		showError(
-			t(
-				'openregister',
-				'No active objects to soft-delete for schema {schema}. Use "Permanently Delete" to remove soft-deleted objects.',
-				{ schema: counts.schema },
-			),
-		)
+		showError(noActiveObjectsText(counts.schema))
 		return null
 	}
 	return t(
@@ -779,6 +1139,34 @@ function deletionResult(data, schema) {
 	})
 }
 
+/**
+ * Why a register managed by an external configuration cannot be edited.
+ *
+ * @param {string} title The configuration title
+ * @return {string} The tooltip
+ */
+function registerManagedText(title) {
+	return t(
+		'openregister',
+		'Cannot edit: This register is managed by external configuration {title}',
+		{ title },
+	)
+}
+
+/**
+ * Why a schema managed by an external configuration cannot be edited.
+ *
+ * @param {string} title The configuration title
+ * @return {string} The tooltip
+ */
+function schemaManagedText(title) {
+	return t(
+		'openregister',
+		'Cannot edit: This schema is managed by external configuration {title}',
+		{ title },
+	)
+}
+
 export default {
 	name: 'RegisterSchemaCard',
 	components: {
@@ -829,6 +1217,7 @@ export default {
 			itemsExpanded: false,
 			descriptionExpanded: false,
 			showEditRegisterDialog: false,
+			rowActionsReady: false,
 		}
 	},
 
@@ -839,22 +1228,9 @@ export default {
 		managingConfiguration() {
 			if (!this.item || !this.item.id) return null
 			if (this.type === 'register') {
-				return (
-					configurationStore.configurationList.find(
-						(config) =>
-							config.registers
-							&& config.registers.includes(this.item.id),
-					) || null
-				)
+				return configurationOfRegister(this.item.id)
 			}
-			// Schema: config.schemas is an array of objects with .id
-			return (
-				configurationStore.configurationList.find(
-					(config) =>
-						config.schemas
-						&& config.schemas.some((s) => s.id === this.item.id),
-				) || null
-			)
+			return configurationOfSchema(this.item.id)
 		},
 
 		/**
@@ -898,11 +1274,24 @@ export default {
 		},
 
 		/**
+		 * @spec exclude computed edit-disabled tooltip for externally managed items, UI plumbing
+		 */
+		editDisabledTooltip() {
+			if (!this.isManagedByExternalConfig) {
+				return ''
+			}
+			const title = this.managingConfiguration?.title || ''
+			return this.type === 'register'
+				? registerManagedText(title)
+				: schemaManagedText(title)
+		},
+
+		/**
 		 * @spec exclude computed delete-disabled tooltip display helper, UI plumbing
 		 */
 		deleteDisabledTooltip() {
 			if (this.deleteDisabled) {
-				return 'Cannot delete: objects are still attached'
+				return t('openregister', 'Cannot delete: objects are still attached')
 			}
 			return ''
 		},
@@ -912,15 +1301,9 @@ export default {
 		 */
 		displayedItems() {
 			if (this.type === 'register') {
-				if (!this.item.schemas || this.item.schemas.length === 0) return []
-				if (this.itemsExpanded) return this.item.schemas
-				return this.item.schemas.slice(0, 5)
+				return previewSchemas(this.item.schemas, this.itemsExpanded)
 			}
-			// Schema: show sorted properties
-			const sorted = this.sortedProperties
-			const entries = Object.entries(sorted)
-			if (this.itemsExpanded) return sorted
-			return Object.fromEntries(entries.slice(0, 5))
+			return previewProperties(this.sortedProperties, this.itemsExpanded)
 		},
 
 		/**
@@ -939,26 +1322,89 @@ export default {
 		 * @spec exclude computed order-sorted property list for display, UI plumbing
 		 */
 		sortedProperties() {
-			const properties = this.item.properties || {}
-			return Object.entries(properties)
-				.sort(([, propA], [, propB]) => {
-					const orderA = propA.order || 0
-					const orderB = propB.order || 0
-					if (orderA > 0 && orderB > 0) return orderA - orderB
-					if (orderA > 0) return -1
-					if (orderB > 0) return 1
-					const createdA = propA.created || ''
-					const createdB = propB.created || ''
-					return createdA.localeCompare(createdB)
-				})
-				.reduce((acc, [key, value]) => {
-					acc[key] = value
-					return acc
-				}, {})
+			return Object.fromEntries(
+				Object.entries(this.item.properties || {}).sort(compareProperties),
+			)
 		},
 	},
 
 	methods: {
+		/**
+		 * Mount the card's action menus: the header menu and the schema rows'
+		 * menus. Until the card is pointed at or focused, stand-in triggers
+		 * are drawn, so the Registers and Schemas lists render without an
+		 * action menu per card and per schema row. When keyboard focus
+		 * entered the card on a stand-in, the stand-in is replaced, so focus
+		 * moves on to the real trigger in its place.
+		 *
+		 * @param {Event} [event] The pointerenter or focusin event
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/admin-list-views/spec.md
+		 * @spec openspec/specs/admin-list-views/spec.md
+		 */
+		async prepareRowActions(event) {
+			if (this.rowActionsReady) {
+				return
+			}
+			this.rowActionsReady = true
+			const standIn = focusedStandIn(event)
+			if (standIn === null) {
+				return
+			}
+			await this.$nextTick()
+			const cell = standIn.inHeader
+				? this.$el.querySelector('.cardHeaderTitleRow')
+				: this.schemaRowCell(standIn.row)
+			cell?.querySelector('button')?.focus()
+		},
+
+		/**
+		 * The action cell of a schema row.
+		 *
+		 * @param {string} row The row's schema id, as its data attribute holds it
+		 * @return {HTMLElement|undefined} The cell
+		 */
+		schemaRowCell(row) {
+			return [...this.$el.querySelectorAll('[data-schema-row]')].find(
+				(td) => td.dataset.schemaRow === row,
+			)
+		},
+
+		/**
+		 * A stand-in trigger was activated without the card being pointed at
+		 * or focused first (assistive technology, a scripted click): mount the
+		 * menus and open the one of this row.
+		 *
+		 * @param {number|string} schemaId The row's schema id
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/admin-list-views/spec.md
+		 */
+		async openRowActions(schemaId) {
+			this.rowActionsReady = true
+			await this.$nextTick()
+			const trigger = this.schemaRowCell(String(schemaId))?.querySelector(
+				'button',
+			)
+			trigger?.click()
+			trigger?.focus()
+		},
+
+		/**
+		 * The header stand-in was activated without the card being pointed at
+		 * or focused first (assistive technology, a scripted click): mount the
+		 * menus and open and focus the header menu.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/admin-list-views/spec.md
+		 */
+		async openHeaderActions() {
+			this.rowActionsReady = true
+			await this.$nextTick()
+			const trigger = this.$el.querySelector('.cardHeaderTitleRow button')
+			trigger?.click()
+			trigger?.focus()
+		},
+
 		// Common methods
 		/**
 		 * Open a register modal for this card's register.
@@ -1079,12 +1525,7 @@ export default {
 		 * @spec exclude computed active-object count from schema stats for display, UI plumbing
 		 */
 		getSchemaObjectCount(schema) {
-			if (!schema || !schema.stats || !schema.stats.objects) {
-				return 0
-			}
-			const total = schema.stats.objects.total || 0
-			const deleted = schema.stats.objects.deleted || 0
-			return total - deleted
+			return activeObjectCount(schema)
 		},
 
 		/**
@@ -1102,14 +1543,7 @@ export default {
 				const response = await axios.post(url, {}, { headers: JSON_HEADERS })
 				showSuccess(magicTableSyncMessage(response.data, schema))
 			} catch (error) {
-				console.error('Error syncing magic table:', error)
-				showError(
-					t(
-						'openregister',
-						'Failed to sync magic table for {schema}: {error}',
-						schemaFailure(schema, error),
-					),
-				)
+				reportSyncFailure(schema, error)
 			}
 		},
 
@@ -1121,30 +1555,14 @@ export default {
 		async setSchemaConfiguration(schema, configurationType) {
 			const url = apiUrl(`schemas/${schema.id}`)
 			try {
-				const fetchResponse = await axios.get(url, {
-					headers: { Accept: 'application/json' },
-				})
-				const updatedSchema = schemaUpdate(fetchResponse.data)
+				const updatedSchema = await fetchSchemaUpdate(url)
 				convertStorage(updatedSchema, configurationType)
 				showSuccess(conversionNotice(schema, configurationType))
 				await axios.put(url, updatedSchema, { headers: JSON_HEADERS })
-				showSuccess(
-					t(
-						'openregister',
-						'Schema configuration updated successfully for {schema}',
-						{ schema: schema.title },
-					),
-				)
+				showSuccess(configurationUpdatedText(schema))
 				this.$emit('refresh')
 			} catch (error) {
-				console.error('Error updating schema configuration:', error)
-				showError(
-					t(
-						'openregister',
-						'Failed to update schema configuration for {schema}: {error}',
-						schemaFailure(schema, error),
-					),
-				)
+				reportConfigurationFailure(schema, error)
 			}
 		},
 
@@ -1155,11 +1573,7 @@ export default {
 		async validateSchemaObjects(schema) {
 			const url = apiUrl('objects/validate')
 			try {
-				showSuccess(
-					t('openregister', 'Starting validation for {schema}...', {
-						schema: schema.title,
-					}),
-				)
+				showSuccess(validationStartText(schema))
 				const response = await axios.post(
 					url,
 					{ register: this.item.id, schema: schema.id },
@@ -1167,14 +1581,7 @@ export default {
 				)
 				this.reportValidation(response.data, schema)
 			} catch (error) {
-				console.error('Error validating schema objects:', error)
-				showError(
-					t(
-						'openregister',
-						'Failed to validate {schema}: {error}',
-						schemaFailure(schema, error),
-					),
-				)
+				reportValidationFailure(schema, error)
 			}
 		},
 
@@ -1187,26 +1594,11 @@ export default {
 		 */
 		reportValidation(data, schema) {
 			if (!data || !data.success) {
-				showSuccess(
-					t('openregister', 'Validation completed for {schema}', {
-						schema: schema.title,
-					}),
-				)
+				showSuccess(validationDoneText(schema))
 				return
 			}
 			const stats = data.statistics
-			showSuccess(
-				t(
-					'openregister',
-					'Validation completed for {schema}: {processed} processed, {updated} updated, {failed} failed',
-					{
-						schema: schema.title,
-						processed: stats.processed,
-						updated: stats.updated,
-						failed: stats.failed,
-					},
-				),
-			)
+			showSuccess(validationStatsText(schema, stats))
 			if (stats.errors && stats.errors.length > 0) {
 				console.warn('Validation errors:', stats.errors)
 			}
@@ -1295,27 +1687,12 @@ export default {
 			}
 			const url = apiUrl(`schemas/${schema.id}`)
 			try {
-				showSuccess(
-					t('openregister', 'Removing schema {schema}...', {
-						schema: schema.title,
-					}),
-				)
+				showSuccess(removingText(schema))
 				await axios.delete(url, { headers: { Accept: 'application/json' } })
-				showSuccess(
-					t('openregister', 'Schema {schema} removed successfully', {
-						schema: schema.title,
-					}),
-				)
+				showSuccess(removedText(schema))
 				this.$emit('refresh')
 			} catch (error) {
-				console.error('Error removing schema:', error)
-				showError(
-					t(
-						'openregister',
-						'Failed to remove schema {schema}: {error}',
-						schemaFailure(schema, error),
-					),
-				)
+				reportRemovalFailure(schema, error)
 			}
 		},
 
@@ -1330,22 +1707,10 @@ export default {
 		mayRemoveSchema(schema) {
 			const count = this.getSchemaObjectCount(schema)
 			if (count > 0) {
-				showError(
-					t(
-						'openregister',
-						'Cannot remove schema {schema} because it contains {count} objects',
-						{ schema: schema.title, count },
-					),
-				)
+				showError(notEmptyText(schema, count))
 				return false
 			}
-			return confirm(
-				t(
-					'openregister',
-					'Are you sure you want to remove the schema "{schema}" from register "{register}"? This action cannot be undone.',
-					{ schema: schema.title, register: this.item.title },
-				),
-			)
+			return confirm(removalQuestion(schema, this.item))
 		},
 	},
 }
@@ -1373,6 +1738,50 @@ function allObjectsDeletionPrompt(counts) {
 
 <style lang="scss" scoped>
 @use '../../styles/common.scss' as *;
+
+// The stand-in for a schema row's action menu, drawn like the menu's own
+// tertiary icon trigger (an inline-block box around a flex button) so
+// nothing moves when the menu mounts.
+.rowActionsTriggerBox {
+	display: inline-block;
+}
+
+// The header menu's stand-in: the menu's own root box (an inline-block
+// around its primary NcButton trigger), so nothing moves when it mounts.
+.headerActionsStandIn {
+	position: relative;
+	display: inline-block;
+}
+
+.rowActionsTrigger {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: var(--default-clickable-area);
+	height: var(--default-clickable-area);
+	min-height: var(--default-clickable-area);
+	// Core's global button rule adds a margin; the menu's trigger has none.
+	margin: 0 !important;
+	padding: 1px 0 0;
+	border: none;
+	border-radius: var(
+		--border-radius-element,
+		calc(var(--default-clickable-area) / 2)
+	);
+	background-color: transparent;
+	color: var(--color-main-text);
+	cursor: pointer;
+
+	&:hover {
+		background-color: var(--color-background-hover);
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--color-main-text);
+		box-shadow: 0 0 0 4px var(--color-main-background);
+	}
+}
 
 .registerSchemaCard {
 	background: var(--color-main-background);

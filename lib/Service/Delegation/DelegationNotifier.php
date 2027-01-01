@@ -102,6 +102,7 @@ class DelegationNotifier implements DelegationNotifierInterface {
 	 *
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
+	#[\Override]
 	public function requested(DelegationGrant $grant): void {
 		if ($this->isOutstandingAndNamed(grant: $grant) === false) {
 			return;
@@ -191,6 +192,7 @@ class DelegationNotifier implements DelegationNotifierInterface {
 	 *
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
+	#[\Override]
 	public function answered(DelegationGrant $grant): void {
 		$uuid = trim((string)$grant->getUuid());
 		if ($uuid === '') {

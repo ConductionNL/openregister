@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Configuration;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgrade;
 use OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgradeOptions;
-use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard;
+use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuardInterface;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition;
 use OCA\OpenRegister\Service\ShippedBaseline\GuardedAnnotations;
 use Psr\Log\LoggerInterface;
@@ -37,7 +37,7 @@ use Psr\Log\LoggerInterface;
  * Recorded earlier, a write that then fails leaves a baseline the instance
  * never ran, and the next import reads every old live part as a local edit.
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 final class ShippedSchemaBaseline
 {
@@ -71,11 +71,11 @@ final class ShippedSchemaBaseline
 	/**
 	 * Build the baseline step.
 	 *
-	 * @param ShippedConfigurationGuard|null $guard  The guard, null when none is wired.
+	 * @param ShippedConfigurationGuardInterface|null $guard  The guard, null when none is wired.
 	 * @param LoggerInterface                $logger The logger.
 	 */
 	public function __construct(
-		private readonly ?ShippedConfigurationGuard $guard,
+		private readonly ?ShippedConfigurationGuardInterface $guard,
 		private readonly LoggerInterface $logger,
 	) {
 		$this->annotations = new GuardedAnnotations();
@@ -91,7 +91,7 @@ final class ShippedSchemaBaseline
 	 *
 	 * @return PendingSchemaBaseline The definition to write and the baseline to record after it.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function resolve(ImportedSchemaUpdate $update, SchemaImportOptions $options): PendingSchemaBaseline
 	{
@@ -113,7 +113,7 @@ final class ShippedSchemaBaseline
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function recordPending(PendingSchemaBaseline $pending, SchemaImportOptions $options): void
 	{
@@ -123,9 +123,50 @@ final class ShippedSchemaBaseline
 
 		$this->guard?->recordShippedSchema(
 			slug: $pending->slug,
-			shipped: new ShippedDefinition(definition: $pending->baseline, app: (string) $options->appId, appVersion: ($options->version ?? ''))
+			shipped: self::shippedDefinition(definition: $pending->baseline, options: $options)
 		);
+		$this->recordConflicts(pending: $pending, options: $options);
 	}//end recordPending()
+
+	/**
+	 * Record the conflicts the import kept local, when there are any.
+	 *
+	 * They are kept beside the baseline, so the administrator who decides one later still has
+	 * the definition the app shipped (REQ-LCA-003).
+	 *
+	 * @param PendingSchemaBaseline $pending What resolve() returned.
+	 * @param SchemaImportOptions   $options The caller's settings.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/schema-import/spec.md
+	 */
+	private function recordConflicts(PendingSchemaBaseline $pending, SchemaImportOptions $options): void
+	{
+		if ($pending->conflicts === null) {
+			return;
+		}
+
+		$this->guard?->recordShippedConflicts(
+			slug: $pending->slug,
+			conflicts: self::shippedDefinition(definition: ['conflicts' => $pending->conflicts], options: $options)
+		);
+	}//end recordConflicts()
+
+	/**
+	 * A definition as the importing app shipped it, with the app and its version.
+	 *
+	 * @param array<string, mixed> $definition The definition.
+	 * @param SchemaImportOptions  $options    The caller's settings, which name the app and its version.
+	 *
+	 * @return ShippedDefinition The shipped definition.
+	 *
+	 * @spec openspec/specs/schema-import/spec.md
+	 */
+	private static function shippedDefinition(array $definition, SchemaImportOptions $options): ShippedDefinition
+	{
+		return new ShippedDefinition(definition: $definition, app: (string) $options->appId, appVersion: ($options->version ?? ''));
+	}//end shippedDefinition()
 
 	/**
 	 * Record what the app shipped for a schema that has just been created.
@@ -135,7 +176,7 @@ final class ShippedSchemaBaseline
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function recordCreated(array $data, SchemaImportOptions $options): void
 	{
@@ -153,7 +194,7 @@ final class ShippedSchemaBaseline
 	 *
 	 * @return array<int, array{slug: string, paths: array<int, string>}> One entry per schema.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function takeKeptLocal(): array
 	{
@@ -264,18 +305,31 @@ final class ShippedSchemaBaseline
 		}
 
 		$this->noteKeptLocal(slug: $pending->slug, conflicts: $result['conflicts']);
-		$merged = $this->shippedParts(data: $result['definition']);
+		$data = $this->shippedData(pending: $pending, definition: $result['definition']);
+
+		return new PendingSchemaBaseline(data: $data, baseline: $pending->baseline, slug: $pending->slug, conflicts: $result['conflicts']);
+	}//end merged()
+
+	/**
+	 * The incoming data with the guard's merged shipped parts laid over it, and the guarded
+	 * annotations carried into it when the incoming data declares them.
+	 *
+	 * @param PendingSchemaBaseline $pending    The incoming definition and baseline.
+	 * @param array<string, mixed>  $definition The definition the guard merged.
+	 *
+	 * @return array<string, mixed> The data to import.
+	 */
+	private function shippedData(PendingSchemaBaseline $pending, array $definition): array
+	{
+		$merged = $this->shippedParts(data: $definition);
 		unset($merged[GuardedAnnotations::PART]);
 		$data = array_replace($pending->data, $merged);
-		if ($this->annotations->isDeclaredIn(data: $pending->data) === true) {
-			$data = $this->annotations->intoShipped(
-				data: $data,
-				guarded: (array) ($result['definition'][GuardedAnnotations::PART] ?? [])
-			);
+		if ($this->annotations->isDeclaredIn(data: $pending->data) === false) {
+			return $data;
 		}
 
-		return new PendingSchemaBaseline(data: $data, baseline: $pending->baseline, slug: $pending->slug);
-	}//end merged()
+		return $this->annotations->intoShipped(data: $data, guarded: (array) ($definition[GuardedAnnotations::PART] ?? []));
+	}//end shippedData()
 
 	/**
 	 * Report the parts that stayed local although the app changed them too.

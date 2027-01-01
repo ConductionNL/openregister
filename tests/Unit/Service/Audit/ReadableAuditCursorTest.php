@@ -26,11 +26,12 @@ use Exception;
 use OCA\OpenRegister\Service\Audit\ReadableAuditCursor;
 use OCA\OpenRegister\Tests\Support\BuildsAuditCursors;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Audit\ReadableAuditCursor
- */
+#[CoversClass(\OCA\OpenRegister\Service\Audit\ReadableAuditCursor::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ReadableAuditCursorTest extends TestCase {
 	use BuildsAuditCursors;
 

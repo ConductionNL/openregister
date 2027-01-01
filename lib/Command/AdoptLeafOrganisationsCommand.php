@@ -27,7 +27,9 @@
  * merge is a fact recorded on a row rather than data thrown away. Matching is
  * on a legal identifier (OIN, then RSIN, then KVK) and never on a name.
  *
- * Dry-run by default. Pass --apply to write.
+ * Dry-run by default. Pass --apply to write. Pass --rollback (with --apply to
+ * write) to remove what an adoption of the same register and schema created;
+ * see {@see AdoptionRollback} for what it keeps.
  *
  * @category Command
  * @package  OCA\OpenRegister\Command
@@ -48,14 +50,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Command;
 
+use OCA\OpenRegister\Command\Support\CommandOptions;
+use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
 use DateTime;
 use OCA\OpenRegister\Db\Organisation;
-use OCA\OpenRegister\Db\OrganisationMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Throwable;
 
@@ -109,17 +110,15 @@ class AdoptLeafOrganisationsCommand extends Command {
 	/**
 	 * Wire the mappers and the object reader.
 	 *
-	 * @param OrganisationMapperInterface $organisationMapper The Organisation mapper.
-	 * @param ObjectOperationsInterface      $objectService      Reader for the leaf objects.
-	 * @param LoggerInterface    $logger             Logger.
+	 * @param LeafOrganisationStores $stores The Organisation mapper and the reader for the leaf objects.
+	 * @param LoggerInterface        $logger Logger.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/consolidate-organisation-on-or/specs/consolidated-organisation/spec.md#requirement-a-leaf-apps-organisations-are-adopted-not-re-created-req-org-106
 	 */
 	public function __construct(
-		private readonly OrganisationMapperInterface $organisationMapper,
-		private readonly ObjectOperationsInterface $objectService,
+		private readonly LeafOrganisationStores $stores,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct();
@@ -132,31 +131,15 @@ class AdoptLeafOrganisationsCommand extends Command {
 	 *
 	 * @spec openspec/changes/consolidate-organisation-on-or/specs/consolidated-organisation/spec.md#requirement-a-leaf-apps-organisations-are-adopted-not-re-created-req-org-106
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:organisations:adopt')
 			->setDescription(
 				'Adopt a leaf app\'s own organisation objects into OpenRegister\'s Organisation, '
 				. 'preserving each uuid and recording a merge where the same legal entity already exists.'
-			)
-			->addOption(
-				'register',
-				null,
-				InputOption::VALUE_REQUIRED,
-				'The register slug holding the leaf organisation objects (for example `publication`).'
-			)
-			->addOption(
-				'schema',
-				null,
-				InputOption::VALUE_REQUIRED,
-				'The leaf schema slug to adopt from. Defaults to `organization`.',
-				'organization'
-			)
-			->addOption(
-				'apply',
-				null,
-				InputOption::VALUE_NONE,
-				'Actually write. Without this flag the command reports what it WOULD do.'
 			);
+
+		CommandOptions::addTo(command: $this, file: __DIR__ . '/adopt-leaf-organisations-options.json');
 	}//end configure()
 
 	/**
@@ -169,26 +152,119 @@ class AdoptLeafOrganisationsCommand extends Command {
 	 *
 	 * @spec openspec/changes/consolidate-organisation-on-or/specs/consolidated-organisation/spec.md#requirement-a-leaf-apps-organisations-are-adopted-not-re-created-req-org-106
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$dryRun = ((bool)$input->getOption('apply') === false);
 
-		if ((string)$input->getOption('register') === '') {
-			$output->writeln('<error>--register is required.</error>');
-			return Command::FAILURE;
-		}
-
-		$rows = $this->rowsToAdopt(input: $input, output: $output);
+		$rows = $this->loadRows(input: $input, output: $output);
 		if ($rows === null) {
 			return Command::FAILURE;
 		}
 
-		$tally = $this->adoptAll(run: new AdoptionRun(output: $output, dryRun: $dryRun), rows: $rows);
+		$run = new AdoptionRun(output: $output, dryRun: $dryRun);
+		if ((bool)$input->getOption('rollback') === true) {
+			return $this->rollBack(rows: $rows, run: $run);
+		}
+
+		$tally = $this->adoptAll(run: $run, rows: $rows);
 
 		$output->writeln(self::summaryLine(tally: $tally, dryRun: $dryRun));
 		$this->logAdoption(input: $input, tally: $tally);
 
 		return self::exitCode(tally: $tally);
 	}//end execute()
+
+	/**
+	 * Read the leaf rows, or report why they cannot be read.
+	 *
+	 * @param InputInterface $input The command input.
+	 * @param OutputInterface $output The console output.
+	 *
+	 * @return array<int, mixed>|null The rows, or null when the command must fail.
+	 */
+	private function loadRows(InputInterface $input, OutputInterface $output): ?array {
+		if ((string)$input->getOption('register') === '') {
+			$output->writeln('<error>--register is required.</error>');
+			return null;
+		}
+
+		return $this->rowsToAdopt(input: $input, output: $output);
+	}//end loadRows()
+
+	/**
+	 * Remove what an adoption of these rows created, keeping anything used since.
+	 *
+	 * @param array<int|string, mixed> $rows The leaf rows.
+	 * @param AdoptionRun              $run  The console output stream and whether the run only reports.
+	 *
+	 * @return int The exit code.
+	 *
+	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#5-follow-ons-out-of-this-change-one-pr-each
+	 */
+	private function rollBack(array $rows, AdoptionRun $run): int {
+		$tally = $this->rollbackTally(uuids: self::rowUuids(rows: $rows), run: $run);
+
+		$run->output->writeln(
+			sprintf(
+				'<info>Rollback done. Removed=%d, kept=%d, failed=%d%s</info>',
+				$tally['removed'], $tally['kept'], $tally['failed'], self::dryRunSuffix(dryRun: $run->dryRun)
+			)
+		);
+		$this->logger->info('OpenRegister: rolled back adopted leaf organisations', $tally + ['dryRun' => $run->dryRun]);
+
+		return self::exitCode(tally: $tally);
+	}//end rollBack()
+
+	/**
+	 * Remove (or, in a dry run, count) the adopted organisations, and tally what happened.
+	 *
+	 * @param array<int, string> $uuids The adopted organisations' uuids.
+	 * @param AdoptionRun        $run   The console output stream and whether the run only reports.
+	 *
+	 * @return array{removed: int, kept: int, failed: int} The tally; all zero when there is nothing to roll back.
+	 *
+	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#5-follow-ons-out-of-this-change-one-pr-each
+	 */
+	private function rollbackTally(array $uuids, AdoptionRun $run): array {
+		if ($uuids === []) {
+			return ['removed' => 0, 'kept' => 0, 'failed' => 0];
+		}
+
+		$rollback = new AdoptionRollback(organisationMapper: $this->stores->organisationMapper);
+
+		return match ($run->dryRun) {
+			true => $rollback->preview(uuids: $uuids, output: $run->output),
+			false => $rollback->run(uuids: $uuids, output: $run->output),
+		};
+	}//end rollbackTally()
+
+	/**
+	 * The non-empty uuids of the given leaf rows, in order.
+	 *
+	 * @param array<int, mixed> $rows The leaf rows.
+	 *
+	 * @return array<int, string> The uuids.
+	 */
+	private static function rowUuids(array $rows): array {
+		return array_values(
+			array_filter(array_map(static fn (mixed $row): string => (string)(self::toFields(row: $row)['uuid'] ?? ''), $rows))
+		);
+	}//end rowUuids()
+
+	/**
+	 * The suffix a dry-run report line carries.
+	 *
+	 * @param bool $dryRun Whether nothing is written.
+	 *
+	 * @return string The suffix, empty when writing.
+	 */
+	private static function dryRunSuffix(bool $dryRun): string {
+		if ($dryRun === true) {
+			return ' (dry run — nothing written)';
+		}
+
+		return '';
+	}//end dryRunSuffix()
 
 	/**
 	 * Announce a dry run, then read the rows to adopt.
@@ -264,19 +340,12 @@ class AdoptLeafOrganisationsCommand extends Command {
 	 * @spec openspec/changes/consolidate-organisation-on-or/specs/consolidated-organisation/spec.md#requirement-a-leaf-apps-organisations-are-adopted-not-re-created-req-org-106
 	 */
 	private function readRows(InputInterface $input, OutputInterface $output): ?array {
-		$registerSlug = (string)$input->getOption('register');
-		$schemaSlug = (string)$input->getOption('schema');
+		$slugs = new RegisterSchemaSlugs(register: (string)$input->getOption('register'), schema: (string)$input->getOption('schema'));
 
 		try {
-			$rows = $this->objectService->searchObjectsBySlug(
-				$registerSlug,
-				$schemaSlug,
-				['_limit' => false],
-				false,
-				false
-			);
+			$rows = $this->searchLeafRows(slugs: $slugs);
 		} catch (Throwable $e) {
-			$output->writeln(sprintf('<error>Could not read %s/%s: %s</error>', $registerSlug, $schemaSlug, $e->getMessage()));
+			$output->writeln(sprintf('<error>Could not read %s/%s: %s</error>', $slugs->register, $slugs->schema, $e->getMessage()));
 			return null;
 		}
 
@@ -287,6 +356,22 @@ class AdoptLeafOrganisationsCommand extends Command {
 
 		return $rows;
 	}//end readRows()
+
+	/**
+	 * Every object of the leaf register and schema, without RBAC or multitenancy.
+	 *
+	 * @param RegisterSchemaSlugs $slugs The leaf register and schema.
+	 *
+	 * @return mixed The rows, or a count when the reader returns one.
+	 */
+	private function searchLeafRows(RegisterSchemaSlugs $slugs): mixed {
+		return $this->stores->objectService->searchObjectsBySlug(
+			target: $slugs,
+			filters: ['_limit' => false],
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end searchLeafRows()
 
 	/**
 	 * Adopt every row against the organisations already on the instance.
@@ -319,18 +404,13 @@ class AdoptLeafOrganisationsCommand extends Command {
 	 * @spec openspec/changes/consolidate-organisation-on-or/specs/consolidated-organisation/spec.md#requirement-a-leaf-apps-organisations-are-adopted-not-re-created-req-org-106
 	 */
 	private static function summaryLine(array $tally, bool $dryRun): string {
-		$suffix = '';
-		if ($dryRun === true) {
-			$suffix = ' (dry run — nothing written)';
-		}
-
 		return sprintf(
 			'<info>Done. Adopted=%d (of which merged=%d), skipped=%d, failed=%d%s</info>',
 			$tally['adopted'],
 			$tally['merged'],
 			$tally['skipped'],
 			$tally['failed'],
-			$suffix
+			self::dryRunSuffix(dryRun: $dryRun)
 		);
 	}//end summaryLine()
 
@@ -346,11 +426,7 @@ class AdoptLeafOrganisationsCommand extends Command {
 	 */
 	private function adoptRow(AdoptionRun $run, mixed $row): void {
 		$fields = self::toFields(row: $row);
-
-		$skip = self::skipLine(uuid: (string)($fields['uuid'] ?? ''), existing: $run->existing);
-		if ($skip !== null) {
-			$run->output->writeln($skip);
-			$run->tally['skipped']++;
+		if ($this->skipped(run: $run, fields: $fields) === true) {
 			return;
 		}
 
@@ -365,6 +441,25 @@ class AdoptLeafOrganisationsCommand extends Command {
 
 		$this->insertRow(run: $run, leaf: $leaf);
 	}//end adoptRow()
+
+	/**
+	 * Report and count a row that must not be adopted.
+	 *
+	 * @param AdoptionRun $run The running adoption.
+	 * @param array<string, mixed> $fields The row's fields.
+	 *
+	 * @return bool Whether the row is skipped.
+	 */
+	private function skipped(AdoptionRun $run, array $fields): bool {
+		$skip = self::skipLine(uuid: (string)($fields['uuid'] ?? ''), existing: $run->existing);
+		if ($skip === null) {
+			return false;
+		}
+
+		$run->output->writeln($skip);
+		$run->tally['skipped']++;
+		return true;
+	}//end skipped()
 
 	/**
 	 * Why a row is skipped before any matching: no uuid, or already adopted.
@@ -422,13 +517,8 @@ class AdoptLeafOrganisationsCommand extends Command {
 	 * @spec openspec/changes/consolidate-organisation-on-or/specs/consolidated-organisation/spec.md#requirement-a-leaf-apps-organisations-are-adopted-not-re-created-req-org-106
 	 */
 	private function insertRow(AdoptionRun $run, LeafMatch $leaf): void {
-		try {
-			$saved = $this->organisationMapper->insert(
-				self::buildOrganisation(fields: $leaf->fields, mergeTarget: $leaf->target)
-			);
-		} catch (Throwable $e) {
-			$run->output->writeln(sprintf('  <error>FAILED: %s</error>', $e->getMessage()));
-			$run->tally['failed']++;
+		$saved = $this->tryInsert(run: $run, leaf: $leaf);
+		if ($saved === null) {
 			return;
 		}
 
@@ -440,6 +530,26 @@ class AdoptLeafOrganisationsCommand extends Command {
 			$run->tally['merged']++;
 		}
 	}//end insertRow()
+
+	/**
+	 * Insert the adopted organisation, or report and count the failure.
+	 *
+	 * @param AdoptionRun $run  The running adoption.
+	 * @param LeafMatch   $leaf The row and its merge target.
+	 *
+	 * @return Organisation|null The inserted organisation, or null when the insert failed.
+	 */
+	private function tryInsert(AdoptionRun $run, LeafMatch $leaf): ?Organisation {
+		try {
+			return $this->stores->organisationMapper->insert(
+				self::buildOrganisation(fields: $leaf->fields, mergeTarget: $leaf->target)
+			);
+		} catch (Throwable $e) {
+			$run->output->writeln(sprintf('  <error>FAILED: %s</error>', $e->getMessage()));
+			$run->tally['failed']++;
+			return null;
+		}
+	}//end tryInsert()
 
 	/**
 	 * Name the properties this adoption will not carry over.
@@ -457,19 +567,29 @@ class AdoptLeafOrganisationsCommand extends Command {
 			return;
 		}
 
-		$phrase = sprintf('%d properties have', count($dropped));
-		if (count($dropped) === 1) {
-			$phrase = '1 property has';
-		}
-
 		$output->writeln(
 			sprintf(
 				'  <comment>%s no column on Organisation and will NOT be carried over: %s</comment>',
-				$phrase,
+				self::propertiesPhrase(count: count($dropped)),
 				implode(', ', $dropped)
 			)
 		);
 	}//end reportUndeclared()
+
+	/**
+	 * "1 property has" or "<n> properties have".
+	 *
+	 * @param int $count The number of properties.
+	 *
+	 * @return string The phrase.
+	 */
+	private static function propertiesPhrase(int $count): string {
+		if ($count === 1) {
+			return '1 property has';
+		}
+
+		return sprintf('%d properties have', $count);
+	}//end propertiesPhrase()
 
 	/**
 	 * Normalise a legal identifier for comparison.
@@ -518,29 +638,57 @@ class AdoptLeafOrganisationsCommand extends Command {
 	 * @spec openspec/changes/consolidate-organisation-on-or/specs/consolidated-organisation/spec.md#requirement-a-leaf-apps-organisations-are-adopted-not-re-created-req-org-106
 	 */
 	public static function findMergeTarget(array $row, array $existing): ?array {
-		foreach (self::LEGAL_IDENTIFIERS as $field) {
-			$needle = self::normaliseIdentifier(value: ($row[$field] ?? null));
-			if ($needle === '') {
-				continue;
-			}
-
-			$matches = array_values(
-				array_filter(
+		foreach (self::legalIdentifiers(row: $row) as $field => $needle) {
+			$target = self::canonicalCandidate(
+				matches: array_filter(
 					$existing,
 					static fn (array $candidate): bool => self::normaliseIdentifier(value: ($candidate[$field] ?? null)) === $needle
 				)
 			);
-			if ($matches === []) {
-				continue;
+			if ($target !== null) {
+				return $target;
 			}
-
-			usort($matches, self::compareCandidates(...));
-
-			return $matches[0];
 		}
 
 		return null;
 	}//end findMergeTarget()
+
+	/**
+	 * The row's comparable legal identifiers, in the order they are tried.
+	 *
+	 * @param array<string, mixed> $row The leaf row.
+	 *
+	 * @return array<string, string> Normalised identifier per field, without empty ones.
+	 */
+	private static function legalIdentifiers(array $row): array {
+		$needles = [];
+		foreach (self::LEGAL_IDENTIFIERS as $field) {
+			$needle = self::normaliseIdentifier(value: ($row[$field] ?? null));
+			if ($needle !== '') {
+				$needles[$field] = $needle;
+			}
+		}
+
+		return $needles;
+	}//end legalIdentifiers()
+
+	/**
+	 * The canonical one of the candidates sharing an identifier: live before merged-away, then lowest id.
+	 *
+	 * @param array<array-key, array<string, mixed>> $matches The candidates sharing the identifier.
+	 *
+	 * @return array<string, mixed>|null The canonical candidate, or null when there is none.
+	 */
+	private static function canonicalCandidate(array $matches): ?array {
+		if ($matches === []) {
+			return null;
+		}
+
+		$matches = array_values($matches);
+		usort($matches, self::compareCandidates(...));
+
+		return $matches[0];
+	}//end canonicalCandidate()
 
 	/**
 	 * Order candidates: live before merged-away, then lowest id first.
@@ -734,7 +882,7 @@ class AdoptLeafOrganisationsCommand extends Command {
 	 */
 	private function existingOrganisations(): array {
 		$candidates = [];
-		foreach ($this->organisationMapper->findAll(limit: 10000, offset: 0, filters: []) as $organisation) {
+		foreach ($this->stores->organisationMapper->findAll(limit: 10000, offset: 0, filters: []) as $organisation) {
 			$candidates[(string)$organisation->getUuid()] = self::toCandidate(organisation: $organisation);
 		}
 

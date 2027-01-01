@@ -4,7 +4,7 @@
  * The store hands the set's planned accounts to OpenRegister's validator.
  *
  * The installer tests run over an in-memory store, so this is the test that
- * the real store passes the planned account ids on to ValidateObject.
+ * the real store passes the planned account ids on to the object validator.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -23,17 +23,20 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
+use OCA\OpenRegister\Tests\Support\RealObjectEntity;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext;
-use OCA\OpenRegister\Service\Rbac\ObjectOwnershipService;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
 use OCA\OpenRegister\Service\Rbac\OwnershipReassignment;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetStore;
-use OCA\OpenRegister\Service\Object\ValidateObject;
+use OCA\OpenRegister\Service\Object\ObjectValidatorInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Opis\JsonSchema\ValidationResult;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -43,29 +46,44 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetStore
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\PresentationAnnotations
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Service\ExampleSet\ObjectCheck
- * @uses \OCA\OpenRegister\Service\Object\PlannedAccountsCheck
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Service\Rbac\OwnershipReassignment
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetDraft
- * @uses \OCA\OpenRegister\Service\Object\DraftOwner
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\PresentationAnnotations::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ObjectCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PlannedAccountsCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipReassignment::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDraft::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftOwner::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCreate::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnership::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowDeletes::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowReads::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowUpdates::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowValues::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowWrites::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetSchemaReads::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetStoreParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetValidation::class)]
 class ExampleSetStoreTest extends TestCase {
 	/**
 	 * @spec openspec/specs/example-sets/spec.md#requirement-check-validates-every-object-against-its-real-schema-without-writing-req-exs-004
@@ -76,7 +94,7 @@ class ExampleSetStoreTest extends TestCase {
 		$objects->method('setSchema')->willReturnSelf();
 		$objects->method('getSchema')->willReturn(42);
 
-		$validator = $this->createMock(ValidateObject::class);
+		$validator = $this->createMock(ObjectValidatorInterface::class);
 		$validator->expects($this->once())
 			->method('validateWithPlannedAccounts')
 			->with(['assignee' => 'daan.verbeek'], new \OCA\OpenRegister\Service\Object\PlannedAccountsCheck(schema: 42, plannedUsers: ['daan.verbeek']))
@@ -86,7 +104,7 @@ class ExampleSetStoreTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static fn (string $id): object => match ($id) {
 			\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class  => $objects,
-			ValidateObject::class => $validator,
+			ObjectValidatorInterface::class => $validator,
 		});
 
 		$store = new ExampleSetStore(container: $container, logger: $this->createMock(LoggerInterface::class));
@@ -140,8 +158,7 @@ class ExampleSetStoreTest extends TestCase {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-what-the-set-wrote-even-in-an-archival-schema-and-says-why-anything-stays-req-exs-022
 	 */
 	public function testARecordedRowIsDeletedThroughTheSystemPath(): void {
-		$row = $this->createMock(ObjectEntity::class);
-		$row->method('hasActiveLegalHold')->willReturn(false);
+		$row = new ObjectEntity();
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('find')->willReturn($row);
 		$objects->expects($this->once())
@@ -156,8 +173,8 @@ class ExampleSetStoreTest extends TestCase {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-what-the-set-wrote-even-in-an-archival-schema-and-says-why-anything-stays-req-exs-022
 	 */
 	public function testAHeldRowIsNeverDeleted(): void {
-		$row = $this->createMock(ObjectEntity::class);
-		$row->method('hasActiveLegalHold')->willReturn(true);
+		$row = new ObjectEntity();
+		$row->setRetention(['legalHold' => ['active' => true]]);
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('find')->willReturn($row);
 		$objects->expects($this->never())->method('deleteObject');
@@ -169,7 +186,7 @@ class ExampleSetStoreTest extends TestCase {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-what-the-set-wrote-even-in-an-archival-schema-and-says-why-anything-stays-req-exs-022
 	 */
 	public function testARefusalIsReturnedAsTheReasonAndAGoneRowIsGone(): void {
-		$row = $this->createMock(ObjectEntity::class);
+		$row = new ObjectEntity();
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('find')->willReturnCallback(static function (mixed $id) use ($row): ObjectEntity {
 			if ($id === 'gone') {
@@ -208,6 +225,7 @@ class ExampleSetStoreTest extends TestCase {
 	 */
 	public function testReadTellsAbsentFromFailed(): void {
 		$objects = $this->createMock(ObjectService::class);
+		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => $operation());
 		$objects->method('find')->willReturnCallback(static function (mixed $id): ?ObjectEntity {
 			return match ($id) {
 				'absent' => throw new DoesNotExistException('not found'),
@@ -224,6 +242,51 @@ class ExampleSetStoreTest extends TestCase {
 	}
 
 	/**
+	 * A lookup and a read-back run as the system: a set looks rows up by a
+	 * property shown only on request (a BSN), which OpenRegister refuses to
+	 * filter on and masks for any other caller, and the scope ends with the read.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-every-placeholder-resolves-or-the-set-is-refused-req-exs-002
+	 */
+	public function testALookupAndAReadBackRunAsTheSystem(): void {
+		$seen = [];
+		$row  = RealObjectEntity::fromSerialised(['@self' => ['id' => 'p-1'], 'citizenServiceNumber' => '999994001']);
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => (new SystemOperationContext())->run($operation));
+		$objects->method('findAll')->willReturnCallback(
+			static function (array $config) use (&$seen, $row): array {
+				$seen[] = ['findAll', (new SystemOperationContext())->isActive(), $config['filters']];
+				return [$row];
+			}
+		);
+		$objects->method('find')->willReturnCallback(
+			static function (mixed $id) use (&$seen, $row): ObjectEntity {
+				$seen[] = ['find', (new SystemOperationContext())->isActive(), $id];
+				return $row;
+			}
+		);
+		$store = $this->storeOver(objects: $objects);
+
+		$found = $store->rowsMatching(
+			table: new RegisterSchemaRef(register: 'dossiq', schema: 'brpPerson'),
+			where: ['citizenServiceNumber' => '999994001']
+		);
+		$read  = $store->readRow(ref: new ObjectRef(register: 'dossiq', schema: 'brpPerson', id: 'p-1'));
+
+		$this->assertCount(1, $found);
+		$this->assertSame('999994001', $found[0]['citizenServiceNumber']);
+		$this->assertSame('999994001', $read['row']['citizenServiceNumber'] ?? null);
+		$this->assertSame(
+			[
+				['findAll', true, ['citizenServiceNumber' => '999994001']],
+				['find', true, 'p-1'],
+			],
+			$seen
+		);
+		$this->assertFalse((new SystemOperationContext())->isActive(), 'the scope ends with the read');
+	}
+
+	/**
 	 * A write runs as the system, so a read inside the save path (a relation, a
 	 * listener) is never refused as an anonymous caller, and an update is
 	 * marked as a write of declared state while it runs, and only then.
@@ -233,29 +296,28 @@ class ExampleSetStoreTest extends TestCase {
 	public function testAWriteRunsAsTheSystemAndAnUpdateWritesDeclaredState(): void {
 		$actions = new LifecycleActionContext();
 		$seen    = [];
-		$saved   = $this->createMock(ObjectEntity::class);
-		$saved->method('jsonSerialize')->willReturn(['@self' => ['id' => 'case-1']]);
+		$saved   = RealObjectEntity::fromSerialised(['@self' => ['id' => 'case-1']]);
 		$objects = $this->createMock(ObjectService::class);
-		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => SystemOperationContext::run($operation));
+		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => (new SystemOperationContext())->run($operation));
 		$objects->method('saveObject')->willReturnCallback(
 			function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true) use (&$seen, $actions, $saved): ObjectEntity {
-				$seen[] = ['system' => SystemOperationContext::isActive(), 'declared' => $actions->writesDeclaredState(uuid: 'case-1')];
+				$seen[] = ['system' => (new SystemOperationContext())->isActive(), 'declared' => $actions->writesDeclaredState(uuid: 'case-1')];
 				return $saved;
 			}
 		);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static fn (string $id): object => match ($id) {
 			\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class          => $objects,
-			LifecycleActionContext::class => $actions,
+			\OCA\OpenRegister\Kernel\Contracts\Processes\DeclaredStateWritesInterface::class => $actions,
 		});
 		$store = new ExampleSetStore(container: $container, logger: $this->createMock(LoggerInterface::class));
 
-		$this->assertSame('case-1', $store->create(register: 'dossiq', schema: 'case', data: ['title' => 'Zaak'])['id']);
+		$this->assertSame('case-1', $store->create(table: new RegisterSchemaRef(register: 'dossiq', schema: 'case'), data: ['title' => 'Zaak'])['id']);
 		$this->assertSame('', $store->update(ref: new ObjectRef(register: 'dossiq', schema: 'case', id: 'case-1'), data: ['status' => 'requested']));
 
 		$this->assertSame([['system' => true, 'declared' => false], ['system' => true, 'declared' => true]], $seen);
 		$this->assertFalse($actions->writesDeclaredState(uuid: 'case-1'), 'released after the write');
-		$this->assertFalse(SystemOperationContext::isActive());
+		$this->assertFalse((new SystemOperationContext())->isActive());
 	}
 
 	/**
@@ -291,10 +353,9 @@ class ExampleSetStoreTest extends TestCase {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-declared-object-may-name-its-owner-from-the-cast
 	 */
 	public function testTheOwnerGoesToTheSaveAndAHandOverRunsAsTheSystem(): void {
-		$saved = $this->createMock(ObjectEntity::class);
-		$saved->method('jsonSerialize')->willReturn(['@self' => ['id' => 'besluit-1']]);
+		$saved = RealObjectEntity::fromSerialised(['@self' => ['id' => 'besluit-1']]);
 		$objects = $this->createMock(ObjectService::class);
-		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => SystemOperationContext::run($operation));
+		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => (new SystemOperationContext())->run($operation));
 		$objects->expects($this->once())->method('saveObject')->with(
 			$this->anything(),
 			$this->callback(static fn (ObjectSaveOptions $options): bool => $options->target->register == 'besluiten' && $options->target->schema == 'decision' && $options->uuid === null && $options->policy->silent === false && $options->policy->validation === true && $options->uploadedFiles === null && $options->actor->currentUser === null && $options->policy->failIfExists === false && $options->actor->unowned === false && $options->policy->dedupOverride === false && $options->actor->owner == 'pieter'),
@@ -302,21 +363,22 @@ class ExampleSetStoreTest extends TestCase {
 			false
 		)->willReturn($saved);
 		$system    = [];
-		$ownership = $this->createMock(ObjectOwnershipService::class);
+		$ownership = $this->createMock(ObjectGrantsInterface::class);
 		$ownership->method('reassign')->willReturnCallback(
 			static function (array $identifiers, OwnershipReassignment $reassignment) use (&$system): array {
-				$system[] = SystemOperationContext::isActive();
+				$system[] = (new SystemOperationContext())->isActive();
 				return ['failed' => ($identifiers === ['gone'] ? [['identifier' => 'gone', 'reason' => 'not found']] : [])];
 			}
 		);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static fn (string $id): object => match ($id) {
 			\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class          => $objects,
-			ObjectOwnershipService::class => $ownership,
+			ObjectGrantsInterface::class => $ownership,
 		});
 		$store = new ExampleSetStore(container: $container, logger: $this->createMock(LoggerInterface::class));
 
-		$this->assertSame('besluit-1', $store->create(register: 'besluiten', schema: 'decision', data: ['title' => 'Besluit'], owner: 'pieter')['id']);
+		$table = new RegisterSchemaRef(register: 'besluiten', schema: 'decision');
+		$this->assertSame('besluit-1', $store->create(table: $table, data: ['title' => 'Besluit'], owner: 'pieter')['id']);
 		$this->assertSame('', $store->assignOwner(id: 'besluit-1', owner: 'pieter'));
 		$this->assertSame('not found', $store->assignOwner(id: 'gone', owner: 'pieter'));
 		$this->assertSame([true, true], $system);
@@ -325,16 +387,15 @@ class ExampleSetStoreTest extends TestCase {
 	/**
 	 * A draft declaration is written in status draft for its scoped owner and is not part of the validated data.
 	 *
-	 * @spec openspec/changes/example-set-draft-objects/specs/example-sets/spec.md#requirement-an-object-may-be-a-draft-of-a-portal-subject
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-object-may-be-a-draft-of-a-portal-subject
 	 */
 	public function testADraftIsWrittenInStatusDraftForItsScopedOwner(): void {
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('setRegister')->willReturnSelf();
 		$objects->method('setSchema')->willReturnSelf();
 		$objects->method('getSchema')->willReturn(42);
-		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => SystemOperationContext::run($operation));
-		$saved = $this->createMock(ObjectEntity::class);
-		$saved->method('jsonSerialize')->willReturn(['@self' => ['id' => 'draft-1']]);
+		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => (new SystemOperationContext())->run($operation));
+		$saved = RealObjectEntity::fromSerialised(['@self' => ['id' => 'draft-1']]);
 		$sent = [];
 		$objects->expects($this->once())->method('saveObject')->willReturnCallback(
 			static function (array|ObjectEntity $object, ObjectSaveOptions $options) use (&$sent, $saved): ObjectEntity {
@@ -343,7 +404,7 @@ class ExampleSetStoreTest extends TestCase {
 			}
 		);
 
-		$validator = $this->createMock(ValidateObject::class);
+		$validator = $this->createMock(ObjectValidatorInterface::class);
 		$validator->expects($this->once())
 			->method('validateWithPlannedAccounts')
 			->with(['title' => 'Verlichting'], $this->anything())
@@ -352,13 +413,14 @@ class ExampleSetStoreTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static fn (string $id): object => match ($id) {
 			\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class => $objects,
-			ValidateObject::class => $validator,
+			ObjectValidatorInterface::class => $validator,
 		});
 		$store = new ExampleSetStore(container: $container, logger: $this->createMock(LoggerInterface::class));
 		$data  = ['title' => 'Verlichting', '@self' => ['status' => 'draft', 'owner' => 'portal:sanne.devries']];
 
 		$this->assertSame([], $store->refusalsFor(table: new RegisterSchemaRef(register: 'dossiq', schema: 'case'), check: new ObjectCheck(object: $data)));
-		$this->assertSame(['id' => 'draft-1', 'error' => ''], $store->create(register: 'dossiq', schema: 'case', data: $data));
+		$table = new RegisterSchemaRef(register: 'dossiq', schema: 'case');
+		$this->assertSame(['id' => 'draft-1', 'error' => ''], $store->create(table: $table, data: $data));
 		$this->assertSame(['title' => 'Verlichting', '@self' => ['status' => 'draft']], $sent['object']);
 		$this->assertSame('portal:sanne.devries', $sent['owner']);
 	}
@@ -366,7 +428,7 @@ class ExampleSetStoreTest extends TestCase {
 	/**
 	 * A faulty draft declaration, or a draft that also names a cast owner, is refused and nothing is written.
 	 *
-	 * @spec openspec/changes/example-set-draft-objects/specs/example-sets/spec.md#requirement-an-object-may-be-a-draft-of-a-portal-subject
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-object-may-be-a-draft-of-a-portal-subject
 	 */
 	public function testAFaultyDraftDeclarationIsRefusedAndNothingIsWritten(): void {
 		$objects = $this->createMock(ObjectService::class);
@@ -383,13 +445,12 @@ class ExampleSetStoreTest extends TestCase {
 			$refusal = $store->refusalsFor(table: new RegisterSchemaRef(register: 'dossiq', schema: 'case'), check: new ObjectCheck(object: ['title' => 'T', '@self' => $self]));
 			$this->assertCount(1, $refusal);
 			$this->assertStringContainsString($reason, $refusal[0]);
-			$created = $store->create(register: 'dossiq', schema: 'case', data: ['title' => 'T', '@self' => $self]);
+			$created = $store->create(table: new RegisterSchemaRef(register: 'dossiq', schema: 'case'), data: ['title' => 'T', '@self' => $self]);
 			$this->assertStringContainsString($reason, $created['error']);
 		}
 
 		$both = $store->create(
-			register: 'dossiq',
-			schema: 'case',
+			table: new RegisterSchemaRef(register: 'dossiq', schema: 'case'),
 			data: ['title' => 'T', '@self' => ['status' => 'draft', 'owner' => 'portal:sanne.devries']],
 			owner: 'pieter'
 		);

@@ -82,7 +82,7 @@ Permitted log payload: file ID, MIME type, exception class name, structural deta
 
 ## Spec references
 
-- Capability: [`openspec/changes/text-extraction-eml/specs/text-extraction-eml/spec.md`](../../openspec/changes/text-extraction-eml/specs/text-extraction-eml/spec.md)
-- Design (decisions on the two paths, recursion, encoding, PII): [`openspec/changes/text-extraction-eml/design.md`](../../openspec/changes/text-extraction-eml/design.md)
+- Capability: [`openspec/changes/text-extraction-eml/specs/text-extraction-eml/spec.md`](https://github.com/ConductionNL/openregister/blob/main/openspec/specs/text-extraction-eml/spec.md)
+- Design (decisions on the two paths, recursion, encoding, PII): [`openspec/changes/text-extraction-eml/design.md`](https://github.com/ConductionNL/openregister/blob/main/openspec/changes/archive/2026-06-14-text-extraction-eml/design.md)
 - ADR-005 (no PII in logs)
 - Dependency: `zbateson/mail-mime-parser:^3.0`

@@ -32,9 +32,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Timer;
 
-use OCA\OpenRegister\Repair\FlowTimerRegisterPathInterface;
+use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowTimerRegisterPathInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\App\IAppManager;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -70,17 +72,32 @@ class FlowTimerDefinitionStore {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectOperationsInterface $objects Reads the seeded objects.
-	 * @param IAppManager $appManager Locates the shipped descriptor.
-	 * @param LoggerInterface $logger Diagnostics.
+	 * The object operations are looked up on first read: ObjectService's own
+	 * graph reaches this store (save -> property rules -> named conditions ->
+	 * relative time -> working calendars; move -> timers; facets -> week
+	 * numbering -> working calendars), so taking ObjectOperationsInterface in
+	 * the constructor closed a DI loop and the app could not be enabled.
+	 *
+	 * @param ContainerInterface $container  Supplies ObjectOperationsInterface, which reads the seeded objects.
+	 * @param IAppManager        $appManager Locates the shipped descriptor.
+	 * @param LoggerInterface    $logger     Diagnostics.
 	 */
 	public function __construct(
-		private readonly ObjectOperationsInterface $objects,
+		private readonly ContainerInterface $container,
 		private readonly IAppManager $appManager,
 		private readonly LoggerInterface $logger,
 	) {
 
 	}//end __construct()
+
+	/**
+	 * The object operations that read the seeded objects.
+	 *
+	 * @return ObjectOperationsInterface The operations.
+	 */
+	private function objects(): ObjectOperationsInterface {
+		return $this->container->get(ObjectOperationsInterface::class);
+	}//end objects()
 
 	/**
 	 * Every working-calendar definition, keyed by slug.
@@ -149,13 +166,7 @@ class FlowTimerDefinitionStore {
 	 */
 	private function fromRegister(string $schema): array {
 		try {
-			$result = $this->objects->searchObjectsBySlug(
-				registerSlug: self::REGISTER,
-				schemaSlug: $schema,
-				filters: [],
-				_rbac: false,
-				_multitenancy: false
-			);
+			$result = $this->seeded(schema: $schema);
 		} catch (Throwable $failure) {
 			$this->logger->debug(
 				'[FlowTimerDefinitionStore] Register read failed, falling back to the shipped descriptor: ' . $failure->getMessage(),
@@ -169,8 +180,35 @@ class FlowTimerDefinitionStore {
 			return [];
 		}
 
+		return self::bySlug(entities: $result);
+	}//end fromRegister()
+
+	/**
+	 * Read the seeded objects of a schema from the register, without RBAC or multitenancy.
+	 *
+	 * @param string $schema The schema slug.
+	 *
+	 * @return mixed The search result: a list of entities when the register is present.
+	 */
+	private function seeded(string $schema): mixed {
+		return $this->objects()->searchObjectsBySlug(
+			target: new RegisterSchemaSlugs(register: self::REGISTER, schema: $schema),
+			filters: [],
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end seeded()
+
+	/**
+	 * Key the entities' data by their slug; an entity without a slug is left out.
+	 *
+	 * @param array<int|string, mixed> $entities The stored objects.
+	 *
+	 * @return array<string, array<string, mixed>> Definitions keyed by slug.
+	 */
+	private static function bySlug(array $entities): array {
 		$definitions = [];
-		foreach ($result as $entity) {
+		foreach ($entities as $entity) {
 			$data = $entity->getObject();
 			$slug = trim((string)($data['slug'] ?? ''));
 			if ($slug !== '') {
@@ -179,7 +217,7 @@ class FlowTimerDefinitionStore {
 		}
 
 		return $definitions;
-	}//end fromRegister()
+	}//end bySlug()
 
 	/**
 	 * The shipped defaults, read from the descriptor the repair step imports.
@@ -194,8 +232,22 @@ class FlowTimerDefinitionStore {
 			return [];
 		}
 
+		return $this->definitionsOf(objects: ($data['components']['objects'] ?? []), schema: $schema);
+	}//end fromDescriptor()
+
+	/**
+	 * The descriptor's objects of one schema, keyed by slug and without their `@self` block.
+	 *
+	 * @param array<mixed, array<string, mixed>>    $objects The descriptor's objects.
+	 * @param string                                $schema  The schema slug to filter on.
+	 *
+	 * @return array<string, array<string, mixed>> Definitions keyed by slug.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-each-escalation-rung-fires-exactly-once
+	 */
+	private function definitionsOf(array $objects, string $schema): array {
 		$definitions = [];
-		foreach (($data['components']['objects'] ?? []) as $object) {
+		foreach ($objects as $object) {
 			$slug = $this->slugOf(object: $object, schema: $schema);
 			if ($slug === '') {
 				continue;
@@ -206,7 +258,7 @@ class FlowTimerDefinitionStore {
 		}
 
 		return $definitions;
-	}//end fromDescriptor()
+	}//end definitionsOf()
 
 	/**
 	 * The decoded descriptor, or false when it is absent or unreadable.

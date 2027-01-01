@@ -1,4 +1,4 @@
-/**
+/*!
  * The Connections page, its declaration, and the formatters it renders with.
  *
  * Everything asserted here fails SILENTLY in the browser. A menu entry without
@@ -46,7 +46,8 @@ const readJson = (...parts) => JSON.parse(read(...parts))
 
 const manifest = readJson('src', 'manifest.json')
 const menuLayout = readJson('src', 'menu-layout.json')
-const en = readJson('l10n', 'en.json').translations
+// The hand-kept backend key list: l10n/en.json is generated from it without its identity entries.
+const en = readJson('l10n', 'source', 'en.json').translations
 const nl = readJson('l10n', 'nl.json').translations
 const appVue = read('src', 'App.vue')
 const mainJs = read('src', 'main.js')
@@ -72,10 +73,8 @@ describe('the Connections page', () => {
 		expect(page.requiresApp).toEqual({ id: 'integriq', name: 'Integriq' })
 	})
 
-	it('leaves the ADR-019 Integrations page as it was', () => {
-		const integrations = manifest.pages.find((p) => p.id === 'integrationsView')
-		expect(integrations.component).toBe('IntegrationsView')
-		expect(integrations.route).toBe('/integrations/:register/:schema/:objectId')
+	it('no longer carries the standalone Integrations page', () => {
+		expect(manifest.pages.find((p) => p.id === 'integrationsView')).toBeUndefined()
 	})
 
 	it('renders the status and settings columns through the contract formatters', () => {
@@ -143,8 +142,12 @@ describe('the Connections page', () => {
 	})
 
 	it('reaches CnAppRoot with its handler', () => {
-		expect(appVue).toMatch(/:customComponents="customComponents"/)
-		expect(mainJs).toMatch(/customComponents: customComponentsProp/)
+		// The handlers join the v2 registry as `kind: 'handler'` entries
+		// (ADR-036); the deprecated customComponents prop is no longer passed.
+		expect(mainJs).toMatch(/\.\.\.handlerEntries\(customComponents\)/)
+		expect(mainJs).toMatch(/registry: registryProp/)
+		expect(appVue).toMatch(/:registry="registry"/)
+		expect(appVue).not.toMatch(/:customComponents=/)
 	})
 })
 

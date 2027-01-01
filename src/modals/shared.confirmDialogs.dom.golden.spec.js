@@ -10,7 +10,6 @@ import { reactive } from 'vue'
  * @copyright 2026 Conduction B.V.
  */
 import ClearAuditTrails from './logs/ClearAuditTrails.vue'
-import DeleteAuditTrail from './logs/DeleteAuditTrail.vue'
 import DeleteObject from './object/DeleteObject.vue'
 import DeleteOrganisation from './organisation/DeleteOrganisation.vue'
 import DeleteRegister from './register/DeleteRegister.vue'
@@ -21,7 +20,10 @@ jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text) => `t:${text}`,
 	translatePlural: (app, one) => `n:${one}`,
 }))
-jest.mock('@nextcloud/auth', () => ({ getCurrentUser: () => ({ uid: 'me' }), getRequestToken: () => 'test-request-token' }))
+jest.mock('@nextcloud/auth', () => ({
+	getCurrentUser: () => ({ uid: 'me' }),
+	getRequestToken: () => 'test-request-token',
+}))
 jest.mock('@nextcloud/vue', () => mockLibrary())
 jest.mock('vue-material-design-icons/Cancel.vue', () => mockIcon('Cancel'))
 jest.mock('vue-material-design-icons/DeleteOutline.vue', () =>
@@ -114,7 +116,10 @@ function resetStores(log, fields) {
 				if (typeof prop !== 'string') return undefined
 				return (...args) => {
 					log.push([`${store}.${prop}`, ...args])
-					return fields.reply?.(prop) ?? Promise.resolve({ response: { ok: true } })
+					return (
+						fields.reply?.(prop)
+						?? Promise.resolve({ response: { ok: true } })
+					)
 				}
 			},
 		})
@@ -144,7 +149,9 @@ const DIALOGS = {
 		component: DeleteRegister,
 		dialog: 'deleteRegister',
 		fields: { registerStore: { registerItem: { title: 'R', schemas: [] } } },
-		blocked: { registerStore: { registerItem: { title: 'R', schemas: [1, 2] } } },
+		blocked: {
+			registerStore: { registerItem: { title: 'R', schemas: [1, 2] } },
+		},
 		failing: () => ({ reply: (prop) => prop === 'deleteRegister' && refused() }),
 	},
 	organisation: {
@@ -186,23 +193,6 @@ const DIALOGS = {
 			registerStore: { registerList: [] },
 		},
 		failing: () => ({ reply: (prop) => prop === 'deleteSchema' && refused() }),
-	},
-	auditTrail: {
-		component: DeleteAuditTrail,
-		dialog: 'deleteAuditTrail',
-		fields: {
-			auditTrailStore: {
-				auditTrailItem: {
-					id: 5,
-					action: 'create',
-					object: 9,
-					created: '2026-01-01T00:00:00Z',
-				},
-			},
-		},
-		fetchReply: { success: true },
-		failing: () => ({}),
-		failingFetch: { success: false, error: 'refused' },
 	},
 	clear: {
 		component: ClearAuditTrails,
@@ -296,9 +286,11 @@ beforeEach(() => {
 	})
 	global.fetch = jest.fn()
 	const toLocaleString = Date.prototype.toLocaleString
-	jest.spyOn(Date.prototype, 'toLocaleString').mockImplementation(function(locale, options) {
-		return toLocaleString.call(this, locale, { ...options, timeZone: 'UTC' })
-	})
+	jest.spyOn(Date.prototype, 'toLocaleString').mockImplementation(
+		function (locale, options) {
+			return toLocaleString.call(this, locale, { ...options, timeZone: 'UTC' })
+		},
+	)
 })
 
 afterEach(() => {
@@ -364,7 +356,9 @@ describe.each(Object.keys(DIALOGS))('confirm dialog %s', (name) => {
 		if (!entry.blocked) return
 		const { wrapper } = await open(entry, entry.blocked)
 		expect(dom(wrapper)).toMatchSnapshot()
-		expect(wrapper.findAllComponents({ name: 'NcButton' }).length).toMatchSnapshot()
+		expect(
+			wrapper.findAllComponents({ name: 'NcButton' }).length,
+		).toMatchSnapshot()
 	})
 
 	it('shows the busy state', async () => {

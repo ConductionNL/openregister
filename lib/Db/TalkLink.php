@@ -187,6 +187,7 @@ class TalkLink extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string,mixed>
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return array_merge(
 			$this->roomJson(),

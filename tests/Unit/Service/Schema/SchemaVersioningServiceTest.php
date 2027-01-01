@@ -47,10 +47,8 @@ class SchemaVersioningServiceTest extends TestCase {
 		$userSession->method('getUser')->willReturn(null);
 
 		$this->service = new SchemaVersioningService(
-			$this->changelogMapper,
-			new SchemaPopulationRuns($this->runMapper, $this->runEntryMapper, $this->createMock(\OCA\OpenRegister\Db\SchemaMapperInterface::class), $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class)),
-			$userSession,
-			$this->createMock(LoggerInterface::class)
+			new \OCA\OpenRegister\Service\Schema\SchemaChangelogRecorder($this->changelogMapper, $userSession, $this->createMock(LoggerInterface::class)),
+			new SchemaPopulationRuns($this->runMapper, $this->runEntryMapper, $this->createMock(\OCA\OpenRegister\Db\SchemaMapperInterface::class), $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class))
 		);
 	}
 
@@ -92,6 +90,30 @@ class SchemaVersioningServiceTest extends TestCase {
 		$this->service->gateChange(1, new SchemaChangeRecord($cs, false));
 	}
 
+	/**
+	 * Adding an optional property is classified as compatible from the definitions
+	 * themselves, and the gate lets it through without `acknowledgeBreaking`.
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md#scenario-compatible-change-needs-no-acknowledgement
+	 *
+	 * @return void
+	 */
+	public function testAddingAnOptionalPropertyNeedsNoAcknowledgement(): void {
+		$existing = $this->schema(['email' => ['type' => 'string']], ['email']);
+		$incoming = new IncomingDefinition(['properties' => ['email' => ['type' => 'string'], 'phone' => ['type' => 'string']], 'required' => ['email']]);
+		$this->runMapper->expects($this->never())->method('findBySchema');
+
+		$changes = $this->service->classify($existing, $incoming);
+		$this->assertFalse($changes->isBreaking());
+
+		// Not acknowledged, and nothing is thrown.
+		$this->service->gateChange(1, new SchemaChangeRecord($changes, false));
+
+		// The control: the same update that also makes the new property required is breaking and refused.
+		$breaking = $this->service->classify($existing, new IncomingDefinition(['properties' => $incoming->definition['properties'], 'required' => ['email', 'phone']]));
+		$this->assertTrue($breaking->isBreaking());
+	}
+
 	public function testGate409CarriesChangesAndInvalidCount(): void {
 		$this->runMapper->method('findBySchema')->willReturn([]);
 		$cs = new SchemaChangeSet([['property' => 'email', 'kind' => 'removed']], SchemaChangeSet::CLASS_BREAKING, 'major');
@@ -131,5 +153,12 @@ class SchemaVersioningServiceTest extends TestCase {
 		$existing = $this->schema(['name' => ['type' => 'string']], [], '1.2.0');
 		$cs = new SchemaChangeSet([['property' => 'x', 'kind' => 'added']], SchemaChangeSet::CLASS_COMPATIBLE, 'minor');
 		$this->assertSame('1.3.0', $this->service->nextVersion($existing, $cs));
+	}
+
+	public function testTheLatestBreakingChangeIsAskedOfTheChangelog(): void {
+		$since = new \DateTime('-30 days');
+		$entry = new \OCA\OpenRegister\Db\SchemaChangelog();
+		$this->changelogMapper->expects($this->once())->method('findLatestBreakingSince')->with(12, $since)->willReturn($entry);
+		$this->assertSame($entry, $this->service->latestBreakingSince(schemaId: 12, since: $since));
 	}
 }

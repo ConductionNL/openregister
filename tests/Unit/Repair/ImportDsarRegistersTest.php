@@ -21,11 +21,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Repair\RegisterDescriptorImport;
+use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\Repair\ImportDsarRegisters;
 use OCA\OpenRegister\Service\AppConfigurationImporterInterface;
-use OCA\OpenRegister\Service\Configuration\DescriptorConfigIdsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Configuration\DescriptorConfigIdsInterface;
 use OCP\App\IAppManager;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,10 +37,9 @@ use RuntimeException;
 /**
  * Each shipped descriptor is imported under its own config id and version; a missing,
  * malformed or failing descriptor is skipped with a warning and never stops the other.
- *
- * @covers \OCA\OpenRegister\Repair\ImportDsarRegisters
- * @uses \OCA\OpenRegister\Repair\RegisterDescriptorImport
  */
+#[CoversClass(\OCA\OpenRegister\Repair\ImportDsarRegisters::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\RegisterDescriptorImport::class)]
 final class ImportDsarRegistersTest extends TestCase {
 
 	private string $appPath;
@@ -112,8 +114,9 @@ final class ImportDsarRegistersTest extends TestCase {
 		$this->write('data_subject_request_register.json', '{"cases": true}');
 		$this->write('dsar_policy_pack_register.json', '{"packs": true}');
 		$calls = [];
-		$this->importer->expects($this->exactly(2))->method('importFromApp')->willReturnCallback(
-			static function (string $appId, array $data, string $version, bool $force) use (&$calls): array {
+		$this->importer->expects($this->exactly(2))->method('importApp')->willReturnCallback(
+			static function (AppImport $import) use (&$calls): array {
+				[$appId, $data, $version, $force] = [$import->appId, $import->data, $import->version, $import->force];
 				$calls[] = [$appId, $data, $version, $force];
 				return [];
 			}
@@ -128,14 +131,14 @@ final class ImportDsarRegistersTest extends TestCase {
 
 		$this->assertSame(
 			[
-				[DescriptorConfigIdsInterface::DSAR_CASES, ['cases' => true], '1.2.0', false],
+				[DescriptorConfigIdsInterface::DSAR_CASES, ['cases' => true], '1.3.0', false],
 				[DescriptorConfigIdsInterface::DSAR_POLICY_PACKS, ['packs' => true], '1.1.0', false],
 			],
 			$calls
 		);
 		$this->assertSame(
 			[
-				'DSAR register imported: data_subject_request_register.json (v1.2.0)',
+				'DSAR register imported: data_subject_request_register.json (v1.3.0)',
 				'DSAR register imported: dsar_policy_pack_register.json (v1.1.0)',
 			],
 			$infos
@@ -149,7 +152,7 @@ final class ImportDsarRegistersTest extends TestCase {
 	 */
 	public function testMissingAndMalformedDescriptorsAreSkipped(): void {
 		$this->write('dsar_policy_pack_register.json', 'not json');
-		$this->importer->expects($this->never())->method('importFromApp');
+		$this->importer->expects($this->never())->method('importApp');
 		$warnings = [];
 		$this->output->method('warning')->willReturnCallback(static function (string $message) use (&$warnings): void {
 			$warnings[] = $message;
@@ -171,7 +174,7 @@ final class ImportDsarRegistersTest extends TestCase {
 	public function testAFailingImportDoesNotStopTheNext(): void {
 		$this->write('data_subject_request_register.json', '{"cases": true}');
 		$this->write('dsar_policy_pack_register.json', '{"packs": true}');
-		$this->importer->expects($this->exactly(2))->method('importFromApp')->willReturnOnConsecutiveCalls(
+		$this->importer->expects($this->exactly(2))->method('importApp')->willReturnOnConsecutiveCalls(
 			$this->throwException(new RuntimeException('schema clash')),
 			[]
 		);

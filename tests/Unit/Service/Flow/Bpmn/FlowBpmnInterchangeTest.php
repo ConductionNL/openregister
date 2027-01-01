@@ -26,26 +26,27 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Bpmn;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Exception\BpmnImportRefused;
 use OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnInterchange;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnInterchange
- * @uses   \OCA\OpenRegister\Db\Flow
- * @uses   \OCA\OpenRegister\Exception\BpmnImportRefused
- * @uses   \OCA\OpenRegister\Service\Flow\Bpmn\BpmnDiagramLayout
- * @uses   \OCA\OpenRegister\Service\Flow\Bpmn\BpmnExportDiagram
- * @uses   \OCA\OpenRegister\Service\Flow\Bpmn\BpmnExportDocument
- * @uses   \OCA\OpenRegister\Service\Flow\Bpmn\BpmnExportElements
- * @uses   \OCA\OpenRegister\Service\Flow\Bpmn\BpmnExportGraph
- * @uses   \OCA\OpenRegister\Service\Flow\Bpmn\BpmnExportGraphBuilder
- * @uses   \OCA\OpenRegister\Service\Flow\Bpmn\BpmnImportPass
- * @uses   \OCA\OpenRegister\Service\Flow\Bpmn\BpmnMappingReport
- * @uses   \OCA\OpenRegister\Service\Flow\Bpmn\BpmnSchemaValidator
- * @uses   \OCA\OpenRegister\Service\Flow\Bpmn\BpmnVocabulary
- * @uses   \OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnExporter
- * @uses   \OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnImporter
- * @uses \OCA\OpenRegister\Service\Flow\Bpmn\BpmnReading
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnInterchange::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\BpmnImportRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnDiagramLayout::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnExportDiagram::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnExportDocument::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnExportElements::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnExportGraph::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnExportGraphBuilder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnImportPass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnMappingReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnSchemaValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnVocabulary::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnExporter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnImporter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnReading::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FlowBpmnInterchangeTest extends TestCase {
 
 	/**

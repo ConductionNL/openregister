@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/modelling-composite-identity/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/tasks.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Psr\Log\LoggerInterface;
  * stale.
  *
  * @spec openspec/specs/magic-table-columns/spec.md
- * @spec openspec/changes/modelling-composite-identity/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/tasks.md
  */
 final class MagicTableIdentityIndex {
 
@@ -71,7 +71,7 @@ final class MagicTableIdentityIndex {
 	 *
 	 * @return array<int, string>|null
 	 *
-	 * @spec openspec/changes/modelling-composite-identity/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/tasks.md
 	 */
 	public function columns(Schema $schema): ?array {
 		$identity = SchemaDeclarationValidators::uniqueConstraints()->identity(configuration: $schema->getConfiguration());
@@ -100,7 +100,7 @@ final class MagicTableIdentityIndex {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/modelling-composite-identity/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/tasks.md
 	 */
 	public function name(string $tableName, array $columns): string {
 		return $tableName . self::INFIX . substr(md5(implode(',', $columns)), 0, 8) . '_idx';
@@ -114,7 +114,7 @@ final class MagicTableIdentityIndex {
 	 *
 	 * @return string|null The index name, or null when there is none to make or it failed.
 	 *
-	 * @spec openspec/changes/modelling-composite-identity/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/tasks.md
 	 */
 	public function create(MagicTableIndexRun $run, Schema $schema): ?string {
 		$columns = $this->columns(schema: $schema);
@@ -122,22 +122,52 @@ final class MagicTableIdentityIndex {
 			return null;
 		}
 
-		$sql = new MagicColumnSql(isPostgres: $run->isPostgres);
-		$quoted = implode(', ', array_map(static fn (string $column): string => $sql->quote(name: $column), $columns));
-		$name = $this->name(tableName: $run->tableName, columns: $columns);
-
-		try {
-			$this->db->executeStatement("CREATE INDEX IF NOT EXISTS {$name} ON {$run->fullTableName} ({$quoted})");
-		} catch (Exception $e) {
-			$this->logger->warning(
-				message: '[MagicMapper] Could not create the identity index',
-				context: ['tableName' => $run->tableName, 'index' => $name, 'error' => $e->getMessage()]
-			);
+		$quoted  = $this->quotedColumns(run: $run, columns: $columns);
+		$name    = $this->name(tableName: $run->tableName, columns: $columns);
+		$context = ['tableName' => $run->tableName, 'index' => $name];
+		$created = $this->createdIndex(statement: "CREATE INDEX IF NOT EXISTS {$name} ON {$run->fullTableName} ({$quoted})", context: $context);
+		if ($created === false) {
 			return null;
 		}
 
 		return $name;
 	}//end create()
+
+	/**
+	 * The index's columns, each quoted for the table's database, comma-separated.
+	 *
+	 * @param MagicTableIndexRun $run     The pass, on the table.
+	 * @param array<int, string> $columns The column names.
+	 *
+	 * @return string The column list.
+	 */
+	private function quotedColumns(MagicTableIndexRun $run, array $columns): string {
+		$sql = new MagicColumnSql(isPostgres: $run->isPostgres);
+
+		return implode(', ', array_map(static fn (string $column): string => $sql->quote(name: $column), $columns));
+	}//end quotedColumns()
+
+	/**
+	 * Run one CREATE INDEX statement; a failure is logged with its context, never thrown.
+	 *
+	 * @param string               $statement The statement.
+	 * @param array<string, mixed> $context   The table and index, for the log.
+	 *
+	 * @return bool Whether the statement ran.
+	 */
+	private function createdIndex(string $statement, array $context): bool {
+		try {
+			$this->db->executeStatement($statement);
+		} catch (Exception $e) {
+			$this->logger->warning(
+				message: '[MagicMapper] Could not create the identity index',
+				context: array_merge($context, ['error' => $e->getMessage()])
+			);
+			return false;
+		}
+
+		return true;
+	}//end createdIndex()
 
 	/**
 	 * The existing identity indexes of a table the schema's identity no longer asks for.
@@ -148,7 +178,7 @@ final class MagicTableIdentityIndex {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/modelling-composite-identity/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/tasks.md
 	 */
 	public function stale(string $tableName, Schema $schema, array $existing): array {
 		$columns = $this->columns(schema: $schema);

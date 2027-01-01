@@ -1,4 +1,4 @@
-/**
+/*!
  * The provider column of the LLM configuration modal: its heading, its
  * description, and a select that passes the picked provider on.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { mount } from '@vue/test-utils'
 import LlmProviderSelect from './LlmProviderSelect.vue'
 
@@ -18,11 +19,12 @@ jest.mock('@nextcloud/vue', () => {
 			props: ['modelValue', 'options', 'inputLabel', 'placeholder', 'label'],
 			emits: ['update:modelValue'],
 			setup(props, { slots }) {
-				return () => render(
-					'div',
-					{ class: 'nc-select' },
-					props.options.map((option) => slots.option(option)),
-				)
+				return () =>
+					render(
+						'div',
+						{ class: 'nc-select' },
+						props.options.map((option) => slots.option(option)),
+					)
 			},
 		},
 	}
@@ -61,10 +63,12 @@ describe('LlmProviderSelect', () => {
 			'For vector embeddings and semantic search',
 		)
 		expect(
-			wrapper.findAll('.provider-option').map((option) => [
-				option.find('strong').text(),
-				option.find('small').text(),
-			]),
+			wrapper
+				.findAll('.provider-option')
+				.map((option) => [
+					option.find('strong').text(),
+					option.find('small').text(),
+				]),
 		).toEqual([
 			['OpenAI', 'GPT models'],
 			['Ollama', 'Local models'],

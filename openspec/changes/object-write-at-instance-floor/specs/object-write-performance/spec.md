@@ -88,6 +88,7 @@ MUST NOT select columns the caller does not use.
 - **WHEN** the write runs
 - **THEN** exactly one database read for S MUST be issued
 - **AND** every later resolution MUST be served from the identity map
+- @e2e exclude covered by tests/Unit/Db/SchemaMapperIdentityMapTest.php::testDifferingRbacFlagsShareOneRead (phpunit; three resolutions of one schema, by slug and uuid, issue one query and return the same instance) and tests/Unit/Db/SchemaMapperIdentityMapTest.php::testACompositionParentIsLoadedOnceForEveryChild (phpunit)
 
 #### Scenario: Differing RBAC flags do not cause a second read
 
@@ -115,12 +116,14 @@ removal.
 
 - **WHEN** an object is created into an existing register/schema pair
 - **THEN** no `information_schema` query MUST be issued
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicMapperTableExistsMemoTest.php::testALaterRequestDoesNotProbeAnExistingTableAgain (phpunit; a request writing into an existing pair answers existence from the cache with no catalogue query) and ::testAnExistingTableIsProbedOnce (phpunit)
 
 #### Scenario: A newly created magic table is visible immediately
 
 - **GIVEN** a register/schema pair whose magic table is created during a request
 - **WHEN** an object is written to it in that same request
 - **THEN** the write MUST succeed without a stale "table does not exist" result
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicMapperTableExistsMemoTest.php::testAMissingTableIsAskedAgain (phpunit; 'does not exist' is never remembered, so a table created in the request is seen by the next check)
 
 ### Requirement: Per-request work is bounded and independent of catalogue size
 
@@ -151,3 +154,46 @@ See ADR-076 for the general rule on where setup work belongs.
 - **WHEN** consecutive requests arrive within the cache lifetime
 - **THEN** the status MUST be served from cache
 - **AND** the appstore catalogue MUST NOT be iterated
+
+### Requirement: An update or delete event can run after the response with the state before the write
+
+When an instance defers object events (`defer_object_events=1`) and the request
+does not send `X-OpenRegister-Effects: sync`, an object's updated and deleted
+events MUST be handed to the same background job as its created event. The job
+re-reads the object by uuid, which gives only the state after the write, and a
+job argument is capped at 4,000 bytes, so the object as it was before the write
+(the old object of an update, the object a delete removed) MUST be kept in a
+table written inside the write's transaction, and the job argument MUST carry
+only its id. A write that rolls back MUST keep no snapshot and queue no job.
+
+The job MUST take the snapshot (read it and delete it), so each is used once,
+and MUST restore the acting user before it dispatches, as for the created event.
+A draft's events stay inline. When the snapshot cannot be kept (the table is not
+there yet, the insert fails) or the job cannot be queued after the commit, the
+event MUST be dispatched inline rather than lost.
+
+#### Scenario: A deferred update reaches its listeners with the old and the new object
+
+- **GIVEN** an instance with `defer_object_events=1`
+- **WHEN** an object's title is changed from "Oud" to "Nieuw"
+- **THEN** the response MUST NOT wait for the `ObjectUpdatedEvent` listeners
+- **AND** when the job runs, the listeners MUST receive the new object with
+  "Nieuw" and the old object with "Oud"
+- **AND** the snapshot row MUST be gone afterwards
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/DeferredChangeEventsTest.php::testAnUpdateKeepsTheOldStateAndQueuesTheJobAfterTheCommit (phpunit; the old object is kept and the job queued only after the commit, so the response does not wait), tests/Unit/BackgroundJob/DeferredObjectEventJobGoldenTest.php::testUpdatedEventCarriesTheKeptOldObject (phpunit; the job re-reads the new object and dispatches ObjectUpdatedEvent with the kept old one) and tests/Unit/Db/MagicMapper/DeferredEventSnapshotsTest.php::testTakeReadsAndDeletesTheRow (phpunit; the snapshot row is gone after the take)
+
+#### Scenario: A deferred delete reaches its listeners with the deleted object
+
+- **GIVEN** an instance with `defer_object_events=1`
+- **WHEN** an object is deleted
+- **THEN** when the job runs, the `ObjectDeletedEvent` listeners MUST receive
+  the object as it was, although it can no longer be read
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/DeferredChangeEventsTest.php::testADeleteKeepsTheDeletedObject (phpunit) and tests/Unit/BackgroundJob/DeferredObjectEventJobGoldenTest.php::testDeletedEventCarriesTheKeptObjectWithoutAReRead (phpunit; ObjectDeletedEvent carries the kept object without a re-read)
+
+#### Scenario: A caller that waits gets the update event inline
+
+- **GIVEN** an instance with `defer_object_events=1`
+- **WHEN** an update is sent with `X-OpenRegister-Effects: sync`
+- **THEN** `ObjectUpdatedEvent` MUST be dispatched before the response
+- **AND** no snapshot MUST be kept
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/DeferredChangeEventsTest.php::testWithoutTheSettingOrWithTheSyncHeaderNothingIsDeferred (phpunit; with the Sync header an update is not handed off, so the caller dispatches it inline, and nothing is kept)

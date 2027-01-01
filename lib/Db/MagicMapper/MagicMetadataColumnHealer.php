@@ -73,14 +73,14 @@ class MagicMetadataColumnHealer {
 	 *
 	 * @var int
 	 */
-	public const HEALTHY_TTL = 3600;
+	public const HEALTHY_TTL = MagicMetadataColumnCache::HEALTHY_TTL;
 
 	/**
 	 * How long a table that could not be healed is left alone, in seconds.
 	 *
 	 * @var int
 	 */
-	public const FAILURE_TTL = 900;
+	public const FAILURE_TTL = MagicMetadataColumnCache::FAILURE_TTL;
 
 	/**
 	 * Per-process memo: bare table name => metadata columns still missing.
@@ -100,11 +100,21 @@ class MagicMetadataColumnHealer {
 	private static array $warned = [];
 
 	/**
-	 * The version hash of the metadata column list, computed once.
+	 * Per-process copy of the healthy-table map, held for MagicMetadataColumnCache.
 	 *
-	 * @var string|null
+	 * Static so a second MagicMapper built in the same process shares it; each
+	 * healer's answer store binds to this slot by reference.
+	 *
+	 * @var array<string, int>|null
 	 */
-	private ?string $version = null;
+	private static ?array $healthyMap = null;
+
+	/**
+	 * The cross-request answers: the healthy-table map and the per-table keys.
+	 *
+	 * @var MagicMetadataColumnCache
+	 */
+	private readonly MagicMetadataColumnCache $answers;
 
 	/**
 	 * Constructor.
@@ -112,14 +122,21 @@ class MagicMetadataColumnHealer {
 	 * @param MagicTableSql        $sql         The connection the ALTER statements run on, the table prefix and the logger.
 	 * @param MagicMapperInterface $magicMapper Column definitions, column introspection and DDL rendering.
 	 * @param ICache|null          $cache       Distributed cache shared across requests, null for none.
+	 * @param MagicCatalogueCache|null $catalogue The cross-request catalogue answers a column add makes stale.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly MagicTableSql $sql,
 		private readonly MagicMapperInterface $magicMapper,
-		private readonly ?ICache $cache = null,
+		?ICache $cache = null,
+		private readonly ?MagicCatalogueCache $catalogue = null,
 	) {
+		$this->answers = new MagicMetadataColumnCache(
+			magicMapper: $magicMapper,
+			cache: $cache,
+			healthyMap: self::$healthyMap
+		);
 	}//end __construct()
 
 	/**
@@ -162,7 +179,7 @@ class MagicMetadataColumnHealer {
 			return self::$verified[$tableName];
 		}
 
-		$cached = $this->readCache(tableName: $tableName);
+		$cached = $this->answers->read(tableName: $tableName);
 		if ($cached === null) {
 			return null;
 		}
@@ -328,7 +345,7 @@ class MagicMetadataColumnHealer {
 	private function addAll(string $tableName, array $missing): array {
 		$outcome = ['added' => [], 'failed' => []];
 		foreach ($missing as $name => $definition) {
-			$reason = $this->addColumn(tableName: $tableName, name: (string)$name, definition: $definition);
+			$reason = $this->addColumn(tableName: $tableName, definition: $definition + ['name' => (string)$name]);
 			if ($reason === null) {
 				$outcome['added'][] = (string)$name;
 				continue;
@@ -372,17 +389,7 @@ class MagicMetadataColumnHealer {
 	public function forget(string $tableName): void {
 		unset(self::$verified[$tableName], self::$warned[$tableName]);
 
-		if ($this->cache === null) {
-			return;
-		}
-
-		try {
-			$this->cache->remove($this->healthyKey(tableName: $tableName));
-			$this->cache->remove($this->failedKey(tableName: $tableName));
-		} catch (\Throwable $e) {
-			// A cache that cannot be written only costs a re-inspection later.
-			return;
-		}
+		$this->answers->forget(tableName: $tableName);
 	}//end forget()
 
 	/**
@@ -395,6 +402,7 @@ class MagicMetadataColumnHealer {
 	public static function reset(): void {
 		self::$verified = [];
 		self::$warned = [];
+		self::$healthyMap = null;
 	}//end reset()
 
 	/**
@@ -408,43 +416,30 @@ class MagicMetadataColumnHealer {
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-magic-table-missing-metadata-columns-heals-itself-on-first-use-req-mth-001
 	 */
 	public function version(): string {
-		if ($this->version !== null) {
-			return $this->version;
-		}
-
-		$signature = [];
-		foreach ($this->magicMapper->getMetadataColumnDefinitions() as $definition) {
-			$signature[] = ($definition['name'] ?? '').':'.($definition['type'] ?? '');
-		}
-
-		sort($signature);
-		// NOSEMGREP: php.lang.security.weak-crypto.weak-crypto -- The hash only fingerprints content to detect a change, not a security value.
-		$this->version = substr(md5(implode(',', $signature)), 0, 12);
-
-		return $this->version;
+		return $this->answers->version();
 	}//end version()
 
 	/**
 	 * Add one column, tolerating a concurrent add of the same column.
 	 *
 	 * @param string $tableName  Bare magic table name.
-	 * @param string $name       Column name.
-	 * @param array  $definition Column definition from getMetadataColumns().
+	 * @param array  $definition Column definition from getMetadataColumns(), its `name` the column name.
 	 *
 	 * @return string|null Null when the column is now present, else the reason it is not.
 	 */
-	private function addColumn(string $tableName, string $name, array $definition): string|null {
+	private function addColumn(string $tableName, array $definition): string|null {
 		if ($this->isPrimaryKey(definition: $definition) === true) {
 			return 'a primary key column cannot be added to an existing table';
 		}
 
 		try {
 			$this->sql->db->executeStatement($this->magicMapper->buildAddColumnSql(tableName: $tableName, definition: $definition));
+			$this->catalogue?->bump();
 			return null;
 		} catch (\Throwable $e) {
 			// Another request may have added it between our read and our
 			// ALTER. Ask the database rather than parse a driver message.
-			if ($this->hasColumnNow(tableName: $tableName, name: $name) === true) {
+			if ($this->hasColumnNow(tableName: $tableName, name: (string)$definition['name']) === true) {
 				return null;
 			}
 
@@ -501,46 +496,6 @@ class MagicMetadataColumnHealer {
 	}//end mayAlterNow()
 
 	/**
-	 * Read the cross-request answer for a table.
-	 *
-	 * @param string $tableName Bare magic table name.
-	 *
-	 * @return list<string>|null Missing columns ([] for healthy), or null when nothing is cached.
-	 */
-	private function readCache(string $tableName): array|null {
-		if ($this->cache === null) {
-			return null;
-		}
-
-		try {
-			return $this->cachedAnswer(cache: $this->cache, tableName: $tableName);
-		} catch (\Throwable $e) {
-			return null;
-		}
-	}//end readCache()
-
-	/**
-	 * The healthy or degraded answer the distributed cache holds for a table.
-	 *
-	 * @param ICache $cache     The distributed cache.
-	 * @param string $tableName Bare magic table name.
-	 *
-	 * @return list<string>|null Missing columns ([] for healthy), or null when nothing is cached.
-	 */
-	private function cachedAnswer(ICache $cache, string $tableName): array|null {
-		if ($cache->get($this->healthyKey(tableName: $tableName)) === true) {
-			return [];
-		}
-
-		$failed = $cache->get($this->failedKey(tableName: $tableName));
-		if (is_array($failed) === true) {
-			return array_values(array_map('strval', $failed));
-		}
-
-		return null;
-	}//end cachedAnswer()
-
-	/**
 	 * Remember a complete table, here and across requests.
 	 *
 	 * @param string       $tableName Bare magic table name.
@@ -552,16 +507,7 @@ class MagicMetadataColumnHealer {
 		self::$verified[$tableName] = $missing;
 		unset(self::$warned[$tableName]);
 
-		if ($this->cache === null) {
-			return;
-		}
-
-		try {
-			$this->cache->remove($this->failedKey(tableName: $tableName));
-			$this->cache->set($this->healthyKey(tableName: $tableName), true, self::HEALTHY_TTL);
-		} catch (\Throwable $e) {
-			return;
-		}
+		$this->answers->markHealthy(tableName: $tableName);
 	}//end remember()
 
 	/**
@@ -577,15 +523,7 @@ class MagicMetadataColumnHealer {
 		self::$verified[$tableName] = $names;
 		$this->warnOnce(tableName: $tableName, failed: $failed);
 
-		if ($this->cache === null) {
-			return;
-		}
-
-		try {
-			$this->cache->set($this->failedKey(tableName: $tableName), $names, self::FAILURE_TTL);
-		} catch (\Throwable $e) {
-			return;
-		}
+		$this->answers->markFailed(tableName: $tableName, names: $names);
 	}//end rememberFailure()
 
 	/**
@@ -609,26 +547,4 @@ class MagicMetadataColumnHealer {
 			context: ['tableName' => $tableName, 'failed' => $failed]
 		);
 	}//end warnOnce()
-
-	/**
-	 * Cache key for a healthy answer.
-	 *
-	 * @param string $tableName Bare magic table name.
-	 *
-	 * @return string The key.
-	 */
-	private function healthyKey(string $tableName): string {
-		return 'meta_ok_'.$this->version().'_'.$tableName;
-	}//end healthyKey()
-
-	/**
-	 * Cache key for a degraded table.
-	 *
-	 * @param string $tableName Bare magic table name.
-	 *
-	 * @return string The key.
-	 */
-	private function failedKey(string $tableName): string {
-		return 'meta_fail_'.$this->version().'_'.$tableName;
-	}//end failedKey()
 }//end class

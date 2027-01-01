@@ -112,6 +112,20 @@ class BulkJob extends Entity implements JsonSerializable {
 	public const SELECTION_QUERY = 'query';
 
 	/**
+	 * The selection is the rows of an import file; the import walks them, not the executor.
+	 *
+	 * @var string
+	 */
+	public const SELECTION_FILE_ROWS = 'file-rows';
+
+	/**
+	 * The selection is a whole instance set, serialised or loaded by its own job.
+	 *
+	 * @var string
+	 */
+	public const SELECTION_INSTANCE_SET = 'instance-set';
+
+	/**
 	 * Job state constants.
 	 *
 	 * @var string
@@ -320,7 +334,7 @@ class BulkJob extends Entity implements JsonSerializable {
 	 * Constructor — registers field types for hydration.
 	 */
 	public function __construct() {
-		foreach (BulkJobFieldTypes::TYPES as $fieldName => $type) {
+		foreach (BulkJobFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()
@@ -355,6 +369,7 @@ class BulkJob extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string, mixed> The serialised job.
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$values = get_object_vars($this);
 		$values['fieldTypes'] = $this->getFieldTypes();

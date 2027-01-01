@@ -44,7 +44,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Service\Integration\Providers\BrpPersonProviderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\PersonByBsnLookupInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -60,11 +60,11 @@ class PersonLookupController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest $request HTTP request.
-	 * @param BrpPersonProviderInterface $brpProvider BRP person lookup leaf.
+	 * @param PersonByBsnLookupInterface $brpProvider BRP person lookup leaf.
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly BrpPersonProviderInterface $brpProvider,
+		private readonly PersonByBsnLookupInterface $brpProvider,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()

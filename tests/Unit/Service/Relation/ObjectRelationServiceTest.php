@@ -18,11 +18,12 @@ declare(strict_types=1);
  * @author  Conduction Development Team <dev@conduction.nl>
  * @license EUPL-1.2
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 
-namespace Unit\Service\Relation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Relation;
 
+use OCA\OpenRegister\Tests\Unit\Service\Relation\Support\ObjectRelationServices;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\ObjectRelation;
@@ -37,26 +38,26 @@ use OCA\OpenRegister\Service\Relation\ProvenanceLink;
 use OCA\OpenRegister\Service\Relation\ProseMention;
 use OCA\OpenRegister\Service\Relation\RelationEndpoint;
 use OCA\OpenRegister\Service\Relation\RelationTypeResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Relation\ObjectRelationService
- * @covers \OCA\OpenRegister\Db\ObjectRelation
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Relation\RelationTypeResolver
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Service\Relation\Derivation
- * @uses \OCA\OpenRegister\Service\Relation\ExternalLink
- * @uses \OCA\OpenRegister\Service\Relation\ObjectRelationStores
- * @uses \OCA\OpenRegister\Service\Relation\ParentInheritance
- * @uses \OCA\OpenRegister\Service\Relation\ProseMention
- * @uses \OCA\OpenRegister\Service\Relation\ProvenanceLink
- * @uses \OCA\OpenRegister\Service\Relation\RelationEndpoint
- * @uses \OCA\OpenRegister\Service\Relation\RelationRowFields
- * @uses   \OCA\OpenRegister\Db\HydrationKey
- */
+#[CoversClass(\OCA\OpenRegister\Service\Relation\ObjectRelationService::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ObjectRelation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationTypeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\Derivation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\ExternalLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\ObjectRelationStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\ParentInheritance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\ProseMention::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\ProvenanceLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationEndpoint::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationRowFields::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 class ObjectRelationServiceTest extends TestCase {
 	private ObjectRelationService $service;
 
@@ -86,7 +87,7 @@ class ObjectRelationServiceTest extends TestCase {
 			}
 		);
 
-		$this->service = new ObjectRelationService(
+		$this->service = ObjectRelationServices::make(
 			stores: new ObjectRelationStores(
 				mapper: $this->mapper,
 				schemaMapper: $this->createMock(SchemaMapper::class),
@@ -118,7 +119,7 @@ class ObjectRelationServiceTest extends TestCase {
 	/**
 	 * Scenario: one melding becomes two zaken, traceably.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function testASplitNamesTheSourceObjectAndTheEntryItCameFrom(): void {
 		$row = $this->service->recordSplit(
@@ -137,7 +138,7 @@ class ObjectRelationServiceTest extends TestCase {
 	/**
 	 * Scenario: a sub-case starts with the parent's access triad.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function testAChildTakesTheParentsTriadAndTheRowRecordsIt(): void {
 		$parent = $this->object(
@@ -187,7 +188,7 @@ class ObjectRelationServiceTest extends TestCase {
 	 * inherited something would lose exactly the provenance the split exists
 	 * to keep.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function testADerivationKeepsTheEntryItCameOutOf(): void {
 		$row = $this->service->recordDerived(derivation: new Derivation(parent: $this->object('uuid-parent'), child: $this->object('uuid-child'), link: new ProvenanceLink(entry: 'entry-9', relationType: 'deelzaak'), inherited: ['classification' => ['property' => 'classificatie', 'value' => 'intern']]));
@@ -216,7 +217,9 @@ class ObjectRelationServiceTest extends TestCase {
 	 * is asserted AFTER the parent moved: asserting only that the two differ
 	 * would pass on a child that never inherited anything.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
+	 *
+	 * @spec openspec/specs/referential-integrity/spec.md#requirement-a-split-keeps-its-provenance-and-a-relation-may-declare-inheritance-req-rti-003
 	 */
 	public function testReclassifyingTheParentDoesNotReclassifyTheChild(): void {
 		$parent = $this->object('uuid-parent', ['classificatie' => 'intern']);
@@ -265,7 +268,7 @@ class ObjectRelationServiceTest extends TestCase {
 	/**
 	 * Scenario: a link to another system is part of the record.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function testAnExternalAddressIsARelationWithATitleAndAType(): void {
 		$row = $this->service->addExternalLink(
@@ -308,7 +311,7 @@ class ObjectRelationServiceTest extends TestCase {
 	 * Scenario: the graph follows from the prose. A mention writes a row on
 	 * BOTH sides, under one anchor.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function testAProseReferenceWritesARowOnBothSides(): void {
 		$this->mapper->method('findByAnchor')->willReturn([]);
@@ -359,7 +362,7 @@ class ObjectRelationServiceTest extends TestCase {
 	/**
 	 * Withdrawing the text withdraws the rows on both sides.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function testWithdrawingTheTextWithdrawsBothSides(): void {
 		$existing = new ObjectRelation();

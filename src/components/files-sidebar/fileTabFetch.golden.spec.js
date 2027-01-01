@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of how the Files sidebar tabs load their data for a file:
  * the state they move through on success, on an API refusal and on a
  * network failure.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import ExtractionTab from './ExtractionTab.vue'
 import RegisterObjectsTab from './RegisterObjectsTab.vue'
@@ -33,14 +34,14 @@ const TABS = [
 		'RegisterObjectsTab',
 		RegisterObjectsTab,
 		'fetchObjects',
-		'/apps/openregister/api/files/7/objects',
+		'/apps/openregister/api/v1/files/7/objects',
 		(vm) => vm.objects,
 	],
 	[
 		'ExtractionTab',
 		ExtractionTab,
 		'fetchExtractionStatus',
-		'/apps/openregister/api/files/7/extraction-status',
+		'/apps/openregister/api/v1/files/7/extraction-status',
 		(vm) => vm.status,
 	],
 ]

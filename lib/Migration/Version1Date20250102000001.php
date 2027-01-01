@@ -23,7 +23,6 @@ namespace OCA\OpenRegister\Migration;
 use Closure;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
-use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
@@ -34,22 +33,16 @@ use OCP\Migration\SimpleMigrationStep;
  * @package  OCA\OpenRegister\Migration
  */
 class Version1Date20250102000001 extends SimpleMigrationStep {
-
 	/**
-	 * Database connection
+	 * The options of the active column.
 	 *
-	 * @var IDBConnection
+	 * @var array<string, mixed>
 	 */
-	private IDBConnection $connection;
-
-	/**
-	 * Constructor
-	 *
-	 * @param IDBConnection $connection Database connection
-	 */
-	public function __construct(IDBConnection $connection) {
-		$this->connection = $connection;
-	}//end __construct()
+	private const COLUMN_OPTIONS = [
+		'notnull' => true,
+		'default' => true,
+		'comment' => 'Whether the organisation is active',
+	];
 
 	/**
 	 * Pre-schema change operations
@@ -60,6 +53,7 @@ class Version1Date20250102000001 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function preSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		// No pre-schema changes required.
 	}//end preSchemaChange()
@@ -73,6 +67,7 @@ class Version1Date20250102000001 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		// Get schema wrapper instance from closure.
 		$schema = $schemaClosure();
@@ -83,15 +78,7 @@ class Version1Date20250102000001 extends SimpleMigrationStep {
 
 			// Add active field (boolean).
 			if ($table->hasColumn('active') === false) {
-				$table->addColumn(
-					'active',
-					Types::BOOLEAN,
-					[
-						'notnull' => true,
-						'default' => true,
-						'comment' => 'Whether the organisation is active',
-					]
-				);
+				$table->addColumn('active', Types::BOOLEAN, self::COLUMN_OPTIONS);
 				$output->info(message: 'Added active column to organisations table');
 			}
 		}
@@ -108,6 +95,7 @@ class Version1Date20250102000001 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		// All organisations should be active by default (already set by column default).
 		$output->info(message: 'All existing organisations are now active by default');

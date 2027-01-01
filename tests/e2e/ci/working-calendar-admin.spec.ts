@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -24,13 +24,14 @@
  * by slug when a mid-run failure lost the id. Nothing here touches the seeded
  * `nl-national` calendar, which other suites depend on.
  */
+
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import * as path from 'path'
 
 const STORAGE_STATE = path.resolve(__dirname, '..', '.auth', 'admin.json')
-const ADMIN_ROUTE = '/index.php/settings/admin/openregister'
+const ADMIN_ROUTE = '/index.php/settings/admin/openregister#flows'
 const API = '/index.php/apps/openregister/api'
 const OBJECTS = `${API}/objects/flow-timers/working-calendar`
 
@@ -148,7 +149,9 @@ test.describe('working-calendar-admin', () => {
 		// Preview BEFORE saving: the whole point of the endpoint is that an
 		// administrator can read what a rule means while it is still a draft.
 		await form
-			.locator('[data-testid="working-calendar-preview-year"] input')
+			.locator('[data-testid="working-calendar-preview-year"]')
+			.locator('xpath=descendant-or-self::input')
+			.first()
 			.fill('2027')
 		await form.locator('[data-testid="working-calendar-preview"]').click()
 
@@ -161,7 +164,8 @@ test.describe('working-calendar-admin', () => {
 		await expect(preview).toContainText('2027-03-26')
 		await expect(preview).toContainText(CLOSURE_DATE)
 
-		await form.locator('[data-testid="working-calendar-save"]').click()
+		// Save sits in the dialog's action bar, outside the form body.
+		await page.locator('[data-testid="working-calendar-save"]').click()
 		await expect(form).toBeHidden({ timeout: 30_000 })
 
 		// The read-back is the assertion. A form that closes is not a form
@@ -201,7 +205,8 @@ test.describe('working-calendar-admin', () => {
 				.click()
 		}
 
-		await form.locator('[data-testid="working-calendar-save"]').click()
+		// Save sits in the dialog's action bar, outside the form body.
+		await page.locator('[data-testid="working-calendar-save"]').click()
 
 		// The form stays open and names the refusal. A dialog that closes on a
 		// rejected save tells the administrator their edit landed.

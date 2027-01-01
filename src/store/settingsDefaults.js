@@ -1,4 +1,4 @@
-/**
+/*!
  * Initial state of the settings store.
  *
  * Each function returns a fresh object, so two stores never share nested state.
@@ -126,16 +126,7 @@ export function defaultFileOptions() {
  * @return {Array<string>} The extensions
  */
 function defaultFileTypes() {
-	return [
-		'txt',
-		'pdf',
-		'docx',
-		'xlsx',
-		'pptx',
-		'html',
-		'md',
-		'json',
-	]
+	return ['txt', 'pdf', 'docx', 'xlsx', 'pptx', 'html', 'md', 'json']
 }
 
 // The warning counts and totals of the system statistics, in display order.

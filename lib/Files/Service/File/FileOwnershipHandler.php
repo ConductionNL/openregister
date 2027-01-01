@@ -54,6 +54,11 @@ class FileOwnershipHandler implements FileOwnershipHandlerInterface {
 	private const APP_GROUP = 'openregister';
 
 	/**
+	 * Appended to the system account's random password: an upper case letter, a digit and a special character.
+	 */
+	private const PASSWORD_POLICY_SUFFIX = '-Or7!';
+
+	/**
 	 * Constructor for FileOwnershipHandler.
 	 *
 	 * @param IUserManager $userManager User manager for user operations.
@@ -82,6 +87,7 @@ class FileOwnershipHandler implements FileOwnershipHandlerInterface {
 	 * @spec openspec/specs/file-actions/spec.md
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function getUser(): IUser {
 		$openRegisterUser = $this->userManager->get(self::APP_USER);
 
@@ -100,8 +106,9 @@ class FileOwnershipHandler implements FileOwnershipHandlerInterface {
 	 * @throws Exception If the account cannot be created.
 	 */
 	private function createSystemAccount(): IUser {
-		// Create OpenRegister user if it doesn't exist.
-		$password = bin2hex(random_bytes(16));
+		// Nobody logs in as this account. The suffix brings an upper case letter, a digit and a special
+		// character, so a password_policy that enforces them does not refuse the account.
+		$password = bin2hex(random_bytes(16)).self::PASSWORD_POLICY_SUFFIX;
 		$openRegisterUser = $this->userManager->createUser(self::APP_USER, $password);
 
 		if ($openRegisterUser === false) {
@@ -158,6 +165,7 @@ class FileOwnershipHandler implements FileOwnershipHandlerInterface {
 	 * @psalm-return   IUser|null
 	 * @phpstan-return IUser|null
 	 */
+	#[\Override]
 	public function getCurrentUser(): ?IUser {
 		return $this->userSession->getUser();
 	}//end getCurrentUser()
@@ -184,6 +192,7 @@ class FileOwnershipHandler implements FileOwnershipHandlerInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function transferFileOwnershipIfNeeded(File $file, ?FileSharingHandlerInterface $fileSharingHandler = null): void {
 		$transfer = new OwnershipTransferRun(node: $file, noun: 'file');
 		$transfer->sharing = $fileSharingHandler;
@@ -226,6 +235,7 @@ class FileOwnershipHandler implements FileOwnershipHandlerInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function transferFolderOwnershipIfNeeded(Node $folder, ?FileSharingHandlerInterface $fileSharingHandler = null): void {
 		$transfer = new OwnershipTransferRun(node: $folder, noun: 'folder');
 		$transfer->sharing = $fileSharingHandler;

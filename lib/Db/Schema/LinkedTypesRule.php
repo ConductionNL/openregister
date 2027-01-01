@@ -68,6 +68,38 @@ final class LinkedTypesRule {
 	}//end validateLinkedTypesValue()
 
 	/**
+	 * The ids of a refused `linkedTypes` list that are strings and known.
+	 *
+	 * A list naming one id whose provider is not registered on this instance
+	 * (its app is not installed) used to lose every id with it, so a schema
+	 * declaring `["decidesk-decisions", "calendar"]` on an instance without
+	 * decidesk kept no calendar either. The validator keeps these instead.
+	 *
+	 * A list holding anything but strings is malformed rather than naming an
+	 * app that is not installed, and keeps nothing.
+	 *
+	 * @param array<int|string, mixed> $value The configured linked types.
+	 *
+	 * @return array<int, string> The known ids, in their configured order.
+	 *
+	 * @spec openspec/specs/cleanup-linked-entity-type-map/spec.md "Registry-Driven Behaviour Unchanged"
+	 */
+	public function knownLinkedTypes(array $value): array {
+		if (count(array_filter($value, 'is_string')) !== count($value)) {
+			return [];
+		}
+
+		$known = array_merge(self::legacyLinkedTypeIds(), $this->resolveIntegrationRegistryIds());
+
+		return array_values(
+			array_filter(
+				$value,
+				static fn (string $type): bool => in_array($type, $known, true) === true
+			)
+		);
+	}//end knownLinkedTypes()
+
+	/**
 	 * Refuse a linked type that is no string, or that neither the legacy allow-list nor the registry knows.
 	 *
 	 * @param mixed                                                      $type  One configured linked type.
@@ -144,12 +176,21 @@ final class LinkedTypesRule {
 			return [];
 		}
 
+		return $this->registeredIds();
+	}//end resolveIntegrationRegistryIds()
+
+	/**
+	 * The ids the integration registry lists, or none when its binding is not available.
+	 *
+	 * @return array<int,string> Registered integration ids, possibly empty.
+	 */
+	private function registeredIds(): array {
 		try {
 			// phpcs:ignore CustomSniffs.Nextcloud.NoLegacyServerAccessors,CustomSniffs.Nextcloud.NoServiceLocator.GlobalContainerLookup -- entity, not DI-built; see the docblock above.
 			$registry = \OC::$server->get(
-				\OCA\OpenRegister\Db\Integration\IntegrationIdIndexInterface::class
+				\OCA\OpenRegister\Kernel\Contracts\Core\IntegrationIdIndexInterface::class
 			);
-			if ($registry instanceof \OCA\OpenRegister\Db\Integration\IntegrationIdIndexInterface) {
+			if ($registry instanceof \OCA\OpenRegister\Kernel\Contracts\Core\IntegrationIdIndexInterface) {
 				return $registry->listIds();
 			}
 		} catch (\Throwable $e) {
@@ -157,5 +198,5 @@ final class LinkedTypesRule {
 		}
 
 		return [];
-	}//end resolveIntegrationRegistryIds()
+	}//end registeredIds()
 }//end class

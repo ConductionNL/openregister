@@ -43,42 +43,72 @@ use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnSql
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe
- * @uses   \OCA\OpenRegister\Db\MagicMapper\SearchFolding
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableCreator
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicBulkHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicStatisticsHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicCrossTableHit
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicIdentifierProbe
- * @uses   \OCA\OpenRegister\Service\Query\PropertyReadGuard
- * @uses   \OCA\OpenRegister\Service\Query\RelatedRowAccess
- * @uses   \OCA\OpenRegister\Service\Query\RelatedRowQueryApplier
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicTableSql
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowLookups
- * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchFolding::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableCreator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicBulkHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicStatisticsHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicCrossTableHit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicIdentifierProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\PropertyReadGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowQueryApplier::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchGrammar::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\EmptyTables::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacResolvers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\TextSearchConfiguration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicBulkPropertyColumns::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicBulkRowPreparer::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicBulkTableColumns::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicExpiredRowPurge::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnCache::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPacketSizing::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicRowHydrator::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchCore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableCatalogQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUpsertLog::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrganisationBoundaryRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsEntityCache::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowExistsClause::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowFilterApplication::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowFilterReading::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowNames::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowReadRefusal::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowReferenceFollowing::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowReferenceJoins::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSqlParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSubqueries::class)]
 class MagicMapperLocateIdentifierGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -149,6 +179,45 @@ class MagicMapperLocateIdentifierGoldenTest extends TestCase {
 		$this->assertSame(array_keys($expected), array_keys($actual));
 	}//end testLocateMatchesGolden()
 
+	/**
+	 * Through the object index, a uuid is first looked for in `_uuid` alone,
+	 * also when the union fails and each table is probed on its own.
+	 *
+	 * @return void
+	 */
+	public function testAUuidPassThroughTheIndexProbesOnlyTheUuidColumnPerTable(): void {
+		$this->events = [];
+		$this->queryLog = [];
+		$this->builderCount = 0;
+		$this->parameterCount = 0;
+		$this->queuedRows = [[], []];
+		$this->failBuilders = [];
+
+		$mapper = $this->makeMapper(platform: 'postgres', unionRows: 'fail');
+		(new \ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->liveMagicTables = (['openregister_table_1_2' => ['registerId' => 1, 'schemaId' => 2]]);
+		$index = $this->createMock(\OCA\OpenRegister\Db\ObjectIndexMapper::class);
+		$index->method('isReadable')->willReturn(true);
+		$index->method('locate')->willReturn(['openregister_table_1_2']);
+		(new \ReflectionProperty(MagicMapper::class, 'objectIndex'))->setValue($mapper, $index);
+
+		try {
+			$mapper->findAcross(find: new MagicIdentifierFind(identifier: '0b6a1b9e-8d3e-4f7a-9c1d-2e3f4a5b6c7d'));
+			$this->fail('Nothing holds the uuid.');
+		} catch (\OCP\AppFramework\Db\DoesNotExistException) {
+			// Expected: the index answered and no table holds it.
+		}
+
+		$wheres = array_values(array_filter($this->queryLog, static fn (string $entry): bool => str_contains($entry, ' where(')));
+		$this->assertSame(
+			[
+				'#1 where(orX(eq(_uuid, :p1, NULL)))',
+				'#2 where(orX(eq(_id, :p2, NULL), eq(_uuid, :p3, NULL), eq(_slug, :p4, NULL), eq(_uri, :p5, NULL)))',
+			],
+			$wheres,
+			'the uuid pass matches `_uuid` alone, the second pass every identifier column'
+		);
+	}//end testAUuidPassThroughTheIndexProbesOnlyTheUuidColumnPerTable()
+
 	private function locate(array $setup, array $call): array {
 		[$platform, $tables, [$unionRows, $queued, $failing]] = $setup;
 		[$identifier, $deleted] = $call;
@@ -165,9 +234,7 @@ class MagicMapperLocateIdentifierGoldenTest extends TestCase {
 			$memo[$table] = ['registerId' => $registerId, 'schemaId' => $schemaId];
 		}
 
-		$property = new \ReflectionProperty(MagicMapper::class, 'liveMagicTablesMemo');
-		$property->setAccessible(true);
-		$property->setValue($mapper, $memo);
+		(new \ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->liveMagicTables = $memo;
 
 		$outcome = [];
 		try {

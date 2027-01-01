@@ -7,7 +7,7 @@ status: done
 ## Purpose
 Provides a pluggable integration registry that lets OpenRegister link external and Nextcloud services to objects through a common `IntegrationProvider` contract, auto-registered via DI tags and resolvable through the `IntegrationRegistry` service. Ships the eight built-in NC integrations (files, notes, tasks, calendar, mail, contacts, deck, talk) while preserving their legacy linking behavior, validates schema `linkedTypes` against the registry, routes external providers through OpenConnector, advertises enabled integrations via OCS capabilities, and supplies a CI parity gate, a scaffold script, and an OCC listing command.
 ## Requirements
-### Requirement: Legacy Deck and Note link services MUST preserve their non-provider behavior @e2e exclude backend Deck/Note link services (enrichment, reverse-lookup, cascade cleanup, author guard) via NC app APIs — covered by PHPUnit
+### Requirement: Legacy Deck and Note link services MUST preserve their non-provider behavior
 
 The system MUST retain, for the migration to the `deck` and `notes`
 `IntegrationProvider`s, the behavior of the legacy flat services. `DeckCardService`
@@ -25,16 +25,19 @@ note updates while allowing cleanup-time bulk deletion.
 - **WHEN** `DeckCardService::getCardsForObject()` runs
 - **THEN** the stale link MUST still be returned in `results`
 - **AND** its `dueDate` MUST be `null` and `labels`/`assignees` MUST be empty arrays (no exception)
+- @e2e exclude covered by tests/Unit/Service/DeckCardServiceAppPresentTest.php::testGetCardsForObjectUsesDefaultsForStaleOrNonObjectCards (phpunit)
 
 #### Scenario: Reverse lookup of objects linked to a board
 - **GIVEN** several objects with Deck links on board id `42`
 - **WHEN** `DeckCardService::getObjectsForBoard(42)` is called
 - **THEN** the method MUST return the serialized link rows for every object linked to a card on that board
+- @e2e exclude covered by tests/Unit/Service/DeckCardServiceAppPresentTest.php::testGetObjectsForBoardReturnsLinksWhenDeckGrantsBoardAccess (phpunit)
 
 #### Scenario: Object delete cascades Deck link cleanup
 - **GIVEN** an object with three Deck links
 - **WHEN** the object is deleted and `deleteLinksForObject($uuid)` runs
 - **THEN** all three link rows MUST be removed and the deleted count MUST be returned
+- @e2e exclude a cleanup on object delete, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\DeckCardServiceTest::testDeleteLinksForObject and phpunit:OCA\OpenRegister\Tests\Unit\Service\ObjectRelationCleanupServiceTest::testCleanupInvokesAllSixEntityCleanupsWithTheObjectUuid
 
 #### Scenario: A note can only be edited by its author
 - **GIVEN** a note created by user `alice` on an object
@@ -46,8 +49,9 @@ note updates while allowing cleanup-time bulk deletion.
 - **GIVEN** an object with several notes (comments) under objectType `openregister`
 - **WHEN** `NoteService::deleteNotesForObject($uuid)` runs
 - **THEN** every comment for that object MUST be deleted via `ICommentsManager::deleteCommentsAtObject`
+- @e2e exclude a cleanup on object delete, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\NoteServiceLockTest::testDeletingAnObjectsNotesRemovesEveryCommentAtIt and phpunit:OCA\OpenRegister\Tests\Unit\Service\ObjectRelationCleanupServiceTest::testCleanupInvokesAllSixEntityCleanupsWithTheObjectUuid
 
-### Requirement: The legacy CalDAV task link service MUST preserve VTODO linking semantics @e2e exclude backend CalDAV/VTODO task link service (calendar resolution, cross-calendar listing, typed errors) — covered by PHPUnit
+### Requirement: The legacy CalDAV task link service MUST preserve VTODO linking semantics
 
 `TaskService` MUST link Nextcloud CalDAV VTODO items to OpenRegister objects for
 the migration to the `tasks` `IntegrationProvider`. It MUST create VTODOs
@@ -63,11 +67,13 @@ ordering, and MUST support updating and deleting a task by calendar id + URI.
 - **WHEN** `TaskService::createTask($registerId, $schemaId, 'obj-1', 'Aanvraag X', $data)` is called
 - **THEN** a VTODO MUST be stored carrying `X-OPENREGISTER-OBJECT:obj-1` plus register/schema properties
 - **AND** an RFC 9253 `LINK;LINKREL="related"` property MUST reference the object's API path
+- @e2e exclude the stored VTODO, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\TaskServiceTest::testACreatedTaskLinksBackToTheObject
 
 #### Scenario: Listing tasks for an object filters by the linking property
 - **GIVEN** several VTODOs in the calendar, only some carrying `X-OPENREGISTER-OBJECT:obj-1`
 - **WHEN** `TaskService::getTasksForObject('obj-1')` is called
 - **THEN** only VTODOs whose `objectUuid` equals `obj-1` MUST be returned
+- @e2e exclude a service read, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\TaskServiceTest::testGetTasksForObjectReturnsMatchingTasks and phpunit:OCA\OpenRegister\Tests\Unit\Service\TaskServiceTest::testGetTasksForObjectSkipsNonMatchingUuid
 
 #### Scenario: Cross-calendar task listing is filtered and ordered
 - **GIVEN** a user with tasks across two VTODO-supporting calendars
@@ -79,6 +85,7 @@ ordering, and MUST support updating and deleting a task by calendar id + URI.
 - **GIVEN** a user with no VTODO-supporting calendar
 - **WHEN** `TaskService::createTask(...)` resolves the target calendar
 - **THEN** the service MUST raise `NoVtodoCalendarException` rather than silently failing
+- @e2e exclude a service error, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Task\VtodoCalendarLocatorTest::testNoVtodoCalendarIsANamedException
 
 ### Requirement: The system MUST define an `IntegrationProvider` interface
 
@@ -89,6 +96,7 @@ OpenRegister MUST expose `OCA\OpenRegister\Service\Integration\IntegrationProvid
 - WHEN the class is loaded
 - THEN `MyServiceProvider::getId()` MUST return a non-empty string
 - AND the string MUST be unique across all registered providers in this OR install
+- @e2e exclude the integration registry's PHP API for apps, with no screen; asserted by IntegrationProviderTest::testGetIdReturnsConcreteValue and IntegrationRegistryTest::testDuplicateIdKeepsFirstRegistration
 
 ### Requirement: An integration MAY declare extra top-level keys of its list answer
 
@@ -100,16 +108,19 @@ The object-integration list route (`GET /api/objects/{register}/{schema}/{id}/in
 - WHEN a caller lists that integration on an object it may read
 - THEN the answer carries `appliedLayers` and `withheld` with the values the provider returned
 - AND the answer carries no `internal` key
+- @e2e exclude an API answer's key set with no screen of its own; asserted by ObjectIntegrationsControllerTest::testIndexPassesThroughTheExtraKeysAProviderDeclares
 
 #### Scenario: A declared key cannot override the envelope
 - GIVEN a provider that declares `total`
 - WHEN it lists
 - THEN `total` is the envelope's own total, as for any provider
+- @e2e exclude an API answer's key set with no screen of its own; asserted by ObjectIntegrationsControllerTest::testIndexPassesThroughTheExtraKeysAProviderDeclares (the provider declares `total`; the answer keeps the envelope's)
 
 #### Scenario: A provider that declares nothing is unchanged
 - GIVEN a provider that does not implement `DeclaresListExtraKeys`
 - WHEN its `list()` answer carries extra top-level keys
 - THEN the answer is the envelope alone
+- @e2e exclude an API answer's key set with no screen of its own; asserted by ObjectIntegrationsControllerTest::testIndexDropsExtraKeysOfAProviderThatDeclaresNone
 
 ### Requirement: The system MUST expose an `IntegrationRegistry` service
 
@@ -120,18 +131,21 @@ OpenRegister MUST expose `OCA\OpenRegister\Service\Integration\IntegrationRegist
 - WHEN the registry is resolved for the first time
 - THEN `IntegrationRegistry::listAll()` MUST include `MyServiceProvider`
 - AND `IntegrationRegistry::getById('my-service')` MUST return that instance
+- @e2e exclude the integration registry's PHP API for apps, with no screen; asserted by IntegrationRegistryProviderLoaderTest::testLoadersRunAfterTheBuiltinsInOrderAndBeforeTheLeaves and IntegrationRegistryBuiltinLoaderTest::testTheBuiltinLoaderRunsOnceOnTheFirstRead (providers come from loaders, not a DI tag)
 
 #### Scenario: Filter to enabled providers
 - GIVEN two providers `Files` (enabled) and `Talk` (NC Talk app not installed, `isEnabled() === false`)
 - WHEN `listEnabled()` is called
 - THEN the iterable MUST yield `Files` only
 - AND `listAll()` MUST yield both
+- @e2e exclude the integration registry's PHP API for apps, with no screen; asserted by IntegrationRegistryTest::testGetEnabledFiltersDisabledProviders and IntegrationRegistryTest::testListReturnsAllProvidersRegardlessOfEnabled
 
 #### Scenario: requireById throws on unknown id
 - GIVEN `MyServiceProvider` is NOT registered
 - WHEN `requireById('my-service')` is called
 - THEN the registry MUST throw `IntegrationNotFoundException`
 - AND the exception MUST expose `getId() === 'my-service'`
+- @e2e exclude the integration registry's PHP API for apps, with no screen; IntegrationRegistryTest::testGetReturnsNullForUnknownId asserts the lookup that ships; gap: no requireById()/IntegrationNotFoundException is built
 
 ### Requirement: The 8 built-in NC types MUST be migrated to providers
 
@@ -143,6 +157,7 @@ OpenRegister MUST ship 8 builtin `IntegrationProvider` implementations under `li
 - THEN the schema MUST still load without validation errors
 - AND `IntegrationRegistry::getById('files')` MUST return the `FilesProvider`
 - AND `IntegrationRegistry::getById('notes')` MUST return the `NotesProvider`
+- @e2e exclude schema configuration validation with no screen of its own; asserted by SchemaLinkedTypesTest::testLegacyLinkedTypesStillAccepted
 
 ### Requirement: Schema linkedTypes validation MUST consult the registry
 
@@ -154,12 +169,14 @@ OpenRegister MUST ship 8 builtin `IntegrationProvider` implementations under `li
 - WHEN the schema is read via `GET /api/schemas/{id}`
 - THEN the response MUST include the schema unchanged
 - AND a warning MUST be logged: `LinkedTypes references unknown integration 'historic-removed-type'`
+- @e2e exclude a REST schema read with no screen of its own; asserted by SchemaLinkedTypesTest::testUnknownLinkedTypeDroppedNotThrown and SchemaLinkedTypesTest::testUnknownLinkedTypeLeavesTheKnownOnes; gap: the stale id is dropped on hydrate, where the spec says the response keeps it
 
 #### Scenario: Write with unknown linkedTypes id
 - WHEN `PUT /api/schemas/{id}` is called with `configuration.linkedTypes = ['files', 'unknown-id']`
 - THEN OR MUST return `400 Bad Request`
 - AND the response body MUST include `error.unknownLinkedType: 'unknown-id'`
 - AND no other validation MUST run after this failure (short-circuit)
+- @e2e exclude a REST schema write with no screen of its own; asserted by SchemaLinkedTypesTest::testUnknownLinkedTypeRejected and SchemaLinkedTypesTest::testUnknownLinkedTypeErrorListsValidValues
 
 ### Requirement: External-strategy providers MUST route through OpenConnector
 
@@ -171,6 +188,7 @@ Providers returning `getStorageStrategy() === 'external'` MUST be dispatched via
 - THEN the router MUST dispatch the query to OpenConnector source `openproject-prod`
 - AND OR's database MUST NOT receive any persistence write for this query
 - AND the router MUST surface the source's auth status (OK / needs-reauth / disconnected) on the response envelope
+- @e2e exclude a server-side dispatch to an OpenConnector source, no screen of its own; asserted by ExternalIntegrationRouterTest and ExternalIntegrationRouterDispatchGoldenTest
 
 ### Requirement: Registered integrations MUST be advertised via OCS capabilities
 
@@ -181,6 +199,7 @@ The system MUST expose `openregister.integrations` in `GET /ocs/v2.php/cloud/cap
 - WHEN `GET /ocs/v2.php/cloud/capabilities` is called
 - THEN the response body MUST include `openregister.integrations: ['files', 'notes']`
 - AND the array MUST NOT include `'talk'`
+- @e2e exclude an OCS capabilities answer with no screen; asserted by CapabilityRegistrarTest::testTheIntegrationsCapabilityReadsTheSemanticProviderCatalogue
 
 ### Requirement: A CI parity gate MUST enforce backend ↔ frontend pairing
 
@@ -196,6 +215,7 @@ The script MUST be invoked by `hydra/scripts/run-hydra-gates.sh` as gate #15 and
 - WHEN `bash scripts/check-integration-parity.sh` runs
 - THEN the script MUST exit with status code 1
 - AND the script MUST print: `parity: backend 'my-service' has no frontend registration`
+- @e2e exclude a CI shell gate (scripts/check-integration-parity.sh) with no screen; gap: no test runs the script
 
 #### Scenario: Frontend without backend fails the gate
 - GIVEN no backend provider with `getId() === 'orphan'` is registered
@@ -203,6 +223,7 @@ The script MUST be invoked by `hydra/scripts/run-hydra-gates.sh` as gate #15 and
 - WHEN the script runs
 - THEN the script MUST exit with status code 1
 - AND the script MUST print: `parity: frontend 'orphan' has no backend provider`
+- @e2e exclude a CI shell gate (scripts/check-integration-parity.sh) with no screen; gap: no test runs the script
 
 ### Requirement: A scaffold script MUST be provided for new integrations
 
@@ -216,6 +237,7 @@ OpenRegister MUST ship `scripts/scaffold-integration.sh <id>` generating: a stub
 - AND `tests/Unit/Service/Integration/Builtin/WikiProviderTest.php`
 - AND a spec delta stub
 - AND running it again MUST fail with "files already exist; delete first or run with --force"
+- @e2e exclude a developer shell script (scripts/scaffold-integration.sh) with no screen; gap: no test runs the script
 
 ### Requirement: An OCC console command MUST list registered integrations
 
@@ -228,6 +250,7 @@ OpenRegister MUST add `openregister:integrations:list` to `php occ` listing ever
 - AND the row for `OpenProject` MUST show `external (OpenConnector source)` for storage-strategy
 - AND the row for `Talk` MUST show `disabled` for state
 - AND no row MUST be missing from the output regardless of enabled state
+- @e2e exclude an occ command with no screen; gap: no openregister:integrations:list command ships (the MCP integrations tool lists them, IntegrationsToolProviderTest::testListIntegrationsDiscovery)
 
 ### Requirement: External-strategy sources MAY be flagged mock to short-circuit the upstream call
 
@@ -263,7 +286,7 @@ mappers consume it unchanged.
 - **WHEN** an external leaf calls `ExternalIntegrationRouter::call()`
 - **THEN** the canned `mockResponse` is returned and the OpenConnector
   `CallService` is never invoked
-- @e2e exclude Backend router short-circuit; verified by PHPUnit with an exploding CallService stub, not a browser flow.
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Integration\ExternalIntegrationRouterTest::testCallReturnsCannedMockBodyWithoutRealCall
 
 #### Scenario: callWithMeta returns the canned body plus synthesized audit meta
 
@@ -273,7 +296,7 @@ mappers consume it unchanged.
 - **THEN** the result is `{ body, meta }` with `meta.status === 200`, a non-zero
   `meta.durationMs`, and a non-null `meta.correlationId` (overridable via
   `configuration.mockMeta`), and no real call is made
-- @e2e exclude Backend router short-circuit + meta synthesis; verified by PHPUnit, not a browser flow.
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Integration\ExternalIntegrationRouterTest::testCallWithMetaReturnsCannedBodyAndSynthesizedMeta
 
 #### Scenario: a mock flag without a fixture yields an empty body, never a fatal
 
@@ -282,7 +305,7 @@ mappers consume it unchanged.
 - **WHEN** `ExternalIntegrationRouter::call()` runs
 - **THEN** an empty `{}` body is returned and the leaf's extractor yields an
   empty result set (no fatal/500)
-- @e2e exclude Backend defensive path; verified by PHPUnit, not a browser flow.
+- @e2e exclude {a router contract with no screen of its own; asserted by phpunit:Service\Integration\ExternalIntegrationRouterTest::testCallReturnsEmptyBodyWhenMockResponseAbsent (a mock-flagged source without mockResponse returns an empty body, no exception)}
 
 #### Scenario: a non-mock source still uses the real call path unchanged
 
@@ -291,7 +314,7 @@ mappers consume it unchanged.
 - **THEN** the OpenConnector `CallService` is invoked and the decoded upstream
   body is returned, with the same upstream-status assertion and degraded-cause
   classification as before mock mode existed
-- @e2e exclude Backend real-path regression guard; verified by PHPUnit, not a browser flow.
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Integration\ExternalIntegrationRouterTest::testNonMockSourceStillUsesTheRealCallPath
 
 
 ### Requirement: A leaf's client half MUST be loaded on consuming pages
@@ -312,28 +335,33 @@ providing app is disabled, ships no built `js/<app>-leaves.js`, or is the app
 whose page is rendering. It MUST be skipped for apps that ship no OpenRegister
 register descriptor of their own, which have no objects for a leaf to attach to.
 
+#### Scenario: The Nextcloud dashboard widget loads the leaf bundles its grid draws
+- GIVEN planninq declares a `render-surface` leaf and ships `js/planninq-leaves.js`
+- AND the user placed OpenRegister's integrations widget on the Nextcloud dashboard
+- WHEN the dashboard loads that widget
+- THEN `planninq-leaves` MUST be enqueued by the widget, although the dashboard app ships no register descriptor
+- AND a disabled providing app, one without a built bundle, and built-in leaves MUST NOT be enqueued
+
 #### Scenario: A sibling app's leaf bundle is loaded on a consuming page
 - GIVEN planninq declares a `render-surface` leaf and ships `js/planninq-leaves.js`
 - AND pipelinq ships a register descriptor of its own
 - WHEN a pipelinq page is rendered for a logged-in user
 - THEN `planninq-leaves` MUST be enqueued
-- @e2e exclude Script enqueuing is asserted by PHPUnit against the decision rule; the rendered result is covered by pipelinq's projects-leaf spec.
 
 #### Scenario: A providing app with no built bundle is skipped
 - GIVEN planninq declares a leaf but ships no `js/planninq-leaves.js`
 - WHEN a pipelinq page is rendered
 - THEN nothing MUST be enqueued for planninq
 - AND the page MUST render normally
-- @e2e exclude Negative path; enqueuing a missing script is a 404 inside the consuming page, asserted by PHPUnit.
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Listener\LeafScriptListenerTest::testSkipsAProvidingAppWithNoBuiltLeafBundle
 
 #### Scenario: An app's own leaf is not loaded twice
 - GIVEN planninq declares a leaf and ships its bundle
 - WHEN a planninq page is rendered
 - THEN nothing MUST be enqueued, because planninq's own bundle already registered it
-- @e2e exclude Duplicate registration is an AD-13 collision, asserted by PHPUnit.
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Listener\LeafScriptListenerTest::testNeverLoadsAnAppsOwnLeafOnItsOwnPage
 
 #### Scenario: Apps without a register descriptor are left alone
 - GIVEN the Files app ships no OpenRegister register descriptor
 - WHEN a Files page is rendered
 - THEN no leaf bundle MUST be enqueued
-- @e2e exclude Scope rule, asserted by PHPUnit; a browser check would prove only one app at a time.

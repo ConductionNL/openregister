@@ -28,7 +28,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-sync-decomposition/specs/flow-iteration/spec.md
+ * @spec openspec/specs/flow-iteration/spec.md
  */
 
 declare(strict_types=1);
@@ -93,8 +93,9 @@ class Version1Date20260804000000 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-sync-decomposition/specs/flow-iteration/spec.md
+	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
+	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		$schema = $schemaClosure();
 		if ($schema->hasTable('openregister_flows') === false) {
@@ -102,40 +103,68 @@ class Version1Date20260804000000 extends SimpleMigrationStep {
 			return;
 		}
 
-		$needle = '"' . self::OLD_ID . '"';
-		$replacement = '"' . self::NEW_ID . '"';
 		$touched = 0;
+		foreach ($this->flowRows() as $row) {
+			if ($this->renameInFlow(row: $row, output: $output) === true) {
+				$touched++;
+			}
+		}
 
+		$output->info(sprintf('Node rename: %d flow definition(s) updated.', $touched));
+	}//end postSchemaChange()
+
+	/**
+	 * Every flow's id, name, nodes and edges.
+	 *
+	 * @return array<int, array<string, mixed>> The flow rows.
+	 */
+	private function flowRows(): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('id', 'name', 'nodes', 'edges')
 			->from('openregister_flows');
 
 		$result = $qb->executeQuery();
-		$rows = $result->fetchAll();
+		$rows   = $result->fetchAll();
 		$result->closeCursor();
+		return $rows;
+	}//end flowRows()
 
-		foreach ($rows as $row) {
-			$nodes = (string)($row['nodes'] ?? '');
-			$edges = (string)($row['edges'] ?? '');
+	/**
+	 * Rewrite the old node id to the new one in one flow, when its nodes or edges carry it.
+	 *
+	 * @param array<string, mixed> $row    The flow row (`id`, `name`, `nodes`, `edges`).
+	 * @param IOutput              $output Migration output, told about each renamed flow.
+	 *
+	 * @return bool True when the flow was updated.
+	 */
+	private function renameInFlow(array $row, IOutput $output): bool {
+		$needle      = '"' . self::OLD_ID . '"';
+		$replacement = '"' . self::NEW_ID . '"';
+		$nodes       = (string) ($row['nodes'] ?? '');
+		$edges       = (string) ($row['edges'] ?? '');
+		if (str_contains($nodes, $needle) === false && str_contains($edges, $needle) === false) {
+			return false;
+		}
 
-			if (str_contains($nodes, $needle) === false && str_contains($edges, $needle) === false) {
-				continue;
-			}
+		$this->writeFlow(id: (int) $row['id'], definition: str_replace($needle, $replacement, ['nodes' => $nodes, 'edges' => $edges]));
+		$output->info(sprintf('Flow "%s": %s -> %s', (string) ($row['name'] ?? $row['id']), self::OLD_ID, self::NEW_ID));
+		return true;
+	}//end renameInFlow()
 
-			$update = $this->db->getQueryBuilder();
-			$update->update('openregister_flows')
-				->set('nodes', $update->createNamedParameter(str_replace($needle, $replacement, $nodes)))
-				->set('edges', $update->createNamedParameter(str_replace($needle, $replacement, $edges)))
-				->where($update->expr()->eq('id', $update->createNamedParameter((int)$row['id'])));
-			$update->executeStatement();
-
-			$touched++;
-			$output->info(
-				sprintf('Flow "%s": %s -> %s', (string)($row['name'] ?? $row['id']), self::OLD_ID, self::NEW_ID)
-			);
-		}//end foreach
-
-		$output->info(sprintf('Node rename: %d flow definition(s) updated.', $touched));
-
-	}//end postSchemaChange()
+	/**
+	 * Store a flow's rewritten nodes and edges.
+	 *
+	 * @param int                   $id         The flow id.
+	 * @param array<string, string> $definition The new `nodes` and `edges` JSON.
+	 *
+	 * @return void
+	 */
+	private function writeFlow(int $id, array $definition): void {
+		$update = $this->db->getQueryBuilder();
+		$update->update('openregister_flows')
+			->set('nodes', $update->createNamedParameter($definition['nodes']))
+			->set('edges', $update->createNamedParameter($definition['edges']))
+			->where($update->expr()->eq('id', $update->createNamedParameter($id)));
+		$update->executeStatement();
+	}//end writeFlow()
 }//end class

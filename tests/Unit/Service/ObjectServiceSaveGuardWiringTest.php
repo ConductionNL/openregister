@@ -22,29 +22,35 @@ use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use ReflectionMethod;
 use ReflectionProperty;
 
-/**
- * @covers \OCA\OpenRegister\Service\ObjectService
- * @uses   \OCA\OpenRegister\Db\JsonFieldsTrait
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Exception\ValidationException
- * @uses   \OCA\OpenRegister\Service\Geo\GeoJsonGeometryValidator
- * @uses   \OCA\OpenRegister\Service\Hinge\LensResolver
- * @uses   \OCA\OpenRegister\Service\Object\DraftStatusPolicy
- * @uses   \OCA\OpenRegister\Service\Object\ObjectDateValues
- * @uses   \OCA\OpenRegister\Service\Object\NotSuppliedHandler
- * @uses   \OCA\OpenRegister\Service\Object\RepeatingGroupValidator
- * @uses   \OCA\OpenRegister\Service\WritePhaseProbe
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\PresentationAnnotations
- * @uses \OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold
- */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectService::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\JsonFieldsTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Geo\GeoJsonGeometryValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hinge\LensResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftStatusPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectDateValues::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\NotSuppliedHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RepeatingGroupValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WritePhaseProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\PresentationAnnotations::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ClientWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectUpdateOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\TopLevelConfigurationFold::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Geo\GeoJsonCoordinateRules::class)]
 class ObjectServiceSaveGuardWiringTest extends TestCase {
 
 	/**

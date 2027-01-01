@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\NewConversation;
+use OCA\OpenRegister\Kernel\Contracts\Value\ChatMessageRequest;
 use Exception;
 use OCA\OpenRegister\Controller\ChatController;
 use OCA\OpenRegister\Db\FeedbackMapper;
@@ -111,7 +113,17 @@ class ChatControllerAccessGoldenTest extends TestCase {
 		$this->params(['conversation' => 'conv-uuid', 'message' => 'hi', 'views' => 'x', 'tools' => ['t'], 'context' => 'bad', 'numSourcesFiles' => 2]);
 		$this->conversationMapper->method('findByUuid')->willReturn($this->conversation('alice'));
 		$this->chatService->expects($this->once())->method('processMessage')
-			->with(11, 'alice', 'hi', [], ['t'], ['includeObjects' => true, 'includeFiles' => true, 'numSourcesFiles' => 2, 'numSourcesObjects' => 5], [])
+			->with($this->callback(
+				fn (ChatMessageRequest $request): bool => [
+					$request->conversationId,
+					$request->userId,
+					$request->userMessage,
+					$request->selectedViews,
+					$request->selectedTools,
+					$request->ragSettings,
+					$request->cnAiContext,
+				] === [11, 'alice', 'hi', [], ['t'], ['includeObjects' => true, 'includeFiles' => true, 'numSourcesFiles' => 2, 'numSourcesObjects' => 5], []]
+			))
 			->willReturn(['reply' => 'ok']);
 
 		$response = $this->controller->sendMessage();
@@ -140,14 +152,14 @@ class ChatControllerAccessGoldenTest extends TestCase {
 		$agent->setId(3);
 		$this->agentMapper->method('findByUuid')->willReturn($agent);
 		$this->chatService->method('ensureUniqueTitle')->willReturn('New Conversation 2');
-		$this->conversationMapper->expects($this->once())->method('insert')
-			->with($this->callback(
-				fn (Conversation $c): bool => $c->getUserId() === 'alice' && $c->getOrganisation() === 'org-a'
-					&& $c->getAgentId() === 3 && $c->getTitle() === 'New Conversation 2'
-			))
-			->willReturnCallback(function (Conversation $c): Conversation {
+		$this->conversationMapper->expects($this->once())->method('start')
+			->with(new NewConversation(userId: 'alice', agentId: 3, title: 'New Conversation 2', organisation: 'org-a'))
+			->willReturnCallback(function (NewConversation $new): Conversation {
+				$c = new Conversation();
 				$c->setId(12);
 				$c->setUuid('new-uuid');
+				$c->setUserId($new->userId);
+				$c->setAgentId($new->agentId);
 				return $c;
 			});
 		$this->chatService->method('processMessage')->willReturn([]);

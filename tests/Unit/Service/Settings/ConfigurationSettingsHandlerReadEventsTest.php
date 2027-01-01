@@ -17,15 +17,18 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/audit-read-events-visible-to/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
+ * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
-use OCA\OpenRegister\Db\OrganisationMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
+use OCA\OpenRegister\Service\Audit\AuditSettings;
 use OCA\OpenRegister\Service\Audit\ReadEventVisibility;
+use OCA\OpenRegister\Service\Audit\SecuritySettingAnnouncer;
+use OCA\OpenRegister\Service\Audit\SecuritySettingRegistry;
 use OCA\OpenRegister\Service\Settings\ConfigurationSettingsHandler;
 use OCA\OpenRegister\Service\Settings\ConfigurationSettingsSupport;
 use OCA\OpenRegister\Service\Settings\OwnSettingsChangeRecorder;
@@ -34,15 +37,19 @@ use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Settings\ConfigurationSettingsHandler
- * @covers \OCA\OpenRegister\Service\Audit\ReadEventVisibility
- * @uses   \OCA\OpenRegister\Service\Settings\ConfigurationSettingsSupport
- * @uses   \OCA\OpenRegister\Service\Settings\SettingsDirectory
- */
+#[CoversClass(\OCA\OpenRegister\Service\Settings\ConfigurationSettingsHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Audit\ReadEventVisibility::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\ConfigurationSettingsSupport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\SettingsDirectory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\StoredGroupIds::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionPeriod::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionInterval::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditSettings::class)]
 class ConfigurationSettingsHandlerReadEventsTest extends TestCase {
 
 	/**
@@ -74,13 +81,17 @@ class ConfigurationSettingsHandlerReadEventsTest extends TestCase {
 		$groups->method('search')->willReturn([]);
 		$users = $this->createMock(IUserManager::class);
 		$users->method('search')->willReturn([]);
-		$organisations = $this->createMock(OrganisationMapper::class);
-		$organisations->method('findAllWithUserCount')->willReturn([]);
+		$organisations = $this->createMock(TenancyInterface::class);
+		$organisations->method('organisationNames')->willReturn([]);
 
 		return new ConfigurationSettingsHandler(
 			$appConfig,
 			new SettingsDirectory($groups, $users, $organisations),
-			new ConfigurationSettingsSupport($this->createMock(LoggerInterface::class), $this->createMock(IAppManager::class))
+			new ConfigurationSettingsSupport(
+				$this->createMock(LoggerInterface::class),
+				$this->createMock(IAppManager::class),
+				new AuditSettings($this->createMock(SecuritySettingAnnouncer::class), $this->createMock(SecuritySettingRegistry::class))
+			)
 		);
 	}//end handler()
 

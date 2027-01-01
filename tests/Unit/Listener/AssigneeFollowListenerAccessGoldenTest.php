@@ -23,19 +23,18 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectFollowsInterface;
 use OCA\OpenRegister\Listener\AssigneeFollowListener;
 use OCA\OpenRegister\Listener\Support\AssigneeFollowServices;
-use OCA\OpenRegister\Service\Interaction\WatcherService;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\Schemas\SemanticRoleHandler;
+use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
 use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Pins the exact read question asked, for an allowed and a refused assignee.
- *
- * @coversDefaultClass \OCA\OpenRegister\Listener\AssigneeFollowListener
  */
 class AssigneeFollowListenerAccessGoldenTest extends TestCase {
 
@@ -48,8 +47,8 @@ class AssigneeFollowListenerAccessGoldenTest extends TestCase {
 	 */
 	private function reassign(bool $allowed): array {
 		$calls = [];
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(['assignee' => ['type' => 'string', 'x-openregister-role' => 'assignee']]);
+		$schema = new Schema();
+		$schema->setProperties(['assignee' => ['type' => 'string', 'x-openregister-role' => 'assignee']]);
 
 		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('find')->willReturnCallback(
@@ -63,17 +62,17 @@ class AssigneeFollowListenerAccessGoldenTest extends TestCase {
 		$users->method('userExists')->willReturnCallback(static fn (string $uid): bool => in_array($uid, ['jan', 'piet'], true));
 
 		$permissions = $this->createMock(PermissionHandler::class);
-		$permissions->method('hasPermission')->willReturnCallback(
+		$permissions->method('hasPermission')->willReturnCallback(PermissionAskArgs::spread(
 			static function (...$args) use (&$calls, $allowed, $schema): bool {
 				$calls[] = ['hasPermission', $args[0] === $schema, $args[1], $args[2], $args[3], $args[4], $args[5]->getUuid(), ($args[6] ?? null)];
 				return $allowed;
 			}
-		);
+		));
 
-		$watchers = $this->createMock(WatcherService::class);
-		$watchers->method('followAssigned')->willReturnCallback(
+		$watchers = $this->createMock(ObjectFollowsInterface::class);
+		$watchers->method('followAssignee')->willReturnCallback(
 			static function (...$args) use (&$calls): void {
-				$calls[] = ['followAssigned', $args[0]->object->getUuid(), $args[1], $args[0]->register, $args[0]->schema];
+				$calls[] = ['followAssigned', $args[0]->getUuid(), $args[1], (string) $args[0]->getRegister(), (string) $args[0]->getSchema()];
 			}
 		);
 

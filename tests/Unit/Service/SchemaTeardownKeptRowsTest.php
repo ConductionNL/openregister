@@ -33,7 +33,9 @@ use OCA\OpenRegister\Exception\LockedException;
 use OCA\OpenRegister\Exception\ObjectStateWriteException;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\SchemaDeletionService;
+use OCA\OpenRegister\Service\SchemaDefinitionMappers;
 use OCA\OpenRegister\Service\SchemaDeletionStores;
+use OCA\OpenRegister\Service\SchemaObjectPorts;
 use OCA\OpenRegister\Service\SchemaTeardownOverride;
 use OCA\OpenRegister\Tests\Support\AuditTrailEvents;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -41,6 +43,8 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IFunctionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -49,32 +53,33 @@ use RuntimeException;
 
 /**
  * The cascade reads its rows first and refuses, unless the operator forces it.
- *
- * @covers \OCA\OpenRegister\Service\SchemaDeletionService
- * @covers \OCA\OpenRegister\Service\SchemaTeardownGuard
- * @covers \OCA\OpenRegister\Service\SchemaTeardownOverride
- * @covers \OCA\OpenRegister\Service\WholeTableRows
- * @uses   \OCA\OpenRegister\Db\AuditTrail
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Exception\LockedException
- * @uses   \OCA\OpenRegister\Exception\ObjectStateWriteException
- * @uses   \OCA\OpenRegister\Exception\ValidationException
- * @uses   \OCA\OpenRegister\Service\Object\FileWriteGuard
- * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Exception\ObjectStateMarker
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\SchemaCascade
- * @uses \OCA\OpenRegister\Service\SchemaDeletionStores
- * @uses \OCA\OpenRegister\Service\TableDeletionRun
  */
+#[CoversClass(\OCA\OpenRegister\Service\SchemaDeletionService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\WholeTableRowLock::class)]
+#[CoversClass(\OCA\OpenRegister\Service\SchemaTeardownGuard::class)]
+#[CoversClass(\OCA\OpenRegister\Service\SchemaTeardownOverride::class)]
+#[CoversClass(\OCA\OpenRegister\Service\WholeTableRows::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\LockedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ObjectStateWriteException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\FileWriteGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ObjectStateMarker::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaCascade::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaDeletionStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TableDeletionRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaDefinitionMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaObjectPorts::class)]
 class SchemaTeardownKeptRowsTest extends TestCase {
 
 	private const REGISTER_ID = 7;
@@ -132,9 +137,9 @@ class SchemaTeardownKeptRowsTest extends TestCase {
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 		$this->auditTrailMapper = $this->createMock(AuditTrailMapper::class);
 
-		$this->service = new SchemaDeletionService(
+		$this->service = \OCA\OpenRegister\Tests\Unit\Service\Support\SchemaDeletionServices::make(
 			$this->db,
-			new SchemaDeletionStores(new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->magicMapper), $this->auditTrailMapper),
+			new SchemaDeletionStores(objects: new SchemaObjectPorts(tables: $this->magicMapper, reader: $this->magicMapper, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess()), definitions: new SchemaDefinitionMappers(registerMapper: $this->registerMapper, schemaMapper: $this->schemaMapper), auditTrailMapper: $this->auditTrailMapper),
 			$this->createMock(LoggerInterface::class)
 		);
 
@@ -152,7 +157,7 @@ class SchemaTeardownKeptRowsTest extends TestCase {
 		$this->magicMapper->method('findAllInRegisterSchemaTable')->willReturnCallback(
 			fn (): array => [$this->plainRow, $this->otherRow]
 		);
-		$this->magicMapper->method('deleteObjectsBySchema')->willReturn(2);
+		$this->magicMapper->method($this->matchesRegularExpression('/^(soft|hard)DeleteAllIn$/'))->willReturn(2);
 
 	}//end setUp()
 
@@ -228,10 +233,10 @@ class SchemaTeardownKeptRowsTest extends TestCase {
 	 */
 	private function expectNothingTouched(): void {
 		$this->db->expects($this->never())->method('commit');
-		$this->magicMapper->expects($this->never())->method('deleteObjectsBySchema');
+		$this->magicMapper->expects($this->never())->method($this->matchesRegularExpression('/^(soft|hard)DeleteAllIn$/'));
 		$this->magicMapper->expects($this->never())->method('dropTable');
 		$this->schemaMapper->expects($this->never())->method('delete');
-		$this->auditTrailMapper->expects($this->never())->method('recordObjectEvent');
+		$this->auditTrailMapper->expects($this->never())->method('writeObjectEvent');
 	}//end expectNothingTouched()
 
 	/**
@@ -241,13 +246,11 @@ class SchemaTeardownKeptRowsTest extends TestCase {
 	 */
 	private function recordAuditEntries(): \ArrayObject {
 		$entries = new \ArrayObject();
-		$this->auditTrailMapper->method('recordObjectEvent')->willReturnCallback(AuditTrailEvents::positional(
+		$this->auditTrailMapper->method('writeObjectEvent')->willReturnCallback(AuditTrailEvents::positional(
 			function (ObjectEntity $object, string $action, array $context, ?string $actorId = null, ?string $actorName = null) use ($entries) {
 				$entries->append(
 					['object' => $object, 'action' => $action, 'context' => $context, 'actor' => $actorId, 'name' => $actorName]
 				);
-
-				return new \OCA\OpenRegister\Db\AuditTrail();
 			}
 		));
 
@@ -419,11 +422,9 @@ class SchemaTeardownKeptRowsTest extends TestCase {
 				$events->append('commit');
 			}
 		);
-		$this->auditTrailMapper->method('recordObjectEvent')->willReturnCallback(AuditTrailEvents::positional(
+		$this->auditTrailMapper->method('writeObjectEvent')->willReturnCallback(AuditTrailEvents::positional(
 			static function (ObjectEntity $object, string $action) use ($events) {
 				$events->append($action);
-
-				return new \OCA\OpenRegister\Db\AuditTrail();
 			}
 		));
 
@@ -581,9 +582,9 @@ class SchemaTeardownKeptRowsTest extends TestCase {
 		);
 		$mapper->method('tableExistsForRegisterSchema')->willThrowException(new RuntimeException('broken'));
 
-		$service = new SchemaDeletionService(
+		$service = \OCA\OpenRegister\Tests\Unit\Service\Support\SchemaDeletionServices::make(
 			$this->db,
-			new SchemaDeletionStores(new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $mapper), $this->auditTrailMapper),
+			new SchemaDeletionStores(objects: new SchemaObjectPorts(tables: $mapper, reader: $mapper, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess()), definitions: new SchemaDefinitionMappers(registerMapper: $this->registerMapper, schemaMapper: $this->schemaMapper), auditTrailMapper: $this->auditTrailMapper),
 			$this->createMock(LoggerInterface::class)
 		);
 
@@ -606,9 +607,9 @@ class SchemaTeardownKeptRowsTest extends TestCase {
 		$mapper->method('tableExistsForRegisterSchema')->willReturn(false);
 		$mapper->expects($this->never())->method('findAllInRegisterSchemaTable');
 
-		$service = new SchemaDeletionService(
+		$service = \OCA\OpenRegister\Tests\Unit\Service\Support\SchemaDeletionServices::make(
 			$this->db,
-			new SchemaDeletionStores(new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $mapper), $this->auditTrailMapper),
+			new SchemaDeletionStores(objects: new SchemaObjectPorts(tables: $mapper, reader: $mapper, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess()), definitions: new SchemaDefinitionMappers(registerMapper: $this->registerMapper, schemaMapper: $this->schemaMapper), auditTrailMapper: $this->auditTrailMapper),
 			$this->createMock(LoggerInterface::class)
 		);
 

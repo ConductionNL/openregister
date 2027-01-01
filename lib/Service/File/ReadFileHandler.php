@@ -21,8 +21,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\File;
 
 use Exception;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ManagedObjectFoldersInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRecordsInterface;
 use OCA\OpenRegister\Service\FileHandlerSupportInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -71,9 +73,9 @@ class ReadFileHandler {
 	/**
 	 * Folder management handler.
 	 *
-	 * @var FolderManagementHandler
+	 * @var ManagedObjectFoldersInterface
 	 */
-	private readonly FolderManagementHandler $folderMgmtHandler;
+	private readonly ManagedObjectFoldersInterface $folderMgmtHandler;
 
 	/**
 	 * Object mapper for magic table operations.
@@ -207,11 +209,11 @@ class ReadFileHandler {
 	 * @param Folder|null $folder The object folder.
 	 * @param string      $file   The file name or path.
 	 *
-	 * @return Node|null The node, or null without a folder or when neither path exists.
+	 * @return File|null The file, or null without a folder, when neither path exists or when it is a folder.
 	 *
 	 * @throws NotPermittedException If the session cannot read the node.
 	 */
-	private function fileInFolderByPath(?Folder $folder, string $file): ?Node {
+	private function fileInFolderByPath(?Folder $folder, string $file): ?File {
 		$pathInfo = $this->fileService->extractFileNameFromPath($file);
 		if ($folder instanceof Folder === false) {
 			return null;
@@ -219,7 +221,7 @@ class ReadFileHandler {
 
 		// First try with just the filename, then with the full path.
 		$node = ($this->nodeAt(folder: $folder, path: $pathInfo['fileName']) ?? $this->nodeAt(folder: $folder, path: $pathInfo['cleanPath']));
-		if ($node === null) {
+		if ($node instanceof File === false) {
 			return null;
 		}
 
@@ -336,7 +338,7 @@ class ReadFileHandler {
 			return $object;
 		}
 
-		return $this->objectMapper->findAcrossAllSources(identifier: $object, _multitenancy: false, _rbac: false)['object'];
+		return $this->objectMapper->findAcross(find: new MagicIdentifierFind(identifier: $object), _rbac: false, _multitenancy: false)['object'];
 	}//end entityOf()
 
 	/**

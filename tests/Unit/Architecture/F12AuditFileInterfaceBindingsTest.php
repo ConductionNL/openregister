@@ -23,18 +23,18 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Service\AuditHashService;
 use OCA\OpenRegister\Service\AuditRechainInterface;
-use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\ComplianceServiceBindings;
 use OCA\OpenRegister\Service\FileReaderInterface;
 use OCA\OpenRegister\Service\FileService;
+use OCA\OpenRegister\Service\FilesServiceBindings;
 use OCA\OpenRegister\Service\FileServiceInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class F12AuditFileInterfaceBindingsTest extends TestCase {
 
 	/**
@@ -50,9 +50,9 @@ final class F12AuditFileInterfaceBindingsTest extends TestCase {
 	 * @var array<class-string, array{class-string, class-string}>
 	 */
 	private const BINDINGS = [
-		AuditRechainInterface::class => [AuditHashService::class, ContractBindings::class],
-		FileReaderInterface::class => [FileService::class, ContractBindings::class],
-		FileServiceInterface::class => [FileService::class, ContractBindings::class],
+		AuditRechainInterface::class => [AuditHashService::class, ComplianceServiceBindings::class],
+		FileReaderInterface::class => [FileService::class, FilesServiceBindings::class],
+		FileServiceInterface::class => [FileService::class, FilesServiceBindings::class],
 	];
 
 	/**
@@ -118,7 +118,7 @@ final class F12AuditFileInterfaceBindingsTest extends TestCase {
 	#[DataProvider('interfaces')]
 	public function testTheInterfaceIsBound(string $contract): void {
 		[$class, $registrar] = self::BINDINGS[$contract];
-		$bindings = constant($registrar . '::BINDINGS');
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
 		$this->assertArrayHasKey($contract, $bindings);
 		$this->assertSame($class, $bindings[$contract]);
 	}//end testTheInterfaceIsBound()

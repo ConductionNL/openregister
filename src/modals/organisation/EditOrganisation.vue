@@ -4,11 +4,11 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="
 			organisationStore.organisationItem?.uuid && !createAnother
-				? t('openregister', 'Edit Organisation')
-				: t('openregister', 'Create Organisation')
+				? t('openregister', 'Edit organisation')
+				: t('openregister', 'Create organisation')
 		"
 		size="large"
 		@update:open="handleDialogOpen">
@@ -68,7 +68,7 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 
 							<GroupSelect
 								v-model="selectedGroups"
-								:label="t('openregister', 'Nextcloud Groups')"
+								:label="t('openregister', 'Nextcloud groups')"
 								:options="availableGroups"
 								:disabled="loading"
 								:loading="loadingGroups"
@@ -117,7 +117,7 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 						<div class="form-editor">
 							<NcTextField
 								:disabled="loading"
-								:label="t('openregister', 'Storage Quota (MB)')"
+								:label="t('openregister', 'Storage quota (MB)')"
 								type="number"
 								:placeholder="t('openregister', '0 = unlimited')"
 								:modelValue="storageQuotaMB"
@@ -126,7 +126,7 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 							<NcTextField
 								:disabled="loading"
 								:label="
-									t('openregister', 'Bandwidth Quota (MB/month)')
+									t('openregister', 'Bandwidth quota (MB/month)')
 								"
 								type="number"
 								:placeholder="t('openregister', '0 = unlimited')"
@@ -138,7 +138,7 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 								:label="
 									t(
 										'openregister',
-										'API Request Quota (requests/day)',
+										'API request quota (requests/day)',
 									)
 								"
 								type="number"
@@ -148,7 +148,7 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 
 							<NcTextField
 								:disabled="loading"
-								:label="t('openregister', 'User Quota')"
+								:label="t('openregister', 'User quota')"
 								type="number"
 								:placeholder="t('openregister', '0 = unlimited')"
 								:modelValue="organisationItem.quota?.users || 0"
@@ -156,7 +156,31 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 
 							<NcTextField
 								:disabled="loading"
-								:label="t('openregister', 'Group Quota')"
+								:label="t('openregister', 'Record quota')"
+								type="number"
+								:placeholder="t('openregister', '0 = unlimited')"
+								:modelValue="organisationItem.quota?.objects || 0"
+								data-testid="organisation-object-quota"
+								@update:modelValue="updateObjectQuota" />
+
+							<NcTextField
+								:disabled="loading"
+								:label="
+									t(
+										'openregister',
+										'Schema the record quota counts',
+									)
+								"
+								:placeholder="t('openregister', 'All schemas')"
+								:modelValue="
+									organisationItem.quota?.objectsSchema || ''
+								"
+								data-testid="organisation-object-quota-schema"
+								@update:modelValue="updateObjectQuotaSchema" />
+
+							<NcTextField
+								:disabled="loading"
+								:label="t('openregister', 'Group quota')"
 								type="number"
 								:placeholder="t('openregister', '0 = unlimited')"
 								:modelValue="organisationItem.quota?.groups || 0"
@@ -210,9 +234,11 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 
 									<!-- Special Rights -->
 									<AppTab
-										:title="t('openregister', 'Special Rights')">
+										:title="t('openregister', 'Special rights')">
 										<SpecialRightsTable
 											:selected="selectedSpecialRights"
+											:readonly="!canChangeSpecialRights"
+											:narrowed="narrowedSpecialRights"
 											:groups="filteredAvailableGroups"
 											@update="updateSpecialRight" />
 									</AppTab>
@@ -260,15 +286,16 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 			:removing="removingUser !== null"
 			@cancel="cancelRemoveUser"
 			@confirm="confirmRemoveUser" />
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { getCurrentUser } from '@nextcloud/auth'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcTextArea,
@@ -296,7 +323,9 @@ import {
 	entityTabs,
 	EVERYONE,
 	everyoneOption,
+	mergeEntries,
 	SPECIAL_RIGHTS,
+	splitEntries,
 } from './organisationRights.js'
 
 /**
@@ -320,7 +349,9 @@ const INITIAL_STATE = {
 	selectedSpecialRights: {
 		agent_use: [],
 		llm_use: [],
+		grant_manage: [],
 	},
+	narrowedSpecialRights: {},
 
 	organisationUsers: [],
 	loadingUsers: false,
@@ -355,18 +386,21 @@ const NEXT_FORM = {
  * @return {Promise<Response>} The response
  */
 function postLeave(uuid, userId) {
-	return fetch(`/index.php/apps/openregister/api/organisations/${uuid}/leave`, withRequestToken({
-		method: 'POST',
-		headers: { 'Content-Type': 'application/json' },
-		body: JSON.stringify({ userId }),
-	}))
+	return fetch(
+		`/index.php/apps/openregister/api/v1/organisations/${uuid}/leave`,
+		withRequestToken({
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ userId }),
+		}),
+	)
 }
 
 export default {
 	name: 'EditOrganisation',
 	components: {
 		GroupSelect,
-		NcDialog,
+		CnDialog,
 		NcTextField,
 		NcTextArea,
 		NcButton,
@@ -398,6 +432,25 @@ export default {
 	computed: {
 		// A <script setup> binding is not on `this`, and a watch path reads `this`.
 		organisationStore: () => organisationStore,
+
+		/**
+		 * Whether this caller may change who holds a special right: an
+		 * administrator, the organisation's owner, or the creator of a new one.
+		 *
+		 * @spec openspec/specs/organisation-special-rights/spec.md#requirement-only-an-administrator-or-the-owner-changes-special-rights-req-osr-005
+		 * @return {boolean} True when the Special rights tab is editable.
+		 */
+		canChangeSpecialRights() {
+			const user = getCurrentUser()
+			if (
+				!this.organisationStore.organisationItem?.uuid
+				|| user?.isAdmin === true
+			) {
+				return true
+			}
+			const owner = this.organisationStore.organisationItem?.owner
+			return Boolean(user?.uid) && owner === user.uid
+		},
 
 		/**
 		 * @spec exclude Names the form item for the quota fields; UI plumbing.
@@ -901,10 +954,10 @@ export default {
 		 * Update special right
 		 *
 		 * @param {object} update The change
-		 * @param {string} update.right The special right (agent_use, llm_use)
+		 * @param {string} update.right The special right (agent_use, llm_use, grant_manage)
 		 * @param {Array} update.groups Array of group objects with {id, name}
 		 * @return {void}
-		 * @spec exclude Reactive setter writing a special-right's group IDs to the local authorization model; UI form plumbing.
+		 * @spec openspec/specs/object-ownership/spec.md
 		 */
 		updateSpecialRight({ right, groups }) {
 			// Initialize authorization if it doesn't exist
@@ -915,8 +968,12 @@ export default {
 			// Convert group objects to array of group IDs
 			const groupIds = groups.map((g) => g.id)
 
-			// Update the authorization
-			this.organisationItem.authorization[right] = groupIds
+			// Update the authorization, keeping the entries narrowed to a register
+			// or schemas that the picker does not edit.
+			this.organisationItem.authorization[right] = mergeEntries(
+				this.narrowedSpecialRights[right],
+				groupIds,
+			)
 
 			// Update the selected special rights for UI binding
 			this.selectedSpecialRights[right] = groups
@@ -926,15 +983,17 @@ export default {
 		 * Initialize special rights from organization authorization
 		 *
 		 * @return {void}
-		 * @spec exclude Seeds the special-rights UI binding from the authorization model on load; modal init plumbing.
+		 * @spec openspec/specs/object-ownership/spec.md
 		 */
 		initializeSpecialRights() {
 			const auth = this.organisationItem.authorization || {}
+			const narrowedByRight = {}
 			SPECIAL_RIGHTS.forEach(({ right }) => {
-				this.selectedSpecialRights[right] = Array.isArray(auth[right])
-					? auth[right].map(this.specialRightGroup)
-					: []
+				const { plain, narrowed } = splitEntries(auth[right])
+				this.selectedSpecialRights[right] = plain.map(this.specialRightGroup)
+				narrowedByRight[right] = narrowed
 			})
+			this.narrowedSpecialRights = narrowedByRight
 		},
 
 		/**

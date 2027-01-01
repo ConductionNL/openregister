@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\MigrationPack;
 use InvalidArgumentException;
 use OCA\OpenRegister\Exception\InvalidPackDefinitionException;
 use OCA\OpenRegister\Service\MigrationPack\PackDefinitionValidator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class PackDefinitionValidatorTest extends TestCase {
@@ -89,20 +90,20 @@ class PackDefinitionValidatorTest extends TestCase {
 		$this->assertStringContainsString('sourceFormat', $errors[0]);
 	}
 
-	/**
-	 * @dataProvider sourceFormatProvider
-	 */
+	#[DataProvider('sourceFormatProvider')]
 	public function testEachAllowedSourceFormatIsAccepted(string $format): void {
 		$this->assertSame([], $this->validator->validate($this->validPack(['sourceFormat' => $format])));
 	}
 
 	public static function sourceFormatProvider(): array {
-		return [['csv'], ['json'], ['excel']];
+		return [
+			'csv'   => ['csv'],
+			'json'  => ['json'],
+			'excel' => ['excel'],
+		];
 	}
 
-	/**
-	 * @dataProvider badVersionProvider
-	 */
+	#[DataProvider('badVersionProvider')]
 	public function testBadVersionIsRejected(mixed $version): void {
 		$errors = $this->validator->validate($this->validPack(['version' => $version]));
 		$this->assertNotEmpty($errors);
@@ -137,12 +138,18 @@ class PackDefinitionValidatorTest extends TestCase {
 		$this->assertContains('Mapping row 1: source is required and must be a non-empty string', $errors);
 	}
 
+	/**
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#scenario-field-mapping-without-a-target-is-rejected
+	 */
 	public function testFieldMappingWithoutTargetIsRejected(): void {
 		$errors = $this->validator->validate($this->validPack(['fieldMappings' => [['source' => 'Name']]]));
 		$this->assertNotEmpty($errors);
 		$this->assertContains('Mapping row 1: target is required and must be a non-empty string', $errors);
 	}
 
+	/**
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#scenario-unknown-transform-type-is-rejected
+	 */
 	public function testUnknownTransformTypeIsRejected(): void {
 		$errors = $this->validator->validate(
 			$this->validPack(
@@ -180,9 +187,7 @@ class PackDefinitionValidatorTest extends TestCase {
 		);
 	}
 
-	/**
-	 * @dataProvider validTransformProvider
-	 */
+	#[DataProvider('validTransformProvider')]
 	public function testEachAllowedTransformTypeWithRequiredFieldsIsAccepted(array $transform): void {
 		$errors = $this->validator->validate(
 			$this->validPack(['fieldMappings' => [['source' => 'Name', 'target' => 'title', 'transform' => $transform]]])

@@ -70,6 +70,7 @@ class ImportSkosCsvCommand extends Command {
 	 *
 	 * @spec openspec/specs/skos-concept-registers/spec.md#requirement-idempotent-skos-import-keyed-on-uri-skos-002
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:vocabulary:import-csv')
 			->setDescription(
@@ -98,6 +99,7 @@ class ImportSkosCsvCommand extends Command {
 	 *
 	 * @spec openspec/specs/skos-concept-registers/spec.md#requirement-idempotent-skos-import-keyed-on-uri-skos-002
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$schemeUri = (string)($input->getOption('scheme-uri') ?? '');
 
@@ -121,27 +123,41 @@ class ImportSkosCsvCommand extends Command {
 	 * @spec openspec/specs/skos-concept-registers/spec.md#requirement-idempotent-skos-import-keyed-on-uri-skos-002
 	 */
 	private function importValueList(InputInterface $input, OutputInterface $output): int {
-		$file = (string)$input->getArgument('file');
 		$meta = self::schemeMeta(input: $input);
-
 		try {
-			$result = $this->vocabulary->importCsvValueList(csvPath: $file, schemeMeta: $meta);
-		} catch (InvalidArgumentException $e) {
-			// A bad path or an empty file is the OPERATOR's mistake, not a
-			// crash: report it as invalid input so a script can tell the two
-			// apart by exit code.
-			$output->writeln('<error>' . $e->getMessage() . '</error>');
-			return Command::INVALID;
+			$result = $this->vocabulary->importCsvValueList(csvPath: (string)$input->getArgument('file'), schemeMeta: $meta);
 		} catch (Throwable $e) {
-			$output->writeln('<error>Import failed: ' . $e->getMessage() . '</error>');
-			return Command::FAILURE;
-		}//end try
+			return self::refusal(error: $e, output: $output);
+		}
 
 		$output->writeln(self::summary(result: $result, schemeUri: $meta['uri']));
 
 		return Command::SUCCESS;
 
 	}//end importValueList()
+
+	/**
+	 * Report a failed import and answer its exit code.
+	 *
+	 * A bad path or an empty file is the OPERATOR's mistake, not a crash:
+	 * report it as invalid input so a script can tell the two apart by exit code.
+	 *
+	 * @param Throwable       $error  What the import threw.
+	 * @param OutputInterface $output Console output.
+	 *
+	 * @return int INVALID for an operator mistake, FAILURE for any other failure.
+	 *
+	 * @spec openspec/specs/skos-concept-registers/spec.md#requirement-idempotent-skos-import-keyed-on-uri-skos-002
+	 */
+	private static function refusal(Throwable $error, OutputInterface $output): int {
+		if ($error instanceof InvalidArgumentException) {
+			$output->writeln('<error>' . $error->getMessage() . '</error>');
+			return Command::INVALID;
+		}
+
+		$output->writeln('<error>Import failed: ' . $error->getMessage() . '</error>');
+		return Command::FAILURE;
+	}//end refusal()
 
 	/**
 	 * The scheme metadata: the URI, and each of title, register and schema that was given.

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -56,62 +56,51 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Share\IAttributes;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 
 /**
  * Task 4.1.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\ObjectGrantsReport
- * @covers \OCA\OpenRegister\Service\Rbac\GrantRuleFit
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\ConditionMatcher
- * @uses   \OCA\OpenRegister\Service\OperatorEvaluator
- * @uses   \OCA\OpenRegister\Service\Rbac\DenyEnforcementMode
- * @uses   \OCA\OpenRegister\Service\Rbac\DenyResolver
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectAccessHistory
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectAccessReport
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectPermissionsResolver
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
- * @uses   \OCA\OpenRegister\Service\Rbac\PermissionCatalogue
- * @uses   \OCA\OpenRegister\Service\Rbac\ShareGrantAttributes
- * @uses   \OCA\OpenRegister\Service\Rbac\PermissionBit
- * @uses \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
- * @uses \OCA\OpenRegister\Db\JsonArrayColumn
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Service\ConditionUserResolvers
- * @uses \OCA\OpenRegister\Service\Rbac\GrantHolder
- * @uses \OCA\OpenRegister\Service\Rbac\GrantReportSources
- * @uses \OCA\OpenRegister\Service\Rbac\GrantRowSet
- * @uses \OCA\OpenRegister\Service\Rbac\GrantRowsQuery
- * @uses \OCA\OpenRegister\Service\Rbac\HeldRule
- * @uses \OCA\OpenRegister\Service\Rbac\HoldersRun
- * @uses \OCA\OpenRegister\Service\Rbac\ObjectAccessReportSources
- * @uses \OCA\OpenRegister\Service\Rbac\PrincipalDirectory
- * @uses \OCA\OpenRegister\Service\Rbac\ReportedPlace
- * @uses \OCA\OpenRegister\Service\Rbac\RuleOrigin
- * @uses \OCA\OpenRegister\Service\Rbac\RoleActionMap
- * @uses   \OCA\OpenRegister\Db\JsonArrayColumn
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses   \OCA\OpenRegister\Service\ConditionUserResolvers
- * @uses   \OCA\OpenRegister\Service\Rbac\GrantHolder
- * @uses   \OCA\OpenRegister\Service\Rbac\GrantReportSources
- * @uses   \OCA\OpenRegister\Service\Rbac\GrantRowSet
- * @uses   \OCA\OpenRegister\Service\Rbac\GrantRowsQuery
- * @uses   \OCA\OpenRegister\Service\Rbac\HeldRule
- * @uses   \OCA\OpenRegister\Service\Rbac\HoldersRun
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectAccessReportSources
- * @uses   \OCA\OpenRegister\Service\Rbac\PrincipalDirectory
- * @uses   \OCA\OpenRegister\Service\Rbac\ReportedPlace
- * @uses   \OCA\OpenRegister\Service\Rbac\RoleActionMap
- * @uses   \OCA\OpenRegister\Service\Rbac\RuleOrigin
- * @uses   \OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ObjectGrantsReport::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\GrantRuleFit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConditionMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OperatorEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEnforcementMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectAccessHistory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectAccessReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectPermissionsResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectScopeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PermissionCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ShareGrantAttributes::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PermissionBit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RecordMetadataConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConditionUserResolvers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantHolder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantReportSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantRowSet::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantRowsQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\HeldRule::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\HoldersRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectAccessReportSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PrincipalDirectory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ReportedPlace::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RuleOrigin::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RoleActionMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ObjectTrailReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\NestedMatchPath::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ObjectGrantsReportTest extends TestCase {
 
 	/**
@@ -279,6 +268,47 @@ class ObjectGrantsReportTest extends TestCase {
 	}//end testAFittingConditionalSchemaRuleIsARow()
 
 	/**
+	 * A group a schema rule and the object's own block both name is one row, at the wider level.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	public function testRulesForOneGroupAtTwoLevelsAreOneRowAtTheWiderLevel(): void {
+		$report = $this->rowsFor(
+			schemaBlock: ['read' => [self::TEAM_RULE]],
+			objectBlock: ['read' => ['woo-team'], 'update' => ['woo-team']]
+		);
+
+		$rows = $this->rowsNaming(report: $report, principalId: 'woo-team');
+		$this->assertCount(1, $rows);
+		$this->assertSame('rule:schema:group:woo-team', $rows[0]['id']);
+		$this->assertSame('schema', $rows[0]['level']);
+		$this->assertSame(['read', 'update'], $rows[0]['verbs']);
+	}//end testRulesForOneGroupAtTwoLevelsAreOneRowAtTheWiderLevel()
+
+	/**
+	 * An app a rule names is an `app` row with its app id as its name, and a `principalTypes` filter can leave it out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	public function testAnAppARuleNamesIsAnAppRow(): void {
+		$report = $this->rowsFor(schemaBlock: ['read' => ['app:portaliq', 'woo-team'], 'create' => ['app:portaliq']]);
+
+		$rows = $this->rowsNaming(report: $report, principalId: 'portaliq');
+		$this->assertCount(1, $rows);
+		$this->assertSame(['type' => 'app', 'id' => 'portaliq', 'displayName' => 'portaliq'], $rows[0]['principal']);
+		$this->assertSame('rule:schema:app:portaliq', $rows[0]['id']);
+		$this->assertSame([], $this->rowsNaming(report: $report, principalId: 'app:portaliq'));
+
+		$people = $this->rowsFor(schemaBlock: ['read' => ['app:portaliq', 'woo-team']], types: ['user', 'group']);
+		$this->assertSame([], $this->rowsNaming(report: $people, principalId: 'portaliq'));
+		$this->assertCount(1, $this->rowsNaming(report: $people, principalId: 'woo-team'));
+	}//end testAnAppARuleNamesIsAnAppRow()
+
+	/**
 	 * The record's own organisation, not an `@self` block in its data, decides whether a rule on `_organisation` fits.
 	 *
 	 * @return void
@@ -291,14 +321,14 @@ class ObjectGrantsReportTest extends TestCase {
 			record: ['caseType' => 'ct-1', '@self' => ['organisation' => 'org-a']],
 			organisation: 'org-b'
 		);
-		$this->assertSame(expected: [], actual: $this->rowsNaming(report: $forged, principalId: 'woo-team'));
+		$this->assertSame([], $this->rowsNaming(report: $forged, principalId: 'woo-team'));
 
 		$own = $this->rowsFor(
 			schemaBlock: ['read' => [$orgRule]],
 			record: ['caseType' => 'ct-1', '@self' => ['organisation' => 'org-b']],
 			organisation: 'org-a'
 		);
-		$this->assertCount(expectedCount: 1, haystack: $this->rowsNaming(report: $own, principalId: 'woo-team'));
+		$this->assertCount(1, $this->rowsNaming(report: $own, principalId: 'woo-team'));
 	}//end testTheRecordsOwnOrganisationDecidesTheFit()
 
 	/**
@@ -517,4 +547,22 @@ class ObjectGrantsReportTest extends TestCase {
 
 		$this->assertSame([], $this->rowsNaming($report, 'waarnemers'));
 	}//end testARowLeftWithoutVerbsIsDropped()
+
+	/**
+	 * An enforcing deny whose condition does not fit the record removes nothing.
+	 *
+	 * @return void
+	 */
+	public function testADenyThatDoesNotFitTheRecordRemovesNothing(): void {
+		$block = [
+			'read'   => [self::TEAM_RULE],
+			'update' => [self::TEAM_RULE],
+			'deny'   => ['update' => [['group' => 'woo-team', 'match' => ['caseType' => ['$in' => ['ct-ander']]]]]],
+		];
+
+		$report = $this->rowsFor(schemaBlock: $block, denyMode: DenyEnforcementMode::MODE_ENFORCING);
+
+		$this->assertSame(['read', 'update'], $this->rowsNaming($report, 'woo-team')[0]['verbs']);
+		$this->assertSame('enforcing', $report['denyEnforcement']);
+	}//end testADenyThatDoesNotFitTheRecordRemovesNothing()
 }//end class

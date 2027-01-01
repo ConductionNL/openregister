@@ -23,7 +23,7 @@ use OCA\OpenRegister\Service\PropertyAccessRequest;
 use OCA\OpenRegister\Service\PropertyWriteCheck;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 use OCA\OpenRegister\Service\Rbac\OmittedWriteOnly;
 
 /**
@@ -64,7 +64,7 @@ final class BulkRowPropertyAuthorization {
 	/**
 	 * The stored row's match envelope (business data with `@self` from the record), empty on a create.
 	 *
-	 * @var array<string, mixed>
+	 * @var array<int|string, mixed>
 	 */
 	private readonly array $record;
 
@@ -93,7 +93,11 @@ final class BulkRowPropertyAuthorization {
 	 */
 	public function refusal(array $object, bool $isCreate): ?string {
 		$unauthorized = $this->propertyRbac->getUnauthorizedProperties(
-			write: new PropertyWriteCheck(schema: $this->schema, request: new PropertyAccessRequest(object: $this->record, isCreate: $isCreate), incoming: self::incoming(object: $object))
+			write: new PropertyWriteCheck(
+				schema: $this->schema,
+				request: new PropertyAccessRequest(object: $this->record, isCreate: $isCreate),
+				incoming: self::incoming(object: $object)
+			)
 		);
 		if ($unauthorized === []) {
 			return null;

@@ -36,7 +36,7 @@ use OCA\OpenRegister\Service\ContactPlacement;
 /**
  * People on objects: the service that links a user or a contact in a role.
  *
- * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md
+ * @spec openspec/specs/people-on-objects/spec.md
  */
 class PersonLinkServiceTest extends TestCase {
 
@@ -152,7 +152,7 @@ class PersonLinkServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
 	 */
 	public function testAUserPayloadWritesAUserLinkAndAnnouncesIt(): void {
 		$this->schemaDeclaresRoles();
@@ -175,7 +175,7 @@ class PersonLinkServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
 	 */
 	public function testAContactPayloadWritesAContactLink(): void {
 		$this->schemaDeclaresRoles();
@@ -214,7 +214,7 @@ class PersonLinkServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
 	 */
 	public function testARoleOutsideTheVocabularyIsRefused(): void {
 		$this->schemaDeclaresRoles();
@@ -235,7 +235,7 @@ class PersonLinkServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
 	 */
 	public function testASchemaWithoutAVocabularyTakesAnyRole(): void {
 		$this->schemas->method('find')->willReturn(new Schema());
@@ -254,7 +254,7 @@ class PersonLinkServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
 	 */
 	public function testValidityAndNoteAreStoredOnTheLink(): void {
 		$this->schemaDeclaresRoles();
@@ -287,7 +287,7 @@ class PersonLinkServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-can-be-updated-and-removed-per-role
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-can-be-updated-and-removed-per-role
 	 */
 	public function testAnUpdateSetsTheEndDateAndKeepsTheRole(): void {
 		$this->schemaDeclaresRoles();
@@ -312,7 +312,7 @@ class PersonLinkServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
 	 */
 	public function testAnUpdateToARoleOutsideTheVocabularyIsRefused(): void {
 		$this->schemaDeclaresRoles();
@@ -335,7 +335,7 @@ class PersonLinkServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-can-be-updated-and-removed-per-role
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-can-be-updated-and-removed-per-role
 	 */
 	public function testARoleChangeOnAContactLinkUpdatesTheVcard(): void {
 		$this->schemaDeclaresRoles();
@@ -355,7 +355,7 @@ class PersonLinkServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-can-be-updated-and-removed-per-role
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-can-be-updated-and-removed-per-role
 	 */
 	public function testUnlinkWithoutARoleRemovesThemAll(): void {
 		$first = $this->storedLink(role: 'handler');
@@ -386,7 +386,7 @@ class PersonLinkServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-can-be-updated-and-removed-per-role
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-can-be-updated-and-removed-per-role
 	 */
 	public function testUnlinkWithARoleRemovesOnlyThatLink(): void {
 		$link = $this->storedLink(role: 'initiator');
@@ -417,7 +417,7 @@ class PersonLinkServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
 	 */
 	public function testTheListingGroupsByRoleAndCarriesTheVocabulary(): void {
 		$this->schemaDeclaresRoles();

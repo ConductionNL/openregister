@@ -11,11 +11,16 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use DateTime;
 use DateTimeImmutable;
+use DateTimeZone;
 use OCA\OpenRegister\Controller\DeletedController;
 use OCA\OpenRegister\Controller\Support\DeletedAccess;
 use OCA\OpenRegister\Controller\Support\DeletedControllerServices;
 use OCA\OpenRegister\Controller\Support\DeletedStore;
+use OCA\OpenRegister\Db\AuditTrail;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Kernel\Contracts\Value\DestructionQuery;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\DeletedFilter;
@@ -62,10 +67,22 @@ class DeletedControllerSyncFilterTest extends TestCase {
 	private RegisterMapper&MockObject $registers;
 	private SchemaMapper&MockObject $schemas;
 	private IGroupManager&MockObject $groups;
+	private AuditTrailMapper&MockObject $audit;
+
+	/** Whether the store is wired with a schema mapper. */
+	private bool $withSchemaMapper = true;
 
 	protected function setUp(): void {
 		$this->objects = $this->createMock(MagicMapper::class);
-		$this->objects->method('findDeletedAcrossAllMagicTables')->willReturnCallback(
+		// The trash list reads its page and total in one walk; here that walk answers what this test's
+		// list and count stubs answer, so their expectations still describe the one walk.
+		$this->objects->method('findDeletedPageAcrossAllMagicTables')->willReturnCallback(
+			fn (ListQuery $page, array $access = [], $filter = null): array => [
+				'objects' => $this->objects->findDeletedAcross($page, ($access['rbac'] ?? true), ($access['multitenancy'] ?? true), $filter),
+				'total'   => $this->objects->countDeletedAcrossAllMagicTables(($access['rbac'] ?? true), ($access['multitenancy'] ?? true), $filter),
+			]
+		);
+		$this->objects->method('findDeletedAcross')->willReturnCallback(
 			function (...$args): array {
 				$this->calls['list'][] = $args;
 				return [];
@@ -105,6 +122,7 @@ class DeletedControllerSyncFilterTest extends TestCase {
 		);
 
 		$this->groups = $this->createMock(IGroupManager::class);
+		$this->audit = $this->createMock(AuditTrailMapper::class);
 	}
 
 	/**
@@ -129,19 +147,18 @@ class DeletedControllerSyncFilterTest extends TestCase {
 			$this->createMock(DeletionWindowService::class),
 			$this->createMock(DestroyRightService::class),
 			$this->createMock(RetentionClockService::class),
-			new DestructionServices($this->createMock(DestructionScopeService::class), $this->createMock(DestructionRecorder::class)),
+			new DestructionServices($this->createMock(DestructionScopeService::class), $this->createMock(DestructionRecorder::class), $this->createMock(\OCA\OpenRegister\Service\Deletion\DestroyRightService::class), $this->createMock(\OCA\OpenRegister\Service\Deletion\RetentionClockService::class)),
 		);
 
 		return new DeletedController(
-			'openregister',
 			$request,
 			new DeletedControllerServices(
 				store: new DeletedStore(
 					objectEntityMapper: $this->objects,
 					registerMapper: $this->registers,
-					auditTrailMapper: $this->createMock(AuditTrailMapper::class),
+					auditTrailMapper: $this->audit,
 					deletion: $deletion,
-					schemaMapper: $this->schemas,
+					schemaMapper: ($this->withSchemaMapper === true ? $this->schemas : null),
 				),
 				access: new DeletedAccess(
 					authorizer: new DeletedObjectAuthorizer(
@@ -198,6 +215,9 @@ class DeletedControllerSyncFilterTest extends TestCase {
 		$this->assertNull($filter->deletedSince);
 	}
 
+	/**
+	 * @spec openspec/specs/incremental-sync/spec.md#scenario-a-malformed-date-is-refused
+	 */
 	public function testAMalformedDeletedSinceIsRefusedByName(): void {
 		foreach (['yesterday', '2026-13-45T00:00:00Z', '05-10-2026', ['2026-10-05']] as $since) {
 			$this->params = ['deletedSince' => $since];
@@ -213,6 +233,20 @@ class DeletedControllerSyncFilterTest extends TestCase {
 		$this->assertSame([], $this->calls['count']);
 	}
 
+	public function testADateThatDoesNotExistIsRefusedNotRolledOver(): void {
+		// 31 February parses, with a warning, as 3 March; a sync from it would silently skip three days.
+		$this->params = ['deletedSince' => '2026-02-31'];
+
+		$response = $this->controller()->index();
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame('deletedSince', $response->getData()['parameter']);
+		$this->assertSame([], $this->calls['list']);
+	}
+
+	/**
+	 * @spec openspec/specs/incremental-sync/spec.md#scenario-an-unknown-schema-is-refused
+	 */
 	public function testAnUnknownSchemaOrRegisterIsNotFound(): void {
 		foreach ([['schema' => 'does-not-exist'], ['register' => 'nowhere']] as $params) {
 			$this->params = $params;
@@ -221,6 +255,27 @@ class DeletedControllerSyncFilterTest extends TestCase {
 
 			$this->assertSame(404, $response->getStatus());
 			$this->assertSame(array_key_first($params), $response->getData()['parameter']);
+		}
+
+		$this->assertSame([], $this->calls['list']);
+	}
+
+	/**
+	 * A filter sent as a list (`?register[]=school`) names no register: 404 naming it, nothing looked up or listed.
+	 */
+	public function testAFilterSentAsAListIsNotFound(): void {
+		$this->registers = $this->createMock(RegisterMapper::class);
+		$this->registers->expects($this->never())->method('find');
+		$this->schemas = $this->createMock(SchemaMapper::class);
+		$this->schemas->expects($this->never())->method('find');
+
+		foreach ([['register' => ['school']], ['schema' => ['lesson', 'course']]] as $params) {
+			$this->params = $params;
+
+			$response = $this->controller()->index();
+
+			$this->assertSame(404, $response->getStatus());
+			$this->assertSame(['error' => 'Unknown ' . array_key_first($params), 'parameter' => array_key_first($params)], $response->getData());
 		}
 
 		$this->assertSame([], $this->calls['list']);
@@ -236,5 +291,139 @@ class DeletedControllerSyncFilterTest extends TestCase {
 		$response = $this->controller(admin: false)->index();
 
 		$this->assertSame(404, $response->getStatus());
+	}
+
+	/**
+	 * REQ-SYNC-004 / task 4.2: a write committed while the list read runs is at or after the watermark.
+	 *
+	 * The listing stub writes an object mid-query and then keeps the query
+	 * running past the next second, so a watermark taken after the query
+	 * instead of before it would land later than that write.
+	 */
+	public function testTheWatermarkIsNotLaterThanAWriteDuringTheRead(): void {
+		$written = null;
+		$this->objects = $this->createMock(MagicMapper::class);
+		// The trash list reads its page and total in one walk; here that walk answers what this test's
+		// list and count stubs answer, so their expectations still describe the one walk.
+		$this->objects->method('findDeletedPageAcrossAllMagicTables')->willReturnCallback(
+			fn (ListQuery $page, array $access = [], $filter = null): array => [
+				'objects' => $this->objects->findDeletedAcross($page, ($access['rbac'] ?? true), ($access['multitenancy'] ?? true), $filter),
+				'total'   => $this->objects->countDeletedAcrossAllMagicTables(($access['rbac'] ?? true), ($access['multitenancy'] ?? true), $filter),
+			]
+		);
+		$this->objects->method('findDeletedAcross')->willReturnCallback(
+			static function () use (&$written): array {
+				$written = new DateTimeImmutable('now');
+				usleep(1100000);
+				return [];
+			}
+		);
+		$this->objects->method('countDeletedAcrossAllMagicTables')->willReturn(0);
+
+		$response = $this->controller()->index();
+
+		$watermark = $response->getData()['syncWatermark'];
+		$this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+00:00$/', $watermark);
+		$this->assertLessThanOrEqual($written->getTimestamp(), (new DateTimeImmutable($watermark))->getTimestamp());
+	}
+
+	public function testARefusalCarriesNoWatermark(): void {
+		$this->params = ['deletedSince' => 'yesterday'];
+
+		$response = $this->controller()->index();
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertArrayNotHasKey('syncWatermark', $response->getData());
+	}
+	/**
+	 * @spec openspec/specs/incremental-sync/spec.md#scenario-an-unbounded-destroyed-scan-is-refused
+	 */
+	public function testDestroyedTombstonesWithoutDeletedSinceAreRefusedByName(): void {
+		$this->params = ['_includeDestroyed' => 'true'];
+		$this->audit->expects($this->never())->method('findDestructions');
+
+		$response = $this->controller()->index();
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame('deletedSince', $response->getData()['parameter']);
+		$this->assertStringContainsString('deletedSince', $response->getData()['error']);
+		$this->assertSame([], $this->calls['list']);
+	}
+
+	/**
+	 * A non-admin's tombstones are only the destructions the caller may read; another user's is withheld.
+	 *
+	 * @spec openspec/specs/incremental-sync/spec.md#scenario-a-tombstone-outside-the-callers-read-scope-is-withheld
+	 *
+	 * @return void
+	 */
+	public function testDestroyedTombstonesFollowTheBinRowsWithinTheCallersOwnRecords(): void {
+		$this->params = ['_includeDestroyed' => 'true', 'schema' => 'lesson', 'deletedSince' => '2026-10-02T00:00:00+00:00'];
+
+		$mine = new AuditTrail();
+		$mine->setObjectUuid('gone-1');
+		$mine->setRegister(3);
+		$mine->setSchema(7);
+		$mine->setUser('alice');
+		$mine->setCreated(new DateTime('2026-10-04 09:12:00', new DateTimeZone('UTC')));
+		$mine->setChanged(['name' => 'Jansen']);
+
+		$theirs = new AuditTrail();
+		$theirs->setObjectUuid('gone-2');
+		$theirs->setUser('bob');
+
+		$asked = [];
+		$this->audit->method('findDestructions')->willReturnCallback(
+			static function (DestructionQuery $query) use (&$asked, $mine, $theirs): array {
+				$asked[] = $query;
+				return [$mine, $theirs];
+			}
+		);
+		$this->audit->method('countDestructions')->willReturn(1);
+		$this->audit->method('oldestDestruction')->willReturn(new DateTimeImmutable('2026-09-01T00:00:00+00:00'));
+
+		$response = $this->controller(admin: false)->index();
+
+		$this->assertSame(200, $response->getStatus());
+		$data = $response->getData();
+		$this->assertSame(
+			[['id' => 'gone-1', 'register' => 3, 'schema' => 7, 'destroyedAt' => '2026-10-04T09:12:00+00:00', 'tombstone' => true]],
+			$data['results']
+		);
+		$this->assertSame(3, $data['total']);
+		$this->assertSame('2026-09-01T00:00:00+00:00', $data['destroyedCoverageFrom']);
+		$this->assertSame('alice', $asked[0]->actor);
+		$this->assertSame(7, $asked[0]->schemaId);
+		$this->assertEquals(new DateTimeImmutable('2026-10-02T00:00:00+00:00'), $asked[0]->since);
+	}
+
+	public function testAnAdministratorReadsEveryDestructionAndWithoutTheFlagNoneIsRead(): void {
+		$this->params = ['_includeDestroyed' => '1', 'deletedSince' => '2026-10-02T00:00:00+00:00'];
+		$asked = [];
+		$this->audit->method('findDestructions')->willReturnCallback(
+			static function (DestructionQuery $query) use (&$asked): array {
+				$asked[] = $query;
+				return [];
+			}
+		);
+
+		$this->controller()->index();
+		$this->assertCount(1, $asked);
+		$this->assertNull($asked[0]->actor);
+
+		$this->params = ['deletedSince' => '2026-10-02T00:00:00+00:00'];
+		$response = $this->controller()->index();
+		$this->assertCount(1, $asked);
+		$this->assertArrayNotHasKey('destroyedCoverageFrom', $response->getData());
+	}
+
+	public function testWithoutASchemaMapperASchemaFilterIsNotFoundAndNothingIsListed(): void {
+		$this->withSchemaMapper = false;
+		$this->params = ['schema' => 'lesson'];
+
+		$response = $this->controller()->index();
+
+		$this->assertSame([404, ['error' => 'Unknown schema', 'parameter' => 'schema']], [$response->getStatus(), $response->getData()]);
+		$this->assertSame([], $this->calls['list']);
 	}
 }

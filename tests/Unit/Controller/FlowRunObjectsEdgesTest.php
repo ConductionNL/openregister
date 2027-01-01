@@ -18,7 +18,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+ * @spec openspec/specs/flow-object-attribution/spec.md
  */
 
 declare(strict_types=1);
@@ -91,6 +91,9 @@ final class FlowRunObjectsEdgesTest extends TestCase {
 		return $run;
 	}
 
+	/**
+	 * @spec openspec/specs/flow-object-attribution/spec.md#requirement-a-run-reports-the-objects-it-touched-grouped-by-node
+	 */
 	public function testASuspendedRunReportsWhatItTouchedSoFar(): void {
 		$row = new AuditTrail();
 		$row->setUuid('a-1');

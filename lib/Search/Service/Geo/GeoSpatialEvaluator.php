@@ -103,6 +103,29 @@ class GeoSpatialEvaluator {
 	}//end matchesPredicate()
 
 	/**
+	 * The distance in metres from a centre to a row geometry's representative point; null without a usable point.
+	 *
+	 * @param array|null $rowGeometry The row's GeoJSON geometry.
+	 * @param GeoPoint   $centre      The centre of the near filter.
+	 *
+	 * @return float|null
+	 *
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#scenario-req-geo-004-filter-objects-within-radius-of-a-point
+	 */
+	public function distanceMeters(?array $rowGeometry, GeoPoint $centre): ?float {
+		if ($rowGeometry === null) {
+			return null;
+		}
+
+		$point = $this->extractRepresentativePoint(geometry: $rowGeometry);
+		if ($point === null) {
+			return null;
+		}
+
+		return $this->haversineMeters(from: $centre, to: new GeoPoint((float)$point[0], (float)$point[1]));
+	}//end distanceMeters()
+
+	/**
 	 * Compute the great-circle distance in meters between two lon/lat pairs.
 	 *
 	 * @param GeoPoint $from Point A.
@@ -118,8 +141,8 @@ class GeoSpatialEvaluator {
 		$dPhi = deg2rad(($to->lat - $from->lat));
 		$dLam = deg2rad(($to->lon - $from->lon));
 
-		$a = (sin($dPhi / 2) ** 2) + cos($phi1) * cos($phi2) * (sin($dLam / 2) ** 2);
-		$c = 2 * atan2(sqrt($a), sqrt(1 - $a));
+		$a = (sin($dPhi / 2.0) ** 2.0) + cos($phi1) * cos($phi2) * (sin($dLam / 2.0) ** 2.0);
+		$c = 2.0 * atan2(sqrt($a), sqrt(1.0 - $a));
 		return self::EARTH_RADIUS_M * $c;
 	}//end haversineMeters()
 
@@ -334,7 +357,7 @@ class GeoSpatialEvaluator {
 	 *
 	 * @return ?array `[lon, lat]`, or null when the vertex is not a numeric pair.
 	 */
-	private function numericPair(mixed $pair): ?array {
+	private function numericPair(mixed $pair): array|null {
 		if (is_array($pair) === false || count($pair) < 2 || is_numeric($pair[0]) === false || is_numeric($pair[1]) === false) {
 			return null;
 		}
@@ -375,7 +398,7 @@ class GeoSpatialEvaluator {
 			return null;
 		}
 
-		return [(array_sum(array_column($points, 0)) / $count), (array_sum(array_column($points, 1)) / $count)];
+		return [((float) array_sum(array_column($points, 0)) / (float) $count), ((float) array_sum(array_column($points, 1)) / (float) $count)];
 	}//end ringCentroid()
 
 	/**
@@ -495,7 +518,7 @@ class GeoSpatialEvaluator {
 	 *
 	 * @return array<int, array<int, array<int, array<int, float>>>>
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-geo-metadata-kaart/tasks.md#task-2
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md
 	 */
 	private function extractPolygons(array $geometry): array {
 		$type = ($geometry['type'] ?? null);

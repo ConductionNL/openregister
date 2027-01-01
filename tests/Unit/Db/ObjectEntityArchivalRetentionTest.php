@@ -14,10 +14,10 @@ declare(strict_types=1);
  * @author   Conduction Development Team <dev@conduction.nl>
  * @license  EUPL-1.2
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-6.2
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md
  */
 
-namespace Unit\Db;
+namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use PHPUnit\Framework\TestCase;

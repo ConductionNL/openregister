@@ -34,7 +34,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/enhanced-audit-trail/spec.md
+ * @spec openspec/specs/enhanced-audit-trail/spec.md
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ use OCP\Migration\IOutput;
 /**
  * Add the cause and its run to the audit trail.
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/enhanced-audit-trail/spec.md
+ * @spec openspec/specs/enhanced-audit-trail/spec.md
  */
 class Version1Date20260918171500 extends TargetedMigrationStep {
 
@@ -69,8 +69,9 @@ class Version1Date20260918171500 extends TargetedMigrationStep {
 	 *
 	 * @return ISchemaWrapper The schema, changed or not.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/enhanced-audit-trail/spec.md
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
@@ -86,8 +87,19 @@ class Version1Date20260918171500 extends TargetedMigrationStep {
 			return $schema;
 		}
 
-		$table = $schema->getTable(tableName: self::TABLE_AUDIT);
+		$this->addCause(table: $schema->getTable(tableName: self::TABLE_AUDIT));
 
+		return $schema;
+	}//end changeTargetedSchema()
+
+	/**
+	 * Add the cause and cause_run columns and their index, each only when missing.
+	 *
+	 * @param object $table The audit trail table (an ITable or a Doctrine Table).
+	 *
+	 * @return void
+	 */
+	private function addCause(object $table): void {
 		if ($table->hasColumn('cause') === false) {
 			// 32, because the vocabulary is six words and the longest is nine
 			// characters. A wider column would invite somebody to put a
@@ -102,7 +114,5 @@ class Version1Date20260918171500 extends TargetedMigrationStep {
 		if ($table->hasIndex('or_audit_cause') === false) {
 			$table->addIndex(['cause', 'cause_run'], 'or_audit_cause');
 		}
-
-		return $schema;
-	}//end changeTargetedSchema()
+	}//end addCause()
 }//end class

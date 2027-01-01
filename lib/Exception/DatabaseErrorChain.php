@@ -37,7 +37,7 @@ final class DatabaseErrorChain {
 	 *
 	 * @return \Exception|null The database error.
 	 */
-	public static function causeOf(Throwable $failure): ?\Exception {
+	public static function causeOf(Throwable $failure): \Exception|null {
 		for ($cause = $failure; $cause !== null; $cause = $cause->getPrevious()) {
 			if ($cause instanceof DBException || $cause instanceof DbalException || $cause instanceof PDOException) {
 				return $cause;
@@ -46,4 +46,26 @@ final class DatabaseErrorChain {
 
 		return null;
 	}//end causeOf()
+
+	/**
+	 * The SQLSTATE the failure's chain names, or null.
+	 *
+	 * Read from the messages, because the drivers and Nextcloud's wrapper all
+	 * carry it there as `SQLSTATE[xxxxx]` while only some expose it as a field.
+	 *
+	 * @param Throwable $failure The failure.
+	 *
+	 * @return string|null The five-character SQLSTATE.
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md
+	 */
+	public static function sqlState(Throwable $failure): ?string {
+		for ($cause = $failure; $cause !== null; $cause = $cause->getPrevious()) {
+			if (preg_match('/SQLSTATE\[([0-9A-Z]{5})\]/', $cause->getMessage(), $match) === 1) {
+				return $match[1];
+			}
+		}
+
+		return null;
+	}//end sqlState()
 }//end class

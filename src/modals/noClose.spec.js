@@ -1,4 +1,4 @@
-/**
+/*!
  * NcDialog reads noClose. A dialog that must be answered through its buttons
  * says so with that prop, because a close button would leave the navigation
  * store pointing at a dialog nothing shows any more.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { readdirSync, readFileSync } from 'fs'
 import { join } from 'path'
 
@@ -33,7 +34,10 @@ describe('dialogs without a close button', () => {
 	})
 
 	it('include every confirm dialog', () => {
-		const frame = readFileSync(join(__dirname, 'shared/ConfirmDialogFrame.vue'), 'utf8')
-		expect(frame).toMatch(/<NcDialog[^>]*\bnoClose\b/)
+		const frame = readFileSync(
+			join(__dirname, 'shared/ConfirmDialogFrame.vue'),
+			'utf8',
+		)
+		expect(frame).toMatch(/<CnDialog[^>]*\bnoClose\b/)
 	})
 })

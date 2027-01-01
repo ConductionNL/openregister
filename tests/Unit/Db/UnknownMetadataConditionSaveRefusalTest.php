@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\RegisterWriteRules;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Exception\AuthorizationBlockException;
@@ -33,6 +34,8 @@ use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -40,32 +43,33 @@ use ReflectionProperty;
 
 /**
  * The schema and register saves refuse an unknown metadata condition, naming the key and the rule.
- *
- * @covers \OCA\OpenRegister\Db\SchemaMapper
- * @covers \OCA\OpenRegister\Db\RegisterMapper
- * @covers \OCA\OpenRegister\Service\Rbac\MetadataConditionFindings
- * @uses \OCA\OpenRegister\Service\Rbac\StoredRuleBlocks
- * @covers \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
- * @covers \OCA\OpenRegister\Service\Rbac\RuleColumns
- * @covers \OCA\OpenRegister\Service\Rbac\UnknownRuleKeyFindings
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Event\PermissionsDeclaringEvent
- * @uses   \OCA\OpenRegister\Exception\AuthorizationBlockException
- * @uses   \OCA\OpenRegister\Service\Rbac\AuthorizationDenyValidator
- * @uses   \OCA\OpenRegister\Service\Rbac\DenyEntryMatcher
- * @uses   \OCA\OpenRegister\Service\Rbac\DenyResolver
- * @uses   \OCA\OpenRegister\Service\Rbac\PermissionCatalogue
- * @uses \OCA\OpenRegister\Db\SchemaMapper\AuthorizationBlockCheck
- * @uses \OCA\OpenRegister\Db\JsonArrayColumn
- * @uses \OCA\OpenRegister\Db\Schema\DeclaredActions
- * @uses \OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators
- * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationEdit
- * @uses \OCA\OpenRegister\Service\Rbac\GrantDeclaration
- * @uses \OCA\OpenRegister\Service\Rbac\RbacChecks
- * @uses \OCA\OpenRegister\Service\Rbac\SchemaSave
  */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\RegisterMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\MetadataConditionFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\StoredRuleBlocks::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\RecordMetadataConditions::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\RuleColumns::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\UnknownRuleKeyFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\PermissionsDeclaringEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\AuthorizationBlockException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AuthorizationDenyValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEntryMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PermissionCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AuthorizationBlockCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\DeclaredActions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AuthorizationEdit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RbacChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\SchemaSave::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\NestedMatchPath::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterWriteRules::class)]
 class UnknownMetadataConditionSaveRefusalTest extends TestCase {
 
 	/**
@@ -83,22 +87,31 @@ class UnknownMetadataConditionSaveRefusalTest extends TestCase {
 
 		$dispatcher = $reflection->getProperty('eventDispatcher');
 		$dispatcher->setAccessible(true);
-		$dispatcher->setValue($mapper, $this->createMock(originalClassName: IEventDispatcher::class));
+		$dispatcher->setValue($mapper, $this->createMock(IEventDispatcher::class));
 
-		$result = $this->createMock(originalClassName: IResult::class);
+		$result = $this->createMock(IResult::class);
 		$result->method('fetch')->willReturn($row ?? false);
-		$queryBuilder = $this->createMock(originalClassName: IQueryBuilder::class);
+		$queryBuilder = $this->createMock(IQueryBuilder::class);
 		foreach (['select', 'from', 'where'] as $step) {
 			$queryBuilder->method($step)->willReturnSelf();
 		}
 
-		$queryBuilder->method('expr')->willReturn($this->createMock(originalClassName: IExpressionBuilder::class));
+		$queryBuilder->method('expr')->willReturn($this->createMock(IExpressionBuilder::class));
 		$queryBuilder->method('executeQuery')->willReturn($result);
-		$connection = $this->createMock(originalClassName: IDBConnection::class);
+		$connection = $this->createMock(IDBConnection::class);
 		$connection->method('getQueryBuilder')->willReturn($queryBuilder);
 		$db = new ReflectionProperty(QBMapper::class, 'db');
 		$db->setAccessible(true);
 		$db->setValue($mapper, $connection);
+
+		if ($mapperClass === RegisterMapper::class) {
+			$rules = new RegisterWriteRules(
+				db: $connection,
+				eventDispatcher: $this->createMock(IEventDispatcher::class)
+			);
+			(new \ReflectionMethod(RegisterWriteRules::class, 'validateAuthorizationDeny'))->invoke($rules, $entity);
+			return;
+		}
 
 		$method = $reflection->getMethod('validateAuthorizationDeny');
 		$method->setAccessible(true);
@@ -256,9 +269,8 @@ class UnknownMetadataConditionSaveRefusalTest extends TestCase {
 	 * @param string $rule          How the message names the rule.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusedSchemas
 	 */
+	#[DataProvider('refusedSchemas')]
 	public function testASchemaRuleOnPublishedIsRefused(array $authorization, array $properties, string $rule): void {
 		try {
 			$this->validateAsTheSaveDoes(mapperClass: SchemaMapper::class, entity: $this->schemaWith($authorization, $properties));

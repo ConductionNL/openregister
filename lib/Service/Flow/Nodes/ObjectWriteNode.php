@@ -17,9 +17,12 @@
  * THE THREE THINGS THIS NODE REFUSES TO DO
  * ----------------------------------------
  *  1. **Write without an owner.** Every write runs as `context.triggeredBy`,
- *     passed explicitly. No system user, no `runAsSystem()`, no owner named in
- *     the step's own configuration. A flow is authored data; if a flow could
- *     write past RBAC then authoring a flow would be a privilege escalation.
+ *     passed explicitly. No system user, no `runAsSystem()`, no acting user
+ *     named in the step's own configuration. A flow is authored data; if a flow
+ *     could write past RBAC then authoring a flow would be a privilege escalation.
+ *     The `owner` option names who OWNS the written object, never who writes
+ *     it: the run identity still writes, and may only name an owner where it may
+ *     assign records ({@see ObjectWriteOwner}).
  *     A run with no resolvable owner writes nothing and says why — which is a
  *     live state today, since MCP-triggered runs carry a null `triggeredBy`
  *     (ConductionNL/openregister#2158).
@@ -114,7 +117,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+ * @spec openspec/specs/flow-object-write-node/spec.md
  */
 
 declare(strict_types=1);
@@ -133,6 +136,7 @@ use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunSubjectRecorder;
 use OCA\OpenRegister\Service\Flow\FlowSubjectCandidates;
 use OCA\OpenRegister\Service\Flow\FlowStepReport;
+use OCA\OpenRegister\Service\Flow\FlowWriteOutcomes;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
@@ -140,6 +144,7 @@ use OCA\OpenRegister\Service\Flow\IFlowNodePreview;
 use OCA\OpenRegister\Service\Flow\IFlowNodeRequiresRight;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Service\Flow\IFlowWriteSimulation;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IURLGenerator;
@@ -165,7 +170,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
  * @SuppressWarnings(PHPMD.TooManyMethods)           One small, named method per guard and per operation; merging them would bury the delete guards.
  */
 class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNodeInterface,
-	IFlowNodeConfigKeys, IFlowNodeConfigForm, IFlowNodeTaxonomy, IFlowNodePreview, IFlowNodeRequiresRight
+	IFlowNodeConfigKeys, IFlowNodeConfigForm, IFlowNodeTaxonomy, IFlowNodePreview, IFlowNodeRequiresRight, IFlowWriteSimulation
 {
 
 	/**
@@ -179,6 +184,11 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 * The right an author needs to put a deleting object-write step in a flow.
 	 */
 	public const RIGHT_DELETE = 'flow.node.object-delete';
+
+	/**
+	 * The right an author needs to put a step that names the written object's owner in a flow.
+	 */
+	public const RIGHT_OWNER = 'flow.node.object-owner';
 
 	/**
 	 * Patch an existing object resolved through the configured match.
@@ -200,6 +210,17 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 * @var string
 	 */
 	public const OP_DELETE = 'delete';
+
+	/**
+	 * The item key a per-item write failure is recorded under.
+	 *
+	 * Only under the step's `onError: continue`. The same key Integriq's flow
+	 * steps use for an item-borne failure, so a later step (a contract commit,
+	 * a file fetch) sees the item was not written.
+	 *
+	 * @var string
+	 */
+	public const ITEM_ERROR_KEY = '__error';
 
 	/**
 	 * The config vocabulary of an object-write step, across all four operations.
@@ -224,6 +245,12 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 		'onMissing',
 		'onNoMatch',
 		'subjectRole',
+		'keep',
+		'compare',
+		'lifecycle',
+		'itemOutcomes',
+		'inputs',
+		'owner',
 	];
 
 	/**
@@ -304,6 +331,27 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	private readonly IURLGenerator $urls;
 
 	/**
+	 * Writes the lifecycle state of a `lifecycle: import` step.
+	 *
+	 * @var ObjectWriteLifecycleImport
+	 */
+	private ObjectWriteLifecycleImport $lifecycle;
+
+	/**
+	 * Refuses a simulated write the real save would refuse on validation.
+	 *
+	 * @var ObjectWriteSimulatedValidation
+	 */
+	private ObjectWriteSimulatedValidation $simulatedValidation;
+
+	/**
+	 * Resolves, guards and applies the owner a step names.
+	 *
+	 * @var ObjectWriteOwner
+	 */
+	private ObjectWriteOwner $owners;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectWriteStores    $stores       Performs every write, and resolves the configured
@@ -326,16 +374,32 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 		$this->appConfig   = $platform->appConfig;
 		$this->l10n        = $presentation->l10n;
 		$this->urls        = $presentation->urls;
+		$this->wirePlatformServices(platform: $platform, l10n: $presentation->l10n);
 
 	}//end __construct()
+
+	/**
+	 * Build the helpers that read the platform services: the lifecycle import and the simulated validation.
+	 *
+	 * @param ObjectWritePlatform $platform The platform services.
+	 * @param IL10N               $l10n     Translations.
+	 *
+	 * @return void
+	 */
+	private function wirePlatformServices(ObjectWritePlatform $platform, IL10N $l10n): void {
+		$this->lifecycle = new ObjectWriteLifecycleImport(services: $platform->lifecycle, l10n: $l10n);
+		$this->simulatedValidation = new ObjectWriteSimulatedValidation(validator: $platform->checks->validator);
+		$this->owners = new ObjectWriteOwner(platform: $platform, l10n: $l10n);
+	}//end wirePlatformServices()
 
 	/**
 	 * The step type.
 	 *
 	 * @return string The id.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister.object-write';
 	}//end getId()
@@ -345,8 +409,9 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 *
 	 * @return string The display name.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Write an object');
 	}//end getDisplayName()
@@ -356,8 +421,9 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 *
 	 * @return string The description.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t(
 			'Create, update, upsert or delete an OpenRegister object for every item — as the person who started the run, with their permissions.'
@@ -370,8 +436,9 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 *
 	 * @return string The icon URL.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/edit.svg');
 	}//end getIcon()
@@ -388,6 +455,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-can-say-what-it-would-do
 	 */
+	#[\Override]
 	public function preview(FlowNodeCall $call): array {
 		$config = $call->config;
 		return $this->previewOf(config: $config);
@@ -427,6 +495,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 *
 	 * @spec openspec/specs/flow-preflight/spec.md
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return self::CONFIG_KEYS;
 	}//end configKeys()
@@ -442,6 +511,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 *
 	 * @spec openspec/specs/flow-object-write-bulk/spec.md
 	 */
+	#[\Override]
 	public function configForm(): array {
 		return (new ObjectWriteConfigForm(l10n: $this->l10n))->fields();
 	}//end configForm()
@@ -458,8 +528,9 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 *
 	 * @throws UnexpectedValueException When the configuration is unusable.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		$this->validator()->validate(config: $config);
 	}//end validateConfig()
@@ -467,10 +538,14 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	/**
 	 * Write one object per item, as the run's owner.
 	 *
-	 * Nothing here catches a write failure. That is the point: the engine reads
-	 * the step's `onError` policy (`stop`, `continue`, `dead_letter`) from the
+	 * A write failure fails the step. That is the point: the engine reads the
+	 * step's `onError` policy (`stop`, `continue`, `dead_letter`) from the
 	 * exception, and a run that reports success having written nothing is a
-	 * worse outcome than a run that fails loudly.
+	 * worse outcome than a run that fails loudly. The one exception is the
+	 * per-item path under the step's `onError: continue` (handed to the node as
+	 * `context['stepOnError']`): there one object that cannot be written is
+	 * emitted with an {@see self::ITEM_ERROR_KEY} entry and counted under
+	 * `failed`, and the other items are still written.
 	 *
 	 * @param FlowNodeCall $call The input items, the step configuration and the run context.
 	 *
@@ -480,7 +555,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 * @throws RuntimeException When the run has no owner, a match is ambiguous or absent,
 	 *                          or the write cap is exceeded.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	public function execute(FlowNodeCall $call): array {
 		$items = $call->items;
@@ -496,6 +571,108 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	}//end execute()
 
 	/**
+	 * What the step would write, per item, without writing anything.
+	 *
+	 * Every item is resolved as a write would resolve it: the payload is built,
+	 * the match is looked up (a read, as the run's owner) and the keep and
+	 * compare rules decide the outcome. The items carry it under `_write`. A
+	 * delete reports `deleted` for an item that matches and `skipped` for one
+	 * that does not; an item that would fail reports `failed` with the reason.
+	 *
+	 * @param FlowNodeCall $call The step's items, configuration and run context.
+	 *
+	 * @return array The items, each with `_write`.
+	 *
+	 * @throws UnexpectedValueException When the configuration is unusable.
+	 * @throws RuntimeException When the run has no acting identity, or the register or schema cannot be resolved.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-sync-dry-run/spec.md#requirement-a-dry-run-simulates-the-writing-steps-req-fesr-002
+	 */
+	#[\Override]
+	public function simulate(FlowNodeCall $call): array {
+		$this->validateConfig(config: $call->config);
+		if ($call->items === []) {
+			return [];
+		}
+
+		$plan = $this->writePlan(config: $call->config, context: $call->context);
+
+		return $this->objects->runAs($plan->owner, function () use ($call, $plan): array {
+			$this->owners->guard(plan: $plan);
+			return $this->simulateItems(items: $call->items, plan: $plan);
+		});
+	}//end simulate()
+
+	/**
+	 * Every item with the outcome its write would have.
+	 *
+	 * @param array $items The input items.
+	 * @param ObjectWritePlan $plan The step's resolved plan.
+	 *
+	 * @return array The items, each with `_write`.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function simulateItems(array $items, ObjectWritePlan $plan): array {
+		$out = [];
+		foreach ($items as $index => $raw) {
+			$item = new ObjectWriteItem(item: $raw, index: (int)$index);
+			$json = $item->json;
+			$json[FlowWriteOutcomes::ITEM_KEY] = $this->simulatedRecord(plan: $plan, item: $item);
+			$out[] = FlowItems::item(json: $json, options: new FlowItemOptions(binary: $item->binary, fromItemIndex: $item->index));
+		}
+
+		return $out;
+	}//end simulateItems()
+
+	/**
+	 * The `_write` record one item's write would have.
+	 *
+	 * @param ObjectWritePlan $plan The step's resolved plan.
+	 * @param ObjectWriteItem $item The item.
+	 *
+	 * @return array<string, mixed> The record.
+	 */
+	private function simulatedRecord(ObjectWritePlan $plan, ObjectWriteItem $item): array {
+		try {
+			$this->simulateItem(plan: $plan, item: $item);
+		} catch (Throwable $exception) {
+			$item->outcome = FlowWriteOutcomes::FAILED;
+			$item->error = $exception->getMessage();
+		}
+
+		return $plan->sync->recordOf(item: $item);
+	}//end simulatedRecord()
+
+	/**
+	 * Decide one item's outcome as its write would, reading only.
+	 *
+	 * @param ObjectWritePlan $plan The step's resolved plan.
+	 * @param ObjectWriteItem $item The item; its match and outcome are set.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the write would fail.
+	 */
+	private function simulateItem(ObjectWritePlan $plan, ObjectWriteItem $item): void {
+		$item->outcome = FlowWriteOutcomes::SKIPPED;
+		if ($this->payloads()->template->isSkipped(path: $plan->skipWhen, json: $item->json) === true) {
+			return;
+		}
+
+		if ($plan->operation !== self::OP_DELETE) {
+			$this->resolveItem(plan: $plan, item: $item);
+			$this->simulatedValidation->check(plan: $plan, item: $item);
+			return;
+		}
+
+		$item->matched = $this->matcher()->find(plan: $plan, json: $item->json);
+		if ($item->matched !== null) {
+			$item->outcome = FlowWriteOutcomes::DELETED;
+		}
+	}//end simulateItem()
+
+	/**
 	 * Write every item as the plan's owner, then record what was written as the run's subject.
 	 *
 	 * @param array          $items The input items, at least one.
@@ -504,7 +681,10 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 * @return array The written items.
 	 */
 	private function writeAs(array $items, ObjectWritePlan $plan): array {
-		$written = $this->objects->runAs($plan->owner, fn (): array => $this->writeAll(items: $items, plan: $plan));
+		$written = $this->objects->runAs($plan->owner, function () use ($items, $plan): array {
+			$this->owners->guard(plan: $plan);
+			return $this->writeAll(items: $items, plan: $plan);
+		});
 		$this->recordSubject(written: $written, plan: $plan);
 
 		return $written;
@@ -517,6 +697,8 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 * @param ObjectWritePlan $plan  The step's resolved plan.
 	 *
 	 * @return array One output item per input item.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function writeAll(array $items, ObjectWritePlan $plan): array {
 		if (($plan->config['bulk'] ?? false) !== true) {
@@ -542,7 +724,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 *
 	 * @throws RuntimeException When the owner, register, schema or match pairs cannot be resolved.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	private function writePlan(array $config, array $context): ObjectWritePlan {
 		$operation = $this->validator()->operation(config: $config);
@@ -554,6 +736,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 		$plan->operation = $operation;
 		$plan->pairs = $this->validator()->matchPairs(config: $config);
 		$plan->cap = $this->writeCap(config: $config);
+		$plan->continueOnError = $plan->sync->continuesOnError(stepOnError: ($context['stepOnError'] ?? null));
 		$plan->readPolicies();
 		return $plan;
 	}//end writePlan()
@@ -650,7 +833,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 *
 	 * @throws RuntimeException When a match is ambiguous or absent, or the cap is exceeded.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	private function writeItems(array $items, ObjectWritePlan $plan): array {
 		$out = [];
@@ -659,6 +842,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 		}
 
 		$plan->report(report: $plan->itemCounts());
+		$plan->sync->report(context: $plan->context);
 		return $out;
 	}//end writeItems()
 
@@ -675,26 +859,55 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 *
 	 * @throws RuntimeException When a match is ambiguous or absent, or the cap is exceeded.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function writeItem(ObjectWritePlan $plan, ObjectWriteItem $item): array {
 		if ($this->payloads()->template->isSkipped(path: $plan->skipWhen, json: $item->json) === true) {
-			return FlowItems::item(json: $item->json, options: new FlowItemOptions(binary: $item->binary, fromItemIndex: $item->index));
+			$item->outcome = FlowWriteOutcomes::SKIPPED;
+			return $plan->sync->withOutcome(
+				output: FlowItems::item(json: $item->json, options: new FlowItemOptions(binary: $item->binary, fromItemIndex: $item->index)),
+				item: $item
+			);
 		}
 
 		if ($plan->operation === self::OP_DELETE) {
-			$out = $this->executeDelete(item: $item, plan: $plan);
-			$plan->counts['deleted'] += $this->confirmedDelete(item: $out, config: $plan->config);
-			return $out;
+			return $this->deleteItem(plan: $plan, item: $item);
 		}
 
 		return $this->saveItem(plan: $plan, item: $item);
 	}//end writeItem()
 
 	/**
+	 * Delete one item's object, counted and with its outcome.
+	 *
+	 * @param ObjectWritePlan $plan The step's resolved plan.
+	 * @param ObjectWriteItem $item The item.
+	 *
+	 * @return array The output item.
+	 *
+	 * @throws RuntimeException When the match is ambiguous or absent, or the cap is exceeded.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-object-write-reports-an-outcome-per-item-and-per-step-req-fesr-012
+	 */
+	private function deleteItem(ObjectWritePlan $plan, ObjectWriteItem $item): array {
+		$out = $this->executeDelete(item: $item, plan: $plan);
+		$plan->counts['deleted'] += $this->confirmedDelete(item: $out, config: $plan->config);
+		$this->decideDelete(item: $item, record: $this->writtenRecord(item: $out, config: $plan->config));
+
+		return $plan->sync->withOutcome(output: $out, item: $item);
+	}//end deleteItem()
+
+	/**
 	 * Create, update or upsert one item's object.
 	 *
 	 * An update that matches nothing fails: it never silently inserts one.
+	 *
+	 * Under the step's `onError: continue` an item whose object cannot be
+	 * written does not fail the step: it is emitted carrying the reason and the
+	 * next item is written. The write cap is checked outside that, so exceeding
+	 * it still fails the step.
 	 *
 	 * @param ObjectWritePlan $plan The step's resolved plan.
 	 * @param ObjectWriteItem $item The item.
@@ -703,21 +916,114 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 *
 	 * @throws RuntimeException When an update matches nothing, a match is ambiguous, or the cap is exceeded.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function saveItem(ObjectWritePlan $plan, ObjectWriteItem $item): array {
-		$item->payload = $this->payloads()->build(plan: $plan, json: $item->json);
-		$item->matched = $this->saveTarget(plan: $plan, json: $item->json);
-
 		$this->guardCap(writes: $plan->writes, cap: $plan->cap);
-		$saved = $this->persist(plan: $plan, item: $item);
-		$plan->countSave(matched: $item->matched !== null);
 
-		return FlowItems::item(
-			json: $plan->shaped(incoming: $item->json, written: $this->writtenJson(saved: $saved, plan: $plan)),
-			options: new FlowItemOptions(binary: $item->binary, fromItemIndex: $item->index)
-		);
+		try {
+			$saved = $this->saveObject(plan: $plan, item: $item);
+		} catch (Throwable $exception) {
+			if ($plan->continueOnError === false) {
+				throw $exception;
+			}
+
+			return $plan->failedItem(item: $item, exception: $exception);
+		}
+
+		$item->writtenUuid = (string)$saved->getUuid();
+		$item->written     = $this->writtenJson(saved: $saved, plan: $plan);
+		return $this->savedItem(plan: $plan, item: $item);
 	}//end saveItem()
+
+	/**
+	 * The output item of a saved (or unchanged) object, counted and with its outcome.
+	 *
+	 * @param ObjectWritePlan $plan The step's resolved plan.
+	 * @param ObjectWriteItem $item The item, with the record the write left in `written`.
+	 *
+	 * @return array The output item.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-object-write-reports-an-outcome-per-item-and-per-step-req-fesr-012
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function savedItem(ObjectWritePlan $plan, ObjectWriteItem $item): array {
+		if ($item->outcome !== FlowWriteOutcomes::UNCHANGED) {
+			$plan->countSave(matched: $item->matched !== null);
+		}
+
+		$plan->counts['ownerChanged'] += (int)$item->ownership->changed;
+
+		$json = $plan->shaped(incoming: $item->json, written: $item->written);
+
+		return $plan->sync->withOutcome(
+			output: FlowItems::item(json: $json, options: new FlowItemOptions(binary: $item->binary, fromItemIndex: $item->index)),
+			item: $item
+		);
+	}//end savedItem()
+
+	/**
+	 * Build one item's payload, find the object it lands on and write it.
+	 *
+	 * The insert half of an upsert matched on the uuid creates the object UNDER
+	 * that uuid, as the bulk path already does; see
+	 * {@see ObjectWriteMatcher::insertUuid()}.
+	 *
+	 * @param ObjectWritePlan $plan The step's resolved plan.
+	 * @param ObjectWriteItem $item The item; its payload, match and insert uuid are filled in.
+	 *
+	 * The step's sync options decide what is written: a keep rule holds stored
+	 * values on update, and under `compare: semantic` an object the payload would
+	 * not change is not written at all; the matched object is returned as it is.
+	 *
+	 * @return ObjectEntity The written object, or the matched one when it is unchanged.
+	 *
+	 * @throws RuntimeException When an update matches nothing, or a match is ambiguous.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md
+	 */
+	private function saveObject(ObjectWritePlan $plan, ObjectWriteItem $item): ObjectEntity {
+		$this->resolveItem(plan: $plan, item: $item);
+		if ($item->outcome === FlowWriteOutcomes::UNCHANGED && $item->matched !== null) {
+			return $this->owners->apply(target: $this->owners->target(plan: $plan, object: $item->matched), item: $item);
+		}
+
+		$saved = $this->persist(plan: $plan, item: $item);
+		if ($item->matched === null) {
+			return $saved;
+		}
+
+		// After the write and outside its lifecycle scope: the owner moves through the
+		// ownership service, as the run identity, with its own audit entry.
+		return $this->owners->apply(target: $this->owners->target(plan: $plan, object: $saved), item: $item);
+	}//end saveObject()
+
+	/**
+	 * Build one item's payload, find the object it lands on and decide the outcome, without writing.
+	 *
+	 * @param ObjectWritePlan $plan The step's resolved plan.
+	 * @param ObjectWriteItem $item The item; its payload, match, insert uuid, keep flag and outcome are filled in.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When an update matches nothing, or a match is ambiguous.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md
+	 */
+	private function resolveItem(ObjectWritePlan $plan, ObjectWriteItem $item): void {
+		$item->payload = $this->payloads()->build(plan: $plan, json: $item->json);
+		$item->inputs  = $this->payloads()->inputs(plan: $plan, json: $item->json);
+		$item->matched = $this->saveTarget(plan: $plan, json: $item->json);
+		$this->owners->resolve(plan: $plan, item: $item);
+		if ($plan->operation === self::OP_UPSERT && $item->matched === null) {
+			$item->insertUuid = $this->matcher()->insertUuid(plan: $plan, json: $item->json);
+		}
+
+		$plan->sync->prepare(item: $item, schema: new ObjectWriteSchemaFields(properties: $plan->schema->getProperties()));
+	}//end resolveItem()
 
 	/**
 	 * The object an item's save lands on, or null to insert.
@@ -745,6 +1051,28 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	}//end saveTarget()
 
 	/**
+	 * Decide a delete's outcome: `deleted` when confirmed, `failed` when the service refused a matched object, `skipped` when nothing matched.
+	 *
+	 * @param ObjectWriteItem $item   The item; its outcome and written uuid are set.
+	 * @param array           $record The record the delete wrote, from {@see writtenRecord()}.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-object-write-reports-an-outcome-per-item-and-per-step-req-fesr-012
+	 */
+	private function decideDelete(ObjectWriteItem $item, array $record): void {
+		$item->writtenUuid = (string)($record['uuid'] ?? '');
+		$item->outcome = FlowWriteOutcomes::SKIPPED;
+		if ($item->writtenUuid !== '') {
+			$item->outcome = FlowWriteOutcomes::FAILED;
+		}
+
+		if (($record['deleted'] ?? null) === true) {
+			$item->outcome = FlowWriteOutcomes::DELETED;
+		}
+	}//end decideDelete()
+
+	/**
 	 * Whether an item {@see executeDelete()} returned records a confirmed
 	 * delete: 1 when its written record says `deleted: true`, else 0.
 	 *
@@ -759,18 +1087,34 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 * @return int 1 for a confirmed delete, 0 otherwise.
 	 */
 	private function confirmedDelete(array $item, array $config): int {
-		$record = (array)($item[FlowItems::JSON] ?? []);
-		$key = trim((string)($config['output'] ?? ''));
-		if ($key !== '') {
-			$record = (array)($record[$key] ?? []);
-		}
-
+		$record = $this->writtenRecord(item: $item, config: $config);
 		if (($record['deleted'] ?? null) === true) {
 			return 1;
 		}
 
 		return 0;
 	}//end confirmedDelete()
+
+	/**
+	 * The record a write left in its output item: the item's json, or the
+	 * part of it under the step's `output` key when the step names one.
+	 *
+	 * @param array $item   The output item.
+	 * @param array $config The step configuration; `output` is read from it.
+	 *
+	 * @return array The written record, empty when there is none.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-object-write-reports-an-outcome-per-item-and-per-step-req-fesr-012
+	 */
+	private function writtenRecord(array $item, array $config): array {
+		$record = (array)($item[FlowItems::JSON] ?? []);
+		$key    = trim((string)($config['output'] ?? ''));
+		if ($key !== '') {
+			$record = (array)($record[$key] ?? []);
+		}
+
+		return $record;
+	}//end writtenRecord()
 
 	/**
 	 * Perform one guarded delete and build its output item.
@@ -788,6 +1132,8 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 * @return array The output item.
 	 *
 	 * @throws RuntimeException When the match is absent under `error`, or ambiguous, or the cap is hit.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function executeDelete(ObjectWriteItem $item, ObjectWritePlan $plan): array {
 		$matched = $this->matcher()->find(plan: $plan, json: $item->json);
@@ -848,6 +1194,8 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 * @return array The output item.
 	 *
 	 * @throws RuntimeException When `onNoMatch` is not `skip`.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function unmatchedDelete(ObjectWriteItem $item, ObjectWritePlan $plan): array {
 		if ((new ObjectWriteOptions())->option(config: $plan->config, key: 'onNoMatch') !== ObjectWriteOptions::ON_NO_MATCH_SKIP) {
@@ -879,6 +1227,45 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 * @return ObjectEntity The written object.
 	 */
 	private function persist(ObjectWritePlan $plan, ObjectWriteItem $item): ObjectEntity {
+		if ($item->matched !== null) {
+			return $this->lifecycle->withInputs(item: $item, write: fn (): ObjectEntity => $this->persistUpdate(plan: $plan, item: $item));
+		}
+
+		if ($plan->sync->importsLifecycle() === false) {
+			return $this->persistValidated(plan: $plan, item: $item);
+		}
+
+		return $this->lifecycle->keepingStates(write: fn (): ObjectEntity => $this->persistValidated(plan: $plan, item: $item));
+	}//end persist()
+
+	/**
+	 * Update the matched object; under `lifecycle: import` it runs in the historic-import scope, a changed state moved off the edges first.
+	 *
+	 * @param ObjectWritePlan $plan The step's resolved plan.
+	 * @param ObjectWriteItem $item The item; its payload and match are resolved.
+	 *
+	 * @return ObjectEntity The updated object.
+	 */
+	private function persistUpdate(ObjectWritePlan $plan, ObjectWriteItem $item): ObjectEntity {
+		if ($plan->sync->importsLifecycle() === false) {
+			return $this->persistValidated(plan: $plan, item: $item);
+		}
+
+		return $this->lifecycle->keepingStates(write: function () use ($plan, $item): ObjectEntity {
+			$this->lifecycle->beforeUpdate(plan: $plan, item: $item);
+			return $this->persistValidated(plan: $plan, item: $item);
+		});
+	}//end persistUpdate()
+
+	/**
+	 * Insert, replace or patch one item's object, with the lifecycle's own checks.
+	 *
+	 * @param ObjectWritePlan $plan The step's resolved plan.
+	 * @param ObjectWriteItem $item The item; its payload and match are resolved.
+	 *
+	 * @return ObjectEntity The written object.
+	 */
+	private function persistValidated(ObjectWritePlan $plan, ObjectWriteItem $item): ObjectEntity {
 		if ($item->matched === null) {
 			return $this->insert(plan: $plan, item: $item);
 		}
@@ -887,6 +1274,18 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 			return $this->replaceMatched(plan: $plan, item: $item);
 		}
 
+		return $this->patchMatched(plan: $plan, item: $item);
+	}//end persistValidated()
+
+	/**
+	 * Patch the matched object with an item's payload.
+	 *
+	 * @param ObjectWritePlan $plan The step's resolved plan.
+	 * @param ObjectWriteItem $item The item; its payload and match are resolved.
+	 *
+	 * @return ObjectEntity The patched object.
+	 */
+	private function patchMatched(ObjectWritePlan $plan, ObjectWriteItem $item): ObjectEntity {
 		return $this->objects->patchObject(
 			patch: new ObjectPatch(
 				objectId: (string)$item->matched->getUuid(),
@@ -895,7 +1294,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 				currentUser: $plan->owner
 			)
 		);
-	}//end persist()
+	}//end patchMatched()
 
 	/**
 	 * Replace the matched object with an item's payload.
@@ -924,18 +1323,27 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 * Passing failIfExists through is what closes that window: the database, not the
 	 * node, arbitrates.
 	 *
+	 * An upsert matched on the uuid inserts under that uuid ($item->insertUuid);
+	 * any other insert leaves the uuid to saveObject().
+	 *
 	 * @param ObjectWritePlan $plan The step's resolved plan.
 	 * @param ObjectWriteItem $item The item, its payload built.
 	 *
 	 * @return ObjectEntity The written object.
 	 */
 	private function insert(ObjectWritePlan $plan, ObjectWriteItem $item): ObjectEntity {
+		$uuid = null;
+		if ($item->insertUuid !== '') {
+			$uuid = $item->insertUuid;
+		}
+
 		return $this->objects->saveObject(
 			object: $item->payload,
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: $plan->register, schema: $plan->schema),
+				uuid: $uuid,
 				policy: new SavePolicy(failIfExists: ($plan->onConflict === ObjectWriteOptions::ON_CONFLICT_FAIL)),
-				actor: new SaveActor(currentUser: $plan->owner)
+				actor: new SaveActor(currentUser: $plan->owner, owner: $item->ownership->uid)
 			)
 		);
 	}//end insert()
@@ -1017,8 +1425,8 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 *
 	 * There is deliberately no fallback. Writing as a system user would make
 	 * every flow a privilege-escalation primitive and produce audit entries that
-	 * name nobody; letting the step configuration name an owner is the same
-	 * escalation one indirection further away. An unattributable row in a
+	 * name nobody; letting the step configuration name the acting user is the
+	 * same escalation one indirection further away. An unattributable row in a
 	 * register is worse than a failed run, and an unattributable DELETE is worse
 	 * again, because there is no row left to notice.
 	 *
@@ -1197,7 +1605,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 * @throws SchemaNotInRegisterException When the register does not carry it.
 	 */
 	private function schemaInRegister(string $slug, Register $register): Schema {
-		$registerSchemaIds = (array)($register->getSchemas() ?? []);
+		$registerSchemaIds = (array)($register->getSchemas());
 		$scoped            = $this->schemas->findBySlugInIds(slug: $slug, schemaIds: $registerSchemaIds);
 		if ($scoped !== null) {
 			return $scoped;
@@ -1237,7 +1645,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 *
 	 * @return bool True to destroy the row, false to tombstone it.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	private function permanenceOf(array $config): bool {
 		return (($config['permanent'] ?? false) === true);
@@ -1287,11 +1695,18 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 *
 	 * @return string|null The right, or null.
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectWriteOwner::named() is a stateless reading of the configuration.
 	 */
+	#[\Override]
 	public function requiredRight(array $config): ?string {
 		if (trim((string) ($config['operation'] ?? self::OP_CREATE)) === self::OP_DELETE) {
 			return self::RIGHT_DELETE;
+		}
+
+		if (ObjectWriteOwner::named(config: $config) === true) {
+			return self::RIGHT_OWNER;
 		}
 
 		return null;
@@ -1302,9 +1717,13 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
+	#[\Override]
 	public function declaredRights(): array {
-		return [self::RIGHT_DELETE => 'Put a step that deletes objects in a flow.'];
+		return [
+			self::RIGHT_DELETE => 'Put a step that deletes objects in a flow.',
+			self::RIGHT_OWNER => 'Put a step that sets the owner of the objects it writes in a flow.',
+		];
 	}//end declaredRights()
 }//end class

@@ -21,6 +21,8 @@ namespace OCA\OpenRegister\Db\Schema;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\CalendarDateKindException;
+use OCA\OpenRegister\Exception\ObjectSourceQueryRefusedException;
+use OCA\OpenRegister\Service\Dbal\ReadOnlyQueryGuard;
 
 /**
  * Validates a schema configuration, keeping what passes and recording what it drops.
@@ -34,6 +36,16 @@ use OCA\OpenRegister\Exception\CalendarDateKindException;
  * @spec exclude schema plumbing moved out of the entity, not a capability of its own
  */
 final class ConfigurationValidator {
+
+	/**
+	 * The annotation that names a schema's object source.
+	 */
+	private const OBJECT_SOURCE_ANNOTATION = 'x-openregister-object-source';
+
+	/**
+	 * The id of the database object-source provider, whose config may carry a query.
+	 */
+	private const DATABASE_PROVIDER = 'dbal-source';
 
 	/**
 	 * Routes each key to its rule.
@@ -59,10 +71,13 @@ final class ConfigurationValidator {
 	/**
 	 * Constructor.
 	 *
-	 * @param array|null $properties The schema's declared properties, which a write-only path must be rooted at.
+	 * @param array|null             $properties The schema's declared properties, which a write-only path must be rooted at.
+	 * @param DeclarationChecks|null $checks     The calendar date and shacl slice body checks, when bound.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
-	public function __construct(?array $properties) {
-		$this->entries = new ConfigurationEntryRules(properties: $properties);
+	public function __construct(?array $properties, ?DeclarationChecks $checks=null) {
+		$this->entries = new ConfigurationEntryRules(properties: $properties, checks: $checks);
 		$this->vocabulary = new AnnotationVocabulary();
 	}//end __construct()
 
@@ -117,21 +132,120 @@ final class ConfigurationValidator {
 	 * @return array The values the key keeps; empty when it is dropped.
 	 */
 	private function keptValues(int|string $key, mixed $value): array {
+		if ((string)$key === self::OBJECT_SOURCE_ANNOTATION) {
+			$this->guardSourceQuery(source: $value);
+		}
+
 		try {
 			$accepted = $this->entries->validateConfigurationEntry(key: $key, value: $value);
 		} catch (InvalidArgumentException $e) {
-			return $this->afterRefusal(key: $key, refusal: $e);
+			$this->failWholeSaveOn(key: $key, refusal: $e);
+			return $this->afterRefusal(key: $key, value: $value);
 		}
 
-		if ($accepted === [] && $this->vocabulary->isUnknownAnnotation(key: (string)$key) === true) {
-			$this->dropped[] = (string)$key;
-		}
+		$this->noteUnknownAnnotation(key: (string)$key, accepted: $accepted);
 
 		return $accepted;
 	}//end keptValues()
 
 	/**
-	 * Drop a refused key, or fail the whole save when the key must not degrade.
+	 * Record an annotation key the vocabulary does not know and that kept no value, so SchemaMapper can warn.
+	 *
+	 * @param string $key      Configuration key.
+	 * @param array  $accepted The values the key keeps.
+	 *
+	 * @return void
+	 */
+	private function noteUnknownAnnotation(string $key, array $accepted): void {
+		if ($accepted === [] && $this->vocabulary->isUnknownAnnotation(key: $key) === true) {
+			$this->dropped[] = $key;
+		}
+	}//end noteUnknownAnnotation()
+
+	/**
+	 * Refuse a database source whose query is not a single read (design D-1).
+	 *
+	 * The guard runs on save so an author learns at once that a statement will
+	 * never be read, and again on every read with the source's own platform.
+	 * The whole save fails rather than the key being dropped: without its
+	 * object source the schema would read as an ordinary, empty, writable one.
+	 * Comment syntax here is the most lenient (MySQL's, which also strips `#`)
+	 * because the source's platform is not known at save; the read re-checks
+	 * with the real one.
+	 *
+	 * @param mixed $source The `x-openregister-object-source` value.
+	 *
+	 * @throws ObjectSourceQueryRefusedException When the query is not a single read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	private function guardSourceQuery(mixed $source): void {
+		if (self::isDatabaseSource(source: $source) === false) {
+			return;
+		}
+
+		$query = self::nonEmptyQuery(query: ($source['config']['query'] ?? null));
+		if ($query === null) {
+			return;
+		}
+
+		self::assertReadOnly(query: $query);
+	}//end guardSourceQuery()
+
+	/**
+	 * Refuse a source query that is not a single read-only statement.
+	 *
+	 * @param string $query The source's SQL.
+	 *
+	 * @return void
+	 *
+	 * @throws ObjectSourceQueryRefusedException When the guard refuses the query.
+	 */
+	private static function assertReadOnly(string $query): void {
+		try {
+			(new ReadOnlyQueryGuard())->assert(sql: $query, platform: 'mysql');
+		} catch (InvalidArgumentException $e) {
+			throw new ObjectSourceQueryRefusedException(
+				message: sprintf('%s.config.query was refused: %s', self::OBJECT_SOURCE_ANNOTATION, $e->getMessage()),
+				code: 0,
+				previous: $e
+			);
+		}
+	}//end assertReadOnly()
+
+	/**
+	 * Whether an object source reads from the database provider.
+	 *
+	 * @param mixed $source The declared object source.
+	 *
+	 * @return bool True for a database source.
+	 *
+	 * @psalm-assert-if-true array $source
+	 * @phpstan-assert-if-true array<string, mixed> $source
+	 */
+	private static function isDatabaseSource(mixed $source): bool {
+		return is_array($source) === true && ($source['provider'] ?? null) === self::DATABASE_PROVIDER;
+	}//end isDatabaseSource()
+
+	/**
+	 * A source query worth checking: a non-blank string.
+	 *
+	 * @param mixed $query The declared query.
+	 *
+	 * @return string|null The query, or null when there is none to check.
+	 */
+	private static function nonEmptyQuery(mixed $query): ?string {
+		if (is_string($query) === false || trim($query) === '') {
+			return null;
+		}
+
+		return $query;
+	}//end nonEmptyQuery()
+
+	/**
+	 * Fail the whole save on a refusal that must not degrade to a dropped key.
 	 *
 	 * The write-only path annotation is exempt from per-key
 	 * isolation and MUST fail the whole save.
@@ -150,6 +264,10 @@ final class ConfigurationValidator {
 	 * 400s and an app import aborts rather than silently shipping
 	 * an unprotected schema.
 	 *
+	 * A REFUSED SHACL BLOCK FAILS THE SAVE TOO (shacl-validation design 3.3):
+	 * dropped, a schema that carried shapes would save as one without them
+	 * and stop validating with nobody told. Its 422 names the key.
+	 *
 	 * A DECLARED DATE KIND IS EXEMPT FOR THE SAME REASON, INVERTED.
 	 *
 	 * Dropping `calendarProvider` as a whole is a safe degradation:
@@ -165,22 +283,71 @@ final class ConfigurationValidator {
 	 *
 	 * @throws \InvalidArgumentException The refusal, for a key that must fail the whole save.
 	 *
-	 * @return array The values the key keeps: none, or `false` for `draftLifetimeDays`.
+	 * @return void
 	 */
-	private function afterRefusal(int|string $key, InvalidArgumentException $refusal): array {
-		if ((string)$key === Schema::WRITEONLY_PATHS_ANNOTATION || $refusal instanceof CalendarDateKindException) {
+	private function failWholeSaveOn(int|string $key, InvalidArgumentException $refusal): void {
+		if ((string)$key === Schema::WRITEONLY_PATHS_ANNOTATION
+			|| $refusal instanceof CalendarDateKindException
+			|| $refusal instanceof ShaclConfigurationException
+		) {
 			throw $refusal;
 		}
+	}//end failWholeSaveOn()
 
-		// An unreadable `draftLifetimeDays` is kept as `false` (drafts kept):
-		// dropping it would turn a typing error into "remove after 30 days".
-		$kept = [];
-		if ($key === 'draftLifetimeDays') {
-			$kept = [false];
-		}
+	/**
+	 * Drop a refused key that may degrade, and say what it still keeps.
+	 *
+	 * @param int|string $key   The refused key.
+	 * @param mixed      $value The refused value.
+	 *
+	 * @return array The values the key keeps: none, `false` for `draftLifetimeDays`, or the known ids of `linkedTypes`.
+	 */
+	private function afterRefusal(int|string $key, mixed $value): array {
+		$kept = $this->keptOnRefusal(key: $key, value: $value);
 
 		$this->dropped[] = (string)$key;
 
 		return $kept;
 	}//end afterRefusal()
+
+	/**
+	 * What a refused entry still keeps, as a list of zero or one value.
+	 *
+	 * @param int|string $key   The configuration key.
+	 * @param mixed      $value The refused value.
+	 *
+	 * @return list<mixed> The value kept, or none.
+	 */
+	private function keptOnRefusal(int|string $key, mixed $value): array {
+		// An unreadable `draftLifetimeDays` is kept as `false` (drafts kept):
+		// dropping it would turn a typing error into "remove after 30 days".
+		if ($key === 'draftLifetimeDays') {
+			return [false];
+		}
+
+		if ($key === 'linkedTypes' && is_array($value) === true) {
+			return $this->knownLinkedTypesKept(value: $value);
+		}
+
+		return [];
+	}//end keptOnRefusal()
+
+	/**
+	 * The known ids a refused `linkedTypes` list keeps, as a list of zero or one value.
+	 *
+	 * One id whose app is not installed must not take the registered ones with
+	 * it. The key is still recorded so the import warns about the id it left out.
+	 *
+	 * @param array $value The refused `linkedTypes` list.
+	 *
+	 * @return list<mixed> The known ids as one value, or none.
+	 */
+	private function knownLinkedTypesKept(array $value): array {
+		$known = (new LinkedTypesRule())->knownLinkedTypes(value: $value);
+		if ($known === []) {
+			return [];
+		}
+
+		return [$known];
+	}//end knownLinkedTypesKept()
 }//end class

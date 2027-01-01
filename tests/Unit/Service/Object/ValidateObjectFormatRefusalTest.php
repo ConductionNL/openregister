@@ -11,7 +11,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://www.OpenRegister.app
  *
- * @spec openspec/changes/capability-rows-verified-a/specs/objects-crud/spec.md
+ * @spec openspec/specs/objects-crud/spec.md
  */
 
 declare(strict_types=1);
@@ -29,23 +29,39 @@ use OCA\OpenRegister\Service\Object\ValidationSchemaSource;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\ValidateObject
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Formats\FormatFactory
- * @uses   \OCA\OpenRegister\Formats\UserFormat
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Service\Object\ExtendedFieldCheck
- * @uses   \OCA\OpenRegister\Service\Object\RefLoopGuardParser
- * @uses   \OCA\OpenRegister\Service\Object\ValidationErrorMessages
- * @uses   \OCA\OpenRegister\Service\Object\ValidationLookups
- * @uses   \OCA\OpenRegister\Service\Object\ValidationSchemaSource
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ValidateObject::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\FormatFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UserFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExtendedFieldCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RefLoopGuardParser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ValidationErrorMessages::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ValidationLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ValidationSchemaSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeclaredErrorMessage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalSchemaParser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExactMultipleOfKeywordParser::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\EmailFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\IbanFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\NlPhoneFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\WebsiteFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExactMultipleOfParsers::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Formats\DutchStringFormats::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Formats\FormattedProperty::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Formats\WebStringFormats::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft06::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft07::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft201909::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft202012::class)]
 class ValidateObjectFormatRefusalTest extends TestCase {
 
 	/**
@@ -126,6 +142,8 @@ class ValidateObjectFormatRefusalTest extends TestCase {
 	 * A wrong value is refused with a message that names the property; a
 	 * right one is accepted.
 	 *
+	 * @spec openspec/specs/objects-crud/spec.md#scenario-a-wrong-email-address-is-refused
+	 *
 	 * @param string $property The property.
 	 * @param string $format   Its format.
 	 * @param string $valid    A value matching the format.
@@ -144,4 +162,41 @@ class ValidateObjectFormatRefusalTest extends TestCase {
 		$this->assertStringContainsString($property, $this->validator->generateErrorMessage($refused));
 		$this->assertTrue($accepted->isValid());
 	}//end testAValueNotMatchingItsFormatIsRefusedByName()
+	/**
+	 * Values the form clients' check (`tests/Unit/Formats/fixtures/form-validations.js`)
+	 * refuses, each with its format and a value the client accepts.
+	 *
+	 * @return array<string, array{0: string, 1: string, 2: string}>
+	 */
+	public static function clientRefusals(): array {
+		return [
+			'email without a top-level domain' => ['email', 'jan@voorbeeld', 'jan@voorbeeld.nl'],
+			'email with a one-letter top-level domain' => ['email', 'jan@voorbeeld.n', 'jan@voorbeeld.nl'],
+			'email with an address literal' => ['email', 'jan@[127.0.0.1]', 'jan.de-vries+post@sub.voorbeeld.nl'],
+			'email with a space' => ['email', 'jan de vries@voorbeeld.nl', 'jan@voorbeeld.nl'],
+			'website www and only a tld' => ['website', 'www.nl', 'www.voorbeeld.nl'],
+			'website without a host' => ['website', 'http://.nl', 'https://voorbeeld.nl/contact'],
+			'website with a hyphen-only label' => ['website', 'just.---.nl', 'voorbeeld.nl'],
+			'nl-phone without trunk or country code' => ['nl-phone', '612345678', '06 1234 5678'],
+			'nl-phone too short' => ['nl-phone', '+31 6 1234', '+31612345678'],
+		];
+	}//end clientRefusals()
+
+	/**
+	 * What the form client refuses, a direct save refuses too (REQ: the API
+	 * rejects what the UI rejects); what it accepts, a save accepts.
+	 *
+	 * @param string $format   The named format.
+	 * @param string $refused  A value the client refuses.
+	 * @param string $accepted A value the client accepts.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('clientRefusals')]
+	public function testTheApiRefusesWhatTheFormClientRefuses(string $format, string $refused, string $accepted): void {
+		$schemaObject = $this->formatSchema(property: 'veld', format: $format);
+
+		$this->assertFalse($this->validator->validateObject(['veld' => $refused], $this->schema(), $schemaObject)->isValid(), $refused);
+		$this->assertTrue($this->validator->validateObject(['veld' => $accepted], $this->schema(), $schemaObject)->isValid(), $accepted);
+	}//end testTheApiRefusesWhatTheFormClientRefuses()
 }//end class

@@ -20,14 +20,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Service\Lifecycle\LifecycleDeclarationForms;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * `initial` is a state name, or an object naming both `from` and `field`; anything else is malformed.
- *
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleDeclarationForms
  */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleDeclarationForms::class)]
 class LifecycleDeclarationFormsInitialTest extends TestCase {
 
 	/**

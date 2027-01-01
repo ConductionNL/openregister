@@ -15,20 +15,16 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+ * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Calendar;
 
-use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectDateEventsSourceInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Search\Db\View;
-use OCA\OpenRegister\Search\Db\ViewMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\SavedView;
 use OCA\OpenRegister\Service\Calendar\ObjectDateEvents;
 use OCP\IUser;
 use OCP\IUserManager;
@@ -48,7 +44,7 @@ use Throwable;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  *
- * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+ * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
  */
 class DeclaredDateCalendars {
 
@@ -74,25 +70,35 @@ class DeclaredDateCalendars {
 	public const SCHEMA_KEY_PREFIX = 'openregister-schema-';
 
 	/**
+	 * Reads a generated VEVENT as a search result; stateless, so built here.
+	 *
+	 * @var VeventSearchShape
+	 */
+	private readonly VeventSearchShape $shape;
+
+	/**
 	 * Constructor.
 	 *
+	 * Nextcloud builds every calendar provider on every calendar listing
+	 * (CalDAV sync, the Calendar app, dashboard calendar widgets), so nothing
+	 * here takes the object service (~10 ms of construction): views are listed
+	 * as the principal through the named-user scope, and the feed builds its
+	 * object service on its first event search.
+	 *
 	 * @param ObjectDateEventsSourceInterface $feed        The one event generator, shared with the feed.
-	 * @param ObjectOperationsInterface       $objects     The object access path, to list views as the principal.
-	 * @param ViewMapperInterface             $views       The saved-view store.
+	 * @param PrincipalSavedViews             $views       Lists a principal's saved views as the principal.
 	 * @param IUserManager                    $userManager The user a principal names.
-	 * @param VeventSearchShape               $shape       Reads a generated VEVENT as a search result.
 	 * @param LoggerInterface                 $logger      Logs what could not be read.
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
 	public function __construct(
 		private readonly ObjectDateEventsSourceInterface $feed,
-		private readonly ObjectOperationsInterface $objects,
-		private readonly ViewMapperInterface $views,
+		private readonly PrincipalSavedViews $views,
 		private readonly IUserManager $userManager,
-		private readonly VeventSearchShape $shape,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->shape = new VeventSearchShape();
 	}//end __construct()
 
 	/**
@@ -107,7 +113,7 @@ class DeclaredDateCalendars {
 	 *
 	 * @return bool True when the schema declares at least one date kind.
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
 	public function declaresDates(Schema $schema, array $config): bool {
 		try {
@@ -124,25 +130,26 @@ class DeclaredDateCalendars {
 	/**
 	 * The platform calendar of a schema that declares date kinds.
 	 *
-	 * @param Schema               $schema       The schema.
-	 * @param array<string, mixed> $config       Its calendar provider configuration.
-	 * @param string               $principalUri The principal.
+	 * @param CalendarDefinition $definition   The schema and its calendar provider configuration.
+	 * @param string             $principalUri The principal.
 	 *
 	 * @return ObjectDateCalendar The calendar.
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
-	public function schemaCalendar(Schema $schema, array $config, string $principalUri): ObjectDateCalendar {
-		return new ObjectDateCalendar(
-			scope: new ObjectDateCalendarScope(
-				key: self::SCHEMA_KEY_PREFIX . $schema->getId(),
+	public function schemaCalendar(CalendarDefinition $definition, string $principalUri): ObjectDateCalendar {
+		$schema = $definition->schema;
+		$config = $definition->config;
+
+		return $this->calendarOf(
+			label: new ObjectDateCalendarLabel(
 				displayName: $this->nameOr(candidate: ($config['displayName'] ?? $schema->getTitle())),
-				color: $this->colorOr(candidate: ($config['color'] ?? null)),
-				scopeType: ObjectDateEventsSourceInterface::SCOPE_SCHEMA,
-				scopeId: (string)$schema->getId(),
-				principalUri: $principalUri
+				color: $this->colorOr(candidate: ($config['color'] ?? null))
 			),
-			source: $this
+			listing: new ObjectDateCalendarListing(
+				target: new ObjectDateCalendarTarget(scopeType: ObjectDateEventsSourceInterface::SCOPE_SCHEMA, scopeId: (string)$schema->getId()),
+				principalUri: $principalUri
+			)
 		);
 	}//end schemaCalendar()
 
@@ -156,7 +163,7 @@ class DeclaredDateCalendars {
 	 *
 	 * @return array<int, ObjectDateCalendar> The calendars.
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
 	public function viewCalendars(string $principalUri): array {
 		$user = $this->principalUser(principalUri: $principalUri);
@@ -166,7 +173,7 @@ class DeclaredDateCalendars {
 
 		$calendars = [];
 		foreach ($this->visibleViews(user: $user) as $view) {
-			if ($view instanceof View === false || $this->isCalendarView(view: $view) === false) {
+			if ($view instanceof SavedView === false || $this->isCalendarView(view: $view) === false) {
 				continue;
 			}
 
@@ -187,7 +194,7 @@ class DeclaredDateCalendars {
 	 *
 	 * @return array<int, array<string, mixed>> The search results.
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-the-platform-calendar-is-read-only-and-resolved-per-principal-req-pcb-002
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-the-platform-calendar-is-read-only-and-resolved-per-principal-req-pcb-002
 	 */
 	public function searchResults(ObjectDateCalendarScope $scope, CalendarSearchQuery $query): array {
 		$user = $this->principalUser(principalUri: $scope->principalUri);
@@ -200,7 +207,7 @@ class DeclaredDateCalendars {
 			return [];
 		}
 
-		$results = $this->matchingResults(events: $events, key: $scope->key, query: $query);
+		$results = $this->matchingResults(search: ['events' => $events, 'key' => $scope->key], query: $query);
 
 		return array_values(array_slice($results, (int)($query->offset ?? 0), $query->limit));
 	}//end searchResults()
@@ -208,20 +215,19 @@ class DeclaredDateCalendars {
 	/**
 	 * The generated events as search results that match the pattern and the timerange.
 	 *
-	 * @param ObjectDateEvents    $events The generated events.
-	 * @param string              $key    The calendar key.
-	 * @param CalendarSearchQuery $query  The search.
+	 * @param array<string, mixed> $search The generated events (`events`) and the calendar key (`key`).
+	 * @param CalendarSearchQuery  $query  The search.
+	 *
+	 * @psalm-param array{events: ObjectDateEvents, key: string} $search
 	 *
 	 * @return array<int, array<string, mixed>> The results.
 	 */
-	private function matchingResults(ObjectDateEvents $events, string $key, CalendarSearchQuery $query): array {
+	private function matchingResults(array $search, CalendarSearchQuery $query): array {
+		$filter  = new DeclaredDateSearchFilter(shape: $this->shape, events: $search['events']);
 		$results = [];
-		foreach ($events->events as $event) {
-			$result = $this->shape->toSearchResult(lines: $event['lines'], calendarKey: $key);
-			if ($result === null
-				|| $this->matchesPattern(vevent: $result['objects'][0], pattern: $query->pattern) === false
-				|| $this->withinTimerange(vevent: $result['objects'][0], events: $events, options: $query->options) === false
-			) {
+		foreach ($search['events']->events as $event) {
+			$result = $this->shape->toSearchResult(lines: $event['lines'], calendarKey: $search['key']);
+			if ($result === null || $filter->matches(vevent: $result['objects'][0], query: $query) === false) {
 				continue;
 			}
 
@@ -232,76 +238,6 @@ class DeclaredDateCalendars {
 	}//end matchingResults()
 
 	/**
-	 * Whether an event's summary contains the pattern ('' matches every event).
-	 *
-	 * @param array<string, mixed> $vevent  The VEVENT properties.
-	 * @param string               $pattern The pattern.
-	 *
-	 * @return bool True on a match.
-	 */
-	private function matchesPattern(array $vevent, string $pattern): bool {
-		if ($pattern === '') {
-			return true;
-		}
-
-		$summary = ($vevent['SUMMARY'][0] ?? '');
-
-		return is_string($summary) === true && stripos($summary, $pattern) !== false;
-	}//end matchesPattern()
-
-	/**
-	 * Whether an event overlaps the search timerange (every event does when none is given).
-	 *
-	 * @param array<string, mixed> $vevent  The VEVENT properties.
-	 * @param ObjectDateEvents     $events  The generated events, for their zone.
-	 * @param array<string, mixed> $options The search options.
-	 *
-	 * @return bool True when the event is in range.
-	 */
-	private function withinTimerange(array $vevent, ObjectDateEvents $events, array $options): bool {
-		$timerange = ($options['timerange'] ?? null);
-		if (is_array($timerange) === false || $timerange === []) {
-			return true;
-		}
-
-		$span = $this->shape->span(vevent: $vevent, timeZone: $events->timeZone);
-		if ($span === null) {
-			return false;
-		}
-
-		$from  = $this->bound(value: ($timerange['start'] ?? null));
-		$until = $this->bound(value: ($timerange['end'] ?? null));
-
-		return ($from === null || $span['end'] >= $from) && ($until === null || $span['start'] <= $until);
-	}//end withinTimerange()
-
-	/**
-	 * A timerange bound as an instant, or null when absent or unreadable.
-	 *
-	 * @param mixed $value The bound.
-	 *
-	 * @return DateTimeImmutable|null The instant.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) DateTimeImmutable::createFromInterface is the PHP conversion.
-	 */
-	private function bound(mixed $value): ?DateTimeImmutable {
-		if ($value instanceof DateTimeInterface) {
-			return DateTimeImmutable::createFromInterface($value);
-		}
-
-		if (is_string($value) === false || trim($value) === '') {
-			return null;
-		}
-
-		try {
-			return new DateTimeImmutable($value);
-		} catch (Throwable $unreadable) {
-			unset($unreadable);
-			return null;
-		}
-	}//end bound()
-
-	/**
 	 * The views the principal may see, listed as the principal; none (logged) on a failure.
 	 *
 	 * @param IUser $user The principal.
@@ -310,16 +246,9 @@ class DeclaredDateCalendars {
 	 */
 	private function visibleViews(IUser $user): array {
 		try {
-			$views = $this->objects->runAs(
-				$user,
-				fn () => $this->views->findAll($user->getUID())
-			);
+			$views = $this->views->ownedBy(user: $user);
 		} catch (Throwable $failure) {
-			$this->logger->warning(
-				'[DeclaredDateCalendars] Could not list saved views: ' . $failure->getMessage(),
-				['exception' => $failure]
-			);
-			return [];
+			return $this->noViews(failure: $failure);
 		}
 
 		if (is_array($views) === false) {
@@ -330,14 +259,29 @@ class DeclaredDateCalendars {
 	}//end visibleViews()
 
 	/**
+	 * Log views that could not be listed, and list none.
+	 *
+	 * @param Throwable $failure Why they could not be listed.
+	 *
+	 * @return array<int, mixed> No views.
+	 */
+	private function noViews(Throwable $failure): array {
+		$this->logger->warning(
+			'[DeclaredDateCalendars] Could not list saved views: ' . $failure->getMessage(),
+			['exception' => $failure]
+		);
+		return [];
+	}//end noViews()
+
+	/**
 	 * Whether a saved view is presented as a calendar.
 	 *
-	 * @param View $view The view.
+	 * @param SavedView $view The view.
 	 *
 	 * @return bool True for a calendar view.
 	 */
-	private function isCalendarView(View $view): bool {
-		$presentation = $view->getPresentation();
+	private function isCalendarView(SavedView $view): bool {
+		$presentation = $view->presentation;
 
 		return is_array($presentation) === true && ($presentation['viewType'] ?? null) === 'calendar';
 	}//end isCalendarView()
@@ -345,31 +289,54 @@ class DeclaredDateCalendars {
 	/**
 	 * The platform calendar of one saved view.
 	 *
-	 * @param View   $view         The view.
-	 * @param string $principalUri The principal.
+	 * @param SavedView $view         The view.
+	 * @param string    $principalUri The principal.
 	 *
 	 * @return ObjectDateCalendar The calendar.
 	 */
-	private function viewCalendar(View $view, string $principalUri): ObjectDateCalendar {
-		$presentation = (array)$view->getPresentation();
-		$calendar     = ($presentation['calendar'] ?? []);
-		$color        = null;
-		if (is_array($calendar) === true) {
-			$color = ($calendar['color'] ?? null);
-		}
-
-		return new ObjectDateCalendar(
-			scope: new ObjectDateCalendarScope(
-				key: self::VIEW_KEY_PREFIX . $view->getId(),
-				displayName: $this->nameOr(candidate: $view->getName()),
-				color: $this->colorOr(candidate: $color),
-				scopeType: ObjectDateEventsSourceInterface::SCOPE_VIEW,
-				scopeId: (string)$view->getId(),
-				principalUri: $principalUri
+	private function viewCalendar(SavedView $view, string $principalUri): ObjectDateCalendar {
+		return $this->calendarOf(
+			label: new ObjectDateCalendarLabel(
+				displayName: $this->nameOr(candidate: $view->name),
+				color: $this->colorOr(candidate: self::declaredColor(view: $view))
 			),
-			source: $this
+			listing: new ObjectDateCalendarListing(
+				target: new ObjectDateCalendarTarget(scopeType: ObjectDateEventsSourceInterface::SCOPE_VIEW, scopeId: (string)$view->id),
+				principalUri: $principalUri
+			)
 		);
 	}//end viewCalendar()
+
+	/**
+	 * A platform calendar served by these declared dates.
+	 *
+	 * @param ObjectDateCalendarLabel   $label   The calendar's name and colour.
+	 * @param ObjectDateCalendarListing $listing What the calendar lists, and for whom.
+	 *
+	 * @return ObjectDateCalendar The calendar.
+	 */
+	private function calendarOf(ObjectDateCalendarLabel $label, ObjectDateCalendarListing $listing): ObjectDateCalendar {
+		return new ObjectDateCalendar(
+			scope: new ObjectDateCalendarScope(label: $label, listing: $listing),
+			source: $this
+		);
+	}//end calendarOf()
+
+	/**
+	 * The colour a calendar view declares in its presentation, or null.
+	 *
+	 * @param SavedView $view The view.
+	 *
+	 * @return mixed The declared colour, unchecked.
+	 */
+	private static function declaredColor(SavedView $view): mixed {
+		$calendar = (((array)$view->presentation)['calendar'] ?? []);
+		if (is_array($calendar) === false) {
+			return null;
+		}
+
+		return ($calendar['color'] ?? null);
+	}//end declaredColor()
 
 	/**
 	 * The user a principal URI names, or null when it names no known user.

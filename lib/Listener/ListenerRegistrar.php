@@ -20,14 +20,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
-use OCA\OpenRegister\Event\CaseItemTransitionedEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCA\OpenRegister\Event\DraftCreatedEvent;
 use OCA\OpenRegister\Event\DraftDeletedEvent;
 use OCA\OpenRegister\Event\DraftUpdatedEvent;
-use OCA\OpenRegister\Event\FlowRunTerminalEvent;
-use OCA\OpenRegister\Event\FlowTimerFiredEvent;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Event\ObjectNoteAddedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
@@ -35,27 +33,25 @@ use OCA\OpenRegister\Event\ObjectLeavingEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCA\OpenRegister\Event\RegisterCreatedEvent;
 use OCA\OpenRegister\Event\RegisterDeletedEvent;
 use OCA\OpenRegister\Event\RegisterUpdatedEvent;
 use OCA\OpenRegister\Event\SchemaCreatedEvent;
 use OCA\OpenRegister\Event\SchemaDeletedEvent;
 use OCA\OpenRegister\Event\SchemaUpdatedEvent;
 use OCA\OpenRegister\Event\TaskTerminalEvent;
-use OCA\OpenRegister\Event\TaskTransitionedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Processes\ObjectWriteCacheFollowerInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectWriteValidatorInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ContextChatObjectListenerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffDeclarationChecksListenerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\McpDeclarationChecksListenerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\ObjectWritePushInterface;
 use OCA\OpenRegister\Listener\Registrar\ComplianceListenerRegistrar;
-use OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionListener;
-use OCA\OpenRegister\Mcp\Listener\McpDeclarationChecksListener;
-use OCA\OpenRegister\Notifications\Listener\GraphQLSubscriptionListener;
-use OCA\OpenRegister\Notifications\Listener\NotificationDedupeAnnotationSyncListener;
-use OCA\OpenRegister\Notifications\Listener\NotificationDedupePruneListener;
-use OCA\OpenRegister\Notifications\Listener\NotificationDeclarationCheckListener;
-use OCA\OpenRegister\Notifications\Listener\SystemEntityNotificationListener;
+use OCA\OpenRegister\Listener\Registrar\IntegrationsListenerRegistrar;
+use OCA\OpenRegister\Notifications\Listener\Registrar\NotificationsListenerRegistrar;
 use OCA\OpenRegister\Search\Listener\Registrar\SearchListenerRegistrar;
 use OCA\OpenRegister\Service\ApprovalChainAnnotationInstaller;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 
 /**
  * Subscribes every OpenRegister listener to its events.
@@ -82,7 +78,6 @@ final class ListenerRegistrar {
 	public const BINDINGS = [
 		DecisionTableValidationListenerInterface::class => DecisionTableValidationListener::class,
 		SchemaFlowImportListenerInterface::class => SchemaFlowImportListener::class,
-		UniqueConstraintListenerInterface::class => UniqueConstraintListener::class,
 	];
 
 	/**
@@ -98,8 +93,7 @@ final class ListenerRegistrar {
 		self::registerBindings(context: $context);
 		self::registerComponentListeners(context: $context);
 		self::registerFileAndPlatformListeners(context: $context);
-		self::registerFlowAndTaskListeners(context: $context);
-		self::registerPublishListener(context: $context);
+		(new FlowTaskListenerRegistrar())->flowsTasksAndPublish(context: $context);
 		self::registerSaveRuleListeners(context: $context);
 		self::registerSideEffectListeners(context: $context);
 		self::registerDeliveryListeners(context: $context);
@@ -118,7 +112,7 @@ final class ListenerRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-verified-c/specs/enhanced-audit-trail/spec.md#requirement-changes-to-authorisation-rules-api-tokens-and-record-types-are-on-the-audit-trail
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-changes-to-authorisation-rules-api-tokens-and-record-types-are-on-the-audit-trail
 	 */
 	private static function registerAuditListeners(IRegistrationContext $context): void {
 		ComplianceListenerRegistrar::authorizationAudit(context: $context);
@@ -137,7 +131,7 @@ final class ListenerRegistrar {
 		Registrar\AccessListenerRegistrar::register(context: $context);
 		Registrar\FlowsListenerRegistrar::register(context: $context);
 		\OCA\OpenRegister\Mcp\Listener\Registrar\McpListenerRegistrar::register(context: $context);
-		\OCA\OpenRegister\Notifications\Listener\Registrar\NotificationsListenerRegistrar::register(context: $context);
+		NotificationsListenerRegistrar::register(context: $context);
 		Registrar\WorkListenerRegistrar::register(context: $context);
 		self::registerSchemaDeclarationChecks(context: $context);
 	}//end registerComponentListeners()
@@ -157,12 +151,13 @@ final class ListenerRegistrar {
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	private static function registerSchemaDeclarationChecks(IRegistrationContext $context): void {
-		$context->registerEventListener(SchemaDeclarationChecksEvent::class, SchemaDeclarationChecksListener::class);
+		$context->registerEventListener(SchemaDeclarationChecksInterface::class, SchemaDeclarationChecksListener::class);
 		ComplianceListenerRegistrar::declarationChecks(context: $context);
-		$context->registerEventListener(SchemaDeclarationChecksEvent::class, HandoffDeclarationChecksListener::class);
-		$context->registerEventListener(SchemaDeclarationChecksEvent::class, NotificationDeclarationCheckListener::class);
-		$context->registerEventListener(SchemaDeclarationChecksEvent::class, McpDeclarationChecksListener::class);
+		$context->registerEventListener(SchemaDeclarationChecksInterface::class, HandoffDeclarationChecksListenerInterface::class);
+		NotificationsListenerRegistrar::declarationCheck(context: $context, checksEvent: SchemaDeclarationChecksInterface::class);
+		$context->registerEventListener(SchemaDeclarationChecksInterface::class, McpDeclarationChecksListenerInterface::class);
 		SearchListenerRegistrar::declarationChecks(context: $context);
+		CoreListenerRegistrar::teamResources(context: $context);
 	}//end registerSchemaDeclarationChecks()
 
 	/**
@@ -175,9 +170,7 @@ final class ListenerRegistrar {
 	 * @spec exclude Container wiring; no behaviour of its own.
 	 */
 	private static function registerBindings(IRegistrationContext $context): void {
-		foreach (self::BINDINGS as $contract => $service) {
-			$context->registerServiceAlias($contract, $service);
-		}
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: self::BINDINGS);
 	}//end registerBindings()
 
 	/**
@@ -196,194 +189,6 @@ final class ListenerRegistrar {
 		$context->registerEventListener(ObjectUpdatingEvent::class, PartyTreeGuardListener::class);
 	}//end registerFileAndPlatformListeners()
 
-	/**
-	 * Text extraction, lifecycle transitions, flow triggers, tasks, timers and cases.
-	 *
-	 * @param IRegistrationContext $context The registration context
-	 *
-	 * @return void
-	 */
-	private static function registerFlowAndTaskListeners(IRegistrationContext $context): void {
-		self::registerExtractionAndTriggerListeners(context: $context);
-		self::registerTaskAndCaseListeners(context: $context);
-		self::registerCaseItemAndTimerListeners(context: $context);
-	}//end registerFlowAndTaskListeners()
-
-	/**
-	 * Text extraction, automatic transitions, object flow triggers, flow preflight and the run-terminal task and lock release.
-	 *
-	 * @param IRegistrationContext $context The registration context
-	 *
-	 * @return void
-	 */
-	private static function registerExtractionAndTriggerListeners(IRegistrationContext $context): void {
-		// ObjectChangeListener for automatic object text extraction.
-		$context->registerEventListener(ObjectCreatedEvent::class, ObjectChangeListener::class);
-		$context->registerEventListener(ObjectUpdatedEvent::class, ObjectChangeListener::class);
-
-		// Automatic lifecycle transitions: note the written object so the
-		// request-scoped pass can decide its `autoWhen` rules once the write is
-		// finished. The listener records and nothing else; applying here would
-		// be lost to the second write a file-bearing save makes. NOT wired to
-		// ObjectTransitionedEvent: a named transition's save already dispatched
-		// ObjectUpdatedEvent, so both would record it twice.
-		$context->registerEventListener(ObjectCreatedEvent::class, AutoTransitionRecordListener::class);
-		$context->registerEventListener(ObjectUpdatedEvent::class, AutoTransitionRecordListener::class);
-
-		// Object-lifecycle flow triggers: queue a run for every flow wired to a
-		// lifecycle event. Create / update / delete plus lock / unlock / revert /
-		// state-change — the last four were declared in the event catalog but had
-		// no listener firing them until now, so a flow could select them and never
-		// run.
-		$context->registerEventListener(ObjectCreatedEvent::class, FlowTriggerListener::class);
-		$context->registerEventListener(ObjectUpdatedEvent::class, FlowTriggerListener::class);
-		$context->registerEventListener(ObjectDeletedEvent::class, FlowTriggerListener::class);
-		$context->registerEventListener(ObjectTransitionedEvent::class, FlowTriggerListener::class);
-
-		// Flow preflight — refuse a flow document naming a step type this
-		// instance cannot run. Registered FIRST on both events so an unrunnable
-		// flow is rejected before any other listener does work on the way in.
-		// The registry has always refused an unknown type, but only at dispatch,
-		// mid-run, after earlier steps had already made changes that do not roll
-		// back (or#2247: a flow named `openregister.explode` against an instance
-		// that predated it, and nothing noticed until someone checked by hand).
-		$context->registerEventListener(ObjectCreatingEvent::class, FlowNodePreflightListener::class);
-		$context->registerEventListener(ObjectUpdatingEvent::class, FlowNodePreflightListener::class);
-
-		// Task cancellation propagation (flow-task-entity, design D-8): a run
-		// persisted in a terminal status terminates its open tasks, with the
-		// reason recorded. The event fires from FlowRunMapper::update() — the
-		// one choke point all terminal writes pass — and may fire repeatedly;
-		// the listener is idempotent, and a task with run_uuid null is
-		// structurally out of its reach.
-		$context->registerEventListener(FlowRunTerminalEvent::class, TaskRunTerminalListener::class);
-
-		// Release layer 1 of run-scoped object locking: a run that holds object
-		// locks releases every one of them when it ends, on ANY of the four
-		// terminal statuses. Hooked here rather than in a node because a run
-		// that failed or was reaped never reaches another step, and that is
-		// exactly the run whose lock most needs releasing. Idempotent, and it
-		// never rethrows: the dispatch happens inside the run's own terminal
-		// write.
-		$context->registerEventListener(FlowRunTerminalEvent::class, FlowRunLockReleaseListener::class);
-	}//end registerExtractionAndTriggerListeners()
-
-	/**
-	 * Task wake-up, timer cancellation, portal reminders, task projections and the case layer.
-	 *
-	 * @param IRegistrationContext $context The registration context
-	 *
-	 * @return void
-	 */
-	private static function registerTaskAndCaseListeners(IRegistrationContext $context): void {
-// The other direction (flow-user-task-node): a task the graph raised
-		// reached a terminal state, so its suspended run is woken and, per the
-		// node's `advance` budget, continued in-request. Fires AFTER the task's
-		// own transaction committed (the listener skips uncommitted dispatches);
-		// a failure here costs latency, never the completion.
-		$context->registerEventListener(TaskTerminalEvent::class, UserTaskTerminalListener::class);
-
-		// Business-timer cancellation propagation (flow-business-timers, design
-		// D-9): a terminal task (TaskMapper, both write paths) or a terminal run
-		// (FlowRunMapper) cancels its open timers INSIDE the write that made the
-		// subject terminal, so no escalation goes out about finished work. The
-		// listener is idempotent and never deletes.
-		$context->registerEventListener(TaskTerminalEvent::class, FlowTimerSubjectTerminalListener::class);
-		$context->registerEventListener(FlowRunTerminalEvent::class, FlowTimerSubjectTerminalListener::class);
-
-		// The portal reminder (flow-portal-task, design D-8): a preBreach rung
-		// of flow-business-timers on an EXTERNAL task becomes a reminder
-		// delivery request through the portal seam; a slaBreached rung stays
-		// inward. Registered by the event's NAME because the timers change is
-		// built in parallel and its event class may not be on this branch yet;
-		// the listener is duck-typed against the event's published surface, so
-		// the two merge in either order.
-		$context->registerEventListener(PortalTaskReminderListener::EVENT_CLASS, PortalTaskReminderListener::class);
-
-		// Task projections (flow-task-inbox-projections): a committed
-		// transition becomes a declarative notification and a VTODO in the
-		// assignee's calendar. Both run AFTER the commit and neither can fail
-		// the transition (design D-8). Withdrawal runs before delivery, so the
-		// notification listener is registered first.
-		$context->registerEventListener(TaskTransitionedEvent::class, TaskNotificationListener::class);
-		$context->registerEventListener(TaskTransitionedEvent::class, TaskCalendarProjectionListener::class);
-
-		// Dismiss-on-terminality, on the same terminal-task event the
-		// user-task node listens to: no approve button and no open VTODO
-		// survives a terminal task, however it became terminal. Idempotent
-		// beside the transition listeners above: a second withdrawal finds
-		// nothing to withdraw and a second render finds nothing changed.
-		$context->registerEventListener(TaskTerminalEvent::class, TaskTerminalProjectionListener::class);
-
-		// The case layer (flow-cmmn-case-semantics). A realisation ending (a task
-		// or a run) drives its plan item; an object change may satisfy a sentry;
-		// and a plan item reaching a terminal state is a catalog event fired
-		// against the anchoring object. Nothing under Service\Flow depends on
-		// Service\Case: these listeners are the only coupling, and it points one
-		// way. TaskTerminalEvent is dispatched by TaskService after the
-		// terminal transition commits (flow-user-task-node); the same
-		// reconciliation also runs on every case-plan evaluation, so a missed
-		// event costs latency, never correctness.
-		$context->registerEventListener(TaskTerminalEvent::class, CaseTaskTerminalListener::class);
-
-		// A closed task releases the tasks that waited on it
-		// (a-task-may-wait-on-another-task D-4): a `released` audit entry and a
-		// fresh announcement per open dependant. Post-event work on the
-		// committed dispatch; the blocked flag itself is derived on read.
-		$context->registerEventListener(TaskTerminalEvent::class, TaskBlockerReleaseListener::class);
-		$context->registerEventListener(FlowRunTerminalEvent::class, CaseRunTerminalListener::class);
-		$context->registerEventListener(ObjectUpdatedEvent::class, CaseObjectEventListener::class);
-		$context->registerEventListener(ObjectTransitionedEvent::class, CaseObjectEventListener::class);
-	}//end registerTaskAndCaseListeners()
-
-	/**
-	 * Case item triggers and timers, and the second subscription of business-timer cancellation.
-	 *
-	 * @param IRegistrationContext $context The registration context
-	 *
-	 * @return void
-	 */
-	private static function registerCaseItemAndTimerListeners(IRegistrationContext $context): void {
-		// Routed through FlowTriggerListener, the ONE object-trigger path (the
-		// branch that retired EventCatalogListener as a duplicate). The case
-		// branch moved with the retirement, and gains what the one path has:
-		// the subject's register/schema resolved to the SLUGS the trigger
-		// index stores — CaseItemTransitionedEvent::getSubject() answers the
-		// item's numeric ids — and the acting user attributed to the run.
-		$context->registerEventListener(CaseItemTransitionedEvent::class, FlowTriggerListener::class);
-
-		// Plan items on the shared clock (one-engine-bpmn-and-cmmn): entering
-		// active arms an item's timers, a terminal state cancels them, and an
-		// enforcing expiry terminates the item. The case layer keeps no clock.
-		$context->registerEventListener(CaseItemTransitionedEvent::class, CaseItemTimerListener::class);
-		$context->registerEventListener(FlowTimerFiredEvent::class, CaseItemTimerListener::class);
-
-		// Business-timer cancellation propagation (flow-business-timers, design
-		// D-9): the SAME terminal event, and the run-terminal one, also cancel
-		// the subject's open business timers. TaskTerminalEvent fires right
-		// after the terminal write commits (see TaskService::transactional),
-		// FlowRunTerminalEvent inside the run's own write; the listener is
-		// idempotent and never deletes, and the invariant repair step counts
-		// anything a crash window leaves behind.
-		$context->registerEventListener(TaskTerminalEvent::class, FlowTimerSubjectTerminalListener::class);
-		$context->registerEventListener(FlowRunTerminalEvent::class, FlowTimerSubjectTerminalListener::class);
-	}//end registerCaseItemAndTimerListeners()
-
-	/**
-	 * Register the hook that applies a published manifest's schedules as scheduled flows.
-	 *
-	 * @param IRegistrationContext $context The registration context.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/apphost-scheduling/spec.md
-	 */
-	private static function registerPublishListener(IRegistrationContext $context): void {
-		$publish = \OCA\OpenRegister\AppHost\Listener\ApplicationPublishListener::class;
-		$context->registerEventListener(ObjectCreatedEvent::class, $publish);
-		$context->registerEventListener(ObjectUpdatedEvent::class, $publish);
-		$context->registerEventListener(ObjectDeletedEvent::class, $publish);
-	}//end registerPublishListener()
 
 	/**
 	 * The rules a save passes: lifecycle annotations, identifiers, field rules, validations, calculations, constraints and quotas.
@@ -397,6 +202,7 @@ final class ListenerRegistrar {
 		self::registerSchemaAndCalculationListeners(context: $context);
 		self::registerScoringAndValidationListeners(context: $context);
 		self::registerGuardAndConstraintListeners(context: $context);
+		self::registerQuotaAndSourceListeners(context: $context);
 		self::registerSchemaChangeListeners(context: $context);
 	}//end registerSaveRuleListeners()
 
@@ -418,7 +224,7 @@ final class ListenerRegistrar {
 		// the one without a number. The same listener freezes it on update, because
 		// a frozen identifier that is not frozen fails in the quietest way there
 		// is: the number in the letter stops matching the record, and nothing errors.
-		CoreListenerRegistrar::generatedIdentifier(context: $context);
+		CoreListenerRegistrar::slot(context: $context, slot: 'generatedIdentifier');
 		$context->registerEventListener(ObjectUpdatingEvent::class, LifecycleValidationListener::class);
 
 		// Per-state field rules — see x-openregister-lifecycle.states.<state>.fields.
@@ -532,17 +338,24 @@ final class ListenerRegistrar {
 		// Survivorship annotation listener — materialises a declared golden
 		// record + attribute provenance into the object payload before
 		// persistence (see x-openregister-survivorship). MDM capability.
-		CoreListenerRegistrar::survivorship(context: $context);
+		CoreListenerRegistrar::slot(context: $context, slot: 'survivorship');
 
-		// Working-calendar write guard — runs WorkingCalendar::fromArray() at
-		// WRITE time, so the objects API, the admin page and a configuration
-		// import refuse the same calendar with the same message. Before this,
-		// the same validator only ran at ARM time: a malformed calendar was
-		// accepted on save and surfaced days later on an unrelated timer.
-		$context->registerEventListener(ObjectCreatingEvent::class, WorkingCalendarValidationListener::class);
-		$context->registerEventListener(ObjectUpdatingEvent::class, WorkingCalendarValidationListener::class);
-		$context->registerEventListener(ObjectCreatingEvent::class, DecisionTableValidationListener::class);
-		$context->registerEventListener(ObjectUpdatingEvent::class, DecisionTableValidationListener::class);
+		self::registerCalendarAndDecisionTableGuards(context: $context);
+		// A write-time check another area owns the rules of; today the redaction policy's
+		// detection patterns (Configuration binds the contract to DetectionPatternValidationListener).
+		$context->registerEventListener(ObjectCreatingEvent::class, ObjectWriteValidatorInterface::class);
+		$context->registerEventListener(ObjectUpdatingEvent::class, ObjectWriteValidatorInterface::class);
+
+		// A journey is judged when its author saves it: access is required and
+		// never inferred, steps and next rules must be well-formed, and each
+		// write's mapping must fit its target schema.
+		$context->registerEventListener(ObjectCreatingEvent::class, JourneyValidationListener::class);
+		$context->registerEventListener(ObjectUpdatingEvent::class, JourneyValidationListener::class);
+
+		// A form's config is a manifest form page, judged by the canonical
+		// manifest-v2 schema when it is saved.
+		$context->registerEventListener(ObjectCreatingEvent::class, FormBodyValidationListener::class);
+		$context->registerEventListener(ObjectUpdatingEvent::class, FormBodyValidationListener::class);
 
 		// ... and the other half: a calendar an armed or suspended timer names
 		// cannot be deleted, because the resolver refuses an unknown name
@@ -554,11 +367,11 @@ final class ListenerRegistrar {
 		// group are all refused at WRITE time, on every door, so a retired
 		// resultaattype cannot be chosen again while every dossier that
 		// already holds it keeps reading correctly.
-		CoreListenerRegistrar::codedValueValidation(context: $context);
+		CoreListenerRegistrar::slot(context: $context, slot: 'codedValueValidation');
 	}//end registerScoringAndValidationListeners()
 
 	/**
-	 * Dependent values, the delete and leaving guards, unique constraints, the quota and source record changes.
+	 * Dependent values, required-when, survey writes and the delete guards.
 	 *
 	 * @param IRegistrationContext $context The registration context
 	 *
@@ -585,15 +398,29 @@ final class ListenerRegistrar {
 		// ... and the delete half: a value the product defines, or one that
 		// objects still hold, is refused with its count. Closing the validity
 		// window is the operation that is always safe.
-		CoreListenerRegistrar::conceptDeleteGuard(context: $context);
+		CoreListenerRegistrar::slot(context: $context, slot: 'conceptDeleteGuard');
 
 		// A frozen object refuses its delete the way it refuses a write, on
 		// every path that dispatches the deleting event.
 		$context->registerEventListener(ObjectDeletingEvent::class, FrozenObjectDeleteGuardListener::class);
-		CoreListenerRegistrar::objectStateDeleteGuard(context: $context);
+		CoreListenerRegistrar::slot(context: $context, slot: 'objectStateDeleteGuard');
+		// A lifecycle state that declares `refusesDelete: true` refuses the delete
+		// of an object standing in it, for everyone (a signed decision is evidence).
+		CoreListenerRegistrar::slot(context: $context, slot: 'stateDeleteGuard');
 
 		self::registerLeavingGuards(context: $context);
+	}//end registerGuardAndConstraintListeners()
 
+	/**
+	 * Unique constraints, the identity guard, the object quota, the change gate and the source record changes.
+	 *
+	 * Registered right after registerGuardAndConstraintListeners(), so the registration order is unchanged.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 */
+	private static function registerQuotaAndSourceListeners(IRegistrationContext $context): void {
 		// Named uniqueness constraints — a `refuse` constraint stops the write
 		// naming the combination and the conflicting object; a `report` one
 		// lets it through and records the breach on the object's validation
@@ -604,7 +431,7 @@ final class ListenerRegistrar {
 		// A schema's identity values do not change once an object exists:
 		// outside software addresses the record by them. Only the audited
 		// schema migration path rewrites them.
-		CoreListenerRegistrar::identityGuard(context: $context);
+		CoreListenerRegistrar::slot(context: $context, slot: 'identityGuard');
 
 		// A schema may cap how many of its objects one organisation holds
 		// (`x-openregister-quota.perOrganisation`); a create past it is
@@ -627,7 +454,7 @@ final class ListenerRegistrar {
 		$context->registerEventListener(ObjectCreatedEvent::class, SourceRecordChangeListener::class);
 		$context->registerEventListener(ObjectUpdatedEvent::class, SourceRecordChangeListener::class);
 		$context->registerEventListener(ObjectDeletedEvent::class, SourceRecordChangeListener::class);
-	}//end registerGuardAndConstraintListeners()
+	}//end registerQuotaAndSourceListeners()
 
 	/**
 	 * Source records and grantable rights on schema changes, and the object metrics.
@@ -647,7 +474,7 @@ final class ListenerRegistrar {
 		// write. Deliberately has no TTL to fall back on — a right removed from
 		// a schema must stop being offered at the moment of the write, and a
 		// stale permission menu is a bug that looks exactly like a correct one.
-		CoreListenerRegistrar::grantableRights(context: $context);
+		CoreListenerRegistrar::slot(context: $context, slot: 'grantableRights');
 
 		// CRUD metric listener — persists an operational metric row per object
 		// create/update/delete into `openregister_metrics`, which the canonical
@@ -665,7 +492,8 @@ final class ListenerRegistrar {
 	 */
 	private static function registerLeavingGuards(IRegistrationContext $context): void {
 		$context->registerEventListener(ObjectLeavingEvent::class, WorkingCalendarDeleteGuardListener::class);
-		CoreListenerRegistrar::conceptLeavingGuard(context: $context);
+		CoreListenerRegistrar::slot(context: $context, slot: 'conceptLeavingGuard');
+		CoreListenerRegistrar::slot(context: $context, slot: 'stateLeavingGuard');
 	}//end registerLeavingGuards()
 
 	/**
@@ -695,19 +523,21 @@ final class ListenerRegistrar {
 		// Fail-soft: never blocks the removal it observes.
 		ComplianceListenerRegistrar::contentReportRemoval(context: $context);
 
-		// Context Chat submission listener — submits/removes object content
-		// to OCP\ContextChat on create/update/delete for schemas opted in via
+		// Context Chat submission listener (Integrations) — submits/removes object
+		// content to OCP\ContextChat on create/update/delete for schemas opted in via
 		// x-openregister-contextchat. Fail-soft: never aborts the write it
 		// observes; safe no-op when `context_chat` is not installed.
-		$context->registerEventListener(ObjectCreatedEvent::class, ContextChatSubmissionListener::class);
-		$context->registerEventListener(ObjectUpdatedEvent::class, ContextChatSubmissionListener::class);
-		$context->registerEventListener(ObjectDeletedEvent::class, ContextChatSubmissionListener::class);
+		$context->registerEventListener(ObjectCreatedEvent::class, ContextChatObjectListenerInterface::class);
+		$context->registerEventListener(ObjectUpdatedEvent::class, ContextChatObjectListenerInterface::class);
+		$context->registerEventListener(ObjectDeletedEvent::class, ContextChatObjectListenerInterface::class);
 
 		// Notifications annotation listener — fires INotificationManager
 		// notifications declared on the schema's x-openregister-notifications.
 		$context->registerEventListener(ObjectCreatedEvent::class, AnnotationNotificationListener::class);
 		$context->registerEventListener(ObjectUpdatedEvent::class, AnnotationNotificationListener::class);
 		$context->registerEventListener(ObjectTransitionedEvent::class, AnnotationNotificationListener::class);
+		$context->registerEventListener(ObjectNoteAddedEvent::class, AnnotationNotificationListener::class);
+		$context->registerEventListener(ObjectDeletedEvent::class, AnnotationNotificationListener::class);
 
 		// Object-lifecycle flow triggers have ONE listener: FlowTriggerListener,
 		// registered above with the other flow triggers. EventCatalogListener
@@ -722,13 +552,11 @@ final class ListenerRegistrar {
 		// and carries the transition's action/from/to as context, both of which
 		// EventCatalogListener dropped.
 
-		// System-entity notification bridge — routes create/update signals from
-		// OpenRegister's own system entities through the same annotation-notification
-		// pipeline used for stored register objects (spec: openregister-system-notifications).
-		$context->registerEventListener(RegisterCreatedEvent::class, SystemEntityNotificationListener::class);
-		$context->registerEventListener(RegisterUpdatedEvent::class, SystemEntityNotificationListener::class);
-		$context->registerEventListener(SchemaCreatedEvent::class, SystemEntityNotificationListener::class);
-		$context->registerEventListener(SchemaUpdatedEvent::class, SystemEntityNotificationListener::class);
+		// System-entity notification bridge (Notifications registers it in this slot).
+		NotificationsListenerRegistrar::systemEntities(context: $context);
+
+		// A register's share into Files follows its filesShare switch at once (#4473).
+		CoreListenerRegistrar::slot(context: $context, slot: 'registerFilesShare');
 	}//end registerContentAndNotificationListeners()
 
 	/**
@@ -739,17 +567,7 @@ final class ListenerRegistrar {
 	 * @return void
 	 */
 	private static function registerCacheEvictionListeners(IRegistrationContext $context): void {
-		// Authorization cache eviction when the POLICY behind a memoised verdict
-		// is rewritten. PermissionHandlerInterface::clearInheritFromPublicCache() has
-		// always documented that "any path that mutates authorization and then
-		// re-reads it within the same request must bust this cache"; until this
-		// registration, nothing in production called it or its sibling
-		// clearPermissionCache(), so the invariant was stated and unenforced —
-		// in the repo every other app inherits its RBAC from.
-		$context->registerEventListener(SchemaUpdatedEvent::class, AuthorizationCacheInvalidationListener::class);
-		$context->registerEventListener(SchemaDeletedEvent::class, AuthorizationCacheInvalidationListener::class);
-		$context->registerEventListener(RegisterUpdatedEvent::class, AuthorizationCacheInvalidationListener::class);
-		$context->registerEventListener(RegisterDeletedEvent::class, AuthorizationCacheInvalidationListener::class);
+		self::registerAuthorizationCacheEviction(context: $context);
 
 		// Aggregation cache eviction on every object write.
 		$context->registerEventListener(ObjectCreatedEvent::class, AggregationCacheInvalidationListener::class);
@@ -765,13 +583,57 @@ final class ListenerRegistrar {
 		// Facet freshness on every object write: bumps the counter for the written
 		// object's (register, schema) scope so the next facet read cannot serve a
 		// bucket list computed before the write (openregister#3560).
-		CoreListenerRegistrar::facetCache(context: $context);
+		CoreListenerRegistrar::slot(context: $context, slot: 'facetCache');
+		CoreListenerRegistrar::slot(context: $context, slot: 'searchIndex');
 
 		// A transition becomes an interval a history filter can join. The
 		// listener never fails the move: the projection is derived and
 		// rebuildable, the transition is not.
-		CoreListenerRegistrar::stateHistory(context: $context);
+		CoreListenerRegistrar::slot(context: $context, slot: 'stateHistory');
+
+		// The semantic provider list the integrations capability advertises follows schemas, registers and apps.
+		CoreListenerRegistrar::semanticProviders(context: $context);
 	}//end registerCacheEvictionListeners()
+
+	/**
+	 * The write-time guards for working calendars and decision tables.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 */
+	private static function registerCalendarAndDecisionTableGuards(IRegistrationContext $context): void {
+		// Working-calendar write guard — runs WorkingCalendar::fromArray() at
+		// WRITE time, so the objects API, the admin page and a configuration
+		// import refuse the same calendar with the same message. Before this,
+		// the same validator only ran at ARM time: a malformed calendar was
+		// accepted on save and surfaced days later on an unrelated timer.
+		$context->registerEventListener(ObjectCreatingEvent::class, WorkingCalendarValidationListener::class);
+		$context->registerEventListener(ObjectUpdatingEvent::class, WorkingCalendarValidationListener::class);
+		$context->registerEventListener(ObjectCreatingEvent::class, DecisionTableValidationListener::class);
+		$context->registerEventListener(ObjectUpdatingEvent::class, DecisionTableValidationListener::class);
+	}//end registerCalendarAndDecisionTableGuards()
+
+	/**
+	 * Authorization cache eviction when a schema or register is rewritten or deleted.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 */
+	private static function registerAuthorizationCacheEviction(IRegistrationContext $context): void {
+		// Authorization cache eviction when the POLICY behind a memoised verdict
+		// is rewritten. PermissionHandlerInterface::clearInheritFromPublicCache() has
+		// always documented that "any path that mutates authorization and then
+		// re-reads it within the same request must bust this cache"; until this
+		// registration, nothing in production called it or its sibling
+		// clearPermissionCache(), so the invariant was stated and unenforced —
+		// in the repo every other app inherits its RBAC from.
+		$context->registerEventListener(SchemaUpdatedEvent::class, AuthorizationCacheInvalidationListener::class);
+		$context->registerEventListener(SchemaDeletedEvent::class, AuthorizationCacheInvalidationListener::class);
+		$context->registerEventListener(RegisterUpdatedEvent::class, AuthorizationCacheInvalidationListener::class);
+		$context->registerEventListener(RegisterDeletedEvent::class, AuthorizationCacheInvalidationListener::class);
+	}//end registerAuthorizationCacheEviction()
 
 	/**
 	 * Translation projections, notification annotations, handoffs and archival nomination.
@@ -789,8 +651,7 @@ final class ListenerRegistrar {
 		$context->registerEventListener(ObjectTransitionedEvent::class, AggregationCacheInvalidationListener::class);
 
 		// Webhook auto-create installer for x-openregister-notifications with webhook.persistent: true.
-		$context->registerEventListener(SchemaCreatedEvent::class, NotificationsAnnotationInstallListener::class);
-		$context->registerEventListener(SchemaUpdatedEvent::class, NotificationsAnnotationInstallListener::class);
+		NotificationsListenerRegistrar::annotationInstall(context: $context);
 
 		// Semantic-object handoff engine (ADR-051):
 		// - lifecycle-triggered handoffs run off ObjectTransitionedEvent (real actors only);
@@ -806,8 +667,8 @@ final class ListenerRegistrar {
 		// A state that declares `freezesObject: true` freezes the object on entry,
 		// so a closed phase's data stops changing without anybody clicking Freeze.
 		$context->registerEventListener(ObjectTransitionedEvent::class, StateEntryFreezeListener::class);
-		$context->registerEventListener(SchemaCreatedEvent::class, HandoffQueueDrainListener::class);
-		$context->registerEventListener(SchemaUpdatedEvent::class, HandoffQueueDrainListener::class);
+		// Queue-mode handoff drain on schema save and app enable (Integrations registers it in this slot).
+		IntegrationsListenerRegistrar::handoffQueueDrain(context: $context);
 	}//end registerProjectionAndHandoffListeners()
 
 	/**
@@ -818,13 +679,8 @@ final class ListenerRegistrar {
 	 * @return void
 	 */
 	private static function registerPruneAndFollowListeners(IRegistrationContext $context): void {
-		// Scheduled-notification per-object dedup pruning (Phase 3.4):
-		// - drop dedup rows on object purge so a re-created UUID re-arms cleanly;
-		// - drop dedup rows for rule keys removed/renamed in the schema annotation
-		// so orphan state does not pile up after edits.
-		$context->registerEventListener(ObjectDeletedEvent::class, NotificationDedupePruneListener::class);
-		$context->registerEventListener(SchemaCreatedEvent::class, NotificationDedupeAnnotationSyncListener::class);
-		$context->registerEventListener(SchemaUpdatedEvent::class, NotificationDedupeAnnotationSyncListener::class);
+		// Scheduled-notification per-object dedup pruning (Notifications registers it in this slot).
+		NotificationsListenerRegistrar::dedupe(context: $context);
 
 		// Watcher pruning (`object-watchers`): a deleted object must not leave
 		// its audience behind, or a re-created uuid inherits followers who
@@ -843,9 +699,14 @@ final class ListenerRegistrar {
 		// would otherwise sit unread for ever pointing at nothing.
 		$context->registerEventListener(ObjectUpdatedEvent::class, ReadStateInvalidationListener::class);
 		$context->registerEventListener(ObjectDeletedEvent::class, ReadStatePruneListener::class);
+		// Its content-search chunks go with it, so a search never finds the text of a deleted object.
+		$context->registerEventListener(ObjectDeletedEvent::class, ObjectChunksPruneListener::class);
 
 		// Threshold trigger evaluator: re-runs aggregations on writes and dispatches when thresholds are crossed.
 		SearchListenerRegistrar::thresholds(context: $context);
+
+		// Geo-fences: a new object fires one event per geo-fence of its schema it lands in.
+		SearchListenerRegistrar::geoFences(context: $context);
 	}//end registerPruneAndFollowListeners()
 
 	/**
@@ -869,24 +730,14 @@ final class ListenerRegistrar {
 	 * @return void
 	 */
 	private static function registerWebhookAndGraphQlListeners(IRegistrationContext $context): void {
-		// WebhookEventListener for webhook delivery.
-		// OPS-2: register for EVERY event the listener's extractPayload() handles,
-		// not just create — otherwise update/delete/lock/revert/register/schema
-		// webhooks silently never deliver.
-		$context->registerEventListener(ObjectCreatedEvent::class, WebhookEventListener::class);
-		$context->registerEventListener(ObjectUpdatedEvent::class, WebhookEventListener::class);
-		$context->registerEventListener(ObjectDeletedEvent::class, WebhookEventListener::class);
-		$context->registerEventListener(RegisterCreatedEvent::class, WebhookEventListener::class);
-		$context->registerEventListener(RegisterUpdatedEvent::class, WebhookEventListener::class);
-		$context->registerEventListener(RegisterDeletedEvent::class, WebhookEventListener::class);
-		$context->registerEventListener(SchemaCreatedEvent::class, WebhookEventListener::class);
-		$context->registerEventListener(SchemaUpdatedEvent::class, WebhookEventListener::class);
-		$context->registerEventListener(SchemaDeletedEvent::class, WebhookEventListener::class);
+		// Webhook delivery on object, register and schema changes (Integrations registers it in this slot).
+		IntegrationsListenerRegistrar::webhookDelivery(context: $context);
+
+		// A brokered credential's stored secret goes with its object, by any delete route.
+		IntegrationsListenerRegistrar::credentialSecretPurge(context: $context);
 
 		// GraphQL subscription event listeners.
-		$context->registerEventListener(ObjectCreatedEvent::class, GraphQLSubscriptionListener::class);
-		$context->registerEventListener(ObjectUpdatedEvent::class, GraphQLSubscriptionListener::class);
-		$context->registerEventListener(ObjectDeletedEvent::class, GraphQLSubscriptionListener::class);
+		NotificationsListenerRegistrar::graphQlSubscriptions(context: $context);
 	}//end registerWebhookAndGraphQlListeners()
 
 	/**
@@ -904,7 +755,7 @@ final class ListenerRegistrar {
 		$context->registerEventListener(ObjectDeletedEvent::class, ObjectWritePushInterface::class);
 
 		// ObjectCleanupListener cleans up notes and tasks when an object is deleted.
-		CoreListenerRegistrar::objectCleanup(context: $context);
+		CoreListenerRegistrar::slot(context: $context, slot: 'objectCleanup');
 	}//end registerPushAndCleanupListeners()
 
 	/**
@@ -916,16 +767,7 @@ final class ListenerRegistrar {
 	 */
 	private static function registerActivityListeners(IRegistrationContext $context): void {
 		// ActivityEventListener publishes Nextcloud Activity events for entity lifecycle.
-		$activityListener = \OCA\OpenRegister\Notifications\Listener\ActivityEventListener::class;
-		$context->registerEventListener(ObjectCreatedEvent::class, $activityListener);
-		$context->registerEventListener(ObjectUpdatedEvent::class, $activityListener);
-		$context->registerEventListener(ObjectDeletedEvent::class, $activityListener);
-		$context->registerEventListener(RegisterCreatedEvent::class, $activityListener);
-		$context->registerEventListener(RegisterUpdatedEvent::class, $activityListener);
-		$context->registerEventListener(RegisterDeletedEvent::class, $activityListener);
-		$context->registerEventListener(SchemaCreatedEvent::class, $activityListener);
-		$context->registerEventListener(SchemaUpdatedEvent::class, $activityListener);
-		$context->registerEventListener(SchemaDeletedEvent::class, $activityListener);
+		NotificationsListenerRegistrar::activity(context: $context);
 	}//end registerActivityListeners()
 
 	/**
@@ -948,7 +790,7 @@ final class ListenerRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-a-draft-must-have-events-of-its-own-on-a-separate-path
+	 * @spec openspec/specs/object-events/spec.md#requirement-a-draft-must-have-events-of-its-own-on-a-separate-path
 	 */
 	private static function registerDraftListeners(IRegistrationContext $context): void {
 		$saved = [DraftCreatedEvent::class, DraftUpdatedEvent::class];
@@ -966,7 +808,9 @@ final class ListenerRegistrar {
 		CoreListenerRegistrar::draftCleanup(context: $context, draftEvent: $removed);
 		$context->registerEventListener($removed, WatcherPruneListener::class);
 		$context->registerEventListener($removed, ReadStatePruneListener::class);
-		$context->registerEventListener($removed, NotificationDedupePruneListener::class);
+		NotificationsListenerRegistrar::draftDedupe(context: $context, draftRemoved: $removed);
+		// What its saves wrote in the audit trail loses its values (openregister#4708).
+		ComplianceListenerRegistrar::draftTrailRedaction(context: $context, draftRemoved: $removed);
 	}//end registerDraftListeners()
 
 	/**
@@ -979,9 +823,15 @@ final class ListenerRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/automation-run-records/specs/object-lifecycle/spec.md#requirement-every-lifecycle-action-reached-leaves-an-outcome-record
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-every-lifecycle-action-reached-leaves-an-outcome-record
 	 */
 	private static function registerAutomationRecordListeners(IRegistrationContext $context): void {
 		$context->registerEventListener(ObjectUpdatedEvent::class, LifecycleActionRecordListener::class);
+
+		// A plain save that moved the object along a declared transition
+		// announces it as ObjectTransitionedEvent, as the engine does for its
+		// own moves (which this listener skips, so they fire once). After the
+		// action records, so a post-move listener reads them written.
+		$context->registerEventListener(ObjectUpdatedEvent::class, LifecycleMoveAnnounceListener::class);
 	}//end registerAutomationRecordListeners()
 }//end class

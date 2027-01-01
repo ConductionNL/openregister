@@ -32,7 +32,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-10-05-messaging-dispatch-leaf/tasks.md
+ * @spec openspec/specs/integration-message-dispatch/spec.md
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Integration\Providers;
 
 use OCA\OpenRegister\Exception\ProviderUnavailableException;
 use OCA\OpenRegister\Service\Integration\UpstreamRequest;
-use OCA\OpenRegister\Service\Integration\Providers\OutboundMessage;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\OutboundMessage;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Integration\ExternalIntegrationRouter;
 use OCA\OpenRegister\Service\Integration\Providers\MessageDispatchProvider;
@@ -107,12 +107,12 @@ class MessageDispatchProviderTest extends TestCase {
 		$this->assertSame('whatsapp-cloud-api', MessageDispatchProvider::SOURCE_ID);
 	}//end testMetadataMatchesLeafSpec()
 
-	public function testAllowedSourcesAreTheFiveSeededSlugs(): void {
+	public function testAllowedSourcesAreTheSeededSlugs(): void {
 		$this->assertSame(
-			['cmcom-sms', 'messagebird-sms', 'twilio-sms', 'whatsapp-cloud-api', 'whatsapp-bsp'],
+			['cmcom-sms', 'messagebird-sms', 'twilio-sms', 'whatsapp-cloud-api', 'whatsapp-bsp', 'smtp-mail'],
 			MessageDispatchProvider::ALLOWED_SOURCES
 		);
-	}//end testAllowedSourcesAreTheFiveSeededSlugs()
+	}//end testAllowedSourcesAreTheSeededSlugs()
 
 	public function testAuthRequirementsAreExternalApiKeyViaOpenConnector(): void {
 		$auth = $this->provider->authRequirements();
@@ -260,4 +260,67 @@ class MessageDispatchProviderTest extends TestCase {
 		$this->assertEquals($requests[0], $requests[1]);
 		$this->assertEquals($requests[0], $requests[2]);
 	}//end testTheReleaseFormOfDispatchSendsTheSameRequest()
+
+	public function testASentEmailAnswersWithTheMessageIdItLeftWith(): void {
+		$this->router->expects($this->once())->method('call')->with(
+			$this->provider,
+			$this->callback(static fn (UpstreamRequest $request): bool => ($request->options['headers']['Message-ID'] ?? null) === '<abc@example.org>')
+		)->willReturn(['queued' => true]);
+
+		$result = $this->provider->dispatch(
+			source: 'smtp-mail',
+			message: new OutboundMessage(path: '', body: ['to' => ['a@example.org']], headers: ['Message-ID' => '<abc@example.org>'])
+		);
+
+		$this->assertSame(['status' => 'sent', 'source' => 'smtp-mail', 'response' => ['queued' => true], 'messageId' => '<abc@example.org>'], $result);
+	}//end testASentEmailAnswersWithTheMessageIdItLeftWith()
+
+	public function testAMessageWithoutAMessageIdOrThatDidNotLeaveAnswersAsBefore(): void {
+		$this->router->method('call')->willReturnOnConsecutiveCalls(
+			['sid' => 'SM1'],
+			$this->throwException(new \RuntimeException('down'))
+		);
+
+		$sms = $this->provider->dispatch(source: 'twilio-sms', message: new OutboundMessage(path: 'Messages.json', body: ['x' => 1]));
+		$mail = $this->provider->dispatch(source: 'smtp-mail', message: new OutboundMessage(path: '', body: ['x' => 1], headers: ['Message-ID' => '<abc@example.org>']));
+
+		$this->assertArrayNotHasKey('messageId', $sms);
+		$this->assertSame('sent', $sms['status']);
+		$this->assertArrayNotHasKey('messageId', $mail);
+		$this->assertTrue($mail['unavailable']);
+	}//end testAMessageWithoutAMessageIdOrThatDidNotLeaveAnswersAsBefore()
+
+	/**
+	 * The configuration of an allowed source is read with that source as the target, and the
+	 * advertised default comes back afterwards.
+	 *
+	 * @return void
+	 */
+	public function testConfigurationOfReadsTheChosenSource(): void {
+		$seen = null;
+		$this->router->expects($this->once())
+			->method('sourceConfiguration')
+			->willReturnCallback(function ($provider) use (&$seen): array {
+				$seen = $provider->getOpenConnectorSource();
+				return ['smsPath' => '/messages', 'smsSender' => 'Gemeente'];
+			});
+
+		$this->assertSame(['smsPath' => '/messages', 'smsSender' => 'Gemeente'], $this->provider->configurationOf(' messagebird-sms '));
+		$this->assertSame('messagebird-sms', $seen);
+		$this->assertSame(MessageDispatchProvider::SOURCE_ID, $this->provider->getOpenConnectorSource());
+	}//end testConfigurationOfReadsTheChosenSource()
+
+	/**
+	 * An unknown source is never read, and a missing source gives an empty configuration.
+	 *
+	 * @return void
+	 */
+	public function testConfigurationOfAnUnknownOrMissingSourceIsEmpty(): void {
+		$this->router->expects($this->once())
+			->method('sourceConfiguration')
+			->willThrowException(new ProviderUnavailableException('no source', ProviderUnavailableException::CAUSE_OPENCONNECTOR_SOURCE_MISSING));
+
+		$this->assertSame([], $this->provider->configurationOf('evil-source'));
+		$this->assertSame([], $this->provider->configurationOf('twilio-sms'));
+	}//end testConfigurationOfAnUnknownOrMissingSourceIsEmpty()
 }//end class

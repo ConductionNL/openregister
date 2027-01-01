@@ -114,7 +114,7 @@ class DeleteFileHandlerTest extends TestCase {
 		$this->expectException(NotPermittedException::class);
 		$this->expectExceptionMessage('is not deletable');
 
-		$this->handler->deleteFile(file: 42, object: $this->createMock(ObjectEntity::class));
+		$this->handler->deleteFile(file: 42, object: new ObjectEntity());
 	}//end testDeleteRefusedWithoutDeletePermission()
 
 	// =========================================================================
@@ -131,7 +131,7 @@ class DeleteFileHandlerTest extends TestCase {
 		$file->expects($this->once())->method('delete');
 		$this->rootFolder->method('getFirstNodeById')->with(42)->willReturn($file);
 
-		$this->assertFalse($this->handler->deleteFile(file: $file, object: $this->createMock(ObjectEntity::class)));
+		$this->assertFalse($this->handler->deleteFile(file: $file, object: new ObjectEntity()));
 	}//end testADeleteThatLeavesTheNodeBehindIsReportedFalse()
 
 	/**
@@ -148,7 +148,7 @@ class DeleteFileHandlerTest extends TestCase {
 		$trashed->method('getPath')->willReturn('/openregister/files_trashbin/files/doc.txt.d1700000000');
 		$this->rootFolder->method('getFirstNodeById')->with(42)->willReturn($trashed);
 
-		$this->assertTrue($this->handler->deleteFile(file: $file, object: $this->createMock(ObjectEntity::class)));
+		$this->assertTrue($this->handler->deleteFile(file: $file, object: new ObjectEntity()));
 	}//end testADeleteMovedToTheTrashBinIsReportedTrue()
 
 	/**
@@ -172,7 +172,7 @@ class DeleteFileHandlerTest extends TestCase {
 		// A Node needs no lookup; resolving it again would be wasted work.
 		$this->readFileHandler->expects($this->never())->method('getFile');
 
-		$result = $this->handler->deleteFile(file: $file, object: $this->createMock(ObjectEntity::class));
+		$result = $this->handler->deleteFile(file: $file, object: new ObjectEntity());
 
 		$this->assertTrue($result);
 	}//end testDeleteAcceptsANodeWithoutResolvingIt()

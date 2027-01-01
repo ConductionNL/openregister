@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-accent-insensitive/tasks.md#1.1
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -38,9 +38,15 @@ use OCP\Migration\IOutput;
  * keeps the accent-sensitive comparison and the setting reports why.
  * MariaDB and MySQL fold through a collation and need nothing here.
  *
- * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 class Version1Date20261113140300 extends TargetedMigrationStep {
+
+	/**
+	 * The warning when unaccent is missing and cannot be created; %s is the database's error.
+	 */
+	private const UNACCENT_MISSING = 'unaccent extension is not installed and could not be created (%s). Object search stays accent-sensitive. '
+		. 'Run CREATE EXTENSION unaccent; as a database owner and re-run this migration to enable it.';
 
 	/**
 	 * The wrapper's definition.
@@ -68,8 +74,9 @@ class Version1Date20261113140300 extends TargetedMigrationStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/tasks.md#1.1
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	protected function afterTargetedSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		$platform = $this->connection->getDatabasePlatform();
 
@@ -78,20 +85,39 @@ class Version1Date20261113140300 extends TargetedMigrationStep {
 			return;
 		}
 
+		if ($this->ensureExtension(output: $output) === true) {
+			$this->createFoldFunction(output: $output);
+		}
+	}//end afterTargetedSchemaChange()
+
+	/**
+	 * Create unaccent when it is missing; a failure that leaves it missing is written as a warning.
+	 *
+	 * @param IOutput $output Migration output.
+	 *
+	 * @return bool True when unaccent is available afterwards.
+	 */
+	private function ensureExtension(IOutput $output): bool {
 		try {
 			$this->connection->executeStatement('CREATE EXTENSION IF NOT EXISTS unaccent');
 		} catch (Exception $e) {
 			if ($this->extensionInstalled() === false) {
-				$output->warning(
-					'unaccent extension is not installed and could not be created ('
-					. $e->getMessage()
-					. '). Object search stays accent-sensitive. '
-					. 'Run CREATE EXTENSION unaccent; as a database owner and re-run this migration to enable it.'
-				);
-				return;
+				$output->warning(sprintf(self::UNACCENT_MISSING, $e->getMessage()));
+				return false;
 			}
 		}
 
+		return true;
+	}//end ensureExtension()
+
+	/**
+	 * Create the fold wrapper function; a failure is written as a warning.
+	 *
+	 * @param IOutput $output Migration output.
+	 *
+	 * @return void
+	 */
+	private function createFoldFunction(IOutput $output): void {
 		try {
 			$this->connection->executeStatement(self::CREATE_FUNCTION);
 			$output->info('unaccent extension and ' . SearchFolding::FOLD_FUNCTION . '() are available (accent-insensitive search)');
@@ -102,7 +128,7 @@ class Version1Date20261113140300 extends TargetedMigrationStep {
 				. '). Object search stays accent-sensitive.'
 			);
 		}
-	}//end afterTargetedSchemaChange()
+	}//end createFoldFunction()
 
 	/**
 	 * Whether unaccent is installed already; a failed check counts as no.

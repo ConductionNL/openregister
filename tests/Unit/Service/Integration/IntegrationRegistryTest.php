@@ -128,6 +128,27 @@ class IntegrationRegistryTest extends TestCase {
 		$this->assertNull($this->registry->get('xwiki'));
 	}//end testExternalProviderWithoutSourceIsRejected()
 
+	/**
+	 * The refused external provider is named in a clear warning and is absent from the enabled set.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/generic-integrations/spec.md
+	 */
+	public function testARefusedExternalProviderIsNamedAndNotEnabled(): void {
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects($this->once())
+			->method('warning')
+			->with($this->stringContains('provider "xwiki" declares storage=external but no OpenConnector source'));
+		$registry = new IntegrationRegistry($logger);
+
+		$registry->addProvider(new _DummyProvider('files'));
+		$registry->addProvider(new _DummyProvider(id: 'xwiki', storage: 'external', openConnectorSource: null));
+
+		$enabled = array_map(static fn ($provider): string => $provider->getId(), $registry->getEnabled());
+		$this->assertSame(['files'], array_values($enabled));
+	}//end testARefusedExternalProviderIsNamedAndNotEnabled()
+
 	public function testExternalProviderWithSourceIsAccepted(): void {
 		$wired = new _DummyProvider(id: 'xwiki', storage: 'external', openConnectorSource: 'xwiki');
 		$this->assertTrue($this->registry->addProvider($wired));

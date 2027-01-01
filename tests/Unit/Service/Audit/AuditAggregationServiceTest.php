@@ -23,11 +23,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Audit;
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Audit\AuditAggregationService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Audit\AuditAggregationService
- */
+#[CoversClass(\OCA\OpenRegister\Service\Audit\AuditAggregationService::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class AuditAggregationServiceTest extends TestCase {
 
 	/**
@@ -38,7 +39,7 @@ final class AuditAggregationServiceTest extends TestCase {
 	 * @return AuditAggregationService The service.
 	 */
 	private function service(int $stored = 0): AuditAggregationService {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueInt')->willReturn($stored);
 
 		return new AuditAggregationService($config);

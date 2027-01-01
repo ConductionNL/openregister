@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -54,6 +54,7 @@ class ImportPreviewRowMapper extends QBMapper implements ImportPreviewRowMapperI
 	 *
 	 * @return ImportPreviewRow[] The rows.
 	 */
+	#[\Override]
 	public function findByPreview(int $previewId, ListQuery $query): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -79,26 +80,17 @@ class ImportPreviewRowMapper extends QBMapper implements ImportPreviewRowMapperI
 	 *
 	 * @return ImportPreviewRow[] The rows.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-import-export/spec.md#requirement-the-failed-rows-of-an-import-are-exportable-and-retryable-req-rcn-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-failed-rows-of-an-import-are-exportable-and-retryable-req-rcn-006
 	 */
+	#[\Override]
 	public function findFailed(int $previewId, ListQuery $query): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('preview_id', $qb->createNamedParameter($previewId, IQueryBuilder::PARAM_INT)))
-			->andWhere(
-				$qb->expr()->orX(
-					$qb->expr()->in(
-						'decision',
-						$qb->createNamedParameter(
-							[ImportPreviewRow::DECISION_SKIP, ImportPreviewRow::DECISION_REFUSE],
-							IQueryBuilder::PARAM_STR_ARRAY
-						)
-					),
-					$qb->expr()->eq('outcome', $qb->createNamedParameter(ImportPreviewRow::OUTCOME_FAILED))
-				)
+		$qb = $this->forPreview(previewId: $previewId);
+		$qb->andWhere(
+			$qb->expr()->orX(
+				$this->decisionIn(qb: $qb, decisions: [ImportPreviewRow::DECISION_SKIP, ImportPreviewRow::DECISION_REFUSE]),
+				$qb->expr()->eq('outcome', $qb->createNamedParameter(ImportPreviewRow::OUTCOME_FAILED))
 			)
-			->orderBy('source_row', 'ASC');
+		)->orderBy('source_row', 'ASC');
 
 		(new QueryPage(limit: $query->limitOrNull(), offset: $query->offset))->applyTo(qb: $qb);
 
@@ -115,21 +107,11 @@ class ImportPreviewRowMapper extends QBMapper implements ImportPreviewRowMapperI
 	 *
 	 * @return ImportPreviewRow[] The unwritten writing rows.
 	 */
+	#[\Override]
 	public function findPendingWrites(int $previewId, ?int $limit = null): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('preview_id', $qb->createNamedParameter($previewId, IQueryBuilder::PARAM_INT)))
-			->andWhere($qb->expr()->isNull('applied_at'))
-			->andWhere(
-				$qb->expr()->in(
-					'decision',
-					$qb->createNamedParameter(
-						[ImportPreviewRow::DECISION_CREATE, ImportPreviewRow::DECISION_UPDATE],
-						IQueryBuilder::PARAM_STR_ARRAY
-					)
-				)
-			)
+		$qb = $this->forPreview(previewId: $previewId);
+		$qb->andWhere($qb->expr()->isNull('applied_at'))
+			->andWhere($this->decisionIn(qb: $qb, decisions: [ImportPreviewRow::DECISION_CREATE, ImportPreviewRow::DECISION_UPDATE]))
 			->orderBy('source_row', 'ASC');
 
 		if ($limit !== null) {
@@ -140,12 +122,41 @@ class ImportPreviewRowMapper extends QBMapper implements ImportPreviewRowMapperI
 	}//end findPendingWrites()
 
 	/**
+	 * A query over every row of one preview run, not yet ordered.
+	 *
+	 * @param int $previewId The run's id.
+	 *
+	 * @return IQueryBuilder
+	 */
+	private function forPreview(int $previewId): IQueryBuilder {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from($this->getTableName())
+			->where($qb->expr()->eq('preview_id', $qb->createNamedParameter($previewId, IQueryBuilder::PARAM_INT)));
+
+		return $qb;
+	}//end forPreview()
+
+	/**
+	 * The condition that a row's decision is one of these.
+	 *
+	 * @param IQueryBuilder $qb        The query the condition is for.
+	 * @param list<string>  $decisions The decisions.
+	 *
+	 * @return string
+	 */
+	private function decisionIn(IQueryBuilder $qb, array $decisions): string {
+		return $qb->expr()->in('decision', $qb->createNamedParameter($decisions, IQueryBuilder::PARAM_STR_ARRAY));
+	}//end decisionIn()
+
+	/**
 	 * Persist one decision.
 	 *
 	 * @param ImportPreviewRow $row The row to persist.
 	 *
 	 * @return ImportPreviewRow The persisted row.
 	 */
+	#[\Override]
 	public function persist(ImportPreviewRow $row): ImportPreviewRow {
 		if ($row->getId() === null) {
 			$row->setCreated(new DateTime());
@@ -163,6 +174,7 @@ class ImportPreviewRowMapper extends QBMapper implements ImportPreviewRowMapperI
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function deleteByPreview(int $previewId): void {
 		$qb = $this->db->getQueryBuilder();
 		$qb->delete($this->getTableName())

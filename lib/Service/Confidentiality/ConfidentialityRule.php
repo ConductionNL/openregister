@@ -20,9 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Confidentiality;
 
-use DateTimeImmutable;
 use DateTimeInterface;
-use Throwable;
 
 /**
  * Turns an `x-openregister-confidentiality` block into read conditions.
@@ -41,7 +39,7 @@ use Throwable;
  * Owner and admin bypass are not decided here; the enforcement point that
  * consumes these conditions applies them as it does for every authored rule.
  *
- * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
+ * @spec openspec/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
  */
 final class ConfidentialityRule {
 
@@ -53,19 +51,15 @@ final class ConfidentialityRule {
 	/**
 	 * Constructor.
 	 *
-	 * @param string|null               $tierProperty      The property carrying the tier, null when unknown.
-	 * @param array<int, string>        $tiers             The tiers, least restrictive first.
-	 * @param array<string, string|null> $required          The group each tier requires, null for none.
-	 * @param string|null               $groundProperty    The property carrying the legal ground.
-	 * @param string|null               $releaseAtProperty The property carrying the release moment.
-	 * @param array<int, string>        $errors            The faults that made this rule fail closed.
+	 * @param ConfidentialityProperties  $properties The properties carrying the tier, the legal ground and the release moment.
+	 * @param array<int, string>         $tiers      The tiers, least restrictive first.
+	 * @param array<string, string|null> $required   The group each tier requires, null for none.
+	 * @param array<int, string>         $errors     The faults that made this rule fail closed.
 	 */
 	private function __construct(
-		private readonly ?string $tierProperty,
+		private readonly ConfidentialityProperties $properties,
 		private readonly array $tiers,
 		private readonly array $required,
-		private readonly ?string $groundProperty,
-		private readonly ?string $releaseAtProperty,
 		private readonly array $errors,
 	) {
 	}//end __construct()
@@ -78,42 +72,65 @@ final class ConfidentialityRule {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-a-malformed-confidentiality-annotation-must-fail-closed-not-silently-permit-access
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-a-malformed-confidentiality-annotation-must-fail-closed-not-silently-permit-access
 	 */
 	public static function fromBlock(mixed $block, array $properties): self {
 		$errors = (new ConfidentialityAnnotationValidator())->validate(block: $block, properties: $properties);
 		if ($errors !== []) {
-			$tierProperty = null;
-			if (is_array($block) === true && is_string($block['tierProperty'] ?? null) === true && $block['tierProperty'] !== '') {
-				$tierProperty = $block['tierProperty'];
-			}
-
-			return new self(
-				tierProperty: $tierProperty,
-				tiers: [],
-				required: [],
-				groundProperty: null,
-				releaseAtProperty: null,
-				errors: $errors
-			);
+			return self::failingClosed(block: $block, errors: $errors);
 		}
 
 		return new self(
-			tierProperty: $block['tierProperty'],
+			properties: self::propertiesOf(block: $block),
 			tiers: $block['tiers'],
 			required: self::inheritedRequirements(tiers: $block['tiers'], clearance: (array)($block['clearance'] ?? [])),
-			groundProperty: self::optionalName(value: ($block['groundProperty'] ?? null)),
-			releaseAtProperty: self::optionalName(value: ($block['releaseAtProperty'] ?? null)),
 			errors: []
 		);
 	}//end fromBlock()
+
+	/**
+	 * The tier, ground and release-date properties a valid block names.
+	 *
+	 * @param array<string, mixed> $block The block, already validated.
+	 *
+	 * @return ConfidentialityProperties
+	 */
+	private static function propertiesOf(array $block): ConfidentialityProperties {
+		return new ConfidentialityProperties(
+			tier: $block['tierProperty'],
+			ground: self::optionalName(value: ($block['groundProperty'] ?? null)),
+			releaseAt: self::optionalName(value: ($block['releaseAtProperty'] ?? null))
+		);
+	}//end propertiesOf()
+
+	/**
+	 * The rule of a faulty block: no tiers, only the tier property when it is readable, and the faults.
+	 *
+	 * @param mixed              $block  The block as written.
+	 * @param array<int, string> $errors The faults.
+	 *
+	 * @return self
+	 */
+	private static function failingClosed(mixed $block, array $errors): self {
+		$tierProperty = null;
+		if (is_array($block) === true && is_string($block['tierProperty'] ?? null) === true && $block['tierProperty'] !== '') {
+			$tierProperty = $block['tierProperty'];
+		}
+
+		return new self(
+			properties: new ConfidentialityProperties(tier: $tierProperty),
+			tiers: [],
+			required: [],
+			errors: $errors
+		);
+	}//end failingClosed()
 
 	/**
 	 * Whether the block had faults and the rule fails closed.
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-a-malformed-confidentiality-annotation-must-fail-closed-not-silently-permit-access
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-a-malformed-confidentiality-annotation-must-fail-closed-not-silently-permit-access
 	 */
 	public function failsClosed(): bool {
 		return $this->errors !== [];
@@ -124,7 +141,7 @@ final class ConfidentialityRule {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-a-malformed-confidentiality-annotation-must-fail-closed-not-silently-permit-access
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-a-malformed-confidentiality-annotation-must-fail-closed-not-silently-permit-access
 	 */
 	public function errors(): array {
 		return $this->errors;
@@ -139,7 +156,7 @@ final class ConfidentialityRule {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-schemas-must-be-able-to-declare-a-confidentiality-classification-via-x-openregister-confidentiality
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-schemas-must-be-able-to-declare-a-confidentiality-classification-via-x-openregister-confidentiality
 	 */
 	public function requiredGroup(?string $tier): ?string {
 		return ($this->required[$this->effectiveTier(tier: $tier)] ?? null);
@@ -153,47 +170,57 @@ final class ConfidentialityRule {
 	 *
 	 * @return array<int, array{group: string, match: array<string, mixed>}>
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
 	 */
 	public function readRules(): array {
-		if ($this->tierProperty === null) {
+		if ($this->properties->tier === null) {
 			return [];
 		}
 
-		$property = $this->tierProperty;
+		$property = $this->properties->tier;
 		$rules    = [['group' => self::EVERYONE, 'match' => [$property => ['$exists' => false]]]];
 		if ($this->failsClosed() === true) {
 			$rules[] = ['group' => self::EVERYONE, 'match' => [$property => ['$eq' => '']]];
 			return $rules;
 		}
 
-		$rules[] = ['group' => self::EVERYONE, 'match' => [$property => ['$nin' => $this->tiers]]];
+		return array_merge($rules, $this->clearanceRules(property: $property));
+	}//end readRules()
+
+	/**
+	 * The read conditions of a sound rule: an unknown tier, each tier's group, and the release moment.
+	 *
+	 * @param string $property The tier property.
+	 *
+	 * @return array<int, array{group: string, match: array<string, mixed>}>
+	 */
+	private function clearanceRules(string $property): array {
+		$rules = [['group' => self::EVERYONE, 'match' => [$property => ['$nin' => $this->tiers]]]];
 		foreach ($this->tiersByGroup() as $group => $tiers) {
 			$rules[] = ['group' => $group, 'match' => [$property => ['$in' => $tiers]]];
 		}
 
-		if ($this->releaseAtProperty !== null) {
-			$rules[] = ['group' => self::EVERYONE, 'match' => [$this->releaseAtProperty => ['$lte' => '$now']]];
+		if ($this->properties->releaseAt !== null) {
+			$rules[] = ['group' => self::EVERYONE, 'match' => [$this->properties->releaseAt => ['$lte' => '$now']]];
 		}
 
 		return $rules;
-	}//end readRules()
+	}//end clearanceRules()
 
 	/**
-	 * Whether a caller holding these groups may read this object.
+	 * Whether this reader may read this object now.
 	 *
-	 * @param array<string, mixed> $object The object's data.
-	 * @param array<int, string>   $groups The caller's groups.
-	 * @param DateTimeInterface    $now    The current moment.
+	 * @param array<string, mixed>  $object The object's data.
+	 * @param ConfidentialityReader $reader The caller's groups and the moment of the read.
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
 	 */
-	public function admits(array $object, array $groups, DateTimeInterface $now): bool {
+	public function admits(array $object, ConfidentialityReader $reader): bool {
 		$tier = $this->tierOf(object: $object);
 		if ($tier === null) {
-			return $this->tierProperty !== null;
+			return $this->properties->tier !== null;
 		}
 
 		if ($this->failsClosed() === true) {
@@ -201,11 +228,11 @@ final class ConfidentialityRule {
 		}
 
 		$group = $this->requiredGroup(tier: $tier);
-		if ($group === null || in_array($group, $groups, true) === true) {
+		if ($group === null || $reader->holds(group: $group) === true) {
 			return true;
 		}
 
-		return $this->isReleased(object: $object, now: $now);
+		return $this->isReleased(object: $object, now: $reader->now);
 	}//end admits()
 
 	/**
@@ -216,19 +243,9 @@ final class ConfidentialityRule {
 	 *
 	 * @return array{tier: string|null, ground: mixed, releaseAt: mixed, released: bool}
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-the-resolved-classification-must-be-exposed-on-render-as-selfconfidentiality
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-the-resolved-classification-must-be-exposed-on-render-as-selfconfidentiality
 	 */
 	public function describe(array $object, DateTimeInterface $now): array {
-		$ground = null;
-		if ($this->groundProperty !== null) {
-			$ground = ($object[$this->groundProperty] ?? null);
-		}
-
-		$releaseAt = null;
-		if ($this->releaseAtProperty !== null) {
-			$releaseAt = ($object[$this->releaseAtProperty] ?? null);
-		}
-
 		$tier = null;
 		if ($this->failsClosed() === false) {
 			$tier = $this->effectiveTier(tier: $this->tierOf(object: $object));
@@ -236,11 +253,27 @@ final class ConfidentialityRule {
 
 		return [
 			'tier' => $tier,
-			'ground' => $ground,
-			'releaseAt' => $releaseAt,
+			'ground' => $this->valueOf(object: $object, property: $this->properties->ground),
+			'releaseAt' => $this->valueOf(object: $object, property: $this->properties->releaseAt),
 			'released' => $this->isReleased(object: $object, now: $now),
 		];
 	}//end describe()
+
+	/**
+	 * An object's value of an optional property; null when the rule names no property or the object lacks it.
+	 *
+	 * @param array<string, mixed> $object   The object's data.
+	 * @param string|null          $property The property, null for none.
+	 *
+	 * @return mixed
+	 */
+	private function valueOf(array $object, ?string $property): mixed {
+		if ($property === null) {
+			return null;
+		}
+
+		return ($object[$property] ?? null);
+	}//end valueOf()
 
 	/**
 	 * Whether the object's release moment is set and has passed.
@@ -250,26 +283,21 @@ final class ConfidentialityRule {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
 	 */
 	public function isReleased(array $object, DateTimeInterface $now): bool {
-		if ($this->releaseAtProperty === null || $this->failsClosed() === true) {
+		if ($this->properties->releaseAt === null || $this->failsClosed() === true) {
 			return false;
 		}
 
-		$value = ($object[$this->releaseAtProperty] ?? null);
-		if (is_string($value) === false || trim($value) === '') {
-			return false;
-		}
-
-		try {
-			$releaseAt = new DateTimeImmutable($value);
-		} catch (Throwable) {
+		$releaseAt = (new ReleaseMoment())->of(value: ($object[$this->properties->releaseAt] ?? null));
+		if ($releaseAt === null) {
 			return false;
 		}
 
 		return $releaseAt <= $now;
 	}//end isReleased()
+
 
 	/**
 	 * The object's tier value, null when it carries none.
@@ -279,11 +307,11 @@ final class ConfidentialityRule {
 	 * @return string|null
 	 */
 	private function tierOf(array $object): ?string {
-		if ($this->tierProperty === null) {
+		if ($this->properties->tier === null) {
 			return null;
 		}
 
-		$value = ($object[$this->tierProperty] ?? null);
+		$value = ($object[$this->properties->tier] ?? null);
 		if ($value === null || $value === '') {
 			return null;
 		}

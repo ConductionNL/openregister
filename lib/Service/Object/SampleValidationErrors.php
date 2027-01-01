@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/records-validate-without-saving/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+ * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
  */
 
 declare(strict_types=1);
@@ -27,12 +27,13 @@ namespace OCA\OpenRegister\Service\Object;
 use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Exception\ValidationException;
 use Opis\JsonSchema\Errors\ErrorFormatter;
+use Opis\JsonSchema\Errors\ValidationError;
 
 /**
  * Turns the exception a save's pre-write checks throw into one entry per
  * refused property, naming the rule.
  *
- * @spec openspec/changes/records-validate-without-saving/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+ * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
  */
 final class SampleValidationErrors {
 
@@ -54,7 +55,7 @@ final class SampleValidationErrors {
 	 *
 	 * @return array<int, array{property: string|null, message: string, rule: string}>
 	 *
-	 * @spec openspec/changes/records-validate-without-saving/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
 	 */
 	public static function fromValidation(ValidationException $exception): array {
 		$tree = $exception->getErrors();
@@ -62,12 +63,9 @@ final class SampleValidationErrors {
 			return [['property' => null, 'message' => $exception->getMessage(), 'rule' => 'write-rule']];
 		}
 
-		$errors = [];
-		foreach ((new ErrorFormatter())->format($tree) as $pointer => $messages) {
-			foreach ((array) $messages as $message) {
-				$errors[] = ['property' => self::property(pointer: (string) $pointer), 'message' => (string) $message, 'rule' => 'schema'];
-			}
-		}
+		$formatter = new ErrorFormatter();
+		[$errors, $handled] = self::missingRequired(error: $tree, formatter: $formatter);
+		$errors = array_merge($errors, self::schemaErrors(formatted: $formatter->format($tree), handled: $handled));
 
 		if ($errors === []) {
 			return [['property' => null, 'message' => $exception->getMessage(), 'rule' => 'schema']];
@@ -77,13 +75,74 @@ final class SampleValidationErrors {
 	}//end fromValidation()
 
 	/**
+	 * One schema error per formatted message that the missing-required pass did not already report.
+	 *
+	 * @param array<mixed>  $formatted The formatter's messages, keyed by JSON pointer.
+	 * @param array<string> $handled   Pointer and message pairs already reported, joined by a newline.
+	 *
+	 * @return array<int, array{property: ?string, message: string, rule: string}> The errors.
+	 */
+	private static function schemaErrors(array $formatted, array $handled): array {
+		$errors = [];
+		foreach ($formatted as $pointer => $messages) {
+			foreach ((array) $messages as $message) {
+				if (in_array((string) $pointer . "\n" . (string) $message, $handled, true) === true) {
+					continue;
+				}
+
+				$errors[] = ['property' => self::property(pointer: (string) $pointer), 'message' => (string) $message, 'rule' => 'schema'];
+			}
+		}
+
+		return $errors;
+	}//end schemaErrors()
+
+	/**
+	 * A row per missing required property, named by its own path.
+	 *
+	 * The validator reports `required` on the object that lacks the property, so
+	 * the formatter keys it by that object's pointer (the root for a top-level
+	 * property) and the row would name no property. Each missing property gets
+	 * its own row instead; the formatter's message for that error is returned as
+	 * handled so it is not listed twice.
+	 *
+	 * @param ValidationError $error     The error tree.
+	 * @param ErrorFormatter  $formatter The formatter, for the handled messages.
+	 *
+	 * @return array{0: array<int, array{property: string|null, message: string, rule: string}>, 1: list<string>}
+	 */
+	private static function missingRequired(ValidationError $error, ErrorFormatter $formatter): array {
+		$rows    = [];
+		$handled = [];
+		if ($error->keyword() === 'required') {
+			$path = array_map('strval', $error->data()->fullPath());
+			foreach ((array) ($error->args()['missing'] ?? []) as $missing) {
+				$property = implode('/', [...$path, (string) $missing]);
+				$rows[]   = ['property' => $property, 'message' => 'The required property ' . $property . ' is missing.', 'rule' => 'schema'];
+			}
+
+			if ($rows !== []) {
+				$handled[] = '/' . implode('/', $path) . "\n" . $formatter->formatErrorMessage($error);
+			}
+		}
+
+		foreach ($error->subErrors() as $sub) {
+			[$subRows, $subHandled] = self::missingRequired(error: $sub, formatter: $formatter);
+			$rows    = [...$rows, ...$subRows];
+			$handled = [...$handled, ...$subHandled];
+		}
+
+		return [$rows, $handled];
+	}//end missingRequired()
+
+	/**
 	 * The refusals a unique-field or extended-field-type check threw, keyed by property.
 	 *
 	 * @param CustomValidationException $exception The refusal.
 	 *
 	 * @return array<int, array{property: string|null, message: string, rule: string}>
 	 *
-	 * @spec openspec/changes/records-validate-without-saving/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
 	 */
 	public static function fromCustom(CustomValidationException $exception): array {
 		$rule = 'field-type';
@@ -91,6 +150,23 @@ final class SampleValidationErrors {
 			$rule = 'unique';
 		}
 
+		$errors = self::perProperty(exception: $exception, rule: $rule);
+		if ($errors === []) {
+			return [['property' => null, 'message' => $exception->getMessage(), 'rule' => $rule]];
+		}
+
+		return $errors;
+	}//end fromCustom()
+
+	/**
+	 * One error per message the refusal holds for a property, all under the same rule.
+	 *
+	 * @param CustomValidationException $exception The refusal.
+	 * @param string                    $rule      The rule the refusal broke.
+	 *
+	 * @return array<int, array{property: string, message: string, rule: string}>
+	 */
+	private static function perProperty(CustomValidationException $exception, string $rule): array {
 		$errors = [];
 		foreach ($exception->getErrors() as $property => $messages) {
 			foreach ((array) $messages as $message) {
@@ -98,12 +174,8 @@ final class SampleValidationErrors {
 			}
 		}
 
-		if ($errors === []) {
-			return [['property' => null, 'message' => $exception->getMessage(), 'rule' => $rule]];
-		}
-
 		return $errors;
-	}//end fromCustom()
+	}//end perProperty()
 
 	/**
 	 * The property a JSON pointer names: the pointer without its leading slash, null for the root.

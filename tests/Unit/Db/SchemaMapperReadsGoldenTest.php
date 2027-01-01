@@ -30,31 +30,38 @@ use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 
-/**
- * @covers \OCA\OpenRegister\Db\SchemaMapper
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaLookup
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaComposition
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\ParentReference
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\PropertyMerge
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\PropertyDelta
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaReadTrace
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaRegisterReads
- * @uses \OCA\OpenRegister\Db\MappingMapper
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaReferenceSearch
- * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
- */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaListing\SchemaPage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaComposition::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\ParentReference::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\PropertyMerge::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\PropertyDelta::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaReadTrace::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaListing\SchemaSearchConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaRegisterReads::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MappingMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaReferenceSearch::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RequestIdentityMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationCheck::class)]
 class SchemaMapperReadsGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -94,11 +101,22 @@ class SchemaMapperReadsGoldenTest extends TestCase {
 			'slug page' => [[[self::ROW, self::TWIN]], static fn (SchemaMapper $mapper) => $mapper->findBySlug('seven', new ListQuery(limit: 2, offset: 4))],
 			'slug without tenancy' => [[[self::ROW]], static fn (SchemaMapper $mapper) => $mapper->findBySlug('seven', new ListQuery(limit: 10), _multitenancy: false)],
 			'slug none' => [[[]], static fn (SchemaMapper $mapper) => $mapper->findBySlug('seven', new ListQuery(limit: 10))],
+			'slug none, former slug hit' => [
+				[[], [self::ROW + ['former_slugs' => '["seven"]'], self::TWIN + ['former_slugs' => '["sevens"]']]],
+				static fn (SchemaMapper $mapper) => $mapper->findBySlug('seven', new ListQuery(limit: 10)),
+			],
+			'former slug in ids hit' => [
+				[[self::TWIN + ['former_slugs' => '["sevens"]'], self::ROW + ['former_slugs' => '["old","seven"]']]],
+				static fn (SchemaMapper $mapper) => $mapper->findByFormerSlugInIds('seven', [7, 9]),
+			],
+			'former slug in ids miss' => [[[self::TWIN + ['former_slugs' => '["sevens"]']]], static fn (SchemaMapper $mapper) => $mapper->findByFormerSlugInIds('seven', [9])],
+			'former slug in ids empty set' => [[], static fn (SchemaMapper $mapper) => $mapper->findByFormerSlugInIds('seven', ['x', 0])],
+			'slug none, former slug miss' => [[[], []], static fn (SchemaMapper $mapper) => $mapper->findBySlug('seven', new ListQuery(limit: 10), _multitenancy: false)],
 			'all defaults' => [[[self::ROW, self::TWIN]], static fn (SchemaMapper $mapper) => $mapper->findAll()],
 			'all without tenancy' => [[[self::ROW]], static fn (SchemaMapper $mapper) => $mapper->findAll(_multitenancy: false)],
 			'all filtered and searched' => [
 				[[self::ROW]],
-				static fn (SchemaMapper $mapper) => $mapper->findAll(3, 6, ['a' => 'IS NULL', 'b' => 'IS NOT NULL', 'c' => 1], ['x LIKE :q', 'y LIKE :q'], ['q' => '%s%', 'r' => 2]),
+				static fn (SchemaMapper $mapper) => $mapper->findAll(3, 6, ['uuid' => 'IS NULL', 'updated' => 'IS NOT NULL', 'id' => 1], ['x LIKE :q', 'y LIKE :q'], ['q' => '%s%', 'r' => 2]),
 			],
 			'all conditions without params' => [[[]], static fn (SchemaMapper $mapper) => $mapper->findAll(null, null, null, ['x = 1'], null)],
 			'all params without conditions' => [[[]], static fn (SchemaMapper $mapper) => $mapper->findAll(searchParams: ['q' => 1])],
@@ -145,13 +163,15 @@ class SchemaMapperReadsGoldenTest extends TestCase {
 	}//end testReadsMatchGolden()
 
 	/**
-	 * findBySlug() runs the same query in main's ListQuery form and in the release's limit and offset form.
+	 * findBySlug() runs the same query in main's ListQuery form and in the release's limit and offset form,
+	 * and the typed slugMatches() it delegates to runs that query too.
 	 */
 	public function testTheReleaseFormsOfFindBySlugRunTheSameQuery(): void {
 		$forms = [
 			static fn (SchemaMapper $mapper) => $mapper->findBySlug('seven', new ListQuery(limit: 2, offset: 4), _multitenancy: false),
 			static fn (SchemaMapper $mapper) => $mapper->findBySlug('seven', 2, 4, true, false),
 			static fn (SchemaMapper $mapper) => $mapper->findBySlug(slug: 'seven', limit: 2, offset: 4, _multitenancy: false),
+			static fn (SchemaMapper $mapper) => $mapper->slugMatches(slug: 'seven', query: new ListQuery(limit: 2, offset: 4), multitenancy: false),
 		];
 
 		$runs = [];
@@ -167,7 +187,33 @@ class SchemaMapperReadsGoldenTest extends TestCase {
 		$this->assertNotEmpty($runs[0]['queries']);
 		$this->assertSame($runs[0], $runs[1]);
 		$this->assertSame($runs[0], $runs[2]);
+		$this->assertSame(expected: $runs[0], actual: $runs[3]);
 	}//end testTheReleaseFormsOfFindBySlugRunTheSameQuery()
+
+	/**
+	 * A positional call whose third argument is a flag, not an offset, reads the first page under the release's tenancy flag.
+	 */
+	public function testAPositionalFlagInTheOffsetSlotKeepsTheFirstPage(): void {
+		$forms = [
+			static fn (SchemaMapper $mapper) => $mapper->findBySlug('seven', new ListQuery(limit: 2, offset: 0)),
+			static fn (SchemaMapper $mapper) => $mapper->findBySlug('seven', 2, false, false),
+			static fn (SchemaMapper $mapper) => $mapper->findBySlug(slug: 'seven', limit: 2),
+		];
+
+		$runs = [];
+		foreach ($forms as $read) {
+			$this->queryLog = [];
+			$this->builderCount = 0;
+			$this->parameterCount = 0;
+			$this->queuedRows = [[self::ROW, self::TWIN]];
+			$outcome = $read($this->makeMapper());
+			$runs[] = ['outcome' => $this->render($outcome), 'queries' => $this->queryLog];
+		}
+
+		$this->assertSame(['schema 7', 'schema 9'], $runs[0]['outcome']);
+		$this->assertSame($runs[0], $runs[1]);
+		$this->assertSame($runs[0], $runs[2]);
+	}//end testAPositionalFlagInTheOffsetSlotKeepsTheFirstPage()
 
 	/**
 	 * Which schema ids an outcome carries, or the scalar or map itself.

@@ -26,21 +26,19 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Files\Controller;
 
 use OCA\OpenRegister\Files\Service\FileExtractionOptions;
+use OCA\OpenRegister\Files\Controller\Support\PolicyContextParam;
 use OCA\OpenRegister\Files\Service\File\CallerFileAccess;
-use OCA\OpenRegister\Service\File\ManagedFileOwnerLookup;
-use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Files\Controller\Support\FileExtractionControllerServices;
 use OCA\OpenRegister\Files\Controller\Support\FileExtractionListing;
+use OCA\OpenRegister\Files\Controller\Support\FileExtractionRows;
+use OCA\OpenRegister\Files\Controller\Support\FileObjectOwner;
 use OCA\OpenRegister\Files\Db\ChunkIndexOverviewInterface;
 use OCA\OpenRegister\Files\Db\FileSourceOrder;
-use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
-use OCA\OpenRegister\Files\Service\RiskLevelService;
-use OCA\OpenRegister\Files\Service\TextExtractionService;
+use OCA\OpenRegister\Files\Service\TextExtractionRunsInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Search\Service\VectorizationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\VectorIndexInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
 use OCP\IGroupManager;
 use OCP\IRequest;
@@ -67,39 +65,39 @@ use OCP\IUserSession;
  */
 class FileExtractionController extends Controller {
 	/**
+	 * The cleanup answer: TextExtractionService has no invalid-entry cleanup, so nothing is deleted.
+	 *
+	 * @var array{success: true, message: 'Cleanup completed', data: array{deleted: 0, reasons: array{}}}
+	 */
+	private const EMPTY_CLEANUP = [
+		'success' => true,
+		'message' => 'Cleanup completed',
+		'data'    => [
+			'deleted' => 0,
+			'reasons' => [],
+		],
+	];
+
+	/**
 	 * Text extraction service
 	 *
-	 * @var TextExtractionService
+	 * @var TextExtractionRunsInterface
 	 */
-	private readonly TextExtractionService $textExtractor;
+	private TextExtractionRunsInterface $textExtractor;
 
 	/**
 	 * Unified vectorization service
 	 *
-	 * @var VectorizationServiceInterface
+	 * @var VectorIndexInterface
 	 */
-	private readonly VectorizationServiceInterface $vectorizationService;
+	private VectorIndexInterface $vectorizationService;
 
 	/**
 	 * Chunk mapper for text chunks
 	 *
 	 * @var ChunkIndexOverviewInterface
 	 */
-	private readonly ChunkIndexOverviewInterface $chunkMapper;
-
-	/**
-	 * Entity relation mapper
-	 *
-	 * @var EntityRelationMapperInterface
-	 */
-	private readonly EntityRelationMapperInterface $entityRelationMapper;
-
-	/**
-	 * Risk level computation service
-	 *
-	 * @var RiskLevelService
-	 */
-	private readonly RiskLevelService $riskLevelService;
+	private ChunkIndexOverviewInterface $chunkMapper;
 
 	/**
 	 * Active user session for caller identity
@@ -123,18 +121,11 @@ class FileExtractionController extends Controller {
 	private readonly CallerFileAccess $fileAccess;
 
 	/**
-	 * Names the object that carries a file, or null when the finder is not wired.
+	 * Builds the listing rows: entity count, risk level and the object that carries each file.
 	 *
-	 * @var ManagedFileOwnerLookup|null
+	 * @var FileExtractionRows
 	 */
-	private readonly ?ManagedFileOwnerLookup $ownerLookup;
-
-	/**
-	 * The root folder, to reach a listed file by id.
-	 *
-	 * @var IRootFolder
-	 */
-	private readonly IRootFolder $rootFolder;
+	private readonly FileExtractionRows $rows;
 
 	/**
 	 * Constructor
@@ -149,38 +140,47 @@ class FileExtractionController extends Controller {
 		FileExtractionControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		$this->assignDomainServices(services: $services);
+		$this->userSession = $services->platform->userSession;
+		$this->groupManager = $services->platform->groupManager;
+		$this->rows = new FileExtractionRows(
+			entityRelations: $services->mappers->entityRelationMapper,
+			riskLevels: $services->domain->riskLevelService,
+			objectOwner: new FileObjectOwner(
+				rootFolder: $services->platform->rootFolder,
+				finder: $services->mappers->objectFinder
+			)
+		);
+		$this->fileAccess  = self::fileAccessFor(services: $services);
+	}//end __construct()
+
+	/**
+	 * Take the extraction and vectorisation services and the chunk mapper.
+	 *
+	 * @param FileExtractionControllerServices $services The file extraction controller services.
+	 *
+	 * @return void
+	 */
+	private function assignDomainServices(FileExtractionControllerServices $services): void {
 		$this->textExtractor = $services->domain->textExtractor;
 		$this->vectorizationService = $services->domain->vectorizationService;
 		$this->chunkMapper = $services->mappers->chunkMapper;
-		$this->entityRelationMapper = $services->mappers->entityRelationMapper;
-		$this->riskLevelService = $services->domain->riskLevelService;
-		$this->userSession = $services->platform->userSession;
-		$this->groupManager = $services->platform->groupManager;
-		$this->rootFolder  = $services->platform->rootFolder;
-		$this->ownerLookup = self::ownerLookupFor(finder: $services->mappers->objectFinder);
+	}//end assignDomainServices()
 
-		$this->fileAccess = new CallerFileAccess(
+	/**
+	 * The caller's file access, over the services' read scope, session and root folder.
+	 *
+	 * @param FileExtractionControllerServices $services The file extraction controller services.
+	 *
+	 * @return CallerFileAccess
+	 */
+	private static function fileAccessFor(FileExtractionControllerServices $services): CallerFileAccess {
+		return new CallerFileAccess(
 			fileReadScope: $services->domain->fileReadScope,
 			userSession: $services->platform->userSession,
 			rootFolder: $services->platform->rootFolder
 		);
-	}//end __construct()
-
-	/**
-	 * Whether the current session user can access the given Nextcloud file.
-	 *
-	 * Resolves the file through the caller's own user folder so Nextcloud's
-	 * share/permission ACLs apply. A file the user cannot access resolves to
-	 * no node — preventing IDOR where a caller extracts/inspects arbitrary
-	 * file IDs they do not own.
-	 *
-	 * @param int $fileId Nextcloud file ID.
-	 *
-	 * @return bool True when the file is reachable in the caller's user folder.
-	 */
-	private function hasFileAccess(int $fileId): bool {
-		return $this->fileAccess->mayOpen(fileId: $fileId);
-	}//end hasFileAccess()
+	}//end fileAccessFor()
 
 	/**
 	 * Check whether the currently authenticated user is a Nextcloud administrator.
@@ -241,51 +241,12 @@ class FileExtractionController extends Controller {
 		$page = $this->extractionSummaries(listing: $listing);
 		$result = [
 			'success' => true,
-			'data' => $this->extractionRows(summaries: $page['summaries']),
+			'data' => $this->rows->rowsOf(summaries: $page['summaries']),
 			'count' => $page['total'],
 		];
 
-		$result = self::filteredByRiskLevel(result: $result, riskLevel: $listing->riskLevel);
-		return self::sortedAndCut(result: $result, listing: $listing);
+		return $listing->shaped(result: $result);
 	}//end listingResult()
-
-	/**
-	 * Keep only the rows of one risk level, recounting them; all rows without a risk level filter.
-	 *
-	 * @param array{success: true, data: array, count: int} $result    The response body.
-	 * @param mixed                                          $riskLevel The requested risk level.
-	 *
-	 * @return array{success: true, data: array, count: int} The filtered response body.
-	 */
-	private static function filteredByRiskLevel(array $result, mixed $riskLevel): array {
-		if (in_array($riskLevel, [null, ''], true) === false) {
-			$result['data']  = array_values(array_filter($result['data'], fn ($f) => $f['riskLevel'] === $riskLevel));
-			$result['count'] = count($result['data']);
-		}
-
-		return $result;
-	}//end filteredByRiskLevel()
-
-	/**
-	 * Sort and page the rows in PHP when the listing asks for it.
-	 *
-	 * @param array{success: true, data: array, count: int} $result  The response body.
-	 * @param FileExtractionListing                          $listing The listing request.
-	 *
-	 * @return array{success: true, data: array, count: int} The sorted and paged response body.
-	 */
-	private static function sortedAndCut(array $result, FileExtractionListing $listing): array {
-		if ($listing->sortsInPhp() === true) {
-			$result['data'] = $listing->sortRows(rows: $result['data']);
-		}
-
-		if ($listing->cutsInPhp() === true) {
-			$result['count'] = count($result['data']);
-			$result['data']  = array_slice($result['data'], $listing->offset, $listing->limit);
-		}
-
-		return $result;
-	}//end sortedAndCut()
 
 	/**
 	 * The chunked-file summaries of one listing, and their total, cut to what the caller may open.
@@ -308,98 +269,24 @@ class FileExtractionController extends Controller {
 		$summaries  = $this->chunkMapper->getFileSourceSummaries($dbLimit, $dbOffset, $listing->searchTerm, $order);
 		$totalCount = $this->chunkMapper->countFileSourceSummaries($listing->searchTerm);
 		if ($listing->isRestricted() === true) {
-			$summaries = array_values(
-				array_filter($summaries, fn ($summary) => $this->hasFileAccess(fileId: (int)$summary['sourceId']))
-			);
+			$summaries = $this->accessibleSummaries(summaries: $summaries);
 		}
 
 		return ['summaries' => $summaries, 'total' => $totalCount];
 	}//end extractionSummaries()
 
 	/**
-	 * The overview rows of chunked-file summaries, with entity count and risk level.
+	 * The summaries whose file the caller may open, reindexed.
 	 *
 	 * @param array $summaries The summaries.
 	 *
-	 * @return array<int, array<string, mixed>> The rows.
+	 * @return array The summaries the caller may open.
 	 */
-	private function extractionRows(array $summaries): array {
-		$data = [];
-		foreach ($summaries as $summary) {
-			$entityCount = count($this->entityRelationMapper->findByFileId($summary['sourceId']));
-			$fileRisk    = $this->riskLevelService->getRiskLevel($summary['sourceId']);
-
-			$row = [
-				'id'               => $summary['sourceId'],
-				'fileName'         => $summary['fileName'],
-				'mimeType'         => $summary['mimeType'],
-				'fileSize'         => $summary['fileSize'],
-				'extractionStatus' => 'completed',
-				'chunkCount'       => $summary['chunkCount'],
-				'extractedAt'      => $summary['lastExtracted'],
-				'extractionError'  => null,
-				'entityCount'      => $entityCount,
-				'riskLevel'        => $fileRisk,
-			];
-
-			// A file an object carries is named by that object, so the row can be shared by link.
-			$objectUuid = $this->objectUuidOf(fileId: (int)$summary['sourceId']);
-			if ($objectUuid !== null) {
-				$row['objectUuid'] = $objectUuid;
-			}
-
-			$data[] = $row;
-		}//end foreach
-
-		return $data;
-	}//end extractionRows()
-
-	/**
-	 * The owner lookup over a finder, or null without one.
-	 *
-	 * @param MagicObjectFinderInterface|null $finder The object finder.
-	 *
-	 * @return ManagedFileOwnerLookup|null
-	 */
-	private static function ownerLookupFor(?MagicObjectFinderInterface $finder): ?ManagedFileOwnerLookup {
-		if ($finder === null) {
-			return null;
-		}
-
-		return new ManagedFileOwnerLookup(objects: $finder);
-	}//end ownerLookupFor()
-
-	/**
-	 * The uuid of the object that carries a file, or null when no object does.
-	 *
-	 * @param int $fileId The Nextcloud file id.
-	 *
-	 * @return string|null
-	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
-	 */
-	private function objectUuidOf(int $fileId): ?string {
-		if ($this->ownerLookup === null) {
-			return null;
-		}
-
-		try {
-			$node = $this->rootFolder->getFirstNodeById($fileId);
-			if ($node === null) {
-				return null;
-			}
-
-			$uuid = $this->ownerLookup->find(file: $node)?->getUuid();
-		} catch (\Throwable) {
-			return null;
-		}
-
-		if ($uuid === null || $uuid === '') {
-			return null;
-		}
-
-		return $uuid;
-	}//end objectUuidOf()
+	private function accessibleSummaries(array $summaries): array {
+		return array_values(
+			array_filter($summaries, fn ($summary) => $this->fileAccess->mayOpen(fileId: (int)$summary['sourceId']))
+		);
+	}//end accessibleSummaries()
 
 	/**
 	 * Get a single file's extraction information by ID.
@@ -422,12 +309,12 @@ class FileExtractionController extends Controller {
 	 *     organisation: null|string, overlapSize: int, owner: null|string,
 	 *     positionReference: array|null, sourceId: int|null,
 	 *     sourceType: null|string, startOffset: int, updatedAt: null|string,
-	 *     uuid: null|string, vectorized: bool}>}, array<never, never>>
+	 *     uuid: null|string, vectorized: bool}>}, array{}>
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function show(int $id): JSONResponse {
-		if ($this->hasFileAccess(fileId: $id) === false) {
+		if ($this->fileAccess->mayOpen(fileId: $id) === false) {
 			return $this->notFound(error: 'File not found in extraction system', message: 'File not found or access denied');
 		}
 
@@ -475,13 +362,28 @@ class FileExtractionController extends Controller {
 	public function extract(int $id, bool $forceReExtract = false): JSONResponse {
 		// IDOR guard: only extract files the caller can actually access. 404
 		// (not 403) so a non-owner cannot probe which file IDs exist.
-		if ($this->hasFileAccess(fileId: $id) === false) {
+		if ($this->fileAccess->mayOpen(fileId: $id) === false) {
 			return $this->notFound(error: 'File not found in Nextcloud', message: 'File not found or access denied');
 		}
 
+		return $this->runExtraction(
+			fileId: $id,
+			options: new FileExtractionOptions(forceReExtract: $forceReExtract, policyContext: (new PolicyContextParam())->from(request: $this->request))
+		);
+	}//end extract()
+
+	/**
+	 * Extract one file the caller may access, answering with the outcome.
+	 *
+	 * @param int                   $fileId  The Nextcloud file id.
+	 * @param FileExtractionOptions $options The extraction options.
+	 *
+	 * @return JSONResponse
+	 */
+	private function runExtraction(int $fileId, FileExtractionOptions $options): JSONResponse {
 		try {
 			// ExtractFile returns void, not an object.
-			$this->textExtractor->extractFile(fileId: $id, options: new FileExtractionOptions(forceReExtract: $forceReExtract));
+			$this->textExtractor->extractFile(fileId: $fileId, options: $options);
 
 			return $this->succeeded(body: ['message' => 'File extraction completed']);
 		} catch (NotFoundException $e) {
@@ -489,7 +391,7 @@ class FileExtractionController extends Controller {
 		} catch (\Exception $e) {
 			return $this->failed(error: 'Extraction failed', message: $e->getMessage());
 		}//end try
-	}//end extract()
+	}//end runExtraction()
 
 	/**
 	 * Discover files in Nextcloud that aren't tracked yet.
@@ -685,16 +587,7 @@ class FileExtractionController extends Controller {
 
 		try {
 			// Note: cleanupInvalidEntries not available in TextExtractionService.
-			return new JSONResponse(
-				data: [
-					'success' => true,
-					'message' => 'Cleanup completed',
-					'data' => [
-						'deleted' => 0,
-						'reasons' => [],
-					],
-				]
-			);
+			return new JSONResponse(data: self::EMPTY_CLEANUP);
 		} catch (\Exception $e) {
 			return $this->failed(error: 'Cleanup failed', message: $e->getMessage());
 		}//end try
@@ -757,28 +650,30 @@ class FileExtractionController extends Controller {
 		}
 
 		try {
-			$data = $this->request->getParams();
-			$mode = $data['mode'] ?? 'serial';
-			$maxFiles = (int)($data['max_files'] ?? 0);
-			$batchSize = (int)($data['batch_size'] ?? 50);
-			$fileTypes = $data['file_types'] ?? [];
-
 			// Use unified vectorization service with 'file' entity type.
-			$result = $this->vectorizationService->vectorizeBatch(
-				entityType: 'file',
-				options: [
-					'mode' => $mode,
-					'max_files' => $maxFiles,
-					'batch_size' => $batchSize,
-					'file_types' => $fileTypes,
-				]
-			);
+			$result = $this->vectorizationService->vectorizeBatch(entityType: 'file', options: $this->vectorizeOptions());
 
 			return $this->succeeded(body: ['data' => $result]);
 		} catch (\Exception $e) {
 			return $this->failed(error: 'Vectorization failed', message: $e->getMessage());
 		}//end try
 	}//end vectorizeBatch()
+
+	/**
+	 * The batch vectorization options the request carries, with their defaults.
+	 *
+	 * @return array{mode: mixed, max_files: int, batch_size: int, file_types: mixed}
+	 */
+	private function vectorizeOptions(): array {
+		$data = $this->request->getParams();
+
+		return [
+			'mode'       => $data['mode'] ?? 'serial',
+			'max_files'  => (int)($data['max_files'] ?? 0),
+			'batch_size' => (int)($data['batch_size'] ?? 50),
+			'file_types' => $data['file_types'] ?? [],
+		];
+	}//end vectorizeOptions()
 
 	/**
 	 * A successful response: `success` true, then the body.

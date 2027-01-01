@@ -36,7 +36,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ use DateTimeInterface;
 /**
  * Intersects a token grant with a resolved authorization block.
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 class TokenGrantNarrower {
 
@@ -77,6 +77,18 @@ class TokenGrantNarrower {
 	public const IMPOSSIBLE = '__openregister_token_scope_denied__';
 
 	/**
+	 * The match value that stands for the token's own subject.
+	 *
+	 * Resolved when the marker is written, to the token or Consumer id the
+	 * grant is bound under, so the evaluators downstream compare a plain
+	 * literal and never have to know a token exists. A grant without an id
+	 * resolves it to {@see IMPOSSIBLE}, which no row carries.
+	 *
+	 * @var string
+	 */
+	public const TOKEN_SUBJECT = '@self.tokenSubject';
+
+	/**
 	 * Narrow a resolved block by the grant in force, if any.
 	 *
 	 * @param array<string, mixed>|null $authorization The resolved block.
@@ -85,7 +97,7 @@ class TokenGrantNarrower {
 	 *
 	 * @return array<string, mixed>|null The block to evaluate.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function narrow(array|null $authorization, TokenGrantUse $use): array|null {
 		if ($use->grant === null) {
@@ -133,16 +145,108 @@ class TokenGrantNarrower {
 	 * @param TokenNarrowing     $run       The grant, the schema and the moment.
 	 * @param array<int, string> $permitted The verbs the grant permits.
 	 *
-	 * @return array{verbs: array<int, string>, tokenId: string, expired: bool, inScope: bool} The marker.
+	 * A grant with a row condition also carries it as `match`, with
+	 * {@see TOKEN_SUBJECT} resolved, so the PHP ceiling and the SQL ceiling
+	 * read the one condition from the one place.
+	 *
+	 * @return array{verbs: array<int, string>, tokenId: string, expired: bool, inScope: bool, match?: array<string, mixed>} The marker.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#requirement-the-rbac-model-must-enforce-schema-level-property-level-and-row-level-access-control-using-nextcloud-groups
 	 */
 	private static function markerOf(TokenNarrowing $run, array $permitted): array {
-		return [
+		$marker = [
 			'verbs' => $permitted,
 			'tokenId' => $run->grant->tokenId,
 			'expired' => $run->grant->isExpired(now: $run->now),
 			'inScope' => $run->grant->covers(schemaSlug: $run->target->schemaSlug, registerSlug: $run->target->registerSlug),
 		];
+
+		return array_merge($marker, self::rowConditionOf(grant: $run->grant));
 	}//end markerOf()
+
+	/**
+	 * The `match` entry a marker carries for a grant with a row condition, or nothing.
+	 *
+	 * @param TokenGrant $grant The grant being applied.
+	 *
+	 * @return array{match?: array<string, mixed>} The entry, or an empty array when the grant has no condition.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#requirement-the-rbac-model-must-enforce-schema-level-property-level-and-row-level-access-control-using-nextcloud-groups
+	 */
+	private static function rowConditionOf(TokenGrant $grant): array {
+		$condition = $grant->match;
+		if (is_array($condition) === false || $condition === []) {
+			return [];
+		}
+
+		return ['match' => self::withSubject(value: $condition, subject: $grant->tokenId)];
+	}//end rowConditionOf()
+
+	/**
+	 * A match clause with every {@see TOKEN_SUBJECT} replaced by the token's id.
+	 *
+	 * @param mixed  $value   The clause, or one value inside it.
+	 * @param string $subject The token or Consumer id; '' when the grant has none.
+	 *
+	 * @return mixed The clause with the subject resolved.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#requirement-the-rbac-model-must-enforce-schema-level-property-level-and-row-level-access-control-using-nextcloud-groups
+	 */
+	private static function withSubject(mixed $value, string $subject): mixed {
+		if (is_array($value) === true) {
+			return array_map(static fn (mixed $inner): mixed => self::withSubject(value: $inner, subject: $subject), $value);
+		}
+
+		if ($value !== self::TOKEN_SUBJECT) {
+			return $value;
+		}
+
+		if ($subject === '') {
+			return self::IMPOSSIBLE;
+		}
+
+		return $subject;
+	}//end withSubject()
+
+	/**
+	 * The row condition a narrowed block's grant puts on every row it reaches.
+	 *
+	 * Null when the block carries no marker, or a marker without a condition:
+	 * the grant then limits verbs and schemas only. A condition that is present
+	 * but not a non-empty object cannot be applied, and is answered with one
+	 * that no row meets rather than with none.
+	 *
+	 * @param array|null $authorization The narrowed block.
+	 *
+	 * @return array<string, mixed>|null The condition, or null for none.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#requirement-the-rbac-model-must-enforce-schema-level-property-level-and-row-level-access-control-using-nextcloud-groups
+	 */
+	public function markerMatch(array|null $authorization): array|null {
+		$marker = ($authorization[self::MARKER] ?? null);
+		if (is_array($marker) === false || array_key_exists('match', $marker) === false) {
+			return null;
+		}
+
+		if (self::isApplicableCondition(match: $marker['match']) === false) {
+			return ['_owner' => self::IMPOSSIBLE];
+		}
+
+		return $marker['match'];
+	}//end markerMatch()
+
+	/**
+	 * Whether a marker's row condition can be applied: a non-empty object, not a list.
+	 *
+	 * @param mixed $match The condition as the marker carries it.
+	 *
+	 * @return bool True when the condition is a non-empty keyed array.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#requirement-the-rbac-model-must-enforce-schema-level-property-level-and-row-level-access-control-using-nextcloud-groups
+	 */
+	private static function isApplicableCondition(mixed $match): bool {
+		return is_array($match) === true && $match !== [] && array_is_list($match) === false;
+	}//end isApplicableCondition()
 
 	/**
 	 * A block passed through without a token, minus any marker a schema declares.
@@ -179,6 +283,25 @@ class TokenGrantNarrower {
 	}//end refuse()
 
 	/**
+	 * Whether a resolved block declares no rules once the grant marker is set aside.
+	 *
+	 * A default-open schema narrowed by a token that still permits some verbs
+	 * carries the marker and nothing else. The evaluators read an empty block as
+	 * open, and the marker must not turn that into "every verb refused": the
+	 * ceiling ({@see markerPermits()}) limits the verbs, the block stays open.
+	 * A grant that permits no verb writes closed rules, so this never opens it.
+	 *
+	 * @param array<string, mixed>|null $authorization The resolved, possibly narrowed block.
+	 *
+	 * @return bool True when the block has no rule of its own.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md
+	 */
+	public static function declaresNoRules(?array $authorization): bool {
+		return NarrowedAuthorization::declaresNoRules(authorization: $authorization);
+	}//end declaresNoRules()
+
+	/**
 	 * Whether the marker in a block permits one action.
 	 *
 	 * Called by the permission handler AHEAD of the admin and owner bypasses.
@@ -190,7 +313,7 @@ class TokenGrantNarrower {
 	 *
 	 * @return bool True when no token narrows this, or the token permits it.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function markerPermits(?array $authorization, string $action): bool {
 		if (is_array($authorization) === false) {
@@ -274,7 +397,7 @@ class TokenGrantNarrower {
 	 * @return bool
 	 */
 	private static function isVerbKey(string $key): bool {
-		return in_array($key, PermissionCatalogueInterface::CONTROL_KEYS, true) === false && $key !== self::MARKER;
+		return in_array($key, PermissionVocabularyInterface::CONTROL_KEYS, true) === false && $key !== self::MARKER;
 	}//end isVerbKey()
 
 	/**
@@ -283,6 +406,6 @@ class TokenGrantNarrower {
 	 * @return array<int, string> The verbs.
 	 */
 	private function catalogueVerbs(): array {
-		return array_keys(PermissionCatalogueInterface::CANONICAL);
+		return array_keys(PermissionVocabularyInterface::CANONICAL);
 	}//end catalogueVerbs()
 }//end class

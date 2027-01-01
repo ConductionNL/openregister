@@ -36,19 +36,21 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Schemas\ReferenceFilterException;
 use OCA\OpenRegister\Service\Schemas\ReferenceOptionsReader;
 use OCA\OpenRegister\Service\Schemas\ReferencePick;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * `ReferenceOptionsReader`.
- *
- * @covers \OCA\OpenRegister\Service\Schemas\ReferenceOptionsReader
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Schemas\ReferenceFilterDeclaration
- * @uses \OCA\OpenRegister\Service\Schemas\PropertyVocabularyException
- * @uses \OCA\OpenRegister\Service\Schemas\ReferenceFilterException
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Schemas\ReferencePick
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\ReferenceOptionsReader::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ReferenceFilterDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyVocabularyException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ReferenceFilterException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ReferencePick::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FilterParams::class)]
 class ReferenceOptionsReaderTest extends TestCase {
 
 	/**

@@ -22,40 +22,49 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Db\FlowRun;
+use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskAudit;
 use OCA\OpenRegister\Db\TaskAuditMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\TaskSeedInterface;
+use OCA\OpenRegister\Kernel\Contracts\TaskCalendarCopyRemoverInterface;
+use OCA\OpenRegister\Service\Flow\FlowRunSeeds;
+use OCA\OpenRegister\Service\Task\TaskSeeds;
 use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetTasks;
 use OCA\OpenRegister\Service\ExampleSet\FilledRow;
 use OCA\OpenRegister\Service\Task\TaskImport;
 use OCA\OpenRegister\Service\Task\TaskServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use ReflectionMethod;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetTasks
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetExternalTask
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskDates
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskChecklist
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetDateValue
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRuns
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskClaim
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetRow
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetRunSlot
- * @uses   \OCA\OpenRegister\Service\ExampleSet\FilledRow
- * @uses   \OCA\OpenRegister\Service\Task\TaskImport
- * @uses   \OCA\OpenRegister\Service\Task\TaskState
- * @uses   \OCA\OpenRegister\Db\Task
- * @uses   \OCA\OpenRegister\Db\TaskAudit
- * @uses   \OCA\OpenRegister\Db\FlowRun
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTasks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetExternalTask::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskDates::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskChecklist::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDateValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRuns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskClaim::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRunSlot::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\FilledRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskImport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskState::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskSeeds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskSeedRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunSeeds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskCalendar::class)]
 class ExampleSetTasksImportPathTest extends TestCase {
 
 	/**
@@ -110,6 +119,10 @@ class ExampleSetTasksImportPathTest extends TestCase {
 				[TaskServiceInterface::class, $this->service],
 				[FlowRunMapperInterface::class, $this->runs],
 				[TaskAuditMapperInterface::class, $this->audits],
+				[
+					TaskSeedInterface::class,
+					new TaskSeeds(tasks: $this->service, rows: new \OCA\OpenRegister\Service\Task\TaskSeedRows(mapper: $this->mapper, audit: $this->audits, calendar: $this->createMock(TaskCalendarCopyRemoverInterface::class)), runs: new FlowRunSeeds(runs: $this->runs, flows: $this->createMock(FlowMapperInterface::class))),
+				],
 			]
 		);
 		$this->tasks = new ExampleSetTasks($container);
@@ -233,6 +246,7 @@ class ExampleSetTasksImportPathTest extends TestCase {
 		$run->setContext(['resumeState' => ['other' => ['taskUuid' => 'x']], 'keep' => 1]);
 
 		$this->mapper->method('findByKey')->willReturn([]);
+		$this->mapper->method('findByUuid')->with('new-task')->willReturn($task);
 		$this->service->expects($this->once())->method('importTask')
 			->with($this->callback(static fn (TaskImport $i): bool => $i->actor === 'carol'
 				&& $i->data['key'] === 'example-set:procest/done' && $i->data['appId'] === 'procest'

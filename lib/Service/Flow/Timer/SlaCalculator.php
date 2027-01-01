@@ -30,7 +30,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Timer;
 
-use Closure;
 use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\OpenRegister\Exception\FlowTimerValidationException;
@@ -44,29 +43,6 @@ use OCA\OpenRegister\Exception\FlowTimerValidationException;
 final class SlaCalculator implements SlaCalculatorInterface {
 
 	/**
-	 * Seconds in a day, the fraction base for business days.
-	 *
-	 * @var int
-	 */
-	private const DAY = 86400;
-
-	/**
-	 * Upper bound on calendar days walked in one operation. 10000 business
-	 * days over a five-day week is ~14000 calendar days; anything past this
-	 * is a bug, not a term.
-	 *
-	 * @var int
-	 */
-	private const MAX_WALK_DAYS = 20000;
-
-	/**
-	 * Tolerance on fractional-day comparisons.
-	 *
-	 * @var float
-	 */
-	private const EPSILON = 0.0000001;
-
-	/**
 	 * The walk over a calendar's declared service hours.
 	 *
 	 * @var ServiceHoursClock
@@ -74,18 +50,11 @@ final class SlaCalculator implements SlaCalculatorInterface {
 	private readonly ServiceHoursClock $hoursClock;
 
 	/**
-	 * The declaration-time refusals.
+	 * The declaration refusals, the working-day roll and the business-day walk.
 	 *
-	 * @var SlaDeclaration
+	 * @var SlaCalculatorParts
 	 */
-	private SlaDeclaration $declarations;
-
-	/**
-	 * The roll off a non-working day.
-	 *
-	 * @var WorkingDayRoll
-	 */
-	private WorkingDayRoll $workingDayRoll;
+	private readonly SlaCalculatorParts $parts;
 
 	/**
 	 * Constructor.
@@ -97,12 +66,11 @@ final class SlaCalculator implements SlaCalculatorInterface {
 	 *
 	 * @param ServiceHoursClock|null $hoursClock The service-hours walk, or null for the default.
 	 *
-	 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function __construct(?ServiceHoursClock $hoursClock = null) {
 		$this->hoursClock = ($hoursClock ?? new ServiceHoursClock());
-		$this->declarations = new SlaDeclaration();
-		$this->workingDayRoll = new WorkingDayRoll();
+		$this->parts = new SlaCalculatorParts();
 	}//end __construct()
 
 	/**
@@ -119,8 +87,9 @@ final class SlaCalculator implements SlaCalculatorInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-business-time-is-measured-against-one-resolvable-working-calendar
 	 */
+	#[\Override]
 	public function validateSla(mixed $sla): array {
-		return $this->declarations->validateSla(sla: $sla);
+		return $this->parts->declarations->validateSla(sla: $sla);
 	}//end validateSla()
 
 	/**
@@ -134,8 +103,9 @@ final class SlaCalculator implements SlaCalculatorInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-business-time-is-measured-against-one-resolvable-working-calendar
 	 */
+	#[\Override]
 	public function validateUnit(mixed $unit): string {
-		return $this->declarations->validateUnit(unit: $unit);
+		return $this->parts->declarations->validateUnit(unit: $unit);
 	}//end validateUnit()
 
 	/**
@@ -148,8 +118,9 @@ final class SlaCalculator implements SlaCalculatorInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-budget-may-roll-its-end-date-to-a-working-day
 	 */
+	#[\Override]
 	public function roll(DateTimeInterface $moment, RollRule $rule): array {
-		return $this->workingDayRoll->apply(moment: $moment, rule: $rule);
+		return $this->parts->workingDayRoll->apply(moment: $moment, rule: $rule);
 	}//end roll()
 
 	/**
@@ -163,6 +134,7 @@ final class SlaCalculator implements SlaCalculatorInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-business-time-is-measured-against-one-resolvable-working-calendar
 	 */
+	#[\Override]
 	public function add(SlaAddition $addition): DateTimeImmutable {
 		return $this->addWatched(addition: $addition, collector: null);
 	}//end add()
@@ -175,8 +147,9 @@ final class SlaCalculator implements SlaCalculatorInterface {
 	 *
 	 * @return DateTimeImmutable The resulting instant.
 	 *
-	 * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
+	#[\Override]
 	public function addWatched(SlaAddition $addition, ?WalkCollector $collector): DateTimeImmutable {
 		$this->validateUnit(unit: $addition->unit);
 
@@ -185,10 +158,10 @@ final class SlaCalculator implements SlaCalculatorInterface {
 		}
 
 		if ($addition->unit === self::UNIT_CALENDAR_DAYS) {
-			return $this->addCalendarDays(start: $addition->start, value: $addition->value);
+			return $this->parts->walk->addCalendarDays(start: $addition->start, value: $addition->value);
 		}
 
-		return $this->walk(addition: $addition, collector: $collector);
+		return $this->parts->walk->walk(addition: $addition, collector: $collector);
 	}//end addWatched()
 
 	/**
@@ -203,6 +176,7 @@ final class SlaCalculator implements SlaCalculatorInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-an-escalation-rule-is-validated-against-its-sla-in-commensurable-units
 	 */
+	#[\Override]
 	public function sub(DateTimeInterface $from, float $value, string $unit, ?WorkingCalendar $calendar): DateTimeImmutable {
 		return $this->add(
 			addition: new SlaAddition(
@@ -224,6 +198,7 @@ final class SlaCalculator implements SlaCalculatorInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-suspended-deadline-holds-elapsed-time-not-a-moment
 	 */
+	#[\Override]
 	public function measure(CalendarSpan $span, string $unit): float {
 		return $this->measureSpan(span: $span, unit: $unit);
 	}//end measure()
@@ -245,15 +220,17 @@ final class SlaCalculator implements SlaCalculatorInterface {
 		}
 
 		if ($unit === self::UNIT_CALENDAR_DAYS) {
-			return self::calendarDaysBetween(from: $span->from, to: $span->to);
+			return $this->parts->walk->calendarDaysBetween(from: $span->from, to: $span->to);
 		}
 
 		if ($span->to->getTimestamp() < $span->from->getTimestamp()) {
 			return -$this->measureSpan(span: new CalendarSpan(from: $span->to, to: $span->from, calendar: $span->calendar), unit: $unit);
 		}
 
-		return $this->sumPerDay(span: $span, perDay: fn (DateTimeImmutable $cursor): float => $this->workingFraction(span: $span, cursor: $cursor))
-			?? throw $this->walkLimit(subject: $span->describe(what: 'business days'));
+		$local = self::localSpan(span: $span);
+
+		return $this->parts->walk->businessDays(span: $local)
+			?? throw $this->parts->walk->walkLimit(subject: $span->describe(what: 'business days'));
 	}//end measureSpan()
 
 	/**
@@ -287,6 +264,7 @@ final class SlaCalculator implements SlaCalculatorInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
+	#[\Override]
 	public function elapsedBusinessHours(CalendarSpan $span): float {
 		if ($span->to->getTimestamp() < $span->from->getTimestamp()) {
 			return -$this->elapsedBusinessHours(span: new CalendarSpan(from: $span->to, to: $span->from, calendar: $span->calendar));
@@ -297,9 +275,26 @@ final class SlaCalculator implements SlaCalculatorInterface {
 			return $this->hoursClock->frame(calendar: $span->calendar, windows: $windows)->elapsed(from: $span->from, to: $span->to);
 		}
 
-		return $this->sumPerDay(span: $span, perDay: fn (DateTimeImmutable $cursor): float => $this->workingHours(span: $span, cursor: $cursor))
-			?? throw $this->walkLimit(subject: $span->describe(what: 'working hours'));
+		$local = self::localSpan(span: $span);
+
+		return $this->parts->walk->workingHours(span: $local)
+			?? throw $this->parts->walk->walkLimit(subject: $span->describe(what: 'working hours'));
 	}//end elapsedBusinessHours()
+
+	/**
+	 * The span on the calendar's wall clock, so its days start at local midnight.
+	 *
+	 * @param CalendarSpan $span The span.
+	 *
+	 * @return CalendarSpan The same instants in the calendar's zone.
+	 */
+	private static function localSpan(CalendarSpan $span): CalendarSpan {
+		return new CalendarSpan(
+			from: $span->calendar->local(moment: $span->from),
+			to: $span->calendar->local(moment: $span->to),
+			calendar: $span->calendar
+		);
+	}//end localSpan()
 
 	/**
 	 * Convert an amount between units, through hours as the pivot: one business
@@ -311,6 +306,7 @@ final class SlaCalculator implements SlaCalculatorInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-an-extension-is-bounded-and-may-only-be-granted-before-expiry
 	 */
+	#[\Override]
 	public function convert(UnitConversion $conversion): float {
 		$fromHours = $this->hoursPer(unit: $conversion->fromUnit, calendar: $conversion->calendar);
 		$toHours = $this->hoursPer(unit: $conversion->toUnit, calendar: $conversion->calendar);
@@ -365,224 +361,6 @@ final class SlaCalculator implements SlaCalculatorInterface {
 			return $frame->due(from: $addition->start, hours: $addition->value);
 		}
 
-		return $this->shift(moment: $addition->start, modifier: sprintf('%+d seconds', (int)round($addition->value * 3600)));
+		return $this->parts->walk->shift(moment: $addition->start, modifier: sprintf('%+d seconds', (int)round($addition->value * 3600.0)));
 	}//end addHours()
-
-	/**
-	 * Add calendar days.
-	 *
-	 * Calendar days are DATES, not 86400-second spans: a term of N days
-	 * lands at the same wall-clock time across a DST change.
-	 *
-	 * @param DateTimeImmutable $start The start instant.
-	 * @param float             $value The amount; negative subtracts.
-	 *
-	 * @return DateTimeImmutable The resulting instant.
-	 */
-	private function addCalendarDays(DateTimeImmutable $start, float $value): DateTimeImmutable {
-		$whole = (int)floor(abs($value));
-		$fraction = (abs($value) - $whole);
-		$sign = 1;
-		if ($value < 0) {
-			$sign = -1;
-		}
-
-		$landed = $this->shift(moment: $start, modifier: sprintf('%+d days', $sign * $whole));
-
-		return $this->shift(moment: $landed, modifier: sprintf('%+d seconds', $sign * (int)round($fraction * self::DAY)));
-	}//end addCalendarDays()
-
-	/**
-	 * Walk over working days in the request's direction, consuming fractions of each.
-	 *
-	 * @param SlaAddition        $addition  The request; its calendar is required.
-	 * @param WalkCollector|null $collector Records each day the walk examines, or null when nobody is watching.
-	 *
-	 * @return DateTimeImmutable The landing instant.
-	 *
-	 * @throws FlowTimerValidationException Without a calendar, or when the walk exceeds its bound.
-	 */
-	private function walk(SlaAddition $addition, ?WalkCollector $collector): DateTimeImmutable {
-		$addition->calendar();
-		$cursor = $addition->start;
-		$remaining = $addition->amount();
-		for ($walked = 0; $walked <= self::MAX_WALK_DAYS; $walked++) {
-			$next = $this->boundary(addition: $addition, cursor: $cursor);
-			$available = (abs($next->getTimestamp() - $cursor->getTimestamp()) / self::DAY);
-			if ($addition->examine(day: self::earlier(cursor: $cursor, next: $next), collector: $collector) === true) {
-				if ($remaining <= ($available + self::EPSILON)) {
-					return $this->shift(moment: $cursor, modifier: sprintf('%+d seconds', $addition->sign() * (int)round($remaining * self::DAY)));
-				}
-
-				$remaining -= $available;
-			}
-
-			$cursor = $next;
-		}
-
-		throw $this->walkLimit(subject: $addition->describe());
-	}//end walk()
-
-	/**
-	 * The edge of the cursor's day in the walk's direction: the next midnight
-	 * going forward, the day's own midnight going back.
-	 *
-	 * @param SlaAddition       $addition The request.
-	 * @param DateTimeImmutable $cursor   Where the walk stands.
-	 *
-	 * @return DateTimeImmutable The boundary.
-	 */
-	private function boundary(SlaAddition $addition, DateTimeImmutable $cursor): DateTimeImmutable {
-		if ($addition->isForward() === true) {
-			return $this->nextMidnight(cursor: $cursor);
-		}
-
-		$dayStart = $cursor->setTime(0, 0, 0);
-		// An instant exactly at midnight belongs to the END of the previous day when walking back.
-		if ($cursor->getTimestamp() === $dayStart->getTimestamp()) {
-			return $this->shift(moment: $dayStart, modifier: '-1 day');
-		}
-
-		return $dayStart;
-	}//end boundary()
-
-	/**
-	 * The earlier of the cursor and the boundary: the day a walk step examines.
-	 *
-	 * @param DateTimeImmutable $cursor Where the walk stands.
-	 * @param DateTimeImmutable $next   The boundary it moves to.
-	 *
-	 * @return DateTimeImmutable The earlier instant.
-	 */
-	private static function earlier(DateTimeImmutable $cursor, DateTimeImmutable $next): DateTimeImmutable {
-		if ($next < $cursor) {
-			return $next;
-		}
-
-		return $cursor;
-	}//end earlier()
-
-	/**
-	 * Midnight after the cursor's day.
-	 *
-	 * @param DateTimeImmutable $cursor The instant.
-	 *
-	 * @return DateTimeImmutable The next midnight.
-	 */
-	private function nextMidnight(DateTimeImmutable $cursor): DateTimeImmutable {
-		return $this->shift(moment: $cursor->setTime(0, 0, 0), modifier: '+1 day');
-	}//end nextMidnight()
-
-	/**
-	 * Wall-clock calendar days between two instants: whole dates plus the fraction of a day.
-	 *
-	 * @param DateTimeInterface $from The start.
-	 * @param DateTimeInterface $to   The end; before the start yields a negative amount.
-	 *
-	 * @return float The days.
-	 */
-	private static function calendarDaysBetween(DateTimeInterface $from, DateTimeInterface $to): float {
-		$diff = $from->diff($to);
-		$days = ((int)$diff->days + (($diff->h * 3600 + $diff->i * 60 + $diff->s) / self::DAY));
-		if ($diff->invert === 1) {
-			return -$days;
-		}
-
-		return $days;
-	}//end calendarDaysBetween()
-
-	/**
-	 * Sum a per-day amount over each calendar day of a span.
-	 *
-	 * @param CalendarSpan                       $span   The span.
-	 * @param Closure(DateTimeImmutable): float $perDay The amount the day starting at the cursor contributes.
-	 *
-	 * @return float|null The total, or null when the span is longer than the walk allows.
-	 */
-	private function sumPerDay(CalendarSpan $span, Closure $perDay): ?float {
-		$cursor = $span->from;
-		$total = 0.0;
-		for ($walked = 0; $walked <= self::MAX_WALK_DAYS; $walked++) {
-			if ($cursor >= $span->to) {
-				return $total;
-			}
-
-			$total += $perDay($cursor);
-			$cursor = $this->nextMidnight(cursor: $cursor);
-		}
-
-		return null;
-	}//end sumPerDay()
-
-	/**
-	 * The fraction of a calendar day the span covers on the cursor's day, when it is a working day.
-	 *
-	 * @param CalendarSpan      $span   The span.
-	 * @param DateTimeImmutable $cursor The start of the covered part of the day.
-	 *
-	 * @return float The fraction of a day, 0 on a non-working day.
-	 */
-	private function workingFraction(CalendarSpan $span, DateTimeImmutable $cursor): float {
-		if ($span->calendar->isWorkingDay($cursor) === false) {
-			return 0.0;
-		}
-
-		$segmentEnd = min($span->to->getTimestamp(), $this->nextMidnight(cursor: $cursor)->getTimestamp());
-
-		return (($segmentEnd - $cursor->getTimestamp()) / self::DAY);
-	}//end workingFraction()
-
-	/**
-	 * The working hours the span covers on the cursor's day.
-	 *
-	 * The overlap of [cursor, min(end, nextMidnight)] with the day's window.
-	 * An interval entirely outside it contributes nothing, which is how a
-	 * Monday 00:00 to 09:00 stretch adds zero rather than nine.
-	 *
-	 * @param CalendarSpan      $span   The span.
-	 * @param DateTimeImmutable $cursor The start of the covered part of the day.
-	 *
-	 * @return float The hours, 0 on a non-working day or outside the window.
-	 */
-	private function workingHours(CalendarSpan $span, DateTimeImmutable $cursor): float {
-		if ($span->calendar->isWorkingDay($cursor) === false) {
-			return 0.0;
-		}
-
-		$midnight = $cursor->setTime(0, 0, 0)->getTimestamp();
-		$opens = ($midnight + ($span->calendar->getDayStartsAtMinute() * 60));
-		$closes = ($midnight + ($span->calendar->getDayEndsAtMinute() * 60));
-		$segmentEnd = min($span->to->getTimestamp(), $this->nextMidnight(cursor: $cursor)->getTimestamp());
-		$overlap = (min($segmentEnd, $closes) - max($cursor->getTimestamp(), $opens));
-		if ($overlap <= 0) {
-			return 0.0;
-		}
-
-		return ($overlap / 3600);
-	}//end workingHours()
-
-	/**
-	 * The refusal for a walk longer than its bound.
-	 *
-	 * @param string $subject What the walk was doing.
-	 *
-	 * @return FlowTimerValidationException The exception to throw.
-	 */
-	private function walkLimit(string $subject): FlowTimerValidationException {
-		return new FlowTimerValidationException(message: sprintf('%s exceeds %d calendar days.', $subject, self::MAX_WALK_DAYS));
-	}//end walkLimit()
-
-	/**
-	 * Apply a relative modifier, refusing PHP's silent `false`.
-	 *
-	 * @param DateTimeImmutable $moment The instant.
-	 * @param string $modifier A relative modifier such as `+1 day`.
-	 *
-	 * @return DateTimeImmutable The shifted instant.
-	 *
-	 * @throws FlowTimerValidationException When the modifier is unparseable.
-	 */
-	private function shift(DateTimeImmutable $moment, string $modifier): DateTimeImmutable {
-		return MomentShift::by(moment: $moment, modifier: $modifier);
-	}//end shift()
 }//end class

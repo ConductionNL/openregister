@@ -20,8 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\AppHost\Scheduling;
 
-use OCA\OpenRegister\AppHost\Scheduling\CronScheduleEvaluator;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleManifestLoader;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\OnDiskSchedulesInterface;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -81,7 +81,7 @@ class ScheduleManifestLoaderTest extends TestCase {
 		]]));
 		$apps = $this->createMock(IAppManager::class);
 		$apps->expects($this->once())->method('getAppPath')->with('alpha')->willReturn($path);
-		$loader = new ScheduleManifestLoader($apps, new CronScheduleEvaluator(), $this->createMock(LoggerInterface::class));
+		$loader = new ScheduleManifestLoader($apps, $this->createMock(LoggerInterface::class));
 
 		$manifest = $loader->loadForApp('alpha');
 
@@ -96,7 +96,7 @@ class ScheduleManifestLoaderTest extends TestCase {
 	public function testLoadForAppIsNullWhenTheAppPathCannotBeFound(): void {
 		$apps = $this->createMock(IAppManager::class);
 		$apps->expects($this->once())->method('getAppPath')->with('ghost')->willThrowException(new RuntimeException('no such app'));
-		$loader = new ScheduleManifestLoader($apps, new CronScheduleEvaluator(), $this->createMock(LoggerInterface::class));
+		$loader = new ScheduleManifestLoader($apps, $this->createMock(LoggerInterface::class));
 
 		$this->assertNull($loader->loadForApp('ghost'));
 	}
@@ -105,7 +105,7 @@ class ScheduleManifestLoaderTest extends TestCase {
 		$path = $this->app('bare', null);
 		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getAppPath')->willReturn($path);
-		$loader = new ScheduleManifestLoader($apps, new CronScheduleEvaluator(), $this->createMock(LoggerInterface::class));
+		$loader = new ScheduleManifestLoader($apps, $this->createMock(LoggerInterface::class));
 
 		$this->assertNull($loader->loadForApp('bare'));
 	}
@@ -127,13 +127,27 @@ class ScheduleManifestLoaderTest extends TestCase {
 				return $paths[$appId];
 			}
 		);
-		$loader = new ScheduleManifestLoader($apps, new CronScheduleEvaluator(), $this->createMock(LoggerInterface::class));
+		$loader = new ScheduleManifestLoader($apps, $this->createMock(LoggerInterface::class));
 
 		$manifests = $loader->loadAllOnDisk();
 
 		$this->assertCount(1, $manifests);
 		$this->assertSame('with', $manifests[0]->applicationId);
 		$this->assertSame('a', $manifests[0]->schedules[0]->id);
+	}
+
+	public function testScheduleIdsByAppListsTheDeclaredIdsOfEachAppWithSchedules(): void {
+		$paths = [
+			'crm'     => $this->app('crm', json_encode(['schedules' => [['id' => 'nightly', 'interval' => 60, 'action' => 'openconnector:synchronization'], ['id' => 'hourly', 'interval' => 3600, 'action' => 'openconnector:synchronization']]])),
+			'without' => $this->app('without', json_encode(['name' => 'no schedules'])),
+		];
+		$apps = $this->createMock(IAppManager::class);
+		$apps->method('getInstalledApps')->willReturn(['crm', 'without']);
+		$apps->method('getAppPath')->willReturnCallback(static fn (string $appId): string => $paths[$appId]);
+		$loader = new ScheduleManifestLoader($apps, $this->createMock(LoggerInterface::class));
+
+		$this->assertInstanceOf(OnDiskSchedulesInterface::class, $loader);
+		$this->assertSame(['crm' => ['nightly', 'hourly']], $loader->scheduleIdsByApp());
 	}
 
 	public function testLoadAllOnDiskIsEmptyAndWarnsWhenAppsCannotBeEnumerated(): void {
@@ -143,8 +157,8 @@ class ScheduleManifestLoaderTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('warning')
-			->with('[AppHost\\Scheduling] Failed to enumerate installed apps: db down', $this->isType('array'));
-		$loader = new ScheduleManifestLoader($apps, new CronScheduleEvaluator(), $logger);
+			->with('[AppHost\\Scheduling] Failed to enumerate installed apps: db down', $this->isArray());
+		$loader = new ScheduleManifestLoader($apps, $logger);
 
 		$this->assertSame([], $loader->loadAllOnDisk());
 	}

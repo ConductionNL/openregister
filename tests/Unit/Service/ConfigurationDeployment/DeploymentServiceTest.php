@@ -20,12 +20,12 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\ConfigurationDeployment;
+namespace OCA\OpenRegister\Tests\Unit\Service\ConfigurationDeployment;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -45,6 +45,8 @@ use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentRefusedException;
 use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentRecords;
 use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentService;
 use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentValues;
+use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\AppFramework\Http;
 use OCP\IDBConnection;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -170,6 +172,13 @@ final class DeploymentServiceTest extends TestCase {
 		$this->assertFalse($deployment->isRollback());
 	}//end testADeploymentRecordsBothSidesOfEveryValueItMoved()
 
+	/**
+	 * A set holding one refusing value is refused whole, naming the value, and nothing is written.
+	 *
+	 * @spec openspec/specs/configuration-deployment/spec.md#scenario-a-partial-deployment-does-not-happen
+	 *
+	 * @return void
+	 */
 	public function testASetHoldingOneRefusingValueWritesNothingAtAll(): void {
 		$preview = [
 			'changes' => [
@@ -185,7 +194,7 @@ final class DeploymentServiceTest extends TestCase {
 		// The assertion that separates "applies none" from "applies some and
 		// then throws": the store is never touched.
 		$store->expects($this->never())->method('write');
-		$store->expects($this->never())->method('remove');
+		$store->expects($this->never())->method('removeAt');
 
 		[$service] = $this->service($this->set(), $preview, false, $store);
 
@@ -295,9 +304,9 @@ final class DeploymentServiceTest extends TestCase {
 		$mapper->expects($this->never())->method('delete');
 
 		$store = $this->createMock(ConfigurationValueStore::class);
-		$store->method('read')->willReturnCallback(
-			static fn (string $layer, ?string $ref, string $key): ConfigurationSnapshot
-				=> new ConfigurationSnapshot(new ConfigurationAddress($layer, $ref, $key), ['n' => 999], true, new ConfigurationProvenance('dep-1', 'author'))
+		$store->method('readAt')->willReturnCallback(
+			static fn (ConfigurationAddress $address): ConfigurationSnapshot
+				=> new ConfigurationSnapshot($address, ['n' => 999], true, new ConfigurationProvenance('dep-1', 'author'))
 		);
 		$store->method('write')->willReturn(['layer' => ConfigurationLayer::INSTANCE, 'key' => 'x', 'present' => false, 'raw' => '']);
 		$store->expects($this->exactly(9))->method('write');
@@ -346,11 +355,11 @@ final class DeploymentServiceTest extends TestCase {
 		);
 
 		$store = $this->createMock(ConfigurationValueStore::class);
-		$store->method('read')->willReturn(
+		$store->method('readAt')->willReturn(
 			new ConfigurationSnapshot(new ConfigurationAddress(ConfigurationLayer::INSTANCE, null, 'archival'), ['enabled' => true], true, new ConfigurationProvenance('dep-2', 'a'))
 		);
-		$store->method('remove')->willReturn(['layer' => ConfigurationLayer::INSTANCE, 'key' => 'archival', 'present' => true, 'raw' => '{}']);
-		$store->expects($this->once())->method('remove');
+		$store->method('removeAt')->willReturn(['layer' => ConfigurationLayer::INSTANCE, 'key' => 'archival', 'present' => true, 'raw' => '{}']);
+		$store->expects($this->once())->method('removeAt');
 		$store->expects($this->never())->method('write');
 
 		[$service] = $this->service($this->set(), ['changes' => [], 'refusals' => []], false, $store, $mapper);
@@ -429,4 +438,65 @@ final class DeploymentServiceTest extends TestCase {
 
 		$service->deploy('set-1');
 	}//end testAWriteThatThrowsMidApplyPutsTheEarlierWritesBack()
+
+	/**
+	 * loadDeployment() hands back the stored record for a known uuid.
+	 *
+	 * @spec openspec/specs/configuration-deployment/spec.md
+	 *
+	 * @return void
+	 */
+	public function testLoadingAKnownDeploymentReturnsItsRecord(): void {
+		$stored = new ConfigurationDeployment();
+		$stored->setUuid('dep-9');
+		$stored->setName('october tuning');
+
+		$mapper = $this->createMock(ConfigurationDeploymentMapper::class);
+		$mapper->expects($this->once())->method('findByUuid')->with('dep-9')->willReturn($stored);
+
+		[$service] = $this->service($this->set(), ['changes' => [], 'refusals' => []], false, null, $mapper);
+
+		$this->assertSame($stored, $service->loadDeployment('dep-9'));
+	}//end testLoadingAKnownDeploymentReturnsItsRecord()
+
+	/**
+	 * loadDeployment() turns a missing row into a 404 refusal naming the uuid.
+	 *
+	 * @spec openspec/specs/configuration-deployment/spec.md
+	 *
+	 * @return void
+	 */
+	public function testLoadingAnUnknownDeploymentIsRefusedAsNotFound(): void {
+		$mapper = $this->createMock(ConfigurationDeploymentMapper::class);
+		$mapper->method('findByUuid')->willThrowException(new DoesNotExistException('none'));
+
+		[$service] = $this->service($this->set(), ['changes' => [], 'refusals' => []], false, null, $mapper);
+
+		try {
+			$service->loadDeployment('dep-missing');
+			$this->fail('an unknown deployment must be refused');
+		} catch (DeploymentRefusedException $refusal) {
+			$this->assertSame(DeploymentRefusedException::REASON_UNKNOWN, $refusal->getReason());
+			$this->assertSame(Http::STATUS_NOT_FOUND, $refusal->getStatusCode());
+			$this->assertSame([], $refusal->getRefusals());
+			$this->assertSame('no deployment "dep-missing"', $refusal->getMessage());
+		}
+	}//end testLoadingAnUnknownDeploymentIsRefusedAsNotFound()
+
+	/**
+	 * history() hands the limit to the append-only store and returns its rows.
+	 *
+	 * @spec openspec/specs/configuration-deployment/spec.md
+	 *
+	 * @return void
+	 */
+	public function testHistoryAsksTheStoreForTheLimitAndReturnsItsRows(): void {
+		$row    = new ConfigurationDeployment();
+		$mapper = $this->createMock(ConfigurationDeploymentMapper::class);
+		$mapper->expects($this->once())->method('findHistory')->with(7)->willReturn([$row]);
+
+		[$service] = $this->service($this->set(), ['changes' => [], 'refusals' => []], false, null, $mapper);
+
+		$this->assertSame([$row], $service->history(7));
+	}//end testHistoryAsksTheStoreForTheLimitAndReturnsItsRows()
 }//end class

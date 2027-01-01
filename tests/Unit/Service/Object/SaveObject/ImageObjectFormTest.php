@@ -12,11 +12,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject;
 
 use OCA\OpenRegister\Service\Object\SaveObject\ImageObjectForm;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\ImageObjectForm
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\ImageObjectForm::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ImageObjectFormTest extends TestCase {
 
 	public function testABareUrlBecomesTheObjectFormAndEverythingElseStays(): void {

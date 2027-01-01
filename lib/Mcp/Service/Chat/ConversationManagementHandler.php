@@ -29,15 +29,12 @@ use DateTime;
 use Exception;
 use LLPhant\Chat\OllamaChat;
 use LLPhant\Chat\OpenAIChat;
-use LLPhant\OllamaConfig;
-use LLPhant\OpenAIConfig;
 use OCA\OpenRegister\Mcp\Db\Conversation;
 use OCA\OpenRegister\Mcp\Db\ConversationMapper;
 use OCA\OpenRegister\Notifications\Db\Message;
 use OCA\OpenRegister\Notifications\Db\MessageMapperInterface;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use Psr\Log\LoggerInterface;
-use ReflectionClass;
 use OCA\OpenRegister\Kernel\Contracts\Value\TitleClaim;
 
 /**
@@ -71,23 +68,11 @@ class ConversationManagementHandler {
 	private const RECENT_MESSAGES_COUNT = 10;
 
 	/**
-	 * Summary refusal (message, code) per provider when its URL or API key is missing
-	 *
-	 * @var array<string, array{0: string, 1: int}>
-	 */
-	private const MISSING_SUMMARY_CREDENTIAL = [
-		'ollama' => ['Ollama URL not configured', 0],
-		'openai' => ['OpenAI API key not configured', 503],
-		'fireworks' => ['Fireworks AI API key not configured', 503],
-	];
-
-	/**
 	 * Constructor
 	 *
-	 * @param ConversationStores        $stores          Conversation and message rows.
-	 * @param SettingsServiceInterface  $settingsService Settings service.
-	 * @param ResponseGenerationHandler $responseHandler Response handler for API calls.
-	 * @param LoggerInterface           $logger          Logger.
+	 * @param ConversationStores       $stores          Conversation and message rows.
+	 * @param AppSettingsInterface $settingsService Settings service.
+	 * @param LoggerInterface          $logger          Logger.
 	 *
 	 * @return void
 	 *
@@ -95,8 +80,7 @@ class ConversationManagementHandler {
 	 */
 	public function __construct(
 		private readonly ConversationStores $stores,
-		private readonly SettingsServiceInterface $settingsService,
-		private readonly ResponseGenerationHandler $responseHandler,
+		private readonly AppSettingsInterface $settingsService,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -125,18 +109,30 @@ class ConversationManagementHandler {
 		try {
 			return $this->generateTitleWithLlm(firstMessage: $firstMessage);
 		} catch (Exception $e) {
-			$this->logger->warning(
-				message: '[ConversationManagementHandler] Failed to generate title, using fallback',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'error' => $e->getMessage(),
-				]
-			);
-
-			return $this->generateFallbackTitle(message: $firstMessage);
-		}//end try
+			return $this->fallbackTitleAfter(error: $e, firstMessage: $firstMessage);
+		}
 	}//end generateConversationTitle()
+
+	/**
+	 * Log a failed title generation and answer the fallback title.
+	 *
+	 * @param Exception $error        Why the LLM title failed.
+	 * @param string    $firstMessage First user message.
+	 *
+	 * @return string The fallback title.
+	 */
+	private function fallbackTitleAfter(Exception $error, string $firstMessage): string {
+		$this->logger->warning(
+			message: '[ConversationManagementHandler] Failed to generate title, using fallback',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'error' => $error->getMessage(),
+			]
+		);
+
+		return $this->generateFallbackTitle(message: $firstMessage);
+	}//end fallbackTitleAfter()
 
 	/**
 	 * Ask the configured LLM for a title, or fall back when none is usable.
@@ -152,147 +148,46 @@ class ConversationManagementHandler {
 		$llmConfig = $this->settingsService->getLLMSettingsOnly();
 		$chatProvider = $llmConfig['chatProvider'] ?? null;
 
-		$config = $this->buildTitleConfig(chatProvider: $chatProvider, llmConfig: $llmConfig);
+		$config = (new ChatProviderConfigs())->titleConfig(chatProvider: $chatProvider, llmConfig: $llmConfig);
 		if ($config === null) {
 			return $this->generateFallbackTitle(message: $firstMessage);
 		}
 
-		// Generate title.
-		$prompt = 'Generate a short, descriptive title (max 60 characters) for a conversation ';
-		$prompt .= "that starts with this message:\n\n";
-		$prompt .= "\"{$firstMessage}\"\n\n";
-		$prompt .= 'Title:';
-
-		if ($chatProvider === 'fireworks') {
-			// The OpenAI-compatible call has always run first for Fireworks;
-			// its result is replaced by the Fireworks call below.
-			$chat = new OpenAIChat($config);
-			$chat->generateText($prompt);
-		}
-
+		$prompt = $this->titlePrompt(firstMessage: $firstMessage);
 		$title = trim($this->runPrompt(target: new PromptTarget(chatProvider: $chatProvider, config: $config), prompt: $prompt), '"\'');
 
-		// Ensure title isn't too long.
-		if (strlen($title) > 60) {
-			$title = substr($title, 0, 57) . '...';
-		}
-
-		return $title;
+		return $this->shortenedTitle(title: $title);
 	}//end generateTitleWithLlm()
 
 	/**
-	 * Build the LLM configuration used for title generation.
+	 * The prompt asking for a title.
 	 *
-	 * @param mixed $chatProvider Configured chat provider.
-	 * @param array $llmConfig    LLM settings.
+	 * @param string $firstMessage First user message.
 	 *
-	 * @return OllamaConfig|OpenAIConfig|null Null when the title must fall back
+	 * @return string The prompt.
 	 */
-	private function buildTitleConfig(mixed $chatProvider, array $llmConfig): OllamaConfig|OpenAIConfig|null {
-		// Try to use configured LLM, fallback if not available.
-		if (empty($chatProvider) === true || $this->isKnownProvider(chatProvider: $chatProvider) === false) {
-			return null;
-		}
+	private function titlePrompt(string $firstMessage): string {
+		$prompt = 'Generate a short, descriptive title (max 60 characters) for a conversation ';
+		$prompt .= "that starts with this message:\n\n";
+		$prompt .= "\"{$firstMessage}\"\n\n";
 
-		$config = $this->buildProviderConfig(chatProvider: $chatProvider, llmConfig: $llmConfig);
-		if ($config !== null) {
-			// Through modelOptions, NOT a property: OpenAIChat reads
-			// $config->modelOptions and nothing in LLPhant reads a
-			// temperature property, so the old form was discarded silently.
-			$config->modelOptions['temperature'] = 0.7;
-		}
-
-		return $config;
-	}//end buildTitleConfig()
+		return $prompt.'Title:';
+	}//end titlePrompt()
 
 	/**
-	 * Whether the provider is one this handler can configure.
+	 * A title cut to 60 characters, with an ellipsis when it was longer.
 	 *
-	 * @param mixed $chatProvider Configured chat provider.
+	 * @param string $title The title.
 	 *
-	 * @return bool
+	 * @return string The title, at most 60 characters.
 	 */
-	private function isKnownProvider(mixed $chatProvider): bool {
-		return in_array($chatProvider, ['ollama', 'openai', 'fireworks'], true);
-	}//end isKnownProvider()
-
-	/**
-	 * Build the provider configuration for a known provider.
-	 *
-	 * @param string $chatProvider One of ollama, openai or fireworks.
-	 * @param array  $llmConfig    LLM settings.
-	 *
-	 * @return OllamaConfig|OpenAIConfig|null Null when the provider's URL or API key is missing
-	 */
-	private function buildProviderConfig(string $chatProvider, array $llmConfig): OllamaConfig|OpenAIConfig|null {
-		return match ($chatProvider) {
-			'ollama' => $this->buildOllamaConfig(llmConfig: $llmConfig),
-			'openai' => $this->buildOpenAiConfig(llmConfig: $llmConfig),
-			default => $this->buildFireworksConfig(llmConfig: $llmConfig),
-		};
-	}//end buildProviderConfig()
-
-	/**
-	 * Build the native Ollama configuration.
-	 *
-	 * @param array $llmConfig LLM settings.
-	 *
-	 * @return OllamaConfig|null Null when no URL is configured
-	 */
-	private function buildOllamaConfig(array $llmConfig): ?OllamaConfig {
-		$ollamaConfig = $llmConfig['ollamaConfig'] ?? [];
-		if (empty($ollamaConfig['url']) === true) {
-			return null;
+	private function shortenedTitle(string $title): string {
+		if (strlen($title) > 60) {
+			return substr($title, 0, 57) . '...';
 		}
 
-		// Use native Ollama configuration.
-		$config = new OllamaConfig();
-		$config->url = rtrim($ollamaConfig['url'], '/') . '/api/';
-		$config->model = $ollamaConfig['chatModel'] ?? 'llama2';
-
-		return $config;
-	}//end buildOllamaConfig()
-
-	/**
-	 * Build the OpenAI configuration.
-	 *
-	 * @param array $llmConfig LLM settings.
-	 *
-	 * @return OpenAIConfig|null Null when no API key is configured
-	 */
-	private function buildOpenAiConfig(array $llmConfig): ?OpenAIConfig {
-		$openaiConfig = $llmConfig['openaiConfig'] ?? [];
-		if (empty($openaiConfig['apiKey']) === true) {
-			return null;
-		}
-
-		$config = new OpenAIConfig();
-		$config->apiKey = $openaiConfig['apiKey'];
-		$config->model = 'gpt-4o-mini';
-
-		return $config;
-	}//end buildOpenAiConfig()
-
-	/**
-	 * Build the Fireworks (OpenAI-compatible) configuration.
-	 *
-	 * @param array $llmConfig LLM settings.
-	 *
-	 * @return OpenAIConfig|null Null when no API key is configured
-	 */
-	private function buildFireworksConfig(array $llmConfig): ?OpenAIConfig {
-		$fireworksConfig = $llmConfig['fireworksConfig'] ?? [];
-		if (empty($fireworksConfig['apiKey']) === true) {
-			return null;
-		}
-
-		$config = new OpenAIConfig();
-		$config->apiKey = $fireworksConfig['apiKey'];
-		$config->model = 'accounts/fireworks/models/llama-v3p1-8b-instruct';
-		$config->url = FireworksBaseUrl::of(fireworksConfig: $fireworksConfig);
-
-		return $config;
-	}//end buildFireworksConfig()
+		return $title;
+	}//end shortenedTitle()
 
 	/**
 	 * Run a prompt against the provider and return the generated text.
@@ -307,31 +202,13 @@ class ConversationManagementHandler {
 	private function runPrompt(PromptTarget $target, string $prompt): string {
 		$chatProvider = $target->chatProvider;
 		$config = $target->config;
-		if ($chatProvider === 'fireworks') {
-			// Use ResponseGenerationHandler's Fireworks method via reflection.
-			$reflectionClass = new ReflectionClass($this->responseHandler);
-			$method = $reflectionClass->getMethod('callFireworksChatAPI');
-
-			/*
-			 * @psalm-suppress UndefinedPropertyFetch LLPhant\OpenAIConfig has dynamic properties
-			 */
-
-			return $method->invoke(
-				$this->responseHandler,
-				$config->apiKey,
-				$config->model,
-				$config->url,
-				$prompt
-			);
-		}
-
 		if ($chatProvider === 'ollama') {
 			// Use native Ollama chat.
 			$chat = new OllamaChat($config);
 			return $chat->generateText($prompt);
 		}
 
-		// OpenAI chat.
+		// OpenAI, and Fireworks through its OpenAI-compatible URL (as ResponseGenerationHandler does).
 		$chat = new OpenAIChat($config);
 		return $chat->generateText($prompt);
 	}//end runPrompt()
@@ -463,24 +340,44 @@ class ConversationManagementHandler {
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
 	public function checkAndSummarize(Conversation $conversation): void {
-		// Get metadata.
 		$metadata = $conversation->getMetadata() ?? [];
-		$tokenCount = $metadata['token_count'] ?? 0;
-
 		if ($this->needsSummary(metadata: $metadata) === false) {
 			return;
 		}
 
+		$this->logSummaryTrigger(conversation: $conversation, metadata: $metadata);
+		$this->trySummarize(conversation: $conversation, metadata: $metadata);
+	}//end checkAndSummarize()
+
+	/**
+	 * Log that the conversation is about to be summarized.
+	 *
+	 * @param Conversation $conversation Conversation entity.
+	 * @param array        $metadata     Conversation metadata.
+	 *
+	 * @return void
+	 */
+	private function logSummaryTrigger(Conversation $conversation, array $metadata): void {
 		$this->logger->info(
 			message: '[ConversationManagementHandler] Triggering conversation summarization',
 			context: [
 				'file' => __FILE__,
 				'line' => __LINE__,
 				'conversationId' => $conversation->getId(),
-				'tokenCount' => $tokenCount,
+				'tokenCount' => ($metadata['token_count'] ?? 0),
 			]
 		);
+	}//end logSummaryTrigger()
 
+	/**
+	 * Summarize the conversation; a failure is logged, never thrown.
+	 *
+	 * @param Conversation $conversation Conversation entity.
+	 * @param array        $metadata     Conversation metadata.
+	 *
+	 * @return void
+	 */
+	private function trySummarize(Conversation $conversation, array $metadata): void {
 		try {
 			$this->summarizeConversation(conversation: $conversation, metadata: $metadata);
 		} catch (Exception $e) {
@@ -493,7 +390,7 @@ class ConversationManagementHandler {
 				]
 			);
 		}//end try
-	}//end checkAndSummarize()
+	}//end trySummarize()
 
 	/**
 	 * Whether the token count is over the threshold and no summary ran in the last hour.
@@ -550,6 +447,18 @@ class ConversationManagementHandler {
 		$metadata['last_summary_at'] = (new DateTime())->format('c');
 		$metadata['summarized_messages'] = count($messagesToSummarize);
 
+		$this->storeSummary(conversation: $conversation, metadata: $metadata);
+	}//end summarizeConversation()
+
+	/**
+	 * Store the metadata that now carries the summary, and log it.
+	 *
+	 * @param Conversation $conversation Conversation entity.
+	 * @param array        $metadata     Conversation metadata, summary included.
+	 *
+	 * @return void
+	 */
+	private function storeSummary(Conversation $conversation, array $metadata): void {
 		$conversation->setMetadata($metadata);
 		$conversation->setUpdated(new DateTime());
 		$this->stores->conversationMapper->update($conversation);
@@ -560,10 +469,10 @@ class ConversationManagementHandler {
 				'file' => __FILE__,
 				'line' => __LINE__,
 				'conversationId' => $conversation->getId(),
-				'summaryLength' => strlen($summary),
+				'summaryLength' => strlen($metadata['summary']),
 			]
 		);
-	}//end summarizeConversation()
+	}//end storeSummary()
 
 	/**
 	 * Generate summary of messages
@@ -590,7 +499,7 @@ class ConversationManagementHandler {
 		// Build conversation text.
 		$conversationText = $this->buildConversationText(messages: $messages);
 
-		$config = $this->buildSummaryConfig(chatProvider: $chatProvider, llmConfig: $llmConfig);
+		$config = (new ChatProviderConfigs())->summaryConfig(chatProvider: $chatProvider, llmConfig: $llmConfig);
 
 		// Generate summary.
 		$prompt = 'Summarize the following conversation concisely. ';
@@ -621,31 +530,4 @@ class ConversationManagementHandler {
 
 		return $conversationText;
 	}//end buildConversationText()
-
-	/**
-	 * Build the LLM configuration for summarization.
-	 *
-	 * Unknown providers get a default OpenAIConfig; a known provider without
-	 * its URL or API key is refused.
-	 *
-	 * @param mixed $chatProvider Configured chat provider.
-	 * @param array $llmConfig    LLM settings.
-	 *
-	 * @return OllamaConfig|OpenAIConfig
-	 *
-	 * @throws Exception When a known provider is missing its URL or API key
-	 */
-	private function buildSummaryConfig(mixed $chatProvider, array $llmConfig): OllamaConfig|OpenAIConfig {
-		if ($this->isKnownProvider(chatProvider: $chatProvider) === false) {
-			return new OpenAIConfig();
-		}
-
-		$config = $this->buildProviderConfig(chatProvider: $chatProvider, llmConfig: $llmConfig);
-		if ($config === null) {
-			[$message, $code] = self::MISSING_SUMMARY_CREDENTIAL[$chatProvider];
-			throw new Exception($message, $code);
-		}
-
-		return $config;
-	}//end buildSummaryConfig()
 }//end class

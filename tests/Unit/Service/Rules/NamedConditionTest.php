@@ -16,13 +16,14 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Rules;
 
+use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Rules\ConditionDialect;
@@ -301,7 +302,7 @@ class NamedConditionTest extends TestCase {
 	public function testTheAnnotationIsInTheSchemaVocabulary(): void {
 		$this->assertContains(
 			NamedConditionLibrary::ANNOTATION,
-			Schema::ANNOTATION_VOCABULARY,
+			AnnotationVocabulary::keys(),
 			'absent from the vocabulary, setConfiguration() drops the library and every rule referencing it refuses'
 		);
 	}//end testTheAnnotationIsInTheSchemaVocabulary()
@@ -391,6 +392,8 @@ class NamedConditionTest extends TestCase {
 	 * 🔴 A rule needing a before value cannot be attached to a create.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-condition-may-read-the-value-before-the-write-and-the-value-after-it-req-rct-002
 	 */
 	public function testARuleNeedingABeforeValueCannotBeAttachedToACreate(): void {
 		$refusal = $this->transition->refusalFor(

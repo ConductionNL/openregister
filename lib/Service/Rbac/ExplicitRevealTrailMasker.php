@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+ * @spec openspec/specs/row-field-level-security/spec.md
  */
 
 declare(strict_types=1);
@@ -30,6 +30,9 @@ namespace OCA\OpenRegister\Service\Rbac;
 use JsonSerializable;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\AuditRecordInterface;
+use OCA\OpenRegister\Kernel\Contracts\AuditCategory;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExplicitRevealTrailMaskerInterface;
 use Throwable;
 
 /**
@@ -37,7 +40,7 @@ use Throwable;
  *
  * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal's rules are pure functions.
  *
- * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+ * @spec openspec/specs/row-field-level-security/spec.md
  */
 class ExplicitRevealTrailMasker implements ExplicitRevealTrailMaskerInterface {
 
@@ -65,9 +68,12 @@ class ExplicitRevealTrailMasker implements ExplicitRevealTrailMaskerInterface {
 	 *
 	 * @return array<int, mixed> The entries.
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function mask(array $entries): array {
+		// One read for every schema schemaOf() finds below.
+		$this->schemaMapper->preloadUnfiltered(ids: $this->unreadSchemaIdsOf(entries: $entries));
 		foreach ($entries as $key => $entry) {
 			$row = $this->maskedRow(entry: $entry);
 			if ($row !== null) {
@@ -79,6 +85,48 @@ class ExplicitRevealTrailMasker implements ExplicitRevealTrailMaskerInterface {
 	}//end mask()
 
 	/**
+	 * The numeric schema ids the entries name that schemaOf() has not read yet, each once.
+	 *
+	 * @param array<int, mixed> $entries Audit entries (AuditTrail entities or arrays).
+	 *
+	 * @return array<int, int> The ids.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-reading-many-schemas-by-id-loads-them-in-one-query
+	 */
+	private function unreadSchemaIdsOf(array $entries): array {
+		$ids = [];
+		foreach ($entries as $entry) {
+			$schemaId = self::schemaIdOf(entry: $entry);
+			if (is_numeric($schemaId) === true && array_key_exists((string)$schemaId, $this->schemas) === false) {
+				$ids[(int)$schemaId] = (int)$schemaId;
+			}
+		}
+
+		return array_values($ids);
+	}//end unreadSchemaIdsOf()
+
+	/**
+	 * The schema id an audit entry names, entity or array; null when it names none.
+	 *
+	 * @param mixed $entry An audit entry.
+	 *
+	 * @return mixed The schema id as stored.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-reading-many-schemas-by-id-loads-them-in-one-query
+	 */
+	private static function schemaIdOf(mixed $entry): mixed {
+		if ($entry instanceof AuditRecordInterface) {
+			return $entry->getSchema();
+		}
+
+		if (is_array($entry) === true) {
+			return ($entry['schema'] ?? null);
+		}
+
+		return null;
+	}//end schemaIdOf()
+
+	/**
 	 * One entry as an array with its explicit-reveal values masked, or null when it is left as it is.
 	 *
 	 * @param mixed $entry An AuditTrail entity or an array.
@@ -87,7 +135,7 @@ class ExplicitRevealTrailMasker implements ExplicitRevealTrailMaskerInterface {
 	 */
 	private function maskedRow(mixed $entry): ?array {
 		$row = self::rowOf(entry: $entry);
-		if (is_array($row) === false) {
+		if (is_array($row) === false || self::isAdministrativeChange(row: $row) === true) {
 			return null;
 		}
 
@@ -98,6 +146,36 @@ class ExplicitRevealTrailMasker implements ExplicitRevealTrailMaskerInterface {
 
 		return $this->rowMaskedBySchema(row: $row, changed: $changed);
 	}//end maskedRow()
+
+	/**
+	 * Whether the row records an administrative change: a definition or a token, not a record.
+	 *
+	 * A settings change (`settings.*`) names an app and a setting, and its
+	 * secret values were masked when it was written (`x-openregister-secret`,
+	 * settings-change-audit 1.2). A schema, register or organisation change
+	 * (`schema.*`, `register.*`, `organisation.*`) carries the definition's
+	 * slug, title and changed paths, and an API token change (`api-token.*`)
+	 * carries the token's name and owner, never its value. None of them holds a
+	 * record's field values, which is all explicit-reveal masks. Masking such a
+	 * row as a schema-less object row would hide which definition or token
+	 * changed: a deleted schema's own entry read `*****` for its slug.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/apphost-settings-plane/spec.md#requirement-every-settings-change-is-on-the-audit-chain
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-changes-to-authorisation-rules-api-tokens-and-record-types-are-on-the-audit-trail
+	 */
+	private static function isAdministrativeChange(array $row): bool {
+		$action = ($row['action'] ?? null);
+		if (is_string($action) === false) {
+			return false;
+		}
+
+		return AuditCategory::forAction(action: $action) === AuditCategory::ADMINISTRATIVE
+			|| str_starts_with($action, 'api-token.') === true;
+	}//end isAdministrativeChange()
 
 	/**
 	 * The entry as its serialised form when it is an entity, else as it is.
@@ -185,11 +263,11 @@ class ExplicitRevealTrailMasker implements ExplicitRevealTrailMaskerInterface {
 			return self::maskEveryChange(changed: $changed);
 		}
 
-		if (ExplicitReveal::explicitProperties(schema: $schema) === []) {
+		if (ExplicitRevealRules::explicitProperties(schema: $schema) === []) {
 			return null;
 		}
 
-		return ExplicitReveal::maskChanges(schema: $schema, changed: $changed);
+		return ExplicitRevealRules::maskChanges(schema: $schema, changed: $changed);
 	}//end maskChanged()
 
 	/**
@@ -199,7 +277,7 @@ class ExplicitRevealTrailMasker implements ExplicitRevealTrailMaskerInterface {
 	 *
 	 * @return array<string, mixed> The change set, masked.
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	private static function maskEveryChange(array $changed): array {
 		foreach ($changed as $name => $change) {
@@ -223,13 +301,24 @@ class ExplicitRevealTrailMasker implements ExplicitRevealTrailMaskerInterface {
 
 		$key = (string)$id;
 		if (array_key_exists($key, $this->schemas) === false) {
-			try {
-				$this->schemas[$key] = $this->schemaMapper->find(id: $key, _rbac: false, _multitenancy: false);
-			} catch (Throwable) {
-				$this->schemas[$key] = null;
-			}
+			$this->schemas[$key] = $this->findSchema(key: $key);
 		}
 
 		return $this->schemas[$key];
 	}//end schemaOf()
+
+	/**
+	 * The schema with this id from the mapper, or null when it cannot be read.
+	 *
+	 * @param string $key The schema id.
+	 *
+	 * @return Schema|null
+	 */
+	private function findSchema(string $key): ?Schema {
+		try {
+			return $this->schemaMapper->find(id: $key, _rbac: false, _multitenancy: false);
+		} catch (Throwable) {
+			return null;
+		}
+	}//end findSchema()
 }//end class

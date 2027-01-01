@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 
+use OCA\OpenRegister\Service\Object\ClientWrite;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -54,22 +55,23 @@ final class ObjectUpdate {
 	/**
 	 * Save the object under a uuid.
 	 *
-	 * @param string $uuid The uuid the caller's read resolved.
+	 * @param string            $uuid     The uuid the caller's read resolved.
+	 * @param ObjectEntity|null $existing The row that read returned, which the save reuses for its permission check.
 	 *
 	 * @return ObjectEntity The saved object.
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md
 	 */
-	public function saved(string $uuid): ObjectEntity {
-		return $this->target->objectService->saveObject(
+	public function saved(string $uuid, ?ObjectEntity $existing=null): ObjectEntity {
+		return (new ClientWrite())->run(save: fn (): ObjectEntity => $this->target->objectService->saveObject(
 			object: $this->object,
-			options: new ObjectSaveOptions(
+			options: (new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: $this->target->resolved['register'], schema: $this->target->resolved['schema']),
 				uuid: $uuid,
 				uploadedFiles: $this->caller->uploads()
-			),
+			))->withRow(row: $existing),
 			_rbac: $this->caller->scoped,
 			_multitenancy: $this->caller->scoped
-		);
+		));
 	}//end saved()
 }//end class

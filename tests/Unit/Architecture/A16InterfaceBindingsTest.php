@@ -26,7 +26,7 @@ use OCA\OpenRegister\Service\Calculation\CalculationPayloadBuilder;
 use OCA\OpenRegister\Service\Calculation\CalculationPayloadBuilderInterface;
 use OCA\OpenRegister\Service\Calculation\OperatorCatalogue;
 use OCA\OpenRegister\Service\Calculation\OperatorCatalogueInterface;
-use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\ProcessesServiceBindings;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleGuardRegistry;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleGuardRegistryInterface;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionResolver;
@@ -35,14 +35,13 @@ use OCA\OpenRegister\Service\Rules\AdministeredValidationEnforcer;
 use OCA\OpenRegister\Service\Rules\AdministeredValidationEnforcerInterface;
 use OCA\OpenRegister\Service\Rules\DependentValueTable;
 use OCA\OpenRegister\Service\Rules\DependentValueTableInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class A16InterfaceBindingsTest extends TestCase {
 
 	/**
@@ -58,12 +57,12 @@ final class A16InterfaceBindingsTest extends TestCase {
 	 * @var array<class-string, array{class-string, class-string}>
 	 */
 	private const CLASSES = [
-		AdministeredValidationEnforcer::class => [AdministeredValidationEnforcerInterface::class, ContractBindings::class],
-		CalculationPayloadBuilder::class => [CalculationPayloadBuilderInterface::class, ContractBindings::class],
-		DependentValueTable::class => [DependentValueTableInterface::class, ContractBindings::class],
-		LifecycleGuardRegistry::class => [LifecycleGuardRegistryInterface::class, ContractBindings::class],
-		LifecycleTransitionResolver::class => [LifecycleTransitionResolverInterface::class, ContractBindings::class],
-		OperatorCatalogue::class => [OperatorCatalogueInterface::class, ContractBindings::class],
+		AdministeredValidationEnforcer::class => [AdministeredValidationEnforcerInterface::class, ProcessesServiceBindings::class],
+		CalculationPayloadBuilder::class => [CalculationPayloadBuilderInterface::class, ProcessesServiceBindings::class],
+		DependentValueTable::class => [DependentValueTableInterface::class, ProcessesServiceBindings::class],
+		LifecycleGuardRegistry::class => [LifecycleGuardRegistryInterface::class, ProcessesServiceBindings::class],
+		LifecycleTransitionResolver::class => [LifecycleTransitionResolverInterface::class, ProcessesServiceBindings::class],
+		OperatorCatalogue::class => [OperatorCatalogueInterface::class, ProcessesServiceBindings::class],
 	];
 
 	/**
@@ -105,7 +104,7 @@ final class A16InterfaceBindingsTest extends TestCase {
 	#[DataProvider('classes')]
 	public function testTheInterfaceIsBound(string $class): void {
 		[$contract, $registrar] = self::CLASSES[$class];
-		$bindings = constant($registrar . '::BINDINGS');
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
 		$this->assertArrayHasKey($contract, $bindings);
 		$this->assertSame($class, $bindings[$contract]);
 	}//end testTheInterfaceIsBound()

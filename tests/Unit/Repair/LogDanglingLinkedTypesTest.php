@@ -32,6 +32,8 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Repair\LogDanglingLinkedTypes;
 use OCA\OpenRegister\Service\Integration\IntegrationRegistry;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -39,10 +41,9 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Unit tests for the dangling-linkedType repair step.
- *
- * @covers \OCA\OpenRegister\Repair\LogDanglingLinkedTypes
- * @uses \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Repair\LogDanglingLinkedTypes::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class LogDanglingLinkedTypesTest extends TestCase {
 
 	/**
@@ -181,6 +182,25 @@ class LogDanglingLinkedTypesTest extends TestCase {
 	}//end testDanglingTypeIsReportedWithTheSchemaSlugAndId()
 
 	/**
+	 * Mid-rollout: both leaf ids are unregistered, each is named in its own warning, and the
+	 * schema's linkedTypes are left exactly as saved.
+	 *
+	 * @return void
+	 */
+	public function testMidRolloutIdsAreEachReportedAndTheSchemaIsLeftIntact(): void {
+		$this->registry->method('listIds')->willReturn(['files', 'notes', 'tasks', 'tags', 'audit-trail']);
+
+		$schema   = $this->schema('contactmoment', 12, ['mail', 'calendar']);
+		$warnings = $this->runCollectingWarnings($this->stepReturning([$schema]));
+
+		$this->assertCount(2, $warnings);
+		$this->assertStringContainsString('"mail"', $warnings[0]);
+		$this->assertStringContainsString('"calendar"', $warnings[1]);
+		$this->assertStringContainsString('"contactmoment"', $warnings[0]);
+		$this->assertSame(['mail', 'calendar'], $schema->getConfiguration()['linkedTypes']);
+	}//end testMidRolloutIdsAreEachReportedAndTheSchemaIsLeftIntact()
+
+	/**
 	 * Fail-closed control: a schema whose linkedTypes are all registered must
 	 * produce no warning at all, so the test above cannot pass by the step
 	 * simply warning about everything.
@@ -228,4 +248,16 @@ class LogDanglingLinkedTypesTest extends TestCase {
 
 		$this->assertSame([], $warnings);
 	}//end testNonEntityRowsAreSkippedWithoutFatal()
+
+	/**
+	 * The step names itself for occ and the admin UI.
+	 *
+	 * @return void
+	 */
+	public function testTheStepNamesWhatItLogs(): void {
+		$this->assertSame(
+			'Log schemas with linkedTypes referencing unregistered integrations',
+			$this->stepReturning(schemas: [])->getName()
+		);
+	}//end testTheStepNamesWhatItLogs()
 }//end class

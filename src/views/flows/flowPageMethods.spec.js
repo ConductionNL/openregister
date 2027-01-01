@@ -1,4 +1,4 @@
-/**
+/*!
  * The methods the flow overview and run page share behave as each page's
  * own copy did.
  *
@@ -7,12 +7,15 @@
  *
  * @spec openspec/specs/flow-and-run-detail-pages/spec.md
  */
+
 import axios from '@nextcloud/axios'
 import { flowPageMethods } from './flowPageMethods.js'
 
 jest.mock('@nextcloud/axios', () => ({ get: jest.fn() }))
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
-jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => '/index.php' + path }))
+jest.mock('@nextcloud/router', () => ({
+	generateUrl: (path) => '/index.php' + path,
+}))
 
 /**
  * A stand-in view holding the state `act` reads and writes.

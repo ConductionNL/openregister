@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCA\OpenRegister\Db\ConfigurationDraftSet;
  * The provenance fields of one deployment row: the set it deploys (or none),
  * its author and approver, and the deployment it restores (or none).
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 final class DeploymentOrigin {
 	/**
@@ -57,7 +57,7 @@ final class DeploymentOrigin {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public static function ofSet(ConfigurationDraftSet $set): self {
 		return new self(setUuid: (string)$set->getUuid(), author: $set->getCreatedBy(), approver: $set->getApprovedBy(), restoresUuid: null);
@@ -71,7 +71,7 @@ final class DeploymentOrigin {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public static function rollbackOf(string $restoresUuid, ?string $actor): self {
 		return new self(setUuid: null, author: $actor, approver: null, restoresUuid: $restoresUuid);
@@ -82,7 +82,7 @@ final class DeploymentOrigin {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function state(): string {
 		if ($this->restoresUuid !== null) {

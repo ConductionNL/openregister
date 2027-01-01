@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use Exception;
 use OCA\OpenRegister\Db\Organisation;
+use OCA\OpenRegister\Db\OrganisationHierarchy;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\Support\ConfigServices;
 use OCA\OpenRegister\Exception\OrganisationSlugConflictException;
@@ -39,18 +40,19 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use ReflectionMethod;
+use ReflectionProperty;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Db\OrganisationMapper
- * @uses \OCA\OpenRegister\Db\Organisation
- * @uses \OCA\OpenRegister\Db\Support\ConfigServices
- * @uses \OCA\OpenRegister\Exception\OrganisationSlugConflictException
- * @uses \OCA\OpenRegister\Service\Registers\EntityEventPublisher
- */
+#[CoversClass(\OCA\OpenRegister\Db\OrganisationMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Support\ConfigServices::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\OrganisationSlugConflictException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\EntityEventPublisher::class)]
 final class OrganisationMapperTenancyGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -197,10 +199,11 @@ final class OrganisationMapperTenancyGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testMaxDepthInChain(): void {
-		$depth = new ReflectionMethod(OrganisationMapper::class, 'getMaxDepthInChain');
+		$depth = new ReflectionMethod(OrganisationHierarchy::class, 'getMaxDepthInChain');
+		$hierarchyOf = static fn (OrganisationMapper $mapper): OrganisationHierarchy => (new ReflectionProperty(OrganisationMapper::class, 'hierarchy'))->getValue($mapper);
 
 		$mapper = $this->stubbedMapper();
-		$this->assertSame(0, $depth->invoke($mapper, [], self::A));
+		$this->assertSame(0, $depth->invoke($hierarchyOf($mapper), [], self::A));
 		$this->assertSame([], $mapper->calls);
 
 		$mapper = $this->stubbedMapper();
@@ -208,7 +211,7 @@ final class OrganisationMapperTenancyGoldenTest extends TestCase {
 		$mapper->organisations[self::C] = $this->organisation(self::C, self::B);
 		$mapper->organisations[self::D] = new DoesNotExistException('gone');
 		$mapper->organisations['x'] = $this->organisation('x');
-		$this->assertSame(2, $depth->invoke($mapper, [self::B, self::C, self::D, 'x'], self::A));
+		$this->assertSame(2, $depth->invoke($hierarchyOf($mapper), [self::B, self::C, self::D, 'x'], self::A));
 		$this->assertSame(
 			['findByUuid ' . self::B, 'findByUuid ' . self::C, 'findByUuid ' . self::D, 'findByUuid x'],
 			$mapper->calls
@@ -217,12 +220,12 @@ final class OrganisationMapperTenancyGoldenTest extends TestCase {
 		$cycle = $this->stubbedMapper();
 		$cycle->organisations[self::B] = $this->organisation(self::B, self::C);
 		$cycle->organisations[self::C] = $this->organisation(self::C, self::B);
-		$this->assertSame(20, $depth->invoke($cycle, [self::B, self::C], self::A));
+		$this->assertSame(20, $depth->invoke($hierarchyOf($cycle), [self::B, self::C], self::A));
 
 		$rootReached = $this->stubbedMapper();
 		$rootReached->organisations[self::B] = $this->organisation(self::B, self::A);
 		$rootReached->organisations[self::A] = $this->organisation(self::A, self::D);
-		$this->assertSame(1, $depth->invoke($rootReached, [self::B, self::A], self::A));
+		$this->assertSame(1, $depth->invoke($hierarchyOf($rootReached), [self::B, self::A], self::A));
 	}//end testMaxDepthInChain()
 
 	/**
@@ -244,7 +247,8 @@ final class OrganisationMapperTenancyGoldenTest extends TestCase {
 		$this->assertSame(self::A, $missing->resolveMergeTarget(self::A));
 		$missing->organisations[self::B] = $this->organisation(self::B, null, self::D);
 		$missing->organisations[self::D] = new MultipleObjectsReturnedException('x');
-		$this->assertSame(self::D, $missing->resolveMergeTarget(self::B));
+		// B is the last organisation that loaded; D (ambiguous) is never handed back.
+		$this->assertSame(self::B, $missing->resolveMergeTarget(self::B));
 
 		// Any other failure is not swallowed.
 		$broken = $this->stubbedMapper();
@@ -291,10 +295,11 @@ final class OrganisationMapperTenancyGoldenTest extends TestCase {
 			$mapper->organisations['n' . $i] = $this->organisation('n' . $i, null, 'n' . ($i + 1));
 		}
 
-		$this->assertSame('n16', $mapper->resolveMergeTarget('n0'));
+		// n16 is never loaded, so the walk ends on n15, the last verified uuid.
+		$this->assertSame('n15', $mapper->resolveMergeTarget('n0'));
 		$this->assertCount(16, $mapper->calls);
 		$this->assertSame(['warning Organisation merge chain exceeded the hop limit; stopping resolution'], $this->logLines);
-		$this->assertSame(['organisation' => 'n0', 'at' => 'n16'], $mapper->lastWarningContext);
+		$this->assertSame(['organisation' => 'n0', 'at' => 'n15'], $mapper->lastWarningContext);
 	}//end testResolveMergeTargetStopsAtTheHopLimit()
 
 	/**
@@ -419,13 +424,28 @@ final class OrganisationMapperTenancyGoldenTest extends TestCase {
 	}//end testSaveRefusesABadUuid()
 
 	/**
-	 * The active organisation is read from preferences once per user and memoised.
+	 * The active organisation is read through IConfig once per user and memoised, with no SQL of its own.
 	 *
 	 * @return void
 	 */
 	public function testActiveOrganisationIsReadFromPreferences(): void {
-		$mapper = $this->recordingMapper();
-		$this->queuedRows = [[['configvalue' => self::A]], [], [['other' => 'x']]];
+		$reads  = [];
+		$stored = ['alice' => self::A, 'bob' => ''];
+		$config = $this->createMock(type: IConfig::class);
+		$config->method('getUserValue')->willReturnCallback(
+			function (string $userId, string $appName, string $key, mixed $default) use (&$reads, $stored): mixed {
+				$reads[] = "$userId $appName $key";
+				return $stored[$userId] ?? $default;
+			}
+		);
+		$db = $this->createMock(type: IDBConnection::class);
+		$db->expects($this->never())->method('getQueryBuilder');
+		$mapper = new OrganisationMapper(
+			db: $db,
+			logger: $this->recordingLogger(),
+			entityEvents: new EntityEventPublisher(dispatcher: $this->createMock(type: IEventDispatcher::class)),
+			configs: new ConfigServices(appConfig: $this->createMock(type: IAppConfig::class), config: $config)
+		);
 		$this->assertSame(self::A, $mapper->getActiveOrganisationUuidForUser('alice'));
 		$this->assertSame(self::A, $mapper->getActiveOrganisationUuidForUser('alice'));
 		$this->assertNull($mapper->getActiveOrganisationUuidForUser('bob'));
@@ -433,44 +453,11 @@ final class OrganisationMapperTenancyGoldenTest extends TestCase {
 		$this->assertNull($mapper->getActiveOrganisationUuidForUser('carol'));
 		$this->assertSame(
 			[
-				'#1 select(configvalue)',
-				'#1 from(preferences, NULL)',
-				'#1 param :p1 = alice, 2',
-				'#1 expr.eq(userid, :p1, NULL)',
-				'#1 where(eq(userid, :p1, NULL))',
-				'#1 param :p2 = openregister, 2',
-				'#1 expr.eq(appid, :p2, NULL)',
-				'#1 andWhere(eq(appid, :p2, NULL))',
-				'#1 param :p3 = active_organisation, 2',
-				'#1 expr.eq(configkey, :p3, NULL)',
-				'#1 andWhere(eq(configkey, :p3, NULL))',
-				'#1 executeQuery()',
-				'#2 select(configvalue)',
-				'#2 from(preferences, NULL)',
-				'#2 param :p4 = bob, 2',
-				'#2 expr.eq(userid, :p4, NULL)',
-				'#2 where(eq(userid, :p4, NULL))',
-				'#2 param :p5 = openregister, 2',
-				'#2 expr.eq(appid, :p5, NULL)',
-				'#2 andWhere(eq(appid, :p5, NULL))',
-				'#2 param :p6 = active_organisation, 2',
-				'#2 expr.eq(configkey, :p6, NULL)',
-				'#2 andWhere(eq(configkey, :p6, NULL))',
-				'#2 executeQuery()',
-				'#3 select(configvalue)',
-				'#3 from(preferences, NULL)',
-				'#3 param :p7 = carol, 2',
-				'#3 expr.eq(userid, :p7, NULL)',
-				'#3 where(eq(userid, :p7, NULL))',
-				'#3 param :p8 = openregister, 2',
-				'#3 expr.eq(appid, :p8, NULL)',
-				'#3 andWhere(eq(appid, :p8, NULL))',
-				'#3 param :p9 = active_organisation, 2',
-				'#3 expr.eq(configkey, :p9, NULL)',
-				'#3 andWhere(eq(configkey, :p9, NULL))',
-				'#3 executeQuery()',
+				'alice openregister active_organisation',
+				'bob openregister active_organisation',
+				'carol openregister active_organisation',
 			],
-			$this->queryLog
+			$reads
 		);
 	}//end testActiveOrganisationIsReadFromPreferences()
 
@@ -481,34 +468,23 @@ final class OrganisationMapperTenancyGoldenTest extends TestCase {
 	 */
 	public function testAFailedPreferenceReadIsNotMemoised(): void {
 		$attempts = 0;
-		$db = $this->createMock(IDBConnection::class);
-		$db->method('getQueryBuilder')->willReturnCallback(
-			function () use (&$attempts): IQueryBuilder {
+		$config   = $this->createMock(type: IConfig::class);
+		$config->method('getUserValue')->willReturnCallback(
+			function () use (&$attempts): string {
 				$attempts++;
-				$qb = $this->recordingBuilder();
 				if ($attempts === 1) {
-					// Rebuild so executeQuery throws on the first attempt only.
-					$failing = $this->createMock(IQueryBuilder::class);
-					foreach (['select', 'from', 'where', 'andWhere'] as $name) {
-						$failing->method($name)->willReturnSelf();
-					}
-
-					$failing->method('expr')->willReturn($qb->expr());
-					$failing->method('createNamedParameter')->willReturn(':p');
-					$failing->method('executeQuery')->willThrowException(new Exception('db gone'));
-					return $failing;
+					throw new Exception('db gone');
 				}
 
-				return $qb;
+				return self::B;
 			}
 		);
 		$mapper = new OrganisationMapper(
-			$db,
-			$this->recordingLogger(),
-			new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class)),
-			new ConfigServices($this->createMock(IAppConfig::class), $this->createMock(IConfig::class))
+			db: $this->createMock(type: IDBConnection::class),
+			logger: $this->recordingLogger(),
+			entityEvents: new EntityEventPublisher(dispatcher: $this->createMock(type: IEventDispatcher::class)),
+			configs: new ConfigServices(appConfig: $this->createMock(type: IAppConfig::class), config: $config)
 		);
-		$this->queuedRows = [[['configvalue' => self::B]]];
 		$this->assertNull($mapper->getActiveOrganisationUuidForUser('alice'));
 		$this->assertSame(['warning [OrganisationMapper] Failed to get active organisation for user: db gone'], $this->logLines);
 		$this->assertSame(self::B, $mapper->getActiveOrganisationUuidForUser('alice'));

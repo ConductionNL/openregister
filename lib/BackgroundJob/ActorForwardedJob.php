@@ -42,10 +42,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use Generator;
+use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
+use OCA\OpenRegister\BackgroundJob\Support\OrganisationDriftLog;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
+use OCA\OpenRegister\Service\Deferral\DeferredEntryStore;
 use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
@@ -61,24 +63,56 @@ use Psr\Log\LoggerInterface;
  */
 abstract class ActorForwardedJob extends QueuedJob {
 	/**
+	 * Session to impersonate on / restore.
+	 *
+	 * @var IUserSession
+	 */
+	private readonly IUserSession $userSession;
+
+	/**
+	 * Resolver for the captured user id.
+	 *
+	 * @var IUserManager
+	 */
+	private readonly IUserManager $userManager;
+
+	/**
+	 * Logs when the active organisation drifted since capture.
+	 *
+	 * @var OrganisationDriftLog
+	 */
+	private readonly OrganisationDriftLog $drift;
+
+	/**
+	 * PSR logger (shared with subclasses).
+	 *
+	 * @var LoggerInterface
+	 */
+	protected readonly LoggerInterface $logger;
+
+	/**
+	 * Store of entries too large for a job's arguments (openregister#4707).
+	 *
+	 * @var DeferredEntryStore|null
+	 */
+	private readonly ?DeferredEntryStore $entryStore;
+
+	/**
 	 * Wire the identity plumbing shared by all actor-forwarded jobs.
 	 *
-	 * @param ITimeFactory $time Time factory for the parent job class.
-	 * @param IUserSession $userSession Session to impersonate on / restore.
-	 * @param IUserManager $userManager Resolver for the captured user id.
-	 * @param OrganisationServiceInterface $organisation Active-organisation resolver (drift detection).
-	 * @param LoggerInterface $logger PSR logger (shared with subclasses).
+	 * @param ITimeFactory            $time  Time factory for the parent job class.
+	 * @param ActorForwardingServices $actor The session, user manager, organisation resolver,
+	 *                                       logger and entry store the work runs with.
 	 *
 	 * @return void
 	 */
-	public function __construct(
-		ITimeFactory $time,
-		private readonly IUserSession $userSession,
-		private readonly IUserManager $userManager,
-		private readonly OrganisationServiceInterface $organisation,
-		protected readonly LoggerInterface $logger,
-	) {
+	public function __construct(ITimeFactory $time, ActorForwardingServices $actor) {
 		parent::__construct(time: $time);
+		$this->userSession  = $actor->userSession;
+		$this->userManager  = $actor->userManager;
+		$this->drift        = new OrganisationDriftLog(organisation: $actor->organisation, logger: $actor->logger);
+		$this->logger       = $actor->logger;
+		$this->entryStore   = $actor->entryStore;
 	}//end __construct()
 
 	/**
@@ -103,6 +137,91 @@ abstract class ActorForwardedJob extends QueuedJob {
 	}//end liveEntries()
 
 	/**
+	 * Whether an entry is the stub DeferredEntryStore left for an entry stored aside.
+	 *
+	 * @param array<string, mixed> $entry The entry as the job received it.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-a-deferred-listener-chunk-fits-the-job-argument-limit
+	 */
+	private function isStoredAside(array $entry): bool {
+		return is_string($entry[DeferredEntryStore::ASIDE_KEY] ?? null) === true;
+	}//end isStoredAside()
+
+	/**
+	 * The context with every entry that was stored aside put back in its place.
+	 *
+	 * An entry too large for a job's arguments travels as a stub
+	 * (openregister#4707). An entry that can no longer be read is left out
+	 * and logged; the job's other entries still run.
+	 *
+	 * @param DeferredListenerContext $context The context as the job received it.
+	 *
+	 * @return DeferredListenerContext
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-a-deferred-listener-chunk-fits-the-job-argument-limit
+	 */
+	private function withEntriesStoredAside(DeferredListenerContext $context): DeferredListenerContext {
+		$entries = $context->getEntries();
+		$stubs   = array_filter($entries, fn (array $entry): bool => $this->isStoredAside(entry: $entry));
+		if (count($stubs) === 0) {
+			return $context;
+		}
+
+		$store    = $this->deferredEntryStore();
+		$restored = array_map(fn (array $entry): ?array => $this->restoredEntry(entry: $entry, store: $store), $entries);
+
+		return $context->withEntries(entries: array_values(array_filter($restored, static fn (?array $entry): bool => $entry !== null)));
+	}//end withEntriesStoredAside()
+
+	/**
+	 * One entry as the listeners get it: itself when it was kept inline, else the full entry read back.
+	 *
+	 * A stored-aside entry that cannot be read back is logged and gives null, so it is skipped.
+	 *
+	 * @param array<string, mixed>    $entry The entry as queued.
+	 * @param DeferredEntryStore|null $store Where stored-aside entries are kept.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function restoredEntry(array $entry, ?DeferredEntryStore $store): ?array {
+		if ($this->isStoredAside(entry: $entry) === false) {
+			return $entry;
+		}
+
+		$full = $store?->take(stub: $entry);
+		if ($full === null) {
+			$this->logger->error(
+				message: '[ActorForwardedJob] A deferred entry stored aside could not be read; it is skipped',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'job' => $this->jobName(), 'uuid' => (string)($entry['uuid'] ?? '')]
+			);
+		}
+
+		return $full;
+	}//end restoredEntry()
+
+	/**
+	 * The job name the log lines carry: the concrete job class.
+	 *
+	 * A runner that performs another class's deferred work names that class.
+	 *
+	 * @return string
+	 */
+	protected function jobName(): string {
+		return static::class;
+	}//end jobName()
+
+	/**
+	 * The store oversized entries are kept in, null when the job was built without one.
+	 *
+	 * @return DeferredEntryStore|null
+	 */
+	protected function deferredEntryStore(): ?DeferredEntryStore {
+		return $this->entryStore;
+	}//end deferredEntryStore()
+
+	/**
 	 * Re-establish the captured actor, run the deferred work, restore.
 	 *
 	 * @param array<string, mixed> $argument Serialized DeferredListenerContext.
@@ -113,12 +232,13 @@ abstract class ActorForwardedJob extends QueuedJob {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
-		$context = DeferredListenerContext::fromJobArguments($argument);
+		$context = $this->withEntriesStoredAside(context: DeferredListenerContext::fromJobArguments($argument));
 		if (count($context->getEntries()) === 0) {
 			$this->logger->info(
 				message: '[ActorForwardedJob] Job carried no entries — nothing to do',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'job' => static::class]
+				context: ['file' => __FILE__, 'line' => __LINE__, 'job' => $this->jobName()]
 			);
 			return;
 		}
@@ -165,7 +285,7 @@ abstract class ActorForwardedJob extends QueuedJob {
 				context: [
 					'file' => __FILE__,
 					'line' => __LINE__,
-					'job' => static::class,
+					'job' => $this->jobName(),
 					'userId' => $userId,
 				]
 			);
@@ -189,7 +309,7 @@ abstract class ActorForwardedJob extends QueuedJob {
 		}
 
 		try {
-			$this->logOrganisationDrift(context: $context);
+			$this->drift->check(context: $context, job: $this->jobName());
 			$this->runUnderCause(context: $context);
 		} finally {
 			// ALWAYS restore — also on exceptions — so the cron process
@@ -204,13 +324,13 @@ abstract class ActorForwardedJob extends QueuedJob {
 	 * A job deferred by an import writes as that import, not as a person
 	 * (REQ-RCN-002). A job deferred by a person's write carries no cause and
 	 * runs with no frame, which reads as the person's, as before. The frame is
-	 * popped by WriteCause::runAs() in a `finally`, so it never outlives the job.
+	 * popped by (new WriteCause())->runAs() in a `finally`, so it never outlives the job.
 	 *
 	 * @param DeferredListenerContext $context The captured context.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/enhanced-audit-trail/spec.md
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
 	private function runUnderCause(DeferredListenerContext $context): void {
 		$cause = $context->getCause();
@@ -219,7 +339,7 @@ abstract class ActorForwardedJob extends QueuedJob {
 			return;
 		}
 
-		WriteCause::runAs(frame: $cause, operation: fn () => $this->runDeferred(context: $context));
+		(new WriteCause())->runAs(frame: $cause, operation: fn () => $this->runDeferred(context: $context));
 	}//end runUnderCause()
 
 	/**
@@ -234,53 +354,4 @@ abstract class ActorForwardedJob extends QueuedJob {
 	 * @return void
 	 */
 	abstract protected function runDeferred(DeferredListenerContext $context): void;
-
-	/**
-	 * Log when the user's active organisation changed since capture.
-	 *
-	 * The job proceeds under the user's CURRENT authority — captured
-	 * organisation context is observability metadata, never a privilege
-	 * source.
-	 *
-	 * @param DeferredListenerContext $context The captured context.
-	 *
-	 * @return void
-	 */
-	private function logOrganisationDrift(DeferredListenerContext $context): void {
-		$captured = $context->getOrganisationUuid();
-		if ($captured === null || $context->getUserId() === null) {
-			return;
-		}
-
-		try {
-			$current = $this->organisation->getActiveOrganisation()?->getUuid();
-		} catch (\Throwable $e) {
-			return;
-		}
-
-		if ($current !== $captured) {
-			$this->logDrift(captured: $captured, current: $current);
-		}
-	}//end logOrganisationDrift()
-
-	/**
-	 * Log that the active organisation is not the one captured.
-	 *
-	 * @param string      $captured The organisation captured at dispatch.
-	 * @param string|null $current  The user's active organisation now.
-	 *
-	 * @return void
-	 */
-	private function logDrift(string $captured, ?string $current): void {
-		$this->logger->info(
-			message: '[ActorForwardedJob] Active organisation drifted since capture — running under current authority',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'job' => static::class,
-				'captured' => $captured,
-				'current' => $current,
-			]
-		);
-	}//end logDrift()
 }//end class

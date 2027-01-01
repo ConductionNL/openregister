@@ -75,7 +75,7 @@ final class RelationMap {
 	 *
 	 * @return string|null The path, or null when the map does not name it.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function pathHolding(string $uuid): ?string {
 		foreach (array_filter($this->relations, 'is_string', ARRAY_FILTER_USE_KEY) as $path => $value) {
@@ -137,7 +137,7 @@ final class RelationMap {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private static function holds(mixed $value, string $uuid): bool {
 		return $uuid !== '' && is_string($value) === true && str_contains($value, $uuid) === true;
@@ -151,7 +151,7 @@ final class RelationMap {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private static function indexHolding(mixed $value, string $uuid): ?string {
 		if (is_array($value) === false) {

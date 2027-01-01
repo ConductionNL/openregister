@@ -9,7 +9,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Object;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -21,6 +21,8 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -31,19 +33,21 @@ use Throwable;
  *
  * Every combination's verdict, condition-matcher calls and warnings feed one hash per block, action and group.
  * The recording was made on the code before hasGroupPermission() was split.
- *
- * @covers \OCA\OpenRegister\Service\Object\PermissionHandler
- * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
- * @uses   \OCA\OpenRegister\Service\Object\GroupRuleRequest
- * @uses   \OCA\OpenRegister\Service\Object\GroupRuleEntries
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDataServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDenyServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
- * @uses \OCA\OpenRegister\Service\Rbac\McpScope
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\PermissionHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantNarrower::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDataServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDenyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\McpScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\NarrowedAuthorization::class)]
 class PermissionHandlerGroupRulesGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__.'/../../../fixtures/permission-handler/group-rules-golden.json';
@@ -157,7 +161,10 @@ class PermissionHandlerGroupRulesGoldenTest extends TestCase {
 		);
 
 		$appConfig = $this->createStub(IAppConfig::class);
-		$appConfig->method('getValueBool')->willReturnCallback(fn (): bool => $this->defaultClosed);
+		// The recording covers the write flag; the read flag (#2432) keeps its default.
+		$appConfig->method('getValueBool')->willReturnCallback(
+			fn (string $app, string $key, bool $default = false): bool => ($key === PermissionHandler::CONFIG_ENFORCE_DEFAULT_CLOSED) ? $this->defaultClosed : $default
+		);
 
 		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
@@ -192,7 +199,7 @@ class PermissionHandlerGroupRulesGoldenTest extends TestCase {
 		$this->matcherCalls = [];
 		$this->warnings     = [];
 		(function (): void {
-			$this->deprecationWarnedActions = [];
+			$this->warnedDeprecations = [];
 		})->call($handler);
 
 		try {
@@ -280,7 +287,11 @@ class PermissionHandlerGroupRulesGoldenTest extends TestCase {
 
 	public function testEveryInputAnswersAsRecorded(): void {
 		$recording = $this->record();
-		$golden    = json_decode((string) file_get_contents(self::GOLDEN), true, 512, JSON_THROW_ON_ERROR);
+		if (getenv('RECORD_GOLDEN') === 'group-rules') {
+			file_put_contents(self::GOLDEN, json_encode($recording, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n");
+		}
+
+		$golden = json_decode((string) file_get_contents(self::GOLDEN), true, 512, JSON_THROW_ON_ERROR);
 
 		$changed = array_keys(array_diff_assoc($recording['hashes'], $golden['hashes']));
 		$this->assertSame([], $changed, 'Cells answering differently from the recording.');

@@ -22,18 +22,19 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use DateTime;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationStatisticsInterface;
 use OCA\OpenRegister\BackgroundJob\BulkJobRunner;
+use OCA\OpenRegister\BackgroundJob\FlowRunWorker;
+use OCA\OpenRegister\BackgroundJob\FlowTimerWorker;
 use OCA\OpenRegister\Notifications\BackgroundJob\NotificationQueueFlushJob;
 use OCA\OpenRegister\Db\BulkJob;
 use OCA\OpenRegister\Db\BulkJobMapper;
-use OCA\OpenRegister\Notifications\Db\NotificationHistoryMapper;
-use OCA\OpenRegister\Notifications\Db\QueuedNotificationMapper;
 use OCA\OpenRegister\Db\RuleRun;
 use OCA\OpenRegister\Db\RuleRunMapper;
 use OCA\OpenRegister\Db\RuleRunSummary;
@@ -43,6 +44,7 @@ use OCA\OpenRegister\Service\OperationsConsoleJobs;
 use OCA\OpenRegister\Service\OperationsConsoleNotifications;
 use OCA\OpenRegister\Service\OperationsConsoleRules;
 use OCA\OpenRegister\Service\OperationsConsoleService;
+use OCA\OpenRegister\Service\OperationsRuns;
 use OCP\BackgroundJob\IJob;
 use OCP\BackgroundJob\IJobList;
 use PHPUnit\Framework\TestCase;
@@ -64,18 +66,11 @@ final class OperationsConsoleServiceTest extends TestCase {
 	private IJobList $jobList;
 
 	/**
-	 * The notification dispatch history.
+	 * The dispatches per status and the queue size.
 	 *
-	 * @var NotificationHistoryMapper
+	 * @var NotificationStatisticsInterface
 	 */
-	private NotificationHistoryMapper $dispatches;
-
-	/**
-	 * The notifications waiting to go out.
-	 *
-	 * @var QueuedNotificationMapper
-	 */
-	private QueuedNotificationMapper $queue;
+	private NotificationStatisticsInterface $statistics;
 
 	/**
 	 * The shipped notification texts.
@@ -103,8 +98,7 @@ final class OperationsConsoleServiceTest extends TestCase {
 
 		$this->bulkJobs = $this->createMock(BulkJobMapper::class);
 		$this->jobList = $this->createMock(IJobList::class);
-		$this->dispatches = $this->createMock(NotificationHistoryMapper::class);
-		$this->queue = $this->createMock(QueuedNotificationMapper::class);
+		$this->statistics = $this->createMock(NotificationStatisticsInterface::class);
 		$this->templates = $this->createMock(NotificationTemplatesInterface::class);
 		$this->ruleRuns = $this->createMock(RuleRunMapper::class);
 		$this->ruleSummaries = $this->createMock(RuleRunSummaryMapper::class);
@@ -113,8 +107,8 @@ final class OperationsConsoleServiceTest extends TestCase {
 		$this->bulkJobs->method('countByState')->willReturn([]);
 		$this->bulkJobs->method('findJobs')->willReturn([]);
 		$this->jobList->method('getJobsIterator')->willReturn([]);
-		$this->dispatches->method('countByStatus')->willReturn([]);
-		$this->queue->method('findAll')->willReturn([]);
+		$this->statistics->method('countByStatus')->willReturn([]);
+		$this->statistics->method('queuedCount')->willReturn(0);
 		$this->templates->method('gaps')->willReturn([]);
 		$this->ruleRuns->method('findRecent')->willReturn([]);
 		$this->ruleSummaries->method('findHoldingAnError')->willReturn([]);
@@ -122,9 +116,9 @@ final class OperationsConsoleServiceTest extends TestCase {
 
 	private function service(): OperationsConsoleService {
 		return new OperationsConsoleService(
-			new OperationsConsoleJobs($this->bulkJobs, $this->jobList),
-			new OperationsConsoleNotifications($this->dispatches, $this->queue, $this->templates),
-			new OperationsConsoleRules($this->ruleRuns, $this->ruleSummaries)
+			new OperationsRuns(new OperationsConsoleJobs($this->bulkJobs, $this->jobList), new OperationsConsoleRules($this->ruleRuns, $this->ruleSummaries)),
+			new OperationsConsoleNotifications($this->statistics, $this->templates),
+			$this->jobList
 		);
 	}
 
@@ -193,6 +187,24 @@ final class OperationsConsoleServiceTest extends TestCase {
 		);
 	}
 
+	public function testTheFlowWorkersAreRecordedInTheFlowRunHistory(): void {
+		$this->jobList = $this->createMock(IJobList::class);
+		$this->jobList->method('getJobsIterator')->willReturn(
+			[
+				$this->realJob(FlowRunWorker::class),
+				$this->realJob(FlowTimerWorker::class),
+			]
+		);
+
+		$jobs = $this->service()->jobs();
+		$byName = array_column($jobs['registered'], null, 'name');
+
+		$this->assertTrue($byName['FlowRunWorker']['observed']);
+		$this->assertSame('flow-runs', $byName['FlowRunWorker']['recordedIn']);
+		$this->assertSame('flow-runs', $byName['FlowTimerWorker']['recordedIn']);
+		$this->assertSame([], $jobs['unobserved'], 'They are named as recorded elsewhere, not as unobserved.');
+	}
+
 	public function testAJobWhoseRunsAreRecordedNowhereIsListedAsUnobserved(): void {
 		$this->jobList = $this->createMock(IJobList::class);
 		$this->jobList->method('getJobsIterator')->willReturn(
@@ -220,8 +232,9 @@ final class OperationsConsoleServiceTest extends TestCase {
 	}
 
 	public function testTheNotificationPaneCountsEveryUndeliveredOutcomeAndTheEventsWithNoWords(): void {
-		$this->dispatches = $this->createMock(NotificationHistoryMapper::class);
-		$this->dispatches->method('countByStatus')->willReturn(
+		$this->statistics = $this->createMock(NotificationStatisticsInterface::class);
+		$this->statistics->method('queuedCount')->willReturn(0);
+		$this->statistics->method('countByStatus')->willReturn(
 			[
 				'dispatched' => 10,
 				'rate-limited' => 2,
@@ -242,6 +255,33 @@ final class OperationsConsoleServiceTest extends TestCase {
 			'Three undelivered, whatever the reason was called, plus two events that would fire with no words.'
 		);
 		$this->assertSame(2, $pane['templateGaps']);
+	}
+
+	public function testOptedOutFoldedAndQuietHoursNoticesAreNotAnAlarm(): void {
+		$this->statistics = $this->createMock(NotificationStatisticsInterface::class);
+		$this->statistics->method('queuedCount')->willReturn(0);
+		$this->statistics->method('countByStatus')->willReturn(
+			['dispatched' => 4, 'preference-off' => 1580, 'coalesced' => 3, 'queued-digest' => 2, 'queued-quiet-hours' => 6, 'rate-limited' => 1]
+		);
+		$this->templates = $this->createMock(NotificationTemplatesInterface::class);
+		$this->templates->method('gaps')->willReturn([]);
+
+		$pane = $this->pane($this->service()->panes(), 'notifications');
+
+		$this->assertSame(1596, $pane['total']);
+		$this->assertSame(1, $pane['attention'], 'Only the rate-limited notice needs a look.');
+	}
+
+	public function testWhenNothingFailedTheNotificationPaneSaysNothingNeedsALook(): void {
+		$this->statistics = $this->createMock(NotificationStatisticsInterface::class);
+		$this->statistics->method('queuedCount')->willReturn(0);
+		$this->statistics->method('countByStatus')->willReturn(['dispatched' => 4, 'preference-off' => 1580]);
+		$this->templates = $this->createMock(NotificationTemplatesInterface::class);
+		$this->templates->method('gaps')->willReturn([]);
+
+		$pane = $this->pane($this->service()->panes(), 'notifications');
+
+		$this->assertSame(0, $pane['attention']);
 	}
 
 	public function testTheRulePaneCountsVerdictsAndTheRulesHoldingAnError(): void {

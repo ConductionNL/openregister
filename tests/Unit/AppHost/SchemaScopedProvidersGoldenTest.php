@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\AppHost;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\AppHost\SchemaScopeLookups;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\SchemaCatalog;
@@ -40,28 +42,39 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\Search\ISearchQuery;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\AppHost\Reference\AbstractSchemaReferenceProvider
- * @covers \OCA\OpenRegister\AppHost\Search\AbstractSchemaSearchProvider
- * @covers \OCA\OpenRegister\AppHost\Search\SchemaSearchPage
- * @covers \OCA\OpenRegister\AppHost\SchemaScopedProvider
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter
- * @uses   \OCA\OpenRegister\Service\WriteCause
- * @uses   \OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter
- * @uses \OCA\OpenRegister\AppHost\SchemaScopeLookups
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewSources
- * @uses \OCA\OpenRegister\Service\Search\ObjectSearchHit
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Service\CauseFrame
- */
+#[CoversClass(\OCA\OpenRegister\AppHost\Reference\AbstractSchemaReferenceProvider::class)]
+#[CoversClass(\OCA\OpenRegister\AppHost\Search\AbstractSchemaSearchProvider::class)]
+#[CoversClass(\OCA\OpenRegister\AppHost\Search\SchemaSearchPage::class)]
+#[CoversTrait(\OCA\OpenRegister\AppHost\SchemaScopedProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\SchemaScopeLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\ObjectSearchHit::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaRefInRegister::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitExcerpt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLinks::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLanguage::class)]
 class SchemaScopedProvidersGoldenTest extends TestCase {
 	private const UUID = '550e8400-e29b-41d4-a716-446655440000';
 
@@ -90,14 +103,14 @@ class SchemaScopedProvidersGoldenTest extends TestCase {
 			$this->urls,
 			$l10n,
 			new ObjectPreviewSources(
-				objectService: $this->objects,
+				container: new OneServiceContainer(ObjectOperationsInterface::class, $this->objects),
 				deepLinkRegistry: $links,
 				schemaMapper: $this->schemaMapper,
 				registerMapper: $this->registerMapper
 			),
 			$this->createMock(LoggerInterface::class)
 		);
-		$this->results  = new ObjectSearchResultFormatter($this->urls, $links, $this->previews);
+		$this->results  = new ObjectSearchResultFormatter(new \OCA\OpenRegister\Service\Search\SearchHitLinks($this->urls, $links, new \OCA\OpenRegister\Service\Search\SearchHitExcerpt()), $this->previews);
 	}//end setUp()
 
 	private function url(int $register, int $schema): string {
@@ -197,9 +210,8 @@ class SchemaScopedProvidersGoldenTest extends TestCase {
 
 	/**
 	 * The page size is the query's when that is positive and below the cap, else the cap.
-	 *
-	 * @dataProvider limits
 	 */
+	#[DataProvider('limits')]
 	public function testThePageSize(int $asked, int $sent): void {
 		$this->scope();
 
@@ -215,9 +227,8 @@ class SchemaScopedProvidersGoldenTest extends TestCase {
 
 	/**
 	 * A numeric cursor is the offset, never below zero; anything else starts at zero.
-	 *
-	 * @dataProvider cursors
 	 */
+	#[DataProvider('cursors')]
 	public function testTheOffset(int|string|null $cursor, int $offset): void {
 		$this->scope();
 
@@ -336,7 +347,11 @@ class SchemaScopedProvidersGoldenTest extends TestCase {
 	 */
 	public function testAnUnresolvableSchemaIsTriedOnce(): void {
 		$this->schemaMapper->expects($this->once())->method('find')->willThrowException(new RuntimeException('no schema'));
-		$this->registerMapper->expects($this->never())->method('find');
+		// The register is read once, to look the schema slug up inside it first
+		// (register-scoped-schema-slug-resolution); the failed schema is still tried once.
+		$register = new Register();
+		$register->setId(3);
+		$this->registerMapper->expects($this->once())->method('find')->willReturn($register);
 		$this->objects->expects($this->never())->method('searchObjectsPaginated');
 		$this->logger->expects($this->once())->method('debug')->with(
 			'[AbstractSchemaSearchProvider] Failed to resolve schema slug "{slug}": {error}',
@@ -347,6 +362,31 @@ class SchemaScopedProvidersGoldenTest extends TestCase {
 
 		$this->assertSame('lead', $result['name']);
 	}//end testAnUnresolvableSchemaIsTriedOnce()
+
+	/**
+	 * A schema slug two registers share resolves to the provider's own register's schema.
+	 */
+	public function testTheSchemaSlugResolvesInsideTheProvidersRegister(): void {
+		$register = new Register();
+		$register->setId(3);
+		$register->setSchemas([36]);
+		$this->registerMapper->method('find')->willReturn($register);
+		$this->schemaMapper->expects($this->once())->method('findBySlugInIds')->with('lead', [36])->willReturn($this->schema());
+		$globalIds = [];
+		$this->schemaMapper->method('find')->willReturnCallback(
+			function (string|int $id) use (&$globalIds): Schema {
+				$globalIds[] = $id;
+				return $this->schema();
+			}
+		);
+		$this->objects->expects($this->once())->method('searchObjectsPaginated')->willReturn(['results' => []]);
+
+		$this->search()->search($this->createMock(IUser::class), $this->query());
+
+		// Only the resolved id is read back globally, never the slug.
+		$this->assertNotContains('lead', $globalIds);
+		$this->assertContains(7, $globalIds);
+	}//end testTheSchemaSlugResolvesInsideTheProvidersRegister()
 
 	/**
 	 * Slug lookups skip RBAC and the tenant filter, and the ids are read once per provider.

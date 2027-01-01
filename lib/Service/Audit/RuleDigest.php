@@ -34,7 +34,7 @@ namespace OCA\OpenRegister\Service\Audit;
  * with `JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE`. List order is kept —
  * a rule's ordered parts (a list of groups, say) are part of its identity.
  *
- * @spec openspec/changes/read-audit-entries-name-the-rule/specs/audit-trail-immutable/spec.md
+ * @spec openspec/specs/audit-trail-immutable/spec.md
  */
 final class RuleDigest {
 
@@ -50,11 +50,31 @@ final class RuleDigest {
 	 *
 	 * @return string The 64-character lowercase hex digest.
 	 *
-	 * @spec openspec/changes/read-audit-entries-name-the-rule/specs/audit-trail-immutable/spec.md
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	public static function of(array $rule): string {
 		return hash('sha256', self::canonicalJson(value: self::sortedDeep(value: $rule)));
 	}//end of()
+
+	/**
+	 * The digest of one entry of a schema's rule list, as declared: a map or a bare group name.
+	 *
+	 * A bare string entry (`"behandelaars"`) is digested as its JSON string, so it can
+	 * never collide with the map form of the same group.
+	 *
+	 * @param array<mixed>|string $entry The rule entry that granted the read.
+	 *
+	 * @return string The 64-character lowercase hex digest.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
+	 */
+	public static function ofEntry(array|string $entry): string {
+		if (is_string($entry) === true) {
+			return hash('sha256', self::canonicalJson(value: $entry));
+		}
+
+		return self::of(rule: $entry);
+	}//end ofEntry()
 
 	/**
 	 * The canonical JSON of an already-sorted value, with the chain's flags.
@@ -63,7 +83,7 @@ final class RuleDigest {
 	 *
 	 * @return string The canonical JSON.
 	 *
-	 * @spec openspec/changes/read-audit-entries-name-the-rule/specs/audit-trail-immutable/spec.md
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	private static function canonicalJson(mixed $value): string {
 		return json_encode($value, self::JSON_FLAGS);

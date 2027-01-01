@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCP\IUserSession;
  * Admin-only: the absence of `NoAdminRequired` makes Nextcloud refuse
  * non-admins before the method runs; the body check answers a JSON 403 too.
  *
- * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
  */
 class AnonymisationPipelineController extends Controller {
 	/**
@@ -61,9 +61,9 @@ class AnonymisationPipelineController extends Controller {
 	 *
 	 * @return JSONResponse 200 with the steps, or 403 for a non-admin.
 	 *
-	 * @psalm-return JSONResponse<200|403, array, array<never, never>>
+	 * @psalm-return JSONResponse<200|403, array, array{}>
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
 	 */
 	#[NoCSRFRequired]
 	public function index(): JSONResponse {

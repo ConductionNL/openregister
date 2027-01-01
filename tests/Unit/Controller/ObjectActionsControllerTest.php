@@ -178,6 +178,9 @@ class ObjectActionsControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $this->controller->invoke('r', 'ticket', 'obj-1', 'publish')->getStatus());
 	}//end testInputsThatAreNotAnObjectAre400()
 
+	/**
+	 * @spec openspec/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+	 */
 	public function testAnActionNotOfferedOnBulkIsRefusedForASelection(): void {
 		$this->params(['ids' => ['a', 'b']]);
 		$this->macros->method('loadSchema')->willReturn($this->schema());
@@ -191,8 +194,16 @@ class ObjectActionsControllerTest extends TestCase {
 
 	public function testASchemaWhoseDeclarationsCannotBeReadIsNotOfferedOnASelection(): void {
 		$this->params(['ids' => ['a']]);
-		$broken = $this->createMock(Schema::class);
-		$broken->method('getConfiguration')->willThrowException(new \RuntimeException('unreadable configuration'));
+		$broken = new class extends Schema {
+			/**
+			 * The configuration this test pins.
+			 *
+			 * @return ?array
+			 */
+			public function getConfiguration(): ?array {
+				throw new \RuntimeException('unreadable configuration');
+			}
+		};
 		$this->macros->method('loadSchema')->willReturn($broken);
 		$this->runner->expects($this->never())->method('run');
 		$this->logger->expects($this->once())->method('warning')->with(
@@ -217,6 +228,11 @@ class ObjectActionsControllerTest extends TestCase {
 		$data = $this->controller->invokeOnSelection('r', 'ticket', 'assign-to-me')->getData();
 
 		$this->assertSame(['succeeded' => 1, 'failed' => 1], $data['summary']);
+		$this->assertSame(
+			expected: ['id' => 'b', 'status' => 'failed', 'reason' => 'You may not perform "assign-to-me" on this object.'],
+			actual: $data['results'][1],
+			message: 'the refused object is not reported with its reason'
+		);
 		$this->assertSame('list', $data['next']);
 	}//end testASelectionRunsEachObjectThroughTheSinglePath()
 
@@ -232,6 +248,9 @@ class ObjectActionsControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller->history('r', 'ticket', 'obj-1')->getStatus());
 	}//end testTheHistoryAnswersTheRunsAndNeedsRead()
 
+	/**
+	 * @spec openspec/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+	 */
 	public function testASelectionOf250BecomesAPreviewedJob(): void {
 		$ids = array_map(static fn (int $n): string => 't-' . $n, range(1, 250));
 		$this->params(['ids' => $ids, 'inputs' => []]);
@@ -259,9 +278,22 @@ class ObjectActionsControllerTest extends TestCase {
 	}//end testASelectionOf250BecomesAPreviewedJob()
 
 	public function testTheSelectionListComesFromTheSchemaNamed(): void {
-		$this->macros->method('loadSchema')->with('ticket')->willReturn($this->schema());
+		$this->macros->method('loadSchemaInScope')->with('ticket')->willReturn($this->schema());
+		$this->list->method('maySeeSelection')->willReturn(true);
 		$this->list->expects($this->once())->method('forSelection')->with($this->anything(), 'r')->willReturn([['key' => 'assign-to-me']]);
 
 		$this->assertSame(['actions' => [['key' => 'assign-to-me']]], $this->controller->selection('r', 'ticket')->getData());
 	}//end testTheSelectionListComesFromTheSchemaNamed()
+
+	public function testASchemaTheCallerCannotReadListsNoSelectionActions(): void {
+		// #4926: the selection route answers 404 for a schema the caller may not read.
+		$this->macros->method('loadSchemaInScope')->with('ticket')->willReturn($this->schema());
+		$this->list->method('maySeeSelection')->willReturn(false);
+		$this->list->expects($this->never())->method('forSelection');
+
+		$response = $this->controller->selection('r', 'ticket');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['error' => 'No such schema'], $response->getData());
+	}//end testASchemaTheCallerCannotReadListsNoSelectionActions()
 }//end class

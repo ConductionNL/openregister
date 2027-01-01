@@ -30,7 +30,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+ * @spec openspec/specs/flow-object-attribution/spec.md
  */
 
 declare(strict_types=1);
@@ -41,14 +41,24 @@ use Closure;
 use OCP\DB\Types;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
-use OCP\Migration\SimpleMigrationStep;
 
 /**
  * Add flow_run / flow_node / flow_step to openregister_audit_trails.
  *
- * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+ * @spec openspec/specs/flow-object-attribution/spec.md
  */
-class Version1Date20260828120000 extends SimpleMigrationStep {
+class Version1Date20260828120000 extends TargetedMigrationStep {
+	/**
+	 * The flow columns of the audit trail, in the order they are added.
+	 *
+	 * @var array<string, array{0: string, 1: array<string, mixed>}>
+	 */
+	private const FLOW_COLUMNS = [
+		'flow_run'  => [Types::STRING, ['notnull' => false, 'length' => 64]],
+		'flow_node' => [Types::STRING, ['notnull' => false, 'length' => 255]],
+		'flow_step' => [Types::INTEGER, ['notnull' => false]],
+	];
+
 	/**
 	 * Add the attribution columns and the run index.
 	 *
@@ -58,9 +68,10 @@ class Version1Date20260828120000 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null The modified schema, or null when nothing changed.
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
-	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
+	#[\Override]
+	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
 		 */
@@ -72,44 +83,14 @@ class Version1Date20260828120000 extends SimpleMigrationStep {
 		}
 
 		$table = $schema->getTable('openregister_audit_trails');
-		$changed = false;
 
 		// Every column is added independently and guarded on its own presence.
 		// A single "if the first column is missing, add all three" guard is the
 		// shape that leaves a half-migrated table permanently half-migrated
 		// after one interrupted upgrade.
-		if ($table->hasColumn('flow_run') === false) {
-			$table->addColumn('flow_run', Types::STRING, [
-				'notnull' => false,
-				'length' => 64,
-			]);
-			$changed = true;
-		}
+		$changed = $this->addMissingColumns(table: $table, columns: self::FLOW_COLUMNS);
 
-		if ($table->hasColumn('flow_node') === false) {
-			$table->addColumn('flow_node', Types::STRING, [
-				'notnull' => false,
-				'length' => 255,
-			]);
-			$changed = true;
-		}
-
-		if ($table->hasColumn('flow_step') === false) {
-			$table->addColumn('flow_step', Types::INTEGER, [
-				'notnull' => false,
-			]);
-			$changed = true;
-		}
-
-		// The run direction ("what did this run touch") is the one that needs
-		// help; the object direction is already served by the existing
-		// object_uuid index. No composite until a query asks for one — a
-		// speculative index on this table is a write cost on every audited
-		// mutation forever (ADR-009).
-		if ($table->hasIndex('idx_audit_flow_run') === false) {
-			$table->addIndex(['flow_run'], 'idx_audit_flow_run');
-			$changed = true;
-		}
+		$changed = $this->addRunIndex(table: $table) || $changed;
 
 		if ($changed === false) {
 			return $schema;
@@ -118,5 +99,53 @@ class Version1Date20260828120000 extends SimpleMigrationStep {
 		$output->info('Added flow_run / flow_node / flow_step and idx_audit_flow_run to openregister_audit_trails');
 
 		return $schema;
-	}//end changeSchema()
+	}//end changeTargetedSchema()
+
+	/**
+	 * Add the run index when it is missing.
+	 *
+	 * The run direction ("what did this run touch") is the one that needs
+	 * help; the object direction is already served by the existing
+	 * object_uuid index. No composite until a query asks for one: a
+	 * speculative index on this table is a write cost on every audited
+	 * mutation forever (ADR-009).
+	 *
+	 * @param object $table The audit trail table (an ITable or a Doctrine Table).
+	 *
+	 * @return bool Whether the index was added.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-flow-object-attribution
+	 */
+	private function addRunIndex(object $table): bool {
+		if ($table->hasIndex('idx_audit_flow_run') === true) {
+			return false;
+		}
+
+		$table->addIndex(['flow_run'], 'idx_audit_flow_run');
+		return true;
+	}//end addRunIndex()
+
+	/**
+	 * Add every column of the list that the table does not have yet, in list order.
+	 *
+	 * Untyped on purpose: Nextcloud 35 hands an ITable, Nextcloud 32-34 a Doctrine Table.
+	 *
+	 * @param object                                                  $table   The table (ITable or Doctrine Table).
+	 * @param array<string, array{0: string, 1: array<string, mixed>}> $columns Column name to type and options.
+	 *
+	 * @return bool True when a column was added.
+	 */
+	private function addMissingColumns(object $table, array $columns): bool {
+		$changed = false;
+		foreach ($columns as $name => [$type, $options]) {
+			if ($table->hasColumn($name) === true) {
+				continue;
+			}
+
+			$table->addColumn($name, $type, $options);
+			$changed = true;
+		}
+
+		return $changed;
+	}//end addMissingColumns()
 }//end class

@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\RequestListPage;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class RequestListPageTest extends TestCase {
@@ -34,7 +35,6 @@ final class RequestListPageTest extends TestCase {
 	}//end requests()
 
 	/**
-	 * @dataProvider requests
 	 *
 	 * @param array<string, mixed> $params The request parameters.
 	 * @param int|null             $limit  The expected limit.
@@ -42,6 +42,7 @@ final class RequestListPageTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('requests')]
 	public function testReadsLimitAndOffset(array $params, ?int $limit, ?int $offset): void {
 		$page = new RequestListPage(params: $params);
 

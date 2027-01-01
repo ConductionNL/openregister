@@ -27,7 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rules;
 
-use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
+use OCA\OpenRegister\Service\Calculation\CalculationOperatorTable;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluatorInterface;
 use OCA\OpenRegister\Service\Flow\FlowExpression;
 use Throwable;
@@ -84,9 +84,6 @@ final class ConditionDialect {
 	 *
 	 * @return bool True when the node holds.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression is the engine's stateless
-	 *   JSONLogic facade; calling it statically IS the reuse.
-	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
@@ -104,7 +101,7 @@ final class ConditionDialect {
 
 		$node = $substituted['node'];
 		if ($this->isAst(op: (string)array_key_first($node)) === false) {
-			return FlowExpression::isTrue(logic: $node, data: $document);
+			return (new FlowExpression())->isTrue(logic: $node, data: $document);
 		}
 
 		return $this->astHolds(node: $node, document: $document);
@@ -169,94 +166,24 @@ final class ConditionDialect {
 	 */
 	public static function isAstOperator(string $op): bool {
 		return (in_array($op, self::SHARED_SPELLINGS, true) === false
-			&& array_key_exists($op, CalculationEvaluator::OPERATORS) === true);
+			&& CalculationOperatorTable::has($op) === true);
 	}//end isAstOperator()
 
 	/**
 	 * Whether a node is a well-formed JSON-AST expression.
 	 *
-	 * The operator set is read from {@see CalculationEvaluator::OPERATORS},
-	 * the same table the evaluator's `match` dispatches on, so an operator
-	 * added to the evaluator is accepted here in the same edit and a condition
-	 * can never be refused for an operator the engine would have run.
-	 *
-	 * `lit` is not descended into: its argument is a literal, and a literal
-	 * that happens to be a single-key map is data, not an expression.
-	 *
-	 * The operators whose catalogue arity is `dict` (`dateAdd`, `dateDiff`,
-	 * `sequence`) take a NAMED-KEY object rather than a list, so their argument
-	 * is walked value by value. Reading that object as a node instead would
-	 * refuse every one of them: a three-key map is not a single-key node. The
-	 * arity is read from the catalogue rather than listed here, so an operator
-	 * that joins them later needs no edit in this file.
+	 * Delegates to {@see ConditionAst::isWellFormed()}, which holds the walk.
 	 *
 	 * @param mixed $node The node to check.
 	 *
 	 * @return bool True when every operator in the tree is one the evaluator holds.
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function isWellFormedAst(mixed $node): bool {
-		if (is_array($node) === false) {
-			// A bare scalar is a literal operand, which is well formed.
-			return true;
-		}
-
-		if (array_is_list($node) === true) {
-			return self::everyItemIsWellFormed(items: $node);
-		}
-
-		if (count($node) !== 1) {
-			return false;
-		}
-
-		$op = (string)array_key_first($node);
-
-		return self::isWellFormedOperation(op: $op, args: $node[$op]);
+		return ConditionAst::isWellFormed(node: $node);
 	}//end isWellFormedAst()
-
-	/**
-	 * Whether one operator and its argument are well formed.
-	 *
-	 * @param string $op The operator key.
-	 * @param mixed $args The operator's argument.
-	 *
-	 * @return bool True when the evaluator holds the operator and every node below it.
-	 */
-	private static function isWellFormedOperation(string $op, mixed $args): bool {
-		if (array_key_exists($op, CalculationEvaluator::OPERATORS) === false) {
-			return false;
-		}
-
-		if ($op === 'lit') {
-			return true;
-		}
-
-		if (CalculationEvaluator::OPERATORS[$op]['arity'] === 'dict') {
-			return is_array($args) === true && self::everyItemIsWellFormed(items: array_values($args)) === true;
-		}
-
-		return self::isWellFormedAst(node: $args);
-	}//end isWellFormedOperation()
-
-	/**
-	 * Whether every item of a list is a well-formed node or literal.
-	 *
-	 * @param array<int, mixed> $items The items.
-	 *
-	 * @return bool True when all of them are.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md
-	 */
-	private static function everyItemIsWellFormed(array $items): bool {
-		foreach ($items as $item) {
-			if (self::isWellFormedAst(node: $item) === false) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end everyItemIsWellFormed()
 
 	/**
 	 * Whether a condition is well formed in whichever dialect it is written.
@@ -269,9 +196,6 @@ final class ConditionDialect {
 	 *
 	 * @return bool True when the condition is a well-formed rule object.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression is the engine's stateless
-	 *   JSONLogic facade; calling it statically IS the reuse.
-	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public static function isValidCondition(mixed $node): bool {
@@ -280,7 +204,7 @@ final class ConditionDialect {
 		}
 
 		if (self::isAstOperator(op: (string)array_key_first($node)) === false) {
-			return FlowExpression::isValid(logic: $node);
+			return (new FlowExpression())->isValid(logic: $node);
 		}
 
 		return self::isWellFormedAst(node: $node);

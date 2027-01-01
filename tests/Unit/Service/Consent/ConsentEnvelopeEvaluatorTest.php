@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Consent;
+namespace OCA\OpenRegister\Tests\Unit\Service\Consent;
 
-use OCA\OpenRegister\Service\Consent\ConsentEvidenceSource;
-use OCA\OpenRegister\Service\Consent\ConsentPropertyWrite;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConsentEvidenceSource;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConsentPropertyWrite;
 use OCA\OpenRegister\Service\Consent\ConsentEnvelopeEvaluator;
 use PHPUnit\Framework\TestCase;
 

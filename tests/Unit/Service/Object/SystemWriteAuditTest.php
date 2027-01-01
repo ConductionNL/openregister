@@ -27,10 +27,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Service\Object\BulkSaveReporting;
 use OCA\OpenRegister\Service\Object\SaveObject;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRecords;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveCall;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveFlags;
 use OCA\OpenRegister\Service\Object\SaveObjects;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
@@ -44,7 +45,11 @@ final class SystemWriteAuditTest extends TestCase {
 		$handler = (new ReflectionClass(SaveObject::class))->newInstanceWithoutConstructor();
 		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getRetentionSettingsOnly')->willReturn(['auditTrailsEnabled' => true]);
-		(new ReflectionClass(SaveObject::class))->getProperty('settingsService')->setValue($handler, $settings);
+		(new ReflectionClass(SaveObject::class))->getProperty('records')->setValue($handler, new SaveObjectRecords(
+			auditTrailMapper: $this->createMock(type: \OCA\OpenRegister\Db\AuditTrailMapperInterface::class),
+			settingsService: $settings,
+			tmloService: $this->createMock(type: \OCA\OpenRegister\Kernel\Contracts\Core\ObjectArchivalMetadataInterface::class)
+		));
 
 		return $handler;
 	}//end saveHandler()
@@ -66,7 +71,7 @@ final class SystemWriteAuditTest extends TestCase {
 		$this->assertFalse($writesAudit->invoke($handler, true));
 		$this->assertFalse($isSystemWrite->invoke($handler, self::call()));
 
-		SystemOperationContext::run(function () use ($handler, $writesAudit, $isSystemWrite): void {
+		(new SystemOperationContext())->run(function () use ($handler, $writesAudit, $isSystemWrite): void {
 			$this->assertTrue($writesAudit->invoke($handler, true));
 			$this->assertTrue($isSystemWrite->invoke($handler, self::call()));
 		});
@@ -87,7 +92,7 @@ final class SystemWriteAuditTest extends TestCase {
 		$writesAudit = (new ReflectionClass(SaveObjects::class))->getMethod('writesChunkAudit');
 
 		$this->assertFalse($writesAudit->invoke($handler, false));
-		$this->assertTrue(SystemOperationContext::run(static fn (): bool => $writesAudit->invoke($handler, false)));
+		$this->assertTrue((new SystemOperationContext())->run(static fn (): bool => $writesAudit->invoke($handler, false)));
 	}//end testABulkChunkInsideASystemOperationIsAuditedEvenWhenTheCallerOptedOut()
 
 	public function testAFailingAuditRowInsideASystemOperationFailsTheChunk(): void {
@@ -99,7 +104,7 @@ final class SystemWriteAuditTest extends TestCase {
 		$insert->invoke($handler, [['entry']]);
 
 		$this->expectException(RuntimeException::class);
-		SystemOperationContext::run(static function () use ($insert, $handler): void {
+		(new SystemOperationContext())->run(static function () use ($insert, $handler): void {
 			$insert->invoke($handler, [['entry']]);
 		});
 	}//end testAFailingAuditRowInsideASystemOperationFailsTheChunk()

@@ -31,22 +31,22 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Credential;
+namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException;
-use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerInjectionInterface;
 use OCA\OpenRegister\Service\Credential\OAuth2ClientNotConfiguredException;
 use OCA\OpenRegister\Service\Credential\OAuth2ClientResolver;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Service\Credential\InjectableSecretRequest;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\OAuth2ClientResolver
- * @uses \OCA\OpenRegister\Service\Credential\InjectableSecretRequest
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\OAuth2ClientResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\InjectableSecretRequest::class)]
 class OAuth2ClientResolverTest extends TestCase {
 	/** @var array<int, array<string, mixed>> Every resolveInjectable() the resolver made. */
 	private array $resolutions = [];
@@ -151,7 +151,7 @@ class OAuth2ClientResolverTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 
-		$broker = $this->createMock(CredentialBrokerService::class);
+		$broker = $this->createMock(CredentialBrokerInjectionInterface::class);
 		$broker->method('resolveInjectableFor')->willReturnCallback(
 			function (InjectableSecretRequest $request) use ($secret): ?string {
 				$this->resolutions[] = [
@@ -166,7 +166,7 @@ class OAuth2ClientResolverTest extends TestCase {
 
 		$container = $this->createMock(ContainerInterface::class);
 		if ($brokerAvailable === true) {
-			$container->method('get')->willReturn($broker);
+			$container->method('get')->with(CredentialBrokerInjectionInterface::class)->willReturn($broker);
 		} else {
 			$container->method('get')->willThrowException(new RuntimeException('container is not booted'));
 		}

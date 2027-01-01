@@ -15,7 +15,7 @@ declare(strict_types=1);
  * @author   Conduction Development Team <dev@conduction.nl>
  * @license  EUPL-1.2
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 
 namespace OCA\OpenRegister\Tests\Unit\Listener;
@@ -27,9 +27,9 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\EventSchemaLookup;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Listener\ArchivalNominationListener;
-use OCA\OpenRegister\Listener\Support\EventSchemaLookup;
 use OCA\OpenRegister\Service\Archival\ArchivalNominationService;
 use OCA\OpenRegister\Service\Lifecycle\TransitionActor;
 use OCA\OpenRegister\Service\Lifecycle\TransitionMove;
@@ -63,7 +63,7 @@ class ArchivalNominationListenerTest extends TestCase {
 			->onlyMethods(['find'])
 			->getMock();
 		$schemaMapper->method('find')->willReturn(
-			$this->getMockBuilder(Schema::class)->disableOriginalConstructor()->getMock()
+			new Schema()
 		);
 
 		$this->listener = new ArchivalNominationListener(
@@ -92,6 +92,33 @@ class ArchivalNominationListenerTest extends TestCase {
 			scope: new RegisterSchemaRef(register: 'zaken', schema: 'zaak'),
 			actor: new TransitionActor(userId: 'els'),
 		);
+	}
+
+	public function testATransitionWhoseSchemaCannotBeReadNominatesNothing(): void {
+		$schemaMapper = $this->getMockBuilder(SchemaMapper::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['find'])
+			->getMock();
+		$schemaMapper->method('find')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('no schema zaak'));
+		$listener = new ArchivalNominationListener(
+			$this->nominations,
+			new EventSchemaLookup(
+				new SchemaCatalog($this->createMock(RegisterMapperInterface::class), $schemaMapper, $this->objectMapper),
+				$this->logger
+			)
+		);
+		$this->nominations->expects($this->never())->method('isTerminalState');
+		$this->nominations->expects($this->never())->method('nominate');
+		$this->objectMapper->expects($this->never())->method('update');
+
+		$listener->handle($this->event('afgehandeld'));
+	}
+
+	public function testAnEventThatIsNotATransitionIsIgnored(): void {
+		$this->nominations->expects($this->never())->method('isTerminalState');
+		$this->nominations->expects($this->never())->method('nominate');
+
+		$this->listener->handle(new \OCP\EventDispatcher\Event());
 	}
 
 	public function testReachingAFinalStateNominatesAndPersists(): void {

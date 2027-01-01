@@ -117,6 +117,7 @@ class DelegationConsentService implements DelegationConsentServiceInterface {
 	 *
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
+	#[\Override]
 	public function caller(string $uid, bool $isAdmin): DelegationCaller {
 		return new DelegationCaller(uid: $uid, isAdmin: $isAdmin);
 	}//end caller()
@@ -139,12 +140,13 @@ class DelegationConsentService implements DelegationConsentServiceInterface {
 	 *
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
+	#[\Override]
 	public function request(string $principal, string $actingAs, array $scope, string $reason): DelegationGrant {
 		$ask = new ConsentRequest(principal: trim($principal), actingAs: trim($actingAs), scope: $scope, reason: $reason);
 		$this->assertAskable(ask: $ask);
 
-		$existing = $this->grants->findOutstandingRequest(principal: $ask->principal, actingAs: $ask->actingAs, scope: $ask->scope);
-		return ($existing ?? $this->grants->insert($this->pendingGrant(ask: $ask)));
+		$pending = $this->pendingGrant(ask: $ask);
+		return ($this->grants->findOutstandingRequest(wanted: $pending) ?? $this->grants->insert($pending));
 	}//end request()
 
 	/**
@@ -213,6 +215,7 @@ class DelegationConsentService implements DelegationConsentServiceInterface {
 	 *
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
+	#[\Override]
 	public function answer(DelegationGrant $grant, DelegationCaller $caller, bool $allow, ?DateTime $until = null): DelegationGrant {
 		$now = $this->stampAnswer(grant: $grant, caller: $caller);
 		if ($allow === false) {
@@ -333,6 +336,7 @@ class DelegationConsentService implements DelegationConsentServiceInterface {
 	 *
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
+	#[\Override]
 	public function revoke(DelegationGrant $grant, DelegationCaller $caller): DelegationGrant {
 		$revokedBy = trim($caller->uid);
 
@@ -363,6 +367,7 @@ class DelegationConsentService implements DelegationConsentServiceInterface {
 	 *
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
+	#[\Override]
 	public function describe(DelegationGrant $grant): array {
 		return [
 			// The uuid and the status are what make this ANSWERABLE rather than
@@ -376,20 +381,32 @@ class DelegationConsentService implements DelegationConsentServiceInterface {
 			'principal' => $grant->getPrincipal(),
 			'actingAs' => $grant->getActingAs(),
 			'scope' => ($grant->getScope() ?? []),
-			'expiresAt' => $grant->getExpiresAt()?->format('c'),
-			'requestedAt' => $grant->getRequestedAt()?->format('c'),
-			'answeredAt' => $grant->getAnsweredAt()?->format('c'),
-			'revokedAt' => $grant->getRevokedAt()?->format('c'),
+			...self::moments(grant: $grant),
 			'grantedBy' => $grant->getGrantedBy(),
 			// Quoted, attributed, and never interpolated into the sentence the
 			// system speaks in its own voice.
 			'statedReason' => $grant->getReason(),
-			'summary' => sprintf(
-				'%s is asking to act with your account\'s rights.',
-				(string)$grant->getPrincipal()
-			),
+			'summary' => sprintf('%s is asking to act with your account\'s rights.', (string)$grant->getPrincipal()),
 		];
 	}//end describe()
+
+	/**
+	 * When the request expires, was made, was answered and was revoked, as ISO 8601 or null.
+	 *
+	 * @param DelegationGrant $grant The request.
+	 *
+	 * @return array<string, string|null> The moments, keyed as describe() shows them.
+	 *
+	 * @spec openspec/specs/delegation-grants/spec.md
+	 */
+	private static function moments(DelegationGrant $grant): array {
+		return [
+			'expiresAt' => $grant->getExpiresAt()?->format('c'),
+			'requestedAt' => $grant->getRequestedAt()?->format('c'),
+			'answeredAt' => $grant->getAnsweredAt()?->format('c'),
+			'revokedAt' => $grant->getRevokedAt()?->format('c'),
+		];
+	}//end moments()
 
 	/**
 	 * A fresh uuid.

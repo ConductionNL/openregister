@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Listener\FlowNodes;
 
 use OCA\OpenRegister\Service\Flow\IFlowNode;
+use OCA\OpenRegister\Service\Flow\Nodes\CollectNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\ExplodeNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\FilterNodeInterface;
 
@@ -39,10 +40,14 @@ final readonly class ItemListFlowNodes {
 	 *
 	 * @param ExplodeNodeInterface $explode The built-in "Explode" node.
 	 * @param FilterNodeInterface  $filter  The built-in "Filter" node.
+	 * @param ItemCombineFlowNodes $combine The aggregate, anti-join and join nodes.
+	 * @param CollectNodeInterface $collect The built-in "Collect" node.
 	 */
 	public function __construct(
 		private ExplodeNodeInterface $explode,
 		private FilterNodeInterface $filter,
+		private ItemCombineFlowNodes $combine,
+		private CollectNodeInterface $collect,
 	) {
 	}//end __construct()
 
@@ -55,6 +60,8 @@ final readonly class ItemListFlowNodes {
 		return [
 			$this->explode,
 			$this->filter,
+			...$this->combine->nodes(),
+			$this->collect,
 		];
 
 	}//end nodes()

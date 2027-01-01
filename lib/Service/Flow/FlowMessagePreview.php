@@ -27,7 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
-use OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplatingInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageChannelsInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\PlaceholderValues;
 
 /**
@@ -40,11 +40,11 @@ class FlowMessagePreview {
 	 * Constructor.
 	 *
 	 * @param FlowRecipientAddresses $addresses  Resolves the recipients.
-	 * @param NotificationTemplatingInterface $templating Fills the subject and body.
+	 * @param MessageChannelsInterface $templating Fills the subject and body.
 	 */
 	public function __construct(
 		private readonly FlowRecipientAddresses $addresses,
-		private readonly NotificationTemplatingInterface $templating,
+		private readonly MessageChannelsInterface $templating,
 	) {
 	}//end __construct()
 
@@ -86,7 +86,7 @@ class FlowMessagePreview {
 	 * @return array{channel: string, to: array<int, string>, subject: string, body: string} The message.
 	 */
 	private function talkMessage(MessageSend $step, array $json): array {
-		$values       = new PlaceholderValues(data: $json, context: $step->context);
+		$values       = new PlaceholderValues(data: $json, context: (new FlowItemUuidContext())->withUuid(context: $step->context, json: $json));
 		$conversation = $this->templating->render(template: (string)($step->config['conversation'] ?? ''), values: $values);
 
 		return [
@@ -112,18 +112,31 @@ class FlowMessagePreview {
 			$keys = ['subject', 'body'];
 		}
 
-		$resolved = $this->addresses->resolveAll(
-			recipients: ($one->config['recipients'] ?? []),
-			lookup: new RecipientLookup(json: $json, acceptAddresses: ($channel === 'email'))
-		);
-		$addresses = array_map(static fn (array $address): string => $address['address'], $resolved['addresses']);
-		$values    = new PlaceholderValues(data: $json, context: $one->context);
+		$values = new PlaceholderValues(data: $json, context: (new FlowItemUuidContext())->withUuid(context: $one->context, json: $json));
 
 		return [
 			'channel' => $channel,
-			'to' => array_values(array_merge($resolved['uids'], $addresses)),
+			'to' => $this->recipients(channel: $channel, one: $one),
 			'subject' => $this->templating->render(template: (string)($one->config[$keys[0]] ?? ''), values: $values),
 			'body' => $this->templating->render(template: (string)($one->config[$keys[1]] ?? ''), values: $values),
 		];
 	}//end sentMessage()
+
+	/**
+	 * One item's resolved recipients: user ids first, then addresses (email only).
+	 *
+	 * @param string      $channel `email` or `notification`.
+	 * @param MessageSend $one     The step, narrowed to the one item's json.
+	 *
+	 * @return array<int, string> The recipients.
+	 */
+	private function recipients(string $channel, MessageSend $one): array {
+		$resolved  = $this->addresses->resolveAll(
+			recipients: ($one->config['recipients'] ?? []),
+			lookup: new RecipientLookup(json: (array)$one->items[0], acceptAddresses: ($channel === 'email'))
+		);
+		$addresses = array_map(static fn (array $address): string => $address['address'], $resolved['addresses']);
+
+		return array_values(array_merge($resolved['uids'], $addresses));
+	}//end recipients()
 }//end class

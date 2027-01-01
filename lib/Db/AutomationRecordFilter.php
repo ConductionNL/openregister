@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/automation-run-records/specs/notificatie-engine/spec.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use Throwable;
  * The filters of an automation record read: kind, key prefix, schema, object
  * and a time range, plus a page. Empty strings mean "not filtered".
  *
- * @spec openspec/changes/automation-run-records/specs/notificatie-engine/spec.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 final class AutomationRecordFilter {
 
@@ -43,29 +43,93 @@ final class AutomationRecordFilter {
 	public const MAX_LIMIT = 500;
 
 	/**
+	 * The stored kind each outcome-route kind names.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	public const OUTCOME_KINDS = [
+		'notification' => AutomationRecord::KIND_NOTIFICATION,
+		'lifecycle'    => AutomationRecord::KIND_LIFECYCLE_ACTION,
+	];
+
+	/**
+	 * The kind, or '' for both.
+	 *
+	 * @var string
+	 */
+	public readonly string $kind;
+
+	/**
+	 * The key prefix, or '' for any key.
+	 *
+	 * @var string
+	 */
+	public readonly string $keyPrefix;
+
+	/**
+	 * The schema id, or ''.
+	 *
+	 * @var string
+	 */
+	public readonly string $schema;
+
+	/**
+	 * The object uuid, or ''.
+	 *
+	 * @var string
+	 */
+	public readonly string $object;
+
+	/**
+	 * The earliest moment (inclusive).
+	 *
+	 * @var DateTime|null
+	 */
+	public readonly ?DateTime $since;
+
+	/**
+	 * The latest moment (inclusive).
+	 *
+	 * @var DateTime|null
+	 */
+	public readonly ?DateTime $until;
+
+	/**
+	 * The page size.
+	 *
+	 * @var int
+	 */
+	public readonly int $limit;
+
+	/**
+	 * The page start.
+	 *
+	 * @var int
+	 */
+	public readonly int $offset;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string        $kind      The kind, or '' for both.
-	 * @param string        $keyPrefix The key prefix, or '' for any key.
-	 * @param string        $schema    The schema id, or ''.
-	 * @param string        $object    The object uuid, or ''.
-	 * @param DateTime|null $since     The earliest moment (inclusive).
-	 * @param DateTime|null $until     The latest moment (inclusive).
-	 * @param int           $limit     The page size.
-	 * @param int           $offset    The page start.
+	 * @param AutomationRecordScope  $scope  Kind, key prefix, schema and object; empty means not filtered.
+	 * @param AutomationRecordWindow $window The time range.
+	 * @param AutomationRecordPage   $page   The page.
 	 *
-	 * @spec openspec/changes/automation-run-records/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function __construct(
-		public readonly string $kind = '',
-		public readonly string $keyPrefix = '',
-		public readonly string $schema = '',
-		public readonly string $object = '',
-		public readonly ?DateTime $since = null,
-		public readonly ?DateTime $until = null,
-		public readonly int $limit = self::DEFAULT_LIMIT,
-		public readonly int $offset = 0,
+		AutomationRecordScope $scope=new AutomationRecordScope(),
+		AutomationRecordWindow $window=new AutomationRecordWindow(),
+		AutomationRecordPage $page=new AutomationRecordPage(),
 	) {
+		$this->kind      = $scope->kind;
+		$this->keyPrefix = $scope->keyPrefix;
+		$this->schema    = $scope->schema;
+		$this->object    = $scope->object;
+		$this->since     = $window->since;
+		$this->until     = $window->until;
+		$this->limit     = $page->limit;
+		$this->offset    = $page->offset;
 	}//end __construct()
 
 	/**
@@ -75,30 +139,79 @@ final class AutomationRecordFilter {
 	 *
 	 * @return self The filter.
 	 *
-	 * @spec openspec/changes/automation-run-records/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public static function fromParams(array $params): self {
+		return new self(
+			scope: new AutomationRecordScope(
+				kind: self::kindOf(params: $params),
+				keyPrefix: self::text(value: ($params['key'] ?? '')),
+				schema: self::text(value: ($params['schema'] ?? '')),
+				object: self::text(value: ($params['object'] ?? ''))
+			),
+			window: new AutomationRecordWindow(
+				since: self::moment(value: ($params['since'] ?? null)),
+				until: self::moment(value: ($params['until'] ?? null))
+			),
+			page: self::pageOf(params: $params)
+		);
+	}//end fromParams()
+
+	/**
+	 * The record kind asked for; an unknown kind reads as none.
+	 *
+	 * @param array<string, mixed> $params The query parameters.
+	 *
+	 * @return string The kind, or '' for every kind.
+	 */
+	private static function kindOf(array $params): string {
 		$kind = self::text(value: ($params['kind'] ?? ''));
 		if (in_array($kind, AutomationRecord::KINDS, true) === false) {
-			$kind = '';
+			return '';
 		}
 
+		return $kind;
+	}//end kindOf()
+
+	/**
+	 * The page asked for: a limit of zero or less is the default, a larger one is capped, a negative offset is zero.
+	 *
+	 * @param array<string, mixed> $params The query parameters.
+	 *
+	 * @return AutomationRecordPage The page.
+	 */
+	private static function pageOf(array $params): AutomationRecordPage {
 		$limit = (int)($params['limit'] ?? self::DEFAULT_LIMIT);
 		if ($limit <= 0) {
 			$limit = self::DEFAULT_LIMIT;
 		}
 
-		return new self(
-			kind: $kind,
-			keyPrefix: self::text(value: ($params['key'] ?? '')),
-			schema: self::text(value: ($params['schema'] ?? '')),
-			object: self::text(value: ($params['object'] ?? '')),
-			since: self::moment(value: ($params['since'] ?? null)),
-			until: self::moment(value: ($params['until'] ?? null)),
-			limit: min($limit, self::MAX_LIMIT),
-			offset: max(0, (int)($params['offset'] ?? 0))
-		);
-	}//end fromParams()
+		return new AutomationRecordPage(limit: min($limit, self::MAX_LIMIT), offset: max(0, (int)($params['offset'] ?? 0)));
+	}//end pageOf()
+
+	/**
+	 * A filter from the outcome route's parameters: `keyPrefix` names the key
+	 * prefix (`key` is still read when it is absent), and `kind` takes the
+	 * outcome kinds `notification` and `lifecycle`.
+	 *
+	 * @param array<string, mixed> $params The query parameters.
+	 *
+	 * @return self The filter.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	public static function fromOutcomeParams(array $params): self {
+		if (array_key_exists('keyPrefix', $params) === true) {
+			$params['key'] = $params['keyPrefix'];
+		}
+
+		if (is_string($params['kind'] ?? null) === true) {
+			$kind           = trim($params['kind']);
+			$params['kind'] = (self::OUTCOME_KINDS[$kind] ?? $kind);
+		}
+
+		return self::fromParams(params: $params);
+	}//end fromOutcomeParams()
 
 	/**
 	 * The same filter at another page.
@@ -108,18 +221,13 @@ final class AutomationRecordFilter {
 	 *
 	 * @return self The filter.
 	 *
-	 * @spec openspec/changes/automation-run-records/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function page(int $limit, int $offset): self {
 		return new self(
-			kind: $this->kind,
-			keyPrefix: $this->keyPrefix,
-			schema: $this->schema,
-			object: $this->object,
-			since: $this->since,
-			until: $this->until,
-			limit: $limit,
-			offset: $offset
+			scope: new AutomationRecordScope(kind: $this->kind, keyPrefix: $this->keyPrefix, schema: $this->schema, object: $this->object),
+			window: new AutomationRecordWindow(since: $this->since, until: $this->until),
+			page: new AutomationRecordPage(limit: $limit, offset: $offset)
 		);
 	}//end page()
 

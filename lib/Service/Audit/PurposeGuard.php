@@ -22,13 +22,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Audit;
 
-use OCA\OpenRegister\Db\AuditTrail\AuditedObject;
-use OCA\OpenRegister\Db\AuditTrail\PurposeRefusal;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\PurposeRefusal;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Decides whether a read needs a purpose, and refuses the ones that do not
@@ -53,15 +51,15 @@ class PurposeGuard implements PurposeGuardInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param PurposeRegistry  $registry The administered purpose list.
-	 * @param PurposeContext   $context  The purpose this request declared.
-	 * @param AuditTrailMapperInterface $audit    Records the refusal.
-	 * @param LoggerInterface  $logger   PSR-3 logger.
+	 * @param PurposeRegistry        $registry The administered purpose list.
+	 * @param PurposeContext         $context  The purpose this request declared.
+	 * @param AuditRecorderInterface $audit    Records the refusal.
+	 * @param LoggerInterface        $logger   PSR-3 logger.
 	 */
 	public function __construct(
 		private readonly PurposeRegistry $registry,
 		private readonly PurposeContext $context,
-		private readonly AuditTrailMapperInterface $audit,
+		private readonly AuditRecorderInterface $audit,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -133,7 +131,8 @@ class PurposeGuard implements PurposeGuardInterface {
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
-	public function enforce(?Register $register, ?Schema $schema): ?string {
+	#[\Override]
+	public function enforce(Register|null $register, Schema|null $schema): string|null {
 		if ($this->isRequired(register: $register, schema: $schema) === false) {
 			return null;
 		}
@@ -145,6 +144,31 @@ class PurposeGuard implements PurposeGuardInterface {
 			throw $refusal;
 		}
 	}//end enforce()
+
+	/**
+	 * Record the refusal on the trail.
+	 *
+	 * A refused read is the interesting event. "Who tried to read the BRP
+	 * without naming a grondslag" is a question a functionaris
+	 * gegevensbescherming asks, and a refusal that leaves no trace answers it
+	 * with silence. Fail-soft ({@see PurposeRefusalTrail::writeFailSoft()}).
+	 *
+	 * @param PurposeRefusedException $refusal The refusal to record.
+	 * @param PurposeReadScope        $scope   The register and schema being read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/verwerkingsregister-api/spec.md
+	 */
+	private function recordRefusal(PurposeRefusedException $refusal, PurposeReadScope $scope): void {
+		$trail = new PurposeRefusalTrail(logger: $this->logger);
+		$trail->writeFailSoft(
+			refusal: $refusal,
+			write: fn () => $this->audit->recordPurposeRefusal(
+				refusal: new PurposeRefusal(rule: $refusal->getRule(), purpose: $refusal->getPurpose(), target: $trail->targetOf(scope: $scope))
+			)
+		);
+	}//end recordRefusal()
 
 	/**
 	 * Whether a read of this table may run, without recording a refusal.
@@ -159,6 +183,7 @@ class PurposeGuard implements PurposeGuardInterface {
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
+	#[\Override]
 	public function allows(?Register $register, ?Schema $schema): bool {
 		if ($this->isRequired(register: $register, schema: $schema) === false) {
 			return true;
@@ -186,55 +211,8 @@ class PurposeGuard implements PurposeGuardInterface {
 		$resolved = $this->registry->requirePurpose(code: $this->context->declared());
 		$this->context->accept(purpose: $resolved['purpose'], activity: $resolved['activity']);
 
-		return $resolved['purpose']->getCode();
+		return (string) $resolved['purpose']->getCode();
 	}//end acceptDeclared()
-
-	/**
-	 * Record the refusal on the trail.
-	 *
-	 * A refused read is the interesting event. "Who tried to read the BRP
-	 * without naming a grondslag" is a question a functionaris
-	 * gegevensbescherming asks, and a refusal that leaves no trace answers it
-	 * with silence.
-	 *
-	 * Fail-soft: a refusal that cannot be recorded is still a refusal. The
-	 * read does not become permitted because the bookkeeping failed.
-	 *
-	 * @param PurposeRefusedException $refusal The refusal to record.
-	 * @param PurposeReadScope        $scope   The register and schema being read.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/verwerkingsregister-api/spec.md
-	 */
-	private function recordRefusal(PurposeRefusedException $refusal, PurposeReadScope $scope): void {
-		try {
-			$target = new AuditedObject(register: $scope->register?->getId(), schema: $scope->schema?->getId());
-			$this->audit->recordPurposeRefusal(
-				refusal: new PurposeRefusal(rule: $refusal->getRule(), purpose: $refusal->getPurpose(), target: $target)
-			);
-		} catch (Throwable $e) {
-			$this->logUnrecordedRefusal(refusal: $refusal, error: $e);
-		}
-	}//end recordRefusal()
-
-	/**
-	 * Log a refusal that could not be recorded on the trail.
-	 *
-	 * @param PurposeRefusedException $refusal The refusal.
-	 * @param Throwable               $error   Why recording it failed.
-	 *
-	 * @return void
-	 */
-	private function logUnrecordedRefusal(PurposeRefusedException $refusal, Throwable $error): void {
-		$this->logger->error(
-			message: '[Doelbinding] The refusal could not be recorded on the trail.',
-			context: [
-				'rule' => $refusal->getRule(),
-				'error' => $error->getMessage(),
-			]
-		);
-	}//end logUnrecordedRefusal()
 
 	/**
 	 * Whether the schema, or failing that its register, asks for doelbinding.
@@ -246,7 +224,7 @@ class PurposeGuard implements PurposeGuardInterface {
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
-	private function annotated(?Register $register, ?Schema $schema): bool {
+	private function annotated(Register|null $register, Schema|null $schema): bool {
 		if ($schema !== null && $this->readsTrue(configuration: $schema->getConfiguration()) === true) {
 			return true;
 		}

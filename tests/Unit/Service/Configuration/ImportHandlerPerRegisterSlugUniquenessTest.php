@@ -205,15 +205,17 @@ class ImportHandlerPerRegisterSlugUniquenessTest extends TestCase {
 				schemas: $this->schemaMapper,
 				tables: $objectEntityMapper
 			),
-			records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
-				configurations: $configurationMapper,
-				mappings: $mappingMapper,
-				appConfig: $appConfig
-			),
-			schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
-			logger: $logger,
-			appDataPath: '/tmp',
-			objectService: $objectService
+			services: new \OCA\OpenRegister\Service\Configuration\ImportHandlerServices(
+				records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
+					configurations: $configurationMapper,
+					mappings: $mappingMapper,
+					appConfig: $appConfig
+				),
+				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
+				objectService: $objectService,
+				appDataPath: '/tmp',
+				logger: $logger
+			)
 		);
 
 	}//end setUp()
@@ -456,15 +458,17 @@ class ImportHandlerPerRegisterSlugUniquenessTest extends TestCase {
 				schemas: $appScoped,
 				tables: $this->createMock(MagicMapper::class)
 			),
-			records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
-				configurations: $this->createMock(ConfigurationMapper::class),
-				mappings: $this->createMock(MappingMapper::class),
-				appConfig: $this->createMock(IAppConfig::class)
-			),
-			schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
-			logger: $this->createMock(LoggerInterface::class),
-			appDataPath: '/tmp',
-			objectService: $this->createMock(ObjectService::class)
+			services: new \OCA\OpenRegister\Service\Configuration\ImportHandlerServices(
+				records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
+					configurations: $this->createMock(ConfigurationMapper::class),
+					mappings: $this->createMock(MappingMapper::class),
+					appConfig: $this->createMock(IAppConfig::class)
+				),
+				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
+				objectService: $this->createMock(ObjectService::class),
+				appDataPath: '/tmp',
+				logger: $this->createMock(LoggerInterface::class)
+			)
 		);
 
 		$result = $handler->importSchema(
@@ -512,15 +516,17 @@ class ImportHandlerPerRegisterSlugUniquenessTest extends TestCase {
 				schemas: $mapper,
 				tables: $this->createMock(MagicMapper::class)
 			),
-			records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
-				configurations: $this->createMock(ConfigurationMapper::class),
-				mappings: $this->createMock(MappingMapper::class),
-				appConfig: $this->createMock(IAppConfig::class)
-			),
-			schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
-			logger: $this->createMock(LoggerInterface::class),
-			appDataPath: '/tmp',
-			objectService: $this->createMock(ObjectService::class)
+			services: new \OCA\OpenRegister\Service\Configuration\ImportHandlerServices(
+				records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
+					configurations: $this->createMock(ConfigurationMapper::class),
+					mappings: $this->createMock(MappingMapper::class),
+					appConfig: $this->createMock(IAppConfig::class)
+				),
+				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
+				objectService: $this->createMock(ObjectService::class),
+				appDataPath: '/tmp',
+				logger: $this->createMock(LoggerInterface::class)
+			)
 		);
 
 		$result = $handler->importSchema(
@@ -587,6 +593,8 @@ class ImportHandlerPerRegisterSlugUniquenessTest extends TestCase {
 	 * three minutes apart (29 Sep) left 17 slugs twice: the first run's rows
 	 * were never linked to the register, so the second, scoped to the
 	 * register's list, created every one again.
+	 *
+	 * @spec openspec/specs/schema-import/spec.md#scenario-a-row-an-earlier-import-left-unlinked
 	 */
 	public function testAnAppsOwnUnlinkedSchemaIsAdoptedNotForked(): void {
 		$this->wireOrphanLookups();
@@ -601,6 +609,7 @@ class ImportHandlerPerRegisterSlugUniquenessTest extends TestCase {
 
 		$this->assertSame($orphan->getId(), $result['schemas'][0]->getId());
 		$this->assertCount(1, $this->schemaStore, 'no twin row');
+		$this->assertSame('1.0.1', $orphan->getVersion(), 'the adopted row is updated to the imported version');
 		$this->assertSame([50], array_map('intval', $this->registerStore['dossiq']->getSchemas()));
 
 	}//end testAnAppsOwnUnlinkedSchemaIsAdoptedNotForked()

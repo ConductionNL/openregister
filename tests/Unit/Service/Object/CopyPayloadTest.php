@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/records-copy-with-links/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
+ * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
  */
 
 declare(strict_types=1);
@@ -15,12 +15,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\CopyPayload;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\CopyPayload
- * @uses   \OCA\OpenRegister\Db\Schema
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\CopyPayload::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class CopyPayloadTest extends TestCase {
 
 	/**
@@ -53,7 +54,7 @@ final class CopyPayloadTest extends TestCase {
 			schema: $this->schema()
 		);
 
-		$this->assertSame(expected: ['naam' => 'Zaaksysteem B', 'tags' => ['a', 'b'], 'leverancier' => 'Conduction'], actual: $body);
+		$this->assertSame(['naam' => 'Zaaksysteem B', 'tags' => ['a', 'b'], 'leverancier' => 'Conduction'], $body);
 	}//end testTheFieldsCarryOverAndTheOverridesWin()
 
 	/**
@@ -71,7 +72,7 @@ final class CopyPayloadTest extends TestCase {
 			schema: $this->schema()
 		);
 
-		$this->assertSame(expected: ['naam' => 'Zaaksysteem A'], actual: $body);
+		$this->assertSame(['naam' => 'Zaaksysteem A'], $body);
 	}//end testTheIdentityIsNeverCopied()
 
 	/**
@@ -86,6 +87,6 @@ final class CopyPayloadTest extends TestCase {
 			schema: $this->schema()
 		);
 
-		$this->assertSame(expected: ['naam' => 'Zaaksysteem A'], actual: $body);
+		$this->assertSame(['naam' => 'Zaaksysteem A'], $body);
 	}//end testAnOverrideCannotSetTheIdentity()
 }//end class

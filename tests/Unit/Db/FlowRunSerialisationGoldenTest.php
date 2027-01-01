@@ -21,15 +21,16 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
 use OCA\OpenRegister\Db\FlowRun;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
 /**
  * Golden field types and serialisation for FlowRun.
- *
- * @covers \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  */
+#[CoversClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 final class FlowRunSerialisationGoldenTest extends TestCase {
 
 	/**
@@ -55,6 +56,7 @@ final class FlowRunSerialisationGoldenTest extends TestCase {
 		'subjectSchema' => 'string',
 		'triggeredBy' => 'string',
 		'runAs' => 'string',
+		'credentialIdentity' => 'string',
 		'trigger' => 'string',
 		'organisation' => 'string',
 		'error' => 'string',
@@ -91,6 +93,7 @@ final class FlowRunSerialisationGoldenTest extends TestCase {
 		'subjectSchema' => null,
 		'triggeredBy' => null,
 		'runAs' => null,
+		'credentialIdentity' => null,
 		'trigger' => null,
 		'organisation' => null,
 		'error' => null,
@@ -98,7 +101,11 @@ final class FlowRunSerialisationGoldenTest extends TestCase {
 		'parentRunUuid' => null,
 		'correlationKey' => null,
 		'created' => null,
-		'updated' => null,
+		'updated' => null,		'mode' => 'run',
+		'summary' => [
+			'outcomes' => ['created' => 0, 'updated' => 0, 'unchanged' => 0, 'kept' => 0, 'deleted' => 0, 'skipped' => 0, 'failed' => 0],
+			'steps' => [],
+		],
 	];
 
 	/**
@@ -139,6 +146,7 @@ final class FlowRunSerialisationGoldenTest extends TestCase {
 		'subjectSchema' => 'subjectSchema-v',
 		'triggeredBy' => 'triggeredBy-v',
 		'runAs' => 'runAs-v',
+		'credentialIdentity' => 'credentialIdentity-v',
 		'trigger' => 'trigger-v',
 		'organisation' => 'organisation-v',
 		'error' => 'error-v',
@@ -146,7 +154,11 @@ final class FlowRunSerialisationGoldenTest extends TestCase {
 		'parentRunUuid' => 'parentRunUuid-v',
 		'correlationKey' => 'correlationKey-v',
 		'created' => '2026-01-02T03:04:05+00:00',
-		'updated' => '2026-01-02T03:04:05+00:00',
+		'updated' => '2026-01-02T03:04:05+00:00',		'mode' => 'run',
+		'summary' => [
+			'outcomes' => ['created' => 0, 'updated' => 0, 'unchanged' => 0, 'kept' => 0, 'deleted' => 0, 'skipped' => 0, 'failed' => 0],
+			'steps' => [],
+		],
 	];
 
 	/**

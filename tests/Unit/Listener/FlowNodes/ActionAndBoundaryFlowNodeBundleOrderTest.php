@@ -29,9 +29,12 @@ use OCA\OpenRegister\Listener\FlowNodes\CoreFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\WaitFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\OutputFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ObjectLookupFlowNodes;
+use OCA\OpenRegister\Listener\FlowNodes\EnrichFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ObjectChangeFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ItemLoopFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ItemListFlowNodes;
+use OCA\OpenRegister\Listener\FlowNodes\ItemCombineFlowNodes;
+use OCA\OpenRegister\Listener\FlowNodes\JoinFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\HandOffFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\FieldFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\EvaluationFlowNodes;
@@ -46,6 +49,7 @@ use OCA\OpenRegister\Listener\FlowNodes\ObjectFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ReshapingFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\RoutingFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\TriggerFlowNodes;
+use OCA\OpenRegister\Listener\FlowNodes\DateAndWebhookTriggerFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\WaitAndBranchFlowNodes;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\Nodes\ActionInputsNodeInterface;
@@ -63,6 +67,8 @@ use OCA\OpenRegister\Service\Flow\Nodes\LockObjectNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\LoopNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\MapNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\MergeNodeInterface;
+use OCA\OpenRegister\Service\Flow\Nodes\AuditTrailNodeInterface;
+use OCA\OpenRegister\Service\Flow\Nodes\ExtendInputNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectReadNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\PortalTaskNodeInterface;
@@ -73,7 +79,10 @@ use OCA\OpenRegister\Service\Flow\Nodes\SendTalkMessageNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\SetFieldsNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\SubFlowNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\SwitchNodeInterface;
+use OCA\OpenRegister\Service\Flow\Nodes\TagObjectNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\TransitionNodeInterface;
+use OCA\OpenRegister\Service\Flow\Nodes\TriggerCalendarNodeInterface;
+use OCA\OpenRegister\Service\Flow\Nodes\TriggerWebhookNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerManualNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerObjectNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerScheduleNodeInterface;
@@ -120,7 +129,7 @@ class ActionAndBoundaryFlowNodeBundleOrderTest extends TestCase {
 	private function dataShaping(): DataShapingFlowNodes {
 		return new DataShapingFlowNodes(
 			new FieldFlowNodes($this->node('setFields', SetFieldsNodeInterface::class), $this->node('actionInputs', ActionInputsNodeInterface::class)),
-			new ItemListFlowNodes($this->node('explode', ExplodeNodeInterface::class), $this->node('filter', FilterNodeInterface::class)),
+			new ItemListFlowNodes($this->node('explode', ExplodeNodeInterface::class), $this->node('filter', FilterNodeInterface::class), new ItemCombineFlowNodes($this->node('aggregate', \OCA\OpenRegister\Service\Flow\Nodes\AggregateNodeInterface::class), new JoinFlowNodes($this->node('antiJoin', \OCA\OpenRegister\Service\Flow\Nodes\AntiJoinNodeInterface::class), $this->node('join', \OCA\OpenRegister\Service\Flow\Nodes\JoinNodeInterface::class))), $this->node('collect', \OCA\OpenRegister\Service\Flow\Nodes\CollectNodeInterface::class)),
 		);
 	}
 
@@ -140,8 +149,9 @@ class ActionAndBoundaryFlowNodeBundleOrderTest extends TestCase {
 
 	private function objects(): ObjectFlowNodes {
 		return new ObjectFlowNodes(
-			new ObjectChangeFlowNodes($this->node('objectWrite', ObjectWriteNodeInterface::class), $this->node('transition', TransitionNodeInterface::class)),
-			new ObjectLookupFlowNodes($this->node('linkObject', LinkObjectNodeInterface::class), $this->node('objectRead', ObjectReadNodeInterface::class)),
+			new ObjectChangeFlowNodes($this->node('objectWrite', ObjectWriteNodeInterface::class), $this->node('transition', TransitionNodeInterface::class), $this->node('tagObject', TagObjectNodeInterface::class)),
+			new \OCA\OpenRegister\Listener\FlowNodes\ObjectInteractionFlowNodes($this->node('objectNote', \OCA\OpenRegister\Service\Flow\Nodes\ObjectNoteNodeInterface::class), $this->node('objectFollow', \OCA\OpenRegister\Service\Flow\Nodes\ObjectFollowNodeInterface::class)),
+			new ObjectLookupFlowNodes($this->node('linkObject', LinkObjectNodeInterface::class), $this->node('objectRead', ObjectReadNodeInterface::class), $this->node('auditTrail', AuditTrailNodeInterface::class), new EnrichFlowNodes($this->node('extendInput', ExtendInputNodeInterface::class), $this->node('entityRead', \OCA\OpenRegister\Service\Flow\Nodes\EntityReadNodeInterface::class))),
 		);
 	}
 
@@ -157,6 +167,7 @@ class ActionAndBoundaryFlowNodeBundleOrderTest extends TestCase {
 			$this->node('sendNotification', SendNotificationNodeInterface::class),
 			$this->node('sendEmail', SendEmailNodeInterface::class),
 			$this->node('sendTalkMessage', SendTalkMessageNodeInterface::class),
+			$this->node('surveyInvite', \OCA\OpenRegister\Service\Flow\Nodes\SurveyInviteNodeInterface::class),
 		);
 	}
 
@@ -186,6 +197,7 @@ class ActionAndBoundaryFlowNodeBundleOrderTest extends TestCase {
 			$this->node('triggerObject', TriggerObjectNodeInterface::class),
 			$this->node('triggerSchedule', TriggerScheduleNodeInterface::class),
 			$this->node('triggerManual', TriggerManualNodeInterface::class),
+			new DateAndWebhookTriggerFlowNodes($this->node('triggerCalendar', TriggerCalendarNodeInterface::class), $this->node('triggerWebhook', TriggerWebhookNodeInterface::class)),
 		);
 	}
 
@@ -196,7 +208,7 @@ class ActionAndBoundaryFlowNodeBundleOrderTest extends TestCase {
 
 	public function testMessagingListsNotificationEmailTalk(): void {
 		$nodes = $this->messaging()->nodes();
-		$this->assertSame($this->pick(['sendNotification', 'sendEmail', 'sendTalkMessage']), $nodes);
+		$this->assertSame($this->pick(['sendNotification', 'sendEmail', 'sendTalkMessage', 'surveyInvite']), $nodes);
 	}
 
 	public function testHumanTasksListUserTaskThenPortalTask(): void {
@@ -211,7 +223,7 @@ class ActionAndBoundaryFlowNodeBundleOrderTest extends TestCase {
 
 	public function testTriggersListObjectScheduleManual(): void {
 		$nodes = $this->triggers()->nodes();
-		$this->assertSame($this->pick(['triggerObject', 'triggerSchedule', 'triggerManual']), $nodes);
+		$this->assertSame($this->pick(['triggerObject', 'triggerSchedule', 'triggerManual', 'triggerCalendar', 'triggerWebhook']), $nodes);
 	}
 
 	public function testActionsFlattenReshapingMessagingHumanThenLocks(): void {
@@ -223,7 +235,7 @@ class ActionAndBoundaryFlowNodeBundleOrderTest extends TestCase {
 		$this->assertSame(
 			$this->pick([
 				'flowState', 'map', 'iterate', 'decisionTable',
-				'sendNotification', 'sendEmail', 'sendTalkMessage',
+				'sendNotification', 'sendEmail', 'sendTalkMessage', 'surveyInvite',
 				'userTask', 'portalTask',
 				'lockObject', 'unlockObject',
 			]),
@@ -235,7 +247,7 @@ class ActionAndBoundaryFlowNodeBundleOrderTest extends TestCase {
 		$boundary = new BoundaryFlowNodes($this->cases(), $this->triggers());
 
 		$this->assertSame(
-			$this->pick(['caseOpen', 'caseAdvance', 'triggerObject', 'triggerSchedule', 'triggerManual']),
+			$this->pick(['caseOpen', 'caseAdvance', 'triggerObject', 'triggerSchedule', 'triggerManual', 'triggerCalendar', 'triggerWebhook']),
 			$boundary->nodes()
 		);
 	}

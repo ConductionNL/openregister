@@ -27,7 +27,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
+ * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
  */
 
 declare(strict_types=1);
@@ -61,11 +61,13 @@ use OCA\OpenRegister\Service\Flow\FlowStreamWalkLimits;
 use OCA\OpenRegister\Service\Flow\FlowStreamWalkParts;
 use OCA\OpenRegister\Service\Flow\FlowSuspension;
 use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
-use OCA\OpenRegister\Service\Object\RunLockRegistry;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectRunLocksInterface;
 use OCA\OpenRegister\Tests\Unit\Db\FluentQueryBuilderTrait;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -75,6 +77,7 @@ use stdClass;
  * A mapper that reads its locked row from memory and writes through the real
  * `update()` — the dispatch predicate under test.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class InMemoryFlowRunMapper extends FlowRunMapper {
 
 	/**
@@ -152,70 +155,74 @@ class LockLifecycleDispatcher implements FlowStepDispatcher {
 
 /**
  * Release layer 1, end to end.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowRunCommit
- * @covers \OCA\OpenRegister\Service\Flow\FlowStreamWalk
- * @uses \OCA\OpenRegister\Service\Flow\FlowStreamClosure
- * @uses \OCA\OpenRegister\Service\Flow\FlowStreamRef
- * @uses \OCA\OpenRegister\Service\Flow\FlowStreamRelease
- * @uses \OCA\OpenRegister\Service\Flow\FlowStreamHalt
- * @uses \OCA\OpenRegister\Service\Flow\FlowStreamEntries
- * @uses \OCA\OpenRegister\Service\Flow\FlowStreamVisits
- * @covers \OCA\OpenRegister\Listener\FlowRunLockReleaseListener
- * @uses \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\Db\FlowRunMapper
- * @uses \OCA\OpenRegister\Db\FlowRunStep
- * @uses \OCA\OpenRegister\Db\FlowStream
- * @uses \OCA\OpenRegister\Service\Flow\FlowDefinitionBuilder
- * @uses \OCA\OpenRegister\Service\Flow\FlowEngine
- * @uses \OCA\OpenRegister\Service\Flow\FlowFiring
- * @uses \OCA\OpenRegister\Service\Flow\FlowFiringResult
- * @uses \OCA\OpenRegister\Service\Flow\FlowGraph
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemPlacement
- * @uses \OCA\OpenRegister\Service\Flow\FlowItems
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunMarkingStore
- * @uses \OCA\OpenRegister\Service\Flow\FlowHopAdvance
- * @uses \OCA\OpenRegister\Service\Flow\FlowHopRouting
- * @uses \OCA\OpenRegister\Service\Flow\FlowHopPlan
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunStart
- * @uses \OCA\OpenRegister\Service\Flow\FlowStreamHop
- * @uses \OCA\OpenRegister\Service\Flow\FlowStreamPass
- * @uses \OCA\OpenRegister\Service\Flow\FlowSuspension
- * @uses \OCA\OpenRegister\Service\Flow\FlowTokenRouter
- * @uses \OCA\OpenRegister\Event\FlowRunTerminalEvent
- * @uses \OCA\OpenRegister\Service\Flow\FlowStop
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionSecrets
- * @uses \OCA\OpenRegister\Service\Flow\FlowHop
- * @uses \OCA\OpenRegister\Service\Flow\FlowWalkHop
- * @uses \OCA\OpenRegister\Service\Flow\FlowWalkPass
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeDeclarations
- * @uses \OCA\OpenRegister\Service\Flow\LoweredFlow
- * @uses \OCA\OpenRegister\Service\Flow\ClaimPass
- * @uses \OCA\OpenRegister\Service\Flow\EdgeArrival
- * @uses \OCA\OpenRegister\Service\Flow\FiringClaim
- * @uses \OCA\OpenRegister\Service\Flow\FlowCommitWrite
- * @uses \OCA\OpenRegister\Service\Flow\FlowEngineServices
- * @uses \OCA\OpenRegister\Service\Flow\FlowExitChoice
- * @uses \OCA\OpenRegister\Service\Flow\FlowExpression
- * @uses \OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions
- * @uses \OCA\OpenRegister\Service\Flow\FlowFiringCommitRun
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemOptions
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemShape
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeExits
- * @uses \OCA\OpenRegister\Service\Flow\FlowPassFiring
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunCommitRows
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunEnding
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunOrigin
- * @uses \OCA\OpenRegister\Service\Flow\FlowStepOutcome
- * @uses \OCA\OpenRegister\Service\Flow\FlowStepOutput
- * @uses \OCA\OpenRegister\Service\Flow\FlowStreamWalkLimits
- * @uses \OCA\OpenRegister\Service\Flow\FlowStreamWalkParts
- * @uses \OCA\OpenRegister\Service\Flow\ItemFiring
- * @uses \OCA\OpenRegister\Service\Flow\ItemSeed
- * @uses \OCA\OpenRegister\Service\Registers\EntityEventPublisher
- * @uses \OCA\OpenRegister\Service\Flow\FlowStateDelta
- * @uses \OCA\OpenRegister\Service\Flow\FlowErrorPolicy
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowRunCommit::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowStreamWalk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStreamClosure::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStreamRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStreamRelease::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStreamHalt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStreamEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStreamVisits::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\FlowRunLockReleaseListener::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunStep::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowStream::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDefinitionBuilder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowEngine::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowFiring::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowFiringResult::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowGraph::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemPlacement::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMarkingStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopAdvance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopRouting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopAttempts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopPlan::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunStart::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStreamHop::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStreamPass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSuspension::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTokenRouter::class)]
+#[UsesClass(\OCA\OpenRegister\Event\FlowRunTerminalEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStop::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionSecrets::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHop::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkHop::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkLimit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkPass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\LoweredFlow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\ClaimPass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\EdgeArrival::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FiringClaim::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowCommitWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowEngineServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExitChoice::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpression::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowFiringCommitRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeExits::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowPassFiring::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunCommitRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunEnding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunOrigin::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepOutcome::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepOutput::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStreamWalkLimits::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStreamWalkParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\ItemFiring::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\ItemSeed::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\EntityEventPublisher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStateDelta::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowErrorPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepRetry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepFailure::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunValues::class)]
 class RunLockReleaseTerminalityTest extends TestCase {
 	use FluentQueryBuilderTrait;
 
@@ -271,7 +278,7 @@ class RunLockReleaseTerminalityTest extends TestCase {
 
 		// The listener, wired to the dispatcher exactly as Application.php
 		// wires it, over a registry that records what it was asked to release.
-		$registry = $this->createMock(RunLockRegistry::class);
+		$registry = $this->createMock(ObjectRunLocksInterface::class);
 		$registry->method('releaseRunLocks')->willReturnCallback(function (string $runUuid): int {
 			$this->released[] = $runUuid;
 			return 1;

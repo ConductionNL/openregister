@@ -92,7 +92,7 @@ final class SearchResultShaperTest extends TestCase {
 	#[DataProvider('countFlags')]
 	public function testACountRequestAnswersWithTheNumberOfRows(bool|string $flag): void {
 		$shaper = $this->shaper();
-		$this->render->expects($this->never())->method('renderEntities');
+		$this->render->expects($this->never())->method('renderRows');
 
 		$this->assertSame(3, $shaper->shape([$this->row('1'), $this->row('1'), $this->row('2')], new SearchRenderRequest(['_count' => $flag], true, true)));
 	}
@@ -109,7 +109,7 @@ final class SearchResultShaperTest extends TestCase {
 		$shaper = $this->shaper();
 		$this->schemaProperties = ['plain' => ['name' => ['type' => 'string']]];
 		$rows = [$this->row('plain'), $this->row('plain')];
-		$this->render->expects($this->never())->method('renderEntities');
+		$this->render->expects($this->never())->method('renderRows');
 
 		$this->assertSame($rows, $shaper->shape($rows, new SearchRenderRequest([], true, true)));
 		$this->assertSame(['plain' => 1], $this->lookups, 'A schema is looked up once per result, not once per row.');
@@ -117,7 +117,7 @@ final class SearchResultShaperTest extends TestCase {
 
 	public function testAnEmptyResultPassesThroughWithoutLookingUpSchemas(): void {
 		$shaper = $this->shaper();
-		$this->render->expects($this->never())->method('renderEntities');
+		$this->render->expects($this->never())->method('renderRows');
 
 		$this->assertSame([], $shaper->shape([], new SearchRenderRequest([], true, true)));
 		$this->assertSame([], $this->lookups);
@@ -133,7 +133,7 @@ final class SearchResultShaperTest extends TestCase {
 	public function testAMissingSchemaCountsAsNoPropertyAuthorization(): void {
 		$shaper = $this->shaper();
 		$rows = [$this->row('ghost')];
-		$this->render->expects($this->never())->method('renderEntities');
+		$this->render->expects($this->never())->method('renderRows');
 
 		$this->assertSame($rows, $shaper->shape($rows, new SearchRenderRequest([], true, true)));
 		$this->assertSame(['ghost' => 1], $this->lookups);
@@ -147,8 +147,8 @@ final class SearchResultShaperTest extends TestCase {
 		];
 		$rows = [$this->row('plain'), $this->row('guarded'), $this->row('never-looked-up')];
 		$rendered = [['rendered' => true]];
-		$this->render->expects($this->once())->method('renderEntities')
-			->with($rows, [], null, null, null, false, true)
+		$this->render->expects($this->once())->method('renderRows')
+			->with($rows, new \OCA\OpenRegister\Kernel\Contracts\RenderSelection([], null, null, null), false, true)
 			->willReturn($rendered);
 
 		$this->assertSame($rendered, $shaper->shape($rows, new SearchRenderRequest([], false, true)));
@@ -168,8 +168,8 @@ final class SearchResultShaperTest extends TestCase {
 	public function testAQueryThatAsksForRenderingIsRenderedWithItsOptions(array $query, array $extend, ?array $filter, ?array $fields, ?array $unset): void {
 		$shaper = $this->shaper();
 		$rows = [$this->row('plain')];
-		$this->render->expects($this->once())->method('renderEntities')
-			->with($rows, $extend, $filter, $fields, $unset, true, false)
+		$this->render->expects($this->once())->method('renderRows')
+			->with($rows, new \OCA\OpenRegister\Kernel\Contracts\RenderSelection($extend, $filter, $fields, $unset), true, false)
 			->willReturn(['shaped']);
 
 		$this->assertSame(['shaped'], $shaper->shape($rows, new SearchRenderRequest($query, true, false)));
@@ -180,7 +180,7 @@ final class SearchResultShaperTest extends TestCase {
 		$shaper = $this->shaper();
 		$this->schemaProperties = ['plain' => []];
 		$rows = [$this->row('plain')];
-		$this->render->expects($this->never())->method('renderEntities');
+		$this->render->expects($this->never())->method('renderRows');
 
 		$this->assertSame($rows, $shaper->shape($rows, new SearchRenderRequest(['_extend' => [], '_fields' => '', '_filter' => null, '_unset' => []], true, true)));
 	}

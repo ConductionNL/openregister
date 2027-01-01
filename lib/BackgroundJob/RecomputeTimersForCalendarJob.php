@@ -26,17 +26,15 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/calendar-change-recomputes-timers/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
-use OCA\OpenRegister\Db\IdCursor;
 use OCA\OpenRegister\Kernel\Contracts\FlowTimerControlInterface;
 use OCA\OpenRegister\Db\FlowTimer;
-use OCA\OpenRegister\Db\FlowTimerMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\TimerAnchorMove;
 use OCA\OpenRegister\Kernel\Contracts\TimerChange;
 use OCA\OpenRegister\Service\Flow\Timer\CalendarBatch;
@@ -48,16 +46,16 @@ use Throwable;
 /**
  * Recomputes every open timer measured against one changed calendar.
  *
- * @spec openspec/changes/calendar-change-recomputes-timers/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 class RecomputeTimersForCalendarJob extends QueuedJob implements CalendarRecomputeJobInterface {
 
 	/**
-	 * Where the timers are.
+	 * The open timers, paged.
 	 *
-	 * @var FlowTimerMapperInterface
+	 * @var OpenTimerPages
 	 */
-	private readonly FlowTimerMapperInterface $timers;
+	private readonly OpenTimerPages $pages;
 
 	/**
 	 * The supersession path, reused whole.
@@ -92,7 +90,7 @@ class RecomputeTimersForCalendarJob extends QueuedJob implements CalendarRecompu
 	) {
 		$this->logger = $runtime->logger;
 		parent::__construct(time: $runtime->time);
-		$this->timers = $services->timers;
+		$this->pages = new OpenTimerPages(timers: $services->timers);
 		$this->service = $services->service;
 		$this->recompute = $services->recompute;
 	}//end __construct()
@@ -104,44 +102,18 @@ class RecomputeTimersForCalendarJob extends QueuedJob implements CalendarRecompu
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/calendar-change-recomputes-timers/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
-		$arguments = [];
-		if (is_array($argument) === true) {
-			$arguments = $argument;
-		}
-
-		$slug = trim((string)($arguments['slug'] ?? ''));
-		$version = trim((string)($arguments['version'] ?? ''));
-
+		[$slug, $version] = $this->slugAndVersion(argument: $argument);
 		if ($slug === '' || $version === '') {
 			$this->logger->warning('[RecomputeTimersForCalendarJob] queued without a slug and a version; nothing to do');
 			return;
 		}
 
 		try {
-			$counts = $this->recompute->recompute(batch: new CalendarBatch(
-				slug: $slug,
-				version: $version,
-				timers: $this->candidates(slug: $slug),
-				supersede: function (FlowTimer $timer): void {
-					// The EXISTING supersession path, reused whole: it writes
-					// the history and re-inherits the rungs that have already
-					// fired, so a calendar change lands in the ledger looking
-					// like an anchor move with a different reason. The anchor
-					// itself has NOT moved, so it is handed back unchanged —
-					// what moved is the calendar under it.
-					$this->service->supersede(
-						move: new TimerAnchorMove(uuid: (string)$timer->getUuid(), anchorEventAt: ($timer->getAnchorAt() ?? $timer->getRunningSince())),
-						change: new TimerChange(reason: CalendarRecomputeInterface::REASON, actor: CalendarRecomputeInterface::ACTOR)
-					);
-				}
-			));
-
-			if ($counts['skipped'] === false) {
-				$this->recompute->markRan(slug: $slug, version: $version);
-			}
+			$this->recomputeCalendar(slug: $slug, version: $version);
 		} catch (Throwable $e) {
 			// 🔴 The mark is NOT written on a failure, deliberately. A pass that
 			// died halfway must be allowed to run again; marking it done would
@@ -150,8 +122,69 @@ class RecomputeTimersForCalendarJob extends QueuedJob implements CalendarRecompu
 			$this->logger->error(
 				sprintf('[RecomputeTimersForCalendarJob] %s version %s failed: %s', $slug, $version, $e->getMessage())
 			);
-		}//end try
+		}
 	}//end run()
+
+	/**
+	 * The trimmed slug and version from the queued argument; empty when absent.
+	 *
+	 * @param mixed $argument `['slug' => string, 'version' => string]`.
+	 *
+	 * @return array{0: string, 1: string} The slug and the version.
+	 */
+	private function slugAndVersion($argument): array {
+		$arguments = [];
+		if (is_array($argument) === true) {
+			$arguments = $argument;
+		}
+
+		return [
+			trim((string)($arguments['slug'] ?? '')),
+			trim((string)($arguments['version'] ?? '')),
+		];
+	}//end slugAndVersion()
+
+	/**
+	 * Re-project the open timers against one calendar version and mark it ran unless skipped.
+	 *
+	 * @param string $slug    The changed calendar.
+	 * @param string $version Its new version.
+	 *
+	 * @return void
+	 */
+	private function recomputeCalendar(string $slug, string $version): void {
+		$counts = $this->recompute->recompute(batch: new CalendarBatch(
+			slug: $slug,
+			version: $version,
+			timers: $this->candidates(slug: $slug),
+			supersede: $this->supersedeTimer(...)
+		));
+
+		if ($counts['skipped'] === false) {
+			$this->recompute->markRan(slug: $slug, version: $version);
+		}
+	}//end recomputeCalendar()
+
+	/**
+	 * Supersede one timer whose moment moved under a calendar change.
+	 *
+	 * The EXISTING supersession path, reused whole: it writes the history and
+	 * re-inherits the rungs that have already fired, so a calendar change lands
+	 * in the ledger looking like an anchor move with a different reason. The
+	 * anchor itself has NOT moved, so it is handed back unchanged — what moved
+	 * is the calendar under it.
+	 *
+	 * @param FlowTimer $timer  The timer.
+	 * @param string    $reason Why it moved.
+	 *
+	 * @return void
+	 */
+	private function supersedeTimer(FlowTimer $timer, string $reason): void {
+		$this->service->supersede(
+			move: new TimerAnchorMove(uuid: (string)$timer->getUuid(), anchorEventAt: ($timer->getAnchorAt() ?? $timer->getRunningSince())),
+			change: new TimerChange(reason: $reason, actor: CalendarRecomputeInterface::ACTOR)
+		);
+	}//end supersedeTimer()
 
 	/**
 	 * The open timers, in bounded pages ordered by id (D-2).
@@ -180,33 +213,19 @@ class RecomputeTimersForCalendarJob extends QueuedJob implements CalendarRecompu
 	 */
 	private function candidates(string $slug): \Generator {
 		foreach ([FlowTimer::STATE_ARMED, FlowTimer::STATE_SUSPENDED] as $state) {
-			$afterId = 0;
-			while (true) {
-				try {
-					$page = $this->timers->findByStatePaged(
-						state: $state,
-						cursor: new IdCursor(afterId: $afterId, limit: CalendarRecomputeInterface::BATCH)
-					);
-				} catch (Throwable $e) {
-					$this->logger->error(
-						sprintf('[RecomputeTimersForCalendarJob] could not page %s timers for %s: %s', $state, $slug, $e->getMessage())
-					);
-					return;
-				}
+			$inState = $this->pages->inState(state: $state);
+			foreach ($inState as $timer) {
+				yield $timer;
+			}
 
-				if ($page === []) {
-					break;
-				}
-
-				foreach ($page as $timer) {
-					$afterId = max($afterId, (int)$timer->getId());
-					yield $timer;
-				}
-
-				if (count($page) < CalendarRecomputeInterface::BATCH) {
-					break;
-				}
-			}//end while
-		}//end foreach
+			// An unreadable page ends the whole walk, not only this state.
+			$failure = $inState->getReturn();
+			if ($failure instanceof Throwable) {
+				$this->logger->error(
+					sprintf('[RecomputeTimersForCalendarJob] could not page %s timers for %s: %s', $state, $slug, $failure->getMessage())
+				);
+				return;
+			}
+		}
 	}//end candidates()
 }//end class

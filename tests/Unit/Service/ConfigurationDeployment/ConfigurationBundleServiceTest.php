@@ -24,16 +24,18 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\ConfigurationDeployment;
+namespace OCA\OpenRegister\Tests\Unit\Service\ConfigurationDeployment;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationAddress;
+use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationMatrixCopy;
 use OCA\OpenRegister\Db\ConfigurationBinding;
 use OCA\OpenRegister\Db\ConfigurationBindingMapper;
 use OCA\OpenRegister\Db\ConfigurationDeploymentMapper;
@@ -119,9 +121,9 @@ final class ConfigurationBundleServiceTest extends TestCase {
 		);
 
 		$mapper->method('findAtAddress')->willReturnCallback(
-			static function (string $layer, ?string $ref, string $key) use ($rows): ?ConfigurationValue {
+			static function (ConfigurationAddress $address) use ($rows): ?ConfigurationValue {
 				foreach ($rows as $row) {
-					if ($row->getLayer() === $layer && $row->getLayerRef() === $ref && $row->getConfigKey() === $key) {
+					if ($row->getLayer() === $address->layer && $row->getLayerRef() === $address->layerRef && $row->getConfigKey() === $address->configKey) {
 						return $row;
 					}
 				}
@@ -303,7 +305,7 @@ final class ConfigurationBundleServiceTest extends TestCase {
 		);
 
 		$copied = $this->service($rows, [], $drafts)
-			->copyMatrix('set-1', 'permission.', 'behandelaar', 'meelezer');
+			->copyMatrix('set-1', new ConfigurationMatrixCopy('permission.', 'behandelaar', 'meelezer'));
 
 		// Two permission keys copied, and the lifecycle key left where it was:
 		// a copy that takes more than it was asked for cannot be reviewed
@@ -318,21 +320,21 @@ final class ConfigurationBundleServiceTest extends TestCase {
 		$this->expectException(DeploymentRefusedException::class);
 		$this->expectExceptionMessage('both the source and the target');
 
-		$this->service([], [])->copyMatrix('set-1', 'permission.', 'behandelaar', 'behandelaar');
+		$this->service([], [])->copyMatrix('set-1', new ConfigurationMatrixCopy('permission.', 'behandelaar', 'behandelaar'));
 	}//end testACopyOntoItselfIsRefused()
 
 	public function testAPrefixThatIsNotAPrefixIsRefused(): void {
 		$this->expectException(DeploymentRefusedException::class);
 		$this->expectExceptionMessage('ending in a dot');
 
-		$this->service([], [])->copyMatrix('set-1', 'permission', 'behandelaar', 'meelezer');
+		$this->service([], [])->copyMatrix('set-1', new ConfigurationMatrixCopy('permission', 'behandelaar', 'meelezer'));
 	}//end testAPrefixThatIsNotAPrefixIsRefused()
 
 	public function testCopyingAMatrixThatIsNotThereIsRefusedRatherThanSilentlyEmpty(): void {
 		$this->expectException(DeploymentRefusedException::class);
 		$this->expectExceptionMessage('nothing to copy');
 
-		$this->service([], [])->copyMatrix('set-1', 'permission.', 'behandelaar', 'meelezer');
+		$this->service([], [])->copyMatrix('set-1', new ConfigurationMatrixCopy('permission.', 'behandelaar', 'meelezer'));
 	}//end testCopyingAMatrixThatIsNotThereIsRefusedRatherThanSilentlyEmpty()
 
 	public function testABundleExistsBecauseSomethingReferencesIt(): void {

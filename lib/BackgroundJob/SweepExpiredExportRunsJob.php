@@ -27,7 +27,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -98,8 +98,9 @@ class SweepExpiredExportRunsJob extends TimedJob {
 	 *     sweep takes no argument: it asks the recorder which runs are due and the recorder asks
 	 *     the clock.
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$total = $this->sweepPasses();
 
@@ -114,6 +115,9 @@ class SweepExpiredExportRunsJob extends TimedJob {
 	/**
 	 * Sweep up to PASSES_PER_RUN batches, stopping at the first short one.
 	 *
+	 * A short pass means the backlog is drained; asking again would only
+	 * repeat an empty query.
+	 *
 	 * @return int|null How many runs were swept; null when a sweep failed.
 	 */
 	private function sweepPasses(): ?int {
@@ -123,11 +127,7 @@ class SweepExpiredExportRunsJob extends TimedJob {
 			if ($swept === null) {
 				return null;
 			}
-
 			$total += $swept;
-
-			// A short pass means the backlog is drained; asking again would
-			// only repeat an empty query.
 			if ($swept < ExportRunRecorder::SWEEP_BATCH) {
 				break;
 			}

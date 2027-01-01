@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Exception;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -35,22 +35,22 @@ use OCA\OpenRegister\Service\LinkedEntityIntegrations;
 use OCA\OpenRegister\Service\LinkedEntityMappers;
 use OCA\OpenRegister\Service\LinkedEntityService;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\EntityLink;
 
 /**
  * Unit tests for LinkedEntityService.
- *
- * @coversDefaultClass \OCA\OpenRegister\Service\LinkedEntityService
- * @uses \OCA\OpenRegister\Service\LinkedEntityService
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Service\EntityLink
- * @uses \OCA\OpenRegister\Service\LinkedEntityIntegrations
- * @uses \OCA\OpenRegister\Service\LinkedEntityMappers
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  */
+#[CoversClass(\OCA\OpenRegister\Service\LinkedEntityService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\EntityLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkedEntityIntegrations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkedEntityMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class LinkedEntityServiceTest extends TestCase {
 
 	private MagicMapper $magicMapper;
@@ -83,7 +83,9 @@ class LinkedEntityServiceTest extends TestCase {
 
 		$this->service = new LinkedEntityService(
 			new LinkedEntityMappers(
-				new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->magicMapper),
+				$this->magicMapper,
+				$this->schemaMapper,
+				$this->registerMapper,
 				$this->organisationMapper
 			),
 			new LinkedEntityIntegrations(
@@ -98,8 +100,6 @@ class LinkedEntityServiceTest extends TestCase {
 	/**
 	 * TYPE_COLUMN_MAP constant must no longer exist on the class.
 	 *
-	 * @covers \OCA\OpenRegister\Service\LinkedEntityService
-	 *
 	 * @spec openspec/changes/cleanup-linked-entity-type-map/tasks.md#task-1
 	 */
 	public function testTypeColumnMapConstantIsRemoved(): void {
@@ -112,8 +112,6 @@ class LinkedEntityServiceTest extends TestCase {
 
 	/**
 	 * addLink throws when the type is not registered.
-	 *
-	 * @covers \OCA\OpenRegister\Service\LinkedEntityService::addLink
 	 *
 	 * @spec openspec/changes/cleanup-linked-entity-type-map/tasks.md#task-2
 	 */
@@ -134,8 +132,6 @@ class LinkedEntityServiceTest extends TestCase {
 	 * Uses a real ObjectEntity (magic __call setters/getters) to verify the
 	 * column name is resolved as $type directly (no TYPE_COLUMN_MAP lookup).
 	 *
-	 * @covers \OCA\OpenRegister\Service\LinkedEntityService::addLink
-	 *
 	 * @spec openspec/changes/cleanup-linked-entity-type-map/tasks.md#task-2
 	 */
 	public function testAddLinkSucceedsForRegisteredType(): void {
@@ -150,7 +146,7 @@ class LinkedEntityServiceTest extends TestCase {
 		// PermissionHandler permits the write (checkPermission() returns void).
 		$object->setSchema('schema-1');
 
-		$schema = $this->createMock(Schema::class);
+		$schema = new Schema();
 		$this->schemaMapper->method('find')->willReturn($schema);
 
 		$this->magicMapper->method('find')->willReturn($object);
@@ -163,8 +159,6 @@ class LinkedEntityServiceTest extends TestCase {
 	/**
 	 * removeLink throws for an unregistered type.
 	 *
-	 * @covers \OCA\OpenRegister\Service\LinkedEntityService::removeLink
-	 *
 	 * @spec openspec/changes/cleanup-linked-entity-type-map/tasks.md#task-2
 	 */
 	public function testRemoveLinkThrowsForUnknownType(): void {
@@ -176,8 +170,6 @@ class LinkedEntityServiceTest extends TestCase {
 
 	/**
 	 * validateType error message lists registry ids (not a hardcoded fallback list).
-	 *
-	 * @covers \OCA\OpenRegister\Service\LinkedEntityService
 	 *
 	 * @spec openspec/changes/cleanup-linked-entity-type-map/tasks.md#task-2
 	 */
@@ -196,8 +188,6 @@ class LinkedEntityServiceTest extends TestCase {
 
 	/**
 	 * reverseLookup validates type via registry before scanning.
-	 *
-	 * @covers \OCA\OpenRegister\Service\LinkedEntityService::reverseLookup
 	 *
 	 * @spec openspec/changes/cleanup-linked-entity-type-map/tasks.md#task-2
 	 */

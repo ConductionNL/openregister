@@ -27,11 +27,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Command;
 
-use InvalidArgumentException;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
-use OCA\OpenRegister\Exception\SlugBackfillWriteException;
 use OCA\OpenRegister\Service\Object\ObjectSlugBackfillRequest;
 use OCA\OpenRegister\Service\Object\ObjectSlugBackfillServiceInterface;
 use Symfony\Component\Console\Command\Command;
@@ -85,6 +83,7 @@ class BackfillObjectSlugsCommand extends Command {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-occ-openregisterbackfill-slugs-must-fill-missing-slugs-idempotently-and-must-not-silently-change-duplicates
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:backfill-slugs')
 			->setDescription(
@@ -109,49 +108,96 @@ class BackfillObjectSlugsCommand extends Command {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-occ-openregisterbackfill-slugs-must-fill-missing-slugs-idempotently-and-must-not-silently-change-duplicates
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		$dryRun = (bool)$input->getOption('dry-run');
-
 		try {
-			$register = $this->registerMapper->find((string)$input->getArgument('register'), _rbac: false, _multitenancy: false);
-			$schemaArg = (string)$input->getArgument('schema');
-			// A schema slug can be shared by several schemas (other organisations,
-			// other apps); resolve it among the register's own schemas first.
-			$schema = null;
-			if (is_numeric($schemaArg) === false) {
-				$schema = $this->schemaMapper->findBySlugInIds(slug: $schemaArg, schemaIds: $register->getSchemas() ?? []);
-			}
-
-			$schema ??= $this->schemaMapper->find($schemaArg, _rbac: false, _multitenancy: false);
+			$request = $this->resolveRequest(input: $input);
 		} catch (Throwable $e) {
 			$output->writeln('<error>Register or schema not found: ' . $e->getMessage() . '</error>');
 			return Command::FAILURE;
 		}
 
-		$inRegister = array_map('intval', $register->getSchemas() ?? []);
-		if (in_array((int)$schema->getId(), $inRegister, true) === false) {
-			$output->writeln(
-				sprintf(
-					'<error>Schema %s is not in register %s</error>',
-					(string)($schema->getSlug() ?? $schema->getId()),
-					(string)($register->getSlug() ?? $register->getId())
-				)
-			);
+		$misplaced = self::schemaOutsideRegister(request: $request);
+		if ($misplaced !== null) {
+			$output->writeln($misplaced);
 			return Command::FAILURE;
 		}
 
+		return $this->runBackfill(request: $request, output: $output);
+	}//end execute()
+
+	/**
+	 * The backfill request for the register and schema arguments and the dry-run option.
+	 *
+	 * @param InputInterface $input Console input.
+	 *
+	 * @return ObjectSlugBackfillRequest The request to run.
+	 *
+	 * @throws Throwable When the register or the schema cannot be found.
+	 */
+	private function resolveRequest(InputInterface $input): ObjectSlugBackfillRequest {
+		$dryRun    = (bool)$input->getOption('dry-run');
+		$register  = $this->registerMapper->find((string)$input->getArgument('register'), _rbac: false, _multitenancy: false);
+		$schemaArg = (string)$input->getArgument('schema');
+		// A schema slug can be shared by several schemas (other organisations,
+		// other apps); resolve it among the register's own schemas first.
+		$schema = null;
+		if (is_numeric($schemaArg) === false) {
+			$schema = $this->schemaMapper->findBySlugInIds(slug: $schemaArg, schemaIds: $register->getSchemas());
+		}
+
+		$schema ??= $this->schemaMapper->find($schemaArg, _rbac: false, _multitenancy: false);
+
+		return new ObjectSlugBackfillRequest(register: $register, schema: $schema, dryRun: $dryRun);
+	}//end resolveRequest()
+
+	/**
+	 * The error line when the schema is not one of the register's schemas.
+	 *
+	 * @param ObjectSlugBackfillRequest $request The resolved request.
+	 *
+	 * @return string|null The error line, or null when the schema is in the register.
+	 */
+	private static function schemaOutsideRegister(ObjectSlugBackfillRequest $request): ?string {
+		$register   = $request->register;
+		$schema     = $request->schema;
+		$inRegister = array_map('intval', $register->getSchemas());
+		if (in_array((int)$schema->getId(), $inRegister, true) === true) {
+			return null;
+		}
+
+		return sprintf(
+			'<error>Schema %s is not in register %s</error>',
+			(string)($schema->getSlug() ?? $schema->getId()),
+			(string)($register->getSlug() ?? $register->getId())
+		);
+	}//end schemaOutsideRegister()
+
+	/**
+	 * Run the backfill and print its report, or why it could not finish.
+	 *
+	 * @param ObjectSlugBackfillRequest $request The resolved request.
+	 * @param OutputInterface           $output  Console output stream.
+	 *
+	 * @return int 0 when the run finished, 1 when it threw.
+	 */
+	private function runBackfill(ObjectSlugBackfillRequest $request, OutputInterface $output): int {
 		try {
-			$result = $this->backfill->run(request: new ObjectSlugBackfillRequest(register: $register, schema: $schema, dryRun: $dryRun));
+			$result = $this->backfill->run(request: $request);
 		} catch (Throwable $e) {
-			self::reportFailure(error: $e, output: $output);
+			foreach ((new BackfillObjectSlugsReport())->failureLines(error: $e) as $line) {
+				$output->writeln($line);
+			}
+
 			return Command::FAILURE;
 		}
 
 		$this->printResult(result: $result, output: $output);
-		$output->writeln(self::summaryLine(summary: $result['summary'], dryRun: $dryRun));
+		$report = new BackfillObjectSlugsReport();
+		$output->writeln($report->summaryLine(summary: $result['summary'], dryRun: $request->dryRun));
 
 		return Command::SUCCESS;
-	}//end execute()
+	}//end runBackfill()
 
 	/**
 	 * Print the duplicates and the planned or written changes of a run.
@@ -177,62 +223,4 @@ class BackfillObjectSlugsCommand extends Command {
 			);
 		}
 	}//end printResult()
-
-	/**
-	 * The closing summary line of a run.
-	 *
-	 * @param array $summary The run's counts.
-	 * @param bool  $dryRun  Whether nothing was written.
-	 *
-	 * @return string The line to print.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) `dryRun` is the documented command option.
-	 */
-	private static function summaryLine(array $summary, bool $dryRun): string {
-		$dryRunNote = '';
-		if ($dryRun === true) {
-			$dryRunNote = ' (dry run — nothing written)';
-		}
-
-		return sprintf(
-			'<info>scanned=%d assigned=%d collisions=%d unchanged=%d duplicates=%d skipped=%d%s</info>',
-			$summary['scanned'],
-			$summary['assigned'],
-			$summary['collisions'],
-			$summary['unchanged'],
-			$summary['duplicates'],
-			$summary['skipped'],
-			$dryRunNote
-		);
-	}//end summaryLine()
-
-	/**
-	 * Print why the backfill could not finish.
-	 *
-	 * @param Throwable       $error  What the backfill threw.
-	 * @param OutputInterface $output Console output stream.
-	 *
-	 * @return void
-	 */
-	private static function reportFailure(Throwable $error, OutputInterface $output): void {
-		if ($error instanceof InvalidArgumentException) {
-			$output->writeln('<error>' . $error->getMessage() . '</error>');
-			return;
-		}
-
-		if ($error instanceof SlugBackfillWriteException) {
-			// The chunks before the failing one stay written, are audited and evicted.
-			$output->writeln('<error>' . $error->getMessage() . '</error>');
-			$output->writeln(
-				sprintf(
-					'<error>applied=%d skipped=%d; run the command again to continue, it only touches what is left</error>',
-					$error->getApplied(),
-					$error->getSkipped()
-				)
-			);
-			return;
-		}
-
-		$output->writeln('<error>The slug backfill failed: ' . $error->getMessage() . '</error>');
-	}//end reportFailure()
 }//end class

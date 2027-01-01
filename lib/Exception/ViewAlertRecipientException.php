@@ -66,6 +66,7 @@ class ViewAlertRecipientException extends InvalidViewAlertException {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function getStatus(): int {
 		return 403;
 	}//end getStatus()
@@ -77,6 +78,7 @@ class ViewAlertRecipientException extends InvalidViewAlertException {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function getDetails(): array {
 		return ['recipients' => $this->recipients];
 	}//end getDetails()

@@ -4,6 +4,7 @@
 import {
 	convertInputValue,
 	defaultValueFor,
+	displaysAsDate,
 	inputTypeFor,
 	isValidDate,
 	isValidPropertyValue,
@@ -18,6 +19,9 @@ describe('defaultValueFor', () => {
 		[{ type: 'boolean' }, false],
 		[{ type: 'array' }, []],
 		[{ type: 'object' }, {}],
+		[{ type: 'object', format: 'geo:point' }, null],
+		[{ type: 'object', format: 'geo:polygon' }, null],
+		[{ type: 'geo:linestring' }, null],
 		[{ type: 'file' }, ''],
 		[{}, ''],
 		[{ type: 'toString' }, ''],
@@ -44,6 +48,8 @@ describe('isValidDate', () => {
 		['', false],
 		[null, false],
 		[0, false],
+		[true, false],
+		[false, false],
 		[1700000000000, true],
 	])('%j is %s', (value, expected) => {
 		expect(isValidDate(value)).toBe(expected)
@@ -56,14 +62,27 @@ describe('isValidPropertyValue', () => {
 		[undefined, true],
 		['', true],
 	])('accepts an empty %j when not required', (value, expected) => {
-		expect(isValidPropertyValue(value, { type: 'string' }, false)).toBe(expected)
-		expect(isValidPropertyValue(value, { type: 'string' }, undefined)).toBe(
-			expected,
-		)
+		expect(
+			isValidPropertyValue(value, {
+				property: { type: 'string' },
+				isRequired: false,
+			}),
+		).toBe(expected)
+		expect(
+			isValidPropertyValue(value, {
+				property: { type: 'string' },
+				isRequired: undefined,
+			}),
+		).toBe(expected)
 	})
 
 	it('rejects an empty value when required', () => {
-		expect(isValidPropertyValue('', { type: 'number' }, true)).toBe(false)
+		expect(
+			isValidPropertyValue('', {
+				property: { type: 'number' },
+				isRequired: true,
+			}),
+		).toBe(false)
 	})
 
 	it.each([
@@ -89,7 +108,9 @@ describe('isValidPropertyValue', () => {
 		['x', { type: 'constructor' }, true],
 		['x', {}, true],
 	])('%j against %j is %s', (value, property, expected) => {
-		expect(isValidPropertyValue(value, property, false)).toBe(expected)
+		expect(isValidPropertyValue(value, { property, isRequired: false })).toBe(
+			expected,
+		)
 	})
 })
 
@@ -142,5 +163,26 @@ describe('convertInputValue', () => {
 	it('keeps a picked date when the property has no format', () => {
 		const picked = new Date(2026, 9, 29)
 		expect(convertInputValue(picked, { type: 'string' })).toBe(picked)
+	})
+})
+
+describe('displaysAsDate', () => {
+	it.each([
+		// #2722: an id or relation value is not a date near the epoch
+		[1, undefined, false],
+		[1, { type: 'string', $ref: '#/components/schemas/applicant' }, false],
+		['1', { type: 'string' }, false],
+		[42, { type: 'integer' }, false],
+		['Room 12', { type: 'string' }, false],
+		[1700000000000, undefined, false],
+		['2026-10-29', undefined, true],
+		['2026-10-29T10:00:00Z', { type: 'string' }, true],
+		['2026-10-29 10:00:00', undefined, true],
+		['2026-13-45', undefined, false],
+		[1700000000000, { type: 'string', format: 'date-time' }, true],
+		['not a date', { type: 'string', format: 'date' }, false],
+		[true, { type: 'string', format: 'date' }, false],
+	])('%j with %j is %s', (value, property, expected) => {
+		expect(displaysAsDate(value, property)).toBe(expected)
 	})
 })

@@ -52,6 +52,7 @@ final class EmlBody implements JsonSerializable {
 	 *
 	 * @spec exclude Value-object serialiser: maps public readonly properties to an array; field shape specified by text-extraction-eml.
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'plainText' => $this->plainText,

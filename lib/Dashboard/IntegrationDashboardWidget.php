@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Dashboard;
 
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\EntryScripts;
+use OCP\AppFramework\Services\IInitialState;
 use OCP\Dashboard\IIconWidget;
 use OCP\Dashboard\IWidget;
 use OCP\IL10N;
@@ -41,28 +42,27 @@ use OCP\IURLGenerator;
 class IntegrationDashboardWidget implements IWidget, IIconWidget {
 
 	/**
-	 * Translation service.
+	 * The initial-state key carrying the leaf bundle URLs to the tile
+	 * (`initial-state-openregister-dashboard-leaf-scripts`; read in src/user-dashboard.js).
 	 *
-	 * @var IL10N
+	 * @var string
 	 */
-	private IL10N $l10n;
-
-	/**
-	 * URL generator for icon resolution.
-	 *
-	 * @var IURLGenerator
-	 */
-	private IURLGenerator $urlGenerator;
+	public const LEAF_SCRIPTS_STATE = 'dashboard-leaf-scripts';
 
 	/**
 	 * Constructor.
 	 *
-	 * @param IL10N $l10n Translation service.
-	 * @param IURLGenerator $urlGenerator URL generator.
+	 * @param IL10N                $l10n         Translation service.
+	 * @param IURLGenerator        $urlGenerator URL generator for icon resolution.
+	 * @param IInitialState        $initialState Hands the leaf bundle URLs to the tile.
+	 * @param DashboardLeafScripts $leafScripts  The leaf bundles the grid draws.
 	 */
-	public function __construct(IL10N $l10n, IURLGenerator $urlGenerator) {
-		$this->l10n = $l10n;
-		$this->urlGenerator = $urlGenerator;
+	public function __construct(
+		private readonly IL10N $l10n,
+		private readonly IURLGenerator $urlGenerator,
+		private readonly IInitialState $initialState,
+		private readonly DashboardLeafScripts $leafScripts,
+	) {
 	}//end __construct()
 
 	/**
@@ -70,6 +70,7 @@ class IntegrationDashboardWidget implements IWidget, IIconWidget {
 	 *
 	 * @return string Widget id.
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister-integrations';
 	}//end getId()
@@ -79,6 +80,7 @@ class IntegrationDashboardWidget implements IWidget, IIconWidget {
 	 *
 	 * @return string Translated title.
 	 */
+	#[\Override]
 	public function getTitle(): string {
 		return $this->l10n->t('OpenRegister integrations');
 	}//end getTitle()
@@ -88,6 +90,7 @@ class IntegrationDashboardWidget implements IWidget, IIconWidget {
 	 *
 	 * @return int Order index.
 	 */
+	#[\Override]
 	public function getOrder(): int {
 		return 50;
 	}//end getOrder()
@@ -98,6 +101,7 @@ class IntegrationDashboardWidget implements IWidget, IIconWidget {
 	 *
 	 * @return string Empty (icon provided via getIconUrl).
 	 */
+	#[\Override]
 	public function getIconClass(): string {
 		return 'icon-openregister';
 	}//end getIconClass()
@@ -107,6 +111,7 @@ class IntegrationDashboardWidget implements IWidget, IIconWidget {
 	 *
 	 * @return string Icon URL.
 	 */
+	#[\Override]
 	public function getIconUrl(): string {
 		return $this->urlGenerator->getAbsoluteURL(
 			$this->urlGenerator->imagePath(AppIdentity::APP_ID, 'app-dark.svg')
@@ -120,24 +125,36 @@ class IntegrationDashboardWidget implements IWidget, IIconWidget {
 	 *
 	 * @return string|null Absolute URL.
 	 */
+	#[\Override]
 	public function getUrl(): ?string {
 		return $this->urlGenerator->linkToRouteAbsolute('openregister.dashboard.page');
 	}//end getUrl()
 
 	/**
 	 * Bootstrap: enqueue the umbrella entry bundle that mounts the Vue
-	 * app inside the NC dashboard tile. The bundle is responsible for
+	 * app inside the NC dashboard tile, and hand the tile the leaf bundle
+	 * URLs it loads when drawn. The bundle is responsible for
 	 * installing the integration registry, registering builtins +
 	 * leaves, and rendering {@see CnIntegrationWidgetGrid}.
 	 *
 	 * @return void
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) EntryScripts wraps the
-	 *   canonical \OCP\Util::addScript() API for enqueuing scripts from an
-	 *   IWidget::load() implementation; no injectable alternative (IUtil, etc.)
-	 *   exists in the NC AppFramework.
+	 * @spec openspec/specs/integration-registry/spec.md#requirement-a-leafs-client-half-must-be-loaded-on-consuming-pages
 	 */
+	#[\Override]
 	public function load(): void {
-		EntryScripts::add(appId: AppIdentity::APP_ID, entry: 'userDashboard', fallbackScript: 'openregister-user-dashboard');
+		(new EntryScripts())->add(appId: AppIdentity::APP_ID, entry: 'userDashboard', fallbackScript: 'openregister-user-dashboard');
+
+		// The Nextcloud dashboard is not an app that ships a register
+		// descriptor, so LeafScriptListener puts no leaf bundle on it. The
+		// grid asks for every leaf's `user-dashboard` widget, so a cross-app
+		// leaf (planninq-projects) renders only when its providing app's
+		// bundle is loaded. Nextcloud calls load() on every Dashboard, also
+		// without this tile on the layout, so the bundles are not enqueued
+		// here: the tile loads these URLs when it is drawn.
+		$this->initialState->provideLazyInitialState(
+			self::LEAF_SCRIPTS_STATE,
+			fn (): array => $this->leafScripts->urls(language: $this->l10n->getLanguageCode())
+		);
 	}//end load()
 }//end class

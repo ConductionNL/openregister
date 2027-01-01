@@ -38,10 +38,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Controller\Support\IntegrationsControllerServices;
 use OCA\OpenRegister\Service\Integration\IntegrationAdminView;
 use OCA\OpenRegister\Service\Integration\IntegrationProvider;
-use OCA\OpenRegister\Service\Integration\IntegrationCatalogueInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\IntegrationCatalogueInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -86,18 +87,16 @@ class IntegrationsController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param string $appName App name (injected by NC).
 	 * @param IRequest $request Current request.
 	 * @param IntegrationsControllerServices $services The controller's collaborators.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		string $appName,
 		IRequest $request,
 		IntegrationsControllerServices $services,
 	) {
-		parent::__construct(appName: $appName, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->registry = $services->registry;
 		$this->userSession = $services->userSession;
 		$this->groupManager = $services->groupManager;
@@ -114,6 +113,8 @@ class IntegrationsController extends Controller {
 	 * @return JSONResponse JSON list of integration descriptors.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-11
+	 *
+	 * @no-admin-idor-exempt No object body: lists the registered integration providers (app metadata); admin-only fields are left out by describe().
 	 */
 	#[NoAdminRequired]
 	public function index(): JSONResponse {
@@ -172,6 +173,8 @@ class IntegrationsController extends Controller {
 	 * @return JSONResponse Single descriptor or 404.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-11
+	 *
+	 * @no-admin-idor-exempt No object body: one registered integration provider's metadata; admin-only fields depend on currentUserIsAdmin().
 	 */
 	#[NoAdminRequired]
 	public function show(string $id): JSONResponse {

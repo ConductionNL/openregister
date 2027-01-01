@@ -43,6 +43,7 @@ use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -70,13 +71,17 @@ class MagicSearchHandlerDateSortTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 
 		$this->handler = new MagicSearchHandler(
-			db: $this->createMock(IDBConnection::class),
-			logger: $logger,
-			rbacHandler: $this->createMock(MagicRbacHandler::class),
-			organizationHandler: $this->createMock(MagicOrganizationHandler::class),
-			schemaTypeConverter: new SchemaTypeConverter(),
-			dateTimeNormalizer: new DateTimeNormalizer($logger),
-			relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $this->createMock(IDBConnection::class),
+				logger: $logger,
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: new DateTimeNormalizer($logger)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			)
 		);
 
 		$this->orderBy = [];
@@ -178,12 +183,10 @@ class MagicSearchHandlerDateSortTest extends TestCase {
 		);
 
 		// Text sorts lower-cased since 9 October 2026; a number keeps its column.
-		$this->assertSame([['LOWER("t"."title")', 'DESC'], ['"t"."title"', 'DESC'], ['t.priority', 'ASC'], ['t._id', 'ASC']], $result);
+		$this->assertSame([['LOWER("t"."title")', 'DESC'], ['t.title', 'DESC'], ['t.priority', 'ASC'], ['t._id', 'ASC']], $result);
 	}//end testNonDatePropertyKeepsBareColumn()
 
-	/**
-	 * @dataProvider encryptedProperties
-	 */
+	#[DataProvider('encryptedProperties')]
 	public function testAnEncryptedPropertyIsRefusedAndNothingIsOrdered(array $property): void {
 		try {
 			$this->sort(
@@ -211,7 +214,7 @@ class MagicSearchHandlerDateSortTest extends TestCase {
 	public function testAPropertyEncryptedOnlyByFalseStillSorts(): void {
 		$result = $this->sort(order: ['title' => 'asc'], properties: ['title' => ['type' => 'string', 'x-openregister-encrypted' => false]]);
 
-		$this->assertSame([['LOWER("t"."title")', 'ASC'], ['"t"."title"', 'ASC'], ['t._id', 'ASC']], $result);
+		$this->assertSame([['LOWER("t"."title")', 'ASC'], ['t.title', 'ASC'], ['t._id', 'ASC']], $result);
 	}//end testAPropertyEncryptedOnlyByFalseStillSorts()
 
 	public function testMetadataSortsAreUnchanged(): void {
@@ -254,7 +257,7 @@ class MagicSearchHandlerDateSortTest extends TestCase {
 		);
 
 		// Not a date by the schema, so it sorts as text: lower-cased since 9 October 2026.
-		$this->assertSame([['LOWER("t"."occurred_at")', 'DESC'], ['"t"."occurred_at"', 'DESC'], ['t._id', 'ASC']], $result);
+		$this->assertSame([['LOWER("t"."occurred_at")', 'DESC'], ['t.occurred_at', 'DESC'], ['t._id', 'ASC']], $result);
 	}//end testNonDatePropertyOnDateColumnKeepsBareColumn()
 
 	public function testInvalidDirectionFallsBackToAscending(): void {

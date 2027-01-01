@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Formats;
+namespace OCA\OpenRegister\Tests\Unit\Formats;
 
 use OCA\OpenRegister\Formats\BsnFormat;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -52,6 +52,30 @@ class BsnFormatTest extends TestCase {
 			$this->bsnFormat->validate($bsn),
 			sprintf('BSN "%s" should be invalid but passed validation', $bsn)
 		);
+	}
+
+	/**
+	 * The all-zero BSN passes the modulo-11 checksum (0 % 11 is 0) and must still fail.
+	 *
+	 * @spec openspec/specs/format-validators/spec.md#scenario-all-zero-bsn-is-rejected
+	 */
+	public function testTheAllZeroBsnIsRejectedThoughItPassesTheChecksum(): void {
+		$this->assertFalse($this->bsnFormat->validate('000000000'));
+		$this->assertFalse($this->bsnFormat->validate(0));
+	}
+
+	/**
+	 * A ten-digit number that would pass the checksum if it were checked is refused for its length.
+	 *
+	 * '1112223330' is the valid '111222333' with a trailing zero: the extra digit weighs
+	 * -1 times 0, so only the length guard stops it, not the checksum.
+	 *
+	 * @spec openspec/specs/format-validators/spec.md#scenario-over-length-numeric-input-is-rejected
+	 */
+	public function testAnOverLengthNumberIsRejectedForItsLengthNotItsChecksum(): void {
+		$this->assertTrue($this->bsnFormat->validate('111222333'));
+		$this->assertFalse($this->bsnFormat->validate('1112223330'));
+		$this->assertFalse($this->bsnFormat->validate('00111222333'));
 	}
 
 	public function testNumericInputCoerced(): void {

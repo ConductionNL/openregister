@@ -18,7 +18,7 @@ declare(strict_types=1);
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\ShippedBaseline\DescriptorParts;
 use OCA\OpenRegister\Service\ShippedBaseline\DivergenceComparator;
 use OCA\OpenRegister\Service\ShippedBaseline\GuardedDescriptorMerge;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedBaselineStore;
+use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuditTrail;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard;
 use OCP\IAppConfig;
 use OCP\IUserSession;
@@ -149,17 +150,19 @@ class ImportHandlerKeptLocalReportTest extends TestCase {
 				schemas: $schemaMapper,
 				tables: $this->createMock(MagicMapper::class)
 			),
-			records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
-				configurations: $configMapper,
-				mappings: $this->createMock(MappingMapper::class),
-				appConfig: $this->createMock(IAppConfig::class)
-			),
-			schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(
-				shippedGuard: $this->guard()
-			),
-			logger: $this->createMock(LoggerInterface::class),
-			appDataPath: '/tmp',
-			objectService: $this->createMock(ObjectService::class)
+			services: new \OCA\OpenRegister\Service\Configuration\ImportHandlerServices(
+				records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
+					configurations: $configMapper,
+					mappings: $this->createMock(MappingMapper::class),
+					appConfig: $this->createMock(IAppConfig::class)
+				),
+				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(
+					shippedGuard: $this->guard()
+				),
+				objectService: $this->createMock(ObjectService::class),
+				appDataPath: '/tmp',
+				logger: $this->createMock(LoggerInterface::class)
+			)
 		) extends ImportHandler {
 
 			/**
@@ -223,9 +226,7 @@ class ImportHandlerKeptLocalReportTest extends TestCase {
 		return new ShippedConfigurationGuard(
 			baselines: $store,
 			merge: new GuardedDescriptorMerge(parts: $parts, comparator: $comparator),
-			comparator: $comparator,
-			audit: $this->createMock(AuditTrailMapper::class),
-			session: $session,
+			trail: new ShippedAuditTrail(audit: $this->createMock(AuditTrailMapper::class), session: $session, logger: $this->createMock(LoggerInterface::class)),
 			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end guard()
@@ -237,7 +238,7 @@ class ImportHandlerKeptLocalReportTest extends TestCase {
 	 */
 	public function testTheResultNamesTheAuthorizationTheGuardKeptLocal(): void {
 		$result = $this->handler(definitions: [self::incoming(authorization: self::SHIPPED)])
-			->importFromApp(appId: 'dossiq', data: [], version: '0.20.90');
+			->importApp(new \OCA\OpenRegister\Kernel\Contracts\Value\AppImport(appId: 'dossiq', data: [], version: '0.20.90', force: false));
 
 		$this->assertEqualsCanonicalizing(self::LIVE, $this->written[0]['authorization'], 'the instance block is still the one written');
 		$this->assertSame(
@@ -256,8 +257,8 @@ class ImportHandlerKeptLocalReportTest extends TestCase {
 			definitions: [self::incoming(authorization: self::SHIPPED), self::incoming(authorization: self::BASELINE)]
 		);
 
-		$first = $handler->importFromApp(appId: 'dossiq', data: [], version: '0.20.90');
-		$second = $handler->importFromApp(appId: 'dossiq', data: [], version: '0.20.91');
+		$first = $handler->importApp(new \OCA\OpenRegister\Kernel\Contracts\Value\AppImport(appId: 'dossiq', data: [], version: '0.20.90', force: false));
+		$second = $handler->importApp(new \OCA\OpenRegister\Kernel\Contracts\Value\AppImport(appId: 'dossiq', data: [], version: '0.20.91', force: false));
 
 		$this->assertCount(1, $first['keptLocal']['schemas']);
 		$this->assertSame(['schemas' => []], $second['keptLocal']);
@@ -277,7 +278,7 @@ class ImportHandlerKeptLocalReportTest extends TestCase {
 			slugsAndIdsMap: []
 		);
 
-		$result = $handler->importFromApp(appId: 'dossiq', data: [], version: '0.20.91');
+		$result = $handler->importApp(new \OCA\OpenRegister\Kernel\Contracts\Value\AppImport(appId: 'dossiq', data: [], version: '0.20.91', force: false));
 
 		$this->assertSame(['schemas' => []], $result['keptLocal']);
 	}//end testAnEarlierImportIsNotReportedByTheNextAppImport()

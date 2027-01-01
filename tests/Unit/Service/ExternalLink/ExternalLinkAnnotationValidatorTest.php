@@ -19,12 +19,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExternalLink;
 
 use OCA\OpenRegister\Service\ExternalLink\ExternalLinkAnnotationValidator;
 use OCA\OpenRegister\Service\ExternalLink\ExternalLinkResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExternalLink\ExternalLinkAnnotationValidator
- * @uses \OCA\OpenRegister\Service\ExternalLink\ExternalLinkResolver
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExternalLink\ExternalLinkAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExternalLink\ExternalLinkResolver::class)]
 class ExternalLinkAnnotationValidatorTest extends TestCase {
 
 	/**
@@ -102,9 +103,7 @@ class ExternalLinkAnnotationValidatorTest extends TestCase {
 		$this->assertStringContainsString('javascript', $errors[0]);
 	}//end testAJavascriptSchemeIsRefused()
 
-	/**
-	 * @dataProvider provideRefusedSchemes
-	 */
+	#[DataProvider('provideRefusedSchemes')]
 	public function testOnlyAllowlistedSchemesAreAccepted(string $url, bool $valid): void {
 		$errors = (new ExternalLinkAnnotationValidator())->validate(
 			self::shape([['title' => 'X', 'url' => $url]])
@@ -198,4 +197,33 @@ class ExternalLinkAnnotationValidatorTest extends TestCase {
 		$this->assertCount(1, $errors);
 		$this->assertStringStartsWith('link 1: ', $errors[0]);
 	}//end testEveryErrorNamesTheLinkItBelongsTo()
+
+	public function testADeclarationThatIsNoObjectIsRefused(): void {
+		$errors = (new ExternalLinkAnnotationValidator())->validate(
+			self::shape(['https://bag.test/', ['title' => 'BAG', 'url' => 'https://bag.test/{bagId}']])
+		);
+
+		$this->assertSame(['link 0: must be an object with a title and a url.'], $errors);
+	}//end testADeclarationThatIsNoObjectIsRefused()
+
+	public function testAConditionOnASchemaWithNoDeclaredPropertiesContradictsNothing(): void {
+		$errors = (new ExternalLinkAnnotationValidator())->validate(
+			self::shape([['title' => 'X', 'url' => 'https://x.test/', 'condition' => ['anything' => 'open']]], [])
+		);
+
+		$this->assertSame([], $errors);
+	}//end testAConditionOnASchemaWithNoDeclaredPropertiesContradictsNothing()
+
+	public function testPropertiesThatAreNoMapDeclareNothing(): void {
+		$errors = (new ExternalLinkAnnotationValidator())->validate(
+			[
+				'properties' => 'bagId',
+				ExternalLinkResolver::ANNOTATION => [
+					['title' => 'X', 'url' => 'https://x.test/{bagId}', 'condition' => ['staus' => 'open']],
+				],
+			]
+		);
+
+		$this->assertSame([], $errors, 'A properties block that is no map names no property, so nothing can be contradicted.');
+	}//end testPropertiesThatAreNoMapDeclareNothing()
 }//end class

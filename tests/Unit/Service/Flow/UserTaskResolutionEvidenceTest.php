@@ -6,12 +6,12 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/flow-typed-principals/tasks.md
+ * @spec openspec/specs/flow-typed-principals/spec.md#requirement-authorisation-to-answer-is-resolver-backed
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Flow;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\Task;
@@ -43,6 +43,9 @@ use OCP\App\IAppManager;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -87,36 +90,41 @@ class EvidenceRoster implements IPrincipalResolver {
 	}//end resolve()
 }//end class
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\UserTaskPerformers
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\UserTaskNode
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunAssignee
- * @uses   \OCA\OpenRegister\Db\Task
- * @uses   \OCA\OpenRegister\Service\Flow\FlowAdvanceBudget
- * @uses   \OCA\OpenRegister\Service\Flow\FlowNodeCall
- * @uses   \OCA\OpenRegister\Service\Flow\FlowNodeResumeState
- * @uses   \OCA\OpenRegister\Service\Flow\FlowResumeState
- * @uses   \OCA\OpenRegister\Service\Flow\FlowSuspension
- * @uses   \OCA\OpenRegister\Service\Flow\FlowValueRenderer
- * @uses   \OCA\OpenRegister\Service\Flow\FlowValueTemplate
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\TaskConfigCommon
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\TaskConfigReadingsTrait
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\UserTaskConfig
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\UserTaskHooks
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\UserTaskServices
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\UserTaskStep
- * @uses   \OCA\OpenRegister\Service\Flow\Principal\PrincipalReference
- * @uses   \OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry
- * @uses   \OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent
- * @uses   \OCA\OpenRegister\Service\Form\FormDestinationValidator
- * @uses   \OCA\OpenRegister\Service\Task\TaskForm
- * @uses   \OCA\OpenRegister\Service\Task\TaskFormFields
- * @uses   \OCA\OpenRegister\Service\Task\TaskFormReader
- * @uses   \OCA\OpenRegister\Service\Task\TaskFormSources
- * @uses   \OCA\OpenRegister\Db\FlowRun
- * @uses   \OCA\OpenRegister\Service\Flow\RunSignal
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskPerformers::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunAssignee::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowAdvanceBudget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeResumeState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowResumeState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSuspension::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowValueRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowValueTemplate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TaskConfigCommon::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Flow\Nodes\TaskConfigReadingsTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskConfig::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskHooks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskStep::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Principal\PrincipalReference::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDestinationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskForm::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskFormFields::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskFormReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskFormSources::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\RunSignal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskItemPerformers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskAgentRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskConfigForm::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDestinationAccessFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormFieldValueFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormRequiredFindings::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class UserTaskResolutionEvidenceTest extends TestCase {
 
 	/**
@@ -210,6 +218,8 @@ final class UserTaskResolutionEvidenceTest extends TestCase {
 	/**
 	 * A former member stays in the record and is refused: the guard resolves again.
 	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-the-recorded-resolution-does-not-authorise-a-former-member
+	 *
 	 * @return void
 	 */
 	public function testAFormerMemberIsRefusedWhileStillInTheRecord(): void {
@@ -233,6 +243,60 @@ final class UserTaskResolutionEvidenceTest extends TestCase {
 		$this->assertFalse($guard->mayAnswer(run: $run, signal: new RunSignal(payload: [], actorUid: 'bram')), 'a former member must be refused');
 		$this->assertTrue($guard->mayAnswer(run: $run, signal: new RunSignal(payload: [], actorUid: 'anna')));
 	}//end testAFormerMemberIsRefusedWhileStillInTheRecord()
+
+	/**
+	 * A member of the assigned group may answer; a caller in no group, not the requester and no watcher may not.
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-resolved-performer-may-answer
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-caller-outside-every-resolution-may-not-answer
+	 *
+	 * @return void
+	 */
+	public function testAMemberMayAnswerAndAnOutsiderMayNot(): void {
+		$reference = ['type' => 'group', 'id' => 'vergunningen'];
+		$evidence = $this->performers()->resolutionEvidence(config: ['assignee' => $reference]);
+		$run = new FlowRun();
+		$run->setContext(
+			[
+				FlowResumeState::CONTEXT_KEY => [
+					'ask' => ['askedAt' => $evidence['resolvedAt'], 'assignee' => $reference, 'performersAtCreation' => $evidence],
+				],
+			]
+		);
+		$guard = new FlowRunAssignee(null, $this->registry);
+
+		$this->assertTrue($guard->mayAnswer(run: $run, signal: new RunSignal(payload: [], actorUid: 'anna')), 'a member of the group answers');
+		$this->assertFalse($guard->mayAnswer(run: $run, signal: new RunSignal(payload: [], actorUid: 'bob')), 'a caller outside every resolution is refused');
+		$this->assertFalse($guard->mayAnswer(run: $run, signal: new RunSignal(payload: [], actorUid: null)), 'an anonymous caller is refused');
+	}//end testAMemberMayAnswerAndAnOutsiderMayNot()
+
+	/**
+	 * A person added to the role group after the step was raised may decide it: the guard resolves at decision time.
+	 *
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#scenario-group-membership-is-evaluated-at-decision-time
+	 *
+	 * @return void
+	 */
+	public function testAMemberAddedAfterTheAskMayDecide(): void {
+		$reference = ['type' => 'group', 'id' => 'vergunningen'];
+		$evidence = $this->performers()->resolutionEvidence(config: ['assignee' => $reference]);
+		$run = new FlowRun();
+		$run->setContext(
+			[
+				FlowResumeState::CONTEXT_KEY => [
+					'ask' => ['askedAt' => $evidence['resolvedAt'], 'assignee' => $reference, 'performersAtCreation' => $evidence],
+				],
+			]
+		);
+		$guard = new FlowRunAssignee(null, $this->registry);
+		$this->assertFalse($guard->mayAnswer(run: $run, signal: new RunSignal(payload: [], actorUid: 'carla')), 'not yet a member');
+
+		// carla joins the group after the step was raised.
+		$this->groups->holders['vergunningen'][] = 'carla';
+
+		$this->assertNotContains('carla', $evidence['users'], 'the record shows who was asked, not who may decide');
+		$this->assertTrue($guard->mayAnswer(run: $run, signal: new RunSignal(payload: [], actorUid: 'carla')), 'a member added later decides');
+	}//end testAMemberAddedAfterTheAskMayDecide()
 
 	/**
 	 * The task a user-task step raises carries the evidence in its metadata, beside what was there.

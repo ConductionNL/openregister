@@ -12,7 +12,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
+ * @spec openspec/specs/pii-entity-detection/spec.md
  */
 
 declare(strict_types=1);
@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Exception\UnknownPatternSetException;
 use OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\JurisdictionPatternSets;
 use OCA\OpenRegister\Service\Settings\EntityPatternSetSetting;
@@ -36,16 +37,25 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(UnknownPatternSetException::class)]
 #[UsesClass(JurisdictionPatternSets::class)]
 #[UsesClass(FileSettingsHandler::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Settings\ReviewDefaultSetting::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\ArchiveBounds::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\CapacityPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CapacityPolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Anonymisation\OfficialsSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileSettingRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Settings\UploadSettingsValues::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class EntityPatternSetSettingTest extends TestCase {
 
 	private function setting(string $region): EntityPatternSetSetting {
 		$config = $this->createMock(IConfig::class);
 		$config->method('getSystemValueString')->with('default_phone_region', '')->willReturn($region);
 
-		return new EntityPatternSetSetting($config);
+		return new EntityPatternSetSetting($config, rules: new FileSettingRules());
 	}
 
 	/**
@@ -66,7 +76,7 @@ final class EntityPatternSetSettingTest extends TestCase {
 			}
 		);
 
-		return new FileSettingsHandler($appConfig, null, $this->setting($region));
+		return new FileSettingsHandler($appConfig, null, $this->setting($region), rules: new FileSettingRules());
 	}
 
 	public function testANetherlandsInstanceDefaultsToTheDutchSet(): void {
@@ -77,7 +87,7 @@ final class EntityPatternSetSettingTest extends TestCase {
 	public function testAnotherRegionDefaultsToNoSet(): void {
 		$this->assertSame([], $this->setting('BE')->defaultCodes());
 		$this->assertSame([], $this->setting('')->defaultCodes());
-		$this->assertSame([], (new EntityPatternSetSetting())->defaultCodes(), 'no system config, no default set');
+		$this->assertSame([], (new EntityPatternSetSetting(rules: new FileSettingRules()))->defaultCodes(), 'no system config, no default set');
 	}
 
 	public function testASavedListIsReadAsSavedEvenWhenEmpty(): void {
@@ -92,6 +102,13 @@ final class EntityPatternSetSettingTest extends TestCase {
 		$this->setting('NL')->submitted(['nl', 'xx']);
 	}
 
+	public function testANonStringCodeIsRefusedAsGiven(): void {
+		$this->expectException(UnknownPatternSetException::class);
+		$this->expectExceptionMessage('Unknown pattern set: 31.');
+
+		$this->setting('NL')->submitted([' NL ', 31]);
+	}
+
 	public function testANonListIsRefused(): void {
 		$this->expectException(UnknownPatternSetException::class);
 
@@ -100,6 +117,28 @@ final class EntityPatternSetSettingTest extends TestCase {
 
 	public function testASubmittedListIsNormalised(): void {
 		$this->assertSame(['nl'], $this->setting('BE')->submitted([' NL ', 'nl']));
+	}
+
+	public function testToStoreValidatesASubmittedListOverTheStoredOne(): void {
+		$stored = ['entityPatternSets' => ['nl']];
+
+		$this->assertSame(['nl'], $this->setting('BE')->toStore(['entityPatternSets' => [' NL ']], ['entityPatternSets' => []]));
+		$this->assertSame([], $this->setting('NL')->toStore(['entityPatternSets' => []], $stored), 'an empty submitted list is stored, not replaced by the saved one');
+	}
+
+	public function testToStoreKeepsTheStoredListWhenTheSaveNamesNone(): void {
+		$this->assertSame(['nl'], $this->setting('BE')->toStore([], ['entityPatternSets' => ['nl']]));
+	}
+
+	public function testToStoreIsNullWhenNothingIsSubmittedOrSaved(): void {
+		$this->assertNull($this->setting('NL')->toStore([], []));
+		$this->assertNull($this->setting('NL')->toStore([], ['entityPatternSets' => 'nl']), 'a stored value that is no list is not kept');
+	}
+
+	public function testToStoreRefusesAnUnknownSubmittedCode(): void {
+		$this->expectException(UnknownPatternSetException::class);
+
+		$this->setting('NL')->toStore(['entityPatternSets' => ['xx']], ['entityPatternSets' => ['nl']]);
 	}
 
 	public function testTheHandlerReadsTheRegionDefaultUntilAListIsSaved(): void {

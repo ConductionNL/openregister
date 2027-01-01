@@ -143,7 +143,7 @@
                     "key": "tableRef",
                     "label": "Stored decision table",
                     "type": "select",
-                    "optionsFrom": "/apps/openregister/api/objects/decision-tables/decision-table",
+                    "optionsFrom": "/apps/openregister/api/v1/objects/decision-tables/decision-table",
                     "help": "A table from the decision-tables register. Use this or an inline table, not both."
                 },
                 {
@@ -289,7 +289,8 @@
             "returned": [
                 "error",
                 "message",
-                "next"
+                "next",
+                "scope"
             ]
         },
         "configForm": {
@@ -384,6 +385,7 @@
         "class": "OCA\\OpenRegister\\Service\\Flow\\Nodes\\ExplodeNode",
         "interfaces": [
             "OCA\\OpenRegister\\Service\\Flow\\IFlowNode",
+            "OCA\\OpenRegister\\Service\\Flow\\IFlowNodeConfigAdvice",
             "OCA\\OpenRegister\\Service\\Flow\\IFlowNodeConfigForm",
             "OCA\\OpenRegister\\Service\\Flow\\IFlowNodeConfigKeys",
             "OCA\\OpenRegister\\Service\\Flow\\IFlowNodeTaxonomy",
@@ -410,7 +412,8 @@
             "returned": [
                 "path",
                 "as",
-                "keepRecord"
+                "keepRecord",
+                "keep"
             ]
         },
         "configForm": {
@@ -432,7 +435,7 @@
                     "key": "keepRecord",
                     "label": "Keep the rest of the item",
                     "type": "boolean",
-                    "help": "On by default: each new item also carries the fields of the item it came from."
+                    "help": "On by default: each new item also carries the fields of the item it came from, without the list itself."
                 }
             ]
         },
@@ -844,6 +847,8 @@
             "OCA\\OpenRegister\\Service\\Flow\\IFlowNodeConfigForm",
             "OCA\\OpenRegister\\Service\\Flow\\IFlowNodeConfigKeys",
             "OCA\\OpenRegister\\Service\\Flow\\IFlowNodeTaxonomy",
+            "OCA\\OpenRegister\\Service\\Flow\\IFlowSideEffectFree",
+            "OCA\\OpenRegister\\Service\\Flow\\IFlowStepContainer",
             "OCA\\OpenRegister\\Service\\Flow\\Nodes\\IterateNodeInterface"
         ],
         "id": "openregister.iterate",
@@ -867,7 +872,12 @@
                 "source",
                 "body",
                 "maxIterations",
-                "onLimit"
+                "onLimit",
+                "paging",
+                "passesPerRun",
+                "maxSecondsPerRun",
+                "collect",
+                "replaySafe"
             ]
         },
         "configForm": {
@@ -883,6 +893,36 @@
                     "label": "When the limit is reached",
                     "type": "text",
                     "help": "\"fail\" (the default) ends the run as failed; \"stop\" ends the loop and carries on with what it collected."
+                },
+                {
+                    "key": "paging",
+                    "label": "How the source pages",
+                    "type": "text",
+                    "help": "\"index\" (the default) tells the source which pass it is on and stops at an empty batch; \"cursor\" has the source read one page per pass and name where the next page starts, and stops after the page the source calls the last."
+                },
+                {
+                    "key": "passesPerRun",
+                    "label": "Passes per slice",
+                    "type": "number",
+                    "help": "Pause the run after this many passes and go on in a new process, from the page it reached. Leave empty to run every pass at once."
+                },
+                {
+                    "key": "maxSecondsPerRun",
+                    "label": "Seconds per slice",
+                    "type": "number",
+                    "help": "Pause the run once a slice has run this long. Defaults to 600 when passes per slice is set."
+                },
+                {
+                    "key": "collect",
+                    "label": "Collect what every pass produced",
+                    "type": "boolean",
+                    "help": "On by default. Off returns the items that entered the step, so a long loop keeps nothing per pass; a step that runs in slices needs it off."
+                },
+                {
+                    "key": "replaySafe",
+                    "label": "Safe to repeat a slice",
+                    "type": "boolean",
+                    "help": "Turn on only when repeating a pass does no harm, for example when it only reads or upserts. Then a slice whose process died is run again from the last finished slice instead of failing the run."
                 }
             ]
         },
@@ -1129,7 +1169,8 @@
         "configKeys": {
             "returned": [
                 "mode",
-                "key"
+                "key",
+                "branchField"
             ]
         },
         "configForm": {
@@ -1145,6 +1186,12 @@
                     "label": "Key field",
                     "type": "text",
                     "help": "The field items are matched on. Needed for \"mergeByKey\" and \"unique\"; when two branches set the same field, the later branch wins."
+                },
+                {
+                    "key": "branchField",
+                    "label": "Branch field",
+                    "type": "text",
+                    "help": "Optional. A field each record gets with the branch it arrived over: the branch label of its edge, or the id of the step before. A record merged from several branches gets the list. Empty: the branch stays with the item only, where an anti-join reads it."
                 }
             ]
         },
@@ -1378,7 +1425,8 @@
                 "compute",
                 "rename",
                 "remove",
-                "keepOnlySet"
+                "keepOnlySet",
+                "count"
             ]
         },
         "configForm": {
@@ -1485,6 +1533,7 @@
             "OCA\\OpenRegister\\Service\\Flow\\IFlowNodeConfigForm",
             "OCA\\OpenRegister\\Service\\Flow\\IFlowNodeConfigKeys",
             "OCA\\OpenRegister\\Service\\Flow\\IFlowNodeTaxonomy",
+            "OCA\\OpenRegister\\Service\\Flow\\IFlowWriteSimulation",
             "OCA\\OpenRegister\\Service\\Flow\\Nodes\\SubFlowNodeInterface"
         ],
         "id": "openregister.sub-flow",
@@ -1508,7 +1557,8 @@
                 "flow",
                 "flowId",
                 "wait",
-                "fanOut"
+                "fanOut",
+                "keepItems"
             ]
         },
         "configForm": {
@@ -1519,7 +1569,7 @@
                     "type": "select",
                     "help": "It receives this step's items and runs as a run of its own, with its own log.",
                     "required": true,
-                    "optionsFrom": "/apps/openregister/api/flows"
+                    "optionsFrom": "/apps/openregister/api/v1/flows"
                 },
                 {
                     "key": "wait",
@@ -1532,6 +1582,12 @@
                     "label": "Run once per item",
                     "type": "boolean",
                     "help": "Off by default: the flow runs once with every item."
+                },
+                {
+                    "key": "keepItems",
+                    "label": "Keep this step's own items",
+                    "type": "boolean",
+                    "help": "Off by default. On, the flow still runs and a failed run still fails this step, but the next steps get the items this step received instead of the flow's result."
                 }
             ]
         },

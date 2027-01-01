@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\GraphQL;
 
 use GraphQL\Error\Error;
-use OCA\OpenRegister\Service\PropertyWriteCheck;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyWrite;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -125,9 +125,9 @@ class GraphQLResolverMutationGoldenTest extends TestCase {
 		);
 
 		$rbac = $this->createMock(PropertyRbacHandler::class);
-		$rbac->method('getUnauthorizedProperties')->willReturnCallback(
-			function (PropertyWriteCheck $write): array {
-				[$schema, $stored, $input, $isCreate] = [$write->schema, $write->request->object, $write->incoming, $write->request->isCreate];
+		$rbac->method('unauthorizedWrites')->willReturnCallback(
+			function (Schema $schema, PropertyWrite $write): array {
+				[$stored, $input, $isCreate] = [$write->stored, $write->incoming, $write->isCreate];
 				$this->calls[] = ['propertyCheck', ($stored['title'] ?? null), $input, $isCreate];
 				return $this->refused;
 			}
@@ -166,7 +166,8 @@ class GraphQLResolverMutationGoldenTest extends TestCase {
 			),
 			new GraphQLResolverRights(
 				$permissions,
-				$rbac
+				$rbac,
+				new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
 			),
 			new GraphQLResolverShaping(
 				$this->createMock(TranslationHandler::class),

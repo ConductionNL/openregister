@@ -54,6 +54,20 @@ class PdokGeocoder implements PdokGeocoderInterface {
 	public const LOCATIESERVER_BASE = 'https://api.pdok.nl/bzk/locatieserver/search/v3_1';
 
 	/**
+	 * NC app manager: detects whether OpenConnector is enabled.
+	 *
+	 * @var IAppManager
+	 */
+	private readonly IAppManager $appManager;
+
+	/**
+	 * DI container: lazily resolves OpenConnector's CallService.
+	 *
+	 * @var ContainerInterface
+	 */
+	private readonly ContainerInterface $container;
+
+	/**
 	 * Optional transport override: `fn(string $url, array $params): ?array`.
 	 *
 	 * Injected in tests so response shaping is exercised without a live
@@ -67,22 +81,18 @@ class PdokGeocoder implements PdokGeocoderInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param IAppManager $appManager NC app manager — detects whether
-	 *                                OpenConnector is enabled.
-	 * @param ContainerInterface $container DI container — lazily resolves
-	 *                                      OpenConnector's CallService.
-	 * @param LoggerInterface $logger Logger for graceful-degrade traces.
-	 * @param callable|null $transport Optional transport override (tests).
+	 * @param PdokConnection  $connection How requests reach the Locatieserver: OpenConnector, or a transport override (tests).
+	 * @param LoggerInterface $logger     Logger for graceful-degrade traces.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly IAppManager $appManager,
-		private readonly ContainerInterface $container,
+		PdokConnection $connection,
 		private readonly LoggerInterface $logger,
-		?callable $transport = null,
 	) {
-		$this->transport = $transport;
+		$this->appManager = $connection->appManager;
+		$this->container  = $connection->container;
+		$this->transport  = $connection->transport();
 
 	}//end __construct()
 
@@ -93,6 +103,7 @@ class PdokGeocoder implements PdokGeocoderInterface {
 	 *
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-005
 	 */
+	#[\Override]
 	public function isAvailable(): bool {
 		if ($this->transport !== null) {
 			return true;
@@ -124,6 +135,7 @@ class PdokGeocoder implements PdokGeocoderInterface {
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-005
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-006
 	 */
+	#[\Override]
 	public function geocodeFree(string $query, ?GeocodeOptions $options = null): array {
 		$options ??= new GeocodeOptions();
 
@@ -182,6 +194,7 @@ class PdokGeocoder implements PdokGeocoderInterface {
 	 *
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-005
 	 */
+	#[\Override]
 	public function reverseGeocode(float $longitude, float $latitude): ?array {
 		$payload = $this->request(
 			endpoint: 'reverse',
@@ -262,8 +275,8 @@ class PdokGeocoder implements PdokGeocoderInterface {
 			return [null, null];
 		}
 
-		if (preg_match('/POINT\(([-0-9.]+)\s+([-0-9.]+)\)/i', $point, $m) === 1) {
-			return [(float)$m[1], (float)$m[2]];
+		if (preg_match('/POINT\(([-0-9.]+)\s+([-0-9.]+)\)/i', $point, $matches) === 1) {
+			return [(float)$matches[1], (float)$matches[2]];
 		}
 
 		return [null, null];

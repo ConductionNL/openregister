@@ -16,6 +16,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\AnonymousEvaluationContextInterface;
+
 /**
  * Marks that the current call evaluates access AS AN ANONYMOUS CALLER, whatever
  * session or process context it runs in.
@@ -47,8 +49,10 @@ namespace OCA\OpenRegister\Service;
  * Deliberately NOT a query key. `_rbac` and `_multitenancy` travel in the query
  * dict and are stripped from request parameters by the controllers; a
  * `_forceAnonymous=false` that slipped through would switch the guarantee off
- * from the outside. A static scope has no request-side representation at all
- * (WOO-578, hard requirement).
+ * from the outside. The scope has no request-side representation at all: no
+ * setter and no constructor argument (WOO-578, hard requirement). The nesting
+ * depth is per PHP request (a static property), so every instance answers the
+ * same; callers use the instance methods, never the class name.
  *
  * Narrowing wins over elevating: while this scope is active,
  * {@see SystemOperationContext::isActive()} answers false.
@@ -65,7 +69,7 @@ namespace OCA\OpenRegister\Service;
  *
  * @spec openspec/specs/rbac-scopes/spec.md
  */
-final class AnonymousEvaluationContext {
+final class AnonymousEvaluationContext implements AnonymousEvaluationContextInterface {
 
 	/**
 	 * Nesting depth; > 0 means active.
@@ -73,13 +77,6 @@ final class AnonymousEvaluationContext {
 	 * @var int
 	 */
 	private static int $depth = 0;
-
-
-	/**
-	 * Not instantiable — static scope only.
-	 */
-	private function __construct() {
-	}//end __construct()
 
 
 	/**
@@ -91,7 +88,8 @@ final class AnonymousEvaluationContext {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
-	public static function run(callable $operation) {
+	#[\Override]
+	public function run(callable $operation) {
 		self::$depth++;
 		try {
 			return $operation();
@@ -108,7 +106,8 @@ final class AnonymousEvaluationContext {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
-	public static function isActive(): bool {
+	#[\Override]
+	public function isActive(): bool {
 		return self::$depth > 0;
 	}//end isActive()
 }//end class

@@ -17,9 +17,11 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Notification;
+namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerMatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -28,10 +30,19 @@ use PHPUnit\Framework\TestCase;
  * `fixtures/dispatcher-matches-golden.json`. Each trigger maps to one string
  * per event (the empty event is keyed `(empty)`), one character per context: T (true), F (false) or E (error).
  * Set `OR_GOLDEN_WRITE=1` to regenerate the fixture.
- *
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerMatcher
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\ThresholdOperators
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerMatcher::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\ThresholdOperators::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterClause::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterDates::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterGrammar::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterParser::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterPosition::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterTarget::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\FieldChangeCondition::class)]
 final class AnnotationNotificationDispatcherMatchesGoldenTest extends TestCase {
 
 	private const EVENTS = ['created', 'updated', 'transition', 'calculatedChange', 'deleted', 'booking.confirmed', ''];

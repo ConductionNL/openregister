@@ -26,6 +26,9 @@ use OCA\OpenRegister\Service\DsarService;
 use OCA\OpenRegister\Service\Gdpr\Case\CaseObjectAccessor;
 use OCA\OpenRegister\Service\Gdpr\Case\CaseObjectAccessorInterface;
 use OCA\OpenRegister\Tests\Unit\Support\FindCallShape;
+use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -34,18 +37,17 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 /**
  * Every case read is RBAC- and tenant-scoped; a listed row without uuid, or one the caller
  * cannot load, is dropped; a save stamps the DSAR processing activity when one exists.
- *
- * @covers \OCA\OpenRegister\Service\Gdpr\Case\CaseObjectAccessor
- * @uses \OCA\OpenRegister\Service\WriteCause
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion
  */
+#[CoversClass(\OCA\OpenRegister\Service\Gdpr\Case\CaseObjectAccessor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion::class)]
 final class CaseObjectAccessorTest extends TestCase {
 
 	private ObjectOperationsInterface&MockObject $objects;
@@ -97,6 +99,33 @@ final class CaseObjectAccessorTest extends TestCase {
 			$loaded
 		);
 	}//end testListedCasesAreReloadedAndUnloadableRowsDropped()
+
+	/**
+	 * findAll() returns ObjectEntity rows, as it does live: they are the cases,
+	 * with no second read.
+	 *
+	 * @return void
+	 */
+	public function testObjectEntityRowsAreTheCases(): void {
+		$case = new ObjectEntity();
+		$case->setUuid('case-1');
+		$this->objects->method('findAll')->willReturn([$case]);
+		$this->objects->expects($this->never())->method('find');
+
+		$this->assertSame([$case], $this->accessor->findAllCaseEntities());
+	}//end testObjectEntityRowsAreTheCases()
+
+	/**
+	 * An id no table holds is an absent case (null), not an exception: the
+	 * DSAR routes answer 404 for it instead of a 500 page.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownCaseIdLoadsAsNull(): void {
+		$this->objects->method('find')->willThrowException(new DoesNotExistException('Object with identifier \'x\' not found in any magic table'));
+
+		$this->assertNull($this->accessor->load(caseUuid: '00000000-0000-4000-8000-000000000000'));
+	}//end testAnUnknownCaseIdLoadsAsNull()
 
 	/**
 	 * The retention sweep deletes through the scoped object layer with the sweep flag.

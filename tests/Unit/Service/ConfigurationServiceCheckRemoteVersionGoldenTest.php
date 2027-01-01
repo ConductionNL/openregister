@@ -15,6 +15,9 @@ use GuzzleHttp\Psr7\Response;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapper;
 use OCA\OpenRegister\Service\ConfigurationService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -24,14 +27,13 @@ use Throwable;
 /**
  * Records the fetch, mapper update, log lines and result of checkRemoteVersion(), per scenario,
  * against fixtures/configuration-check-remote-version-golden.json. Set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Service\ConfigurationService
- * @uses   \OCA\OpenRegister\Service\Configuration\FetchHandler
- * @uses   \OCA\OpenRegister\Db\Configuration
- * @uses \OCA\OpenRegister\Service\Configuration\ConfigurationGitHosts
- * @uses \OCA\OpenRegister\Service\Configuration\ConfigurationServicePlatform
- * @uses \OCA\OpenRegister\Service\Configuration\ConfigurationTransferHandlers
  */
+#[CoversClass(\OCA\OpenRegister\Service\ConfigurationService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\FetchHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ConfigurationGitHosts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ConfigurationServicePlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ConfigurationTransferHandlers::class)]
 class ConfigurationServiceCheckRemoteVersionGoldenTest extends TestCase {
 
 	/**
@@ -120,8 +122,14 @@ class ConfigurationServiceCheckRemoteVersionGoldenTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider scenarios
+	 * @spec openspec/specs/data-import-export/spec.md#version-check-is-a-no-op-for-non-remote-configurations
+	 * @spec openspec/specs/data-import-export/spec.md#remote-version-check-persists-the-discovered-version
+	 *
+	 * @param array<string, mixed> $s The scenario.
+	 *
+	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testCheckRemoteVersionGolden(array $s): void {
 		$configuration = new Configuration();
 		$configuration->setId(42);

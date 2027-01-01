@@ -1,4 +1,4 @@
-/**
+/*!
  * Generate `openregister-flow-subjects.postman_collection.json`.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -128,6 +128,12 @@ function setFields(id, set) {
 	return { id, type: 'openregister.set-fields', config: { set }, position: { x: 0, y: 0 } }
 }
 
+/** The nodes, with `exit: true` on every node no edge leaves: a deliberate end. */
+function endsDeliberately(nodes, edges) {
+	const leaves = new Set(edges.map((edge) => edge.from))
+	return nodes.map((node) => (leaves.has(node.id) ? node : { ...node, exit: true }))
+}
+
 /** A flow-creation request that stores the new flow's uuid under `varName`. */
 function createFlow(name, varName, nodes, edges, extraTests = []) {
 	return req(
@@ -139,7 +145,10 @@ function createFlow(name, varName, nodes, edges, extraTests = []) {
 			description: 'Created by the flow-run-subjects Newman collection.',
 			trigger: 'manual',
 			enabled: true,
-			nodes,
+			// Each scene ends on its last step on purpose. The engine refuses a
+			// node with no outgoing edge unless it says so (FlowDeadEnd), so the
+			// last node carries `exit: true`.
+			nodes: endsDeliberately(nodes, edges),
 			edges,
 		},
 		[
@@ -438,7 +447,17 @@ const teardown = {
 				'// A fixture that leaves a lock behind is not litter: the object cannot',
 				'// be written, so a second run of this collection meets a state the',
 				'// first never saw.',
-				"pm.test('the scene flow is gone', () => pm.expect([200, 204, 404]).to.include(pm.response.code))",
+				'// The answer above hands the run to the background worker, which Newman',
+				'// cannot start, so the run can still be suspended here and the delete is',
+				'// refused with runs-in-flight. That refusal is the engine working; the',
+				'// next worker pass completes the run.',
+				"pm.test('the scene flow is gone', () => {",
+				'    if (pm.response.code === 409) {',
+				"        pm.expect(pm.response.json().reason, 'only an unfinished run may keep the flow').to.eql('runs-in-flight')",
+				'        return',
+				'    }',
+				'    pm.expect([200, 204, 404]).to.include(pm.response.code)',
+				'})',
 			],
 		),
 		req(
@@ -520,6 +539,25 @@ const collection = {
 		{ key: 'unheldRun', value: '' },
 	],
 	item: [setup, scene, noRole, unheld, teardown],
+	event: [
+		{
+			listen: 'prerequest',
+			script: {
+				type: 'text/javascript',
+				exec: [
+					"pm.request.headers.upsert({ key: 'OCS-APIRequest', value: 'true' });",
+					'// The quality workflow passes base_url, admin_user and admin_password; take',
+					"// them for this collection's own names when those are not given.",
+					"[['baseUrl', 'base_url'], ['username', 'admin_user'], ['password', 'admin_password'], ['adminUser', 'admin_user'], ['adminPassword', 'admin_password']].forEach(function (pair) {",
+					'    var given = pm.environment.get(pair[1]);',
+					'    if (given !== undefined && pm.environment.get(pair[0]) === undefined) {',
+					'        pm.collectionVariables.set(pair[0], given);',
+					'    }',
+					'});',
+				],
+			},
+		},
+	],
 }
 
 const out = join(here, '..', 'integration', 'openregister-flow-subjects.postman_collection.json')

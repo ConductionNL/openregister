@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService;
 use OCA\OpenRegister\Service\Anonymisation\AnonymiserRequestInterface;
-use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\ComplianceServiceBindings;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Gdpr\Export\SubjectExportAssemblerInterface;
 use OCA\OpenRegister\Service\Gdpr\Export\SubjectExportService;
@@ -33,12 +33,11 @@ use OCA\OpenRegister\Service\Rbac\DerivedGrantLoginInterface;
 use OCA\OpenRegister\Service\Rbac\DerivedGrantStore;
 use OCA\OpenRegister\Service\Rbac\ViewerReachCheckInterface;
 use OCA\OpenRegister\Service\Rbac\ViewerReachResolver;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class E17AccessInterfaceBindingsTest extends TestCase {
 
 	/**
@@ -47,9 +46,9 @@ final class E17AccessInterfaceBindingsTest extends TestCase {
 	 * @var array<class-string, array{class-string, class-string}>
 	 */
 	private const BINDINGS = [
-		AnonymiserRequestInterface::class => [AnonymisationBackendService::class, ContractBindings::class],
+		AnonymiserRequestInterface::class => [AnonymisationBackendService::class, ComplianceServiceBindings::class],
 		DerivedGrantLoginInterface::class => [DerivedGrantStore::class, CoreServiceBindings::class],
-		SubjectExportAssemblerInterface::class => [SubjectExportService::class, ContractBindings::class],
+		SubjectExportAssemblerInterface::class => [SubjectExportService::class, ComplianceServiceBindings::class],
 		ViewerReachCheckInterface::class => [ViewerReachResolver::class, CoreServiceBindings::class],
 	];
 
@@ -76,7 +75,7 @@ final class E17AccessInterfaceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('bindings')]
-	public function testTheClassImplementsTheInterface(string $interface, string $class): void {
+	public function testTheClassImplementsTheInterface(string $interface, string $class, string $registrar): void {
 		$this->assertTrue(interface_exists($interface), $interface . ' exists');
 		$this->assertTrue(is_subclass_of($class, $interface), $class . ' implements ' . $interface);
 	}//end testTheClassImplementsTheInterface()
@@ -92,6 +91,6 @@ final class E17AccessInterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('bindings')]
 	public function testTheRegistrarBindsTheInterface(string $interface, string $class, string $registrar): void {
-		$this->assertSame($class, constant($registrar . '::BINDINGS')[$interface] ?? null, $interface . ' is bound in ' . $registrar);
+		$this->assertSame($class, \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar)[$interface] ?? null, $interface . ' is bound in ' . $registrar);
 	}//end testTheRegistrarBindsTheInterface()
 }//end class

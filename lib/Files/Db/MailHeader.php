@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
+ * @spec openspec/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use OCP\AppFramework\Db\Entity;
  *
  * @psalm-suppress PropertyNotSetInConstructor $id is set by Nextcloud's Entity base class
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
+ * @spec openspec/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
  */
 class MailHeader extends Entity implements JsonSerializable {
 	// Serialises every registered field in registration order, dates as ISO 8601.
@@ -118,7 +118,7 @@ class MailHeader extends Entity implements JsonSerializable {
 	 *
 	 * @return self The row, not yet stored.
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
+	 * @spec openspec/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
 	 */
 	public static function fromHeaders(int $fileId, array $headers): self {
 		$row = new self();
@@ -126,15 +126,7 @@ class MailHeader extends Entity implements JsonSerializable {
 		$row->setMessageId(self::storableId(id: $headers['messageId'] ?? null));
 		$row->setInReplyTo(self::storableId(id: $headers['inReplyTo'] ?? null));
 
-		$references = [];
-		foreach ((array)($headers['references'] ?? []) as $reference) {
-			$id = self::storableId(id: $reference);
-			if ($id !== '') {
-				$references[] = $id;
-			}
-		}
-
-		$row->setReferenceIds((string)json_encode($references, JSON_UNESCAPED_SLASHES));
+		$row->setReferenceIds((string)json_encode(self::referenceIds(headers: $headers), JSON_UNESCAPED_SLASHES));
 
 		$date = ($headers['date'] ?? null);
 		if ($date instanceof DateTimeInterface) {
@@ -145,11 +137,30 @@ class MailHeader extends Entity implements JsonSerializable {
 	}//end fromHeaders()
 
 	/**
+	 * The storable ids of the References header, in order, without the ones that do not store.
+	 *
+	 * @param array<string, mixed> $headers The parsed headers.
+	 *
+	 * @return array<int, string> The reference ids.
+	 */
+	private static function referenceIds(array $headers): array {
+		$references = [];
+		foreach ((array)($headers['references'] ?? []) as $reference) {
+			$id = self::storableId(id: $reference);
+			if ($id !== '') {
+				$references[] = $id;
+			}
+		}
+
+		return $references;
+	}//end referenceIds()
+
+	/**
 	 * The References chain, oldest first.
 	 *
 	 * @return array<int, string> The ids.
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
+	 * @spec openspec/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
 	 */
 	public function references(): array {
 		$decoded = json_decode($this->referenceIds, true);

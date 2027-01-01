@@ -33,55 +33,19 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
-use OCA\OpenRegister\Db\Task;
-use OCA\OpenRegister\Db\TaskMapper;
-use OCA\OpenRegister\Service\Task\TaskImport;
-use OCA\OpenRegister\Service\Task\TaskServiceInterface;
-use OCA\OpenRegister\Service\Task\TaskState;
+use OCA\OpenRegister\Kernel\Contracts\Processes\TaskSeedInterface;
+use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
 /**
  * Checks, writes, proves and deletes the tasks of an example set.
  *
- * The task state vocabulary is a static, published table (TaskState), read the way the task builder reads it.
- *
- * @SuppressWarnings(PHPMD.StaticAccess) TaskState is the engine's static state vocabulary.
+ * The engine's tasks are reached through the Processes TaskSeedInterface, which also answers whether a state maps.
  *
  * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-tasks-on-its-objects
  */
 class ExampleSetTasks extends ExampleSetEngineRows {
-	/**
-	 * The task fields a fragment may set. Everything else a task carries comes
-	 * from the engine's own defaults.
-	 */
-	public const FIELDS = [
-		'title',
-		'description',
-		'objectUuid',
-		'state',
-		'assignee',
-		'candidateGroups',
-		'priority',
-		'dueAt',
-		'expiresAt',
-		'completedAt',
-		'completedBy',
-		'kind',
-		'performerType',
-		'uploadRules',
-		'checklist',
-		'taskKey',
-		'organisation',
-		'requester',
-		'runUuid',
-		'nodeId',
-		'claimedBy',
-		'claimedAt',
-		'createdAt',
-	];
-
-
 	/**
 	 * Constructor.
 	 *
@@ -101,6 +65,7 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-tasks-on-its-objects
 	 */
+	#[\Override]
 	public function part(): string {
 		return 'tasks';
 	}//end part()
@@ -112,6 +77,7 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-tasks-on-its-objects
 	 */
+	#[\Override]
 	public function noun(): string {
 		return 'task';
 	}//end noun()
@@ -126,15 +92,15 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-tasks-on-its-objects
 	 */
+	#[\Override]
 	public function refusal(array $data, array $users): string {
+		$checks = new ExampleSetTaskFieldChecks();
+
 		return $this->firstOf(
 			reasons: [
-				$this->fieldsRefusal(data: $data),
-				$this->peopleRefusal(data: $data, users: $users),
-				ExampleSetExternalTask::refusal(data: $data),
+				...$checks->shapeReasons(data: $data, users: $users),
 				$this->stateRefusal(data: $data),
-				ExampleSetTaskDates::refusal(data: $data),
-				ExampleSetTaskChecklist::refusal(data: $data),
+				...$checks->timingReasons(data: $data, now: time()),
 			]
 		);
 	}//end refusal()
@@ -149,6 +115,7 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md
 	 */
+	#[\Override]
 	protected function refusalIn(FilledRow $row, array $context): string {
 		return $this->firstOf(
 			reasons: [
@@ -199,6 +166,7 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-tasks-on-its-objects
 	 */
+	#[\Override]
 	public function write(ExampleSetRow $row): array {
 		$fields = $this->fields(row: $row);
 
@@ -232,7 +200,13 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 		$fields['key']   = (string) ($row->data['taskKey'] ?? 'example-set:'.$row->app.'/'.$row->key);
 		$fields['appId'] = $row->app;
 
-		return $fields + ExampleSetExternalTask::metadata(data: $row->data);
+		// The set's own metadata and an external task's upload rules both land in `metadata`.
+		$upload = ExampleSetExternalTask::metadata(data: $row->data);
+		if ($upload !== []) {
+			$fields['metadata'] = array_merge((array) ($fields['metadata'] ?? []), $upload['metadata']);
+		}
+
+		return $fields;
 	}//end fields()
 
 	/**
@@ -254,58 +228,51 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 	}//end actor()
 
 	/**
-	 * Import the task through the engine's trusted path, mark it completed when it is finished, and let it wait in
-	 * its run with its claim.
+	 * Import the task through the engine's trusted path, completed when it is finished and waiting in its run, then
+	 * append its claim.
 	 *
 	 * @param ExampleSetRow        $row    The row: its app and its filled fields (who raises the task follows from them).
 	 * @param array<string, mixed> $fields The fields the engine takes.
 	 *
-	 * @return Task
+	 * @return TaskInterface
 	 */
-	private function import(ExampleSetRow $row, array $fields): Task {
+	private function import(ExampleSetRow $row, array $fields): TaskInterface {
 		$data = $row->data;
 		$actor = $this->actor(app: $row->app, data: $data);
-		$task = $this->service()->importTask(
-			import: new TaskImport(data: $fields, actor: $actor, createdAt: ExampleSetTaskDates::moment(value: ($data['createdAt'] ?? null)))
-		);
-		$this->complete(task: $task, data: $data);
-		$this->waitAndClaim(task: $task, data: $data);
+		// The engine copies the task into its assignee's calendar as it writes it; a demo account a seed has just
+		// created has no calendar yet, so it gets the Personal one Nextcloud would write at its first sign-in.
+		if (ExampleSetExternalTask::isExternal(data: $data) === false) {
+			(new ExampleSetTaskCalendar(container: $this->container))->ensureFor(uid: (string) ($data['assignee'] ?? ''));
+		}
+
+		$task = $this->seeds()->seed(row: $this->seedRow(raised: ['fields' => $fields, 'actor' => $actor], data: $data));
+		(new ExampleSetTaskClaim(container: $this->container))->write(task: $task, data: $data);
 
 		return $task;
 	}//end import()
 
 	/**
-	 * Mark a finished task completed when and by whom the row says.
+	 * The row the task seed port takes: the fields, who raises it and when, when and by whom it was finished, and the
+	 * run slot that waits on it.
 	 *
-	 * @param Task                 $task The imported task.
-	 * @param array<string, mixed> $data The filled task fields.
+	 * @param array{fields: array<string, mixed>, actor: string} $raised The fields the engine takes, and who raises the task.
+	 * @param array<string, mixed>                               $data   The filled task fields.
 	 *
-	 * @return void
+	 * @return array<string, mixed>
 	 */
-	private function complete(Task $task, array $data): void {
-		if ($task->getIsTerminal() === true && isset($data['completedAt']) === true) {
-			$task->setCompletedAt(ExampleSetTaskDates::moment(value: $data['completedAt']));
-			$task->setCompletedBy((string) ($data['completedBy'] ?? $data['assignee'] ?? ''));
-			$this->mapper()->update($task);
+	private function seedRow(array $raised, array $data): array {
+		$row = $raised + [
+			'createdAt' => ExampleSetTaskDates::moment(value: ($data['createdAt'] ?? null)),
+			'runUuid'   => (string) ($data['runUuid'] ?? ''),
+			'nodeId'    => (string) ($data['nodeId'] ?? ''),
+		];
+		if (isset($data['completedAt']) === true) {
+			$row['completedAt'] = ExampleSetTaskDates::moment(value: $data['completedAt']);
+			$row['completedBy'] = (string) ($data['completedBy'] ?? $data['assignee'] ?? '');
 		}
-	}//end complete()
 
-	/**
-	 * Put a new task in the slot of the run that waits on it, and append its claim to its audit.
-	 *
-	 * @param Task                 $task The written task.
-	 * @param array<string, mixed> $data The filled task fields.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/example-sets/spec.md
-	 */
-	private function waitAndClaim(Task $task, array $data): void {
-		$run  = (string) ($data['runUuid'] ?? '');
-		$slot = new ExampleSetRunSlot(runUuid: $run, nodeId: (string) ($data['nodeId'] ?? ''), taskUuid: (string) $task->getUuid());
-		(new ExampleSetFlowRuns(container: $this->container))->fill(slot: $slot);
-		(new ExampleSetTaskClaim(container: $this->container))->write(task: $task, data: $data);
-	}//end waitAndClaim()
+		return $row;
+	}//end seedRow()
 
 	/**
 	 * Whether a written task is no longer in the engine.
@@ -316,18 +283,14 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-tasks-on-its-objects
 	 */
+	#[\Override]
 	public function lost(array $entry): bool {
-		try {
-			$this->mapper()->findByUuid((string) $entry['uuid']);
-		} catch (Throwable) {
-			return true;
-		}
-
-		return false;
+		return $this->seeds()->find(uuid: (string) $entry['uuid']) === null;
 	}//end lost()
 
 	/**
-	 * Delete a task the set wrote.
+	 * Delete a task the set wrote, with its copy in its assignee's calendar first: a delete of the row alone leaves
+	 * that VTODO behind, and a refresh that writes the task again would put a second copy next to it.
 	 *
 	 * @param array<string, mixed> $entry A record entry from write().
 	 *
@@ -335,83 +298,14 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-the-tasks-a-set-wrote
 	 */
+	#[\Override]
 	public function revert(array $entry): string {
-		try {
-			$task = $this->mapper()->findByUuid((string) $entry['uuid']);
-		} catch (Throwable) {
-			return 'removed';
-		}
-
-		try {
-			$this->mapper()->delete($task);
-		} catch (Throwable) {
+		if ($this->seeds()->unseed(uuid: (string) $entry['uuid']) === false) {
 			return 'failed';
 		}
 
 		return 'removed';
 	}//end revert()
-
-	/**
-	 * A field outside FIELDS, or a missing title or object.
-	 *
-	 * @param array<string, mixed> $data The filled task fields.
-	 *
-	 * @return string
-	 */
-	private function fieldsRefusal(array $data): string {
-		$unknown = array_diff(array_keys($data), self::FIELDS);
-		if ($unknown !== []) {
-			return 'field "'.implode('", "', $unknown).'" is not a task field a set may write';
-		}
-
-		return $this->neededRefusal(data: $data);
-	}//end fieldsRefusal()
-
-	/**
-	 * Why a task lacks its title or the object it is on, or ''.
-	 *
-	 * @param array<string, mixed> $data The filled task fields.
-	 *
-	 * @return string
-	 */
-	private function neededRefusal(array $data): string {
-		if (is_string($data['title'] ?? null) === false || trim($data['title']) === '') {
-			return 'a task needs a title';
-		}
-
-		if (is_string($data['objectUuid'] ?? null) === false || trim($data['objectUuid']) === '') {
-			return 'a task needs the object it is on (objectUuid)';
-		}
-
-		return '';
-	}//end neededRefusal()
-
-	/**
-	 * An assignee, completer or requester that is not one of the set's own accounts.
-	 *
-	 * @param array<string, mixed> $data  The filled task fields.
-	 * @param array<int, string>   $users The account ids the set creates or adopts.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-a-task-its-requester-and-expiry
-	 */
-	private function peopleRefusal(array $data, array $users): string {
-		$fields = ['assignee', 'completedBy', 'requester', 'claimedBy'];
-		if (ExampleSetExternalTask::isExternal(data: $data) === true) {
-			// A party is checked by externalRefusal(), never against the set's accounts.
-			$fields = ['completedBy', 'requester', 'claimedBy'];
-		}
-
-		foreach ($fields as $field) {
-			$uid = (string) ($data[$field] ?? '');
-			if ($uid !== '' && in_array($uid, $users, true) === false) {
-				return $field.' "'.$uid.'" is not an account the set creates or adopts';
-			}
-		}
-
-		return '';
-	}//end peopleRefusal()
 
 	/**
 	 * A state the task engine does not map.
@@ -421,13 +315,7 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 	 * @return string
 	 */
 	private function stateRefusal(array $data): string {
-		try {
-			TaskState::normalise(value: (string) ($data['state'] ?? Task::STATE_AVAILABLE));
-		} catch (Throwable $e) {
-			return $e->getMessage();
-		}
-
-		return '';
+		return $this->seeds()->stateRefusal(state: (string) ($data['state'] ?? TaskInterface::STATE_AVAILABLE));
 	}//end stateRefusal()
 
 	/**
@@ -438,34 +326,15 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 	 * @return string|null
 	 */
 	private function holderOf(string $key): ?string {
-		try {
-			$held = $this->mapper()->findByKey($key);
-		} catch (Throwable) {
-			return null;
-		}
-
-		if ($held === []) {
-			return null;
-		}
-
-		return (string) $held[0]->getUuid();
+		return $this->seeds()->keyHolder(key: $key);
 	}//end holderOf()
 
 	/**
-	 * The task service.
+	 * The Processes port that imports, finds and deletes a set's tasks.
 	 *
-	 * @return TaskServiceInterface
+	 * @return TaskSeedInterface
 	 */
-	private function service(): TaskServiceInterface {
-		return $this->container->get(TaskServiceInterface::class);
-	}//end service()
-
-	/**
-	 * The task mapper.
-	 *
-	 * @return TaskMapper
-	 */
-	private function mapper(): TaskMapper {
-		return $this->container->get(TaskMapper::class);
-	}//end mapper()
+	private function seeds(): TaskSeedInterface {
+		return $this->container->get(TaskSeedInterface::class);
+	}//end seeds()
 }//end class

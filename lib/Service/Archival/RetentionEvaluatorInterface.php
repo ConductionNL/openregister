@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Archival;
 
-use DateTimeInterface;
 use InvalidArgumentException;
 
 /**
@@ -36,14 +35,12 @@ interface RetentionEvaluatorInterface {
 	/**
 	 * Compute the effective retention for a row.
 	 *
-	 * @param array<string, mixed> $annotation Full `x-openregister-archival` block from the schema's configuration.
-	 * @param array<string, mixed> $row        Row data keyed by field name.
-	 * @param DateTimeInterface    $createdAt  The row's `_created` timestamp.
+	 * @param AnnotatedRow $subject The archival annotation, the row it is evaluated against and when the row was created.
 	 *
 	 * @return array{
 	 *     effectiveRetention: string,
 	 *     matchedRule: int|null,
-	 *     expiresAt: string,
+	 *     expiresAt: string|null,
 	 *     aggregationLevel?: string,
 	 *     useRestriction?: array{type: string, description?: string},
 	 *     temporalCoverage?: array{type: string, start: string, end?: string}
@@ -51,7 +48,7 @@ interface RetentionEvaluatorInterface {
 	 *
 	 * @throws InvalidArgumentException When the annotation has no usable retention.
 	 *
-	 * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-4
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-retentionevaluator-computes-effectiveretention-matchedrule-expiresat
 	 */
-	public function evaluate(array $annotation, array $row, DateTimeInterface $createdAt): array;
+	public function evaluate(AnnotatedRow $subject): array;
 }//end interface

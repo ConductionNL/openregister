@@ -1,0 +1,142 @@
+<?php
+
+/**
+ * WatcherAdminInterface: Lists, adds, subscribes and removes the watchers of an object.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Service\Interaction
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://OpenRegister.app
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Service\Interaction;
+
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectWatchersInterface;
+use OCA\OpenRegister\Notifications\Db\Watcher;
+
+/**
+ * Lists, adds, subscribes and removes the watchers of an object.
+ *
+ * One role of WatcherServiceInterface: a caller that needs only this role types against it.
+ */
+interface WatcherAdminInterface extends ObjectWatchersInterface {
+	/**
+	 * The watchers of one object, for a caller with `update`.
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller may not update the object.
+	 *
+	 * @return array<int, Watcher> The subscriptions, oldest first.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-watchers-are-a-lens-and-a-list
+	 */
+	public function listWatchers(ObjectEntity $object): array;
+
+	/**
+	 * Subscribe another user, for a caller with `manage`.
+	 *
+	 * @param AddressedObject $target The object and how the caller addressed it.
+	 * @param string          $userId The user to subscribe.
+	 *
+	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller may not manage the object.
+	 *
+	 * @return Watcher The subscription.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-watchers-are-a-lens-and-a-list
+	 */
+	public function addWatcher(AddressedObject $target, string $userId): Watcher;
+
+	/**
+	 * Subscribe a principal who was NAMED in a timeline entry.
+	 *
+	 * WHY THIS IS NOT `addWatcher()`. That method is an administrative act:
+	 * one person deciding that another will follow an object, which is why it
+	 * asks for `manage`. A mention is not that. The person doing it is a
+	 * handler who just wrote an entry on this object, and the authorisation
+	 * that matters is the MENTIONED principal's own: they are subscribed only
+	 * when they may already read the object, and that is decided by the caller
+	 * before this method runs (see EntryMentionService). Requiring `manage`
+	 * here would mean only an owner could ever name a colleague in a note,
+	 * which is the opposite of what a mention is for.
+	 *
+	 * Idempotent, like every other subscribe: naming somebody twice leaves one
+	 * row and writes nothing on the object.
+	 *
+	 * @param AddressedObject $target The object the entry hangs on, and how the caller addressed it.
+	 * @param string          $userId The principal who was named, already checked for read access.
+	 *
+	 * @return Watcher The subscription.
+	 *
+	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the object carries no uuid to hang the row on.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	public function subscribeMentioned(AddressedObject $target, string $userId): Watcher;
+
+	/**
+	 * Make an assignee follow the object, with notifications on.
+	 *
+	 * Being assigned something means hearing about it, so an existing quiet
+	 * follow is switched on. Like `subscribeMentioned()` this is not
+	 * `addWatcher()`: the act is the assignment, not one person deciding for
+	 * another, and the caller has checked that the assignee may read the
+	 * object (AssigneeFollowListener does, through the same read check a
+	 * mention uses). Public, so an app whose assignment is not an object
+	 * property (a task, a workflow step) can call it.
+	 *
+	 * @param AddressedObject $target The assigned object and how the caller addressed it.
+	 * @param string          $userId The assignee, already checked for read access.
+	 *
+	 * @return Watcher The follow.
+	 *
+	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the object carries no uuid to hang the row on.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-being-assigned-an-object-follows-it-with-notifications-on
+	 */
+	public function followAssigned(AddressedObject $target, string $userId): Watcher;
+
+	/**
+	 * Remove another user's subscription.
+	 *
+	 * A watcher removing THEMSELVES needs nothing beyond being that watcher;
+	 * removing anybody else needs `manage`.
+	 *
+	 * @param ObjectEntity $object The object.
+	 * @param string $userId The user whose subscription is removed.
+	 *
+	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller is neither that user nor a manager.
+	 *
+	 * @return boolean True when a subscription was removed.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-watchers-are-a-lens-and-a-list
+	 */
+	public function removeWatcher(ObjectEntity $object, string $userId): bool;
+
+	/**
+	 * The uids following one object with notifications on, for the dispatcher.
+	 *
+	 * A quiet follow (a former favourite, or a follower who switched
+	 * notifications off) is left out here and nowhere else.
+	 *
+	 * @param string $objectUuid The object's uuid.
+	 *
+	 * @return array<int, string> The uids to notify.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-notification-rule-may-address-the-objects-watchers
+	 */
+	#[\Override]
+	public function watcherUids(string $objectUuid): array;
+}//end interface

@@ -25,9 +25,9 @@ namespace OCA\OpenRegister\Controller\Support;
 use Exception;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 
@@ -53,14 +53,14 @@ final class PartyObjectAccess {
 	/**
 	 * Bundle the object service and the permission check.
 	 *
-	 * @param ObjectOperationsInterface  $objects     Object service, to resolve the object.
-	 * @param PermissionHandlerInterface $permissions The object-level permission check.
+	 * @param ObjectOperationsInterface $objects     Object service, to resolve the object.
+	 * @param ObjectAccessInterface     $permissions The object-level permission check.
 	 *
 	 * @spec openspec/specs/party-model/spec.md
 	 */
 	public function __construct(
 		public readonly ObjectOperationsInterface $objects,
-		public readonly PermissionHandlerInterface $permissions,
+		public readonly ObjectAccessInterface $permissions,
 	) {
 	}//end __construct()
 
@@ -167,8 +167,7 @@ final class PartyObjectAccess {
 		$this->permissions->checkPermission(
 			schema: $schemaEntity,
 			action: 'update',
-			options: new PermissionCheckOptions(objectOwner: $object->getOwner(), object: $object),
-			_rbac: true
+			options: new PermissionCheckOptions(objectOwner: $object->getOwner(), object: $object)
 		);
 	}//end assertMayUpdate()
 

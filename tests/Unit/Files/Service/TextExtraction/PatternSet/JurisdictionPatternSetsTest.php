@@ -11,7 +11,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
+ * @spec openspec/specs/pii-entity-detection/spec.md
  */
 
 declare(strict_types=1);
@@ -61,6 +61,9 @@ final class JurisdictionPatternSetsTest extends TestCase {
 		return array_map(static fn (array $e): string => $e['type'].':'.$e['value'], $entities);
 	}
 
+	/**
+	 * @spec openspec/specs/pii-entity-detection/spec.md#requirement-enabled-pattern-sets-run-under-every-detection-method
+	 */
 	public function testPresidioDoesNotHideAPlate(): void {
 		$presidio = [self::entity('PERSON', 'Jan de Vries')];
 

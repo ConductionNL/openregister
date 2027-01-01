@@ -31,26 +31,32 @@ use OCA\OpenRegister\Db\CaseItemMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Kernel\Contracts\Processes\CasePlanSeedInterface;
+use OCA\OpenRegister\Service\Case\CasePlanSeeds;
 use OCA\OpenRegister\Service\Case\CasePlanService;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetCasePlans;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
 use OCA\OpenRegister\Service\Party\PartyService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetCasePlans
- * @uses \OCA\OpenRegister\Db\CaseItem
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFieldRules
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRow
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRowShape
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCasePlans::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItem::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanSeeds::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFieldRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowShape::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseAnchor::class)]
 class ExampleSetCasePlansBehaviourTest extends TestCase {
 
 	private PartyService&MockObject $parties;
@@ -71,10 +77,7 @@ class ExampleSetCasePlansBehaviourTest extends TestCase {
 
 	private function subject(): ExampleSetCasePlans {
 		$services  = [
-			PartyService::class            => $this->parties,
-			CasePlanService::class         => $this->plans,
-			CaseItemMapperInterface::class => $this->items,
-			TaskMapper::class              => $this->tasks,
+			CasePlanSeedInterface::class => new CasePlanSeeds(plans: $this->plans, items: $this->items, objects: $this->parties, tasks: $this->tasks),
 		];
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static fn (string $id): object => $services[$id]);
@@ -102,9 +105,7 @@ class ExampleSetCasePlansBehaviourTest extends TestCase {
 		$this->assertSame('case plan', $this->subject()->noun());
 	}
 
-	/**
-	 * @dataProvider refusals
-	 */
+	#[DataProvider('refusals')]
 	public function testAPlanIsRefusedForItsFirstFault(array $data, string $refusal): void {
 		$this->assertSame($refusal, $this->subject()->refusal($data, []));
 	}
@@ -144,7 +145,7 @@ class ExampleSetCasePlansBehaviourTest extends TestCase {
 		$history    = [['item' => 'intake', 'to' => 'completed']];
 		$this->parties->method('findUnscoped')->with('obj-1')->willReturn(self::object());
 		$this->plans->expects($this->once())->method('ensureItems')
-			->with('obj-1', 3, 5, $definition, $history, 'zaak')
+			->with(new \OCA\OpenRegister\Service\Case\CaseAnchor(objectUuid: 'obj-1', registerId: 3, schemaId: 5), $definition, $history, 'zaak')
 			->willReturn(['created' => ['x' => 'intake', 'y' => 'besluit']]);
 
 		$this->assertSame(
@@ -156,7 +157,7 @@ class ExampleSetCasePlansBehaviourTest extends TestCase {
 	public function testAPlanWithoutHistoryIsBroughtInWithAnEmptyOne(): void {
 		$this->parties->method('findUnscoped')->willReturn(self::object());
 		$this->plans->expects($this->once())->method('ensureItems')
-			->with('obj-1', 3, 5, ['items' => [['key' => 'a']]], [], 'zaak')
+			->with(new \OCA\OpenRegister\Service\Case\CaseAnchor(objectUuid: 'obj-1', registerId: 3, schemaId: 5), ['items' => [['key' => 'a']]], [], 'zaak')
 			->willReturn(['created' => []]);
 
 		$this->assertSame(

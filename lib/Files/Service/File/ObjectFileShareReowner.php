@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Points the published link shares of moved object files at the openregister account.
+ * Points the shares of moved object files at the openregister account.
  *
  * @category Service
  * @package  OCA\OpenRegister\Service\File
@@ -26,7 +26,9 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
 /**
- * A link share whose owner no longer holds the file stops resolving; this re-owns it.
+ * A share whose owner no longer holds the file stops resolving (a link 404s, a
+ * colleague's share answers 503), and a link whose initiator no longer reaches the
+ * file 404s too; this re-owns every kind of share, owner and initiator.
  *
  * @spec openspec/specs/file-actions/spec.md
  */
@@ -43,7 +45,10 @@ class ObjectFileShareReowner {
 	}//end __construct()
 
 	/**
-	 * Re-own the link shares of these files to an account.
+	 * Re-own the shares of these files to an account.
+	 *
+	 * A share made with the account itself is left alone: re-owning it would
+	 * make the account share a file with itself.
 	 *
 	 * @param array<int, int> $fileIds The moved files.
 	 * @param string          $owner   The account that now holds them.
@@ -55,15 +60,57 @@ class ObjectFileShareReowner {
 	public function reown(array $fileIds, string $owner): int {
 		$count = 0;
 		foreach (array_chunk($fileIds, 500) as $chunk) {
-			$qb = $this->db->getQueryBuilder();
-			$qb->update('share')
-				->set('uid_owner', $qb->createNamedParameter($owner))
-				->where($qb->expr()->in('file_source', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_INT_ARRAY)))
-				->andWhere($qb->expr()->eq('share_type', $qb->createNamedParameter(3, IQueryBuilder::PARAM_INT)))
-				->andWhere($qb->expr()->neq('uid_owner', $qb->createNamedParameter($owner)));
-			$count += $qb->executeStatement();
+			$count += $this->reownChunk(fileIds: $chunk, owner: $owner);
 		}
 
 		return $count;
 	}//end reown()
+
+	/**
+	 * Re-own the shares of at most 500 files in one statement.
+	 *
+	 * @param array<int, int> $fileIds The moved files.
+	 * @param string          $owner   The account that now holds them.
+	 *
+	 * @return int How many shares were re-owned.
+	 */
+	private function reownChunk(array $fileIds, string $owner): int {
+		$qb = $this->db->getQueryBuilder();
+		$qb->update('share')
+			->set('uid_owner', $qb->createNamedParameter($owner))
+			// Nextcloud hides a link share whose initiator cannot reach the file (live: 404), so the initiator moves too.
+			->set('uid_initiator', $qb->createNamedParameter($owner))
+			->where($qb->expr()->in('file_source', $qb->createNamedParameter($fileIds, IQueryBuilder::PARAM_INT_ARRAY)))
+			->andWhere($qb->expr()->neq('uid_owner', $qb->createNamedParameter($owner)))
+			->andWhere(
+				$qb->expr()->orX(
+					$qb->expr()->isNull('share_with'),
+					$qb->expr()->neq('share_with', $qb->createNamedParameter($owner))
+				)
+			);
+
+		return $qb->executeStatement();
+	}//end reownChunk()
+
+	/**
+	 * Whether a file has any share at all (a link, a share with a person or a group).
+	 *
+	 * @param int $fileId The file.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	public function hasShares(int $fileId): bool {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('id')
+			->from('share')
+			->where($qb->expr()->eq('file_source', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_INT)))
+			->setMaxResults(1);
+		$result = $qb->executeQuery();
+		$found = $result->fetch() !== false;
+		$result->closeCursor();
+
+		return $found;
+	}//end hasShares()
 }//end class

@@ -14,7 +14,10 @@ jest.mock('../../store/store.js', () => {
 	const { createPinia, setActivePinia } = require('pinia')
 	const { useAuditTrailStore } = require('../../store/modules/auditTrail.js')
 	setActivePinia(createPinia())
-	return { auditTrailStore: useAuditTrailStore(), navigationStore: { setDialog: jest.fn() } }
+	return {
+		auditTrailStore: useAuditTrailStore(),
+		navigationStore: { setDialog: jest.fn() },
+	}
 })
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, s) => s,
@@ -63,7 +66,10 @@ describe('ClearAuditTrails — a successful clear', () => {
 	 * @param {object} body The JSON answer
 	 * @return {Function} The stub
 	 */
-	const answering = (body) => jest.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve(body) }))
+	const answering = (body) =>
+		jest.fn(() =>
+			Promise.resolve({ ok: true, json: () => Promise.resolve(body) }),
+		)
 
 	it('shows the server message, refreshes the list and closes after three seconds', async () => {
 		global.fetch = answering({ success: true, message: 'Deleted 4 entries' })
@@ -92,6 +98,10 @@ describe('ClearAuditTrails — a successful clear', () => {
 		ctx.filteredCount = 7
 		await ctx.clearAuditTrails()
 		expect(ctx.successMessage).toBe('{count} audit trails cleared successfully')
-		expect(t).toHaveBeenCalledWith('openregister', '{count} audit trails cleared successfully', { count: 7 })
+		expect(t).toHaveBeenCalledWith(
+			'openregister',
+			'{count} audit trails cleared successfully',
+			{ count: 7 },
+		)
 	})
 })

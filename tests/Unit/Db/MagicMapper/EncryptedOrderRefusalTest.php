@@ -17,15 +17,17 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\EncryptedOrderRefusal;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\EncryptedFieldSortException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\EncryptedOrderRefusal
- * @covers \OCA\OpenRegister\Exception\EncryptedFieldSortException
- * @covers \OCA\OpenRegister\Exception\EncryptedFieldFilterException
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Support\OrderParameter
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\EncryptedOrderRefusal::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\EncryptedFieldSortException::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\EncryptedFieldFilterException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrderParameter::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class EncryptedOrderRefusalTest extends TestCase {
 	private function schema(array $properties): Schema {
 		$schema = new Schema();
@@ -39,8 +41,11 @@ class EncryptedOrderRefusalTest extends TestCase {
 	}//end encrypted()
 
 	/**
-	 * @dataProvider everyForm
+	 * @spec openspec/specs/field-level-encryption/spec.md#scenario-sorting-on-an-encrypted-property-is-rejected
+	 *
+	 * @return void
 	 */
+	#[DataProvider('everyForm')]
 	public function testEveryFormOfOrderIsRefused(mixed $order): void {
 		$this->expectException(EncryptedFieldSortException::class);
 		$this->expectExceptionMessage('Property "bsn" is encrypted at rest and cannot be sorted on.');
@@ -60,6 +65,11 @@ class EncryptedOrderRefusalTest extends TestCase {
 		];
 	}//end everyForm()
 
+	/**
+	 * @spec openspec/specs/field-level-encryption/spec.md#scenario-a-search-across-schemas-refuses-a-sort-encrypted-in-one-of-them
+	 *
+	 * @return void
+	 */
 	public function testASecondSchemaIsChecked(): void {
 		$plain = $this->schema(['bsn' => ['type' => 'string']]);
 
@@ -72,15 +82,25 @@ class EncryptedOrderRefusalTest extends TestCase {
 		}
 	}//end testASecondSchemaIsChecked()
 
+	public function testAPairWithoutASchemaIsSkippedAndTheNextOneStillChecked(): void {
+		$this->expectException(EncryptedFieldSortException::class);
+
+		(new EncryptedOrderRefusal(order: ['bsn' => 'asc']))->check(schemas: [null, $this->encrypted(name: 'bsn')]);
+	}//end testAPairWithoutASchemaIsSkippedAndTheNextOneStillChecked()
+
+	public function testOnlyPairsWithoutASchemaPass(): void {
+		(new EncryptedOrderRefusal(order: ['bsn' => 'asc']))->check(schemas: [null, null]);
+
+		$this->addToAssertionCount(1);
+	}//end testOnlyPairsWithoutASchemaPass()
+
 	public function testADigitOnlyPropertyIsRefused(): void {
 		$this->expectException(EncryptedFieldSortException::class);
 
 		(new EncryptedOrderRefusal(order: [7 => 'asc']))->check(schemas: [$this->encrypted(name: '7')]);
 	}//end testADigitOnlyPropertyIsRefused()
 
-	/**
-	 * @dataProvider allowedOrders
-	 */
+	#[DataProvider('allowedOrders')]
 	public function testAnOrderOnAnythingElsePasses(mixed $order): void {
 		(new EncryptedOrderRefusal(order: $order))->check(schemas: [$this->encrypted(name: 'bsn')]);
 

@@ -35,7 +35,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 
 declare(strict_types=1);
@@ -68,7 +68,7 @@ class AnonymisationService {
 	 *
 	 * @return array<string, mixed> The anonymised payload.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function apply(array $payload, SaltedProfile $profile): array {
 		$pass = new AnonymisationPass(profile: $profile, payload: $payload);
@@ -102,7 +102,7 @@ class AnonymisationService {
 	 *
 	 * @return array<string, mixed> The report.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function report(PayloadChange $change, string $profileName = ''): array {
 		$split = $this->split(change: $change);
@@ -119,6 +119,25 @@ class AnonymisationService {
 			'keptCount' => count($kept),
 		];
 	}//end report()
+
+	/**
+	 * A payload with the salted profile applied, with what changed and what was kept.
+	 *
+	 * @param array<string, mixed> $payload The payload as it is.
+	 * @param SaltedProfile        $profile The rules, property name to its rule, and the salt for the pseudonym.
+	 *
+	 * @return AnonymisedPayload The payload before and after, and the changed and kept properties.
+	 *
+	 * @spec openspec/specs/retention-management/spec.md
+	 */
+	public function anonymise(array $payload, SaltedProfile $profile): AnonymisedPayload {
+		$after  = $this->apply(payload: $payload, profile: $profile);
+		$report = $this->report(change: new PayloadChange(before: $payload, after: $after));
+
+		return new AnonymisedPayload(
+			before: $payload, after: $after, changedProperties: array_keys($report['changed']), keptProperties: $report['kept']
+		);
+	}//end anonymise()
 
 	/**
 	 * Split the properties a payload had into those that changed and those that were kept.
@@ -176,7 +195,7 @@ class AnonymisationService {
 	 *
 	 * @return string The token.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function pseudonymFor(string $value, string $salt): string {
 		return 'anon-'.substr(hash('sha256', $salt.'::'.mb_strtolower(trim($value))), 0, 16);

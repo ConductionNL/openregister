@@ -22,14 +22,6 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
  * @link https://OpenRegister.app
- *
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\DecisionTableNode
- * @uses \OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator
- * @uses \OCA\OpenRegister\Service\Dmn\DecisionTableValidator
- * @uses \OCA\OpenRegister\Service\Dmn\UnaryTestEvaluator
- * @uses \OCA\OpenRegister\Service\Dmn\DecisionEvaluationException
- * @uses \OCA\OpenRegister\Service\Flow\FlowItems
- * @uses \OCA\OpenRegister\Service\Flow\FlowValueTemplate
  */
 
 declare(strict_types=1);
@@ -46,12 +38,38 @@ use OCA\OpenRegister\Service\Flow\Nodes\DecisionTableNode;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
 /**
  * DecisionTableNode behaviour.
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\DecisionTableNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\DecisionTableValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\UnaryTestEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\DecisionEvaluationException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowValueTemplate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Dmn\DecisionTableColumns::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Dmn\ResolvedInputs::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Dmn\RuleMatch::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Dmn\TableValidationRun::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Dmn\UnaryTestValue::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FieldAssignment::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowFieldPath::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemShape::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowValueRenderer::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\DecisionTableConfigFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\DecisionTablePlan::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\NodeInvocation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TableConfigCheck::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class DecisionTableNodeTest extends TestCase {
 
 	/**
@@ -358,6 +376,7 @@ class DecisionTableNodeTest extends TestCase {
 	 * policy, never a silent empty result.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-decision-tables/spec.md#scenario-no-match-without-defaults-fails-the-step
 	 */
 	public function testNoMatchWithoutDefaultsFailsLoudly(): void {
 		$table = $this->table(
@@ -407,6 +426,8 @@ class DecisionTableNodeTest extends TestCase {
 	 * default row does NOT catch this — it answers "no rule matched", not
 	 * "the question could not be asked".
 	 *
+	 * @spec openspec/specs/flow-decision-tables/spec.md#scenario-a-missing-input-fails-loudly
+	 *
 	 * @return void
 	 */
 	public function testMissingInputFailsLoudlyEvenWithDefaults(): void {
@@ -428,6 +449,8 @@ class DecisionTableNodeTest extends TestCase {
 	 * same way, and the second firing's records are identical to the first's.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-decision-tables/spec.md#requirement-the-step-is-deterministic-and-never-suspends
 	 */
 	public function testTheSameItemDecidesTheSameWayTwice(): void {
 		$config = ['table' => $this->lhsTable(), 'resultKey' => 'evaluatie'];
@@ -526,6 +549,8 @@ class DecisionTableNodeTest extends TestCase {
 	/**
 	 * A mapping naming something the table does not declare is refused: the
 	 * step would silently ignore it, which looks like behaviour and is not.
+	 *
+	 * @spec openspec/specs/flow-decision-tables/spec.md#scenario-a-mapping-over-an-undeclared-name-is-refused
 	 *
 	 * @return void
 	 */
@@ -634,8 +659,8 @@ class DecisionTableNodeTest extends TestCase {
 	public function testTheStoredTableIsPickedFromTheRegister(): void {
 		$fields = array_column(array: $this->node->configForm(), column_key: null, index_key: 'key');
 
-		$this->assertSame(expected: 'select', actual: $fields['tableRef']['type']);
-		$this->assertSame(expected: '/apps/openregister/api/objects/decision-tables/decision-table', actual: $fields['tableRef']['optionsFrom']);
+		$this->assertSame('select', $fields['tableRef']['type']);
+		$this->assertSame('/apps/openregister/api/v1/objects/decision-tables/decision-table', $fields['tableRef']['optionsFrom']);
 
 	}//end testTheStoredTableIsPickedFromTheRegister()
 }//end class

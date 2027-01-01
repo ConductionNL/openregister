@@ -1,10 +1,11 @@
-/**
+/*!
  * Defaults of the EditWebhook form, as fresh objects so no two forms share one.
  *
  * @spec exclude Client-side form defaults.
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { t } from '@nextcloud/l10n'
 
 /**
@@ -23,6 +24,19 @@ export function defaultWebhookConfiguration() {
 }
 
 /**
+ * How a new webhook retries a failed delivery and how long it waits for one.
+ *
+ * @return {object} The delivery settings.
+ */
+function defaultDeliverySettings() {
+	return {
+		maxRetries: 3,
+		timeout: 30,
+		retryPolicy: 'exponential',
+	}
+}
+
+/**
  * The webhook a new form starts with.
  *
  * @return {object} A fresh webhook item.
@@ -34,9 +48,7 @@ export function defaultWebhookItem() {
 		method: 'POST',
 		enabled: true,
 		events: [],
-		maxRetries: 3,
-		timeout: 30,
-		retryPolicy: 'exponential',
+		...defaultDeliverySettings(),
 		secret: null,
 		headers: {},
 		filters: {},

@@ -18,11 +18,9 @@ final class RetentionControllerFactory {
 	/**
 	 * The constructor arguments of RetentionController.
 	 *
-	 * @param string $appName Constructor argument.
 	 * @param IRequest $request Constructor argument.
 	 * @param RetentionService $retentionService Constructor argument.
 	 * @param ObjectRetentionHandler $settingsHandler Constructor argument.
-	 * @param SaveObject $saveObject Constructor argument.
 	 * @param MagicMapper $objectMapper Constructor argument.
 	 * @param SchemaMapper $schemaMapper Constructor argument.
 	 * @param AuditTrailMapper $auditMapper Constructor argument.
@@ -34,11 +32,9 @@ final class RetentionControllerFactory {
 	 * @return array<int, mixed>
 	 */
 	public static function args(
-		string $appName,
 		\OCP\IRequest $request,
 		\OCA\OpenRegister\Service\RetentionService $retentionService,
 		\OCA\OpenRegister\Service\Settings\ObjectRetentionHandler $settingsHandler,
-		\OCA\OpenRegister\Service\Object\SaveObject $saveObject,
 		\OCA\OpenRegister\Db\MagicMapper $objectMapper,
 		\OCA\OpenRegister\Db\SchemaMapper $schemaMapper,
 		\OCA\OpenRegister\Db\AuditTrailMapper $auditMapper,
@@ -48,7 +44,6 @@ final class RetentionControllerFactory {
 		\Psr\Log\LoggerInterface $logger,
 	): array {
 		return [
-			$appName,
 			$request,
 			new \OCA\OpenRegister\Controller\Support\RetentionControllerServices(
 				mappers: new \OCA\OpenRegister\Controller\Support\RetentionMappers(
@@ -59,7 +54,6 @@ final class RetentionControllerFactory {
 				domain: new \OCA\OpenRegister\Controller\Support\RetentionDomain(
 					retentionService: $retentionService,
 					settingsHandler: $settingsHandler,
-					saveObject: $saveObject,
 					destructionService: $destructionService,
 				),
 				platform: new \OCA\OpenRegister\Controller\Support\RetentionPlatform(

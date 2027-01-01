@@ -30,6 +30,14 @@ namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 use OCA\OpenRegister\BackgroundJob\DestructionCheckJob;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Object\SaveObject;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
+use OCA\OpenRegister\Service\Merge\MasterRecomputeInterface;
+use OCA\OpenRegister\Service\Object\ObjectValidatorInterface;
+use OCA\OpenRegister\Service\Object\ObjectWrites;
+use OCA\OpenRegister\Service\Object\ObjectWriteRunState;
+use OCA\OpenRegister\Service\Object\ObjectWriteChecks;
+use OCA\OpenRegister\Service\Object\RunLockReleaseInterface;
 use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface;
@@ -73,6 +81,13 @@ class DestructionCheckJobListCreationTest extends TestCase {
 	private array $errors = [];
 
 	/**
+	 * The object sets the retention service was asked to build a list over.
+	 *
+	 * @var array<int, array<int, ObjectEntity>>
+	 */
+	private array $listedSets = [];
+
+	/**
 	 * An eligible set is saved as one destruction list and announced to the archivists.
 	 *
 	 * @return void
@@ -80,7 +95,7 @@ class DestructionCheckJobListCreationTest extends TestCase {
 	public function testAnEligibleSetIsSavedAsOneListAndAnnounced(): void {
 		$listData = ['title' => 'Destruction list', 'objects' => ['uuid-1', 'uuid-2']];
 
-		$this->runJob(eligible: [$this->createMock(ObjectEntity::class), $this->createMock(ObjectEntity::class)], listData: $listData);
+		$this->runJob(eligible: [new ObjectEntity(), new ObjectEntity()], listData: $listData);
 
 		$this->assertSame([], $this->errors);
 		$this->assertSame(
@@ -92,6 +107,25 @@ class DestructionCheckJobListCreationTest extends TestCase {
 			$this->subjects
 		);
 	}//end testAnEligibleSetIsSavedAsOneListAndAnnounced()
+
+	/**
+	 * Records due for anonymising join the same list, after the ones to destroy.
+	 *
+	 * @return void
+	 */
+	public function testRecordsDueForAnonymisingJoinTheSameList(): void {
+		$destroy   = new ObjectEntity();
+		$anonymise = new ObjectEntity();
+		$listData  = ['title' => 'Destruction list', 'objects' => ['uuid-1', 'uuid-2']];
+
+		$this->runJob(eligible: [$destroy], listData: $listData, anonymisable: [$anonymise]);
+
+		$this->assertSame([[$destroy, $anonymise]], $this->listedSets, 'one list, built over both sets');
+		$this->assertSame(
+			[['destruction_list_review', ['listUuid' => 'list-uuid-1', 'objectCount' => 2]]],
+			$this->subjects
+		);
+	}//end testRecordsDueForAnonymisingJoinTheSameList()
 
 	/**
 	 * Nothing eligible saves nothing and announces nothing.
@@ -112,7 +146,7 @@ class DestructionCheckJobListCreationTest extends TestCase {
 	 * @return void
 	 */
 	public function testAListThatCouldNotBeBuiltSavesNothing(): void {
-		$this->runJob(eligible: [$this->createMock(ObjectEntity::class)], listData: null);
+		$this->runJob(eligible: [new ObjectEntity()], listData: null);
 
 		$this->assertSame([], $this->saves);
 		$this->assertSame([], $this->subjects);
@@ -122,16 +156,18 @@ class DestructionCheckJobListCreationTest extends TestCase {
 	 * Run the job's run() over a stubbed container.
 	 *
 	 * @param array<int, ObjectEntity> $eligible The objects the retention service finds eligible.
-	 * @param array|null               $listData The list the retention service builds.
+	 * @param array|null               $listData     The list the retention service builds.
+	 * @param array<int, ObjectEntity> $anonymisable The objects it finds due for anonymising.
 	 *
 	 * @return void
 	 */
-	private function runJob(array $eligible, ?array $listData): void {
+	private function runJob(array $eligible, ?array $listData, array $anonymisable = []): void {
+		$this->listedSets = [];
 		$this->saves    = [];
 		$this->subjects = [];
 		$this->errors   = [];
 
-		$container = $this->container(eligible: $eligible, listData: $listData);
+		$container = $this->container(eligible: $eligible, listData: $listData, anonymisable: $anonymisable);
 		$job       = new DestructionCheckJob($this->createMock(ITimeFactory::class), $container);
 
 		$method = (new ReflectionClass(DestructionCheckJob::class))->getMethod('run');
@@ -143,16 +179,23 @@ class DestructionCheckJobListCreationTest extends TestCase {
 	 * The stubbed app container.
 	 *
 	 * @param array<int, ObjectEntity> $eligible The objects the retention service finds eligible.
-	 * @param array|null               $listData The list the retention service builds.
+	 * @param array|null               $listData     The list the retention service builds.
+	 * @param array<int, ObjectEntity> $anonymisable The objects it finds due for anonymising.
 	 *
 	 * @return ContainerInterface
 	 */
-	private function container(array $eligible, ?array $listData): ContainerInterface {
+	private function container(array $eligible, ?array $listData, array $anonymisable = []): ContainerInterface {
 		$retention = $this->createMock(RetentionServiceInterface::class);
 		$retention->method('scanObjectsWithRetention')->willReturn(['objects' => [], 'scanned' => 0, 'truncated' => false]);
 		$retention->method('getObjectsOnPendingDestructionLists')->willReturn([]);
 		$retention->method('findEligibleForDestruction')->willReturn($eligible);
-		$retention->method('createDestructionList')->willReturn($listData);
+		$retention->method('findEligibleForAnonymisation')->willReturn($anonymisable);
+		$retention->method('createDestructionList')->willReturnCallback(
+			function (array $objects) use ($listData): ?array {
+				$this->listedSets[] = $objects;
+				return $listData;
+			}
+		);
 
 		$settings = $this->createMock(ArchivalSettingsInterface::class);
 		$settings->method('getArchivalSettingsOnly')->willReturn(
@@ -186,7 +229,12 @@ class DestructionCheckJobListCreationTest extends TestCase {
 			ArchivalSettingsInterface::class => $settings,
 			IAppConfig::class                      => $appConfig,
 			SaveObject::class                      => $saver,
-			SaveObjectWriterInterface::class       => $saver,
+			ObjectWriterInterface::class           => new ObjectWrites(
+mapper: $this->createMock(MagicObjectWriterInterface::class),
+saver: $saver,
+checks: new ObjectWriteChecks(validator: $this->createMock(ObjectValidatorInterface::class)),
+runState: new ObjectWriteRunState(runLocks: $this->createMock(RunLockReleaseInterface::class), masters: $this->createMock(MasterRecomputeInterface::class))
+),
 			INotificationManager::class            => $this->notifications(),
 			IGroupManager::class                   => $this->archivists(),
 		];

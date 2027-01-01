@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the two AVG dialogs' writes: what saving a processing
  * activity (new or existing) and applying a redaction send to the store,
  * which event they emit, and what a refused write shows.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import EditActivityDialog from './EditActivityDialog.vue'
 import RedactionDialog from './RedactionDialog.vue'
 import { avgStore } from '../../store/store.js'
@@ -59,21 +60,34 @@ describe('EditActivityDialog.onSave (golden)', () => {
 		]),
 	)('saves %s, %s', async (which, answer) => {
 		const calls = []
-		const record = (name) => (...args) => {
-			calls.push([name, ...args])
-			return ANSWERS[answer]()
-		}
+		const record =
+			(name) =>
+			(...args) => {
+				calls.push([name, ...args])
+				return ANSWERS[answer]()
+			}
 		avgStore.createActivity = record('create')
 		avgStore.updateActivity = record('update')
 		const ctx = context(EditActivityDialog, {
 			activity: which === 'a new activity' ? null : { uuid: 'act-1' },
-			form: { name: 'Payroll', purpose: '', legalBasis: null, status: 'active' },
+			form: {
+				name: 'Payroll',
+				purpose: '',
+				legalBasis: null,
+				status: 'active',
+			},
 			error: 'old',
 		})
 		const pending = ctx.onSave()
 		const during = { saving: ctx.saving, error: ctx.error }
 		await pending
-		expect({ calls, during, saving: ctx.saving, error: ctx.error, emitted: ctx.emitted }).toMatchSnapshot()
+		expect({
+			calls,
+			during,
+			saving: ctx.saving,
+			error: ctx.error,
+			emitted: ctx.emitted,
+		}).toMatchSnapshot()
 	})
 })
 
@@ -93,7 +107,13 @@ describe('RedactionDialog.onSubmit (golden)', () => {
 		const pending = ctx.onSubmit()
 		const during = { saving: ctx.saving, error: ctx.error }
 		await pending
-		expect({ calls, during, saving: ctx.saving, error: ctx.error, emitted: ctx.emitted }).toMatchSnapshot()
+		expect({
+			calls,
+			during,
+			saving: ctx.saving,
+			error: ctx.error,
+			emitted: ctx.emitted,
+		}).toMatchSnapshot()
 	})
 
 	it.each([
@@ -101,7 +121,12 @@ describe('RedactionDialog.onSubmit (golden)', () => {
 		['without a ground', { field: 'f', after: 'x', ground: '' }],
 	])('refuses a redaction %s', async (name, form) => {
 		avgStore.applyRedaction = jest.fn()
-		const ctx = context(RedactionDialog, { caseId: 'c', form, saving: false, error: null })
+		const ctx = context(RedactionDialog, {
+			caseId: 'c',
+			form,
+			saving: false,
+			error: null,
+		})
 		await ctx.onSubmit()
 		expect(avgStore.applyRedaction).not.toHaveBeenCalled()
 		expect(ctx.saving).toBe(false)

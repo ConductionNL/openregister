@@ -43,7 +43,10 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Lifecycle\SchemaReading;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Event\ObjectReadStatePropertiesEvent;
+use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Reads `x-openregister-read-state` and answers one question about one write.
@@ -73,7 +76,7 @@ class SubstantiveChangeEvaluator implements SubstantiveChangeEvaluatorInterface 
 	 * A bulk write touches one schema hundreds of times; re-reading the schema
 	 * row per object would turn one save into an N+1 on the write path.
 	 *
-	 * @var array<string, array<string, mixed>>
+	 * @var array<array-key, array<string, mixed>>
 	 */
 	private array $annotationMemo = [];
 
@@ -101,9 +104,13 @@ class SubstantiveChangeEvaluator implements SubstantiveChangeEvaluatorInterface 
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaReading $schemas Resolves the object's schema; logs a failed read.
+	 * @param SchemaReading         $schemas    Resolves the object's schema; logs a failed read.
+	 * @param IEventDispatcher|null $dispatcher Asks leaf apps to narrow the declared properties per object.
 	 */
-	public function __construct(SchemaReading $schemas) {
+	public function __construct(
+		SchemaReading $schemas,
+		private readonly ?IEventDispatcher $dispatcher = null,
+	) {
 		$this->schemaMapper = $schemas->schemaMapper;
 		$this->logger = $schemas->logger;
 		$this->normaliser = new ValueNormaliser();
@@ -123,6 +130,7 @@ class SubstantiveChangeEvaluator implements SubstantiveChangeEvaluatorInterface 
 	 *
 	 * @spec openspec/specs/object-read-state/spec.md#requirement-an-object-carries-a-read-state-per-user-req-ors-001
 	 */
+	#[\Override]
 	public function isSubstantive(ObjectEntity $new, ?ObjectEntity $old = null): bool {
 		if ($old === null) {
 			return true;
@@ -133,20 +141,31 @@ class SubstantiveChangeEvaluator implements SubstantiveChangeEvaluatorInterface 
 			return false;
 		}
 
-		$schema = $this->resolveSchema(object: $new);
-		$declared = $this->declaredProperties(schema: $schema);
+		return $this->touchesReadableProperty(object: $new, changed: $changed);
+	}//end isSubstantive()
 
-		if ($declared !== []) {
+	/**
+	 * Whether a changed property is one readers see.
+	 *
+	 * @param ObjectEntity       $object  The object as it now stands.
+	 * @param array<int, string> $changed The names of the properties the write changed.
+	 *
+	 * @return boolean True when at least one changed property counts.
+	 */
+	private function touchesReadableProperty(ObjectEntity $object, array $changed): bool {
+		$schema   = $this->resolveSchema(object: $object);
+		$declared = $this->narrowedProperties(object: $object, schema: $schema);
+
+		if ($declared !== null) {
 			// A schema that names its properties means exactly those: a change
-			// to anything else is a technical touch.
+			// to anything else is a technical touch. A listener may have
+			// narrowed the list for this object, never widened it.
 			return array_intersect($changed, $declared) !== [];
 		}
 
-		$computed = $this->computedProperties(schema: $schema);
+		return array_diff($changed, $this->computedProperties(schema: $schema)) !== [];
 
-		return array_diff($changed, $computed) !== [];
-
-	}//end isSubstantive()
+	}//end touchesReadableProperty()
 
 	/**
 	 * The sub-resources this object's schema declares, with how to count them.
@@ -191,7 +210,7 @@ class SubstantiveChangeEvaluator implements SubstantiveChangeEvaluatorInterface 
 	 * @return array<string, string>|null The sub-resource, or null to leave it out.
 	 */
 	private function declaredSubResource(mixed $name, mixed $descriptor): ?array {
-		if (is_string($name) === false || $name === '' || is_array($descriptor) === false) {
+		if (self::isCountable(name: $name, descriptor: $descriptor) === false) {
 			return null;
 		}
 
@@ -201,6 +220,23 @@ class SubstantiveChangeEvaluator implements SubstantiveChangeEvaluatorInterface 
 
 		return $this->propertySubResource(name: $name, descriptor: $descriptor);
 	}//end declaredSubResource()
+
+	/**
+	 * Whether a sub-resource declaration can be counted: a non-empty name with a descriptor map.
+	 *
+	 * @param mixed $name       The declared name.
+	 * @param mixed $descriptor The declared descriptor.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true non-empty-string $name
+	 * @psalm-assert-if-true array $descriptor
+	 * @phpstan-assert-if-true non-empty-string $name
+	 * @phpstan-assert-if-true array $descriptor
+	 */
+	private static function isCountable(mixed $name, mixed $descriptor): bool {
+		return is_string($name) === true && $name !== '' && is_array($descriptor) === true;
+	}//end isCountable()
 
 	/**
 	 * A property sub-resource, or null when it does not name both its property and its date field.
@@ -263,15 +299,63 @@ class SubstantiveChangeEvaluator implements SubstantiveChangeEvaluatorInterface 
 	 * @return array<string, mixed> The body, or an empty array.
 	 */
 	private function body(ObjectEntity $object): array {
-		$body = $object->getObject();
+		return $object->getObject();
+	}//end body()
 
-		if (is_array($body) === true) {
-			return $body;
+	/**
+	 * The schema's declared properties, narrowed for this one object by any listener.
+	 *
+	 * A schema that names no properties gets null, so the caller keeps its
+	 * "every non-computed property" default; no listener is asked then,
+	 * because there is no floor to narrow. A listener can only narrow, so
+	 * the schema's list stays the most a write can count. A listener that
+	 * throws is logged and the schema's list stands: a failed narrowing
+	 * makes a badge too eager, never silently dark.
+	 *
+	 * @param ObjectEntity $object The object as it will be stored.
+	 * @param Schema|null  $schema The object's schema, when it resolved.
+	 *
+	 * @return array<int, string>|null The properties that count, or null when the schema names none.
+	 *
+	 * @spec openspec/specs/object-read-state/spec.md
+	 */
+	private function narrowedProperties(ObjectEntity $object, ?Schema $schema): ?array {
+		$declared = $this->declaredProperties(schema: $schema);
+		if ($declared === []) {
+			return null;
 		}
 
-		return [];
+		if ($schema === null) {
+			return $declared;
+		}
 
-	}//end body()
+		return $this->dispatchedProperties(event: new ObjectReadStatePropertiesEvent(object: $object, schema: $schema, declared: $declared));
+	}//end narrowedProperties()
+
+	/**
+	 * Ask the listeners to narrow the properties; the schema's list stands without a
+	 * dispatcher or when a listener throws.
+	 *
+	 * @param ObjectReadStatePropertiesEvent $event The event, carrying the schema's list.
+	 *
+	 * @return array<int, string> The properties that count.
+	 */
+	private function dispatchedProperties(ObjectReadStatePropertiesEvent $event): array {
+		if ($this->dispatcher === null) {
+			return $event->getDeclared();
+		}
+
+		try {
+			$this->dispatcher->dispatchTyped($event);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				sprintf('[SubstantiveChangeEvaluator] narrowing the read-state properties failed, the schema\'s list stands: %s', $e->getMessage())
+			);
+			return $event->getDeclared();
+		}
+
+		return $event->getProperties();
+	}//end dispatchedProperties()
 
 	/**
 	 * The properties the schema declares as substantive.
@@ -307,11 +391,7 @@ class SubstantiveChangeEvaluator implements SubstantiveChangeEvaluatorInterface 
 
 		$computed = [];
 		foreach ($schema->getProperties() as $name => $property) {
-			if (is_string($name) === false || is_array($property) === false) {
-				continue;
-			}
-
-			if (isset($property['computed']) === true && is_array($property['computed']) === true) {
+			if (self::isComputed(name: $name, property: $property) === true) {
 				$computed[] = $name;
 			}
 		}
@@ -319,6 +399,21 @@ class SubstantiveChangeEvaluator implements SubstantiveChangeEvaluatorInterface 
 		return $computed;
 
 	}//end computedProperties()
+
+	/**
+	 * Whether a property declaration is a computed property: a named map with a `computed` map.
+	 *
+	 * @param mixed $name     The property name.
+	 * @param mixed $property The property declaration.
+	 *
+	 * @return bool
+	 */
+	private static function isComputed(mixed $name, mixed $property): bool {
+		return is_string($name) === true
+			&& is_array($property) === true
+			&& isset($property['computed']) === true
+			&& is_array($property['computed']) === true;
+	}//end isComputed()
 
 	/**
 	 * The `x-openregister-read-state` block, memoised per schema.
@@ -337,8 +432,7 @@ class SubstantiveChangeEvaluator implements SubstantiveChangeEvaluatorInterface 
 			return $this->annotationMemo[$key];
 		}
 
-		$configuration = ($schema->getConfiguration() ?? []);
-		$block = ($configuration[self::ANNOTATION] ?? null);
+		$block = (($schema->getConfiguration() ?? [])[self::ANNOTATION] ?? null);
 		if (is_array($block) === false) {
 			$block = [];
 		}

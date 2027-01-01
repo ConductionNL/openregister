@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+ * @spec openspec/specs/flow-object-write-node/spec.md
  */
 
 declare(strict_types=1);
@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\IL10N;
 use RuntimeException;
+use Symfony\Component\Uid\Uuid;
 
 /**
  * Finds the object a write, or a delete, lands on.
@@ -84,7 +85,7 @@ final class ObjectWriteMatcher {
 	 *
 	 * @throws RuntimeException When a match value cannot be templated, or the match is ambiguous.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	public function find(ObjectWritePlan $plan, array $json): ?ObjectEntity {
 		$config = ['filters' => $this->filters(plan: $plan, json: $json), 'limit' => self::MATCH_SCAN_LIMIT];
@@ -97,6 +98,71 @@ final class ObjectWriteMatcher {
 
 		return ($entities[0] ?? null);
 	}//end find()
+
+	/**
+	 * The uuid the insert half of a per-item upsert creates its object under.
+	 *
+	 * Only an upsert matched on exactly one pair, on `uuid` or `@self.uuid`,
+	 * names an identity; its resolved value is that uuid, as the bulk path
+	 * already uses it for the row id. A caller that decided the uuid beforehand,
+	 * such as a synchronization that records it in a contract before the write,
+	 * must find the object back under it; a random uuid would make the next run
+	 * create it again. An empty or non-uuid value (the caller has none yet) or
+	 * any other match leaves the choice to saveObject().
+	 *
+	 * @param ObjectWritePlan $plan The step's resolved plan: its match pairs.
+	 * @param array           $json The item's record.
+	 *
+	 * @return string The uuid, or '' when the match names none.
+	 *
+	 * @spec openspec/specs/flow-object-write-node/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::isValid is a pure validator; there is nothing to inject.
+	 */
+	public function insertUuid(ObjectWritePlan $plan, array $json): string {
+		if ($this->setsOnlyTheUuid(plan: $plan) === false) {
+			return '';
+		}
+
+		return $this->resolvedUuid(value: ($plan->pairs[0]['value'] ?? null), json: $json);
+	}//end insertUuid()
+
+	/**
+	 * The valid uuid a pair's value resolves to against the item, or '' when it resolves to none.
+	 *
+	 * @param mixed $value The pair's value, possibly a template.
+	 * @param array $json  The item.
+	 *
+	 * @return string
+	 */
+	private function resolvedUuid(mixed $value, array $json): string {
+		$resolved = $this->template->resolve(value: $value, json: $json);
+		if ($resolved['resolved'] !== true || is_scalar($resolved['value']) === false) {
+			return '';
+		}
+
+		$uuid = trim((string)$resolved['value']);
+		if (Uuid::isValid($uuid) === false) {
+			return '';
+		}
+
+		return $uuid;
+	}//end resolvedUuid()
+
+	/**
+	 * Whether the plan writes one pair, and that pair sets the object's uuid.
+	 *
+	 * @param ObjectWritePlan $plan The parsed write.
+	 *
+	 * @return bool
+	 */
+	private function setsOnlyTheUuid(ObjectWritePlan $plan): bool {
+		if (count($plan->pairs) !== 1) {
+			return false;
+		}
+
+		return in_array((string)($plan->pairs[0]['property'] ?? ''), ['uuid', '@self.uuid'], true);
+	}//end setsOnlyTheUuid()
 
 	/**
 	 * Build the filter set of one item's match.

@@ -78,12 +78,12 @@ class PermissionsDeclaringEvent extends Event {
 	 *
 	 * @var string
 	 */
-	public const VERB_PATTERN = '/^[A-Za-z0-9_-]{1,64}$/';
+	public const VERB_PATTERN = '/^[A-Za-z0-9_-]{1,64}$/D';
 
 	/**
 	 * The declarations collected so far, keyed by verb.
 	 *
-	 * @var array<string, array{verb: string, app: string, description: string, levels: array<int, string>}>
+	 * @var array<string, array{verb: string, app: string, description: string, levels: array<int, string>, rulesDecide?: bool}>
 	 */
 	private array $declared = [];
 
@@ -136,15 +136,31 @@ class PermissionsDeclaringEvent extends Event {
 			return false;
 		}
 
-		$this->declared[$verb] = [
-			'verb' => $verb,
+		$this->declared[$verb] = self::entryOf(declaration: $declaration);
+		return true;
+	}//end addVerb()
+
+	/**
+	 * How an accepted verb declaration is kept.
+	 *
+	 * @param PermissionVerb $declaration The declaration.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function entryOf(PermissionVerb $declaration): array {
+		$entry = [
+			'verb' => $declaration->verb,
 			'app' => $declaration->app,
 			'description' => $declaration->description,
 			'levels' => array_values(array_filter($declaration->levels, 'is_string')),
 		];
+		// Only written when set, so every declaration that votes looks as it always did.
+		if ($declaration->rulesDecide === true) {
+			$entry['rulesDecide'] = true;
+		}
 
-		return true;
-	}//end addVerb()
+		return $entry;
+	}//end entryOf()
 
 	/**
 	 * Why a declaration is refused: a verb outside the grammar, or one another app owns.
@@ -169,7 +185,7 @@ class PermissionsDeclaringEvent extends Event {
 	/**
 	 * Every accepted declaration, keyed by verb.
 	 *
-	 * @return array<string, array{verb: string, app: string, description: string, levels: array<int, string>}> The declarations.
+	 * @return array<string, array{verb: string, app: string, description: string, levels: array<int, string>, rulesDecide?: bool}> The declarations.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */

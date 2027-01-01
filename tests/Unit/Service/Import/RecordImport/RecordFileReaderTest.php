@@ -12,7 +12,7 @@
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+ * @spec openspec/specs/widget-record-import/spec.md
  */
 
 declare(strict_types=1);
@@ -25,16 +25,18 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Import\RecordImport;
 use Generator;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Import\RecordImport\RecordFileReader;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Files are written to a temporary directory; nothing is mocked.
- *
- * @covers \OCA\OpenRegister\Service\Import\RecordImport\RecordFileReader
- * @covers \OCA\OpenRegister\Service\Import\RecordImport\RowRangeFilter
  */
+#[CoversClass(\OCA\OpenRegister\Service\Import\RecordImport\RecordFileReader::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Import\RecordImport\RowRangeFilter::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class RecordFileReaderTest extends TestCase {
 
 	/**
@@ -146,14 +148,15 @@ class RecordFileReaderTest extends TestCase {
 	}
 
 	public function testTheFormatComesFromTheExtension(): void {
-		$this->assertSame(RecordFileReader::CSV, RecordFileReader::formatOf('adressen.CSV'));
-		$this->assertSame(RecordFileReader::TSV, RecordFileReader::formatOf('a.tab'));
-		$this->assertSame(RecordFileReader::XLSX, RecordFileReader::formatOf('a.xlsx'));
-		$this->assertSame(RecordFileReader::JSONL, RecordFileReader::formatOf('a.ndjson'));
+		$reader = new RecordFileReader();
+		$this->assertSame(RecordFileReader::CSV, $reader->formatOf('adressen.CSV'));
+		$this->assertSame(RecordFileReader::TSV, $reader->formatOf('a.tab'));
+		$this->assertSame(RecordFileReader::XLSX, $reader->formatOf('a.xlsx'));
+		$this->assertSame(RecordFileReader::JSONL, $reader->formatOf('a.ndjson'));
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('"besluit.pdf" is not a record file: use CSV, TSV, XLSX or JSON lines.');
-		RecordFileReader::formatOf('besluit.pdf');
+		$reader->formatOf('besluit.pdf');
 	}
 
 	public function testAnUnknownFormatAndAnUnreadableFileAreRefused(): void {

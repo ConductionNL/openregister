@@ -30,27 +30,29 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The opt-in precedence and the screening of one row.
- *
- * @covers \OCA\OpenRegister\Service\Object\BulkWriteEvents
- * @uses \OCA\OpenRegister\Service\Object\BulkSafeguardRun
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
- * @uses \OCA\OpenRegister\Db\JsonArrayColumn
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Event\AbstractPreWriteObjectEvent
- * @uses \OCA\OpenRegister\Event\ObjectCreatingEvent
- * @uses \OCA\OpenRegister\Event\ObjectUpdatingEvent
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\BulkWriteEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkSafeguardRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractPreWriteObjectEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class BulkWriteEventsBehaviourTest extends TestCase {
 
 	/**
@@ -190,6 +192,37 @@ class BulkWriteEventsBehaviourTest extends TestCase {
 		$this->assertArrayNotHasKey('@self', $row);
 		$this->assertSame('new', $row['title']);
 	}//end testAnExistingRowFiresUpdatingOnACopy()
+
+	/**
+	 * A row that carries some fields of a stored object is judged merged into it: what the row leaves out stays.
+	 *
+	 * @return void
+	 */
+	public function testAPartialRowIsJudgedMergedIntoTheStoredObject(): void {
+		$existing = new ObjectEntity();
+		$existing->setObject(['title' => 'Kept', 'status' => 'active', 'members' => ['anna']]);
+		$run = new BulkSafeguardRun(null);
+		$run->rowUuid = 'u-10';
+		$run->rowExisting = $existing;
+		$run->rowSchema = $this->schema();
+		$seen = null;
+		$events = $this->events(
+			listener: function (Event $event) use (&$seen): void {
+				$seen = array_diff_key($event->getNewObject()->getObject(), ['id' => true]);
+			}
+		);
+
+		[$row, $denial] = $events->screen(['members' => ['anna', 'bob']], $run);
+
+		$this->assertSame(['title' => 'Kept', 'status' => 'active', 'members' => ['anna', 'bob']], $seen);
+		$this->assertSame(['title' => 'Kept', 'status' => 'active', 'members' => ['anna', 'bob']], array_diff_key($row, ['id' => true]));
+		$this->assertNull($denial);
+		$this->assertSame(
+			['title' => 'Kept', 'status' => 'active', 'members' => ['anna']],
+			array_diff_key($existing->getObject(), ['id' => true]),
+			'the stored object is not changed'
+		);
+	}//end testAPartialRowIsJudgedMergedIntoTheStoredObject()
 
 	/**
 	 * A stopped event returns the row untouched with the listener's message, or the default denial for the action.

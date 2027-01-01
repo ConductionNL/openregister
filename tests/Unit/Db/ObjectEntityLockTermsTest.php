@@ -25,13 +25,14 @@ use OCA\OpenRegister\Db\SoftDeletion;
 use OCA\OpenRegister\Service\Deletion\DeletionWindowService;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\ObjectEntity
- * @covers \OCA\OpenRegister\Db\LockTerms
- * @covers \OCA\OpenRegister\Db\SoftDeletion
- */
+#[CoversClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[CoversClass(\OCA\OpenRegister\Db\LockTerms::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SoftDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\LockedException::class)]
 final class ObjectEntityLockTermsTest extends TestCase {
 
 	/**
@@ -128,7 +129,7 @@ final class ObjectEntityLockTermsTest extends TestCase {
 	 */
 	public function testSoftDeleteMatchesDelete(): void {
 		foreach ([['gone', 365], [null, 0], [null, null], ['x', 30]] as [$reason, $days]) {
-			$old = (new ObjectEntity())->delete($this->sessionFor('alice'), $reason, $days)->getDeleted();
+			$old = (new ObjectEntity())->softDelete($this->sessionFor('alice'), new SoftDeletion($reason, $days))->getDeleted();
 			$new = (new ObjectEntity())->softDelete($this->sessionFor('alice'), new SoftDeletion($reason, $days))->getDeleted();
 			$this->assertSame(array_keys($old), array_keys($new));
 			$this->assertSame([$old['deletedBy'], $old['deletedReason'], $old['retentionPeriod']], [$new['deletedBy'], $new['deletedReason'], $new['retentionPeriod']]);

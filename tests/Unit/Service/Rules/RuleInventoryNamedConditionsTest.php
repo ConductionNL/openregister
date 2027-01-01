@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md#requirement-a-condition-is-named-once-and-used-inside-other-rules-req-rct-001
+ * @spec openspec/specs/flow-engine/spec.md#requirement-a-condition-is-named-once-and-used-inside-other-rules-req-rct-001
  */
 
 declare(strict_types=1);
@@ -41,6 +41,8 @@ class RuleInventoryNamedConditionsTest extends TestCase {
 	 * A condition used by three rules lists those three rules against it.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-the-inventory-says-who-uses-it
 	 */
 	public function testTheInventorySaysWhoUsesIt(): void {
 		$rows = $this->byName(rows: $this->service()->namedConditions(schema: $this->schema()));

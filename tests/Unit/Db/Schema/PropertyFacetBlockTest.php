@@ -22,14 +22,16 @@ namespace OCA\OpenRegister\Tests\Unit\Db\Schema;
 
 use OCA\OpenRegister\Db\Schema\FacetBlockStamp;
 use OCA\OpenRegister\Db\Schema\PropertyFacetBlock;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the block's shape: null without properties, the version default and the stamp.
- *
- * @covers \OCA\OpenRegister\Db\Schema\PropertyFacetBlock
- * @uses \OCA\OpenRegister\Db\Schema\FacetBlockStamp
  */
+#[CoversClass(\OCA\OpenRegister\Db\Schema\PropertyFacetBlock::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\FacetBlockStamp::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class PropertyFacetBlockTest extends TestCase {
 
 	/**

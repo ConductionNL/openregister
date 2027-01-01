@@ -62,6 +62,17 @@ class RbacAccessCall {
 	public array $userGroups = [];
 
 	/**
+	 * Nextcloud's administrator verdict for the caller, set by whoever identified the caller.
+	 *
+	 * Null when nothing asked Nextcloud; the caller's groups are then read as
+	 * before. A verdict wins over the group list, so an `admin` group member
+	 * outside `allowed_admin_ranges` is not an administrator here.
+	 *
+	 * @var boolean|null
+	 */
+	public ?bool $administrator = null;
+
+	/**
 	 * The schema's resolved authorization block; null when it has none.
 	 *
 	 * @var array|null
@@ -109,18 +120,64 @@ class RbacAccessCall {
 	/**
 	 * The rule-key columns of the schema, qualified with this call's prefix.
 	 *
+	 * Given a column reader and a table, a key also needs its column in that
+	 * table, so a rule on a column a diverged table lacks compiles to nothing
+	 * instead of failing the query (openregister#11364). A table whose columns
+	 * could not be read (an empty set) is judged by the schema alone.
+	 *
+	 * @param (\Closure(string): array<string, bool>)|null $tableColumns A table's columns (lowercased name => true), by table name.
+	 *
 	 * @return RuleColumns The columns.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
-	public function columns(): RuleColumns {
-		return new RuleColumns(schema: $this->schema, prefix: $this->columnPrefix);
+	public function columns(?\Closure $tableColumns = null): RuleColumns {
+		return new RuleColumns(schema: $this->schema, prefix: $this->columnPrefix, tableHas: $this->tableHas(tableColumns: $tableColumns));
 	}//end columns()
+
+	/**
+	 * Whether this call's table has a column, when its columns are known.
+	 *
+	 * @param (\Closure(string): array<string, bool>)|null $tableColumns A table's columns, by table name.
+	 *
+	 * @return (\Closure(string): bool)|null The check, or null when the columns are not known.
+	 */
+	private function tableHas(?\Closure $tableColumns): ?\Closure {
+		$known = $this->knownColumns(tableColumns: $tableColumns);
+		if ($known === []) {
+			return null;
+		}
+
+		return fn (string $column): bool => isset($known[strtolower($column)]);
+	}//end tableHas()
+
+	/**
+	 * The columns of this call's table, or none when the table or its columns are not known.
+	 *
+	 * @param (\Closure(string): array<string, bool>)|null $tableColumns A table's columns, by table name.
+	 *
+	 * @return array<string, bool> The columns, by lower-case name.
+	 */
+	private function knownColumns(?\Closure $tableColumns): array {
+		if ($tableColumns === null || $this->tableName === null || $this->tableName === '') {
+			return [];
+		}
+
+		return $tableColumns($this->tableName);
+	}//end knownColumns()
 
 	/**
 	 * Whether the caller is an administrator.
 	 *
-	 * @return bool True when the caller is in the admin group.
+	 * @return bool Nextcloud's verdict when one was set, else whether the caller is in the admin group.
+	 *
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	public function callerIsAdmin(): bool {
+		if ($this->administrator !== null) {
+			return $this->administrator;
+		}
+
 		return in_array('admin', $this->userGroups, true);
 	}//end callerIsAdmin()
 

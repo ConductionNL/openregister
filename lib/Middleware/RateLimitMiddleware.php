@@ -39,8 +39,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Middleware;
 
-use OCA\OpenRegister\Service\FailedAttempt;
-use OCA\OpenRegister\Service\InboundAuthRateLimitInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RequestSecurityInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FailedAttempt;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -65,12 +65,12 @@ class RateLimitMiddleware extends Middleware {
 	/**
 	 * Constructor.
 	 *
-	 * @param InboundCall                   $call            The request, session, route annotations and logger.
-	 * @param InboundAuthRateLimitInterface $securityService The security service
+	 * @param InboundCall              $call            The request, session, route annotations and logger.
+	 * @param RequestSecurityInterface $securityService The security service
 	 */
 	public function __construct(
 		private readonly InboundCall $call,
-		private readonly InboundAuthRateLimitInterface $securityService,
+		private readonly RequestSecurityInterface $securityService,
 	) {
 	}//end __construct()
 
@@ -93,6 +93,7 @@ class RateLimitMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-rate-limiting-must-protect-against-brute-force-attacks-and-api-abuse
 	 */
+	#[\Override]
 	public function beforeController(Controller $controller, string $methodName): void {
 		try {
 			$this->refuseLockedOut(method: new DispatchedMethod(controller: $controller, methodName: $methodName));
@@ -125,6 +126,7 @@ class RateLimitMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-rate-limiting-must-protect-against-brute-force-attacks-and-api-abuse
 	 */
+	#[\Override]
 	public function afterController(Controller $controller, string $methodName, Response $response): Response {
 		$this->recordSuccessFailingOpen();
 		return $response;
@@ -157,6 +159,7 @@ class RateLimitMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-rate-limiting-must-protect-against-brute-force-attacks-and-api-abuse
 	 */
+	#[\Override]
 	public function afterException(Controller $controller, string $methodName, \Exception $exception): ?Response {
 		return $this->answerException(method: new DispatchedMethod(controller: $controller, methodName: $methodName), exception: $exception);
 	}//end afterException()
@@ -181,6 +184,20 @@ class RateLimitMiddleware extends Middleware {
 
 		// Otherwise: only count genuine auth failures on protected endpoints,
 		// then re-throw so Nextcloud handles the response unchanged.
+		$this->countFailureFailOpen(method: $method, exception: $exception);
+
+		throw $exception;
+	}//end answerException()
+
+	/**
+	 * Count an auth failure; an error while recording is logged, never raised.
+	 *
+	 * @param DispatchedMethod $method    The controller method that was dispatched
+	 * @param \Exception       $exception The thrown exception
+	 *
+	 * @return void
+	 */
+	private function countFailureFailOpen(DispatchedMethod $method, \Exception $exception): void {
 		try {
 			$this->countFailure(method: $method, exception: $exception);
 		} catch (Throwable $e) {
@@ -190,9 +207,7 @@ class RateLimitMiddleware extends Middleware {
 				['file' => __FILE__, 'line' => __LINE__]
 			);
 		}
-
-		throw $exception;
-	}//end answerException()
+	}//end countFailureFailOpen()
 
 	/**
 	 * Throw the lockout when the (identity + IP) pair of a protected endpoint is locked out.
@@ -212,10 +227,7 @@ class RateLimitMiddleware extends Middleware {
 			return;
 		}
 
-		$ipAddress = $this->securityService->getTrustedClientIpAddress(request: $this->call->request);
-		$identity = $this->resolveIdentity();
-
-		$check = $this->securityService->checkAuthRateLimit(identity: $identity, ipAddress: $ipAddress);
+		$check = $this->authRateLimitCheck();
 		if (($check['allowed'] ?? true) === false) {
 			throw new AuthRateLimitExceededException(
 				message: (string)($check['reason'] ?? 'Too many failed authentication attempts.'),
@@ -223,6 +235,18 @@ class RateLimitMiddleware extends Middleware {
 			);
 		}
 	}//end refuseLockedOut()
+
+	/**
+	 * The auth rate-limit check for the current identity and trusted client IP.
+	 *
+	 * @return array<string, mixed> The check result: allowed, reason, lockout_until
+	 */
+	private function authRateLimitCheck(): array {
+		$ipAddress = $this->securityService->getTrustedClientIpAddress(request: $this->call->request);
+		$identity  = $this->resolveIdentity();
+
+		return $this->securityService->checkAuthRateLimit(identity: $identity, ipAddress: $ipAddress);
+	}//end authRateLimitCheck()
 
 	/**
 	 * Clear the failure counters of the signed-in user; an error is logged, never raised.
@@ -313,7 +337,11 @@ class RateLimitMiddleware extends Middleware {
 	 */
 	private function isPublicPage(DispatchedMethod $method): bool {
 		try {
-			$this->call->reflector->reflect($method->controller, $method->methodName);
+			// The reflect() method is on Nextcloud's concrete reflector only, not on the interface (see PublicApiCorsMiddleware::mayReflect).
+			if (method_exists($this->call->reflector, 'reflect') === true) {
+				$this->call->reflector->reflect($method->controller, $method->methodName);
+			}
+
 			return $this->call->reflector->hasAnnotation('PublicPage');
 		} catch (Throwable $e) {
 			// If reflection fails, treat as protected (safer: we may rate-limit,
@@ -340,17 +368,28 @@ class RateLimitMiddleware extends Middleware {
 			return true;
 		}
 
-		// SecurityException (e.g. forbidden password login, CORS basic-auth)
-		// carries an HTTP status; treat 401/403 as auth failures.
+		return $this->isSecurityStatusFailure(exception: $exception, shortName: $shortName);
+	}//end isAuthFailure()
+
+	/**
+	 * Whether a SecurityException carries a 401 or 403 status.
+	 *
+	 * SecurityException (e.g. forbidden password login, CORS basic-auth)
+	 * carries an HTTP status; 401 and 403 count as auth failures.
+	 *
+	 * @param \Throwable $exception The exception to classify
+	 * @param string     $shortName The exception's class short-name
+	 *
+	 * @return bool True for a security exception with status 401 or 403
+	 */
+	private function isSecurityStatusFailure(\Throwable $exception, string $shortName): bool {
 		$code = $exception->getCode();
-		if (($code === Http::STATUS_UNAUTHORIZED || $code === Http::STATUS_FORBIDDEN)
-			&& str_contains(strtolower($shortName), 'security') === true
-		) {
-			return true;
+		if ($code !== Http::STATUS_UNAUTHORIZED && $code !== Http::STATUS_FORBIDDEN) {
+			return false;
 		}
 
-		return false;
-	}//end isAuthFailure()
+		return str_contains(strtolower($shortName), 'security') === true;
+	}//end isSecurityStatusFailure()
 
 	/**
 	 * Resolve the identity for keying the rate-limit counter.

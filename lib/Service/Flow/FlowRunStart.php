@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ use Symfony\Component\Workflow\Workflow;
 /**
  * The flow, its collaborators and the seed of one run, before a walk is chosen.
  *
- * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 final class FlowRunStart {
 
@@ -68,7 +68,7 @@ final class FlowRunStart {
 	 * @param object                $subject    The object the run is about.
 	 * @param FlowStepDispatcher    $dispatcher Performs each step's side effect.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function __construct(
 		public readonly array $flow,
@@ -85,7 +85,7 @@ final class FlowRunStart {
 	 *
 	 * @return self This start.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function withContext(array $context): self {
 		$this->context = $context;
@@ -101,7 +101,7 @@ final class FlowRunStart {
 	 *
 	 * @return self This start.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md
+	 * @spec openspec/specs/flow-parallel-streams/spec.md
 	 */
 	public function withStreams(?FlowStreamWalk $streams): self {
 		$this->streams = $streams;
@@ -141,7 +141,7 @@ final class FlowRunStart {
 	 *
 	 * @return array The failed run result.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function refused(string $error): array {
 		return [
@@ -160,7 +160,7 @@ final class FlowRunStart {
 	 *
 	 * @return FlowWalkPass The pass.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function walkPass(Workflow $workflow): FlowWalkPass {
 		$pass = new FlowWalkPass(flow: $this->flow, workflow: $workflow, subject: $this->subject, dispatcher: $this->dispatcher);
@@ -179,7 +179,7 @@ final class FlowRunStart {
 	 *
 	 * @return FlowStreamPass The pass.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function streamPass(Workflow $workflow, FlowStreamWalk $streams): FlowStreamPass {
 		$pass = new FlowStreamPass(start: $this->withStreams(streams: $streams), workflow: $workflow);

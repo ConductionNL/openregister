@@ -20,8 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Service;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 
 /**
  * Which schemas take mail links, and the objects behind them.
@@ -33,11 +33,11 @@ final readonly class EmailLinkedSchemas {
 	 * Bundle the services.
 	 *
 	 * @param SchemaMapperInterface $schemaMapper Schema mapper.
-	 * @param MagicMapperInterface $magicMapper Magic object mapper.
+	 * @param ObjectReaderInterface $objectReader Reads the objects that link a message (Core's object reader port).
 	 */
 	public function __construct(
 		public SchemaMapperInterface $schemaMapper,
-		public MagicMapperInterface $magicMapper,
+		public ObjectReaderInterface $objectReader,
 	) {
 	}//end __construct()
 }//end class

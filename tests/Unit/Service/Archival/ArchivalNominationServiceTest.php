@@ -16,18 +16,20 @@ declare(strict_types=1);
  * @author   Conduction Development Team <dev@conduction.nl>
  * @license  EUPL-1.2
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 
-namespace Unit\Service\Archival;
+namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use OCA\OpenRegister\Service\RetentionClock;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\Archival\Appraisal;
 use OCA\OpenRegister\Service\Archival\ArchivalDeclarationReader;
 use OCA\OpenRegister\Service\Archival\ArchivalNominationService;
+use OCA\OpenRegister\Service\Archival\NominationDerivation;
 use OCA\OpenRegister\Service\Archival\RecordState;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleFinalStateResolver;
 use OCA\OpenRegister\Service\RetentionService;
@@ -58,11 +60,11 @@ class ArchivalNominationServiceTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->objects = $this->getMockBuilder(MagicMapper::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['findAcrossAllSources'])
+			->onlyMethods(['findAcross'])
 			->getMock();
 
 		$this->service = new ArchivalNominationService(
-			$this->retentionService,
+			new NominationDerivation($this->retentionService),
 			$this->logger,
 			new LifecycleFinalStateResolver($this->objects, $this->logger),
 			new ArchivalDeclarationReader($this->logger)
@@ -78,12 +80,9 @@ class ArchivalNominationServiceTest extends TestCase {
 	 * @return Schema&MockObject The schema.
 	 */
 	private function schema(array $archive, array $configuration = []): Schema {
-		$schema = $this->getMockBuilder(Schema::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['getArchive', 'getConfiguration'])
-			->getMock();
-		$schema->method('getArchive')->willReturn($archive);
-		$schema->method('getConfiguration')->willReturn($configuration);
+		$schema = new Schema();
+		$schema->setArchive($archive);
+		$schema->setConfiguration($configuration);
 
 		return $schema;
 	}
@@ -117,6 +116,9 @@ class ArchivalNominationServiceTest extends TestCase {
 		);
 	}
 
+	/**
+	 * @spec openspec/specs/retention-management/spec.md#scenario-closing-an-object-writes-its-archival-future
+	 */
 	public function testClosingAnObjectWritesItsArchivalFuture(): void {
 		$this->retentionService->method('lookupSelectielijstEntry')->willReturn(
 			[
@@ -359,7 +361,7 @@ class ArchivalNominationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReferencedStatusRowDecidesWhetherTheCaseHasEnded(): void {
-		$this->objects->method('findAcrossAllSources')->willReturn($this->statusRow(true));
+		$this->objects->method('findAcross')->willReturn($this->statusRow(true));
 
 		$this->assertTrue(
 			$this->service->isTerminalState(
@@ -370,7 +372,7 @@ class ArchivalNominationServiceTest extends TestCase {
 	}
 
 	public function testAReferencedStatusRowThatIsNotFinalDoesNotClose(): void {
-		$this->objects->method('findAcrossAllSources')->willReturn($this->statusRow(false));
+		$this->objects->method('findAcross')->willReturn($this->statusRow(false));
 
 		$this->assertFalse(
 			$this->service->isTerminalState(
@@ -386,7 +388,7 @@ class ArchivalNominationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheStaticListStillDecidesWhenThatIsWhatTheSchemaWrote(): void {
-		$this->objects->expects($this->never())->method('findAcrossAllSources');
+		$this->objects->expects($this->never())->method('findAcross');
 
 		$schema = $this->schema(
 			[],
@@ -526,6 +528,49 @@ class ArchivalNominationServiceTest extends TestCase {
 	}
 
 	/**
+	 * A selectielijst row or result type that says `anonymiseren` nominates the
+	 * record for anonymising, not for destruction (REQ-AAO-001), and the
+	 * record then reaches a list as an anonymisation, not a destruction.
+	 *
+	 * @return void
+	 */
+	public function testARowThatSaysAnonymiserenNominatesForAnonymising(): void {
+		$this->retentionService->method('lookupSelectielijstEntry')->willReturn(
+			['categorie' => '11.1.2', 'archiefnominatie' => 'anonymiseren', 'bewaartermijn' => 'P7Y']
+		);
+		$this->retentionService->method('calculateArchiveActionDate')->willReturn('2033-03-01');
+
+		$object = $this->object();
+		$nomination = $this->service->nominate(object: $object, schema: $this->schema(['enabled' => true, 'classification' => '11.1.2']));
+
+		$this->assertSame(ArchivalNominationService::STATUS_NOMINATED, $nomination['status']);
+		$this->assertSame('anonymiseren', $object->getRetention()['archiefnominatie']);
+		$this->assertSame('2033-03-01', $object->getRetention()['archiefactiedatum']);
+		$this->assertSame(Appraisal::ANONYMISE, RetentionService::listActionOf($object->getRetention()));
+		$this->assertNotContains($object->getRetention()['archiefnominatie'], Appraisal::DESTROY_ALIASES, 'never a destroy nomination');
+	}
+
+	/**
+	 * An annotation that names `anonymiseren` as its action is believed like the other three.
+	 *
+	 * @return void
+	 */
+	public function testAnAnnotationNamingAnonymiserenIsBelieved(): void {
+		$this->retentionService->method('lookupSelectielijstEntry')->willReturn(null);
+		$this->retentionService->method('calculateArchiveActionDate')->willReturn('2036-03-01');
+
+		$object = $this->object();
+		$nomination = $this->service->nominate(
+			object: $object,
+			schema: $this->schema([], ['x-openregister-archival' => ['retention' => ['default' => 'P10Y'], 'action' => 'anonymiseren']])
+		);
+
+		$this->assertSame(ArchivalNominationService::STATUS_NOMINATED, $nomination['status']);
+		$this->assertSame(Appraisal::ANONYMISE, $object->getRetention()['archiefnominatie']);
+		$this->assertSame('2036-03-01', $object->getRetention()['archiefactiedatum']);
+	}
+
+	/**
 	 * "Not applicable" and "we looked in one of the two places" read identically
 	 * from the outside, and the second is the bug. So the answer names both.
 	 *
@@ -568,7 +613,7 @@ class ArchivalNominationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAGraphBlockAlreadyNamesTheEndAndIsReadThere(): void {
-		$this->objects->method('findAcrossAllSources')->willReturn($this->statusRow(true));
+		$this->objects->method('findAcross')->willReturn($this->statusRow(true));
 
 		$schema = $this->schema(
 			[],
@@ -596,7 +641,7 @@ class ArchivalNominationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnExplicitFinalWinsOverTheGraphBlock(): void {
-		$this->objects->expects($this->never())->method('findAcrossAllSources');
+		$this->objects->expects($this->never())->method('findAcross');
 
 		$schema = $this->schema(
 			[],
@@ -643,5 +688,77 @@ class ArchivalNominationServiceTest extends TestCase {
 		$this->assertSame('2.3', $nomination['selectionListRow']);
 		$this->assertSame('2.3', $object->getRetention()['classification']);
 		$this->assertSame('bewaren', $object->getRetention()['archiefnominatie']);
+	}
+
+	/**
+	 * The selectielijst of the reclassify tests: rows 1.1 and 2.3.
+	 *
+	 * @return void
+	 */
+	private function twoRows(): void {
+		$this->retentionService->method('lookupSelectielijstEntry')->willReturnCallback(
+			static fn (string $category): ?array => [
+				'1.1' => ['categorie' => '1.1', 'archiefnominatie' => 'vernietigen', 'bewaartermijn' => 'P5Y'],
+				'2.3' => ['categorie' => '2.3', 'archiefnominatie' => 'bewaren', 'bewaartermijn' => 'P20Y'],
+			][$category] ?? null
+		);
+		$this->retentionService->method('calculateArchiveActionDate')->willReturn('2046-03-01');
+	}
+
+	public function testAnAssignedCategoryWinsOverTheRecordsPropertyAndTheSchema(): void {
+		$this->twoRows();
+		$object = $this->object();
+		$object->setObject(['selectielijstCategorie' => '1.1']);
+		$schema = $this->schema(['enabled' => true, 'classification' => '1.1', 'classificationProperty' => 'selectielijstCategorie']);
+
+		$nomination = $this->service->reclassify(
+			request: new NominationRecompute(object: $object, schema: $schema, actor: 'els', reason: 'besluit 12'),
+			classification: '2.3'
+		);
+
+		$this->assertSame('reclassify', $nomination['trigger']);
+		$this->assertSame('els', $nomination['actor']);
+		$this->assertSame('besluit 12', $nomination['reason']);
+		$this->assertSame('2.3', $nomination['selectionListRow']);
+		$retention = $object->getRetention();
+		$this->assertSame('bewaren', $retention['archiefnominatie']);
+		$this->assertSame('2.3', $retention['classificationAssignment']['classification']);
+		$this->assertSame('els', $retention['classificationAssignment']['actor']);
+
+		// A later closure nominates under the assigned category too.
+		$this->assertSame('2.3', $this->service->nominate(object: $object, schema: $schema)['selectionListRow']);
+	}
+
+	public function testAnAssignedCategoryThatMatchesNoRowIsRefusedAndChangesNothing(): void {
+		$this->twoRows();
+		$object = $this->object();
+		$object->setRetention(['archiefnominatie' => 'vernietigen']);
+
+		try {
+			$this->service->reclassify(
+				request: new NominationRecompute(object: $object, schema: $this->schema(['enabled' => true, 'classification' => '1.1']), actor: 'els', reason: 'x'),
+				classification: '9.9'
+			);
+			$this->fail('An unknown category was accepted');
+		} catch (ValidationException $e) {
+			$this->assertStringContainsString('"9.9"', $e->getMessage());
+		}
+
+		$this->assertSame(['archiefnominatie' => 'vernietigen'], $object->getRetention());
+	}
+
+	public function testRemovingTheAssignmentFallsBackToTheSchemasCategory(): void {
+		$this->twoRows();
+		$object = $this->object();
+		$object->setRetention(['classificationAssignment' => ['classification' => '2.3']]);
+		$schema = $this->schema(['enabled' => true, 'classification' => '1.1']);
+
+		$nomination = $this->service->reclassify(
+			request: new NominationRecompute(object: $object, schema: $schema, actor: 'els', reason: 'teruggedraaid'),
+			classification: null
+		);
+
+		$this->assertSame('1.1', $nomination['selectionListRow']);
+		$this->assertArrayNotHasKey('classificationAssignment', $object->getRetention());
 	}
 }

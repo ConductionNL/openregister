@@ -100,9 +100,11 @@ exports[`MdmMergeWizardModal (golden) confirms a merge that fails 1`] = `
 {
   "calls": [
     [
-      "a",
-      "b",
-      "manual-bulk",
+      {
+        "from": "a",
+        "into": "b",
+        "reason": "manual-bulk",
+      },
     ],
   ],
   "during": {
@@ -119,9 +121,11 @@ exports[`MdmMergeWizardModal (golden) confirms a merge that is refused 1`] = `
 {
   "calls": [
     [
-      "a",
-      "b",
-      "manual-bulk",
+      {
+        "from": "a",
+        "into": "b",
+        "reason": "manual-bulk",
+      },
     ],
   ],
   "during": {
@@ -138,9 +142,11 @@ exports[`MdmMergeWizardModal (golden) confirms a merge that merges 1`] = `
 {
   "calls": [
     [
-      "a",
-      "b",
-      "manual-bulk",
+      {
+        "from": "a",
+        "into": "b",
+        "reason": "manual-bulk",
+      },
     ],
   ],
   "during": {

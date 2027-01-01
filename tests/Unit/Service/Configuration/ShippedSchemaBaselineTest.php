@@ -34,27 +34,28 @@ use OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgrade;
 use OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgradeOptions;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * ShippedSchemaBaseline.
- *
- * @covers \OCA\OpenRegister\Service\Configuration\ShippedSchemaBaseline
- * @uses \OCA\OpenRegister\Service\Configuration\ImportedSchemaUpdate
- * @uses \OCA\OpenRegister\Service\Configuration\PendingSchemaBaseline
- * @uses \OCA\OpenRegister\Service\Configuration\SchemaImportOptions
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgrade
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgradeOptions
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\GuardedAnnotations
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\ShippedSchemaBaseline::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportedSchemaUpdate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\PendingSchemaBaseline::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\SchemaImportOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgrade::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgradeOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\GuardedAnnotations::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AnnotationVocabulary::class)]
 class ShippedSchemaBaselineTest extends TestCase {
 
 	private ShippedConfigurationGuard&MockObject $guard;
@@ -183,6 +184,35 @@ class ShippedSchemaBaselineTest extends TestCase {
 			new SchemaImportOptions(appId: 'dossiq')
 		);
 	}//end testAPendingBaselineIsRecordedForTheApp()
+
+	public function testAGuardedUpgradeRecordsItsConflictsBesideTheBaseline(): void {
+		$conflicts = [['path' => 'properties.title.type', 'shipped' => 'string', 'live' => 'text']];
+		$this->guard->method('guardUpgrade')->willReturn(['guarded' => true, 'baseline' => ['required' => []], 'definition' => ['required' => []], 'conflicts' => $conflicts]);
+		$this->guard->expects($this->once())->method('recordShippedSchema');
+		$this->guard->expects($this->once())->method('recordShippedConflicts')->with(
+			'case',
+			$this->callback(
+				static fn (ShippedDefinition $shipped): bool => $shipped->definition === ['conflicts' => $conflicts]
+					&& $shipped->app === 'dossiq' && $shipped->appVersion === '2.1.0'
+			)
+		);
+		$baseline = new ShippedSchemaBaseline($this->guard, $this->logger);
+
+		$pending = $baseline->resolve(new ImportedSchemaUpdate(['slug' => 'case', 'required' => []], $this->existing()), $this->app());
+		$baseline->recordPending($pending, $this->app());
+
+		$this->assertSame($conflicts, $pending->conflicts);
+	}//end testAGuardedUpgradeRecordsItsConflictsBesideTheBaseline()
+
+	public function testAnUnguardedPendingBaselineRecordsNoConflicts(): void {
+		$this->guard->expects($this->once())->method('recordShippedSchema');
+		$this->guard->expects($this->never())->method('recordShippedConflicts');
+
+		(new ShippedSchemaBaseline($this->guard, $this->logger))->recordPending(
+			new PendingSchemaBaseline(data: [], baseline: ['required' => []], slug: 'case'),
+			$this->app()
+		);
+	}//end testAnUnguardedPendingBaselineRecordsNoConflicts()
 
 	public function testNoBaselineRecordsNothing(): void {
 		$this->guard->expects($this->never())->method('recordShippedSchema');

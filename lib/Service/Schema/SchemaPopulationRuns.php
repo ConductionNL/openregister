@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\SchemaRunEntryMapperInterface;
 use OCA\OpenRegister\Db\SchemaRunMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use Psr\Container\ContainerInterface;
 
 /**
  * What a run over a schema's objects reads and records: the run and its
@@ -38,18 +39,54 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
  */
 final class SchemaPopulationRuns {
 	/**
+	 * The object service, once resolved.
+	 *
+	 * @var ObjectOperationsInterface|null
+	 */
+	private ?ObjectOperationsInterface $objectService = null;
+
+	/**
 	 * Bundle the run ledger and the population source.
 	 *
-	 * @param SchemaRunMapperInterface      $runMapper      Run persistence.
-	 * @param SchemaRunEntryMapperInterface $runEntryMapper Per-object run entries.
-	 * @param SchemaMapperInterface         $schemaMapper   Schema lookup.
-	 * @param ObjectOperationsInterface     $objectService  Object read/save pipeline.
+	 * The object service is resolved on first use when a container is given:
+	 * every schema endpoint builds this bundle through SchemaVersioningService
+	 * (SchemasController), and building the object service is ~10 ms of
+	 * construction that only a revalidation, migration or slug-rename count
+	 * reads.
+	 *
+	 * @param SchemaRunMapperInterface                     $runMapper      Run persistence.
+	 * @param SchemaRunEntryMapperInterface                $runEntryMapper Per-object run entries.
+	 * @param SchemaMapperInterface                        $schemaMapper   Schema lookup.
+	 * @param ObjectOperationsInterface|ContainerInterface $objectSource   The object read/save pipeline, or the container that resolves it on first use.
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	public function __construct(
 		public readonly SchemaRunMapperInterface $runMapper,
 		public readonly SchemaRunEntryMapperInterface $runEntryMapper,
 		public readonly SchemaMapperInterface $schemaMapper,
-		public readonly ObjectOperationsInterface $objectService,
+		private readonly ObjectOperationsInterface|ContainerInterface $objectSource,
 	) {
 	}//end __construct()
+
+	/**
+	 * The object read/save pipeline over the population.
+	 *
+	 * @return ObjectOperationsInterface The object service.
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md
+	 */
+	public function objects(): ObjectOperationsInterface {
+		if ($this->objectService !== null) {
+			return $this->objectService;
+		}
+
+		if ($this->objectSource instanceof ObjectOperationsInterface) {
+			$this->objectService = $this->objectSource;
+			return $this->objectService;
+		}
+
+		$this->objectService = $this->objectSource->get(ObjectOperationsInterface::class);
+		return $this->objectService;
+	}//end objects()
 }//end class

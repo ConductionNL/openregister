@@ -64,33 +64,24 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
-use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Flow\FlowItemOptions;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
-use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
-use OCA\OpenRegister\Service\Flow\FlowValueTemplate;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCP\IUser;
-use OCP\IUserManager;
-use OCA\OpenRegister\Exception\SchemaNotInRegisterException;
+use OCA\OpenRegister\Service\Flow\IFlowReadOnly;
 use RuntimeException;
-use Throwable;
 use UnexpectedValueException;
 
 /**
  * Reads objects from a register into the run.
+ *
+ * It only reads, so a dry run performs it ({@see IFlowReadOnly}).
  */
 class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNodeInterface, IFlowNodeConfigKeys, IFlowNodeTaxonomy,
-	IFlowNodeConfigForm
+	IFlowNodeConfigForm, IFlowReadOnly
 {
 
 	/**
@@ -108,35 +99,25 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 	private const DEFAULT_OUTPUT_KEY = 'objects';
 
 	/**
-	 * How many objects one read returns when the step names no `limit`.
+	 * Resolves the step's run and reads each item's objects.
 	 *
-	 * A default rather than "everything": a reaper over a runaway lock table
-	 * should process a bounded batch and come back on the next tick, not build
-	 * a million-item walk in memory and time the run out.
-	 *
-	 * @var int
+	 * @var ObjectReadReader
 	 */
-	private const DEFAULT_LIMIT = 100;
-
-	/**
-	 * The ceiling on `limit`, whatever the step asks for.
-	 *
-	 * @var int
-	 */
-	private const MAX_LIMIT = 1000;
+	private readonly ObjectReadReader $reader;
 
 	/**
 	 * Constructor.
 	 *
 	 * @param ObjectNodeSources    $sources      Object reads (RBAC-enforcing) and the register and schema mappers.
-	 * @param IUserManager         $userManager  Resolves the run owner.
+	 * @param ObjectReadOwner      $owner        Resolves the run's acting user.
 	 * @param FlowNodePresentation $presentation Translations and the palette icon.
 	 */
 	public function __construct(
-		private readonly ObjectNodeSources $sources,
-		private readonly IUserManager $userManager,
+		ObjectNodeSources $sources,
+		ObjectReadOwner $owner,
 		private readonly FlowNodePresentation $presentation,
 	) {
+		$this->reader = new ObjectReadReader(sources: $sources, owner: $owner, presentation: $presentation);
 	}//end __construct()
 
 	/**
@@ -144,6 +125,7 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 	 *
 	 * @return string The id.
 	 */
+	#[\Override]
 	public function getId(): string {
 		return self::NODE_ID;
 	}//end getId()
@@ -153,6 +135,7 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 	 *
 	 * @return string The display name.
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->presentation->l10n->t('Read objects');
 	}//end getDisplayName()
@@ -162,6 +145,7 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 	 *
 	 * @return string The description.
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->presentation->l10n->t('Find objects in a register and put them on the item.');
 	}//end getDescription()
@@ -171,6 +155,7 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 	 *
 	 * @return string The icon URL.
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->presentation->urls->imagePath('core', 'actions/search.svg');
 	}//end getIcon()
@@ -182,8 +167,9 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 	 *
 	 * @spec openspec/specs/flow-preflight/spec.md
 	 */
+	#[\Override]
 	public function configKeys(): array {
-		return ['register', 'schema', 'filters', 'fanOut', 'limit', 'output'];
+		return ['register', 'schema', 'filters', 'fanOut', 'limit', 'paged', 'output'];
 	}//end configKeys()
 
 	/**
@@ -194,52 +180,13 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 	 *
 	 * @return array<int, array<string, mixed>> The field descriptions.
 	 *
-	 * @spec openspec/changes/flow-node-config-forms/tasks.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
+	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
+	#[\Override]
 	public function configForm(): array {
-		return [
-			[
-				'key' => 'register',
-				'label' => $this->presentation->l10n->t('Register'),
-				'type' => 'select',
-				'help' => $this->presentation->l10n->t('The register the objects are read from.'),
-				'required' => true,
-				'optionsFrom' => '/apps/openregister/api/registers',
-			],
-			[
-				'key' => 'schema',
-				'label' => $this->presentation->l10n->t('Schema'),
-				'type' => 'select',
-				'help' => $this->presentation->l10n->t(
-					'The schema of the objects to read. The filters are edited in the JSON pane as property/value pairs; '
-						. 'placeholders such as {{uuid}} are filled in from each item, and one that comes out empty fails the step.'
-				),
-				'required' => true,
-				'optionsFrom' => '/apps/openregister/api/schemas',
-			],
-			[
-				'key' => 'fanOut',
-				'label' => $this->presentation->l10n->t('One item per object'),
-				'type' => 'boolean',
-				'help' => $this->presentation->l10n->t(
-					'Emit each object as its own item, so the next steps act on every one. Off, the matches land as one '
-						. 'list on the item.'
-				),
-			],
-			[
-				'key' => 'limit',
-				'label' => $this->presentation->l10n->t('At most this many objects'),
-				'type' => 'number',
-				'help' => $this->presentation->l10n->t('Defaults to 100, and is capped at 1000.'),
-			],
-			[
-				'key' => 'output',
-				'label' => $this->presentation->l10n->t('Put the list under'),
-				'type' => 'text',
-				'help' => $this->presentation->l10n->t('Without "One item per object": the item field the list lands in. Defaults to "objects".'),
-			],
-		];
+		return (new ObjectReadForm(presentation: $this->presentation))->fields();
 	}//end configForm()
 
 	/**
@@ -251,6 +198,7 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 	 *
 	 * @throws UnexpectedValueException When register or schema is missing, or filters are malformed.
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		if (trim((string)($config['register'] ?? '')) === '') {
 			throw new UnexpectedValueException($this->presentation->l10n->t('An object-read step needs a register.'));
@@ -260,11 +208,30 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 			throw new UnexpectedValueException($this->presentation->l10n->t('An object-read step needs a schema.'));
 		}
 
+		$this->assertOptionShapes(config: $config);
+
+	}//end validateConfig()
+
+	/**
+	 * Refuse filters that are not an object and a `paged` flag that is not a boolean.
+	 *
+	 * @param array $config The step configuration.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When an option has the wrong shape.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-object-read-step-can-read-one-page-per-repeat-pass
+	 */
+	private function assertOptionShapes(array $config): void {
 		if (array_key_exists('filters', $config) === true && is_array($config['filters']) === false) {
 			throw new UnexpectedValueException($this->presentation->l10n->t('An object-read step\'s filters must be an object.'));
 		}
 
-	}//end validateConfig()
+		if (array_key_exists('paged', $config) === true && is_bool($config['paged']) === false) {
+			throw new UnexpectedValueException($this->presentation->l10n->t('"paged" is true or false.'));
+		}
+	}//end assertOptionShapes()
 
 	/**
 	 * Read once per item, putting the results on each.
@@ -307,15 +274,7 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 		}
 
 		$this->validateConfig(config: $step->config);
-
-		$owner    = $this->resolveOwner(context: $step->context);
-		$register = $this->resolveRegister(config: $step->config);
-		$run      = new ObjectReadRun(
-			step: $step,
-			owner: $owner,
-			register: $register,
-			schema: $this->resolveSchema(config: $step->config, register: $register)
-		);
+		$run = $this->reader->readRun(step: $step);
 
 		$out = [];
 		foreach (array_keys($step->items) as $index) {
@@ -332,18 +291,14 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 	 * @param int|string    $index The item's key in the input items.
 	 *
 	 * @return array<int, array> The output items for this input item.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function itemsFor(ObjectReadRun $run, int|string $index): array {
 		$item    = $run->step->items[$index];
 		$json    = (array)($item[FlowItems::JSON] ?? []);
-		$binary  = (array)($item[FlowItems::BINARY] ?? []);
-		$query   = new ObjectReadQuery(
-			register: $run->register,
-			schema: $run->schema,
-			filters: $this->renderFilters(config: $run->step->config, json: $json),
-			limit: $this->limitFrom(config: $run->step->config)
-		);
-		$records = $this->read(query: $query, owner: $run->owner);
+		$options = new FlowItemOptions(binary: (array)($item[FlowItems::BINARY] ?? []), fromItemIndex: (int)$index);
+		$records = $this->reader->recordsFor(run: $run, json: $json);
 
 		// FAN-OUT: one item per object, rather than one item holding a list.
 		//
@@ -363,25 +318,43 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 		// The list stays the DEFAULT because it is the right shape for the
 		// other half of the uses — "how many are there", "is there any" —
 		// where fanning out would turn one decision into N.
+		//
+		// No matches means no items, which ends the branch — the same
+		// contract `openregister.loop` has for an empty input. It is
+		// not an error: "nothing to reap" is the ordinary case.
 		if (($run->step->config['fanOut'] ?? false) === true) {
-			// No matches means no items, which ends the branch — the same
-			// contract `openregister.loop` has for an empty input. It is
-			// not an error: "nothing to reap" is the ordinary case.
 			return array_values(
-				array_map(
-					static fn (array $record): array => FlowItems::item(
-						json: array_merge($json, $record),
-						options: new FlowItemOptions(binary: $binary, fromItemIndex: (int)$index)
-					),
-					$records
-				)
+				array_map(static fn (array $record): array => FlowItems::item(json: array_merge($json, $record), options: $options), $records)
 			);
+		}
+
+		if ($this->endsPagedLoop(run: $run, json: $json, records: $records) === true) {
+			return [];
 		}
 
 		$json[$this->outputKey(config: $run->step->config)] = $records;
 
-		return [FlowItems::item(json: $json, options: new FlowItemOptions(binary: $binary, fromItemIndex: (int)$index))];
+		return [FlowItems::item(json: $json, options: $options)];
 	}//end itemsFor()
+
+	/**
+	 * Whether a paged read in a repeat step found no objects, so the loop must end.
+	 *
+	 * The repeat step stops when its source returns no items, and the list form returns one
+	 * item whatever the list holds, so a page past the end must return none, or the loop runs
+	 * to its iteration limit on a source that has run dry.
+	 *
+	 * @param ObjectReadRun $run     The step's run.
+	 * @param array         $json    The item's record.
+	 * @param array         $records The objects the page read.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/flow-iteration/spec.md
+	 */
+	private function endsPagedLoop(ObjectReadRun $run, array $json, array $records): bool {
+		return $records === [] && ($run->step->config['paged'] ?? false) === true && is_int($json['iteration']['index'] ?? null) === true;
+	}//end endsPagedLoop()
 
 	/**
 	 * The item key a non-fan-out read lands under: `output`, or the default.
@@ -399,268 +372,4 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 		return $key;
 	}//end outputKey()
 
-	/**
-	 * Render the step's filters, refusing any placeholder that comes out empty.
-	 *
-	 * A FILTER IS A QUESTION, AND AN EMPTY ONE IS STILL A QUESTION.
-	 * ------------------------------------------------------------
-	 * `FlowValueTemplate::render()` cannot fail: a path the item does not carry
-	 * resolves to null and substitutes as the empty string. For a written FIELD
-	 * that is a deliberate narrowing, governed by `onMissing`. For a filter it
-	 * is a silent change of meaning — `"ZZ issue-lock {{repo}}"` becomes
-	 * `"ZZ issue-lock "`, which matches nothing, and the step then returns zero
-	 * rows and reports success.
-	 *
-	 * That is not hypothetical. hydra's lock reaper is a scheduled flow whose
-	 * filter interpolated `{{repo}}`, and a schedule tick's payload is only
-	 * `{flowId, scheduledAt}` — so under its own trigger the filter always
-	 * rendered empty and the reaper swept nothing, every run `completed`. It
-	 * reaped correctly whenever a human passed `repo` in a test payload, which
-	 * is exactly what kept it hidden.
-	 *
-	 * So an unfilled placeholder throws here, the same way
-	 * `ObjectWriteNode::findMatch()` refuses an unfilled MATCH key: a guard
-	 * that gets weaker when its input is missing is not a guard. `null` and the
-	 * empty string count as unfilled alongside an absent path, because all
-	 * three render identically — a computed field whose expression returned
-	 * null is present in the record and just as empty.
-	 *
-	 * A step that genuinely wants "everything" says so by authoring no filter,
-	 * which is a different sentence from one whose filter did not render.
-	 *
-	 * @param array $config The step configuration.
-	 * @param array $json The current item's record.
-	 *
-	 * @return array The rendered filters.
-	 *
-	 * @throws RuntimeException When a filter placeholder renders empty.
-	 *
-	 * @spec openspec/specs/flow-nodes/spec.md
-	 */
-	private function renderFilters(array $config, array $json): array {
-		$rendered = FlowValueTemplate::renderTracked(
-			value: (array)($config['filters'] ?? []),
-			json: $json
-		);
-
-		if ($rendered['unresolved'] !== []) {
-			throw new RuntimeException(
-				$this->presentation->l10n->t(
-					'The object-read step\'s filter could not be rendered: %s resolved to nothing on this item. '
-					. 'A filter that renders empty matches nothing, so the step would report success having read no objects.',
-					[implode(', ', $rendered['unresolved'])]
-				)
-			);
-		}
-
-		return (array)$rendered['value'];
-	}//end renderFilters()
-
-	/**
-	 * Perform one read as the run owner.
-	 *
-	 * A failure THROWS rather than returning an empty list. "No objects
-	 * matched" and "the read did not happen" are different answers, and a
-	 * caller that cannot tell them apart — a reaper, a guard, a count — will
-	 * read the second as the first and quietly do nothing.
-	 *
-	 * @param ObjectReadQuery $query The resolved register and schema, the rendered filters and the cap.
-	 * @param IUser           $owner The run owner, whose RBAC applies.
-	 *
-	 * @return array<int, array> The matched objects, as plain records.
-	 *
-	 * @throws RuntimeException When the read itself fails.
-	 */
-	private function read(ObjectReadQuery $query, IUser $owner): array {
-		try {
-			// The read runs AS the owner. `$owner` was resolved, declared and
-			// documented as "the subject whose RBAC applies" — and then never
-			// used, so the read actually ran under whatever subject the ambient
-			// session happened to carry. Under CLI cron that is no subject at
-			// all, and both the RBAC and the organisation filter treat a
-			// sessionless CLI context as trusted and skip themselves entirely.
-			// So a scheduled flow read past the very access control this
-			// parameter names.
-			//
-			// ObjectService::findAll() has no acting-user parameter anywhere on
-			// its chain, so the subject is set for the duration of the call and
-			// restored afterwards. See ObjectService::runAs() for why that is
-			// the seam rather than threading a user through the query layer.
-			$found = $this->sources->objects->runAs(
-				$owner,
-				fn (): array => $this->sources->objects
-					->setRegister($query->register)
-					->setSchema($query->schema)
-					->findAll(config: ['filters' => $query->filters, 'limit' => $query->limit])
-			);
-		} catch (Throwable $e) {
-			throw new RuntimeException(
-				$this->presentation->l10n->t('The object-read step could not read from the register: %s', [$e->getMessage()]),
-				0,
-				$e
-			);
-		}//end try
-
-		$records = [];
-		foreach ($found as $object) {
-			if (($object instanceof ObjectEntity) === false) {
-				continue;
-			}
-
-			$record = (array)$object->getObject();
-			// The uuid is what a follow-up write or delete needs to name this
-			// row, and it does not live in the record's own fields.
-			$record['uuid'] = $object->getUuid();
-
-			$records[] = $record;
-		}
-
-		return $records;
-	}//end read()
-
-	/**
-	 * The bounded result cap for one read.
-	 *
-	 * @param array $config The step configuration.
-	 *
-	 * @return int The limit.
-	 */
-	private function limitFrom(array $config): int {
-		$limit = (int)($config['limit'] ?? self::DEFAULT_LIMIT);
-		if ($limit < 1) {
-			return self::DEFAULT_LIMIT;
-		}
-
-		return min($limit, self::MAX_LIMIT);
-	}//end limitFrom()
-
-	/**
-	 * The run's owner, whose RBAC bounds the read.
-	 *
-	 * @param array $context Run-level metadata.
-	 *
-	 * @return IUser The run owner.
-	 *
-	 * @throws RuntimeException When the run carries no resolvable owner.
-	 */
-	private function resolveOwner(array $context): IUser {
-		// `runAs`, not `triggeredBy`. The two answer different questions and
-		// this one is the ACCESS decision: `triggeredBy` records who caused the
-		// run and is provenance, while `runAs` names whose rights its steps use.
-		// For a scheduled run they differ — the cause is a schedule, the acting
-		// identity is the user the trigger declares — and reading provenance here
-		// is what made a scheduled read execute as whoever authored the flow.
-		$uid = ($context[FlowRunServiceInterface::RUN_AS_CONTEXT_KEY] ?? null);
-		if (is_string($uid) === false || trim($uid) === '') {
-			throw new RuntimeException(
-				$this->presentation->l10n->t('This flow run has no acting identity (runAs); an object read must be attributable.')
-			);
-		}
-
-		$user = $this->userManager->get(trim($uid));
-		if ($user === null) {
-			throw new RuntimeException(
-				$this->presentation->l10n->t(
-					'This flow run\'s acting identity "%s" (runAs) is not a user account; an object read must be attributable.',
-					[trim($uid)]
-				)
-			);
-		}
-
-		// A DISABLED account is not an identity work may proceed under, and
-		// `IUserManager::get()` still returns one. Rights are re-resolved at the
-		// moment work runs precisely so that a departure takes effect: a run
-		// parked for three weeks must not resume with the rights of somebody who
-		// has since been offboarded. Checking only for existence would let the
-		// most common revocation there is — disabling the account — pass
-		// unnoticed for as long as the run lives.
-		if ($user->isEnabled() === false) {
-			throw new RuntimeException(
-				$this->presentation->l10n->t(
-					'This flow run\'s acting identity "%s" (runAs) is a disabled account; an object read is refused rather than performed on their behalf.',
-					[trim($uid)]
-				)
-			);
-		}
-
-		return $user;
-	}//end resolveOwner()
-
-	/**
-	 * Resolve the configured register from a slug, uuid or id.
-	 *
-	 * @param array $config The step configuration.
-	 *
-	 * @return Register The resolved register.
-	 *
-	 * @throws UnexpectedValueException When it does not resolve.
-	 */
-	private function resolveRegister(array $config): Register {
-		$identifier = trim((string)($config['register'] ?? ''));
-
-		try {
-			return $this->sources->registers->find(id: $identifier, _rbac: false, _multitenancy: false);
-		} catch (Throwable $e) {
-			throw new UnexpectedValueException(
-				$this->presentation->l10n->t('The register "%s" could not be resolved.', [$identifier]),
-				0,
-				$e
-			);
-		}
-
-	}//end resolveRegister()
-
-	/**
-	 * Resolve the configured schema, preferring the register's own schemas.
-	 *
-	 * A bare slug is only unique WITHIN a register. Resolving it globally lets
-	 * a generic slug (`order`, `task`, `lock`) land on another app's schema
-	 * that happens to share it — the same reasoning as `ObjectWriteNode`.
-	 *
-	 * @param array $config The step configuration.
-	 * @param Register $register The already-resolved register.
-	 *
-	 * @return Schema The resolved schema.
-	 *
-	 * @throws UnexpectedValueException When it does not resolve.
-	 */
-	private function resolveSchema(array $config, Register $register): Schema {
-		$identifier = trim((string)($config['schema'] ?? ''));
-
-		// Refusing beats resolving globally on the READ side too, and for a reason
-		// that is easy to miss: a global match here does not usually return foreign
-		// data, it returns NOTHING — the wrongly-resolved schema has no table under
-		// this register. An empty result set is indistinguishable from "this
-		// register holds no objects", so the flow would report success over a
-		// silently unreachable dataset.
-		if (is_numeric($identifier) === false) {
-			$registerSchemaIds = (array)($register->getSchemas() ?? []);
-			$scoped            = $this->sources->schemas->findBySlugInIds(
-				slug: $identifier,
-				schemaIds: $registerSchemaIds
-			);
-			if ($scoped !== null) {
-				return $scoped;
-			}
-
-			throw new SchemaNotInRegisterException(
-				schemaSlug: $identifier,
-				registerId: $register->getId(),
-				registerSlug: $register->getSlug(),
-				candidatesElsewhere: $this->sources->schemas->countBySlug(slug: $identifier),
-				registerSchemaCount: count($registerSchemaIds)
-			);
-		}
-
-		try {
-			return $this->sources->schemas->find(id: $identifier, _rbac: false, _multitenancy: false);
-		} catch (Throwable $e) {
-			throw new UnexpectedValueException(
-				$this->presentation->l10n->t('The schema "%s" could not be resolved.', [$identifier]),
-				0,
-				$e
-			);
-		}
-
-	}//end resolveSchema()
 }//end class

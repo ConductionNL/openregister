@@ -30,21 +30,21 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentWrite;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRowInstall;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetValues;
 use OCA\OpenRegister\Service\ExampleSet\FilledRow;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetRowInstall
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetValues
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetFillRun
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentRows
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetMoment
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentWrite
- * @uses \OCA\OpenRegister\Service\ExampleSet\FilledRow
- * @uses \OCA\OpenRegister\Service\ExampleSet\RecordLedger
- * @uses \OCA\OpenRegister\Service\ExampleSet\RowInstallRun
- * @uses \OCA\OpenRegister\Service\ExampleSet\RowInstallStep
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowInstall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetValues::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFillRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetMoment::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\FilledRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\RecordLedger::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\RowInstallRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\RowInstallStep::class)]
 class ExampleSetRowInstallGapTest extends TestCase {
 
 	/**

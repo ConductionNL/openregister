@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\ContextChat;
 
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 
 /**
  * Binds the interfaces other components type against to the ContextChat classes,
@@ -43,7 +44,7 @@ final class ContextChatRegistrar {
 	];
 
 	/**
-	 * Register the ContextChat component's bindings.
+	 * Register the ContextChat component's bindings and its event listener.
 	 *
 	 * @param IRegistrationContext $context The registration context.
 	 *
@@ -52,9 +53,9 @@ final class ContextChatRegistrar {
 	 * @spec exclude Container wiring; no behaviour of its own.
 	 */
 	public static function register(IRegistrationContext $context): void {
-		foreach (self::BINDINGS as $contract => $service) {
-			$context->registerServiceAlias($contract, $service);
-		}
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: self::BINDINGS);
+
+		self::registerListeners(context: $context);
 	}//end register()
 
 	/**

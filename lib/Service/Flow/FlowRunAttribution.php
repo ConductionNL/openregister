@@ -30,6 +30,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow;
 
 use OCA\OpenRegister\Db\Flow;
+use OCA\OpenRegister\Db\FlowMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -76,7 +78,7 @@ class FlowRunAttribution {
 	 * The trigger kind of a run a case plan queues for a stage or process task.
 	 *
 	 * Queued without a caller whenever the plan was realised by a system or cascade actor, so it answers from
-	 * the same declared identity a schedule does.
+	 * the identity its trigger node declares: a schedule node's `runAs`, else a manual node's (#4691).
 	 *
 	 * @var string
 	 */
@@ -88,6 +90,27 @@ class FlowRunAttribution {
 	 * @var string
 	 */
 	private const NODE_TRIGGER_SCHEDULE = 'openregister.trigger-schedule';
+
+	/**
+	 * The node type a manual trigger uses; a case flow without a schedule declares its identity here.
+	 *
+	 * @var string
+	 */
+	private const NODE_TRIGGER_MANUAL = 'openregister.trigger-manual';
+
+	/**
+	 * The trigger nodes whose `runAs` a run of each unattended trigger acts as, in order.
+	 * A calendar or webhook run reads its own node (flow-calendar-and-webhook-triggers); a case
+	 * run reads the schedule node first, as before, then the manual node (#4691).
+	 *
+	 * @var array<string, array<int, string>>
+	 */
+	private const DECLARING_NODE = [
+		self::TRIGGER_SCHEDULE => [self::NODE_TRIGGER_SCHEDULE],
+		self::TRIGGER_CASE => [self::NODE_TRIGGER_SCHEDULE, self::NODE_TRIGGER_MANUAL],
+		'calendar' => ['openregister.trigger-calendar'],
+		'webhook' => ['openregister.trigger-webhook'],
+	];
 
 	/**
 	 * The node-config key naming the identity a scheduled run executes as.
@@ -213,25 +236,78 @@ class FlowRunAttribution {
 	private function fromFlow(RunAttributionQuery $query, ?string $organisation): array {
 		$caller = $this->orNull(value: $query->user);
 		$flow = $this->loadFlow(flowId: $query->flowId);
-		$declared = $this->declaredByTrigger(flow: $flow, trigger: $query->trigger);
+		$organisation = ($organisation ?? $this->flowOrganisation(flow: $flow));
 
-		$declaredBy = null;
-		if ($caller === null) {
-			$declaredBy = $declared['declaredBy'];
+		if ($caller !== null) {
+			// A caller acts as themselves: the trigger's declaration is not asked.
+			return ['user' => $caller, 'organisation' => $organisation, 'declaredBy' => null];
 		}
 
-		$attribution = [
-			'user' => ($caller ?? $declared['user']),
-			'organisation' => ($organisation ?? $this->orNull(value: $flow?->getOrganisation())),
-			'declaredBy' => $declaredBy,
-		];
-
-		if ($caller === null && $this->leftItsTenant(flow: $flow, runAs: $declared['user']) === true) {
-			return ['user' => null, 'refusal' => sprintf(self::OUTSIDE_TENANT, (string)$declared['user'])] + $attribution;
-		}
-
-		return $attribution;
+		$declared    = $this->declaredByTrigger(flow: $flow, trigger: $query->trigger);
+		$attribution = ['user' => $declared['user'], 'organisation' => $organisation, 'declaredBy' => $declared['declaredBy']];
+		$refusal     = $this->tenantRefusal(flow: $flow, runAs: $declared['user'])
+			?? $this->scheduleIdentityGone(query: $query, runAs: $declared['user']);
+		return self::refusedWhen(attribution: $attribution, refusal: $refusal);
 	}//end fromFlow()
+
+	/**
+	 * The attribution, or the attribution with no user and the refusal when there is one.
+	 *
+	 * @param array       $attribution The declared attribution.
+	 * @param string|null $refusal     Why the declared identity may not run the flow, or null.
+	 *
+	 * @return array The attribution to use.
+	 */
+	private static function refusedWhen(array $attribution, ?string $refusal): array {
+		if ($refusal === null) {
+			return $attribution;
+		}
+
+		return ['user' => null, 'refusal' => $refusal] + $attribution;
+	}//end refusedWhen()
+
+	/**
+	 * The refusal for a declared identity that has left the flow's tenant.
+	 *
+	 * @param object|null $flow  The flow.
+	 * @param string|null $runAs The declared identity.
+	 *
+	 * @return string|null The refusal, or null when the identity is still in the tenant.
+	 */
+	private function tenantRefusal(?object $flow, ?string $runAs): ?string {
+		if ($this->leftItsTenant(flow: $flow, runAs: $runAs) === true) {
+			return sprintf(self::OUTSIDE_TENANT, (string)$runAs);
+		}
+
+		return null;
+	}//end tenantRefusal()
+
+	/**
+	 * The organisation the flow itself belongs to.
+	 *
+	 * @param object|null $flow The flow entity, or null when unreadable.
+	 *
+	 * @return string|null The organisation uuid, or null when the flow names none.
+	 */
+	private function flowOrganisation(?object $flow): ?string {
+		return $this->orNull(value: $flow?->getOrganisation());
+	}//end flowOrganisation()
+
+	/**
+	 * Why a SCHEDULE run may not fire as its declared identity; other triggers are not checked here.
+	 *
+	 * @param RunAttributionQuery $query The flow, the caller's uid and what started the run.
+	 * @param string|null         $runAs The declared identity, null when none was declared.
+	 *
+	 * @return string|null The refusal, or null when the run may act as that identity.
+	 */
+	private function scheduleIdentityGone(RunAttributionQuery $query, ?string $runAs): ?string {
+		if ($query->trigger !== self::TRIGGER_SCHEDULE) {
+			return null;
+		}
+
+		return (new ScheduleIdentityCheck(container: $this->container, logger: $this->logger))->refusal(runAs: $runAs);
+	}//end scheduleIdentityGone()
 
 	/**
 	 * Whether a flow compiled from a manifest declares an identity outside its tenant.
@@ -246,7 +322,7 @@ class FlowRunAttribution {
 	 * @spec openspec/specs/apphost-scheduling/spec.md
 	 */
 	private function leftItsTenant(?object $flow, ?string $runAs): bool {
-		if (($flow instanceof Flow) === false || $runAs === null || $flow->getApp() !== Flow::APP_MANIFEST_SCHEDULE) {
+		if ($runAs === null || $this->isManifestSchedule(flow: $flow) === false) {
 			return false;
 		}
 
@@ -255,6 +331,17 @@ class FlowRunAttribution {
 			organisation: (string)$flow->getOrganisation()
 		) === false;
 	}//end leftItsTenant()
+
+	/**
+	 * Whether the flow was compiled from an application manifest's schedule.
+	 *
+	 * @param object|null $flow The flow entity, or null when unreadable.
+	 *
+	 * @return boolean True for a manifest-compiled schedule flow.
+	 */
+	private function isManifestSchedule(?object $flow): bool {
+		return $flow instanceof Flow && $flow->getApp() === Flow::APP_MANIFEST_SCHEDULE;
+	}//end isManifestSchedule()
 
 	/**
 	 * The identity declared by the trigger that started this run.
@@ -267,8 +354,8 @@ class FlowRunAttribution {
 	 * caller by construction — nobody is there — which is exactly why it is the
 	 * one trigger that must name a user on the node itself.
 	 *
-	 * Returns null when the flow cannot be read, when it carries no schedule
-	 * trigger, or when that trigger declares no identity. Every one of those is
+	 * Returns null when the flow cannot be read, when it carries no trigger node
+	 * of a declaring type, or when none of them declares an identity. Every one of those is
 	 * a refusal at the caller, not a reason to substitute someone.
 	 *
 	 * @param object|null $flow    The flow entity, or null when unreadable.
@@ -280,10 +367,13 @@ class FlowRunAttribution {
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private function declaredByTrigger(?object $flow, string $trigger): array {
-		foreach ($this->nodesDeclaringFor(flow: $flow, trigger: $trigger) as $node) {
-			$declared = $this->declaredByNode(node: $node);
-			if ($declared !== null) {
-				return $declared;
+		$nodes = $this->nodesDeclaringFor(flow: $flow, trigger: $trigger);
+		foreach ((self::DECLARING_NODE[$trigger] ?? []) as $type) {
+			foreach ($nodes as $node) {
+				$declared = $this->declaredByNode(node: $node, type: $type);
+				if ($declared !== null) {
+					return $declared;
+				}
 			}
 		}
 
@@ -296,10 +386,10 @@ class FlowRunAttribution {
 	 * @param object|null $flow    The flow entity, or null when unreadable.
 	 * @param string      $trigger What started the run.
 	 *
-	 * @return array The nodes to look for a declaration in.
+	 * @return array<array-key, array> The nodes to look for a declaration in.
 	 */
 	private function nodesDeclaringFor(?object $flow, string $trigger): array {
-		if ($flow === null || in_array($trigger, [self::TRIGGER_SCHEDULE, self::TRIGGER_CASE], true) === false) {
+		if ($flow === null || array_key_exists($trigger, self::DECLARING_NODE) === false) {
 			return [];
 		}
 
@@ -308,20 +398,20 @@ class FlowRunAttribution {
 			return [];
 		}
 
-		return $nodes;
+		// A node that is not an array declares nothing.
+		return array_filter($nodes, 'is_array');
 	}//end nodesDeclaringFor()
 
 	/**
 	 * The identity one flow node declares, or null when it is no schedule trigger or declares none.
 	 *
-	 * @param mixed $node One entry of the flow's nodes.
+	 * @param array  $node One entry of the flow's nodes.
+	 * @param string $type The trigger node type that declares the identity for this run's trigger.
 	 *
 	 * @return array{user: string, declaredBy: string|null}|null The declaration, or null.
 	 */
-	private function declaredByNode(mixed $node): ?array {
-		if (is_array($node) === false
-			|| ($node['type'] ?? null) !== self::NODE_TRIGGER_SCHEDULE
-		) {
+	private function declaredByNode(array $node, string $type): ?array {
+		if (($node['type'] ?? null) !== $type) {
 			return null;
 		}
 
@@ -377,7 +467,7 @@ class FlowRunAttribution {
 	 */
 	private function loadFlow(string $flowId): ?object {
 		try {
-			return $this->container->get('OCA\OpenRegister\Db\FlowMapper')->findByUuid($flowId);
+			return $this->container->get(FlowMapperInterface::class)->findByUuid($flowId);
 		} catch (Throwable $e) {
 			$this->logger->debug(
 				message: '[FlowRunAttribution] Could not load the flow to attribute its run: ' . $e->getMessage(),
@@ -395,8 +485,8 @@ class FlowRunAttribution {
 	 */
 	private function activeOrganisation(): ?string {
 		try {
-			$organisationService = $this->container->get('OCA\OpenRegister\Service\OrganisationServiceInterface');
-			$uuid = $organisationService->getActiveOrganisation()?->getUuid();
+			$tenancy = $this->container->get(TenancyInterface::class);
+			$uuid = $tenancy->getActiveOrganisation()?->getUuid();
 		} catch (Throwable $e) {
 			$this->logger->debug(
 				message: '[FlowRunAttribution] Could not resolve the active organisation: ' . $e->getMessage(),

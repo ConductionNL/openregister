@@ -37,6 +37,7 @@ use OCA\OpenRegister\Exception\TaskAccessDeniedException;
 use OCA\OpenRegister\Exception\TaskConflictException;
 use OCA\OpenRegister\Exception\TaskValidationException;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationRuleDispatcherInterface;
+use OCA\OpenRegister\Notifications\Service\NotificationRules;
 use OCA\OpenRegister\Notifications\Service\Notification\TaskNotificationRulesInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\TaskTransitionNotifier;
 use OCA\OpenRegister\Service\Task\TaskAct;
@@ -46,11 +47,14 @@ use OCA\OpenRegister\Service\Task\TaskInboxService;
 use OCA\OpenRegister\Service\Task\TaskProjectionService;
 use OCA\OpenRegister\Service\Task\TaskServiceInterface;
 use OCA\OpenRegister\Service\Task\TaskVtodoWriteBackGate;
+use OCA\OpenRegister\Service\Task\WriteBack\WriteBackPerformer;
 use OCA\OpenRegister\Service\Task\WriteBack\WriteBackRefusal;
 use OCA\OpenRegister\Service\Task\WriteBack\WriteBackRefusalAudit;
 use OCA\OpenRegister\Service\Task\WriteBack\WriteBackRefusalNotice;
 use OCA\OpenRegister\Service\Task\WriteBack\WriteBackTaskResolver;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -59,29 +63,36 @@ use OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef;
 
 /**
  * Every branch of handleWrite(), request() and isProjected(), pinned.
- *
- * @covers \OCA\OpenRegister\Service\Task\TaskVtodoWriteBackGate
- * @covers \OCA\OpenRegister\Service\Task\WriteBack\WriteBackAttempt
- * @covers \OCA\OpenRegister\Service\Task\WriteBack\WriteBackRefusal
- * @covers \OCA\OpenRegister\Service\Task\WriteBack\WriteBackRefusalAudit
- * @covers \OCA\OpenRegister\Service\Task\WriteBack\WriteBackRefusalNotice
- * @covers \OCA\OpenRegister\Service\Task\WriteBack\WriteBackTaskResolver
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Db\TaskAudit
- * @uses \OCA\OpenRegister\Service\Task\TaskVtodoStatusMapping
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\TaskObjectAdapter
- * @uses \OCA\OpenRegister\Service\Task\TaskAct
- * @uses \OCA\OpenRegister\Service\Task\TaskAnswer
- * @uses \OCA\OpenRegister\Service\Task\TaskAnswerPayload
- * @uses \OCA\OpenRegister\Service\Task\TaskCalendarProjector
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\TaskAdapterOptions
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\TaskObjectAdapters
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\TaskPayloadOptions
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\TaskTransitionNotifier
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\TransitionNotice
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskVtodoWriteBackGate::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Task\WriteBack\WriteBackAttempt::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Task\WriteBack\WriteBackPerformer::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Task\WriteBack\WriteBackRefusal::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Task\WriteBack\WriteBackRefusalAudit::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Task\WriteBack\WriteBackRefusalNotice::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Task\WriteBack\WriteBackTaskResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskVtodoStatusMapping::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TaskObjectAdapter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskAct::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskAnswer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskAnswerPayload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskCalendarProjector::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TaskAdapterOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TaskObjectAdapters::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TaskPayloadOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TaskTransitionNotifier::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\NotificationRules::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TransitionNotice::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\TaskAccessDeniedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\TaskConflictException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\TaskValidationException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Task\TaskVtodoFields::class)]
 final class TaskVtodoWriteBackGateGoldenTest extends TestCase {
 
 	private const UUID = TaskCalendarProjectorTest::PROJECTED_UUID;
@@ -235,19 +246,21 @@ final class TaskVtodoWriteBackGateGoldenTest extends TestCase {
 		[$mapper, $audits, $projections] = $this->stores();
 		[$projector, $inbox, $dispatcher, $logger] = $this->surfaces();
 
+		$refusal = new WriteBackRefusal(
+			audit: new WriteBackRefusalAudit(audits: $audits, logger: $logger),
+			projections: $projections,
+			notice: new WriteBackRefusalNotice(
+				notifier: new NotificationRules(dispatcher: $dispatcher, tasks: new TaskTransitionNotifier(dispatcher: $dispatcher, rules: $this->createMock(TaskNotificationRulesInterface::class), inbox: $inbox)),
+				logger: $logger
+			),
+			logger: $logger
+		);
+
 		return new TaskVtodoWriteBackGate(
-			tasks: $this->lifecycle(),
 			resolver: new WriteBackTaskResolver(mapper: $mapper, logger: $logger),
 			projector: $projector,
-			refusal: new WriteBackRefusal(
-				audit: new WriteBackRefusalAudit(audits: $audits, logger: $logger),
-				projections: $projections,
-				notice: new WriteBackRefusalNotice(
-					notifier: new TaskTransitionNotifier(dispatcher: $dispatcher, rules: $this->createMock(TaskNotificationRulesInterface::class), inbox: $inbox),
-					logger: $logger
-				),
-				logger: $logger
-			)
+			refusal: $refusal,
+			performer: new WriteBackPerformer(tasks: $this->lifecycle(), refusal: $refusal)
 		);
 	}//end gate()
 

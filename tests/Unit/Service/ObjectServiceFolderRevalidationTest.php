@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Exception;
+use OCA\OpenRegister\Service\Object\WriteTarget;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -30,8 +31,15 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\FolderAccessDeniedException;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices;
+use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderAccessInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,12 +47,13 @@ use ReflectionClass;
 use RuntimeException;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Service\ObjectService
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Exception\FolderAccessDeniedException
- */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectService::class)]
+#[UsesClass(WriteTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FolderAccessDeniedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class ObjectServiceFolderRevalidationTest extends TestCase
 {
     /** @var FileService&MockObject */
@@ -68,14 +77,18 @@ class ObjectServiceFolderRevalidationTest extends TestCase
 
         $this->files    = $this->createMock(FileService::class);
         $this->mapper   = $this->createMock(MagicMapper::class);
-        $this->logger   = $this->createMock(originalClassName: LoggerInterface::class);
+        $this->logger   = $this->createMock(LoggerInterface::class);
         $this->register = new Register();
         $this->schema   = new Schema();
 
         $reflection    = new ReflectionClass(ObjectService::class);
         $this->service = $reflection->newInstanceWithoutConstructor();
         foreach ([
-            'fileService'     => $this->files,
+            'storage'         => new ObjectStorageServices(
+            	fileService: $this->files,
+            	cacheHandler: $this->createMock(type: CacheHandlerInterface::class),
+            	objectSourceRegistry: $this->createMock(type: ObjectSourceRegistry::class)
+            ),
             'objectMapper'    => $this->mapper,
             'logger'          => $this->logger,
             'currentRegister' => $this->register,
@@ -94,7 +107,7 @@ class ObjectServiceFolderRevalidationTest extends TestCase
      */
     private function ensure(?IUser $user=null): ?int
     {
-        return (new ReflectionMethod(ObjectService::class, 'ensureObjectFolder'))->invoke($this->service, 'uuid-1', $user);
+        return (new ReflectionMethod(ObjectService::class, 'ensureObjectFolder'))->invoke($this->service, new WriteTarget(uuid: 'uuid-1'), $user);
     }
 
     /**
@@ -106,10 +119,8 @@ class ObjectServiceFolderRevalidationTest extends TestCase
      */
     private function stored(?string $folder): ObjectEntity
     {
-        $object = $this->createMock(ObjectEntity::class);
-        $object->method('__call')->willReturnCallback(
-            static fn (string $name) => $name === 'getFolder' ? $folder : null
-        );
+        $object = new ObjectEntity();
+        $object->setFolder($folder);
         $this->mapper->method('find')->willReturn($object);
 
         return $object;
@@ -125,9 +136,7 @@ class ObjectServiceFolderRevalidationTest extends TestCase
         $this->assertNull($this->ensure($user));
     }
 
-    /**
-     * @dataProvider noBindingProvider
-     */
+    #[DataProvider('noBindingProvider')]
     public function testNoNumericBindingMeansNothingToCheck(?string $folder): void
     {
         $this->stored($folder);
@@ -148,7 +157,7 @@ class ObjectServiceFolderRevalidationTest extends TestCase
     {
         $this->mapper->expects($this->once())->method('find')
             ->with('uuid-1', $this->register, $this->schema)
-            ->willReturn($this->createMock(ObjectEntity::class));
+            ->willReturn(new ObjectEntity());
 
         $this->ensure();
     }
@@ -186,9 +195,9 @@ class ObjectServiceFolderRevalidationTest extends TestCase
 
         try {
             $this->ensure();
-            $this->fail(message: 'The save went ahead without the folder binding check.');
+            $this->fail('The save went ahead without the folder binding check.');
         } catch (FolderAccessDeniedException $e) {
-            $this->assertSame(expected: $cause, actual: $e->getPrevious());
+            $this->assertSame($cause, $e->getPrevious());
         }
     }
 
@@ -204,7 +213,7 @@ class ObjectServiceFolderRevalidationTest extends TestCase
             ->willThrowException(new RuntimeException('storage unavailable'));
         $this->logger->expects($this->once())->method('warning');
 
-        $this->expectException(exception: FolderAccessDeniedException::class);
+        $this->expectException(FolderAccessDeniedException::class);
 
         $this->ensure();
     }

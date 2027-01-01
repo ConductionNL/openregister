@@ -24,7 +24,7 @@
 
 namespace OCA\OpenRegister\Service\Object;
 
-use DateTime;
+use OCA\OpenRegister\Service\WritePhaseProbe;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Service\Deletion\DeletionWindowService;
@@ -67,48 +67,98 @@ final class DeletionAttribution {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	public function deletedMetadata(DeletionTarget $target): array {
-		$user = $this->userSession->getUser();
-		$userId = 'system';
-		if ($user !== null) {
-			$userId = $user->getUID();
-		}
+		$user               = $this->userSession->getUser();
+		$activeOrganisation = $this->activeOrganisationOrLog(user: $user);
 
-		// The active organisation of the deleting user. Error is caught too, so a missing
-		// database never aborts the delete.
-		$activeOrganisation = null;
-		if ($user !== null) {
-			try {
-				$activeOrganisation = $this->organisationMapper->getActiveOrganisationWithFallback($user->getUID());
-			} catch (\Throwable $e) {
-				$this->logger->warning(
-					message: '[DeleteObject] Failed to get active organisation during delete',
-					context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-				);
-			}
-		}
+		(new WritePhaseProbe())->stamp('del.org');
 
-		\OCA\OpenRegister\Service\WritePhaseProbe::stamp('del.org');
-
-		$deletedAt = new DateTime();
+		$deletedAt = new DateTimeImmutable();
 		$deletionData = [
-			'deletedBy' => $userId,
-			'deletedAt' => $deletedAt->format(DateTime::ATOM),
+			'deletedBy' => ($user?->getUID() ?? 'system'),
+			'deletedAt' => $deletedAt->format(DATE_ATOM),
 			'objectId' => $target->object->getUuid(),
 			'organisation' => $activeOrganisation,
 		];
 
-		if ($this->windowService === null) {
-			return $deletionData;
+		return array_merge($deletionData, $this->recoveryWindow(target: $target, deletedAt: $deletedAt));
+	}//end deletedMetadata()
+
+	/**
+	 * The active organisation of the deleting user, or null without a user or when the lookup fails.
+	 *
+	 * Error is caught too, so a missing database never aborts the delete; the failure is logged.
+	 *
+	 * @param \OCP\IUser|null $user The deleting user, if any.
+	 *
+	 * @return mixed The active organisation, or null.
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function activeOrganisationOrLog(?\OCP\IUser $user): mixed {
+		if ($user === null) {
+			return null;
 		}
 
-		return array_merge(
-			$deletionData,
-			$this->windowService->openWindow(
-				schema: $target->schema,
-				deletedAt: DateTimeImmutable::createFromMutable($deletedAt)
-			)
+		try {
+			return $this->organisationMapper->getActiveOrganisationWithFallback($user->getUID());
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				message: '[DeleteObject] Failed to get active organisation during delete',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
+			);
+		}
+
+		return null;
+	}//end activeOrganisationOrLog()
+
+	/**
+	 * The stated recovery window of the delete, or nothing when no window service is wired.
+	 *
+	 * @param DeletionTarget $target    The object being deleted.
+	 * @param DateTimeImmutable $deletedAt The moment of the delete.
+	 *
+	 * @return array<string, mixed> The recovery window metadata.
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function recoveryWindow(DeletionTarget $target, DateTimeImmutable $deletedAt): array {
+		if ($this->windowService === null) {
+			return [];
+		}
+
+		return $this->windowService->openWindow(
+			schema: $target->schema,
+			deletedAt: $deletedAt
 		);
-	}//end deletedMetadata()
+	}//end recoveryWindow()
+
+	/**
+	 * When the recovery window of an object of this schema, deleted now, ends.
+	 *
+	 * The end of the window the delete is about to open, computed the same way
+	 * {@see self::deletedMetadata()} states it. A cascade uses it so the
+	 * evidence of a reference it clears outlives the window in which the
+	 * reference can be put back.
+	 *
+	 * @param \OCA\OpenRegister\Db\Schema|null $schema The deleted object's schema.
+	 *
+	 * @return DateTimeImmutable|null The window's end, or null when no window is administered.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-the-cascade-evidence-is-findable-and-lasts-as-long-as-the-recovery-window
+	 */
+	public function recoveryWindowEnd(?\OCA\OpenRegister\Db\Schema $schema): ?DateTimeImmutable {
+		if ($this->windowService === null) {
+			return null;
+		}
+
+		$window = $this->windowService->openWindow(schema: $schema, deletedAt: new DateTimeImmutable());
+		$end = DateTimeImmutable::createFromFormat(DATE_ATOM, (string)($window['destroyableFrom'] ?? ''));
+		if ($end === false) {
+			return null;
+		}
+
+		return $end;
+	}//end recoveryWindowEnd()
 
 	/**
 	 * The current user id ('system' without a session user) and the user's active organisation.

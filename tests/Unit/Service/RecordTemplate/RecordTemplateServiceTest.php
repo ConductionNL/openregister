@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+ * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
  */
 
 declare(strict_types=1);
@@ -38,37 +38,41 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Exception\RecordTemplateRefused;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
-use OCA\OpenRegister\Service\Rbac\ViewerReach;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach;
 use OCA\OpenRegister\Service\Rbac\ViewerReachResolver;
 use OCA\OpenRegister\Service\RecordTemplate\TemplateListOptions;
 use OCA\OpenRegister\Service\RecordTemplate\TemplateChange;
 use OCA\OpenRegister\Service\RecordTemplate\RecordTemplateCollaborators;
 use OCA\OpenRegister\Service\RecordTemplate\RecordTemplateService;
+use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\RecordTemplate\RecordTemplateService
- * @covers \OCA\OpenRegister\Db\RecordTemplate
- * @covers \OCA\OpenRegister\Exception\RecordTemplateRefused
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Rbac\ViewShareListValidator
- * @uses \OCA\OpenRegister\Service\Rbac\ViewShareResolver
- * @uses \OCA\OpenRegister\Service\Rbac\ViewerReach
- * @uses \OCA\OpenRegister\Service\Rbac\ViewerReachResolver
- * @uses \OCA\OpenRegister\Service\RecordTemplate\RecordTemplateInput
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Rbac\CallerContext
- * @uses \OCA\OpenRegister\Service\Rbac\ShareTargetLookup
- * @uses \OCA\OpenRegister\Service\RecordTemplate\RecordTemplateCollaborators
- * @uses \OCA\OpenRegister\Service\RecordTemplate\TemplateListOptions
- * @uses \OCA\OpenRegister\Service\RecordTemplate\TemplateChange
- */
+#[CoversClass(\OCA\OpenRegister\Service\RecordTemplate\RecordTemplateService::class)]
+#[CoversClass(\OCA\OpenRegister\Db\RecordTemplate::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\RecordTemplateRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ViewShareListValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ViewShareResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ViewerReachResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AlertRecipientReach::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RecordTemplate\RecordTemplateInput::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\CallerContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ShareTargetLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RecordTemplate\RecordTemplateCollaborators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RecordTemplate\TemplateListOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RecordTemplate\TemplateChange::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
 class RecordTemplateServiceTest extends TestCase {
 
 	/**
@@ -90,7 +94,7 @@ class RecordTemplateServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#scenario-a-caseworker-saves-a-melding-as-a-template
+	 * @spec openspec/specs/record-templates/spec.md#scenario-a-caseworker-saves-a-melding-as-a-template
 	 */
 	public function testAGroupMemberWhoMayCreateSeesTheSharedTemplate(): void {
 		$this->creators = ['anna|meldingen' => true, 'bert|meldingen' => true];
@@ -110,7 +114,7 @@ class RecordTemplateServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#scenario-a-user-without-create-rights-is-not-offered-the-template
+	 * @spec openspec/specs/record-templates/spec.md#scenario-a-user-without-create-rights-is-not-offered-the-template
 	 */
 	public function testAMemberWithoutCreateRightsIsNotOfferedTheTemplate(): void {
 		$this->creators = ['anna|meldingen' => true, 'carla|meldingen' => false];
@@ -127,7 +131,7 @@ class RecordTemplateServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function testAPrivateTemplateIsTheOwnersOnly(): void {
 		$this->creators = ['anna|meldingen' => true, 'bert|meldingen' => true];
@@ -144,7 +148,7 @@ class RecordTemplateServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function testOnlyTheOwnerOrAnAdministratorChangesIt(): void {
 		$this->creators = ['anna|meldingen' => true, 'bert|meldingen' => true, 'admin|meldingen' => true];
@@ -169,7 +173,7 @@ class RecordTemplateServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function testNoTemplateForASchemaTheCallerMayNotCreateIn(): void {
 		$this->creators = ['carla|meldingen' => false];
@@ -184,7 +188,7 @@ class RecordTemplateServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function testUnusableInputIsRefusedWithItsFindings(): void {
 		$this->creators = ['anna|meldingen' => true];
@@ -213,7 +217,7 @@ class RecordTemplateServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function testAMissingTemplateIs404(): void {
 		$service = $this->service();
@@ -226,7 +230,7 @@ class RecordTemplateServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#scenario-a-user-without-create-rights-is-not-offered-the-template
+	 * @spec openspec/specs/record-templates/spec.md#scenario-a-user-without-create-rights-is-not-offered-the-template
 	 */
 	public function testAnUnreadableSchemaOffersNothing(): void {
 		$this->creators = ['anna|meldingen' => true];
@@ -330,9 +334,9 @@ class RecordTemplateServiceTest extends TestCase {
 		});
 
 		$permissions = $this->createMock(PermissionHandler::class);
-		$permissions->method('hasPermission')->willReturnCallback(
+		$permissions->method('hasPermission')->willReturnCallback(PermissionAskArgs::spread(
 			fn (Schema $schema, string $action, ?string $userId=null): bool => ($action === 'create' && ($this->creators[$userId . '|' . $schema->getSlug()] ?? false) === true)
-		);
+		));
 
 		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('groupExists')->willReturnCallback(static fn (string $gid): bool => $gid === 'kcc');
@@ -344,7 +348,8 @@ class RecordTemplateServiceTest extends TestCase {
 		return new RecordTemplateService(
 			store: new RecordTemplateCollaborators(mapper: $mapper, schemas: $schemas, logger: new NullLogger()),
 			permissions: $permissions,
-			viewers: $viewers
+			viewers: $viewers,
+			shares: new \OCA\OpenRegister\Service\Rbac\ViewShareResolver()
 		);
 	}//end service()
 }//end class

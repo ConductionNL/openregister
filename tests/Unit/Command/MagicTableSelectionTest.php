@@ -31,20 +31,21 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * MagicTableSelection.
- *
- * @covers \OCA\OpenRegister\Command\MagicTableSelection
- * @uses \OCA\OpenRegister\Command\MagicTableTarget
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
  */
+#[CoversClass(\OCA\OpenRegister\Command\MagicTableSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Command\MagicTableTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions::class)]
 class MagicTableSelectionTest extends TestCase {
 
 	private RegisterMapperInterface $registers;
@@ -93,7 +94,7 @@ class MagicTableSelectionTest extends TestCase {
 	public function testNoRegisterReferenceSelectsEveryRegister(): void {
 		$all = [$this->register([]), $this->register([])];
 		$this->registers->expects($this->exactly(2))->method('findAll')
-			->with(null, null, [], [], [], false, false)
+			->with([], false)
 			->willReturn($all);
 		$this->registers->expects($this->never())->method('find');
 

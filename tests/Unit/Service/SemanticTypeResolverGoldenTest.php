@@ -33,21 +33,23 @@ use OCA\OpenRegister\Service\JsonLd\JsonLdContextService;
 use OCA\OpenRegister\Service\SemanticTypeResolver;
 use OCP\App\IAppManager;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\SemanticTypeResolver
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Service\JsonLd\JsonLdContextService
- * @uses \OCA\OpenRegister\Service\SemanticTypeQuery
- */
+#[CoversClass(\OCA\OpenRegister\Service\SemanticTypeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\JsonLd\JsonLdContextService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SemanticTypeQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\JsonLd\AbsoluteIri::class)]
 class SemanticTypeResolverGoldenTest extends TestCase {
 
 	private const ORG = 'https://schema.org/Organization';
@@ -125,13 +127,13 @@ class SemanticTypeResolverGoldenTest extends TestCase {
 	}//end scenarios()
 
 	/**
-	 * @dataProvider scenarios
 	 *
 	 * @param array<int, string>       $modes Mode flags.
 	 * @param array<int, array<mixed>> $calls Calls to run in order.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testResolverMatchesGolden(array $modes, array $calls): void {
 		$this->log = [];
 		$schemas = $this->schemas();

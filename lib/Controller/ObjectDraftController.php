@@ -26,7 +26,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
  */
 
 declare(strict_types=1);
@@ -64,7 +64,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) A controller that resolves a record through the
  * RBAC boundary, its register and its schema, and answers five statuses, names those types.
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
  */
 class ObjectDraftController extends Controller {
 
@@ -156,7 +156,10 @@ class ObjectDraftController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
+	 *
+	 * @no-admin-idor-exempt Guarded downstream: activateForObject() answers 404 unless the caller can read the draft (RBAC boundary), and
+	 *   DraftActivation::ownDraft refuses 403 unless the caller started the draft (its owner check).
 	 */
 	#[NoAdminRequired]
 	#[UserRateLimit(limit: 120, period: 60)]
@@ -203,22 +206,53 @@ class ObjectDraftController extends Controller {
 	 */
 	private function readableDraft(ObjectLinkRoute $route): ?array {
 		try {
-			$registerEntity = $this->registers->find(id: $route->register, _rbac: false, _multitenancy: false);
-			$schemaEntity = $this->schemas->find(id: $route->schema, _rbac: false, _multitenancy: false);
-			$readable = $this->objects->find(
-				id: $route->id,
-				options: new ObjectFindOptions(register: $registerEntity, schema: $schemaEntity, render: false, audit: false)
-			);
+			$draft = $this->draftScope(route: $route);
+			$readable = $this->isReadable(draft: $draft);
 		} catch (Throwable) {
 			return null;
 		}
 
-		if (($readable instanceof ObjectEntity) === false) {
+		if ($readable === false) {
 			return null;
 		}
 
-		return ['register' => $registerEntity, 'schema' => $schemaEntity, 'id' => $route->id];
+		return $draft;
 	}//end readableDraft()
+
+	/**
+	 * The register and schema a route names, past the organisation filter, with the draft's uuid.
+	 *
+	 * @param ObjectLinkRoute $route Register slug or id, schema slug or id, and the draft's uuid.
+	 *
+	 * @return array{register: \OCA\OpenRegister\Db\Register, schema: \OCA\OpenRegister\Db\Schema, id: string} The register,
+	 *         schema and uuid.
+	 *
+	 * @throws Throwable When the register or the schema cannot be found.
+	 */
+	private function draftScope(ObjectLinkRoute $route): array {
+		return [
+			'register' => $this->registers->find(id: $route->register, _rbac: false, _multitenancy: false),
+			'schema' => $this->schemas->find(id: $route->schema, _rbac: false, _multitenancy: false),
+			'id' => $route->id,
+		];
+	}//end draftScope()
+
+	/**
+	 * Whether the draft can be read in its register and schema, unrendered and without an audit entry.
+	 *
+	 * @param array{register: \OCA\OpenRegister\Db\Register, schema: \OCA\OpenRegister\Db\Schema, id: string} $draft The register,
+	 *        schema and uuid.
+	 *
+	 * @return bool True when the object API answers with a stored object.
+	 */
+	private function isReadable(array $draft): bool {
+		$readable = $this->objects->find(
+			id: $draft['id'],
+			options: new ObjectFindOptions(register: $draft['register'], schema: $draft['schema'], render: false, audit: false)
+		);
+
+		return $readable instanceof ObjectEntity;
+	}//end isReadable()
 
 	/**
 	 * The property values the body lays over the stored draft; none when it sends no object.

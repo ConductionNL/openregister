@@ -1,5 +1,5 @@
 <template>
-	<NcDialog
+	<CnDialog
 		:name="dialogTitle"
 		size="large"
 		:noClose="saving"
@@ -94,22 +94,20 @@
 				:error="error"
 				:saving="saving"
 				:submitLabel="
-					activity
+					editedActivity()
 						? t('openregister', 'Save changes')
 						: t('openregister', 'Create')
 				"
 				@close="$emit('close')" />
 		</form>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
-import {
-	NcDialog,
-	NcSelect,
-	NcTextField,
-} from '@nextcloud/vue'
+import { NcSelect, NcTextField } from '@nextcloud/vue'
 import AvgFormFooter from './AvgFormFooter.vue'
 import {
 	LEGAL_BASIS_VOCABULARY,
@@ -117,18 +115,51 @@ import {
 } from '../../store/modules/avg.js'
 import { avgStore } from '../../store/store.js'
 
+/**
+ * The Art-30 defaults of a new processing activity, one fresh copy per call.
+ *
+ * @return {object} The default value per form field
+ */
+function activityDefaults() {
+	return {
+		name: '',
+		code: '',
+		description: '',
+		purpose: '',
+		legalBasis: 'public_task',
+		retentionPeriod: '',
+		status: 'concept',
+		dataSubjectCategories: [],
+		personalDataCategories: [],
+		technicalMeasures: '',
+		organisationalMeasures: '',
+	}
+}
+
 export default {
 	name: 'EditActivityDialog',
 
 	components: {
 		AvgFormFooter,
-		NcDialog,
+		CnDialog,
 		NcTextField,
 		NcSelect,
 	},
 
 	props: {
+		/**
+		 * The activity to edit; null to create one.
+		 */
 		activity: {
+			type: Object,
+			default: null,
+		},
+
+		/**
+		 * The activity to edit as a record-list row action passes it, when
+		 * the dialog is opened from the declared AVG page (`open-modal`).
+		 */
+		row: {
 			type: Object,
 			default: null,
 		},
@@ -138,7 +169,7 @@ export default {
 
 	data() {
 		return {
-			form: this.makeForm(this.activity),
+			form: this.makeForm(this.editedActivity()),
 			saving: false,
 			error: null,
 		}
@@ -149,7 +180,7 @@ export default {
 		 * @spec exclude Presentation glue: edit-vs-create dialog title string; no standalone behavioural contract.
 		 */
 		dialogTitle() {
-			return this.activity
+			return this.editedActivity()
 				? t('openregister', 'Edit processing activity')
 				: t('openregister', 'New processing activity')
 		},
@@ -218,26 +249,29 @@ export default {
 
 	methods: {
 		/**
+		 * The activity being edited: the `activity` prop, else the record-list
+		 * `row`; null when a new activity is created.
+		 *
+		 * @return {object|null} The activity, or null
+		 * @spec openspec/specs/avg-verwerkingsregister/spec.md
+		 */
+		editedActivity() {
+			return this.activity ?? this.row ?? null
+		},
+
+		/**
 		 * Seed the form from an existing activity or with Art-30 defaults.
 		 *
 		 * @param activity
 		 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 		 */
 		makeForm(activity) {
-			return {
-				name: activity?.name ?? '',
-				code: activity?.code ?? '',
-				description: activity?.description ?? '',
-				purpose: activity?.purpose ?? '',
-				legalBasis: activity?.legalBasis ?? 'public_task',
-				retentionPeriod: activity?.retentionPeriod ?? '',
-				status: activity?.status ?? 'concept',
-				dataSubjectCategories: activity?.dataSubjectCategories ?? [],
-				personalDataCategories: activity?.personalDataCategories ?? [],
-
-				technicalMeasures: activity?.technicalMeasures ?? '',
-				organisationalMeasures: activity?.organisationalMeasures ?? '',
-			}
+			return Object.fromEntries(
+				Object.entries(activityDefaults()).map(([field, fallback]) => [
+					field,
+					activity?.[field] ?? fallback,
+				]),
+			)
 		},
 
 		/**
@@ -265,6 +299,10 @@ export default {
 			try {
 				await this.storeActivity()
 				this.$emit('saved')
+				// The declared AVG page's record lists reload on this channel,
+				// and the app root closes a modal it mounted on `close`.
+				emit('cn:page:refresh', {})
+				this.$emit('close')
 			} catch (e) {
 				this.error = avgStore.getError ?? e.message ?? 'Save failed'
 			} finally {
@@ -279,9 +317,10 @@ export default {
 		 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 		 */
 		storeActivity() {
-			if (this.activity) {
+			const edited = this.editedActivity()
+			if (edited) {
 				return avgStore.updateActivity(
-					this.activity.uuid,
+					edited.uuid,
 					this.buildPayload(),
 				)
 			}

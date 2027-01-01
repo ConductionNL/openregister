@@ -32,27 +32,22 @@ use OCA\OpenRegister\Service\Rbac\HierarchyLevel;
 use OCA\OpenRegister\Service\Rbac\HierarchyDescender;
 use OCA\OpenRegister\Service\Rbac\HierarchyGrantExpander;
 use OCP\Constants;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\HierarchyGrantExpander
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Service\Rbac\HierarchyDescent
- * @uses \OCA\OpenRegister\Service\Rbac\HierarchyInheritanceRun
- * @uses \OCA\OpenRegister\Service\Rbac\HierarchyLevel
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses   \OCA\OpenRegister\Service\Rbac\HierarchyDescent
- * @uses   \OCA\OpenRegister\Service\Rbac\HierarchyInheritanceRun
- * @uses   \OCA\OpenRegister\Service\Rbac\HierarchyLevel
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\HierarchyGrantExpander::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AnnotationVocabulary::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\HierarchyDescent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\HierarchyInheritanceRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\HierarchyLevel::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class HierarchyGrantExpanderDeclarationGoldenTest extends TestCase {
 
 	/**

@@ -13,6 +13,8 @@ use OCA\OpenRegister\Service\File\AntivirusScan;
 use OCA\OpenRegister\Service\File\AntivirusScannerAdapter;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -20,10 +22,10 @@ use RuntimeException;
 
 /**
  * The files_antivirus adapter over stubs whose methods mirror the real ones.
- *
- * @covers \OCA\OpenRegister\Service\File\AntivirusScannerAdapter
- * @covers \OCA\OpenRegister\Service\File\AntivirusScan
  */
+#[CoversClass(\OCA\OpenRegister\Service\File\AntivirusScannerAdapter::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\AntivirusScan::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class AntivirusScannerAdapterTest extends TestCase {
 
 	/**
@@ -45,7 +47,8 @@ final class AntivirusScannerAdapterTest extends TestCase {
 	}
 
 	/**
-	 * A factory whose getScanner() takes the path, as newer releases do.
+	 * A factory whose getScanner() takes the path and the size, as
+	 * files_antivirus 6.x does (both parameters required).
 	 */
 	private static function factory(object $status, ?array &$asked=null): object {
 		$asked ??= [];
@@ -64,11 +67,14 @@ final class AntivirusScannerAdapterTest extends TestCase {
 		return new class ($scanner) {
 			public array $paths = [];
 
+			public array $sizes = [];
+
 			public function __construct(public readonly object $scanner) {
 			}
 
-			public function getScanner(string $path): object {
+			public function getScanner(?string $path, ?int $size): object {
 				$this->paths[] = $path;
+				$this->sizes[] = $size;
 				return $this->scanner;
 			}
 		};
@@ -104,6 +110,7 @@ final class AntivirusScannerAdapterTest extends TestCase {
 		$this->assertSame(AntivirusScan::CLEAN, $scan->status);
 		$this->assertSame('files_antivirus:daemon', $scan->engine);
 		$this->assertSame(['a.pdf'], $factory->paths, 'the path is named to getScanner()');
+		$this->assertSame([4], $factory->sizes, 'the size is given to getScanner(), files_antivirus 6.x requires it');
 		$this->assertSame(['%PDF'], $factory->scanner->scanned);
 	}
 

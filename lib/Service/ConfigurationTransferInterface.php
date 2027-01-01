@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Service\Configuration\ConfigurationJsonImport;
 
 /**
  * Turns registers and configurations into a configuration array and reads one back.
@@ -45,6 +46,8 @@ interface ConfigurationTransferInterface extends AppConfigurationImporterInterfa
 	 * @throws \Exception If configuration is invalid.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-6
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A published signature consumer apps pass by name; splitting it breaks them.
 	 */
 	public function exportConfig(array|Configuration|Register $input = [], bool $includeObjects = false): array;
 
@@ -84,9 +87,26 @@ interface ConfigurationTransferInterface extends AppConfigurationImporterInterfa
 	 * }
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-28
+	 *
+	 * @deprecated Use importConfiguration(ConfigurationJsonImport) instead; this wrapper is removed in the next major version.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A published signature consumer apps pass by name; splitting it breaks them.
 	 */
 	public function importFromJson(
 		array $data, ?Configuration $configuration = null, ?string $owner = null, ?string $appId = null, ?string $version = null,
 		bool $force = false
 	): array;
+
+	/**
+	 * Import one configuration array, tracked on its Configuration entity (the typed form of importFromJson()).
+	 *
+	 * @param ConfigurationJsonImport $import The data, the Configuration it is tracked on, owner, app, version and force.
+	 *
+	 * @throws \Exception If the import has no Configuration entity or fails.
+	 *
+	 * @return array Array of created/updated entities, keyed as importFromJson() returns them.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	public function importConfiguration(ConfigurationJsonImport $import): array;
 }//end interface

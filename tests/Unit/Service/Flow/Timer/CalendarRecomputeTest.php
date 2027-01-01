@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/calendar-change-recomputes-timers/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 
 declare(strict_types=1);
@@ -207,6 +207,8 @@ class CalendarRecomputeTest extends TestCase {
 	 * 🔴 The spec's first scenario: a new closure day moves the deadlines that
 	 * cross it, and leaves the one that ends before it alone.
 	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-a-new-closure-day-moves-the-deadlines-that-cross-it
+	 *
 	 * @return void
 	 */
 	public function testANewClosureDayMovesOnlyTheDeadlinesThatCrossIt(): void {
@@ -287,6 +289,9 @@ class CalendarRecomputeTest extends TestCase {
 	 * 🔴 The spec's second scenario: a timer that INHERITS the default calendar
 	 * is examined, and moved when its moment changed.
 	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-a-timer-that-inherits-the-default-calendar-is-included
+	 * @e2e flow-business-timers::a-timer-that-inherits-the-default-calendar-is-included
+	 *
 	 * @return void
 	 */
 	public function testATimerInheritingTheDefaultCalendarIsIncluded(): void {
@@ -316,6 +321,8 @@ class CalendarRecomputeTest extends TestCase {
 	 * 🔴 The same calendar version is not recomputed twice.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-the-recompute-is-bounded-and-idempotent
 	 */
 	public function testTheSameVersionIsNotRecomputedTwice(): void {
 		$service = $this->recompute(calendar: $this->withClosure);
@@ -468,4 +475,49 @@ class CalendarRecomputeTest extends TestCase {
 			'a projection that disagrees with the one that stores the result moves the wrong timers'
 		);
 	}//end testTheProjectionIsTheEnginesOwnFormula()
+
+	/**
+	 * 🔑 The supersede action is handed a reason naming the calendar VERSION,
+	 * so the ledger row says which edit of which calendar moved the deadline,
+	 * and the reason still starts with `calendar-changed`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-calendar-change-re-projects-the-timers-that-depend-on-it
+	 */
+	public function testTheSupersedeReasonCarriesTheCalendarVersion(): void {
+		$spanning = $this->timer(uuid: 'a', start: '2027-05-03T09:00:00+02:00', budget: 5.0, calendar: $this->calendar);
+
+		$reasons = [];
+		$this->recompute(calendar: $this->withClosure)->recompute(batch: new CalendarBatch(
+			slug: 'nl-national',
+			version: '7',
+			timers: [$spanning],
+			supersede: static function (FlowTimer $timer, string $reason) use (&$reasons): void {
+				$reasons[] = $reason;
+			}
+		));
+
+		$this->assertSame(['calendar-changed: nl-national version 7'], $reasons);
+		$this->assertStringStartsWith(CalendarRecompute::REASON, $reasons[0], 'a reader matching the reason keeps matching');
+	}//end testTheSupersedeReasonCarriesTheCalendarVersion()
+
+	/**
+	 * Two versions of one calendar give two different reasons: the version is
+	 * what tells a second edit of the day apart from the first.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-calendar-change-re-projects-the-timers-that-depend-on-it
+	 */
+	public function testTheBatchReasonDiffersPerVersion(): void {
+		$noop = static function (FlowTimer $timer, string $reason): void {
+		};
+
+		$seven = new CalendarBatch(slug: 'nl-national', version: '7', timers: [], supersede: $noop);
+		$eight = new CalendarBatch(slug: 'nl-national', version: '8', timers: [], supersede: $noop);
+
+		$this->assertSame('calendar-changed: nl-national version 7', $seven->reason());
+		$this->assertNotSame($seven->reason(), $eight->reason());
+	}//end testTheBatchReasonDiffersPerVersion()
 }//end class

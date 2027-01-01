@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+ * @spec openspec/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
  */
 
 declare(strict_types=1);
@@ -34,15 +34,13 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Exception\BulkJobRefusedException;
 use OCA\OpenRegister\Service\BulkJob\BulkJobActionCall;
 use OCA\OpenRegister\Service\BulkJob\BulkJobRequest;
-use OCA\OpenRegister\Service\BulkJob\BulkJobSelection;
 use OCA\OpenRegister\Service\BulkJob\BulkJobService;
 use InvalidArgumentException;
-use Throwable;
 
 /**
  * Starts the bulk job for a large selection.
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+ * @spec openspec/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
  */
 class ObjectActionBulk implements ObjectActionBulkInterface {
 
@@ -71,8 +69,9 @@ class ObjectActionBulk implements ObjectActionBulkInterface {
 	 * @throws BulkJobRefusedException When the ceiling or a guard refuses the selection.
 	 * @throws InvalidArgumentException When nobody is signed in to run it as.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+	 * @spec openspec/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
 	 */
+	#[\Override]
 	public function start(ObjectActionSelection $selection, ObjectActionRequest $request): BulkJob {
 		$parameters = ['action' => $request->key, 'inputs' => $request->given, 'register' => $selection->register, 'schema' => $selection->schemaRef];
 
@@ -99,29 +98,10 @@ class ObjectActionBulk implements ObjectActionBulkInterface {
 		return $this->jobs->createFromRequest(
 			request: new BulkJobRequest(
 				call: $call,
-				selection: new BulkJobSelection(
-					criteria: ['ids' => $selection->ids],
-					registerId: $this->registerId(register: $selection->register),
-					schemaId: $selection->schema->getId()
-				),
+				selection: (new ObjectActionBulkSelection(registers: $this->registers))->of(selection: $selection),
 				actorUid: $actorUid,
 				justification: null
 			)
 		);
 	}//end create()
-
-	/**
-	 * The register's id, or null when the name resolves to none.
-	 *
-	 * @param string $register The register's id or slug.
-	 *
-	 * @return int|null The id.
-	 */
-	private function registerId(string $register): ?int {
-		try {
-			return $this->registers->find($register, _multitenancy: false, _rbac: false)->getId();
-		} catch (Throwable) {
-			return null;
-		}
-	}//end registerId()
 }//end class

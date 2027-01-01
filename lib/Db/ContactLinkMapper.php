@@ -32,14 +32,14 @@ use OCP\IDBConnection;
  * @template-extends QBMapper<ContactLink>
  * @method list<ContactLink> findByObjectUuid(string $objectUuid) FindLinksByObjectUuidTrait, typed for this mapper.
  *
- * @SuppressWarnings(PHPMD.TooManyPublicMethods) One named query per lookup the
- *   link table answers, and the party model added four: every object a party
- *   holds a role on, the party links of one object, the primary party, and the
- *   rows a merge moved. Collapsing them into a generic finder would move the
- *   query builder into every caller, where the next one gets the predicate
- *   subtly wrong and nothing says so.
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods) Ten finders split over the role interfaces, plus
+ *   newPartyLink(), the blank row the Processes party services take instead of naming the entity.
  */
 class ContactLinkMapper extends QBMapper implements ContactLinkMapperInterface {
+	// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- Psalm only reads @use from a /** */ block.
+	/**
+	 * @use FindLinksByObjectUuidTrait<ContactLink>
+	 */
 	use FindLinksByObjectUuidTrait;
 	use DeleteLinksByObjectUuidTrait;
 	use CountLinksByObjectUuidTrait;
@@ -51,6 +51,18 @@ class ContactLinkMapper extends QBMapper implements ContactLinkMapperInterface {
 	public function __construct(IDBConnection $db) {
 		parent::__construct(db: $db, tableName: 'openregister_contact_links', entityClass: ContactLink::class);
 	}//end __construct()
+
+	/**
+	 * A new, unsaved row, for a caller that must not name the entity class.
+	 *
+	 * @return ContactLink The empty row, ready for insert().
+	 *
+	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
+	 */
+	#[\Override]
+	public function newPartyLink(): ContactLink {
+		return new ContactLink();
+	}//end newPartyLink()
 
 	/**
 	 * One link by its row id.
@@ -68,8 +80,9 @@ class ContactLinkMapper extends QBMapper implements ContactLinkMapperInterface {
 	 *
 	 * @throws DoesNotExistException When no link has that id.
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-can-be-updated-and-removed-per-role
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-can-be-updated-and-removed-per-role
 	 */
+	#[\Override]
 	public function find(int $id): ContactLink {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -86,6 +99,7 @@ class ContactLinkMapper extends QBMapper implements ContactLinkMapperInterface {
 	 *
 	 * @return ContactLink[] Array of contact links.
 	 */
+	#[\Override]
 	public function findByContactUid(string $contactUid): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -110,6 +124,7 @@ class ContactLinkMapper extends QBMapper implements ContactLinkMapperInterface {
 	 *
 	 * @return ContactLink|null The link, or null when no row exists.
 	 */
+	#[\Override]
 	public function findByObjectAndContact(string $objectUuid, string $contactUid): ?ContactLink {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -135,8 +150,9 @@ class ContactLinkMapper extends QBMapper implements ContactLinkMapperInterface {
 	 *
 	 * @return ContactLink|null The link.
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
 	 */
+	#[\Override]
 	public function findByObjectContactAndRole(PersonLinkRef $ref): ContactLink|null {
 		$qb = $this->objectContactQuery(objectUuid: $ref->objectUuid, contactUid: $ref->contactUid);
 		$this->applyRoleCondition(qb: $qb, role: $ref->role);
@@ -202,7 +218,7 @@ class ContactLinkMapper extends QBMapper implements ContactLinkMapperInterface {
 	 *
 	 * @return ContactLink[] The links.
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
 	 */
 	public function findByUserId(string $userId): array {
 		$qb = $this->db->getQueryBuilder();
@@ -227,6 +243,7 @@ class ContactLinkMapper extends QBMapper implements ContactLinkMapperInterface {
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-an-indicator-on-a-party-declares-its-effect-and-is-honoured-req-prm-003
 	 */
+	#[\Override]
 	public function findByPartyUuid(string $partyUuid): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -242,10 +259,11 @@ class ContactLinkMapper extends QBMapper implements ContactLinkMapperInterface {
 	 *
 	 * @param string $objectUuid The object uuid.
 	 *
-	 * @return ContactLink[] The links naming a party.
+	 * @return list<ContactLink> The links naming a party.
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
 	 */
+	#[\Override]
 	public function findPartiesForObject(string $objectUuid): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -266,6 +284,7 @@ class ContactLinkMapper extends QBMapper implements ContactLinkMapperInterface {
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
 	 */
+	#[\Override]
 	public function findPrimaryParty(string $objectUuid): ?ContactLink {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -295,6 +314,7 @@ class ContactLinkMapper extends QBMapper implements ContactLinkMapperInterface {
 	 *
 	 * @spec openspec/specs/mdm-merge/spec.md#requirement-parties-merge-through-the-existing-merge-primitive-req-prm-005
 	 */
+	#[\Override]
 	public function findByOperationMemo(string $operationId): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')

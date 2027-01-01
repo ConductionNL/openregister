@@ -103,6 +103,7 @@ class CasePlanService implements CasePlanServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-the-case-is-the-openregister-object
 	 */
+	#[\Override]
 	public function getPlan(string $objectUuid, ?string $uid): array {
 		return $this->planOf(objectUuid: $objectUuid, rows: $this->visibleRows(objectUuid: $objectUuid, uid: $uid));
 	}//end getPlan()
@@ -124,6 +125,7 @@ class CasePlanService implements CasePlanServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-sentries-are-entry-and-exit-criteria-over-existing-engine-primitives
 	 */
+	#[\Override]
 	public function createPlan(CasePlanCreation $creation): array {
 		$this->createAdministered(creation: $creation);
 
@@ -216,9 +218,7 @@ class CasePlanService implements CasePlanServiceInterface {
 	 * Bring plan items over from another engine, convergently, as an app's
 	 * own in-process code: see {@see CasePlanEnsurer}. Never routed.
 	 *
-	 * @param string $objectUuid The anchoring object.
-	 * @param int|null $registerId Its register.
-	 * @param int|null $schemaId Its schema.
+	 * @param CaseAnchor $anchor The anchoring object with its register and schema.
 	 * @param array<string, mixed> $definition `settings` + nested `items`, a node MAY carry `state`.
 	 * @param array<int, mixed> $history Entries `{item, from?, to, at, actor?, reason?}`.
 	 * @param string $app The acting app id.
@@ -231,8 +231,7 @@ class CasePlanService implements CasePlanServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-plan-items-can-be-ensured-convergently-with-their-recorded-states
 	 */
-	public function ensureItems(string $objectUuid, ?int $registerId, ?int $schemaId, array $definition, array $history, string $app): array {
-		$anchor = new CaseAnchor(objectUuid: $objectUuid, registerId: $registerId, schemaId: $schemaId);
+	public function ensureItems(CaseAnchor $anchor, array $definition, array $history, string $app): array {
 		$request = new CaseItemsEnsureRequest(anchor: $anchor, definition: $definition, history: $history, actor: $this->systemActor(app: $app));
 
 		return $this->ensurer()->ensure(request: $request);
@@ -251,6 +250,7 @@ class CasePlanService implements CasePlanServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-one-lifecycle-table-governs-every-plan-item
 	 */
+	#[\Override]
 	public function transition(CaseItemTransition $transition): CaseItem {
 		$item = $this->store->items->findByUuid(uuid: $transition->itemUuid);
 		$why = new CaseTransitionCause(cause: CaseItemAudit::CAUSE_USER, causeRef: null, actor: $transition->actor, reason: $transition->reason);
@@ -298,6 +298,7 @@ class CasePlanService implements CasePlanServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-caseworker-may-attach-work-no-author-drew
 	 */
+	#[\Override]
 	public function enableDiscretionary(string $itemUuid, ?string $uid): CaseItem {
 		$item = $this->store->items->findByUuid(uuid: $itemUuid);
 		$tree = $this->treeFor(item: $item);
@@ -327,6 +328,7 @@ class CasePlanService implements CasePlanServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-caseworker-may-attach-work-no-author-drew
 	 */
+	#[\Override]
 	public function attachAdHoc(CaseAdHocRequest $request): CaseItem {
 		$tree = new CasePlanTree(items: $this->rowsOf(objectUuid: $request->objectUuid, missing: 'Object %s has no case plan to attach to.'));
 		$inserted = $this->attach(attachment: new CaseAdHocAttachment(tree: $tree, data: $request->data, actor: $request->actor));
@@ -375,6 +377,7 @@ class CasePlanService implements CasePlanServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-caseworker-may-attach-work-no-author-drew
 	 */
+	#[\Override]
 	public function enableableItems(string $objectUuid, ?string $uid): array {
 		$rows = $this->visibleRows(objectUuid: $objectUuid, uid: $uid);
 		$tree = new CasePlanTree(items: $rows);
@@ -401,6 +404,7 @@ class CasePlanService implements CasePlanServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-plan-item-state-is-stored-as-rows-never-as-an-encoded-blob
 	 */
+	#[\Override]
 	public function findStuck(ListQuery $query, ?string $uid): array {
 		$this->assertListsAcrossCases(uid: $uid);
 
@@ -456,6 +460,7 @@ class CasePlanService implements CasePlanServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-stages-nest-and-complete-by-a-written-rule
 	 */
+	#[\Override]
 	public function evaluate(string $objectUuid, ?string $uid): array {
 		$this->visibleRows(objectUuid: $objectUuid, uid: $uid);
 
@@ -476,6 +481,7 @@ class CasePlanService implements CasePlanServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-zaaktype-maps-to-a-case-skeleton-and-reports-what-it-could-not-map
 	 */
+	#[\Override]
 	public function completeCase(CaseCompletion $completion): array {
 		return $this->finish(completion: $completion);
 	}//end completeCase()
@@ -520,6 +526,7 @@ class CasePlanService implements CasePlanServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-business-state-is-written-through-to-the-register-never-owned-by-the-engine
 	 */
+	#[\Override]
 	public function deletePlan(string $objectUuid, ?string $uid): int {
 		$rows = $this->rowsOf(objectUuid: $objectUuid);
 		$act = new CasePlanAct(verb: 'delete-plan', actor: $uid);
@@ -537,6 +544,7 @@ class CasePlanService implements CasePlanServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-human-plan-item-is-realised-by-a-task-and-a-stage-may-be-realised-by-a-flow-run
 	 */
+	#[\Override]
 	public function onRealisationTerminal(string $taskUuid): void {
 		$objects = [];
 		foreach ($this->store->items->findByRealisation(realisationUuid: $taskUuid) as $row) {
@@ -561,6 +569,7 @@ class CasePlanService implements CasePlanServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-plan-item-deadlines-run-on-the-shared-clock
 	 */
+	#[\Override]
 	public function onTimerExpired(string $itemUuid, string $timerUuid): bool {
 		try {
 			$item = $this->store->items->findByUuid(uuid: $itemUuid);
@@ -587,6 +596,7 @@ class CasePlanService implements CasePlanServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-business-state-is-written-through-to-the-register-never-owned-by-the-engine
 	 */
+	#[\Override]
 	public function onObjectEvent(CasePlanTrigger $trigger): void {
 		$this->evaluateWhileOpen(trigger: $trigger);
 	}//end onObjectEvent()
@@ -697,7 +707,7 @@ class CasePlanService implements CasePlanServiceInterface {
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-in-process-callers-act-as-a-named-app
 	 */
 	private function systemActor(string $app): string {
-		if (preg_match('/^[a-z][a-z0-9_]{0,63}$/', $app) !== 1) {
+		if (preg_match('/^[a-z][a-z0-9_]{0,63}$/D', $app) !== 1) {
 			throw new CaseValidationException(
 				message: sprintf("'%s' is not an app id; a system caller names its app in lower case letters, digits and `_`.", $app)
 			);
@@ -946,7 +956,6 @@ class CasePlanService implements CasePlanServiceInterface {
 			$this->ensurer = ($this->bringOver->ensurer ?? new CasePlanEnsurer(
 				store: $this->store,
 				definitions: $this->mechanics->definitions,
-				transitions: new CasePlanTransitions(),
 				timers: $this->bringOver->timers
 			));
 		}

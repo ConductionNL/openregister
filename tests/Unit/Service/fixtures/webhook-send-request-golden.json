@@ -14,25 +14,13 @@
                 },
                 "timeout": 5,
                 "connect_timeout": 10,
-                "allow_redirects": {
-                    "max": 5,
-                    "strict": true,
-                    "referer": false,
-                    "protocols": [
-                        "http",
-                        "https"
-                    ],
-                    "track_redirects": true
-                },
+                "allow_redirects": false,
                 "json": {
                     "kind": "thing",
                     "id": 5
                 }
             },
-            "redirects": {
-                "https://93.184.216.34/next": "allowed",
-                "http://127.0.0.1/next": "RuntimeException"
-            }
+            "redirects": "not followed"
         }
     },
     "cap below timeout": {
@@ -50,25 +38,13 @@
                 },
                 "timeout": 10,
                 "connect_timeout": 10,
-                "allow_redirects": {
-                    "max": 5,
-                    "strict": true,
-                    "referer": false,
-                    "protocols": [
-                        "http",
-                        "https"
-                    ],
-                    "track_redirects": true
-                },
+                "allow_redirects": false,
                 "json": {
                     "kind": "thing",
                     "id": 5
                 }
             },
-            "redirects": {
-                "https://93.184.216.34/next": "allowed",
-                "http://127.0.0.1/next": "RuntimeException"
-            }
+            "redirects": "not followed"
         }
     },
     "cap equal timeout": {
@@ -86,25 +62,13 @@
                 },
                 "timeout": 10,
                 "connect_timeout": 10,
-                "allow_redirects": {
-                    "max": 5,
-                    "strict": true,
-                    "referer": false,
-                    "protocols": [
-                        "http",
-                        "https"
-                    ],
-                    "track_redirects": true
-                },
+                "allow_redirects": false,
                 "json": {
                     "kind": "thing",
                     "id": 5
                 }
             },
-            "redirects": {
-                "https://93.184.216.34/next": "allowed",
-                "http://127.0.0.1/next": "RuntimeException"
-            }
+            "redirects": "not followed"
         }
     },
     "cap with zero timeout": {
@@ -122,25 +86,13 @@
                 },
                 "timeout": 10,
                 "connect_timeout": 10,
-                "allow_redirects": {
-                    "max": 5,
-                    "strict": true,
-                    "referer": false,
-                    "protocols": [
-                        "http",
-                        "https"
-                    ],
-                    "track_redirects": true
-                },
+                "allow_redirects": false,
                 "json": {
                     "kind": "thing",
                     "id": 5
                 }
             },
-            "redirects": {
-                "https://93.184.216.34/next": "allowed",
-                "http://127.0.0.1/next": "RuntimeException"
-            }
+            "redirects": "not followed"
         }
     },
     "get": {
@@ -157,25 +109,13 @@
                     "User-Agent": "OpenRegister-Webhooks/1.0"
                 },
                 "timeout": 30,
-                "allow_redirects": {
-                    "max": 5,
-                    "strict": true,
-                    "referer": false,
-                    "protocols": [
-                        "http",
-                        "https"
-                    ],
-                    "track_redirects": true
-                },
+                "allow_redirects": false,
                 "query": {
                     "kind": "thing",
                     "id": 5
                 }
             },
-            "redirects": {
-                "https://93.184.216.34/next": "allowed",
-                "http://127.0.0.1/next": "RuntimeException"
-            }
+            "redirects": "not followed"
         }
     },
     "long body": {
@@ -192,25 +132,13 @@
                     "User-Agent": "OpenRegister-Webhooks/1.0"
                 },
                 "timeout": 30,
-                "allow_redirects": {
-                    "max": 5,
-                    "strict": true,
-                    "referer": false,
-                    "protocols": [
-                        "http",
-                        "https"
-                    ],
-                    "track_redirects": true
-                },
+                "allow_redirects": false,
                 "json": {
                     "kind": "thing",
                     "id": 5
                 }
             },
-            "redirects": {
-                "https://93.184.216.34/next": "allowed",
-                "http://127.0.0.1/next": "RuntimeException"
-            }
+            "redirects": "not followed"
         }
     },
     "post plain": {
@@ -227,25 +155,13 @@
                     "User-Agent": "OpenRegister-Webhooks/1.0"
                 },
                 "timeout": 30,
-                "allow_redirects": {
-                    "max": 5,
-                    "strict": true,
-                    "referer": false,
-                    "protocols": [
-                        "http",
-                        "https"
-                    ],
-                    "track_redirects": true
-                },
+                "allow_redirects": false,
                 "json": {
                     "kind": "thing",
                     "id": 5
                 }
             },
-            "redirects": {
-                "https://93.184.216.34/next": "allowed",
-                "http://127.0.0.1/next": "RuntimeException"
-            }
+            "redirects": "not followed"
         }
     },
     "private target allowed": {
@@ -306,25 +222,13 @@
                     "X-Webhook-Signature": "567868b74b67a7d06e0e3db02335add17fb3c1ee38cd7cd174ac7da6038d84be"
                 },
                 "timeout": 30,
-                "allow_redirects": {
-                    "max": 5,
-                    "strict": true,
-                    "referer": false,
-                    "protocols": [
-                        "http",
-                        "https"
-                    ],
-                    "track_redirects": true
-                },
+                "allow_redirects": false,
                 "json": {
                     "kind": "thing",
                     "id": 5
                 }
             },
-            "redirects": {
-                "https://93.184.216.34/next": "allowed",
-                "http://127.0.0.1/next": "RuntimeException"
-            }
+            "redirects": "not followed"
         }
     }
 }

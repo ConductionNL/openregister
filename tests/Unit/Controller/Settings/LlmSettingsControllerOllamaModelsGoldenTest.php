@@ -12,9 +12,11 @@ use Exception;
 use OCA\OpenRegister\Controller\Settings\LlmSettingsController;
 use OCA\OpenRegister\Service\Connection\ConnectionReporter;
 use OCA\OpenRegister\Service\SettingsService;
-use OCA\OpenRegister\Search\Service\VectorizationService;
+use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingAdministrationInterface;
 use OCP\IDBConnection;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -29,12 +31,11 @@ use Psr\Log\LoggerInterface;
  * the recording with fixtures/llm-ollama-models-golden.json. The port and
  * curl's own error text are replaced by markers. Set UPDATE_GOLDEN=1 to rewrite the
  * fixture.
- *
- * @covers \OCA\OpenRegister\Controller\Settings\LlmSettingsController
- * @uses \OCA\OpenRegister\Controller\Support\LlmSettingsPlatform
- * @uses \OCA\OpenRegister\Controller\Support\LlmSettingsDomain
- * @uses \OCA\OpenRegister\Controller\Support\LlmSettingsControllerServices
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Settings\LlmSettingsController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\LlmSettingsPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\LlmSettingsDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\LlmSettingsControllerServices::class)]
 class LlmSettingsControllerOllamaModelsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/llm-ollama-models-golden.json';
 
@@ -122,7 +123,7 @@ class LlmSettingsControllerOllamaModelsGoldenTest extends TestCase {
 			$this->createMock(IDBConnection::class),
 			$this->createMock(ContainerInterface::class),
 			$settings,
-			$this->createMock(VectorizationService::class),
+			$this->createMock(EmbeddingAdministrationInterface::class),
 			$this->createMock(LoggerInterface::class),
 			$this->createMock(ConnectionReporter::class)
 		);

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Listener;
+namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Mcp\Db\Agent;
 use OCA\OpenRegister\Db\Application;
@@ -27,6 +27,9 @@ use OCA\OpenRegister\Event\ConversationCreatedEvent;
 use OCA\OpenRegister\Event\ConversationDeletedEvent;
 use OCA\OpenRegister\Event\ConversationUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Event\ObjectCreatedInGeoFenceEvent;
+use OCA\OpenRegister\Event\ObjectEnteredGeoFenceEvent;
+use OCA\OpenRegister\Event\ObjectExitedGeoFenceEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
@@ -86,8 +89,16 @@ class WebhookEventListenerTest extends TestCase {
 			->willReturn(false);
 		$service->expects($this->never())->method('dispatchEvent');
 
-		$object = $this->createMock(ObjectEntity::class);
-		$object->expects($this->never())->method('jsonSerialize');
+		$object = new class extends ObjectEntity {
+			/**
+			 * The serialized form this double stands for.
+			 *
+			 * @return array
+			 */
+			public function jsonSerialize(): array {
+				throw new \LogicException('an event without webhooks must not serialize the object');
+			}
+		};
 
 		$listener = new WebhookEventListener($service, $this->logger);
 		$listener->handle(new ObjectCreatedEvent($object));
@@ -233,6 +244,44 @@ class WebhookEventListenerTest extends TestCase {
 			);
 
 		$this->listener->handle($event);
+	}
+
+	// --- A failing dispatch is contained ---
+
+	/**
+	 * A webhook service that throws on dispatch is logged with the event class
+	 * and the error, and the listener returns normally.
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-event-listener-isolation-must-prevent-cascading-failures
+	 */
+	public function testAFailingDispatchIsLoggedAndNotThrown(): void {
+		$object = new ObjectEntity();
+		$object->setUuid('uuid-123');
+		$this->webhookService->method('dispatchEvent')->willThrowException(new \RuntimeException('queue unavailable'));
+
+		$this->logger->expects($this->once())
+			->method('error')
+			->with(
+				$this->stringContains('WebhookEventListener'),
+				$this->callback(
+					static fn (array $context): bool => $context['event'] === ObjectCreatedEvent::class
+						&& $context['error'] === 'queue unavailable'
+				)
+			);
+
+		$this->listener->handle(new ObjectCreatedEvent($object));
+	}
+
+	/**
+	 * A dispatch that succeeds logs nothing at error level.
+	 */
+	public function testASuccessfulDispatchLogsNoError(): void {
+		$object = new ObjectEntity();
+		$object->setUuid('uuid-123');
+		$this->webhookService->expects($this->once())->method('dispatchEvent');
+		$this->logger->expects($this->never())->method('error');
+
+		$this->listener->handle(new ObjectCreatedEvent($object));
 	}
 
 	// --- ObjectUpdatedEvent ---
@@ -388,6 +437,73 @@ class WebhookEventListenerTest extends TestCase {
 			);
 
 		$this->listener->handle($event);
+	}
+
+	// --- ObjectCreatedInGeoFenceEvent ---
+
+	/**
+	 * @spec openspec/changes/geo-fence-create-events/specs/geo-metadata-kaart/spec.md#scenario-trigger-event-on-object-creation-within-a-geo-fence
+	 */
+	public function testObjectCreatedInGeoFenceEventDeliversTheObjectAndTheGeoFence(): void {
+		$object = new ObjectEntity();
+		$object->setUuid('report-1');
+		$object->setSchema('reports');
+		$object->setObject(['title' => 'Broken streetlight']);
+		$event = new ObjectCreatedInGeoFenceEvent($object, ['name' => 'district-north', 'boundaryId' => 'district-north-boundary']);
+
+		$captured = null;
+		$this->webhookService->expects($this->once())
+			->method('dispatchEvent')
+			->with(
+				ObjectCreatedInGeoFenceEvent::class,
+				$this->callback(function (array $payload) use (&$captured) {
+					$captured = $payload;
+					return true;
+				})
+			);
+
+		$this->listener->handle($event);
+
+		$this->assertSame('object', $captured['objectType']);
+		$this->assertSame('createdInGeoFence', $captured['action']);
+		$this->assertSame('report-1', $captured['objectUuid']);
+		$this->assertSame('reports', $captured['schema']);
+		$this->assertSame(['name' => 'district-north', 'boundaryId' => 'district-north-boundary'], $captured['geoFence']);
+		$this->assertSame($object->jsonSerialize(), $captured['object']);
+	}
+
+	/**
+	 * @spec openspec/changes/geo-fence-enter-exit-events/specs/geo-metadata-kaart/spec.md#scenario-trigger-event-on-object-entering-a-geo-fence
+	 * @spec openspec/changes/geo-fence-enter-exit-events/specs/geo-metadata-kaart/spec.md#scenario-trigger-event-on-object-leaving-a-geo-fence
+	 */
+	public function testEnteredAndExitedGeoFenceEventsDeliverTheObjectTheGeoFenceAndTheTime(): void {
+		$object = new ObjectEntity();
+		$object->setUuid('vehicle-1');
+		$object->setSchema('vehicles');
+		$object->setObject(['plate' => 'AB-12-CD']);
+		$at = new \DateTimeImmutable('2026-12-30T10:00:00+00:00');
+		$fence = ['name' => 'low-emission-zone-centre', 'boundaryId' => 'lez-1'];
+
+		$captured = [];
+		$this->webhookService->expects($this->exactly(2))
+			->method('dispatchEvent')
+			->willReturnCallback(function (string $class, array $payload) use (&$captured): void {
+				$captured[$class] = $payload;
+			});
+
+		$this->listener->handle(new ObjectEnteredGeoFenceEvent($object, $fence, $at));
+		$this->listener->handle(new ObjectExitedGeoFenceEvent($object, $fence, $at));
+
+		$this->assertSame('enteredGeoFence', $captured[ObjectEnteredGeoFenceEvent::class]['action']);
+		$this->assertSame('exitedGeoFence', $captured[ObjectExitedGeoFenceEvent::class]['action']);
+		foreach ($captured as $payload) {
+			$this->assertSame('object', $payload['objectType']);
+			$this->assertSame('vehicle-1', $payload['objectUuid']);
+			$this->assertSame('vehicles', $payload['schema']);
+			$this->assertSame($fence, $payload['geoFence']);
+			$this->assertSame('2026-12-30T10:00:00+00:00', $payload['occurredAt']);
+			$this->assertSame($object->jsonSerialize(), $payload['object']);
+		}
 	}
 
 	// --- RegisterCreatedEvent ---

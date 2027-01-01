@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
@@ -575,7 +576,7 @@ class CacheHandlerNameScopePolicyTest extends TestCase {
 		$this->organisationMapper->method('getOrganisationHierarchy')->willReturn([self::ORG_B]);
 		$this->organisationMapper->method('findByUuid')
 			->willThrowException(new \RuntimeException('not an organisation'));
-		$this->objectMapper->method('findAcrossAllSources')->willReturn(['object' => null]);
+		$this->objectMapper->method('findAcross')->willReturn(['object' => null]);
 
 		$handler = $this->buildHandler();
 		$handler->setObjectName(identifier: 'dddd4444-dddd-4444-dddd-444444444444', name: 'Alpha Name', organisation: self::ORG_A);
@@ -595,8 +596,9 @@ class CacheHandlerNameScopePolicyTest extends TestCase {
 		$this->organisationMapper->method('getOrganisationHierarchy')->willReturn([self::ORG_B]);
 		$this->organisationMapper->method('findByUuid')
 			->willThrowException(new \RuntimeException('not an organisation'));
-		$this->objectMapper->method('findAcrossAllSources')
-			->willReturnCallback(function (string|int $identifier) {
+		$this->objectMapper->method('findAcross')
+			->willReturnCallback(function (MagicIdentifierFind $find) {
+				$identifier = $find->identifier;
 				if ((string)$identifier === 'eeee5555-eeee-5555-eeee-555555555555') {
 					return ['object' => $this->createObject((string)$identifier, 'Alpha Only', self::ORG_A)];
 				}
@@ -689,6 +691,64 @@ class CacheHandlerNameScopePolicyTest extends TestCase {
 
 		$this->assertArrayNotHasKey('11112222-1111-2222-1111-222222222222', $names);
 		$this->assertSame('Beta Batch', $names['33334444-3333-4444-3333-444444444444'] ?? null);
+	}
+
+	/**
+	 * A uuid asked for twice is resolved by the first magic table that holds it;
+	 * the register's next magic table is not queried for nothing.
+	 *
+	 * @return void
+	 */
+	public function testARepeatedUuidResolvedByTheFirstTableQueriesNoFurtherTable(): void {
+		$this->withUser('alice');
+		$this->organisationMapper->method('getActiveOrganisationWithFallback')->willReturn(self::ORG_B);
+		$this->organisationMapper->method('getOrganisationHierarchy')->willReturn([self::ORG_B]);
+
+		$registerMapper = $this->createMock(RegisterMapper::class);
+		$schemaMapper = $this->createMock(SchemaMapper::class);
+		$db = $this->createMock(IDBConnection::class);
+
+		$register = new Register();
+		$registerRef = new ReflectionClass($register);
+		$idProp = $registerRef->getProperty('id');
+		$idProp->setAccessible(true);
+		$idProp->setValue($register, 1);
+		$register->setSchemas([5, 6]);
+		$register->setConfiguration(['schemas' => ['first' => ['magicMapping' => true], 'second' => ['magicMapping' => true]]]);
+		$registerMapper->method('findAll')->willReturn([$register]);
+
+		$schemas = [];
+		foreach ([5 => 'first', 6 => 'second'] as $id => $slug) {
+			$schema = new Schema();
+			$schemaIdProp = (new ReflectionClass($schema))->getProperty('id');
+			$schemaIdProp->setAccessible(true);
+			$schemaIdProp->setValue($schema, $id);
+			$schema->setSlug($slug);
+			$schemas[$id] = $schema;
+		}
+
+		$schemaMapper->method('findMultipleOptimized')->willReturn($schemas);
+
+		$uuid = '33334444-3333-4444-3333-444444444444';
+		$statement = $this->createMock(\OCP\DB\IPreparedStatement::class);
+		$statement->method('fetch')->willReturnOnConsecutiveCalls(
+			['_uuid' => $uuid, '_organisation' => self::ORG_B, 'name_value' => 'Beta Batch'],
+			false
+		);
+		$prepared = [];
+		$db->method('prepare')->willReturnCallback(function (string $sql) use (&$prepared, $statement) {
+			$prepared[] = $sql;
+			return $statement;
+		});
+		$this->orgByUuid[$uuid] = self::ORG_B;
+
+		$handler = $this->buildHandler(null, null, $registerMapper, $schemaMapper, $db);
+
+		$names = $handler->getMultipleObjectNames([$uuid, $uuid]);
+
+		$this->assertSame('Beta Batch', $names[$uuid] ?? null);
+		$this->assertCount(1, $prepared, 'Only the first magic table is queried.');
+		$this->assertStringContainsString('openregister_table_1_5', $prepared[0]);
 	}
 
 	/**

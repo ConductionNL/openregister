@@ -33,7 +33,6 @@ use Psr\Log\LoggerInterface;
  * @method GdprEntity update(Entity $entity)
  * @method GdprEntity insertOrUpdate(Entity $entity)
  * @method GdprEntity delete(Entity $entity)
- * @method GdprEntity find(int|string $id)
  * @method GdprEntity findEntity(IQueryBuilder $query)
  * @method GdprEntity[] findAll(int|null $limit=null, int|null $offset=null)
  * @method list<GdprEntity> findEntities(IQueryBuilder $query)
@@ -67,6 +66,7 @@ class GdprEntityMapper extends QBMapper implements GdprEntityMapperInterface {
 	 *
 	 * @return list<GdprEntity> Array of entities.
 	 */
+	#[\Override]
 	public function findEntitiesPublic(IQueryBuilder $query): array {
 		return parent::findEntities(query: $query);
 	}//end findEntitiesPublic()
@@ -81,6 +81,7 @@ class GdprEntityMapper extends QBMapper implements GdprEntityMapperInterface {
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException If entity not found.
 	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException If multiple entities found.
 	 */
+	#[\Override]
 	public function find(int $id): GdprEntity {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -110,6 +111,7 @@ class GdprEntityMapper extends QBMapper implements GdprEntityMapperInterface {
 	 *
 	 * @return GdprEntity|null The matching entity, or null when no row matches.
 	 */
+	#[\Override]
 	public function findOneByValueAndType(string $value, string $type): ?GdprEntity {
 		$matches = $this->findEntities(query: $this->selectByValueAndType(value: $value, type: $type));
 		if (empty($matches) === true) {
@@ -122,6 +124,51 @@ class GdprEntityMapper extends QBMapper implements GdprEntityMapperInterface {
 
 		return $matches[0];
 	}//end findOneByValueAndType()
+
+	/**
+	 * Find the catalogue row for a value and type within one organisation.
+	 *
+	 * A null organisation matches only rows without one, so a row stamped for
+	 * one organisation is never handed to another.
+	 *
+	 * @param string      $value        The entity value.
+	 * @param string      $type         The entity type tag.
+	 * @param string|null $organisation The organisation UUID, or null for rows without one.
+	 *
+	 * @return GdprEntity|null The matching entity, or null when no row matches.
+	 */
+	#[\Override]
+	public function findOneInOrganisation(string $value, string $type, string|null $organisation): GdprEntity|null {
+		$qb = $this->selectByValueAndType(value: $value, type: $type);
+		$qb->andWhere(self::organisationMatch(qb: $qb, organisation: $organisation));
+
+		$matches = $this->findEntities(query: $qb);
+		if (empty($matches) === true) {
+			return null;
+		}
+
+		if (count($matches) > 1 && $this->logger !== null) {
+			$this->warnCatalogueCollision(type: $type, matches: $matches);
+		}
+
+		return $matches[0];
+	}//end findOneInOrganisation()
+
+	/**
+	 * The condition on the organisation: equal to it, or empty for the instance-wide catalogue.
+	 *
+	 * @param IQueryBuilder $qb           The query builder.
+	 * @param string|null   $organisation The organisation UUID, null for the instance-wide catalogue.
+	 *
+	 * @return string The condition.
+	 */
+	private static function organisationMatch(IQueryBuilder $qb, string|null $organisation): string {
+		if ($organisation === null) {
+			return $qb->expr()->isNull('organisation');
+		}
+
+		return $qb->expr()->eq('organisation', $qb->createNamedParameter($organisation, IQueryBuilder::PARAM_STR));
+	}//end organisationMatch()
 
 	/**
 	 * The catalogue rows for one value and type, lowest id first, at most two.

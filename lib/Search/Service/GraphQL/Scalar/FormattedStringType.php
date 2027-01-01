@@ -21,7 +21,6 @@ namespace OCA\OpenRegister\Search\Service\GraphQL\Scalar;
 use GraphQL\Error\Error;
 use GraphQL\Language\AST\StringValueNode;
 use GraphQL\Type\Definition\ScalarType;
-use GraphQL\Utils\Utils;
 
 /**
  * A string scalar that serializes any string and only parses a valid one.
@@ -60,6 +59,7 @@ abstract class FormattedStringType extends ScalarType {
 	 *
 	 * @spec openspec/specs/graphql-api/spec.md#requirement-cross-register-schema-stitching-must-provide-a-unified-graph
 	 */
+	#[\Override]
 	public function serialize(mixed $value): string {
 		return $this->requireString(value: $value);
 	}//end serialize()
@@ -75,6 +75,7 @@ abstract class FormattedStringType extends ScalarType {
 	 *
 	 * @spec openspec/specs/graphql-api/spec.md#requirement-cross-register-schema-stitching-must-provide-a-unified-graph
 	 */
+	#[\Override]
 	public function parseValue(mixed $value): string {
 		$string = $this->requireString(value: $value);
 		if ($this->isWellFormed(value: $string) === false) {
@@ -97,7 +98,9 @@ abstract class FormattedStringType extends ScalarType {
 	 * @throws Error If the node is not a string
 	 *
 	 * @spec openspec/specs/graphql-api/spec.md#requirement-cross-register-schema-stitching-must-provide-a-unified-graph
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by graphql-php ScalarType::parseLiteral().
 	 */
+	#[\Override]
 	public function parseLiteral(\GraphQL\Language\AST\Node $valueNode, ?array $variables = null): string {
 		if ($valueNode instanceof StringValueNode === false) {
 			throw new Error($this->name . ' cannot represent non-string value', $valueNode);
@@ -118,10 +121,27 @@ abstract class FormattedStringType extends ScalarType {
 	private function requireString(mixed $value): string {
 		if (is_string($value) === false) {
 			throw new Error(
-				$this->name . ' cannot represent non-string value: ' . Utils::printSafe($value)
+				$this->name . ' cannot represent non-string value: ' . $this->valueText(value: $value)
 			);
 		}
 
 		return $value;
 	}//end requireString()
+
+	/**
+	 * A non-string value as the error messages print it: its JSON form, or the class of an object.
+	 *
+	 * @param mixed $value The value a message names.
+	 *
+	 * @return string The printable form.
+	 *
+	 * @spec openspec/specs/graphql-api/spec.md#requirement-cross-register-schema-stitching-must-provide-a-unified-graph
+	 */
+	protected function valueText(mixed $value): string {
+		if (is_object($value) === true) {
+			return 'instance of ' . get_class($value);
+		}
+
+		return (string) json_encode($value);
+	}//end valueText()
 }//end class

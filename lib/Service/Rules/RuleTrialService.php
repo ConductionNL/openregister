@@ -27,10 +27,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rules;
 
+use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableRowReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
+use OCA\OpenRegister\Service\Calculation\AbsentOperand;
 use OCA\OpenRegister\Service\Calculation\EvaluationException;
 use OCA\OpenRegister\Service\Rules\Support\RuleTrialEngine;
 use Throwable;
@@ -98,6 +101,7 @@ final class RuleTrialService implements RuleTrialServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function trySample(RuleTrialRequest $request, array $sample): array {
 		$rule = $this->resolve(request: $request);
 		if ($rule instanceof RuleDescriptor === false) {
@@ -121,6 +125,7 @@ final class RuleTrialService implements RuleTrialServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function tryObject(RuleTrialRequest $request, ObjectRef $ref): array {
 		$rule = $this->resolve(request: $request);
 		if ($rule instanceof RuleDescriptor === false) {
@@ -133,8 +138,40 @@ final class RuleTrialService implements RuleTrialServiceInterface {
 			return $this->refusal(code: self::CODE_OBJECT_NOT_FOUND, message: $message);
 		}
 
-		return $this->run(run: new RuleTrialRun(rule: $rule, payload: ($object->getObject() ?? []), objectUuid: ($object->getUuid() ?? null)));
+		return $this->run(
+			run: new RuleTrialRun(
+				rule: $rule,
+				payload: $this->payloadOf(rule: $rule, stored: new RuleTrialObject(object: $object, schema: $request->schema)),
+				objectUuid: ($object->getUuid() ?? null)
+			)
+		);
 	}//end tryObject()
+
+	/**
+	 * The payload a rule is tried against on a stored object.
+	 *
+	 * A calculation reads what the save path gives it: the stored data plus
+	 * `@self`, the resolved `@ref.<name>` references and `@aggregate`. Without
+	 * them a calculation over `@ref.caseType.<field>` evaluates against nothing
+	 * and the trial reports null for a value the save path does write. A
+	 * condition reads the object as stored, as the save path's condition
+	 * document does.
+	 *
+	 * @param RuleDescriptor  $rule   The rule to try.
+	 * @param RuleTrialObject $stored The stored object, read for the caller, and its schema.
+	 *
+	 * @return array<string, mixed> The payload.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 * @spec openspec/specs/computed-fields/spec.md
+	 */
+	private function payloadOf(RuleDescriptor $rule, RuleTrialObject $stored): array {
+		if ($rule->getKind() !== RuleVocabulary::KIND_CALCULATION) {
+			return ($stored->object->getObject());
+		}
+
+		return $this->engine->payloads->build(object: $stored->object, schema: $stored->schema);
+	}//end payloadOf()
 
 	/**
 	 * The stored object to try a rule against, read through the scoped mappers.
@@ -146,10 +183,9 @@ final class RuleTrialService implements RuleTrialServiceInterface {
 	 */
 	private function storedObject(Schema $schema, ObjectRef $ref): ?ObjectEntity {
 		try {
-			return $this->rows()->findInRegisterSchemaTable(
-				identifier: $ref->id,
-				register: $this->targets->catalog->registers()->find($ref->register),
-				schema: $schema
+			return $this->rows()->findInTable(
+				table: new RegisterSchema(register: $this->targets->catalog->registers()->find($ref->register), schema: $schema),
+				find: new MagicIdentifierFind(identifier: $ref->id)
 			);
 		} catch (Throwable $e) {
 			return null;
@@ -252,11 +288,33 @@ final class RuleTrialService implements RuleTrialServiceInterface {
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private function runCalculation(RuleTrialRun $run): array {
+		// The save path keeps the stored value when a reference the calculation
+		// reads had something to resolve and still came back empty; a trial
+		// that answered null there would promise a write that never happens.
+		$unresolved = $this->engine->payloads->unresolvedReferencesUsedBy(
+			payload: $run->payload,
+			expression: $run->rule->getCondition()
+		);
+		if ($unresolved !== []) {
+			$message = sprintf('Reference %s could not be resolved; the stored value was kept.', implode(', ', $unresolved));
+			return $this->result(run: $run, trace: new RuleTrace(verdict: RuleVocabulary::VERDICT_ERROR, message: $message));
+		}
+
 		try {
 			// No SequenceContext: a trial must never reserve a running number.
 			$value = $this->engine->evaluator->evaluate($run->payload, $run->rule->getCondition());
 		} catch (EvaluationException $e) {
 			return $this->result(run: $run, trace: RuleTrace::errored(message: $e->getMessage()));
+		}
+
+		// Empty because an operand is absent: the save keeps the stored value and
+		// logs no_match naming it, so the trial says the same and promises no write.
+		if ($value === null) {
+			$reads  = $this->engine->evaluator->referencedProperties($run->rule->getCondition());
+			$absent = (new AbsentOperand())->firstIn(payload: $run->payload, names: $reads);
+			if ($absent !== null) {
+				return $this->result(run: $run, trace: new RuleTrace(verdict: RuleVocabulary::VERDICT_NO_MATCH, operand: $absent, operandValue: 'null'));
+			}
 		}
 
 		return array_replace($this->result(run: $run, trace: RuleTrace::fired()), ['writes' => [$run->rule->getKey() => $value]]);
@@ -286,7 +344,10 @@ final class RuleTrialService implements RuleTrialServiceInterface {
 			$verdict = RuleVocabulary::VERDICT_FIRED;
 		}
 
-		return $this->result(run: $run, trace: $this->engine->tracer->trace(judgement: new ConditionJudgement(condition: $condition, document: $document, verdict: $verdict)));
+		return $this->result(
+			run: $run,
+			trace: $this->engine->tracer->trace(judgement: new ConditionJudgement(condition: $condition, document: $document, verdict: $verdict))
+		);
 	}//end runCondition()
 
 	/**

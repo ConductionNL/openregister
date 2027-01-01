@@ -13,7 +13,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/modelling-composite-identity/specs/objects-crud/spec.md
+ * @spec openspec/specs/objects-crud/spec.md
  */
 
 declare(strict_types=1);
@@ -28,20 +28,22 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Object\ObjectKeyResolver;
 use OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * One match, none, two, and a missing value, through a real evaluator and a doubled read path.
- *
- * @covers \OCA\OpenRegister\Service\Object\ObjectKeyResolver
- * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ObjectKeyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ObjectKeyResolverTest extends TestCase {
 
 	/**
@@ -106,6 +108,12 @@ final class ObjectKeyResolverTest extends TestCase {
 
 		$this->assertSame(['uuid-1', 'uuid-2'], $this->resolver()->resolve(register: $this->register, schema: $this->schema, values: ['gemeentecode' => '0363', 'zaaknummer' => 'Z-1']));
 	}//end testTwoMatchesAreBothReturned()
+
+	public function testEntriesWithoutAUsableUuidAreLeftOut(): void {
+		$this->objects->method('findAll')->willReturn(['a string', ['uuid' => ['nested']], ['id' => 'uuid-3']]);
+
+		$this->assertSame(['uuid-3'], $this->resolver()->resolve(register: $this->register, schema: $this->schema, values: ['gemeentecode' => '0363', 'zaaknummer' => 'Z-1']));
+	}
 
 	public function testAMissingValueIsNamedAndLooksNothingUp(): void {
 		$this->objects->expects($this->never())->method('findAll');

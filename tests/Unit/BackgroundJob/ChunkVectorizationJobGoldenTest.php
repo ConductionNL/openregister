@@ -7,10 +7,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
+use OCA\OpenRegister\Kernel\Contracts\Search\VectorIndexInterface;
+use OCA\OpenRegister\Search\Service\Vectorization\ChunkVectorIndex;
+use OCA\OpenRegister\Search\Service\VectorizationServiceInterface;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\StoredVector;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\ChunkVectorFactory;
-use OCA\OpenRegister\Search\Service\Vectorization\Handlers\ChunkVectorFactoryInterface;
-use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStorageHandlerInterface;
 use OCA\OpenRegister\Files\BackgroundJob\ChunkVectorizationJob;
 use OCA\OpenRegister\Files\Db\Chunk;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
@@ -20,7 +21,9 @@ use OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddings;
 use OCA\OpenRegister\Tests\Unit\Support\RegistersContainerServices;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -35,18 +38,19 @@ use OCA\OpenRegister\Kernel\Contracts\EmbeddingGeneratorInterface;
  * values (log file and line, the run timestamp, the execution time) are masked.
  * Compared with fixtures/chunk-vectorization-job-golden.json; set
  * UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Files\BackgroundJob\ChunkVectorizationJob
- * @covers \OCA\OpenRegister\Files\BackgroundJob\ChunkVectorizationBatch
- * @uses   \OCA\OpenRegister\Files\Db\Chunk
- * @uses \OCA\OpenRegister\Files\BackgroundJob\ChunkAsVectorSource
- * @uses \OCA\OpenRegister\Files\Db\FileSourceOrder
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\ChunkVectorFactory
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\StoredVector
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorChunkPosition
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorPayload
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSubject
  */
+#[CoversClass(\OCA\OpenRegister\Files\BackgroundJob\ChunkVectorizationJob::class)]
+#[CoversClass(\OCA\OpenRegister\Files\BackgroundJob\ChunkVectorizationBatch::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\Chunk::class)]
+#[UsesClass(\OCA\OpenRegister\Files\BackgroundJob\ChunkAsVectorSource::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\FileSourceOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\ChunkVectorFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\StoredVector::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorChunkPosition::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorPayload::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\ChunkVectorIndex::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ChunkVectorizationJobGoldenTest extends TestCase
 {
     use RegistersContainerServices;
@@ -299,8 +303,14 @@ class ChunkVectorizationJobGoldenTest extends TestCase
         $this->registerService(IAppConfig::class, fn () => $config);
         $this->registerService(ChunkStoreInterface::class, fn () => $mapper);
         $this->registerService(EmbeddingGeneratorInterface::class, fn () => $embeddings);
-        $this->registerService(VectorStorageHandlerInterface::class, fn () => $storage);
-        $this->registerService(ChunkVectorFactoryInterface::class, fn () => new ChunkVectorFactory());
+        $this->registerService(
+            VectorIndexInterface::class,
+            fn () => new ChunkVectorIndex(
+                vectorization: $this->createMock(type: VectorizationServiceInterface::class),
+                vectors: new ChunkVectorFactory(),
+                storage: $storage
+            )
+        );
     }//end wire()
 
     /**

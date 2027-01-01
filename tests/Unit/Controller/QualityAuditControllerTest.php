@@ -11,7 +11,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md
+ * @spec openspec/specs/data-quality-scoring/spec.md
  */
 
 declare(strict_types=1);
@@ -22,6 +22,10 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Controller\QualityAuditController;
+use OCA\OpenRegister\Controller\Support\QualityAuditActing;
+use OCA\OpenRegister\Controller\Support\QualityAuditControllerServices;
+use OCA\OpenRegister\Controller\Support\QualityAuditReads;
+use OCA\OpenRegister\Controller\Support\QualityAuditActions;
 use OCA\OpenRegister\Controller\Support\AdministratorOnlyGate;
 use OCA\OpenRegister\Db\QualityAudit;
 use OCA\OpenRegister\Db\QualityAuditFailure;
@@ -30,6 +34,7 @@ use OCA\OpenRegister\Db\QualityAuditRun;
 use OCA\OpenRegister\Db\QualityAuditRunMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Quality\QualityAuditEvaluator;
+use OCA\OpenRegister\Service\Quality\QualityAuditPassRunner;
 use OCA\OpenRegister\Service\Quality\QualityAuditService;
 use OCA\OpenRegister\Service\Quality\QualityAuditStores;
 use OCA\OpenRegister\Service\Quality\QualityScopeMappers;
@@ -86,8 +91,7 @@ final class QualityAuditControllerTest extends TestCase {
 		$stores = new QualityAuditStores($this->audits, $this->runs);
 		$service = new QualityAuditService(
 			$stores,
-			new QualityAuditEvaluator(new QualityScorer()),
-			$this->objects,
+			new QualityAuditPassRunner(new QualityAuditEvaluator(new QualityScorer()), $stores, $this->objects),
 			new QualityScopeMappers(
 				$this->createMock(SchemaMapperInterface::class),
 				$this->createMock(RegisterMapperInterface::class)
@@ -96,11 +100,17 @@ final class QualityAuditControllerTest extends TestCase {
 		);
 
 		return new QualityAuditController(
-			$this->request,
-			new AdministratorOnlyGate($this->userSession, $this->groupManager),
-			$service,
-			$stores,
-			$this->userSession
+			request: $this->request,
+			services: new QualityAuditControllerServices(
+				audits: new QualityAuditReads(
+					service: $service,
+					stores: $stores
+				),
+				acting: new QualityAuditActing(
+					gate: new AdministratorOnlyGate($this->userSession, $this->groupManager),
+					actions: new QualityAuditActions($service, $this->userSession)
+				)
+			)
 		);
 	}
 
@@ -223,5 +233,69 @@ final class QualityAuditControllerTest extends TestCase {
 		$this->audits->expects($this->once())->method('remove');
 
 		$this->assertSame(204, $this->controller()->destroy(3)->getStatus());
+	}
+
+	public function testTheAuditsAndARunsTrendAreListed(): void {
+		$this->signIn('root', true);
+		$this->audits->expects($this->once())->method('findPage')->willReturn([$this->audit()]);
+		$this->audits->method('find')->with(3)->willReturn($this->audit());
+		$run = new QualityAuditRun();
+		$run->setScore(0.5);
+		$this->runs->method('findByAudit')->willReturn([$run]);
+
+		$controller = $this->controller();
+		$audits = $controller->index()->getData()['results'];
+		$runs = $controller->runs(3)->getData()['results'];
+
+		$this->assertSame('audit-3', $audits[0]->getUuid());
+		$this->assertSame([0.5], array_map(static fn (QualityAuditRun $one): ?float => $one->getScore(), $runs));
+	}
+
+	public function testTheFailuresOfARunAreListedWithTheRunsFailedCount(): void {
+		$this->signIn('root', true);
+		$run = new QualityAuditRun();
+		$run->setId(11);
+		$run->setFailed(7);
+		$this->runs->method('find')->with(11)->willReturn($run);
+		$failure = new QualityAuditFailure();
+		$failure->setRecord('b');
+		$this->runs->expects($this->once())->method('findFailures')->with(11)->willReturn([$failure]);
+
+		$data = $this->controller()->failures(11)->getData();
+
+		$this->assertSame(7, $data['total']);
+		$this->assertSame([$failure], $data['results']);
+	}
+
+	public function testAnUnknownRunIsNotFound(): void {
+		$this->signIn('root', true);
+		$this->runs->method('find')->willThrowException(new DoesNotExistException('no'));
+		$this->runs->expects($this->never())->method('findFailures');
+
+		$controller = $this->controller();
+
+		$this->assertSame([404, ['error' => 'Quality audit run not found']], [$controller->failures(12)->getStatus(), $controller->failures(12)->getData()]);
+		$this->assertSame(404, $controller->failuresCsv(12)->getStatus());
+	}
+
+	public function testAValidDeclarationIsCreatedAndAnEditIsSaved(): void {
+		$this->signIn('root', true);
+		$this->params = [
+			'name' => 'Addresses',
+			'population' => ['register' => 'bag', 'schema' => 'address'],
+			'rules' => [['type' => 'required', 'field' => 'postcode']],
+			'tolerance' => 0.95,
+		];
+		$this->audits->method('find')->willReturn($this->audit());
+		$this->audits->expects($this->exactly(2))->method('persist')->willReturnArgument(0);
+
+		$controller = $this->controller();
+		$created = $controller->create();
+		$updated = $controller->update(3);
+
+		$this->assertSame(201, $created->getStatus());
+		$this->assertSame('Addresses', $created->getData()['name']);
+		$this->assertSame(200, $updated->getStatus());
+		$this->assertSame('audit-3', $updated->getData()['uuid']);
 	}
 }

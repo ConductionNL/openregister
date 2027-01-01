@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Quality;
+namespace OCA\OpenRegister\Tests\Unit\Service\Quality;
 
 use OCA\OpenRegister\Service\Quality\QualityListingRequest;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -33,7 +33,6 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Quality\QualityListingWindow;
 use OCA\OpenRegister\Service\Quality\QualityScopeMappers;
-use OCA\OpenRegister\Service\Quality\QualityScorer;
 use OCA\OpenRegister\Service\Quality\QualityStatisticsService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -52,8 +51,8 @@ class QualityStatisticsListingGoldenTest extends TestCase {
 		$register->setSlug('reg');
 		$register->setSchemas([1]);
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn(['x-openregister-quality' => ['thresholds' => ['good' => 0.8, 'fair' => 0.5]]]);
+		$schema = new Schema();
+		$schema->setConfiguration(['x-openregister-quality' => ['thresholds' => ['good' => 0.8, 'fair' => 0.5]]]);
 
 		$registerMapper = $this->createMock(RegisterMapper::class);
 		$registerMapper->method('find')->willReturn($register);
@@ -85,7 +84,6 @@ class QualityStatisticsListingGoldenTest extends TestCase {
 		return new QualityStatisticsService(
 			$objectService,
 			new QualityScopeMappers($schemaMapper, $registerMapper),
-			new QualityScorer(),
 			$this->createMock(LoggerInterface::class)
 		);
 	}//end service()

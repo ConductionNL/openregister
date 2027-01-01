@@ -25,20 +25,28 @@ namespace OCA\OpenRegister\Controller\Support;
 /**
  * The service bundles of the git hub issues API.
  *
- * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-3
+ * @spec openspec/specs/features-roadmap-menu/spec.md
  */
 final class GitHubIssuesControllerServices {
+	/**
+	 * Answers the submit endpoint once the caller is known.
+	 *
+	 * @var GitHubIssueSubmitter
+	 */
+	public readonly GitHubIssueSubmitter $submitter;
+
 	/**
 	 * Bundle the services.
 	 *
 	 * @param GitHubIssuesDomain   $domain   The domain bundle.
 	 * @param GitHubIssuesPlatform $platform The platform bundle.
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-3
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function __construct(
 		public readonly GitHubIssuesDomain $domain,
 		public readonly GitHubIssuesPlatform $platform,
 	) {
+		$this->submitter = new GitHubIssueSubmitter(domain: $domain, platform: $platform);
 	}//end __construct()
 }//end class

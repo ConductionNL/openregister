@@ -70,6 +70,7 @@ class PushClientScriptListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/web-push-delivery/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof BeforeTemplateRenderedEvent === false) {
 			return;

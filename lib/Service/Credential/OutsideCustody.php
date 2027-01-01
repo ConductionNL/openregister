@@ -22,12 +22,15 @@ namespace OCA\OpenRegister\Service\Credential;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\WriteCause;
+use OCP\AppFramework\Utility\ITimeFactory;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use DateTimeImmutable;
 
 /**
  * Validates and reads a credential with `custody: "outside"`.
@@ -41,11 +44,14 @@ use Throwable;
  * is returned to the broker and nowhere else: it is not stored, logged or
  * written back. A failure sets the credential's `lastError` to a fixed
  * sentence and raises CredentialUpstreamException naming the connection.
+ * A successful read stamps the credential's `lastReadAt`, at most once a
+ * minute, so the credential page can say when the vault was last read
+ * without a write on every brokered call.
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The object store's value types, the reader and the two exceptions are the whole path.
- * @SuppressWarnings(PHPMD.StaticAccess) VaultReference::fromArray() is a pure constructor; WriteCause::asLookup() marks a read as such.
+ * @SuppressWarnings(PHPMD.StaticAccess) VaultReference::fromArray() is a pure constructor; (new WriteCause())->asLookup() marks a read as such.
  *
- * @spec openspec/changes/credential-outside-vault-reference/specs/credential-broker/spec.md
+ * @spec openspec/specs/credential-broker/spec.md
  */
 final class OutsideCustody {
 
@@ -71,16 +77,25 @@ final class OutsideCustody {
 	public const READ_FAILED = 'The outside vault could not give the secret for this credential.';
 
 	/**
+	 * Seconds a `lastReadAt` stamp stays fresh: a read within it writes nothing.
+	 *
+	 * @var int
+	 */
+	public const READ_STAMP_INTERVAL = 60;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param CredentialSources $sources The credential objects, the custody leaf and the provider catalogue.
 	 * @param OutsideVaultReader $reader Reads the referenced value from the vault.
 	 * @param LoggerInterface $logger Secret-free diagnostics.
+	 * @param ITimeFactory $clock The time a successful read is stamped with.
 	 */
 	public function __construct(
 		private readonly CredentialSources $sources,
 		private readonly OutsideVaultReader $reader,
 		private readonly LoggerInterface $logger,
+		private readonly ITimeFactory $clock,
 	) {
 	}//end __construct()
 
@@ -91,7 +106,7 @@ final class OutsideCustody {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/credential-outside-vault-reference/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
 	 */
 	public static function isOutside(array $data): bool {
 		return ($data['custody'] ?? null) === self::OUTSIDE;
@@ -107,7 +122,7 @@ final class OutsideCustody {
 	 *
 	 * @throws InvalidArgumentException When a secret is given, or the reference or its connection is not usable.
 	 *
-	 * @spec openspec/changes/credential-outside-vault-reference/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
 	 */
 	public function assertMintable(array $data, #[\SensitiveParameter] ?string $secret): void {
 		if ($secret !== null && $secret !== '') {
@@ -131,8 +146,8 @@ final class OutsideCustody {
 	 * @throws CredentialAccessDeniedException When the reference or its connection is not usable.
 	 * @throws CredentialUpstreamException When the vault cannot give the secret.
 	 *
-	 * @spec openspec/changes/credential-outside-vault-reference/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
-	 * @spec openspec/changes/credential-outside-vault-reference/specs/credential-broker/spec.md#requirement-authorization-is-decided-before-an-outside-secret-is-read
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-authorization-is-decided-before-an-outside-secret-is-read
 	 */
 	public function secretFor(array $data, string $credentialId): string {
 		try {
@@ -149,11 +164,14 @@ final class OutsideCustody {
 		}
 
 		try {
-			return $this->reader->read(connection: $this->vaultConnection(connection: $connection, reference: $reference), reference: $reference);
+			$secret = $this->reader->read(connection: $this->vaultConnection(connection: $connection, reference: $reference), reference: $reference);
 		} catch (CredentialUpstreamException $e) {
 			$this->recordFailure(credentialId: $credentialId);
 			throw new CredentialUpstreamException('The outside vault connection ' . $reference->connection . ' could not give the secret.');
 		}
+
+		$this->recordRead(credentialId: $credentialId);
+		return $secret;
 	}//end secretFor()
 
 	/**
@@ -175,13 +193,39 @@ final class OutsideCustody {
 		}
 
 		$connectionData = $connection->jsonSerialize();
-		$provider = $this->sources->catalogue->get((string)($connectionData['provider'] ?? ''));
-		if ($provider === null || ($provider['kind'] ?? null) !== self::KIND) {
+		if ($this->isVaultConnection(connectionData: $connectionData) === false
+			|| $this->sameHolder(data: $data, connectionData: $connectionData) === false
+		) {
 			return null;
 		}
 
+		return $connectionData;
+	}//end usableConnection()
+
+	/**
+	 * Whether the connection's provider is a vault connection.
+	 *
+	 * @param array<string, mixed> $connectionData The connection's data.
+	 *
+	 * @return bool
+	 */
+	private function isVaultConnection(array $connectionData): bool {
+		$provider = $this->sources->catalogue->get((string)($connectionData['provider'] ?? ''));
+
+		return $provider !== null && ($provider['kind'] ?? null) === self::KIND;
+	}//end isVaultConnection()
+
+	/**
+	 * Whether the connection has the same scope and the same holder (owner, or organisation) as the credential.
+	 *
+	 * @param array<string, mixed> $data           The outside credential's data.
+	 * @param array<string, mixed> $connectionData The connection's data.
+	 *
+	 * @return bool
+	 */
+	private function sameHolder(array $data, array $connectionData): bool {
 		if (self::scopeOf(data: $data) !== self::scopeOf(data: $connectionData)) {
-			return null;
+			return false;
 		}
 
 		$holder = 'owner';
@@ -190,12 +234,9 @@ final class OutsideCustody {
 		}
 
 		$expected = trim((string)($data[$holder] ?? ''));
-		if ($expected === '' || $expected !== trim((string)($connectionData[$holder] ?? ''))) {
-			return null;
-		}
 
-		return $connectionData;
-	}//end usableConnection()
+		return $expected !== '' && $expected === trim((string)($connectionData[$holder] ?? ''));
+	}//end sameHolder()
 
 	/**
 	 * How to reach the vault: the connection's address, login and mount, with its login secret from custody.
@@ -214,17 +255,31 @@ final class OutsideCustody {
 		}
 
 		try {
-			return new OutsideVaultConnection(
-				baseUrl: (string)($connection['instanceBaseUrl'] ?? ''),
-				authMethod: (string)($connection['vaultAuthMethod'] ?? OutsideVaultConnection::AUTH_TOKEN),
-				secret: $secret,
-				roleId: self::stringOrNull(value: ($connection['vaultRoleId'] ?? null)),
-				mount: (string)($connection['vaultMount'] ?? 'secret')
-			);
+			return $this->openVaultConnection(connection: $connection, secret: $secret);
 		} catch (InvalidArgumentException $e) {
 			throw new CredentialUpstreamException('The outside vault connection is not configured correctly.');
 		}
 	}//end vaultConnection()
+
+	/**
+	 * Build the vault connection from the stored settings and its login secret.
+	 *
+	 * @param array<string, mixed> $connection The stored connection.
+	 * @param string               $secret     The login secret.
+	 *
+	 * @return OutsideVaultConnection
+	 *
+	 * @throws InvalidArgumentException When the settings do not make a valid connection.
+	 */
+	private function openVaultConnection(array $connection, string $secret): OutsideVaultConnection {
+		return new OutsideVaultConnection(
+			baseUrl: (string)($connection['instanceBaseUrl'] ?? ''),
+			authMethod: (string)($connection['vaultAuthMethod'] ?? OutsideVaultConnection::AUTH_TOKEN),
+			secret: $secret,
+			roleId: self::stringOrNull(value: ($connection['vaultRoleId'] ?? null)),
+			mount: (string)($connection['vaultMount'] ?? 'secret')
+		);
+	}//end openVaultConnection()
 
 	/**
 	 * A stored credential, past RBAC and multitenancy, or null.
@@ -235,9 +290,9 @@ final class OutsideCustody {
 	 */
 	private function storedCredential(string $credentialId): ?ObjectEntity {
 		try {
-			return WriteCause::asLookup(fn () => $this->sources->objectService->find(
+			return (new WriteCause())->asLookup(fn () => $this->sources->objectService->find(
 				id: $credentialId,
-				options: new ObjectFindOptions(register: CredentialBrokerService::REGISTER, schema: CredentialBrokerService::SCHEMA),
+				options: new ObjectFindOptions(register: CredentialBrokerStoreInterface::REGISTER, schema: CredentialBrokerStoreInterface::SCHEMA),
 				_rbac: false,
 				_multitenancy: false
 			));
@@ -260,21 +315,124 @@ final class OutsideCustody {
 				return;
 			}
 
-			$data = $stored->jsonSerialize();
-			unset($data['@self']);
-			$this->sources->objectService->saveObject(
-				object: array_merge($data, ['lastError' => self::READ_FAILED]),
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: CredentialBrokerService::REGISTER, schema: CredentialBrokerService::SCHEMA),
-					uuid: $stored->getUuid()
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
+			$this->saveCredential(stored: $stored, data: array_merge(self::dataOf(stored: $stored), ['lastError' => self::READ_FAILED]));
 		} catch (Throwable $e) {
 			$this->logger->warning('[CredentialBroker] could not record the outside vault failure on ' . $credentialId);
 		}//end try
 	}//end recordFailure()
+
+	/**
+	 * Stamp `lastReadAt` after a successful read, unless a stamp of the last minute stands.
+	 *
+	 * A stale `lastError` this class left is cleared with it, because the vault
+	 * has just given the secret. Any other `lastError` (an OAuth refresh
+	 * failure, say) is not this class's to clear. A failed write is logged and
+	 * never fails the call: the secret was read, and the caller is owed it.
+	 *
+	 * @param string $credentialId The credential uuid.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
+	 */
+	private function recordRead(string $credentialId): void {
+		try {
+			$stored = $this->storedCredential(credentialId: $credentialId);
+			if ($stored === null) {
+				return;
+			}
+
+			$stamped = $this->stampedRead(data: self::dataOf(stored: $stored));
+			if ($stamped !== null) {
+				$this->saveCredential(stored: $stored, data: $stamped);
+			}
+		} catch (Throwable $e) {
+			$this->logger->warning('[CredentialBroker] could not record the outside vault read on ' . $credentialId);
+		}//end try
+	}//end recordRead()
+
+	/**
+	 * A credential's data with `lastReadAt` stamped now and this class's own `lastError` cleared.
+	 *
+	 * @param array<string, mixed> $data The credential's data, without `@self`.
+	 *
+	 * @return array<string, mixed>|null The stamped data, or null when a stamp of the last minute stands and
+	 *                                    no read failure of this class is left to clear.
+	 */
+	private function stampedRead(array $data): ?array {
+		$now    = $this->clock->now();
+		$failed = (($data['lastError'] ?? null) === self::READ_FAILED);
+		if ($failed === false && $this->stampIsFresh(stamp: $data['lastReadAt'] ?? null, now: $now) === true) {
+			return null;
+		}
+
+		$data['lastReadAt'] = $now->format(DATE_ATOM);
+		if ($failed === true) {
+			unset($data['lastError']);
+		}
+
+		return $data;
+	}//end stampedRead()
+
+	/**
+	 * A stored credential's data without its `@self` metadata, ready to save back.
+	 *
+	 * @param ObjectEntity $stored The stored credential.
+	 *
+	 * @return array<string, mixed> The data.
+	 */
+	private static function dataOf(ObjectEntity $stored): array {
+		$data = $stored->jsonSerialize();
+		unset($data['@self']);
+
+		return $data;
+	}//end dataOf()
+
+	/**
+	 * Write the credential's data back under its own uuid, outside RBAC and multitenancy.
+	 *
+	 * @param ObjectEntity         $stored The stored credential.
+	 * @param array<string, mixed> $data   Its data, without `@self`.
+	 *
+	 * @return void
+	 */
+	private function saveCredential(ObjectEntity $stored, array $data): void {
+		$this->sources->objectService->saveObject(
+			object: $data,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: CredentialBrokerStoreInterface::REGISTER, schema: CredentialBrokerStoreInterface::SCHEMA),
+				uuid: $stored->getUuid()
+			),
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end saveCredential()
+
+	/**
+	 * Whether a stored `lastReadAt` is younger than {@see READ_STAMP_INTERVAL}.
+	 *
+	 * An absent, unparsable or future stamp is not fresh, so it is rewritten.
+	 *
+	 * @param mixed $stamp The stored stamp.
+	 * @param \DateTimeImmutable $now The time of this read.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
+	 */
+	private function stampIsFresh(mixed $stamp, \DateTimeImmutable $now): bool {
+		if (is_string($stamp) === false || trim($stamp) === '') {
+			return false;
+		}
+
+		try {
+			$age = $now->getTimestamp() - (new DateTimeImmutable($stamp))->getTimestamp();
+		} catch (Throwable $e) {
+			return false;
+		}
+
+		return $age >= 0 && $age < self::READ_STAMP_INTERVAL;
+	}//end stampIsFresh()
 
 	/**
 	 * A credential's scope: organisation, or personal for anything else.

@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-proof-of-transfer/spec.md
+ * @spec openspec/specs/edepot-proof-of-transfer/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCA\OpenRegister\Service\Edepot\Transport\TransportResult;
  * transferred; an object missing from the results is refused. A transport
  * that reports no per-object results decides for every object at once.
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-proof-of-transfer/spec.md
+ * @spec openspec/specs/edepot-proof-of-transfer/spec.md
  */
 final class TransferResultProcessor {
 
@@ -67,7 +67,7 @@ final class TransferResultProcessor {
 	 *
 	 * @return array<string,mixed> Updated transfer list.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-proof-of-transfer/spec.md
+	 * @spec openspec/specs/edepot-proof-of-transfer/spec.md
 	 *   (Scenario: Proof created on confirmed transfer)
 	 */
 	public function process(array $transferList, TransferDelivery $delivery): array {
@@ -94,7 +94,7 @@ final class TransferResultProcessor {
 	 *
 	 * @return string|null The error.
 	 */
-	public static function firstError(array $results): ?string {
+	public function firstError(array $results): ?string {
 		return (self::errorsOf(results: $results)[0] ?? null);
 	}//end firstError()
 

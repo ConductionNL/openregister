@@ -17,17 +17,19 @@ use OCA\OpenRegister\Kernel\Contracts\Core\SaveBoundaryInterface;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionPass;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionRunner;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectHistoryServices;
-use OCA\OpenRegister\Service\Object\SearchQueryHandler;
+use OCA\OpenRegister\Service\Object\SearchQueryLensServices;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use ReflectionNamedType;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\Collaborators\ObjectHistoryServices
- * @covers \OCA\OpenRegister\Service\Lifecycle\AutoTransitionPass
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectHistoryServices::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\AutoTransitionPass::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class SaveBoundaryAndRecentLensPortsTest extends TestCase {
 
 	/**
@@ -57,12 +59,12 @@ final class SaveBoundaryAndRecentLensPortsTest extends TestCase {
 	}//end testTheSaveBoundaryIsTypedAsTheCorePort()
 
 	/**
-	 * The search query handler holds the read history as the Core port.
+	 * The search query handler's lens services hold the read history as the Core port.
 	 *
 	 * @return void
 	 */
 	public function testTheRecentLensIsTypedAsTheCorePort(): void {
-		$this->assertSame(ReadHistoryInterface::class, self::typeOf(new \ReflectionProperty(SearchQueryHandler::class, 'readHistory')));
+		$this->assertSame(ReadHistoryInterface::class, self::typeOf(new \ReflectionProperty(SearchQueryLensServices::class, 'readHistory')));
 	}//end testTheRecentLensIsTypedAsTheCorePort()
 
 	/**

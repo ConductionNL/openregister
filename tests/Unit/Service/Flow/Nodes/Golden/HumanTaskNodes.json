@@ -37,6 +37,7 @@
                 "routingStrategy",
                 "routingFallback",
                 "performerType",
+                "requiredMandate",
                 "priority",
                 "dueAt",
                 "expiresAt",
@@ -45,6 +46,7 @@
                 "outcomes",
                 "outcomeKey",
                 "failOnReject",
+                "failOnWithdraw",
                 "heartbeatMinutes",
                 "advance",
                 "sla",
@@ -139,6 +141,12 @@
                     "help": "Who gets the task when the strategy finds nobody."
                 },
                 {
+                    "key": "requiredMandate",
+                    "label": "Required mandate",
+                    "type": "text",
+                    "help": "A catalogue permission a delegate or stand-in must hold on the subject. Empty: read access."
+                },
+                {
                     "key": "priority",
                     "label": "Priority",
                     "type": "text",
@@ -187,6 +195,12 @@
                     "help": "Off by default: being told \"no\" is usually the flow working, not breaking. Route on the outcome instead."
                 },
                 {
+                    "key": "failOnWithdraw",
+                    "label": "Treat a withdrawn task as a failure",
+                    "type": "boolean",
+                    "help": "Off by default: a task that is cancelled without an answer continues the flow with \"decided\" false. On, the step fails instead."
+                },
+                {
                     "key": "advance",
                     "label": "Continue after the answer",
                     "type": "text",
@@ -202,7 +216,7 @@
                     "key": "formSchema",
                     "label": "Subject schema",
                     "type": "select",
-                    "optionsFrom": "/apps/openregister/api/schemas",
+                    "optionsFrom": "/apps/openregister/api/v1/schemas",
                     "help": "The schema the fields belong to. Required for a field form."
                 },
                 {

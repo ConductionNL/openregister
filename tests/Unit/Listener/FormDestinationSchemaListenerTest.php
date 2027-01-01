@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
+ * @spec openspec/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
  */
 
 declare(strict_types=1);
@@ -28,16 +28,16 @@ use OCA\OpenRegister\Listener\FormDestinationSchemaListener;
 use OCA\OpenRegister\Service\Form\FormDependentsCheck;
 use OCA\OpenRegister\Service\Form\FormDependentsCheckInterface;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Listener\FormDestinationSchemaListener
- * @uses \OCA\OpenRegister\Event\SchemaUpdatedEvent
- * @uses \OCA\OpenRegister\Db\Schema
- */
+#[CoversClass(\OCA\OpenRegister\Listener\FormDestinationSchemaListener::class)]
+#[UsesClass(\OCA\OpenRegister\Event\SchemaUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class FormDestinationSchemaListenerTest extends TestCase {
 
 	private ContainerInterface&MockObject $container;

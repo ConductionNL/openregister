@@ -27,11 +27,17 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\SaveObject;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRecords;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveCall;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveFlags;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
+use OCA\OpenRegister\Service\ObjectSource\SourcedObjectUpdate;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use OCA\OpenRegister\Service\ObjectSource\WritableObjectSourceProvider;
+use OCA\OpenRegister\Tests\Support\AuditChangeCalls;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionClass;
@@ -39,17 +45,22 @@ use RuntimeException;
 
 /**
  * Object-source delegation, golden.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry
- * @uses \OCA\OpenRegister\Service\ObjectSource\SourcedTable
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSourceChange
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\SourcedTable::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSourceChange::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChange::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveFlags::class)]
 final class SaveObjectObjectSourceDelegationTest extends TestCase {
 
 	/**
@@ -148,10 +159,10 @@ final class SaveObjectObjectSourceDelegationTest extends TestCase {
 			 *
 			 * @return ObjectEntity The updated row.
 			 */
-			public function update(SourcedTable $source, string $id, array $data): ObjectEntity {
-				$this->test->calls[] = ['update', $id, $source->config];
+			public function update(SourcedTable $source, SourcedObjectUpdate $update): ObjectEntity {
+				$this->test->calls[] = ['update', $update->id, $source->config];
 				$entity = new ObjectEntity();
-				$entity->setUuid($id);
+				$entity->setUuid($update->id);
 
 				return $entity;
 			}
@@ -180,18 +191,27 @@ final class SaveObjectObjectSourceDelegationTest extends TestCase {
 		$registry = new ObjectSourceRegistry(logger: new NullLogger());
 		$registry->addProvider($this->provider());
 		$audit = $this->createMock(AuditTrailMapper::class);
-		$audit->method('createAuditTrail')->willReturnCallback(
-			function (?ObjectEntity $old, ?ObjectEntity $new, string $action) {
-				$this->rows[] = [$old?->getUuid(), $new?->getUuid(), $action];
+		$audit->method('recordChange')->willReturnCallback(
+			AuditChangeCalls::positional(
+				function (?ObjectEntity $old, ?ObjectEntity $new, string $action) {
+					$this->rows[] = [$old?->getUuid(), $new?->getUuid(), $action];
 
-				return new \OCA\OpenRegister\Db\AuditTrail();
-			}
+					return new \OCA\OpenRegister\Db\AuditTrail();
+				}
+			)
 		);
 		$reflection = new ReflectionClass(SaveObject::class);
 		$service = $reflection->newInstanceWithoutConstructor();
-		$reflection->getProperty('objectSourceRegistry')->setValue($service, $registry);
+		$reflection->getProperty('runtime')->setValue($service, new SaveObjectRuntime(
+			cacheHandler: $this->createMock(type: \OCA\OpenRegister\Service\Object\CacheHandlerInterface::class),
+			objectSourceRegistry: $registry
+		));
 		$reflection->getProperty('logger')->setValue($service, new NullLogger());
-		$reflection->getProperty('auditTrailMapper')->setValue($service, $audit);
+		$reflection->getProperty('records')->setValue($service, new SaveObjectRecords(
+			auditTrailMapper: $audit,
+			settingsService: $this->createMock(type: \OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface::class),
+			tmloService: $this->createMock(type: \OCA\OpenRegister\Kernel\Contracts\Core\ObjectArchivalMetadataInterface::class)
+		));
 
 		$schema = new Schema();
 		$schema->setSlug('permits');

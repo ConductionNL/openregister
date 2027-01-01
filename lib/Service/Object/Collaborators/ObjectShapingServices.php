@@ -35,14 +35,12 @@ final class ObjectShapingServices {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param DataManipulationHandler $dataManipHandler   Handler for data manipulation operations.
 	 * @param UtilityHandler          $utilityHandler     Handler for utility operations.
 	 * @param DateTimeNormalizer      $dateTimeNormalizer Normaliser for user-supplied datetime input.
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function __construct(
-		public readonly DataManipulationHandler $dataManipHandler,
 		public readonly UtilityHandler $utilityHandler,
 		public readonly DateTimeNormalizer $dateTimeNormalizer,
 	) {

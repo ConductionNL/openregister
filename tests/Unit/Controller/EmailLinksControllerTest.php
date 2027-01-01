@@ -38,6 +38,7 @@ use OCA\OpenRegister\Service\EmailLinkService;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\EmailLinksControllerFactory;
+use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -103,12 +104,12 @@ class EmailLinksControllerTest extends TestCase {
 		$this->objectService->method('getObject')->willReturn($object);
 
 		$permissions = $this->createMock(PermissionHandler::class);
-		$permissions->method('hasPermission')->willReturnCallback(
+		$permissions->method('hasPermission')->willReturnCallback(PermissionAskArgs::spread(
 			function (Schema $schema, string $action): bool {
 				$this->askedActions[] = $action;
 				return $action === 'update' ? $this->mayUpdate : true;
 			}
-		);
+		));
 
 		$this->controller = EmailLinksControllerFactory::create(
 			'openregister',
@@ -204,4 +205,62 @@ class EmailLinksControllerTest extends TestCase {
 		$this->assertSame(404, $response->getStatus());
 		$this->assertSame('Account not found', $response->getData()['error']);
 	}//end testMailboxesMapsAServiceExceptionCodeToTheHttpStatus()
+
+	public function testMessagesAnswers501WithoutMail(): void {
+		$this->service->method('isMailAvailable')->willReturn(false);
+		$this->service->expects($this->never())->method('getMessagesForMailbox');
+		$this->assertSame(501, $this->controller->messages('3')->getStatus());
+	}//end testMessagesAnswers501WithoutMail()
+
+	public function testMessagesNeedsAMailbox(): void {
+		$this->service->method('isMailAvailable')->willReturn(true);
+		$this->service->expects($this->never())->method('getMessagesForMailbox');
+		$this->givenParams([]);
+
+		$response = $this->controller->messages('3');
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame(['error' => 'mailbox query parameter is required'], $response->getData());
+	}//end testMessagesNeedsAMailbox()
+
+	public function testMessagesReadsOnePageOfTheMailbox(): void {
+		$this->service->method('isMailAvailable')->willReturn(true);
+		$this->givenParams(['mailbox' => 'INBOX', 'cursor' => 120, 'limit' => '25']);
+		$this->service->expects($this->once())->method('getMessagesForMailbox')
+			->with(
+				$this->callback(
+					static fn (\OCA\OpenRegister\Service\MailboxPage $page): bool => $page->accountId === 3
+						&& $page->mailbox === 'INBOX' && $page->cursorId() === 120 && $page->limit() === 25
+				)
+			)
+			->willReturn(['results' => [['id' => 121]], 'nextCursor' => null]);
+
+		$response = $this->controller->messages('3');
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(['results' => [['id' => 121]], 'nextCursor' => null], $response->getData());
+	}//end testMessagesReadsOnePageOfTheMailbox()
+
+	public function testMessagesStartsAtTheTopWithFiftyByDefault(): void {
+		$this->service->method('isMailAvailable')->willReturn(true);
+		$this->givenParams(['mailbox' => 'Sent']);
+		$this->service->expects($this->once())->method('getMessagesForMailbox')
+			->with($this->callback(static fn (\OCA\OpenRegister\Service\MailboxPage $page): bool => $page->cursorId() === 0 && $page->limit() === 50))
+			->willReturn([]);
+		$this->assertSame(200, $this->controller->messages('3')->getStatus());
+	}//end testMessagesStartsAtTheTopWithFiftyByDefault()
+
+	public function testMessagesMapsAServiceFailureByItsCode(): void {
+		$this->service->method('isMailAvailable')->willReturn(true);
+		$this->givenParams(['mailbox' => 'INBOX']);
+		$this->service->method('getMessagesForMailbox')->willThrowException(new Exception('Not your account', 403));
+
+		$response = $this->controller->messages('3');
+		$this->assertSame(403, $response->getStatus());
+		$this->assertSame(['error' => 'Not your account'], $response->getData());
+	}//end testMessagesMapsAServiceFailureByItsCode()
+
+	private function givenParams(array $params): void {
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
+		);
+	}//end givenParams()
 }//end class

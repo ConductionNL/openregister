@@ -6,10 +6,9 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="navigationStore.modal === 'exportConfiguration'"
-		name="export-configuration-dialog"
-		:title="t('openregister', 'Export Configuration')"
+		:name="t('openregister', 'Export configuration')"
 		size="small"
 		noClose>
 		<NcNoteCard v-if="errorMessage" type="error">
@@ -17,17 +16,25 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 		</NcNoteCard>
 
 		<div class="formContainer">
-			<p v-if="configTitle">Export configuration "{{ configTitle }}"?</p>
+			<p v-if="configTitle">
+				{{
+					t('openregister', 'Export configuration "{title}"?', {
+						title: configTitle,
+					})
+				}}
+			</p>
 
 			<NcCheckboxRadioSwitch
 				:modelValue="includeObjects"
 				@update:modelValue="includeObjects = $event">
-				Include related objects
+				{{ t('openregister', 'Include related objects') }}
 			</NcCheckboxRadioSwitch>
 		</div>
 
 		<template #actions>
-			<CloseCancelButton label="Cancel" @click="closeModal" />
+			<CloseCancelButton
+				:label="t('openregister', 'Cancel')"
+				@click="closeModal" />
 			<BusyButton
 				:busy="loading"
 				:disabled="loading || !isValid"
@@ -36,13 +43,14 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 				<template #icon>
 					<Export :size="20" />
 				</template>
-				Export
+				{{ t('openregister', 'Export') }}
 			</BusyButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 /**
  * The file name of an export: the one the server names, or a dated default.
  *
@@ -76,11 +84,7 @@ function downloadExport(response, id) {
 	window.URL.revokeObjectURL(downloadUrl)
 }
 
-import {
-	NcCheckboxRadioSwitch,
-	NcDialog,
-	NcNoteCard,
-} from '@nextcloud/vue'
+import { NcCheckboxRadioSwitch, NcNoteCard } from '@nextcloud/vue'
 import Export from 'vue-material-design-icons/Export.vue'
 import BusyButton from '../../components/shared/BusyButton.vue'
 import CloseCancelButton from '../../components/shared/CloseCancelButton.vue'
@@ -94,7 +98,7 @@ import CloseCancelButton from '../../components/shared/CloseCancelButton.vue'
  */
 function requestExport(id, includeObjects) {
 	// Generate the export URL with query parameters
-	const url = generateUrl(`/apps/openregister/api/configurations/${id}/export`)
+	const url = generateUrl(`/apps/openregister/api/v1/configurations/${id}/export`)
 	const params = { includeObjects }
 
 	// Make the API call
@@ -117,14 +121,14 @@ function exportFailureText(error) {
 	return (
 		error.response?.data?.error
 		|| error.message
-		|| 'Failed to export configuration'
+		|| t('openregister', 'Failed to export configuration')
 	)
 }
 
 export default {
 	name: 'ExportConfiguration',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 		NcCheckboxRadioSwitch,
 		// Icons
@@ -186,7 +190,7 @@ export default {
 		 */
 		async exportConfiguration() {
 			if (!configurationStore.configurationItem?.id) {
-				this.error = 'Invalid configuration selected'
+				this.error = t('openregister', 'Invalid configuration selected')
 				return
 			}
 

@@ -13,10 +13,11 @@ use DateTime;
 use OCA\OpenRegister\Mcp\Db\Conversation;
 use OCA\OpenRegister\Mcp\Db\ConversationMapper;
 use OCA\OpenRegister\Mcp\Service\Chat\ConversationManagementHandler;
-use OCA\OpenRegister\Mcp\Service\Chat\ResponseGenerationHandler;
 use OCA\OpenRegister\Notifications\Db\Message;
 use OCA\OpenRegister\Notifications\Db\MessageMapperInterface;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -27,17 +28,17 @@ use OCA\OpenRegister\Kernel\Contracts\Value\TitleClaim;
 /**
  * Pins the observable outcomes of title generation, unique-title numbering
  * and the summarisation trigger without reaching a real LLM endpoint.
- *
- * @covers \OCA\OpenRegister\Mcp\Service\Chat\ConversationManagementHandler
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\TitleClaim
- * @uses \OCA\OpenRegister\Mcp\Db\Conversation
- * @uses \OCA\OpenRegister\Mcp\Service\Chat\ConversationStores
- * @uses \OCA\OpenRegister\Mcp\Service\Chat\FireworksBaseUrl
- * @uses \OCA\OpenRegister\Mcp\Service\Chat\PromptTarget
- * @uses \OCA\OpenRegister\Notifications\Db\Message
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\Service\Chat\ConversationManagementHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\ChatProviderConfigs::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\TitleClaim::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Db\Conversation::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\ConversationStores::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\FireworksBaseUrl::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\PromptTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\Message::class)]
 class ConversationManagementHandlerCharacterisationTest extends TestCase
 {
 
@@ -47,8 +48,8 @@ class ConversationManagementHandlerCharacterisationTest extends TestCase
     /** @var MessageMapperInterface&MockObject */
     private MessageMapperInterface $messageMapper;
 
-    /** @var SettingsServiceInterface&MockObject */
-    private SettingsServiceInterface $settings;
+    /** @var AppSettingsInterface&MockObject */
+    private AppSettingsInterface $settings;
 
     /** @var LoggerInterface&MockObject */
     private LoggerInterface $logger;
@@ -60,7 +61,7 @@ class ConversationManagementHandlerCharacterisationTest extends TestCase
     {
         $this->conversationMapper = $this->createMock(ConversationMapper::class);
         $this->messageMapper      = $this->createMock(MessageMapperInterface::class);
-        $this->settings           = $this->createMock(SettingsServiceInterface::class);
+        $this->settings           = $this->createMock(AppSettingsInterface::class);
         $this->logger             = $this->createMock(LoggerInterface::class);
         $this->logged             = [];
         foreach (['info', 'warning', 'error'] as $level) {
@@ -81,7 +82,6 @@ class ConversationManagementHandlerCharacterisationTest extends TestCase
         		$this->messageMapper,
         	),
         	$this->settings,
-        	$this->createMock(ResponseGenerationHandler::class),
         	$this->logger,
         );
     }
@@ -246,7 +246,7 @@ class ConversationManagementHandlerCharacterisationTest extends TestCase
             'ollama no url'  => [['chatProvider' => 'ollama'], 'Ollama URL not configured'],
             'openai no key'  => [['chatProvider' => 'openai', 'openaiConfig' => ['apiKey' => '']], 'OpenAI API key not configured'],
             'fireworks no key' => [['chatProvider' => 'fireworks'], 'Fireworks AI API key not configured'],
-            'fireworks call' => [['chatProvider' => 'fireworks', 'fireworksConfig' => ['apiKey' => 'k']], 'callFireworksChatAPI'],
+            'fireworks call' => [['chatProvider' => 'fireworks', 'fireworksConfig' => ['apiKey' => 'k', 'baseUrl' => 'http://127.0.0.1:1']], ''],
             'ollama call'    => [['chatProvider' => 'ollama', 'ollamaConfig' => ['url' => 'http://127.0.0.1:1']], ''],
         ];
     }

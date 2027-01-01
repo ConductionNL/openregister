@@ -22,21 +22,28 @@ use OCA\OpenRegister\Service\RegisterServiceStorage;
 use OCP\DB\IPreparedStatement;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Records the SQL, fetched rows, log lines and result of getSchemaObjectCounts(), per scenario,
  * against fixtures/register-schema-object-counts-golden.json. Set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Service\RegisterService
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Serializer\RegisterSerializer
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Service\RegisterServiceHelpers
- * @uses \OCA\OpenRegister\Service\RegisterServiceStorage
- * @uses \OCA\OpenRegister\Service\SchemaObjectTally
  */
+#[CoversClass(\OCA\OpenRegister\Service\RegisterService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Serializer\RegisterSerializer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterServiceHelpers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterServiceStorage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaObjectTally::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CatalogueScope::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\RegisterFolderKeeper::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\RegisterPayload::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\RegisterSchemaObjectCounter::class)]
 class RegisterServiceSchemaObjectCountsGoldenTest extends TestCase {
 
 	/**
@@ -151,9 +158,7 @@ class RegisterServiceSchemaObjectCountsGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider scenarios
-	 */
+	#[DataProvider('scenarios')]
 	public function testSchemaObjectCountsGolden(array $s): void {
 		$schemas = [];
 		foreach ($s['schemas'] as $schema) {

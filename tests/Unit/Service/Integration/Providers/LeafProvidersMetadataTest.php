@@ -23,11 +23,11 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/integration-calendar/tasks.md
- * @spec openspec/changes/integration-contacts/tasks.md
- * @spec openspec/changes/integration-deck/tasks.md
- * @spec openspec/changes/integration-email/tasks.md
- * @spec openspec/changes/integration-openproject/tasks.md
+ * @spec openspec/specs/integration-calendar/spec.md
+ * @spec openspec/specs/integration-contacts/spec.md
+ * @spec openspec/specs/integration-deck/spec.md
+ * @spec openspec/specs/integration-email/spec.md
+ * @spec openspec/specs/integration-openproject/spec.md
  */
 
 declare(strict_types=1);
@@ -70,6 +70,7 @@ use OCP\App\IAppManager;
 use OCP\IDBConnection;
 use OCP\IL10N;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -407,6 +408,8 @@ class LeafProvidersMetadataTest extends TestCase {
 		$this->assertSame('comms', $provider->getGroup());
 		$this->assertSame('contacts', $provider->getRequiredApp());
 		$this->assertSame('link-table', $provider->getStorageStrategy());
+		// No extra permission: access inherits from object RBAC and the address books' own permissions.
+		$this->assertNull(actual: $provider->requiresPermission());
 	}//end testContactsProviderMetadata()
 
 	public function testContactsProviderListReturnsResultsArray(): void {
@@ -451,12 +454,13 @@ class LeafProvidersMetadataTest extends TestCase {
 		$provider = new EmailProvider(
 			emailService: $service,
 			emailLinkService: $linkService,
-			appManager: $this->buildAppManager(['mail']),
 			l10n: $this->buildL10n(),
 		);
 
 		$this->assertSame('email', $provider->getId());
 		$this->assertSame('Email', $provider->getIcon());
+		// No provider permission: access inherits from object RBAC and the Mail app.
+		$this->assertNull($provider->requiresPermission());
 		$this->assertTrue($provider->isEnabled());
 		$this->assertSame(
 			['items' => [['id' => 9]], 'total' => 1, 'nextCursor' => null],
@@ -487,9 +491,12 @@ class LeafProvidersMetadataTest extends TestCase {
 		$this->assertSame('openproject', $provider->getOpenConnectorSource());
 		$this->assertTrue($provider->isEnabled());
 
-		$auth = $provider->authRequirements();
-		$this->assertSame('external', $auth['type']);
-		$this->assertSame('openproject', $auth['source']);
+		$this->assertSame(
+			['type' => 'external', 'configuredVia' => 'openconnector', 'source' => 'openproject', 'supports' => ['oauth2', 'api-key']],
+			$provider->authRequirements()
+		);
+		// No provider permission: OpenProject's own ACLs govern per-WP visibility.
+		$this->assertNull($provider->requiresPermission());
 	}//end testOpenProjectProviderMetadata()
 
 	/**
@@ -576,9 +583,8 @@ class LeafProvidersMetadataTest extends TestCase {
 	 * @param string $storage Expected storage strategy.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider greenfieldStubProvider
 	 */
+	#[DataProvider('greenfieldStubProvider')]
 	public function testGreenfieldProviderContract(
 		string $class,
 		string $id,
@@ -597,6 +603,10 @@ class LeafProvidersMetadataTest extends TestCase {
 		$this->assertSame($requiredApp, $provider->getRequiredApp());
 		$this->assertSame($storage, $provider->getStorageStrategy());
 		$this->assertNull($provider->getOpenConnectorSource());
+		// No provider-specific permission: the object's own RBAC (and for
+		// link-table leaves such as Photos, the linked item's own sharing)
+		// governs access (integration-photos, Permission Inheritance).
+		$this->assertNull($provider->requiresPermission());
 		$this->assertTrue($provider->isEnabled());
 		// Stubs return an empty list; mutation methods inherit
 		// NotImplementedException from AbstractIntegrationProvider.
@@ -616,17 +626,9 @@ class LeafProvidersMetadataTest extends TestCase {
 	 * @param string $requiredApp Expected required app.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider greenfieldStubProvider
 	 */
-	public function testGreenfieldProviderHidesWhenRequiredAppMissing(
-		string $class,
-		string $id,
-		string $label,
-		string $icon,
-		string $group,
-		string $requiredApp,
-	): void {
+	#[DataProvider('greenfieldStubProvider')]
+	public function testGreenfieldProviderHidesWhenRequiredAppMissing(string $class, string $id, string $label, string $icon, string $group, string $requiredApp, string $storage): void {
 		$provider = $this->buildGreenfieldProviderMissingApp($class);
 
 		$this->assertFalse($provider->isEnabled());

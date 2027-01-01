@@ -127,12 +127,13 @@ class AnonymisationLogMapper extends QBMapper {
 	/**
 	 * Insert a new anonymisation log row.
 	 *
-	 * @param Entity $entity The AnonymisationLog entity
+	 * @param AnonymisationLog $entity The AnonymisationLog entity
 	 *
 	 * @return AnonymisationLog
 	 *
 	 * @psalm-suppress PossiblyUnusedReturnValue
 	 */
+	#[\Override]
 	public function insert(Entity $entity): Entity {
 		if ($entity instanceof AnonymisationLog) {
 			$entity->setCreated(new DateTime());

@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 declare(strict_types=1);
@@ -183,6 +183,65 @@ class PermissionHandlerTokenCeilingTest extends TestCase {
 			'and neither is the owner of their own object'
 		);
 	}//end testWithoutATokenTheAdminAndTheOwnerAreUnaffected()
+
+	/**
+	 * A read-only token reads a default-open schema and is refused its writes.
+	 *
+	 * A schema without an authorization block is open. Narrowed by a grant that
+	 * still permits `read`, the block carries the marker and no rule of its own;
+	 * read as "configured" it refused every verb, the token's own included, so
+	 * the token listed nothing and got 404 on a single read (or-12, live).
+	 *
+	 * @return void
+	 */
+	public function testAReadOnlyTokenReadsADefaultOpenSchema(): void {
+		$block = (new TokenGrantNarrower())->narrow(authorization: null, use: new TokenGrantUse(grant: new TokenGrant(
+				verbs: ['read'],
+				terms: new TokenGrantTerms(expiresAt: new DateTimeImmutable('+30 days')),
+				tokenId: 'leverancier'
+			), target: new TokenGrantTarget(schemaSlug: 'zaak', registerSlug: 'zaken')));
+
+		$this->assertTrue(condition: TokenGrantNarrower::declaresNoRules(authorization: $block));
+		$this->assertTrue(
+			condition: $this->handler()->hasGroupPermission(
+				request: (new GroupRuleRequest(authorization: $block, action: 'read'))
+					->forGroup(groupId: 'leveranciers', userGroup: 'leveranciers')
+					->forUser(userId: 'leverancier', objectOwner: null)
+			),
+			message: 'the verb the token holds is open on a schema that declares no rules'
+		);
+		$this->assertFalse(
+			condition: $this->handler()->hasGroupPermission(
+				request: (new GroupRuleRequest(authorization: $block, action: 'update'))
+					->forGroup(groupId: 'leveranciers', userGroup: 'leveranciers')
+					->forUser(userId: 'leverancier', objectOwner: 'leverancier')
+			),
+			message: 'and the ceiling still refuses the verbs it does not hold'
+		);
+	}//end testAReadOnlyTokenReadsADefaultOpenSchema()
+
+	/**
+	 * A token that permits no verb on a default-open schema closes it.
+	 *
+	 * @return void
+	 */
+	public function testATokenOutsideItsScopeLeavesADefaultOpenSchemaClosed(): void {
+		$block = (new TokenGrantNarrower())->narrow(authorization: null, use: new TokenGrantUse(grant: new TokenGrant(
+				verbs: ['read'],
+				reach: new TokenGrantReach(schemas: ['contract']),
+				terms: new TokenGrantTerms(expiresAt: new DateTimeImmutable('+30 days')),
+				tokenId: 'leverancier'
+			), target: new TokenGrantTarget(schemaSlug: 'zaak', registerSlug: 'zaken')));
+
+		$this->assertFalse(condition: TokenGrantNarrower::declaresNoRules(authorization: $block));
+		$this->assertFalse(
+			condition: $this->handler()->hasGroupPermission(
+				request: (new GroupRuleRequest(authorization: $block, action: 'read'))
+					->forGroup(groupId: 'leveranciers', userGroup: 'leveranciers')
+					->forUser(userId: 'leverancier', objectOwner: null)
+			)
+		);
+	}//end testATokenOutsideItsScopeLeavesADefaultOpenSchemaClosed()
 
 	/**
 	 * An expired token is refused even the verb it names.

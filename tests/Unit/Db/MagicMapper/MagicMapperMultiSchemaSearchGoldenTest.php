@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
@@ -32,27 +33,29 @@ use OCA\OpenRegister\Exception\EncryptedFieldFilterException;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Db\MagicMapper\MultiSchemaSearch;
 use ReflectionMethod;
 use ReflectionProperty;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnSql
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe
- * @uses   \OCA\OpenRegister\Db\MagicMapper\SearchFolding
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableCreator
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Exception\EncryptedFieldFilterException
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MultiSchemaSearch
- * @uses \OCA\OpenRegister\Db\Register\RegisterJson
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchFolding::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableCreator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\EncryptedFieldFilterException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MultiSchemaSearch::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\PropertySourceConfigShape::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class MagicMapperMultiSchemaSearchGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/multi-schema-search-golden.json';
@@ -70,6 +73,8 @@ class MagicMapperMultiSchemaSearchGoldenTest extends TestCase {
 			'no schema survives' => [[$search, $count, [], [5, 6]], [true, true], null],
 			'membership fails' => [[$search, $count, [], [2]], [true, true], 'membership'],
 			'encrypted filter' => [[$search, $count, [], [2, 3]], [true, true], 'encrypted'],
+			'property filter, counted first' => [[$search + ['status' => 'open'], $count + ['status' => 'open'], [], [2, 3]], [true, true], null],
+			'property filter on an encrypted field, refused before the search' => [[$search + ['bsn' => '1'], $count + ['bsn' => '1'], [], [2, 3]], [true, true], 'encrypted'],
 		];
 	}//end cases()
 
@@ -192,7 +197,7 @@ class MagicMapperMultiSchemaSearchGoldenTest extends TestCase {
 		);
 
 		foreach (['db' => $db, 'logger' => $logger, 'registerMapper' => $registers, 'schemaMapper' => $schemas] as $prop => $value) {
-			(new ReflectionProperty(MagicMapper::class, $prop))->setValue($mapper, $value);
+			MagicMapperFields::set($prop, $mapper, $value);
 		}
 
 		return $mapper;

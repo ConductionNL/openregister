@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 
 declare(strict_types=1);
@@ -30,17 +30,19 @@ use OCA\OpenRegister\Service\Oas\ProblemDetailsBuilderInterface;
 use OCA\OpenRegister\Service\Resilience\DependencyUnavailableException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\LoadSheddingMiddleware
- * @covers \OCA\OpenRegister\Service\Resilience\DependencyUnavailableException
- * @uses   \OCA\OpenRegister\Service\Oas\ProblemDescription
- * @uses   \OCA\OpenRegister\Service\Oas\ProblemDetailsBuilder
- * @uses   \OCA\OpenRegister\Service\Oas\ProblemStatement
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\LoadSheddingMiddleware::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Resilience\DependencyUnavailableException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ProblemDescription::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\ProblemDetailsBuilder::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ProblemStatement::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerKeys::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class LoadSheddingMiddlewareTest extends TestCase {
 
 	/**
@@ -136,4 +138,19 @@ class LoadSheddingMiddlewareTest extends TestCase {
 			exception: new RuntimeException('not mine')
 		);
 	}//end testAnotherExceptionIsRethrown()
-}//end class
+
+	/**
+	 * Without a pressure meter nothing is shed and a response passes through unchanged.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAPressureMeterNothingIsShed(): void {
+		$controller = $this->createMock(\OCP\AppFramework\Controller::class);
+		$response   = new JSONResponse(['ok' => true]);
+		$middleware = $this->middleware();
+
+		$middleware->beforeController($controller, 'index');
+
+		$this->assertSame($response, $middleware->afterController($controller, 'index', $response));
+	}
+}

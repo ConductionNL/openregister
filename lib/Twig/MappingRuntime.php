@@ -86,7 +86,7 @@ class MappingRuntime implements RuntimeExtensionInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.CamelCaseMethodName)
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-mapping/spec.md
+	 * @spec openspec/specs/flow-mapping/spec.md
 	 */
 	public function json_decode(string $input): array {
 		return (array)json_decode(json: $input, associative: true);
@@ -104,7 +104,7 @@ class MappingRuntime implements RuntimeExtensionInterface {
 	 *
 	 * @return string The slug.
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-mapping/spec.md
+	 * @spec openspec/specs/flow-mapping/spec.md
 	 */
 	public function createSlug(string $text): string {
 		// Convert to lowercase.
@@ -152,6 +152,19 @@ class MappingRuntime implements RuntimeExtensionInterface {
 	}//end b64dec()
 
 	/**
+	 * Returns its argument, so a rule that is one `structured()` call keeps the value's native type.
+	 *
+	 * @param mixed $value Any value.
+	 *
+	 * @return mixed The same value.
+	 *
+	 * @spec openspec/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
+	 */
+	public function structured(mixed $value): mixed {
+		return $value;
+	}//end structured()
+
+	/**
 	 * Decodes a JSON string to an array.
 	 *
 	 * @param string $input The JSON string input.
@@ -180,7 +193,11 @@ class MappingRuntime implements RuntimeExtensionInterface {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function executeMapping(Mapping|array|string|int $mapping, array $input, bool $list = false): array {
-		return $this->mappingService->executeMapping(mapping: $this->resolveMapping(mapping: $mapping), input: $input, list: $list);
+		if ($list === true) {
+			return $this->mappingService->executeListMapping(mapping: $this->resolveMapping(mapping: $mapping), input: $input);
+		}
+
+		return $this->mappingService->executeMapping(mapping: $this->resolveMapping(mapping: $mapping), input: $input);
 	}//end executeMapping()
 
 	/**

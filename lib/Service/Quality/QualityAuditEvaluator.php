@@ -21,14 +21,14 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md
+ * @spec openspec/specs/data-quality-scoring/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Quality;
 
-use DateTimeImmutable;
+use OCA\OpenRegister\Kernel\Contracts\Core\QualityScorerInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 
 /**
@@ -38,7 +38,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
  * 1. The population score is the mean of the records' scores over the whole
  * rule set; a run passes when that score reaches the tolerance.
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md
+ * @spec openspec/specs/data-quality-scoring/spec.md
  */
 class QualityAuditEvaluator {
 
@@ -47,7 +47,7 @@ class QualityAuditEvaluator {
 	 *
 	 * @var array<int, string>
 	 */
-	public const RULE_TYPES = ['required', 'format', 'freshness'];
+	public const RULE_TYPES = QualityAuditDefinitionCheck::RULE_TYPES;
 
 	/**
 	 * A run that reached its tolerance.
@@ -84,83 +84,38 @@ class QualityAuditEvaluator {
 	 *
 	 * @return array<int, string> The faults; empty when the audit can be saved.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
 	 */
 	public function definitionFaults(array $audit): array {
-		$faults = [];
-		if (trim((string)($audit['name'] ?? '')) === '') {
-			$faults[] = 'name: an audit needs a name.';
-		}
-
-		$faults = array_merge($faults, $this->populationFaults(population: ($audit['population'] ?? null)));
-		$faults = array_merge($faults, $this->ruleFaults(rules: ($audit['rules'] ?? null)));
-
-		$tolerance = ($audit['tolerance'] ?? null);
-		if ((is_int($tolerance) === false && is_float($tolerance) === false) || $tolerance < 0 || $tolerance > 1) {
-			$faults[] = 'tolerance: a number from 0 to 1.';
-		}
-
-		return $faults;
+		return (new QualityAuditDefinitionCheck())->faults(audit: $audit);
 	}//end definitionFaults()
 
 	/**
 	 * Evaluate an audit over its population.
 	 *
-	 * @param array<string, mixed>                  $audit      The audit definition; its faults are checked by the caller.
-	 * @param iterable<ObjectEntity|array>          $population The objects the population query answered.
-	 * @param DateTimeImmutable                     $now        The moment of the run.
-	 * @param string                                $startedBy  The user id, or `schedule`, that started the run.
-	 * @param callable|null                         $onFailure  Receives each failing record as `array{record, rules}`
-	 *                                                          instead of the result collecting it, so a large
-	 *                                                          population is never held in memory (ADR-009).
+	 * @param QualityAuditPass             $pass       The audit definition, the moment, who started it, and
+	 *                                                 where each failing record goes.
+	 * @param iterable<ObjectEntity|array> $population The objects the population query answered.
 	 *
 	 * @return array{startedAt: string, startedBy: string, evaluated: int, score: float, tolerance: float, verdict: string,
 	 *     failed: int, failures: array<int, array{record: string, rules: array<int, string>}>}
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
 	 */
-	public function evaluate(array $audit, iterable $population, DateTimeImmutable $now, string $startedBy, ?callable $onFailure = null): array {
-		$rules = array_values((array)($audit['rules'] ?? []));
-		$tolerance = (float)($audit['tolerance'] ?? 1.0);
-
-		$evaluated = 0;
-		$total = 0.0;
-		$failed = 0;
-		$failures = [];
-		foreach ($population as $member) {
-			$object = $this->dataOf(member: $member);
-			$evaluated++;
-			$total += $this->scorer->score(object: $object, rules: $rules, now: $now);
-
-			$failedRules = $this->failedRules(object: $object, rules: $rules, now: $now);
-			if ($failedRules === []) {
-				continue;
-			}
-
-			$failed++;
-			$failure = ['record' => $this->idOf(member: $member, object: $object), 'rules' => $failedRules];
-			if ($onFailure !== null) {
-				$onFailure($failure);
-				continue;
-			}
-
-			$failures[] = $failure;
-		}
-
-		$score = 1.0;
-		if ($evaluated > 0) {
-			$score = round($total / $evaluated, 4);
-		}
+	public function evaluate(QualityAuditPass $pass, iterable $population): array {
+		$tolerance = (float)($pass->audit['tolerance'] ?? 1.0);
+		$tally = $this->tally(pass: $pass, population: $population);
+		$score = $this->scoreOf(tally: $tally);
 
 		return [
-			'startedAt' => $now->format(DATE_ATOM),
-			'startedBy' => $startedBy,
-			'evaluated' => $evaluated,
+			'startedAt' => $pass->now->format(DATE_ATOM),
+			'startedBy' => $pass->startedBy,
+			'evaluated' => $tally['evaluated'],
 			'score' => $score,
 			'tolerance' => $tolerance,
 			'verdict' => $this->verdict(score: $score, tolerance: $tolerance),
-			'failed' => $failed,
-			'failures' => $failures,
+			'failed' => $tally['failed'],
+			'failures' => $tally['failures'],
 		];
 	}//end evaluate()
 
@@ -172,7 +127,7 @@ class QualityAuditEvaluator {
 	 *
 	 * @return string `pass` or `fail`.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
 	 */
 	public function verdict(float $score, float $tolerance): string {
 		if ($score >= $tolerance) {
@@ -189,7 +144,7 @@ class QualityAuditEvaluator {
 	 *
 	 * @return string The CSV, with a header row.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
 	 */
 	public function failuresCsv(array $run): string {
 		$handle = fopen('php://temp', 'r+');
@@ -216,7 +171,7 @@ class QualityAuditEvaluator {
 	 *
 	 * @return string The label.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
 	 */
 	public static function ruleLabel(array $rule): string {
 		$name = trim((string)($rule['name'] ?? ''));
@@ -227,78 +182,103 @@ class QualityAuditEvaluator {
 		return (string)($rule['type'] ?? '') . ':' . (string)($rule['field'] ?? '');
 	}//end ruleLabel()
 
-	/**
-	 * The faults of a population.
-	 *
-	 * @param mixed $population The declared population.
-	 *
-	 * @return array<int, string> The faults.
-	 */
-	private function populationFaults(mixed $population): array {
-		if (is_array($population) === false) {
-			return ['population: an audit needs a population naming a register and a schema.'];
-		}
 
-		$faults = [];
-		foreach (['register', 'schema'] as $key) {
-			$value = ($population[$key] ?? null);
-			if ((is_string($value) === false || trim($value) === '') && is_int($value) === false) {
-				$faults[] = sprintf('population.%s: the population names no %s.', $key, $key);
-			}
-		}
 
-		$filters = ($population['filters'] ?? []);
-		if (is_array($filters) === false || ($filters !== [] && array_is_list($filters) === true)) {
-			$faults[] = 'population.filters: an object of field and value.';
-		}
 
-		return $faults;
-	}//end populationFaults()
 
 	/**
-	 * The faults of a rule set.
+	 * Score every member of the population and collect the failing records.
 	 *
-	 * @param mixed $rules The declared rules.
+	 * A failing record goes to the pass's `onFailure` when it has one, else into `failures`.
 	 *
-	 * @return array<int, string> The faults.
+	 * @param QualityAuditPass             $pass       The audit definition, the moment and the failure sink.
+	 * @param iterable<ObjectEntity|array> $population The objects the population query answered.
+	 *
+	 * @return array{evaluated: int, total: float, failed: int, failures: array<int, array{record: string, rules: array<int, string>}>}
 	 */
-	private function ruleFaults(mixed $rules): array {
-		if (is_array($rules) === false || $rules === []) {
-			return ['rules: an audit needs at least one rule.'];
-		}
-
-		$faults = [];
-		foreach (array_values($rules) as $index => $rule) {
-			if (is_array($rule) === false || in_array(($rule['type'] ?? null), self::RULE_TYPES, true) === false) {
-				$faults[] = sprintf('rules[%d]: the type is one of %s.', $index, implode(', ', self::RULE_TYPES));
-				continue;
-			}
-
-			if (trim((string)($rule['field'] ?? '')) === '') {
-				$faults[] = sprintf('rules[%d]: the rule names no field.', $index);
+	private function tally(QualityAuditPass $pass, iterable $population): array {
+		$rules = array_values((array)($pass->audit['rules'] ?? []));
+		$tally = ['evaluated' => 0, 'total' => 0.0, 'failed' => 0, 'failures' => []];
+		foreach ($population as $member) {
+			$object = $this->dataOf(member: $member);
+			$tally['evaluated']++;
+			$tally['total'] += $this->scorer->score(object: $object, rules: $rules, now: $pass->now);
+			$failure = $this->failureOf(member: $member, pass: $pass);
+			if ($failure !== null) {
+				$tally['failed']++;
+				array_push($tally['failures'], ...$this->deliver(pass: $pass, failure: $failure));
 			}
 		}
 
-		return $faults;
-	}//end ruleFaults()
+		return $tally;
+	}//end tally()
+
+	/**
+	 * The population score: the mean of the member scores, 1 for an empty population.
+	 *
+	 * @param array{evaluated: int, total: float} $tally The tally of the run.
+	 *
+	 * @return float The score, rounded to four decimals.
+	 */
+	private function scoreOf(array $tally): float {
+		if ($tally['evaluated'] > 0) {
+			return round((float)$tally['total'] / (float)$tally['evaluated'], 4);
+		}
+
+		return 1.0;
+	}//end scoreOf()
+
+	/**
+	 * The failing record a member makes: its identity and the rules it fails.
+	 *
+	 * @param mixed            $member The population member.
+	 * @param QualityAuditPass $pass   The pass with the rules and the moment.
+	 *
+	 * @return array{record: string, rules: array<int, string>}|null Null when the member fails no rule.
+	 */
+	private function failureOf(mixed $member, QualityAuditPass $pass): ?array {
+		$object = $this->dataOf(member: $member);
+		$failedRules = $this->failedRules(object: $object, pass: $pass);
+		if ($failedRules === []) {
+			return null;
+		}
+
+		return ['record' => $this->idOf(member: $member, object: $object), 'rules' => $failedRules];
+	}//end failureOf()
+
+	/**
+	 * Hand a failing record to the pass's `onFailure`, or keep it for the run.
+	 *
+	 * @param QualityAuditPass                                 $pass    The pass.
+	 * @param array{record: string, rules: array<int, string>} $failure The failing record.
+	 *
+	 * @return array<int, array{record: string, rules: array<int, string>}> The record to keep; empty when it was handed on.
+	 */
+	private function deliver(QualityAuditPass $pass, array $failure): array {
+		if ($pass->onFailure !== null) {
+			($pass->onFailure)($failure);
+			return [];
+		}
+
+		return [$failure];
+	}//end deliver()
 
 	/**
 	 * The labels of the rules an object fails: those the scorer scores below 1 on their own.
 	 *
-	 * @param array<string, mixed>             $object The object's data.
-	 * @param array<int, array<string, mixed>> $rules  The rules.
-	 * @param DateTimeImmutable                $now    The moment of the run.
+	 * @param array<string, mixed> $object The object's data.
+	 * @param QualityAuditPass     $pass   The pass with the audit's rules and the moment of the run.
 	 *
 	 * @return array<int, string> The labels, in rule order.
 	 */
-	private function failedRules(array $object, array $rules, DateTimeImmutable $now): array {
+	private function failedRules(array $object, QualityAuditPass $pass): array {
 		$failed = [];
-		foreach ($rules as $rule) {
+		foreach (array_values((array)($pass->audit['rules'] ?? [])) as $rule) {
 			if (is_array($rule) === false) {
 				continue;
 			}
 
-			if ($this->scorer->score(object: $object, rules: [$rule], now: $now) < 1.0) {
+			if ($this->scorer->score(object: $object, rules: [$rule], now: $pass->now) < 1.0) {
 				$failed[] = self::ruleLabel(rule: $rule);
 			}
 		}

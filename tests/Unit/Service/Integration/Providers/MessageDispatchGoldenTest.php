@@ -30,28 +30,26 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Integration\Providers;
 
 use OCA\OpenRegister\Exception\ProviderUnavailableException;
 use OCA\OpenRegister\Service\Integration\UpstreamRequest;
-use OCA\OpenRegister\Service\Integration\Providers\OutboundMessage;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\OutboundMessage;
 use OCA\OpenRegister\Service\Integration\ExternalIntegrationRouterInterface;
 use OCA\OpenRegister\Service\Integration\Providers\MessageDispatchProvider;
 use OCP\App\IAppManager;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * dispatch() of the messaging provider.
- *
- * @covers \OCA\OpenRegister\Service\Integration\Providers\MessageDispatchProvider
- * @uses   \OCA\OpenRegister\Exception\ProviderUnavailableException
- * @uses   \OCA\OpenRegister\Service\Integration\Providers\ConnectorRouting
- * @uses   \OCA\OpenRegister\Service\Integration\Providers\OutboundMessage
- * @uses   \OCA\OpenRegister\Service\Integration\UpstreamRequest
- * @uses \OCA\OpenRegister\Exception\ProviderUnavailableException
- * @uses \OCA\OpenRegister\Service\Integration\Providers\ConnectorRouting
- * @uses \OCA\OpenRegister\Service\Integration\Providers\OutboundMessage
- * @uses \OCA\OpenRegister\Service\Integration\UpstreamRequest
  */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\Providers\MessageDispatchProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ProviderUnavailableException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\ConnectorRouting::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Notifications\OutboundMessage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\UpstreamRequest::class)]
 class MessageDispatchGoldenTest extends TestCase {
 
 	/**
@@ -176,10 +174,10 @@ $calls[] = [$provider->getOpenConnectorSource(), $method, $path, $options];
 	 * @param mixed                $answer   The router's answer.
 	 * @param array<string, mixed> $expected The pinned recording.
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testDispatchMatchesTheGoldenRecord(array $args, mixed $answer, array $expected): void {
 		$this->assertSame($expected, $this->record($args, $answer));
 	}//end testDispatchMatchesTheGoldenRecord()

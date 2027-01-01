@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -26,17 +26,17 @@ use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteNode;
 use OCA\OpenRegister\Service\Flow\Nodes\SendEmailNode;
 use OCA\OpenRegister\Service\Flow\Nodes\SendNotificationNode;
 use OCA\OpenRegister\Service\Flow\Nodes\SendTalkMessageNode;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * Each messaging step needs its own right; the object write needs one only to delete.
- *
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\SendEmailNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\SendNotificationNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\SendTalkMessageNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteNode
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\SendEmailNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\SendNotificationNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\SendTalkMessageNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteNode::class)]
 final class NodeRequiredRightsTest extends TestCase {
 
 	/**
@@ -58,7 +58,7 @@ final class NodeRequiredRightsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
 	public function testEachMessagingStepDeclaresItsRight(): void {
 		$expected = [
@@ -81,7 +81,7 @@ final class NodeRequiredRightsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
 	public function testTheObjectWriteNeedsARightOnlyToDelete(): void {
 		$node = $this->node(class: ObjectWriteNode::class);
@@ -92,6 +92,22 @@ final class NodeRequiredRightsTest extends TestCase {
 		$this->assertNull($node->requiredRight(config: ['operation' => 'upsert']));
 		// A step with no operation creates, which needs no right.
 		$this->assertNull($node->requiredRight(config: []));
-		$this->assertSame(['flow.node.object-delete'], array_keys($node->declaredRights()));
+		$this->assertSame(expected: ['flow.node.object-delete', 'flow.node.object-owner'], actual: array_keys($node->declaredRights()));
 	}//end testTheObjectWriteNeedsARightOnlyToDelete()
+
+	/**
+	 * Naming the written object's owner needs its own right; an empty owner names none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
+	 */
+	public function testTheObjectWriteNeedsARightToNameAnOwner(): void {
+		$node = $this->node(class: ObjectWriteNode::class);
+
+		$upsert = ['operation' => 'upsert', 'owner' => '{{case.behandelaar}}'];
+		$this->assertSame(expected: 'flow.node.object-owner', actual: $node->requiredRight(config: $upsert));
+		$this->assertSame(expected: 'flow.node.object-owner', actual: $node->requiredRight(config: ['owner' => 'kees']));
+		$this->assertNull(actual: $node->requiredRight(config: ['operation' => 'upsert', 'owner' => '']));
+	}//end testTheObjectWriteNeedsARightToNameAnOwner()
 }//end class

@@ -31,6 +31,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,17 +42,23 @@ use RuntimeException;
  * Golden table of who may search and install from an app's store, and what
  * every refusal answers. Pins allowed AND refused outcomes (status + body)
  * and which collaborators are reached before the refusal.
- *
- * @covers \OCA\OpenRegister\AppHost\Controller\GenericStoreController
- * @uses \OCA\OpenRegister\AppHost\Controller\Support\GenericStoreControllerServices
- * @uses \OCA\OpenRegister\AppHost\Controller\Support\GenericStoreInstall
- * @uses \OCA\OpenRegister\AppHost\Controller\Support\GenericStorePlatform
- * @uses \OCA\OpenRegister\AppHost\Controller\Support\GenericStoreSources
- * @uses \OCA\OpenRegister\AppHost\Service\StoreDescriptor
- * @uses \OCA\OpenRegister\AppHost\Service\StoreSearch
- * @uses \OCA\OpenRegister\AppHost\Store\StoreActionCheck
- * @uses \OCA\OpenRegister\AppHost\Store\StoreManifest
  */
+#[CoversClass(\OCA\OpenRegister\AppHost\Controller\GenericStoreController::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Controller\Support\GenericStoreControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Controller\Support\GenericStoreInstall::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Controller\Support\GenericStorePlatform::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Controller\Support\GenericStoreSources::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Service\StoreDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Service\StoreSearch::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreActionCheck::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifest::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Service\StoreListing::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Service\StoreSharing::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreInstallTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BundleObjectStamp::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifestContent::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifestPermissions::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifestTarget::class)]
 class GenericStoreControllerAccessGoldenTest extends TestCase
 {
 
@@ -88,7 +96,7 @@ class GenericStoreControllerAccessGoldenTest extends TestCase
         $service = $this->getMockBuilder(GenericStoreService::class)->disableOriginalConstructor()->onlyMethods(['search', 'resolve', 'publish'])->getMock();
         $service->method('resolve')->willReturnCallback($resolver);
         $service->method('search')->willReturnCallback($searcher);
-        $catalog = $this->getMockBuilder(FederatedStoreCatalog::class)->disableOriginalConstructor()->onlyMethods(['search', 'resolve', 'install', 'ownedTypes'])->getMock();
+        $catalog = $this->getMockBuilder(FederatedStoreCatalog::class)->disableOriginalConstructor()->onlyMethods(['search', 'resolve', 'install', 'ownedTypes', 'typeNames'])->getMock();
         // Every declared type is owned here: this golden records access outcomes, not ownership.
         $catalog->method('ownedTypes')->willReturnCallback(static fn (array $typeIds): array => $typeIds);
         $catalog->method('resolve')->willReturnCallback($resolver);
@@ -139,7 +147,11 @@ class GenericStoreControllerAccessGoldenTest extends TestCase
             request: $request,
             services: new GenericStoreControllerServices(
                 sources: new GenericStoreSources(manifestLoader: $manifest, storeService: $service, gitHubSource: $github, catalog: $catalog),
-                install: new GenericStoreInstall(installer: $installer, actionAuthorizer: $authorizer),
+                install: new GenericStoreInstall(
+                    installer: $installer,
+                    actionAuthorizer: $authorizer,
+                    ledger: $this->createMock(\OCA\OpenRegister\AppHost\Store\StoreInstallLedger::class)
+                ),
                 platform: new GenericStorePlatform(userSession: $session, groupManager: $groups, logger: $this->createMock(LoggerInterface::class))
             )
         );
@@ -212,7 +224,21 @@ class GenericStoreControllerAccessGoldenTest extends TestCase
     {
         $response = $this->controller($caller, $store, $options)->search();
         $this->assertSame($status, $response->getStatus());
-        $this->assertSame($body, $response->getData());
+        // Where items are installed rides along with every configured search;
+        // this golden pins the access shape, so it is checked on its own.
+        $data = $response->getData();
+        if (array_key_exists(key: 'installed', array: $data) === true) {
+            $this->assertSame([], $data['installed']);
+            unset($data['installed']);
+        }
+
+        // Kind names ride along too; the catalogue mock names no type, so it is an empty object.
+        if (array_key_exists(key: 'kindNames', array: $data) === true) {
+            $this->assertEquals(new \stdClass(), $data['kindNames']);
+            unset($data['kindNames']);
+        }
+
+        $this->assertSame($body, $data);
         $this->assertSame($calls, $this->calls);
     }
 }

@@ -20,12 +20,12 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-proof-of-transfer/spec.md
+ * @spec openspec/specs/edepot-proof-of-transfer/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Edepot;
+namespace OCA\OpenRegister\Tests\Unit\Service\Edepot;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Edepot\TransferRecordService;

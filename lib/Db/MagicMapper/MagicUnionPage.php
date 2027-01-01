@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\MagicMapper;
 
-use OCA\OpenRegister\Support\QueryLimit;
+use OCA\OpenRegister\Db\MagicMapper\QueryLimit;
 
 /**
  * Cut the page a cross-schema UNION search asks for.
@@ -134,6 +134,33 @@ final class MagicUnionPage {
 	public function cut(array $rows): array {
 		return array_slice($rows, $this->offset(), $this->size());
 	}//end cut()
+
+	/**
+	 * The total of a search whose page came back with this many rows, when
+	 * the page alone tells it: a page that starts at the first row and holds
+	 * fewer rows than its size holds every match. Otherwise null, and the
+	 * caller counts.
+	 *
+	 * A page size of 0 reads no row whatever matches, so it never tells.
+	 *
+	 * @param int $rowCount The rows the page came back with.
+	 *
+	 * @return int|null The total, or null when the page does not tell it.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md
+	 */
+	public function totalOfShortFirstPage(int $rowCount): ?int {
+		if ($this->offset() !== 0) {
+			return null;
+		}
+
+		$size = $this->size();
+		if ($size !== null && $rowCount >= $size) {
+			return null;
+		}
+
+		return $rowCount;
+	}//end totalOfShortFirstPage()
 
 	/**
 	 * The offset, never negative.

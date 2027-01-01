@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+ * @spec openspec/specs/dsar-deadline-escalation/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Service\Calculation\TemporalSweep;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
+use OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -57,7 +57,7 @@ final class TemporalObjectRefresher {
 	 * @param CalculationRecomputer $recomputer Detects a moved calculated value.
 	 * @param ObjectOperationsInterface $objectService The normal object write path (events + audit).
 	 * @param LoggerInterface $logger Structured logging.
-	 * @param SchemaTypeConverter $types Restores the stored form of `type: string` values the read decoded.
+	 * @param StringTypedValuesRestorerInterface $types Restores the stored form of `type: string` values the read decoded.
 	 *
 	 * @return void
 	 */
@@ -65,7 +65,7 @@ final class TemporalObjectRefresher {
 		private readonly CalculationRecomputer $recomputer,
 		private readonly ObjectOperationsInterface $objectService,
 		private readonly LoggerInterface $logger,
-		private readonly SchemaTypeConverter $types = new SchemaTypeConverter(),
+		private readonly StringTypedValuesRestorerInterface $types,
 	) {
 	}//end __construct()
 
@@ -77,7 +77,7 @@ final class TemporalObjectRefresher {
 	 *
 	 * @return string|null The summary counter to bump ({@see self::REWRITTEN}, {@see self::FAILED}), or null when unchanged.
 	 *
-	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md
 	 *   (Scenario: Tier crossing notifies exactly once)
 	 */
 	public function refresh(ObjectEntity $object, SweepTarget $target): ?string {
@@ -117,7 +117,7 @@ final class TemporalObjectRefresher {
 	private function rewrite(ObjectEntity $object, SweepTarget $target): void {
 		$schema = $target->schema;
 		$this->objectService->saveObject(
-			object: $this->types->restoreStringTypedValues(data: ($object->getObject() ?? []), properties: ($schema->getProperties() ?? [])),
+			object: $this->types->restoreStringTypedValues(data: $object->getObject(), properties: $schema->getProperties()),
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: $target->register, schema: $schema),
 				uuid: (string)$object->getUuid()

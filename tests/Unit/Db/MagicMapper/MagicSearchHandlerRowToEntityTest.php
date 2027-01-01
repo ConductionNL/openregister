@@ -119,7 +119,8 @@ class MagicSearchHandlerRowToEntityTest extends TestCase {
 			'deleted as timestamp'    => ['row' => ['_deleted' => '2026-01-05 10:00:00']],
 			'relevance'               => ['row' => ['_relevance' => '87.5']],
 			'relevance int'           => ['row' => ['_relevance' => 3]],
-			'unhandled metadata'      => ['row' => ['_schema_version' => '2', '_status' => 'open', '_archived' => '{}', '_register' => '9']],
+			'unhandled metadata'      => ['row' => ['_schema_version' => '2', '_archived' => '{}', '_register' => '9']],
+			'status'                  => ['row' => ['_status' => 'draft']],
 			'properties typed'        => [
 				'row' => [
 					'title'        => 'Hello',
@@ -130,7 +131,8 @@ class MagicSearchHandlerRowToEntityTest extends TestCase {
 					'tags'         => '["a","b"]',
 					'meta'         => '{"k":"v"}',
 					'other_format' => 'x@y.nl',
-					'untyped'      => '5',
+					// An untyped property's column holds JSON: the string "5" is stored as '"5"'.
+					'untyped'      => '"5"',
 				],
 			],
 			'properties null'         => ['row' => ['title' => null, 'count' => null, 'occurred_at' => null, 'close_date' => null]],
@@ -186,7 +188,7 @@ class MagicSearchHandlerRowToEntityTest extends TestCase {
 	 */
 	#[DataProvider('casesWithExpectations')]
 	public function testRowHydratesTheRecordedEntity(array $case, array $expected): void {
-		$this->assertSame(expected: $expected, actual: $this->runCase(case: $case));
+		$this->assertSame($expected, $this->runCase(case: $case));
 	}//end testRowHydratesTheRecordedEntity()
 
 	/**
@@ -196,8 +198,20 @@ class MagicSearchHandlerRowToEntityTest extends TestCase {
 	 */
 	public function testEveryCaseIsRecorded(): void {
 		$expected = require __DIR__.'/fixtures/row-to-entity.php';
-		$this->assertSame(expected: array_keys(self::cases()), actual: array_keys($expected));
+		$this->assertSame(array_keys(self::cases()), array_keys($expected));
 	}//end testEveryCaseIsRecorded()
+
+	/**
+	 * A list row carries the data-quality assessment the on-save listener wrote,
+	 * so a list read (and the data quality page over it) sees `@self.quality`.
+	 *
+	 * @return void
+	 */
+	public function testAQualityColumnIsHydrated(): void {
+		$result = $this->runCase(case: ['row' => ['_uuid' => 'u-q', '_quality' => '{"score":0.75,"status":"fair"}']]);
+
+		$this->assertSame(['score' => 0.75, 'status' => 'fair'], $result['entity']['fields']['quality']);
+	}//end testAQualityColumnIsHydrated()
 
 	/**
 	 * Run one case and describe its outcome.
@@ -229,13 +243,17 @@ class MagicSearchHandlerRowToEntityTest extends TestCase {
 			}//end log()
 		};
 		$handler = new MagicSearchHandler(
-			db: $this->createMock(originalClassName: IDBConnection::class),
-			logger: $logger,
-			rbacHandler: $this->createMock(originalClassName: MagicRbacHandler::class),
-			organizationHandler: $this->createMock(originalClassName: MagicOrganizationHandler::class),
-			schemaTypeConverter: new SchemaTypeConverter(),
-			dateTimeNormalizer: new DateTimeNormalizer(logger: $logger),
-			relatedRows: $this->createMock(originalClassName: RelatedRowQueryApplier::class)
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $this->createMock(IDBConnection::class),
+				logger: $logger,
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: new DateTimeNormalizer(logger: $logger)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			)
 		);
 
 		$register = new Register();

@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+ * @spec openspec/specs/flow-typed-principals/spec.md
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ class PrincipalResolverRegistrationListener implements IEventListener {
 	 * @param AgentPrincipalResolverInterface $agents Resolves `agent` references — one
 	 *                                       identity, never a group's members.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function __construct(
 		private readonly UserPrincipalResolverInterface $users,
@@ -67,8 +67,9 @@ class PrincipalResolverRegistrationListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof RegisterPrincipalResolversEvent) === false) {
 			return;

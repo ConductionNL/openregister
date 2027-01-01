@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -30,13 +30,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Import;
 
 use OCA\OpenRegister\Db\ImportPreview;
+use OCA\OpenRegister\Db\ImportPreviewRow;
 use OCA\OpenRegister\Db\ImportPreviewRowMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 
 /**
  * Renders a run's failed rows as CSV, reading them a page at a time.
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 class ImportFailedRowsCsv {
 
@@ -81,40 +82,77 @@ class ImportFailedRowsCsv {
 	 *
 	 * @return string The CSV.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-import-export/spec.md#requirement-the-failed-rows-of-an-import-are-exportable-and-retryable-req-rcn-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-failed-rows-of-an-import-are-exportable-and-retryable-req-rcn-006
+	 *
+	 * @SuppressWarnings(PHPMD.CountInLoopExpression) The counted list changes on every pass, so the count cannot be hoisted.
 	 */
 	public function render(ImportPreview $run): string {
-		$runId = (int)$run->getId();
-		$columns = $this->columns(runId: $runId);
-
 		$handle = fopen('php://temp', 'r+');
 		if ($handle === false) {
 			return '';
 		}
 
+		$this->writeRows(handle: $handle, run: $run);
+
+		return $this->drain(handle: $handle);
+	}//end render()
+
+	/**
+	 * Write the header and every failed row of a run, a page at a time.
+	 *
+	 * @param resource      $handle The CSV stream.
+	 * @param ImportPreview $run    The import run.
+	 *
+	 * @return void
+	 */
+	private function writeRows($handle, ImportPreview $run): void {
+		$runId = (int)$run->getId();
+		$columns = $this->columns(runId: $runId);
 		fputcsv($handle, array_merge([self::ROW_COLUMN, self::REASON_COLUMN], $columns), ',', '"', '');
 		$offset = 0;
 		do {
 			$rows = $this->rowMapper->findFailed(previewId: $runId, query: new ListQuery(limit: self::PAGE, offset: $offset));
 			foreach ($rows as $row) {
-				$source = ($row->getSource() ?? []);
-				$line = [(string)$row->getSourceRow(), (string)$row->getReason()];
-				foreach ($columns as $column) {
-					$line[] = $this->cell(value: ($source[$column] ?? null));
-				}
-
-				fputcsv($handle, $line, ',', '"', '');
+				fputcsv($handle, $this->lineOf(row: $row, columns: $columns), ',', '"', '');
 			}
 
 			$offset += self::PAGE;
-		} while (count($rows) === self::PAGE);
+			$pageSize = count($rows);
+		} while ($pageSize === self::PAGE);
+	}//end writeRows()
 
+	/**
+	 * One failed row as a CSV line: its source row number, its reason, then its source columns.
+	 *
+	 * @param ImportPreviewRow $row     The failed row.
+	 * @param list<string>     $columns The source columns, in header order.
+	 *
+	 * @return list<string>
+	 */
+	private function lineOf(ImportPreviewRow $row, array $columns): array {
+		$source = ($row->getSource() ?? []);
+		$line = [(string)$row->getSourceRow(), (string)$row->getReason()];
+		foreach ($columns as $column) {
+			$line[] = $this->cell(value: ($source[$column] ?? null));
+		}
+
+		return $line;
+	}//end lineOf()
+
+	/**
+	 * The stream's contents; the stream is closed.
+	 *
+	 * @param resource $handle The CSV stream.
+	 *
+	 * @return string
+	 */
+	private function drain($handle): string {
 		rewind($handle);
 		$csv = (string)stream_get_contents($handle);
 		fclose($handle);
 
 		return $csv;
-	}//end render()
+	}//end drain()
 
 	/**
 	 * The source columns of a run's failed rows, in first-seen order.
@@ -122,6 +160,8 @@ class ImportFailedRowsCsv {
 	 * @param int $runId The run's id.
 	 *
 	 * @return array<int, string> The column names.
+	 *
+	 * @SuppressWarnings(PHPMD.CountInLoopExpression) The counted list changes on every pass, so the count cannot be hoisted.
 	 */
 	private function columns(int $runId): array {
 		$columns = [];

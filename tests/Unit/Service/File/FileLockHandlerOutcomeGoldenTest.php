@@ -29,6 +29,8 @@ use OCP\ICacheFactory;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,11 +38,10 @@ use Psr\Log\LoggerInterface;
 /**
  * The acting user is switched through a variable, so the outcomes do not depend
  * on how often the handler reads the session.
- *
- * @covers \OCA\OpenRegister\Service\File\FileLockHandler
- * @uses \OCA\OpenRegister\Service\File\FileSession
- * @uses   \OCA\OpenRegister\Service\File\FileSession
  */
+#[CoversClass(\OCA\OpenRegister\Service\File\FileLockHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileSession::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FileActionRefusedException::class)]
 class FileLockHandlerOutcomeGoldenTest extends TestCase
 {
     private string $actor = 'owner';

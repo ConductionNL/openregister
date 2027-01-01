@@ -23,13 +23,13 @@ use OCA\OpenRegister\Service\Rbac\SharerFolderAccess;
 use OCP\EventDispatcher\Event;
 use OCP\IUser;
 use OCP\User\Events\BeforeUserDeletedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Listener\SharerViewsEndWithUserListener
- */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\SharerViewsEndWithUserListener::class)]
 class SharerViewsEndWithUserListenerTest extends TestCase {
 
 	private function removal(string $uid): BeforeUserDeletedEvent {

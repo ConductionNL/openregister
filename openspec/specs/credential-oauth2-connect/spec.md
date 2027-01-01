@@ -23,11 +23,13 @@ A refused start SHALL answer with the status of its cause: 400 for a request tha
 
 - **WHEN** a start names a provider that is absent from the catalogue or whose entry is not an OAuth2 token set
 - **THEN** the request is refused with 400 and no state is issued
+- @e2e exclude no screen: the panel offers only OAuth2 token-set providers, so an unsupported one can only be sent over the API; asserted by CredentialOauth2ControllerTest::testStartAnswers400ForAProviderThatIsNotAnOAuth2Connection and OAuth2ConnectServiceGoldenTest::testOauth2ProviderRefusesUnknownAndBlocklessEntries
 
 #### Scenario: An organisation start needs organisation administration
 
 - **WHEN** a member who does not administer the organisation starts an organisation-scoped connection
 - **THEN** the request is refused with 403
+- @e2e exclude no screen: the panel starts personal connections only and has no organisation scope to choose; asserted by OAuth2ConnectionRepositoryTest::testANonAdministratorConnectingASharedAccountIsRefused and CredentialOauth2ControllerTest::testStartAnswers403WhenAGuardRefusesTheCaller
 
 #### Scenario: A provider with no configured client answers 409
 
@@ -45,12 +47,14 @@ A refused start SHALL answer with the status of its cause: 400 for a request tha
 - **WHEN** a start registers a new client at a per-instance provider's server and a later step fails
 - **THEN** the client credential that start minted is deleted, its stored secret first
 - **AND** a client the start reused rather than minted is left in place
+- @e2e exclude {a failure path with no screen of its own; asserted by phpunit:Controller\CredentialOauth2ControllerTest::testAStartThatFailsAfterMintingAClientRemovesIt (the minted client is discarded), ::testAFailedStartLeavesAClientItDidNotMintAlone (a reused client is left) and phpunit:Service\Credential\OAuth2ConnectionRepositoryTest::testADiscardDeletesTheSecretBeforeTheObject (the stored secret goes first)}
 
 #### Scenario: A start that fails after storing its state withdraws it
 
 - **WHEN** a start stores its pending state and a later step fails
 - **THEN** the pending record is deleted, since no callback will ever redeem it
 - **AND** a failure to delete it does not change the status of the refusal
+- @e2e exclude the pending record lives in the server-side credential vault, which no screen shows; asserted by CredentialOauth2ControllerTest::testAStartThatFailsAfterStoringItsStateWithdrawsIt and ::testAFailedWithdrawalKeepsTheRefusalAndIsLogged
 
 ### Requirement: The state value is signed, single-use and short-lived
 
@@ -67,6 +71,7 @@ The `state` issued at start SHALL be signed with an instance-held key and SHALL 
 
 - **WHEN** a `state` is presented after its expiry
 - **THEN** the callback refuses it and mints nothing
+- @e2e exclude the state lives ten minutes on the server clock, longer than a browser test should wait; asserted by OAuth2StateServiceTest::testAnExpiredStateIsRefused
 
 #### Scenario: A replayed state is refused
 
@@ -100,28 +105,31 @@ The `state` issued at start SHALL be signed with an instance-held key and SHALL 
 
 - **WHEN** callbacks with an unverifiable state arrive repeatedly from one address
 - **THEN** each failure is registered with the brute-force throttler
+- @e2e exclude the throttler registration has no screen; asserted by CredentialOauth2ControllerTest::testAnUnverifiableStateIsRefusedAndRegistersTheAttempt
 
 ### Requirement: A relay forwards a code and never exchanges it
 
 When a verified-shape `state` names a callback URL that is not this instance's own, the handler SHALL act as a relay: it SHALL forward the authorization code and the `state` unchanged to that URL and SHALL NOT contact the token endpoint, SHALL NOT resolve a client, and SHALL NOT mint anything. It SHALL forward only to a target whose origin appears on the instance's administrator-managed relay allow-list, and whose path is the callback path of this application. Any other target SHALL be refused.
 
-`@e2e exclude relay forwarding needs two instances; asserted by PHPUnit on the controller, including the allow-list refusal`
 
 #### Scenario: A relay forwards to an allow-listed tenant
 
 - **WHEN** the relay receives a code whose state names an allow-listed instance callback
 - **THEN** the browser is redirected to that callback with the code and state intact
 - **AND** the relay makes no token request
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\CredentialOauth2ControllerTest::testARelayForwardsToAnAllowListedTenantAndExchangesNothing
 
 #### Scenario: A relay refuses an unknown target
 
 - **WHEN** the state names a callback on an origin that is not on the allow-list
 - **THEN** the relay refuses the request and forwards nothing
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\CredentialOauth2ControllerTest::testARelayRefusesAnUnknownTargetAndRegistersTheAttempt
 
 #### Scenario: A forged state cannot mint anywhere
 
 - **WHEN** a state the relay forwarded was not signed by the receiving instance
 - **THEN** the receiving instance refuses it on signature verification and mints nothing
+- @e2e exclude a forged state can only be sent over the API, no screen of its own; asserted by phpunit:Service\Credential\OAuth2StateServiceTest::testAStateWithADifferentSignatureIsRefused (signature verification refuses it) and phpunit:Controller\CredentialOauth2ControllerTest::testAnUnverifiableStateIsRefusedAndRegistersTheAttempt (nothing reaches the exchange)
 
 ### Requirement: Re-authorisation overrides the same credential
 
@@ -139,6 +147,7 @@ A start that names an existing credential the caller may manage SHALL, on a succ
 
 - **WHEN** a start names a credential the caller may not manage
 - **THEN** the start is refused
+- @e2e exclude no screen: the panel lists only the caller's own connections, so a foreign credential id can only be sent over the API; asserted by CredentialOauth2ControllerTest::testStartAnswers403ForACredentialTheCallerMayNotReauthorise and CredentialOauth2ControllerStartBehaviourTest::testAReauthorisationOfSomeoneElsesCredentialIsRefusedAndLogged
 
 ### Requirement: Disconnecting revokes upstream where it can and disables locally
 
@@ -150,11 +159,13 @@ A start that names an existing credential the caller may manage SHALL, on a succ
 
 - **WHEN** a connection for a provider with a revoke endpoint is disconnected
 - **THEN** the revoke request is made and the stored secret is then removed
+- @e2e exclude the order of the upstream revoke and the vault delete has no screen; asserted by phpunit:Controller\CredentialOauth2ControllerTest::testARevokeIsAttemptedBeforeTheLocalDisable (revoke, then disable) and phpunit:Service\Credential\OAuth2ConnectionLookupGoldenTest::testDisableAndDiscardWriteCustodyFirstAndPastAccessControl (the disable deletes the stored secret first)
 
 #### Scenario: An unreachable provider still disables the connection locally
 
 - **WHEN** the revoke endpoint cannot be reached
 - **THEN** the stored secret is still removed and the status becomes `disabled`
+- @e2e exclude needs a stored token set in the vault, which a browser test cannot seed; asserted by CredentialOauth2ControllerTest::testAnUnreachableProviderStillDisconnectsLocally and OAuth2UpstreamRevokerTest::testTransportFailureIsReported
 
 ### Requirement: Bluesky is its own client and Mastodon registers per instance
 
@@ -166,6 +177,7 @@ For a provider whose catalogue entry declares client metadata served by the inst
 
 - **WHEN** the client metadata endpoint is fetched
 - **THEN** it returns JSON whose client identifier is that endpoint's own URL and whose redirect target is this instance's callback
+- @e2e exclude a machine-read document with no screen of its own; asserted by phpunit:Controller\CredentialOauth2ControllerTest::testTheClientMetadataIdentifiesItselfByItsOwnUrl (client_id is the metadata URL, redirect_uris is this instance's callback), Service\Credential\OAuth2EndpointsTest (that URL is linkToRouteAbsolute of the clientMetadata route itself) and Platform\RoutePostureTest::testEveryPublicMethodNamesWhatGuardsIt (clientMetadata is a public document)
 
 #### Scenario: A per-instance registration stores no secret on the object
 
@@ -178,6 +190,7 @@ For a provider whose catalogue entry declares client metadata served by the inst
 - **WHEN** a connection whose credential already carries a client identifier is re-authorised
 - **THEN** no new application is registered at the account's server
 - **AND** the existing client identifier and `clientCredentialRef` are reused
+- @e2e exclude covered by tests/Unit/Service/Credential/OAuth2InstanceClientTest.php::testAReconnectReusesTheApplicationAlreadyPinnedToTheCredential (phpunit)
 
 ### Requirement: A connection records the account it speaks for
 
@@ -197,11 +210,13 @@ A failure of this call SHALL NOT undo or alter the connection: the credential st
 
 - **WHEN** a connection is minted for a provider with no identity declaration
 - **THEN** no additional call is made, and the connection carries the name the person gave it
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Credential\OAuth2AccountIdentityTest::testAProviderThatDeclaresNoIdentityCallIsNotAsked
 
 #### Scenario: A failed identity call leaves a working connection alone
 
 - **WHEN** the identity call is refused, unreachable, or answers with something that is not JSON
 - **THEN** the stored token set is unchanged and the connection remains usable
+- @e2e exclude covered by tests/Unit/Service/Credential/OAuth2AccountIdentityTest.php::testARefusedOrUnreachableIdentityCallRecordsNothingAndThrowsNothing and tests/Unit/Service/Credential/OAuth2AccountIdentityTest.php::testAnAnswerThatIsNotJsonIsIgnoredRatherThanRecordedAsEmpty (phpunit)
 
 ### Requirement: A person can connect, see and repair a connection from user settings
 

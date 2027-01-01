@@ -23,10 +23,11 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\TextExtraction;
+namespace OCA\OpenRegister\Tests\Unit\Service\TextExtraction;
 
 use DOMDocument;
 use DOMElement;
+use OCA\OpenRegister\Files\Service\TextExtraction\BlockReadRun;
 use OCA\OpenRegister\Files\Service\TextExtraction\DocumentContentReader;
 use PHPUnit\Framework\TestCase;
 
@@ -97,7 +98,7 @@ class DocumentContentReaderTableTest extends TestCase {
 			'rId2' => ['target' => 'https://example.org/2.png', 'external' => true],
 		];
 
-		$read = (new DocumentContentReader())->table(table: $table, relationships: $relationships, depth: 1);
+		$read = (new DocumentContentReader())->table(table: $table, run: new BlockReadRun(relationships: $relationships, depth: 1));
 
 		self::assertSame([['A', "Voor\nIn kader"], ['Veld', 'Binnen']], $read->rows);
 		self::assertSame(
@@ -123,10 +124,10 @@ class DocumentContentReaderTableTest extends TestCase {
 		$cell .= str_repeat('</w:sdtContent></w:sdt>', 6);
 		$table = $this->table('<w:tbl><w:tr><w:tc>' . $cell . '</w:tc></w:tr></w:tbl>');
 		$start = (DocumentContentReader::MAX_DEPTH - 3);
-		$read = (new DocumentContentReader())->table(table: $table, relationships: [], depth: $start);
+		$read = (new DocumentContentReader())->table(table: $table, run: new BlockReadRun(relationships: [], depth: $start));
 
 		self::assertSame([["Niveau 1\nNiveau 2\nNiveau 3"]], $read->rows);
-		$tooDeep = (new DocumentContentReader())->table(table: $table, relationships: [], depth: (DocumentContentReader::MAX_DEPTH + 1));
+		$tooDeep = (new DocumentContentReader())->table(table: $table, run: new BlockReadRun(relationships: [], depth: (DocumentContentReader::MAX_DEPTH + 1)));
 		self::assertSame([['']], $tooDeep->rows);
 	}//end testDepthBoundInsideACell()
 }//end class

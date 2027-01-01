@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\AppHost\Observability;
  * Shared by MetricDescriptor and HealthCheckDescriptor, which both quote the
  * offending value when they refuse a manifest entry.
  *
- * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.3
+ * @spec openspec/specs/apphost-observability/spec.md
  */
 final class DescriptorValue {
 
@@ -38,7 +38,9 @@ final class DescriptorValue {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.3
+	 * @psalm-pure
+	 *
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	public static function describe(mixed $value): string {
 		if (is_scalar($value) === true) {

@@ -9,12 +9,12 @@
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/archival-overview-page/specs/archival-destruction-workflow/spec.md
+ * @spec openspec/specs/archival-destruction-workflow/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Controller\ArchivalOverviewController;
@@ -45,7 +45,6 @@ class ArchivalOverviewControllerTest extends TestCase {
 		$this->groups = $this->createMock(IGroupManager::class);
 
 		$this->controller = new ArchivalOverviewController(
-			'openregister',
 			$this->createMock(IRequest::class),
 			$this->overview,
 			$this->session,

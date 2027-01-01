@@ -18,7 +18,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Event;
+namespace OCA\OpenRegister\Tests\Unit\Event;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
@@ -352,6 +352,165 @@ class ObjectEventSubscriptionTest extends TestCase {
 		}
 
 	}//end testSubscribeRegistersProxyOncePerEvent()
+
+	/**
+	 * Without a priority, subscribe() keeps the single default-slot proxy and
+	 * registers no priority slot.
+	 *
+	 * @return void
+	 */
+	public function testSubscribeWithoutPriorityKeepsTheDefaultSlot(): void {
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher->expects($this->once())->method('addServiceListener');
+		$dispatcher->expects($this->never())->method('addListener');
+
+		ObjectEventSubscription::subscribe(
+			dispatcher: $dispatcher,
+			event: ObjectCreatedEvent::class,
+			listener: SpyObjectListener::class
+		);
+
+		$this->assertCount(1, ObjectEventSubscription::subscriptionsFor(ObjectCreatedEvent::class));
+		$this->assertSame([], ObjectEventSubscription::subscriptionsFor(ObjectCreatedEvent::class, 10));
+
+	}//end testSubscribeWithoutPriorityKeepsTheDefaultSlot()
+
+	/**
+	 * A priority registers one slot per event and priority at that priority,
+	 * and never the default-slot proxy.
+	 *
+	 * @return void
+	 */
+	public function testSubscribeWithPriorityRegistersOneSlotPerEventAndPriority(): void {
+		$registered = [];
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher->expects($this->never())->method('addListener');
+		$dispatcher->method('addServiceListener')->willReturnCallback(
+			function (string $event, string $listener, int $priority) use (&$registered): void {
+				$registered[] = [$event, $listener, $priority];
+			}
+		);
+
+		foreach ([10, 10, -5] as $priority) {
+			ObjectEventSubscription::subscribe(
+				dispatcher: $dispatcher,
+				event: ObjectCreatedEvent::class,
+				listener: SpyObjectListener::class,
+				priority: $priority
+			);
+		}
+
+		$this->assertSame(
+			[
+				[ObjectCreatedEvent::class, ObjectEventSubscription::SLOT_LISTENER, 10],
+				[ObjectCreatedEvent::class, ObjectEventSubscription::SLOT_LISTENER, -5],
+			],
+			$registered
+		);
+		$this->assertSame(ObjectEventSubscription::class, ObjectEventSubscription::SLOT_LISTENER);
+		$this->assertCount(2, ObjectEventSubscription::subscriptionsFor(ObjectCreatedEvent::class, 10));
+		$this->assertCount(1, ObjectEventSubscription::subscriptionsFor(ObjectCreatedEvent::class, -5));
+		$this->assertSame(
+			expected: [],
+			actual: ObjectEventSubscription::subscriptionsFor(ObjectCreatedEvent::class),
+			message: 'A prioritised subscription must not join the default slot.'
+		);
+		$this->assertSame(3, ObjectEventSubscription::subscriptionCount());
+
+	}//end testSubscribeWithPriorityRegistersOneSlotPerEventAndPriority()
+
+	/**
+	 * The proxy runs a priority slot's subscriptions from handleAt() only:
+	 * handle() (the default slot) and another priority leave them alone.
+	 *
+	 * @return void
+	 */
+	public function testProxyRunsAPrioritySlotOnlyFromThatSlot(): void {
+		ObjectEventSubscription::subscribe(
+			dispatcher: $this->createMock(IEventDispatcher::class),
+			event: ObjectCreatedEvent::class,
+			listener: SpyObjectListener::class,
+			schemas: ['62'],
+			priority: 10
+		);
+
+		$object = new ObjectEntity();
+		$object->setRegister('17');
+		$object->setSchema('62');
+		$event = new ObjectCreatedEvent($object);
+
+		$this->proxy->handle($event);
+		$this->proxy->handleAt($event, 5);
+		$this->assertSame(0, $this->spy->calls, 'Only the slot the subscription was declared in may run it.');
+
+		$this->proxy->handleAt($event, 10);
+		$this->assertSame(1, $this->spy->calls);
+
+		$other = new ObjectEntity();
+		$other->setRegister('17');
+		$other->setSchema('999');
+		$this->proxy->handleAt(new ObjectCreatedEvent($other), 10);
+		$this->assertSame(1, $this->spy->calls, 'A priority slot still filters by schema.');
+
+	}//end testProxyRunsAPrioritySlotOnlyFromThatSlot()
+
+	/**
+	 * The slot listener runs each slot in the dispatcher's order, highest
+	 * priority first, and starts again on a second dispatch of the same event.
+	 *
+	 * @return void
+	 */
+	public function testSlotListenerRunsTheSlotsInPriorityOrder(): void {
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		foreach ([-5, 10] as $priority) {
+			ObjectEventSubscription::subscribe(
+				dispatcher: $dispatcher,
+				event: ObjectCreatedEvent::class,
+				listener: SpyObjectListener::class,
+				schemas: [(string) (100 + $priority)],
+				priority: $priority
+			);
+		}
+
+		$object = new ObjectEntity();
+		$object->setRegister('17');
+		$object->setSchema('110');
+		$event = new ObjectCreatedEvent($object);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->with(ObjectEventSubscription::PROXY_LISTENER)->willReturn($this->proxy);
+		$slot = new ObjectEventSubscription(container: $container);
+
+		$slot->handle($event);
+		$this->assertSame(1, $this->spy->calls, 'The first call is the priority-10 slot.');
+		$slot->handle($event);
+		$this->assertSame(1, $this->spy->calls, 'The second call is the priority -5 slot, declared for another schema.');
+		$slot->handle($event);
+		$this->assertSame(2, $this->spy->calls, 'A second dispatch starts again at the highest slot.');
+		$slot->handle(new ObjectUpdatingEvent($object, $object));
+		$this->assertSame(2, $this->spy->calls, 'An event without a slot runs nothing.');
+
+	}//end testSlotListenerRunsTheSlotsInPriorityOrder()
+
+	/**
+	 * A prioritised subscription's slug filters take part in slug resolution.
+	 *
+	 * @return void
+	 */
+	public function testPrioritisedSlugsAreDeclaredForResolution(): void {
+		ObjectEventSubscription::subscribe(
+			dispatcher: $this->createMock(IEventDispatcher::class),
+			event: ObjectCreatedEvent::class,
+			listener: SpyObjectListener::class,
+			registers: ['dossiq'],
+			schemas: ['case'],
+			priority: 10
+		);
+
+		$this->assertSame(['dossiq'], ObjectEventSubscription::declaredRegisterTokens());
+		$this->assertSame(['case'], ObjectEventSubscription::declaredSchemaTokens());
+		$this->assertSame([ObjectCreatedEvent::class => [SpyObjectListener::class]], ObjectEventSubscription::subscribedListeners());
+
+	}//end testPrioritisedSlugsAreDeclaredForResolution()
 
 	/**
 	 * A declaration of neither register nor schema still means "all".

@@ -24,14 +24,12 @@ namespace OCA\OpenRegister\Listener;
 
 use DateTime;
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\SchemaUpdatedEvent;
 use OCA\OpenRegister\Service\Rbac\AuditRowWriter;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -44,7 +42,7 @@ use Symfony\Component\Uid\Uuid;
  *
  * @template-implements IEventListener<SchemaUpdatedEvent>
  *
- * @spec openspec/changes/capability-rows-verified-c/specs/enhanced-audit-trail/spec.md#requirement-changes-to-authorisation-rules-api-tokens-and-record-types-are-on-the-audit-trail
+ * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-changes-to-authorisation-rules-api-tokens-and-record-types-are-on-the-audit-trail
  */
 class SchemaAuthorizationAuditListener implements IEventListener {
 
@@ -58,14 +56,12 @@ class SchemaAuthorizationAuditListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param AuditTrailMapperInterface $mapper      The audit trail.
-	 * @param IUserSession              $userSession The session, for the actor.
-	 * @param LoggerInterface           $logger      The logger.
+	 * @param AuditRowWriter  $writer      Writes the row to the audit trail; a failure is logged, never thrown.
+	 * @param IUserSession    $userSession The session, for the actor.
 	 */
 	public function __construct(
-		private readonly AuditTrailMapperInterface $mapper,
+		private readonly AuditRowWriter $writer,
 		private readonly IUserSession $userSession,
-		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -76,8 +72,9 @@ class SchemaAuthorizationAuditListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-verified-c/specs/enhanced-audit-trail/spec.md#requirement-changes-to-authorisation-rules-api-tokens-and-record-types-are-on-the-audit-trail
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-changes-to-authorisation-rules-api-tokens-and-record-types-are-on-the-audit-trail
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof SchemaUpdatedEvent === false) {
 			return;
@@ -89,8 +86,8 @@ class SchemaAuthorizationAuditListener implements IEventListener {
 			return;
 		}
 
-		(new AuditRowWriter(mapper: $this->mapper, logger: $this->logger))->write(
-			rows: [$this->row(schema: $event->getNewSchema(), before: $before, after: $after)],
+		$this->writer->write(
+			rows: [$this->row(schema: $event->getNewSchema(), change: ['old' => $before, 'new' => $after])],
 			failure: '[SchemaAuthorizationAuditListener] Could not record an authorisation change; the schema itself was saved'
 		);
 	}//end handle()
@@ -98,13 +95,33 @@ class SchemaAuthorizationAuditListener implements IEventListener {
 	/**
 	 * The audit row: the actor, the schema and the rules before and after.
 	 *
-	 * @param Schema               $schema The schema as saved.
-	 * @param array<string, mixed> $before The rules before the save.
-	 * @param array<string, mixed> $after  The rules after the save.
+	 * @param Schema                                                     $schema The schema as saved.
+	 * @param array{old: array<string, mixed>, new: array<string, mixed>} $change The rules before and after the save.
 	 *
 	 * @return AuditTrail The row.
 	 */
-	private function row(Schema $schema, array $before, array $after): AuditTrail {
+	private function row(Schema $schema, array $change): AuditTrail {
+		$row = $this->actorRow();
+		$row->setSchema($schema->getId());
+		$row->setSchemaUuid($schema->getUuid());
+		$row->setChanged(
+			[
+				'schema' => ($schema->getSlug() ?? $schema->getTitle()),
+				'authorization' => $change,
+			]
+		);
+
+		return $row;
+	}//end row()
+
+	/**
+	 * A new audit row with its id, action, actor and moment: the session user, or the system.
+	 *
+	 * @return AuditTrail The row, without the schema and the change.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v4() is the library's named constructor.
+	 */
+	private function actorRow(): AuditTrail {
 		$user = $this->userSession->getUser();
 
 		$row = new AuditTrail();
@@ -112,18 +129,10 @@ class SchemaAuthorizationAuditListener implements IEventListener {
 		$row->setAction(self::ACTION);
 		$row->setUser($user?->getUID() ?? 'system');
 		$row->setUserName($user?->getDisplayName() ?? 'System');
-		$row->setSchema($schema->getId());
-		$row->setSchemaUuid($schema->getUuid());
-		$row->setChanged(
-			[
-				'schema' => ($schema->getSlug() ?? $schema->getTitle()),
-				'authorization' => ['old' => $before, 'new' => $after],
-			]
-		);
 		$row->setCreated(new DateTime());
 
 		return $row;
-	}//end row()
+	}//end actorRow()
 
 	/**
 	 * A key-order-independent form of a rules block, so a re-ordered save is not a change.

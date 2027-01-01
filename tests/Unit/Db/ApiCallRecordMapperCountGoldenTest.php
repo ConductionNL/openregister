@@ -17,14 +17,19 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
+use OCA\OpenRegister\Db\ApiCallKey;
 use OCA\OpenRegister\Db\ApiCallRecordMapper;
+use OCA\OpenRegister\Db\ApiCallRoute;
 use OCA\OpenRegister\Service\ApiCaller\ApiCallRecorder;
+use OCA\OpenRegister\Service\ApiCaller\ApiCallRecordingContext;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -34,14 +39,18 @@ use OCA\OpenRegister\Service\ApiCaller\ApiCallObservation;
  * Pins the increment, the insert and the retried increment, with their parameters.
  *
  * Driven through ApiCallRecorder::recordCall, the mapper's one caller.
- *
- * @covers \OCA\OpenRegister\Db\ApiCallRecordMapper
- * @uses \OCA\OpenRegister\Db\ApiCallKey
- * @uses \OCA\OpenRegister\Db\ApiCallKeys
- * @uses \OCA\OpenRegister\Db\ApiCallRecord
- * @uses \OCA\OpenRegister\Service\ApiCaller\ApiCallObservation
- * @uses \OCA\OpenRegister\Service\ApiCaller\ApiCallRecorder
  */
+#[CoversClass(\OCA\OpenRegister\Db\ApiCallRecordMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApiCall\ApiCallTally::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApiCallKey::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApiCallKeys::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApiCallRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiCaller\ApiCallObservation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiCaller\ApiCallRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiCaller\ApiCallRecordingContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiCaller\ApiClientName::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApiCallRoute::class)]
 final class ApiCallRecordMapperCountGoldenTest extends TestCase {
 
 	/**
@@ -101,6 +110,57 @@ final class ApiCallRecordMapperCountGoldenTest extends TestCase {
 	}//end testALostInsertRaceIsRetriedAsAnIncrement()
 
 	/**
+	 * Several buffered calls are added by one increment, or counted by the insert.
+	 *
+	 * @return void
+	 */
+	public function testSeveralCallsAreCountedAtOnce(): void {
+		$this->outcomes = [1, 0, 1];
+		$mapper = $this->mapper();
+		$key    = new ApiCallKey(principal: 'leverancier', call: new ApiCallRoute('/apps/openregister/api/objects/zaken/melding/{id}', 'GET'), apiVersion: '1');
+		$moment = new DateTime('2026-03-04 05:06:07');
+
+		$this->assertTrue($mapper->count(key: $key, moment: $moment, calls: 5));
+		$this->assertTrue($mapper->count(key: $key, moment: $moment, calls: 3));
+
+		$this->assertSame(
+			array_merge($this->incrementCalls(calls: 5), $this->incrementCalls(calls: 3), $this->insertCalls(calls: 3)),
+			$this->calls
+		);
+	}//end testSeveralCallsAreCountedAtOnce()
+
+	/**
+	 * A count below one still counts the call that asked.
+	 *
+	 * @return void
+	 */
+	public function testACountBelowOneCountsOneCall(): void {
+		$this->outcomes = [1];
+
+		$this->assertTrue(
+			$this->mapper()->count(
+				key: new ApiCallKey(principal: 'leverancier', call: new ApiCallRoute('/apps/openregister/api/objects/zaken/melding/{id}', 'GET'), apiVersion: '1'),
+				moment: new DateTime('2026-03-04 05:06:07'),
+				calls: 0
+			)
+		);
+
+		$this->assertSame($this->incrementCalls(), $this->calls);
+	}//end testACountBelowOneCountsOneCall()
+
+	/**
+	 * The mapper over a recording query builder.
+	 *
+	 * @return ApiCallRecordMapper The mapper.
+	 */
+	private function mapper(): ApiCallRecordMapper {
+		$db = $this->createMock(IDBConnection::class);
+		$db->method('getQueryBuilder')->willReturnCallback(fn (): IQueryBuilder => $this->builder());
+
+		return new ApiCallRecordMapper(db: $db);
+	}//end mapper()
+
+	/**
 	 * Record one fixed call through the recorder.
 	 *
 	 * @return void
@@ -119,8 +179,7 @@ final class ApiCallRecordMapperCountGoldenTest extends TestCase {
 
 		$recorder = new ApiCallRecorder(
 			mapper: new ApiCallRecordMapper(db: $db),
-			userSession: $session,
-			appConfig: $appConfig,
+			context: new ApiCallRecordingContext(userSession: $session, appConfig: $appConfig),
 			logger: $this->createMock(LoggerInterface::class),
 		);
 
@@ -137,14 +196,17 @@ final class ApiCallRecordMapperCountGoldenTest extends TestCase {
 	/**
 	 * The calls one increment makes.
 	 *
+	 * @param int $calls The calls it adds.
+	 *
 	 * @return array<int, string> The calls.
 	 */
-	private function incrementCalls(): array {
+	private function incrementCalls(int $calls=1): array {
 		return [
 			'update(openregister_api_calls,)',
 			'getColumnName(call_count)',
-			'createFunction(`call_count` + 1)',
-			'set(call_count,FN[`call_count` + 1])',
+			'param('.$calls.',1)',
+			'createFunction(`call_count` + :param)',
+			'set(call_count,FN[`call_count` + :param])',
 			'param(2026-03-04T05:06:07,datetime)',
 			'set(last_seen,:param)',
 			'param(leverancier,2)',
@@ -159,6 +221,9 @@ final class ApiCallRecordMapperCountGoldenTest extends TestCase {
 			'param(1,2)',
 			'expr.eq(api_version,:param)',
 			'andWhere(eq:api_version)',
+			'param(,2)',
+			'expr.eq(client,:param)',
+			'andWhere(eq:client)',
 			'executeStatement',
 		];
 	}//end incrementCalls()
@@ -169,16 +234,18 @@ final class ApiCallRecordMapperCountGoldenTest extends TestCase {
 	 * The method and version equal the entity defaults, so the entity does not
 	 * mark them updated and the insert leaves them to the column defaults.
 	 *
+	 * @param int $calls The calls the new row counts.
+	 *
 	 * @return array<int, string> The calls.
 	 */
-	private function insertCalls(): array {
+	private function insertCalls(int $calls=1): array {
 		return [
 			'insert(openregister_api_calls)',
 			'param(leverancier,2)',
 			'setValue(principal,:param)',
 			'param(/apps/openregister/api/objects/zaken/melding/{id},2)',
 			'setValue(route,:param)',
-			'param(1,1)',
+			'param('.$calls.',1)',
 			'setValue(call_count,:param)',
 			'param(2026-03-04T05:06:07,datetime)',
 			'setValue(first_seen,:param)',

@@ -25,19 +25,28 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 use DateTime;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\RecordArchivalReadingInterface;
+use OCA\OpenRegister\Service\Archival\AnnotatedRow;
 use OCA\OpenRegister\Service\Archival\ArchivalDecisionResolver;
 use OCA\OpenRegister\Service\Archival\RecordArchivalReading;
 use OCA\OpenRegister\Service\Archival\RetentionEvaluator;
 use OCA\OpenRegister\Service\ComplianceServiceBindings;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Archival\RecordArchivalReading
- * @uses   \OCA\OpenRegister\Service\Archival\RetentionEvaluator
- * @uses   \OCA\OpenRegister\Service\Archival\ArchivalDecisionResolver
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- */
+#[CoversClass(\OCA\OpenRegister\Service\Archival\RecordArchivalReading::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\AnnotatedRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\RetentionEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\RetentionClock::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalDecisionResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalContainment::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalDecisionSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalParties::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalText::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\UnestablishedValues::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class RecordArchivalReadingTest extends TestCase {
 
 	/**
@@ -63,7 +72,7 @@ final class RecordArchivalReadingTest extends TestCase {
 		$annotation = ['retention' => ['default' => 'P1Y']];
 		$entity     = self::record();
 
-		$expected = (new RetentionEvaluator(logger: new NullLogger()))->evaluate(annotation: $annotation, row: ['title' => 'Z-1'], createdAt: $entity->getCreated());
+		$expected = (new RetentionEvaluator(logger: new NullLogger()))->evaluate(subject: new AnnotatedRow(annotation: $annotation, row: ['title' => 'Z-1'], createdAt: $entity->getCreated()));
 		$actual   = (new RecordArchivalReading(logger: new NullLogger()))->retentionAnnotation(annotation: $annotation, entity: $entity);
 
 		self::assertSame($expected, $actual);

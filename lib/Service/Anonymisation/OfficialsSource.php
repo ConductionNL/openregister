@@ -19,12 +19,14 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/detection-knows-the-person/specs
+ * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-detected-person-gets-a-capacity-suggestion-with-its-source-req-dkp-001
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Anonymisation;
+
+use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
 
 /**
  * The `anonymisation.officialsSource` setting, normalised.
@@ -35,7 +37,7 @@ namespace OCA\OpenRegister\Service\Anonymisation;
  * (`{"type": "groups", "groups": {"<gid>": "<capacity>"}}`). Anything else
  * reads as no source, so capacity comes from role words only.
  *
- * @spec openspec/changes/detection-knows-the-person/specs/detection-knows-the-person/spec.md#requirement-a-detected-person-gets-a-capacity-suggestion-with-its-source-req-dkp-001
+ * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-detected-person-gets-a-capacity-suggestion-with-its-source-req-dkp-001
  */
 final class OfficialsSource {
 
@@ -50,7 +52,7 @@ final class OfficialsSource {
 	 *
 	 * @return array<string, mixed>|null The normalised source, or null when it names none.
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/specs/detection-knows-the-person/spec.md#requirement-a-detected-person-gets-a-capacity-suggestion-with-its-source-req-dkp-001
+	 * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-detected-person-gets-a-capacity-suggestion-with-its-source-req-dkp-001
 	 */
 	public static function normalise(mixed $value): ?array {
 		if (is_array($value) === false) {
@@ -71,7 +73,7 @@ final class OfficialsSource {
 	 *
 	 * @return array<string, string>|null
 	 */
-	private static function schemaSource(array $value): ?array {
+	private static function schemaSource(array $value): array|null {
 		$source = ['type' => self::SCHEMA];
 		foreach (['register' => '', 'schema' => '', 'nameProperty' => 'name', 'capacityProperty' => 'capacity'] as $key => $default) {
 			$source[$key] = trim((string) ($value[$key] ?? ''));
@@ -94,10 +96,10 @@ final class OfficialsSource {
 	 *
 	 * @return array<string, mixed>|null
 	 */
-	private static function groupsSource(array $value): ?array {
+	private static function groupsSource(array $value): array|null {
 		$groups = [];
 		foreach ((array) ($value['groups'] ?? []) as $gid => $capacity) {
-			if (is_string($gid) === true && trim($gid) !== '' && in_array($capacity, CapacityPolicy::CAPACITIES, true) === true) {
+			if (self::isGroupCapacity(gid: $gid, capacity: $capacity) === true) {
 				$groups[trim($gid)] = $capacity;
 			}
 		}
@@ -108,4 +110,16 @@ final class OfficialsSource {
 
 		return ['type' => self::GROUPS, 'groups' => $groups];
 	}//end groupsSource()
+
+	/**
+	 * Whether a groups entry pairs a non-blank group id with a known capacity.
+	 *
+	 * @param int|string $gid      The group id.
+	 * @param mixed      $capacity The capacity it maps to.
+	 *
+	 * @return bool True for a usable entry.
+	 */
+	private static function isGroupCapacity(int|string $gid, mixed $capacity): bool {
+		return is_string($gid) === true && trim($gid) !== '' && in_array($capacity, CapacityPolicy::CAPACITIES, true) === true;
+	}//end isGroupCapacity()
 }//end class

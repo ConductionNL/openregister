@@ -30,6 +30,8 @@ use OCA\OpenRegister\Service\Rbac\ExplicitRevealInterface;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
@@ -39,9 +41,27 @@ use RuntimeException;
  * MagicSearchHandler::countOrganisationless() builds its query outside an active
  * organisation context, forces the organisation filter to IS NULL, and restores
  * the context for every read after it.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicReadTable::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TableSearch::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DateTimeNormalizer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchGrammar::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrderParameter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\QueryLimit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ReadPosture::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SchemaTypeConverter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchCore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchTables::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrganisationBoundaryRules::class)]
 class MagicSearchHandlerOrganisationlessCountTest extends TestCase {
 
 	/**
@@ -54,14 +74,14 @@ class MagicSearchHandlerOrganisationlessCountTest extends TestCase {
 		$handler = null;
 		$schema  = $this->schema();
 
-		$reveal = $this->createMock(originalClassName: ExplicitRevealInterface::class);
+		$reveal = $this->createMock(ExplicitRevealInterface::class);
 		$reveal->method('refuseOracleQuery')->willReturnCallback(
 			static function (array $query) use (&$seen): void {
 				$seen['query'] = $query;
 			}
 		);
 
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturnCallback(
 			function () use (&$seen, &$handler, $schema) {
 				$seen['bounded'] = $this->contextBounds(handler: $handler, schema: $schema);
@@ -71,7 +91,7 @@ class MagicSearchHandlerOrganisationlessCountTest extends TestCase {
 
 		$handler = $this->handler(db: $db, reveal: $reveal);
 
-		OrganisationContext::run(
+		(new OrganisationContext())->run(
 			organisationUuid: 'org-a',
 			operation: function () use ($handler, $schema): void {
 				try {
@@ -79,20 +99,20 @@ class MagicSearchHandlerOrganisationlessCountTest extends TestCase {
 						query: ['code' => 'A-1', '@self' => ['organisation' => 'org-b']],
 						tableSearch: $this->tableSearch(schema: $schema)
 					);
-					self::fail(message: 'The query builder was not reached.');
+					self::fail('The query builder was not reached.');
 				} catch (RuntimeException $e) {
-					self::assertSame(expected: 'stop', actual: $e->getMessage());
+					self::assertSame('stop', $e->getMessage());
 				}
 
-				self::assertTrue(condition: $this->contextBounds(handler: $handler, schema: $schema));
+				self::assertTrue($this->contextBounds(handler: $handler, schema: $schema));
 			}
 		);
 
-		self::assertFalse(condition: $seen['bounded']);
-		self::assertSame(expected: 'IS NULL', actual: $seen['query']['@self']['organisation']);
-		self::assertSame(expected: 'A-1', actual: $seen['query']['code']);
-		self::assertFalse(condition: $seen['query']['_rbac']);
-		self::assertFalse(condition: $seen['query']['_multitenancy']);
+		self::assertFalse($seen['bounded']);
+		self::assertSame('IS NULL', $seen['query']['@self']['organisation']);
+		self::assertSame('A-1', $seen['query']['code']);
+		self::assertFalse($seen['query']['_rbac']);
+		self::assertFalse($seen['query']['_multitenancy']);
 	}//end testTheCountReadsPastTheContextAndOnlyOrganisationlessRows()
 
 	/**
@@ -104,7 +124,7 @@ class MagicSearchHandlerOrganisationlessCountTest extends TestCase {
 	 * @return bool True when the boundary applies.
 	 */
 	private function contextBounds(MagicSearchHandler $handler, Schema $schema): bool {
-		return (new ReflectionMethod(MagicSearchHandler::class, 'multitenancyApplies'))->invoke($handler, $schema, false, false, false);
+		return (new ReflectionMethod(MagicSearchHandler::class, 'multitenancyApplies'))->invoke($handler, $schema, new \OCA\OpenRegister\Db\MagicMapper\ReadPosture(rbac: false, multitenancy: false, multitenancyExplicit: false));
 	}//end contextBounds()
 
 	/**
@@ -119,14 +139,18 @@ class MagicSearchHandlerOrganisationlessCountTest extends TestCase {
 		$logger = new NullLogger();
 
 		return new MagicSearchHandler(
-			db: $db,
-			logger: $logger,
-			rbacHandler: $this->createMock(originalClassName: MagicRbacHandler::class),
-			organizationHandler: $this->createMock(originalClassName: MagicOrganizationHandler::class),
-			schemaTypeConverter: new SchemaTypeConverter(),
-			dateTimeNormalizer: new DateTimeNormalizer(logger: $logger),
-			relatedRows: $this->createMock(originalClassName: RelatedRowQueryApplier::class),
-			explicitReveal: $reveal
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: $logger,
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: new DateTimeNormalizer(logger: $logger)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class),
+				explicitReveal: $reveal
+			)
 		);
 	}//end handler()
 

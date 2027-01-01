@@ -48,6 +48,8 @@ final class UtilityHandlerTest extends TestCase {
 	public function testOnlyAUuidStringIsAUuid(): void {
 		$this->assertTrue($this->handler->isUuid('0b1e2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d'));
 		$this->assertFalse($this->handler->isUuid('not-a-uuid'));
+		$this->assertFalse($this->handler->isUuid("0b1e2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d\n"), 'a trailing newline is no UUID');
+		$this->assertFalse($this->handler->isUuid("id-0b1e2c3d4e5f4a6b8c7d9e0f1a2b3c4d\n"), 'nor on a prefixed undashed one');
 		$this->assertFalse($this->handler->isUuid(42));
 		$this->assertFalse($this->handler->isUuid(null));
 	}
@@ -80,5 +82,34 @@ final class UtilityHandlerTest extends TestCase {
 
 		$this->assertSame($register, $this->handler->normalizeEntity($register, 'register'));
 		$this->assertNull($this->handler->normalizeEntity(null, 'schema'));
+	}
+	public function testASchemaSlugResolvesInsideTheGivenRegisterFirst(): void {
+		$register = new Register();
+		$register->setSchemas([36, 37]);
+		$own = new Schema();
+		$own->setId(36);
+		$this->registers->expects($this->once())->method('find')->with('hermiq')->willReturn($register);
+		$this->schemas->expects($this->once())->method('findBySlugInIds')->with('agent', [36, 37])->willReturn($own);
+		$this->schemas->expects($this->never())->method('find');
+
+		$this->assertSame($own, $this->handler->normalizeEntity('agent', 'schema', 'hermiq'));
+	}
+
+	public function testASchemaSlugTheRegisterLacksResolvesGloballyAsWithoutIt(): void {
+		$register = new Register();
+		$register->setSchemas([40]);
+		$global = new Schema();
+		$this->schemas->method('findBySlugInIds')->willReturn(null);
+		$this->schemas->expects($this->once())->method('find')->with('agent')->willReturn($global);
+
+		$this->assertSame($global, $this->handler->normalizeEntity('agent', 'schema', $register));
+	}
+
+	public function testARegisterIsNeverScopedByTheRegisterArgument(): void {
+		$register = new Register();
+		$this->registers->expects($this->once())->method('find')->with('zaken')->willReturn($register);
+		$this->schemas->expects($this->never())->method('findBySlugInIds');
+
+		$this->assertSame($register, $this->handler->normalizeEntity('zaken', 'register', 'other'));
 	}
 }

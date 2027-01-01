@@ -20,6 +20,7 @@ of the validator, not divergent per-site copies.
 
 - **WHEN** a call site previously accepted a prefixed or 32-hex UUID form
 - **THEN** it selects the matching `UuidFormat` option and continues to accept it
+- @e2e exclude internal call-site behaviour with no screen of its own (which UuidFormat option a site selects); PHPUnit UuidFormatTest::testPrefixedShape, UuidFormatTest::testHex32Shape and UuidFormatPatternsGoldenTest::testAPatternAndItsMethodAcceptAndRejectTheSameStrings
 
 ### Requirement: BSN validation rejects invalid sentinels
 
@@ -31,11 +32,13 @@ input.
 
 - **WHEN** the value `000000000` is validated as a BSN
 - **THEN** validation fails
+- @e2e exclude format validation with no screen of its own; PHPUnit BsnFormatTest::testTheAllZeroBsnIsRejectedThoughItPassesTheChecksum
 
 #### Scenario: Over-length numeric input is rejected
 
 - **WHEN** a numeric string longer than nine digits is validated as a BSN
 - **THEN** validation fails (it is not silently left-padded and checksummed)
+- @e2e exclude format validation with no screen of its own; PHPUnit BsnFormatTest::testAnOverLengthNumberIsRejectedForItsLengthNotItsChecksum
 
 ### Requirement: User datetime input is normalised centrally
 

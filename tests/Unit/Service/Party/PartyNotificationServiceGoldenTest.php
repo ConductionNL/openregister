@@ -22,6 +22,8 @@ use OCA\OpenRegister\Notifications\Service\Party\PartyNotificationService;
 use OCA\OpenRegister\Service\Party\PartyRecipients;
 use OCA\OpenRegister\Service\Party\PartyIndicatorGuard;
 use OCA\OpenRegister\Service\Party\PartyServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Notifications\Service\Notification\MailAddressee;
 use OCA\OpenRegister\Notifications\Service\Notification\MailContent;
@@ -32,17 +34,16 @@ use OCA\OpenRegister\Notifications\Service\Notification\MailContent;
  * Allowed: a party integriq lets through. Refused: a refuse-send indicator,
  * no address, an opt-out, an unavailable authority, and a decision whose
  * `send` is anything but boolean true.
- *
- * @covers \OCA\OpenRegister\Notifications\Service\Party\PartyNotificationService
- * @uses \OCA\OpenRegister\Db\ContactLink
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\MailAddressee
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\MailContent
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\OptOutQuestion
- * @uses \OCA\OpenRegister\Notifications\Service\Party\PartyMessage
- * @uses \OCA\OpenRegister\Notifications\Service\Party\PartyReachGates
- * @uses \OCA\OpenRegister\Service\Party\PartyAddressSelection
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Party\PartyNotificationService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ContactLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\MailAddressee::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\MailContent::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\OptOutQuestion::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Party\PartyMessage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyAddressSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyRecipients::class)]
 class PartyNotificationServiceGoldenTest extends TestCase
 {
 

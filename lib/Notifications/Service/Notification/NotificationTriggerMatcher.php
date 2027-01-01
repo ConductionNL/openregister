@@ -84,10 +84,11 @@ final class NotificationTriggerMatcher {
 	 */
 	private function typeMatches(array $triggerSpec): bool {
 		return match ($this->trigger) {
-			'transition' => $this->transitionActionMatches(triggerSpec: $triggerSpec),
-			'created' => $this->createdTriggerMatches(triggerSpec: $triggerSpec),
-			'updated' => $this->updatedTriggerMatches(triggerSpec: $triggerSpec),
+			'transition' => $this->transitionActionMatches(triggerSpec: $triggerSpec) && $this->dataFilterMatches(triggerSpec: $triggerSpec),
+			'created' => $this->dataFilterMatches(triggerSpec: $triggerSpec),
+			'updated' => $this->updatedTriggerMatches(triggerSpec: $triggerSpec) && $this->dataFilterMatches(triggerSpec: $triggerSpec),
 			'calculatedChange' => $this->calculatedChangeMatches(triggerSpec: $triggerSpec),
+			'noteAdded' => $this->noteVisibilityMatches(triggerSpec: $triggerSpec),
 			default => true,
 		};
 	}//end typeMatches()
@@ -114,30 +115,75 @@ final class NotificationTriggerMatcher {
 	}//end transitionActionMatches()
 
 	/**
-	 * Apply a `created` trigger's optional field `filter`.
+	 * Apply a `noteAdded` trigger's optional `visibility`: the note's visibility must equal it.
+	 *
+	 * A rule without `visibility` matches every note. A declared visibility
+	 * that is not a string, or a note whose visibility is unknown, does not
+	 * match, so a rule narrowed to public notes never fires on another note.
+	 *
+	 * @param array<string, mixed> $triggerSpec The declared `trigger` block.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
+	 */
+	private function noteVisibilityMatches(array $triggerSpec): bool {
+		if (array_key_exists('visibility', $triggerSpec) === false) {
+			return true;
+		}
+
+		$declared = $triggerSpec['visibility'];
+		$actual   = ($this->context['visibility'] ?? null);
+		if (is_string($declared) === false || is_string($actual) === false || $actual === '') {
+			return false;
+		}
+
+		return $declared === $actual;
+	}//end noteVisibilityMatches()
+
+	/**
+	 * Apply a trigger's optional field `filter` to the object's data.
 	 *
 	 * The rule fires only when the created object's fields, forwarded as
 	 * `_data`, satisfy the filter (e.g. `channel == "telefoon"`). A rule
 	 * without a filter matches on type alone. Fail-closed when the filter is
 	 * malformed or the data is absent.
 	 *
+	 * The same filter narrows an `updated` and a `transition` trigger: it is
+	 * read against the object's data after the change, so a rule can fire on
+	 * a status change of one kind of object only (`type == "callbackRequest"`).
+	 *
+	 * A filter without a `field` key is in the scheduled grammar (a map of
+	 * fields, a list of clauses, `all`/`any`) and is evaluated by the same
+	 * evaluator the scheduled path uses. Before, such a filter matched
+	 * nothing, so a rule declared that way never fired (#12241 census:
+	 * learniq `selfSignedUp`, `signUpRequested`).
+	 *
 	 * @param array<string, mixed> $triggerSpec The declared `trigger` block.
 	 *
 	 * @return bool
 	 */
-	private function createdTriggerMatches(array $triggerSpec): bool {
+	private function dataFilterMatches(array $triggerSpec): bool {
 		if (isset($triggerSpec['filter']) === false) {
 			return true;
 		}
 
-		$filter = $triggerSpec['filter'];
-		$data = ($this->context['_data'] ?? null);
-		if (is_array($filter) === false || is_array($data) === false) {
-			return false;
+		return (new TriggerDataFilter(types: $this->contextTypes()))->holds(filter: $triggerSpec['filter'], data: ($this->context['_data'] ?? null));
+	}//end dataFilterMatches()
+
+	/**
+	 * The declared property types the context carries, or an empty map.
+	 *
+	 * @return array<string, string>
+	 */
+	private function contextTypes(): array {
+		$types = ($this->context['_types'] ?? []);
+		if (is_array($types) === false) {
+			return [];
 		}
 
-		return self::createdFilterMatches(filter: $filter, data: $data);
-	}//end createdTriggerMatches()
+		return $types;
+	}//end contextTypes()
 
 	/**
 	 * Apply an `updated` trigger's optional non-numeric field-change `condition`.
@@ -161,7 +207,7 @@ final class NotificationTriggerMatcher {
 			return false;
 		}
 
-		return self::fieldChangeConditionMatches(condition: $condition, change: $change);
+		return (new FieldChangeCondition())->matches(condition: $condition, change: $change);
 	}//end updatedTriggerMatches()
 
 	/**
@@ -215,113 +261,4 @@ final class NotificationTriggerMatcher {
 		return ['old' => $oldData, 'new' => $newData];
 	}//end changedObjectData()
 
-	/**
-	 * Evaluate a `created`-trigger field filter against the created object's data.
-	 *
-	 * Supports the contract's single-field shape `{ field, operator, value|values }`
-	 * with operators `equals` (default), `in`, and `notIn`. Scalar comparison is
-	 * string-cast. A filter naming an unknown field fails closed.
-	 *
-	 * @param array<string, mixed> $filter The `trigger.filter` sub-document.
-	 * @param array<string, mixed> $data   The created object's data.
-	 *
-	 * @return bool True when the object satisfies the filter.
-	 */
-	private static function createdFilterMatches(array $filter, array $data): bool {
-		$field = (string) ($filter['field'] ?? '');
-		if ($field === '') {
-			return false;
-		}
-
-		$operator = (string) ($filter['operator'] ?? 'equals');
-		$actual = self::scalarText(value: ($data[$field] ?? null));
-		if ($operator === 'in' || $operator === 'notIn') {
-			return self::listFilterMatches(filter: $filter, actual: $actual);
-		}
-
-		return $actual === (string) ($filter['value'] ?? '');
-	}//end createdFilterMatches()
-
-	/**
-	 * Evaluate an `in` or `notIn` filter; a `values` that is no list fails closed.
-	 *
-	 * @param array<string, mixed> $filter The filter.
-	 * @param string               $actual The field value as text.
-	 *
-	 * @return bool
-	 */
-	private static function listFilterMatches(array $filter, string $actual): bool {
-		$values = ($filter['values'] ?? []);
-		if (is_array($values) === false) {
-			return false;
-		}
-
-		$present = in_array($actual, array_map(self::scalarText(...), $values), true);
-
-		return $present === ($filter['operator'] === 'in');
-	}//end listFilterMatches()
-
-	/**
-	 * Evaluate a non-numeric field-change condition for an `updated` trigger.
-	 *
-	 * Compares one field's value between the old and new object data:
-	 *   - `changed`: matches when old != new.
-	 *   - `equals` (+ `value`): matches when new == value; when optional `from`
-	 *     is present, also requires old == from (a specific `from` -> `value`
-	 *     transition).
-	 *
-	 * Comparison is string-normalised, consistent with `eq`/`ne`. An
-	 * empty/missing `field` returns false.
-	 *
-	 * @param array<string, mixed>          $condition The `condition` sub-document (`field`, `operator`, `value`, `from`).
-	 * @param array{old: array, new: array} $change    The object's data before and after the update.
-	 *
-	 * @return bool True when the declared change occurred.
-	 */
-	private static function fieldChangeConditionMatches(array $condition, array $change): bool {
-		$field = (string) ($condition['field'] ?? '');
-		if ($field === '') {
-			return false;
-		}
-
-		$oldText = self::scalarText(value: ($change['old'][$field] ?? null));
-		$newText = self::scalarText(value: ($change['new'][$field] ?? null));
-
-		return match ((string) ($condition['operator'] ?? 'changed')) {
-			'changed' => $oldText !== $newText,
-			'equals' => self::equalsConditionMatches(condition: $condition, change: ['old' => $oldText, 'new' => $newText]),
-			default => false,
-		};
-	}//end fieldChangeConditionMatches()
-
-	/**
-	 * Evaluate the `equals` operator of a field-change condition.
-	 *
-	 * @param array<string, mixed>            $condition The condition.
-	 * @param array{old: string, new: string} $change    The old and new field value as text.
-	 *
-	 * @return bool
-	 */
-	private static function equalsConditionMatches(array $condition, array $change): bool {
-		if ($change['new'] !== (string) ($condition['value'] ?? '')) {
-			return false;
-		}
-
-		return isset($condition['from']) === false || $change['old'] === (string) $condition['from'];
-	}//end equalsConditionMatches()
-
-	/**
-	 * A scalar as text; anything else as the empty string.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string
-	 */
-	private static function scalarText(mixed $value): string {
-		if (is_scalar($value) === true) {
-			return (string) $value;
-		}
-
-		return '';
-	}//end scalarText()
 }//end class

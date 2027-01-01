@@ -20,23 +20,24 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Config;
 
-use OCA\OpenRegister\AppHost\Store\DeclaredShareableType;
+use OCA\OpenRegister\Kernel\Contracts\Value\DeclaredShareableType;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ShareableConfigCatalogueInterface;
 use OCA\OpenRegister\Service\Config\FederatedConfigServiceInterface;
 use OCA\OpenRegister\Service\Config\IShareableConfigType;
 use OCA\OpenRegister\Service\Config\ShareableConfigCatalogue;
 use OCA\OpenRegister\Service\Config\ShareableConfigTypeRegistryInterface;
 use OCA\OpenRegister\Service\ContractBindings;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The Configuration answer to the store's shareable configuration port.
- *
- * @covers \OCA\OpenRegister\Service\Config\ShareableConfigCatalogue
- *
- * @uses \OCA\OpenRegister\AppHost\Store\DeclaredShareableType
  */
+#[CoversClass(\OCA\OpenRegister\Service\Config\ShareableConfigCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DeclaredShareableType::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ShareableConfigCatalogueTest extends TestCase {
 
 	/** @var ShareableConfigTypeRegistryInterface&MockObject */
@@ -120,7 +121,7 @@ final class ShareableConfigCatalogueTest extends TestCase {
 	public function testConfigurationBindsThePort(): void {
 		$this->assertSame(
 			ShareableConfigCatalogue::class,
-			ContractBindings::BINDINGS[ShareableConfigCatalogueInterface::class] ?? null
+			ContractBindings::bindings()[ShareableConfigCatalogueInterface::class] ?? null
 		);
 	}//end testConfigurationBindsThePort()
 }//end class

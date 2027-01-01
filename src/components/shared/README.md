@@ -4,7 +4,6 @@ This directory contains reusable Vue components designed to be shared across all
 - OpenRegister
 - OpenConnector
 - OpenCatalogi
-- SoftwareCatalog
 
 ## Components
 
@@ -244,9 +243,6 @@ cp -r openregister/src/components/shared openconnector/src/components/
 
 # From openregister to opencatalogi
 cp -r openregister/src/components/shared opencatalogi/src/components/
-
-# From openregister to softwarecatalog
-cp -r openregister/src/components/shared softwarecatalog/src/components/
 ```
 
 **Pros:**

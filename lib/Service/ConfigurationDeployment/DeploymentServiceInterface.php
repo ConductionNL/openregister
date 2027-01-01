@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ interface DeploymentServiceInterface {
 	 *
 	 * @throws DeploymentRefusedException When the set refuses, in full, before anything is written.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function deploy(string $setUuid, ?string $name = null): ConfigurationDeployment;
 
@@ -58,7 +58,7 @@ interface DeploymentServiceInterface {
 	 *
 	 * @throws DeploymentRefusedException When there is nothing to restore.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function rollback(string $deploymentUuid, ?string $name = null): ConfigurationDeployment;
 
@@ -71,7 +71,7 @@ interface DeploymentServiceInterface {
 	 *
 	 * @throws DeploymentRefusedException When no such deployment exists.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function loadDeployment(string $uuid): ConfigurationDeployment;
 
@@ -82,7 +82,7 @@ interface DeploymentServiceInterface {
 	 *
 	 * @return ConfigurationDeployment[] The history.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function history(int $limit = 100): array;
 }//end interface

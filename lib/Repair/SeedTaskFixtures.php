@@ -71,205 +71,15 @@ class SeedTaskFixtures implements IRepairStep {
 	public const FLAG = 'seed_demo_tasks';
 
 	/**
-	 * The task fields of seed group 1: Municipality: a pooled permit check, NO flow attached. Its dates are set when the fixture is built.
+	 * The five fixture groups from design.md, Seed Data, beside this class:
+	 * 1. Municipality: a pooled permit check, NO flow attached.
+	 * 2. Consultancy: a delegated approval with enforcing expiry, on a run.
+	 * 3. Travel agency: an agent task with a checklist.
+	 * 4a. Terminal: completed with the collapse-preserved outcome.
+	 * 4b. Terminal: terminated by propagation from a stopped run.
+	 * A group's `taskDates` fill the task's null date fields as DateTime when the fixture is built.
 	 */
-	private const MUNICIPAL_PERMIT_CHECK_TASK = [
-		'title' => 'Controleer bouwtekening op welstandseisen',
-		'state' => Task::STATE_ENABLED,
-		'isTerminal' => false,
-		'performerType' => Task::PERFORMER_GROUP,
-		'assignee' => null,
-		'candidateGroups' => ['GEMEENTE_VERGUNNINGEN_TEAM'],
-		'routingStrategy' => 'least-loaded',
-		'priority' => 'normal',
-		'dueAt' => null,
-		'expiresAt' => null,
-		'runUuid' => null,
-		'objectUuid' => '00000000-0000-0000-0000-0000000000aa',
-		'registerId' => 1,
-		'schemaId' => 1,
-		'requester' => 'EXAMPLE_BALIE_USER',
-		'lastAction' => 'offer',
-		'appId' => 'openregister',
-	];
-
-	/**
-	 * The audit rows of seed group 1: Municipality: a pooled permit check, NO flow attached.
-	 */
-	private const MUNICIPAL_PERMIT_CHECK_AUDIT = [
-		[
-			'action' => 'offer',
-			'stateAfter' => Task::STATE_ENABLED,
-			'actor' => 'EXAMPLE_BALIE_USER',
-			'performerType' => Task::PERFORMER_GROUP,
-			'authorized' => true,
-		],
-	];
-
-	/**
-	 * The task fields of seed group 2: Consultancy: a delegated approval with enforcing expiry, on a run. Its dates are set when the fixture is built.
-	 */
-	private const CONSULTANCY_DELEGATED_APPROVAL_TASK = [
-		'title' => 'Keur inkooporder > EUR 10.000 goed',
-		'state' => Task::STATE_ACTIVE,
-		'isTerminal' => false,
-		'performerType' => Task::PERFORMER_USER,
-		'assignee' => 'EXAMPLE_DELEGATE_USER',
-		'onBehalfOf' => 'EXAMPLE_DIRECTOR_USER',
-		'mandate' => 'Volmacht inkoop 2026, artikel 4 lid 2',
-		'priority' => 'high',
-		'dueAt' => null,
-		'expiresAt' => null,
-		'runUuid' => '00000000-0000-0000-0000-0000000000f1',
-		'nodeId' => 'approve-purchase-order',
-		'templateId' => '00000000-0000-0000-0000-0000000000e0',
-		'templateVersion' => 3,
-		'templateSnapshot' => ['checklist' => []],
-		'objectUuid' => '00000000-0000-0000-0000-0000000000bb',
-		'requester' => 'EXAMPLE_CONTROLLER_USER',
-		'lastAction' => 'delegate',
-		'appId' => 'openregister',
-	];
-
-	/**
-	 * The audit rows of seed group 2: Consultancy: a delegated approval with enforcing expiry, on a run.
-	 */
-	private const CONSULTANCY_DELEGATED_APPROVAL_AUDIT = [
-		[
-			'action' => 'delegate',
-			'stateAfter' => Task::STATE_ACTIVE,
-			'actor' => 'EXAMPLE_DIRECTOR_USER',
-			'performerType' => Task::PERFORMER_USER,
-			'onBehalfOf' => 'EXAMPLE_DIRECTOR_USER',
-			'mandate' => 'Volmacht inkoop 2026, artikel 4 lid 2',
-			'authorized' => true,
-		],
-	];
-
-	/**
-	 * The task fields of seed group 3: Travel agency: an agent task with a checklist.
-	 */
-	private const TRAVEL_AGENCY_AGENT_TASK_TASK = [
-		'title' => 'Verifieer visumvereisten voor reisgroep',
-		'state' => Task::STATE_ACTIVE,
-		'isTerminal' => false,
-		'performerType' => Task::PERFORMER_AGENT,
-		'assignee' => 'EXAMPLE_AGENT_IDENTITY',
-		'priority' => 'urgent',
-		'checklist' => [
-			[
-				'id' => 'c1',
-				'label' => 'Paspoortgeldigheid > 6 maanden',
-				'description' => null,
-				'checked' => true,
-			],
-			[
-				'id' => 'c2',
-				'label' => 'Visumplicht per bestemming gecontroleerd',
-				'description' => null,
-				'checked' => false,
-			],
-			[
-				'id' => 'c3',
-				'label' => 'Transitvisum nodig?',
-				'description' => null,
-				'checked' => false,
-			],
-		],
-		'epicTaskId' => null,
-		'objectUuid' => '00000000-0000-0000-0000-0000000000cc',
-		'runUuid' => null,
-		'requester' => 'EXAMPLE_TRAVEL_PLANNER',
-		'lastAction' => 'claim',
-		'appId' => 'openregister',
-	];
-
-	/**
-	 * The audit rows of seed group 3: Travel agency: an agent task with a checklist.
-	 */
-	private const TRAVEL_AGENCY_AGENT_TASK_AUDIT = [
-		[
-			'action' => 'claim',
-			'stateAfter' => Task::STATE_ACTIVE,
-			'actor' => 'EXAMPLE_AGENT_IDENTITY',
-			'performerType' => Task::PERFORMER_AGENT,
-			'authorized' => true,
-		],
-	];
-
-	/**
-	 * The task fields of seed group 4a: Terminal: completed with the collapse-preserved outcome. Its dates are set when the fixture is built.
-	 */
-	private const COMPLETED_APPROVAL_TASK = [
-		'title' => 'Beoordeel offerte serverhal',
-		'state' => Task::STATE_COMPLETED,
-		'isTerminal' => true,
-		'performerType' => Task::PERFORMER_USER,
-		'assignee' => 'EXAMPLE_REVIEWER_USER',
-		'outcome' => 'approved',
-		'priority' => 'normal',
-		'completedAt' => null,
-		'completedBy' => 'EXAMPLE_REVIEWER_USER',
-		'runUuid' => null,
-		'requester' => 'EXAMPLE_CONTROLLER_USER',
-		'lastAction' => 'complete',
-		'appId' => 'openregister',
-	];
-
-	/**
-	 * The audit rows of seed group 4a: Terminal: completed with the collapse-preserved outcome.
-	 */
-	private const COMPLETED_APPROVAL_AUDIT = [
-		[
-			'action' => 'complete',
-			'stateAfter' => Task::STATE_COMPLETED,
-			'actor' => 'EXAMPLE_REVIEWER_USER',
-			'performerType' => Task::PERFORMER_USER,
-			'authorized' => true,
-		],
-		// The DENIED entry: a stranger tried first, and the
-		// append-only denial path has a fixture because of it.
-		[
-			'action' => 'complete',
-			'stateAfter' => Task::STATE_ACTIVE,
-			'actor' => 'EXAMPLE_STRANGER_USER',
-			'performerType' => Task::PERFORMER_USER,
-			'reason' => "Verb 'complete' denied: only the current assignee may perform it.",
-			'authorized' => false,
-		],
-	];
-
-	/**
-	 * The task fields of seed group 4b: Terminal: terminated by propagation from a stopped run.
-	 */
-	private const TERMINATED_BY_PROPAGATION_TASK = [
-		'title' => 'Vraag aanvullende stukken op',
-		'state' => Task::STATE_TERMINATED,
-		'isTerminal' => true,
-		'performerType' => Task::PERFORMER_USER,
-		'assignee' => 'EXAMPLE_CASEWORKER_USER',
-		'outcome' => 'terminated',
-		'priority' => 'normal',
-		'runUuid' => '00000000-0000-0000-0000-0000000000f2',
-		'nodeId' => 'request-documents',
-		'requester' => 'EXAMPLE_CONTROLLER_USER',
-		'lastAction' => 'terminate',
-		'appId' => 'openregister',
-	];
-
-	/**
-	 * The audit rows of seed group 4b: Terminal: terminated by propagation from a stopped run.
-	 */
-	private const TERMINATED_BY_PROPAGATION_AUDIT = [
-		[
-			'action' => 'terminate',
-			'stateAfter' => Task::STATE_TERMINATED,
-			'actor' => 'flow-run:00000000-0000-0000-0000-0000000000f2',
-			'performerType' => Task::PERFORMER_USER,
-			'reason' => "Run '00000000-0000-0000-0000-0000000000f2' reached terminal status 'stopped'.",
-			'authorized' => true,
-		],
-	];
+	private const FIXTURES_FILE = __DIR__ . '/task-fixtures.json';
 
 	/**
 	 * Constructor.
@@ -291,6 +101,7 @@ class SeedTaskFixtures implements IRepairStep {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-is-a-first-class-record-not-a-flow-artefact
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Seed the task fixtures (flow-task-entity)';
 	}//end getName()
@@ -304,6 +115,7 @@ class SeedTaskFixtures implements IRepairStep {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-is-a-first-class-record-not-a-flow-artefact
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		if ($this->platform->config->getValueBool('openregister', self::FLAG, false) === false) {
 			$output->info('Task fixtures: skipped (openregister/' . self::FLAG . ' is not enabled).');
@@ -467,90 +279,31 @@ class SeedTaskFixtures implements IRepairStep {
 
 
 	/**
-	 * The five fixture groups from design.md — Seed Data.
+	 * The five fixture groups from design.md, Seed Data, read from FIXTURES_FILE.
 	 *
 	 * @return array<int, array<string, mixed>> The fixtures.
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-is-a-first-class-record-not-a-flow-artefact
 	 */
 	private function fixtures(): array {
-		return [
-			$this->municipalPermitCheck(),
-			$this->consultancyDelegatedApproval(),
-			$this->travelAgencyAgentTask(),
-			$this->completedApproval(),
-			$this->terminatedByPropagation(),
-		];
+		$groups = json_decode((string) file_get_contents(self::FIXTURES_FILE), true, 16, JSON_THROW_ON_ERROR);
+
+		return array_map(self::withDates(...), $groups);
 	}//end fixtures()
 
 	/**
-	 * Seed group 1: Municipality: a pooled permit check, NO flow attached.
+	 * One fixture group with its `taskDates` turned into DateTime task fields.
 	 *
-	 * @return array<string, mixed> The fixture.
+	 * @param array<string, mixed> $group The group as stored.
+	 *
+	 * @return array<string, mixed> The fixture: uuid, task and audit.
 	 */
-	private function municipalPermitCheck(): array {
-		return [
-			'uuid' => '00000000-0000-0000-0000-000000000001',
-			'task' => array_merge(self::MUNICIPAL_PERMIT_CHECK_TASK, ['dueAt' => new DateTime('2026-09-04T17:00:00+02:00')]),
-			'audit' => self::MUNICIPAL_PERMIT_CHECK_AUDIT,
-		];
-	}//end municipalPermitCheck()
+	private static function withDates(array $group): array {
+		$task = $group['task'];
+		foreach (($group['taskDates'] ?? []) as $field => $value) {
+			$task[$field] = new DateTime($value);
+		}
 
-	/**
-	 * Seed group 2: Consultancy: a delegated approval with enforcing expiry, on a run.
-	 *
-	 * @return array<string, mixed> The fixture.
-	 */
-	private function consultancyDelegatedApproval(): array {
-		return [
-			'uuid' => '00000000-0000-0000-0000-000000000002',
-			'task' => array_merge(
-				self::CONSULTANCY_DELEGATED_APPROVAL_TASK,
-				[
-					'dueAt' => new DateTime('2026-08-29T12:00:00+02:00'),
-					'expiresAt' => new DateTime('2026-09-01T12:00:00+02:00'),
-				]
-			),
-			'audit' => self::CONSULTANCY_DELEGATED_APPROVAL_AUDIT,
-		];
-	}//end consultancyDelegatedApproval()
-
-	/**
-	 * Seed group 3: Travel agency: an agent task with a checklist.
-	 *
-	 * @return array<string, mixed> The fixture.
-	 */
-	private function travelAgencyAgentTask(): array {
-		return [
-			'uuid' => '00000000-0000-0000-0000-000000000003',
-			'task' => self::TRAVEL_AGENCY_AGENT_TASK_TASK,
-			'audit' => self::TRAVEL_AGENCY_AGENT_TASK_AUDIT,
-		];
-	}//end travelAgencyAgentTask()
-
-	/**
-	 * Seed group 4a: Terminal: completed with the collapse-preserved outcome.
-	 *
-	 * @return array<string, mixed> The fixture.
-	 */
-	private function completedApproval(): array {
-		return [
-			'uuid' => '00000000-0000-0000-0000-000000000004',
-			'task' => array_merge(self::COMPLETED_APPROVAL_TASK, ['completedAt' => new DateTime('2026-08-20T09:30:00+02:00')]),
-			'audit' => self::COMPLETED_APPROVAL_AUDIT,
-		];
-	}//end completedApproval()
-
-	/**
-	 * Seed group 4b: Terminal: terminated by propagation from a stopped run.
-	 *
-	 * @return array<string, mixed> The fixture.
-	 */
-	private function terminatedByPropagation(): array {
-		return [
-			'uuid' => '00000000-0000-0000-0000-000000000005',
-			'task' => self::TERMINATED_BY_PROPAGATION_TASK,
-			'audit' => self::TERMINATED_BY_PROPAGATION_AUDIT,
-		];
-	}//end terminatedByPropagation()
+		return ['uuid' => $group['uuid'], 'task' => $task, 'audit' => $group['audit']];
+	}//end withDates()
 }//end class

@@ -8,6 +8,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use Exception;
+use OCA\OpenRegister\Exception\FileActionRefusedException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Exception\ObjectFileAccessDeniedException;
@@ -27,6 +28,8 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
@@ -40,29 +43,32 @@ use OCA\OpenRegister\Service\File\FileTransfer;
  * file service, both audit rows, the event) and the response, and compares
  * the recording with fixtures/files-transfer-golden.json.
  * Set UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Files\Controller\FilesController
- * @uses \OCA\OpenRegister\Files\Controller\Support\FilesControllerServices
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileStore
- * @uses \OCA\OpenRegister\Files\Controller\Support\FilePlatform
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileGuards
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileEditing
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileTransfer
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileAccessCheck
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileObjectRoute
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Event\FileCopiedEvent
- * @uses \OCA\OpenRegister\Event\AbstractObjectFileEvent
- * @uses \OCA\OpenRegister\Event\FileMovedEvent
- * @uses \OCA\OpenRegister\Exception\NotAuthorizedException
- * @uses \OCA\OpenRegister\Exception\ObjectFileAccessDeniedException
- * @uses \OCA\OpenRegister\Exception\ObjectStateWriteException
- * @uses \OCA\OpenRegister\Service\WriteCause
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Service\File\FileTransfer
  */
+#[CoversClass(\OCA\OpenRegister\Files\Controller\FilesController::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FilesControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileStore::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FilePlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileAccessGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileTransferGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileEditing::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileTransfer::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileAccessCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileObjectRoute::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Event\FileCopiedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectFileEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\FileMovedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ObjectFileAccessDeniedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ObjectStateWriteException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileTransfer::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FileActionRefusedException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FilesControllerTransferGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/files-transfer-golden.json';
 
@@ -96,8 +102,10 @@ class FilesControllerTransferGoldenTest extends TestCase {
 			'source frozen' => ['frozen' => 'source-uuid', 'params' => ['targetObjectId' => 'target-uuid']],
 			'source object missing' => ['objects' => [null], 'params' => ['targetObjectId' => 'target-uuid']],
 			'target object missing' => ['objects' => ['source', null], 'params' => ['targetObjectId' => 'target-uuid']],
-			'service says not found' => ['throws' => 'File 42 not found', 'params' => ['targetObjectId' => 'target-uuid']],
-			'service says locked' => ['throws' => 'File is locked by user-2', 'params' => ['targetObjectId' => 'target-uuid']],
+			'service says not found' => ['throws' => 'File 42 not found', 'status' => 404, 'params' => ['targetObjectId' => 'target-uuid']],
+			'service says locked' => ['throws' => 'File is locked by user-2', 'status' => 423, 'params' => ['targetObjectId' => 'target-uuid']],
+			// #14260: a plain failure worded like a refusal is still 400.
+			'service words it like a refusal' => ['throws' => 'File 42 not found, File is locked by user-2', 'params' => ['targetObjectId' => 'target-uuid']],
 			'service fails otherwise' => ['throws' => 'disk full', 'params' => ['targetObjectId' => 'target-uuid']],
 			'service refuses the state' => ['stateThrows' => true, 'params' => ['targetObjectId' => 'target-uuid']],
 			'service refuses access' => ['authThrows' => true, 'params' => ['targetObjectId' => 'target-uuid']],
@@ -252,6 +260,10 @@ class FilesControllerTransferGoldenTest extends TestCase {
 		$transfer = function (string $method, array $args) use ($case): File {
 			$this->calls[] = ['fileService.' . $method => [$args[0]->getUuid(), $args[1], $args[2]->getUuid()]];
 			if (isset($case['throws']) === true) {
+				if (isset($case['status']) === true) {
+					throw new FileActionRefusedException(message: $case['throws'], httpStatus: $case['status']);
+				}
+
 				throw new Exception($case['throws']);
 			}
 

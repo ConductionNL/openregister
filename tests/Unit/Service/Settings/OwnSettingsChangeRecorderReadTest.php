@@ -29,21 +29,23 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 // phpcs:disable Squiz.Commenting.VariableComment.Missing -- typed mock fixtures; the declaration IS the description.
 
+use OCA\OpenRegister\Service\Audit\AuditSettings;
 use OCA\OpenRegister\Service\Audit\SecuritySettingAnnouncer;
 use OCA\OpenRegister\Service\Audit\SecuritySettingRegistry;
 use OCA\OpenRegister\Service\Rbac\SettingsChangeAuditor;
 use OCA\OpenRegister\Service\Settings\OwnSettingsChangeRecorder;
 use OCA\OpenRegister\Service\Settings\SettingsAuditTrail;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Settings\OwnSettingsChangeRecorder
- * @uses \OCA\OpenRegister\Service\Settings\SettingsAuditTrail
- */
+#[CoversClass(\OCA\OpenRegister\Service\Settings\OwnSettingsChangeRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\SettingsAuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditSettings::class)]
 class OwnSettingsChangeRecorderReadTest extends TestCase {
 
 	private IAppConfig&MockObject $config;
@@ -62,7 +64,11 @@ class OwnSettingsChangeRecorderReadTest extends TestCase {
 	private function recorder(?SecuritySettingAnnouncer $announcer = null): OwnSettingsChangeRecorder {
 		return new OwnSettingsChangeRecorder(
 			$this->config,
-			new SettingsAuditTrail($this->auditor, $this->registry, $announcer),
+			new SettingsAuditTrail(
+				$this->auditor,
+				new AuditSettings($this->createMock(SecuritySettingAnnouncer::class), $this->registry),
+				$announcer === null ? null : new AuditSettings($announcer, $this->registry)
+			),
 			$this->logger
 		);
 	}

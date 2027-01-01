@@ -29,7 +29,9 @@ use LLPhant\Embeddings\EmbeddingGenerator\OpenAI\OpenAI3SmallEmbeddingGenerator;
 use LLPhant\Embeddings\EmbeddingGenerator\OpenAI\OpenAIADA002EmbeddingGenerator;
 use LLPhant\Exception\MissingParameterException;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\EmbeddingGeneratorHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,10 +40,10 @@ use ReflectionProperty;
 /**
  * The HTTP providers are a local `php -S` stub (Fixtures/embedding-stub-router.php)
  * that records every request it receives.
- *
- * @covers \OCA\OpenRegister\Search\Service\Vectorization\Handlers\EmbeddingGeneratorHandler
- * @covers \OCA\OpenRegister\Search\Service\Vectorization\Handlers\FireworksEmbeddingGenerator
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\EmbeddingGeneratorHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\FireworksEmbeddingGenerator::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class EmbeddingGeneratorHandlerTest extends TestCase
 {
     /** @var resource|null */

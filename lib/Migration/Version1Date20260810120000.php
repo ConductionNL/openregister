@@ -60,6 +60,16 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20260810120000 extends SimpleMigrationStep {
 	/**
+	 * The options of the annotations column.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const COLUMN_OPTIONS = [
+		'notnull' => false,
+		'default' => null,
+	];
+
+	/**
 	 * Add the column.
 	 *
 	 * @param IOutput $output Migration output.
@@ -70,6 +80,7 @@ class Version1Date20260810120000 extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-engine-preserves-graph-annotations-and-never-executes-them
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
@@ -88,14 +99,7 @@ class Version1Date20260810120000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table->addColumn(
-			'annotations',
-			Types::JSON,
-			[
-				'notnull' => false,
-				'default' => null,
-			]
-		);
+		$table->addColumn('annotations', Types::JSON, self::COLUMN_OPTIONS);
 
 		return $schema;
 	}//end changeSchema()

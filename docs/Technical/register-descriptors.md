@@ -3,7 +3,7 @@
 An app declares its registers in a descriptor — an OpenAPI document under
 `lib/Settings/` carrying `components.registers`. OpenRegister imports it through
 `ConfigurationService::importFromApp()`, and per
-[ADR-005](../../openspec/architecture/adr-005-register-import-via-repair-steps.md)
+[ADR-005](https://github.com/ConductionNL/openregister/blob/main/openspec/architecture/adr-005-register-import-via-repair-steps.md)
 the import is delivered by an idempotent Repair step.
 
 That decision settled **who** seeds a register. It did not give anyone a way to

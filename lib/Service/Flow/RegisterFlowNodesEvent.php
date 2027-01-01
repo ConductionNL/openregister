@@ -10,14 +10,9 @@
  * (`apps/workflowengine/lib/Manager.php:633`). An app contributing a flow node
  * writes the same listener it would write for Nextcloud Flow.
  *
- * It is also the better of the two mechanisms this fleet already has. The
- * alternative — OpenRegister's own MCP provider discovery — probes every
- * installed app's `info.xml`, builds candidate container aliases
- * (`OCA\OpenRegister\Mcp\IMcpToolProvider::<appId>`), resolves them through the
- * container, and then needs a distributed cache with two invalidation
- * mechanisms to stay affordable. That complexity exists because it scans for
- * something apps do not announce. Apps DO announce a listener, so none of it is
- * needed here.
+ * OpenRegister's MCP provider discovery uses the same pattern
+ * ({@see \OCA\OpenRegister\Mcp\RegisterMcpToolProvidersEvent}); it replaced an
+ * alias scan over every installed app's `info.xml` and its cache.
  *
  * Dispatched lazily, only when the node list is actually needed, so an app that
  * never opens a flow never pays for it.

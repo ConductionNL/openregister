@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Db\AuditTrail;
 /**
  * Which audit rows a list read selects: the filter keys of AuditTrailPageQuery and a search term.
  *
- * @spec openspec/changes/audit-log-page/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
+ * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
  */
 final class AuditTrailCriteria {
 

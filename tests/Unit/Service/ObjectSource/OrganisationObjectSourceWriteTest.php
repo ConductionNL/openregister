@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ObjectSource;
 
 use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Service\ObjectSource\SourcedObjectUpdate;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
@@ -152,6 +153,8 @@ class OrganisationObjectSourceWriteTest extends TestCase {
 	 * straight through the mapper would be a tenant nobody administers, which is
 	 * not visibly different until someone tries to manage it.
 	 *
+	 * @spec openspec/specs/organisation-projection/spec.md#scenario-a-create-goes-through-the-lifecycle
+	 *
 	 * @return void
 	 */
 	public function testACreateGoesThroughTheLifecycle(): void {
@@ -221,6 +224,8 @@ class OrganisationObjectSourceWriteTest extends TestCase {
 	 * then collides with.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/organisation-projection/spec.md#requirement-an-organisation-can-be-created-through-the-projection-req-orp-104
 	 */
 	public function testACreateWithoutANameIsRefused(): void {
 		$this->actingUser();
@@ -274,8 +279,7 @@ class OrganisationObjectSourceWriteTest extends TestCase {
 
 		$entity = $this->provider()->update(
 			source: new SourcedTable(new RegisterSchema(new Register(), new Schema())),
-			id: 'org-uuid',
-			data: ['name' => 'New name']
+			update: new SourcedObjectUpdate(id: 'org-uuid', data: ['name' => 'New name'])
 		);
 
 		$this->assertSame('New name', $entity->getObject()['name']);
@@ -297,15 +301,14 @@ class OrganisationObjectSourceWriteTest extends TestCase {
 		$this->organisationService->method('isOrganisationAdmin')->willReturn(false);
 		$this->organisationMapper->expects($this->never())->method('save');
 
-		$this->expectException(RuntimeException::class);
+		$this->expectException(\OCA\OpenRegister\Exception\SourcedObjectNotFoundException::class);
 		// The same wording an absent organisation gets. Asserting on it is what
 		// keeps a later "helpful" error message from leaking existence.
 		$this->expectExceptionMessage('does not exist');
 
 		$this->provider()->update(
 			source: new SourcedTable(new RegisterSchema(new Register(), new Schema())),
-			id: 'org-uuid',
-			data: ['name' => 'New name']
+			update: new SourcedObjectUpdate(id: 'org-uuid', data: ['name' => 'New name'])
 		);
 
 	}//end testAMemberWhoIsNotTheAdministratorCannotWrite()
@@ -319,6 +322,8 @@ class OrganisationObjectSourceWriteTest extends TestCase {
 	 * record the caller never addressed, and nothing in the response would say so.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/organisation-projection/spec.md#requirement-only-an-organisations-administrator-may-write-it-req-orp-105
 	 */
 	public function testAWriteOnAMergedAwayOrganisationIsRefused(): void {
 		$this->actingUser();
@@ -334,8 +339,7 @@ class OrganisationObjectSourceWriteTest extends TestCase {
 
 		$this->provider()->update(
 			source: new SourcedTable(new RegisterSchema(new Register(), new Schema())),
-			id: 'old-uuid',
-			data: ['name' => 'New name']
+			update: new SourcedObjectUpdate(id: 'old-uuid', data: ['name' => 'New name'])
 		);
 
 	}//end testAWriteOnAMergedAwayOrganisationIsRefused()
@@ -362,8 +366,7 @@ class OrganisationObjectSourceWriteTest extends TestCase {
 
 		$entity = $this->provider()->update(
 			source: new SourcedTable(new RegisterSchema(new Register(), new Schema())),
-			id: 'org-uuid',
-			data: ['summary' => 'A municipality', 'storageQuota' => 999]
+			update: new SourcedObjectUpdate(id: 'org-uuid', data: ['summary' => 'A municipality', 'storageQuota' => 999])
 		);
 
 		$this->assertSame(5, $existing->getStorageQuota(), 'the quota is not writable through the projection');
@@ -387,8 +390,7 @@ class OrganisationObjectSourceWriteTest extends TestCase {
 
 		$this->provider()->update(
 			source: new SourcedTable(new RegisterSchema(new Register(), new Schema())),
-			id: 'org-uuid',
-			data: ['storageQuota' => 999]
+			update: new SourcedObjectUpdate(id: 'org-uuid', data: ['storageQuota' => 999])
 		);
 
 	}//end testAnUpdateWithNothingProjectableDoesNotSave()
@@ -413,4 +415,28 @@ class OrganisationObjectSourceWriteTest extends TestCase {
 
 	}//end testDeleteIsRefusedAndPointsAtMerging()
 
-}//end class
+
+	/**
+	 * A read of one organisation carries the reader's write authority as `@self.can`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/organisation-projection/spec.md#requirement-only-an-organisations-administrator-may-write-it-req-orp-105
+	 */
+	public function testAReadSaysWhetherTheReaderMayWrite(): void {
+		$this->actingUser();
+		$organisation = $this->organisation(uuid: 'org-uuid', name: 'Gemeente Utrecht');
+		$organisation->addUser('alice');
+		$this->organisationMapper->method('findByUuidFollowingMerge')->willReturn($organisation);
+		$this->organisationService->method('isOrganisationAdmin')->willReturnOnConsecutiveCalls(false, true);
+		$source = new SourcedTable(new RegisterSchema(new Register(), new Schema()));
+
+		$member = $this->provider()->find(source: $source, id: 'org-uuid');
+		$this->assertNotNull($member);
+		$this->assertSame(['update' => false, 'manage' => false], $member->getCan());
+
+		$administrator = $this->provider()->find(source: $source, id: 'org-uuid');
+		$this->assertNotNull($administrator);
+		$this->assertSame(['update' => true, 'manage' => true], $administrator->getCan());
+	}//end testAReadSaysWhetherTheReaderMayWrite()
+}

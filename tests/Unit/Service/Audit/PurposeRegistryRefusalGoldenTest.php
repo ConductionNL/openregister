@@ -16,17 +16,18 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Audit;
+namespace OCA\OpenRegister\Tests\Unit\Service\Audit;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Db\ProcessingPurpose;
 use OCA\OpenRegister\Db\ProcessingPurposeMapper;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapper;
 use OCA\OpenRegister\Service\Audit\PurposeRefusedException;
 use OCA\OpenRegister\Service\Audit\PurposeRegistry;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class PurposeRegistryRefusalGoldenTest extends TestCase {
@@ -39,7 +40,7 @@ final class PurposeRegistryRefusalGoldenTest extends TestCase {
 		$purpose->setActivityUuid('activity-uuid');
 		$purpose->setStatus($status);
 
-		$activity = new Verwerkingsactiviteit();
+		$activity = new ProcessingActivity();
 		$activity->setUuid('activity-uuid');
 		$activity->setCode('VA-01');
 		$activity->setName('Adresonderzoek BRP');
@@ -50,7 +51,7 @@ final class PurposeRegistryRefusalGoldenTest extends TestCase {
 		$purposeMapper->method('resolveReference')->willReturnCallback(
 			static fn (string $reference): ?ProcessingPurpose => ($reference === 'brp-adresonderzoek' ? $purpose : null)
 		);
-		$activityMapper = $this->createMock(VerwerkingsactiviteitMapper::class);
+		$activityMapper = $this->createMock(ProcessingActivityMapper::class);
 		$activityMapper->method('resolveReference')->willReturn($activity);
 
 		return new PurposeRegistry($purposeMapper, $activityMapper);
@@ -109,9 +110,7 @@ final class PurposeRegistryRefusalGoldenTest extends TestCase {
 		];
 	}//end refusals()
 
-	/**
-	 * @dataProvider refusals
-	 */
+	#[DataProvider('refusals')]
 	public function testEachRefusalIsPinned(string $status, ?string $named, array $expected): void {
 		try {
 			$this->registry($status)->requirePurpose($named);

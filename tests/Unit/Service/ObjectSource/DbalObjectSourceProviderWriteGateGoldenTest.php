@@ -32,13 +32,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ObjectSource;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers take positional args by convention.
 
 use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Service\ObjectSource\SourcedObjectUpdate;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use Doctrine\DBAL\DriverManager;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Source;
-use OCA\OpenRegister\Db\SourceMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceException;
@@ -110,8 +111,8 @@ class DbalObjectSourceProviderWriteGateGoldenTest extends TestCase {
 		$source->setType($type);
 		$source->setAuthConfig(array_merge(['driver' => 'pdo_sqlite', 'path' => $this->dbPath], $authConfig));
 
-		$sourceMapper = $this->createMock(SourceMapper::class);
-		$sourceMapper->method('findForSystem')->willReturn($source);
+		$sourceMapper = $this->createMock(ConnectedSourcesInterface::class);
+		$sourceMapper->method('forSystem')->willReturn($source);
 
 		$store = new class implements CredentialStore {
 			public function put(string $uuid, string $secret, string $scope = 'personal'): void {
@@ -126,7 +127,7 @@ class DbalObjectSourceProviderWriteGateGoldenTest extends TestCase {
 		};
 
 		return new DbalObjectSourceProvider(
-			sourceMapper: $sourceMapper,
+			sources: $sourceMapper,
 			connectionFactory: new DbalConnectionFactory(credentialStore: $store, logger: new NullLogger()),
 			logger: new NullLogger()
 		);
@@ -190,8 +191,7 @@ class DbalObjectSourceProviderWriteGateGoldenTest extends TestCase {
 	private function updating(DbalObjectSourceProvider $provider, array $change, array $config): callable {
 		return fn () => $provider->update(
 			source: new SourcedTable(new RegisterSchema($this->register(), $this->schema()), $config),
-			id: $change[0],
-			data: $change[1]
+			update: new SourcedObjectUpdate(id: $change[0], data: $change[1])
 		);
 	}//end updating()
 

@@ -17,7 +17,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Object;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -27,45 +27,60 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\ConditionMatcher;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\PermissionHandler
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheck
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses \OCA\OpenRegister\Service\Rbac\DenyEnforcementMode
- * @uses \OCA\OpenRegister\Service\Rbac\DenyResolver
- * @uses \OCA\OpenRegister\Service\Rbac\GrantConstraints
- * @uses \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope
- * @uses   \OCA\OpenRegister\Service\Object\GroupRuleEntries
- * @uses   \OCA\OpenRegister\Service\Object\GroupRuleRequest
- * @uses \OCA\OpenRegister\Db\JsonArrayColumn
- * @uses \OCA\OpenRegister\Service\Object\DenialQuestion
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDataServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDenyServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
- * @uses \OCA\OpenRegister\Service\Rbac\McpScope
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\PermissionHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEnforcementMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantConstraints::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectScopeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DenialQuestion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDataServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDenyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\McpScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\UndecidablePosture::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\AuthorizationBlock::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PartyRoleSlotResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantNarrower::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\NarrowedAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PartyRoleSlots::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
 class Wave12PermissionHandlerDefaultClosedTest extends TestCase {
 
 	private IUserSession&MockObject $userSession;
@@ -185,10 +200,10 @@ class Wave12PermissionHandlerDefaultClosedTest extends TestCase {
 		$register = $this->createRegister(10, null);
 		$this->setupRegisterForSchema($register);
 
-		$this->assertTrue($handler->hasPermission($schema, 'create'));
-		$this->assertTrue($handler->hasPermission($schema, 'update'));
-		$this->assertTrue($handler->hasPermission($schema, 'delete'));
-		$this->assertTrue($handler->hasPermission($schema, 'read'));
+		$this->assertTrue($handler->hasPermission(ask: new PermissionAsk(schema: $schema, action: 'create')));
+		$this->assertTrue($handler->hasPermission(ask: new PermissionAsk(schema: $schema, action: 'update')));
+		$this->assertTrue($handler->hasPermission(ask: new PermissionAsk(schema: $schema, action: 'delete')));
+		$this->assertTrue($handler->hasPermission(ask: new PermissionAsk(schema: $schema, action: 'read')));
 	}//end testFlagOffPreservesDefaultOpen()
 
 	public function testFlagOnRejectsWritesOnSchemaWithoutAuth(): void {
@@ -202,13 +217,13 @@ class Wave12PermissionHandlerDefaultClosedTest extends TestCase {
 		$register = $this->createRegister(10, null);
 		$this->setupRegisterForSchema($register);
 
-		$this->assertFalse($handler->hasPermission($schema, 'create'));
-		$this->assertFalse($handler->hasPermission($schema, 'update'));
-		$this->assertFalse($handler->hasPermission($schema, 'delete'));
+		$this->assertFalse($handler->hasPermission(ask: new PermissionAsk(schema: $schema, action: 'create')));
+		$this->assertFalse($handler->hasPermission(ask: new PermissionAsk(schema: $schema, action: 'update')));
+		$this->assertFalse($handler->hasPermission(ask: new PermissionAsk(schema: $schema, action: 'delete')));
 
 		// Reads stay default-open — @PublicPage is the OR-wide read model.
-		$this->assertTrue($handler->hasPermission($schema, 'read'));
-		$this->assertTrue($handler->hasPermission($schema, 'list'));
+		$this->assertTrue($handler->hasPermission(ask: new PermissionAsk(schema: $schema, action: 'read')));
+		$this->assertTrue($handler->hasPermission(ask: new PermissionAsk(schema: $schema, action: 'list')));
 	}//end testFlagOnRejectsWritesOnSchemaWithoutAuth()
 
 	public function testFlagOnWithPublicOptInGrantsWrites(): void {
@@ -221,9 +236,9 @@ class Wave12PermissionHandlerDefaultClosedTest extends TestCase {
 		$register = $this->createRegister(10, null);
 		$this->setupRegisterForSchema($register);
 
-		$this->assertTrue($handler->hasPermission($schema, 'create'));
-		$this->assertTrue($handler->hasPermission($schema, 'update'));
-		$this->assertTrue($handler->hasPermission($schema, 'delete'));
+		$this->assertTrue($handler->hasPermission(ask: new PermissionAsk(schema: $schema, action: 'create')));
+		$this->assertTrue($handler->hasPermission(ask: new PermissionAsk(schema: $schema, action: 'update')));
+		$this->assertTrue($handler->hasPermission(ask: new PermissionAsk(schema: $schema, action: 'delete')));
 	}//end testFlagOnWithPublicOptInGrantsWrites()
 
 	public function testFlagOnRespectsExplicitAuthBlock(): void {
@@ -242,8 +257,8 @@ class Wave12PermissionHandlerDefaultClosedTest extends TestCase {
 		$register = $this->createRegister(10, null);
 		$this->setupRegisterForSchema($register);
 
-		$this->assertTrue($handler->hasPermission($schema, 'create'));
-		$this->assertFalse($handler->hasPermission($schema, 'update'));
+		$this->assertTrue($handler->hasPermission(ask: new PermissionAsk(schema: $schema, action: 'create')));
+		$this->assertFalse($handler->hasPermission(ask: new PermissionAsk(schema: $schema, action: 'update')));
 	}//end testFlagOnRespectsExplicitAuthBlock()
 
 	public function testFlagOnAdminStillBypasses(): void {
@@ -256,9 +271,9 @@ class Wave12PermissionHandlerDefaultClosedTest extends TestCase {
 		$register = $this->createRegister(10, null);
 		$this->setupRegisterForSchema($register);
 
-		$this->assertTrue($handler->hasPermission($schema, 'create'));
-		$this->assertTrue($handler->hasPermission($schema, 'update'));
-		$this->assertTrue($handler->hasPermission($schema, 'delete'));
+		$this->assertTrue($handler->hasPermission(ask: new PermissionAsk(schema: $schema, action: 'create')));
+		$this->assertTrue($handler->hasPermission(ask: new PermissionAsk(schema: $schema, action: 'update')));
+		$this->assertTrue($handler->hasPermission(ask: new PermissionAsk(schema: $schema, action: 'delete')));
 	}//end testFlagOnAdminStillBypasses()
 
 	public function testFlagOffEmitsDeprecationWarning(): void {
@@ -279,7 +294,7 @@ class Wave12PermissionHandlerDefaultClosedTest extends TestCase {
 		$register = $this->createRegister(10, null);
 		$this->setupRegisterForSchema($register);
 
-		$handler->hasPermission($schema, 'create');
+		$handler->hasPermission(ask: new PermissionAsk(schema: $schema, action: 'create'));
 	}//end testFlagOffEmitsDeprecationWarning()
 
 	// === Fix 5: per-object _authorization ===
@@ -304,10 +319,10 @@ class Wave12PermissionHandlerDefaultClosedTest extends TestCase {
 		$object->setUuid('00000000-0000-0000-0000-000000000001');
 		$object->setAuthorization(['update' => ['admin']]);
 
-		$this->assertFalse($handler->hasPermission($schema, 'update', null, null, true, $object));
+		$this->assertFalse($handler->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'update'))->askedBy(userId: null, objectOwner: null)->about(object: $object, register: null), _rbac: true));
 
 		// Actions NOT overridden by the object still inherit from the schema.
-		$this->assertTrue($handler->hasPermission($schema, 'read', null, null, true, $object));
+		$this->assertTrue($handler->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'read'))->askedBy(userId: null, objectOwner: null)->about(object: $object, register: null), _rbac: true));
 	}//end testPerObjectAuthorizationOverridesSchema()
 
 	public function testPerObjectAuthorizationGrantsWhenSchemaDenies(): void {
@@ -329,7 +344,7 @@ class Wave12PermissionHandlerDefaultClosedTest extends TestCase {
 		$object->setUuid('00000000-0000-0000-0000-000000000002');
 		$object->setAuthorization(['update' => ['users']]);
 
-		$this->assertTrue($handler->hasPermission($schema, 'update', null, null, true, $object));
+		$this->assertTrue($handler->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'update'))->askedBy(userId: null, objectOwner: null)->about(object: $object, register: null), _rbac: true));
 	}//end testPerObjectAuthorizationGrantsWhenSchemaDenies()
 
 	public function testNoPerObjectAuthorizationFallsThroughToSchema(): void {
@@ -350,7 +365,7 @@ class Wave12PermissionHandlerDefaultClosedTest extends TestCase {
 		$object = new ObjectEntity();
 		$object->setUuid('00000000-0000-0000-0000-000000000003');
 		// No setAuthorization — column stays as the entity default ([]).
-		$this->assertTrue($handler->hasPermission($schema, 'update', null, null, true, $object));
+		$this->assertTrue($handler->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'update'))->askedBy(userId: null, objectOwner: null)->about(object: $object, register: null), _rbac: true));
 	}//end testNoPerObjectAuthorizationFallsThroughToSchema()
 
 	public function testPerObjectAuthorizationActionByActionMerge(): void {
@@ -376,8 +391,8 @@ class Wave12PermissionHandlerDefaultClosedTest extends TestCase {
 		// Object seals only `delete`. Update + create stay schema-driven.
 		$object->setAuthorization(['delete' => ['admin']]);
 
-		$this->assertTrue($handler->hasPermission($schema, 'create', null, null, true, $object));
-		$this->assertTrue($handler->hasPermission($schema, 'update', null, null, true, $object));
-		$this->assertFalse($handler->hasPermission($schema, 'delete', null, null, true, $object));
+		$this->assertTrue($handler->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'create'))->askedBy(userId: null, objectOwner: null)->about(object: $object, register: null), _rbac: true));
+		$this->assertTrue($handler->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'update'))->askedBy(userId: null, objectOwner: null)->about(object: $object, register: null), _rbac: true));
+		$this->assertFalse($handler->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'delete'))->askedBy(userId: null, objectOwner: null)->about(object: $object, register: null), _rbac: true));
 	}//end testPerObjectAuthorizationActionByActionMerge()
 }//end class

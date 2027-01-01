@@ -30,8 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
-use OCA\OpenRegister\Notifications\Db\Watcher;
-use OCA\OpenRegister\Notifications\Db\WatcherMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectFollowsInterface;
 use Psr\Container\ContainerInterface;
 
 /**
@@ -76,6 +75,7 @@ class ExampleSetWatchers extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-let-the-sets-own-accounts-follow-its-objects
 	 */
+	#[\Override]
 	public function part(): string {
 		return 'watchers';
 	}//end part()
@@ -87,6 +87,7 @@ class ExampleSetWatchers extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-let-the-sets-own-accounts-follow-its-objects
 	 */
+	#[\Override]
 	public function noun(): string {
 		return 'watcher';
 	}//end noun()
@@ -101,6 +102,7 @@ class ExampleSetWatchers extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-let-the-sets-own-accounts-follow-its-objects
 	 */
+	#[\Override]
 	public function refusal(array $data, array $users): string {
 		$refusal = $this->userObjectRefusal(data: $data, users: $users);
 		if ($refusal !== '') {
@@ -123,10 +125,11 @@ class ExampleSetWatchers extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-let-the-sets-own-accounts-follow-its-objects
 	 */
+	#[\Override]
 	public function write(ExampleSetRow $row): array {
 		$data = $row->data;
 		return $this->userObjectWrite(
-			write: fn () => $this->mapper()->subscribe(watcher: $this->follow(data: $data), notify: ($data['notify'] ?? null)),
+			write: fn () => $this->follows()->restoreFollow(userId: (string) $data['user'], follow: $this->follow(data: $data)),
 			data: $data
 		);
 	}//end write()
@@ -140,11 +143,27 @@ class ExampleSetWatchers extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-let-the-sets-own-accounts-follow-its-objects
 	 */
+	#[\Override]
 	public function lost(array $entry): bool {
 		return $this->userObjectLost(
-			find: fn () => $this->mapper()->findOne(userId: (string) $entry['user'], objectUuid: (string) $entry['objectUuid'])
+			find: fn () => $this->followOrNull(entry: $entry)
 		);
 	}//end lost()
+
+	/**
+	 * Whether the entry's follow still exists, as the lost-check reads it: true, or null when it is gone.
+	 *
+	 * @param array<string, mixed> $entry A record entry from write().
+	 *
+	 * @return boolean|null True when the user still follows the object, null when not.
+	 */
+	private function followOrNull(array $entry): ?bool {
+		if ($this->follows()->isFollowing(userId: (string) $entry['user'], objectUuid: (string) $entry['objectUuid']) === true) {
+			return true;
+		}
+
+		return null;
+	}//end followOrNull()
 
 	/**
 	 * Take away a follow the set wrote.
@@ -155,34 +174,35 @@ class ExampleSetWatchers extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-takes-away-the-follows-a-set-wrote
 	 */
+	#[\Override]
 	public function revert(array $entry): string {
 		return $this->userObjectRevert(
-			remove: fn () => $this->mapper()->unsubscribe(userId: (string) $entry['user'], objectUuid: (string) $entry['objectUuid'])
+			remove: fn () => $this->follows()->forgetFollow(userId: (string) $entry['user'], objectUuid: (string) $entry['objectUuid'])
 		);
 	}//end revert()
 
 	/**
-	 * The unsaved follow a fragment row asks for.
+	 * The follow a fragment row asks for, as the follows port takes it.
 	 *
 	 * @param array<string, mixed> $data The row's filled fields.
 	 *
-	 * @return Watcher The follow of the row's user on its object, with its register and schema.
+	 * @return array{objectUuid: string, register: string|null, schema: string|null, notify: bool|null} The follow of the row's object.
 	 */
-	private function follow(array $data): Watcher {
-		$follow = new Watcher();
-		$follow->setUserId((string) $data['user']);
-		$follow->setObjectUuid((string) $data['objectUuid']);
-		$follow->setRegister($this->textOrNull(value: ($data['register'] ?? null)));
-		$follow->setSchema($this->textOrNull(value: ($data['schema'] ?? null)));
-		return $follow;
+	private function follow(array $data): array {
+		return [
+			'objectUuid' => (string) $data['objectUuid'],
+			'register' => $this->textOrNull(value: ($data['register'] ?? null)),
+			'schema' => $this->textOrNull(value: ($data['schema'] ?? null)),
+			'notify' => ($data['notify'] ?? null),
+		];
 	}//end follow()
 
 	/**
-	 * The watcher mapper.
+	 * The follows Notifications keeps.
 	 *
-	 * @return WatcherMapperInterface
+	 * @return ObjectFollowsInterface
 	 */
-	private function mapper(): WatcherMapperInterface {
-		return $this->container->get(WatcherMapperInterface::class);
-	}//end mapper()
+	private function follows(): ObjectFollowsInterface {
+		return $this->container->get(ObjectFollowsInterface::class);
+	}//end follows()
 }//end class

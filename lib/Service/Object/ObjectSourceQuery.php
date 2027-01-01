@@ -101,7 +101,9 @@ final class ObjectSourceQuery {
 	}//end requestedOffset()
 
 	/**
-	 * The query with `filters` added when it holds scalar object field filters.
+	 * The query with `filters` added when it holds object field filters: a scalar,
+	 * or a list of scalars (`status[]=a&status[]=b`, any of them). A list used to
+	 * be dropped, so a provider saw no filter at all and answered every row.
 	 *
 	 * @param array<string, mixed> $query The query.
 	 *
@@ -114,7 +116,7 @@ final class ObjectSourceQuery {
 
 		$filters = array_filter(
 			$query,
-			fn ($value, $key): bool => is_scalar($value) === true && $this->isFieldKey(key: (string) $key) === true,
+			fn ($value, $key): bool => $this->isFilterValue(value: $value) === true && $this->isFieldKey(key: (string) $key) === true,
 			ARRAY_FILTER_USE_BOTH
 		);
 		if ($filters !== []) {
@@ -123,6 +125,25 @@ final class ObjectSourceQuery {
 
 		return $query;
 	}//end withFilters()
+
+	/**
+	 * Whether a value can be a field filter: a scalar, or a non-empty list of scalars.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	private function isFilterValue(mixed $value): bool {
+		if (is_scalar($value) === true) {
+			return true;
+		}
+
+		if (is_array($value) === false || $value === [] || array_is_list($value) === false) {
+			return false;
+		}
+
+		return count(array_filter($value, 'is_scalar')) === count($value);
+	}//end isFilterValue()
 
 	/**
 	 * Whether a top-level key names an object field.

@@ -80,6 +80,12 @@ class LinkedEntityController extends Controller {
 	private readonly IGroupManager $groupManager;
 
 	/**
+	 * The collaborators; its ownMail answers the reverse lookup of a caller who is not an administrator
+	 * @var LinkedEntityControllerServices
+	 */
+	private readonly LinkedEntityControllerServices $services;
+
+	/**
 	 * Constructor for LinkedEntityController.
 	 *
 	 * @param IRequest $request The request object
@@ -94,6 +100,7 @@ class LinkedEntityController extends Controller {
 		$this->logger = $services->session->logger;
 		$this->userSession = $services->session->userSession;
 		$this->groupManager = $services->session->groupManager;
+		$this->services = $services;
 	}//end __construct()
 
 	/**
@@ -169,18 +176,46 @@ class LinkedEntityController extends Controller {
 			$result = $this->linkedEntityService->addLink(objectUuid: $uuid, link: $link);
 
 			return new JSONResponse(['_' . $type => $result]);
-		} catch (NotAuthorizedException $e) {
-			// SEC-CTRL-4: write-permission denial maps to 403.
-			return new JSONResponse(['error' => $e->getMessage()], 403);
 		} catch (Exception $e) {
-			$this->logger->error(
-				'[LinkedEntityController] addObjectLink failed',
-				['uuid' => $uuid, 'type' => $type, 'error' => $e->getMessage()]
-			);
-
-			return new JSONResponse(['error' => $e->getMessage()], 400);
-		}//end try
+			return $this->writeFailed(exception: $e, request: ['action' => 'addObjectLink', 'uuid' => $uuid, 'type' => $type]);
+		}
 	}//end addObjectLink()
+
+	/**
+	 * Answer a failed write: a write denial is a 403 (SEC-CTRL-4), any other failure a logged 400.
+	 *
+	 * @param Exception            $exception The failure.
+	 * @param array<string, mixed> $request   The `action` that failed and the request's identifiers, logged in this order.
+	 *
+	 * @return JSONResponse The 403 or 400 response.
+	 */
+	private function writeFailed(Exception $exception, array $request): JSONResponse {
+		if ($exception instanceof NotAuthorizedException) {
+			return new JSONResponse(['error' => $exception->getMessage()], 403);
+		}
+
+		$action = $request['action'];
+		unset($request['action']);
+
+		return $this->failed(
+			logMessage: '[LinkedEntityController] '.$action.' failed',
+			context: [...$request, 'error' => $exception->getMessage()]
+		);
+	}//end writeFailed()
+
+	/**
+	 * Log a failed request and answer it with a 400 carrying the error.
+	 *
+	 * @param string               $logMessage What failed.
+	 * @param array<string, mixed> $context    The request's identifiers and the `error` message.
+	 *
+	 * @return JSONResponse The 400 response.
+	 */
+	private function failed(string $logMessage, array $context): JSONResponse {
+		$this->logger->error($logMessage, $context);
+
+		return new JSONResponse(['error' => $context['error']], 400);
+	}//end failed()
 
 	// SEC-CTRL-8: CSRF protection retained — SPA-called authenticated write; #[NoCSRFRequired] removed.
 
@@ -222,16 +257,11 @@ class LinkedEntityController extends Controller {
 			);
 
 			return new JSONResponse(['_' . $removal->type => $result]);
-		} catch (NotAuthorizedException $e) {
-			// SEC-CTRL-4: write-permission denial maps to 403.
-			return new JSONResponse(['error' => $e->getMessage()], 403);
 		} catch (Exception $e) {
-			$this->logger->error(
-				'[LinkedEntityController] removeObjectLink failed',
-				['uuid' => $removal->objectUuid, 'type' => $removal->type, 'entityId' => $removal->entityId, 'error' => $e->getMessage()]
+			return $this->writeFailed(
+				exception: $e,
+				request: ['action' => 'removeObjectLink', 'uuid' => $removal->objectUuid, 'type' => $removal->type, 'entityId' => $removal->entityId]
 			);
-
-			return new JSONResponse(['error' => $e->getMessage()], 400);
 		}
 	}//end removeLink()
 
@@ -324,34 +354,62 @@ class LinkedEntityController extends Controller {
 	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-reverse-lookup-across-tables
 	 * @spec openspec/specs/linked-entity-types/spec.md
+	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function reverseLookup(string $type, string $entityId): JSONResponse {
-		// SEC-CTRL: admin-only — LinkedEntityService::reverseLookup scans magic
-		// tables with RBAC + multitenancy intentionally disabled (cross-tenant;
-		// TODO #1273). Until per-tenant scoping lands, restrict to admins so an
-		// arbitrary user cannot enumerate cross-tenant object links by entity id.
+		// SEC-CTRL: LinkedEntityService::reverseLookup scans magic tables with RBAC
+		// and multitenancy off. An admin gets the scan as is; anybody else only
+		// for mail in their own Mail account, and only the objects they may read.
+		// A mail named by its RFC Message-ID answers, for everybody, only the
+		// objects the caller may read.
+		$messageId = $this->services->byMessageId->messageIdOf(type: $type, entityId: $entityId);
+		if ($messageId !== null) {
+			return $this->services->byMessageId->answer(messageId: $messageId);
+		}
+
 		if ($this->isCurrentUserAdmin() === false) {
+			return $this->ownMailLookup(type: $type, entityId: $entityId);
+		}
+
+		return $this->adminLookup(type: $type, entityId: $entityId);
+	}//end reverseLookup()
+
+	/**
+	 * The reverse lookup for a non-admin: only mail in their own Mail account, only the objects they may read.
+	 *
+	 * @param string $type     The linked entity type.
+	 * @param string $entityId The entity ID to search for.
+	 *
+	 * @return JSONResponse The objects, or 403 when the type is not mail.
+	 */
+	private function ownMailLookup(string $type, string $entityId): JSONResponse {
+		if ($this->services->ownMail->handles(type: $type) === false) {
 			return $this->adminRequired();
 		}
 
+		return $this->services->ownMail->answer(type: $type, entityId: $entityId);
+	}//end ownMailLookup()
+
+	/**
+	 * The reverse lookup for an admin: the scan across every magic table as is.
+	 *
+	 * @param string $type     The linked entity type.
+	 * @param string $entityId The entity ID to search for.
+	 *
+	 * @return JSONResponse The results and their total, or a logged 400.
+	 */
+	private function adminLookup(string $type, string $entityId): JSONResponse {
 		try {
 			$results = $this->linkedEntityService->reverseLookup($type, $entityId);
 
-			return new JSONResponse(
-				[
-					'results' => $results,
-					'total' => count($results),
-				]
-			);
+			return new JSONResponse(['results' => $results, 'total' => count($results)]);
 		} catch (Exception $e) {
-			$this->logger->error(
-				'[LinkedEntityController] reverseLookup failed',
-				['type' => $type, 'entityId' => $entityId, 'error' => $e->getMessage()]
+			return $this->failed(
+				logMessage: '[LinkedEntityController] reverseLookup failed',
+				context: ['type' => $type, 'entityId' => $entityId, 'error' => $e->getMessage()]
 			);
-
-			return new JSONResponse(['error' => $e->getMessage()], 400);
 		}
-	}//end reverseLookup()
+	}//end adminLookup()
 }//end class

@@ -19,14 +19,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Command;
 
+use OCA\OpenRegister\Command\Support\CommandOptions;
 use OCA\OpenRegister\Command\Support\SchemaColumnDriftPass;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableReconcileInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
 /**
@@ -58,28 +58,14 @@ use Symfony\Component\Console\Output\OutputInterface;
 class ReconcileMagicTablesCommand extends Command {
 
 	/**
-	 * The options, in declaration order: name => [mode, description]. None has a shortcut.
-	 */
-	private const OPTIONS = [
-		'apply' => [
-			InputOption::VALUE_NONE,
-			'Create the missing columns. Without this flag the command runs in dry-run mode and '
-			. 'only reports the drift it would repair.',
-		],
-		'register' => [
-			InputOption::VALUE_REQUIRED,
-			'Limit to a single register id (default: every register).',
-		],
-	];
-	/**
 	 * Constructor.
 	 *
-	 * @param RegisterMapperInterface $registerMapper Register lookups.
-	 * @param MagicMapperInterface $magicMapper Magic-table sync + introspection.
+	 * @param RegisterMapperInterface       $registerMapper Register lookups.
+	 * @param ObjectTableReconcileInterface $magicMapper    Magic-table sync + introspection.
 	 */
 	public function __construct(
 		private readonly RegisterMapperInterface $registerMapper,
-		private readonly MagicMapperInterface $magicMapper,
+		private readonly ObjectTableReconcileInterface $magicMapper,
 	) {
 		parent::__construct();
 
@@ -92,6 +78,7 @@ class ReconcileMagicTablesCommand extends Command {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-reconcile-reports-and-repairs-missing-metadata-columns-req-mth-003
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:tables:reconcile')
 			->setDescription(
@@ -99,9 +86,7 @@ class ReconcileMagicTablesCommand extends Command {
 				. 'properties that were added to an existing schema without a subsequent write, and '
 				. 'metadata columns (_archived, _frozen, _status, ...) missing from any magic table.'
 			);
-		foreach (self::OPTIONS as $name => [$mode, $description]) {
-			$this->addOption(name: $name, shortcut: null, mode: $mode, description: $description);
-		}
+		CommandOptions::addTo(command: $this, file: __DIR__ . '/reconcile-magic-tables-options.json');
 
 	}//end configure()
 
@@ -115,6 +100,7 @@ class ReconcileMagicTablesCommand extends Command {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-reconcile-reports-and-repairs-missing-metadata-columns-req-mth-003
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$apply = (bool)$input->getOption('apply');
 		$registerFilter = $input->getOption('register');
@@ -155,7 +141,7 @@ class ReconcileMagicTablesCommand extends Command {
 	 */
 	private function registersToReconcile(mixed $registerFilter): array {
 		$registers = [];
-		foreach ($this->registerMapper->findAll(_rbac: false, _multitenancy: false) as $register) {
+		foreach ($this->registerMapper->findAll(_multitenancy: false) as $register) {
 			if ($register instanceof Register === false) {
 				continue;
 			}
@@ -235,13 +221,7 @@ class ReconcileMagicTablesCommand extends Command {
 	 * @return void
 	 */
 	private function reconcileTableMetadata(MetadataReconcileRun $run, string $tableName): void {
-		try {
-			$missing = $this->magicMapper->inspectMetadataColumns(tableName: $tableName);
-		} catch (\Throwable $e) {
-			$run->output->writeln(sprintf('<comment>skip %s: %s</comment>', $tableName, $e->getMessage()));
-			return;
-		}
-
+		$missing = $this->missingMetadata(run: $run, tableName: $tableName);
 		if ($missing === []) {
 			return;
 		}
@@ -254,6 +234,23 @@ class ReconcileMagicTablesCommand extends Command {
 			$this->healTableMetadata(run: $run, tableName: $tableName);
 		}
 	}//end reconcileTableMetadata()
+
+	/**
+	 * One table's missing metadata columns; none, after saying it is skipped, when the table cannot be read.
+	 *
+	 * @param MetadataReconcileRun $run       The pass.
+	 * @param string               $tableName Bare magic table name.
+	 *
+	 * @return array<string, mixed> The missing columns by name.
+	 */
+	private function missingMetadata(MetadataReconcileRun $run, string $tableName): array {
+		try {
+			return $this->magicMapper->inspectMetadataColumns(tableName: $tableName);
+		} catch (\Throwable $e) {
+			$run->output->writeln(sprintf('<comment>skip %s: %s</comment>', $tableName, $e->getMessage()));
+			return [];
+		}
+	}//end missingMetadata()
 
 	/**
 	 * Add one table's missing metadata columns and print what could not be added.
@@ -289,7 +286,7 @@ class ReconcileMagicTablesCommand extends Command {
 			return true;
 		}
 
-		if (preg_match('/^'.preg_quote(MagicMapperInterface::TABLE_PREFIX, '/').'(\d+)_\d+$/', $tableName, $matches) !== 1) {
+		if (preg_match('/^'.preg_quote(ObjectTableReconcileInterface::TABLE_PREFIX, '/').'(\d+)_\d+$/', $tableName, $matches) !== 1) {
 			return false;
 		}
 

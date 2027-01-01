@@ -18,6 +18,7 @@ use OCA\OpenRegister\Service\Quality\DedupAnnotationValidatorInterface;
 use OCA\OpenRegister\Service\Quality\MasterDataAnnotationValidators;
 use OCA\OpenRegister\Service\Quality\QualityAnnotationValidator;
 use OCA\OpenRegister\Service\Quality\QualityAnnotationValidatorInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -25,9 +26,8 @@ use PHPUnit\Framework\TestCase;
  * Each class here is reached from outside its lib/ component only through
  * an interface. A class the container resolves is checked for its binding,
  * since a missing one is a 500 at the first request no other unit test sees.
- *
- * @coversNothing
  */
+#[CoversNothing]
 final class F04MasterDataValidatorInterfacesTest extends TestCase {
 
 	/**
@@ -78,9 +78,9 @@ final class F04MasterDataValidatorInterfacesTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('hiddenClasses')]
-	public function testTheClassImplementsItsInterface(string $class, string $interface): void {
-		$this->assertTrue(condition: interface_exists($interface), message: $interface . ' exists');
-		$this->assertTrue(condition: is_subclass_of($class, $interface), message: $class . ' implements ' . $interface);
+	public function testTheClassImplementsItsInterface(string $class, string $interface, ?string $registrar, string $component): void {
+		$this->assertTrue(interface_exists($interface), $interface . ' exists');
+		$this->assertTrue(is_subclass_of($class, $interface), $class . ' implements ' . $interface);
 	}//end testTheClassImplementsItsInterface()
 
 	/**
@@ -93,14 +93,14 @@ final class F04MasterDataValidatorInterfacesTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('hiddenClasses')]
-	public function testTheRegistrarBindsTheInterface(string $class, string $interface, ?string $registrar): void {
+	public function testTheRegistrarBindsTheInterface(string $class, string $interface, ?string $registrar, string $component): void {
 		if ($registrar === null) {
-			$this->assertFalse(condition: class_exists($interface), message: $interface . ' is an interface; its component builds the class');
+			$this->assertFalse(class_exists($interface), $interface . ' is an interface; its component builds the class');
 			return;
 		}
 
-		$bound = (constant($registrar . '::BINDINGS')[$interface] ?? null);
-		$this->assertSame(expected: $class, actual: $bound, message: $interface . ' is bound in ' . $registrar);
+		$bound = (\OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar)[$interface] ?? null);
+		$this->assertSame($class, $bound, $interface . ' is bound in ' . $registrar);
 	}//end testTheRegistrarBindsTheInterface()
 
 	/**
@@ -124,9 +124,9 @@ final class F04MasterDataValidatorInterfacesTest extends TestCase {
 		sort($naming);
 
 		$this->assertSame(
-			expected: self::LEFT[$class] ?? [],
-			actual: $naming,
-			message: $class . ' is named outside lib/' . $component . '; type the caller against ' . $interface
+			self::LEFT[$class] ?? [],
+			$naming,
+			$class . ' is named outside lib/' . $component . '; type the caller against ' . $interface
 		);
 	}//end testNoOtherComponentNamesTheClass()
 
@@ -136,9 +136,9 @@ final class F04MasterDataValidatorInterfacesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFactoryBuildsTheHiddenClasses(): void {
-		$this->assertInstanceOf(expected: QualityAnnotationValidator::class, actual: MasterDataAnnotationValidators::quality());
-		$this->assertInstanceOf(expected: DedupAnnotationValidator::class, actual: MasterDataAnnotationValidators::dedup());
-		$this->assertInstanceOf(expected: MergeAnnotationValidator::class, actual: MasterDataAnnotationValidators::merge());
+		$this->assertInstanceOf(QualityAnnotationValidator::class, MasterDataAnnotationValidators::quality());
+		$this->assertInstanceOf(DedupAnnotationValidator::class, MasterDataAnnotationValidators::dedup());
+		$this->assertInstanceOf(MergeAnnotationValidator::class, MasterDataAnnotationValidators::merge());
 	}//end testTheFactoryBuildsTheHiddenClasses()
 
 	/**

@@ -22,14 +22,26 @@ partially failed, failed) MUST be written through the audited object write path.
 
 #### Scenario: A created list is retrievable
 
-@e2e exclude durable index/show — covered by PHPUnit TransferControllerTest (index/show) + TransferRecordServiceTest::testSaveAndLoadTransferList + the Newman transfer#index/show cases
 
 - **WHEN** the transfer eligibility scan (or an archivist) creates a transfer list
 - **THEN** `transfer#index` lists it and `transfer#show` returns its persisted state, including after a service restart
+- @e2e exclude {an API read with no screen of its own; asserted by phpunit:Controller\TransferControllerTest::testIndexReturnsPersistedLists and phpunit:Controller\TransferControllerTest::testShow (index and show answer the lists the record store holds; an unknown list is 404)}
+
+#### Scenario: A list that is not approved or in progress is not transferred
+
+- **WHEN** `TransferExecutionJob` runs for a list with status `completed`, `failed`, `rejected` or `in_review`
+- **THEN** no attempt is made, the list is not saved, and a warning names the list and its status
+- @e2e exclude {a background job with no screen of its own; asserted by phpunit:BackgroundJob\TransferExecutionJobTest::testListThatIsNotApprovedOrInProgressIsNotTransferred}
+
+#### Scenario: Approved and in-progress lists still transfer
+
+- **WHEN** `TransferExecutionJob` runs for a list with status `approved` or `in_progress`
+- **THEN** the attempt runs as before
+- @e2e exclude {a background job with no screen of its own; asserted by phpunit:BackgroundJob\TransferExecutionJobTest::testApprovedOrInProgressListStillTransfers}
 
 #### Scenario: Status history is audited
 
-@e2e exclude audited write path — persistence rides ObjectService (audited by construction); status-machine persistence covered by TransferListServiceTest + TransferRecordServiceTest
+<!-- @e2e exclude covered by tests/Unit/BackgroundJob/TransferExecutionJobTest.php::testFirstAttemptSavesInProgressBeforeTheTransportAndCompletedAfter (phpunit) — the job saves the list as in_progress before the transport is called and as completed afterwards; a list already in progress is not written twice -->
 
 - **WHEN** a list moves through review → approved → in-progress → completed
 - **THEN** each transition is a persisted, audited write on the transfer-list object
@@ -51,6 +63,7 @@ the proof record).
 
 - **WHEN** the transport confirms ingest for an object
 - **THEN** a proof-of-transfer record exists with the ingest reference, package identity, per-file checksums, transport, and timestamp
+- @e2e exclude {a background transfer with no screen of its own; asserted by phpunit:Service\Edepot\EdepotTransferServiceGoldenTest::testAcceptedAndRefusedObjectsGetTheirOwnOutcome (the confirmed object's proof carries the e-Depot reference, package id and format, package manifest hash, per-file sha256, transport and confirmedAt, golden accepted-and-refused)}
 
 #### Scenario: Proof survives destruction of the source
 
@@ -58,19 +71,20 @@ the proof record).
 
 - **WHEN** the transferred object is later destroyed by the destruction workflow
 - **THEN** the proof-of-transfer record remains retrievable with its full content
+- @e2e exclude {a register shape with no screen of its own; asserted by phpunit:Settings\EdepotTransferRegisterJsonTest::testAProofHasNoRelationADestructionCouldCascadeAlong (the proof holds objectUuid as a plain string with no relation a destruction could cascade along, in the e-Depot register and not in the source's)}
 
 #### Scenario: Proof records cannot be altered
 
-@e2e exclude write-once refusal — enforced by the `edepotTransferProof` schema `immutable` flag + TransferRecordService write-once guard (TransferRecordServiceTest::testProofIsWriteOnce); destruction-independence + edit-refusal shown in the @e2e flow
 
 - **WHEN** any caller attempts to modify a proof-of-transfer record
 - **THEN** the write is refused; corrections happen only as new audited annotations, never in-place edits
+- @e2e exclude {a write refusal with no screen of its own; asserted by phpunit:Settings\EdepotTransferRegisterJsonTest::testAProofIsImmutableAndNamesWhatItAttests (the shipped edepotTransferProof schema is appendOnly) and phpunit:Service\AppendOnlyTest::testSaveObjectUpdateRejectedOnAppendOnlySchema (an update of an object on an appendOnly schema is refused)}
 
 #### Scenario: Failed transfers produce no proof
 
-@e2e exclude no-proof-on-failure — processResults creates a proof only in the accepted branch (covered by the EdepotTransferService confirmed-branch proof creation; failures append to attempts[] only)
 
 - **WHEN** an object's transfer fails or remains unconfirmed
 - **THEN** no proof-of-transfer record is created for it (failures live in the attempt history, not in proofs)
+- @e2e exclude {a background transfer with no screen of its own; asserted by phpunit:Service\Edepot\EdepotTransferServiceGoldenTest::testAcceptedAndRefusedObjectsGetTheirOwnOutcome (only the accepted object gets a proof; the refused one gets a transferErrors entry and no proof, golden accepted-and-refused)}
 
 @e2e An archivist completes a transfer, opens the transfer list's detail view showing the per-object proof-of-transfer records with ingest reference and checksums, then runs the destruction workflow on a transferred object and confirms the proof record is still retrievable while an edit attempt on it is refused.

@@ -1,10 +1,6 @@
 <script setup>
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
-import {
-	dashboardStore,
-	navigationStore,
-	registerStore,
-} from '../../store/store.js'
+import { dashboardStore, navigationStore, registerStore } from '../../store/store.js'
 </script>
 
 <template>
@@ -14,7 +10,7 @@ import {
 		v-model="activeTab"
 		:name="register.title"
 		:subtitle="register.description"
-		subname="Register Details"
+		:subname="t('openregister', 'Register details')"
 		:open="navigationStore.sidebarState.register"
 		@update:open="
 			(e) => {
@@ -26,29 +22,32 @@ import {
 				<template #icon>
 					<Pencil :size="20" />
 				</template>
-				{{ t('openregister', 'Edit Register') }}
+				{{ t('openregister', 'Edit register') }}
 			</NcActionButton>
 			<NcActionButton @click="calculateSizes">
 				<template #icon>
 					<Calculator :size="20" />
 				</template>
-				{{ t('openregister', 'Calculate Sizes') }}
+				{{ t('openregister', 'Calculate sizes') }}
 			</NcActionButton>
 			<NcActionButton @click="downloadOas">
 				<template #icon>
 					<Download :size="20" />
 				</template>
-				{{ t('openregister', 'Download API Spec') }}
+				{{ t('openregister', 'Download API spec') }}
 			</NcActionButton>
 			<NcActionButton @click="viewOasDoc">
 				<template #icon>
 					<ApiIcon :size="20" />
 				</template>
-				{{ t('openregister', 'View API Docs') }}
+				{{ t('openregister', 'View API docs') }}
 			</NcActionButton>
 		</template>
 
-		<NcAppSidebarTab id="stats-tab" name="Statistics" :order="1">
+		<NcAppSidebarTab
+			id="stats-tab"
+			:name="t('openregister', 'Statistics')"
+			:order="1">
 			<template #icon>
 				<ChartBar :size="20" />
 			</template>
@@ -122,7 +121,10 @@ import {
 			</div>
 		</NcAppSidebarTab>
 
-		<NcAppSidebarTab id="schemas-tab" name="Schemas" :order="2">
+		<NcAppSidebarTab
+			id="schemas-tab"
+			:name="t('openregister', 'Schemas')"
+			:order="2">
 			<template #icon>
 				<FileCodeOutline :size="20" />
 			</template>
@@ -137,7 +139,7 @@ import {
 						icon="icon-folder">
 						<template #action>
 							<NcButton @click="showEditDialog = true">
-								{{ t('openregister', 'Add Schema') }}
+								{{ t('openregister', 'Add schema') }}
 							</NcButton>
 						</template>
 					</NcEmptyContent>
@@ -159,17 +161,17 @@ import {
 									<template #icon>
 										<Pencil :size="20" />
 									</template>
-									Edit Schema
+									{{ t('openregister', 'Edit schema') }}
 								</NcActionButton>
 							</NcActions>
 						</template>
 						<CnKpiGrid :columns="2">
 							<CnStatsBlock
-								:title="t('openregister', 'Total Objects')"
+								:title="t('openregister', 'Total objects')"
 								:count="schema.stats?.objects?.total || 0"
 								showZeroCount />
 							<CnStatsBlock
-								:title="t('openregister', 'Total Size')"
+								:title="t('openregister', 'Total size')"
 								:count="0"
 								showZeroCount
 								:breakdown="
@@ -191,11 +193,7 @@ import {
 </template>
 
 <script>
-import {
-	CnItemCard,
-	CnKpiGrid,
-	CnStatsBlock,
-} from '@conduction/nextcloud-vue'
+import { CnItemCard, CnKpiGrid, CnStatsBlock } from '@conduction/nextcloud-vue'
 import { showError } from '@nextcloud/dialogs'
 import {
 	NcActionButton,

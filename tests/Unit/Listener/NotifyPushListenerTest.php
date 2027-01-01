@@ -6,7 +6,7 @@
  * Unit tests for the NotifyPushListener class.
  *
  * @category Test
- * @package  Unit\Listener
+ * @package  OCA\OpenRegister\Tests\Unit\Listener
  *
  * @author    Conduction Development Team <dev@conductio.nl>
  * @copyright 2024 Conduction B.V.
@@ -21,8 +21,9 @@
 
 declare(strict_types=1);
 
-namespace Unit\Listener;
+namespace OCA\OpenRegister\Tests\Unit\Listener;
 
+use OCA\OpenRegister\Tests\Support\Doubles\PushQueue;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -44,7 +45,6 @@ use OCA\OpenRegister\Listener\Support\NotifyPushPlatform;
 /**
  * Tests for NotifyPushListener.
  *
- * @coversDefaultClass \OCA\OpenRegister\Listener\NotifyPushListener
  *
  * @SuppressWarnings(PHPMD.TooManyMethods)         Nine test scenarios required by spec
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Test coverage requires many mocks
@@ -107,9 +107,7 @@ class NotifyPushListenerTest extends TestCase {
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 
 		// Create a mock queue with a push() method.
-		$this->queue = $this->getMockBuilder(\stdClass::class)
-			->addMethods(['push'])
-			->getMock();
+		$this->queue = $this->createMock(PushQueue::class);
 
 		$this->listener = new NotifyPushListener(
 			platform: new NotifyPushPlatform(logger: $this->logger, container: $this->container, appConfig: $this->appConfig),
@@ -172,17 +170,13 @@ class NotifyPushListenerTest extends TestCase {
 	 */
 	private function expectSlugLookups(string $registerSlug = 'my-register', string $schemaSlug = 'my-schema'): void {
 		// Register::getSlug() is a magic @method — use getMockBuilder with addMethods().
-		$register = $this->getMockBuilder(Register::class)
-			->addMethods(['getSlug'])
-			->getMock();
-		$register->method('getSlug')->willReturn($registerSlug);
+		$register = new Register();
+		$register->setSlug($registerSlug);
 		$this->registerMapper->method('find')->willReturn($register);
 
 		// Schema::getSlug() is a magic @method — use getMockBuilder with addMethods().
-		$schema = $this->getMockBuilder(Schema::class)
-			->addMethods(['getSlug'])
-			->getMock();
-		$schema->method('getSlug')->willReturn($schemaSlug);
+		$schema = new Schema();
+		$schema->setSlug($schemaSlug);
 		$this->schemaMapper->method('find')->willReturn($schema);
 	}//end expectSlugLookups()
 
@@ -276,6 +270,25 @@ class NotifyPushListenerTest extends TestCase {
 		$event = new ObjectCreatedEvent($object);
 		$this->listener->handle($event);
 	}//end testEmitsCollectionEventOnCreate()
+
+	/**
+	 * With no resolved readers no reader push is made: the collection hint is asked whether
+	 * reads are open, once, and without an audience it sends nothing.
+	 *
+	 * @return void
+	 */
+	public function testNoReadersAsksOnlyWhetherReadsAreOpen(): void {
+		$this->expectQueueResolvable();
+		$this->expectSlugLookups();
+		$this->permissionHandler->method('getReadableByUsers')->willReturn([]);
+		$this->permissionHandler->expects($this->once())->method('readsAreOpen')->willReturn(true);
+		$this->appConfig->method('getValueString')->willReturn('');
+		$this->appConfig->method('setValueString');
+
+		$this->queue->expects($this->never())->method('push');
+
+		$this->listener->handle(new ObjectCreatedEvent($this->buildObject()));
+	}//end testNoReadersAsksOnlyWhetherReadsAreOpen()
 
 	/**
 	 * Test that on ObjectDeletedEvent, both or-object-* and or-collection-* are pushed per user.
@@ -512,15 +525,15 @@ class NotifyPushListenerTest extends TestCase {
 		$this->expectQueueResolvable();
 
 		// Distinct slugs per register/schema UUID.
-		$registerA = $this->getMockBuilder(Register::class)->addMethods(['getSlug'])->getMock();
-		$registerA->method('getSlug')->willReturn('reg-a');
-		$registerB = $this->getMockBuilder(Register::class)->addMethods(['getSlug'])->getMock();
-		$registerB->method('getSlug')->willReturn('reg-b');
+		$registerA = new Register();
+		$registerA->setSlug('reg-a');
+		$registerB = new Register();
+		$registerB->setSlug('reg-b');
 		$this->registerMapper->method('find')
 			->willReturnCallback(fn (string $id) => $id === 'reg-uuid-a' ? $registerA : $registerB);
 
-		$schema = $this->getMockBuilder(Schema::class)->addMethods(['getSlug'])->getMock();
-		$schema->method('getSlug')->willReturn('items');
+		$schema = new Schema();
+		$schema->setSlug('items');
 		$this->schemaMapper->method('find')->willReturn($schema);
 
 		$this->assertFalse(NotifyPushListener::hasBatchedCollections());

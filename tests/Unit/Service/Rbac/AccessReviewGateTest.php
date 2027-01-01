@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -33,29 +33,33 @@ use OCA\OpenRegister\Service\Rbac\GrantManageGuard;
 use OCA\OpenRegister\Service\Rbac\ObjectAccessReport;
 use OCA\OpenRegister\Service\Rbac\ObjectScopeResolver;
 use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights;
+use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tasks 4.2 and 4.3.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\AccessReviewGate
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Rbac\GrantManageGuard
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
- * @uses \OCA\OpenRegister\Service\Object\GroupRuleRequest
- * @uses \OCA\OpenRegister\Service\Rbac\CallerContext
- * @uses \OCA\OpenRegister\Service\Rbac\GrantCaller
- * @uses \OCA\OpenRegister\Service\Rbac\WrittenRuleRun
- * @uses   \OCA\OpenRegister\Service\Object\GroupRuleRequest
- * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses   \OCA\OpenRegister\Service\Rbac\CallerContext
- * @uses   \OCA\OpenRegister\Service\Rbac\GrantCaller
- * @uses   \OCA\OpenRegister\Service\Rbac\WrittenRuleRun
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\AccessReviewGate::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantManageGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectScopeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\CallerContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\WrittenRuleRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\WrittenRuleAdmission::class)]
 class AccessReviewGateTest extends TestCase {
 
 	/**
@@ -89,6 +93,7 @@ class AccessReviewGateTest extends TestCase {
 		?callable $hasPermission = null,
 		?array $authorization = null,
 		array $objectLevel = [],
+		bool $schemaResolves = true,
 	): AccessReviewGate {
 		$schema = new Schema();
 		$schema->setId(7);
@@ -99,7 +104,7 @@ class AccessReviewGateTest extends TestCase {
 				? array_merge($resolved, $objectLevel)
 				: $resolved
 		);
-		$handler->method('hasPermission')->willReturnCallback($hasPermission ?? static fn (): bool => false);
+		$handler->method('hasPermission')->willReturnCallback(PermissionAskArgs::spread($hasPermission ?? static fn (): bool => false));
 		$handler->method('hasGroupPermission')->willReturnCallback([self::class, 'entryAdmits']);
 
 		$objectService = $this->createMock(ObjectService::class);
@@ -107,7 +112,7 @@ class AccessReviewGateTest extends TestCase {
 		$objectService->method('getPermissionHandler')->willReturn($handler);
 
 		$report = $this->createMock(ObjectAccessReport::class);
-		$report->method('schema')->willReturn($schema);
+		$report->method('schema')->willReturn($schemaResolves === true ? $schema : null);
 
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($userId);
@@ -192,6 +197,27 @@ class AccessReviewGateTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	/**
+	 * A schema the report cannot resolve admits nobody through a written rule,
+	 * not even the assignee the rule would admit.
+	 *
+	 * @return void
+	 */
+	public function testAnUnresolvableSchemaAdmitsNobodyThroughAWrittenRule(): void {
+		$asked = [];
+		$gate = $this->gateFor(
+			userId: 'tvisser',
+			hasPermission: function () use (&$asked): bool {
+				$asked[] = 'hasPermission';
+				return true;
+			},
+			schemaResolves: false
+		);
+
+		$this->assertFalse($gate->mayReadGrants($this->record));
+		$this->assertSame([], $asked);
+	}//end testAnUnresolvableSchemaAdmitsNobodyThroughAWrittenRule()
+
 	public function testTheAssigneeIsAdmittedByTheReadGrantsRule(): void {
 		$asked = [];
 		$gate = $this->gateFor(

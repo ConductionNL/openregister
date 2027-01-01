@@ -15,12 +15,12 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/integration-collectives/tasks.md
+ * @spec openspec/specs/integration-collectives/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Db;
+namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
 use OCA\OpenRegister\Db\CollectiveLink;

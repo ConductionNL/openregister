@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditProcessContextInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RunObjectLockMapperInterface;
 
 /**
  * Interface => mapper map of the Processes area, behind ProcessesMapperRegistrar.
@@ -45,16 +46,20 @@ final class ProcessesMapperBindings {
 		AuditProcessContextInterface::class       => AuditProcessContext::class,
 		BulkJobMapperInterface::class             => BulkJobMapper::class,
 		BulkJobMemberMapperInterface::class       => BulkJobMemberMapper::class,
+		BulkJobMemberReaderInterface::class       => BulkJobMemberMapper::class,
 		CalendarFeedTokenMapperInterface::class   => CalendarFeedTokenMapper::class,
 		CaseItemAuditMapperInterface::class       => CaseItemAuditMapper::class,
 		CaseItemMapperInterface::class            => CaseItemMapper::class,
-		CaseTokenMapperInterface::class           => CaseTokenMapper::class,
 		DecisionMapperInterface::class            => DecisionMapper::class,
 		FlowClaimMapperInterface::class           => FlowClaimMapper::class,
 		FlowDefinitionMapperInterface::class      => FlowDefinitionMapper::class,
 		FlowMapperInterface::class                => FlowMapper::class,
+		FlowRunActivityInterface::class           => FlowRunMapper::class,
+		FlowRunLookupInterface::class             => FlowRunMapper::class,
 		FlowRunMapperInterface::class             => FlowRunMapper::class,
+		FlowRunProgressWindowInterface::class     => FlowRunMapper::class,
 		FlowRunStepMapperInterface::class         => FlowRunStepMapper::class,
+		FlowRunWriterInterface::class             => FlowRunMapper::class,
 		FlowStateMapperInterface::class           => FlowStateMapper::class,
 		FlowStreamMapperInterface::class          => FlowStreamMapper::class,
 		FlowTimerEventMapperInterface::class      => FlowTimerEventMapper::class,
@@ -62,8 +67,6 @@ final class ProcessesMapperBindings {
 		FlowTimerMapperInterface::class           => FlowTimerMapper::class,
 		FlowTriggerMapperInterface::class         => FlowTriggerMapper::class,
 		FlowVersionMapperInterface::class         => FlowVersionMapper::class,
-		FormLinkMapperInterface::class            => FormLinkMapper::class,
-		HandoffQueueEntryMapperInterface::class   => HandoffQueueEntryMapper::class,
 		RuleRunMapperInterface::class             => RuleRunMapper::class,
 		RuleRunSummaryMapperInterface::class      => RuleRunSummaryMapper::class,
 		RunObjectLockMapperInterface::class       => RunObjectLockMapper::class,
@@ -71,6 +74,7 @@ final class ProcessesMapperBindings {
 		TaskAuditMapperInterface::class           => TaskAuditMapper::class,
 		TaskBlockerMapperInterface::class         => TaskBlockerMapper::class,
 		TaskCandidateMapperInterface::class       => TaskCandidateMapper::class,
+		TaskMapperInterface::class                => TaskMapper::class,
 		TaskProjectionStateMapperInterface::class => TaskProjectionStateMapper::class,
 		TaskRelationMapperInterface::class        => TaskRelationMapper::class,
 		TaskSequenceMapperInterface::class        => TaskSequenceMapper::class,

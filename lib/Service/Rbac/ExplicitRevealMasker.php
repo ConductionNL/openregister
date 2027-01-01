@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+ * @spec openspec/specs/row-field-level-security/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCA\OpenRegister\Service\PropertyAccessRequest;
 use OCA\OpenRegister\Service\SchemaProperty;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Formats\UuidFormat;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 use OCP\IUserSession;
 use Throwable;
 
@@ -41,20 +41,20 @@ use Throwable;
  *
  * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal's rules are pure functions.
  *
- * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+ * @spec openspec/specs/row-field-level-security/spec.md
  */
 class ExplicitRevealMasker {
 
 	/**
 	 * Constructor.
 	 *
-	 * @param ExplicitReveal      $reveal      The request's grants.
+	 * @param ExplicitRevealInterface $reveal      The request's grants.
 	 * @param PropertyRbacHandlerInterface $properties  The property read rule.
 	 * @param IUserSession        $userSession The reader.
 	 * @param RevealRecording $recording The log line and the collector a reveal is recorded in.
 	 */
 	public function __construct(
-		private readonly ExplicitReveal $reveal,
+		private readonly ExplicitRevealInterface $reveal,
 		private readonly PropertyRbacHandlerInterface $properties,
 		private readonly IUserSession $userSession,
 		private readonly RevealRecording $recording,
@@ -64,16 +64,17 @@ class ExplicitRevealMasker {
 	/**
 	 * Mask an object's explicit-reveal properties, keeping the granted ones.
 	 *
-	 * @param Schema|null          $schema    The object's schema.
-	 * @param array<string, mixed> $object    The object.
-	 * @param array<int, string>   $objectIds The ids the object answers to (uuid, id, slug).
+	 * An object read without the ids it answers to; `mask()` takes them.
+	 *
+	 * @param Schema|null          $schema The object's schema.
+	 * @param array<string, mixed> $object The object.
 	 *
 	 * @return array{0: array<string, mixed>, 1: array<int, string>} The object and the masked property names.
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
-	public function maskObject(?Schema $schema, array $object, array $objectIds = []): array {
-		return $this->mask(run: new RevealMaskRun(schema: $schema, object: $object, objectIds: $objectIds));
+	public function maskObject(?Schema $schema, array $object): array {
+		return $this->mask(run: new RevealMaskRun(schema: $schema, object: $object, objectIds: []));
 	}//end maskObject()
 
 	/**
@@ -82,9 +83,11 @@ class ExplicitRevealMasker {
 	 * @param RevealMaskRun $run The schema, the object and the ids it was given.
 	 *
 	 * @return array{0: array<string, mixed>, 1: array<int, string>} The object and the masked property names.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
-	private function mask(RevealMaskRun $run): array {
-		$names = ExplicitReveal::explicitProperties(schema: $run->schema);
+	public function mask(RevealMaskRun $run): array {
+		$names = ExplicitRevealRules::explicitProperties(schema: $run->schema);
 		if ($names === [] || $this->reveal->isTrusted() === true) {
 			return [$run->object, []];
 		}
@@ -119,7 +122,7 @@ class ExplicitRevealMasker {
 			return false;
 		}
 
-		$run->object[$property] = ExplicitReveal::mask(value: $run->object[$property]);
+		$run->object[$property] = ExplicitRevealRules::mask(value: $run->object[$property]);
 		return true;
 	}//end maskProperty()
 
@@ -149,7 +152,10 @@ class ExplicitRevealMasker {
 			return false;
 		}
 
-		return $this->properties->canReadProperty(property: new SchemaProperty(schema: $run->schema, name: $property), request: new PropertyAccessRequest(object: $run->object));
+		return $this->properties->canReadProperty(
+			property: new SchemaProperty(schema: $run->schema, name: $property),
+			request: new PropertyAccessRequest(object: $run->object)
+		);
 	}//end mayReveal()
 
 	/**

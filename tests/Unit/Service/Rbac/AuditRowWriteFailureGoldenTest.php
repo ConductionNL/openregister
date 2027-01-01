@@ -37,26 +37,27 @@ use OCA\OpenRegister\Service\Rbac\RevealFlusher;
 use OCA\OpenRegister\Service\Rbac\RevealRecording;
 use OCA\OpenRegister\Service\Rbac\SettingsChangeAuditor;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\RevealFlusher
- * @covers \OCA\OpenRegister\Service\Rbac\SettingsChangeAuditor
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Service\Rbac\AuditRowWriter
- * @uses \OCA\OpenRegister\Service\Rbac\PropertyReveal
- * @uses \OCA\OpenRegister\Service\Rbac\RevealCollector
- * @uses \OCA\OpenRegister\Service\Rbac\RevealRecording
- * @uses \OCA\OpenRegister\Service\Rbac\SettingsChange
- * @uses   \OCA\OpenRegister\Db\AuditTrail
- * @uses   \OCA\OpenRegister\Service\Rbac\AuditRowWriter
- * @uses   \OCA\OpenRegister\Service\Rbac\PropertyReveal
- * @uses   \OCA\OpenRegister\Service\Rbac\RevealCollector
- * @uses   \OCA\OpenRegister\Service\Rbac\RevealRecording
- * @uses   \OCA\OpenRegister\Service\Rbac\SettingsChange
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\RevealFlusher::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\SettingsChangeAuditor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AuditRowWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PropertyReveal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RevealCollector::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RevealRecording::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\SettingsChange::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditEntryWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AuditEntryRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\PlacedAuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditChange::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class AuditRowWriteFailureGoldenTest extends TestCase {
 
 	/** @var array<int, array{0: string, 1: string, 2: array}> Every log call: level, message, context. */

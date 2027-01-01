@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/audit-log-page/specs/audit-trail-immutable/spec.md#requirement-the-filtered-audit-list-exports-with-its-hash-chain
+ * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-filtered-audit-list-exports-with-its-hash-chain
  */
 
 declare(strict_types=1);
@@ -25,23 +25,23 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use OCA\OpenRegister\Db\AuditTrailPageQueryInterface;
-use OCA\OpenRegister\Service\LogService;
+use OCA\OpenRegister\Service\LogServiceInterface;
 
 /**
  * The row selection and the renderer of a queued audit trail export.
  *
- * @spec openspec/changes/audit-log-page/specs/audit-trail-immutable/spec.md#requirement-the-filtered-audit-list-exports-with-its-hash-chain
+ * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-filtered-audit-list-exports-with-its-hash-chain
  */
 final class AuditExportSource {
 	/**
 	 * Bundle the services.
 	 *
 	 * @param AuditTrailPageQueryInterface $pageQuery  Selects the rows.
-	 * @param LogService          $logService Renders them.
+	 * @param LogServiceInterface          $logService Renders them.
 	 */
 	public function __construct(
 		public readonly AuditTrailPageQueryInterface $pageQuery,
-		public readonly LogService $logService,
+		public readonly LogServiceInterface $logService,
 	) {
 	}//end __construct()
 }//end class

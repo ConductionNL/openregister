@@ -203,6 +203,7 @@ class JobScheduleService implements JobScheduleServiceInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-a-recurring-jobs-schedule-is-administered-and-failures-raise-an-alert-req-aoc-003
 	 */
+	#[\Override]
 	public function mayRun(string $jobClass, DateTime $moment): bool {
 		$schedule = $this->read(jobClass: $jobClass);
 
@@ -339,13 +340,27 @@ class JobScheduleService implements JobScheduleServiceInterface {
 			return true;
 		}
 
+		return self::hourInRange(hour: $hour, bounds: [$start, $end]);
+
+	}//end insideWindow()
+
+	/**
+	 * Is an hour inside a range of hours that may wrap midnight.
+	 *
+	 * @param int             $hour   The hour, 0-23.
+	 * @param array{int, int} $bounds The first and the last allowed hour.
+	 *
+	 * @return bool True when the hour is allowed.
+	 */
+	private static function hourInRange(int $hour, array $bounds): bool {
+		[$start, $end] = $bounds;
 		if ($start <= $end) {
 			return ($hour >= $start && $hour <= $end);
 		}
 
 		return ($hour >= $start || $hour <= $end);
 
-	}//end insideWindow()
+	}//end hourInRange()
 
 	/**
 	 * Carry a job's administered schedule from its old class name to its new one.

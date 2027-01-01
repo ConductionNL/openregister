@@ -30,7 +30,7 @@ use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentServiceInterface;
 /**
  * The services of the configuration deployment API.
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 final class ConfigDeploymentControllerServices {
 	/**
@@ -41,7 +41,7 @@ final class ConfigDeploymentControllerServices {
 	 * @param DeploymentServiceInterface $deployments The apply and the rollback.
 	 * @param ConfigurationExplainer    $explainer   The effective-configuration read.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function __construct(
 		public readonly ConfigurationDraftsInterface $drafts,

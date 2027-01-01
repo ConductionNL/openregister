@@ -19,14 +19,18 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\WebhooksController;
+use OCA\OpenRegister\Tests\Unit\Controller\Support\WebhooksControllerFactory;
+use OCA\OpenRegister\Db\WebhookMapper;
+use OCA\OpenRegister\Service\WebhookService;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\WebhookLog;
 use OCA\OpenRegister\Db\WebhookLogMapper;
-use OCP\AppFramework\Controller;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,11 +44,25 @@ use RuntimeException;
  * with fixtures/webhooks-all-logs-golden.json. The controller is built
  * without its constructor so the test does not depend on its shape. Set
  * UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Controller\WebhooksController
- * @uses \OCA\OpenRegister\Db\WebhookLog
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\Controller\WebhooksController::class)]
+#[UsesClass(\OCA\OpenRegister\Db\WebhookLog::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\TasksPlatform::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\WebhookAccess::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\WebhookDesks::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\WebhookFailedDelivery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\WebhookFailures::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\WebhookLogViews::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\WebhookOwned::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\WebhookPreviews::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\WebhookRedelivery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\WebhookRefusals::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\WebhookRetries::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\WebhookTestDelivery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\WebhooksControllerServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\WebhooksMappers::class)]
 class WebhooksControllerAllLogsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/webhooks-all-logs-golden.json';
 
@@ -115,16 +133,15 @@ class WebhooksControllerAllLogsGoldenTest extends TestCase {
 			}
 		);
 
-		$controller = (new \ReflectionClass(WebhooksController::class))->newInstanceWithoutConstructor();
-		$set = function (string $name, $value) use ($controller): void {
-			\Closure::bind(fn () => $this->$name = $value, $controller, WebhooksController::class)();
-		};
-		\Closure::bind(fn () => $this->request = $request, $controller, Controller::class)();
-		$set('webhookLogMapper', $this->mapper(case: $case));
-		$set('logger', $logger);
-		$set('userSession', $this->session(case: $case));
-		$set('groupManager', $this->groupManager(case: $case));
-		return $controller;
+		return WebhooksControllerFactory::create(
+			$request,
+			$this->createMock(WebhookMapper::class),
+			$this->mapper(case: $case),
+			$this->createMock(WebhookService::class),
+			$logger,
+			$this->session(case: $case),
+			$this->groupManager(case: $case)
+		);
 	}
 
 	/**
@@ -180,6 +197,22 @@ class WebhooksControllerAllLogsGoldenTest extends TestCase {
 				$offset = $page?->offset;
 				$this->calls[] = ['findByWebhook' => [$webhookId, $limit, $offset]];
 				return array_slice(array_slice($rows, 1), (int)$offset, $limit);
+			}
+		);
+		$mapper->method('countAll')->willReturnCallback(
+			function () use ($case, $rows): int {
+				$this->calls[] = ['countAll' => []];
+				if (($case['throw'] ?? false) === true) {
+					throw new RuntimeException('db down');
+				}
+
+				return count($rows);
+			}
+		);
+		$mapper->method('countByWebhook')->willReturnCallback(
+			function (int $webhookId) use ($rows): int {
+				$this->calls[] = ['countByWebhook' => [$webhookId]];
+				return count($rows) - 1;
 			}
 		);
 		return $mapper;

@@ -40,33 +40,44 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Search\Controller\ViewsController
- * @uses \OCA\OpenRegister\Search\Controller\Support\ViewPatch
- * @covers \OCA\OpenRegister\Service\Rbac\ViewerReachResolver
- * @uses \OCA\OpenRegister\Search\Db\View
- * @uses \OCA\OpenRegister\Exception\InvalidViewAlertException
- * @uses \OCA\OpenRegister\Exception\ViewAlertRecipientException
- * @uses \OCA\OpenRegister\Service\Rbac\ViewShareListValidator
- * @uses \OCA\OpenRegister\Service\Rbac\ViewShareResolver
- * @uses \OCA\OpenRegister\Search\Service\ViewService
- * @uses \OCA\OpenRegister\Service\View\ViewAlert
- * @uses \OCA\OpenRegister\Service\Rbac\ViewerReach
- * @uses \OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices
- * @uses \OCA\OpenRegister\Search\Db\ViewFormatting
- * @uses \OCA\OpenRegister\Search\Service\ViewAudience
- * @uses \OCA\OpenRegister\Search\Service\ViewDefinition
- * @uses \OCA\OpenRegister\Search\Service\ViewEdit
- * @uses \OCA\OpenRegister\Service\Rbac\AlertRecipientChange
- * @uses \OCA\OpenRegister\Service\Rbac\CallerContext
- * @uses \OCA\OpenRegister\Service\Rbac\ReachedView
- * @uses \OCA\OpenRegister\Service\Rbac\ShareTargetLookup
- * @uses \OCA\OpenRegister\Service\View\ViewAlertLine
- */
+#[CoversClass(\OCA\OpenRegister\Search\Controller\ViewsController::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewPatch::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewEdits::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewPaging::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewResponses::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewWriteChecks::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ViewerReachResolver::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\AlertRecipientReach::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\View::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\InvalidViewAlertException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ViewAlertRecipientException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ViewShareListValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ViewShareResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\View\ViewAlert::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewStoreServices::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\ViewFormatting::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewAudience::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewEdit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AlertRecipientChange::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\CallerContext::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ReachedView::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ShareTargetLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\View\ViewAlertLine::class)]
+#[UsesClass(\OCA\OpenRegister\Service\View\ViewAlertDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewEditApplier::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewPresentationRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewWrites::class)]
 class ViewAlertRecipientsTest extends TestCase {
 
 	/**
@@ -122,10 +133,10 @@ class ViewAlertRecipientsTest extends TestCase {
 		return new ViewsController(
 			$this->request,
 			new \OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices(
-				new ViewService(viewMapper: $this->mapper, logger: $logger, schemaMapper: $this->createMock(SchemaMapper::class)),
-				$this->createMock(ViewPresentationService::class),
+				new \OCA\OpenRegister\Search\Controller\Support\ViewStoreServices(new ViewService(viewMapper: $this->mapper, logger: $logger, edits: new \OCA\OpenRegister\Search\Service\ViewEditApplier(viewMapper: $this->mapper, viewAlerts: new \OCA\OpenRegister\Service\View\ViewAlertDeclarations(), presentationRules: new \OCA\OpenRegister\Search\Service\ViewPresentationRules(schemaMapper: $this->createMock(SchemaMapper::class), objectAccess: new \OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess()))), $this->createMock(ViewPresentationService::class)),
 				$logger,
-				new ViewerReachResolver(caller: new \OCA\OpenRegister\Service\Rbac\CallerContext($session, $groups), logger: $logger)
+				new ViewerReachResolver(caller: new \OCA\OpenRegister\Service\Rbac\CallerContext($session, $groups), logger: $logger),
+				new \OCA\OpenRegister\Service\View\ViewAlertDeclarations()
 			)
 		);
 	}//end controllerAs()
@@ -252,6 +263,9 @@ class ViewAlertRecipientsTest extends TestCase {
 		$this->assertNull($this->written);
 	}
 
+	/**
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-a-write-member-changes-the-owner-s-threshold
+	 */
 	public function testAWriteMemberMayChangeTheThresholdOfTheOwnersRecipients(): void {
 		$this->stored(['user:owner', 'finance']);
 		$this->request->method('getParams')->willReturn($this->alertBody(['user:owner', 'finance'], threshold: 10));

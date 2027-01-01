@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the register and schema pickers of the search sidebar:
  * their labels, select attributes, option slot and selection hints, with
  * nothing and with something selected.
@@ -7,9 +7,14 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { mount } from '@vue/test-utils'
 import SearchSideBar from './SearchSideBar.vue'
 
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('@conduction/nextcloud-vue', () => ({
 	CnIndexSidebar: {
 		name: 'CnIndexSidebar',
@@ -23,14 +28,20 @@ jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => `t:${text}` }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
 jest.mock('@nextcloud/vue', () => mockLibrary())
 jest.mock('vue-material-design-icons/CogOutline.vue', () => mockLibrary().Icon)
-jest.mock('vue-material-design-icons/ContentSaveOutline.vue', () => mockLibrary().Icon)
+jest.mock(
+	'vue-material-design-icons/ContentSaveOutline.vue',
+	() => mockLibrary().Icon,
+)
 jest.mock('vue-material-design-icons/Delete.vue', () => mockLibrary().Icon)
 jest.mock('vue-material-design-icons/Filter.vue', () => mockLibrary().Icon)
 jest.mock('vue-material-design-icons/Magnify.vue', () => mockLibrary().Icon)
 jest.mock('vue-material-design-icons/Pencil.vue', () => mockLibrary().Icon)
 jest.mock('vue-material-design-icons/Star.vue', () => mockLibrary().Icon)
 jest.mock('vue-material-design-icons/StarOutline.vue', () => mockLibrary().Icon)
-jest.mock('vue-material-design-icons/ViewDashboardOutline.vue', () => mockLibrary().Icon)
+jest.mock(
+	'vue-material-design-icons/ViewDashboardOutline.vue',
+	() => mockLibrary().Icon,
+)
 jest.mock('../../modals/view/DeleteView.vue', () => ({ render: () => null }))
 jest.mock('../../modals/view/EditView.vue', () => ({ render: () => null }))
 jest.mock('../../store/store.js', () => ({}))
@@ -96,7 +107,7 @@ function mockStub(name) {
 /**
  * Anything at all: the store parts the pickers do not read.
  */
-const anything = new Proxy(function() {}, {
+const anything = new Proxy(function () {}, {
 	get(target, key) {
 		if (key === Symbol.toPrimitive) return () => ''
 		if (key === Symbol.iterator) return [][Symbol.iterator].bind([])

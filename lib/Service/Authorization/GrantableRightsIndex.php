@@ -125,6 +125,7 @@ class GrantableRightsIndex implements GrantableRightsIndexInterface {
 	 *
 	 * @spec openspec/specs/declared-actions/spec.md
 	 */
+	#[\Override]
 	public function getIndex(): array {
 		if ($this->memo !== null) {
 			return $this->memo;
@@ -193,6 +194,7 @@ class GrantableRightsIndex implements GrantableRightsIndexInterface {
 	 *
 	 * @spec openspec/specs/declared-actions/spec.md
 	 */
+	#[\Override]
 	public function invalidate(): void {
 		$this->memo = null;
 		$this->cacheFactory->createDistributed(self::CACHE_PREFIX)->remove(self::CACHE_KEY);
@@ -358,7 +360,7 @@ class GrantableRightsIndex implements GrantableRightsIndexInterface {
 	 *
 	 * @spec openspec/specs/declared-actions/spec.md
 	 */
-	private function owningApp(Schema $schema, ?string $registerApplication): ?string {
+	private function owningApp(Schema $schema, string|null $registerApplication): string|null {
 		$own = $schema->getApplication();
 		if (is_string($own) === true && $own !== '') {
 			return $own;

@@ -38,7 +38,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Outbound;
 
-use OCA\OpenRegister\Support\AppConfigValue;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use Throwable;
@@ -185,6 +184,7 @@ class ProxySettings implements ProxySettingsInterface {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-answers-the-well-known-paths-and-honours-an-administered-proxy-req-avs-004
 	 */
+	#[\Override]
 	public function requestOptions(): array {
 		$proxy = $this->proxy();
 		if ($proxy === null) {

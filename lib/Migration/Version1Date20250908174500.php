@@ -46,43 +46,15 @@ class Version1Date20250908174500 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null Updated schema
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
 
 		// Get the objects table to add UUID unique constraint.
 		if ($schema->hasTable('openregister_objects') === true) {
-			$table = $schema->getTable('openregister_objects');
-
-			$output->info(message: '🔧 Adding UNIQUE constraint on UUID field...');
-
-			// Check if uuid column exists before adding constraint.
-			if ($table->hasColumn('uuid') === true) {
-				// Check if unique constraint already exists.
-				if ($table->hasIndex('unique_uuid') === false) {
-					try {
-						// Add unique constraint on uuid field.
-						$table->addUniqueIndex(['uuid'], 'unique_uuid');
-						$output->info(message: '✅ Added UNIQUE constraint on uuid field');
-						$output->info(message: '🎯 This enables proper bulk update operations');
-						$output->info(message: '🚀 INSERT...ON DUPLICATE KEY UPDATE will now work correctly');
-					} catch (\Exception $e) {
-						$output->info('❌ Could not create UUID unique constraint: ' . $e->getMessage());
-						$output->info(message: '⚠️  This may cause duplicate object creation during imports');
-
-						// Don't fail the migration - log the issue but continue.
-						$output->info(message: 'ℹ️  Migration continuing without UUID constraint');
-					}
-
-					return $schema;
-				}
-
-				$output->info(message: 'ℹ️  UUID unique constraint already exists');
-				return $schema;
-			}//end if
-
-			$output->info(message: '⚠️  UUID column not found - cannot add unique constraint');
+			$this->addUuidConstraint(table: $schema->getTable('openregister_objects'), output: $output);
 			return $schema;
-		}//end if
+		}
 
 		$output->info(message: '⚠️  openregister_objects table not found');
 
@@ -90,6 +62,56 @@ class Version1Date20250908174500 extends SimpleMigrationStep {
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Add the unique uuid index to the objects table when it has the column and lacks the index.
+	 *
+	 * @param mixed   $table  The objects table.
+	 * @param IOutput $output Migration output.
+	 *
+	 * @return void
+	 */
+	private function addUuidConstraint(mixed $table, IOutput $output): void {
+		$output->info(message: '🔧 Adding UNIQUE constraint on UUID field...');
+
+		// Check if uuid column exists before adding constraint.
+		if ($table->hasColumn('uuid') === false) {
+			$output->info(message: '⚠️  UUID column not found - cannot add unique constraint');
+			return;
+		}
+
+		// Check if unique constraint already exists.
+		if ($table->hasIndex('unique_uuid') === true) {
+			$output->info(message: 'ℹ️  UUID unique constraint already exists');
+			return;
+		}
+
+		$this->tryUniqueIndex(table: $table, output: $output);
+	}//end addUuidConstraint()
+
+	/**
+	 * Add the unique uuid index, reporting instead of failing when the database refuses it.
+	 *
+	 * @param mixed   $table  The objects table.
+	 * @param IOutput $output Migration output.
+	 *
+	 * @return void
+	 */
+	private function tryUniqueIndex(mixed $table, IOutput $output): void {
+		try {
+			// Add unique constraint on uuid field.
+			$table->addUniqueIndex(['uuid'], 'unique_uuid');
+			$output->info(message: '✅ Added UNIQUE constraint on uuid field');
+			$output->info(message: '🎯 This enables proper bulk update operations');
+			$output->info(message: '🚀 INSERT...ON DUPLICATE KEY UPDATE will now work correctly');
+		} catch (\Exception $e) {
+			$output->info('❌ Could not create UUID unique constraint: ' . $e->getMessage());
+			$output->info(message: '⚠️  This may cause duplicate object creation during imports');
+
+			// Don't fail the migration - log the issue but continue.
+			$output->info(message: 'ℹ️  Migration continuing without UUID constraint');
+		}
+	}//end tryUniqueIndex()
 
 	/**
 	 * Post schema update operations
@@ -100,6 +122,7 @@ class Version1Date20250908174500 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		$output->info(message: '📋 Post-migration verification...');
 		$output->info(message: '✅ Bulk import operations will now properly deduplicate objects');

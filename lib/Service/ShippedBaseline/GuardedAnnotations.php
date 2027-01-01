@@ -30,6 +30,10 @@ use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
  * on every import and conflict with itself forever. The vocabulary is exactly
  * the set of keys that survive a save, which is why it is the filter.
  *
+ * The `shacl` block is guarded too, and as ONE part: `WHOLE_PARTS` names it,
+ * so `DescriptorParts` keeps it a single leaf and an app's shipped shapes and a
+ * local attachment never merge key by key (shacl-validation, design 3.3).
+ *
  * ONLY ANNOTATIONS. The stored configuration also holds keys OpenRegister
  * maintains itself (`objectNameField`, ...); those are neither read into the
  * part nor touched when it is written back.
@@ -38,7 +42,7 @@ use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
  * stored schema keeps them under `configuration`. Both are read, the nested
  * form winning, the precedence `Schema::hydrate()` applies when it folds them.
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 final class GuardedAnnotations {
 
@@ -48,13 +52,23 @@ final class GuardedAnnotations {
 	public const PART = 'configuration';
 
 	/**
+	 * The schema configuration key of the SHACL block (`ShaclConfigurationRule::KEY`), guarded whole.
+	 */
+	public const SHACL_KEY = 'shacl';
+
+	/**
+	 * The guarded descriptor paths compared and merged whole, never per key.
+	 */
+	public const WHOLE_PARTS = [self::PART . DescriptorParts::SEPARATOR . self::SHACL_KEY];
+
+	/**
 	 * The guarded annotations of a stored configuration.
 	 *
 	 * @param array<string, mixed>|null $configuration The stored configuration.
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function ofStored(?array $configuration): array {
 		return array_filter(
@@ -71,7 +85,7 @@ final class GuardedAnnotations {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function ofShipped(array $data): array {
 		$nested = ($data[self::PART] ?? []);
@@ -89,7 +103,7 @@ final class GuardedAnnotations {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function isDeclaredIn(array $data): bool {
 		return array_key_exists(self::PART, $data) === true || $this->ofStored(configuration: $data) !== [];
@@ -103,7 +117,7 @@ final class GuardedAnnotations {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function intoStored(?array $configuration, array $guarded): array {
 		$kept = array_filter(
@@ -126,7 +140,7 @@ final class GuardedAnnotations {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function intoShipped(array $data, array $guarded): array {
 		$nested = ($data[self::PART] ?? []);
@@ -155,7 +169,7 @@ final class GuardedAnnotations {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function seededBaseline(array $baseline, array $live): array {
 		if (array_key_exists(self::PART, $baseline) === true || array_key_exists(self::PART, $live) === false) {
@@ -173,8 +187,12 @@ final class GuardedAnnotations {
 	 * @param int|string $key The key.
 	 *
 	 * @return bool
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) The annotation vocabulary is a static list read from its JSON file.
 	 */
 	private static function isGuarded(int|string $key): bool {
-		return is_string($key) === true && in_array($key, AnnotationVocabulary::KEYS, true) === true;
+		return is_string($key) === true
+			&& (in_array($key, AnnotationVocabulary::keys(), true) === true || $key === self::SHACL_KEY);
 	}//end isGuarded()
+
 }//end class

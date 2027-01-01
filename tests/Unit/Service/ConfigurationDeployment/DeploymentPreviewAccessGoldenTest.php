@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationProvenance;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationSnapshot;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationValueStore;
 use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentPreviewService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -121,9 +122,8 @@ class DeploymentPreviewAccessGoldenTest extends TestCase {
 	 * @param string $name The case name.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testPreviewMatchesGolden(string $name): void {
 		$actual = $this->runCase(drafts: self::corpus()[$name]);
 
@@ -213,8 +213,9 @@ class DeploymentPreviewAccessGoldenTest extends TestCase {
 	private function store(array $live): ConfigurationValueStore {
 		$values = self::values();
 		$store = $this->createMock(ConfigurationValueStore::class);
-		$store->method('read')->willReturnCallback(
-			function (string $layer, ?string $layerRef, string $configKey) use ($live, $values): ConfigurationSnapshot {
+		$store->method('readAt')->willReturnCallback(
+			function (ConfigurationAddress $address) use ($live, $values): ConfigurationSnapshot {
+				[$layer, $layerRef, $configKey] = [$address->layer, $address->layerRef, $address->configKey];
 				$this->calls[] = ['store.read', $layer, $layerRef, $configKey];
 				$name = ($live[$configKey] ?? 'absent');
 				if ($name === 'absent') {

@@ -46,8 +46,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Service\Notification;
 
-use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\NotificationPreferencesInterface;
 use OCA\OpenRegister\Kernel\Contracts\PreferenceAddress;
 use OCA\OpenRegister\Kernel\Contracts\PreferenceWrite;
@@ -67,27 +67,6 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	private const APP_NAME = 'openregister';
 
 	/**
-	 * Prefix for every per-(schema, notification) override config key.
-	 */
-	private const KEY_PREFIX = 'notification_pref/';
-
-	/**
-	 * Prefix for a SCOPED preference, user or group.
-	 *
-	 * Distinct from {@see KEY_PREFIX} on purpose: every preference stored before
-	 * scopes existed is a global one, and it keeps the key it has. A scoped
-	 * value is a new key, so nothing needs migrating and an instance that never
-	 * uses a scope stores nothing extra.
-	 */
-	private const SCOPED_KEY_PREFIX = 'notif_pref_s/';
-
-	/**
-	 * Prefix for a group default. App config, not user config: the value
-	 * belongs to the group, not to whoever happened to set it.
-	 */
-	private const GROUP_KEY_PREFIX = 'notif_grp_pref/';
-
-	/**
 	 * The scope kinds a preference may be pinned to, most specific first.
 	 *
 	 * The order IS the resolution order. A schema is narrower than a domain,
@@ -99,20 +78,16 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	public const SCOPE_KINDS = ['schema', 'domain', 'register'];
 
 	/**
-	 * Maximum length of a Nextcloud `oc_preferences.configkey` value.
-	 */
-	private const MAX_KEY_LENGTH = 64;
-
-	/**
 	 * The channels a rule delivers on when it declares none.
 	 */
 	public const DEFAULT_CHANNELS = ['nc-notification'];
 
 	/**
 	 * The channels a person can switch per notification. Webhook and Talk are
-	 * broadcast once per rule, so nobody can opt in or out of them.
+	 * broadcast once per rule, so nobody can opt in or out of them. `sms` is
+	 * per recipient and opt-in: it goes only to a person who switched it on.
 	 */
-	public const PER_RECIPIENT_CHANNELS = ['nc-notification', 'email', 'activity', 'web-push'];
+	public const PER_RECIPIENT_CHANNELS = ['nc-notification', 'email', 'activity', 'web-push', 'sms'];
 
 	/**
 	 * The opt-in channels a rule declares: delivered only to someone who
@@ -141,7 +116,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	 * Whether a listed opt-in channel can be offered: a known per-recipient
 	 * channel that is not already a default. The caller skips duplicates.
 	 *
-	 * @param mixed             $channel  The listed value.
+	 * @param mixed $channel The listed value.
 	 * @param array<int, mixed> $declared The default channels.
 	 *
 	 * @return bool True when the channel is offerable as an opt-in.
@@ -182,123 +157,47 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	private array $groupCache = [];
 
 	/**
+	 * Derives the config key each preference is stored under.
+	 *
+	 * @var NotificationPreferenceKeys
+	 */
+	private readonly NotificationPreferenceKeys $keys;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IConfig $config Nextcloud config for per-user values.
 	 * @param SchemaMapperInterface $schemaMapper Mapper used to enumerate accessible schemas.
 	 * @param LoggerInterface $logger Logger for diagnostics.
 	 * @param UserGroupServices|null $userGroups The user and group resolvers; null leaves the group layer empty.
+	 * @param ActiveOrganisationReaderInterface|null $organisations The reader's memberships; null lists the active organisation's schemas only.
 	 */
 	public function __construct(
 		private readonly IConfig $config,
 		private readonly SchemaMapperInterface $schemaMapper,
 		private readonly LoggerInterface $logger,
 		private readonly ?UserGroupServices $userGroups = null,
+		private readonly ?ActiveOrganisationReaderInterface $organisations = null,
 	) {
+		$this->keys = new NotificationPreferenceKeys();
 	}//end __construct()
-
-	/**
-	 * Build the user-config key for a `(schemaSlug, notificationKey)` pair.
-	 *
-	 * Nextcloud's `oc_preferences.configkey` column is 64 chars. Most
-	 * `(slug, key)` pairs fit comfortably, but long system-schema slugs
-	 * (e.g. `openregister_configuration` + `configuration-changed` = 66 chars)
-	 * overflow and make the underlying `getUserValue()` / `setUserValue()`
-	 * throw "for key is too long (64)". When the natural key fits, it is
-	 * returned unchanged (full backward compatibility for every stored
-	 * preference); when it would overflow, it is deterministically compressed
-	 * to a stable 64-char key so the same pair always maps to the same key.
-	 *
-	 * @param string $schemaSlug The owning schema's slug.
-	 * @param string $notificationKey The notification annotation key.
-	 *
-	 * @return string The namespaced config key (<= 64 chars).
-	 */
-	public function configKey(string $schemaSlug, string $notificationKey): string {
-		return $this->compressedKey(prefix: self::KEY_PREFIX, tail: $schemaSlug . '/' . $notificationKey);
-	}//end configKey()
-
-	/**
-	 * The config key for a scoped preference address.
-	 *
-	 * The scope is part of the key rather than part of the value, so an unset
-	 * scope is an absent row and falls through to the global value with nothing
-	 * to migrate — the same property that makes adding a schema free today.
-	 *
-	 * @param PreferenceAddress $address The schema slug, notification key and scope; a null scope reads as ''.
-	 * @param string|null       $groupId The group the default belongs to, or null for a user's own value.
-	 *
-	 * @return string The namespaced config key (<= 64 chars).
-	 *
-	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-preference-may-be-scoped-to-a-register-a-schema-or-a-declared-domain-req-nrg-003
-	 */
-	public function scopedKeyFor(PreferenceAddress $address, ?string $groupId = null): string {
-		$prefix = self::SCOPED_KEY_PREFIX;
-		$tail = (string)$address->scope . '/' . $address->schemaSlug . '/' . $address->notificationKey;
-		if ($groupId !== null) {
-			$prefix = self::GROUP_KEY_PREFIX;
-			$tail = $groupId . '/' . $tail;
-		}
-
-		return $this->compressedKey(prefix: $prefix, tail: $tail);
-	}//end scopedKeyFor()
-
-	/**
-	 * The prefix and tail as one config key of at most MAX_KEY_LENGTH characters.
-	 *
-	 * A key that fits is the plain concatenation. A longer one keeps a readable
-	 * head and appends a stable hash of the whole tail, so the compression is
-	 * deterministic and two distinct tails can never land on one row.
-	 *
-	 * @param string $prefix The key prefix.
-	 * @param string $tail   The part that identifies the value.
-	 *
-	 * @return string The config key.
-	 */
-	private function compressedKey(string $prefix, string $tail): string {
-		$key = $prefix . $tail;
-		if (strlen($key) <= self::MAX_KEY_LENGTH) {
-			return $key;
-		}
-
-		$hash = substr(hash('sha256', $tail), 0, 16);
-		$budget = (self::MAX_KEY_LENGTH - strlen($prefix) - 1 - strlen($hash));
-		$readable = substr($tail, 0, max($budget, 0));
-
-		return $prefix . $readable . '~' . $hash;
-	}//end compressedKey()
-
-	/**
-	 * The key a group default for a preference address is stored under, global or scoped.
-	 *
-	 * @param string            $groupId The group id.
-	 * @param PreferenceAddress $address The schema slug, notification key and scope; a null scope is the group's global default.
-	 *
-	 * @return string The app-config key.
-	 *
-	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-effective-preference-merges-schema-group-and-user-and-names-the-layer-req-nrg-002
-	 */
-	public function groupKeyFor(string $groupId, PreferenceAddress $address): string {
-		return $this->scopedKeyFor(address: $address->scopedOrGlobal(), groupId: $groupId);
-	}//end groupKeyFor()
-
 
 	/**
 	 * Read a group's stored default at a preference address, or null when the group has none.
 	 *
-	 * @param string            $groupId The group id.
+	 * @param string $groupId The group id.
 	 * @param PreferenceAddress $address The notification and scope; a null scope is the group's global default.
 	 *
 	 * @return array<string, mixed>|null The decoded default, or null when none/invalid.
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-effective-preference-merges-schema-group-and-user-and-names-the-layer-req-nrg-002
 	 */
+	#[\Override]
 	public function groupDefaultAt(string $groupId, PreferenceAddress $address): ?array {
-		$key = $this->groupKeyFor(groupId: $groupId, address: $address);
+		$key = $this->keys->groupKeyFor(groupId: $groupId, address: $address);
 
 		return self::decodedValue(raw: $this->config->getAppValue(self::APP_NAME, $key, ''));
 	}//end groupDefaultAt()
-
 
 	/**
 	 * Write or clear a group's default; the write's party is the group id.
@@ -312,14 +211,15 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-effective-preference-merges-schema-group-and-user-and-names-the-layer-req-nrg-002
 	 */
+	#[\Override]
 	public function storeGroupDefault(PreferenceWrite $write): void {
-		$this->writeAppValue(key: $this->groupKeyFor(groupId: $write->party, address: $write->address), value: $write->value);
+		$this->writeAppValue(key: $this->keys->groupKeyFor(groupId: $write->party, address: $write->address), value: $write->value);
 	}//end storeGroupDefault()
 
 	/**
 	 * Store a cleaned value under an app-config key, or clear the key for null.
 	 *
-	 * @param string                    $key   The app-config key.
+	 * @param string $key The app-config key.
 	 * @param array<string, mixed>|null $value The value, or null to clear.
 	 *
 	 * @return void
@@ -353,7 +253,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 		}
 
 		if (isset($this->groupCache[$userId]) === false) {
-			$groups = $this->readGroups(userId: $userId);
+			$groups = $this->userGroups->groupIdsOf(userId: $userId, logger: $this->logger);
 			if ($groups === null) {
 				return [];
 			}
@@ -363,28 +263,6 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 
 		return $this->groupCache[$userId];
 	}//end groupsOf()
-
-	/**
-	 * Read a user's group ids from the group manager.
-	 *
-	 * @param string $userId The user UID.
-	 *
-	 * @return array<int, string>|null The group ids, or null when the user is
-	 *                                 unknown or the read failed (nothing is cached then).
-	 */
-	private function readGroups(string $userId): ?array {
-		try {
-			$user = $this->userGroups?->userManager?->get($userId);
-			if ($user === null) {
-				return null;
-			}
-
-			return array_values((array)$this->userGroups?->groupManager?->getUserGroupIds($user));
-		} catch (\Throwable $e) {
-			$this->logger->debug('[NotificationPreferenceService] group membership read failed: ' . $e->getMessage());
-			return null;
-		}
-	}//end readGroups()
 
 	/**
 	 * Normalise a stored preference body to the two keys that are read back.
@@ -404,37 +282,22 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 		return $clean;
 	}//end cleanValue()
 
-
 	/**
 	 * Read a user's stored override at a preference address, or null when none is stored.
 	 *
-	 * @param string            $userId  The user UID.
+	 * @param string $userId The user UID.
 	 * @param PreferenceAddress $address The notification and scope; a null scope is the user's global value.
 	 *
 	 * @return array<string, mixed>|null The decoded override, or null when none/invalid.
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-preference-may-be-scoped-to-a-register-a-schema-or-a-declared-domain-req-nrg-003
 	 */
+	#[\Override]
 	public function overrideAt(string $userId, PreferenceAddress $address): ?array {
-		$key = $this->userConfigKey(address: $address);
+		$key = $this->keys->userKeyFor(address: $address);
 
 		return self::decodedValue(raw: $this->config->getUserValue($userId, self::APP_NAME, $key, ''));
 	}//end overrideAt()
-
-	/**
-	 * The key a user's override is stored under: scoped when a scope is given.
-	 *
-	 * @param PreferenceAddress $address The schema slug, notification key and scope; a null scope is the global value.
-	 *
-	 * @return string The user config key.
-	 */
-	private function userConfigKey(PreferenceAddress $address): string {
-		if ($address->scope !== null) {
-			return $this->scopedKeyFor(address: $address);
-		}
-
-		return $this->configKey(schemaSlug: $address->schemaSlug, notificationKey: $address->notificationKey);
-	}//end userConfigKey()
 
 	/**
 	 * A stored JSON value as an array, or null when it is absent or not an object/list.
@@ -456,7 +319,6 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 		return $decoded;
 	}//end decodedValue()
 
-
 	/**
 	 * Write or clear a user's override; the write's party is the user UID.
 	 *
@@ -468,8 +330,9 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-preference-may-be-scoped-to-a-register-a-schema-or-a-declared-domain-req-nrg-003
 	 */
+	#[\Override]
 	public function storeOverride(PreferenceWrite $write): void {
-		$key = $this->userConfigKey(address: $write->address);
+		$key = $this->keys->userKeyFor(address: $write->address);
 		if ($write->value === null) {
 			$this->config->deleteUserValue($write->party, self::APP_NAME, $key);
 			return;
@@ -501,21 +364,22 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-effective-preference-merges-schema-group-and-user-and-names-the-layer-req-nrg-002
 	 */
+	#[\Override]
 	public function resolve(PreferenceResolution $resolution): array {
 		[$defaultChannels, $allowedChannels] = self::declaredChannels(schemaDefault: $resolution->schemaDefault);
 		$lookup = $resolution->topic->lookup(allowedChannels: $allowedChannels);
 		$winner = self::schemaDefaultLayer(schemaDefault: $resolution->schemaDefault, channels: $defaultChannels);
 		$userId = $resolution->userId;
-		$group = $this->firstGroupValue(lookup: $lookup, groupIds: ($resolution->groupIds ?? $this->groupsOf(userId: $userId)));
+		$groupIds = ($resolution->groupIds ?? $this->groupsOf(userId: $userId));
 
-		return $this->stackLayers(lookup: $lookup, layers: [$winner, $group, $this->ownValue(lookup: $lookup, userId: $userId)]);
+		return (new PreferenceLayerStack(store: $this, reader: ['userId' => $userId, 'groupIds' => $groupIds]))->stack(lookup: $lookup, base: $winner);
 	}//end resolve()
 
 	/**
 	 * The schema default as the bottom layer.
 	 *
-	 * @param array<string, mixed>   $schemaDefault The declaration.
-	 * @param array<int, mixed>|null $channels      The default channels, or null for the transport's own.
+	 * @param array<string, mixed> $schemaDefault The declaration.
+	 * @param array<int, mixed>|null $channels The default channels, or null for the transport's own.
 	 *
 	 * @return array{enabled: bool, channels: array<int, mixed>|null, source: string, scope: string} The layer.
 	 */
@@ -527,76 +391,6 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 			'scope' => 'global',
 		];
 	}//end schemaDefaultLayer()
-
-	/**
-	 * The user's own value, which always wins when it is there.
-	 *
-	 * @param PreferenceLookup $lookup The preference being resolved.
-	 * @param string           $userId The user UID.
-	 *
-	 * @return array<string, mixed>|null The found value tagged `user-override`, or null.
-	 */
-	private function ownValue(PreferenceLookup $lookup, string $userId): ?array {
-		$own = $this->firstScopedValue(
-			lookup: $lookup,
-			read: fn (?string $scope): ?array => $this->overrideAt(
-				userId: $userId,
-				address: new PreferenceAddress(schemaSlug: $lookup->schemaSlug, notificationKey: $lookup->notificationKey, scope: $scope)
-			)
-		);
-		if ($own !== null) {
-			$own['layer'] = 'user-override';
-		}
-
-		return $own;
-	}//end ownValue()
-
-	/**
-	 * Lay each found value over the schema default, in order, recording every layer.
-	 *
-	 * @param PreferenceLookup                      $lookup The preference being resolved.
-	 * @param array<int, array<string, mixed>|null> $layers The schema default, then the group value, then the user's own; null where absent.
-	 *
-	 * @return array<string, mixed> The effective preference with its `layers`.
-	 */
-	private function stackLayers(PreferenceLookup $lookup, array $layers): array {
-		$winner = array_shift($layers);
-		$found  = $layers;
-		$layers = [self::layerRecord(winner: $winner, found: ['layer' => 'schema-default', 'scope' => 'global'])];
-		foreach ($found as $value) {
-			if ($value !== null) {
-				$winner = $lookup->applyLayer(base: $winner, found: $value);
-				$layers[] = self::layerRecord(winner: $winner, found: $value);
-			}
-		}
-
-		$winner['layers'] = $layers;
-
-		return $winner;
-	}//end stackLayers()
-
-	/**
-	 * The entry a layer leaves in the resolution's `layers` trail.
-	 *
-	 * @param array<string, mixed> $winner The answer after this layer.
-	 * @param array<string, mixed> $found  The layer's name, scope and, for a group, its id.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/specs/notificatie-engine/spec.md
-	 */
-	private static function layerRecord(array $winner, array $found): array {
-		$record = ['layer' => $found['layer']];
-		if (isset($found['group']) === true) {
-			$record['group'] = $found['group'];
-		}
-
-		return $record + [
-			'scope' => $found['scope'],
-			'enabled' => $winner['enabled'],
-			'channels' => $winner['channels'],
-		];
-	}//end layerRecord()
 
 	/**
 	 * The default channels a rule declares, and the channels a layer may choose among.
@@ -624,130 +418,6 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	}//end declaredChannels()
 
 	/**
-	 * The default of the first group that holds one, at its narrowest scope.
-	 *
-	 * Several groups may hold a default for the same kind; the narrowest scope
-	 * wins, and among equally scoped groups the first one the group manager
-	 * returns does. Deliberately not "the strictest wins": a team default is a
-	 * team's decision, not a vote.
-	 *
-	 * @param PreferenceLookup $lookup   The kind, scopes and channels.
-	 * @param array            $groupIds The user's group ids, in group-manager order.
-	 *
-	 * @return array{value: array<string, mixed>, scope: string, layer: string, group: string}|null
-	 *
-	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-preference-may-be-scoped-to-a-register-a-schema-or-a-declared-domain-req-nrg-003
-	 */
-	private function firstGroupValue(PreferenceLookup $lookup, array $groupIds): ?array {
-		foreach ($groupIds as $groupId) {
-			$group = (string)$groupId;
-			$found = $this->firstScopedValue(lookup: $lookup, read: $this->groupDefaultReader(lookup: $lookup, groupId: $group));
-			if ($found !== null) {
-				return $found + ['layer' => 'group-default', 'group' => $group];
-			}
-		}
-
-		return null;
-	}//end firstGroupValue()
-
-	/**
-	 * Reads one group's default for the preference, per scope (null for global).
-	 *
-	 * @param PreferenceLookup $lookup  The preference being resolved.
-	 * @param string           $groupId The group.
-	 *
-	 * @return \Closure(?string): ?array The reader.
-	 */
-	private function groupDefaultReader(PreferenceLookup $lookup, string $groupId): \Closure {
-		return fn (?string $scope): ?array => $this->groupDefaultAt(
-			groupId: $groupId,
-			address: new PreferenceAddress(schemaSlug: $lookup->schemaSlug, notificationKey: $lookup->notificationKey, scope: $scope)
-		);
-	}//end groupDefaultReader()
-
-	/**
-	 * Find one party's value, trying each scope in order before the global one.
-	 *
-	 * @param PreferenceLookup $lookup The kind and its candidate scopes, narrowest first.
-	 * @param \Closure         $read   Reads the party's value at a scope, or at null for the global one.
-	 *
-	 * @return array{value: array<string, mixed>, scope: string}|null The value and the scope it came from, or null.
-	 *
-	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-preference-may-be-scoped-to-a-register-a-schema-or-a-declared-domain-req-nrg-003
-	 */
-	private function firstScopedValue(PreferenceLookup $lookup, \Closure $read): ?array {
-		foreach ($lookup->scopes as $scope) {
-			$value = $read((string)$scope);
-			if ($value !== null) {
-				return ['value' => $value, 'scope' => (string)$scope];
-			}
-		}
-
-		// No scoped value: the party's global one, and an absent one there is
-		// the fall-through this whole design is built on.
-		$value = $read(null);
-		if ($value === null) {
-			return null;
-		}
-
-		return ['value' => $value, 'scope' => 'global'];
-	}//end firstScopedValue()
-
-	/**
-	 * One schema per owning app and slug, the highest version.
-	 *
-	 * A preference is keyed by the schema slug, so two rows with one slug (an
-	 * older version an import left behind) could only list every rule twice.
-	 * The highest version wins, then the highest id; another app's schema with
-	 * the same slug stays its own row.
-	 *
-	 * @param iterable<Schema> $schemas The schemas.
-	 *
-	 * @return array<int, Schema> The schemas to list.
-	 *
-	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-preference-list-names-each-rule-once
-	 */
-	private function onePerSlug(iterable $schemas): array {
-		$kept = [];
-		foreach ($schemas as $schema) {
-			$key = self::slugKeyOf(schema: $schema);
-			if (isset($kept[$key]) === false || $this->isNewer(schema: $schema, than: $kept[$key]) === true) {
-				$kept[$key] = $schema;
-			}
-		}
-
-		return array_values($kept);
-	}//end onePerSlug()
-
-	/**
-	 * The identity a schema is de-duplicated on: its owning app and its slug (or id).
-	 *
-	 * @param Schema $schema The schema.
-	 *
-	 * @return string The key.
-	 */
-	private static function slugKeyOf(Schema $schema): string {
-		return (string)($schema->getApplication() ?? '').'|'.(string)($schema->getSlug() ?? $schema->getId());
-	}//end slugKeyOf()
-
-	/**
-	 * Whether a schema row is a later version of another with its slug.
-	 *
-	 * @param Schema $schema The candidate.
-	 * @param Schema $than   The row kept so far.
-	 *
-	 * @return bool
-	 */
-	private function isNewer(Schema $schema, Schema $than): bool {
-		$order = version_compare((string)($schema->getVersion() ?? '0'), (string)($than->getVersion() ?? '0'));
-		if ($order !== 0) {
-			return $order > 0;
-		}
-
-		return (int)$schema->getId() > (int)$than->getId();
-	}//end isNewer()
-
-	/**
 	 * Enumerate the EFFECTIVE notifications for a user: every notification
 	 * declared by the user's accessible schemas, merged with that user's
 	 * overrides, each tagged with its `source`.
@@ -763,132 +433,16 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-effective-preference-merges-schema-group-and-user-and-names-the-layer-req-nrg-002
 	 */
+	#[\Override]
 	public function getEffectiveForUser(string $userId, array $scopes = []): array {
 		// Read once for the whole enumeration rather than once per rule: a
 		// membership lookup per (schema, notification) pair is the same answer
 		// fetched hundreds of times (ADR-009).
 		$groupIds = $this->groupsOf(userId: $userId);
 
-		try {
-			$schemas = $this->schemaMapper->findAll();
-		} catch (\Throwable $e) {
-			$this->logger->warning('[NotificationPreferenceService] schema enumeration failed: ' . $e->getMessage());
-			return [];
-		}
+		$listing = new EffectivePreferenceListing(schemaMapper: $this->schemaMapper, preferences: $this, organisations: $this->organisations);
+		$schemas = $listing->schemasOrNone(logger: $this->logger);
 
-		$reader = ['userId' => $userId, 'scopes' => $scopes, 'groupIds' => $groupIds];
-		$entries = [];
-		foreach ($this->onePerSlug(schemas: $schemas) as $schema) {
-			$entries = array_merge($entries, $this->entriesFor(schema: $schema, reader: $reader));
-		}
-
-		return $entries;
+		return $listing->entries(schemas: $schemas, reader: ['userId' => $userId, 'scopes' => $scopes, 'groupIds' => $groupIds]);
 	}//end getEffectiveForUser()
-
-	/**
-	 * The effective preference of every notification one schema declares.
-	 *
-	 * @param Schema                                                          $schema The schema.
-	 * @param array{userId: string, scopes: array<int, string>, groupIds: array<int, string>} $reader Who is reading, and in which scopes.
-	 *
-	 * @return array<int, array<string, mixed>> One entry per declared notification.
-	 */
-	private function entriesFor(Schema $schema, array $reader): array {
-		$notifications = self::notificationsOf(schema: $schema);
-		if ($notifications === []) {
-			return [];
-		}
-
-		$owner = self::ownerOf(schema: $schema);
-		$entries = [];
-		foreach ($notifications as $key => $spec) {
-			if (is_array($spec) === true) {
-				$declared  = new DeclaredNotification(schemaSlug: $owner['schema'], key: (string)$key, spec: $spec);
-				$entries[] = $owner + $this->entry(declared: $declared, reader: $reader);
-			}
-		}
-
-		return $entries;
-	}//end entriesFor()
-
-	/**
-	 * The notifications a schema declares, or none when the annotation is not a map.
-	 *
-	 * @param Schema $schema The schema.
-	 *
-	 * @return array<int|string, mixed> The declarations by key.
-	 */
-	private static function notificationsOf(Schema $schema): array {
-		$notifications = (($schema->getConfiguration() ?? [])['x-openregister-notifications'] ?? null);
-		if (is_array($notifications) === false) {
-			return [];
-		}
-
-		return $notifications;
-	}//end notificationsOf()
-
-	/**
-	 * The schema fields every entry carries.
-	 *
-	 * `application` is the owning app id (e.g. "pipelinq"), set by the
-	 * register/schema import (ImportHandler::setApplication()) when the schema
-	 * was seeded from an app's configuration. It is null for schemas with no
-	 * known owning app (e.g. hand-authored/system schemas); the consuming
-	 * settings UI groups those under an "other" bucket rather than dropping them.
-	 *
-	 * @param Schema $schema The schema.
-	 *
-	 * @return array{schema: string, schemaTitle: string, application: string|null} The fields.
-	 */
-	private static function ownerOf(Schema $schema): array {
-		$schemaSlug = (string)($schema->getSlug() ?? $schema->getId());
-
-		return ['schema' => $schemaSlug, 'schemaTitle' => (string)($schema->getTitle() ?? $schemaSlug), 'application' => $schema->getApplication()];
-	}//end ownerOf()
-
-	/**
-	 * One entry of the effective list.
-	 *
-	 * @param DeclaredNotification                                                            $declared The notification and its declaration.
-	 * @param array{userId: string, scopes: array<int, string>, groupIds: array<int, string>} $reader   Who is reading.
-	 *
-	 * @return array<string, mixed> The entry, without the schema fields.
-	 */
-	private function entry(DeclaredNotification $declared, array $reader): array {
-		$effective = $this->resolve(
-			resolution: new PreferenceResolution(
-				schemaDefault: $declared->spec,
-				userId: $reader['userId'],
-				topic: new PreferenceTopic(schemaSlug: $declared->schemaSlug, notificationKey: $declared->key, scopes: $reader['scopes']),
-				groupIds: $reader['groupIds']
-			)
-		);
-
-		return ['notification' => $declared->key] + self::entryFields(effective: $effective, spec: $declared->spec);
-	}//end entry()
-
-	/**
-	 * The preference fields of an entry.
-	 *
-	 * `availableChannels` and `optInChannels` are what a person can choose
-	 * from, so a screen can draw one column each; `scope` and `layers` say which
-	 * layer decided and how narrowly it was pinned, the screen a person reads
-	 * when they want to know why they are or are not being told something.
-	 *
-	 * @param array<string, mixed> $effective The resolved preference.
-	 * @param array<string, mixed> $spec      The declaration.
-	 *
-	 * @return array<string, mixed> The fields.
-	 */
-	private static function entryFields(array $effective, array $spec): array {
-		return [
-			'enabled' => $effective['enabled'],
-			'channels' => $effective['channels'],
-			'availableChannels' => self::availableChannelsOf(spec: $spec),
-			'optInChannels' => self::optInChannelsOf(spec: $spec),
-			'source' => $effective['source'],
-			'scope' => $effective['scope'],
-			'layers' => $effective['layers'],
-		];
-	}//end entryFields()
 }//end class

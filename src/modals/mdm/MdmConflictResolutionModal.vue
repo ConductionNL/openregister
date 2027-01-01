@@ -3,11 +3,12 @@
   - SPDX-FileCopyrightText: 2026 Conduction B.V.
   -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('openregister', 'Resolve conflicts')"
 		size="large"
 		:noClose="saving"
 		@closing="$emit('close')">
+		<!-- eslint-disable @nextcloud/no-deprecated-library-props -- NcRadioGroup migration is a separate change -->
 		<div class="conflictResolution">
 			<template v-if="conflicts.length === 0">
 				<NcEmptyContent
@@ -105,15 +106,15 @@
 				{{ t('openregister', 'Save') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcEmptyContent,
 	NcLoadingIcon,
 	NcNoteCard,
@@ -162,11 +163,33 @@ function isSourceList(value) {
  */
 function filledValuesOf(record) {
 	const sourceSystem = record.sourceSystem ?? ''
-	const values = record.values ?? record.mappedAttributes ?? {}
-	if (!values || typeof values !== 'object') return []
+	const values = attributeValuesOf(record)
+	if (!values) return []
 	return Object.entries(values)
-		.filter(([, value]) => value !== null && value !== undefined && value !== '')
+		.filter(([, value]) => isFilled(value))
 		.map(([attribute, value]) => ({ attribute, value, sourceSystem }))
+}
+
+/**
+ * The attribute values a source record carries, its values else its mapped
+ * attributes; null when that is not an object.
+ *
+ * @param {object} record The source record
+ * @return {object|null} The values by attribute
+ */
+function attributeValuesOf(record) {
+	const values = record.values ?? record.mappedAttributes ?? {}
+	return values && typeof values === 'object' ? values : null
+}
+
+/**
+ * Whether an attribute value is filled in.
+ *
+ * @param {*} value The value
+ * @return {boolean} False for null, undefined and the empty string
+ */
+function isFilled(value) {
+	return value !== null && value !== undefined && value !== ''
 }
 
 /**
@@ -217,6 +240,17 @@ function disagreeing(perAttribute) {
 }
 
 /**
+ * A field of an object's metadata, else the same field on the object itself.
+ *
+ * @param {object|null} object The object
+ * @param {string} field 'register' or 'schema'
+ * @return {string|number|undefined} The value
+ */
+function objectField(object, field) {
+	return object?.['@self']?.[field] ?? object?.[field]
+}
+
+/**
  * Steward-facing conflict-resolution modal (ADR-045 #E). Computes, per
  * attribute, the set of DISAGREEING values across the master object's linked
  * source records (attributes with a single value, or full agreement, are
@@ -239,7 +273,7 @@ export default {
 	components: {
 		NcButton,
 		NcCheckboxRadioSwitch,
-		NcDialog,
+		CnDialog,
 		NcEmptyContent,
 		NcLoadingIcon,
 		NcNoteCard,
@@ -402,59 +436,108 @@ export default {
 			this.saving = true
 			this.error = ''
 			try {
-				let wrotePersistentRule = false
-
-				for (const conflict of this.conflicts) {
-					const winner = this.selections[conflict.attribute]
-					const outcome = this.outcomes[conflict.attribute] ?? 'persistent'
-
-					if (outcome === 'one-off') {
-						await qualityStore.setAttributeOverride(
-							this.object.id,
-							conflict.attribute,
-							winner.value,
-							this.rationale || undefined,
-						)
-						continue
-					}
-
-					await qualityStore.persistTrustRule({
-						entityType: this.resolveEntityType(),
-						attribute: conflict.attribute,
-						sourceSystem: winner.sourceSystem,
-						trustTier: 'gold',
-						rationale: this.rationale || undefined,
-					})
-					wrotePersistentRule = true
-				}
-
-				if (wrotePersistentRule) {
-					const register =
-						this.object?.['@self']?.register ?? this.object?.register
-					const schema =
-						this.object?.['@self']?.schema
-						?? this.object?.schema
-						?? this.resolveEntityType()
-					if (register && schema) {
-						await qualityStore.touchObject(
-							register,
-							schema,
-							this.object.id,
-						)
-					}
-				}
-
+				await this.writeResolution()
 				this.$emit('saved')
 				this.$emit('close')
 			} catch (e) {
-				this.error =
-					e.response?.data?.error
-					|| t(
-						'openregister',
-						'The conflict resolution could not be saved.',
-					)
+				this.error = this.saveErrorMessage(e)
 			} finally {
 				this.saving = false
+			}
+		},
+
+		/**
+		 * Write the chosen winners, then touch the object when a trust rule changed.
+		 *
+		 * @return {Promise<void>}
+		 */
+		async writeResolution() {
+			if (await this.saveConflictChoices()) {
+				await this.touchResolvedObject()
+			}
+		},
+
+		/**
+		 * The message shown when saving failed: the server's own error, else a generic one.
+		 *
+		 * @param {Error} e The failure
+		 * @return {string} The message
+		 */
+		saveErrorMessage(e) {
+			return (
+				e.response?.data?.error
+				|| t('openregister', 'The conflict resolution could not be saved.')
+			)
+		},
+
+		/**
+		 * Write every conflict's chosen winner, as a per-object override or a trust rule.
+		 *
+		 * @return {Promise<boolean>} True when at least one persistent trust rule was written.
+		 */
+		async saveConflictChoices() {
+			let wrotePersistentRule = false
+			for (const conflict of this.conflicts) {
+				const outcome = this.outcomes[conflict.attribute] ?? 'persistent'
+				await this.saveConflictChoice(conflict, outcome)
+				wrotePersistentRule = wrotePersistentRule || outcome !== 'one-off'
+			}
+			return wrotePersistentRule
+		},
+
+		/**
+		 * Write one conflict's chosen winner.
+		 *
+		 * @param {object} conflict The conflict being resolved.
+		 * @param {string} outcome 'one-off' for a per-object override, otherwise a persistent trust rule.
+		 * @return {Promise<void>}
+		 */
+		async saveConflictChoice(conflict, outcome) {
+			const winner = this.selections[conflict.attribute]
+			const rationale = this.rationale || undefined
+			if (outcome === 'one-off') {
+				await qualityStore.setAttributeOverride(this.object.id, {
+					attribute: conflict.attribute,
+					value: winner.value,
+					rationale,
+				})
+				return
+			}
+			await qualityStore.persistTrustRule(this.trustRule(conflict, winner))
+		},
+
+		/**
+		 * The persistent trust rule that makes the winner's source system gold for the attribute.
+		 *
+		 * @param {object} conflict The conflict being resolved.
+		 * @param {object} winner The chosen source value.
+		 * @return {object} The trust rule
+		 */
+		trustRule(conflict, winner) {
+			return {
+				entityType: this.resolveEntityType(),
+				attribute: conflict.attribute,
+				sourceSystem: winner.sourceSystem,
+				trustTier: 'gold',
+				rationale: this.rationale || undefined,
+			}
+		},
+
+		/**
+		 * Touch the object so its golden record is recomputed under the new trust rules.
+		 *
+		 * @return {Promise<void>}
+		 */
+		async touchResolvedObject() {
+			const register = objectField(this.object, 'register')
+			const schema =
+				objectField(this.object, 'schema') ?? this.resolveEntityType()
+			if (register && schema) {
+				await qualityStore.touchObject({
+					register,
+					schema,
+					id: this.object.id,
+				})
 			}
 		},
 	},

@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Db\EmailLinkMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\EmailLinkParentInterface;
 
 /**
  * The mappers and repositories of the entity relations API.
@@ -33,12 +33,12 @@ final class EntityRelationsLinks {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param EmailLinkMapperInterface $emailLinkMapper EmailLink loader (for email-bound authz indirection).
+	 * @param EmailLinkParentInterface $emailLinkParents Email link parent reader (for email-bound authz indirection).
 	 *
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
 	public function __construct(
-		public readonly EmailLinkMapperInterface $emailLinkMapper,
+		public readonly EmailLinkParentInterface $emailLinkParents,
 	) {
 	}//end __construct()
 }//end class

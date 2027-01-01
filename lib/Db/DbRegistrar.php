@@ -22,26 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
-use OCA\OpenRegister\Db\MagicMapper\MagicAccessPredicateInterface;
-use OCA\OpenRegister\Db\MagicMapper\MagicColumnDriftInterface;
-use OCA\OpenRegister\Db\MagicMapper\MagicCrossTableReaderInterface;
-use OCA\OpenRegister\Db\MagicMapper\MagicObjectDeletionInterface;
-use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
-use OCA\OpenRegister\Db\MagicMapper\MagicObjectLockInterface;
-use OCA\OpenRegister\Db\MagicMapper\MagicObjectSearchInterface;
-use OCA\OpenRegister\Db\MagicMapper\MagicObjectWriterInterface;
-use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
-use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
-use OCA\OpenRegister\Db\MagicMapper\MagicRelationReaderInterface;
-use OCA\OpenRegister\Db\MagicMapper\MagicSlugStoreInterface;
-use OCA\OpenRegister\Db\MagicMapper\MagicStatisticsInterface;
-use OCA\OpenRegister\Db\MagicMapper\MagicTableHandler;
-use OCA\OpenRegister\Db\MagicMapper\MagicTableHandlerInterface;
-use OCA\OpenRegister\Db\MagicMapper\MagicTableLocatorInterface;
-use OCA\OpenRegister\Db\MagicMapper\MagicTableMaintenanceInterface;
-use OCA\OpenRegister\Db\MagicMapper\MagicTableRowReaderInterface;
-use OCA\OpenRegister\Db\MagicMapper\OrganisationScopeResolverInterface;
-use OCA\OpenRegister\Db\MagicMapper\RelatedRowRbacInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
@@ -57,47 +37,30 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 final class DbRegistrar {
 
 	/**
+	 * The file of interface => the class bound to it.
+	 */
+	public const MAP_FILE = __DIR__ . '/db-registrar-bindings.json';
+
+	/**
+	 * The decoded pairs, read once per process.
+	 *
+	 * @var array<class-string, class-string>|null
+	 */
+	private static ?array $pairs = null;
+
+	/**
 	 * The interfaces callers outside the component type against, bound to their class.
 	 *
-	 * @var array<class-string, class-string>
+	 * Read here rather than through BindingMap, which counts to Configuration:
+	 * Core comes before Configuration in the area order and may not use it.
+	 *
+	 * @return array<class-string, class-string>
+	 *
+	 * @spec exclude Container wiring; no behaviour of its own.
 	 */
-	public const BINDINGS = [
-		AccessLinkMapperInterface::class => AccessLinkMapper::class,
-		DelegationGrantMapperInterface::class => DelegationGrantMapper::class,
-		OrganisationScopeResolverInterface::class => MagicOrganizationHandler::class,
-		SchemaRunMapperInterface::class => SchemaRunMapper::class,
-		SchemaRunStoreInterface::class => SchemaRunMapper::class,
-		MagicAccessPredicateInterface::class => MagicMapper::class,
-		MagicColumnDriftInterface::class => MagicMapper::class,
-		MagicCrossTableReaderInterface::class => MagicMapper::class,
-		MagicMapperInterface::class => MagicMapper::class,
-		MagicObjectDeletionInterface::class => MagicMapper::class,
-		MagicObjectFinderInterface::class => MagicMapper::class,
-		MagicObjectLockInterface::class => MagicMapper::class,
-		MagicObjectSearchInterface::class => MagicMapper::class,
-		MagicObjectWriterInterface::class => MagicMapper::class,
-		MagicRelationReaderInterface::class => MagicMapper::class,
-		MagicSlugStoreInterface::class => MagicMapper::class,
-		MagicStatisticsInterface::class => MagicMapper::class,
-		MagicTableHandlerInterface::class => MagicTableHandler::class,
-		MagicTableLocatorInterface::class => MagicMapper::class,
-		MagicTableMaintenanceInterface::class => MagicMapper::class,
-		MagicTableRowReaderInterface::class => MagicMapper::class,
-		ObjectReadStateMapperInterface::class => ObjectReadStateMapper::class,
-		ObjectRelationMapperInterface::class => ObjectRelationMapper::class,
-		OrganisationMapperInterface::class => OrganisationMapper::class,
-		RegisterMapperInterface::class => RegisterMapper::class,
-		RegistrySubscriptionMapperInterface::class => RegistrySubscriptionMapper::class,
-		RelatedRowRbacInterface::class => MagicRbacHandler::class,
-		\OCA\OpenRegister\Db\SchemaChangelogMapperInterface::class => \OCA\OpenRegister\Db\SchemaChangelogMapper::class,
-		SchemaCatalogInterface::class => SchemaCatalog::class,
-		SchemaMapperInterface::class => SchemaMapper::class,
-		\OCA\OpenRegister\Db\SchemaRunEntryMapperInterface::class => \OCA\OpenRegister\Db\SchemaRunEntryMapper::class,
-		StateHistoryMapperInterface::class => StateHistoryMapper::class,
-		TenantUsageMapperInterface::class => TenantUsageMapper::class,
-		TranslationMapperInterface::class => TranslationMapper::class,
-		TranslationSourceLanguageBackfillInterface::class => TranslationMapper::class,
-	];
+	public static function bindings(): array {
+		return self::$pairs ??= json_decode((string) file_get_contents(self::MAP_FILE), true, 2, JSON_THROW_ON_ERROR);
+	}//end bindings()
 
 	/**
 	 * Register every binding with the app container.
@@ -109,7 +72,7 @@ final class DbRegistrar {
 	 * @spec exclude Container wiring; no behaviour of its own.
 	 */
 	public static function register(IRegistrationContext $context): void {
-		self::bind(context: $context, bindings: self::BINDINGS);
+		self::bind(context: $context, bindings: self::bindings());
 	}//end register()
 
 	/**
@@ -123,8 +86,6 @@ final class DbRegistrar {
 	 * @spec exclude Container wiring; no behaviour of its own.
 	 */
 	public static function bind(IRegistrationContext $context, array $bindings): void {
-		foreach ($bindings as $contract => $class) {
-			$context->registerServiceAlias($contract, $class);
-		}
+		ServiceAliases::bind(context: $context, bindings: $bindings);
 	}//end bind()
 }//end class

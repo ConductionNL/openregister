@@ -29,25 +29,30 @@ use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Db\FilesMapperRegistrar;
 use OCA\OpenRegister\Db\MapperWiring;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RetainedAuditRowInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use OCP\IDBConnection;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Db\FilesMapperRegistrar
- * @covers \OCA\OpenRegister\Db\FilesMapperBindings
- * @uses   \OCA\OpenRegister\Db\DbRegistrar
- * @uses   \OCA\OpenRegister\Db\MapperWiring
- */
+#[CoversClass(\OCA\OpenRegister\Db\FilesMapperRegistrar::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FilesMapperBindings::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DbRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ServiceAliases::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MapperWiring::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelationMapper::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
 final class FilesMapperRegistrarTest extends TestCase {
 
 	public function testItRegistersTheMapperAndBindsItsInterface(): void {
 		$context = new RecordingRegistrationContext();
-		FilesMapperRegistrar::register(context: $context);
+		(new FilesMapperRegistrar())->register(context: $context);
 
 		$this->assertSame([EntityRelationMapper::class], $context->services);
 		$this->assertSame([EntityRelationMapperInterface::class => EntityRelationMapper::class], array_column($context->aliases, 'target', 'alias'));
@@ -55,13 +60,13 @@ final class FilesMapperRegistrarTest extends TestCase {
 
 	public function testTheFactoryAsksTheContainerInConstructorOrder(): void {
 		$context = new RecordingRegistrationContext();
-		FilesMapperRegistrar::register(context: $context);
+		(new FilesMapperRegistrar())->register(context: $context);
 
 		$services = [
 			'OCP\IDBConnection'               => $this->createMock(IDBConnection::class),
-			AuditTrailMapperInterface::class  => $this->createMock(AuditTrailMapperInterface::class),
-			'OCP\IUserSession'                => $this->createMock(IUserSession::class),
+			RetainedAuditRowInterface::class  => $this->createMock(AuditTrailMapperInterface::class),
 			EntityEventsInterface::class      => $this->createMock(EntityEventsInterface::class),
+			'OCP\IUserSession'                => $this->createMock(IUserSession::class),
 			'Psr\Log\LoggerInterface'         => $this->createMock(LoggerInterface::class),
 		];
 		$asked     = [];

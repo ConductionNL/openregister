@@ -64,21 +64,16 @@ final class ConditionTracer implements ConditionTracerInterface {
 	];
 
 	/**
-	 * The keys that read a value off the document, in both dialects.
-	 *
-	 * @var array<int, string>
-	 */
-	private const REFERENCES = ['var', 'prop'];
-
-	/**
 	 * Constructor.
 	 *
-	 * @param ConditionDialect $dialect Decides which dialect a clause is in and whether it holds.
+	 * @param ConditionDialect       $dialect  Decides which dialect a clause is in and whether it holds.
+	 * @param ConditionOperandReader $operands Names a clause's reference operand and reads its value.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly ConditionDialect $dialect,
+		private readonly ConditionOperandReader $operands = new ConditionOperandReader(),
 	) {
 	}//end __construct()
 
@@ -92,6 +87,7 @@ final class ConditionTracer implements ConditionTracerInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function trace(ConditionJudgement $judgement): RuleTrace {
 		$trace = new RuleTrace(verdict: $judgement->verdict, message: $judgement->message);
 		if ($this->wantsOperand(condition: $judgement->condition, verdict: $judgement->verdict) === false) {
@@ -177,7 +173,7 @@ final class ConditionTracer implements ConditionTracerInterface {
 			return $this->operandOf(node: $this->negated(args: $node[$op]), document: $document);
 		}
 
-		return $this->firstReference(args: $this->referenceArgs(node: $node), document: $document);
+		return $this->operands->firstReference(args: $this->referenceArgs(node: $node), document: $document);
 	}//end decidingOperand()
 
 	/**
@@ -312,144 +308,5 @@ final class ConditionTracer implements ConditionTracerInterface {
 
 		return $this->decidingOperand(node: $node, document: $document);
 	}//end operandOf()
-
-	/**
-	 * The first reference operand inside a list of arguments, with its value.
-	 *
-	 * A comparison is written reference-first by convention and by every
-	 * example in the specs, so the first reference is the property the author
-	 * was reasoning about. A comparison between two literals names neither.
-	 *
-	 * @param array<int|string, mixed> $args The argument list.
-	 * @param array<string, mixed> $document The evaluation document.
-	 *
-	 * @return array{operand: string, value: mixed}|null The reference and its value, or null.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md
-	 */
-	private function firstReference(array $args, array $document): ?array {
-		foreach ($args as $arg) {
-			$found = $this->referenceIn(arg: $arg, document: $document);
-			if ($found !== null) {
-				return $found;
-			}
-		}
-
-		return null;
-	}//end firstReference()
-
-	/**
-	 * The reference one argument is, or holds when it is a nested expression.
-	 *
-	 * A nested expression may hold the reference:
-	 * `{"gt": [{"-": [{"prop": "a"}, 1]}, 5]}`.
-	 *
-	 * @param mixed                $arg      One argument.
-	 * @param array<string, mixed> $document The evaluation document.
-	 *
-	 * @return array{operand: string, value: mixed}|null The reference and its value, or null.
-	 */
-	private function referenceIn(mixed $arg, array $document): ?array {
-		if (is_array($arg) === false || count($arg) !== 1) {
-			return null;
-		}
-
-		$key = (string)array_key_first($arg);
-		if (in_array($key, self::REFERENCES, true) === false) {
-			return $this->firstReference(args: (array)($arg[$key] ?? []), document: $document);
-		}
-
-		return $this->referenceValue(reference: $arg[$key], document: $document);
-	}//end referenceIn()
-
-	/**
-	 * A reference operand's path with the value the document holds there.
-	 *
-	 * @param mixed                $reference The reference operand's argument.
-	 * @param array<string, mixed> $document  The evaluation document.
-	 *
-	 * @return array{operand: string, value: mixed}|null The path and value, or null when it names no property.
-	 */
-	private function referenceValue(mixed $reference, array $document): ?array {
-		$path = $this->pathOf(reference: $reference);
-		if ($path === null) {
-			return null;
-		}
-
-		return ['operand' => $path, 'value' => $this->read(path: $path, document: $document)];
-	}//end referenceValue()
-
-	/**
-	 * The property path a reference operand names.
-	 *
-	 * JSONLogic writes `{"var": "bedrag"}` and also accepts
-	 * `{"var": ["bedrag", "default"]}`, where the path is the first element.
-	 * Anything that is not a non-empty string names no property.
-	 *
-	 * @param mixed $reference The reference operand's argument.
-	 *
-	 * @return string|null The path, or null when the operand names no property.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md
-	 */
-	private function pathOf(mixed $reference): ?string {
-		$path = $this->firstOf(reference: $reference);
-		if (is_string($path) === false || $path === '') {
-			return null;
-		}
-
-		return $path;
-	}//end pathOf()
-
-	/**
-	 * A reference's argument, or its first element when it is a non-empty list.
-	 *
-	 * @param mixed $reference The reference operand's argument.
-	 *
-	 * @return mixed The candidate path.
-	 */
-	private function firstOf(mixed $reference): mixed {
-		if (is_array($reference) === true && $reference !== []) {
-			return $reference[array_key_first($reference)];
-		}
-
-		return $reference;
-	}//end firstOf()
-
-	/**
-	 * Read a dotted path out of the evaluation document.
-	 *
-	 * @param string $path The operand path.
-	 * @param array<string, mixed> $document The evaluation document.
-	 *
-	 * @return mixed The value at the path, or null when the path is absent.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md
-	 */
-	private function read(string $path, array $document): mixed {
-		$value = $document;
-		foreach (explode('.', $path) as $segment) {
-			// Once a segment is absent the value is null, and every step below null stays null.
-			$value = $this->step(value: $value, segment: $segment);
-		}
-
-		return $value;
-	}//end read()
-
-	/**
-	 * One segment down a dotted path.
-	 *
-	 * @param mixed $value The value reached so far.
-	 * @param string $segment The next segment.
-	 *
-	 * @return mixed The value under the segment, or null when there is none.
-	 */
-	private function step(mixed $value, string $segment): mixed {
-		if (is_array($value) === true && array_key_exists($segment, $value) === true) {
-			return $value[$segment];
-		}
-
-		return null;
-	}//end step()
 
 }//end class

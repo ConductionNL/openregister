@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -23,22 +23,23 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Repair\InitializeFlowNodeRights;
-use OCA\OpenRegister\Service\Flow\FlowNodeRightsGuardInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowNodeRightsGuardInterface;
 use OCA\OpenRegister\Service\OpenRegisterActionAuthService;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * An administrator's narrowing survives the upgrade; a new right arrives.
- *
- * @covers \OCA\OpenRegister\Repair\InitializeFlowNodeRights
- * @uses   \OCA\OpenRegister\AppHost\Service\GenericActionAuthService
- * @uses   \OCA\OpenRegister\Service\OpenRegisterActionAuthService
  */
+#[CoversClass(\OCA\OpenRegister\Repair\InitializeFlowNodeRights::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Service\GenericActionAuthService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OpenRegisterActionAuthService::class)]
 final class InitializeFlowNodeRightsTest extends TestCase {
 
 	/**
@@ -99,7 +100,7 @@ final class InitializeFlowNodeRightsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	public function testADeclaredRightIsAddedWithoutTouchingTheAdministratorsChoice(): void {
 		$this->store['openregister/actions'] = (string)json_encode(
@@ -130,7 +131,7 @@ final class InitializeFlowNodeRightsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	public function testAMatrixWithEveryRightIsNotRewritten(): void {
 		$stored = (string)json_encode(['flow.node.send-email' => ['builders']]);
@@ -153,7 +154,7 @@ final class InitializeFlowNodeRightsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	public function testAFailingRegistryWarnsAndChangesNothing(): void {
 		$this->store['openregister/actions'] = (string)json_encode(['flow.create' => ['@authenticated']]);

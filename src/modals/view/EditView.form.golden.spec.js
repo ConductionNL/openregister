@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the view edit modal's starting state and of how it loads
  * a view into its form: the fields, the shared groups with their mode, the
  * shared users and the reset of the tab and outcome.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import EditView from './EditView.vue'
 
 jest.mock('../../components/RbacTable.vue', () => ({}))
@@ -58,8 +59,12 @@ describe('EditView form (golden)', () => {
 				isDefault: true,
 				query: { a: 1 },
 				configuration: { ignored: true },
-				sharedWith: [{ group: 'staff', mode: 'write' }, { group: 'all' }],
-				sharedUsers: ['ann', 'bob'],
+				sharedWith: [
+					{ group: 'staff', mode: 'write' },
+					{ group: 'all' },
+					{ user: 'ann' },
+					{ user: 'bob', mode: 'write' },
+				],
 			},
 		],
 		['a view with only a configuration', { name: 'C', configuration: { b: 2 } }],

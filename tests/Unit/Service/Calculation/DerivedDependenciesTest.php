@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Calculation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Calculation;
 
 use OCA\OpenRegister\Service\Calculation\CalculationAnnotationValidator;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
@@ -34,7 +34,7 @@ class DerivedDependenciesTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(IUserSession::class);
 		$userSession->method('getUser')->willReturn(null);
 		$this->eval = new CalculationEvaluator(new PlaceholderResolver($userSession));
 		$this->validator = new CalculationAnnotationValidator();
@@ -54,7 +54,7 @@ class DerivedDependenciesTest extends TestCase {
 			],
 		];
 
-		$this->assertSame(expected: ['bedrag', 'naam'], actual: $this->eval->referencedProperties($expression));
+		$this->assertSame(['bedrag', 'naam'], $this->eval->referencedProperties($expression));
 	}
 
 	/**
@@ -71,7 +71,7 @@ class DerivedDependenciesTest extends TestCase {
 			],
 		];
 
-		$this->assertSame(expected: ['ontvangstdatum', 'termijnWeken'], actual: $this->eval->referencedProperties($expression));
+		$this->assertSame(['ontvangstdatum', 'termijnWeken'], $this->eval->referencedProperties($expression));
 	}
 
 	/**
@@ -82,7 +82,7 @@ class DerivedDependenciesTest extends TestCase {
 	public function testSystemAndReferencePrefixesAreReturnedAsWritten(): void {
 		$expression = ['diffDays' => [['prop' => '@self.created'], ['prop' => '@ref.zaak.startdatum']]];
 
-		$this->assertSame(expected: ['@self.created', '@ref.zaak.startdatum'], actual: $this->eval->referencedProperties($expression));
+		$this->assertSame(['@self.created', '@ref.zaak.startdatum'], $this->eval->referencedProperties($expression));
 	}
 
 	/**
@@ -91,12 +91,14 @@ class DerivedDependenciesTest extends TestCase {
 	 * @return void
 	 */
 	public function testABareScalarReadsNothing(): void {
-		$this->assertSame(expected: [], actual: $this->eval->referencedProperties('$now'));
-		$this->assertSame(expected: [], actual: $this->eval->referencedProperties(null));
+		$this->assertSame([], $this->eval->referencedProperties('$now'));
+		$this->assertSame([], $this->eval->referencedProperties(null));
 	}
 
 	/**
 	 * A cycle is caught with no declared dependency lists.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-a-cycle-is-caught-on-the-derived-list
 	 *
 	 * @return void
 	 */
@@ -112,7 +114,9 @@ class DerivedDependenciesTest extends TestCase {
 		);
 
 		$codes = array_column($errors, 'code');
-		$this->assertContains(needle: 'calculation-cycle', haystack: $codes);
+		$this->assertContains('calculation-cycle', $codes);
+		$cycle = $errors[array_search('calculation-cycle', $codes, true)];
+		$this->assertSame('Calculation cycle detected: a -> b -> a.', $cycle['message'], 'the refusal names both properties as a cycle');
 	}
 
 	/**
@@ -135,6 +139,6 @@ class DerivedDependenciesTest extends TestCase {
 		);
 
 		$codes = array_column($errors, 'code');
-		$this->assertContains(needle: 'calculation-dependson-ignored', haystack: $codes);
+		$this->assertContains('calculation-dependson-ignored', $codes);
 	}
 }

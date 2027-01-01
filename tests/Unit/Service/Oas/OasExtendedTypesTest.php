@@ -13,13 +13,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Oas;
 
 use OCA\OpenRegister\Service\Oas\OasExtendedTypes;
 use OCA\OpenRegister\Service\Oas\OasPropertySanitizer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Oas\OasExtendedTypes
- * @covers \OCA\OpenRegister\Service\Oas\OasPropertySanitizer
- * @uses   \OCA\OpenRegister\Service\Oas\OasNames
- */
+#[CoversClass(\OCA\OpenRegister\Service\Oas\OasExtendedTypes::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Oas\OasPropertySanitizer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasNames::class)]
 class OasExtendedTypesTest extends TestCase {
 
 	public function testEachTypeIsDescribedByAReferenceToItsComponent(): void {
@@ -77,4 +77,23 @@ class OasExtendedTypesTest extends TestCase {
 
 		$this->assertSame($oas, OasExtendedTypes::withUsedComponents($oas));
 	}//end testADocumentWithoutTheseTypesIsUnchanged()
+
+	public function testOnlyAKnownTypeOfAnArrayDefinitionHasAReference(): void {
+		$this->assertNull(OasExtendedTypes::referenceFor('calendar-range'));
+		$this->assertNull(OasExtendedTypes::referenceFor(['type' => ['calendar-range']]));
+		$this->assertNull(OasExtendedTypes::referenceFor(['type' => 'string']));
+		$this->assertSame(
+			['$ref' => '#/components/schemas/CalendarRange'],
+			OasExtendedTypes::referenceFor(['type' => 'calendar-range', 'description' => ''])
+		);
+	}//end testOnlyAKnownTypeOfAnArrayDefinitionHasAReference()
+
+	public function testAReferenceToAnotherOrUnknownComponentAddsNothing(): void {
+		$oas = [
+			'paths' => ['/x' => ['get' => ['schema' => ['$ref' => '#/components/schemas/Booking']]]],
+			'components' => ['schemas' => ['Other' => ['$ref' => '#/components/parameters/ImageUrl'], 'Odd' => ['$ref' => 7]]],
+		];
+
+		$this->assertSame($oas, OasExtendedTypes::withUsedComponents($oas));
+	}//end testAReferenceToAnotherOrUnknownComponentAddsNothing()
 }//end class

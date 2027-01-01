@@ -35,7 +35,6 @@ namespace OCA\OpenRegister\Service\Dbal;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Schema\AbstractSchemaManager;
 use Doctrine\DBAL\Schema\Column;
-use Doctrine\DBAL\Schema\ForeignKeyConstraint;
 use Doctrine\DBAL\Schema\Table;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
@@ -75,14 +74,14 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 	 *
 	 * @var string
 	 */
-	public const PROVIDER_ID = 'dbal-source';
+	public const PROVIDER_ID = DbalSourceKeys::PROVIDER_ID;
 
 	/**
 	 * Separator joining the parts of a synthesised composite-primary-key id.
 	 *
 	 * @var string
 	 */
-	public const COMPOSITE_ID_SEPARATOR = '::';
+	public const COMPOSITE_ID_SEPARATOR = DbalSourceKeys::COMPOSITE_ID_SEPARATOR;
 
 	/**
 	 * Constructor.
@@ -136,6 +135,48 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 	}//end buildBlueprint()
 
 	/**
+	 * The user tables and views of a source, for an administrator to pick from.
+	 *
+	 * Opens the connection and reads names only: no rows, no persistence.
+	 *
+	 * @param SourceInterface $source The `type: database` source.
+	 *
+	 * @return array{tables: array<int, string>, views: array<int, string>, chosen: array<int, string>}
+	 *
+	 * @throws DbalConnectionException When the source cannot be connected.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	#[\Override]
+	public function listTables(SourceInterface $source): array {
+		$schemaManager = $this->tools->connectionFactory->getConnection(source: $source)->createSchemaManager();
+		$tables        = $this->userTableNames(schemaManager: $schemaManager);
+		$views         = array_values(array_diff($this->userViewNames(schemaManager: $schemaManager), $tables));
+
+		return [
+			'tables' => $tables,
+			'views' => $views,
+			'chosen' => $this->chosenTables(source: $source),
+		];
+	}//end listTables()
+
+	/**
+	 * The tables and views an administrator picked for a source; empty means all.
+	 *
+	 * @param SourceInterface $source The `type: database` source.
+	 *
+	 * @return array<int, string> The picked names.
+	 */
+	private function chosenTables(SourceInterface $source): array {
+		$picked = (($source->getAuthConfig() ?? [])['tables'] ?? []);
+		if (is_array($picked) === false) {
+			return [];
+		}
+
+		return array_values(array_filter($picked, fn ($name): bool => is_string($name) === true && $name !== ''));
+	}//end chosenTables()
+
+	/**
 	 * The virtual register a database source is introspected into.
 	 *
 	 * @param SourceInterface $source   The database source.
@@ -174,11 +215,11 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 
 		// First pass: introspect every table/view into a working record so the
 		// second pass can resolve foreign-key targets and add inverse sides.
-		$tables = $this->workingRecords(pass: $pass);
+		$tables = $this->workingRecords(pass: $pass, only: $this->chosenTables(source: $source));
 
 		// Second pass: map single-column foreign keys onto the relation dialect
 		// and add the inverse side on the referenced schema.
-		$this->applyForeignKeys(schemaManager: $pass->schemaManager, tables: $tables);
+		(new ForeignKeyRelations(logger: $this->logger))->apply(schemaManager: $pass->schemaManager, tables: $tables);
 
 		return $tables;
 	}//end introspectSource()
@@ -187,21 +228,20 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 	 * The working record of every user table, then of every user view not already a table.
 	 *
 	 * @param SourceIntrospection $pass The schema manager and the owning source id.
+	 * @param array<int, string>  $only The table and view names to keep; empty keeps all.
 	 *
 	 * @return array<string, array<string, mixed>> The records, keyed by table name.
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
-	private function workingRecords(SourceIntrospection $pass): array {
-		$tableNames = $this->userTableNames(schemaManager: $pass->schemaManager);
-		$viewNames  = $this->userViewNames(schemaManager: $pass->schemaManager);
-
+	private function workingRecords(SourceIntrospection $pass, array $only=[]): array {
+		$chosen = static fn (string $name): bool => $only === [] || in_array($name, $only, true);
 		$tables = [];
-		foreach ($tableNames as $tableName) {
+		foreach (array_filter($this->userTableNames(schemaManager: $pass->schemaManager), $chosen) as $tableName) {
 			$tables[$tableName] = $this->introspectTable(pass: $pass, table: new TableRef(name: $tableName, isView: false));
 		}
 
-		foreach ($viewNames as $viewName) {
+		foreach (array_filter($this->userViewNames(schemaManager: $pass->schemaManager), $chosen) as $viewName) {
 			if (isset($tables[$viewName]) === false) {
 				$tables[$viewName] = $this->introspectView(pass: $pass, viewName: $viewName);
 			}
@@ -298,6 +338,7 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
+	#[\Override]
 	public function introspect(SourceInterface $source): array {
 		$blueprint = $this->buildBlueprint(source: $source);
 		$sourceId  = $this->sourceId(source: $source);
@@ -416,26 +457,19 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	private function introspectTable(SourceIntrospection $pass, TableRef $table): array {
-		$tableName  = $table->name;
-		$isView     = $table->isView;
-		$columns    = $pass->schemaManager->listTableColumns($tableName);
 		$primaryKey = $this->primaryKeyColumns(schemaManager: $pass->schemaManager, table: $table);
-
-		[$properties, $required, $nonFilterable] = $this->columnProperties(columns: $columns, primaryKey: $primaryKey);
-		[$idColumn, $idColumns] = $this->resolveIdentity(primaryKey: $primaryKey, tableName: $tableName);
+		$columns    = $this->columnProperties(columns: $pass->schemaManager->listTableColumns($table->name), primaryKey: $primaryKey);
+		$columns['properties']  = $this->withStringPrimaryKeys(properties: $columns['properties'], primaryKey: $primaryKey);
+		[$idColumn, $idColumns] = $this->resolveIdentity(primaryKey: $primaryKey, tableName: $table->name);
 
 		return [
-			'table' => $tableName,
-			'slug' => $this->slugify(value: $tableName),
-			'title' => $tableName,
-			'isView' => $isView,
+			'table' => $table->name,
+			'slug' => $this->slugify(value: $table->name),
+			'title' => $table->name,
+			'isView' => $table->isView,
 			'idColumn' => $idColumn,
 			'idColumns' => $idColumns,
-			'properties' => $this->withStringPrimaryKeys(properties: $properties, primaryKey: $primaryKey),
-			'required' => $required,
-			'nonFilterable' => $nonFilterable,
-			'sourceId' => $pass->sourceId,
-		];
+		] + $columns + ['sourceId' => $pass->sourceId];
 	}//end introspectTable()
 
 	/**
@@ -444,32 +478,27 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 	 * @param array<int|string, Column> $columns    The table's columns.
 	 * @param array<int, string>        $primaryKey The primary-key columns.
 	 *
-	 * @return array{0: array<string, array<string, mixed>>, 1: array<int, string>, 2: array<int, string>}
+	 * @return array{properties: array<string, array<string, mixed>>, required: array<int, string>, nonFilterable: array<int, string>}
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	private function columnProperties(array $columns, array $primaryKey): array {
 		$properties    = [];
-		$required      = [];
 		$nonFilterable = [];
 
 		foreach ($columns as $column) {
-			$name     = $column->getName();
 			$fragment = $this->tools->typeMapper->mapColumn(column: $column);
-
 			if (($fragment['x-filterable'] ?? true) === false) {
-				$nonFilterable[] = $name;
+				$nonFilterable[] = $column->getName();
 			}
 
 			unset($fragment['x-filterable']);
-			$properties[$name] = $fragment;
-
-			if ($this->isRequired(column: $column, primaryKey: $primaryKey) === true) {
-				$required[] = $name;
-			}
+			$properties[$column->getName()] = $fragment;
 		}
 
-		return [$properties, $required, $nonFilterable];
+		$required = array_filter($columns, fn (Column $column): bool => $this->isRequired(column: $column, primaryKey: $primaryKey));
+		$required = array_values(array_map(static fn (Column $column): string => $column->getName(), $required));
+		return ['properties' => $properties, 'required' => $required, 'nonFilterable' => $nonFilterable];
 	}//end columnProperties()
 
 	/**
@@ -672,180 +701,6 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 	}//end isRequired()
 
 	/**
-	 * Map single-column foreign keys onto the relation dialect and add inverses.
-	 *
-	 * Each record carries its schema slug; the records' keys are the tables a
-	 * key may target.
-	 *
-	 * @param AbstractSchemaManager               $schemaManager The schema manager.
-	 * @param array<string, array<string, mixed>> $tables        The working records, keyed by table name (mutated).
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 */
-	private function applyForeignKeys(AbstractSchemaManager $schemaManager, array &$tables): void {
-		foreach ($tables as $tableName => $record) {
-			if ($record['isView'] === true) {
-				continue;
-			}
-
-			foreach ($this->foreignKeysFor(schemaManager: $schemaManager, tableName: $tableName) as $key) {
-				$this->applyForeignKey(key: $key, tables: $tables);
-			}
-		}
-	}//end applyForeignKeys()
-
-	/**
-	 * Map one foreign key onto the relation dialect and add its inverse.
-	 *
-	 * A multi-column key is skipped (v1 maps single-column keys only), as is
-	 * a key whose target table is not introspected.
-	 *
-	 * @param TableForeignKey                     $key    The constraint and its owning table.
-	 * @param array<string, array<string, mixed>> $tables The working records, keyed by table name (mutated).
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 */
-	private function applyForeignKey(TableForeignKey $key, array &$tables): void {
-		if (count($key->constraint->getLocalColumns()) !== 1) {
-			$this->logger->info(
-				sprintf('[DbalIntrospection] skipping multi-column foreign key on "%s" (v1 maps single-column FKs only)', $key->tableName)
-			);
-			return;
-		}
-
-		if (isset($tables[$this->foreignTableOf(key: $key)]) === false) {
-			return;
-		}
-
-		$this->applyOwningSide(key: $key, tables: $tables);
-		$this->applyInverseSide(key: $key, tables: $tables);
-	}//end applyForeignKey()
-
-	/**
-	 * Type the local column of a single-column foreign key as a relation to the referenced schema.
-	 *
-	 * @param TableForeignKey                     $key    The constraint and its owning table.
-	 * @param array<string, array<string, mixed>> $tables The working records, keyed by table name (mutated).
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 */
-	private function applyOwningSide(TableForeignKey $key, array &$tables): void {
-		$localColumn    = $this->localColumnOf(key: $key);
-		$existingFormat = ($tables[$key->tableName]['properties'][$localColumn]['format'] ?? null);
-		$tables[$key->tableName]['properties'][$localColumn] = $this->relationProperty(
-			targetSlug: $tables[$this->foreignTableOf(key: $key)]['slug'],
-			existingFormat: $existingFormat
-		);
-	}//end applyOwningSide()
-
-	/**
-	 * Add the inverse side of a single-column foreign key on the referenced schema.
-	 *
-	 * @param TableForeignKey                     $key    The constraint and its owning table.
-	 * @param array<string, array<string, mixed>> $tables The working records, keyed by table name (mutated).
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 */
-	private function applyInverseSide(TableForeignKey $key, array &$tables): void {
-		$localColumn = $this->localColumnOf(key: $key);
-		$inverseName = $key->tableName . '_via_' . $localColumn;
-		$tables[$this->foreignTableOf(key: $key)]['properties'][$inverseName] = [
-			'type' => 'array',
-			'items' => [
-				'$ref' => $tables[$key->tableName]['slug'],
-				'inversedBy' => $localColumn,
-			],
-			'objectConfiguration' => ['handling' => 'related-object'],
-		];
-	}//end applyInverseSide()
-
-	/**
-	 * The local column of a single-column foreign key.
-	 *
-	 * @param TableForeignKey $key The constraint and its owning table.
-	 *
-	 * @return string The column name.
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 */
-	private function localColumnOf(TableForeignKey $key): string {
-		return array_values($key->constraint->getLocalColumns())[0];
-	}//end localColumnOf()
-
-	/**
-	 * The short name of the table a foreign key references.
-	 *
-	 * @param TableForeignKey $key The constraint and its owning table.
-	 *
-	 * @return string The referenced table name.
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 */
-	private function foreignTableOf(TableForeignKey $key): string {
-		return $this->shortName(name: $key->constraint->getForeignTableName());
-	}//end foreignTableOf()
-
-	/**
-	 * The owning side of a foreign key: the raw key, typed as a relation.
-	 *
-	 * A `format` is carried over only when the column's own type mapping
-	 * produced one (e.g. GUID → uuid): external primary keys are commonly
-	 * plain integers/strings with no JSON-Schema format, and relation
-	 * resolution keys on $ref + handling.
-	 *
-	 * @param string $targetSlug     The referenced schema's slug.
-	 * @param mixed  $existingFormat The column's mapped format, if any.
-	 *
-	 * @return array<string, mixed> The relation property.
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 */
-	private function relationProperty(string $targetSlug, mixed $existingFormat): array {
-		$relationProperty = [
-			'type' => 'string',
-			'$ref' => $targetSlug,
-			'objectConfiguration' => ['handling' => 'related-object'],
-		];
-
-		if (is_string($existingFormat) === true && $existingFormat !== '') {
-			$relationProperty['format'] = $existingFormat;
-		}
-
-		return $relationProperty;
-	}//end relationProperty()
-
-	/**
-	 * List the foreign keys for a table, tolerating platforms/views that error.
-	 *
-	 * @param AbstractSchemaManager $schemaManager The schema manager.
-	 * @param string $tableName The table name.
-	 *
-	 * @return array<int, TableForeignKey> The foreign-key constraints with their table (possibly empty).
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 */
-	private function foreignKeysFor(AbstractSchemaManager $schemaManager, string $tableName): array {
-		try {
-			$constraints = array_values($schemaManager->listTableForeignKeys($tableName));
-		} catch (Throwable $e) {
-			return [];
-		}
-
-		return array_map(
-			static fn (ForeignKeyConstraint $constraint): TableForeignKey => new TableForeignKey(tableName: $tableName, constraint: $constraint),
-			$constraints
-		);
-	}//end foreignKeysFor()
-
-	/**
 	 * Serialise a working record into a Schema definition array.
 	 *
 	 * @param array<string, mixed> $record The working table record.
@@ -855,7 +710,7 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
-	private function toSchemaDefinition(array $record, bool $writable = false): array {
+	private function toSchemaDefinition(array $record, bool $writable): array {
 		return [
 			'title' => $record['title'],
 			'slug' => $record['slug'],

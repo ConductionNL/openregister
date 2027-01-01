@@ -92,8 +92,13 @@ final class FlowSendItem
 	/**
 	 * A lightweight object reference for the item, for a notification's object link.
 	 *
-	 * An item read from a register carries its uuid; an item built mid-flow
-	 * may not, and then the notification simply carries no object deeplink.
+	 * An item read from a register carries its uuid, and its `@self` envelope
+	 * names the register and schema it lives in. The notifier links to the
+	 * object only when it knows all three (the owning app's detail page from
+	 * the deep link registry, else OpenRegister's object view), so a flow
+	 * notification about a stored object opens that object on a click. An
+	 * item built mid-flow may carry none of them, and then the notification
+	 * simply carries no object deeplink.
 	 *
 	 * @return ObjectEntity The reference.
 	 *
@@ -101,16 +106,116 @@ final class FlowSendItem
 	 */
 	public function objectReference(): ObjectEntity {
 		$object = new ObjectEntity();
-		$uuid = ($this->json['uuid'] ?? ($this->json['id'] ?? null));
-		if (is_string($uuid) === true && $uuid !== '') {
-			$object->setUuid($uuid);
-		}
-
-		$name = ($this->json['name'] ?? ($this->json['title'] ?? null));
-		if (is_string($name) === true && $name !== '') {
-			$object->setName($name);
-		}
+		$self   = $this->selfEnvelope();
+		$this->identify(object: $object, self: $self);
+		$this->place(object: $object, self: $self);
 
 		return $object;
 	}//end objectReference()
+
+	/**
+	 * The item's `@self` envelope, or an empty array when it has none.
+	 *
+	 * @return array The envelope.
+	 */
+	private function selfEnvelope(): array {
+		$self = ($this->json['@self'] ?? null);
+		if (is_array($self) === false) {
+			return [];
+		}
+
+		return $self;
+	}//end selfEnvelope()
+
+	/**
+	 * Set the reference's uuid and name, when the item carries them.
+	 *
+	 * @param ObjectEntity $object The reference.
+	 * @param array        $self   The item's `@self` envelope.
+	 *
+	 * @return void
+	 */
+	private function identify(ObjectEntity $object, array $self): void {
+		$uuid = self::nonEmptyText(value: $this->firstOf(keys: ['uuid', 'id'], fallback: ($self['id'] ?? null)));
+		if ($uuid !== null) {
+			$object->setUuid($uuid);
+		}
+
+		$name = self::nonEmptyText(value: $this->firstOf(keys: ['name', 'title'], fallback: ($self['name'] ?? null)));
+		if ($name !== null) {
+			$object->setName($name);
+		}
+	}//end identify()
+
+	/**
+	 * Set the register and schema the reference lives in, when `@self` names them.
+	 *
+	 * @param ObjectEntity $object The reference.
+	 * @param array        $self   The item's `@self` envelope.
+	 *
+	 * @return void
+	 */
+	private function place(ObjectEntity $object, array $self): void {
+		$register = self::scalarText(value: ($self['register'] ?? null));
+		if ($register !== null) {
+			$object->setRegister($register);
+		}
+
+		$schema = self::scalarText(value: ($self['schema'] ?? null));
+		if ($schema !== null) {
+			$object->setSchema($schema);
+		}
+	}//end place()
+
+	/**
+	 * The first of the item's keys that is set (not null), else the fallback.
+	 *
+	 * @param array<int, string> $keys     The json keys, in order of preference.
+	 * @param mixed              $fallback The value when none of them is set.
+	 *
+	 * @return mixed The value.
+	 */
+	private function firstOf(array $keys, mixed $fallback): mixed {
+		foreach ($keys as $key) {
+			if (isset($this->json[$key]) === true) {
+				return $this->json[$key];
+			}
+		}
+
+		return $fallback;
+	}//end firstOf()
+
+	/**
+	 * A non-empty string as it is, else null.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string|null The string, or null.
+	 */
+	private static function nonEmptyText(mixed $value): ?string {
+		if (is_string($value) === true && $value !== '') {
+			return $value;
+		}
+
+		return null;
+	}//end nonEmptyText()
+
+	/**
+	 * A non-empty string or integer as text, else null.
+	 *
+	 * @param mixed $value The `@self` value.
+	 *
+	 * @return string|null The text, or null.
+	 */
+	private static function scalarText(mixed $value): ?string {
+		if (is_int($value) === true) {
+			return (string)$value;
+		}
+
+		if (is_string($value) === true && trim($value) !== '') {
+			return trim($value);
+		}
+
+		return null;
+	}//end scalarText()
 }//end class

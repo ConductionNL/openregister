@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\Task;
 
+use OCA\OpenRegister\Db\FieldTypesFile;
+
 /**
  * The column types of a task, in registration order.
  *
@@ -30,73 +32,13 @@ namespace OCA\OpenRegister\Db\Task;
 final class TaskFieldTypes {
 
 	/**
-	 * Field name to Nextcloud entity type.
+	 * Field name to Nextcloud entity type, read from task-field-types.json beside this class.
 	 *
-	 * @var array<string, string>
+	 * @return array<string, string> Field name => entity type, in registration order.
+	 *
+	 * @spec exclude entity plumbing: the column types moved out of the entity, not a capability of its own
 	 */
-	public const TYPES = [
-		'uuid' => 'string',
-		'taskKey' => 'string',
-		'title' => 'string',
-		'description' => 'string',
-		'metadata' => 'json',
-		'kind' => 'string',
-		'runUuid' => 'string',
-		'nodeId' => 'string',
-		'definitionVersion' => 'integer',
-		'appId' => 'string',
-		'workflowStepId' => 'string',
-		'organisation' => 'string',
-		'state' => 'string',
-		'isTerminal' => 'boolean',
-		'lastAction' => 'string',
-		'outcome' => 'string',
-		'blockedReason' => 'string',
-		'blockedBy' => 'string',
-		'performerType' => 'string',
-		'assignee' => 'string',
-		'candidateUsers' => 'json',
-		'candidateGroups' => 'json',
-		'candidateRole' => 'string',
-		'routingStrategy' => 'string',
-		'routingFallback' => 'string',
-		'onBehalfOf' => 'string',
-		'mandate' => 'string',
-		'requester' => 'string',
-		'watchers' => 'json',
-		'startAt' => 'datetime',
-		'dueAt' => 'datetime',
-		'expiresAt' => 'datetime',
-		'onTimeout' => 'string',
-		'onReject' => 'string',
-		'slaValue' => 'integer',
-		'slaUnit' => 'string',
-		'compliancePeriodDays' => 'integer',
-		'suspendedUntil' => 'datetime',
-		'recurrence' => 'string',
-		'priority' => 'string',
-		'objectUuid' => 'string',
-		'registerId' => 'integer',
-		'schemaId' => 'integer',
-		'templateId' => 'string',
-		'templateVersion' => 'integer',
-		'templateSnapshot' => 'json',
-		'sequenceUuid' => 'string',
-		'sequencePosition' => 'integer',
-		'legacyStepId' => 'integer',
-		'checklist' => 'json',
-		'responses' => 'json',
-		'percentComplete' => 'integer',
-		'completedAt' => 'datetime',
-		'completedBy' => 'string',
-		'resultText' => 'string',
-		'comment' => 'string',
-		'evidence' => 'json',
-		'overrideReason' => 'string',
-		'parentTaskId' => 'integer',
-		'epicTaskId' => 'integer',
-		'created' => 'datetime',
-		'updated' => 'datetime',
-		'createdBy' => 'string',
-	];
+	public static function types(): array {
+		return FieldTypesFile::read(path: __DIR__ . '/task-field-types.json');
+	}//end types()
 }//end class

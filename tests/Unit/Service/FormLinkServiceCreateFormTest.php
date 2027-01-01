@@ -34,21 +34,25 @@ use OCP\App\IAppManager;
 use OCP\IDBConnection;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Service\FormLinkService
- * @covers \OCA\OpenRegister\Service\FormLinkScope
- * @uses   \OCA\OpenRegister\Db\FormLink
- * @uses   \OCA\OpenRegister\Service\LinkServiceRuntime
- * @uses   \OCA\OpenRegister\Service\NewForm
- *
- * @runTestsInSeparateProcesses
- * @preserveGlobalState disabled
  */
+#[CoversClass(\OCA\OpenRegister\Service\FormLinkService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\FormLinkScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FormLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\NewForm::class)]
+#[RunTestsInSeparateProcesses]
+#[PreserveGlobalState(false)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class FormLinkServiceCreateFormTest extends TestCase {
 
 	/**

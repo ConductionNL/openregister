@@ -65,6 +65,7 @@ class CaseObjectEventListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-sentries-are-entry-and-exit-criteria-over-existing-engine-primitives
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectTransitionedEvent) {
 			$this->forward(object: $event->getObject(), trigger: 'object.transitioned');

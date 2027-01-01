@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\DeletedControllerFactory;
 use OCA\OpenRegister\Controller\DeletedController;
 use OCA\OpenRegister\Db\AuditTrail;
@@ -78,6 +79,14 @@ class DeletedControllerReadScopeTest extends TestCase {
 		$this->request = $this->createMock(IRequest::class);
 		$this->request->method('getParams')->willReturn([]);
 		$this->objectMapper = $this->createMock(MagicMapper::class);
+		// The trash list reads its page and total in one walk; here that walk answers what this test's
+		// list and count stubs answer, so their expectations still describe the one walk.
+		$this->objectMapper->method('findDeletedPageAcrossAllMagicTables')->willReturnCallback(
+			fn (ListQuery $page, array $access = [], $filter = null): array => [
+				'objects' => $this->objectMapper->findDeletedAcross($page, ($access['rbac'] ?? true), ($access['multitenancy'] ?? true), $filter),
+				'total'   => $this->objectMapper->countDeletedAcrossAllMagicTables(($access['rbac'] ?? true), ($access['multitenancy'] ?? true), $filter),
+			]
+		);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->auditTrails = $this->createMock(AuditTrailMapper::class);
@@ -87,7 +96,7 @@ class DeletedControllerReadScopeTest extends TestCase {
 			$this->createMock(DeletionWindowService::class),
 			$this->createMock(DestroyRightService::class),
 			$this->createMock(RetentionClockService::class),
-			new DestructionServices($this->createMock(DestructionScopeService::class), $this->createMock(DestructionRecorder::class)),
+			new DestructionServices($this->createMock(DestructionScopeService::class), $this->createMock(DestructionRecorder::class), $this->createMock(\OCA\OpenRegister\Service\Deletion\DestroyRightService::class), $this->createMock(\OCA\OpenRegister\Service\Deletion\RetentionClockService::class)),
 		);
 
 		$authorizer = new DeletedObjectAuthorizer(
@@ -97,7 +106,6 @@ class DeletedControllerReadScopeTest extends TestCase {
 		);
 
 		$this->controller = DeletedControllerFactory::create(
-			'openregister',
 			$this->request,
 			$this->objectMapper,
 			$this->createMock(RegisterMapper::class),
@@ -169,7 +177,7 @@ class DeletedControllerReadScopeTest extends TestCase {
 		$object->setUuid('trashed-1');
 		$object->setObject(['name' => 'visible', 'apiKey' => 'secret']);
 
-		$this->objectMapper->method('findDeletedAcrossAllMagicTables')->willReturn([$object]);
+		$this->objectMapper->method('findDeletedAcross')->willReturn([$object]);
 		$this->objectMapper->method('countDeletedAcrossAllMagicTables')->willReturn(1);
 
 		$this->renderObject->expects($this->once())
@@ -197,12 +205,18 @@ class DeletedControllerReadScopeTest extends TestCase {
 	 */
 	public function testNonAdminStatisticsCountOnlyTheCallersReadScope(): void {
 		$this->signIn(uid: 'burger', isAdmin: false);
-		[, $countArgs] = $this->captureScanArguments();
+		$calls = [];
+		$this->objectMapper->method('countDeletedSinceAcrossAllMagicTables')->willReturnCallback(
+			static function (array $since, bool $_rbac = true, bool $_multitenancy = true) use (&$calls): array {
+				$calls[] = [$_rbac, $_multitenancy, array_keys($since)];
+				return ['total' => 1, 'since' => array_fill_keys(array_keys($since), 0), 'byDeleter' => [], 'oldest' => null];
+			}
+		);
 
 		$response = $this->controller->statistics();
 
 		$this->assertSame(200, $response->getStatus());
-		$this->assertSame([true, true, null], $countArgs->args, 'The deleted count must be the caller\'s own reach, unfiltered.');
+		$this->assertSame([[true, true, ['week', 'today']]], $calls, 'One walk, in the caller\'s own reach, for the total, this week and today.');
 	}//end testNonAdminStatisticsCountOnlyTheCallersReadScope()
 
 	/**
@@ -215,7 +229,7 @@ class DeletedControllerReadScopeTest extends TestCase {
 
 		$this->auditTrails->method('findObjectActions')->willReturn([$this->destructionRecord(actor: 'recordmanager')]);
 
-		$response = $this->controller->destructionRecord('destroyed-1');
+		$response = DeletedControllerFactory::destructionOf($this->controller)->destructionRecord('destroyed-1');
 
 		$this->assertSame(200, $response->getStatus());
 		$this->assertSame(0, $response->getData()['total']);
@@ -232,7 +246,7 @@ class DeletedControllerReadScopeTest extends TestCase {
 
 		$this->auditTrails->method('findObjectActions')->willReturn([$this->destructionRecord(actor: 'recordmanager')]);
 
-		$response = $this->controller->destructionRecord('destroyed-1');
+		$response = DeletedControllerFactory::destructionOf($this->controller)->destructionRecord('destroyed-1');
 
 		$this->assertSame(1, $response->getData()['total']);
 	}//end testTheActorReadsTheirOwnDestructionRecord()
@@ -247,7 +261,7 @@ class DeletedControllerReadScopeTest extends TestCase {
 
 		$this->auditTrails->method('findObjectActions')->willReturn([$this->destructionRecord(actor: 'recordmanager')]);
 
-		$this->assertSame(1, $this->controller->destructionRecord('destroyed-1')->getData()['total']);
+		$this->assertSame(1, DeletedControllerFactory::destructionOf($this->controller)->destructionRecord('destroyed-1')->getData()['total']);
 	}//end testAdminReadsEveryDestructionRecord()
 
 	/**
@@ -260,30 +274,34 @@ class DeletedControllerReadScopeTest extends TestCase {
 
 		$this->objectMapper->method('find')->willThrowException(new DoesNotExistException('not found'));
 
-		$this->assertSame(404, $this->controller->destructionPreview('trashed-1')->getStatus());
+		$this->assertSame(404, DeletedControllerFactory::destructionOf($this->controller)->destructionPreview('trashed-1')->getStatus());
 	}//end testPreviewOfAnUnreadableObjectIsNotFound()
 
 	/**
 	 * Record the arguments the two cross-table scans are called with.
 	 *
+	 * @param int $count What the deleted count answers.
+	 *
 	 * @return array{0: \stdClass, 1: \stdClass} The list and count call arguments, filled in when called.
 	 */
-	private function captureScanArguments(): array {
+	private function captureScanArguments(int $count = 0): array {
 		$listArgs = new \stdClass();
 		$listArgs->args = null;
 		$countArgs = new \stdClass();
 		$countArgs->args = null;
+		$countArgs->calls = [];
 
-		$this->objectMapper->method('findDeletedAcrossAllMagicTables')->willReturnCallback(
-			static function (...$args) use ($listArgs): array {
-				$listArgs->args = $args;
+		$this->objectMapper->method('findDeletedAcross')->willReturnCallback(
+			static function (ListQuery $page, ...$scope) use ($listArgs): array {
+				$listArgs->args = [$page->limit, $page->offset, ...$scope];
 				return [];
 			}
 		);
 		$this->objectMapper->method('countDeletedAcrossAllMagicTables')->willReturnCallback(
-			static function (...$args) use ($countArgs): int {
-				$countArgs->args = $args;
-				return 0;
+			static function (...$args) use ($countArgs, $count): int {
+				$countArgs->args    = $args;
+				$countArgs->calls[] = $args;
+				return $count;
 			}
 		);
 

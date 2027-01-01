@@ -16,12 +16,12 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\ConfigurationDeployment;
+namespace OCA\OpenRegister\Tests\Unit\Service\ConfigurationDeployment;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -33,11 +33,9 @@ use OCA\OpenRegister\Db\ConfigurationDraftSetMapper;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationAddress;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationDraftService;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationDraftTarget;
-use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationKeyRegistry;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationLayer;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationSnapshot;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationValueStore;
-use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -67,17 +65,18 @@ final class ConfigurationDraftStageTest extends TestCase {
 		);
 
 		$store = $this->createMock(ConfigurationValueStore::class);
-		$store->method('read')->willReturnCallback(
-			function (string $layer, ?string $layerRef, string $configKey): ConfigurationSnapshot {
+		$store->method('readAt')->willReturnCallback(
+			function (ConfigurationAddress $address): ConfigurationSnapshot {
+				[$layer, $layerRef, $configKey] = [$address->layer, $address->layerRef, $address->configKey];
 				$this->calls[] = 'store.read:' . $layer . '/' . var_export($layerRef, true) . '/' . $configKey;
 				return new ConfigurationSnapshot(new ConfigurationAddress($layer, $layerRef, $configKey), ['enabled' => true], true);
 			}
 		);
 
 		$drafts = $this->createMock(ConfigurationDraftMapper::class);
-		$drafts->method('findAtAddress')->willReturnCallback(
-			function (string $setUuid, string $layer, ?string $layerRef, string $configKey) use ($existing): ?ConfigurationDraft {
-				$this->calls[] = 'drafts.findAtAddress:' . $setUuid . '/' . $layer . '/' . var_export($layerRef, true) . '/' . $configKey;
+		$drafts->method('findAt')->willReturnCallback(
+			function (string $setUuid, \OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationAddress $address) use ($existing): ?ConfigurationDraft {
+				$this->calls[] = 'drafts.findAt:' . $setUuid . '/' . $address->layer . '/' . var_export($address->layerRef, true) . '/' . $address->configKey;
 				return $existing;
 			}
 		);
@@ -106,10 +105,7 @@ final class ConfigurationDraftStageTest extends TestCase {
 			$sets,
 			$drafts,
 			$store,
-			new ConfigurationKeyRegistry(),
-			$session,
-			$this->createMock(IAppConfig::class),
-			'openregister'
+			$session
 		);
 	}
 
@@ -137,7 +133,7 @@ final class ConfigurationDraftStageTest extends TestCase {
 			[
 				'sets.findByUuid:set-1',
 				'store.read:instance/NULL/rbac',
-				'drafts.findAtAddress:set-1/instance/NULL/rbac',
+				'drafts.findAt:set-1/instance/NULL/rbac',
 				'drafts.save:draftValue,baseValue,basePresent,removes',
 			],
 			$this->calls
@@ -170,7 +166,7 @@ final class ConfigurationDraftStageTest extends TestCase {
 			[
 				'sets.findByUuid:set-1',
 				'store.read:instance/NULL/rbac',
-				'drafts.findAtAddress:set-1/instance/NULL/rbac',
+				'drafts.findAt:set-1/instance/NULL/rbac',
 				'drafts.createFromArray',
 			],
 			$this->calls

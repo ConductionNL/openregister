@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-external-call-that-carries-a-documents-text-is-recorded-per-document-req-adi-005
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-external-call-that-carries-a-documents-text-is-recorded-per-document-req-adi-005
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCP\IRequest;
 /**
  * The text disclosures of one file, for a caller who may read the file.
  *
- * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-external-call-that-carries-a-documents-text-is-recorded-per-document-req-adi-005
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-external-call-that-carries-a-documents-text-is-recorded-per-document-req-adi-005
  */
 class FileDisclosuresController extends Controller {
 	/**
@@ -64,9 +64,9 @@ class FileDisclosuresController extends Controller {
 	 *
 	 * @return JSONResponse 200 with the disclosures, or 403.
 	 *
-	 * @psalm-return JSONResponse<200|403, array, array<never, never>>
+	 * @psalm-return JSONResponse<200|403, array, array{}>
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-external-call-that-carries-a-documents-text-is-recorded-per-document-req-adi-005
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-external-call-that-carries-a-documents-text-is-recorded-per-document-req-adi-005
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -78,16 +78,24 @@ class FileDisclosuresController extends Controller {
 			);
 		}
 
-		$disclosures = array_map(
-			static fn (TextDisclosure $disclosure): array => [
-				'service' => $disclosure->getService(),
-				'host' => $disclosure->getHost(),
-				'at' => $disclosure->getDisclosedAt()->format(DATE_ATOM),
-				'bytes' => $disclosure->getBytes(),
-			],
-			$this->mapper->findByFileId(fileId: $fileId)
-		);
+		$disclosures = array_map(self::row(...), $this->mapper->findByFileId(fileId: $fileId));
 
 		return new JSONResponse(data: ['fileId' => $fileId, 'disclosures' => $disclosures]);
 	}//end index()
+
+	/**
+	 * One disclosure as the API answers it.
+	 *
+	 * @param TextDisclosure $disclosure The recorded disclosure.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function row(TextDisclosure $disclosure): array {
+		return [
+			'service' => $disclosure->getService(),
+			'host' => $disclosure->getHost(),
+			'at' => $disclosure->getDisclosedAt()->format(DATE_ATOM),
+			'bytes' => $disclosure->getBytes(),
+		];
+	}//end row()
 }//end class

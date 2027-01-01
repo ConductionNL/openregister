@@ -66,6 +66,7 @@ class KillSwitchCheck implements IFlowOversightCheck, KillSwitchCheckInterface {
 	 *
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-oversight/spec.md
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister.kill-switch';
 	}//end getId()
@@ -83,6 +84,7 @@ class KillSwitchCheck implements IFlowOversightCheck, KillSwitchCheckInterface {
 	 *
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-oversight/spec.md
 	 */
+	#[\Override]
 	public function veto(array $context): ?string {
 		$thrown = $this->appConfig->getValueBool('openregister', self::CONFIG_KEY, false);
 

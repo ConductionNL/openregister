@@ -17,21 +17,22 @@ declare(strict_types=1);
  * @license  EUPL-1.2
  */
 
-namespace Unit\ContextChat;
+namespace OCA\OpenRegister\Tests\Unit\ContextChat;
 
 use OCA\OpenRegister\ContextChat\ContentProvider;
 use OCA\OpenRegister\ContextChat\ContentProviderRegistrationListener;
 use OCP\ContextChat\Events\ContentProviderRegisterEvent;
 use OCP\ContextChat\IContentManager;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\ContextChat\ContentProviderRegistrationListener
- */
+#[CoversClass(\OCA\OpenRegister\ContextChat\ContentProviderRegistrationListener::class)]
 class ContentProviderRegistrationListenerTest extends TestCase {
 	/**
 	 * 6.1: registration fires only when `isContextChatAvailable()` is true.
+	 *
+	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-openregister-registers-a-context-chat-content-provider-only-when-the-platform-is-available
 	 */
 	public function testRegistersProviderWhenContextChatAvailable(): void {
 		$contentManager = $this->createMock(IContentManager::class);
@@ -52,6 +53,8 @@ class ContentProviderRegistrationListenerTest extends TestCase {
 	 * `context_chat` app is not installed — NC core's ContentManager
 	 * implementation reports `isContextChatAvailable() === false` in that
 	 * case and this listener must not call registerContentProvider()).
+	 *
+	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-openregister-registers-a-context-chat-content-provider-only-when-the-platform-is-available
 	 */
 	public function testDoesNotRegisterProviderWhenContextChatUnavailable(): void {
 		$contentManager = $this->createMock(IContentManager::class);
@@ -67,6 +70,8 @@ class ContentProviderRegistrationListenerTest extends TestCase {
 
 	/**
 	 * Non-matching events are ignored without touching the content manager.
+	 *
+	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-openregister-registers-a-context-chat-content-provider-only-when-the-platform-is-available
 	 */
 	public function testIgnoresUnrelatedEvents(): void {
 		$contentManager = $this->createMock(IContentManager::class);

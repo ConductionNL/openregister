@@ -21,7 +21,6 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
@@ -29,6 +28,11 @@ use OCP\Migration\SimpleMigrationStep;
  * Creates the openregister_workflow_executions table for persisting hook execution history.
  */
 class Version1Date20260325000001 extends SimpleMigrationStep {
+	/**
+	 * The openregister_workflow_executions table's columns and indexes.
+	 */
+	private const TABLE_FILE = __DIR__ . '/workflow-executions-table.json';
+
 	/**
 	 * Change the database schema.
 	 *
@@ -40,6 +44,7 @@ class Version1Date20260325000001 extends SimpleMigrationStep {
 	 *
 	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
@@ -51,138 +56,9 @@ class Version1Date20260325000001 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table = $schema->createTable('openregister_workflow_executions');
-
-		$table->addColumn(
-			'id',
-			Types::BIGINT,
-			[
-				'autoincrement' => true,
-				'notnull' => true,
-			]
-		);
-		$table->addColumn(
-			'uuid',
-			Types::STRING,
-			[
-				'notnull' => true,
-				'length' => 36,
-			]
-		);
-		$table->addColumn(
-			'hook_id',
-			Types::STRING,
-			[
-				'notnull' => true,
-				'length' => 255,
-			]
-		);
-		$table->addColumn(
-			'event_type',
-			Types::STRING,
-			[
-				'notnull' => true,
-				'length' => 50,
-			]
-		);
-		$table->addColumn(
-			'object_uuid',
-			Types::STRING,
-			[
-				'notnull' => true,
-				'length' => 36,
-			]
-		);
-		$table->addColumn(
-			'schema_id',
-			Types::BIGINT,
-			[
-				'notnull' => false,
-			]
-		);
-		$table->addColumn(
-			'register_id',
-			Types::BIGINT,
-			[
-				'notnull' => false,
-			]
-		);
-		$table->addColumn(
-			'engine',
-			Types::STRING,
-			[
-				'notnull' => true,
-				'length' => 50,
-			]
-		);
-		$table->addColumn(
-			'workflow_id',
-			Types::STRING,
-			[
-				'notnull' => true,
-				'length' => 255,
-			]
-		);
-		$table->addColumn(
-			'mode',
-			Types::STRING,
-			[
-				'notnull' => true,
-				'length' => 10,
-				'default' => 'sync',
-			]
-		);
-		$table->addColumn(
-			'status',
-			Types::STRING,
-			[
-				'notnull' => true,
-				'length' => 20,
-			]
-		);
-		$table->addColumn(
-			'duration_ms',
-			Types::INTEGER,
-			[
-				'notnull' => true,
-				'default' => 0,
-			]
-		);
-		$table->addColumn(
-			'errors',
-			Types::TEXT,
-			[
-				'notnull' => false,
-			]
-		);
-		$table->addColumn(
-			'metadata',
-			Types::TEXT,
-			[
-				'notnull' => false,
-			]
-		);
-		$table->addColumn(
-			'payload',
-			Types::TEXT,
-			[
-				'notnull' => false,
-			]
-		);
-		$table->addColumn(
-			'executed_at',
-			Types::DATETIME,
-			[
-				'notnull' => true,
-			]
-		);
-
-		$table->setPrimaryKey(['id']);
-		$table->addIndex(['object_uuid'], 'or_wfexec_obj_uuid');
-		$table->addIndex(['schema_id'], 'or_wfexec_schema');
-		$table->addIndex(['hook_id'], 'or_wfexec_hook');
-		$table->addIndex(['status'], 'or_wfexec_status');
-		$table->addIndex(['executed_at'], 'or_wfexec_exec_at');
+		$table = (new MigrationData())->read(file: self::TABLE_FILE);
+		$blueprint = new TableBlueprint(columns: $table['columns'], indexes: $table['indexes']);
+		$blueprint->createIn(schema: $schema, tableName: 'openregister_workflow_executions');
 
 		return $schema;
 	}//end changeSchema()

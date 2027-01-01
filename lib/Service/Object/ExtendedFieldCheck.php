@@ -32,7 +32,7 @@ use OCA\OpenRegister\Formats\FormatFactory;
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/openregister
  *
- * @spec openspec/specs/extended-field-types/spec.md#REQ-EFT-005
+ * @spec openspec/specs/extended-field-types/spec.md#requirement-an-image-url-property-holds-an-image-address-with-its-size-and-alt-text
  */
 final class ExtendedFieldCheck {
 	/**
@@ -54,7 +54,7 @@ final class ExtendedFieldCheck {
 	 *
 	 * @throws CustomValidationException When a value breaks its declared type
 	 *
-	 * @spec openspec/specs/extended-field-types/spec.md#REQ-EFT-005
+	 * @spec openspec/specs/extended-field-types/spec.md#requirement-an-image-url-property-holds-an-image-address-with-its-size-and-alt-text
 	 */
 	public function assertValid(object $schemaObject): void {
 		$properties = ($schemaObject->properties ?? null);
@@ -97,7 +97,7 @@ final class ExtendedFieldCheck {
 	 *
 	 * @return string|null The error
 	 *
-	 * @spec openspec/changes/extended-field-types-range-and-image/specs/extended-field-types/spec.md
+	 * @spec openspec/specs/extended-field-types/spec.md
 	 */
 	private function errorFor(string $name, array $declared): ?string {
 		$value = ($this->object[$name] ?? null);
@@ -105,18 +105,31 @@ final class ExtendedFieldCheck {
 			return null;
 		}
 
+		$types = FormatFactory::extendedFieldTypes();
+
 		return match ($declared['type'] ?? null) {
-			'color' => FormatFactory::extendedFieldTypes()->validateColorProperty(
-				value: $value,
-				property: new FormattedProperty(name: $name, format: ($declared['format'] ?? null))
-			),
-			'recurrence' => FormatFactory::extendedFieldTypes()->validateRecurrence(value: $value, propertyName: $name),
-			'calendar-range' => FormatFactory::extendedFieldTypes()->validateCalendarRange(
-				value: $value,
-				property: new FormattedProperty(name: $name, format: ($declared['format'] ?? null))
-			),
-			'image-url' => FormatFactory::extendedFieldTypes()->validateImageUrl(value: $value, propertyName: $name),
+			'color' => $types->validateColorProperty(value: $value, property: self::formatted(name: $name, declared: $declared)),
+			'recurrence' => $types->validateRecurrence(value: $value, propertyName: $name),
+			'calendar-range' => $types->validateCalendarRange(value: $value, property: self::formatted(name: $name, declared: $declared)),
+			'image-url' => $types->validateImageUrl(value: $value, propertyName: $name),
 			default => null,
 		};
 	}//end errorFor()
+
+	/**
+	 * The property with its declared text format; a format that is not text counts as none.
+	 *
+	 * @param string $name     The property name
+	 * @param array  $declared The property's declaration
+	 *
+	 * @return FormattedProperty The property
+	 */
+	private static function formatted(string $name, array $declared): FormattedProperty {
+		$format = ($declared['format'] ?? null);
+		if (is_string($format) === false) {
+			$format = null;
+		}
+
+		return new FormattedProperty(name: $name, format: $format);
+	}//end formatted()
 }//end class

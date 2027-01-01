@@ -24,15 +24,17 @@ use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapper;
 use OCA\OpenRegister\Db\FlowRunSubjectScope;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden active-status and staleness queries of FlowRunMapper.
- *
- * @covers \OCA\OpenRegister\Db\FlowRunMapper
- * @uses \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\Db\FlowRunSubjectScope
  */
+#[CoversClass(\OCA\OpenRegister\Db\FlowRunMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunSubjectScope::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class FlowRunMapperActiveStatusGoldenTest extends TestCase {
 	use RecordsQueries;
 
@@ -57,6 +59,8 @@ final class FlowRunMapperActiveStatusGoldenTest extends TestCase {
 	 * findActive() lists active runs newest first, narrowed to an organisation and a subject.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-active-runs/spec.md#requirement-still-going-means-every-non-terminal-status
 	 */
 	public function testFindActive(): void {
 		$this->results[] = [['id' => 9], ['id' => 4]];

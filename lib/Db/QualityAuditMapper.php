@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md
+ * @spec openspec/specs/data-quality-scoring/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use Symfony\Component\Uid\Uuid;
  *
  * @template-extends QBMapper<QualityAudit>
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md
+ * @spec openspec/specs/data-quality-scoring/spec.md
  */
 class QualityAuditMapper extends QBMapper implements QualityAuditMapperInterface {
 
@@ -57,8 +57,9 @@ class QualityAuditMapper extends QBMapper implements QualityAuditMapperInterface
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When no such audit exists.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
 	 */
+	#[\Override]
 	public function find(int $id): QualityAudit {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -75,8 +76,9 @@ class QualityAuditMapper extends QBMapper implements QualityAuditMapperInterface
 	 *
 	 * @return QualityAudit[] The audits.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
 	 */
+	#[\Override]
 	public function findPage(ListQuery $query): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -94,8 +96,9 @@ class QualityAuditMapper extends QBMapper implements QualityAuditMapperInterface
 	 *
 	 * @return QualityAudit[] The scheduled audits.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
 	 */
+	#[\Override]
 	public function findScheduled(): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -113,24 +116,37 @@ class QualityAuditMapper extends QBMapper implements QualityAuditMapperInterface
 	 *
 	 * @return QualityAudit The persisted audit.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
 	 */
+	#[\Override]
 	public function persist(QualityAudit $audit): QualityAudit {
 		$now = new DateTime();
 		$audit->setUpdated($now);
 
 		if ($audit->getId() === null) {
-			if ($audit->getUuid() === null) {
-				$audit->setUuid(Uuid::v4()->toRfc4122());
-			}
-
-			$audit->setCreated($now);
-
-			return $this->insert(entity: $audit);
+			return $this->insertNew(audit: $audit, now: $now);
 		}
 
 		return $this->update(entity: $audit);
 	}//end persist()
+
+	/**
+	 * Insert a new audit, giving it a UUID when it has none and its creation moment.
+	 *
+	 * @param QualityAudit $audit The audit, not yet stored.
+	 * @param DateTime     $now   The moment of the save.
+	 *
+	 * @return QualityAudit The inserted audit.
+	 */
+	private function insertNew(QualityAudit $audit, DateTime $now): QualityAudit {
+		if ($audit->getUuid() === null) {
+			$audit->setUuid(Uuid::v4()->toRfc4122());
+		}
+
+		$audit->setCreated($now);
+
+		return $this->insert(entity: $audit);
+	}//end insertNew()
 
 	/**
 	 * Remove an audit.
@@ -139,8 +155,9 @@ class QualityAuditMapper extends QBMapper implements QualityAuditMapperInterface
 	 *
 	 * @return QualityAudit The removed audit.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
 	 */
+	#[\Override]
 	public function remove(QualityAudit $audit): QualityAudit {
 		return $this->delete(entity: $audit);
 	}//end remove()

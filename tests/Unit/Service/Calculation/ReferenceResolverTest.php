@@ -21,7 +21,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Calculation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Calculation;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\OrganisationMapper;
@@ -37,7 +37,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @spec openspec/changes/calc-engine-reference-lookup/tasks.md#task-4
+ * @spec openspec/specs/computed-fields/spec.md
  */
 class ReferenceResolverTest extends TestCase {
 	/** @var ObjectService&MockObject */
@@ -125,6 +125,28 @@ class ReferenceResolverTest extends TestCase {
 		$this->assertFalse($captured['_rbac'] ?? $captured[5]);
 		$this->assertFalse($captured['_multitenancy'] ?? $captured[6]);
 	}//end testResolveRelatedObjectByFk()
+
+	/**
+	 * A reference read computes a value; it is not a user-facing read and writes no `read` audit entry.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/temporal-values-without-sweep/specs/audit-trail-immutable/spec.md#requirement-a-read-made-to-compute-a-value-is-not-a-user-facing-read
+	 */
+	public function testAReferenceReadWritesNoReadAuditEntry(): void {
+		$captured = null;
+		$this->objectService->expects($this->once())
+			->method('find')
+			->willReturnCallback(function (...$args) use (&$captured) {
+				$captured = FindCallShape::find(args: $args);
+				return $this->entity(['processingDeadline' => 'P8W']);
+			});
+
+		$this->resolver->resolveAll(['caseType' => 'ct-1', '@self' => ['uuid' => 'case-1']], $this->caseTypeReference(), 'reg-1', 'org-a');
+
+		$this->assertNotNull($captured);
+		$this->assertFalse($captured[8]);
+	}//end testAReferenceReadWritesNoReadAuditEntry()
 
 	public function testResolveLookupEffectiveDated(): void {
 		$captured = null;
@@ -239,6 +261,8 @@ class ReferenceResolverTest extends TestCase {
 	 * A reference to another tenant's object resolves empty and is reported unresolved.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#a-reference-to-another-tenant-s-object-is-refused
 	 */
 	public function testACrossTenantReferenceIsRefused(): void {
 		$this->objectService->method('find')->willReturn($this->entity(['processingDeadline' => 'P8W'], 'org-b'));
@@ -282,6 +306,8 @@ class ReferenceResolverTest extends TestCase {
 	 * A referenced object with no organisation belongs to no tenant and resolves.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#an-org-less-object-is-admitted-from-any-tenant
 	 */
 	public function testAnOrglessReferenceResolves(): void {
 		$this->objectService->method('find')->willReturn($this->entity(['processingDeadline' => 'P8W'], null));
@@ -302,6 +328,8 @@ class ReferenceResolverTest extends TestCase {
 	 * A row held by a parent organisation resolves, as it would for a member.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#a-parent-organisation-s-object-is-admitted
 	 */
 	public function testAParentOrganisationsReferenceResolves(): void {
 		$organisations = $this->getMockBuilder(OrganisationMapper::class)
@@ -332,6 +360,8 @@ class ReferenceResolverTest extends TestCase {
 	 * A row in shared master data resolves for the consuming organisation.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#shared-master-data-is-admitted
 	 */
 	public function testASharedMasterDataReferenceResolves(): void {
 		$this->sharedMasterData->expects($this->once())

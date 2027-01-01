@@ -18,13 +18,17 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 
 use OCA\OpenRegister\Service\Import\ImportErrorsCsv;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * One row per error under a BOM and a header; scalars as text, structures as JSON, anything else blank.
- *
- * @covers \OCA\OpenRegister\Service\Import\ImportErrorsCsv
  */
+#[CoversClass(\OCA\OpenRegister\Service\Import\ImportErrorsCsv::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\SpreadsheetCell::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CsvCell::class)]
 class ImportErrorsCsvTest extends TestCase {
 
 	/**
@@ -86,4 +90,23 @@ class ImportErrorsCsvTest extends TestCase {
 		$this->assertSame('', (new ImportErrorsCsv())->render(['Personen' => ['errors' => []], 'Leeg' => []]));
 
 	}//end testNoErrorsIsNoCsv()
+
+	/**
+	 * Without a buffer to write into there is no CSV.
+	 *
+	 * @return void
+	 */
+	public function testNoBufferIsNoCsv(): void {
+		FunctionShadow::override(
+			'fopen',
+			static fn (array $args, callable $real): mixed => $args[0] === 'php://temp' ? false : $real(...$args)
+		);
+
+		try {
+			$this->assertSame('', (new ImportErrorsCsv())->render(['Personen' => ['errors' => [['row' => 3, 'error' => 'Too short']]]]));
+		} finally {
+			FunctionShadow::reset();
+		}
+
+	}//end testNoBufferIsNoCsv()
 }//end class

@@ -27,7 +27,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCA\OpenRegister\Db\Schema;
 /**
  * Task rule registry: the seed data of this change (ADR-001).
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
  */
 class TaskNotificationRules implements TaskNotificationRulesInterface {
 
@@ -49,246 +49,73 @@ class TaskNotificationRules implements TaskNotificationRulesInterface {
 	public const SLUG = 'openregister_task';
 
 	/**
-	 * The route the navigation actions and the VTODO `URL` resolve to.
+	 * The payload properties and rules, beside this class. The rules, by name:
+	 *
+	 * 1. taskAssignedToYou: actionable and binary. The reject action routes to
+	 *    the form because a rejecting outcome needs a comment; the target
+	 *    resolver knows that, the rule does not.
+	 * 2. taskOfferedToPool: no assignee to address, so the recipients are the
+	 *    pool's members, resolved from the task's OWN candidate groups and
+	 *    users (TaskPoolRecipientResolver), and nobody else.
+	 * 3. taskReassignedAway: reassigned away from you.
+	 * 4. taskDueSoon: the EVENT is computed by flow-business-timers and recorded
+	 *    as an action; this rule only delivers it.
+	 * 5. taskEscalated: assignee and requester both hear it.
+	 * 6. taskOverdue: the derived predicate, in the verified operator-object
+	 *    grammar. No `overdue` field appears anywhere in it.
+	 * 7. taskCancelled: by a person or by propagation from a stopped run.
+	 * 8. taskWriteBackRefused: a refused write-back, explained to the person
+	 *    who tried it (action ACTION_WRITE_BACK_REFUSED). No silent revert
+	 *    anywhere: this rule is how the calendar user learns why their tick
+	 *    did not take.
+	 *
+	 * Every navigation action and the VTODO `URL` resolve to the route
+	 * `flow-tasks/{{taskUuid}}`.
 	 */
-	private const OPEN_ROUTE = 'flow-tasks/{{taskUuid}}';
+	private const DATA_FILE = __DIR__ . '/task-notification-rules.json';
 
 	/**
-	 * The payload fields TaskObjectAdapter publishes, typed for the dialect
-	 * validator so a `kind: field` recipient can only name a real field.
+	 * The rule data, read once per process.
 	 *
-	 * @var array<string, array<string, string>>
+	 * @var array{payloadProperties: array<string, array<string, mixed>>, rules: array<string, array<string, mixed>>}|null
 	 */
-	private const PAYLOAD_PROPERTIES = [
-		'taskUuid' => ['type' => 'string'],
-		'title' => ['type' => 'string'],
-		'description' => ['type' => 'string'],
-		'state' => ['type' => 'string'],
-		'isTerminal' => ['type' => 'boolean'],
-		'lastAction' => ['type' => 'string'],
-		'outcome' => ['type' => 'string'],
-		'priority' => ['type' => 'string'],
-		'performerType' => ['type' => 'string'],
-		'assignee' => ['type' => 'string'],
-		'previousAssignee' => ['type' => 'string'],
-		'candidateUsers' => ['type' => 'array'],
-		'candidateGroups' => ['type' => 'array'],
-		'candidateRole' => ['type' => 'string'],
-		'requester' => ['type' => 'string'],
-		'watchers' => ['type' => 'array'],
-		'startAt' => ['type' => 'string'],
-		'dueAt' => ['type' => 'string'],
-		'expiresAt' => ['type' => 'string'],
-		'overdue' => ['type' => 'boolean'],
-		'daysUntilDue' => ['type' => 'integer'],
-		'daysOverdue' => ['type' => 'integer'],
-		'objectUuid' => ['type' => 'string'],
-		'registerId' => ['type' => 'integer'],
-		'schemaId' => ['type' => 'integer'],
-		'subjectTitle' => ['type' => 'string'],
-		'appId' => ['type' => 'string'],
-		'runUuid' => ['type' => 'string'],
-		'completedBy' => ['type' => 'string'],
-		'writeBackActor' => ['type' => 'string'],
-		'writeBackReason' => ['type' => 'string'],
-	];
+	private static ?array $data = null;
 
 	/**
-	 * The one action most task notices carry: open the task.
+	 * The payload properties and rules from the data file.
 	 *
-	 * @var array<int, array<string, mixed>>
+	 * @return array{payloadProperties: array<string, array<string, mixed>>, rules: array<string, array<string, mixed>>} The rule data.
+	 *
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
 	 */
-	private const OPEN_ACTIONS = [
-		[
-			'label' => ['en' => 'Open', 'nl' => 'Openen'],
-			'primary' => true,
-			'target' => ['kind' => 'route', 'app' => 'openregister', 'route' => self::OPEN_ROUTE],
-		],
-	];
+	private static function data(): array {
+		if (self::$data === null) {
+			self::$data = json_decode((string) file_get_contents(self::DATA_FILE), true, 32, JSON_THROW_ON_ERROR);
+		}
 
-	/**
-	 * Task notices are delivered in-app.
-	 *
-	 * @var array<int, string>
-	 */
-	private const IN_APP = ['nc-notification'];
-
-	/**
-	 * Addressed to the task's assignee.
-	 *
-	 * @var array<int, array<string, string>>
-	 */
-	private const TO_ASSIGNEE = [['kind' => 'field', 'field' => 'assignee']];
-
-	/**
-	 * The rules. Text is per locale, sentence case, English primary.
-	 *
-	 * @var array<string, array<string, mixed>>
-	 */
-	private const RULES = [
-		// 1. Assigned to you: actionable, binary. The reject action routes to
-		// the form because a rejecting outcome needs a comment; the rule does
-		// not have to know that, the target resolver does.
-		'taskAssignedToYou' => [
-			'trigger' => [
-				'type' => 'transition',
-				'action' => ['create', 'assign', 'reassign', 'claim', 'delegate'],
-			],
-			'enabled' => true,
-			'channels' => ['nc-notification', 'web-push'],
-			'recipients' => self::TO_ASSIGNEE,
-			'subject' => [
-				'en' => 'Assigned to you: {{title}}',
-				'nl' => 'Aan jou toegewezen: {{title}}',
-			],
-			'message' => [
-				'en' => 'You can answer this task from here.',
-				'nl' => 'Je kunt deze taak vanaf hier afhandelen.',
-			],
-			'actions' => [
-				[
-					'label' => ['en' => 'Approve', 'nl' => 'Goedkeuren'],
-					'primary' => true,
-					'target' => ['kind' => 'task-verb', 'verb' => 'complete', 'outcome' => 'approved'],
-				],
-				[
-					'label' => ['en' => 'Reject', 'nl' => 'Afwijzen'],
-					'target' => ['kind' => 'task-verb', 'verb' => 'complete', 'outcome' => 'rejected'],
-				],
-			],
-		],
-		// 2. Offered to your pool: no assignee to address, so the recipients
-		// are the pool's members, resolved from the task's OWN candidate
-		// groups and users, and nobody else.
-		'taskOfferedToPool' => [
-			'trigger' => ['type' => 'transition', 'action' => 'offer'],
-			'enabled' => true,
-			'channels' => self::IN_APP,
-			'recipients' => [['kind' => 'expression', 'resolver' => TaskPoolRecipientResolver::class]],
-			'subject' => [
-				'en' => 'New task for your group: {{title}}',
-				'nl' => 'Nieuwe taak voor je groep: {{title}}',
-			],
-			'actions' => self::OPEN_ACTIONS,
-		],
-		// 3. Reassigned away from you.
-		'taskReassignedAway' => [
-			'trigger' => ['type' => 'transition', 'action' => ['reassign', 'delegate']],
-			'enabled' => true,
-			'channels' => self::IN_APP,
-			'recipients' => [['kind' => 'field', 'field' => 'previousAssignee']],
-			'subject' => [
-				'en' => 'No longer yours: {{title}}',
-				'nl' => 'Niet meer van jou: {{title}}',
-			],
-		],
-		// 4. Due soon: the EVENT is computed by flow-business-timers and
-		// recorded as an action; this rule only delivers it.
-		'taskDueSoon' => [
-			'trigger' => ['type' => 'transition', 'action' => 'due-soon'],
-			'enabled' => true,
-			'channels' => self::IN_APP,
-			'recipients' => self::TO_ASSIGNEE,
-			'subject' => [
-				'en' => 'Due soon: {{title}}',
-				'nl' => 'Bijna over tijd: {{title}}',
-			],
-			'actions' => self::OPEN_ACTIONS,
-		],
-		// 5. Escalated: assignee and requester both hear it.
-		'taskEscalated' => [
-			'trigger' => ['type' => 'transition', 'action' => 'escalate'],
-			'enabled' => true,
-			'channels' => self::IN_APP,
-			'recipients' => [
-				['kind' => 'field', 'field' => 'assignee'],
-				['kind' => 'field', 'field' => 'requester'],
-			],
-			'subject' => [
-				'en' => 'Escalated: {{title}}',
-				'nl' => 'Geescaleerd: {{title}}',
-			],
-		],
-		// 6. Overdue: the derived predicate, in the verified operator-object
-		// grammar. No `overdue` field appears anywhere in it.
-		'taskOverdue' => [
-			'trigger' => [
-				'type' => 'scheduled',
-				'intervalSec' => 86400,
-				'filter' => [
-					'all' => [
-						['field' => 'isTerminal', 'operator' => 'notIn', 'values' => [true]],
-						['field' => 'dueAt', 'operator' => 'before', 'value' => 'now'],
-					],
-				],
-				'dedupeFields' => ['taskUuid'],
-			],
-			'enabled' => true,
-			'channels' => self::IN_APP,
-			'recipients' => self::TO_ASSIGNEE,
-			'subject' => [
-				'en' => 'Task overdue: {{title}}',
-				'nl' => 'Taak over tijd: {{title}}',
-			],
-			'actions' => self::OPEN_ACTIONS,
-		],
-		// 7. Cancelled, by a person or by propagation from a stopped run.
-		'taskCancelled' => [
-			'trigger' => ['type' => 'transition', 'action' => ['cancel', 'terminate']],
-			'enabled' => true,
-			'channels' => self::IN_APP,
-			'recipients' => self::TO_ASSIGNEE,
-			'subject' => [
-				'en' => 'Task withdrawn: {{title}}',
-				'nl' => 'Taak ingetrokken: {{title}}',
-			],
-		],
-		// 8. A refused write-back, explained to the person who tried it. No
-		// silent revert anywhere: this rule is how the calendar user learns
-		// why their tick did not take.
-		'taskWriteBackRefused' => [
-			'trigger' => ['type' => 'transition', 'action' => self::ACTION_WRITE_BACK_REFUSED],
-			'enabled' => true,
-			'channels' => self::IN_APP,
-			'recipients' => [['kind' => 'field', 'field' => 'writeBackActor']],
-			'subject' => [
-				'en' => 'Change not applied: {{title}}',
-				'nl' => 'Wijziging niet doorgevoerd: {{title}}',
-			],
-			'message' => [
-				'en' => '{{writeBackReason}}',
-				'nl' => '{{writeBackReason}}',
-			],
-			'actions' => [
-				[
-					'label' => ['en' => 'Open task', 'nl' => 'Taak openen'],
-					'primary' => true,
-					'target' => ['kind' => 'route', 'app' => 'openregister', 'route' => self::OPEN_ROUTE],
-				],
-			],
-		],
-	];
+		return self::$data;
+	}//end data()
 
 	/**
 	 * The declared rules.
 	 *
 	 * @return array<string, array<string, mixed>> Rules keyed by name.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
 	 */
 	public function getRules(): array {
-		return self::RULES;
+		return self::data()['rules'];
 	}//end getRules()
 
 	/**
 	 * The payload fields a rule may address, as schema properties.
 	 *
-	 * @return array<string, array<string, string>> Property name => JSON-schema fragment.
+	 * @return array<string, array<string, string|array<string, string>>> Property name => JSON-schema fragment.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
 	 */
 	public function payloadProperties(): array {
-		return self::PAYLOAD_PROPERTIES;
+		return self::data()['payloadProperties'];
 	}//end payloadProperties()
 
 	/**
@@ -296,12 +123,12 @@ class TaskNotificationRules implements TaskNotificationRulesInterface {
 	 *
 	 * @return array<string, mixed> `properties` plus `x-openregister-notifications`.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
 	 */
 	public function asSchemaArray(): array {
 		return [
-			'properties' => self::PAYLOAD_PROPERTIES,
-			'x-openregister-notifications' => self::RULES,
+			'properties' => $this->payloadProperties(),
+			'x-openregister-notifications' => $this->getRules(),
 		];
 	}//end asSchemaArray()
 
@@ -310,14 +137,15 @@ class TaskNotificationRules implements TaskNotificationRulesInterface {
 	 *
 	 * @return Schema The synthetic schema.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
 	 */
+	#[\Override]
 	public function buildSchema(): Schema {
 		$schema = new Schema();
 		$schema->setSlug(self::SLUG);
 		$schema->setTitle('Task');
-		$schema->setProperties(self::PAYLOAD_PROPERTIES);
-		$schema->setConfiguration(['x-openregister-notifications' => self::RULES]);
+		$schema->setProperties($this->payloadProperties());
+		$schema->setConfiguration(['x-openregister-notifications' => $this->getRules()]);
 
 		return $schema;
 	}//end buildSchema()

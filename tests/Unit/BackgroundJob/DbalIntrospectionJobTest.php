@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\DbalIntrospectionJob;
 use OCA\OpenRegister\Db\Source;
-use OCA\OpenRegister\Db\SourceMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
 use OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionException;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -79,8 +79,8 @@ class DbalIntrospectionJobTest extends TestCase {
 	public function testRunIntrospectsEveryDatabaseSource(): void {
 		$sources = [$this->source('s-1'), $this->source('s-2')];
 
-		$sourceMapper = $this->createMock(SourceMapper::class);
-		$sourceMapper->method('findList')->willReturn($sources);
+		$sourceMapper = $this->createMock(ConnectedSourcesInterface::class);
+		$sourceMapper->method('connectedSources')->willReturn($sources);
 
 		$introspection = $this->createMock(DatabaseIntrospectionService::class);
 		$introspection->expects($this->exactly(2))
@@ -89,7 +89,7 @@ class DbalIntrospectionJobTest extends TestCase {
 
 		$job = new DbalIntrospectionJob(
 			time: $this->createMock(ITimeFactory::class),
-			sourceMapper: $sourceMapper,
+			sources: $sourceMapper,
 			introspectionService: $introspection,
 			logger: $this->createMock(LoggerInterface::class)
 		);
@@ -103,13 +103,15 @@ class DbalIntrospectionJobTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md#requirement-scheduled-re-introspection-detects-schema-drift
 	 */
 	public function testOneFailingSourceDoesNotBlockTheRest(): void {
 		$failing = $this->source('s-down');
 		$healthy = $this->source('s-up');
 
-		$sourceMapper = $this->createMock(SourceMapper::class);
-		$sourceMapper->method('findList')->willReturn([$failing, $healthy]);
+		$sourceMapper = $this->createMock(ConnectedSourcesInterface::class);
+		$sourceMapper->method('connectedSources')->willReturn([$failing, $healthy]);
 
 		$processed = [];
 		$introspection = $this->createMock(DatabaseIntrospectionService::class);
@@ -131,7 +133,7 @@ class DbalIntrospectionJobTest extends TestCase {
 
 		$job = new DbalIntrospectionJob(
 			time: $this->createMock(ITimeFactory::class),
-			sourceMapper: $sourceMapper,
+			sources: $sourceMapper,
 			introspectionService: $introspection,
 			logger: $logger
 		);
@@ -149,8 +151,8 @@ class DbalIntrospectionJobTest extends TestCase {
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function testDriftIsLogged(): void {
-		$sourceMapper = $this->createMock(SourceMapper::class);
-		$sourceMapper->method('findList')->willReturn([$this->source('s-drift')]);
+		$sourceMapper = $this->createMock(ConnectedSourcesInterface::class);
+		$sourceMapper->method('connectedSources')->willReturn([$this->source('s-drift')]);
 
 		$introspection = $this->createMock(DatabaseIntrospectionService::class);
 		$introspection->method('introspect')->willReturn(
@@ -174,7 +176,7 @@ class DbalIntrospectionJobTest extends TestCase {
 
 		$job = new DbalIntrospectionJob(
 			time: $this->createMock(ITimeFactory::class),
-			sourceMapper: $sourceMapper,
+			sources: $sourceMapper,
 			introspectionService: $introspection,
 			logger: $logger
 		);
@@ -192,15 +194,15 @@ class DbalIntrospectionJobTest extends TestCase {
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function testMapperFailureDegradesToNoop(): void {
-		$sourceMapper = $this->createMock(SourceMapper::class);
-		$sourceMapper->method('findList')->willThrowException(new \RuntimeException('db down'));
+		$sourceMapper = $this->createMock(ConnectedSourcesInterface::class);
+		$sourceMapper->method('connectedSources')->willThrowException(new \RuntimeException('db down'));
 
 		$introspection = $this->createMock(DatabaseIntrospectionService::class);
 		$introspection->expects($this->never())->method('introspect');
 
 		$job = new DbalIntrospectionJob(
 			time: $this->createMock(ITimeFactory::class),
-			sourceMapper: $sourceMapper,
+			sources: $sourceMapper,
 			introspectionService: $introspection,
 			logger: $this->createMock(LoggerInterface::class)
 		);

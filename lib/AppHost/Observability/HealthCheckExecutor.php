@@ -36,7 +36,7 @@ use Throwable;
 /**
  * Runs declarative health checks and resolves the response status + code.
  *
- * @spec openspec/changes/apphost-observability-engine/tasks.md#task-2.1
+ * @spec openspec/specs/apphost-observability/spec.md
  */
 class HealthCheckExecutor {
 	private const STATUS_OK = 'ok';
@@ -66,14 +66,14 @@ class HealthCheckExecutor {
 	 *
 	 * @return HealthResult
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-2.2
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	public function execute(ObservabilityManifest $manifest): HealthResult {
 		$checks      = [];
 		$worstStatus = self::STATUS_OK;
 
 		foreach ($this->outcomes(manifest: $manifest) as $id => $outcome) {
-			$checks[$id] = $this->formatCheckResult(ok: $outcome['ok'], message: $outcome['message']);
+			$checks[$id] = $this->formatCheckResult(passed: $outcome['ok'], message: $outcome['message']);
 			if ($outcome['ok'] === false) {
 				$worstStatus = $this->escalate(current: $worstStatus, severity: $outcome['severity']);
 			}
@@ -96,8 +96,8 @@ class HealthCheckExecutor {
 	 */
 	private function outcomes(ObservabilityManifest $manifest): Generator {
 		foreach ($manifest->checks as $descriptor) {
-			[$ok, $message] = $this->runCheck(appId: $manifest->appId, descriptor: $descriptor);
-			yield $descriptor->id => ['ok' => $ok, 'message' => $message, 'severity' => $descriptor->severity];
+			[$passed, $message] = $this->runCheck(appId: $manifest->appId, descriptor: $descriptor);
+			yield $descriptor->id => ['ok' => $passed, 'message' => $message, 'severity' => $descriptor->severity];
 		}
 
 		foreach ($this->resolveProviderResults(appId: $manifest->appId) as $id => $result) {
@@ -113,13 +113,13 @@ class HealthCheckExecutor {
 	 * @return array{ok: bool, message: string, severity: string}
 	 */
 	private static function providerOutcome(array $result): array {
-		$ok       = ($result['ok'] ?? false) === true;
+		$passed   = ($result['ok'] ?? false) === true;
 		$severity = ($result['severity'] ?? 'critical');
 		if (in_array($severity, HealthCheckDescriptor::SEVERITIES, true) === false) {
 			$severity = 'critical';
 		}
 
-		return ['ok' => $ok, 'message' => (string)($result['message'] ?? ''), 'severity' => $severity];
+		return ['ok' => $passed, 'message' => (string)($result['message'] ?? ''), 'severity' => $severity];
 	}//end providerOutcome()
 
 	/**
@@ -167,13 +167,13 @@ class HealthCheckExecutor {
 	/**
 	 * Format a check outcome for the `checks` response map.
 	 *
-	 * @param bool $ok Whether the check passed.
+	 * @param bool $passed Whether the check passed.
 	 * @param string $message Generic failure message (only used on failure).
 	 *
 	 * @return string "ok" or "failed[: message]".
 	 */
-	private function formatCheckResult(bool $ok, string $message): string {
-		if ($ok === true) {
+	private function formatCheckResult(bool $passed, string $message): string {
+		if ($passed === true) {
 			return self::STATUS_OK;
 		}
 

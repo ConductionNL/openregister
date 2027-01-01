@@ -1,0 +1,56 @@
+<?php
+
+/**
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Service\Audit
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://OpenRegister.app
+ *
+ * @spec openspec/specs/ai-mcp/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Service\Audit;
+
+use OCA\OpenRegister\Db\AuditTrail;
+
+/**
+ * Records the acting agent on an audit row.
+ *
+ * The row's user stays the signed-in user the agent acts for;
+ * `resultSummary['agentId']` names the agent. It sits inside the canonical
+ * JSON the hash chain seals, so it MUST be applied before the row is inserted.
+ *
+ * @spec openspec/specs/ai-mcp/spec.md
+ */
+final class ActingAgentAttribution {
+
+	/**
+	 * Stamp the acting agent onto a row being built; nothing outside a frame.
+	 *
+	 * @param AuditTrail $auditTrail The row being built.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ActingAgentContext is an ambient request frame, read statically by design.
+	 */
+	public function apply(AuditTrail $auditTrail): void {
+		$agentId = ActingAgentContext::active();
+		if ($agentId === null) {
+			return;
+		}
+
+		// Merge rather than replace: purpose, token and organisation attribution write here too.
+		$summary = ($auditTrail->getResultSummary() ?? []);
+		$summary['agentId'] = $agentId;
+		$auditTrail->setResultSummary($summary);
+	}//end apply()
+}//end class

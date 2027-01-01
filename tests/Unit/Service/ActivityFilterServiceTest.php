@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/integration-activity/tasks.md
+ * @spec openspec/specs/integration-activity/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\ActivityFilter;
-use OCA\OpenRegister\Service\ActivityEntriesOptions;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ActivityEntriesOptions;
 use OCA\OpenRegister\Service\ActivityFilterService;
 use OCP\IUserSession;
 use OCA\OpenRegister\Service\LinkServiceRuntime;
@@ -168,7 +168,7 @@ class ActivityFilterServiceTest extends TestCase {
 	/**
 	 * Every row of this source is internal, and says so.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @spec openspec/specs/integration-activity/spec.md
 	 *
 	 * @return void
 	 */
@@ -185,7 +185,7 @@ class ActivityFilterServiceTest extends TestCase {
 	/**
 	 * A citizen's view of this source is empty, not the whole feed.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @spec openspec/specs/integration-activity/spec.md
 	 *
 	 * @return void
 	 */
@@ -204,7 +204,7 @@ class ActivityFilterServiceTest extends TestCase {
 	/**
 	 * An internal read is the read this source already served.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @spec openspec/specs/integration-activity/spec.md
 	 *
 	 * @return void
 	 */

@@ -35,18 +35,26 @@ use OCA\OpenRegister\Service\Case\CasePlanItemTimersInterface;
 use OCA\OpenRegister\Service\Case\CasePlanServiceInterface;
 use OCA\OpenRegister\Service\Decision\ReviewPolicy;
 use OCA\OpenRegister\Service\Flow\Timer\TimerFiring;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins that each event accepts and returns its Kernel contract, and that the
  * entity rows implement those contracts, so the events name no Processes class.
- *
- * @covers \OCA\OpenRegister\Event\CaseItemTransitionedEvent
- * @covers \OCA\OpenRegister\Event\DecisionChangeRequestedEvent
- * @covers \OCA\OpenRegister\Event\DecisionVisibilityRequestedEvent
- * @covers \OCA\OpenRegister\Event\FlowTimerFiredEvent
- * @covers \OCA\OpenRegister\Listener\CaseItemTimerListener
  */
+#[CoversClass(\OCA\OpenRegister\Event\CaseItemTransitionedEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Event\DecisionChangeRequestedEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Event\DecisionVisibilityRequestedEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Event\FlowTimerFiredEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\CaseItemTimerListener::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItem::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Decision::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowTimer::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractDecisionRequestEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\ReviewPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\EscalationNotice::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\TimerFiring::class)]
 final class EventPayloadContractsTest extends TestCase {
 
 	/**

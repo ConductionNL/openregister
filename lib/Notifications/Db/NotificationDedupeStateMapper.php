@@ -199,6 +199,52 @@ class NotificationDedupeStateMapper extends QBMapper {
 	}//end insertOrReadWinner()
 
 	/**
+	 * Record a reminder's progress on its dedupe row, creating the row when absent.
+	 *
+	 * The fingerprint holds the anchor value the reminder is armed from; the
+	 * sent count and the stop reason ride alongside it.
+	 *
+	 * @param NotificationDedupeKey $key      The (schema, rule, object) triple.
+	 * @param ReminderSighting      $sighting The progress to store, and the sighting: the fingerprint,
+	 *                                        the evaluation moment (UTC) and whether it sent a reminder.
+	 *
+	 * @return NotificationDedupeState The stored row.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	public function recordReminder(NotificationDedupeKey $key, ReminderSighting $sighting): NotificationDedupeState {
+		$progress = $sighting->progress;
+		$existing = $this->findByKey(key: $key);
+		$entity   = ($existing ?? $this->newState(key: $key, sighting: $sighting->seen));
+		self::applySighting(entity: $entity, sighting: $sighting->seen);
+		$entity->setReminderSent($progress->sent);
+		$entity->setReminderStopped($progress->stopped);
+		if ($existing === null) {
+			return $this->insertOrReadWinner(entity: $entity, key: $key);
+		}
+
+		return $this->update(entity: $entity);
+	}//end recordReminder()
+
+	/**
+	 * Note a sighting on a dedup row: its fingerprint, when it was seen and, when it sent, when it dispatched.
+	 *
+	 * @param NotificationDedupeState $entity   The row to update.
+	 * @param DedupeSighting          $sighting The fingerprint, the moment and whether it dispatched.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	private static function applySighting(NotificationDedupeState $entity, DedupeSighting $sighting): void {
+		$entity->setFingerprint($sighting->fingerprint);
+		$entity->setSeenAt($sighting->now);
+		if ($sighting->dispatched === true) {
+			$entity->setDispatchedAt($sighting->now);
+		}
+	}//end applySighting()
+
+	/**
 	 * Drop every dedup row tied to an object (used on object purge).
 	 *
 	 * @param string $objectUuid Target ObjectEntity UUID.

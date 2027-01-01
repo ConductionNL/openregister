@@ -19,7 +19,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Notification;
+namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationAnnotationValidator;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -31,8 +31,6 @@ use PHPUnit\Framework\TestCase;
  * subject, channel targets, organisation gate, domain, transports, critical
  * and digest. The expected lists were recorded from the code before its
  * refactor and live in `fixtures/notification-annotation-validator-c7-golden.json`.
- *
- * @coversDefaultClass \OCA\OpenRegister\Notifications\Service\Notification\NotificationAnnotationValidator
  */
 class NotificationAnnotationValidatorGoldenTest extends TestCase {
 

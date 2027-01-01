@@ -15,12 +15,12 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+ * @spec openspec/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
  */
 
 declare(strict_types=1);
 
-namespace Unit\Listener;
+namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -33,6 +33,9 @@ use OCA\OpenRegister\Service\SequenceScope;
 use OCA\OpenRegister\Service\RunningNumbers;
 use OCA\OpenRegister\Service\SequenceService;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,19 +44,22 @@ use Psr\Log\LoggerInterface;
  * REQ-GID-006: a reserved value or a value matching a reserved pattern is
  * never issued; the counter moves past it. A schema with two identifiers
  * draws each from its own sequence.
- *
- * @covers \OCA\OpenRegister\Listener\GeneratedIdentifierListener
- * @uses   \OCA\OpenRegister\Service\RunningNumbers
- * @uses   \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration
- * @uses   \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclarationReader
- * @uses   \OCA\OpenRegister\Service\Object\ObjectEventGate
- * @uses   \OCA\OpenRegister\Service\SequenceScope
- * @uses   \OCA\OpenRegister\Listener\GeneratedIdentifierIssueRun
- * @uses   \OCA\OpenRegister\Event\ObjectCreatingEvent
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses   \OCA\OpenRegister\Event\WriteVetoState
  */
+#[CoversClass(\OCA\OpenRegister\Listener\GeneratedIdentifierListener::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\GeneratedIdentifierDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\GeneratedIdentifierFreeze::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RunningNumbers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclarationReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectEventGate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SequenceScope::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\GeneratedIdentifierIssueRun::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesTrait(\OCA\OpenRegister\Event\WriteVetoState::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\GeneratedIdentifierIssuer::class)]
 final class GeneratedIdentifierReservedTest extends TestCase {
 
 	/**
@@ -79,14 +85,9 @@ final class GeneratedIdentifierReservedTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->sequences    = $this->createMock(originalClassName: SequenceService::class);
-		$this->schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
-		$this->listener     = new GeneratedIdentifierListener(
-			$this->schemaMapper,
-			new RunningNumbers($this->sequences),
-			$this->createMock(originalClassName: LoggerInterface::class),
-			new ObjectEventGate($this->createMock(originalClassName: IEventDispatcher::class))
-		);
+		$this->sequences    = $this->createMock(SequenceService::class);
+		$this->schemaMapper = $this->createMock(SchemaMapper::class);
+		$this->listener     = new GeneratedIdentifierListener(new \OCA\OpenRegister\Listener\GeneratedIdentifierIssuer(new \OCA\OpenRegister\Listener\GeneratedIdentifierDeclarations($this->schemaMapper, $this->createMock(LoggerInterface::class)), new RunningNumbers($this->sequences), $this->createMock(LoggerInterface::class)), new ObjectEventGate($this->createMock(IEventDispatcher::class)));
 	}//end setUp()
 
 	/**
@@ -97,8 +98,9 @@ final class GeneratedIdentifierReservedTest extends TestCase {
 	 * @return void
 	 */
 	private function schemaWith(array $properties): void {
-		$schema = $this->createMock(originalClassName: Schema::class);
-		$schema->method('getProperties')->willReturn($properties);
+		$schema = new Schema();
+		$schema->setProperties($properties);
+
 		$this->schemaMapper->method('find')->willReturn($schema);
 	}//end schemaWith()
 
@@ -131,12 +133,12 @@ final class GeneratedIdentifierReservedTest extends TestCase {
 				],
 			]
 		);
-		$this->sequences->expects($this->exactly(count: 3))->method('reserveNext')->willReturnOnConsecutiveCalls(2, 3, 4);
+		$this->sequences->expects($this->exactly(3))->method('reserveNext')->willReturnOnConsecutiveCalls(2, 3, 4);
 
 		[$data] = $this->create();
 
-		$this->assertSame(expected: 'Z-0004', actual: $data['identifier']);
-		$this->assertSame(expected: 'A case', actual: $data['title']);
+		$this->assertSame('Z-0004', $data['identifier']);
+		$this->assertSame('A case', $data['title']);
 	}//end testReservedValuesAreSkipped()
 
 	/**
@@ -157,11 +159,11 @@ final class GeneratedIdentifierReservedTest extends TestCase {
 
 		[$data, $event] = $this->create();
 
-		$this->assertSame(expected: GeneratedIdentifierDeclarationInterface::MAX_RESERVED_SKIPS + 1, actual: $taken);
-		$this->assertArrayNotHasKey(key: 'identifier', array: $data);
-		$this->assertTrue(condition: $event->isPropagationStopped());
-		$this->assertSame(expected: 'generated-identifier-unavailable', actual: $event->getErrors()['code'] ?? null);
-		$this->assertSame(expected: 'case', actual: $event->getErrors()['sequence'] ?? null);
+		$this->assertSame(GeneratedIdentifierDeclarationInterface::MAX_RESERVED_SKIPS + 1, $taken);
+		$this->assertArrayNotHasKey('identifier', $data);
+		$this->assertTrue($event->isPropagationStopped());
+		$this->assertSame('generated-identifier-unavailable', $event->getErrors()['code'] ?? null);
+		$this->assertSame('case', $event->getErrors()['sequence'] ?? null);
 	}//end testAPatternReservingEverythingRefusesTheCreate()
 
 	/**
@@ -186,8 +188,8 @@ final class GeneratedIdentifierReservedTest extends TestCase {
 
 		[$data] = $this->create();
 
-		$this->assertSame(expected: ['gen:case|', 'gen:letter|'], actual: $keys);
-		$this->assertSame(expected: 'Z-010', actual: $data['identifier']);
-		$this->assertSame(expected: 'B/20', actual: $data['letterNumber']);
+		$this->assertSame(['gen:case|', 'gen:letter|'], $keys);
+		$this->assertSame('Z-010', $data['identifier']);
+		$this->assertSame('B/20', $data['letterNumber']);
 	}//end testASecondIdentifierDrawsItsOwnSequence()
 }//end class

@@ -57,15 +57,17 @@ class ImportHandlerSchemaContentDiffTest extends TestCase {
 				schemas: $this->createMock(SchemaMapper::class),
 				tables: $this->createMock(MagicMapper::class)
 			),
-			records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
-				configurations: $this->createMock(ConfigurationMapper::class),
-				mappings: $this->createMock(MappingMapper::class),
-				appConfig: $this->createMock(IAppConfig::class)
-			),
-			schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
-			logger: $this->createMock(LoggerInterface::class),
-			appDataPath: '/tmp',
-			objectService: $this->createMock(ObjectService::class)
+			services: new \OCA\OpenRegister\Service\Configuration\ImportHandlerServices(
+				records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
+					configurations: $this->createMock(ConfigurationMapper::class),
+					mappings: $this->createMock(MappingMapper::class),
+					appConfig: $this->createMock(IAppConfig::class)
+				),
+				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
+				objectService: $this->createMock(ObjectService::class),
+				appDataPath: '/tmp',
+				logger: $this->createMock(LoggerInterface::class)
+			)
 		);
 
 	}//end setUp()
@@ -337,7 +339,7 @@ class ImportHandlerSchemaContentDiffTest extends TestCase {
 			],
 		];
 
-		$this->assertTrue(condition: $this->differs(data: $data, existing: $existing));
+		$this->assertTrue($this->differs(data: $data, existing: $existing));
 
 	}//end testAddedPartyKindDiffers()
 
@@ -356,7 +358,7 @@ class ImportHandlerSchemaContentDiffTest extends TestCase {
 
 		$data = ['properties' => ['naam' => ['type' => 'string']], 'configuration' => $configuration];
 
-		$this->assertFalse(condition: $this->differs(data: $data, existing: $existing));
+		$this->assertFalse($this->differs(data: $data, existing: $existing));
 
 	}//end testSamePartyVocabularyDoesNotDiffer()
 }//end class

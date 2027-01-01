@@ -20,20 +20,25 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ExampleOrganisationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\OrganisationObjectCountInterface;
+use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
+use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance
- * @uses \OCA\OpenRegister\Db\Organisation
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOrganisationCreator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
 class ExampleSetInstanceTest extends TestCase {
 	/** @var OrganisationMapper&MockObject */
 	private $mapper;
@@ -43,9 +48,18 @@ class ExampleSetInstanceTest extends TestCase {
 		$this->mapper = $this->createMock(OrganisationMapper::class);
 	}
 
+	/** @var OrganisationObjectCountInterface&MockObject */
+	private $objects;
+
 	private function instance(): ExampleSetInstance {
+		$this->objects ??= $this->createMock(OrganisationObjectCountInterface::class);
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn($this->mapper);
+		$container->method('get')->willReturnMap(
+			[
+				[OrganisationMapperInterface::class, $this->mapper],
+				[OrganisationObjectCountInterface::class, $this->objects],
+			]
+		);
 
 		return new ExampleSetInstance(container: $container, config: $this->createMock(IConfig::class));
 	}
@@ -54,7 +68,7 @@ class ExampleSetInstanceTest extends TestCase {
 		$this->mapper->method('findBySlug')->willThrowException(new RuntimeException('database is gone'));
 		$this->mapper->expects($this->never())->method('insert');
 
-		$result = $this->instance()->ensure(declared: ['name' => 'Gemeente', 'slug' => 'demo', 'description' => '']);
+		$result = $this->instance()->ensure(declared: ['name' => 'Gemeente', 'slug' => 'demo', 'description' => ''], made: [], active: false);
 
 		$this->assertSame(['uuid' => '', 'created' => false, 'error' => 'database is gone'], $result);
 	}
@@ -65,7 +79,7 @@ class ExampleSetInstanceTest extends TestCase {
 		$saved->setUuid('org-new');
 		$this->mapper->expects($this->once())->method('insert')->willReturn($saved);
 
-		$result = $this->instance()->ensure(declared: ['name' => 'Gemeente', 'slug' => 'demo', 'description' => '']);
+		$result = $this->instance()->ensure(declared: ['name' => 'Gemeente', 'slug' => 'demo', 'description' => ''], made: [], active: false);
 
 		$this->assertSame(['uuid' => 'org-new', 'created' => true, 'error' => ''], $result);
 	}
@@ -86,9 +100,9 @@ class ExampleSetInstanceTest extends TestCase {
 			}
 		);
 
-		$this->instance()->ensure(declared: ['name' => 'Omgevingsdienst', 'slug' => 'odzhz', 'description' => '', 'type' => 'partner', 'contactEmail' => 'info@odzhz.example']);
+		$this->instance()->ensure(declared: ['name' => 'Omgevingsdienst', 'slug' => 'odzhz', 'description' => '', 'type' => 'partner', 'contactEmail' => 'info@odzhz.example'], made: [], active: false);
 
-		$this->assertSame(expected: ['partner', 'info@odzhz.example'], actual: [$written->getType(), $written->getContactEmail()]);
+		$this->assertSame(['partner', 'info@odzhz.example'], [$written->getType(), $written->getContactEmail()]);
 	}
 
 	/**
@@ -115,10 +129,10 @@ class ExampleSetInstanceTest extends TestCase {
 			'description' => '',
 			'quota'       => ['users' => 50, 'objects' => 5000, 'objectsSchema' => 'case'],
 		];
-		$result   = $this->instance()->ensure(declared: $declared, made: ['org-waterland']);
+		$result   = $this->instance()->ensure(declared: $declared, made: ['org-waterland'], active: false);
 
-		$this->assertSame(expected: ['uuid' => 'org-waterland', 'created' => false, 'error' => ''], actual: $result);
-		$this->assertSame(expected: [80, 5000, 'case'], actual: [$written->getUserQuota(), $written->getObjectQuota(), $written->getObjectQuotaSchema()]);
+		$this->assertSame(['uuid' => 'org-waterland', 'created' => false, 'error' => ''], $result);
+		$this->assertSame([80, 5000, 'case'], [$written->getUserQuota(), $written->getObjectQuota(), $written->getObjectQuotaSchema()]);
 	}
 
 	/**
@@ -133,9 +147,9 @@ class ExampleSetInstanceTest extends TestCase {
 		$this->mapper->expects($this->never())->method('update');
 
 		$declared = ['name' => 'Gemeente Waterland', 'slug' => 'waterland', 'description' => '', 'quota' => ['users' => 50]];
-		$result   = $this->instance()->ensure(declared: $declared, made: ['org-other']);
+		$result   = $this->instance()->ensure(declared: $declared, made: ['org-other'], active: false);
 
-		$this->assertSame(expected: ['uuid' => 'org-tenant', 'created' => false, 'error' => ''], actual: $result);
+		$this->assertSame(['uuid' => 'org-tenant', 'created' => false, 'error' => ''], $result);
 	}
 
 	/**
@@ -150,10 +164,22 @@ class ExampleSetInstanceTest extends TestCase {
 		$this->mapper->method('update')->willThrowException(new RuntimeException('database is gone'));
 
 		$declared = ['name' => 'Gemeente Waterland', 'slug' => 'waterland', 'description' => '', 'quota' => ['users' => 50]];
-		$result   = $this->instance()->ensure(declared: $declared, made: ['org-waterland']);
+		$result   = $this->instance()->ensure(declared: $declared, made: ['org-waterland'], active: false);
 
 		$error = 'its quota could not be written: database is gone';
-		$this->assertSame(expected: ['uuid' => 'org-waterland', 'created' => false, 'error' => $error], actual: $result);
+		$this->assertSame(['uuid' => 'org-waterland', 'created' => false, 'error' => $error], $result);
+	}
+
+	/**
+	 * Configuration reaches the instance only through the Kernel port, which the container binds to it.
+	 */
+	public function testTheInstanceIsTheBoundExampleOrganisationsPort(): void {
+		$this->assertInstanceOf(ExampleOrganisationsInterface::class, $this->instance());
+		$this->assertSame(ExampleSetInstance::class, CoreServiceBindings::BINDINGS[ExampleOrganisationsInterface::class]);
+		$this->assertSame(
+			['deleted', 'left', 'in use', 'failed'],
+			[ExampleSetInstance::DELETED, ExampleSetInstance::LEFT, ExampleSetInstance::IN_USE, ExampleSetInstance::FAILED]
+		);
 	}
 
 	public function testALookupThatFailsIsNotReadAsGoneAndNothingIsForgotten(): void {
@@ -167,5 +193,50 @@ class ExampleSetInstanceTest extends TestCase {
 		$this->mapper->method('findByUuid')->willThrowException(new DoesNotExistException('none'));
 
 		$this->assertSame(ExampleSetInstance::DELETED, $this->instance()->delete(uuid: 'org-1'));
+	}
+
+	/**
+	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-exactly-what-the-install-made-req-exs-007
+	 */
+	public function testAnOrganisationALiveObjectBelongsToIsInUseAndNotDeleted(): void {
+		$this->mapper->method('findByUuid')->willReturn(self::organisation(uuid: 'org-1'));
+		$this->objects = $this->createMock(OrganisationObjectCountInterface::class);
+		$this->objects->expects($this->once())->method('countOrganisationObjects')->with('org-1')->willReturn(2);
+		$this->mapper->expects($this->never())->method('delete');
+
+		$this->assertSame(ExampleSetInstance::IN_USE, $this->instance()->delete(uuid: 'org-1'));
+	}
+
+	/**
+	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-exactly-what-the-install-made-req-exs-007
+	 */
+	public function testAnObjectCountThatFailsKeepsTheOrganisationAsFailed(): void {
+		$this->mapper->method('findByUuid')->willReturn(self::organisation(uuid: 'org-1'));
+		$this->objects = $this->createMock(OrganisationObjectCountInterface::class);
+		$this->objects->method('countOrganisationObjects')->willThrowException(new RuntimeException('a table is locked'));
+		$this->mapper->expects($this->never())->method('delete');
+
+		$this->assertSame(ExampleSetInstance::FAILED, $this->instance()->delete(uuid: 'org-1'));
+	}
+
+	/**
+	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-exactly-what-the-install-made-req-exs-007
+	 */
+	public function testAnOrganisationNoObjectBelongsToIsDeleted(): void {
+		$organisation = self::organisation(uuid: 'org-1');
+		$this->mapper->method('findByUuid')->willReturn($organisation);
+		$this->objects = $this->createMock(OrganisationObjectCountInterface::class);
+		$this->objects->method('countOrganisationObjects')->willReturn(0);
+		$this->mapper->expects($this->once())->method('delete')->with($organisation);
+
+		$this->assertSame(ExampleSetInstance::DELETED, $this->instance()->delete(uuid: 'org-1'));
+	}
+
+	private static function organisation(string $uuid): Organisation {
+		$organisation = new Organisation();
+		$organisation->setUuid($uuid);
+		$organisation->setUsers([]);
+
+		return $organisation;
 	}
 }

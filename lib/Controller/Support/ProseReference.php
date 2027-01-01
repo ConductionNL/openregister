@@ -28,7 +28,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
  * One reference written in prose: the object the text belongs to, the object
  * it names and the anchor that identifies the text.
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 final class ProseReference {
 	/**
@@ -38,7 +38,7 @@ final class ProseReference {
 	 * @param ObjectEntity $far    The object the text names, already read under the caller's RBAC.
 	 * @param string       $anchor What identifies the text, so it can be withdrawn.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function __construct(
 		public readonly ObjectEntity $source,

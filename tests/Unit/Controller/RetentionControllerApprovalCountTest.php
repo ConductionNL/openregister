@@ -48,11 +48,11 @@ use OCA\OpenRegister\Controller\RetentionController;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Archival\DestructionReviewService;
 use OCA\OpenRegister\Service\Archival\DestructionService;
-use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\RetentionService;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use OCP\BackgroundJob\IJobList;
@@ -107,6 +107,7 @@ class RetentionControllerApprovalCountTest extends TestCase {
 
 		$objectMapper = $this->createMock(MagicMapper::class);
 		$objectMapper->method('find')->willReturn($this->listObject);
+		$objectMapper->method('findOne')->willReturn($this->listObject);
 
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturn([]);
@@ -114,16 +115,14 @@ class RetentionControllerApprovalCountTest extends TestCase {
 		$this->auditMapper = $this->createMock(AuditTrailMapper::class);
 
 		return RetentionControllerFactory::create(
-			'openregister',
 			$request,
 			$this->createMock(RetentionService::class),
 			$this->createMock(ObjectRetentionHandler::class),
-			$this->createMock(SaveObject::class),
 			$objectMapper,
 			$this->createMock(SchemaMapper::class),
 			$this->auditMapper,
 			new DestructionService(
-				infrastructure: new DestructionInfrastructure(objectMapper: $objectMapper, appConfig: $this->createMock(IAppConfig::class), jobList: $this->createMock(IJobList::class)),
+				infrastructure: new DestructionInfrastructure(objectReader: $objectMapper, objectWriter: $this->createMock(ObjectWriterInterface::class), appConfig: $this->createMock(IAppConfig::class), jobList: $this->createMock(IJobList::class)),
 				userSession: $session,
 				logger: new NullLogger(),
 			),
@@ -150,7 +149,7 @@ class RetentionControllerApprovalCountTest extends TestCase {
 
 		$action = null;
 		$recorded = null;
-		$this->auditMapper->method('recordObjectEvent')
+		$this->auditMapper->method('writeObjectEvent')
 			->willReturnCallback(AuditTrailEvents::positional(
 				function ($object, $entryAction, $payload) use (&$action, &$recorded) {
 					$action = $entryAction;

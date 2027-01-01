@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use OCA\OpenRegister\Tests\Unit\Support\AdminFollowsGroups;
 use OCA\OpenRegister\Controller\ObjectsController;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -23,6 +24,7 @@ use OCA\OpenRegister\Exception\LockedException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Exception\ObjectExistsException;
 use OCA\OpenRegister\Exception\ObjectStateWriteException;
+use OCA\OpenRegister\Exception\PropertyWriteNotAuthorizedException;
 use OCA\OpenRegister\Exception\RegisterNotFoundException;
 use OCA\OpenRegister\Exception\SchemaNotFoundException;
 use OCA\OpenRegister\Exception\TranslationTargetConflictException;
@@ -46,6 +48,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -58,60 +62,76 @@ use OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest;
  * Golden test for PATCH and POST .../{id}/patch: the read before the write, the merge, the save, every refusal.
  *
  * Set UPDATE_GOLDEN=1 to rewrite fixtures/objects-patch-golden.json.
- *
- * @covers \OCA\OpenRegister\Controller\ObjectsController
- * @uses   \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses   \OCA\OpenRegister\Controller\Support\GeoServices
- * @uses   \OCA\OpenRegister\Controller\Support\LinkedDataServices
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectTarget
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectUpdate
- * @uses   \OCA\OpenRegister\Controller\Support\WriteCaller
- * @uses   \OCA\OpenRegister\Controller\Support\StringTypedPatch
- * @uses   \OCA\OpenRegister\Controller\Support\ConflictTrail
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectVersionGuard
- * @uses   \OCA\OpenRegister\Controller\Support\SentWrite
- * @uses   \OCA\OpenRegister\Controller\Support\VersionClaim
- * @uses   \OCA\OpenRegister\Controller\Support\VersionMismatch
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectGovernanceServices
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectRequestParams
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectStore
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectTransfer
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectsControllerServices
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectsExtensions
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Exception\AppendOnlyException
- * @uses   \OCA\OpenRegister\Exception\CustomValidationException
- * @uses   \OCA\OpenRegister\Exception\DuplicateBlockedException
- * @uses   \OCA\OpenRegister\Exception\FolderAccessDeniedException
- * @uses   \OCA\OpenRegister\Exception\HookStoppedException
- * @uses   \OCA\OpenRegister\Exception\LockedException
- * @uses   \OCA\OpenRegister\Exception\NotAuthorizedException
- * @uses   \OCA\OpenRegister\Exception\ObjectExistsException
- * @uses   \OCA\OpenRegister\Exception\ObjectStateWriteException
- * @uses   \OCA\OpenRegister\Exception\RegisterNotFoundException
- * @uses   \OCA\OpenRegister\Exception\SchemaNotFoundException
- * @uses   \OCA\OpenRegister\Exception\TranslationTargetConflictException
- * @uses   \OCA\OpenRegister\Exception\ValidationException
- * @uses   \OCA\OpenRegister\Service\Object\UpsertOnKeyException
- * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalWriteException
- * @uses   \OCA\OpenRegister\Service\Rules\ExpressionDefaultException
- * @uses   \OCA\OpenRegister\Service\WritePhaseProbe
- * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses \OCA\OpenRegister\Db\Register\RegisterJson
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectsController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GeoServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\LinkedDataServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectUpdate::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WriteCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\StringTypedPatch::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ConflictTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectVersionGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SentWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\VersionClaim::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\VersionMismatch::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectGovernanceServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRequestParams::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectStore::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectTransfer::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectsExtensions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\AppendOnlyException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\CustomValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\DuplicateBlockedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FolderAccessDeniedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\SourcedObjectNotFoundException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\HookStoppedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\LockedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ObjectExistsException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ObjectStateWriteException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\PropertyWriteNotAuthorizedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\RegisterNotFoundException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\SchemaNotFoundException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\TranslationTargetConflictException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\UpsertOnKeyException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalWriteException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ExpressionDefaultException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WritePhaseProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FormerSlugSignal::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\PropertySourceConfigShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ClientWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\LazyObjectTransfer::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectLocking::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\MalformedJsonBody::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RawRequestBody::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaJson::class)]
 class ObjectsControllerPatchGoldenTest extends TestCase {
+	use AdminFollowsGroups;
+
 	private const FIXTURE = __DIR__ . '/fixtures/objects-patch-golden.json';
 
 	/** @var array<string, mixed>|null */
@@ -150,12 +170,14 @@ class ObjectsControllerPatchGoldenTest extends TestCase {
 			'validation' => ['validation'],
 			'custom validation' => ['customValidation'],
 			'hook stopped' => ['hook'],
+			'property not authorized' => ['propertyAuth'],
 			'locked' => ['locked'],
 			'folder denied' => ['folder'],
 			'append only' => ['appendOnly'],
 			'external write' => ['dbal'],
 			'object state' => ['state'],
 			'refused by the rules' => ['rules'],
+			'a sourced record the caller may not write' => ['sourcedNotFound'],
 			'anything else' => ['other'],
 		];
 	}
@@ -230,6 +252,7 @@ class ObjectsControllerPatchGoldenTest extends TestCase {
 			'validation' => new ValidationException('bad'),
 			'customValidation' => new CustomValidationException('bad', ['a' => 'b']),
 			'hook' => new HookStoppedException('stopped', ['e' => 1]),
+			'propertyAuth' => new PropertyWriteNotAuthorizedException(['salaris', 'besluitdatum']),
 			'locked' => new LockedException('held'),
 			'folder' => new FolderAccessDeniedException('f1'),
 			'expression' => new ExpressionDefaultException('title', 'cannot derive'),
@@ -239,6 +262,7 @@ class ObjectsControllerPatchGoldenTest extends TestCase {
 			'dbal' => new DbalWriteException('external', 418),
 			'state' => new ObjectStateWriteException('frozen'),
 			'rules' => new NotAuthorizedException('refused by a rule'),
+			'sourcedNotFound' => new \OCA\OpenRegister\Exception\SourcedObjectNotFoundException('Organisation "o1" does not exist.'),
 			'other' => new RuntimeException('no'),
 		};
 	}
@@ -298,6 +322,7 @@ class ObjectsControllerPatchGoldenTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(($setup['anonymous'] ?? false) ? null : $user);
 		$groups = $this->createMock(IGroupManager::class);
+		$this->adminFollowsGroups(groupManager: $groups);
 		$groups->method('getUserGroupIds')->willReturn((($setup['admin'] ?? false) === true) ? ['admin'] : ['staff']);
 
 		$container = $this->createMock(ContainerInterface::class);

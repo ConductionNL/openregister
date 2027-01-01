@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -101,6 +101,7 @@
  * are 5s router and read-back assertions. If any of these defects returns, this
  * spec fails in about a second, quoting the server's own reason.
  */
+
 import type { Locator } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
@@ -190,7 +191,13 @@ async function openFlowActionsMenu(page: Page, item: Locator): Promise<void> {
 				.nth(i)
 				.click({ timeout: 5_000 })
 				.catch(() => {})
-			if (await item.isVisible().catch(() => false)) {
+			// The menu opens on the next frames: isVisible() alone does not wait,
+			// so it read 'not there' and the Escape below closed the right menu.
+			const opened = await item
+				.waitFor({ state: 'visible', timeout: 3_000 })
+				.then(() => true)
+				.catch(() => false)
+			if (opened) {
 				return
 			}
 
@@ -333,8 +340,17 @@ test('flow controls render, and a flow can be built, saved and run', async ({
 		// `resolveIndexSource('flows')` returned the source or null, and the
 		// resolver announces that on the console. So capture it and put it in
 		// the failure.
-		const addButton = page.getByRole('button', { name: 'New flow' })
-		if (!(await addButton.isVisible().catch(() => false))) {
+		// The CTA is a link to the new-flow page (it was a button), like its siblings'.
+		const addButton = page
+			.getByTestId('cn-cta-primary')
+			.filter({ hasText: 'New flow' })
+		// isVisible() does not wait, and the index renders its CTA after the
+		// manifest and the flows source resolve: give it the time a user would.
+		const rendered = await addButton
+			.waitFor({ state: 'visible', timeout: 30_000 })
+			.then(() => true)
+			.catch(() => false)
+		if (!rendered) {
 			const primary = page.locator('[data-testid="cn-cta-primary"]')
 			const primaryText = (await primary.count())
 				? await primary
@@ -343,7 +359,7 @@ test('flow controls render, and a flow can be built, saved and run', async ({
 						.catch(() => '<unreadable>')
 				: '<no cn-cta-primary button on the page>'
 			throw new Error(
-				'The "New flow" button never rendered on the flows index.\n'
+				'The "New flow" call to action never rendered on the flows index.\n'
 					+ `  primary CTA present: ${await primary.count()} `
 					+ `(text: ${primaryText})\n`
 					+ '  A named source supplies this label; an unresolved one degrades to\n'
@@ -607,8 +623,8 @@ test('flow controls render, and a flow can be built, saved and run', async ({
 		const created = page.waitForResponse(
 			(response) =>
 				response.request().method() === 'POST'
-				&& new URL(response.url()).pathname.endsWith(
-					'/apps/openregister/api/flows',
+				&& /\/apps\/openregister\/api\/(v1\/)?flows$/.test(
+					new URL(response.url()).pathname,
 				),
 			{ timeout: 10_000 },
 		)
@@ -744,7 +760,8 @@ test('flow controls render, and a flow can be built, saved and run', async ({
 		const queued = page.waitForResponse(
 			(response) =>
 				response.request().method() === 'POST'
-				&& response.url().includes(`/api/flows/${uuid}/run`),
+				&& /\/api\/(v1\/)?flows\/[^/]+\/run/.test(response.url())
+				&& response.url().includes(uuid),
 			{ timeout: 10_000 },
 		)
 

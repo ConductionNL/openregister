@@ -50,19 +50,25 @@ final class CalculationTrialService implements CalculationTrialServiceInterface 
 	private const TRIAL_NAME = '__trial';
 
 	/**
+	 * Declaration validator. Stateless, so this class builds it itself.
+	 *
+	 * @var CalculationAnnotationValidator
+	 */
+	private readonly CalculationAnnotationValidator $validator;
+
+	/**
 	 * Wire the validator, the evaluator and the payload builder.
 	 *
-	 * @param CalculationAnnotationValidator $validator Declaration validator.
 	 * @param CalculationEvaluatorInterface $evaluator Pure expression evaluator.
 	 * @param CalculationPayloadBuilder $payloadBuilder Shared @self/@ref/@aggregate payload prep.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly CalculationAnnotationValidator $validator,
 		private readonly CalculationEvaluatorInterface $evaluator,
 		private readonly CalculationPayloadBuilder $payloadBuilder,
 	) {
+		$this->validator = new CalculationAnnotationValidator();
 	}//end __construct()
 
 	/**
@@ -75,6 +81,7 @@ final class CalculationTrialService implements CalculationTrialServiceInterface 
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
+	#[\Override]
 	public function trySample(array $declaration, array $sample): array {
 		$errors = $this->validateAgainst(declaration: $declaration, availableProperties: array_keys($sample));
 		if ($errors !== []) {
@@ -98,8 +105,9 @@ final class CalculationTrialService implements CalculationTrialServiceInterface 
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
+	#[\Override]
 	public function tryObject(array $declaration, TrialObject $target): array {
-		$properties = ($target->schema->getProperties() ?? []);
+		$properties = $target->schema->getProperties();
 		$errors = $this->validateAgainst(declaration: $declaration, availableProperties: array_keys($properties));
 		if ($errors !== []) {
 			return $this->failure(error: $errors[0], declaration: $declaration);
@@ -123,6 +131,7 @@ final class CalculationTrialService implements CalculationTrialServiceInterface 
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
+	#[\Override]
 	public function objectNotFound(array $declaration, UnresolvedTrialObject $target): array {
 		return $this->failure(
 			error: [

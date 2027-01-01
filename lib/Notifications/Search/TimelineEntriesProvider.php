@@ -32,7 +32,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/unified-search-provider/spec.md
+ * @spec openspec/specs/unified-search-provider/spec.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,6 @@ namespace OCA\OpenRegister\Notifications\Search;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Notifications\Db\TimelineEntry;
 use OCA\OpenRegister\Notifications\Service\ObjectDeepLinks;
-use OCA\OpenRegister\Service\DeepLinkResolverInterface;
 use OCA\OpenRegister\Notifications\Service\Timeline\EntrySearch;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntrySearchService;
 use OCP\IL10N;
@@ -52,6 +51,7 @@ use OCP\Search\IFilteringProvider;
 use OCP\Search\ISearchQuery;
 use OCP\Search\SearchResult;
 use OCP\Search\SearchResultEntry;
+use Psr\Container\ContainerInterface;
 
 /**
  * Searches timeline entries across objects.
@@ -59,7 +59,7 @@ use OCP\Search\SearchResultEntry;
  * @category Search
  * @package  OCA\OpenRegister\Search
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/unified-search-provider/spec.md
+ * @spec openspec/specs/unified-search-provider/spec.md
  */
 class TimelineEntriesProvider implements IFilteringProvider {
 
@@ -78,22 +78,45 @@ class TimelineEntriesProvider implements IFilteringProvider {
 	private const EXCERPT_LENGTH = 160;
 
 	/**
+	 * The search, resolved on the first search.
+	 *
+	 * @var TimelineEntrySearchService|null
+	 */
+	private ?TimelineEntrySearchService $entries = null;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IL10N                      $l10n      Localisation.
-	 * @param TimelineEntrySearchService $entries   The search, with its two filters.
-	 * @param ObjectDeepLinks            $links     Sends a hit to the app that owns the case, when one claimed it, else to the fallback link.
+	 * The search comes from the container on the first search, not here:
+	 * Nextcloud's SearchComposer constructs every search provider registered
+	 * before the one a request asks for (and all of them to build a filter
+	 * list), and the timeline search graph is ~10 ms of construction.
+	 *
+	 * @param IL10N              $l10n      Localisation.
+	 * @param ContainerInterface $container Resolves the search, with its two filters.
+	 * @param ObjectDeepLinks    $links     Sends a hit to the app that owns the case, when one claimed it, else to the fallback link.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
 	public function __construct(
 		private readonly IL10N $l10n,
-		private readonly TimelineEntrySearchService $entries,
+		private readonly ContainerInterface $container,
 		private readonly ObjectDeepLinks $links,
 	) {
 	}//end __construct()
+
+	/**
+	 * The search, with its two filters.
+	 *
+	 * @return TimelineEntrySearchService The timeline entry search.
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md
+	 */
+	private function entries(): TimelineEntrySearchService {
+		return $this->entries ??= $this->container->get(TimelineEntrySearchService::class);
+	}//end entries()
 
 	/**
 	 * The provider id.
@@ -102,8 +125,9 @@ class TimelineEntriesProvider implements IFilteringProvider {
 	 *
 	 * @psalm-return 'openregister_timeline_entries'
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister_timeline_entries';
 	}//end getId()
@@ -113,8 +137,9 @@ class TimelineEntriesProvider implements IFilteringProvider {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return $this->l10n->t('Timeline entries');
 	}//end getName()
@@ -133,8 +158,9 @@ class TimelineEntriesProvider implements IFilteringProvider {
 	 * @psalm-suppress   UnusedParam Parameters required by the interface but not used
 	 * @SuppressWarnings (PHPMD.UnusedFormalParameter)
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
+	#[\Override]
 	public function getOrder(string $route, array $routeParameters): ?int {
 		unset($route, $routeParameters);
 
@@ -146,8 +172,9 @@ class TimelineEntriesProvider implements IFilteringProvider {
 	 *
 	 * @return array<int,string> The filter names.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
+	#[\Override]
 	public function getSupportedFilters(): array {
 		return ['term', 'kind'];
 	}//end getSupportedFilters()
@@ -157,8 +184,9 @@ class TimelineEntriesProvider implements IFilteringProvider {
 	 *
 	 * @return array<int,string> The ids.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
+	#[\Override]
 	public function getAlternateIds(): array {
 		return [];
 	}//end getAlternateIds()
@@ -171,8 +199,9 @@ class TimelineEntriesProvider implements IFilteringProvider {
 	 * @psalm-return   list{FilterDefinition}
 	 * @phpstan-return list<\OCP\Search\FilterDefinition>
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
+	#[\Override]
 	public function getCustomFilters(): array {
 		return [new FilterDefinition(name: 'kind', type: FilterDefinition::TYPE_STRING)];
 	}//end getCustomFilters()
@@ -194,32 +223,73 @@ class TimelineEntriesProvider implements IFilteringProvider {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 * @SuppressWarnings(PHPMD.StaticAccess) SearchResult::complete is the standard Nextcloud pattern
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
+	#[\Override]
 	public function search(IUser $user, ISearchQuery $query): SearchResult {
 		unset($user);
 
-		$term = $query->getFilter('term')?->get();
-		if (is_string($term) === false || trim($term) === '') {
+		$term = self::filterText(query: $query, name: 'term');
+		if ($term === null) {
 			return SearchResult::complete(name: $this->getName(), entries: []);
 		}
 
-		$kind = $query->getFilter('kind')?->get();
-		if (is_string($kind) === false || trim($kind) === '') {
-			$kind = null;
-		}
-
-		$hits = $this->entries->findHits(
-			search: new EntrySearch(term: $term, visibility: null, kind: $kind, limit: self::PAGE_LIMIT)
-		);
-
 		$rows = [];
-		foreach ($hits as $hit) {
+		foreach ($this->findHits(term: $term, kind: self::filterText(query: $query, name: 'kind')) as $hit) {
 			$rows[] = $this->format(entry: $hit['entry'], object: $hit['object']);
 		}
 
 		return SearchResult::complete(name: $this->getName(), entries: $rows);
 	}//end search()
+
+	/**
+	 * The entries that match, each with the object it sits on, at most one page.
+	 *
+	 * @param string      $term The search term.
+	 * @param string|null $kind The entry kind to narrow to, or null for every kind.
+	 *
+	 * @return array<int, array{entry: TimelineEntry, object: ObjectEntity}> The hits.
+	 */
+	private function findHits(string $term, ?string $kind): array {
+		return $this->entries()->findHits(
+			search: new EntrySearch(term: $term, visibility: null, kind: $kind, limit: self::PAGE_LIMIT)
+		);
+	}//end findHits()
+
+	/**
+	 * A text filter of the query; null when it is absent, not text or blank.
+	 *
+	 * @param ISearchQuery $query The query.
+	 * @param string       $name  The filter's name.
+	 *
+	 * @return string|null The filter's text, untrimmed.
+	 */
+	private static function filterText(ISearchQuery $query, string $name): ?string {
+		$value = $query->getFilter($name)?->get();
+		if (is_string($value) === false || trim($value) === '') {
+			return null;
+		}
+
+		return $value;
+	}//end filterText()
+
+	/**
+	 * A hit's title: the object's name, or its uuid, then the entry's kind when it has one.
+	 *
+	 * @param TimelineEntry $entry  The matching entry.
+	 * @param ObjectEntity  $object The object it sits on.
+	 *
+	 * @return string The title.
+	 */
+	private static function title(TimelineEntry $entry, ObjectEntity $object): string {
+		$objectTitle = (string)($object->getName() ?? $object->getUuid());
+		$kind = $entry->getKind();
+		if ($kind === null) {
+			return $objectTitle;
+		}
+
+		return $objectTitle.' · '.$kind;
+	}//end title()
 
 	/**
 	 * Build one hit.
@@ -234,19 +304,11 @@ class TimelineEntriesProvider implements IFilteringProvider {
 	 * @return SearchResultEntry The row.
 	 */
 	private function format(TimelineEntry $entry, ObjectEntity $object): SearchResultEntry {
-		$objectTitle = (string)($object->getName() ?? $object->getUuid());
-		$kind = $entry->getKind();
-
-		$title = $objectTitle;
-		if ($kind !== null) {
-			$title = $objectTitle.' · '.$kind;
-		}
-
 		$url = $this->objectUrl(object: $object);
 
 		return new SearchResultEntry(
 			'',
-			$title,
+			self::title(entry: $entry, object: $object),
 			$this->excerpt(text: $entry->getMessage()),
 			$url.'#entry-'.(string)$entry->getUuid(),
 			'icon-comment'
@@ -277,14 +339,10 @@ class TimelineEntriesProvider implements IFilteringProvider {
 			objectData: ['uuid' => $uuid, 'register' => $registerId, 'schema' => $schemaId]
 		);
 
-		if ($url === null) {
-			$url = $this->links->urls->linkToRoute(
-				'openregister.objects.show',
-				['register' => $registerId, 'schema' => $schemaId, 'id' => $uuid]
-			);
-		}
-
-		return $url;
+		return $url ?? $this->links->urls->linkToRoute(
+			'openregister.objects.show',
+			['register' => $registerId, 'schema' => $schemaId, 'id' => $uuid]
+		);
 	}//end objectUrl()
 
 	/**

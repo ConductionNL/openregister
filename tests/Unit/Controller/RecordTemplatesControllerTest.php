@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+ * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
  */
 
 declare(strict_types=1);
@@ -27,25 +27,26 @@ use OCA\OpenRegister\Controller\RecordTemplatesController;
 use OCA\OpenRegister\Controller\Support\RecordTemplatesControllerServices;
 use OCA\OpenRegister\Db\RecordTemplate;
 use OCA\OpenRegister\Exception\RecordTemplateRefused;
-use OCA\OpenRegister\Service\Rbac\ViewerReach;
-use OCA\OpenRegister\Service\Rbac\ViewerReachResolver;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReachInterface;
 use OCA\OpenRegister\Service\RecordTemplate\RecordTemplateService;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Controller\RecordTemplatesController
- * @uses \OCA\OpenRegister\Db\RecordTemplate
- * @uses \OCA\OpenRegister\Service\Rbac\ViewerReach
- * @uses \OCA\OpenRegister\Exception\RecordTemplateRefused
- * @uses \OCA\OpenRegister\Controller\Support\RecordTemplatesControllerServices
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Service\RecordTemplate\TemplateChange
- * @uses \OCA\OpenRegister\Service\RecordTemplate\TemplateListOptions
- */
+#[CoversClass(\OCA\OpenRegister\Controller\RecordTemplatesController::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RecordTemplate::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\RecordTemplateRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RecordTemplatesControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RecordTemplate\TemplateChange::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RecordTemplate\TemplateListOptions::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class RecordTemplatesControllerTest extends TestCase {
 
 	/**
@@ -70,7 +71,7 @@ class RecordTemplatesControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function testWithoutASessionIs401(): void {
 		$this->templates->expects($this->never())->method('listFor');
@@ -83,7 +84,7 @@ class RecordTemplatesControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#scenario-a-caseworker-saves-a-melding-as-a-template
+	 * @spec openspec/specs/record-templates/spec.md#scenario-a-caseworker-saves-a-melding-as-a-template
 	 */
 	public function testTheIndexFiltersBySchema(): void {
 		$template = new RecordTemplate();
@@ -104,7 +105,7 @@ class RecordTemplatesControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function testRefusalsKeepTheirStatus(): void {
 		$this->templates->method('create')->willReturnOnConsecutiveCalls(
@@ -129,7 +130,7 @@ class RecordTemplatesControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function testDeleteAnd500(): void {
 		$this->templates->expects($this->once())->method('delete')->with('tpl-1', $this->isInstanceOf(ViewerReach::class));
@@ -155,7 +156,7 @@ class RecordTemplatesControllerTest extends TestCase {
 		$request->method('getParams')->willReturn($params);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default=null): mixed => ($params[$key] ?? $default));
 
-		$viewers = $this->createMock(ViewerReachResolver::class);
+		$viewers = $this->createMock(ViewerReachInterface::class);
 		$viewers->method('currentUid')->willReturn($userId);
 		$viewers->method('reachOf')->willReturnCallback(static fn (string $userId): ViewerReach => new ViewerReach(userId: $userId, groups: [], isAdmin: false));
 

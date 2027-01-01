@@ -20,6 +20,9 @@
             "dpoContactDetails": null,
             "organisationId": "org-a",
             "status": "published",
+            "specialCategories": false,
+            "specialCategoriesBasis": null,
+            "legitimateInterestAssessment": null,
             "created": null,
             "updated": null,
             "activity": {
@@ -49,6 +52,9 @@
             "dpoContactDetails": null,
             "organisationId": "org-a",
             "status": "published",
+            "specialCategories": false,
+            "specialCategoriesBasis": null,
+            "legitimateInterestAssessment": null,
             "created": null,
             "updated": null,
             "activity": {
@@ -77,6 +83,9 @@
             "dpoContactDetails": null,
             "organisationId": "org-b",
             "status": "published",
+            "specialCategories": false,
+            "specialCategoriesBasis": null,
+            "legitimateInterestAssessment": null,
             "created": null,
             "updated": null,
             "activity": {
@@ -106,6 +115,9 @@
             "dpoContactDetails": null,
             "organisationId": null,
             "status": "published",
+            "specialCategories": false,
+            "specialCategoriesBasis": null,
+            "legitimateInterestAssessment": null,
             "created": null,
             "updated": null,
             "activity": {

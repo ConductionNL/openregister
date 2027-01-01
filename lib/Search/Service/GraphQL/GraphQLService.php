@@ -3,7 +3,7 @@
 /**
  * GraphQL Service
  *
- * Main service for executing GraphQL queries with schema caching and complexity analysis.
+ * Main service for executing GraphQL queries with complexity analysis; the schema is generated per request.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -96,37 +96,89 @@ class GraphQLService {
 	}//end executeRequest()
 
 	/**
+	 * Execute a query under a row cap and a deadline, reporting the rows
+	 * returned, whether a cap truncated a list, and how long it took.
+	 *
+	 * The caps ride in the resolver context on a {@see BoundedRun}, which
+	 * {@see \OCA\OpenRegister\Service\GraphQL\GraphQLResolver::resolveList()}
+	 * reads: it clamps each list's page size to what is left and refuses the
+	 * rest once the deadline has passed.
+	 *
+	 * @param GraphQLRequest $request The query, its variables and the operation name.
+	 * @param BoundedRun     $bounded The row cap and the deadline of this run; it counts the rows returned.
+	 *
+	 * @return array<string, mixed> The result, with `extensions.rows`, `extensions.truncated` and `extensions.durationMs`.
+	 *
+	 * @spec openspec/specs/admin-query-console/spec.md
+	 */
+	public function executeBounded(GraphQLRequest $request, BoundedRun $bounded): array {
+		$startedAt = microtime(true);
+
+		try {
+			$output = $this->run(request: $request, bounded: $bounded);
+		} catch (Error $e) {
+			$output = ['errors' => [$this->schema->errorFormatter->format($e)]];
+		} catch (\Exception $e) {
+			$output = $this->internalError(exception: $e);
+		}//end try
+
+		$output['extensions'] = ($output['extensions'] ?? []);
+		$output['extensions']['rows'] = $bounded->rowsReturned();
+		$output['extensions']['truncated'] = $bounded->truncated();
+		$output['extensions']['durationMs'] = (int) round((microtime(true) - $startedAt) * 1000.0);
+
+		return $output;
+	}//end executeBounded()
+
+	/**
 	 * Guard, price and execute a query.
 	 *
 	 * @param GraphQLRequest $request The query, its variables and the operation name
+	 * @param BoundedRun|null $bounded The row and time budget to run under, or null for an unbounded request
 	 *
 	 * @return array<string, mixed> The execution result with its complexity extension
 	 *
 	 * @throws Error When the request is refused or the query does not parse
+	 * @throws \Exception When the guard or the executor fails unexpectedly; the caller answers an internal error
 	 *
 	 * @spec openspec/specs/graphql-api/spec.md#requirement-query-complexity-analysis-must-prevent-resource-abuse
 	 */
-	private function run(GraphQLRequest $request): array {
+	private function run(GraphQLRequest $request, ?BoundedRun $bounded = null): array {
 		$this->guard->checkRateLimit();
 		$document = Parser::parse($request->query);
 		$this->guard->checkIntrospection(document: $document);
 		$complexity = $this->schema->complexityAnalyzer->analyze($document, $request->variables);
 
-		$result = GraphQL::executeQuery(
-			$this->getSchema(),
-			$request->query,
-			null,
-			$this->contextFactory->create(schemaGenerator: $this->schema->schemaGenerator, operationName: $request->operationName),
-			$request->variables,
-			$request->operationName,
-		);
-
 		// Errors are already formatted by the GraphQL executor.
-		$output = $result->toArray();
+		$output = $this->executed(request: $request, bounded: $bounded);
 		$output['extensions'] = ($output['extensions'] ?? []);
 		$output['extensions']['complexity'] = $this->complexityExtension(complexity: $complexity);
 		return $output;
 	}//end run()
+
+	/**
+	 * Execute the query in a fresh resolver context, under the budget when there is one.
+	 *
+	 * @param GraphQLRequest  $request The query, its variables and the operation name
+	 * @param BoundedRun|null $bounded The row and time budget, or null for an unbounded request
+	 *
+	 * @return array<string, mixed> The execution result
+	 */
+	private function executed(GraphQLRequest $request, ?BoundedRun $bounded): array {
+		$context = $this->contextFactory->create(schemaGenerator: $this->schema->schemaGenerator, operationName: $request->operationName);
+		if ($bounded !== null) {
+			$context[BoundedRun::CONTEXT_KEY] = $bounded;
+		}
+
+		return GraphQL::executeQuery(
+			$this->getSchema(),
+			$request->query,
+			null,
+			$context,
+			$request->variables,
+			$request->operationName,
+		)->toArray();
+	}//end executed()
 
 	/**
 	 * Shape the complexity analysis as the response extension.
@@ -156,21 +208,9 @@ class GraphQLService {
 	 * @spec openspec/specs/graphql-api/spec.md#requirement-graphql-must-log-operations-to-the-audit-trail
 	 */
 	private function internalError(\Exception $exception): array {
-		$this->logger->error(
-			'GraphQL execution error: ' . $exception->getMessage(),
-			[
-				'exception' => $exception,
-			]
-		);
+		$this->logger->error('GraphQL execution error: ' . $exception->getMessage(), ['exception' => $exception]);
 
-		return [
-			'errors' => [
-				[
-					'message' => 'Internal server error',
-					'extensions' => ['code' => 'INTERNAL_ERROR'],
-				],
-			],
-		];
+		return ['errors' => [['message' => 'Internal server error', 'extensions' => ['code' => 'INTERNAL_ERROR']]]];
 	}//end internalError()
 
 	/**
@@ -185,7 +225,8 @@ class GraphQLService {
 		$this->schema->resolver->reset();
 		$this->schema->schemaGenerator->setResolver($this->schema->resolver);
 
-		// Generate fresh each request.
+		// Generate fresh each request: the schema depends on the caller
+		// (property RBAC), so it must never be cached across users.
 		// APCu caching of webonyx Schema objects is complex because they contain closures.
 		// We rely on the fact that schema generation is fast (~50ms for typical installs).
 		return $this->schema->schemaGenerator->generate();

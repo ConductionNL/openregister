@@ -26,14 +26,15 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Controller\WellKnownController
- * @uses \OCA\OpenRegister\Service\WellKnown\SecurityTxtBuilder
- * @uses \OCA\OpenRegister\Controller\Support\WellKnownControllerServices
- * @uses \OCA\OpenRegister\Support\AppConfigValue
- */
+#[CoversClass(\OCA\OpenRegister\Controller\WellKnownController::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WellKnown\SecurityTxtBuilder::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WellKnownControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Outbound\AppConfigValue::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class WellKnownControllerTest extends TestCase {
 
 	/**

@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+ * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCA\OpenRegister\Exception\RecordTemplateRefused;
 /**
  * Checks and applies the writable fields of a record template.
  *
- * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+ * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
  */
 class RecordTemplateInput {
 
@@ -74,7 +74,7 @@ class RecordTemplateInput {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) PUT and PATCH differ only in this.
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function validated(array $data, bool $partial): array {
 		$fields = array_intersect_key($data, array_flip(self::WRITABLE));
@@ -154,7 +154,7 @@ class RecordTemplateInput {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function apply(RecordTemplate $template, array $fields): void {
 		$setters = [
@@ -187,6 +187,18 @@ class RecordTemplateInput {
 			$findings[] = ['code' => 'name.too-long', 'message' => 'name is longer than ' . self::NAME_MAX . ' characters.'];
 		}
 
+		return array_merge($findings, $this->typeFindings(fields: $fields));
+	}//end shapeFindings()
+
+	/**
+	 * Findings for a values that is no object and an isPublic that is no boolean, when they are given.
+	 *
+	 * @param array<string, mixed> $fields The submitted fields.
+	 *
+	 * @return list<array{code: string, message: string}>
+	 */
+	private function typeFindings(array $fields): array {
+		$findings = [];
 		if (array_key_exists('values', $fields) === true && $this->isObject(value: $fields['values']) === false) {
 			$findings[] = ['code' => 'values.not-an-object', 'message' => 'values must be an object keyed by property name.'];
 		}
@@ -196,7 +208,7 @@ class RecordTemplateInput {
 		}
 
 		return $findings;
-	}//end shapeFindings()
+	}//end typeFindings()
 
 	/**
 	 * Whether a value is a JSON object (an empty one included), not a list.

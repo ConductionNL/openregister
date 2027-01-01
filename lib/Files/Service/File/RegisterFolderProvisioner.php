@@ -31,6 +31,7 @@ namespace OCA\OpenRegister\Files\Service\File;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Service\FileFolderServiceInterface;
+use OCP\Files\Node;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -66,6 +67,7 @@ class RegisterFolderProvisioner implements RegisterFolderProvisionerInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-an-app-imported-register-has-its-files-folder-when-the-import-returns-req-rfai-001
 	 */
+	#[\Override]
 	public function ensureFolders(iterable $registers): array {
 		$tally = ['provisioned' => 0, 'present' => 0, 'failed' => 0];
 
@@ -78,19 +80,30 @@ class RegisterFolderProvisioner implements RegisterFolderProvisionerInterface {
 		}
 
 		if ($tally['provisioned'] > 0) {
-			$this->logger->info(
-				message: sprintf(
-					'[RegisterFolderProvisioner] Provisioned %d register folder(s); %d already present, %d failed',
-					$tally['provisioned'],
-					$tally['present'],
-					$tally['failed']
-				),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
+			$this->logTally(tally: $tally);
 		}
 
 		return $tally;
 	}//end ensureFolders()
+
+	/**
+	 * Log how many folders a run provisioned, found present and could not make.
+	 *
+	 * @param array{provisioned: int, present: int, failed: int} $tally The counts.
+	 *
+	 * @return void
+	 */
+	private function logTally(array $tally): void {
+		$this->logger->info(
+			message: sprintf(
+				'[RegisterFolderProvisioner] Provisioned %d register folder(s); %d already present, %d failed',
+				$tally['provisioned'],
+				$tally['present'],
+				$tally['failed']
+			),
+			context: ['file' => __FILE__, 'line' => __LINE__]
+		);
+	}//end logTally()
 
 	/**
 	 * Ensure one register's folder and say what happened.
@@ -103,16 +116,8 @@ class RegisterFolderProvisioner implements RegisterFolderProvisionerInterface {
 	 */
 	private function ensureFolder(Register $register): string {
 		$before = (string)($register->getFolder() ?? '');
-
-		try {
-			$folder = $this->fileService->createEntityFolder($register);
-		} catch (Throwable $e) {
-			$this->logFailure(register: $register, reason: $e->getMessage());
-			return 'failed';
-		}
-
+		$folder = $this->createdFolder(register: $register);
 		if ($folder === null) {
-			$this->logFailure(register: $register, reason: 'no folder was returned');
 			return 'failed';
 		}
 
@@ -122,6 +127,28 @@ class RegisterFolderProvisioner implements RegisterFolderProvisionerInterface {
 
 		return 'provisioned';
 	}//end ensureFolder()
+
+	/**
+	 * The register's folder, made when it has none; null, logged, when it could not be made.
+	 *
+	 * @param Register $register The register.
+	 *
+	 * @return Node|null The folder.
+	 */
+	private function createdFolder(Register $register): ?Node {
+		try {
+			$folder = $this->fileService->createEntityFolder($register);
+		} catch (Throwable $e) {
+			$this->logFailure(register: $register, reason: $e->getMessage());
+			return null;
+		}
+
+		if ($folder === null) {
+			$this->logFailure(register: $register, reason: 'no folder was returned');
+		}
+
+		return $folder;
+	}//end createdFolder()
 
 	/**
 	 * Log a register whose folder could not be made; the first upload will make it.

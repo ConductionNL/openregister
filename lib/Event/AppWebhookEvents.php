@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/connect-document-webhooks/specs/app-declared-webhook-events/spec.md
+ * @spec openspec/specs/app-declared-webhook-events/spec.md
  */
 
 declare(strict_types=1);
@@ -59,7 +59,7 @@ use ReflectionMethod;
  * All state is per-request, like {@see ObjectEventSubscription}: apps declare
  * again from `boot()` on every request.
  *
- * @spec openspec/changes/connect-document-webhooks/specs/app-declared-webhook-events/spec.md
+ * @spec openspec/specs/app-declared-webhook-events/spec.md
  */
 final class AppWebhookEvents {
 
@@ -88,6 +88,7 @@ final class AppWebhookEvents {
 	 * Discard state left over from a previous request in this worker.
 	 *
 	 * @return void
+	 * @SuppressWarnings(PHPMD.Superglobals) REQUEST_TIME_FLOAT is PHP's own per-request marker; IRequest has none.
 	 */
 	private static function scopeToRequest(): void {
 		$token = (string)($_SERVER['REQUEST_TIME_FLOAT'] ?? 'no-request');
@@ -115,7 +116,9 @@ final class AppWebhookEvents {
 	 *
 	 * @return bool True when the event is declared, false when the declaration was refused.
 	 *
-	 * @spec openspec/changes/connect-document-webhooks/specs/app-declared-webhook-events/spec.md#requirement-an-app-declares-its-own-event-for-webhook-delivery
+	 * @deprecated Use declareEvent(IEventDispatcher, WebhookEventDeclaration) instead; this wrapper is removed in the next major version.
+	 *
+	 * @spec openspec/specs/app-declared-webhook-events/spec.md#requirement-an-app-declares-its-own-event-for-webhook-delivery
 	 */
 	public static function declare(
 		IEventDispatcher $dispatcher,
@@ -125,28 +128,66 @@ final class AppWebhookEvents {
 		string $category,
 		string $payload='getPayload',
 	): bool {
+		$entry = new WebhookCatalogueEntry(category: $category, label: new WebhookEventLabel(name: $name, description: $description));
+		$declaration = (new WebhookEventDeclaration(event: $event, entry: $entry))->withPayload(payload: $payload);
+		return self::declareEvent(dispatcher: $dispatcher, declaration: $declaration);
+	}//end declare()
+
+	/**
+	 * Declare an app event as deliverable to webhooks (the typed form of declare()).
+	 *
+	 * Declaring the same class twice in one request keeps the first
+	 * declaration and subscribes the listener once.
+	 *
+	 * @param IEventDispatcher        $dispatcher  The live event dispatcher.
+	 * @param WebhookEventDeclaration $declaration The event class, its catalogue name, description and category, and its payload method.
+	 *
+	 * @return bool True when the event is declared, false when the declaration was refused.
+	 *
+	 * @spec openspec/specs/app-declared-webhook-events/spec.md#requirement-an-app-declares-its-own-event-for-webhook-delivery
+	 */
+	public static function declareEvent(IEventDispatcher $dispatcher, WebhookEventDeclaration $declaration): bool {
 		self::scopeToRequest();
 
+		$entry = [
+			'class'       => $declaration->event,
+			'name'        => $declaration->entry->label->name,
+			'description' => $declaration->entry->label->description,
+			'category'    => $declaration->entry->category,
+			'payload'     => $declaration->payload(),
+		];
+		return self::admit(dispatcher: $dispatcher, entry: $entry);
+	}//end declareEvent()
+
+	/**
+	 * Record a catalogue entry and subscribe the webhook listener to its event, once per request.
+	 *
+	 * An event already declared keeps its first entry; one that cannot be
+	 * declared with its payload method is refused and not recorded.
+	 *
+	 * @param IEventDispatcher                                                                         $dispatcher The live event dispatcher.
+	 * @param array{class: string, name: string, description: string, category: string, payload: string} $entry      The catalogue entry.
+	 *
+	 * @return bool True when the event is declared, false when the declaration was refused.
+	 *
+	 * @spec openspec/specs/app-declared-webhook-events/spec.md#requirement-an-app-declares-its-own-event-for-webhook-delivery
+	 */
+	private static function admit(IEventDispatcher $dispatcher, array $entry): bool {
+		$event = $entry['class'];
 		if (isset(self::$declared[$event]) === true) {
 			return true;
 		}
 
-		if (self::isDeclarable(event: $event, payload: $payload) === false) {
+		if (self::isDeclarable(event: $event, payload: $entry['payload']) === false) {
 			return false;
 		}
 
 		$dispatcher->addServiceListener($event, AppEventWebhookListenerInterface::class);
-		self::$declared[$event] = [
-			'class' => $event,
-			'name' => $name,
-			'description' => $description,
-			'category' => $category,
-			'payload' => $payload,
-		];
+		self::$declared[$event] = $entry;
 
 		return true;
 
-	}//end declare()
+	}//end admit()
 
 	/**
 	 * Whether a class may be declared with that payload method.
@@ -165,6 +206,19 @@ final class AppWebhookEvents {
 			return false;
 		}
 
+		return self::isUsablePayload(event: $event, payload: $payload);
+
+	}//end isDeclarable()
+
+	/**
+	 * Whether the payload method exists and can be called on an instance without arguments.
+	 *
+	 * @param string $event   The event class name, known to exist.
+	 * @param string $payload The payload method name.
+	 *
+	 * @return bool True when it is a public, non-static method with no required parameter.
+	 */
+	private static function isUsablePayload(string $event, string $payload): bool {
 		if (method_exists($event, $payload) === false) {
 			return false;
 		}
@@ -174,8 +228,7 @@ final class AppWebhookEvents {
 		return $method->isPublic() === true
 			&& $method->isStatic() === false
 			&& $method->getNumberOfRequiredParameters() === 0;
-
-	}//end isDeclarable()
+	}//end isUsablePayload()
 
 	/**
 	 * The payload of a declared app event.
@@ -185,7 +238,7 @@ final class AppWebhookEvents {
 	 * @return array<string, mixed>|null The payload, or null when the event's class is not declared
 	 *                                   or its payload method returns no array.
 	 *
-	 * @spec openspec/changes/connect-document-webhooks/specs/app-declared-webhook-events/spec.md#requirement-a-declared-event-is-delivered-with-its-own-payload
+	 * @spec openspec/specs/app-declared-webhook-events/spec.md#requirement-a-declared-event-is-delivered-with-its-own-payload
 	 */
 	public static function payloadOf(Event $event): ?array {
 		self::scopeToRequest();
@@ -209,7 +262,7 @@ final class AppWebhookEvents {
 	 *
 	 * @return list<array{class: string, name: string, description: string, category: string, type: string, properties: list<string>}>
 	 *
-	 * @spec openspec/changes/connect-document-webhooks/specs/app-declared-webhook-events/spec.md#requirement-the-event-catalogue-lists-declared-events
+	 * @spec openspec/specs/app-declared-webhook-events/spec.md#requirement-the-event-catalogue-lists-declared-events
 	 */
 	public static function catalogue(): array {
 		self::scopeToRequest();
@@ -229,4 +282,34 @@ final class AppWebhookEvents {
 		return $entries;
 
 	}//end catalogue()
+
+	/**
+	 * The declared events as event catalogue entries, reached through an instance.
+	 *
+	 * Same registry as {@see AppWebhookEvents::catalogue()}; OpenRegister's own
+	 * callers use this so they need no static access. Other apps keep the static API.
+	 *
+	 * @return list<array{class: string, name: string, description: string, category: string, type: string, properties: list<string>}>
+	 *
+	 * @spec openspec/specs/app-declared-webhook-events/spec.md#requirement-the-event-catalogue-lists-declared-events
+	 */
+	public function entries(): array {
+		return self::catalogue();
+	}//end entries()
+
+	/**
+	 * The payload of a declared app event, reached through an instance.
+	 *
+	 * Same registry as {@see AppWebhookEvents::payloadOf()}.
+	 *
+	 * @param Event $event The dispatched event.
+	 *
+	 * @return array<string, mixed>|null The payload, or null when the event's class is not declared
+	 *                                   or its payload method returns no array.
+	 *
+	 * @spec openspec/specs/app-declared-webhook-events/spec.md#requirement-a-declared-event-is-delivered-with-its-own-payload
+	 */
+	public function payloadFor(Event $event): ?array {
+		return self::payloadOf(event: $event);
+	}//end payloadFor()
 }//end class

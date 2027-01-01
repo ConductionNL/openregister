@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\Register;
@@ -11,6 +11,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\MigrationService;
+use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
 use OCP\IDBConnection;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -32,7 +33,8 @@ class MigrationServiceTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->service = new MigrationService(
-			new SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->magicMapper)
+			new SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->magicMapper),
+			new RegisterScopedSchemaResolver($this->registerMapper, $this->schemaMapper)
 		);
 	}
 
@@ -149,7 +151,7 @@ class MigrationServiceTest extends TestCase {
 		$register = $this->createRegister(1);
 		$schema = $this->createSchema(2);
 
-		$report = $this->service->migrateToMagicTable($register, $schema);
+		$report = $this->service->migrateToMagicTable($register, $schema, 100, false);
 
 		$this->assertSame('to-magic', $report['direction']);
 		$this->assertFalse($report['dryRun']);
@@ -173,7 +175,7 @@ class MigrationServiceTest extends TestCase {
 		$register = $this->createRegister(1);
 		$schema = $this->createSchema(2);
 
-		$report = $this->service->migrateToBlobStorage($register, $schema);
+		$report = $this->service->migrateToBlobStorage($register, $schema, 100, false);
 
 		$this->assertSame('to-blob', $report['direction']);
 		$this->assertFalse($report['dryRun']);

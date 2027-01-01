@@ -33,10 +33,11 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Service\Flow;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
-use OCA\OpenRegister\Db\SchemaCatalog;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
+use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapper;
 use OCA\OpenRegister\Db\FlowRun;
@@ -53,39 +54,47 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Listener\FlowTriggerListener;
 use OCA\OpenRegister\Service\Flow\FlowLocator;
 use OCA\OpenRegister\Service\Flow\FlowLocatorStores;
+use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
 use OCA\OpenRegister\Service\Flow\FlowRunService;
 use OCA\OpenRegister\Service\Flow\FlowTriggerService;
 use OCA\OpenRegister\Service\Flow\FlowTriggerSlugs;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Listener\FlowTriggerListener
- * @covers \OCA\OpenRegister\Service\Flow\FlowTriggerService
- * @covers \OCA\OpenRegister\Service\Flow\FlowLocator
- * @covers \OCA\OpenRegister\Service\Flow\FlowTriggerSlugs
- *
- * @uses \OCA\OpenRegister\Db\Flow
- * @uses \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\Db\FlowVersion
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Event\ObjectCreatedEvent
- * @uses \OCA\OpenRegister\Db\Flow\TriggerLookup
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Service\Flow\FlowExecution
- * @uses \OCA\OpenRegister\Service\Flow\FlowLocatorStores
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunQueueOptions
- * @uses \OCA\OpenRegister\Service\Flow\FlowTrigger
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- */
+#[CoversClass(\OCA\OpenRegister\Listener\FlowTriggerListener::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTriggerService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowInlineRun::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTrigger::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowLocator::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTriggerSlugs::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\TriggerLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterScopedSchemaResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExecution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowLocatorStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunQueueOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AfterCommitQueue::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\RegisterNotFoundException::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowSubjectLookup::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowTriggerFilter::class)]
 class FlowTriggerIdSlugMatchTest extends TestCase {
 
 	/**
@@ -102,6 +111,9 @@ class FlowTriggerIdSlugMatchTest extends TestCase {
 	 */
 	private array $asked = [];
 
+	/** @var list<FlowRunQueueOptions> */
+	private array $options = [];
+
 	/**
 	 * The real listener → trigger service → locator chain over doubles.
 	 *
@@ -109,8 +121,12 @@ class FlowTriggerIdSlugMatchTest extends TestCase {
 	 * declaration writes it: `object.created` on `dossiq`/`case`. It honours
 	 * its arguments — asking for `16`/`26` answers nothing, exactly like the
 	 * real indexed lookup — so the pre-fix listener turns this red.
+	 *
+	 * @param string|null $uid The signed-in user's uid; null when nobody is signed in.
+	 *
+	 * @return FlowTriggerListener
 	 */
-	private function listener(): FlowTriggerListener {
+	private function listener(?string $uid = null): FlowTriggerListener {
 		$triggerMapper = $this->createMock(FlowTriggerMapper::class);
 		$triggerMapper->method('flowUuidsSubscribedTo')->willReturnCallback(
 			function (string $event, RegisterSchemaRef $table): array {
@@ -145,14 +161,15 @@ class FlowTriggerIdSlugMatchTest extends TestCase {
 
 		$locator = new FlowLocator(
 			new FlowLocatorStores($flowMapper, $triggerMapper, $versionMapper),
-			$this->createMock(ObjectService::class),
+			new OneServiceContainer(ObjectOperationsInterface::class, $this->createMock(ObjectService::class)),
 			new NullLogger()
 		);
 
 		$runner = $this->createMock(FlowRunService::class);
 		$runner->method('queueRun')->willReturnCallback(
-			function (string $flowId): FlowRun {
-				$this->queued[] = $flowId;
+			function (string $flowId, FlowRunQueueOptions $options): FlowRun {
+				$this->queued[]  = $flowId;
+				$this->options[] = $options;
 				$run = new FlowRun();
 				$run->setUuid('run-1');
 
@@ -189,12 +206,17 @@ class FlowTriggerIdSlugMatchTest extends TestCase {
 		);
 
 		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn(null);
+		$user = null;
+		if ($uid !== null) {
+			$user = $this->createMock(IUser::class);
+			$user->method('getUID')->willReturn($uid);
+		}
+		$session->method('getUser')->willReturn($user);
 
 		return new FlowTriggerListener(
 			new FlowTriggerService(new \OCA\OpenRegister\Service\Flow\FlowExecution($locator, $runner, new NullLogger())),
 			$session,
-			new FlowTriggerSlugs(new SchemaCatalog($registers, $schemas, $this->createMock(MagicMapperInterface::class)), new NullLogger())
+			new FlowTriggerSlugs(new RegisterScopedSchemaResolver($registers, $schemas), new NullLogger())
 		);
 	}
 
@@ -215,6 +237,32 @@ class FlowTriggerIdSlugMatchTest extends TestCase {
 			[['event' => 'object.created', 'register' => 'dossiq', 'schema' => 'case']],
 			$this->asked,
 			'the indexed lookup must be asked in the slug vocabulary the index stores'
+		);
+	}
+
+	/**
+	 * Scenario "Creating an object queues the flows wired to it": one run, carrying the object's
+	 * uuid, register and schema, attributed to the user who created it.
+	 *
+	 * @spec openspec/specs/flow-triggers/spec.md#requirement-object-lifecycle-is-a-native-trigger-req-ft-004
+	 *
+	 * @return void
+	 */
+	public function testCreatingAnObjectQueuesOneRunCarryingItAndItsCreator(): void {
+		$object = new ObjectEntity();
+		$object->setUuid('case-3');
+		$object->setRegister('dossiq');
+		$object->setSchema('case');
+
+		$this->listener(uid: 'jamal')->handle(new ObjectCreatedEvent($object));
+
+		$this->assertSame(['flow-imported'], $this->queued);
+		$this->assertCount(1, $this->options);
+		$this->assertSame('object.created', $this->options[0]->trigger);
+		$this->assertSame('jamal', $this->options[0]->user, 'the run is attributed to the user who created the object');
+		$this->assertSame(
+			['uuid' => 'case-3', 'register' => 'dossiq', 'schema' => 'case'],
+			array_intersect_key($this->options[0]->subject, ['uuid' => true, 'register' => true, 'schema' => true])
 		);
 	}
 

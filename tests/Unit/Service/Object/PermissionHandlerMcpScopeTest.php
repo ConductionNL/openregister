@@ -31,12 +31,12 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/declared-actions-and-mcp-scope/specs/declared-actions/spec.md
+ * @spec openspec/specs/declared-actions/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Object;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\Schema;

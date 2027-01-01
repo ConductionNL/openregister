@@ -20,16 +20,20 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
+use OCA\OpenRegister\Service\ObjectSource\SourcedObjectUpdate;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\SaveObject;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRecords;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveCall;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveFlags;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
 use OCA\OpenRegister\Service\ObjectSource\WritableObjectSourceProvider;
+use OCA\OpenRegister\Tests\Support\AuditChangeCalls;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionClass;
@@ -146,11 +150,11 @@ final class SaveObjectObjectSourceAuditGoldenTest extends TestCase {
 			 *
 			 * @return ObjectEntity The updated stub entity.
 			 */
-			public function update(SourcedTable $source, string $id, array $data): ObjectEntity {
+			public function update(SourcedTable $source, SourcedObjectUpdate $update): ObjectEntity {
 				$this->calls[] = 'update';
 				$entity = new ObjectEntity();
-				$entity->setUuid($id);
-				$entity->setObject($data);
+				$entity->setUuid($update->id);
+				$entity->setObject($update->data);
 				return $entity;
 			}//end update()
 
@@ -186,7 +190,7 @@ final class SaveObjectObjectSourceAuditGoldenTest extends TestCase {
 
 		$rows = [];
 		$audit = $this->createMock(AuditTrailMapper::class);
-		$audit->method('createAuditTrail')->willReturnCallback(
+		$audit->method('recordChange')->willReturnCallback(AuditChangeCalls::positional(
 			function (?ObjectEntity $old, ?ObjectEntity $new, string $action) use (&$rows, $auditFails) {
 				$rows[] = [$old?->getUuid(), $new?->getUuid(), $action];
 				if ($auditFails === true) {
@@ -195,13 +199,20 @@ final class SaveObjectObjectSourceAuditGoldenTest extends TestCase {
 
 				return new \OCA\OpenRegister\Db\AuditTrail();
 			}
-		);
+		));
 
 		$reflection = new ReflectionClass(SaveObject::class);
 		$service = $reflection->newInstanceWithoutConstructor();
-		$reflection->getProperty('objectSourceRegistry')->setValue($service, $registry);
+		$reflection->getProperty('runtime')->setValue($service, new SaveObjectRuntime(
+			cacheHandler: $this->createMock(type: \OCA\OpenRegister\Service\Object\CacheHandlerInterface::class),
+			objectSourceRegistry: $registry
+		));
 		$reflection->getProperty('logger')->setValue($service, new NullLogger());
-		$reflection->getProperty('auditTrailMapper')->setValue($service, $audit);
+		$reflection->getProperty('records')->setValue($service, new SaveObjectRecords(
+			auditTrailMapper: $audit,
+			settingsService: $this->createMock(type: \OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface::class),
+			tmloService: $this->createMock(type: \OCA\OpenRegister\Kernel\Contracts\Core\ObjectArchivalMetadataInterface::class)
+		));
 
 		$register = new Register();
 		$register->setId(1);

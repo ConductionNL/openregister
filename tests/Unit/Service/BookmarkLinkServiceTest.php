@@ -18,12 +18,12 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/integration-bookmarks/tasks.md
+ * @spec openspec/specs/integration-bookmarks/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Exception;
 use OCA\OpenRegister\Db\BookmarkLink;
@@ -35,6 +35,7 @@ use OCA\OpenRegister\Service\LinkServiceRuntime;
 use OCP\App\IAppManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -44,9 +45,9 @@ use Psr\Log\LoggerInterface;
  * BookmarkLinkServiceTest.
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
- * @uses \OCA\OpenRegister\Service\LinkTarget
- * @uses \OCA\OpenRegister\Service\BookmarkDraft
  */
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\BookmarkDraft::class)]
 class BookmarkLinkServiceTest extends TestCase {
 	private BookmarkLinkMapper&MockObject $mapper;
 	private IAppManager&MockObject $appManager;

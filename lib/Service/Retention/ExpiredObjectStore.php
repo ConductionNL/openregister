@@ -1,0 +1,241 @@
+<?php
+
+/**
+ * ExpiredObjectStore: the database side of the expired-object sweep.
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Service\Retention
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/specs/expired-object-sweep/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Service\Retention;
+
+use DateTimeImmutable;
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface;
+use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExpiredObjectStoreInterface;
+
+/**
+ * Finds expired objects in the magic tables of opted-in schemas, deletes or
+ * anonymises them, and writes their audit entries.
+ */
+class ExpiredObjectStore implements ExpiredObjectStoreInterface {
+
+	/**
+	 * The audit actor of a sweep write.
+	 */
+	private const ACTOR = 'system';
+
+	/**
+	 * Constructor.
+	 *
+	 * @param ExpiredObjectSources      $sources The mappers and the connection.
+	 * @param ObjectOperationsInterface $objects The object service.
+	 * @param ObjectFilesInterface      $files   The file service.
+	 * @param LoggerInterface           $logger  The logger.
+	 */
+	public function __construct(
+		private readonly ExpiredObjectSources $sources,
+		private readonly ObjectOperationsInterface $objects,
+		private readonly ObjectFilesInterface $files,
+		private readonly LoggerInterface $logger,
+	) {
+	}//end __construct()
+
+	/**
+	 * Every register and schema pair whose schema opted in to expiry and whose table exists.
+	 *
+	 * @return array<int, array{register: Register, schema: Schema}>
+	 *
+	 * @spec openspec/specs/expired-object-sweep/spec.md
+	 */
+	#[\Override]
+	public function optedInTables(): array {
+		$tables = [];
+		foreach ($this->sources->registers->findAll(_multitenancy: false) as $register) {
+			if ($register instanceof Register === false) {
+				continue;
+			}
+
+			foreach ($register->getSchemas() as $schemaId) {
+				$schema = $this->reader()->optedInSchema(register: $register, schemaId: $schemaId);
+				if ($schema !== null) {
+					$tables[] = ['register' => $register, 'schema' => $schema];
+				}
+			}
+		}
+
+		return $tables;
+	}//end optedInTables()
+
+	/**
+	 * The objects of one table whose expiry is before $now, oldest expiry first, at most $limit.
+	 *
+	 * @param Register          $register The register.
+	 * @param Schema            $schema   The schema.
+	 * @param DateTimeImmutable $now      The moment of the run.
+	 * @param int               $limit    The most objects to return.
+	 *
+	 * @return array<int, ObjectEntity>
+	 *
+	 * @spec openspec/specs/expired-object-sweep/spec.md
+	 */
+	#[\Override]
+	public function expired(Register $register, Schema $schema, DateTimeImmutable $now, int $limit): array {
+		return $this->reader()->withTable(register: $register, schema: $schema)->expired(now: $now, limit: $limit);
+	}//end expired()
+
+	/**
+	 * How many objects of one table have an expiry before $now.
+	 *
+	 * @param Register          $register The register.
+	 * @param Schema            $schema   The schema.
+	 * @param DateTimeImmutable $now      The moment of the run.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/specs/expired-object-sweep/spec.md
+	 */
+	#[\Override]
+	public function countExpired(Register $register, Schema $schema, DateTimeImmutable $now): int {
+		return $this->reader()->withTable(register: $register, schema: $schema)->countExpired(now: $now);
+	}//end countExpired()
+
+	/**
+	 * Delete one object through the object service, without RBAC or multitenancy (the sweep is the system).
+	 *
+	 * @param Register     $register The register.
+	 * @param Schema       $schema   The schema.
+	 * @param ObjectEntity $object   The object.
+	 *
+	 * @return bool Whether it was deleted.
+	 *
+	 * @spec openspec/specs/expired-object-sweep/spec.md
+	 */
+	#[\Override]
+	public function delete(Register $register, Schema $schema, ObjectEntity $object): bool {
+		$this->objects->setRegister(register: $register);
+		$this->objects->setSchema(schema: $schema);
+
+		return $this->objects->deleteObject(deletion: new ObjectDeletion(uuid: (string)$object->getUuid()), _rbac: false, _multitenancy: false);
+	}//end delete()
+
+	/**
+	 * Replace one object's data, remove its files and clear its expiry.
+	 *
+	 * The write goes straight to the mapper, so the schema's validation does
+	 * not run: the answers an anonymisation empties are often required.
+	 *
+	 * @param Register             $register The register.
+	 * @param Schema               $schema   The schema.
+	 * @param ObjectEntity         $object   The object.
+	 * @param array<string, mixed> $data     The anonymised data.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/expired-object-sweep/spec.md
+	 */
+	#[\Override]
+	public function anonymise(Register $register, Schema $schema, ObjectEntity $object, array $data): void {
+		$this->removeFiles(object: $object);
+
+		$old = clone $object;
+		$object->setObject($data);
+		$object->setExpires(null);
+		$this->sources->magic->update($object, $register, $schema, $old);
+	}//end anonymise()
+
+	/**
+	 * Put one object in the archive as the system and clear its expiry, without validation.
+	 *
+	 * @param Register     $register The register.
+	 * @param Schema       $schema   The schema.
+	 * @param ObjectEntity $object   The object.
+	 * @param string       $reason   Why it was archived.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/expired-object-sweep/spec.md#requirement-the-sweep-can-archive-an-expired-object-or-keep-it-for-good-req-exp-005
+	 */
+	#[\Override]
+	public function archive(Register $register, Schema $schema, ObjectEntity $object, string $reason): void {
+		$old = clone $object;
+		// The same marker a person's archive writes (ObjectEntity::archive()), with the system as archiver.
+		$object->setArchived(['by' => self::ACTOR, 'at' => (new DateTimeImmutable())->format('c'), 'reason' => $reason]);
+		$object->setExpires(null);
+		$this->sources->magic->update($object, $register, $schema, $old);
+	}//end archive()
+
+	/**
+	 * Clear one object's expiry so no later sweep takes it.
+	 *
+	 * @param Register     $register The register.
+	 * @param Schema       $schema   The schema.
+	 * @param ObjectEntity $object   The object.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/expired-object-sweep/spec.md#requirement-the-sweep-can-archive-an-expired-object-or-keep-it-for-good-req-exp-005
+	 */
+	#[\Override]
+	public function keep(Register $register, Schema $schema, ObjectEntity $object): void {
+		$old = clone $object;
+		$object->setExpires(null);
+		$this->sources->magic->update($object, $register, $schema, $old);
+	}//end keep()
+
+	/**
+	 * Write one audit entry for an object, as the system.
+	 *
+	 * @param ObjectEntity         $object  The object.
+	 * @param string               $action  The audit action.
+	 * @param array<string, mixed> $context What to record with it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/expired-object-sweep/spec.md
+	 */
+	#[\Override]
+	public function audit(ObjectEntity $object, string $action, array $context): void {
+		$this->sources->audit->createAuditTrailEntry(object: $object, action: $action, context: $context, actorId: self::ACTOR, actorName: self::ACTOR);
+	}//end audit()
+
+	/**
+	 * The reader of expired objects over the same sources.
+	 *
+	 * @return ExpiredObjectReader
+	 */
+	private function reader(): ExpiredObjectReader {
+		return new ExpiredObjectReader(sources: $this->sources, logger: $this->logger);
+	}//end reader()
+
+	/**
+	 * Remove every file attached to an object.
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return void
+	 */
+	private function removeFiles(ObjectEntity $object): void {
+		foreach ($this->files->getFiles(object: $object) as $file) {
+			$this->files->deleteFile(file: $file, object: $object);
+		}
+	}//end removeFiles()
+}//end class

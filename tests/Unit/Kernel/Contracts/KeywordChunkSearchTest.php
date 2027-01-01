@@ -12,11 +12,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts;
 
 use OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch
- */
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch::class)]
 class KeywordChunkSearchTest extends TestCase {
 
 	public function testSourceTypeComesFromTheFiltersAsGiven(): void {
@@ -38,7 +37,7 @@ class KeywordChunkSearchTest extends TestCase {
 	}//end testRowCapIsTheLimitButNeverBelowOne()
 
 	public function testTheUnrankedFallbackIsOffUnlessAsked(): void {
-		$this->assertFalse((new KeywordChunkSearch(query: 'q', limit: 5))->allowUnrankedFallback);
-		$this->assertTrue((new KeywordChunkSearch(query: 'q', limit: 5, allowUnrankedFallback: true))->allowUnrankedFallback);
+		$this->assertFalse((new KeywordChunkSearch(query: 'q', limit: 5))->unrankedFallback);
+		$this->assertTrue((new KeywordChunkSearch(query: 'q', limit: 5, unrankedFallback: true))->unrankedFallback);
 	}//end testTheUnrankedFallbackIsOffUnlessAsked()
 }//end class

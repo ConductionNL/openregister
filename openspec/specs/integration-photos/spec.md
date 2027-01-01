@@ -15,6 +15,7 @@ The system SHALL register `PhotosProvider` with id='photos', group='docs', requi
 
 - **WHEN** the integration registry is built
 - **THEN** the system MUST register `PhotosProvider` with id='photos', group='docs', requiredApp='photos', storage='link-table'
+- @e2e exclude a provider method's return value with no screen of its own; asserted by LeafProvidersMetadataTest::testGreenfieldProviderContract (photos row)
 
 ### Requirement: Photos is Filtered Files View
 
@@ -46,6 +47,20 @@ Admin setting SHALL allow stripping GPS data from EXIF at link time. Default OFF
 - **THEN** the stored `exif_metadata` MUST NOT contain GPS coordinates
 - **AND** the original file MUST NOT be modified
 
+#### Scenario: Turning stripping on clears the coordinates of rows nobody views again
+
+- **GIVEN** cached EXIF rows that hold GPS tags
+- **WHEN** an administrator turns `photos.stripGps` on
+- **THEN** a background job MUST remove the GPS tags from every stored row, without reading the photo files
+- @e2e exclude background job over database rows, covered by PhotoGpsSweepTest, PhotoGpsSweepJobTest and ConfigurationSettingsHandlerPhotosTest
+
+#### Scenario: An empty value does not change the switch
+
+- **GIVEN** `photos.stripGps` is on
+- **WHEN** the settings are saved with `stripGps` as an empty string
+- **THEN** the switch MUST stay on
+- @e2e exclude settings-handler rule, covered by ConfigurationSettingsHandlerPhotosTest
+
 ### Requirement: Widget Surfaces
 
 The system SHALL render the standard four surfaces with grid/strip appropriate to each.
@@ -54,6 +69,7 @@ The system SHALL render the standard four surfaces with grid/strip appropriate t
 
 - **WHEN** the Photos integration renders
 - **THEN** the system MUST provide the standard four surfaces with grid/strip appropriate to each
+- @e2e tests/e2e/ci/integration-photos-tab.spec.ts
 
 ### Requirement: Reference-Property Auto-Rendering
 
@@ -72,4 +88,5 @@ The system SHALL expose `requiresPermission() === null`; file permissions apply.
 
 - **WHEN** `requiresPermission()` is evaluated for the Photos provider
 - **THEN** it MUST return `null` so that file permissions apply
+- @e2e exclude a provider method's return value with no screen of its own; asserted by LeafProvidersMetadataTest::testGreenfieldProviderContract (requiresPermission is null for every leaf, photos included)
 

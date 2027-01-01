@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Notification;
+namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 
 use DateTime;
 use OCA\OpenRegister\Notifications\BackgroundJob\NotificationQueueFlushJob;
@@ -24,6 +24,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\MessageRendering;
 use OCA\OpenRegister\Notifications\Service\Notification\DispatchThrottle;
 use OCA\OpenRegister\Notifications\Service\Notification\DeliveryHold;
 use OCA\OpenRegister\Notifications\Service\Notification\NcNotificationSender;
+use OCA\OpenRegister\Notifications\Service\Notification\NcWebPushQueue;
 use OCA\OpenRegister\Notifications\Service\Notification\EmailSender;
 use OCA\OpenRegister\Notifications\Service\Notification\TalkSender;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver;
@@ -59,7 +60,7 @@ use Psr\Log\LoggerInterface;
  * fake of `QueuedNotificationMapper`, so the test exercises the actual
  * queue → flush contract rather than asserting on mock call shapes only.
  *
- * @spec openspec/changes/notification-delivery-windows/specs/notificatie-engine/spec.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 class NotificationDeliveryWindowIntegrationTest extends TestCase {
 	/**
@@ -150,7 +151,7 @@ class NotificationDeliveryWindowIntegrationTest extends TestCase {
 				ncSender: new NcNotificationSender(
 					notificationManager: $notificationManager,
 					logger: $this->createMock(LoggerInterface::class),
-					userManager: $userManager
+					webPush: new NcWebPushQueue(userManager: $userManager)
 				),
 				emailSender: new EmailSender(
 					userManager: $userManager,

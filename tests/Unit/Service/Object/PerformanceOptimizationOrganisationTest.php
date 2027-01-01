@@ -15,6 +15,9 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Service\Object\PerformanceOptimizationHandler;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -22,10 +25,9 @@ use RuntimeException;
 /**
  * Pins getActiveOrganisationForContext(): the uuid it returns and what it logs
  * when there is an organisation, none, or the lookup fails.
- *
- * @covers \OCA\OpenRegister\Service\Object\PerformanceOptimizationHandler
- * @uses   \OCA\OpenRegister\Db\Organisation
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\PerformanceOptimizationHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
 class PerformanceOptimizationOrganisationTest extends TestCase {
 
 	/**
@@ -39,9 +41,7 @@ class PerformanceOptimizationOrganisationTest extends TestCase {
 		];
 	}//end cases()
 
-	/**
-	 * @dataProvider cases
-	 */
+	#[DataProvider('cases')]
 	public function testActiveOrganisation(mixed $answer, ?string $expected, array $logs): void {
 		$organisations = $this->createMock(OrganisationServiceInterface::class);
 		if ($answer === 'throw') {

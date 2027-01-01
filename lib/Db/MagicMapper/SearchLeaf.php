@@ -21,7 +21,7 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 /**
  * One literal search term in its scope, and the raw SQL that matches a column against it.
  *
- * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 final class SearchLeaf {
 
@@ -48,7 +48,7 @@ final class SearchLeaf {
 	 *
 	 * @return string The quoted value.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function quote(string $value): string {
 		return $this->scope->connection->quote($value);
@@ -62,7 +62,7 @@ final class SearchLeaf {
 	 *
 	 * @return string The SQL condition.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function similarity(string $plain, string $text): string {
 		$column = $plain;
@@ -90,7 +90,7 @@ final class SearchLeaf {
 	 *
 	 * @return string The SQL condition for this column.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function columnMatch(string $column, string $likePattern): string {
 		if ($this->scope->folding !== null) {
@@ -98,13 +98,7 @@ final class SearchLeaf {
 		}
 
 		if ($this->scope->isPostgres === true) {
-			// ILIKE is always case-insensitive on PostgreSQL.
-			$expression = "{$column}::text";
-			if ($this->nullSafe === true) {
-				$expression = "COALESCE({$column}::text, '')";
-			}
-
-			return "{$expression} ILIKE {$likePattern}";
+			return $this->postgresMatch(column: $column, likePattern: $likePattern);
 		}
 
 		// CAST + LOWER on both sides keeps MySQL case-insensitive regardless of
@@ -116,4 +110,21 @@ final class SearchLeaf {
 
 		return "{$expression} LIKE LOWER({$likePattern})";
 	}//end columnMatch()
+
+	/**
+	 * The PostgreSQL match of a column against a LIKE pattern: ILIKE is always case-insensitive there.
+	 *
+	 * @param string $column      The quoted column.
+	 * @param string $likePattern The quoted pattern.
+	 *
+	 * @return string
+	 */
+	private function postgresMatch(string $column, string $likePattern): string {
+		$expression = "{$column}::text";
+		if ($this->nullSafe === true) {
+			$expression = "COALESCE({$column}::text, '')";
+		}
+
+		return "{$expression} ILIKE {$likePattern}";
+	}//end postgresMatch()
 }//end class

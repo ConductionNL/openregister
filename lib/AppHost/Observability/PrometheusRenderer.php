@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\AppHost\Observability;
 /**
  * Renders metric samples to Prometheus text exposition format 0.0.4.
  *
- * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.1
+ * @spec openspec/specs/apphost-observability/spec.md
  */
 class PrometheusRenderer {
 	/**
@@ -46,7 +46,7 @@ class PrometheusRenderer {
 	 *
 	 * @return string Prometheus text exposition.
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.1
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	public function render(string $appId, array $samples): string {
 		$prefix = $this->sanitizePrefix(appId: $appId);
@@ -69,11 +69,7 @@ class PrometheusRenderer {
 	 * @return string[]
 	 */
 	private function familyLines(string $metricName, MetricSample $sample): array {
-		$metricType = 'gauge';
-		if ($sample->type === 'counter') {
-			$metricType = 'counter';
-		}
-
+		$metricType = self::metricTypeOf(sample: $sample);
 		$lines   = [];
 		$lines[] = '# HELP ' . $metricName . ' ' . $this->escapeHelp(text: $sample->help);
 		$lines[] = '# TYPE ' . $metricName . ' ' . $metricType;
@@ -81,12 +77,52 @@ class PrometheusRenderer {
 		foreach ($sample->samples as $point) {
 			$labels  = $point['labels'];
 			$value   = $point['value'];
-			$lines[] = $metricName . $this->renderLabels(labels: $labels) . ' ' . $this->renderValue(value: $value);
+			$suffix  = $this->pointSuffix(metricType: $metricType, point: $point);
+			$lines[] = $metricName . $suffix . $this->renderLabels(labels: $labels) . ' ' . $this->renderValue(value: $value);
 		}
 
 		$lines[] = '';
 		return $lines;
 	}//end familyLines()
+
+	/**
+	 * The Prometheus type of a sample: counter and histogram as declared, anything else a gauge.
+	 *
+	 * @param MetricSample $sample The sample.
+	 *
+	 * @return string
+	 */
+	private static function metricTypeOf(MetricSample $sample): string {
+		if (in_array($sample->type, ['counter', 'histogram'], true) === true) {
+			return $sample->type;
+		}
+
+		return 'gauge';
+	}//end metricTypeOf()
+
+	/**
+	 * The series suffix of one point of a family.
+	 *
+	 * A histogram family is three series: `_bucket` (one point per `le`
+	 * boundary), `_sum` and `_count`. A histogram point names its series in
+	 * an optional `suffix` key; any other value, and any suffix on a gauge or
+	 * counter point, is ignored, so a point can never rename its family.
+	 *
+	 * @param string              $metricType The rendered TYPE of the family.
+	 * @param array<string,mixed> $point      One point.
+	 *
+	 * @return string The suffix, or an empty string.
+	 *
+	 * @spec openspec/specs/production-observability/spec.md
+	 */
+	private function pointSuffix(string $metricType, array $point): string {
+		$suffix = $point['suffix'] ?? '';
+		if ($metricType !== 'histogram' || in_array($suffix, ['_bucket', '_sum', '_count'], true) === false) {
+			return '';
+		}
+
+		return $suffix;
+	}//end pointSuffix()
 
 	/**
 	 * Sanitise the app id into a Prometheus-safe metric prefix `[a-z0-9_]`.

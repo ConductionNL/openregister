@@ -121,7 +121,7 @@ class DeleteObjectCascadeChildChecksTest extends TestCase {
 
 		$this->parent = $this->entity(uuid: 'parent-uuid', schema: '10', object: ['kid' => 'child-uuid']);
 
-		$this->objectMapper->method('findAcrossAllSources')->willReturn(
+		$this->objectMapper->method('findAcross')->willReturn(
 			['object' => $this->parent, 'register' => $this->register, 'schema' => $this->parentSchema]
 		);
 		$this->objectMapper->method('update')->willReturnArgument(0);
@@ -169,16 +169,19 @@ class DeleteObjectCascadeChildChecksTest extends TestCase {
 		$settings->method('getRetentionSettingsOnly')->willReturn(['auditTrailsEnabled' => false]);
 
 		return new DeleteObject(
-			$this->objectMapper,
-			$this->createMock(CacheHandler::class),
-			new AuditRecording($this->createMock(AuditTrailMapper::class), $this->createMock(LoggerInterface::class)),
-			$settings,
-			new DeletionIntegrity($this->integrity, $this->db),
-			new DeletionAttribution($userSession, $this->createMock(OrganisationMapper::class), $this->createMock(LoggerInterface::class)),
-			null,
-			null,
-			null,
-			new DeleteRowRules($this->permissions, $this->container)
+			store: new \OCA\OpenRegister\Service\Object\DeletionStore(
+				objectEntityMapper: $this->objectMapper,
+				cacheHandler: $this->createMock(CacheHandler::class)
+			),
+			recording: new \OCA\OpenRegister\Service\Object\DeletionRecording(
+				audit: new AuditRecording($this->createMock(AuditTrailMapper::class), $this->createMock(LoggerInterface::class)),
+				settingsService: $settings,
+				attribution: new DeletionAttribution($userSession, $this->createMock(OrganisationMapper::class), $this->createMock(LoggerInterface::class))
+			),
+			checks: new \OCA\OpenRegister\Service\Object\DeletionChecks(
+				integrity: new DeletionIntegrity($this->integrity, $this->db),
+				rowRules: new DeleteRowRules($this->permissions, $this->container)
+			)
 		);
 	}//end handler()
 
@@ -451,7 +454,7 @@ class DeleteObjectCascadeChildChecksTest extends TestCase {
 	 */
 	public function testTheChildrenRollBackWhenTheRootDeleteFails(): void {
 		$this->objectMapper = $this->createMock(MagicMapper::class);
-		$this->objectMapper->method('findAcrossAllSources')->willReturn(
+		$this->objectMapper->method('findAcross')->willReturn(
 			['object' => $this->parent, 'register' => $this->register, 'schema' => $this->parentSchema]
 		);
 		$this->objectMapper->method('update')->willThrowException(new RuntimeException('write failed'));
@@ -463,4 +466,27 @@ class DeleteObjectCascadeChildChecksTest extends TestCase {
 		$this->expectExceptionMessage('write failed');
 		$this->deleteParent();
 	}//end testTheChildrenRollBackWhenTheRootDeleteFails()
+
+	/**
+	 * When a cascade operation fails, the transaction rolls back before the root is written.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-cascade-deletion-within-database-transaction
+	 * @e2e deletion-audit-trail::cascade-deletion-within-database-transaction
+	 *
+	 * @return void
+	 */
+	public function testAFailingCascadeRollsBackAndLeavesTheRootUnwritten(): void {
+		$this->integrity = $this->createMock(ReferentialIntegrityService::class);
+		$this->integrity->method('hasIncomingOnDeleteReferences')->willReturn(false);
+		$this->integrity->expects($this->once())->method('applyDeletionActions')
+			->willThrowException(new RuntimeException('cascade failed'));
+		$this->childIs($this->entity(uuid: 'child-uuid', schema: '20'));
+		$this->objectMapper->expects($this->never())->method('update');
+		$this->db->expects($this->once())->method('beginTransaction');
+		$this->db->expects($this->once())->method('rollBack');
+		$this->db->expects($this->never())->method('commit');
+
+		$this->expectExceptionMessage('cascade failed');
+		$this->deleteParent();
+	}//end testAFailingCascadeRollsBackAndLeavesTheRootUnwritten()
 }//end class

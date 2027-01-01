@@ -27,7 +27,7 @@ use OCA\OpenRegister\AppHost\IMetricsProvider;
  * Integrations joins the gauges under the app's provider alias; Processes keeps
  * the tasks and binds its task metrics provider in its own wiring.
  *
- * @spec openspec/changes/production-observability
+ * @spec openspec/specs/production-observability/spec.md
  */
 interface TaskGaugeInterface extends IMetricsProvider {
 }//end interface

@@ -9,7 +9,7 @@
  * This test makes that drift a red build instead of a wrong page:
  *
  *  - the event ids in the page's catalogue table equal the ids in
- *    `EventCatalogService::CATALOG`, read from the constant itself;
+ *    `EventCatalogService::catalog()`, read from the class itself;
  *  - every `openregister.*` node id the built-in registration listener
  *    registers is named in the page, and every `openregister.*` id the page
  *    names is one the listener registers;
@@ -29,7 +29,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-engine-docs/specs/flow-engine-docs/spec.md
+ * @spec openspec/specs/flow-engine-docs/spec.md
  */
 
 declare(strict_types=1);
@@ -42,6 +42,7 @@ use OCA\OpenRegister\Service\Flow\IFlowNode;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use ReflectionMethod;
 use ReflectionNamedType;
 
 /**
@@ -94,12 +95,12 @@ class FlowsDocumentationTest extends TestCase {
 	}
 
 	/**
-	 * The event ids in EventCatalogService::CATALOG, read from the constant.
+	 * The event ids in EventCatalogService::catalog(), read from the class.
 	 *
 	 * @return list<string> The ids, sorted.
 	 */
 	private static function catalogueEventIds(): array {
-		$catalog = (new ReflectionClass(EventCatalogService::class))->getConstant('CATALOG');
+		$catalog = (new ReflectionMethod(EventCatalogService::class, 'catalog'))->invoke(null);
 		$ids     = array_map(static fn (array $entry): string => $entry['id'], (array)$catalog);
 		sort($ids);
 
@@ -203,7 +204,7 @@ class FlowsDocumentationTest extends TestCase {
 		$this->assertSame(
 			$catalogue,
 			$documented,
-			'The event table in docs/features/flows.md must list exactly the ids in EventCatalogService::CATALOG. '
+			'The event table in docs/features/flows.md must list exactly the ids in EventCatalogService::catalog(). '
 			. 'Missing from the doc: ' . implode(', ', array_diff($catalogue, $documented)) . '. '
 			. 'Not in the catalogue: ' . implode(', ', array_diff($documented, $catalogue)) . '.'
 		);

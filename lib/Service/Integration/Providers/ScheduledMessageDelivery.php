@@ -20,6 +20,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Integration\Providers;
 
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ScheduledMessageDeliveryInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageDispatcherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\OutboundMessage;
 
 /**
  * Answers the Notifications delivery port with one outbound message.
@@ -28,7 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\Notifications\ScheduledMessageDeliveryInte
  * the sweep used to make itself; a throw from the dispatcher reaches the
  * sweep unchanged.
  *
- * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
+ * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
  */
 final class ScheduledMessageDelivery implements ScheduledMessageDeliveryInterface {
 
@@ -49,8 +51,9 @@ final class ScheduledMessageDelivery implements ScheduledMessageDeliveryInterfac
 	 *
 	 * @return array<string, mixed> The dispatcher's answer.
 	 *
-	 * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
 	 */
+	#[\Override]
 	public function deliver(array $message): array {
 		return $this->dispatcher->dispatch(
 			source: (string)($message['source'] ?? ''),

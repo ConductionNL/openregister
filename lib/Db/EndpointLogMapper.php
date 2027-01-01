@@ -54,7 +54,6 @@ use OCP\IDBConnection;
  * @method EndpointLog update(Entity $entity)
  * @method EndpointLog insertOrUpdate(Entity $entity)
  * @method EndpointLog delete(Entity $entity)
- * @method EndpointLog find(int $id)
  * @method EndpointLog findEntity(IQueryBuilder $query)
  * @method EndpointLog[] findAll(int|null $limit=null, int|null $offset=null)
  * @method list<EndpointLog> findEntities(IQueryBuilder $query)
@@ -85,9 +84,8 @@ class EndpointLogMapper extends QBMapper implements EndpointLogMapperInterface {
 	 * Retrieves all execution logs for a specific endpoint with optional pagination.
 	 * Results are ordered by creation date descending (newest first).
 	 *
-	 * @param int $endpointId Endpoint ID to filter logs by
-	 * @param int|null $limit Maximum number of results to return (null = no limit)
-	 * @param int|null $offset Starting offset for pagination (null = no offset)
+	 * @param int            $endpointId Endpoint ID to filter logs by
+	 * @param ListQuery|null $query      The page; null or unbounded for no limit, a null offset for none
 	 *
 	 * @return EndpointLog[]
 	 *
@@ -95,9 +93,52 @@ class EndpointLogMapper extends QBMapper implements EndpointLogMapperInterface {
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-per-entity-statistics-and-endpoint-delivery-log-api
 	 */
-	public function findByEndpoint(int $endpointId, ?int $limit = null, ?int $offset = null): array {
-		return $this->findByEndpoints(endpointIds: [$endpointId], query: self::page(limit: $limit, offset: $offset));
+	#[\Override]
+	public function findByEndpoint(int $endpointId, ?ListQuery $query = null): array {
+		return $this->findByEndpoints(endpointIds: [$endpointId], query: ($query ?? ListQuery::unbounded()));
 	}//end findByEndpoint()
+
+	/**
+	 * The number of logs findByEndpoints() lists unbounded, counted in the database.
+	 *
+	 * @param int[] $endpointIds Endpoint IDs; an empty list matches nothing
+	 *
+	 * @return int The number of logs.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-log-lists-count-in-the-database/tasks.md#task-1.1
+	 */
+	#[\Override]
+	public function countByEndpoints(array $endpointIds): int {
+		if ($endpointIds === []) {
+			return 0;
+		}
+
+		$qb = $this->db->getQueryBuilder();
+		$qb->select($qb->createFunction('COUNT(*)'))
+			->from($this->getTableName())
+			->where($this->endpointIdIn(qb: $qb, endpointIds: $endpointIds));
+
+		$result = $qb->executeQuery();
+		$count  = (int) $result->fetchOne();
+		$result->closeCursor();
+
+		return $count;
+	}//end countByEndpoints()
+
+	/**
+	 * The condition that matches the logs of any of the given endpoints.
+	 *
+	 * @param IQueryBuilder $qb          The query the condition is for; it binds the ids.
+	 * @param int[]         $endpointIds The endpoint ids, at least one.
+	 *
+	 * @return string The condition.
+	 */
+	private function endpointIdIn(IQueryBuilder $qb, array $endpointIds): string {
+		return $qb->expr()->in(
+			'endpoint_id',
+			$qb->createNamedParameter(array_values($endpointIds), IQueryBuilder::PARAM_INT_ARRAY)
+		);
+	}//end endpointIdIn()
 
 	/**
 	 * Find logs of any of the given endpoints, newest first
@@ -122,12 +163,7 @@ class EndpointLogMapper extends QBMapper implements EndpointLogMapperInterface {
 		// Step 2: Build SELECT query with endpoint ID filter.
 		$qb->select('*')
 			->from($this->getTableName())
-			->where(
-				$qb->expr()->in(
-					'endpoint_id',
-					$qb->createNamedParameter(array_values($endpointIds), IQueryBuilder::PARAM_INT_ARRAY)
-				)
-			)
+			->where($this->endpointIdIn(qb: $qb, endpointIds: $endpointIds))
 			->orderBy('created', 'DESC');
 
 		// Step 3: Apply pagination: a limit and an offset, each only when given.
@@ -157,18 +193,6 @@ class EndpointLogMapper extends QBMapper implements EndpointLogMapperInterface {
 	}//end applyPaging()
 
 	/**
-	 * The listing of a limit and an offset, each optional.
-	 *
-	 * @param int|null $limit  Maximum rows, or null for no limit.
-	 * @param int|null $offset Rows to skip, or null for none.
-	 *
-	 * @return ListQuery The page.
-	 */
-	private static function page(?int $limit, ?int $offset): ListQuery {
-		return new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: $offset);
-	}//end page()
-
-	/**
 	 * One page of logs, and their total, of the given visible endpoints or of one of them
 	 *
 	 * @param EndpointLogScope $scope The endpoints the caller can see, optionally narrowed to one
@@ -178,6 +202,7 @@ class EndpointLogMapper extends QBMapper implements EndpointLogMapperInterface {
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-per-entity-statistics-and-endpoint-delivery-log-api
 	 */
+	#[\Override]
 	public function findPageWithin(EndpointLogScope $scope, ListQuery $query): array {
 		return $this->findPage(endpointIds: $scope->endpointIds(), query: $query);
 	}//end findPageWithin()
@@ -192,10 +217,11 @@ class EndpointLogMapper extends QBMapper implements EndpointLogMapperInterface {
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-per-entity-statistics-and-endpoint-delivery-log-api
 	 */
+	#[\Override]
 	public function findPage(array $endpointIds, ListQuery $query): array {
 		return [
 			$this->findByEndpoints(endpointIds: $endpointIds, query: $query),
-			count($this->findByEndpoints(endpointIds: $endpointIds, query: ListQuery::unbounded())),
+			$this->countByEndpoints(endpointIds: $endpointIds),
 		];
 	}//end findPage()
 
@@ -235,10 +261,27 @@ class EndpointLogMapper extends QBMapper implements EndpointLogMapperInterface {
 	 *
 	 * @psalm-return array{total: int, success: int, failed: int}
 	 */
+	#[\Override]
 	public function getStatistics(?int $endpointId = null): array {
-		$qb = $this->db->getQueryBuilder();
+		$total   = $this->countLogs(endpointId: $endpointId);
+		$success = $this->countSuccessful(endpointId: $endpointId);
 
-		// Total logs.
+		return [
+			'total'   => $total,
+			'success' => $success,
+			'failed'  => $total - $success,
+		];
+	}//end getStatistics()
+
+	/**
+	 * Count the logs, of one endpoint or of all.
+	 *
+	 * @param int|null $endpointId The endpoint, null for all.
+	 *
+	 * @return int The number of logs.
+	 */
+	private function countLogs(?int $endpointId): int {
+		$qb = $this->db->getQueryBuilder();
 		$qb->select($qb->func()->count('*', 'total'))
 			->from($this->getTableName());
 
@@ -246,12 +289,17 @@ class EndpointLogMapper extends QBMapper implements EndpointLogMapperInterface {
 			$qb->where($qb->expr()->eq('endpoint_id', $qb->createNamedParameter($endpointId, IQueryBuilder::PARAM_INT)));
 		}
 
-		$result = $qb->executeQuery();
-		$row = $result->fetch();
-		$total = (int)($row['total'] ?? 0);
-		$result->closeCursor();
+		return $this->fetchCount(qb: $qb, alias: 'total');
+	}//end countLogs()
 
-		// Success logs.
+	/**
+	 * Count the logs with a 2xx status code, of one endpoint or of all.
+	 *
+	 * @param int|null $endpointId The endpoint, null for all.
+	 *
+	 * @return int The number of successful logs.
+	 */
+	private function countSuccessful(?int $endpointId): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select($qb->func()->count('*', 'success'))
 			->from($this->getTableName())
@@ -262,18 +310,22 @@ class EndpointLogMapper extends QBMapper implements EndpointLogMapperInterface {
 			$qb->andWhere($qb->expr()->eq('endpoint_id', $qb->createNamedParameter($endpointId, IQueryBuilder::PARAM_INT)));
 		}
 
+		return $this->fetchCount(qb: $qb, alias: 'success');
+	}//end countSuccessful()
+
+	/**
+	 * Run a count query and read its one value.
+	 *
+	 * @param IQueryBuilder $qb    The count query.
+	 * @param string        $alias The alias of the counted column.
+	 *
+	 * @return int The count, 0 when the query returned no row.
+	 */
+	private function fetchCount(IQueryBuilder $qb, string $alias): int {
 		$result = $qb->executeQuery();
-		$row = $result->fetch();
-		$success = (int)($row['success'] ?? 0);
+		$row    = $result->fetch();
 		$result->closeCursor();
 
-		// Failed logs.
-		$failed = $total - $success;
-
-		return [
-			'total' => $total,
-			'success' => $success,
-			'failed' => $failed,
-		];
-	}//end getStatistics()
+		return (int)($row[$alias] ?? 0);
+	}//end fetchCount()
 }//end class

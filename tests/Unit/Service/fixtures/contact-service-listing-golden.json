@@ -401,6 +401,14 @@
         },
         "calls": []
     },
+    "create session ends before the addressbook": {
+        "result": {
+            "throws": "Exception",
+            "message": "No addressbook found",
+            "code": 0
+        },
+        "calls": []
+    },
     "create no addressbook": {
         "result": {
             "throws": "Exception",

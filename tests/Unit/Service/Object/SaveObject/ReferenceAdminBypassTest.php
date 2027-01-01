@@ -28,14 +28,17 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every condition of the bypass, one at a time.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\ReferenceAdminBypass
- * @uses   \OCA\OpenRegister\Service\Rbac\AdminGate
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceAdminBypass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AdminGate::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ReferenceAdminBypassTest extends TestCase {
 
 	/**

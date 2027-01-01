@@ -74,24 +74,17 @@ final class RevealValuesStayOutOfRelationsTest extends TestCase {
 	}//end testANestedKeyOfTheSameNameIsStillIndexed()
 
 	public function testTheRepairDropsRevealPathsAndValuesAndLeavesACleanIndexAlone(): void {
-		$byPath = RevealRelations::withoutRevealValues(
-			relations: ['sourceCase' => self::CASE_UUID, 'moderator' => self::MODERATOR_UUID, 'moderator.0' => self::MODERATOR_UUID],
-			properties: ['moderator'],
-			values: [self::MODERATOR_UUID]
-		);
-		$asList = RevealRelations::withoutRevealValues(
-			relations: [self::CASE_UUID, self::MODERATOR_UUID],
-			properties: ['moderator'],
-			values: [self::MODERATOR_UUID]
-		);
-		$clean = RevealRelations::withoutRevealValues(
-			relations: ['sourceCase' => self::CASE_UUID],
-			properties: ['moderator'],
-			values: [self::MODERATOR_UUID]
-		);
+		$byPath = (new RevealRelations(properties: ['moderator'], values: [self::MODERATOR_UUID]))->withoutRevealValues(relations: ['sourceCase' => self::CASE_UUID, 'moderator' => self::MODERATOR_UUID, 'moderator.0' => self::MODERATOR_UUID]);
+		$asList = (new RevealRelations(properties: ['moderator'], values: [self::MODERATOR_UUID]))->withoutRevealValues(relations: [self::CASE_UUID, self::MODERATOR_UUID]);
+		$clean = (new RevealRelations(properties: ['moderator'], values: [self::MODERATOR_UUID]))->withoutRevealValues(relations: ['sourceCase' => self::CASE_UUID]);
 
 		$this->assertSame(['sourceCase' => self::CASE_UUID], $byPath);
 		$this->assertSame([self::CASE_UUID], $asList);
 		$this->assertNull($clean);
 	}//end testTheRepairDropsRevealPathsAndValuesAndLeavesACleanIndexAlone()
+
+	public function testTheRepairLeavesAMissingOrEmptyIndexAlone(): void {
+		$this->assertNull((new RevealRelations(properties: ['moderator'], values: [self::MODERATOR_UUID]))->withoutRevealValues(relations: null));
+		$this->assertNull((new RevealRelations(properties: ['moderator'], values: [self::MODERATOR_UUID]))->withoutRevealValues(relations: []));
+	}//end testTheRepairLeavesAMissingOrEmptyIndexAlone()
 }//end class

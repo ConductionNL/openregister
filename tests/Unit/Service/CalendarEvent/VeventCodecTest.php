@@ -10,16 +10,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\CalendarEvent;
 use DateTime;
 use Exception;
 use OCA\OpenRegister\Service\CalendarEvent\VeventCodec;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Sabre\VObject\Reader;
 use OCA\OpenRegister\Service\CalendarEvent\VeventDraft;
 use OCA\OpenRegister\Service\CalendarEvent\CalendarObjectAddress;
 
-/**
- * @covers \OCA\OpenRegister\Service\CalendarEvent\VeventCodec
- * @uses \OCA\OpenRegister\Service\CalendarEvent\CalendarObjectAddress
- * @uses \OCA\OpenRegister\Service\CalendarEvent\VeventDraft
- */
+#[CoversClass(\OCA\OpenRegister\Service\CalendarEvent\VeventCodec::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarEvent\CalendarObjectAddress::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarEvent\VeventDraft::class)]
 class VeventCodecTest extends TestCase {
 
 	public function testWrittenEventReadsBackWithItsLink(): void {
@@ -27,7 +27,7 @@ class VeventCodecTest extends TestCase {
 		$ics = $codec->calendarDataOf(new VeventDraft('UID1', new DateTime('2026-03-01T09:00:00+00:00'), ['summary' => 'A; b', 'location' => 'Zaal, 2', 'attendees' => ['a@example.org']], ['registerId' => 3, 'schemaId' => 4, 'objectUuid' => 'obj-1', 'objectTitle' => 'Zaak']));
 
 		$this->assertStringContainsString("SUMMARY:A\; b\r\n", $ics);
-		$this->assertStringContainsString('LINK;LINKREL="related";LABEL="Zaak";VALUE=URI:/apps/openregister/api/objects/3/4/obj-1', $ics);
+		$this->assertStringContainsString('LINK;LINKREL="related";LABEL="Zaak";VALUE=URI:/apps/openregister/api/v1/objects/3/4/obj-1', $ics);
 
 		$event = $codec->eventArrayAt(Reader::read($ics)->VEVENT, new CalendarObjectAddress('7', 'UID1.ics'));
 		$this->assertSame('UID1', $event['uid']);

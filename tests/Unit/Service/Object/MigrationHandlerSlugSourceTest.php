@@ -20,35 +20,39 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Object\DataManipulationHandler;
 use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\Object\UtilityHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The ownership check compares the object's stored register and schema with the ids of the
  * loaded source entities, whatever form the caller named them in.
- *
- * @covers \OCA\OpenRegister\Service\Object\MigrationHandler
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Object\MigrationRun
- * @uses   \OCA\OpenRegister\Service\Object\MigrationSide
- * @uses   \OCA\OpenRegister\Service\Object\MoveAddress
- * @uses   \OCA\OpenRegister\Service\Object\MoveObject
- * @uses   \OCA\OpenRegister\Service\Object\ObjectMove
- * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Event\AbstractPreWriteObjectEvent
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectMigration
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Service\Object\FileWriteGuard
- * @uses \OCA\OpenRegister\Service\Object\MigrationMapping
- * @uses \OCA\OpenRegister\Service\Object\MigrationStorage
- * @uses \OCA\OpenRegister\Service\Object\ObjectChangeRecording
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\MigrationHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\MigrationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\MigrationSide::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\MoveAddress::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\MoveObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectMove::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractPreWriteObjectEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectMigration::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\FileWriteGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\MigrationMapping::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\MigrationStorage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectChangeRecording::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChange::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails::class)]
 class MigrationHandlerSlugSourceTest extends TestCase {
 
 	use BuildsMigrationHandler;
@@ -68,12 +72,12 @@ class MigrationHandlerSlugSourceTest extends TestCase {
 	public function testSlugSourceMigratesAnObjectThatLivesThere(): void {
 		$report = $this->migrate(sourceRegister: 'src-register', sourceSchema: 'src-schema', register: '1', schema: '2');
 
-		$this->assertSame(expected: 1, actual: $report['statistics']['objectsMigrated']);
-		$this->assertSame(expected: 0, actual: $report['statistics']['objectsFailed']);
-		$this->assertSame(expected: [], actual: $report['errors']);
-		$this->assertCount(expectedCount: 1, haystack: $this->updated);
-		$this->assertSame(expected: '30', actual: $this->updated[0]->getRegister());
-		$this->assertSame(expected: '40', actual: $this->updated[0]->getSchema());
+		$this->assertSame(1, $report['statistics']['objectsMigrated']);
+		$this->assertSame(0, $report['statistics']['objectsFailed']);
+		$this->assertSame([], $report['errors']);
+		$this->assertCount(1, $this->updated);
+		$this->assertSame('30', $this->updated[0]->getRegister());
+		$this->assertSame('40', $this->updated[0]->getSchema());
 	}//end testSlugSourceMigratesAnObjectThatLivesThere()
 
 	/**
@@ -84,8 +88,8 @@ class MigrationHandlerSlugSourceTest extends TestCase {
 	public function testIdSourceMigratesAnObjectThatLivesThere(): void {
 		$report = $this->migrate(sourceRegister: 1, sourceSchema: '2', register: '1', schema: '2');
 
-		$this->assertSame(expected: 1, actual: $report['statistics']['objectsMigrated']);
-		$this->assertCount(expectedCount: 1, haystack: $this->updated);
+		$this->assertSame(1, $report['statistics']['objectsMigrated']);
+		$this->assertCount(1, $this->updated);
 	}//end testIdSourceMigratesAnObjectThatLivesThere()
 
 	/**
@@ -98,10 +102,10 @@ class MigrationHandlerSlugSourceTest extends TestCase {
 			$this->updated = [];
 			$report = $this->migrate(sourceRegister: 'src-register', sourceSchema: 'src-schema', register: $register, schema: $schema);
 
-			$this->assertSame(expected: 0, actual: $report['statistics']['objectsMigrated']);
-			$this->assertSame(expected: 1, actual: $report['statistics']['objectsFailed']);
-			$this->assertStringContainsString(needle: 'does not belong', haystack: $report['errors'][0]);
-			$this->assertSame(expected: [], actual: $this->updated);
+			$this->assertSame(0, $report['statistics']['objectsMigrated']);
+			$this->assertSame(1, $report['statistics']['objectsFailed']);
+			$this->assertStringContainsString('does not belong', $report['errors'][0]);
+			$this->assertSame([], $this->updated);
 		}
 	}//end testSlugSourceRefusesAnObjectThatLivesElsewhere()
 
@@ -127,7 +131,7 @@ class MigrationHandlerSlugSourceTest extends TestCase {
 			'register' => ['src-register' => 1, '1' => 1, 'target' => 30],
 			'schema'   => ['src-schema' => 2, '2' => 2, 'target' => 40],
 		];
-		$utility = $this->createMock(originalClassName: UtilityHandler::class);
+		$utility = $this->createMock(UtilityHandler::class);
 		$utility->method('normalizeEntity')->willReturnCallback(
 			static function ($entity, string $type) use ($entities) {
 				$loaded = new Register();
@@ -140,9 +144,9 @@ class MigrationHandlerSlugSourceTest extends TestCase {
 			}
 		);
 
-		$mapper = $this->createMock(originalClassName: MagicMapper::class);
+		$mapper = $this->createMock(MagicMapper::class);
 		$mapper->method('findMultiple')->willReturn([$object]);
-		$mapper->method('findInRegisterSchemaTable')->willReturn($object);
+		$mapper->method('findInTable')->willReturn($object);
 		$mapper->method('update')->willReturnCallback(
 			function (ObjectEntity $entity): ObjectEntity {
 				$this->updated[] = $entity;
@@ -150,7 +154,7 @@ class MigrationHandlerSlugSourceTest extends TestCase {
 			}
 		);
 
-		$dataManip = $this->createMock(originalClassName: DataManipulationHandler::class);
+		$dataManip = $this->createMock(DataManipulationHandler::class);
 		$dataManip->method('mapObjectProperties')->willReturn(['title' => 'T']);
 
 		$handler = $this->migrationHandler(mapper: $mapper, utility: $utility, dataManip: $dataManip);

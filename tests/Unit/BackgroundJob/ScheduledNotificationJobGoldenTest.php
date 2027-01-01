@@ -13,6 +13,7 @@ use DateTime;
 use OCA\OpenRegister\Notifications\BackgroundJob\ScheduledNotificationDelivery;
 use OCA\OpenRegister\Notifications\BackgroundJob\ScheduledNotificationJob;
 use OCA\OpenRegister\Notifications\BackgroundJob\ScheduledObjectSources;
+use OCA\OpenRegister\Notifications\BackgroundJob\ScheduledScanTables;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Notifications\Db\NotificationDedupeState;
 use OCA\OpenRegister\Notifications\Db\NotificationDedupeStateMapper;
@@ -25,13 +26,13 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
-use OCA\OpenRegister\Db\SchemaCatalog;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
 
 /**
  * Golden test for ScheduledNotificationJob::run().
@@ -42,27 +43,39 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
  * dispatcher. Times are masked. Compared with
  * fixtures/scheduled-notification-job-golden.json; set UPDATE_GOLDEN=1 to
  * rewrite it.
- *
- * @covers \OCA\OpenRegister\Notifications\BackgroundJob\ScheduledNotificationJob
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterEvaluator
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterParser
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterPosition
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterGrammar
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Notifications\BackgroundJob\ScheduledFire
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Notifications\Db\NotificationDedupeState
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Notifications\BackgroundJob\ScheduledNotificationDelivery
- * @uses \OCA\OpenRegister\Notifications\BackgroundJob\ScheduledObjectSources
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterClause
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterDates
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterTarget
- * @uses \OCA\OpenRegister\Notifications\Db\DedupeSighting
- * @uses \OCA\OpenRegister\Notifications\Db\NotificationDedupeKey
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\BackgroundJob\ScheduledNotificationJob::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterParser::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterPosition::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterGrammar::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\BackgroundJob\ScheduledFire::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\NotificationDedupeState::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\BackgroundJob\ScheduledNotificationDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\BackgroundJob\ScheduledObjectSources::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\BackgroundJob\ScheduledScanTables::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterClause::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterDates::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\DedupeSighting::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\NotificationDedupeKey::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\BackgroundJob\ScheduledDedupeRetention::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\BackgroundJob\ScheduledDedupedDispatch::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\BackgroundJob\ScheduledFireFingerprint::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\BackgroundJob\ScheduledFireState::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\BackgroundJob\ScheduledFireWindow::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\BackgroundJob\ScheduledRuleRun::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\BackgroundJob\ScheduledScanPass::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterOperands::class)]
 class ScheduledNotificationJobGoldenTest extends TestCase
 {
 
@@ -132,7 +145,7 @@ class ScheduledNotificationJobGoldenTest extends TestCase
 
         $job = new ScheduledNotificationJob(
             $this->createMock(ITimeFactory::class),
-            new ScheduledObjectSources(new SchemaCatalog(registers: $this->createMock(RegisterMapperInterface::class), schemas: $this->schemas($case), tables: $this->objects($case)), new ScheduledFilterEvaluator()),
+            new ScheduledObjectSources(new ScheduledScanTables($this->schemas($case), $this->objects($case)), new ScheduledFilterEvaluator()),
             new ScheduledNotificationDelivery($this->dispatcher(), $this->dedupe(), $this->appConfig($case), $this->logger()),
             $factory
         );

@@ -1,4 +1,4 @@
-/**
+/*!
  * The clear dialog's own state: which filters count as active, which are
  * shown, when the count is taken and what closing resets.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import ClearAuditTrails from './ClearAuditTrails.vue'
 import { auditTrailStore, navigationStore } from '../../store/store.js'
 
@@ -30,7 +31,10 @@ jest.mock('vue-material-design-icons/TrashCanOutline.vue', () => ({}))
  */
 function context(state = {}) {
 	const parts = [...(ClearAuditTrails.mixins ?? []), ClearAuditTrails]
-	const ctx = { ...Object.assign({}, ...parts.map((part) => part.data?.call({}))), ...state }
+	const ctx = {
+		...Object.assign({}, ...parts.map((part) => part.data?.call({}))),
+		...state,
+	}
 	for (const [name, method] of Object.entries(
 		Object.assign({}, ...parts.map((part) => part.methods)),
 	)) {
@@ -57,7 +61,11 @@ describe('ClearAuditTrails state', () => {
 	})
 
 	it('ignores null, undefined and empty filter values', () => {
-		auditTrailStore.auditTrailFilters = { action: null, user: undefined, register: '' }
+		auditTrailStore.auditTrailFilters = {
+			action: null,
+			user: undefined,
+			register: '',
+		}
 		const ctx = context()
 
 		expect(ctx.hasActiveFilters).toBe(false)
@@ -65,7 +73,12 @@ describe('ClearAuditTrails state', () => {
 	})
 
 	it('shows only the filters that hold a value, zero included', () => {
-		auditTrailStore.auditTrailFilters = { action: 'update', user: '', register: 0, schema: null }
+		auditTrailStore.auditTrailFilters = {
+			action: 'update',
+			user: '',
+			register: 0,
+			schema: null,
+		}
 		const ctx = context()
 
 		expect(ctx.hasActiveFilters).toBe(true)
@@ -87,7 +100,12 @@ describe('ClearAuditTrails state', () => {
 	it('closes the dialog and resets its outcome', () => {
 		jest.useFakeTimers()
 		const closed = jest.fn()
-		const ctx = context({ success: true, loading: true, error: 'x', successMessage: 'Done' })
+		const ctx = context({
+			success: true,
+			loading: true,
+			error: 'x',
+			successMessage: 'Done',
+		})
 		ctx.closeModalTimeout = setTimeout(closed, 10)
 
 		ctx.closeDialog()

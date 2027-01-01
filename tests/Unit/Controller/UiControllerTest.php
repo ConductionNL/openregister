@@ -10,6 +10,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use OCA\OpenRegister\Controller\UiController;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -45,9 +46,8 @@ class UiControllerTest extends TestCase {
 	 * @param string $method The controller action to invoke.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider spaRouteProvider
 	 */
+	#[DataProvider('spaRouteProvider')]
 	public function testSpaRoutesReturnTemplateResponse(string $method): void {
 		$result = $this->controller->$method();
 
@@ -103,10 +103,6 @@ class UiControllerTest extends TestCase {
 
 	public function testSchemasDetailsServesSpaShell(): void {
 		$this->assertSpaShell($this->controller->schemasDetails());
-	}
-
-	public function testIntegrationsViewServesSpaShell(): void {
-		$this->assertSpaShell($this->controller->integrationsView());
 	}
 
 	public function testTablesServesSpaShell(): void {
@@ -173,6 +169,14 @@ class UiControllerTest extends TestCase {
 		$this->assertSpaShell($this->controller->applicationDetails());
 	}
 
+	public function testApplicationsServesSpaShell(): void {
+		$this->assertSpaShell($this->controller->applications());
+	}
+
+	public function testFilesServesSpaShell(): void {
+		$this->assertSpaShell($this->controller->files());
+	}
+
 	/**
 	 * `objectDetail` is a SEPARATE action from `objects` on purpose — OC's
 	 * router drops a duplicate route name, so `/objects/{register}/{schema}/{id}`
@@ -217,4 +221,20 @@ class UiControllerTest extends TestCase {
 			'endpointLogs' => ['endpointLogs'],
 		];
 	}
-}
+
+	/**
+	 * A boot read that fails serves the error page with status 500 and the reason.
+	 *
+	 * @return void
+	 */
+	public function testAFailingBootReadServesTheErrorPage(): void {
+		$reads = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ShellBootReadsInterface::class);
+		$reads->expects($this->once())->method('provide')->willThrowException(new \Exception('initial state unavailable'));
+
+		$response = (new UiController('openregister', $this->request, $reads))->registers();
+
+		$this->assertSame('error', $response->getTemplateName());
+		$this->assertSame(500, $response->getStatus());
+		$this->assertSame(['error' => 'initial state unavailable'], $response->getParams());
+	}//end testAFailingBootReadServesTheErrorPage()
+}//end class

@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+ * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
  */
 
 declare(strict_types=1);
@@ -55,6 +55,7 @@ class FlowStreamMapper extends QBMapper implements FlowStreamMapperInterface {
 	 *
 	 * @return array<int, FlowStream> The streams.
 	 */
+	#[\Override]
 	public function findByRun(string $runUuid): array {
 		$qb = $this->selectWhere(column: new LinkColumn(name: 'run_uuid', value: $runUuid));
 		$qb->orderBy('ordinal_path', 'ASC')
@@ -71,6 +72,7 @@ class FlowStreamMapper extends QBMapper implements FlowStreamMapperInterface {
 	 *
 	 * @return FlowStream|null The stream, or null when absent.
 	 */
+	#[\Override]
 	public function findByRunAndStream(string $runUuid, string $streamId): ?FlowStream {
 		$qb = $this->selectWhere(column: new LinkColumn(name: 'run_uuid', value: $runUuid));
 		$qb->andWhere($qb->expr()->eq('stream_id', $qb->createNamedParameter($streamId)));
@@ -97,8 +99,9 @@ class FlowStreamMapper extends QBMapper implements FlowStreamMapperInterface {
 	 *
 	 * @return int The reserved position, or 0 when the stream row does not exist.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-the-run-log-must-be-ordered-by-branch-never-by-completion
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-the-run-log-must-be-ordered-by-branch-never-by-completion
 	 */
+	#[\Override]
 	public function allocateNextSequence(string $runUuid, string $streamId): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->update($this->getTableName())

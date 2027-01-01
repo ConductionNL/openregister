@@ -34,12 +34,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ObjectSource;
 
 use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Service\ObjectSource\SourcedObjectUpdate;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use Doctrine\DBAL\DriverManager;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Source;
-use OCA\OpenRegister\Db\SourceMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceException;
@@ -115,10 +116,8 @@ class DbalObjectSourceProviderTest extends TestCase {
 		$source->setType('database');
 		$source->setAuthConfig(['driver' => $driver, 'path' => ($dbPath ?? self::$dbPath), 'writable' => $writable]);
 
-		$sourceMapper = $this->createMock(SourceMapper::class);
-		$sourceMapper->method('find')->willReturn($source);
-		$sourceMapper->method('findAll')->willReturn([$source]);
-		$sourceMapper->method('findForSystem')->willReturn($source);
+		$sourceMapper = $this->createMock(ConnectedSourcesInterface::class);
+		$sourceMapper->method('forSystem')->willReturn($source);
 
 		$store = new class implements CredentialStore {
 			/**
@@ -158,7 +157,7 @@ class DbalObjectSourceProviderTest extends TestCase {
 		};
 
 		return new DbalObjectSourceProvider(
-			sourceMapper: $sourceMapper,
+			sources: $sourceMapper,
 			connectionFactory: new DbalConnectionFactory(credentialStore: $store, logger: new NullLogger()),
 			logger: new NullLogger()
 		);
@@ -227,16 +226,16 @@ class DbalObjectSourceProviderTest extends TestCase {
 
 	/**
 	 * Regression for openregister#2089: resolving the schema's configured
-	 * Source MUST go through `SourceMapper::findForSystem()` — the
+	 * Source MUST go through `ConnectedSourcesInterface::forSystem()` — the
 	 * unfiltered, RBAC-free system lookup — never through the
-	 * organisation-filtered `find()`/`findAll()` path. A Source that belongs
+	 * organisation-filtered `connectedSources()` path. A Source that belongs
 	 * to a DIFFERENT organisation than the caller's active one (the exact
 	 * `saasMode: true` scenario from the issue, where admin override is
 	 * unconditionally disabled) MUST still resolve and serve objects.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dbal-source-resolution-system-context/specs/dbal-source-resolution-system-context/spec.md
+	 * @spec openspec/specs/dbal-source-resolution-system-context/spec.md
 	 */
 	public function testResolveSourceUsesSystemLookupAcrossOrganisations(): void {
 		$source = new Source();
@@ -248,15 +247,14 @@ class DbalObjectSourceProviderTest extends TestCase {
 		$source->setOrganisation('286a9152-4b09-4714-9115-fabbbad342d0');
 		$source->setAuthConfig(['driver' => 'pdo_sqlite', 'path' => self::$dbPath, 'writable' => false]);
 
-		$sourceMapper = $this->createMock(SourceMapper::class);
+		$sourceMapper = $this->createMock(ConnectedSourcesInterface::class);
 		$sourceMapper->expects($this->atLeastOnce())
-			->method('findForSystem')
+			->method('forSystem')
 			->with($this->equalTo('9'))
 			->willReturn($source);
 		// The organisation-filtered lookups must NEVER be used to resolve a
 		// schema's configured source — that is precisely the #2089 defect.
-		$sourceMapper->expects($this->never())->method('find');
-		$sourceMapper->expects($this->never())->method('findAll');
+		$sourceMapper->expects($this->never())->method('connectedSources');
 
 		$store = new class implements \OCA\OpenRegister\Service\Credential\CredentialStore {
 			/**
@@ -296,7 +294,7 @@ class DbalObjectSourceProviderTest extends TestCase {
 		};
 
 		$provider = new DbalObjectSourceProvider(
-			sourceMapper: $sourceMapper,
+			sources: $sourceMapper,
 			connectionFactory: new DbalConnectionFactory(credentialStore: $store, logger: new NullLogger()),
 			logger: new NullLogger()
 		);
@@ -499,6 +497,29 @@ class DbalObjectSourceProviderTest extends TestCase {
 	}//end testFindByIdAndAbsentReturnsNull()
 
 	/**
+	 * A found record is an object of the register and schema it was asked for, with its metadata block.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-source-providers/spec.md#scenario-provider-returns-a-virtual-object
+	 */
+	public function testAFoundRecordIsAnObjectOfItsRegisterAndSchema(): void {
+		$object = $this->provider()->find(
+			source: new SourcedTable(new RegisterSchema($this->register(), $this->peopleSchema()), $this->peopleConfig()),
+			id: '7'
+		);
+
+		$this->assertNotNull($object);
+		$this->assertSame('1', (string) $object->getRegister());
+		$this->assertSame('11', (string) $object->getSchema());
+		$self = $object->jsonSerialize()['@self'];
+		$this->assertSame('7', $self['id']);
+		$this->assertSame('1', (string) $self['register']);
+		$this->assertSame('11', (string) $self['schema']);
+		$this->assertNull($object->getId(), 'a virtual object has no magic-table row');
+	}//end testAFoundRecordIsAnObjectOfItsRegisterAndSchema()
+
+	/**
 	 * A composite-PK schema reconstructs the WHERE from the joined id parts,
 	 * and rows carry the joined id.
 	 *
@@ -654,8 +675,7 @@ class DbalObjectSourceProviderTest extends TestCase {
 
 		$updated = $provider->update(
 			source: new SourcedTable(new RegisterSchema($this->register(), $this->peopleSchema()), $this->peopleConfig()),
-			id: $newId,
-			data: ['status' => 'inactive']
+			update: new SourcedObjectUpdate(id: $newId, data: ['status' => 'inactive'])
 		);
 		$this->assertSame('inactive', $updated->getObject()['status']);
 		$this->assertSame('Willem Writes', $updated->getObject()['name']);
@@ -743,8 +763,7 @@ class DbalObjectSourceProviderTest extends TestCase {
 		try {
 			$provider->update(
 				source: new SourcedTable(new RegisterSchema($this->register(), $this->peopleSchema()), $this->peopleConfig(overrides: ['idColumn' => null])),
-				id: '1',
-				data: ['status' => 'x']
+				update: new SourcedObjectUpdate(id: '1', data: ['status' => 'x'])
 			);
 			$this->fail('Expected DbalWriteException was not thrown.');
 		} catch (DbalWriteException $e) {
@@ -761,8 +780,7 @@ class DbalObjectSourceProviderTest extends TestCase {
 		try {
 			$provider->update(
 				source: new SourcedTable(new RegisterSchema($this->register(), $this->peopleSchema()), $this->peopleConfig()),
-				id: '99999',
-				data: ['status' => 'x']
+				update: new SourcedObjectUpdate(id: '99999', data: ['status' => 'x'])
 			);
 			$this->fail('Expected DoesNotExistException was not thrown.');
 		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
@@ -827,7 +845,7 @@ class DbalObjectSourceProviderTest extends TestCase {
 		);
 		$this->assertSame('3::C', (string)$created->getUuid());
 
-		$updated = $provider->update(source: new SourcedTable(new RegisterSchema($this->register(), $schema), $config), id: '3::C', data: ['label' => 'Third v2']);
+		$updated = $provider->update(source: new SourcedTable(new RegisterSchema($this->register(), $schema), $config), update: new SourcedObjectUpdate(id: '3::C', data: ['label' => 'Third v2']));
 		$this->assertSame('Third v2', $updated->getObject()['label']);
 
 		$this->assertTrue($provider->remove(source: new SourcedTable(new RegisterSchema($this->register(), $schema), $config), id: '3::C'));

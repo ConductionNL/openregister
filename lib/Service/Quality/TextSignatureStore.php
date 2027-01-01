@@ -20,16 +20,15 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
+ * @spec openspec/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Quality;
 
-use DateTime;
-use OCA\OpenRegister\Db\TextSignature as TextSignatureRow;
-use OCA\OpenRegister\Db\TextSignatureMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\TextSignatureStoreInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TextSignatureWritesInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -40,17 +39,17 @@ use Throwable;
  * is indexed all the same and the file is reported as not extracted in any
  * grouping until its next extraction.
  */
-final class TextSignatureStore {
+final class TextSignatureStore implements TextSignatureStoreInterface {
 
 	/**
 	 * Constructor.
 	 *
-	 * @param TextSignatureMapper $mapper The signature rows.
+	 * @param TextSignatureWritesInterface $mapper The signature rows (Core port).
 	 * @param LoggerInterface     $logger Where a failed write is reported.
 	 * @param TextSignature       $signer Computes the signature.
 	 */
 	public function __construct(
-		private readonly TextSignatureMapper $mapper,
+		private readonly TextSignatureWritesInterface $mapper,
 		private readonly LoggerInterface $logger,
 		private readonly TextSignature $signer=new TextSignature(),
 	) {
@@ -67,12 +66,15 @@ final class TextSignatureStore {
 	 *
 	 * @return bool Whether the row was stored.
 	 *
-	 * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) TextSignature::fromRecord is the entity's named constructor.
 	 */
+	#[\Override]
 	public function store(int $fileId, string $text): bool {
 		try {
 			$record = $this->signer->sign(text: $text);
-			$this->mapper->replaceForFile(row: TextSignatureRow::fromRecord(fileId: $fileId, record: $record, created: new DateTime()));
+			$this->mapper->storeRecord(fileId: $fileId, record: $record);
 		} catch (Throwable $failure) {
 			$this->logger->warning(
 				message: '[TextSignatureStore] The text signature of a file could not be stored',
@@ -91,8 +93,9 @@ final class TextSignatureStore {
 	 *
 	 * @return bool Whether the delete ran.
 	 *
-	 * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
 	 */
+	#[\Override]
 	public function forget(int $fileId): bool {
 		try {
 			$this->mapper->deleteByFileId(fileId: $fileId);

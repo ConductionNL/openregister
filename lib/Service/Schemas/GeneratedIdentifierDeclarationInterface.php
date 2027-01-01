@@ -32,7 +32,7 @@ use DateTimeInterface;
  * through {@see GeneratedIdentifierDeclarationReader::fromProperty()}, so it never
  * names the value class.
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md
+ * @spec openspec/specs/computed-fields/spec.md
  */
 interface GeneratedIdentifierDeclarationInterface {
 	/**
@@ -51,9 +51,21 @@ interface GeneratedIdentifierDeclarationInterface {
 	 *
 	 * @return string The sequence name.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-two-schemas-may-share-one-sequence
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-two-schemas-may-share-one-sequence
 	 */
 	public function sequence(): string;
+
+	/**
+	 * The property whose value splits the counter, or null for one counter.
+	 *
+	 * Two objects whose property holds different values draw from different
+	 * counters, so each value numbers from one in each period.
+	 *
+	 * @return string|null The property name.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-sequence-may-count-separately-per-value-of-a-property
+	 */
+	public function getPartitionBy(): ?string;
 
 	/**
 	 * The period that keys the counter at a given moment.
@@ -67,22 +79,21 @@ interface GeneratedIdentifierDeclarationInterface {
 	 *
 	 * @return string The period key.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
 	 */
 	public function periodAt(DateTimeInterface $moment): string;
 
 	/**
 	 * Render one value of this identifier.
 	 *
-	 * @param int $sequenceValue The number taken from the counter.
+	 * @param SequenceDraw      $draw   The number taken from the counter, with the key a random sequence needs.
 	 * @param DateTimeInterface $moment The moment the object is being created.
-	 * @param string|null $randomKey The permutation key; required for a random sequence.
 	 *
 	 * @return string The rendered identifier.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
 	 */
-	public function render(int $sequenceValue, DateTimeInterface $moment, ?string $randomKey=null): string;
+	public function render(SequenceDraw $draw, DateTimeInterface $moment): string;
 
 	/**
 	 * Whether this identifier is drawn from a random sequence.
@@ -106,7 +117,7 @@ interface GeneratedIdentifierDeclarationInterface {
 	 *
 	 * @return array{sequence: int, period: string}|null The parsed parts, or null when the value does not match.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
 	 */
 	public function parse(string $value): ?array;
 
@@ -117,7 +128,7 @@ interface GeneratedIdentifierDeclarationInterface {
 	 *
 	 * @return bool True when the value must be skipped.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
 	public function isReserved(string $value): bool;
 }//end interface

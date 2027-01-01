@@ -24,9 +24,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Service;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectInsert;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Reference\ObjectReferenceProvider;
@@ -35,12 +37,11 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class MailSmartPickerIntegrationTest extends TestCase {
 	private ObjectReferenceProvider $provider;
 	private RegisterMapper $registerMapper;
@@ -227,14 +228,14 @@ class MailSmartPickerIntegrationTest extends TestCase {
 		$providerForAdmin = new ObjectReferenceProvider(
 			\OC::$server->get(\OCP\IURLGenerator::class),
 			\OC::$server->get(\OCP\L10N\IFactory::class)->get('openregister'),
-			\OC::$server->get(\OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter::class),
+			\OC::$server,
 			'admin'
 		);
 
 		$providerForAnon = new ObjectReferenceProvider(
 			\OC::$server->get(\OCP\IURLGenerator::class),
 			\OC::$server->get(\OCP\L10N\IFactory::class)->get('openregister'),
-			\OC::$server->get(\OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter::class),
+			\OC::$server,
 			null
 		);
 
@@ -280,6 +281,6 @@ class MailSmartPickerIntegrationTest extends TestCase {
 			'title' => 'Smart Picker test object',
 			'description' => 'Used by the integration test for the reference provider',
 		]);
-		$this->testObject = $this->objectMapper->insertObjectEntity($entity, $this->testRegister, $this->testSchema, false);
+		$this->testObject = $this->objectMapper->insertObjectIn(new RegisterSchema(register: $this->testRegister, schema: $this->testSchema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 	}
 }

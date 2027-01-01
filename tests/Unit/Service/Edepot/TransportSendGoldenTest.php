@@ -36,18 +36,18 @@ use OCA\OpenRegister\Service\Edepot\Transport\OpenConnectorTransport;
 use OCA\OpenRegister\Service\Edepot\Transport\RestApiTransport;
 use OCA\OpenRegister\Service\Edepot\Transport\SftpTransport;
 use OCA\OpenRegister\Service\Edepot\Transport\TransportResult;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Edepot\Transport\RestApiTransport
- * @covers \OCA\OpenRegister\Service\Edepot\Transport\OpenConnectorTransport
- * @covers \OCA\OpenRegister\Service\Edepot\Transport\SftpTransport
- * @uses   \OCA\OpenRegister\Service\Edepot\Transport\TransportResult
- * @uses   \OCA\OpenRegister\Service\Edepot\Transport\HttpSipTransport
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\Transport\RestApiTransport::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\Transport\OpenConnectorTransport::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\Transport\SftpTransport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\Transport\TransportResult::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\Transport\HttpSipTransport::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class TransportSendGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/transport-send-golden.json';
@@ -232,15 +232,15 @@ class TransportSendGoldenTest extends TestCase {
 			],
 			'oc: job created, id, configured app' => [
 				[$json(200, ['id' => 'j'])],
-				fn ($c, $l) => $oc($c, $l)->send($this->sip, ['sourceId' => 's-1', 'appId' => 'openconnector']),
+				fn ($c, $l) => $oc($c, $l)->send($this->sip, ['sourceId' => 's-1', 'appId' => 'openconnector', 'baseUrl' => 'http://localhost:8080']),
 			],
 			'oc: no job id' => [
 				[$json(200, [])],
-				fn ($c, $l) => $oc($c, $l)->send($this->sip, ['sourceId' => 's-1']),
+				fn ($c, $l) => $oc($c, $l)->send($this->sip, ['sourceId' => 's-1', 'baseUrl' => 'http://localhost:8080']),
 			],
 			'oc: transport exception' => [
 				[$down],
-				fn ($c, $l) => $oc($c, $l)->send($this->sip, ['sourceId' => 's-1']),
+				fn ($c, $l) => $oc($c, $l)->send($this->sip, ['sourceId' => 's-1', 'baseUrl' => 'http://localhost:8080']),
 			],
 			'oc: missing file' => [
 				[],
@@ -248,15 +248,15 @@ class TransportSendGoldenTest extends TestCase {
 			],
 			'oc: connection test falls through a 404' => [
 				[new Response(404), new Response(200)],
-				fn ($c, $l) => $oc($c, $l)->testConnection(['sourceId' => 's-1']),
+				fn ($c, $l) => $oc($c, $l)->testConnection(['sourceId' => 's-1', 'baseUrl' => 'http://localhost:8080']),
 			],
 			'oc: connection test both 404' => [
 				[new Response(404), new Response(404)],
-				fn ($c, $l) => $oc($c, $l)->testConnection(['sourceId' => 's-1']),
+				fn ($c, $l) => $oc($c, $l)->testConnection(['sourceId' => 's-1', 'baseUrl' => 'http://localhost:8080']),
 			],
 			'oc: connection test down' => [
 				[$down],
-				fn ($c, $l) => $oc($c, $l)->testConnection(['sourceId' => 's-1']),
+				fn ($c, $l) => $oc($c, $l)->testConnection(['sourceId' => 's-1', 'baseUrl' => 'http://localhost:8080']),
 			],
 			'sftp: missing file' => [
 				[],

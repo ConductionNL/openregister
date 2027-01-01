@@ -43,7 +43,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Migration;
 
 use Closure;
-use Doctrine\DBAL\Types\Types;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
@@ -56,17 +55,15 @@ use OCP\Migration\SimpleMigrationStep;
 class Version1Date20260901150000 extends SimpleMigrationStep {
 
 	/**
-	 * The plan-item table.
+	 * The JSON file beside this migration that holds the plan-item table and the append-only audit table, in
+	 * creation order: each with its columns (name => [type, options]) and its indexes (name => [columns,
+	 * unique]), and a `comments` map that explains the column groups and indexes. Every table's primary key is
+	 * `id`.
 	 */
-	private const TABLE_ITEMS = 'openregister_case_items';
+	private const TABLES_FILE = __DIR__ . '/case-plan-tables.json';
 
 	/**
-	 * The append-only audit table.
-	 */
-	private const TABLE_AUDIT = 'openregister_case_item_audit';
-
-	/**
-	 * Create both tables and their indexes.
+	 * Create both tables and their indexes, each only when it is missing.
 	 *
 	 * @param IOutput $output Migration output.
 	 * @param Closure $schemaClosure Returns the ISchemaWrapper.
@@ -76,148 +73,24 @@ class Version1Date20260901150000 extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-plan-item-state-is-stored-as-rows-never-as-an-encoded-blob
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
 		 */
 		$schema = $schemaClosure();
 
-		$changed = false;
-
-		if ($schema->hasTable(self::TABLE_ITEMS) === false) {
-			$this->createItemsTable(schema: $schema);
-			$changed = true;
+		$tables = (new MigrationData())->read(file: self::TABLES_FILE)['tables'];
+		$missing = array_filter(array_keys($tables), static fn (string $name): bool => $schema->hasTable($name) === false);
+		foreach ($missing as $tableName) {
+			(new TableBlueprint(columns: $tables[$tableName]['columns'], indexes: $tables[$tableName]['indexes']))
+				->createIn(schema: $schema, tableName: $tableName);
 		}
 
-		if ($schema->hasTable(self::TABLE_AUDIT) === false) {
-			$this->createAuditTable(schema: $schema);
-			$changed = true;
+		if ($missing !== []) {
+			$output->info('Created the case-plan tables: ' . implode(', ', array_keys($tables)) . '.');
 		}
-
-		if ($changed === false) {
-			return $schema;
-		}
-
-		$output->info('Created the case-plan tables: ' . self::TABLE_ITEMS . ', ' . self::TABLE_AUDIT . '.');
 
 		return $schema;
 	}//end changeSchema()
-
-	/**
-	 * The plan-item table: design.md, Data model.
-	 *
-	 * @param ISchemaWrapper $schema The schema to add to.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/flow-cases/spec.md#requirement-plan-item-state-is-stored-as-rows-never-as-an-encoded-blob
-	 */
-	private function createItemsTable(ISchemaWrapper $schema): void {
-		$table = $schema->createTable(self::TABLE_ITEMS);
-
-		// Identity.
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true]);
-		$table->addColumn('uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
-		$table->addColumn('item_key', Types::STRING, ['notnull' => true, 'length' => 128]);
-		$table->addColumn('name', Types::STRING, ['notnull' => false, 'length' => 255]);
-		$table->addColumn('description', Types::TEXT, ['notnull' => false]);
-
-		// Anchor: the same triple FlowRun::subject_* and Task::object_* carry.
-		$table->addColumn('object_uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
-		$table->addColumn('register_id', Types::BIGINT, ['notnull' => false]);
-		$table->addColumn('schema_id', Types::BIGINT, ['notnull' => false]);
-
-		// Definition provenance. All nullable: an ad-hoc item has none.
-		$table->addColumn('flow_uuid', Types::STRING, ['notnull' => false, 'length' => 36]);
-		$table->addColumn('flow_version', Types::INTEGER, ['notnull' => false]);
-		$table->addColumn('definition_item_key', Types::STRING, ['notnull' => false, 'length' => 128]);
-		$table->addColumn('origin', Types::STRING, ['notnull' => true, 'length' => 16]);
-
-		// Structure.
-		$table->addColumn('parent_item_id', Types::BIGINT, ['notnull' => false]);
-		$table->addColumn('plan_item_type', Types::STRING, ['notnull' => true, 'length' => 16]);
-		$table->addColumn('position', Types::INTEGER, ['notnull' => true, 'default' => 0]);
-
-		// Lifecycle. `is_terminal` is written in the same statement as `state`.
-		$table->addColumn('state', Types::STRING, ['notnull' => true, 'length' => 20]);
-		$table->addColumn('is_terminal', Types::BOOLEAN, ['notnull' => true, 'default' => false]);
-		$table->addColumn('entered_at', Types::DATETIME_MUTABLE, ['notnull' => false]);
-		$table->addColumn('terminated_reason', Types::STRING, ['notnull' => false, 'length' => 512]);
-
-		// Criteria.
-		$table->addColumn('entry_criteria', Types::JSON, ['notnull' => false]);
-		$table->addColumn('exit_criteria', Types::JSON, ['notnull' => false]);
-		$table->addColumn('required', Types::BOOLEAN, ['notnull' => true, 'default' => true]);
-		$table->addColumn('discretionary', Types::BOOLEAN, ['notnull' => true, 'default' => false]);
-		$table->addColumn('repetition', Types::JSON, ['notnull' => false]);
-
-		// Realisation: the link runs FROM the plan item TO the task or run.
-		$table->addColumn('realisation_kind', Types::STRING, ['notnull' => false, 'length' => 8]);
-		$table->addColumn('realisation_uuid', Types::STRING, ['notnull' => false, 'length' => 36]);
-		$table->addColumn('realisation_count', Types::INTEGER, ['notnull' => true, 'default' => 1]);
-
-		// Authorization. Named `authorization_rules` rather than the design's
-		// `authorization` because AUTHORIZATION is a reserved word in the SQL
-		// standard; the API serialises it as `authorization`.
-		$table->addColumn('authorization_rules', Types::JSON, ['notnull' => false]);
-
-		// Performer hints: passed to the task on realisation, never evaluated here.
-		$table->addColumn('candidate_users', Types::JSON, ['notnull' => false]);
-		$table->addColumn('candidate_groups', Types::JSON, ['notnull' => false]);
-		$table->addColumn('candidate_role', Types::STRING, ['notnull' => false, 'length' => 128]);
-
-		// Deadlines: carried, not computed.
-		$table->addColumn('due_at', Types::DATETIME_MUTABLE, ['notnull' => false]);
-		$table->addColumn('expires_at', Types::DATETIME_MUTABLE, ['notnull' => false]);
-		$table->addColumn('doorlooptijd', Types::STRING, ['notnull' => false, 'length' => 64]);
-		$table->addColumn('servicenorm', Types::STRING, ['notnull' => false, 'length' => 64]);
-
-		// Plan-level settings (root authorization, allowed results, the
-		// write-through field mapping), frozen at plan creation and carried on
-		// every row of the plan so the plan needs no record of its own.
-		$table->addColumn('plan_settings', Types::JSON, ['notnull' => false]);
-
-		// Stamps.
-		$table->addColumn('created', Types::DATETIME_MUTABLE, ['notnull' => true]);
-		$table->addColumn('updated', Types::DATETIME_MUTABLE, ['notnull' => false]);
-		$table->addColumn('created_by', Types::STRING, ['notnull' => false, 'length' => 64]);
-
-		$table->setPrimaryKey(['id']);
-		$table->addUniqueIndex(['uuid'], 'or_caseitem_uuid');
-		// "What is open on this case."
-		$table->addIndex(['object_uuid', 'is_terminal'], 'or_caseitem_obj_term');
-		// The tree read.
-		$table->addIndex(['object_uuid', 'parent_item_id'], 'or_caseitem_obj_parent');
-		// "Which cases are stuck where."
-		$table->addIndex(['plan_item_type', 'state'], 'or_caseitem_type_state');
-		// The reverse lookup from a task or a run.
-		$table->addIndex(['realisation_uuid'], 'or_caseitem_realisation');
-		// A repetition cannot collide with itself.
-		$table->addUniqueIndex(['object_uuid', 'item_key', 'realisation_count'], 'or_caseitem_obj_key_rep');
-	}//end createItemsTable()
-
-	/**
-	 * The append-only audit table.
-	 *
-	 * @param ISchemaWrapper $schema The schema to add to.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/flow-cases/spec.md#requirement-plan-item-state-is-stored-as-rows-never-as-an-encoded-blob
-	 */
-	private function createAuditTable(ISchemaWrapper $schema): void {
-		$table = $schema->createTable(self::TABLE_AUDIT);
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true]);
-		$table->addColumn('case_item_id', Types::BIGINT, ['notnull' => true]);
-		$table->addColumn('from_state', Types::STRING, ['notnull' => false, 'length' => 20]);
-		$table->addColumn('to_state', Types::STRING, ['notnull' => false, 'length' => 20]);
-		$table->addColumn('cause', Types::STRING, ['notnull' => true, 'length' => 16]);
-		$table->addColumn('cause_ref', Types::STRING, ['notnull' => false, 'length' => 255]);
-		$table->addColumn('actor', Types::STRING, ['notnull' => false, 'length' => 128]);
-		$table->addColumn('reason', Types::TEXT, ['notnull' => false]);
-		$table->addColumn('authorized', Types::BOOLEAN, ['notnull' => true, 'default' => true]);
-		$table->addColumn('created', Types::DATETIME_MUTABLE, ['notnull' => true]);
-		$table->setPrimaryKey(['id']);
-		$table->addIndex(['case_item_id'], 'or_caseaudit_item');
-	}//end createAuditTable()
 }//end class

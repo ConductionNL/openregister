@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
+ * @spec openspec/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Service\Form;
 /**
  * The field-to-property compatibility rules.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
+ * @spec openspec/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
  */
 class FormFieldRules {
 
@@ -108,20 +108,6 @@ class FormFieldRules {
 		'minItems' => -1,
 	];
 
-	/**
-	 * The JSON type of each PHP type a fixed value can have, by get_debug_type().
-	 *
-	 * Anything else is an object, or an array when it is a list.
-	 *
-	 * @var array<string, string>
-	 */
-	private const JSON_TYPES = [
-		'null' => 'null',
-		'bool' => 'boolean',
-		'int' => 'integer',
-		'float' => 'number',
-		'string' => 'string',
-	];
 
 	/**
 	 * Whether the field's type can produce a value of the property's type.
@@ -131,7 +117,7 @@ class FormFieldRules {
 	 *
 	 * @return bool True when it can, or when either side is not judged.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
+	 * @spec openspec/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
 	 */
 	public function typeFits(array $field, array $property): bool {
 		$produces = (self::PRODUCES[strtolower((string)($field['type'] ?? ''))] ?? null);
@@ -150,7 +136,7 @@ class FormFieldRules {
 	 *
 	 * @return string|null The format, or null for a plain value.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
+	 * @spec openspec/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
 	 */
 	public function effectiveFormat(array $field): ?string {
 		$explicit = trim((string)($field['format'] ?? ''));
@@ -169,7 +155,7 @@ class FormFieldRules {
 	 *
 	 * @return bool True when the property demands none or the field produces it.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
+	 * @spec openspec/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
 	 */
 	public function formatFits(array $field, array $property): bool {
 		$demanded = trim((string)($property['format'] ?? ''));
@@ -192,7 +178,7 @@ class FormFieldRules {
 	 *
 	 * @return array<int, mixed>|null The allowed values, or null when unrestricted.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
+	 * @spec openspec/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
 	 */
 	public function enumOf(array $property): ?array {
 		if (is_array($property['enum'] ?? null) === true) {
@@ -214,7 +200,7 @@ class FormFieldRules {
 	 *
 	 * @return array<int, mixed>|null The offered values, or null for a free field.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
+	 * @spec openspec/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
 	 */
 	public function optionsOf(array $field): ?array {
 		$options = ($field['options'] ?? null);
@@ -253,7 +239,7 @@ class FormFieldRules {
 	 *
 	 * @return array<int, string> The constraint names, in a stable order.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
+	 * @spec openspec/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
 	 */
 	public function looserConstraints(array $field, array $property): array {
 		$looser = [];
@@ -272,17 +258,21 @@ class FormFieldRules {
 	}//end looserConstraints()
 
 	/**
-	 * Whether a fixed value is one the property accepts, by JSON type and enum.
+	 * Whether a fixed value is one the property accepts, by JSON type, enum and bounds.
 	 *
 	 * @param mixed                $value    The fixed value.
 	 * @param array<string, mixed> $property The schema property.
 	 *
 	 * @return bool True when the property accepts it.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
+	 * @spec openspec/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
 	 */
 	public function fixedValueFits(mixed $value, array $property): bool {
 		if ($this->isOutsideEnum(value: $value, property: $property) === true) {
+			return false;
+		}
+
+		if ($this->isOutsideBounds(value: $value, property: $property) === true) {
 			return false;
 		}
 
@@ -291,8 +281,65 @@ class FormFieldRules {
 			return true;
 		}
 
-		return $this->acceptsType(type: $this->jsonTypeOf(value: $value), accepts: $accepts);
+		return $this->acceptsType(type: (new JsonValueType())->of(value: $value), accepts: $accepts);
 	}//end fixedValueFits()
+
+	/**
+	 * Whether a fixed value breaks a length or range bound the property sets.
+	 *
+	 * A string is held to `minLength`/`maxLength` (in characters), a number to
+	 * `minimum`/`maximum`. Any other value, or a bound that is not a number, is
+	 * not judged here.
+	 *
+	 * @param mixed                $value    The fixed value.
+	 * @param array<string, mixed> $property The schema property.
+	 *
+	 * @return bool True when the value lies outside a bound.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#requirement-the-validator-must-report-bounds-and-fixed-values-the-property-refuses
+	 */
+	private function isOutsideBounds(mixed $value, array $property): bool {
+		if (is_string($value) === true) {
+			return $this->lengthBreaks(value: $value, property: $property);
+		}
+
+		if (is_int($value) === true || is_float($value) === true) {
+			return $this->breaks(measure: $value, bounds: [($property['minimum'] ?? null), ($property['maximum'] ?? null)]);
+		}
+
+		return false;
+	}//end isOutsideBounds()
+
+	/**
+	 * Whether a string is shorter than `minLength` or longer than `maxLength`.
+	 *
+	 * @param string               $value    The string.
+	 * @param array<string, mixed> $property The schema property.
+	 *
+	 * @return bool
+	 */
+	private function lengthBreaks(string $value, array $property): bool {
+		return $this->breaks(measure: mb_strlen($value), bounds: [($property['minLength'] ?? null), ($property['maxLength'] ?? null)]);
+	}//end lengthBreaks()
+
+	/**
+	 * Whether a measure is below a numeric low bound or above a numeric high bound.
+	 *
+	 * @param int|float          $measure The length or the number.
+	 * @param array{mixed, mixed} $bounds  The lower and upper bound; one that is not a number is no bound.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#requirement-the-validator-must-report-bounds-and-fixed-values-the-property-refuses
+	 */
+	private function breaks(int|float $measure, array $bounds): bool {
+		[$low, $high] = $bounds;
+		if (is_numeric($low) === true && $measure < (float) $low) {
+			return true;
+		}
+
+		return is_numeric($high) === true && $measure > (float) $high;
+	}//end breaks()
 
 	/**
 	 * Whether a scalar fixed value falls outside the property's enum.
@@ -366,24 +413,9 @@ class FormFieldRules {
 			return true;
 		}
 
-		return ($direction * (float)$fieldBound) > ($direction * (float)$propertyBound);
+		return ((float) $direction * (float)$fieldBound) > ((float) $direction * (float)$propertyBound);
 	}//end isLooser()
 
-	/**
-	 * The JSON type of a PHP value.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string The JSON type name.
-	 */
-	private function jsonTypeOf(mixed $value): string {
-		$type = (self::JSON_TYPES[get_debug_type($value)] ?? 'object');
-		if (is_array($value) === true && array_is_list($value) === true) {
-			return 'array';
-		}
-
-		return $type;
-	}//end jsonTypeOf()
 
 	/**
 	 * One spelling per format.

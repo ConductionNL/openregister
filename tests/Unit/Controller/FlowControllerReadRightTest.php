@@ -30,7 +30,6 @@ use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
 use OCA\OpenRegister\Service\Flow\FlowService;
 use OCA\OpenRegister\Service\Flow\FlowVersionService;
 use OCA\OpenRegister\Service\OpenRegisterActionAuthService;
-use OCA\OpenRegister\Service\Rbac\CallerContext;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\FlowControllerFactory;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
@@ -68,8 +67,8 @@ class FlowControllerReadRightTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->flows = $this->createMock(originalClassName: FlowService::class);
-		$this->state = $this->createMock(originalClassName: FlowStateMapper::class);
+		$this->flows = $this->createMock(FlowService::class);
+		$this->state = $this->createMock(FlowStateMapper::class);
 	}
 
 	/**
@@ -81,7 +80,7 @@ class FlowControllerReadRightTest extends TestCase {
 	 * @return FlowController The controller.
 	 */
 	private function controller(?string $user, array $rights): FlowController {
-		$auth = $this->createMock(originalClassName: OpenRegisterActionAuthService::class);
+		$auth = $this->createMock(OpenRegisterActionAuthService::class);
 		$auth->method('can')->willReturnCallback(function (IUser $caller, string $action) use ($rights): bool {
 			$this->asked[] = $action;
 			return in_array($action, $rights, true);
@@ -89,26 +88,27 @@ class FlowControllerReadRightTest extends TestCase {
 
 		$caller = null;
 		if ($user !== null) {
-			$caller = $this->createMock(originalClassName: IUser::class);
+			$caller = $this->createMock(IUser::class);
 			$caller->method('getUID')->willReturn($user);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($caller);
 
 		return FlowControllerFactory::create(
 			'openregister',
-			$this->createMock(originalClassName: IRequest::class),
-			$this->createMock(originalClassName: EventCatalogService::class),
-			$this->createMock(originalClassName: FlowNodeRegistry::class),
+			$this->createMock(IRequest::class),
+			$this->createMock(EventCatalogService::class),
+			$this->createMock(FlowNodeRegistry::class),
 			$this->state,
-			$this->createMock(originalClassName: FlowNodePreflight::class),
+			$this->createMock(FlowNodePreflight::class),
 			$this->flows,
 			new FlowAccess(
-				caller: new CallerContext(userSession: $session, groupManager: $this->createMock(originalClassName: IGroupManager::class)),
+				userSession: $session,
+				groupManager: $this->createMock(IGroupManager::class),
 				actionAuth: $auth
 			),
-			$this->createMock(originalClassName: FlowVersionService::class)
+			$this->createMock(FlowVersionService::class)
 		);
 	}
 
@@ -151,7 +151,7 @@ class FlowControllerReadRightTest extends TestCase {
 
 		$response = $this->read(controller: $this->controller(user: null, rights: ['flow.read']), read: $read);
 
-		$this->assertSame(expected: 401, actual: $response->getStatus());
+		$this->assertSame(401, $response->getStatus());
 	}
 
 	/**
@@ -168,9 +168,9 @@ class FlowControllerReadRightTest extends TestCase {
 
 		$response = $this->read(controller: $this->controller(user: 'bob', rights: ['flow.update']), read: $read);
 
-		$this->assertSame(expected: 403, actual: $response->getStatus());
-		$this->assertSame(expected: ['error' => 'You do not have the "flow.read" right.'], actual: $response->getData());
-		$this->assertSame(expected: ['flow.read'], actual: $this->asked);
+		$this->assertSame(403, $response->getStatus());
+		$this->assertSame(['error' => 'You do not have the "flow.read" right.'], $response->getData());
+		$this->assertSame(['flow.read'], $this->asked);
 	}
 
 	/**
@@ -190,6 +190,6 @@ class FlowControllerReadRightTest extends TestCase {
 
 		$response = $this->read(controller: $this->controller(user: 'bob', rights: ['flow.read']), read: $read);
 
-		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(200, $response->getStatus());
 	}
 }

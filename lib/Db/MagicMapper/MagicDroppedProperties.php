@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\MagicMapper;
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use Psr\Log\LoggerInterface;
 
@@ -45,7 +46,7 @@ use Psr\Log\LoggerInterface;
  * loss visible, which is the whole difference between a schema that needs a
  * property added and a field that quietly evaporates.
  *
- * @spec openspec/changes/or-silent-field-loss/specs/silent-field-loss/spec.md
+ * @spec openspec/specs/silent-field-loss/spec.md
  */
 final class MagicDroppedProperties {
 	/**
@@ -67,7 +68,7 @@ final class MagicDroppedProperties {
 	 *
 	 * @param LoggerInterface $logger Receives the warning.
 	 *
-	 * @spec openspec/changes/or-silent-field-loss/specs/silent-field-loss/spec.md
+	 * @spec openspec/specs/silent-field-loss/spec.md
 	 */
 	public function __construct(private readonly LoggerInterface $logger) {
 	}//end __construct()
@@ -86,11 +87,11 @@ final class MagicDroppedProperties {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/or-silent-field-loss/specs/silent-field-loss/spec.md
+	 * @spec openspec/specs/silent-field-loss/spec.md
 	 */
 	public function report(array $data, Schema $schema): void {
 		$schemaKey = (string)($schema->getId() ?? $schema->getSlug() ?? '');
-		$fresh = array_diff($this->undeclared(data: $data, declared: $schema->getProperties()), array_keys($this->reported[$schemaKey] ?? []));
+		$fresh = array_diff(self::undeclaredIn(data: $data, declared: $schema->getProperties()), array_keys($this->reported[$schemaKey] ?? []));
 		if ($fresh === []) {
 			return;
 		}
@@ -100,18 +101,68 @@ final class MagicDroppedProperties {
 	}//end report()
 
 	/**
+	 * The entity as it was stored: without the user data keys its schema does not declare.
+	 *
+	 * The row never holds them, so an entity handed back after the write must
+	 * not either: a create answered with a key the next read does not return
+	 * told the caller a write succeeded that did not (#3673).
+	 *
+	 * @param ObjectEntity $entity The entity just written.
+	 * @param Schema       $schema The schema it was written to.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/silent-field-loss/spec.md
+	 */
+	public function forgetOn(ObjectEntity $entity, Schema $schema): void {
+		// A schema that declares nothing is left alone: an empty list more often
+		// means properties that were not loaded than a schema that stores nothing.
+		$declared = $schema->getProperties();
+		if ($declared === []) {
+			return;
+		}
+
+		$dropped = self::undeclaredIn(data: $entity->getObject(), declared: $declared);
+		if ($dropped !== []) {
+			self::strip(entity: $entity, dropped: $dropped);
+		}
+	}//end forgetOn()
+
+	/**
+	 * Mark the dropped keys on the entity and take them out of its data.
+	 *
+	 * @param ObjectEntity  $entity  The entity just written.
+	 * @param array<string> $dropped The undeclared keys.
+	 *
+	 * @return void
+	 */
+	private static function strip(ObjectEntity $entity, array $dropped): void {
+		$entity->markDroppedProperties(names: $dropped);
+
+		// The getter puts the uuid in front as `id`; it does so again on every read.
+		$data = $entity->getObject();
+		if (($data['id'] ?? null) === $entity->getUuid()) {
+			unset($data['id']);
+		}
+
+		$entity->setObject(array_diff_key($data, array_flip($dropped)));
+	}//end strip()
+
+	/**
 	 * The user data keys the schema does not declare.
 	 *
 	 * @param array $data     The caller's data.
 	 * @param array $declared The schema's properties.
 	 *
 	 * @return array<string>
+	 *
+	 * @spec openspec/specs/object-save-semantics/spec.md#requirement-a-save-says-which-undeclared-properties-it-dropped
 	 */
-	private function undeclared(array $data, array $declared): array {
+	public static function undeclaredIn(array $data, array $declared): array {
 		$dropped = [];
 		foreach (array_keys($data) as $key) {
 			$name = (string)$key;
-			if (array_key_exists($name, $declared) === false && $this->isUserData(name: $name) === true) {
+			if (array_key_exists($name, $declared) === false && self::isUserData(name: $name) === true) {
 				$dropped[] = $name;
 			}
 		}
@@ -129,7 +180,7 @@ final class MagicDroppedProperties {
 	 *
 	 * @return bool
 	 */
-	private function isUserData(string $name): bool {
+	private static function isUserData(string $name): bool {
 		return in_array($name, self::IDENTIFIER_KEYS, true) === false && $name[0] !== '@' && $name[0] !== '_';
 	}//end isUserData()
 

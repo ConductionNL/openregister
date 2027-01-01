@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-proof-of-transfer/spec.md
+ * @spec openspec/specs/edepot-proof-of-transfer/spec.md
  */
 
 declare(strict_types=1);
@@ -31,11 +31,16 @@ namespace OCA\OpenRegister\Service\Edepot;
 interface TransferRecordServiceInterface {
 
 	/**
+	 * The audit action of an approved transfer list.
+	 */
+	public const AUDIT_APPROVED = 'archival.transfer_approved';
+
+	/**
 	 * List all durable transfer-list records (newest first), RBAC/tenant scoped.
 	 *
 	 * @return array<int, array<string, mixed>> The transfer-list records.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-proof-of-transfer/spec.md
+	 * @spec openspec/specs/edepot-proof-of-transfer/spec.md
 	 *   (Scenario: Index returns persisted transfer lists)
 	 */
 	public function listTransferLists(): array;
@@ -47,10 +52,22 @@ interface TransferRecordServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The transfer-list data, or null.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-proof-of-transfer/spec.md
+	 * @spec openspec/specs/edepot-proof-of-transfer/spec.md
 	 *   (Scenario: Show returns a persisted transfer list)
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	public function loadTransferList(string $uuid): ?array;
+
+	/**
+	 * Write the `archival.transfer_approved` audit entry on a stored transfer list.
+	 *
+	 * @param string               $uuid    The transfer list uuid.
+	 * @param array<string, mixed> $context What to record with it: the approver and the object count.
+	 *
+	 * @return bool Whether the entry was written.
+	 *
+	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-log-all-transfer-actions-in-the-audit-trail
+	 */
+	public function recordApproval(string $uuid, array $context): bool;
 }//end interface

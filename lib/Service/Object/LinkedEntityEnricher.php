@@ -49,6 +49,11 @@ class LinkedEntityEnricher {
 	/**
 	 * Map of linked type names to enricher methods.
 	 */
+	/**
+	 * The most enriched entries kept at once.
+	 */
+	private const MEMO_LIMIT = 256;
+
 	private const ENRICHER_MAP = [
 		'_mail' => 'enrichMail',
 		'_contacts' => 'enrichContacts',
@@ -76,6 +81,13 @@ class LinkedEntityEnricher {
                          JOIN *PREFIX*deck_boards b ON s.board_id = b.id
                          WHERE c.id = ? AND b.id = ?
                          LIMIT 1';
+
+	/**
+	 * The entries enriched so far in this request, by type and id.
+	 *
+	 * @var array<string, array>
+	 */
+	private array $entries = [];
 
 	/**
 	 * Constructor for LinkedEntityEnricher.
@@ -134,7 +146,7 @@ class LinkedEntityEnricher {
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
 	private function enrichMail(array $ids): array {
-		return $this->enrichEach(ids: $ids, entry: $this->mailEntry(...));
+		return $this->enrichEach(lookup: new LinkedEntryLookup(type: 'mail', build: $this->mailEntry(...)), ids: $ids);
 	}//end enrichMail()
 
 	/**
@@ -147,7 +159,7 @@ class LinkedEntityEnricher {
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
 	private function enrichContacts(array $ids): array {
-		return $this->enrichEach(ids: $ids, entry: $this->contactEntry(...));
+		return $this->enrichEach(lookup: new LinkedEntryLookup(type: 'contact', build: $this->contactEntry(...)), ids: $ids);
 	}//end enrichContacts()
 
 	/**
@@ -160,7 +172,7 @@ class LinkedEntityEnricher {
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
 	private function enrichNotes(array $ids): array {
-		return $this->enrichEach(ids: $ids, entry: $this->noteEntry(...));
+		return $this->enrichEach(lookup: new LinkedEntryLookup(type: 'note', build: $this->noteEntry(...)), ids: $ids);
 	}//end enrichNotes()
 
 	/**
@@ -175,7 +187,7 @@ class LinkedEntityEnricher {
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
 	private function enrichTodos(array $ids): array {
-		return $this->enrichEach(ids: $ids, entry: $this->todoEntry(...));
+		return $this->enrichEach(lookup: new LinkedEntryLookup(type: 'todo', build: $this->todoEntry(...)), ids: $ids);
 	}//end enrichTodos()
 
 	/**
@@ -190,7 +202,7 @@ class LinkedEntityEnricher {
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
 	private function enrichCalendar(array $ids): array {
-		return $this->enrichEach(ids: $ids, entry: $this->eventEntry(...));
+		return $this->enrichEach(lookup: new LinkedEntryLookup(type: 'event', build: $this->eventEntry(...)), ids: $ids);
 	}//end enrichCalendar()
 
 	/**
@@ -225,7 +237,7 @@ class LinkedEntityEnricher {
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
 	private function enrichTalk(array $ids): array {
-		return $this->enrichEach(ids: $ids, entry: $this->talkEntry(...));
+		return $this->enrichEach(lookup: new LinkedEntryLookup(type: 'talk', build: $this->talkEntry(...)), ids: $ids);
 	}//end enrichTalk()
 
 	/**
@@ -240,25 +252,55 @@ class LinkedEntityEnricher {
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
 	private function enrichDeck(array $ids): array {
-		return $this->enrichEach(ids: $ids, entry: $this->deckEntry(...));
+		return $this->enrichEach(lookup: new LinkedEntryLookup(type: 'deck', build: $this->deckEntry(...)), ids: $ids);
 	}//end enrichDeck()
 
 	/**
 	 * Enrich every id with one entry builder, as a list in id order.
 	 *
-	 * @param array    $ids   The linked ids.
-	 * @param callable $entry Builds the entry of one id.
+	 * An id already enriched in this request is not looked up again: a list page
+	 * names the same few mails, contacts or notes on many rows. The memo starts
+	 * over after MEMO_LIMIT entries, so a long-running process neither grows it
+	 * nor keeps an entry for long.
+	 *
+	 * @param LinkedEntryLookup $lookup The linked type, part of the memo key, and how to build one entry.
+	 * @param array             $ids    The linked ids.
 	 *
 	 * @return array The enriched entries.
+	 *
+	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
-	private function enrichEach(array $ids, callable $entry): array {
+	private function enrichEach(LinkedEntryLookup $lookup, array $ids): array {
 		$results = [];
 		foreach ($ids as $id) {
-			$results[] = $entry($id);
+			$key = $lookup->key(id: $id);
+			if (array_key_exists($key, $this->entries) === false) {
+				$this->remember(key: $key, entry: $lookup->entry(id: $id));
+			}
+
+			$results[] = $this->entries[$key];
 		}
 
 		return $results;
 	}//end enrichEach()
+
+	/**
+	 * Keep one enriched entry for the rest of the request.
+	 *
+	 * @param string $key   The type and id.
+	 * @param array  $entry The enriched entry.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/linked-entity-types/spec.md
+	 */
+	private function remember(string $key, array $entry): void {
+		if (count($this->entries) >= self::MEMO_LIMIT) {
+			$this->entries = [];
+		}
+
+		$this->entries[$key] = $entry;
+	}//end remember()
 
 	/**
 	 * Run one foreign-table query and fetch its first row.

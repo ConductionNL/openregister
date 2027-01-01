@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Hardening;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Service\Hardening\HardeningAuditWriter;
 use OCA\OpenRegister\Service\Hardening\HardeningFloorGuard;
@@ -30,21 +31,24 @@ use OCA\OpenRegister\Service\Hardening\HardeningSettingsService;
 use OCA\OpenRegister\Service\Hardening\HardeningSettingsStore;
 use OCA\OpenRegister\Service\Hardening\PlatformSecurityReader;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Hardening\HardeningSettingsService
- * @uses \OCA\OpenRegister\Db\AuditTrail\HardeningChange
- * @uses \OCA\OpenRegister\Service\Hardening\FloorRule
- * @uses \OCA\OpenRegister\Service\Hardening\HardeningChange
- * @uses \OCA\OpenRegister\Service\Hardening\HardeningFloorGuard
- * @uses \OCA\OpenRegister\Service\Hardening\HardeningPolicy
- * @uses \OCA\OpenRegister\Service\Hardening\HardeningPosture
- * @uses \OCA\OpenRegister\Service\Hardening\HardeningSettingsStore
- */
+#[CoversClass(\OCA\OpenRegister\Service\Hardening\HardeningSettingsService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\HardeningChange::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\FloorRule::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningChange::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningFloorGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningPosture::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningSettingsStore::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningControlCatalogue::class)]
 class HardeningSettingsServiceEdgeTest extends TestCase {
 
 	private IAppConfig&MockObject $appConfig;
@@ -70,7 +74,7 @@ class HardeningSettingsServiceEdgeTest extends TestCase {
 			new HardeningFloorGuard($policy),
 			new HardeningPosture(
 				$policy,
-				new HardeningSettingsStore($this->appConfig, $this->auditTrailMapper, $this->logger),
+				new HardeningSettingsStore($this->appConfig, new AuditTrailRecorder($this->auditTrailMapper), $this->logger),
 				$this->createMock(HardeningAuditWriter::class),
 				$this->createMock(PlatformSecurityReader::class)
 			)

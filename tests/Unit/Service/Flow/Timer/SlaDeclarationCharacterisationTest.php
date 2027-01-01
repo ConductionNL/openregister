@@ -14,12 +14,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Timer;
 
 use OCA\OpenRegister\Exception\FlowTimerValidationException;
 use OCA\OpenRegister\Service\Flow\Timer\SlaDeclaration;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Timer\SlaDeclaration
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\SlaDeclaration::class)]
 final class SlaDeclarationCharacterisationTest extends TestCase {
 
 	/**
@@ -38,6 +37,7 @@ final class SlaDeclarationCharacterisationTest extends TestCase {
 			'zero-padded digits' => [['value' => '05', 'unit' => 'hours'], ['value' => 5, 'unit' => 'hours', 'rollToWorkingDay' => 'none']],
 			'negative digits stay a string' => [['value' => '-1', 'unit' => 'weeks'], "SLA value ''-1''" . $range],
 			'padded digits stay a string' => [['value' => ' 5', 'unit' => 'hours'], "SLA value '' 5''" . $range],
+			'trailing newline stays a string' => [['value' => "5\n", 'unit' => 'hours'], "SLA value ''5" . "\n" . "''" . $range],
 			'boolean' => [['value' => true, 'unit' => 'hours'], "SLA value 'true'" . $range],
 			'value before unit' => [['value' => 0, 'unit' => 'weeks'], "SLA value '0'" . $range],
 			'unit before roll' => [

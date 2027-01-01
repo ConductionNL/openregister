@@ -18,9 +18,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\AppHost\Scheduling;
 
 use OCA\OpenRegister\AppHost\Scheduling\CompiledScheduleFlow;
-use OCA\OpenRegister\AppHost\Scheduling\ScheduleCadence;
-use OCA\OpenRegister\AppHost\Scheduling\ScheduleCall;
-use OCA\OpenRegister\AppHost\Scheduling\ScheduleDescriptor;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleFlowStore;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleRelease;
 use OCA\OpenRegister\Db\Flow;
@@ -29,24 +26,23 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Flow\FlowService;
 use OCA\OpenRegister\Service\Flow\FlowTriggerValidator;
 use OCA\OpenRegister\Service\Flow\FlowVersionService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use InvalidArgumentException;
 
 /**
  * A compiled flow passes the trigger validator before anything is written.
- *
- * @covers \OCA\OpenRegister\AppHost\Scheduling\ScheduleFlowStore
- * @uses   \OCA\OpenRegister\AppHost\Scheduling\CompiledScheduleFlow
- * @uses   \OCA\OpenRegister\AppHost\Scheduling\ScheduleDescriptor
- * @uses   \OCA\OpenRegister\AppHost\Scheduling\ScheduleRelease
- * @uses   \OCA\OpenRegister\Db\Flow
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\AppHost\Scheduling\ScheduleCadence
- * @uses \OCA\OpenRegister\AppHost\Scheduling\ScheduleCall
- * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\AppHost\Scheduling\ScheduleFlowStore::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Scheduling\CompiledScheduleFlow::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Scheduling\ScheduleRelease::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowPublishOptions::class)]
 class ScheduleFlowStoreTest extends TestCase {
 	private FlowMapper&MockObject $mapper;
 
@@ -76,7 +72,8 @@ class ScheduleFlowStoreTest extends TestCase {
 
 		return new CompiledScheduleFlow(
 			new ScheduleRelease($application, [], 'pieter'),
-			new ScheduleDescriptor('nightly', new ScheduleCadence(null, '0 3 * * *'), new ScheduleCall('a')),
+			'nightly',
+			true,
 			'0 3 * * *',
 			['type' => 'x', 'config' => []]
 		);

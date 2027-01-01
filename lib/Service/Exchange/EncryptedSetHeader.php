@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
+ * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use InvalidArgumentException;
  * read it. Its exact bytes are the additional data of the first chunk, so a
  * changed field makes that chunk fail.
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
+ * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
  */
 final class EncryptedSetHeader {
 
@@ -95,7 +95,7 @@ final class EncryptedSetHeader {
 	 *
 	 * @throws InvalidArgumentException When the salt is not 16 bytes or a limit is not positive.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
 	 */
 	public static function forPassphrase(string $salt, int $opslimit, int $memlimit): self {
 		if (strlen($salt) !== SODIUM_CRYPTO_PWHASH_SALTBYTES || $opslimit < 1 || $memlimit < 1) {
@@ -119,7 +119,7 @@ final class EncryptedSetHeader {
 	 *
 	 * @return self The header.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
 	 */
 	public static function forKey(string $key): self {
 		return self::fromFields(fields: self::baseFields() + ['keyFingerprint' => self::fingerprint(key: $key)]);
@@ -134,7 +134,7 @@ final class EncryptedSetHeader {
 	 *
 	 * @throws InvalidArgumentException When the key is not 32 bytes.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
 	 */
 	public static function fingerprint(string $key): string {
 		self::assertKey(key: $key);
@@ -151,12 +151,12 @@ final class EncryptedSetHeader {
 	 *
 	 * @throws EncryptedSetException When the stream does not start with a well-formed header.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-a-load-checks-the-whole-set-before-writing-anything
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-load-checks-the-whole-set-before-writing-anything
 	 */
 	public static function read($stream): self {
 		$magic = fread($stream, strlen(self::MAGIC));
 		$line  = fgets($stream, 4096);
-		if ($magic !== self::MAGIC || is_string($line) === false || str_ends_with($line, "\n") === false) {
+		if (self::isHeaderLine(magic: $magic, line: $line) === false) {
 			throw new EncryptedSetException();
 		}
 
@@ -169,11 +169,23 @@ final class EncryptedSetHeader {
 	}//end read()
 
 	/**
+	 * Whether the stream starts with the magic bytes followed by one complete header line.
+	 *
+	 * @param mixed $magic The bytes read for the magic.
+	 * @param mixed $line  The line read after it.
+	 *
+	 * @return bool True for a well-formed header start.
+	 */
+	private static function isHeaderLine(mixed $magic, mixed $line): bool {
+		return $magic === self::MAGIC && is_string($line) === true && str_ends_with($line, "\n") === true;
+	}//end isHeaderLine()
+
+	/**
 	 * Whether the header names an export key rather than a passphrase.
 	 *
 	 * @return bool True for an export key.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
 	 */
 	public function usesKey(): bool {
 		return isset($this->fields['keyFingerprint']) === true;
@@ -188,7 +200,7 @@ final class EncryptedSetHeader {
 	 *
 	 * @throws InvalidArgumentException When the key is not 32 bytes.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
 	 */
 	public static function assertKey(string $key): void {
 		if (strlen($key) !== SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_KEYBYTES) {
@@ -224,10 +236,7 @@ final class EncryptedSetHeader {
 	 * @return bool True when a reader can start on them.
 	 */
 	private static function isKnown(array $fields): bool {
-		if (($fields['version'] ?? null) !== self::VERSION
-			|| ($fields['cipher'] ?? null) !== self::CIPHER
-			|| ($fields['chunkSize'] ?? null) !== self::CHUNK_SIZE
-		) {
+		if (self::hasKnownFormat(fields: $fields) === false) {
 			return false;
 		}
 
@@ -235,9 +244,43 @@ final class EncryptedSetHeader {
 			return is_string($fields['keyFingerprint']) === true && isset($fields['kdf']) === false;
 		}
 
-		return ($fields['kdf'] ?? null) === self::KDF
-			&& is_int($fields['opslimit'] ?? null) === true
-			&& is_int($fields['memlimit'] ?? null) === true
-			&& is_string($fields['salt'] ?? null) === true;
+		return self::hasKnownPassphraseKdf(fields: $fields);
 	}//end isKnown()
+
+	/**
+	 * Whether the header names this format's version, cipher and chunk size.
+	 *
+	 * @param array<string, mixed> $fields The decoded header fields.
+	 *
+	 * @return bool True when all three match.
+	 */
+	private static function hasKnownFormat(array $fields): bool {
+		return ($fields['version'] ?? null) === self::VERSION
+			&& ($fields['cipher'] ?? null) === self::CIPHER
+			&& ($fields['chunkSize'] ?? null) === self::CHUNK_SIZE;
+	}//end hasKnownFormat()
+
+	/**
+	 * Whether a passphrase-sealed header carries this format's key derivation and its parameters.
+	 *
+	 * @param array<string, mixed> $fields The decoded header fields.
+	 *
+	 * @return bool True when the kdf, opslimit, memlimit and salt are present and well-typed.
+	 */
+	private static function hasKnownPassphraseKdf(array $fields): bool {
+		return ($fields['kdf'] ?? null) === self::KDF
+			&& self::hasKdfLimits(fields: $fields) === true
+			&& is_string($fields['salt'] ?? null) === true;
+	}//end hasKnownPassphraseKdf()
+
+	/**
+	 * Whether the header's KDF ops and memory limits are both integers.
+	 *
+	 * @param array<string, mixed> $fields The header fields.
+	 *
+	 * @return bool
+	 */
+	private static function hasKdfLimits(array $fields): bool {
+		return is_int($fields['opslimit'] ?? null) === true && is_int($fields['memlimit'] ?? null) === true;
+	}//end hasKdfLimits()
 }//end class

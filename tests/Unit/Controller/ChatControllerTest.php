@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ChatMessageRequest;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ChatControllerFactory;
 use OCA\OpenRegister\Controller\ChatController;
 use OCA\OpenRegister\Mcp\Db\Agent;
@@ -353,6 +354,13 @@ class ChatControllerTest extends TestCase {
 		$this->assertEquals(200, $result->getStatus());
 	}
 
+	/**
+	 * A second feedback on the same message updates the first instead of adding one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/chat-ai/spec.md#scenario-duplicate-feedback-is-updated-not-duplicated
+	 */
 	public function testSendFeedbackUpdateExisting(): void {
 		$conversation = new Conversation();
 		$conversation->setId(1);
@@ -374,11 +382,13 @@ class ChatControllerTest extends TestCase {
 		$this->messageMapper->method('find')->willReturn($message);
 		$this->organisationService->method('getActiveOrganisation')->willReturn(null);
 		$this->feedbackMapper->method('findByMessage')->willReturn($existingFeedback);
-		$this->feedbackMapper->method('update')->willReturn($existingFeedback);
+		$this->feedbackMapper->expects($this->once())->method('update')->with($this->identicalTo($existingFeedback))->willReturn($existingFeedback);
+		$this->feedbackMapper->expects($this->never())->method('insert');
 
 		$result = $this->controller->sendFeedback('conv-uuid', 1);
 
 		$this->assertEquals(200, $result->getStatus());
+		$this->assertSame('positive', $existingFeedback->getType());
 	}
 
 	public function testSendFeedbackMessageNotInConversation(): void {
@@ -567,7 +577,7 @@ class ChatControllerTest extends TestCase {
 		$this->agentMapper->method('findByUuid')->willReturn($agent);
 		$this->organisationService->method('getActiveOrganisation')->willReturn(null);
 		$this->chatService->method('ensureUniqueTitle')->willReturn('New Conversation');
-		$this->conversationMapper->method('insert')->willReturn($conv);
+		$this->conversationMapper->method('start')->willReturn($conv);
 		$this->chatService->method('processMessage')->willReturn(['response' => 'Hi']);
 
 		$result = $this->controller->sendMessage();
@@ -677,15 +687,15 @@ class ChatControllerTest extends TestCase {
 		$this->conversationMapper->method('findByUuid')->willReturn($conv);
 		$captured = null;
 		$this->chatService->method('processMessage')
-			->willReturnCallback(function (...$args) use (&$captured) {
-				$captured = $args;
+			->willReturnCallback(function (ChatMessageRequest $request) use (&$captured) {
+				$captured = $request->cnAiContext;
 				return ['response' => 'Hi'];
 			});
 
 		$result = $this->controller->sendMessage();
 
 		$this->assertEquals(200, $result->getStatus());
-		$this->assertSame(['register' => 'r1', 'objectId' => 'o1'], $captured[6] ?? ($captured['context'] ?? null));
+		$this->assertSame(['register' => 'r1', 'objectId' => 'o1'], $captured);
 	}
 
 	public function testSendMessageReportsAnUnconfiguredAiServiceAs503(): void {

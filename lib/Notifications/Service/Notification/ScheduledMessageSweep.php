@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
+ * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use Throwable;
  * performs the claim as a compare-and-set, and only a won claim is sent. A
  * lost claim is another worker's message and is left alone.
  *
- * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
+ * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
  */
 class ScheduledMessageSweep {
 
@@ -42,11 +42,13 @@ class ScheduledMessageSweep {
 	 * @param ScheduledMessageStoreInterface    $store    The stored messages.
 	 * @param ScheduledMessagePolicy            $policy   The rules.
 	 * @param ScheduledMessageDeliveryInterface $delivery Sends a claimed message through its source.
+	 * @param ScheduledMessageAudit|null        $audit    Writes the send and fail entries on the bound object.
 	 */
 	public function __construct(
 		private readonly ScheduledMessageStoreInterface $store,
 		private readonly ScheduledMessagePolicy $policy,
 		private readonly ScheduledMessageDeliveryInterface $delivery,
+		private readonly ?ScheduledMessageAudit $audit = null,
 	) {
 	}//end __construct()
 
@@ -57,7 +59,7 @@ class ScheduledMessageSweep {
 	 *
 	 * @return array{sent:int,failed:int,skipped:int} What the pass did.
 	 *
-	 * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
 	 */
 	public function run(ClaimAttempt $attempt): array {
 		$tally = ['sent' => 0, 'failed' => 0, 'skipped' => 0];
@@ -98,23 +100,36 @@ class ScheduledMessageSweep {
 	 * @return string `sent` or `failed`.
 	 */
 	private function send(array $message): string {
-		$id = (string)$message['id'];
-		try {
-			$result = $this->delivery->deliver(message: $message);
-		} catch (Throwable $e) {
-			$result = ['unavailable' => true, 'cause' => 'dispatch failed'];
-		}
+		$id     = (string)$message['id'];
+		$result = $this->attempt(message: $message);
 
 		if (($result['status'] ?? null) === 'sent') {
-			$this->store->record(
-				id: $id,
-				fields: $this->policy->afterSuccess(messageId: (string)($message['messageId'] ?? '')) + ['response' => ($result['response'] ?? null)]
-			);
+			// The channel's own Message-ID (minted at dispatch, e-mail) wins over one stored with the message.
+			$fields = $this->policy->afterSuccess(messageId: (string)($result['messageId'] ?? ($message['messageId'] ?? '')));
+			$this->store->record(id: $id, fields: $fields + ['response' => ($result['response'] ?? null)]);
+			$this->audit?->sent(message: array_merge($message, $fields));
 			return 'sent';
 		}
 
-		$this->store->record(id: $id, fields: $this->policy->afterFailure(message: $message, error: (string)($result['cause'] ?? 'not sent')));
+		$fields = $this->policy->afterFailure(message: $message, error: (string)($result['cause'] ?? 'not sent'));
+		$this->store->record(id: $id, fields: $fields);
+		$this->audit?->failed(message: $message, outcome: $fields);
 
 		return 'failed';
 	}//end send()
+
+	/**
+	 * Deliver one message; a dispatch that throws counts as unavailable.
+	 *
+	 * @param array<string, mixed> $message The due message.
+	 *
+	 * @return array<string, mixed> The delivery's result.
+	 */
+	private function attempt(array $message): array {
+		try {
+			return $this->delivery->deliver(message: $message);
+		} catch (Throwable $e) {
+			return ['unavailable' => true, 'cause' => 'dispatch failed'];
+		}
+	}//end attempt()
 }//end class

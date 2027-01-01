@@ -37,18 +37,18 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Service\Export\ExportRequest;
 use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class RowFieldLevelSecurityNonAdminIntegrationTest extends TestCase {
 
 	private PropertyRbacHandler $propertyRbacHandler;
@@ -100,9 +100,8 @@ class RowFieldLevelSecurityNonAdminIntegrationTest extends TestCase {
 	}//end setUp()
 
 	protected function tearDown(): void {
-		if ($this->previousUser !== null) {
-			$this->userSession->setUser($this->previousUser);
-		}
+		// Restore even a null previous user, so this file's test user does not stay logged in for later tests.
+		$this->userSession->setUser($this->previousUser);
 
 		if ($this->testUser !== null) {
 			try {
@@ -212,6 +211,16 @@ class RowFieldLevelSecurityNonAdminIntegrationTest extends TestCase {
 		$args = [];
 		foreach ($params as $param) {
 			$name = $param->getName();
+			$type = $param->getType();
+			if ($type instanceof \ReflectionNamedType && $type->getName() === ExportRequest::class) {
+				$args[] = new ExportRequest(
+					register: $this->testRegister,
+					schema: $this->authedSchema,
+					currentUser: $this->testUser
+				);
+				continue;
+			}
+
 			if ($name === 'schema' || $name === 'schemaObject' || str_contains($name, 'chema') === true) {
 				$args[] = $this->authedSchema;
 				continue;

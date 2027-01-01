@@ -12,7 +12,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
  */
 
 declare(strict_types=1);
@@ -34,7 +34,9 @@ use OCA\OpenRegister\Service\Task\TaskInboxService;
 use OCA\OpenRegister\Service\Task\TaskVtodoRenderer;
 use OCA\OpenRegister\Service\Task\VtodoCalendarLocator;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -48,17 +50,16 @@ use RuntimeException;
  * Clock-dependent parts are masked: the DTSTAMP line, and the timestamp in a
  * fresh retry uri. Calendar documents in the call log are recorded by their
  * content hash.
- *
- * @covers \OCA\OpenRegister\Service\Task\TaskCalendarProjector
- * @uses \OCA\OpenRegister\Service\Task\TaskCalendarProjectorServices
- * @uses \OCA\OpenRegister\Service\Task\TaskCalendarWrite
- * @uses \OCA\OpenRegister\Service\Task\TaskProjectionRun
- * @uses \OCA\OpenRegister\Service\Task\TaskVtodoRenderer
- * @uses \OCA\OpenRegister\Service\Task\TaskVtodoStatusMapping
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Db\TaskProjectionState
- * @uses \OCA\OpenRegister\Exception\NoVtodoCalendarException
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskCalendarProjector::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskCalendarProjectorServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskCalendarWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskProjectionRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskVtodoRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskVtodoStatusMapping::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskProjectionState::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NoVtodoCalendarException::class)]
 class TaskCalendarProjectorGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/task-calendar-projector-golden.json';
 
@@ -127,6 +128,12 @@ class TaskCalendarProjectorGoldenTest extends TestCase {
 				}
 
 				return ['id' => $id, 'uri' => 'personal'];
+			}
+		);
+		// A person without a task calendar whose list cannot be made either: the recorded skip path.
+		$calendars->method('ensureForUser')->willReturnCallback(
+			static function (string $uid): array {
+				throw new NoVtodoCalendarException('no calendar for ' . $uid);
 			}
 		);
 

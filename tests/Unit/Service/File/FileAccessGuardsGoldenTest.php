@@ -48,25 +48,34 @@ use OCP\IGroupManager;
 use OCP\IServerContainer;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\FileLockHandler
- * @covers \OCA\OpenRegister\Service\File\FilePublishingHandler
- * @covers \OCA\OpenRegister\Service\File\FileValidationHandler
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\File\FileSession
- * @uses \OCA\OpenRegister\Service\File\ObjectFileFinder
- * @uses \OCA\OpenRegister\Service\File\ObjectFileLookup
- * @uses \OCA\OpenRegister\Service\File\ExecutableContentDetector
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Service\File\FileSession
- * @uses   \OCA\OpenRegister\Service\File\ObjectFileFinder
- * @uses   \OCA\OpenRegister\Service\File\ObjectFileLookup
- * @uses   \OCA\OpenRegister\Service\File\ExecutableContentDetector
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\FileLockHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\FilePublishingHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\FileValidationHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileSession::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ObjectFileFinder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ObjectFileLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ExecutableContentDetector::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\OriginalCustodyService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FileDigest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\PublicShareRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FileActionRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\AnonymisedCopyName::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\PublicationWindow::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\FilePublicShares::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\FilePublicationGuard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\FilePublishingParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\ObjectFilesZip::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\RedactedCopyCustody::class)]
 class FileAccessGuardsGoldenTest extends TestCase {
 	use PassThroughDigestsTrait;
 
@@ -220,7 +229,7 @@ class FileAccessGuardsGoldenTest extends TestCase {
 				$this->log[] = $level . ': ' . $message . ' ' . json_encode($context);
 			}
 		};
-		$validation = new FileValidationHandler($logger);
+		$validation = new FileValidationHandler($logger, new \OCA\OpenRegister\Service\File\ExecutableContentDetector());
 
 		$this->assertSame(
 			"File 'run.EXE' is an executable file (.exe). Executable files are blocked for security reasons. Allowed formats: documents, images, archives, data files.",
@@ -286,6 +295,7 @@ class FileAccessGuardsGoldenTest extends TestCase {
 	private function lockHandler(array $admins): FileLockHandler {
 		$factory = $this->createMock(ICacheFactory::class);
 		$factory->method('createDistributed')->willThrowException(new \RuntimeException('no cache'));
+		$factory->method('createLocal')->willThrowException(new \RuntimeException('no cache'));
 		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(fn (string $uid): bool => in_array($uid, $admins, true));
 
@@ -325,8 +335,8 @@ class FileAccessGuardsGoldenTest extends TestCase {
 
 	private function shareMapper(): FileMapper {
 		$mapper = $this->createMock(FileMapper::class);
-		$mapper->method('publishFile')->willReturnCallback(function (int $fileId, string $sharedBy): array {
-			$this->trace[] = 'share ' . $fileId . ' by ' . $sharedBy;
+		$mapper->method('publishFile')->willReturnCallback(function (\OCA\OpenRegister\Files\Db\PublicShareRequest $request): array {
+			$this->trace[] = 'share ' . $request->fileId . ' by ' . $request->sharedBy;
 			return ['id' => 1, 'token' => 't', 'accessUrl' => 'https://x/s/t'];
 		});
 		$mapper->method('depublishFile')->willReturnCallback(function (int $fileId): array {

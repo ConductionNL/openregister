@@ -20,24 +20,24 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
-use OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolverInterface;
-use OCA\OpenRegister\Service\Rbac\ViewerReachCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReachInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageAudienceInterface;
 
 /**
  * Who a view alert reaches: the resolved recipients, re-checked against who may still read the view.
  *
- * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-a-view-alert-fires-once-per-crossing-and-re-arms
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-alert-fires-once-per-crossing-and-re-arms
  */
 final readonly class ViewAlertAudience {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param NotificationRecipientResolverInterface $recipients The engine's recipient resolver.
-	 * @param ViewerReachCheckInterface $viewers Re-checks at send time that a recipient may still read the view.
+	 * @param MessageAudienceInterface $recipients The Notifications audience port (recipient resolution).
+	 * @param ViewerReachInterface $viewers Re-checks at send time that a recipient may still read the view.
 	 */
 	public function __construct(
-		public NotificationRecipientResolverInterface $recipients,
-		public ViewerReachCheckInterface $viewers,
+		public MessageAudienceInterface $recipients,
+		public ViewerReachInterface $viewers,
 	) {
 	}//end __construct()
 }//end class

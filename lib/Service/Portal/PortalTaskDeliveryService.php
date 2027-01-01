@@ -28,7 +28,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+ * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.StaticAccess) PortalTaskDelivery::summarise is a
  * stateless fold over rows; an instance to call it would be a second copy.
  *
- * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+ * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
  */
 class PortalTaskDeliveryService implements PortalTaskDeliveryServiceInterface, PortalTaskDeliveryRequestInterface, PortalTaskReminderInterface {
 
@@ -78,8 +78,9 @@ class PortalTaskDeliveryService implements PortalTaskDeliveryServiceInterface, P
 	 *
 	 * @return array<int, PortalTaskDelivery> The rows written (possibly none).
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
+	#[\Override]
 	public function request(TaskInterface $task, string $kind, array $message): array {
 		return $this->record(request: new DeliveryRequest(task: $task, kind: $kind, message: $message));
 	}//end request()
@@ -157,8 +158,9 @@ class PortalTaskDeliveryService implements PortalTaskDeliveryServiceInterface, P
 	 *
 	 * @return array<string, mixed> The message.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
+	#[\Override]
 	public function messageFor(TaskInterface $task, ?string $reason = null): array {
 		$metadata = ($task->getMetadata() ?? []);
 
@@ -198,7 +200,7 @@ class PortalTaskDeliveryService implements PortalTaskDeliveryServiceInterface, P
 	 *
 	 * @return array<string, mixed> {state, channels, requestedAt, deliveredAt}.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
 	public function stateFor(Task $task): array {
 		return PortalTaskDelivery::summarise(rows: $this->deliveries->findForTask(taskUuid: (string)$task->getUuid()));
@@ -211,8 +213,9 @@ class PortalTaskDeliveryService implements PortalTaskDeliveryServiceInterface, P
 	 *
 	 * @return array<int, PortalTaskDelivery> The pending rows.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
+	#[\Override]
 	public function pending(int $limit = 100): array {
 		return $this->deliveries->findPending(limit: $limit);
 	}//end pending()
@@ -226,8 +229,9 @@ class PortalTaskDeliveryService implements PortalTaskDeliveryServiceInterface, P
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When no such request exists.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
+	#[\Override]
 	public function markDelivered(string $uuid): PortalTaskDelivery {
 		return $this->deliveries->markDelivered(delivery: $this->deliveries->findByUuid(uuid: $uuid));
 	}//end markDelivered()
@@ -242,8 +246,9 @@ class PortalTaskDeliveryService implements PortalTaskDeliveryServiceInterface, P
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When no such request exists.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
+	#[\Override]
 	public function markFailed(string $uuid, string $error): PortalTaskDelivery {
 		return $this->deliveries->markFailed(delivery: $this->deliveries->findByUuid(uuid: $uuid), error: $error);
 	}//end markFailed()

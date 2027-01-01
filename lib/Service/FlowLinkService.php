@@ -92,6 +92,7 @@ class FlowLinkService implements FlowLinkServiceInterface {
 	 *
 	 * @return bool
 	 */
+	#[\Override]
 	public function isFlowAvailable(): bool {
 		return $this->platform->appManager->isInstalled(self::REQUIRED_APP);
 	}//end isFlowAvailable()
@@ -106,6 +107,7 @@ class FlowLinkService implements FlowLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function isCurrentUserAdmin(): bool {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
@@ -130,6 +132,7 @@ class FlowLinkService implements FlowLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function linkOperation(LinkTarget $target, int $operationId): FlowLink {
 		$user  = $this->requireLinkingAdmin();
 		$onRow = $this->requireUnlinkedOperation(objectUuid: $target->objectUuid, operationId: $operationId);
@@ -238,6 +241,7 @@ class FlowLinkService implements FlowLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function unlinkOperation(string $objectUuid, int $operationId): void {
 		if ($this->isCurrentUserAdmin() === false) {
 			throw new Exception('Only administrators can unlink Flow operations', 403);
@@ -264,6 +268,7 @@ class FlowLinkService implements FlowLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function getLinkedOperations(string $objectUuid): array {
 		$links = $this->platform->flowLinkMapper->findByObjectUuid($objectUuid);
 		$available = $this->isFlowAvailable();
@@ -271,35 +276,44 @@ class FlowLinkService implements FlowLinkServiceInterface {
 		$results = [];
 		foreach ($links as $link) {
 			$row = $link->jsonSerialize();
-
 			if ($available === true) {
-				$onRow = $this->fetchOperationRow(operationId: (int)$link->getOperationId());
-				if ($onRow === null) {
-					// Operation deleted in NC Flow — flag the link as
-					// stale by setting enabled=false.
-					$row['enabled'] = false;
-				}
-
-				if ($onRow !== null) {
-					$row['operationName'] = (string)($onRow['name'] ?? $row['operationName']);
-					$row['operationClass'] = (string)($onRow['class'] ?? $row['operationClass']);
-					$row['entityType'] = (string)($onRow['entity'] ?? $row['entityType']);
-					// The flow_operations row doesn't carry an `enabled`
-					// flag (operations are always "live" once configured);
-					// we just surface that the row still exists.
-					$row['enabled'] = true;
-					$row['events'] = FlowJsonColumn::decode(value: ($onRow['events'] ?? null));
-					$row['checks'] = FlowJsonColumn::decode(value: ($onRow['checks'] ?? null));
-					$row['operation'] = (string)($onRow['operation'] ?? '');
-				}
-			}//end if
+				$row = $this->withOperation(row: $row, onRow: $this->fetchOperationRow(operationId: (int)$link->getOperationId()));
+			}
 
 			$row['url'] = '/index.php/settings/admin/workflow#' . ($row['operationId'] ?? '');
 			$results[] = $row;
-		}//end foreach
+		}
 
 		return $results;
 	}//end getLinkedOperations()
+
+	/**
+	 * A link row brought up to date with its Flow operation; a link whose operation is gone is disabled.
+	 *
+	 * @param array<string, mixed>      $row   The link row.
+	 * @param array<string, mixed>|null $onRow The flow_operations row, or null when it was deleted.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withOperation(array $row, ?array $onRow): array {
+		if ($onRow === null) {
+			// Operation deleted in NC Flow: flag the link as stale.
+			$row['enabled'] = false;
+			return $row;
+		}
+
+		$row['operationName'] = (string)($onRow['name'] ?? $row['operationName']);
+		$row['operationClass'] = (string)($onRow['class'] ?? $row['operationClass']);
+		$row['entityType'] = (string)($onRow['entity'] ?? $row['entityType']);
+		// The flow_operations row carries no `enabled` flag (operations are
+		// always live once configured); we surface that the row still exists.
+		$row['enabled'] = true;
+		$row['events'] = FlowJsonColumn::decode(value: ($onRow['events'] ?? null));
+		$row['checks'] = FlowJsonColumn::decode(value: ($onRow['checks'] ?? null));
+		$row['operation'] = (string)($onRow['operation'] ?? '');
+
+		return $row;
+	}//end withOperation()
 
 	/**
 	 * Return Flow operations visible to the current user (picker source).
@@ -314,6 +328,7 @@ class FlowLinkService implements FlowLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function getAvailableOperations(?string $search = null): array {
 		if ($this->isCurrentUserAdmin() === false) {
 			return [];

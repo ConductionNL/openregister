@@ -11,7 +11,7 @@
  * @license  EUPL-1.2
  * @link     https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
+ * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
  */
 
 declare(strict_types=1);
@@ -27,25 +27,26 @@ use OCA\OpenRegister\Service\Flow\FlowRunContext;
 use OCA\OpenRegister\Service\Object\RetentionDestruction;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Service\Flow\FlowRunFrame;
 
 /**
  * Caller `alice` deletes one object in a given state.
- *
- * @covers \OCA\OpenRegister\Listener\ObjectStateDeleteGuardListener
- * @covers \OCA\OpenRegister\Service\Object\RetentionDestruction
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Event\AbstractPreWriteObjectEvent
- * @uses   \OCA\OpenRegister\Event\ObjectCreatingEvent
- * @uses   \OCA\OpenRegister\Event\ObjectDeletingEvent
- * @uses   \OCA\OpenRegister\Exception\LockedException
- * @uses   \OCA\OpenRegister\Exception\ObjectStateWriteException
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunContext
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunFrame
- * @uses \OCA\OpenRegister\Exception\ObjectStateMarker
  */
+#[CoversClass(\OCA\OpenRegister\Listener\ObjectStateDeleteGuardListener::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\RetentionDestruction::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractPreWriteObjectEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectDeletingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\LockedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ObjectStateWriteException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunContext::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ObjectStateMarker::class)]
 class ObjectStateDeleteGuardListenerTest extends TestCase {
 
 	private const RUN = '22222222-2222-4222-8222-222222222222';

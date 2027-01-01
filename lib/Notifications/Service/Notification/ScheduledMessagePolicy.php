@@ -37,7 +37,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md
+ * @spec openspec/specs/integration-message-dispatch/spec.md
  */
 
 declare(strict_types=1);
@@ -45,11 +45,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Notifications\Service\Notification;
 
 use DateTimeImmutable;
+use DateTimeZone;
+use InvalidArgumentException;
+use Throwable;
 
 /**
  * The rules a scheduled-message sweep obeys.
  *
- * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md
+ * @spec openspec/specs/integration-message-dispatch/spec.md
  */
 class ScheduledMessagePolicy {
 
@@ -125,7 +128,7 @@ class ScheduledMessagePolicy {
 	 *
 	 * @return bool True when the sweep may take it.
 	 *
-	 * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md
+	 * @spec openspec/specs/integration-message-dispatch/spec.md
 	 */
 	public function isClaimable(array $message, DateTimeImmutable $now): bool {
 		if ($this->isClosed(message: $message) === true || $this->isHeld(message: $message, now: $now) === true) {
@@ -190,7 +193,7 @@ class ScheduledMessagePolicy {
 	 *
 	 * @return bool True when it is due.
 	 *
-	 * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md
+	 * @spec openspec/specs/integration-message-dispatch/spec.md
 	 */
 	public function isDue(array $message, DateTimeImmutable $now): bool {
 		$moment = $this->momentOf(message: $message, field: 'sendAt');
@@ -214,7 +217,7 @@ class ScheduledMessagePolicy {
 	 * @return array{expect:array<string,mixed>,set:array<string,mixed>}
 	 *         What must still be true, and what to write.
 	 *
-	 * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md
+	 * @spec openspec/specs/integration-message-dispatch/spec.md
 	 */
 	public function claim(array $message, ClaimAttempt $attempt): array {
 		$expect = $this->expected(message: $message);
@@ -255,7 +258,7 @@ class ScheduledMessagePolicy {
 	 *
 	 * @return array<string,mixed> The fields to write.
 	 *
-	 * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md
+	 * @spec openspec/specs/integration-message-dispatch/spec.md
 	 */
 	public function afterFailure(array $message, string $error): array {
 		$attempts = (int)($message['attempts'] ?? 0);
@@ -279,7 +282,7 @@ class ScheduledMessagePolicy {
 	 *
 	 * @return array<string,mixed> The fields to write.
 	 *
-	 * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md
+	 * @spec openspec/specs/integration-message-dispatch/spec.md
 	 */
 	public function afterSuccess(string $messageId): array {
 		return ['state' => self::SENT, 'messageId' => $messageId, 'lastError' => ''];
@@ -317,4 +320,32 @@ class ScheduledMessagePolicy {
 
 		return strtotime($text);
 	}//end momentOf()
+
+	/**
+	 * A requested send moment that parses and lies after now, in UTC.
+	 *
+	 * @param string            $value The requested moment.
+	 * @param DateTimeImmutable $now   Now.
+	 *
+	 * @return DateTimeImmutable The moment, in UTC.
+	 *
+	 * @throws InvalidArgumentException When it does not parse or is not in the future.
+	 */
+	public function futureSendAt(string $value, DateTimeImmutable $now): DateTimeImmutable {
+		if (trim($value) === '') {
+			throw new InvalidArgumentException('sendAt must be a date and time, such as 2026-11-16T08:00:00+01:00');
+		}
+
+		try {
+			$moment = new DateTimeImmutable($value);
+		} catch (Throwable) {
+			throw new InvalidArgumentException('sendAt must be a date and time, such as 2026-11-16T08:00:00+01:00');
+		}
+
+		if ($moment <= $now) {
+			throw new InvalidArgumentException('sendAt must be in the future');
+		}
+
+		return $moment->setTimezone(new DateTimeZone('UTC'));
+	}//end futureSendAt()
 }//end class

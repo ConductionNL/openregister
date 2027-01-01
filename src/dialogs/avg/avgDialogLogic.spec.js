@@ -1,4 +1,4 @@
-/**
+/*!
  * The AVG dialogs' own logic: the denial composer's ground lookup, template
  * reference and submit outcomes, and the processing-activity form's defaults,
  * options and category text fields.
@@ -7,6 +7,8 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
+import { emit } from '@nextcloud/event-bus'
 import DenialComposerDialog from './DenialComposerDialog.vue'
 import EditActivityDialog from './EditActivityDialog.vue'
 import RedactionDialog from './RedactionDialog.vue'
@@ -23,6 +25,7 @@ jest.mock('../../store/modules/avg.js', () => ({
 	resolveTemplateRef: jest.fn(),
 }))
 jest.mock('../../store/store.js', () => ({ avgStore: {} }))
+jest.mock('@nextcloud/event-bus', () => ({ emit: jest.fn() }))
 
 /**
  * A component context with its data, methods and computed getters bound.
@@ -119,7 +122,12 @@ describe('DenialComposerDialog', () => {
 	})
 
 	it.each([
-		['the store error first', 'Store says no', new Error('Forbidden'), 'Store says no'],
+		[
+			'the store error first',
+			'Store says no',
+			new Error('Forbidden'),
+			'Store says no',
+		],
 		['the exception message', undefined, new Error('Forbidden'), 'Forbidden'],
 		['a fallback', undefined, {}, 'Draft failed'],
 	])('shows %s on a refused draft', async (name, storeError, thrown, shown) => {
@@ -174,9 +182,85 @@ describe('EditActivityDialog form', () => {
 		})
 	})
 
+	it('falls back to the default for null fields and keeps falsy values that are set', () => {
+		const ctx = context(EditActivityDialog, {
+			activity: {
+				uuid: 'u-2',
+				name: null,
+				legalBasis: undefined,
+				code: '',
+				status: 0,
+			},
+		})
+		expect(ctx.form).toMatchObject({
+			name: '',
+			legalBasis: 'public_task',
+			code: '',
+			status: 0,
+		})
+		expect(Object.keys(ctx.form)).not.toContain('uuid')
+	})
+
+	it('gives every new form its own category arrays', () => {
+		const first = context(EditActivityDialog, { activity: null })
+		const second = context(EditActivityDialog, { activity: null })
+		first.form.dataSubjectCategories.push('x')
+		expect(second.form.dataSubjectCategories).toEqual([])
+	})
+
 	it('titles the dialog by whether it edits or creates', () => {
-		expect(context(EditActivityDialog, { activity: null }).dialogTitle).toBe('New processing activity')
-		expect(context(EditActivityDialog, { activity: { uuid: 'u' } }).dialogTitle).toBe('Edit processing activity')
+		expect(context(EditActivityDialog, { activity: null }).dialogTitle).toBe(
+			'New processing activity',
+		)
+		expect(
+			context(EditActivityDialog, { activity: { uuid: 'u' } }).dialogTitle,
+		).toBe('Edit processing activity')
+	})
+
+	it('edits the row a record-list action passes when no activity is given', async () => {
+		avgStore.updateActivity = jest.fn().mockResolvedValue({})
+		avgStore.createActivity = jest.fn()
+		const ctx = context(EditActivityDialog, {
+			activity: null,
+			row: { uuid: 'r-1', name: 'Payroll' },
+		})
+
+		expect(ctx.form.name).toBe('Payroll')
+		expect(ctx.dialogTitle).toBe('Edit processing activity')
+		await ctx.storeActivity()
+		expect(avgStore.updateActivity).toHaveBeenCalledWith('r-1', expect.objectContaining({ name: 'Payroll' }))
+		expect(avgStore.createActivity).not.toHaveBeenCalled()
+	})
+
+	it('prefers the activity prop over the row', () => {
+		const ctx = context(EditActivityDialog, {
+			activity: { uuid: 'a-1', name: 'From prop' },
+			row: { uuid: 'r-1', name: 'From row' },
+		})
+		expect(ctx.editedActivity().uuid).toBe('a-1')
+		expect(ctx.form.name).toBe('From prop')
+	})
+
+	it('after a save, asks the page to refresh its lists and closes', async () => {
+		avgStore.createActivity = jest.fn().mockResolvedValue({})
+		const ctx = context(EditActivityDialog, { activity: null })
+		ctx.form.name = 'New'
+
+		await ctx.onSave()
+
+		expect(emit).toHaveBeenCalledWith('cn:page:refresh', {})
+		expect(ctx.emitted.map(([name]) => name)).toEqual(['saved', 'close'])
+	})
+
+	it('neither refreshes nor closes when the save fails', async () => {
+		avgStore.createActivity = jest.fn().mockRejectedValue(new Error('down'))
+		const ctx = context(EditActivityDialog, { activity: null })
+
+		await ctx.onSave()
+
+		expect(emit).not.toHaveBeenCalled()
+		expect(ctx.emitted).toEqual([])
+		expect(ctx.error).toBe('down')
 	})
 
 	it('labels the legal bases without underscores and the statuses as they are', () => {
@@ -229,7 +313,33 @@ describe('RedactionDialog', () => {
 		ctx.form.ground = 'art-10-2e'
 
 		await ctx.onSubmit()
-		expect(avgStore.applyRedaction).toHaveBeenCalledWith('case-1', { field: 'email', after: '[weggelakt]', ground: 'art-10-2e' })
+		expect(avgStore.applyRedaction).toHaveBeenCalledWith('case-1', {
+			field: 'email',
+			after: '[weggelakt]',
+			ground: 'art-10-2e',
+		})
 		expect(ctx.emitted).toEqual([['redacted']])
+	})
+
+	it('reports the store error first, then the thrown message, then a fixed text', () => {
+		const ctx = context(RedactionDialog, { caseId: 'case-1' })
+
+		avgStore.getError = 'Store says no'
+		expect(ctx.failureMessage(new Error('thrown'))).toBe('Store says no')
+		delete avgStore.getError
+		expect(ctx.failureMessage(new Error('thrown'))).toBe('thrown')
+		expect(ctx.failureMessage({})).toBe('Redaction failed')
+	})
+
+	it('keeps the form open with the failure message when applying fails', async () => {
+		avgStore.applyRedaction = jest.fn().mockRejectedValue(new Error('HTTP 500'))
+		const ctx = context(RedactionDialog, { caseId: 'case-1' })
+		ctx.form.field = 'email'
+		ctx.form.ground = 'art-10-2e'
+
+		await ctx.onSubmit()
+		expect(ctx.error).toBe('HTTP 500')
+		expect(ctx.saving).toBe(false)
+		expect(ctx.emitted).toEqual([])
 	})
 })

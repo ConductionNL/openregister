@@ -49,15 +49,25 @@ namespace OCA\OpenRegister\Service\Lifecycle;
 class LifecycleTransitionResolver implements LifecycleTransitionResolverInterface {
 
 	/**
+	 * Which objects are being moved off their transitions, and for which app.
+	 *
+	 * @var LifecycleOffEdgeMarks
+	 */
+	private readonly LifecycleOffEdgeMarks $offEdge;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param LifecycleActionContext $context The named action being performed, if any.
+	 * @param LifecycleActionContext     $context The named action being performed, if any.
+	 * @param LifecycleOffEdgeMarks|null $offEdge The moves off the transitions in flight; the container shares one.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(
 		private readonly LifecycleActionContext $context,
+		?LifecycleOffEdgeMarks $offEdge=null,
 	) {
+		$this->offEdge = ($offEdge ?? new LifecycleOffEdgeMarks());
 	}//end __construct()
 
 	/**
@@ -70,6 +80,7 @@ class LifecycleTransitionResolver implements LifecycleTransitionResolverInterfac
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function resolve(array $transitions, StateMove $move): array|null {
 		foreach ($this->candidates(transitions: $transitions, uuid: $move->uuid) as $candidate) {
 			$spec = $candidate[1];
@@ -146,7 +157,36 @@ class LifecycleTransitionResolver implements LifecycleTransitionResolverInterfac
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-refresh-writes-declared-state-as-the-system
 	 */
+	#[\Override]
 	public function writesDeclaredState(string $uuid): bool {
 		return $this->context->writesDeclaredState(uuid: $uuid);
 	}//end writesDeclaredState()
+
+	/**
+	 * Whether the write of this object in flight is a transition named by the engine.
+	 *
+	 * @param string $uuid The object's uuid.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	#[\Override]
+	public function namesTransition(string $uuid): bool {
+		return $this->context->declaredFor(uuid: $uuid) !== null;
+	}//end namesTransition()
+
+	/**
+	 * Whether the write of this object in flight is a move off the declared transitions an app asked for.
+	 *
+	 * @param string $uuid The object's uuid.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	#[\Override]
+	public function movesOffTheEdges(string $uuid): bool {
+		return $this->offEdge->appFor(uuid: $uuid) !== null;
+	}//end movesOffTheEdges()
 }//end class

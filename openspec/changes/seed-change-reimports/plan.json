@@ -1,0 +1,13 @@
+{
+  "change": "seed-change-reimports",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 19394,
+  "feature_branch": "feature/19394/seed-change-reimports",
+  "created": "2026-12-27",
+  "tasks": [
+    {"id": 1, "title": "1.1 Include x-openregister.seedData in the definition hash and raise IMPORT_RULES", "status": "done"},
+    {"id": 2, "title": "1.2 Unit tests for a seed-only change and for an unchanged configuration", "status": "done"}
+  ]
+}

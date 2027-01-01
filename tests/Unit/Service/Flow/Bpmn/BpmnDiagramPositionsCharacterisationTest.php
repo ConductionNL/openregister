@@ -14,11 +14,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Bpmn;
 use DOMDocument;
 use DOMXPath;
 use OCA\OpenRegister\Service\Flow\Bpmn\BpmnDiagramLayout;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Bpmn\BpmnDiagramLayout
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnDiagramLayout::class)]
 final class BpmnDiagramPositionsCharacterisationTest extends TestCase {
 
 	/**
@@ -77,4 +76,25 @@ XML;
 
 		$this->assertSame([], (new BpmnDiagramLayout())->positions($xpath));
 	}//end testNoDiagramMeansNoPositions()
+
+	/**
+	 * A document that binds the diagram namespace to another prefix than
+	 * `bpmndi` (and an XPath that registers none) fails the shape query;
+	 * that reads as a document without positions, not as an error.
+	 *
+	 * @return void
+	 */
+	public function testUnknownDiagramPrefixMeansNoPositions(): void {
+		$document = new DOMDocument();
+		$document->loadXML(
+			'<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"'
+			. ' xmlns:di="http://www.omg.org/spec/BPMN/20100524/DI"'
+			. ' xmlns:dc="http://www.omg.org/spec/DD/20100524/DC">'
+			. '<di:BPMNShape bpmnElement="a"><dc:Bounds x="1" y="2"/></di:BPMNShape></definitions>'
+		);
+		$xpath = new DOMXPath($document);
+
+		// The query warns about the unknown prefix and returns false.
+		$this->assertSame([], @(new BpmnDiagramLayout())->positions($xpath));
+	}//end testUnknownDiagramPrefixMeansNoPositions()
 }//end class

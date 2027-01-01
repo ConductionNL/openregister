@@ -29,17 +29,18 @@ use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskAudit;
 use OCA\OpenRegister\Db\TaskCandidate;
 use OCA\OpenRegister\Db\TaskRelation;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Round trips for the task entities.
- *
- * @covers \OCA\OpenRegister\Db\Task
- * @covers \OCA\OpenRegister\Db\TaskAudit
- * @covers \OCA\OpenRegister\Db\TaskCandidate
- * @covers \OCA\OpenRegister\Db\TaskRelation
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  */
+#[CoversClass(\OCA\OpenRegister\Db\Task::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TaskAudit::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TaskCandidate::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TaskRelation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 class TaskEntitiesTest extends TestCase {
 
 	/**
@@ -159,6 +160,32 @@ class TaskEntitiesTest extends TestCase {
 		$this->assertSame('2026-09-01T10:00:00+00:00', $row['created']);
 		$this->assertSame('boolean', $entry->getFieldTypes()['authorized']);
 	}//end testTaskAuditSerialises()
+
+	/**
+	 * The mandate columns round-trip: a required verb on the task, and the
+	 * granted-authority evidence on both the task and an audit entry.
+	 *
+	 * @return void
+	 */
+	public function testMandateFieldsRoundTrip(): void {
+		$evidence = ['verb' => 'besluiten', 'source' => 'rbac', 'rule' => 'rule-7', 'until' => '2026-12-31'];
+
+		$task = new Task();
+		$task->hydrate(['uuid' => 'u-2', 'requiredMandate' => 'besluiten', 'mandateEvidence' => $evidence]);
+		$row = $task->jsonSerialize();
+
+		$this->assertSame('besluiten', $row['requiredMandate']);
+		$this->assertSame($evidence, $row['mandateEvidence']);
+		$this->assertSame('string', $task->getFieldTypes()['requiredMandate']);
+		$this->assertSame('json', $task->getFieldTypes()['mandateEvidence']);
+
+		$entry = new TaskAudit();
+		$entry->setMandateEvidence($evidence);
+		$auditRow = $entry->jsonSerialize();
+
+		$this->assertSame($evidence, $auditRow['mandateEvidence']);
+		$this->assertSame('json', $entry->getFieldTypes()['mandateEvidence']);
+	}//end testMandateFieldsRoundTrip()
 
 	/**
 	 * A candidate index row carries kind and ref; the kinds are the three

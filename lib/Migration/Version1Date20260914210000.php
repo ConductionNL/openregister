@@ -14,6 +14,11 @@
  *
  * Idempotent: each table is created only when absent.
  *
+ * The columns and indexes are in bulk-job-tables.json. A member's `applied_at`,
+ * not its outcome, is the idempotence key: a member the preview says would
+ * apply still has to be walked by the commit, and only a real write stamps it,
+ * so a retry skips exactly the members that were written (D-5).
+ *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
@@ -35,7 +40,6 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 
 /**
@@ -44,6 +48,12 @@ use OCP\Migration\IOutput;
  * @spec openspec/specs/bulk-action-jobs/spec.md
  */
 class Version1Date20260914210000 extends TargetedMigrationStep {
+	/**
+	 * The tables, in creation order: each table's columns as name => [type, options] and its indexes as
+	 * name => [columns, unique]. The primary key is always `id`.
+	 */
+	private const TABLES_FILE = __DIR__.'/bulk-job-tables.json';
+
 	/**
 	 * Change the database schema.
 	 *
@@ -55,6 +65,7 @@ class Version1Date20260914210000 extends TargetedMigrationStep {
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
@@ -62,63 +73,12 @@ class Version1Date20260914210000 extends TargetedMigrationStep {
 
 		$schema = $schemaClosure();
 
-		if ($schema->hasTable('openregister_bulk_jobs') === false) {
-			$table = $schema->createTable('openregister_bulk_jobs');
-			$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-			$table->addColumn('uuid', Types::STRING, ['notnull' => false, 'length' => 36]);
-			$table->addColumn('action', Types::STRING, ['notnull' => true, 'length' => 128]);
-			$table->addColumn('parameters', Types::TEXT, ['notnull' => false]);
-			$table->addColumn('selection_type', Types::STRING, ['notnull' => true, 'length' => 16, 'default' => 'ids']);
-			$table->addColumn('selection', Types::TEXT, ['notnull' => false]);
-			$table->addColumn('register_id', Types::BIGINT, ['notnull' => false, 'unsigned' => true]);
-			$table->addColumn('schema_id', Types::BIGINT, ['notnull' => false, 'unsigned' => true]);
-			$table->addColumn('justification', Types::TEXT, ['notnull' => false]);
-			$table->addColumn('state', Types::STRING, ['notnull' => true, 'length' => 16, 'default' => 'previewed']);
-			$table->addColumn('total', Types::INTEGER, ['notnull' => true, 'default' => 0, 'unsigned' => true]);
-			$table->addColumn('processed', Types::INTEGER, ['notnull' => true, 'default' => 0, 'unsigned' => true]);
-			$table->addColumn('applied', Types::INTEGER, ['notnull' => true, 'default' => 0, 'unsigned' => true]);
-			$table->addColumn('skipped', Types::INTEGER, ['notnull' => true, 'default' => 0, 'unsigned' => true]);
-			$table->addColumn('refused', Types::INTEGER, ['notnull' => true, 'default' => 0, 'unsigned' => true]);
-			$table->addColumn('failed', Types::INTEGER, ['notnull' => true, 'default' => 0, 'unsigned' => true]);
-			$table->addColumn('cursor', Types::BIGINT, ['notnull' => true, 'default' => 0, 'unsigned' => true]);
-			$table->addColumn('report', Types::TEXT, ['notnull' => false]);
-			$table->addColumn('started_by', Types::STRING, ['notnull' => false, 'length' => 64]);
-			$table->addColumn('created', Types::DATETIME, ['notnull' => false]);
-			$table->addColumn('updated', Types::DATETIME, ['notnull' => false]);
-
-			$table->setPrimaryKey(['id']);
-			$table->addUniqueIndex(['uuid'], 'idx_or_bulkjob_uuid');
-			$table->addIndex(['started_by', 'state'], 'idx_or_bulkjob_actor');
-			$table->addIndex(['state'], 'idx_or_bulkjob_state');
-
-			$output->info('Created openregister_bulk_jobs table');
-		}//end if
-
-		if ($schema->hasTable('openregister_bulk_job_members') === false) {
-			$table = $schema->createTable('openregister_bulk_job_members');
-			$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-			$table->addColumn('job_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-			$table->addColumn('object_uuid', Types::STRING, ['notnull' => false, 'length' => 36]);
-			$table->addColumn('outcome', Types::STRING, ['notnull' => false, 'length' => 16]);
-			$table->addColumn('reason', Types::TEXT, ['notnull' => false]);
-			$table->addColumn('schema_version', Types::STRING, ['notnull' => false, 'length' => 32]);
-			$table->addColumn('added_at_commit', Types::BOOLEAN, ['notnull' => false, 'default' => false]);
-			// The idempotence key, and deliberately not the outcome column: a
-			// member the PREVIEW says would apply still has to be walked by
-			// the commit. Only a real write stamps this, so a retry skips
-			// exactly the members that were written and no others (D-5).
-			$table->addColumn('applied_at', Types::DATETIME, ['notnull' => false]);
-			$table->addColumn('created', Types::DATETIME, ['notnull' => false]);
-			$table->addColumn('updated', Types::DATETIME, ['notnull' => false]);
-
-			$table->setPrimaryKey(['id']);
-			$table->addIndex(['job_id'], 'idx_or_bulkmem_job');
-			$table->addIndex(['job_id', 'outcome'], 'idx_or_bulkmem_outcome');
-			$table->addIndex(['job_id', 'applied_at'], 'idx_or_bulkmem_applied');
-			$table->addUniqueIndex(['job_id', 'object_uuid'], 'idx_or_bulkmem_unique');
-
-			$output->info('Created openregister_bulk_job_members table');
-		}//end if
+		foreach ((new MigrationData())->read(file: self::TABLES_FILE)['tables'] as $tableName => $table) {
+			if ($schema->hasTable($tableName) === false) {
+				(new TableBlueprint(columns: $table['columns'], indexes: $table['indexes']))->createIn(schema: $schema, tableName: $tableName);
+				$output->info('Created '.$tableName.' table');
+			}
+		}
 
 		return $schema;
 	}//end changeTargetedSchema()

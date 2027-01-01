@@ -46,30 +46,39 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Notifications\Service\NoteVisibilityMove;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Controller\NotesController
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Exception\NoteEditForbiddenException
- * @uses \OCA\OpenRegister\Exception\NoteLockedException
- * @uses \OCA\OpenRegister\Exception\NoteWriteRefusedException
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\NoteEdit
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery
- * @uses \OCA\OpenRegister\Notifications\Controller\Support\AddressedObject
- * @uses \OCA\OpenRegister\Notifications\Controller\Support\NotePath
- * @uses \OCA\OpenRegister\Notifications\Controller\Support\NoteStep
- * @uses \OCA\OpenRegister\Notifications\Controller\Support\NoteUpdate
- * @uses \OCA\OpenRegister\Notifications\Controller\Support\NotesControllerServices
- * @uses \OCA\OpenRegister\Notifications\Controller\Support\ObjectNote
- * @uses \OCA\OpenRegister\Notifications\Db\TimelineEntry
- * @uses \OCA\OpenRegister\Notifications\Service\NoteVisibilityMove
- * @uses \OCA\OpenRegister\Notifications\Service\Timeline\NoteProjection
- * @uses \OCA\OpenRegister\Notifications\Service\Timeline\NoteRewrite
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Controller\NotesController::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NoteEditForbiddenException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NoteLockedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NoteWriteRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\NoteEdit::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\AddressedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NotePath::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteStep::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteUpdate::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NotesControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\ObjectNote::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\TimelineEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\NoteVisibilityMove::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\NoteProjection::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\NoteRewrite::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteAudienceCheck::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteCreation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteEditing::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteFailures::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteObjectRoute::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteReading::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteSteps::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteVisibilityGuard::class)]
 class A26NotesControllerGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/a26-notes-controller-golden.json';

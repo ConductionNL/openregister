@@ -187,11 +187,20 @@ describe('Translations Store', () => {
 	describe('setStatus', () => {
 		it('rejects invalid statuses without calling the API', async () => {
 			await expect(
-				store.setStatus('uuid', 'title', 'nl', 'bogus'),
+				store.setStatus('uuid', {
+					property: 'title',
+					language: 'nl',
+					status: 'bogus',
+				}),
 			).rejects.toThrow(/Invalid translation status/)
 			expect(axios.post).not.toHaveBeenCalled()
 		})
 
+		/**
+		 * Only the matching {property, language} slot changes status; the other slot is untouched.
+		 *
+		 * @spec openspec/specs/frontend-store-client-state/spec.md#scenario-status-change-patches-the-cached-slot-in-place
+		 */
 		it('posts the status update and patches the cache in place', async () => {
 			store.byObject = {
 				'uuid-x': {
@@ -214,12 +223,11 @@ describe('Translations Store', () => {
 			}
 			axios.post.mockResolvedValueOnce({ data: {} })
 
-			await store.setStatus(
-				'uuid-x',
-				'title',
-				'nl',
-				TRANSLATION_STATUSES.APPROVED,
-			)
+			await store.setStatus('uuid-x', {
+				property: 'title',
+				language: 'nl',
+				status: TRANSLATION_STATUSES.APPROVED,
+			})
 
 			expect(axios.post).toHaveBeenCalledWith(
 				expect.stringContaining('/object/uuid-x/title/nl/status'),
@@ -233,12 +241,11 @@ describe('Translations Store', () => {
 			axios.post.mockRejectedValueOnce(new Error('forbidden'))
 
 			await expect(
-				store.setStatus(
-					'uuid',
-					'title',
-					'nl',
-					TRANSLATION_STATUSES.APPROVED,
-				),
+				store.setStatus('uuid', {
+					property: 'title',
+					language: 'nl',
+					status: TRANSLATION_STATUSES.APPROVED,
+				}),
 			).rejects.toThrow('forbidden')
 			expect(store.error).toBe('forbidden')
 		})
@@ -253,7 +260,11 @@ describe('Translations Store', () => {
 				},
 			})
 
-			const result = await store.bulkTranslate('uuid', 'nl', 'en', ['title'])
+			const result = await store.bulkTranslate('uuid', {
+				from: 'nl',
+				to: 'en',
+				properties: ['title'],
+			})
 
 			expect(axios.post).toHaveBeenCalledWith(
 				expect.stringContaining('/object/uuid/bulk-translate'),
@@ -266,9 +277,9 @@ describe('Translations Store', () => {
 		it('records errors and rethrows', async () => {
 			axios.post.mockRejectedValueOnce(new Error('provider down'))
 
-			await expect(store.bulkTranslate('uuid', 'nl', 'en')).rejects.toThrow(
-				'provider down',
-			)
+			await expect(
+				store.bulkTranslate('uuid', { from: 'nl', to: 'en' }),
+			).rejects.toThrow('provider down')
 			expect(store.error).toBe('provider down')
 		})
 	})

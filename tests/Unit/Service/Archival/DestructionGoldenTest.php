@@ -34,6 +34,7 @@ use OCA\OpenRegister\Service\Archival\DestructionListCreator;
 use OCA\OpenRegister\Service\Archival\DestructionListWriter;
 use OCA\OpenRegister\Service\Archival\ArchivalRegisterMappers;
 use OCA\OpenRegister\Service\Archival\DestructionListRepository;
+use OCA\OpenRegister\Service\Archival\AnswerOutcome;
 use OCA\OpenRegister\Service\Archival\DestructionReviewService;
 use OCA\OpenRegister\Service\Archival\ApprovalChoice;
 use OCA\OpenRegister\Service\Archival\ApprovalRequest;
@@ -41,7 +42,6 @@ use OCA\OpenRegister\Service\Archival\DestructionService;
 use OCA\OpenRegister\Service\Archival\ReviewOutcomeService;
 use OCA\OpenRegister\Service\Archival\ReviewerAnswer;
 use OCA\OpenRegister\Service\Edepot\TransferListService;
-use OCA\OpenRegister\Service\Object\SaveObjectInterface;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -49,11 +49,18 @@ use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Db\SchemaCatalog;
+use OCA\OpenRegister\Service\Archival\ReviewerAssignment;
+use OCA\OpenRegister\Service\Archival\PendingReviewQuery;
+use DateTimeImmutable;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\MockObject\MockObject;
 
 /**
  * Golden outcomes of the destruction workflow.
@@ -75,30 +82,41 @@ class DestructionGoldenTest extends TestCase {
 	private string $uid = 'approver-1';
 
 	/**
-	 * A mapper serving $this->objects and recording each update.
+	 * A reader serving $this->objects.
 	 *
-	 * @return MagicMapperInterface The mapper.
+	 * @return ObjectReaderInterface&MockObject The reader.
 	 */
-	private function mapper(): MagicMapperInterface {
-		$mapper = $this->createMock(MagicMapperInterface::class);
-		$mapper->method('find')->willReturnCallback(
-			function ($id): ObjectEntity {
-				if (isset($this->objects[(string)$id]) === false) {
-					throw new RuntimeException('no such object');
-				}
-
-				return $this->objects[(string)$id];
+	private function mapper(): ObjectReaderInterface&MockObject {
+		$mapper = $this->createMock(ObjectReaderInterface::class);
+		$find   = function ($id): ObjectEntity {
+			if (isset($this->objects[(string)$id]) === false) {
+				throw new RuntimeException('no such object');
 			}
-		);
-		$mapper->method('update')->willReturnCallback(
+
+			return $this->objects[(string)$id];
+		};
+		$mapper->method('findOne')->willReturnCallback($find);
+		$mapper->method('findUnscoped')->willReturnCallback($find);
+
+		return $mapper;
+	}//end mapper()
+
+	/**
+	 * A writer recording each update.
+	 *
+	 * @return ObjectWriterInterface&MockObject The writer.
+	 */
+	private function writer(): ObjectWriterInterface&MockObject {
+		$writer = $this->createMock(ObjectWriterInterface::class);
+		$writer->method('update')->willReturnCallback(
 			function (ObjectEntity $object): ObjectEntity {
 				$this->updates[] = ['uuid' => $object->getUuid(), 'retention' => $object->getRetention()];
 				return $object;
 			}
 		);
 
-		return $mapper;
-	}//end mapper()
+		return $writer;
+	}//end writer()
 
 	/**
 	 * An object with a retention block.
@@ -151,7 +169,7 @@ class DestructionGoldenTest extends TestCase {
 		);
 
 		return new DestructionService(
-			infrastructure: new DestructionInfrastructure(objectMapper: $this->mapper(), appConfig: $config, jobList: $jobs),
+			infrastructure: new DestructionInfrastructure(objectReader: $this->mapper(), objectWriter: $this->writer(), appConfig: $config, jobList: $jobs),
 			userSession: $session,
 			logger: $this->createMock(LoggerInterface::class),
 		);
@@ -310,6 +328,11 @@ class DestructionGoldenTest extends TestCase {
 		);
 	}//end testPartialActionWithoutExclusionsAndBadExcludedKeyBehaveAsBefore()
 
+	/**
+	 * Two-step approval: the first archivist leaves the list awaiting a second, the same one cannot approve twice, a different one releases the job.
+	 *
+	 * @spec openspec/specs/archivering-vernietiging/spec.md#scenario-two-step-approval-for-sensitive-schemas
+	 */
 	public function testDualApprovalNeedsTwoDistinctArchivists(): void {
 		$service = $this->destruction();
 
@@ -409,13 +432,11 @@ class DestructionGoldenTest extends TestCase {
 
 		$saved = new ObjectEntity();
 		$saved->setUuid('new-list');
-		$save = $this->createMock(SaveObjectInterface::class);
-		$save->expects($this->once())->method('saveObject')
+		$save = $this->createMock(ObjectWriterInterface::class);
+		$save->expects($this->once())->method('saveUnscoped')
 			->with(
 				['objects' => [['uuid' => 'ok-1'], ['uuid' => 'ok-2']]],
-				$this->callback(static fn (ObjectSaveOptions $options): bool => $options->target->register === 7 && $options->target->schema === 9 && $options->uuid === null && $options->policy->silent === true),
-				false,
-				false
+				$this->callback(static fn (ObjectSaveOptions $options): bool => $options->target->register === 7 && $options->target->schema === 9 && $options->uuid === null && $options->policy->silent === true)
 			)
 			->willReturn($saved);
 
@@ -440,8 +461,8 @@ class DestructionGoldenTest extends TestCase {
 		$retention->method('getObjectsOnPendingDestructionLists')->willReturn([]);
 		$retention->method('destructionRefusalIn')->willReturn('not_due');
 		$retention->expects($this->never())->method('createDestructionList');
-		$save = $this->createMock(SaveObjectInterface::class);
-		$save->expects($this->never())->method('saveObject');
+		$save = $this->createMock(ObjectWriterInterface::class);
+		$save->expects($this->never())->method('saveUnscoped');
 
 		$this->assertSame(
 			['list' => null, 'refused' => [['uuid' => 'held', 'reason' => 'not_due']]],
@@ -452,8 +473,8 @@ class DestructionGoldenTest extends TestCase {
 	public function testCreatingAListRefusesWithoutConfigurationOrABuildableList(): void {
 		$retention = $this->createMock(RetentionServiceInterface::class);
 		$retention->expects($this->never())->method('destructionRefusalIn');
-		$save = $this->createMock(SaveObjectInterface::class);
-		$save->expects($this->never())->method('saveObject');
+		$save = $this->createMock(ObjectWriterInterface::class);
+		$save->expects($this->never())->method('saveUnscoped');
 
 		try {
 			$this->creator(retention: $retention, save: $save, settings: ['destructionListRegister' => 7])->createFor(['x']);
@@ -476,14 +497,14 @@ class DestructionGoldenTest extends TestCase {
 	 * A list creator over $this->objects.
 	 *
 	 * @param RetentionServiceInterface $retention The retention rule.
-	 * @param SaveObjectInterface       $save      The save path.
+	 * @param ObjectWriterInterface     $save      The save path.
 	 * @param array<string, mixed>      $settings  The archival settings.
 	 *
 	 * @return DestructionListCreator The creator.
 	 */
 	private function creator(
 		RetentionServiceInterface $retention,
-		SaveObjectInterface $save,
+		ObjectWriterInterface $save,
 		array $settings=['destructionListRegister' => 7, 'destructionListSchema' => 9],
 	): DestructionListCreator {
 		$handler = $this->createMock(ObjectRetentionHandler::class);
@@ -491,7 +512,7 @@ class DestructionGoldenTest extends TestCase {
 
 		return new DestructionListCreator(
 			retention: $retention,
-			writer: new DestructionListWriter(objectMapper: $this->mapper(), saveObject: $save),
+			writer: new DestructionListWriter(objectReader: $this->mapper(), objectWriter: $save),
 			settingsHandler: $handler,
 			logger: $this->createMock(LoggerInterface::class)
 		);
@@ -504,7 +525,7 @@ class DestructionGoldenTest extends TestCase {
 		$review = new DestructionReviewService(clock: $clock);
 		$list = ['objects' => [['uuid' => 'e1', 'reviewer' => 'rev'], ['uuid' => 'e2', 'reviewer' => 'rev']], 'decisions' => 'junk'];
 
-		$retained = $review->recordAnswer($list, 'e1', new ReviewerAnswer('retain', 'nodig', '2030-01-01', 'rev'), 'ignored');
+		$retained = $review->recordAnswer($list, 'e1', new ReviewerAnswer('retain', 'nodig', '2030-01-01', 'rev'), new AnswerOutcome(transferRef: 'ignored'));
 		$this->assertSame(
 			[
 				'objects' => [
@@ -518,13 +539,13 @@ class DestructionGoldenTest extends TestCase {
 			$retained
 		);
 
-		$moved = $review->recordAnswer($retained, 'e2', new ReviewerAnswer('transfer', 'e-Depot', '2031-01-01', 'rev'), 'tl-1');
+		$moved = $review->recordAnswer($retained, 'e2', new ReviewerAnswer('transfer', 'e-Depot', '2031-01-01', 'rev'), new AnswerOutcome(transferRef: 'tl-1'));
 		$this->assertSame(
 			['entry' => 'e2', 'answer' => 'transfer', 'reviewer' => 'rev', 'decidedAt' => '2026-01-02T03:04:05+00:00', 'reason' => 'e-Depot', 'transferListUuid' => 'tl-1'],
 			$moved['decisions'][1]
 		);
 
-		$destroyed = $review->recordAnswer($list, 'e2', new ReviewerAnswer('destroy', 'weg', null, 'rev'), 'tl-2');
+		$destroyed = $review->recordAnswer($list, 'e2', new ReviewerAnswer('destroy', 'weg', null, 'rev'), new AnswerOutcome(transferRef: 'tl-2'));
 		$this->assertSame(
 			[['entry' => 'e2', 'answer' => 'destroy', 'reviewer' => 'rev', 'decidedAt' => '2026-01-02T03:04:05+00:00', 'reason' => 'weg']],
 			$destroyed['decisions']
@@ -538,15 +559,15 @@ class DestructionGoldenTest extends TestCase {
 
 		$this->assertSame(
 			['objects' => [['uuid' => 'a', 'reviewer' => 'new', 'assignedAt' => '2026-02-03T04:05:06+01:00'], $list['objects'][1]]],
-			$review->assignReviewer($list, 'a', 'new', $at)
+			$review->assignReviewer(listData: $list, assignment: new ReviewerAssignment(entryUuid: 'a', reviewer: 'new', assignedAt: $at))
 		);
-		$this->assertSame(['objects' => [['uuid' => 'a'], $list['objects'][1]]], $review->assignReviewer($list, 'a', null, $at));
-		$this->assertSame(['objects' => [['uuid' => 'a'], $list['objects'][1]]], $review->assignReviewer($list, 'a', '  '));
+		$this->assertSame(['objects' => [['uuid' => 'a'], $list['objects'][1]]], $review->assignReviewer(listData: $list, assignment: new ReviewerAssignment(entryUuid: 'a', reviewer: null, assignedAt: $at)));
+		$this->assertSame(['objects' => [['uuid' => 'a'], $list['objects'][1]]], $review->assignReviewer(listData: $list, assignment: new ReviewerAssignment(entryUuid: 'a', reviewer: '  ', assignedAt: new DateTimeImmutable())));
 
 		$messages = [];
 		foreach (['d', 'zz'] as $uuid) {
 			try {
-				$review->assignReviewer($list, $uuid, 'new', $at);
+				$review->assignReviewer(listData: $list, assignment: new ReviewerAssignment(entryUuid: $uuid, reviewer: 'new', assignedAt: $at));
 			} catch (InvalidArgumentException $e) {
 				$messages[] = $e->getMessage();
 			}
@@ -578,7 +599,7 @@ class DestructionGoldenTest extends TestCase {
 			'assignedAt' => $assignedAt, 'archiefactiedatum' => $date, 'classification' => $class,
 		];
 
-		$all = $review->pendingEntries($list, 'L');
+		$all = $review->pendingEntries(listData: $list, query: new PendingReviewQuery(listUuid: 'L', reviewer: null, waitingSince: null));
 		$this->assertSame(
 			[
 				$row('early', 'Early', 'ann', '2026-01-01T00:00:00+00:00', '2020-01-01', 'B1'),
@@ -591,10 +612,10 @@ class DestructionGoldenTest extends TestCase {
 		$this->assertSame(['ann' => 2, 'bob' => 2], $review->countByReviewer($all));
 
 		$cutoff = new \DateTimeImmutable('2026-02-01T00:00:00+00:00');
-		$this->assertSame(['early', 'never', 'garbled'], array_column($review->pendingEntries($list, 'L', null, $cutoff), 'uuid'));
-		$this->assertSame(['early'], array_column($review->pendingEntries($list, 'L', 'ann', $cutoff), 'uuid'));
-		$this->assertSame(['early'], array_column($review->pendingEntries($list, 'L', 'ann', new \DateTimeImmutable('2026-01-01T00:00:00+00:00')), 'uuid'));
-		$this->assertSame([], $review->pendingEntries(['objects' => 'none'], 'L'));
+		$this->assertSame(['early', 'never', 'garbled'], array_column($review->pendingEntries(listData: $list, query: new PendingReviewQuery(listUuid: 'L', reviewer: null, waitingSince: $cutoff)), 'uuid'));
+		$this->assertSame(['early'], array_column($review->pendingEntries(listData: $list, query: new PendingReviewQuery(listUuid: 'L', reviewer: 'ann', waitingSince: $cutoff)), 'uuid'));
+		$this->assertSame(['early'], array_column($review->pendingEntries(listData: $list, query: new PendingReviewQuery(listUuid: 'L', reviewer: 'ann', waitingSince: new \DateTimeImmutable('2026-01-01T00:00:00+00:00'))), 'uuid'));
+		$this->assertSame([], $review->pendingEntries(listData: ['objects' => 'none'], query: new PendingReviewQuery(listUuid: 'L', reviewer: null, waitingSince: null)));
 		$this->assertSame([['uuid' => 'nobody', 'title' => 'nobody']], array_slice($review->unassignedEntries($list), 0));
 	}//end testPendingEntriesFilterByReviewerAndWaitingTime()
 
@@ -606,7 +627,7 @@ class DestructionGoldenTest extends TestCase {
 	public static function refusedAnswers(): array {
 		$assigned = ['objects' => [['uuid' => 'e', 'reviewer' => 'rev']]];
 		return [
-			'fourth answer' => [$assigned, ['e', 'burn', 'rev', 'r'], '"burn" is not a review answer; the answers are destroy, retain, transfer'],
+			'fourth answer' => [$assigned, ['e', 'burn', 'rev', 'r'], '"burn" is not a review answer; the answers are destroy, retain, transfer, anonymise'],
 			'no reason' => [$assigned, ['e', 'destroy', 'rev', '  '], 'A review answer records why it was given, so a reason is required'],
 			'retain no date' => [$assigned, ['e', 'retain', 'rev', 'r', ' '], 'Retaining a record moves its archiefactiedatum, so a new date is required'],
 			'retain bad date' => [$assigned, ['e', 'retain', 'rev', 'r', 'not a date'], '"not a date" is not a date the archiefactiedatum can be moved to'],
@@ -618,12 +639,12 @@ class DestructionGoldenTest extends TestCase {
 	}//end refusedAnswers()
 
 	/**
-	 * @dataProvider refusedAnswers
 	 *
 	 * @param array<string, mixed> $list      The list.
 	 * @param array<int, mixed>    $arguments The positional arguments after the list.
 	 * @param string               $message   The refusal.
 	 */
+	#[DataProvider('refusedAnswers')]
 	public function testRecordingAnAnswerRefuses(array $list, array $arguments, string $message): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage($message);
@@ -641,7 +662,8 @@ class DestructionGoldenTest extends TestCase {
 	 */
 	private function outcomes(?TransferListService $transfers = null): ReviewOutcomeService {
 		return new ReviewOutcomeService(
-			objectMapper: $this->mapper(),
+			objectReader: $this->mapper(),
+			objectWriter: $this->writer(),
 			transferListService: ($transfers ?? $this->createMock(TransferListService::class))
 		);
 	}//end outcomes()
@@ -721,12 +743,13 @@ class DestructionGoldenTest extends TestCase {
 		$object = new ObjectEntity();
 		$object->setUuid('w');
 		$object->setRetention([]);
-		$mapper = $this->createMock(MagicMapperInterface::class);
-		$mapper->method('find')->willReturn($object);
-		$mapper->method('update')->willThrowException(new RuntimeException('disk'));
+		$mapper = $this->createMock(ObjectReaderInterface::class);
+		$mapper->method('findUnscoped')->willReturn($object);
+		$writer = $this->createMock(ObjectWriterInterface::class);
+		$writer->method('update')->willThrowException(new RuntimeException('disk'));
 		$transfers = $this->createMock(TransferListService::class);
 		$transfers->method('createTransferList')->willReturn(['uuid' => 'tl']);
-		$service = new ReviewOutcomeService(objectMapper: $mapper, transferListService: $transfers);
+		$service = new ReviewOutcomeService(objectReader: $mapper, objectWriter: $writer, transferListService: $transfers);
 
 		$messages = [];
 		foreach (['retain', 'transfer'] as $answer) {
@@ -772,7 +795,7 @@ class DestructionGoldenTest extends TestCase {
 		$schemas->method('find')->willReturn(new Schema());
 
 		$repository = new DestructionListRepository(
-			mappers: new ArchivalRegisterMappers(new SchemaCatalog(registers: $registers, schemas: $schemas, tables: $mapper)),
+			mappers: new ArchivalRegisterMappers(new SchemaCatalog(registers: $registers, schemas: $schemas, tables: $this->createMock(MagicMapperInterface::class)), $mapper, $this->writer()),
 			settingsHandler: $handler,
 			logger: $this->createMock(LoggerInterface::class)
 		);

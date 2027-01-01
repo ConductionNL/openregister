@@ -27,7 +27,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ use OCA\OpenRegister\BackgroundJob\Support\StateHistoryRebuildSources;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 class StateHistoryRebuildJob extends TimedJob {
 
@@ -151,47 +151,79 @@ class StateHistoryRebuildJob extends TimedJob {
 	 * QueuedJob/TimedJob contract; this job sweeps on a clock and takes no
 	 * argument.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		try {
-			if ($this->appConfig->getValueBool('openregister', self::FLAG, false) === false) {
-				return;
+			$uuids = $this->nextBatch();
+			if ($uuids !== null) {
+				$this->rebuildBatch(uuids: $uuids);
 			}
-
-			$cursor = $this->appConfig->getValueString('openregister', self::CURSOR, '');
-			$uuids = $this->audit->findObjectUuidsAfter(afterUuid: $cursor, limit: self::BATCH);
-
-			if ($uuids === []) {
-				// The end. Clearing the flag is what makes this a repair rather
-				// than a nightly re-derivation of the whole instance.
-				$this->appConfig->setValueBool('openregister', self::FLAG, false);
-				$this->appConfig->setValueString('openregister', self::CURSOR, '');
-				$this->logger->info('[StateHistoryRebuildJob] Rebuild finished');
-				return;
-			}
-
-			$written = 0;
-			foreach ($uuids as $uuid) {
-				$written += $this->rebuildOne(objectUuid: $uuid);
-			}
-
-			// The cursor moves even when a batch wrote nothing: most objects
-			// have no lifecycle property, and a cursor that only advanced on
-			// success would walk the same batch forever.
-			$this->appConfig->setValueString('openregister', self::CURSOR, (string)end($uuids));
-
-			$this->logger->info(
-				'[StateHistoryRebuildJob] Rebuilt {objects} objects, {written} intervals',
-				['objects' => count($uuids), 'written' => $written]
-			);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'[StateHistoryRebuildJob] Batch failed, the cursor stands: {error}',
 				['error' => $e->getMessage(), 'exception' => $e]
 			);
-		}//end try
+		}
 	}//end run()
+
+	/**
+	 * The next batch of object UUIDs after the cursor, or null when there is
+	 * nothing to do: the flag is off, or the rebuild just finished.
+	 *
+	 * @return list<string>|null The batch.
+	 */
+	private function nextBatch(): array|null {
+		if ($this->appConfig->getValueBool('openregister', self::FLAG, false) === false) {
+			return null;
+		}
+
+		$cursor = $this->appConfig->getValueString('openregister', self::CURSOR, '');
+		$uuids = $this->audit->findObjectUuidsAfter(afterUuid: $cursor, limit: self::BATCH);
+		if ($uuids === []) {
+			$this->finishRebuild();
+			return null;
+		}
+
+		return $uuids;
+	}//end nextBatch()
+
+	/**
+	 * End the rebuild. Clearing the flag is what makes this a repair rather
+	 * than a nightly re-derivation of the whole instance.
+	 *
+	 * @return void
+	 */
+	private function finishRebuild(): void {
+		$this->appConfig->setValueBool('openregister', self::FLAG, false);
+		$this->appConfig->setValueString('openregister', self::CURSOR, '');
+		$this->logger->info('[StateHistoryRebuildJob] Rebuild finished');
+	}//end finishRebuild()
+
+	/**
+	 * Rebuild one batch and move the cursor past it.
+	 *
+	 * The cursor moves even when a batch wrote nothing: most objects have no
+	 * lifecycle property, and a cursor that only advanced on success would
+	 * walk the same batch forever.
+	 *
+	 * @param list<string> $uuids The batch.
+	 *
+	 * @return void
+	 */
+	private function rebuildBatch(array $uuids): void {
+		$written = 0;
+		foreach ($uuids as $uuid) {
+			$written += $this->rebuildOne(objectUuid: $uuid);
+		}
+
+		$this->appConfig->setValueString('openregister', self::CURSOR, (string)end($uuids));
+		$this->logger->info(
+			'[StateHistoryRebuildJob] Rebuilt {objects} objects, {written} intervals',
+			['objects' => count($uuids), 'written' => $written]
+		);
+	}//end rebuildBatch()
 
 	/**
 	 * Rebuild one object, if its schema declares a lifecycle property.
@@ -223,25 +255,11 @@ class StateHistoryRebuildJob extends TimedJob {
 	 *
 	 * @return array{property: string, register: string, schema: string}|null The context.
 	 */
-	private function contextFor(string $objectUuid): ?array {
+	private function contextFor(string $objectUuid): array|null {
 		$row = $this->audit->findObjectActions(objectUuid: $objectUuid, options: new ActionLookupOptions(limit: 1));
 		$entry = ($row[0] ?? null);
-		if ($entry === null) {
-			return null;
-		}
-
-		try {
-			$schema = $this->schemas->find((int)$entry->getSchema(), _multitenancy: false, _rbac: false);
-		} catch (Throwable) {
-			return null;
-		}
-
-		$annotation = (($schema->getConfiguration() ?? [])['x-openregister-lifecycle'] ?? null);
-		if (is_array($annotation) === false) {
-			return null;
-		}
-
-		$property = (string)($annotation['field'] ?? ($annotation['property'] ?? ''));
+		$schema = $this->schemaOf(entry: $entry);
+		$property = $this->lifecyclePropertyOf(schema: $schema);
 		if ($property === '') {
 			return null;
 		}
@@ -252,4 +270,45 @@ class StateHistoryRebuildJob extends TimedJob {
 			'schema' => (string)$schema->getSlug(),
 		];
 	}//end contextFor()
+
+	/**
+	 * The schema of an audit entry, or null when there is no entry or the
+	 * schema cannot be read.
+	 *
+	 * @param mixed $entry The latest audit entry of the object, or null.
+	 *
+	 * @return mixed The schema, or null.
+	 */
+	private function schemaOf(mixed $entry): mixed {
+		if ($entry === null) {
+			return null;
+		}
+
+		try {
+			return $this->schemas->find((int)$entry->getSchema(), _multitenancy: false, _rbac: false);
+		} catch (Throwable) {
+			return null;
+		}
+	}//end schemaOf()
+
+	/**
+	 * The property a schema's lifecycle annotation names, or '' when there is
+	 * no schema or it has none.
+	 *
+	 * @param mixed $schema The schema, or null.
+	 *
+	 * @return string The property.
+	 */
+	private function lifecyclePropertyOf(mixed $schema): string {
+		if ($schema === null) {
+			return '';
+		}
+
+		$annotation = (($schema->getConfiguration() ?? [])['x-openregister-lifecycle'] ?? null);
+		if (is_array($annotation) === false) {
+			return '';
+		}
+
+		return (string)($annotation['field'] ?? ($annotation['property'] ?? ''));
+	}//end lifecyclePropertyOf()
 }//end class

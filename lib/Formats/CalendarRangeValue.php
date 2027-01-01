@@ -15,7 +15,7 @@
  * @version   GIT: <git-id>
  * @link      https://www.OpenRegister.app
  *
- * @spec openspec/changes/extended-field-types-range-and-image/specs/extended-field-types/spec.md
+ * @spec openspec/specs/extended-field-types/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use Throwable;
  * The format is `date` (`YYYY-MM-DD`) or `date-time`, the default, which
  * accepts what the `date-time` string format accepts.
  *
- * @spec openspec/changes/extended-field-types-range-and-image/specs/extended-field-types/spec.md
+ * @spec openspec/specs/extended-field-types/spec.md
  */
 final class CalendarRangeValue {
 
@@ -41,7 +41,7 @@ final class CalendarRangeValue {
 	 *
 	 * @var string
 	 */
-	private const DATE_PATTERN = '/^(\d{4})-(\d{2})-(\d{2})$/';
+	private const DATE_PATTERN = '/^(\d{4})-(\d{2})-(\d{2})$/D';
 
 	/**
 	 * The two members of a range, in the order they are checked.
@@ -58,53 +58,112 @@ final class CalendarRangeValue {
 	 *
 	 * @return string|null Null on success, or the 422 message naming the property.
 	 *
-	 * @spec openspec/changes/extended-field-types-range-and-image/specs/extended-field-types/spec.md
+	 * @spec openspec/specs/extended-field-types/spec.md
 	 */
 	public function validate(mixed $value, FormattedProperty $property): ?string {
 		$name = $property->name;
-		if (is_array($value) === false || ($value !== [] && array_is_list($value) === true)) {
+		if ($this->isRangeObject(value: $value) === false) {
 			return "Property '{$name}': calendar-range must be an object with 'start' and 'end'";
 		}
 
-		$format = 'date-time';
-		if ($property->format === 'date') {
-			$format = 'date';
+		$problem = $this->firstMemberProblem(value: $value, format: $this->formatOf(property: $property));
+		if ($problem !== null) {
+			return str_replace('{name}', $name, $problem);
 		}
 
-		foreach (self::MEMBERS as $member) {
-			$problem = $this->memberProblem(value: $value, member: $member, format: $format);
-			if ($problem !== null) {
-				return str_replace('{name}', $name, $problem);
-			}
-		}
-
-		return $this->orderProblem(start: $value['start'], end: $value['end'], name: $name);
+		return $this->orderProblem(value: $value, name: $name);
 	}//end validate()
 
 	/**
-	 * What is wrong with one member of a range, with `{name}` standing for the property.
+	 * Whether the value is an object (an associative array or an empty one), the only shape a range takes.
+	 *
+	 * @param mixed $value The submitted value.
+	 *
+	 * @return bool True for an array that is not a non-empty list.
+	 *
+	 * @spec openspec/specs/extended-field-types/spec.md
+	 */
+	private function isRangeObject(mixed $value): bool {
+		return is_array($value) === true && ($value === [] || array_is_list($value) === false);
+	}//end isRangeObject()
+
+	/**
+	 * The format both members must match: `date` when the property declares it, `date-time` otherwise.
+	 *
+	 * @param FormattedProperty $property The property name and its declared `format`.
+	 *
+	 * @return string `date` or `date-time`.
+	 *
+	 * @spec openspec/specs/extended-field-types/spec.md
+	 */
+	private function formatOf(FormattedProperty $property): string {
+		if ($property->format === 'date') {
+			return 'date';
+		}
+
+		return 'date-time';
+	}//end formatOf()
+
+	/**
+	 * What is wrong with the first member that has a problem, `start` before `end`.
 	 *
 	 * @param array  $value  The range object.
-	 * @param string $member `start` or `end`.
 	 * @param string $format `date` or `date-time`.
 	 *
-	 * @return string|null Null when the member is present and in the format.
+	 * @return string|null Null when both members are present and in the format.
+	 *
+	 * @spec openspec/specs/extended-field-types/spec.md
 	 */
-	private function memberProblem(array $value, string $member, string $format): ?string {
-		if (array_key_exists($member, $value) === false || $value[$member] === null || $value[$member] === '') {
-			return "Property '{name}': calendar-range is missing '{$member}'";
-		}
+	private function firstMemberProblem(array $value, string $format): ?string {
+		foreach (self::MEMBERS as $member) {
+			if ($this->isMissing(value: $value, member: $member) === true) {
+				return "Property '{name}': calendar-range is missing '{$member}'";
+			}
 
-		if ($format === 'date' && $this->isDate(value: $value[$member]) === false) {
-			return "Property '{name}' declared format 'date'; '{$member}' must match YYYY-MM-DD";
-		}
-
-		if ($format === 'date-time' && (new Iso8601DateTimeFormat())->validate(data: $value[$member]) === false) {
-			return "Property '{name}' declared format 'date-time'; '{$member}' must be an ISO 8601 date-time";
+			$problem = $this->formatProblem(member: [$member => $value[$member]], format: $format);
+			if ($problem !== null) {
+				return $problem;
+			}
 		}
 
 		return null;
-	}//end memberProblem()
+	}//end firstMemberProblem()
+
+	/**
+	 * What is wrong with a present member's format, with `{name}` standing for the property.
+	 *
+	 * @param array  $member The member's name (`start` or `end`) and its value, as one pair.
+	 * @param string $format `date` or `date-time`.
+	 *
+	 * @return string|null Null when the member's value is in the format.
+	 *
+	 * @spec openspec/specs/extended-field-types/spec.md
+	 */
+	private function formatProblem(array $member, string $format): string|null {
+		$name  = array_key_first($member);
+		$value = $member[$name];
+		if ($format === 'date' && $this->isDate(value: $value) === false) {
+			return "Property '{name}' declared format 'date'; '{$name}' must match YYYY-MM-DD";
+		}
+
+		if ($format === 'date-time' && (new Iso8601DateTimeFormat())->validate(data: $value) === false) {
+			return "Property '{name}' declared format 'date-time'; '{$name}' must be an ISO 8601 date-time";
+		}
+
+		return null;
+	}//end formatProblem()
+
+	/**
+	 * Whether a member is absent, null or an empty string.
+	 *
+	 * @param array<string, mixed> $value  The range value.
+	 * @param string               $member `start` or `end`.
+	 *
+	 * @return bool
+	 */
+	private function isMissing(array $value, string $member): bool {
+		return array_key_exists($member, $value) === false || $value[$member] === null || $value[$member] === '';
+	}//end isMissing()
 
 	/**
 	 * Whether a value is a real calendar date written as `YYYY-MM-DD`.
@@ -128,13 +187,14 @@ final class CalendarRangeValue {
 	 * comparison is on the instant, so offsets in different zones compare
 	 * correctly.
 	 *
-	 * @param string $start The start member.
-	 * @param string $end   The end member.
-	 * @param string $name  The property name.
+	 * @param array<string, string> $value The range, both members present and in their format.
+	 * @param string                $name  The property name.
 	 *
 	 * @return string|null
 	 */
-	private function orderProblem(string $start, string $end, string $name): ?string {
+	private function orderProblem(array $value, string $name): ?string {
+		$start = $value['start'];
+		$end   = $value['end'];
 		try {
 			$ends = new DateTimeImmutable($end);
 			$starts = new DateTimeImmutable($start);

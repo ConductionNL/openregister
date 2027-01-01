@@ -9,14 +9,13 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Flow;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\FlowToken;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowToken
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowToken::class)]
 class FlowTokenTest extends TestCase {
 	/**
 	 * A value written is a value read back.
@@ -156,4 +155,19 @@ class FlowTokenTest extends TestCase {
 		$this->assertSame([], $token->all());
 
 	}//end testIntegerKeyedStorageIsNotTreatedAsValues()
+
+	/**
+	 * Restoring through an instance rehydrates exactly as fromArray does: a
+	 * held token passes through, string keys survive, anything else is empty.
+	 *
+	 * @return void
+	 */
+	public function testRestoreThroughAnInstanceMatchesFromArray(): void {
+		$held = new FlowToken(['k' => 'v']);
+
+		$this->assertSame($held, (new FlowToken())->restore(stored: $held));
+		$this->assertSame(['ref' => 'source-7'], (new FlowToken())->restore(stored: ['ref' => 'source-7', 0 => 'x'])->all());
+		$this->assertSame([], (new FlowToken(['old' => 1]))->restore(stored: 'garbage')->all());
+
+	}//end testRestoreThroughAnInstanceMatchesFromArray()
 }//end class

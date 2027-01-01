@@ -34,18 +34,19 @@ namespace OCA\OpenRegister\Controller;
 
 use Exception;
 use OCA\OpenRegister\Controller\Support\ActivityLinksControllerServices;
+use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use OCA\OpenRegister\Controller\Trait\ResolvesLinkedObjectTrait;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Service\ActivityEntriesOptions;
-use OCA\OpenRegister\Service\ActivityFilter;
 use OCA\OpenRegister\Service\ActivityFilterServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * Tier-2 Activity links controller (read-only).
@@ -54,7 +55,22 @@ use OCP\IRequest;
  * @package  OCA\OpenRegister\Controller
  */
 class ActivityLinksController extends Controller {
+	use HandlesExceptionsTrait;
 	use ResolvesLinkedObjectTrait;
+
+	/**
+	 * Logger, read by HandlesExceptionsTrait to log the detail of a failure.
+	 *
+	 * @var LoggerInterface|null
+	 */
+	protected readonly ?LoggerInterface $logger;
+
+	/**
+	 * The controller's collaborators; read the feed's filter and options from the request.
+	 *
+	 * @var ActivityLinksControllerServices
+	 */
+	private readonly ActivityLinksControllerServices $services;
 
 	/**
 	 * Backing service.
@@ -73,9 +89,9 @@ class ActivityLinksController extends Controller {
 	/**
 	 * Internal/public filter for the feed.
 	 *
-	 * @var TimelineVisibilityServiceInterface
+	 * @var ObjectTimelineInterface
 	 */
-	private readonly TimelineVisibilityServiceInterface $visibility;
+	private readonly ObjectTimelineInterface $visibility;
 
 	/**
 	 * Constructor.
@@ -88,9 +104,11 @@ class ActivityLinksController extends Controller {
 		ActivityLinksControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		$this->services = $services;
 		$this->filterService = $services->filterService;
 		$this->objectService = $services->objectService;
 		$this->visibility = $services->visibility;
+		$this->logger = $services->logger;
 	}//end __construct()
 
 	/**
@@ -112,7 +130,7 @@ class ActivityLinksController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @spec openspec/specs/integration-activity/spec.md
 	 */
 	public function index(string $register, string $schema, string $id): JSONResponse {
 		return $this->indexFor(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
@@ -130,44 +148,97 @@ class ActivityLinksController extends Controller {
 			return $this->unavailable();
 		}
 
+		return $this->listFor(ref: $ref);
+	}//end indexFor()
+
+	/**
+	 * The activity entries of the object a reference names, or the error response.
+	 *
+	 * @param ObjectRef $ref The register, schema and object the activity belongs to.
+	 *
+	 * @return JSONResponse
+	 */
+	private function listFor(ObjectRef $ref): JSONResponse {
 		try {
-			$object = $this->resolveLinkedObject(ref: new ObjectRef(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id));
-			if ($object === null) {
-				return new JSONResponse(['error' => 'Object not found'], 404);
-			}
-
-			$mayManage = $this->visibility->mayManage(object: $object);
-			$filter = $this->visibility->effectiveFilter(
-				object: $object,
-				requested: $this->nullableString(name: 'visibility')
-			);
-
-			$entries = new ActivityFilter(
-				objectUuid: $object->getUuid(),
-				type: $this->nullableString(name: 'type'),
-				actor: $this->nullableString(name: 'actor'),
-				after: $this->nullableInt(name: 'after')
-			);
-			$result  = $this->filterService->getActivityEntries(
-				filter: $entries->withCursor(cursor: $this->nullableInt(name: 'cursor')),
-				options: new ActivityEntriesOptions(limit: (int)$this->request->getParam('limit', 100), visibility: $filter)
-			);
-
-			return new JSONResponse(
-				[
-					'results' => $result['results'],
-					'total' => $result['total'],
-					'nextCursor' => $result['nextCursor'],
-					'visibility' => $filter,
-					'canSetVisibility' => $mayManage,
-				]
-			);
+			return $this->linkedEntries(ref: $ref);
 		} catch (DoesNotExistException $e) {
 			return new JSONResponse(['error' => 'Object not found'], 404);
 		} catch (Exception $e) {
-			return new JSONResponse(['error' => $e->getMessage()], 500);
+			return $this->handleApiException(e: $e, context: 'Failed to list the activity of an object');
 		}//end try
-	}//end indexFor()
+	}//end listFor()
+
+	/**
+	 * The activity entries of the addressed object, or a 404 when it is not found.
+	 *
+	 * @param ObjectRef $ref The register, schema and id.
+	 *
+	 * @return JSONResponse The entries, or the 404.
+	 *
+	 * @throws DoesNotExistException When the object does not exist.
+	 * @throws Exception When the entries cannot be read.
+	 */
+	private function linkedEntries(ObjectRef $ref): JSONResponse {
+		$object = $this->resolveLinkedObject(ref: new ObjectRef(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id));
+		if ($object === null) {
+			return new JSONResponse(['error' => 'Object not found'], 404);
+		}
+
+		return $this->entriesOf(object: $object);
+	}//end linkedEntries()
+
+	/**
+	 * The filtered page of one resolved object's activity entries, in the visibility the caller may see.
+	 *
+	 * @param ObjectEntity $object The resolved object.
+	 *
+	 * @return JSONResponse The entries, the cursor, and the visibility served.
+	 */
+	private function entriesOf(ObjectEntity $object): JSONResponse {
+		$mayManage = $this->visibility->mayManage(object: $object);
+		$filter = $this->requestedVisibility(object: $object);
+		$result = $this->requestedEntries(objectUuid: $object->getUuid(), visibility: $filter);
+
+		return new JSONResponse(
+			[
+				'results' => $result['results'],
+				'total' => $result['total'],
+				'nextCursor' => $result['nextCursor'],
+				'visibility' => $filter,
+				'canSetVisibility' => $mayManage,
+			]
+		);
+	}//end entriesOf()
+
+	/**
+	 * The visibility filter the caller is served for the one the request asks for.
+	 *
+	 * @param ObjectEntity $object The resolved object.
+	 *
+	 * @return string|null The visibility filter, or null for every entry.
+	 */
+	private function requestedVisibility(ObjectEntity $object): ?string {
+		return $this->visibility->effectiveFilter(
+			object: $object,
+			requested: $this->services->stringParam(request: $this->request, name: 'visibility')
+		);
+	}//end requestedVisibility()
+
+	/**
+	 * The page of one object's activity entries the request asks for, in one visibility.
+	 *
+	 * @param string      $objectUuid The object's uuid.
+	 * @param string|null $visibility The visibility served.
+	 *
+	 * @return array{results: array, total: int, nextCursor: int|null} The page.
+	 */
+	private function requestedEntries(string $objectUuid, ?string $visibility): array {
+		return $this->filterService->getActivityEntries(
+			filter: $this->services->filterFrom(request: $this->request, objectUuid: $objectUuid),
+			options: $this->services->optionsFrom(request: $this->request, visibility: $visibility)
+		);
+	}//end requestedEntries()
+
 
 	/**
 	 * Distinct activity types for the filter dropdown.
@@ -214,17 +285,28 @@ class ActivityLinksController extends Controller {
 			return $this->unavailable();
 		}
 
-		$object = (string)$this->request->getParam('object', '');
-		$parts = explode('/', $object);
-		if (count($parts) !== 3 || in_array('', $parts, true) === true) {
+		$ref = $this->objectParam();
+		if ($ref === null) {
 			return new JSONResponse(
 				['error' => 'object query param must be in the form {register}/{schema}/{id}'],
 				400
 			);
 		}
 
+		return $this->dropdownFor(ref: $ref, fetch: $fetch);
+	}//end dropdown()
+
+	/**
+	 * The distinct values the fetcher returns for one named object.
+	 *
+	 * @param ObjectRef                          $ref   The object the `object` param names.
+	 * @param callable(string):array<int,string> $fetch Distinct-value fetcher keyed by object UUID.
+	 *
+	 * @return JSONResponse The values, or 404 for an unknown object.
+	 */
+	private function dropdownFor(ObjectRef $ref, callable $fetch): JSONResponse {
 		try {
-			$resolved = $this->resolveLinkedObject(ref: new ObjectRef(register: $parts[0], schema: $parts[1], id: $parts[2]));
+			$resolved = $this->resolveLinkedObject(ref: $ref);
 			if ($resolved === null) {
 				return new JSONResponse(['error' => 'Object not found'], 404);
 			}
@@ -234,9 +316,23 @@ class ActivityLinksController extends Controller {
 		} catch (DoesNotExistException $e) {
 			return new JSONResponse(['error' => 'Object not found'], 404);
 		} catch (Exception $e) {
-			return new JSONResponse(['error' => $e->getMessage()], 500);
+			return $this->handleApiException(e: $e, context: 'Failed to list the activity filter values');
 		}//end try
-	}//end dropdown()
+	}//end dropdownFor()
+
+	/**
+	 * The object the `object` query param names as `{register}/{schema}/{id}`, or null when it is malformed.
+	 *
+	 * @return ObjectRef|null The object reference.
+	 */
+	private function objectParam(): ?ObjectRef {
+		$parts = explode('/', (string)$this->request->getParam('object', ''));
+		if (count($parts) !== 3 || in_array('', $parts, true) === true) {
+			return null;
+		}
+
+		return new ObjectRef(register: $parts[0], schema: $parts[1], id: $parts[2]);
+	}//end objectParam()
 
 	/**
 	 * Standard "app not installed" 501 response.
@@ -250,40 +346,5 @@ class ActivityLinksController extends Controller {
 		);
 	}//end unavailable()
 
-	/**
-	 * Read a request param as a trimmed non-empty string, or null.
-	 *
-	 * @param string $name Param name.
-	 *
-	 * @return string|null
-	 */
-	private function nullableString(string $name): ?string {
-		$value = $this->request->getParam($name);
-		if ($value === null) {
-			return null;
-		}
 
-		$value = trim((string)$value);
-		if ($value === '') {
-			return null;
-		}
-
-		return $value;
-	}//end nullableString()
-
-	/**
-	 * Read a request param as an int, or null when absent/empty.
-	 *
-	 * @param string $name Param name.
-	 *
-	 * @return int|null
-	 */
-	private function nullableInt(string $name): ?int {
-		$value = $this->request->getParam($name);
-		if ($value === null || $value === '') {
-			return null;
-		}
-
-		return (int)$value;
-	}//end nullableInt()
 }//end class

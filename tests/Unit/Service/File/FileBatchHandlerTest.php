@@ -2,15 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\File;
+namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use Exception;
 use OCA\OpenRegister\Service\File\FileBatchRequest;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\File\DeleteFileHandler;
 use OCA\OpenRegister\Service\File\FileBatchHandler;
-use OCA\OpenRegister\Service\File\FilePublishingHandler;
-use OCA\OpenRegister\Files\Service\File\TaggingHandler;
 use OCA\OpenRegister\Service\FileService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -18,38 +15,23 @@ use Psr\Log\LoggerInterface;
 
 class FileBatchHandlerTest extends TestCase {
 	private FileBatchHandler $handler;
-	private FilePublishingHandler&MockObject $publishingHandler;
-	private DeleteFileHandler&MockObject $deleteHandler;
-	private TaggingHandler&MockObject $taggingHandler;
 	private LoggerInterface&MockObject $logger;
 	private FileService&MockObject $fileService;
 
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->publishingHandler = $this->createMock(FilePublishingHandler::class);
-		$this->deleteHandler = $this->createMock(DeleteFileHandler::class);
-		$this->taggingHandler = $this->createMock(TaggingHandler::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->fileService = $this->createMock(FileService::class);
 
-		$this->handler = new FileBatchHandler(
-			$this->publishingHandler,
-			$this->deleteHandler,
-			$this->taggingHandler,
-			$this->logger
-		);
+		$this->handler = new FileBatchHandler($this->logger);
 
 		$this->handler->setFileService($this->fileService);
 	}
 
-	private function createObjectEntity(): ObjectEntity&MockObject {
-		$object = $this->getMockBuilder(ObjectEntity::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['jsonSerialize'])
-			->onlyMethods(['getUuid'])
-			->getMock();
-		$object->method('getUuid')->willReturn('abc-123');
+	private function createObjectEntity(): ObjectEntity {
+		$object = new ObjectEntity();
+		$object->setUuid('abc-123');
 		return $object;
 	}
 
@@ -145,5 +127,66 @@ class FileBatchHandlerTest extends TestCase {
 		$this->assertEquals(1, $result['summary']['succeeded']);
 		$this->assertEquals(1, $result['summary']['failed']);
 		$this->assertFalse($result['results'][1]['success']);
+	}
+
+	/**
+	 * REQ-FPW-104: a publish batch hands its depublication date to every file.
+	 *
+	 * @spec openspec/specs/file-publication-window/spec.md#requirement-publishing-records-the-window-req-fpw-104
+	 */
+	public function testAPublishBatchPassesItsDepublicationDate(): void {
+		$object = $this->createObjectEntity();
+		$end = (new \DateTime('+30 days'))->setTime(0, 0);
+		$seen = [];
+		$this->fileService->method('publishFile')->willReturnCallback(
+			function ($obj, $file, $depublished = null) use (&$seen) {
+				$seen[$file] = $depublished?->format('Y-m-d');
+				return $this->createMock(\OCP\Files\File::class);
+			}
+		);
+
+		$result = $this->handler->runBatch(
+			request: new FileBatchRequest(object: $object, action: 'publish', params: ['depublished' => $end->format('Y-m-d')]),
+			fileIds: [42, 43]
+		);
+
+		$this->assertSame(2, $result['summary']['succeeded']);
+		$this->assertSame([42 => $end->format('Y-m-d'), 43 => $end->format('Y-m-d')], $seen);
+	}
+
+	/**
+	 * REQ-FPW-104: without a depublication date the files are published with no end.
+	 */
+	public function testAPublishBatchWithoutADateHasNoEnd(): void {
+		$object = $this->createObjectEntity();
+		$this->fileService->expects($this->once())->method('publishFile')->with($object, 42, null);
+
+		$this->handler->runBatch(request: new FileBatchRequest(object: $object, action: 'publish', params: ['depublished' => '']), fileIds: [42]);
+	}
+
+	/**
+	 * REQ-FPW-104: a date in the past refuses the whole batch before any file is published.
+	 */
+	public function testAPastDepublicationDateRefusesTheBatch(): void {
+		$object = $this->createObjectEntity();
+		$this->fileService->expects($this->never())->method('publishFile');
+
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessage('A depublication date must lie in the future');
+
+		$this->handler->runBatch(request: new FileBatchRequest(object: $object, action: 'publish', params: ['depublished' => '2020-01-01']), fileIds: [42]);
+	}
+
+	/**
+	 * REQ-FPW-104: a date that cannot be read refuses the whole batch.
+	 */
+	public function testAnUnreadableDepublicationDateRefusesTheBatch(): void {
+		$object = $this->createObjectEntity();
+		$this->fileService->expects($this->never())->method('publishFile');
+
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessage('depublished must be an ISO 8601 date or date-time');
+
+		$this->handler->runBatch(request: new FileBatchRequest(object: $object, action: 'publish', params: ['depublished' => 'next week']), fileIds: [42]);
 	}
 }

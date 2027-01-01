@@ -42,7 +42,6 @@ use OCP\AppFramework\Db\Entity;
  * @method void setUuid(?string $uuid)
  * @method string|null getSearchTerm()
  * @method void setSearchTerm(?string $searchTerm)
- * @method array|null getQueryParameters()
  * @method void setQueryParameters(?array $queryParameters)
  * @method int|null getResultCount()
  * @method void setResultCount(?int $resultCount)
@@ -61,9 +60,7 @@ use OCP\AppFramework\Db\Entity;
  * @method string|null getUserName()
  * @method void setUserName(?string $userName)
  * @method string|null getRegisterName()
- * @method void setRegisterName(?string $registerName)
  * @method string|null getSchemaName()
- * @method void setSchemaName(?string $schemaName)
  * @method string|null getSession()
  * @method void setSession(?string $session)
  * @method string|null getIpAddress()
@@ -84,6 +81,20 @@ use OCP\AppFramework\Db\Entity;
  * @method void setOrganisation(?string $organisation)
  * @method bool|null getPublishedOnly()
  * @method void setPublishedOnly(?bool $publishedOnly)
+ * @method int|null getLimit()
+ * @method void setLimit(?int $limit)
+ * @method int|null getOffset()
+ * @method void setOffset(?int $offset)
+ * @method bool|null getFacetsRequested()
+ * @method void setFacetsRequested(?bool $facetsRequested)
+ * @method bool|null getFacetableRequested()
+ * @method void setFacetableRequested(?bool $facetableRequested)
+ * @method void setFilters(?array $filters)
+ * @method void setSortParameters(?array $sortParameters)
+ * @method string|null getExecutionType()
+ * @method void setExecutionType(?string $executionType)
+ * @method int|null getSize()
+ * @method void setSize(?int $size)
  *
  * @psalm-suppress PropertyNotSetInConstructor $id is set by Nextcloud's Entity base class
  */
@@ -337,7 +348,7 @@ class SearchTrail extends Entity implements JsonSerializable {
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-saved-searches-and-search-trails
 	 */
 	public function __construct() {
-		foreach (SearchTrailFieldTypes::TYPES as $fieldName => $type) {
+		foreach (SearchTrailFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()
@@ -434,6 +445,7 @@ class SearchTrail extends Entity implements JsonSerializable {
 	 *     size: int|null
 	 * }
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		// Every stored field except publishedOnly, in registration order.
 		$names = array_diff(array_keys($this->getFieldTypes()), ['publishedOnly']);
@@ -455,17 +467,23 @@ class SearchTrail extends Entity implements JsonSerializable {
 			return $this->uuid;
 		}
 
-		// Fallback to search term if available.
+		return $this->fallbackLabel();
+	}//end __toString()
+
+	/**
+	 * The label of a trail without a UUID: its search term, else its id, else a plain name.
+	 *
+	 * @return string The label.
+	 */
+	private function fallbackLabel(): string {
 		if ($this->searchTerm !== null && $this->searchTerm !== '') {
 			return 'Search: ' . $this->searchTerm;
 		}
 
-		// Fallback to ID if available.
 		if ($this->id !== null) {
 			return 'SearchTrail #' . $this->id;
 		}
 
-		// Final fallback.
 		return 'Search Trail';
-	}//end __toString()
+	}//end fallbackLabel()
 }//end class

@@ -38,7 +38,7 @@ class FileMapperPublishFileCharacterisationTest extends TestCase {
 
 	public function testANewPublicationWritesAReadOnlyPublicLinkShare(): void {
 		$this->queuedRows = [[], []];
-		$result = $this->mapper()->publishFile(42, 'alice', 'bob');
+		$result = $this->mapper()->publishFile(new \OCA\OpenRegister\Files\Db\PublicShareRequest(fileId: 42, sharedBy: 'alice', shareOwner: 'bob'));
 
 		$params = $this->insertedParameters();
 		$this->assertSame(self::param('3', IQueryBuilder::PARAM_INT), $params[0], 'share_type: public link');
@@ -58,7 +58,7 @@ class FileMapperPublishFileCharacterisationTest extends TestCase {
 
 	public function testADepublicationDateBecomesTheShareExpiration(): void {
 		$this->queuedRows = [[], []];
-		$this->mapper()->publishFile(42, 'alice', 'alice', depublished: new DateTime('2031-02-03 04:05:06'));
+		$this->mapper()->publishFile(new \OCA\OpenRegister\Files\Db\PublicShareRequest(fileId: 42, sharedBy: 'alice', shareOwner: 'alice', depublished: new DateTime('2031-02-03 04:05:06')));
 
 		$params = $this->insertedParameters();
 		$this->assertSame(self::param('1', IQueryBuilder::PARAM_INT), $params[11], 'permissions: read only');
@@ -67,7 +67,7 @@ class FileMapperPublishFileCharacterisationTest extends TestCase {
 
 	public function testAnExistingPublicShareIsAnsweredWithoutASecondInsert(): void {
 		$this->queuedRows = [[['id' => 9, 'token' => 'tok9', 'stime' => 1700000000]]];
-		$result = $this->mapper()->publishFile(42, 'alice', 'bob');
+		$result = $this->mapper()->publishFile(new \OCA\OpenRegister\Files\Db\PublicShareRequest(fileId: 42, sharedBy: 'alice', shareOwner: 'bob'));
 
 		$this->assertSame(9, $result['id']);
 		$this->assertSame('tok9', $result['token']);
@@ -75,6 +75,34 @@ class FileMapperPublishFileCharacterisationTest extends TestCase {
 		$this->assertSame('share:tok9/download', $result['downloadUrl']);
 		$this->assertSame([], array_values(array_filter($this->queryLog, static fn (string $line): bool => str_contains($line, 'insert('))));
 	}//end testAnExistingPublicShareIsAnsweredWithoutASecondInsert()
+
+	public function testATakenTokenIsDrawnAgain(): void {
+		$this->queuedRows = [[], [['id' => 1]], []];
+		$result = $this->mapper()->publishFile(new \OCA\OpenRegister\Files\Db\PublicShareRequest(fileId: 42, sharedBy: 'alice', shareOwner: 'bob'));
+
+		$tokenChecks = array_values(array_filter($this->queryLog, static fn (string $line): bool => str_contains($line, ' where(eq(token, ')));
+		$this->assertCount(2, $tokenChecks, 'the second draw is checked too');
+		$this->assertSame(15, strlen($result['token']));
+		$this->assertSame([], $this->queuedRows, 'every queued answer was read');
+	}//end testATakenTokenIsDrawnAgain()
+
+	public function testAnInsertThatWritesNoRowFails(): void {
+		$this->queuedRows = [[], []];
+		$this->affectedRows = 0;
+
+		$this->expectException(\Exception::class);
+		$this->expectExceptionMessage('Failed to create public share in database');
+
+		$this->mapper()->publishFile(new \OCA\OpenRegister\Files\Db\PublicShareRequest(fileId: 42, sharedBy: 'alice', shareOwner: 'bob'));
+	}//end testAnInsertThatWritesNoRowFails()
+
+	public function testAFileIsPublishedExactlyWhenAPublicShareExists(): void {
+		$this->queuedRows = [[['id' => 9, 'token' => 'tok9', 'stime' => 1700000000]], []];
+		$mapper = $this->mapper();
+
+		$this->assertTrue($mapper->isFilePublished(42));
+		$this->assertFalse($mapper->isFilePublished(43));
+	}//end testAFileIsPublishedExactlyWhenAPublicShareExists()
 
 	private function mapper(): FileMapper {
 		$this->queryLog = [];

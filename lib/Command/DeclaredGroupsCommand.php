@@ -64,6 +64,7 @@ class DeclaredGroupsCommand extends Command {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:declared-groups')
 			->setDescription(
@@ -91,6 +92,7 @@ class DeclaredGroupsCommand extends Command {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$report = $this->inventory->inventory();
 		$problemsOnly = ($input->getOption('problems-only') === true);
@@ -100,16 +102,39 @@ class DeclaredGroupsCommand extends Command {
 			return 0;
 		}
 
-		foreach (self::rowsToShow(groups: $report['groups'], problemsOnly: $problemsOnly) as $row) {
-			$output->writeln($this->formatRow(row: $row));
-		}
-
-		$output->writeln('');
-		$output->writeln(self::totalsLine(report: $report));
-		$this->warnAboutMemberlessGroups(report: $report, output: $output);
+		$this->writeRows(rows: self::rowsToShow(groups: $report['groups'], problemsOnly: $problemsOnly), output: $output);
+		$this->writeTotals(report: $report, output: $output);
 
 		return 0;
 	}//end execute()
+
+	/**
+	 * Write the group rows, one per line.
+	 *
+	 * @param array<int, array<string, mixed>> $rows   The group rows to show.
+	 * @param OutputInterface                  $output Console output stream.
+	 *
+	 * @return void
+	 */
+	private function writeRows(array $rows, OutputInterface $output): void {
+		foreach ($rows as $row) {
+			$output->writeln($this->formatRow(row: $row));
+		}
+	}//end writeRows()
+
+	/**
+	 * Write the totals line and the warning about groups without members, after a blank line.
+	 *
+	 * @param array<string, mixed> $report The inventory report.
+	 * @param OutputInterface      $output Console output stream.
+	 *
+	 * @return void
+	 */
+	private function writeTotals(array $report, OutputInterface $output): void {
+		$output->writeln('');
+		$output->writeln(self::totalsLine(report: $report));
+		$this->warnAboutMemberlessGroups(report: $report, output: $output);
+	}//end writeTotals()
 
 	/**
 	 * The rows to print: all of them, or with --problems-only only the groups that grant nobody.

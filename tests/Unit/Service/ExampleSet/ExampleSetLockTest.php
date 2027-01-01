@@ -23,13 +23,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetLock;
 use OCP\Lock\ILockingProvider;
 use OCP\Lock\LockedException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * One exclusive lock per set path; a held lock refuses the second run without throwing.
- *
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetLock
  */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetLock::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ExampleSetLockTest extends TestCase {
 
 	/**

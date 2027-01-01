@@ -81,4 +81,48 @@ interface SyncRecordMapperInterface {
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function transitionStatus(SyncRecord $record, string $newStatus): SyncRecord;
+
+	/**
+	 * The tombstone bookkeeping of the same table, for the pass a complete harvest run applies.
+	 *
+	 * @return SyncRecordTombstonesInterface
+	 *
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
+	 */
+	public function tombstones(): SyncRecordTombstonesInterface;
+
+	/**
+	 * The latest record per external id of a source, optionally only those in one status.
+	 *
+	 * @param int         $sourceId The source.
+	 * @param string|null $status   The status to keep, or null for every status.
+	 *
+	 * @return list<SyncRecord> The records.
+	 *
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
+	 */
+	public function findLatestBySource(int $sourceId, ?string $status=null): array;
+
+	/**
+	 * One record of a source, or null when the source has no record with that id.
+	 *
+	 * @param int $sourceId The source.
+	 * @param int $recordId The record.
+	 *
+	 * @return SyncRecord|null
+	 *
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
+	 */
+	public function findOfSource(int $sourceId, int $recordId): ?SyncRecord;
+
+	/**
+	 * Persist a record's fields without changing its status.
+	 *
+	 * @param SyncRecord $record The record.
+	 *
+	 * @return SyncRecord
+	 *
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
+	 */
+	public function save(SyncRecord $record): SyncRecord;
 }//end interface

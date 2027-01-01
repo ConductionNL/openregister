@@ -35,7 +35,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 
 declare(strict_types=1);
@@ -93,8 +93,9 @@ class DeploymentPreviewService implements DeploymentPreviewServiceInterface {
 	 *
 	 * @return array<string, mixed> The diff, the refusals and the counts.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function preview(ConfigurationDraftSet $set): array {
 		$groups = ['changes' => [], 'unchanged' => [], 'refusals' => []];
 		foreach ($this->drafts->draftsIn(setUuid: (string)$set->getUuid()) as $draft) {
@@ -113,7 +114,7 @@ class DeploymentPreviewService implements DeploymentPreviewServiceInterface {
 	 *
 	 * @return string `refusals`, `unchanged` or `changes`.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private static function groupOf(string $status): string {
 		return match ($status) {
@@ -134,7 +135,7 @@ class DeploymentPreviewService implements DeploymentPreviewServiceInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private function previewOf(ConfigurationDraftSet $set, array $groups): array {
 		['changes' => $changes, 'unchanged' => $unchanged, 'refusals' => $refusals] = $groups;
@@ -157,7 +158,7 @@ class DeploymentPreviewService implements DeploymentPreviewServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The refusing values.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function refusalsFor(ConfigurationDraftSet $set): array {
 		return $this->preview(set: $set)['refusals'];
@@ -171,7 +172,7 @@ class DeploymentPreviewService implements DeploymentPreviewServiceInterface {
 	 *
 	 * @return array<string, mixed> The verdict for this address.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private function judge(ConfigurationDraft $draft): array {
 		$verdict = self::draftVerdict(draft: $draft);
@@ -180,7 +181,8 @@ class DeploymentPreviewService implements DeploymentPreviewServiceInterface {
 			return array_merge($verdict, $refusal);
 		}
 
-		$live = $this->store->read(layer: $verdict['layer'], layerRef: $verdict['layerRef'], configKey: $verdict['key']);
+		$address = new ConfigurationAddress(layer: $verdict['layer'], layerRef: $verdict['layerRef'], configKey: $verdict['key']);
+		$live    = $this->store->readAt(address: $address);
 		$verdict['from'] = $live->value;
 		$verdict['fromPresent'] = $live->present;
 
@@ -199,7 +201,7 @@ class DeploymentPreviewService implements DeploymentPreviewServiceInterface {
 	 *
 	 * @return array{draft: ?string, layer: string, layerRef: ?string, key: string, removes: bool, from: mixed, to: mixed}
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private static function draftVerdict(ConfigurationDraft $draft): array {
 		$removes = ($draft->getRemoves() ?? false);
@@ -227,7 +229,7 @@ class DeploymentPreviewService implements DeploymentPreviewServiceInterface {
 	 *
 	 * @return array{status: string, refusal: string, reason: string}|null
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private function declarationRefusal(array $verdict): ?array {
 		$keyRefusal = $this->registry->refusalFor(layer: $verdict['layer'], configKey: $verdict['key']);
@@ -255,7 +257,7 @@ class DeploymentPreviewService implements DeploymentPreviewServiceInterface {
 	 *
 	 * @return array{status: string, refusal: string, reason: string}
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private static function staleRefusal(string $configKey): array {
 		return [
@@ -274,7 +276,7 @@ class DeploymentPreviewService implements DeploymentPreviewServiceInterface {
 	 *
 	 * @return string `create`, `change`, `remove` or `unchanged`.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private function liveStatus(ConfigurationSnapshot $live, array $verdict): string {
 		$removes = (bool)$verdict['removes'];
@@ -317,7 +319,7 @@ class DeploymentPreviewService implements DeploymentPreviewServiceInterface {
 	 *
 	 * @return boolean True when somebody else changed it in between.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private function hasMoved(ConfigurationDraft $draft, ConfigurationSnapshot $live): bool {
 		if (($draft->getBasePresent() ?? false) !== $live->present) {
@@ -346,7 +348,7 @@ class DeploymentPreviewService implements DeploymentPreviewServiceInterface {
 	 *
 	 * @return boolean True when they are the same value.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private function sameValue(mixed $left, mixed $right): bool {
 		if (is_array($left) === true && is_array($right) === true) {

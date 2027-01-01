@@ -1,4 +1,4 @@
-/**
+/*!
  * What the relation tabs of an object share: the object they are bound to,
  * their failure state and their reload when the object changes.
  *
@@ -6,8 +6,10 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
+import { objectKey } from '../../store/modules/object-relations/relationCache.js'
 
 /**
  * A mixin for a tab of one object. The tab supplies `load()`.
@@ -35,6 +37,20 @@ export const relationTab = {
 			error: false,
 			errorMessage: '',
 		}
+	},
+
+	computed: {
+		/**
+		 * @spec exclude the object a relation store action takes, UI plumbing
+		 * @return {{register: string|number, schema: string|number, id: string}} The object
+		 */
+		relationObject() {
+			return {
+				register: this.register,
+				schema: this.schema,
+				id: this.objectId,
+			}
+		},
 	},
 
 	watch: {
@@ -85,7 +101,7 @@ export const relationTab = {
 		 */
 		objectApiUrl(path, extra = {}) {
 			return generateUrl(
-				'/apps/openregister/api/objects/{register}/{schema}/{id}' + path,
+				'/apps/openregister/api/v1/objects/{register}/{schema}/{id}' + path,
 				{
 					register: this.register,
 					schema: this.schema,
@@ -133,7 +149,7 @@ export function storeRelationTab(useStore) {
 			 * @spec exclude store cache key of the object, UI plumbing
 			 */
 			key() {
-				return `${this.register}:${this.schema}:${this.objectId}`
+				return objectKey(this.relationObject)
 			},
 
 			/**
@@ -159,7 +175,7 @@ export function storeRelationTab(useStore) {
 			async load() {
 				this.clearFailure()
 				try {
-					await this.store.fetch(this.register, this.schema, this.objectId)
+					await this.store.fetch(this.relationObject)
 				} catch (err) {
 					this.showFailure(err)
 				}
@@ -173,7 +189,7 @@ export function storeRelationTab(useStore) {
 			 */
 			async unlink(ref, changed) {
 				try {
-					await this.store.unlink(this.register, this.schema, this.objectId, ref)
+					await this.store.unlink(this.relationObject, ref)
 					this.$emit(changed, this.items.length)
 				} catch (err) {
 					this.showFailure(err)

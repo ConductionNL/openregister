@@ -27,6 +27,8 @@ namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use DateTime;
+use LogicException;
+use OCA\OpenRegister\Support\NameList;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
@@ -34,8 +36,11 @@ use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\IRequest;
+use OCA\OpenRegister\Service\AuditSessionDigest;
 use OCP\IUserSession;
+use OCA\OpenRegister\Db\SearchTrail\SearchTrailFiller;
 use OCA\OpenRegister\Db\SearchTrail\SearchTrailFilterRun;
+use OCA\OpenRegister\Db\SearchTrail\SearchTrailFilterConditions;
 use OCA\OpenRegister\Db\SearchTrail\SearchTrailPage;
 use OCA\OpenRegister\Db\SearchTrail\CreatedRange;
 use OCA\OpenRegister\Db\SearchTrail\SearchTrailStatistics;
@@ -64,7 +69,6 @@ use Symfony\Component\Uid\Uuid;
  *          shapes, each a method here. Adding clearAllLogs() for the admin
  *          endpoint (which called a method that never existed) took the class
  *          from just under phpmd's 1000-line threshold to just over it.
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)   Search trail tracking requires integration with many components
  */
 class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, SearchTrailCleanupInterface {
@@ -80,40 +84,9 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	/**
 	 * The search trail columns a filter may name.
 	 *
-	 * @var array<int, string>
+	 * The names are in search-trail-filter-columns.json, beside this class, read through NameList.
 	 */
-	private const FILTER_COLUMNS = [
-		'id',
-		'uuid',
-		'created',
-		'expires',
-		'search_term',
-		'page',
-		'limit',
-		'offset',
-		'facets_requested',
-		'facetable_requested',
-		'register',
-		'register_uuid',
-		'schema',
-		'schema_uuid',
-		'sort_parameters',
-		'published_only',
-		'filters',
-		'query_parameters',
-		'result_count',
-		'total_results',
-		'response_time',
-		'execution_type',
-		'ip_address',
-		'user_agent',
-		'request_uri',
-		'http_method',
-		'user',
-		'user_name',
-		'session',
-		'size',
-	];
+	private const FILTER_COLUMNS_FILE = __DIR__ . '/search-trail-filter-columns.json';
 
 	/**
 	 * Constructor for SearchTrailMapper
@@ -122,12 +95,14 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 * @param IRequest $request Request object for getting request data
 	 * @param IUserSession $userSession User session for getting user information
 	 * @param LoggerInterface $logger Logger
+	 * @param AuditSessionDigest|null $sessionDigest Hashes the stored session id; autowired, and a trail is not written without it
 	 */
 	public function __construct(
 		IDBConnection $db,
 		private readonly IRequest $request,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
+		private readonly ?AuditSessionDigest $sessionDigest = null,
 	) {
 		parent::__construct(db: $db, tableName: 'openregister_search_trails', entityClass: SearchTrail::class);
 	}//end __construct()
@@ -142,6 +117,7 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 * @throws DoesNotExistException If the search trail is not found
 	 * @throws MultipleObjectsReturnedException If multiple search trails are found
 	 */
+	#[\Override]
 	public function find(int $id): SearchTrail {
 		$qb = $this->db->getQueryBuilder();
 
@@ -162,6 +138,7 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Db\SearchTrail>
 	 */
+	#[\Override]
 	public function findAll(ListQuery $query, SearchTrailCriteria|null $criteria = null): array {
 		$page = new SearchTrailPage(limit: $query->limitOrNull(), offset: $query->offset, sort: $query->sort);
 		return $this->findMatching(criteria: ($criteria ?? new SearchTrailCriteria()), page: $page);
@@ -255,6 +232,7 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 *
 	 * @return int Number of matching search trails
 	 */
+	#[\Override]
 	public function count(SearchTrailCriteria|null $criteria = null): int {
 		$qb = $this->db->getQueryBuilder();
 
@@ -278,6 +256,7 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 *
 	 * @return SearchTrail The created search trail entity
 	 */
+	#[\Override]
 	public function createSearchTrail(array $searchQuery, SearchTrailOutcome $outcome): SearchTrail {
 		$searchTrail = new SearchTrail();
 		$searchTrail->setResultCount($outcome->resultCount);
@@ -309,14 +288,12 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 * @return SearchTrail The created search trail entity
 	 */
 	private function recordSearch(SearchTrail $searchTrail, array $searchQuery): SearchTrail {
-		// Extract and set search parameters.
-		$this->extractSearchParameters(searchTrail: $searchTrail, query: $searchQuery);
-
-		// Set request information.
-		$this->setRequestInformation(searchTrail: $searchTrail);
-
-		// Set user information.
-		$this->setUserInformation(searchTrail: $searchTrail);
+		// Set the search parameters, the request information and the user information.
+		(new SearchTrailFiller(
+			request: $this->request,
+			userSession: $this->userSession,
+			sessionDigest: ($this->sessionDigest ?? throw new LogicException('The search trail mapper needs the session digest to store a session.'))
+		))->fill(searchTrail: $searchTrail, query: $searchQuery);
 
 		// Calculate and set the size of the search trail entry, with a minimum default of 14 bytes.
 		$serializedSize = strlen(serialize($searchTrail->jsonSerialize()));
@@ -337,6 +314,7 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 *     avg_results_per_search: float, avg_response_time: float,
 	 *     non_empty_searches: int}
 	 */
+	#[\Override]
 	public function getSearchStatistics(?DateTime $from = null, ?DateTime $to = null): array {
 		return $this->statistics()->summary(range: new CreatedRange(from: $from, to: $to));
 	}//end getSearchStatistics()
@@ -344,33 +322,33 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	/**
 	 * Get most popular search terms
 	 *
-	 * @param int $limit Maximum number of terms to return
-	 * @param DateTime|null $from Start date filter
-	 * @param DateTime|null $to End date filter
+	 * @param int          $limit Maximum number of terms to return
+	 * @param CreatedRange $range The created window; either end may be open
 	 *
 	 * @return (float|int|mixed)[][] Array of popular search terms with counts
 	 *
 	 * @psalm-return array<array{term: mixed, count: int,
 	 *     avg_results: float, avg_response_time: float}>
 	 */
-	public function getPopularSearchTerms(int $limit = 10, ?DateTime $from = null, ?DateTime $to = null): array {
-		return $this->statistics()->popularTerms(limit: $limit, range: new CreatedRange(from: $from, to: $to));
+	#[\Override]
+	public function getPopularSearchTerms(int $limit = 10, CreatedRange $range = new CreatedRange()): array {
+		return $this->statistics()->popularTerms(limit: $limit, range: $range);
 	}//end getPopularSearchTerms()
 
 	/**
 	 * Get search activity by time period
 	 *
-	 * @param string $interval Time interval ('hour', 'day', 'week', 'month')
-	 * @param DateTime|null $from Start date filter
-	 * @param DateTime|null $to End date filter
+	 * @param string       $interval Time interval ('hour', 'day', 'week', 'month')
+	 * @param CreatedRange $range    The created window; either end may be open
 	 *
 	 * @return (float|int|mixed)[][] Array of search activity by time period
 	 *
 	 * @psalm-return array<array{period: mixed, count: int,
 	 *     avg_results: float, avg_response_time: float}>
 	 */
-	public function getSearchActivityByTime(string $interval = 'day', ?DateTime $from = null, ?DateTime $to = null): array {
-		return $this->statistics()->activityByTime(interval: $interval, range: new CreatedRange(from: $from, to: $to));
+	#[\Override]
+	public function getSearchActivityByTime(string $interval = 'day', CreatedRange $range = new CreatedRange()): array {
+		return $this->statistics()->activityByTime(interval: $interval, range: $range);
 	}//end getSearchActivityByTime()
 
 	/**
@@ -385,6 +363,7 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 *     register_uuid: mixed, schema_uuid: mixed, count: int,
 	 *     avg_results: float, avg_response_time: float}>
 	 */
+	#[\Override]
 	public function getSearchStatisticsByRegisterSchema(?DateTime $from = null, ?DateTime $to = null): array {
 		return $this->statistics()->byRegisterSchema(range: new CreatedRange(from: $from, to: $to));
 	}//end getSearchStatisticsByRegisterSchema()
@@ -392,17 +371,17 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	/**
 	 * Get user agent statistics
 	 *
-	 * @param int $limit Maximum number of user agents to return
-	 * @param DateTime|null $from Start date filter
-	 * @param DateTime|null $to End date filter
+	 * @param int          $limit Maximum number of user agents to return
+	 * @param CreatedRange $range The created window; either end may be open
 	 *
 	 * @return (float|int|mixed)[][] Array of user agent statistics
 	 *
 	 * @psalm-return array<array{user_agent: mixed, count: int,
 	 *     avg_results: float, avg_response_time: float}>
 	 */
-	public function getUserAgentStatistics(int $limit = 10, ?DateTime $from = null, ?DateTime $to = null): array {
-		return $this->statistics()->userAgents(limit: $limit, range: new CreatedRange(from: $from, to: $to));
+	#[\Override]
+	public function getUserAgentStatistics(int $limit = 10, CreatedRange $range = new CreatedRange()): array {
+		return $this->statistics()->userAgents(limit: $limit, range: $range);
 	}//end getUserAgentStatistics()
 
 	/**
@@ -415,6 +394,7 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 *
 	 * @psalm-return int<0, max>
 	 */
+	#[\Override]
 	public function getUniqueSearchTermsCount(?DateTime $from = null, ?DateTime $to = null): int {
 		return $this->statistics()->distinctCount(column: 'search_term', range: new CreatedRange(from: $from, to: $to));
 	}//end getUniqueSearchTermsCount()
@@ -429,6 +409,7 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 *
 	 * @psalm-return int<0, max>
 	 */
+	#[\Override]
 	public function getUniqueUsersCount(?DateTime $from = null, ?DateTime $to = null): int {
 		return $this->statistics()->distinctCount(column: 'user', range: new CreatedRange(from: $from, to: $to));
 	}//end getUniqueUsersCount()
@@ -441,6 +422,7 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 *
 	 * @return float Average searches per session
 	 */
+	#[\Override]
 	public function getAverageSearchesPerSession(?DateTime $from = null, ?DateTime $to = null): float {
 		return $this->statistics()->searchesPerSession(range: new CreatedRange(from: $from, to: $to));
 	}//end getAverageSearchesPerSession()
@@ -455,6 +437,7 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 *
 	 * @return float Average object views per session
 	 */
+	#[\Override]
 	public function getAverageObjectViewsPerSession(?DateTime $from = null, ?DateTime $to = null): float {
 		return $this->statistics()->objectViewsPerSession(range: new CreatedRange(from: $from, to: $to));
 	}//end getAverageObjectViewsPerSession()
@@ -470,6 +453,7 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 *
 	 * @throws \Exception Database operation exceptions
 	 */
+	#[\Override]
 	public function clearLogs(): bool {
 		try {
 			// Get the query builder for database operations.
@@ -541,234 +525,13 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 */
 	private function applyFilters(IQueryBuilder $qb, array $filters): void {
 		foreach ($filters as $field => $value) {
-			if (str_starts_with($field, '_') === true || in_array($field, self::FILTER_COLUMNS) === false) {
+			if (str_starts_with($field, '_') === true || in_array($field, NameList::read(file: self::FILTER_COLUMNS_FILE)) === false) {
 				continue;
 			}
 
-			$this->applyFilter(run: new SearchTrailFilterRun(qb: $qb, field: $field), value: $value);
+			(new SearchTrailFilterConditions())->apply(run: new SearchTrailFilterRun(qb: $qb, field: $field), value: $value);
 		}
 	}//end applyFilters()
-
-	/**
-	 * Apply one column filter.
-	 *
-	 * An array matches any of its values. A string holding commas matches any
-	 * of its trimmed parts. The markers `IS NULL` and `IS NOT NULL` add their
-	 * null check and nothing else.
-	 *
-	 * @param SearchTrailFilterRun $run   The query and the column.
-	 * @param mixed                $value The filter value.
-	 *
-	 * @return void
-	 */
-	private function applyFilter(SearchTrailFilterRun $run, mixed $value): void {
-		if (is_array($value) === true) {
-			$this->applyAnyOfFilter(run: $run, values: $value);
-			return;
-		}
-
-		if ($value === 'IS NOT NULL' || $value === 'IS NULL') {
-			$run->qb->andWhere($this->nullCondition(run: $run, marker: $value));
-			return;
-		}
-
-		$run->qb->andWhere($this->valueCondition(run: $run, value: $value));
-	}//end applyFilter()
-
-	/**
-	 * Equality on a value, or membership of its trimmed parts when it is a string holding commas.
-	 *
-	 * @param SearchTrailFilterRun $run   The query and the column.
-	 * @param mixed                $value The filter value.
-	 *
-	 * @return string
-	 */
-	private function valueCondition(SearchTrailFilterRun $run, mixed $value): string {
-		$qb = $run->qb;
-		if (is_string($value) === true && strpos($value, ',') !== false) {
-			$values = array_map('trim', explode(',', $value));
-			return $qb->expr()->in($run->field, $qb->createNamedParameter($values, IQueryBuilder::PARAM_STR_ARRAY));
-		}
-
-		return $qb->expr()->eq($run->field, $qb->createNamedParameter($value));
-	}//end valueCondition()
-
-	/**
-	 * Match any of the values (each may be a null marker); no values adds nothing.
-	 *
-	 * @param SearchTrailFilterRun $run    The query and the column.
-	 * @param array                $values The values, like ['IS NULL', ''].
-	 *
-	 * @return void
-	 */
-	private function applyAnyOfFilter(SearchTrailFilterRun $run, array $values): void {
-		$qb = $run->qb;
-		$conditions = [];
-		foreach ($values as $val) {
-			if ($val === 'IS NULL' || $val === 'IS NOT NULL') {
-				$conditions[] = $this->nullCondition(run: $run, marker: $val);
-				continue;
-			}
-
-			$conditions[] = $qb->expr()->eq($run->field, $qb->createNamedParameter($val));
-		}
-
-		if (empty($conditions) === false) {
-			$qb->andWhere($qb->expr()->orX(...$conditions));
-		}
-	}//end applyAnyOfFilter()
-
-	/**
-	 * The null check a marker stands for.
-	 *
-	 * @param SearchTrailFilterRun $run    The query and the column.
-	 * @param string               $marker `IS NULL` or `IS NOT NULL`.
-	 *
-	 * @return string
-	 */
-	private function nullCondition(SearchTrailFilterRun $run, string $marker): string {
-		if ($marker === 'IS NULL') {
-			return $run->qb->expr()->isNull($run->field);
-		}
-
-		return $run->qb->expr()->isNotNull($run->field);
-	}//end nullCondition()
-
-	/**
-	 * Extract search parameters from the query and set them on the search trail
-	 *
-	 * @param SearchTrail $searchTrail The search trail entity
-	 * @param array $query The search query parameters
-	 *
-	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.NPathComplexity)      Search parameter extraction requires many conditional checks
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
-	 */
-	private function extractSearchParameters(SearchTrail $searchTrail, array $query): void {
-		$searchTrail->setSearchTerm($query['_search'] ?? null);
-		$searchTrail->setPage($query['_page'] ?? null);
-		$searchTrail->setLimit($query['_limit'] ?? null);
-		$searchTrail->setOffset($query['_offset'] ?? null);
-		$searchTrail->setFacetsRequested(isset($query['_facets']));
-		$searchTrail->setFacetableRequested(isset($query['_facetable']) && $query['_facetable'] === true);
-		$this->recordRegisterAndSchema(searchTrail: $searchTrail, metadataFilters: ($query['@self'] ?? []));
-		$searchTrail->setSortParameters($this->sortParameters(order: ($query['_order'] ?? null)));
-
-		// Non-system parameters are the filters; the original query keeps @self.
-		$searchTrail->setFilters(array_filter($query, fn ($key) => strpos($key, '_') !== 0 && $key !== '@self', ARRAY_FILTER_USE_KEY));
-		$searchTrail->setQueryParameters(array_filter($query, fn ($key) => strpos($key, '_') !== 0, ARRAY_FILTER_USE_KEY));
-	}//end extractSearchParameters()
-
-	/**
-	 * Record the register and schema an `@self` filter names, as an id when numeric and as a uuid when a string.
-	 *
-	 * A numeric string is recorded both ways. The trail is fresh, so a
-	 * reference that is neither leaves its fields untouched.
-	 *
-	 * @param SearchTrail $searchTrail     The trail being built.
-	 * @param mixed       $metadataFilters The `@self` filter.
-	 *
-	 * @return void
-	 */
-	private function recordRegisterAndSchema(SearchTrail $searchTrail, mixed $metadataFilters): void {
-		$register = ($metadataFilters['register'] ?? null);
-		if ($register !== null) {
-			$searchTrail->setRegister($this->numericReference(reference: $register));
-			$searchTrail->setRegisterUuid($this->stringReference(reference: $register));
-		}
-
-		$schema = ($metadataFilters['schema'] ?? null);
-		if ($schema !== null) {
-			$searchTrail->setSchema($this->numericReference(reference: $schema));
-			$searchTrail->setSchemaUuid($this->stringReference(reference: $schema));
-		}
-	}//end recordRegisterAndSchema()
-
-	/**
-	 * A reference as an integer id, or null when it is not numeric.
-	 *
-	 * @param mixed $reference The reference.
-	 *
-	 * @return int|null
-	 */
-	private function numericReference(mixed $reference): ?int {
-		if (is_numeric($reference) === true) {
-			return (int)$reference;
-		}
-
-		return null;
-	}//end numericReference()
-
-	/**
-	 * A reference as a uuid string, or null when it is not a string.
-	 *
-	 * @param mixed $reference The reference.
-	 *
-	 * @return string|null
-	 */
-	private function stringReference(mixed $reference): ?string {
-		if (is_string($reference) === true) {
-			return $reference;
-		}
-
-		return null;
-	}//end stringReference()
-
-	/**
-	 * The sort parameters an `_order` value stands for: none, the array itself, or one value wrapped.
-	 *
-	 * @param mixed $order The `_order` value.
-	 *
-	 * @return array
-	 */
-	private function sortParameters(mixed $order): array {
-		if ($order === null) {
-			return [];
-		}
-
-		if (is_array($order) === true) {
-			return $order;
-		}
-
-		return [$order];
-	}//end sortParameters()
-
-	/**
-	 * Set request information on the search trail
-	 *
-	 * @param SearchTrail $searchTrail The search trail entity
-	 *
-	 * @return void
-	 */
-	private function setRequestInformation(SearchTrail $searchTrail): void {
-		$searchTrail->setIpAddress($this->request->getRemoteAddress());
-		$searchTrail->setUserAgent($this->request->getHeader('User-Agent'));
-		$searchTrail->setRequestUri($this->request->getRequestUri());
-		$searchTrail->setHttpMethod($this->request->getMethod());
-	}//end setRequestInformation()
-
-	/**
-	 * Set user information on the search trail
-	 *
-	 * @param SearchTrail $searchTrail The search trail entity
-	 *
-	 * @return void
-	 */
-	private function setUserInformation(SearchTrail $searchTrail): void {
-		$user = $this->userSession->getUser();
-		if ($user !== null) {
-			$searchTrail->setUser($user->getUID());
-			$searchTrail->setUserName($user->getDisplayName());
-		}
-
-		$sessionId = $this->request->getHeader('X-Session-ID');
-		if ($sessionId === '') {
-			$sessionId = session_id();
-		}
-
-		$searchTrail->setSession($sessionId);
-	}//end setUserInformation()
 
 	/**
 	 * Normalise a caller-supplied sort direction to 'ASC' or 'DESC'.

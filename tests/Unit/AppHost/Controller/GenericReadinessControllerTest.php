@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-readiness-endpoint
+ * @spec openspec/specs/production-observability/spec.md#requirement-readiness-endpoint
  */
 
 declare(strict_types=1);
@@ -20,15 +20,15 @@ use OCA\OpenRegister\AppHost\Controller\GenericReadinessController;
 use OCA\OpenRegister\AppHost\Observability\StorageHealthChecks;
 use OCP\App\IAppManager;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Ready once migrations ran and the database answers; 503 with one reason otherwise; a check that cannot tell is not ready.
- *
- * @covers \OCA\OpenRegister\AppHost\Controller\GenericReadinessController
  */
+#[CoversClass(\OCA\OpenRegister\AppHost\Controller\GenericReadinessController::class)]
 final class GenericReadinessControllerTest extends TestCase {
 
 	private IAppManager&MockObject $apps;

@@ -30,6 +30,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapper;
@@ -39,19 +41,21 @@ use OCA\OpenRegister\Db\FlowVersionMapper;
 use OCA\OpenRegister\Service\Flow\FlowLocator;
 use OCA\OpenRegister\Service\Flow\FlowLocatorStores;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowLocator
- * @uses \OCA\OpenRegister\Db\Flow
- * @uses \OCA\OpenRegister\Db\FlowVersion
- * @uses \OCA\OpenRegister\Db\Flow\TriggerLookup
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Service\Flow\FlowLocatorStores
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowLocator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\TriggerLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowLocatorStores::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowSubjectLookup::class)]
 class FlowLocatorTriggerCutoverTest extends TestCase {
 
 	private FlowMapper|MockObject $mapper;
@@ -72,7 +76,7 @@ class FlowLocatorTriggerCutoverTest extends TestCase {
 
 		$this->locator = new FlowLocator(
 			stores: new FlowLocatorStores(mapper: $this->mapper, triggerMapper: $this->triggerMapper, versions: $this->publishedVersions()),
-			objectService: $this->createMock(ObjectService::class),
+			container: new OneServiceContainer(ObjectOperationsInterface::class, $this->createMock(ObjectService::class)),
 			logger: $this->logger
 		);
 
@@ -144,7 +148,7 @@ class FlowLocatorTriggerCutoverTest extends TestCase {
 
 		$locator = new FlowLocator(
 			stores: new FlowLocatorStores(mapper: $this->mapper, triggerMapper: $this->triggerMapper, versions: $versions),
-			objectService: $this->createMock(ObjectService::class),
+			container: new OneServiceContainer(ObjectOperationsInterface::class, $this->createMock(ObjectService::class)),
 			logger: $this->logger
 		);
 
@@ -172,7 +176,7 @@ class FlowLocatorTriggerCutoverTest extends TestCase {
 
 		$locator = new FlowLocator(
 			stores: new FlowLocatorStores(mapper: $this->mapper, triggerMapper: $this->triggerMapper, versions: $versions),
-			objectService: $this->createMock(ObjectService::class),
+			container: new OneServiceContainer(ObjectOperationsInterface::class, $this->createMock(ObjectService::class)),
 			logger: $this->logger
 		);
 
@@ -206,6 +210,9 @@ class FlowLocatorTriggerCutoverTest extends TestCase {
 
 	/**
 	 * A CONVERTED flow fires from its nodes.
+	 *
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md#scenario-flows-wired-to-an-event-are-found
+	 * @e2e flow-scheduled-trigger::flows-wired-to-an-event-are-found
 	 *
 	 * @return void
 	 */

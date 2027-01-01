@@ -29,7 +29,7 @@ use OCA\OpenRegister\Db\Schema;
 /**
  * A draft that was just removed, as read before the delete, with the register and schema it lived in.
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
+ * @spec openspec/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
  */
 final class RemovedDraft {
 	/**

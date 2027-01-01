@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/leaf-mount-render-escape-hatch/specs/leaf-mount-render/spec.md
+ * @spec openspec/specs/leaf-mount-render/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Integration;
 use OCA\OpenRegister\Service\Integration\LeafAvailability;
 use OCA\OpenRegister\Service\Integration\LeafDescriptor;
 use OCA\OpenRegister\Service\Integration\LeafIdentity;
-use OCA\OpenRegister\Service\Integration\LeafRegistryInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\LeafRegistryInterface;
 use OCA\OpenRegister\Service\Integration\LeafRenderModeParity;
 use OCA\OpenRegister\Service\Integration\LeafRendering;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -44,6 +44,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(LeafIdentity::class)]
 #[UsesClass(LeafRendering::class)]
 #[UsesClass(LeafAvailability::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ReleasedArguments::class)]
 class LeafRenderModeParityTest extends TestCase {
 
 	/**

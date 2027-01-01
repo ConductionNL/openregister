@@ -16,12 +16,12 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymiser-backend-selection/tasks.md
+ * @spec openspec/specs/anonymiser-backend-selection/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\AnonymisationBackendController;
 use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService;
@@ -71,7 +71,7 @@ class AnonymisationBackendControllerTest extends TestCase {
 
 	private function sampleState(): BackendState {
 		return new BackendState(
-			entityRecognitionEnabled: true,
+			recognitionEnabled: true,
 			activeMethod: BackendState::METHOD_OPENANONYMISER,
 			effectiveMethod: BackendState::METHOD_OPENANONYMISER,
 			backends: [

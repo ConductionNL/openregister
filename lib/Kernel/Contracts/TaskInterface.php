@@ -155,8 +155,20 @@ use JsonSerializable;
  * @method void setUpdated(?DateTime $updated)
  * @method string|null getCreatedBy()
  * @method void setCreatedBy(?string $createdBy)
+ * @method string|null getRequiredMandate()
+ * @method void setRequiredMandate(?string $requiredMandate)
+ * @method array|null getMandateEvidence()
+ * @method void setMandateEvidence(?array $mandateEvidence)
  */
 interface TaskInterface extends JsonSerializable {
+
+	/**
+	 * The plan-item state a task starts in (ADR-098 D4): the first of the six states the entity lists in `STATES`.
+	 * Declared here so a caller above Processes reads it through the contract; the entity inherits it.
+	 *
+	 * @var string
+	 */
+	public const STATE_AVAILABLE = 'available';
 
 	/**
 	 * Performer types (ADR-098 D3).
@@ -181,7 +193,7 @@ interface TaskInterface extends JsonSerializable {
 	 * never a Nextcloud uid, group or role; it is never pooled, claimed or
 	 * delegated, and only the matched portal subject may complete it.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-tasks/spec.md#requirement-the-external-performer-type-is-portal-scoped-and-never-pooled
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-external-performer-type-is-portal-scoped-and-never-pooled
 	 */
 	public const PERFORMER_EXTERNAL = 'external';
 
@@ -250,7 +262,8 @@ interface TaskInterface extends JsonSerializable {
 	 * @return array<string, mixed> The task as plain data.
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-is-a-first-class-record-not-a-flow-artefact
-	 * @spec openspec/changes/a-task-may-wait-on-another-task/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
 	 */
+	#[\Override]
 	public function jsonSerialize(): array;
 }//end interface

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 /**
  * The relation row mapper, the schema mapper and the relation vocabulary.
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 final class ObjectRelationStores {
 	/**
@@ -36,14 +36,14 @@ final class ObjectRelationStores {
 	 *
 	 * @param ObjectRelationMapperInterface $mapper        The relation row mapper.
 	 * @param SchemaMapperInterface         $schemaMapper  Mapper for schemas.
-	 * @param RelationTypeResolver          $relationTypes Resolves what a relation is called.
+	 * @param RelationTypeResolverInterface          $relationTypes Resolves what a relation is called.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function __construct(
 		public readonly ObjectRelationMapperInterface $mapper,
 		public readonly SchemaMapperInterface $schemaMapper,
-		public readonly RelationTypeResolver $relationTypes,
+		public readonly RelationTypeResolverInterface $relationTypes,
 	) {
 	}//end __construct()
 }//end class

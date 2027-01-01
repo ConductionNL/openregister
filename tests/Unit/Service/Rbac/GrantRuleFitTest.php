@@ -25,16 +25,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\Rbac\GrantRuleFit;
 use OCA\OpenRegister\Service\Rbac\HeldRule;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * How a rule entry fits a record, and which principal type a rule names.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\GrantRuleFit
- * @uses \OCA\OpenRegister\Service\Rbac\HeldRule
- * @uses   \OCA\OpenRegister\Service\Rbac\HeldRule
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\GrantRuleFit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\HeldRule::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class GrantRuleFitTest extends TestCase {
 
 	/**
@@ -193,6 +194,19 @@ class GrantRuleFitTest extends TestCase {
 			$this->fit->principalOf(principal: 'bob', entry: ['staff', ['user' => 'carol'], ['user' => 'bob']])
 		);
 	}//end testPrincipalNamedByAUserEntryIsAUser()
+
+	/**
+	 * An `app:` prefixed principal is an app, not a group; a bare `app:` stays a group name.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	public function testAppPrefixedPrincipalIsAnApp(): void {
+		$this->assertSame(['app', 'portaliq'], $this->fit->principalOf(principal: 'app:portaliq', entry: 'app:portaliq'));
+		$this->assertSame(['group', 'app:'], $this->fit->principalOf(principal: 'app:', entry: null));
+		$this->assertSame(['group', 'apps'], $this->fit->principalOf(principal: 'apps', entry: null));
+	}//end testAppPrefixedPrincipalIsAnApp()
 
 	/**
 	 * Pseudo principals keep their own type; anything else is a group.

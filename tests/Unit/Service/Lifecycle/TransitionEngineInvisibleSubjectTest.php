@@ -31,7 +31,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Lifecycle;
+namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Controller\TransitionController;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -52,14 +52,51 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Service\Lifecycle\TransitionEngine
- */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\TransitionEngine::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\TransitionController::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionDispatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionSubjects::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\GraphMoveCatalogue::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\GraphSiblingRead::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionListing::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionWords::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleCallerPermission::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeMode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleGraphCandidates::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleGraphMode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleProviderMode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleProviderMove::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleStaticMode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionAnnouncer::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionApplier::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionBoundary::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionCommand::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionEngineParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionEventScope::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionInputs::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionSave::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionSubjectLookup::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionSubmission::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionSystemRun::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
 class TransitionEngineInvisibleSubjectTest extends TestCase {
 	private const OBJECT_ID = '00000000-0000-0000-0000-0000000000ee';
 
@@ -79,12 +116,12 @@ class TransitionEngineInvisibleSubjectTest extends TestCase {
 	 * Build the real engine around the doubled collaborators.
 	 */
 	private function engine(): TransitionEngine {
-		return new TransitionEngine(
+		return new TransitionEngine(new \OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices(
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionSubjects($this->objectService, new \OCA\OpenRegister\Db\SchemaCatalog($this->createMock(RegisterMapper::class), $this->schemaMapper, $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class))),
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionDispatch($this->createMock(IEventDispatcher::class), new LifecycleWriteBoundary(new LifecycleActionContext()), $this->createMock(LifecycleActionProviderRegistry::class)),
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionPlatform($this->createMock(IUserSession::class), $this->createMock(IAppConfig::class), $this->createMock(LoggerInterface::class)),
 			$this->permission
-		);
+		));
 	}//end engine()
 
 	/**
@@ -95,7 +132,7 @@ class TransitionEngineInvisibleSubjectTest extends TestCase {
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key) => ['action' => 'approve'][$key] ?? null
 		);
-		$controller = new TransitionController('openregister', $request, $this->engine());
+		$controller = new TransitionController($request, $this->engine());
 
 		return $controller->transition(self::OBJECT_ID)->getStatus();
 	}//end transitionStatus()
@@ -105,7 +142,6 @@ class TransitionEngineInvisibleSubjectTest extends TestCase {
 	 */
 	private function availableActionsStatus(): int {
 		$controller = new TransitionController(
-			'openregister',
 			$this->createMock(IRequest::class),
 			$this->engine()
 		);
@@ -131,9 +167,8 @@ class TransitionEngineInvisibleSubjectTest extends TestCase {
 
 	/**
 	 * The engine reports an object the caller cannot read as not found.
-	 *
-	 * @dataProvider invisibleFindFailures
 	 */
+	#[DataProvider('invisibleFindFailures')]
 	public function testTransitionOnInvisibleObjectIsSubjectNotFound(Throwable $failure): void {
 		$this->objectService->method('find')->willThrowException($failure);
 
@@ -145,9 +180,8 @@ class TransitionEngineInvisibleSubjectTest extends TestCase {
 
 	/**
 	 * End to end through the controller: 404, the same as GET, never 500 or 403.
-	 *
-	 * @dataProvider invisibleFindFailures
 	 */
+	#[DataProvider('invisibleFindFailures')]
 	public function testTransitionEndpointAnswers404ForInvisibleObject(Throwable $failure): void {
 		$this->objectService->method('find')->willThrowException($failure);
 
@@ -156,9 +190,8 @@ class TransitionEngineInvisibleSubjectTest extends TestCase {
 
 	/**
 	 * The sibling read endpoint takes the same find() and must not 500 either.
-	 *
-	 * @dataProvider invisibleFindFailures
 	 */
+	#[DataProvider('invisibleFindFailures')]
 	public function testAvailableActionsEndpointAnswers404ForInvisibleObject(Throwable $failure): void {
 		$this->objectService->method('find')->willThrowException($failure);
 

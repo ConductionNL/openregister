@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Edepot\EdepotTransferService;
 use OCA\OpenRegister\Service\Edepot\PackagedFileChecksum;
 use OCA\OpenRegister\Service\Edepot\SipPackageBuilder;
+use OCA\OpenRegister\Service\Edepot\TransferAttempt;
 use OCA\OpenRegister\Service\Edepot\TransferAuditLog;
 use OCA\OpenRegister\Service\Edepot\TransferListService;
 use OCA\OpenRegister\Service\Edepot\TransferObjectGatherer;
@@ -131,11 +132,11 @@ class EdepotTransferServiceBehaviourTest extends TestCase {
 		$this->assertSame(1, $out['attempts'][0]['attempt']);
 		$this->assertSame('sftp', $out['attempts'][0]['transport']);
 		$this->assertSame(TransferListService::STATUS_COMPLETED, $out['attempts'][0]['outcome']);
-		$this->assertNull($out['attempts'][0]['error']);
+		$this->assertArrayNotHasKey('error', $out['attempts'][0]);
 	}
 
 	public function testNothingLoadableFailsTheTransfer(): void {
-		$out = $this->service()->executeAttempt(self::list(['ghost']), $this->transport, 2);
+		$out = $this->service()->executeAttempt(self::list(['ghost']), new TransferAttempt(number: 2, transport: $this->transport));
 
 		$this->assertSame(TransferListService::STATUS_FAILED, $out['status']);
 		$this->assertSame(2, $out['attempts'][0]['attempt']);
@@ -152,8 +153,8 @@ class EdepotTransferServiceBehaviourTest extends TestCase {
 			}
 		);
 
-		$this->service()->executeAttempt(self::list(['a']), $this->transport, 1);
-		$this->service()->executeAttempt(self::list(['a']), $this->transport, 3);
+		$this->service()->executeAttempt(self::list(['a']), new TransferAttempt(number: 1, transport: $this->transport));
+		$this->service()->executeAttempt(self::list(['a']), new TransferAttempt(number: 3, transport: $this->transport));
 
 		$this->assertCount(1, $initiated);
 	}
@@ -190,7 +191,7 @@ class EdepotTransferServiceBehaviourTest extends TestCase {
 			)
 		)->willReturn([$sip, '/nonexistent/t12/second.zip']);
 		$this->transport->expects($this->exactly(2))->method('send')
-			->with($this->isType('string'), $this->callback(static fn (array $config): bool => $config['endpointUrl'] === 'https://edepot.test/in'))
+			->with($this->isString(), $this->callback(static fn (array $config): bool => $config['endpointUrl'] === 'https://edepot.test/in'))
 			->willReturn(new TransportResult('PKG'));
 		$this->notifications->expects($this->once())->method('notify');
 
@@ -199,7 +200,7 @@ class EdepotTransferServiceBehaviourTest extends TestCase {
 		$this->assertFileDoesNotExist($sip);
 		$this->assertSame(TransferListService::STATUS_COMPLETED, $out['status']);
 		$this->assertSame(['a'], array_keys($out['transferResult']['objectResults']));
-		$this->assertNull($out['attempts'][0]['error']);
+		$this->assertArrayNotHasKey('error', $out['attempts'][0]);
 		$this->assertSame('transferred', $this->objects['a']->getRetention()['archiefstatus']);
 	}
 

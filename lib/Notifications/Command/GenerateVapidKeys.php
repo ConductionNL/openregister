@@ -73,6 +73,7 @@ class GenerateVapidKeys extends Command {
 	 *
 	 * @spec openspec/specs/web-push-delivery/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:web-push:generate-vapid')
 			->setDescription('Generate and store the VAPID keypair used to sign Web Push payloads.')
@@ -94,15 +95,16 @@ class GenerateVapidKeys extends Command {
 	 * @return int Symfony command exit code.
 	 *
 	 * @spec openspec/specs/web-push-delivery/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) minishlink/web-push only offers VAPID key creation as a static call.
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$force = (bool)$input->getOption('force');
 		$existing = $this->appConfig->getValueString(self::APP_ID, WebPushService::VAPID_PUBLIC_KEY, '');
 
 		if ($existing !== '' && $force === false) {
-			$output->writeln('<comment>A VAPID keypair already exists. Re-run with --force to rotate it.</comment>');
-			$output->writeln(sprintf('<info>Public key:</info> %s', $existing));
-			return Command::SUCCESS;
+			return self::keepExisting(existing: $existing, output: $output);
 		}
 
 		try {
@@ -112,13 +114,44 @@ class GenerateVapidKeys extends Command {
 			return Command::FAILURE;
 		}
 
+		$this->storeKeys(keys: $keys, output: $output);
+
+		return Command::SUCCESS;
+	}//end execute()
+
+	/**
+	 * Say that a keypair exists and show its public key; nothing is rotated without --force.
+	 *
+	 * @param string          $existing The stored public key.
+	 * @param OutputInterface $output   The console output.
+	 *
+	 * @return int Command::SUCCESS
+	 *
+	 * @spec openspec/specs/web-push-delivery/spec.md
+	 */
+	private static function keepExisting(string $existing, OutputInterface $output): int {
+		$output->writeln('<comment>A VAPID keypair already exists. Re-run with --force to rotate it.</comment>');
+		$output->writeln(sprintf('<info>Public key:</info> %s', $existing));
+
+		return Command::SUCCESS;
+	}//end keepExisting()
+
+	/**
+	 * Store the new keypair, the private key as a sensitive value, and print only the public key.
+	 *
+	 * @param array<string, mixed> $keys   The generated keypair.
+	 * @param OutputInterface      $output The console output.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/web-push-delivery/spec.md
+	 */
+	private function storeKeys(array $keys, OutputInterface $output): void {
 		$this->appConfig->setValueString(self::APP_ID, WebPushService::VAPID_PUBLIC_KEY, (string)$keys['publicKey']);
 		$this->appConfig->setValueString(self::APP_ID, WebPushService::VAPID_PRIVATE_KEY, (string)$keys['privateKey'], false, true);
 
 		$output->writeln('<info>VAPID keypair generated and stored in app config.</info>');
 		$output->writeln(sprintf('<info>Public key:</info> %s', (string)$keys['publicKey']));
 		$output->writeln('<comment>The private key is stored as a sensitive app value and is never printed.</comment>');
-
-		return Command::SUCCESS;
-	}//end execute()
+	}//end storeKeys()
 }//end class

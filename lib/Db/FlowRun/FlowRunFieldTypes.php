@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\FlowRun;
 
+use OCA\OpenRegister\Db\FieldTypesFile;
+
 /**
  * The column types of a flow run, in registration order.
  *
@@ -30,34 +32,13 @@ namespace OCA\OpenRegister\Db\FlowRun;
 final class FlowRunFieldTypes {
 
 	/**
-	 * Field name to Nextcloud entity type.
+	 * Field name to Nextcloud entity type, read from flow-run-field-types.json beside this class.
 	 *
-	 * @var array<string, string>
+	 * @return array<string, string> Field name => entity type, in registration order.
+	 *
+	 * @spec exclude entity plumbing: the column types moved out of the entity, not a capability of its own
 	 */
-	public const TYPES = [
-		'uuid' => 'string',
-		'flowId' => 'string',
-		'flowVersion' => 'integer',
-		'status' => 'string',
-		'marking' => 'json',
-		'placeItems' => 'json',
-		'firings' => 'integer',
-		'items' => 'json',
-		'context' => 'json',
-		'log' => 'json',
-		'subjectUuid' => 'string',
-		'subjects' => 'json',
-		'subjectRegister' => 'string',
-		'subjectSchema' => 'string',
-		'triggeredBy' => 'string',
-		'runAs' => 'string',
-		'trigger' => 'string',
-		'organisation' => 'string',
-		'error' => 'string',
-		'resumeAt' => 'datetime',
-		'parentRunUuid' => 'string',
-		'correlationKey' => 'string',
-		'created' => 'datetime',
-		'updated' => 'datetime',
-	];
+	public static function types(): array {
+		return FieldTypesFile::read(path: __DIR__ . '/flow-run-field-types.json');
+	}//end types()
 }//end class

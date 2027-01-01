@@ -39,6 +39,7 @@ exports[`route sidebars golden audit: applies the route query empty 1`] = `
     "deleteCount": 0,
     "filterTimeout": null,
     "filteredCount": 0,
+    "firstListSeen": false,
     "objectFilter": "",
     "selectedActions": [],
     "selectedUsers": [],
@@ -89,6 +90,7 @@ exports[`route sidebars golden audit: applies the route query emptyStrings 1`] =
     "deleteCount": 0,
     "filterTimeout": null,
     "filteredCount": 0,
+    "firstListSeen": false,
     "objectFilter": "",
     "selectedActions": [],
     "selectedUsers": [],
@@ -155,6 +157,7 @@ exports[`route sidebars golden audit: applies the route query full 1`] = `
     "deleteCount": 0,
     "filterTimeout": null,
     "filteredCount": 0,
+    "firstListSeen": false,
     "objectFilter": "o-1",
     "selectedActions": [
       {
@@ -223,6 +226,7 @@ exports[`route sidebars golden audit: applies the route query unknownIds 1`] = `
     "deleteCount": 0,
     "filterTimeout": null,
     "filteredCount": 0,
+    "firstListSeen": false,
     "objectFilter": "",
     "selectedActions": [],
     "selectedUsers": [],
@@ -915,6 +919,7 @@ exports[`route sidebars golden search: applies the route query empty 1`] = `
     "executionTimeTo": "",
     "filterTimeout": null,
     "filteredCount": 0,
+    "panelsActivityPeriod": null,
     "popularTerms": [],
     "queryComplexity": {
       "complex": 0,
@@ -994,6 +999,7 @@ exports[`route sidebars golden search: applies the route query emptyStrings 1`] 
     "executionTimeTo": "",
     "filterTimeout": null,
     "filteredCount": 0,
+    "panelsActivityPeriod": null,
     "popularTerms": [],
     "queryComplexity": {
       "complex": 0,
@@ -1092,6 +1098,7 @@ exports[`route sidebars golden search: applies the route query full 1`] = `
     "executionTimeTo": "9",
     "filterTimeout": null,
     "filteredCount": 0,
+    "panelsActivityPeriod": null,
     "popularTerms": [],
     "queryComplexity": {
       "complex": 0,
@@ -1183,6 +1190,7 @@ exports[`route sidebars golden search: applies the route query unknownIds 1`] = 
     "executionTimeTo": "",
     "filterTimeout": null,
     "filteredCount": 0,
+    "panelsActivityPeriod": null,
     "popularTerms": [],
     "queryComplexity": {
       "complex": 0,

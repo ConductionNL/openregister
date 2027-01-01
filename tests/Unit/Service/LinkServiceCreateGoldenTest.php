@@ -51,6 +51,9 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Share\IManager;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -67,29 +70,30 @@ if (class_exists('OCA\\Maps\\Service\\FavoritesService') === false) {
 
 /**
  * Golden pins for the link services' create/link methods.
- *
- * @covers \OCA\OpenRegister\Service\EmailLinkService
- * @covers \OCA\OpenRegister\Service\ShareLinkService
- * @covers \OCA\OpenRegister\Service\DeckLinkService
- * @covers \OCA\OpenRegister\Service\MapLinkService
- * @covers \OCA\OpenRegister\Service\LinkTarget
- * @covers \OCA\OpenRegister\Service\EmailMessageRef
- * @covers \OCA\OpenRegister\Service\ShareDraft
- * @covers \OCA\OpenRegister\Service\CardDraft
- * @covers \OCA\OpenRegister\Service\PoiDraft
- * @uses   \OCA\OpenRegister\Db\EmailLink
- * @uses   \OCA\OpenRegister\Db\DeckLink
- * @uses   \OCA\OpenRegister\Db\MapLink
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses   \OCA\OpenRegister\Service\MailTableQueries
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\MailMessageKey
- * @uses \OCA\OpenRegister\Service\DeckCardRun
- * @uses \OCA\OpenRegister\Service\LinkServiceRuntime
- * @uses \OCA\OpenRegister\Service\ShareRequest
- * @uses \OCA\OpenRegister\Service\Sharing\ObjectShareLookup
  */
+#[CoversClass(\OCA\OpenRegister\Service\EmailLinkService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ShareLinkService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\DeckLinkService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\MapLinkService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\LinkTarget::class)]
+#[CoversClass(\OCA\OpenRegister\Service\EmailMessageRef::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ShareDraft::class)]
+#[CoversClass(\OCA\OpenRegister\Service\CardDraft::class)]
+#[CoversClass(\OCA\OpenRegister\Service\PoiDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EmailLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DeckLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MapLink::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MailTableQueries::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MailMessageKey::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DeckCardRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShareRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\ObjectShareLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RfcMessageIdColumn::class)]
 class LinkServiceCreateGoldenTest extends TestCase {
 
 	/**
@@ -120,9 +124,8 @@ class LinkServiceCreateGoldenTest extends TestCase {
 	 * @param string|null               $uid2      Session user.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider emailScenarios
 	 */
+	#[DataProvider('emailScenarios')]
 	public function testLinkEmailGolden(string $messageId, string $uid, int $schemaId, ?array $row, ?string $uid2): void {
 		$mapper = $this->getMockBuilder(EmailLinkMapper::class)->disableOriginalConstructor()
 			->onlyMethods(['findByObjectAccountMessageUid', 'insert'])->getMock();
@@ -197,9 +200,8 @@ class LinkServiceCreateGoldenTest extends TestCase {
 	 * @param bool        $fails       Whether the share manager throws.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider shareScenarios
 	 */
+	#[DataProvider('shareScenarios')]
 	public function testCreateShareGolden(int $fileId, int $shareType, ?string $shareWith, int $permissions, ?string $password, ?string $expiration, bool $fails): void {
 		$calls = [];
 		$share = $this->createMock(IShare::class);
@@ -249,12 +251,13 @@ class LinkServiceCreateGoldenTest extends TestCase {
 			[
 				'OCP\\Share\\IManager' => $manager,
 				'OCP\\IUserSession' => $this->session('alice'),
-				\OCA\OpenRegister\Files\Service\File\FileRestrictionGuardInterface::class => new class {
+				\OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface::class => new class {
 					public function readableNodes(array $nodes): array {
 						return $nodes;
 					}
 				},
 				'OCA\\OpenRegister\\Service\\FileService' => $handler,
+				\OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface::class => $handler,
 				'OCA\\OpenRegister\\Db\\MagicMapper' => $objects,
 				'OCA\\OpenRegister\\Db\\SchemaMapper' => $schemas,
 				'OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface' => $rights,
@@ -296,9 +299,8 @@ class LinkServiceCreateGoldenTest extends TestCase {
 	 * @param bool        $fails       Whether Deck throws.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider deckScenarios
 	 */
+	#[DataProvider('deckScenarios')]
 	public function testCreateAndLinkCardGolden(?string $description, ?string $duedate, bool $fails): void {
 		$calls = [];
 		$card = new class {
@@ -380,9 +382,8 @@ class LinkServiceCreateGoldenTest extends TestCase {
 	 * @param int         $favoriteId Favourite id returned by Maps.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider mapScenarios
 	 */
+	#[DataProvider('mapScenarios')]
 	public function testCreateAndLinkPoiGolden(string $name, ?string $category, ?string $comment, int $favoriteId): void {
 		$calls = [];
 		$favorites = new class($calls, $favoriteId) {

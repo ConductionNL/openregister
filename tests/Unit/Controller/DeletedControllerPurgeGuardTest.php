@@ -25,7 +25,7 @@ declare(strict_types=1);
  * @spec openspec/specs/deletion-audit-trail/spec.md
  */
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Controller\Support\DeletedControllerFactory;
 use OCA\OpenRegister\Controller\DeletedController;
@@ -114,25 +114,24 @@ class DeletedControllerPurgeGuardTest extends TestCase {
 		$this->groupManager = $this->createMock(IGroupManager::class);
 
 		$deletion = new DeletionServiceBundle(
-			$this->createMock(originalClassName: DeletionWindowService::class),
-			$this->createMock(originalClassName: DestroyRightService::class),
-			$this->createMock(originalClassName: RetentionClockService::class),
-			new DestructionServices($this->createMock(originalClassName: DestructionScopeService::class), $this->createMock(originalClassName: DestructionRecorder::class)),
+			$this->createMock(DeletionWindowService::class),
+			$this->createMock(DestroyRightService::class),
+			$this->createMock(RetentionClockService::class),
+			new DestructionServices($this->createMock(DestructionScopeService::class), $this->createMock(DestructionRecorder::class), $this->createMock(\OCA\OpenRegister\Service\Deletion\DestroyRightService::class), $this->createMock(\OCA\OpenRegister\Service\Deletion\RetentionClockService::class)),
 		);
 
 		$authorizer = new DeletedObjectAuthorizer(
 			$this->schemaMapper,
 			new CallerContext($this->userSession, $this->groupManager),
-			$this->createMock(originalClassName: PermissionHandler::class),
+			$this->createMock(PermissionHandler::class),
 		);
 
 		$this->controller = DeletedControllerFactory::create(
-			'openregister',
 			$this->request,
 			$this->objectMapper,
 			$this->createMock(RegisterMapper::class),
 			$this->userSession,
-			$this->createMock(originalClassName: AuditTrailMapper::class),
+			$this->createMock(AuditTrailMapper::class),
 			$deletion,
 			$authorizer,
 			$this->createMock(\OCA\OpenRegister\Service\Object\RenderObject::class)
@@ -224,7 +223,7 @@ class DeletedControllerPurgeGuardTest extends TestCase {
 		$this->objectMapper->method('find')->willReturn($object);
 		$this->spyOnPurges();
 
-		$response = $this->controller->destroy('live-1');
+		$response = DeletedControllerFactory::destructionOf($this->controller)->destroy('live-1');
 
 		$this->assertSame(400, $response->getStatus());
 		$this->assertSame('Object is not deleted', $response->getData()['error']);
@@ -243,7 +242,7 @@ class DeletedControllerPurgeGuardTest extends TestCase {
 		$this->objectMapper->method('find')->willReturn($object);
 		$this->spyOnPurges();
 
-		$response = $this->controller->destroy('live-arch');
+		$response = DeletedControllerFactory::destructionOf($this->controller)->destroy('live-arch');
 
 		$this->assertSame(403, $response->getStatus());
 		$this->assertSame('SCHEMA_ARCHIVAL_IMMUTABLE', $response->getData()['error']);
@@ -261,7 +260,7 @@ class DeletedControllerPurgeGuardTest extends TestCase {
 		$this->objectMapper->method('find')->willReturn($object);
 		$this->spyOnPurges();
 
-		$response = $this->controller->destroy('trash-arch');
+		$response = DeletedControllerFactory::destructionOf($this->controller)->destroy('trash-arch');
 
 		$this->assertSame(403, $response->getStatus());
 		$data = $response->getData();
@@ -281,7 +280,7 @@ class DeletedControllerPurgeGuardTest extends TestCase {
 		$this->objectMapper->method('find')->willReturn($object);
 		$this->spyOnPurges();
 
-		$response = $this->controller->destroy('trash-plain');
+		$response = DeletedControllerFactory::destructionOf($this->controller)->destroy('trash-plain');
 
 		$this->assertSame(200, $response->getStatus());
 		$this->assertTrue($response->getData()['success']);
@@ -341,7 +340,7 @@ class DeletedControllerPurgeGuardTest extends TestCase {
 		$this->objectMapper->method('find')->willReturnCallback(static fn (...$args): ObjectEntity => $rows[$args[0]]);
 		$this->spyOnPurges();
 
-		$response = $this->controller->destroyMultiple();
+		$response = DeletedControllerFactory::destructionOf($this->controller)->destroyMultiple();
 		$data = $response->getData();
 
 		$this->assertSame(200, $response->getStatus());

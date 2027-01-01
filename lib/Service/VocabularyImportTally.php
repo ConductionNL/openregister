@@ -61,10 +61,11 @@ class VocabularyImportTally {
 	public function record(string $uri, array $result): void {
 		$this->seenUris[] = $uri;
 		$this->uuidByUri[$uri] = $result['uuid'];
-		$status = $result['status'];
-		if (isset($this->counts[$status]) === false) {
-			$status = 'unchanged';
-		}
+		$status = match ($result['status']) {
+			'created' => 'created',
+			'updated' => 'updated',
+			default   => 'unchanged',
+		};
 
 		$this->counts[$status]++;
 	}//end record()

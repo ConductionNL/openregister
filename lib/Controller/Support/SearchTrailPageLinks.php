@@ -55,11 +55,11 @@ final class SearchTrailPageLinks {
 	public function around(int|float $page, int|float $pages): array {
 		$targets = [];
 		if ($page < $pages) {
-			$targets['next'] = ($page + 1);
+			$targets['next'] = ((int) $page + 1);
 		}
 
 		if ($page > 1) {
-			$targets['prev'] = ($page - 1);
+			$targets['prev'] = ((int) $page - 1);
 		}
 
 		return array_map(fn (int|float $target): string => $this->toPage(page: $target), $targets);
@@ -73,17 +73,17 @@ final class SearchTrailPageLinks {
 	 * @return string The URL of that page.
 	 */
 	private function toPage(int|float $page): string {
-		$url = preg_replace('/([?&])_page=\d+/', '$1_page=' . $page, $this->currentUrl);
+		$url = preg_replace('/([?&])_page=\d+/', '$1_page=' . (string) $page, $this->currentUrl);
 		if (strpos($url, '_page=') !== false) {
 			return $url;
 		}
 
 		// Also handle the legacy 'page' parameter.
-		$url = preg_replace('/([?&])page=\d+/', '$1_page=' . $page, $url);
+		$url = preg_replace('/([?&])page=\d+/', '$1_page=' . (string) $page, $url);
 		if (strpos($url, '_page=') !== false) {
 			return $url;
 		}
 
-		return $url . '&_page=' . $page;
+		return $url . '&_page=' . (string) $page;
 	}//end toPage()
 }//end class

@@ -17,6 +17,9 @@ use OCP\IConfig;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -28,17 +31,17 @@ use RuntimeException;
  *
  * The random UID and the wall-clock DTSTAMP of a created event are masked so the
  * record does not depend on the run.
- *
- * @covers \OCA\OpenRegister\Service\CalendarEventService
- * @uses \OCA\OpenRegister\Service\CalendarEvent\CalendarObjectAddress
- * @uses \OCA\OpenRegister\Service\CalendarEvent\UserCalendarSelector
- * @uses \OCA\OpenRegister\Service\CalendarEvent\VeventCodec
- * @uses \OCA\OpenRegister\Service\CalendarEvent\VeventDraft
- * @uses \OCA\OpenRegister\Service\CalendarScanRun
- * @uses \OCA\OpenRegister\Service\LinkSessionRuntime
- * @uses \OCA\OpenRegister\Service\StoredEvent
- * @uses \OCA\OpenRegister\Service\LinkTarget
  */
+#[CoversClass(\OCA\OpenRegister\Service\CalendarEventService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarEvent\CalendarObjectAddress::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarEvent\UserCalendarSelector::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarEvent\VeventCodec::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarEvent\VeventDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarScanRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkSessionRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\StoredEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarObjectRef::class)]
 class CalendarEventServiceRefactorGoldenTest extends TestCase {
 
 	/**
@@ -270,11 +273,11 @@ class CalendarEventServiceRefactorGoldenTest extends TestCase {
 			'all events, paged' => ['getAllUserEvents', [2, 1], []],
 			'all events, offset beyond' => ['getAllUserEvents', [5, 50], []],
 			'all events, no user' => ['getAllUserEvents', [], ['user' => null]],
-			'create full' => ['createEvent', [3, 4, 'obj-9', 'Zaak; 1, "a"', $full], ['pin' => 'personal']],
-			'create minimal' => ['createEvent', [3, 4, 'obj-9', 'T', ['dtstart' => '2026-03-01T09:00:00+00:00']], []],
-			'create attendees not list' => ['createEvent', [1, 2, 'o', 'T', ['dtstart' => '2026-03-01T00:00:00Z', 'attendees' => 'x@y', 'location' => '', 'summary' => 'S']], ['pin' => 'personal']],
-			'create no start' => ['createEvent', [1, 2, 'o', 'T', ['summary' => 'S']], []],
-			'create bad end' => ['createEvent', [1, 2, 'o', 'T', ['dtstart' => '2026-03-01T00:00:00Z', 'dtend' => 'not a date']], ['pin' => 'personal', 'maskMessage' => true]],
+			'create full' => ['createEvent', [(new LinkTarget('obj-9', 3))->inSchema(4), 'Zaak; 1, "a"', $full], ['pin' => 'personal']],
+			'create minimal' => ['createEvent', [(new LinkTarget('obj-9', 3))->inSchema(4), 'T', ['dtstart' => '2026-03-01T09:00:00+00:00']], []],
+			'create attendees not list' => ['createEvent', [(new LinkTarget('o', 1))->inSchema(2), 'T', ['dtstart' => '2026-03-01T00:00:00Z', 'attendees' => 'x@y', 'location' => '', 'summary' => 'S']], ['pin' => 'personal']],
+			'create no start' => ['createEvent', [(new LinkTarget('o', 1))->inSchema(2), 'T', ['summary' => 'S']], []],
+			'create bad end' => ['createEvent', [(new LinkTarget('o', 1))->inSchema(2), 'T', ['dtstart' => '2026-03-01T00:00:00Z', 'dtend' => 'not a date']], ['pin' => 'personal', 'maskMessage' => true]],
 			'link event' => ['linkEventTo', [new CalendarObjectRef(calendarId: 3, uri: 'b.ics'), (new LinkTarget(objectUuid: 'obj-7', registerId: 7))->inSchema(schemaId: 8)], []],
 			'link missing' => ['linkEventTo', [new CalendarObjectRef(calendarId: 3, uri: 'nope.ics'), (new LinkTarget(objectUuid: 'obj-7', registerId: 7))->inSchema(schemaId: 8)], []],
 			'link todo' => ['linkEventTo', [new CalendarObjectRef(calendarId: 3, uri: 'todo.ics'), (new LinkTarget(objectUuid: 'obj-7', registerId: 7))->inSchema(schemaId: 8)], []],
@@ -286,12 +289,12 @@ class CalendarEventServiceRefactorGoldenTest extends TestCase {
 	}//end scenarios()
 
 	/**
-	 * @dataProvider scenarios
 	 *
 	 * @param string $method Public method under test.
 	 * @param array  $args   Its arguments.
 	 * @param array  $opt    Scenario options.
 	 */
+	#[DataProvider('scenarios')]
 	public function testGolden(string $method, array $args, array $opt): void {
 		$this->calls = [];
 		$service = $this->service($opt);

@@ -27,16 +27,18 @@ use OCA\OpenRegister\Service\ApiVersion\ApiVersionCatalogue;
 use OCA\OpenRegister\Service\Object\QueryHandler;
 use OCA\OpenRegister\Service\SecurityService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesService
- * @uses   \OCA\OpenRegister\Service\ApiVersion\ApiVersion
- * @uses   \OCA\OpenRegister\Service\ApiVersion\ApiVersionLifecycle
- */
+#[CoversClass(\OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionLifecycle::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionField::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ApiCapabilitiesServiceBehaviourTest extends TestCase
 {
     /** @var ApiVersionCatalogue&MockObject */
@@ -101,6 +103,7 @@ class ApiCapabilitiesServiceBehaviourTest extends TestCase
         $this->assertSame(
             [
                 'enforceDefaultClosed'  => true,
+                'enforceDefaultClosedReads' => false,
                 'rbacInheritFromPublic' => true,
                 'allowExternalSchemas'  => false,
                 'flowAudit'             => false,

@@ -17,7 +17,7 @@ declare(strict_types=1);
  * @license  EUPL-1.2
  */
 
-namespace Unit\ContextChat;
+namespace OCA\OpenRegister\Tests\Unit\ContextChat;
 
 use OCA\OpenRegister\ContextChat\ContentProvider;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -27,25 +27,27 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionListener;
-use OCA\OpenRegister\Service\DeepLinkRegistryService;
+use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\ContextChat\Support\ContentProviderLinks;
 
-/**
- * @covers \OCA\OpenRegister\ContextChat\ContentProvider
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\ContextChat\Support\ContentProviderLinks
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- */
+#[CoversClass(\OCA\OpenRegister\ContextChat\ContentProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\ContextChat\Support\ContentProviderLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\EnabledAnnotation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
 class ContentProviderTest extends TestCase {
 	private ContextChatSubmissionListener $submissionListener;
 
@@ -55,7 +57,7 @@ class ContentProviderTest extends TestCase {
 
 	private MagicMapper $magicMapper;
 
-	private DeepLinkRegistryService $deepLinkRegistry;
+	private AppDeepLinksInterface $deepLinkRegistry;
 
 	private IURLGenerator $urlGenerator;
 
@@ -68,7 +70,7 @@ class ContentProviderTest extends TestCase {
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 		$this->registerMapper = $this->createMock(RegisterMapper::class);
 		$this->magicMapper = $this->createMock(MagicMapper::class);
-		$this->deepLinkRegistry = $this->createMock(DeepLinkRegistryService::class);
+		$this->deepLinkRegistry = $this->createMock(AppDeepLinksInterface::class);
 		$this->urlGenerator = $this->createMock(IURLGenerator::class);
 
 		$this->provider = new ContentProvider(
@@ -99,10 +101,15 @@ class ContentProviderTest extends TestCase {
 
 	/**
 	 * 6.6: a claimed deep link wins over the generic fallback route.
+	 *
+	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-getitemurl-and-initial-import-reuse-existing-openregister-infrastructure
 	 */
 	public function testGetItemUrlUsesDeepLinkWhenRegistered(): void {
 		$this->magicMapper->method('find')->willReturn($this->makeObject());
-		$this->deepLinkRegistry->method('resolveUrl')->willReturn('/apps/procest/#/cases/obj-uuid-1');
+		$this->deepLinkRegistry->expects($this->once())
+			->method('resolveUrl')
+			->with(1, 2, ['name' => 'Test', 'id' => 'obj-uuid-1', 'uuid' => 'obj-uuid-1', 'register' => 1, 'schema' => 2])
+			->willReturn('/apps/procest/#/cases/obj-uuid-1');
 
 		$this->urlGenerator->expects($this->never())->method('linkToRoute');
 
@@ -112,11 +119,16 @@ class ContentProviderTest extends TestCase {
 
 	/**
 	 * 6.6: with no claimed deep link, falls back to `openregister.objects.show`.
+	 *
+	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-getitemurl-and-initial-import-reuse-existing-openregister-infrastructure
 	 */
 	public function testGetItemUrlFallsBackToGenericRoute(): void {
 		$this->magicMapper->method('find')->willReturn($this->makeObject());
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
-		$this->urlGenerator->method('linkToRoute')->willReturn('/apps/openregister/objects/1/2/obj-uuid-1');
+		$this->urlGenerator->expects($this->once())
+			->method('linkToRoute')
+			->with('openregister.objects.show', ['register' => 1, 'schema' => 2, 'id' => 'obj-uuid-1'])
+			->willReturn('/apps/openregister/objects/1/2/obj-uuid-1');
 
 		$url = $this->provider->getItemUrl('obj-uuid-1');
 		$this->assertSame('/apps/openregister/objects/1/2/obj-uuid-1', $url);
@@ -125,10 +137,15 @@ class ContentProviderTest extends TestCase {
 	/**
 	 * getItemUrl falls back gracefully when the object cannot be resolved
 	 * (e.g. it was hard-deleted between submission and lookup).
+	 *
+	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-getitemurl-and-initial-import-reuse-existing-openregister-infrastructure
 	 */
 	public function testGetItemUrlFallsBackWhenObjectNotFound(): void {
 		$this->magicMapper->method('find')->willThrowException(new \RuntimeException('not found'));
-		$this->urlGenerator->method('linkToRoute')->willReturn('/apps/openregister/objects/0/0/missing');
+		$this->urlGenerator->expects($this->once())
+			->method('linkToRoute')
+			->with('openregister.objects.show', ['register' => 0, 'schema' => 0, 'id' => 'missing'])
+			->willReturn('/apps/openregister/objects/0/0/missing');
 
 		$url = $this->provider->getItemUrl('missing');
 		$this->assertSame('/apps/openregister/objects/0/0/missing', $url);
@@ -153,6 +170,8 @@ class ContentProviderTest extends TestCase {
 	 * 6.1/task 5.1: triggerInitialImport() walks every opted-in
 	 * (register, schema) pair and submits each published object; opted-out
 	 * schemas are skipped entirely.
+	 *
+	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-getitemurl-and-initial-import-reuse-existing-openregister-infrastructure
 	 */
 	public function testTriggerInitialImportCoversAllOptedInSchemas(): void {
 		$optedIn = $this->optedInSchema(10);
@@ -201,5 +220,41 @@ class ContentProviderTest extends TestCase {
 
 		$submitted = $this->provider->reindex(registerId: null, schemaId: 20);
 		$this->assertSame(1, $submitted);
+	}
+
+	/**
+	 * A full batch asks for the next one at the next offset; only eligible objects are counted.
+	 */
+	public function testReindexWalksFullBatchesAndCountsOnlySubmittedObjects(): void {
+		$this->schemaMapper->method('findAll')->willReturn([$this->optedInSchema(30)]);
+		$this->registerMapper->method('getAllRegisterIdsWithSchema')->willReturn([300]);
+		$register = new Register();
+		$register->setId(300);
+		$this->registerMapper->method('find')->willReturn($register);
+
+		$full = array_fill(0, 200, $this->makeObject());
+		$offsets = [];
+		$this->magicMapper->method('findAllInRegisterSchemaTable')
+			->willReturnCallback(
+				function ($table, $listing) use ($full, &$offsets): array {
+					$offsets[] = $listing->offset;
+					return ($listing->offset === 0) ? $full : [$this->makeObject()];
+				}
+			);
+
+		$calls = 0;
+		$this->submissionListener->method('submitIfEligible')
+			->willReturnCallback(
+				function () use (&$calls): bool {
+					$calls++;
+					return ($calls % 2) === 0;
+				}
+			);
+
+		$submitted = $this->provider->reindex(registerId: 300, schemaId: null);
+
+		$this->assertSame([0, 200], $offsets);
+		$this->assertSame(201, $calls);
+		$this->assertSame(100, $submitted);
 	}
 }

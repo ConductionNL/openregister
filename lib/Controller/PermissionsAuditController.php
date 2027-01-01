@@ -55,20 +55,20 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\DenyRuleEntries;
 use OCA\OpenRegister\Controller\Support\PermissionsAuditControllerServices;
+use OCA\OpenRegister\Controller\Support\StreamedTextResponse;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Service\Rbac\AdminGateInterface;
-use OCA\OpenRegister\Service\Rbac\DenyEnforcementModeInterface;
-use OCA\OpenRegister\Service\Rbac\DenyResolverInterface;
-use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
-use OCA\OpenRegister\Service\Rbac\PermissionReportScopeInterface;
-use OCA\OpenRegister\Service\Rbac\ScopeAuditInterface;
+use OCA\OpenRegister\Service\Authorization\PermissionMatrixExport;
+use OCA\OpenRegister\Service\Authorization\PermissionMatrixRequest;
+use OCA\OpenRegister\Service\Authorization\PermissionMatrixSubject;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
 
 /**
@@ -77,53 +77,19 @@ use OCP\IRequest;
 class PermissionsAuditController extends Controller {
 
 	/**
-	 * The keys an object deny entry may name its principal under, by precedence.
+	 * The rules (catalogue, deny enforcement, deny resolver, report scope), the scope audit with the admin gate,
+	 * and the matrix export's services (null where a test built the controller without them).
 	 *
-	 * @var array<int, string>
+	 * @var PermissionsAuditControllerServices
 	 */
-	private const PRINCIPAL_KEYS = ['principal', 'group', 'role', 'user'];
+	private readonly PermissionsAuditControllerServices $services;
 
 	/**
-	 * The grantable set, for the declared/undeclared split.
+	 * Flattens one authorization block's deny rules into report entries.
 	 *
-	 * @var PermissionCatalogueInterface
+	 * @var DenyRuleEntries
 	 */
-	private readonly PermissionCatalogueInterface $catalogue;
-
-	/**
-	 * The staging switch, reported beside every rule.
-	 *
-	 * @var DenyEnforcementModeInterface
-	 */
-	private readonly DenyEnforcementModeInterface $enforcement;
-
-	/**
-	 * The one reader of the deny grammar.
-	 *
-	 * @var DenyResolverInterface
-	 */
-	private readonly DenyResolverInterface $denyResolver;
-
-	/**
-	 * Resolves which registers and schemas a report covers.
-	 *
-	 * @var PermissionReportScopeInterface
-	 */
-	private readonly PermissionReportScopeInterface $scope;
-
-	/**
-	 * Assembles the per-rule audit.
-	 *
-	 * @var ScopeAuditInterface
-	 */
-	private readonly ScopeAuditInterface $audit;
-
-	/**
-	 * Answers whether the caller is an admin.
-	 *
-	 * @var AdminGateInterface
-	 */
-	private readonly AdminGateInterface $adminGate;
+	private readonly DenyRuleEntries $denyEntries;
 
 	/**
 	 * Constructor.
@@ -136,13 +102,11 @@ class PermissionsAuditController extends Controller {
 		PermissionsAuditControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->catalogue = $services->rules->catalogue;
-		$this->enforcement = $services->rules->enforcement;
-		$this->denyResolver = $services->rules->denyResolver;
-		$this->scope = $services->rules->scope;
-		$this->audit = $services->scope->audit;
-		$this->adminGate = $services->scope->adminGate;
-
+		$this->services = $services;
+		$this->denyEntries = new DenyRuleEntries(
+			denyResolver: $services->rules->denyResolver,
+			catalogue: $services->rules->catalogue
+		);
 	}//end __construct()
 
 	/**
@@ -168,16 +132,16 @@ class PermissionsAuditController extends Controller {
 	#[NoCSRFRequired]
 	public function denyPreview(?string $register = null, ?string $schema = null): JSONResponse {
 		// Reading what enforcement would refuse is admin-only (see the class docblock).
-		if ($this->adminGate->isAdmin() === false) {
-			return $this->adminGate->refusal(doing: 'read the authorization model');
+		if ($this->services->scope->adminGate->isAdmin() === false) {
+			return $this->services->scope->adminGate->refusal(doing: 'read the authorization model');
 		}
 
 		$rules = $this->previewRules(register: $register, schema: $schema);
 
 		return new JSONResponse(
 			[
-				'denyEnforcement' => $this->enforcement->current(),
-				'enforcing' => $this->enforcement->enforces(),
+				'denyEnforcement' => $this->services->rules->enforcement->current(),
+				'enforcing' => $this->services->rules->enforcement->enforces(),
 				'ruleCount' => count($rules),
 				'rules' => $rules,
 			]
@@ -211,14 +175,18 @@ class PermissionsAuditController extends Controller {
 	#[NoCSRFRequired]
 	public function scopeAudit(?string $register = null, ?string $schema = null): JSONResponse {
 		// The per-rule audit names holders and principals, so it is admin-only.
-		if ($this->adminGate->isAdmin() === false) {
-			return $this->adminGate->refusal(doing: 'read the authorization model');
+		if ($this->services->scope->adminGate->isAdmin() === false) {
+			return $this->services->scope->adminGate->refusal(doing: 'read the authorization model');
 		}
 
-		$rows = $this->audit->rows(registers: $this->scope->registers(filter: $register), schemas: $this->scope->schemas(filter: $schema));
+		$registers = $this->services->rules->scope->registers(filter: $register);
+		$rows = $this->services->scope->audit->rows(
+			registers: $registers,
+			schemas: $this->services->rules->scope->schemas(filter: $schema, within: $this->narrowedTo(filter: $register, registers: $registers))
+		);
 
 		return new JSONResponse(
-			['denyEnforcement' => $this->enforcement->current(), 'schemaCount' => count($rows), 'scopes' => $rows]
+			['denyEnforcement' => $this->services->rules->enforcement->current(), 'schemaCount' => count($rows), 'scopes' => $rows]
 		);
 	}//end scopeAudit()
 
@@ -245,11 +213,11 @@ class PermissionsAuditController extends Controller {
 	#[NoCSRFRequired]
 	public function compareRoles(string $register, ?string $roles = null): JSONResponse {
 		// Comparing roles discloses the authorization model, so it is admin-only.
-		if ($this->adminGate->isAdmin() === false) {
-			return $this->adminGate->refusal(doing: 'read the authorization model');
+		if ($this->services->scope->adminGate->isAdmin() === false) {
+			return $this->services->scope->adminGate->refusal(doing: 'read the authorization model');
 		}
 
-		$found = $this->scope->registers(filter: $register);
+		$found = $this->services->rules->scope->registers(filter: $register);
 		if ($found === []) {
 			return new JSONResponse(['error' => sprintf('No register named "%s".', $register)], 404);
 		}
@@ -259,6 +227,128 @@ class PermissionsAuditController extends Controller {
 
 		return new JSONResponse(['register' => $register] + $this->comparison(wanted: $wanted, definitions: $definitions));
 	}//end compareRoles()
+
+	/**
+	 * The full authorisation matrix, as CSV or JSON, with its provenance (REQ-RAH-001).
+	 *
+	 * Every group (`level=group`) or every user with their groups
+	 * (`level=user`), against every register, schema and catalogue verb, with
+	 * the rule that decided it. The rows are sealed with a count and a SHA-256
+	 * before the first byte is sent, the seal is written as an administrative
+	 * audit row, and the body is streamed.
+	 *
+	 * Administrator only twice over: the route carries no `#[NoAdminRequired]`,
+	 * so the framework refuses everybody else first, and the gate below answers
+	 * the same 403 shape as the other reports here should the attribute ever be
+	 * added.
+	 *
+	 * @param string $format `csv` (default) or `json`.
+	 * @param string $level  `group` (default) or `user`.
+	 *
+	 * @return Response The streamed export, or a JSON refusal.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
+	 */
+	#[NoCSRFRequired]
+	public function matrix(string $format = PermissionMatrixExport::FORMAT_CSV, string $level = PermissionMatrixSubject::TYPE_GROUP): Response {
+		$refusal = $this->matrixRefusal(format: $format, level: $level);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		return $this->streamMatrix(format: $format, level: $level);
+	}//end matrix()
+
+	/**
+	 * The refusal for a matrix export a caller may not ask for, or null when it may.
+	 *
+	 * @param string $format The format asked for.
+	 * @param string $level  The subject level asked for.
+	 *
+	 * @return Response|null The 403 for a non-administrator, the 400 for an unknown format or level, or null.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
+	 */
+	private function matrixRefusal(string $format, string $level): ?Response {
+		if ($this->services->scope->adminGate->isAdmin() === false) {
+			return $this->services->scope->adminGate->refusal(doing: 'export the authorisation matrix');
+		}
+
+		if (in_array($format, [PermissionMatrixExport::FORMAT_CSV, PermissionMatrixExport::FORMAT_JSON], true) === false
+			|| in_array($level, [PermissionMatrixSubject::TYPE_GROUP, PermissionMatrixSubject::TYPE_USER], true) === false
+		) {
+			return new JSONResponse(['error' => 'format must be csv or json, and level group or user'], 400);
+		}
+
+		return null;
+	}//end matrixRefusal()
+
+	/**
+	 * Seal, record and stream the matrix of an allowed request.
+	 *
+	 * @param string $format `csv` or `json`.
+	 * @param string $level  `group` or `user`.
+	 *
+	 * @return Response The streamed export, or a 503 when the export is not wired.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
+	 */
+	private function streamMatrix(string $format, string $level): Response {
+		$matrix = $this->services->matrix;
+		if ($matrix === null) {
+			return new JSONResponse(['error' => 'The matrix export is not available.'], 503);
+		}
+
+		$export = $matrix->exporter->export(
+			request: $this->matrixRequest(subjects: $matrix->subjects->of(level: $level)),
+			provenance: $matrix->provenance(level: $level, denyEnforcement: $this->services->rules->enforcement->current())
+		);
+		$matrix->recordExport(export: $export, format: $format);
+
+		return new StreamedTextResponse(chunks: $export->chunks(format: $format), headers: $this->downloadHeaders(export: $export, format: $format));
+	}//end streamMatrix()
+
+	/**
+	 * The matrix request over every register and schema in scope, for the given subjects.
+	 *
+	 * @param array<int, PermissionMatrixSubject> $subjects The groups or users the rows are drawn for.
+	 *
+	 * @return PermissionMatrixRequest The request.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
+	 */
+	private function matrixRequest(array $subjects): PermissionMatrixRequest {
+		return new PermissionMatrixRequest(
+			registers: $this->services->rules->scope->registers(filter: null),
+			schemas: $this->services->rules->scope->schemas(filter: null),
+			subjects: $subjects,
+			denyEnforcing: $this->services->rules->enforcement->enforces()
+		);
+	}//end matrixRequest()
+
+	/**
+	 * The content type and download name of an export, and its hash for a client that checks it.
+	 *
+	 * @param PermissionMatrixExport $export The sealed export.
+	 * @param string                 $format The format sent.
+	 *
+	 * @return array<string, string> The headers.
+	 */
+	private function downloadHeaders(PermissionMatrixExport $export, string $format): array {
+		$type = 'text/csv; charset=utf-8';
+		if ($format === PermissionMatrixExport::FORMAT_JSON) {
+			$type = 'application/json; charset=utf-8';
+		}
+
+		$name = sprintf('permission-matrix-%s-%s.%s', $export->provenance->level, substr($export->sha256(), 0, 12), $format);
+
+		return [
+			'Content-Type' => $type,
+			'Content-Disposition' => 'attachment; filename="'.$name.'"',
+			'X-Matrix-Sha256' => $export->sha256(),
+			'X-Matrix-Rows' => (string)$export->rowCount(),
+		];
+	}//end downloadHeaders()
 
 	/**
 	 * The comparison of the wanted roles against what the register declares.
@@ -301,7 +391,7 @@ class PermissionsAuditController extends Controller {
 				'undeclared' => array_values(
 					array_filter(
 						$definitions[$role],
-						fn (string $verb): bool => $this->catalogue->isGrantable($verb) === false
+						fn (string $verb): bool => $this->services->rules->catalogue->isGrantable($verb) === false
 					)
 				),
 			];
@@ -344,10 +434,7 @@ class PermissionsAuditController extends Controller {
 	 */
 	private function roleDefinitions(Register $register): array {
 		$configuration = $register->getConfiguration();
-		$definitions = [];
-		if (is_array($configuration) === true) {
-			$definitions = ($configuration['roles'] ?? []);
-		}
+		$definitions   = ($configuration['roles'] ?? []);
 
 		if (is_array($definitions) === false) {
 			return [];
@@ -445,11 +532,38 @@ class PermissionsAuditController extends Controller {
 	 * @return array<int, array<string, mixed>> The report entries.
 	 */
 	private function previewRules(?string $register, ?string $schema): array {
+		$registers = $this->services->rules->scope->registers(filter: $register);
 		return array_merge(
-			$this->rulesOf(entities: $this->scope->registers(filter: $register), level: 'register'),
-			$this->rulesOf(entities: $this->scope->schemas(filter: $schema), level: 'schema')
+			$this->rulesOf(entities: $registers, level: 'register'),
+			$this->rulesOf(
+				entities: $this->services->rules->scope->schemas(filter: $schema, within: $this->narrowedTo(filter: $register, registers: $registers)),
+				level: 'schema'
+			)
 		);
 	}//end previewRules()
+
+	/**
+	 * The one register a register filter narrowed the report to, or null.
+	 *
+	 * @param string|null $filter    The register filter.
+	 * @param array       $registers What the filter resolved to.
+	 *
+	 * @return Register|null The register a schema slug is looked up inside, or null without a filter.
+	 *
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
+	 */
+	private function narrowedTo(string|null $filter, array $registers): Register|null {
+		if ($filter === null || $filter === '' || count($registers) !== 1) {
+			return null;
+		}
+
+		$only = reset($registers);
+		if (($only instanceof Register) === false) {
+			return null;
+		}
+
+		return $only;
+	}//end narrowedTo()
 
 	/**
 	 * Flatten the deny rules of registers or schemas into report entries.
@@ -464,7 +578,7 @@ class PermissionsAuditController extends Controller {
 		foreach ($entities as $entity) {
 			$rules = array_merge(
 				$rules,
-				$this->rulesIn(
+				$this->denyEntries->of(
 					authorization: $entity->getAuthorization(),
 					origin: ['level' => $level, 'subject' => (string)($entity->getSlug() ?? $entity->getTitle() ?? '')]
 				)
@@ -473,126 +587,4 @@ class PermissionsAuditController extends Controller {
 
 		return $rules;
 	}//end rulesOf()
-
-	/**
-	 * Flatten one block's deny rules into report entries.
-	 *
-	 * @param array|null                             $authorization The block as written.
-	 * @param array{level: string, subject: string} $origin        Where the block lives, and which register or schema it belongs to.
-	 *
-	 * @return array<int, array<string, mixed>> One entry per verb and principal.
-	 */
-	private function rulesIn(?array $authorization, array $origin): array {
-		$entries = [];
-		foreach ($this->actionRules(authorization: $authorization) as $action => $rules) {
-			foreach ($rules as $rule) {
-				$entries[] = $this->entry(rule: $rule, at: $origin + ['action' => $action]);
-			}
-		}
-
-		return $entries;
-	}//end rulesIn()
-
-	/**
-	 * The deny lists of one block, keyed by verb, skipping malformed entries.
-	 *
-	 * @param array|null $authorization The block as written.
-	 *
-	 * @return array<string, array<mixed>> Verb to its deny list.
-	 */
-	private function actionRules(?array $authorization): array {
-		$valid = [];
-		foreach ($this->denyResolver->denyBlock(authorization: $authorization) as $action => $rules) {
-			if (is_string($action) === true && is_array($rules) === true) {
-				$valid[$action] = $rules;
-			}
-		}
-
-		return $valid;
-	}//end actionRules()
-
-	/**
-	 * One report entry for one deny rule.
-	 *
-	 * @param mixed                                                 $rule The rule as written.
-	 * @param array{level: string, subject: string, action: string} $at   Where the block lives, which register or schema it
-	 *                                                                    belongs to, and the verb the rule removes.
-	 *
-	 * @return array<string, mixed> The entry: the place first, then what the rule says.
-	 */
-	private function entry(mixed $rule, array $at): array {
-		return $at + [
-			'principal' => $this->principalOf(rule: $rule),
-			'conditional' => (is_array($rule) === true && isset($rule['match']) === true),
-			'match' => $this->matchOf(rule: $rule),
-			'declared' => $this->catalogue->isGrantable($at['action']),
-		];
-	}//end entry()
-
-	/**
-	 * The `match` clause of one deny entry, or null when it has none.
-	 *
-	 * Reported rather than summarised: "some rows" is a different promise from
-	 * "every row", and the difference is invisible in a count.
-	 *
-	 * @param mixed $rule The entry as written.
-	 *
-	 * @return mixed The clause, or null.
-	 */
-	private function matchOf(mixed $rule): mixed {
-		if (is_array($rule) === false) {
-			return null;
-		}
-
-		return ($rule['match'] ?? null);
-	}//end matchOf()
-
-	/**
-	 * The principal one deny entry names.
-	 *
-	 * @param mixed $rule The entry, a bare name or an object with a principal.
-	 *
-	 * @return string|null The principal, or null when the entry does not name one.
-	 */
-	private function principalOf(mixed $rule): ?string {
-		if (is_string($rule) === true) {
-			return $rule;
-		}
-
-		if (is_array($rule) === false) {
-			return null;
-		}
-
-		return $this->namedPrincipal(rule: $rule);
-	}//end principalOf()
-
-	/**
-	 * The first non-empty name an object entry gives, by key precedence.
-	 *
-	 * @param array<string, mixed> $rule The entry.
-	 *
-	 * @return string|null The principal, or null when it names none.
-	 */
-	private function namedPrincipal(array $rule): ?string {
-		foreach (self::PRINCIPAL_KEYS as $key) {
-			if ($this->isName(value: ($rule[$key] ?? null)) === true) {
-				return $rule[$key];
-			}
-		}
-
-		return null;
-	}//end namedPrincipal()
-
-	/**
-	 * Whether a value is a usable principal name.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return bool True for a non-empty string.
-	 */
-	private function isName(mixed $value): bool {
-		return is_string($value) === true && $value !== '';
-	}//end isName()
-
-
 }//end class

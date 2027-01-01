@@ -45,7 +45,7 @@ interface PresenceServiceInterface {
 	 *
 	 * @return array{arrived: bool, presence: ObjectPresence|null} Whether this was an ARRIVAL.
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
 	public function heartbeat(PresenceBeat $beat): array;
 
@@ -57,7 +57,7 @@ interface PresenceServiceInterface {
 	 *
 	 * @return boolean True when they were present and are now not.
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
 	public function depart(string $userId, string $objectUuid): bool;
 
@@ -68,7 +68,7 @@ interface PresenceServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The readers, oldest arrival first.
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
 	public function present(PresenceLookup $lookup): array;
 }//end interface

@@ -18,7 +18,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Credential;
+namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -28,6 +28,9 @@ use OCA\OpenRegister\Service\Credential\CredentialOutbound;
 use OCA\OpenRegister\Service\Credential\CredentialPrincipals;
 use OCA\OpenRegister\Service\Credential\CredentialSources;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
+use OCA\OpenRegister\Service\Credential\CredentialFieldReader;
+use OCA\OpenRegister\Service\Credential\InjectableSecretRequest;
+use OCA\OpenRegister\Service\Credential\OwnerVaultSecretReader;
 use OCA\OpenRegister\Service\Credential\CredentialUpstreamException;
 use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
 use OCA\OpenRegister\Service\ObjectService;
@@ -37,20 +40,46 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\CredentialBrokerService
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\WriteCause
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Service\Credential\CredentialOutbound
- * @uses \OCA\OpenRegister\Service\Credential\CredentialPrincipals
- * @uses \OCA\OpenRegister\Service\Credential\CredentialSources
- * @uses \OCA\OpenRegister\Service\Credential\InjectableSecretRequest
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\CredentialBrokerService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialOutbound::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialPrincipals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\InjectableSecretRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OutsideCustody::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialAdmissionRequest::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\BrokerCaller::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\BrokerOutboundCall::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\BrokerCallDispatch::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\BrokerCallGuard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\BrokerCallPath::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\BrokerHttpCall::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialAdmission::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialBrokerParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialGuardParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialKind::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialLookup::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialNames::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialProviderGuard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialSecretReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialShareAdmission::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialTokenSources::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\InjectableAdmission::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\InjectableSecretPath::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\InjectableSecretRead::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\InjectableSecretWrites::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenExchanges::class)]
 class CredentialBrokerServiceTest extends TestCase {
 	/** @var array<string, mixed>|null Captured client->request() options. */
 	private ?array $capturedOptions = null;
@@ -83,6 +112,8 @@ class CredentialBrokerServiceTest extends TestCase {
 		array $credData,
 		?array $provider,
 		?string $secret,
+		?array $fields = null,
+		?array $ownerFields = null,
 	): CredentialBrokerService {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($sessionUid);
@@ -102,6 +133,17 @@ class CredentialBrokerServiceTest extends TestCase {
 		$catalogue->method('get')->willReturn($provider);
 
 		$store = $this->createMock(CredentialStore::class);
+		if ($ownerFields !== null) {
+			$store = $this->createMockForIntersectionOfInterfaces([CredentialStore::class, CredentialFieldReader::class, OwnerVaultSecretReader::class]);
+			$store->method('getFields')->willReturn($fields);
+			$store->method('getFieldsForOwner')->willReturnCallback(
+				static fn (string $uuid, string $owner): ?array => $owner === $ownerUid && $uuid === 'cred-1' ? $ownerFields : null
+			);
+		} elseif ($fields !== null) {
+			$store = $this->createMockForIntersectionOfInterfaces([CredentialStore::class, CredentialFieldReader::class]);
+			$store->method('getFields')->willReturn($fields === [] ? null : $fields);
+		}
+
 		$store->method('get')->willReturn($secret);
 
 		$response = $this->createMock(IResponse::class);
@@ -131,9 +173,28 @@ class CredentialBrokerServiceTest extends TestCase {
 			),
 			outbound: new CredentialOutbound(
 				clientService: $clientService,
-				logger: $this->createMock(LoggerInterface::class)
+				logger: $this->recordingLogger()
 			)
 		);
+	}
+
+	/** @var list<array{0: string, 1: array<string, mixed>}> Captured logger->info() calls. */
+	private array $infoLog = [];
+
+	/**
+	 * A logger that captures info() calls into $infoLog.
+	 *
+	 * @return LoggerInterface
+	 */
+	private function recordingLogger(): LoggerInterface {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->method('info')->willReturnCallback(
+			function (string|\Stringable $message, array $context = []): void {
+				$this->infoLog[] = [(string)$message, $context];
+			}
+		);
+
+		return $logger;
 	}
 
 	/** @var array<string, mixed>|null Captured logger->error() context. */
@@ -407,6 +468,94 @@ class CredentialBrokerServiceTest extends TestCase {
 		$service->resolveInjectable('cred-1', 'openconnector');
 	}
 
+	public function testResolveInjectableFieldsReturnsEveryFieldOfAFieldStore(): void {
+		$fields = [
+			'url' => ['value' => 'https://zaken.example.nl', 'secret' => false],
+			'key' => ['value' => 'HMAC', 'secret' => true],
+		];
+		$service = $this->makeService(
+			'alice',
+			'alice',
+			['provider' => 'generic-apikey', 'allowedApps' => ['openconnector']],
+			$this->genericProvider(),
+			'HMAC',
+			$fields
+		);
+
+		$this->assertSame($fields, $service->resolveInjectableFields(new InjectableSecretRequest('cred-1', 'openconnector')));
+	}
+
+	public function testResolveInjectableFieldsReadsAPersonalCredentialFromItsOwnersVault(): void {
+		$ownerFields = ['key' => ['value' => 'ALICE-HMAC', 'secret' => true]];
+		$service = $this->makeService(
+			'alice',
+			'alice',
+			['provider' => 'generic-apikey', 'allowedApps' => ['openconnector'], 'owner' => 'alice'],
+			$this->genericProvider(),
+			'HMAC',
+			['key' => ['value' => 'INSTANCE-HMAC', 'secret' => true]],
+			$ownerFields
+		);
+
+		$this->assertSame($ownerFields, $service->resolveInjectableFields(new InjectableSecretRequest('cred-1', 'openconnector')));
+	}
+
+	public function testResolveInjectableFieldsFallsBackToTheKeyOfASingleValueStore(): void {
+		$service = $this->makeService(
+			'alice',
+			'alice',
+			['provider' => 'generic-apikey', 'allowedApps' => ['openconnector']],
+			$this->genericProvider(),
+			'VAULT-KEY-XYZ'
+		);
+
+		$this->assertSame(
+			['key' => ['value' => 'VAULT-KEY-XYZ', 'secret' => true]],
+			$service->resolveInjectableFields(new InjectableSecretRequest('cred-1', 'openconnector'))
+		);
+	}
+
+	public function testResolveInjectableFieldsReturnsNullForProxyCredential(): void {
+		$service = $this->makeService(
+			'alice',
+			'alice',
+			['provider' => 'github', 'allowedApps' => ['openconnector']],
+			$this->githubProvider(),
+			'SECRET123',
+			['key' => ['value' => 'SECRET123', 'secret' => true]]
+		);
+
+		$this->assertNull($service->resolveInjectableFields(new InjectableSecretRequest('cred-1', 'openconnector')));
+	}
+
+	public function testResolveInjectableFieldsEnforcesAllowedAppsGuard(): void {
+		$service = $this->makeService(
+			'alice',
+			'alice',
+			['provider' => 'generic-apikey', 'allowedApps' => ['someoneelse']],
+			$this->genericProvider(),
+			'X',
+			['key' => ['value' => 'X', 'secret' => true]]
+		);
+
+		$this->expectException(CredentialAccessDeniedException::class);
+		$service->resolveInjectableFields(new InjectableSecretRequest('cred-1', 'openconnector'));
+	}
+
+	public function testResolveInjectableFieldsDeniesWhenNothingStored(): void {
+		$service = $this->makeService(
+			'alice',
+			'alice',
+			['provider' => 'generic-apikey', 'allowedApps' => ['openconnector']],
+			$this->genericProvider(),
+			null,
+			[]
+		);
+
+		$this->expectException(CredentialAccessDeniedException::class);
+		$service->resolveInjectableFields(new InjectableSecretRequest('cred-1', 'openconnector'));
+	}
+
 	public function testRequestRefusesToProxyAnInjectOnlyProvider(): void {
 		// Guards 1 + 2 pass, but an inject-only provider must never be proxied — it has no
 		// host to lock, so request() fails closed rather than becoming an open proxy.
@@ -420,6 +569,76 @@ class CredentialBrokerServiceTest extends TestCase {
 
 		$this->expectException(CredentialAccessDeniedException::class);
 		$service->request('cred-1', 'openconnector', 'GET', '/anything');
+	}
+
+	/**
+	 * The shipped `generic-private-key` entry, read from the real catalogue file.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function shippedPrivateKeyProvider(): array {
+		$file = json_decode((string) file_get_contents(dirname(__DIR__, 4) . '/lib/Settings/credential-providers.json'), true);
+
+		return $file['providers']['generic-private-key'];
+	}
+
+	/**
+	 * A broker over one `generic-private-key` credential alice owns and integriq may use.
+	 *
+	 * @param string $secret The stored key material.
+	 *
+	 * @return CredentialBrokerService The broker.
+	 */
+	private function privateKeyService(string $secret): CredentialBrokerService {
+		$data = ['provider' => 'generic-private-key', 'allowedApps' => ['integriq']];
+
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- makeService() is this file's positional helper.
+		return $this->makeService('alice', 'alice', $data, $this->shippedPrivateKeyProvider(), $secret);
+	}
+
+	/**
+	 * The shipped entry is inject-only with nothing to inject and no host to proxy.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 *
+	 * @return void
+	 */
+	public function testThePrivateKeyEntryHasNoAuthSchemeHostOrRules(): void {
+		$provider = $this->shippedPrivateKeyProvider();
+
+		$this->assertTrue(condition: $provider['inject_only']);
+		$this->assertSame(expected: 'generic-private-key', actual: $provider['identifier']);
+		$this->assertArrayNotHasKey(key: 'authScheme', array: $provider);
+		$this->assertArrayNotHasKey(key: 'baseUrl', array: $provider);
+		$this->assertArrayNotHasKey(key: 'allowRules', array: $provider);
+	}
+
+	/**
+	 * Key material an app signs with is resolved app-side as it is stored.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 *
+	 * @return void
+	 */
+	public function testResolveInjectableReturnsAPrivateKeyAsStored(): void {
+		$pem = "-----BEGIN PRIVATE KEY-----\nMIIEvQ\n-----END PRIVATE KEY-----";
+		$service = $this->privateKeyService(secret: $pem);
+
+		$this->assertSame(expected: $pem, actual: $service->resolveInjectable(credentialId: 'cred-1', appId: 'integriq'));
+	}
+
+	/**
+	 * A private key is never sent anywhere by the broker: request() refuses it.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 *
+	 * @return void
+	 */
+	public function testRequestRefusesToProxyAPrivateKey(): void {
+		$service = $this->privateKeyService(secret: 'PEM');
+
+		$this->expectException(exception: CredentialAccessDeniedException::class);
+		$service->request('cred-1', 'integriq', 'GET', '/anything');
 	}
 
 	/**
@@ -484,6 +703,63 @@ class CredentialBrokerServiceTest extends TestCase {
 
 		$this->expectException(CredentialAccessDeniedException::class);
 		$service->request('cred-1', 'hermiq', 'GET', '/repos/Conduction/%2e%2e/%2e%2e/etc/passwd');
+	}
+
+	/**
+	 * #4653: a path whose allowed prefix ends in an ENCODED query or fragment
+	 * separator is refused, so the rule never matches a cut-off form while the
+	 * outbound call walks elsewhere; no outbound call is made.
+	 */
+	public function testAnEncodedQueryOrFragmentSeparatorInThePathIsDenied(): void {
+		$paths = [
+			'/repos/code%3F/../../user/keys',
+			'/repos/code%3f/..%2f..%2fuser/keys',
+			'/repos/code%23/../../user/keys',
+			'/repos/code#/../../user/keys',
+			'/repos/code/%2e%2e/%2e%2e/user/keys',
+		];
+		$denied = [];
+		foreach ($paths as $path) {
+			$service = $this->makeService('alice', 'alice', ['provider' => 'github', 'allowedApps' => ['hermiq']], $this->githubProvider(), 'SECRET123');
+			try {
+				$service->request('cred-1', 'hermiq', 'GET', $path);
+			} catch (CredentialAccessDeniedException) {
+				$denied[] = $path;
+			}
+		}
+
+		$this->assertSame($paths, $denied);
+	}
+
+	/**
+	 * A literal query after the path still reaches the provider; only its path part is matched.
+	 */
+	public function testALiteralQueryIsStillAllowed(): void {
+		$service = $this->makeService('alice', 'alice', ['provider' => 'github', 'allowedApps' => ['hermiq']], $this->githubProvider(), 'SECRET123');
+
+		$result = $service->request('cred-1', 'hermiq', 'GET', '/repos/Conduction/openregister/issues?state=open&q=a%3Fb');
+
+		$this->assertSame(200, $result['status']);
+	}
+
+	/**
+	 * #4652: a brokered call that reaches the provider leaves exactly one secret-free record.
+	 */
+	public function testASuccessfulCallIsRecordedOnceWithoutSecretOrQuery(): void {
+		$service = $this->makeService('alice', 'alice', ['provider' => 'github', 'allowedApps' => ['hermiq']], $this->githubProvider(), 'SECRET123');
+
+		$service->request('cred-1', 'hermiq', 'GET', '/repos/o/r/issues?state=open&token=abc');
+
+		$records = array_values(array_filter($this->infoLog, static fn (array $entry): bool => $entry[0] === '[CredentialBrokerService] brokered call'));
+		$this->assertCount(1, $records);
+		$context = $records[0][1];
+		unset($context['durationMs']);
+		$this->assertSame(
+			['credential' => 'cred-1', 'app' => 'hermiq', 'actingUser' => 'alice', 'provider' => 'github', 'method' => 'GET', 'path' => '/repos/o/r/issues', 'status' => 200],
+			$context
+		);
+		$this->assertStringNotContainsString('SECRET123', json_encode($records));
+		$this->assertStringNotContainsString('token=abc', json_encode($records));
 	}
 
 	/**

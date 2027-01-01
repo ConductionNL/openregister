@@ -12,7 +12,10 @@ import EntityDetail from './EntityDetail.vue'
  * @copyright 2026 Conduction B.V.
  */
 
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn() } }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn() },
+}))
 jest.mock('@nextcloud/dialogs', () => ({ __esModule: true, showError: jest.fn() }))
 jest.mock('@nextcloud/l10n', () => ({
 	__esModule: true,
@@ -21,27 +24,55 @@ jest.mock('@nextcloud/l10n', () => ({
 	translatePlural: (app, one) => `n:${one}`,
 }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
-jest.mock('@nextcloud/vue', () => jest.requireActual('../../../tests/unit/support/ncGolden.js').ncLibrary())
+jest.mock('@nextcloud/vue', () =>
+	jest.requireActual('../../../tests/unit/support/ncGolden.js').ncLibrary(),
+)
 jest.mock('../../services/displayDateTime.js', () => ({
 	__esModule: true,
 	displayDateTime: (value) => `date:${value}`,
 }))
-jest.mock('vue-material-design-icons/AccountOutline.vue', () => mockIcon('AccountOutline'))
+jest.mock('vue-material-design-icons/AccountOutline.vue', () =>
+	mockIcon('AccountOutline'),
+)
 jest.mock('vue-material-design-icons/EyeOutline.vue', () => mockIcon('EyeOutline'))
 jest.mock('vue-material-design-icons/Refresh.vue', () => mockIcon('Refresh'))
-jest.mock('vue-material-design-icons/AlertCircleOutline.vue', () => mockIcon('AlertCircleOutline'))
+jest.mock('vue-material-design-icons/AlertCircleOutline.vue', () =>
+	mockIcon('AlertCircleOutline'),
+)
 jest.mock('vue-material-design-icons/ArrowLeft.vue', () => mockIcon('ArrowLeft'))
-jest.mock('vue-material-design-icons/DatabaseOutline.vue', () => mockIcon('DatabaseOutline'))
-jest.mock('vue-material-design-icons/FileDocumentOutline.vue', () => mockIcon('FileDocumentOutline'))
-jest.mock('vue-material-design-icons/LinkVariantOff.vue', () => mockIcon('LinkVariantOff'))
-jest.mock('vue-material-design-icons/TextBoxOutline.vue', () => mockIcon('TextBoxOutline'))
-jest.mock('../../components/PaginationComponent.vue', () => mockIcon('PaginationComponent'))
+jest.mock('vue-material-design-icons/DatabaseOutline.vue', () =>
+	mockIcon('DatabaseOutline'),
+)
+jest.mock('vue-material-design-icons/FileDocumentOutline.vue', () =>
+	mockIcon('FileDocumentOutline'),
+)
+jest.mock('vue-material-design-icons/LinkVariantOff.vue', () =>
+	mockIcon('LinkVariantOff'),
+)
+jest.mock('vue-material-design-icons/TextBoxOutline.vue', () =>
+	mockIcon('TextBoxOutline'),
+)
+jest.mock('../../components/PaginationComponent.vue', () =>
+	mockIcon('PaginationComponent'),
+)
 jest.mock('../../components/shared/ActionMenu.vue', () => mockIcon('ActionMenu'))
-jest.mock('../../components/shared/FilterToggleHeader.vue', () => mockIcon('FilterToggleHeader'))
-jest.mock('../../components/shared/ListActionsBar.vue', () => mockIcon('ListActionsBar'))
-jest.mock('../../components/shared/ViewModeSwitch.vue', () => mockIcon('ViewModeSwitch'))
-jest.mock('../../services/menuActions.js', () => ({ __esModule: true, refreshAction: () => ({}) }))
-jest.mock('../../eventBus.js', () => ({ __esModule: true, default: { on: () => {}, off: () => {}, emit: () => {} } }))
+jest.mock('../../components/shared/FilterToggleHeader.vue', () =>
+	mockIcon('FilterToggleHeader'),
+)
+jest.mock('../../components/shared/ListActionsBar.vue', () =>
+	mockIcon('ListActionsBar'),
+)
+jest.mock('../../components/shared/ViewModeSwitch.vue', () =>
+	mockIcon('ViewModeSwitch'),
+)
+jest.mock('../../services/menuActions.js', () => ({
+	__esModule: true,
+	refreshAction: () => ({}),
+}))
+jest.mock('../../eventBus.js', () => ({
+	__esModule: true,
+	default: { on: () => {}, off: () => {}, emit: () => {} },
+}))
 jest.mock('../../store/store.js', () => ({ navigationStore: { sidebarState: {} } }))
 
 /**
@@ -55,8 +86,25 @@ function mockIcon(name) {
 }
 
 const ENTITIES = [
-	{ id: 1, value: 'Jan', type: 'person', category: 'pii', detectedAt: '2026-01-02', confidence: 0.875, relationCount: 3, source: 'ocr' },
-	{ id: 2, value: 'Acme', type: 'org', category: 'business', detectedAt: null, confidence: 0, relationCount: 0 },
+	{
+		id: 1,
+		value: 'Jan',
+		type: 'person',
+		category: 'pii',
+		detectedAt: '2026-01-02',
+		confidence: 0.875,
+		relationCount: 3,
+		source: 'ocr',
+	},
+	{
+		id: 2,
+		value: 'Acme',
+		type: 'org',
+		category: 'business',
+		detectedAt: null,
+		confidence: 0,
+		relationCount: 0,
+	},
 ]
 
 /**
@@ -66,8 +114,12 @@ const ENTITIES = [
  * @return {string[]} One HTML string per table
  */
 function statsTables(wrapper) {
-	return wrapper.findAll('table.statisticsTable')
-		.map((table) => table.html().replace(/ data-v-[0-9a-f]+=""/g, '').replace(/\s*<!--v-if-->/g, ''))
+	return wrapper.findAll('table.statisticsTable').map((table) =>
+		table
+			.html()
+			.replace(/ data-v-[0-9a-f]+=""/g, '')
+			.replace(/\s*<!--v-if-->/g, ''),
+	)
 }
 
 describe('entity statistics tables', () => {
@@ -98,7 +150,12 @@ describe('entity statistics tables', () => {
 			data: { success: true, data: entity, relations: [] },
 		})
 		const wrapper = mount(EntityDetail, {
-			global: { mocks: { $route: { params: { id: entity.id } }, $router: { push: jest.fn() } } },
+			global: {
+				mocks: {
+					$route: { params: { id: entity.id } },
+					$router: { push: jest.fn() },
+				},
+			},
 		})
 		await flushPromises()
 		const tables = statsTables(wrapper)

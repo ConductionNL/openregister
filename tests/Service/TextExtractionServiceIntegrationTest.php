@@ -9,8 +9,6 @@
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2024 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- *
- * @group DB
  */
 
 declare(strict_types=1);
@@ -27,8 +25,10 @@ use OCA\OpenRegister\Files\Service\TextExtraction\ChunkOwnership;
 use OCA\OpenRegister\Files\Service\TextExtraction\ChunkSource;
 use OCA\OpenRegister\Files\Service\TextExtractionService;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
+use ReflectionProperty;
 use OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeCall;
 use OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeDialect;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery;
@@ -40,9 +40,8 @@ use OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeRequest;
  *
  * Tests document chunking, text sanitization, language detection, entity recognition,
  * and various private methods via reflection to maximize PCOV coverage.
- *
- * @group DB
  */
+#[Group('DB')]
 class TextExtractionServiceIntegrationTest extends TestCase {
 
 	/**
@@ -182,6 +181,27 @@ class TextExtractionServiceIntegrationTest extends TestCase {
 	 * @return mixed
 	 */
 	private function invokePrivate(object $object, string $methodName, array $args = []): mixed {
+		if ($object instanceof TextExtractionService && method_exists(\OCA\OpenRegister\Files\Service\DocumentChunker::class, $methodName) === true) {
+			$object = $object->chunker;
+		}
+
+		// Collaborators the handler builds in its constructor own these methods now.
+		$moved = [
+			'postAnalyzeRequest' => ['analyzeClient', 'post'],
+			'buildAnalyzeRequestBody' => ['analyzeMapping', 'requestBody'],
+			'convertApiResultsToEntities' => ['analyzeMapping', 'entities'],
+			'mapToPresidioEntityTypes' => ['analyzeMapping', 'mapToPresidioEntityTypes'],
+			'mapFromPresidioEntityType' => ['analyzeMapping', 'typeFromBackend'],
+		];
+		if ($object instanceof EntityRecognitionHandler && isset($moved[$methodName]) === true) {
+			$holder = new ReflectionProperty(EntityRecognitionHandler::class, $moved[$methodName][0]);
+			$holder->setAccessible(true);
+			$target = $holder->getValue($object);
+			$method = new ReflectionMethod($target, $moved[$methodName][1]);
+			$method->setAccessible(true);
+			return $method->invokeArgs($target, $args);
+		}
+
 		$ref = new ReflectionMethod($object, $methodName);
 		$ref->setAccessible(true);
 		return $ref->invoke($object, ...$args);
@@ -198,7 +218,7 @@ class TextExtractionServiceIntegrationTest extends TestCase {
 	 */
 	public function testChunkDocumentShortText(): void {
 		$text = 'This is a short text that should not be chunked.';
-		$result = $this->service->chunkDocument($text);
+		$result = $this->service->chunker->chunkDocument($text);
 
 		$this->assertIsArray($result);
 		$this->assertCount(1, $result);
@@ -214,7 +234,7 @@ class TextExtractionServiceIntegrationTest extends TestCase {
 	 */
 	public function testChunkDocumentLongText(): void {
 		$text = str_repeat('This is a paragraph of text for testing chunking. ', 30);
-		$result = $this->service->chunkDocument($text);
+		$result = $this->service->chunker->chunkDocument($text);
 
 		$this->assertIsArray($result);
 		$this->assertGreaterThan(1, count($result));
@@ -234,7 +254,7 @@ class TextExtractionServiceIntegrationTest extends TestCase {
 	 */
 	public function testChunkDocumentCustomSize(): void {
 		$text = str_repeat('Sentence with enough words for chunking. ', 20);
-		$result = $this->service->chunkDocument($text, [
+		$result = $this->service->chunker->chunkDocument($text, [
 			'chunk_size' => 500,
 			'chunk_overlap' => 50,
 		]);
@@ -250,7 +270,7 @@ class TextExtractionServiceIntegrationTest extends TestCase {
 	 */
 	public function testChunkDocumentFixedSizeStrategy(): void {
 		$text = str_repeat('Testing fixed size chunking strategy. ', 20);
-		$result = $this->service->chunkDocument($text, [
+		$result = $this->service->chunker->chunkDocument($text, [
 			'strategy' => 'FIXED_SIZE',
 			'chunk_size' => 500,
 			'chunk_overlap' => 0,
@@ -272,7 +292,7 @@ class TextExtractionServiceIntegrationTest extends TestCase {
 				. 'meaningful for testing the recursive character splitting strategy.';
 		}
 		$text = implode("\n\n", $paragraphs);
-		$result = $this->service->chunkDocument($text, [
+		$result = $this->service->chunker->chunkDocument($text, [
 			'strategy' => 'RECURSIVE_CHARACTER',
 			'chunk_size' => 500,
 		]);
@@ -288,7 +308,7 @@ class TextExtractionServiceIntegrationTest extends TestCase {
 	 */
 	public function testChunkDocumentPreservesContent(): void {
 		$text = 'A short text that fits in one chunk without splitting.';
-		$result = $this->service->chunkDocument($text);
+		$result = $this->service->chunker->chunkDocument($text);
 
 		$this->assertCount(1, $result);
 		$this->assertSame($text, $result[0]['text']);
@@ -300,7 +320,7 @@ class TextExtractionServiceIntegrationTest extends TestCase {
 	 * @return void
 	 */
 	public function testChunkDocumentEmptyText(): void {
-		$result = $this->service->chunkDocument('');
+		$result = $this->service->chunker->chunkDocument('');
 		$this->assertIsArray($result);
 		$this->assertLessThanOrEqual(1, count($result));
 	}
@@ -311,7 +331,7 @@ class TextExtractionServiceIntegrationTest extends TestCase {
 	 * @return void
 	 */
 	public function testChunkDocumentWhitespaceOnly(): void {
-		$result = $this->service->chunkDocument("   \n\n   \t   ");
+		$result = $this->service->chunker->chunkDocument("   \n\n   \t   ");
 		$this->assertIsArray($result);
 	}
 
@@ -322,7 +342,7 @@ class TextExtractionServiceIntegrationTest extends TestCase {
 	 */
 	public function testChunkDocumentSpecialChars(): void {
 		$text = str_repeat("Line with UTF-8: Geachte heer/mevrouw, deze tekst bevat speciale tekens.\n", 15);
-		$result = $this->service->chunkDocument($text, ['chunk_size' => 500]);
+		$result = $this->service->chunker->chunkDocument($text, ['chunk_size' => 500]);
 
 		$this->assertIsArray($result);
 		$this->assertGreaterThan(0, count($result));
@@ -335,7 +355,7 @@ class TextExtractionServiceIntegrationTest extends TestCase {
 	 */
 	public function testChunkDocumentNullBytes(): void {
 		$text = "Text with\0null\0bytes that should be removed.";
-		$result = $this->service->chunkDocument($text);
+		$result = $this->service->chunker->chunkDocument($text);
 
 		$this->assertIsArray($result);
 		if (count($result) > 0) {
@@ -350,7 +370,7 @@ class TextExtractionServiceIntegrationTest extends TestCase {
 	 */
 	public function testChunkDocumentNormalizesLineEndings(): void {
 		$text = "Line one\r\nLine two\rLine three\nLine four";
-		$result = $this->service->chunkDocument($text);
+		$result = $this->service->chunker->chunkDocument($text);
 
 		$this->assertIsArray($result);
 		if (count($result) > 0) {
@@ -365,7 +385,7 @@ class TextExtractionServiceIntegrationTest extends TestCase {
 	 */
 	public function testChunkOffsetsSequential(): void {
 		$text = str_repeat('This sentence is used for testing sequential chunk offsets. ', 20);
-		$result = $this->service->chunkDocument($text, [
+		$result = $this->service->chunker->chunkDocument($text, [
 			'chunk_size' => 500,
 			'chunk_overlap' => 0,
 		]);
@@ -383,7 +403,7 @@ class TextExtractionServiceIntegrationTest extends TestCase {
 	 */
 	public function testChunkDocumentDefaultStrategy(): void {
 		$text = str_repeat('Testing default strategy fallback with enough text. ', 25);
-		$result = $this->service->chunkDocument($text, [
+		$result = $this->service->chunker->chunkDocument($text, [
 			'strategy' => 'UNKNOWN_STRATEGY',
 			'chunk_size' => 500,
 		]);
@@ -399,7 +419,7 @@ class TextExtractionServiceIntegrationTest extends TestCase {
 	 */
 	public function testChunkDocumentFixedSizeNoOverlap(): void {
 		$text = str_repeat('Overlap test sentence with meaningful content for chunking purposes. ', 20);
-		$result = $this->service->chunkDocument($text, [
+		$result = $this->service->chunker->chunkDocument($text, [
 			'strategy' => 'FIXED_SIZE',
 			'chunk_size' => 500,
 			'chunk_overlap' => 0,
@@ -423,7 +443,7 @@ class TextExtractionServiceIntegrationTest extends TestCase {
 			$sentences[] = "This is sentence number {$i} which is reasonably long to test splitting";
 		}
 		$text = implode('. ', $sentences) . '.';
-		$result = $this->service->chunkDocument($text, [
+		$result = $this->service->chunker->chunkDocument($text, [
 			'strategy' => 'RECURSIVE_CHARACTER',
 			'chunk_size' => 300,
 		]);
@@ -440,7 +460,7 @@ class TextExtractionServiceIntegrationTest extends TestCase {
 	public function testChunkDocumentRecursiveLargeParagraph(): void {
 		// A single long string without paragraph or sentence breaks
 		$text = str_repeat('word ', 500);
-		$result = $this->service->chunkDocument($text, [
+		$result = $this->service->chunker->chunkDocument($text, [
 			'strategy' => 'RECURSIVE_CHARACTER',
 			'chunk_size' => 200,
 		]);
@@ -1615,7 +1635,7 @@ class TextExtractionServiceIntegrationTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetRegexPatternsStructure(): void {
-		$patterns = $this->invokePrivate($this->entityHandler, 'getRegexPatterns', []);
+		$patterns = (new \OCA\OpenRegister\Files\Service\TextExtraction\RegexEntityDetector())->patterns();
 
 		$this->assertIsArray($patterns);
 		$this->assertGreaterThanOrEqual(3, count($patterns));
@@ -1635,7 +1655,7 @@ class TextExtractionServiceIntegrationTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetRegexPatternsIncludesTypes(): void {
-		$patterns = $this->invokePrivate($this->entityHandler, 'getRegexPatterns', []);
+		$patterns = (new \OCA\OpenRegister\Files\Service\TextExtraction\RegexEntityDetector())->patterns();
 		$types = array_column($patterns, 'type');
 
 		$this->assertContains('EMAIL', $types);

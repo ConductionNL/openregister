@@ -30,7 +30,7 @@ use OCA\OpenRegister\Service\AppRegisterImportRunnerInterface;
 use OCA\OpenRegister\Service\BookmarkLinkService;
 use OCA\OpenRegister\Service\BookmarkLinkServiceInterface;
 use OCA\OpenRegister\Service\BulkTranslationService;
-use OCA\OpenRegister\Service\BulkTranslationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\BulkTranslationServiceInterface;
 use OCA\OpenRegister\Service\CalendarLinkService;
 use OCA\OpenRegister\Service\CalendarLinkServiceInterface;
 use OCA\OpenRegister\Service\CollectiveLinkService;
@@ -38,6 +38,7 @@ use OCA\OpenRegister\Service\CollectiveLinkServiceInterface;
 use OCA\OpenRegister\Service\ContactService;
 use OCA\OpenRegister\Service\ContactServiceInterface;
 use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\CospendLinkService;
 use OCA\OpenRegister\Service\CospendLinkServiceInterface;
 use OCA\OpenRegister\Service\DeckCardService;
@@ -45,17 +46,16 @@ use OCA\OpenRegister\Service\DeckCardServiceInterface;
 use OCA\OpenRegister\Service\DeckLinkService;
 use OCA\OpenRegister\Service\DeckLinkServiceInterface;
 use OCA\OpenRegister\Service\DemoDataService;
-use OCA\OpenRegister\Service\DemoDataServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DemoDataServiceInterface;
 use OCA\OpenRegister\Service\EmailLinkService;
 use OCA\OpenRegister\Service\EmailLinkServiceInterface;
 use OCA\OpenRegister\Service\EndpointService;
 use OCA\OpenRegister\Service\EndpointServiceInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class D3InterfaceBindingsTest extends TestCase {
 
 	/**
@@ -71,20 +71,20 @@ final class D3InterfaceBindingsTest extends TestCase {
 	 * @var array<class-string, array{0: class-string, 1: class-string, 2: string}>
 	 */
 	private const CASES = [
-		ActivityFilterService::class => [ActivityFilterServiceInterface::class, ContractBindings::class, 'Service'],
-		AnalyticsLinkService::class => [AnalyticsLinkServiceInterface::class, ContractBindings::class, 'Service'],
+		ActivityFilterService::class => [ActivityFilterServiceInterface::class, IntegrationWiring::class, 'Service'],
+		AnalyticsLinkService::class => [AnalyticsLinkServiceInterface::class, IntegrationWiring::class, 'Service'],
 		AppRegisterImportRunner::class => [AppRegisterImportRunnerInterface::class, ContractBindings::class, 'Service'],
-		BookmarkLinkService::class => [BookmarkLinkServiceInterface::class, ContractBindings::class, 'Service'],
+		BookmarkLinkService::class => [BookmarkLinkServiceInterface::class, IntegrationWiring::class, 'Service'],
 		BulkTranslationService::class => [BulkTranslationServiceInterface::class, ContractBindings::class, 'Service'],
-		CalendarLinkService::class => [CalendarLinkServiceInterface::class, ContractBindings::class, 'Service'],
-		CollectiveLinkService::class => [CollectiveLinkServiceInterface::class, ContractBindings::class, 'Service'],
-		ContactService::class => [ContactServiceInterface::class, ContractBindings::class, 'Service'],
-		CospendLinkService::class => [CospendLinkServiceInterface::class, ContractBindings::class, 'Service'],
-		DeckCardService::class => [DeckCardServiceInterface::class, ContractBindings::class, 'Service'],
-		DeckLinkService::class => [DeckLinkServiceInterface::class, ContractBindings::class, 'Service'],
+		CalendarLinkService::class => [CalendarLinkServiceInterface::class, IntegrationWiring::class, 'Service'],
+		CollectiveLinkService::class => [CollectiveLinkServiceInterface::class, IntegrationWiring::class, 'Service'],
+		ContactService::class => [ContactServiceInterface::class, IntegrationWiring::class, 'Service'],
+		CospendLinkService::class => [CospendLinkServiceInterface::class, IntegrationWiring::class, 'Service'],
+		DeckCardService::class => [DeckCardServiceInterface::class, IntegrationWiring::class, 'Service'],
+		DeckLinkService::class => [DeckLinkServiceInterface::class, IntegrationWiring::class, 'Service'],
 		DemoDataService::class => [DemoDataServiceInterface::class, ContractBindings::class, 'Service'],
-		EmailLinkService::class => [EmailLinkServiceInterface::class, ContractBindings::class, 'Service'],
-		EndpointService::class => [EndpointServiceInterface::class, ContractBindings::class, 'Service'],
+		EmailLinkService::class => [EmailLinkServiceInterface::class, IntegrationWiring::class, 'Service'],
+		EndpointService::class => [EndpointServiceInterface::class, IntegrationWiring::class, 'Service'],
 	];
 
 	/**
@@ -125,7 +125,7 @@ final class D3InterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('cases')]
 	public function testRegistrarBindsTheInterface(string $class, array $case): void {
-		$bindings = constant($case[1] . '::BINDINGS');
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($case[1]);
 		$this->assertArrayHasKey($case[0], $bindings, $case[1] . ' does not bind ' . $case[0]);
 		$this->assertSame($class, $bindings[$case[0]]);
 	}//end testRegistrarBindsTheInterface()

@@ -42,10 +42,11 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Pins who may join or leave an organisation, and for whom: the anonymous
- * caller (401), the caller acting for themselves, an administrator or the
- * organisation's owner acting for someone else (allowed), and anyone else
- * acting for someone else (403, the service never called); plus the success,
- * failure and exception answers and what each logs.
+ * caller (401), a caller leaving themselves, an administrator or the
+ * organisation's owner adding or removing anyone, themselves included
+ * (allowed), and anyone else joining, or acting for someone else (403, the
+ * service never called); plus the success, failure and exception answers and
+ * what each logs.
  */
 class OrganisationControllerMembershipGoldenTest extends TestCase {
 
@@ -105,13 +106,13 @@ class OrganisationControllerMembershipGoldenTest extends TestCase {
 	 */
 	public static function operations(): array {
 		return [
-			'join' => ['join', 'joinOrganisation', 'Only admins or organisation owners may enroll other users', 'Failed to join organisation', '[OrganisationController] Failed to join organisation'],
+			'join' => ['join', 'joinOrganisation', 'Only admins or organisation owners may add members to an organisation', 'Failed to join organisation', '[OrganisationController] Failed to join organisation'],
 			'leave' => ['leave', 'leaveOrganisation', 'Only admins or organisation owners may remove other users', 'Failed to leave organisation', '[OrganisationController] Failed to leave organisation'],
 		];
 	}
 
 	#[DataProvider('operations')]
-	public function testAnAnonymousCallerIsRefusedWith401(string $action, string $serviceMethod): void {
+	public function testAnAnonymousCallerIsRefusedWith401(string $action, string $serviceMethod, string $refusal, string $failure, string $logMessage): void {
 		$controller = $this->controller(uid: null);
 		$this->request->method('getParams')->willReturn([]);
 		$this->service->expects($this->never())->method($serviceMethod);
@@ -123,7 +124,7 @@ class OrganisationControllerMembershipGoldenTest extends TestCase {
 	}
 
 	#[DataProvider('operations')]
-	public function testAnyoneElseActingForAnotherUserIsRefusedWith403(string $action, string $serviceMethod, string $refusal): void {
+	public function testAnyoneElseActingForAnotherUserIsRefusedWith403(string $action, string $serviceMethod, string $refusal, string $failure, string $logMessage): void {
 		$controller = $this->controller(uid: 'mallory');
 		$this->request->method('getParams')->willReturn(['userId' => 'bob']);
 		$organisation = new Organisation();
@@ -138,7 +139,7 @@ class OrganisationControllerMembershipGoldenTest extends TestCase {
 	}
 
 	#[DataProvider('operations')]
-	public function testAnUnknownOrganisationRefusesActingForAnotherUser(string $action, string $serviceMethod, string $refusal): void {
+	public function testAnUnknownOrganisationRefusesActingForAnotherUser(string $action, string $serviceMethod, string $refusal, string $failure, string $logMessage): void {
 		$controller = $this->controller(uid: 'mallory');
 		$this->request->method('getParams')->willReturn(['userId' => 'bob']);
 		$this->mapper->method('findByUuid')->willThrowException(new DoesNotExistException('gone'));
@@ -148,7 +149,7 @@ class OrganisationControllerMembershipGoldenTest extends TestCase {
 	}
 
 	#[DataProvider('operations')]
-	public function testTheOwnerMayActForAnotherUser(string $action, string $serviceMethod): void {
+	public function testTheOwnerMayActForAnotherUser(string $action, string $serviceMethod, string $refusal, string $failure, string $logMessage): void {
 		$controller = $this->controller(uid: 'alice');
 		$this->request->method('getParams')->willReturn(['userId' => 'bob']);
 		$organisation = new Organisation();
@@ -160,7 +161,7 @@ class OrganisationControllerMembershipGoldenTest extends TestCase {
 	}
 
 	#[DataProvider('operations')]
-	public function testAnAdministratorMayActForAnotherUserWithoutAnOwnerLookup(string $action, string $serviceMethod): void {
+	public function testAnAdministratorMayActForAnotherUserWithoutAnOwnerLookup(string $action, string $serviceMethod, string $refusal, string $failure, string $logMessage): void {
 		$controller = $this->controller(uid: 'root', admin: true);
 		$this->request->method('getParams')->willReturn(['userId' => 'bob']);
 		$this->mapper->expects($this->never())->method('findByUuid');
@@ -169,21 +170,56 @@ class OrganisationControllerMembershipGoldenTest extends TestCase {
 		$this->assertSame(200, $controller->$action('org-1')->getStatus());
 	}
 
-	#[DataProvider('operations')]
-	public function testACallerActingForThemselvesNeedsNoRight(string $action, string $serviceMethod): void {
+	public function testACallerLeavingThemselvesNeedsNoRight(): void {
 		foreach ([['userId' => 'carol'], []] as $params) {
 			$controller = $this->controller(uid: 'carol');
 			$this->request->method('getParams')->willReturn($params);
 			$this->mapper->expects($this->never())->method('findByUuid');
 			$this->groupManager->expects($this->never())->method('isAdmin');
-			$this->service->expects($this->once())->method($serviceMethod)->with('org-1', $params['userId'] ?? null)->willReturn(true);
+			$this->service->expects($this->once())->method('leaveOrganisation')->with('org-1', $params['userId'] ?? null)->willReturn(true);
 
-			$this->assertSame(200, $controller->$action('org-1')->getStatus());
+			$this->assertSame(200, $controller->leave('org-1')->getStatus());
 		}
 	}
 
+	public function testACallerJoiningThemselvesWithoutTheRightIsRefusedWith403(): void {
+		foreach ([['userId' => 'mallory'], []] as $params) {
+			$controller = $this->controller(uid: 'mallory');
+			$this->request->method('getParams')->willReturn($params);
+			$organisation = new Organisation();
+			$organisation->setOwner('alice');
+			$this->mapper->method('findByUuid')->with('org-1')->willReturn($organisation);
+			$this->service->expects($this->never())->method('joinOrganisation');
+
+			$response = $controller->join('org-1');
+
+			$this->assertSame(403, $response->getStatus());
+			$this->assertSame(['error' => 'Only admins or organisation owners may add members to an organisation'], $response->getData());
+		}
+	}
+
+	public function testTheOwnerMayJoinThemselves(): void {
+		$controller = $this->controller(uid: 'alice');
+		$this->request->method('getParams')->willReturn([]);
+		$organisation = new Organisation();
+		$organisation->setOwner('alice');
+		$this->mapper->method('findByUuid')->willReturn($organisation);
+		$this->service->expects($this->once())->method('joinOrganisation')->with('org-1', null)->willReturn(true);
+
+		$this->assertSame(200, $controller->join('org-1')->getStatus());
+	}
+
+	public function testAnAdministratorMayJoinThemselves(): void {
+		$controller = $this->controller(uid: 'root', admin: true);
+		$this->request->method('getParams')->willReturn([]);
+		$this->mapper->expects($this->never())->method('findByUuid');
+		$this->service->expects($this->once())->method('joinOrganisation')->with('org-1', null)->willReturn(true);
+
+		$this->assertSame(200, $controller->join('org-1')->getStatus());
+	}
+
 	public function testTheSuccessMessages(): void {
-		$controller = $this->controller(uid: 'carol');
+		$controller = $this->controller(uid: 'carol', admin: true);
 		$this->request->method('getParams')->willReturnOnConsecutiveCalls([], [], ['userId' => 'carol']);
 		$this->service->method('joinOrganisation')->willReturn(true);
 		$this->service->method('leaveOrganisation')->willReturn(true);
@@ -194,8 +230,8 @@ class OrganisationControllerMembershipGoldenTest extends TestCase {
 	}
 
 	#[DataProvider('operations')]
-	public function testAServiceThatSaysNoAnswers400(string $action, string $serviceMethod, string $refusal, string $failure): void {
-		$controller = $this->controller(uid: 'carol');
+	public function testAServiceThatSaysNoAnswers400(string $action, string $serviceMethod, string $refusal, string $failure, string $logMessage): void {
+		$controller = $this->controller(uid: 'carol', admin: true);
 		$this->request->method('getParams')->willReturn([]);
 		$this->service->method($serviceMethod)->willReturn(false);
 		$this->logger->expects($this->never())->method('error');
@@ -209,7 +245,7 @@ class OrganisationControllerMembershipGoldenTest extends TestCase {
 	#[DataProvider('operations')]
 	public function testAFailingServiceIsLoggedAndAnswers400(string $action, string $serviceMethod, string $refusal, string $failure, string $logMessage): void {
 		foreach ([['userId' => 'carol'], []] as $params) {
-			$controller = $this->controller(uid: 'carol');
+			$controller = $this->controller(uid: 'carol', admin: true);
 			$this->request->method('getParams')->willReturn($params);
 			$this->service->method($serviceMethod)->willThrowException(new \RuntimeException('database down'));
 			$fallback = ($action === 'join') ? 'current_user' : 'current-user';

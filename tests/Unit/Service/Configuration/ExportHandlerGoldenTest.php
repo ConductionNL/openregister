@@ -21,6 +21,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapper;
+use OCA\OpenRegister\Db\FlowMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicListRequest;
 use OCA\OpenRegister\Db\Mapping;
@@ -32,6 +33,12 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
+use OCA\OpenRegister\Service\Configuration\ExportHandlerLinked;
+use OCA\OpenRegister\Service\Configuration\ExportHandlerScoping;
+use OCA\OpenRegister\Service\Configuration\ExportHandlerMappers;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -40,21 +47,31 @@ use Psr\Log\LoggerInterface;
  * exported document and every collaborator call with
  * `fixtures/export-config-golden.json`. Set `OR_GOLDEN_WRITE=1` to
  * regenerate the fixture.
- *
- * @covers \OCA\OpenRegister\Service\Configuration\ExportHandler
- * @covers \OCA\OpenRegister\Service\Configuration\ExportSlugMaps
- * @uses \OCA\OpenRegister\Db\Configuration
- * @uses \OCA\OpenRegister\Db\Mapping
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Authorization\RbacGroupCollector
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\Register\RegisterJson
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Configuration\ConfigurationExportRun
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\ExportHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\ExportSlugMaps::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Mapping::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\RbacGroupCollector::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ConfigurationExportRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LockTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SoftDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\PropertySourceConfigShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ExportHandlerMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\ConfigurationFlowTransfer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ExportHandlerLinked::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ExportHandlerScoping::class)]
 class ExportHandlerGoldenTest extends TestCase {
 
 	/**
@@ -98,9 +115,8 @@ class ExportHandlerGoldenTest extends TestCase {
 	 * @param string $name The case name.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testExportConfigMatchesGolden(string $name): void {
 		$actual = $this->runCase(name: $name);
 
@@ -286,11 +302,9 @@ class ExportHandlerGoldenTest extends TestCase {
 				$register = $registerEntity->getId();
 				$objects = [];
 				foreach ([[$register, $schemaEntity->getId()], [7, 99]] as $index => [$registerId, $schemaId]) {
-					$object = $this->createMock(ObjectEntity::class);
-					$object->method('jsonSerialize')->willReturn(
+					$objects[] = $this->serialized(data: 
 						['@self' => ['id' => 'o'.$index, 'register' => (string)$registerId, 'schema' => $schemaId], 'name' => 'n'.$index]
 					);
-					$objects[] = $object;
 				}
 
 				return $objects;
@@ -322,6 +336,8 @@ class ExportHandlerGoldenTest extends TestCase {
 			}
 		);
 
+		$flowMapper = $this->createMock(FlowMapper::class);
+
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string|\Stringable $message, array $context = []): void {
@@ -330,12 +346,15 @@ class ExportHandlerGoldenTest extends TestCase {
 		);
 
 		$handler = new ExportHandler(
-			schemaMapper: $schemaMapper,
-			registerMapper: $registerMapper,
-			objectEntityMapper: $objectMapper,
-			configurationMapper: $configurationMapper,
-			mappingMapper: $mappingMapper,
-			logger: $logger
+			mappers: new ExportHandlerMappers(
+				schemas: $schemaMapper,
+				registers: $registerMapper,
+				objects: $objectMapper,
+				configurations: $configurationMapper
+			),
+			linked: new ExportHandlerLinked(mappings: $mappingMapper, flows: new \OCA\OpenRegister\Service\Flow\ConfigurationFlowTransfer(flowMapper: $flowMapper, logger: $logger)),
+			logger: $logger,
+			scoping: new ExportHandlerScoping(groupCollector: new \OCA\OpenRegister\Service\Authorization\RbacGroupCollector())
 		);
 
 		$openConnector = null;
@@ -372,4 +391,31 @@ class ExportHandlerGoldenTest extends TestCase {
 
 		return json_decode((string)json_encode(['out' => $out, 'calls' => $this->calls]), true);
 	}//end runCase()
+
+	/**
+	 * A real ObjectEntity that serializes to the given array.
+	 *
+	 * @param array<string, mixed> $data The serialized form.
+	 *
+	 * @return ObjectEntity
+	 */
+	private function serialized(array $data): ObjectEntity {
+		return new class($data) extends ObjectEntity {
+			/**
+			 * @param array<string, mixed> $serializedForm The serialized form.
+			 */
+			public function __construct(private readonly array $serializedForm) {
+				parent::__construct();
+			}
+
+			/**
+			 * The serialized form this double stands for.
+			 *
+			 * @return array
+			 */
+			public function jsonSerialize(): array {
+				return $this->serializedForm;
+			}
+		};
+	}//end serialized()
 }//end class

@@ -29,6 +29,8 @@ use OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -38,13 +40,15 @@ use PHPUnit\Framework\TestCase;
  * timestamp is checked to be an ATOM date and then masked, so the golden
  * never depends on the clock. Compared with
  * fixtures/spreadsheet-report-golden.json; set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter
- * @uses \OCA\OpenRegister\Search\Service\Reporting\ReportContent
- * @uses \OCA\OpenRegister\Search\Service\Reporting\ReportWidgetEntry
- * @uses \OCA\OpenRegister\Search\Service\Reporting\SheetHeading
- * @uses \OCA\OpenRegister\Service\Export\SpreadsheetCell
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\SpreadsheetBytes::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportContent::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportWidgetEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\SheetHeading::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\SpreadsheetCell::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CsvCell::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class SpreadsheetReportWriterGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/spreadsheet-report-golden.json';

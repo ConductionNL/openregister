@@ -43,6 +43,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Mcp\Service\Mcp;
 
 use OCA\OpenRegister\Mcp\Service\ToolRegistry;
+use OCA\OpenRegister\Mcp\Tool\McpToolErrorEnvelope;
 use OCA\OpenRegister\Mcp\Tool\ToolInterface;
 use Psr\Log\LoggerInterface;
 
@@ -74,35 +75,12 @@ use Psr\Log\LoggerInterface;
  */
 class ToolRegistryFacade {
 	/**
-	 * The verbs a tool name may carry, and the CRUD right each one describes.
+	 * The verbs a tool name may carry, and the CRUD right each one describes, read
+	 * once from tool-verbs.json as the `verbs` table.
 	 *
-	 * @var array<string, string>
+	 * @var array<string, array<string, string>>|null
 	 */
-	private const VERBS = [
-		'create' => 'create',
-		'add' => 'create',
-		'new' => 'create',
-		'import' => 'create',
-		'send' => 'create',
-		'start' => 'create',
-		'list' => 'read',
-		'get' => 'read',
-		'read' => 'read',
-		'search' => 'read',
-		'find' => 'read',
-		'fetch' => 'read',
-		'show' => 'read',
-		'describe' => 'read',
-		'export' => 'read',
-		'update' => 'update',
-		'edit' => 'update',
-		'set' => 'update',
-		'patch' => 'update',
-		'move' => 'update',
-		'delete' => 'delete',
-		'remove' => 'delete',
-		'destroy' => 'delete',
-	];
+	private static ?array $verbTables = null;
 
 	/**
 	 * Constructor
@@ -164,7 +142,7 @@ class ToolRegistryFacade {
 	public function listTools(array $toolWhitelist = []): array {
 		$descriptors = [];
 
-		foreach ($this->resolveRegisteredTools(toolWhitelist: []) as $registryId => $tool) {
+		foreach ($this->resolveRegisteredTools() as $registryId => $tool) {
 			foreach ($tool->getFunctions() as $function) {
 				// An empty whitelist admits everything (ADR-035 Decision 4).
 				if ($toolWhitelist !== []
@@ -214,7 +192,7 @@ class ToolRegistryFacade {
 	public function describeTools(): array {
 		$described = [];
 
-		foreach ($this->resolveRegisteredTools(toolWhitelist: []) as $registryId => $tool) {
+		foreach ($this->resolveRegisteredTools() as $registryId => $tool) {
 			array_push($described, ...$this->describeTool(registryId: (string)$registryId, tool: $tool));
 		}
 
@@ -327,10 +305,11 @@ class ToolRegistryFacade {
 	 */
 	private static function rightOf(string $name): string {
 		$spaced = preg_replace('/([a-z0-9])([A-Z])/', '$1 $2', $name);
+		$verbs  = self::verbTable(name: 'verbs');
 		foreach (preg_split('/[_.\s]+/', (string)$spaced) as $part) {
 			$verb = strtolower((string)$part);
-			if (isset(self::VERBS[$verb]) === true) {
-				return self::VERBS[$verb];
+			if (isset($verbs[$verb]) === true) {
+				return $verbs[$verb];
 			}
 		}
 
@@ -400,9 +379,10 @@ class ToolRegistryFacade {
 		try {
 			$result = $tool->executeFunction($toolId, $arguments);
 
+			// A tool that answers an MCP error envelope failed, though it did not throw.
 			return [
 				'result' => $result,
-				'isError' => false,
+				'isError' => McpToolErrorEnvelope::isError(result: $result),
 			];
 		} catch (\Throwable $e) {
 			// Catch \Throwable, not \Exception: a TypeError from a malformed
@@ -445,18 +425,12 @@ class ToolRegistryFacade {
 	}//end errorEnvelope()
 
 	/**
-	 * Resolve the registered ToolInterface instances, optionally whitelisted.
-	 *
-	 * @param array<int,string> $toolWhitelist Registry ids to keep (empty = all).
+	 * Resolve every registered ToolInterface instance.
 	 *
 	 * @return array<string,ToolInterface> Map of registry id to tool instance.
 	 */
-	private function resolveRegisteredTools(array $toolWhitelist): array {
+	private function resolveRegisteredTools(): array {
 		$registryIds = array_keys($this->toolRegistry->getAllTools());
-
-		if ($toolWhitelist !== []) {
-			$registryIds = array_values(array_intersect($registryIds, $toolWhitelist));
-		}
 
 		$tools = [];
 		foreach ($registryIds as $registryId) {
@@ -484,8 +458,8 @@ class ToolRegistryFacade {
 	 *
 	 * @return ToolInterface|null The owning tool, or null when no descriptor matches.
 	 */
-	private function findOwningTool(string $toolId): ?ToolInterface {
-		foreach ($this->resolveRegisteredTools(toolWhitelist: []) as $tool) {
+	private function findOwningTool(string $toolId): ToolInterface|null {
+		foreach ($this->resolveRegisteredTools() as $tool) {
 			foreach ($tool->getFunctions() as $function) {
 				$matchesName = (($function['name'] ?? '') === $toolId);
 				$matchesMcpId = (($function['mcpId'] ?? '') === $toolId);
@@ -498,4 +472,22 @@ class ToolRegistryFacade {
 
 		return null;
 	}//end findOwningTool()
+
+	/**
+	 * One of the tables read from tool-verbs.json.
+	 *
+	 * @param string $name The table: verbs.
+	 *
+	 * @return array<string, string> The table.
+	 *
+	 * @spec exclude reader of tables moved out of this class into JSON, no capability of its own
+	 */
+	private static function verbTable(string $name): array {
+		if (self::$verbTables === null) {
+			$json = (string) file_get_contents(__DIR__.'/tool-verbs.json');
+			self::$verbTables = json_decode($json, true, 8, JSON_THROW_ON_ERROR);
+		}
+
+		return self::$verbTables[$name];
+	}//end verbTable()
 }//end class

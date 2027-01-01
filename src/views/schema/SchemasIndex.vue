@@ -12,6 +12,7 @@ import {
 	<NcAppContent>
 		<CnIndexPage
 			ref="indexPage"
+			:documentationUrl="documentationUrl"
 			:title="t('openregister', 'Schemas')"
 			:description="
 				t('openregister', 'Manage your data schemas and their properties')
@@ -28,7 +29,7 @@ import {
 			:selectedIds="selectedSchemas"
 			v-bind="builtinActionsOff"
 			showViewToggle
-			:addLabel="t('openregister', 'Add Schema')"
+			:addLabel="t('openregister', 'Add schema')"
 			rowKey="id"
 			:emptyText="emptyContentName"
 			:rowClass="getRowClass"
@@ -46,6 +47,18 @@ import {
 			@pageSizeChanged="onPageSizeChanged"
 			@viewModeChange="schemaStore.setViewMode($event)"
 			@select="onSelect">
+			<template #header-actions>
+				<NcButton
+					class="or-import-from-provider"
+					@click="
+						() => {
+							navigationStore.setTransferData(null)
+							navigationStore.setModal('importSchemaWizard')
+						}
+					">
+					{{ t('openregister', 'Import from provider') }}
+				</NcButton>
+			</template>
 			<!-- TODO: Convert EditSchema.vue to a component in @conduction/nextcloud-vue -->
 
 			<!-- Custom card template -->
@@ -69,6 +82,11 @@ import {
 							class="statusPill statusPill--success">
 							{{ t('openregister', 'In use') }}
 						</span>
+						<span
+							v-if="hasSourceUpdate(row)"
+							class="statusPill statusPill--alert">
+							{{ t('openregister', 'Update available') }}
+						</span>
 						<ManagedBadge :config="getManagingConfiguration(row)" />
 					</div>
 					<IndexRowDescription :text="row.description" />
@@ -76,6 +94,9 @@ import {
 			</template>
 
 			<!-- Custom column: properties count -->
+			<template #column-classification="{ row }">
+				{{ classificationLabel(row.classification) }}
+			</template>
 			<template #column-properties="{ row }">
 				{{ Object.keys(row.properties || {}).length }}
 			</template>
@@ -97,7 +118,7 @@ import {
 
 <script>
 import { CnIndexPage } from '@conduction/nextcloud-vue'
-import { NcAppContent } from '@nextcloud/vue'
+import { NcAppContent, NcButton } from '@nextcloud/vue'
 import RegisterSchemaCard from '../../components/cards/RegisterSchemaCard.vue'
 import ActionMenu from '../../components/shared/ActionMenu.vue'
 import ManagedBadge from '../../components/shared/ManagedBadge.vue'
@@ -114,6 +135,10 @@ import {
 import { filterRows } from '../../services/listFilter.js'
 import { sortSchemas } from '../../services/listSort.js'
 import { deleteAction, editAction } from '../../services/menuActions.js'
+import {
+	classificationColumn,
+	classificationLabel,
+} from '../../services/schemaCatalogue.js'
 import { timestampColumns } from '../indexPageOptions.js'
 
 /**
@@ -136,9 +161,21 @@ export default {
 		IndexRowDescription,
 		ActionMenu,
 		NcAppContent,
+		NcButton,
 		CnIndexPage,
 		ManagedBadge,
 		RegisterSchemaCard,
+	},
+
+	props: {
+		/**
+		 * Documentation link for the Actions menu, from the manifest page's
+		 * `config.documentationUrl` (CnPageRenderer forwards config as props).
+		 */
+		documentationUrl: {
+			type: String,
+			default: '',
+		},
 	},
 
 	data() {
@@ -165,6 +202,7 @@ export default {
 					label: t('openregister', 'Properties'),
 					type: 'integer',
 				},
+				classificationColumn(),
 				...timestampColumns({ type: 'date-time' }),
 			]
 		},
@@ -209,13 +247,11 @@ export default {
 		 */
 		orderedSchemas() {
 			return sortSchemas(
-				filterRows(
-					schemaStore.schemaList,
-					this.activeFilters,
-					schemaFilterValue,
-				),
-				this.sortKey,
-				this.sortOrder,
+				filterRows(schemaStore.schemaList, {
+					filters: this.activeFilters,
+					read: schemaFilterValue,
+				}),
+				{ key: this.sortKey, order: this.sortOrder },
 			)
 		},
 
@@ -245,7 +281,7 @@ export default {
 			if (!this.orderedSchemas.length) {
 				return t('openregister', 'No matches')
 			}
-			return t('openregister', 'Loading schemas...')
+			return t('openregister', 'Loading schemas…')
 		},
 	},
 
@@ -267,6 +303,21 @@ export default {
 	},
 
 	methods: {
+		classificationLabel,
+
+		/**
+		 * Whether the nightly source check found a newer version of the schema's imported source.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-011
+		 * @param {object} row The schema.
+		 * @return {boolean} True when the last check marked an update.
+		 */
+		hasSourceUpdate(row) {
+			return (
+				row?.configuration?.importSource?.lastCheck?.updateAvailable === true
+			)
+		},
+
 		...headerListMethods(() => schemaStore),
 
 		/**

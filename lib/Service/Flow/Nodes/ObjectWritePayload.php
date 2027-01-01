@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+ * @spec openspec/specs/flow-object-write-node/spec.md
  */
 
 declare(strict_types=1);
@@ -52,51 +52,140 @@ final class ObjectWritePayload {
 	 * @param ObjectWritePlan $plan The step's resolved plan: fields, missing-field policy and `payloadFrom`.
 	 * @param array           $json The item's record.
 	 *
+	 * Templated values are then cast to the target schema's declared scalar types
+	 * ({@see ObjectWriteTypes}): a placeholder that resolves to the text "8" lands
+	 * in an integer property as 8.
+	 *
 	 * @return array The payload to write.
 	 *
 	 * @throws RuntimeException When a value is unresolvable and `onMissing` is `fail`.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectWriteTypes::cast() is the stateless scalar caster of the node.
 	 */
 	public function build(ObjectWritePlan $plan, array $json): array {
+		$properties = $plan->schema->getProperties();
 		if (trim($plan->payloadFrom) !== '') {
-			return $this->wholePayload(path: trim($plan->payloadFrom), json: $json);
+			return ObjectWriteTypes::cast(payload: $this->wholePayload(path: trim($plan->payloadFrom), json: $json), properties: $properties);
 		}
 
-		$payload = [];
-		foreach ($plan->fields as $key => $value) {
-			$resolved = $this->template->resolve(value: $value, json: $json);
-			if ($resolved['resolved'] === true) {
-				$payload[(string)$key] = $resolved['value'];
-			}
-
-			$this->guardMissingField(plan: $plan, field: ['key' => (string)$key, 'resolved' => $resolved['resolved']]);
-		}
-
-		return $payload;
+		$built = $this->buildMap(level: new ObjectWriteMappingLevel(fields: $plan->fields), json: $json);
+		$this->guardMissingFields(plan: $plan, missing: $built['missing']);
+		return ObjectWriteTypes::cast(payload: $built['payload'], properties: $properties);
 	}//end build()
 
 	/**
-	 * Fail an unresolved field when `onMissing` says so; otherwise it is omitted.
+	 * Template the step's `inputs` against one item; an input that does not resolve, or resolves to null, is omitted.
+	 *
+	 * @param ObjectWritePlan $plan The step's resolved plan: its sync options.
+	 * @param array           $json The item's record.
+	 *
+	 * @return array<string, mixed> The inputs, by name.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-object-write-passes-transient-transition-inputs-to-the-apps-lifecycle-actions-req-fesr-019
+	 */
+	public function inputs(ObjectWritePlan $plan, array $json): array {
+		$inputs = [];
+		foreach ($plan->sync->inputs as $name => $value) {
+			$resolved = $this->template->resolve(value: $value, json: $json);
+			if ($resolved['resolved'] === true && $resolved['value'] !== null) {
+				$inputs[(string)$name] = $resolved['value'];
+			}
+		}
+
+		return $inputs;
+	}//end inputs()
+
+	/**
+	 * Template one level of a field mapping; a nested map is templated too.
+	 *
+	 * A nested map (`address: {houseNumber: "{{answers.nr}}"}`) is resolved key
+	 * by key. A nested map whose every key is missing is omitted, never written
+	 * as `{}`. A list is a literal and passes through unchanged. A value that does
+	 * not resolve is omitted and its dotted path is listed under `missing`, in
+	 * mapping order, so the caller applies the missing-field policy once.
+	 *
+	 * @param ObjectWriteMappingLevel $level The mapping at this level, with its dotted path for messages.
+	 * @param array                   $json  The item's record.
+	 *
+	 * @return array{payload: array, missing: list<string>} The payload at this level and the paths that did not resolve.
+	 *
+	 * @spec openspec/specs/flow-object-write-node/spec.md
+	 */
+	private function buildMap(ObjectWriteMappingLevel $level, array $json): array {
+		$built = ['payload' => [], 'missing' => []];
+		foreach ($level->fields as $key => $value) {
+			if (self::isNestedMap(value: $value) === true) {
+				$nested = $this->buildMap(level: $level->under(key: $key, fields: $value), json: $json);
+				$built  = self::withNested(built: $built, nested: ['key' => (string)$key] + $nested);
+				continue;
+			}
+
+			$resolved = $this->template->resolve(value: $value, json: $json);
+			if ($resolved['resolved'] === false) {
+				$built['missing'][] = $level->pathOf(key: $key);
+				continue;
+			}
+
+			$built['payload'][(string)$key] = $resolved['value'];
+		}
+
+		return $built;
+	}//end buildMap()
+
+	/**
+	 * Fold a nested level into its parent: its missing paths always, its payload only when not empty.
+	 *
+	 * @param array{payload: array, missing: list<string>}              $built  The parent level so far.
+	 * @param array{key: string, payload: array, missing: list<string>} $nested The nested level, under its key.
+	 *
+	 * @return array{payload: array, missing: list<string>} The parent level with the nested one folded in.
+	 */
+	private static function withNested(array $built, array $nested): array {
+		$built['missing'] = [...$built['missing'], ...$nested['missing']];
+		if ($nested['payload'] !== []) {
+			$built['payload'][$nested['key']] = $nested['payload'];
+		}
+
+		return $built;
+	}//end withNested()
+
+	/**
+	 * Whether a mapping value is a nested mapping: a non-empty keyed array.
+	 *
+	 * @param mixed $value The mapping value.
+	 *
+	 * @return bool True when the value is a keyed, non-empty array.
+	 *
+	 * @psalm-assert-if-true array<mixed, mixed> $value
+	 */
+	private static function isNestedMap(mixed $value): bool {
+		return is_array($value) === true && $value !== [] && array_is_list($value) === false;
+	}//end isNestedMap()
+
+	/**
+	 * Fail on the first unresolved field when `onMissing` says so; otherwise they are omitted.
 	 *
 	 * Omission — not `""`, not `null`, not `{}`. OpenRegister's validator rejects
 	 * both `{}` and `null` for an object property nested inside an array item, and
 	 * an empty string is worse still: it passes validation and writes a wrong value.
 	 *
-	 * @param ObjectWritePlan                    $plan  The step's resolved plan.
-	 * @param array{key: string, resolved: bool} $field The field and whether it resolved.
+	 * @param ObjectWritePlan $plan    The step's resolved plan.
+	 * @param list<string>    $missing The dotted paths that did not resolve, in mapping order.
 	 *
 	 * @return void
 	 *
-	 * @throws RuntimeException When the value is unresolved and `onMissing` is `fail`.
+	 * @throws RuntimeException When a value is unresolved and `onMissing` is `fail`.
 	 */
-	private function guardMissingField(ObjectWritePlan $plan, array $field): void {
-		if ($field['resolved'] === false && $plan->onMissing === ObjectWriteOptions::ON_MISSING_FAIL) {
+	private function guardMissingFields(ObjectWritePlan $plan, array $missing): void {
+		if ($missing !== [] && $plan->onMissing === ObjectWriteOptions::ON_MISSING_FAIL) {
 			throw new RuntimeException(
-				$this->l10n->t('The value for field "%s" could not be resolved from the item.', [$field['key']])
+				$this->l10n->t('The value for field "%s" could not be resolved from the item.', [$missing[0]])
 			);
 		}
-	}//end guardMissingField()
+	}//end guardMissingFields()
 
 	/**
 	 * The object at a path, written whole.

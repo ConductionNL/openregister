@@ -42,30 +42,46 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Controller\WebhooksController
- * @uses \OCA\OpenRegister\Controller\Support\WebhooksMappers
- * @uses \OCA\OpenRegister\Controller\Support\TasksPlatform
- * @uses \OCA\OpenRegister\Controller\Support\WebhooksControllerServices
- * @covers \OCA\OpenRegister\Service\WebhookService
- * @uses \OCA\OpenRegister\Db\Mapping
- * @uses \OCA\OpenRegister\Db\Webhook
- * @uses \OCA\OpenRegister\Service\MappingService
- * @uses \OCA\OpenRegister\Twig\MappingRuntimeLoader
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\MappingKeyRewrite
- * @uses \OCA\OpenRegister\Service\MappingTwigSandbox
- * @uses \OCA\OpenRegister\Service\WebhookDelivery
- * @uses \OCA\OpenRegister\Service\WebhookDispatchServices
- * @uses \OCA\OpenRegister\Service\WebhookEvent
- * @uses \OCA\OpenRegister\Service\WebhookStores
- * @uses \OCA\OpenRegister\Twig\MappingTwigInstaller
- * @uses   \OCA\OpenRegister\Db\HydrationKey
- */
+#[CoversClass(\OCA\OpenRegister\Controller\WebhooksController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WebhooksMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\TasksPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WebhooksControllerServices::class)]
+#[CoversClass(\OCA\OpenRegister\Service\WebhookService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Mapping::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MappingService::class)]
+#[UsesClass(\OCA\OpenRegister\Twig\MappingRuntimeLoader::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MappingKeyRewrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MappingTwigSandbox::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookDispatchServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookStores::class)]
+#[UsesClass(\OCA\OpenRegister\Twig\MappingTwigInstaller::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MappingRun::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\WebhookAccess::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\WebhookDesks::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\WebhookFailedDelivery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\WebhookFailures::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\WebhookLogViews::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\WebhookOwned::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\WebhookPreviews::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\WebhookRedelivery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\WebhookRefusals::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\WebhookRetries::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\WebhookTestDelivery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\MappingNativeValue::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Webhook\WebhookMappingRunner::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Webhook\WebhookPayloadBuilder::class)]
 class WebhookMappingPreviewTest extends TestCase {
 
 	private IRequest&MockObject $request;
@@ -88,7 +104,6 @@ class WebhookMappingPreviewTest extends TestCase {
 		$groups->method('isAdmin')->willReturn($admin);
 
 		return WebhooksControllerFactory::create(
-			'openregister',
 			$this->request,
 			$this->createMock(WebhookMapper::class),
 			$this->createMock(WebhookLogMapper::class),
@@ -135,6 +150,8 @@ class WebhookMappingPreviewTest extends TestCase {
 
 	/**
 	 * The preview of a mapped webhook is the mapped payload, as the delivery builds it.
+	 *
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#scenario-an-administrator-shapes-the-payload
 	 */
 	public function testThePreviewIsWhatTheDeliverySends(): void {
 		$this->request->method('getParams')->willReturn(
@@ -151,8 +168,8 @@ class WebhookMappingPreviewTest extends TestCase {
 		// The same webhook, delivered: the body buildPayload() produces.
 		$webhook = new Webhook();
 		$webhook->setMapping(5);
-		$build = new \ReflectionMethod(WebhookService::class, 'buildPayload');
-		$delivered = $build->invoke($this->service, new \OCA\OpenRegister\Service\WebhookDelivery(webhook: $webhook, event: new \OCA\OpenRegister\Service\WebhookEvent(name: 'OCA\OpenRegister\Event\ObjectCreatedEvent', payload: ['objectUuid' => 'abc', 'action' => 'create'])));
+		$builder = (new \ReflectionMethod(WebhookService::class, 'payloadBuilder'))->invoke($this->service);
+		$delivered = $builder->build(new \OCA\OpenRegister\Service\WebhookDelivery(webhook: $webhook, event: new \OCA\OpenRegister\Service\WebhookEvent(name: 'OCA\OpenRegister\Event\ObjectCreatedEvent', payload: ['objectUuid' => 'abc', 'action' => 'create'])));
 		$this->assertSame($delivered, $data['payload']);
 	}//end testThePreviewIsWhatTheDeliverySends()
 

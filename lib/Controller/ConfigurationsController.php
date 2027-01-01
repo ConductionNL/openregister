@@ -23,16 +23,19 @@
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\ResourceWrite;
+use OCA\OpenRegister\Controller\Trait\AnswersResourceWrites;
 use Exception;
 use OCA\OpenRegister\Controller\Support\ConfigurationsControllerServices;
+use OCA\OpenRegister\Controller\Support\ConfigurationWriteData;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\ConfigurationServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use Symfony\Component\Uid\Uuid;
 
 /**
  * Class ConfigurationController
@@ -46,20 +49,7 @@ use Symfony\Component\Uid\Uuid;
  * @psalm-suppress UnusedClass
  */
 class ConfigurationsController extends Controller {
-
-	/**
-	 * Source types whose configurations are local (isLocal = true).
-	 *
-	 * @var string[]
-	 */
-	private const LOCAL_SOURCE_TYPES = ['local', 'manual'];
-
-	/**
-	 * Source types whose configurations are external (isLocal = false).
-	 *
-	 * @var string[]
-	 */
-	private const REMOTE_SOURCE_TYPES = ['github', 'gitlab', 'url'];
+	use AnswersResourceWrites;
 
 	/**
 	 * The configuration mapper instance
@@ -116,7 +106,7 @@ class ConfigurationsController extends Controller {
 	 *
 	 * @NoCSRFRequired
 	 *
-	 * @psalm-return JSONResponse<200, array{results: array<\OCA\OpenRegister\Db\Configuration>}, array<never, never>>
+	 * @psalm-return JSONResponse<200, array{results: array<\OCA\OpenRegister\Db\Configuration>}, array{}>
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
@@ -126,10 +116,6 @@ class ConfigurationsController extends Controller {
 
 		unset($filters['_route']);
 
-		$searchParams = [];
-		$searchConditions = [];
-		$filters = $filters;
-
 		// Admins bypass multitenancy so they can see all configurations.
 		// Non-admin authenticated users see only their tenant's configurations.
 		$multitenancy = ($this->isCurrentUserAdmin() === false);
@@ -137,12 +123,8 @@ class ConfigurationsController extends Controller {
 		// Return all configurations that match the search conditions.
 		return new JSONResponse(
 			data: [
-				'results' => $this->configurationMapper->findAll(
-					limit: null,
-					offset: null,
-					filters: $filters,
-					searchConditions: $searchConditions,
-					searchParams: $searchParams,
+				'results' => $this->configurationMapper->findListing(
+					query: ListQuery::unbounded(filters: $filters),
 					_multitenancy: $multitenancy
 				),
 			]
@@ -161,8 +143,8 @@ class ConfigurationsController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @psalm-return JSONResponse<200, \OCA\OpenRegister\Db\Configuration,
-	 *     array<never, never>>|JSONResponse<404,
-	 *     array{error: 'Configuration not found'}, array<never, never>>
+	 *     array{}>|JSONResponse<404,
+	 *     array{error: 'Configuration not found'}, array{}>
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
@@ -184,8 +166,8 @@ class ConfigurationsController extends Controller {
 	 * @return JSONResponse JSON response with created configuration or error
 	 *
 	 * @psalm-return JSONResponse<201, \OCA\OpenRegister\Db\Configuration,
-	 *     array<never, never>>|JSONResponse<400|403, array{error: string},
-	 *     array<never, never>>
+	 *     array{}>|JSONResponse<400|403, array{error: string},
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
@@ -194,113 +176,29 @@ class ConfigurationsController extends Controller {
 			return new JSONResponse(data: ['error' => 'Admin privileges required'], statusCode: 403);
 		}
 
-		$data = self::newConfigurationData(params: $this->request->getParams());
-
-		try {
-			return new JSONResponse(
-				data: $this->configurationMapper->createFromArray($data),
-				statusCode: 201
-			);
-		} catch (Exception $e) {
-			return new JSONResponse(data: ['error' => 'Failed to create configuration: ' . $e->getMessage()], statusCode: 400);
+		$data    = (new ConfigurationWriteData())->newConfigurationData(params: $this->request->getParams());
+		$missing = $this->missingField(data: $data, fields: ['title']);
+		if ($missing !== null) {
+			return $missing;
 		}
+
+		return $this->stored(data: $data);
 	}//end create()
 
 	/**
-	 * The data a new configuration is created from: the request parameters
-	 * without internal keys, with a UUID, a sourceType and a matching isLocal.
+	 * Store the new configuration and answer 201, or answer the failure.
 	 *
-	 * @param array<string, mixed> $params The request parameters.
+	 * @param array<string, mixed> $data The configuration data, with its title.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v4() is a standard utility pattern
-	 *
-	 * @return array<string, mixed> The configuration data.
+	 * @return JSONResponse The created configuration, or the refusal.
 	 */
-	private static function newConfigurationData(array $params): array {
-		$data = self::withoutInternalParams(params: $params);
-
-		// Ensure we have a UUID.
-		if (isset($data['uuid']) === false) {
-			$data['uuid'] = Uuid::v4();
+	private function stored(array $data): JSONResponse {
+		try {
+			return new JSONResponse(data: $this->configurationMapper->createFromArray($data), statusCode: 201);
+		} catch (Exception $e) {
+			return $this->writeFailed(error: $e, write: new ResourceWrite(noun: 'Configuration', verb: 'create'));
 		}
-
-		// Set default values for new local configurations.
-		// If sourceType is not provided, assume it's a local configuration.
-		if (self::hasNoSourceType(data: $data) === true) {
-			$data['sourceType'] = 'local';
-		}
-
-		return self::withNewIsLocal(data: $data);
-	}//end newConfigurationData()
-
-	/**
-	 * Whether the configuration data carries no usable sourceType.
-	 *
-	 * @param array<string, mixed> $data The configuration data.
-	 *
-	 * @return bool True when sourceType is missing, null or empty.
-	 */
-	private static function hasNoSourceType(array $data): bool {
-		return isset($data['sourceType']) === false || $data['sourceType'] === null || $data['sourceType'] === '';
-	}//end hasNoSourceType()
-
-	/**
-	 * Set isLocal on new configuration data from its sourceType (enforce consistency).
-	 *
-	 * Local configurations: sourceType === 'local' or 'manual' → isLocal = true.
-	 * External configurations: sourceType === 'github', 'gitlab', or 'url' → isLocal = false.
-	 * Fallback: if sourceType is something else and isLocal not set, default to true.
-	 *
-	 * @param array<string, mixed> $data The configuration data.
-	 *
-	 * @return array<string, mixed> The data with isLocal set.
-	 */
-	private static function withNewIsLocal(array $data): array {
-		$isLocal = self::isLocalForSourceType(sourceType: $data['sourceType']);
-		if ($isLocal !== null) {
-			$data['isLocal'] = $isLocal;
-		} elseif (isset($data['isLocal']) === false) {
-			$data['isLocal'] = true;
-		}
-
-		return $data;
-	}//end withNewIsLocal()
-
-	/**
-	 * Whether a sourceType is a local one, a remote one, or neither.
-	 *
-	 * @param mixed $sourceType The sourceType value.
-	 *
-	 * @return bool|null True for a local source, false for a remote one, null otherwise.
-	 */
-	private static function isLocalForSourceType(mixed $sourceType): ?bool {
-		if (in_array($sourceType, self::LOCAL_SOURCE_TYPES, true) === true) {
-			return true;
-		}
-
-		if (in_array($sourceType, self::REMOTE_SOURCE_TYPES, true) === true) {
-			return false;
-		}
-
-		return null;
-	}//end isLocalForSourceType()
-
-	/**
-	 * The request parameters without internal (`_`-prefixed) keys and the data attribute.
-	 *
-	 * @param array<string, mixed> $params The request parameters.
-	 *
-	 * @return array<string, mixed> The remaining parameters.
-	 */
-	private static function withoutInternalParams(array $params): array {
-		foreach (array_keys($params) as $key) {
-			if (str_starts_with($key, '_') === true || $key === 'data') {
-				unset($params[$key]);
-			}
-		}
-
-		return $params;
-	}//end withoutInternalParams()
+	}//end stored()
 
 	/**
 	 * Update an existing configuration
@@ -312,8 +210,8 @@ class ConfigurationsController extends Controller {
 	 * @return JSONResponse JSON response with updated configuration or error
 	 *
 	 * @psalm-return JSONResponse<200, \OCA\OpenRegister\Db\Configuration,
-	 *     array<never, never>>|JSONResponse<400|403, array{error: string},
-	 *     array<never, never>>
+	 *     array{}>|JSONResponse<400|403, array{error: string},
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
@@ -322,44 +220,16 @@ class ConfigurationsController extends Controller {
 			return new JSONResponse(data: ['error' => 'Admin privileges required'], statusCode: 403);
 		}
 
-		$data = self::updatedConfigurationData(params: $this->request->getParams());
+		$data = (new ConfigurationWriteData())->updatedConfigurationData(params: $this->request->getParams());
 
 		try {
 			return new JSONResponse(
 				data: $this->configurationMapper->updateFromArray(id: $id, data: $data)
 			);
 		} catch (Exception $e) {
-			return new JSONResponse(data: ['error' => 'Failed to update configuration: ' . $e->getMessage()], statusCode: 400);
+			return $this->writeFailed(error: $e, write: new ResourceWrite(noun: 'Configuration', verb: 'update'));
 		}
 	}//end update()
-
-	/**
-	 * The data a configuration is updated with: the request parameters without
-	 * internal keys and immutable fields, with isLocal matching a known sourceType.
-	 *
-	 * @param array<string, mixed> $params The request parameters.
-	 *
-	 * @return array<string, mixed> The configuration data.
-	 */
-	private static function updatedConfigurationData(array $params): array {
-		$data = self::withoutInternalParams(params: $params);
-
-		// Remove immutable fields to prevent tampering.
-		unset($data['id']);
-		unset($data['organisation']);
-		unset($data['owner']);
-		unset($data['created']);
-
-		// Enforce consistency between sourceType and isLocal.
-		if (($data['sourceType'] ?? null) !== null) {
-			$isLocal = self::isLocalForSourceType(sourceType: $data['sourceType']);
-			if ($isLocal !== null) {
-				$data['isLocal'] = $isLocal;
-			}
-		}
-
-		return $data;
-	}//end updatedConfigurationData()
 
 	/**
 	 * Patch (partially update) a configuration.
@@ -371,8 +241,8 @@ class ConfigurationsController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @psalm-return JSONResponse<200, \OCA\OpenRegister\Db\Configuration,
-	 *     array<never, never>>|JSONResponse<400|403, array{error: string},
-	 *     array<never, never>>
+	 *     array{}>|JSONResponse<400|403, array{error: string},
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
@@ -390,8 +260,8 @@ class ConfigurationsController extends Controller {
 	 * @return JSONResponse JSON response on success (204) or error
 	 *
 	 * @psalm-return JSONResponse<204, null,
-	 *     array<never, never>>|JSONResponse<400|403, array{error: string},
-	 *     array<never, never>>
+	 *     array{}>|JSONResponse<400|403, array{error: string},
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
@@ -407,7 +277,7 @@ class ConfigurationsController extends Controller {
 			$this->configurationMapper->delete($configuration);
 			return new JSONResponse(data: null, statusCode: 204);
 		} catch (Exception $e) {
-			return new JSONResponse(data: ['error' => 'Failed to delete configuration: ' . $e->getMessage()], statusCode: 400);
+			return $this->writeFailed(error: $e, write: new ResourceWrite(noun: 'Configuration', verb: 'delete'));
 		}
 	}//end destroy()
 
@@ -541,15 +411,17 @@ class ConfigurationsController extends Controller {
 	/**
 	 * Link the imported registers, schemas and objects to the configuration.
 	 *
-	 * `$result['objects']` IS NOT UNIFORMLY ENTITIES. ImportHandler
-	 * appends an ObjectEntity in two places and a bare id in two others
-	 * (`$result['objects'][] = $existingObject->getId()`), so a
-	 * descriptor that carries seed objects reached
+	 * `$result['objects']` WAS NOT UNIFORMLY ENTITIES. ImportHandler
+	 * appended an ObjectEntity in two places and a bare id in two others
+	 * (the seed paths), so a descriptor that carries seed objects reached
 	 * `$obj->getId()` on an int and died with a TypeError. That is an
 	 * `Error`, not an `Exception`, so the catch in import() did not see it
 	 * either: the endpoint answered 500 with Nextcloud's HTML error page
 	 * instead of the JSON it documents. Measured on stackiq's register,
 	 * whose import was the only one of eighteen to fail this way.
+	 *
+	 * ImportHandler now records the entity at every site; the imported-id reader still takes
+	 * either shape, so this link never depends on which one a producer hands it.
 	 *
 	 * @param Configuration $configuration The imported configuration.
 	 * @param array         $result        The import result.
@@ -557,9 +429,9 @@ class ConfigurationsController extends Controller {
 	 * @return void
 	 */
 	private function linkImportedEntities(Configuration $configuration, array $result): void {
-		$registerIds = self::idsOf(items: $result['registers']);
-		$schemaIds = self::idsOf(items: $result['schemas']);
-		$objectIds = self::idsOf(items: $result['objects']);
+		$registerIds = $this->services->importedIds->of(items: $result['registers']);
+		$schemaIds = $this->services->importedIds->of(items: $result['schemas']);
+		$objectIds = $this->services->importedIds->of(items: $result['objects']);
 
 		$configuration->setRegisters(array_values(array_unique($registerIds)));
 		$configuration->setSchemas(array_values(array_unique($schemaIds)));
@@ -567,51 +439,4 @@ class ConfigurationsController extends Controller {
 		$this->configurationMapper->update($configuration);
 	}//end linkImportedEntities()
 
-	/**
-	 * The ids of an import result list, whether it holds entities or ids.
-	 *
-	 * @param mixed $items Entities, ids, or a mix of the two.
-	 *
-	 * @return array<int, int|string> The ids, with anything unusable dropped.
-	 *
-	 * @spec openspec/changes/a-configuration-import-500s-on-a-descriptor-with-objects/specs/configuration-import/spec.md#requirement-the-import-endpoint-answers-in-json-req-cim-001
-	 */
-	private static function idsOf(mixed $items): array {
-		if (is_array($items) === false) {
-			return [];
-		}
-
-		$ids = [];
-		foreach ($items as $item) {
-			if (self::isEntityWithId(item: $item) === true) {
-				$ids[] = $item->getId();
-			} elseif (self::isBareId(item: $item) === true) {
-				$ids[] = $item;
-			}
-		}
-
-		return $ids;
-	}//end idsOf()
-
-	/**
-	 * Whether an import result item is an entity that carries its id.
-	 *
-	 * @param mixed $item The import result item.
-	 *
-	 * @return bool True for an object with a getId() method.
-	 */
-	private static function isEntityWithId(mixed $item): bool {
-		return is_object($item) === true && method_exists($item, 'getId') === true;
-	}//end isEntityWithId()
-
-	/**
-	 * Whether an import result item is a bare id.
-	 *
-	 * @param mixed $item The import result item.
-	 *
-	 * @return bool True for an int or string.
-	 */
-	private static function isBareId(mixed $item): bool {
-		return is_int($item) === true || is_string($item) === true;
-	}//end isBareId()
 }//end class

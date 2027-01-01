@@ -37,13 +37,13 @@ final class SlaAddition {
 	 * @param DateTimeImmutable    $start     The start instant.
 	 * @param float                $value     The amount; negative subtracts.
 	 * @param string               $unit      The unit.
-	 * @param WorkingCalendar|null $calendar  The resolved calendar, when one was given.
+	 * @param WorkingCalendarInterface|null $calendar  The resolved calendar, when one was given.
 	 */
 	public function __construct(
 		public readonly DateTimeImmutable $start,
 		public readonly float $value,
 		public readonly string $unit,
-		private readonly ?WorkingCalendar $calendar,
+		private readonly ?WorkingCalendarInterface $calendar,
 	) {
 
 	}//end __construct()
@@ -57,13 +57,13 @@ final class SlaAddition {
 	 * have to invent one to say "two days"; the units that DO need one
 	 * refuse here rather than quietly computing a different deadline.
 	 *
-	 * @return WorkingCalendar The calendar.
+	 * @return WorkingCalendarInterface The calendar.
 	 *
 	 * @throws FlowTimerValidationException When none was given.
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-business-time-is-measured-against-one-resolvable-working-calendar
 	 */
-	public function calendar(): WorkingCalendar {
+	public function calendar(): WorkingCalendarInterface {
 		if ($this->calendar === null) {
 			throw new FlowTimerValidationException(
 				message: sprintf(
@@ -85,11 +85,11 @@ final class SlaAddition {
 	 * escalation rung needs it, the backward path keeps the wall clock it has
 	 * always had, and says so rather than pretending to be window-aware.
 	 *
-	 * @return WorkingCalendar|null The calendar, or null for wall-clock hours.
+	 * @return WorkingCalendarInterface|null The calendar, or null for wall-clock hours.
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-business-time-is-measured-against-one-resolvable-working-calendar
 	 */
-	public function serviceHoursCalendar(): ?WorkingCalendar {
+	public function serviceHoursCalendar(): ?WorkingCalendarInterface {
 		if ($this->calendar !== null && $this->value > 0 && $this->calendar->getServiceHours()->areDeclared() === true) {
 			return $this->calendar;
 		}
@@ -158,35 +158,36 @@ final class SlaAddition {
 	 * The rule NAME comes from the calendar's own `nonWorkingDates()`, the same
 	 * map `isWorkingDay()` consults, so the diagnostic cannot name a rule the
 	 * engine did not apply. A day that is non-working because the working week
-	 * does not include it has no rule, and the collector calls that `weekend`.
+	 * does not include it has no rule, and is called `weekend`.
 	 *
 	 * @param DateTimeImmutable  $day       The day examined.
 	 * @param WalkCollector|null $collector Records the walk when a diagnostic is asking.
 	 *
 	 * @return boolean True when it is a working day.
 	 *
-	 * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public function examine(DateTimeImmutable $day, ?WalkCollector $collector): bool {
 		$working = $this->calendar()->isWorkingDay($day);
-		$collector?->examine(day: $day, kind: WalkCollector::kindOf(counted: $working, rule: $this->skipRule(day: $day, counted: $working)));
+		$collector?->examine(day: $day, kind: $this->dayKind(day: $day, counted: $working));
 
 		return $working;
 	}//end examine()
 
 	/**
-	 * The calendar rule that made a day non-working, if any.
+	 * What a day was for the walk: working, or the calendar rule (or the weekend) that skipped it.
 	 *
 	 * @param DateTimeImmutable $day     The day.
 	 * @param bool              $counted Whether it counted.
 	 *
-	 * @return string|null The rule name, or null for a working day or a weekend.
+	 * @return string `working`, the rule's name, or `weekend`.
 	 */
-	private function skipRule(DateTimeImmutable $day, bool $counted): ?string {
+	private function dayKind(DateTimeImmutable $day, bool $counted): string {
 		if ($counted === true) {
-			return null;
+			return WalkCollector::WORKING;
 		}
 
-		return ($this->calendar()->nonWorkingDates(year: (int)$day->format('Y'))[$day->format('Y-m-d')] ?? null);
-	}//end skipRule()
+		return ($this->calendar()->nonWorkingDates(year: (int)$day->format('Y'))[$day->format('Y-m-d')] ?? WalkCollector::WEEKEND);
+	}//end dayKind()
 }//end class

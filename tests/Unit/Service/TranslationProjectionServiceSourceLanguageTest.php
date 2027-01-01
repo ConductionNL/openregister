@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-2
+ * @spec openspec/specs/i18n-source-of-truth/spec.md
  */
 
 declare(strict_types=1);
@@ -23,15 +23,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\TranslationMapper;
-use OCA\OpenRegister\Service\Object\TranslationHandler;
-use OCA\OpenRegister\Service\RegisterSchemaMappers;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
 use OCA\OpenRegister\Service\SourceLanguageLookup;
 use OCA\OpenRegister\Service\TranslationProjectionService;
-use OCA\OpenRegister\Service\TranslationStores;
+use OCA\OpenRegister\Service\TranslationRows;
+use OCA\OpenRegister\Service\TranslationTargets;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -53,9 +52,9 @@ class TranslationProjectionServiceSourceLanguageTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->service = new TranslationProjectionService(
-			new TranslationStores($this->createMock(TranslationMapper::class), $this->createMock(TranslationHandler::class)),
-			new RegisterSchemaMappers($this->createMock(RegisterMapper::class), $this->createMock(SchemaMapper::class)),
-			$this->createMock(IUserSession::class),
+			new TranslationRows($this->createMock(TranslationMapper::class), $this->createMock(IUserSession::class), new NullLogger()),
+			$this->createMock(ObjectReaderInterface::class),
+			new TranslationTargets($this->createMock(SchemaLookupInterface::class)),
 			new NullLogger()
 		);
 

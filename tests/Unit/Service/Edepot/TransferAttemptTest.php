@@ -23,11 +23,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Edepot;
 
 use OCA\OpenRegister\Service\Edepot\TransferAttempt;
 use OCA\OpenRegister\Service\Edepot\Transport\TransportInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Edepot\TransferAttempt
- */
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\TransferAttempt::class)]
 class TransferAttemptTest extends TestCase {
 
 	public function testAnAttemptIsAppendedAndEarlierAttemptsAreKept(): void {
@@ -57,6 +56,6 @@ class TransferAttemptTest extends TestCase {
 		$list = $attempt->recordOutcome(outcome: 'completed', error: null);
 
 		$this->assertCount(1, $list['attempts']);
-		$this->assertNull($list['attempts'][0]['error']);
+		$this->assertArrayNotHasKey('error', $list['attempts'][0], 'a successful attempt carries no error, which the schema would refuse as null');
 	}
 }//end class

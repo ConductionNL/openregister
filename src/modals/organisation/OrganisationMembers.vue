@@ -9,13 +9,13 @@
 				<template #icon>
 					<AccountPlus :size="20" />
 				</template>
-				{{ t('openregister', 'Add User') }}
+				{{ t('openregister', 'Add user') }}
 			</NcButton>
 		</div>
 
 		<div v-if="state.loadingUsers" class="loading-users">
 			<NcLoadingIcon :size="20" />
-			<span>{{ t('openregister', 'Loading users...') }}</span>
+			<span>{{ t('openregister', 'Loading users…') }}</span>
 		</div>
 
 		<div v-else-if="members.length > 0" class="users-list">

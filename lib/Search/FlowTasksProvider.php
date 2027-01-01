@@ -19,31 +19,19 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-task-search-provider/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-30-flow-task-search-provider/tasks.md#task-2.1
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search;
 
-use OCA\OpenRegister\Db\TaskInboxAudience;
-use OCA\OpenRegister\Db\TaskInboxCriteria;
-use OCA\OpenRegister\Db\TaskInboxFilter;
-use OCA\OpenRegister\Db\TaskInboxOrder;
-use OCA\OpenRegister\Db\TaskInboxSelection;
-use OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface;
-use OCA\OpenRegister\Service\Task\TaskInboxPage;
 use OCA\OpenRegister\Service\Task\TaskInboxServiceInterface;
-use OCP\IDateTimeFormatter;
-use OCP\IGroupManager;
-use OCP\IL10N;
-use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\Search\IFilteringProvider;
 use OCP\Search\ISearchQuery;
 use OCP\Search\SearchResult;
-use OCP\Search\SearchResultEntry;
-use Throwable;
+use Psr\Container\ContainerInterface;
 
 /**
  * The flow tasks a user would see in their inbox, matched on title and description.
@@ -54,7 +42,7 @@ use Throwable;
  * anyone else (`isAdmin: false`): their `all` would be the whole instance's
  * work, and the search bar lists what is theirs to do.
  *
- * @spec openspec/changes/flow-task-search-provider/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-30-flow-task-search-provider/tasks.md#task-2.1
  */
 class FlowTasksProvider implements IFilteringProvider {
 
@@ -64,32 +52,56 @@ class FlowTasksProvider implements IFilteringProvider {
 	public const PAGE_LIMIT = 10;
 
 	/**
+	 * The inbox query, resolved on the first search.
+	 *
+	 * @var TaskInboxServiceInterface|null
+	 */
+	private ?TaskInboxServiceInterface $inbox = null;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param TaskInboxServiceInterface $inbox         The inbox query.
-	 * @param IGroupManager             $groupManager  The searcher's groups.
-	 * @param IL10N                     $l10n          Translations.
-	 * @param IURLGenerator             $urlGenerator  The task page link and icon.
-	 * @param IDateTimeFormatter        $dateFormatter The due date in the user's format.
-	 * @param DeepLinkRegistryServiceInterface|null $deepLinks  The subject app's own task route, when it registered one (design D-3).
+	 * The inbox comes from the container on the first search, not here:
+	 * Nextcloud's SearchComposer constructs every search provider registered
+	 * before the one a request asks for, so every unified-search request for a
+	 * later provider built the inbox and its object service (~10 ms).
+	 *
+	 * @param ContainerInterface $container Resolves the inbox query.
+	 * @param FlowTaskInboxQuery $query     The searcher's inbox read.
+	 * @param FlowTaskEntries    $entries   The heading and one result per inbox row.
+	 * @param FlowTaskLinks      $links     Where each result opens (design D-3).
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
 	public function __construct(
-		private readonly TaskInboxServiceInterface $inbox,
-		private readonly IGroupManager $groupManager,
-		private readonly IL10N $l10n,
-		private readonly IURLGenerator $urlGenerator,
-		private readonly IDateTimeFormatter $dateFormatter,
-		private readonly ?DeepLinkRegistryServiceInterface $deepLinks = null,
+		private readonly ContainerInterface $container,
+		private readonly FlowTaskInboxQuery $query,
+		private readonly FlowTaskEntries $entries,
+		private readonly FlowTaskLinks $links,
 	) {
 	}//end __construct()
+
+	/**
+	 * The inbox query.
+	 *
+	 * @return TaskInboxServiceInterface The inbox.
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
+	 */
+	private function inbox(): TaskInboxServiceInterface {
+		return $this->inbox ??= $this->container->get(TaskInboxServiceInterface::class);
+	}//end inbox()
 
 	/**
 	 * The provider id.
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-30-flow-task-search-provider/tasks.md#task-2.1
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister_flow_tasks';
 	}//end getId()
@@ -99,10 +111,13 @@ class FlowTasksProvider implements IFilteringProvider {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-30-flow-task-search-provider/tasks.md#task-2.1
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
+	#[\Override]
 	public function getName(): string {
-		return $this->l10n->t('Tasks');
+		return $this->entries->heading();
 	}//end getName()
 
 	/**
@@ -115,8 +130,11 @@ class FlowTasksProvider implements IFilteringProvider {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-30-flow-task-search-provider/tasks.md#task-2.1
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
+	#[\Override]
 	public function getOrder(string $route, array $routeParameters): ?int {
 		unset($route, $routeParameters);
 		return 11;
@@ -127,8 +145,11 @@ class FlowTasksProvider implements IFilteringProvider {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-30-flow-task-search-provider/tasks.md#task-2.1
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
+	#[\Override]
 	public function getSupportedFilters(): array {
 		return ['term'];
 	}//end getSupportedFilters()
@@ -138,8 +159,11 @@ class FlowTasksProvider implements IFilteringProvider {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-30-flow-task-search-provider/tasks.md#task-2.1
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
+	#[\Override]
 	public function getAlternateIds(): array {
 		return [];
 	}//end getAlternateIds()
@@ -147,10 +171,13 @@ class FlowTasksProvider implements IFilteringProvider {
 	/**
 	 * None.
 	 *
-	 * @return array<int, mixed>
+	 * @return list<\OCP\Search\FilterDefinition>
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-30-flow-task-search-provider/tasks.md#task-2.1
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
+	#[\Override]
 	public function getCustomFilters(): array {
 		return [];
 	}//end getCustomFilters()
@@ -165,150 +192,42 @@ class FlowTasksProvider implements IFilteringProvider {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) SearchResult::complete/paginated is the Nextcloud search pattern
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-30-flow-task-search-provider/tasks.md#task-2.1
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
+	#[\Override]
 	public function search(IUser $user, ISearchQuery $query): SearchResult {
 		$term = trim($query->getTerm());
 		if ($term === '') {
 			return SearchResult::complete($this->getName(), []);
 		}
 
-		$offset = 0;
-		$cursor = $query->getCursor();
-		if (is_numeric($cursor) === true) {
-			$offset = max(0, (int) $cursor);
-		}
+		$page  = $this->query->page(query: $query);
+		$found = $this->inbox()->inbox(criteria: $this->query->criteria(user: $user, term: $term), page: $page);
 
-		$limit = max(1, min($query->getLimit(), self::PAGE_LIMIT));
-		$page  = $this->inbox->inbox(criteria: $this->criteria(user: $user, term: $term), page: new TaskInboxPage(limit: $limit, offset: $offset));
-
-		$entries = array_map(fn (array $row): SearchResultEntry => $this->entry(row: $row), $page['results']);
-		if (($offset + count($entries)) < $page['total']) {
-			return SearchResult::paginated($this->getName(), $entries, $offset + count($entries));
+		$entries = $this->entriesOf(rows: $found['results']);
+		$next    = $page->offset + count($entries);
+		if ($next < $found['total']) {
+			return SearchResult::paginated($this->getName(), $entries, $next);
 		}
 
 		return SearchResult::complete($this->getName(), $entries);
 	}//end search()
 
 	/**
-	 * The inbox read for this searcher and term (design D-1).
+	 * One result per inbox row, each opening where its task opens.
 	 *
-	 * @param IUser  $user The searcher.
-	 * @param string $term The term.
+	 * @param array<int, array<string, mixed>> $rows The inbox rows.
 	 *
-	 * @return TaskInboxCriteria
+	 * @return array<int, \OCP\Search\SearchResultEntry> The results.
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-flow-task-search-result-names-the-task-and-opens-it
 	 */
-	private function criteria(IUser $user, string $term): TaskInboxCriteria {
-		return new TaskInboxCriteria(
-			audience: new TaskInboxAudience(
-				uid: $user->getUID(),
-				groupIds: $this->groupManager->getUserGroupIds($user),
-				isAdmin: false,
-				scope: TaskInboxCriteria::SCOPE_ALL,
-			),
-			selection: new TaskInboxSelection(
-				filter: new TaskInboxFilter(term: $term),
-				order: new TaskInboxOrder(openFirst: true),
-			),
+	private function entriesOf(array $rows): array {
+		return array_map(
+			fn (array $row) => $this->entries->entry(row: $row, link: $this->links->forRow(row: $row)),
+			$rows
 		);
-	}//end criteria()
-
-	/**
-	 * One result: the title, `{state} · due {date} · {subject}` and the task page.
-	 *
-	 * @param array<string, mixed> $row An inbox row.
-	 *
-	 * @return SearchResultEntry
-	 */
-	private function entry(array $row): SearchResultEntry {
-		$uuid  = (string) ($row['uuid'] ?? '');
-		$title = (string) ($row['displayTitle'] ?? ($row['title'] ?? ''));
-
-		$entry = new SearchResultEntry(
-			'',
-			$title,
-			$this->subline(row: $row),
-			$this->link(row: $row, uuid: $uuid),
-			'icon-checkmark'
-		);
-		$entry->addAttribute('uuid', $uuid);
-
-		return $entry;
-	}//end entry()
-
-	/**
-	 * The subject app's own task route when it registered one, else OpenRegister's task page (design D-3).
-	 *
-	 * A registry that cannot answer falls back to the task page: the link only
-	 * decides where the task opens, and the task page checks access itself.
-	 *
-	 * @param array<string, mixed> $row  An inbox row.
-	 * @param string               $uuid The task uuid.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/changes/flow-task-search-provider/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
-	 */
-	private function link(array $row, string $uuid): string {
-		$registerId = $row['registerId'] ?? null;
-		$schemaId   = $row['schemaId'] ?? null;
-		if ($this->deepLinks !== null && is_numeric($registerId) === true && is_numeric($schemaId) === true) {
-			try {
-				$url = $this->deepLinks->resolveTaskUrl(registerId: (int) $registerId, schemaId: (int) $schemaId, taskData: $row);
-			} catch (Throwable) {
-				$url = null;
-			}
-
-			if ($url !== null && $url !== '') {
-				return $url;
-			}
-		}
-
-		return $this->urlGenerator->linkToRoute('openregister.task.open', ['uuid' => $uuid]);
-	}//end link()
-
-	/**
-	 * `{state} · due {date} · {subject title}` (design D-4); overdue says so in the state word.
-	 *
-	 * @param array<string, mixed> $row An inbox row.
-	 *
-	 * @return string
-	 */
-	private function subline(array $row): string {
-		$parts = [$this->stateWord(row: $row)];
-
-		$due = strtotime((string) ($row['dueAt'] ?? ''));
-		if ($due !== false) {
-			$parts[] = $this->l10n->t('due %s', [$this->dateFormatter->formatDate($due)]);
-		}
-
-		$subject = $row['subject'] ?? null;
-		if (is_array($subject) === true && trim((string) ($subject['title'] ?? '')) !== '') {
-			$parts[] = trim((string) $subject['title']);
-		}
-
-		return implode(' · ', array_filter($parts));
-	}//end subline()
-
-	/**
-	 * The state as people read it.
-	 *
-	 * @param array<string, mixed> $row An inbox row.
-	 *
-	 * @return string
-	 */
-	private function stateWord(array $row): string {
-		if (($row['overdue'] ?? false) === true) {
-			return $this->l10n->t('Overdue');
-		}
-
-		return match ((string) ($row['state'] ?? '')) {
-			'available', 'enabled' => $this->l10n->t('Open'),
-			'active' => $this->l10n->t('In progress'),
-			'completed' => $this->l10n->t('Done'),
-			'terminated' => $this->l10n->t('Stopped'),
-			'disabled' => $this->l10n->t('Skipped'),
-			default => (string) ($row['state'] ?? ''),
-		};
-	}//end stateWord()
+	}//end entriesOf()
 }//end class

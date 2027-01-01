@@ -108,7 +108,6 @@ class RelatedRowFilterParser {
 	 * @throws InvalidArgumentException When a block is unusable.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
-	 * @spec openspec/changes/query-referenced-schema-rows/specs/zoeken-filteren/spec.md
 	 */
 	public function parse(array $query): array {
 		$raw = ($query[$this->key] ?? null);
@@ -118,18 +117,15 @@ class RelatedRowFilterParser {
 
 		$this->assertSchemaBlocks(raw: $raw);
 
-		$filters = [];
+		$perSchema = [];
 		foreach ($raw as $schema => $byForeignKey) {
-			$filters = array_merge(
-				$filters,
-				$this->filtersForSchema(
-					schemaSlug: $this->schemaSlug(schema: $schema, byForeignKey: $byForeignKey),
-					byForeignKey: $byForeignKey
-				)
+			$perSchema[] = $this->filtersForSchema(
+				schemaSlug: $this->schemaSlug(schema: $schema, byForeignKey: $byForeignKey),
+				byForeignKey: $byForeignKey
 			);
 		}
 
-		return $filters;
+		return array_merge(...$perSchema);
 	}//end parse()
 
 	/**
@@ -181,7 +177,7 @@ class RelatedRowFilterParser {
 	 *
 	 * @return string RelatedRowFilter::DIRECTION_FORWARD for `_referenced`, else inverse.
 	 *
-	 * @spec openspec/changes/query-referenced-schema-rows/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function direction(): string {
 		if ($this->key === self::FORWARD_KEY) {

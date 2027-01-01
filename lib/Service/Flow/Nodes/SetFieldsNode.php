@@ -64,6 +64,7 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 	 *
 	 * @return string The id.
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister.set-fields';
 	}//end getId()
@@ -73,6 +74,7 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 	 *
 	 * @return string The display name.
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Edit fields');
 	}//end getDisplayName()
@@ -82,6 +84,7 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 	 *
 	 * @return string The description.
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Set, rename or remove fields on every item passing through.');
 	}//end getDescription()
@@ -91,6 +94,7 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 	 *
 	 * @return string The icon URL.
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/rename.svg');
 	}//end getIcon()
@@ -106,8 +110,9 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 	 *
 	 * @spec openspec/specs/flow-preflight/spec.md
 	 */
+	#[\Override]
 	public function configKeys(): array {
-		return ['set', 'compute', 'rename', 'remove', 'keepOnlySet'];
+		return ['set', 'compute', 'rename', 'remove', 'keepOnlySet', 'count'];
 	}//end configKeys()
 
 	/**
@@ -119,9 +124,10 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 	 *
 	 * @return array<int, array<string, mixed>> The field descriptions.
 	 *
-	 * @spec openspec/changes/flow-node-config-forms/tasks.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
 	 */
+	#[\Override]
 	public function configForm(): array {
 		return [
 			[
@@ -153,6 +159,7 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 	 *
 	 * @throws UnexpectedValueException When nothing is configured.
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		$this->assertSomethingConfigured(config: $config);
 
@@ -160,6 +167,7 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 		$this->assertPathsAreNamed(bag: (array)($config['set'] ?? []), key: 'set');
 		$this->assertPathsAreNamed(bag: $compute, key: 'compute');
 		$this->assertExpressionsAreValid(compute: $compute);
+		$this->assertExpressionsAreValid(compute: (array)($config['count'] ?? []));
 
 	}//end validateConfig()
 
@@ -205,7 +213,7 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 	 */
 	private function assertExpressionsAreValid(array $compute): void {
 		foreach ($compute as $field => $logic) {
-			if (FlowExpression::isValid(logic: $logic) === false) {
+			if ((new FlowExpression())->isValid(logic: $logic) === false) {
 				throw new UnexpectedValueException(
 					$this->l10n->t('The expression for computed field "%s" is not valid.', [(string)$field])
 				);
@@ -232,8 +240,10 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 		$config = $call->config;
 		$context = $call->context;
 		$plan = new SetFieldsPlan(config: $config, context: $context, itemCount: count($items));
+		$out = $this->reshapeEach(plan: $plan, items: $items);
+		$plan->count(items: $out);
 
-		return $this->reshapeEach(plan: $plan, items: $items);
+		return $out;
 	}//end execute()
 
 	/**
@@ -243,6 +253,8 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 	 * @param array         $items The input items.
 	 *
 	 * @return array The output items, one per input item.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function reshapeEach(SetFieldsPlan $plan, array $items): array {
 		$out = [];
@@ -370,6 +382,9 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 	 * @throws UnexpectedValueException When a path segment cannot be rendered.
 	 *
 	 * @spec openspec/specs/flow-nodes/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowFieldPath is a stateless helper over its arguments; there is nothing to inject.
+	 * FlowValueTemplate is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function applySet(array &$json, array $set): void {
 		foreach ($set as $field => $value) {
@@ -415,7 +430,7 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 				json: $json,
 				write: new FieldAssignment(
 					path: $this->renderPath(path: (string)$field, json: $json),
-					value: FlowExpression::evaluate(logic: $logic, data: $this->expressionData(json: $json, plan: $plan))
+					value: (new FlowExpression())->evaluate(logic: $logic, data: $this->expressionData(json: $json, plan: $plan))
 				)
 			);
 		}
@@ -433,7 +448,7 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 	 * @spec openspec/specs/flow-nodes/spec.md
 	 */
 	private function expressionData(array $json, SetFieldsPlan $plan): array {
-		return FlowExpression::documentFor(
+		return (new FlowExpression())->documentFor(
 			item: [FlowItems::JSON => $json],
 			options: new FlowExpressionDataOptions(
 				itemIndex: $plan->itemIndex(),
@@ -494,6 +509,8 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 	 * @throws UnexpectedValueException When the segment renders empty or introduces a dot.
 	 *
 	 * @spec openspec/specs/flow-nodes/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowValueTemplate is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function renderSegment(string $segment, array $json): string {
 		if (str_contains($segment, '{{') === false) {
@@ -618,8 +635,9 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 	 *
 	 * @return string The BPMN kind.
 	 *
-	 * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
+	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
+	#[\Override]
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_SCRIPT_TASK;
 

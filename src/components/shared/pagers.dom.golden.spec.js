@@ -19,7 +19,8 @@ jest.mock('@nextcloud/vue', () => ({
 		name: 'NcButton',
 		props: { disabled: { type: Boolean, default: false } },
 		emits: ['click'],
-		template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+		template:
+			'<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
 	},
 }))
 
@@ -38,7 +39,9 @@ describe.each(Object.keys(pagers))('%s', (key) => {
 	})
 
 	it('emits previous and next from its buttons', async () => {
-		const wrapper = mount(component, { props: { offset: 20, limit: 20, total: 45 } })
+		const wrapper = mount(component, {
+			props: { offset: 20, limit: 20, total: 45 },
+		})
 		const buttons = wrapper.findAll('button')
 		await buttons[0].trigger('click')
 		await buttons[1].trigger('click')

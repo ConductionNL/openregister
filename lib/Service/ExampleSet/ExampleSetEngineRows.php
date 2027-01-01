@@ -29,8 +29,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
-use DateTimeImmutable;
-use Throwable;
 
 /**
  * One kind of row an example set writes through an OpenRegister service: the
@@ -66,6 +64,59 @@ abstract class ExampleSetEngineRows {
 		'accessLinks',
 		'grants',
 	];
+
+	/**
+	 * The object a row names, read as an install reads it (unscoped). Null when the uuid is blank or the read fails.
+	 *
+	 * @param object $container The container that hands out the object layer.
+	 * @param string $uuid      The object's uuid from the row.
+	 *
+	 * @return object|null
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-its-objects-a-history-by-named-people
+	 */
+	protected function objectOfRow(object $container, string $uuid): ?object {
+		return (new ExampleSetEngineReads())->object(container: $container, uuid: $uuid);
+	}//end objectOfRow()
+
+	/**
+	 * Why a date field cannot be used, or '': not a date, or (for an end) before the install day.
+	 *
+	 * @param string         $field The field name.
+	 * @param ExampleSetDate $date  The filled value and, for an end, the install day it may not lie before.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
+	 */
+	protected function dateRefusal(string $field, ExampleSetDate $date): string {
+		return (new ExampleSetEngineReads())->dateRefusal(field: $field, date: $date);
+	}//end dateRefusal()
+
+	/**
+	 * The first refusal among a row's filled date fields, in the order given, or ''.
+	 *
+	 * @param array<string, mixed> $data   The filled fields.
+	 * @param array<string, mixed> $bounds Per date field, the install day it may not lie before, or null for a start.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
+	 */
+	protected function firstDateRefusal(array $data, array $bounds): string {
+		foreach ($bounds as $field => $notBefore) {
+			if (isset($data[$field]) === false) {
+				continue;
+			}
+
+			$why = $this->dateRefusal(field: (string) $field, date: new ExampleSetDate(value: $data[$field], notBefore: $notBefore));
+			if ($why !== '') {
+				return $why;
+			}
+		}
+
+		return '';
+	}//end firstDateRefusal()
 
 	/**
 	 * The fragment part and record part this kind lives in (`tasks`, `views`).
@@ -108,7 +159,7 @@ abstract class ExampleSetEngineRows {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $context is the contract for the kinds that override this.
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
 	protected function refusalIn(FilledRow $row, array $context): string {
 		return $this->refusal(data: $row->data, users: $row->users);
@@ -122,7 +173,7 @@ abstract class ExampleSetEngineRows {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
 	protected function isObjectOfSet(mixed $uuid, array $context): bool {
 		if (is_string($uuid) === false || $uuid === '') {
@@ -149,92 +200,6 @@ abstract class ExampleSetEngineRows {
 	private function carries(mixed $object, string $uuid): bool {
 		return is_array($object) === true && in_array($uuid, [($object['id'] ?? null), ($object['uuid'] ?? null)], true) === true;
 	}//end carries()
-
-	/**
-	 * Why a date field cannot be used, or '': not a date, or (for an end) before the install day.
-	 *
-	 * @param string               $field   The field name.
-	 * @param mixed                $value   The filled value.
-	 * @param array<string, mixed> $context The context; `today` is the install day.
-	 * @param bool                 $isEnd   Whether the date is an end, which may not lie before the install day.
-	 *
-	 * @return string
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) An end and a start differ in one rule only; both callers name it.
-	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
-	 */
-	protected function dateRefusal(string $field, mixed $value, array $context, bool $isEnd): string {
-		$moment = $this->momentOf(value: $value);
-		if ($moment === null) {
-			return $this->notADate(field: $field, value: $value);
-		}
-
-		if ($isEnd === true && $this->beforeDay(moment: $moment, today: ($context['today'] ?? null)) === true) {
-			return $field.' "'.$value.'" lies before the install day';
-		}
-
-		return '';
-	}//end dateRefusal()
-
-	/**
-	 * The moment a declared date names, or null when it names none.
-	 *
-	 * @param mixed $value The declared value.
-	 *
-	 * @return DateTimeImmutable|null
-	 */
-	private function momentOf(mixed $value): ?DateTimeImmutable {
-		if ($this->isBlank(value: $value) === true) {
-			return null;
-		}
-
-		try {
-			return new DateTimeImmutable($value);
-		} catch (Throwable) {
-			return null;
-		}
-	}//end momentOf()
-
-	/**
-	 * The refusal for a value that is not a date: blank, or not parseable.
-	 *
-	 * @param string $field The field.
-	 * @param mixed  $value The declared value.
-	 *
-	 * @return string
-	 */
-	private function notADate(string $field, mixed $value): string {
-		if ($this->isBlank(value: $value) === true) {
-			return $field.' is not a date';
-		}
-
-		return $field.' "'.$value.'" is not a date';
-	}//end notADate()
-
-	/**
-	 * Whether a filled value is no text, or only blanks.
-	 *
-	 * @param mixed $value The filled value.
-	 *
-	 * @return bool
-	 */
-	private function isBlank(mixed $value): bool {
-		return is_string($value) === false || trim($value) === '';
-	}//end isBlank()
-
-	/**
-	 * Whether a moment lies on a day before the install day, in the install day's zone; false without an install day.
-	 *
-	 * @param DateTimeImmutable $moment The moment.
-	 * @param mixed             $today  The install day, or null.
-	 *
-	 * @return bool
-	 */
-	private function beforeDay(DateTimeImmutable $moment, mixed $today): bool {
-		return $today instanceof DateTimeImmutable === true
-			&& $moment->setTimezone($today->getTimezone())->format('Y-m-d') < $today->format('Y-m-d');
-	}//end beforeDay()
 
 	/**
 	 * Write one row.
@@ -368,15 +333,12 @@ abstract class ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-saved-views-for-the-sets-own-accounts
 	 * @spec openspec/specs/example-sets/spec.md#requirement-the-record-lets-go-of-a-held-entry-the-set-no-longer-declares
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ExampleSetRecord::letGoUndeclared() is a pure function of its arguments, shared by every part.
 	 */
 	public function installFragment(ExampleSetFragmentWrite $write, RecordLedger $ledger): bool {
 		$fragment = $write->fragment;
 		$install  = new ExampleSetRowInstall(rows: $this, refusal: $this->refusalIn(...), fill: $this->fillContext(...), values: $write->values);
 		$changed  = $install->fragment(write: $write, ledger: $ledger);
-		$part     = new ExampleSetRecordPart(part: $this->part(), noun: $this->noun());
-		if (ExampleSetRecord::letGoUndeclared(declaring: new FragmentPart(fragment: $fragment, part: $part), ledger: $ledger) === true) {
+		if ((new ExampleSetLetGo())->undeclared(fragment: $fragment, part: $this->part(), noun: $this->noun(), ledger: $ledger) === true) {
 			$changed = true;
 		}
 

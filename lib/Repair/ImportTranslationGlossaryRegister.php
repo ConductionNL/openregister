@@ -23,19 +23,19 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/ai-translation-with-a-glossary/specs
+ * @spec openspec/specs/register-i18n/spec.md#requirement-a-shared-glossary-and-style-guide-steer-the-translation
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
-use OCA\OpenRegister\Service\Configuration\DescriptorConfigIdsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Configuration\DescriptorConfigIdsInterface;
 
 /**
  * Imports the translation glossary register descriptor idempotently.
  *
- * @spec openspec/changes/ai-translation-with-a-glossary/specs
+ * @spec openspec/specs/register-i18n/spec.md#requirement-a-shared-glossary-and-style-guide-steer-the-translation
  *
  * @psalm-suppress UnusedClass Instantiated by the NC repair framework (appinfo/info.xml).
  */
@@ -47,12 +47,6 @@ class ImportTranslationGlossaryRegister extends AbstractRegisterImportStep {
 	 */
 	protected const REGISTER_PATH = '/lib/Settings/translation_glossary_register.json';
 
-	/**
-	 * Descriptor version passed to the importer's version_compare gate.
-	 *
-	 * @var string
-	 */
-	protected const REGISTER_VERSION = '1.0.0';
 
 	/**
 	 * Name of the register in the step's output lines.
@@ -80,8 +74,9 @@ class ImportTranslationGlossaryRegister extends AbstractRegisterImportStep {
 	 *
 	 * @return string The step name.
 	 *
-	 * @spec openspec/changes/ai-translation-with-a-glossary/specs
+	 * @spec openspec/specs/register-i18n/spec.md#requirement-a-shared-glossary-and-style-guide-steer-the-translation
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Import OpenRegister translation-glossary register (glossary terms and style guides for AI translation)';
 	}//end getName()

@@ -23,6 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Db\ContentReportMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditExportFormatterInterface;
+use OCA\OpenRegister\Service\LogExportFormatter;
 use OCA\OpenRegister\Db\ContentReportMapperInterface;
 use OCA\OpenRegister\Db\ComplianceMapperRegistrar;
 use OCA\OpenRegister\Service\Audit\AuditSink;
@@ -41,18 +43,17 @@ use OCA\OpenRegister\Service\AuditHashService;
 use OCA\OpenRegister\Service\AuditHashServiceInterface;
 use OCA\OpenRegister\Service\AuditQueryService;
 use OCA\OpenRegister\Service\AuditQueryServiceInterface;
-use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\ComplianceServiceBindings;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealTrailMasker;
-use OCA\OpenRegister\Service\Rbac\ExplicitRevealTrailMaskerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExplicitRevealTrailMaskerInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class C01AuditInterfaceBindingsTest extends TestCase {
 
 	/**
@@ -68,16 +69,17 @@ final class C01AuditInterfaceBindingsTest extends TestCase {
 	 * @var array<class-string, array{class-string, class-string}>
 	 */
 	private const CLASSES = [
-		AuditHashService::class => [AuditHashServiceInterface::class, ContractBindings::class],
-		AuditQueryService::class => [AuditQueryServiceInterface::class, ContractBindings::class],
-		AuditSink::class => [AuditSinkInterface::class, ContractBindings::class],
-		AuditSinkStatus::class => [AuditSinkStatusInterface::class, ContractBindings::class],
-		AuditTrailPageService::class => [AuditTrailPageServiceInterface::class, ContractBindings::class],
+		AuditHashService::class => [AuditHashServiceInterface::class, ComplianceServiceBindings::class],
+		AuditQueryService::class => [AuditQueryServiceInterface::class, ComplianceServiceBindings::class],
+		AuditSink::class => [AuditSinkInterface::class, ComplianceServiceBindings::class],
+		AuditSinkStatus::class => [AuditSinkStatusInterface::class, ComplianceServiceBindings::class],
+		AuditTrailPageService::class => [AuditTrailPageServiceInterface::class, ComplianceServiceBindings::class],
 		ContentReportMapper::class => [ContentReportMapperInterface::class, ComplianceMapperRegistrar::class],
-		ContentReportService::class => [ContentReportServiceInterface::class, ContractBindings::class],
+		ContentReportService::class => [ContentReportServiceInterface::class, ComplianceServiceBindings::class],
 		ExplicitRevealTrailMasker::class => [ExplicitRevealTrailMaskerInterface::class, CoreServiceBindings::class],
-		ObjectHistoryForReaders::class => [ObjectHistoryForReadersInterface::class, ContractBindings::class],
-		ReadableAuditTrailLister::class => [ReadableAuditTrailListerInterface::class, ContractBindings::class],
+		LogExportFormatter::class => [AuditExportFormatterInterface::class, CoreServiceBindings::class],
+		ObjectHistoryForReaders::class => [ObjectHistoryForReadersInterface::class, ComplianceServiceBindings::class],
+		ReadableAuditTrailLister::class => [ReadableAuditTrailListerInterface::class, ComplianceServiceBindings::class],
 	];
 
 	/**
@@ -119,9 +121,9 @@ final class C01AuditInterfaceBindingsTest extends TestCase {
 	#[DataProvider('classes')]
 	public function testTheClassImplementsItsInterface(string $class): void {
 		[$contract, $registrar] = self::CLASSES[$class];
-		$this->assertTrue(condition: interface_exists($contract), message: $contract . ' exists');
-		$this->assertContains(needle: $contract, haystack: class_implements($class), message: $class . ' implements ' . $contract);
-		$this->assertSame(expected: explode('\\', $class)[2], actual: explode('\\', $registrar)[2], message: 'Bound in its own component');
+		$this->assertTrue(interface_exists($contract), $contract . ' exists');
+		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
+		$this->assertSame(explode('\\', $class)[2], explode('\\', $registrar)[2], 'Bound in its own component');
 	}//end testTheClassImplementsItsInterface()
 
 	/**
@@ -134,9 +136,9 @@ final class C01AuditInterfaceBindingsTest extends TestCase {
 	#[DataProvider('classes')]
 	public function testTheInterfaceIsBound(string $class): void {
 		[$contract, $registrar] = self::CLASSES[$class];
-		$bindings = constant($registrar . '::BINDINGS');
-		$this->assertArrayHasKey(key: $contract, array: $bindings);
-		$this->assertSame(expected: $class, actual: $bindings[$contract]);
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
+		$this->assertArrayHasKey($contract, $bindings);
+		$this->assertSame($class, $bindings[$contract]);
 	}//end testTheInterfaceIsBound()
 
 	/**
@@ -155,7 +157,7 @@ final class C01AuditInterfaceBindingsTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: self::KEPT_CALLERS[$class] ?? [], actual: $naming, message: 'Type against ' . self::CLASSES[$class][0] . ' instead.');
+		$this->assertSame(self::KEPT_CALLERS[$class] ?? [], $naming, 'Type against ' . self::CLASSES[$class][0] . ' instead.');
 	}//end testNoOutsideFileNamesTheClass()
 
 	/**

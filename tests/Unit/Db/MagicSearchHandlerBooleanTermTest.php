@@ -37,6 +37,7 @@ use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
 use Doctrine\DBAL\Platforms\PostgreSQL120Platform;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
+use OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
 use OCA\OpenRegister\Db\MagicMapper\SearchLeafScope;
 use OCA\OpenRegister\Db\Schema;
@@ -81,14 +82,20 @@ class MagicSearchHandlerBooleanTermTest extends TestCase {
 			->willReturn($this->createMock(PostgreSQL120Platform::class));
 
 		$this->handler = new MagicSearchHandler(
-			db: $this->db,
-			logger: $this->logger,
-			rbacHandler: $this->createMock(MagicRbacHandler::class),
-			organizationHandler: $this->createMock(MagicOrganizationHandler::class),
-			schemaTypeConverter: new SchemaTypeConverter(),
-			dateTimeNormalizer: new DateTimeNormalizer($this->logger),
-			relatedRows: $this->createMock(RelatedRowQueryApplier::class),
-			searchProfile: new PropertySearchProfile()
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $this->db,
+				logger: $this->logger,
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: new DateTimeNormalizer($this->logger)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			),
+			columns: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns(
+				searchProfile: new PropertySearchProfile()
+			)
 		);
 
 		$this->captured = [];
@@ -100,8 +107,8 @@ class MagicSearchHandlerBooleanTermTest extends TestCase {
 	 * @return Schema The schema double.
 	 */
 	private function makeSchema(?array $properties = null): Schema {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn($properties ?? ['omschrijving' => ['type' => 'string']]);
+		$schema = new Schema();
+		$schema->setProperties($properties ?? ['omschrijving' => ['type' => 'string']]);
 
 		return $schema;
 	}//end makeSchema()
@@ -336,8 +343,8 @@ class MagicSearchHandlerBooleanTermTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheMissingBucketFilterMeansTheSameInBothSpellings(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(['resultType' => ['type' => 'string']]);
+		$schema = new Schema();
+		$schema->setProperties(['resultType' => ['type' => 'string']]);
 
 		// What both spellings become by the time the mapper reads them.
 		$nested = ['resultType' => ['isnull' => 'true']];
@@ -389,6 +396,112 @@ class MagicSearchHandlerBooleanTermTest extends TestCase {
 	}//end testAnExactPropertyComparesTheWholeValue()
 
 	/**
+	 * The live report: an operator-free term on the single-schema path read
+	 * the declaration nowhere, so `_search=ZZQ-SRCH-77` found ZZQ-SRCH-7781.
+	 * The exact column now compares the whole value; the metadata columns and
+	 * an undeclared text column keep the substring.
+	 *
+	 * @return void
+	 */
+	public function testAnExactPropertyComparesTheWholeValueOnAPlainTerm(): void {
+		$properties = [
+			'identifier' => ['type' => 'string', 'matchType' => 'exact'],
+			'omschrijving' => ['type' => 'string'],
+		];
+
+		$sql = $this->queryBuilderSql('ZZQ-SRCH-77', $properties);
+
+		$this->assertStringContainsString('like(LOWER(t."identifier"),zzq-srch-77)', $sql);
+		$this->assertStringNotContainsString('like(LOWER(t."identifier"),%', $sql);
+		$this->assertStringContainsString('like(LOWER(t."omschrijving"),%zzq-srch-77%)', $sql);
+		$this->assertStringContainsString('like(LOWER(t._name),%zzq-srch-77%)', $sql);
+	}//end testAnExactPropertyComparesTheWholeValueOnAPlainTerm()
+
+	/**
+	 * A list property that declares `exact` is searched by its elements: the whole
+	 * term must equal one element, or one value inside an element object, on the
+	 * plain term and on a parsed one. A list that declares nothing stays out.
+	 *
+	 * @return void
+	 */
+	public function testAnExactListPropertyMatchesAWholeElement(): void {
+		$properties = [
+			'formerReferences' => ['type' => 'array', 'matchType' => 'exact', 'items' => ['type' => 'object']],
+			'labels' => ['type' => 'array'],
+		];
+
+		$plain = $this->queryBuilderSql('WOO-2026-A1', $properties);
+		$this->assertStringContainsString('LOWER(t."former_references"::text) LIKE', $plain);
+		$this->assertStringContainsString('%"woo-2026-a1"%', $plain);
+		$this->assertStringNotContainsString('"labels"', $plain);
+
+		$this->captured = [];
+		$parsed = $this->queryBuilderSql('WOO-2026-A1 AND geweigerd', $properties);
+		// A json column has no '' value: it is compared as text, or PostgreSQL refuses the query.
+		$this->assertStringContainsString('LOWER(COALESCE(t."former_references"::text, \'\')) LIKE %"woo-2026-a1"%', $parsed);
+
+		$union = $this->unionSql('WOO-2026-A1 AND geweigerd', $properties);
+		$this->assertStringContainsString("ILIKE '%\"woo-2026-a1\"%'", $union);
+	}//end testAnExactListPropertyMatchesAWholeElement()
+
+	/**
+	 * A prefix column anchors the start on a plain term, and a `_` or `%` the
+	 * user typed is escaped so it matches itself, as on the parsed path.
+	 *
+	 * @return void
+	 */
+	public function testAPrefixPropertyAnchorsTheStartOnAPlainTerm(): void {
+		$properties = ['kenmerk' => ['type' => 'string', 'matchType' => 'prefix']];
+
+		$sql = $this->queryBuilderSql('Zaak_1', $properties);
+
+		$this->assertStringContainsString('like(LOWER(t."kenmerk"),zaak\\_1%)', $sql);
+		$this->assertStringNotContainsString('like(LOWER(t."kenmerk"),%', $sql);
+	}//end testAPrefixPropertyAnchorsTheStartOnAPlainTerm()
+
+	/**
+	 * A fuzzy or full-text declaration keeps the substring on a plain term.
+	 *
+	 * @return void
+	 */
+	public function testAFulltextOrFuzzyPropertyKeepsTheSubstringOnAPlainTerm(): void {
+		$properties = [
+			'naam' => ['type' => 'string', 'matchType' => 'fuzzy'],
+			'tekst' => ['type' => 'string', 'matchType' => 'fulltext'],
+		];
+
+		$sql = $this->queryBuilderSql('jansen', $properties);
+
+		$this->assertStringContainsString('like(LOWER(t."naam"),%jansen%)', $sql);
+		$this->assertStringContainsString('like(LOWER(t."tekst"),%jansen%)', $sql);
+	}//end testAFulltextOrFuzzyPropertyKeepsTheSubstringOnAPlainTerm()
+
+	/**
+	 * A handler built without a search profile keeps the shared substring.
+	 *
+	 * @return void
+	 */
+	public function testAHandlerWithoutAProfileKeepsTheSubstringOnAPlainTerm(): void {
+		$this->handler = new MagicSearchHandler(
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $this->db,
+				logger: $this->logger,
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: new DateTimeNormalizer($this->logger)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			)
+		);
+
+		$sql = $this->queryBuilderSql('ZZQ-SRCH-77', ['identifier' => ['type' => 'string', 'matchType' => 'exact']]);
+
+		$this->assertStringContainsString('like(LOWER(t."identifier"),%zzq-srch-77%)', $sql);
+	}//end testAHandlerWithoutAProfileKeepsTheSubstringOnAPlainTerm()
+
+	/**
 	 * A property declaring `prefix` anchors the start of the value, whatever
 	 * the caller typed around the term.
 	 *
@@ -425,12 +538,45 @@ class MagicSearchHandlerBooleanTermTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFuzzyPropertyUsesSimilarity(): void {
+		$this->trigram(available: true);
 		$properties = ['naam' => ['type' => 'string', 'matchType' => 'fuzzy']];
 
 		$sql = $this->unionSql('jansen AND open', $properties);
 		$this->assertStringContainsString('similarity(', $sql);
 		$this->assertStringContainsString("'jansen'", $sql);
 	}//end testAFuzzyPropertyUsesSimilarity()
+
+	/**
+	 * Without pg_trgm there is no similarity(): a fuzzy property keeps the
+	 * substring match, on both parsed paths, instead of a query PostgreSQL refuses.
+	 *
+	 * @return void
+	 */
+	public function testAFuzzyPropertyWithoutPgTrgmKeepsTheSubstring(): void {
+		$this->trigram(available: false);
+		$properties = ['naam' => ['type' => 'string', 'matchType' => 'fuzzy']];
+
+		$sql = $this->unionSql('jansen AND open', $properties);
+		$this->assertStringNotContainsString('similarity(', $sql);
+		$this->assertStringContainsString("COALESCE(\"naam\"::text, '') ILIKE '%jansen%'", $sql);
+
+		$qbSql = $this->queryBuilderSql('jansen AND open', $properties);
+		$this->assertStringNotContainsString('similarity(', $qbSql);
+		$this->assertStringContainsString('LOWER(COALESCE(t."naam", \'\')) LIKE %jansen%', $qbSql);
+	}//end testAFuzzyPropertyWithoutPgTrgmKeepsTheSubstring()
+
+	/**
+	 * Make the handler's pg_trgm probe answer as given.
+	 *
+	 * @param bool $available Whether pg_trgm is installed.
+	 *
+	 * @return void
+	 */
+	private function trigram(bool $available): void {
+		$probe = new MagicPgTrgmProbe($this->createMock(IDBConnection::class), $this->createMock(LoggerInterface::class));
+		(new \ReflectionProperty($probe, 'available'))->setValue($probe, $available);
+		(new \ReflectionProperty(MagicSearchHandler::class, 'trgmProbe'))->setValue($this->handler, $probe);
+	}//end trigram()
 
 	/**
 	 * A declaration can pull a column into the scan that the old rule left out.
@@ -480,4 +626,53 @@ class MagicSearchHandlerBooleanTermTest extends TestCase {
 		}
 	}//end testAnUndeclaredSchemaScansExactlyWhatItScannedBefore()
 
+	/**
+	 * A melding schema with string, integer and date properties.
+	 *
+	 * @return array<string, array<string, string>>
+	 */
+	private function meldingen(): array {
+		return [
+			'title' => ['type' => 'string'],
+			'description' => ['type' => 'string'],
+			'location' => ['type' => 'string'],
+			'priority' => ['type' => 'integer'],
+			'aanmaakdatum' => ['type' => 'string', 'format' => 'date'],
+		];
+	}//end meldingen()
+
+	/**
+	 * Only string properties and the always-searched metadata columns are scanned; an integer or a date is not.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-full-text-search-across-all-string-properties
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-search-matches-metadata-fields
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-date-formatted-string-properties-excluded-from-text-search
+	 *
+	 * @return void
+	 */
+	public function testOnlyStringColumnsAndTheNameAndSummaryAreScanned(): void {
+		$sql = $this->unionSql('lawaai', $this->meldingen());
+
+		foreach (['"title"', '"description"', '"location"', '_name', '_summary'] as $column) {
+			$this->assertStringContainsString($column . "::text ILIKE '%lawaai%'", $sql);
+		}
+
+		$this->assertStringNotContainsString('priority', $sql);
+		$this->assertStringNotContainsString('aanmaakdatum', $sql);
+	}//end testOnlyStringColumnsAndTheNameAndSummaryAreScanned()
+
+	/**
+	 * Both the column and the term are lower-cased on the QueryBuilder path, so case never decides a match.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-case-insensitive-search
+	 *
+	 * @return void
+	 */
+	public function testSearchIsCaseInsensitive(): void {
+		$sql = $this->queryBuilderSql('Het Centrum', ['title' => ['type' => 'string']]);
+
+		$this->assertStringContainsString('like(LOWER(t.', $sql);
+		$this->assertStringContainsString('%het centrum%', $sql);
+		$this->assertStringNotContainsString('Het Centrum', $sql);
+	}//end testSearchIsCaseInsensitive()
 }//end class

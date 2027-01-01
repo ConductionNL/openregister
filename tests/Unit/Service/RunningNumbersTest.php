@@ -20,16 +20,18 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\RunningNumbersInterface;
+use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\ProcessesServiceBindings;
 use OCA\OpenRegister\Service\RunningNumbers;
 use OCA\OpenRegister\Service\SequenceScope;
 use OCA\OpenRegister\Service\SequenceServiceInterface;
 use OCP\DB\Exception as DbException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\RunningNumbers
- * @uses   \OCA\OpenRegister\Service\SequenceScope
- */
+#[CoversClass(\OCA\OpenRegister\Service\RunningNumbers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SequenceScope::class)]
 class RunningNumbersTest extends TestCase {
 
 	public function testItAnswersTheCorePort(): void {
@@ -37,6 +39,16 @@ class RunningNumbersTest extends TestCase {
 
 		$this->assertInstanceOf(RunningNumbersInterface::class, $numbers);
 	}//end testItAnswersTheCorePort()
+
+	/**
+	 * Processes implements the Core port over its own sequence service, so it binds it in its own map.
+	 *
+	 * @return void
+	 */
+	public function testProcessesBindsThePortInItsOwnMapAndNoOtherMapDoes(): void {
+		$this->assertSame(expected: RunningNumbers::class, actual: ProcessesServiceBindings::BINDINGS[RunningNumbersInterface::class] ?? null);
+		$this->assertArrayNotHasKey(key: RunningNumbersInterface::class, array: ContractBindings::bindings());
+	}//end testProcessesBindsThePortInItsOwnMapAndNoOtherMapDoes()
 
 	public function testItReservesFromTheInstanceWideScopeOfTheKey(): void {
 		$seen = null;

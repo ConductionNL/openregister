@@ -33,13 +33,13 @@ final class BackendState implements JsonSerializable, BackendMethodsInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param bool $entityRecognitionEnabled Whether recognition is enabled at all.
+	 * @param bool $recognitionEnabled Whether recognition is enabled at all.
 	 * @param string $activeMethod The operator-selected (resolved) method.
 	 * @param string $effectiveMethod The method that will actually be used.
 	 * @param array<string, BackendInfo> $backends Per-method availability records.
 	 */
 	public function __construct(
-		public readonly bool $entityRecognitionEnabled,
+		public readonly bool $recognitionEnabled,
 		public readonly string $activeMethod,
 		public readonly string $effectiveMethod,
 		public readonly array $backends,
@@ -51,6 +51,7 @@ final class BackendState implements JsonSerializable, BackendMethodsInterface {
 	 *
 	 * @return array{entityRecognitionEnabled: bool, activeMethod: string, effectiveMethod: string, backends: array<string, mixed>}
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$backends = [];
 		foreach ($this->backends as $name => $info) {
@@ -58,7 +59,7 @@ final class BackendState implements JsonSerializable, BackendMethodsInterface {
 		}
 
 		return [
-			'entityRecognitionEnabled' => $this->entityRecognitionEnabled,
+			'entityRecognitionEnabled' => $this->recognitionEnabled,
 			'activeMethod' => $this->activeMethod,
 			'effectiveMethod' => $this->effectiveMethod,
 			'backends' => $backends,

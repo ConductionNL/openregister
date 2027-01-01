@@ -33,7 +33,7 @@ class SystemOperationContextTest extends TestCase {
 	 * @return void
 	 */
 	public function testInactiveByDefault(): void {
-		$this->assertFalse(SystemOperationContext::isActive());
+		$this->assertFalse((new SystemOperationContext())->isActive());
 	}//end testInactiveByDefault()
 
 	/**
@@ -43,16 +43,16 @@ class SystemOperationContextTest extends TestCase {
 	 */
 	public function testActiveInsideRunAndReleasedAfter(): void {
 		$observed = null;
-		$result = SystemOperationContext::run(
+		$result = (new SystemOperationContext())->run(
 			function () use (&$observed) {
-				$observed = SystemOperationContext::isActive();
+				$observed = (new SystemOperationContext())->isActive();
 				return 'done';
 			}
 		);
 
 		$this->assertTrue($observed);
 		$this->assertSame('done', $result);
-		$this->assertFalse(SystemOperationContext::isActive());
+		$this->assertFalse((new SystemOperationContext())->isActive());
 	}//end testActiveInsideRunAndReleasedAfter()
 
 	/**
@@ -62,7 +62,7 @@ class SystemOperationContextTest extends TestCase {
 	 */
 	public function testScopeReleasedOnException(): void {
 		try {
-			SystemOperationContext::run(
+			(new SystemOperationContext())->run(
 				function (): void {
 					throw new RuntimeException('boom');
 				}
@@ -72,7 +72,7 @@ class SystemOperationContextTest extends TestCase {
 			$this->assertSame('boom', $e->getMessage());
 		}
 
-		$this->assertFalse(SystemOperationContext::isActive());
+		$this->assertFalse((new SystemOperationContext())->isActive());
 	}//end testScopeReleasedOnException()
 
 	/**
@@ -84,20 +84,20 @@ class SystemOperationContextTest extends TestCase {
 		$innerActive = null;
 		$afterInnerActive = null;
 
-		SystemOperationContext::run(
+		(new SystemOperationContext())->run(
 			function () use (&$innerActive, &$afterInnerActive): void {
-				SystemOperationContext::run(
+				(new SystemOperationContext())->run(
 					function () use (&$innerActive): void {
-						$innerActive = SystemOperationContext::isActive();
+						$innerActive = (new SystemOperationContext())->isActive();
 					}
 				);
-				$afterInnerActive = SystemOperationContext::isActive();
+				$afterInnerActive = (new SystemOperationContext())->isActive();
 			}
 		);
 
 		$this->assertTrue($innerActive);
 		$this->assertTrue($afterInnerActive);
-		$this->assertFalse(SystemOperationContext::isActive());
+		$this->assertFalse((new SystemOperationContext())->isActive());
 	}//end testNestedScopesCompose()
 
 	/**
@@ -106,15 +106,15 @@ class SystemOperationContextTest extends TestCase {
 	 * @return void
 	 */
 	public function testSuspendLiftsTheScopeAndRestoresIt(): void {
-		$seen = SystemOperationContext::run(
+		$seen = (new SystemOperationContext())->run(
 			static function (): array {
-				$inside = SystemOperationContext::suspend(static fn (): bool => SystemOperationContext::isActive());
-				$nested = SystemOperationContext::suspend(
-					static fn (): bool => SystemOperationContext::run(static fn (): bool => SystemOperationContext::isActive())
+				$inside = (new SystemOperationContext())->suspend(static fn (): bool => (new SystemOperationContext())->isActive());
+				$nested = (new SystemOperationContext())->suspend(
+					static fn (): bool => (new SystemOperationContext())->run(static fn (): bool => (new SystemOperationContext())->isActive())
 				);
 
 				try {
-					SystemOperationContext::suspend(
+					(new SystemOperationContext())->suspend(
 						static function (): void {
 							throw new \RuntimeException('failed');
 						}
@@ -123,11 +123,11 @@ class SystemOperationContextTest extends TestCase {
 					// Expected.
 				}
 
-				return [$inside, $nested, SystemOperationContext::isActive()];
+				return [$inside, $nested, (new SystemOperationContext())->isActive()];
 			}
 		);
 
 		$this->assertSame([false, true, true], $seen);
-		$this->assertFalse(SystemOperationContext::isActive());
+		$this->assertFalse((new SystemOperationContext())->isActive());
 	}//end testSuspendLiftsTheScopeAndRestoresIt()
 }//end class

@@ -34,6 +34,8 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Console\Command\Command;
@@ -41,18 +43,17 @@ use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * MagicTableCommand.
- *
- * @covers \OCA\OpenRegister\Command\MagicTableCommand
- * @uses \OCA\OpenRegister\Command\MagicTableRun
- * @uses \OCA\OpenRegister\Command\MagicTableSelection
- * @uses \OCA\OpenRegister\Command\MagicTableTarget
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
  */
+#[CoversClass(\OCA\OpenRegister\Command\MagicTableCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Command\MagicTableRun::class)]
+#[UsesClass(\OCA\OpenRegister\Command\MagicTableSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Command\MagicTableTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions::class)]
 class MagicTableCommandTest extends TestCase {
 
 	private RegisterMapperInterface $registers;
@@ -181,4 +182,38 @@ class MagicTableCommandTest extends TestCase {
 		$this->assertSame(7, $tester->execute(['--register' => 'zaken', '--dry-run' => true]));
 		$this->assertSame(['announce (dry)', 't_case#1', 't_task#2', 'finish 2'], $this->log);
 	}//end testEveryApplicableTableIsWorkedOnAndTheFinishDecidesTheExitCode()
+	public function testACommandWithoutItsOwnGatesStartsAndWorksOnEverySchema(): void {
+		$catalog = $this->createMock(SchemaCatalogInterface::class);
+		$catalog->method('registers')->willReturn($this->registers);
+		$catalog->method('schemas')->willReturn($this->schemas);
+		$catalog->method('tables')->willReturn($this->tables);
+		$this->registers->method('findAll')->willReturn([$this->register([1, 2])]);
+		$this->schemas->method('findAll')->willReturn([$this->schema(1, 'case'), $this->schema(2, 'note')]);
+
+		$plain = new class (new MagicTableSelection($catalog), $this) extends MagicTableCommand {
+			public function __construct(MagicTableSelection $selection, private MagicTableCommandTest $test) {
+				parent::__construct($selection);
+			}
+
+			protected function configure(): void {
+				$this->setName('openregister:plain');
+				$this->addSelectionOptions();
+			}
+
+			protected function announce(MagicTableRun $run): void {
+				$this->test->log[] = 'announce';
+			}
+
+			protected function workOn(MagicTableTarget $target, MagicTableRun $run): void {
+				$this->test->log[] = $target->tableName;
+			}
+
+			protected function finish(MagicTableRun $run): int {
+				return Command::SUCCESS;
+			}
+		};
+
+		$this->assertSame(Command::SUCCESS, (new CommandTester($plain))->execute([]));
+		$this->assertSame(['announce', 't_case', 't_note'], $this->log);
+	}//end testACommandWithoutItsOwnGatesStartsAndWorksOnEverySchema()
 }//end class

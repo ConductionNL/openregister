@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\SharedSchema;
 
 use Doctrine\DBAL\Platforms\MySQL57Platform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
@@ -32,24 +32,20 @@ use OCA\OpenRegister\Service\SharedSchema\SchemaTableMigrator;
 use OCP\DB\IPreparedStatement;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Pins the statements that repoint the moved rows at the new schema id, per dialect.
- *
- * @covers \OCA\OpenRegister\Service\SharedSchema\SchemaTableMigrator
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\RegisterSchema
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\SharedSchema\RowRestamp
- * @uses   \OCA\OpenRegister\Service\SharedSchema\TableCopy
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\SharedSchema\RowRestamp
- * @uses \OCA\OpenRegister\Service\SharedSchema\TableCopy
  */
+#[CoversClass(\OCA\OpenRegister\Service\SharedSchema\SchemaTableMigrator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SharedSchema\RowRestamp::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SharedSchema\TableCopy::class)]
 class SchemaTableMigratorRestampGoldenTest extends TestCase {
 
 	/**
@@ -78,7 +74,7 @@ class SchemaTableMigratorRestampGoldenTest extends TestCase {
 		$config = $this->createMock(IConfig::class);
 		$config->method('getSystemValue')->willReturn('oc_');
 
-		$magic = $this->createMock(MagicMapperInterface::class);
+		$magic = $this->createMock(ObjectTablesInterface::class);
 		$magic->method('getTableNameForRegisterSchema')->willReturn('openregister_table_5_9');
 		$magic->method('getExistingTableColumns')->willReturn(['_id' => [], '_uuid' => [], '_schema' => [], '_uri' => []]);
 
@@ -87,7 +83,7 @@ class SchemaTableMigratorRestampGoldenTest extends TestCase {
 		$schema = new Schema();
 		$schema->setId(9);
 
-		$migrator = new SchemaTableMigrator(db: $db, config: $config, magicMapper: $magic, logger: new NullLogger());
+		$migrator = new SchemaTableMigrator(db: $db, config: $config, tables: $magic, logger: new NullLogger());
 		$result   = $migrator->migrate(table: new RegisterSchema(register: $register, schema: $schema), oldId: 2);
 
 		return ['rows' => $result['rows'], 'statements' => $statements];

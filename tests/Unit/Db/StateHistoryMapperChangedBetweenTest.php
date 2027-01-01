@@ -23,12 +23,13 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Db\StateChangePeriod;
 use OCA\OpenRegister\Db\StateHistoryMapper;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\StateHistoryMapper
- * @uses \OCA\OpenRegister\Db\StateChangePeriod
- */
+#[CoversClass(\OCA\OpenRegister\Db\StateHistoryMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\StateChangePeriod::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class StateHistoryMapperChangedBetweenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

@@ -27,11 +27,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Edepot;
 use DOMElement;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Edepot\MdtoDocumentWriter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Edepot\MdtoDocumentWriter
- */
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\MdtoDocumentWriter::class)]
 class MdtoDocumentWriterTest extends TestCase {
 
 	/**

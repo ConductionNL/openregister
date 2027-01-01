@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/gdpr-data-subject-rights/tasks.md
+ * @spec openspec/specs/gdpr-data-subject-rights/spec.md
  */
 
 declare(strict_types=1);
@@ -40,8 +40,10 @@ use PHPUnit\Framework\TestCase;
 /**
  * DataSubjectRequestControllerRectifyEraseTest.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(DataSubjectRequestController::class)]
 #[UsesClass(ErasureRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Event\DataSubjectErasedEvent::class)]
 #[UsesClass(ProcessingFlag::class)]
 class DataSubjectRequestControllerRectifyEraseTest extends TestCase {
 
@@ -66,12 +68,20 @@ class DataSubjectRequestControllerRectifyEraseTest extends TestCase {
 	 */
 	private DataSubjectRequestController $controller;
 
+	/**
+	 * Event dispatcher mock.
+	 *
+	 * @var \OCP\EventDispatcher\IEventDispatcher&MockObject
+	 */
+	private \OCP\EventDispatcher\IEventDispatcher&MockObject $dispatcher;
+
 	protected function setUp(): void {
 		parent::setUp();
 
 		$this->request = $this->createMock(IRequest::class);
 		$this->service = $this->createMock(DataSubjectRequestServiceInterface::class);
-		$this->controller = new DataSubjectRequestController($this->request, $this->service);
+		$this->dispatcher = $this->createMock(\OCP\EventDispatcher\IEventDispatcher::class);
+		$this->controller = new DataSubjectRequestController($this->request, $this->service, $this->dispatcher);
 	}//end setUp()
 
 	/**
@@ -88,6 +98,49 @@ class DataSubjectRequestControllerRectifyEraseTest extends TestCase {
 			}
 		);
 	}//end withParams()
+
+	public function testARealEraseDispatchesTheErasedEventWithTheSummary(): void {
+		$this->withParams(['subject' => ' bsn:123 ', 'type' => 'person', 'eraseMode' => 'whole-object']);
+		$this->service->method('erase')->willReturn(['erased' => 2]);
+		$captured = null;
+		$this->dispatcher->expects($this->once())
+			->method('dispatchTyped')
+			->willReturnCallback(static function (object $event) use (&$captured): void {
+				$captured = $event;
+			});
+
+		$this->controller->erase();
+
+		$this->assertInstanceOf(\OCA\OpenRegister\Event\DataSubjectErasedEvent::class, $captured);
+		$this->assertSame('bsn:123', $captured->getSubjectId());
+		$this->assertSame('person', $captured->getType());
+		$this->assertSame('whole-object', $captured->getEraseMode());
+		$this->assertSame(['erased' => 2], $captured->getSummary());
+	}
+
+	public function testTheErasedEventCarriesTheModeTheServiceCarriedOut(): void {
+		$this->withParams(['subject' => 'bsn:123', 'eraseMode' => 'shred']);
+		$this->service->method('erase')->willReturn(['eraseMode' => 'pseudonymise', 'erased' => [], 'complete' => true]);
+		$captured = null;
+		$this->dispatcher->expects($this->once())
+			->method('dispatchTyped')
+			->willReturnCallback(static function (object $event) use (&$captured): void {
+				$captured = $event;
+			});
+
+		$this->controller->erase();
+
+		$this->assertInstanceOf(\OCA\OpenRegister\Event\DataSubjectErasedEvent::class, $captured);
+		$this->assertSame('pseudonymise', $captured->getEraseMode());
+	}
+
+	public function testADryRunEraseDispatchesNoEvent(): void {
+		$this->withParams(['subject' => 'bsn:123', 'dryRun' => 'true']);
+		$this->service->method('erase')->willReturn(['erased' => 0, 'dryRun' => true]);
+		$this->dispatcher->expects($this->never())->method('dispatchTyped');
+
+		$this->controller->erase();
+	}
 
 	public function testRectifyForwardsTheObjectAndChangesAndReturnsTheResult(): void {
 		$this->withParams(['object' => 'obj-1', 'changes' => ['name' => 'Jansen']]);
@@ -179,6 +232,16 @@ class DataSubjectRequestControllerRectifyEraseTest extends TestCase {
 		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
 		$this->assertSame(['error' => 'Missing required parameter: subject'], $response->getData());
 	}//end testEraseRejectsAMissingSubjectWith422()
+
+	public function testEraseRejectsAWhitespaceSubjectWith422AndAnnouncesNothing(): void {
+		$this->withParams(['subject' => '   ']);
+		$this->service->expects($this->never())->method('erase');
+		$this->dispatcher->expects($this->never())->method('dispatchTyped');
+
+		$response = $this->controller->erase();
+
+		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
+	}//end testEraseRejectsAWhitespaceSubjectWith422AndAnnouncesNothing()
 
 	public function testObjectionRejectsAMissingObjectWith400(): void {
 		$this->withParams(['objected' => 'true']);

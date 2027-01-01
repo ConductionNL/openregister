@@ -28,10 +28,6 @@ use OCA\OpenRegister\Files\Controller\Support\ObjectFolderControllerServices;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\ObjectFileAccessDeniedException;
 use OCA\OpenRegister\Exception\ObjectStateWriteException;
-use OCA\OpenRegister\Files\Service\File\ObjectFileAccess;
-use OCA\OpenRegister\Files\Service\File\ObjectFolderBrowser;
-use OCA\OpenRegister\Files\Service\File\ObjectFolderPath;
-use OCA\OpenRegister\Files\Service\File\ObjectFolderResponder;
 use OCA\OpenRegister\Files\Service\File\ObjectFolderUploads;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
@@ -62,27 +58,6 @@ use Throwable;
  */
 class ObjectFolderController extends Controller {
 	/**
-	 * The object rule for file actions.
-	 *
-	 * @var ObjectFileAccess
-	 */
-	private readonly ObjectFileAccess $objectFileAccess;
-
-	/**
-	 * The folder tree of one object.
-	 *
-	 * @var ObjectFolderBrowser
-	 */
-	private readonly ObjectFolderBrowser $browser;
-
-	/**
-	 * Turns outcomes and failures into responses.
-	 *
-	 * @var ObjectFolderResponder
-	 */
-	private readonly ObjectFolderResponder $responder;
-
-	/**
 	 * The controller's injected services.
 	 *
 	 * @var ObjectFolderControllerServices
@@ -103,9 +78,6 @@ class ObjectFolderController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->services = $services;
-		$this->objectFileAccess = $services->objectFileAccess;
-		$this->browser = $services->browser;
-		$this->responder = $services->responder;
 	}//end __construct()
 
 	/**
@@ -144,8 +116,8 @@ class ObjectFolderController extends Controller {
 	 * @return JSONResponse The listing, with `canChange`.
 	 */
 	private function listing(ObjectEntity $object, string $path): JSONResponse {
-		$listing = $this->browser->listFolder(object: $object, path: $path);
-		$listing['canChange'] = $this->objectFileAccess->mayUpdate(object: $object);
+		$listing = $this->services->browser->listFolder(object: $object, path: $path);
+		$listing['canChange'] = $this->services->objectFileAccess->mayUpdate(object: $object);
 
 		return new JSONResponse(data: $listing);
 	}//end listing()
@@ -172,7 +144,7 @@ class ObjectFolderController extends Controller {
 			$path = $this->text(name: 'path');
 			$name = $this->text(name: 'name');
 			return new JSONResponse(
-				data: $this->browser->createFolder(object: $this->ensureChangeable(ref: $ref), path: $path, name: $name),
+				data: $this->services->createFolder(object: $this->ensureChangeable(ref: $ref), fields: ['path' => $path, 'name' => $name]),
 				statusCode: 201
 			);
 		});
@@ -217,11 +189,11 @@ class ObjectFolderController extends Controller {
 	private function uploadInto(ObjectEntity $object, string $path): JSONResponse {
 		$uploads = $this->uploadedFiles();
 		if ($uploads === []) {
-			return $this->responder->noUpload();
+			return $this->services->responder->noUpload();
 		}
 
-		return $this->responder->uploaded(
-			outcome: $this->services->uploads->uploadAll(folder: new ObjectFolderPath(object: $object, path: $path), uploads: $uploads),
+		return $this->services->responder->uploaded(
+			outcome: $this->services->uploads->uploadInto(object: $object, batch: ['path' => $path, 'uploads' => $uploads]),
 			total: count($uploads)
 		);
 	}//end uploadInto()
@@ -248,7 +220,7 @@ class ObjectFolderController extends Controller {
 		return $this->answer(work: function () use ($ref, $nodeId): JSONResponse {
 			$name = $this->text(name: 'name');
 			return new JSONResponse(
-				data: $this->browser->rename(object: $this->ensureChangeable(ref: $ref), nodeId: $nodeId, name: $name)
+				data: $this->services->renameNode(object: $this->ensureChangeable(ref: $ref), fields: ['nodeId' => $nodeId, 'name' => $name])
 			);
 		});
 	}//end rename()
@@ -282,7 +254,7 @@ class ObjectFolderController extends Controller {
 	 * @return JSONResponse `{deleted: true}`.
 	 */
 	private function deleted(ObjectEntity $object, int $nodeId): JSONResponse {
-		$this->browser->delete(object: $object, nodeId: $nodeId);
+		$this->services->browser->delete(object: $object, nodeId: $nodeId);
 
 		return new JSONResponse(data: ['deleted' => true]);
 	}//end deleted()
@@ -298,7 +270,7 @@ class ObjectFolderController extends Controller {
 		try {
 			return $work();
 		} catch (Throwable $e) {
-			return $this->responder->failure(e: $e);
+			return $this->services->responder->failure(e: $e);
 		}
 	}//end answer()
 
@@ -320,9 +292,9 @@ class ObjectFolderController extends Controller {
 		}
 
 		if (is_string($value) === false) {
-			$code = ObjectFolderBrowser::BAD_NAME;
+			$code = $this->services->browser::BAD_NAME;
 			if ($name === 'path') {
-				$code = ObjectFolderBrowser::BAD_PATH;
+				$code = $this->services->browser::BAD_PATH;
 			}
 
 			throw new InvalidArgumentException(message: 'The ' . $name . ' param must be a string', code: $code);
@@ -341,7 +313,7 @@ class ObjectFolderController extends Controller {
 	 * @throws ObjectFileAccessDeniedException With 404 when they may not read it.
 	 */
 	private function ensureReadable(ObjectRef $ref): ObjectEntity {
-		return $this->objectFileAccess->readable(ref: $ref);
+		return $this->services->objectFileAccess->readable(ref: $ref);
 	}//end ensureReadable()
 
 	/**
@@ -354,10 +326,10 @@ class ObjectFolderController extends Controller {
 	 * @throws ObjectFileAccessDeniedException With 404 without read, 403 with read but without update.
 	 * @throws ObjectStateWriteException        When the object is frozen or archived (answered 409, REQ-OAS-007).
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
 	 */
 	private function ensureChangeable(ObjectRef $ref): ObjectEntity {
-		$object = $this->objectFileAccess->changeable(ref: $ref);
+		$object = $this->services->objectFileAccess->changeable(ref: $ref);
 
 		// Asked after the access rule, so a caller without access still gets
 		// 404 or 403 and learns nothing of the state; the same order the files
@@ -380,18 +352,31 @@ class ObjectFolderController extends Controller {
 				continue;
 			}
 
-			$names = (array)$raw['name'];
-			$tmpNames = (array)($raw['tmp_name'] ?? []);
-			$errors = (array)($raw['error'] ?? []);
-			foreach ($names as $index => $name) {
-				$uploads[] = [
-					'name' => (string)$name,
-					'tmp_name' => (string)($tmpNames[$index] ?? ''),
-					'error' => (int)($errors[$index] ?? UPLOAD_ERR_NO_FILE),
-				];
-			}
+			$uploads = array_merge($uploads, self::filesOf(raw: $raw));
 		}
 
 		return $uploads;
 	}//end uploadedFiles()
+
+	/**
+	 * The files of one upload field, as name, temporary name and error per file.
+	 *
+	 * @param array<string, mixed> $raw The uploaded field, with one value or a list per key.
+	 *
+	 * @return list<array{name: string, tmp_name: string, error: int}>
+	 */
+	private static function filesOf(array $raw): array {
+		$tmpNames = (array)($raw['tmp_name'] ?? []);
+		$errors   = (array)($raw['error'] ?? []);
+		$files    = [];
+		foreach ((array)$raw['name'] as $index => $name) {
+			$files[] = [
+				'name' => (string)$name,
+				'tmp_name' => (string)($tmpNames[$index] ?? ''),
+				'error' => (int)($errors[$index] ?? UPLOAD_ERR_NO_FILE),
+			];
+		}
+
+		return $files;
+	}//end filesOf()
 }//end class

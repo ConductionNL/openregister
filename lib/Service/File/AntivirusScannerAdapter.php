@@ -40,7 +40,7 @@ use Throwable;
  * the gate's answer to "could not scan" is a refusal, and a refusal needs no
  * exception to happen.
  *
- * @spec openspec/changes/upload-malware-scan/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
+ * @spec openspec/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
  */
 class AntivirusScannerAdapter implements AntivirusScannerInterface {
 
@@ -93,15 +93,30 @@ class AntivirusScannerAdapter implements AntivirusScannerInterface {
 	 *
 	 * @return AntivirusScan
 	 *
-	 * @spec openspec/changes/upload-malware-scan/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
+	 * @spec openspec/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
 	 */
+	#[\Override]
 	public function scan(string $name, string $bytes): AntivirusScan {
 		if ($this->apps->isEnabledForAnyone(self::APP) === false) {
 			return new AntivirusScan(status: AntivirusScan::UNAVAILABLE, finding: self::APP . ' is not installed and enabled');
 		}
 
+		return $this->scanned(name: $name, bytes: $bytes);
+	}//end scan()
+
+	/**
+	 * Scan the bytes with the antivirus app; a failing scanner means the scan is unavailable.
+	 *
+	 * @param string $name  The file's name.
+	 * @param string $bytes The file's content.
+	 *
+	 * @return AntivirusScan
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
+	 */
+	private function scanned(string $name, string $bytes): AntivirusScan {
 		try {
-			$status = $this->scanner(name: $name)->scanString($bytes);
+			$status = $this->scanner(name: $name, size: strlen($bytes))->scanString($bytes);
 
 			return new AntivirusScan(
 				status: $this->meaning(code: (int)$status->getNumericStatus()),
@@ -112,20 +127,26 @@ class AntivirusScannerAdapter implements AntivirusScannerInterface {
 			$this->logger->error('[AntivirusScannerAdapter] ' . self::APP . ' could not scan "' . $name . '": ' . $e->getMessage());
 			return new AntivirusScan(status: AntivirusScan::UNAVAILABLE, finding: $e->getMessage());
 		}
-	}//end scan()
+	}//end scanned()
 
 	/**
 	 * The engine's scanner, from the factory files_antivirus registers.
 	 *
-	 * Newer releases take the path being scanned, for their log; older ones
-	 * take nothing, and PHP ignores the extra argument there.
+	 * Release 6.x of files_antivirus takes the path and the size being scanned
+	 * (`getScanner(?string $path, ?int $size)`, both required); older
+	 * releases take the path only or nothing, and PHP ignores the extra
+	 * arguments there. Passing the path alone made every scan throw on 6.x,
+	 * so every upload was refused as "no scan could be made".
 	 *
 	 * @param string $name The file or member name.
+	 * @param int    $size The byte count of what is scanned.
 	 *
 	 * @return object
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
 	 */
-	private function scanner(string $name): object {
-		return $this->container->get(self::FACTORY)->getScanner($name);
+	private function scanner(string $name, int $size): object {
+		return $this->container->get(self::FACTORY)->getScanner($name, $size);
 	}//end scanner()
 
 	/**

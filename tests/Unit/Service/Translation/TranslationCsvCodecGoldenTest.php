@@ -23,17 +23,20 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Translation;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Object\TranslationHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Service\Translation\TranslationCsvCodec;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the exact rows TranslationCsvCodec produces in both directions,
  * including key order, so a refactor cannot move a column or a fallback.
- *
- * @covers \OCA\OpenRegister\Service\Translation\TranslationCsvCodec
  */
+#[CoversClass(\OCA\OpenRegister\Service\Translation\TranslationCsvCodec::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class TranslationCsvCodecGoldenTest extends TestCase {
 
 	/**
@@ -44,9 +47,9 @@ class TranslationCsvCodecGoldenTest extends TestCase {
 	 * @return TranslationCsvCodec
 	 */
 	private function codec(array $translatable): TranslationCsvCodec {
-		$handler = $this->createStub(TranslationHandler::class);
-		$handler->method('getTranslatableProperties')->willReturn($translatable);
-		return new TranslationCsvCodec($handler);
+		$objects = $this->createStub(ObjectReaderInterface::class);
+		$objects->method('translatableProperties')->willReturn($translatable);
+		return new TranslationCsvCodec($objects);
 	}//end codec()
 
 	/**
@@ -99,6 +102,11 @@ class TranslationCsvCodecGoldenTest extends TestCase {
 				['title' => ['abcdefghijklmnop' => 'x']],
 				['title_abcdefghijklmnop' => 'x'],
 			],
+			'language code with a trailing newline' => [
+				['title'],
+				['title' => ['nl' => 'x', "en\n" => 'y']],
+				['title' => null],
+			],
 		];
 	}//end flattenCases()
 
@@ -108,10 +116,12 @@ class TranslationCsvCodecGoldenTest extends TestCase {
 	 * @param array<string, mixed> $expected     Expected flat row.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#flatten-language-keyed-values-to-columns
 	 */
 	#[DataProvider('flattenCases')]
 	public function testFlattenForCsv(array $translatable, array $data, array $expected): void {
-		$schema = $this->createStub(Schema::class);
+		$schema = new Schema();
 		$this->assertSame($expected, $this->codec($translatable)->flattenForCsv($data, $schema));
 	}//end testFlattenForCsv()
 
@@ -165,6 +175,11 @@ class TranslationCsvCodecGoldenTest extends TestCase {
 				['title' => ['x' => 1], 'title_nl' => 'Hallo'],
 				['title' => ['x' => 1, 'nl' => 'Hallo']],
 			],
+			'suffix with a trailing newline passes through' => [
+				['title'],
+				["title_nl\n" => 'a', 'title_en' => 'b'],
+				["title_nl\n" => 'a', 'title' => ['en' => 'b']],
+			],
 		];
 	}//end unflattenCases()
 
@@ -174,10 +189,45 @@ class TranslationCsvCodecGoldenTest extends TestCase {
 	 * @param array<string, mixed> $expected     Expected nested data.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#unflatten-field-language-columns-back-to-nested-shape
 	 */
 	#[DataProvider('unflattenCases')]
 	public function testUnflattenFromCsv(array $translatable, array $row, array $expected): void {
-		$schema = $this->createStub(Schema::class);
+		$schema = new Schema();
 		$this->assertSame($expected, $this->codec($translatable)->unflattenFromCsv($row, $schema));
 	}//end testUnflattenFromCsv()
+
+	/**
+	 * A translatable omschrijving over nl and en becomes one column per language, each with its own value.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-csv-export-flattens-translations-to-columns
+	 */
+	public function testCsvExportFlattensTranslationsToColumns(): void {
+		$row = $this->codec(['omschrijving'])->flattenForCsv(
+			['omschrijving' => ['nl' => 'Paspoort aanvragen', 'en' => 'Passport application']],
+			new Schema()
+		);
+
+		$this->assertSame(['omschrijving_nl' => 'Paspoort aanvragen', 'omschrijving_en' => 'Passport application'], $row);
+		$this->assertArrayNotHasKey('omschrijving', $row);
+	}//end testCsvExportFlattensTranslationsToColumns()
+
+	/**
+	 * Language-suffixed columns rebuild the language-keyed object; the non-translatable code stays a plain value.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-csv-import-with-language-columns
+	 */
+	public function testCsvImportWithLanguageColumns(): void {
+		$data = $this->codec(['naam'])->unflattenFromCsv(
+			['naam_nl' => 'Gemeente', 'naam_en' => 'Municipality', 'code' => 'GM0344'],
+			new Schema()
+		);
+
+		$this->assertSame(['naam' => ['nl' => 'Gemeente', 'en' => 'Municipality'], 'code' => 'GM0344'], $data);
+	}//end testCsvImportWithLanguageColumns()
 }//end class

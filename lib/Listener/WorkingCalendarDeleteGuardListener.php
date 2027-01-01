@@ -29,7 +29,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-only-an-administrator-writes-a-calendar-and-a-referenced-one-cannot-be-deleted
+ * @spec openspec/specs/flow-business-timers/spec.md#requirement-only-an-administrator-writes-a-calendar-and-a-referenced-one-cannot-be-deleted
  */
 
 declare(strict_types=1);
@@ -80,8 +80,9 @@ class WorkingCalendarDeleteGuardListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-only-an-administrator-writes-a-calendar-and-a-referenced-one-cannot-be-deleted
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-only-an-administrator-writes-a-calendar-and-a-referenced-one-cannot-be-deleted
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectDeletingEvent) {
 			$this->refuseReferencedCalendar(event: $event);
@@ -129,12 +130,28 @@ class WorkingCalendarDeleteGuardListener implements IEventListener {
 			return;
 		}
 
-		$this->vetoAsConflict(
-			event: $event,
-			refusal: ['code' => self::ERROR_CODE, 'message' => $this->guard->blockedMessage(calendarSlug: $slug, blockers: $blockers)],
-			detail: ['calendar' => $slug, 'openTimers' => $blockers['count'], 'timers' => $blockers['timers']]
-		);
+		$this->vetoAsConflict(event: $event, refusal: $this->refusalFor(slug: $slug, blockers: $blockers));
 	}//end refuseWhenTimersNameIt()
+
+	/**
+	 * The refusal a delete gets while open timers name the calendar.
+	 *
+	 * @param string                                         $slug     The calendar's slug.
+	 * @param array{count: int, timers: array<int, string>} $blockers The guard's deletion blockers.
+	 *
+	 * @return array<string, mixed> The code, message, calendar, open timer count and timers.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-only-an-administrator-writes-a-calendar-and-a-referenced-one-cannot-be-deleted
+	 */
+	private function refusalFor(string $slug, array $blockers): array {
+		return [
+			'code' => self::ERROR_CODE,
+			'message' => $this->guard->blockedMessage(calendarSlug: $slug, blockers: $blockers),
+			'calendar' => $slug,
+			'openTimers' => $blockers['count'],
+			'timers' => $blockers['timers'],
+		];
+	}//end refusalFor()
 
 	/**
 	 * The slug of the working calendar being deleted, or null when the object is none.
@@ -144,7 +161,7 @@ class WorkingCalendarDeleteGuardListener implements IEventListener {
 	 * @return string|null The trimmed slug.
 	 */
 	private function calendarSlugOf(ObjectEntity $object): ?string {
-		if ($this->guard->isWorkingCalendar(object: $object) === false || is_array($object->getObject()) === false) {
+		if ($this->guard->isWorkingCalendar(object: $object) === false) {
 			return null;
 		}
 

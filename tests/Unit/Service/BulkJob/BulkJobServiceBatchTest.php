@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\BulkJob;
+namespace OCA\OpenRegister\Tests\Unit\Service\BulkJob;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -49,6 +49,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(BulkJobService::class)]
 #[UsesClass(BulkJob::class)]
 #[UsesClass(BulkJobStore::class)]
@@ -109,7 +110,7 @@ final class BulkJobServiceBatchTest extends TestCase {
 		$job = $this->job();
 		$actor = $this->createMock(IUser::class);
 		$this->users->method('get')->with('coordinator')->willReturn($actor);
-		$this->objects->expects($this->once())->method('runAs')->with($actor, $this->isType('callable'))
+		$this->objects->expects($this->once())->method('runAs')->with($actor, $this->isCallable())
 			->willReturnCallback(static fn (IUser $user, callable $operation) => $operation());
 		$this->executor->expects($this->once())->method('processBatch')->with($job, 40)->willReturn(true);
 		$this->jobMapper->expects($this->never())->method('save');

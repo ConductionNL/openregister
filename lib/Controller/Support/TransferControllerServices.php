@@ -22,32 +22,76 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Service\Edepot\TransferListRunInterface;
 use OCA\OpenRegister\Service\Edepot\TransferListServiceInterface;
 use OCA\OpenRegister\Service\Edepot\TransferRecordServiceInterface;
+use OCA\OpenRegister\Service\RetentionServiceInterface;
 use OCP\BackgroundJob\IJobList;
 use Psr\Log\LoggerInterface;
 
 /**
  * The services of the transfer API.
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+ * @spec openspec/specs/edepot-durable-retry/spec.md
  */
 final class TransferControllerServices {
+
+	/**
+	 * Durable transfer-record persistence.
+	 *
+	 * @var TransferRecordServiceInterface
+	 */
+	public readonly TransferRecordServiceInterface $transferRecords;
+
+	/**
+	 * Background-job scheduler (dispatch execution).
+	 *
+	 * @var IJobList
+	 */
+	public readonly IJobList $jobList;
+
+	/**
+	 * Logger.
+	 *
+	 * @var LoggerInterface
+	 */
+	public readonly LoggerInterface $logger;
+
+	/**
+	 * Approves and rejects transfer lists.
+	 *
+	 * @var TransferListServiceInterface
+	 */
+	public readonly TransferListServiceInterface $transferListService;
+
+	/**
+	 * Finds the records due for transfer.
+	 *
+	 * @var RetentionServiceInterface|null
+	 */
+	public readonly ?RetentionServiceInterface $retention;
+
+	/**
+	 * Names the records already on an active transfer list.
+	 *
+	 * @var TransferListRunInterface|null
+	 */
+	public readonly ?TransferListRunInterface $transferRun;
+
 	/**
 	 * Bundle the services.
 	 *
-	 * @param TransferRecordServiceInterface $transferRecords       Durable transfer-record persistence.
-	 * @param IJobList              $jobList               Background-job scheduler (dispatch execution).
-	 * @param LoggerInterface       $logger                Logger.
-	 * @param TransferListServiceInterface   $transferListService   Approves and rejects transfer lists.
+	 * @param TransferExecution $execution The records, the scheduler and the logger.
+	 * @param TransferLists     $lists     The transfer list services.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 * @spec openspec/specs/edepot-durable-retry/spec.md
 	 */
-	public function __construct(
-		public readonly TransferRecordServiceInterface $transferRecords,
-		public readonly IJobList $jobList,
-		public readonly LoggerInterface $logger,
-		public readonly TransferListServiceInterface $transferListService,
-	) {
+	public function __construct(TransferExecution $execution, TransferLists $lists) {
+		$this->transferRecords     = $execution->dispatch->transferRecords;
+		$this->jobList             = $execution->dispatch->jobList;
+		$this->logger              = $execution->logger;
+		$this->transferListService = $lists->transferListService;
+		$this->retention           = $lists->due->retention;
+		$this->transferRun         = $lists->due->transferRun;
 	}//end __construct()
 }//end class

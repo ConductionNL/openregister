@@ -108,9 +108,7 @@ export default {
 		async validateObject(obj) {
 			const type = objectStore.currentType
 			try {
-				const row = obj['@self']
-					? obj
-					: await objectStore.fetchObject(type, obj.id)
+				const row = await this.loadedRow(type, obj)
 				return (
 					Boolean(row)
 					&& (await objectStore.saveObject(type, { ...row, id: obj.id }))
@@ -120,6 +118,17 @@ export default {
 				console.error(`Failed to validate object ${obj.id}:`, error)
 				return false
 			}
+		},
+
+		/**
+		 * The full row to save: the selected row when it is loaded, else fetched.
+		 *
+		 * @param {string} type The object type of the store
+		 * @param {object} obj The selected row
+		 * @return {Promise<object|null>} The row
+		 */
+		async loadedRow(type, obj) {
+			return obj['@self'] ? obj : objectStore.fetchObject(type, obj.id)
 		},
 
 		/**

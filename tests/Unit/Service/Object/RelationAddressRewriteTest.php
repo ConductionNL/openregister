@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
+ * @spec openspec/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
  */
 
 declare(strict_types=1);
@@ -16,14 +16,19 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\ObjectRelation;
 use OCA\OpenRegister\Db\ObjectRelationMapperInterface;
+use OCA\OpenRegister\Service\Object\MovedObject;
+use OCA\OpenRegister\Service\Object\ObjectAddress;
 use OCA\OpenRegister\Service\Object\RelationAddressRewrite;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\RelationAddressRewrite
- * @uses \OCA\OpenRegister\Db\ObjectRelation
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\RelationAddressRewrite::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectRelation::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\MovedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectAddress::class)]
 final class RelationAddressRewriteTest extends TestCase {
 
 	private const UUID = '0b7c6a0e-3d0b-4c39-8a0b-6d4f1c2e9b01';
@@ -82,7 +87,7 @@ final class RelationAddressRewriteTest extends TestCase {
 		$row = $this->row(self::UUID, 1, 10, self::OTHER, 5, 50);
 		$this->mapper->expects(self::once())->method('findTouching')->with([self::UUID])->willReturn([$row]);
 
-		$count = (new RelationAddressRewrite($this->mapper))->rewrite(self::UUID, 2, 20);
+		$count = (new RelationAddressRewrite($this->mapper))->rewrite(self::moved(self::UUID));
 
 		self::assertSame(1, $count);
 		self::assertSame([$row], $this->saved);
@@ -96,7 +101,7 @@ final class RelationAddressRewriteTest extends TestCase {
 		$row = $this->row(self::OTHER, 5, 50, self::UUID, 1, 10);
 		$this->mapper->method('findTouching')->willReturn([$row]);
 
-		$count = (new RelationAddressRewrite($this->mapper))->rewrite(self::UUID, 2, 20);
+		$count = (new RelationAddressRewrite($this->mapper))->rewrite(self::moved(self::UUID));
 
 		self::assertSame(1, $count);
 		self::assertSame(2, $row->getTargetRegister());
@@ -109,7 +114,7 @@ final class RelationAddressRewriteTest extends TestCase {
 		$row = $this->row(self::UUID, 1, 10, self::UUID, 1, 10);
 		$this->mapper->method('findTouching')->willReturn([$row]);
 
-		$count = (new RelationAddressRewrite($this->mapper))->rewrite(self::UUID, 2, 20);
+		$count = (new RelationAddressRewrite($this->mapper))->rewrite(self::moved(self::UUID));
 
 		self::assertSame(1, $count);
 		self::assertCount(1, $this->saved);
@@ -120,7 +125,7 @@ final class RelationAddressRewriteTest extends TestCase {
 		$row = $this->row(self::UUID, 2, 10, self::OTHER, 5, 50);
 		$this->mapper->method('findTouching')->willReturn([$row]);
 
-		$count = (new RelationAddressRewrite($this->mapper))->rewrite(self::UUID, 2, 20);
+		$count = (new RelationAddressRewrite($this->mapper))->rewrite(self::moved(self::UUID));
 
 		self::assertSame(1, $count);
 		self::assertSame(20, $row->getSourceSchema());
@@ -131,7 +136,7 @@ final class RelationAddressRewriteTest extends TestCase {
 		$stale   = $this->row(self::OTHER, 5, 50, self::UUID, 1, 10);
 		$this->mapper->method('findTouching')->willReturn([$current, $stale]);
 
-		$count = (new RelationAddressRewrite($this->mapper))->rewrite(self::UUID, 2, 20);
+		$count = (new RelationAddressRewrite($this->mapper))->rewrite(self::moved(self::UUID));
 
 		self::assertSame(1, $count);
 		self::assertSame([$stale], $this->saved);
@@ -141,12 +146,23 @@ final class RelationAddressRewriteTest extends TestCase {
 		$this->mapper->method('findTouching')->willReturn([]);
 		$this->mapper->expects(self::never())->method('save');
 
-		self::assertSame(0, (new RelationAddressRewrite($this->mapper))->rewrite(self::UUID, 2, 20));
+		self::assertSame(0, (new RelationAddressRewrite($this->mapper))->rewrite(self::moved(self::UUID)));
 	}
 
 	public function testAnEmptyUuidReadsNothing(): void {
 		$this->mapper->expects(self::never())->method('findTouching');
 
-		self::assertSame(0, (new RelationAddressRewrite($this->mapper))->rewrite('', 2, 20));
+		self::assertSame(0, (new RelationAddressRewrite($this->mapper))->rewrite(self::moved('')));
+	}
+
+	/**
+	 * The object with the given uuid, moved to register 2 and schema 20.
+	 *
+	 * @param string $uuid The moved object's uuid.
+	 *
+	 * @return MovedObject
+	 */
+	private static function moved(string $uuid): MovedObject {
+		return new MovedObject(uuid: $uuid, to: new ObjectAddress(register: 2, schema: 20));
 	}
 }

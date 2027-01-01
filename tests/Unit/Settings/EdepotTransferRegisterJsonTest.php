@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -36,10 +37,9 @@ use PHPUnit\Framework\TestCase;
  * (ReferentialIntegrityService indexes nothing else), so destroying the
  * source object can never take its proof with it.
  *
- * @coversNothing
- *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-proof-of-transfer/spec.md
+ * @spec openspec/specs/edepot-proof-of-transfer/spec.md
  */
+#[CoversNothing]
 class EdepotTransferRegisterJsonTest extends TestCase {
 
 	/** @var array<string, mixed> */
@@ -92,6 +92,8 @@ class EdepotTransferRegisterJsonTest extends TestCase {
 		$proof = self::schema('edepotTransferProof');
 
 		$this->assertTrue($proof['immutable'] ?? false);
+		// `immutable` guards the schema definition; `appendOnly` is what refuses an UPDATE of a stored proof.
+		$this->assertTrue($proof['appendOnly'] ?? false, 'a stored proof must refuse every later write');
 		$this->assertSame(['objectUuid', 'transferUuid', 'confirmedAt'], $proof['required'] ?? null);
 		foreach (['eDepotReference', 'transportReceipt', 'packageId', 'packageFormat', 'packageManifestSha256', 'fileChecksums', 'transportName'] as $field) {
 			$this->assertArrayHasKey($field, $proof['properties'], "edepotTransferProof lacks {$field}");

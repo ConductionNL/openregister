@@ -39,8 +39,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Calculation;
 
+use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Kernel\Contracts\Core\AdhocAggregationInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -50,7 +51,7 @@ use Throwable;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  *
- * @spec openspec/changes/calc-engine-aggregate-reference/tasks.md#task-1
+ * @spec openspec/specs/computed-fields/spec.md
  */
 class AggregateReferenceResolver implements AggregateReferenceResolverInterface {
 
@@ -58,15 +59,15 @@ class AggregateReferenceResolver implements AggregateReferenceResolverInterface 
 	/**
 	 * Wire the aggregation runner used to fold referenced objects and the logger.
 	 *
-	 * @param AggregationRunner $aggregationRunner Ad-hoc aggregation runner (RBAC + tenant scoped).
+	 * @param AdhocAggregationInterface $aggregationRunner Ad-hoc aggregation runner (RBAC + tenant scoped).
 	 * @param LoggerInterface $logger PSR logger for unresolved-aggregate warnings.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/calc-engine-aggregate-reference/tasks.md#task-1
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public function __construct(
-		private readonly AggregationRunner $aggregationRunner,
+		private readonly AdhocAggregationInterface $aggregationRunner,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -88,7 +89,7 @@ class AggregateReferenceResolver implements AggregateReferenceResolverInterface 
 	 *
 	 * @return array<string, mixed> Map of aggregate-reference name to resolved value (or null).
 	 *
-	 * @spec openspec/changes/calc-engine-aggregate-reference/tasks.md#task-1
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public function resolveAll(ReferringObject $referrer, array $aggregates): array {
 		return $this->resolveOutcome(referrer: $referrer, aggregates: $aggregates)['values'];
@@ -108,6 +109,7 @@ class AggregateReferenceResolver implements AggregateReferenceResolverInterface 
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
+	#[\Override]
 	public function resolveOutcome(ReferringObject $referrer, array $aggregates): array {
 		$values = [];
 		$failed = [];
@@ -149,7 +151,7 @@ class AggregateReferenceResolver implements AggregateReferenceResolverInterface 
 	 *
 	 * @throws RuntimeException When the aggregation cannot run (resolveOutcome() records it).
 	 *
-	 * @spec openspec/changes/calc-engine-aggregate-reference/tasks.md#task-1
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function resolveOne(ReferringObject $referrer, array $spec): mixed {
 		$target = $this->targetOf(spec: $spec, registerRef: $referrer->register);
@@ -181,7 +183,7 @@ class AggregateReferenceResolver implements AggregateReferenceResolverInterface 
 	 * saving object's register so the fold stays within the same dataset.
 	 *
 	 * @param array<string, mixed> $spec Single aggregate-reference declaration.
-	 * @param string|int|null $registerRef Saving object's register ref (default context).
+	 * @param Register|string|int|null $registerRef Saving object's register ref (default context).
 	 *
 	 * @return array{schema: string, metric: string, register: string}|null The target, or null.
 	 */
@@ -192,13 +194,25 @@ class AggregateReferenceResolver implements AggregateReferenceResolverInterface 
 			return null;
 		}
 
-		$register = (string)($spec['register'] ?? $registerRef ?? '');
+		$register = $this->registerOf(spec: $spec, registerRef: $registerRef);
 		if ($register === '') {
 			return null;
 		}
 
 		return ['schema' => $schema, 'metric' => $metric, 'register' => $register];
 	}//end targetOf()
+
+	/**
+	 * The register an aggregate reference targets: its own, else the default, else none.
+	 *
+	 * @param array<string, mixed> $spec        The aggregate-reference declaration.
+	 * @param mixed                $registerRef The default register.
+	 *
+	 * @return string
+	 */
+	private function registerOf(array $spec, mixed $registerRef): string {
+		return (string)($spec['register'] ?? $registerRef ?? '');
+	}//end registerOf()
 
 	/**
 	 * Build the aggregation query of an aggregate-reference whose target targetOf() found.
@@ -225,7 +239,7 @@ class AggregateReferenceResolver implements AggregateReferenceResolverInterface 
 		}
 
 		$filters = $this->filtersFor(payload: $payload, spec: $spec);
-		return AggregationQuery::create(metric: $metric, field: $field, filter: $filters, groupBy: $groupBy);
+		return AggregationQuery::grouped(metric: $metric, field: $field, filter: $filters, groupBy: $groupBy);
 	}//end queryFor()
 
 	/**
@@ -258,7 +272,7 @@ class AggregateReferenceResolver implements AggregateReferenceResolverInterface 
 	 *
 	 * @return mixed The scalar value, a grouped map, or null.
 	 *
-	 * @spec openspec/changes/calc-engine-aggregate-reference/tasks.md#task-1
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function envelopeToValue(array $result): mixed {
 		if (array_key_exists('groups', $result) === true && is_array($result['groups']) === true) {

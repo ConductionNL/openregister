@@ -47,18 +47,20 @@ use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\FileFormattingHandler
- * @uses   \OCA\OpenRegister\Files\Db\File
- * @uses \OCA\OpenRegister\Service\File\FileLockEnvelope
- * @uses \OCA\OpenRegister\Service\File\FileSession
- * @uses   \OCA\OpenRegister\Service\File\FileLockEnvelope
- * @uses   \OCA\OpenRegister\Service\File\FileSession
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\FileFormattingHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\File::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileLockEnvelope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileSession::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\FileLockFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\FileOrMetadata::class)]
 class FileFormattingHandlerFormatFileGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/file-formatting-format-file-golden.json';
@@ -98,9 +100,7 @@ class FileFormattingHandlerFormatFileGoldenTest extends TestCase {
 		];
 	}//end scenarios()
 
-	/**
-	 * @dataProvider cases
-	 */
+	#[DataProvider('cases')]
 	public function testFormatFileMatchesGolden(string $name): void {
 		$recorded = $this->record(scenario: self::scenarios()[$name]);
 

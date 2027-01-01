@@ -20,10 +20,10 @@ declare(strict_types=1);
  * @author   Conduction Development Team <dev@conduction.nl>
  * @license  EUPL-1.2
  *
- * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 
-namespace Unit\Service\Archival;
+namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Archival\AnonymisationPlanner;
@@ -109,6 +109,21 @@ class AnonymisationTest extends TestCase {
 		$this->assertArrayNotHasKey('naam', $after);
 		$this->assertStringNotContainsString('Fatima', json_encode($after));
 	}//end testRemoveLeavesNothingToRead()
+
+	/**
+	 * The anonymised payload carries both sides and splits the properties into changed and kept.
+	 *
+	 * @return void
+	 */
+	public function testAnonymiseReturnsBothSidesWithTheChangedAndKeptProperties(): void {
+		$payload = ['naam' => 'Fatima', 'uitkomst' => 'toegekend'];
+		$change  = $this->service->anonymise(payload: $payload, profile: new SaltedProfile(rules: ['naam' => ['treatment' => AnonymisationProfile::REMOVE]], salt: 'salt'));
+
+		$this->assertSame($payload, $change->before);
+		$this->assertArrayNotHasKey('naam', $change->after);
+		$this->assertSame(['naam'], $change->changedProperties);
+		$this->assertSame(['uitkomst'], $change->keptProperties);
+	}//end testAnonymiseReturnsBothSidesWithTheChangedAndKeptProperties()
 
 	/**
 	 * Fixed makes two different people indistinguishable.

@@ -27,6 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Db;
 
+use InvalidArgumentException;
+use OCA\OpenRegister\Kernel\Contracts\ScheduledReportInterface;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -60,6 +62,7 @@ class ScheduledReportMapper extends QBMapper implements ScheduledReportMapperInt
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
+	#[\Override]
 	public function find(int $id): ScheduledReport {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -78,6 +81,7 @@ class ScheduledReportMapper extends QBMapper implements ScheduledReportMapperInt
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
+	#[\Override]
 	public function findByOwner(string $owner): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -95,6 +99,7 @@ class ScheduledReportMapper extends QBMapper implements ScheduledReportMapperInt
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
+	#[\Override]
 	public function findAll(): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -103,6 +108,38 @@ class ScheduledReportMapper extends QBMapper implements ScheduledReportMapperInt
 
 		return $this->findEntities(query: $qb);
 	}//end findAll()
+
+	/**
+	 * A new, unsaved scheduled report.
+	 *
+	 * @return ScheduledReport The new entity.
+	 *
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md
+	 */
+	#[\Override]
+	public function newReport(): ScheduledReport {
+		return new ScheduledReport();
+	}//end newReport()
+
+	/**
+	 * Store a report the caller holds only through its Kernel contract.
+	 *
+	 * @param ScheduledReportInterface $report The report, a stored row.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the report is not a stored ScheduledReport row.
+	 *
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md
+	 */
+	#[\Override]
+	public function updateReport(ScheduledReportInterface $report): void {
+		if ($report instanceof ScheduledReport === false) {
+			throw new InvalidArgumentException('Only a stored scheduled report can be persisted.');
+		}
+
+		$this->update(entity: $report);
+	}//end updateReport()
 
 	/**
 	 * Find every enabled scheduled report, regardless of owner — the candidate

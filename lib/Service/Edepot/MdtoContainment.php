@@ -20,15 +20,15 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archival-conformance/tasks.md#task-1.3
+ * @spec openspec/specs/edepot-transfer/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Edepot;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -49,12 +49,12 @@ use Throwable;
 class MdtoContainment {
 
 	/**
-	 * @param MagicMapperInterface $objects      Finds a part by id and the records referencing a record.
-	 * @param MdtoSourceReader     $sourceReader Reads a record's declared parts and its name.
-	 * @param LoggerInterface      $logger       Notes a lookup that failed.
+	 * @param ObjectReaderInterface $objects      Finds a part by id and the records referencing a record.
+	 * @param MdtoSourceReader      $sourceReader Reads a record's declared parts and its name.
+	 * @param LoggerInterface       $logger       Notes a lookup that failed.
 	 */
 	public function __construct(
-		private readonly MagicMapperInterface $objects,
+		private readonly ObjectReaderInterface $objects,
 		private readonly MdtoSourceReader $sourceReader,
 		private readonly LoggerInterface $logger,
 	) {
@@ -67,7 +67,7 @@ class MdtoContainment {
 	 *
 	 * @return list<array{name: string, id: string}> The parts, in the order the row lists them.
 	 *
-	 * @spec openspec/changes/archival-conformance/tasks.md#task-1.3
+	 * @spec openspec/specs/edepot-transfer/spec.md
 	 */
 	public function partsOf(ObjectEntity $object): array {
 		$parts = [];
@@ -85,28 +85,14 @@ class MdtoContainment {
 	 *
 	 * @return list<array{name: string, id: string}> The wholes.
 	 *
-	 * @spec openspec/changes/archival-conformance/tasks.md#task-1.3
+	 * @spec openspec/specs/edepot-transfer/spec.md
 	 */
 	public function wholesOf(ObjectEntity $object): array {
 		$uuid = (string) $object->getUuid();
-		if ($uuid === '') {
-			return [];
-		}
-
-		try {
-			$referencing = $this->objects->findByRelationUsingRelationsColumn(uuid: $uuid);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'[MdtoContainment] Could not look up the records that contain {uuid}: {error}',
-				['uuid' => $uuid, 'error' => $e->getMessage()]
-			);
-			return [];
-		}
-
 		$wholes = [];
-		foreach ($referencing as $candidate) {
+		foreach ($this->referencing(uuid: $uuid) as $candidate) {
 			$candidateUuid = (string) $candidate->getUuid();
-			if ($candidateUuid === '' || $candidateUuid === $uuid || isset($wholes[$candidateUuid]) === true) {
+			if (in_array($candidateUuid, ['', $uuid], true) === true || isset($wholes[$candidateUuid]) === true) {
 				continue;
 			}
 
@@ -119,6 +105,29 @@ class MdtoContainment {
 	}//end wholesOf()
 
 	/**
+	 * The records whose relations name a uuid; none for an empty uuid or a failed lookup, which is logged.
+	 *
+	 * @param string $uuid The part's uuid.
+	 *
+	 * @return array<int, ObjectEntity> The referencing records.
+	 */
+	private function referencing(string $uuid): array {
+		if ($uuid === '') {
+			return [];
+		}
+
+		try {
+			return $this->objects->findByRelationUsingRelationsColumn(uuid: $uuid);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'[MdtoContainment] Could not look up the records that contain {uuid}: {error}',
+				['uuid' => $uuid, 'error' => $e->getMessage()]
+			);
+			return [];
+		}
+	}//end referencing()
+
+	/**
 	 * The name of the record with this id, or the id when it cannot be read.
 	 *
 	 * @param string $id The record's id.
@@ -127,7 +136,7 @@ class MdtoContainment {
 	 */
 	private function nameOf(string $id): string {
 		try {
-			$name = $this->sourceReader->name(object: $this->objects->find(identifier: $id, _rbac: false, _multitenancy: false));
+			$name = $this->sourceReader->name(object: $this->objects->findUnscoped(identifier: $id));
 		} catch (Throwable $e) {
 			$this->logger->debug('[MdtoContainment] Could not read the name of part {id}: {error}', ['id' => $id, 'error' => $e->getMessage()]);
 			return $id;

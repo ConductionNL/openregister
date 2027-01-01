@@ -36,7 +36,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 /**
  * Publishes the number of queued webhook retries.
  *
- * @spec openspec/changes/production-observability
+ * @spec openspec/specs/production-observability/spec.md
  */
 final class WebhookRetryMetricsProvider implements IMetricsProvider {
 
@@ -62,8 +62,9 @@ final class WebhookRetryMetricsProvider implements IMetricsProvider {
 	 *
 	 * @return array<int, MetricSample>
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
+	#[\Override]
 	public function metrics(): array {
 		$depth = $this->logs->countPendingRetries(now: $this->time->getDateTime());
 

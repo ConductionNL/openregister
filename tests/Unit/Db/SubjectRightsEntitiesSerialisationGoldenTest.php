@@ -23,15 +23,17 @@ use DateTime;
 use OCA\OpenRegister\Db\ErasurePreview;
 use OCA\OpenRegister\Db\SubjectExport;
 use OCP\AppFramework\Db\Entity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden field types and serialisation.
- *
- * @covers \OCA\OpenRegister\Db\ErasurePreview
- * @covers \OCA\OpenRegister\Db\SubjectExport
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  */
+#[CoversClass(\OCA\OpenRegister\Db\ErasurePreview::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SubjectExport::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 final class SubjectRightsEntitiesSerialisationGoldenTest extends TestCase {
 
 	/**
@@ -72,9 +74,8 @@ final class SubjectRightsEntitiesSerialisationGoldenTest extends TestCase {
 	 * @param class-string<Entity> $class The entity.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider entities
 	 */
+	#[DataProvider('entities')]
 	public function testFieldTypesAndSerialisedShape(string $class): void {
 		$golden = json_decode((string) file_get_contents(__DIR__ . '/fixtures/subjectRightsEntitiesSerialisationGoldenTest.json'), true)[$class];
 

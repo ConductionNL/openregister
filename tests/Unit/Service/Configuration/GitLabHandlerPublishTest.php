@@ -31,6 +31,8 @@ use GuzzleHttp\Psr7\Response;
 use OCA\OpenRegister\Service\Configuration\GitLabApiClient;
 use OCA\OpenRegister\Service\Configuration\GitLabHandler;
 use OCA\OpenRegister\Service\Configuration\GitLabProjectRef;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,12 +40,11 @@ use Psr\Log\LoggerInterface;
 /**
  * GitLabHandler publishing.
  *
- * @covers \OCA\OpenRegister\Service\Configuration\GitLabHandler
- * @uses \OCA\OpenRegister\Service\Configuration\GitLabProjectRef
- * @uses \OCA\OpenRegister\Service\Configuration\RepositoryApiCall
- *
- * @spec openspec/changes/capability-rows-verified-b/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\GitLabHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\GitLabProjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\RepositoryApiCall::class)]
 class GitLabHandlerPublishTest extends TestCase {
 
 	private GitLabApiClient&MockObject $api;

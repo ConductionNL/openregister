@@ -31,19 +31,26 @@ use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Dto\DeepLinkRegistration;
 use OCA\OpenRegister\Search\SearchScopeCatalog;
-use OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\OpenRegister\Search\SearchScopeCatalog
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Dto\DeepLinkRegistration
  *
- * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md
+ * @spec openspec/specs/unified-search-provider/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Search\SearchScopeCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\DeepLinkRegistration::class)]
+#[UsesClass(\OCA\OpenRegister\Search\SearchProviderIdentities::class)]
+#[UsesClass(\OCA\OpenRegister\Search\SearchProviderIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\SearchProviderClaim::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\SearchProviderDisplay::class)]
 final class SearchScopeCatalogTest extends TestCase {
 
 	private SchemaMapperInterface&MockObject $schemas;
@@ -101,7 +108,7 @@ final class SearchScopeCatalogTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
 	public function testDescribesSearchableSchemasWithOwnerAndClaimingApps(): void {
 		$case    = self::schema(1, 'case', 'Case');
@@ -116,7 +123,7 @@ final class SearchScopeCatalogTest extends TestCase {
 			]
 		);
 
-		$deepLink = $this->createMock(DeepLinkRegistryServiceInterface::class);
+		$deepLink = $this->createMock(AppDeepLinksInterface::class);
 		$deepLink->method('registrations')->willReturn(
 			[
 				new DeepLinkRegistration(appId: 'DossIQ', registerSlug: 'Zaken', schemaSlug: 'case', urlTemplate: '/x'),
@@ -147,7 +154,7 @@ final class SearchScopeCatalogTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
 	public function testWithoutARegistryNoAppClaimsAnything(): void {
 		$this->schemas->method('findSearchableIds')->willReturn([5]);
@@ -166,13 +173,13 @@ final class SearchScopeCatalogTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
 	public function testARegistryThatThrowsClaimsNothingAndIsReported(): void {
 		$this->schemas->method('findSearchableIds')->willReturn([5]);
 		$this->schemas->method('findAll')->willReturn([self::schema(5, 'note', 'Note')]);
 		$this->registers->method('findAll')->willReturn([self::register('crm', 'CRM', [5])]);
-		$deepLink = $this->createMock(DeepLinkRegistryServiceInterface::class);
+		$deepLink = $this->createMock(AppDeepLinksInterface::class);
 		$deepLink->method('registrations')->willThrowException(new \RuntimeException('boom'));
 
 		$this->logger->expects(self::once())->method('error')
@@ -190,7 +197,7 @@ final class SearchScopeCatalogTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
 	public function testACatalogThatThrowsDescribesNothing(): void {
 		$this->schemas->method('findSearchableIds')->willThrowException(new \RuntimeException('db down'));
@@ -199,5 +206,78 @@ final class SearchScopeCatalogTest extends TestCase {
 			->with(self::stringContains('Failed to describe searchable schemas'), self::anything());
 
 		self::assertSame([], (new SearchScopeCatalog(catalog: $this->catalog, logger: $this->logger))->describe());
+	}
+
+	/**
+	 * A catalog with the given claims and a translator that returns the text.
+	 *
+	 * @param array<int, DeepLinkRegistration> $registrations The claims.
+	 *
+	 * @return SearchScopeCatalog The catalog.
+	 */
+	private function claiming(array $registrations): SearchScopeCatalog {
+		$deepLink = $this->createMock(AppDeepLinksInterface::class);
+		$deepLink->method('registrations')->willReturn($registrations);
+		$l10n = $this->createMock(\OCP\IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+
+		return new SearchScopeCatalog(catalog: $this->catalog, logger: $this->logger, deepLink: $deepLink, l10n: $l10n);
+	}
+
+	/**
+	 * 🔴 The identities offered are those owning one of the given rows, in their order; an unclaimed row is OpenRegister's.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 */
+	public function testProvidersAreTheIdentitiesOwningTheGivenRows(): void {
+		$catalog = $this->claiming(
+			[
+				new DeepLinkRegistration(appId: 'keepiq', registerSlug: 'vault', schemaSlug: 'secret', urlTemplate: '/k'),
+				new DeepLinkRegistration(appId: 'procest', registerSlug: 'zaken', schemaSlug: 'case', urlTemplate: '/c', displayName: 'Zaken'),
+				new DeepLinkRegistration(appId: 'pipelinq', registerSlug: 'crm', schemaSlug: 'contact', urlTemplate: '/p'),
+			]
+		);
+
+		$rows = [
+			['id' => 2, 'register' => 'crm', 'slug' => 'contact'],
+			['id' => 1, 'register' => 'Zaken', 'slug' => 'Case'],
+			['id' => 4, 'register' => 'archive', 'slug' => 'case'],
+		];
+
+		self::assertSame(
+			[
+				['id' => 'openregister', 'name' => 'Open Register Objects', 'order' => 10],
+				['id' => 'procest', 'name' => 'Zaken', 'order' => 12],
+				['id' => 'pipelinq', 'name' => 'pipelinq', 'order' => 13],
+			],
+			$catalog->providers(rows: $rows),
+			'keepiq owns none of the rows; archive::case keeps OpenRegister'
+		);
+		self::assertSame(
+			[['id' => 'procest', 'name' => 'Zaken', 'order' => 12]],
+			$catalog->providers(rows: [['id' => 1, 'register' => 'zaken', 'slug' => 'case']]),
+			'OpenRegister is offered only when it owns a row too'
+		);
+	}
+
+	/**
+	 * No rows, or no translator, offers no identity; the claims are the registry's registrations.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 */
+	public function testNoRowsOrNoTranslatorOffersNoIdentity(): void {
+		$claim = new DeepLinkRegistration(appId: 'procest', registerSlug: 'zaken', schemaSlug: 'case', urlTemplate: '/c');
+		$catalog = $this->claiming([$claim]);
+
+		self::assertSame([], $catalog->providers(rows: []));
+		self::assertSame([$claim], $catalog->registrations());
+
+		$untranslated = new SearchScopeCatalog(catalog: $this->catalog, logger: $this->logger);
+		self::assertSame([], $untranslated->providers(rows: [['id' => 1, 'register' => 'zaken', 'slug' => 'case']]));
+		self::assertSame([], $untranslated->registrations(), 'no registry, no claims');
 	}
 }

@@ -20,17 +20,20 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Hardening;
 
+use OCA\OpenRegister\Service\Hardening\HardeningControlCatalogue;
 use OCA\OpenRegister\Service\Hardening\HardeningPolicy;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * An unknown control has no baseline and no administered value; an unreadable setting falls back safely.
- *
- * @covers \OCA\OpenRegister\Service\Hardening\HardeningPolicy
  */
+#[CoversClass(\OCA\OpenRegister\Service\Hardening\HardeningPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningControlCatalogue::class)]
 final class HardeningPolicyEdgeTest extends TestCase {
 
 	private IAppConfig&MockObject $config;
@@ -57,9 +60,9 @@ final class HardeningPolicyEdgeTest extends TestCase {
 
 		$this->assertSame(0, $policy->administered(control: 'no.such.control'));
 		$this->assertSame(0, $policy->floor(control: 'no.such.control'));
-		$this->assertSame(0, HardeningPolicy::baseline(control: 'no.such.control'));
-		$this->assertSame('atLeast', HardeningPolicy::comparator(control: 'no.such.control'));
-		$this->assertFalse(HardeningPolicy::isKnown(control: 'no.such.control'));
+		$this->assertSame(0, (new HardeningControlCatalogue())->baseline(control: 'no.such.control'));
+		$this->assertSame('atLeast', (new HardeningControlCatalogue())->comparator(control: 'no.such.control'));
+		$this->assertFalse((new HardeningControlCatalogue())->isKnown(control: 'no.such.control'));
 	}//end testAnUnknownControlHasNoValue()
 
 	/**
@@ -68,12 +71,12 @@ final class HardeningPolicyEdgeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReportedControlCarriesItsBaselineAndComparator(): void {
-		$this->assertTrue(HardeningPolicy::isKnown(control: 'session.lifetimeSeconds'));
-		$this->assertTrue(HardeningPolicy::isKnown(control: 'admin.elevationSeconds'));
-		$this->assertSame(86400, HardeningPolicy::baseline(control: 'session.lifetimeSeconds'));
-		$this->assertSame('atMost', HardeningPolicy::comparator(control: 'session.lifetimeSeconds'));
-		$this->assertSame('atMost', HardeningPolicy::comparator(control: 'admin.elevationSeconds'));
-		$this->assertSame('atLeast', HardeningPolicy::comparator(control: 'password.minimumLength'));
+		$this->assertTrue((new HardeningControlCatalogue())->isKnown(control: 'session.lifetimeSeconds'));
+		$this->assertTrue((new HardeningControlCatalogue())->isKnown(control: 'admin.elevationSeconds'));
+		$this->assertSame(86400, (new HardeningControlCatalogue())->baseline(control: 'session.lifetimeSeconds'));
+		$this->assertSame('atMost', (new HardeningControlCatalogue())->comparator(control: 'session.lifetimeSeconds'));
+		$this->assertSame('atMost', (new HardeningControlCatalogue())->comparator(control: 'admin.elevationSeconds'));
+		$this->assertSame('atLeast', (new HardeningControlCatalogue())->comparator(control: 'password.minimumLength'));
 	}//end testAReportedControlCarriesItsBaselineAndComparator()
 
 	/**
@@ -122,11 +125,11 @@ final class HardeningPolicyEdgeTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonObjectFloorMapDeclaresNothing(): void {
-		$this->config->method('getValueString')->willReturnOnConsecutiveCalls('   ', '"text"', '{"login.lockoutSeconds": 7200, "3": 1}');
+		$this->config->method('getValueString')->willReturnOnConsecutiveCalls('   ', '"text"', '{"session.lifetimeSeconds": 7200, "3": 1}');
 		$policy = new HardeningPolicy(appConfig: $this->config);
 
 		$this->assertSame([], $policy->declaredFloors());
 		$this->assertSame([], $policy->declaredFloors());
-		$this->assertSame(['login.lockoutSeconds' => 7200], $policy->declaredFloors());
+		$this->assertSame(['session.lifetimeSeconds' => 7200], $policy->declaredFloors());
 	}//end testANonObjectFloorMapDeclaresNothing()
 }//end class

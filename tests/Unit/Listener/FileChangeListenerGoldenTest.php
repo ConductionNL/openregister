@@ -5,7 +5,7 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Listener;
+namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Listener\FileChangeListener;
 use OCA\OpenRegister\Service\SettingsService;
@@ -15,6 +15,7 @@ use OCP\Files\Events\Node\NodeCreatedEvent;
 use OCP\Files\Events\Node\NodeWrittenEvent;
 use OCP\Files\File;
 use OCP\Files\Folder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
@@ -26,9 +27,8 @@ use Psr\Log\AbstractLogger;
  * every log call (level, message, context without file/line/trace), every queued job,
  * how often the settings were read and any exception that left handle().
  * Compared with fixtures/file-change-listener-golden.json; set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Listener\FileChangeListener
  */
+#[CoversClass(\OCA\OpenRegister\Listener\FileChangeListener::class)]
 class FileChangeListenerGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/file-change-listener-golden.json';
 

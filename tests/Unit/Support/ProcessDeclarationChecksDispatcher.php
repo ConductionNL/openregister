@@ -26,10 +26,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Support;
 
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCA\OpenRegister\Listener\ArchivalDeclarationChecksListener;
 use OCA\OpenRegister\Listener\HandoffDeclarationChecksListener;
 use OCA\OpenRegister\Listener\ReferenceCardDeclarationCheckListener;
 use OCA\OpenRegister\Listener\SchemaDeclarationChecksListener;
+use OCA\OpenRegister\Listener\TeamResourcesDeclarationCheckListener;
 use OCA\OpenRegister\Mcp\Listener\McpDeclarationChecksListener;
 use OCA\OpenRegister\Listener\UniqueHintDeclarationCheckListener;
 use OCA\OpenRegister\Notifications\Listener\NotificationDeclarationCheckListener;
@@ -45,6 +47,7 @@ use Psr\Container\NotFoundExceptionInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use OCA\OpenRegister\Service\Schemas\RetentionAnnotationValidator;
 
 /**
  * Contributes the declaration checks the areas add, as the app does; every other event is recorded and dropped.
@@ -113,11 +116,12 @@ final class ProcessDeclarationChecksDispatcher implements IEventDispatcher, Cont
 	 * @return bool
 	 */
 	public function hasListeners(string $eventName): bool {
-		return $eventName === SchemaDeclarationChecksEvent::class;
+		return $eventName === SchemaDeclarationChecksInterface::class;
 	}//end hasListeners()
 
 	/**
-	 * Dispatch by name, as dispatchTyped does.
+	 * Dispatch by name: the checks collection reaches every area's listener only
+	 * under the port's name, as the app registers them; every other event is recorded.
 	 *
 	 * @param string $eventName The event name.
 	 * @param Event  $event     The event.
@@ -125,7 +129,15 @@ final class ProcessDeclarationChecksDispatcher implements IEventDispatcher, Cont
 	 * @return void
 	 */
 	public function dispatch(string $eventName, Event $event): void {
-		$this->dispatchTyped(event: $event);
+		if ($eventName === SchemaDeclarationChecksInterface::class && $event instanceof SchemaDeclarationChecksEvent) {
+			foreach (self::listeners(logger: ($this->logger ?? new NullLogger()), container: $this) as $listener) {
+				$listener->handle(event: $event);
+			}
+
+			return;
+		}
+
+		$this->dispatched[] = $event;
 	}//end dispatch()
 
 	/**
@@ -143,11 +155,12 @@ final class ProcessDeclarationChecksDispatcher implements IEventDispatcher, Cont
 	public static function listeners(LoggerInterface $logger, ContainerInterface $container): array {
 		return [
 			new SchemaDeclarationChecksListener(logger: $logger, container: $container),
-			new ArchivalDeclarationChecksListener(logger: $logger),
+			new ArchivalDeclarationChecksListener(logger: $logger, retention: new RetentionAnnotationValidator()),
 			new HandoffDeclarationChecksListener(),
 			new NotificationDeclarationCheckListener(logger: $logger),
 			new McpDeclarationChecksListener(),
 			new ReferenceCardDeclarationCheckListener(),
+			new TeamResourcesDeclarationCheckListener(),
 			new UniqueHintDeclarationCheckListener(),
 			new AggregationDeclarationCheckListener(logger: $logger),
 			new SearchDeclarationChecksListener(widgets: new WidgetAnnotationValidator()),
@@ -155,22 +168,15 @@ final class ProcessDeclarationChecksDispatcher implements IEventDispatcher, Cont
 	}//end listeners()
 
 	/**
-	 * Contribute every area's checks to the collection event; record every other event.
+	 * Dispatch under the event's class name, as Nextcloud does: no listener here
+	 * listens under that name, so the event is recorded.
 	 *
 	 * @param Event $event The event.
 	 *
 	 * @return void
 	 */
 	public function dispatchTyped(Event $event): void {
-		if ($event instanceof SchemaDeclarationChecksEvent) {
-			foreach (self::listeners(logger: ($this->logger ?? new NullLogger()), container: $this) as $listener) {
-				$listener->handle(event: $event);
-			}
-
-			return;
-		}
-
-		$this->dispatched[] = $event;
+		$this->dispatch(eventName: get_class($event), event: $event);
 	}//end dispatchTyped()
 
 	/**

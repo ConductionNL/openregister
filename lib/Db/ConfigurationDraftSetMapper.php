@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 
 declare(strict_types=1);
@@ -62,8 +62,9 @@ class ConfigurationDraftSetMapper extends QBMapper implements ConfigurationDraft
 	 *
 	 * @throws DoesNotExistException When no such set exists.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function findByUuid(string $uuid): ConfigurationDraftSet {
 		return $this->findEntity(query: $this->selectWhere(column: new LinkColumn(name: 'uuid', value: $uuid)));
 
@@ -77,8 +78,9 @@ class ConfigurationDraftSetMapper extends QBMapper implements ConfigurationDraft
 	 *
 	 * @return ConfigurationDraftSet[] The sets.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function findAllSets(?string $state = null, int $limit = 100): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -101,8 +103,9 @@ class ConfigurationDraftSetMapper extends QBMapper implements ConfigurationDraft
 	 *
 	 * @return ConfigurationDraftSet The persisted set.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function createFromArray(array $data): ConfigurationDraftSet {
 		$set = new ConfigurationDraftSet();
 		$set->hydrate($data);
@@ -110,14 +113,11 @@ class ConfigurationDraftSetMapper extends QBMapper implements ConfigurationDraft
 		$this->fillIdentity(set: $set);
 
 		$now = new DateTime();
-		if ($set->getCreated() === null) {
-			$set->setCreated($now);
-		}
+		$set->setCreated($set->getCreated() ?? $now);
 
 		$set->setUpdated($now);
 
 		return $this->insert(entity: $set);
-
 	}//end createFromArray()
 
 	/**
@@ -144,8 +144,9 @@ class ConfigurationDraftSetMapper extends QBMapper implements ConfigurationDraft
 	 *
 	 * @return ConfigurationDraftSet The updated set.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function save(ConfigurationDraftSet $set): ConfigurationDraftSet {
 		$set->setUpdated(new DateTime());
 

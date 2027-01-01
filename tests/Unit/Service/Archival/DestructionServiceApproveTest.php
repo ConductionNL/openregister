@@ -16,14 +16,15 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
+ * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
-use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Service\Archival\ApprovalChoice;
 use OCA\OpenRegister\Service\Archival\ApprovalRequest;
 use OCA\OpenRegister\Service\Archival\DestructionInfrastructure;
@@ -32,17 +33,17 @@ use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Archival\DestructionService
- * @uses   \OCA\OpenRegister\Service\Archival\ApprovalChoice
- * @uses   \OCA\OpenRegister\Service\Archival\ApprovalRequest
- * @uses   \OCA\OpenRegister\Service\Archival\DestructionApproval
- * @uses   \OCA\OpenRegister\Service\Archival\DestructionInfrastructure
- */
+#[CoversClass(\OCA\OpenRegister\Service\Archival\DestructionService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ApprovalChoice::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ApprovalRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\DestructionApproval::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\DestructionInfrastructure::class)]
 class DestructionServiceApproveTest extends TestCase {
 
 	private IJobList&MockObject $jobList;
@@ -51,7 +52,6 @@ class DestructionServiceApproveTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$objects = $this->getMockBuilder(MagicMapper::class)->disableOriginalConstructor()->onlyMethods(['update', 'find'])->getMock();
 		$this->jobList = $this->createMock(IJobList::class);
 		$appConfig     = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(static fn (string $app, string $key, string $default = ''): string => $default);
@@ -62,7 +62,7 @@ class DestructionServiceApproveTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 
 		$this->service = new DestructionService(
-			new DestructionInfrastructure($objects, $appConfig, $this->jobList),
+			new DestructionInfrastructure($this->createMock(ObjectReaderInterface::class), $this->createMock(ObjectWriterInterface::class), $appConfig, $this->jobList),
 			$session,
 			$this->createMock(LoggerInterface::class)
 		);

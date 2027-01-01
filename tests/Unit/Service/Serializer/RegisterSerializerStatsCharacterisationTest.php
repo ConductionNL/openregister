@@ -28,19 +28,20 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Serializer\RegisterExpansion;
 use OCA\OpenRegister\Service\Serializer\RegisterListExtension;
 use OCA\OpenRegister\Service\Serializer\RegisterSerializer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Serializer\RegisterSerializer
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Register\RegisterJson
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Serializer\RegisterExpansion
- * @uses \OCA\OpenRegister\Service\Serializer\RegisterListExtension
- * @uses \OCA\OpenRegister\Service\Serializer\SchemaObjectCounts
- */
+#[CoversClass(\OCA\OpenRegister\Service\Serializer\RegisterSerializer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Serializer\RegisterExpansion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Serializer\RegisterListExtension::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Serializer\SchemaObjectCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\PropertySourceConfigShape::class)]
 class RegisterSerializerStatsCharacterisationTest extends TestCase {
 
 	/**
@@ -116,7 +117,7 @@ class RegisterSerializerStatsCharacterisationTest extends TestCase {
 	public function testSerializeManyGivesARegisterMissingFromTheMapZero(): void {
 		$registers = [$this->register(1, [10]), $this->register(2, [20])];
 
-		$result = $this->serializer()->serializePage($registers, new RegisterListExtension(extend: ['schemas', '@self.stats'], schemaStatsByRegisterId: [1 => [10 => ['total' => 3]]]));
+		$result = $this->serializer()->serializePage($registers, new RegisterListExtension(extend: ['schemas', '@self.stats'], statsByRegister: [1 => [10 => ['total' => 3]]]));
 
 		$this->assertSame([3], $this->totals($result[0]));
 		$this->assertSame([0], $this->totals($result[1]));

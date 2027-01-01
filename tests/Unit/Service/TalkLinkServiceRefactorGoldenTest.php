@@ -20,6 +20,9 @@ use OCP\App\IAppManager;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -205,21 +208,21 @@ class TalkLinkServiceRefactorGoldenTestComment extends TalkLinkServiceRefactorGo
  * and the log, per scenario, against fixtures/talk-link-refactor-golden.json.
  * Set UPDATE_GOLDEN=1 to rewrite it. linkedAt (the wall clock) is masked; cache
  * ages are far past or far future so staleness never depends on the run date.
- *
- * @covers \OCA\OpenRegister\Service\TalkLinkService
- * @uses \OCA\OpenRegister\Db\TalkLink
- * @uses \OCA\OpenRegister\Service\LinkServiceRuntime
- * @uses \OCA\OpenRegister\Service\TalkLink\LinkedObject
- * @uses \OCA\OpenRegister\Service\TalkLink\RoomCreation
- * @uses \OCA\OpenRegister\Service\TalkLink\RoomPickerQuery
- * @uses \OCA\OpenRegister\Service\TalkLink\RoomPickerRun
- * @uses \OCA\OpenRegister\Service\TalkLink\RoomRefreshRun
- * @uses \OCA\OpenRegister\Service\TalkLink\TalkGateway
- * @uses \OCA\OpenRegister\Service\TalkLink\TalkLinkFactory
- * @uses \OCA\OpenRegister\Service\TalkLink\TalkRoomFields
- * @uses \OCA\OpenRegister\Service\TalkLink\TalkSession
- * @uses \OCA\OpenRegister\Service\TalkLink\TalkViewer
  */
+#[CoversClass(\OCA\OpenRegister\Service\TalkLinkService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TalkLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TalkLink\LinkedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TalkLink\RoomCreation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TalkLink\RoomPickerQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TalkLink\RoomPickerRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TalkLink\RoomRefreshRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TalkLink\TalkGateway::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TalkLink\TalkInviter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TalkLink\TalkLinkFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TalkLink\TalkRoomFields::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TalkLink\TalkSession::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TalkLink\TalkViewer::class)]
 class TalkLinkServiceRefactorGoldenTest extends TestCase {
 
 	/**
@@ -377,7 +380,7 @@ class TalkLinkServiceRefactorGoldenTest extends TestCase {
 			);
 		}
 
-		return new TalkLinkService($mapper, $container, $l10n, $this->createMock(SchemaMapperInterface::class), new LinkServiceRuntime($apps, $session, $logger));
+		return new TalkLinkService($mapper, new \OCA\OpenRegister\Service\TalkLink\TalkGateway($container, new LinkServiceRuntime($apps, $session, $logger)), $l10n, $this->createMock(SchemaMapperInterface::class));
 	}//end service()
 
 	/**
@@ -416,8 +419,10 @@ class TalkLinkServiceRefactorGoldenTest extends TestCase {
 			'link: manager unresolvable' => [fn (self $t) => $t->service([])->linkRoom(new LinkedObject('abc-1', 1, 2), 'tok')],
 			'link: room not found anywhere' => [fn (self $t) => $t->service(['services' => self::talk($manager(['getRoomForUserByToken' => $boom, 'getRoomByToken' => $boom]))])->linkRoom(new LinkedObject('abc-1', 1, 2), 'tok')],
 			'link: full room' => [fn (self $t) => $t->service(['services' => self::talk($manager(['getRoomForUserByToken' => $room('r1')]))])->linkRoom(new LinkedObject('abc-1', 1, 2), 'tok')],
-			'link: fallback lookup, bare room' => [fn (self $t) => $t->service(['services' => ['OCA\\Talk\\Manager' => $manager(['getRoomForUserByToken' => $boom, 'getRoomByToken' => $bare('b1', ['getId' => $boom, 'getName' => '[or:x] Bare', 'getType' => '6'])])]])->linkRoom(new LinkedObject('abc-1', 1, 2), 'tok')],
-			'link: old manager, room odd' => [fn (self $t) => $t->service(['services' => ['OCA\\Talk\\Manager' => new TalkLinkServiceRefactorGoldenTestOldManager('old', ['getRoomByToken' => $room('r2', ['getName' => $boom, 'getDisplayName' => '', 'getType' => $boom, 'getDescription' => 'Beschrijving', 'getLastActivity' => 'not a date', 'getLastMessage' => 'none'])]), 'OCA\\Talk\\Service\\ParticipantService' => $plainServices]])->linkRoom(new LinkedObject('abc-1', 1, 2), 'tok')],
+			'link: a room only the raw lookup finds is refused' => [fn (self $t) => $t->service(['services' => ['OCA\\Talk\\Manager' => $manager(['getRoomForUserByToken' => $boom, 'getRoomByToken' => $bare('b1', ['getId' => $boom, 'getName' => '[or:x] Bare', 'getType' => '6'])])]])->linkRoom(new LinkedObject('abc-1', 1, 2), 'tok')],
+			'link: bare room' => [fn (self $t) => $t->service(['services' => ['OCA\\Talk\\Manager' => $manager(['getRoomForUserByToken' => $bare('b1', ['getId' => $boom, 'getName' => '[or:x] Bare', 'getType' => '6'])])]])->linkRoom(new LinkedObject('abc-1', 1, 2), 'tok')],
+			'link: old manager without a per-user lookup is refused' => [fn (self $t) => $t->service(['services' => ['OCA\\Talk\\Manager' => new TalkLinkServiceRefactorGoldenTestOldManager('old', ['getRoomByToken' => $room('r2', ['getName' => $boom, 'getDisplayName' => '', 'getType' => $boom, 'getDescription' => 'Beschrijving', 'getLastActivity' => 'not a date', 'getLastMessage' => 'none'])]), 'OCA\\Talk\\Service\\ParticipantService' => $plainServices]])->linkRoom(new LinkedObject('abc-1', 1, 2), 'tok')],
+			'link: room odd' => [fn (self $t) => $t->service(['services' => ['OCA\\Talk\\Manager' => $manager(['getRoomForUserByToken' => $room('r2', ['getName' => $boom, 'getDisplayName' => '', 'getType' => $boom, 'getDescription' => 'Beschrijving', 'getLastActivity' => 'not a date', 'getLastMessage' => 'none'])]), 'OCA\\Talk\\Service\\ParticipantService' => $plainServices]])->linkRoom(new LinkedObject('abc-1', 1, 2), 'tok')],
 			'link: display name throws, types' => [fn (self $t) => $t->service(['services' => self::talk($manager(['getRoomForUserByToken' => $room('r3', ['getDisplayName' => $boom, 'getType' => '1', 'getLastActivity' => $boom, 'getLastMessage' => $boom])]))])->linkRoom(new LinkedObject('abc-1', 1, 2), 'tok')],
 			'link: type 4, actor count throws, bare comment' => [fn (self $t) => $t->service(['services' => ['OCA\\Talk\\Manager' => $manager(['getRoomForUserByToken' => $room('r4', ['getType' => '4', 'getDescription' => $boom, 'getLastMessage' => $bare('c', [])])]), 'OCA\\Talk\\Service\\ParticipantService' => new TalkLinkServiceRefactorGoldenTestServices('svc', ['getNumberOfActors' => $boom])]])->linkRoom(new LinkedObject('abc-1', 1, 2), 'tok')],
 			'link: type 9, comment date throws' => [fn (self $t) => $t->service(['services' => self::talk($manager(['getRoomForUserByToken' => $room('r5', ['getType' => '9', 'getLastMessage' => new TalkLinkServiceRefactorGoldenTestComment('cm', ['getMessage' => 5, 'getActorType' => 'guests', 'getActorId' => 'g1', 'getCreationDateTime' => $boom])])]))])->linkRoom(new LinkedObject('abc-1', 1, 2), 'tok')],
@@ -463,12 +468,12 @@ class TalkLinkServiceRefactorGoldenTest extends TestCase {
 	}//end scenarios()
 
 	/**
-	 * @dataProvider scenarios
 	 *
 	 * @param \Closure $run The scenario.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testGolden(\Closure $run): void {
 		$this->calls = [];
 		TalkLinkServiceRefactorGoldenTestBag::$log = [];

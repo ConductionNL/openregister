@@ -30,6 +30,8 @@ use OCA\OpenRegister\Notifications\Service\Notification\TaskNotificationRules;
 use OCA\OpenRegister\Service\Task\TaskInboxService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,39 +40,40 @@ use RuntimeException;
 /**
  * Pins rule selection, interval floor, paging, dedupe and failure handling of
  * the scheduled task sweep over synthetic rules.
- *
- * @covers \OCA\OpenRegister\Notifications\BackgroundJob\TaskScheduledNotificationJob
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Db\TaskInboxAnchor
- * @uses \OCA\OpenRegister\Db\TaskInboxAudience
- * @uses \OCA\OpenRegister\Db\TaskInboxCriteria
- * @uses \OCA\OpenRegister\Db\TaskInboxDueWindow
- * @uses \OCA\OpenRegister\Db\TaskInboxFilter
- * @uses \OCA\OpenRegister\Db\TaskInboxOrder
- * @uses \OCA\OpenRegister\Db\TaskInboxSelection
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Notifications\BackgroundJob\TaskNotificationCandidates
- * @uses \OCA\OpenRegister\Service\Task\OverdueOpenTasks
- * @uses \OCA\OpenRegister\Notifications\BackgroundJob\TaskNotificationDelivery
- * @uses \OCA\OpenRegister\Notifications\BackgroundJob\TaskSweep
- * @uses \OCA\OpenRegister\Notifications\BackgroundJob\TaskSweepRun
- * @uses \OCA\OpenRegister\Notifications\Db\DedupeSighting
- * @uses \OCA\OpenRegister\Notifications\Db\NotificationDedupeKey
- * @uses \OCA\OpenRegister\Notifications\Db\NotificationDedupeState
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterClause
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterDates
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterEvaluator
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterGrammar
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterParser
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterPosition
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterTarget
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\TaskObjectAdapter
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\TaskPayloadOptions
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\BackgroundJob\TaskScheduledNotificationJob::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxAnchor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxAudience::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxCriteria::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxDueWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\BackgroundJob\TaskNotificationCandidates::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\OverdueOpenTasks::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\BackgroundJob\TaskNotificationDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\BackgroundJob\TaskSweep::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\BackgroundJob\TaskSweepRun::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\DedupeSighting::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\NotificationDedupeKey::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\NotificationDedupeState::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterClause::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterDates::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterGrammar::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterParser::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterPosition::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TaskObjectAdapter::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TaskPayloadOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
 class TaskScheduledNotificationJobCharacterisationTest extends TestCase
 {
 

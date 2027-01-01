@@ -35,9 +35,9 @@ final class RetentionMappers {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param MagicMapperInterface $objectMapper Object mapper
-	 * @param SchemaMapperInterface     $schemaMapper Schema mapper
-	 * @param AuditTrailMapperInterface $auditMapper  Audit trail mapper
+	 * @param MagicMapperInterface  $objectMapper Object mapper
+	 * @param SchemaMapperInterface $schemaMapper Schema mapper
+	 * @param AuditTrailMapperInterface $auditMapper  Audit trail mapper (Compliance's own mapper)
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */

@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Edepot;
 
 use OCA\OpenRegister\Service\Edepot\MdtoBegrip;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins how an optional MDTO begrip is built.
- *
- * @covers \OCA\OpenRegister\Service\Edepot\MdtoBegrip
  */
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\MdtoBegrip::class)]
 final class MdtoBegripTest extends TestCase {
 
 	/**
@@ -38,7 +38,7 @@ final class MdtoBegripTest extends TestCase {
 	 * @return void
 	 */
 	public function testOptionalWithoutLabelIsNull(): void {
-		$this->assertNull(actual: MdtoBegrip::optional(label: null, list: 'Archiefwet', code: 'x'));
+		$this->assertNull(MdtoBegrip::optional(label: null, list: 'Archiefwet', code: 'x'));
 	}//end testOptionalWithoutLabelIsNull()
 
 	/**
@@ -49,8 +49,8 @@ final class MdtoBegripTest extends TestCase {
 	public function testOptionalWithLabelBuildsTheBegrip(): void {
 		$begrip = MdtoBegrip::optional(label: 'Openbaar', list: 'Openbaarheid', code: 'O');
 
-		$this->assertInstanceOf(expected: MdtoBegrip::class, actual: $begrip);
-		$this->assertSame(expected: ['Openbaar', 'Openbaarheid', 'O'], actual: [$begrip->label, $begrip->list, $begrip->code]);
-		$this->assertNull(actual: MdtoBegrip::optional(label: 'Openbaar', list: 'Openbaarheid')->code);
+		$this->assertInstanceOf(MdtoBegrip::class, $begrip);
+		$this->assertSame(['Openbaar', 'Openbaarheid', 'O'], [$begrip->label, $begrip->list, $begrip->code]);
+		$this->assertNull(MdtoBegrip::optional(label: 'Openbaar', list: 'Openbaarheid')->code);
 	}//end testOptionalWithLabelBuildsTheBegrip()
 }//end class

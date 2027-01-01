@@ -21,7 +21,7 @@ final class FileExtractionControllerFactory {
 	 * @param string $appName Constructor argument.
 	 * @param IRequest $request Constructor argument.
 	 * @param TextExtractionService $textExtractor Constructor argument.
-	 * @param VectorizationServiceInterface $vectorizationService Constructor argument.
+	 * @param \OCA\OpenRegister\Kernel\Contracts\Search\VectorIndexInterface $vectorizationService Constructor argument.
 	 * @param ChunkMapper $chunkMapper Constructor argument.
 	 * @param EntityRelationMapper $entityRelationMapper Constructor argument.
 	 * @param RiskLevelService $riskLevelService Constructor argument.
@@ -36,7 +36,7 @@ final class FileExtractionControllerFactory {
 		string $appName,
 		\OCP\IRequest $request,
 		\OCA\OpenRegister\Files\Service\TextExtractionService $textExtractor,
-		\OCA\OpenRegister\Search\Service\VectorizationServiceInterface $vectorizationService,
+		\OCA\OpenRegister\Kernel\Contracts\Search\VectorIndexInterface $vectorizationService,
 		\OCA\OpenRegister\Files\Db\ChunkMapper $chunkMapper,
 		\OCA\OpenRegister\Db\EntityRelationMapper $entityRelationMapper,
 		\OCA\OpenRegister\Files\Service\RiskLevelService $riskLevelService,

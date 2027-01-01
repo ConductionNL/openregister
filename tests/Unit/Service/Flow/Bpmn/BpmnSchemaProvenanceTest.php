@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-bpmn-interchange/specs/flow-bpmn-interchange/spec.md
+ * @spec openspec/specs/flow-bpmn-interchange/spec.md
  */
 
 declare(strict_types=1);
@@ -49,6 +49,8 @@ class BpmnSchemaProvenanceTest extends TestCase {
 	 * Every vendored file hashes to the sum recorded when it was fetched.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-bpmn-interchange/spec.md#scenario-a-silent-edit-to-a-vendored-schema-reddens
 	 */
 	public function testEveryVendoredSchemaMatchesItsRecordedChecksum(): void {
 		foreach (BpmnSchemaValidator::CHECKSUMS as $file => $expected) {
@@ -111,6 +113,8 @@ class BpmnSchemaProvenanceTest extends TestCase {
 	 * it reads as verification while verifying nothing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-bpmn-interchange/spec.md#scenario-the-attribution-the-files-cannot-carry-is-recorded-beside-them
 	 */
 	public function testTheProvenanceFileRecordsTheSameSumsAndTheAttribution(): void {
 		$provenance = (string)file_get_contents($this->directory() . DIRECTORY_SEPARATOR . 'PROVENANCE.md');

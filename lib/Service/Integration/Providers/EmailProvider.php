@@ -37,7 +37,6 @@ use OCA\OpenRegister\Service\EmailLinkService;
 use OCA\OpenRegister\Notifications\Service\EmailServiceInterface;
 use OCA\OpenRegister\Service\Integration\AbstractIntegrationProvider;
 use OCA\OpenRegister\Service\LinkTarget;
-use OCP\App\IAppManager;
 use OCP\IL10N;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
@@ -67,7 +66,6 @@ class EmailProvider extends AbstractIntegrationProvider {
 	 *
 	 * @param EmailServiceInterface $emailService Legacy service (list + search).
 	 * @param EmailLinkService $emailLinkService Tier-2 link-table service.
-	 * @param IAppManager $appManager NC app manager.
 	 * @param IL10N $l10n Localisation.
 	 *
 	 * @return void
@@ -75,27 +73,31 @@ class EmailProvider extends AbstractIntegrationProvider {
 	public function __construct(
 		private EmailServiceInterface $emailService,
 		private EmailLinkService $emailLinkService,
-		private IAppManager $appManager,
 		private IL10N $l10n,
 	) {
 	}//end __construct()
 
+	#[\Override]
 	public function getId(): string {
 		return 'email';
 	}//end getId()
 
+	#[\Override]
 	public function getLabel(): string {
 		return $this->l10n->t('Emails');
 	}//end getLabel()
 
+	#[\Override]
 	public function getIcon(): string {
 		return 'Email';
 	}//end getIcon()
 
+	#[\Override]
 	public function getGroup(): ?string {
 		return 'comms';
 	}//end getGroup()
 
+	#[\Override]
 	public function isEnabled(): bool {
 		return $this->emailLinkService->isMailAvailable();
 	}//end isEnabled()
@@ -235,6 +237,7 @@ class EmailProvider extends AbstractIntegrationProvider {
 	 * @spec exclude Static enabled/disabled descriptor echoing isEnabled() — no standalone health behaviour;
 	 *              the health/OCS contract is owned by pluggable-integration-registry task-2.
 	 */
+	#[\Override]
 	public function health(): array {
 		return $this->installedHealth(available: $this->emailLinkService->isMailAvailable(), missing: 'NC Mail app is not installed');
 	}//end health()

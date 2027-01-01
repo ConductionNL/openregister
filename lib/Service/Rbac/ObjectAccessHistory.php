@@ -113,12 +113,7 @@ class ObjectAccessHistory {
 	 */
 	private function setAsOf(?int $asked, array $changes): ?array {
 		$change = $changes[array_key_last($changes)];
-		if ($asked === null || $change['at'] === null) {
-			return null;
-		}
-
-		$changedAt = strtotime((string)$change['at']);
-		if ($changedAt === false || $changedAt > $asked) {
+		if (self::madeBy(change: $change, asked: $asked) === false) {
 			return null;
 		}
 
@@ -129,6 +124,23 @@ class ObjectAccessHistory {
 			'changedAfterwardsBy' => $this->laterChangeIn(changes: $changes),
 		];
 	}//end setAsOf()
+
+	/**
+	 * Whether a change was made at or before the moment asked about.
+	 *
+	 * @param array<string, mixed> $change The change.
+	 * @param integer|null         $asked  The moment asked about.
+	 *
+	 * @return bool False when nothing was asked, or the change has no readable moment or came later.
+	 */
+	private static function madeBy(array $change, ?int $asked): bool {
+		if ($asked === null || $change['at'] === null) {
+			return false;
+		}
+
+		$changedAt = strtotime((string)$change['at']);
+		return $changedAt !== false && $changedAt <= $asked;
+	}//end madeBy()
 
 	/**
 	 * The change that came after the one answering for a past moment.
@@ -187,18 +199,15 @@ class ObjectAccessHistory {
 	 * @return array|null The block.
 	 */
 	private function blockOf(mixed $value): ?array {
-		if (is_array($value) === true) {
-			return $value;
-		}
-
 		if (is_string($value) === true && $value !== '') {
-			$decoded = json_decode($value, true);
-			if (is_array($decoded) === true) {
-				return $decoded;
-			}
+			$value = json_decode($value, true);
 		}
 
-		return null;
+		if (is_array($value) === false) {
+			return null;
+		}
+
+		return $value;
 	}//end blockOf()
 
 	/**
@@ -209,7 +218,7 @@ class ObjectAccessHistory {
 	 * @return integer|null The timestamp, or null when nothing usable was asked.
 	 */
 	private function timestampOf(?string $value): ?int {
-		if ($value === null || trim($value) === '') {
+		if (trim((string)$value) === '') {
 			return null;
 		}
 

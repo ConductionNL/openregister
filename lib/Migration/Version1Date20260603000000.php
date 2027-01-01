@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/entity-relation-grondslagen/tasks.md#task-1.1
+ * @spec openspec/specs/entity-relation-grondslagen/spec.md
  */
 
 declare(strict_types=1);
@@ -44,6 +44,7 @@ class Version1Date20260603000000 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		// @var ISchemaWrapper $schema
 		$schema = $schemaClosure();
@@ -58,14 +59,7 @@ class Version1Date20260603000000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table->addColumn(
-			name: 'bases',
-			typeName: Types::JSON,
-			options: [
-				'notnull' => false,
-				'default' => null,
-			]
-		);
+		$table->addColumn(name: 'bases', typeName: Types::JSON, options: ['notnull' => false, 'default' => null]);
 
 		$output->info('Added bases column to openregister_entity_relations');
 

@@ -27,6 +27,8 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Mcp\McpDiscoveryRun;
 use OCA\OpenRegister\Mcp\McpSchemaOwnership;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -35,14 +37,13 @@ use RuntimeException;
 
 /**
  * Only enabled schemas are grouped, under their own application or else their register's; unowned ones are skipped.
- *
- * @covers \OCA\OpenRegister\Mcp\McpSchemaOwnership
- * @uses \OCA\OpenRegister\Mcp\McpDiscoveryRun
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\McpSchemaOwnership::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\McpDiscoveryRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
 final class McpSchemaOwnershipTest extends TestCase {
 
 	/**
@@ -65,7 +66,7 @@ final class McpSchemaOwnershipTest extends TestCase {
 	 * @return McpSchemaOwnership
 	 */
 	private function ownership(): McpSchemaOwnership {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->with(RegisterMapperInterface::class)->willReturn($this->registers);
 
 		return new McpSchemaOwnership(run: new McpDiscoveryRun(container: $container, logger: $this->logger));
@@ -77,8 +78,8 @@ final class McpSchemaOwnershipTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->registers = $this->createMock(originalClassName: RegisterMapperInterface::class);
-		$this->logger    = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->registers = $this->createMock(RegisterMapperInterface::class);
+		$this->logger    = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**

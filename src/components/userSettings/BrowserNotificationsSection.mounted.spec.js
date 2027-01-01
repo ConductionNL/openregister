@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -7,17 +7,26 @@
  *
  * @spec exclude Unit test of the client-side browser notifications section.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import BrowserNotificationsSection from './BrowserNotificationsSection.vue'
 
 jest.mock('@nextcloud/vue', () => ({
-	NcAppSettingsSection: { name: 'NcAppSettingsSection', template: '<section><slot /></section>' },
-	NcNoteCard: { name: 'NcNoteCard', props: ['type'], template: '<div class="note" :data-type="type"><slot /></div>' },
+	NcAppSettingsSection: {
+		name: 'NcAppSettingsSection',
+		template: '<section><slot /></section>',
+	},
+	NcNoteCard: {
+		name: 'NcNoteCard',
+		props: ['type'],
+		template: '<div class="note" :data-type="type"><slot /></div>',
+	},
 	NcCheckboxRadioSwitch: {
 		name: 'NcCheckboxRadioSwitch',
 		props: ['modelValue', 'disabled'],
 		emits: ['update:modelValue'],
-		template: '<input type="checkbox" :checked="modelValue" :disabled="disabled" @change="$emit(\'update:modelValue\', $event.target.checked)">',
+		template:
+			'<input type="checkbox" :checked="modelValue" :disabled="disabled" @change="$emit(\'update:modelValue\', $event.target.checked)">',
 	},
 }))
 
@@ -28,7 +37,10 @@ jest.mock('@nextcloud/vue', () => ({
  * @return {void}
  */
 function pushCapable(permission) {
-	Object.defineProperty(window.navigator, 'serviceWorker', { value: {}, configurable: true })
+	Object.defineProperty(window.navigator, 'serviceWorker', {
+		value: {},
+		configurable: true,
+	})
 	window.PushManager = function PushManager() {}
 	window.Notification = { permission, requestPermission: jest.fn() }
 }
@@ -54,11 +66,15 @@ async function mountSection() {
  * @return {Promise<void>}
  */
 async function toggle(wrapper, on) {
-	wrapper.findComponent({ name: 'NcCheckboxRadioSwitch' }).vm.$emit('update:modelValue', on)
+	wrapper
+		.findComponent({ name: 'NcCheckboxRadioSwitch' })
+		.vm.$emit('update:modelValue', on)
 	await flushPromises()
 }
 
-const byTestId = (wrapper, id) => wrapper.find(`[data-testid="browser-notifications-${id}"]`)
+function byTestId(wrapper, id) {
+	return wrapper.find(`[data-testid="browser-notifications-${id}"]`)
+}
 
 afterEach(() => {
 	delete window.navigator.serviceWorker
@@ -78,13 +94,16 @@ describe('BrowserNotificationsSection mounted', () => {
 		['default', false, 'not yet requested'],
 		['granted', true, 'granted'],
 		['denied', false, 'denied. Re-enable'],
-	])('shows permission %s with the toggle %s, without prompting', async (permission, on, text) => {
-		pushCapable(permission)
-		const wrapper = await mountSection()
-		expect(byTestId(wrapper, 'toggle').element.checked).toBe(on)
-		expect(byTestId(wrapper, 'permission').text()).toContain(text)
-		expect(window.Notification.requestPermission).not.toHaveBeenCalled()
-	})
+	])(
+		'shows permission %s with the toggle %s, without prompting',
+		async (permission, on, text) => {
+			pushCapable(permission)
+			const wrapper = await mountSection()
+			expect(byTestId(wrapper, 'toggle').element.checked).toBe(on)
+			expect(byTestId(wrapper, 'permission').text()).toContain(text)
+			expect(window.Notification.requestPermission).not.toHaveBeenCalled()
+		},
+	)
 
 	it('subscribes on enable and unsubscribes on disable', async () => {
 		pushCapable('default')

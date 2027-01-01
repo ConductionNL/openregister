@@ -27,25 +27,25 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Edepot\TransferRecordService;
 use OCA\OpenRegister\Tests\Unit\Support\FindCallShape;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
-/**
- * @covers \OCA\OpenRegister\Service\Edepot\TransferRecordService
- * @uses   \OCA\OpenRegister\Service\WriteCause
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Service\CauseFrame
- */
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\TransferRecordService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
 class TransferRecordServiceBehaviourTest extends TestCase {
 
 	/**
@@ -157,6 +157,25 @@ class TransferRecordServiceBehaviourTest extends TestCase {
 		$this->assertSame([['uuid' => 'u-1'], ['uuid' => 'u-2']], $service->listTransferLists());
 		$this->assertSame([], $service->listTransferLists());
 	}//end testListingKeepsArrayRowsAndFailsSoft()
+
+	/**
+	 * The store answers with entities, not arrays: listing and the proof lookup render them instead of dropping them.
+	 *
+	 * @return void
+	 */
+	public function testEntityRowsAreRenderedNotDropped(): void {
+		$this->objects->method('findAll')->willReturnOnConsecutiveCalls(
+			[$this->entity(data: ['status' => 'approved'], uuid: 'u-1'), $this->entity(data: ['status' => 'in_review'], uuid: 'u-2')],
+			[$this->entity(data: ['objectUuid' => 'o-1'], uuid: 'p-1')]
+		);
+		$service = $this->service();
+
+		$this->assertSame(
+			[['id' => 'u-1', 'status' => 'approved', 'uuid' => 'u-1'], ['id' => 'u-2', 'status' => 'in_review', 'uuid' => 'u-2']],
+			$service->listTransferLists()
+		);
+		$this->assertSame(['id' => 'p-1', 'objectUuid' => 'o-1', 'uuid' => 'p-1'], $service->findProof(objectUuid: 'o-1', transferUuid: 't-1'));
+	}//end testEntityRowsAreRenderedNotDropped()
 
 	/**
 	 * A proof is found by object and transfer; blank ids, no array row and a failing search are null.

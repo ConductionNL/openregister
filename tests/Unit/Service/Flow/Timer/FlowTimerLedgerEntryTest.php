@@ -23,11 +23,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Timer;
 use DateTime;
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerLedgerEntry;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Timer\FlowTimerLedgerEntry
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerLedgerEntry::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FlowTimerLedgerEntryTest extends TestCase {
 
 	/**

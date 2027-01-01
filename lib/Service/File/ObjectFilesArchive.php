@@ -22,7 +22,7 @@ namespace OCA\OpenRegister\Service\File;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Files\Service\File\BulkDownloadArchive;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesArchiveInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\ObjectFilesArchiveInterface;
 use OCA\OpenRegister\Service\FileService;
 
 /**
@@ -45,7 +45,7 @@ final class ObjectFilesArchive implements ObjectFilesArchiveInterface {
 	}//end __construct()
 
 	/**
-	 * Build a temporary ZIP of every file in the object's folder.
+	 * Build a temporary ZIP of the object's published (shared) files only, for an anonymous reader.
 	 *
 	 * @param ObjectEntity $object  The object whose files are archived.
 	 * @param string|null  $zipName The requested file name, or null for the default.
@@ -54,20 +54,37 @@ final class ObjectFilesArchive implements ObjectFilesArchiveInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	public function createZip(ObjectEntity $object, ?string $zipName): array {
+	#[\Override]
+	public function createPublishedFilesZip(ObjectEntity $object, ?string $zipName): array {
 		return $this->files->createObjectFilesZip(object: $object, zipName: $zipName);
-	}//end createZip()
+	}//end createPublishedFilesZip()
+
+	/**
+	 * Build a temporary ZIP of all the object's files, for a signed-in reader of the object, as in the file listing.
+	 *
+	 * @param ObjectEntity $object  The object whose files are archived.
+	 * @param string|null  $zipName The requested file name, or null for the default.
+	 *
+	 * @return array The temporary file's path, name, MIME type and size.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	#[\Override]
+	public function createAllFilesZip(ObjectEntity $object, ?string $zipName): array {
+		return $this->files->createObjectAllFilesZip(object: $object, zipName: $zipName);
+	}//end createAllFilesZip()
 
 	/**
 	 * Record the download as one audit entry naming every file of the object.
 	 *
 	 * @param ObjectEntity $object  The object whose files were downloaded.
-	 * @param array        $zipInfo The archive as createZip() answered it.
+	 * @param array        $zipInfo The archive as createPublishedFilesZip() or createAllFilesZip() answered it.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function recordDownload(ObjectEntity $object, array $zipInfo): void {
 		$files = $this->files->getFiles($object);
 		$this->files->getAuditHandler()->logBulkDownload(

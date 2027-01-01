@@ -78,6 +78,26 @@ class UserTaskPerformersBehaviourTest extends TestCase {
 		$this->performers()->refuseIfNobodyHoldsThem(['assignee' => 'alice', 'candidateGroups' => ['clerks']]);
 	}//end testATaskForNamedPerformersNobodyHoldsIsRefused()
 
+	public function testTheRefusalSaysWhichPerformerDoesNotExistAndWhichIsEmpty(): void {
+		$this->principals->method('resolveAll')->willReturn([]);
+		$this->principals->method('exists')->willReturnCallback(
+			static fn ($reference): ?bool => match ((string)$reference) {
+				'group:afdelingshoofd' => false,
+				'group:clerks' => true,
+				default => null,
+			}
+		);
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage(
+			'it asks user:alice, group:afdelingshoofd, group:clerks, and nobody currently holds any of them. '
+			.'No such principal: group:afdelingshoofd. Exists, but resolved to no users: group:clerks. '
+			.'The step fails rather than creating a task addressed to nobody.'
+		);
+
+		$this->performers()->refuseIfNobodyHoldsThem(['candidateGroups' => ['afdelingshoofd', 'clerks'], 'candidates' => ['alice']]);
+	}//end testTheRefusalSaysWhichPerformerDoesNotExistAndWhichIsEmpty()
+
 	public function testATaskForPerformersSomeoneHoldsIsAllowed(): void {
 		$this->principals->expects($this->once())->method('resolveAll')->willReturn(['alice']);
 
@@ -101,7 +121,7 @@ class UserTaskPerformersBehaviourTest extends TestCase {
 			$this->fail('An unknown performer type was accepted.');
 		} catch (UnexpectedValueException $e) {
 			$this->assertSame(
-				'This step asks a "robot" called "r2", and nothing on this server knows what a "robot" is. Is the app that provides it installed?',
+				'The field "assignee" asks a "robot" called "r2", and nothing on this server knows what a "robot" is. Is its app installed?',
 				$e->getMessage()
 			);
 		}

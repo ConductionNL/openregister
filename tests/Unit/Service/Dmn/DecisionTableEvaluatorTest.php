@@ -7,10 +7,12 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Dmn;
+namespace OCA\OpenRegister\Tests\Unit\Service\Dmn;
 
+use OCA\OpenRegister\Kernel\Contracts\DecisionTableEvaluatorInterface;
 use OCA\OpenRegister\Service\Dmn\DecisionEvaluationException;
 use OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator;
+use OCA\OpenRegister\Service\ProcessesServiceBindings;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -336,7 +338,7 @@ class DecisionTableEvaluatorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+	 * @spec openspec/specs/shared-decision-tables/spec.md
 	 */
 	public function testABoolColumnMatchesARealBoolean(): void {
 		$table = [
@@ -357,7 +359,7 @@ class DecisionTableEvaluatorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+	 * @spec openspec/specs/shared-decision-tables/spec.md
 	 */
 	public function testEveryNumericAliasIsTreatedAsANumber(): void {
 		foreach (['int', 'integer', 'long', 'float', 'double', 'decimal', 'INTEGER'] as $declared) {
@@ -382,7 +384,7 @@ class DecisionTableEvaluatorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+	 * @spec openspec/specs/shared-decision-tables/spec.md
 	 */
 	public function testAnUnrecognisedTypeStillFallsBackToString(): void {
 		$table = [
@@ -397,5 +399,46 @@ class DecisionTableEvaluatorTest extends TestCase {
 		$this->assertSame('brief', $result['outputs']['intervention']);
 
 	}//end testAnUnrecognisedTypeStillFallsBackToString()
+
+	/**
+	 * A rule without an id is reported by its place in the table, also when an earlier rule did not match.
+	 *
+	 * @return void
+	 */
+	public function testARuleWithoutAnIdIsReportedByItsPlaceInTheTable(): void {
+		$rules = [
+			['inputEntries' => ['"licht"'], 'outputEntries' => ['brief']],
+			['inputEntries' => ['"ernstig"'], 'outputEntries' => ['bestuursdwang']],
+			['inputEntries' => ['-'], 'outputEntries' => ['waarschuwing']],
+		];
+
+		$first = $this->evaluator()->evaluate($this->table('FIRST', $rules), ['severity' => 'ernstig']);
+		$this->assertSame('bestuursdwang', $first['outputs']['intervention']);
+		$this->assertSame(['1'], $first['matchedRuleIds']);
+
+		$collect = $this->evaluator()->evaluate($this->table('COLLECT', $rules), ['severity' => 'ernstig']);
+		$this->assertSame(['1', '2'], $collect['matchedRuleIds']);
+
+	}//end testARuleWithoutAnIdIsReportedByItsPlaceInTheTable()
+
+	/**
+	 * Callers outside Processes reach the evaluator through the Kernel port, which the
+	 * Processes bindings resolve to this class, and the port evaluates a table the same way.
+	 *
+	 * @return void
+	 */
+	public function testTheKernelPortResolvesToTheEvaluator(): void {
+		$this->assertSame(
+			DecisionTableEvaluator::class,
+			ProcessesServiceBindings::BINDINGS[DecisionTableEvaluatorInterface::class]
+		);
+
+		$port  = $this->evaluator();
+		$table = $this->table('FIRST', [$this->rule('a', 'ernstig', 'bestuursdwang')]);
+
+		$this->assertInstanceOf(DecisionTableEvaluatorInterface::class, $port);
+		$this->assertSame('bestuursdwang', $port->evaluate($table, ['severity' => 'ernstig'])['outputs']['intervention']);
+
+	}//end testTheKernelPortResolvesToTheEvaluator()
 
 }//end class

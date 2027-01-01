@@ -36,18 +36,19 @@ use OCA\OpenRegister\Service\Flow\IFlowNodeRequiresRight;
 use OCA\OpenRegister\Service\Flow\IFlowTriggerNode;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use UnexpectedValueException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowNodeRegistry
- * @uses   \OCA\OpenRegister\Service\Flow\FlowNodeTaxonomyResolver
- * @uses   \OCA\OpenRegister\Service\Flow\FlowTaxonomyVocabulary
- * @uses   \OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowNodeRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeTaxonomyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTaxonomyVocabulary::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FlowNodeRegistryBehaviourTest extends TestCase {
 
 	/**
@@ -194,7 +195,7 @@ class FlowNodeRegistryBehaviourTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
 	public function testAPaletteEntryCarriesTheRightTheNodeRequires(): void {
 		$mail = $this->node(id: 'openregister.send-email', interfaces: [IFlowNodeRequiresRight::class]);

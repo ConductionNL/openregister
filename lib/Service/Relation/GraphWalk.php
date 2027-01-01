@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 
 namespace OCA\OpenRegister\Service\Relation;
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Relation;
 /**
  * One RelationGraphService::graph() walk: what it reached so far, and the level it is on.
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 final class GraphWalk {
 
@@ -126,4 +126,37 @@ final class GraphWalk {
 	 * @var string|null
 	 */
 	public ?string $truncatedBy = null;
+
+	/**
+	 * Record an edge the first time the walk meets it.
+	 *
+	 * @param array<string, mixed> $edge The edge.
+	 *
+	 * @return bool True when the edge is new, false when it was already listed.
+	 *
+	 * @spec openspec/specs/referential-integrity/spec.md
+	 */
+	public function recordEdge(array $edge): bool {
+		$key = $edge['from'].'|'.$edge['to'].'|'.((string)($edge['label'] ?? '')).'|'.$edge['direction'];
+		if (isset($this->seenEdges[$key]) === true) {
+			return false;
+		}
+
+		$this->seenEdges[$key] = true;
+		$this->edges[] = $edge;
+		return true;
+	}//end recordEdge()
+
+	/**
+	 * Whether an edge's far end is a node the walk has not visited yet.
+	 *
+	 * @param string $other The far end's uuid or address.
+	 *
+	 * @return bool True when it is somewhere new.
+	 *
+	 * @spec openspec/specs/referential-integrity/spec.md
+	 */
+	public function isUnvisited(string $other): bool {
+		return $other !== '' && isset($this->visited[$other]) === false;
+	}//end isUnvisited()
 }//end class

@@ -31,6 +31,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 // phpcs:disable Squiz.Commenting.VariableComment.Missing -- typed mock fixtures; the declaration IS the description.
 
 use OCA\OpenRegister\Controller\ObjectsController;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectsControllerFactory;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -48,33 +49,45 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Controller\ObjectsController
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Controller\Support\ObjectsControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\ObjectStore
- * @uses \OCA\OpenRegister\Controller\Support\ObjectTransfer
- * @uses \OCA\OpenRegister\Controller\Support\ObjectGovernanceServices
- * @uses \OCA\OpenRegister\Controller\Support\ObjectRequestParams
- * @uses \OCA\OpenRegister\Controller\Support\ObjectsExtensions
- * @uses \OCA\OpenRegister\Controller\Support\EmptyValueStripper
- * @uses \OCA\OpenRegister\Controller\Support\GeoServices
- * @uses \OCA\OpenRegister\Controller\Support\LinkedDataServices
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\WritePhaseProbe
- * @uses   \OCA\OpenRegister\Support\FilterParams
- * @uses \OCA\OpenRegister\Db\JsonArrayColumn
- * @uses \OCA\OpenRegister\Db\Register\MagicMappingConfig
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Service\WritePhase
- * @uses \OCA\OpenRegister\Support\UnknownFilterKeys
- * @uses \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
- */
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectsController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectStore::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectTransfer::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectGovernanceServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRequestParams::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectsExtensions::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\EmptyValueStripper::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GeoServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\LinkedDataServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WritePhaseProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FilterParams::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\MagicMappingConfig::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WritePhase::class)]
+#[UsesClass(\OCA\OpenRegister\Support\UnknownFilterKeys::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\DraftKeysOnList::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FormerSlugSignal::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ListingSyncParams::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SyncWatermark::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\MagicMappedTable::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectsRouteScope::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectsTableRead::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\LazyObjectTransfer::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\CrossTableTargets::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\DraftKeysRequest::class)]
 class ObjectsControllerForgedScopeFlagsTest extends TestCase {
 
 	/**
@@ -103,6 +116,19 @@ class ObjectsControllerForgedScopeFlagsTest extends TestCase {
 		$this->assertSame([['route' => 'crossTable', 'rbac' => true, 'multitenancy' => true]], $this->searches);
 	}
 
+	public function testThePublicListingReadsAMagicTableWithRbacAndMultitenancy(): void {
+		// The query builder is the boundary that drops the flags; this route must not rely on it alone.
+		$this->listing(groups: ['users'], magic: true, extra: [], route: 'objects');
+
+		$this->assertSame([['route' => 'magicTable', 'rbac' => true, 'multitenancy' => true, 'explicit' => false]], $this->searches);
+	}
+
+	public function testThePublicListingSearchesWithRbacAndMultitenancy(): void {
+		$this->listing(groups: ['users'], magic: false, extra: [], route: 'objects');
+
+		$this->assertSame([['route' => 'objectService', 'rbac' => true, 'multitenancy' => true]], $this->searches);
+	}
+
 	public function testAnAdminListsWithoutRbacOrMultitenancyOnEveryRoute(): void {
 		$this->listing(groups: ['users', 'admin'], magic: false, extra: []);
 		$this->listing(groups: ['users', 'admin'], magic: true, extra: []);
@@ -124,10 +150,11 @@ class ObjectsControllerForgedScopeFlagsTest extends TestCase {
 	 * @param array<int, string>   $groups The session user's groups.
 	 * @param bool                 $magic  Whether the register magic-maps the schemas.
 	 * @param array<string, mixed> $extra  More request parameters.
+	 * @param string               $route  `index` (GET /objects/{register}/{schema}) or `objects` (GET /api/objects).
 	 *
 	 * @return void
 	 */
-	private function listing(array $groups, bool $magic, array $extra): void {
+	private function listing(array $groups, bool $magic, array $extra, string $route = 'index'): void {
 		$params = ['register' => 'zaken', 'schema' => 'persoon'] + $extra + self::FORGED;
 
 		$request = $this->createMock(IRequest::class);
@@ -140,11 +167,18 @@ class ObjectsControllerForgedScopeFlagsTest extends TestCase {
 		$userSession->method('getUser')->willReturn($user);
 		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('getUserGroupIds')->willReturnCallback(fn (IUser $asked): array => ($asked === $user ? $groups : []));
+		$groupManager->method('isAdmin')->willReturnCallback(fn (string $uid): bool => ($uid === 'mallory' && in_array('admin', $groups, true)));
 
 		$register = new Register();
 		$register->setId(7);
 		$register->setSlug('zaken');
-		$register->setConfiguration(['schemas' => ['persoon' => ['magicMapping' => $magic], 'besluit' => ['magicMapping' => $magic]]]);
+		$register->setConfiguration(
+			[
+				'schemas'             => ['persoon' => ['magicMapping' => $magic], 'besluit' => ['magicMapping' => $magic]],
+				'enableMagicMapping'  => $magic,
+				'magicMappingSchemas' => ['4'],
+			]
+		);
 
 		$schema = new Schema();
 		$schema->setId(4);
@@ -165,7 +199,7 @@ class ObjectsControllerForgedScopeFlagsTest extends TestCase {
 
 		$magicMapper = $this->createMock(MagicMapper::class);
 		$magicMapper->method('searchObjectsInRegisterSchemaTable')->willReturnCallback(
-			function (array $query): array {
+			function (RegisterSchema $table, array $query): array {
 				$this->searches[] = ['route' => 'magicTable', 'rbac' => $query['_rbac'], 'multitenancy' => $query['_multitenancy'], 'explicit' => $query['_multitenancy_explicit']];
 				return [];
 			}
@@ -205,12 +239,16 @@ class ObjectsControllerForgedScopeFlagsTest extends TestCase {
 			$groupManager,
 			$this->createMock(ExportService::class),
 			$this->createMock(ImportService::class),
-			$this->createMock(originalClassName: IEventDispatcher::class),
+			$this->createMock(IEventDispatcher::class),
 			$this->createMock(LoggerInterface::class)
 		);
 
 		try {
-			$controller->index(register: 'zaken', schema: 'persoon', objectService: $objectService);
+			if ($route === 'objects') {
+				$controller->objects(objectService: $objectService);
+			} else {
+				$controller->index(register: 'zaken', schema: 'persoon', objectService: $objectService);
+			}
 		} catch (\Throwable $e) {
 			// The response after the search is not under test; the search arguments are recorded first.
 			$this->searches[] = ['after the search' => get_class($e) . ': ' . $e->getMessage()];

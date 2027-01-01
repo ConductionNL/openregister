@@ -34,12 +34,18 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
+use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
+use OCA\OpenRegister\Service\File\FolderSignals;
+use OCA\OpenRegister\Service\File\FolderCaller;
+use OCA\OpenRegister\Service\File\FolderRecordMappers;
+use OCA\OpenRegister\Service\File\FolderTree;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\RegisterService;
 use OCA\OpenRegister\Service\RegisterServiceHelpers;
 use OCA\OpenRegister\Service\RegisterServiceStorage;
 use OCA\OpenRegister\Service\Serializer\RegisterSerializer;
+use OCA\OpenRegister\Tests\Unit\Support\FolderDenialAuditDispatcher;
 use OCP\Files\Config\IUserMountCache;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
@@ -113,15 +119,19 @@ class RegisterServiceDeleteFolderTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$handler = new FolderManagementHandler(
-			rootFolder: $this->rootFolder,
-			objectEntityMapper: $this->createMock(MagicMapper::class),
-			registerMapper: $this->registerMapper,
-			userSession: $userSession,
-			groupManager: $this->createMock(IGroupManager::class),
-			logger: $this->logger,
-			auditTrailMapper: $this->createMock(AuditTrailMapper::class),
-			mountCache: $this->createMock(IUserMountCache::class),
-			folderRecorder: $this->recorder
+			services: new FolderManagementHandlerServices(
+				tree: new FolderTree($this->rootFolder, $this->createMock(IUserMountCache::class)),
+				records: new FolderRecordMappers(
+					$this->createMock(MagicMapper::class),
+					$this->registerMapper,
+					$this->recorder
+				),
+				caller: new FolderCaller($userSession, $this->createMock(IGroupManager::class)),
+				signals: new FolderSignals(
+					$this->logger,
+					new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $this->logger)
+				)
+			)
 		);
 
 		$fileService = (new ReflectionClass(FileService::class))->newInstanceWithoutConstructor();

@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+ * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ namespace OCA\OpenRegister\Service\Flow;
  * The constructor takes what the firing moved; the rest is set through the
  * `with`-style copies, each returning a new firing.
  *
- * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+ * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
  */
 class FlowFiring {
 
@@ -72,6 +72,13 @@ class FlowFiring {
 	 * @var array<int, string>
 	 */
 	private array $consumedStreamIds = [];
+
+	/**
+	 * Tokens this firing takes off each input place, when more than one.
+	 *
+	 * @var array<string, int>
+	 */
+	private array $tokensTaken = [];
 
 	/**
 	 * The engine's log entry for the step row.
@@ -139,7 +146,7 @@ class FlowFiring {
 	 *
 	 * @return self The copy.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
 	 */
 	public function withPlaceItems(array $placeItems): self {
 		$copy = clone $this;
@@ -154,7 +161,7 @@ class FlowFiring {
 	 *
 	 * @return self The copy.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
 	 */
 	public function withClaimedPlaces(array $claimedPlaces): self {
 		$copy = clone $this;
@@ -169,13 +176,42 @@ class FlowFiring {
 	 *
 	 * @return self The copy.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
 	 */
 	public function withConsumedStreamIds(array $consumedStreamIds): self {
 		$copy = clone $this;
 		$copy->consumedStreamIds = $consumedStreamIds;
 		return $copy;
 	}//end withConsumedStreamIds()
+
+	/**
+	 * A copy that takes this many tokens off each input place: every token
+	 * whose items the firing received, so none is left to fire again empty.
+	 *
+	 * @param array<string, int> $tokensTaken Place => tokens.
+	 *
+	 * @return self The copy.
+	 *
+	 * @spec openspec/specs/flow-token-semantics/spec.md
+	 */
+	public function withTokensTaken(array $tokensTaken): self {
+		$copy = clone $this;
+		$copy->tokensTaken = $tokensTaken;
+		return $copy;
+	}//end withTokensTaken()
+
+	/**
+	 * The tokens this firing takes off an input place; at least one.
+	 *
+	 * @param string $place The input place.
+	 *
+	 * @return int The tokens.
+	 *
+	 * @spec openspec/specs/flow-token-semantics/spec.md
+	 */
+	public function tokensTakenFrom(string $place): int {
+		return max(1, (int)($this->tokensTaken[$place] ?? 1));
+	}//end tokensTakenFrom()
 
 	/**
 	 * A copy recording the given log entry and whether work remains after it.
@@ -185,7 +221,7 @@ class FlowFiring {
 	 *
 	 * @return self The copy.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
 	 */
 	public function withLogEntry(array $logEntry, bool $enabledAfter): self {
 		$copy = clone $this;
@@ -202,7 +238,7 @@ class FlowFiring {
 	 *
 	 * @return self The copy.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
 	 */
 	public function withStreamState(string $status, ?string $error): self {
 		$copy = clone $this;
@@ -219,7 +255,7 @@ class FlowFiring {
 	 *
 	 * @return self The copy.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
 	 */
 	public function withStreamPath(string $path, ?string $parent): self {
 		$copy = clone $this;
@@ -233,7 +269,7 @@ class FlowFiring {
 	 *
 	 * @return array<string, array> The items.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
 	 */
 	public function getItemsByPlace(): array {
 		$items = [];
@@ -249,7 +285,7 @@ class FlowFiring {
 	 *
 	 * @return array<string, array> The items.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
 	 */
 	public function getPlaceItems(): array {
 		return $this->placeItems;
@@ -260,7 +296,7 @@ class FlowFiring {
 	 *
 	 * @return array<int, string> The places.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
 	 */
 	public function getClaimedPlaces(): array {
 		return $this->claimedPlaces;
@@ -271,7 +307,7 @@ class FlowFiring {
 	 *
 	 * @return array<int, string> The stream ids.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
 	 */
 	public function getConsumedStreamIds(): array {
 		return $this->consumedStreamIds;
@@ -282,7 +318,7 @@ class FlowFiring {
 	 *
 	 * @return array The entry.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
 	 */
 	public function getLogEntry(): array {
 		return $this->logEntry;
@@ -293,7 +329,7 @@ class FlowFiring {
 	 *
 	 * @return bool True when work remains.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
 	 */
 	public function isEnabledAfter(): bool {
 		return $this->enabledAfter;
@@ -304,7 +340,7 @@ class FlowFiring {
 	 *
 	 * @return string The status.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
 	 */
 	public function getStreamStatus(): string {
 		return $this->streamStatus;
@@ -315,7 +351,7 @@ class FlowFiring {
 	 *
 	 * @return string|null The error.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
 	 */
 	public function getStreamError(): ?string {
 		return $this->streamError;
@@ -326,7 +362,7 @@ class FlowFiring {
 	 *
 	 * @return string The path.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
 	 */
 	public function getStreamPath(): string {
 		return $this->streamPath;
@@ -337,7 +373,7 @@ class FlowFiring {
 	 *
 	 * @return string|null The parent.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
 	 */
 	public function getStreamParent(): ?string {
 		return $this->streamParent;

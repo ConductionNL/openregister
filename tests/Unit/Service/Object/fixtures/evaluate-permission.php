@@ -16,7 +16,7 @@ return array (
     'log' => 
     array (
       0 => 'error: [PermissionHandler] Failed to get register for schema; denying access (fail-closed) {"schemaId":41,"error":"database gone"}',
-      1 => 'error: [PermissionHandler] Authorization unresolvable; denying action (fail-closed) {"schemaId":41,"action":"read","userId":"ana","error":"Unable to resolve register for schema 41"}',
+      1 => 'error: [PermissionHandler] Authorization unresolvable; denying action (fail-closed) {"schemaId":41,"action":"read","userId":"ana","object":null,"error":"Unable to resolve register for schema 41"}',
     ),
   ),
   'unresolvable rules anonymous' => 
@@ -25,7 +25,7 @@ return array (
     'log' => 
     array (
       0 => 'error: [PermissionHandler] Failed to get register for schema; denying access (fail-closed) {"schemaId":41,"error":"database gone"}',
-      1 => 'error: [PermissionHandler] Authorization unresolvable; denying action (fail-closed) {"schemaId":41,"action":"read","userId":null,"error":"Unable to resolve register for schema 41"}',
+      1 => 'error: [PermissionHandler] Authorization unresolvable; denying action (fail-closed) {"schemaId":41,"action":"read","userId":null,"object":null,"error":"Unable to resolve register for schema 41"}',
     ),
   ),
   'schema rules skip the register' => 
@@ -117,9 +117,10 @@ return array (
   ),
   'no rules at all anonymous read' => 
   array (
-    'verdict' => true,
+    'verdict' => false,
     'log' => 
     array (
+      0 => 'info: [PermissionHandler] Anonymous caller refused by the default: this schema declares no authorization, so it requires a signed-in caller. To admit anonymous callers, declare authorization on the schema (or its register) with the `public` group for the verb {"plane":"object","schemaId":"41","schema":null,"action":"read","cause":"absent-default"}',
     ),
   ),
   'no rules at all anonymous create' => 
@@ -127,6 +128,7 @@ return array (
     'verdict' => false,
     'log' => 
     array (
+      0 => 'info: [PermissionHandler] Anonymous caller refused by the default: this schema declares no authorization, so it requires a signed-in caller. To admit anonymous callers, declare authorization on the schema (or its register) with the `public` group for the verb {"plane":"object","schemaId":"41","schema":null,"action":"create","cause":"absent-default"}',
     ),
   ),
   'anonymous create public granted' => 
@@ -141,6 +143,7 @@ return array (
     'verdict' => false,
     'log' => 
     array (
+      0 => 'info: [PermissionHandler] Anonymous caller refused: to admit it, add the `public` group to the schema\'s authorization for this verb {"plane":"object","schemaId":"41","action":"update","cause":"no-rule","authorizationDeclared":true,"failClosedWrite":true}',
     ),
   ),
   'anonymous delete public granted' => 
@@ -162,6 +165,7 @@ return array (
     'verdict' => false,
     'log' => 
     array (
+      0 => 'info: [PermissionHandler] Anonymous caller refused: to admit it, add the `public` group to the schema\'s authorization for this verb {"plane":"object","schemaId":"41","action":"read","cause":"rule-refused","authorizationDeclared":true,"failClosedWrite":false}',
     ),
   ),
   'anonymous custom verb' => 

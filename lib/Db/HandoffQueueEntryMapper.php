@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use OCP\IDBConnection;
  *
  * @template-extends QBMapper<HandoffQueueEntry>
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  *   (Scenario: No provider installed, queue mode)
  */
 class HandoffQueueEntryMapper extends QBMapper implements HandoffQueueEntryMapperInterface {
@@ -74,7 +74,7 @@ class HandoffQueueEntryMapper extends QBMapper implements HandoffQueueEntryMappe
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When no entry has the id.
 	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException Never (id is unique).
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: No provider installed, queue mode)
 	 */
 	public function find(int $id): HandoffQueueEntry {
@@ -88,9 +88,10 @@ class HandoffQueueEntryMapper extends QBMapper implements HandoffQueueEntryMappe
 	 *
 	 * @return list<HandoffQueueEntry> Parked entries.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: No provider installed, queue mode)
 	 */
+	#[\Override]
 	public function findParked(?int $limit = null): array {
 		$qb = $this->selectWhere(column: new LinkColumn(name: 'status', value: HandoffQueueEntry::STATUS_PARKED));
 		$qb->orderBy('created', 'ASC');
@@ -109,9 +110,10 @@ class HandoffQueueEntryMapper extends QBMapper implements HandoffQueueEntryMappe
 	 *
 	 * @return list<HandoffQueueEntry> Parked entries for the kind, oldest first.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: No provider installed, queue mode)
 	 */
+	#[\Override]
 	public function findParkedByKind(string $kindUri): array {
 		$qb = $this->selectWhere(column: new LinkColumn(name: 'status', value: HandoffQueueEntry::STATUS_PARKED));
 		$qb->andWhere($qb->expr()->eq('target_kind', $qb->createNamedParameter($kindUri)))
@@ -127,9 +129,10 @@ class HandoffQueueEntryMapper extends QBMapper implements HandoffQueueEntryMappe
 	 *
 	 * @return list<HandoffQueueEntry> Parked entries for the object.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: Handoff REST surface)
 	 */
+	#[\Override]
 	public function findParkedForObject(string $sourceObjectUuid): array {
 		$qb = $this->selectWhere(column: new LinkColumn(name: 'status', value: HandoffQueueEntry::STATUS_PARKED));
 		$qb->andWhere($qb->expr()->eq('source_object_uuid', $qb->createNamedParameter($sourceObjectUuid)))

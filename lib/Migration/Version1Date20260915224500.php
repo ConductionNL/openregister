@@ -27,7 +27,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 
 declare(strict_types=1);
@@ -36,27 +36,33 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 
 /**
  * Create the configuration deployment tables.
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 class Version1Date20260915224500 extends TargetedMigrationStep {
+	/**
+	 * The JSON file beside this migration that holds the tables it creates, in creation order: each with its
+	 * columns (name => [type, options]) and its indexes (name => [columns, unique]), and a `comments` map that
+	 * explains the columns and indexes whose purpose is not obvious. Every table's primary key is `id`.
+	 */
+	private const TABLES_FILE = __DIR__ . '/config-deployment-tables.json';
 
 	/**
-	 * Change the database schema.
+	 * Change the database schema: create each table of TABLES_FILE that is missing.
 	 *
-	 * @param IOutput                 $output        Output for the migration process.
-	 * @param Closure                 $schemaClosure The schema closure.
-	 * @param array<array-key, mixed> $options       Migration options.
+	 * @param IOutput $output Output for the migration process.
+	 * @param Closure $schemaClosure The schema closure.
+	 * @param array<array-key, mixed> $options Migration options.
 	 *
 	 * @return ISchemaWrapper|null The changed schema.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
@@ -64,172 +70,16 @@ class Version1Date20260915224500 extends TargetedMigrationStep {
 
 		$schema = $schemaClosure();
 
-		$this->createSetsTable(schema: $schema, output: $output);
-		$this->createDraftsTable(schema: $schema, output: $output);
-		$this->createDeploymentsTable(schema: $schema, output: $output);
-		$this->createValuesTable(schema: $schema, output: $output);
+		// The draft set, pending value, deployment history and layered value tables, each only when missing.
+		foreach ((new MigrationData())->read(file: self::TABLES_FILE)['tables'] as $tableName => $table) {
+			if ($schema->hasTable($tableName) === true) {
+				continue;
+			}
+
+			(new TableBlueprint(columns: $table['columns'], indexes: $table['indexes']))->createIn(schema: $schema, tableName: $tableName);
+			$output->info('Created ' . $tableName . ' table');
+		}
 
 		return $schema;
-
 	}//end changeTargetedSchema()
-
-	/**
-	 * Create the draft set table.
-	 *
-	 * @param ISchemaWrapper $schema The schema.
-	 * @param IOutput        $output Migration output.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
-	 */
-	private function createSetsTable(ISchemaWrapper $schema, IOutput $output): void {
-		if ($schema->hasTable('openregister_config_sets') === true) {
-			return;
-		}
-
-		$table = $schema->createTable('openregister_config_sets');
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-		$table->addColumn('uuid', Types::STRING, ['notnull' => false, 'length' => 36]);
-		$table->addColumn('name', Types::STRING, ['notnull' => false, 'length' => 255]);
-		$table->addColumn('description', Types::TEXT, ['notnull' => false]);
-		$table->addColumn('state', Types::STRING, ['notnull' => true, 'length' => 16, 'default' => 'open']);
-		$table->addColumn('created_by', Types::STRING, ['notnull' => false, 'length' => 64]);
-		$table->addColumn('approved_by', Types::STRING, ['notnull' => false, 'length' => 64]);
-		$table->addColumn('approved_at', Types::DATETIME, ['notnull' => false]);
-		$table->addColumn('deployment_uuid', Types::STRING, ['notnull' => false, 'length' => 36]);
-		$table->addColumn('created', Types::DATETIME, ['notnull' => false]);
-		$table->addColumn('updated', Types::DATETIME, ['notnull' => false]);
-
-		$table->setPrimaryKey(['id']);
-		$table->addUniqueIndex(['uuid'], 'idx_or_cfgset_uuid');
-		$table->addIndex(['state'], 'idx_or_cfgset_state');
-		$table->addIndex(['created_by', 'state'], 'idx_or_cfgset_author');
-
-		$output->info('Created openregister_config_sets table');
-
-	}//end createSetsTable()
-
-	/**
-	 * Create the pending value table.
-	 *
-	 * @param ISchemaWrapper $schema The schema.
-	 * @param IOutput        $output Migration output.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
-	 */
-	private function createDraftsTable(ISchemaWrapper $schema, IOutput $output): void {
-		if ($schema->hasTable('openregister_config_drafts') === true) {
-			return;
-		}
-
-		$table = $schema->createTable('openregister_config_drafts');
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-		$table->addColumn('uuid', Types::STRING, ['notnull' => false, 'length' => 36]);
-		$table->addColumn('set_uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
-		$table->addColumn('layer', Types::STRING, ['notnull' => true, 'length' => 16, 'default' => 'instance']);
-		$table->addColumn('layer_ref', Types::STRING, ['notnull' => false, 'length' => 128]);
-		$table->addColumn('config_key', Types::STRING, ['notnull' => true, 'length' => 191]);
-		// The live value the draft was taken against, so a set approved on one
-		// reading of the instance cannot be deployed onto a different one.
-		$table->addColumn('base_value', Types::TEXT, ['notnull' => false]);
-		$table->addColumn('base_present', Types::BOOLEAN, ['notnull' => false, 'default' => false]);
-		$table->addColumn('draft_value', Types::TEXT, ['notnull' => false]);
-		$table->addColumn('removes', Types::BOOLEAN, ['notnull' => false, 'default' => false]);
-		$table->addColumn('created_by', Types::STRING, ['notnull' => false, 'length' => 64]);
-		$table->addColumn('created', Types::DATETIME, ['notnull' => false]);
-		$table->addColumn('updated', Types::DATETIME, ['notnull' => false]);
-
-		$table->setPrimaryKey(['id']);
-		$table->addUniqueIndex(['uuid'], 'idx_or_cfgdraft_uuid');
-		$table->addIndex(['set_uuid'], 'idx_or_cfgdraft_set');
-		$table->addIndex(['layer', 'config_key'], 'idx_or_cfgdraft_addr');
-
-		$output->info('Created openregister_config_drafts table');
-
-	}//end createDraftsTable()
-
-	/**
-	 * Create the append-only deployment history.
-	 *
-	 * @param ISchemaWrapper $schema The schema.
-	 * @param IOutput        $output Migration output.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
-	 */
-	private function createDeploymentsTable(ISchemaWrapper $schema, IOutput $output): void {
-		if ($schema->hasTable('openregister_config_deployments') === true) {
-			return;
-		}
-
-		$table = $schema->createTable('openregister_config_deployments');
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-		$table->addColumn('uuid', Types::STRING, ['notnull' => false, 'length' => 36]);
-		$table->addColumn('name', Types::STRING, ['notnull' => false, 'length' => 255]);
-		$table->addColumn('set_uuid', Types::STRING, ['notnull' => false, 'length' => 36]);
-		$table->addColumn('author', Types::STRING, ['notnull' => false, 'length' => 64]);
-		$table->addColumn('approver', Types::STRING, ['notnull' => false, 'length' => 64]);
-		$table->addColumn('deployed_by', Types::STRING, ['notnull' => false, 'length' => 64]);
-		$table->addColumn('deployed_at', Types::DATETIME, ['notnull' => false]);
-		// Set only on a rollback, and the reason this table never needs an
-		// update: undoing is a new row, not an edit of the row being undone.
-		$table->addColumn('restores_uuid', Types::STRING, ['notnull' => false, 'length' => 36]);
-		$table->addColumn('changes', Types::TEXT, ['notnull' => false]);
-		$table->addColumn('change_count', Types::INTEGER, ['notnull' => false, 'default' => 0]);
-		$table->addColumn('state', Types::STRING, ['notnull' => true, 'length' => 16, 'default' => 'applied']);
-		$table->addColumn('created', Types::DATETIME, ['notnull' => false]);
-
-		$table->setPrimaryKey(['id']);
-		$table->addUniqueIndex(['uuid'], 'idx_or_cfgdep_uuid');
-		$table->addIndex(['set_uuid'], 'idx_or_cfgdep_set');
-		$table->addIndex(['restores_uuid'], 'idx_or_cfgdep_restores');
-		$table->addIndex(['deployed_at'], 'idx_or_cfgdep_when');
-
-		$output->info('Created openregister_config_deployments table');
-
-	}//end createDeploymentsTable()
-
-	/**
-	 * Create the layered value and provenance table.
-	 *
-	 * @param ISchemaWrapper $schema The schema.
-	 * @param IOutput        $output Migration output.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
-	 */
-	private function createValuesTable(ISchemaWrapper $schema, IOutput $output): void {
-		if ($schema->hasTable('openregister_config_values') === true) {
-			return;
-		}
-
-		$table = $schema->createTable('openregister_config_values');
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-		$table->addColumn('uuid', Types::STRING, ['notnull' => false, 'length' => 36]);
-		$table->addColumn('layer', Types::STRING, ['notnull' => true, 'length' => 16, 'default' => 'instance']);
-		$table->addColumn('layer_ref', Types::STRING, ['notnull' => false, 'length' => 128]);
-		$table->addColumn('config_key', Types::STRING, ['notnull' => true, 'length' => 191]);
-		$table->addColumn('config_value', Types::TEXT, ['notnull' => false]);
-		// Null means no deployment ever moved this value, which the explainer
-		// reports as predating the first deployment rather than as unknown.
-		$table->addColumn('deployment_uuid', Types::STRING, ['notnull' => false, 'length' => 36]);
-		$table->addColumn('bundle_uuid', Types::STRING, ['notnull' => false, 'length' => 36]);
-		$table->addColumn('updated_by', Types::STRING, ['notnull' => false, 'length' => 64]);
-		$table->addColumn('created', Types::DATETIME, ['notnull' => false]);
-		$table->addColumn('updated', Types::DATETIME, ['notnull' => false]);
-
-		$table->setPrimaryKey(['id']);
-		$table->addUniqueIndex(['uuid'], 'idx_or_cfgval_uuid');
-		$table->addIndex(['layer', 'layer_ref', 'config_key'], 'idx_or_cfgval_addr');
-		$table->addIndex(['config_key'], 'idx_or_cfgval_key');
-		$table->addIndex(['deployment_uuid'], 'idx_or_cfgval_dep');
-
-		$output->info('Created openregister_config_values table');
-
-	}//end createValuesTable()
 }//end class

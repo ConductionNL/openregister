@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the option markup the configuration and webhook edit
  * modals render inside their selects, for an option with and without a
  * description.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import EditConfiguration from './configuration/EditConfiguration.vue'
 import EditWebhook from './webhook/EditWebhook.vue'
@@ -136,8 +137,10 @@ function sharedOption() {
 function sharedFields() {
 	try {
 		return {
-			FormSelectField: require('../components/shared/FormSelectField.vue').default,
-			FormCheckboxField: require('../components/shared/FormCheckboxField.vue').default,
+			FormSelectField: require('../components/shared/FormSelectField.vue')
+				.default,
+			FormCheckboxField: require('../components/shared/FormCheckboxField.vue')
+				.default,
 		}
 	} catch {
 		return {}
@@ -170,8 +173,10 @@ function configurationModal() {
 		...Object.fromEntries(names.map((name) => [name, blank(name)])),
 		NcSelect: SELECT,
 		NcDialog: PASS,
+		CnDialog: PASS,
 		AppTabs: PASS,
 		AppTab: PASS,
+		SettingsTab: PASS,
 		t: (app, text) => text,
 		...stores,
 		...sharedOption(),
@@ -195,8 +200,10 @@ async function optionsOf(component) {
 			stubs: {
 				NcSelect: SELECT,
 				NcDialog: PASS,
+				CnDialog: PASS,
 				AppTabs: PASS,
 				AppTab: PASS,
+				SettingsTab: PASS,
 				SelectOption: false,
 				FormSelectField: false,
 			},

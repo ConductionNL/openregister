@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Export\Odt;
 
-use OCA\OpenRegister\Files\Service\File\Pdf\Fallback\NcOfficeConverterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\OfficeDocumentConversionInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\HtmlPdfConverterInterface;
 
 /**
@@ -40,11 +40,11 @@ class OfficeHtmlPdfConverter implements HtmlPdfConverterInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param NcOfficeConverterInterface $officeConverter Office server conversion to PDF.
+	 * @param OfficeDocumentConversionInterface $officeConverter Office server conversion to PDF.
 	 * @param OdtWriterInterface         $odtWriter       Writes the HTML as an ODT.
 	 */
 	public function __construct(
-		private readonly NcOfficeConverterInterface $officeConverter,
+		private readonly OfficeDocumentConversionInterface $officeConverter,
 		private readonly OdtWriterInterface $odtWriter,
 	) {
 	}//end __construct()
@@ -56,23 +56,40 @@ class OfficeHtmlPdfConverter implements HtmlPdfConverterInterface {
 	 *
 	 * @spec openspec/specs/export-pdf-format/spec.md
 	 */
+	#[\Override]
 	public function isAvailable(): bool {
 		return $this->officeConverter->isAvailable();
 	}//end isAvailable()
 
 	/**
-	 * The HTML document's text as an A4 PDF.
+	 * The HTML document's text as an A4 PDF with portrait pages.
 	 *
-	 * @param string $html      The document.
-	 * @param bool   $landscape Landscape pages instead of portrait.
+	 * @param string $html The document.
 	 *
 	 * @return string The PDF bytes.
 	 *
 	 * @spec openspec/specs/export-pdf-format/spec.md
 	 */
-	public function htmlToPdf(string $html, bool $landscape): string {
-		$odt = $this->odtWriter->fromHtml(html: $html, landscape: $landscape);
+	#[\Override]
+	public function htmlToPdf(string $html): string {
+		$odt = $this->odtWriter->fromHtml(html: $html, layout: new OdtLayout(landscape: false));
 
 		return $this->officeConverter->odtToPdf(odtBytes: $odt);
 	}//end htmlToPdf()
+
+	/**
+	 * The HTML document's text as an A4 PDF with landscape pages.
+	 *
+	 * @param string $html The document.
+	 *
+	 * @return string The PDF bytes.
+	 *
+	 * @spec openspec/specs/export-pdf-format/spec.md
+	 */
+	#[\Override]
+	public function htmlToLandscapePdf(string $html): string {
+		$odt = $this->odtWriter->fromHtml(html: $html, layout: new OdtLayout(landscape: true));
+
+		return $this->officeConverter->odtToPdf(odtBytes: $odt);
+	}//end htmlToLandscapePdf()
 }//end class

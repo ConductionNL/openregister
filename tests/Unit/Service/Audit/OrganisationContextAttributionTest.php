@@ -19,20 +19,20 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Audit;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Service\Audit\OrganisationContextAttribution;
 use OCA\OpenRegister\Service\OrganisationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Audit\OrganisationContextAttribution
- * @uses   \OCA\OpenRegister\Service\OrganisationContext
- * @uses   \OCA\OpenRegister\Db\AuditTrail
- */
+#[CoversClass(\OCA\OpenRegister\Service\Audit\OrganisationContextAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
 class OrganisationContextAttributionTest extends TestCase {
 
 	public function testARowInsideAContextNamesTheOrganisation(): void {
 		$row = new AuditTrail();
 		$row->setResultSummary(['token' => ['id' => 't1']]);
 
-		OrganisationContext::run('org-a', static fn () => (new OrganisationContextAttribution())->apply(auditTrail: $row));
+		(new OrganisationContext())->run('org-a', static fn () => (new OrganisationContextAttribution())->apply(auditTrail: $row));
 
 		$this->assertSame(['token' => ['id' => 't1'], 'organisationContext' => 'org-a'], $row->getResultSummary());
 	}//end testARowInsideAContextNamesTheOrganisation()
@@ -40,7 +40,7 @@ class OrganisationContextAttributionTest extends TestCase {
 	public function testARowOnItsOwnGetsASummary(): void {
 		$row = new AuditTrail();
 
-		OrganisationContext::run('org-b', static fn () => (new OrganisationContextAttribution())->apply(auditTrail: $row));
+		(new OrganisationContext())->run('org-b', static fn () => (new OrganisationContextAttribution())->apply(auditTrail: $row));
 
 		$this->assertSame(['organisationContext' => 'org-b'], $row->getResultSummary());
 	}//end testARowOnItsOwnGetsASummary()

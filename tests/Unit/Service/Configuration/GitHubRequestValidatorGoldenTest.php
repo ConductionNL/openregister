@@ -22,15 +22,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use OCA\OpenRegister\Service\Configuration\GitHubRequestValidator;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins every validator's answer (null, or the status and body of the refusal) for a table of inputs.
  *
  * Compared with fixtures/github-request-validator-golden.json. Set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Service\Configuration\GitHubRequestValidator
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\GitHubRequestValidator::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class GitHubRequestValidatorGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/github-request-validator-golden.json';
 

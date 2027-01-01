@@ -36,7 +36,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ namespace OCA\OpenRegister\Service\ShippedBaseline;
 /**
  * Merges an incoming shipped descriptor over a diverged live one, per part.
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 class GuardedDescriptorMerge {
 
@@ -67,7 +67,7 @@ class GuardedDescriptorMerge {
 	 */
 	public function __construct(
 		private readonly DescriptorParts $parts,
-		private readonly DivergenceComparator $comparator,
+		public readonly DivergenceComparator $comparator,
 		private readonly ?ShippedAuthorizationDecision $decision = null,
 	) {
 		$this->blocks = new AuthorizationBlocks(parts: $parts);
@@ -78,7 +78,7 @@ class GuardedDescriptorMerge {
 	 *
 	 * @return string|null The source of the decision, or null.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function decidedVia(): ?string {
 		return $this->decision?->via();
@@ -92,7 +92,7 @@ class GuardedDescriptorMerge {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function noteReplaced(string $slug, array $roots): void {
 		$this->decision?->noteReplaced(slug: $slug, roots: $roots);
@@ -125,8 +125,8 @@ class GuardedDescriptorMerge {
 	 * } The result. `replacedLocal` names the authorization blocks a decision
 	 *   took from upstream over a value the instance had changed.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function mergeRevisions(DescriptorRevisions $revisions, array $decisions = []): array {
 		$sources   = $this->sources(revisions: $revisions);
@@ -218,7 +218,7 @@ class GuardedDescriptorMerge {
 	 *
 	 * @return array<int, string> The decisions in effect.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	private function decisionsInEffect(array $decisions, array $incoming): array {
 		if ($this->decidedVia() === null) {

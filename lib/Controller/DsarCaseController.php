@@ -36,17 +36,20 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\LifecycleTransitionInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Controller\Support\DsarCaseControllerServices;
+use OCA\OpenRegister\Controller\Support\DsarCaseOutcomeRecorder;
+use OCA\OpenRegister\Controller\Support\DsarCaseResponses;
+use OCA\OpenRegister\Controller\Support\DsarCaseSeams;
+use OCA\OpenRegister\Controller\Support\DsarNewCasePayload;
 use OCA\OpenRegister\Service\Gdpr\Case\CaseAccessControlInterface;
 use OCA\OpenRegister\Service\Gdpr\Case\CaseObjectAccessorInterface;
 use OCA\OpenRegister\Service\Gdpr\Evidence\EvidenceHarvestServiceInterface;
 use OCA\OpenRegister\Service\Gdpr\Export\ExportBundleServiceInterface;
 use OCA\OpenRegister\Service\Gdpr\Identity\IdentityVerifyRegistryInterface;
-use OCA\OpenRegister\Service\Gdpr\Policy\DsarPolicyPackResolverInterface;
 use OCA\OpenRegister\Service\Gdpr\Redaction\FieldRedaction;
-use OCA\OpenRegister\Service\Gdpr\Regulator\RegulatorEscalateResult;
 use OCA\OpenRegister\Service\Gdpr\Redaction\RedactionWriteServiceInterface;
 use OCA\OpenRegister\Service\Gdpr\Regulator\RegulatorEscalateRegistryInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
@@ -64,7 +67,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * RBAC + case-level access controlled DSAR case-management endpoints.
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Transport controller wiring the case-engine services + object store.
- * @SuppressWarnings(PHPMD.ExcessiveParameterList) Constructor-injected case-engine collaborators + framework appName/request.
+ * @SuppressWarnings(PHPMD.ExcessiveParameterList) Constructor-injected case-engine collaborators + framework request.
  */
 class DsarCaseController extends Controller {
 	/**
@@ -72,104 +75,130 @@ class DsarCaseController extends Controller {
 	 *
 	 * @var ObjectOperationsInterface
 	 */
-	private readonly ObjectOperationsInterface $objectService;
+	private ObjectOperationsInterface $objectService;
 
 	/**
 	 * RBAC-scoped case load helper.
 	 *
 	 * @var CaseObjectAccessorInterface
 	 */
-	private readonly CaseObjectAccessorInterface $accessor;
+	private CaseObjectAccessorInterface $accessor;
 
 	/**
 	 * Case-level access-control check (fail closed).
 	 *
 	 * @var CaseAccessControlInterface
 	 */
-	private readonly CaseAccessControlInterface $accessControl;
+	private CaseAccessControlInterface $accessControl;
 
 	/**
 	 * Lifecycle transition driver (runs the guard on save).
 	 *
 	 * @var LifecycleTransitionInterface
 	 */
-	private readonly LifecycleTransitionInterface $transitionEngine;
+	private LifecycleTransitionInterface $transitionEngine;
 
 	/**
 	 * Evidence-collection service.
 	 *
 	 * @var EvidenceHarvestServiceInterface
 	 */
-	private readonly EvidenceHarvestServiceInterface $harvestService;
+	private EvidenceHarvestServiceInterface $harvestService;
 
 	/**
 	 * Field-level redaction write path.
 	 *
 	 * @var RedactionWriteServiceInterface
 	 */
-	private readonly RedactionWriteServiceInterface $redactionService;
+	private RedactionWriteServiceInterface $redactionService;
 
 	/**
 	 * Export-bundle + dossier service.
 	 *
 	 * @var ExportBundleServiceInterface
 	 */
-	private readonly ExportBundleServiceInterface $bundleService;
+	private ExportBundleServiceInterface $bundleService;
+
+	/**
+	 * The identity-verify and regulator-escalate seams the case's pack selects.
+	 *
+	 * @var DsarCaseSeams
+	 */
+	private readonly DsarCaseSeams $seams;
+
+	/**
+	 * The error and download responses of the case API.
+	 *
+	 * @var DsarCaseResponses
+	 */
+	private readonly DsarCaseResponses $responses;
+
+	/**
+	 * Saves a decided outcome on a case and answers with it.
+	 *
+	 * @var DsarCaseOutcomeRecorder
+	 */
+	private readonly DsarCaseOutcomeRecorder $outcomes;
 
 	/**
 	 * Current caller (anonymous rejection).
 	 *
 	 * @var IUserSession
 	 */
-	private readonly IUserSession $userSession;
-
-	/**
-	 * Resolves the case's active pack seam selectors.
-	 *
-	 * @var DsarPolicyPackResolverInterface
-	 */
-	private readonly DsarPolicyPackResolverInterface $packResolver;
-
-	/**
-	 * Identity-verify seam registry (pack-selector-driven, fail-closed).
-	 *
-	 * @var IdentityVerifyRegistryInterface
-	 */
-	private readonly IdentityVerifyRegistryInterface $identityRegistry;
-
-	/**
-	 * Regulator-escalate seam registry (pack-selector-driven, fail-closed).
-	 *
-	 * @var RegulatorEscalateRegistryInterface
-	 */
-	private readonly RegulatorEscalateRegistryInterface $regulatorRegistry;
+	private IUserSession $userSession;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param string $appName The app name.
 	 * @param IRequest $request The request.
 	 * @param DsarCaseControllerServices $services The dsar case controller services.
 	 */
 	public function __construct(
-		string $appName,
 		IRequest $request,
 		DsarCaseControllerServices $services,
 	) {
-		parent::__construct(appName: $appName, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		$this->assignCaseServices(services: $services);
+		$this->assignDisclosureServices(services: $services);
+		$this->responses = new DsarCaseResponses();
+		$this->outcomes = new DsarCaseOutcomeRecorder(accessor: $services->cases->accessor, responses: $this->responses);
+		$this->seams = new DsarCaseSeams(
+			packResolver: $services->disclosure->packResolver,
+			identityRegistry: $services->registries->identityRegistry,
+			regulatorRegistry: $services->registries->regulatorRegistry
+		);
+
+	}//end __construct()
+
+	/**
+	 * Take the case services and the user session from the services bundle.
+	 *
+	 * @param DsarCaseControllerServices $services The dsar case controller services.
+	 *
+	 * @return void
+	 */
+	private function assignCaseServices(DsarCaseControllerServices $services): void {
 		$this->objectService = $services->cases->objectService;
 		$this->accessor = $services->cases->accessor;
 		$this->accessControl = $services->cases->accessControl;
 		$this->transitionEngine = $services->cases->transitionEngine;
+		$this->userSession = $services->userSession;
+
+	}//end assignCaseServices()
+
+	/**
+	 * Take the harvest, redaction and bundle services from the services bundle.
+	 *
+	 * @param DsarCaseControllerServices $services The dsar case controller services.
+	 *
+	 * @return void
+	 */
+	private function assignDisclosureServices(DsarCaseControllerServices $services): void {
 		$this->harvestService = $services->disclosure->harvestService;
 		$this->redactionService = $services->disclosure->redactionService;
 		$this->bundleService = $services->disclosure->bundleService;
-		$this->userSession = $services->platform->userSession;
-		$this->packResolver = $services->disclosure->packResolver;
-		$this->identityRegistry = $services->registries->identityRegistry;
-		$this->regulatorRegistry = $services->registries->regulatorRegistry;
 
-	}//end __construct()
+	}//end assignDisclosureServices()
 
 	/**
 	 * POST /api/gdpr/cases — create a data-subject-request case.
@@ -190,19 +219,17 @@ class DsarCaseController extends Controller {
 			return $denied;
 		}
 
-		$body = (array)$this->request->getParams();
-		// Strip framework-injected keys so only the case payload is saved, and
-		// the caller's IDENTITY with them. `saveObject()` resolves its target
-		// from the payload (`@self.id` first, then `id`) and the write is
-		// PUT-semantic, so a create carrying either would overwrite an existing
-		// case and null every field it omitted. This endpoint creates.
-		$self = (array)($body['@self'] ?? []);
-		unset($self['id'], $self['uuid']);
-		unset($body['_route'], $body['id'], $body['uuid'], $body['@self']);
-		if ($self !== []) {
-			$body['@self'] = $self;
-		}
+		return $this->savedCase(body: (new DsarNewCasePayload())->fromRequest(params: (array)$this->request->getParams()));
+	}//end create()
 
+	/**
+	 * Save a new case under the case register and schema; a refusal answers 400.
+	 *
+	 * @param array<string, mixed> $body The case payload.
+	 *
+	 * @return JSONResponse The saved case with 201, or the 400.
+	 */
+	private function savedCase(array $body): JSONResponse {
 		try {
 			$saved = $this->objectService->saveObject(
 				object: $body,
@@ -213,14 +240,11 @@ class DsarCaseController extends Controller {
 				_multitenancy: true
 			);
 		} catch (Throwable $e) {
-			return new JSONResponse(
-				data: ['error' => $e->getMessage()],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
+			return $this->responses->badRequest(message: $e->getMessage());
 		}
 
 		return new JSONResponse(data: $saved->jsonSerialize(), statusCode: Http::STATUS_CREATED);
-	}//end create()
+	}//end savedCase()
 
 	/**
 	 * POST /api/gdpr/cases/{id}/transition — run a declared lifecycle transition.
@@ -245,9 +269,21 @@ class DsarCaseController extends Controller {
 
 		$action = (string)($this->request->getParam(key: 'action') ?? '');
 		if ($action === '') {
-			return $this->badRequest(message: 'A transition "action" is required.');
+			return $this->responses->badRequest(message: 'A transition "action" is required.');
 		}
 
+		return $this->runTransition(id: $id, action: $action);
+	}//end transition()
+
+	/**
+	 * Run one transition; a guard denial or an illegal transition answers 403.
+	 *
+	 * @param string $id     The case uuid.
+	 * @param string $action The transition.
+	 *
+	 * @return JSONResponse The saved case, or the 403.
+	 */
+	private function runTransition(string $id, string $action): JSONResponse {
 		try {
 			$saved = $this->transitionEngine->transition(objectId: $id, action: $action);
 		} catch (Throwable $e) {
@@ -259,7 +295,7 @@ class DsarCaseController extends Controller {
 		}
 
 		return new JSONResponse(data: $saved->jsonSerialize());
-	}//end transition()
+	}//end runTransition()
 
 	/**
 	 * POST /api/gdpr/cases/{id}/evidence — trigger evidence harvest for a case.
@@ -281,7 +317,7 @@ class DsarCaseController extends Controller {
 		try {
 			$result = $this->harvestService->harvest(caseUuid: $id);
 		} catch (Throwable $e) {
-			return $this->badRequest(message: $e->getMessage());
+			return $this->responses->badRequest(message: $e->getMessage());
 		}
 
 		return new JSONResponse(data: $result);
@@ -309,14 +345,26 @@ class DsarCaseController extends Controller {
 			return $redaction;
 		}
 
+		return $this->appliedRedaction(id: $id, redaction: $redaction);
+	}//end redact()
+
+	/**
+	 * Apply one redaction; a refusal answers 400.
+	 *
+	 * @param string         $id        The case uuid.
+	 * @param FieldRedaction $redaction The redaction.
+	 *
+	 * @return JSONResponse The result, or the 400.
+	 */
+	private function appliedRedaction(string $id, FieldRedaction $redaction): JSONResponse {
 		try {
 			$result = $this->redactionService->applyRedaction(caseUuid: $id, redaction: $redaction);
 		} catch (Throwable $e) {
-			return $this->badRequest(message: $e->getMessage());
+			return $this->responses->badRequest(message: $e->getMessage());
 		}
 
 		return new JSONResponse(data: $result);
-	}//end redact()
+	}//end appliedRedaction()
 
 	/**
 	 * The field redaction the request asks for.
@@ -328,7 +376,7 @@ class DsarCaseController extends Controller {
 		$after = (string)($this->request->getParam(key: 'after') ?? '');
 		$ground = (string)($this->request->getParam(key: 'ground') ?? '');
 		if ($field === '' || $ground === '') {
-			return $this->badRequest(message: 'Both "field" and "ground" are required.');
+			return $this->responses->badRequest(message: 'Both "field" and "ground" are required.');
 		}
 
 		return new FieldRedaction(field: $field, after: $after, ground: $ground);
@@ -356,7 +404,7 @@ class DsarCaseController extends Controller {
 		try {
 			$result = $this->bundleService->generate(caseUuid: $id);
 		} catch (Throwable $e) {
-			return $this->badRequest(message: $e->getMessage());
+			return $this->responses->badRequest(message: $e->getMessage());
 		}
 
 		return new JSONResponse(data: $result, statusCode: Http::STATUS_CREATED);
@@ -380,33 +428,32 @@ class DsarCaseController extends Controller {
 	 * @spec openspec/specs/dsar-export-bundle/spec.md
 	 */
 	public function downloadBundle(string $id) {
-		$denied = $this->requireAuthenticated();
+		$denied = ($this->requireAuthenticated() ?? $this->downloadScopeRefusal(caseUuid: $id));
 		if ($denied !== null) {
 			return $denied;
 		}
 
-		// Case-scope the download: the token is bound to this case AND the
-		// caller must pass the case-level access control.
-		$case = $this->accessor->load(caseUuid: $id);
-		if ($case === null || $this->accessControl->mayAct(case: $case->getObject()) === false) {
-			return $this->notFoundOrDenied();
-		}
-
 		$token = (string)($this->request->getParam(key: 'token') ?? '');
-		$bundle = $this->bundleService->download(caseUuid: $id, token: $token);
-		if ($bundle === null) {
-			return new JSONResponse(
-				data: ['error' => 'Invalid, expired, or already-used download token.'],
-				statusCode: Http::STATUS_FORBIDDEN
-			);
+		return $this->responses->bundleDownload(id: $id, bundle: $this->bundleService->download(caseUuid: $id, token: $token));
+	}//end downloadBundle()
+
+	/**
+	 * Case-scope a download: the token is bound to this case AND the caller
+	 * must pass the case-level access control. Either failing answers the same
+	 * 404, so a download reveals nothing about a case the caller may not see.
+	 *
+	 * @param string $caseUuid The case uuid from the route.
+	 *
+	 * @return JSONResponse|null The 404, or null when the caller may download.
+	 */
+	private function downloadScopeRefusal(string $caseUuid): ?JSONResponse {
+		$case = $this->accessor->load(caseUuid: $caseUuid);
+		if ($case === null || $this->accessControl->mayAct(case: $case->getObject()) === false) {
+			return $this->responses->notFoundOrDenied();
 		}
 
-		return new DataDownloadResponse(
-			$bundle->getBytes(),
-			'dsar-case-' . $id . '.pdf',
-			$bundle->getMimeType()
-		);
-	}//end downloadBundle()
+		return null;
+	}//end downloadScopeRefusal()
 
 	/**
 	 * GET /api/gdpr/cases/{id}/dossier — assemble the regulator dossier.
@@ -428,7 +475,7 @@ class DsarCaseController extends Controller {
 		try {
 			$result = $this->bundleService->assembleRegulatorDossier(caseUuid: $id);
 		} catch (Throwable $e) {
-			return $this->badRequest(message: $e->getMessage());
+			return $this->responses->badRequest(message: $e->getMessage());
 		}
 
 		return new JSONResponse(data: $result);
@@ -462,24 +509,13 @@ class DsarCaseController extends Controller {
 
 		$data = $case->getObject();
 
-		// Resolve the provider from the active pack selector through the
-		// registry — never a hardcoded provider. resolve() ALWAYS returns a
-		// provider (the fail-closed default when unset/unknown), so there is no
-		// null branch to (mis)treat as "verified".
-		$selectorId = $this->packResolver->identityVerifyProviderId(case: $data);
-		$provider = $this->identityRegistry->resolve(selectorId: $selectorId);
-		$result = $provider->verify(caseUuid: $id, case: $data);
+		$result = $this->seams->verifiedIdentity(caseUuid: $id, data: $data);
 
 		// Record the three-state outcome on the case (audited via the accessor).
 		// A failed save does not undo the verification DECISION: it is answered
 		// as a 400 rather than pretending the case verified.
 		$data['identityVerification'] = $result->toArray();
-		$failure = $this->saveFailure(case: $case, data: $data);
-		if ($failure !== null) {
-			return $this->unsavedOutcome(message: $failure, status: $result->getStatus());
-		}
-
-		return new JSONResponse(data: $result->toArray());
+		return $this->outcomes->record(case: $case, data: $data, status: $result->getStatus(), payload: $result->toArray());
 	}//end identityVerify()
 
 	/**
@@ -510,38 +546,14 @@ class DsarCaseController extends Controller {
 
 		$data = $case->getObject();
 
-		$selectorId = $this->packResolver->regulatorEscalateProviderId(case: $data);
-		$provider = $this->regulatorRegistry->resolve(selectorId: $selectorId);
-		$result = $provider->escalate(caseUuid: $id, case: $data);
-
-		$failure = $this->saveFailure(case: $case, data: $this->withEscalation(data: $data, result: $result));
-		if ($failure !== null) {
-			return $this->unsavedOutcome(message: $failure, status: $result->getStatus());
-		}
-
-		return new JSONResponse(data: $result->toArray());
+		$result = $this->seams->escalation(caseUuid: $id, data: $data);
+		return $this->outcomes->record(
+			case: $case,
+			data: $this->seams->withEscalation(data: $data, result: $result),
+			status: $result->getStatus(),
+			payload: $result->toArray()
+		);
 	}//end escalate()
-
-	/**
-	 * The case data with the escalation outcome recorded.
-	 *
-	 * Only a positive escalation writes the regulatorReference the
-	 * denial-finalise gate + dossier consume — a refusal MUST NOT mint or claim
-	 * a reference.
-	 *
-	 * @param array<string, mixed>    $data   The case data
-	 * @param RegulatorEscalateResult $result The escalation outcome
-	 *
-	 * @return array<string, mixed> The data to save
-	 */
-	private function withEscalation(array $data, RegulatorEscalateResult $result): array {
-		$data['regulatorEscalation'] = $result->toArray();
-		if ($result->isEscalated() === true && $result->getReference() !== '') {
-			$data['regulatorReference'] = $result->getReference();
-		}
-
-		return $data;
-	}//end withEscalation()
 
 	/**
 	 * A case the caller may act on, loaded for the action.
@@ -558,70 +570,11 @@ class DsarCaseController extends Controller {
 
 		$case = $this->accessor->load(caseUuid: $caseUuid);
 		if ($case === null) {
-			return $this->notFoundOrDenied();
+			return $this->responses->notFoundOrDenied();
 		}
 
 		return $case;
 	}//end actionableCase()
-
-	/**
-	 * Save an outcome on the case.
-	 *
-	 * @param ObjectEntity         $case The case
-	 * @param array<string, mixed> $data The case data with the outcome recorded
-	 *
-	 * @return string|null Why the save failed, or null when it was saved
-	 */
-	private function saveFailure(ObjectEntity $case, array $data): ?string {
-		try {
-			$this->accessor->save(case: $case, data: $data);
-		} catch (Throwable $e) {
-			return $e->getMessage();
-		}
-
-		return null;
-	}//end saveFailure()
-
-	/**
-	 * A 400 carrying the reason.
-	 *
-	 * @param string $message Why the request was refused
-	 *
-	 * @return JSONResponse
-	 */
-	private function badRequest(string $message): JSONResponse {
-		return new JSONResponse(
-			data: ['error' => $message],
-			statusCode: Http::STATUS_BAD_REQUEST
-		);
-	}//end badRequest()
-
-	/**
-	 * The answer to an outcome that was decided but could not be saved.
-	 *
-	 * @param string $message Why the save failed
-	 * @param string $status  The decided outcome
-	 *
-	 * @return JSONResponse 400 with the message and the decided status
-	 */
-	private function unsavedOutcome(string $message, string $status): JSONResponse {
-		return new JSONResponse(
-			data: ['error' => $message, 'status' => $status],
-			statusCode: Http::STATUS_BAD_REQUEST
-		);
-	}//end unsavedOutcome()
-
-	/**
-	 * The 404 for a case that is absent or that the caller may not see — indistinguishable (no oracle).
-	 *
-	 * @return JSONResponse 404
-	 */
-	private function notFoundOrDenied(): JSONResponse {
-		return new JSONResponse(
-			data: ['error' => 'Not found or not authorised.'],
-			statusCode: Http::STATUS_NOT_FOUND
-		);
-	}//end notFoundOrDenied()
 
 	/**
 	 * Reject anonymous callers before any case is read or written.
@@ -652,15 +605,21 @@ class DsarCaseController extends Controller {
 	 * @return JSONResponse|null Denial response, or null when the caller may act.
 	 */
 	private function guardCase(string $caseUuid): ?JSONResponse {
-		$denied = $this->requireAuthenticated();
-		if ($denied !== null) {
-			return $denied;
-		}
+		return ($this->requireAuthenticated() ?? $this->caseAccessRefusal(caseUuid: $caseUuid));
+	}//end guardCase()
 
+	/**
+	 * The refusal for a case the caller may not act on, or null when they may.
+	 *
+	 * @param string $caseUuid The case uuid from the route.
+	 *
+	 * @return JSONResponse|null The 404 for an absent or unseen case, the 403 for one the caller may see but not act on, or null.
+	 */
+	private function caseAccessRefusal(string $caseUuid): ?JSONResponse {
 		$case = $this->accessor->load(caseUuid: $caseUuid);
 		if ($case === null) {
 			// Absent OR object-RBAC-denied — indistinguishable (no oracle).
-			return $this->notFoundOrDenied();
+			return $this->responses->notFoundOrDenied();
 		}
 
 		if ($this->accessControl->mayAct(case: $case->getObject()) === false) {
@@ -671,5 +630,5 @@ class DsarCaseController extends Controller {
 		}
 
 		return null;
-	}//end guardCase()
+	}//end caseAccessRefusal()
 }//end class

@@ -41,6 +41,9 @@ class FakeExampleSetRegisters extends ExampleSetRegisters {
 	/** @var int Number of imports. */
 	public int $imports = 0;
 
+	/** @var bool Whether removeImport refuses, leaving the job in place. */
+	public bool $refuseRemoval = false;
+
 	/** @var int Next job number. */
 	private int $next = 1;
 
@@ -98,6 +101,10 @@ class FakeExampleSetRegisters extends ExampleSetRegisters {
 	}
 
 	public function removeImport(string $appId, string $jobId): bool {
+		if ($this->refuseRemoval === true) {
+			return false;
+		}
+
 		unset($this->jobs[$jobId]);
 
 		return true;

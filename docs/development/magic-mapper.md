@@ -55,13 +55,13 @@ ObjectEntity-compatible methods added to MagicMapper for UnifiedObjectMapper int
 **Location:** 'lib/Db/MagicMapper.php'
 
 **New Methods:**
-- 'findInRegisterSchemaTable()' - Find by identifier (ID/UUID/slug/URI)
+- 'findInTable()' - Find by identifier (ID/UUID/slug/URI)
 - 'findAllInRegisterSchemaTable()' - Find all with filtering and pagination
-- 'insertObjectEntity()' - Insert ObjectEntity into magic table
+- 'insertObjectIn()' - Insert ObjectEntity into magic table (takes a RegisterSchema and a MagicObjectInsert)
 - 'updateObjectEntity()' - Update ObjectEntity in magic table
 - 'deleteObjectEntity()' - Soft/hard delete support
-- 'lockObjectEntity()' - Lock object in magic table
-- 'unlockObjectEntity()' - Unlock object in magic table
+- 'lockIn()' - Lock object in magic table
+- 'unlockIn()' - Unlock object in magic table
 
 ### 2. Configuration System
 
@@ -105,7 +105,7 @@ $register->getSchemasWithMagicMapping(): array
 
 ### 3. Table Structure
 
-**Table Naming:** 'oc_openregister_table_{registerId}_{schemaId}'
+**Table Naming:** `oc_openregister_table_{registerId}_{schemaId}`
 
 **Metadata Columns:** All ObjectEntity properties prefixed with underscore ('_')
 - '_id' (bigint, primary key, auto-increment)
@@ -166,7 +166,7 @@ $savedEntity = $objectService->saveObject($entity);
 // Behind the scenes:
 // - UnifiedObjectMapper checks register+schema configuration
 // - Sees magic mapping is enabled for register 1 + schema 5
-// - Routes to MagicMapper->insertObjectEntity()
+// - Routes to MagicMapper->insertObjectIn()
 // - Object stored in oc_openregister_table_1_5
 ```
 
@@ -405,7 +405,7 @@ Magic Mapper automatically indexes:
 - Unique identifiers (uuid)
 - Foreign keys (register, schema, organisation, owner)
 - Timestamps (created, updated, published)
-- Short strings (<= 100 chars)
+- Short strings (up to 100 chars)
 
 For custom indexes on specific properties, consider direct database indexes after table creation.
 
@@ -477,8 +477,6 @@ $magicMapper->clearCache($registerId, $schemaId);
 
 ## Related Documentation
 
-- [Magic Mapper Implementation Status](../../MAGIC_MAPPER_IMPLEMENTATION_STATUS.md)
-- [Magic Mapper Migration Guide](../../MAGIC_MAPPER_MIGRATION_GUIDE.md)
 - [Objects Feature Documentation](../Features/objects.md)
 - [Schema Documentation](../Features/schemas.md)
 - [Register Documentation](../Features/registers.md)

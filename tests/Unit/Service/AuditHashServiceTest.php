@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Service\AuditHashService;
@@ -65,6 +65,9 @@ class AuditHashServiceTest extends TestCase {
 		$this->assertSame($first, $second);
 	}
 
+	/**
+	 * @spec openspec/specs/audit-hash-chain/spec.md#scenario-canonical-json-excludes-hash-fields
+	 */
 	public function testGetCanonicalJsonExcludesHashFields(): void {
 		$entry = new AuditTrail();
 		$entry->setUuid('test-uuid');

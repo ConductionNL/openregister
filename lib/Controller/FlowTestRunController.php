@@ -27,15 +27,12 @@ use OCA\OpenRegister\Controller\Support\FlowTestRunControllerServices;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Flow\FlowDeadEndInterface;
 use OCA\OpenRegister\Service\Flow\FlowLifecycleRefusedInterface;
-use OCA\OpenRegister\Service\Flow\FlowLocatorInterface;
-use OCA\OpenRegister\Service\Flow\FlowRunnableGuardInterface;
-use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
+use OCA\OpenRegister\Service\Flow\FlowRunMode;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUserSession;
 use stdClass;
 use OCA\OpenRegister\Service\Flow\FlowRunOrigin;
 use OCA\OpenRegister\Service\Flow\FlowRunPass;
@@ -56,34 +53,6 @@ class FlowTestRunController extends Controller {
 
 
 	/**
-	 * Queues and executes a run.
-	 *
-	 * @var FlowRunServiceInterface
-	 */
-	private readonly FlowRunServiceInterface $runner;
-
-	/**
-	 * Resolves the flow being tested.
-	 *
-	 * @var FlowLocatorInterface
-	 */
-	private readonly FlowLocatorInterface $resolvers;
-
-	/**
-	 * Who is asking, for attribution.
-	 *
-	 * @var IUserSession
-	 */
-	private readonly IUserSession $userSession;
-
-	/**
-	 * Whether the caller may run and edit this flow.
-	 *
-	 * @var FlowRunnableGuardInterface
-	 */
-	private readonly FlowRunnableGuardInterface $guard;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IRequest          $request     The request.
@@ -91,13 +60,9 @@ class FlowTestRunController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		FlowTestRunControllerServices $services,
+		private readonly FlowTestRunControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->runner = $services->runner;
-		$this->resolvers = $services->resolvers;
-		$this->userSession = $services->userSession;
-		$this->guard = $services->guard;
 	}//end __construct()
 
 	/**
@@ -143,10 +108,13 @@ class FlowTestRunController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/flow-partial-run/spec.md
+	 *
+	 * @no-admin-idor-exempt Guarded in-body: guard->refusalUnlessMayEditFlow() refuses a caller who may not edit flows, and
+	 *   refusalUnlessRunnable() refuses a flow the caller may not run, before the flow is resolved.
 	 */
 	#[NoAdminRequired]
 	public function test(): JSONResponse {
-		$editRefusal = $this->guard->refusalUnlessMayEditFlow();
+		$editRefusal = $this->services->guard->refusalUnlessMayEditFlow();
 		if ($editRefusal !== null) {
 			return $editRefusal;
 		}
@@ -156,18 +124,29 @@ class FlowTestRunController extends Controller {
 			return new JSONResponse(['error' => 'A test run needs a flowId.'], Http::STATUS_BAD_REQUEST);
 		}
 
-		$refusal = $this->guard->refusalUnlessRunnable(flowId: $flowId);
+		return $this->testFlow(flowId: $flowId);
+	}//end test()
+
+	/**
+	 * Test-run a named flow the caller may edit, once it is runnable and resolves.
+	 *
+	 * @param string $flowId The flow id.
+	 *
+	 * @return JSONResponse The run, or a 4xx when the flow is not runnable or unknown.
+	 */
+	private function testFlow(string $flowId): JSONResponse {
+		$refusal = $this->services->guard->refusalUnlessRunnable(flowId: $flowId);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
-		$flow = $this->resolvers->resolveFlow(flowId: $flowId);
+		$flow = $this->services->resolvers->resolveFlow(flowId: $flowId);
 		if ($flow === null) {
 			return new JSONResponse(['error' => 'No such flow: ' . $flowId], Http::STATUS_NOT_FOUND);
 		}
 
 		return $this->runTest(flowId: $flowId, flow: $flow);
-	}//end test()
+	}//end testFlow()
 
 	/**
 	 * Queue and execute the test run of a resolved flow.
@@ -178,40 +157,13 @@ class FlowTestRunController extends Controller {
 	 * @return JSONResponse The run, or 409 when the engine declines to run it.
 	 */
 	private function runTest(string $flowId, array $flow): JSONResponse {
-		$startAt = $this->startAtParam();
-		$pins = (array)$this->request->getParam('pins', []);
-		$seed = $this->seedItemsParam();
-
-		// Attribute the test run to the caller. Without this the run is
-		// ownerless, so `context['triggeredBy']` is null and every
-		// attribution-requiring node refuses — ObjectWriteNode returns "this
-		// flow run has no owner". An interactive test run has a session by
-		// definition, so there is no reason for it to be the one dispatch path
-		// that discards its actor. Same defect class as or#2158 in
-		// FlowMcpToolProvider::runFlow().
 		// 🔴 A REFUSAL MUST NOT LEAVE HERE AS A 500. A dead end, or a flow with
 		// no published version, is the engine DECLINING to run something — an
 		// answer the author can act on. Unwrapped, both reached the editor as
 		// an HTML error page, which reads as "the server is broken" and sends
 		// the author to the wrong place entirely.
 		try {
-			$run = $this->runner->queueRun(
-				flowId: $flowId,
-				options: new FlowRunQueueOptions(
-					subject: [],
-					trigger: 'test',
-					context: ['pins' => $pins],
-					user: $this->userSession->getUser()?->getUID()
-				)
-			);
-
-			$run = $this->runner->executePass(
-				pass: new FlowRunPass(run: $run, flow: $flow, subject: new stdClass()),
-				origin: new FlowRunOrigin(
-					items: $seed,
-					startAt: $startAt
-				)
-			);
+			return $this->executeTestRun(flowId: $flowId, flow: $flow);
 		} catch (FlowLifecycleRefusedInterface $e) {
 			return $this->lifecycleRefusal(refusal: $e);
 		} catch (FlowDeadEndInterface $e) {
@@ -220,9 +172,73 @@ class FlowTestRunController extends Controller {
 				Http::STATUS_CONFLICT
 			);
 		}//end try
+	}//end runTest()
+
+	/**
+	 * Queue the test run, attributed to the caller, and execute it with the
+	 * request's pins, start node and seed items.
+	 *
+	 * @param string $flowId The flow id.
+	 * @param array  $flow   The resolved flow definition.
+	 *
+	 * @return JSONResponse The finished run.
+	 */
+	private function executeTestRun(string $flowId, array $flow): JSONResponse {
+		$origin = new FlowRunOrigin(items: $this->seedItemsParam(), startAt: $this->startAtParam());
+		$run    = $this->services->runner->executePass(
+			pass: $this->testPass(flowId: $flowId, flow: $flow),
+			origin: $origin
+		);
 
 		return new JSONResponse($run->jsonSerialize());
-	}//end runTest()
+	}//end executeTestRun()
+
+	/**
+	 * Queue the test run with the request's pins, held by this request and attributed to the caller.
+	 *
+	 * Attribute the test run to the caller. Without this the run is
+	 * ownerless, so `context['triggeredBy']` is null and every
+	 * attribution-requiring node refuses — ObjectWriteNode returns "this
+	 * flow run has no owner". An interactive test run has a session by
+	 * definition, so there is no reason for it to be the one dispatch path
+	 * that discards its actor. Same defect class as or#2158 in
+	 * FlowMcpToolProvider::runFlow().
+	 *
+	 * @param string $flowId The flow id.
+	 * @param array  $flow   The resolved flow definition.
+	 *
+	 * @return FlowRunPass The pass over the queued run.
+	 */
+	private function testPass(string $flowId, array $flow): FlowRunPass {
+		$run = $this->services->runner->queueRun(
+			flowId: $flowId,
+			options: new FlowRunQueueOptions(
+				subject: [],
+				trigger: 'test',
+				// This request walks the run itself, so the flow worker must not take it up beside it.
+				context: ['pins' => (array)$this->request->getParam('pins', []), FlowRunQueueOptions::HELD_BY_CALLER => true] + $this->modeContext(),
+				user: $this->services->userSession->getUser()?->getUID()
+			)
+		);
+
+		return new FlowRunPass(run: $run, flow: $flow, subject: new stdClass());
+	}//end testPass()
+
+	/**
+	 * The run context a `dryRun: true` request adds: `mode` set to `dry-run`; nothing for a plain test run.
+	 *
+	 * @return array<string, string> The context entries.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-sync-dry-run/spec.md#requirement-a-dry-run-is-a-stored-inspectable-run-req-fesr-003
+	 */
+	private function modeContext(): array {
+		$dryRun = $this->request->getParam('dryRun', false);
+		if ($dryRun === true || $dryRun === 'true' || $dryRun === '1' || $dryRun === 1) {
+			return [FlowRunMode::CONTEXT_KEY => FlowRunMode::DRY_RUN];
+		}
+
+		return [];
+	}//end modeContext()
 
 	/**
 	 * The node a test run starts at, or null to start at the trigger.
@@ -249,6 +265,6 @@ class FlowTestRunController extends Controller {
 			return null;
 		}
 
-		return $this->runner->seedItemsFrom(value: $seedParam);
+		return $this->services->runner->seedItemsFrom(value: $seedParam);
 	}//end seedItemsParam()
 }//end class

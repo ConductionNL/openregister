@@ -7,7 +7,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
  */
 
 declare(strict_types=1);
@@ -22,6 +22,7 @@ use OCA\OpenRegister\Files\Db\AnonymisationLog;
 use OCA\OpenRegister\Files\Db\AnonymisationLogMapper;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform;
+use OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords;
 use OCA\OpenRegister\Files\Service\File\DocumentRedactionServices;
 use OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer;
 use OCA\OpenRegister\Files\Service\File\PipelineStepImplementers;
@@ -40,37 +41,52 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Service\Anonymisation\PipelineSteps
- * @covers \OCA\OpenRegister\Service\Anonymisation\ContentPipelineReport
- * @covers \OCA\OpenRegister\Controller\AnonymisationPipelineController
- * @covers \OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler
- * @covers \OCA\OpenRegister\Files\Db\AnonymisationLog
- * @covers \OCA\OpenRegister\Files\Service\File\PipelineStepImplementers
- * @uses   \OCA\OpenRegister\Service\Anonymisation\BackendState
- * @uses   \OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform
- * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionServices
- * @uses   \OCA\OpenRegister\Files\Service\File\DocumentReplacement
- * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator
- * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderLookup
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationReport
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationResult
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Files\Service\File\DocxTextMatch
- * @uses \OCA\OpenRegister\Files\Service\File\DocxTextReplacer
- * @uses \OCA\OpenRegister\Files\Service\File\SanitizationRevisionCounts
- * @uses \OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts
- * @uses   \OCA\OpenRegister\Files\Service\File\MaskForm
- * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderText
- * @uses   \OCA\OpenRegister\Service\File\OfficeMediaBurner
- */
+#[CoversClass(\OCA\OpenRegister\Service\Anonymisation\PipelineSteps::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Anonymisation\ContentPipelineReport::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\AnonymisationPipelineController::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Db\AnonymisationLog::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\PipelineStepImplementers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\BackendState::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionServices::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentReplacement::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationReport::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationResult::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocxTextMatch::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocxTextReplacer::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationRevisionCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\MaskForm::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderText::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\OfficeMediaBurner::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\TypedFieldsJsonTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\AnonymisationLogWriter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\AnonymisationRunRecord::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\DossierFiles::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderRun::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderStoredRows::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\WordDocumentReplacement::class)]
 final class PipelineStepReportTest extends TestCase {
 	private const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
@@ -106,7 +122,7 @@ final class PipelineStepReportTest extends TestCase {
 	public function testEveryRegisteredStepHasAReportEntry(): void {
 		$reported = array_column($this->report(recognitionEnabled: true)->report(), 'step');
 		$this->assertSame(
-			['anonymiser', 'pdf-text-replacer', 'pdf-metadata-sanitiser', 'docx-sanitiser', 'odt-sanitiser', 'image-burner'],
+			['anonymiser', 'pdf-text-replacer', 'pdf-metadata-sanitiser', 'docx-sanitiser', 'odt-sanitiser', 'xlsx-sanitiser', 'pptx-sanitiser', 'image-burner'],
 			$reported
 		);
 
@@ -131,7 +147,7 @@ final class PipelineStepReportTest extends TestCase {
 		// The DOCX and ODT sanitisers, the PDF text replacer and the PDF metadata sanitiser.
 		$this->assertGreaterThanOrEqual(4, $found);
 
-		// The image seam's burner paints into pixels: it is a step too, for the standalone image types and the images inside DOCX and ODT.
+		// The image seam's burner paints into pixels: it is a step too, for the standalone image types and the images inside PDF, DOCX and ODT.
 		$this->assertSame('image-burner', $implementers->stepImplementedBy(class: \OCA\OpenRegister\Service\File\ImageBurner::class));
 		$this->assertSame(
 			[
@@ -139,6 +155,7 @@ final class PipelineStepReportTest extends TestCase {
 				'image/jpeg',
 				'image/tiff',
 				'image/webp',
+				'application/pdf',
 				'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 				'application/vnd.oasis.opendocument.text',
 			],
@@ -207,7 +224,9 @@ final class PipelineStepReportTest extends TestCase {
 			redaction: new DocumentRedactionServices(
 				entityRelationMapper: $this->createMock(EntityRelationMapper::class),
 				sanitizer: $sanitizer,
-				anonymisationLogMapper: $logMapper
+				records: new DocumentRedactionRecords(
+					anonymisationLogs: $logMapper
+				)
 			),
 			logger: $this->createMock(LoggerInterface::class)
 		);
@@ -226,6 +245,8 @@ final class PipelineStepReportTest extends TestCase {
 				'pdf-metadata-sanitiser' => ['outcome' => 'not-applicable'],
 				'docx-sanitiser' => ['outcome' => 'ran'],
 				'odt-sanitiser' => ['outcome' => 'not-applicable'],
+				'xlsx-sanitiser' => ['outcome' => 'not-applicable'],
+				'pptx-sanitiser' => ['outcome' => 'not-applicable'],
 				'image-burner' => ['outcome' => 'skipped', 'reason' => 'the step did not run for this file'],
 			],
 			$logged->getStepsArray()
@@ -276,7 +297,7 @@ final class PipelineStepReportTest extends TestCase {
 		$answered = $controller->index();
 		$this->assertSame(200, $answered->getStatus());
 		$this->assertSame('anonymiser', $answered->getData()['steps'][0]['step']);
-		$this->assertCount(6, $answered->getData()['steps']);
+		$this->assertCount(8, $answered->getData()['steps']);
 	}//end testTheRouteIsAdminOnly()
 
 	/**

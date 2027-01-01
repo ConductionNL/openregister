@@ -9,7 +9,13 @@ SPDX-License-Identifier: EUPL-1.2
 		@previous="$emit('previous')"
 		@next="$emit('next')">
 		<span class="paginationInfo">
-			{{ t('openregister', 'Showing {from}-{to} of {total}', { from, to, total }) }}
+			{{
+				t('openregister', 'Showing {from}-{to} of {total}', {
+					from,
+					to,
+					total,
+				})
+			}}
 		</span>
 	</PagerFrame>
 </template>

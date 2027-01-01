@@ -6,9 +6,7 @@
  * The source allowlist governs WHERE a bundle may come from; this governs WHO on
  * this instance may push configuration out or pull it in. Beyond "any admin", an
  * org can nominate the groups allowed to publish and to install via app config.
- * Following the source-allowlist idiom, an empty group list means "not yet
- * enforced" (any signed-in user may act), so this is safe to ship before an org
- * curates its roles; admins are always allowed.
+ * Admins are always allowed; with an empty group list nobody else is.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -75,6 +73,7 @@ class FederatedConfigAccess implements FederatedConfigAccessInterface {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function canPublish(?IUser $user): bool {
 		return $this->isAllowed(user: $user, key: self::PUBLISH_GROUPS);
 	}//end canPublish()
@@ -88,6 +87,7 @@ class FederatedConfigAccess implements FederatedConfigAccessInterface {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function canInstall(?IUser $user): bool {
 		return $this->isAllowed(user: $user, key: self::INSTALL_GROUPS);
 	}//end canInstall()
@@ -100,7 +100,7 @@ class FederatedConfigAccess implements FederatedConfigAccessInterface {
 	 *
 	 * @return boolean Whether allowed.
 	 */
-	private function isAllowed(?IUser $user, string $key): bool {
+	private function isAllowed(IUser|null $user, string $key): bool {
 		if ($user === null) {
 			return false;
 		}
@@ -112,11 +112,22 @@ class FederatedConfigAccess implements FederatedConfigAccessInterface {
 
 		$raw = trim($this->appConfig->getValueString(self::APP_ID, $key, ''));
 		if ($raw === '') {
-			// Not yet enforced — any signed-in user may act.
-			return true;
+			// No groups nominated: only admins may act.
+			return false;
 		}
 
-		$allowed = array_filter(array_map('trim', explode(',', $raw)));
+		return $this->inAnyGroup(user: $user, allowed: array_filter(array_map('trim', explode(',', $raw))));
+	}//end isAllowed()
+
+	/**
+	 * Whether the user is in one of the nominated groups.
+	 *
+	 * @param IUser              $user    The user.
+	 * @param array<int, string> $allowed The nominated group ids.
+	 *
+	 * @return bool
+	 */
+	private function inAnyGroup(IUser $user, array $allowed): bool {
 		foreach ($this->groupManager->getUserGroupIds($user) as $groupId) {
 			if (in_array($groupId, $allowed, true) === true) {
 				return true;
@@ -124,5 +135,5 @@ class FederatedConfigAccess implements FederatedConfigAccessInterface {
 		}
 
 		return false;
-	}//end isAllowed()
+	}//end inAnyGroup()
 }//end class

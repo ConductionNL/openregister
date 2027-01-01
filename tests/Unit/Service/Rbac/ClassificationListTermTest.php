@@ -14,25 +14,28 @@ use OCA\OpenRegister\Service\Rbac\ClassificationCaller;
 use OCA\OpenRegister\Service\Rbac\ClassificationListTerm;
 use OCA\OpenRegister\Service\Rbac\ClassificationScale;
 use OCA\OpenRegister\Service\Rbac\ClearanceResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * The list path admits only the labels a caller may see, as an `IN` block.
  *
- * @covers \OCA\OpenRegister\Service\Rbac\ClassificationListTerm
- * @uses   \OCA\OpenRegister\Service\Rbac\ClassificationCaller
- * @uses   \OCA\OpenRegister\Service\Rbac\ClassificationScale
- * @uses   \OCA\OpenRegister\Service\Rbac\ClassificationLimits
- * @uses   \OCA\OpenRegister\Service\Rbac\ClearanceResolver
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- *
- * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
+ * @spec openspec/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ClassificationListTerm::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationClearances::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationScale::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationLimits::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClearanceResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AnnotationVocabulary::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ClassificationListTermTest extends TestCase {
 
 	private const LEVELS = ['openbaar', 'intern', 'vertrouwelijk', 'geheim'];
@@ -44,7 +47,7 @@ class ClassificationListTermTest extends TestCase {
 	 *
 	 * @return Schema
 	 */
-	private static function schema(bool $classified = true): Schema {
+	private static function schema(bool $classified = true, array $extra = []): Schema {
 		$schema = new Schema();
 		$schema->setSlug('document');
 		$schema->setProperties(['vertrouwelijkheidaanduiding' => ['type' => 'string']]);
@@ -57,7 +60,7 @@ class ClassificationListTermTest extends TestCase {
 						'clearances' => [['group' => 'juristen', 'level' => 'geheim'], ['group' => 'medewerkers', 'level' => 'intern']],
 						'default' => 'openbaar',
 						'ceilings' => [['scope' => 'public', 'atOrAbove' => 'intern']],
-					],
+					] + $extra,
 				]
 			);
 		}
@@ -164,5 +167,43 @@ class ClassificationListTermTest extends TestCase {
 		);
 
 		$this->assertSame(['vertrouwelijkheidaanduiding' => ['$in' => []]], $block);
+	}
+
+	/**
+	 * An administrator lists everything on a default scale and at their group clearance on a binding one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 */
+	public function testABindingScaleNarrowsAnAdministratorToTheirGroups(): void {
+		$term    = new ClassificationListTerm(clearances: new ClearanceResolver(logger: new NullLogger()));
+		$admin   = new ClassificationCaller(userId: 'beheer', groups: ['admin', 'medewerkers'], action: 'read', administrator: true);
+		$binding = self::schema(extra: [ClassificationScale::ADMINISTRATOR_CLEARANCE => 'groups']);
+
+		$this->assertNull($term->matchBlock(schema: self::schema(), caller: $admin));
+		$this->assertSame(
+			['vertrouwelijkheidaanduiding' => ['$in' => ['openbaar', 'intern']]],
+			$term->matchBlock(schema: $binding, caller: $admin)
+		);
+		$this->assertNull(
+			$term->matchBlock(schema: $binding, caller: new ClassificationCaller(userId: 'beheer', groups: ['admin', 'juristen'], action: 'read', administrator: true))
+		);
+	}
+
+	/**
+	 * Only a block declaring `administratorClearance: groups` binds administrators.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 */
+	public function testBindsAdministratorsReadsTheBlock(): void {
+		$term = new ClassificationListTerm(clearances: new ClearanceResolver(logger: new NullLogger()));
+
+		$this->assertFalse($term->bindsAdministrators(schema: self::schema(classified: false)));
+		$this->assertFalse($term->bindsAdministrators(schema: self::schema()));
+		$this->assertFalse($term->bindsAdministrators(schema: self::schema(extra: [ClassificationScale::ADMINISTRATOR_CLEARANCE => 'top'])));
+		$this->assertTrue($term->bindsAdministrators(schema: self::schema(extra: [ClassificationScale::ADMINISTRATOR_CLEARANCE => 'groups'])));
 	}
 }

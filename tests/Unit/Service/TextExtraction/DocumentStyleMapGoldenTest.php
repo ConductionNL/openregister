@@ -32,13 +32,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\TextExtraction;
 use DOMDocument;
 use DOMElement;
 use OCA\OpenRegister\Files\Service\TextExtraction\DocumentStyleMap;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\DocumentStyleMap
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\OoxmlElements
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\OoxmlElements
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\DocumentStyleMap::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\OoxmlElements::class)]
 class DocumentStyleMapGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/document-style-map-golden.json';
@@ -133,9 +133,7 @@ class DocumentStyleMapGoldenTest extends TestCase {
 			. '</w:numbering>';
 	}//end numberingXml()
 
-	/**
-	 * @dataProvider cases
-	 */
+	#[DataProvider('cases')]
 	public function testDocumentStyleMapMatchesGolden(string $name): void {
 		$recorded = $this->record(parts: $name);
 

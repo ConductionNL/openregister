@@ -1,7 +1,7 @@
 {
 	"info": {
 		"name": "OpenRegister: anonymisation disclosures and pipeline report",
-		"description": "REQ-ADI-005 and REQ-ADI-006 (openspec/changes/anonymisation-discloses-itself-pipeline). A file's text disclosures are listed for a caller who may read the file (200) and refused to a signed-in user who may not (403) and to an anonymous caller; the admin pipeline report lists every content-altering step with its state and is refused to a non-admin. `00 setup` creates a non-admin user and uploads one text file as the admin; `99 teardown` deletes both.",
+		"description": "REQ-ADI-005 and REQ-ADI-006 (openspec/changes/archive/2026-12-05-anonymisation-discloses-itself-pipeline). A file's text disclosures are listed for a caller who may read the file (200) and refused to a signed-in user who may not (403) and to an anonymous caller; the admin pipeline report lists every content-altering step with its state and is refused to a non-admin. `00 setup` creates a non-admin user and uploads one text file as the admin; `99 teardown` deletes both.",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"auth": {
@@ -110,6 +110,9 @@
 							"mode": "raw",
 							"raw": "{\n \"userid\": \"{{readerId}}\",\n \"password\": \"{{readerPassword}}\"\n}"
 						}
+					},
+					"protocolProfileBehavior": {
+						"disableCookies": true
 					}
 				},
 				{
@@ -141,6 +144,9 @@
 							"mode": "raw",
 							"raw": "Jan Jansen woont in Utrecht."
 						}
+					},
+					"protocolProfileBehavior": {
+						"disableCookies": true
 					}
 				}
 			]
@@ -178,6 +184,9 @@
 							}
 						],
 						"url": "{{base_url}}/index.php/apps/openregister/api/files/{{fileId}}/anonymisation/disclosures"
+					},
+					"protocolProfileBehavior": {
+						"disableCookies": true
 					}
 				},
 				{
@@ -222,6 +231,9 @@
 								}
 							]
 						}
+					},
+					"protocolProfileBehavior": {
+						"disableCookies": true
 					}
 				},
 				{
@@ -253,6 +265,9 @@
 						"auth": {
 							"type": "noauth"
 						}
+					},
+					"protocolProfileBehavior": {
+						"disableCookies": true
 					}
 				}
 			]
@@ -292,6 +307,9 @@
 							}
 						],
 						"url": "{{base_url}}/index.php/apps/openregister/api/admin/anonymisation/pipeline"
+					},
+					"protocolProfileBehavior": {
+						"disableCookies": true
 					}
 				},
 				{
@@ -336,6 +354,9 @@
 								}
 							]
 						}
+					},
+					"protocolProfileBehavior": {
+						"disableCookies": true
 					}
 				}
 			]
@@ -360,6 +381,9 @@
 						"method": "DELETE",
 						"header": [],
 						"url": "{{base_url}}/remote.php/dav/files/{{username}}/adi-{{run}}.txt"
+					},
+					"protocolProfileBehavior": {
+						"disableCookies": true
 					}
 				},
 				{
@@ -388,6 +412,9 @@
 							}
 						],
 						"url": "{{base_url}}/ocs/v2.php/cloud/users/{{readerId}}?format=json"
+					},
+					"protocolProfileBehavior": {
+						"disableCookies": true
 					}
 				}
 			]

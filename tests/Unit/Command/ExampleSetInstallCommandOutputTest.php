@@ -3,7 +3,7 @@
 /**
  * Characterisation: the console definition of example-set:install and the
  * report it prints after an install, pinned before configure() and
- * printReport() are restructured.
+ * ExampleSetReportPrinter::print() are restructured.
  *
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Command
@@ -23,6 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use OCA\OpenRegister\Command\ExampleSetInstallCommand;
+use OCA\OpenRegister\Command\ExampleSetInstallServices;
+use OCA\OpenRegister\Command\ExampleSetReportPrinter;
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallerInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogueInterface;
 use PHPUnit\Framework\TestCase;
@@ -43,13 +45,15 @@ class ExampleSetInstallCommandOutputTest extends TestCase {
 	 */
 	private function command(): ExampleSetInstallCommand {
 		return new ExampleSetInstallCommand(
-			catalogue: $this->createMock(ExampleSetCatalogueInterface::class),
-			installer: $this->createMock(ExampleSetInstallerInterface::class)
+			services: new ExampleSetInstallServices(
+				catalogue: $this->createMock(ExampleSetCatalogueInterface::class),
+				installer: $this->createMock(ExampleSetInstallerInterface::class)
+			)
 		);
 	}//end command()
 
 	/**
-	 * The report printReport() prints for an installer report.
+	 * The report ExampleSetReportPrinter::print() prints for an installer report.
 	 *
 	 * @param array<string, mixed> $report The installer's report.
 	 *
@@ -57,8 +61,7 @@ class ExampleSetInstallCommandOutputTest extends TestCase {
 	 */
 	private function printed(array $report): string {
 		$output = new BufferedOutput();
-		$method = new ReflectionMethod(ExampleSetInstallCommand::class, 'printReport');
-		$method->invoke($this->command(), $report, $output);
+		(new ExampleSetReportPrinter())->print(report: $report, output: $output);
 
 		return $output->fetch();
 	}//end printed()
@@ -125,6 +128,34 @@ class ExampleSetInstallCommandOutputTest extends TestCase {
 			$this->printed($report)
 		);
 	}//end testAFullReportIsPrintedInOrder()
+
+	/**
+	 * Every refused file is named with its reason, and a summary line counts them.
+	 *
+	 * @return void
+	 */
+	public function testEveryRefusedFileIsNamedAndCounted(): void {
+		$printed = $this->printed([
+			'types' => [],
+			'files' => 1,
+			'left' => [],
+			'dropped' => [],
+			'refusedFiles' => [
+				'dossiq.json: object "nota": file "docs/Nota.docx": refused by the instance: it was gone right after it was written',
+				'dossiq.json: object "brief": file "docs/brief.pdf": Failed to create file brief.pdf: Virus scan unavailable',
+			],
+			'missing' => [],
+			'lost' => [],
+			'passwords' => [],
+		]);
+
+		$this->assertStringContainsString(
+			"File refused: dossiq.json: object \"nota\": file \"docs/Nota.docx\": refused by the instance: it was gone right after it was written\n",
+			$printed
+		);
+		$this->assertStringContainsString('File refused: dossiq.json: object "brief": file "docs/brief.pdf": Failed to create file brief.pdf: Virus scan unavailable', $printed);
+		$this->assertStringContainsString("2 file(s) of the set refused; their objects were written without them.\n", $printed);
+	}//end testEveryRefusedFileIsNamedAndCounted()
 
 	/**
 	 * An empty report prints only its types, and no files or passwords lines.

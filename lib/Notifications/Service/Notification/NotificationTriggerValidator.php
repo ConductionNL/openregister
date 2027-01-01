@@ -32,7 +32,7 @@ final class NotificationTriggerValidator {
 	 *
 	 * @var array<int, string>
 	 */
-	private const VALID_TRIGGERS = ['created', 'updated', 'transition', 'scheduled', 'threshold', 'calculatedChange'];
+	private const VALID_TRIGGERS = ['created', 'updated', 'deleted', 'transition', 'scheduled', 'threshold', 'calculatedChange', 'noteAdded'];
 
 	/**
 	 * Comparison operators a `threshold` trigger may use.
@@ -51,58 +51,7 @@ final class NotificationTriggerValidator {
 	/**
 	 * The app-event name shape: lowercase start, namespaced with at least one dot.
 	 */
-	private const APP_EVENT_PATTERN = '/^[a-z][A-Za-z0-9-]*(\.[A-Za-z0-9-]+)+$/';
-
-	/**
-	 * Diagnostics reported as code and message: fault => [error code, sprintf format].
-	 */
-	private const FAULTS = [
-		'bad-trigger'           => [
-			'notification-bad-trigger',
-			'Notification "%s" trigger.type must be one of [%s], or the trigger must name an '
-			.'app-defined event as a namespaced string (e.g. "booking.confirmed").',
-		],
-		'bad-interval'          => [
-			'notification-scheduled-bad-interval',
-			'Notification "%s" trigger.type=scheduled requires trigger.intervalSec (integer >= 60).',
-		],
-		'threshold-aggregation' => [
-			'notification-threshold-no-aggregation',
-			'Notification "%s" trigger.type=threshold requires trigger.aggregation referencing a declared aggregation.',
-		],
-		'threshold-op'          => [
-			'notification-threshold-bad-op',
-			'Notification "%s" trigger.type=threshold trigger.op must be one of [gt, gte, lt, lte, eq, ne]; got "%s".',
-		],
-		'threshold-value'       => ['notification-threshold-no-value', 'Notification "%s" trigger.type=threshold requires trigger.value.'],
-		'calculated-field'      => [
-			'notification-calculated-change-no-field',
-			'Notification "%s" trigger.type=calculatedChange requires trigger.field (non-empty string).',
-		],
-		'calculated-clause'     => ['notification-calculated-change-bad-clause', '%s must be a non-empty operator map.'],
-		'calculated-op'         => ['notification-calculated-change-bad-op', '%s operator "%s" must be one of [%s].'],
-	];
-
-	/**
-	 * App-event diagnostics, formatted with the rule key and the event (twice).
-	 */
-	private const APP_EVENT_FAULTS = [
-		'not-a-string' => [
-			'notification-bad-app-event',
-			'Notification "%s" declares an app event that is not a non-empty string.',
-		],
-		'reserved'     => [
-			'notification-app-event-reserved',
-			'Notification "%s" names "%s" as an app event, but that is a reserved trigger type; '
-			.'use the object form {"type": "%s"} instead.',
-		],
-		'shape'        => [
-			'notification-bad-app-event',
-			'Notification "%s" app event "%s" must be namespaced with a dot and start lowercase '
-			.'(e.g. "booking.confirmed", "lifecycle.optIn"), so it can never collide with a '
-			.'reserved trigger type.',
-		],
-	];
+	private const APP_EVENT_PATTERN = '/^[a-z][A-Za-z0-9-]*(\.[A-Za-z0-9-]+)+$/D';
 
 	/**
 	 * Constructor.
@@ -139,13 +88,13 @@ final class NotificationTriggerValidator {
 	/**
 	 * One code-and-message error.
 	 *
-	 * @param string            $fault A key of self::FAULTS.
+	 * @param string            $fault A key of the `trigger` table in notification-faults.json.
 	 * @param array<int, mixed> $args  The values its format interpolates.
 	 *
 	 * @return array{code: string, message: string}
 	 */
 	private function fault(string $fault, array $args): array {
-		[$code, $format] = self::FAULTS[$fault];
+		[$code, $format] = NotificationFaults::describe(table: 'trigger', fault: $fault);
 
 		return ['code' => $code, 'message' => sprintf($format, ...$args)];
 	}//end fault()
@@ -191,6 +140,7 @@ final class NotificationTriggerValidator {
 			'scheduled' => $this->validateScheduledTrigger(name: $name, trigger: $trigger->spec),
 			'threshold' => $this->validateThresholdTrigger(name: $name, trigger: $trigger->spec),
 			'calculatedChange' => $this->validateCalculatedChangeTrigger(name: $name, trigger: $trigger->spec),
+			'noteAdded' => (new NoteAddedTriggerValidator())->validate(name: $name, trigger: $trigger->spec),
 			default => [],
 		};
 	}//end validateTriggerType()
@@ -237,7 +187,7 @@ final class NotificationTriggerValidator {
 			return null;
 		}
 
-		[$code, $format] = self::APP_EVENT_FAULTS[$fault];
+		[$code, $format] = NotificationFaults::describe(table: 'triggerAppEvent', fault: $fault);
 
 		return [
 			'code' => $code,
@@ -249,7 +199,7 @@ final class NotificationTriggerValidator {
 	}//end appEventError()
 
 	/**
-	 * What is wrong with an app event name, as a key of self::APP_EVENT_FAULTS; null when nothing.
+	 * What is wrong with an app event name, as a key of the `triggerAppEvent` table in notification-faults.json; null when nothing.
 	 *
 	 * @param mixed $event The declared event name.
 	 *
@@ -268,7 +218,7 @@ final class NotificationTriggerValidator {
 	 *
 	 * @param string $event The declared event name.
 	 *
-	 * @return string|null A key of self::APP_EVENT_FAULTS, or null.
+	 * @return string|null A key of the `triggerAppEvent` table in notification-faults.json, or null.
 	 */
 	private function appEventNameFault(string $event): ?string {
 		if (in_array($event, self::VALID_TRIGGERS, true) === true) {

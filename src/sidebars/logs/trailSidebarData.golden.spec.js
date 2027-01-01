@@ -1,4 +1,4 @@
-/**
+/*!
  * The initial state of the audit and search trail sidebars, pinned so the
  * way it is built can change without the state changing.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import AuditTrailSideBar from './AuditTrailSideBar.vue'
 import SearchTrailSideBar from './SearchTrailSideBar.vue'
 
@@ -42,6 +43,7 @@ jest.mock('../../store/store.js', () => ({
 describe('AuditTrailSideBar initial state', () => {
 	it('starts with the action options, empty filters and zero statistics', () => {
 		expect(AuditTrailSideBar.data()).toEqual({
+			firstListSeen: false,
 			actionOptions: [
 				{ label: '[Create]', value: 'create' },
 				{ label: '[Read]', value: 'read' },
@@ -87,9 +89,10 @@ describe('SearchTrailSideBar initial state', () => {
 				{ label: '[Weekly]', value: 'weekly' },
 				{ label: '[Monthly]', value: 'monthly' },
 			],
+			panelsActivityPeriod: null,
 			activeTab: 'filters-tab',
 			selectedSuccessStatus: null,
-			selectedActivityPeriod: { value: 'daily', label: 'Daily' },
+			selectedActivityPeriod: { value: 'daily', label: '[Daily]' },
 			searchTermFilter: '',
 			executionTimeFrom: '',
 			executionTimeTo: '',

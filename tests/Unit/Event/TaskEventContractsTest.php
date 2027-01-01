@@ -24,6 +24,8 @@ use OCA\OpenRegister\Event\TaskTerminalEvent;
 use OCA\OpenRegister\Event\TaskTransitionedEvent;
 use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaskSequenceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use ReflectionNamedType;
@@ -32,14 +34,15 @@ use ReflectionNamedType;
  * The shared bases of the task events carry the Kernel contracts, while every
  * concrete event keeps the getter types its listeners (buildiq, filinq, hermiq,
  * decidiq, integriq, dossiq) read.
- *
- * @covers \OCA\OpenRegister\Event\AbstractTaskEvent
- * @covers \OCA\OpenRegister\Event\AbstractTaskSequenceEvent
- * @covers \OCA\OpenRegister\Event\TaskTerminalEvent
- * @covers \OCA\OpenRegister\Event\TaskTransitionedEvent
- * @covers \OCA\OpenRegister\Event\TaskSequenceCompletedEvent
- * @covers \OCA\OpenRegister\Event\TaskSequenceUndecidedEvent
  */
+#[CoversClass(\OCA\OpenRegister\Event\AbstractTaskEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Event\AbstractTaskSequenceEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Event\TaskTerminalEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Event\TaskTransitionedEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Event\TaskSequenceCompletedEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Event\TaskSequenceUndecidedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskSequence::class)]
 final class TaskEventContractsTest extends TestCase {
 	private function returnType(string $class, string $method): string {
 		$type = (new ReflectionMethod($class, $method))->getReturnType();

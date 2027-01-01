@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the fetch-based write and read actions of the register,
  * configuration, schema, application and source stores, and of the
  * save-cleaning of every admin store: the requests each action sends, what it
@@ -9,6 +9,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { createPinia, setActivePinia } from 'pinia'
 import { useApplicationStore } from './application.js'
 import { useConfigurationStore } from './configuration.js'
@@ -62,7 +63,6 @@ const ACTIONS = [
 	[useRegisterStore, 'deleteRegister', () => [{ ...ITEM }]],
 	[useRegisterStore, 'saveRegister', () => [{ ...ITEM }]],
 	[useRegisterStore, 'saveRegister', () => [{ title: 'New' }]],
-	[useRegisterStore, 'uploadRegister', () => [{ title: 'Up' }]],
 	[
 		useRegisterStore,
 		'importRegister',
@@ -73,7 +73,6 @@ const ACTIONS = [
 	[useConfigurationStore, 'deleteConfiguration', () => [{ ...ITEM }]],
 	[useConfigurationStore, 'saveConfiguration', () => [{ ...ITEM }]],
 	[useConfigurationStore, 'saveConfiguration', () => [{ title: 'New' }]],
-	[useConfigurationStore, 'uploadConfiguration', () => [{ title: 'Up' }]],
 	[useConfigurationStore, 'importConfiguration', () => [file(), true]],
 	[useSchemaStore, 'getSchema', () => ['x1', { setItem: true }]],
 	[useSchemaStore, 'getSchemaStats', () => ['x1']],

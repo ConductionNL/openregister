@@ -1,4 +1,4 @@
-/**
+/*!
  * The migration-pack screens: where they live in the manifest, who sees the
  * menu entry, and what the list, the editor and the sample-row test send.
  *
@@ -8,7 +8,7 @@
  * component, with each @nextcloud/vue component stubbed as a div that renders
  * its slots, never by reading the template's source text.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
+ * @spec openspec/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
@@ -59,7 +59,10 @@ jest.mock('@nextcloud/auth', () => ({
 jest.mock('@conduction/nextcloud-vue', () => ({
 	__esModule: true,
 	CnAppNav: { name: 'CnAppNav', render: () => null },
-	CnDataTable: jest.requireActual('../../../tests/unit/support/tableGolden.js').CnDataTableStub,
+	CnDataTable: jest.requireActual('../../../tests/unit/support/tableGolden.js')
+		.CnDataTableStub,
+	// The dialogs mount the dialog shell; serve it the same slot-rendering stand-in as an Nc* component.
+	CnDialog: jest.requireMock('@nextcloud/vue').CnDialog,
 }))
 jest.mock('vue-codemirror6', () => ({
 	__esModule: true,
@@ -79,50 +82,50 @@ jest.mock('../../services/getTheme.js', () => ({
 	getTheme: () => 'light',
 }))
 // Stub each icon the screens import.
-jest.mock(
-	'vue-material-design-icons/ArrowDown.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/ArrowLeft.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/ArrowUp.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/ContentSave.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/Download.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/Eye.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/Finance.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/Pencil.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/Plus.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/TrashCanOutline.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/Upload.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
+jest.mock('vue-material-design-icons/ArrowDown.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/ArrowLeft.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/ArrowUp.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/ContentSave.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/Download.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/Eye.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/Finance.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/Pencil.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/Plus.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/TrashCanOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/Upload.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
 // Each @nextcloud/vue component is a <div data-nc="Name"> that renders its
 // slots and carries its bindings as attributes, so a mounted screen shows
 // what its own template puts inside NcAppContent, NcDialog or NcNoteCard.
@@ -399,7 +402,7 @@ describe('the list', () => {
 		const vm = instance(MigrationPacksIndex)
 		await vm.load()
 		expect(axios.get).toHaveBeenCalledWith(
-			'/apps/openregister/api/migration-packs',
+			'/apps/openregister/api/v1/migration-packs',
 		)
 		expect(vm.packs.map((p) => p.name)).toEqual(['Alpha', 'Zeta'])
 		expect(vm.editRoute(vm.packs[0])).toEqual({
@@ -407,7 +410,7 @@ describe('the list', () => {
 			params: { id: '1' },
 		})
 		expect(vm.exportHref(vm.packs[0])).toBe(
-			'/apps/openregister/api/migration-packs/1/export',
+			'/apps/openregister/api/v1/migration-packs/1/export',
 		)
 		expect(vm.formatDate(null)).toBe('-')
 	})
@@ -426,7 +429,7 @@ describe('the list', () => {
 		vm.deleting = vm.packs[0]
 		await vm.confirmDelete()
 		expect(axios.delete).toHaveBeenCalledWith(
-			'/apps/openregister/api/migration-packs/3',
+			'/apps/openregister/api/v1/migration-packs/3',
 		)
 		expect(vm.packs.map((p) => p.id)).toEqual([4])
 		expect(vm.deleting).toBeNull()
@@ -463,7 +466,7 @@ describe('the list', () => {
 		dialog.vm.$emit('confirm')
 		await flush()
 		expect(axios.delete).toHaveBeenCalledWith(
-			'/apps/openregister/api/migration-packs/3',
+			'/apps/openregister/api/v1/migration-packs/3',
 		)
 		list.unmount()
 	})
@@ -507,7 +510,7 @@ describe('the list', () => {
 		const event = { target: { files: [file], value: 'C:\\fakepath\\pack.json' } }
 		await vm.onImportFile(event)
 		const [url, body] = axios.post.mock.calls[0]
-		expect(url).toBe('/apps/openregister/api/migration-packs/import')
+		expect(url).toBe('/apps/openregister/api/v1/migration-packs/import')
 		expect(body.get('file')).toBeInstanceOf(File)
 		expect(event.target.value).toBe('')
 		expect(vm.notice).toMatchObject({
@@ -604,7 +607,7 @@ describe('the editor', () => {
 	it('loads the pack into a draft and starts clean', async () => {
 		const vm = await loadedEditor()
 		expect(axios.get).toHaveBeenCalledWith(
-			'/apps/openregister/api/migration-packs/12',
+			'/apps/openregister/api/v1/migration-packs/12',
 		)
 		expect(vm.draft.rows).toHaveLength(MODULE_PACK.fieldMappings.length)
 		expect(vm.dirty).toBe(false)
@@ -638,7 +641,7 @@ describe('the editor', () => {
 		)
 		await vm.save()
 		const [url, body] = axios.put.mock.calls[0]
-		expect(url).toBe('/apps/openregister/api/migration-packs/12')
+		expect(url).toBe('/apps/openregister/api/v1/migration-packs/12')
 		expect(Object.keys(body)).toEqual(['definition', 'expectedUpdatedAt'])
 		expect(body.definition.id).toBe('stackiq-topdesk-module')
 		expect(body.definition.version).toBe('1.0.1')
@@ -819,7 +822,7 @@ describe('the editor', () => {
 		)
 		await vm.saveAsNew()
 		const [url, body] = axios.post.mock.calls[0]
-		expect(url).toBe('/apps/openregister/api/migration-packs')
+		expect(url).toBe('/apps/openregister/api/v1/migration-packs')
 		expect(body.definition.name).toBe('Changed')
 		expect(vm.packDeleted).toBe(false)
 		expect(vm.dirty).toBe(false)
@@ -849,7 +852,7 @@ describe('the editor', () => {
 		await ncButton(wrapper, 'Save as a new pack').trigger('click')
 		await flush()
 		expect(axios.post).toHaveBeenCalledWith(
-			'/apps/openregister/api/migration-packs',
+			'/apps/openregister/api/v1/migration-packs',
 			expect.objectContaining({
 				definition: expect.objectContaining({ name: 'Changed' }),
 			}),
@@ -1181,7 +1184,7 @@ describe('the sample-row test', () => {
 		vm.sample = { 'Applicatie Naam': ' Zaaksysteem ' }
 		await vm.run()
 		expect(axios.post).toHaveBeenCalledWith(
-			'/apps/openregister/api/migration-packs/preview',
+			'/apps/openregister/api/v1/migration-packs/preview',
 			{
 				definition: MODULE_PACK,
 				rows: [{ 'Applicatie Naam': ' Zaaksysteem ', APPID: '' }],
@@ -1203,7 +1206,7 @@ describe('the sample-row test', () => {
 		vm.sample = { '/identificatie': 'Z-1', '/omschrijving': 'Test' }
 		await vm.run()
 		expect(axios.post).toHaveBeenCalledWith(
-			'/apps/openregister/api/migration-packs/preview',
+			'/apps/openregister/api/v1/migration-packs/preview',
 			{
 				definition: MODULE_PACK,
 				rows: [{ identificatie: 'Z-1', omschrijving: 'Test' }],
@@ -1545,20 +1548,25 @@ describe('the key/value rows', () => {
 describe('the API helpers', () => {
 	it('send the definition in an envelope, never as a bare body', async () => {
 		axios.put.mockResolvedValue({ data: { id: 5 } })
-		await updatePack(5, { id: 'slug' })
+		await updatePack(5, { definition: { id: 'slug' } })
 		expect(axios.put).toHaveBeenCalledWith(
-			'/apps/openregister/api/migration-packs/5',
+			'/apps/openregister/api/v1/migration-packs/5',
 			{ definition: { id: 'slug' } },
 		)
-		await updatePack(5, { id: 'slug' }, '2026-10-12T10:00:00+00:00')
+		await updatePack(5, {
+			definition: { id: 'slug' },
+			expectedUpdatedAt: '2026-10-12T10:00:00+00:00',
+		})
 		expect(axios.put).toHaveBeenLastCalledWith(
-			'/apps/openregister/api/migration-packs/5',
+			'/apps/openregister/api/v1/migration-packs/5',
 			{
 				definition: { id: 'slug' },
 				expectedUpdatedAt: '2026-10-12T10:00:00+00:00',
 			},
 		)
-		expect(exportUrl(5)).toBe('/apps/openregister/api/migration-packs/5/export')
+		expect(exportUrl(5)).toBe(
+			'/apps/openregister/api/v1/migration-packs/5/export',
+		)
 	})
 
 	it('explain a refusal in one message with a list of details', () => {
@@ -1570,10 +1578,10 @@ describe('the API helpers', () => {
 						data: { error: 'Administrator privileges required' },
 					},
 				},
-				'x',
+				{ fallback: 'x' },
 			).message,
 		).toBe('Only administrators can change migration packs.')
-		expect(explainError({}, 'Fallback')).toMatchObject({
+		expect(explainError({}, { fallback: 'Fallback' })).toMatchObject({
 			message: 'Fallback',
 			details: [],
 			status: 0,
@@ -1590,7 +1598,7 @@ describe('the API helpers', () => {
 						},
 					},
 				},
-				'x',
+				{ fallback: 'x' },
 			),
 		).toEqual({
 			message: 'The pack is not valid.',
@@ -1602,7 +1610,10 @@ describe('the API helpers', () => {
 
 	it('read the slug, never the wording, of an error', () => {
 		const explain = (status, data, texts) =>
-			explainError({ response: { status, data } }, 'Fallback', texts)
+			explainError(
+				{ response: { status, data } },
+				{ fallback: 'Fallback', texts },
+			)
 		expect(explain(404, { message: 'x', error: 'pack-not-found' }).message).toBe(
 			'This migration pack does not exist.',
 		)

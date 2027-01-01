@@ -1,6 +1,6 @@
 <?php
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use DateTime;
 use Exception;
@@ -605,7 +605,7 @@ class ContactServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-the-carddav-side-ignores-user-links
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-the-carddav-side-ignores-user-links
 	 */
 	public function testListingAUserLinkReadsNoVcard(): void {
 		$userLink = new ContactLink();
@@ -642,7 +642,7 @@ class ContactServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-the-carddav-side-ignores-user-links
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-the-carddav-side-ignores-user-links
 	 */
 	public function testReverseLookupIncludesUserLinks(): void {
 		$this->setupUser();
@@ -673,7 +673,7 @@ class ContactServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-the-carddav-side-ignores-user-links
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-the-carddav-side-ignores-user-links
 	 */
 	public function testUnlinkingAUserLinkTouchesNoVcard(): void {
 		$link = new ContactLink();

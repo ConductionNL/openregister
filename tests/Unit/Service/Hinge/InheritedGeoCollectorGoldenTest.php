@@ -21,7 +21,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Hinge;
+namespace OCA\OpenRegister\Tests\Unit\Service\Hinge;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -58,8 +58,8 @@ final class InheritedGeoCollectorGoldenTest extends TestCase {
 	}
 
 	private function schema(array $sources): Schema {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getGeoInheritance')->willReturn($sources);
+		$schema = new Schema();
+		$schema->setConfiguration([Schema::GEO_INHERITANCE_ANNOTATION => ['from' => $sources]]);
 		return $schema;
 	}
 

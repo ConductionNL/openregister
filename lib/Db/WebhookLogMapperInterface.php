@@ -22,83 +22,19 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
-use DateTime;
-use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Db\WebhookLog\WebhookLogFinderInterface;
+use OCA\OpenRegister\Db\WebhookLog\WebhookLogMetricsInterface;
+use OCA\OpenRegister\Db\WebhookLog\WebhookLogRetriesInterface;
+use OCA\OpenRegister\Db\WebhookLog\WebhookLogWritesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\WebhookLogStatisticsInterface;
-use OCP\AppFramework\Db\Entity;
 
 /**
- * The methods of WebhookLogMapper that callers outside the Db component use.
+ * Every public method of WebhookLogMapper, as the union of its roles; getStatistics() is declared on the Search contract it also extends.
  *
- * Callers type against this interface and resolve it from the container; the
- * registrar binds it to WebhookLogMapper. getStatistics() is declared on the
- * Search contract this interface extends.
+ * Callers depend on this interface or on the thinnest role that covers their use, not on the class.
  */
-interface WebhookLogMapperInterface extends WebhookLogStatisticsInterface {
-
-	/**
-	 * Find a webhook log by ID
-	 *
-	 * @param int $id Log entry ID
-	 *
-	 * @return WebhookLog
-	 *
-	 * @throws \OCP\AppFramework\Db\DoesNotExistException
-	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException
-	 */
-	public function find(int $id): WebhookLog;
-
-	/**
-	 * Find all rows, newest first.
-	 *
-	 * @param int|null $limit  Maximum number of rows, or null for all.
-	 * @param int|null $offset Rows to skip, or null for none.
-	 *
-	 * @return \OCP\AppFramework\Db\Entity[] The entities of this mapper.
-	 *
-	 * @spec exclude shared mapper plumbing, not a capability of its own
-	 */
-	public function findAll(?int $limit = null, ?int $offset = null): array;
-
-	/**
-	 * Find logs for a specific webhook
-	 *
-	 * @param int $webhookId Webhook ID
-	 * @param ListQuery $page The page (limit, offset); unbounded by default. Other fields are ignored.
-	 *
-	 * @return WebhookLog[]
-	 *
-	 * @psalm-return list<\OCA\OpenRegister\Db\WebhookLog>
-	 */
-	public function findByWebhook(int $webhookId, ListQuery $page=new ListQuery(limit: ListQuery::UNBOUNDED)): array;
-
-	/**
-	 * Find failed logs that need retry
-	 *
-	 * @param DateTime $before Before timestamp
-	 *
-	 * @return WebhookLog[]
-	 *
-	 * @psalm-return list<\OCA\OpenRegister\Db\WebhookLog>
-	 */
-	public function findFailedForRetry(DateTime $before): array;
-
-	/**
-	 * How many failed deliveries are waiting for a retry that is not yet due.
-	 *
-	 * @param DateTime $now The clock instant.
-	 *
-	 * @return int The count.
-	 */
-	public function countPendingRetries(DateTime $now): int;
-
-	/**
-	 * Insert a new webhook log
-	 *
-	 * @param Entity $entity WebhookLog entity to insert
-	 *
-	 * @return WebhookLog The inserted log
-	 *
-	 */
-	public function insert(Entity $entity): Entity;
+interface WebhookLogMapperInterface extends
+	WebhookLogStatisticsInterface, WebhookLogFinderInterface, WebhookLogRetriesInterface,
+	WebhookLogMetricsInterface, WebhookLogWritesInterface
+{
 }//end interface

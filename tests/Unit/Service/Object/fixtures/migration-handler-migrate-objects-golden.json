@@ -92,7 +92,7 @@
                 ]
             ],
             [
-                "findInRegisterSchemaTable",
+                "findInTable",
                 "u-ok",
                 1,
                 2,
@@ -123,11 +123,12 @@
                 "log.debug",
                 "[MigrationHandler] Object properties mapped",
                 {
-                    "mappedData": {
-                        "title": "T",
-                        "kept": 1,
-                        "register": "99"
-                    }
+                    "objectUuid": "u-ok",
+                    "mappedProperties": [
+                        "title",
+                        "kept",
+                        "register"
+                    ]
                 }
             ],
             [
@@ -154,7 +155,7 @@
                 false
             ],
             [
-                "findInRegisterSchemaTable",
+                "findInTable",
                 "u-fail",
                 1,
                 2,
@@ -179,7 +180,8 @@
                 "log.debug",
                 "[MigrationHandler] Object properties mapped",
                 {
-                    "mappedData": []
+                    "objectUuid": "u-fail",
+                    "mappedProperties": []
                 }
             ],
             [
@@ -195,7 +197,7 @@
                 "1"
             ],
             [
-                "findInRegisterSchemaTable",
+                "findInTable",
                 "u-nameless",
                 1,
                 2,
@@ -219,7 +221,8 @@
                 "log.debug",
                 "[MigrationHandler] Object properties mapped",
                 {
-                    "mappedData": []
+                    "objectUuid": "u-nameless",
+                    "mappedProperties": []
                 }
             ],
             [
@@ -301,7 +304,7 @@
                 ]
             ],
             [
-                "findInRegisterSchemaTable",
+                "findInTable",
                 "u-ok",
                 1,
                 2,
@@ -332,11 +335,12 @@
                 "log.debug",
                 "[MigrationHandler] Object properties mapped",
                 {
-                    "mappedData": {
-                        "title": "T",
-                        "kept": 1,
-                        "register": "99"
-                    }
+                    "objectUuid": "u-ok",
+                    "mappedProperties": [
+                        "title",
+                        "kept",
+                        "register"
+                    ]
                 }
             ],
             [
@@ -363,7 +367,7 @@
                 false
             ],
             [
-                "findInRegisterSchemaTable",
+                "findInTable",
                 "u-nameless",
                 1,
                 2,
@@ -387,7 +391,8 @@
                 "log.debug",
                 "[MigrationHandler] Object properties mapped",
                 {
-                    "mappedData": []
+                    "objectUuid": "u-nameless",
+                    "mappedProperties": []
                 }
             ],
             [
@@ -623,7 +628,7 @@
                 ]
             ],
             [
-                "findInRegisterSchemaTable",
+                "findInTable",
                 "u-ok",
                 1,
                 2,
@@ -654,11 +659,12 @@
                 "log.debug",
                 "[MigrationHandler] Object properties mapped",
                 {
-                    "mappedData": {
-                        "title": "T",
-                        "kept": 1,
-                        "register": "99"
-                    }
+                    "objectUuid": "u-ok",
+                    "mappedProperties": [
+                        "title",
+                        "kept",
+                        "register"
+                    ]
                 }
             ],
             [
@@ -735,7 +741,7 @@
                 ]
             ],
             [
-                "findInRegisterSchemaTable",
+                "findInTable",
                 "u-ok",
                 1,
                 2,
@@ -766,11 +772,12 @@
                 "log.debug",
                 "[MigrationHandler] Object properties mapped",
                 {
-                    "mappedData": {
-                        "title": "T",
-                        "kept": 1,
-                        "register": "99"
-                    }
+                    "objectUuid": "u-ok",
+                    "mappedProperties": [
+                        "title",
+                        "kept",
+                        "register"
+                    ]
                 }
             ],
             [
@@ -847,7 +854,7 @@
                 ]
             ],
             [
-                "findInRegisterSchemaTable",
+                "findInTable",
                 "u-ok",
                 1,
                 2,
@@ -878,11 +885,12 @@
                 "log.debug",
                 "[MigrationHandler] Object properties mapped",
                 {
-                    "mappedData": {
-                        "title": "T",
-                        "kept": 1,
-                        "register": "99"
-                    }
+                    "objectUuid": "u-ok",
+                    "mappedProperties": [
+                        "title",
+                        "kept",
+                        "register"
+                    ]
                 }
             ],
             [
@@ -966,7 +974,7 @@
                 ]
             ],
             [
-                "findInRegisterSchemaTable",
+                "findInTable",
                 "u-ok",
                 1,
                 2,
@@ -997,11 +1005,12 @@
                 "log.debug",
                 "[MigrationHandler] Object properties mapped",
                 {
-                    "mappedData": {
-                        "title": "T",
-                        "kept": 1,
-                        "register": "99"
-                    }
+                    "objectUuid": "u-ok",
+                    "mappedProperties": [
+                        "title",
+                        "kept",
+                        "register"
+                    ]
                 }
             ],
             [
@@ -1028,7 +1037,7 @@
                 false
             ],
             [
-                "findInRegisterSchemaTable",
+                "findInTable",
                 "u-ok",
                 1,
                 2,
@@ -1059,11 +1068,12 @@
                 "log.debug",
                 "[MigrationHandler] Object properties mapped",
                 {
-                    "mappedData": {
-                        "title": "T",
-                        "kept": 1,
-                        "register": "99"
-                    }
+                    "objectUuid": "u-ok",
+                    "mappedProperties": [
+                        "title",
+                        "kept",
+                        "register"
+                    ]
                 }
             ],
             [
@@ -1140,7 +1150,7 @@
                 ]
             ],
             [
-                "findInRegisterSchemaTable",
+                "findInTable",
                 "u-nameless",
                 1,
                 2,
@@ -1163,11 +1173,12 @@
                 "log.debug",
                 "[MigrationHandler] Object properties mapped",
                 {
-                    "mappedData": {
-                        "x": 1,
-                        "y": 1,
-                        "z": 1
-                    }
+                    "objectUuid": "u-nameless",
+                    "mappedProperties": [
+                        "x",
+                        "y",
+                        "z"
+                    ]
                 }
             ],
             [
@@ -1244,7 +1255,7 @@
                 ]
             ],
             [
-                "findInRegisterSchemaTable",
+                "findInTable",
                 "u-ok",
                 1,
                 2,
@@ -1270,7 +1281,8 @@
                 "log.debug",
                 "[MigrationHandler] Object properties mapped",
                 {
-                    "mappedData": []
+                    "objectUuid": "u-ok",
+                    "mappedProperties": []
                 }
             ],
             [
@@ -1352,7 +1364,7 @@
                 ]
             ],
             [
-                "findInRegisterSchemaTable",
+                "findInTable",
                 "u-ok",
                 1,
                 2,
@@ -1383,11 +1395,12 @@
                 "log.debug",
                 "[MigrationHandler] Object properties mapped",
                 {
-                    "mappedData": {
-                        "title": "T",
-                        "kept": 1,
-                        "register": "99"
-                    }
+                    "objectUuid": "u-ok",
+                    "mappedProperties": [
+                        "title",
+                        "kept",
+                        "register"
+                    ]
                 }
             ],
             [
@@ -1414,7 +1427,7 @@
                 false
             ],
             [
-                "findInRegisterSchemaTable",
+                "findInTable",
                 "u-nameless",
                 1,
                 2,
@@ -1438,7 +1451,8 @@
                 "log.debug",
                 "[MigrationHandler] Object properties mapped",
                 {
-                    "mappedData": []
+                    "objectUuid": "u-nameless",
+                    "mappedProperties": []
                 }
             ],
             [

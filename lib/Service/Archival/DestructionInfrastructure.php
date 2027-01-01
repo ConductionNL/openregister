@@ -20,7 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Archival;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
 
@@ -33,14 +34,16 @@ final class DestructionInfrastructure {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param MagicMapperInterface $objectMapper Object entity data mapper.
-	 * @param IAppConfig           $appConfig    App configuration.
-	 * @param IJobList             $jobList      Background job list.
+	 * @param ObjectReaderInterface $objectReader Reads the records on a list.
+	 * @param ObjectWriterInterface $objectWriter Writes a record back.
+	 * @param IAppConfig            $appConfig    App configuration.
+	 * @param IJobList              $jobList      Background job list.
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
 	public function __construct(
-		public readonly MagicMapperInterface $objectMapper,
+		public readonly ObjectReaderInterface $objectReader,
+		public readonly ObjectWriterInterface $objectWriter,
 		public readonly IAppConfig $appConfig,
 		public readonly IJobList $jobList,
 	) {

@@ -21,8 +21,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\MagicMapper;
 
 use DateTimeImmutable;
-use DateTimeInterface;
-use Exception;
 
 /**
  * A register, a schema and a deletion moment the deleted list is narrowed to.
@@ -33,7 +31,7 @@ use Exception;
  * with the writer's offset, and a row written before the marker was JSON holds
  * a bare timestamp, so a text comparison would order some rows wrongly.
  *
- * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
+ * @spec openspec/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
  */
 final class DeletedFilter {
 
@@ -58,7 +56,7 @@ final class DeletedFilter {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
 	 */
 	public function admitsTable(array $table): bool {
 		if ($this->registerId !== null && (int)$table['registerId'] !== $this->registerId) {
@@ -78,7 +76,7 @@ final class DeletedFilter {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
 	 */
 	public function admitsMarker(mixed $marker): bool {
 		if ($this->deletedSince === null) {
@@ -95,7 +93,7 @@ final class DeletedFilter {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
 	 */
 	public function readsMarkers(): bool {
 		return $this->deletedSince !== null;
@@ -107,33 +105,10 @@ final class DeletedFilter {
 	 * @param mixed $marker The JSON marker (`deletedAt`, or the older `deleted`), or a bare timestamp.
 	 *
 	 * @return DateTimeImmutable|null
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-name-the-top-deleters-and-the-oldest-deletion-from-the-same-walk
 	 */
-	private static function deletedAt(mixed $marker): ?DateTimeImmutable {
-		$decoded = $marker;
-		if (is_string($marker) === true) {
-			$decoded = json_decode($marker, true);
-			if (is_array($decoded) === false) {
-				$decoded = ['deletedAt' => $marker];
-			}
-		}
-
-		if (is_array($decoded) === false) {
-			return null;
-		}
-
-		$value = ($decoded['deletedAt'] ?? $decoded['deleted'] ?? null);
-		if ($value instanceof DateTimeInterface) {
-			return DateTimeImmutable::createFromInterface($value);
-		}
-
-		if (is_string($value) === false || trim($value) === '') {
-			return null;
-		}
-
-		try {
-			return new DateTimeImmutable($value);
-		} catch (Exception $e) {
-			return null;
-		}
+	public static function deletedAt(mixed $marker): ?DateTimeImmutable {
+		return DeletionMoment::of(marker: $marker);
 	}//end deletedAt()
 }//end class

@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-projection-is-idempotent-and-does-not-feed-itself
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-projection-is-idempotent-and-does-not-feed-itself
  */
 
 declare(strict_types=1);
@@ -56,8 +56,9 @@ class TaskProjectionStateMapper extends QBMapper implements TaskProjectionStateM
 	 *
 	 * @return TaskProjectionState|null The row, when any.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-projection-is-idempotent-and-does-not-feed-itself
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-projection-is-idempotent-and-does-not-feed-itself
 	 */
+	#[\Override]
 	public function findForTask(string $taskUuid, string $surface = TaskProjectionState::SURFACE_CALDAV): ?TaskProjectionState {
 		$qb = $this->selectWhere(column: new LinkColumn(name: 'task_uuid', value: $taskUuid));
 		$qb->andWhere($qb->expr()->eq('surface', $qb->createNamedParameter($surface)))
@@ -78,8 +79,9 @@ class TaskProjectionStateMapper extends QBMapper implements TaskProjectionStateM
 	 *
 	 * @return TaskProjectionState The persisted row.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-projection-is-idempotent-and-does-not-feed-itself
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-projection-is-idempotent-and-does-not-feed-itself
 	 */
+	#[\Override]
 	public function save(TaskProjectionState $state): TaskProjectionState {
 		if ($state->getId() === null) {
 			return $this->insert(entity: $state);

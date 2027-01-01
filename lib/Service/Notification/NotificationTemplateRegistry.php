@@ -43,6 +43,10 @@ use OCP\IConfig;
 
 /**
  * Lists, renders and edits the templates for platform-raised events.
+ *
+ * @spec openspec/specs/notificatie-engine/spec.md#requirement-every-platform-event-ships-an-editable-template-req-nrg-006
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) TemplateCatalogue::platform() is the shipped catalogue, read once per process.
  */
 class NotificationTemplateRegistry implements NotificationTemplatesInterface {
 	/**
@@ -64,263 +68,6 @@ class NotificationTemplateRegistry implements NotificationTemplatesInterface {
 	 * The locale used when the reader's own is not among a template's.
 	 */
 	public const DEFAULT_LOCALE = 'en';
-
-	/**
-	 * Every event the platform raises, and what it can put in a message.
-	 *
-	 * The inventory, not the texts. An entry here with no entry in
-	 * {@see SHIPPED} is a gap, and that is the point.
-	 *
-	 * @var array<string, array{group: string, variables: array<string, string>}>
-	 */
-	private const EVENTS = [
-		'object_created' => [
-			'group' => 'object',
-			'variables' => [
-				'title' => 'The object\'s title, or its uuid when it has none',
-				'schema' => 'The schema the object lives on',
-				'actor' => 'Who created it',
-			],
-		],
-		'object_updated' => [
-			'group' => 'object',
-			'variables' => [
-				'title' => 'The object\'s title, or its uuid when it has none',
-				'schema' => 'The schema the object lives on',
-				'actor' => 'Who changed it',
-			],
-		],
-		'object_transitioned' => [
-			'group' => 'object',
-			'variables' => [
-				'title' => 'The object\'s title, or its uuid when it has none',
-				'from' => 'The state it left',
-				'to' => 'The state it reached',
-			],
-		],
-		'configuration_update_available' => [
-			'group' => 'platform',
-			'variables' => [
-				'name' => 'The configuration that has an update',
-				'version' => 'The version now available',
-			],
-		],
-		'handoff_drain_failed' => [
-			'group' => 'platform',
-			'variables' => [
-				'target' => 'The handoff target that could not be drained',
-				'reason' => 'Why the drain stopped',
-			],
-		],
-		'scheduled_report_delivered' => [
-			'group' => 'reporting',
-			'variables' => [
-				'report' => 'The report that was delivered',
-				'path' => 'Where it was written',
-			],
-		],
-		'scheduled_report_failed' => [
-			'group' => 'reporting',
-			'variables' => [
-				'report' => 'The report that did not run',
-				'reason' => 'Why it did not run',
-			],
-		],
-		'delegation_consent_requested' => [
-			'group' => 'delegation',
-			'variables' => [
-				'requester' => 'Who is asking',
-				'scope' => 'What they are asking for',
-			],
-		],
-		'credential_relink_needed' => [
-			'group' => 'platform',
-			'variables' => [
-				'connection' => 'The connection whose credential expired',
-			],
-		],
-		'retention_holds_skipped' => [
-			'group' => 'archival',
-			'variables' => [
-				'schemaSlug' => 'The schema the sweep ran on',
-				'skippedCount' => 'How many records were left in place',
-			],
-		],
-		'destruction_holds_skipped' => [
-			'group' => 'archival',
-			'variables' => [
-				// No schemaSlug: this event is raised per destruction LIST and
-				// the job that raises it never knows a schema. Offering the
-				// name would invite an administrator to write a placeholder
-				// nothing can fill.
-				'skippedCount' => 'How many records were left in place',
-			],
-		],
-		'destruction_review_pending' => [
-			'group' => 'archival',
-			'variables' => [
-				// No schemaSlug: the reminder is raised per REVIEWER and spans
-				// whatever they have waiting, so there is no one schema to name.
-				'pendingCount' => 'How many records are waiting on a reviewer',
-			],
-		],
-		'view_alert_crossed' => [
-			'group' => 'views',
-			'variables' => [
-				'view' => 'The saved view whose count crossed its threshold',
-				'count' => 'The count that crossed it',
-				'threshold' => 'The threshold the alert declares',
-			],
-		],
-	];
-
-	/**
-	 * The shipped text for each event, per locale.
-	 *
-	 * Dutch and English, because those are the two the dispatcher's own subject
-	 * resolution already supports. A locale absent from an event falls back to
-	 * {@see DEFAULT_LOCALE}; an EVENT absent from this map is a gap.
-	 *
-	 * @var array<string, array<string, array{subject: string, body: string}>>
-	 */
-	private const SHIPPED = [
-		'object_created' => [
-			'nl' => [
-				'subject' => '{{title}} is aangemaakt',
-				'body' => '{{actor}} heeft {{title}} aangemaakt in {{schema}}.',
-			],
-			'en' => [
-				'subject' => '{{title}} was created',
-				'body' => '{{actor}} created {{title}} in {{schema}}.',
-			],
-		],
-		'object_updated' => [
-			'nl' => [
-				'subject' => '{{title}} is gewijzigd',
-				'body' => '{{actor}} heeft {{title}} gewijzigd in {{schema}}.',
-			],
-			'en' => [
-				'subject' => '{{title}} was changed',
-				'body' => '{{actor}} changed {{title}} in {{schema}}.',
-			],
-		],
-		'object_transitioned' => [
-			'nl' => [
-				'subject' => '{{title}} staat nu op {{to}}',
-				'body' => '{{title}} ging van {{from}} naar {{to}}.',
-			],
-			'en' => [
-				'subject' => '{{title}} is now {{to}}',
-				'body' => '{{title}} moved from {{from}} to {{to}}.',
-			],
-		],
-		'configuration_update_available' => [
-			'nl' => [
-				'subject' => 'Er is een update voor {{name}}',
-				'body' => 'Versie {{version}} van {{name}} staat klaar.',
-			],
-			'en' => [
-				'subject' => 'An update is available for {{name}}',
-				'body' => 'Version {{version}} of {{name}} is ready to install.',
-			],
-		],
-		'handoff_drain_failed' => [
-			'nl' => [
-				'subject' => 'Overdracht naar {{target}} is gestopt',
-				'body' => 'De overdracht naar {{target}} stopte: {{reason}}.',
-			],
-			'en' => [
-				'subject' => 'The handoff to {{target}} stopped',
-				'body' => 'The handoff to {{target}} stopped: {{reason}}.',
-			],
-		],
-		'scheduled_report_delivered' => [
-			'nl' => [
-				'subject' => '{{report}} is klaar',
-				'body' => '{{report}} staat in {{path}}.',
-			],
-			'en' => [
-				'subject' => '{{report}} is ready',
-				'body' => '{{report}} was written to {{path}}.',
-			],
-		],
-		'scheduled_report_failed' => [
-			'nl' => [
-				'subject' => '{{report}} is niet gedraaid',
-				'body' => '{{report}} draaide niet: {{reason}}.',
-			],
-			'en' => [
-				'subject' => '{{report}} did not run',
-				'body' => '{{report}} did not run: {{reason}}.',
-			],
-		],
-		'delegation_consent_requested' => [
-			'nl' => [
-				'subject' => '{{requester}} vraagt toestemming',
-				'body' => '{{requester}} vraagt toestemming voor {{scope}}.',
-			],
-			'en' => [
-				'subject' => '{{requester}} is asking for your consent',
-				'body' => '{{requester}} is asking for consent to {{scope}}.',
-			],
-		],
-		'credential_relink_needed' => [
-			'nl' => [
-				'subject' => '{{connection}} moet opnieuw gekoppeld worden',
-				'body' => 'De koppeling met {{connection}} is verlopen en moet opnieuw gelegd worden.',
-			],
-			'en' => [
-				'subject' => '{{connection}} needs to be linked again',
-				'body' => 'The link to {{connection}} has expired and needs to be made again.',
-			],
-		],
-		'retention_holds_skipped' => [
-			'nl' => [
-				'subject' => 'De bewaartermijn liet stukken staan die vastliggen',
-				'body' => 'De opschoning op {{schemaSlug}} liet {{skippedCount}} stukken staan, omdat er een '
-					. 'bewaarplicht op ligt.',
-			],
-			'en' => [
-				'subject' => 'The retention sweep kept records that are on hold',
-				'body' => 'The sweep on {{schemaSlug}} left {{skippedCount}} records in place, because a legal '
-					. 'hold is on them.',
-			],
-		],
-		'destruction_holds_skipped' => [
-			'nl' => [
-				'subject' => 'De vernietiging liet stukken staan die vastliggen',
-				'body' => 'De vernietiging liet {{skippedCount}} stukken staan, omdat er een '
-					. 'bewaarplicht op ligt.',
-			],
-			'en' => [
-				'subject' => 'The destruction run kept records that are on hold',
-				'body' => 'The destruction run left {{skippedCount}} records in place, because '
-					. 'a legal hold is on them.',
-			],
-		],
-		'destruction_review_pending' => [
-			'nl' => [
-				'subject' => 'Er wachten stukken op een beoordeling',
-				'body' => 'Er wachten {{pendingCount}} stukken op een beoordeling voor '
-					. 'vernietiging.',
-			],
-			'en' => [
-				'subject' => 'Records are waiting on a review',
-				'body' => '{{pendingCount}} records are waiting on a review before '
-					. 'destruction.',
-			],
-		],
-		'view_alert_crossed' => [
-			'nl' => [
-				'subject' => '{{view}} staat op {{count}}',
-				'body' => 'De weergave {{view}} telt {{count}} en is over de drempel van {{threshold}} gegaan.',
-			],
-			'en' => [
-				'subject' => '{{view}} is at {{count}}',
-				'body' => 'The view {{view}} counts {{count}} and has crossed its threshold of {{threshold}}.',
-			],
-		],
-	];
 
 	/**
 	 * The event inventory this instance answers about.
@@ -350,8 +97,9 @@ class NotificationTemplateRegistry implements NotificationTemplatesInterface {
 		private readonly IConfig $config,
 		?TemplateCatalogue $catalogue = null,
 	) {
-		$this->events = ($catalogue->events ?? self::EVENTS);
-		$this->shipped = ($catalogue->shipped ?? self::SHIPPED);
+		$platform      = TemplateCatalogue::platform();
+		$this->events  = ($catalogue->events ?? $platform->events ?? []);
+		$this->shipped = ($catalogue->shipped ?? $platform->shipped ?? []);
 	}//end __construct()
 
 	/**
@@ -361,28 +109,43 @@ class NotificationTemplateRegistry implements NotificationTemplatesInterface {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-every-platform-event-ships-an-editable-template-req-nrg-006
 	 */
+	#[\Override]
 	public function listAll(): array {
 		$rows = [];
 		foreach ($this->events as $event => $meta) {
-			$edited = $this->editedTemplate(event: (string)$event);
-			$shipped = ($this->shipped[$event] ?? null);
-
-			$rows[] = [
-				'event' => (string)$event,
-				'group' => $meta['group'],
-				'variables' => $meta['variables'],
-				'shipped' => $shipped,
-				'edited' => $edited,
-				'template' => ($edited ?? $shipped),
-				'source' => $this->sourceOf(edited: $edited, shipped: $shipped),
-				// The honest answer to "does this event have anything to say":
-				// false is what `gaps()` lists, and what nothing papers over.
-				'hasTemplate' => (($edited ?? $shipped) !== null),
-			];
+			$rows[] = $this->templateRow(event: (string)$event, meta: $meta);
 		}
 
 		return $rows;
 	}//end listAll()
+
+	/**
+	 * One event with its template, its variables and where the text came from.
+	 *
+	 * @param string                                                 $event The event name.
+	 * @param array{group: string, variables: array<string, string>} $meta  The event's inventory entry.
+	 *
+	 * @return array<string, mixed> The entry, event name first.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-every-platform-event-ships-an-editable-template-req-nrg-006
+	 */
+	private function templateRow(string $event, array $meta): array {
+		$edited = $this->editedTemplate(event: $event);
+		$shipped = ($this->shipped[$event] ?? null);
+
+		return [
+			'event' => $event,
+			'group' => $meta['group'],
+			'variables' => $meta['variables'],
+			'shipped' => $shipped,
+			'edited' => $edited,
+			'template' => ($edited ?? $shipped),
+			'source' => $this->sourceOf(edited: $edited, shipped: $shipped),
+			// The honest answer to "does this event have anything to say":
+			// false is what `gaps()` lists, and what nothing papers over.
+			'hasTemplate' => (($edited ?? $shipped) !== null),
+		];
+	}//end templateRow()
 
 	/**
 	 * The events that have no template at all.
@@ -391,6 +154,7 @@ class NotificationTemplateRegistry implements NotificationTemplatesInterface {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-every-platform-event-ships-an-editable-template-req-nrg-006
 	 */
+	#[\Override]
 	public function gaps(): array {
 		$missing = [];
 		foreach (array_keys($this->events) as $event) {
@@ -411,6 +175,7 @@ class NotificationTemplateRegistry implements NotificationTemplatesInterface {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-every-platform-event-ships-an-editable-template-req-nrg-006
 	 */
+	#[\Override]
 	public function knows(string $event): bool {
 		return array_key_exists($event, $this->events);
 	}//end knows()
@@ -427,6 +192,7 @@ class NotificationTemplateRegistry implements NotificationTemplatesInterface {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-every-platform-event-ships-an-editable-template-req-nrg-006
 	 */
+	#[\Override]
 	public function hasEdit(string $event): bool {
 		return ($this->editedTemplate(event: $event) !== null);
 	}//end hasEdit()
@@ -440,6 +206,7 @@ class NotificationTemplateRegistry implements NotificationTemplatesInterface {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-every-platform-event-ships-an-editable-template-req-nrg-006
 	 */
+	#[\Override]
 	public function templateFor(string $event): ?array {
 		return ($this->editedTemplate(event: $event) ?? $this->shipped[$event] ?? null);
 	}//end templateFor()
@@ -455,6 +222,7 @@ class NotificationTemplateRegistry implements NotificationTemplatesInterface {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-every-platform-event-ships-an-editable-template-req-nrg-006
 	 */
+	#[\Override]
 	public function renderFor(TemplateRendering $rendering): ?array {
 		$template = $this->templateFor(event: $rendering->event);
 		if ($template === null) {
@@ -508,6 +276,7 @@ class NotificationTemplateRegistry implements NotificationTemplatesInterface {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-every-platform-event-ships-an-editable-template-req-nrg-006
 	 */
+	#[\Override]
 	public function edit(string $event, ?array $template): void {
 		if ($this->knows(event: $event) === false) {
 			throw new InvalidArgumentException(sprintf('"%s" is not an event the platform raises.', $event));
@@ -519,6 +288,22 @@ class NotificationTemplateRegistry implements NotificationTemplatesInterface {
 			return;
 		}
 
+		$clean = $this->cleanTemplate(template: $template);
+		if ($clean === []) {
+			throw new InvalidArgumentException('A template needs at least one locale with a subject and a body.');
+		}
+
+		$this->config->setAppValue(self::APP_NAME, $key, json_encode($clean));
+	}//end edit()
+
+	/**
+	 * The locales of a template that carry a text, each reduced to a subject and a body.
+	 *
+	 * @param array $template The template by locale.
+	 *
+	 * @return array<string, array{subject: string, body: string}> The clean template.
+	 */
+	private function cleanTemplate(array $template): array {
 		$clean = [];
 		foreach ($template as $locale => $text) {
 			if (is_string($locale) === false || $locale === '' || is_array($text) === false) {
@@ -527,16 +312,12 @@ class NotificationTemplateRegistry implements NotificationTemplatesInterface {
 
 			$clean[$locale] = [
 				'subject' => (string)($text['subject'] ?? ''),
-				'body' => (string)($text['body'] ?? ''),
+				'body'    => (string)($text['body'] ?? ''),
 			];
 		}
 
-		if ($clean === []) {
-			throw new InvalidArgumentException('A template needs at least one locale with a subject and a body.');
-		}
-
-		$this->config->setAppValue(self::APP_NAME, $key, json_encode($clean));
-	}//end edit()
+		return $clean;
+	}//end cleanTemplate()
 
 	/**
 	 * Read an administrator's edit, or null when there is none.
@@ -615,15 +396,25 @@ class NotificationTemplateRegistry implements NotificationTemplatesInterface {
 
 		return (string)preg_replace_callback(
 			'/\{\{\s*([a-zA-Z0-9_.-]+)\s*\}\}/',
-			static function (array $matches) use ($variables): string {
-				$value = ($variables[$matches[1]] ?? null);
-				if (is_scalar($value) === false) {
-					return $matches[0];
-				}
-
-				return (string)$value;
-			},
+			static fn (array $matches): string => self::placeholderValue(matches: $matches, variables: $variables),
 			$template
 		);
 	}//end interpolate()
+
+	/**
+	 * The text for one matched placeholder: its value, or the placeholder itself when it has none.
+	 *
+	 * @param array<int, string>   $matches   The whole placeholder, then the variable name.
+	 * @param array<string, mixed> $variables The values.
+	 *
+	 * @return string The replacement.
+	 */
+	private static function placeholderValue(array $matches, array $variables): string {
+		$value = ($variables[$matches[1]] ?? null);
+		if (is_scalar($value) === false) {
+			return $matches[0];
+		}
+
+		return (string)$value;
+	}//end placeholderValue()
 }//end class

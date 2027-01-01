@@ -29,6 +29,8 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -44,15 +46,16 @@ if (class_exists('OCA\\Cospend\\Service\\ProjectService') === false) {
  * every public method of CospendLinkService, compared with
  * tests/Unit/Service/fixtures/cospend-link-service-golden.json.
  * Run with UPDATE_GOLDEN=1 to re-record.
- *
- * @covers \OCA\OpenRegister\Service\CospendLinkService
- * @uses   \OCA\OpenRegister\Db\CospendEntryKey
- * @uses   \OCA\OpenRegister\Db\CospendLink
- * @uses   \OCA\OpenRegister\Service\LinkTarget
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Service\CospendProjectDraft
- * @uses \OCA\OpenRegister\Service\LinkServiceRuntime
  */
+#[CoversClass(\OCA\OpenRegister\Service\CospendLinkService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CospendEntryKey::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CospendLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CospendTables::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CospendProjectDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class CospendLinkServiceGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/cospend-link-service-golden.json';
@@ -69,12 +72,14 @@ class CospendLinkServiceGoldenTest extends TestCase {
 			'linked' => [],
 			'projects' => [
 				'trip' => ['id' => 'trip', 'name' => 'Trip', 'currency_name' => 'EUR', 'user_id' => 'alice'],
-				'bare' => ['id' => 'bare'],
+				'bare' => ['id' => 'bare', 'user_id' => 'alice'],
+				'bobs' => ['id' => 'bobs', 'name' => 'Bob only', 'currency_name' => 'EUR', 'user_id' => 'bob'],
 				'zoo' => ['id' => 'zoo', 'name' => 'Zoo Day', 'currency_name' => 'USD', 'user_id' => 'alice'],
 			],
 			'bills' => [
 				5 => ['id' => 5, 'project_id' => 'trip', 'what' => 'Hotel', 'amount' => '120.5'],
 				6 => ['id' => '6', 'project_id' => 'bare'],
+				7 => ['id' => 7, 'project_id' => 'bobs', 'what' => 'Taxi', 'amount' => '30'],
 			],
 			'dbThrows' => [],
 			'create' => ['ok'],
@@ -101,6 +106,7 @@ class CospendLinkServiceGoldenTest extends TestCase {
 			'project db fails' => ['linkProject', ['trip'], ['dbThrows' => ['cospend_projects']]],
 			'project ok' => ['linkProject', ['trip'], []],
 			'project bare' => ['linkProject', ['bare'], []],
+			'project of another user' => ['linkProject', ['bobs'], []],
 			'bill no user' => ['linkBill', ['trip', 5], ['uid' => null]],
 			'bill unavailable' => ['linkBill', ['trip', 5], ['enabled' => false]],
 			'bill blank project' => ['linkBill', [' ', 5], []],
@@ -110,6 +116,7 @@ class CospendLinkServiceGoldenTest extends TestCase {
 			'bill db fails' => ['linkBill', ['trip', 5], ['dbThrows' => ['cospend_bills']]],
 			'bill ok' => ['linkBill', ['trip', 5], []],
 			'bill bare' => ['linkBill', ['bare', 6], []],
+			'bill in another user\'s project' => ['linkBill', ['bobs', 7], []],
 			'bill project missing' => ['linkBill', ['ghost', 6], ['bills' => [6 => ['id' => 6, 'project_id' => 'ghost', 'what' => '', 'amount' => 0]]]],
 			'bill no what no project' => ['linkBill', ['ghost', 7], ['bills' => [7 => ['id' => 7, 'project_id' => 'ghost']]]],
 			'create no user' => ['createAndLinkProject', ['Trip', 'EUR'], ['uid' => null]],
@@ -141,6 +148,11 @@ class CospendLinkServiceGoldenTest extends TestCase {
 		];
 	}//end cases()
 
+	/**
+	 * Every case matches its recorded result; a linked project row has no bill id and a linked bill row has one.
+	 *
+	 * @spec openspec/specs/integration-cospend/spec.md#scenario-link-row-carries-a-single-link-type
+	 */
 	public function testCospendLinkServiceMatchesGolden(): void {
 		$actual = [];
 		foreach (self::cases() as $name => [$method, $args, $over]) {

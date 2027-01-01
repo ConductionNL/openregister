@@ -30,7 +30,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md
+ * @spec openspec/specs/instance-hardening/spec.md
  */
 
 declare(strict_types=1);
@@ -43,9 +43,7 @@ use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Hardening\ElevationRequiredExceptionInterface;
 use OCA\OpenRegister\Service\Hardening\ElevationServiceInterface;
 use OCA\OpenRegister\Service\Hardening\HardeningFloorExceptionInterface;
-use OCA\OpenRegister\Service\Hardening\HardeningFloorsInterface;
 use OCA\OpenRegister\Service\Hardening\HardeningReportServiceInterface;
-use OCA\OpenRegister\Service\Hardening\HardeningSettingsServiceInterface;
 use OCA\OpenRegister\Service\Hardening\ThrottledSurfacesInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -77,18 +75,11 @@ class HardeningController extends Controller {
 	private readonly HardeningReportServiceInterface $reportService;
 
 	/**
-	 * Applies a change, or refuses it.
+	 * The controller's collaborators; apply a change and read the floors in force.
 	 *
-	 * @var HardeningSettingsServiceInterface
+	 * @var HardeningControllerServices
 	 */
-	private readonly HardeningSettingsServiceInterface $settingsService;
-
-	/**
-	 * Reads the floors in force.
-	 *
-	 * @var HardeningFloorsInterface
-	 */
-	private readonly HardeningFloorsInterface $policy;
+	private readonly HardeningControllerServices $services;
 
 	/**
 	 * Guards the administration writes with a fresh sign-in.
@@ -111,8 +102,7 @@ class HardeningController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->reportService = $services->reportService;
-		$this->settingsService = $services->settingsService;
-		$this->policy = $services->policy;
+		$this->services = $services;
 		$this->elevation = $services->elevation;
 
 	}//end __construct()
@@ -122,9 +112,9 @@ class HardeningController extends Controller {
 	 *
 	 * @return JSONResponse The hardening report.
 	 *
-	 * @psalm-return JSONResponse<200, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200, array<string, mixed>, array{}>
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 *
 	 * @contract tests/Unit/Controller/HardeningControllerTest.php
 	 */
@@ -145,9 +135,9 @@ class HardeningController extends Controller {
 	 *
 	 * @return JSONResponse The floors.
 	 *
-	 * @psalm-return JSONResponse<200, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200, array<string, mixed>, array{}>
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 *
 	 * @contract tests/Unit/Controller/HardeningControllerTest.php
 	 *
@@ -157,24 +147,7 @@ class HardeningController extends Controller {
 	 */
 	#[NoCSRFRequired]
 	public function floors(): JSONResponse {
-		$floors = $this->policy->floors();
-
-		$baselines = [];
-		$comparators = [];
-		foreach (array_keys($floors) as $control) {
-			$baselines[$control] = $this->policy::baseline(control: $control);
-			$comparators[$control] = $this->policy::comparator(control: $control);
-		}
-
-		return new JSONResponse(
-			data: [
-				'floors' => $floors,
-				'baselines' => $baselines,
-				'comparators' => $comparators,
-				'declared' => $this->policy->declaredFloors(),
-			]
-		);
-
+		return new JSONResponse(data: $this->services->floorsAnswer());
 	}//end floors()
 
 	/**
@@ -182,11 +155,14 @@ class HardeningController extends Controller {
 	 *
 	 * @return JSONResponse The controls now in force, or the refusal.
 	 *
-	 * @psalm-return JSONResponse<200|400|403|409, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200|400|403|409, array<string, mixed>, array{}>
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 *
 	 * @contract tests/Unit/Controller/HardeningControllerTest.php
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function updateControls(): JSONResponse {
 		$body = $this->request->getParams();
@@ -196,7 +172,7 @@ class HardeningController extends Controller {
 			// weakens the instance. REQ-IHC-002.
 			$this->elevation->requireElevated();
 
-			return new JSONResponse(data: $this->appliedHardening(body: $body));
+			return new JSONResponse(data: $this->services->appliedHardening(body: $body, requesterAddress: $this->request->getRemoteAddress()));
 		} catch (ElevationRequiredExceptionInterface $stale) {
 			return new JSONResponse(data: $stale->toArray(), statusCode: Http::STATUS_FORBIDDEN);
 		} catch (HardeningFloorExceptionInterface $refusal) {
@@ -207,60 +183,22 @@ class HardeningController extends Controller {
 
 	}//end updateControls()
 
-	/**
-	 * Apply the requested controls, then the allowed origins when the body names them.
-	 *
-	 * @param array<string, mixed> $body The request body
-	 *
-	 * @return array<string, mixed> The controls as stored, and the origins when they were set
-	 *
-	 * @throws HardeningFloorExceptionInterface When a value would breach a floor
-	 * @throws InvalidArgumentException When a control or origin is not valid
-	 */
-	private function appliedHardening(array $body): array {
-		$answer = ['controls' => $this->appliedControls(requested: ($body['controls'] ?? []))];
 
-		if (array_key_exists('allowedOrigins', $body) === true && is_array($body['allowedOrigins']) === true) {
-			$answer['allowedOrigins'] = $this->settingsService->setAllowedOrigins(origins: $body['allowedOrigins']);
-		}
 
-		return $answer;
-	}//end appliedHardening()
-
-	/**
-	 * Store each requested control value; a body without a controls map sets none.
-	 *
-	 * @param mixed $requested The `controls` of the body
-	 *
-	 * @return array<string, int> Each control with the value as stored
-	 *
-	 * @throws HardeningFloorExceptionInterface When a value would breach a floor
-	 * @throws InvalidArgumentException When a control is not valid
-	 */
-	private function appliedControls(mixed $requested): array {
-		$controls = [];
-		if (is_array($requested) === true) {
-			foreach ($requested as $control => $value) {
-				$controls[$control] = $this->settingsService->setControl(
-					control: (string)$control,
-					value: (int)$value
-				);
-			}
-		}
-
-		return $controls;
-	}//end appliedControls()
 
 	/**
 	 * Declare a floor for one or more controls.
 	 *
 	 * @return JSONResponse The floors now in force, or the refusal.
 	 *
-	 * @psalm-return JSONResponse<200|400|403|409, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200|400|403|409, array<string, mixed>, array{}>
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 *
 	 * @contract tests/Unit/Controller/HardeningControllerTest.php
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function updateFloors(): JSONResponse {
 		$body = $this->request->getParams();
@@ -273,12 +211,23 @@ class HardeningController extends Controller {
 			);
 		}
 
+		return $this->appliedFloors(requested: $requested);
+	}//end updateFloors()
+
+	/**
+	 * Apply the requested floors once the administrator is elevated.
+	 *
+	 * @param array<string, mixed> $requested The requested floor per control.
+	 *
+	 * @return JSONResponse The floors now in force, or the refusal (403, 409 or 400).
+	 */
+	private function appliedFloors(array $requested): JSONResponse {
 		try {
 			// Declaring a floor is an administration write too: a floor moved
 			// down is what lets the next control be weakened. REQ-IHC-002.
 			$this->elevation->requireElevated();
 
-			return new JSONResponse(data: ['floors' => $this->appliedFloors(requested: $requested)]);
+			return new JSONResponse(data: ['floors' => $this->services->appliedFloors(requested: $requested)]);
 		} catch (ElevationRequiredExceptionInterface $stale) {
 			return new JSONResponse(data: $stale->toArray(), statusCode: Http::STATUS_FORBIDDEN);
 		} catch (HardeningFloorExceptionInterface $refusal) {
@@ -286,30 +235,8 @@ class HardeningController extends Controller {
 		} catch (InvalidArgumentException $invalid) {
 			return new JSONResponse(data: ['error' => $invalid->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
 		}//end try
-
-	}//end updateFloors()
-
-	/**
-	 * Store each requested floor.
-	 *
-	 * @param array<string, mixed> $requested The floors of the body, by control
-	 *
-	 * @return array<string, int> Each control with the floor as stored
-	 *
-	 * @throws HardeningFloorExceptionInterface When a floor would breach the declared minimum
-	 * @throws InvalidArgumentException When a control is not valid
-	 */
-	private function appliedFloors(array $requested): array {
-		$applied = [];
-		foreach ($requested as $control => $floor) {
-			$applied[$control] = $this->settingsService->setFloor(
-				control: (string)$control,
-				floor: (int)$floor
-			);
-		}
-
-		return $applied;
 	}//end appliedFloors()
+
 	/**
 	 * Start an elevated administration period by confirming the password.
 	 *
@@ -319,24 +246,21 @@ class HardeningController extends Controller {
 	 *
 	 * @return JSONResponse The period now running, or the refusal.
 	 *
-	 * @psalm-return JSONResponse<200|401, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200|401, array<string, mixed>, array{}>
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-administration-requires-a-fresh-expiring-authentication-req-ihc-002
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-administration-requires-a-fresh-expiring-authentication-req-ihc-002
 	 *
 	 * @contract tests/Unit/Controller/HardeningControllerTest.php
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	#[BruteForceProtection(action: ThrottledSurfacesInterface::ELEVATION)]
 	public function elevate(): JSONResponse {
 		$password = (string)($this->request->getParam('password') ?? '');
 
 		if ($this->elevation->elevate(password: $password) === false) {
-			$refused = new JSONResponse(
-				data: ['error' => 'That password was not confirmed.', 'elevationRequired' => true],
-				statusCode: Http::STATUS_UNAUTHORIZED
-			);
-			$refused->throttle(['action' => ThrottledSurfacesInterface::ELEVATION]);
-
-			return $refused;
+			return $this->refusedElevation();
 		}
 
 		return new JSONResponse(
@@ -348,5 +272,20 @@ class HardeningController extends Controller {
 		);
 
 	}//end elevate()
+
+	/**
+	 * The throttled 401 for a password that was not confirmed.
+	 *
+	 * @return JSONResponse
+	 */
+	private function refusedElevation(): JSONResponse {
+		$refused = new JSONResponse(
+			data: ['error' => 'That password was not confirmed.', 'elevationRequired' => true],
+			statusCode: Http::STATUS_UNAUTHORIZED
+		);
+		$refused->throttle(['action' => ThrottledSurfacesInterface::ELEVATION]);
+
+		return $refused;
+	}//end refusedElevation()
 
 }//end class

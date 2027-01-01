@@ -25,12 +25,12 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+ * @spec openspec/specs/flow-typed-principals/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Flow;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Event\AgentRunRequestedEvent;
@@ -51,36 +51,42 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The agent half of {@see UserTaskNode}.
- *
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\UserTaskNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\UserTaskPerformers
- * @uses \OCA\OpenRegister\Event\AgentRunRequestedEvent
- * @uses \OCA\OpenRegister\Service\Flow\Principal\PrincipalReference
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Service\Flow\FlowAdvanceBudget
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeResumeState
- * @uses \OCA\OpenRegister\Service\Flow\FlowResumeState
- * @uses \OCA\OpenRegister\Service\Flow\FlowSuspension
- * @uses \OCA\OpenRegister\Service\Flow\FlowValueTemplate
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskConfig
- * @uses \OCA\OpenRegister\Service\Task\TaskForm
- * @uses \OCA\OpenRegister\Event\AgentRunDispatch
- * @uses \OCA\OpenRegister\Event\AgentRunInstruction
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeCall
- * @uses \OCA\OpenRegister\Service\Flow\FlowValueRenderer
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\TaskConfigCommon
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskHooks
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskServices
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskStep
- * @uses \OCA\OpenRegister\Service\Task\TaskFormFields
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskPerformers::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AgentRunRequestedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Principal\PrincipalReference::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowAdvanceBudget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeResumeState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowResumeState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSuspension::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowValueTemplate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskConfig::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskForm::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AgentRunDispatch::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AgentRunInstruction::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowValueRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TaskConfigCommon::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskHooks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskStep::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskFormFields::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskItemPerformers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskAgentRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskConfigForm::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ReleasedArguments::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class UserTaskAgentPerformerTest extends TestCase {
 
 	/**
@@ -197,6 +203,8 @@ final class UserTaskAgentPerformerTest extends TestCase {
 	 * this branch exists.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-actions/spec.md#requirement-a-step-without-an-agent-performer-asks-nobody
 	 */
 	public function testAPersonsStepAsksNoAgent(): void {
 		$this->executeStep(['title' => 'Approve it', 'assignee' => 'alice']);
@@ -214,6 +222,8 @@ final class UserTaskAgentPerformerTest extends TestCase {
 	 * blank instruction is the one input guaranteed to produce a useless turn.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-actions/spec.md#requirement-a-user-task-step-with-an-agent-performer-dispatches-a-typed-cross-app-event
 	 */
 	public function testAnAgentWithNoPromptIsAskedTheTitle(): void {
 		$this->executeStep(['title' => 'Approve it', 'assignee' => ['type' => 'agent', 'id' => 'scribe']]);
@@ -229,6 +239,8 @@ final class UserTaskAgentPerformerTest extends TestCase {
 	 * is the escape hatch that makes an agent performer safe to use at all.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-actions/spec.md#requirement-the-task-exists-before-the-agent-is-asked
 	 */
 	public function testTheEventCarriesTheTaskTheAgentMustComplete(): void {
 		$this->executeStep(['title' => 'Approve it', 'assignee' => ['type' => 'agent', 'id' => 'scribe']]);
@@ -244,6 +256,8 @@ final class UserTaskAgentPerformerTest extends TestCase {
 	 * a container-less path.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-actions/spec.md#requirement-a-missing-dispatcher-never-blocks-the-step
 	 */
 	public function testWithoutADispatcherTheStepStillRaisesItsTask(): void {
 		$this->expectNotToPerformAssertions();

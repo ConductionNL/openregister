@@ -10,7 +10,7 @@
  *   4. Logged-in user, profile found      → full context with calculated fields.
  *
  * @category Test
- * @package  Unit\Service
+ * @package  OCA\OpenRegister\Tests\Unit\Service
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -19,7 +19,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -85,6 +85,7 @@ class ManifestServiceTest extends TestCase {
 	 * Manifests without currentUserSchema must be returned exactly as provided.
 	 *
 	 * @return void
+	 * @spec openspec/specs/openregister-app-manifest/spec.md#scenario-no-currentuserschema-leaves-the-manifest-untouched
 	 */
 	public function testManifestWithoutCurrentUserSchemaIsUnchanged(): void {
 		$manifest = ['version' => '1.0.0', 'pages' => []];
@@ -115,6 +116,8 @@ class ManifestServiceTest extends TestCase {
 	 * An anonymous (unauthenticated) request must yield runtime.user = null.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/openregister-app-manifest/spec.md#requirement-req-or-man-013-manifest-enrichment-injects-an-allowlisted-runtimeuser-block
 	 */
 	public function testAnonymousRequestYieldsNullUserContext(): void {
 		$this->userSession->method('getUser')->willReturn(null);
@@ -135,6 +138,7 @@ class ManifestServiceTest extends TestCase {
 	 * must return the minimal fallback { id, roles: ["learner"] }.
 	 *
 	 * @return void
+	 * @spec openspec/specs/openregister-app-manifest/spec.md#scenario-authenticated-user-without-a-profile-gets-the-minimal-fallback
 	 */
 	public function testUserWithoutProfileGetsFallback(): void {
 		$user = $this->createMock(IUser::class);
@@ -143,7 +147,7 @@ class ManifestServiceTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn($user);
 
 		// Schema found so the findAll call is reached.
-		$schema = $this->createMock(Schema::class);
+		$schema = new Schema();
 		$this->schemaMapper
 			->method('findBySlug')
 			->willReturn([$schema]);
@@ -208,28 +212,23 @@ class ManifestServiceTest extends TestCase {
 		// Profile object with stored data. getObject() is a real ObjectEntity
 		// method; the other getters are @method magic via Entity::__call, so they
 		// must be added with addMethods() to be configurable on a mock.
-		$profile = $this->getMockBuilder(ObjectEntity::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['getObject'])
-			->onlyMethods(['getUuid', 'getRegister', 'getSchema', 'getOwner'])
-			->addMethods(['getCreated', 'getUpdated'])
-			->getMock();
-		$profile->method('getObject')->willReturn([
+		$profile = new ObjectEntity();
+		$profile->setObject([
 			'ncUserId' => 'charlie',
 			'primaryRole' => 'compliance-officer',
 		]);
-		$profile->method('getUuid')->willReturn('prof-uuid-1');
-		$profile->method('getRegister')->willReturn('my-register');
-		$profile->method('getSchema')->willReturn('user-profile');
-		$profile->method('getOwner')->willReturn('charlie');
-		$profile->method('getCreated')->willReturn(null);
-		$profile->method('getUpdated')->willReturn(null);
+		$profile->setUuid('prof-uuid-1');
+		$profile->setRegister('my-register');
+		$profile->setSchema('user-profile');
+		$profile->setOwner('charlie');
+		$profile->setCreated(null);
+		$profile->setUpdated(null);
 
 		// Schema with a non-materialised calculation: displayName = concat(ncUserId, "!")
 		// The explicit user-field allowlist controls which raw profile fields surface in
 		// runtime.user. Materialised calculations are added to the allowlist automatically.
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn([
+		$schema = new Schema();
+		$schema->setConfiguration([
 			'x-openregister-manifest-user-fields' => ['primaryRole'],
 			'x-openregister-calculations' => [
 				'displayName' => [
@@ -242,6 +241,7 @@ class ManifestServiceTest extends TestCase {
 				],
 			],
 		]);
+
 
 		$this->schemaMapper
 			->method('findBySlug')
@@ -298,22 +298,17 @@ class ManifestServiceTest extends TestCase {
 		$user->method('getUID')->willReturn('dave');
 		$this->userSession->method('getUser')->willReturn($user);
 
-		$profile = $this->getMockBuilder(ObjectEntity::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['getObject'])
-			->onlyMethods(['getUuid', 'getRegister', 'getSchema', 'getOwner'])
-			->addMethods(['getCreated', 'getUpdated'])
-			->getMock();
-		$profile->method('getObject')->willReturn(['ncUserId' => 'dave']);
-		$profile->method('getUuid')->willReturn('prof-uuid-2');
-		$profile->method('getRegister')->willReturn('reg');
-		$profile->method('getSchema')->willReturn('user-profile');
-		$profile->method('getOwner')->willReturn('dave');
-		$profile->method('getCreated')->willReturn(null);
-		$profile->method('getUpdated')->willReturn(null);
+		$profile = new ObjectEntity();
+		$profile->setObject(['ncUserId' => 'dave']);
+		$profile->setUuid('prof-uuid-2');
+		$profile->setRegister('reg');
+		$profile->setSchema('user-profile');
+		$profile->setOwner('dave');
+		$profile->setCreated(null);
+		$profile->setUpdated(null);
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn([
+		$schema = new Schema();
+		$schema->setConfiguration([
 			'x-openregister-calculations' => [
 				'broken' => [
 					'materialise' => false,
@@ -340,4 +335,48 @@ class ManifestServiceTest extends TestCase {
 		$this->assertSame('dave', $userCtx['id']);
 		$this->assertArrayNotHasKey('broken', $userCtx);
 	}//end testFailingCalculationIsSkippedGracefully()
+
+	/**
+	 * Slugs the enrichment must refuse: not a string, longer than 128
+	 * characters, or outside [A-Za-z0-9_-].
+	 *
+	 * @return array<string, array{0: mixed, 1: string}>
+	 */
+	public static function refusedSlugs(): array {
+		return [
+			'not a string' => [42, '42'],
+			'129 chars'    => [str_repeat('a', 129), "'" . str_repeat('a', 129) . "'"],
+			'a path'       => ['../profile', "'../profile'"],
+			'a space'      => ['user profile', "'user profile'"],
+		];
+	}//end refusedSlugs()
+
+	/**
+	 * An invalid slug fails closed: runtime.user is null, a warning names the
+	 * slug, and neither the schema nor a profile is looked up.
+	 *
+	 * @param mixed  $slug     The declared currentUserSchema.
+	 * @param string $exported The slug as the warning prints it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/openregister-app-manifest/spec.md#scenario-invalid-schema-slug-fails-closed
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider('refusedSlugs')]
+	public function testAnInvalidSlugFailsClosedWithAWarning(mixed $slug, string $exported): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('alice');
+		$this->userSession->method('getUser')->willReturn($user);
+
+		$this->schemaMapper->expects($this->never())->method($this->anything());
+		$this->objectService->expects($this->never())->method($this->anything());
+		$this->logger->expects($this->once())
+			->method('warning')
+			->with('[ManifestService] Rejected invalid currentUserSchema slug ' . $exported);
+
+		$result = $this->service->getEnrichedManifest(['currentUserSchema' => $slug, 'pages' => []]);
+
+		$this->assertArrayHasKey('user', $result['runtime']);
+		$this->assertNull($result['runtime']['user']);
+	}//end testAnInvalidSlugFailsClosedWithAWarning()
 }//end class

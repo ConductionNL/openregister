@@ -53,11 +53,11 @@ class ShippedBaselineResetService implements ShippedBaselineResetServiceInterfac
 	 * Constructor.
 	 *
 	 * @param SchemaMapperInterface              $schemas Where the schema lives.
-	 * @param ShippedConfigurationGuard $guard   The baseline and the reset rules.
+	 * @param ShippedPartReset                   $resets  The baseline and the reset rules.
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemas,
-		private readonly ShippedConfigurationGuard $guard,
+		private readonly ShippedPartReset $resets,
 	) {
 	}//end __construct()
 
@@ -72,6 +72,7 @@ class ShippedBaselineResetService implements ShippedBaselineResetServiceInterfac
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
+	#[\Override]
 	public function preview(string|int $schema, string $path): array {
 		$path = trim($path);
 		$entity = $this->schemas->find(id: $schema, _rbac: false, _multitenancy: false);
@@ -82,7 +83,7 @@ class ShippedBaselineResetService implements ShippedBaselineResetServiceInterfac
 			return $this->previewShape(entity: $entity, preview: ['applicable' => false, 'reason' => $refusal, 'path' => $path]);
 		}
 
-		$preview = $this->guard->previewPartReset(request: new ResetRequest(slug: $slug, live: $this->live(schema: $entity), path: $path));
+		$preview = $this->resets->previewPartReset(request: new ResetRequest(slug: $slug, live: $this->live(schema: $entity), path: $path));
 
 		return $this->previewShape(entity: $entity, preview: (['path' => $path] + $preview));
 	}//end preview()
@@ -101,6 +102,7 @@ class ShippedBaselineResetService implements ShippedBaselineResetServiceInterfac
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
+	#[\Override]
 	public function reset(string|int $schema, string $path): array {
 		$path = trim($path);
 		$entity = $this->schemas->find(id: $schema, _rbac: false, _multitenancy: false);
@@ -145,12 +147,12 @@ class ShippedBaselineResetService implements ShippedBaselineResetServiceInterfac
 	 */
 	private function resetPart(Schema $schema, string $path): array {
 		$slug = (string)($schema->getSlug() ?? '');
-		$result = $this->guard->resetToBaseline(slug: $slug, live: $this->live(schema: $schema), path: $path, record: false);
+		$result = $this->resets->resetToBaseline(slug: $slug, live: $this->live(schema: $schema), path: $path, record: false);
 		if ($result['applied'] === true) {
-			$this->writePart(schema: $schema, leaf: new LeafReset(segments: explode(DescriptorParts::SEPARATOR, $path), to: $result['to']));
+			(new SchemaPartWriter())->write(schema: $schema, leaf: new LeafReset(segments: explode(DescriptorParts::SEPARATOR, $path), to: $result['to']));
 			$this->schemas->update($schema);
 
-			$this->guard->recordPartReset(slug: $slug, reset: new PartReset(path: $path, from: $result['from'], to: $result['to']));
+			$this->resets->recordPartReset(slug: $slug, reset: new PartReset(path: $path, from: $result['from'], to: $result['to']));
 		}
 
 		return $result;
@@ -215,62 +217,6 @@ class ShippedBaselineResetService implements ShippedBaselineResetServiceInterfac
 	private function live(Schema $schema): array {
 		return LiveDescriptor::of(schema: $schema);
 	}//end live()
-
-	/**
-	 * Replace or remove one leaf, leaving every sibling as it was stored.
-	 *
-	 * @param mixed     $tree The stored part the leaf's segments start in.
-	 * @param LeafReset $leaf The segments below the tree and the shipped value.
-	 *
-	 * @return mixed The part with the leaf replaced, or removed when it was never shipped.
-	 */
-	private function withLeaf(mixed $tree, LeafReset $leaf): mixed {
-		if ($leaf->segments === [] && $leaf->removes() === true) {
-			return [];
-		}
-
-		if ($leaf->segments === []) {
-			return $leaf->to;
-		}
-
-		if (is_array($tree) === false) {
-			$tree = [];
-		}
-
-		$key = $leaf->segments[0];
-		if (count($leaf->segments) === 1 && $leaf->removes() === true) {
-			unset($tree[$key]);
-			return $tree;
-		}
-
-		$tree[$key] = $this->withLeaf(tree: ($tree[$key] ?? []), leaf: $leaf->below());
-		return $tree;
-	}//end withLeaf()
-
-	/**
-	 * Set the top-level part a leaf reset falls in on the schema, with the leaf reset.
-	 *
-	 * @param Schema    $schema The schema, as stored.
-	 * @param LeafReset $leaf   The full path, top-level part first, and the shipped value.
-	 *
-	 * @return void
-	 */
-	private function writePart(Schema $schema, LeafReset $leaf): void {
-		$top = $leaf->segments[0];
-		$value = $this->withLeaf(tree: $this->live(schema: $schema)[$top], leaf: $leaf->below());
-		if (is_array($value) === false) {
-			$value = [];
-		}
-
-		match ($top) {
-			'properties' => $schema->setProperties($value),
-			'required' => $schema->setRequired($value),
-			GuardedAnnotations::PART => $schema->setConfiguration(
-				(new GuardedAnnotations())->intoStored(configuration: $schema->getConfiguration(), guarded: $value)
-			),
-			default => $schema->setAuthorization($value),
-		};
-	}//end writePart()
 
 	/**
 	 * The preview's shape.

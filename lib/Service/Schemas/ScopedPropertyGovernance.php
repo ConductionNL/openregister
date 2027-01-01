@@ -1,7 +1,9 @@
 <?php
 
 /**
- * Who may add a scoped property, how many, and what happens to it after.
+ * Who may add a scoped property, how many, and which ones nobody uses.
+ *
+ * Promoting one to an ordinary property is {@see ScopedPropertyPromoter}.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -15,15 +17,15 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+ * @spec openspec/specs/runtime-schema-api/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Schemas;
 
-use DateTimeImmutable;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserSession;
@@ -38,7 +40,7 @@ use OCP\IUserSession;
  * may add to it, which is the same answer the read rule gives, so a person
  * cannot create a field they would not then be allowed to see.
  *
- * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+ * @spec openspec/specs/runtime-schema-api/spec.md
  */
 class ScopedPropertyGovernance {
 
@@ -73,12 +75,6 @@ class ScopedPropertyGovernance {
 		. 'Raise the ceiling or retire a field the scope no longer uses.';
 
 	/**
-	 * The refusal for promoting an unscoped property: property.
-	 */
-	private const MSG_NOT_SCOPED = '\'%s\' is not a scoped property, so there is nothing to promote it from. '
-		. 'Promoting it anyway would report an act that did not happen.';
-
-	/**
 	 * The collaborators.
 	 *
 	 * @param IUserSession  $userSession  The caller.
@@ -104,7 +100,8 @@ class ScopedPropertyGovernance {
 	 *
 	 * @return bool Whether the caller may add.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	public function mayAddAtScope(string $scope): bool {
 		$user = $this->userSession->getUser();
@@ -112,13 +109,11 @@ class ScopedPropertyGovernance {
 			return false;
 		}
 
-		$groups = $this->groupManager->getUserGroupIds($user);
-
-		if (in_array('admin', $groups, true) === true) {
+		if (AdministratorCheck::isAdministrator(groupManager: $this->groupManager, user: $user) === true) {
 			return true;
 		}
 
-		return in_array($scope, $groups, true);
+		return in_array($scope, $this->groupManager->getUserGroupIds($user), true);
 	}//end mayAddAtScope()
 
 	/**
@@ -131,7 +126,7 @@ class ScopedPropertyGovernance {
 	 *
 	 * @throws ScopedPropertyException When the caller is outside the scope.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function assertMayAddAtScope(string $scope, string $path = ''): void {
 		if ($this->mayAddAtScope(scope: $scope) === true) {
@@ -153,7 +148,7 @@ class ScopedPropertyGovernance {
 	 *
 	 * @return int The ceiling.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function ceiling(): int {
 		$configured = (int)$this->appConfig->getValueInt('openregister', self::CEILING_KEY, self::DEFAULT_CEILING);
@@ -174,38 +169,18 @@ class ScopedPropertyGovernance {
 	 *
 	 * @return int The count.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function countAtScope(Schema $schema, ScopedField $field): int {
 		$count = 0;
-		foreach (($schema->getProperties() ?? []) as $name => $property) {
-			if ((string)$name !== $field->property && self::scopeOf(property: $property) === $field->scope) {
+		foreach ($schema->getProperties() as $name => $property) {
+			if ((string)$name !== $field->property && ScopedPropertyDeclaration::declaredScope(property: $property) === $field->scope) {
 				$count++;
 			}
 		}
 
 		return $count;
 	}//end countAtScope()
-
-	/**
-	 * The trimmed scope a property declares, or null when it is no property or declares no string.
-	 *
-	 * @param mixed $property The property definition.
-	 *
-	 * @return string|null The trimmed scope, which may be empty.
-	 */
-	private static function scopeOf(mixed $property): ?string {
-		if (is_array($property) === false) {
-			return null;
-		}
-
-		$declared = ($property[ScopedPropertyDeclaration::ANNOTATION] ?? null);
-		if (is_string($declared) === false) {
-			return null;
-		}
-
-		return trim($declared);
-	}//end scopeOf()
 
 	/**
 	 * Refuse a scoped property that would sit above the ceiling.
@@ -222,7 +197,7 @@ class ScopedPropertyGovernance {
 	 *
 	 * @throws ScopedPropertyException When the scope is full.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function assertBelowCeiling(Schema $schema, ScopedField $field): void {
 		$ceiling = $this->ceiling();
@@ -240,7 +215,7 @@ class ScopedPropertyGovernance {
 	 *
 	 * @return int The period, in days.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function unusedAfterDays(): int {
 		return max(1, (int)$this->appConfig->getValueInt(
@@ -269,13 +244,13 @@ class ScopedPropertyGovernance {
 	 *
 	 * @return array<int, array{property: string, scope: string, values: int|null, state: string}> The report.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function unusedReport(Schema $schema, ScopedPropertyCensus $census): array {
 		$report = [];
 
-		foreach (($schema->getProperties() ?? []) as $name => $property) {
-			$scope = self::scopeOf(property: $property);
+		foreach ($schema->getProperties() as $name => $property) {
+			$scope = ScopedPropertyDeclaration::declaredScope(property: $property);
 			if ($scope === null || $scope === '') {
 				continue;
 			}
@@ -313,74 +288,4 @@ class ScopedPropertyGovernance {
 
 		return $row;
 	}//end usageRow()
-
-	/**
-	 * Promote a scoped property to an ordinary schema property.
-	 *
-	 * 🔴 PROMOTION DROPS THE SCOPE AND TOUCHES NOTHING ELSE, WHICH IS WHAT
-	 * KEEPS THE VALUES. The values live on the objects, keyed by the property
-	 * NAME; they are not copied here and must not be. Renaming the property, or
-	 * rebuilding it from a template, would leave forty objects holding a key
-	 * nothing reads any more, and the loss would be silent because the objects
-	 * would still save.
-	 *
-	 * So the only change is that the property stops being governed. It returns
-	 * the new properties rather than mutating the schema, so the caller decides
-	 * when the change is saved and can put the audit entry on the same act.
-	 *
-	 * @param Schema $schema   The schema.
-	 * @param string $property The property to promote.
-	 *
-	 * @return array<string, mixed> The schema's properties, with that one promoted.
-	 *
-	 * @throws ScopedPropertyException When the property is not scoped.
-	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
-	 */
-	public function promote(Schema $schema, string $property): array {
-		$properties = ($schema->getProperties() ?? []);
-		$config     = ($properties[$property] ?? null);
-
-		if (is_array($config) === false) {
-			throw new ScopedPropertyException(sprintf('There is no property \'%s\' to promote.', $property));
-		}
-
-		$scope = self::scopeOf(property: $config);
-		if ($scope === null || $scope === '') {
-			throw new ScopedPropertyException(sprintf(self::MSG_NOT_SCOPED, $property));
-		}
-
-		unset($config[ScopedPropertyDeclaration::ANNOTATION]);
-		$properties[$property] = $config;
-
-		return $properties;
-	}//end promote()
-
-	/**
-	 * The audit entry a promotion leaves.
-	 *
-	 * Separate from {@see promote()} so the caller cannot perform the act
-	 * without having the record in hand, and so a test can assert the record
-	 * without saving a schema.
-	 *
-	 * @param ScopedPropertyPromotion $promotion The schema, the promoted property and the scope it left.
-	 * @param DateTimeImmutable       $stampedAt When.
-	 *
-	 * @return array<string, mixed> The entry.
-	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
-	 */
-	public function promotionRecord(ScopedPropertyPromotion $promotion, DateTimeImmutable $stampedAt): array {
-		return [
-			'action'   => 'scoped_property_promoted',
-			'schema'   => $promotion->schema->getId(),
-			'property' => $promotion->field->property,
-			'fromScope' => $promotion->field->scope,
-			// The actor is named rather than left to the log's own context,
-			// because "who promoted this" is the question anyone reading the
-			// trail later is actually asking.
-			'actor'    => $this->userSession->getUser()?->getUID(),
-			'at'       => $stampedAt->format('c'),
-		];
-	}//end promotionRecord()
 }//end class

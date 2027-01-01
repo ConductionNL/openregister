@@ -13,12 +13,15 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Controller\ObjectExportController;
+use OCA\OpenRegister\Controller\Support\ObjectExportCaller;
+use OCA\OpenRegister\Controller\Support\ObjectExportLookups;
+use OCA\OpenRegister\Controller\Support\ObjectExportServices;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest;
@@ -36,7 +39,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Unit tests for ObjectExportController.
  *
- * @package Unit\Controller
+ * @package OCA\OpenRegister\Tests\Unit\Controller
  */
 class ObjectExportControllerTest extends TestCase {
 
@@ -63,12 +66,17 @@ class ObjectExportControllerTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->controller = new ObjectExportController(
-			'openregister',
-			$this->request,
-			$this->userSession,
-			$this->exportService,
-			$this->container,
-			$this->logger
+			request: $this->request,
+			services: new ObjectExportServices(
+				export: new ObjectExportCaller(
+					userSession: $this->userSession,
+					exportService: $this->exportService
+				),
+				lookup: new ObjectExportLookups(
+					container: $this->container,
+					logger: $this->logger
+				)
+			)
 		);
 	}
 
@@ -80,7 +88,7 @@ class ObjectExportControllerTest extends TestCase {
 	/**
 	 * Let the export verb through for a test that is about something else.
 	 *
-	 * `export()` resolves `ExportRightService` from the container and REFUSES
+	 * `export()` resolves `ExportRightServiceInterface` from the container and REFUSES
 	 * when it gets anything else, so a test that does not program the container
 	 * is asserting a 503 rather than an export. That refusal is asserted on
 	 * purpose in `testExportRefusedWhenTheRightServiceIsUnavailable()` below;
@@ -94,7 +102,7 @@ class ObjectExportControllerTest extends TestCase {
 	 *     verdicts keeps the container wiring in one place.
 	 */
 	private function grantExport(bool $allowed = true, ?\OCA\OpenRegister\Service\Export\ExportRunRecorder $runs = null): void {
-		$rightService = $this->createMock(originalClassName: \OCA\OpenRegister\Service\Export\ExportRightService::class);
+		$rightService = $this->createMock(\OCA\OpenRegister\Service\Export\ExportRightServiceInterface::class);
 		$refusal = null;
 		if ($allowed === false) {
 			$refusal = new \OCA\OpenRegister\Service\Export\ExportRefusedException(
@@ -104,13 +112,13 @@ class ObjectExportControllerTest extends TestCase {
 			);
 		}
 
-		$rightService->method('refusalFor')->willReturn($refusal);
+		$rightService->method('refusalForFilteredList')->willReturn($refusal);
 
-		$recorder = $this->createMock(originalClassName: \OCA\OpenRegister\Service\Export\ExportAuditRecorder::class);
+		$recorder = $this->createMock(\OCA\OpenRegister\Service\Export\ExportAuditRecorder::class);
 
 		$this->container->method('get')->willReturnCallback(
 			static function (string $id) use ($rightService, $recorder, $runs) {
-				if ($id === \OCA\OpenRegister\Service\Export\ExportRightService::class) {
+				if ($id === \OCA\OpenRegister\Service\Export\ExportRightServiceInterface::class) {
 					return $rightService;
 				}
 
@@ -133,15 +141,11 @@ class ObjectExportControllerTest extends TestCase {
 
 	public function testExportReturnsCsvDownloadResponse(): void {
 		$this->grantExport();
-		$registerEntity = $this->getMockBuilder(\OCA\OpenRegister\Db\Register::class)
-			->addMethods(['getSlug'])
-			->getMock();
-		$registerEntity->method('getSlug')->willReturn('my-register');
+		$registerEntity = new \OCA\OpenRegister\Db\Register();
+		$registerEntity->setSlug('my-register');
 
-		$schemaEntity = $this->getMockBuilder(\OCA\OpenRegister\Db\Schema::class)
-			->addMethods(['getSlug'])
-			->getMock();
-		$schemaEntity->method('getSlug')->willReturn('my-schema');
+		$schemaEntity = new \OCA\OpenRegister\Db\Schema();
+		$schemaEntity->setSlug('my-schema');
 
 		$this->registerMapper->method('find')->willReturn($registerEntity);
 		$this->schemaMapper->method('find')->willReturn($schemaEntity);
@@ -175,7 +179,7 @@ class ObjectExportControllerTest extends TestCase {
 	}
 
 	public function testAnApiExportIsRecordedAsARun(): void {
-		$runs = $this->createMock(originalClassName: \OCA\OpenRegister\Service\Export\ExportRunRecorder::class);
+		$runs = $this->createMock(\OCA\OpenRegister\Service\Export\ExportRunRecorder::class);
 		$runs->expects($this->once())->method('record')->with(
 			$this->callback(static fn (...$a): bool => true)
 		)->willReturnCallback(
@@ -188,15 +192,11 @@ class ObjectExportControllerTest extends TestCase {
 			}
 		);
 		$this->grantExport(true, $runs);
-		$registerEntity = $this->getMockBuilder(\OCA\OpenRegister\Db\Register::class)
-			->addMethods(['getSlug'])
-			->getMock();
-		$registerEntity->method('getSlug')->willReturn('my-register');
+		$registerEntity = new \OCA\OpenRegister\Db\Register();
+		$registerEntity->setSlug('my-register');
 
-		$schemaEntity = $this->getMockBuilder(\OCA\OpenRegister\Db\Schema::class)
-			->addMethods(['getSlug'])
-			->getMock();
-		$schemaEntity->method('getSlug')->willReturn('my-schema');
+		$schemaEntity = new \OCA\OpenRegister\Db\Schema();
+		$schemaEntity->setSlug('my-schema');
 
 		$this->registerMapper->method('find')->willReturn($registerEntity);
 		$this->schemaMapper->method('find')->willReturn($schemaEntity);
@@ -235,15 +235,11 @@ class ObjectExportControllerTest extends TestCase {
 
 	public function testExportReturnsExcelDownloadResponseByDefault(): void {
 		$this->grantExport();
-		$registerEntity = $this->getMockBuilder(\OCA\OpenRegister\Db\Register::class)
-			->addMethods(['getSlug'])
-			->getMock();
-		$registerEntity->method('getSlug')->willReturn('test-reg');
+		$registerEntity = new \OCA\OpenRegister\Db\Register();
+		$registerEntity->setSlug('test-reg');
 
-		$schemaEntity = $this->getMockBuilder(\OCA\OpenRegister\Db\Schema::class)
-			->addMethods(['getSlug'])
-			->getMock();
-		$schemaEntity->method('getSlug')->willReturn('test-schema');
+		$schemaEntity = new \OCA\OpenRegister\Db\Schema();
+		$schemaEntity->setSlug('test-schema');
 
 		$this->registerMapper->method('find')->willReturn($registerEntity);
 		$this->schemaMapper->method('find')->willReturn($schemaEntity);
@@ -283,19 +279,15 @@ class ObjectExportControllerTest extends TestCase {
 	 * ODS carries the same sheet the Excel export builds, written as an
 	 * OpenDocument spreadsheet.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md
+	 * @spec openspec/specs/rapportage-bi-export/spec.md
 	 */
 	public function testExportReturnsOdsWithTheSameSheetAsExcel(): void {
 		$this->grantExport();
-		$registerEntity = $this->getMockBuilder(\OCA\OpenRegister\Db\Register::class)
-			->addMethods(['getSlug'])
-			->getMock();
-		$registerEntity->method('getSlug')->willReturn('zaken');
+		$registerEntity = new \OCA\OpenRegister\Db\Register();
+		$registerEntity->setSlug('zaken');
 
-		$schemaEntity = $this->getMockBuilder(\OCA\OpenRegister\Db\Schema::class)
-			->addMethods(['getSlug'])
-			->getMock();
-		$schemaEntity->method('getSlug')->willReturn('meldingen');
+		$schemaEntity = new \OCA\OpenRegister\Db\Schema();
+		$schemaEntity->setSlug('meldingen');
 
 		$this->registerMapper->method('find')->willReturn($registerEntity);
 		$this->schemaMapper->method('find')->willReturn($schemaEntity);
@@ -345,15 +337,11 @@ class ObjectExportControllerTest extends TestCase {
 
 	public function testExportUsesDefaultSlugsWhenNull(): void {
 		$this->grantExport();
-		$registerEntity = $this->getMockBuilder(\OCA\OpenRegister\Db\Register::class)
-			->addMethods(['getSlug'])
-			->getMock();
-		$registerEntity->method('getSlug')->willReturn(null);
+		$registerEntity = new \OCA\OpenRegister\Db\Register();
+		$registerEntity->setSlug(null);
 
-		$schemaEntity = $this->getMockBuilder(\OCA\OpenRegister\Db\Schema::class)
-			->addMethods(['getSlug'])
-			->getMock();
-		$schemaEntity->method('getSlug')->willReturn(null);
+		$schemaEntity = new \OCA\OpenRegister\Db\Schema();
+		$schemaEntity->setSlug(null);
 
 		$this->registerMapper->method('find')->willReturn($registerEntity);
 		$this->schemaMapper->method('find')->willReturn($schemaEntity);
@@ -393,15 +381,11 @@ class ObjectExportControllerTest extends TestCase {
 
 	public function testExportCsvViaTypeParam(): void {
 		$this->grantExport();
-		$registerEntity = $this->getMockBuilder(\OCA\OpenRegister\Db\Register::class)
-			->addMethods(['getSlug'])
-			->getMock();
-		$registerEntity->method('getSlug')->willReturn('reg');
+		$registerEntity = new \OCA\OpenRegister\Db\Register();
+		$registerEntity->setSlug('reg');
 
-		$schemaEntity = $this->getMockBuilder(\OCA\OpenRegister\Db\Schema::class)
-			->addMethods(['getSlug'])
-			->getMock();
-		$schemaEntity->method('getSlug')->willReturn('sch');
+		$schemaEntity = new \OCA\OpenRegister\Db\Schema();
+		$schemaEntity->setSlug('sch');
 
 		$this->registerMapper->method('find')->willReturn($registerEntity);
 		$this->schemaMapper->method('find')->willReturn($schemaEntity);
@@ -444,15 +428,11 @@ class ObjectExportControllerTest extends TestCase {
 
 	public function testExportReturnsPdfDownloadResponse(): void {
 		$this->grantExport();
-		$registerEntity = $this->getMockBuilder(\OCA\OpenRegister\Db\Register::class)
-			->addMethods(['getSlug'])
-			->getMock();
-		$registerEntity->method('getSlug')->willReturn('my-register');
+		$registerEntity = new \OCA\OpenRegister\Db\Register();
+		$registerEntity->setSlug('my-register');
 
-		$schemaEntity = $this->getMockBuilder(\OCA\OpenRegister\Db\Schema::class)
-			->addMethods(['getSlug'])
-			->getMock();
-		$schemaEntity->method('getSlug')->willReturn('my-schema');
+		$schemaEntity = new \OCA\OpenRegister\Db\Schema();
+		$schemaEntity->setSlug('my-schema');
 
 		$this->registerMapper->method('find')->willReturn($registerEntity);
 		$this->schemaMapper->method('find')->willReturn($schemaEntity);
@@ -503,10 +483,10 @@ class ObjectExportControllerTest extends TestCase {
 
 		$result = $this->controller->export('1', '2', $this->objectService);
 
-		$this->assertInstanceOf(expected: \OCP\AppFramework\Http\JSONResponse::class, actual: $result);
-		$this->assertSame(expected: 403, actual: $result->getStatus());
-		$this->assertSame(expected: 'export', actual: $result->getData()['verb']);
-		$this->assertSame(expected: 'export-right-missing', actual: $result->getData()['rule']);
+		$this->assertInstanceOf(\OCP\AppFramework\Http\JSONResponse::class, $result);
+		$this->assertSame(403, $result->getStatus());
+		$this->assertSame('export', $result->getData()['verb']);
+		$this->assertSame('export-right-missing', $result->getData()['rule']);
 	}//end testExportIsRefusedWhenTheCallerDoesNotHoldTheVerb()
 
 	/**
@@ -525,9 +505,9 @@ class ObjectExportControllerTest extends TestCase {
 
 		$result = $this->controller->export('1', '2', $this->objectService);
 
-		$this->assertInstanceOf(expected: \OCP\AppFramework\Http\JSONResponse::class, actual: $result);
-		$this->assertSame(expected: 503, actual: $result->getStatus());
-		$this->assertSame(expected: 'right-service-unavailable', actual: $result->getData()['rule']);
+		$this->assertInstanceOf(\OCP\AppFramework\Http\JSONResponse::class, $result);
+		$this->assertSame(503, $result->getStatus());
+		$this->assertSame('right-service-unavailable', $result->getData()['rule']);
 	}//end testExportRefusedWhenTheRightServiceIsUnavailable()
 
 	/**
@@ -536,15 +516,11 @@ class ObjectExportControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function primeExportEntities(): void {
-		$registerEntity = $this->getMockBuilder(className: \OCA\OpenRegister\Db\Register::class)
-			->addMethods(['getSlug'])
-			->getMock();
-		$registerEntity->method('getSlug')->willReturn('my-register');
+		$registerEntity = new \OCA\OpenRegister\Db\Register();
+		$registerEntity->setSlug('my-register');
 
-		$schemaEntity = $this->getMockBuilder(className: \OCA\OpenRegister\Db\Schema::class)
-			->addMethods(['getSlug'])
-			->getMock();
-		$schemaEntity->method('getSlug')->willReturn('my-schema');
+		$schemaEntity = new \OCA\OpenRegister\Db\Schema();
+		$schemaEntity->setSlug('my-schema');
 
 		$this->request->method('getParams')->willReturn(['format' => 'csv']);
 		$this->request->method('getParam')->willReturnCallback(
@@ -557,7 +533,7 @@ class ObjectExportControllerTest extends TestCase {
 			}
 		);
 
-		$this->userSession->method('getUser')->willReturn($this->createMock(originalClassName: \OCP\IUser::class));
+		$this->userSession->method('getUser')->willReturn($this->createMock(\OCP\IUser::class));
 		$this->objectService->method('setRegister')->willReturnSelf();
 		$this->objectService->method('setSchema')->willReturnSelf();
 		$this->objectService->method('getCurrentRegisterEntity')->willReturn($registerEntity);
@@ -566,15 +542,11 @@ class ObjectExportControllerTest extends TestCase {
 
 	public function testExportPdfTooLargeReturns400(): void {
 		$this->grantExport();
-		$registerEntity = $this->getMockBuilder(\OCA\OpenRegister\Db\Register::class)
-			->addMethods(['getSlug'])
-			->getMock();
-		$registerEntity->method('getSlug')->willReturn('my-register');
+		$registerEntity = new \OCA\OpenRegister\Db\Register();
+		$registerEntity->setSlug('my-register');
 
-		$schemaEntity = $this->getMockBuilder(\OCA\OpenRegister\Db\Schema::class)
-			->addMethods(['getSlug'])
-			->getMock();
-		$schemaEntity->method('getSlug')->willReturn('my-schema');
+		$schemaEntity = new \OCA\OpenRegister\Db\Schema();
+		$schemaEntity->setSlug('my-schema');
 
 		$this->registerMapper->method('find')->willReturn($registerEntity);
 		$this->schemaMapper->method('find')->willReturn($schemaEntity);
@@ -617,15 +589,11 @@ class ObjectExportControllerTest extends TestCase {
 	 */
 	public function testExportPdfWithoutOfficeServerReturns501(): void {
 		$this->grantExport();
-		$registerEntity = $this->getMockBuilder(\OCA\OpenRegister\Db\Register::class)
-			->addMethods(['getSlug'])
-			->getMock();
-		$registerEntity->method('getSlug')->willReturn('my-register');
+		$registerEntity = new \OCA\OpenRegister\Db\Register();
+		$registerEntity->setSlug('my-register');
 
-		$schemaEntity = $this->getMockBuilder(\OCA\OpenRegister\Db\Schema::class)
-			->addMethods(['getSlug'])
-			->getMock();
-		$schemaEntity->method('getSlug')->willReturn('my-schema');
+		$schemaEntity = new \OCA\OpenRegister\Db\Schema();
+		$schemaEntity->setSlug('my-schema');
 
 		$this->registerMapper->method('find')->willReturn($registerEntity);
 		$this->schemaMapper->method('find')->willReturn($schemaEntity);
@@ -670,7 +638,7 @@ class ObjectExportControllerTest extends TestCase {
 	public function testAPdfExportIsRecordedWithItsRowCount(): void {
 		// A signed-in caller: without a session the export takes the public path.
 		$this->setupRegularUser();
-		$runs = $this->createMock(originalClassName: \OCA\OpenRegister\Service\Export\ExportRunRecorder::class);
+		$runs = $this->createMock(\OCA\OpenRegister\Service\Export\ExportRunRecorder::class);
 		$runs->expects($this->once())->method('record')->willReturnCallback(
 			function (...$args) {
 				$this->assertSame('pdf', $args[1]->format);
@@ -719,7 +687,7 @@ class ObjectExportControllerTest extends TestCase {
 		// export), so an assertion inside the callback could never fail the test.
 		// Capture what was recorded and assert after the call.
 		$recorded = null;
-		$runs = $this->createMock(originalClassName: \OCA\OpenRegister\Service\Export\ExportRunRecorder::class);
+		$runs = $this->createMock(\OCA\OpenRegister\Service\Export\ExportRunRecorder::class);
 		$runs->expects($this->once())->method('record')->willReturnCallback(
 			function (...$args) use (&$recorded) {
 				$recorded = $args[1];
@@ -789,7 +757,7 @@ class ObjectExportControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function arrangeRecordedExport(string $format): void {
-		$runs = $this->createMock(originalClassName: \OCA\OpenRegister\Service\Export\ExportRunRecorder::class);
+		$runs = $this->createMock(\OCA\OpenRegister\Service\Export\ExportRunRecorder::class);
 		$runs->expects($this->once())->method('record')->willReturnCallback(
 			function (...$args) use ($format) {
 				$this->assertSame($format, $args[1]->format);

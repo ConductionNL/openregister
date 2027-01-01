@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
  */
 
 declare(strict_types=1);
@@ -25,27 +25,47 @@ namespace OCA\OpenRegister\Service\Search;
 /**
  * The chunk text of a content hit and the four facts that decide whether it may be quoted.
  *
- * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
  */
 final class ContentSnippetSource {
 
 	/**
+	 * Whether the file is an anonymised copy (not an original).
+	 *
+	 * @var boolean
+	 */
+	public readonly bool $anonymisedCopy;
+
+	/**
+	 * The copy's stored verification verdict, or null when it has none.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $verdict;
+
+	/**
+	 * Whether the copy is published.
+	 *
+	 * @var boolean
+	 */
+	public readonly bool $published;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param int         $fileId           The file the chunk belongs to.
-	 * @param string      $text             The chunk text.
-	 * @param bool        $anonymisedCopy   Whether the file is an anonymised copy (not an original).
-	 * @param string|null $verdict          The copy's stored verification verdict, or null when it has none.
-	 * @param bool        $published        Whether the copy is published.
-	 * @param bool        $readableByCaller Whether the caller may read the file.
+	 * @param int              $fileId           The file the chunk belongs to.
+	 * @param string           $text             The chunk text.
+	 * @param SnippetCopyState $copy             Whether the file is an anonymised copy, its verdict and whether it is published.
+	 * @param bool             $readableByCaller Whether the caller may read the file.
 	 */
 	public function __construct(
 		public readonly int $fileId,
 		public readonly string $text,
-		public readonly bool $anonymisedCopy,
-		public readonly ?string $verdict,
-		public readonly bool $published,
+		SnippetCopyState $copy,
 		public readonly bool $readableByCaller,
 	) {
+		$this->anonymisedCopy = $copy->anonymisedCopy;
+		$this->verdict        = $copy->verdict;
+		$this->published      = $copy->published;
 	}//end __construct()
 }//end class

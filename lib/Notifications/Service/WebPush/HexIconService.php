@@ -282,7 +282,7 @@ class HexIconService {
 		// (width:height) ratio. Rendering it into a square canvas would
 		// stretch it ~15% horizontally and distort the shape, so fit it
 		// to the canvas height and centre it horizontally instead.
-		$hexWidth = (int)round($size * (100 / 115));
+		$hexWidth = (int)round((float)$size * (100.0 / 115.0));
 		$hex->readImageBlob($this->hexSvg(width: $hexWidth, height: $size));
 		$hex->setImageFormat('png');
 		$hexX = (int)(($size - $hexWidth) / 2);
@@ -344,7 +344,7 @@ class HexIconService {
 		$glyph->setBackgroundColor(new ImagickPixel('transparent'));
 		$glyph->readImage($svgPath);
 		$glyph->setImageFormat('png');
-		$glyphSize = (int)(self::ICON_SIZE * 0.6);
+		$glyphSize = (int)((float)self::ICON_SIZE * 0.6);
 		$glyph->resizeImage($glyphSize, $glyphSize, \Imagick::FILTER_LANCZOS, 1, true);
 
 		return $glyph;
@@ -358,17 +358,36 @@ class HexIconService {
 	 * @return string|null The path, or null when the app / file is absent.
 	 */
 	private function appSvgPath(string $appId): ?string {
+		return ($this->ownAppSvg(appId: $appId) ?? $this->fallbackAppSvg());
+	}//end appSvgPath()
+
+	/**
+	 * The app's own img/app.svg, when the app and the file are there.
+	 *
+	 * @param string $appId The app id.
+	 *
+	 * @return string|null The path, or null when the app or the file is absent.
+	 */
+	private function ownAppSvg(string $appId): ?string {
 		try {
 			$path = $this->appManager->getAppPath($appId) . '/img/app.svg';
 		} catch (\Throwable $e) {
-			$path = '';
+			return null;
 		}
 
-		if ($path !== '' && is_file($path) === true) {
+		if (is_file($path) === true) {
 			return $path;
 		}
 
-		// Fall back to openregister's own glyph.
+		return null;
+	}//end ownAppSvg()
+
+	/**
+	 * Openregister's own glyph, the fallback for an app without one.
+	 *
+	 * @return string|null The path, or null when it is missing too.
+	 */
+	private function fallbackAppSvg(): ?string {
 		try {
 			$fallback = $this->appManager->getAppPath('openregister') . '/img/app.svg';
 			if (is_file($fallback) === true) {
@@ -379,7 +398,7 @@ class HexIconService {
 		}
 
 		return null;
-	}//end appSvgPath()
+	}//end fallbackAppSvg()
 
 	/**
 	 * Degrade to the raw app.svg bytes when Imagick is unavailable.

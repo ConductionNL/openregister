@@ -172,4 +172,36 @@ class CompanyLookupControllerTest extends TestCase {
 		$this->assertSame(503, $response->getStatus());
 		$this->assertSame('upstream-service-down', $response->getData()['details']['cause']);
 	}//end testOpenCorporatesSearchRelaysADegradedProviderAs503WithCause()
+
+	public function testKvkCompanyWithoutANumberIsRefusedBeforeTheProviderIsAsked(): void {
+		$this->withParams(['kvkNumber' => '   ']);
+		$this->kvk->expects($this->never())->method('lookupByKvkNumber');
+
+		$response = $this->controller->kvkCompany();
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame(['error' => 'kvkNumber is required'], $response->getData());
+	}//end testKvkCompanyWithoutANumberIsRefusedBeforeTheProviderIsAsked()
+
+	public function testKvkCompanyLooksUpTheTrimmedNumberAndRelaysTheEnvelope(): void {
+		$this->withParams(['kvkNumber' => ' 12345678 ']);
+		$envelope = ['results' => [['kvkNummer' => '12345678', 'naam' => 'Conduction B.V.']], 'total' => 1];
+		$this->kvk->expects($this->once())->method('lookupByKvkNumber')->with('12345678')->willReturn($envelope);
+
+		$response = $this->controller->kvkCompany();
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame($envelope, $response->getData());
+	}//end testKvkCompanyLooksUpTheTrimmedNumberAndRelaysTheEnvelope()
+
+	public function testKvkCompanyRelaysADegradedProviderAs503WithCause(): void {
+		$this->withParams(['kvkNumber' => '12345678']);
+		$this->kvk->method('lookupByKvkNumber')->willReturn(['unavailable' => true, 'cause' => 'upstream-service-down']);
+
+		$response = $this->controller->kvkCompany();
+
+		$this->assertSame(503, $response->getStatus());
+		$this->assertSame('kvk source is not available', $response->getData()['error']);
+		$this->assertSame('upstream-service-down', $response->getData()['details']['cause']);
+	}//end testKvkCompanyRelaysADegradedProviderAs503WithCause()
 }//end class

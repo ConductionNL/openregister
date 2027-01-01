@@ -48,17 +48,6 @@ class SeedIntakeSourceRegister implements IRepairStep, IntakeSourceRegisterSlugs
 	 */
 	public const REGISTER_PATH = '/lib/Settings/intake_source_register.json';
 
-	/**
-	 * Descriptor version passed to the importer's version_compare gate.
-	 *
-	 * 🔴 BUMP THIS WHENEVER THE DESCRIPTOR CHANGES. The importer compares this
-	 * against what the instance already has and does nothing when they match,
-	 * so a descriptor edited without a bump lands on fresh installs only and is
-	 * invisible on every instance that already ran the step.
-	 *
-	 * @var string
-	 */
-	private const REGISTER_VERSION = '1.0.0';
 
 	/**
 	 * Constructor.
@@ -79,6 +68,7 @@ class SeedIntakeSourceRegister implements IRepairStep, IntakeSourceRegisterSlugs
 	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Seed the intake-sources register (one object per watched folder, mailbox or endpoint)';
 	}//end getName()
@@ -92,6 +82,7 @@ class SeedIntakeSourceRegister implements IRepairStep, IntakeSourceRegisterSlugs
 	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$descriptor = new AppRegisterDescriptor(descriptors: $this->descriptors, label: 'Intake-sources');
@@ -100,7 +91,7 @@ class SeedIntakeSourceRegister implements IRepairStep, IntakeSourceRegisterSlugs
 				return;
 			}
 
-			$descriptor->import(data: $data, version: self::REGISTER_VERSION);
+			$descriptor->import(data: $data, version: DescriptorVersion::of(data: $data));
 
 			$output->info('Intake-sources register imported (intake-source schema)');
 		} catch (Throwable $e) {

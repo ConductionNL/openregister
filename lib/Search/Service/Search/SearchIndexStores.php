@@ -22,44 +22,29 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\Search;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
 use OCP\IDBConnection;
 
 /**
  * The stores the search index maintenance reads and rebuilds.
  *
- * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 final class SearchIndexStores {
 	/**
-	 * Register mapper.
-	 *
-	 * @var RegisterMapperInterface
-	 */
-	public readonly RegisterMapperInterface $registerMapper;
-
-	/**
-	 * Magic table mapper.
-	 *
-	 * @var MagicMapperInterface
-	 */
-	public readonly MagicMapperInterface $magicMapper;
-
-	/**
 	 * Bundle the services.
 	 *
-	 * @param IDBConnection          $db      Database connection.
-	 * @param SchemaCatalogInterface $catalog The register and magic table mappers.
+	 * @param IDBConnection           $db             Database connection.
+	 * @param RegisterMapperInterface $registerMapper The registers whose tables are indexed.
+	 * @param ObjectTablesInterface   $tables         The object tables (Core port): table names per register and schema.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function __construct(
 		public readonly IDBConnection $db,
-		SchemaCatalogInterface $catalog,
+		public readonly RegisterMapperInterface $registerMapper,
+		public readonly ObjectTablesInterface $tables,
 	) {
-		$this->registerMapper = $catalog->registers();
-		$this->magicMapper    = $catalog->tables();
 	}//end __construct()
 }//end class

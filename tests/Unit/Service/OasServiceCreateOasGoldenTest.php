@@ -12,7 +12,7 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -22,38 +22,49 @@ use OCA\OpenRegister\Exception\OasValidationException;
 use OCA\OpenRegister\Service\OasService;
 use OCA\OpenRegister\Service\OasSources;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\OasService
- * @uses \OCA\OpenRegister\Service\Oas\NlGovConformance
- * @uses \OCA\OpenRegister\Service\Oas\NlGovDocumentRules
- * @uses \OCA\OpenRegister\Service\Oas\NlGovFindings
- * @uses \OCA\OpenRegister\Service\Oas\NlGovDateTimeRules
- * @uses \OCA\OpenRegister\Service\Oas\NlGovErrorRules
- * @uses \OCA\OpenRegister\Service\Oas\NlGovDocumentInfoRules
- * @uses \OCA\OpenRegister\Service\Oas\NlGovMarker
- * @uses \OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue
- * @uses \OCA\OpenRegister\Formats\SemVerFormat
- * @uses \OCA\OpenRegister\Formats\FormatFactory
- * @uses \OCA\OpenRegister\Service\Oas\OasNames
- * @uses \OCA\OpenRegister\Service\Oas\OasPropertySanitizer
- * @uses \OCA\OpenRegister\Service\Oas\OasReferenceRepair
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Oas\OasValidationReport
- * @uses \OCA\OpenRegister\Service\Oas\OasRbacAnnotator
- *
  * @spec openspec/specs/oas-generation/spec.md
- * @uses \OCA\OpenRegister\Exception\OasValidationException
- * @uses \OCA\OpenRegister\Service\Authorization\RbacGroupCollector
- * @uses \OCA\OpenRegister\Service\Rbac\AggregateVisibility
- * @uses \OCA\OpenRegister\Service\Rbac\EffectiveAuthorization
- * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
- * @uses \OCA\OpenRegister\Service\OasSources
- * @uses \OCA\OpenRegister\Service\Oas\OasIssue
  */
+#[CoversClass(\OCA\OpenRegister\Service\OasService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovConformance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovDocumentRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovDateTimeRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovErrorRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovDocumentInfoRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovMarker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\SemVerFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\FormatFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasNames::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasPropertySanitizer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasReferenceRepair::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasValidationReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasRbacAnnotator::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\OasValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\RbacGroupCollector::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AggregateVisibility::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\EffectiveAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OasSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasIssue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasByKeyPaths::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasExtendedTypes::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Oas\OasDocumentReferenceWalk::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Oas\OasIntegrityValidator::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Oas\OasMetaChecks::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Oas\OasNamingRepair::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Support\NameList::class)]
 class OasServiceCreateOasGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/oas-create-oas-golden.json';
 
@@ -107,7 +118,7 @@ class OasServiceCreateOasGoldenTest extends TestCase {
 		}
 
 		try {
-			$service->createOas('1', true);
+			$service->createStrictOas('1');
 			$actual['strict'] = 'returned';
 		} catch (OasValidationException $e) {
 			$actual['strict'] = $e->getMessage();

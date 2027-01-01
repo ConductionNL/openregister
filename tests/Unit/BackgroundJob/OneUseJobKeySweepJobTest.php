@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
+ * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
  */
 
 declare(strict_types=1);
@@ -29,13 +29,12 @@ use DateTimeInterface;
 use OCA\OpenRegister\BackgroundJob\OneUseJobKeySweepJob;
 use OCA\OpenRegister\Service\Exchange\OneUseJobKey;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\BackgroundJob\OneUseJobKeySweepJob
- */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\OneUseJobKeySweepJob::class)]
 class OneUseJobKeySweepJobTest extends TestCase {
 
 	public function testASweepRunsAtTheClocksTimeAndLogsTheCount(): void {

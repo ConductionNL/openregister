@@ -15,26 +15,16 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md
+ * @spec openspec/specs/image-anonymisation/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\File;
 
-use DateTime;
 use OCA\OpenRegister\Db\EntityRelation;
-use OCA\OpenRegister\Db\GdprEntity;
-use OCA\OpenRegister\Db\GdprEntityMapperInterface;
-use OCA\OpenRegister\Files\Db\AnonymisationLog;
-use OCA\OpenRegister\Files\Db\AnonymisationLogMapper;
-use OCA\OpenRegister\Files\Db\ChunkSourceReaderInterface;
-use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
-use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
 use OCA\OpenRegister\Service\Anonymisation\PipelineSteps;
 use OCP\Files\File;
-use Symfony\Component\Uid\Uuid;
-use Throwable;
 
 /**
  * Finds regions through OCR word boxes and registered detectors, stores each
@@ -44,7 +34,9 @@ use Throwable;
  * An image nothing could look at is never reported clean: without OCR words
  * the detection says so, and a region that cannot be burned leaves no output.
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md
+ * @spec openspec/specs/image-anonymisation/spec.md
+ *
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) One detection and burn path for OCR words, detectors, office media and PDF page images.
  */
 class ImageRedactionService {
 
@@ -62,29 +54,52 @@ class ImageRedactionService {
 		. 'Run OCR and pass its words to extractFromProvidedText() first.';
 
 	/**
+	 * Reads the file's OCR words and its decided regions.
+	 *
+	 * @var StoredRegionReader
+	 */
+	private readonly StoredRegionReader $reader;
+
+	/**
+	 * Runs the detectors over the file's images and stores what they find.
+	 *
+	 * @var DetectorPass
+	 */
+	private readonly DetectorPass $pass;
+
+	/**
+	 * Records each detection run.
+	 *
+	 * @var DetectionRunLog
+	 */
+	private readonly DetectionRunLog $runLog;
+
+	/**
+	 * Burns decided regions and writes the anonymised sibling.
+	 *
+	 * @var ImageBurns
+	 */
+	private readonly ImageBurns $burns;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ChunkSourceReaderInterface    $chunks    The file's chunks, where the OCR words are kept.
-	 * @param EntityRelationMapperInterface $relations The entity relations.
-	 * @param GdprEntityMapperInterface     $entities  The entities.
-	 * @param ImageRegionDetectorRegistry $detectors The registered detectors.
-	 * @param OcrWordLocator              $locator   Finds values among OCR words.
-	 * @param ImageBurner                 $burner    Burns regions into pixels.
-	 * @param AnonymisationLogMapper|null $runs      Where detection runs are recorded; none records nothing.
-	 * @param OfficeMediaBurner|null      $media     Burns regions into the images of DOCX and ODT files.
+	 * @param ImageRedactionRecords $records Where findings are read from and kept: chunks, relations, entities, the run log.
+	 * @param ImageRedactionTools   $tools   What finds and burns regions: detectors, locator, burners, PDF readers.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md
+	 * @spec openspec/specs/image-anonymisation/spec.md
 	 */
 	public function __construct(
-		private readonly ChunkSourceReaderInterface $chunks,
-		private readonly EntityRelationMapperInterface $relations,
-		private readonly GdprEntityMapperInterface $entities,
-		private readonly ImageRegionDetectorRegistry $detectors,
-		private readonly OcrWordLocator $locator,
-		private readonly ImageBurner $burner,
-		private readonly ?AnonymisationLogMapper $runs = null,
-		private readonly ?OfficeMediaBurner $media = null,
+		private readonly ImageRedactionRecords $records,
+		private readonly ImageRedactionTools $tools,
 	) {
+		$this->reader = new StoredRegionReader(records: $records, textLayer: $tools->textLayer);
+		$this->pass   = new DetectorPass(
+			tools: $tools,
+			store: new DetectorRegionStore(records: $records, newRelation: static fn (): EntityRelation => new EntityRelation())
+		);
+		$this->runLog = new DetectionRunLog(records: $records);
+		$this->burns  = new ImageBurns(tools: $tools);
 	}//end __construct()
 
 	/**
@@ -94,76 +109,105 @@ class ImageRedactionService {
 	 *
 	 * @return ImageDetection The regions, each detector's status, or why the file was not detected.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
 	 */
 	public function detectImage(File $file): ImageDetection {
 		$fileId = (int)$file->getId();
-		$ocr = $this->ocrWordsOf(fileId: $fileId);
-		$words = $ocr['words'];
-		if ($ocr['chunkId'] === null || $words === []) {
-			return $this->recordRun(file: $file, detection: ImageDetection::notDetected(reason: self::NO_OCR));
-		}
-
-		$regions = $this->textRegions(fileId: $fileId, words: $words);
-		$statuses = [];
+		$ocr = $this->reader->ocrWordsOf(fileId: $fileId);
 		$mimeType = (string)$file->getMimeType();
-		foreach ($this->detectors->all() as $name => $detector) {
-			$run = $this->runDetector(detector: $detector, file: $file, mimeType: $mimeType);
-			$statuses[$name] = ['status' => $run['status'], 'reason' => $run['reason']];
-			foreach ($run['regions'] as $region) {
-				$regions[] = $this->storeDetectorRegion(region: $region, fileId: $fileId, chunkId: $ocr['chunkId']);
-			}
+		$pages = $this->pass->pagesOf(file: $file, mimeType: $mimeType);
+		$chunkId = $this->detectionChunkId(ocr: $ocr, pages: $pages);
+		if ($chunkId === null) {
+			return $this->runLog->recordRun(file: $file, detection: ImageDetection::notDetected(reason: self::NO_OCR));
 		}
 
-		return $this->recordRun(file: $file, detection: new ImageDetection(detected: true, regions: $regions, detectors: $statuses));
+		$regions = $this->textRegions(fileId: $fileId, words: $ocr['words']);
+		$target  = ['fileId' => $fileId, 'chunkId' => $chunkId, 'sourceOrganisation' => $ocr['organisation']];
+		$found   = $this->pass->runDetectors(pages: $pages, target: $target);
+		$detection = new ImageDetection(detected: true, regions: array_merge($regions, $found['regions']), detectors: $found['statuses']);
+
+		return $this->runLog->recordRun(file: $file, detection: $detection);
 	}//end detectImage()
 
 	/**
-	 * Record a detection run on the anonymisation log.
+	 * The chunk a detection is stored on: the OCR chunk when it holds words, else, for a
+	 * born-digital PDF with page images, the file's anchor chunk; null when neither applies.
 	 *
-	 * The row's steps carry `image-detection` with every detector's status and
-	 * `objectDetection`, so a run where no detector looked at the image reads as
-	 * `not-run`, never as clean. A file that could not be detected is a failed run
-	 * with the reason.
+	 * @param array{chunkId: int|null, anchorChunkId: int|null, organisation: string|null, words: list<mixed>} $ocr   The file's OCR words,
+	 *                                                                                                         from ocrWordsOf().
+	 * @param array{images?: array<int, string>, standalone?: string, reason?: string}                       $pages The images, from pagesOf().
 	 *
-	 * @param File           $file      The file that was detected.
-	 * @param ImageDetection $detection The outcome.
-	 *
-	 * @return ImageDetection The same outcome.
-	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
+	 * @return int|null
 	 */
-	private function recordRun(File $file, ImageDetection $detection): ImageDetection {
-		if ($this->runs === null) {
-			return $detection;
+	private function detectionChunkId(array $ocr, array $pages): ?int {
+		if ($ocr['chunkId'] !== null && $ocr['words'] !== []) {
+			return $ocr['chunkId'];
 		}
 
-		$outcome = $detection->toArray();
-		$step = [
-			'outcome' => 'ran',
-			'objectDetection' => $outcome['objectDetection'],
-			'objectDetectionReason' => $outcome['objectDetectionReason'],
-			'detectors' => $outcome['detectors'],
-			'regions' => count($outcome['regions']),
-		];
-		$run = new AnonymisationLog();
-		$run->setFileId((int)$file->getId());
-		$run->setMimeType((string)$file->getMimeType());
-		$run->setEngine('ImageDetection');
-		$run->setStatus(AnonymisationLog::STATUS_SUCCESS);
-		$run->setReplacements(0);
-		if ($detection->detected === false) {
-			$step['outcome'] = 'skipped';
-			$run->setStatus(AnonymisationLog::STATUS_FAILURE);
-			$run->setReason($detection->reason);
+		return $this->pageImagesChunkId(anchorChunkId: $ocr['anchorChunkId'], pages: $pages);
+	}//end detectionChunkId()
+
+	/**
+	 * The anchor chunk of a born-digital PDF whose page images the detectors can look at; null otherwise.
+	 *
+	 * Only a PDF has `images`: pagesOf() reads page images for the PDF MIME type alone.
+	 *
+	 * @param int|null                                                                 $anchorChunkId The file's anchor chunk.
+	 * @param array{images?: array<int, string>, standalone?: string, reason?: string} $pages         The images, from pagesOf().
+	 *
+	 * @return int|null
+	 */
+	private function pageImagesChunkId(?int $anchorChunkId, array $pages): ?int {
+		// A born-digital PDF has no OCR words, but its embedded images can still be looked at.
+		if (($pages['images'] ?? []) === []) {
+			return null;
 		}
 
-		$run->setSteps((string)json_encode(['image-detection' => $step]));
-		$run->setCreated(new DateTime());
-		$this->runs->insert(entity: $run);
+		return $anchorChunkId;
+	}//end pageImagesChunkId()
 
-		return $detection;
-	}//end recordRun()
+	/**
+	 * Whether detection hands a PDF's page images to the detectors.
+	 *
+	 * A consuming app asks this before it sends a born-digital PDF (no OCR
+	 * words) to detection; on an OpenRegister without it such a PDF is never
+	 * looked at, and the app should say so instead.
+	 *
+	 * @return bool True when a PDF's page images reach the detectors.
+	 *
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-born-digital-pdfs-embedded-images-reach-the-detectors-req-ais-005
+	 */
+	public function detectsPdfPageImages(): bool {
+		return $this->tools->pdfImages !== null;
+	}//end detectsPdfPageImages()
+
+	/**
+	 * Put page and box on every text finding of a file that its OCR words locate.
+	 *
+	 * A finding stored after the OCR words (a detection, or a finding an officer
+	 * added by hand) has no box until it is located, and a scan or image is only
+	 * redacted through boxes. So the anonymise path locates the findings right
+	 * before it reads the decided regions. A PDF without stored OCR words is
+	 * located on the text layer of its scanned pages (a page that is one image
+	 * drawn over the whole page), so a scan whose OCR layer was read as text is
+	 * burned too. A file with neither has no place to locate anything, so it is
+	 * left as it is. No detector runs and no detection run is recorded.
+	 *
+	 * @param File $file The scan or image.
+	 *
+	 * @return int The number of findings that got a page and box.
+	 *
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-scans-ocr-text-layer-places-its-findings-on-the-page-image-req-ais-006
+	 */
+	public function locateTextFindings(File $file): int {
+		$words = $this->reader->locatingWords(file: $file);
+		if ($words === []) {
+			return 0;
+		}
+
+		return count($this->textRegions(fileId: (int)$file->getId(), words: $words));
+	}//end locateTextFindings()
 
 	/**
 	 * The file's decided regions: every relation with a box not marked skipAnonymization.
@@ -172,27 +216,10 @@ class ImageRedactionService {
 	 *
 	 * @return list<ImageRegion> The regions.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
 	public function decidedRegions(File $file): array {
-		$regions = [];
-		foreach ($this->relations->findByFileId((int)$file->getId()) as $relation) {
-			$box = $relation->getBox();
-			if (is_array($box) === false || $relation->getSkipAnonymization() === true) {
-				continue;
-			}
-
-			$regions[] = new ImageRegion(
-				page: $relation->getPage(),
-				box: OcrWords::box(value: $box, label: 'relation.box'),
-				entityType: $this->entityTypeOf(relation: $relation),
-				confidence: (float)$relation->getConfidence(),
-				source: (string)$relation->getDetectionMethod(),
-				relationId: $relation->getId()
-			);
-		}
-
-		return $regions;
+		return $this->reader->decidedRegions(file: $file);
 	}//end decidedRegions()
 
 	/**
@@ -200,7 +227,8 @@ class ImageRedactionService {
 	 *
 	 * Nothing is written unless every region was burned. For a DOCX or ODT the
 	 * region's `page` is the 1-based position of the image among the document's
-	 * media parts, and only those parts are replaced.
+	 * media parts, and only those parts are replaced. For a PDF it is the 1-based
+	 * page, whose one image XObject is replaced by the burned raster.
 	 *
 	 * @param File              $file    The image.
 	 * @param list<ImageRegion> $regions The decided regions.
@@ -209,25 +237,10 @@ class ImageRedactionService {
 	 *
 	 * @throws ImageRegionNotBurnableException When a region cannot be burned; no output is left behind.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
 	public function redactImage(File $file, array $regions): File {
-		$mimeType = (string)$file->getMimeType();
-		if (OfficeMediaBurner::handles(mimeType: $mimeType) === true) {
-			$burned = $this->burnOfficeMedia(bytes: (string)$file->getContent(), mimeType: $mimeType, regions: $regions, fileName: $file->getName());
-			return $this->writeSibling(file: $file, bytes: $burned);
-		}
-
-		if (in_array($mimeType, self::STANDALONE_TYPES, true) === false) {
-			throw new ImageRegionNotBurnableException(
-				fileName: $file->getName(),
-				reason: sprintf('burning image content inside %s files is not supported yet.', $mimeType)
-			);
-		}
-
-		$burned = $this->burner->burn(bytes: (string)$file->getContent(), mimeType: $mimeType, regions: $regions, fileName: $file->getName());
-
-		return $this->writeSibling(file: $file, bytes: $burned);
+		return $this->burns->redactImage(file: $file, regions: $regions);
 	}//end redactImage()
 
 	/**
@@ -246,37 +259,53 @@ class ImageRedactionService {
 	 *
 	 * @return string The office file with the affected media replaced.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
 	 */
 	public function burnOfficeMedia(string $bytes, string $mimeType, array $regions, string $fileName): string {
-		$media = ($this->media ?? new OfficeMediaBurner(burner: $this->burner));
-
-		return $media->burn(bytes: $bytes, mimeType: $mimeType, regions: $regions, fileName: $fileName);
+		return $this->burns->burnOfficeMedia(
+			document: new EmbeddedImageDocument(bytes: $bytes, mimeType: $mimeType, fileName: $fileName),
+			regions: $regions
+		);
 	}//end burnOfficeMedia()
 
 	/**
-	 * Write the `_anonymized` sibling, overwriting an earlier one.
+	 * Whether a type is a document whose embedded images this seam burns: DOCX, ODT or PDF.
 	 *
-	 * @param File   $file  The source file.
-	 * @param string $bytes The redacted content.
+	 * @param string $mimeType The type.
 	 *
-	 * @return File The sibling.
+	 * @return bool True when the images inside such a file are burned.
+	 *
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
 	 */
-	private function writeSibling(File $file, string $bytes): File {
-		$burned = $bytes;
+	public function burnsEmbeddedImages(string $mimeType): bool {
+		return $this->burns->burnsEmbeddedImages(mimeType: $mimeType);
+	}//end burnsEmbeddedImages()
 
-		$parent = $file->getParent();
-		$name = $this->anonymizedName(name: $file->getName());
-		if ($parent->nodeExists($name) === true) {
-			$existing = $parent->get($name);
-			if ($existing instanceof File) {
-				$existing->putContent($burned);
-				return $existing;
-			}
-		}
-
-		return $parent->newFile($name, $burned);
-	}//end writeSibling()
+	/**
+	 * Burn the regions into the images inside a document's bytes.
+	 *
+	 * The text path writes the `_anonymized` document first; this burns the
+	 * decided image regions into that output, so text and images come out of one
+	 * call. A DOCX or ODT goes through its media parts, a PDF through the image
+	 * XObject of each addressed page. Nothing is returned unless every region was burned.
+	 *
+	 * @param string            $bytes    The document, after its text was replaced.
+	 * @param string            $mimeType Its type (DOCX, ODT or PDF).
+	 * @param list<ImageRegion> $regions  The decided regions.
+	 * @param string            $fileName The source name, for the refusal.
+	 *
+	 * @throws ImageRegionNotBurnableException When the type has no images this seam burns, or a region cannot be burned.
+	 *
+	 * @return string The document with the affected images replaced.
+	 *
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
+	 */
+	public function burnEmbeddedImages(string $bytes, string $mimeType, array $regions, string $fileName): string {
+		return $this->burns->burnEmbeddedImages(
+			document: new EmbeddedImageDocument(bytes: $bytes, mimeType: $mimeType, fileName: $fileName),
+			regions: $regions
+		);
+	}//end burnEmbeddedImages()
 
 	/**
 	 * Map the file's detected text entities to boxes and store page and box on each relation.
@@ -293,193 +322,41 @@ class ImageRedactionService {
 		$places = [];
 		$seen = [];
 		$regions = [];
-		foreach ($this->relations->findEntitiesForFile($fileId) as $row) {
+		foreach ($this->records->relations->findEntitiesForFile($fileId) as $row) {
 			$value = (string)($row['entity_value'] ?? '');
-			if (isset($places[$value]) === false) {
-				$places[$value] = $this->locator->locate(value: $value, words: $words);
-			}
-
+			$places[$value] ??= $this->tools->locator->locate(value: $value, words: $words);
 			$nth = ($seen[$value] ?? 0);
 			$seen[$value] = ($nth + 1);
-			if (isset($places[$value][$nth]) === false) {
-				continue;
+			if (isset($places[$value][$nth]) === true) {
+				$regions[] = $this->placeTextRelation(row: $row, place: $places[$value][$nth]);
 			}
-
-			$place = $places[$value][$nth];
-			$relation = $this->relations->find((int)$row['relation_id']);
-			$relation->setPage($place['page']);
-			$relation->setBox($place['box']);
-			$this->relations->update($relation);
-
-			$regions[] = new ImageRegion(
-				page: $place['page'],
-				box: $place['box'],
-				entityType: (string)($row['entity_type'] ?? ''),
-				confidence: (float)($row['confidence'] ?? 0.0),
-				source: ImageRegion::SOURCE_OCR,
-				relationId: (int)$row['relation_id']
-			);
-		}//end foreach
+		}
 
 		return $regions;
 	}//end textRegions()
 
 	/**
-	 * Run one detector over the file.
+	 * Store page and box on a text entity's relation and return its region.
 	 *
-	 * @param IImageRegionDetector $detector The detector.
-	 * @param File                 $file     The file.
-	 * @param string               $mimeType Its MIME type.
+	 * @param array<string, mixed>                                                      $row   The relation row.
+	 * @param array{page: int|null, box: array{x: float, y: float, w: float, h: float}} $place Where its value appears.
 	 *
-	 * @return array{status: string, reason: ?string, regions: list<ImageRegion>} The run.
+	 * @return ImageRegion The located region.
 	 */
-	private function runDetector(IImageRegionDetector $detector, File $file, string $mimeType): array {
-		if ($detector->isInstalled() === false) {
-			return ['status' => ImageDetection::DETECTOR_NOT_INSTALLED, 'reason' => 'not-installed', 'regions' => []];
-		}
+	private function placeTextRelation(array $row, array $place): ImageRegion {
+		$relation = $this->records->relations->find((int)$row['relation_id']);
+		$relation->setPage($place['page']);
+		$relation->setBox($place['box']);
+		$this->records->relations->update($relation);
 
-		if (in_array($mimeType, self::STANDALONE_TYPES, true) === false) {
-			return [
-				'status' => ImageDetection::DETECTOR_FAILED,
-				'reason' => sprintf('page images of %s files are not handed to detectors yet', $mimeType),
-				'regions' => [],
-			];
-		}
-
-		try {
-			$answer = $detector->detect(imageBytes: (string)$file->getContent(), page: null);
-			$source = $answer['detector']['name'] . ' ' . $answer['detector']['version'];
-			$regions = [];
-			foreach ($answer['regions'] as $region) {
-				$regions[] = ImageRegion::fromDetector(region: $region, source: $source);
-			}
-		} catch (Throwable $e) {
-			return ['status' => ImageDetection::DETECTOR_FAILED, 'reason' => $e->getMessage(), 'regions' => []];
-		}
-
-		return ['status' => ImageDetection::DETECTOR_RAN, 'reason' => null, 'regions' => $regions];
-	}//end runDetector()
-
-	/**
-	 * Store a detector's region as an EntityRelation, once per file.
-	 *
-	 * @param ImageRegion $region  The region.
-	 * @param int         $fileId  The file.
-	 * @param int         $chunkId The file's metadata chunk, which holds its OCR words.
-	 *
-	 * @return ImageRegion The region with its relation.
-	 */
-	private function storeDetectorRegion(ImageRegion $region, int $fileId, int $chunkId): ImageRegion {
-		$entity = $this->regionEntity(region: $region);
-		foreach ($this->relations->findByEntityId((int)$entity->getId()) as $existing) {
-			if ($existing->getFileId() === $fileId) {
-				return $region->withRelation(relationId: (int)$existing->getId());
-			}
-		}
-
-		$relation = new EntityRelation();
-		$relation->setEntityId((int)$entity->getId());
-		$relation->setChunkId($chunkId);
-		$relation->setFileId($fileId);
-		$relation->setPositionStart(0);
-		$relation->setPositionEnd(0);
-		$relation->setConfidence($region->confidence);
-		$relation->setDetectionMethod(mb_substr($region->source, 0, 50));
-		$relation->setPage($region->page);
-		$relation->setBox($region->box);
-		$relation->setCreatedAt(new DateTime());
-		$stored = $this->relations->insert($relation);
-
-		return $region->withRelation(relationId: (int)$stored->getId());
-	}//end storeDetectorRegion()
-
-	/**
-	 * The entity a detector region stands for: its type at its place.
-	 *
-	 * @param ImageRegion $region The region.
-	 *
-	 * @return GdprEntity The entity.
-	 */
-	private function regionEntity(ImageRegion $region): GdprEntity {
-		$value = sprintf(
-			'%s region p%d %.4F,%.4F,%.4F,%.4F',
-			$region->entityType,
-			($region->page ?? 1),
-			$region->box['x'],
-			$region->box['y'],
-			$region->box['w'],
-			$region->box['h']
+		return new ImageRegion(
+			page: $place['page'],
+			box: $place['box'],
+			entityType: (string)($row['entity_type'] ?? ''),
+			confidence: (float)($row['confidence'] ?? 0.0),
+			source: ImageRegion::SOURCE_OCR,
+			relationId: (int)$row['relation_id']
 		);
-		$existing = $this->entities->findOneByValueAndType($value, $region->entityType);
-		if ($existing !== null) {
-			return $existing;
-		}
+	}//end placeTextRelation()
 
-		$entity = new GdprEntity();
-		$entity->setUuid((string)Uuid::v4());
-		$entity->setType($region->entityType);
-		$entity->setValue($value);
-		$entity->setCategory(EntityRecognitionHandler::getCategoryForType(type: $region->entityType));
-		$entity->setDetectedAt(new DateTime());
-		$entity->setUpdatedAt(new DateTime());
-
-		return $this->entities->insert($entity);
-	}//end regionEntity()
-
-	/**
-	 * The entity type of a stored relation.
-	 *
-	 * @param EntityRelation $relation The relation.
-	 *
-	 * @return string The type, or '' when the entity is gone.
-	 */
-	private function entityTypeOf(EntityRelation $relation): string {
-		try {
-			return (string)$this->entities->find((int)$relation->getEntityId())->getType();
-		} catch (Throwable $e) {
-			return '';
-		}
-	}//end entityTypeOf()
-
-	/**
-	 * The file's metadata chunk id and the OCR words it carries.
-	 *
-	 * @param int $fileId The file.
-	 *
-	 * @return array{chunkId: int|null, words: list<array{text: string, page: int|null,
-	 *     box: array{x: float, y: float, w: float, h: float}}>} The chunk and words.
-	 */
-	private function ocrWordsOf(int $fileId): array {
-		foreach ($this->chunks->findBySource(sourceType: 'file', sourceId: $fileId) as $chunk) {
-			if ($chunk->getChunkIndex() !== -1) {
-				continue;
-			}
-
-			$words = ($chunk->getPositionReference()['ocrWords'] ?? null);
-			if (is_array($words) === false) {
-				$words = [];
-			}
-
-			return ['chunkId' => (int)$chunk->getId(), 'words' => OcrWords::normalise(words: $words)];
-		}
-
-		return ['chunkId' => null, 'words' => []];
-	}//end ocrWordsOf()
-
-	/**
-	 * `<name>_anonymized.<ext>`, the name the text path writes.
-	 *
-	 * @param string $name The file name.
-	 *
-	 * @return string The output name.
-	 */
-	private function anonymizedName(string $name): string {
-		$extension = pathinfo($name, PATHINFO_EXTENSION);
-		$out = pathinfo($name, PATHINFO_FILENAME) . '_anonymized';
-		if ($extension !== '') {
-			$out .= '.' . $extension;
-		}
-
-		return $out;
-	}//end anonymizedName()
 }//end class

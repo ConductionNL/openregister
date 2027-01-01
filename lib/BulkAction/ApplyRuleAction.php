@@ -78,6 +78,7 @@ class ApplyRuleAction implements ApplyRuleActionInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function getId(): string {
 		return self::ID;
 	}//end getId()
@@ -89,6 +90,7 @@ class ApplyRuleAction implements ApplyRuleActionInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function getLabel(): string {
 		return 'Apply a rule';
 	}//end getLabel()
@@ -100,6 +102,7 @@ class ApplyRuleAction implements ApplyRuleActionInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return 'Runs one declared rule over objects that already exist and writes what it derives. '
 			. 'Objects the rule already agrees with are skipped.';
@@ -116,6 +119,7 @@ class ApplyRuleAction implements ApplyRuleActionInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function requiresJustification(): bool {
 		return true;
 	}//end requiresJustification()
@@ -130,6 +134,7 @@ class ApplyRuleAction implements ApplyRuleActionInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function getGuards(): array {
 		return [self::GUARD_HOMOGENEITY];
 	}//end getGuards()
@@ -145,11 +150,9 @@ class ApplyRuleAction implements ApplyRuleActionInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function validateParameters(array $parameters): void {
-		$schema = ($parameters['schema'] ?? null);
-		$ruleId = ($parameters['ruleId'] ?? null);
-
-		if (is_string($schema) === false || $schema === '' || is_string($ruleId) === false || $ruleId === '') {
+		if (self::isFilled(value: ($parameters['schema'] ?? null)) === false || self::isFilled(value: ($parameters['ruleId'] ?? null)) === false) {
 			throw new InvalidArgumentException(
 				'The action ' . self::ID . ' needs a "schema" and the "ruleId" of a rule that schema declares.'
 			);
@@ -157,10 +160,21 @@ class ApplyRuleAction implements ApplyRuleActionInterface {
 
 		if ($this->ruleFor(parameters: $parameters) === null) {
 			throw new InvalidArgumentException(
-				sprintf('Schema "%s" declares no rule "%s".', $schema, $ruleId)
+				sprintf('Schema "%s" declares no rule "%s".', $parameters['schema'], $parameters['ruleId'])
 			);
 		}
 	}//end validateParameters()
+
+	/**
+	 * Whether a parameter is a non-empty string.
+	 *
+	 * @param mixed $value The parameter.
+	 *
+	 * @return bool True for a non-empty string.
+	 */
+	private static function isFilled(mixed $value): bool {
+		return is_string($value) === true && $value !== '';
+	}//end isFilled()
 
 	/**
 	 * Rehearse or make the write for one object.
@@ -223,9 +237,6 @@ class ApplyRuleAction implements ApplyRuleActionInterface {
 	 */
 	private function replay(BulkStep $step, RuleDescriptor $rule): BulkActionResult {
 		$current = $step->object->getObject();
-		if (is_array($current) === false) {
-			$current = [];
-		}
 
 		try {
 			// No SequenceContext: a replay must never reserve a running number.
@@ -239,12 +250,24 @@ class ApplyRuleAction implements ApplyRuleActionInterface {
 			return BulkActionResult::skipped(reason: 'The object already carries the value this rule derives.');
 		}
 
+		return $this->rehearseOrWrite(step: $step, patch: [$key => $value]);
+	}//end replay()
+
+	/**
+	 * On a rehearsal, report that the rule would write; on a commit, write what it derives.
+	 *
+	 * @param BulkStep             $step  The member, rehearsal or commit, and the actor.
+	 * @param array<string, mixed> $patch The derived value under the rule's key.
+	 *
+	 * @return BulkActionResult What happened, or what would happen.
+	 */
+	private function rehearseOrWrite(BulkStep $step, array $patch): BulkActionResult {
 		if ($step->commit === false) {
 			return BulkActionResult::applied();
 		}
 
-		return $this->write(step: $step, patch: [$key => $value]);
-	}//end replay()
+		return $this->write(step: $step, patch: $patch);
+	}//end rehearseOrWrite()
 
 	/**
 	 * Write the derived value onto one object.
@@ -259,24 +282,12 @@ class ApplyRuleAction implements ApplyRuleActionInterface {
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private function write(BulkStep $step, array $patch): BulkActionResult {
-		$object = $step->object;
 		try {
-			$this->access->objects->patchObject(
-				patch: new ObjectPatch(
-					objectId: (string)$object->getUuid(),
-					data: $patch,
-					target: new ObjectFindTarget(register: $object->getRegister(), schema: $object->getSchema()),
-					currentUser: $step->actor
-				)
-			);
+			$this->access->objects->patchObject(patch: self::objectPatch(step: $step, patch: $patch));
 		} catch (Throwable $failure) {
 			$this->access->logger->warning(
 				message: '[ApplyRuleAction] Write failed for object',
-				context: [
-					'action' => self::ID,
-					'object' => $object->getUuid(),
-					'error' => $failure->getMessage(),
-				]
+				context: ['action' => self::ID, 'object' => $step->object->getUuid(), 'error' => $failure->getMessage()]
 			);
 
 			return BulkActionResult::failed(message: $failure->getMessage());
@@ -284,6 +295,27 @@ class ApplyRuleAction implements ApplyRuleActionInterface {
 
 		return BulkActionResult::applied();
 	}//end write()
+
+	/**
+	 * The patch that writes the derived value onto the member, as the job's user.
+	 *
+	 * @param BulkStep             $step  The member and the user the job runs as.
+	 * @param array<string, mixed> $patch The merge patch.
+	 *
+	 * @return ObjectPatch The patch.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	private static function objectPatch(BulkStep $step, array $patch): ObjectPatch {
+		$object = $step->object;
+
+		return new ObjectPatch(
+			objectId: (string)$object->getUuid(),
+			data: $patch,
+			target: new ObjectFindTarget(register: $object->getRegister(), schema: $object->getSchema()),
+			currentUser: $step->actor
+		);
+	}//end objectPatch()
 
 	/**
 	 * The rule the job's parameters name, or null when they name none.

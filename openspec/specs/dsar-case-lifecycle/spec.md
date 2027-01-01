@@ -20,10 +20,12 @@ Every transition MUST be audited through the existing immutable hash-chained aud
 - **WHEN** a case in an intermediate state is advanced by a declared transition (e.g. `assign` then `collectEvidence`)
 - **THEN** the case `status` MUST change to the transition's target state
 - **AND** the transition MUST be recorded in the object's immutable audit trail
+- @e2e exclude covered in part by tests/Unit/Settings/DsarRegisterJsonTest.php::testAssignThenCollectEvidenceAdvancesTheCaseThroughItsDeclaredStates (phpunit, the shipped register JSON): `assign` then `collectEvidence` take a received case to `verifying` and then `evidence-collection`, and neither is open to a case that skipped the step before; the audit-trail entry is the lifecycle engine's and is not asserted there
 
 #### Scenario: Initial and final semantics are preserved
 - **WHEN** the extended lifecycle is imported
 - **THEN** the initial state MUST remain `received` and the final states MUST remain `fulfilled`, `refused`, and `closed`
+- @e2e exclude covered by tests/Unit/Settings/DsarRegisterJsonTest.php::testTheCaseLifecycleKeepsItsInitialAndFinalStates (phpunit, the shipped register JSON)
 
 #### Scenario: State set is config, not hard-coded
 - **WHEN** an operator adds or renames a case state in the register configuration
@@ -43,10 +45,12 @@ express a required-field precondition natively, as declarative config.
 #### Scenario: Finalise denial is blocked without a regulator reference
 - **WHEN** a handler attempts `finaliseDenial` on a case whose `regulatorReference` is empty
 - **THEN** the transition MUST be refused and the case MUST NOT enter the finalised-denial outcome
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Gdpr\Lifecycle\DenialFinaliseGuardTest::testFinaliseBlockedWithoutRegulatorReference
 
 #### Scenario: Finalise denial succeeds once the reference is recorded
 - **WHEN** a handler records a `regulatorReference` and then attempts `finaliseDenial`
 - **THEN** the transition MUST succeed and the case MUST reach the `refused` final state with the ground and reference persisted
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Gdpr\Lifecycle\DenialFinaliseGuardTest::testFinaliseAllowedWithRegulatorReference (the guard allows finalise once the reference is present) and phpunit:Settings\DsarRegisterJsonTest::testFinaliseDenialReachesRefusedBehindTheDenialGuard (the shipped lifecycle takes finaliseDenial from denial-drafted to the final refused state through that guard)
 
 #### Scenario: Drafting a denial does not require the reference
 - **WHEN** a handler runs `draftDenial` recording a `denialGround` but no `regulatorReference`

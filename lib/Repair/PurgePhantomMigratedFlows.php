@@ -148,6 +148,7 @@ class PurgePhantomMigratedFlows implements IRepairStep {
 	 *
 	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Remove non-flow rows copied into the flow table by the mis-scoped flow migration';
 	}//end getName()
@@ -164,11 +165,15 @@ class PurgePhantomMigratedFlows implements IRepairStep {
 	 *
 	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$purge = new PhantomFlowPurgeRun();
 
 		try {
-			foreach ($this->migratedFlows() as $flow) {
+			// Read every candidate BEFORE deleting any: the walk pages by
+			// offset, and a page of deletions would slide the next rows under
+			// the offset already passed, so they would never be seen.
+			foreach (iterator_to_array($this->migratedFlows(), false) as $flow) {
 				$this->triage(flow: $flow, purge: $purge);
 			}
 		} catch (Throwable $e) {
@@ -254,10 +259,7 @@ class PurgePhantomMigratedFlows implements IRepairStep {
 		$offset = 0;
 
 		while (true) {
-			$page = $this->flowMapper->findAllFlows(
-				selection: new FlowSelection(app: self::MIGRATED_APP),
-				query: new ListQuery(limit: self::PAGE, offset: $offset)
-			);
+			$page = $this->migratedPage(offset: $offset);
 
 			if (empty($page) === true) {
 				return;
@@ -272,6 +274,20 @@ class PurgePhantomMigratedFlows implements IRepairStep {
 			$offset += self::PAGE;
 		}
 	}//end migratedFlows()
+
+	/**
+	 * One page of the flows the migration wrote.
+	 *
+	 * @param int $offset Where the page starts.
+	 *
+	 * @return array The flows of that page; fewer than a page at the end.
+	 */
+	private function migratedPage(int $offset): array {
+		return $this->flowMapper->findAllFlows(
+			selection: new FlowSelection(app: self::MIGRATED_APP),
+			query: new ListQuery(limit: self::PAGE, offset: $offset)
+		);
+	}//end migratedPage()
 
 	/**
 	 * Whether this row has nothing to walk and nothing that could start it.

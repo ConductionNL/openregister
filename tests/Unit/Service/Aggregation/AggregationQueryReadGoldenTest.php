@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category  Test
- * @package   Unit\Service\Aggregation
+ * @package   OCA\OpenRegister\Tests\Unit\Service\Aggregation
  * @author    Conduction B.V. <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
@@ -19,22 +19,24 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Service\Aggregation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
+use OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each case reads a query (or calls a static helper) and records every
  * accessor. Compared with fixtures/aggregation-query-read-golden.json; set
  * UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery
- * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout
- * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryRules
- * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape::class)]
 class AggregationQueryReadGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/aggregation-query-read-golden.json';
 
@@ -51,21 +53,29 @@ class AggregationQueryReadGoldenTest extends TestCase {
 			))],
 			'metrics list with condition and alias' => [static fn () => self::read(AggregationQuery::create(
 				metric: 'count',
-				groupBy: ['fields' => ['x' => 'status', 'y' => 'kind']],
-				metrics: [
+				layout: new AggregationLayout(
+					groupBy: ['fields' => ['x' => 'status', 'y' => 'kind']],
+					metrics: [
 					['metric' => 'count'],
 					['metric' => 'sum', 'field' => 'amount', 'condition' => ['status' => 'open'], 'as' => 'openSum'],
 					['metric' => 'count', 'field' => '', 'condition' => [], 'as' => ''],
 					['metric' => 'avg', 'field' => 'x', 'as' => 5, 'condition' => 'str'],
 				]
+				)
 			))],
 			'one metric in list, list groupBy' => [static fn () => self::read(AggregationQuery::create(
 				metric: 'count',
-				groupBy: self::asGroupBy(['status', 'kind']),
-				metrics: [['metric' => 'max', 'field' => 'n', 'extra' => 1]]
+				layout: new AggregationLayout(
+					groupBy: self::asGroupBy(['status', 'kind']),
+					metrics: [['metric' => 'max', 'field' => 'n', 'extra' => 1]]
+				)
 			))],
-			'single field groupBy' => [static fn () => self::read(AggregationQuery::create(metric: 'min', field: 'n', groupBy: ['field' => 'status']))],
-			'cumulative date bucket' => [static fn () => self::read(AggregationQuery::create(metric: 'count', dateBucket: $bucket, cumulative: true))],
+			'single field groupBy' => [static fn () => self::read(
+				AggregationQuery::create(metric: 'min', field: 'n', layout: new AggregationLayout(groupBy: ['field' => 'status']))
+			)],
+			'cumulative date bucket' => [static fn () => self::read(
+				AggregationQuery::create(metric: 'count', layout: new AggregationLayout(dateBucket: $bucket, cumulative: true))
+			)],
 			'normaliseGroupByFields' => [static function (): array {
 				$shapes = [
 					null, 'status', 7, [], ['a', 'b'], ['fields' => ['k' => 'a', 'b']], ['fields' => 'a', 'field' => 'b'],

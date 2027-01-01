@@ -45,11 +45,13 @@ final readonly class TriggerFlowNodes {
 	 * @param TriggerObjectNodeInterface $triggerObject The "When an object changes" entry point.
 	 * @param TriggerScheduleNodeInterface $triggerSchedule The "On a schedule" entry point.
 	 * @param TriggerManualNodeInterface $triggerManual The "When someone runs it" entry point.
+	 * @param DateAndWebhookTriggerFlowNodes $dateAndWebhook The calendar and webhook entry points.
 	 */
 	public function __construct(
 		private TriggerObjectNodeInterface $triggerObject,
 		private TriggerScheduleNodeInterface $triggerSchedule,
 		private TriggerManualNodeInterface $triggerManual,
+		private DateAndWebhookTriggerFlowNodes $dateAndWebhook,
 	) {
 	}//end __construct()
 
@@ -63,6 +65,7 @@ final readonly class TriggerFlowNodes {
 			$this->triggerObject,
 			$this->triggerSchedule,
 			$this->triggerManual,
+			...$this->dateAndWebhook->nodes(),
 		];
 
 	}//end nodes()

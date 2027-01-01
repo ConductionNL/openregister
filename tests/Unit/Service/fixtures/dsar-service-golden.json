@@ -160,10 +160,8 @@
                 "warning",
                 "[DSAR] Matched object could not be loaded during vergetelheid",
                 {
-                    "object": {
-                        "object_id": 13,
-                        "object_uuid": "gone"
-                    }
+                    "objectId": 13,
+                    "objectUuid": "gone"
                 }
             ],
             [
@@ -182,10 +180,8 @@
                 "warning",
                 "[DSAR] Matched object could not be loaded during vergetelheid",
                 {
-                    "object": {
-                        "object_id": 14,
-                        "object_uuid": "broken"
-                    }
+                    "objectId": 14,
+                    "objectUuid": "broken"
                 }
             ],
             [
@@ -212,10 +208,8 @@
                 "warning",
                 "[DSAR] Soft-delete failed during vergetelheid",
                 {
-                    "object": {
-                        "object_id": 15,
-                        "object_uuid": "readonly"
-                    },
+                    "objectId": 15,
+                    "objectUuid": "readonly",
                     "error": "read only"
                 }
             ]
@@ -382,10 +376,8 @@
                 "warning",
                 "[DSAR] Matched object could not be loaded during vergetelheid",
                 {
-                    "object": {
-                        "object_id": 13,
-                        "object_uuid": "gone"
-                    }
+                    "objectId": 13,
+                    "objectUuid": "gone"
                 }
             ],
             [
@@ -404,10 +396,8 @@
                 "warning",
                 "[DSAR] Matched object could not be loaded during vergetelheid",
                 {
-                    "object": {
-                        "object_id": 14,
-                        "object_uuid": "broken"
-                    }
+                    "objectId": 14,
+                    "objectUuid": "broken"
                 }
             ],
             [
@@ -434,10 +424,8 @@
                 "warning",
                 "[DSAR] Soft-delete failed during vergetelheid",
                 {
-                    "object": {
-                        "object_id": 15,
-                        "object_uuid": "readonly"
-                    },
+                    "objectId": 15,
+                    "objectUuid": "readonly",
                     "error": "read only"
                 }
             ]
@@ -762,10 +750,8 @@
                 "warning",
                 "[DSAR] Matched object could not be loaded during vergetelheid",
                 {
-                    "object": {
-                        "object_id": 13,
-                        "object_uuid": "gone"
-                    }
+                    "objectId": 13,
+                    "objectUuid": "gone"
                 }
             ],
             [
@@ -784,10 +770,8 @@
                 "warning",
                 "[DSAR] Matched object could not be loaded during vergetelheid",
                 {
-                    "object": {
-                        "object_id": 14,
-                        "object_uuid": "broken"
-                    }
+                    "objectId": 14,
+                    "objectUuid": "broken"
                 }
             ],
             [
@@ -814,10 +798,8 @@
                 "warning",
                 "[DSAR] Soft-delete failed during vergetelheid",
                 {
-                    "object": {
-                        "object_id": 15,
-                        "object_uuid": "readonly"
-                    },
+                    "objectId": 15,
+                    "objectUuid": "readonly",
                     "error": "read only"
                 }
             ]
@@ -1188,10 +1170,8 @@
                 "warning",
                 "[DSAR] Matched object could not be loaded during vergetelheid",
                 {
-                    "object": {
-                        "object_id": 13,
-                        "object_uuid": "gone"
-                    }
+                    "objectId": 13,
+                    "objectUuid": "gone"
                 }
             ],
             [
@@ -1210,10 +1190,8 @@
                 "warning",
                 "[DSAR] Matched object could not be loaded during vergetelheid",
                 {
-                    "object": {
-                        "object_id": 14,
-                        "object_uuid": "broken"
-                    }
+                    "objectId": 14,
+                    "objectUuid": "broken"
                 }
             ],
             [
@@ -1240,12 +1218,73 @@
                 "warning",
                 "[DSAR] Soft-delete failed during vergetelheid",
                 {
-                    "object": {
-                        "object_id": 15,
-                        "object_uuid": "readonly"
-                    },
+                    "objectId": 15,
+                    "objectUuid": "readonly",
                     "error": "read only"
                 }
+            ]
+        ]
+    },
+    "erase wildcard subject": {
+        "result": {
+            "subject": "%@%",
+            "type": null,
+            "dryRun": false,
+            "matchedCount": 0,
+            "erased": [],
+            "failed": [],
+            "withheld": [],
+            "complete": true,
+            "failedCount": 0,
+            "withheldCount": 0
+        },
+        "log": [
+            [
+                "qb.selectDistinct",
+                [
+                    [
+                        "e.id",
+                        "e.type",
+                        "e.value",
+                        "e.category",
+                        "e.detected_at",
+                        "r.object_id",
+                        "r.object_uuid",
+                        "r.register_id",
+                        "r.schema_id"
+                    ]
+                ]
+            ],
+            [
+                "qb.from",
+                [
+                    "openregister_entities",
+                    "e"
+                ]
+            ],
+            [
+                "qb.innerJoin",
+                [
+                    "e",
+                    "openregister_entity_relations",
+                    "r",
+                    "eq(r.entity_id,e.id)"
+                ]
+            ],
+            [
+                "qb.where",
+                [
+                    "isNotNull(r.object_id)"
+                ]
+            ],
+            [
+                "qb.andWhere",
+                [
+                    "iLike(e.value,:\\%@\\%)"
+                ]
+            ],
+            [
+                "closeCursor"
             ]
         ]
     },

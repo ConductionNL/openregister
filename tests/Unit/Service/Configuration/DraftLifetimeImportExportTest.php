@@ -13,13 +13,14 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-draft-lifetime-must-default-to-thirty-days-and-a-schema-must-be-able-to-change-it-or-opt-out
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-lifetime-must-default-to-thirty-days-and-a-schema-must-be-able-to-change-it-or-opt-out
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use GuzzleHttp\Client;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapper;
@@ -30,6 +31,9 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
+use OCA\OpenRegister\Service\Configuration\ExportHandlerLinked;
+use OCA\OpenRegister\Service\Configuration\ExportHandlerScoping;
+use OCA\OpenRegister\Service\Configuration\ExportHandlerMappers;
 use OCA\OpenRegister\Service\Configuration\ImportHandler;
 use OCA\OpenRegister\Service\Configuration\UploadHandler;
 use OCA\OpenRegister\Service\Object\DraftStatusPolicy;
@@ -87,7 +91,7 @@ class DraftLifetimeImportExportTest extends TestCase {
 		$this->schemaMapper->method('createFromArray')->willReturnCallback(
 			function (array $data): Schema {
 				$schema = new Schema();
-				$schema->hydrate($data);
+				CheckedSchema::settled($schema->hydrate($data));
 				$schema->setId($this->nextSchemaId);
 				$this->nextSchemaId++;
 				$this->created[(string)$schema->getSlug()] = $schema;
@@ -98,7 +102,7 @@ class DraftLifetimeImportExportTest extends TestCase {
 		$this->schemaMapper->method('updateFromArray')->willReturnCallback(
 			function (int $id, array $data): Schema {
 				$schema = new Schema();
-				$schema->hydrate($data);
+				CheckedSchema::settled($schema->hydrate($data));
 				$schema->setId($id);
 				$this->created[(string)$schema->getSlug()] = $schema;
 
@@ -124,24 +128,28 @@ class DraftLifetimeImportExportTest extends TestCase {
 				schemas: $this->schemaMapper,
 				tables: $objectEntityMapper
 			),
-			records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
-				configurations: $configurationMapper,
-				mappings: $mappingMapper,
-				appConfig: $appConfig
-			),
-			schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
-			logger: $logger,
-			appDataPath: '/tmp',
-			objectService: $this->createMock(ObjectService::class)
+			services: new \OCA\OpenRegister\Service\Configuration\ImportHandlerServices(
+				records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
+					configurations: $configurationMapper,
+					mappings: $mappingMapper,
+					appConfig: $appConfig
+				),
+				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
+				objectService: $this->createMock(ObjectService::class),
+				appDataPath: '/tmp',
+				logger: $logger
+			)
 		);
 
 		$this->exporter = new ExportHandler(
-			$this->schemaMapper,
-			$this->registerMapper,
-			$objectEntityMapper,
-			$configurationMapper,
-			$mappingMapper,
-			$logger
+			mappers: new ExportHandlerMappers(
+				schemas: $this->schemaMapper,
+				registers: $this->registerMapper,
+				objects: $objectEntityMapper,
+				configurations: $configurationMapper
+			),
+			linked: new ExportHandlerLinked(mappings: $mappingMapper, flows: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface::class)),
+			logger: $logger
 		);
 	}//end setUp()
 
@@ -205,6 +213,8 @@ class DraftLifetimeImportExportTest extends TestCase {
 
 	/**
 	 * Import keeps the lifetime, export writes it, and importing the export keeps it again.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#scenario-the-lifetime-and-the-opt-out-survive-an-import-and-an-export
 	 */
 	public function testTheLifetimeSurvivesImportExportAndReimport(): void {
 		$policy = new DraftStatusPolicy();

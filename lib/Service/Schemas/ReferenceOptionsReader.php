@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+ * @spec openspec/specs/runtime-schema-api/spec.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use OCA\OpenRegister\Support\FilterParams;
  * to somebody who had not yet chosen an organisation, and each of those is a
  * value they were never meant to browse.
  *
- * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+ * @spec openspec/specs/runtime-schema-api/spec.md
  */
 class ReferenceOptionsReader implements ReferenceOptionsReaderInterface {
 
@@ -70,11 +70,12 @@ class ReferenceOptionsReader implements ReferenceOptionsReaderInterface {
 	 *
 	 * @throws ReferenceFilterException When the declaration cannot be honoured.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
+	#[\Override]
 	public function plan(Schema $schema, ReferencePick $pick): array {
 		$property   = $pick->property;
-		$properties = ($schema->getProperties() ?? []);
+		$properties = $schema->getProperties();
 		$config     = ($properties[$property] ?? null);
 
 		if (is_array($config) === false) {
@@ -101,6 +102,7 @@ class ReferenceOptionsReader implements ReferenceOptionsReaderInterface {
 	 *
 	 * @return bool Whether options may be listed.
 	 */
+	#[\Override]
 	public function isAnswerable(array $plan): bool {
 		return (($plan['needs'] ?? []) === []);
 	}//end isAnswerable()
@@ -118,8 +120,9 @@ class ReferenceOptionsReader implements ReferenceOptionsReaderInterface {
 	 *
 	 * @return int The page size.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
+	#[\Override]
 	public function limitFor(mixed $requested): int {
 		if (is_numeric($requested) === false) {
 			return self::DEFAULT_LIMIT;
@@ -145,8 +148,9 @@ class ReferenceOptionsReader implements ReferenceOptionsReaderInterface {
 	 *
 	 * @return array<string, mixed> The query.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
+	#[\Override]
 	public function queryFor(array $plan, ListQuery $page): array {
 		$query = FilterParams::withoutResolvedReaderKeys(query: ($plan['filter'] ?? []));
 

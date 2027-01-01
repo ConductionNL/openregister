@@ -40,7 +40,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/notification-kinds-an-administrator-forces/specs/notificatie-engine/spec.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ namespace OCA\OpenRegister\Notifications\Service\Notification;
 /**
  * Applies an administrator's forced channels and internal-only rule.
  *
- * @spec openspec/changes/notification-kinds-an-administrator-forces/specs/notificatie-engine/spec.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 class ForcedChannelPolicy {
 
@@ -131,7 +131,7 @@ class ForcedChannelPolicy {
 	 * @return array{enabled:bool,channels:array<int,string>,forced:bool,reason:string,layer:string,refusal:string}
 	 *         What will be sent, on what, who decided it, and why nothing is sent when nothing is.
 	 *
-	 * @spec openspec/changes/notification-kinds-an-administrator-forces/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function decide(KindPreference $preference, RecipientAudience $audience): array {
 		$decision = $this->forcedOver(preference: $preference);
@@ -166,16 +166,9 @@ class ForcedChannelPolicy {
 	 * @return array{enabled:bool,channels:array<int,string>,forced:bool,reason:string,layer:string,refusal:string}
 	 */
 	private function forcedOver(KindPreference $preference): array {
-		$declaration = $preference->declaration;
+		$declaration    = $preference->declaration;
 		$forcedChannels = $this->channelsOf(value: ($declaration[self::FORCED]['channels'] ?? ($declaration[self::FORCED] ?? [])));
-		$decision = [
-			'enabled' => (($preference->resolved['enabled'] ?? true) === true),
-			'channels' => $this->channelsOf(value: ($preference->resolved['channels'] ?? [])),
-			'forced' => ($forcedChannels !== []),
-			'reason' => trim((string)($declaration[self::FORCED]['reason'] ?? '')),
-			'layer' => (string)($preference->resolved['source'] ?? 'schema-default'),
-			'refusal' => '',
-		];
+		$decision       = $this->preferred(preference: $preference, forced: ($forcedChannels !== []));
 		if ($decision['forced'] === true) {
 			$decision['channels'] = array_values(array_unique(array_merge($decision['channels'], $forcedChannels)));
 			$decision['enabled'] = true;
@@ -184,6 +177,25 @@ class ForcedChannelPolicy {
 
 		return $decision;
 	}//end forcedOver()
+
+	/**
+	 * The decision the resolved preference makes, before any forced channel is added.
+	 *
+	 * @param KindPreference $preference The resolved preference and the kind's declaration.
+	 * @param bool           $forced     Whether the kind forces a channel.
+	 *
+	 * @return array{enabled:bool,channels:array<int,string>,forced:bool,reason:string,layer:string,refusal:string}
+	 */
+	private function preferred(KindPreference $preference, bool $forced): array {
+		return [
+			'enabled' => (($preference->resolved['enabled'] ?? true) === true),
+			'channels' => $this->channelsOf(value: ($preference->resolved['channels'] ?? [])),
+			'forced' => $forced,
+			'reason' => trim((string)($preference->declaration[self::FORCED]['reason'] ?? '')),
+			'layer' => (string)($preference->resolved['source'] ?? 'schema-default'),
+			'refusal' => '',
+		];
+	}//end preferred()
 
 	/**
 	 * A decision is enabled only while it still has a channel to send on.
@@ -231,7 +243,7 @@ class ForcedChannelPolicy {
 	 *
 	 * @return array<int,array{code:string,message:string}> The refusals.
 	 *
-	 * @spec openspec/changes/notification-kinds-an-administrator-forces/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function validate(array $declaration): array {
 		$errors = [];
@@ -335,16 +347,27 @@ class ForcedChannelPolicy {
 
 		$channels = [];
 		foreach ($value as $channel) {
-			if (is_string($channel) === false) {
-				continue;
-			}
-
-			$channel = trim($channel);
-			if ($channel !== '' && in_array($channel, $channels, true) === false) {
-				$channels[] = $channel;
+			$name = self::channelName(channel: $channel);
+			if ($name !== '' && in_array($name, $channels, true) === false) {
+				$channels[] = $name;
 			}
 		}
 
 		return $channels;
 	}//end channelsOf()
+
+	/**
+	 * A channel entry as a trimmed name; empty for anything that is not a string.
+	 *
+	 * @param mixed $channel The entry.
+	 *
+	 * @return string The name, or the empty string.
+	 */
+	private static function channelName(mixed $channel): string {
+		if (is_string($channel) === false) {
+			return '';
+		}
+
+		return trim($channel);
+	}//end channelName()
 }//end class

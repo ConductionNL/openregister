@@ -32,14 +32,16 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Search;
 
 use OCA\OpenRegister\Search\SearchScopes;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Search\SearchScopes
- * @uses \OCA\OpenRegister\Search\SearchScopeTargets
  *
- * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md
+ * @spec openspec/specs/unified-search-provider/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Search\SearchScopes::class)]
+#[UsesClass(\OCA\OpenRegister\Search\SearchScopeTargets::class)]
 final class SearchScopesTest extends TestCase {
 
 	/**
@@ -58,7 +60,7 @@ final class SearchScopesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
 	public function testTheFourShapesAreParsed(): void {
 		$scopes = SearchScopes::parse('app:dossiq, register:dossiq ,schema:case,files');
@@ -75,7 +77,7 @@ final class SearchScopesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
 	public function testAListIsAcceptedToo(): void {
 		$scopes = SearchScopes::parse(['schema:case', 'schema:contact']);
@@ -86,9 +88,11 @@ final class SearchScopesTest extends TestCase {
 	/**
 	 * 🔴 A schema scope hides the other schemas.
 	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-a-schema-scope-hides-other-schemas
+	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
 	public function testASchemaScopeHidesTheOtherSchemas(): void {
 		self::assertSame(
@@ -102,7 +106,7 @@ final class SearchScopesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
 	public function testARegisterScopeKeepsItsSchemas(): void {
 		self::assertSame(
@@ -116,7 +120,7 @@ final class SearchScopesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
 	public function testTwoChipsAreAnOrRatherThanAnAnd(): void {
 		self::assertSame(
@@ -134,7 +138,7 @@ final class SearchScopesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
 	public function testAnAppScopeKeepsTheSchemasThatAppClaims(): void {
 		$schemas = [
@@ -154,7 +158,7 @@ final class SearchScopesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
 	public function testAnAppThatClaimsNothingKeepsNothing(): void {
 		self::assertSame([], SearchScopes::parse('app:nosuchapp')->narrowSchemas(self::SCHEMAS));
@@ -165,7 +169,7 @@ final class SearchScopesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
 	public function testAStoredSlugWithCapitalsIsStillNamed(): void {
 		$schemas = [
@@ -182,7 +186,7 @@ final class SearchScopesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
 	public function testFilesNarrowsNoSchema(): void {
 		$scopes = SearchScopes::parse('files');
@@ -205,7 +209,7 @@ final class SearchScopesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
 	public function testAnUnparseableScopeIsReportedAndNarrowsNothing(): void {
 		$scopes = SearchScopes::parse('colour:blue, schema:');
@@ -224,7 +228,7 @@ final class SearchScopesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
 	public function testNoScopeNarrowsNothing(): void {
 		foreach (['', null, [], '  ,  '] as $raw) {
@@ -242,7 +246,7 @@ final class SearchScopesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
 	public function testAScopeNamingNothingKeepsNothing(): void {
 		self::assertSame(
@@ -256,7 +260,7 @@ final class SearchScopesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
 	public function testCaseAndWhitespaceDoNotMatter(): void {
 		self::assertSame(

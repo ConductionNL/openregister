@@ -17,6 +17,9 @@ use OCP\App\IAppManager;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -91,16 +94,15 @@ class MapLinkServiceRefactorGoldenTestFavorites {
  * Pins what the MapLinkService operations return and do to the mapper, NC Maps
  * and the log, per scenario, against fixtures/map-link-refactor-golden.json.
  * Set UPDATE_GOLDEN=1 to rewrite it. linkedAt (the wall clock) is masked.
- *
- * @covers \OCA\OpenRegister\Service\MapLinkService
- * @uses \OCA\OpenRegister\Db\MapLink
- * @uses \OCA\OpenRegister\Db\ProcessingLogEntry
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Db\XwikiLink
- * @uses \OCA\OpenRegister\Service\LinkServiceRuntime
- * @uses \OCA\OpenRegister\Service\LinkTarget
- * @uses \OCA\OpenRegister\Service\PoiDraft
  */
+#[CoversClass(\OCA\OpenRegister\Service\MapLinkService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MapLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ProcessingLogEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\XwikiLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PoiDraft::class)]
 class MapLinkServiceRefactorGoldenTest extends TestCase {
 
 	/**
@@ -234,12 +236,12 @@ class MapLinkServiceRefactorGoldenTest extends TestCase {
 	}//end scenarios()
 
 	/**
-	 * @dataProvider scenarios
 	 *
 	 * @param \Closure $run The scenario.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testGolden(\Closure $run): void {
 		$this->calls = [];
 		MapLinkServiceRefactorGoldenTestFavorites::$log = [];

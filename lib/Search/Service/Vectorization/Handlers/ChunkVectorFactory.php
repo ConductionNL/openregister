@@ -40,6 +40,7 @@ final class ChunkVectorFactory implements ChunkVectorFactoryInterface {
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function forChunk(ChunkVectorSourceInterface $source, array $embeddingData): StoredVector {
 		return new StoredVector(
 			subject: new VectorSubject(entityType: (string)$source->sourceType(), entityId: (string)$source->sourceId()),

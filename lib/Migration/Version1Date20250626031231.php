@@ -39,30 +39,39 @@ class Version1Date20250626031231 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		// @var ISchemaWrapper $schema
 		$schema = $schemaClosure();
 
-		// Ensure the source field in openregister_registers table has proper default.
-		if ($schema->hasTable('openregister_registers') === true) {
-			$table = $schema->getTable('openregister_registers');
-			if ($table->hasColumn('source') === true) {
-				$column = $table->getColumn('source');
-				$column->setNotnull(false);
-				$column->setDefault('internal');
-			}
-		}
-
-		// Ensure the source field in openregister_schemas table has proper default.
-		if ($schema->hasTable('openregister_schemas') === true) {
-			$table = $schema->getTable('openregister_schemas');
-			if ($table->hasColumn('source') === true) {
-				$column = $table->getColumn('source');
-				$column->setNotnull(false);
-				$column->setDefault('internal');
-			}
+		// Ensure the source field in the registers and schemas tables has a proper default.
+		foreach (['openregister_registers', 'openregister_schemas'] as $tableName) {
+			$this->relaxSourceColumn(schema: $schema, tableName: $tableName);
 		}
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Make the table's source column nullable with the default `internal`, when the table and column exist.
+	 *
+	 * @param ISchemaWrapper $schema    The schema being changed.
+	 * @param string         $tableName The registers or schemas table.
+	 *
+	 * @return void
+	 */
+	private function relaxSourceColumn(ISchemaWrapper $schema, string $tableName): void {
+		if ($schema->hasTable($tableName) === false) {
+			return;
+		}
+
+		$table = $schema->getTable($tableName);
+		if ($table->hasColumn('source') === false) {
+			return;
+		}
+
+		$column = $table->getColumn('source');
+		$column->setNotnull(false);
+		$column->setDefault('internal');
+	}//end relaxSourceColumn()
 }//end class

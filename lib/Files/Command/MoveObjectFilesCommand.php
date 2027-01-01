@@ -29,6 +29,7 @@ use OCA\OpenRegister\Files\Repair\ObjectFileMoveCounts;
 use OCA\OpenRegister\Files\Service\File\ObjectFileMigration;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
 /**
@@ -56,9 +57,11 @@ class MoveObjectFilesCommand extends Command {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:files:move-to-account')
-			->setDescription(description: 'Move object files from people\'s homes into the OpenRegister account, keeping file ids');
+			->setDescription(description: 'Move object files from people\'s homes into the OpenRegister account, keeping file ids')
+			->addOption(name: 'dry-run', mode: InputOption::VALUE_NONE, description: 'Show what would move, and on which storage, without moving anything');
 	}//end configure()
 
 	/**
@@ -67,13 +70,17 @@ class MoveObjectFilesCommand extends Command {
 	 * @param InputInterface  $input  Input.
 	 * @param OutputInterface $output Output.
 	 *
-	 * @return int 0 when the move ran, 1 when it was refused.
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) Symfony's signature; the command takes no input.
+	 * @return int 0 when the move ran or was planned, 1 when it was refused.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
+		if ($input->getOption('dry-run') === true) {
+			$output->writeln((new ObjectFileMoveCounts())->planSentence(plan: $this->migration->plan()));
+			return 0;
+		}
+
 		$tally = $this->migration->run();
 
 		if ($tally['refused'] === true) {

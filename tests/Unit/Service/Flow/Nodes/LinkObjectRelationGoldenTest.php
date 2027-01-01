@@ -26,7 +26,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\Nodes\LinkObjectNode;
-use OCA\OpenRegister\Service\Handoff\HandoffService;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectHandoffInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IL10N;
 use OCP\IURLGenerator;
@@ -62,7 +62,7 @@ class LinkObjectRelationGoldenTest extends TestCase {
 	private function link(): LinkObjectNode {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
-		return new LinkObjectNode($this->objects, $this->createMock(HandoffService::class), $l10n, $this->createMock(IURLGenerator::class));
+		return new LinkObjectNode(new \OCA\OpenRegister\Service\Flow\Nodes\ObjectLinking(subjects: new \OCA\OpenRegister\Service\Flow\Nodes\LinkSubjects(l10n: $l10n, lookups: new \OCA\OpenRegister\Service\WriteCauseLookup()), ports: new \OCA\OpenRegister\Service\Flow\Nodes\LinkPorts(objects: $this->objects, handoffs: $this->createMock(ObjectHandoffInterface::class))), $l10n, $this->createMock(IURLGenerator::class));
 	}//end link()
 
 	private function object(string $uuid, array $data): ObjectEntity {

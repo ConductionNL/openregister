@@ -21,6 +21,7 @@ namespace OCA\OpenRegister\Files\Service\File;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\ReadableFileHitsInterface;
 use OCA\OpenRegister\Service\FileReaderInterface;
+use OCP\Files\File;
 use OCP\Files\Folder;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -70,22 +71,51 @@ class FileReadScope implements ReadableFileHitsInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-hybrid-document-search/tasks.md
 	 */
+	#[\Override]
 	public function readableResults(array $results): array {
-		$user = $this->tree->userSession->getUser();
-		if ($user === null || $results === []) {
+		if ($results === []) {
 			return [];
 		}
 
+		$userFolder = $this->callerFolder();
+		if ($userFolder === null) {
+			return [];
+		}
+
+		return $this->readableIn(userFolder: $userFolder, results: $results);
+	}//end readableResults()
+
+	/**
+	 * The signed-in caller's file tree, or null when there is no caller or no tree.
+	 *
+	 * @return Folder|null The caller's file tree.
+	 */
+	private function callerFolder(): ?Folder {
+		$user = $this->tree->userSession->getUser();
+		if ($user === null) {
+			return null;
+		}
+
 		try {
-			$userFolder = $this->tree->rootFolder->getUserFolder($user->getUID());
+			return $this->tree->rootFolder->getUserFolder($user->getUID());
 		} catch (Throwable $e) {
 			$this->logger->debug(
 				message: '[FileReadScope] No file tree for the caller, nothing is readable',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
 			);
-			return [];
+			return null;
 		}
+	}//end callerFolder()
 
+	/**
+	 * The hits whose file resolves for the caller, each file looked up once.
+	 *
+	 * @param Folder                           $userFolder The caller's file tree.
+	 * @param array<int, array<string, mixed>> $results    Hits carrying `entity_type` and `entity_id`.
+	 *
+	 * @return array<int, array<string, mixed>> The readable hits, in their original order.
+	 */
+	private function readableIn(Folder $userFolder, array $results): array {
 		$verdicts = [];
 		$readable = [];
 		foreach ($results as $result) {
@@ -94,17 +124,14 @@ class FileReadScope implements ReadableFileHitsInterface {
 				continue;
 			}
 
-			if (array_key_exists($fileId, $verdicts) === false) {
-				$verdicts[$fileId] = $this->mayRead(userFolder: $userFolder, fileId: $fileId);
-			}
-
+			$verdicts[$fileId] ??= $this->mayRead(userFolder: $userFolder, fileId: $fileId);
 			if ($verdicts[$fileId] === true) {
 				$readable[] = $result;
 			}
 		}
 
 		return $readable;
-	}//end readableResults()
+	}//end readableIn()
 
 	/**
 	 * Whether the caller may read one file.
@@ -145,7 +172,17 @@ class FileReadScope implements ReadableFileHitsInterface {
 			return null;
 		}
 
-		$entityId = ($result['entity_id'] ?? null);
+		return $this->numericId(entityId: ($result['entity_id'] ?? null));
+	}//end fileIdOf()
+
+	/**
+	 * An entity id as a file id: an int, or a string of digits; null otherwise.
+	 *
+	 * @param mixed $entityId The hit's `entity_id`.
+	 *
+	 * @return int|null The file id.
+	 */
+	private function numericId(mixed $entityId): ?int {
 		if (is_int($entityId) === true) {
 			return $entityId;
 		}
@@ -155,7 +192,7 @@ class FileReadScope implements ReadableFileHitsInterface {
 		}
 
 		return null;
-	}//end fileIdOf()
+	}//end numericId()
 
 	/**
 	 * Whether the file resolves in the caller's own file tree.
@@ -171,14 +208,7 @@ class FileReadScope implements ReadableFileHitsInterface {
 		}
 
 		try {
-			// An object's file is answered by the object's read rule: it sits
-			// in the openregister account's home, never in the caller's tree.
-			$managed = $this->managedFileVerdict(fileId: $fileId);
-			if ($managed !== null) {
-				return $managed;
-			}
-
-			return $userFolder->getFirstNodeById($fileId) !== null;
+			return $this->resolves(userFolder: $userFolder, fileId: $fileId);
 		} catch (Throwable $e) {
 			$this->logger->debug(
 				message: '[FileReadScope] File lookup failed, treating the file as unreadable',
@@ -187,6 +217,26 @@ class FileReadScope implements ReadableFileHitsInterface {
 			return false;
 		}
 	}//end mayRead()
+
+	/**
+	 * Whether the file is readable by the object's read rule, or else resolves in the caller's own file tree.
+	 *
+	 * An object's file is answered by the object's read rule: it sits in the openregister account's home,
+	 * never in the caller's tree.
+	 *
+	 * @param Folder $userFolder The caller's file tree.
+	 * @param int    $fileId     The file id.
+	 *
+	 * @return bool True when the caller can open it.
+	 */
+	private function resolves(Folder $userFolder, int $fileId): bool {
+		$managed = $this->managedFileVerdict(fileId: $fileId);
+		if ($managed !== null) {
+			return $managed;
+		}
+
+		return $userFolder->getFirstNodeById($fileId) !== null;
+	}//end resolves()
 
 	/**
 	 * The object rule's verdict on an object's file, or null for any other file.
@@ -198,20 +248,44 @@ class FileReadScope implements ReadableFileHitsInterface {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	private function managedFileVerdict(int $fileId): ?bool {
-		if ($this->fileService === null || $this->rules->objectFileAccess === null) {
+		if ($this->rules->objectFileAccess === null) {
 			return null;
 		}
 
-		$file = $this->fileService->getFileById(fileId: $fileId);
-		if ($file === null || $this->fileService->isManagedFile(node: $file) === false) {
+		$file = $this->managedFile(fileId: $fileId);
+		if ($file === null) {
 			return null;
 		}
 
-		$object = $this->fileService->findObjectForFile(file: $file);
+		// A managed file was found through the reader, so it is set here.
+		$object = $this->fileService?->findObjectForFile(file: $file);
 		if ($object === null) {
 			return false;
 		}
 
 		return $this->rules->objectFileAccess->mayRead(object: $object);
 	}//end managedFileVerdict()
+
+	/**
+	 * The file with this id when it lives in the object store, else null.
+	 *
+	 * Without the object-store reader no file is an object's file.
+	 *
+	 * @param int $fileId The file id.
+	 *
+	 * @return File|null The object's file.
+	 */
+	private function managedFile(int $fileId): ?File {
+		$reader = $this->fileService;
+		if ($reader === null) {
+			return null;
+		}
+
+		$file = $reader->getFileById(fileId: $fileId);
+		if ($file === null || $reader->isManagedFile(node: $file) === false) {
+			return null;
+		}
+
+		return $file;
+	}//end managedFile()
 }//end class

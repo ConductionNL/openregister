@@ -24,13 +24,12 @@ namespace OCA\OpenRegister\BackgroundJob;
 
 use DateInterval;
 use DateTime;
+use DateTimeImmutable;
 use Exception;
-use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
-use OCA\OpenRegister\Db\ProcessingLogMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditActor;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditChange;
 use OCP\BackgroundJob\TimedJob;
-use OCP\IAppConfig;
-use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
 use Throwable;
 use OCA\OpenRegister\BackgroundJob\Support\ProcessingLogRetentionStores;
@@ -70,51 +69,18 @@ class ProcessingLogRetentionJob extends TimedJob {
 	public const ACTION_PRUNED = 'processing-log.pruned';
 
 	/**
-	 * Deletes expired entries.
-	 *
-	 * @var ProcessingLogMapperInterface
-	 */
-	private readonly ProcessingLogMapperInterface $entries;
-
-	/**
-	 * Holds the record of each purge.
-	 *
-	 * @var AuditTrailMapperInterface
-	 */
-	private readonly AuditTrailMapperInterface $auditTrail;
-
-	/**
-	 * Config, taken from the ConfiguredJobRuntime.
-	 *
-	 * @var IAppConfig
-	 */
-	private readonly IAppConfig $config;
-
-	/**
-	 * Logger, taken from the ConfiguredJobRuntime.
-	 *
-	 * @var LoggerInterface
-	 */
-	private readonly LoggerInterface $logger;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param ConfiguredJobRuntime $runtime The job runtime: scheduler clock, app settings and run log.
 	 * @param ProcessingLogRetentionStores $stores Processing log and the audit trail of each purge.
 	 */
 	public function __construct(
-		ConfiguredJobRuntime $runtime,
-		ProcessingLogRetentionStores $stores,
+		private readonly ConfiguredJobRuntime $runtime,
+		private readonly ProcessingLogRetentionStores $stores,
 	) {
-		$this->logger = $runtime->logger;
-		$this->config = $runtime->appConfig;
-		$this->entries = $stores->entries;
-		$this->auditTrail = $stores->auditTrail;
 		parent::__construct(time: $runtime->time);
 
 		$this->setInterval(seconds: 86400);
-
 	}//end __construct()
 
 	/**
@@ -128,6 +94,7 @@ class ProcessingLogRetentionJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$retention = $this->retention();
 		$cutoff = $this->cutoff(retention: $retention);
@@ -137,7 +104,7 @@ class ProcessingLogRetentionJob extends TimedJob {
 			return;
 		}
 
-		$this->logger->info(
+		$this->runtime->logger->info(
 			message: '[ProcessingLogRetention] Pruned expired entries',
 			context: ['retention' => $retention, 'cutoff' => $cutoff->format('c'), 'deleted' => $deleted]
 		);
@@ -157,9 +124,9 @@ class ProcessingLogRetentionJob extends TimedJob {
 	 */
 	private function prunedCount(DateTime $cutoff): ?int {
 		try {
-			return $this->entries->deleteCreatedBefore(cutoff: $cutoff);
+			return $this->stores->entries->deleteCreatedBefore(cutoff: $cutoff);
 		} catch (Throwable $e) {
-			$this->logger->error(
+			$this->runtime->logger->error(
 				message: '[ProcessingLogRetention] Prune failed: ' . $e->getMessage(),
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
@@ -176,7 +143,7 @@ class ProcessingLogRetentionJob extends TimedJob {
 	 * @return string The ISO 8601 duration.
 	 */
 	private function retention(): string {
-		$configured = $this->config->getValueString(self::APP_ID, self::CONFIG_KEY, self::DEFAULT_RETENTION);
+		$configured = $this->runtime->appConfig->getValueString(self::APP_ID, self::CONFIG_KEY, self::DEFAULT_RETENTION);
 
 		try {
 			$now = $this->time->getDateTime();
@@ -184,7 +151,7 @@ class ProcessingLogRetentionJob extends TimedJob {
 				return $configured;
 			}
 		} catch (Exception $e) {
-			$this->logger->warning(
+			$this->runtime->logger->warning(
 				message: '[ProcessingLogRetention] Unreadable retention, using the default: ' . $e->getMessage(),
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
@@ -215,9 +182,9 @@ class ProcessingLogRetentionJob extends TimedJob {
 		$row = $this->purgeRow(prune: $prune);
 
 		try {
-			$this->auditTrail->insertAuditTrails(entries: [$row]);
+			$this->stores->auditTrail->writeAuditEntries(entries: [$row]);
 		} catch (Throwable $e) {
-			$this->logger->error(
+			$this->runtime->logger->error(
 				message: '[ProcessingLogRetention] Entries were pruned but the purge was not recorded: ' . $e->getMessage(),
 				context: $prune->recorded()
 			);
@@ -225,20 +192,21 @@ class ProcessingLogRetentionJob extends TimedJob {
 	}//end recordPurge()
 
 	/**
-	 * The audit-trail row that records a prune.
+	 * The audit-trail entry that records a prune, by the system, dated now.
 	 *
 	 * @param ProcessingLogPrune $prune The prune.
 	 *
-	 * @return AuditTrail
+	 * @return AuditEntry
 	 */
-	private function purgeRow(ProcessingLogPrune $prune): AuditTrail {
-		$row = new AuditTrail();
-		$row->setUuid(Uuid::v4()->toRfc4122());
-		$row->setAction(self::ACTION_PRUNED);
-		$row->setUser('system');
-		$row->setUserName('System');
-		$row->setChanged($prune->recorded());
-		$row->setCreated($this->time->getDateTime());
-		return $row;
+	private function purgeRow(ProcessingLogPrune $prune): AuditEntry {
+		return new AuditEntry(
+			uuid: Uuid::v4()->toRfc4122(),
+			change: new AuditChange(
+				action: self::ACTION_PRUNED,
+				changed: $prune->recorded(),
+				created: DateTimeImmutable::createFromInterface($this->time->getDateTime()),
+			),
+			actor: new AuditActor(user: 'system', userName: 'System'),
+		);
 	}//end purgeRow()
 }//end class

@@ -28,7 +28,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/records-draft-versions/design.md
+ * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
  */
 
 declare(strict_types=1);
@@ -37,15 +37,20 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 
 /**
  * Create the object draft store.
  *
- * @spec openspec/changes/records-draft-versions/design.md
+ * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
  */
 class Version1Date20261113140200 extends TargetedMigrationStep {
+
+	/**
+	 * The JSON file beside this migration that holds the table it creates: its columns (name => [type, options])
+	 * and its indexes (name => [columns, unique]). The primary key is `id`.
+	 */
+	private const TABLE_FILE = __DIR__ . '/object-drafts-table.json';
 
 	/**
 	 * Change the database schema.
@@ -56,39 +61,21 @@ class Version1Date20261113140200 extends TargetedMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null The changed schema.
 	 *
-	 * @spec openspec/changes/records-draft-versions/design.md
+	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
-		/*
-		 * @var ISchemaWrapper $schema
-		 */
-
 		$schema = $schemaClosure();
+
 		if ($schema->hasTable('openregister_object_drafts') === true) {
 			return $schema;
 		}
 
-		$table = $schema->createTable('openregister_object_drafts');
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-		$table->addColumn('uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
-		$table->addColumn('object_uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
-		$table->addColumn('object_register', Types::STRING, ['notnull' => false, 'length' => 64]);
-		$table->addColumn('object_schema', Types::STRING, ['notnull' => false, 'length' => 64]);
-		$table->addColumn('draft_key', Types::STRING, ['notnull' => true, 'length' => 64]);
-		$table->addColumn('name', Types::STRING, ['notnull' => false, 'length' => 255]);
-		$table->addColumn('created_by', Types::STRING, ['notnull' => false, 'length' => 64]);
-		$table->addColumn('base_version', Types::STRING, ['notnull' => false, 'length' => 32]);
-		$table->addColumn('delta', Types::TEXT, ['notnull' => false]);
-		$table->addColumn('created', Types::DATETIME, ['notnull' => false]);
-		$table->addColumn('updated', Types::DATETIME, ['notnull' => false]);
-
-		$table->setPrimaryKey(['id']);
-		$table->addUniqueIndex(['uuid'], 'idx_or_objdraft_uuid');
-		$table->addUniqueIndex(['object_uuid', 'draft_key'], 'idx_or_objdraft_key');
-
+		$definition = (new MigrationData())->read(file: self::TABLE_FILE);
+		$blueprint  = new TableBlueprint(columns: $definition['columns'], indexes: $definition['indexes']);
+		$blueprint->createIn(schema: $schema, tableName: 'openregister_object_drafts');
 		$output->info('Created openregister_object_drafts table');
 
 		return $schema;
-
 	}//end changeTargetedSchema()
 }//end class

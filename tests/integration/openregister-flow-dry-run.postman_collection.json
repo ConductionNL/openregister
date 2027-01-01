@@ -1,0 +1,1443 @@
+{
+	"info": {
+		"name": "OpenRegister flow dry-run (flow-engine: a flow can be tried against an object without effect)",
+		"description": "POST /api/flows/{id}/dry-run with the real switch, send-email, set-fields and object-write steps: Branch and message, Example payload, A step the run would fail and Object write from openspec/specs/flow-engine. OpenRegister's flow page has no trial-run screen (its editor is drawn in the nextcloud look; the Test dialog is board-look only), so these scenarios are tested here. Hermetic: it creates and removes its own register, schema, object and flows.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "admin_user",
+			"value": "admin"
+		},
+		{
+			"key": "admin_password",
+			"value": "admin"
+		}
+	],
+	"item": [
+		{
+			"name": "Setup: run-unique names",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"var run = Math.random().toString(16).slice(2, 10);",
+							"pm.collectionVariables.set('run', run);",
+							"pm.collectionVariables.set('controller', 'controller-' + run + '@example.org');"
+						]
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/whoami",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}",
+							"type": "string"
+						}
+					]
+				}
+			}
+		},
+		{
+			"name": "Setup: register",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200, 201', function () { pm.expect([200, 201]).to.include(pm.response.code); });",
+							"pm.collectionVariables.set('register_id', String(pm.response.json().id));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/registers",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}",
+							"type": "string"
+						}
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\"title\": \"dry-run register {{run}}\", \"description\": \"flow-dry-run Newman\"}"
+				}
+			}
+		},
+		{
+			"name": "Setup: schema",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200, 201', function () { pm.expect([200, 201]).to.include(pm.response.code); });",
+							"pm.collectionVariables.set('schema_id', String(pm.response.json().id));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/schemas",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}",
+							"type": "string"
+						}
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\"title\": \"dry-run case {{run}}\", \"description\": \"flow-dry-run Newman\", \"properties\": {\"amount\": {\"type\": \"integer\"}, \"status\": {\"type\": \"string\", \"maxLength\": 32}}}"
+				}
+			}
+		},
+		{
+			"name": "Setup: schema in register",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/registers/{{register_id}}",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}",
+							"type": "string"
+						}
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\"title\":\"dry-run register {{run}}\",\"schemas\":[{{schema_id}}]}"
+				}
+			}
+		},
+		{
+			"name": "Setup: a case of 5000, open",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200, 201', function () { pm.expect([200, 201]).to.include(pm.response.code); });",
+							"pm.collectionVariables.set('object_id', String(pm.response.json().id || pm.response.json()['@self'].id));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{schema_id}}",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}",
+							"type": "string"
+						}
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\"amount\": 5000, \"status\": \"open\"}"
+				}
+			}
+		},
+		{
+			"name": "Setup: branching flow (switch, send-email, set-fields)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200, 201', function () { pm.expect([200, 201]).to.include(pm.response.code); });",
+							"pm.collectionVariables.set('flow_branch', String(pm.response.json().id));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/flows",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}",
+							"type": "string"
+						}
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\"name\": \"dry-run branch {{run}}\", \"description\": \"Created by the flow-dry-run Newman collection.\", \"trigger\": \"manual\", \"nodes\": [{\"id\": \"start\", \"type\": \"openregister.trigger-manual\", \"config\": {}}, {\"id\": \"check\", \"type\": \"openregister.switch\", \"label\": \"Large amount?\", \"exits\": [{\"id\": \"large\", \"condition\": {\">\": [{\"var\": \"json.amount\"}, 1000]}}, {\"id\": \"small\"}]}, {\"id\": \"tell\", \"type\": \"openregister.send-email\", \"label\": \"Tell the controller\", \"config\": {\"recipients\": \"{{controller}}\", \"subject\": \"Large amount {{amount}}\", \"body\": \"Please check this amount.\"}}, {\"id\": \"mark\", \"type\": \"openregister.set-fields\", \"label\": \"Mark as small\", \"config\": {\"set\": {\"size\": \"small\"}}}, {\"id\": \"end\", \"type\": \"openregister.end\", \"config\": {}}], \"edges\": [{\"id\": \"e0\", \"from\": \"start\", \"to\": \"check\"}, {\"id\": \"e1\", \"from\": \"check\", \"fromExit\": \"large\", \"to\": \"tell\"}, {\"id\": \"e2\", \"from\": \"check\", \"fromExit\": \"small\", \"to\": \"mark\"}, {\"id\": \"e3\", \"from\": \"tell\", \"to\": \"end\"}, {\"id\": \"e4\", \"from\": \"mark\", \"to\": \"end\"}]}"
+				}
+			}
+		},
+		{
+			"name": "Setup: flow with an object-write step without operation",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200, 201', function () { pm.expect([200, 201]).to.include(pm.response.code); });",
+							"pm.collectionVariables.set('flow_fail', String(pm.response.json().id));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/flows",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}",
+							"type": "string"
+						}
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\"name\": \"dry-run no operation {{run}}\", \"description\": \"Created by the flow-dry-run Newman collection.\", \"trigger\": \"manual\", \"nodes\": [{\"id\": \"start\", \"type\": \"openregister.trigger-manual\", \"config\": {}}, {\"id\": \"write\", \"type\": \"openregister.object-write\", \"label\": \"Write the work order\", \"config\": {\"register\": \"{{register_id}}\", \"schema\": \"{{schema_id}}\", \"fields\": {\"status\": \"closed\"}}}, {\"id\": \"end\", \"type\": \"openregister.end\", \"config\": {}}], \"edges\": [{\"id\": \"e0\", \"from\": \"start\", \"to\": \"write\"}, {\"id\": \"e1\", \"from\": \"write\", \"to\": \"end\"}]}"
+				}
+			}
+		},
+		{
+			"name": "Setup: flow closing the case",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200, 201', function () { pm.expect([200, 201]).to.include(pm.response.code); });",
+							"pm.collectionVariables.set('flow_close', String(pm.response.json().id));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/flows",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}",
+							"type": "string"
+						}
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\"name\": \"dry-run close {{run}}\", \"description\": \"Created by the flow-dry-run Newman collection.\", \"trigger\": \"manual\", \"nodes\": [{\"id\": \"start\", \"type\": \"openregister.trigger-manual\", \"config\": {}}, {\"id\": \"close\", \"type\": \"openregister.object-write\", \"label\": \"Close the case\", \"config\": {\"register\": \"{{register_id}}\", \"schema\": \"{{schema_id}}\", \"operation\": \"update\", \"match\": [{\"property\": \"id\", \"value\": \"{{id}}\"}], \"fields\": {\"status\": \"closed\"}}}, {\"id\": \"end\", \"type\": \"openregister.end\", \"config\": {}}], \"edges\": [{\"id\": \"e0\", \"from\": \"start\", \"to\": \"close\"}, {\"id\": \"e1\", \"from\": \"close\", \"to\": \"end\"}]}"
+				}
+			}
+		},
+		{
+			"name": "Branch and message: tried against the object of 5000",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200', function () { pm.expect([200]).to.include(pm.response.code); });",
+							"pm.test('the steps are start then check then tell then end', function () { pm.expect(pm.response.json().steps.map(function (s) { return s.nodeId; })).to.eql([\"start\", \"check\", \"tell\", \"end\"]); });",
+							"var tell = pm.response.json().steps.find(function (s) { return s.nodeId === 'tell'; });",
+							"pm.test('the send-email step is described, not performed', function () { pm.expect(tell.status).to.eql('completed'); pm.expect(tell.preview.performed).to.eql(false); });",
+							"pm.test('its preview names the recipients and the composed subject', function () { pm.expect(tell.preview.messages).to.have.lengthOf(1); pm.expect(tell.preview.messages[0].channel).to.eql('email'); pm.expect(tell.preview.messages[0].to).to.eql([pm.collectionVariables.get('controller')]); pm.expect(tell.preview.messages[0].subject).to.eql('Large amount 5000'); });",
+							"pm.test('every reported step carries the documented fields', function () { pm.response.json().steps.forEach(function (s) { ['nodeId','type','label','status','error','itemsIn','itemsOut','preview'].forEach(function (k) { pm.expect(s).to.have.property(k); }); }); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/flows/{{flow_branch}}/dry-run",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}",
+							"type": "string"
+						}
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\"register\":\"{{register_id}}\",\"schema\":\"{{schema_id}}\",\"objectId\":\"{{object_id}}\"}"
+				}
+			}
+		},
+		{
+			"name": "Example payload: {\"amount\": 5000} walks the same steps",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200', function () { pm.expect([200]).to.include(pm.response.code); });",
+							"pm.test('the steps are start then check then tell then end', function () { pm.expect(pm.response.json().steps.map(function (s) { return s.nodeId; })).to.eql([\"start\", \"check\", \"tell\", \"end\"]); });",
+							"pm.test('no mail is sent: the send-email step is not performed', function () { var tell = pm.response.json().steps.find(function (s) { return s.nodeId === 'tell'; }); pm.expect(tell.preview.performed).to.eql(false); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/flows/{{flow_branch}}/dry-run",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}",
+							"type": "string"
+						}
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\"payload\": {\"amount\": 5000}}"
+				}
+			}
+		},
+		{
+			"name": "Example payload: {\"amount\": 20} takes the other branch",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200', function () { pm.expect([200]).to.include(pm.response.code); });",
+							"pm.test('the steps are start then check then mark then end', function () { pm.expect(pm.response.json().steps.map(function (s) { return s.nodeId; })).to.eql([\"start\", \"check\", \"mark\", \"end\"]); });",
+							"pm.test('the set-fields step, which has no side effect, is carried out', function () { var mark = pm.response.json().steps.find(function (s) { return s.nodeId === 'mark'; }); pm.expect(mark.status).to.eql('completed'); pm.expect(mark.preview.performed).to.eql(true); pm.expect(mark.itemsOut).to.eql(1); });",
+							"pm.test('the send-email step is not reached', function () { pm.expect(pm.response.json().steps.filter(function (s) { return s.nodeId === 'tell'; })).to.have.lengthOf(0); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/flows/{{flow_branch}}/dry-run",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}",
+							"type": "string"
+						}
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\"payload\": {\"amount\": 20}}"
+				}
+			}
+		},
+		{
+			"name": "Example payload: no run is stored",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200', function () { pm.expect([200]).to.include(pm.response.code); });",
+							"pm.test('the trials stored no run', function () { pm.expect(pm.response.json().results || []).to.have.lengthOf(0); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/flow-runs?flowId={{flow_branch}}&limit=25",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}",
+							"type": "string"
+						}
+					]
+				}
+			}
+		},
+		{
+			"name": "Example payload: the object was not changed by trying it",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200', function () { pm.expect([200]).to.include(pm.response.code); });",
+							"pm.test('still 5000 and open', function () { pm.expect(pm.response.json().amount).to.eql(5000); pm.expect(pm.response.json().status).to.eql('open'); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{schema_id}}/{{object_id}}",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}",
+							"type": "string"
+						}
+					]
+				}
+			}
+		},
+		{
+			"name": "A step the run would fail: object-write without operation",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200', function () { pm.expect([200]).to.include(pm.response.code); });",
+							"pm.test('the steps are start then write', function () { pm.expect(pm.response.json().steps.map(function (s) { return s.nodeId; })).to.eql([\"start\", \"write\"]); });",
+							"var write = pm.response.json().steps.find(function (s) { return s.nodeId === 'write'; });",
+							"pm.test('that step has status failed and an error naming the missing operation', function () { pm.expect(write.status).to.eql('failed'); pm.expect(write.error).to.include('needs an operation'); });",
+							"pm.test('the end status is failed', function () { pm.expect(pm.response.json().status).to.eql('failed'); pm.expect(pm.response.json().error).to.include('needs an operation'); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/flows/{{flow_fail}}/dry-run",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}",
+							"type": "string"
+						}
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\"register\":\"{{register_id}}\",\"schema\":\"{{schema_id}}\",\"objectId\":\"{{object_id}}\"}"
+				}
+			}
+		},
+		{
+			"name": "Object write: an update to status closed previews its change",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200', function () { pm.expect([200]).to.include(pm.response.code); });",
+							"pm.test('the steps are start then close then end', function () { pm.expect(pm.response.json().steps.map(function (s) { return s.nodeId; })).to.eql([\"start\", \"close\", \"end\"]); });",
+							"var close = pm.response.json().steps.find(function (s) { return s.nodeId === 'close'; });",
+							"pm.test('its preview has the change {field: status, value: closed}', function () { pm.expect(close.preview.changes).to.eql([{ field: 'status', value: 'closed' }]); pm.expect(close.preview.performed).to.eql(false); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/flows/{{flow_close}}/dry-run",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}",
+							"type": "string"
+						}
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\"register\":\"{{register_id}}\",\"schema\":\"{{schema_id}}\",\"objectId\":\"{{object_id}}\"}"
+				}
+			}
+		},
+		{
+			"name": "Object write: the object is not written",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200', function () { pm.expect([200]).to.include(pm.response.code); });",
+							"pm.test('status is still open', function () { pm.expect(pm.response.json().status).to.eql('open'); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{schema_id}}/{{object_id}}",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}",
+							"type": "string"
+						}
+					]
+				}
+			}
+		},
+		{
+			"name": "Object write: no run is stored",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200', function () { pm.expect([200]).to.include(pm.response.code); });",
+							"pm.test('no run', function () { pm.expect(pm.response.json().results || []).to.have.lengthOf(0); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/flow-runs?flowId={{flow_close}}&limit=25",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}",
+							"type": "string"
+						}
+					]
+				}
+			}
+		},
+		{
+			"name": "Refused: a payload that is a JSON array (400)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 400', function () { pm.expect([400]).to.include(pm.response.code); });",
+							"pm.test('names why', function () { pm.expect(pm.response.json().error).to.eql('The payload must be a JSON object.'); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/flows/{{flow_branch}}/dry-run",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}",
+							"type": "string"
+						}
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\"payload\": [1, 2]}"
+				}
+			}
+		},
+		{
+			"name": "Refused: a payload that is text (400)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 400', function () { pm.expect([400]).to.include(pm.response.code); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/flows/{{flow_branch}}/dry-run",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}",
+							"type": "string"
+						}
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\"payload\": \"amount=5000\"}"
+				}
+			}
+		},
+		{
+			"name": "Refused: a flow that does not exist (404)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 404', function () { pm.expect([404]).to.include(pm.response.code); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/flows/00000000-0000-4000-8000-000000000000/dry-run",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}",
+							"type": "string"
+						}
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\"payload\": {\"amount\": 5000}}"
+				}
+			}
+		},
+		{
+			"name": "Refused: an object that does not exist (404)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 404', function () { pm.expect([404]).to.include(pm.response.code); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/flows/{{flow_branch}}/dry-run",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}",
+							"type": "string"
+						}
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\"register\":\"{{register_id}}\",\"schema\":\"{{schema_id}}\",\"objectId\":\"00000000-0000-4000-8000-000000000000\"}"
+				}
+			}
+		},
+		{
+			"name": "Refused: without a session (401)",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.cookies.jar().clear(pm.variables.replaceIn('{{base_url}}'), () => {});"
+						]
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 401', function () { pm.expect([401]).to.include(pm.response.code); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/flows/{{flow_branch}}/dry-run",
+				"auth": {
+					"type": "noauth"
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\"payload\": {\"amount\": 5000}}"
+				}
+			}
+		},
+		{
+			"name": "Teardown: branching flow",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200, 204', function () { pm.expect([200, 204]).to.include(pm.response.code); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/flows/{{flow_branch}}",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}",
+							"type": "string"
+						}
+					]
+				}
+			}
+		},
+		{
+			"name": "Teardown: failing flow",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200, 204', function () { pm.expect([200, 204]).to.include(pm.response.code); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/flows/{{flow_fail}}",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}",
+							"type": "string"
+						}
+					]
+				}
+			}
+		},
+		{
+			"name": "Teardown: closing flow",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200, 204', function () { pm.expect([200, 204]).to.include(pm.response.code); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/flows/{{flow_close}}",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}",
+							"type": "string"
+						}
+					]
+				}
+			}
+		},
+		{
+			"name": "Teardown: object",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200, 204', function () { pm.expect([200, 204]).to.include(pm.response.code); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{schema_id}}/{{object_id}}",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}",
+							"type": "string"
+						}
+					]
+				}
+			}
+		},
+		{
+			"name": "Teardown: schema",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200, 204', function () { pm.expect([200, 204]).to.include(pm.response.code); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/schemas/{{schema_id}}",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}",
+							"type": "string"
+						}
+					]
+				}
+			}
+		},
+		{
+			"name": "Teardown: register",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200, 204', function () { pm.expect([200, 204]).to.include(pm.response.code); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/registers/{{register_id}}",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}",
+							"type": "string"
+						}
+					]
+				}
+			}
+		}
+	]
+}

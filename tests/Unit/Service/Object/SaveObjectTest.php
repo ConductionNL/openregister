@@ -33,6 +33,7 @@ use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\Object\ObjectUpdateOptions;
 use OCA\OpenRegister\Service\Object\SaveObject;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveHelperMemo;
 use OCA\OpenRegister\Service\Object\StoredObjectUpdate;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveCall;
 use OCA\OpenRegister\Service\Object\SaveObject\CascadeRun;
@@ -49,6 +50,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -61,6 +63,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\TemplateSource;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Tests\Unit\Service\Object\Support\SaveObjectArgs;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 
 /**
  * Unit tests for SaveObject
@@ -174,9 +177,9 @@ class SaveObjectTest extends TestCase {
 					),
 					values: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers(
 						translationHandler: $this->createMock(\OCA\OpenRegister\Service\Object\TranslationHandler::class),
-						translationProjectionService: $this->createMock(\OCA\OpenRegister\Service\TranslationProjectionService::class),
-						translationStatusService: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class),
-						fieldEncryptionHandler: null
+						sourceLanguages: $this->createMock(\OCA\OpenRegister\Service\TranslationProjectionService::class),
+						translationStatus: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class),
+						fieldEncryption: null
 					)
 				),
 				platform: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform(
@@ -336,16 +339,12 @@ class SaveObjectTest extends TestCase {
 		array $properties = [],
 		?string $title = 'Test Schema',
 	): Schema {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		// Use real entity setters via __call (do NOT use named args).
+		$schema = new Schema();
 		$schema->setId($id);
 		$schema->setSlug($slug);
 		$schema->setTitle($title);
-		$schema->method('getConfiguration')->willReturn($configuration);
-		$schema->method('getProperties')->willReturn($properties);
-		$schema->method('hasPropertyAuthorization')->willReturn(false);
+		$schema->setConfiguration($configuration);
+		$schema->setProperties($properties);
 		return $schema;
 	}
 
@@ -360,9 +359,7 @@ class SaveObjectTest extends TestCase {
 	 * @return Register&MockObject
 	 */
 	private function createMockRegister(int $id = 1, string $slug = 'test-register'): Register {
-		$register = $this->getMockBuilder(Register::class)
-			->onlyMethods([])
-			->getMock();
+		$register = new Register();
 		$register->setId($id);
 		$register->setSlug($slug);
 		return $register;
@@ -376,13 +373,11 @@ class SaveObjectTest extends TestCase {
 	 * @return Schema&MockObject
 	 */
 	private function createSchemaWithSchemaObject(\stdClass $schemaObject): Schema {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willReturn($schemaObject);
-		$schema->method('getConfiguration')->willReturn([]);
-		$schema->method('getProperties')->willReturn([]);
-		$schema->method('hasPropertyAuthorization')->willReturn(false);
+		$schema = new Schema();
+		$schema->setProperties(json_decode(json_encode($schemaObject->properties ?? []), associative: true));
+		if (isset($schemaObject->required) === true) {
+			$schema->setRequired($schemaObject->required);
+		}
 		return $schema;
 	}
 
@@ -1032,10 +1027,7 @@ class SaveObjectTest extends TestCase {
 	}
 
 	public function testApplyAlwaysDefaultsReturnsDataOnSchemaException(): void {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willThrowException(new Exception('Schema error'));
+		$schema = $this->schemaWhoseObjectCannotBeBuilt(message: 'Schema error');
 
 		$data = ['name' => 'Test'];
 		$result = $this->handler->applyAlwaysDefaults($schema, $data);
@@ -1100,10 +1092,7 @@ class SaveObjectTest extends TestCase {
 	}
 
 	public function testApplyPropertyDefaultsReturnsDataOnSchemaException(): void {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willThrowException(new Exception('Schema error'));
+		$schema = $this->schemaWhoseObjectCannotBeBuilt(message: 'Schema error');
 
 		$data = ['name' => 'Test'];
 		$result = $this->handler->applyPropertyDefaults($schema, $data);
@@ -1329,6 +1318,22 @@ class SaveObjectTest extends TestCase {
 
 		$this->assertSame('data-id', $uuid);
 		$this->assertArrayNotHasKey('id', $cleanedData);
+	}
+
+	public function testExtractUuidAndSelfDataReadsANonStringIdSafely(): void {
+		// A client sends any JSON type as the id: a number is its text, an array / object / bool is no id (was a TypeError, HTTP 500).
+		[$uuid] = $this->invokePrivateMethod('splitSelfData', [['id' => 5, 'name' => 'Test'], null]);
+		$this->assertSame('5', $uuid);
+
+		[$uuid, , $cleanedData] = $this->invokePrivateMethod('splitSelfData', [['id' => ['a'], 'name' => 'Test'], null]);
+		$this->assertNull($uuid);
+		$this->assertArrayNotHasKey('id', $cleanedData);
+
+		[$uuid] = $this->invokePrivateMethod('splitSelfData', [['@self' => ['id' => ['o' => 1]], 'name' => 'Test'], null]);
+		$this->assertNull($uuid);
+
+		[$uuid] = $this->invokePrivateMethod('splitSelfData', [['id' => true], null]);
+		$this->assertNull($uuid);
 	}
 
 	public function testExtractUuidAndSelfDataNormalizesEmptyString(): void {
@@ -1663,8 +1668,8 @@ class SaveObjectTest extends TestCase {
 		// member arm of the gate is closed and this test isolates the ADMIN arm.
 		//
 		// Named arguments: this lineage's SaveObject constructor grew several
-		// required dependencies (translationProjectionService,
-		// translationStatusService, folderManagementHandler) after wave-12 was
+		// required dependencies (sourceLanguages,
+		// translationStatus, folderManagementHandler) after wave-12 was
 		// branched, so the positional list wave-12 shipped would now bind
 		// arguments to the wrong parameters. Binding by name keeps this fixture
 		// correct regardless of constructor order.
@@ -1704,8 +1709,8 @@ class SaveObjectTest extends TestCase {
 					),
 					values: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers(
 						translationHandler: $this->createMock(\OCA\OpenRegister\Service\Object\TranslationHandler::class),
-						translationProjectionService: $this->createMock(\OCA\OpenRegister\Service\TranslationProjectionService::class),
-						translationStatusService: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class)
+						sourceLanguages: $this->createMock(\OCA\OpenRegister\Service\TranslationProjectionService::class),
+						translationStatus: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class)
 					)
 				),
 				platform: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform(
@@ -1876,6 +1881,8 @@ class SaveObjectTest extends TestCase {
 	 * This is the case the guard exists for and could never express: before
 	 * run-scoped locking, ownership was the user alone, so a run executing as
 	 * `alice` was no obstacle to alice.
+	 *
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#scenario-a-person-is-refused-while-a-run-holds-the-lock
 	 */
 	public function testFindAndValidateExistingObjectRefusesAPersonWhileARunHoldsTheLock(): void {
 		$runUuid = 'run-aaaaaaaa-0000-0000-0000-000000000001';
@@ -2035,7 +2042,7 @@ class SaveObjectTest extends TestCase {
 			'list' => ['type' => 'array'],
 			'loose' => ['type' => ['string', 'null']],
 		];
-		$schemaObject->required = [];
+		$schemaObject->required = ['mandatory'];
 		$schema = $this->createSchemaWithSchemaObject($schemaObject);
 
 		$data = ['flag' => '', 'count' => '', 'mandatory' => '', 'list' => ['a' => '', 'b' => 'x'], 'loose' => ''];
@@ -2147,10 +2154,7 @@ class SaveObjectTest extends TestCase {
 	}
 
 	public function testSanitizeEmptyStringsReturnsDataOnSchemaException(): void {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willThrowException(new Exception('Schema error'));
+		$schema = $this->schemaWhoseObjectCannotBeBuilt(message: 'Schema error');
 
 		$data = ['name' => 'Test'];
 		$result = $this->invokePrivateMethod('sanitizeEmptyStringsForObjectProperties', [$data, $schema]);
@@ -2477,10 +2481,7 @@ class SaveObjectTest extends TestCase {
 	}
 
 	public function testSetDefaultValuesReturnsDataOnSchemaException(): void {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willThrowException(new Exception('Schema error'));
+		$schema = $this->schemaWhoseObjectCannotBeBuilt(message: 'Schema error');
 
 		$entity = new ObjectEntity();
 		$entity->setObject([]);
@@ -2496,13 +2497,8 @@ class SaveObjectTest extends TestCase {
 		$schemaObject->properties = [
 			'name' => ['type' => 'string'],
 		];
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willReturn($schemaObject);
-		$schema->method('getConfiguration')->willReturn(['objectSlugField' => 'name']);
-		$schema->method('getProperties')->willReturn([]);
-		$schema->method('hasPropertyAuthorization')->willReturn(false);
+		$schema = $this->createSchemaWithSchemaObject($schemaObject);
+		$schema->setConfiguration(['objectSlugField' => 'name']);
 
 		$entity = new ObjectEntity();
 		$entity->setObject([]);
@@ -2519,13 +2515,8 @@ class SaveObjectTest extends TestCase {
 		$schemaObject->properties = [
 			'name' => ['type' => 'string'],
 		];
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willReturn($schemaObject);
-		$schema->method('getConfiguration')->willReturn(['objectSlugField' => 'name']);
-		$schema->method('getProperties')->willReturn([]);
-		$schema->method('hasPropertyAuthorization')->willReturn(false);
+		$schema = $this->createSchemaWithSchemaObject($schemaObject);
+		$schema->setConfiguration(['objectSlugField' => 'name']);
 
 		$entity = new ObjectEntity();
 		$entity->setObject([]);
@@ -2624,7 +2615,9 @@ class SaveObjectTest extends TestCase {
 
 		$guard = $this->createMock(\OCA\OpenRegister\Service\Object\OrphanDeletionGuard::class);
 		$guard->method('allows')->willReturn(true);
-		(new \ReflectionProperty(SaveObject::class, 'orphanGuard'))->setValue($this->handler, $guard);
+		$memo = new SaveHelperMemo();
+		$memo->orphanGuard = $guard;
+		(new \ReflectionProperty(SaveObject::class, 'memo'))->setValue($this->handler, $memo);
 
 		return ['register' => new Register(), 'schema' => new Schema(), 'inverse' => 'incident', 'parent' => 'p-1'];
 	}//end orphanScope()
@@ -2759,12 +2752,13 @@ class SaveObjectTest extends TestCase {
 		$related->setRelations([]);
 		$this->objectEntityMapper->method('find')->willReturn($related);
 
-		$this->objectEntityMapper->expects($this->once())->method('update')->with($related);
+		$this->objectEntityMapper->expects($this->never())->method('update');
+		$this->objectEntityMapper->expects($this->once())->method('appendRelation')
+			->with($this->callback(static fn (RegisterSchema $table): bool => $table->register === $register && $table->schema === $target), 'dec9ac6e-a4fd-40fc-be5f-e7ef6e5defb4', $entity->getUuid())
+			->willReturn(1);
 		$this->logger->expects($this->never())->method('warning');
 
 		$this->invokePrivateMethod(methodName: 'updateInverseRelations', args: [$entity, $register, $schema]);
-
-		$this->assertSame(expected: ['11111111-1111-4111-8111-111111111111'], actual: $related->getRelations());
 	}
 
 	/**
@@ -2778,14 +2772,12 @@ class SaveObjectTest extends TestCase {
 		$this->schemaMapper->expects($this->once())
 			->method('find')
 			->with('organisation')
-			->willReturn($this->createMockSchema(id: 2, slug: 'organisation'));
+			->willReturn($target = $this->createMockSchema(id: 2, slug: 'organisation'));
 
-		$related = new ObjectEntity();
-		$related->setUuid('dec9ac6e-a4fd-40fc-be5f-e7ef6e5defb4');
-		$related->setRelations([]);
-		$this->objectEntityMapper->method('find')->willReturn($related);
-
-		$this->objectEntityMapper->expects($this->once())->method('update')->with($related);
+		$this->objectEntityMapper->expects($this->never())->method('update');
+		$this->objectEntityMapper->expects($this->once())->method('appendRelation')
+			->with($this->callback(static fn (RegisterSchema $table): bool => $table->register === $register && $table->schema === $target), 'dec9ac6e-a4fd-40fc-be5f-e7ef6e5defb4', $entity->getUuid())
+			->willReturn(1);
 
 		$this->invokePrivateMethod(methodName: 'updateInverseRelations', args: [$entity, $register, $schema]);
 	}
@@ -2985,7 +2977,6 @@ class SaveObjectTest extends TestCase {
 		$schemaObject->properties = [];
 		$schema = $this->createSchemaWithSchemaObject($schemaObject);
 		$schema->setId(1);
-		$schema->method('getConfiguration')->willReturn([]);
 
 		$register = $this->createMockRegister(1, 'test');
 
@@ -3015,7 +3006,6 @@ class SaveObjectTest extends TestCase {
 		$schemaObject->properties = [];
 		$schema = $this->createSchemaWithSchemaObject($schemaObject);
 		$schema->setId(1);
-		$schema->method('getConfiguration')->willReturn([]);
 
 		$register = $this->createMockRegister(1, 'test');
 
@@ -3095,10 +3085,7 @@ class SaveObjectTest extends TestCase {
 	public function testCascadeObjectsReturnsDataOnSchemaException(): void {
 		$entity = new ObjectEntity();
 
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willThrowException(new Exception('Schema error'));
+		$schema = $this->schemaWhoseObjectCannotBeBuilt(message: 'Schema error');
 
 		$data = ['name' => 'Test'];
 		$result = $this->invokePrivateMethod('cascadeObjects', [self::cascadeRun(parent: $entity, data: $data), $schema]);
@@ -3174,10 +3161,7 @@ class SaveObjectTest extends TestCase {
 	public function testHandleInverseRelationsWriteBackReturnsDataOnSchemaException(): void {
 		$entity = new ObjectEntity();
 
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willThrowException(new Exception('Schema error'));
+		$schema = $this->schemaWhoseObjectCannotBeBuilt(message: 'Schema error');
 
 		$data = ['name' => 'Test'];
 		$result = $this->invokePrivateMethod('handleInverseRelationsWriteBack', [$entity, $schema, $data]);
@@ -3227,15 +3211,9 @@ class SaveObjectTest extends TestCase {
 		// Set up schema resolution.
 		$targetSchemaObject = new \stdClass();
 		$targetSchemaObject->properties = ['deelnames' => ['type' => 'array']];
-		$targetSchema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
+		$targetSchema = $this->createSchemaWithSchemaObject($targetSchemaObject);
 		$targetSchema->setId(2);
 		$targetSchema->setSlug('deelnemer');
-		$targetSchema->method('getSchemaObject')->willReturn($targetSchemaObject);
-		$targetSchema->method('getConfiguration')->willReturn([]);
-		$targetSchema->method('getProperties')->willReturn(['deelnames' => ['type' => 'array']]);
-		$targetSchema->method('hasPropertyAuthorization')->willReturn(false);
 
 		$this->setPrivateProperty('schemaReferenceCache', ['#/components/schemas/deelnemer' => '2']);
 		$this->setPrivateProperty('schemaCache', ['2' => $targetSchema]);
@@ -3305,15 +3283,9 @@ class SaveObjectTest extends TestCase {
 
 		$targetSchemaObject = new \stdClass();
 		$targetSchemaObject->properties = ['deelnames' => ['type' => 'array'], 'title' => ['type' => 'string']];
-		$targetSchema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
+		$targetSchema = $this->createSchemaWithSchemaObject($targetSchemaObject);
 		$targetSchema->setId(2);
 		$targetSchema->setSlug('deelnemer');
-		$targetSchema->method('getSchemaObject')->willReturn($targetSchemaObject);
-		$targetSchema->method('getConfiguration')->willReturn([]);
-		$targetSchema->method('getProperties')->willReturn($targetSchemaObject->properties);
-		$targetSchema->method('hasPropertyAuthorization')->willReturn(false);
 		$this->setPrivateProperty('schemaReferenceCache', ['#/components/schemas/deelnemer' => '2']);
 		$this->setPrivateProperty('schemaCache', ['2' => $targetSchema]);
 		$register = $this->createMockRegister(1, 'test');
@@ -3377,13 +3349,13 @@ class SaveObjectTest extends TestCase {
 	/**
 	 * The saved target keeps its data and lists the source once in its inverse property.
 	 *
-	 * @dataProvider inverseValues
 	 *
 	 * @param array<string, mixed> $stored   The target's stored data.
 	 * @param array<int, string>   $expected The inverse property as saved.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('inverseValues')]
 	public function testWriteBackToTargetAddsTheSourceOnce(array $stored, array $expected): void {
 		$target = new ObjectEntity();
 		$target->setUuid('dec9ac6e-a4fd-40fc-be5f-e7ef6e5defb4');
@@ -3406,8 +3378,7 @@ class SaveObjectTest extends TestCase {
 			objects: $mapper,
 			saver: $handler,
 			lookups: new SaveLookups(schemaMapper: $this->createMock(SchemaMapper::class), registerMapper: $this->createMock(RegisterMapper::class)),
-			urls: $this->createMock(IURLGenerator::class),
-			guard: $handler
+			urls: $this->createMock(IURLGenerator::class)
 		);
 		$method = new \ReflectionMethod(InverseWriteBack::class, 'writeToTarget');
 		$method->invoke($writeBack, '12', ['inverseProperty' => 'deelnames', 'register' => '1', 'schema' => '2', 'source' => 'parent-uuid']);
@@ -3433,11 +3404,9 @@ class SaveObjectTest extends TestCase {
 		$entity = new ObjectEntity();
 		$entity->setUuid('parent-uuid');
 		$entity->setRegister('1');
-		$targetSchema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
+		$targetSchema = new Schema();
 		$targetSchema->setId(2);
-		$targetSchema->method('getConfiguration')->willReturn([]);
+		$targetSchema->setConfiguration([]);
 		$this->setPrivateProperty('schemaReferenceCache', ['#/components/schemas/deelnemer' => '2']);
 		$this->setPrivateProperty('schemaCache', ['2' => $targetSchema]);
 		$this->setPrivateProperty('registerCache', ['1' => $this->createMockRegister(1, 'test')]);
@@ -3544,13 +3513,12 @@ class SaveObjectTest extends TestCase {
 		$relatedEntity->setUuid('dec9ac6e-a4fd-40fc-be5f-e7ef6e5defb4');
 		$relatedEntity->setRelations([]);
 
-		$this->objectEntityMapper->method('find')->willReturn($relatedEntity);
-		$this->objectEntityMapper->expects($this->once())->method('update');
+		$this->objectEntityMapper->expects($this->never())->method('update');
+		$this->objectEntityMapper->expects($this->once())->method('appendRelation')
+			->with($this->callback(static fn (RegisterSchema $table): bool => $table->register === $register && $table->schema === $targetSchema), 'dec9ac6e-a4fd-40fc-be5f-e7ef6e5defb4', 'test-uuid')
+			->willReturn(1);
 
 		$this->invokePrivateMethod('updateInverseRelations', [$entity, $register, $schema]);
-
-		$updatedRelations = $relatedEntity->getRelations();
-		$this->assertContains('test-uuid', $updatedRelations);
 	}
 
 	public function testUpdateInverseRelationsSkipsWhenAlreadyRelated(): void {
@@ -3649,8 +3617,10 @@ class SaveObjectTest extends TestCase {
 		$relatedEntity->setUuid('dec9ac6e-a4fd-40fc-be5f-e7ef6e5defb4');
 		$relatedEntity->setRelations([]);
 
-		$this->objectEntityMapper->method('find')->willReturn($relatedEntity);
-		$this->objectEntityMapper->expects($this->once())->method('update');
+		$this->objectEntityMapper->expects($this->never())->method('update');
+		$this->objectEntityMapper->expects($this->once())->method('appendRelation')
+			->with($this->callback(static fn (RegisterSchema $table): bool => $table->register === $register && $table->schema === $targetSchema), 'dec9ac6e-a4fd-40fc-be5f-e7ef6e5defb4', 'parent-uuid')
+			->willReturn(1);
 
 		$this->invokePrivateMethod('updateInverseRelations', [$entity, $register, $schema]);
 	}
@@ -4362,10 +4332,7 @@ class SaveObjectTest extends TestCase {
 	// =========================================================================
 
 	public function testScanForRelationsWithSchemaExceptionReturnsEmpty(): void {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willThrowException(new Exception('Bad schema'));
+		$schema = $this->schemaWhoseObjectCannotBeBuilt(message: 'Bad schema');
 
 		$data = ['ref' => 'dec9ac6e-a4fd-40fc-be5f-e7ef6e5defb4'];
 
@@ -4605,8 +4572,10 @@ class SaveObjectTest extends TestCase {
 		$relatedObject->setUuid($relatedUuid);
 		$relatedObject->setRelations([]);
 
-		$this->objectEntityMapper->method('find')->willReturn($relatedObject);
-		$this->objectEntityMapper->expects($this->once())->method('update');
+		$this->objectEntityMapper->expects($this->never())->method('update');
+		$this->objectEntityMapper->expects($this->once())->method('appendRelation')
+			->with($this->callback(static fn (RegisterSchema $table): bool => $table->register === $register && $table->schema === $targetSchema), $relatedUuid, $savedUuid)
+			->willReturn(1);
 
 		$this->invokePrivateMethod('updateInverseRelations', [$entity, $register, $schema]);
 	}
@@ -4677,8 +4646,6 @@ class SaveObjectTest extends TestCase {
 
 		$schema = $this->createSchemaWithSchemaObject($schemaObject);
 		$schema->setId(1);
-		$schema->method('getConfiguration')->willReturn([]);
-		$schema->method('hasPropertyAuthorization')->willReturn(false);
 
 		$this->setPrivateProperty('schemaCache', ['1' => $schema]);
 
@@ -4697,7 +4664,7 @@ class SaveObjectTest extends TestCase {
 		$result = $this->handler->saveObject(
 			data: ['name' => 'Test Object'],
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema)),
-			persist: false
+			guards: new ObjectSaveGuards(persist: false)
 		);
 
 		$this->assertInstanceOf(ObjectEntity::class, $result);
@@ -4710,8 +4677,6 @@ class SaveObjectTest extends TestCase {
 
 		$schema = $this->createSchemaWithSchemaObject($schemaObject);
 		$schema->setId(1);
-		$schema->method('getConfiguration')->willReturn([]);
-		$schema->method('hasPropertyAuthorization')->willReturn(false);
 
 		$this->setPrivateProperty('schemaCache', ['1' => $schema]);
 
@@ -4735,7 +4700,7 @@ class SaveObjectTest extends TestCase {
 		$result = $this->handler->saveObject(
 			data: ['name' => 'New Name'],
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: 'existing-uuid'),
-			persist: false
+			guards: new ObjectSaveGuards(persist: false)
 		);
 
 		$this->assertInstanceOf(ObjectEntity::class, $result);
@@ -4943,4 +4908,35 @@ class SaveObjectTest extends TestCase {
 
 		$this->assertNull($updated->getSlug(), 'updateObject() leaves the decision alone');
 	}
+
+	/**
+	 * A real Schema whose JSON Schema object cannot be built.
+	 *
+	 * @param string $message The failure the schema reports.
+	 *
+	 * @return Schema
+	 */
+	private function schemaWhoseObjectCannotBeBuilt(string $message): Schema {
+		return new class($message) extends Schema {
+			/**
+			 * Keeps what the overrides answer.
+			 *
+			 * @param string $failure What the override reads.
+			 */
+			public function __construct(private readonly string $failure) {
+				parent::__construct();
+			}
+
+			/**
+			 * Fails the way this test needs.
+			 *
+			 * @param \OCP\IURLGenerator $urlGenerator What the override reads.
+			 *
+			 * @return \stdClass
+			 */
+			public function getSchemaObject(\OCP\IURLGenerator $urlGenerator): \stdClass {
+				throw new Exception($this->failure);
+			}
+		};
+	}//end schemaWhoseObjectCannotBeBuilt()
 }

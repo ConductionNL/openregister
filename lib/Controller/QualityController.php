@@ -25,7 +25,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/mdm-surface-api/tasks.md#task-2
+ * @spec openspec/specs/mdm-quality-api/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCA\OpenRegister\Service\Quality\QualityListingRequest;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Quality\QualityListingWindow;
-use OCA\OpenRegister\Service\Quality\QualityStatisticsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\QualityStatisticsServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -69,7 +69,7 @@ class QualityController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/mdm-surface-api/tasks.md#task-2
+	 * @spec openspec/specs/mdm-quality-api/spec.md
 	 */
 	public function stats(string $register, string $schema): JSONResponse {
 		return $this->respond(
@@ -90,7 +90,7 @@ class QualityController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/mdm-surface-api/tasks.md#task-2
+	 * @spec openspec/specs/mdm-quality-api/spec.md
 	 */
 	public function index(string $register, string $schema): JSONResponse {
 		return $this->respond(query: fn (): array => $this->lowestQuality(register: $register, schema: $schema));

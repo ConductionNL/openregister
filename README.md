@@ -11,11 +11,13 @@
 <p align="center">
   <a href="https://github.com/ConductionNL/openregister/releases"><img src="https://img.shields.io/github/v/release/ConductionNL/openregister" alt="Latest release"></a>
   <a href="https://github.com/ConductionNL/openregister/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-EUPL--1.2-blue" alt="License"></a>
-  <a href="https://github.com/ConductionNL/openregister/actions"><img src="https://img.shields.io/github/actions/workflow/status/ConductionNL/openregister/code-quality.yml?label=quality" alt="Code quality"></a>
-  <a href="https://openregisters.app"><img src="https://img.shields.io/badge/docs-openregisters.app-green" alt="Documentation"></a>
+  <a href="https://github.com/ConductionNL/openregister/actions"><img src="https://img.shields.io/github/actions/workflow/status/ConductionNL/openregister/ci.yml?label=quality" alt="CI"></a>
+  <a href="https://openregister.conduction.nl"><img src="https://img.shields.io/badge/docs-openregister.conduction.nl-green" alt="Documentation"></a>
 </p>
 
 ---
+
+Mirror: https://codeberg.org/Conduction/openregister (read-only; work and issues on GitHub)
 
 OpenRegister provides a way to quickly build and deploy standardized data registers in Nextcloud. Define your data models with JSON Schema, store objects in high-performance registers, and expose them through REST APIs that follow NLGov API Design Rules and Common Ground principles.
 
@@ -70,7 +72,7 @@ It is the shared data backbone for apps like [OpenCatalogi](https://github.com/C
 - **Pluggable integration registry** — Object surfaces (sidebar tabs, dashboard widgets, detail pages, reference properties) are driven by a registry of `IntegrationProvider`s. Five built-ins ship out of the box (Files, Notes, Tags, Tasks, Audit Trail); apps add their own — including OpenConnector-backed external integrations like xWiki — without touching OpenRegister core. See [docs/Integrations/pluggable-integration-registry.md](docs/Integrations/pluggable-integration-registry.md) for the "how to add an integration" walkthrough.
 - **SOLR Integration** — Optional Apache Solr for advanced search scenarios
 - **Source Synchronization** — Keep registers in sync with external data sources
-- **Schema Import** — Import schemas from Schema.org types and GGM (Gemeentelijk Gegevensmodel) objecttypes from bundled, versioned snapshots: datatype mapping, Dutch metadata preserved, pre-filled JSON-LD vocabulary, import provenance, and a guarded update-from-source flow. The upload path also detects (or is told) its dialect (`json-schema` / `openapi` / `schema.org` / `ggm`) and rejects unidentifiable input with HTTP 422. OpenAPI/JSON Schema ingestion is unchanged. See [docs/Features/schema-import.md](docs/Features/schema-import.md).
+- **Schema Import** — Import schemas from external sources: schema providers (an Objecttypen API instance today, more kinds in progress) fetched live through one guarded fetcher with a reference plan for linked schemas, plus Schema.org types and GGM (Gemeentelijk Gegevensmodel) objecttypes from bundled, versioned snapshots. Datatype mapping, Dutch metadata preserved, pre-filled JSON-LD vocabulary, import provenance, a nightly source check and a guarded update from source with keep-local per conflict. The upload path also detects (or is told) its dialect (`json-schema` / `openapi` / `schema.org` / `ggm`) and rejects unidentifiable input with HTTP 422. Import only: schemas, not object data. See [docs/Features/schema-import.md](docs/Features/schema-import.md).
 - **CalDAV Tasks** — Attach Nextcloud tasks and comments directly to data objects
 - **JSON-LD and Linked Data** — Opt-in read-side JSON-LD output via content negotiation (`Accept: application/ld+json`) on the object read endpoints, with `@id` set to the canonical object URI, a `@context` derived from the schema definition, and dereferenceable `/api/contexts/*` documents. Schema.org alignment is per-schema mapping (opt-in via the schema's `configuration.jsonld` block); zero-config schemas still emit valid JSON-LD with OpenRegister-local terms. Read-side only — no JSON-LD ingest. See [docs/Features/json-ld.md](docs/Features/json-ld.md).
 
@@ -118,7 +120,7 @@ openregister/
 ├── img/               # App icons and screenshots
 ├── l10n/              # Translations (en, nl)
 ├── tests/             # Integration tests (Newman/Postman)
-└── docusaurus/        # Documentation site (openregisters.app)
+└── docs/              # Documentation site (openregister.conduction.nl)
 ```
 
 ## Requirements
@@ -152,26 +154,28 @@ php occ app:enable openregister
 
 ### Try it with Docker
 
-The repository builds an evaluation image: the official Nextcloud image with openregister and OpenRegister installed and enabled. It is meant for trying the app out and for test environments. For production, install the app from the Nextcloud App Store.
+The repository builds a demo image: the official Nextcloud image with openregister and OpenRegister installed and enabled. The image, the compose stack and the Helm chart below are for demos and local development only. Production installs use the official Nextcloud images or the hosting party's Nextcloud chart, with OpenRegister installed from the Nextcloud App Store as an app.
 
 ```bash
+export NEXTCLOUD_ADMIN_PASSWORD=<admin password> POSTGRES_PASSWORD=<db password>
 docker compose -f docker/docker-compose.yml up -d --build
 ```
 
-Open http://localhost:8080/apps/openregister/ and sign in as `admin` with password `admin`. The first start takes a minute or two. Set `NEXTCLOUD_ADMIN_PASSWORD` and `APP_PORT` to change the password and the port; `docker/docker-compose.yml` lists every setting. `docker compose -f docker/docker-compose.yml down -v` removes the stack and its data.
+Open http://localhost:8080/apps/openregister/ and sign in as `admin` with the password you chose. The stack has no default passwords and will not start without both. The first start takes a minute or two. Set `APP_PORT` to change the port; `docker/docker-compose.yml` lists every setting. `docker compose -f docker/docker-compose.yml down -v` removes the stack and its data.
 
 Released versions are published as `ghcr.io/conductionnl/openregister`, so leaving out `--build` uses the published image.
 
 ### Run it on Kubernetes
 
-`charts/openregister` wraps the official [Nextcloud Helm chart](https://github.com/nextcloud/helm) and runs the same image with PostgreSQL:
+`charts/openregister` wraps the official [Nextcloud Helm chart](https://github.com/nextcloud/helm) and runs the same image with PostgreSQL, for demos only. It ships no passwords and refuses to install until you set both, and it deploys a fixed image digest rather than a moving tag:
 
 ```bash
 helm dependency build charts/openregister
-helm install openregister charts/openregister --set nextcloud.nextcloud.host=openregister.example.org
+helm install openregister charts/openregister \
+  --set nextcloud.nextcloud.host=openregister.example.org \
+  --set nextcloud.nextcloud.password=<admin password> \
+  --set nextcloud.postgresql.global.postgresql.auth.password=<db password>
 ```
-
-Change the passwords in `charts/openregister/values.yaml` before you install it anywhere that matters.
 
 ## Development
 
@@ -201,7 +205,7 @@ composer check:strict   # phpcs + phpmd + phpstan + psalm + all tests
 composer phpcs          # Check coding standards (0 errors required)
 composer cs:fix         # Auto-fix coding-standard issues
 composer phpmd          # Mess detection (52 violations tracked in openspec/changes/openregister-legacy-quality-cleanup/)
-composer phpstan        # Static analysis (baseline: 1371 entries, tracked in phpstan-baseline.neon)
+composer phpstan        # Static analysis (no general baseline; only the nc34/nc35 OCP-version files)
 composer phpmetrics     # HTML metrics report
 
 # Frontend
@@ -230,19 +234,19 @@ Measured test coverage: 83.4% of statements (PHP 84.0% of 211,192 statements, Ja
 
 ## Documentation
 
-Full documentation is available at **[openregisters.app](https://openregisters.app)**
+Full documentation is available at **[openregister.conduction.nl](https://openregister.conduction.nl)**
 
 | Page | Description |
 |------|-------------|
-| [Installation](https://openregisters.app/docs/installation) | Complete installation and configuration guide |
-| [Features](website/docs/Features/) | Feature documentation (objects, schemas, registers, search, AI) |
-| [Developer Guide](website/docs/development/) | Development setup, Docker profiles, PostgreSQL search |
-| [API Reference](website/docs/api/) | REST API endpoints and bulk operations |
+| [Installation](https://openregister.conduction.nl/docs/installation) | Complete installation and configuration guide |
+| [Features](docs/Features/) | Feature documentation (objects, schemas, registers, search, AI) |
+| [Developer Guide](docs/development/) | Development setup, Docker profiles, PostgreSQL search |
+| [API Reference](docs/api/) | REST API endpoints and bulk operations |
 | [Testing](tests/integration/README.md) | Integration test suite (Newman/Postman) |
 
 ## Standards & Compliance
 
-- **Data standard:** JSON Schema; JSON-LD read-side output (opt-in via content negotiation); Schema.org alignment per-schema mapping (opt-in) — see [docs/Features/json-ld.md](docs/Features/json-ld.md)
+- **Data standard:** JSON Schema; JSON-LD read-side output (opt-in via content negotiation); schemas imported from Schema.org and GGM, with Turtle and JSON-LD vocabulary import in progress; Schema.org alignment per-schema mapping (opt-in) — see [docs/Features/json-ld.md](docs/Features/json-ld.md)
 - **API standard:** NLGov REST API Design Rules (Logius)
 - **Dutch interoperability:** Common Ground principles, VNG standards
 - **Accessibility:** WCAG AA (Dutch government requirement)

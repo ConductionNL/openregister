@@ -12,16 +12,19 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
+ * @spec openspec/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Schemas;
+namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
 use DateTimeImmutable;
+use OCA\OpenRegister\Service\Schemas\SequenceDraw;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -31,9 +34,9 @@ use PHPUnit\Framework\TestCase;
  * and reads back another is an import that advances the wrong counter, or no
  * counter, and the collision does not surface until the hundred-and-twentieth
  * create. So every rendering case is read straight back.
- *
- * @coversDefaultClass \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SequenceDraw::class)]
 class GeneratedIdentifierDeclarationTest extends TestCase {
 
 	/**
@@ -61,7 +64,7 @@ class GeneratedIdentifierDeclarationTest extends TestCase {
 	 */
 	public function testAPropertyWithoutTheAnnotationAnswersNull(): void {
 		$this->assertNull(
-			actual: GeneratedIdentifierDeclaration::fromProperty(
+			GeneratedIdentifierDeclaration::fromProperty(
 				property: ['type' => 'string'],
 				path: 'identifier'
 			)
@@ -82,12 +85,12 @@ class GeneratedIdentifierDeclarationTest extends TestCase {
 		$moment = new DateTimeImmutable('2026-03-04 10:00:00');
 
 		$this->assertSame(
-			expected: 'Z-2026-00001',
-			actual: $declaration->render(sequenceValue: 1, moment: $moment)
+			'Z-2026-00001',
+			$declaration->render(draw: new SequenceDraw(value: 1), moment: $moment)
 		);
 		$this->assertSame(
-			expected: 'Z-2026-00002',
-			actual: $declaration->render(sequenceValue: 2, moment: $moment)
+			'Z-2026-00002',
+			$declaration->render(draw: new SequenceDraw(value: 2), moment: $moment)
 		);
 
 	}//end testTwoValuesRenderConsecutively()
@@ -107,9 +110,9 @@ class GeneratedIdentifierDeclarationTest extends TestCase {
 		);
 
 		$this->assertSame(
-			expected: 'Z-2026-100001',
-			actual: $declaration->render(
-				sequenceValue: 100001,
+			'Z-2026-100001',
+			$declaration->render(
+				draw: new SequenceDraw(value: 100001),
 				moment: new DateTimeImmutable('2026-03-04 10:00:00')
 			)
 		);
@@ -129,12 +132,12 @@ class GeneratedIdentifierDeclarationTest extends TestCase {
 		$moment = new DateTimeImmutable('2026-11-04 10:00:00');
 
 		foreach ([1, 42, 9999, 123456] as $value) {
-			$rendered = $declaration->render(sequenceValue: $value, moment: $moment);
+			$rendered = $declaration->render(draw: new SequenceDraw(value: $value), moment: $moment);
 			$parsed = $declaration->parse(value: $rendered);
 
-			$this->assertNotNull(actual: $parsed, message: 'did not parse back: '.$rendered);
-			$this->assertSame(expected: $value, actual: $parsed['sequence'], message: $rendered);
-			$this->assertSame(expected: '2026', actual: $parsed['period'], message: $rendered);
+			$this->assertNotNull($parsed, 'did not parse back: '.$rendered);
+			$this->assertSame($value, $parsed['sequence'], $rendered);
+			$this->assertSame('2026', $parsed['period'], $rendered);
 		}
 
 	}//end testRenderingAndParsingAgree()
@@ -156,8 +159,8 @@ class GeneratedIdentifierDeclarationTest extends TestCase {
 
 		$parsed = $declaration->parse(value: 'Z-2025-00120');
 
-		$this->assertSame(expected: 120, actual: $parsed['sequence']);
-		$this->assertSame(expected: '2025', actual: $parsed['period']);
+		$this->assertSame(120, $parsed['sequence']);
+		$this->assertSame('2025', $parsed['period']);
 
 	}//end testTheParsedPeriodComesFromTheValue()
 
@@ -172,7 +175,7 @@ class GeneratedIdentifierDeclarationTest extends TestCase {
 			path: 'identifier'
 		);
 
-		$this->assertNull(actual: $declaration->parse(value: 'ZAAK-2026-7'));
+		$this->assertNull($declaration->parse(value: 'ZAAK-2026-7'));
 
 	}//end testAForeignValueDoesNotParse()
 
@@ -188,12 +191,12 @@ class GeneratedIdentifierDeclarationTest extends TestCase {
 		);
 
 		$this->assertSame(
-			expected: '',
-			actual: $declaration->periodAt(moment: new DateTimeImmutable('2026-01-01'))
+			'',
+			$declaration->periodAt(moment: new DateTimeImmutable('2026-01-01'))
 		);
 		$this->assertSame(
-			expected: '',
-			actual: $declaration->periodAt(moment: new DateTimeImmutable('2027-01-01'))
+			'',
+			$declaration->periodAt(moment: new DateTimeImmutable('2027-01-01'))
 		);
 
 	}//end testNeverResettingHasOnePeriod()
@@ -210,12 +213,12 @@ class GeneratedIdentifierDeclarationTest extends TestCase {
 		);
 
 		$this->assertSame(
-			expected: '2026',
-			actual: $declaration->periodAt(moment: new DateTimeImmutable('2026-12-31 23:59:59'))
+			'2026',
+			$declaration->periodAt(moment: new DateTimeImmutable('2026-12-31 23:59:59'))
 		);
 		$this->assertSame(
-			expected: '2027',
-			actual: $declaration->periodAt(moment: new DateTimeImmutable('2027-01-01 00:00:00'))
+			'2027',
+			$declaration->periodAt(moment: new DateTimeImmutable('2027-01-01 00:00:00'))
 		);
 
 	}//end testAYearlyCounterHasOnePeriodPerYear()
@@ -229,7 +232,7 @@ class GeneratedIdentifierDeclarationTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownPlaceholderIsRefused(): void {
-		$this->expectException(exception: GeneratedIdentifierException::class);
+		$this->expectException(GeneratedIdentifierException::class);
 		GeneratedIdentifierDeclaration::fromProperty(
 			property: $this->property(overrides: ['format' => 'Z-{jaar}-{seq:5}']),
 			path: 'identifier'
@@ -238,12 +241,25 @@ class GeneratedIdentifierDeclarationTest extends TestCase {
 	}//end testAnUnknownPlaceholderIsRefused()
 
 	/**
+	 * A placeholder with a line ending is unknown too: `{year\n}` would render as its own literal text.
+	 *
+	 * @return void
+	 */
+	public function testAPlaceholderWithALineEndingIsRefused(): void {
+		$this->expectException(GeneratedIdentifierException::class);
+		GeneratedIdentifierDeclaration::fromProperty(
+			property: $this->property(overrides: ['format' => "Z-{year\n}-{seq:5}"]),
+			path: 'identifier'
+		);
+	}//end testAPlaceholderWithALineEndingIsRefused()
+
+	/**
 	 * A format with no sequence in it is refused.
 	 *
 	 * @return void
 	 */
 	public function testAFormatWithoutASequenceIsRefused(): void {
-		$this->expectException(exception: GeneratedIdentifierException::class);
+		$this->expectException(GeneratedIdentifierException::class);
 		GeneratedIdentifierDeclaration::fromProperty(
 			property: $this->property(overrides: ['format' => 'Z-{year}']),
 			path: 'identifier'
@@ -260,7 +276,7 @@ class GeneratedIdentifierDeclarationTest extends TestCase {
 	 * @return void
 	 */
 	public function testAYearlyResetWithoutTheYearIsRefused(): void {
-		$this->expectException(exception: GeneratedIdentifierException::class);
+		$this->expectException(GeneratedIdentifierException::class);
 		GeneratedIdentifierDeclaration::fromProperty(
 			property: $this->property(overrides: ['format' => 'Z-{seq:5}', 'resetOn' => 'year']),
 			path: 'identifier'
@@ -274,7 +290,7 @@ class GeneratedIdentifierDeclarationTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonStringPropertyIsRefused(): void {
-		$this->expectException(exception: GeneratedIdentifierException::class);
+		$this->expectException(GeneratedIdentifierException::class);
 		GeneratedIdentifierDeclaration::fromProperty(
 			property: $this->property(type: 'integer'),
 			path: 'identifier'
@@ -291,7 +307,7 @@ class GeneratedIdentifierDeclarationTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownAnnotationKeyIsRefused(): void {
-		$this->expectException(exception: GeneratedIdentifierException::class);
+		$this->expectException(GeneratedIdentifierException::class);
 		GeneratedIdentifierDeclaration::fromProperty(
 			property: $this->property(overrides: ['reset' => 'year']),
 			path: 'identifier'
@@ -305,7 +321,7 @@ class GeneratedIdentifierDeclarationTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingSequenceNameIsRefused(): void {
-		$this->expectException(exception: GeneratedIdentifierException::class);
+		$this->expectException(GeneratedIdentifierException::class);
 		GeneratedIdentifierDeclaration::fromProperty(
 			property: $this->property(overrides: ['sequence' => '  ']),
 			path: 'identifier'
@@ -328,16 +344,16 @@ class GeneratedIdentifierDeclarationTest extends TestCase {
 				property: $this->property(overrides: ['format' => 'Z-{jaar}-{seq:5}']),
 				path: 'identifier'
 			);
-			$this->fail(message: 'an unknown placeholder should have been refused');
+			$this->fail('an unknown placeholder should have been refused');
 		} catch (GeneratedIdentifierException $refusal) {
 			$this->assertInstanceOf(
-				expected: \OCA\OpenRegister\Service\Schemas\PropertyVocabularyException::class,
-				actual: $refusal
+				\OCA\OpenRegister\Service\Schemas\PropertyVocabularyException::class,
+				$refusal
 			);
-			$this->assertNotEmpty(actual: $refusal->getErrors());
+			$this->assertNotEmpty($refusal->getErrors());
 			$this->assertSame(
-				expected: 'identifier',
-				actual: ($refusal->getErrors()[0]['path'] ?? null)
+				'identifier',
+				($refusal->getErrors()[0]['path'] ?? null)
 			);
 		}
 

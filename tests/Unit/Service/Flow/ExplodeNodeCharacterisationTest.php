@@ -19,17 +19,17 @@ use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\Nodes\ExplodeNode;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\ExplodeNode
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemOptions
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemShape
- * @uses \OCA\OpenRegister\Service\Flow\FlowItems
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeCall
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ExplodeNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase::class)]
 final class ExplodeNodeCharacterisationTest extends TestCase {
 
 	/**
@@ -66,7 +66,7 @@ final class ExplodeNodeCharacterisationTest extends TestCase {
 		$this->assertSame(['item' => 'x'], $dropped[0][FlowItems::JSON]);
 
 		$kept = $this->node->execute(new FlowNodeCall(items: $items, config: ['path' => 'list', 'keepRecord' => 0], context: []));
-		$this->assertSame(['repo' => 'r', 'list' => ['x'], 'item' => 'x'], $kept[0][FlowItems::JSON]);
+		$this->assertSame(['repo' => 'r', 'item' => 'x'], $kept[0][FlowItems::JSON]);
 
 		$nullKept = $this->node->execute(new FlowNodeCall(items: $items, config: ['path' => 'list', 'keepRecord' => null], context: []));
 		$this->assertSame('r', $nullKept[0][FlowItems::JSON]['repo']);

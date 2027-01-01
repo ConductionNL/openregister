@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/an-app-declares-object-access-rather-than-guarding-it/specs/object-access-contract/spec.md#requirement-a-schema-declares-what-an-undecidable-access-question-means
+ * @spec openspec/specs/object-access-contract/spec.md#requirement-a-schema-declares-what-an-undecidable-access-question-means
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ namespace OCA\OpenRegister\Service\Rbac;
 /**
  * The declared posture for an undecidable access question: closed unless the schema says open.
  *
- * @spec openspec/changes/an-app-declares-object-access-rather-than-guarding-it/specs/object-access-contract/spec.md#requirement-a-schema-declares-what-an-undecidable-access-question-means
+ * @spec openspec/specs/object-access-contract/spec.md#requirement-a-schema-declares-what-an-undecidable-access-question-means
  */
 final class UndecidablePosture {
 
@@ -60,7 +60,7 @@ final class UndecidablePosture {
 	 *
 	 * @return string One of CLOSED or OPEN.
 	 *
-	 * @spec openspec/changes/an-app-declares-object-access-rather-than-guarding-it/specs/object-access-contract/spec.md#requirement-a-schema-declares-what-an-undecidable-access-question-means
+	 * @spec openspec/specs/object-access-contract/spec.md#requirement-a-schema-declares-what-an-undecidable-access-question-means
 	 */
 	public function of(?array $authorization): string {
 		if (is_array($authorization) === true && ($authorization[self::KEY] ?? null) === self::OPEN) {
@@ -77,7 +77,7 @@ final class UndecidablePosture {
 	 *
 	 * @return bool True only when the block says `open`.
 	 *
-	 * @spec openspec/changes/an-app-declares-object-access-rather-than-guarding-it/specs/object-access-contract/spec.md#requirement-a-schema-declares-what-an-undecidable-access-question-means
+	 * @spec openspec/specs/object-access-contract/spec.md#requirement-a-schema-declares-what-an-undecidable-access-question-means
 	 */
 	public function admits(?array $authorization): bool {
 		return $this->of(authorization: $authorization) === self::OPEN;
@@ -94,7 +94,7 @@ final class UndecidablePosture {
 	 *
 	 * @return array|null The block without `onUndecidable`; null or empty when nothing else is left.
 	 *
-	 * @spec openspec/changes/an-app-declares-object-access-rather-than-guarding-it/specs/object-access-contract/spec.md#requirement-a-schema-declares-what-an-undecidable-access-question-means
+	 * @spec openspec/specs/object-access-contract/spec.md#requirement-a-schema-declares-what-an-undecidable-access-question-means
 	 */
 	public function rulesOf(?array $authorization): ?array {
 		if (is_array($authorization) === false) {
@@ -112,7 +112,7 @@ final class UndecidablePosture {
 	 *
 	 * @return string|null The refusal, or null for `closed` and `open`.
 	 *
-	 * @spec openspec/changes/an-app-declares-object-access-rather-than-guarding-it/specs/object-access-contract/spec.md#requirement-a-schema-declares-what-an-undecidable-access-question-means
+	 * @spec openspec/specs/object-access-contract/spec.md#requirement-a-schema-declares-what-an-undecidable-access-question-means
 	 */
 	public function refusalFor(mixed $value): ?string {
 		if ($value === self::CLOSED || $value === self::OPEN) {

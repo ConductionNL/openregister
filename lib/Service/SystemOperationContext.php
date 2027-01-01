@@ -37,8 +37,23 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Exception\SystemContextUnavailableException;
+use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
-final class SystemOperationContext {
+/**
+ * The one implementation of {@see SystemOperationContextInterface}, a shared service.
+ *
+ * The depth is kept per PHP request rather than per instance on purpose: the scope belongs to
+ * the request, so two instances (one built by a test, one by another app's container, one by a
+ * constructor default) must never disagree about whether the request is elevated. Callers reach
+ * it only through the instance methods below; nothing calls this class statically.
+ *
+ * Consumers inject it and read `($this->systemScope ?? new SystemOperationContext())`,
+ * so an instance built without its constructor (reflection, a partial mock) still reads the
+ * request's scope instead of failing on an unset property.
+ *
+ * @spec openspec/specs/rbac-scopes/spec.md
+ */
+final class SystemOperationContext implements SystemOperationContextInterface {
 
 	/**
 	 * Nesting depth of active system-operation scopes.
@@ -49,12 +64,6 @@ final class SystemOperationContext {
 	 * @var integer
 	 */
 	private static int $depth = 0;
-
-	/**
-	 * This class is a static scope holder and must not be instantiated.
-	 */
-	private function __construct() {
-	}//end __construct()
 
 	/**
 	 * Run a callable inside a trusted system-operation scope.
@@ -70,7 +79,8 @@ final class SystemOperationContext {
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md
 	 */
-	public static function run(callable $operation) {
+	#[\Override]
+	public function run(callable $operation) {
 		self::$depth++;
 
 		try {
@@ -94,7 +104,8 @@ final class SystemOperationContext {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
-	public static function suspend(callable $operation) {
+	#[\Override]
+	public function suspend(callable $operation) {
 		$depth = self::$depth;
 		self::$depth = 0;
 
@@ -145,7 +156,8 @@ final class SystemOperationContext {
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md
 	 */
-	public static function assertSystem(string $what, callable $operation) {
+	#[\Override]
+	public function assertSystem(string $what, callable $operation) {
 		// 🔴 THE ELEVATION IS VERIFIED, NOT ASSUMED. An earlier draft of this
 		// method checked `class_exists(self::class)` and threw when it was
 		// false — which cannot happen, because a class that does not exist
@@ -159,53 +171,70 @@ final class SystemOperationContext {
 		// layer no longer consults. So this asserts the scope is live AT THE
 		// MOMENT THE OPERATION RUNS, which is the only moment it matters.
 		$elevated = false;
-
-		$result = self::run(
-			operation: static function () use ($operation, &$elevated) {
-				// Checked on BOTH sides of the operation. Before, because an
-				// elevation that never applied is the ordinary failure. After,
-				// because one that stopped applying part-way is the dangerous
-				// one: the write has already happened, and checking only up
-				// front would call it elevated.
-				$entered = self::isActive();
-				$value = $operation();
-				$elevated = ($entered === true && self::isActive() === true);
-
-				return $value;
-			}
-		);
-
+		$result   = $this->run(operation: $this->checkedOperation(operation: $operation, elevated: $elevated));
 		if ($elevated === false) {
-			throw new SystemContextUnavailableException(
-				message: sprintf(
-					'"%s" was declared as a system write, but the system-operation scope was not in effect '
-					.'while it ran. The write has already happened as the acting principal rather than as '
-					.'the system, so whatever it recorded names the wrong actor. This is a defect in the '
-					.'elevation itself, not in the caller.',
-					$what
-				)
-			);
+			throw self::notElevated(what: $what);
 		}
 
 		return $result;
 	}//end assertSystem()
 
 	/**
+	 * The operation wrapped so it records whether the scope was live on both sides of it.
+	 *
+	 * Checked on BOTH sides of the operation. Before, because an elevation that
+	 * never applied is the ordinary failure. After, because one that stopped
+	 * applying part-way is the dangerous one: the write has already happened,
+	 * and checking only up front would call it elevated.
+	 *
+	 * @param callable $operation The trusted operation.
+	 * @param bool     $elevated  Set to whether the scope was live before and after the operation ran.
+	 *
+	 * @return callable The wrapped operation, returning what the operation returns.
+	 */
+	private function checkedOperation(callable $operation, bool &$elevated): callable {
+		return function () use ($operation, &$elevated) {
+			$entered  = $this->isActive();
+			$value    = $operation();
+			$elevated = ($entered === true && $this->isActive() === true);
+
+			return $value;
+		};
+	}//end checkedOperation()
+
+	/**
+	 * The refusal for a declared system write that ran without the system-operation scope.
+	 *
+	 * @param string $what What was being written.
+	 *
+	 * @return SystemContextUnavailableException The refusal, naming the write.
+	 */
+	private static function notElevated(string $what): SystemContextUnavailableException {
+		return new SystemContextUnavailableException(
+			message: sprintf(
+				'"%s" was declared as a system write, but the system-operation scope was not in effect '
+				.'while it ran. The write has already happened as the acting principal rather than as '
+				.'the system, so whatever it recorded names the wrong actor. This is a defect in the '
+				.'elevation itself, not in the caller.',
+				$what
+			)
+		);
+	}//end notElevated()
+
+	/**
 	 * Whether a system-operation scope is currently active.
 	 *
 	 * @return bool True when executing inside run().
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) AnonymousEvaluationContext is an ambient-context marker
-	 *   like this class; a static read is the whole point of it.
-	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
-	public static function isActive(): bool {
+	#[\Override]
+	public function isActive(): bool {
 		// Narrowing wins over elevating: an operation that asked to be judged
 		// as an anonymous caller (WOO-578) must not be trusted as the system
 		// at the same time, or every guard that yields to this scope would
 		// widen the very result set that scope exists to clamp.
-		if (AnonymousEvaluationContext::isActive() === true) {
+		if ((new AnonymousEvaluationContext())->isActive() === true) {
 			return false;
 		}
 

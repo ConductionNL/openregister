@@ -65,99 +65,11 @@ class ZaaktypeCaseSkeletonMapper implements ZaaktypeCaseSkeletonMapperInterface 
 	public const UNMAPPED = 'unmapped';
 
 	/**
-	 * Zaaktype elements the mapping consumes.
+	 * The report line for an entry that is not an object; ZaaktypeRoleMapper uses it too.
 	 *
-	 * @var array<int, string>
+	 * @var array{0: string, 1: string, 2: string}
 	 */
-	private const HANDLED = ['statustypen', 'roltypen', 'resultaattypen', 'doorlooptijd', 'servicenorm'];
-
-	/**
-	 * Identity elements that describe the zaaktype itself and are carried as
-	 * the plan's name, not reported as unmapped.
-	 *
-	 * @var array<int, string>
-	 */
-	private const IDENTITY = [
-		'url',
-		'uuid',
-		'identificatie',
-		'omschrijving',
-		'omschrijvingGeneriek',
-		'catalogus',
-		'versiedatum',
-		'beginGeldigheid',
-		'eindeGeldigheid',
-		'concept',
-	];
-
-	/**
-	 * Statustype attributes that have no counterpart on a milestone.
-	 *
-	 * @var array<int, string>
-	 */
-	private const STATUS_EXTRAS = ['statustekst', 'informeren', 'toelichting', 'doorlooptijd', 'checklistitemStatustype'];
-
-	/**
-	 * Resultaattype archival terms carried as result metadata.
-	 *
-	 * @var array<int, string>
-	 */
-	private const ARCHIVAL_TERMS = ['archiefnominatie', 'archiefactietermijn', 'brondatumArchiefprocedure', 'selectielijstklasse'];
-
-	/**
-	 * The fixed report lines: status, reason, action.
-	 */
-	private const NOTE_AUTHORIZATION = [
-		self::UNMAPPED,
-		'No zaaktype element says who may administer the plan.',
-		'Declare `settings.authorization` (groups, user:<uid>, role:<name>) before publishing; until then only administrators may act.',
-	];
-
-	private const NOTE_WRITE_THROUGH = [
-		self::APPROXIMATE,
-		'Field names `status`, `statusReachedAt`, `resultaat`, `resultaatReachedAt` were assumed for the write-through.',
-		'Check them against the zaak schema; rename or remove the mapping.',
-	];
-
-	private const NOTE_NO_STATUSES = [
-		self::UNMAPPED,
-		'The zaaktype carries no statustypen, so no milestones could be produced.',
-		'Add milestones by hand.',
-	];
-
 	public const NOTE_NOT_OBJECT = [self::UNMAPPED, 'Not an object.', 'Correct the source document.'];
-
-	private const NOTE_NO_VOLGNUMMER = [
-		self::APPROXIMATE,
-		'No `volgnummer`; the status was placed after every numbered one.',
-		'Move the milestone to its place in the sequence.',
-	];
-
-	private const NOTE_STATUS_EXTRA = [
-		self::UNMAPPED,
-		'A statustype attribute with no counterpart on a milestone.',
-		'Carry it in the milestone description if it matters to the caseworker.',
-	];
-
-	private const NOTE_NO_RESULTS = [
-		self::UNMAPPED,
-		'No resultaattypen, so the case has no constrained end-state set.',
-		'Declare `settings.results` by hand, or any result will be refused.',
-	];
-
-	private const NOTE_RESULT_UNNAMED = [self::UNMAPPED, 'No `omschrijving`.', 'Name the result.'];
-
-	private const NOTE_ARCHIVAL = [
-		self::CARRIED,
-		'Archival terms are carried as metadata; the archival capabilities act on them, not the case layer.',
-		'Nothing here; configure archival separately.',
-	];
-
-	private const NOTE_REST = [
-		self::UNMAPPED,
-		'The case-plan mapping has no counterpart for this zaaktype element.',
-		'Decide whether it belongs on the zaak schema, on a plan item, or nowhere; it was not carried.',
-	];
 
 	/**
 	 * Constructor.
@@ -182,10 +94,11 @@ class ZaaktypeCaseSkeletonMapper implements ZaaktypeCaseSkeletonMapperInterface 
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-zaaktype-maps-to-a-case-skeleton-and-reports-what-it-could-not-map
 	 */
+	#[\Override]
 	public function map(array $zaaktype): array {
 		$draft = new ZaaktypeSkeletonDraft(settings: self::baseSettings(zaaktype: $zaaktype));
-		$draft->note(element: 'authorization', line: self::NOTE_AUTHORIZATION);
-		$draft->note(element: 'writeThrough', line: self::NOTE_WRITE_THROUGH);
+		$draft->note(element: 'authorization', line: self::tables()['notes']['authorization']);
+		$draft->note(element: 'writeThrough', line: self::tables()['notes']['writeThrough']);
 
 		$this->roles->mapRoles(zaaktype: $zaaktype, draft: $draft);
 		$this->mapResults(zaaktype: $zaaktype, draft: $draft);
@@ -230,7 +143,7 @@ class ZaaktypeCaseSkeletonMapper implements ZaaktypeCaseSkeletonMapperInterface 
 	private function mapStatuses(array $zaaktype, ZaaktypeSkeletonDraft $draft): void {
 		$statuses = ($zaaktype['statustypen'] ?? []);
 		if (is_array($statuses) === false || $statuses === []) {
-			$draft->note(element: 'statustypen', line: self::NOTE_NO_STATUSES);
+			$draft->note(element: 'statustypen', line: self::tables()['notes']['noStatuses']);
 			return;
 		}
 
@@ -281,7 +194,7 @@ class ZaaktypeCaseSkeletonMapper implements ZaaktypeCaseSkeletonMapperInterface 
 		}
 
 		if (self::isNumbered(status: $status) === false) {
-			return self::NOTE_NO_VOLGNUMMER;
+			return self::tables()['notes']['noVolgnummer'];
 		}
 
 		return null;
@@ -313,9 +226,9 @@ class ZaaktypeCaseSkeletonMapper implements ZaaktypeCaseSkeletonMapperInterface 
 		$number = (string)($status['volgnummer'] ?? '-');
 		$draft->note(element: sprintf('statustypen (volgnummer %s)', $number), line: self::wrapNote(stage: $draft->lastStage()));
 
-		foreach (self::STATUS_EXTRAS as $extra) {
+		foreach (self::tables()['statusExtras'] as $extra) {
 			if (isset($status[$extra]) === true && $status[$extra] !== '') {
-				$draft->note(element: sprintf('statustypen (volgnummer %s).%s', $number, $extra), line: self::NOTE_STATUS_EXTRA);
+				$draft->note(element: sprintf('statustypen (volgnummer %s).%s', $number, $extra), line: self::tables()['notes']['statusExtra']);
 			}
 		}
 	}//end reportStatus()
@@ -353,7 +266,7 @@ class ZaaktypeCaseSkeletonMapper implements ZaaktypeCaseSkeletonMapperInterface 
 	private function mapResults(array $zaaktype, ZaaktypeSkeletonDraft $draft): void {
 		$results = ($zaaktype['resultaattypen'] ?? []);
 		if (is_array($results) === false || $results === []) {
-			$draft->note(element: 'resultaattypen', line: self::NOTE_NO_RESULTS);
+			$draft->note(element: 'resultaattypen', line: self::tables()['notes']['noResults']);
 			return;
 		}
 
@@ -378,7 +291,7 @@ class ZaaktypeCaseSkeletonMapper implements ZaaktypeCaseSkeletonMapperInterface 
 	private function placeResult(array $result, ZaaktypeSkeletonDraft $draft): void {
 		$name = self::resultName(result: $result['declared']);
 		if ($name === '') {
-			$draft->note(element: 'resultaattypen[' . $result['index'] . ']', line: self::NOTE_RESULT_UNNAMED);
+			$draft->note(element: 'resultaattypen[' . $result['index'] . ']', line: self::tables()['notes']['resultUnnamed']);
 			return;
 		}
 
@@ -386,7 +299,7 @@ class ZaaktypeCaseSkeletonMapper implements ZaaktypeCaseSkeletonMapperInterface 
 		$metadata = self::archivalTerms(result: $result['declared']);
 		if ($metadata !== []) {
 			$draft->settings['resultMetadata'][$name] = $metadata;
-			$draft->note(element: sprintf("resultaattypen '%s' archival terms", $name), line: self::NOTE_ARCHIVAL);
+			$draft->note(element: sprintf("resultaattypen '%s' archival terms", $name), line: self::tables()['notes']['archival']);
 		}
 	}//end placeResult()
 
@@ -414,7 +327,7 @@ class ZaaktypeCaseSkeletonMapper implements ZaaktypeCaseSkeletonMapperInterface 
 	 */
 	private static function archivalTerms(array $result): array {
 		$terms = [];
-		foreach (self::ARCHIVAL_TERMS as $term) {
+		foreach (self::tables()['archivalTerms'] as $term) {
 			if (isset($result[$term]) === true) {
 				$terms[$term] = $result[$term];
 			}
@@ -460,7 +373,7 @@ class ZaaktypeCaseSkeletonMapper implements ZaaktypeCaseSkeletonMapperInterface 
 	private function reportRest(array $zaaktype, ZaaktypeSkeletonDraft $draft): void {
 		foreach ($zaaktype as $element => $value) {
 			if (self::isUnhandled(element: (string)$element, value: $value) === true) {
-				$draft->note(element: (string)$element, line: self::NOTE_REST);
+				$draft->note(element: (string)$element, line: self::tables()['notes']['rest']);
 			}
 		}
 	}//end reportRest()
@@ -474,8 +387,28 @@ class ZaaktypeCaseSkeletonMapper implements ZaaktypeCaseSkeletonMapperInterface 
 	 * @return bool True when it must be reported.
 	 */
 	private static function isUnhandled(string $element, mixed $value): bool {
-		return in_array($element, [...self::HANDLED, ...self::IDENTITY], true) === false
+		return in_array($element, [...self::tables()['handled'], ...self::tables()['identity']], true) === false
 			&& in_array($value, [null, '', []], true) === false;
 	}//end isUnhandled()
 
+	/**
+	 * The mapping's tables, read once per process from zaaktype-case-skeleton.json beside this class.
+	 *
+	 * `handled` are the zaaktype elements the mapping consumes; `identity` the elements that
+	 * describe the zaaktype itself and are carried as the plan's name; `statusExtras` the
+	 * statustype attributes with no counterpart on a milestone; `archivalTerms` the
+	 * resultaattype terms carried as result metadata; `notes` the fixed report lines
+	 * (status, reason, action), keyed by what they report.
+	 *
+	 * @return array{handled: list<string>, identity: list<string>, statusExtras: list<string>,
+	 *     archivalTerms: list<string>, notes: array<string, array{0: string, 1: string, 2: string}>} The tables.
+	 */
+	private static function tables(): array {
+		static $tables = null;
+		if ($tables === null) {
+			$tables = json_decode((string) file_get_contents(__DIR__ . '/zaaktype-case-skeleton.json'), true, 4, JSON_THROW_ON_ERROR);
+		}
+
+		return $tables;
+	}//end tables()
 }//end class

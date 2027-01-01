@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\AuditTrail;
 
+use OCA\OpenRegister\Db\FieldTypesFile;
+
 /**
  * The column types of an audit trail row, in registration order, and the fields its sealed form carries.
  *
@@ -30,51 +32,15 @@ namespace OCA\OpenRegister\Db\AuditTrail;
 final class AuditTrailFieldTypes {
 
 	/**
-	 * Field name to Nextcloud entity type.
+	 * Field name to Nextcloud entity type, read from audit-trail-field-types.json beside this class.
 	 *
-	 * @var array<string, string>
+	 * @return array<string, string> Field name => entity type, in registration order.
+	 *
+	 * @spec exclude entity plumbing: the column types moved out of the entity, not a capability of its own
 	 */
-	public const TYPES = [
-		'uuid' => 'string',
-		'schema' => 'integer',
-		'register' => 'integer',
-		'object' => 'integer',
-		'objectUuid' => 'string',
-		'registerUuid' => 'string',
-		'schemaUuid' => 'string',
-		'action' => 'string',
-		'changed' => 'json',
-		'user' => 'string',
-		'userName' => 'string',
-		'session' => 'string',
-		'request' => 'string',
-		'ipAddress' => 'string',
-		'version' => 'string',
-		'created' => 'datetime',
-		'organisationId' => 'string',
-		'organisationIdType' => 'string',
-		'processingActivityId' => 'string',
-		'processingActivityUrl' => 'string',
-		'processingId' => 'string',
-		'confidentiality' => 'string',
-		'retentionPeriod' => 'string',
-		'size' => 'integer',
-		'expires' => 'datetime',
-		'hash' => 'string',
-		'previousHash' => 'string',
-		'importJobId' => 'string',
-		'toolId' => 'string',
-		'paramsDigest' => 'string',
-		'resultSummary' => 'json',
-		'purgedAt' => 'datetime',
-		'cause' => 'string',
-		'causeRun' => 'string',
-		'flowRun' => 'string',
-		'flowNode' => 'string',
-		'flowStep' => 'integer',
-		'purpose' => 'string',
-		'consumer' => 'string',
-	];
+	public static function types(): array {
+		return FieldTypesFile::read(path: __DIR__ . '/audit-trail-field-types.json');
+	}//end types()
 
 	/**
 	 * The fields serialised after the id, in API order: the form the hash chain seals.
@@ -87,7 +53,8 @@ final class AuditTrailFieldTypes {
 	 * rather than a column addition: any key added here changes the canonical
 	 * form of every row ever written. Do not add a key to this list without
 	 * reading that ADR — and note that `purgedAt` is deliberately ABSENT for
-	 * exactly this reason, as are `importJobId`, `purpose` and `consumer`.
+	 * exactly this reason, as are `importJobId`, `purpose`, `consumer` and
+	 * `triggerObject` (a projection of `changed`, which is sealed already).
 	 *
 	 * @var string[]
 	 */
@@ -99,4 +66,16 @@ final class AuditTrailFieldTypes {
 		'expires', 'hash', 'previousHash', 'toolId', 'paramsDigest', 'resultSummary',
 		'cause', 'causeRun', 'flowRun', 'flowNode', 'flowStep',
 	];
+
+	/**
+	 * Fields sealed only when they hold a value.
+	 *
+	 * Added after the chain's v2 form: a null one is left out of the sealed form, so a
+	 * row written before the field existed canonicalises, and verifies, exactly as it did.
+	 *
+	 * @var array<int, string>
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-rule-digest-is-part-of-the-hash-chain
+	 */
+	public const SEALED_WHEN_SET = ['ruleDigest', 'ruleVersion'];
 }//end class

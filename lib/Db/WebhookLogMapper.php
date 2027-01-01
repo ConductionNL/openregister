@@ -34,11 +34,9 @@ use OCP\IDBConnection;
 /**
  * WebhookLogMapper
  *
- * @method WebhookLog insert(Entity $entity)
  * @method WebhookLog update(Entity $entity)
  * @method WebhookLog insertOrUpdate(Entity $entity)
  * @method WebhookLog delete(Entity $entity)
- * @method WebhookLog find(int $id)
  * @method WebhookLog findEntity(IQueryBuilder $query)
  * @method WebhookLog[] findAll(int|null $limit=null, int|null $offset=null)
  * @method list<WebhookLog> findEntities(IQueryBuilder $query)
@@ -69,6 +67,7 @@ class WebhookLogMapper extends QBMapper implements WebhookLogMapperInterface {
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException
 	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException
 	 */
+	#[\Override]
 	public function find(int $id): WebhookLog {
 		$qb = $this->db->getQueryBuilder();
 
@@ -89,6 +88,7 @@ class WebhookLogMapper extends QBMapper implements WebhookLogMapperInterface {
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Db\WebhookLog>
 	 */
+	#[\Override]
 	public function findByWebhook(int $webhookId, ListQuery $page=new ListQuery(limit: ListQuery::UNBOUNDED)): array {
 		$qb = $this->db->getQueryBuilder();
 
@@ -103,6 +103,29 @@ class WebhookLogMapper extends QBMapper implements WebhookLogMapperInterface {
 	}//end findByWebhook()
 
 	/**
+	 * The number of logs findByWebhook() lists unbounded, counted in the database.
+	 *
+	 * @param int $webhookId Webhook ID
+	 *
+	 * @return int The number of logs.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-log-lists-count-in-the-database/tasks.md#task-1.1
+	 */
+	#[\Override]
+	public function countByWebhook(int $webhookId): int {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select($qb->createFunction('COUNT(*)'))
+			->from($this->getTableName())
+			->where($qb->expr()->eq('webhook', $qb->createNamedParameter($webhookId, IQueryBuilder::PARAM_INT)));
+
+		$result = $qb->executeQuery();
+		$count  = (int) $result->fetchOne();
+		$result->closeCursor();
+
+		return $count;
+	}//end countByWebhook()
+
+	/**
 	 * Find failed logs that need retry
 	 *
 	 * @param DateTime $before Before timestamp
@@ -111,6 +134,7 @@ class WebhookLogMapper extends QBMapper implements WebhookLogMapperInterface {
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Db\WebhookLog>
 	 */
+	#[\Override]
 	public function findFailedForRetry(DateTime $before): array {
 		$qb = $this->db->getQueryBuilder();
 
@@ -136,8 +160,9 @@ class WebhookLogMapper extends QBMapper implements WebhookLogMapperInterface {
 	 *
 	 * @return int The count.
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
+	#[\Override]
 	public function countPendingRetries(DateTime $now): int {
 		$qb = $this->db->getQueryBuilder();
 
@@ -155,14 +180,129 @@ class WebhookLogMapper extends QBMapper implements WebhookLogMapperInterface {
 	}//end countPendingRetries()
 
 	/**
+	 * The delivery durations as cumulative buckets, aggregated in one query.
+	 *
+	 * Only attempts with a recorded `duration_ms` count; rows written before
+	 * the column existed are left out. The bucket expressions are built from
+	 * the integer bounds, cast, never from text.
+	 *
+	 * @param array<int, int> $boundsMs The bucket upper bounds, in milliseconds.
+	 *
+	 * @return array{timed: int, sumMs: float, buckets: array<int, int>}
+	 *
+	 * @spec openspec/specs/production-observability/spec.md
+	 */
+	#[\Override]
+	public function deliveryDurationStats(array $boundsMs): array {
+		$row = $this->durationRow(boundsMs: $boundsMs);
+
+		$buckets = [];
+		foreach ($boundsMs as $bound) {
+			$buckets[(int) $bound] = (int) ($row['le_'.(int) $bound] ?? 0);
+		}
+
+		return [
+			'timed' => (int) ($row['timed'] ?? 0),
+			'sumMs' => (float) ($row['sum_ms'] ?? 0),
+			'buckets' => $buckets,
+		];
+	}//end deliveryDurationStats()
+
+	/**
+	 * The one aggregate row of delivery durations: the timed count, their sum and a count per bound.
+	 *
+	 * @param array<int, int> $boundsMs The bucket upper bounds, in milliseconds.
+	 *
+	 * @return array<string, mixed> The row, empty when the query returns none.
+	 */
+	private function durationRow(array $boundsMs): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->selectAlias($qb->createFunction('COUNT(duration_ms)'), 'timed')
+			->selectAlias($qb->createFunction('SUM(duration_ms)'), 'sum_ms');
+
+		$this->selectBucketCounts(qb: $qb, boundsMs: $boundsMs);
+		$qb->from($this->getTableName());
+
+		return $this->firstRow(qb: $qb);
+	}//end durationRow()
+
+	/**
+	 * Select, per bound, how many timed deliveries took at most that long, as `le_<bound>`.
+	 *
+	 * @param IQueryBuilder   $qb       The aggregate query being built.
+	 * @param array<int, int> $boundsMs The bucket upper bounds, in milliseconds.
+	 *
+	 * @return void
+	 */
+	private function selectBucketCounts(IQueryBuilder $qb, array $boundsMs): void {
+		foreach ($boundsMs as $bound) {
+			$qb->selectAlias(
+				$qb->createFunction('SUM(CASE WHEN duration_ms <= '.(int) $bound.' THEN 1 ELSE 0 END)'),
+				'le_'.(int) $bound
+			);
+		}
+	}//end selectBucketCounts()
+
+	/**
+	 * The first row the query returns, empty when it returns none.
+	 *
+	 * @param IQueryBuilder $qb The query.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private function firstRow(IQueryBuilder $qb): array {
+		$result = $qb->executeQuery();
+		$row    = $result->fetch();
+		$result->closeCursor();
+
+		if (is_array($row) === false) {
+			return [];
+		}
+
+		return $row;
+	}//end firstRow()
+
+	/**
+	 * The successful and failed delivery attempts logged since an instant.
+	 *
+	 * Aggregated in one query, so a health check never loads log rows.
+	 *
+	 * @param DateTime $since The earliest `created` counted.
+	 *
+	 * @return array{successful: int, failed: int}
+	 *
+	 * @spec openspec/specs/production-observability/spec.md
+	 */
+	#[\Override]
+	public function outcomesSince(DateTime $since): array {
+		$qb   = $this->db->getQueryBuilder();
+		$sums = $this->outcomeSums(qb: $qb);
+
+		$qb->select($qb->createFunction($sums['successful']))
+			->addSelect($qb->createFunction($sums['failed']))
+			->from($this->getTableName())
+			->where($qb->expr()->gte('created', $qb->createNamedParameter($since, IQueryBuilder::PARAM_DATETIME_MUTABLE)));
+
+		$result = $qb->executeQuery();
+		$row    = $result->fetch();
+		$result->closeCursor();
+
+		return [
+			'successful' => (int) ($row['successful'] ?? 0),
+			'failed' => (int) ($row['failed'] ?? 0),
+		];
+	}//end outcomesSince()
+
+	/**
 	 * Insert a new webhook log
 	 *
-	 * @param Entity $entity WebhookLog entity to insert
+	 * @param WebhookLog $entity WebhookLog entity to insert
 	 *
 	 * @return WebhookLog The inserted log
 	 *
 	 * @psalm-suppress PossiblyUnusedReturnValue
 	 */
+	#[\Override]
 	public function insert(Entity $entity): Entity {
 		if ($entity instanceof WebhookLog) {
 			// Always set created timestamp to ensure it's properly marked for insertion.
@@ -181,6 +321,7 @@ class WebhookLogMapper extends QBMapper implements WebhookLogMapperInterface {
 	 *
 	 * @psalm-return array{total: int, successful: int, failed: int}
 	 */
+	#[\Override]
 	public function getStatistics(int $webhookId): array {
 		$qb = $this->db->getQueryBuilder();
 		$sums = $this->outcomeSums(qb: $qb);

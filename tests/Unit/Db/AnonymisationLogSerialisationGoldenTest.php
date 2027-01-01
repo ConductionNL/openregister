@@ -21,14 +21,16 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
 use OCA\OpenRegister\Files\Db\AnonymisationLog;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden serialised shape of an anonymisation log entry.
- *
- * @covers \OCA\OpenRegister\Files\Db\AnonymisationLog
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  */
+#[CoversClass(\OCA\OpenRegister\Files\Db\AnonymisationLog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class AnonymisationLogSerialisationGoldenTest extends TestCase {
 
 	/**
@@ -50,6 +52,7 @@ final class AnonymisationLogSerialisationGoldenTest extends TestCase {
 		$log->setSanitization('{"names":2}');
 		$log->setReplacements(4);
 		$log->setDurationMs(120);
+		$log->setVerification('{"verdict":"clean"}');
 		$log->setCreated(new DateTime('2026-03-04T05:06:07+01:00'));
 
 		$this->assertSame(
@@ -67,6 +70,9 @@ final class AnonymisationLogSerialisationGoldenTest extends TestCase {
 				'replacements' => 4,
 				'durationMs' => 120,
 				'steps' => null,
+				'verification' => ['verdict' => 'clean'],
+				'detector' => null,
+				'profile' => null,
 				'created' => '2026-03-04T05:06:07+01:00',
 			],
 			$log->jsonSerialize()

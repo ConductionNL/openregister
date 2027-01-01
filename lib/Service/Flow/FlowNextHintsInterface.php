@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/macro-flows-with-next-item/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
+ * @spec openspec/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Service\Flow;
  * FlowNextHint implements this, so FlowNextHint::STAY and the rest still
  * resolve; callers outside Service name these constants here.
  *
- * @spec openspec/changes/macro-flows-with-next-item/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
+ * @spec openspec/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
  */
 interface FlowNextHintsInterface {
 

@@ -30,23 +30,25 @@ use OCA\OpenRegister\Service\Flow\Timer\CalendarSpan;
 use OCA\OpenRegister\Service\Flow\Timer\SlaCalculator;
 use OCA\OpenRegister\Service\Flow\Timer\UnitConversion;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The working-hours measurement, and the window it reads.
- *
- * @covers \OCA\OpenRegister\Service\Flow\Timer\SlaCalculator
- * @covers \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar
- * @uses \OCA\OpenRegister\Service\Flow\Timer\ServiceHours
- * @uses \OCA\OpenRegister\Service\Flow\Timer\SlaDeclaration
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinition
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules
- * @uses \OCA\OpenRegister\Service\Flow\Timer\CalendarSpan
- * @uses \OCA\OpenRegister\Service\Flow\Timer\MomentShift
- * @uses \OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration
- * @uses \OCA\OpenRegister\Service\Flow\Timer\UnitConversion
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarHolidays
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\SlaCalculator::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\ServiceHours::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\SlaDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\CalendarSpan::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\MomentShift::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\UnitConversion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarHolidays::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ElapsedBusinessHoursTest extends TestCase {
 	/**
 	 * The seeded Dutch calendar: Monday to Friday, eight hours, 09:00.
@@ -69,8 +71,8 @@ class ElapsedBusinessHoursTest extends TestCase {
 	public function testAWeekendIsNotWorkingTime(): void {
 		$sla = new SlaCalculator();
 		$calendar = $this->calendar();
-		$from = new DateTimeImmutable('2026-09-11T16:00:00+00:00');
-		$to = new DateTimeImmutable('2026-09-14T09:00:00+00:00');
+		$from = new DateTimeImmutable('2026-09-11T16:00:00+02:00');
+		$to = new DateTimeImmutable('2026-09-14T09:00:00+02:00');
 
 		$this->assertSame(
 			1.0,
@@ -99,7 +101,7 @@ class ElapsedBusinessHoursTest extends TestCase {
 
 		$this->assertSame(
 			8.0,
-			$sla->elapsedBusinessHours(new CalendarSpan(from: new DateTimeImmutable('2026-09-08T00:00:00+00:00'), to: new DateTimeImmutable('2026-09-09T00:00:00+00:00'), calendar: $this->calendar()))
+			$sla->elapsedBusinessHours(new CalendarSpan(from: new DateTimeImmutable('2026-09-08T00:00:00+02:00'), to: new DateTimeImmutable('2026-09-09T00:00:00+02:00'), calendar: $this->calendar()))
 		);
 	}
 
@@ -117,11 +119,11 @@ class ElapsedBusinessHoursTest extends TestCase {
 
 		$this->assertSame(
 			0.0,
-			$sla->elapsedBusinessHours(new CalendarSpan(from: new DateTimeImmutable('2026-09-08T00:00:00+00:00'), to: new DateTimeImmutable('2026-09-08T09:00:00+00:00'), calendar: $this->calendar()))
+			$sla->elapsedBusinessHours(new CalendarSpan(from: new DateTimeImmutable('2026-09-08T00:00:00+02:00'), to: new DateTimeImmutable('2026-09-08T09:00:00+02:00'), calendar: $this->calendar()))
 		);
 		$this->assertSame(
 			0.0,
-			$sla->elapsedBusinessHours(new CalendarSpan(from: new DateTimeImmutable('2026-09-08T17:00:00+00:00'), to: new DateTimeImmutable('2026-09-08T23:00:00+00:00'), calendar: $this->calendar()))
+			$sla->elapsedBusinessHours(new CalendarSpan(from: new DateTimeImmutable('2026-09-08T17:00:00+02:00'), to: new DateTimeImmutable('2026-09-08T23:00:00+02:00'), calendar: $this->calendar()))
 		);
 	}
 
@@ -137,14 +139,14 @@ class ElapsedBusinessHoursTest extends TestCase {
 	public function testANonWorkingDateIsSkipped(): void {
 		$sla = new SlaCalculator();
 		$calendar = $this->calendar();
-		$christmas = new DateTimeImmutable('2026-12-25T12:00:00+00:00');
+		$christmas = new DateTimeImmutable('2026-12-25T12:00:00+01:00');
 		$this->assertFalse($calendar->isWorkingDay($christmas), 'Christmas Day is a closure on this calendar');
 
 		// Thursday 24th 16:00 to Monday 28th 10:00. The 24th gives one hour,
 		// the 25th is closed, the weekend is closed, and the 28th gives one.
 		$this->assertSame(
 			2.0,
-			$sla->elapsedBusinessHours(new CalendarSpan(from: new DateTimeImmutable('2026-12-24T16:00:00+00:00'), to: new DateTimeImmutable('2026-12-28T10:00:00+00:00'), calendar: $calendar))
+			$sla->elapsedBusinessHours(new CalendarSpan(from: new DateTimeImmutable('2026-12-24T16:00:00+01:00'), to: new DateTimeImmutable('2026-12-28T10:00:00+01:00'), calendar: $calendar))
 		);
 	}
 
@@ -158,7 +160,7 @@ class ElapsedBusinessHoursTest extends TestCase {
 
 		$this->assertSame(
 			-1.0,
-			$sla->elapsedBusinessHours(new CalendarSpan(from: new DateTimeImmutable('2026-09-14T09:00:00+00:00'), to: new DateTimeImmutable('2026-09-11T16:00:00+00:00'), calendar: $this->calendar()))
+			$sla->elapsedBusinessHours(new CalendarSpan(from: new DateTimeImmutable('2026-09-14T09:00:00+02:00'), to: new DateTimeImmutable('2026-09-11T16:00:00+02:00'), calendar: $this->calendar()))
 		);
 	}
 
@@ -178,8 +180,8 @@ class ElapsedBusinessHoursTest extends TestCase {
 		// 07:00 to 08:00 is half an hour of work on a calendar that opens at
 		// 07:30, and none at all on one that opens at 09:00.
 		$sla = new SlaCalculator();
-		$from = new DateTimeImmutable('2026-09-08T07:00:00+00:00');
-		$to = new DateTimeImmutable('2026-09-08T08:00:00+00:00');
+		$from = new DateTimeImmutable('2026-09-08T07:00:00+02:00');
+		$to = new DateTimeImmutable('2026-09-08T08:00:00+02:00');
 
 		$this->assertSame(0.5, $sla->elapsedBusinessHours(new CalendarSpan(from: $from, to: $to, calendar: $early)));
 		$this->assertSame(0.0, $sla->elapsedBusinessHours(new CalendarSpan(from: $from, to: $to, calendar: $this->calendar())));
@@ -204,6 +206,8 @@ class ElapsedBusinessHoursTest extends TestCase {
 	 * every elapsed hour on the instance by nine and say nothing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-the-calendar-knows-when-the-working-day-opens-and-the-calculator-can-measure-elapsed-working-time
 	 */
 	public function testAMalformedOpeningTimeIsRefused(): void {
 		$this->expectException(FlowTimerValidationException::class);

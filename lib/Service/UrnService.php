@@ -27,18 +27,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Service\Object\MoveObject;
-use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\IAppConfig;
+use OCA\OpenRegister\Service\Urn\UrnCatalogLookup;
+use OCA\OpenRegister\Service\Urn\UrnInstanceSlug;
+use OCA\OpenRegister\Service\Urn\UrnMoveTrail;
 use OCP\IURLGenerator;
-use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\UrnServiceInterface;
 
 /**
  * RFC 8141-compliant URN identifiers for OpenRegister objects.
@@ -55,6 +50,8 @@ use Psr\Log\LoggerInterface;
  * `overwrite.cli.url` (or `localhost` in dev). It can be overridden per-app
  * via `IAppConfig` key `openregister.urn_instance` so federated instances
  * can advertise a stable identifier independent of their public URL.
+ *
+ * @spec openspec/specs/urn-resource-addressing/spec.md
  */
 class UrnService implements UrnServiceInterface {
 
@@ -66,7 +63,7 @@ class UrnService implements UrnServiceInterface {
 	 *
 	 *     occ config:app:set openregister urn_instance --value="my-stable-id"
 	 */
-	public const APP_CONFIG_INSTANCE = 'urn_instance';
+	public const APP_CONFIG_INSTANCE = UrnInstanceSlug::CONFIG_KEY;
 
 	/**
 	 * RFC 8141 URN regex (anchored).
@@ -77,25 +74,18 @@ class UrnService implements UrnServiceInterface {
 	private const URN_REGEX = '/^urn:([a-zA-Z0-9][a-zA-Z0-9-]{1,31}):(.+)$/i';
 
 	/**
-	 * How many `moved` entries of a record are read when its URN is resolved.
-	 */
-	private const MOVES_READ = 50;
-
-	/**
 	 * Constructor.
 	 *
-	 * @param SchemaCatalogInterface $catalog The register and schema mappers.
-	 * @param IURLGenerator $urlGenerator The URL generator.
-	 * @param IAppConfig $appConfig The app configuration.
-	 * @param LoggerInterface $logger The logger.
-	 * @param AuditTrailMapperInterface $trail The objects' `moved` entries, which a URN follows after a move.
+	 * @param UrnCatalogLookup $lookup       Finds the register and schema a URN names.
+	 * @param IURLGenerator    $urlGenerator The URL generator.
+	 * @param UrnMoveTrail     $moves        Follows a record from the address its URN names to where it lives now.
+	 * @param UrnInstanceSlug  $instance     Derives the instance part of every URN this service builds.
 	 */
 	public function __construct(
-		private readonly SchemaCatalogInterface $catalog,
+		private readonly UrnCatalogLookup $lookup,
 		private readonly IURLGenerator $urlGenerator,
-		private readonly IAppConfig $appConfig,
-		private readonly LoggerInterface $logger,
-		private readonly AuditTrailMapperInterface $trail,
+		private readonly UrnMoveTrail $moves,
+		private readonly UrnInstanceSlug $instance,
 	) {
 	}//end __construct()
 
@@ -182,6 +172,7 @@ class UrnService implements UrnServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-urn-sec-edepot-view/tasks.md#task-2
 	 */
+	#[\Override]
 	public function parse(string $urn): ?array {
 		$nss = $this->openRegisterNss(urn: $urn);
 		if ($nss === null) {
@@ -237,23 +228,19 @@ class UrnService implements UrnServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-urn-sec-edepot-view/tasks.md#task-2
 	 */
+	#[\Override]
 	public function resolveUrl(string $urn): ?string {
 		$parts = $this->parse(urn: $urn);
-		// A cross-instance URN — resolution is out of scope for v1.
-		if ($parts === null || $parts['instance'] !== $this->getInstanceSlug()) {
+		$target = $this->localTarget(parts: $parts);
+		if ($target === []) {
 			return null;
 		}
 
-		$register = $this->findRegister(ref: $parts['register']);
-		$schema = $this->findSchema(ref: $parts['schema']);
-		if ($register === null || $schema === null) {
-			return null;
-		}
-
+		[$register, $schema] = $target;
 		$slugs = ['register' => (string)$register->getSlug(), 'schema' => (string)$schema->getSlug()];
 		// A record keeps its URN when it moves: the URN names the address it
 		// was given, and the `moved` entries on its trail say where it went.
-		$moved = $this->movedTo(uuid: $parts['uuid'], from: ['register' => (string)$register->getId(), 'schema' => (string)$schema->getId()]);
+		$moved = $this->moves->movedTo(uuid: $parts['uuid'], from: ['register' => (string)$register->getId(), 'schema' => (string)$schema->getId()]);
 		if ($moved !== null) {
 			$slugs = ($this->resolvedSlugs(registerRef: $moved['register'], schemaRef: $moved['schema']) ?? $slugs);
 		}
@@ -262,45 +249,38 @@ class UrnService implements UrnServiceInterface {
 	}//end resolveUrl()
 
 	/**
-	 * Where a record that moved away from an address lives now: the target
-	 * of its newest `moved` entry, when any of its `moved` entries left from
-	 * that address; null when it never moved from there.
+	 * The register and schema a parsed URN of this instance names; none for an
+	 * unparsable or cross-instance URN or an unknown register or schema.
 	 *
-	 * @param string                                  $uuid The record.
-	 * @param array{register: string, schema: string} $from The register and schema ids of the address the URN names.
+	 * @param array<string, string>|null $parts The parsed URN.
 	 *
-	 * @return array{register: string, schema: string}|null The ids of its current address.
-	 *
-	 * @spec openspec/changes/capability-rows-stated-requirements/specs/urn-resource-addressing/spec.md#requirement-a-record-keeps-its-urn-when-it-moves-to-another-register-or-schema
+	 * @return array{0: \OCA\OpenRegister\Db\Register, 1: \OCA\OpenRegister\Db\Schema}|array{} Both, or none.
 	 */
-	private function movedTo(string $uuid, array $from): ?array {
-		try {
-			$entries = $this->trail->findObjectActions(
-				objectUuid: $uuid,
-				options: new ActionLookupOptions(actions: [MoveObject::ACTION], limit: self::MOVES_READ)
-			);
-		} catch (\Throwable $e) {
-			$this->logger->debug('[UrnService] moved lookup failed for "' . $uuid . '": ' . $e->getMessage());
-			return null;
+	private function localTarget(?array $parts): array {
+		// A cross-instance URN — resolution is out of scope for v1.
+		if ($this->isLocal(parts: $parts) === false) {
+			return [];
 		}
 
-		$movedFromHere = false;
-		foreach ($entries as $entry) {
-			$left = ($entry->getChanged()['from'] ?? null);
-			if (is_array($left) === true && (string)($left['register'] ?? '') === $from['register'] && (string)($left['schema'] ?? '') === $from['schema']) {
-				$movedFromHere = true;
-				break;
-			}
+		$register = $this->lookup->register(ref: $parts['register']);
+		$schema = $this->lookup->schema(ref: $parts['schema']);
+		if ($register === null || $schema === null) {
+			return [];
 		}
 
-		// Newest first: the first entry's target is where the record lives now.
-		$current = ($entries[0] ?? null)?->getChanged()['to'] ?? null;
-		if ($movedFromHere === false || is_array($current) === false) {
-			return null;
-		}
+		return [$register, $schema];
+	}//end localTarget()
 
-		return ['register' => (string)($current['register'] ?? ''), 'schema' => (string)($current['schema'] ?? '')];
-	}//end movedTo()
+	/**
+	 * Whether a URN parsed and names this instance.
+	 *
+	 * @param array<string, string>|null $parts The parsed URN.
+	 *
+	 * @return bool
+	 */
+	private function isLocal(?array $parts): bool {
+		return $parts !== null && $parts['instance'] === $this->getInstanceSlug();
+	}//end isLocal()
 
 	/**
 	 * The absolute read-by-uuid REST url of an object.
@@ -309,11 +289,12 @@ class UrnService implements UrnServiceInterface {
 	 * @param string $uuid The object uuid.
 	 *
 	 * @return string
+	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
 	private function objectApiUrl(array $slugs, string $uuid): string {
 		return $this->urlGenerator->getAbsoluteURL(
 			sprintf(
-				'/apps/openregister/api/objects/%s/%s/%s',
+				'/apps/openregister/api/v1/objects/%s/%s/%s',
 				rawurlencode($slugs['register']),
 				rawurlencode($slugs['schema']),
 				rawurlencode($uuid)
@@ -330,8 +311,8 @@ class UrnService implements UrnServiceInterface {
 	 * @return array{register: string, schema: string}|null Null when either does not resolve.
 	 */
 	private function resolvedSlugs(string $registerRef, string $schemaRef): ?array {
-		$register = $this->findRegister(ref: $registerRef);
-		$schema = $this->findSchema(ref: $schemaRef);
+		$register = $this->lookup->register(ref: $registerRef);
+		$schema = $this->lookup->schema(ref: $schemaRef);
 		if ($register === null || $schema === null) {
 			return null;
 		}
@@ -351,6 +332,7 @@ class UrnService implements UrnServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-urn-sec-edepot-view/tasks.md#task-2
 	 */
+	#[\Override]
 	public function urnFromUrl(string $url): ?string {
 		foreach ($this->objectUrlPatterns() as $pattern) {
 			if (preg_match($pattern, $url, $matches) === 1) {
@@ -371,6 +353,7 @@ class UrnService implements UrnServiceInterface {
 	 * Each captures 1=register ref, 2=schema ref, 3=uuid.
 	 *
 	 * @return array<int, string> The regex patterns, in match order.
+	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
 	private function objectUrlPatterns(): array {
 		$escapedBase = preg_quote(rtrim($this->urlGenerator->getAbsoluteURL('/'), '/'), '/');
@@ -381,7 +364,7 @@ class UrnService implements UrnServiceInterface {
 			$escapedBase,
 			$uuidPattern
 		);
-		$api = sprintf('/^%s(?:\/index\.php)?\/apps\/openregister\/api\/objects\/%s', $escapedBase, $tail);
+		$api = sprintf('/^%s(?:\/index\.php)?\/apps\/openregister\/api\/(?:v1\/)?objects\/%s', $escapedBase, $tail);
 		$dir = sprintf('/^%s(?:\/index\.php)?\/apps\/openregister\/objects\/%s', $escapedBase, $tail);
 
 		return [$hash, $api, $dir];
@@ -416,6 +399,7 @@ class UrnService implements UrnServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-urn-sec-edepot-view/tasks.md#task-2
 	 */
+	#[\Override]
 	public function resolveBulk(array $urns): array {
 		$out = [];
 		foreach ($urns as $urn) {
@@ -441,59 +425,10 @@ class UrnService implements UrnServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-urn-sec-edepot-view/tasks.md#task-1
 	 */
+	#[\Override]
 	public function getInstanceSlug(): string {
-		$configured = $this->configuredInstance();
-		if ($configured !== '') {
-			return $this->sanitiseSlug(value: $configured);
-		}
-
-		return $this->sanitiseSlug(value: $this->baseUrlHost());
+		return $this->instance->slug();
 	}//end getInstanceSlug()
-
-	/**
-	 * The operator's `openregister.urn_instance` override, empty when unset or unreadable.
-	 *
-	 * @return string
-	 */
-	private function configuredInstance(): string {
-		try {
-			return (string)$this->appConfig->getValueString('openregister', self::APP_CONFIG_INSTANCE, '');
-		} catch (\Throwable $e) {
-			return '';
-		}
-	}//end configuredInstance()
-
-	/**
-	 * The host of the instance's absolute base url, `localhost` when there is none.
-	 *
-	 * @return string
-	 */
-	private function baseUrlHost(): string {
-		try {
-			$host = parse_url($this->urlGenerator->getAbsoluteURL('/'), PHP_URL_HOST);
-		} catch (\Throwable $e) {
-			return 'localhost';
-		}
-
-		if (is_string($host) === false || $host === '') {
-			return 'localhost';
-		}
-
-		return $host;
-	}//end baseUrlHost()
-
-	/**
-	 * Lower-case + replace non-alnum with hyphens for slug-safe use inside the URN body.
-	 *
-	 * @param string $value The raw value to sanitise.
-	 *
-	 * @return string The sanitised slug.
-	 */
-	private function sanitiseSlug(string $value): string {
-		$slug = strtolower($value);
-		$slug = preg_replace('/[^a-z0-9]+/', '-', $slug) ?? $slug;
-		return trim($slug, '-');
-	}//end sanitiseSlug()
 
 	/**
 	 * Resolve the register slug for a register reference.
@@ -507,7 +442,7 @@ class UrnService implements UrnServiceInterface {
 			return null;
 		}
 
-		$register = $this->findRegister(ref: $registerRef);
+		$register = $this->lookup->register(ref: $registerRef);
 		return $register?->getSlug();
 	}//end resolveRegisterSlug()
 
@@ -523,56 +458,7 @@ class UrnService implements UrnServiceInterface {
 			return null;
 		}
 
-		$schema = $this->findSchema(ref: $schemaRef);
+		$schema = $this->lookup->schema(ref: $schemaRef);
 		return $schema?->getSlug();
 	}//end resolveSchemaSlug()
-
-	/**
-	 * Find a register by id, uuid, or slug. Returns null on miss.
-	 *
-	 * @param string $ref The register reference.
-	 *
-	 * @return Register|null The register entity, or null on miss.
-	 */
-	private function findRegister(string $ref): ?Register {
-		return $this->quietly(
-			failure: sprintf('register lookup failed for "%s"', $ref),
-			lookup: fn (): Register => $this->catalog->registers()->find($ref, _rbac: false, _multitenancy: false)
-		);
-	}//end findRegister()
-
-	/**
-	 * Find a schema by id, uuid, or slug. Returns null on miss.
-	 *
-	 * @param string $ref The schema reference.
-	 *
-	 * @return Schema|null The schema entity, or null on miss.
-	 */
-	private function findSchema(string $ref): ?Schema {
-		return $this->quietly(
-			failure: sprintf('schema lookup failed for "%s"', $ref),
-			lookup: fn (): Schema => $this->catalog->schemas()->find($ref, _rbac: false, _multitenancy: false)
-		);
-	}//end findSchema()
-
-	/**
-	 * Run a lookup, null on a miss; any other failure is logged at debug and also yields null.
-	 *
-	 * @param string $failure The debug message prefix for a failed lookup.
-	 * @param \Closure(): T $lookup The lookup.
-	 *
-	 * @template T of object
-	 *
-	 * @return T|null
-	 */
-	private function quietly(string $failure, \Closure $lookup): ?object {
-		try {
-			return $lookup();
-		} catch (DoesNotExistException $e) {
-			return null;
-		} catch (\Throwable $e) {
-			$this->logger->debug('[UrnService] ' . $failure . ': ' . $e->getMessage());
-			return null;
-		}
-	}//end quietly()
 }//end class

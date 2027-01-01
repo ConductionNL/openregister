@@ -15,7 +15,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://www.OpenRegister.app
  *
- * @spec openspec/changes/capability-rows-verified-a/specs/search-trail-recording/spec.md
+ * @spec openspec/specs/search-trail-recording/spec.md
  */
 
 declare(strict_types=1);
@@ -33,14 +33,14 @@ use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUserSession;
 use PDO;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Db\SearchTrailMapper
- * @uses   \OCA\OpenRegister\Db\SearchTrail\CreatedRange
- * @uses   \OCA\OpenRegister\Db\SearchTrail\SearchTrailStatistics
- */
+#[CoversClass(\OCA\OpenRegister\Db\SearchTrailMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SearchTrail\CreatedRange::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SearchTrail\SearchTrailStatistics::class)]
 class SearchTrailEmptySearchStatisticsTest extends TestCase {
 
 	/**

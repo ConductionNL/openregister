@@ -19,7 +19,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Notification;
+namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 
 use OCA\OpenRegister\Notifications\Service\Notification\CoalesceBucket;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationCoalescer;
@@ -36,8 +36,6 @@ use RuntimeException;
  * time), and pins every answer, the cache contents, the cache traffic and
  * the log lines. Expected values were recorded from the code before its
  * refactor and live in `fixtures/notification-coalescer-golden.json`.
- *
- * @coversDefaultClass \OCA\OpenRegister\Notifications\Service\Notification\NotificationCoalescer
  */
 class NotificationCoalescerGoldenTest extends TestCase {
 

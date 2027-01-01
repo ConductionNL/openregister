@@ -1,4 +1,4 @@
-/**
+/*!
  * The bulk delete and validate requests of the schema object modals: what
  * they send, what they keep, and every way they fail.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import DeleteSchemaObjects from './DeleteSchemaObjects.vue'
 import ValidateSchema from './ValidateSchema.vue'
 import { registerStore, schemaStore } from '../../store/store.js'
@@ -66,9 +67,7 @@ beforeEach(() => {
 		{ id: 1, schemas: [{ id: 4 }] },
 		{ id: 2, schemas: [{ id: 5 }] },
 	]
-	registerStore.refreshRegisterList.mockImplementation(() =>
-		Promise.resolve(),
-	)
+	registerStore.refreshRegisterList.mockImplementation(() => Promise.resolve())
 })
 
 afterEach(() => {
@@ -84,10 +83,13 @@ describe('DeleteSchemaObjects.confirmDeletion', () => {
 		expect(registerStore.refreshRegisterList).toHaveBeenCalledTimes(1)
 		expect(global.fetch.mock.calls).toEqual([
 			[
-				'/index.php/apps/openregister/api/bulk/2/5/delete-schema',
+				'/index.php/apps/openregister/api/v1/bulk/2/5/delete-schema',
 				{
 					method: 'POST',
-					headers: { 'Content-Type': 'application/json', requesttoken: 'test-request-token' },
+					headers: {
+						'Content-Type': 'application/json',
+						requesttoken: 'test-request-token',
+					},
 					body: '{"hardDelete":true}',
 				},
 			],
@@ -106,7 +108,11 @@ describe('DeleteSchemaObjects.confirmDeletion', () => {
 	})
 
 	it.each([
-		['no register holds the schema', null, 'Could not find register containing this schema'],
+		[
+			'no register holds the schema',
+			null,
+			'Could not find register containing this schema',
+		],
 		['the request fails', FAILED, 'Deletion failed: Bad Gateway'],
 		['the endpoint reports an error', OK({ error: 'locked' }), 'locked'],
 		['an empty error is not a failure', OK({ error: '' }), null],
@@ -144,8 +150,14 @@ describe('ValidateSchema.startValidation', () => {
 		await vm.startValidation()
 		expect(global.fetch.mock.calls).toEqual([
 			[
-				'/index.php/apps/openregister/api/bulk/schema/5/validate',
-				{ method: 'POST', headers: { 'Content-Type': 'application/json', requesttoken: 'test-request-token' } },
+				'/index.php/apps/openregister/api/v1/bulk/schema/5/validate',
+				{
+					method: 'POST',
+					headers: {
+						'Content-Type': 'application/json',
+						requesttoken: 'test-request-token',
+					},
+				},
 			],
 		])
 		expect(Object.keys(global.fetch.mock.calls[0][1])).toEqual([

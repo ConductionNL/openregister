@@ -10,6 +10,35 @@
  * per-app duplication (hermiq's `agentflow` register, its own resolver, its own
  * executor).
  *
+ * The columns, in flows-table.json, and why they are shaped as they are:
+ * - `app` is the owning Nextcloud app id. It is the per-app scoping key that
+ *   replaces "one register+schema per app": OpenConnector lists
+ *   `app = openconnector`, OpenRegister lists everything.
+ * - `nodes`, `edges` and `limits` hold the graph itself, plus the ceilings that
+ *   make a walk provably terminate (`maxNodes` / `maxIterations`), carried over
+ *   from hermiq's `agentflow`, which is the only flow store that had them.
+ * - `retention_days` is a per-flow retention override, in days. NULL means
+ *   "follow the admin setting", and must stay NULL rather than being
+ *   materialised to the current default, otherwise a later change to that
+ *   default would silently skip every flow created before it.
+ * - `audit_enabled` and `oversight_enabled` are per-hop auditing and the
+ *   oversight gate: engine-wide behaviour, but optional. Both follow the
+ *   retention convention: NULL means "inherit the administrator setting", so
+ *   changing the instance default moves every flow that has not deliberately
+ *   opted out of it. They are separate flags because they trade off
+ *   differently. Auditing is write volume (one AuditTrail entry per node, per
+ *   run) and is therefore off by default. Oversight is a safety rail, because
+ *   it is what stops a running flow when the kill switch is thrown, and is
+ *   therefore on by default.
+ * - `owner` is the identity a run is attributed to and executes as, because a
+ *   trigger fires with no acting user. A flow with no owner MUST NOT dispatch,
+ *   and `owner` is never defaulted to an empty, system or admin owner.
+ * The indexes serve, in order: the index surface, one app's flows newest first
+ * (`or_flow_app_idx`); the trigger matcher's hot read of enabled flows for one
+ * event (`or_flow_trigger_idx`, where `enabled` leads because a disabled flow
+ * must never be considered); and organisation scoping, since every query is
+ * organisation-scoped (`or_flow_org_idx`).
+ *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -31,7 +60,6 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
@@ -41,6 +69,11 @@ use OCP\Migration\SimpleMigrationStep;
  * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
  */
 class Version1Date20260803000000 extends SimpleMigrationStep {
+	/**
+	 * The openregister_flows table's columns and indexes.
+	 */
+	private const TABLE_FILE = __DIR__ . '/flows-table.json';
+
 	/**
 	 * Create the flow-definition table.
 	 *
@@ -52,6 +85,7 @@ class Version1Date20260803000000 extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
@@ -64,73 +98,9 @@ class Version1Date20260803000000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table = $schema->createTable('openregister_flows');
-
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'length' => 20]);
-		$table->addColumn('uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
-		$table->addColumn('name', Types::STRING, ['notnull' => true, 'length' => 255]);
-		$table->addColumn('description', Types::TEXT, ['notnull' => false, 'default' => null]);
-
-		// The owning Nextcloud app id. This is the per-app scoping key that
-		// replaces "one register+schema per app": OpenConnector lists
-		// `app = openconnector`, OpenRegister lists everything.
-		$table->addColumn('app', Types::STRING, ['notnull' => true, 'length' => 64, 'default' => 'openregister']);
-
-		$table->addColumn('enabled', Types::BOOLEAN, ['notnull' => false, 'default' => false]);
-		$table->addColumn('trigger', Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
-		$table->addColumn('trigger_register', Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
-		$table->addColumn('trigger_schema', Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
-		$table->addColumn('cron', Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
-		$table->addColumn('execution_mode', Types::STRING, ['notnull' => false, 'length' => 16, 'default' => 'async']);
-
-		// The graph itself, plus the ceilings that make a walk provably
-		// terminate (`maxNodes` / `maxIterations`) — carried over from hermiq's
-		// `agentflow`, which is the only flow store that had them.
-		$table->addColumn('nodes', Types::JSON, ['notnull' => false, 'default' => null]);
-		$table->addColumn('edges', Types::JSON, ['notnull' => false, 'default' => null]);
-		$table->addColumn('limits', Types::JSON, ['notnull' => false, 'default' => null]);
-
-		// Per-flow retention override, in days. NULL means "follow the admin
-		// setting", and must stay NULL rather than being materialised to the
-		// current default — otherwise a later change to that default would
-		// silently skip every flow created before it.
-		$table->addColumn('retention_days', Types::INTEGER, ['notnull' => false, 'default' => null]);
-
-		// Per-hop auditing and the oversight gate: engine-wide behaviour, but
-		// optional. Both follow the retention convention — NULL means "inherit
-		// the administrator setting", so changing the instance default moves
-		// every flow that has not deliberately opted out of it.
-		//
-		// They are separate flags because they trade off differently. Auditing
-		// is write volume (one AuditTrail entry per node, per run) and is
-		// therefore off by default. Oversight is a safety rail — it is what
-		// stops a running flow when the kill switch is thrown — and is
-		// therefore on by default.
-		$table->addColumn('audit_enabled', Types::BOOLEAN, ['notnull' => false, 'default' => null]);
-		$table->addColumn('oversight_enabled', Types::BOOLEAN, ['notnull' => false, 'default' => null]);
-
-		// A trigger fires with no acting user, so `owner` is the identity a run
-		// is attributed to and executes as. A flow with no owner MUST NOT
-		// dispatch — never defaulted to an empty, system or admin owner.
-		$table->addColumn('owner', Types::STRING, ['notnull' => false, 'length' => 64, 'default' => null]);
-		$table->addColumn('organisation', Types::STRING, ['notnull' => false, 'length' => 64, 'default' => null]);
-
-		$table->addColumn('notes', Types::TEXT, ['notnull' => false, 'default' => null]);
-		$table->addColumn('created', Types::DATETIME, ['notnull' => false, 'default' => null]);
-		$table->addColumn('updated', Types::DATETIME, ['notnull' => false, 'default' => null]);
-
-		$table->setPrimaryKey(['id']);
-		$table->addUniqueIndex(['uuid'], 'or_flow_uuid_idx');
-
-		// The index surface: one app's flows, newest first.
-		$table->addIndex(['app', 'id'], 'or_flow_app_idx');
-
-		// The trigger matcher's hot read: enabled flows for one event. `enabled`
-		// leads because a disabled flow must never be considered.
-		$table->addIndex(['enabled', 'trigger'], 'or_flow_trigger_idx');
-
-		// Every query is organisation-scoped.
-		$table->addIndex(['organisation'], 'or_flow_org_idx');
+		$table = (new MigrationData())->read(file: self::TABLE_FILE);
+		$blueprint = new TableBlueprint(columns: $table['columns'], indexes: $table['indexes']);
+		$blueprint->createIn(schema: $schema, tableName: 'openregister_flows');
 
 		$output->info(message: 'Created openregister_flows table');
 

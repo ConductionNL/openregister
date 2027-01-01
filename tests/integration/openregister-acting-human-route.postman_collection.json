@@ -1,0 +1,1311 @@
+{
+ "info": {
+  "name": "OpenRegister acting human through the route (scoped-api-tokens-machine-callers W.3)",
+  "description": "REQ-SAT-006 through the HTTP route: a machine credential writing into a schema that declares x-openregister-acting-human: required is refused without X-OpenRegister-Acting-User (403), refused when it names a user who granted no delegation (403), and allowed once that user allowed the delegation (201), and the audit row records actingUser and actorVia. Hermetic: every name carries a run suffix and the accounts and groups are removed at the end.",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "variable": [
+  {
+   "key": "base_url",
+   "value": "http://localhost:8080"
+  },
+  {
+   "key": "admin_user",
+   "value": "admin"
+  },
+  {
+   "key": "admin_password",
+   "value": "admin"
+  },
+  {
+   "key": "user_password",
+   "value": "Acting-human-pass-2026"
+  }
+ ],
+ "protocolProfileBehavior": {
+  "disableCookies": true
+ },
+ "item": [
+  {
+   "name": "Setup: run-unique names",
+   "event": [
+    {
+     "listen": "prerequest",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "var run = Math.random().toString(16).slice(2, 10);",
+       "pm.collectionVariables.set('run', run);",
+       "pm.collectionVariables.set('svc_name', 'scanner-' + run);",
+       "pm.collectionVariables.set('granted_user', 'acting-granted-' + run);",
+       "pm.collectionVariables.set('ungranted_user', 'acting-ungranted-' + run);",
+       "pm.collectionVariables.set('owner_group', 'acting-owner-' + run);",
+       "pm.collectionVariables.set('writer_group', 'acting-writers-' + run);",
+       "pm.collectionVariables.set('schema_slug', 'acting-scan-' + run);",
+       "var until = new Date(Date.now() + 30 * 86400000).toISOString();",
+       "pm.collectionVariables.set('expires_at', until);"
+      ]
+     }
+    },
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/whoami",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Setup: granted user",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/ocs/v2.php/cloud/users",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "urlencoded",
+     "urlencoded": [
+      {
+       "key": "userid",
+       "value": "{{granted_user}}"
+      },
+      {
+       "key": "password",
+       "value": "{{user_password}}"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Setup: ungranted user",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/ocs/v2.php/cloud/users",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "urlencoded",
+     "urlencoded": [
+      {
+       "key": "userid",
+       "value": "{{ungranted_user}}"
+      },
+      {
+       "key": "password",
+       "value": "{{user_password}}"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Setup: owner group",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/ocs/v2.php/cloud/groups",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "urlencoded",
+     "urlencoded": [
+      {
+       "key": "groupid",
+       "value": "{{owner_group}}"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Setup: writer group",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/ocs/v2.php/cloud/groups",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "urlencoded",
+     "urlencoded": [
+      {
+       "key": "groupid",
+       "value": "{{writer_group}}"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Setup: register",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200/201', function () { pm.expect([200, 201]).to.include(pm.response.code); });",
+       "pm.collectionVariables.set('register_id', pm.response.json().id);"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/registers",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n \"title\": \"Acting human {{run}}\",\n \"slug\": \"acting-human-{{run}}\"\n}"
+    }
+   }
+  },
+  {
+   "name": "Setup: schema that requires an acting human",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200/201', function () { pm.expect([200, 201]).to.include(pm.response.code); });",
+       "pm.collectionVariables.set('schema_id', pm.response.json().id);"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/schemas",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n \"title\": \"Scan {{run}}\",\n \"slug\": \"{{schema_slug}}\",\n \"configuration\": {\n  \"x-openregister-acting-human\": \"required\"\n },\n \"authorization\": {\n  \"create\": [\n   \"{{writer_group}}\"\n  ],\n  \"read\": [\n   \"{{writer_group}}\"\n  ],\n  \"update\": [\n   \"{{writer_group}}\"\n  ]\n },\n \"properties\": {\n  \"title\": {\n   \"type\": \"string\"\n  }\n }\n}"
+    }
+   }
+  },
+  {
+   "name": "Setup: schema in the register",
+   "event": [
+    {
+     "listen": "prerequest",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "// schemas must be numbers, not strings",
+       "var b = JSON.parse(pm.request.body.raw); b.schemas = [Number(pm.collectionVariables.get('schema_id'))]; pm.request.body.raw = JSON.stringify(b);"
+      ]
+     }
+    },
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "PUT",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/registers/{{register_id}}",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n \"title\": \"Acting human {{run}}\",\n \"slug\": \"acting-human-{{run}}\",\n \"schemas\": [\n  \"{{schema_id}}\"\n ]\n}"
+    }
+   }
+  },
+  {
+   "name": "Setup: a machine credential (Consumer token)",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 201', function () { pm.expect([201]).to.include(pm.response.code); });",
+       "var b = pm.response.json();",
+       "pm.test('the token is returned once', function () { pm.expect(b.token).to.be.a('string').and.have.length.above(30); });",
+       "pm.collectionVariables.set('svc_token', b.token);",
+       "pm.collectionVariables.set('token_id', String(b.tokenId));"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/admin/machine-credentials",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n \"name\": \"{{svc_name}}\",\n \"ownerGroup\": \"{{owner_group}}\",\n \"contactName\": \"Servicedesk Leverancier\",\n \"contactEmail\": \"servicedesk@leverancier.example\",\n \"purpose\": \"Scanned documents\",\n \"grant\": {\n  \"verbs\": [\n   \"read\",\n   \"create\",\n   \"update\"\n  ],\n  \"schemas\": [\n   \"{{schema_slug}}\"\n  ],\n  \"expiresAt\": \"{{expires_at}}\"\n }\n}"
+    }
+   }
+  },
+  {
+   "name": "Setup: the account may write the schema",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/ocs/v2.php/cloud/users/svc-{{svc_name}}/groups",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "urlencoded",
+     "urlencoded": [
+      {
+       "key": "groupid",
+       "value": "{{writer_group}}"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Setup: one organisation for the account and the granted user",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200/201', function () { pm.expect([200, 201]).to.include(pm.response.code); });",
+       "var b = pm.response.json(); pm.collectionVariables.set('org_uuid', b.uuid || (b.organisation || {}).uuid);"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/organisations",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n \"name\": \"Leverancier {{run}}\"\n}"
+    }
+   }
+  },
+  {
+   "name": "Setup: account joins",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/organisations/{{org_uuid}}/join",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n \"userId\": \"svc-{{svc_name}}\"\n}"
+    }
+   }
+  },
+  {
+   "name": "Setup: granted user joins",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/organisations/{{org_uuid}}/join",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n \"userId\": \"{{granted_user}}\"\n}"
+    }
+   }
+  },
+  {
+   "name": "A machine write without the header is refused",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 403', function () { pm.expect([403]).to.include(pm.response.code); });",
+       "pm.test('the refusal names the missing acting human', function () { pm.expect(pm.response.json().error).to.eql('acting-human-required'); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{schema_id}}",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "svc-{{svc_name}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{svc_token}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n \"title\": \"no acting human\"\n}"
+    }
+   }
+  },
+  {
+   "name": "A machine write naming a user who granted nothing is refused",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 403', function () { pm.expect([403]).to.include(pm.response.code); });",
+       "var b = pm.response.json();",
+       "pm.test('the refusal says not delegated', function () { pm.expect(b.error).to.eql('acting-human-not-delegated'); pm.expect(b.actingUser).to.eql(pm.collectionVariables.get('ungranted_user')); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "X-OpenRegister-Acting-User",
+      "value": "{{ungranted_user}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{schema_id}}",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "svc-{{svc_name}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{svc_token}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n \"title\": \"ungranted\"\n}"
+    }
+   }
+  },
+  {
+   "name": "The account asks the granted user for a delegation",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 201', function () { pm.expect([201]).to.include(pm.response.code); });",
+       "pm.collectionVariables.set('grant_uuid', pm.response.json().uuid);"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/delegations",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "svc-{{svc_name}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{svc_token}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n \"actingAs\": \"{{granted_user}}\",\n \"reason\": \"Scanned documents on their behalf\"\n}"
+    }
+   }
+  },
+  {
+   "name": "The granted user allows it",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200', function () { pm.expect([200]).to.include(pm.response.code); });",
+       "pm.test('the delegation is allowed', function () { pm.expect(pm.response.json().grantedBy).to.eql(pm.collectionVariables.get('granted_user')); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/delegations/{{grant_uuid}}/answer",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{granted_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{user_password}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n \"allow\": true\n}"
+    }
+   }
+  },
+  {
+   "name": "A machine write naming the granted user succeeds",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200/201', function () { pm.expect([200, 201]).to.include(pm.response.code); });",
+       "var b = pm.response.json();",
+       "pm.collectionVariables.set('object_id', b.id || (b['@self'] || {}).id);",
+       "pm.test('the object is created', function () { pm.expect(pm.collectionVariables.get('object_id')).to.be.a('string'); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "X-OpenRegister-Acting-User",
+      "value": "{{granted_user}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{schema_id}}",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "svc-{{svc_name}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{svc_token}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n \"title\": \"granted\"\n}"
+    }
+   }
+  },
+  {
+   "name": "The audit row records the acting human and the token",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200', function () { pm.expect([200]).to.include(pm.response.code); });",
+       "var rows = pm.response.json().results || pm.response.json();",
+       "var create = rows.find(function (r) { return r.action === 'create'; });",
+       "pm.test('a create row exists, written by the account', function () { pm.expect(create).to.be.an('object'); pm.expect(create.user).to.eql('svc-' + pm.collectionVariables.get('svc_name')); });",
+       "var text = JSON.stringify(create);",
+       "pm.test('it names the acting human', function () { pm.expect(text).to.include('\"actingUser\":\"' + pm.collectionVariables.get('granted_user') + '\"'); });",
+       "pm.test('it names the token the write came through', function () { pm.expect(text).to.include('\"actorVia\":\"' + pm.collectionVariables.get('token_id') + '\"'); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{schema_id}}/{{object_id}}/audit-trails",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Teardown: revoke the credential",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "DELETE",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/admin/machine-credentials/svc-{{svc_name}}",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Teardown: account",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "DELETE",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/ocs/v2.php/cloud/users/svc-{{svc_name}}",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Teardown: granted user",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "DELETE",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/ocs/v2.php/cloud/users/{{granted_user}}",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Teardown: ungranted user",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "DELETE",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/ocs/v2.php/cloud/users/{{ungranted_user}}",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Teardown: owner group",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "DELETE",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/ocs/v2.php/cloud/groups/{{owner_group}}",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Teardown: writer group",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "DELETE",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/ocs/v2.php/cloud/groups/{{writer_group}}",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -32,7 +32,7 @@ use OCA\OpenRegister\Service\TableDeletionOptions;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Service\ObjectService;
-use OCA\OpenRegister\Service\SchemaTeardownInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaTeardownInterface;
 use OCP\AppFramework\IAppContainer;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;

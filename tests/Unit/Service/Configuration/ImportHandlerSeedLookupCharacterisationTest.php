@@ -109,15 +109,17 @@ class ImportHandlerSeedLookupCharacterisationTest extends TestCase {
 				schemas: $this->schemaMapper,
 				tables: $this->createMock(MagicMapper::class)
 			),
-			records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
-				configurations: $this->createMock(ConfigurationMapper::class),
-				mappings: $this->createMock(MappingMapper::class),
-				appConfig: $this->createMock(IAppConfig::class)
-			),
-			schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
-			logger:              $this->logger,
-			appDataPath:         '/tmp',
-			objectService:       $this->objectService
+			services: new \OCA\OpenRegister\Service\Configuration\ImportHandlerServices(
+				records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
+					configurations: $this->createMock(ConfigurationMapper::class),
+					mappings: $this->createMock(MappingMapper::class),
+					appConfig: $this->createMock(IAppConfig::class)
+				),
+				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
+				objectService: $this->objectService,
+				appDataPath: '/tmp',
+				logger: $this->logger
+			)
 		);
 	}//end setUp()
 
@@ -285,13 +287,14 @@ class ImportHandlerSeedLookupCharacterisationTest extends TestCase {
 	private function seedUuid(mixed $answer): mixed {
 		$this->searchAnswer = $answer;
 		$table = new RegisterSchema(register: self::register(4, 'pub', [], null), schema: self::schema(5, 'page', null));
-		return $this->call('findExistingSeedUuid', [$table, 'home']);
+		$targets = new \OCA\OpenRegister\Service\Configuration\SeedReferenceTargets(objectService: $this->objectService, logger: $this->logger);
+		return $targets->findExistingSeedUuid(table: $table, slug: 'home');
 	}//end seedUuid()
 
 	public function testTheSeedSearchIsScopedToRegisterSchemaAndSlug(): void {
 		$this->seedUuid([]);
 		$this->assertSame(
-			['search [{"@self":{"register":4,"schema":5,"slug":"home"},"_limit":1},false,false,null,null,null,false]'],
+			['search [{"@self":{"register":4,"schema":5,"slug":"home"},"_limit":1},false,false,{"selection":{"ids":null,"uses":null},"views":null,"viewScopeRequired":false,"deleted":false}]'],
 			$this->calls
 		);
 	}//end testTheSeedSearchIsScopedToRegisterSchemaAndSlug()

@@ -30,6 +30,8 @@ namespace OCA\OpenRegister\AppHost\Scheduling;
 
 use OCP\App\IAppManager;
 use OCA\OpenRegister\AppHost\Observability\BundledManifestFile;
+use OCA\OpenRegister\AppHost\Observability\ManifestLookup;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\OnDiskSchedulesInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -38,17 +40,15 @@ use Throwable;
  *
  * @spec openspec/specs/apphost-scheduling/spec.md
  */
-class ScheduleManifestLoader implements ScheduleManifestLoaderInterface {
+class ScheduleManifestLoader implements ScheduleManifestLoaderInterface, OnDiskSchedulesInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param IAppManager $appManager App-path + installed-app enumeration.
-	 * @param CronScheduleEvaluator $cron Cron parseability validator.
-	 * @param LoggerInterface $logger PSR logger.
+	 * @param IAppManager     $appManager App-path + installed-app enumeration.
+	 * @param LoggerInterface $logger     PSR logger.
 	 */
 	public function __construct(
 		private readonly IAppManager $appManager,
-		private readonly CronScheduleEvaluator $cron,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -70,7 +70,7 @@ class ScheduleManifestLoader implements ScheduleManifestLoaderInterface {
 			return null;
 		}
 
-		return ScheduleManifest::fromManifest(applicationId: $appId, manifest: $manifest, cron: $this->cron);
+		return ScheduleManifest::fromManifest(applicationId: $appId, manifest: $manifest);
 	}//end loadForApp()
 
 	/**
@@ -82,6 +82,7 @@ class ScheduleManifestLoader implements ScheduleManifestLoaderInterface {
 	 *
 	 * @spec openspec/specs/apphost-scheduling/spec.md
 	 */
+	#[\Override]
 	public function loadAllOnDisk(): array {
 		$appIds = $this->installedAppIds();
 		if ($appIds === null) {
@@ -100,6 +101,25 @@ class ScheduleManifestLoader implements ScheduleManifestLoaderInterface {
 
 		return $manifests;
 	}//end loadAllOnDisk()
+
+	/**
+	 * The schedule ids per installed app that declares at least one schedule.
+	 *
+	 * @return array<string, list<string>> App id => the ids of its declared schedules, in manifest order.
+	 *
+	 * @spec openspec/specs/apphost-scheduling/spec.md
+	 */
+	#[\Override]
+	public function scheduleIdsByApp(): array {
+		$ids = [];
+		foreach ($this->loadAllOnDisk() as $manifest) {
+			foreach ($manifest->schedules as $schedule) {
+				$ids[$manifest->applicationId][] = $schedule->id;
+			}
+		}
+
+		return $ids;
+	}//end scheduleIdsByApp()
 
 	/**
 	 * The installed app ids; null, logged, when they cannot be listed.
@@ -134,6 +154,9 @@ class ScheduleManifestLoader implements ScheduleManifestLoaderInterface {
 			return null;
 		}
 
-		return BundledManifestFile::decode(appPath: $appPath, appId: $appId, logger: $this->logger, tag: 'AppHost\\Scheduling');
+		return BundledManifestFile::decodeFor(
+			lookup: new ManifestLookup(appId: $appId, appPath: $appPath, tag: 'AppHost\\Scheduling'),
+			logger: $this->logger
+		);
 	}//end loadBundledManifest()
 }//end class

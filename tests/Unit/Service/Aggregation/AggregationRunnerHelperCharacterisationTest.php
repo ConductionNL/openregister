@@ -22,12 +22,16 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
+use OCA\OpenRegister\Service\ObjectSource\DbalObjectRef;
+use OCA\OpenRegister\Service\ObjectSource\DbalMetricRequest;
+use OCA\OpenRegister\Service\ObjectSource\DbalAggregationShape;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -35,7 +39,11 @@ use OCA\OpenRegister\Search\Service\Aggregation\AggregationCache;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
 use OCA\OpenRegister\Service\Aggregation\AdhocAggregationRun;
+use OCA\OpenRegister\Service\Aggregation\AggregationAccess;
+use OCA\OpenRegister\Service\Aggregation\AggregationCaller;
+use OCA\OpenRegister\Service\Aggregation\AggregationPresentation;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
+use OCA\OpenRegister\Service\Aggregation\AggregationSources;
 use OCA\OpenRegister\Service\Aggregation\JoinedValueLookup;
 use OCA\OpenRegister\Service\Aggregation\RequestedNarrowing;
 use OCA\OpenRegister\Service\LanguageService;
@@ -79,18 +87,26 @@ class AggregationRunnerHelperCharacterisationTest extends TestCase {
 	private function runner(?DbalObjectSourceProvider $dbal = null): AggregationRunner {
 		$session = $this->createMock(IUserSession::class);
 		return new AggregationRunner(
-			catalog: new SchemaCatalog(registers: $this->registerMapper, schemas: $this->createMock(SchemaMapper::class), tables: $this->createMock(MagicMapper::class)),
-			placeholders: new PlaceholderResolver($session),
-			db: $this->createMock(IDBConnection::class),
+			sources: new AggregationSources(
+				catalog: new SchemaCatalog(registers: $this->registerMapper, schemas: $this->createMock(SchemaMapper::class), tables: $this->createMock(MagicMapper::class)),
+				db: $this->createMock(IDBConnection::class),
+				dbalSourceProvider: $dbal
+			),
 			cache: $this->createMock(AggregationCache::class),
-			permissionHandler: $this->createMock(PermissionHandler::class),
-			userSession: $session,
-			organisationService: $this->createMock(OrganisationService::class),
-			organizationHandler: $this->createMock(MagicOrganizationHandler::class),
-			translationHandler: $this->createMock(TranslationHandler::class),
-			languageService: $this->createMock(LanguageService::class),
-			logger: $this->logger,
-			dbalSourceProvider: $dbal
+			access: new AggregationAccess(
+				permissionHandler: $this->createMock(PermissionHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class)
+			),
+			caller: new AggregationCaller(
+				userSession: $session,
+				organisationService: $this->createMock(OrganisationService::class),
+				placeholders: new PlaceholderResolver($session)
+			),
+			presentation: new AggregationPresentation(
+				translationHandler: $this->createMock(TranslationHandler::class),
+				languageService: $this->createMock(LanguageService::class),
+				logger: $this->logger
+			)
 		);
 	}
 
@@ -207,12 +223,12 @@ class AggregationRunnerHelperCharacterisationTest extends TestCase {
 	private function adhocRun(Schema $schema, string $metric = 'count'): AdhocAggregationRun {
 		$query = AggregationQuery::create(metric: $metric);
 
-		return new AdhocAggregationRun(register: new Register(), schema: $schema, query: $query, resolvedQuery: $query);
+		return new AdhocAggregationRun(table: new RegisterSchema(register: new Register(), schema: $schema), query: $query, resolvedQuery: $query);
 	}
 
 	private function schemaWith(mixed $configuration): Schema {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn($configuration);
+		$schema = new Schema();
+		$schema->setConfiguration($configuration);
 
 		return $schema;
 	}
@@ -226,8 +242,11 @@ class AggregationRunnerHelperCharacterisationTest extends TestCase {
 
 	public function testOnlyADbalSourceSchemaIsAggregatedByTheProvider(): void {
 		$provider = $this->createMock(DbalObjectSourceProvider::class);
-		$provider->expects($this->once())->method('aggregate')
-			->with($this->isInstanceOf(Register::class), $this->isInstanceOf(Schema::class), 'count', null, [], null, null, ['dsn' => 'x'])
+		$provider->expects($this->once())->method('aggregateMetric')
+			->with(
+				$this->callback(static fn (DbalObjectRef $ref): bool => $ref->schema instanceof Schema && $ref->config === ['dsn' => 'x'] && $ref->id === null),
+				new DbalMetricRequest(metric: 'count', field: null, filter: [], shape: new DbalAggregationShape(groupBy: null, dateBucket: null))
+			)
 			->willReturn(['value' => 5]);
 		$this->logger->expects($this->never())->method('warning');
 		$runner = $this->runner($provider);

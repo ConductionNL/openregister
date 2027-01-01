@@ -32,7 +32,10 @@ use OCA\OpenRegister\Db\FeedbackMapper;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Mcp\Db\Agent;
 use OCA\OpenRegister\Mcp\Db\AgentMapper;
 use OCA\OpenRegister\Mcp\Db\Conversation;
@@ -48,28 +51,55 @@ use OCA\OpenRegister\Notifications\Db\Message;
 use OCA\OpenRegister\Notifications\Db\MessageMapper;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ChatControllerFactory;
 use OCA\OpenRegister\Service\OrganisationService;
+use OCA\OpenRegister\Service\Rbac\DefinitionWriteRightsInterface;
+use OCA\OpenRegister\Service\Rbac\GrantRightsServices;
+use OCA\OpenRegister\Service\Rbac\GrantServices;
+use OCA\OpenRegister\Service\Rbac\ObjectGrantResolverInterface;
+use OCA\OpenRegister\Service\Rbac\ObjectGrants;
+use OCA\OpenRegister\Service\Rbac\ObjectOwnershipServiceInterface;
+use OCA\OpenRegister\Service\Rbac\ObjectSharingServiceInterface;
 use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights;
+use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
+use OCA\OpenRegister\Service\Rbac\TokenGrantValidator;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\OCSController;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
- * @covers \OCA\OpenRegister\Mcp\Service\ChatService
- * @covers \OCA\OpenRegister\Controller\ChatController
- * @uses   \OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights
- * @uses   \OCA\OpenRegister\Db\Organisation
- * @uses   \OCA\OpenRegister\Mcp\Db\Conversation
- * @uses   \OCA\OpenRegister\Mcp\Db\Agent
- * @uses   \OCA\OpenRegister\Notifications\Db\Message
- *
- * @spec openspec/changes/enforce-organisation-special-rights/specs/organisation-special-rights/spec.md
+ * @spec openspec/specs/organisation-special-rights/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\Service\ChatService::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\ChatController::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Db\Conversation::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Db\Agent::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\Message::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ChatControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ChatDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ChatMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ChatPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ChatMessageRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\ChatReply::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\ChatServiceHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\ChatServiceStores::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\ReplyGrounding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectGrants::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantRightsServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Mcp\Db\AgentColumns::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Chat\ChatFeedbackWriter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Chat\OrganisationChatStats::class)]
 class ChatSpecialRightsTest extends TestCase {
 
 	/**
@@ -147,8 +177,7 @@ class ChatSpecialRightsTest extends TestCase {
 		);
 		$rights = new OrganisationSpecialRights(
 			$organisations,
-			$this->createMock(RegisterMapper::class),
-			$this->createMock(SchemaMapper::class),
+			$this->catalog(registers: $this->createMock(RegisterMapper::class), schemas: $this->createMock(SchemaMapper::class)),
 			new NullLogger(),
 			$groupManager
 		);
@@ -162,7 +191,16 @@ class ChatSpecialRightsTest extends TestCase {
 			new ChatServiceStores($this->conversations, $messages, $this->agents),
 			new ChatServiceHandlers($context, $this->model, $this->createMock(ConversationManagementHandler::class), $this->history),
 			new NullLogger(),
-			$rights
+			new ObjectGrants(
+				new GrantServices(
+					$this->createMock(ObjectOwnershipServiceInterface::class),
+					$this->createMock(ObjectSharingServiceInterface::class),
+					$this->createMock(ObjectGrantResolverInterface::class),
+					new GrantRightsServices($this->createMock(DefinitionWriteRightsInterface::class), $this->createMock(PermissionCatalogueInterface::class))
+				),
+				$this->createMock(TokenGrantValidator::class),
+				$rights
+			)
 		);
 
 		$request = $this->createMock(IRequest::class);
@@ -277,4 +315,19 @@ class ChatSpecialRightsTest extends TestCase {
 
 		$this->assertSame(200, $status);
 	}//end testAnOrganisationAfterTheUpgradeRefusesNobody()
+
+	/**
+	 * A catalog handing out the given register and schema mappers.
+	 *
+	 * @param RegisterMapperInterface $registers The register mapper.
+	 * @param SchemaMapperInterface   $schemas   The schema mapper.
+	 *
+	 * @return RegisterSchemaCatalogInterface
+	 */
+	private function catalog(RegisterMapperInterface $registers, SchemaMapperInterface $schemas): RegisterSchemaCatalogInterface {
+		$catalog = $this->createStub(RegisterSchemaCatalogInterface::class);
+		$catalog->method('registers')->willReturn($registers);
+		$catalog->method('schemas')->willReturn($schemas);
+		return $catalog;
+	}
 }//end class

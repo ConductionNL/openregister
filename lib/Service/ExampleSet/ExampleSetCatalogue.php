@@ -49,7 +49,7 @@ class ExampleSetCatalogue implements ExampleSetCatalogueInterface {
 	/**
 	 * What a set id may look like; it becomes part of a file name and a config key.
 	 */
-	private const SET_ID = '/^[a-z0-9][a-z0-9-]{0,62}$/';
+	private const SET_ID = '/^[a-z0-9][a-z0-9-]{0,62}$/D';
 
 	/**
 	 * Constructor.
@@ -73,6 +73,7 @@ class ExampleSetCatalogue implements ExampleSetCatalogueInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-can-list-the-sets-req-exs-008
 	 */
+	#[\Override]
 	public function sets(): array {
 		$sets = [];
 		foreach ($this->enabledApps() as $app) {
@@ -123,6 +124,7 @@ class ExampleSetCatalogue implements ExampleSetCatalogueInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-is-gathered-from-every-enabled-app-in-a-declared-order-req-exs-001
 	 */
+	#[\Override]
 	public function gather(string $set): array {
 		$this->refuseSetId(set: $set);
 		$enabled   = $this->enabledApps();

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
+ * @spec openspec/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ use InvalidArgumentException;
  * A page (null for a standalone image), a box normalised to 0..1, what it
  * holds, how sure the finder was and which finder it was.
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
+ * @spec openspec/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
  */
 final class ImageRegion {
 
@@ -47,7 +47,7 @@ final class ImageRegion {
 	 * @param string                                        $source     `ocr-text`, or the detector name and version.
 	 * @param int|null                                      $relationId The stored EntityRelation, once stored.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
 	 */
 	public function __construct(
 		public readonly ?int $page,
@@ -69,36 +69,77 @@ final class ImageRegion {
 	 *
 	 * @throws InvalidArgumentException When the region is malformed.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
 	 */
 	public static function fromDetector(mixed $region, string $source): self {
 		if (is_array($region) === false) {
 			throw new InvalidArgumentException('A region must be an object.');
 		}
 
+		$page = self::pageOf(region: $region);
+		$type = self::entityTypeOf(region: $region);
+
+		return new self(
+			page: $page,
+			box: OcrWords::box(value: ($region['box'] ?? null), label: 'region.box'),
+			entityType: $type,
+			confidence: self::confidenceOf(value: ($region['confidence'] ?? null)),
+			source: $source
+		);
+	}//end fromDetector()
+
+	/**
+	 * The region's page: null for the whole document, else a whole number from 1.
+	 *
+	 * @param array<string, mixed> $region The detector's region.
+	 *
+	 * @return int|null The page.
+	 *
+	 * @throws InvalidArgumentException When the page is neither null nor a whole number from 1.
+	 */
+	private static function pageOf(array $region): ?int {
 		$page = ($region['page'] ?? null);
 		if ($page !== null && (is_int($page) === false || $page < 1)) {
 			throw new InvalidArgumentException('A region page must be null or a whole number from 1.');
 		}
 
+		return $page;
+	}//end pageOf()
+
+	/**
+	 * The region's entity type, trimmed and in upper case.
+	 *
+	 * @param array<string, mixed> $region The detector's region.
+	 *
+	 * @return string The entity type.
+	 *
+	 * @throws InvalidArgumentException When the region has no entity type.
+	 */
+	private static function entityTypeOf(array $region): string {
 		$type = ($region['entityType'] ?? null);
 		if (is_string($type) === false || trim($type) === '') {
 			throw new InvalidArgumentException('A region needs an entityType.');
 		}
 
-		$confidence = ($region['confidence'] ?? null);
-		if ((is_int($confidence) === false && is_float($confidence) === false) || $confidence < 0 || $confidence > 1) {
+		return strtoupper(trim($type));
+	}//end entityTypeOf()
+
+	/**
+	 * A detector's confidence, checked: a number from 0 to 1.
+	 *
+	 * @param mixed $value The confidence as answered.
+	 *
+	 * @return float
+	 *
+	 * @throws InvalidArgumentException When it is not a number from 0 to 1.
+	 */
+	private static function confidenceOf(mixed $value): float {
+		if ((is_int($value) === false && is_float($value) === false) || $value < 0 || $value > 1) {
 			throw new InvalidArgumentException('A region confidence must be a number from 0 to 1.');
 		}
 
-		return new self(
-			page: $page,
-			box: OcrWords::box(value: ($region['box'] ?? null), label: 'region.box'),
-			entityType: strtoupper(trim($type)),
-			confidence: (float)$confidence,
-			source: $source
-		);
-	}//end fromDetector()
+		return (float)$value;
+	}//end confidenceOf()
 
 	/**
 	 * The same region, now stored as the given relation.
@@ -107,7 +148,7 @@ final class ImageRegion {
 	 *
 	 * @return self The region.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
 	 */
 	public function withRelation(int $relationId): self {
 		return new self(
@@ -126,7 +167,7 @@ final class ImageRegion {
 	 * @return array{page: int|null, box: array{x: float, y: float, w: float, h: float}, entityType: string,
 	 *     confidence: float, source: string, relationId: int|null} The region.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
 	 */
 	public function toArray(): array {
 		return [

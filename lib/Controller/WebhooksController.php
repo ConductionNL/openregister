@@ -29,28 +29,26 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use DateTime;
 use GuzzleHttp\Exception\GuzzleException;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Controller\Support\RequestListPage;
+use OCA\OpenRegister\Controller\Support\WebhookActionRef;
+use OCA\OpenRegister\Controller\Support\WebhookDesks;
+use OCA\OpenRegister\Controller\Support\WebhookRepliesTrait;
+use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use OCA\OpenRegister\Controller\Support\WebhooksControllerServices;
 use OCA\OpenRegister\Controller\Support\WebhookLogQuery;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\Webhook;
 use OCA\OpenRegister\Event\AppWebhookEvents;
 use OCA\OpenRegister\Db\WebhookLog;
-use OCA\OpenRegister\Db\WebhookLogMapperInterface;
 use OCA\OpenRegister\Db\WebhookMapperInterface;
-use OCA\OpenRegister\Service\WebhookEvent;
-use OCA\OpenRegister\Service\WebhookDelivery;
-use OCA\OpenRegister\Service\WebhookService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IGroupManager;
 use OCP\IRequest;
-use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -75,322 +73,15 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/webhook-payload-mapping/spec.md
  */
 class WebhooksController extends Controller {
+	use HandlesExceptionsTrait;
+	use WebhookRepliesTrait;
 
 	/**
-	 * The webhook event types a subscription can name, with their display metadata.
+	 * The built-in webhook event types, decoded from webhook-event-catalogue.json; null until first read.
 	 *
-	 * @var list<array{class: string, name: string, description: string, category: string, type: string, properties: list<string>}>
+	 * @var list<array{class: string, name: string, description: string, category: string, type: string, properties: list<string>}>|null
 	 */
-	private const EVENT_CATALOGUE = [
-		// Object events - Before events (ing).
-		[
-			'class' => 'OCA\OpenRegister\Event\ObjectCreatingEvent',
-			'name' => 'Object Creating',
-			'description' => 'Triggered before an object is created',
-			'category' => 'Object',
-			'type' => 'before',
-			'properties' => ['object'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\ObjectUpdatingEvent',
-			'name' => 'Object Updating',
-			'description' => 'Triggered before an object is updated',
-			'category' => 'Object',
-			'type' => 'before',
-			'properties' => ['newObject', 'oldObject'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\ObjectDeletingEvent',
-			'name' => 'Object Deleting',
-			'description' => 'Triggered before an object is deleted',
-			'category' => 'Object',
-			'type' => 'before',
-			'properties' => ['object'],
-		],
-		// Object events - After events (ed).
-		[
-			'class' => 'OCA\OpenRegister\Event\ObjectCreatedEvent',
-			'name' => 'Object Created',
-			'description' => 'Triggered after an object is created',
-			'category' => 'Object',
-			'type' => 'after',
-			'properties' => ['object'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\ObjectUpdatedEvent',
-			'name' => 'Object Updated',
-			'description' => 'Triggered after an object is updated',
-			'category' => 'Object',
-			'type' => 'after',
-			'properties' => ['newObject', 'oldObject'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\ObjectDeletedEvent',
-			'name' => 'Object Deleted',
-			'description' => 'Triggered after an object is deleted',
-			'category' => 'Object',
-			'type' => 'after',
-			'properties' => ['object'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\ObjectLockedEvent',
-			'name' => 'Object Locked',
-			'description' => 'Triggered when an object is locked',
-			'category' => 'Object',
-			'type' => 'after',
-			'properties' => ['object'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\ObjectUnlockedEvent',
-			'name' => 'Object Unlocked',
-			'description' => 'Triggered when an object is unlocked',
-			'category' => 'Object',
-			'type' => 'after',
-			'properties' => ['object'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\ObjectRevertedEvent',
-			'name' => 'Object Reverted',
-			'description' => 'Triggered when an object is reverted',
-			'category' => 'Object',
-			'type' => 'after',
-			'properties' => ['object', 'revertPoint'],
-		],
-
-		// Register events.
-		[
-			'class' => 'OCA\OpenRegister\Event\RegisterCreatedEvent',
-			'name' => 'Register Created',
-			'description' => 'Triggered after a register is created',
-			'category' => 'Register',
-			'type' => 'after',
-			'properties' => ['register'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\RegisterUpdatedEvent',
-			'name' => 'Register Updated',
-			'description' => 'Triggered after a register is updated',
-			'category' => 'Register',
-			'type' => 'after',
-			'properties' => ['newRegister', 'oldRegister'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\RegisterDeletedEvent',
-			'name' => 'Register Deleted',
-			'description' => 'Triggered after a register is deleted',
-			'category' => 'Register',
-			'type' => 'after',
-			'properties' => ['register'],
-		],
-
-		// Schema events.
-		[
-			'class' => 'OCA\OpenRegister\Event\SchemaCreatedEvent',
-			'name' => 'Schema Created',
-			'description' => 'Triggered after a schema is created',
-			'category' => 'Schema',
-			'type' => 'after',
-			'properties' => ['schema'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\SchemaUpdatedEvent',
-			'name' => 'Schema Updated',
-			'description' => 'Triggered after a schema is updated',
-			'category' => 'Schema',
-			'type' => 'after',
-			'properties' => ['newSchema', 'oldSchema'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\SchemaDeletedEvent',
-			'name' => 'Schema Deleted',
-			'description' => 'Triggered after a schema is deleted',
-			'category' => 'Schema',
-			'type' => 'after',
-			'properties' => ['schema'],
-		],
-
-		// Application events.
-		[
-			'class' => 'OCA\OpenRegister\Event\ApplicationCreatedEvent',
-			'name' => 'Application Created',
-			'description' => 'Triggered after an application is created',
-			'category' => 'Application',
-			'type' => 'after',
-			'properties' => ['application'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\ApplicationUpdatedEvent',
-			'name' => 'Application Updated',
-			'description' => 'Triggered after an application is updated',
-			'category' => 'Application',
-			'type' => 'after',
-			'properties' => ['newApplication', 'oldApplication'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\ApplicationDeletedEvent',
-			'name' => 'Application Deleted',
-			'description' => 'Triggered after an application is deleted',
-			'category' => 'Application',
-			'type' => 'after',
-			'properties' => ['application'],
-		],
-
-		// Agent events.
-		[
-			'class' => 'OCA\OpenRegister\Event\AgentCreatedEvent',
-			'name' => 'Agent Created',
-			'description' => 'Triggered after an agent is created',
-			'category' => 'Agent',
-			'type' => 'after',
-			'properties' => ['agent'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\AgentUpdatedEvent',
-			'name' => 'Agent Updated',
-			'description' => 'Triggered after an agent is updated',
-			'category' => 'Agent',
-			'type' => 'after',
-			'properties' => ['newAgent', 'oldAgent'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\AgentDeletedEvent',
-			'name' => 'Agent Deleted',
-			'description' => 'Triggered after an agent is deleted',
-			'category' => 'Agent',
-			'type' => 'after',
-			'properties' => ['agent'],
-		],
-
-		// Source events.
-		[
-			'class' => 'OCA\OpenRegister\Event\SourceCreatedEvent',
-			'name' => 'Source Created',
-			'description' => 'Triggered after a source is created',
-			'category' => 'Source',
-			'type' => 'after',
-			'properties' => ['source'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\SourceUpdatedEvent',
-			'name' => 'Source Updated',
-			'description' => 'Triggered after a source is updated',
-			'category' => 'Source',
-			'type' => 'after',
-			'properties' => ['newSource', 'oldSource'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\SourceDeletedEvent',
-			'name' => 'Source Deleted',
-			'description' => 'Triggered after a source is deleted',
-			'category' => 'Source',
-			'type' => 'after',
-			'properties' => ['source'],
-		],
-
-		// Configuration events.
-		[
-			'class' => 'OCA\OpenRegister\Event\ConfigurationCreatedEvent',
-			'name' => 'Configuration Created',
-			'description' => 'Triggered after a configuration is created',
-			'category' => 'Configuration',
-			'type' => 'after',
-			'properties' => ['configuration'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\ConfigurationUpdatedEvent',
-			'name' => 'Configuration Updated',
-			'description' => 'Triggered after a configuration is updated',
-			'category' => 'Configuration',
-			'type' => 'after',
-			'properties' => ['newConfiguration', 'oldConfiguration'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\ConfigurationDeletedEvent',
-			'name' => 'Configuration Deleted',
-			'description' => 'Triggered after a configuration is deleted',
-			'category' => 'Configuration',
-			'type' => 'after',
-			'properties' => ['configuration'],
-		],
-
-		// View events.
-		[
-			'class' => 'OCA\OpenRegister\Event\ViewCreatedEvent',
-			'name' => 'View Created',
-			'description' => 'Triggered after a view is created',
-			'category' => 'View',
-			'type' => 'after',
-			'properties' => ['view'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\ViewUpdatedEvent',
-			'name' => 'View Updated',
-			'description' => 'Triggered after a view is updated',
-			'category' => 'View',
-			'type' => 'after',
-			'properties' => ['newView', 'oldView'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\ViewDeletedEvent',
-			'name' => 'View Deleted',
-			'description' => 'Triggered after a view is deleted',
-			'category' => 'View',
-			'type' => 'after',
-			'properties' => ['view'],
-		],
-
-		// Conversation events.
-		[
-			'class' => 'OCA\OpenRegister\Event\ConversationCreatedEvent',
-			'name' => 'Conversation Created',
-			'description' => 'Triggered after a conversation is created',
-			'category' => 'Conversation',
-			'type' => 'after',
-			'properties' => ['conversation'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\ConversationUpdatedEvent',
-			'name' => 'Conversation Updated',
-			'description' => 'Triggered after a conversation is updated',
-			'category' => 'Conversation',
-			'type' => 'after',
-			'properties' => ['newConversation', 'oldConversation'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\ConversationDeletedEvent',
-			'name' => 'Conversation Deleted',
-			'description' => 'Triggered after a conversation is deleted',
-			'category' => 'Conversation',
-			'type' => 'after',
-			'properties' => ['conversation'],
-		],
-
-		// Organisation events.
-		[
-			'class' => 'OCA\OpenRegister\Event\OrganisationCreatedEvent',
-			'name' => 'Organisation Created',
-			'description' => 'Triggered after an organisation is created',
-			'category' => 'Organisation',
-			'type' => 'after',
-			'properties' => ['organisation'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\OrganisationUpdatedEvent',
-			'name' => 'Organisation Updated',
-			'description' => 'Triggered after an organisation is updated',
-			'category' => 'Organisation',
-			'type' => 'after',
-			'properties' => ['newOrganisation', 'oldOrganisation'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\OrganisationDeletedEvent',
-			'name' => 'Organisation Deleted',
-			'description' => 'Triggered after an organisation is deleted',
-			'category' => 'Organisation',
-			'type' => 'after',
-			'properties' => ['organisation'],
-		],
-	];
+	private static ?array $eventCatalogue = null;
 
 	/**
 	 * Webhook mapper
@@ -400,20 +91,6 @@ class WebhooksController extends Controller {
 	private WebhookMapperInterface $webhookMapper;
 
 	/**
-	 * Webhook service
-	 *
-	 * @var WebhookService
-	 */
-	private WebhookService $webhookService;
-
-	/**
-	 * Webhook log mapper
-	 *
-	 * @var WebhookLogMapperInterface
-	 */
-	private WebhookLogMapperInterface $webhookLogMapper;
-
-	/**
 	 * Logger
 	 *
 	 * @var LoggerInterface
@@ -421,102 +98,27 @@ class WebhooksController extends Controller {
 	private LoggerInterface $logger;
 
 	/**
-	 * User session for authorization gating on webhook write endpoints.
+	 * The collaborators behind the webhook routes.
 	 *
-	 * @var IUserSession|null
+	 * @var WebhookDesks
 	 */
-	private ?IUserSession $userSession;
-
-	/**
-	 * Group manager for admin checks on webhook write endpoints.
-	 *
-	 * @var IGroupManager|null
-	 */
-	private ?IGroupManager $groupManager;
+	private readonly WebhookDesks $desks;
 
 	/**
 	 * Constructor
 	 *
-	 * @param string $appName Application name
 	 * @param IRequest $request HTTP request
 	 * @param WebhooksControllerServices $services The webhooks controller services.
 	 */
 	public function __construct(
-		string $appName,
 		IRequest $request,
 		WebhooksControllerServices $services,
 	) {
-		parent::__construct(appName: $appName, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->webhookMapper = $services->mappers->webhookMapper;
-		$this->webhookLogMapper = $services->mappers->webhookLogMapper;
-		$this->webhookService = $services->mappers->webhookService;
 		$this->logger = $services->mappers->logger;
-		$this->userSession = $services->platform->userSession;
-		$this->groupManager = $services->platform->groupManager;
+		$this->desks = new WebhookDesks(services: $services);
 	}//end __construct()
-
-	/**
-	 * Whether the current user is a Nextcloud administrator.
-	 *
-	 * Used to gate all webhook write endpoints (create, update, destroy, test,
-	 * retry). Webhooks are an admin-only feature because they grant the holder
-	 * the ability to direct outbound HTTP requests from the server — see C9 in
-	 * the wave-3 security triage. The dependencies are constructor-injected as
-	 * optional only so existing test scaffolding keeps working; in real DI both
-	 * are always available, so the absent-dependency branch fails closed.
-	 *
-	 * @return bool True if the signed-in user is in the admin group.
-	 */
-	private function isCurrentUserAdmin(): bool {
-		if ($this->userSession === null || $this->groupManager === null) {
-			return false;
-		}
-
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return false;
-		}
-
-		return $this->groupManager->isAdmin($user->getUID());
-	}//end isCurrentUserAdmin()
-
-	/**
-	 * Build a 403 response for callers without admin rights.
-	 *
-	 * @return JSONResponse JSON 403 response with a generic error message.
-	 */
-	private function forbiddenResponse(): JSONResponse {
-		return new JSONResponse(
-			data: [
-				'error' => 'Administrator privileges are required to manage webhooks',
-			],
-			statusCode: 403
-		);
-	}//end forbiddenResponse()
-
-	/**
-	 * The 404 answer for a webhook id that does not exist.
-	 *
-	 * @return JSONResponse The refusal.
-	 */
-	private function webhookNotFound(): JSONResponse {
-		return new JSONResponse(data: ['error' => 'Webhook not found'], statusCode: 404);
-	}//end webhookNotFound()
-
-	/**
-	 * Log a failed webhook action as an error and answer 500.
-	 *
-	 * @param string               $logMessage The error line to log.
-	 * @param array<string, mixed> $context    The log context after the file and line.
-	 * @param array<string, mixed> $data       The 500 response body.
-	 *
-	 * @return JSONResponse The 500 response.
-	 */
-	private function loggedFailure(string $logMessage, array $context, array $data): JSONResponse {
-		$this->logger->error(message: $logMessage, context: array_merge(['file' => __FILE__, 'line' => __LINE__], $context));
-
-		return new JSONResponse(data: $data, statusCode: 500);
-	}//end loggedFailure()
 
 	/**
 	 * List all webhooks
@@ -541,65 +143,53 @@ class WebhooksController extends Controller {
 	 * >
 	 *
 	 * @SuppressWarnings(PHPMD.NPathComplexity)      Complex request parameter handling for flexible API
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Existing suppression, kept.
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function index(): JSONResponse {
-		// Webhook config listing is admin-only (matches the write endpoints).
-		if ($this->isCurrentUserAdmin() === false) {
-			return $this->forbiddenResponse();
+		// Webhook config listing is admin-only (matches the write endpoints);
+		// a holder of webhook.own lists their own.
+		if ($this->desks->access->isCurrentUserAdmin() === false) {
+			if ($this->desks->access->callerMayOwn() === false) {
+				return self::forbiddenResponse();
+			}
+
+			return $this->ownedIndex();
 		}
 
 		try {
-			// Get request parameters for filtering and searching.
-			$params = $this->request->getParams();
-
-			$listPage = new RequestListPage(params: $params);
-			$limit = $listPage->limit();
-			$offset = $listPage->offset();
-
-			// Extract filters from request parameters.
-			$filters = $params['filters'] ?? [];
-
-			// Retrieve webhooks using mapper with pagination and filters.
-			$webhooks = $this->webhookMapper->findAll(
-				new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: $offset, filters: $filters)
-			);
-
-			// Get total count for pagination (without limit/offset but with filters).
-			$allWebhooks = $this->webhookMapper->findAll(ListQuery::unbounded(filters: $filters));
-			$total = count($allWebhooks);
-
-			// Serialize webhooks to arrays.
-			$webhooksArr = array_map(
-				function ($webhook) {
-					return $webhook->jsonSerialize();
-				},
-				$webhooks
-			);
-
-			return new JSONResponse(
-				data: [
-					'results' => $webhooksArr,
-					'total' => $total,
-				],
-				statusCode: 200
-			);
+			return new JSONResponse(data: $this->webhookPage(params: $this->request->getParams()), statusCode: 200);
 		} catch (\Exception $e) {
-			return $this->loggedFailure(
-				logMessage: '[WebhooksController] Error listing webhooks: ' . $e->getMessage(),
-				context: [
-					'trace' => $e->getTraceAsString(),
-				],
-				data: [
-					'error' => 'Failed to list webhooks',
-				]
-			);
-		}//end try
+			return $this->desks->failures->listingFailed(action: 'index', e: $e);
+		}
 	}//end index()
+
+	/**
+	 * One page of all webhooks, with the total the filters match.
+	 *
+	 * @param array<string, mixed> $params The request parameters: paging and `filters`.
+	 *
+	 * @return array{results: array<int, array>, total: int}
+	 */
+	private function webhookPage(array $params): array {
+		$listPage = new RequestListPage(params: $params);
+		$limit    = $listPage->limit();
+		$offset   = $listPage->offset();
+		$filters  = $params['filters'] ?? [];
+
+		$webhooks = $this->webhookMapper->findAll(
+			new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: $offset, filters: $filters)
+		);
+		$total    = count($this->webhookMapper->findAll(ListQuery::unbounded(filters: $filters)));
+
+		return [
+			'results' => array_map(static fn ($webhook) => $webhook->jsonSerialize(), $webhooks),
+			'total' => $total,
+		];
+	}//end webhookPage()
 
 	/**
 	 * Get a single webhook
@@ -627,30 +217,42 @@ class WebhooksController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function show(int $id): JSONResponse {
-		// Reading a webhook's config (target URL, org, filters) is admin-only.
-		if ($this->isCurrentUserAdmin() === false) {
-			return $this->forbiddenResponse();
+		// Reading a webhook's config (target URL, org, filters) is admin-only,
+		// or the owner's.
+		$refusal = $this->desks->refusals->ownedRefusal(id: $id);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		try {
-			$webhook = $this->webhookMapper->find($id);
-
-			return new JSONResponse(data: $webhook);
+			return new JSONResponse(data: $this->webhookMapper->find($id));
 		} catch (DoesNotExistException $e) {
-			return $this->webhookNotFound();
+			return self::webhookNotFound();
 		} catch (\Exception $e) {
-			return $this->loggedFailure(
-				logMessage: '[WebhooksController] Error retrieving webhook: ' . $e->getMessage(),
-				context: [
-					'id' => $id,
-					'trace' => $e->getTraceAsString(),
-				],
-				data: [
-					'error' => 'Failed to retrieve webhook',
-				]
-			);
-		}//end try
+			return $this->desks->failures->failedOn(ref: new WebhookActionRef(action: 'show', id: $id), e: $e);
+		}
 	}//end show()
+
+	/**
+	 * The request's parameters for a new webhook, without what the client may not set.
+	 *
+	 * Drops internal `_` parameters and `id` (so a new record is created) and
+	 * `organisation`, which setOrganisationOnCreate() in the mapper sets from the
+	 * active session so the frontend cannot override it.
+	 *
+	 * @return array<string, mixed> The cleaned parameters.
+	 */
+	private function newWebhookInput(): array {
+		$data = $this->request->getParams();
+		foreach (array_keys($data) as $key) {
+			if (str_starts_with($key, '_') === true) {
+				unset($data[$key]);
+			}
+		}
+
+		unset($data['id'], $data['organisation']);
+		return $data;
+	}//end newWebhookInput()
 
 	/**
 	 * Create a new webhook
@@ -664,68 +266,76 @@ class WebhooksController extends Controller {
 	#[NoAdminRequired]
 	public function create(): JSONResponse {
 		// Webhooks let the holder direct outbound HTTP from the server,
-		// so write access is admin-only (wave-3 C10).
-		if ($this->isCurrentUserAdmin() === false) {
-			return $this->forbiddenResponse();
+		// so write access is admin-only (wave-3 C10), or a holder of webhook.own
+		// creating a webhook of their own.
+		if ($this->desks->access->mayNotManageAny() === true) {
+			return self::forbiddenResponse();
 		}
 
 		try {
-			$data = $this->request->getParams();
-
-			// Remove internal parameters (starting with '_').
-			foreach (array_keys($data) as $key) {
-				if (str_starts_with($key, '_') === true) {
-					unset($data[$key]);
-				}
-			}
-
-			// Remove ID if present to ensure a new record is created.
-			if (($data['id'] ?? null) !== null) {
-				unset($data['id']);
-			}
-
-			// Remove organisation from request data - it will be set automatically
-			// by setOrganisationOnCreate() in the mapper based on the active session.
-			// This prevents frontend from overriding the organisation assignment.
-			unset($data['organisation']);
-
-			// Validate required fields.
-			if (empty($data['name']) === true || empty($data['url']) === true) {
-				return new JSONResponse(
-					data: [
-						'error' => 'Name and URL are required',
-					],
-					statusCode: 400
-				);
-			}
-
-			$webhook = $this->webhookMapper->createFromArray($data);
-
-			$this->logger->info(
-				message: '[WebhooksController] Webhook created',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'id' => $webhook->getId(),
-					'name' => $webhook->getName(),
-					'url' => $webhook->getUrl(),
-				]
-			);
-
-			return new JSONResponse(data: $webhook, statusCode: 201);
+			return $this->createFromRequest();
 		} catch (\Exception $e) {
-			return $this->loggedFailure(
-				logMessage: '[WebhooksController] Error creating webhook: ' . $e->getMessage(),
-				context: [
-					'fields' => array_keys($this->request->getParams()),
-					'trace' => $e->getTraceAsString(),
-				],
-				data: [
-					'error' => 'Failed to create webhook: ' . $e->getMessage(),
-				]
-			);
-		}//end try
+			return $this->handleApiException(e: $e, context: $this->withFieldNames(label: 'Webhook creation failed'));
+		}
 	}//end create()
+
+	/**
+	 * Create the webhook the request describes, as the administrator's or as the caller's own.
+	 *
+	 * @return JSONResponse 201 with the webhook, or the refusal.
+	 */
+	private function createFromRequest(): JSONResponse {
+		$data    = $this->newWebhookInput();
+		$refused = $this->newWebhookRefusal(data: $data);
+		if ($refused !== null) {
+			return $refused;
+		}
+
+		if ($this->desks->access->isCurrentUserAdmin() === false) {
+			return $this->desks->owned->createOwned(data: $data);
+		}
+
+		return $this->createAsAdmin(data: $data);
+	}//end createFromRequest()
+
+	/**
+	 * Why a new webhook is refused: 400 without a name or URL, or the refused destination; null when it is not.
+	 *
+	 * @param array<string, mixed> $data The new webhook.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function newWebhookRefusal(array $data): ?JSONResponse {
+		if (empty($data['name']) === true || empty($data['url']) === true) {
+			return new JSONResponse(data: ['error' => 'Name and URL are required'], statusCode: 400);
+		}
+
+		return $this->desks->refusals->destinationRefused(url: $data['url']);
+	}//end newWebhookRefusal()
+
+	/**
+	 * Create a webhook as an administrator, and log it.
+	 *
+	 * @param array<string, mixed> $data The new webhook.
+	 *
+	 * @return JSONResponse 201 with the webhook.
+	 */
+	private function createAsAdmin(array $data): JSONResponse {
+		$webhook = $this->webhookMapper->createFromArray($data);
+
+		$this->logger->info(
+			message: '[WebhooksController] Webhook created',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'id' => $webhook->getId(),
+				'name' => $webhook->getName(),
+				'url' => $webhook->getUrl(),
+			]
+		);
+
+		return new JSONResponse(data: $webhook, statusCode: 201);
+	}//end createAsAdmin()
 
 	/**
 	 * Update an existing webhook
@@ -740,46 +350,63 @@ class WebhooksController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function update(int $id): JSONResponse {
-		// Webhook reconfiguration is admin-only (wave-3 C10).
-		if ($this->isCurrentUserAdmin() === false) {
-			return $this->forbiddenResponse();
+		// Webhook reconfiguration is admin-only (wave-3 C10), or the owner's.
+		$refusal = $this->desks->refusals->ownedRefusal(id: $id);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		try {
-			$data = $this->request->getParams();
-
-			// Remove ID from data if present.
-			unset($data['id']);
-
-			$webhook = $this->webhookMapper->updateFromArray(id: $id, data: $data);
-
-			$this->logger->info(
-				message: '[WebhooksController] Webhook updated',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'id' => $webhook->getId(),
-					'name' => $webhook->getName(),
-				]
-			);
-
-			return new JSONResponse(data: $webhook);
+			return $this->updateFromRequest(id: $id);
 		} catch (DoesNotExistException $e) {
-			return $this->webhookNotFound();
+			return self::webhookNotFound();
 		} catch (\Exception $e) {
-			return $this->loggedFailure(
-				logMessage: '[WebhooksController] Error updating webhook: ' . $e->getMessage(),
-				context: [
-					'id' => $id,
-					'fields' => array_keys($this->request->getParams()),
-					'trace' => $e->getTraceAsString(),
-				],
-				data: [
-					'error' => 'Failed to update webhook: ' . $e->getMessage(),
-				]
-			);
-		}//end try
+			return $this->handleApiException(e: $e, context: $this->withFieldNames(label: 'Webhook update failed'));
+		}
 	}//end update()
+
+	/**
+	 * Apply the request's changes to a webhook.
+	 *
+	 * @param int $id The webhook id.
+	 *
+	 * @return JSONResponse The updated webhook, or the refusal.
+	 */
+	private function updateFromRequest(int $id): JSONResponse {
+		$data = $this->updateInput(id: $id);
+		if ($data instanceof JSONResponse) {
+			return $data;
+		}
+
+		$webhook = $this->webhookMapper->updateFromArray(id: $id, data: $data);
+		$this->desks->failures->logChanged(message: '[WebhooksController] Webhook updated', webhook: $webhook);
+
+		return new JSONResponse(data: $webhook);
+	}//end updateFromRequest()
+
+	/**
+	 * The request's update for a webhook, without its id: refused when it points at a refused destination
+	 * or, for an owned webhook, at a subscription its owner may not have.
+	 *
+	 * @param int $id The webhook id.
+	 *
+	 * @return array<string, mixed>|JSONResponse The data to store, or the refusal.
+	 *
+	 * @throws DoesNotExistException When the webhook does not exist.
+	 */
+	private function updateInput(int $id): array|JSONResponse {
+		$data = $this->request->getParams();
+		unset($data['id']);
+
+		if (array_key_exists('url', $data) === true) {
+			$refused = $this->desks->refusals->destinationRefused(url: $data['url']);
+			if ($refused !== null) {
+				return $refused;
+			}
+		}
+
+		return $this->desks->owned->ownedUpdate(id: $id, data: $data);
+	}//end updateInput()
 
 	/**
 	 * Delete a webhook
@@ -804,41 +431,37 @@ class WebhooksController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function destroy(int $id): JSONResponse {
-		// Webhook deletion is admin-only (wave-3 C10).
-		if ($this->isCurrentUserAdmin() === false) {
-			return $this->forbiddenResponse();
+		// Webhook deletion is admin-only (wave-3 C10), or the owner's.
+		$refusal = $this->desks->refusals->ownedRefusal(id: $id);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		try {
-			$webhook = $this->webhookMapper->find($id);
-			$this->webhookMapper->delete($webhook);
-
-			$this->logger->info(
-				message: '[WebhooksController] Webhook deleted',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'id' => $webhook->getId(),
-					'name' => $webhook->getName(),
-				]
-			);
+			$this->deleteWebhook(id: $id);
 
 			return new JSONResponse(data: null, statusCode: 204);
 		} catch (DoesNotExistException $e) {
-			return $this->webhookNotFound();
+			return self::webhookNotFound();
 		} catch (\Exception $e) {
-			return $this->loggedFailure(
-				logMessage: '[WebhooksController] Error deleting webhook: ' . $e->getMessage(),
-				context: [
-					'id' => $id,
-					'trace' => $e->getTraceAsString(),
-				],
-				data: [
-					'error' => 'Failed to delete webhook',
-				]
-			);
-		}//end try
+			return $this->desks->failures->failedOn(ref: new WebhookActionRef(action: 'destroy', id: $id), e: $e);
+		}
 	}//end destroy()
+
+	/**
+	 * Delete a webhook and log it.
+	 *
+	 * @param int $id The webhook id.
+	 *
+	 * @return void
+	 *
+	 * @throws DoesNotExistException When the webhook does not exist.
+	 */
+	private function deleteWebhook(int $id): void {
+		$webhook = $this->webhookMapper->find($id);
+		$this->webhookMapper->delete($webhook);
+		$this->desks->failures->logChanged(message: '[WebhooksController] Webhook deleted', webhook: $webhook);
+	}//end deleteWebhook()
 
 	/**
 	 * Preview the payload a webhook would send, with the mapping the dialog holds
@@ -857,48 +480,12 @@ class WebhooksController extends Controller {
 	public function preview(): JSONResponse {
 		// A mapping can read any field of the event, so the preview is as
 		// privileged as editing the webhook.
-		if ($this->isCurrentUserAdmin() === false) {
-			return $this->forbiddenResponse();
+		if ($this->desks->access->isCurrentUserAdmin() === false) {
+			return self::forbiddenResponse();
 		}
 
-		$data = $this->request->getParams();
-		$eventName = (string)($data['event'] ?? 'OCA\OpenRegister\Event\ObjectCreatedEvent');
-		$payload = $data['payload'] ?? null;
-		if (is_array($payload) === false) {
-			$payload = $this->samplePayload();
-		}
-
-		$webhook = new Webhook();
-		$webhook->hydrate(
-			[
-				'mapping' => ($data['mapping'] ?? null),
-				'configuration' => ($data['configuration'] ?? []),
-			]
-		);
-
-		$preview = $this->webhookService->previewPayload(webhook: $webhook, event: new WebhookEvent(name: $eventName, payload: $payload));
-
-		return new JSONResponse(data: $preview + ['event' => $eventName]);
+		return $this->desks->previews->preview(data: $this->request->getParams());
 	}//end preview()
-
-	/**
-	 * A created object, in the shape the webhook listener hands a delivery
-	 *
-	 * @return array
-	 */
-	private function samplePayload(): array {
-		$uuid = '00000000-0000-4000-8000-000000000000';
-
-		return [
-			'objectType' => 'object',
-			'action' => 'create',
-			'object' => ['id' => $uuid, 'title' => 'Sample object'],
-			'objectUuid' => $uuid,
-			'register' => null,
-			'schema' => null,
-			'timestamp' => date('c'),
-		];
-	}//end samplePayload()
 
 	/**
 	 * Test a webhook by sending a test payload
@@ -916,59 +503,21 @@ class WebhooksController extends Controller {
 		// The /test endpoint actually fires an outbound HTTP request to the
 		// configured URL, so it triggers the same SSRF surface as a normal
 		// delivery. Gate it identically to the other write endpoints
-		// (wave-3 C10).
-		if ($this->isCurrentUserAdmin() === false) {
-			return $this->forbiddenResponse();
+		// (wave-3 C10). An owner may test their own; delivery refuses private
+		// targets for an owned webhook.
+		$refusal = $this->desks->refusals->ownedRefusal(id: $id);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		try {
-			$webhook = $this->webhookMapper->find($id);
-
-			$testPayload = [
-				'test' => true,
-				'message' => 'This is a test webhook from OpenRegister',
-				'timestamp' => date('c'),
-			];
-
-			$success = $this->webhookService->deliverWebhook(
-				new WebhookDelivery(webhook: $webhook, event: new WebhookEvent(name: 'OCA\OpenRegister\Event\TestEvent', payload: $testPayload), attempt: 1)
-			);
-
-			if ($success === true) {
-				return new JSONResponse(
-					data: [
-						'success' => true,
-						'message' => 'Test webhook delivered successfully',
-					]
-				);
-			}
-
-			return $this->failedDeliveryResponse(webhookId: $id, message: 'Test webhook delivery failed');
+			return $this->desks->testDelivery->deliver(id: $id);
 		} catch (DoesNotExistException $e) {
-			return $this->webhookNotFound();
+			return self::webhookNotFound();
 		} catch (GuzzleException $e) {
-			return $this->loggedFailure(
-				logMessage: '[WebhooksController] Error testing webhook: ' . $e->getMessage(),
-				context: [
-					'id' => $id,
-					'trace' => $e->getTraceAsString(),
-				],
-				data: [
-					'success' => false,
-					'message' => 'Test webhook delivery failed: ' . $e->getMessage(),
-				]
-			);
+			return $this->desks->testDelivery->failed(id: $id, e: $e);
 		} catch (\Exception $e) {
-			return $this->loggedFailure(
-				logMessage: '[WebhooksController] Error testing webhook: ' . $e->getMessage(),
-				context: [
-					'id' => $id,
-					'trace' => $e->getTraceAsString(),
-				],
-				data: [
-					'error' => 'Failed to test webhook: ' . $e->getMessage(),
-				]
-			);
+			return $this->handleApiException(e: $e, context: 'Webhook test failed');
 		}//end try
 	}//end test()
 
@@ -984,13 +533,13 @@ class WebhooksController extends Controller {
 	 *   (the built-in ones plus those the installed apps declare); no tenant data.
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
-	 * @spec openspec/changes/connect-document-webhooks/specs/app-declared-webhook-events/spec.md#requirement-the-event-catalogue-lists-declared-events
+	 * @spec openspec/specs/app-declared-webhook-events/spec.md#requirement-the-event-catalogue-lists-declared-events
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function events(): JSONResponse {
 		// Built-in events first, then the events other apps declared.
-		$events = array_merge(self::EVENT_CATALOGUE, AppWebhookEvents::catalogue());
+		$events = array_merge(self::eventCatalogue(), (new AppWebhookEvents())->entries());
 
 		return new JSONResponse(
 			data: [
@@ -1026,41 +575,22 @@ class WebhooksController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function logs(int $id): JSONResponse {
-		// Delivery logs carry unmasked request/response bodies — admin-only.
-		if ($this->isCurrentUserAdmin() === false) {
-			return $this->forbiddenResponse();
+		// Delivery logs carry unmasked request/response bodies — admin-only,
+		// or the owner's for their own webhook.
+		$refusal = $this->desks->refusals->ownedRefusal(id: $id);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		try {
-			// Validate webhook exists by attempting to find it.
-			$this->webhookMapper->find($id);
+			$logs = $this->desks->logViews->logsOf(id: $id, page: $this->requestedPage());
 
-			$limit = (int)($this->request->getParam('limit') ?? 50);
-			$offset = (int)($this->request->getParam('offset') ?? 0);
-
-			$logs = $this->webhookLogMapper->findByWebhook(webhookId: $id, page: new ListQuery(limit: $limit, offset: $offset));
-
-			return new JSONResponse(
-				data: [
-					'results' => $logs,
-					'total' => count($logs),
-				],
-				statusCode: 200
-			);
+			return new JSONResponse(data: ['results' => $logs, 'total' => count($logs)], statusCode: 200);
 		} catch (DoesNotExistException $e) {
-			return $this->webhookNotFound();
+			return self::webhookNotFound();
 		} catch (\Exception $e) {
-			return $this->loggedFailure(
-				logMessage: '[WebhooksController] Error retrieving webhook logs: ' . $e->getMessage(),
-				context: [
-					'id' => $id,
-					'trace' => $e->getTraceAsString(),
-				],
-				data: [
-					'error' => 'Failed to retrieve webhook logs',
-				]
-			);
-		}//end try
+			return $this->desks->failures->failedOn(ref: new WebhookActionRef(action: 'logs', id: $id), e: $e);
+		}
 	}//end logs()
 
 	/**
@@ -1077,44 +607,26 @@ class WebhooksController extends Controller {
 	 * @psalm-return JSONResponse<200|404|500,
 	 *     array{error?: 'Failed to retrieve webhook log statistics'|
 	 *     'Webhook not found', total?: int, successful?: int, failed?: int,
-	 *     pendingRetries?: int<0, max>}, array<never, never>>
+	 *     pendingRetries?: int<0, max>}, array{}>
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function logStats(int $id): JSONResponse {
-		// Delivery-log statistics are admin-only.
-		if ($this->isCurrentUserAdmin() === false) {
-			return $this->forbiddenResponse();
+		// Delivery-log statistics are admin-only, or the owner's.
+		$refusal = $this->desks->refusals->ownedRefusal(id: $id);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		try {
-			// Validate webhook exists by attempting to find it.
-			$this->webhookMapper->find($id);
-			$stats = $this->webhookLogMapper->getStatistics($id);
-
-			// Count pending retries.
-			$now = new DateTime();
-			$pendingRetries = count($this->webhookLogMapper->findFailedForRetry($now));
-
-			$stats['pendingRetries'] = $pendingRetries;
-
-			return new JSONResponse(data: $stats);
+			return new JSONResponse(data: $this->desks->logViews->statsOf(id: $id));
 		} catch (DoesNotExistException $e) {
-			return $this->webhookNotFound();
+			return self::webhookNotFound();
 		} catch (\Exception $e) {
-			return $this->loggedFailure(
-				logMessage: '[WebhooksController] Error retrieving webhook log statistics: ' . $e->getMessage(),
-				context: [
-					'id' => $id,
-					'trace' => $e->getTraceAsString(),
-				],
-				data: [
-					'error' => 'Failed to retrieve webhook log statistics',
-				]
-			);
-		}//end try
+			return $this->desks->failures->failedOn(ref: new WebhookActionRef(action: 'logStats', id: $id), e: $e);
+		}
 	}//end logStats()
 
 	/**
@@ -1126,24 +638,37 @@ class WebhooksController extends Controller {
 	 *
 	 * @NoCSRFRequired
 	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Existing suppression, kept.
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function allLogs(): JSONResponse {
-		// Instance-wide delivery logs are admin-only.
-		if ($this->isCurrentUserAdmin() === false) {
-			return $this->forbiddenResponse();
+		// Instance-wide delivery logs are admin-only; an owner reads their own webhooks' logs.
+		if ($this->desks->access->mayNotManageAny() === true) {
+			return self::forbiddenResponse();
 		}
 
 		try {
-			return new JSONResponse(data: $this->logPage(query: $this->readLogQuery()), statusCode: 200);
+			if ($this->desks->access->isCurrentUserAdmin() === false) {
+				return $this->desks->logViews->ownedLogs(query: $this->readLogQuery());
+			}
+
+			return new JSONResponse(data: $this->desks->logViews->logPage(query: $this->readLogQuery()), statusCode: 200);
 		} catch (\Exception $e) {
 			return $this->logsFailed(e: $e);
 		}
 	}//end allLogs()
+
+	/**
+	 * The page of delivery logs the request asks for.
+	 *
+	 * @return ListQuery The limit (default 50) and offset (default 0).
+	 */
+	private function requestedPage(): ListQuery {
+		return new ListQuery(limit: (int)($this->request->getParam('limit') ?? 50), offset: (int)($this->request->getParam('offset') ?? 0));
+	}//end requestedPage()
 
 	/**
 	 * Read the webhook, page and outcome filters of a log listing.
@@ -1156,7 +681,7 @@ class WebhooksController extends Controller {
 	private function readLogQuery(): WebhookLogQuery {
 		$query     = new WebhookLogQuery();
 		$webhookId = $this->request->getParam('webhook_id');
-		if ($webhookId !== null && $webhookId !== '' && $webhookId !== '0') {
+		if (in_array($webhookId, [null, '', '0'], true) === false) {
 			$query->webhookId = (int)$webhookId;
 		}
 
@@ -1171,70 +696,50 @@ class WebhooksController extends Controller {
 	}//end readLogQuery()
 
 	/**
-	 * One page of delivery logs and the total the filters match.
+	 * The caller's own webhooks, paged as index() pages.
 	 *
-	 * @param WebhookLogQuery $query The query.
+	 * @return JSONResponse
 	 *
-	 * @return array{results: array, total: int} The page.
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
 	 */
-	private function logPage(WebhookLogQuery $query): array {
-		$logs  = $this->webhookLogMapper->findAll(limit: $query->limit, offset: $query->offset);
-		$total = count($this->webhookLogMapper->findAll(limit: null, offset: null));
-		if ($query->webhookId !== null) {
-			$logs  = $this->webhookLogMapper->findByWebhook(webhookId: $query->webhookId, page: new ListQuery(limit: $query->limit, offset: $query->offset));
-			$total = count($this->webhookLogMapper->findByWebhook(webhookId: $query->webhookId, page: ListQuery::unbounded()));
+	private function ownedIndex(): JSONResponse {
+		try {
+			return new JSONResponse(data: $this->desks->owned->ownedPage(params: $this->request->getParams()), statusCode: 200);
+		} catch (\Exception $e) {
+			return $this->desks->failures->listingFailed(action: 'ownedIndex', e: $e);
 		}
-
-		if ($query->success !== null) {
-			$logs  = $this->withOutcome(logs: $logs, success: $query->success);
-			$total = $this->outcomeTotal(query: $query);
-		}
-
-		return ['results' => $logs, 'total' => $total];
-	}//end logPage()
+	}//end ownedIndex()
 
 	/**
-	 * The number of logs, of every webhook or the query's one, with the query's outcome.
+	 * A log label naming the request's field names, never their values.
 	 *
-	 * @param WebhookLogQuery $query The query; its outcome is set.
+	 * A failed create or update logs which fields were sent so the failure can
+	 * be diagnosed, without writing a signing secret or URL into the log.
 	 *
-	 * @return int The total.
+	 * @param string $label The log label.
+	 *
+	 * @return string The label followed by the sent field names.
+	 *
+	 * @spec openspec/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
 	 */
-	private function outcomeTotal(WebhookLogQuery $query): int {
-		$total = count($this->withOutcome(logs: $this->webhookLogMapper->findAll(limit: null, offset: null), success: $query->success));
-		if ($query->webhookId !== null) {
-			$all   = $this->webhookLogMapper->findByWebhook(webhookId: $query->webhookId, page: ListQuery::unbounded());
-			$total = count($this->withOutcome(logs: $all, success: $query->success));
-		}
-
-		return $total;
-	}//end outcomeTotal()
+	private function withFieldNames(string $label): string {
+		return $label . ' (fields: ' . implode(', ', array_keys($this->request->getParams())) . ')';
+	}//end withFieldNames()
 
 	/**
-	 * The logs with the given outcome, re-indexed.
+	 * Answer a failed log listing.
 	 *
-	 * @param array $logs    The logs.
-	 * @param bool  $success The outcome.
-	 *
-	 * @return array The matching logs.
-	 */
-	private function withOutcome(array $logs, bool $success): array {
-		return array_values(array_filter($logs, fn ($log) => $log->getSuccess() === $success));
-	}//end withOutcome()
-
-	/**
-	 * Log a failed listing and answer 500.
+	 * A typed failure keeps its status and message; anything else answers a
+	 * generic 500 and the message goes to the server log only.
 	 *
 	 * @param \Exception $e The failure.
 	 *
-	 * @return JSONResponse The 500 response.
+	 * @return JSONResponse The translated error response.
+	 *
+	 * @spec openspec/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
 	 */
 	private function logsFailed(\Exception $e): JSONResponse {
-		return $this->loggedFailure(
-			logMessage: '[WebhooksController] Error retrieving webhook logs: ' . $e->getMessage(),
-			context: ['trace' => $e->getTraceAsString()],
-			data: ['error' => 'Failed to retrieve webhook logs: ' . $e->getMessage()]
-		);
+		return $this->handleApiException(e: $e, context: 'Webhook log listing failed');
 	}//end logsFailed()
 
 	/**
@@ -1251,133 +756,25 @@ class WebhooksController extends Controller {
 	#[NoAdminRequired]
 	public function retry(int $logId): JSONResponse {
 		// The retry() endpoint re-fires an outbound webhook delivery, so it
-		// shares the outbound-HTTP surface of test(). Admin-only (wave-3 C10).
-		if ($this->isCurrentUserAdmin() === false) {
-			return $this->forbiddenResponse();
-		}
-
-		try {
-			return $this->retryLog(logId: $logId);
-		} catch (DoesNotExistException $e) {
-			$this->logger->error(
-				message: '[WebhooksController] Webhook log not found for retry: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'log_id' => $logId, 'trace' => $e->getTraceAsString()]
-			);
-			return new JSONResponse(data: ['error' => 'Webhook log not found'], statusCode: 404);
-		} catch (\Exception $e) {
-			return $this->loggedFailure(
-				logMessage: '[WebhooksController] Error retrying webhook: ' . $e->getMessage(),
-				context: ['log_id' => $logId, 'trace' => $e->getTraceAsString()],
-				data: ['error' => 'Failed to retry webhook']
-			);
-		}
+		// shares the outbound-HTTP surface of test(). Admin-only (wave-3 C10),
+		// or the owner of the log's webhook.
+		return $this->desks->retries->retry(logId: $logId);
 	}//end retry()
 
 	/**
-	 * Retry the delivery a failed log entry records.
+	 * The webhook event types a subscription can name, with their display metadata, built-in ones only.
 	 *
-	 * The log entity's property is named `webhook`, so its id is read with getWebhook().
+	 * The table lives in webhook-event-catalogue.json beside this class, read once per process.
 	 *
-	 * @param int $logId Log entry ID
+	 * @return list<array{class: string, name: string, description: string, category: string, type: string, properties: list<string>}>
 	 *
-	 * @return JSONResponse The retry result, or 400 for a successful delivery
-	 *
-	 * @throws DoesNotExistException When no log entry has this id; retry() answers 404.
+	 * @spec openspec/specs/app-declared-webhook-events/spec.md#requirement-the-event-catalogue-lists-declared-events
 	 */
-	private function retryLog(int $logId): JSONResponse {
-		$log = $this->webhookLogMapper->find($logId);
-		if ($log->getSuccess() === true) {
-			return new JSONResponse(data: ['error' => 'Cannot retry a successful webhook delivery'], statusCode: 400);
+	private static function eventCatalogue(): array {
+		if (self::$eventCatalogue === null) {
+			self::$eventCatalogue = json_decode((string) file_get_contents(__DIR__.'/webhook-event-catalogue.json'), true, 8, JSON_THROW_ON_ERROR);
 		}
 
-		$webhook = $this->webhookMapper->find($log->getWebhook());
-		return $this->redeliver(log: $log, webhook: $webhook);
-	}//end retryLog()
-
-	/**
-	 * Deliver a logged payload again, as the next attempt; the original event data when the payload wraps it.
-	 *
-	 * @param WebhookLog $log     The failed delivery's log entry.
-	 * @param Webhook    $webhook The webhook it was delivered to.
-	 *
-	 * @return JSONResponse The retry result, or 400 when the log holds no payload
-	 */
-	private function redeliver(WebhookLog $log, Webhook $webhook): JSONResponse {
-		$payload = $this->retryPayload(log: $log);
-		if (empty($payload) === true) {
-			return new JSONResponse(data: ['error' => 'No payload available for retry'], statusCode: 400);
-		}
-
-		$success = $this->webhookService->deliverWebhook(
-			new WebhookDelivery(
-				webhook: $webhook,
-				event: new WebhookEvent(name: $log->getEventClass(), payload: $payload['data'] ?? $payload),
-				attempt: $log->getAttempt() + 1
-			)
-		);
-		if ($success === true) {
-			return new JSONResponse(data: ['success' => true, 'message' => 'Webhook retry delivered successfully']);
-		}
-
-		return $this->failedDeliveryResponse(webhookId: $webhook->getId(), message: 'Webhook retry delivery failed');
-	}//end redeliver()
-
-	/**
-	 * The payload a failed delivery is retried with: the logged request body, else the stored payload.
-	 *
-	 * @param WebhookLog $log The failed delivery's log entry.
-	 *
-	 * @return array<mixed> The payload; empty when the log holds none.
-	 */
-	private function retryPayload(WebhookLog $log): array {
-		if ($log->getRequestBody() !== null) {
-			$decoded = json_decode($log->getRequestBody() ?? '{}', true);
-			if (is_array($decoded) === true) {
-				return $decoded;
-			}
-
-			return [];
-		}
-
-		if ($log->getPayload() !== null) {
-			return $log->getPayloadArray();
-		}
-
-		return [];
-	}//end retryPayload()
-
-	/**
-	 * The 500 response for a delivery that failed, with the error the webhook's newest log entry recorded.
-	 *
-	 * @param int    $webhookId The webhook that was delivered.
-	 * @param string $message   The message when the log entry records none.
-	 *
-	 * @return JSONResponse The error response.
-	 */
-	private function failedDeliveryResponse(int $webhookId, string $message): JSONResponse {
-		$latestLogs = $this->webhookLogMapper->findByWebhook(webhookId: $webhookId, page: new ListQuery(limit: 1, offset: 0));
-		$responseData = [
-			'success' => false,
-			'message' => $message,
-		];
-
-		if (empty($latestLogs) === false) {
-			$latestLog = $latestLogs[0];
-			if ($latestLog->getErrorMessage() !== null) {
-				$responseData['message'] = $latestLog->getErrorMessage();
-			}
-
-			if ($latestLog->getStatusCode() !== null) {
-				$responseData['error_details'] = [
-					'status_code' => $latestLog->getStatusCode(),
-					'response_body' => $latestLog->getResponseBody(),
-				];
-			}
-		}
-
-		return new JSONResponse(
-			data: $responseData,
-			statusCode: 500
-		);
-	}//end failedDeliveryResponse()
+		return self::$eventCatalogue;
+	}//end eventCatalogue()
 }//end class

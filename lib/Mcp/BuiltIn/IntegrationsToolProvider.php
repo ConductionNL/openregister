@@ -40,7 +40,7 @@ namespace OCA\OpenRegister\Mcp\BuiltIn;
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Integration\IntegrationProvider;
-use OCA\OpenRegister\Service\Integration\IntegrationCatalogueInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\IntegrationCatalogueInterface;
 use OCA\OpenRegister\Service\Integration\IntegrationProviderInvoker;
 
 /**
@@ -73,63 +73,11 @@ class IntegrationsToolProvider extends AbstractBuiltInToolProvider {
 	}//end __construct()
 
 	/**
-	 * The tool definitions.
+	 * The tool definitions, in integrations-mcp-tools.json beside this class; its `id` is TOOL_ID.
 	 *
-	 * @var array<int, array<string, mixed>>
+	 * @var string
 	 */
-	protected const TOOLS = [
-		[
-			'id' => self::TOOL_ID,
-			'name' => 'integrations',
-			'description' => 'Discover and query pluggable integrations linked to OpenRegister objects '
-				. '(e.g. files, calendar, contacts, xwiki). Use action "list-integrations" to enumerate '
-				. 'which integrations exist on this instance, then "list"/"get" to read linked things for '
-				. 'a specific object, and "link"/"create" to attach a new linked thing where the '
-				. 'integration supports it.',
-			'inputSchema' => [
-				'type' => 'object',
-				'properties' => [
-					'action' => [
-						'type' => 'string',
-						'enum' => ['list-integrations', 'list', 'get', 'link', 'create'],
-						'description' => 'list-integrations enumerates available integrations; '
-							. 'list/get/link/create operate on linked things for one object.',
-					],
-					'integrationId' => [
-						'type' => 'string',
-						'description' => 'Stable integration id (e.g. "files", "calendar"). '
-							. 'Required for list/get/link/create.',
-					],
-					'register' => [
-						'type' => 'string',
-						'description' => 'Register slug or numeric id (required for list/get/link/create).',
-					],
-					'schema' => [
-						'type' => 'string',
-						'description' => 'Schema slug or numeric id (required for list/get/link/create).',
-					],
-					'objectId' => [
-						'type' => 'string',
-						'description' => 'Object uuid that owns the linked things (required for '
-							. 'list/get/link/create).',
-					],
-					'entityId' => [
-						'type' => 'string',
-						'description' => 'Linked-thing id (required for get).',
-					],
-					'filters' => [
-						'type' => 'object',
-						'description' => 'Optional list filters (_limit, _page, _search).',
-					],
-					'payload' => [
-						'type' => 'object',
-						'description' => 'New linked-thing fields (for link/create).',
-					],
-				],
-				'required' => ['action'],
-			],
-		],
-	];
+	protected const TOOLS_FILE = __DIR__ . '/integrations-mcp-tools.json';
 
 	/**
 	 * Invoke the integrations tool.
@@ -140,7 +88,11 @@ class IntegrationsToolProvider extends AbstractBuiltInToolProvider {
 	 * @return array<string, mixed> JSON-encodable result
 	 *
 	 * @throws InvalidArgumentException If action is unknown or required params missing
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The tool-provider contract passes the tool id;
+	 *     this provider serves one tool.
 	 */
+	#[\Override]
 	public function invokeTool(string $toolId, array $arguments): array {
 		$action = $arguments['action'] ?? null;
 
@@ -165,14 +117,7 @@ class IntegrationsToolProvider extends AbstractBuiltInToolProvider {
 	private function listIntegrations(): array {
 		$integrations = [];
 		foreach ($this->registry->list() as $provider) {
-			$integrations[] = [
-				'id' => $provider->getId(),
-				'label' => $provider->getLabel(),
-				'group' => $provider->getGroup(),
-				'enabled' => $provider->isEnabled(),
-				'requiredApp' => $provider->getRequiredApp(),
-				'storageStrategy' => $provider->getStorageStrategy(),
-			];
+			$integrations[] = self::describe(provider: $provider);
 		}
 
 		return [
@@ -190,18 +135,11 @@ class IntegrationsToolProvider extends AbstractBuiltInToolProvider {
 	 */
 	private function listLinked(array $arguments): array {
 		$provider = $this->resolveProvider(arguments: $arguments);
-		$filters = $arguments['filters'] ?? [];
-		if (is_array($filters) === false) {
-			$filters = [];
-		}
+		$filters = self::arrayArgument(arguments: $arguments, name: 'filters');
 
 		$items = (new IntegrationProviderInvoker())->list(
 			$provider,
-			new ObjectRef(
-				register: $this->requireText(arguments: $arguments, param: 'register'),
-				schema: $this->requireText(arguments: $arguments, param: 'schema'),
-				id: $this->requireText(arguments: $arguments, param: 'objectId')
-			),
+			$this->objectRef(arguments: $arguments),
 			$filters
 		);
 
@@ -220,11 +158,7 @@ class IntegrationsToolProvider extends AbstractBuiltInToolProvider {
 
 		return (new IntegrationProviderInvoker())->get(
 			$provider,
-			new ObjectRef(
-				register: $this->requireText(arguments: $arguments, param: 'register'),
-				schema: $this->requireText(arguments: $arguments, param: 'schema'),
-				id: $this->requireText(arguments: $arguments, param: 'objectId')
-			),
+			$this->objectRef(arguments: $arguments),
 			$this->requireText(arguments: $arguments, param: 'entityId')
 		);
 	}//end getLinked()
@@ -242,21 +176,64 @@ class IntegrationsToolProvider extends AbstractBuiltInToolProvider {
 	 */
 	private function createLinked(array $arguments): array {
 		$provider = $this->resolveProvider(arguments: $arguments);
-		$payload = $arguments['payload'] ?? [];
-		if (is_array($payload) === false) {
-			$payload = [];
-		}
+		$payload = self::arrayArgument(arguments: $arguments, name: 'payload');
 
 		return (new IntegrationProviderInvoker())->create(
 			$provider,
-			new ObjectRef(
-				register: $this->requireText(arguments: $arguments, param: 'register'),
-				schema: $this->requireText(arguments: $arguments, param: 'schema'),
-				id: $this->requireText(arguments: $arguments, param: 'objectId')
-			),
+			$this->objectRef(arguments: $arguments),
 			$payload
 		);
 	}//end createLinked()
+
+	/**
+	 * One integration's public descriptor, as the OCS capability shows it.
+	 *
+	 * @param IntegrationProvider $provider The registered provider.
+	 *
+	 * @return array<string, mixed> Its id, label, group, enabled flag, required app and storage strategy.
+	 */
+	private static function describe(IntegrationProvider $provider): array {
+		return [
+			'id' => $provider->getId(),
+			'label' => $provider->getLabel(),
+			'group' => $provider->getGroup(),
+			'enabled' => $provider->isEnabled(),
+			'requiredApp' => $provider->getRequiredApp(),
+			'storageStrategy' => $provider->getStorageStrategy(),
+		];
+	}//end describe()
+
+	/**
+	 * The object an operation is about, from its register, schema and objectId arguments.
+	 *
+	 * @param array<string, mixed> $arguments Must contain register, schema, objectId
+	 *
+	 * @return ObjectRef The object reference.
+	 */
+	private function objectRef(array $arguments): ObjectRef {
+		return new ObjectRef(
+			register: $this->requireText(arguments: $arguments, param: 'register'),
+			schema: $this->requireText(arguments: $arguments, param: 'schema'),
+			id: $this->requireText(arguments: $arguments, param: 'objectId')
+		);
+	}//end objectRef()
+
+	/**
+	 * An optional array argument; anything that is not an array counts as empty.
+	 *
+	 * @param array<string, mixed> $arguments The tool arguments.
+	 * @param string               $name      The argument's name.
+	 *
+	 * @return array<mixed> The argument, or an empty array.
+	 */
+	private static function arrayArgument(array $arguments, string $name): array {
+		$value = ($arguments[$name] ?? []);
+		if (is_array($value) === false) {
+			return [];
+		}
+
+		return $value;
+	}//end arrayArgument()
 
 	/**
 	 * Resolve and validate the integration provider for an operation.

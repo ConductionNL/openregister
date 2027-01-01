@@ -20,12 +20,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
-use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -147,6 +147,9 @@ class ViewBackedTypeTest extends TestCase {
 		$this->assertTrue($source['readOnly']);
 	}//end testTheSchemaDeclaresAViewAsItsReadOnlySource()
 
+	/**
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-req-qtype-001-a-saved-view-can-back-a-read-only-record-type
+	 */
 	public function testTheTypeListsWhatTheQueryFinds(): void {
 		$magic = $this->createMock(MagicMapper::class);
 		$permit = new ObjectEntity();
@@ -155,6 +158,7 @@ class ViewBackedTypeTest extends TestCase {
 		$magic->expects($this->once())
 			->method('searchObjectsInRegisterSchemaTable')
 			->with(
+				$this->callback(fn (RegisterSchema $table): bool => $table->register->getId() === 3 && $table->schema->getId() === 5),
 				$this->callback(
 					function (array $query): bool {
 						$this->assertSame(['active'], $query['status']);
@@ -165,9 +169,7 @@ class ViewBackedTypeTest extends TestCase {
 						$this->assertTrue($query['_rbac'], 'the reader\'s access to the source rows still applies');
 						return true;
 					}
-				),
-				$this->callback(fn (Register $register): bool => $register->getId() === 3),
-				$this->callback(fn (Schema $schema): bool => $schema->getId() === 5)
+				)
 			)
 			->willReturn([$permit]);
 
@@ -264,6 +266,9 @@ class ViewBackedTypeTest extends TestCase {
 		return $service;
 	}//end objectService()
 
+	/**
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-the-type-is-read-only
+	 */
 	public function testCreatingAnObjectOfTheTypeIsRefusedAs405(): void {
 		$save = $this->createMock(SaveObject::class);
 		$save->expects($this->never())->method('saveObject');

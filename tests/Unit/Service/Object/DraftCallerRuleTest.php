@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-draft-must-not-be-changed-by-somebody-who-cannot-read-it
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-not-be-changed-by-somebody-who-cannot-read-it
  */
 
 declare(strict_types=1);
@@ -18,23 +18,24 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\DraftCaller;
 use OCA\OpenRegister\Service\Object\DraftCallerRule;
 use OCA\OpenRegister\Service\Object\DraftSubject;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Owner, administrator, system caller, anonymous caller.
- *
- * @covers \OCA\OpenRegister\Service\Object\DraftCallerRule
- * @uses \OCA\OpenRegister\Service\Object\DraftStatusPolicy
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\Service\Object\DraftCaller
- * @uses \OCA\OpenRegister\Service\Object\DraftSubject
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\DraftCallerRule::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftStatusPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftSubject::class)]
 class DraftCallerRuleTest extends TestCase {
 
 	private DraftCallerRule $rule;
@@ -86,12 +87,12 @@ class DraftCallerRuleTest extends TestCase {
 			caller: new DraftCaller(userId: null, isAdmin: false, commandLine: true)
 		));
 		// A system operation context passes a web request without a user, and a forced-anonymous evaluation does not.
-		\OCA\OpenRegister\Service\SystemOperationContext::run(function () use ($draft, $schema): void {
+		(new \OCA\OpenRegister\Service\SystemOperationContext())->run(function () use ($draft, $schema): void {
 			$this->assertFalse($this->rule->keptFromCaller(
 				subject: new DraftSubject(object: $draft, schema: $schema),
 				caller: new DraftCaller(userId: null, isAdmin: false, commandLine: false)
 			));
-			\OCA\OpenRegister\Service\AnonymousEvaluationContext::run(function () use ($draft, $schema): void {
+			(new \OCA\OpenRegister\Service\AnonymousEvaluationContext())->run(function () use ($draft, $schema): void {
 				$this->assertTrue($this->rule->keptFromCaller(
 					subject: new DraftSubject(object: $draft, schema: $schema),
 					caller: new DraftCaller(userId: null, isAdmin: false, commandLine: true)

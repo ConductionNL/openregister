@@ -68,6 +68,7 @@ class ShareUrlBuilder implements ShareUrlBuilderInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-file-link-points-at-the-host-the-visitor-used
 	 */
+	#[\Override]
 	public function shareLink(string $token): string {
 		return $this->absolute(path: '/index.php/s/' . rawurlencode($token));
 	}//end shareLink()

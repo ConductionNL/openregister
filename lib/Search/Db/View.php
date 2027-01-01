@@ -30,7 +30,6 @@ use OCA\OpenRegister\Kernel\Contracts\ConfigurationMembershipInterface;
 use OCA\OpenRegister\Kernel\Contracts\ViewInterface;
 use OCP\AppFramework\Db\Entity;
 use OCA\OpenRegister\Db\IsoTimestampsTrait;
-use OCA\OpenRegister\Db\Organisation;
 
 /**
  * Entity class representing a View
@@ -54,7 +53,6 @@ use OCA\OpenRegister\Db\Organisation;
  * @method bool getIsDefault()
  * @method void setIsDefault(bool $isDefault)
  * @method array|null getQuery()
- * @method void setQuery(?array $query)
  * @method array|null getPresentation()
  * @method void setPresentation(?array $presentation)
  * @method array|null getFavoritedBy()
@@ -84,6 +82,22 @@ use OCA\OpenRegister\Db\Organisation;
  */
 class View extends Entity implements JsonSerializable, ViewInterface {
 	use IsoTimestampsTrait;
+
+	/**
+	 * The properties hydrate() sets, each with the value it takes when the array has none.
+	 */
+	private const HYDRATE_DEFAULTS = [
+		'uuid' => null,
+		'name' => null,
+		'description' => null,
+		'owner' => null,
+		'isPublic' => false,
+		'isDefault' => false,
+		'query' => [],
+		'presentation' => null,
+		'sharedWith' => [],
+		'favoredBy' => [],
+	];
 
 	/**
 	 * Unique identifier for the view
@@ -250,10 +264,28 @@ class View extends Entity implements JsonSerializable, ViewInterface {
 	}//end __construct()
 
 	/**
+	 * Set the query, always marking it written.
+	 *
+	 * The column is NOT NULL without a default, and an empty query equals the
+	 * property's default, which the magic setter would leave out of the insert.
+	 *
+	 * @param array|null $query Query parameters (registers, schemas, filters).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md
+	 */
+	public function setQuery(?array $query): void {
+		$this->query = $query;
+		$this->markFieldUpdated(attribute: 'query');
+	}//end setQuery()
+
+	/**
 	 * Get the favoredBy array
 	 *
 	 * @return array Array of user IDs who favorited this view
 	 */
+	#[\Override]
 	public function getFavoredBy(): array {
 		return $this->favoredBy ?? [];
 	}//end getFavoredBy()
@@ -265,6 +297,7 @@ class View extends Entity implements JsonSerializable, ViewInterface {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function getSharedWith(): array {
 		return ($this->sharedWith ?? []);
 	}//end getSharedWith()
@@ -295,6 +328,7 @@ class View extends Entity implements JsonSerializable, ViewInterface {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function getAccess(): ?string {
 		return $this->access;
 	}//end getAccess()
@@ -329,6 +363,7 @@ class View extends Entity implements JsonSerializable, ViewInterface {
 	 *
 	 * @return string|null The organisation UUID
 	 */
+	#[\Override]
 	public function getOrganisation(): ?string {
 		return $this->organisation;
 	}//end getOrganisation()
@@ -352,6 +387,7 @@ class View extends Entity implements JsonSerializable, ViewInterface {
 	 *     managedByConfiguration: array{id: int, uuid: null|string,
 	 *     title: null|string}|null}
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$favoredBy = $this->favoredBy ?? [];
 
@@ -371,6 +407,21 @@ class View extends Entity implements JsonSerializable, ViewInterface {
 			$this->timestampsJson()
 		);
 	}//end jsonSerialize()
+
+	/**
+	 * A new entity of this class hydrated from one database row, reached through an instance.
+	 *
+	 * Same as Nextcloud's Entity::fromRow(), for callers that should not reach the class statically.
+	 *
+	 * @param array<string, mixed> $row The row, keyed by column.
+	 *
+	 * @return static A new entity holding the row.
+	 *
+	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
+	 */
+	public function withRow(array $row): static {
+		return static::fromRow(row: $row);
+	}//end withRow()
 
 	/**
 	 * Who the view is and who holds it.
@@ -487,11 +538,10 @@ class View extends Entity implements JsonSerializable, ViewInterface {
 	 *
 	 * @return static Returns the hydrated entity
 	 *
-	 * @SuppressWarnings(PHPMD.NPathComplexity) Hydration requires handling many optional fields
+	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
 	public function hydrate(array $object): static {
-		// Map property names to their resolved values (falling back to the
-		// same defaults the pre-existing per-field logic used).
+		// Each property takes its value from the array, else its default in HYDRATE_DEFAULTS.
 		//
 		// NOTE: Entity setters are dispatched via OCP\AppFramework\Db\Entity's
 		// magic __call(). Calling them with NAMED arguments (e.g.
@@ -503,22 +553,9 @@ class View extends Entity implements JsonSerializable, ViewInterface {
 		// call (like Agent::hydrate()) is positional and also falls outside
 		// CustomSniffs.Functions.NamedParameters's reach, which only flags
 		// literal `$this->methodName()` call sites.
-		$fields = [
-			'uuid' => $object['uuid'] ?? null,
-			'name' => $object['name'] ?? null,
-			'description' => $object['description'] ?? null,
-			'owner' => $object['owner'] ?? null,
-			'isPublic' => $object['isPublic'] ?? false,
-			'isDefault' => $object['isDefault'] ?? false,
-			'query' => $object['query'] ?? [],
-			'presentation' => $object['presentation'] ?? null,
-			'sharedWith' => $object['sharedWith'] ?? [],
-			'favoredBy' => $object['favoredBy'] ?? [],
-		];
-
-		foreach ($fields as $key => $value) {
+		foreach (self::HYDRATE_DEFAULTS as $key => $default) {
 			$method = 'set' . ucfirst($key);
-			$this->$method($value);
+			$this->$method($object[$key] ?? $default);
 		}
 
 		return $this;

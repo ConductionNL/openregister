@@ -19,7 +19,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use OCA\OpenRegister\Tests\Unit\Support\AdminFollowsGroups;
 use OCA\OpenRegister\Controller\AuditTrailController;
+use OCA\OpenRegister\Controller\Support\AuditObjectLogPages;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Service\Audit\AuditTrailPageService;
 use OCA\OpenRegister\Service\Audit\ReadableAuditTrailLister;
@@ -28,10 +30,16 @@ use OCA\OpenRegister\Service\LogService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\AuditTrailControllerFactory;
 use PHPUnit\Framework\TestCase;
 
+// The data provider below calls another test class by name. Load that file here, by its
+// own path, so PHPUnit's later include of it is skipped and the class is declared once.
+require_once __DIR__ . '/ObjectsControllerRequestParamsGoldenTest.php';
+
 /**
  * The object API history route answers as it did on ObjectsController.
  */
 class AuditTrailObjectLogsRouteGoldenTest extends TestCase {
+	use AdminFollowsGroups;
+
 
 	private $request;
 
@@ -61,6 +69,7 @@ class AuditTrailObjectLogsRouteGoldenTest extends TestCase {
 		$this->userSession = $this->createMock(\OCP\IUserSession::class);
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->groupManager = $this->createMock(\OCP\IGroupManager::class);
+		$this->adminFollowsGroups(groupManager: $this->groupManager);
 		$this->groupManager->method('getUserGroupIds')->willReturn($admin ? ['users', 'admin'] : ['users']);
 		$this->objectService = $this->createMock(\OCA\OpenRegister\Service\ObjectService::class);
 		$o = new \OCA\OpenRegister\Db\ObjectEntity();
@@ -239,10 +248,23 @@ class AuditTrailObjectLogsRouteGoldenTest extends TestCase {
 		$this->request = $request;
 		$this->userSession = $this->createMock(\OCP\IUserSession::class);
 		$this->groupManager = $this->createMock(\OCP\IGroupManager::class);
+		$this->adminFollowsGroups(groupManager: $this->groupManager);
 		$this->history = $this->createMock(\OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders::class);
 		$this->masker = null;
-		$controller = (new \ReflectionClass(AuditTrailController::class))->getMethod('listingConfig');
-		$listing = $controller->invoke($this->controllerFor());
+		[, $services] = AuditTrailControllerFactory::args(
+			'openregister',
+			$this->request,
+			$this->createMock(LogService::class),
+			$this->createMock(AuditTrailMapper::class),
+			$this->createMock(AuditHashService::class),
+			$this->userSession,
+			$this->groupManager,
+			$this->createMock(ReadableAuditTrailLister::class),
+			$this->createMock(AuditTrailPageService::class),
+			$this->history,
+			$this->masker
+		);
+		$listing = (new AuditObjectLogPages(services: $services, request: $request))->listingConfig();
 		$actual = json_decode(
 			(string)json_encode(
 				[

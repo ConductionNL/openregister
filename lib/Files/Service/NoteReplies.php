@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Files\Service;
 
 use OCA\OpenRegister\Exception\InvalidNoteParentException;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCP\Comments\IComment;
 use OCP\Comments\ICommentsManager;
 use OCP\Comments\NotFoundException as CommentsNotFoundException;
@@ -35,7 +35,7 @@ use OCP\Comments\NotFoundException as CommentsNotFoundException;
  * Replies between notes: a reply hangs on a note of the same object that its
  * writer may read, never shows more widely than that note, and outlives it.
  *
- * @spec openspec/changes/notes-replies-by-parent/specs/object-interactions/spec.md#requirement-a-note-can-reply-to-another-note-on-the-same-record
+ * @spec openspec/specs/object-interactions/spec.md#requirement-a-note-can-reply-to-another-note-on-the-same-record
  */
 final class NoteReplies {
 
@@ -44,17 +44,17 @@ final class NoteReplies {
 	 *
 	 * @var string
 	 */
-	private const OBJECT_TYPE = 'openregister';
+	public const OBJECT_TYPE = 'openregister';
 
 	/**
 	 * Constructor.
 	 *
 	 * @param ICommentsManager                   $commentsManager Nextcloud's comments, where notes live.
-	 * @param TimelineVisibilityServiceInterface $visibility      Normalises a note's visibility.
+	 * @param ObjectTimelineInterface            $visibility      Normalises a note's visibility.
 	 */
 	public function __construct(
 		private readonly ICommentsManager $commentsManager,
-		private readonly TimelineVisibilityServiceInterface $visibility,
+		private readonly ObjectTimelineInterface $visibility,
 	) {
 	}//end __construct()
 
@@ -68,15 +68,15 @@ final class NoteReplies {
 	 *
 	 * @throws InvalidNoteParentException When the parent is missing, on another object or hidden from the writer.
 	 *
-	 * @spec openspec/changes/notes-replies-by-parent/specs/object-interactions/spec.md#requirement-a-note-can-reply-to-another-note-on-the-same-record
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-note-can-reply-to-another-note-on-the-same-record
 	 */
 	public function attach(IComment $reply, NoteDraft $draft): ?string {
 		$parent = $this->parentOf(draft: $draft);
 		$reply->setParentId((string) $draft->parentId);
 
 		// A reply never shows more widely than the note it answers.
-		if ($this->visibilityOf(comment: $parent) === TimelineVisibilityServiceInterface::INTERNAL) {
-			return TimelineVisibilityServiceInterface::INTERNAL;
+		if ($this->visibilityOf(comment: $parent) === ObjectTimelineInterface::INTERNAL) {
+			return ObjectTimelineInterface::INTERNAL;
 		}
 
 		return $draft->visibility;
@@ -91,7 +91,7 @@ final class NoteReplies {
 	 *
 	 * @return array{parentId: int|null, replyCount: int, parentDeleted: bool}
 	 *
-	 * @spec openspec/changes/notes-replies-by-parent/specs/object-interactions/spec.md#requirement-a-note-can-reply-to-another-note-on-the-same-record
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-note-can-reply-to-another-note-on-the-same-record
 	 */
 	public function fields(IComment $comment, array $knownIds=[]): array {
 		$parentId = (int) $comment->getParentId();
@@ -134,16 +134,28 @@ final class NoteReplies {
 			throw new InvalidNoteParentException();
 		}
 
-		if ($parent->getObjectType() !== self::OBJECT_TYPE || $parent->getObjectId() !== $draft->objectUuid) {
-			throw new InvalidNoteParentException();
-		}
-
-		if ($draft->readable !== null && $this->visibilityOf(comment: $parent) !== $this->visibility->normalise(value: $draft->readable)) {
+		if ($this->canReplyTo(parent: $parent, draft: $draft) === false) {
 			throw new InvalidNoteParentException();
 		}
 
 		return $parent;
 	}//end parentOf()
+
+	/**
+	 * Whether a reply may hang under this parent: a note on the same object, read by the same audience.
+	 *
+	 * @param IComment  $parent The parent note.
+	 * @param NoteDraft $draft  The reply.
+	 *
+	 * @return bool True when the parent fits the reply.
+	 */
+	private function canReplyTo(IComment $parent, NoteDraft $draft): bool {
+		if ($parent->getObjectType() !== self::OBJECT_TYPE || $parent->getObjectId() !== $draft->objectUuid) {
+			return false;
+		}
+
+		return $draft->readable === null || $this->visibilityOf(comment: $parent) === $this->visibility->normalise(value: $draft->readable);
+	}//end canReplyTo()
 
 	/**
 	 * A note's visibility, as NoteService stores it in the comment's metadata.
@@ -183,4 +195,30 @@ final class NoteReplies {
 
 		return true;
 	}//end exists()
+	/**
+	 * The groups a new note is restricted to: the ones named, else its parent's.
+	 *
+	 * A reply to a note for named groups stays inside those groups, so a
+	 * conversation never leaks out of its audience one reply at a time.
+	 *
+	 * @param NoteDraft    $draft    The note being written.
+	 * @param NoteMetadata $metadata Reads the parent's audience.
+	 *
+	 * @return array<int, string> The groups, empty for none.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	public function audienceOf(NoteDraft $draft, NoteMetadata $metadata): array {
+		if ($draft->audienceGroups !== [] || $draft->parentId === null) {
+			return $draft->audienceGroups;
+		}
+
+		try {
+			$parent = $this->commentsManager->get((string)$draft->parentId);
+		} catch (CommentsNotFoundException $e) {
+			return [];
+		}
+
+		return $metadata->readAudience(comment: $parent);
+	}//end audienceOf()
 }//end class

@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\File\FolderManagementHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderLookupInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectShareReader;
 use OCP\Files\File;
 use OCP\Files\Folder;
@@ -44,13 +44,13 @@ class ObjectShareReaderExistingFolderGoldenTest extends TestCase {
 	/**
 	 * Run the private lookup.
 	 *
-	 * @param FolderManagementHandler $folders The app's folder lookup.
+	 * @param ObjectFolderLookupInterface $folders The app's folder lookup.
 	 * @param IRootFolder|null        $root    The root, or null when none is wired.
 	 * @param mixed                   $folder  The object's folder id.
 	 *
 	 * @return Folder|null
 	 */
-	private function lookUp(FolderManagementHandler $folders, ?IRootFolder $root, mixed $folder): ?Folder {
+	private function lookUp(ObjectFolderLookupInterface $folders, ?IRootFolder $root, mixed $folder): ?Folder {
 		$object = new ObjectEntity();
 		$object->setFolder($folder);
 		$reader = new ObjectShareReader($folders, $this->createMock(IManager::class), new NullLogger(), $root);
@@ -64,7 +64,7 @@ class ObjectShareReaderExistingFolderGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoFolderIdMeansNoLookup(): void {
-		$folders = $this->createMock(FolderManagementHandler::class);
+		$folders = $this->createMock(ObjectFolderLookupInterface::class);
 		$folders->expects($this->never())->method('getNodeById');
 		$root = $this->createMock(IRootFolder::class);
 		$root->expects($this->never())->method('getById');
@@ -80,20 +80,20 @@ class ObjectShareReaderExistingFolderGoldenTest extends TestCase {
 	 */
 	public function testAppLookupThenRoot(): void {
 		$own = $this->createMock(Folder::class);
-		$folders = $this->createMock(FolderManagementHandler::class);
+		$folders = $this->createMock(ObjectFolderLookupInterface::class);
 		$folders->expects($this->once())->method('getNodeById')->with(42)->willReturn($own);
 		$root = $this->createMock(IRootFolder::class);
 		$root->expects($this->never())->method('getById');
 		$this->assertSame($own, $this->lookUp($folders, $root, '42'));
 
 		$found = $this->createMock(Folder::class);
-		$folders = $this->createMock(FolderManagementHandler::class);
+		$folders = $this->createMock(ObjectFolderLookupInterface::class);
 		$folders->method('getNodeById')->willReturn($this->createMock(File::class));
 		$root = $this->createMock(IRootFolder::class);
 		$root->expects($this->once())->method('getById')->with(42)->willReturn([$this->createMock(File::class), $found]);
 		$this->assertSame($found, $this->lookUp($folders, $root, 42));
 
-		$folders = $this->createMock(FolderManagementHandler::class);
+		$folders = $this->createMock(ObjectFolderLookupInterface::class);
 		$folders->method('getNodeById')->willReturn(null);
 		$root = $this->createMock(IRootFolder::class);
 		$root->method('getById')->willReturn([$this->createMock(File::class)]);
@@ -106,7 +106,7 @@ class ObjectShareReaderExistingFolderGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testRootFailuresAreRefused(): void {
-		$folders = $this->createMock(FolderManagementHandler::class);
+		$folders = $this->createMock(ObjectFolderLookupInterface::class);
 		$folders->method('getNodeById')->willReturn(null);
 
 		try {

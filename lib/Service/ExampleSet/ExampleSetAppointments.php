@@ -32,10 +32,9 @@ namespace OCA\OpenRegister\Service\ExampleSet;
 
 use DateTime;
 use DateTimeZone;
-use OCA\OpenRegister\Db\CalendarLink;
-use OCA\OpenRegister\Db\CalendarLinkMapperInterface;
-use OCA\OpenRegister\Db\TaskMapper;
-use OCA\OpenRegister\Service\Party\PartyService;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectLinkSeedsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\TaskSeedInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\TrustedObjectReadInterface;
 use OCP\IUserManager;
 use Psr\Container\ContainerInterface;
 use Throwable;
@@ -49,7 +48,12 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 	/**
 	 * The appointment fields a fragment may set.
 	 */
-	public const FIELDS = ['object', 'owner', 'calendar', 'summary', 'start', 'end', 'location', 'description', 'attendees'];
+	public const FIELDS = ['object', 'owner', 'calendar', 'summary', 'start', 'end', 'location', 'description', 'attendees', 'public'];
+
+	/**
+	 * The fields of an appointment's `public` block: what the person the object is about reads (calendar-link-public-words).
+	 */
+	public const PUBLIC_FIELDS = ['summary', 'location'];
 
 	/**
 	 * The fields an appointment needs, with what each holds.
@@ -72,6 +76,13 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 	public const STATES = ['invited' => 'NEEDS-ACTION', 'accepted' => 'ACCEPTED', 'declined' => 'DECLINED', 'tentative' => 'TENTATIVE'];
 
 	/**
+	 * Builds the iCalendar text and reads the fields it is made of.
+	 *
+	 * @var ExampleSetEventIcs
+	 */
+	private readonly ExampleSetEventIcs $ics;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container Hands out the CalDAV backend, the link mapper and the object finder on first use.
@@ -81,6 +92,7 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 	public function __construct(
 		private readonly ContainerInterface $container,
 	) {
+		$this->ics = new ExampleSetEventIcs(container: $container);
 	}//end __construct()
 
 	/**
@@ -90,6 +102,7 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-appointments-on-its-objects
 	 */
+	#[\Override]
 	public function part(): string {
 		return 'appointments';
 	}//end part()
@@ -101,6 +114,7 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-appointments-on-its-objects
 	 */
+	#[\Override]
 	public function noun(): string {
 		return 'appointment';
 	}//end noun()
@@ -115,6 +129,7 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-appointments-on-its-objects
 	 */
+	#[\Override]
 	public function refusal(array $data, array $users): string {
 		$rules = new ExampleSetFieldRules();
 		return $rules->firstRefusal(
@@ -124,6 +139,7 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 				fn (): string => $this->ownerRefusal(owner: (string) $data['owner'], users: $users),
 				fn (): string => $rules->datesRefusal(data: $data, fields: ['start', 'end']),
 				fn (): string => $this->attendeesRefusal(attendees: ($data['attendees'] ?? [])),
+				fn (): string => $this->publicRefusal(public: ($data['public'] ?? null)),
 			]
 		);
 	}//end refusal()
@@ -137,6 +153,7 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-appointments-on-its-objects
 	 */
+	#[\Override]
 	public function write(ExampleSetRow $row): array {
 		$objectUuid = (string) $row->data['object'];
 		$target     = $this->target(uuid: $objectUuid);
@@ -164,7 +181,7 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 	private function placeAppointment(ExampleSetRow $row, array $target): array {
 		$event = $this->createEvent(data: $row->data);
 		$link  = $this->link(target: $target, event: $event);
-		$this->describe(link: $link, data: $row->data);
+		$link  = $this->describe(link: $link, data: $row->data);
 		$this->insertLink(link: $link, app: $row->app);
 
 		return $event;
@@ -182,7 +199,7 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 		$calendarId  = $this->calendarId(owner: (string) $data['owner'], uri: $calendarUri);
 		$uid         = strtoupper(bin2hex(random_bytes(16)));
 		$uri         = $uid.'.ics';
-		$this->caldav()->createCalendarObject($calendarId, $uri, $this->ics(uid: $uid, data: $data));
+		$this->caldav()->createCalendarObject($calendarId, $uri, $this->ics->ics(uid: $uid, data: $data));
 
 		return ['calendarUri' => $calendarUri, 'calendar' => $calendarId, 'uid' => $uid, 'uri' => $uri];
 	}//end createEvent()
@@ -193,61 +210,70 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 	 * @param array{object: string, register: int, schema: int}                   $target The object or task and its register and schema.
 	 * @param array{calendarUri: string, calendar: int, uid: string, uri: string} $event  Where the event is.
 	 *
-	 * @return CalendarLink
+	 * @return array<string, mixed> The link's fields.
 	 */
-	private function link(array $target, array $event): CalendarLink {
-		$link = new CalendarLink();
-		$link->setObjectUuid($target['object']);
-		$link->setRegisterId($target['register']);
-		$link->setSchemaId($target['schema']);
-		$link->setCalendarUri($event['calendarUri']);
-		$link->setCalendarId($event['calendar']);
-		$link->setEventUid($event['uid']);
-		$link->setEventUri($event['uri']);
-
-		return $link;
+	private function link(array $target, array $event): array {
+		return [
+			'objectUuid' => $target['object'],
+			'registerId' => $target['register'],
+			'schemaId' => $target['schema'],
+			'calendarUri' => $event['calendarUri'],
+			'calendarId' => $event['calendar'],
+			'eventUid' => $event['uid'],
+			'eventUri' => $event['uri'],
+		];
 	}//end link()
 
 	/**
 	 * Put the summary, the start and end and the location of the appointment on its link.
 	 *
-	 * @param CalendarLink         $link The link.
+	 * @param array<string, mixed> $link The link's fields.
 	 * @param array<string, mixed> $data The filled appointment fields.
 	 *
-	 * @return void
+	 * @return array<string, mixed> The link's fields, described.
 	 */
-	private function describe(CalendarLink $link, array $data): void {
-		$link->setSummary((string) $data['summary']);
-		$this->setWhenAndWhere(link: $link, data: $data);
+	private function describe(array $link, array $data): array {
+		$link['summary'] = (string) $data['summary'];
+		$link = [...$link, ...$this->whenAndWhere(data: $data)];
+		// Only an appointment with a `public` block is shown to the person the
+		// object is about, in its own words; without one the link stays internal.
+		$public = ($data['public'] ?? null);
+		if (is_array($public) === true) {
+			$link['publicSummary']  = $this->ics->textOrNull(value: ($public['summary'] ?? null));
+			$link['publicLocation'] = $this->ics->textOrNull(value: ($public['location'] ?? null));
+		}
+
+		return $link;
 	}//end describe()
 
 	/**
 	 * Store the link, recorded as made now by the app that ships the fragment.
 	 *
-	 * @param CalendarLink $link The link.
-	 * @param string       $app  The app that ships the fragment, recorded as the linker.
+	 * @param array<string, mixed> $link The link's fields.
+	 * @param string               $app  The app that ships the fragment, recorded as the linker.
 	 *
 	 * @return void
 	 */
-	private function insertLink(CalendarLink $link, string $app): void {
-		$link->setLinkedBy($app);
-		$link->setLinkedAt(new DateTime());
-		$this->container->get(CalendarLinkMapperInterface::class)->insert($link);
+	private function insertLink(array $link, string $app): void {
+		$link['linkedBy'] = $app;
+		$link['linkedAt'] = new DateTime();
+		$this->container->get(ObjectLinkSeedsInterface::class)->seed(kind: 'calendar', fields: $link);
 	}//end insertLink()
 
 	/**
-	 * Put the start, end and location on the link; the link table holds wall time without a zone and is read back as UTC.
+	 * The start, end and location of the link; the link table holds wall time without a zone and is read back as UTC.
 	 *
-	 * @param CalendarLink         $link The link.
 	 * @param array<string, mixed> $data The filled appointment fields.
 	 *
-	 * @return void
+	 * @return array{dtstart: DateTime, dtend: DateTime|null, location: string|null}
 	 */
-	private function setWhenAndWhere(CalendarLink $link, array $data): void {
-		$link->setDtstart((new DateTime((string) $data['start']))->setTimezone(new DateTimeZone('UTC')));
-		$link->setDtend($this->dateOrNull(value: ($data['end'] ?? null))?->setTimezone(new DateTimeZone('UTC')));
-		$link->setLocation($this->textOrNull(value: ($data['location'] ?? null)));
-	}//end setWhenAndWhere()
+	private function whenAndWhere(array $data): array {
+		return [
+			'dtstart' => (new DateTime((string) $data['start']))->setTimezone(new DateTimeZone('UTC')),
+			'dtend' => $this->ics->dateOrNull(value: ($data['end'] ?? null))?->setTimezone(new DateTimeZone('UTC')),
+			'location' => $this->ics->textOrNull(value: ($data['location'] ?? null)),
+		];
+	}//end whenAndWhere()
 
 	/**
 	 * The register and schema an appointment's link names: those of the object, or, for a task (which is no object),
@@ -258,14 +284,13 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 	 * @return array{register: int, schema: int}|null
 	 */
 	private function target(string $uuid): ?array {
-		$object = $this->container->get(PartyService::class)->findUnscoped(uuid: $uuid);
+		$object = $this->container->get(TrustedObjectReadInterface::class)->findUnscoped(uuid: $uuid);
 		if ($object !== null) {
 			return ['register' => (int) $object->getRegister(), 'schema' => (int) $object->getSchema()];
 		}
 
-		try {
-			$task = $this->container->get(TaskMapper::class)->findByUuid($uuid);
-		} catch (Throwable) {
+		$task = $this->container->get(TaskSeedInterface::class)->find(uuid: $uuid);
+		if ($task === null) {
 			return null;
 		}
 
@@ -281,6 +306,7 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-appointments-on-its-objects
 	 */
+	#[\Override]
 	public function lost(array $entry): bool {
 		try {
 			return $this->caldav()->getCalendarObject((int) $entry['calendar'], (string) $entry['uri']) === null;
@@ -298,10 +324,10 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-appointments-on-its-objects
 	 */
+	#[\Override]
 	public function revert(array $entry): string {
 		try {
-			$links = $this->container->get(CalendarLinkMapperInterface::class);
-			$links->deleteByObjectAndEvent(objectUuid: (string) $entry['object'], eventUid: (string) $entry['uid']);
+			$this->container->get(ObjectLinkSeedsInterface::class)->unseed(kind: 'calendar', linkId: (string) $entry['object'].'/'.(string) $entry['uid']);
 			if ($this->lost(entry: $entry) === false) {
 				$this->caldav()->deleteCalendarObject((int) $entry['calendar'], (string) $entry['uri']);
 			}
@@ -330,107 +356,6 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 
 		return (int) $this->caldav()->createCalendar($principal, $uri, ['{DAV:}displayname' => ucfirst($uri)]);
 	}//end calendarId()
-
-	/**
-	 * The event as iCalendar text, its invitees with their participation.
-	 *
-	 * @param string               $uid  The event's uid.
-	 * @param array<string, mixed> $data The filled appointment fields.
-	 *
-	 * @return string
-	 */
-	private function ics(string $uid, array $data): string {
-		$lines = [
-			...$this->headerLines(uid: $uid, data: $data),
-			...$this->optionalLines(data: $data),
-			...$this->organizerLines(owner: (string) $data['owner']),
-			...$this->attendeeLines(attendees: (array) ($data['attendees'] ?? [])),
-			'END:VEVENT',
-			'END:VCALENDAR',
-		];
-
-		return implode("\r\n", $lines)."\r\n";
-	}//end ics()
-
-	/**
-	 * The opening lines of the calendar and the event, up to its start.
-	 *
-	 * @param string               $uid  The event's uid.
-	 * @param array<string, mixed> $data The filled appointment fields.
-	 *
-	 * @return array<int, string>
-	 */
-	private function headerLines(string $uid, array $data): array {
-		return [
-			'BEGIN:VCALENDAR',
-			'VERSION:2.0',
-			'PRODID:-//OpenRegister//Example set//EN',
-			'BEGIN:VEVENT',
-			'UID:'.$uid,
-			'DTSTAMP:'.gmdate('Ymd\THis\Z'),
-			'SUMMARY:'.$this->escape(text: (string) $data['summary']),
-			'DTSTART:'.(new DateTime((string) $data['start']))->setTimezone(new DateTimeZone('UTC'))->format('Ymd\THis\Z'),
-		];
-	}//end headerLines()
-
-	/**
-	 * The end, location and description lines of the event, for the fields that are filled.
-	 *
-	 * @param array<string, mixed> $data The filled appointment fields.
-	 *
-	 * @return array<int, string>
-	 */
-	private function optionalLines(array $data): array {
-		$lines = [];
-		$end   = $this->dateOrNull(value: ($data['end'] ?? null));
-		if ($end !== null) {
-			$lines[] = 'DTEND:'.$end->setTimezone(new DateTimeZone('UTC'))->format('Ymd\THis\Z');
-		}
-
-		foreach (['location' => 'LOCATION', 'description' => 'DESCRIPTION'] as $field => $property) {
-			if ($this->textOrNull(value: ($data[$field] ?? null)) !== null) {
-				$lines[] = $property.':'.$this->escape(text: (string) $data[$field]);
-			}
-		}
-
-		return $lines;
-	}//end optionalLines()
-
-	/**
-	 * The organizer line of the event: the owner, when the account has an e-mail address.
-	 *
-	 * @param string $owner The owner's account.
-	 *
-	 * @return array<int, string>
-	 */
-	private function organizerLines(string $owner): array {
-		$account = $this->container->get(IUserManager::class)->get($owner);
-		$email   = (string) $account?->getEMailAddress();
-		if ($email === '') {
-			return [];
-		}
-
-		return ['ORGANIZER;CN="'.$this->escape(text: (string) $account?->getDisplayName()).'":mailto:'.$email];
-	}//end organizerLines()
-
-	/**
-	 * One line per invitee, with their participation.
-	 *
-	 * @param array<int, mixed> $attendees The declared invitees.
-	 *
-	 * @return array<int, string>
-	 */
-	private function attendeeLines(array $attendees): array {
-		$lines = [];
-		foreach ($attendees as $attendee) {
-			$attendee = (array) $attendee;
-			$state    = self::STATES[(string) ($attendee['status'] ?? 'invited')];
-			$name     = $this->escape(text: (string) ($attendee['name'] ?? $attendee['email']));
-			$lines[]  = 'ATTENDEE;CN="'.$name.'";ROLE=REQ-PARTICIPANT;PARTSTAT='.$state.':mailto:'.(string) $attendee['email'];
-		}
-
-		return $lines;
-	}//end attendeeLines()
 
 
 	/**
@@ -472,45 +397,65 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 	}//end attendeesRefusal()
 
 	/**
-	 * A date from a filled field, or null when the field is empty.
+	 * Why an appointment's `public` block cannot be used, or '' when it is absent or sound.
 	 *
-	 * @param mixed $value The field.
+	 * @param mixed $public The block: a non-empty `summary` and an optional `location`, both text.
 	 *
-	 * @return DateTime|null
+	 * @return string
+	 *
+	 * @spec openspec/specs/calendar-link-public-words/spec.md#requirement-an-example-set-appointment-may-be-public
 	 */
-	private function dateOrNull(mixed $value): ?DateTime {
-		if ($value === null || $value === '') {
-			return null;
+	private function publicRefusal(mixed $public): string {
+		if ($public === null) {
+			return '';
 		}
 
-		return new DateTime((string) $value);
-	}//end dateOrNull()
-
-	/**
-	 * A non-empty text, or null.
-	 *
-	 * @param mixed $value The field.
-	 *
-	 * @return string|null
-	 */
-	private function textOrNull(mixed $value): ?string {
-		if (is_string($value) === false || trim($value) === '') {
-			return null;
+		$refusal = self::publicShapeRefusal(public: $public);
+		if ($refusal === '' && $this->ics->textOrNull(value: ($public['summary'] ?? null)) === null) {
+			$refusal = 'an appointment\'s "public" needs a "summary"';
 		}
 
-		return $value;
-	}//end textOrNull()
+		if ($refusal === '') {
+			$refusal = self::publicLocationRefusal(public: $public);
+		}
+
+		return $refusal;
+	}//end publicRefusal()
 
 	/**
-	 * Text escaped for an iCalendar property value.
+	 * Why a `public` block is not an object of known fields, '' when it is.
 	 *
-	 * @param string $text The text.
+	 * @param mixed $public The block, not null.
 	 *
 	 * @return string
 	 */
-	private function escape(string $text): string {
-		return str_replace(['\\', ';', ',', "\n"], ['\\\\', '\\;', '\\,', '\\n'], $text);
-	}//end escape()
+	private static function publicShapeRefusal(mixed $public): string {
+		if (is_array($public) === false || array_is_list($public) === true) {
+			return 'an appointment\'s "public" is an object with a "summary" and an optional "location"';
+		}
+
+		$unknown = array_diff(array_keys($public), self::PUBLIC_FIELDS);
+		if ($unknown !== []) {
+			return 'an appointment\'s "public" has an unknown field "'.(string) reset($unknown).'"';
+		}
+
+		return '';
+	}//end publicShapeRefusal()
+
+	/**
+	 * Why a `public` block's location is wrong, '' when it is absent or text.
+	 *
+	 * @param array<string, mixed> $public The block.
+	 *
+	 * @return string
+	 */
+	private static function publicLocationRefusal(array $public): string {
+		if (isset($public['location']) === true && is_string($public['location']) === false) {
+			return 'an appointment\'s "public" "location" is text';
+		}
+
+		return '';
+	}//end publicLocationRefusal()
 
 	/**
 	 * The CalDAV backend (`OCA\DAV\CalDAV\CalDavBackend`).

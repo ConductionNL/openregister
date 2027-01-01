@@ -11,11 +11,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Edepot;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Edepot\MdtoContainment;
 use OCA\OpenRegister\Service\Edepot\MdtoSourceReader;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -24,13 +26,15 @@ use RuntimeException;
 /**
  * The records a record contains and the records it is part of.
  *
- * @covers \OCA\OpenRegister\Service\Edepot\MdtoContainment
- *
- * @spec openspec/changes/archival-conformance/tasks.md#task-1.3
+ * @spec openspec/specs/edepot-transfer/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\MdtoContainment::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class MdtoContainmentTest extends TestCase {
 
-	private MagicMapperInterface&MockObject $objects;
+	private ObjectReaderInterface&MockObject $objects;
 
 	private MdtoSourceReader&MockObject $sourceReader;
 
@@ -38,7 +42,7 @@ class MdtoContainmentTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->objects = $this->createMock(MagicMapperInterface::class);
+		$this->objects = $this->createMock(ObjectReaderInterface::class);
 		$this->sourceReader = $this->createMock(MdtoSourceReader::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
@@ -52,8 +56,8 @@ class MdtoContainmentTest extends TestCase {
 		$parent = $this->record(uuid: 'parent');
 		$child = $this->record(uuid: 'child-2');
 		$this->sourceReader->method('parts')->with($parent)->willReturn([['id' => 'child-1', 'name' => 'Aanvraag'], ['id' => 'child-2', 'name' => null]]);
-		$this->objects->expects(self::once())->method('find')
-			->with('child-2', null, null, false, false, false)
+		$this->objects->expects(self::once())->method('findUnscoped')
+			->with('child-2')
 			->willReturn($child);
 		$this->sourceReader->method('name')->with($child)->willReturn('Besluit');
 
@@ -71,7 +75,7 @@ class MdtoContainmentTest extends TestCase {
 	public function testAPartThatCannotBeReadIsNamedByItsId(): void {
 		$nameless = $this->record(uuid: 'child-2');
 		$this->sourceReader->method('parts')->willReturn([['id' => 'gone', 'name' => null], ['id' => 'child-2', 'name' => null]]);
-		$this->objects->method('find')->willReturnCallback(
+		$this->objects->method('findUnscoped')->willReturnCallback(
 			static function (string|int $identifier) use ($nameless): ObjectEntity {
 				if ($identifier === 'gone') {
 					throw new DoesNotExistException('gone');
@@ -140,9 +144,9 @@ class MdtoContainmentTest extends TestCase {
 	 *
 	 * @return ObjectEntity&MockObject The record.
 	 */
-	private function record(string $uuid): ObjectEntity&MockObject {
-		$object = $this->getMockBuilder(ObjectEntity::class)->disableOriginalConstructor()->onlyMethods(['getUuid'])->getMock();
-		$object->method('getUuid')->willReturn($uuid);
+	private function record(string $uuid): ObjectEntity {
+		$object = new ObjectEntity();
+		$object->setUuid($uuid);
 
 		return $object;
 	}//end record()

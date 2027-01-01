@@ -18,6 +18,7 @@
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -30,25 +31,26 @@ use OCA\OpenRegister\Service\Reference\ObjectPreviewSources;
 use OCP\Collaboration\Reference\IReferenceManager;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Every canonical URL collapses to one cache prefix that is cleared once; the deep link is cleared when there is one.
- *
- * @covers \OCA\OpenRegister\Service\Object\ReferencePreviewInvalidation
- * @uses \OCA\OpenRegister\Service\Object\SavedObjectScope
- * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter
- * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewSources
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ReferencePreviewInvalidation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SavedObjectScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewSources::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
 final class ReferencePreviewInvalidationTest extends TestCase {
 
 	private const UUID = '0b7c2f1e-4d3a-4b5c-9e8f-1a2b3c4d5e6f';
@@ -75,17 +77,17 @@ final class ReferencePreviewInvalidationTest extends TestCase {
 	 * @return ReferencePreviewInvalidation
 	 */
 	private function invalidation(?string $deepLink): ReferencePreviewInvalidation {
-		$references = $this->createMock(originalClassName: IReferenceManager::class);
+		$references = $this->createMock(IReferenceManager::class);
 		$references->method('invalidateCache')->willReturnCallback(
 			function (string $cachePrefix): void {
 				$this->cleared[] = $cachePrefix;
 			}
 		);
 
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('getAbsoluteURL')->willReturn('https://cloud.example/');
 
-		$deepLinks = $this->createMock(originalClassName: DeepLinkRegistryService::class);
+		$deepLinks = $this->createMock(DeepLinkRegistryService::class);
 		$deepLinks->method('resolveUrl')->willReturnCallback(
 			function (int $registerId, int $schemaId, array $objectData) use ($deepLink): ?string {
 				$this->resolved[] = ['registerId' => $registerId, 'schemaId' => $schemaId, 'objectData' => $objectData];
@@ -95,14 +97,14 @@ final class ReferencePreviewInvalidationTest extends TestCase {
 
 		$formatter = new ObjectPreviewFormatter(
 			urlGenerator: $urls,
-			l10n: $this->createMock(originalClassName: IL10N::class),
+			l10n: $this->createMock(IL10N::class),
 			sources: new ObjectPreviewSources(
-				objectService: $this->createMock(originalClassName: ObjectOperationsInterface::class),
+				container: new OneServiceContainer(ObjectOperationsInterface::class, $this->createMock(ObjectOperationsInterface::class)),
 				deepLinkRegistry: $deepLinks,
-				schemaMapper: $this->createMock(originalClassName: SchemaMapperInterface::class),
-				registerMapper: $this->createMock(originalClassName: RegisterMapperInterface::class)
+				schemaMapper: $this->createMock(SchemaMapperInterface::class),
+				registerMapper: $this->createMock(RegisterMapperInterface::class)
 			),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		return new ReferencePreviewInvalidation(references: $references, formatter: $formatter, deepLinks: $deepLinks);
@@ -131,7 +133,7 @@ final class ReferencePreviewInvalidationTest extends TestCase {
 	public function testThePrefixIsClearedOnceAndTheDeepLinkAfterIt(): void {
 		$this->invalidation(deepLink: 'https://cloud.example/apps/zaken/#/case/1')->invalidate(saved: self::saved(data: ['title' => 'Case']));
 
-		$this->assertSame(expected: ['3/5/'.self::UUID, 'https://cloud.example/apps/zaken/#/case/1'], actual: $this->cleared);
+		$this->assertSame(['3/5/'.self::UUID, 'https://cloud.example/apps/zaken/#/case/1'], $this->cleared);
 	}//end testThePrefixIsClearedOnceAndTheDeepLinkAfterIt()
 
 	/**
@@ -143,14 +145,14 @@ final class ReferencePreviewInvalidationTest extends TestCase {
 		$this->invalidation(deepLink: null)->invalidate(saved: self::saved(data: ['title' => 'Case', 'uuid' => 'stale', 'register' => 99]));
 
 		$this->assertSame(
-			expected: [
+			[
 				[
 					'registerId' => 3,
 					'schemaId'   => 5,
 					'objectData' => ['id' => self::UUID, 'title' => 'Case', 'uuid' => self::UUID, 'register' => 3, 'schema' => 5],
 				],
 			],
-			actual: $this->resolved
+			$this->resolved
 		);
 	}//end testTheDeepLinkIsResolvedWithTheIdentityTriple()
 
@@ -162,6 +164,6 @@ final class ReferencePreviewInvalidationTest extends TestCase {
 	public function testNoDeepLinkClearsOnlyThePrefix(): void {
 		$this->invalidation(deepLink: null)->invalidate(saved: self::saved(data: []));
 
-		$this->assertSame(expected: ['3/5/'.self::UUID], actual: $this->cleared);
+		$this->assertSame(['3/5/'.self::UUID], $this->cleared);
 	}//end testNoDeepLinkClearsOnlyThePrefix()
 }//end class

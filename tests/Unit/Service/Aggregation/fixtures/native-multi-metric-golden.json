@@ -345,8 +345,22 @@
         }
     },
     "sqlite ungrouped bails": {
-        "statements": [],
-        "result": null
+        "statements": [
+            {
+                "sql": "SELECT COUNT(*) AS agg FROM \"*PREFIX*register_1_schema_case\" WHERE (_deleted IS NULL OR _deleted = 'null' OR _deleted = '') AND (_archived IS NULL OR _archived = 'null' OR _archived = '') AND (_status IS NULL OR _status <> 'draft') AND rbac_pred = 1",
+                "bindings": []
+            },
+            {
+                "sql": "SELECT SUM(NULLIF(\"amount\", '') + 0) AS agg FROM \"*PREFIX*register_1_schema_case\" WHERE (_deleted IS NULL OR _deleted = 'null' OR _deleted = '') AND (_archived IS NULL OR _archived = 'null' OR _archived = '') AND (_status IS NULL OR _status <> 'draft') AND rbac_pred = 1",
+                "bindings": []
+            }
+        ],
+        "result": {
+            "values": {
+                "count": 5,
+                "sum_amount": 6
+            }
+        }
     },
     "three metrics grouped": {
         "statements": [

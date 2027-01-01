@@ -33,15 +33,15 @@ use OCA\OpenRegister\Db\WebhookMapperInterface;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A missing binding is a 500 at the first request, which no other unit
  * test catches, so every hidden class is checked for its binding here.
- *
- * @coversNothing
  */
+#[CoversNothing]
 final class D1InterfaceBindingsTest extends TestCase {
 
 	/**
@@ -70,18 +70,12 @@ final class D1InterfaceBindingsTest extends TestCase {
 	/**
 	 * Class => the outside callers deliberately left naming it, relative to lib/.
 	 *
-	 * ExportHandler is rewritten by the open flow export/import PR (#5968);
-	 * it and the registrar that builds the import and export handlers keep
-	 * the concrete MappingMapper until that lands.
+	 * Empty: the configuration import and export reach the mappings through
+	 * the Kernel ports MappingImportStoreInterface and MappingLookupInterface.
 	 *
 	 * @var array<class-string, list<string>>
 	 */
-	private const LEFT = [
-		MappingMapper::class => [
-			'Service/Configuration/ConfigurationServiceRegistrar.php',
-			'Service/Configuration/ExportHandler.php',
-		],
-	];
+	private const LEFT = [];
 
 	/**
 	 * One row per hidden class.
@@ -106,7 +100,7 @@ final class D1InterfaceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('hiddenClasses')]
-	public function testTheClassImplementsItsInterface(string $class, string $interface): void {
+	public function testTheClassImplementsItsInterface(string $class, string $interface, string $registrar, string $component): void {
 		$this->assertTrue(interface_exists($interface), $interface . ' exists');
 		$this->assertTrue(is_subclass_of($class, $interface), $class . ' implements ' . $interface);
 	}//end testTheClassImplementsItsInterface()
@@ -121,8 +115,8 @@ final class D1InterfaceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('hiddenClasses')]
-	public function testTheRegistrarBindsTheInterface(string $class, string $interface, string $registrar): void {
-		$this->assertSame($class, constant($registrar . '::BINDINGS')[$interface] ?? null, $interface . ' is bound in ' . $registrar);
+	public function testTheRegistrarBindsTheInterface(string $class, string $interface, string $registrar, string $component): void {
+		$this->assertSame($class, \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar)[$interface] ?? null, $interface . ' is bound in ' . $registrar);
 	}//end testTheRegistrarBindsTheInterface()
 
 	/**
@@ -158,7 +152,7 @@ final class D1InterfaceBindingsTest extends TestCase {
 		DbRegistrar::register(context: $context);
 
 		$aliases = array_column($context->aliases, 'target', 'alias');
-		$this->assertSame(DbRegistrar::BINDINGS, $aliases);
+		$this->assertSame(DbRegistrar::bindings(), $aliases);
 	}//end testDbRegistrarAliasesEveryBinding()
 
 	/**
@@ -167,7 +161,7 @@ final class D1InterfaceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryDbBindingIsImplementedByADbClass(): void {
-		foreach (DbRegistrar::BINDINGS as $interface => $class) {
+		foreach (DbRegistrar::bindings() as $interface => $class) {
 			$this->assertStringStartsWith('OCA\\OpenRegister\\Db\\', $class);
 			$this->assertTrue((new \ReflectionClass($class))->implementsInterface($interface), $class . ' implements ' . $interface);
 		}
@@ -180,7 +174,7 @@ final class D1InterfaceBindingsTest extends TestCase {
 	 */
 	public function testContractBindingsBindsNoDbClass(): void {
 		$dbClasses = array_filter(
-			ContractBindings::BINDINGS,
+			ContractBindings::bindings(),
 			static fn (string $class): bool => str_starts_with($class, 'OCA\\OpenRegister\\Db\\')
 		);
 

@@ -26,15 +26,31 @@ namespace OCA\OpenRegister\Tests\Unit\Db\SchemaMapper;
 use Exception;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper\ArchivalDeclarationRefusals;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use OCA\OpenRegister\Service\Schemas\RetentionAnnotationValidator;
 
 /**
  * The MDTO mapping and archival annotation refuse a schema save as they did inside RecordAnnotationRefusals.
- *
- * @covers \OCA\OpenRegister\Db\SchemaMapper\ArchivalDeclarationRefusals
  */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\ArchivalDeclarationRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalFactsValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ArchivalDeclarationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ElementMappingValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\MdtoElementCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\MdtoMappingEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\MdtoMappingRun::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\RetentionAnnotationValidator::class)]
 class ArchivalDeclarationRefusalsTest extends TestCase {
 
 	/**
@@ -54,7 +70,7 @@ class ArchivalDeclarationRefusalsTest extends TestCase {
 	}//end schema()
 
 	public function testASchemaWithoutEitherAnnotationPasses(): void {
-		$refusals = new ArchivalDeclarationRefusals(logger: new NullLogger());
+		$refusals = new ArchivalDeclarationRefusals(logger: new NullLogger(), retention: new RetentionAnnotationValidator());
 		$refusals->checkMdtoMapping(schema: self::schema([]));
 		$refusals->checkArchival(schema: self::schema([]));
 
@@ -65,13 +81,13 @@ class ArchivalDeclarationRefusalsTest extends TestCase {
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('Invalid x-openregister-mdto-mapping declaration');
 
-		(new ArchivalDeclarationRefusals(logger: new NullLogger()))->checkMdtoMapping(
+		(new ArchivalDeclarationRefusals(logger: new NullLogger(), retention: new RetentionAnnotationValidator()))->checkMdtoMapping(
 			schema: self::schema(['x-openregister-mdto-mapping' => ['nonsense' => ['property' => 'titel']]])
 		);
 	}//end testAMappingOfAnElementMdtoDoesNotHaveRefusesTheSave()
 
 	public function testAMappingWrittenAsAScalarIsNotChecked(): void {
-		(new ArchivalDeclarationRefusals(logger: new NullLogger()))->checkMdtoMapping(
+		(new ArchivalDeclarationRefusals(logger: new NullLogger(), retention: new RetentionAnnotationValidator()))->checkMdtoMapping(
 			schema: self::schema(['x-openregister-mdto-mapping' => 'nonsense'])
 		);
 
@@ -82,7 +98,7 @@ class ArchivalDeclarationRefusalsTest extends TestCase {
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('x-openregister-archival: ');
 
-		(new ArchivalDeclarationRefusals(logger: new NullLogger()))->checkArchival(
+		(new ArchivalDeclarationRefusals(logger: new NullLogger(), retention: new RetentionAnnotationValidator()))->checkArchival(
 			schema: self::schema(['x-openregister-archival' => ['foo' => 1]])
 		);
 	}//end testAnArchivalBlockWithoutRetentionRefusesTheSave()
@@ -91,7 +107,7 @@ class ArchivalDeclarationRefusalsTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with($this->stringContains('unknown x-openregister-archival key'));
 
-		(new ArchivalDeclarationRefusals(logger: $logger))->checkArchival(
+		(new ArchivalDeclarationRefusals(logger: $logger, retention: new RetentionAnnotationValidator()))->checkArchival(
 			schema: self::schema(['x-openregister-archival' => ['retention' => ['default' => 'P30D'], 'foo' => 1]])
 		);
 	}//end testAnUnknownArchivalKeyIsLoggedAndIgnored()

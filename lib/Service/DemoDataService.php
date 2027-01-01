@@ -26,11 +26,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\OpenRegister\Kernel\Contracts\Core\DemoDataServiceInterface;
 
 /**
  * Imports the shipped demo dataset on request.
@@ -110,6 +112,7 @@ class DemoDataService implements DemoDataServiceInterface {
 	 *
 	 * @spec exclude Demo-data choice list; ADR-111 rule 1 has no per-app behavioural spec.
 	 */
+	#[\Override]
 	public function listChoices(): array {
 		$choices = [self::NONE_CHOICE];
 		$objects = $this->shippedObjectCount();
@@ -222,6 +225,7 @@ class DemoDataService implements DemoDataServiceInterface {
 	 *
 	 * @spec exclude Demo-data import; ADR-111 rule 1 has no per-app behavioural spec.
 	 */
+	#[\Override]
 	public function install(): array {
 		$data = $this->descriptorData();
 		$result = $this->importDescriptor(data: $data);
@@ -255,12 +259,12 @@ class DemoDataService implements DemoDataServiceInterface {
 	 * @throws RuntimeException When OpenRegister is not installed.
 	 */
 	private function importDescriptor(array $data): mixed {
-		return $this->configurationService()->importFromApp(
+		return $this->configurationService()->importApp(import: new AppImport(
 			appId: self::CONFIG_APP_ID,
 			data: $data,
 			version: $this->appManager->getAppVersion(AppIdentity::APP_ID),
 			force: true
-		);
+		));
 	}//end importDescriptor()
 
 	/**

@@ -22,10 +22,10 @@ declare(strict_types=1);
  * @author   Conduction Development Team <dev@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ArchivalControllerFactory;
 use OCA\OpenRegister\Controller\ArchivalController;
@@ -140,6 +140,39 @@ class ArchivalControllerReviewTest extends TestCase {
 		);
 
 		return $list;
+	}
+
+	/**
+	 * A reviewer that is not a user id is refused before anything is assigned.
+	 *
+	 * @return void
+	 */
+	public function testAReviewerThatIsNotAUserIdIsRefusedAndNothingIsSaved(): void {
+		$this->signIn('archivaris');
+		$this->lists->method('find')->willReturn($this->listObject());
+		$this->lists->expects($this->never())->method('save');
+		$this->withParams(['reviewer' => ['joris']]);
+
+		$response = $this->controller->assignReviewer('dl-1', 'obj-2');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame('A reviewer is a user id, or null to unassign', $response->getData()['error']);
+	}
+
+	/**
+	 * Assigning on a list that does not exist is a 404, and nothing is saved.
+	 *
+	 * @return void
+	 */
+	public function testAssigningOnAListThatDoesNotExistIsNotFound(): void {
+		$this->signIn('archivaris');
+		$this->lists->method('find')->willReturn(null);
+		$this->lists->expects($this->never())->method('save');
+		$this->withParams(['reviewer' => 'joris']);
+
+		$response = $this->controller->assignReviewer('dl-9', 'obj-2');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 	}
 
 	/**
@@ -298,7 +331,7 @@ class ArchivalControllerReviewTest extends TestCase {
 
 		$this->objectMapper->method('find')->willReturn($object);
 		$this->schemaMapper->method('find')->willReturn(
-			$this->getMockBuilder(Schema::class)->disableOriginalConstructor()->getMock()
+			new Schema()
 		);
 
 		return $object;

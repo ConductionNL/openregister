@@ -38,29 +38,32 @@ use OCA\OpenRegister\Db\RegistrySubscriptionMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Registry\RegistryInboundServices;
+use OCA\OpenRegister\Service\Registry\RegistryInboundUpdateApplier;
 use OCA\OpenRegister\Service\Registry\RegistrySubscriptionNotifier;
 use OCA\OpenRegister\Service\Registry\RegistrySubscriptionService;
 use OCA\OpenRegister\Service\Registry\RegistryUpdateTargetGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 
-/**
- * @covers \OCA\OpenRegister\Service\Registry\RegistrySubscriptionService
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\RegistrySubscription
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch
- * @uses \OCA\OpenRegister\Service\Registry\InboundUpdate
- * @uses \OCA\OpenRegister\Service\Registry\InboundUpdateRun
- * @uses \OCA\OpenRegister\Service\Registry\RegistryIdentity
- * @uses \OCA\OpenRegister\Service\Registry\RegistryInboundServices
- */
+#[CoversClass(\OCA\OpenRegister\Service\Registry\RegistrySubscriptionService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Registry\RegistryIdentities::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegistrySubscription::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registry\InboundUpdate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registry\InboundUpdateRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registry\RegistryIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registry\RegistryInboundServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registry\RegistryInboundUpdateApplier::class)]
 class RegistrySubscriptionStateTest extends TestCase {
 
 	private RegistrySubscriptionMapperInterface&MockObject $mapper;
@@ -80,8 +83,7 @@ class RegistrySubscriptionStateTest extends TestCase {
 		$this->service = new RegistrySubscriptionService(
 			$this->mapper,
 			$this->notifier,
-			new RegistryInboundServices($this->objects, $this->guard),
-			$this->logger
+			new RegistryInboundUpdateApplier($this->mapper, $this->notifier, new RegistryInboundServices($this->objects, $this->guard), $this->logger)
 		);
 	}
 
@@ -132,10 +134,50 @@ class RegistrySubscriptionStateTest extends TestCase {
 		$this->assertSame([], $this->service->statesFor(['a']));
 	}
 
+	public function testTheConnectorsConfirmationMakesARequestedSubscriptionActive(): void {
+		$row = self::row('o-1', RegistrySubscription::STATE_REQUESTED);
+		$row->setRefusalReason('an earlier refusal');
+		$this->mapper->method('findLiveByIdentity')->with('brp', '999990019')->willReturn([$row]);
+		$this->guard->method('evaluate')->willReturn(['allowed' => true, 'rejected' => []]);
+		$this->mapper->expects($this->once())->method('save')->with($row)->willReturnArgument(0);
+		$this->objects->expects($this->never())->method('patchObject');
+
+		$result = $this->service->applyInboundUpdate(new InboundUpdate(new RegistryIdentity('brp', '999990019'), [], 'vi-1', 'active'));
+
+		$this->assertSame(['matched' => 1, 'applied' => [], 'rejected' => []], $result);
+		$this->assertSame(RegistrySubscription::STATE_ACTIVE, $row->getState());
+		$this->assertNull($row->getRefusalReason());
+	}
+
+	public function testAConnectorThatCouldNotSubscribeLeavesTheSubscriptionFailedWithItsReason(): void {
+		$row = self::row('o-1', RegistrySubscription::STATE_REQUESTED);
+		$this->mapper->method('findLiveByIdentity')->willReturn([$row]);
+		$this->mapper->expects($this->once())->method('save')->with($row)->willReturnArgument(0);
+		$this->objects->expects($this->never())->method('patchObject');
+		$this->notifier->expects($this->never())->method('auditInboundUpdate');
+
+		$result = $this->service->applyInboundUpdate(new InboundUpdate(new RegistryIdentity('brp', '999990019'), ['address' => 'x'], '', 'failed', 'BRP answered 403'));
+
+		$this->assertSame(['matched' => 1, 'applied' => [], 'rejected' => []], $result);
+		$this->assertSame(RegistrySubscription::STATE_FAILED, $row->getState());
+		$this->assertSame('BRP answered 403', $row->getRefusalReason());
+	}
+
+	public function testAFailedAnswerLeavesAnActiveSubscriptionAlone(): void {
+		$row = self::row('o-1', RegistrySubscription::STATE_ACTIVE);
+		$this->mapper->method('findLiveByIdentity')->willReturn([$row]);
+		$this->guard->method('evaluate')->willReturn(['allowed' => true, 'rejected' => []]);
+		$this->mapper->expects($this->never())->method('save');
+
+		$this->service->applyInboundUpdate(new InboundUpdate(new RegistryIdentity('brp', '999990019'), [], '', 'failed', 'gone'));
+
+		$this->assertSame(RegistrySubscription::STATE_ACTIVE, $row->getState());
+	}
+
 	public function testAPatchThatFailsToSaveIsRejectedLoggedAndNotRecorded(): void {
 		$failing = self::row('o-fail', RegistrySubscription::STATE_ACTIVE);
 		$working = self::row('o-ok', RegistrySubscription::STATE_REQUESTED);
-		$this->mapper->method('findActiveByIdentity')->with('brp', '999990019')->willReturn([$failing, $working]);
+		$this->mapper->method('findLiveByIdentity')->with('brp', '999990019')->willReturn([$failing, $working]);
 		$this->guard->method('evaluate')->willReturn(['allowed' => true, 'rejected' => []]);
 		$this->objects->method('patchObject')->willReturnCallback(static function (ObjectPatch $patch, bool $_rbac = true, bool $_multitenancy = true): ObjectEntity {
 			$objectId = $patch->objectId;

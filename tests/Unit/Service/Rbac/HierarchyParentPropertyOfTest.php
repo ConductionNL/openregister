@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
  */
 
 declare(strict_types=1);
@@ -23,18 +23,24 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators;
 use OCA\OpenRegister\Service\Rbac\HierarchyDescender;
 use OCA\OpenRegister\Service\Rbac\HierarchyGrantExpander;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The tree and access inheritance read one declaration, through one reader.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\HierarchyGrantExpander
- * @uses \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\HierarchyGrantExpander::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AnnotationVocabulary::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
 final class HierarchyParentPropertyOfTest extends TestCase {
 
 	/**
@@ -69,6 +75,7 @@ final class HierarchyParentPropertyOfTest extends TestCase {
 		$schema->setConfiguration($configuration);
 
 		$this->assertSame($expected, HierarchyGrantExpander::parentPropertyOf(schema: $schema));
+		$this->assertSame($expected, AccessDeclarationValidators::hierarchyParentOf(schema: $schema));
 
 		$expander = new HierarchyGrantExpander(
 			$this->createMock(HierarchyDescender::class),

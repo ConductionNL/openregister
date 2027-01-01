@@ -4,9 +4,15 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="navigationStore.modal === 'viewConfiguration'"
-		:name="`View Configuration: ${configurationStore.configurationItem?.title || 'Unknown'}`"
+		:name="
+			t('openregister', 'View configuration: {title}', {
+				title:
+					configurationStore.configurationItem?.title
+					|| t('openregister', 'Unknown'),
+			})
+		"
 		size="large"
 		noClose>
 		<div class="formContainer viewConfigurationDialog">
@@ -25,7 +31,8 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 					<div class="propertyItem">
 						<strong>{{ t('openregister', 'Type') }}:</strong>
 						<span>{{
-							configurationStore.configurationItem?.type || 'Unknown'
+							configurationStore.configurationItem?.type
+							|| t('openregister', 'Unknown')
 						}}</span>
 					</div>
 					<div
@@ -45,11 +52,9 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 				<!-- Configuration Tab -->
 				<div v-if="activeTab === 0" class="tabPanel">
 					<div
-						v-if="
-							configurationStore.configurationItem?.configuration
-						"
+						v-if="configurationStore.configurationItem?.configuration"
 						class="configurationJsonContainer">
-						<h3>{{ t('openregister', 'Configuration Data') }}</h3>
+						<h3>{{ t('openregister', 'Configuration data') }}</h3>
 						<div class="jsonViewer">
 							<pre>{{
 								JSON.stringify(
@@ -86,27 +91,31 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 				<template #icon>
 					<Pencil :size="20" />
 				</template>
-				Edit Configuration
+				{{ t('openregister', 'Edit configuration') }}
 			</NcActionButton>
 			<NcActionButton closeAfterClick @click="exportConfiguration">
 				<template #icon>
 					<Download :size="20" />
 				</template>
-				Export Configuration
+				{{ t('openregister', 'Export configuration') }}
 			</NcActionButton>
 			<NcActionButton closeAfterClick @click="deleteConfiguration">
 				<template #icon>
 					<TrashCanOutline :size="20" />
 				</template>
-				Delete Configuration
+				{{ t('openregister', 'Delete configuration') }}
 			</NcActionButton>
-			<CloseCancelButton label="Close" variant="primary" @click="closeModal" />
+			<CloseCancelButton
+				:label="t('openregister', 'Close')"
+				variant="primary"
+				@click="closeModal" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcActionButton, NcDialog } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcActionButton } from '@nextcloud/vue'
 import CogOutline from 'vue-material-design-icons/CogOutline.vue'
 import Download from 'vue-material-design-icons/Download.vue'
 import Pencil from 'vue-material-design-icons/Pencil.vue'
@@ -122,7 +131,7 @@ export default {
 	components: {
 		TimestampProperties,
 		ViewDialogTabs,
-		NcDialog,
+		CnDialog,
 		NcActionButton,
 		CloseCancelButton,
 		TabEmptyContent,

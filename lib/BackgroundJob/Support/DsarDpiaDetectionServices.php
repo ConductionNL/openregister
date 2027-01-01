@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob\Support;
 
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Gdpr\DpiaPatternDetectorInterface;
 use OCA\OpenRegister\Service\Gdpr\Policy\DsarPolicyPackResolverInterface;
@@ -30,7 +30,7 @@ use OCA\OpenRegister\Service\Gdpr\Policy\DsarPolicyPackResolverInterface;
 /**
  * The object path, policy pack resolver, pattern detector and audit trail of the DPIA pattern detection.
  *
- * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-dpia-detection/spec.md
+ * @spec openspec/specs/dsar-dpia-detection/spec.md
  */
 final readonly class DsarDpiaDetectionServices {
 	/**
@@ -39,15 +39,15 @@ final readonly class DsarDpiaDetectionServices {
 	 * @param ObjectOperationsInterface       $objectService    Object read/write path.
 	 * @param DsarPolicyPackResolverInterface $packResolver     Active-pack resolution per jurisdiction.
 	 * @param DpiaPatternDetectorInterface    $detectionService Pure grouping/threshold engine.
-	 * @param AuditTrailMapperInterface       $auditTrailMapper Immutable detection audit rows.
+	 * @param ObjectAuditRecorderInterface    $auditRecorder    Immutable detection audit rows.
 	 *
-	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-dpia-detection/spec.md
+	 * @spec openspec/specs/dsar-dpia-detection/spec.md
 	 */
 	public function __construct(
 		public ObjectOperationsInterface $objectService,
 		public DsarPolicyPackResolverInterface $packResolver,
 		public DpiaPatternDetectorInterface $detectionService,
-		public AuditTrailMapperInterface $auditTrailMapper,
+		public ObjectAuditRecorderInterface $auditRecorder,
 	) {
 	}//end __construct()
 }//end class

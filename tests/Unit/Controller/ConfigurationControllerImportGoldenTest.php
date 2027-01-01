@@ -22,6 +22,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,19 +39,20 @@ use OCA\OpenRegister\Kernel\Contracts\Value\GitHubFileLocation;
  * fixtures/configuration-import-golden.json. Only the session user `alice` is
  * an administrator; a caller-supplied userId never counts. Dates are replaced
  * by a marker. Set UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Controller\ConfigurationController
- * @uses \OCA\OpenRegister\Controller\Support\ConfigurationMappers
- * @uses \OCA\OpenRegister\Controller\Support\ConfigurationDomain
- * @uses \OCA\OpenRegister\Controller\Support\ConfigurationPlatform
- * @uses \OCA\OpenRegister\Controller\Support\ConfigurationControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Db\Configuration
- * @uses \OCA\OpenRegister\Controller\Support\ConfigurationImport
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\GitHubFileLocation
- * @uses \OCA\OpenRegister\Service\Configuration\GitLabProjectRef
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ConfigurationController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ConfigurationMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ConfigurationDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ConfigurationPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ConfigurationControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ConfigurationImport::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\GitHubFileLocation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\GitLabProjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleReachRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ConfigurationControllerImportGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/configuration-import-golden.json';
 

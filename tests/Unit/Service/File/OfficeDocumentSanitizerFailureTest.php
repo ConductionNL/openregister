@@ -25,29 +25,34 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\File;
+namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Exception\SanitizationException;
 use OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer;
 use OCA\OpenRegister\Files\Service\File\SanitizationReport;
+use OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask;
+use OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMaskingSanitizerInterface;
+use OCA\OpenRegister\Files\Service\File\Sanitizer\SanitizationPaths;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\SanitizerInterface;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\ITempManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer
- * @uses   \OCA\OpenRegister\Exception\SanitizationException
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationReport
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationResult
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationRevisionCounts
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\SanitizationException::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationReport::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationResult::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationRevisionCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\SanitizationPaths::class)]
 class OfficeDocumentSanitizerFailureTest extends TestCase {
 
 	/**
@@ -263,4 +268,45 @@ class OfficeDocumentSanitizerFailureTest extends TestCase {
 		$this->assertSame('Sanitisation surgery failed', $e->getMessage());
 		$this->assertSame($boom, $e->getPrevious());
 	}//end testAnyOtherStrategyFailureBecomesAnInternalRefusal()
+
+	/**
+	 * With a mask, a strategy that can mask is asked to mask, in place on the temp copy.
+	 *
+	 * @return void
+	 */
+	public function testAMaskGoesToAStrategyThatCanMask(): void {
+		$this->fileWith('application/msword', $this->source());
+		$temp = $this->tempPath();
+		$this->tempManager->method('getTemporaryFile')->willReturn($temp);
+
+		$mask     = new MetadataMask(substitutions: ['Jan' => '[naam]']);
+		$report   = new SanitizationReport();
+		$strategy = $this->createMock(MetadataMaskingSanitizerInterface::class);
+		$strategy->method('supports')->willReturn(true);
+		$strategy->expects($this->never())->method('sanitize');
+		$strategy->expects($this->once())->method('sanitizeMasked')->with(new SanitizationPaths(sourcePath: $temp, destPath: $temp), $mask)->willReturn($report);
+
+		$result = $this->service($strategy)->sanitize(11, $mask);
+
+		$this->assertSame($report, $result->report);
+		$this->assertSame($temp, $result->path);
+		$this->assertSame('document bytes', file_get_contents($temp));
+	}//end testAMaskGoesToAStrategyThatCanMask()
+
+	/**
+	 * A mask for a strategy that cannot mask is ignored: the plain run is used.
+	 *
+	 * @return void
+	 */
+	public function testAMaskForAStrategyThatCannotMaskIsIgnored(): void {
+		$this->fileWith('application/msword', $this->source());
+		$temp = $this->tempPath();
+		$this->tempManager->method('getTemporaryFile')->willReturn($temp);
+
+		$report   = new SanitizationReport();
+		$strategy = $this->strategy();
+		$strategy->expects($this->once())->method('sanitize')->with($temp, $temp)->willReturn($report);
+
+		$this->assertSame($report, $this->service($strategy)->sanitize(11, new MetadataMask())->report);
+	}//end testAMaskForAStrategyThatCannotMaskIsIgnored()
 }//end class

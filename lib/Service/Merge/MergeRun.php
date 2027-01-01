@@ -31,7 +31,7 @@ use OCA\OpenRegister\Kernel\Contracts\MergeInstruction;
  *
  * Built and used only inside MergeService.
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#4.3
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 final class MergeRun {
 
@@ -97,14 +97,14 @@ final class MergeRun {
 	 * @param MergeInstruction $instruction Which object merges into which, why and by whom.
 	 * @param MergePair        $pair        Both objects, the survivor's schema and the merge annotation.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.3
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function __construct(
 		public readonly MergeInstruction $instruction,
 		public readonly MergePair $pair,
 	) {
-		$this->fromData = ($pair->fromObject->getObject() ?? []);
-		$this->intoData = ($pair->intoObject->getObject() ?? []);
+		$this->fromData = $pair->fromObject->getObject();
+		$this->intoData = $pair->intoObject->getObject();
 	}//end __construct()
 
 	/**
@@ -115,7 +115,7 @@ final class MergeRun {
 	 *
 	 * @return string The setting.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.3
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function setting(string $key, string $default): string {
 		return (string)($this->pair->config[$key] ?? $default);

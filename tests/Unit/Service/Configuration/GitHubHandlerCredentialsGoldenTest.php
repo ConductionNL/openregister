@@ -22,18 +22,22 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
+use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Exception\RequestException;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use OCA\OpenRegister\Service\Configuration\AttributionFormatter;
 use OCA\OpenRegister\Service\Configuration\GitHubHandler;
+use OCA\OpenRegister\Service\Configuration\GitHubHandlerFactory;
+use OCA\OpenRegister\Service\Configuration\GitHubTokens;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\GitHubFileLocation;
@@ -85,6 +89,7 @@ class GitHubHandlerCredentialsGoldenTest extends TestCase {
 			'issue-no-pat' => ['createIssue', $issue, 'created', '', ''],
 			'issue-user-pat-422' => ['createIssue', $issue, '422', 'user-pat', 'app-pat'],
 			'issue-server-pat-422' => ['createIssue', $withSpec, '422', '', 'app-pat'],
+			'issue-server-pat-422-github' => ['createIssue', $withSpec, 'github-422', '', 'app-pat'],
 			'issue-server-pat-connect' => ['createIssue', $issue, 'connect', '', 'app-pat'],
 			'issue-server-pat-not-json' => ['createIssue', $issue, 'text', '', 'app-pat'],
 			'validate-app-token' => ['validateToken', [], 'created', '', 'app-pat'],
@@ -125,9 +130,8 @@ class GitHubHandlerCredentialsGoldenTest extends TestCase {
 	 * @param string $name The case name.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testCallMatchesGolden(string $name): void {
 		$actual = $this->runCase(case: self::corpus()[$name]);
 
@@ -167,13 +171,16 @@ class GitHubHandlerCredentialsGoldenTest extends TestCase {
 			}
 		);
 
-		$handler = new GitHubHandler(
-			client: $client,
-			appConfig: $this->appConfig(token: $appToken),
-			config: $this->config(token: $userToken),
+		$githubLogger = $this->logger();
+		$handler = (new GitHubHandlerFactory(client: $client, logger: $githubLogger))->build(
+			tokens: new GitHubTokens(
+				client: $client,
+				appConfig: $this->appConfig(token: $appToken),
+				config: $this->config(token: $userToken),
+				logger: $githubLogger
+			),
 			cacheFactory: $this->cacheFactory(),
-			attributionFormatter: $this->attribution(),
-			logger: $this->logger()
+			attributionFormatter: $this->attribution()
 		);
 
 		try {
@@ -292,6 +299,10 @@ class GitHubHandlerCredentialsGoldenTest extends TestCase {
 	private function response(string $kind, string $url): IResponse {
 		if ($kind === 'connect') {
 			throw new ConnectException('could not connect', new Request('GET', $url));
+		}
+
+		if (preg_match('/^github-(\d{3})$/', $kind, $status) === 1) {
+			throw new ClientException('HTTP '.$status[1], new Request('POST', $url), new Response((int) $status[1]));
 		}
 
 		if (preg_match('/^\d{3}$/', $kind) === 1) {

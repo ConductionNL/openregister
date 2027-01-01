@@ -29,12 +29,15 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 // phpcs:disable Squiz.Commenting.VariableComment.Missing -- typed mock fixtures; the declaration IS the description.
 
 use OCA\OpenRegister\Controller\ObjectExportController;
+use OCA\OpenRegister\Controller\Support\ObjectExportCaller;
+use OCA\OpenRegister\Controller\Support\ObjectExportLookups;
+use OCA\OpenRegister\Controller\Support\ObjectExportServices;
 use OCA\OpenRegister\Db\ExportRun;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Export\ExportAuditRecorderInterface;
 use OCA\OpenRegister\Service\Export\ExportRefusedException;
-use OCA\OpenRegister\Service\Export\ExportRightService;
+use OCA\OpenRegister\Service\Export\ExportRightServiceInterface;
 use OCA\OpenRegister\Service\Export\ExportRunRecorder;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -45,6 +48,9 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
+use OCA\OpenRegister\Service\Export\ExportCompletion;
+use OCA\OpenRegister\Service\Export\ExportRefusal;
+use OCA\OpenRegister\Service\Export\ExportScope;
 
 class ObjectExportControllerRecordingGoldenTest extends TestCase {
 
@@ -77,11 +83,11 @@ class ObjectExportControllerRecordingGoldenTest extends TestCase {
 	}//end testARefusedExportIsRecordedWithItsRuleAndTable()
 
 	private function objectService(): ObjectService {
-		$register = $this->getMockBuilder(Register::class)->addMethods(['getSlug'])->getMock();
-		$register->method('getSlug')->willReturn('my-register');
+		$register = new Register();
+		$register->setSlug('my-register');
 		$register->setId(7);
-		$schema = $this->getMockBuilder(Schema::class)->addMethods(['getSlug'])->getMock();
-		$schema->method('getSlug')->willReturn('my-schema');
+		$schema = new Schema();
+		$schema->setSlug('my-schema');
 		$schema->setId(19);
 
 		$objectService = $this->createMock(ObjectService::class);
@@ -94,18 +100,18 @@ class ObjectExportControllerRecordingGoldenTest extends TestCase {
 	}//end objectService()
 
 	private function controller(?ExportRefusedException $refusal): ObjectExportController {
-		$rights = $this->createMock(ExportRightService::class);
-		$rights->method('refusalFor')->willReturn($refusal);
+		$rights = $this->createMock(ExportRightServiceInterface::class);
+		$rights->method('refusalForFilteredList')->willReturn($refusal);
 
 		$audit = $this->createMock(ExportAuditRecorderInterface::class);
-		$audit->method('recordCompleted')->willReturnCallback(
-			function (...$args): void {
-				$this->recorded[] = array_merge(['completed'], array_values($args));
+		$audit->method('recordCompletion')->willReturnCallback(
+			function (ExportCompletion $completion, ExportScope $scope): void {
+				$this->recorded[] = ['completed', $completion->profile, $completion->rowCount, $completion->format, $completion->valueMode, $scope->register, $scope->schema, $scope->actorId];
 			}
 		);
-		$audit->method('recordRefused')->willReturnCallback(
-			function (...$args): void {
-				$this->recorded[] = array_merge(['refused'], array_values($args));
+		$audit->method('recordRefusal')->willReturnCallback(
+			function (ExportRefusal $refusal, ExportScope $scope): void {
+				$this->recorded[] = ['refused', $refusal->profile, $refusal->rule, $refusal->reason, $scope->register, $scope->schema, $scope->actorId];
 			}
 		);
 
@@ -124,7 +130,7 @@ class ObjectExportControllerRecordingGoldenTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static fn (string $id) => match ($id) {
-				ExportRightService::class => $rights,
+				ExportRightServiceInterface::class => $rights,
 				ExportAuditRecorderInterface::class => $audit,
 				ExportRunRecorder::class => $runs,
 				default => null,
@@ -146,12 +152,17 @@ class ObjectExportControllerRecordingGoldenTest extends TestCase {
 		$exporter->method('exportToCsv')->willReturn("col1,col2\nval1,val2");
 
 		return new ObjectExportController(
-			appName: 'openregister',
 			request: $request,
-			userSession: $session,
-			exportService: $exporter,
-			container: $container,
-			logger: new NullLogger(),
+			services: new ObjectExportServices(
+				export: new ObjectExportCaller(
+					userSession: $session,
+					exportService: $exporter
+				),
+				lookup: new ObjectExportLookups(
+					container: $container,
+					logger: new NullLogger()
+				)
+			)
 		);
 	}//end controller()
 }//end class

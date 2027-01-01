@@ -37,30 +37,40 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Search\Controller\ViewsController
- * @uses \OCA\OpenRegister\Search\Controller\Support\ViewPatch
- * @covers \OCA\OpenRegister\Search\Service\ViewService
- * @covers \OCA\OpenRegister\Service\Rbac\ViewShareResolver
- * @uses \OCA\OpenRegister\Search\Db\View
- * @uses \OCA\OpenRegister\Service\Rbac\ViewShareListValidator
- * @uses \OCA\OpenRegister\Service\Rbac\ViewerReach
- * @uses \OCA\OpenRegister\Service\Rbac\ViewerReachResolver
- * @uses \OCA\OpenRegister\Service\View\ViewAlert
- * @uses \OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices
- * @uses \OCA\OpenRegister\Search\Db\ViewFormatting
- * @uses \OCA\OpenRegister\Search\Service\ViewAudience
- * @uses \OCA\OpenRegister\Search\Service\ViewDefinition
- * @uses \OCA\OpenRegister\Search\Service\ViewEdit
- * @uses \OCA\OpenRegister\Service\Rbac\AlertRecipientChange
- * @uses \OCA\OpenRegister\Service\Rbac\CallerContext
- * @uses \OCA\OpenRegister\Service\Rbac\ReachedView
- * @uses \OCA\OpenRegister\Service\Rbac\ShareTargetLookup
- */
+#[CoversClass(\OCA\OpenRegister\Search\Controller\ViewsController::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewPatch::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewEdits::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewPaging::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewResponses::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewWriteChecks::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\ViewService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ViewShareResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\View::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ViewShareListValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ViewerReachResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AlertRecipientReach::class)]
+#[UsesClass(\OCA\OpenRegister\Service\View\ViewAlert::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewStoreServices::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\ViewFormatting::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewAudience::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewEdit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AlertRecipientChange::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\CallerContext::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ReachedView::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ShareTargetLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\View\ViewAlertDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewEditApplier::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewPresentationRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewWrites::class)]
 class ViewUpdateJudgedByChangeTest extends TestCase {
 
 	private const SHARES = [['group' => 'sales', 'mode' => 'write'], ['group' => 'audit', 'mode' => 'read']];
@@ -70,6 +80,8 @@ class ViewUpdateJudgedByChangeTest extends TestCase {
 	private ViewMapper&MockObject $mapper;
 
 	private ?View $written = null;
+
+	private View $view;
 
 	/**
 	 * The controller for one caller in the given groups.
@@ -94,10 +106,10 @@ class ViewUpdateJudgedByChangeTest extends TestCase {
 		return new ViewsController(
 			$this->request,
 			new \OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices(
-				new ViewService(viewMapper: $this->mapper, logger: $logger, schemaMapper: $this->createMock(SchemaMapper::class)),
-				$this->createMock(ViewPresentationService::class),
+				new \OCA\OpenRegister\Search\Controller\Support\ViewStoreServices(new ViewService(viewMapper: $this->mapper, logger: $logger, edits: new \OCA\OpenRegister\Search\Service\ViewEditApplier(viewMapper: $this->mapper, viewAlerts: new \OCA\OpenRegister\Service\View\ViewAlertDeclarations(), presentationRules: new \OCA\OpenRegister\Search\Service\ViewPresentationRules(schemaMapper: $this->createMock(SchemaMapper::class), objectAccess: new \OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess()))), $this->createMock(ViewPresentationService::class)),
 				$logger,
-				new ViewerReachResolver(caller: new \OCA\OpenRegister\Service\Rbac\CallerContext($session, $groupManager), logger: $logger)
+				new ViewerReachResolver(caller: new \OCA\OpenRegister\Service\Rbac\CallerContext($session, $groupManager), logger: $logger),
+				new \OCA\OpenRegister\Service\View\ViewAlertDeclarations()
 			)
 		);
 	}//end controllerFor()
@@ -116,6 +128,7 @@ class ViewUpdateJudgedByChangeTest extends TestCase {
 		$view->setIsDefault(false);
 		$view->setQuery(['registers' => [1], 'schemas' => [2], 'searchTerms' => []]);
 		$view->setSharedWith(self::SHARES);
+		$this->view = $view;
 		$this->mapper->method('find')->willReturn($view);
 	}//end setUp()
 
@@ -141,6 +154,9 @@ class ViewUpdateJudgedByChangeTest extends TestCase {
 
 	/**
 	 * A write member saves the modal's full body with only the query changed.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-the-edit-modal-s-full-body-does-not-refuse-an-ordinary-edit
+	 * @e2e saved-search-views::the-edit-modal-s-full-body-does-not-refuse-an-ordinary-edit
 	 */
 	public function testAWriteMemberSavesAnOrdinaryEdit(): void {
 		$this->request->method('getParams')->willReturn($this->modalBody());
@@ -154,6 +170,11 @@ class ViewUpdateJudgedByChangeTest extends TestCase {
 
 	/**
 	 * A write member who also renames the view is refused on the name only.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-one-changed-forbidden-field-among-four-unchanged-ones-is-still-refused
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-a-write-member-cannot-rename-someone-else-s-view
+	 * @e2e saved-search-views::one-changed-forbidden-field-among-four-unchanged-ones-is-still-refused
+	 * @e2e saved-search-views::a-write-member-cannot-rename-someone-else-s-view
 	 */
 	public function testAWriteMemberIsRefusedOnTheChangedNameOnly(): void {
 		$this->request->method('getParams')->willReturn($this->modalBody(['name' => 'Mine now']));
@@ -166,22 +187,32 @@ class ViewUpdateJudgedByChangeTest extends TestCase {
 	}//end testAWriteMemberIsRefusedOnTheChangedNameOnly()
 
 	/**
-	 * A write member cannot widen who sees the view.
+	 * A write member cannot widen who sees the view, nor change its owner.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-a-writer-cannot-widen-the-share
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-a-write-member-cannot-change-who-sees-the-view
+	 * @e2e saved-search-views::a-writer-cannot-widen-the-share
+	 * @e2e saved-search-views::a-write-member-cannot-change-who-sees-the-view
 	 */
 	public function testAWriteMemberCannotChangeTheAudience(): void {
 		$this->request->method('getParams')->willReturn(
-			$this->modalBody(['isPublic' => true, 'sharedWith' => [['group' => 'everyone', 'mode' => 'write']]])
+			$this->modalBody(['isPublic' => true, 'owner' => 'member', 'sharedWith' => [['group' => 'everyone', 'mode' => 'write']]])
 		);
 
 		$response = $this->controllerFor('member', ['sales'])->update('7');
 
 		$this->assertSame(403, $response->getStatus());
-		$this->assertEqualsCanonicalizing(['isPublic', 'sharedWith'], $response->getData()['fields']);
+		$this->assertEqualsCanonicalizing(['isPublic', 'owner', 'sharedWith'], $response->getData()['fields']);
 		$this->assertNull($this->written);
 	}//end testAWriteMemberCannotChangeTheAudience()
 
 	/**
 	 * The same shares in another order, and a pagination key, are not a change.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-a-reordered-share-list-is-not-a-change
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-a-pagination-key-on-the-body-refuses-nothing
+	 * @e2e saved-search-views::a-reordered-share-list-is-not-a-change
+	 * @e2e saved-search-views::a-pagination-key-on-the-body-refuses-nothing
 	 */
 	public function testAReorderedShareListAndAPaginationKeyRefuseNothing(): void {
 		$this->request->method('getParams')->willReturn(
@@ -195,6 +226,9 @@ class ViewUpdateJudgedByChangeTest extends TestCase {
 
 	/**
 	 * A read member changes nothing.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-a-read-member-changes-nothing
+	 * @e2e saved-search-views::a-read-member-changes-nothing
 	 */
 	public function testAReadMemberIsRefused(): void {
 		$this->request->method('getParams')->willReturn($this->modalBody());
@@ -220,6 +254,9 @@ class ViewUpdateJudgedByChangeTest extends TestCase {
 
 	/**
 	 * The owner changes name, audience and shares in one save.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-the-owner-changes-everything
+	 * @e2e saved-search-views::the-owner-changes-everything
 	 */
 	public function testTheOwnerChangesEverything(): void {
 		$this->request->method('getParams')->willReturn(
@@ -244,4 +281,71 @@ class ViewUpdateJudgedByChangeTest extends TestCase {
 		$this->assertSame(200, $response->getStatus(), json_encode($response->getData()));
 		$this->assertSame(['x'], $this->written?->getQuery()['searchTerms']);
 	}//end testAWriteMemberPatchesTheQuery()
+
+	/**
+	 * A reader of a public view gets the 404 of a missing view and nothing is deleted.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-a-reader-of-a-public-view-cannot-delete-it
+	 * @e2e saved-search-views::a-reader-of-a-public-view-cannot-delete-it
+	 */
+	public function testAReaderOfAPublicViewCannotDeleteIt(): void {
+		$this->view->setIsPublic(true);
+		$this->view->setSharedWith([]);
+		$this->mapper->expects($this->never())->method('delete');
+
+		$response = $this->controllerFor('reader', ['audit'])->destroy('7');
+
+		$this->assertSame(404, $response->getStatus());
+	}//end testAReaderOfAPublicViewCannotDeleteIt()
+
+	/**
+	 * A write member of a share gets the 404 of a missing view and nothing is deleted.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-a-write-member-cannot-delete-a-shared-view
+	 * @e2e saved-search-views::a-write-member-cannot-delete-a-shared-view
+	 */
+	public function testAWriteMemberCannotDeleteASharedView(): void {
+		$this->mapper->expects($this->never())->method('delete');
+
+		$response = $this->controllerFor('member', ['sales'])->destroy('7');
+
+		$this->assertSame(404, $response->getStatus());
+	}//end testAWriteMemberCannotDeleteASharedView()
+
+	/**
+	 * The owner deletes the view: 204 and the mapper deletes it once.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-the-owner-deletes
+	 * @e2e saved-search-views::the-owner-deletes
+	 */
+	public function testTheOwnerDeletes(): void {
+		$this->mapper->expects($this->once())->method('delete')->with($this->view);
+
+		$response = $this->controllerFor('owner', [])->destroy('7');
+
+		$this->assertSame(204, $response->getStatus());
+	}//end testTheOwnerDeletes()
+
+	/**
+	 * A user named in a write share may PATCH the query, and is refused on the audience.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-a-user-share-in-write-mode-may-update-the-query-not-the-audience
+	 * @e2e saved-search-views::a-user-share-in-write-mode-may-update-the-query-not-the-audience
+	 */
+	public function testAUserShareInWriteModeMayUpdateTheQueryNotTheAudience(): void {
+		$this->view->setSharedWith([['user' => 'fatma', 'mode' => 'write']]);
+
+		$this->request->method('getParams')->willReturn(['query' => ['registers' => [1], 'schemas' => [2], 'searchTerms' => ['y']]]);
+		$first = $this->controllerFor('fatma', [])->patch('7');
+		$this->assertSame(200, $first->getStatus(), json_encode($first->getData()));
+		$this->assertSame(['y'], $this->written?->getQuery()['searchTerms']);
+
+		$this->written = null;
+		$this->request = $this->createMock(IRequest::class);
+		$this->request->method('getParams')->willReturn(['sharedWith' => [['user' => 'fatma', 'mode' => 'write'], ['user' => 'bob', 'mode' => 'read']]]);
+		$second = $this->controllerFor('fatma', [])->patch('7');
+		$this->assertSame(403, $second->getStatus());
+		$this->assertContains('sharedWith', $second->getData()['fields']);
+		$this->assertNull($this->written);
+	}//end testAUserShareInWriteModeMayUpdateTheQueryNotTheAudience()
 }//end class

@@ -50,6 +50,7 @@ class Version1Date20261009130100 extends TargetedMigrationStep {
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-favourites-became-follows-with-notifications-off
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
 		if ($schema->hasTable(Version1Date20261009130000::FAVOURITES_TABLE) === false) {

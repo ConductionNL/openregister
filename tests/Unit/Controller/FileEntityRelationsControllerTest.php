@@ -16,10 +16,22 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\FileEntityRelationsController;
+use OCA\OpenRegister\Controller\Support\FileEntityRelationsCaller;
+use OCA\OpenRegister\Controller\Support\FileEntityRelationsServices;
+use OCA\OpenRegister\Controller\Support\FileEntityRelationsStore;
 use OCA\OpenRegister\Db\EntityRelation;
-use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
 use OCA\OpenRegister\Files\Service\File\CallerFileAccess;
+use OCA\OpenRegister\Db\Decision;
+use OCA\OpenRegister\Service\Decision\DecisionService;
+use OCA\OpenRegister\Service\Decision\DecisionVisibility;
 use OCA\OpenRegister\Service\Decision\DecisionVisibilityInterface;
+use OCA\OpenRegister\Service\Decision\DecisionVisibilityPlatform;
+use OCA\OpenRegister\Service\Decision\ReviewPolicy;
+use OCA\OpenRegister\Service\Decision\ReviewPolicyResolver;
+use OCP\EventDispatcher\IEventDispatcher;
+use OCP\IGroupManager;
+use Psr\Log\LoggerInterface;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\Node;
@@ -35,19 +47,27 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(FileEntityRelationsController::class)]
 #[UsesClass(CallerFileAccess::class)]
+#[UsesClass(EntityRelation::class)]
+#[UsesClass(DecisionVisibility::class)]
+#[UsesClass(DecisionVisibilityPlatform::class)]
+#[UsesClass(ReviewPolicy::class)]
+#[UsesClass(Decision::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FileEntityRelationsCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FileEntityRelationsServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FileEntityRelationsStore::class)]
 final class FileEntityRelationsControllerTest extends TestCase {
 	/**
 	 * The controller, with `jan` signed in, whose folder holds the given files.
 	 *
-	 * @param list<int>                     $readable   The file ids `jan` can open.
-	 * @param EntityRelationMapperInterface $relations  The relation store.
-	 * @param DecisionVisibilityInterface   $visibility The decision mask.
+	 * @param list<int>                       $readable   The file ids `jan` can open.
+	 * @param EntityMentionDecisionsInterface $relations  The relation store.
+	 * @param DecisionVisibilityInterface     $visibility The decision mask.
 	 *
 	 * @return FileEntityRelationsController
 	 */
 	private function controller(
 		array $readable,
-		EntityRelationMapperInterface $relations,
+		EntityMentionDecisionsInterface $relations,
 		DecisionVisibilityInterface $visibility
 	): FileEntityRelationsController {
 		$user = $this->createMock(IUser::class);
@@ -71,10 +91,16 @@ final class FileEntityRelationsControllerTest extends TestCase {
 
 		return new FileEntityRelationsController(
 			request: $this->createMock(IRequest::class),
-			relations: $relations,
-			fileAccess: new CallerFileAccess(fileReadScope: null, userSession: $session, rootFolder: $root),
-			decisionVisibility: $visibility,
-			userSession: $session
+			services: new FileEntityRelationsServices(
+				relations: new FileEntityRelationsStore(
+					relations: $relations,
+					decisionVisibility: $visibility
+				),
+				caller: new FileEntityRelationsCaller(
+					userSession: $session,
+					fileAccess: new CallerFileAccess(fileReadScope: null, userSession: $session, rootFolder: $root)
+				)
+			)
 		);
 	}//end controller()
 
@@ -85,7 +111,7 @@ final class FileEntityRelationsControllerTest extends TestCase {
 	 */
 	public function testAReaderGetsThePresentedRelationsWithCounts(): void {
 		$stored = [new EntityRelation(), new EntityRelation(), new EntityRelation(), new EntityRelation()];
-		$relations = $this->createMock(EntityRelationMapperInterface::class);
+		$relations = $this->createMock(EntityMentionDecisionsInterface::class);
 		$relations->expects($this->once())->method('findByFileId')->with(31)->willReturn($stored);
 
 		$presented = [
@@ -111,7 +137,7 @@ final class FileEntityRelationsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonReaderGets403(): void {
-		$relations = $this->createMock(EntityRelationMapperInterface::class);
+		$relations = $this->createMock(EntityMentionDecisionsInterface::class);
 		$relations->expects($this->never())->method('findByFileId');
 		$visibility = $this->createMock(DecisionVisibilityInterface::class);
 		$visibility->expects($this->never())->method('presentAll');
@@ -130,7 +156,7 @@ final class FileEntityRelationsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingFileIdIs400(): void {
-		$relations = $this->createMock(EntityRelationMapperInterface::class);
+		$relations = $this->createMock(EntityMentionDecisionsInterface::class);
 		$relations->expects($this->never())->method('findByFileId');
 
 		$response = $this->controller(
@@ -144,4 +170,53 @@ final class FileEntityRelationsControllerTest extends TestCase {
 			[$response->getStatus(), $response->getData()]
 		);
 	}//end testAMissingFileIdIs400()
+	/**
+	 * Under hideOthers the file listing, with the real decision mask, carries none of another
+	 * reviewer's decision: no decidedBy, decidedAt, note, ground or verdict (REQ-ROD-002).
+	 *
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-a-schema-can-hide-one-reviewers-decisions-from-another-req-rod-002
+	 *
+	 * @return void
+	 */
+	public function testTheFileListingCarriesNoneOfAnotherReviewersDecision(): void {
+		$decided = new EntityRelation();
+		$decided->setId(1);
+		$decided->setDecisionUuid('dec-1');
+		$decided->setBases(['5.1.2e']);
+		$decided->setRedactionDecision(EntityRelation::DECISION_REDACT);
+		$decided->setDecidedBy('j.devries');
+		$decided->setDecidedAt(new \DateTime('2026-12-08 10:00:00'));
+		$relations = $this->createMock(EntityMentionDecisionsInterface::class);
+		$relations->method('findByFileId')->willReturn([$decided]);
+
+		$decision = new Decision();
+		$decision->setUuid('dec-1');
+		$decision->setDecidedBy('j.devries');
+		$decision->setNote('Private person.');
+		$decisions = $this->createMock(DecisionService::class);
+		$decisions->method('find')->willReturn($decision);
+		$resolver = $this->createMock(ReviewPolicyResolver::class);
+		$resolver->method('forRelation')->willReturn(
+			['policy' => ReviewPolicy::fromDeclaration(declaration: ['ownership' => 'decider', 'hideOthers' => true]), 'subject' => ['subjectId' => '1']]
+		);
+		$groups = $this->createMock(IGroupManager::class);
+		$groups->method('isAdmin')->willReturn(false);
+		$visibility = new DecisionVisibility(
+			$resolver,
+			$decisions,
+			$groups,
+			new DecisionVisibilityPlatform($this->createMock(IEventDispatcher::class), $this->createMock(LoggerInterface::class))
+		);
+
+		$response = $this->controller(readable: [31], relations: $relations, visibility: $visibility)->index(31);
+
+		$row = $response->getData()['results'][0];
+		$this->assertSame('hidden', $row['decision']);
+		$json = (string)json_encode($response->getData());
+		foreach (['j.devries', 'Private person.', '5.1.2e', '2026-12-08'] as $leak) {
+			$this->assertStringNotContainsString($leak, $json);
+		}
+
+		$this->assertNull($row['redactionDecision']);
+	}//end testTheFileListingCarriesNoneOfAnotherReviewersDecision()
 }//end class

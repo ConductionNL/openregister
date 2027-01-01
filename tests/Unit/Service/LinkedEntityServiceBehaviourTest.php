@@ -30,11 +30,13 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
 use OCA\OpenRegister\Service\DeepLinkRegistryService;
-use OCA\OpenRegister\Db\Integration\IntegrationIdIndexInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\IntegrationIdIndexInterface;
 use OCA\OpenRegister\Service\LinkedEntityIntegrations;
 use OCA\OpenRegister\Service\LinkedEntityMappers;
 use OCA\OpenRegister\Service\LinkedEntityService;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -42,24 +44,22 @@ use OCA\OpenRegister\Service\EntityLink;
 
 /**
  * What each branch of the linked-entity service decides.
- *
- * @covers \OCA\OpenRegister\Service\LinkedEntityService
- * @covers \OCA\OpenRegister\Service\LinkedEntityLookup
- * @uses \OCA\OpenRegister\Service\LinkedEntityMappers
- * @uses \OCA\OpenRegister\Service\LinkedEntityIntegrations
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\Db\Schema\LinkedTypesRule
- * @uses \OCA\OpenRegister\Db\Organisation
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Service\EntityLink
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  */
+#[CoversClass(\OCA\OpenRegister\Service\LinkedEntityService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\LinkedEntityLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkedEntityMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkedEntityIntegrations::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\LinkedTypesRule::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\EntityLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
 class LinkedEntityServiceBehaviourTest extends TestCase {
 
 	/**
@@ -125,6 +125,8 @@ class LinkedEntityServiceBehaviourTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->magicMapper = $this->createMock(MagicMapper::class);
+		// By default the caller may read every linked row; the per-row filter (#1534) is tested on its own.
+		$this->magicMapper->method('filterReadableUuids')->willReturnArgument(2);
 		$this->schemaMapper = $this->createMock(SchemaMapperInterface::class);
 		$this->registerMapper = $this->createMock(RegisterMapperInterface::class);
 		$this->organisationMapper = $this->createMock(OrganisationMapperInterface::class);
@@ -141,7 +143,7 @@ class LinkedEntityServiceBehaviourTest extends TestCase {
 	 */
 	private function service(): LinkedEntityService {
 		return new LinkedEntityService(
-			new LinkedEntityMappers(new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->magicMapper), $this->organisationMapper),
+			new LinkedEntityMappers($this->magicMapper, $this->schemaMapper, $this->registerMapper, $this->organisationMapper),
 			new LinkedEntityIntegrations($this->registry, $this->permissionHandler, $this->deepLinks),
 			$this->logger
 		);
@@ -247,7 +249,7 @@ class LinkedEntityServiceBehaviourTest extends TestCase {
 		$register = new Register();
 		$register->setNotes(['n-1']);
 		$this->registerMapper->method('findAll')->willReturnCallback(
-			fn (?int $limit = null, ?int $offset = null, ?array $filters = []): array => ($filters['uuid'] === 'r-1' ? [$register] : [])
+			fn (?array $filters = []): array => ($filters['uuid'] === 'r-1' ? [$register] : [])
 		);
 		$this->registerMapper->expects($this->once())->method('update')->with($this->identicalTo($register));
 		$service = $this->service();
@@ -296,6 +298,8 @@ class LinkedEntityServiceBehaviourTest extends TestCase {
 		$object = new ObjectEntity();
 		$object->setUuid('obj-1');
 		$object->setName('Ticket one');
+		$object->setDescription('Printer on floor two');
+		$object->setObject(['identifier' => '2026-0042', 'number' => 7, 'status' => 'c19074a7-0000-4000-a000-000000000001', 'statusLabel' => 'in progress', 'assignee' => 'pieter']);
 		$object->setRegister('2');
 		$this->magicMapper->expects($this->once())->method('findByLinkedEntity')
 			->with($this->identicalTo($declaring), '_notes', 'n-9')->willReturn([$object]);
@@ -315,7 +319,7 @@ class LinkedEntityServiceBehaviourTest extends TestCase {
 
 		$this->assertSame(
 			[
-				['entityType' => 'object', 'uuid' => 'obj-1', 'name' => 'Ticket one', 'schema' => 'Schema 4', 'schemaId' => 4, 'schemaIcon' => 'icon-4', 'register' => 2, 'url' => '/apps/x/obj-1'],
+				['entityType' => 'object', 'uuid' => 'obj-1', 'name' => 'Ticket one', 'identifier' => '2026-0042', 'description' => 'Printer on floor two', 'status' => 'in progress', 'assignee' => 'pieter', 'schema' => 'Schema 4', 'schemaId' => 4, 'schemaIcon' => 'icon-4', 'register' => 2, 'url' => '/apps/x/obj-1'],
 				['entityType' => 'register', 'uuid' => 'reg-1', 'name' => 'Register one'],
 				['entityType' => 'schema', 'uuid' => 'schema-4', 'name' => 'Schema 4'],
 				['entityType' => 'organisation', 'uuid' => 'org-1', 'name' => 'Org one'],
@@ -323,6 +327,56 @@ class LinkedEntityServiceBehaviourTest extends TestCase {
 			$this->service()->reverseLookup('notes', 'n-9')
 		);
 	}//end testTheReverseLookupReportsEveryLinkingEntity()
+
+	/**
+	 * A row's record number is the first of identifier, number and reference that holds a plain value.
+	 *
+	 * @return void
+	 */
+	public function testTheRecordNumberIsTheFirstPlainIdentifyingField(): void {
+		$recordNumber = new \ReflectionMethod(LinkedEntityService::class, 'recordNumber');
+		$service = $this->service();
+		$object = new ObjectEntity();
+
+		$cases = [
+			[['identifier' => '', 'number' => 7], '7'],
+			[['identifier' => ['nested'], 'reference' => 'REF-1'], 'REF-1'],
+			[['title' => 'No number'], null],
+			[['identifier' => 0, 'number' => 7], '0'],
+			[['identifier' => 1.5, 'number' => true, 'reference' => ''], null],
+		];
+		foreach ($cases as [$data, $expected]) {
+			$object->setObject($data);
+			$this->assertSame($expected, $recordNumber->invoke($service, $object));
+		}
+	}//end testTheRecordNumberIsTheFirstPlainIdentifyingField()
+
+	/**
+	 * A row's description is the object's own, else the schema's description field.
+	 *
+	 * @return void
+	 */
+	public function testTheDescriptionFallsBackToTheSchemaDescriptionField(): void {
+		$objectDescription = new \ReflectionMethod(LinkedEntityService::class, 'objectDescription');
+		$service = $this->service();
+		$schema = new Schema();
+		$schema->setConfiguration(['objectDescriptionField' => 'summary']);
+		$object = new ObjectEntity();
+		$object->setObject(['summary' => 'From the data']);
+
+		$this->assertSame('From the data', $objectDescription->invoke($service, $schema, $object));
+		$object->setDescription('Its own');
+		$this->assertSame('Its own', $objectDescription->invoke($service, $schema, $object));
+		$object->setDescription(null);
+		$object->setObject(['summary' => '']);
+		$this->assertNull($objectDescription->invoke($service, $schema, $object));
+		$this->assertNull($objectDescription->invoke($service, new Schema(), $object));
+		$object->setObject(['summary' => ['not', 'text']]);
+		$this->assertNull($objectDescription->invoke($service, $schema, $object));
+		$object->setDescription('');
+		$object->setObject(['summary' => 'Fallback after an empty own description']);
+		$this->assertSame('Fallback after an empty own description', $objectDescription->invoke($service, $schema, $object));
+	}//end testTheDescriptionFallsBackToTheSchemaDescriptionField()
 
 	/**
 	 * A failing magic table or entity table is logged and the lookup returns what the others found.
@@ -376,4 +430,65 @@ class LinkedEntityServiceBehaviourTest extends TestCase {
 
 		$this->assertSame([], $this->service()->reverseLookup('notes', 'n-9'));
 	}//end testTheCircuitBreakerStopsAfterFiftyTables()
+
+	/**
+	 * #1534: the unscoped scan hands the caller only the linked rows the object
+	 * read path admits; a caller who may read none gets nothing, and the drop is logged.
+	 *
+	 * @return void
+	 */
+	public function testTheReverseLookupKeepsOnlyRowsTheCallerMayRead(): void {
+		$this->magicMapper = $this->createMock(MagicMapper::class);
+		$this->registry->method('isValidIntegrationId')->willReturn(true);
+		$declaring = $this->schema(id: 4, types: ['notes']);
+		$this->schemaMapper->method('findAll')->willReturn([$declaring]);
+		$this->registerMapper->method('findAll')->willReturn([]);
+		$this->organisationMapper->method('findAll')->willReturn([]);
+		$rows = [];
+		foreach (['own-1' => '2', 'other-1' => '2', 'other-2' => '3'] as $uuid => $register) {
+			$row = new ObjectEntity();
+			$row->setUuid($uuid);
+			$row->setName($uuid);
+			$row->setRegister($register);
+			$rows[] = $row;
+		}
+
+		$this->magicMapper->method('findByLinkedEntity')->willReturn($rows);
+		$asked = [];
+		$this->magicMapper->method('filterReadableUuids')->willReturnCallback(
+			function (int $registerId, int $schemaId, array $uuids) use (&$asked): array {
+				$asked[] = [$registerId, $schemaId, $uuids];
+				return array_values(array_intersect($uuids, ['own-1']));
+			}
+		);
+		$this->logger->expects($this->once())->method('info')->with(
+			'[LinkedEntityService] Reverse lookup left out linked rows the caller may not read',
+			['type' => 'notes', 'entityId' => 'n-9', 'schema' => 4, 'dropped' => 2]
+		);
+
+		$result = $this->service()->reverseLookup('notes', 'n-9');
+
+		$this->assertSame(['own-1'], array_column($result, 'uuid'));
+		$this->assertSame([[2, 4, ['own-1', 'other-1']], [3, 4, ['other-2']]], $asked, 'asked per register table');
+	}//end testTheReverseLookupKeepsOnlyRowsTheCallerMayRead()
+
+	/**
+	 * #1534: a caller who may read no linked row gets no row and no schema.
+	 *
+	 * @return void
+	 */
+	public function testANonReaderGetsNothingFromTheReverseLookup(): void {
+		$this->magicMapper = $this->createMock(MagicMapper::class);
+		$this->registry->method('isValidIntegrationId')->willReturn(true);
+		$this->schemaMapper->method('findAll')->willReturn([$this->schema(id: 4, types: ['notes'])]);
+		$this->registerMapper->method('findAll')->willReturn([]);
+		$this->organisationMapper->method('findAll')->willReturn([]);
+		$row = new ObjectEntity();
+		$row->setUuid('other-1');
+		$row->setRegister('3');
+		$this->magicMapper->method('findByLinkedEntity')->willReturn([$row]);
+		$this->magicMapper->method('filterReadableUuids')->willReturn([]);
+
+		$this->assertSame([], $this->service()->reverseLookup('notes', 'n-9'));
+	}//end testANonReaderGetsNothingFromTheReverseLookup()
 }//end class

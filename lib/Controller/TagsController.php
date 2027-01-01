@@ -32,11 +32,12 @@ use OCA\OpenRegister\Controller\Support\TagsControllerServices;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\ObjectHandlerAccessInterface;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
+use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
@@ -93,10 +94,11 @@ class TagsController extends Controller {
 	 * @return JSONResponse JSON response with all tags, or a 401 error
 	 *                      envelope when no user is authenticated.
 	 *
-	 * @psalm-return JSONResponse<200, list<string>, array<never, never>>|JSONResponse<401, array{error: string}, array<never, never>>
+	 * @psalm-return JSONResponse<200, list<string>, array{}>|JSONResponse<401, array{error: string}, array{}>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-misc/tasks.md#task-4
 	 */
+	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function getAllTags(): JSONResponse {
 		// @PublicPage opens this route past the group-locked app gate so a
@@ -148,21 +150,24 @@ class TagsController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-misc/tasks.md#task-4
+	 *
+	 * @no-admin-idor-exempt Guarded downstream: selectObject() resolves the object through ObjectService (read RBAC + multitenancy), 404 otherwise;
+	 *   the listing is that readable object's own tags.
 	 */
 	public function index(string $register, string $schema, string $id): JSONResponse {
-		return $this->indexForObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
+		return $this->indexForObject(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
 	}//end index()
 
 	/**
 	 * index() for the object the route names.
 	 *
-	 * @param ObjectRef $ref The object the route names.
+	 * @param ObjectLinkRoute $route The object the route names.
 	 *
 	 * @return JSONResponse JSON response with the object's tags
 	 */
-	private function indexForObject(ObjectRef $ref): JSONResponse {
+	private function indexForObject(ObjectLinkRoute $route): JSONResponse {
 		try {
-			$object = $this->selectObject(route: new ObjectLinkRoute(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id));
+			$object = $this->selectObject(route: $route);
 			if ($object === null) {
 				return $this->objectNotFound();
 			}
@@ -189,19 +194,19 @@ class TagsController extends Controller {
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-misc/tasks.md#task-4
 	 */
 	public function add(string $register, string $schema, string $id): JSONResponse {
-		return $this->addForObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
+		return $this->addForObject(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
 	}//end add()
 
 	/**
 	 * add() for the object the route names.
 	 *
-	 * @param ObjectRef $ref The object the route names.
+	 * @param ObjectLinkRoute $route The object the route names.
 	 *
 	 * @return JSONResponse JSON response with the updated tags
 	 */
-	private function addForObject(ObjectRef $ref): JSONResponse {
+	private function addForObject(ObjectLinkRoute $route): JSONResponse {
 		return $this->changeTags(
-			route: new ObjectLinkRoute(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id),
+			route: $route,
 			change: fn (ObjectEntity $object): JSONResponse => $this->addTag(object: $object)
 		);
 	}//end addForObject()
@@ -221,20 +226,20 @@ class TagsController extends Controller {
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-misc/tasks.md#task-4
 	 */
 	public function remove(string $register, string $schema, string $id, string $tag): JSONResponse {
-		return $this->removeForObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id), tag: $tag);
+		return $this->removeForObject(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id), tag: $tag);
 	}//end remove()
 
 	/**
 	 * remove() for the object the route names.
 	 *
-	 * @param ObjectRef $ref The object the route names.
+	 * @param ObjectLinkRoute $route The object the route names.
 	 * @param string    $tag The tag name to remove
 	 *
 	 * @return JSONResponse JSON response with the updated tags
 	 */
-	private function removeForObject(ObjectRef $ref, string $tag): JSONResponse {
+	private function removeForObject(ObjectLinkRoute $route, string $tag): JSONResponse {
 		return $this->changeTags(
-			route: new ObjectLinkRoute(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id),
+			route: $route,
 			change: fn (ObjectEntity $object): JSONResponse => $this->removeTag(object: $object, tag: $tag)
 		);
 	}//end removeForObject()
@@ -245,6 +250,8 @@ class TagsController extends Controller {
 	 * @param ObjectLinkRoute $route The register slug or identifier, the schema slug or identifier and the object ID
 	 *
 	 * @return ObjectEntity|null The object, or null when it is not found.
+	 *
+	 * @throws DoesNotExistException When the register, schema or object does not resolve; both callers answer 404.
 	 */
 	private function selectObject(ObjectLinkRoute $route): ?ObjectEntity {
 		$this->objectService->setRegister($route->register);
@@ -342,7 +349,7 @@ class TagsController extends Controller {
 	 *
 	 * @return JSONResponse|null A 403 response, or null when the caller may update the object.
 	 *
-	 * @spec openspec/changes/flow-tag-object-step/proposal.md
+	 * @spec openspec/changes/archive/2026-11-30-flow-tag-object-step/proposal.md
 	 */
 	private function refuseWithoutUpdateRight(ObjectEntity $object): ?JSONResponse {
 		if ($this->mayUpdate(object: $object) === true) {
@@ -369,10 +376,9 @@ class TagsController extends Controller {
 		}
 
 		return $this->objectService->getPermissionHandler()->hasPermission(
-			schema: $schema,
-			action: 'update',
-			objectOwner: $object->getOwner(),
-			object: $object
+			ask: (new PermissionAsk(schema: $schema, action: 'update'))
+				->askedBy(userId: null, objectOwner: $object->getOwner())
+				->about(object: $object, register: null)
 		);
 	}//end mayUpdate()
 }//end class

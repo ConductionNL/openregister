@@ -36,6 +36,8 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Object\RelationHandler;
 use OCA\OpenRegister\Service\Object\RelationHandlerStores;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -44,34 +46,27 @@ use OCA\OpenRegister\Service\Object\RelationLookup;
 
 /**
  * Unit tests for RelationHandler.
- *
- * @covers \OCA\OpenRegister\Service\Object\RelationHandler
- * @covers \OCA\OpenRegister\Service\Object\RelationMap
- * @covers \OCA\OpenRegister\Service\Object\RelationTables
- * @covers \OCA\OpenRegister\Service\Object\RelatedReadFilter
- * @covers \OCA\OpenRegister\Service\Object\RelationLookup
- * @uses   \OCA\OpenRegister\Service\Object\RelationLoadRun
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Object\PinnedTable
- * @uses \OCA\OpenRegister\Service\Object\ReferrerPage
- * @uses \OCA\OpenRegister\Service\Object\RelatedObjectSet
- * @uses \OCA\OpenRegister\Service\Object\RelationLink
- * @uses \OCA\OpenRegister\Service\Object\RelationSource
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\RegisterSchema
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Service\Object\RelationHandlerStores
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Object\RelationHandlerStores
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\RelationHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\RelationMap::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\RelationTables::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\RelatedReadFilter::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\RelationLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RelationLoadRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PinnedTable::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ReferrerPage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RelatedObjectSet::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RelationLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RelationSource::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RelationHandlerStores::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions::class)]
 class RelationHandlerTest extends TestCase {
 	private RelationHandler $handler;
 
@@ -144,8 +139,8 @@ class RelationHandlerTest extends TestCase {
 	 * @return Schema&MockObject
 	 */
 	private function makeSchema(array $properties = []): Schema {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn($properties);
+		$schema = new Schema();
+		$schema->setProperties($properties);
 
 		return $schema;
 	}//end makeSchema()
@@ -1152,12 +1147,9 @@ class RelationHandlerTest extends TestCase {
 	 */
 	public function testGetUsesHandlesNullRelations(): void {
 		// getRelations/getUuid are magic methods on ObjectEntity -- use addMethods.
-		$entity = $this->getMockBuilder(ObjectEntity::class)
-			->onlyMethods(['getUuid'])
-			->addMethods(['getRelations'])
-			->getMock();
-		$entity->method('getRelations')->willReturn(null);
-		$entity->method('getUuid')->willReturn('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa');
+		$entity = new ObjectEntity();
+		$entity->setRelations(null);
+		$entity->setUuid('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa');
 
 		$this->objectMapper->method('find')->willReturn($entity);
 

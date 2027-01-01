@@ -36,28 +36,31 @@ use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService;
 use OCA\OpenRegister\Service\Task\TaskServiceInterface;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * The scope pairs the timer with the calendar of its own slug and organisation; overdue and remaining are measured on it.
- *
- * @covers \OCA\OpenRegister\Service\Flow\Timer\FlowTimerScope
- * @covers \OCA\OpenRegister\Service\Flow\Timer\FlowTimerService
- * @uses \OCA\OpenRegister\Db\FlowTimer
- * @uses \OCA\OpenRegister\Service\Flow\Timer\CalendarSpan
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerArithmetic
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerDeadlines
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerStorage
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerSubjects
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerValues
- * @uses \OCA\OpenRegister\Service\Flow\Timer\ServiceHours
- * @uses \OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinition
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarHolidays
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerScope::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowTimer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\CalendarSpan::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerArithmetic::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerDeadlines::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerStorage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerSubjects::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerValues::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\ServiceHours::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarHolidays::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarScope::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class FlowTimerScopeDescribeTest extends TestCase {
 
 	/**
@@ -146,6 +149,9 @@ class FlowTimerScopeDescribeTest extends TestCase {
 
 	/**
 	 * A suspended timer is never overdue and its clock is not running.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-a-suspended-term-is-not-overdue
+	 * @e2e flow-business-timers::a-suspended-term-is-not-overdue
 	 *
 	 * @return void
 	 */

@@ -12,7 +12,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/activity-leaf/specs/integration-activity/spec.md#requirement-the-activity-leaf-merges-an-objects-feed-from-five-sources
+ * @spec openspec/specs/integration-activity/spec.md#requirement-the-activity-leaf-merges-an-objects-feed-from-five-sources
  */
 
 declare(strict_types=1);
@@ -20,13 +20,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Integration;
 
 use OCA\OpenRegister\Service\Integration\ActivityFeedMerge;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Rows tied on time and kind are ordered by id, the same way on every request, whatever order they came in.
- *
- * @covers \OCA\OpenRegister\Service\Integration\ActivityFeedMerge
  */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\ActivityFeedMerge::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\ActivityFeedRowScope::class)]
 class ActivityFeedMergeTieTest extends TestCase {
 
 	/**

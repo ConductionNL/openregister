@@ -65,13 +65,8 @@ final class GraphQLRequestGuard {
 	 * @spec openspec/specs/graphql-api/spec.md#requirement-query-complexity-analysis-must-prevent-resource-abuse
 	 */
 	public function checkIntrospection(DocumentNode $document): void {
-		$setting = $this->appConfig->getValueString(
-			'openregister',
-			'graphql_introspection',
-			'enabled'
-		);
-
-		if ($setting === 'enabled' || $this->documentHasIntrospection(document: $document) === false) {
+		$setting = $this->appConfig->getValueString('openregister', 'graphql_introspection', 'enabled');
+		if ($this->introspectionAllowed(setting: $setting, document: $document) === true) {
 			return;
 		}
 
@@ -85,6 +80,18 @@ final class GraphQLRequestGuard {
 		}
 
 	}//end checkIntrospection()
+
+	/**
+	 * Whether a document may run without an introspection check: introspection is enabled, or it asks for none.
+	 *
+	 * @param string       $setting  The graphql_introspection setting.
+	 * @param DocumentNode $document The parsed query.
+	 *
+	 * @return bool
+	 */
+	private function introspectionAllowed(string $setting, DocumentNode $document): bool {
+		return $setting === 'enabled' || $this->documentHasIntrospection(document: $document) === false;
+	}//end introspectionAllowed()
 
 	/**
 	 * Check rate limiting for the current request.
@@ -102,22 +109,43 @@ final class GraphQLRequestGuard {
 		$maxRequests = (int)$this->appConfig->getValueString('openregister', 'graphql_rate_limit', '100');
 
 		$key = $this->rateLimitKey();
-		if ($key === null || function_exists('apcu_enabled') === false || apcu_enabled() === false) {
+		if ($key === null || self::apcuAvailable() === false) {
 			return;
 		}
 
-		$count = apcu_fetch($key);
-		if ($count === false) {
-			apcu_store($key, 1, 60);
-			return;
-		}
-
-		apcu_inc($key);
-		if ($count >= $maxRequests) {
+		$count = self::countRequest(key: $key);
+		if ($count !== false && $count >= $maxRequests) {
 			throw $this->rateLimitError(count: $count, maxRequests: $maxRequests);
 		}
 
 	}//end checkRateLimit()
+
+	/**
+	 * Count this request under its key: the first one opens a 60-second window.
+	 *
+	 * @param string $key The APCu key of the client.
+	 *
+	 * @return mixed The count before this request, or false when it opened the window.
+	 */
+	private static function countRequest(string $key): mixed {
+		$count = apcu_fetch($key);
+		if ($count === false) {
+			apcu_store($key, 1, 60);
+			return false;
+		}
+
+		apcu_inc($key);
+		return $count;
+	}//end countRequest()
+
+	/**
+	 * Whether APCu is loaded and enabled.
+	 *
+	 * @return bool
+	 */
+	private static function apcuAvailable(): bool {
+		return function_exists('apcu_enabled') === true && apcu_enabled() === true;
+	}//end apcuAvailable()
 
 	/**
 	 * Identify the client the rate limit counts against.
@@ -155,19 +183,23 @@ final class GraphQLRequestGuard {
 		$overCount  = ($count - $maxRequests);
 		$retryAfter = min(60, (int)pow(2, min($overCount, 5)));
 
-		return new Error(
-			"Rate limit exceeded. Retry after $retryAfter seconds.",
-			null,
-			null,
-			[],
-			null,
-			null,
-			[
-				'code' => 'RATE_LIMITED',
-				'retryAfter' => $retryAfter,
-			]
+		return self::refusal(
+			message: "Rate limit exceeded. Retry after $retryAfter seconds.",
+			extensions: ['code' => 'RATE_LIMITED', 'retryAfter' => $retryAfter]
 		);
 	}//end rateLimitError()
+
+	/**
+	 * A GraphQL error for a refused request, carrying its code in the extensions.
+	 *
+	 * @param string               $message    The message.
+	 * @param array<string, mixed> $extensions The error's extensions.
+	 *
+	 * @return Error The error.
+	 */
+	private static function refusal(string $message, array $extensions): Error {
+		return new Error(message: $message, positions: [], extensions: $extensions);
+	}//end refusal()
 
 	/**
 	 * Build an introspection refusal.
@@ -179,15 +211,7 @@ final class GraphQLRequestGuard {
 	 * @spec openspec/specs/graphql-api/spec.md#requirement-query-complexity-analysis-must-prevent-resource-abuse
 	 */
 	private function introspectionError(string $message): Error {
-		return new Error(
-			$message,
-			null,
-			null,
-			[],
-			null,
-			null,
-			['code' => 'INTROSPECTION_DISABLED']
-		);
+		return self::refusal(message: $message, extensions: ['code' => 'INTROSPECTION_DISABLED']);
 	}//end introspectionError()
 
 	/**

@@ -10,7 +10,7 @@
  * @package  OCA\OpenRegister\Tests\Unit\Repair
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -20,8 +20,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Repair;
 
+use OCA\OpenRegister\Kernel\Contracts\Configuration\SeedDirectoryInterface;
 use OCA\OpenRegister\Repair\SeedFromDirectory;
-use OCA\OpenRegister\Service\Configuration\SeedDirectoryImporter;
+use OCA\OpenRegister\Service\Configuration\SeedFileEntry;
 use OCA\OpenRegister\Service\Configuration\SeedReport;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -34,7 +35,7 @@ use RuntimeException;
 #[UsesClass(SeedReport::class)]
 class SeedFromDirectoryTest extends TestCase {
 
-	private SeedDirectoryImporter&MockObject $importer;
+	private SeedDirectoryInterface&MockObject $importer;
 
 	private IOutput&MockObject $output;
 
@@ -45,7 +46,7 @@ class SeedFromDirectoryTest extends TestCase {
 	private array $warnings = [];
 
 	protected function setUp(): void {
-		$this->importer = $this->createMock(SeedDirectoryImporter::class);
+		$this->importer = $this->createMock(SeedDirectoryInterface::class);
 		$this->output   = $this->createMock(IOutput::class);
 		$this->output->method('info')->willReturnCallback(fn (string $message) => $this->infos[] = $message);
 		$this->output->method('warning')->willReturnCallback(fn (string $message) => $this->warnings[] = $message);
@@ -57,9 +58,8 @@ class SeedFromDirectoryTest extends TestCase {
 
 	public function testTheStepImportsWhateverTheDigest(): void {
 		$this->importer->expects(self::once())->method('import')->willReturn(
-			$this->report(files: [SeedReport::fileFromResult(file: 'a.json', result: ['registers' => ['r']])])
+			$this->report(files: [SeedFileEntry::fromResult(file: 'a.json', result: ['registers' => ['r']])])
 		);
-		$this->importer->expects(self::never())->method('importIfChanged');
 
 		(new SeedFromDirectory(importer: $this->importer))->run($this->output);
 
@@ -72,8 +72,8 @@ class SeedFromDirectoryTest extends TestCase {
 		$this->importer->method('import')->willReturn(
 			$this->report(
 				files: [
-					SeedReport::fileFromResult(file: 'a.json', result: ['registers' => ['r']]),
-					SeedReport::refusedFile(file: 'b.json', reason: 'b.json resolves outside the seed directory'),
+					SeedFileEntry::fromResult(file: 'a.json', result: ['registers' => ['r']]),
+					SeedFileEntry::refused(file: 'b.json', reason: 'b.json resolves outside the seed directory'),
 				]
 			)
 		);

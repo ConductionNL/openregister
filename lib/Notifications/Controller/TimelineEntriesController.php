@@ -24,7 +24,7 @@
  * @version   GIT: <git-id>
  * @link      https://OpenRegister.app
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 
 declare(strict_types=1);
@@ -33,6 +33,7 @@ namespace OCA\OpenRegister\Notifications\Controller;
 
 use OCA\OpenRegister\Notifications\Controller\Support\TimelineEntriesControllerServices;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Exception\EntriesClosedException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Notifications\Db\TimelineEntry;
@@ -44,7 +45,7 @@ use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryService;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelinePermissionException;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineValidationException;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineWriteService;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
+use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
 use OCA\OpenRegister\Notifications\Controller\Support\QueryText;
 use OCA\OpenRegister\Notifications\Controller\Support\ReadableObject;
 use OCP\AppFramework\Controller;
@@ -68,7 +69,7 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
  * resolvers they share. Splitting it would put the entry's read guard in one
  * class and its write guard in another, which is how the two drift apart.
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 class TimelineEntriesController extends Controller {
 
@@ -110,9 +111,9 @@ class TimelineEntriesController extends Controller {
 	/**
 	 * The internal or public flag and who may set it.
 	 *
-	 * @var TimelineVisibilityService
+	 * @var TimelineVisibilityServiceInterface
 	 */
-	private readonly TimelineVisibilityService $visibility;
+	private readonly TimelineVisibilityServiceInterface $visibility;
 
 	/**
 	 * Logger.
@@ -158,7 +159,7 @@ class TimelineEntriesController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	#[NoAdminRequired]
 	public function index(string $register, string $schema, string $id): JSONResponse {
@@ -190,36 +191,108 @@ class TimelineEntriesController extends Controller {
 	 */
 	private function listOn(ObjectEntity $object): JSONResponse {
 		$params = $this->request->getParams();
-		$requested = null;
-		if (isset($params['visibility']) === true && is_string($params['visibility']) === true) {
-			$requested = $params['visibility'];
-		}
-
-		$filter = $this->visibility->effectiveFilter(object: $object, requested: $requested);
+		$filters = $this->listFilters(object: $object, params: $params);
 
 		try {
-			$entries = $this->entries->listForObject(
-				object: $object,
-				query: new ListQuery(limit: (int)($params['limit'] ?? 50), offset: (int)($params['offset'] ?? 0), filters: ['visibility' => $filter])
-			);
+			$entries = $this->entries->listForObject(object: $object, query: self::listQuery(params: $params, filters: $filters));
 		} catch (Throwable $e) {
 			return $this->unexpected(exception: $e, context: 'index');
 		}
 
+		return self::listed(
+			entries: $entries,
+			meta: ['visibility' => $filters['visibility'], 'canManage' => $this->visibility->mayManage(object: $object)]
+		);
+	}//end listOn()
+
+	/**
+	 * The list response: the serialised entries, their count, then the list's metadata.
+	 *
+	 * @param iterable<TimelineEntry> $entries The entries.
+	 * @param array<string, mixed>    $meta    The `visibility` and `canManage` of the list.
+	 *
+	 * @return JSONResponse The entries.
+	 */
+	private static function listed(iterable $entries, array $meta): JSONResponse {
+		$results = self::serialised(entries: $entries);
+
+		return new JSONResponse(['results' => $results, 'total' => count($results)] + $meta);
+	}//end listed()
+
+	/**
+	 * The list filters of a request: the visibility the caller may see and whether withdrawn entries show.
+	 *
+	 * @param ObjectEntity         $object The object.
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return array{visibility: string|null, withdrawn: bool} The filters.
+	 */
+	private function listFilters(ObjectEntity $object, array $params): array {
+		$filter = $this->visibility->effectiveFilter(object: $object, requested: self::requestedVisibility(params: $params));
+		// Withdrawn entries are in the record, read only by whoever may manage the object (D-C29-4).
+		$withdrawn = (self::asksWithdrawn(params: $params) === true && $this->visibility->mayManage(object: $object) === true);
+
+		return ['visibility' => $filter, 'withdrawn' => $withdrawn];
+	}//end listFilters()
+
+	/**
+	 * The page of entries a request asks for, under the given filters.
+	 *
+	 * @param array<string, mixed> $params  The request parameters (`limit`, `offset`).
+	 * @param array<string, mixed> $filters The list filters.
+	 *
+	 * @return ListQuery The query.
+	 */
+	private static function listQuery(array $params, array $filters): ListQuery {
+		return new ListQuery(
+			limit: (int)($params['limit'] ?? 50),
+			offset: (int)($params['offset'] ?? 0),
+			filters: $filters
+		);
+	}//end listQuery()
+
+	/**
+	 * The visibility the request asked for, or null when it named none.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return string|null The requested visibility.
+	 */
+	private static function requestedVisibility(array $params): ?string {
+		$requested = ($params['visibility'] ?? null);
+		if (is_string($requested) === false) {
+			return null;
+		}
+
+		return $requested;
+	}//end requestedVisibility()
+
+	/**
+	 * Whether the request asks for withdrawn entries too (`withdrawn=true`).
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return bool True when it asks.
+	 */
+	private static function asksWithdrawn(array $params): bool {
+		return in_array(($params['withdrawn'] ?? null), [true, 'true'], true);
+	}//end asksWithdrawn()
+
+	/**
+	 * The entries as their JSON shape, in order.
+	 *
+	 * @param iterable<TimelineEntry> $entries The entries.
+	 *
+	 * @return array<int, mixed> The serialised entries.
+	 */
+	private static function serialised(iterable $entries): array {
 		$results = [];
 		foreach ($entries as $entry) {
 			$results[] = $entry->jsonSerialize();
 		}
 
-		return new JSONResponse(
-			[
-				'results' => $results,
-				'total' => count($results),
-				'visibility' => $filter,
-				'canManage' => $this->visibility->mayManage(object: $object),
-			]
-		);
-	}//end listOn()
+		return $results;
+	}//end serialised()
 
 	/**
 	 * Write an entry.
@@ -237,7 +310,7 @@ class TimelineEntriesController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	#[NoAdminRequired]
 	public function create(string $register, string $schema, string $id): JSONResponse {
@@ -275,6 +348,13 @@ class TimelineEntriesController extends Controller {
 		$data['register'] = $scope['register'];
 		$data['schema'] = $scope['schema'];
 
+		// Naming the groups an entry is for is managing who reads it, as setting its visibility is.
+		if (($data['audienceGroups'] ?? null) !== null && $data['audienceGroups'] !== []
+			&& $this->visibility->mayManage(object: $object) === false
+		) {
+			return new JSONResponse(['message' => 'Only someone who may manage this object can restrict an entry to groups'], Http::STATUS_FORBIDDEN);
+		}
+
 		$related = $this->resolveRelated(data: $data);
 		if ($related instanceof JSONResponse) {
 			return $related;
@@ -300,19 +380,31 @@ class TimelineEntriesController extends Controller {
 			}
 
 			$entries = $this->writer->writeToMany(objects: $objects, data: $data);
-		} catch (TimelineValidationException $e) {
-			return new JSONResponse(['message' => $e->getMessage(), 'errors' => $e->getErrors()], Http::STATUS_BAD_REQUEST);
 		} catch (Throwable $e) {
-			return $this->unexpected(exception: $e, context: 'create');
+			return $this->writeRefused(exception: $e);
 		}
 
-		$results = [];
-		foreach ($entries as $entry) {
-			$results[] = $entry->jsonSerialize();
-		}
-
-		return new JSONResponse(['results' => $results], Http::STATUS_CREATED);
+		return new JSONResponse(['results' => self::serialised(entries: $entries)], Http::STATUS_CREATED);
 	}//end written()
+
+	/**
+	 * The response to a write that threw: the validation errors, the closed-entries refusal, or a 500.
+	 *
+	 * @param Throwable $exception What the write threw.
+	 *
+	 * @return JSONResponse The error response.
+	 */
+	private function writeRefused(Throwable $exception): JSONResponse {
+		if ($exception instanceof TimelineValidationException) {
+			return new JSONResponse(['message' => $exception->getMessage(), 'errors' => $exception->getErrors()], Http::STATUS_BAD_REQUEST);
+		}
+
+		if ($exception instanceof EntriesClosedException) {
+			return new JSONResponse($exception->toResponseBody(), $exception->getHttpStatus());
+		}
+
+		return $this->unexpected(exception: $exception, context: 'create');
+	}//end writeRefused()
 
 	/**
 	 * One entry, with what its text points at.
@@ -326,7 +418,7 @@ class TimelineEntriesController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	#[NoAdminRequired]
 	public function show(string $register, string $schema, string $id, string $entryId): JSONResponse {
@@ -384,7 +476,7 @@ class TimelineEntriesController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	#[NoAdminRequired]
 	public function update(string $register, string $schema, string $id, string $entryId): JSONResponse {
@@ -433,8 +525,9 @@ class TimelineEntriesController extends Controller {
 	}//end updatedOn()
 
 	/**
-	 * Pin or unpin the entry when the request names `pinned`, then close its
-	 * follow-up when the request says `followUp: done`.
+	 * Pin or unpin the entry when the request names `pinned`, close its
+	 * follow-up when the request says `followUp: done`, and withdraw it when the
+	 * request carries `withdrawn: {reason}` (D-C29-4).
 	 *
 	 * @param ObjectEntity         $object The object.
 	 * @param array<string, mixed> $change The entry (`entry`) and the request data (`data`).
@@ -445,6 +538,34 @@ class TimelineEntriesController extends Controller {
 	 * @throws TimelineValidationException When the entry carries no follow-up.
 	 */
 	private function applyUpdate(ObjectEntity $object, array $change): TimelineEntry {
+		$withdrawal = self::withdrawalReason(data: $change['data']);
+		if ($withdrawal !== null) {
+			// Refuse before the pin or follow-up is written, so a refused withdrawal changes nothing.
+			$this->entries->assertMayWithdraw(object: $object, reason: $withdrawal);
+		}
+
+		$entry = $this->applyPinAndFollowUp(object: $object, change: $change);
+
+		if ($withdrawal !== null) {
+			$entry = $this->entries->withdraw(object: $object, entry: $entry, reason: $withdrawal);
+		}
+
+		return $entry;
+	}//end applyUpdate()
+
+	/**
+	 * Pin or unpin the entry when the request names `pinned`, and close its
+	 * follow-up when the request says `followUp: done`.
+	 *
+	 * @param ObjectEntity         $object The object.
+	 * @param array<string, mixed> $change The entry (`entry`) and the request data (`data`).
+	 *
+	 * @return TimelineEntry The entry after these changes.
+	 *
+	 * @throws TimelinePermissionException When the caller may not manage the object.
+	 * @throws TimelineValidationException When the entry carries no follow-up.
+	 */
+	private function applyPinAndFollowUp(ObjectEntity $object, array $change): TimelineEntry {
 		$entry = $change['entry'];
 		$data = $change['data'];
 		if (array_key_exists('pinned', $data) === true) {
@@ -459,7 +580,32 @@ class TimelineEntriesController extends Controller {
 		}
 
 		return $entry;
-	}//end applyUpdate()
+	}//end applyPinAndFollowUp()
+
+	/**
+	 * The reason of a withdrawal the request carries: null when it carries none,
+	 * the empty string when it names no reason.
+	 *
+	 * @param array<string, mixed> $data The request data.
+	 *
+	 * @return string|null The reason, or null.
+	 */
+	private static function withdrawalReason(array $data): ?string {
+		if (array_key_exists('withdrawn', $data) === false) {
+			return null;
+		}
+
+		$reason = null;
+		if (is_array($data['withdrawn']) === true) {
+			$reason = ($data['withdrawn']['reason'] ?? null);
+		}
+
+		if (is_string($reason) === false) {
+			return '';
+		}
+
+		return $reason;
+	}//end withdrawalReason()
 
 	/**
 	 * The raw inbound message and its headers.
@@ -477,7 +623,7 @@ class TimelineEntriesController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	#[NoAdminRequired]
 	public function source(string $register, string $schema, string $id, string $entryId): JSONResponse {
@@ -535,7 +681,7 @@ class TimelineEntriesController extends Controller {
 	 * @no-admin-idor-exempt Takes a TERM, never an object id, so there is no
 	 * caller-supplied id to scope. The per-object predicate is enforced two hops
 	 * out, which is why it is not visible in this body:
-	 * TimelineEntrySearchService::objectFor() resolves EVERY hit's object through
+	 * TimelineHitObjects::objectFor() resolves EVERY hit's object through
 	 * ObjectService::find() with `_rbac: true` and `_multitenancy: true` — the
 	 * same read every other caller of an object goes through — and drops the hit
 	 * when that read refuses or answers null. The entry's internal or public flag
@@ -543,7 +689,7 @@ class TimelineEntriesController extends Controller {
 	 * Asserted in TimelineEntrySearchServiceTest::testAnEntryOnAnUnreadableObjectIsAbsent
 	 * and ::testAReadThatThrowsIsARefusalRatherThanAFailedSearch.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
 	#[NoAdminRequired]
 	public function searchEntries(): JSONResponse {
@@ -554,20 +700,30 @@ class TimelineEntriesController extends Controller {
 		}
 
 		try {
-			$results = $this->search->findHitsAsArrays(
-				search: new EntrySearch(
-					term: $term,
-					visibility: $this->askedVisibility(params: $params),
-					kind: (new QueryText(params: $params))->value(key: 'kind'),
-					limit: (int)($params['limit'] ?? 25)
-				)
-			);
+			$results = $this->search->findHitsAsArrays(search: $this->entrySearch(term: $term, params: $params));
 		} catch (Throwable $e) {
 			return $this->unexpected(exception: $e, context: 'search');
 		}
 
 		return new JSONResponse(['results' => $results, 'total' => count($results)]);
 	}//end searchEntries()
+
+	/**
+	 * The search a request asks for: its term, visibility, kind and limit.
+	 *
+	 * @param string               $term   The search term.
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return EntrySearch The search.
+	 */
+	private function entrySearch(string $term, array $params): EntrySearch {
+		return new EntrySearch(
+			term: $term,
+			visibility: $this->askedVisibility(params: $params),
+			kind: (new QueryText(params: $params))->value(key: 'kind'),
+			limit: (int)($params['limit'] ?? 25)
+		);
+	}//end entrySearch()
 
 	/**
 	 * The visibility a search asked for, when it named one this app knows.
@@ -608,7 +764,7 @@ class TimelineEntriesController extends Controller {
 	 * @return boolean True when the entry may be read.
 	 */
 	private function mayRead(ObjectEntity $object, string $visibility): bool {
-		if ($this->visibility->normalise(value: $visibility) === TimelineVisibilityService::PUBLIC_ENTRY) {
+		if ($this->visibility->normalise(value: $visibility) === TimelineVisibilityServiceInterface::PUBLIC_ENTRY) {
 			return true;
 		}
 
@@ -629,32 +785,55 @@ class TimelineEntriesController extends Controller {
 
 		$related = [];
 		foreach ($data['relatedObjects'] as $entry) {
-			if (is_array($entry) === false) {
-				return new JSONResponse(
-					['message' => 'Each related object names its register, schema and id'],
-					Http::STATUS_BAD_REQUEST
-				);
-			}
-
-			$resolved = $this->resolveObject(
-				path: [
-					'register' => (string)($entry['register'] ?? ''),
-					'schema' => (string)($entry['schema'] ?? ''),
-					'id' => (string)($entry['id'] ?? ''),
-				]
-			);
+			$resolved = $this->resolveRelatedOne(entry: $entry);
 			if ($resolved instanceof JSONResponse) {
-				return new JSONResponse(
-					['message' => 'Related object '.(string)($entry['id'] ?? '').' could not be reached'],
-					Http::STATUS_NOT_FOUND
-				);
+				return $resolved;
 			}
 
 			$related[] = $resolved;
-		}//end foreach
+		}
 
 		return $related;
 	}//end resolveRelated()
+
+	/**
+	 * Resolve one object a multi-object note also writes on.
+	 *
+	 * @param mixed $entry The `relatedObjects` entry: its register, schema and id.
+	 *
+	 * @return ObjectEntity|JSONResponse The object, or the refusal naming it.
+	 */
+	private function resolveRelatedOne(mixed $entry): ObjectEntity|JSONResponse {
+		if (is_array($entry) === false) {
+			return new JSONResponse(
+				['message' => 'Each related object names its register, schema and id'],
+				Http::STATUS_BAD_REQUEST
+			);
+		}
+
+		$path = self::relatedPath(entry: $entry);
+		$resolved = $this->resolveObject(path: $path);
+		if ($resolved instanceof JSONResponse) {
+			return new JSONResponse(['message' => 'Related object '.$path['id'].' could not be reached'], Http::STATUS_NOT_FOUND);
+		}
+
+		return $resolved;
+	}//end resolveRelatedOne()
+
+	/**
+	 * The register, schema and id a `relatedObjects` entry names, as strings.
+	 *
+	 * @param array<string, mixed> $entry The `relatedObjects` entry.
+	 *
+	 * @return array{register: string, schema: string, id: string} The object path.
+	 */
+	private static function relatedPath(array $entry): array {
+		return [
+			'register' => (string)($entry['register'] ?? ''),
+			'schema' => (string)($entry['schema'] ?? ''),
+			'id' => (string)($entry['id'] ?? ''),
+		];
+	}//end relatedPath()
 
 	/**
 	 * Resolve the object and the entry that must hang on it.

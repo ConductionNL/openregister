@@ -19,7 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\Quality;
 
-use OCA\OpenRegister\Service\RegisterScopedSchemaResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
 use Throwable;
 
 /**
@@ -39,10 +39,10 @@ class DedupRuleResolver {
 	/**
 	 * Constructor.
 	 *
-	 * @param RegisterScopedSchemaResolverInterface $scopedSchemaResolver Resolves a schema inside its register.
+	 * @param SchemaLookupInterface $scopedSchemaResolver Resolves a schema inside its register.
 	 */
 	public function __construct(
-		private readonly RegisterScopedSchemaResolverInterface $scopedSchemaResolver,
+		private readonly SchemaLookupInterface $scopedSchemaResolver,
 	) {
 	}//end __construct()
 
@@ -107,6 +107,50 @@ class DedupRuleResolver {
 	}//end annotation()
 
 	/**
+	 * The register and schema slugs a dismissal is stored and read under.
+	 *
+	 * The duplicates page asks by numeric id, an API caller may ask by slug:
+	 * both must land on the same dismissal rows, or a pair dismissed one way is
+	 * offered again the other way. An unresolvable reference is kept as given.
+	 *
+	 * @param mixed $register Register id, uuid or slug.
+	 * @param mixed $schema   Schema id, uuid or slug.
+	 *
+	 * @return array{0: string, 1: string} The register slug and the schema slug.
+	 *
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-reviewed-pair-is-recorded-as-not-a-duplicate-and-stops-being-offered-req-dmd-003
+	 */
+	public function scopeSlugs(mixed $register, mixed $schema): array {
+		try {
+			$pair = $this->scopedSchemaResolver->resolvePair(registerRef: $register, schemaRef: $schema);
+		} catch (Throwable $e) {
+			return [(string) $register, (string) $schema];
+		}
+
+		return [
+			self::slugOr(slug: $pair['register']->getSlug(), reference: $register),
+			self::slugOr(slug: $pair['schema']->getSlug(), reference: $schema),
+		];
+	}//end scopeSlugs()
+
+	/**
+	 * A slug, or the reference it was found by when it has none.
+	 *
+	 * @param mixed $slug      The stored slug, null when none.
+	 * @param mixed $reference The reference it was resolved from.
+	 *
+	 * @return string
+	 */
+	private static function slugOr(mixed $slug, mixed $reference): string {
+		$slug = (string) ($slug ?? '');
+		if ($slug === '') {
+			return (string) $reference;
+		}
+
+		return $slug;
+	}//end slugOr()
+
+	/**
 	 * Filter a raw rule list down to well-formed match rules.
 	 *
 	 * @param mixed $rules Candidate rule list.
@@ -129,6 +173,8 @@ class DedupRuleResolver {
 	 * @param mixed $rule Candidate rule.
 	 *
 	 * @return bool
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectTextSimilarity::isTextRule is a pure declaration reader.
 	 */
 	private function isWellFormed(mixed $rule): bool {
 		if (is_array($rule) === false) {

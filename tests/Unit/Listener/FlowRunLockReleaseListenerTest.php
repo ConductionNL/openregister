@@ -33,16 +33,17 @@ namespace OCA\OpenRegister\Tests\Unit\Listener;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Event\FlowRunTerminalEvent;
 use OCA\OpenRegister\Listener\FlowRunLockReleaseListener;
-use OCA\OpenRegister\Service\Object\RunLockRegistry;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectRunLocksInterface;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Listener\FlowRunLockReleaseListener
- * @uses \OCA\OpenRegister\Event\FlowRunTerminalEvent
- */
+#[CoversClass(\OCA\OpenRegister\Listener\FlowRunLockReleaseListener::class)]
+#[UsesClass(\OCA\OpenRegister\Event\FlowRunTerminalEvent::class)]
 final class FlowRunLockReleaseListenerTest extends TestCase {
 
 	private const RUN = 'run-aaaaaaaa-0000-0000-0000-000000000001';
@@ -71,11 +72,10 @@ final class FlowRunLockReleaseListenerTest extends TestCase {
 	 * @param string $status The terminal status.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider terminalStatuses
 	 */
+	#[DataProvider('terminalStatuses')]
 	public function testEveryTerminalStatusReleasesTheRunsLocks(string $status): void {
-		$locks = $this->createMock(originalClassName: RunLockRegistry::class);
+		$locks = $this->createMock(ObjectRunLocksInterface::class);
 		$locks->expects($this->once())
 			->method('releaseRunLocks')
 			->with(self::RUN)
@@ -107,7 +107,7 @@ final class FlowRunLockReleaseListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testASecondObservationIsHarmless(): void {
-		$locks = $this->createMock(originalClassName: RunLockRegistry::class);
+		$locks = $this->createMock(ObjectRunLocksInterface::class);
 		$locks->expects($this->exactly(2))
 			->method('releaseRunLocks')
 			->with(self::RUN)
@@ -129,10 +129,10 @@ final class FlowRunLockReleaseListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedReleaseDoesNotUnwindTheRunsTerminalWrite(): void {
-		$locks = $this->createMock(originalClassName: RunLockRegistry::class);
+		$locks = $this->createMock(ObjectRunLocksInterface::class);
 		$locks->method('releaseRunLocks')->willThrowException(new RuntimeException('database went away'));
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error');
 
 		$listener = new FlowRunLockReleaseListener($locks, $logger);
@@ -147,7 +147,7 @@ final class FlowRunLockReleaseListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnrelatedEventIsIgnored(): void {
-		$locks = $this->createMock(originalClassName: RunLockRegistry::class);
+		$locks = $this->createMock(ObjectRunLocksInterface::class);
 		$locks->expects($this->never())->method('releaseRunLocks');
 
 		$listener = new FlowRunLockReleaseListener($locks, $this->createMock(LoggerInterface::class));

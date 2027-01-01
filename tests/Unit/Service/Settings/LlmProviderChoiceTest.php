@@ -34,22 +34,23 @@ use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStatsHandler;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStorageHandlerInterface;
 use OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddings;
 use OCA\OpenRegister\Service\Settings\LlmSettingsHandler;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The provider choice, from the saved settings to the embedding request.
  *
- * @covers \OCA\OpenRegister\Service\Settings\LlmSettingsHandler
- * @covers \OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddings
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\EmbeddingGeneratorHandler
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorEmbeddingHandlers
- *
- * @spec openspec/changes/capability-rows-verified-b/specs/chat-ai/spec.md
+ * @spec openspec/specs/chat-ai/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Settings\LlmSettingsHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddings::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\EmbeddingGeneratorHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorEmbeddingHandlers::class)]
 class LlmProviderChoiceTest extends TestCase {
 
 	private const LOCAL_OLLAMA = 'http://ollama.intern:11434';
@@ -92,7 +93,7 @@ class LlmProviderChoiceTest extends TestCase {
 	}//end pickLocalOllama()
 
 	private function embeddings(LlmSettingsHandler $settings, EmbeddingGeneratorHandler $generator): VectorEmbeddings {
-		$settingsService = $this->createMock(SettingsServiceInterface::class);
+		$settingsService = $this->createMock(AppSettingsInterface::class);
 		$settingsService->method('getLLMSettingsOnly')->willReturnCallback(static fn (): array => $settings->getLLMSettingsOnly());
 		$handlers = new VectorEmbeddingHandlers(
 			$generator,

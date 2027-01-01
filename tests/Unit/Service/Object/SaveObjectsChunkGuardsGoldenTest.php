@@ -28,6 +28,8 @@ use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCP\IUser;
 use OCP\IUserSession;
 use Opis\JsonSchema\ValidationResult;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -39,27 +41,21 @@ use ReflectionMethod;
  * missing, unknown or not a schema, refused owners and schemas, invalid business data, rows
  * without business data, no signed-in user, and handlers without a permission or validation
  * service. Set OR_GOLDEN_RECORD=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObjects
- * @uses   \OCA\OpenRegister\Service\Object\SaveObjects\BulkSaveRun
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Service\Object\BulkCreateCheck
- * @uses   \OCA\OpenRegister\Service\Object\BulkRowChecks
- * @uses   \OCA\OpenRegister\Service\Object\BulkSaveReporting
- * @uses   \OCA\OpenRegister\Service\Object\BulkSaveSession
- * @uses   \OCA\OpenRegister\Service\Object\BulkSaveStores
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Service\Object\ObjectUpdateOptions
- * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Service\Object\BulkCreateCheck
- * @uses \OCA\OpenRegister\Service\Object\BulkRowChecks
- * @uses \OCA\OpenRegister\Service\Object\BulkSaveReporting
- * @uses \OCA\OpenRegister\Service\Object\BulkSaveSession
- * @uses \OCA\OpenRegister\Service\Object\BulkSaveStores
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkSaveRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkCreateCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkRowChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkSaveReporting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkSaveSession::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkSaveStores::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectUpdateOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
 class SaveObjectsChunkGuardsGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/save-objects-chunk-guards-golden.json';
@@ -80,7 +76,7 @@ class SaveObjectsChunkGuardsGoldenTest extends TestCase {
 		}
 
 		$expected = json_decode((string) file_get_contents(self::FIXTURE), true);
-		$this->assertSame(expected: $expected, actual: $actual);
+		$this->assertSame($expected, $actual);
 	}//end testScenariosMatchTheGolden()
 
 	/**
@@ -142,12 +138,12 @@ class SaveObjectsChunkGuardsGoldenTest extends TestCase {
 		$permissions = null;
 		if ($scenario['permissions'] === true) {
 			$permissions = $this->createMock(PermissionHandler::class);
-			$permissions->method('hasPermission')->willReturnCallback(
+			$permissions->method('hasPermission')->willReturnCallback(PermissionAskArgs::spread(
 				function (Schema $schema, string $action, ?string $userId, ?string $objectOwner, bool $_rbac) use (&$record): bool {
 					$record['asked'][] = [$schema->getId(), $action, $userId, $objectOwner, $_rbac];
 					return $objectOwner !== 'eve' && $schema->getId() !== 2;
 				}
-			);
+			));
 		}
 
 		$validator = null;

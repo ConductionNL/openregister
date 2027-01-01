@@ -25,12 +25,17 @@ use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use OCA\OpenRegister\Service\Configuration\AttributionFormatter;
 use OCA\OpenRegister\Service\Configuration\GitHubHandler;
+use OCA\OpenRegister\Service\Configuration\GitHubHandlerFactory;
+use OCA\OpenRegister\Service\Configuration\GitHubTokens;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\RepositorySearchPage;
@@ -40,11 +45,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\RepositorySearchPage;
  * (or the thrown message) and every HTTP, cache and log call with
  * `fixtures/github-search-golden.json`. Set `OR_GOLDEN_WRITE=1` to
  * regenerate the fixture.
- *
- * @covers \OCA\OpenRegister\Service\Configuration\GitHubHandler
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\GitHubFileLocation
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\RepositorySearchPage
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\GitHubHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\GitHubFileLocation::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\RepositorySearchPage::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubHandlerFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubTokens::class)]
 class GitHubHandlerSearchGoldenTest extends TestCase {
 
 	/**
@@ -109,9 +116,8 @@ class GitHubHandlerSearchGoldenTest extends TestCase {
 	 * @param string $name The case name.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testSearchConfigurationsMatchesGolden(string $name): void {
 		$actual = $this->runCase(case: self::corpus()[$name]);
 
@@ -243,13 +249,15 @@ class GitHubHandlerSearchGoldenTest extends TestCase {
 			);
 		}
 
-		$handler = new GitHubHandler(
-			client: $client,
-			appConfig: $appConfig,
-			config: $this->createMock(IConfig::class),
+		$handler = (new GitHubHandlerFactory(client: $client, logger: $logger))->build(
+			tokens: new GitHubTokens(
+				client: $client,
+				appConfig: $appConfig,
+				config: $this->createMock(IConfig::class),
+				logger: $logger
+			),
 			cacheFactory: $cacheFactory,
-			attributionFormatter: $this->createMock(AttributionFormatter::class),
-			logger: $logger
+			attributionFormatter: $this->createMock(AttributionFormatter::class)
 		);
 
 		try {

@@ -1,10 +1,11 @@
-/**
+/*!
  * The e-Depot host key section reads the saved fingerprint and saves only that setting.
  *
  * @spec openspec/specs/edepot-transfer/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import EdepotHostKeyConfiguration from './EdepotHostKeyConfiguration.vue'
@@ -31,7 +32,9 @@ jest.mock('../../../components/shared/SettingsSection.vue', () => ({}))
  */
 function section(state = {}) {
 	const vm = { ...EdepotHostKeyConfiguration.data(), ...state }
-	for (const [name, method] of Object.entries(EdepotHostKeyConfiguration.methods)) {
+	for (const [name, method] of Object.entries(
+		EdepotHostKeyConfiguration.methods,
+	)) {
 		vm[name] = method.bind(vm)
 	}
 	vm.t = (app, text) => text
@@ -45,12 +48,16 @@ beforeEach(() => {
 
 describe('EdepotHostKeyConfiguration', () => {
 	it('shows the saved fingerprint', async () => {
-		axios.get.mockResolvedValue({ data: { transport: 'sftp', hostKeyFingerprint: 'SHA256:abc' } })
+		axios.get.mockResolvedValue({
+			data: { transport: 'sftp', hostKeyFingerprint: 'SHA256:abc' },
+		})
 		const vm = section()
 
 		await vm.load()
 
-		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/settings/edepot')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/gen/apps/openregister/api/v1/settings/edepot',
+		)
 		expect(vm.fingerprint).toBe('SHA256:abc')
 		expect(vm.loading).toBe(false)
 	})
@@ -71,7 +78,7 @@ describe('EdepotHostKeyConfiguration', () => {
 		await vm.save()
 
 		expect(axios.patch).toHaveBeenCalledWith(
-			'/gen/apps/openregister/api/settings/edepot',
+			'/gen/apps/openregister/api/v1/settings/edepot',
 			{ hostKeyFingerprint: 'SHA256:abc' },
 		)
 		expect(vm.fingerprint).toBe('SHA256:abc')

@@ -44,111 +44,98 @@ use OCA\OpenRegister\Service\TranslationProjectionService;
 use OCA\OpenRegister\Service\TranslationStatusService;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionClass;
 use OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject\SaveLookupsAccess;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 
 /**
  * The permission check of the nested create records the RBAC mode it is asked in and then
  * refuses, so the save stops at the first nested object and nothing is written.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveLookups
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveCallFrame
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveCallStack
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceStrictness
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceEvents
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceExistence
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceFilterGuard
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceValidator
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferencePropertyRun
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceText
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\RegisterReferenceLookup
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Exception\NotAuthorizedException
- * @uses   \OCA\OpenRegister\Service\OrganisationContext
- * @uses   \OCA\OpenRegister\Service\Object\DraftStatusPolicy
- * @uses   \OCA\OpenRegister\Service\Object\ObjectVersionHandler
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugBatch
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugClientValue
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugLog
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSource
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugStore
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
- * @uses   \OCA\OpenRegister\Db\Schema\PropertyAuthorization
- * @uses   \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\CascadeItem
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\CascadeRules
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\CascadeRun
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\EmptyValues
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\FolderBind
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\NestedObjectTarget
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\NestedSaveTransaction
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ObjectPayload
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ObjectWriteTarget
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectHandlers
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectMappers
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPersistence
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPropertyHandlers
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRecords
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectServices
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectTenancy
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SelfSubmission
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\UpdatePreparation
- * @uses   \OCA\OpenRegister\Service\Object\TranslationScope
- * @uses   \OCA\OpenRegister\Service\ProtectedCarryForward
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
- * @uses \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\CascadeItem
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\CascadeRules
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\CascadeRun
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\EmptyValues
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\FolderBind
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\NestedObjectTarget
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectPayload
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectWriteTarget
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectHandlers
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectMappers
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPersistence
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPropertyHandlers
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRecords
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectServices
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectTenancy
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SelfSubmission
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\UpdatePreparation
- * @uses \OCA\OpenRegister\Service\Object\TranslationScope
- * @uses \OCA\OpenRegister\Service\ProtectedCarryForward
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ClassificationFloorGuard
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ImageObjectForm
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveCallFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveCallStack::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceStrictness::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceExistence::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceFilterGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferencePropertyRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceText::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\RegisterReferenceLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftStatusPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectVersionHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugBatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugClientValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugLog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugStore::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\SchemaPropertyDocument::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\CascadeItem::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\CascadeRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\CascadeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\EmptyValues::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FolderBind::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\NestedObjectTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\NestedSaveTransaction::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectPayload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectWriteTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPersistence::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPropertyHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectTenancy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SelfSubmission::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\UpdatePreparation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\TranslationScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ProtectedCarryForward::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ClassificationFloorGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ImageObjectForm::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Retention\ExpiryDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaRefInRegister::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\InlineComposition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RouteUrlTemplate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectCreation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\EnabledAnnotation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaDocumentMemo::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\OwnIdProperty::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\PropertyDefaults::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectWriting::class)]
 class SaveObjectCascadeScopeTest extends TestCase {
 
 	/**
@@ -210,8 +197,8 @@ class SaveObjectCascadeScopeTest extends TestCase {
 					),
 					values: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers(
 						translationHandler: $translations,
-						translationProjectionService: $this->createMock(TranslationProjectionService::class),
-						translationStatusService: $this->createMock(TranslationStatusService::class)
+						sourceLanguages: $this->createMock(TranslationProjectionService::class),
+						translationStatus: $this->createMock(TranslationStatusService::class)
 					)
 				),
 				platform: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform(
@@ -243,40 +230,40 @@ class SaveObjectCascadeScopeTest extends TestCase {
 		SaveLookupsAccess::set($handler, 'schemaCache', ['2' => $note, '1' => $incident]);
 
 		try {
-			$handler->saveObject(data: ['note' => ['text' => 'nested']], options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $incident), uuid: $uuid), _rbac: $rbac);
+			$handler->saveObject(data: ['note' => ['text' => 'nested']], options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $incident), uuid: $uuid), guards: new ObjectSaveGuards(rbac: $rbac));
 			$this->fail('The refused nested create was saved.');
 		} catch (NotAuthorizedException $e) {
-			$this->assertSame(expected: 'no create in note', actual: $e->getMessage());
+			$this->assertSame('no create in note', $e->getMessage());
 		}
 
-		return $reflection->getProperty('cascadeScopes')->getValue($handler);
+		return $reflection->getMethod('cascade')->invoke($handler)->cascadeScopes;
 	}//end saveIncident()
 
 	public function testASaveWithRbacOnChecksItsNestedCreates(): void {
 		$open = $this->saveIncident(rbac: true);
 
-		$this->assertSame(expected: [true], actual: $this->checks);
-		$this->assertSame(expected: [], actual: $open);
+		$this->assertSame([true], $this->checks);
+		$this->assertSame([], $open);
 	}
 
 	public function testAnUpdateWithRbacOnChecksItsNestedCreates(): void {
 		$open = $this->saveIncident(rbac: true, uuid: '11111111-1111-1111-1111-111111111111');
 
-		$this->assertSame(expected: [true], actual: $this->checks);
-		$this->assertSame(expected: [], actual: $open);
+		$this->assertSame([true], $this->checks);
+		$this->assertSame([], $open);
 	}
 
 	public function testAnUpdateWithRbacOffAsksWithRbacOff(): void {
 		$open = $this->saveIncident(rbac: false, uuid: '11111111-1111-1111-1111-111111111111');
 
-		$this->assertSame(expected: [false], actual: $this->checks);
-		$this->assertSame(expected: [], actual: $open);
+		$this->assertSame([false], $this->checks);
+		$this->assertSame([], $open);
 	}
 
 	public function testASaveWithRbacOffAsksWithRbacOff(): void {
 		$open = $this->saveIncident(rbac: false);
 
-		$this->assertSame(expected: [false], actual: $this->checks);
-		$this->assertSame(expected: [], actual: $open);
+		$this->assertSame([false], $this->checks);
+		$this->assertSame([], $open);
 	}
 }//end class

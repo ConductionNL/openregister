@@ -67,6 +67,16 @@ class GeoJsonGeometryValidator {
 	];
 
 	/**
+	 * Build the validator.
+	 *
+	 * @param GeoJsonCoordinateRules $coordinates The position and ring rules.
+	 */
+	public function __construct(
+		private readonly GeoJsonCoordinateRules $coordinates=new GeoJsonCoordinateRules()
+	) {
+	}//end __construct()
+
+	/**
 	 * Whether a schema property type string is a geo type.
 	 *
 	 * @param string $type The property type (e.g. `geo:point`).
@@ -86,7 +96,7 @@ class GeoJsonGeometryValidator {
 	 *
 	 * @return string|null The geo type, lower-cased.
 	 *
-	 * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md
 	 */
 	public function declaredGeoType(mixed $property): ?string {
 		if (is_array($property) === false) {
@@ -131,11 +141,11 @@ class GeoJsonGeometryValidator {
 	 *
 	 * @return array<string, string[]> Errors per invalid property; empty when every geometry is valid.
 	 *
-	 * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md
 	 */
 	public function validateObject(array $object, \OCA\OpenRegister\Db\Schema $schema): array {
 		$errors = [];
-		foreach (($schema->getProperties() ?? []) as $name => $property) {
+		foreach ($schema->getProperties() as $name => $property) {
 			$type = $this->declaredGeoType(property: $property);
 			if ($type === null || isset($object[$name]) === false) {
 				continue;
@@ -252,68 +262,8 @@ class GeoJsonGeometryValidator {
 			return ['Point coordinates MUST be a [longitude, latitude] array'];
 		}
 
-		return $this->validatePosition(position: $coords);
+		return $this->coordinates->position(position: $coords);
 	}//end validatePoint()
-
-	/**
-	 * Validate a single position (lon, lat) per RFC 7946.
-	 *
-	 * @param array $position The position array.
-	 *
-	 * @return string[]
-	 *
-	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-001
-	 */
-	private function validatePosition(array $position): array {
-		if (is_numeric($position[0] ?? null) === false || is_numeric($position[1] ?? null) === false) {
-			return ['coordinates MUST be numeric'];
-		}
-
-		return $this->rangeErrors(lon: (float)$position[0], lat: (float)$position[1]);
-	}//end validatePosition()
-
-	/**
-	 * The RFC 7946 range errors of a numeric (lon, lat) pair.
-	 *
-	 * @param float $lon The longitude (first element).
-	 * @param float $lat The latitude (second element).
-	 *
-	 * @return string[]
-	 */
-	private function rangeErrors(float $lon, float $lat): array {
-		$errors = [];
-		if ($lon < -180.0 || $lon > 180.0) {
-			$errors[] = 'longitude MUST be between -180 and 180 (it is the first element per RFC 7946)';
-		}
-
-		if ($lat < -90.0 || $lat > 90.0) {
-			$errors[] = 'latitude MUST be between -90 and 90 (it is the second element per RFC 7946)';
-		}
-
-		return $errors;
-	}//end rangeErrors()
-
-	/**
-	 * Validate every position of a list; a non-array position yields `$nonArrayError`.
-	 *
-	 * @param array  $positions     The positions.
-	 * @param string $nonArrayError The error for a position that is not an array.
-	 *
-	 * @return string[]
-	 */
-	private function validatePositions(array $positions, string $nonArrayError): array {
-		$errors = [];
-		foreach ($positions as $position) {
-			if (is_array($position) === false) {
-				$errors[] = $nonArrayError;
-				continue;
-			}
-
-			$errors = array_merge($errors, $this->validatePosition(position: $position));
-		}
-
-		return $errors;
-	}//end validatePositions()
 
 	/**
 	 * Validate a GeoJSON LineString (>= 2 positions).
@@ -334,7 +284,7 @@ class GeoJsonGeometryValidator {
 			return ['LineString MUST contain at least 2 coordinate positions'];
 		}
 
-		return $this->validatePositions(positions: $coords, nonArrayError: 'each LineString position MUST be a coordinate array');
+		return $this->coordinates->positions(positions: $coords, nonArrayError: 'each LineString position MUST be a coordinate array');
 	}//end validateLineString()
 
 	/**
@@ -356,7 +306,7 @@ class GeoJsonGeometryValidator {
 			return ['Polygon MUST have at least one linear ring'];
 		}
 
-		return $this->validateRings(rings: $rings, label: 'Polygon');
+		return $this->coordinates->rings(rings: $rings, label: 'Polygon');
 	}//end validatePolygon()
 
 	/**
@@ -399,48 +349,8 @@ class GeoJsonGeometryValidator {
 			return ["MultiPolygon polygon #{$index} MUST have at least one ring"];
 		}
 
-		return $this->validateRings(rings: $rings, label: "MultiPolygon polygon #{$index}");
+		return $this->coordinates->rings(rings: $rings, label: "MultiPolygon polygon #{$index}");
 	}//end validateMemberPolygon()
-
-	/**
-	 * Validate a set of polygon rings: min 4 positions and closure.
-	 *
-	 * @param array $rings The rings to validate.
-	 * @param string $label Context label for error messages.
-	 *
-	 * @return string[]
-	 *
-	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-001
-	 */
-	private function validateRings(array $rings, string $label): array {
-		$errors = [];
-		foreach ($rings as $ringIndex => $ring) {
-			$errors = array_merge($errors, $this->validateRing(ring: $ring, ringLabel: "{$label} ring #{$ringIndex}"));
-		}
-
-		return $errors;
-	}//end validateRings()
-
-	/**
-	 * Validate one polygon ring: min 4 positions, closure, then each position.
-	 *
-	 * @param mixed  $ring      The ring.
-	 * @param string $ringLabel Context label for error messages (`<label> ring #<n>`).
-	 *
-	 * @return string[]
-	 */
-	private function validateRing(mixed $ring, string $ringLabel): array {
-		if (is_array($ring) === false || count($ring) < 4) {
-			return ["{$ringLabel} MUST contain at least 4 coordinate positions"];
-		}
-
-		$errors = [];
-		if ($ring[0] !== $ring[(count($ring) - 1)]) {
-			$errors[] = "{$ringLabel} is unclosed: first and last coordinate MUST be identical";
-		}
-
-		return array_merge($errors, $this->validatePositions(positions: $ring, nonArrayError: "{$ringLabel} has a non-array position"));
-	}//end validateRing()
 
 	/**
 	 * Validate a BAG nummeraanduiding identifier (REQ-GEO-001).

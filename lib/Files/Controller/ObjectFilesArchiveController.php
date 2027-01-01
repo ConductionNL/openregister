@@ -26,27 +26,24 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Controller;
 
-use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Files\Controller\Support\ObjectDownloadFailure;
+use OCA\OpenRegister\Files\Controller\Support\ObjectFilesArchiveDownload;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesArchiveInterface;
+use OCA\OpenRegister\Kernel\Contracts\ReadPurposeCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\ReadPurposeRefusalReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\AppFramework\Db\MultipleObjectsReturnedException;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use Psr\Log\LoggerInterface;
-use RuntimeException;
 
 /**
  * The bulk download of an object's files: `GET /api/objects/{register}/{schema}/{id}/files/download`.
  *
  * Moved from ObjectsController::downloadFiles() unchanged: the object is looked up and its
- * access checked first, file storage builds the archive, and one audit entry records the
- * download without ever breaking it.
+ * access checked first, then ObjectFilesArchiveDownload has file storage build the archive and
+ * records one audit entry without ever breaking the download.
  *
  * @psalm-suppress UnusedClass
  *
@@ -56,16 +53,16 @@ class ObjectFilesArchiveController extends Controller {
 	/**
 	 * Build the controller.
 	 *
-	 * @param IRequest                    $request The request.
-	 * @param ObjectFilesArchiveInterface $archive Builds the archive and records the download.
-	 * @param LoggerInterface             $logger  Logs an audit entry that could not be written.
+	 * @param IRequest                       $request      The request.
+	 * @param ObjectFilesArchiveDownload     $download     Builds, answers and audits the ZIP of the object's files.
+	 * @param ReadPurposeCheckInterface|null $purposeGuard The doelbinding guard the object GET runs; null reads as before.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly ObjectFilesArchiveInterface $archive,
-		private readonly LoggerInterface $logger,
+		private readonly ObjectFilesArchiveDownload $download,
+		private readonly ?ReadPurposeCheckInterface $purposeGuard = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -100,94 +97,57 @@ class ObjectFilesArchiveController extends Controller {
 			$objectService->setRegister(register: $register);
 			$objectService->setSchema(schema: $schema);
 
-			// Get the object to ensure it exists and we have access.
-			$object = WriteCause::asLookup(fn () => $objectService->find(id: $id));
-
-			// Optional: get custom filename from query parameters.
-			$customFilename = $this->request->getParam(key: 'filename');
-
-			// Create the ZIP archive.
-			$zipInfo = $this->archive->createZip(object: $object, zipName: $customFilename);
-
-			$zipContent = self::takeZipContent(path: $zipInfo['path']);
-
-			$this->auditBulkDownload(object: $object, zipInfo: $zipInfo);
-
-			// Return the ZIP file as a download response.
-			return new DataDownloadResponse(
-				$zipContent,
-				$zipInfo['filename'],
-				$zipInfo['mimeType']
-			);
-		} catch (DoesNotExistException $exception) {
-			return new JSONResponse(data: ['error' => 'Object not found'], statusCode: 404);
-		} catch (MultipleObjectsReturnedException $exception) {
-			return new JSONResponse(
-				data: [
-					'message' => sprintf('Identifier "%s" matches more than one object in this register and schema', $id),
-					'error' => 'ambiguous-identifier',
-				],
-				statusCode: Http::STATUS_CONFLICT
-			);
+			// DOELBINDING (#3976), before any file is read: the archive answers the
+			// object's content in bulk, so it needs the purpose the object GET needs.
+			return $this->purposeRefusal(objectService: $objectService) ?? $this->archiveDownload(id: $id, objectService: $objectService);
 		} catch (\Exception $exception) {
-			return new JSONResponse(
-				data: [
-					'error' => 'Internal server error',
-				],
-				statusCode: 500
-			);
+			return (new ObjectDownloadFailure())->answer(exception: $exception, id: $id);
 		}//end try
 	}//end downloadFiles()
 
 	/**
-	 * Read a temporary ZIP file and remove it.
+	 * Build the archive of the object's files, audit it, and answer it as a download.
 	 *
-	 * @param string $path The file path.
+	 * @param string                    $id            The identifier of the object.
+	 * @param ObjectOperationsInterface $objectService The object service, register and schema set.
 	 *
-	 * @return string The content.
+	 * @return DataDownloadResponse The ZIP file.
 	 *
-	 * @throws RuntimeException When the file cannot be read.
+	 * @throws \Exception When the object cannot be found or the archive cannot be built.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	private static function takeZipContent(string $path): string {
-		$zipContent = file_get_contents($path);
-		if (file_exists($path) === true) {
-			// NOSEMGREP: php.lang.security.unlink-use.unlink-use -- The path is the temporary zip this endpoint built itself.
-			unlink($path);
-		}
+	private function archiveDownload(string $id, ObjectOperationsInterface $objectService): DataDownloadResponse {
+		// Get the object to ensure it exists and we have access.
+		$object = (new WriteCause())->asLookup(fn () => $objectService->find(id: $id));
 
-		if ($zipContent === false) {
-			throw new RuntimeException('Failed to read ZIP file content');
-		}
-
-		return $zipContent;
-	}//end takeZipContent()
+		// The optional custom filename comes from the query parameters.
+		return $this->download->respond(object: $object, zipName: $this->request->getParam(key: 'filename'));
+	}//end archiveDownload()
 
 	/**
-	 * Audit a bulk download as ONE entry tied to the parent object.
+	 * The refusal of a download whose schema asks for a purpose the request does not carry, or null.
 	 *
-	 * Best-effort: an audit-trail failure must not break the download.
+	 * @param ObjectOperationsInterface $objectService The object service, register and schema set.
 	 *
-	 * @param ObjectEntity $object  The object whose files were downloaded.
-	 * @param array        $zipInfo The ZIP file's name and size.
+	 * @return JSONResponse|null The refusal, or null when the download may proceed.
 	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/file-actions/spec.md
+	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
-	private function auditBulkDownload(ObjectEntity $object, array $zipInfo): void {
-		try {
-			$this->archive->recordDownload(object: $object, zipInfo: $zipInfo);
-		} catch (\Throwable $auditError) {
-			// The audit trail must never break the download response.
-			$this->logger->warning(
-				message: '[ObjectFilesArchiveController] Bulk download audit entry not written',
-				context: [
-					'zipName' => $zipInfo['filename'],
-					'exception' => $auditError->getMessage(),
-				]
-			);
+	private function purposeRefusal(ObjectOperationsInterface $objectService): ?JSONResponse {
+		if ($this->purposeGuard === null) {
+			return null;
 		}
-	}//end auditBulkDownload()
+
+		try {
+			$this->purposeGuard->enforce(
+				register: $objectService->getCurrentRegisterEntity(),
+				schema: $objectService->getCurrentSchemaEntity()
+			);
+		} catch (ReadPurposeRefusalReaderInterface $refusal) {
+			return new JSONResponse(data: $refusal->toResponseBody(), statusCode: $refusal->getStatusCode());
+		}
+
+		return null;
+	}//end purposeRefusal()
 }//end class

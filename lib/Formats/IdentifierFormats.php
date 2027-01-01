@@ -51,7 +51,7 @@ final class IdentifierFormats {
 	 *
 	 * @return LicensePlateNlFormat
 	 *
-	 * @spec openspec/changes/detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
+	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
 	public static function licensePlateNl(): LicensePlateNlFormat {
 		return new LicensePlateNlFormat();

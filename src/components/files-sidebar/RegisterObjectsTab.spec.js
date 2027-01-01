@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -6,6 +6,7 @@
  *
  * @spec exclude Unit test of the client-side Files sidebar objects tab.
  */
+
 import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
 import RegisterObjectsTab from './RegisterObjectsTab.vue'
@@ -68,7 +69,7 @@ describe('RegisterObjectsTab', () => {
 		axios.get.mockResolvedValue({ data: { success: true, data: [OBJ] } })
 		const wrapper = await mountTab()
 		expect(axios.get).toHaveBeenCalledWith(
-			'/index.php/apps/openregister/api/files/9/objects',
+			'/index.php/apps/openregister/api/v1/files/9/objects',
 		)
 		const link = wrapper.find('.register-objects-tab__link')
 		expect(link.attributes('href')).toBe(
@@ -99,9 +100,9 @@ describe('RegisterObjectsTab', () => {
 	it('logs a failed request', async () => {
 		axios.get.mockRejectedValue(new Error('offline'))
 		const wrapper = await mountTab()
-		expect(wrapper.findComponent({ name: 'TabErrorState' }).props('description')).toBe(
-			'offline',
-		)
+		expect(
+			wrapper.findComponent({ name: 'TabErrorState' }).props('description'),
+		).toBe('offline')
 		expect(console.error).toHaveBeenCalledWith(
 			'[RegisterObjectsTab] Failed to fetch objects:',
 			expect.any(Error),

@@ -45,9 +45,22 @@ interface ObjectCalendarTasksInterface {
 	 * @throws \OCA\OpenRegister\Exception\TaskAccessDeniedException If the payload attempts to set an engine task identity
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-tasks-on-objects-via-caldav-vtodo
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-tasks-on-objects-via-caldav-vtodo
 	 */
 	public function createObjectTask(ObjectRef $ref, LinkedTaskDraft $draft): ?array;
+
+	/**
+	 * The task lists of `$owner` the session user may write to: their own, or the ones shared with them with write access.
+	 *
+	 * @param string $owner Whose lists; blank means the session user.
+	 *
+	 * @return list<array{id: int, uri: string, displayName: string, color: string|null, owner: string, shared: bool}> The lists.
+	 *
+	 * @throws \Exception If no user is logged in
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	public function writableTaskLists(string $owner): array;
 
 	/**
 	 * Get all tasks linked to a specific OpenRegister object.
@@ -85,9 +98,30 @@ interface ObjectCalendarTasksInterface {
 	 * @throws \OCA\OpenRegister\Exception\TaskAccessDeniedException When a projected VTODO's change is refused
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-10
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-task-compatibility-with-nextcloud-tasks-app
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-task-compatibility-with-nextcloud-tasks-app
 	 */
 	public function changeTask(TaskLocation $at, array $data): ?array;
+
+	/**
+	 * Update one of the session user's own tasks, found by its VTODO uid.
+	 *
+	 * The task is looked up only in the session user's own VTODO calendars, so
+	 * another user's uid answers as not found. Only a calendar the user owns or
+	 * holds a read-write share on is written; a task found only in a read-only
+	 * share is refused. The change itself goes through changeTask(), so a
+	 * projected VTODO is still handed to the write-back gate.
+	 *
+	 * @param string $uid  The VTODO uid (the id the nc-task projection shows).
+	 * @param array  $data Fields to update: summary, description, priority, due, status
+	 *
+	 * @return array|null The updated task, or null if calendar data was not a VTODO
+	 *
+	 * @throws \Exception With code 404 when the session user has no task with that uid
+	 * @throws \OCA\OpenRegister\Exception\TaskAccessDeniedException When the task is only in a read-only share, or a projected VTODO's change is refused
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-the-session-user-updates-one-of-their-own-tasks-by-uid
+	 */
+	public function changeUserTask(string $uid, array $data): ?array;
 
 	/**
 	 * Refuse a task that is not one of the caller's tasks on the given object.
@@ -117,7 +151,7 @@ interface ObjectCalendarTasksInterface {
 	 * @throws \Exception If the task is not found or deletion fails
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-10
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-tasks-on-objects-via-caldav-vtodo
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-tasks-on-objects-via-caldav-vtodo
 	 */
 	public function deleteTask(string $calendarId, string $taskUri): void;
 }//end interface

@@ -18,7 +18,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\AnonymousEvaluationContext;
 use OCA\OpenRegister\Service\ObjectService;
-use OCA\OpenRegister\Service\Rbac\TokenGrant;
+use OCA\OpenRegister\Service\Rbac\StoredTokenGrant;
 use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\IUser;
@@ -26,6 +26,9 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use RuntimeException;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectCallerServices;
+use OCP\IGroupManager;
+use OCP\IUserManager;
 
 /**
  * runAsAnonymous() clears the session subject AND opens the anonymous scope for
@@ -55,9 +58,9 @@ class ObjectServiceRunAsAnonymousTest extends TestCase {
 
 		$reflection = new ReflectionClass(ObjectService::class);
 		$this->service = $reflection->newInstanceWithoutConstructor();
-		$property = $reflection->getProperty('userSession');
+		$property = $reflection->getProperty('caller');
 		$property->setAccessible(true);
-		$property->setValue($this->service, $session);
+		$property->setValue($this->service, new ObjectCallerServices(userSession: $session, userManager: $this->createMock(IUserManager::class), groupManager: $this->createMock(IGroupManager::class)));
 	}//end setUp()
 
 
@@ -84,21 +87,21 @@ class ObjectServiceRunAsAnonymousTest extends TestCase {
 		$inside = null;
 		$this->service->runAsAnonymous(
 			function () use (&$inside): void {
-				$inside = AnonymousEvaluationContext::isActive();
+				$inside = (new AnonymousEvaluationContext())->isActive();
 			}
 		);
 		$this->assertTrue($inside);
-		$this->assertFalse(AnonymousEvaluationContext::isActive());
+		$this->assertFalse((new AnonymousEvaluationContext())->isActive());
 	}//end testTheAnonymousScopeIsOpenInsideAndClosedAfter()
 
 
 	public function testSystemTrustIsWithheldInsideTheScope(): void {
 		$inside = null;
-		SystemOperationContext::run(
+		(new SystemOperationContext())->run(
 			function () use (&$inside): void {
 				$this->service->runAsAnonymous(
 					function () use (&$inside): void {
-						$inside = SystemOperationContext::isActive();
+						$inside = (new SystemOperationContext())->isActive();
 					}
 				);
 			}
@@ -133,7 +136,7 @@ class ObjectServiceRunAsAnonymousTest extends TestCase {
 			$this->assertSame('the read failed', $e->getMessage());
 		}
 		$this->assertSame('bob', $this->current?->getUID(), 'the subject must be restored on a throw');
-		$this->assertFalse(AnonymousEvaluationContext::isActive(), 'the scope must be released on a throw');
+		$this->assertFalse((new AnonymousEvaluationContext())->isActive(), 'the scope must be released on a throw');
 	}//end testTheSubjectAndScopeAreRestoredWhenTheCallableThrows()
 
 
@@ -161,7 +164,7 @@ class ObjectServiceRunAsAnonymousTest extends TestCase {
 			}
 		);
 
-		foreach (['userSession' => $session, 'tokenGrantSource' => $source] as $name => $value) {
+		foreach (['caller' => new ObjectCallerServices(userSession: $session, userManager: $this->createMock(IUserManager::class), groupManager: $this->createMock(IGroupManager::class), tokenGrantSource: $source)] as $name => $value) {
 			$property = $reflection->getProperty($name);
 			$property->setAccessible(true);
 			$property->setValue($service, $value);
@@ -183,7 +186,7 @@ class ObjectServiceRunAsAnonymousTest extends TestCase {
 	 */
 	public function testTheTokenGrantIsSuspendedInsideTheScope(): void {
 		$source = new TokenGrantSource();
-		$grant  = TokenGrant::fromStored(stored: ['read' => ['*']], tokenId: 'consumer-1');
+		$grant  = StoredTokenGrant::read(stored: ['read' => ['*']], tokenId: 'consumer-1');
 		$source->bind(grant: $grant);
 
 		$service = $this->serviceWithGrantSource($source);
@@ -236,7 +239,7 @@ class ObjectServiceRunAsAnonymousTest extends TestCase {
 	 */
 	public function testTheGrantIsVisibleOutsideTheScope(): void {
 		$source = new TokenGrantSource();
-		$grant  = TokenGrant::fromStored(stored: ['read' => ['*']], tokenId: 'consumer-1');
+		$grant  = StoredTokenGrant::read(stored: ['read' => ['*']], tokenId: 'consumer-1');
 		$source->bind(grant: $grant);
 
 		$this->serviceWithGrantSource($source);
@@ -254,7 +257,7 @@ class ObjectServiceRunAsAnonymousTest extends TestCase {
 	 */
 	public function testTheTokenGrantIsRestoredWhenTheCallableThrows(): void {
 		$source = new TokenGrantSource();
-		$grant  = TokenGrant::fromStored(stored: ['read' => ['*']], tokenId: 'consumer-1');
+		$grant  = StoredTokenGrant::read(stored: ['read' => ['*']], tokenId: 'consumer-1');
 		$source->bind(grant: $grant);
 
 		$service = $this->serviceWithGrantSource($source);
@@ -318,9 +321,9 @@ class ObjectServiceRunAsAnonymousTest extends TestCase {
 
 		$reflection = new ReflectionClass(ObjectService::class);
 		$service = $reflection->newInstanceWithoutConstructor();
-		$property = $reflection->getProperty('userSession');
+		$property = $reflection->getProperty('caller');
 		$property->setAccessible(true);
-		$property->setValue($service, $session);
+		$property->setValue($service, new ObjectCallerServices(userSession: $session, userManager: $this->createMock(IUserManager::class), groupManager: $this->createMock(IGroupManager::class)));
 
 		$seen = 'unset';
 		$service->runAsAnonymous(

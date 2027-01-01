@@ -28,10 +28,10 @@ declare(strict_types=1);
  * @author   Conduction Development Team <dev@conduction.nl>
  * @license  EUPL-1.2
  *
- * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 
-namespace Unit\Service\Flow\Timer;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Timer;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration;
@@ -169,6 +169,32 @@ class ServiceHoursTest extends TestCase {
 
 		$this->assertSame('2026-09-16 16:00', $due->format('Y-m-d H:i'));
 	}//end testTheLunchBreakIsNotCounted()
+
+	/**
+	 * A 2-hour term armed Friday 24 April 2026 at 16:30 skips Koningsdag (Monday 27 April) entirely and is due Tuesday at 10:30.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-a-non-working-day-is-skipped-entirely
+	 * @e2e flow-business-timers::a-non-working-day-is-skipped-entirely
+	 *
+	 * @return void
+	 */
+	public function testAPublicHolidayAfterTheWeekendIsSkippedEntirely(): void {
+		$calendar = WorkingCalendar::fromArray(
+			[
+				'slug' => 'gemeente',
+				'hoursPerWorkingDay' => 8,
+				'workingWeekdays' => $this->weekdays(),
+				'dayStartsAt' => '09:00',
+				'timezone' => 'Europe/Amsterdam',
+				'rules' => [['kind' => 'fixed', 'month' => 4, 'day' => 27, 'name' => 'koningsdag']],
+			]
+		);
+		$windows = ServiceHours::fromDeclaration(value: $this->nineToFive(), declaration: new ServiceHoursDeclaration(slug: 'gemeente', workingWeekdays: $this->weekdays()));
+
+		$due = $this->clock->frame(calendar: $calendar, windows: $windows)->due(from: new DateTimeImmutable('2026-04-24 16:30:00', new \DateTimeZone('Europe/Amsterdam')), hours: 2.0);
+
+		$this->assertSame('2026-04-28 10:30 Tuesday', $due->format('Y-m-d H:i l'));
+	}//end testAPublicHolidayAfterTheWeekendIsSkippedEntirely()
 
 	/**
 	 * Two parts of one organisation keeping different hours get different

@@ -22,6 +22,8 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\ApprovalChainAnnotationInstaller;
 use OCA\OpenRegister\Service\Task\ApprovingOutcomeSet;
 use OCA\OpenRegister\Service\Task\ChangeGateDeclaration;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -29,11 +31,12 @@ use Psr\Log\LoggerInterface;
  * Compiling a chain that gates a change instead of a transition: the gate is
  * carried onto the template, and a malformed gate or one combined with a
  * transition fails closed.
- *
- * @covers \OCA\OpenRegister\Service\ApprovalChainAnnotationInstaller
- * @uses   \OCA\OpenRegister\Service\Task\ChangeGateDeclaration
- * @uses   \OCA\OpenRegister\Service\Task\ApprovingOutcomeSet
  */
+#[CoversClass(\OCA\OpenRegister\Service\ApprovalChainAnnotationInstaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\ChangeGateDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\ApprovingOutcomeSet::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\ApprovalPositionForm::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ApprovalChainChangeGateCompileTest extends TestCase {
 
 	/**
@@ -130,4 +133,24 @@ class ApprovalChainChangeGateCompileTest extends TestCase {
 		$this->assertArrayNotHasKey('changeGate', $template);
 		$this->assertSame([], $this->log);
 	}
+
+	/**
+	 * An unknown tiers mode stops the compile before the change gate is read: one error, the tiers one.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownTiersModeStopsBeforeTheChangeGateIsRead(): void {
+		$installer = $this->installer();
+		$schema    = $this->schema(
+			chains: ['odd' => ['tiers' => 'sideways', 'gate' => ['change' => ['on' => ['delete']]], 'approvers' => [['role' => 'clerk']]]]
+		);
+
+		$this->assertNull(actual: $installer->compile(schema: $schema, chainKey: 'odd'));
+		$this->assertSame(
+			expected: [
+				['error', '[ApprovalChainAnnotationInstaller] Unknown tiers mode; the chain is not compiled.', ['chain' => 'odd', 'tiers' => 'sideways']],
+			],
+			actual: $this->log
+		);
+	}//end testAnUnknownTiersModeStopsBeforeTheChangeGateIsRead()
 }//end class

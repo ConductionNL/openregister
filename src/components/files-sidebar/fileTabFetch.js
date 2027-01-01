@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -6,6 +6,7 @@
  *
  * @spec exclude Client-side loading shared by the Files sidebar tabs.
  */
+
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
@@ -15,11 +16,12 @@ import { generateUrl } from '@nextcloud/router'
  * and `fileId`: hand a successful payload to `keep`, show the error otherwise.
  *
  * @param {object} tab The tab component instance
- * @param {string} endpoint The API path, with `{fileId}` in it
- * @param {Function} keep Receives the response's data on success
+ * @param {object} request What to load and where it goes
+ * @param {string} request.endpoint The API path, with `{fileId}` in it
+ * @param {Function} request.keep Receives the response's data on success
  * @return {Promise<Error|null>} The failure of the request, for the tab to log
  */
-export async function fetchFileTab(tab, endpoint, keep) {
+export async function fetchFileTab(tab, { endpoint, keep }) {
 	startLoading(tab)
 	try {
 		const url = generateUrl(endpoint, { fileId: tab.fileId })

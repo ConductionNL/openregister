@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
+ * @spec openspec/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Quality;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\TextSignatureMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\TextSignatureRowsInterface;
 use OCP\IAppConfig;
 
 /**
@@ -36,7 +36,7 @@ use OCP\IAppConfig;
  * Read rights are not checked here: the caller hands in only files it has
  * already resolved as readable, before anything is compared.
  *
- * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
+ * @spec openspec/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
  */
 class TextGroupFinder {
 
@@ -48,17 +48,23 @@ class TextGroupFinder {
 	public const THRESHOLD_SETTING = 'duplicates.textThreshold';
 
 	/**
+	 * The grouping. Stateless, so this class builds it itself.
+	 *
+	 * @var TextGroups
+	 */
+	private readonly TextGroups $groups;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param TextSignatureMapper $signatures The stored signatures.
-	 * @param IAppConfig          $appConfig  The app settings (the default threshold).
-	 * @param TextGroups          $groups     The grouping.
+	 * @param TextSignatureRowsInterface $signatures The stored signatures (Core port).
+	 * @param IAppConfig                 $appConfig  The app settings (the default threshold).
 	 */
 	public function __construct(
-		private readonly TextSignatureMapper $signatures,
+		private readonly TextSignatureRowsInterface $signatures,
 		private readonly IAppConfig $appConfig,
-		private readonly TextGroups $groups = new TextGroups(),
 	) {
+		$this->groups = new TextGroups();
 	}//end __construct()
 
 	/**
@@ -79,29 +85,44 @@ class TextGroupFinder {
 	 *
 	 * @throws InvalidArgumentException When the threshold lies outside 0.5 to 1.
 	 *
-	 * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
 	 */
 	public function find(array $fileIds, ?float $threshold=null): array {
 		$threshold = $this->groups->checkedThreshold(threshold: ($threshold ?? $this->configuredThreshold()));
 		$fileIds   = array_values(array_unique(array_map('intval', $fileIds)));
 		sort($fileIds);
 
-		$rows        = $this->signatures->findByFileIds(fileIds: $fileIds);
-		$signed      = [];
-		$notCompared = [];
+		$split = $this->splitBySignature(fileIds: $fileIds);
+
+		return ['groups' => $this->groups->group(files: $split['signed'], threshold: $threshold), 'notCompared' => $split['notCompared']];
+	}//end find()
+
+	/**
+	 * The files with a usable signature, by file id, and the others with why they are not compared.
+	 *
+	 * @param list<int> $fileIds The files, unique and in ascending order.
+	 *
+	 * @return array{
+	 *     signed: array<int, array{signature: mixed, textSha256: string, created: null}>,
+	 *     notCompared: list<array{fileId: int, reason: string}>
+	 * } The two sets.
+	 */
+	private function splitBySignature(array $fileIds): array {
+		$rows  = $this->signatures->findByFileIds(fileIds: $fileIds);
+		$split = ['signed' => [], 'notCompared' => []];
 		foreach ($fileIds as $fileId) {
 			$row    = ($rows[$fileId] ?? null);
 			$values = $row?->getSignatureValues();
 			if ($values !== null) {
-				$signed[$fileId] = ['signature' => $values, 'textSha256' => (string)$row->getTextSha256(), 'created' => null];
+				$split['signed'][$fileId] = ['signature' => $values, 'textSha256' => (string)$row->getTextSha256(), 'created' => null];
 				continue;
 			}
 
-			$notCompared[] = ['fileId' => $fileId, 'reason' => self::reason(shingleCount: $row?->getShingleCount())];
+			$split['notCompared'][] = ['fileId' => $fileId, 'reason' => self::reason(shingleCount: $row?->getShingleCount())];
 		}
 
-		return ['groups' => $this->groups->group(files: $signed, threshold: $threshold), 'notCompared' => $notCompared];
-	}//end find()
+		return $split;
+	}//end splitBySignature()
 
 	/**
 	 * Why a file without a usable signature was not compared.

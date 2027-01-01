@@ -50,6 +50,13 @@ class SchemaImportService implements SchemaImportServiceInterface {
 	private array $importers = [];
 
 	/**
+	 * The deprecated dialect routes, aliased onto the preset providers.
+	 *
+	 * @var PresetDialectAliases
+	 */
+	private readonly PresetDialectAliases $aliases;
+
+	/**
 	 * Constructor.
 	 *
 	 * Registers the bundled Schema.org and GGM importers over the committed,
@@ -58,12 +65,20 @@ class SchemaImportService implements SchemaImportServiceInterface {
 	 *
 	 * @param DialectDetector $detector The dialect detector.
 	 * @param ThreeWayMerge   $merge    The pure three-way merge.
+	 * @param SchemaDialectImporter|null $jsonSchemaImporter The live JSON Schema importer (dialect json-schema), passed by ServiceRegistrar.
+	 * @param SchemaDialectImporter|null $openApiImporter    The live OpenAPI importer (dialect openapi), passed by ServiceRegistrar.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) BundledImporters is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	public function __construct(
 		private readonly DialectDetector $detector,
 		private readonly ThreeWayMerge $merge,
+		private readonly ?SchemaDialectImporter $jsonSchemaImporter=null,
+		private readonly ?SchemaDialectImporter $openApiImporter=null,
 	) {
-		foreach (BundledImporters::bundled() as $importer) {
+		$this->aliases = new PresetDialectAliases();
+		$live = array_filter([$this->jsonSchemaImporter, $this->openApiImporter]);
+		foreach ([...BundledImporters::bundled(), ...$live] as $importer) {
 			$this->register(importer: $importer);
 		}
 	}//end __construct()
@@ -126,12 +141,13 @@ class SchemaImportService implements SchemaImportServiceInterface {
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
+	#[\Override]
 	public function discover(string $dialect, string $query): array {
-		$importer = $this->importerFor(dialect: $dialect);
+		$result = $this->aliases->browse(importer: $this->importerFor(dialect: $dialect), query: $query);
 		return [
 			'dialect' => $dialect,
-			'snapshotVersion' => $importer->snapshotVersion(),
-			'results' => $importer->discover($query),
+			'snapshotVersion' => $result->upstreamVersion->version,
+			'results' => $result->items,
 		];
 	}//end discover()
 
@@ -146,11 +162,13 @@ class SchemaImportService implements SchemaImportServiceInterface {
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
+	#[\Override]
 	public function snapshotInfo(string $dialect): array {
-		$importer = $this->importerFor(dialect: $dialect);
+		$version = $this->aliases->upstreamVersion(importer: $this->importerFor(dialect: $dialect));
 		return [
 			'dialect' => $dialect,
-			'snapshotVersion' => $importer->snapshotVersion(),
+			'snapshotVersion' => $version->version,
+			'upstreamVersion' => $version->toArray(),
 		];
 	}//end snapshotInfo()
 
@@ -167,8 +185,10 @@ class SchemaImportService implements SchemaImportServiceInterface {
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
+	#[\Override]
 	public function import(string $dialect, string $reference, ImportOptions $options): ImportedSchema {
-		return $this->importerFor(dialect: $dialect)->import($reference, $options);
+		$importer = $this->importerFor(dialect: $dialect);
+		return $importer->import($this->aliases->reference(importer: $importer, reference: $reference), $options);
 	}//end import()
 
 	/**
@@ -182,10 +202,11 @@ class SchemaImportService implements SchemaImportServiceInterface {
 	 * @throws SchemaImportException When the objecttype is unknown to the upload.
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
+	 *
 	 */
+	#[\Override]
 	public function importGgmUpload(GgmUpload $upload, ImportOptions $options): ImportedSchema {
-		$importer = new GgmImporter(GgmSnapshot::fromNormalised($upload->normalised), $upload->sourceLabel);
-		return $importer->import($upload->reference, $options);
+		return (new GgmUploadImport(aliases: $this->aliases))->import(upload: $upload, options: $options);
 	}//end importGgmUpload()
 
 	/**
@@ -200,7 +221,11 @@ class SchemaImportService implements SchemaImportServiceInterface {
 	 * @throws SchemaImportException When the dialect cannot be resolved (422).
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DialectDetector is a stateless helper over its arguments; there is nothing to inject.
+	 * SchemaImportException is built through its named constructor.
 	 */
+	#[\Override]
 	public function resolveUploadDialect(array $document, ?string $explicitDialect): string {
 		if ($explicitDialect !== null && $explicitDialect !== '') {
 			return $this->supportedExplicitDialect(explicitDialect: $explicitDialect);
@@ -222,6 +247,9 @@ class SchemaImportService implements SchemaImportServiceInterface {
 	 * @return string The dialect.
 	 *
 	 * @throws SchemaImportException When the dialect is not supported (422).
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DialectDetector is a stateless helper over its arguments; there is nothing to inject.
+	 * SchemaImportException is built through its named constructor.
 	 */
 	private function supportedExplicitDialect(string $explicitDialect): string {
 		if (in_array($explicitDialect, DialectDetector::supportedDialects(), true) === false) {
@@ -243,10 +271,16 @@ class SchemaImportService implements SchemaImportServiceInterface {
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
+	#[\Override]
 	public function previewUpdateFromSource(SourceUpdate $update): array {
 		$fresh = $this->freshImport(importSource: $update->importSource);
 		$baseline = $this->baselineOf(importSource: $update->importSource);
-		$merge = new MergeInstruction(baseline: $baseline, current: $update->currentProperties, incoming: $fresh->properties, resolved: $update->resolvedConflicts);
+		$merge = new MergeInstruction(
+			baseline: $baseline,
+			current: $update->currentProperties,
+			incoming: $fresh->properties,
+			resolved: $update->resolvedConflicts
+		);
 		return $this->merge->compute($merge) + ['incomingSource' => $fresh->importSource, 'jsonld' => $fresh->jsonld];
 	}//end previewUpdateFromSource()
 
@@ -266,7 +300,7 @@ class SchemaImportService implements SchemaImportServiceInterface {
 			throw new SchemaImportException(message: 'Schema has no recorded import source to update from.', httpStatus: 422);
 		}
 
-		return $this->import(dialect: $dialect, reference: $reference, options: new ImportOptions());
+		return $this->import(dialect: $dialect, reference: $reference, options: new ImportOptions(record: []));
 	}//end freshImport()
 
 	/**

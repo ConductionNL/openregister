@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
  */
 
 declare(strict_types=1);
@@ -33,6 +33,7 @@ use OCA\OpenRegister\Exception\DuplicateBlockedException;
 use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Exception\ObjectExistsException;
 use OCA\OpenRegister\Exception\ValidationException;
+use OCA\OpenRegister\Kernel\Contracts\Core\FormPayloadFindingsInterface;
 use Opis\JsonSchema\Errors\ErrorFormatter;
 use Opis\JsonSchema\Errors\ValidationError;
 use Opis\JsonSchema\ValidationResult;
@@ -41,9 +42,9 @@ use Throwable;
 /**
  * The four save-path dialects, answered in one.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
  */
-class FormPayloadFindings {
+class FormPayloadFindings implements FormPayloadFindingsInterface {
 
 	/**
 	 * The findings of an opis validation result; empty when valid.
@@ -53,8 +54,9 @@ class FormPayloadFindings {
 	 *
 	 * @return array<int, array{property: string, code: string, message: string, write?: string}> The findings.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
+	#[\Override]
 	public function fromResult(ValidationResult $result, ?string $write = null): array {
 		$error = $result->error();
 		if ($result->isValid() === true || $error === null) {
@@ -72,8 +74,9 @@ class FormPayloadFindings {
 	 *
 	 * @return array<int, array{property: string, code: string, message: string, write?: string}> The findings.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
+	#[\Override]
 	public function fromThrowable(Throwable $exception, ?string $write = null): array {
 		return $this->tagged(findings: $this->throwableFindings(exception: $exception), write: $write);
 	}//end fromThrowable()
@@ -85,8 +88,9 @@ class FormPayloadFindings {
 	 *
 	 * @return bool True for a refusal of what was filled in.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-writing-several-objects-must-commit-all-or-none
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-writing-several-objects-must-commit-all-or-none
 	 */
+	#[\Override]
 	public function isPayloadRefusal(Throwable $exception): bool {
 		return $exception instanceof ValidationException
 			|| $exception instanceof CustomValidationException

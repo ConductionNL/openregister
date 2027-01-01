@@ -17,31 +17,32 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Listener;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Listener\CommentsEntityListener;
 use OCA\OpenRegister\Service\CommentsCollectionCatalog;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Comments\CommentsEntityEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Listener\CommentsEntityListener
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- */
+#[CoversClass(\OCA\OpenRegister\Listener\CommentsEntityListener::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class CommentsEntityListenerBehaviourTest extends TestCase {
 
 	/**
 	 * Capture the existence callback the listener registers.
 	 *
-	 * @param MagicMapperInterface $mapper The mapper.
+	 * @param ObjectReaderInterface $mapper The mapper.
 	 * @param LoggerInterface      $logger The logger.
 	 *
 	 * @return callable
 	 */
-	private function registeredCallback(MagicMapperInterface $mapper, LoggerInterface $logger): callable {
+	private function registeredCallback(ObjectReaderInterface $mapper, LoggerInterface $logger): callable {
 		$captured = null;
 		$event = $this->createMock(CommentsEntityEvent::class);
 		$event->expects($this->once())
@@ -62,7 +63,7 @@ class CommentsEntityListenerBehaviourTest extends TestCase {
 	}
 
 	public function testAnExistingObjectIsReportedAsExisting(): void {
-		$mapper = $this->createMock(MagicMapperInterface::class);
+		$mapper = $this->createMock(ObjectReaderInterface::class);
 		$mapper->expects($this->once())->method('find')->with('uuid-1')->willReturn(new ObjectEntity());
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('debug');
@@ -73,7 +74,7 @@ class CommentsEntityListenerBehaviourTest extends TestCase {
 	}
 
 	public function testAMissingObjectIsReportedAsAbsentAndLogged(): void {
-		$mapper = $this->createMock(MagicMapperInterface::class);
+		$mapper = $this->createMock(ObjectReaderInterface::class);
 		$mapper->method('find')->willThrowException(new DoesNotExistException('gone'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())
@@ -86,7 +87,7 @@ class CommentsEntityListenerBehaviourTest extends TestCase {
 	}
 
 	public function testAnUnrelatedEventTouchesNothing(): void {
-		$mapper = $this->createMock(MagicMapperInterface::class);
+		$mapper = $this->createMock(ObjectReaderInterface::class);
 		$mapper->expects($this->never())->method('find');
 		$event = $this->createMock(Event::class);
 

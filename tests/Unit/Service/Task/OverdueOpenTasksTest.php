@@ -18,19 +18,21 @@ use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\OverdueTaskSourceInterface;
 use OCA\OpenRegister\Service\Task\OverdueOpenTasks;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Task\OverdueOpenTasks
- * @uses   \OCA\OpenRegister\Db\TaskInboxAudience
- * @uses   \OCA\OpenRegister\Db\TaskInboxCriteria
- * @uses   \OCA\OpenRegister\Db\TaskInboxDueWindow
- * @uses   \OCA\OpenRegister\Db\TaskInboxFilter
- * @uses   \OCA\OpenRegister\Db\TaskInboxOrder
- * @uses   \OCA\OpenRegister\Db\TaskInboxSelection
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- */
+#[CoversClass(\OCA\OpenRegister\Service\Task\OverdueOpenTasks::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxAudience::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxCriteria::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxDueWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxAnchor::class)]
 final class OverdueOpenTasksTest extends TestCase {
 
 	/**
@@ -57,15 +59,15 @@ final class OverdueOpenTasksTest extends TestCase {
 		$source = new OverdueOpenTasks(tasks: $mapper);
 
 		self::assertInstanceOf(OverdueTaskSourceInterface::class, $source);
-		self::assertSame(expected: [$task], actual: $source->overdueOpenTasks(now: $now, page: $page));
-		self::assertSame(expected: $page, actual: $given);
-		self::assertSame(expected: OverdueOpenTasks::SWEEP_UID, actual: $captured->uid);
-		self::assertSame(expected: '__openregister_task_sweep__', actual: $captured->uid);
-		self::assertTrue(condition: $captured->isAdmin);
-		self::assertSame(expected: TaskInboxCriteria::SCOPE_ALL, actual: $captured->scope);
-		self::assertFalse(condition: $captured->isTerminal);
-		self::assertSame(expected: $now, actual: $captured->overdueAt);
-		self::assertSame(expected: TaskInboxCriteria::SORT_CREATED, actual: $captured->sort);
+		self::assertSame([$task], $source->overdueOpenTasks(now: $now, page: $page));
+		self::assertSame($page, $given);
+		self::assertSame(OverdueOpenTasks::SWEEP_UID, $captured->uid);
+		self::assertSame('__openregister_task_sweep__', $captured->uid);
+		self::assertTrue($captured->isAdmin);
+		self::assertSame(TaskInboxCriteria::SCOPE_ALL, $captured->scope);
+		self::assertFalse($captured->isTerminal);
+		self::assertSame($now, $captured->overdueAt);
+		self::assertSame(TaskInboxCriteria::SORT_CREATED, $captured->sort);
 	}//end testItAsksTheInboxForOpenOverdueTasksAsAnAdminSweep()
 
 	/**

@@ -41,12 +41,14 @@ use OCA\OpenRegister\Service\Portal\PortalSubject;
 use OCA\OpenRegister\Service\Portal\PortalSubjectAssertion;
 use OCA\OpenRegister\Service\Portal\PortalTaskDeliveryService;
 use OCA\OpenRegister\Service\Portal\PortalTaskService;
+use OCA\OpenRegister\Service\Portal\TaskCompletionCommand;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\PortalTaskControllerFactory;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -169,10 +171,10 @@ class PortalTaskControllerA24GoldenTest extends TestCase {
 	 *
 	 * @param callable $route The route.
 	 *
-	 * @dataProvider deliveryRoutes
 	 *
 	 * @return void
 	 */
+	#[DataProvider('deliveryRoutes')]
 	public function testDeliveryWithoutSession(callable $route): void {
 		$this->expectOutboxUntouched();
 		$response = $route($this->controller(uid: null, groups: $this->groupBackend(answer: true)));
@@ -185,10 +187,10 @@ class PortalTaskControllerA24GoldenTest extends TestCase {
 	 *
 	 * @param callable $route The route.
 	 *
-	 * @dataProvider deliveryRoutes
 	 *
 	 * @return void
 	 */
+	#[DataProvider('deliveryRoutes')]
 	public function testDeliveryForNonAdmins(callable $route): void {
 		$this->expectOutboxUntouched();
 		$backends = [$this->groupBackend(answer: false), $this->groupBackend(answer: new Exception('ldap')), null];
@@ -304,20 +306,30 @@ class PortalTaskControllerA24GoldenTest extends TestCase {
 	}//end testAllowedReads()
 
 	/**
+	 * Raw answers params and what the service receives from each.
+	 *
+	 * @return array<string, array{0: mixed, 1: array<string, mixed>}>
+	 */
+	public static function rawAnswers(): array {
+		return [
+			'a JSON object string' => ['{"a":1}', ['a' => 1]],
+			'an array'             => [['b' => 2], ['b' => 2]],
+			'invalid JSON'         => ['not json', []],
+			'a JSON scalar string' => ['7', []],
+			'an integer'           => [5, []],
+			'null'                 => [null, []],
+		];
+	}//end rawAnswers()
+
+	/**
 	 * Answers: JSON string, array, invalid JSON and other types; single-slot uploads.
 	 *
 	 * @param mixed                $raw      The raw answers param.
 	 * @param array<string, mixed> $expected The answers the service receives.
 	 *
-	 * @testWith ["{\"a\":1}", {"a": 1}]
-	 *           [{"b": 2}, {"b": 2}]
-	 *           ["not json", []]
-	 *           ["7", []]
-	 *           [5, []]
-	 *           [null, []]
-	 *
 	 * @return void
 	 */
+	#[DataProvider('rawAnswers')]
 	public function testCompleteNormalisesInput(mixed $raw, array $expected): void {
 		$subject = new PortalSubject(subjectRef: 'sub-1');
 		$this->assertion->method('resolve')->willReturn($subject);
@@ -331,14 +343,16 @@ class PortalTaskControllerA24GoldenTest extends TestCase {
 		$task = new Task();
 		$this->portal->expects($this->once())->method('complete')
 			->with(
-				$subject,
-				't-1',
 				$this->equalTo(
-					new PortalCompletion(
-						answers: $expected,
-						comment: 'c',
-						files: [['name' => 'b.txt', 'type' => 'text/plain', 'size' => 3, 'tmp_name' => '/tmp/b', 'error' => 0]],
-						outcome: 'approve'
+					new TaskCompletionCommand(
+						subject: $subject,
+						uuid: 't-1',
+						completion: new PortalCompletion(
+							answers: $expected,
+							comment: 'c',
+							files: [['name' => 'b.txt', 'type' => 'text/plain', 'size' => 3, 'tmp_name' => '/tmp/b', 'error' => 0]],
+							outcome: 'approve'
+						)
 					)
 				)
 			)
@@ -371,15 +385,15 @@ class PortalTaskControllerA24GoldenTest extends TestCase {
 		);
 		$this->portal->expects($this->once())->method('complete')
 			->with(
-				$this->anything(),
-				't-1',
-				$this->equalTo(
-					new PortalCompletion(
-						answers: [],
-						comment: null,
-						files: [['name' => 'a.pdf', 'type' => 'p', 'size' => 1, 'tmp_name' => '/a', 'error' => 0]],
-						outcome: PortalTaskService::DEFAULT_OUTCOME
-					)
+				$this->callback(
+					fn (TaskCompletionCommand $command): bool => $command->uuid === 't-1'
+						&& $command->viaApp === ''
+						&& $command->completion == new PortalCompletion(
+							answers: [],
+							comment: null,
+							files: [['name' => 'a.pdf', 'type' => 'p', 'size' => 1, 'tmp_name' => '/a', 'error' => 0]],
+							outcome: PortalTaskService::DEFAULT_OUTCOME
+						)
 				)
 			)
 			->willReturn(new Task());

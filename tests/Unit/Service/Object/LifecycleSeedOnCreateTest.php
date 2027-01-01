@@ -30,32 +30,31 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Object;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\SaveObject;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Service\Object\SaveObject
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveLookups
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveCallFrame
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveCallStack
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceStrictness
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceEvents
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceExistence
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceFilterGuard
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceValidator
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferencePropertyRun
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceText
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\RegisterReferenceLookup
- */
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveCallFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveCallStack::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceStrictness::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceExistence::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceFilterGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferencePropertyRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceText::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\RegisterReferenceLookup::class)]
 class LifecycleSeedOnCreateTest extends TestCase {
 	private const PARENT = '00000000-0000-0000-0000-000000000000';
 
@@ -84,9 +83,9 @@ class LifecycleSeedOnCreateTest extends TestCase {
 	/**
 	 * Schema mock whose annotation declares the object-form initial + graph.
 	 */
-	private function schema(): Schema&MockObject {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn(
+	private function schema(): Schema {
+		$schema = new Schema();
+		$schema->setConfiguration(
 			[
 				'x-openregister-lifecycle' => [
 					'field' => 'status',
@@ -178,8 +177,8 @@ class LifecycleSeedOnCreateTest extends TestCase {
 	public function testLiteralStringInitialIsNotSeeded(): void {
 		$this->mapper->expects($this->never())->method('find');
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn(
+		$schema = new Schema();
+		$schema->setConfiguration(
 			[
 				'x-openregister-lifecycle' => [
 					'field' => 'status',
@@ -201,8 +200,8 @@ class LifecycleSeedOnCreateTest extends TestCase {
 	public function testIncompleteInitialIsNotSeededAndPropertyNamesTheField(): void {
 		$this->mapper->method('find')->willReturn($this->parent(self::S1));
 		$seed = function (array $annotation): array {
-			$schema = $this->createMock(Schema::class);
-			$schema->method('getConfiguration')->willReturn(['x-openregister-lifecycle' => $annotation]);
+			$schema = new Schema();
+			$schema->setConfiguration(['x-openregister-lifecycle' => $annotation]);
 			return $this->sut->seedLifecycleFieldOnCreate($schema, ['caseType' => self::PARENT]);
 		};
 

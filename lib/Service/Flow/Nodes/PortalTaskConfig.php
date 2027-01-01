@@ -23,7 +23,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
+ * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\OpenRegister\Service\Flow\Nodes;
 use DateTime;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Service\Flow\FlowAdvanceBudget;
-use OCA\OpenRegister\Service\Flow\FlowTaskBridge;
+use OCA\OpenRegister\Service\Flow\FlowTaskNodeBridgeInterface;
 use OCA\OpenRegister\Service\Flow\FlowValueTemplate;
 use OCA\OpenRegister\Service\Portal\PortalPartyResolver;
 use OCP\IL10N;
@@ -45,14 +45,6 @@ use UnexpectedValueException;
  * @SuppressWarnings(PHPMD.StaticAccess) FlowValueTemplate and FlowAdvanceBudget
  * are stateless helpers over values; a factory to call them would add a
  * dependency to say the same thing.
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) The sum of many small
- * readers, each a default-or-refuse over one key; the same shape and the same
- * justification as UserTaskConfig, which sits just under the threshold only
- * because it has no upload vocabulary.
- * @SuppressWarnings(PHPMD.TooManyPublicMethods) One reader per config key
- * family the node consumes (role, upload, reason, outcome, heartbeat, slot);
- * folding them into fewer readers would put the vocabulary back into the
- * node, which is the split this class exists to keep.
  */
 final class PortalTaskConfig {
 	use TaskConfigReadingsTrait;
@@ -124,7 +116,7 @@ final class PortalTaskConfig {
 	 *
 	 * @throws UnexpectedValueException When the config is refused.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
 	 */
 	public function validate(array $config): void {
 		if (trim((string)($config['title'] ?? '')) === '') {
@@ -202,7 +194,7 @@ final class PortalTaskConfig {
 	 *
 	 * @return string The role; `initiator` by default.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
 	 */
 	public function partyRole(array $config): string {
 		$role = trim((string)($config['partyRole'] ?? ''));
@@ -221,7 +213,7 @@ final class PortalTaskConfig {
 	 *
 	 * @return array{required: bool, maxFiles: int, acceptedTypes: array<int, string>, maxSizeBytes: int|null} The constraints.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-an-upload-completion-lands-as-a-file-attachment-on-the-case-object
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-an-upload-completion-lands-as-a-file-attachment-on-the-case-object
 	 */
 	public function uploadConstraints(array $config): array {
 		$maxFiles = 1;
@@ -229,18 +221,30 @@ final class PortalTaskConfig {
 			$maxFiles = max(1, (int)$config['uploadMaxFiles']);
 		}
 
-		$maxBytes = null;
-		if (is_numeric($config['uploadMaxSizeMb'] ?? null) === true && (float)$config['uploadMaxSizeMb'] > 0) {
-			$maxBytes = (int)round((float)$config['uploadMaxSizeMb'] * 1024 * 1024);
-		}
-
 		return [
 			'required' => $this->truthy(value: ($config['uploadRequired'] ?? false)),
 			'maxFiles' => $maxFiles,
 			'acceptedTypes' => $this->common->listOf(value: ($config['uploadAcceptedTypes'] ?? null)),
-			'maxSizeBytes' => $maxBytes,
+			'maxSizeBytes' => self::maxBytesOf(config: $config),
 		];
 	}//end uploadConstraints()
+
+	/**
+	 * The largest upload in bytes, from the configured size in megabytes; null when none is set.
+	 *
+	 * @param array<string, mixed> $config The node config.
+	 *
+	 * @return integer|null The bound in bytes.
+	 *
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-an-upload-completion-lands-as-a-file-attachment-on-the-case-object
+	 */
+	private static function maxBytesOf(array $config): ?int {
+		if (is_numeric($config['uploadMaxSizeMb'] ?? null) === false || (float)$config['uploadMaxSizeMb'] <= 0) {
+			return null;
+		}
+
+		return (int)round((float)$config['uploadMaxSizeMb'] * 1024.0 * 1024.0);
+	}//end maxBytesOf()
 
 	/**
 	 * The task fields for one ask, templated against the representative item.
@@ -258,39 +262,79 @@ final class PortalTaskConfig {
 	 *
 	 * @return array<string, mixed> The creation payload.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
 	 */
 	public function taskData(PortalTaskRound $round, string $nodeType): array {
-		$config = $round->config;
 		$json = $this->common->representativeJson(items: $round->items);
-		$partyReference = $round->partyReference();
 
-		$data = [
-			'title' => $this->renderedTitle(config: $config, items: $round->items),
-			'description' => $this->common->renderedOrNull(value: ($config['description'] ?? null), json: $json),
-			'state' => Task::STATE_ACTIVE,
-			'performerType' => Task::PERFORMER_EXTERNAL,
-			'priority' => 'normal',
-			'assignee' => $partyReference,
+		return array_merge(
+			$this->heading(round: $round, json: $json),
+			['state' => Task::STATE_ACTIVE, 'performerType' => Task::PERFORMER_EXTERNAL, 'priority' => 'normal'],
+			['assignee' => $round->partyReference()],
+			$this->deadlines(config: $round->config, json: $json),
+			['metadata' => $this->metadata(round: $round, nodeType: $nodeType)],
+			$this->common->subjectAnchor(json: $json)
+		);
+	}//end taskData()
+
+	/**
+	 * The task's title and description, rendered from the configuration.
+	 *
+	 * @param PortalTaskRound      $round The ask.
+	 * @param array<string, mixed> $json  The representative record, for rendering.
+	 *
+	 * @return array<string, mixed> The `title` and `description` fields.
+	 *
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
+	 */
+	private function heading(PortalTaskRound $round, array $json): array {
+		return [
+			'title' => $this->renderedTitle(config: $round->config, items: $round->items),
+			'description' => $this->common->renderedOrNull(value: ($round->config['description'] ?? null), json: $json),
+		];
+	}//end heading()
+
+	/**
+	 * The task's due and expiry times, rendered from the configuration, and what happens on a timeout or rejection.
+	 *
+	 * @param array<string, mixed> $config The node configuration.
+	 * @param array<string, mixed> $json   The representative record, for rendering.
+	 *
+	 * @return array<string, mixed> The `dueAt`, `expiresAt`, `onTimeout` and `onReject` fields.
+	 *
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
+	 */
+	private function deadlines(array $config, array $json): array {
+		return [
 			'dueAt' => $this->common->renderedOrNull(value: ($config['dueAt'] ?? null), json: $json),
 			'expiresAt' => $this->common->renderedOrNull(value: ($config['expiresAt'] ?? null), json: $json),
 			'onTimeout' => $this->behaviourOrNull(value: ($config['onTimeout'] ?? '')),
 			'onReject' => $this->behaviourOrNull(value: ($config['onReject'] ?? '')),
-			'metadata' => [
-				'flowNodeType' => $nodeType,
-				'flowNode' => $round->nodeId(),
-				'outcomeKey' => $this->outcomeKey(config: $config),
-				'partyRole' => $this->partyRole(config: $config),
-				'partyReference' => $partyReference,
-				'cycle' => $round->cycle(),
-				'previousTaskUuid' => $round->previousTaskUuid(),
-				'reaskReason' => $round->reason(),
-				'upload' => $this->uploadConstraints(config: $config),
-			],
 		];
+	}//end deadlines()
 
-		return array_merge($data, $this->common->subjectAnchor(json: $json));
-	}//end taskData()
+	/**
+	 * The task's metadata: which node asked, for which outcome and party, in which cycle and why.
+	 *
+	 * @param PortalTaskRound $round    The ask.
+	 * @param string          $nodeType The node's catalogue id.
+	 *
+	 * @return array<string, mixed> The metadata block.
+	 */
+	private function metadata(PortalTaskRound $round, string $nodeType): array {
+		$config = $round->config;
+		return [
+			'flowNodeType' => $nodeType,
+			'flowNode' => $round->nodeId(),
+			'outcomeKey' => $this->outcomeKey(config: $config),
+			'partyRole' => $this->partyRole(config: $config),
+			'partyReference' => $round->partyReference(),
+			'cycle' => $round->cycle(),
+			'previousTaskUuid' => $round->previousTaskUuid(),
+			'reaskReason' => $round->reason(),
+			'upload' => $this->uploadConstraints(config: $config),
+		];
+	}//end metadata()
 
 	/**
 	 * What the node remembers in its resume slot once a task exists.
@@ -305,13 +349,13 @@ final class PortalTaskConfig {
 	 *
 	 * @return array<string, mixed> The slot values.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-a-re-ask-creates-a-new-task-carrying-a-mandatory-reason
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-re-ask-creates-a-new-task-carrying-a-mandatory-reason
 	 */
 	public function slotValues(PortalTaskRound $round, string $taskUuid): array {
 		return [
-			FlowTaskBridge::SLOT_TASK_UUID => $taskUuid,
-			FlowTaskBridge::SLOT_ASKED_AT => (new DateTime())->format('c'),
-			FlowTaskBridge::SLOT_ADVANCE => FlowAdvanceBudget::fromConfig(config: $round->config)->toStored(),
+			FlowTaskNodeBridgeInterface::SLOT_TASK_UUID => $taskUuid,
+			FlowTaskNodeBridgeInterface::SLOT_ASKED_AT => (new DateTime())->format('c'),
+			FlowTaskNodeBridgeInterface::SLOT_ADVANCE => FlowAdvanceBudget::fromConfig(config: $round->config)->toStored(),
 			'assignee' => $round->partyReference(),
 			'title' => $this->renderedTitle(config: $round->config, items: $round->items),
 			self::SLOT_CYCLE => $round->cycle(),
@@ -328,7 +372,7 @@ final class PortalTaskConfig {
 	 *
 	 * @return string The reason, trimmed; '' when the field is absent or empty.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-a-re-ask-creates-a-new-task-carrying-a-mandatory-reason
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-re-ask-creates-a-new-task-carrying-a-mandatory-reason
 	 */
 	public function reasonFrom(array $config, array $items): string {
 		$rendered = FlowValueTemplate::render(
@@ -349,7 +393,7 @@ final class PortalTaskConfig {
 	 *
 	 * @return string The dotted field path; `reason` by default.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-a-re-ask-creates-a-new-task-carrying-a-mandatory-reason
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-re-ask-creates-a-new-task-carrying-a-mandatory-reason
 	 */
 	public function reasonField(array $config): string {
 		$field = trim((string)($config['reasonField'] ?? ''));
@@ -367,7 +411,7 @@ final class PortalTaskConfig {
 	 *
 	 * @return string The object uuid, or '' when the item names none.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
 	 */
 	public function subjectObjectUuid(array $items): string {
 		return (string)($this->common->subjectAnchor(json: $this->common->representativeJson(items: $items))['objectUuid'] ?? '');

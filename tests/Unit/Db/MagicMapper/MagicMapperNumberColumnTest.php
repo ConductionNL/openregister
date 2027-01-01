@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use Doctrine\DBAL\Platforms\MySQLPlatform;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift;
@@ -61,9 +62,7 @@ class MagicMapperNumberColumnTest extends TestCase {
 		$reflection = new ReflectionClass(MagicMapper::class);
 		$mapper = $reflection->newInstanceWithoutConstructor();
 		foreach (['db' => $this->db, 'config' => $config, 'logger' => $this->createMock(LoggerInterface::class), 'container' => $this->createMock(ContainerInterface::class)] as $name => $value) {
-			$property = $reflection->getProperty($name);
-			$property->setAccessible(true);
-			$property->setValue($mapper, $value);
+			MagicMapperFields::set($name, $mapper, $value);
 		}
 
 		return $mapper;
@@ -112,7 +111,7 @@ class MagicMapperNumberColumnTest extends TestCase {
 		$column = $this->column('weight', ['type' => 'number']);
 		$schema = $this->schema(properties: ['weight' => ['type' => 'number']]);
 
-		$prepared = $this->call($mapper, 'prepareObjectDataForTable', [['weight' => 0.005], new \OCA\OpenRegister\Db\RegisterSchema($this->createMock(Register::class), $schema)]);
+		$prepared = $this->call($mapper, 'prepareObjectDataForTable', [['weight' => 0.005], new \OCA\OpenRegister\Db\RegisterSchema(new Register(), $schema)]);
 
 		$this->assertSame(0.005, $prepared['weight']);
 		// What a DECIMAL(20,6) column returns for 0.005, read back the way every magic-table read does.

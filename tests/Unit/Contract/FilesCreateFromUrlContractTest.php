@@ -21,7 +21,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/files-create-from-url/specs
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -34,14 +34,17 @@ namespace OCA\OpenRegister\Tests\Unit\Contract;
 use OCA\OpenRegister\Service\File\FetchedFile;
 use OCA\OpenRegister\Service\File\UrlFetchRefused;
 use OCA\OpenRegister\Tests\Unit\Support\DeclaredRoutes;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The route, the request body, the success metadata and the failure body.
- *
- * @covers \OCA\OpenRegister\Service\File\FetchedFile
- * @covers \OCA\OpenRegister\Service\File\UrlFetchRefused
  */
+#[CoversClass(\OCA\OpenRegister\Service\File\FetchedFile::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\UrlFetchRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\Support\StandardProtocolPaths::class)]
 class FilesCreateFromUrlContractTest extends TestCase {
 
 	private const OPENAPI = __DIR__ . '/../../../openapi.json';

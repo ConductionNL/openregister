@@ -4,7 +4,7 @@
  * Registers a consuming app as its own identity-only Doriath application.
  *
  * GenericInitializeSettings (lib/AppHost) types against this interface;
- * ContractBindings aliases it to DoriathApplicationRegistrar.
+ * IntegrationWiring aliases it to DoriathApplicationRegistrar.
  *
  * @category Service
  * @package  OCA\OpenRegister\Service\Credential

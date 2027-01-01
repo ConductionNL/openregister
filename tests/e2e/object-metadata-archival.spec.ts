@@ -240,7 +240,15 @@ async function expectedDisposalText(page: Page, created: string): Promise<string
 	return page.evaluate((iso) => {
 		const date = new Date(iso)
 		date.setUTCFullYear(date.getUTCFullYear() + 10)
-		return date.toLocaleDateString(undefined, {
+		// The page formats in the reader's Nextcloud locale (`data-locale`, as
+		// @nextcloud/l10n's getCanonicalLocale reads it), not the browser's: a
+		// Dutch reader in an en-US browser sees 07-12-2036, not 12/07/2036.
+		const locale = (
+			document.documentElement.dataset.locale
+			|| document.documentElement.lang
+			|| 'en'
+		).replace('_', '-')
+		return date.toLocaleDateString(locale, {
 			day: '2-digit',
 			month: '2-digit',
 			year: 'numeric',

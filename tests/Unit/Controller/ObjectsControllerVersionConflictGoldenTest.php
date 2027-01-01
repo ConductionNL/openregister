@@ -31,6 +31,8 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -42,29 +44,31 @@ use RuntimeException;
  * Golden test for the version check on a write: what it refuses, what the 409 says and what the trail records.
  *
  * Set UPDATE_GOLDEN=1 to rewrite fixtures/objects-version-conflict-golden.json.
- *
- * @covers \OCA\OpenRegister\Controller\ObjectsController
- * @covers \OCA\OpenRegister\Controller\Support\ConflictTrail
- * @covers \OCA\OpenRegister\Controller\Support\ObjectVersionGuard
- * @covers \OCA\OpenRegister\Controller\Support\SentWrite
- * @covers \OCA\OpenRegister\Controller\Support\VersionClaim
- * @covers \OCA\OpenRegister\Controller\Support\VersionMismatch
- * @uses   \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses   \OCA\OpenRegister\Controller\Support\GeoServices
- * @uses   \OCA\OpenRegister\Controller\Support\LinkedDataServices
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectGovernanceServices
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectStore
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectTransfer
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectsControllerServices
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectsExtensions
- * @uses   \OCA\OpenRegister\Db\AuditTrail
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Object\RefusedWrite
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectsController::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ConflictTrail::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectVersionGuard::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\SentWrite::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\VersionClaim::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\VersionMismatch::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GeoServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\LinkedDataServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectGovernanceServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectStore::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectTransfer::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectsExtensions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RefusedWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\LazyObjectTransfer::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ObjectsControllerVersionConflictGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/objects-version-conflict-golden.json';
 	private const STORED = '2026-05-05T10:00:00+00:00';
@@ -119,7 +123,7 @@ class ObjectsControllerVersionConflictGoldenTest extends TestCase {
 		});
 		$controller = $this->controller(self::OLDER, '', $report);
 
-		$this->compare('report', $this->answer($controller, $this->createMock(Schema::class)));
+		$this->compare('report', $this->answer($controller, new Schema()));
 	}
 
 	public function testAnUnparsableClaimHasNoInterveningChanges(): void {
@@ -129,7 +133,7 @@ class ObjectsControllerVersionConflictGoldenTest extends TestCase {
 		});
 		$controller = $this->controller('not a date', '', $report);
 
-		$this->compare('report unparsable claim', $this->answer($controller, $this->createMock(Schema::class)));
+		$this->compare('report unparsable claim', $this->answer($controller, new Schema()));
 	}
 
 	public function testAReportThatFailsStillRefuses(): void {
@@ -137,7 +141,7 @@ class ObjectsControllerVersionConflictGoldenTest extends TestCase {
 		$report->method('build')->willThrowException(new RuntimeException('no report'));
 		$controller = $this->controller(self::OLDER, '', $report);
 
-		$this->compare('report fails', $this->answer($controller, $this->createMock(Schema::class)));
+		$this->compare('report fails', $this->answer($controller, new Schema()));
 	}
 
 	public function testATrailThatFailsStillRefuses(): void {

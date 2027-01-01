@@ -216,13 +216,13 @@ class FlowRunReadsAccessGoldenTest extends TestCase {
 		$this->mapper->expects($this->once())->method('findAllRuns')->willReturnCallback(
 			function (...$positional): array {
 				$args = $this->named(FlowRunMapper::class, 'findAllRuns', $positional);
-				$this->assertSame('12', $args['listing']->filter->flowId);
+				$this->assertSame('12', $args['listing']->filter->flows->flowId);
 				$this->assertSame('done', $args['listing']->filter->status);
 				$this->assertSame(200, $args['listing']->limit);
 				$this->assertSame(0, $args['listing']->offset);
 				$this->assertNull($args['viewer']->requesterUid);
 				$this->assertSame([], $args['viewer']->ownedFlowIds);
-				$this->assertSame(['a', 'b'], $args['listing']->filter->flowIds);
+				$this->assertSame(['a', 'b'], $args['listing']->filter->flows->flowIds);
 				$this->assertSame('2026-01-01T10:00:00+00:00', $args['listing']->filter->since->format(DateTime::ATOM));
 				return [];
 			}
@@ -240,12 +240,12 @@ class FlowRunReadsAccessGoldenTest extends TestCase {
 		$this->mapper->expects($this->once())->method('findAllRuns')->willReturnCallback(
 			function (...$positional): array {
 				$args = $this->named(FlowRunMapper::class, 'findAllRuns', $positional);
-				$this->assertNull($args['listing']->filter->flowId);
+				$this->assertNull($args['listing']->filter->flows->flowId);
 				$this->assertNull($args['listing']->filter->status);
 				$this->assertSame(1, $args['listing']->limit);
 				$this->assertSame('alice', $args['viewer']->requesterUid);
 				$this->assertSame(['own-1'], $args['viewer']->ownedFlowIds);
-				$this->assertSame(['x', 'y'], $args['listing']->filter->flowIds);
+				$this->assertSame(['x', 'y'], $args['listing']->filter->flows->flowIds);
 				$this->assertNull($args['listing']->filter->since);
 				return [$this->suspendedRun()];
 			}
@@ -281,7 +281,7 @@ class FlowRunReadsAccessGoldenTest extends TestCase {
 		$this->mapper->expects($this->once())->method('findAllRuns')->willReturnCallback(
 			function (...$positional): array {
 				$args = $this->named(FlowRunMapper::class, 'findAllRuns', $positional);
-				$this->assertSame([], $args['listing']->filter->flowIds);
+				$this->assertSame([], $args['listing']->filter->flows->flowIds);
 				$this->assertNull($args['listing']->filter->since);
 				return [];
 			}
@@ -301,29 +301,32 @@ class FlowRunReadsAccessGoldenTest extends TestCase {
 
 		$this->params = ['flowIds' => $ids, 'since' => '2026-02-01T00:00:00Z'];
 		$this->ownership->expects($this->never())->method('idsOwnedByCaller');
-		$this->mapper->expects($this->once())->method('summarizeByFlow')->willReturnCallback(
+		$this->mapper->expects($this->once())->method('countSinceByFlow')->willReturnCallback(
 			function (...$positional): array {
-				$args = $this->named(FlowRunMapper::class, 'summarizeByFlow', $positional);
+				$args = $this->named(FlowRunMapper::class, 'countSinceByFlow', $positional);
 				$this->assertCount(200, $args['window']->flowIds);
 				$this->assertSame('f199', $args['window']->flowIds[199]);
 				$this->assertNull($args['viewer']->requesterUid);
 				$this->assertSame([], $args['viewer']->ownedFlowIds);
-				return ['f1' => ['done' => 2]];
+				return ['f1' => 2];
 			}
 		);
+		$this->mapper->method('latestRunsByFlow')->willReturn([]);
 
 		$response = $this->runs()->summary();
+		$results  = (array) $response->getData()['results'];
 
 		$this->assertSame('2026-02-01T00:00:00+00:00', $response->getData()['since']);
-		$this->assertEquals((object) ['f1' => ['done' => 2]], $response->getData()['results']);
+		$this->assertCount(200, $results);
+		$this->assertSame(['lastRun' => null, 'runsSince' => 2], $results['f1']);
 	}
 
 	public function testANonAdministratorsSummaryIsScoped(): void {
 		$this->signIn('alice', false);
-		$this->params = ['since' => '2026-02-01'];
-		$this->mapper->expects($this->once())->method('summarizeByFlow')->willReturnCallback(
+		$this->params = ['since' => '2026-02-01', 'flowIds' => ['own-1']];
+		$this->mapper->expects($this->once())->method('countSinceByFlow')->willReturnCallback(
 			function (...$positional): array {
-				$args = $this->named(FlowRunMapper::class, 'summarizeByFlow', $positional);
+				$args = $this->named(FlowRunMapper::class, 'countSinceByFlow', $positional);
 				$this->assertSame('alice', $args['viewer']->requesterUid);
 				$this->assertSame(['own-1'], $args['viewer']->ownedFlowIds);
 				return [];
@@ -336,7 +339,7 @@ class FlowRunReadsAccessGoldenTest extends TestCase {
 	public function testANonStringSinceIsRefusedOnTheSummary(): void {
 		$this->signIn('root', true);
 		$this->params = ['since' => 3];
-		$this->mapper->expects($this->never())->method('summarizeByFlow');
+		$this->mapper->expects($this->never())->method('countSinceByFlow');
 
 		$this->assertSame(400, $this->runs()->summary()->getStatus());
 	}
@@ -387,7 +390,7 @@ class FlowRunReadsAccessGoldenTest extends TestCase {
 		$this->flows->method('find')->willReturn($flow);
 		$this->resolvers->method('resolveFlow')->with('flow-1')->willReturn(['id' => 'flow-1']);
 		$this->runner->expects($this->once())->method('queueRun')
-			->with('flow-1', $this->equalTo(new FlowRunQueueOptions(subject: [], trigger: 'test', context: ['pins' => []], user: 'alice')))->willReturn($run);
+			->with('flow-1', $this->equalTo(new FlowRunQueueOptions(subject: [], trigger: 'test', context: ['pins' => [], FlowRunQueueOptions::HELD_BY_CALLER => true], user: 'alice')))->willReturn($run);
 		$this->runner->expects($this->once())->method('executePass')->willReturnCallback(
 			function (FlowRunPass $pass, FlowRunOrigin $origin) use ($run): FlowRun {
 				$this->assertNull($origin->items);
@@ -406,7 +409,7 @@ class FlowRunReadsAccessGoldenTest extends TestCase {
 		$run = $this->suspendedRun();
 		$this->flows->method('find')->willReturn($flow);
 		$this->resolvers->method('resolveFlow')->willReturn(['id' => 'flow-1']);
-		$this->runner->method('queueRun')->with('flow-1', $this->equalTo(new FlowRunQueueOptions(subject: [], trigger: 'test', context: ['pins' => ['n1' => [1]]], user: 'alice')))->willReturn($run);
+		$this->runner->method('queueRun')->with('flow-1', $this->equalTo(new FlowRunQueueOptions(subject: [], trigger: 'test', context: ['pins' => ['n1' => [1]], FlowRunQueueOptions::HELD_BY_CALLER => true], user: 'alice')))->willReturn($run);
 		$this->runner->expects($this->once())->method('seedItemsFrom')->with([['json' => ['a' => 1]]])
 			->willReturnCallback(static fn (mixed $value): array => FlowItems::normalise(value: $value));
 		$this->runner->expects($this->once())->method('executePass')->willReturnCallback(

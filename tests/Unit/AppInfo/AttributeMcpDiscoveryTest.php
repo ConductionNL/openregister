@@ -34,13 +34,13 @@ declare(strict_types=1);
  * @license  EUPL-1.2
  * @link     https://github.com/OpenRegister/OpenRegister
  *
- * @spec openspec/changes/or-mcp-tool-attribute/specs/ai-mcp/spec.md
+ * @spec openspec/specs/ai-mcp/spec.md
  */
 
 namespace OCA\OpenRegister\Tests\Unit\AppInfo;
 
 use OCA\OpenRegister\Mcp\McpDiscoveryRun;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ToolCallAuditInterface;
 use OCA\OpenRegister\Tests\Unit\Mcp\Fixtures\AnnotationFixtureService;
 use OCP\IL10N;
 use OCA\OpenRegister\AppHost\AppContainerLocator;
@@ -250,7 +250,7 @@ class AttributeMcpDiscoveryTest extends TestCase {
 		$bindings = array_merge(
 			[
 				'OCP\App\IAppManager' => $appManager,
-				AuditTrailMapperInterface::class => $this->createMock(AuditTrailMapper::class),
+				ToolCallAuditInterface::class => $this->createMock(AuditTrailMapper::class),
 			],
 			$extra
 		);
@@ -443,6 +443,19 @@ class AttributeMcpDiscoveryTest extends TestCase {
 	// ── getRegisteredAppContainer() seam (real, fail-soft) ────────────
 
 	/**
+	 * Skip before a test declares its `\OC_FakeServer` subclass: under a booted
+	 * real Nextcloud that class does not exist, and declaring the anonymous
+	 * subclass errors before invokeRealSeam() can skip.
+	 *
+	 * @return void
+	 */
+	private function skipUnlessFakeServerSeam(): void {
+		if (class_exists(\OC_FakeServer::class) === false) {
+			self::markTestSkipped('\\OC_FakeServer is absent: real Nextcloud is loaded, \\OC::$server is typed \\OC\\Server (see invokeRealSeam()).');
+		}
+	}//end skipUnlessFakeServerSeam()
+
+	/**
 	 * Reflect-invoke the REAL getRegisteredAppContainer() seam (not the
 	 * RecordingApplication override) with a controlled `\OC::$server`,
 	 * through the AppContainerLocator bound as the app container finder.
@@ -496,6 +509,7 @@ class AttributeMcpDiscoveryTest extends TestCase {
 	}//end invokeRealSeam()
 
 	public function testRealSeamReturnsNullWhenServerThrows(): void {
+		$this->skipUnlessFakeServerSeam();
 		$server = new class extends \OC_FakeServer {
 			public function getRegisteredAppContainer(string $appName): object {
 				throw new RuntimeException('no container for ' . $appName);
@@ -508,6 +522,7 @@ class AttributeMcpDiscoveryTest extends TestCase {
 	}//end testRealSeamReturnsNullWhenServerThrows()
 
 	public function testRealSeamReturnsContainerWhenRegistered(): void {
+		$this->skipUnlessFakeServerSeam();
 		$appContainer = $this->container([]);
 		$server = new class($appContainer) extends \OC_FakeServer {
 			public function __construct(
@@ -526,6 +541,7 @@ class AttributeMcpDiscoveryTest extends TestCase {
 	}//end testRealSeamReturnsContainerWhenRegistered()
 
 	public function testRealSeamReturnsNullForNonContainer(): void {
+		$this->skipUnlessFakeServerSeam();
 		$server = new class extends \OC_FakeServer {
 			public function getRegisteredAppContainer(string $appName): object {
 				// A non-PSR-container object (e.g. an unexpected NC internal).

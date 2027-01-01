@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\MdiIconSvgInterface;
+
 /**
  * Renders a curated MDI icon reference to an SVG document for the icon endpoint.
  *
@@ -54,6 +56,7 @@ final class MdiIconSvg implements MdiIconSvgInterface {
 	 * @return string|null The SVG markup, or null when the icon is empty or not
 	 *                     in the curated set.
 	 */
+	#[\Override]
 	public function svg(?string $icon): ?string {
 		return self::of(icon: $icon);
 	}//end svg()

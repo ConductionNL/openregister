@@ -80,9 +80,6 @@ exports[`EditView.saveView (golden) saves the full form, answering plainError 1`
         "query": {
           "a": 1,
         },
-        "sharedUsers": [
-          "alice",
-        ],
         "sharedWith": [
           {
             "group": "g1",
@@ -91,6 +88,10 @@ exports[`EditView.saveView (golden) saves the full form, answering plainError 1`
           {
             "group": "g2",
             "mode": "read",
+          },
+          {
+            "mode": "read",
+            "user": "alice",
           },
         ],
       },
@@ -131,9 +132,6 @@ exports[`EditView.saveView (golden) saves the full form, answering saved 1`] = `
         "query": {
           "a": 1,
         },
-        "sharedUsers": [
-          "alice",
-        ],
         "sharedWith": [
           {
             "group": "g1",
@@ -142,6 +140,10 @@ exports[`EditView.saveView (golden) saves the full form, answering saved 1`] = `
           {
             "group": "g2",
             "mode": "read",
+          },
+          {
+            "mode": "read",
+            "user": "alice",
           },
         ],
       },
@@ -183,9 +185,6 @@ exports[`EditView.saveView (golden) saves the full form, answering serverError 1
         "query": {
           "a": 1,
         },
-        "sharedUsers": [
-          "alice",
-        ],
         "sharedWith": [
           {
             "group": "g1",
@@ -194,6 +193,10 @@ exports[`EditView.saveView (golden) saves the full form, answering serverError 1
           {
             "group": "g2",
             "mode": "read",
+          },
+          {
+            "mode": "read",
+            "user": "alice",
           },
         ],
       },
@@ -234,9 +237,6 @@ exports[`EditView.saveView (golden) saves the full form, answering silentError 1
         "query": {
           "a": 1,
         },
-        "sharedUsers": [
-          "alice",
-        ],
         "sharedWith": [
           {
             "group": "g1",
@@ -245,6 +245,10 @@ exports[`EditView.saveView (golden) saves the full form, answering silentError 1
           {
             "group": "g2",
             "mode": "read",
+          },
+          {
+            "mode": "read",
+            "user": "alice",
           },
         ],
       },
@@ -283,7 +287,6 @@ exports[`EditView.saveView (golden) saves the uuidOnly form, answering plainErro
           "viewType": "table",
         },
         "query": {},
-        "sharedUsers": [],
         "sharedWith": [],
       },
     ],
@@ -321,7 +324,6 @@ exports[`EditView.saveView (golden) saves the uuidOnly form, answering saved 1`]
           "viewType": "table",
         },
         "query": {},
-        "sharedUsers": [],
         "sharedWith": [],
       },
     ],
@@ -360,7 +362,6 @@ exports[`EditView.saveView (golden) saves the uuidOnly form, answering serverErr
           "viewType": "table",
         },
         "query": {},
-        "sharedUsers": [],
         "sharedWith": [],
       },
     ],
@@ -398,7 +399,6 @@ exports[`EditView.saveView (golden) saves the uuidOnly form, answering silentErr
           "viewType": "table",
         },
         "query": {},
-        "sharedUsers": [],
         "sharedWith": [],
       },
     ],

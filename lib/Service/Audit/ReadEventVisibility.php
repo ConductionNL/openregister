@@ -27,21 +27,23 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/audit-read-events-visible-to/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
+ * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Audit;
 
-use OCA\OpenRegister\Service\Rbac\CallerContext;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditSettingsInterface;
 use OCP\IAppConfig;
+use OCP\IGroupManager;
+use OCP\IUserSession;
 use Throwable;
 
 /**
  * Decides whether the current caller may see `read` audit entries, and drops them when not.
  *
- * @spec openspec/changes/audit-read-events-visible-to/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
+ * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
  */
 class ReadEventVisibility {
 
@@ -57,7 +59,7 @@ class ReadEventVisibility {
 	 *
 	 * @var string
 	 */
-	public const CONFIG_KEY = 'audit.readEventsVisibleTo';
+	public const CONFIG_KEY = AuditSettingsInterface::READ_EVENTS_VISIBLE_TO_KEY;
 
 	/**
 	 * The audit action of a read.
@@ -81,12 +83,14 @@ class ReadEventVisibility {
 	/**
 	 * Constructor.
 	 *
-	 * @param IAppConfig    $appConfig Where the groups are configured.
-	 * @param CallerContext $caller    The caller's session, and administrators and group membership.
+	 * @param IAppConfig    $appConfig    Where the groups are configured.
+	 * @param IUserSession  $userSession  The caller's session.
+	 * @param IGroupManager $groupManager Administrators and group membership.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
-		private readonly CallerContext $caller,
+		private readonly IUserSession $userSession,
+		private readonly IGroupManager $groupManager,
 	) {
 	}//end __construct()
 
@@ -99,11 +103,11 @@ class ReadEventVisibility {
 	 *
 	 * @return bool True when read entries may be shown.
 	 *
-	 * @spec openspec/changes/audit-read-events-visible-to/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
 	 */
 	public function maySeeReadEvents(?string $userId = null): bool {
 		if ($userId === null) {
-			$userId = $this->caller->userSession->getUser()?->getUID();
+			$userId = $this->userSession->getUser()?->getUID();
 		}
 
 		if ($userId === null || $userId === '') {
@@ -122,12 +126,12 @@ class ReadEventVisibility {
 	 */
 	private function isAdminOrReadEventReader(string $userId): bool {
 		try {
-			if ($this->caller->groupManager->isAdmin($userId) === true) {
+			if ($this->groupManager->isAdmin($userId) === true) {
 				return true;
 			}
 
 			foreach ($this->groups() as $group) {
-				if ($this->caller->groupManager->isInGroup($userId, $group) === true) {
+				if ($this->groupManager->isInGroup($userId, $group) === true) {
 					return true;
 				}
 			}
@@ -145,8 +149,8 @@ class ReadEventVisibility {
 	 *
 	 * @return bool True for a read event or a property reveal.
 	 *
-	 * @spec openspec/changes/audit-read-events-visible-to/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function isReadAction(mixed $action): bool {
 		if (is_string($action) === false) {
@@ -163,7 +167,7 @@ class ReadEventVisibility {
 	 *
 	 * @return array<int, array> The entries this caller is given.
 	 *
-		 * @spec openspec/changes/audit-read-events-visible-to/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
+		 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
 	 */
 	public function filter(array $entries): array {
 		if ($this->maySeeReadEvents() === true) {
@@ -181,7 +185,7 @@ class ReadEventVisibility {
 	 * @return array<int, string> The groups; empty when unset or unreadable.
 	 */
 	private function groups(): array {
-		return self::groupsFrom(raw: $this->appConfig->getValueString(self::APP, self::CONFIG_KEY, '[]'));
+		return (new StoredGroupIds())->parse(raw: $this->appConfig->getValueString(self::APP, self::CONFIG_KEY, '[]'));
 	}//end groups()
 
 	/**
@@ -191,14 +195,9 @@ class ReadEventVisibility {
 	 *
 	 * @return array<int, string> The groups; empty when the value is not a list.
 	 *
-	 * @spec openspec/changes/audit-read-events-visible-to/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
 	 */
 	public static function groupsFrom(string $raw): array {
-		$groups = json_decode($raw, true);
-		if (is_array($groups) === false) {
-			return [];
-		}
-
-		return array_values(array_filter($groups, static fn ($group): bool => is_string($group) === true && $group !== ''));
+		return (new StoredGroupIds())->parse(raw: $raw);
 	}//end groupsFrom()
 }//end class

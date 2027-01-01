@@ -7,6 +7,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Search;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
@@ -22,7 +24,9 @@ use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\Search\IFilter;
 use OCP\Search\ISearchQuery;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 
@@ -33,21 +37,30 @@ use Psr\Log\AbstractLogger;
  * object service, every log call (level, message, context without file, line
  * and exception), and the serialised search result.
  * Compared with fixtures/objects-provider-search-golden.json; set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Search\ObjectsProvider
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Search\SearchScopes
- * @uses   \OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter
- * @uses   \OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Search\ObjectsProviderOutput
- * @uses \OCA\OpenRegister\Search\SearchScopeTargets
- * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewSources
- * @uses \OCA\OpenRegister\Service\Search\ObjectSearchHit
  */
+#[CoversClass(\OCA\OpenRegister\Search\ObjectsProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Search\SearchScopes::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Search\ObjectsProviderOutput::class)]
+#[UsesClass(\OCA\OpenRegister\Search\SearchScopeTargets::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\ObjectSearchHit::class)]
+#[UsesClass(\OCA\OpenRegister\Search\SearchProviderIdentities::class)]
+#[UsesClass(\OCA\OpenRegister\Search\SearchScopeCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitExcerpt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLinks::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\ObjectsChunkSearch::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\ObjectsFileArm::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\ObjectsSchemaTarget::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\ObjectsSearchWindow::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\SearchableSchemaIds::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLanguage::class)]
 class ObjectsProviderSearchGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/objects-provider-search-golden.json';
 
@@ -158,16 +171,16 @@ class ObjectsProviderSearchGoldenTest extends TestCase {
 		);
 
 		$sources = new ObjectPreviewSources(
-			objectService: $objectService,
+			container: new OneServiceContainer(ObjectOperationsInterface::class, $objectService),
 			deepLinkRegistry: $deepLinks,
 			schemaMapper: $schemaMapper,
 			registerMapper: $registerMapper
 		);
 		$preview = new ObjectPreviewFormatter($urlGenerator, $l10n, $sources, $logger);
 		$provider = new ObjectsProvider(
-			$objectService,
+			new OneServiceContainer(ObjectOperationsInterface::class, $objectService),
 			new \OCA\OpenRegister\Db\SchemaCatalog($registerMapper, $schemaMapper, $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)),
-			new \OCA\OpenRegister\Search\ObjectsProviderOutput($l10n, new ObjectSearchResultFormatter($urlGenerator, $deepLinks, $preview), $logger)
+			new \OCA\OpenRegister\Search\ObjectsProviderOutput($l10n, new ObjectSearchResultFormatter(new \OCA\OpenRegister\Service\Search\SearchHitLinks($urlGenerator, $deepLinks, new \OCA\OpenRegister\Service\Search\SearchHitExcerpt()), $preview), $logger)
 		);
 
 		try {

@@ -27,21 +27,26 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Flow\FlowNodeCatalogueInterface;
 use OCA\OpenRegister\Service\Flow\FlowNodePreflight;
+use OCA\OpenRegister\Service\Flow\FlowTriggerValidator;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
+use OCA\OpenRegister\Service\Flow\IFlowTriggerNode;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use UnexpectedValueException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowNodePreflight
- * @uses   \OCA\OpenRegister\Service\Flow\FlowPreflightStep
- * @uses   \OCA\OpenRegister\Service\Flow\FlowConnectivity
- * @uses   \OCA\OpenRegister\Service\Flow\FlowGraph
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowNodePreflight::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowPreflightStep::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowConnectivity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowGraph::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowEdgeConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepCondition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepConditionReader::class)]
 class FlowNodePreflightBranchesTest extends TestCase {
 	use FiltersFlowLevelFindings;
 
@@ -265,6 +270,51 @@ class FlowNodePreflightBranchesTest extends TestCase {
 			array_column($preflight->inspect(flow: $this->flowWith(node: ['type' => 'openregister.send-email', 'config' => ['cc' => 'x']]))['blocking'], 'reason')
 		);
 	}//end testTheDialectCheckRunsOnlyOnAFilledConfig()
+
+	/**
+	 * The delegation stamp the trigger validator writes passes on a node that reads runAs, and only there.
+	 *
+	 * @return void
+	 */
+	public function testTheDelegationStampPassesOnANodeThatReadsRunAs(): void {
+		$schedule = $this->createMockForIntersectionOfInterfaces([IFlowNode::class, IFlowNodeConfigKeys::class]);
+		$schedule->method('configKeys')->willReturn(['cron', 'runAs', 'timezone']);
+		$email = $this->createMockForIntersectionOfInterfaces([IFlowNode::class, IFlowNodeConfigKeys::class]);
+		$email->method('configKeys')->willReturn(['to']);
+		$this->known = ['openregister.trigger-schedule' => $schedule, 'openregister.send-email' => $email];
+		$preflight   = $this->preflight();
+		$stamp       = FlowTriggerValidator::CONFIG_DECLARED_BY;
+
+		$stamped = ['type' => 'openregister.trigger-schedule', 'config' => ['cron' => '0 * * * *', 'runAs' => 'harvester', $stamp => 'admin']];
+		$this->assertSame([], $preflight->inspect(flow: $this->flowWith(node: $stamped))['blocking']);
+		$this->assertSame(
+			[FlowNodePreflight::REASON_CONFIG_UNKNOWN_KEY],
+			array_column($preflight->inspect(flow: $this->flowWith(node: ['type' => 'openregister.send-email', 'config' => ['to' => 'x', $stamp => 'admin']]))['blocking'], 'reason')
+		);
+	}//end testTheDelegationStampPassesOnANodeThatReadsRunAs()
+
+	/**
+	 * `suppressEvents` passes on a trigger step, and only there.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-runs-can-suppress-events/specs/flow-runs/spec.md
+	 */
+	public function testSuppressEventsPassesOnATriggerStep(): void {
+		$schedule = $this->createMockForIntersectionOfInterfaces([IFlowNode::class, IFlowNodeConfigKeys::class, IFlowTriggerNode::class]);
+		$schedule->method('configKeys')->willReturn(['cron', 'runAs']);
+		$email = $this->createMockForIntersectionOfInterfaces([IFlowNode::class, IFlowNodeConfigKeys::class]);
+		$email->method('configKeys')->willReturn(['to']);
+		$this->known = ['openregister.trigger-schedule' => $schedule, 'openregister.send-email' => $email];
+		$preflight   = $this->preflight();
+
+		$trigger = ['type' => 'openregister.trigger-schedule', 'config' => ['cron' => '0 3 * * 0', 'suppressEvents' => true]];
+		$this->assertSame([], $preflight->inspect(flow: $this->flowWith(node: $trigger))['blocking']);
+		$this->assertSame(
+			[FlowNodePreflight::REASON_CONFIG_UNKNOWN_KEY],
+			array_column($preflight->inspect(flow: $this->flowWith(node: ['type' => 'openregister.send-email', 'config' => ['to' => 'x', 'suppressEvents' => true]]))['blocking'], 'reason')
+		);
+	}//end testSuppressEventsPassesOnATriggerStep()
 
 	/**
 	 * A misplaced default onError is logged as a warning with its own message and no app in the context.

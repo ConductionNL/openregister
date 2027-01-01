@@ -15,8 +15,14 @@ import AuditTrailIndex from './AuditTrailIndex.vue'
 import eventBus from '../../eventBus.js'
 import { auditTrailStore } from '../../store/store.js'
 
-jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text, translatePlural: (app, one) => one }))
-jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/l10n', () => ({
+	translate: (app, text) => text,
+	translatePlural: (app, one) => one,
+}))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('../../store/store.js', () => {
 	const { reactive } = require('vue')
 	return {
@@ -24,7 +30,10 @@ jest.mock('../../store/store.js', () => {
 		navigationStore: { setModal: jest.fn(), setDialog: jest.fn() },
 	}
 })
-jest.mock('../../components/shared/ActionMenu.vue', () => ({ __esModule: true, default: { name: 'ActionMenu', props: ['actions'], render: () => null } }))
+jest.mock('../../components/shared/ActionMenu.vue', () => ({
+	__esModule: true,
+	default: { name: 'ActionMenu', props: ['actions'], render: () => null },
+}))
 jest.mock('@nextcloud/vue', () => mockLibrary())
 jest.mock('@conduction/nextcloud-vue', () => mockLibrary())
 // The page mixes <script setup> and an options block; its compiled template
@@ -59,9 +68,10 @@ function mockStub(name) {
  */
 function mockLibrary() {
 	const { h } = jest.requireActual('vue')
-	const cells = (slots, row) => Object.entries(slots)
-		.filter(([key]) => key.startsWith('column-') || key === 'row-actions')
-		.map(([key, fill]) => h('span', { 'data-cell': key }, fill({ row })))
+	const cells = (slots, row) =>
+		Object.entries(slots)
+			.filter(([key]) => key.startsWith('column-') || key === 'row-actions')
+			.map(([key, fill]) => h('span', { 'data-cell': key }, fill({ row })))
 	return {
 		__esModule: true,
 		NcAppContent: mockStub('NcAppContent'),
@@ -73,8 +83,17 @@ function mockLibrary() {
 			name: 'CnIndexPage',
 			props: ['objects'],
 			render() {
-				const rows = (this.objects || []).map((row) => h('div', { class: 'row', 'data-id': row.id }, cells(this.$slots, row)))
-				return h('section', {}, [this.$slots['action-items']?.(), ...(rows.length > 0 ? rows : [this.$slots.empty?.()])])
+				const rows = (this.objects || []).map((row) =>
+					h(
+						'div',
+						{ class: 'row', 'data-id': row.id },
+						cells(this.$slots, row),
+					),
+				)
+				return h('section', {}, [
+					this.$slots['action-items']?.(),
+					...(rows.length > 0 ? rows : [this.$slots.empty?.()]),
+				])
 			},
 		},
 	}
@@ -160,7 +179,16 @@ describe('AuditTrailIndex — mounted with its own setup', () => {
 
 	it('renders each cell, with a dash for what the entry does not carry', async () => {
 		store([
-			{ id: 1, action: 'update', created: '2026-01-02T03:04:05Z', object: 'o-1', register: 'r-1', schema: 's-1', userName: 'Anna', size: 2048 },
+			{
+				id: 1,
+				action: 'update',
+				created: '2026-01-02T03:04:05Z',
+				object: 'o-1',
+				register: 'r-1',
+				schema: 's-1',
+				userName: 'Anna',
+				size: 2048,
+			},
 			{ id: 2, user: 'bob', size: 0 },
 		])
 
@@ -178,7 +206,11 @@ describe('AuditTrailIndex — mounted with its own setup', () => {
 		expect(cell(wrapper, 2, 'column-register')).toBe('-')
 		expect(cell(wrapper, 2, 'column-schema')).toBe('-')
 		expect(cell(wrapper, 2, 'column-userName')).toBe('bob')
-		expect(wrapper.findAll('.row').map((row) => row.findComponent({ name: 'ActionMenu' }).exists())).toEqual([true, true])
+		expect(
+			wrapper
+				.findAll('.row')
+				.map((row) => row.findComponent({ name: 'ActionMenu' }).exists()),
+		).toEqual([true, true])
 	})
 
 	it('shows the empty state without entries', async () => {
@@ -186,7 +218,9 @@ describe('AuditTrailIndex — mounted with its own setup', () => {
 
 		const wrapper = await mountPage()
 
-		expect(wrapper.find('.stub-NcEmptyContent').text()).toContain('No audit trail entries found')
+		expect(wrapper.find('.stub-NcEmptyContent').text()).toContain(
+			'No audit trail entries found',
+		)
 		expect(wrapper.text()).toContain('Export')
 	})
 })

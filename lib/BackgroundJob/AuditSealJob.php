@@ -109,6 +109,7 @@ class AuditSealJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		try {
 			$this->sealAndReport();
@@ -136,6 +137,18 @@ class AuditSealJob extends TimedJob {
 			return;
 		}
 
+		$this->reportPass(sealed: $sealed, remaining: $remaining);
+	}//end sealAndReport()
+
+	/**
+	 * Log what a pass sealed, and warn when a backlog remains that nothing sealed.
+	 *
+	 * @param int $sealed    The entries this pass sealed.
+	 * @param int $remaining The entries still unsealed.
+	 *
+	 * @return void
+	 */
+	private function reportPass(int $sealed, int $remaining): void {
 		if ($sealed > 0) {
 			$this->logSealed(sealed: $sealed, remaining: $remaining);
 		}
@@ -153,7 +166,7 @@ class AuditSealJob extends TimedJob {
 		if ($remaining > 0 && $sealed === 0) {
 			$this->warnBacklog(remaining: $remaining);
 		}
-	}//end sealAndReport()
+	}//end reportPass()
 
 	/**
 	 * Run up to PASSES_PER_RUN seal passes, stopping at the first that seals nothing.

@@ -38,7 +38,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Files\Service;
 
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
-use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
+use OCA\OpenRegister\Kernel\Contracts\Files\RiskLevelMetadataInterface;
 use OCP\FilesMetadata\IFilesMetadataManager;
 use OCP\FilesMetadata\Model\IMetadataValueWrapper;
 use Psr\Log\LoggerInterface;
@@ -52,7 +52,7 @@ use Psr\Log\LoggerInterface;
  * @copyright 2024 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  */
-class RiskLevelService implements RiskLevelServiceInterface {
+class RiskLevelService implements RiskLevelServiceInterface, RiskLevelMetadataInterface {
 	/**
 	 * Metadata key used to store the risk level on files.
 	 */
@@ -66,41 +66,6 @@ class RiskLevelService implements RiskLevelServiceInterface {
 	public const RISK_MEDIUM = 'medium';
 	public const RISK_HIGH = 'high';
 	public const RISK_VERY_HIGH = 'very_high';
-
-	/**
-	 * Mapping from entity types to their base risk tier.
-	 *
-	 * The highest-risk entity type found in a file determines its base risk level.
-	 *
-	 * @var array<string, string>
-	 */
-	private const ENTITY_RISK_MAP = [
-		EntityRecognitionHandler::ENTITY_TYPE_SSN => self::RISK_VERY_HIGH,
-		EntityRecognitionHandler::ENTITY_TYPE_EMAIL => self::RISK_HIGH,
-		EntityRecognitionHandler::ENTITY_TYPE_IBAN => self::RISK_HIGH,
-		EntityRecognitionHandler::ENTITY_TYPE_PERSON => self::RISK_MEDIUM,
-		EntityRecognitionHandler::ENTITY_TYPE_PHONE => self::RISK_MEDIUM,
-		// A plate identifies a person through the RDW register, like a phone number.
-		EntityRecognitionHandler::ENTITY_TYPE_LICENSE_PLATE => self::RISK_MEDIUM,
-		EntityRecognitionHandler::ENTITY_TYPE_ADDRESS => self::RISK_MEDIUM,
-		EntityRecognitionHandler::ENTITY_TYPE_LOCATION => self::RISK_LOW,
-		EntityRecognitionHandler::ENTITY_TYPE_ORGANIZATION => self::RISK_LOW,
-		EntityRecognitionHandler::ENTITY_TYPE_DATE => self::RISK_LOW,
-		EntityRecognitionHandler::ENTITY_TYPE_IP_ADDRESS => self::RISK_LOW,
-	];
-
-	/**
-	 * Numeric ordering for risk level comparison and escalation.
-	 *
-	 * @var array<string, int>
-	 */
-	private const RISK_ORDER = [
-		self::RISK_NONE => 0,
-		self::RISK_LOW => 1,
-		self::RISK_MEDIUM => 2,
-		self::RISK_HIGH => 3,
-		self::RISK_VERY_HIGH => 4,
-	];
 
 	/**
 	 * Entity count threshold that triggers escalation by one risk tier.
@@ -143,26 +108,49 @@ class RiskLevelService implements RiskLevelServiceInterface {
 			return self::RISK_NONE;
 		}
 
+		return self::escalated(risk: self::highestEntityRisk(entities: $entities), entityCount: count($entities));
+	}//end computeRiskLevel()
+
+	/**
+	 * The highest risk among the entities' types; an unknown type counts as low.
+	 *
+	 * @param array<int, array<string, mixed>> $entities The entities found in a file.
+	 *
+	 * @return string Risk level constant.
+	 *
+	 * @spec openspec/specs/file-risk-classification/spec.md
+	 */
+	private static function highestEntityRisk(array $entities): string {
 		$highestRisk = self::RISK_NONE;
-
 		foreach ($entities as $entity) {
-			$entityType = $entity['entity_type'] ?? '';
-			$entityRisk = self::ENTITY_RISK_MAP[$entityType] ?? self::RISK_LOW;
-
-			if (self::RISK_ORDER[$entityRisk] > self::RISK_ORDER[$highestRisk]) {
+			$entityRisk = self::levels(table: 'entityRisk')[$entity['entity_type'] ?? ''] ?? self::RISK_LOW;
+			if (self::levels(table: 'order')[$entityRisk] > self::levels(table: 'order')[$highestRisk]) {
 				$highestRisk = $entityRisk;
 			}
 		}
 
-		// Escalate if entity count exceeds threshold.
-		if (count($entities) > self::ESCALATION_THRESHOLD && $highestRisk !== self::RISK_VERY_HIGH) {
-			$currentOrder = self::RISK_ORDER[$highestRisk];
-			$riskLevels = array_flip(self::RISK_ORDER);
-			$highestRisk = $riskLevels[$currentOrder + 1] ?? self::RISK_VERY_HIGH;
+		return $highestRisk;
+	}//end highestEntityRisk()
+
+	/**
+	 * The risk one level up when the entity count exceeds the escalation threshold.
+	 *
+	 * @param string $risk        Risk level constant.
+	 * @param int    $entityCount The number of entities found.
+	 *
+	 * @return string Risk level constant, at most RISK_VERY_HIGH.
+	 *
+	 * @spec openspec/specs/file-risk-classification/spec.md
+	 */
+	private static function escalated(string $risk, int $entityCount): string {
+		if ($entityCount <= self::ESCALATION_THRESHOLD || $risk === self::RISK_VERY_HIGH) {
+			return $risk;
 		}
 
-		return $highestRisk;
-	}//end computeRiskLevel()
+		$riskLevels = array_flip(self::levels(table: 'order'));
+
+		return $riskLevels[self::levels(table: 'order')[$risk] + 1] ?? self::RISK_VERY_HIGH;
+	}//end escalated()
 
 	/**
 	 * Compute and persist the risk level to Nextcloud file metadata.
@@ -183,11 +171,7 @@ class RiskLevelService implements RiskLevelServiceInterface {
 		} catch (\Exception $e) {
 			$this->logger->warning(
 				'[RiskLevelService] Failed to save risk level metadata',
-				[
-					'fileId' => $fileId,
-					'riskLevel' => $riskLevel,
-					'error' => $e->getMessage(),
-				]
+				['fileId' => $fileId, 'riskLevel' => $riskLevel, 'error' => $e->getMessage()]
 			);
 		}
 
@@ -214,10 +198,7 @@ class RiskLevelService implements RiskLevelServiceInterface {
 		} catch (\Exception $e) {
 			$this->logger->debug(
 				'[RiskLevelService] Could not read risk level metadata',
-				[
-					'fileId' => $fileId,
-					'error' => $e->getMessage(),
-				]
+				['fileId' => $fileId, 'error' => $e->getMessage()]
 			);
 		}
 
@@ -233,6 +214,7 @@ class RiskLevelService implements RiskLevelServiceInterface {
 	 *
 	 * @spec openspec/specs/file-risk-classification/spec.md
 	 */
+	#[\Override]
 	public function initMetadataKey(): void {
 		$this->metadataManager->initMetadata(
 			self::METADATA_KEY,
@@ -241,5 +223,26 @@ class RiskLevelService implements RiskLevelServiceInterface {
 			IMetadataValueWrapper::EDIT_FORBIDDEN
 		);
 	}//end initMetadataKey()
+
+	/**
+	 * One of the risk tables, read once per process from risk-levels.json
+	 * beside this class.
+	 *
+	 * - `entityRisk`: each entity type (an EntityVocabulary::ENTITY_TYPE_*
+	 *   value) with its base risk tier (a RISK_* value). The highest-risk entity
+	 *   type found in a file determines its base risk level. A licence plate
+	 *   identifies a person through the RDW register, like a phone number.
+	 * - `order`: each RISK_* value with its rank, for comparison and escalation.
+	 *
+	 * @param string $table The table's key in the JSON file
+	 *
+	 * @return array<string, string|int> The table
+	 */
+	private static function levels(string $table): array {
+		static $tables = null;
+		$tables ??= json_decode((string) file_get_contents(__DIR__ . '/risk-levels.json'), true, 3, JSON_THROW_ON_ERROR);
+
+		return $tables[$table];
+	}//end levels()
 
 }//end class

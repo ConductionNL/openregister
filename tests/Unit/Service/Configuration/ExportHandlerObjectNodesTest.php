@@ -27,6 +27,11 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
+use OCA\OpenRegister\Service\Configuration\ExportHandlerLinked;
+use OCA\OpenRegister\Service\Configuration\ExportHandlerScoping;
+use OCA\OpenRegister\Service\Configuration\ExportHandlerMappers;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -34,16 +39,20 @@ use Psr\Log\LoggerInterface;
  * A decoded schema can hold `items` and `objectConfiguration` as objects
  * rather than arrays. The export writes their schema and register ids as
  * slugs, the same as for arrays, instead of failing the whole export.
- *
- * @covers \OCA\OpenRegister\Service\Configuration\ExportHandler
- * @covers \OCA\OpenRegister\Service\Configuration\ExportSlugMaps
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Authorization\RbacGroupCollector
- * @uses \OCA\OpenRegister\Db\Register\RegisterJson
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Service\Configuration\ConfigurationExportRun
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\ExportHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\ExportSlugMaps::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\RbacGroupCollector::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ConfigurationExportRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\PropertySourceConfigShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ExportHandlerMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ExportHandlerLinked::class)]
 class ExportHandlerObjectNodesTest extends TestCase {
 
 	/**
@@ -70,11 +79,13 @@ class ExportHandlerObjectNodesTest extends TestCase {
 		$schemaMapper->method('getIdToSlugMap')->willReturn(['11' => 'item', '12' => 'person']);
 
 		$handler = new ExportHandler(
-			schemaMapper: $schemaMapper,
-			registerMapper: $registerMapper,
-			objectEntityMapper: $this->createMock(MagicMapper::class),
-			configurationMapper: $this->createMock(ConfigurationMapper::class),
-			mappingMapper: $this->createMock(MappingMapper::class),
+			mappers: new ExportHandlerMappers(
+				schemas: $schemaMapper,
+				registers: $registerMapper,
+				objects: $this->createMock(MagicMapper::class),
+				configurations: $this->createMock(ConfigurationMapper::class)
+			),
+			linked: new ExportHandlerLinked(mappings: $this->createMock(MappingMapper::class), flows: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface::class)),
 			logger: $this->createMock(LoggerInterface::class)
 		);
 

@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+ * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
  */
 
 declare(strict_types=1);
@@ -43,6 +43,7 @@ use OCA\OpenRegister\Service\Flow\FlowFiring;
 use OCA\OpenRegister\Service\Flow\FlowHopAudit;
 use OCA\OpenRegister\Service\Flow\FlowPassFiring;
 use OCA\OpenRegister\Service\Flow\FlowRunCommit;
+use OCA\OpenRegister\Service\Flow\FlowRunValues;
 use OCA\OpenRegister\Service\Flow\FlowRunCommitRows;
 use OCA\OpenRegister\Service\Flow\FlowStreamClosure;
 use OCA\OpenRegister\Service\Flow\FlowStreamRef;
@@ -77,6 +78,10 @@ class FlowRunCommitTest extends TestCase {
 
 	private bool $stepInsertFails = false;
 
+	private bool $lockFails = false;
+
+	private int $rollbacks = 0;
+
 	/** @var FlowHopAudit&\PHPUnit\Framework\MockObject\MockObject */
 	private FlowHopAudit $hopAudit;
 
@@ -100,10 +105,19 @@ class FlowRunCommitTest extends TestCase {
 		$db->method('commit')->willReturnCallback(function (): void {
 			$this->commits++;
 		});
+		$db->method('rollBack')->willReturnCallback(function (): void {
+			$this->rollbacks++;
+		});
 
 		$runs = $this->createMock(FlowRunMapper::class);
 		// The LOCKED read: always the row as it stands NOW, never a copy taken earlier.
-		$runs->method('lockByUuid')->willReturnCallback(fn (): FlowRun => $this->row);
+		$runs->method('lockByUuid')->willReturnCallback(function (): FlowRun {
+			if ($this->lockFails === true) {
+				throw new RuntimeException('lock wait timeout');
+			}
+
+			return $this->row;
+		});
 		$runs->method('update')->willReturnCallback(fn (FlowRun $run): FlowRun => $run);
 
 		$streams = $this->createMock(FlowStreamMapper::class);
@@ -258,6 +272,25 @@ class FlowRunCommitTest extends TestCase {
 		$this->commit->commitFiring(run: clone $this->row, firing: new FlowPassFiring(firing: $this->firing('sA', 'T1', ['a'], ['c']), owner: 'A'));
 	}//end testAFiringThatRolledBackIsNotAudited()
 
+	/**
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 */
+	public function testAFiringsItemsAreReadableInTheSameCommittedStateAsItsMarking(): void {
+		$this->stream('sA', '0001', 'a');
+		$this->claim('a', 'A');
+		$this->claim('c', 'A');
+
+		$result = $this->commit->commitFiring(run: clone $this->row, firing: new FlowPassFiring(firing: $this->firing('sA', 'T1', ['a'], ['c']), owner: 'A'));
+
+		// The one committed row marks c AND holds c's items; the consumed place holds none.
+		$this->assertEqualsCanonicalizing(['b' => 1, 'c' => 1], $this->row->getMarking());
+		$this->assertSame([['json' => ['via' => 'T1']]], $this->row->getPlaceItems()['c']);
+		$this->assertArrayNotHasKey('a', $this->row->getPlaceItems());
+		// What the caller is handed is the same state, from the same single transaction.
+		$this->assertSame($this->row->getPlaceItems()['c'], $result->placeItems['c']);
+		$this->assertSame(1, $this->transactions);
+	}//end testAFiringsItemsAreReadableInTheSameCommittedStateAsItsMarking()
+
 	public function testTwoInterleavedCommitsKeepBothEffects(): void {
 		// design.md Decision 3, t=1..24: A and B both read {a:1, b:1} before
 		// either writes. B commits T2 (-b +d) first; A commits T1 (-a +c) from
@@ -309,8 +342,8 @@ class FlowRunCommitTest extends TestCase {
 		$this->assertSame(['0001', '0001.0001', '0001.0002'], $paths);
 		$this->assertSame(FlowRun::STATUS_COMPLETED, $this->streams['root']->getStatus());
 
-		$childX = FlowRunCommit::streamIdFor(runUuid: 'run-1', path: '0001.0001');
-		$childY = FlowRunCommit::streamIdFor(runUuid: 'run-1', path: '0001.0002');
+		$childX = FlowRunValues::streamIdFor(runUuid: 'run-1', path: '0001.0001');
+		$childY = FlowRunValues::streamIdFor(runUuid: 'run-1', path: '0001.0002');
 		$this->assertSame('x', $this->streams[$childX]->getPlace());
 		$this->assertSame('y', $this->streams[$childY]->getPlace());
 
@@ -358,6 +391,21 @@ class FlowRunCommitTest extends TestCase {
 		$this->assertSame(FlowRun::STATUS_QUEUED, $status);
 	}//end testAnEnabledUnclaimedFiringLeavesTheRunQueuedNeverCompleted()
 
+	/**
+	 * A waited sub-flow its caller walks stays running where an unheld run would read as queued,
+	 * so the flow worker never takes it up beside its caller.
+	 *
+	 * @return void
+	 */
+	public function testARunItsCallerHoldsStaysRunningWhereItWouldBeQueued(): void {
+		$this->stream('s1', '0001', 'j#e1');
+		$this->row->setContext([\OCA\OpenRegister\Service\Flow\FlowRunQueueOptions::HELD_BY_CALLER => true]);
+
+		$status = $this->commit->end(run: $this->row, ending: new FlowRunEnding(owner: 'me', enabled: true, forcedTerminal: null, endedAt: new DateTime()));
+
+		$this->assertSame(FlowRun::STATUS_RUNNING, $status);
+	}//end testARunItsCallerHoldsStaysRunningWhereItWouldBeQueued()
+
 	public function testAllParkedReadsSuspendedWithTheEarliestNonNullWake(): void {
 		// One stream waits on a signal (null), one on a timer: a plain MIN
 		// would hide the due timer behind the null.
@@ -378,6 +426,9 @@ class FlowRunCommitTest extends TestCase {
 		$this->assertNull($this->row->getResumeAt());
 	}//end testOnlySignalWaitersLeavesResumeAtNull()
 
+	/**
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#scenario-one-branch-waiting-and-one-working-reads-as-running
+	 */
 	public function testOneWaitingAndOneWorkingReadsAsRunningViaItsClaim(): void {
 		$this->stream('s1', '0001.0001', 'w', FlowRun::STATUS_SUSPENDED, null);
 		$this->stream('s2', '0001.0002', 'x', FlowRun::STATUS_RUNNING);
@@ -529,4 +580,37 @@ class FlowRunCommitTest extends TestCase {
 			$this->closeAndRead(parks: false, streamId: 'new')
 		);
 	}//end testEndingAStreamWithNoRowMintsItFromItsDescriptor()
+	public function testAClosedStreamThatCannotBeWrittenRollsBackAndRethrows(): void {
+		$this->stream('s1', '0001.0001', 'a');
+		$this->claim('a', 'me');
+		$this->lockFails = true;
+
+		try {
+			$this->closeAndRead(parks: true, streamId: 's1');
+			$this->fail('the failure was swallowed');
+		} catch (RuntimeException $e) {
+			$this->assertSame('lock wait timeout', $e->getMessage());
+		}
+
+		$this->assertSame([1, 0, 1], [$this->transactions, $this->commits, $this->rollbacks]);
+		$this->assertSame(FlowRun::STATUS_RUNNING, $this->streams['s1']->getStatus(), 'nothing was written');
+		$this->assertCount(1, $this->claims, 'the claim is still held');
+	}//end testAClosedStreamThatCannotBeWrittenRollsBackAndRethrows()
+
+	public function testAnEndingThatCannotBeWrittenRollsBackAndRethrows(): void {
+		$this->stream('s1', '0001', 'a');
+		$this->claim('a', 'me');
+		$this->lockFails = true;
+
+		try {
+			$this->commit->end(run: $this->row, ending: new FlowRunEnding(owner: 'me', enabled: false, forcedTerminal: FlowRun::STATUS_STOPPED, endedAt: new DateTime()));
+			$this->fail('the failure was swallowed');
+		} catch (RuntimeException $e) {
+			$this->assertSame('lock wait timeout', $e->getMessage());
+		}
+
+		$this->assertSame([1, 0, 1], [$this->transactions, $this->commits, $this->rollbacks]);
+		$this->assertSame(FlowRun::STATUS_RUNNING, $this->streams['s1']->getStatus());
+		$this->assertCount(1, $this->claims);
+	}//end testAnEndingThatCannotBeWrittenRollsBackAndRethrows()
 }//end class

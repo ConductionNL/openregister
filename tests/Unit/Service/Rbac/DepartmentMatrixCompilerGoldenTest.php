@@ -33,23 +33,19 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Rbac\DepartmentMatrixCompiler as C;
 use OCA\OpenRegister\Service\Rbac\MatrixCaller;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\DepartmentMatrixCompiler
- * @uses \OCA\OpenRegister\Service\Rbac\ConstraintPoint
- * @uses \OCA\OpenRegister\Service\Rbac\GrantConstraints
- * @uses \OCA\OpenRegister\Service\Rbac\MatrixCaller
- * @uses \OCA\OpenRegister\Service\Rbac\MatrixCompileRun
- * @uses \OCA\OpenRegister\Service\Rbac\MatrixRowWhere
- * @uses \OCA\OpenRegister\Service\Rbac\ReadRuleTenancy
- * @uses   \OCA\OpenRegister\Service\Rbac\ConstraintPoint
- * @uses   \OCA\OpenRegister\Service\Rbac\GrantConstraints
- * @uses   \OCA\OpenRegister\Service\Rbac\MatrixCaller
- * @uses   \OCA\OpenRegister\Service\Rbac\MatrixCompileRun
- * @uses   \OCA\OpenRegister\Service\Rbac\MatrixRowWhere
- * @uses   \OCA\OpenRegister\Service\Rbac\ReadRuleTenancy
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\DepartmentMatrixCompiler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ConstraintPoint::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantConstraints::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\MatrixCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\MatrixCompileRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\MatrixRowWhere::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ReadRuleTenancy::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\MatrixRowValues::class)]
 final class DepartmentMatrixCompilerGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/department-matrix-compiler-golden.json';

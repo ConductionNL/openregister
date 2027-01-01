@@ -1,0 +1,57 @@
+<?php
+
+/**
+ * OpenRegister Example Set Admin Runtime
+ *
+ * The Nextcloud collaborators of ExampleSetAdminService, bundled so its
+ * constructor stays short.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Service\ExampleSet
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git_id>
+ *
+ * @link https://www.OpenRegister.nl
+ *
+ * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Service\ExampleSet;
+
+use OCP\IAppConfig;
+use OCP\Security\ICrypto;
+use Psr\Log\LoggerInterface;
+
+/**
+ * App config, run queue (job list, set lock and clock), crypto and logger of the admin service.
+ *
+ * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+ */
+final class ExampleSetAdminRuntime {
+	/**
+	 * Constructor.
+	 *
+	 * @param IAppConfig         $appConfig Holds one run record per set.
+	 * @param ExampleSetRunQueue $queue     Queues the run, keeps one run per set and stamps it.
+	 * @param ICrypto            $crypto    Seals the new passwords until they are read once.
+	 * @param LoggerInterface    $logger    Records a failed run.
+	 *
+	 * @return void
+	 */
+	public function __construct(
+		public readonly IAppConfig $appConfig,
+		public readonly ExampleSetRunQueue $queue,
+		public readonly ICrypto $crypto,
+		public readonly LoggerInterface $logger,
+	) {
+	}//end __construct()
+}//end class

@@ -36,7 +36,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md
+ * @spec openspec/specs/objects-crud/spec.md
  */
 
 declare(strict_types=1);
@@ -44,13 +44,17 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object;
 
 use DateTime;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectDelete;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\ObjectLeavingEvent;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
-use Opis\JsonSchema\ValidationResult;
+use OCA\OpenRegister\Kernel\Contracts\FlowTimerControlInterface;
+use OCA\OpenRegister\Kernel\Contracts\TimerChange;
+use OCA\OpenRegister\Kernel\Contracts\TimerSubjectRef;
+use Psr\Container\ContainerInterface;
 use Throwable;
 
 /**
@@ -63,9 +67,23 @@ use Throwable;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md
+ * @spec openspec/specs/objects-crud/spec.md
  */
 class MoveObject implements MoveObjectInterface {
+
+	/**
+	 * The timer subject type of an object.
+	 *
+	 * @var string
+	 */
+	private const TIMER_SUBJECT_TYPE = 'object';
+
+	/**
+	 * The reason a moved object's timers are superseded with.
+	 *
+	 * @var string
+	 */
+	public const TIMER_REASON = 'moved';
 
 	/**
 	 * What a move is called in the audit trail.
@@ -89,6 +107,13 @@ class MoveObject implements MoveObjectInterface {
 	private readonly MagicMapperInterface $objects;
 
 	/**
+	 * Turns a validation outcome into the verdict of a move.
+	 *
+	 * @var MoveFitVerdicts
+	 */
+	private readonly MoveFitVerdicts $verdicts;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectChangeRecording    $recording The object store, the audit trail and the log a move
@@ -96,13 +121,21 @@ class MoveObject implements MoveObjectInterface {
 	 *                                            values other records hold.
 	 * @param ObjectValidatorInterface        $validator Validation against a schema.
 	 * @param RelationAddressRewriteInterface $relations The relation rows that store the object's address.
+	 * @param ContainerInterface|null        $container Supplies the FlowTimerControlInterface that moves the
+	 *                                                  object's timers onto the calendar its new schema names.
+	 *                                                  Looked up on first use: the timer service reaches
+	 *                                                  ObjectService, which builds this class, so taking it
+	 *                                                  in the constructor closed a DI loop and the app could
+	 *                                                  not be enabled.
 	 */
 	public function __construct(
 		private readonly ObjectChangeRecording $recording,
 		private readonly ObjectValidatorInterface $validator,
 		private readonly RelationAddressRewriteInterface $relations,
+		private readonly ?ContainerInterface $container=null,
 	) {
-		$this->objects = $recording->objects;
+		$this->objects  = $recording->objects;
+		$this->verdicts = new MoveFitVerdicts();
 	}//end __construct()
 
 	/**
@@ -119,10 +152,10 @@ class MoveObject implements MoveObjectInterface {
 	 *
 	 * @return array{fits: bool, errors: array<int, string>} The verdict.
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
 	 */
 	public function fits(ObjectEntity $object, Schema $target): array {
-		$data = ($object->getObject() ?? []);
+		$data = $object->getObject();
 
 		try {
 			$result = $this->validator->validateObject(
@@ -134,50 +167,11 @@ class MoveObject implements MoveObjectInterface {
 			// An unrunnable validation is NOT a pass. A move that skipped
 			// validation because the validator threw would put a row in a table
 			// whose schema it may not satisfy, and nothing downstream re-checks.
-			return [
-				'fits' => false,
-				'errors' => ['The target schema could not be checked, so nothing was moved: ' . $e->getMessage()],
-			];
+			return $this->verdicts->uncheckable(error: $e);
 		}
 
-		if ($result->isValid() === true) {
-			return ['fits' => true, 'errors' => []];
-		}
-
-		return ['fits' => false, 'errors' => $this->errorsOf(result: $result)];
+		return $this->verdicts->verdictOf(result: $result);
 	}//end fits()
-
-	/**
-	 * The sentences of a failed validation: one per sub-error, else the summary, else a fallback.
-	 *
-	 * `subErrors()`, not `errors()`: opis names it that, and the top-level
-	 * error is a summary of them. A caller told only the summary gets "the
-	 * data must match schema" and cannot see WHICH property is missing,
-	 * which is the whole content of the refusal.
-	 *
-	 * @param ValidationResult $result The failed validation.
-	 *
-	 * @return list<string> The sentences
-	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md
-	 */
-	private function errorsOf(ValidationResult $result): array {
-		$top = $result->error();
-		$errors = [];
-		foreach (($top?->subErrors() ?? []) as $error) {
-			$errors[] = $this->sentenceFor(error: $error);
-		}
-
-		if ($errors === [] && $top !== null) {
-			$errors[] = $this->sentenceFor(error: $top);
-		}
-
-		if ($errors === []) {
-			$errors[] = 'The object does not fit the target schema.';
-		}
-
-		return $errors;
-	}//end errorsOf()
 
 	/**
 	 * Perform a move, keeping the object's uuid and everything keyed on it.
@@ -186,8 +180,9 @@ class MoveObject implements MoveObjectInterface {
 	 *
 	 * @return array{moved: bool, uuid: string, from: array<string, mixed>, to: array<string, mixed>, errors: array<int, string>}
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
 	 */
+	#[\Override]
 	public function perform(ObjectMove $move): array {
 		$refused = $this->preconditionRefusal(move: $move);
 		if ($refused !== null) {
@@ -199,16 +194,34 @@ class MoveObject implements MoveObjectInterface {
 			return $move->answer(moved: false, errors: $verdict['errors']);
 		}
 
-		$writeError = $this->writeAtTarget(move: $move);
-		if ($writeError !== null) {
-			return $this->refusal(
-				move: $move,
-				error: 'The object could not be written at its new address, so it was not moved: ' . $writeError
-			);
+		$writeRefusal = $this->writeOrRefuse(move: $move);
+		if ($writeRefusal !== null) {
+			return $writeRefusal;
 		}
 
 		return $this->completeMove(move: $move);
 	}//end perform()
+
+	/**
+	 * Write the object at its target; the refusal when that failed, else null.
+	 *
+	 * @param ObjectMove $move The move.
+	 *
+	 * @return array{moved: bool, uuid: string, from: array<string, mixed>, to: array<string, mixed>, errors: array<int, string>}|null
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
+	 */
+	private function writeOrRefuse(ObjectMove $move): ?array {
+		$writeError = $this->writeAtTarget(move: $move);
+		if ($writeError === null) {
+			return null;
+		}
+
+		return $this->refusal(
+			move: $move,
+			error: 'The object could not be written at its new address, so it was not moved: ' . $writeError
+		);
+	}//end writeOrRefuse()
 
 	/**
 	 * Why a move may not start: already there, not at the source, or kept where it is.
@@ -217,7 +230,7 @@ class MoveObject implements MoveObjectInterface {
 	 *
 	 * @return string|null The refusal, or null when the move may start
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	private function preconditionRefusal(ObjectMove $move): ?string {
 		if ($move->source->ids() === $move->target->ids()) {
@@ -238,11 +251,13 @@ class MoveObject implements MoveObjectInterface {
 	 *
 	 * @return array The answer
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
 	 */
 	private function completeMove(ObjectMove $move): array {
 		$stranded = $this->removeFromSource(move: $move) === false;
 		$this->rewriteRelations(move: $move);
+		$this->recalendarTimers(move: $move);
 		$this->record(move: $move, stranded: $stranded);
 
 		$errors = [];
@@ -264,7 +279,7 @@ class MoveObject implements MoveObjectInterface {
 	 *
 	 * @return string|null The reason.
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
 	 */
 	public function keptReason(ObjectEntity $object): ?string {
 		if ($object->isLocked() === true) {
@@ -298,7 +313,7 @@ class MoveObject implements MoveObjectInterface {
 	 *
 	 * @return bool False when the move would leave the object readable at two addresses.
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
 	 */
 	private function isAtSource(ObjectMove $move): bool {
 		$source = $move->source->ids();
@@ -317,22 +332,14 @@ class MoveObject implements MoveObjectInterface {
 	 *
 	 * @return string|null The write error, or null when the object was written.
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
 	 */
 	private function writeAtTarget(ObjectMove $move): ?string {
 		$object = $move->object;
 		$before = $move->before();
 		try {
 			$sourceSlug = $this->assignTargetSlug(move: $move);
-			$object->setRegister((string)$move->target->register->getId());
-			$object->setSchema((string)$move->target->schema->getId());
-			// The old entity is given: the target table has no row to read it from.
-			$this->objects->update(
-				entity: $object,
-				register: $move->target->register,
-				schema: $move->target->schema,
-				oldEntity: $before
-			);
+			$this->updateAtTarget(move: $move, before: $before);
 		} catch (Throwable $e) {
 			// Put the entity back the way it was in memory, so a caller that
 			// keeps using it is not holding an object that claims to live
@@ -346,6 +353,29 @@ class MoveObject implements MoveObjectInterface {
 	}//end writeAtTarget()
 
 	/**
+	 * Give the object its target address and save it in the target table.
+	 *
+	 * @param ObjectMove   $move   The move.
+	 * @param ObjectEntity $before The object as it was at its source.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
+	 */
+	private function updateAtTarget(ObjectMove $move, ObjectEntity $before): void {
+		$object = $move->object;
+		$object->setRegister((string)$move->target->register->getId());
+		$object->setSchema((string)$move->target->schema->getId());
+		// The old entity is given: the target table has no row to read it from.
+		$this->objects->update(
+			entity: $object,
+			register: $move->target->register,
+			schema: $move->target->schema,
+			oldEntity: $before
+		);
+	}//end updateAtTarget()
+
+	/**
 	 * Remove the old row, hard and with no events.
 	 *
 	 * A soft delete would leave a tombstone the trash picks up and offers to
@@ -357,31 +387,42 @@ class MoveObject implements MoveObjectInterface {
 	 *
 	 * @return bool False when the old row survived (logged, not fatal).
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
 	 */
 	private function removeFromSource(ObjectMove $move): bool {
 		try {
-			$this->objects->deleteObjectEntity(
-				entity: $move->object,
-				register: $move->source->register,
-				schema: $move->source->schema,
-				hardDelete: true,
-				dispatchEvents: false
+			$this->objects->deleteObjectIn(
+				table: new RegisterSchema(register: $move->source->register, schema: $move->source->schema),
+				delete: new MagicObjectDelete(entity: $move->object, hardDelete: true, dispatchEvents: false)
 			);
 		} catch (Throwable $e) {
 			// NOT fatal, and NOT silent. The object is readable at its new
 			// address; the old row is a duplicate that reads the same object,
 			// and somebody has to know it is there.
-			$this->recording->logger->error(
-				message: '[MoveObject] object ' . (string)$move->object->getUuid() . ' was written at its new address but its old row '
-					. 'could not be removed, so it is readable at both: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'from' => $move->source->ids(), 'to' => $move->target->ids()]
-			);
+			$this->logStrandedSourceRow(move: $move, error: $e);
 			return false;
 		}//end try
 
 		return true;
 	}//end removeFromSource()
+
+	/**
+	 * Log that the old row survived the move, so the object reads at both addresses.
+	 *
+	 * @param ObjectMove $move  The move.
+	 * @param Throwable  $error Why the old row could not be removed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
+	 */
+	private function logStrandedSourceRow(ObjectMove $move, Throwable $error): void {
+		$this->recording->logger->error(
+			message: '[MoveObject] object ' . (string)$move->object->getUuid() . ' was written at its new address but its old row '
+				. 'could not be removed, so it is readable at both: ' . $error->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__, 'from' => $move->source->ids(), 'to' => $move->target->ids()]
+		);
+	}//end logStrandedSourceRow()
 
 	/**
 	 * Point the relation rows that store the object's address at its new one.
@@ -395,24 +436,104 @@ class MoveObject implements MoveObjectInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
 	 */
 	private function rewriteRelations(ObjectMove $move): void {
 		$target = $move->target->ids();
 		try {
 			$this->relations->rewrite(
-				uuid: (string)$move->object->getUuid(),
-				register: (int)$target['register'],
-				schema: (int)$target['schema']
+				moved: new MovedObject(
+					uuid: (string)$move->object->getUuid(),
+					to: new ObjectAddress(register: (int)$target['register'], schema: (int)$target['schema'])
+				)
 			);
 		} catch (Throwable $e) {
-			$this->recording->logger->warning(
-				message: '[MoveObject] the relation rows of ' . (string)$move->object->getUuid()
-					. ' still name the address it moved from: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'from' => $move->source->ids(), 'to' => $target]
-			);
+			$this->warnRelationsNotRewritten(move: $move, error: $e);
 		}
 	}//end rewriteRelations()
+
+	/**
+	 * Log that the relation rows still name the address the object moved from.
+	 *
+	 * @param ObjectMove $move  The move.
+	 * @param Throwable  $error Why the rows could not be rewritten.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
+	 */
+	private function warnRelationsNotRewritten(ObjectMove $move, Throwable $error): void {
+		$this->recording->logger->warning(
+			message: '[MoveObject] the relation rows of ' . (string)$move->object->getUuid()
+				. ' still name the address it moved from: ' . $error->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__, 'from' => $move->source->ids(), 'to' => $move->target->ids()]
+		);
+	}//end warnRelationsNotRewritten()
+
+	/**
+	 * The timer control, when the container offers one.
+	 *
+	 * @return FlowTimerControlInterface|null The timer control.
+	 */
+	private function timers(): ?FlowTimerControlInterface {
+		if ($this->container === null || $this->container->has(FlowTimerControlInterface::class) === false) {
+			return null;
+		}
+
+		return $this->container->get(FlowTimerControlInterface::class);
+	}//end timers()
+
+	/**
+	 * Move the object's timers onto the calendar its new schema names.
+	 *
+	 * Timers are keyed on the uuid, so they follow the object without being
+	 * touched (design D-1), except for one thing a schema decides: a timer
+	 * whose working calendar was named by the record type it was armed on.
+	 * That timer is superseded with reason `moved` and re-projected on the
+	 * target's calendar. Like the relation rewrite, a failure is logged and
+	 * does not undo the move: the object has moved, and a deadline that still
+	 * measures on the old calendar is a wrong date, not a lost record.
+	 *
+	 * @param ObjectMove $move The completed move.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
+	 */
+	private function recalendarTimers(ObjectMove $move): void {
+		$timers = $this->timers();
+		if ($timers === null) {
+			return;
+		}
+
+		try {
+			$timers->recalendarForSubject(
+				subject: new TimerSubjectRef(type: self::TIMER_SUBJECT_TYPE, uuid: (string)$move->object->getUuid()),
+				recordType: (string)$move->target->schema->getId(),
+				change: new TimerChange(reason: self::TIMER_REASON, actor: $move->actor)
+			);
+		} catch (Throwable $e) {
+			$this->warnTimersNotRecalendared(move: $move, error: $e);
+		}
+	}//end recalendarTimers()
+
+	/**
+	 * Log that the object's timers still measure on the calendar of the schema it moved from.
+	 *
+	 * @param ObjectMove $move  The move.
+	 * @param Throwable  $error Why the timers could not be moved.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
+	 */
+	private function warnTimersNotRecalendared(ObjectMove $move, Throwable $error): void {
+		$this->recording->logger->warning(
+			message: '[MoveObject] the timers of ' . (string)$move->object->getUuid()
+				. ' still measure on the calendar of the schema it moved from: ' . $error->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__, 'from' => $move->source->ids(), 'to' => $move->target->ids()]
+		);
+	}//end warnTimersNotRecalendared()
 
 	/**
 	 * Give the object the slug it may hold in the target (#4037).
@@ -448,67 +569,6 @@ class MoveObject implements MoveObjectInterface {
 	}//end putBack()
 
 	/**
-	 * One validation error, as a sentence naming the property where it can.
-	 *
-	 * @param object $error The opis error.
-	 *
-	 * @return string The sentence.
-	 */
-	private function sentenceFor(object $error): string {
-		$message = self::messageOf(error: $error);
-		$path = self::pathOf(error: $error);
-
-		if ($path !== '' && $message !== '') {
-			return $path . ': ' . $message;
-		}
-
-		if ($message !== '') {
-			return $message;
-		}
-
-		return 'invalid';
-	}//end sentenceFor()
-
-	/**
-	 * The message of a validation error, or '' when it has none.
-	 *
-	 * @param object $error The error.
-	 *
-	 * @return string The message
-	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md
-	 */
-	private static function messageOf(object $error): string {
-		if (method_exists($error, 'message') === true) {
-			return (string)$error->message();
-		}
-
-		return '';
-	}//end messageOf()
-
-	/**
-	 * The data path of a validation error joined by '/', or '' when it has none.
-	 *
-	 * @param object $error The error.
-	 *
-	 * @return string The path
-	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md
-	 */
-	private static function pathOf(object $error): string {
-		if (method_exists($error, 'data') === false) {
-			return '';
-		}
-
-		$info = $error->data();
-		if (is_object($info) === true && method_exists($info, 'path') === true) {
-			return implode('/', (array)$info->path());
-		}
-
-		return '';
-	}//end pathOf()
-
-	/**
 	 * The properties the target declares as platform-minted.
 	 *
 	 * 🔴 KEYED BY NAME, WITH A REASON. `ValidateObject::validateObject()` hands
@@ -521,7 +581,7 @@ class MoveObject implements MoveObjectInterface {
 	 *
 	 * @return array<string, string> The property names, mapped to the reason.
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
 	 */
 	public function generatedProperties(Schema $schema): array {
 		$generated = [];
@@ -546,36 +606,41 @@ class MoveObject implements MoveObjectInterface {
 	 * @return void
 	 */
 	private function record(ObjectMove $move, bool $stranded): void {
-		$object  = $move->object;
-		$actorId = null;
-		if ($move->actor !== '') {
-			$actorId = $move->actor;
-		}
-
 		try {
-			$this->recording->auditTrail->writeObjectEvent(
-				entry: new ObjectAuditEntry(
-					object: $object,
-					action: self::ACTION,
-					context: [
-						'from' => $move->source->ids(),
-						'to' => $move->target->ids(),
-						'strandedSourceRow' => $stranded,
-					],
-					actorId: $actorId
-				)
-			);
+			$this->recording->auditTrail->writeObjectEvent(entry: self::auditEntry(move: $move, stranded: $stranded));
 		} catch (Throwable $e) {
 			// The move happened. Failing it now would leave the object moved
 			// and the caller told it was not, which is the one state nobody
 			// can act on.
 			$this->recording->logger->warning(
-				message: '[MoveObject] the move of ' . (string)$object->getUuid()
+				message: '[MoveObject] the move of ' . (string)$move->object->getUuid()
 					. ' could not be recorded: ' . $e->getMessage(),
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
 		}
 	}//end record()
+
+	/**
+	 * The `moved` audit entry: both addresses, whether the old row survived, and who moved it.
+	 *
+	 * @param ObjectMove $move     The move; its actor is who moved it.
+	 * @param boolean    $stranded Whether the old row survived.
+	 *
+	 * @return ObjectAuditEntry The entry.
+	 */
+	private static function auditEntry(ObjectMove $move, bool $stranded): ObjectAuditEntry {
+		$actorId = null;
+		if ($move->actor !== '') {
+			$actorId = $move->actor;
+		}
+
+		return new ObjectAuditEntry(
+			object: $move->object,
+			action: self::ACTION,
+			context: ['from' => $move->source->ids(), 'to' => $move->target->ids(), 'strandedSourceRow' => $stranded],
+			actorId: $actorId
+		);
+	}//end auditEntry()
 
 	/**
 	 * A refusal shaped like every other answer.

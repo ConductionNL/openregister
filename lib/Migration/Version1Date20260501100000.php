@@ -51,7 +51,6 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
@@ -59,6 +58,11 @@ use OCP\Migration\SimpleMigrationStep;
  * Create notification history table.
  */
 class Version1Date20260501100000 extends SimpleMigrationStep {
+	/**
+	 * The openregister_notification_history table's columns and indexes.
+	 */
+	private const TABLE_FILE = __DIR__ . '/notification-history-table.json';
+
 	/**
 	 * Add the openregister_notification_history table when missing.
 	 *
@@ -70,6 +74,7 @@ class Version1Date20260501100000 extends SimpleMigrationStep {
 	 *
 	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		// @var ISchemaWrapper $schema
 		$schema = $schemaClosure();
@@ -78,107 +83,9 @@ class Version1Date20260501100000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table = $schema->createTable('openregister_notification_history');
-
-		$table->addColumn(
-			'id',
-			Types::BIGINT,
-			[
-				'autoincrement' => true,
-				'notnull' => true,
-			]
-		);
-		$table->addColumn(
-			'rule_id',
-			Types::STRING,
-			[
-				'notnull' => true,
-				'length' => 255,
-			]
-		);
-		$table->addColumn(
-			'schema_id',
-			Types::STRING,
-			[
-				'notnull' => false,
-				'length' => 64,
-			]
-		);
-		$table->addColumn(
-			'register_id',
-			Types::STRING,
-			[
-				'notnull' => false,
-				'length' => 64,
-			]
-		);
-		$table->addColumn(
-			'object_uuid',
-			Types::STRING,
-			[
-				'notnull' => false,
-				'length' => 64,
-			]
-		);
-		$table->addColumn(
-			'channel',
-			Types::STRING,
-			[
-				'notnull' => true,
-				'length' => 32,
-			]
-		);
-		$table->addColumn(
-			'recipient',
-			Types::STRING,
-			[
-				'notnull' => true,
-				'length' => 255,
-			]
-		);
-		$table->addColumn(
-			'subject',
-			Types::TEXT,
-			[
-				'notnull' => false,
-			]
-		);
-		$table->addColumn(
-			'status',
-			Types::STRING,
-			[
-				'notnull' => true,
-				'length' => 32,
-				'default' => 'dispatched',
-			]
-		);
-		$table->addColumn(
-			'error_message',
-			Types::TEXT,
-			[
-				'notnull' => false,
-			]
-		);
-		$table->addColumn(
-			'locale',
-			Types::STRING,
-			[
-				'notnull' => false,
-				'length' => 16,
-			]
-		);
-		$table->addColumn(
-			'dispatched_at',
-			Types::DATETIME,
-			[
-				'notnull' => true,
-			]
-		);
-
-		$table->setPrimaryKey(['id']);
-		$table->addIndex(['object_uuid', 'dispatched_at'], 'or_notif_hist_obj_idx');
-		$table->addIndex(['rule_id', 'dispatched_at'], 'or_notif_hist_rule_idx');
-		$table->addIndex(['recipient', 'dispatched_at'], 'or_notif_hist_recip_idx');
+		$table = (new MigrationData())->read(file: self::TABLE_FILE);
+		$blueprint = new TableBlueprint(columns: $table['columns'], indexes: $table['indexes']);
+		$blueprint->createIn(schema: $schema, tableName: 'openregister_notification_history');
 
 		return $schema;
 	}//end changeSchema()

@@ -36,16 +36,16 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md
+ * @spec openspec/specs/instance-hardening/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Hardening;
 
+use OCA\OpenRegister\Kernel\Contracts\AddressAllowlistsInterface;
 use DateTimeImmutable;
-use OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesService;
-use OCA\OpenRegister\Service\SecurityService;
+use OCA\OpenRegister\Kernel\Contracts\UploadCeilingInterface;
 
 /**
  * Builds the hardening report.
@@ -56,80 +56,25 @@ use OCA\OpenRegister\Service\SecurityService;
 class HardeningReportService implements HardeningReportServiceInterface {
 
 	/**
-	 * What every control reports beside its value: id => [title, category, source, unit, note].
+	 * The declared controls' baselines and comparators.
 	 *
-	 * @var array<string, array{0: string, 1: string, 2: string, 3: string, 4: string}>
+	 * @var HardeningControlCatalogue
 	 */
-	private const CONTROLS = [
-		'password.minimumLength' => [
-			'A password is at least this many characters',
-			'password',
-			'platform',
-			'characters',
-			'Nextcloud owns this control. It reads as unknown when the policy app '
-				. 'is not running, and an unknown control fails its floor.',
-		],
-		'password.blocksCommonPasswords' => ['A password from the common list is refused', 'password', 'platform', 'switch', ''],
-		'password.checksBreachDatabase' => ['A password found in a known breach is refused', 'password', 'platform', 'switch', ''],
-		'session.lifetimeSeconds' => ['A session lasts no longer than this', 'session', 'platform', 'seconds', ''],
-		'session.rememberLoginSeconds' => ['A remembered login lasts no longer than this', 'session', 'platform', 'seconds', ''],
-		'session.secondFactorEnforced' => [
-			'Everybody signs in with a second factor',
-			'session',
-			'platform',
-			'switch',
-			'Nextcloud enforces the factor instance-wide. Declaring it per register is REQ-IHC-003 and is not built yet.',
-		],
-		'auth.rateLimit.attemptsPerIdentity' => [
-			'One identity may fail this many times before it is locked out',
-			'rateLimit',
-			'administered',
-			'attempts',
-			'',
-		],
-		'auth.rateLimit.attemptsPerAddress' => [
-			'One address may fail this many times before it is locked out',
-			'rateLimit',
-			'administered',
-			'attempts',
-			'',
-		],
-		'auth.rateLimit.windowSeconds' => ['Failures are counted over this window', 'rateLimit', 'administered', 'seconds', ''],
-		'auth.rateLimit.lockoutSeconds' => ['A lockout lasts this long', 'rateLimit', 'administered', 'seconds', ''],
-		'login.rateLimit.attempts' => ['A sign-in may fail this many times before it is locked out', 'rateLimit', 'code', 'attempts', ''],
-		'login.rateLimit.windowSeconds' => ['Sign-in failures are counted over this window', 'rateLimit', 'code', 'seconds', ''],
-		'login.lockoutSeconds' => ['A sign-in lockout lasts this long', 'rateLimit', 'code', 'seconds', ''],
-		'bruteForce.platformThrottlerEnabled' => ['Nextcloud delays a client that keeps guessing', 'bruteForce', 'platform', 'switch', ''],
-		'bruteForce.throttledSurfaces' => ['Anonymous surfaces that register a failed attempt', 'bruteForce', 'code', 'surfaces', ''],
-		'origins.allowlistEntries' => [
-			'Websites that may read a public answer from a browser',
-			'origins',
-			'administered',
-			'entries',
-			'An empty allowlist reflects whichever origin asks, which is how this instance '
-				. 'behaved before the control existed. Declare a floor of 1 to require a list.',
-		],
-		'upload.ceilingBytes' => [
-			'The largest file somebody may push in',
-			'upload',
-			'platform',
-			'bytes',
-			'The smaller of upload_max_filesize and post_max_size, read from the running PHP configuration. Raise the floor, or lower the directive.',
-		],
-	];
+	private readonly HardeningControlCatalogue $catalogue;
 
 	/**
 	 * Constructor.
 	 *
 	 * @param HardeningPosture       $posture      The declared policy and floors, and the platform's own posture.
-	 * @param ApiCapabilitiesService $capabilities Reads the upload ceiling the upload actually runs under.
+	 * @param UploadCeilingInterface $capabilities Reads the upload ceiling the upload actually runs under.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly HardeningPosture $posture,
-		private readonly ApiCapabilitiesService $capabilities,
+		private readonly UploadCeilingInterface $capabilities,
 	) {
+		$this->catalogue = new HardeningControlCatalogue();
 
 	}//end __construct()
 
@@ -138,8 +83,9 @@ class HardeningReportService implements HardeningReportServiceInterface {
 	 *
 	 * @return array<string, mixed> The report.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
+	#[\Override]
 	public function report(): array {
 		$controls = $this->controls();
 		$failing = $this->failingIds(controls: $controls);
@@ -176,7 +122,7 @@ class HardeningReportService implements HardeningReportServiceInterface {
 	}//end failingIds()
 
 	/**
-	 * What the platform is observed to do: brute-force state, throttled surfaces, origins and password policy.
+	 * What the platform is observed to do: brute-force state, throttled surfaces, origins, address allowlists and password policy.
 	 *
 	 * @return array<string, mixed> The observations.
 	 */
@@ -188,6 +134,11 @@ class HardeningReportService implements HardeningReportServiceInterface {
 			'throttledSurfaces' => ThrottledSurfaces::ALL,
 			'allowedOrigins' => $origins,
 			'reflectsAnyOrigin' => ($origins === []),
+			// REQ-IHC-003: an empty list is an unbound surface, said as such.
+			'addressAllowlists' => [
+				AddressAllowlistsInterface::ADMIN => $this->posture->policy->addressAllowlist(surface: AddressAllowlistsInterface::ADMIN),
+				AddressAllowlistsInterface::API => $this->posture->policy->addressAllowlist(surface: AddressAllowlistsInterface::API),
+			],
 			'passwordPolicyRuns' => $this->posture->platform->passwordPolicyRuns(),
 		];
 	}//end observed()
@@ -197,7 +148,7 @@ class HardeningReportService implements HardeningReportServiceInterface {
 	 *
 	 * @return array<int, HardeningControl> The rows.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	public function controls(): array {
 		return array_merge(
@@ -216,7 +167,7 @@ class HardeningReportService implements HardeningReportServiceInterface {
 	 *
 	 * @return array<int, HardeningControl> The rows.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	private function passwordRows(): array {
 		$password = $this->posture->platform->passwordPolicy();
@@ -236,7 +187,7 @@ class HardeningReportService implements HardeningReportServiceInterface {
 	 *
 	 * @return array<int, HardeningControl> The rows.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	private function sessionRows(): array {
 		$session = $this->posture->platform->sessionPolicy();
@@ -252,11 +203,11 @@ class HardeningReportService implements HardeningReportServiceInterface {
 	}//end sessionRows()
 
 	/**
-	 * The inbound and interactive ceilings, read from what applies them.
+	 * The inbound ceiling, read from what applies it.
 	 *
 	 * @return array<int, HardeningControl> The rows.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	private function rateLimitRows(): array {
 		$authLimit = $this->posture->policy->authRateLimit();
@@ -267,9 +218,6 @@ class HardeningReportService implements HardeningReportServiceInterface {
 				'auth.rateLimit.attemptsPerAddress' => $authLimit['attemptsPerAddress'],
 				'auth.rateLimit.windowSeconds' => $authLimit['windowSeconds'],
 				'auth.rateLimit.lockoutSeconds' => $authLimit['lockoutSeconds'],
-				'login.rateLimit.attempts' => SecurityService::LOGIN_RATE_LIMIT_ATTEMPTS,
-				'login.rateLimit.windowSeconds' => SecurityService::LOGIN_RATE_LIMIT_WINDOW,
-				'login.lockoutSeconds' => SecurityService::LOGIN_LOCKOUT_DURATION,
 			]
 		);
 
@@ -280,7 +228,7 @@ class HardeningReportService implements HardeningReportServiceInterface {
 	 *
 	 * @return array<int, HardeningControl> The rows.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) The catalogue is a constant and its readers are
 	 * pure functions over it. Injecting a stateless lookup would add a constructor argument
@@ -303,7 +251,7 @@ class HardeningReportService implements HardeningReportServiceInterface {
 	 *
 	 * @return array<int, HardeningControl> The rows.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	private function originRows(): array {
 		return $this->rows(values: ['origins.allowlistEntries' => count($this->posture->policy->allowedOrigins())]);
@@ -315,7 +263,7 @@ class HardeningReportService implements HardeningReportServiceInterface {
 	 *
 	 * @return array<int, HardeningControl> The rows.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	private function uploadRows(): array {
 		return $this->rows(values: ['upload.ceilingBytes' => $this->capabilities->uploadCeilingBytes()]);
@@ -325,7 +273,7 @@ class HardeningReportService implements HardeningReportServiceInterface {
 	/**
 	 * Build the rows for the given values, in their order.
 	 *
-	 * @param array<string, int|null> $values The value in force per control id in CONTROLS.
+	 * @param array<string, int|null> $values The value in force per control id in hardening-controls.json.
 	 *
 	 * @return array<int, HardeningControl> The rows.
 	 */
@@ -340,7 +288,24 @@ class HardeningReportService implements HardeningReportServiceInterface {
 	}//end rows()
 
 	/**
-	 * Build one row from CONTROLS, taking the floor and the comparator from the policy.
+	 * What a control reports beside its value: title, category, source, unit and note, in that
+	 * order, read once per process from hardening-controls.json beside this class.
+	 *
+	 * @param string $id The control identifier.
+	 *
+	 * @return array{0: string, 1: string, 2: string, 3: string, 4: string}
+	 */
+	private static function describe(string $id): array {
+		static $controls = null;
+		if ($controls === null) {
+			$controls = json_decode((string) file_get_contents(__DIR__ . '/hardening-controls.json'), true, 4, JSON_THROW_ON_ERROR);
+		}
+
+		return array_values($controls[$id]);
+	}//end describe()
+
+	/**
+	 * Build one row from hardening-controls.json, taking the floor and the comparator from the policy.
 	 *
 	 * @param string   $id    The control identifier.
 	 * @param int|null $value The value in force.
@@ -352,13 +317,13 @@ class HardeningReportService implements HardeningReportServiceInterface {
 	 * to every caller and change nothing about what the lookup can answer.
 	 */
 	private function control(string $id, ?int $value): HardeningControl {
-		[$title, $category, $source, $unit, $note] = self::CONTROLS[$id];
+		[$title, $category, $source, $unit, $note] = self::describe(id: $id);
 		return new HardeningControl(
 			label: new HardeningControlLabel(id: $id, title: $title, category: $category, source: $source),
 			reading: new HardeningReading(
 				value: $value,
 				floor: $this->posture->policy->floor(control: $id),
-				comparator: HardeningPolicy::comparator(control: $id),
+				comparator: $this->catalogue->comparator(control: $id),
 				unit: $unit,
 			),
 			note: $note,

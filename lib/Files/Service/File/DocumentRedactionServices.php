@@ -22,10 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Service\File;
 
-use OCA\OpenRegister\Files\Db\AnonymisationLogMapper;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface;
-use OCA\OpenRegister\Service\File\ImageRedactionService;
 
 /**
  * The redaction collaborators of the document processing handler.
@@ -36,23 +33,18 @@ final class DocumentRedactionServices {
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param EntityRelationMapperInterface $entityRelationMapper   Used to honour skip-anonymization flags during the redaction pass.
-	 * @param OfficeDocumentSanitizer       $sanitizer              Office document sanitiser (DOCX / ODT).
-	 * @param AnonymisationLogMapper|null   $anonymisationLogMapper Mapper for per-run anonymisation log rows; null keeps the handler construct-safe
-	 *                                                              without persistence.
-	 * @param RedactionSettingsInterface|null $fileSettings          The file settings, for the mask form per entity type; null masks nothing.
-	 * @param ImageRedactionService|null    $images                 The image seam that burns decided regions; without it an image
-	 *                                                              is refused, never sent down the text path.
+	 * @param EntityRelationMapperInterface $entityRelationMapper Used to honour skip-anonymization flags during the redaction pass.
+	 * @param OfficeDocumentSanitizer       $sanitizer            Office document sanitiser (DOCX / ODT).
+	 * @param DocumentRedactionRecords      $records              The anonymisation log, the verdict store and the detector record.
+	 * @param DocumentRedactionFormats      $formats              The image seam, the e-mail parser and the mask forms.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
 	 */
 	public function __construct(
 		public readonly EntityRelationMapperInterface $entityRelationMapper,
 		public readonly OfficeDocumentSanitizer $sanitizer,
-		public readonly ?AnonymisationLogMapper $anonymisationLogMapper = null,
-		public readonly ?RedactionSettingsInterface $fileSettings = null,
-		public readonly ?ImageRedactionService $images = null,
+		public readonly DocumentRedactionRecords $records = new DocumentRedactionRecords(),
+		public readonly DocumentRedactionFormats $formats = new DocumentRedactionFormats(),
 	) {
 	}//end __construct()
 }//end class

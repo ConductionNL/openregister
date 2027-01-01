@@ -20,13 +20,13 @@
 
 namespace OCA\OpenRegister\Search\Controller;
 
-use DateTime;
-use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Search\Service\ActivityWindow;
 use OCA\OpenRegister\Search\Service\DashboardScope;
-use OCA\OpenRegister\Search\Service\DashboardService;
 use OCA\OpenRegister\Search\Controller\Support\DashboardControllerServices;
+use OCA\OpenRegister\Search\Controller\Support\DashboardPanelAnswers;
+use OCA\OpenRegister\Search\Controller\Support\DashboardPanelRequest;
+use OCA\OpenRegister\Search\Controller\Support\DashboardQuery;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -62,20 +62,12 @@ use OCP\IRequest;
 class DashboardController extends Controller {
 
 	/**
-	 * The dashboard service instance
+	 * The controller's collaborators: the dashboard service, the session (user, group manager, logger)
+	 * and the shell reads the page carries.
 	 *
-	 * Handles business logic for dashboard data retrieval and aggregation.
-	 *
-	 * @var DashboardService Dashboard service instance
+	 * @var DashboardControllerServices
 	 */
-	private readonly DashboardService $dashboardService;
-
-	/**
-	 * Session user, group manager (admin checks) and logger.
-	 *
-	 * @var ControllerSession
-	 */
-	private readonly ControllerSession $session;
+	private readonly DashboardControllerServices $services;
 
 	/**
 	 * Constructor.
@@ -86,8 +78,7 @@ class DashboardController extends Controller {
 	public function __construct(IRequest $request, DashboardControllerServices $services) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
-		$this->dashboardService = $services->dashboardService;
-		$this->session          = $services->session;
+		$this->services = $services;
 	}//end __construct()
 
 	/**
@@ -102,7 +93,7 @@ class DashboardController extends Controller {
 	 * @return bool True if a user is signed in and belongs to the admin group.
 	 */
 	private function isCurrentUserAdmin(): bool {
-		return $this->session->isAdmin();
+		return $this->services->session->isAdmin();
 	}//end isCurrentUserAdmin()
 
 	/**
@@ -117,7 +108,7 @@ class DashboardController extends Controller {
 	 *
 	 * @NoCSRFRequired
 	 *
-	 * @psalm-return TemplateResponse<200, array<never, never>>
+	 * @psalm-return TemplateResponse<200|500, array<string, mixed>>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-graphql-rt-dash/tasks.md#task-5
 	 */
@@ -125,12 +116,13 @@ class DashboardController extends Controller {
 		try {
 			return $this->dashboardTemplate();
 		} catch (\Exception $e) {
-			// Return error template if rendering fails.
+			// Core's error page with a real 500: the app ships no 'error' template, and '500' was never a layout.
 			return new TemplateResponse(
-				appName: $this->appName,
+				appName: 'core',
 				templateName: 'error',
-				params: ['error' => $e->getMessage()],
-				renderAs: '500'
+				params: ['errors' => [['error' => $e->getMessage(), 'hint' => '']]],
+				renderAs: TemplateResponse::RENDER_AS_ERROR,
+				status: 500
 			);
 		}//end try
 	}//end page()
@@ -148,6 +140,8 @@ class DashboardController extends Controller {
 			params: []
 		);
 
+		// The shell's setup and walkthrough reads ride along with the page.
+		$this->services->bootReads?->provide();
 
 		// Return successful template response.
 		return $response;
@@ -296,6 +290,8 @@ class DashboardController extends Controller {
 	 * >
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-graphql-rt-dash/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-1.2
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -305,27 +301,64 @@ class DashboardController extends Controller {
 		}
 
 		try {
-			// Get all request parameters.
-			$params = $this->request->getParams();
-
-			// Remove pagination and routing parameters that shouldn't be passed to service.
-			// These are handled by the controller, not the business logic layer.
-			unset($params['id'], $params['_route'], $params['limit'], $params['offset'], $params['page']);
-
-			// Retrieve registers with schemas from dashboard service.
-			// Optional filtering by registerId and schemaId if provided in query parameters.
-			$registers = $this->dashboardService->getRegistersWithSchemas(
-				registerId: $params['registerId'] ?? null,
-				schemaId: $params['schemaId'] ?? null
-			);
-
-			// Return successful response with registers data.
-			return new JSONResponse(data: ['registers' => $registers]);
+			return new JSONResponse(data: ['registers' => $this->dashboardRegisters(params: $this->request->getParams())]);
 		} catch (\Exception $e) {
 			// Return error response if dashboard data retrieval fails.
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 500);
-		}//end try
+		}
 	}//end index()
+
+	/**
+	 * The register entries of the dashboard read, for the request's query parameters.
+	 *
+	 * Only `registerId`, `schemaId`, `_totals` and `_schemas` are read; pagination
+	 * and routing parameters are the controller's, never the service's.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return array<int|string, mixed> The register entries.
+	 */
+	private function dashboardRegisters(array $params): array {
+		$registerId = $params['registerId'] ?? null;
+		$schemaId   = $params['schemaId'] ?? null;
+
+		// `_totals=1`: only the System Totals and Orphaned Items entries,
+		// for views that show the totals and not every register's entry.
+		if (self::isTotalsOnly(value: (string) ($params['_totals'] ?? '')) === true) {
+			return $this->services->dashboardService->getDashboardTotals(registerId: $registerId, schemaId: $schemaId);
+		}
+
+		// `_schemas=stats`: each schema as its id and statistics only; the
+		// caller joins them with the schema list it reads anyway.
+		$statsOnly = self::isSchemaStatsOnly(value: (string) ($params['_schemas'] ?? ''));
+		return $this->services->dashboardService->getRegistersWithSchemas(registerId: $registerId, schemaId: $schemaId, schemaStatsOnly: $statsOnly);
+	}//end dashboardRegisters()
+
+	/**
+	 * Whether the `_totals` query parameter asks for the totals entries only.
+	 *
+	 * @param string $value The parameter as the request carries it.
+	 *
+	 * @return bool True for 1, true, yes or on (any case).
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-1.2
+	 */
+	public static function isTotalsOnly(string $value): bool {
+		return in_array(strtolower(trim($value)), ['1', 'true', 'yes', 'on'], true);
+	}//end isTotalsOnly()
+
+	/**
+	 * Whether the `_schemas` query parameter asks for schema ids and statistics only.
+	 *
+	 * @param string $value The parameter as the request carries it.
+	 *
+	 * @return bool True for `stats` (any case).
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
+	 */
+	public static function isSchemaStatsOnly(string $value): bool {
+		return strtolower(trim($value)) === 'stats';
+	}//end isSchemaStatsOnly()
 
 	/**
 	 * Calculate sizes for objects and logs
@@ -341,18 +374,18 @@ class DashboardController extends Controller {
 	 *
 	 * @return JSONResponse JSON response with calculation results
 	 *
-	 * @psalm-return JSONResponse<200|403|500,
+	 * @psalm-return JSONResponse<200|403|404|500,
 	 *     array{error: string}|array{status: 'error'|'success', message?: string, timestamp: string,
 	 *     scope?: array{register: array{id: int, title: null|string}|null,
 	 *     schema: array{id: int, title: null|string}|null},
 	 *     results?: array{objects: array, logs: array,
 	 *     total: array{processed: mixed, failed: mixed}},
 	 *     summary?: array{total_processed: mixed, total_failed: mixed,
-	 *     success_rate: float}}, array<never, never>>
+	 *     success_rate: float}}, array{}>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-graphql-rt-dash/tasks.md#task-7
 	 */
-	public function calculate(?int $registerId = null, ?int $schemaId = null): JSONResponse {
+	public function calculate(int|null $registerId = null, int|null $schemaId = null): JSONResponse {
 		if ($this->isCurrentUserAdmin() === false) {
 			return new JSONResponse(['error' => 'Admin privileges required'], 403);
 		}
@@ -360,30 +393,22 @@ class DashboardController extends Controller {
 		try {
 			// Calculate sizes and statistics using dashboard service.
 			// Service handles aggregation of object and log sizes.
-			$result = $this->dashboardService->sizes()->calculate(registerId: $registerId, schemaId: $schemaId);
+			$result = $this->services->dashboardService->sizes()->calculate(registerId: $registerId, schemaId: $schemaId);
 
 			// Return successful response with calculation results.
 			return new JSONResponse(data: $result);
 		} catch (\Exception $e) {
-			// Return error response with timestamp for debugging.
-			return new JSONResponse(
-				data: [
-					'status' => 'error',
-					'message' => $e->getMessage(),
-					'timestamp' => (new DateTime('now'))->format('c'),
-				],
-				statusCode: 500
-			);
+			return (new DashboardPanelAnswers())->calculationFailure(error: $e);
 		}
 	}//end calculate()
+
+
 
 	/**
 	 * Get chart data for audit trail actions
 	 *
-	 * @param string|null $from Start date (Y-m-d format)
-	 * @param string|null $till End date (Y-m-d format)
-	 * @param int|null $registerId Optional register ID
-	 * @param int|null $schemaId Optional schema ID
+	 * Query parameters (read by {@see DashboardQuery}): `from` and `till`, the start
+	 * and end date (Y-m-d), and the optional `registerId` and `schemaId`.
 	 *
 	 * @NoAdminRequired
 	 *
@@ -394,23 +419,28 @@ class DashboardController extends Controller {
 	 * @psalm-return JSONResponse<200|403|500,
 	 *     array{error?: string, labels?: list<array-key>,
 	 *     series?: list<array{data: list<int>, name: string}>},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-graphql-rt-dash/tasks.md#task-8
 	 */
-	public function getAuditTrailActionChart(
-		?string $from = null,
-		?string $till = null,
-		?int $registerId = null,
-		?int $schemaId = null,
-	): JSONResponse {
+	public function getAuditTrailActionChart(): JSONResponse {
+		return $this->auditActionChart(request: $this->query()->panelRequest());
+	}//end getAuditTrailActionChart()
+
+	/**
+	 * The audit trail action chart of a scope and date range, for an administrator.
+	 *
+	 * @param DashboardPanelRequest $request The scope (of its window) and the date range.
+	 *
+	 * @return JSONResponse The chart, 403 for anyone else, or 500 with the message (an unreadable date included).
+	 */
+	private function auditActionChart(DashboardPanelRequest $request): JSONResponse {
 		return $this->adminRead(
-			read: fn (): array => $this->dashboardService->auditReads()->getAuditTrailActionChartData(
-				period: (new DashboardScope(registerId: $registerId, schemaId: $schemaId))
-					->during(from: self::dateOrNull(value: $from), till: self::dateOrNull(value: $till))
+			read: fn (): array => $this->services->dashboardService->auditReads()->getAuditTrailActionChartData(
+				period: $request->period()
 			)
 		);
-	}//end getAuditTrailActionChart()
+	}//end auditActionChart()
 
 	/**
 	 * Get chart data for objects by register
@@ -426,7 +456,7 @@ class DashboardController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200|403|500,
 	 *     array{error?: string, labels?: array<'Unknown'|mixed>, series?: array<int>},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-graphql-rt-dash/tasks.md#task-8
 	 */
@@ -436,7 +466,7 @@ class DashboardController extends Controller {
 		}
 
 		try {
-			$data = $this->dashboardService->getObjectsByRegisterChartData(registerId: $registerId, schemaId: $schemaId);
+			$data = $this->services->dashboardService->getObjectsByRegisterChartData(registerId: $registerId, schemaId: $schemaId);
 			return new JSONResponse(data: $data);
 		} catch (\Exception $e) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 500);
@@ -457,7 +487,7 @@ class DashboardController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200|403|500,
 	 *     array{error?: string, labels?: array<'Unknown'|mixed>, series?: array<int>},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-graphql-rt-dash/tasks.md#task-8
 	 */
@@ -467,7 +497,7 @@ class DashboardController extends Controller {
 		}
 
 		try {
-			$data = $this->dashboardService->getObjectsBySchemaChartData(registerId: $registerId, schemaId: $schemaId);
+			$data = $this->services->dashboardService->getObjectsBySchemaChartData(registerId: $registerId, schemaId: $schemaId);
 			return new JSONResponse(data: $data);
 		} catch (\Exception $e) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 500);
@@ -490,7 +520,7 @@ class DashboardController extends Controller {
 	 *     array{error?: string,
 	 *     labels?: list<'0-1 KB'|'1-10 KB'|'10-100 KB'|'100 KB-1 MB'|'> 1 MB'>,
 	 *     series?: list<int>},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-graphql-rt-dash/tasks.md#task-8
 	 */
@@ -500,7 +530,7 @@ class DashboardController extends Controller {
 		}
 
 		try {
-			$data = $this->dashboardService->getObjectsBySizeChartData(registerId: $registerId, schemaId: $schemaId);
+			$data = $this->services->dashboardService->getObjectsBySizeChartData(registerId: $registerId, schemaId: $schemaId);
 			return new JSONResponse(data: $data);
 		} catch (\Exception $e) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 500);
@@ -510,9 +540,8 @@ class DashboardController extends Controller {
 	/**
 	 * Get audit trail statistics for the dashboard sidebar
 	 *
-	 * @param int|null $registerId Optional register ID to filter by
-	 * @param int|null $schemaId Optional schema ID to filter by
-	 * @param int|null $hours Optional number of hours to look back for recent activity (default: 24)
+	 * Query parameters (read by {@see DashboardQuery}): the optional `registerId` and
+	 * `schemaId` to filter by, and `hours` to look back for recent activity (default: 24).
 	 *
 	 * @NoAdminRequired
 	 *
@@ -523,12 +552,14 @@ class DashboardController extends Controller {
 	 * @psalm-return JSONResponse<200|403|500,
 	 *     array{error?: string, total?: int, creates?: int,
 	 *     updates?: int, deletes?: int, reads?: int},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-graphql-rt-dash/tasks.md#task-8
 	 */
-	public function getAuditTrailStatistics(?int $registerId = null, ?int $schemaId = null, ?int $hours = 24): JSONResponse {
-		return $this->auditStatistics(scope: new DashboardScope(registerId: $registerId, schemaId: $schemaId), hours: $hours);
+	public function getAuditTrailStatistics(): JSONResponse {
+		$query = $this->query();
+
+		return $this->auditStatistics(scope: $query->scope(), hours: $query->hours());
 	}//end getAuditTrailStatistics()
 
 	/**
@@ -541,16 +572,15 @@ class DashboardController extends Controller {
 	 */
 	private function auditStatistics(DashboardScope $scope, ?int $hours): JSONResponse {
 		return $this->adminRead(
-			read: fn (): array => $this->dashboardService->auditReads()->getAuditTrailStatistics(scope: $scope, hours: $hours)
+			read: fn (): array => $this->services->dashboardService->auditReads()->getAuditTrailStatistics(scope: $scope, hours: $hours)
 		);
 	}//end auditStatistics()
 
 	/**
 	 * Get action distribution data for audit trails
 	 *
-	 * @param int|null $registerId Optional register ID to filter by
-	 * @param int|null $schemaId Optional schema ID to filter by
-	 * @param int|null $hours Optional number of hours to look back (default: 24)
+	 * Query parameters (read by {@see DashboardQuery}): the optional `registerId` and
+	 * `schemaId` to filter by, and `hours` to look back (default: 24).
 	 *
 	 * @NoAdminRequired
 	 *
@@ -560,12 +590,14 @@ class DashboardController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200|403|500,
 	 *     array{error?: string, actions?: list<array{count: int, name: mixed}>},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-graphql-rt-dash/tasks.md#task-8
 	 */
-	public function getAuditTrailActionDistribution(?int $registerId = null, ?int $schemaId = null, ?int $hours = 24): JSONResponse {
-		return $this->auditDistribution(scope: new DashboardScope(registerId: $registerId, schemaId: $schemaId), hours: $hours);
+	public function getAuditTrailActionDistribution(): JSONResponse {
+		$query = $this->query();
+
+		return $this->auditDistribution(scope: $query->scope(), hours: $query->hours());
 	}//end getAuditTrailActionDistribution()
 
 	/**
@@ -578,17 +610,15 @@ class DashboardController extends Controller {
 	 */
 	private function auditDistribution(DashboardScope $scope, ?int $hours): JSONResponse {
 		return $this->adminRead(
-			read: fn (): array => $this->dashboardService->auditReads()->getAuditTrailActionDistribution(scope: $scope, hours: $hours)
+			read: fn (): array => $this->services->dashboardService->auditReads()->getAuditTrailActionDistribution(scope: $scope, hours: $hours)
 		);
 	}//end auditDistribution()
 
 	/**
 	 * Get most active objects based on audit trail activity
 	 *
-	 * @param int|null $registerId Optional register ID to filter by
-	 * @param int|null $schemaId Optional schema ID to filter by
-	 * @param int|null $limit Optional limit for number of results (default: 10)
-	 * @param int|null $hours Optional number of hours to look back (default: 24)
+	 * Query parameters (read by {@see DashboardQuery}): the optional `registerId` and
+	 * `schemaId` to filter by, `limit` (default: 10) and `hours` to look back (default: 24).
 	 *
 	 * @NoAdminRequired
 	 *
@@ -598,19 +628,112 @@ class DashboardController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200|403|500,
 	 *     array{error?: string, objects?: list<array{count: int, id: mixed, name: string}>},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-graphql-rt-dash/tasks.md#task-8
 	 */
-	public function getMostActiveObjects(
-		?int $registerId = null,
-		?int $schemaId = null,
-		?int $limit = 10,
-		?int $hours = 24,
-	): JSONResponse {
-		$scope = new DashboardScope(registerId: $registerId, schemaId: $schemaId);
-		return $this->mostActive(window: $scope->mostActive(limit: $limit, hours: $hours));
+	public function getMostActiveObjects(): JSONResponse {
+		return $this->mostActive(window: $this->query()->window());
 	}//end getMostActiveObjects()
+	/**
+	 * Every chart and statistics panel of the dashboard in one answer.
+	 *
+	 * The dashboard used to send seven reads at once (four charts, three
+	 * statistics). Each paid Nextcloud's whole per-request cost (~70 ms on the
+	 * reference stack) for a few milliseconds of work, and on a full page load
+	 * they queued behind each other in php-fpm. This answers them from one
+	 * request with the same parameters and the same per-panel results: each
+	 * panel carries the status and body its own endpoint answers, so one
+	 * failing panel does not fail the others.
+	 *
+	 * Query parameters (read by {@see DashboardQuery}): `from` and `till`, the date
+	 * range of the audit action chart (Y-m-d); the optional `registerId` and
+	 * `schemaId`; `hours`, the look-back of the statistics (default: 24); `limit`,
+	 * the number of most active objects (default: 10); and `panels`, the
+	 * comma-separated panel keys to answer (default: every panel).
+	 *
+	 * @return JSONResponse `{panel: {status, data}}` per panel, or 403 for a non-admin.
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md
+	 */
+	#[NoAdminRequired]
+	#[NoCSRFRequired]
+	public function getPanels(): JSONResponse {
+		$query = $this->query();
+
+		return $this->panelsFor(request: $query->panelRequest(), panels: $query->text(name: 'panels'));
+	}//end getPanels()
+
+	/**
+	 * The answers of the panels a caller asked for, for an administrator.
+	 *
+	 * @param DashboardPanelRequest $request The scope, window and date range of the panels.
+	 * @param string|null           $panels  Comma-separated panel keys to answer (default: every panel).
+	 *
+	 * @return JSONResponse `{panel: {status, data}}` per panel, or 403 for a non-admin.
+	 */
+	private function panelsFor(DashboardPanelRequest $request, ?string $panels): JSONResponse {
+		if ($this->isCurrentUserAdmin() === false) {
+			return new JSONResponse(['error' => 'Admin privileges required'], 403);
+		}
+
+		$answers = new DashboardPanelAnswers();
+		$reads   = $answers->only(reads: $this->panelReads(request: $request), panels: $panels);
+
+		// The two object charts count the same tables: count each once.
+		return new JSONResponse(
+			data: $this->services->dashboardService->countingPairsOnce(
+				work: fn (): array => $answers->of(reads: $reads)
+			)
+		);
+	}//end panelsFor()
+
+
+	/**
+	 * Each dashboard panel's read, by panel key, through its own endpoint.
+	 *
+	 * @param DashboardPanelRequest $request The scope, window and date range of the panels.
+	 *
+	 * @return array<string, \Closure(): JSONResponse>
+	 */
+	private function panelReads(DashboardPanelRequest $request): array {
+		return array_merge($this->chartReads(request: $request), $this->statisticReads(window: $request->window));
+	}//end panelReads()
+
+	/**
+	 * The chart panels' reads, by panel key.
+	 *
+	 * @param DashboardPanelRequest $request The scope, window and date range of the panels.
+	 *
+	 * @return array<string, \Closure(): JSONResponse>
+	 */
+	private function chartReads(DashboardPanelRequest $request): array {
+		$scope = $request->window->scope;
+
+		return [
+			'auditTrailActions'  => fn (): JSONResponse => $this->auditActionChart(request: $request),
+			'objectsByRegister'  => fn (): JSONResponse => $this->getObjectsByRegisterChart(registerId: $scope->registerId, schemaId: $scope->schemaId),
+			'objectsBySchema'    => fn (): JSONResponse => $this->getObjectsBySchemaChart(registerId: $scope->registerId, schemaId: $scope->schemaId),
+			'objectsBySize'      => fn (): JSONResponse => $this->getObjectsBySizeChart(registerId: $scope->registerId, schemaId: $scope->schemaId),
+		];
+	}//end chartReads()
+
+	/**
+	 * The statistics panels' reads, by panel key.
+	 *
+	 * @param ActivityWindow $window The scope, look-back hours and limit of the panels.
+	 *
+	 * @return array<string, \Closure(): JSONResponse>
+	 */
+	private function statisticReads(ActivityWindow $window): array {
+		return [
+			'auditTrailStats'    => fn (): JSONResponse => $this->auditStatistics(scope: $window->scope, hours: $window->hours),
+			'actionDistribution' => fn (): JSONResponse => $this->auditDistribution(scope: $window->scope, hours: $window->hours),
+			'mostActiveObjects'  => fn (): JSONResponse => $this->mostActive(window: $window),
+		];
+	}//end statisticReads()
+
+
 	/**
 	 * The objects with the most audit activity in a window, for an administrator.
 	 *
@@ -624,7 +747,7 @@ class DashboardController extends Controller {
 		}
 
 		try {
-			$data = $this->dashboardService->auditReads()->getMostActiveObjects(window: $window);
+			$data = $this->services->dashboardService->auditReads()->getMostActiveObjects(window: $window);
 			return new JSONResponse(data: $data);
 		} catch (\Exception $e) {
 			return $this->mostActiveFailure(window: $window, error: $e);
@@ -659,7 +782,7 @@ class DashboardController extends Controller {
 	 * @return void
 	 */
 	private function logMostActiveFailure(ActivityWindow $window, \Exception $error): void {
-		$this->session->logger->error(
+		$this->services->session->logger->error(
 			message: '[DashboardController] Error retrieving most active objects: ' . $error->getMessage(),
 			context: [
 				'file' => __FILE__,
@@ -695,19 +818,11 @@ class DashboardController extends Controller {
 	}//end adminRead()
 
 	/**
-	 * A date from a query parameter, or null when there is none.
+	 * The analytics query parameters of the current request.
 	 *
-	 * @param string|null $value The Y-m-d parameter.
-	 *
-	 * @return DateTime|null
-	 *
-	 * @throws \Exception When the value is not a date.
+	 * @return DashboardQuery The parameters.
 	 */
-	private static function dateOrNull(?string $value): ?DateTime {
-		if ($value === null) {
-			return null;
-		}
-
-		return new DateTime($value);
-	}//end dateOrNull()
+	private function query(): DashboardQuery {
+		return new DashboardQuery(request: $this->request);
+	}//end query()
 }//end class

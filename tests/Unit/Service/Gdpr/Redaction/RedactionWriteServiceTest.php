@@ -32,6 +32,8 @@ class RedactionWriteServiceTest extends TestCase {
 	 * A redaction records field/before/after/ground and a redaction marker,
 	 * distinguishable from an erase pseudonymise record.
 	 *
+	 * @spec openspec/specs/dsar-redaction-write/spec.md#scenario-a-redaction-records-before-after-and-ground
+	 *
 	 * @return void
 	 */
 	public function testRedactionRecordsBeforeAfterAndGround(): void {
@@ -80,6 +82,8 @@ class RedactionWriteServiceTest extends TestCase {
 	 * statically enforces "distinct from erase".
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/dsar-redaction-write/spec.md#scenario-redaction-does-not-trigger-erase-pseudonymise
 	 */
 	public function testServiceDoesNotDependOnEraseService(): void {
 		$ctor = (new \ReflectionClass(RedactionWriteService::class))->getConstructor();

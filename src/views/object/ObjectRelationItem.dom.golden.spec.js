@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of one row of the Uses / Used by tabs of the object detail
  * view: the list item's props, the cube icon and the relation label.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { mount } from '@vue/test-utils'
 import ObjectRelationItem from './ObjectRelationItem.vue'
 
@@ -25,17 +26,18 @@ jest.mock('vue-material-design-icons/CubeOutline.vue', () => ({
 	default: {
 		name: 'CubeOutline',
 		props: ['size', 'disableMenu'],
-		template: '<i class="cube" :data-size="size" :data-disable-menu="String(disableMenu)" />',
+		template:
+			'<i class="cube" :data-size="size" :data-disable-menu="String(disableMenu)" />',
 	},
 }))
 
 describe('ObjectRelationItem', () => {
-	it.each([
-		[{ name: 'Gemeente Utrecht', subname: 'organisation' }],
-		[{}],
-	])('renders %j', (props) => {
-		const wrapper = mount(ObjectRelationItem, { props })
-		expect(wrapper.html()).toMatchSnapshot()
-		wrapper.unmount()
-	})
+	it.each([[{ name: 'Gemeente Utrecht', subname: 'organisation' }], [{}]])(
+		'renders %j',
+		(props) => {
+			const wrapper = mount(ObjectRelationItem, { props })
+			expect(wrapper.html()).toMatchSnapshot()
+			wrapper.unmount()
+		},
+	)
 })

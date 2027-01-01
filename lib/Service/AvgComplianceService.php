@@ -148,7 +148,7 @@ class AvgComplianceService implements AvgComplianceServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The issue, or null when the row is attributed or cannot be attributed.
 	 */
-	private function unannotatedIssue(array $row): ?array {
+	private function unannotatedIssue(array $row): array|null {
 		$registerId = (string)($row['register_id'] ?? '');
 		$schemaId = (string)($row['schema_id'] ?? '');
 		if ($registerId === '' || $schemaId === '') {
@@ -196,6 +196,7 @@ class AvgComplianceService implements AvgComplianceServiceInterface {
 	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#automated-pii-detection (aggregates every compliance check
 	 *       into a single dashboard envelope with generated timestamp, per-check issues, and totals)
 	 */
+	#[\Override]
 	public function runAllChecks(): array {
 		$unannotated = $this->findUnannotatedSchemasWithPii();
 		$unclassifiedReads = $this->countUnclassifiedProcessing();
@@ -343,17 +344,24 @@ class AvgComplianceService implements AvgComplianceServiceInterface {
 			return true;
 		}
 
-		$dialect = $config[self::DIALECT_KEY] ?? null;
-		if (is_array($dialect) === true) {
-			$attribution = ($dialect['attribution'] ?? null);
-			if (is_array($attribution) === true) {
-				$default = ($attribution['default'] ?? null);
-				return is_string($default) === true && $default !== '';
-			}
+		return self::dialectHasAttribution(dialect: $config[self::DIALECT_KEY] ?? null);
+	}//end configHasAttribution()
+
+	/**
+	 * Whether the notification dialect names a default attribution.
+	 *
+	 * @param mixed $dialect The dialect section of the config, or null.
+	 *
+	 * @return bool True when `attribution.default` is a non-empty string.
+	 */
+	private static function dialectHasAttribution(mixed $dialect): bool {
+		if (is_array($dialect) === false || is_array($dialect['attribution'] ?? null) === false) {
+			return false;
 		}
 
-		return false;
-	}//end configHasAttribution()
+		$default = ($dialect['attribution']['default'] ?? null);
+		return is_string($default) === true && $default !== '';
+	}//end dialectHasAttribution()
 
 	/**
 	 * Best-effort title lookup for an issue row. Returns empty string on miss.

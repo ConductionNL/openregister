@@ -96,23 +96,23 @@ class ImportHandlerSchemaVersioningTest extends TestCase {
 				schemas: $schemaMapper,
 				tables: $this->createMock(MagicMapper::class)
 			),
-			records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
-				configurations: $this->createMock(ConfigurationMapper::class),
-				mappings: $this->createMock(MappingMapper::class),
-				appConfig: $this->createMock(IAppConfig::class)
-			),
-			schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
-			logger: $this->logger,
-			appDataPath: '/tmp',
-			objectService: $this->createMock(ObjectService::class)
+			services: new \OCA\OpenRegister\Service\Configuration\ImportHandlerServices(
+				records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
+					configurations: $this->createMock(ConfigurationMapper::class),
+					mappings: $this->createMock(MappingMapper::class),
+					appConfig: $this->createMock(IAppConfig::class)
+				),
+				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
+				objectService: $this->createMock(ObjectService::class),
+				appDataPath: '/tmp',
+				logger: $this->logger
+			)
 		);
 
 		$handler->setSchemaVersioning(
 			new SchemaVersioningService(
-				changelogMapper: $this->changelogMapper,
+				changelog: new \OCA\OpenRegister\Service\Schema\SchemaChangelogRecorder($this->changelogMapper, $this->createMock(IUserSession::class), $this->logger),
 				runs: new SchemaPopulationRuns($this->createMock(SchemaRunMapper::class), $this->createMock(SchemaRunEntryMapper::class), $this->createMock(\OCA\OpenRegister\Db\SchemaMapperInterface::class), $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class)),
-				userSession: $this->createMock(IUserSession::class),
-				logger: $this->logger
 			)
 		);
 
@@ -299,8 +299,8 @@ class ImportHandlerSchemaVersioningTest extends TestCase {
 		);
 
 		$location = $this->written['properties']['location'];
-		$this->assertSame(expected: ['object', 'geo:point'], actual: [$location['type'], $location['format']]);
-		$this->assertSame(expected: '1.0.1', actual: $this->written['version']);
+		$this->assertSame(['object', 'geo:point'], [$location['type'], $location['format']]);
+		$this->assertSame('1.0.1', $this->written['version']);
 	}//end testAHigherVersionReplacesAStoredProperty()
 
 	/**

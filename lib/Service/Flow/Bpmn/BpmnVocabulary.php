@@ -80,94 +80,6 @@ final class BpmnVocabulary {
 	public const FALLBACK = 'serviceTask';
 
 	/**
-	 * Flow node type to the BPMN element it exports as.
-	 *
-	 * Only the rows the design's table names. Everything else is
-	 * {@see self::FALLBACK}, which round-trips because the node's own `type`
-	 * travels in an extension element.
-	 *
-	 * @var array<string, string>
-	 */
-	public const EXPORT = [
-		'openregister.trigger-manual' => 'startEvent',
-		'openregister.trigger-schedule' => 'timerStartEvent',
-		'openregister.trigger-object' => 'conditionalStartEvent',
-		'openregister.switch' => 'exclusiveGateway',
-		'openregister.route' => 'exclusiveGateway',
-		'openregister.await-signal' => 'intermediateCatchEvent:message',
-		'openregister.wait' => 'intermediateCatchEvent:timer',
-		'openregister.sub-flow' => 'callActivity',
-		'openregister.end' => 'endEvent',
-	];
-
-	/**
-	 * BPMN element to the node type it imports as, read in reverse.
-	 *
-	 * 🔴 NOT COMPUTED BY FLIPPING {@see self::EXPORT}. Two rows export to the
-	 * same element — `switch` and `route` are both an exclusive gateway — so a
-	 * flip would silently pick whichever came last and turn every imported
-	 * `route` into a `switch`, or the other way round, depending on array
-	 * order. The reverse direction is its own declaration, and the tolerated
-	 * widenings below only exist here.
-	 *
-	 * @var array<string, string>
-	 */
-	public const IMPORT = [
-		'startEvent' => 'openregister.trigger-manual',
-		'timerStartEvent' => 'openregister.trigger-schedule',
-		'conditionalStartEvent' => 'openregister.trigger-object',
-		'exclusiveGateway' => 'openregister.switch',
-		'intermediateCatchEvent:message' => 'openregister.await-signal',
-		'intermediateCatchEvent:timer' => 'openregister.wait',
-		'callActivity' => 'openregister.sub-flow',
-		'endEvent' => 'openregister.end',
-	];
-
-	/**
-	 * Constructs imported as something close but not identical, with what is lost.
-	 *
-	 * Each entry is the sentence the report carries, so the reading is
-	 * declared rather than decided in the importer's control flow.
-	 *
-	 * @var array<string, array{type: string, lost: string}>
-	 */
-	public const APPROXIMATED = [
-		'userTask' => [
-			'type' => 'openregister.await-signal',
-			'lost' => 'a user task becomes a signal the flow waits for; the form and the assignee are not imported.',
-		],
-		'inclusiveGateway' => [
-			'type' => 'openregister.route',
-			'lost' => 'an inclusive gateway becomes a route, which takes ONE branch; a file expecting several to run needs splitting by hand.',
-		],
-		'terminateEndEvent' => [
-			'type' => 'openregister.end',
-			'lost' => 'a terminate end ends this path only; it does not cancel work already running elsewhere in the flow.',
-		],
-		'boundaryEvent' => [
-			'type' => '',
-			'lost' => 'the engine has no boundary events; this one is recorded as a note on the node it was attached to and does nothing.',
-		],
-	];
-
-	/**
-	 * Constructs with no honest mapping, and why each is refused.
-	 *
-	 * 🔑 THE REASON IS PART OF THE VOCABULARY, not a string the importer
-	 * invents at the point of refusal. A refusal an author cannot act on is a
-	 * refusal they will read as a bug in the importer.
-	 *
-	 * @var array<string, string>
-	 */
-	public const REFUSED = [
-		'subProcess:event' => 'an event sub-process has no equivalent: the engine has no way to start work from inside a running flow.',
-		'compensation' => 'compensation has no equivalent: the engine does not undo completed steps.',
-		'transaction' => 'a transaction boundary has no equivalent: the engine commits each step as it completes.',
-		'collaboration' => 'collaboration and choreography describe several participants; a flow is one process.',
-		'process:multiple' => 'the file declares more than one process; import one process per file so it is clear which became the flow.',
-	];
-
-	/**
 	 * The BPMN element a node type exports as.
 	 *
 	 * @param string $nodeType The node type.
@@ -177,7 +89,7 @@ final class BpmnVocabulary {
 	 * @spec openspec/specs/flow-bpmn-interchange/spec.md
 	 */
 	public function elementFor(string $nodeType): string {
-		return (self::EXPORT[$nodeType] ?? self::FALLBACK);
+		return (self::exportTable()[$nodeType] ?? self::FALLBACK);
 	}//end elementFor()
 
 	/**
@@ -201,21 +113,34 @@ final class BpmnVocabulary {
 	 * @return array{verdict: string, type: string, note: string}|null The reading, or null when no table names it.
 	 */
 	private function tableReading(string $element): ?array {
-		if (array_key_exists($element, self::REFUSED) === true) {
-			return ['verdict' => BpmnMappingReport::REFUSED, 'type' => '', 'note' => self::REFUSED[$element]];
+		$refusal = self::refusal(construct: $element);
+		if ($refusal !== '') {
+			return ['verdict' => BpmnMappingReport::REFUSED, 'type' => '', 'note' => $refusal];
 		}
 
-		if (array_key_exists($element, self::IMPORT) === true) {
-			return ['verdict' => BpmnMappingReport::MAPPED, 'type' => self::IMPORT[$element], 'note' => ''];
+		return $this->mappedReading(element: $element);
+	}//end tableReading()
+
+	/**
+	 * The reading of an element the import or approximated table names.
+	 *
+	 * @param string $element The BPMN element's local name.
+	 *
+	 * @return array{verdict: string, type: string, note: string}|null The reading, or null when neither table names it.
+	 */
+	private function mappedReading(string $element): ?array {
+		$tables = self::tables();
+		if (array_key_exists($element, $tables['import']) === true) {
+			return ['verdict' => BpmnMappingReport::MAPPED, 'type' => $tables['import'][$element], 'note' => ''];
 		}
 
-		if (array_key_exists($element, self::APPROXIMATED) === true) {
-			$approximated = self::APPROXIMATED[$element];
+		if (array_key_exists($element, $tables['approximated']) === true) {
+			$approximated = $tables['approximated'][$element];
 			return ['verdict' => BpmnMappingReport::APPROXIMATED, 'type' => $approximated['type'], 'note' => $approximated['lost']];
 		}
 
 		return null;
-	}//end tableReading()
+	}//end mappedReading()
 
 	/**
 	 * The reading of an element no table names: the typeless fallback task, or a dropped construct.
@@ -237,4 +162,75 @@ final class BpmnVocabulary {
 		$note = sprintf('"%s" is not a construct this importer reads; it was dropped.', $element);
 		return ['verdict' => BpmnMappingReport::REFUSED, 'type' => '', 'note' => $note];
 	}//end untabledReading()
+	/**
+	 * Flow node type to the BPMN element it exports as.
+	 *
+	 * Only the rows the design's table names. Everything else is
+	 * {@see self::FALLBACK}, which round-trips because the node's own `type`
+	 * travels in an extension element.
+	 *
+	 * @return array<string, string> The export table.
+	 *
+	 * @spec openspec/specs/flow-bpmn-interchange/spec.md
+	 */
+	public static function exportTable(): array {
+		return self::tables()['export'];
+	}//end exportTable()
+
+	/**
+	 * BPMN element to the node type it imports as, read in reverse.
+	 *
+	 * 🔴 NOT COMPUTED BY FLIPPING {@see self::exportTable()}. Two rows export to
+	 * the same element — `switch` and `route` are both an exclusive gateway — so a
+	 * flip would silently pick whichever came last and turn every imported
+	 * `route` into a `switch`, or the other way round, depending on array
+	 * order. The reverse direction is its own declaration, and the tolerated
+	 * widenings only exist here: a parallel gateway passes its items on
+	 * unchanged, a merge in its default `append` mode, and where two or more
+	 * paths arrive the importer marks it `join: true` so it waits for all of
+	 * them (flow-designer-parallel-paths-and-waits).
+	 *
+	 * @return array<string, string> The import table.
+	 *
+	 * @spec openspec/specs/flow-bpmn-interchange/spec.md
+	 */
+	public static function importTable(): array {
+		return self::tables()['import'];
+	}//end importTable()
+
+	/**
+	 * Why a construct with no honest mapping is refused.
+	 *
+	 * 🔑 THE REASON IS PART OF THE VOCABULARY, not a string the importer
+	 * invents at the point of refusal. A refusal an author cannot act on is a
+	 * refusal they will read as a bug in the importer.
+	 *
+	 * @param string $construct The refused construct, e.g. `process:multiple`.
+	 *
+	 * @return string The reason, or an empty string when the construct is not refused.
+	 *
+	 * @spec openspec/specs/flow-bpmn-interchange/spec.md
+	 */
+	public static function refusal(string $construct): string {
+		return (self::tables()['refused'][$construct] ?? '');
+	}//end refusal()
+
+	/**
+	 * The four mapping tables, read once per process from bpmn-vocabulary.json beside this class.
+	 *
+	 * `export` and `import` map node types and elements; `approximated` names,
+	 * per element, the node type it becomes and the sentence the report carries
+	 * about what is lost; `refused` names, per construct, why it is refused.
+	 *
+	 * @return array{export: array<string, string>, import: array<string, string>,
+	 *     approximated: array<string, array{type: string, lost: string}>, refused: array<string, string>} The tables.
+	 */
+	private static function tables(): array {
+		static $tables = null;
+		if ($tables === null) {
+			$tables = json_decode((string) file_get_contents(__DIR__ . '/bpmn-vocabulary.json'), true, 4, JSON_THROW_ON_ERROR);
+		}
+
+		return $tables;
+	}//end tables()
 }//end class

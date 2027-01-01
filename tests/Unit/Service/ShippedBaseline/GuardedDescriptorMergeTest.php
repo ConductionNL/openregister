@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 
 declare(strict_types=1);
@@ -119,6 +119,8 @@ class GuardedDescriptorMergeTest extends TestCase {
 	 * 🔴 The scenario the row opens with: the extra field survives the release.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/schema-import/spec.md#requirement-an-upgrade-never-silently-discards-a-local-change-req-lca-003
 	 */
 	public function testTheExtraFieldSurvivesTheRelease(): void {
 		$baseline = $this->shipped();
@@ -148,6 +150,8 @@ class GuardedDescriptorMergeTest extends TestCase {
 	 * 🔴 A part changed on both sides keeps its local value and is reported.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/schema-import/spec.md#requirement-an-upgrade-never-silently-discards-a-local-change-req-lca-003
 	 */
 	public function testAPartChangedOnBothSidesWaitsForAPerson(): void {
 		$baseline = $this->shipped();
@@ -430,7 +434,7 @@ class GuardedDescriptorMergeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function testAnAuthorizationBlockIsNeverMergedKeyByKey(): void {
 		$case = $this->portaliqUpgrade();
@@ -454,7 +458,7 @@ class GuardedDescriptorMergeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function testADecisionOnTheBlockTakesTheShippedPolicyWhole(): void {
 		$case = $this->portaliqUpgrade();
@@ -474,7 +478,7 @@ class GuardedDescriptorMergeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function testAnUpstreamOnlyBlockChangeIsTakenWhole(): void {
 		$block = ['read' => ['authenticated'], 'export' => ['authenticated']];
@@ -492,7 +496,7 @@ class GuardedDescriptorMergeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function testAPropertyAuthorizationIsItsOwnBlock(): void {
 		$property = static fn (array $auth): array => ['properties' => ['bsn' => ['type' => 'string', 'authorization' => $auth]]];
@@ -511,7 +515,7 @@ class GuardedDescriptorMergeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function testADecisionKeepsALocalBlockTheShippedDefinitionLacks(): void {
 		$parts = new DescriptorParts();
@@ -530,4 +534,129 @@ class GuardedDescriptorMergeTest extends TestCase {
 		$this->assertEquals($local, $result['merged']['authorization']);
 		$this->assertSame([], $result['replacedLocal']);
 	}//end testADecisionKeepsALocalBlockTheShippedDefinitionLacks()
+
+	/**
+	 * 🔴 An ordered list keeps its order through the merge.
+	 *
+	 * A classification scale's `levels` rank from low to high. Sorted, the
+	 * default clearance `intern` admitted `beperkt_openbaar`, `confidentieel`
+	 * and `geheim` and refused `openbaar` (dossiq informatieobject, 6 Dec).
+	 *
+	 * @return void
+	 */
+	public function testAnOrderedListKeepsItsOrderThroughTheMerge(): void {
+		$levels = ['openbaar', 'beperkt_openbaar', 'intern', 'zaakvertrouwelijk', 'geheim'];
+		$baseline = $this->shipped();
+		$live = $baseline;
+		$incoming = $baseline;
+		$incoming['configuration']['x-openregister-classification']['levels'] = $levels;
+		$incoming['properties']['zaaknummer']['enum'] = ['z', 'a'];
+
+		$result = $this->merge->mergeRevisions(revisions: new DescriptorRevisions(baseline: $baseline, live: $live, incoming: $incoming));
+
+		$this->assertSame($levels, $result['merged']['configuration']['x-openregister-classification']['levels']);
+		$this->assertSame(['z', 'a'], $result['merged']['properties']['zaaknummer']['enum']);
+		$this->assertSame($levels, $result['baseline']['configuration']['x-openregister-classification']['levels']);
+	}//end testAnOrderedListKeepsItsOrderThroughTheMerge()
+
+	/**
+	 * A list an earlier import stored sorted gets the app's order back.
+	 *
+	 * The comparison reads both as the same, so the part is settled and the
+	 * app's copy is written.
+	 *
+	 * @return void
+	 */
+	public function testAListStoredSortedGetsTheAppsOrderBack(): void {
+		$levels = ['openbaar', 'intern', 'geheim'];
+		$sorted = ['geheim', 'intern', 'openbaar'];
+		$baseline = $this->shipped();
+		$baseline['configuration']['x-openregister-classification']['levels'] = $sorted;
+		$live = $baseline;
+		$incoming = $baseline;
+		$incoming['configuration']['x-openregister-classification']['levels'] = $levels;
+
+		$result = $this->merge->mergeRevisions(revisions: new DescriptorRevisions(baseline: $baseline, live: $live, incoming: $incoming));
+
+		$this->assertSame($levels, $result['merged']['configuration']['x-openregister-classification']['levels']);
+		$this->assertSame([], $result['conflicts']);
+	}//end testAListStoredSortedGetsTheAppsOrderBack()
+
+	/**
+	 * The destruction-list schema imported at 1.0.0 (no authorization) takes the
+	 * authorization 1.1.0 ships: the instance's empty block (`getAuthorization() ?? []`)
+	 * is no local change against a baseline that has none.
+	 *
+	 * @spec openspec/specs/schema-import/spec.md#scenario-an-empty-block-is-no-local-change
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyLiveAuthorizationTakesTheShippedBlockOnUpgrade(): void {
+		$descriptor = json_decode((string)file_get_contents(__DIR__ . '/../../../../lib/Settings/destruction_list_register.json'), true);
+		$schema = $descriptor['components']['schemas']['destructionList'];
+		$incoming = ['properties' => $schema['properties'], 'required' => $schema['required'], 'authorization' => $schema['authorization']];
+		$baseline = ['properties' => $schema['properties'], 'required' => $schema['required']];
+		$live = $baseline + ['authorization' => []];
+
+		$result = $this->merge->mergeRevisions(revisions: new DescriptorRevisions(baseline: $baseline, live: $live, incoming: $incoming));
+
+		$this->assertSame([], $result['conflicts']);
+		foreach (['read', 'create', 'update', 'delete'] as $action) {
+			$this->assertEqualsCanonicalizing(['archivaris', 'admin'], $result['merged']['authorization'][$action], $action);
+		}
+	}//end testAnEmptyLiveAuthorizationTakesTheShippedBlockOnUpgrade()
+
+	/**
+	 * A block the instance itself filled in is still its own: only an EMPTY one equals absence.
+	 *
+	 * @return void
+	 */
+	public function testALocalAuthorizationAgainstAnAbsentBaselineStaysLocal(): void {
+		$baseline = $this->shipped();
+		$live = $baseline + ['authorization' => ['read' => ['medewerkers']]];
+		$incoming = $baseline + ['authorization' => ['read' => ['admin']]];
+
+		$result = $this->merge->mergeRevisions(revisions: new DescriptorRevisions(baseline: $baseline, live: $live, incoming: $incoming));
+
+		$this->assertSame(['medewerkers'], $result['merged']['authorization']['read']);
+	}//end testALocalAuthorizationAgainstAnAbsentBaselineStaysLocal()
+
+	/**
+	 * Spec scenario: the administrator's decision ends with the import, finished or thrown; a later unattended import keeps local authorization again.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/schema-import/spec.md#scenario-the-decision-ends-with-the-import
+	 */
+	public function testTheDecisionEndsWithTheImport(): void {
+		$parts = new DescriptorParts();
+		$decision = new ShippedAuthorizationDecision();
+		$merge = new GuardedDescriptorMerge(parts: $parts, comparator: new DivergenceComparator(parts: $parts), decision: $decision);
+		$case = $this->portaliqUpgrade();
+		$upgrade = static fn (): array => $merge->mergeRevisions(
+			revisions: new DescriptorRevisions(baseline: $case['baseline'], live: $case['live'], incoming: $case['incoming'])
+		);
+
+		$reimport = $decision->run(via: 'occ openregister:descriptors:list --import', operation: $upgrade);
+		$this->assertEquals($case['incoming']['authorization'], $reimport['merged']['authorization'], 'inside the re-import the shipped block is taken');
+
+		$after = $upgrade();
+		$this->assertEquals($case['live']['authorization'], $after['merged']['authorization'], 'after it finished, an unattended import keeps local authorization');
+		$this->assertSame(['authorization'], array_column($after['conflicts'], 'path'));
+
+		try {
+			$decision->run(
+				via: 'occ openregister:descriptors:list --import',
+				operation: static function (): never {
+					throw new \RuntimeException('import failed half-way');
+				}
+			);
+			$this->fail('the failing re-import must throw');
+		} catch (\RuntimeException $e) {
+			$this->assertSame('import failed half-way', $e->getMessage());
+		}
+
+		$this->assertNull($decision->via(), 'a thrown re-import leaves no decision behind');
+		$this->assertEquals($case['live']['authorization'], $upgrade()['merged']['authorization'], 'after it threw, an unattended import keeps local authorization');
+	}//end testTheDecisionEndsWithTheImport()
 }//end class

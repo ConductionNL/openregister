@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Service\Search;
 /**
  * The stopwords a search dropped, or would have.
  *
- * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 final readonly class DictionaryStopwords {
 
@@ -38,6 +38,8 @@ final readonly class DictionaryStopwords {
 	 *
 	 * @param string[] $removed Stopwords the dictionary dropped (or would have, when kept).
 	 * @param bool     $kept    Whether the original stood because removal would have emptied it.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public array $removed = [],

@@ -68,6 +68,7 @@ class PartyTreeGuardListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-without-an-account-carries-its-own-fields-and-is-reachable-req-prm-002
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		// The two save events are told apart here rather than through one
 		// helper returning the object: the veto is a method on the concrete

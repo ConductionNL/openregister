@@ -104,6 +104,9 @@ class SendMessagingNodesTest extends TestCase {
 		];
 	}//end nodes()
 
+	/**
+	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flows-send-through-the-notification-subsystem-never-beside-it
+	 */
 	public function testItemsFlowThroughUnchanged(): void {
 		$items = [
 			FlowItems::item(json: ['name' => 'a']),
@@ -215,8 +218,15 @@ class SendMessagingNodesTest extends TestCase {
 		// No send-webhook node exists — not in the built-ins directory, and no
 		// registered constructor parameter carries one.
 		$nodesDir = dirname((new ReflectionClass(SendEmailNode::class))->getFileName());
-		$this->assertSame([], glob($nodesDir . '/*Webhook*'), 'No webhook node may exist in the built-in palette');
-		foreach ($paramTypes as $paramType) {
+		// The incoming-webhook TRIGGER (flow-calendar-and-webhook-triggers) is
+		// inbound — another system calls the flow — so it is no send step; so is
+		// WebhookAuthentication, WebhookTriggerOptions and WebhookChallenge, the
+		// static readers of that trigger's auth method, options and GET challenge.
+		$outbound = static fn (string $name): bool => str_starts_with(basename($name), 'TriggerWebhook') === false
+			&& in_array(basename($name), ['WebhookAuthentication.php', 'WebhookTriggerOptions.php', 'WebhookChallenge.php'], true) === false
+			&& str_contains($name, 'TriggerWebhookNodeInterface') === false;
+		$this->assertSame([], array_values(array_filter(glob($nodesDir . '/*Webhook*'), $outbound)), 'No webhook node may exist in the built-in palette');
+		foreach (array_filter($paramTypes, $outbound) as $paramType) {
 			$this->assertStringNotContainsString('Webhook', $paramType);
 		}
 
@@ -230,6 +240,7 @@ class SendMessagingNodesTest extends TestCase {
 	 * The external-recipients option is declared, formed and validated.
 	 *
 	 * @spec openspec/specs/flow-send-email-external-recipients/spec.md#requirement-a-send-email-step-reaches-an-address-only-as-far-as-the-step-allows
+	 * @spec openspec/specs/flow-send-email-external-recipients/spec.md#scenario-an-unknown-config-value-is-refused-at-save-time
 	 */
 	public function testSendEmailDeclaresAndValidatesExternalRecipients(): void {
 		$email = new SendEmailNode(messaging: $this->messaging, presentation: new FlowNodePresentation(l10n: $this->l10n, urls: $this->urls));
@@ -258,6 +269,7 @@ class SendMessagingNodesTest extends TestCase {
 	 * The message category is declared, formed and validated, and an unknown one names the field.
 	 *
 	 * @spec openspec/specs/external-recipient-opt-out/spec.md#requirement-the-send-email-step-declares-a-message-category-req-ero-002
+	 * @spec openspec/specs/external-recipient-opt-out/spec.md#scenario-an-unknown-category-is-refused-at-save
 	 */
 	public function testSendEmailDeclaresAndValidatesTheMessageCategory(): void {
 		$email = new SendEmailNode(messaging: $this->messaging, presentation: new FlowNodePresentation(l10n: $this->l10n, urls: $this->urls));

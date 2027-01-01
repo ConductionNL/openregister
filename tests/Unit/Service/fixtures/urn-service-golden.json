@@ -481,7 +481,7 @@
     "resolve bulk": {
         "results": [
             {
-                "urn:nl-or:cloud-example-com:decidesk:meeting:1c1c970f-d50c-4943-8128-78999e240eec": "https://Cloud.Example.com/apps/openregister/api/objects/decidesk/meeting/1c1c970f-d50c-4943-8128-78999e240eec",
+                "urn:nl-or:cloud-example-com:decidesk:meeting:1c1c970f-d50c-4943-8128-78999e240eec": "https://Cloud.Example.com/apps/openregister/api/v1/objects/decidesk/meeting/1c1c970f-d50c-4943-8128-78999e240eec",
                 "garbage": null
             }
         ],
@@ -531,7 +531,7 @@
             ],
             [
                 "url.getAbsoluteURL",
-                "/apps/openregister/api/objects/decidesk/meeting/1c1c970f-d50c-4943-8128-78999e240eec"
+                "/apps/openregister/api/v1/objects/decidesk/meeting/1c1c970f-d50c-4943-8128-78999e240eec"
             ],
             [
                 "config.getValueString",
@@ -565,18 +565,18 @@
             ],
             [
                 "url.getAbsoluteURL",
-                "/apps/openregister/api/objects/decidesk/meeting/1c1c970f-d50c-4943-8128-78999e240eec"
+                "/apps/openregister/api/v1/objects/decidesk/meeting/1c1c970f-d50c-4943-8128-78999e240eec"
             ]
         ]
     },
     "resolve url": {
         "results": [
-            "https://Cloud.Example.com/apps/openregister/api/objects/decidesk/meeting/1c1c970f-d50c-4943-8128-78999e240eec",
+            "https://Cloud.Example.com/apps/openregister/api/v1/objects/decidesk/meeting/1c1c970f-d50c-4943-8128-78999e240eec",
             null,
             null,
             null,
             null,
-            "https://Cloud.Example.com/apps/openregister/api/objects/DeciDesk/meeting/a%20b%2Fc"
+            "https://Cloud.Example.com/apps/openregister/api/v1/objects/DeciDesk/meeting/a%20b%2Fc"
         ],
         "log": [
             [
@@ -618,7 +618,7 @@
             ],
             [
                 "url.getAbsoluteURL",
-                "/apps/openregister/api/objects/decidesk/meeting/1c1c970f-d50c-4943-8128-78999e240eec"
+                "/apps/openregister/api/v1/objects/decidesk/meeting/1c1c970f-d50c-4943-8128-78999e240eec"
             ],
             [
                 "call",
@@ -765,7 +765,7 @@
             ],
             [
                 "url.getAbsoluteURL",
-                "/apps/openregister/api/objects/DeciDesk/meeting/a%20b%2Fc"
+                "/apps/openregister/api/v1/objects/DeciDesk/meeting/a%20b%2Fc"
             ]
         ]
     },

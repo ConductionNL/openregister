@@ -21,7 +21,7 @@ namespace OCA\OpenRegister\Service;
 /**
  * The object a person is linked to: its uuid, register and schema, which travel together.
  *
- * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
+ * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
  */
 final class PersonLinkTarget {
 	/**
@@ -31,7 +31,7 @@ final class PersonLinkTarget {
 	 * @param int      $registerId The register id.
 	 * @param int|null $schemaId   The schema id.
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
 	 */
 	public function __construct(
 		public readonly string $objectUuid,

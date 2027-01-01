@@ -92,13 +92,17 @@ class MagicSearchHandlerNestedPathFilterTest extends TestCase {
 		$related->method('mayReadProperty')->willReturn($mayReadProperties);
 
 		return new MagicSearchHandler(
-			db: $db,
-			logger: $logger,
-			rbacHandler: $this->createMock(MagicRbacHandler::class),
-			organizationHandler: $this->createMock(MagicOrganizationHandler::class),
-			schemaTypeConverter: new SchemaTypeConverter(),
-			dateTimeNormalizer: new DateTimeNormalizer($logger),
-			relatedRows: $related
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: $logger,
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: new DateTimeNormalizer($logger)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $related
+			)
 		);
 	}//end handler()
 
@@ -149,8 +153,8 @@ class MagicSearchHandlerNestedPathFilterTest extends TestCase {
 	 * @return string[]
 	 */
 	private function applyObject(array $filters, array $properties = self::PROPERTIES): array {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn($properties);
+		$schema = new Schema();
+		$schema->setProperties($properties);
 		$this->captured = [];
 
 		$method = new ReflectionMethod(MagicSearchHandler::class, 'applyObjectFilters');
@@ -167,8 +171,8 @@ class MagicSearchHandlerNestedPathFilterTest extends TestCase {
 	 * @return string[]
 	 */
 	private function rawObject(array $query): array {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(self::PROPERTIES);
+		$schema = new Schema();
+		$schema->setProperties(self::PROPERTIES);
 		$connection = $this->createMock(IDBConnection::class);
 		$connection->method('quote')->willReturnCallback(static fn ($v) => "'{$v}'");
 
@@ -185,8 +189,8 @@ class MagicSearchHandlerNestedPathFilterTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPathIntoAnUnreadablePropertyMatchesNothing(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(self::PROPERTIES);
+		$schema = new Schema();
+		$schema->setProperties(self::PROPERTIES);
 		$this->captured = [];
 
 		$method = new ReflectionMethod(MagicSearchHandler::class, 'applyObjectFilters');
@@ -204,6 +208,8 @@ class MagicSearchHandlerNestedPathFilterTest extends TestCase {
 
 	/**
 	 * The dotted key and the nested map the request layer rebuilds read the same path.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-the-same-filter-from-php
 	 *
 	 * @return void
 	 */
@@ -252,6 +258,23 @@ class MagicSearchHandlerNestedPathFilterTest extends TestCase {
 		$this->assertCount(1, $captured);
 		$this->assertStringContainsString('t.customer::text', $captured[0]);
 	}//end testAnObjectPropertysOwnFilterIsUnchanged()
+
+	/**
+	 * A uuid filter on an object property matches a stored `{"value": "<uuid>", "label": ...}`
+	 * by its `value` key, as well as a plain uuid.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-filter-on-object-property-with-uuid-value
+	 */
+	public function testAUuidFilterMatchesTheValueKeyOfAStoredObject(): void {
+		$uuid = 'a1b2c3d4-0000-4000-8000-000000000001';
+		$captured = $this->applyObject(['customer' => $uuid]);
+
+		$this->assertCount(1, $captured);
+		$this->assertStringContainsString('t.customer::text = :'.$uuid, $captured[0], 'a plain uuid still matches');
+		$this->assertStringContainsString('t.customer::text LIKE :%"value": "'.$uuid.'"%', $captured[0], 'the value key of a stored object matches');
+	}//end testAUuidFilterMatchesTheValueKeyOfAStoredObject()
 
 	/**
 	 * A dot on a property that is not an object, or a segment that is not a plain name, matches nothing.
@@ -355,4 +378,42 @@ class MagicSearchHandlerNestedPathFilterTest extends TestCase {
 		$this->assertSame(['1 = 0'], $this->applyObject(["dunning.current\nStage" => 'a']));
 		$this->assertSame(['1 = 0'], $this->applyObject(['dunning' => ["currentStage\n" => 'a']]));
 	}//end testASegmentWithATrailingNewlineIsRefused()
+	/**
+	 * `dunning.current'Stage=1` matches nothing and is reported as an ignored filter.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-a-path-segment-that-is-not-a-name
+	 *
+	 * @return void
+	 */
+	public function testANonNameSegmentMatchesNothingAndIsReportedIgnored(): void {
+		$schema = new Schema();
+		$schema->setProperties(self::PROPERTIES);
+		$this->captured = [];
+		$handler = $this->handler();
+
+		$method = new ReflectionMethod(MagicSearchHandler::class, 'applyObjectFilters');
+		$method->invoke($handler, new TableFilterRun(qb: $this->queryBuilder(), query: [], table: new MagicReadTable(schema: $schema)), ["dunning.current'Stage" => '1']);
+
+		$this->assertSame(['1 = 0'], $this->captured);
+		$this->assertSame(["dunning.current'Stage"], $handler->getIgnoredFilters());
+	}//end testANonNameSegmentMatchesNothingAndIsReportedIgnored()
+	/**
+	 * A filter on a property the schema does not declare adds `1 = 0` and is reported as ignored.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-filter-on-non-existent-property-returns-empty-results
+	 *
+	 * @return void
+	 */
+	public function testAnUndeclaredPropertyMatchesNothingAndIsReportedIgnored(): void {
+		$schema = new Schema();
+		$schema->setProperties(self::PROPERTIES);
+		$this->captured = [];
+		$handler = $this->handler();
+
+		$method = new ReflectionMethod(MagicSearchHandler::class, 'applyObjectFilters');
+		$method->invoke($handler, new TableFilterRun(qb: $this->queryBuilder(), query: [], table: new MagicReadTable(schema: $schema)), ['nonexistent' => 'somevalue']);
+
+		$this->assertSame(['1 = 0'], $this->captured);
+		$this->assertSame(['nonexistent'], $handler->getIgnoredFilters());
+	}//end testAnUndeclaredPropertyMatchesNothingAndIsReportedIgnored()
 }//end class

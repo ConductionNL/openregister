@@ -64,6 +64,7 @@ class RechainAuditTrailCommand extends Command {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:rechain-audit-trail')
 			->setDescription(
@@ -89,6 +90,7 @@ class RechainAuditTrailCommand extends Command {
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$before = $this->hashes->verifyChain();
 		$output->writeln('<info>Before:</info>');
@@ -122,6 +124,22 @@ class RechainAuditTrailCommand extends Command {
 			return null;
 		}
 
+		return $this->refusalAfterAsking(input: $input, output: $output);
+	}//end refusalToProceed()
+
+	/**
+	 * Ask for consent: null to proceed, or SUCCESS after "Aborted." when the answer is no.
+	 *
+	 * Refuses outright when there is no question helper to ask with.
+	 *
+	 * @param InputInterface  $input  Console input.
+	 * @param OutputInterface $output Console output.
+	 *
+	 * @return int|null Null to proceed, or the exit code to stop with.
+	 *
+	 * @spec openspec/specs/audit-hash-chain/spec.md
+	 */
+	private function refusalAfterAsking(InputInterface $input, OutputInterface $output): ?int {
 		$helper = $this->getHelper(name: 'question');
 
 		// If we cannot prompt, we must not proceed. The alternative — assume
@@ -138,7 +156,7 @@ class RechainAuditTrailCommand extends Command {
 		}
 
 		return null;
-	}//end refusalToProceed()
+	}//end refusalAfterAsking()
 
 	/**
 	 * Refuse to rewrite when there is no way to ask.

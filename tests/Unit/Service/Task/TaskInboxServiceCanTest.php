@@ -25,7 +25,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/record-tasks-tab/specs/flow-tasks/spec.md
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-each-task-row-says-which-verbs-the-caller-may-run-on-it
  */
 
 declare(strict_types=1);
@@ -40,27 +40,38 @@ use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
 use OCA\OpenRegister\Service\Task\TaskAuthorizationService;
 use OCA\OpenRegister\Service\Task\TaskInboxService;
+use OCA\OpenRegister\Service\Task\TaskInboxRowFlags;
 use OCA\OpenRegister\Service\Task\TaskVerbList;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Task\TaskVerbList
- * @covers \OCA\OpenRegister\Service\Task\TaskInboxService
- * @uses   \OCA\OpenRegister\Service\Task\TaskAuthorizationService
- * @uses   \OCA\OpenRegister\Service\Task\Authorization\FailClosedGroups
- * @uses   \OCA\OpenRegister\Service\Task\TaskAct
- * @uses   \OCA\OpenRegister\Service\Task\TaskVerbAttempt
- * @uses   \OCA\OpenRegister\Service\Task\InboxListing
- * @uses   \OCA\OpenRegister\Service\Task\TaskInboxPage
- * @uses   \OCA\OpenRegister\Service\Task\TaskTemporalProjection
- * @uses   \OCA\OpenRegister\Db\Task
- * @uses   \OCA\OpenRegister\Db\TaskInboxCriteria
- * @uses   \OCA\OpenRegister\Db\TaskInboxAudience
- * @uses   \OCA\OpenRegister\Exception\TaskAccessDeniedException
- */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskVerbList::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskInboxService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskAuthorizationService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\Authorization\FailClosedGroups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskAct::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\Authorization\TaskVerbAttempt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\InboxListing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskInboxPage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskTemporalProjection::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxCriteria::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxAudience::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\TaskAccessDeniedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\Authorization\TaskAssigneeMatch::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxAnchor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxDueWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskInboxRowFlags::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskInboxSubjectSources::class)]
 final class TaskInboxServiceCanTest extends TestCase {
 
 	private TaskMapper&MockObject $tasks;
@@ -112,17 +123,23 @@ final class TaskInboxServiceCanTest extends TestCase {
 	private function canThroughTheInbox(Task $task, string $reader): mixed {
 		$this->tasks->method('findInbox')->willReturn([$task]);
 		$this->tasks->method('countInbox')->willReturn(1);
-		$inbox = new TaskInboxService(tasks: $this->tasks, logger: new NullLogger(), verbs: $this->verbs);
+		$inbox = new TaskInboxService(tasks: $this->tasks, logger: new NullLogger(), flags: new TaskInboxRowFlags(verbs: $this->verbs));
 
 		$page = $inbox->inbox(criteria: new TaskInboxCriteria(audience: new TaskInboxAudience(uid: $reader)));
 
 		return $page['results'][0]['can'] ?? 'absent';
 	}
 
+	/**
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-the-assignee-may-complete
+	 */
 	public function testTheAssigneeMayWorkTheTaskButNotRouteIt(): void {
 		$this->assertSame(['unclaim', 'delegate', 'resolve', 'complete'], $this->canThroughTheInbox(self::task(assignee: 'ann'), 'ann'));
 	}
 
+	/**
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-the-requester-may-cancel-and-reassign
+	 */
 	public function testTheRequesterMayRouteAndCancelButNotWorkIt(): void {
 		$this->assertSame(['assign', 'reassign', 'cancel'], $this->canThroughTheInbox(self::task(assignee: 'ann'), 'rob'));
 	}
@@ -131,10 +148,29 @@ final class TaskInboxServiceCanTest extends TestCase {
 	 * A pool member may claim a task nobody holds, and nothing else.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-pool-member-may-claim
 	 */
 	public function testAPoolMemberMayClaimAnOpenTask(): void {
 		$this->assertSame(['claim'], $this->verbs->for(self::task(assignee: null, state: Task::STATE_AVAILABLE), 'bob'));
 		$this->assertSame([], $this->verbs->for(self::task(assignee: 'ann'), 'bob'), 'a held task cannot be claimed');
+	}
+
+	/**
+	 * Spec scenario: an unclaimed task in the reader's candidate group is listed with no assignee and a claim action.
+	 *
+	 * @return void
+	 * @spec openspec/specs/flow-task-projections/spec.md#scenario-a-pooled-task-is-shown-as-claimable-not-as-assigned
+	 */
+	public function testAPooledTaskIsListedAsClaimableNotAsAssigned(): void {
+		$this->tasks->method('findInbox')->willReturn([self::task(assignee: null, state: Task::STATE_AVAILABLE)]);
+		$this->tasks->method('countInbox')->willReturn(1);
+		$inbox = new TaskInboxService(tasks: $this->tasks, logger: new NullLogger(), flags: new TaskInboxRowFlags(verbs: $this->verbs));
+
+		$row = $inbox->inbox(criteria: new TaskInboxCriteria(audience: new TaskInboxAudience(uid: 'bob')))['results'][0];
+
+		$this->assertArrayHasKey('assignee', $row);
+		$this->assertNull($row['assignee'], 'nobody is shown as holding it');
+		$this->assertSame(['claim'], $row['can'], 'the pool member is offered the claim');
 	}
 
 	public function testTheRequesterMayOfferOnlyATaskNobodyHolds(): void {
@@ -165,6 +201,7 @@ final class TaskInboxServiceCanTest extends TestCase {
 	 * A finished task lists nothing, even for an administrator.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-finished-task-offers-nothing
 	 */
 	public function testATerminalTaskListsNothing(): void {
 		foreach (Task::TERMINAL_STATES as $state) {
@@ -184,7 +221,7 @@ final class TaskInboxServiceCanTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyARowReadForSomeoneCarriesCan(): void {
-		$withVerbs = new TaskInboxService(tasks: $this->tasks, logger: new NullLogger(), verbs: $this->verbs);
+		$withVerbs = new TaskInboxService(tasks: $this->tasks, logger: new NullLogger(), flags: new TaskInboxRowFlags(verbs: $this->verbs));
 		$this->assertArrayNotHasKey('can', $withVerbs->enrich(task: self::task(assignee: 'ann')));
 		$this->assertSame(['unclaim', 'delegate', 'resolve', 'complete'], $withVerbs->enrich(task: self::task(assignee: 'ann'), caller: 'ann')['can']);
 

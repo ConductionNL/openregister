@@ -19,15 +19,17 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Relation;
 
 use OCA\OpenRegister\Service\Relation\RelationAnnotationValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every refusal, code and message, for schemas that touch each relation rule.
  * Set OR_GOLDEN_RECORD=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Service\Relation\RelationAnnotationValidator
- * @uses \OCA\OpenRegister\Service\Relation\DeclaredProperty
  */
+#[CoversClass(\OCA\OpenRegister\Service\Relation\RelationAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\DeclaredProperty::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationPropertyShape::class)]
 class RelationAnnotationValidatorGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/relation-annotation-validator-golden.json';
@@ -125,7 +127,7 @@ class RelationAnnotationValidatorGoldenTest extends TestCase {
 			file_put_contents($fixture, json_encode($actual, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
 		}
 
-		$this->assertSame(expected: json_decode((string) file_get_contents($fixture), true), actual: json_decode((string) json_encode($actual), true));
+		$this->assertSame(json_decode((string) file_get_contents($fixture), true), json_decode((string) json_encode($actual), true));
 	}//end testTheStaticReadersMatchTheGolden()
 
 	public function testEveryRefusalMatchesTheGolden(): void {
@@ -140,6 +142,6 @@ class RelationAnnotationValidatorGoldenTest extends TestCase {
 		}
 
 		$expected = json_decode((string) file_get_contents(self::FIXTURE), true);
-		$this->assertSame(expected: $expected, actual: $actual);
+		$this->assertSame($expected, $actual);
 	}//end testEveryRefusalMatchesTheGolden()
 }//end class

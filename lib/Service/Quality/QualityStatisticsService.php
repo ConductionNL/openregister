@@ -37,7 +37,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/mdm-surface-api/tasks.md#task-1
+ * @spec openspec/specs/mdm-quality-api/spec.md
  */
 
 declare(strict_types=1);
@@ -46,6 +46,7 @@ namespace OCA\OpenRegister\Service\Quality;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\QualityStatisticsServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
 use Psr\Log\LoggerInterface;
@@ -54,7 +55,7 @@ use Throwable;
 /**
  * Computes read-time quality statistics and serves the lowest-quality listing.
  *
- * @spec openspec/changes/mdm-surface-api/tasks.md#task-1
+ * @spec openspec/specs/mdm-quality-api/spec.md
  */
 class QualityStatisticsService implements QualityStatisticsServiceInterface {
 	/**
@@ -98,23 +99,30 @@ class QualityStatisticsService implements QualityStatisticsServiceInterface {
 	private readonly RegisterScopedSchemaResolver $scopedSchemaResolver;
 
 	/**
+	 * Reused for status() bucketing — never reimplemented. It holds no state, so the service
+	 * builds it itself rather than taking it as a constructor parameter.
+	 *
+	 * @var QualityScorer
+	 */
+	private readonly QualityScorer $scorer;
+
+	/**
 	 * Wire collaborators.
 	 *
 	 * @param ObjectOperationsInterface $objectService Object query path (RBAC + tenant scoped).
 	 * @param QualityScopeMappers $mappers Schema and register lookups — the register is the boundary the schema resolves inside.
-	 * @param QualityScorer $scorer Reused for status() bucketing — never reimplemented.
 	 * @param LoggerInterface $logger PSR logger.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mdm-surface-api/tasks.md#task-1
+	 * @spec openspec/specs/mdm-quality-api/spec.md
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objectService,
 		QualityScopeMappers $mappers,
-		private readonly QualityScorer $scorer,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->scorer = new QualityScorer();
 		$this->scopedSchemaResolver = new RegisterScopedSchemaResolver(
 			registerMapper: $mappers->registerMapper,
 			schemaMapper: $mappers->schemaMapper
@@ -136,8 +144,9 @@ class QualityStatisticsService implements QualityStatisticsServiceInterface {
 	 * } Statistics envelope. Zeroed (null average, zero counts) when the
 	 *   scoped set is empty.
 	 *
-	 * @spec openspec/changes/mdm-surface-api/tasks.md#task-1
+	 * @spec openspec/specs/mdm-quality-api/spec.md
 	 */
+	#[\Override]
 	public function statisticsFor($register, $schema): array {
 		$quality = $this->loadAnnotation(register: $register, schema: $schema);
 		$run = new QualityStatisticsRun(
@@ -190,7 +199,7 @@ class QualityStatisticsService implements QualityStatisticsServiceInterface {
 	private static function summary(QualityStatisticsRun $run): array {
 		$average = null;
 		if ($run->total > 0) {
-			$average = round(($run->sum / $run->total), 4);
+			$average = round(((float)$run->sum / (float)$run->total), 4);
 		}
 
 		return [
@@ -214,8 +223,9 @@ class QualityStatisticsService implements QualityStatisticsServiceInterface {
 	 *   offset: int
 	 * } Paginated listing, worst-first by default.
 	 *
-	 * @spec openspec/changes/mdm-surface-api/tasks.md#task-1
+	 * @spec openspec/specs/mdm-quality-api/spec.md
 	 */
+	#[\Override]
 	public function lowestQuality(QualityListingRequest $request): array {
 		$rows = $this->statusRows(request: $request);
 		$this->sortRows(rows: $rows, window: $request->window);
@@ -230,7 +240,7 @@ class QualityStatisticsService implements QualityStatisticsServiceInterface {
 	 *
 	 * @return array<int, array{id: string, qualityScore: float|null, qualityStatus: string|null}> The rows.
 	 *
-	 * @spec openspec/changes/mdm-surface-api/tasks.md#task-1
+	 * @spec openspec/specs/mdm-quality-api/spec.md
 	 */
 	private function statusRows(QualityListingRequest $request): array {
 		$quality = $this->loadAnnotation(register: $request->register, schema: $request->schema);
@@ -248,7 +258,7 @@ class QualityStatisticsService implements QualityStatisticsServiceInterface {
 	 *
 	 * @return array{items: array<int, array<string, mixed>>, total: int, limit: int, offset: int} The page.
 	 *
-	 * @spec openspec/changes/mdm-surface-api/tasks.md#task-1
+	 * @spec openspec/specs/mdm-quality-api/spec.md
 	 */
 	private static function page(array $rows, QualityListingWindow $window): array {
 		return [
@@ -480,14 +490,24 @@ class QualityStatisticsService implements QualityStatisticsServiceInterface {
 
 		// No instanceof re-check: the lookup above is declared to return Schema
 		// and throws otherwise, which the catch already handles.
-		$config = ($entity->getConfiguration() ?? []);
-		$annotation = ($config['x-openregister-quality'] ?? null);
+		return self::qualityAnnotationIn(configuration: ($entity->getConfiguration() ?? []));
+	}//end loadAnnotation()
+
+	/**
+	 * The `x-openregister-quality` annotation in a schema's configuration, or an empty list when it has none.
+	 *
+	 * @param array $configuration The schema's configuration.
+	 *
+	 * @return array The annotation.
+	 */
+	private static function qualityAnnotationIn(array $configuration): array {
+		$annotation = ($configuration['x-openregister-quality'] ?? null);
 		if (is_array($annotation) === true) {
 			return $annotation;
 		}
 
 		return [];
-	}//end loadAnnotation()
+	}//end qualityAnnotationIn()
 
 	/**
 	 * Resolve the payload field the quality score was materialised into.
@@ -523,15 +543,28 @@ class QualityStatisticsService implements QualityStatisticsServiceInterface {
 	}//end thresholds()
 
 	/**
-	 * Read the materialised score off an object's payload.
+	 * Read the materialised score off an object.
+	 *
+	 * The on-save listener always writes the assessment to `@self.quality`, and
+	 * to a body property only where the schema still declares one. A schema
+	 * scored without a `qualityScore` property therefore carries its score in
+	 * the envelope alone; reading the body only made every such object count
+	 * as unscored, and the data quality page stayed empty.
 	 *
 	 * @param ObjectEntity $object Object entity.
-	 * @param string $field Payload field the score lives at.
+	 * @param string $field Payload field the score lives at when the schema declares it.
 	 *
 	 * @return float|null The score, or null when absent / non-numeric.
+	 *
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-declarative-per-object-data-quality-scoring
 	 */
 	private function scoreOf(ObjectEntity $object, string $field): ?float {
-		$data = ($object->getObject() ?? []);
+		$assessment = ($object->getQuality() ?? []);
+		if (is_numeric($assessment['score'] ?? null) === true) {
+			return (float)$assessment['score'];
+		}
+
+		$data = $object->getObject();
 		$value = ($data[$field] ?? null);
 		// Ints, floats and numeric strings: exactly what is_numeric() accepts.
 		if (is_numeric($value) === true) {
@@ -548,12 +581,12 @@ class QualityStatisticsService implements QualityStatisticsServiceInterface {
 	 */
 	private function emptyHistogram(): array {
 		$histogram = [];
-		$width = (1.0 / self::HISTOGRAM_BUCKETS);
+		$width = (1.0 / (float)self::HISTOGRAM_BUCKETS);
 
 		for ($i = 0; $i < self::HISTOGRAM_BUCKETS; $i++) {
 			$histogram[$i] = [
-				'min' => round(($i * $width), 4),
-				'max' => round((($i + 1) * $width), 4),
+				'min' => round(((float)$i * $width), 4),
+				'max' => round(((float)($i + 1) * $width), 4),
 				'count' => 0,
 			];
 		}
@@ -573,7 +606,7 @@ class QualityStatisticsService implements QualityStatisticsServiceInterface {
 	 */
 	private function histogramIndex(float $score): int {
 		$clamped = max(0.0, min(1.0, $score));
-		$index = (int)floor($clamped * self::HISTOGRAM_BUCKETS);
+		$index = (int)floor((float)$clamped * (float)self::HISTOGRAM_BUCKETS);
 
 		if ($index >= self::HISTOGRAM_BUCKETS) {
 			$index = (self::HISTOGRAM_BUCKETS - 1);

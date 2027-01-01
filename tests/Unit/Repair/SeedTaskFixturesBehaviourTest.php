@@ -33,17 +33,18 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Repair\SeedTaskFixtures
- * @uses   \OCA\OpenRegister\Repair\Support\ApprovalTaskStores
- * @uses   \OCA\OpenRegister\Repair\Support\RepairPlatform
- * @uses   \OCA\OpenRegister\Db\Task
- * @uses   \OCA\OpenRegister\Db\TaskAudit
- */
+#[CoversClass(\OCA\OpenRegister\Repair\SeedTaskFixtures::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\ApprovalTaskStores::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\RepairPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 final class SeedTaskFixturesBehaviourTest extends TestCase {
 
 	/** @var TaskMapper&MockObject */

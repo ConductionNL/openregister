@@ -20,8 +20,10 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
+use OCA\OpenRegister\Search\Service\Aggregation\AggregationSlot;
 use OCA\OpenRegister\Search\Controller\AggregationController;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationCache;
@@ -36,9 +38,6 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Search\Controller\AggregationController
- */
 class AggregationControllerFilterSpellingTest extends TestCase {
 
 	/**
@@ -64,8 +63,8 @@ class AggregationControllerFilterSpellingTest extends TestCase {
 	 * @return AggregationRunner
 	 */
 	private function makeRunner(?AggregationQuery &$captured, array $envelope = ['value' => 0, 'backend' => 'postgres', 'cached' => false]): AggregationRunner {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(self::PROPERTIES);
+		$schema = new Schema();
+		$schema->setProperties(self::PROPERTIES);
 
 		$runner = $this->createMock(AggregationRunner::class);
 		$runner->method('findSchema')->willReturn($schema);
@@ -287,8 +286,8 @@ class AggregationControllerFilterSpellingTest extends TestCase {
 	 * @return void
 	 */
 	public function testNamedAggregationNarrowsOnTheBareSpelling(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(self::PROPERTIES);
+		$schema = new Schema();
+		$schema->setProperties(self::PROPERTIES);
 		$runner = $this->createMock(AggregationRunner::class);
 		$runner->method('findSchema')->willReturn($schema);
 
@@ -366,7 +365,7 @@ class AggregationControllerFilterSpellingTest extends TestCase {
 			$this->createMock(LoggerInterface::class),
 			$this->createMock(OrganisationService::class)
 		);
-		$cache->setAdhoc('humaniq', 'TimeEntry', $query, ['value' => 1]);
+		$cache->set(AggregationSlot::fromAdhocQuery(new RegisterSchemaRef('humaniq', 'TimeEntry'), $query), ['value' => 1]);
 
 		return $captured;
 	}//end cacheKeyFor()

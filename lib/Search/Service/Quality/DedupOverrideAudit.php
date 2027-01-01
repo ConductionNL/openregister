@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\Quality;
 
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\EventRecorderInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -34,13 +34,13 @@ final class DedupOverrideAudit {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param AuditTrailMapperInterface $auditTrailMapper Audit writer for the override record.
-	 * @param LoggerInterface           $logger           PSR logger.
+	 * @param EventRecorderInterface $auditTrailMapper Audit writer for the override record (Core port).
+	 * @param LoggerInterface        $logger           PSR logger.
 	 *
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-schema-declares-what-a-strong-match-does-at-create
 	 */
 	public function __construct(
-		public readonly AuditTrailMapperInterface $auditTrailMapper,
+		public readonly EventRecorderInterface $auditTrailMapper,
 		public readonly LoggerInterface $logger,
 	) {
 	}//end __construct()

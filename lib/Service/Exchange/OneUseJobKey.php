@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
+ * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerInterface;
 use Throwable;
 
 /**
@@ -40,7 +40,7 @@ use Throwable;
  * whether the work succeeded or threw. {@see sweep()} deletes any job key
  * older than 24 hours, for a job that died before it ran.
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
+ * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
  */
 class OneUseJobKey {
 
@@ -66,33 +66,22 @@ class OneUseJobKey {
 	/**
 	 * Store a derived key for one job and return the credential id the job argument carries.
 	 *
-	 * @param string $jobName      What the job is, for the credential name (never a secret).
-	 * @param string $key          The 32-byte derived key.
-	 * @param string $organisation The organisation the job runs for.
-	 * @param string $owner        The administrator who started it.
+	 * @param JobKeyRequest $job Who starts which job, for which organisation; the job name goes into the credential name (never a secret).
+	 * @param string        $key The 32-byte derived key.
 	 *
 	 * @return string The credential UUID; the only thing the job argument may hold.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
 	 */
-	public function store(string $jobName, #[\SensitiveParameter] string $key, string $organisation, string $owner): string {
-		return $this->keys->put(
-			record: new BrokeredKeyRecord(
-				provider: BrokeredKeys::JOB_PROVIDER,
-				name: 'Job key ' . $jobName,
-				organisation: $organisation,
-				owner: $owner
-			),
-			key: $key
-		);
+	public function store(JobKeyRequest $job, #[\SensitiveParameter] string $key): string {
+		return $this->keys->put(record: $job->record(), key: $key);
 	}//end store()
 
 	/**
 	 * Run the job's work with its key, and delete the key afterwards whatever happened.
 	 *
-	 * @param string   $credentialId The credential id from the job argument.
-	 * @param string   $organisation The organisation the job runs for.
-	 * @param callable $work         Receives the 32-byte key; its return value is returned.
+	 * @param array<string, mixed> $entry The job argument's entry: the job key's `credential` id and the `organisation` the job runs for.
+	 * @param callable             $work  Receives the 32-byte key; its return value is returned.
 	 *
 	 * @return mixed What the work returned.
 	 *
@@ -100,13 +89,14 @@ class OneUseJobKey {
 	 * @throws \OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException When the broker refuses the job's organisation; nothing is deleted.
 	 * @throws Throwable Whatever the work throws, after the key was deleted.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
 	 */
-	public function withKey(string $credentialId, string $organisation, callable $work): mixed {
+	public function withKey(array $entry, callable $work): mixed {
 		// The provider and the broker guard are checked before the `finally` is armed: a job
 		// argument naming an export key, or another organisation's job key, is refused and
 		// leaves that credential alone. Only an admitted job key is ever deleted here.
-		$key = $this->keys->get(keyId: $credentialId, provider: BrokeredKeys::JOB_PROVIDER, organisation: $organisation);
+		$credentialId = (string)($entry['credential'] ?? '');
+		$key          = $this->keys->get(keyId: $credentialId, provider: BrokeredKeys::JOB_PROVIDER, organisation: (string)($entry['organisation'] ?? ''));
 		try {
 			return $work($key);
 		} finally {
@@ -121,7 +111,7 @@ class OneUseJobKey {
 	 *
 	 * @return int How many job keys were deleted.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
 	 */
 	public function sweep(DateTimeInterface $now): int {
 		$cutoff = DateTimeImmutable::createFromInterface($now)->sub(new DateInterval(self::MAX_AGE));
@@ -146,7 +136,7 @@ class OneUseJobKey {
 	 * @return array<int, ObjectEntity> The job key credentials.
 	 */
 	private function jobKeys(): array {
-		$this->objectService->setRegister(CredentialBrokerService::REGISTER)->setSchema(CredentialBrokerService::SCHEMA);
+		$this->objectService->setRegister(CredentialBrokerInterface::REGISTER)->setSchema(CredentialBrokerInterface::SCHEMA);
 		$objects = $this->objectService->findAll(
 			config: ['filters' => ['provider' => BrokeredKeys::JOB_PROVIDER]],
 			_rbac: false,
@@ -175,10 +165,21 @@ class OneUseJobKey {
 			return null;
 		}
 
+		return self::parsed(value: $value);
+	}//end createdAt()
+
+	/**
+	 * A date string as a moment; null when it does not parse.
+	 *
+	 * @param string $value The date string.
+	 *
+	 * @return DateTimeImmutable|null The moment.
+	 */
+	private static function parsed(string $value): ?DateTimeImmutable {
 		try {
 			return new DateTimeImmutable($value);
 		} catch (Throwable $e) {
 			return null;
 		}
-	}//end createdAt()
+	}//end parsed()
 }//end class

@@ -26,12 +26,13 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Tests\Support\AuditTrailEvents;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\DeletedControllerFactory;
 use DateTimeImmutable;
@@ -139,6 +140,14 @@ final class DeletedControllerWindowTest extends TestCase {
 
 		$this->request = $this->createMock(IRequest::class);
 		$this->objectMapper = $this->createMock(MagicMapper::class);
+		// The trash list reads its page and total in one walk; here that walk answers what this test's
+		// list and count stubs answer, so their expectations still describe the one walk.
+		$this->objectMapper->method('findDeletedPageAcrossAllMagicTables')->willReturnCallback(
+			fn (ListQuery $page, array $access = [], $filter = null): array => [
+				'objects' => $this->objectMapper->findDeletedAcross($page, ($access['rbac'] ?? true), ($access['multitenancy'] ?? true), $filter),
+				'total'   => $this->objectMapper->countDeletedAcrossAllMagicTables(($access['rbac'] ?? true), ($access['multitenancy'] ?? true), $filter),
+			]
+		);
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 		$this->windows = $this->createMock(DeletionWindowService::class);
 		$this->rights = $this->createMock(DestroyRightService::class);
@@ -162,7 +171,7 @@ final class DeletedControllerWindowTest extends TestCase {
 			$this->windows,
 			$this->rights,
 			$this->clocks,
-			new DestructionServices($this->scopes, $this->recorder),
+			new DestructionServices($this->scopes, $this->recorder, $this->createMock(\OCA\OpenRegister\Service\Deletion\DestroyRightService::class), $this->createMock(\OCA\OpenRegister\Service\Deletion\RetentionClockService::class)),
 		);
 
 		$authorizer = new DeletedObjectAuthorizer(
@@ -172,7 +181,6 @@ final class DeletedControllerWindowTest extends TestCase {
 		);
 
 		$this->controller = DeletedControllerFactory::create(
-			'openregister',
 			$this->request,
 			$this->objectMapper,
 			$this->createMock(RegisterMapper::class),
@@ -202,9 +210,16 @@ final class DeletedControllerWindowTest extends TestCase {
 		);
 	}//end window()
 
+	/**
+	 * The trash listing names the destroyable-from date and the days remaining.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-the-recovery-window-is-published-not-only-computed-req-dwd-001
+	 */
 	public function testTheTrashListingNamesTheDateAndTheDaysRemaining(): void {
 		$this->request->method('getParams')->willReturn([]);
-		$this->objectMapper->method('findDeletedAcrossAllMagicTables')->willReturn([$this->trashed()]);
+		$this->objectMapper->method('findDeletedAcross')->willReturn([$this->trashed()]);
 		$this->objectMapper->method('countDeletedAcrossAllMagicTables')->willReturn(1);
 		$this->windows->method('windowOf')->willReturn($this->window(30));
 
@@ -264,7 +279,7 @@ final class DeletedControllerWindowTest extends TestCase {
 		);
 		$this->recorder->method('recordDestruction')->willReturn([]);
 
-		$response = $this->controller->destroy('zaak-100');
+		$response = DeletedControllerFactory::destructionOf($this->controller)->destroy('zaak-100');
 		$body = $response->getData();
 
 		self::assertSame(409, $response->getStatus());
@@ -309,7 +324,7 @@ final class DeletedControllerWindowTest extends TestCase {
 				}
 			);
 
-		$response = $this->controller->destroy('zaak-100');
+		$response = DeletedControllerFactory::destructionOf($this->controller)->destroy('zaak-100');
 
 		self::assertSame(200, $response->getStatus());
 		self::assertSame(4, $response->getData()['destruction']['destroyedTotal']);
@@ -319,6 +334,13 @@ final class DeletedControllerWindowTest extends TestCase {
 		self::assertSame(['record', 'delete'], $order);
 	}//end testAfterTheWindowTheObjectIsDestroyedAndTheActIsRecordedFirst()
 
+	/**
+	 * The destruction entry stays readable after the object is gone.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-destruction-has-a-declared-scope-req-dwd-003
+	 */
 	public function testTheDestructionRecordIsReadableAfterTheObjectIsGone(): void {
 		$record = new AuditTrail();
 		$record->setAction(DestructionScope::DESTRUCTION_ACTION);
@@ -333,7 +355,7 @@ final class DeletedControllerWindowTest extends TestCase {
 		// object it describes no longer resolves.
 		$this->objectMapper->expects(self::never())->method('find');
 
-		$response = $this->controller->destructionRecord('zaak-100');
+		$response = DeletedControllerFactory::destructionOf($this->controller)->destructionRecord('zaak-100');
 
 		self::assertSame(200, $response->getStatus());
 		self::assertSame(1, $response->getData()['total']);
@@ -382,7 +404,7 @@ final class DeletedControllerWindowTest extends TestCase {
 			}
 		);
 
-		$response = $this->controller->destructionPreview('zaak-100');
+		$response = DeletedControllerFactory::destructionOf($this->controller)->destructionPreview('zaak-100');
 		$body = $response->getData();
 
 		self::assertSame(200, $response->getStatus());

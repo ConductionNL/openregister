@@ -53,6 +53,7 @@ final class RefLoopGuard extends AbstractKeywordValidator {
 	 *
 	 * @spec openspec/specs/object-validation/spec.md
 	 */
+	#[\Override]
 	public function validate(ValidationContext $context): ?ValidationError {
 		$place = implode("\0", $context->fullDataPath());
 		if (isset($this->active[$place]) === true) {

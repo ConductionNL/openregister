@@ -22,13 +22,13 @@
  * @link https://OpenRegister.app
  *
  * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-can-be-tried-against-an-object-without-effect
+ * @spec openspec/specs/flow-pins/spec.md#requirement-an-author-keeps-pinned-step-output-on-the-draft-req-pin-003
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
-use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -41,6 +41,13 @@ use OCP\AppFramework\Db\DoesNotExistException;
  */
 class FlowDryRunService implements FlowDryRunServiceInterface {
 	/**
+	 * Walks the flow with a preview dispatcher and reports each step.
+	 *
+	 * @var FlowDryRunWalk
+	 */
+	private readonly FlowDryRunWalk $dryRunWalk;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param FlowDryRunLookups   $lookups Finds the flow, builds its document and reads the object.
@@ -48,27 +55,10 @@ class FlowDryRunService implements FlowDryRunServiceInterface {
 	 */
 	public function __construct(
 		private readonly FlowDryRunLookups $lookups,
-		private readonly FlowRunWalkServices $walk,
+		FlowRunWalkServices $walk,
 	) {
+		$this->dryRunWalk = new FlowDryRunWalk(walk: $walk, lookups: $lookups);
 	}//end __construct()
-
-	/**
-	 * The steps a flow would take for an object, and what each would do.
-	 *
-	 * @param string $flowId   The flow uuid.
-	 * @param string $register The object's register.
-	 * @param string $schema   The object's schema.
-	 * @param string $objectId The object's uuid.
-	 *
-	 * @return array{status: string, error?: string, steps: array<int, array<string, mixed>>}
-	 *
-	 * @throws DoesNotExistException When the flow or the object is out of the caller's reach.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-can-be-tried-against-an-object-without-effect
-	 */
-	public function dryRun(string $flowId, string $register, string $schema, string $objectId): array {
-		return $this->dryRunObject(flowId: $flowId, ref: new ObjectRef(register: $register, schema: $schema, id: $objectId));
-	}//end dryRun()
 
 	/**
 	 * The steps a flow would take for the referenced object, and what each would do.
@@ -82,8 +72,9 @@ class FlowDryRunService implements FlowDryRunServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-can-be-tried-against-an-object-without-effect
 	 */
+	#[\Override]
 	public function dryRunObject(string $flowId, ObjectRef $ref): array {
-		$document = $this->flowDocument(flowId: $flowId);
+		$flow = $this->flowDocument(flowId: $flowId);
 
 		// A lookup, not a person opening the object: no audit-trail row, so the
 		// object does not land in anyone's recent list.
@@ -97,7 +88,7 @@ class FlowDryRunService implements FlowDryRunServiceInterface {
 			throw new DoesNotExistException('No such object');
 		}
 
-		return $this->walk(document: $document, object: $object);
+		return $this->dryRunWalk->walk(flow: $flow, object: $object);
 	}//end dryRunObject()
 
 	/**
@@ -116,110 +107,37 @@ class FlowDryRunService implements FlowDryRunServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-can-be-tried-against-an-object-without-effect
 	 */
+	#[\Override]
 	public function dryRunPayload(string $flowId, array $payload): array {
 		$object = new ObjectEntity();
 		$object->setObject($payload);
 
-		return $this->walk(document: $this->flowDocument(flowId: $flowId), object: $object);
+		return $this->dryRunWalk->walk(flow: $this->flowDocument(flowId: $flowId), object: $object);
 	}//end dryRunPayload()
 
 	/**
-	 * The flow document the engine walks.
+	 * The flow document the engine walks, and the author's pins on the draft.
+	 *
+	 * The pins come from the flow row, not the document: the document is the
+	 * one a live run walks too, and pins must never reach a live run.
 	 *
 	 * @param string $flowId The flow uuid.
 	 *
-	 * @return array<string, mixed> The document.
+	 * @return FlowDryRunDocument The document and the pins.
 	 *
 	 * @throws DoesNotExistException When the flow is out of the caller's reach.
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-can-be-tried-against-an-object-without-effect
 	 */
-	private function flowDocument(string $flowId): array {
+	private function flowDocument(string $flowId): FlowDryRunDocument {
 		// Throws for a flow outside the caller's organisation.
-		$this->lookups->flows->find(uuid: $flowId);
+		$flow = $this->lookups->flows->find(uuid: $flowId);
 
 		$document = $this->lookups->locator->resolveFlow(flowId: $flowId);
 		if ($document === null) {
 			throw new DoesNotExistException('No such flow');
 		}
 
-		return $document;
+		return new FlowDryRunDocument(document: $document, pins: ($flow->getPins() ?? []));
 	}//end flowDocument()
-
-	/**
-	 * Walk the flow with the object and report each step.
-	 *
-	 * @param array<string, mixed> $document The flow document.
-	 * @param ObjectEntity         $object   The object, stored or an example.
-	 *
-	 * @return array{status: string, error?: string, steps: array<int, array<string, mixed>>}
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-can-be-tried-against-an-object-without-effect
-	 */
-	private function walk(array $document, ObjectEntity $object): array {
-		$dispatcher = new PreviewStepDispatcher(registry: $this->walk->registry);
-		$start = new FlowRunStart(flow: $document, store: new FlowRunMarkingStore(run: new FlowRun()), subject: $object, dispatcher: $dispatcher);
-		$result = $this->walk->engine->run(start: $start->withContext(context: ['dryRun' => true]));
-
-		$answer = [
-			'status' => (string)($result['status'] ?? ''),
-			'steps' => $this->steps(log: ($result['log'] ?? []), nodes: $this->nodeReports(document: $document, previews: $dispatcher->previews())),
-		];
-		if (isset($result['error']) === true) {
-			$answer['error'] = (string)$result['error'];
-		}
-
-		return $answer;
-	}//end walk()
-
-	/**
-	 * The name of each node and what it would do, by id.
-	 *
-	 * @param array<string, mixed>                $document The flow document.
-	 * @param array<string, array<string, mixed>> $previews What each step would do, by id.
-	 *
-	 * @return array<string, array{label: string, preview: array<string, mixed>|null}> The reports.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-can-be-tried-against-an-object-without-effect
-	 */
-	private function nodeReports(array $document, array $previews): array {
-		$reports = [];
-		foreach (($document['nodes'] ?? []) as $node) {
-			if (is_array($node) === true) {
-				$id = (string)($node['id'] ?? '');
-				$reports[$id] = ['label' => (string)($node['label'] ?? ''), 'preview' => ($previews[$id] ?? null)];
-			}
-		}
-
-		return $reports;
-	}//end nodeReports()
-
-	/**
-	 * The engine's log as the steps of the answer.
-	 *
-	 * @param array<int, array<string, mixed>>   $log   The engine's log.
-	 * @param array<string, array<string, mixed>> $nodes The node reports, by id.
-	 *
-	 * @return array<int, array<string, mixed>> The steps.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-can-be-tried-against-an-object-without-effect
-	 */
-	private function steps(array $log, array $nodes): array {
-		$steps = [];
-		foreach ($log as $entry) {
-			$nodeId = (string)($entry['transition'] ?? '');
-			$steps[] = [
-				'nodeId' => $nodeId,
-				'type' => (string)($entry['type'] ?? ''),
-				'label' => ($nodes[$nodeId]['label'] ?? ''),
-				'status' => (string)($entry['status'] ?? ''),
-				'error' => ($entry['error'] ?? null),
-				'itemsIn' => (int)($entry['itemsIn'] ?? 0),
-				'itemsOut' => (int)($entry['itemsOut'] ?? 0),
-				'preview' => ($nodes[$nodeId]['preview'] ?? null),
-			];
-		}
-
-		return $steps;
-	}//end steps()
 }//end class

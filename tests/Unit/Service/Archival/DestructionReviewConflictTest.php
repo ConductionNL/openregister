@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
+ * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
  */
 
 declare(strict_types=1);
@@ -28,17 +28,21 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 use OCA\OpenRegister\Controller\ArchivalController;
 use OCA\OpenRegister\Controller\Support\ArchivalControllerServices;
 use OCA\OpenRegister\Controller\Support\ArchivalDecisions;
+use OCA\OpenRegister\Controller\Support\ArchivalDestruction;
+use OCA\OpenRegister\Controller\Support\ArchivalReview;
+use OCA\OpenRegister\Controller\Support\ArchivalReviewOutcomes;
 use OCA\OpenRegister\Controller\Support\ArchivalMappers;
 use OCA\OpenRegister\Controller\Support\ArchivalNomination;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Service\Archival\AnswerOutcome;
 use OCA\OpenRegister\Service\Archival\ArchivalNominationService;
 use OCA\OpenRegister\Service\Archival\DestructionListConflictRefresh;
 use OCA\OpenRegister\Service\Archival\DestructionListCreator;
@@ -55,30 +59,38 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Archival\DestructionReviewService
- * @covers \OCA\OpenRegister\Service\Archival\LinkConflictsNotAcknowledgedException
- * @covers \OCA\OpenRegister\Controller\ArchivalController
- * @uses   \OCA\OpenRegister\Service\Archival\DestructionListConflictRefresh
- * @uses   \OCA\OpenRegister\Service\Archival\DestructionListLinkConflicts
- * @uses   \OCA\OpenRegister\Service\Archival\ReviewerAnswer
- * @uses   \OCA\OpenRegister\Service\Archival\ReviewAnswer
- * @uses   \OCA\OpenRegister\Service\Archival\DecidedEntry
- * @uses   \OCA\OpenRegister\Controller\Support\ArchivalControllerServices
- * @uses   \OCA\OpenRegister\Controller\Support\ArchivalDecisions
- * @uses   \OCA\OpenRegister\Controller\Support\ArchivalMappers
- * @uses   \OCA\OpenRegister\Controller\Support\ArchivalNomination
- * @uses   \OCA\OpenRegister\Controller\Support\ArchivalReviewAnswer
- * @uses   \OCA\OpenRegister\Controller\Support\ArchivalReviewEntry
- * @uses   \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses   \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses   \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- */
+#[CoversClass(\OCA\OpenRegister\Service\Archival\DestructionReviewService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Archival\LinkConflictsNotAcknowledgedException::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\ArchivalController::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\DestructionListConflictRefresh::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\DestructionListLinkConflicts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ReviewerAnswer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ReviewAnswer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\DecidedEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalDecisions::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalNomination::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalReviewAnswer::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalReviewEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalDestruction::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalReview::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalReviewOutcomes::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\AnswerOutcome::class)]
 class DestructionReviewConflictTest extends TestCase {
 
 	private const CASE_UUID = 'zaak-2019-0042';
@@ -95,14 +107,14 @@ class DestructionReviewConflictTest extends TestCase {
 
 	private LinkedRetentionConflictFinder&MockObject $finder;
 
-	private MagicMapperInterface&MockObject $records;
+	private ObjectReaderInterface&MockObject $records;
 
 	private DestructionReviewService $reviews;
 
 	protected function setUp(): void {
 		parent::setUp();
 		$this->finder  = $this->createMock(LinkedRetentionConflictFinder::class);
-		$this->records = $this->createMock(MagicMapperInterface::class);
+		$this->records = $this->createMock(ObjectReaderInterface::class);
 		$this->records->method('findMultiple')->willReturnCallback(fn (array $uuids): array => array_map(fn (string $uuid): ObjectEntity => $this->record(uuid: $uuid), $uuids));
 
 		$schemas = $this->createMock(SchemaMapperInterface::class);
@@ -148,7 +160,7 @@ class DestructionReviewConflictTest extends TestCase {
 		$this->caseHas(conflicts: [self::CONFLICT]);
 
 		try {
-			$this->reviews->assertConflictsAcknowledged(entryUuid: self::CASE_UUID, answer: 'destroy', acknowledged: false);
+			$this->reviews->assertConflictsAcknowledged(entryUuid: self::CASE_UUID, asked: ['answer' => 'destroy', 'acknowledged' => false]);
 			$this->fail('An unacknowledged destroy over a conflict was let through');
 		} catch (LinkConflictsNotAcknowledgedException $refusal) {
 			$this->assertSame([self::CONFLICT], $refusal->getConflicts());
@@ -160,32 +172,32 @@ class DestructionReviewConflictTest extends TestCase {
 	public function testAnAcknowledgedDestroyReturnsTheConflictsItOverrides(): void {
 		$this->caseHas(conflicts: [self::CONFLICT]);
 
-		$this->assertSame([self::CONFLICT], $this->reviews->assertConflictsAcknowledged(entryUuid: self::CASE_UUID, answer: 'destroy', acknowledged: true));
+		$this->assertSame([self::CONFLICT], $this->reviews->assertConflictsAcknowledged(entryUuid: self::CASE_UUID, asked: ['answer' => 'destroy', 'acknowledged' => true]));
 	}
 
 	public function testADestroyWithoutConflictsNeedsNoAcknowledgement(): void {
 		$this->caseHas(conflicts: []);
 
-		$this->assertSame([], $this->reviews->assertConflictsAcknowledged(entryUuid: self::CASE_UUID, answer: 'destroy', acknowledged: false));
+		$this->assertSame([], $this->reviews->assertConflictsAcknowledged(entryUuid: self::CASE_UUID, asked: ['answer' => 'destroy', 'acknowledged' => false]));
 	}
 
 	public function testRetainingNeedsNoAcknowledgementAndRunsNoCheck(): void {
 		$this->finder->expects($this->never())->method('forList');
 		$this->records->expects($this->never())->method('findMultiple');
 
-		$this->assertSame([], $this->reviews->assertConflictsAcknowledged(entryUuid: self::CASE_UUID, answer: 'retain', acknowledged: false));
-		$this->assertSame([], $this->reviews->assertConflictsAcknowledged(entryUuid: self::CASE_UUID, answer: 'transfer', acknowledged: false));
+		$this->assertSame([], $this->reviews->assertConflictsAcknowledged(entryUuid: self::CASE_UUID, asked: ['answer' => 'retain', 'acknowledged' => false]));
+		$this->assertSame([], $this->reviews->assertConflictsAcknowledged(entryUuid: self::CASE_UUID, asked: ['answer' => 'transfer', 'acknowledged' => false]));
 	}
 
 	public function testConflictsThatCouldNotAllBeEstablishedNeedTheAcknowledgementToo(): void {
 		$this->caseHas(conflicts: [], truncated: true);
 
 		$this->expectException(LinkConflictsNotAcknowledgedException::class);
-		$this->reviews->assertConflictsAcknowledged(entryUuid: self::CASE_UUID, answer: 'destroy', acknowledged: false);
+		$this->reviews->assertConflictsAcknowledged(entryUuid: self::CASE_UUID, asked: ['answer' => 'destroy', 'acknowledged' => false]);
 	}
 
 	public function testARecordThatCannotBeReadCountsAsPartial(): void {
-		$records = $this->createMock(MagicMapperInterface::class);
+		$records = $this->createMock(ObjectReaderInterface::class);
 		$records->method('findMultiple')->willThrowException(new \RuntimeException('table gone'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with($this->stringContains('table gone'));
@@ -196,7 +208,7 @@ class DestructionReviewConflictTest extends TestCase {
 		);
 
 		try {
-			(new DestructionReviewService(conflicts: $refresh))->assertConflictsAcknowledged(entryUuid: self::CASE_UUID, answer: 'destroy', acknowledged: false);
+			(new DestructionReviewService(conflicts: $refresh))->assertConflictsAcknowledged(entryUuid: self::CASE_UUID, asked: ['answer' => 'destroy', 'acknowledged' => false]);
 			$this->fail('A check that could not run read as "no conflicts"');
 		} catch (LinkConflictsNotAcknowledgedException $refusal) {
 			$this->assertSame([], $refusal->getConflicts());
@@ -207,7 +219,7 @@ class DestructionReviewConflictTest extends TestCase {
 	public function testAnAcknowledgedDestroyRecordsTheOverriddenConflictsOnTheDecision(): void {
 		$given = $this->reviews->reviewerAnswer(answer: 'destroy', reason: 'Besluit bevat de zaakgegevens zelf', newDate: null, reviewer: 'els');
 
-		$listData = $this->reviews->recordAnswer(listData: $this->listData(), entryUuid: self::CASE_UUID, given: $given, overriddenConflicts: [self::CONFLICT]);
+		$listData = $this->reviews->recordAnswer(listData: $this->listData(), entryUuid: self::CASE_UUID, given: $given, outcome: new AnswerOutcome(overriddenConflicts: [self::CONFLICT]));
 
 		$this->assertCount(1, $listData['decisions']);
 		$this->assertSame([self::CONFLICT], $listData['decisions'][0]['overriddenConflicts']);
@@ -251,10 +263,16 @@ class DestructionReviewConflictTest extends TestCase {
 					schemaMapper: $this->getMockBuilder(SchemaMapper::class)->disableOriginalConstructor()->onlyMethods(['find'])->getMock()
 				),
 				decisions: new ArchivalDecisions(
-					destructionService: $this->createMock(DestructionService::class),
-					legalHoldService: $this->createMock(LegalHoldService::class),
-					reviews: $this->reviews,
-					outcomes: $outcomes
+					destruction: new ArchivalDestruction(
+						destructionService: $this->createMock(DestructionService::class),
+						legalHoldService: $this->createMock(LegalHoldService::class)
+					),
+					review: new ArchivalReview(
+						outcomes: new ArchivalReviewOutcomes(
+							reviews: $this->reviews,
+							outcomes: $outcomes
+						)
+					)
 				),
 				nomination: new ArchivalNomination(nominations: $this->createMock(ArchivalNominationService::class), creator: $this->createMock(DestructionListCreator::class))
 			)

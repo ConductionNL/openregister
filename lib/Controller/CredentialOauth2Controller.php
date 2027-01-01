@@ -49,6 +49,7 @@ namespace OCA\OpenRegister\Controller;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Controller\Support\CredentialOauth2ControllerServices;
+use OCA\OpenRegister\Controller\Support\OAuth2StartClaims;
 use OCA\OpenRegister\Controller\Support\OAuth2StartRequest;
 use OCA\OpenRegister\Controller\Support\OAuth2StartRun;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
@@ -63,7 +64,6 @@ use OCA\OpenRegister\Service\Credential\OAuth2InstanceHostInterface;
 use OCA\OpenRegister\Service\Credential\OAuth2RegistrationFailedException;
 use OCA\OpenRegister\Service\Credential\OAuth2RelayGuardInterface;
 use OCA\OpenRegister\Service\Credential\OAuth2StateServiceInterface;
-use OCA\OpenRegister\Service\Hardening\ThrottledSurfacesInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -113,7 +113,7 @@ class CredentialOauth2Controller extends Controller {
 	 *
 	 * @var string
 	 */
-	public const THROTTLE_ACTION = ThrottledSurfacesInterface::OAUTH2_CALLBACK;
+	public const THROTTLE_ACTION = 'openregisterOauth2Callback';
 
 	/**
 	 * Builds authorization URLs and redeems codes.
@@ -172,13 +172,6 @@ class CredentialOauth2Controller extends Controller {
 	private readonly LoggerInterface $logger;
 
 	/**
-	 * Validates the per-account host a start supplies.
-	 *
-	 * @var OAuth2InstanceHostInterface
-	 */
-	private readonly OAuth2InstanceHostInterface $instanceHost;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request The current request.
@@ -199,7 +192,7 @@ class CredentialOauth2Controller extends Controller {
 	public function __construct(
 		IRequest $request,
 		CredentialOauth2ControllerServices $services,
-		OAuth2InstanceHostInterface $instanceHost,
+		private readonly OAuth2InstanceHostInterface $instanceHost,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->connect = $services->domain->connect;
@@ -210,8 +203,21 @@ class CredentialOauth2Controller extends Controller {
 		$this->userSession = $services->platform->userSession;
 		$this->throttler = $services->platform->throttler;
 		$this->logger = $services->platform->logger;
-		$this->instanceHost = $instanceHost;
 	}//end __construct()
+
+	/**
+	 * Reads the claims a start request names, and its per-account host.
+	 *
+	 * @return OAuth2StartClaims
+	 */
+	private function claimsReader(): OAuth2StartClaims {
+		return new OAuth2StartClaims(
+			request: $this->request,
+			connections: $this->connections,
+			endpoints: $this->endpoints,
+			instanceHost: $this->instanceHost
+		);
+	}//end claimsReader()
 
 	/**
 	 * POST /api/credentials/oauth2/start — begin connecting an account.
@@ -234,12 +240,7 @@ class CredentialOauth2Controller extends Controller {
 			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$start = new OAuth2StartRequest(
-			uid: $uid,
-			providerId: (string)$this->request->getParam('provider', ''),
-			scope: (string)$this->request->getParam('scope', 'personal')
-		);
-
+		$start = $this->startRequest(uid: $uid);
 		$prepared = $this->startClaims(start: $start);
 		if ($prepared instanceof JSONResponse) {
 			return $prepared;
@@ -247,6 +248,21 @@ class CredentialOauth2Controller extends Controller {
 
 		return $this->authorise(start: $start, prepared: $prepared);
 	}//end start()
+
+	/**
+	 * Who starts, with the provider and scope the request names.
+	 *
+	 * @param string $uid The signed-in caller.
+	 *
+	 * @return OAuth2StartRequest The start request.
+	 */
+	private function startRequest(string $uid): OAuth2StartRequest {
+		return new OAuth2StartRequest(
+			uid: $uid,
+			providerId: (string)$this->request->getParam('provider', ''),
+			scope: (string)$this->request->getParam('scope', 'personal')
+		);
+	}//end startRequest()
 
 	/**
 	 * Resolve the provider, the gated organisation and the host, and assemble the claims.
@@ -262,36 +278,56 @@ class CredentialOauth2Controller extends Controller {
 	 */
 	private function startClaims(OAuth2StartRequest $start): array|JSONResponse {
 		try {
-			$provider = $this->connect->oauth2Provider(providerId: $start->providerId);
-			$organisation = $this->connections->gatedOrganisation(uid: $start->uid, requestedScope: $start->scope);
-			$host = $this->requestedHost(provider: $provider);
-			// Who, which provider, which scope, organisation and host come
-			// first; the claims the request names follow them.
-			return [
-				'provider' => $provider,
-				'claims' => [
-					'u' => $start->uid,
-					'p' => $start->providerId,
-					's' => $start->scope,
-					'o' => $organisation,
-					'h' => $host,
-				] + $this->buildClaims(start: $start, provider: $provider),
-			];
+			return $this->providerAndClaims(start: $start);
 		} catch (CredentialAccessDeniedException $denied) {
-			// A warning, so it reaches a default install's log: this is where an admin
-			// looks when a person cannot connect a shared account. The reason is static.
-			$this->logger->warning(
-				'[CredentialOauth2Controller] refused a connection start: ' . $denied->getMessage(),
-				['uid' => $start->uid, 'provider' => $start->providerId]
-			);
-
-			return new JSONResponse(['message' => 'Connection not permitted'], Http::STATUS_FORBIDDEN);
+			return $this->startDenied(start: $start, denied: $denied);
 		} catch (InvalidArgumentException $invalid) {
 			return new JSONResponse(['message' => 'Invalid connection request'], Http::STATUS_BAD_REQUEST);
 		} catch (Throwable $failure) {
 			return $this->startFailed(failure: $failure);
 		}//end try
 	}//end startClaims()
+
+	/**
+	 * The provider entry and the claims a start's state carries.
+	 *
+	 * @param OAuth2StartRequest $start Who starts, with which provider and scope.
+	 *
+	 * @return array{provider: array<string, mixed>, claims: array<string, mixed>} The provider entry and the claims.
+	 *
+	 * @throws CredentialAccessDeniedException When a guard refuses the caller.
+	 * @throws InvalidArgumentException        When the request names no usable provider or host.
+	 */
+	private function providerAndClaims(OAuth2StartRequest $start): array {
+		$provider = $this->connect->oauth2Provider(providerId: $start->providerId);
+		$organisation = $this->connections->gatedOrganisation(uid: $start->uid, requestedScope: $start->scope);
+		$host = $this->claimsReader()->host(provider: $provider);
+		// Who, which provider, which scope, organisation and host come
+		// first; the claims the request names follow them.
+		$claims = ['u' => $start->uid, 'p' => $start->providerId, 's' => $start->scope, 'o' => $organisation, 'h' => $host];
+
+		return ['provider' => $provider, 'claims' => $claims + $this->claimsReader()->claims(start: $start, provider: $provider)];
+	}//end providerAndClaims()
+
+	/**
+	 * Log a refused start and answer 403.
+	 *
+	 * A warning, so it reaches a default install's log: this is where an admin
+	 * looks when a person cannot connect a shared account. The reason is static.
+	 *
+	 * @param OAuth2StartRequest              $start  Who started, with which provider.
+	 * @param CredentialAccessDeniedException $denied The guard's refusal.
+	 *
+	 * @return JSONResponse The 403.
+	 */
+	private function startDenied(OAuth2StartRequest $start, CredentialAccessDeniedException $denied): JSONResponse {
+		$this->logger->warning(
+			'[CredentialOauth2Controller] refused a connection start: ' . $denied->getMessage(),
+			['uid' => $start->uid, 'provider' => $start->providerId]
+		);
+
+		return new JSONResponse(['message' => 'Connection not permitted'], Http::STATUS_FORBIDDEN);
+	}//end startDenied()
 
 	/**
 	 * Ensure the provider client, store the state and build the authorization URL.
@@ -315,9 +351,7 @@ class CredentialOauth2Controller extends Controller {
 
 			return new JSONResponse(['message' => 'This provider is not configured on this server'], Http::STATUS_CONFLICT);
 		} catch (OAuth2RegistrationFailedException $upstream) {
-			$this->logger->warning('[CredentialOauth2Controller] the provider server did not register a client: ' . $upstream->getMessage());
-
-			return new JSONResponse(['message' => 'The provider server did not accept the connection'], Http::STATUS_BAD_GATEWAY);
+			return $this->registrationRefused(upstream: $upstream);
 		} catch (Throwable $failure) {
 			$this->abandonStart(run: $run);
 
@@ -326,6 +360,19 @@ class CredentialOauth2Controller extends Controller {
 
 		return new JSONResponse(['authorizationUrl' => $url, 'expiresIn' => OAuth2StateServiceInterface::STATE_TTL_SECONDS]);
 	}//end authorise()
+
+	/**
+	 * Log that a per-instance provider's server would not register a client, and answer 502.
+	 *
+	 * @param OAuth2RegistrationFailedException $upstream The provider server's refusal.
+	 *
+	 * @return JSONResponse The 502.
+	 */
+	private function registrationRefused(OAuth2RegistrationFailedException $upstream): JSONResponse {
+		$this->logger->warning('[CredentialOauth2Controller] the provider server did not register a client: ' . $upstream->getMessage());
+
+		return new JSONResponse(['message' => 'The provider server did not accept the connection'], Http::STATUS_BAD_GATEWAY);
+	}//end registrationRefused()
 
 	/**
 	 * Ensure the provider client, store the state and build the authorization URL.
@@ -476,13 +523,25 @@ class CredentialOauth2Controller extends Controller {
 			return $this->forward(destination: $destination, query: ['code' => $code, 'state' => $state]);
 		}
 
+		return $this->redeem(state: $state, code: $code);
+	}//end callback()
+
+	/**
+	 * Consume this instance's own state and complete the connection with the code.
+	 *
+	 * @param string $state The signed state from the callback.
+	 * @param string $code  The authorization code.
+	 *
+	 * @return RedirectResponse|JSONResponse The redirect to the return URL, or a refusal.
+	 */
+	private function redeem(string $state, string $code): RedirectResponse | JSONResponse {
 		$redeemed = $this->states->consume(state: $state);
 		if ($redeemed === null) {
 			return $this->refuse();
 		}
 
 		return $this->completeConnection(redeemed: $redeemed, code: $code);
-	}//end callback()
+	}//end redeem()
 
 	/**
 	 * The callback a state names when it is another instance's, or an empty string.
@@ -621,23 +680,30 @@ class CredentialOauth2Controller extends Controller {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 60, period: 60)]
 	public function clientMetadata(): JSONResponse {
-		$metadataUrl = $this->endpoints->clientMetadataUrl();
-
-		return new JSONResponse(
-			[
-				'client_id' => $metadataUrl,
-				'client_name' => 'Nextcloud OpenRegister',
-				'client_uri' => $this->endpoints->instanceUrl(),
-				'redirect_uris' => [$this->endpoints->callbackUrl()],
-				'grant_types' => ['authorization_code', 'refresh_token'],
-				'response_types' => ['code'],
-				'scope' => 'atproto transition:generic',
-				'token_endpoint_auth_method' => 'none',
-				'application_type' => 'web',
-				'dpop_bound_access_tokens' => true,
-			]
-		);
+		return new JSONResponse($this->clientMetadataDocument(metadataUrl: $this->endpoints->clientMetadataUrl()));
 	}//end clientMetadata()
+
+	/**
+	 * The AT Protocol client metadata document, identified by its own URL.
+	 *
+	 * @param string $metadataUrl The document's URL, which is also its client id.
+	 *
+	 * @return array<string, mixed> The document.
+	 */
+	private function clientMetadataDocument(string $metadataUrl): array {
+		return [
+			'client_id' => $metadataUrl,
+			'client_name' => 'Nextcloud OpenRegister',
+			'client_uri' => $this->endpoints->instanceUrl(),
+			'redirect_uris' => [$this->endpoints->callbackUrl()],
+			'grant_types' => ['authorization_code', 'refresh_token'],
+			'response_types' => ['code'],
+			'scope' => 'atproto transition:generic',
+			'token_endpoint_auth_method' => 'none',
+			'application_type' => 'web',
+			'dpop_bound_access_tokens' => true,
+		];
+	}//end clientMetadataDocument()
 
 	/**
 	 * Relay a code onward, without exchanging it.
@@ -679,88 +745,4 @@ class CredentialOauth2Controller extends Controller {
 		// Uniform, and deliberately silent about which check failed.
 		return new JSONResponse(['message' => 'Bad Request'], Http::STATUS_BAD_REQUEST);
 	}//end refuse()
-
-	/**
-	 * Assemble the claims a state carries that the request names: scopes, apps,
-	 * name, client, re-authorised credential and the return and callback URLs.
-	 * The caller puts the user, provider, scope, organisation and host first.
-	 *
-	 * @param OAuth2StartRequest   $start    The initiating user and the provider identifier.
-	 * @param array<string, mixed> $provider The catalogue provider entry.
-	 *
-	 * @return array<string, mixed> The request-named claims.
-	 *
-	 * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-starting-a-connection-returns-an-authorization-url-bound-to-the-caller
-	 */
-	private function buildClaims(OAuth2StartRequest $start, array $provider): array {
-		$uid = $start->uid;
-		$providerId = $start->providerId;
-		$clientRef = trim((string)$this->request->getParam('credentialRef', ''));
-		$clientId = trim((string)$this->request->getParam('clientId', ''));
-		$reauthorise = trim((string)$this->request->getParam('credentialId', ''));
-
-		if ($reauthorise !== '' && $this->connections->findManageable(credentialId: $reauthorise, uid: $uid) === null) {
-			throw new CredentialAccessDeniedException(message: 'the credential named for re-authorisation is not manageable by this caller');
-		}
-
-		$scopes = $this->request->getParam('scopes');
-		if (is_array($scopes) === false || $scopes === []) {
-			$scopes = ($provider['oauth2']['defaultScopes'] ?? []);
-		}
-
-		return [
-			'sc' => array_values(array_map('strval', $scopes)),
-			'a' => $this->requestedAllowedApps(),
-			'nm' => trim((string)$this->request->getParam('name', $providerId)),
-			'cl' => $clientId,
-			'cr' => $clientRef,
-			'cid' => $reauthorise,
-			'r' => $this->endpoints->safeReturnUrl(candidate: (string)$this->request->getParam('returnUrl', '')),
-			'cb' => $this->endpoints->callbackUrl(),
-		];
-	}//end buildClaims()
-
-	/**
-	 * The per-account host a start supplied, validated, or null when the provider has none.
-	 *
-	 * @param array<string, mixed> $provider The catalogue provider entry.
-	 *
-	 * @return string|null The normalised origin, or null.
-	 *
-	 * @throws InvalidArgumentException When the provider needs a host and none was supplied or it is unsafe.
-	 *
-	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-a-per-account-host-is-pinned-at-mint-and-immutable-afterwards
-	 */
-	private function requestedHost(array $provider): ?string {
-		if (trim((string)($provider['baseUrlFrom'] ?? '')) === '') {
-			return null;
-		}
-
-		return $this->instanceHost->origin(candidate: (string)$this->request->getParam('instanceBaseUrl', ''));
-	}//end requestedHost()
-
-	/**
-	 * The app ids a start asked to grant the new connection to.
-	 *
-	 * @return array<int, string> The app ids.
-	 *
-	 * @spec exclude private request accessor with no behaviour of its own
-	 */
-	private function requestedAllowedApps(): array {
-		$apps = $this->request->getParam('allowedApps', []);
-		if (is_array($apps) === false) {
-			return [];
-		}
-
-		$normalised = [];
-		foreach ($apps as $app) {
-			$candidate = trim((string)$app);
-			if ($candidate !== '' && preg_match('/^[a-z0-9_-]+$/', $candidate) === 1) {
-				$normalised[] = $candidate;
-			}
-		}
-
-		return $normalised;
-	}//end requestedAllowedApps()
-
 }//end class

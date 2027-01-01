@@ -21,6 +21,7 @@
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Exception;
+use OCA\OpenRegister\Service\Object\WriteTarget;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -363,7 +364,7 @@ class ObjectServiceRefactoredMethodsTest extends TestCase {
 				false
 			);
 
-		$result = $this->invokePrivateMethod('checkSavePermissions', [null, false]);
+		$result = $this->invokePrivateMethod('checkSavePermissions', [new \OCA\OpenRegister\Service\Object\ObjectSaveRun(object: [], uuid: null, options: ['_rbac' => false, '_multitenancy' => true])]);
 
 		$this->assertNull($result, 'A create lands on no stored row.');
 	}
@@ -385,7 +386,7 @@ class ObjectServiceRefactoredMethodsTest extends TestCase {
 				true
 			);
 
-		$result = $this->invokePrivateMethod('checkSavePermissions', [null, true]);
+		$result = $this->invokePrivateMethod('checkSavePermissions', [new \OCA\OpenRegister\Service\Object\ObjectSaveRun(object: [], uuid: null, options: ['_rbac' => true, '_multitenancy' => true])]);
 
 		$this->assertNull($result, 'A create lands on no stored row.');
 	}
@@ -407,7 +408,7 @@ class ObjectServiceRefactoredMethodsTest extends TestCase {
 				}
 			);
 
-		$this->invokePrivateMethod('checkSavePermissions', ['existing-uuid', true]);
+		$this->invokePrivateMethod('checkSavePermissions', [new \OCA\OpenRegister\Service\Object\ObjectSaveRun(object: [], uuid: 'existing-uuid', options: ['_rbac' => true, '_multitenancy' => true])]);
 
 		$this->assertSame(['update'], $actions);
 	}
@@ -426,7 +427,7 @@ class ObjectServiceRefactoredMethodsTest extends TestCase {
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('not allowed to create');
 
-		$this->invokePrivateMethod('checkSavePermissions', [null, true]);
+		$this->invokePrivateMethod('checkSavePermissions', [new \OCA\OpenRegister\Service\Object\ObjectSaveRun(object: [], uuid: null, options: ['_rbac' => true, '_multitenancy' => true])]);
 	}
 
 	/**
@@ -438,7 +439,7 @@ class ObjectServiceRefactoredMethodsTest extends TestCase {
 	public function testCheckSavePermissionsWithoutASchemaAsksNothing(): void {
 		$this->permissionHandler->expects($this->never())->method('checkPermission');
 
-		$this->assertNull($this->invokePrivateMethod('checkSavePermissions', ['some-uuid', true]));
+		$this->assertNull($this->invokePrivateMethod('checkSavePermissions', [new \OCA\OpenRegister\Service\Object\ObjectSaveRun(object: [], uuid: 'some-uuid', options: ['_rbac' => true, '_multitenancy' => true])]));
 	}
 
 	// ==================== validateObjectIfRequired() Tests ====================
@@ -473,7 +474,7 @@ class ObjectServiceRefactoredMethodsTest extends TestCase {
 	/**
 	 * Decision 180: a draft is validated even with hard validation off, with every required property excused.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
+	 * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
 	 */
 	public function testADraftIsValidatedWithRequiredExcusedWhateverTheFlag(): void {
 		$object = ['@self' => ['status' => 'draft'], 'preferredDate' => '06-12345678'];
@@ -497,7 +498,7 @@ class ObjectServiceRefactoredMethodsTest extends TestCase {
 
 		// Spec scenario: a type-invalid draft is refused.
 		$this->expectException(\OCA\OpenRegister\Exception\ValidationException::class);
-		$this->invokePrivateMethod('validateObjectIfRequired', [$object, null]);
+		$this->invokePrivateMethod('validateObjectIfRequired', [$object, new WriteTarget(uuid: null)]);
 	}
 
 	/**
@@ -542,7 +543,7 @@ class ObjectServiceRefactoredMethodsTest extends TestCase {
 	public function testEnsureObjectFolderReturnsNullWhenNoUuid(): void {
 		$result = $this->invokePrivateMethod(
 			'ensureObjectFolder',
-			[null]
+			[new WriteTarget(uuid: null)]
 		);
 
 		$this->assertNull($result, 'Should return null when UUID is not provided.');
@@ -560,7 +561,7 @@ class ObjectServiceRefactoredMethodsTest extends TestCase {
 		// For now, we test that it doesn't throw an exception.
 		$result = $this->invokePrivateMethod(
 			'ensureObjectFolder',
-			[$uuid]
+			[new WriteTarget(uuid: $uuid)]
 		);
 
 		// Result can be null or int (folder ID).

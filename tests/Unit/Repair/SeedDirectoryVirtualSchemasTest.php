@@ -15,12 +15,12 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/the-organisation-projection-is-writable/specs/organisation-projection/spec.md#requirement-an-organisation-can-be-created-through-the-projection-req-orp-104
+ * @spec openspec/specs/organisation-projection/spec.md#requirement-an-organisation-can-be-created-through-the-projection-req-orp-104
  */
 
 declare(strict_types=1);
 
-namespace Unit\Repair;
+namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -259,7 +259,7 @@ class SeedDirectoryVirtualSchemasTest extends TestCase {
 	 */
 	public function testOnlyTheOrganisationRowIsWritable(): void {
 		$writable = [];
-		foreach (NcEntitySemanticMap::ENTITIES as $key => $row) {
+		foreach (NcEntitySemanticMap::entities() as $key => $row) {
 			if (($row['writable'] ?? false) === true) {
 				$writable[] = $row['schema'];
 			}
@@ -268,4 +268,49 @@ class SeedDirectoryVirtualSchemasTest extends TestCase {
 		$this->assertSame(['nc-organisation'], $writable);
 	}//end testOnlyTheOrganisationRowIsWritable()
 
+	/**
+	 * A save that answers with something other than a schema keeps the schema
+	 * the step corrected, so the register still attaches the right id.
+	 *
+	 * @return void
+	 */
+	public function testASaveThatReturnsNoSchemaKeepsTheCorrectedSchema(): void {
+		$this->schemaMapper->method('find')->willReturnCallback(
+			function (string $slug): Schema {
+				return $this->virtualSchema(slug: $slug, readOnly: true, id: 10);
+			}
+		);
+		$stranger = new Register();
+		$stranger->setId(99);
+		$this->schemaMapper->method('update')->willReturn($stranger);
+
+		$output = $this->createMock(IOutput::class);
+		$infos  = [];
+		$output->method('info')->willReturnCallback(
+			function (string $message) use (&$infos): void {
+				$infos[] = $message;
+			}
+		);
+		$output->expects($this->never())->method('warning');
+
+		$this->step()->run($output);
+
+		$this->assertContains('Directory schema "nc-organisation" (id 10) ready', $infos);
+	}//end testASaveThatReturnsNoSchemaKeepsTheCorrectedSchema()
+
+	/**
+	 * The property sets equal the constant they replaced, and each slug's set has a string id.
+	 *
+	 * @return void
+	 */
+	public function testThePropertySetsEqualTheConstantTheyReplaced(): void {
+		$properties = SeedDirectoryVirtualSchemas::schemaProperties();
+		$hash       = hash('sha256', json_encode($properties, JSON_THROW_ON_ERROR));
+
+		$this->assertSame(expected: '41adf2ae7cce53a7823604d62bfef9fc324c2197fc42ee5dcb6f3f13947c9e0d', actual: $hash);
+		$this->assertSame(expected: ['nc-user', 'nc-group', 'nc-organisation'], actual: array_keys($properties));
+		foreach ($properties as $slug => $set) {
+			$this->assertSame(expected: 'string', actual: $set['id']['type'], message: $slug);
+		}
+	}//end testThePropertySetsEqualTheConstantTheyReplaced()
 }//end class

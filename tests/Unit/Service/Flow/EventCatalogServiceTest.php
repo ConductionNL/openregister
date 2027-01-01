@@ -30,14 +30,13 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Service\Flow;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\EventCatalogService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\EventCatalogService
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\EventCatalogService::class)]
 class EventCatalogServiceTest extends TestCase {
 
 	public function testTheCatalogCarriesEveryObjectEventTheListenerFires(): void {

@@ -33,11 +33,13 @@ use OCA\OpenRegister\Service\Flow\FlowRunMigrationTarget;
 use Closure;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunFilter;
+use OCA\OpenRegister\Db\FlowRunFlows;
 use OCA\OpenRegister\Db\FlowRunListing;
 use OCA\OpenRegister\Db\FlowRunMapper;
 use OCA\OpenRegister\Db\FlowTimer;
 use OCA\OpenRegister\Db\FlowTimerMapper;
 use OCA\OpenRegister\Db\FlowVersion;
+use OCA\OpenRegister\Service\Flow\FlowRunMigrationFollowers;
 use OCA\OpenRegister\Service\Flow\FlowRunMigrationService;
 use OCA\OpenRegister\Service\Flow\FlowRunMigrationTimers;
 use OCA\OpenRegister\Service\Flow\SubjectRunsMigration;
@@ -45,32 +47,37 @@ use OCA\OpenRegister\Service\Flow\VersionRunsMigration;
 use OCA\OpenRegister\Service\Flow\FlowRunMigrationValidator;
 use OCA\OpenRegister\Service\Flow\FlowVersionService;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 use Stringable;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowRunMigrationService
- * @uses \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\Db\FlowTimer
- * @uses \OCA\OpenRegister\Db\FlowVersion
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunMigrationValidator
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunMigration
- * @uses \OCA\OpenRegister\Db\FlowRunFilter
- * @uses \OCA\OpenRegister\Db\FlowRunListing
- * @uses \OCA\OpenRegister\Db\FlowRunSubjectScope
- * @uses \OCA\OpenRegister\Db\FlowRunViewer
- * @uses \OCA\OpenRegister\Kernel\Contracts\TimerAnchorMove
- * @uses \OCA\OpenRegister\Kernel\Contracts\TimerChange
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunCommit
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunMarkingRemap
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunMigrationRun
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunMigrationTarget
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunMigrationTimers
- * @uses \OCA\OpenRegister\Service\Flow\SubjectRunsMigration
- * @uses \OCA\OpenRegister\Service\Flow\VersionRunsMigration
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowRunMigrationService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowTimer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMigrationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMigration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunListing::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunSubjectScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunViewer::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\TimerAnchorMove::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\TimerChange::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunCommit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMarkingRemap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMigrationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMigrationTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMigrationTimers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\SubjectRunsMigration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\VersionRunsMigration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunValues::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMigrationFollowers::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowPublishOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunFlows::class)]
 final class FlowRunMigrationGoldenTest extends TestCase {
 
 	/**
@@ -187,7 +194,7 @@ final class FlowRunMigrationGoldenTest extends TestCase {
 		return new FlowRunMigrationService(
 			$runs,
 			new FlowRunMigrationValidator(versions: $versions),
-			new FlowRunMigrationTimers(timers: $timerMapper, timerService: $timerService),
+			new FlowRunMigrationFollowers(timers: new FlowRunMigrationTimers(timers: $timerMapper, timerService: $timerService), logger: $logger),
 			$logger
 		);
 	}//end service()
@@ -217,7 +224,7 @@ final class FlowRunMigrationGoldenTest extends TestCase {
 			'runsOnVersion' => fn () => array_map(
 				static fn (FlowRun $run): string => (string)$run->getUuid(),
 				$this->service([], $none, ['junk', self::aRun('a', 2, []), self::aRun('b', 3, []), self::aRun('c', 2, [], 'completed'), self::aRun('d', 2, [], 'waiting')], [])
-					->runsOnVersion(listing: new FlowRunListing(filter: new FlowRunFilter(flowId: 'flow-1'), limit: 7), version: 2)
+					->runsOnVersion(listing: new FlowRunListing(filter: new FlowRunFilter(flows: new FlowRunFlows(flowId: 'flow-1')), limit: 7), version: 2)
 			),
 			'migrateRunsOfVersion' => fn () => $this->service(
 				['a' => self::aRun('a', 2, ['review' => 1]), 'd' => self::aRun('d', 2, ['decide' => 1], 'waiting'), 'e' => self::aRun('e', 2, ['intake' => 1])],

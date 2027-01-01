@@ -22,9 +22,10 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
-use OCA\OpenRegister\Service\Credential\CredentialMint;
-use OCA\OpenRegister\Service\Credential\CredentialMintOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMint;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions;
 use OCA\OpenRegister\Service\Credential\CredentialOutbound;
+use OCA\OpenRegister\Service\Credential\CredentialTokenSources;
 use OCA\OpenRegister\Service\Credential\CredentialPrincipals;
 use OCA\OpenRegister\Service\Credential\CredentialSources;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
@@ -36,6 +37,7 @@ use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
 use OCA\OpenRegister\Service\Credential\VaultReference;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\OrganisationService;
+use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
@@ -45,6 +47,13 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
+use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
+use OCA\OpenRegister\Service\CauseFrame;
+use OCA\OpenRegister\Service\Credential\InjectableSecretRequest;
+use OCA\OpenRegister\Service\WriteCause;
 
 #[CoversClass(OutsideCustody::class)]
 #[CoversClass(CredentialBrokerService::class)]
@@ -53,9 +62,44 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(VaultReference::class)]
 #[UsesClass(CredentialOutbound::class)]
 #[UsesClass(CredentialSources::class)]
+#[UsesClass(CredentialTokenSources::class)]
 #[UsesClass(CredentialPrincipals::class)]
 #[UsesClass(CredentialMint::class)]
 #[UsesClass(CredentialMintOptions::class)]
+#[UsesClass(ObjectEntity::class)]
+#[UsesClass(ObjectFindOptions::class)]
+#[UsesClass(ObjectFindTarget::class)]
+#[UsesClass(ObjectSaveOptions::class)]
+#[UsesClass(SaveActor::class)]
+#[UsesClass(SavePolicy::class)]
+#[UsesClass(CauseFrame::class)]
+#[UsesClass(InjectableSecretRequest::class)]
+#[UsesClass(WriteCause::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialAdmissionRequest::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\BrokerCaller::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\BrokerOutboundCall::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\BrokerCallDispatch::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\BrokerCallGuard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\BrokerCallPath::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\BrokerHttpCall::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialAdmission::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialBrokerParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialGuardParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialKind::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialLookup::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialMinting::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialNames::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialProviderGuard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialSecretReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialShareAdmission::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\InjectableAdmission::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\InjectableSecretPath::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\InjectableSecretRead::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\InjectableSecretWrites::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenExchanges::class)]
 class CredentialBrokerOutsideVaultTest extends TestCase {
 
 	/**
@@ -154,6 +198,14 @@ class CredentialBrokerOutsideVaultTest extends TestCase {
 				'custody' => 'outside',
 				'vaultRef' => ['connection' => 'conn-1', 'path' => 'integriq/zaaksysteem', 'key' => 'password'],
 			],
+			'cred-token-set' => [
+				'name' => 'GitHub token set from the vault',
+				'provider' => 'github-token-set',
+				'owner' => 'alice',
+				'allowedApps' => ['integriq'],
+				'custody' => 'outside',
+				'vaultRef' => ['connection' => 'conn-1', 'path' => 'integriq/github', 'key' => 'tokens'],
+			],
 		];
 
 		$this->store = $this->createMock(CredentialStore::class);
@@ -212,6 +264,13 @@ class CredentialBrokerOutsideVaultTest extends TestCase {
 					'authScheme' => ['header' => 'Authorization', 'template' => 'token {secret}'],
 					'allowRules' => [['method' => 'GET', 'pathPattern' => '/user/repos']],
 				],
+				'github-token-set' => [
+					'identifier' => 'github-token-set',
+					'kind' => 'oauth2-token-set',
+					'baseUrl' => 'https://api.github.com',
+					'authScheme' => ['header' => 'Authorization', 'template' => 'Bearer {secret}'],
+					'allowRules' => [['method' => 'GET', 'pathPattern' => '/user/repos']],
+				],
 				default => null,
 			}
 		);
@@ -229,13 +288,15 @@ class CredentialBrokerOutsideVaultTest extends TestCase {
 		$sources = new CredentialSources(objectService: $objectService, credentialStore: $this->store, catalogue: $catalogue);
 		$custody = null;
 		if ($withCustody === true) {
-			$custody = new OutsideCustody(sources: $sources, reader: new OutsideVaultReader(clientService: $clientService, logger: $logger), logger: $logger);
+			$clock = $this->createMock(ITimeFactory::class);
+			$clock->method('now')->willReturn(new \DateTimeImmutable('2026-11-26T10:00:00+00:00'));
+			$custody = new OutsideCustody(sources: $sources, reader: new OutsideVaultReader(clientService: $clientService, logger: $logger), logger: $logger, clock: $clock);
 		}
 
 		return new CredentialBrokerService(
 			sources: $sources,
 			principals: new CredentialPrincipals(userSession: $session, organisationService: $this->createMock(OrganisationService::class)),
-			outbound: new CredentialOutbound(clientService: $clientService, logger: $logger, outsideCustody: $custody)
+			outbound: new CredentialOutbound(clientService: $clientService, logger: $logger, tokens: new CredentialTokenSources(outsideCustody: $custody))
 		);
 	}
 
@@ -289,9 +350,14 @@ class CredentialBrokerOutsideVaultTest extends TestCase {
 			[['GET', 'https://vault.example/v1/secret/data/integriq/zaaksysteem', ['X-Vault-Token' => self::VAULT_TOKEN, 'Accept' => 'application/json']]],
 			$this->vaultRequests()
 		);
-		$this->assertSame([], $this->saved);
+		$this->assertCount(1, $this->saved);
+		$this->assertSame('2026-11-26T10:00:00+00:00', $this->saved[0]['lastReadAt']);
+		$this->assertStringNotContainsString(self::VAULT_VALUE, (string)json_encode($this->saved));
 	}
 
+	/**
+	 * @spec openspec/specs/credential-broker/spec.md#scenario-an-app-that-is-not-allowed-gets-nothing
+	 */
 	public function testAnAppThatIsNotAllowedGetsNothingAndTheVaultIsNotContacted(): void {
 		try {
 			$this->broker()->resolveInjectable(credentialId: 'cred-inject', appId: 'other-app');
@@ -341,6 +407,15 @@ class CredentialBrokerOutsideVaultTest extends TestCase {
 			} catch (CredentialAccessDeniedException $e) {
 				$this->assertSame([], $this->http);
 			}
+		}
+	}
+
+	public function testOnlyASecretKindCredentialIsReadFromAnOutsideVault(): void {
+		try {
+			$this->broker()->request(credentialId: 'cred-token-set', appId: 'integriq', method: 'GET', path: '/user/repos');
+			$this->fail('A token-set credential was read from an outside vault.');
+		} catch (CredentialAccessDeniedException $e) {
+			$this->assertSame([], $this->http);
 		}
 	}
 

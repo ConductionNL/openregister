@@ -1,4 +1,4 @@
-/**
+/*!
  * The calendar provider tab mounted through its own setup: switching the
  * provider on, filling its fields through their v-model events, and saving
  * the result onto the schema.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import CalendarProviderTab from './CalendarProviderTab.vue'
 
@@ -23,7 +24,10 @@ jest.mock('@nextcloud/vue', () => ({
 	NcSelect: mockField('NcSelect'),
 	NcTextField: mockField('NcTextField'),
 }))
-jest.mock('vue-material-design-icons/Circle.vue', () => ({ __esModule: true, default: mockField('CircleIcon') }))
+jest.mock('vue-material-design-icons/Circle.vue', () => ({
+	__esModule: true,
+	default: mockField('CircleIcon'),
+}))
 jest.mock('../../components/shared/SaveButton.vue', () => ({
 	__esModule: true,
 	default: {
@@ -31,7 +35,11 @@ jest.mock('../../components/shared/SaveButton.vue', () => ({
 		props: ['saving', 'disabled'],
 		emits: ['click'],
 		render() {
-			return require('vue').h('button', { class: 'save', disabled: this.disabled, onClick: () => this.$emit('click') })
+			return require('vue').h('button', {
+				class: 'save',
+				disabled: this.disabled,
+				onClick: () => this.$emit('click'),
+			})
 		},
 	},
 }))
@@ -52,8 +60,17 @@ function mockField(name) {
 		emits: ['update:modelValue'],
 		render() {
 			const { h } = require('vue')
-			const slots = [this.$slots.icon, this.$slots.default].filter(Boolean).map((slot) => slot())
-			return h(`x-${name}`, { id: this.id, 'data-value': JSON.stringify(this.modelValue ?? null) }, slots)
+			const slots = [this.$slots.icon, this.$slots.default]
+				.filter(Boolean)
+				.map((slot) => slot())
+			return h(
+				`x-${name}`,
+				{
+					id: this.id,
+					'data-value': JSON.stringify(this.modelValue ?? null),
+				},
+				slots,
+			)
 		},
 	}
 }
@@ -69,14 +86,20 @@ function mockField(name) {
 function withRealSetup(component) {
 	return {
 		...component,
-		setup: (props, context) => ({ ...component.setup(props, context), ...component.components }),
+		setup: (props, context) => ({
+			...component.setup(props, context),
+			...component.components,
+		}),
 	}
 }
 
 const SCHEMA = {
 	id: 7,
 	title: 'Meetings',
-	properties: { start: { type: 'string', format: 'date-time' }, place: { type: 'string' } },
+	properties: {
+		start: { type: 'string', format: 'date-time' },
+		place: { type: 'string' },
+	},
 	configuration: { other: true },
 }
 
@@ -101,19 +124,28 @@ beforeEach(() => {
 
 describe('CalendarProviderTab mounted', () => {
 	it('shows only the switch while the provider is off', () => {
-		const wrapper = mount(withRealSetup(CalendarProviderTab), { props: { schema: SCHEMA } })
+		const wrapper = mount(withRealSetup(CalendarProviderTab), {
+			props: { schema: SCHEMA },
+		})
 
-		expect(wrapper.find('h3').text()).toBe('Calendar Provider Configuration')
-		expect(wrapper.findAllComponents({ name: 'NcCheckboxRadioSwitch' })).toHaveLength(1)
+		expect(wrapper.find('h3').text()).toBe('Calendar provider configuration')
+		expect(
+			wrapper.findAllComponents({ name: 'NcCheckboxRadioSwitch' }),
+		).toHaveLength(1)
 		expect(wrapper.find('button.save').exists()).toBe(false)
 	})
 
 	it('saves the fields the user fills in onto the schema configuration', async () => {
-		const wrapper = mount(withRealSetup(CalendarProviderTab), { props: { schema: SCHEMA } })
+		const wrapper = mount(withRealSetup(CalendarProviderTab), {
+			props: { schema: SCHEMA },
+		})
 
 		await enter(wrapper, 'NcCheckboxRadioSwitch', 0, true)
 
-		expect(wrapper.findAll('.placeholder').map((span) => span.text())).toEqual(['{start}', '{place}'])
+		expect(wrapper.findAll('.placeholder').map((span) => span.text())).toEqual([
+			'{start}',
+			'{place}',
+		])
 		expect(wrapper.find('x-CircleIcon').exists()).toBe(true)
 		expect(wrapper.find('button.save').attributes('disabled')).toBeDefined()
 

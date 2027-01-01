@@ -30,28 +30,28 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Credential;
+namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCA\OpenRegister\Service\Credential\TokenSetAddress;
 use OCA\OpenRegister\Service\Credential\OAuth2AccountIdentity;
 use OCA\OpenRegister\Service\Credential\OAuth2RefreshService;
 use OCA\OpenRegister\Service\Credential\OAuth2TokenSet;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Service\Credential\TokenResponseOptions;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\OAuth2AccountIdentity
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2TokenSet
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2FlowClaims
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2Issuance
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2Tokens
- * @uses \OCA\OpenRegister\Service\Credential\RedeemedConnection
- * @uses \OCA\OpenRegister\Service\Credential\TokenResponseOptions
- * @uses \OCA\OpenRegister\Service\Credential\TokenSetAddress
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\OAuth2AccountIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenSet::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2FlowClaims::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2Issuance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2Tokens::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\RedeemedConnection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\TokenResponseOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\TokenSetAddress::class)]
 class OAuth2AccountIdentityTest extends TestCase {
 	/** @var array<int, array<string, mixed>> Every brokered call made. */
 	private array $brokered = [];
@@ -116,6 +116,9 @@ class OAuth2AccountIdentityTest extends TestCase {
 		);
 	}
 
+	/**
+	 * @spec openspec/specs/credential-oauth2-connect/spec.md#scenario-a-provider-that-declares-no-identity-call-is-not-asked
+	 */
 	public function testAProviderThatDeclaresNoIdentityCallIsNotAsked(): void {
 		$this->makeIdentity()->record(
 			connection: new \OCA\OpenRegister\Service\Credential\RedeemedConnection(

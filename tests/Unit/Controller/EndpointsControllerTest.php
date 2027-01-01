@@ -2,11 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\EndpointsController;
 use OCA\OpenRegister\Db\Endpoint;
 use OCA\OpenRegister\Db\EndpointLog;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\EndpointLogMapper;
 use OCA\OpenRegister\Db\EndpointMapper;
 use OCA\OpenRegister\Service\EndpointService;
@@ -151,6 +152,18 @@ class EndpointsControllerTest extends TestCase {
 		$this->assertEquals('Name and endpoint path are required', $data['error']);
 	}
 
+	public function testCreateReturns400WhenTheNameIsOnlyWhitespace(): void {
+		$this->request->method('getParams')->willReturn([
+			'name' => '   ',
+			'endpoint' => '/api/test',
+		]);
+
+		$result = $this->controller->create();
+
+		$this->assertSame(400, $result->getStatus());
+		$this->assertSame('Name and endpoint path are required', $result->getData()['error']);
+	}
+
 	public function testCreateReturns400WhenEndpointMissing(): void {
 		$this->request->method('getParams')->willReturn([
 			'name' => 'Test',
@@ -201,6 +214,39 @@ class EndpointsControllerTest extends TestCase {
 		$result = $this->controller->create();
 
 		$this->assertEquals(201, $result->getStatus());
+	}
+
+	/**
+	 * An endpoint with a target type that runs no logic yet is refused, not stored (#1851).
+	 */
+	public function testCreateRefusesAnUnbuiltTargetType(): void {
+		$this->request->method('getParams')->willReturn([
+			'name' => 'Test',
+			'endpoint' => '/api/test',
+			'targetType' => 'register',
+		]);
+		$this->endpointMapper->expects($this->never())->method('createFromArray');
+
+		$result = $this->controller->create();
+
+		$this->assertEquals(422, $result->getStatus());
+		$this->assertStringContains('cannot run yet', $result->getData()['error']);
+	}
+
+	/**
+	 * An endpoint of a working target type is stored.
+	 */
+	public function testCreateStoresTheAgentTargetType(): void {
+		$this->request->method('getParams')->willReturn([
+			'name' => 'Test',
+			'endpoint' => '/api/test',
+			'targetType' => 'agent',
+		]);
+		$endpoint = new Endpoint();
+		$endpoint->setId(1);
+		$this->endpointMapper->expects($this->once())->method('createFromArray')->willReturn($endpoint);
+
+		$this->assertEquals(201, $this->controller->create()->getStatus());
 	}
 
 	public function testCreateReturns500OnException(): void {
@@ -496,7 +542,7 @@ class EndpointsControllerTest extends TestCase {
 			]);
 		$this->endpointLogMapper->expects($this->once())
 			->method('findByEndpoint')
-			->with(1, 10, 20)
+			->with(1, new ListQuery(limit: 10, offset: 20))
 			->willReturn([]);
 
 		$result = $this->controller->logs(1);
@@ -596,6 +642,7 @@ class EndpointsControllerTest extends TestCase {
 			]);
 		$logs = [new EndpointLog()];
 		$this->endpointLogMapper->method('findAll')->willReturn($logs);
+		$this->endpointLogMapper->expects($this->once())->method('countAll')->willReturn(1);
 
 		$result = $this->controller->allLogs();
 
@@ -615,17 +662,15 @@ class EndpointsControllerTest extends TestCase {
 				['offset', null, 0],
 			]);
 		$paginatedLogs = [new EndpointLog(), new EndpointLog()];
-		$allEndpointLogs = [new EndpointLog(), new EndpointLog(), new EndpointLog()];
 
-		$this->endpointLogMapper->expects($this->exactly(2))
+		$this->endpointLogMapper->expects($this->once())
 			->method('findByEndpoint')
-			->willReturnCallback(function (int $endpointId, ?int $limit, ?int $offset) use ($paginatedLogs, $allEndpointLogs) {
+			->willReturnCallback(function (int $endpointId, ListQuery $query) use ($paginatedLogs) {
 				$this->assertEquals(5, $endpointId);
-				if ($limit === null && $offset === null) {
-					return $allEndpointLogs;
-				}
+				$this->assertEquals(10, $query->limit);
 				return $paginatedLogs;
 			});
+		$this->endpointLogMapper->expects($this->once())->method('countByEndpoints')->with([5])->willReturn(3);
 
 		$result = $this->controller->allLogs();
 

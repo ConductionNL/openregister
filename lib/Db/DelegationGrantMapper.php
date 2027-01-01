@@ -87,6 +87,7 @@ class DelegationGrantMapper extends QBMapper implements DelegationGrantMapperInt
 	 *
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
+	#[\Override]
 	public function findFor(string $principal, string $actingAs): array {
 		$qb = $this->db->getQueryBuilder();
 
@@ -111,16 +112,17 @@ class DelegationGrantMapper extends QBMapper implements DelegationGrantMapperInt
 	 * Keyed on the delegation itself, one request represents the whole backlog and
 	 * one answer drains it.
 	 *
-	 * @param string $principal The uid that would act.
-	 * @param string $actingAs  The uid whose rights would be used.
-	 * @param array  $scope     The scope being asked for.
+	 * @param DelegationGrant $wanted The delegation being asked for: the uid that would act, the uid whose
+	 *                                rights would be used and the scope (a missing scope is empty).
 	 *
 	 * @return DelegationGrant|null The outstanding request, or null.
 	 *
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
-	public function findOutstandingRequest(string $principal, string $actingAs, array $scope): ?DelegationGrant {
-		return $this->firstInScope(candidates: $this->latestRequest(principal: $principal, actingAs: $actingAs), scope: $scope);
+	#[\Override]
+	public function findOutstandingRequest(DelegationGrant $wanted): ?DelegationGrant {
+		$candidates = $this->latestRequest(principal: (string)$wanted->getPrincipal(), actingAs: (string)$wanted->getActingAs());
+		return $this->firstInScope(candidates: $candidates, scope: ($wanted->getScope() ?? []));
 	}//end findOutstandingRequest()
 
 	/**
@@ -138,20 +140,29 @@ class DelegationGrantMapper extends QBMapper implements DelegationGrantMapperInt
 			->from($this->getTableName())
 			->where($qb->expr()->eq('principal', $qb->createNamedParameter($principal, IQueryBuilder::PARAM_STR)))
 			->andWhere($qb->expr()->eq('acting_as', $qb->createNamedParameter($actingAs, IQueryBuilder::PARAM_STR)))
-			->andWhere(
-				$qb->expr()->in(
-					'status',
-					$qb->createNamedParameter(
-						[DelegationGrant::STATUS_REQUESTED, DelegationGrant::STATUS_PENDING],
-						IQueryBuilder::PARAM_STR_ARRAY
-					)
-				)
-			)
+			->andWhere(self::awaitingAnswer(qb: $qb))
 			->orderBy('id', 'DESC')
 			->setMaxResults(1);
 
 		return $this->findEntities(query: $qb);
 	}//end latestRequest()
+
+	/**
+	 * The condition for a grant that awaits an answer: requested or pending.
+	 *
+	 * @param IQueryBuilder $qb The query the condition is for.
+	 *
+	 * @return string The condition.
+	 */
+	private static function awaitingAnswer(IQueryBuilder $qb): string {
+		return $qb->expr()->in(
+			'status',
+			$qb->createNamedParameter(
+				[DelegationGrant::STATUS_REQUESTED, DelegationGrant::STATUS_PENDING],
+				IQueryBuilder::PARAM_STR_ARRAY
+			)
+		);
+	}//end awaitingAnswer()
 
 	/**
 	 * The first candidate whose scope is the same delegation as this one.
@@ -183,21 +194,14 @@ class DelegationGrantMapper extends QBMapper implements DelegationGrantMapperInt
 	 *
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
+	#[\Override]
 	public function findAwaitingAnswerBy(string $actingAs): array {
 		$qb = $this->db->getQueryBuilder();
 
 		$qb->select('*')
 			->from($this->getTableName())
 			->where($qb->expr()->eq('acting_as', $qb->createNamedParameter($actingAs, IQueryBuilder::PARAM_STR)))
-			->andWhere(
-				$qb->expr()->in(
-					'status',
-					$qb->createNamedParameter(
-						[DelegationGrant::STATUS_REQUESTED, DelegationGrant::STATUS_PENDING],
-						IQueryBuilder::PARAM_STR_ARRAY
-					)
-				)
-			)
+			->andWhere(self::awaitingAnswer(qb: $qb))
 			->orderBy('id', 'DESC');
 
 		return $this->findEntities(query: $qb);
@@ -217,6 +221,7 @@ class DelegationGrantMapper extends QBMapper implements DelegationGrantMapperInt
 	 *
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
+	#[\Override]
 	public function findGrantsOver(string $actingAs): array {
 		$qb = $this->db->getQueryBuilder();
 
@@ -246,6 +251,7 @@ class DelegationGrantMapper extends QBMapper implements DelegationGrantMapperInt
 	 *
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
+	#[\Override]
 	public function findByUuid(string $uuid): DelegationGrant {
 		$qb = $this->db->getQueryBuilder();
 
@@ -268,6 +274,7 @@ class DelegationGrantMapper extends QBMapper implements DelegationGrantMapperInt
 	 *
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
+	#[\Override]
 	public function findHeldBy(string $principal): array {
 		$qb = $this->db->getQueryBuilder();
 

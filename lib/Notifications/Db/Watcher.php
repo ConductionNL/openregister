@@ -136,6 +136,7 @@ class Watcher extends Entity implements JsonSerializable {
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->id,

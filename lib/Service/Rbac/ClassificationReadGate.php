@@ -33,13 +33,14 @@ use Psr\Log\LoggerInterface;
  * `public` scope) on every action, because a ceiling says the object is not
  * reachable by that principal at all. A clearance refuses a read of an
  * object ranking above it. An administrator is cleared to the top level and
- * so is never refused on clearance; a ceiling on `public` still holds for an
+ * so is never refused on clearance, unless the scale binds administrators to
+ * the group mappings (`administratorClearance: groups`); a ceiling on `public` still holds for an
  * anonymous administrator, which cannot exist.
  *
  * A schema without the block refuses nothing, so every schema that has not
  * declared one reads exactly as before.
  *
- * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
+ * @spec openspec/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
  */
 final class ClassificationReadGate {
 
@@ -65,6 +66,23 @@ final class ClassificationReadGate {
 	}//end __construct()
 
 	/**
+	 * The gate with its default ranking and clearance resolution, all logging to one logger.
+	 *
+	 * @param LoggerInterface $logger Records each refusal and each unknown label.
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
+	 */
+	public static function withLogger(LoggerInterface $logger): self {
+		return new self(
+			classification: new ObjectClassification(logger: $logger),
+			clearances: new ClearanceResolver(logger: $logger),
+			logger: $logger
+		);
+	}//end withLogger()
+
+	/**
 	 * Why this caller may not have this action on this object, or null when classification does not stand in the way.
 	 *
 	 * @param Schema               $schema The object's schema.
@@ -73,9 +91,9 @@ final class ClassificationReadGate {
 	 *
 	 * @return string|null The refusal, naming the ceiling or the two levels.
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
 	 */
-	public function refusal(Schema $schema, ObjectEntity $object, ClassificationCaller $caller): ?string {
+	public function refusal(Schema $schema, ObjectEntity $object, ClassificationCaller $caller): string|null {
 		$block = (new SchemaAnnotation(schema: $schema, key: ClassificationScale::ANNOTATION))->value();
 		if (is_array($block) === false) {
 			return null;
@@ -88,7 +106,7 @@ final class ClassificationReadGate {
 
 		$refusal = $this->ceilingRefusal(limits: ClassificationLimits::fromBlock(scale: $scale, block: $block), label: $label, caller: $caller);
 		if ($refusal === null && $caller->action === 'read') {
-			$refusal = $this->clearanceRefusal(scale: $scale, objectId: $objectId, data: $data, caller: $caller);
+			$refusal = $this->clearanceRefusal(scale: $scale, object: $object, caller: $caller);
 		}
 
 		if ($refusal !== null) {
@@ -128,24 +146,26 @@ final class ClassificationReadGate {
 	/**
 	 * The refusal of a read above the caller's clearance.
 	 *
-	 * @param ClassificationScale  $scale    The declared levels.
-	 * @param string               $objectId The object, for the warning on an unknown label.
-	 * @param array<string, mixed> $data     The object's data.
-	 * @param ClassificationCaller $caller   Who asks.
+	 * @param ClassificationScale  $scale  The declared levels.
+	 * @param ObjectEntity         $object The object: its data, and its id for the warning on an unknown label.
+	 * @param ClassificationCaller $caller Who asks.
 	 *
 	 * @return string|null
+	 *
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
-	private function clearanceRefusal(ClassificationScale $scale, string $objectId, array $data, ClassificationCaller $caller): ?string {
-		$clearance = $this->clearances->resolve(scale: $scale, principal: $caller->userId, groups: $caller->groups);
-		if (in_array('admin', $caller->groups, true) === true) {
-			$clearance = $this->clearances->forAdministrator(scale: $scale);
+	private function clearanceRefusal(ClassificationScale $scale, ObjectEntity $object, ClassificationCaller $caller): ?string {
+		$classified = new ClassifiedObject(scale: $scale, object: $object);
+		$clearance  = $this->clearances->resolve(scale: $scale, principal: $caller->userId, groups: $caller->groups);
+		if ($caller->isAdministrator() === true) {
+			$clearance = $this->clearances->forAdministrator(scale: $scale, groups: $caller->groups, principal: $caller->userId);
 		}
 
-		if ($this->classification->readable(scale: $scale, clearance: $clearance, objectId: $objectId, data: $data) === true) {
+		if ($this->classification->readable(object: $classified, clearance: $clearance) === true) {
 			return null;
 		}
 
-		$rank = $this->classification->rank(scale: $scale, objectId: $objectId, data: $data);
+		$rank = $this->classification->rank(object: $classified);
 
 		return 'The object is classified "' . $scale->levels()[$rank] . '", above the caller\'s clearance "' . $clearance . '"';
 	}//end clearanceRefusal()

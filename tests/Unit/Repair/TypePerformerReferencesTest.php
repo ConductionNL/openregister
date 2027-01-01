@@ -21,12 +21,12 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
+ * @spec openspec/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
  */
 
 declare(strict_types=1);
 
-namespace Unit\Repair;
+namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapper;
@@ -41,6 +41,8 @@ use OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -87,19 +89,18 @@ class NamedResolver implements IPrincipalResolver {
 
 /**
  * Tests for {@see TypePerformerReferences}.
- *
- * @covers \OCA\OpenRegister\Repair\TypePerformerReferences
- * @covers \OCA\OpenRegister\Repair\PerformerTyping
- * @covers \OCA\OpenRegister\Repair\PerformerField
- * @covers \OCA\OpenRegister\Service\Flow\Principal\PrincipalKinds
- * @uses \OCA\OpenRegister\Service\Flow\Principal\PrincipalReference
- * @uses \OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry
- * @uses \OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent
- * @uses \OCA\OpenRegister\Db\Flow
- * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Repair\Support\EveryFlow
  */
+#[CoversClass(\OCA\OpenRegister\Repair\TypePerformerReferences::class)]
+#[CoversClass(\OCA\OpenRegister\Repair\PerformerTyping::class)]
+#[CoversClass(\OCA\OpenRegister\Repair\PerformerField::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Principal\PrincipalKinds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Principal\PrincipalReference::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\EveryFlow::class)]
 final class TypePerformerReferencesTest extends TestCase {
 
 	/**
@@ -122,6 +123,20 @@ final class TypePerformerReferencesTest extends TestCase {
 	 * @var array<int, string>
 	 */
 	private array $warnings = [];
+
+	/**
+	 * Warnings the step logged.
+	 *
+	 * @var list<string>
+	 */
+	private array $logged = [];
+
+	/**
+	 * The uuid of the flow whose write-back fails, if any.
+	 *
+	 * @var string|null
+	 */
+	private ?string $updateFailsFor = null;
 
 	/**
 	 * A flow with one step carrying this config.
@@ -155,6 +170,10 @@ final class TypePerformerReferencesTest extends TestCase {
 		);
 		$mapper->method('update')->willReturnCallback(
 			function (Flow $flow): Flow {
+				if ((string)$flow->getUuid() === $this->updateFailsFor) {
+					throw new RuntimeException('row locked');
+				}
+
 				$this->stored[] = $flow;
 
 				return $flow;
@@ -187,7 +206,14 @@ final class TypePerformerReferencesTest extends TestCase {
 			}
 		);
 
-		(new TypePerformerReferences($container, $this->createMock(LoggerInterface::class)))->run($output);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->method('warning')->willReturnCallback(
+			function (string $message): void {
+				$this->logged[] = $message;
+			}
+		);
+
+		(new TypePerformerReferences($container, $logger))->run($output);
 	}//end runStep()
 
 	/**
@@ -394,6 +420,24 @@ final class TypePerformerReferencesTest extends TestCase {
 		$this->assertCount(1, $this->stored);
 		$this->assertSame('flow-good', (string)$this->stored[0]->getUuid());
 	}//end testOneUnreadableFlowDoesNotStopTheRest()
+
+	/**
+	 * A flow that cannot be written back is logged by uuid; the next flow is still typed.
+	 *
+	 * @return void
+	 */
+	public function testAFlowThatCannotBeWrittenBackIsLoggedAndTheRestGoOn(): void {
+		$this->flows = [
+			$this->flowWith(['assignee' => 'bezwaar'], 'flow-locked'),
+			$this->flowWith(['assignee' => 'bezwaar'], 'flow-good'),
+		];
+		$this->updateFailsFor = 'flow-locked';
+
+		$this->runStep([new NamedResolver('group', ['bezwaar'])]);
+
+		$this->assertSame(['flow-good'], array_map(static fn (Flow $flow): string => (string)$flow->getUuid(), $this->stored));
+		$this->assertSame(['[TypePerformerReferences] Could not type flow "flow-locked": row locked'], $this->logged);
+	}//end testAFlowThatCannotBeWrittenBackIsLoggedAndTheRestGoOn()
 
 	/**
 	 * Missing tables are a skip, not a failure.

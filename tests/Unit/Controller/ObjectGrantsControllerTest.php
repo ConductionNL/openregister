@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -30,6 +30,8 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Rbac\AccessReviewGate;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantsReport;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,15 +40,16 @@ use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectGrantsControllerFactory
 
 /**
  * Tasks 3.1, 3.2 and the 404 and 403 halves of 4.4.
- *
- * @covers \OCA\OpenRegister\Controller\ObjectGrantsController
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Controller\Support\ObjectGrantsControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\ObjectSharingEndpoint
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Service\Rbac\GrantRowsQuery
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectGrantsController::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectGrantsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectSharingEndpoint::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantRowsQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\HiddenObjectAnswer::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ObjectGrantsControllerTest extends TestCase {
 
 	/**
@@ -80,7 +83,6 @@ class ObjectGrantsControllerTest extends TestCase {
 		$this->report = $this->createMock(ObjectGrantsReport::class);
 
 		return ObjectGrantsControllerFactory::create(
-			appName: 'openregister',
 			request: $this->createMock(IRequest::class),
 			objectService: $objectService,
 			gate: $gate,

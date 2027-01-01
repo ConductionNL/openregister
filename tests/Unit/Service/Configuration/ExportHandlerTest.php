@@ -17,6 +17,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 use Exception;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapper;
+use OCA\OpenRegister\Db\FlowMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Db\MappingMapper;
@@ -25,7 +26,11 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingLookupInterface;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
+use OCA\OpenRegister\Service\Configuration\ExportHandlerLinked;
+use OCA\OpenRegister\Service\Configuration\ExportHandlerScoping;
+use OCA\OpenRegister\Service\Configuration\ExportHandlerMappers;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -55,6 +60,9 @@ class ExportHandlerTest extends TestCase {
 	/** @var MappingMapper&MockObject */
 	private MappingMapper $mappingMapper;
 
+	/** @var FlowMapper&MockObject */
+	private FlowMapper $flowMapper;
+
 	/** @var LoggerInterface&MockObject */
 	private LoggerInterface $logger;
 
@@ -66,15 +74,18 @@ class ExportHandlerTest extends TestCase {
 		$this->objectEntityMapper = $this->createMock(MagicMapper::class);
 		$this->configurationMapper = $this->createMock(ConfigurationMapper::class);
 		$this->mappingMapper = $this->createMock(MappingMapper::class);
+		$this->flowMapper = $this->createMock(FlowMapper::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->handler = new ExportHandler(
-			$this->schemaMapper,
-			$this->registerMapper,
-			$this->objectEntityMapper,
-			$this->configurationMapper,
-			$this->mappingMapper,
-			$this->logger
+			mappers: new ExportHandlerMappers(
+				schemas: $this->schemaMapper,
+				registers: $this->registerMapper,
+				objects: $this->objectEntityMapper,
+				configurations: $this->configurationMapper
+			),
+			linked: new ExportHandlerLinked(mappings: $this->mappingMapper, flows: new \OCA\OpenRegister\Service\Flow\ConfigurationFlowTransfer(flowMapper: $this->flowMapper, logger: $this->logger)),
+			logger: $this->logger
 		);
 	}
 
@@ -232,11 +243,7 @@ class ExportHandlerTest extends TestCase {
 		$this->schemaMapper->method('getIdToSlugMap')->willReturn([]);
 		$this->registerMapper->method('getIdToSlugMap')->willReturn([]);
 
-		$mockObject = $this->createMock(\OCA\OpenRegister\Db\ObjectEntity::class);
-		$mockObject->method('jsonSerialize')->willReturn([
-			'@self' => ['register' => 1, 'schema' => 5],
-			'name' => 'Test Object',
-		]);
+		$mockObject = new \OCA\OpenRegister\Db\ObjectEntity();
 		$this->objectEntityMapper->method('findAllInRegisterSchemaTable')
 			->willReturn([$mockObject]);
 
@@ -297,6 +304,23 @@ class ExportHandlerTest extends TestCase {
 		$this->assertEmpty($result['components']['schemas']);
 	}
 
+	/**
+	 * An export keeps the `workflows` section as an empty list: workflows are no longer
+	 * deployed to external engines, so there is nothing to export, but readers of the
+	 * format still find the key.
+	 */
+	public function testExportConfigCarriesAnEmptyWorkflowsSection(): void {
+		$config = new Configuration();
+		$config->setTitle('Workflows');
+		$config->setVersion('1.0.0');
+		$config->setRegisters([]);
+
+		$result = $this->handler->exportConfig($config);
+
+		$this->assertArrayHasKey('workflows', $result['components']);
+		$this->assertSame([], $result['components']['workflows']);
+	}
+
 	// =========================================================================
 	// exportConfig with mappings
 	// =========================================================================
@@ -343,6 +367,115 @@ class ExportHandlerTest extends TestCase {
 		$result = $this->handler->exportConfig($config);
 
 		$this->assertEmpty($result['components']['mappings']);
+	}
+
+	/**
+	 * A lookup result that is not a mapping is logged and left out of the export.
+	 *
+	 * @return void
+	 */
+	#[Test]
+	public function testExportConfigSkipsALookupResultThatIsNoMapping(): void {
+		$config = new Configuration();
+		$config->setTitle('Config');
+		$config->setDescription('Desc');
+		$config->setVersion('1.0.0');
+		$config->setRegisters([]);
+		$config->setMappings([7, 42]);
+
+		$mapping = new Mapping();
+		$mapping->setSlug('kept-mapping');
+
+		$lookup = $this->createMock(type: MappingLookupInterface::class);
+		$lookup->method('find')
+			->willReturnCallback(
+				function (int|string $id) use ($mapping): object {
+					if ($id === 42) {
+						return $mapping;
+					}
+
+					return new \stdClass();
+				}
+			);
+
+		// The lookup returns an object that is no mapping: it is logged and skipped.
+		$this->logger->expects($this->once())
+			->method('warning');
+
+		$handler = new ExportHandler(
+			mappers: new ExportHandlerMappers(
+				schemas: $this->schemaMapper,
+				registers: $this->registerMapper,
+				objects: $this->objectEntityMapper,
+				configurations: $this->configurationMapper
+			),
+			linked: new ExportHandlerLinked(
+				mappings: $lookup,
+				flows: new \OCA\OpenRegister\Service\Flow\ConfigurationFlowTransfer(flowMapper: $this->flowMapper, logger: $this->logger)
+			),
+			logger: $this->logger
+		);
+
+		$result = $handler->exportConfig($config);
+
+		$this->assertSame(expected: ['kept-mapping'], actual: array_keys($result['components']['mappings']));
+	}
+
+	// =========================================================================
+	// exportConfig with flows
+	// =========================================================================
+
+	#[Test]
+	public function testExportConfigExportsFlowsKeyedByUuidWithEnvironmentFieldsStripped(): void {
+		$config = new Configuration();
+		$config->setTitle('Config With Flows');
+		$config->setDescription('Has flows');
+		$config->setVersion('1.0.0');
+		$config->setRegisters([]);
+		$config->setFlows(['flow-uuid-1']);
+
+		$flow = new \OCA\OpenRegister\Db\Flow();
+		$flow->setUuid('flow-uuid-1');
+		$flow->setName('My Flow');
+		$flow->setOwner('alice');
+		$flow->setOrganisation('org-1');
+
+		$this->flowMapper->method('findByUuid')
+			->with('flow-uuid-1')
+			->willReturn($flow);
+
+		$result = $this->handler->exportConfig($config);
+
+		$this->assertArrayHasKey('flow-uuid-1', $result['components']['flows']);
+		$exported = $result['components']['flows']['flow-uuid-1'];
+		// The one deliberate divergence from exportMappings(): uuid is KEPT,
+		// because a flow has no slug to match on at import time.
+		$this->assertSame('flow-uuid-1', $exported['uuid']);
+		$this->assertArrayNotHasKey('id', $exported);
+		$this->assertArrayNotHasKey('owner', $exported);
+		$this->assertArrayNotHasKey('organisation', $exported);
+	}
+
+	#[Test]
+	public function testExportConfigHandlesFlowNotFound(): void {
+		$config = new Configuration();
+		$config->setTitle('Config');
+		$config->setDescription('Desc');
+		$config->setVersion('1.0.0');
+		$config->setRegisters([]);
+		$config->setFlows(['missing-uuid']);
+
+		$this->flowMapper->method('findByUuid')
+			->with('missing-uuid')
+			->willThrowException(new Exception('Flow not found'));
+
+		// Should log warning but not throw
+		$this->logger->expects($this->once())
+			->method('warning');
+
+		$result = $this->handler->exportConfig($config);
+
+		$this->assertEmpty($result['components']['flows']);
 	}
 
 }

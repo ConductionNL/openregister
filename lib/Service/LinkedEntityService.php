@@ -24,17 +24,16 @@
 namespace OCA\OpenRegister\Service;
 
 use Exception;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Organisation;
-use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Db\Integration\IntegrationIdIndexInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\IntegrationIdIndexInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\LinkedObjectRowsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\OrganisationListInterface;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
-use OCA\OpenRegister\Service\Object\PermissionEnforcementInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -58,11 +57,11 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 	private const MAX_TABLES_TO_SCAN = 50;
 
 	/**
-	 * Magic mapper for object operations.
+	 * The object rows of the magic tables.
 	 *
-	 * @var MagicMapperInterface
+	 * @var LinkedObjectRowsInterface
 	 */
-	private readonly MagicMapperInterface $magicMapper;
+	private readonly LinkedObjectRowsInterface $magicMapper;
 
 	/**
 	 * Schema mapper.
@@ -79,11 +78,11 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 	private readonly RegisterMapperInterface $registerMapper;
 
 	/**
-	 * Organisation mapper.
+	 * The organisation list.
 	 *
-	 * @var OrganisationMapperInterface
+	 * @var OrganisationListInterface
 	 */
-	private readonly OrganisationMapperInterface $organisationMapper;
+	private readonly OrganisationListInterface $organisationMapper;
 
 	/**
 	 * Integration registry, the authoritative type-id source.
@@ -102,9 +101,9 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 	/**
 	 * RBAC handler for write-permission checks (SEC-CTRL-4).
 	 *
-	 * @var PermissionEnforcementInterface
+	 * @var ObjectAccessInterface
 	 */
-	private readonly PermissionEnforcementInterface $permissionHandler;
+	private readonly ObjectAccessInterface $permissionHandler;
 
 	/**
 	 * Deep-link registry service for cross-app deep links.
@@ -164,7 +163,7 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 			throw new Exception('Cannot resolve schema for linked-entity write permission check.');
 		}
 
-		$schema = $this->schemaMapper->find($schemaId);
+		$schema = $this->schemaMapper->find($schemaId, _rbac: false, _multitenancy: false);
 
 		$this->permissionHandler->checkPermission(
 			schema: $schema,
@@ -186,6 +185,7 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-metadata-columns-on-entity-tables
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
+	#[\Override]
 	public function addLink(string $objectUuid, EntityLink $link): array {
 		$this->validateType(type: $link->type);
 
@@ -198,7 +198,7 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 		}
 
 		$existingIds[] = $link->entityId;
-		$this->writeObjectIds(object: $object, type: $link->type, ids: $existingIds);
+		$this->writeObjectIds(object: $object, column: new LinkedIdColumn(type: $link->type, ids: $existingIds));
 
 		return $existingIds;
 	}//end addLink()
@@ -216,6 +216,7 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-remove-link-entities-and-mappers
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
+	#[\Override]
 	public function removeLink(string $objectUuid, EntityLink $link): array {
 		$this->validateType(type: $link->type);
 
@@ -227,7 +228,7 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 			)
 		);
 
-		$this->writeObjectIds(object: $object, type: $link->type, ids: $existingIds);
+		$this->writeObjectIds(object: $object, column: new LinkedIdColumn(type: $link->type, ids: $existingIds));
 
 		return $existingIds;
 	}//end removeLink()
@@ -238,17 +239,16 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 	 * SEC-CTRL-4: the update RBAC check runs before the object is mutated or
 	 * persisted; a refusal throws and nothing is written.
 	 *
-	 * @param ObjectEntity $object The object to update.
-	 * @param string       $type   The linked entity type (its column).
-	 * @param array        $ids    The new linked ids.
+	 * @param ObjectEntity   $object The object to update.
+	 * @param LinkedIdColumn $column The linked entity type (its column) and the new linked ids.
 	 *
 	 * @throws Exception When the schema cannot be resolved or the user lacks write permission.
 	 *
 	 * @return void
 	 */
-	private function writeObjectIds(ObjectEntity $object, string $type, array $ids): void {
+	private function writeObjectIds(ObjectEntity $object, LinkedIdColumn $column): void {
 		$this->assertCanWriteObject(object: $object);
-		$this->storeLinkedIds(entity: $object, type: $type, ids: $ids);
+		$column->storeOn(entity: $object);
 		$this->magicMapper->update($object);
 	}//end writeObjectIds()
 
@@ -266,20 +266,6 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 	}//end linkedIds()
 
 	/**
-	 * Set an entity's linked-type column.
-	 *
-	 * @param object $entity The object, register or schema.
-	 * @param string $type   The linked entity type (its column).
-	 * @param array  $ids    The linked ids.
-	 *
-	 * @return void
-	 */
-	private function storeLinkedIds(object $entity, string $type, array $ids): void {
-		$setter = 'set' . ucfirst($type);
-		$entity->$setter($ids);
-	}//end storeLinkedIds()
-
-	/**
 	 * Add a linked entity ID to a register's metadata column.
 	 *
 	 * @param string     $registerUuid The register UUID
@@ -291,6 +277,7 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-metadata-columns-on-entity-tables
 	 */
+	#[\Override]
 	public function addLinkToRegister(string $registerUuid, EntityLink $link): array {
 		$this->validateType(type: $link->type);
 
@@ -303,7 +290,7 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 		$existingIds = $this->linkedIds(entity: $entity, type: $link->type);
 		if (in_array($link->entityId, $existingIds, true) === false) {
 			$existingIds[] = $link->entityId;
-			$this->storeLinkedIds(entity: $entity, type: $link->type, ids: $existingIds);
+			(new LinkedIdColumn(type: $link->type, ids: $existingIds))->storeOn(entity: $entity);
 			$this->registerMapper->update($entity);
 		}
 
@@ -322,19 +309,20 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-metadata-columns-on-entity-tables
 	 */
+	#[\Override]
 	public function addLinkToSchema(string $schemaUuid, EntityLink $link): array {
 		$this->validateType(type: $link->type);
 
 		$schemas = $this->schemaMapper->findAll(filters: ['uuid' => $schemaUuid]);
 		if (empty($schemas) === true) {
-			throw new Exception("Schema not found: $schemaUuid");
+			throw new Exception(sprintf('Schema not found: %s', $schemaUuid));
 		}
 
 		$entity = $schemas[0];
 		$existingIds = $this->linkedIds(entity: $entity, type: $link->type);
 		if (in_array($link->entityId, $existingIds, true) === false) {
 			$existingIds[] = $link->entityId;
-			$this->storeLinkedIds(entity: $entity, type: $link->type, ids: $existingIds);
+			(new LinkedIdColumn(type: $link->type, ids: $existingIds))->storeOn(entity: $entity);
 			$this->schemaMapper->update($entity);
 		}
 
@@ -357,6 +345,7 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-reverse-lookup-across-tables
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
+	#[\Override]
 	public function reverseLookup(string $type, string $entityId): array {
 		$this->validateType(type: $type);
 		$lookup = new LinkedEntityLookup(type: $type, entityId: $entityId);
@@ -381,14 +370,11 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 	private function scanMagicTables(LinkedEntityLookup $lookup): array {
 		$results = [];
 
-		// Find schemas that declare this linkedType.
-		// WARNING: RBAC and multitenancy are intentionally disabled here, so schema metadata (names,
-		// slugs, linkedType declarations) and matched object UUIDs/names are returned cross-tenant to
-		// any authenticated user calling GET /api/linked/{type}/{entityId}. There is currently NO
-		// per-row access check before results are returned. This is intentional for the mail-sidebar
-		// use-case where cross-tenant linking is required, but constitutes a cross-tenant data exposure
-		// for multi-tenant SaaS deployments. A per-row access check should be added before this
-		// endpoint is used in strict-isolation deployments. See TODO #1273.
+		// Find schemas that declare this linkedType. Schema DISCOVERY is unscoped (a mail can be
+		// linked to records of several organisations), but no schema or row reaches the caller
+		// unless the caller may read that row: scanSchemaTable() keeps only the rows the object
+		// read path admits (RBAC plus multitenancy, #1534), and a schema without such rows adds
+		// nothing to the result.
 		$scanned = 0;
 		foreach ($this->schemaMapper->findAll(_rbac: false, _multitenancy: false) as $schema) {
 			if ($scanned >= self::MAX_TABLES_TO_SCAN) {
@@ -431,7 +417,11 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 	private function scanSchemaTable(Schema $schema, LinkedEntityLookup $lookup): array {
 		$results = [];
 		try {
-			$objects = $this->magicMapper->findByLinkedEntity($schema, $lookup->magicColumn(), $lookup->entityId);
+			$objects = $this->readableObjects(
+				schema: $schema,
+				objects: $this->magicMapper->findByLinkedEntity($schema, $lookup->magicColumn(), $lookup->entityId),
+				lookup: $lookup
+			);
 			foreach ($objects as $object) {
 				$results[] = $this->objectResult(schema: $schema, object: $object);
 			}
@@ -446,9 +436,76 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 	}//end scanSchemaTable()
 
 	/**
+	 * The linked objects the caller may read, asked of the object read path per register table.
+	 *
+	 * The scan itself runs without RBAC or multitenancy, so each row is put to
+	 * MagicMapper::filterReadableUuids() (the RBAC + multitenancy filter of
+	 * GET /api/objects/{register}/{schema}/{id}); a row it does not admit is
+	 * dropped, and the drop is logged so an operator can see a caller probing
+	 * other organisations' links (#1534). A failed check admits nothing.
+	 *
+	 * @param Schema             $schema  The schema the rows belong to
+	 * @param ObjectEntity[]     $objects The rows the scan found
+	 * @param LinkedEntityLookup $lookup  The type and entity id looked for
+	 *
+	 * @return ObjectEntity[] The rows the caller may read
+	 *
+	 * @spec openspec/specs/mail-sidebar/spec.md
+	 */
+	private function readableObjects(Schema $schema, array $objects, LinkedEntityLookup $lookup): array {
+		$readable = [];
+		foreach ($this->bucketRowsByRegister(objects: $objects) as $rows) {
+			array_push($readable, ...$this->readableRows(schema: $schema, rows: $rows));
+		}
+
+		$dropped = (count($objects) - count($readable));
+		if ($dropped > 0) {
+			$this->logger->info(
+				'[LinkedEntityService] Reverse lookup left out linked rows the caller may not read',
+				['type' => $lookup->type, 'entityId' => $lookup->entityId, 'schema' => $schema->getId(), 'dropped' => $dropped]
+			);
+		}
+
+		return $readable;
+	}//end readableObjects()
+
+	/**
+	 * The rows grouped by their register id, in their original order.
+	 *
+	 * @param ObjectEntity[] $objects The rows
+	 *
+	 * @return array<int, ObjectEntity[]> Register id to its rows
+	 */
+	private function bucketRowsByRegister(array $objects): array {
+		$byRegister = [];
+		foreach ($objects as $object) {
+			$byRegister[(int)$object->getRegister()][] = $object;
+		}
+
+		return $byRegister;
+	}//end bucketRowsByRegister()
+
+	/**
+	 * The rows of one register the caller may read, in their original order.
+	 *
+	 * @param Schema         $schema The schema the rows belong to
+	 * @param ObjectEntity[] $rows   The rows, all of one register and at least one
+	 *
+	 * @return ObjectEntity[] The readable rows
+	 */
+	private function readableRows(Schema $schema, array $rows): array {
+		$registerId = (int)$rows[0]->getRegister();
+		$schemaId = (int)$schema->getId();
+		$uuids = array_map(static fn (ObjectEntity $row): string => (string)$row->getUuid(), $rows);
+		$admitted = array_flip($this->magicMapper->filterReadableUuids(registerId: $registerId, schemaId: $schemaId, uuids: $uuids));
+
+		return array_values(array_filter($rows, static fn (ObjectEntity $row): bool => isset($admitted[(string)$row->getUuid()]) === true));
+	}//end readableRows()
+
+	/**
 	 * A reverse-lookup result row for a linked object, with the owning app's detail
 	 * route when one is registered in the deep-link registry (null falls the frontend
-	 * back to OpenRegister's own page).
+	 * back to OpenRegister's own page), its record number and its description.
 	 *
 	 * @param Schema       $schema The object's schema
 	 * @param ObjectEntity $object The linked object
@@ -463,6 +520,10 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 			'entityType' => 'object',
 			'uuid' => $object->getUuid(),
 			'name' => $object->getName(),
+			'identifier' => $this->recordNumber(object: $object),
+			'description' => $this->objectDescription(schema: $schema, object: $object),
+			'status' => $this->firstPlainValue(object: $object, fields: ['statusLabel', 'statusPublicLabel', 'statusName']),
+			'assignee' => $this->firstPlainValue(object: $object, fields: ['assignee', 'handler']),
 			'schema' => $schema->getTitle(),
 			'schemaId' => $schemaId,
 			'schemaIcon' => $schema->getIcon(),
@@ -470,6 +531,91 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 			'url' => $this->deepLink(object: $object, schemaId: $schemaId),
 		];
 	}//end objectResult()
+
+	/**
+	 * The object's description: its own, else the field the schema names as its
+	 * description (`objectDescriptionField`), or null.
+	 *
+	 * @param Schema       $schema The object's schema
+	 * @param ObjectEntity $object The linked object
+	 *
+	 * @return string|null The description
+	 */
+	private function objectDescription(Schema $schema, ObjectEntity $object): ?string {
+		$description = $object->getDescription();
+		if (is_string($description) === true && $description !== '') {
+			return $description;
+		}
+
+		$field = ($schema->getConfiguration()['objectDescriptionField'] ?? null);
+		if (is_string($field) === false) {
+			return null;
+		}
+
+		return $this->nonEmptyString(value: ($object->getObject()[$field] ?? null));
+	}//end objectDescription()
+
+	/**
+	 * The value when it is a non-empty string, else null.
+	 *
+	 * @param mixed $value The value
+	 *
+	 * @return string|null The string, or null
+	 */
+	private function nonEmptyString(mixed $value): ?string {
+		if (is_string($value) === false || $value === '') {
+			return null;
+		}
+
+		return $value;
+	}//end nonEmptyString()
+
+	/**
+	 * The object's record number: its `identifier`, `number` or `reference` field,
+	 * the first that holds a plain value, or null.
+	 *
+	 * @param ObjectEntity $object The linked object
+	 *
+	 * @return string|null The record number
+	 */
+	private function recordNumber(ObjectEntity $object): ?string {
+		return $this->firstPlainValue(object: $object, fields: ['identifier', 'number', 'reference']);
+	}//end recordNumber()
+
+	/**
+	 * The first of these fields of the object that holds a plain value, or null.
+	 *
+	 * @param ObjectEntity  $object The linked object
+	 * @param array<string> $fields The fields, in order
+	 *
+	 * @return string|null The value
+	 */
+	private function firstPlainValue(ObjectEntity $object, array $fields): ?string {
+		$data = $object->getObject();
+		foreach ($fields as $field) {
+			$value = $this->plainValue(value: ($data[$field] ?? null));
+			if ($value !== null) {
+				return $value;
+			}
+		}
+
+		return null;
+	}//end firstPlainValue()
+
+	/**
+	 * A string or integer as a non-empty string, else null.
+	 *
+	 * @param mixed $value The value
+	 *
+	 * @return string|null The plain value, or null
+	 */
+	private function plainValue(mixed $value): ?string {
+		if (is_string($value) === false && is_int($value) === false) {
+			return null;
+		}
+
+		return $this->nonEmptyString(value: (string)$value);
+	}//end plainValue()
 
 	/**
 	 * The owning app's detail route for an object, or null when none is registered.
@@ -598,7 +744,7 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 		$combined = array_unique(array_merge($legacy, $registered));
 		sort($combined);
 		throw new Exception(
-			"Invalid linked entity type '$type'. Valid types: " . implode(', ', $combined)
+			sprintf("Invalid linked entity type '%s'. Valid types: %s", $type, implode(', ', $combined))
 		);
 	}//end validateType()
 

@@ -27,11 +27,21 @@ use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder;
 use OCA\OpenRegister\Exception\UniqueHintException;
 use OCA\OpenRegister\Listener\UniqueHintDeclarationCheckListener;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Listener\UniqueHintDeclarationCheckListener
- */
+#[CoversClass(\OCA\OpenRegister\Listener\UniqueHintDeclarationCheckListener::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\UniqueHintAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\SearchAnnotationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\UniqueHintException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations::class)]
 final class UniqueHintDeclarationCheckListenerTest extends TestCase {
 
 	/**

@@ -26,22 +26,24 @@ use OCA\OpenRegister\Service\Case\CasePlanTree;
 use OCA\OpenRegister\Service\Case\CaseSentryEvaluator;
 use OCA\OpenRegister\Service\Case\CaseSentryOccasion;
 use OCA\OpenRegister\Service\Flow\EventCatalogService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Coverage of CaseSentryEvaluator, and of the three catalog entries it relies on.
- *
- * @covers \OCA\OpenRegister\Service\Case\CaseSentryEvaluator
- * @covers \OCA\OpenRegister\Service\Case\CaseSentryOnPart
- * @covers \OCA\OpenRegister\Service\Case\CaseSentryMoment
- * @covers \OCA\OpenRegister\Service\Flow\EventCatalogService
- * @covers \OCA\OpenRegister\Exception\CaseValidationException
- * @uses \OCA\OpenRegister\Db\CaseItem
- * @uses \OCA\OpenRegister\Service\Case\CasePlanTree
- * @uses \OCA\OpenRegister\Service\Flow\FlowExpression
- * @uses \OCA\OpenRegister\Service\Case\CaseSentryOccasion
- * @uses \OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions
  */
+#[CoversClass(\OCA\OpenRegister\Service\Case\CaseSentryEvaluator::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Case\CaseSentryOnPart::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Case\CaseSentryMoment::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\EventCatalogService::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\CaseValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItem::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanTree::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpression::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseSentryOccasion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpressionOperators::class)]
 class CaseSentryEvaluatorTest extends TestCase {
 
 	/**

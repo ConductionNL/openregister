@@ -14,7 +14,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\GdprEntitiesController;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\GdprEntitiesControllerFactory;
-use OCA\OpenRegister\Db\EntityRelationMapper;
+use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
 use OCA\OpenRegister\Db\GdprEntity;
 use OCA\OpenRegister\Db\GdprEntityMapper;
 use OCA\OpenRegister\Db\Organisation;
@@ -30,6 +30,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -41,17 +43,18 @@ use Psr\Log\LoggerInterface;
  * The database is a small in-memory table that applies the organisation
  * filter the controller binds, so the assertions are about which rows come
  * back, not about which query was built.
- *
- * @covers \OCA\OpenRegister\Controller\GdprEntitiesController
- * @uses \OCA\OpenRegister\Db\GdprEntity
- * @uses \OCA\OpenRegister\Db\Organisation
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Controller\Support\GdprEntitiesControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\GdprEntitiesDomain
- * @uses \OCA\OpenRegister\Controller\Support\GdprEntitiesMappers
- * @uses \OCA\OpenRegister\Controller\Support\GdprEntitiesPlatform
- * @uses \OCA\OpenRegister\Controller\Support\OrganisationScopeFilter
  */
+#[CoversClass(\OCA\OpenRegister\Controller\GdprEntitiesController::class)]
+#[UsesClass(\OCA\OpenRegister\Db\GdprEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GdprEntitiesControllerServices::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\GdprEntitiesDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GdprEntitiesMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GdprEntitiesPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\OrganisationScopeFilter::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GdprEntityQueries::class)]
 class GdprEntitiesControllerActiveOrganisationTest extends TestCase {
 	/** @var list<array{id: int, organisation: string, type: string, category: string, value: string}> */
 	private const ENTITIES = [
@@ -211,6 +214,7 @@ class GdprEntitiesControllerActiveOrganisationTest extends TestCase {
 
 			return $this->organisation($active);
 		});
+		$organisationService->method('activeOrganisationUuid')->willReturnCallback(fn (): ?string => $organisationService->getActiveOrganisation()?->getUuid());
 
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(fn (string $key, $default = null) => $default);
@@ -219,10 +223,9 @@ class GdprEntitiesControllerActiveOrganisationTest extends TestCase {
 		$db->method('getQueryBuilder')->willReturnCallback(fn (): IQueryBuilder => $this->table());
 
 		return GdprEntitiesControllerFactory::create(
-			'openregister',
 			$request,
 			$this->entityMapper($userSession),
-			$this->createMock(EntityRelationMapper::class),
+			$this->createMock(EntityMentionDecisionsInterface::class),
 			$db,
 			$this->createMock(LoggerInterface::class),
 			$userSession,

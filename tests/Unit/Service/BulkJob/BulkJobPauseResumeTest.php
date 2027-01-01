@@ -21,7 +21,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\BulkJob;
+namespace OCA\OpenRegister\Tests\Unit\Service\BulkJob;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -130,6 +130,19 @@ final class BulkJobPauseResumeTest extends TestCase {
 			$this->service()->pause($this->job(BulkJob::STATE_RUNNING))->isActive(),
 			'A paused job has unwalked members, so it is active in the sense a cancelled one is not.'
 		);
+	}
+
+	public function testAJobThatWalksItsOwnRowsIsNeverPaused(): void {
+		foreach ([BulkJob::SELECTION_FILE_ROWS, BulkJob::SELECTION_INSTANCE_SET] as $selectionType) {
+			$job = $this->job(BulkJob::STATE_RUNNING);
+			$job->setSelectionType($selectionType);
+			try {
+				$this->service()->pause($job);
+				$this->fail('An import or instance set job must not pause: nothing would resume it.');
+			} catch (BulkJobRefusedException $refusal) {
+				$this->assertSame(BulkJob::STATE_RUNNING, $job->getState());
+			}
+		}
 	}
 
 	public function testPausingAJobThatIsNotRunningIsRefusedNamingTheState(): void {

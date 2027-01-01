@@ -28,6 +28,8 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigKey;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigValue;
 use OCP\IAppConfig;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -35,12 +37,12 @@ use RuntimeException;
  * Pins every public answer of ExampleSetAppConfig, with the config calls it
  * makes and the store it leaves, over an in-memory app config. Compared with
  * fixtures/example-set-app-config-golden.json; set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppConfig
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigKey
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigStore
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigValue
  */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppConfig::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigKey::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigValue::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ExampleSetAppConfigGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/example-set-app-config-golden.json';

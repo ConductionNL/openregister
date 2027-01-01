@@ -32,19 +32,19 @@ use OCA\OpenRegister\Service\ContactMatchingMappers;
 use OCA\OpenRegister\Service\ContactMatchingService;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\ContactMatchingService
- * @covers \OCA\OpenRegister\Service\ContactMatchQuery
- * @uses   \OCA\OpenRegister\Service\ContactMatchingMappers
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Kernel\Contracts\ContactDetails
- */
+#[CoversClass(\OCA\OpenRegister\Service\ContactMatchingService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ContactMatchQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ContactMatchingMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ContactDetails::class)]
 class ContactMatchingServiceBehaviourTest extends TestCase
 {
     /** @var ObjectOperationsInterface&MockObject */
@@ -75,10 +75,19 @@ class ContactMatchingServiceBehaviourTest extends TestCase
         $this->logger       = $this->createMock(LoggerInterface::class);
     }//end setUp()
 
+    /**
+     * Whether createDistributed() is already configured in this test.
+     *
+     * @var boolean
+     */
+    private bool $cacheWired = false;
+
     private function service(bool $withCache = true): ContactMatchingService
     {
-        if ($withCache === true) {
+        // PHPUnit 13 refuses a second with() for the same arguments, so the cache is wired once per test.
+        if ($withCache === true && $this->cacheWired === false) {
             $this->cacheFactory->method('createDistributed')->with('openregister_contacts')->willReturn($this->cache);
+            $this->cacheWired = true;
         }
 
         return new ContactMatchingService(
@@ -91,9 +100,11 @@ class ContactMatchingServiceBehaviourTest extends TestCase
 
     private function linked(bool $linked = true): void
     {
-        $schema = $this->createMock(Schema::class);
-        $schema->method('getLinkedTypes')->willReturn($linked ? ['contact'] : ['document']);
+        $schema = new Schema();
+        $schema->setId(2);
+        $schema->setConfiguration(['linkedTypes' => $linked ? ['contacts'] : ['files']]);
         $this->schemas->method('findAll')->willReturn([$schema]);
+        $this->registers->method('getAllRegisterIdsWithSchema')->with(2)->willReturn([1]);
     }//end linked()
 
     private function searchReturns(array|int $results): void
@@ -349,4 +360,48 @@ class ContactMatchingServiceBehaviourTest extends TestCase
         );
         $this->assertSame([], $this->service()->getRelatedObjectCounts([]));
     }//end testRelatedObjectCountsGroupBySchemaTitle()
+
+    public function testEmailSearchRunsOncePerContactLinkedRegisterAndSchema(): void
+    {
+        // Objects live in one table per register and schema: a search without both finds nothing.
+        $linked = new Schema();
+        $linked->setId(2);
+        $linked->setConfiguration(['linkedTypes' => ['contacts']]);
+        $unlinked = new Schema();
+        $unlinked->setId(3);
+        $unlinked->setConfiguration(['linkedTypes' => ['files']]);
+        $this->schemas->method('findAll')->willReturn([$linked, $unlinked]);
+        $this->registers->expects($this->once())->method('getAllRegisterIdsWithSchema')->with(2)->willReturn([1, 4]);
+        $this->cache->method('get')->willReturn(null);
+        $queries = [];
+        $this->objects->method('searchObjects')->willReturnCallback(
+            function (array $query) use (&$queries): array {
+                $queries[] = $query;
+                return [['email' => 'piet@example.nl', '@self' => ['uuid' => 'u-'.$query['@self']['register'], 'schema' => 2, 'register' => $query['@self']['register']]]];
+            }
+        );
+
+        $matches = $this->service()->matchByEmail('piet@example.nl');
+
+        $this->assertSame(
+            [
+                ['_search' => 'piet@example.nl', '@self' => ['register' => 1, 'schema' => 2]],
+                ['_search' => 'piet@example.nl', '@self' => ['register' => 4, 'schema' => 2]],
+            ],
+            $queries
+        );
+        $this->assertSame(['u-1', 'u-4'], array_column($matches, 'uuid'));
+    }//end testEmailSearchRunsOncePerContactLinkedRegisterAndSchema()
+
+    public function testASchemaInNoRegisterIsNotSearched(): void
+    {
+        $schema = new Schema();
+        $schema->setId(2);
+        $schema->setConfiguration(['linkedTypes' => ['contacts']]);
+        $this->schemas->method('findAll')->willReturn([$schema]);
+        $this->registers->method('getAllRegisterIdsWithSchema')->willReturn([]);
+        $this->objects->expects($this->never())->method('searchObjects');
+
+        $this->assertSame([], $this->service()->matchByEmail('piet@example.nl'));
+    }//end testASchemaInNoRegisterIsNotSearched()
 }//end class

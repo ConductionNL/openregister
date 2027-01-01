@@ -41,6 +41,26 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 					tableTitle="See configurations as a table" />
 			</ListActionsBar>
 
+			<!-- OrConfigurations board: the backup actions stand as their own row of outlined buttons. -->
+			<div class="configurationBackupActions">
+				<NcButton
+					variant="secondary"
+					@click="navigationStore.setModal('instanceBackup')">
+					<template #icon>
+						<Lock :size="20" />
+					</template>
+					{{ t('openregister', 'Make an encrypted backup') }}
+				</NcButton>
+				<NcButton
+					variant="secondary"
+					@click="navigationStore.setModal('instanceRestore')">
+					<template #icon>
+						<BackupRestore :size="20" />
+					</template>
+					{{ t('openregister', 'Restore a backup') }}
+				</NcButton>
+			</div>
+
 			<!-- Loading, Error, and Empty States -->
 			<NcEmptyContent
 				v-if="
@@ -79,7 +99,7 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 						selectable
 						rowClickToView
 						:selectedIds="selectedConfigurations"
-						:selectAllLabel="t('openregister', 'Select All')"
+						:selectAllLabel="t('openregister', 'Select all')"
 						@select="selectedConfigurations = $event"
 						@selectAll="toggleSelectAll">
 						<template #column-title="{ row: configuration }">
@@ -104,10 +124,9 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 						<template #column-status="{ row: configuration }">
 							<div class="statusPillsContainer">
 								<template v-if="configuration.isLocal">
-									<span
-										class="configBadge configBadge--local">
+									<span class="configBadge configBadge--local">
 										<CheckCircle :size="16" />
-										Local
+										{{ t('openregister', 'Local') }}
 									</span>
 									<span
 										v-if="configuration.app"
@@ -120,7 +139,7 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 									v-else
 									class="configBadge configBadge--external">
 									<Cloud :size="16" />
-									External
+									{{ t('openregister', 'External') }}
 								</span>
 								<span
 									v-if="
@@ -133,29 +152,21 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 										+ configuration.syncStatus
 									">
 									<Sync
-										v-if="
-											configuration.syncStatus
-											=== 'success'
-										"
+										v-if="configuration.syncStatus === 'success'"
 										:size="16" />
 									<AlertCircle
 										v-else-if="
-											configuration.syncStatus
-											=== 'failed'
+											configuration.syncStatus === 'failed'
 										"
 										:size="16" />
 									<ClockOutline v-else :size="16" />
-									{{
-										getSyncStatusText(configuration)
-									}}
+									{{ getSyncStatusText(configuration) }}
 								</span>
 								<span
-									v-if="
-										hasUpdateAvailable(configuration)
-									"
+									v-if="hasUpdateAvailable(configuration)"
 									class="configBadge configBadge--update">
 									<Update :size="16" />
-									Update Available
+									{{ t('openregister', 'Update available') }}
 								</span>
 							</div>
 						</template>
@@ -184,7 +195,8 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 							{{ t('openregister', 'Actions') }}
 						</template>
 						<template #row-actions="{ row: configuration }">
-							<ActionMenu :actions="configurationActions(configuration)" />
+							<ActionMenu
+								:actions="configurationActions(configuration)" />
 						</template>
 					</CnDataTable>
 				</template>
@@ -213,11 +225,13 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 import { CnDataTable } from '@conduction/nextcloud-vue'
 import {
 	NcAppContent,
+	NcButton,
 	NcEmptyContent,
 	NcLoadingIcon,
 } from '@nextcloud/vue'
 import AlertCircle from 'vue-material-design-icons/AlertCircle.vue'
 import ApplicationCog from 'vue-material-design-icons/ApplicationCog.vue'
+import BackupRestore from 'vue-material-design-icons/BackupRestore.vue'
 import CheckCircle from 'vue-material-design-icons/CheckCircle.vue'
 import ClockOutline from 'vue-material-design-icons/ClockOutline.vue'
 import Cloud from 'vue-material-design-icons/Cloud.vue'
@@ -225,6 +239,7 @@ import CloudUpload from 'vue-material-design-icons/CloudUpload.vue'
 import CogOutline from 'vue-material-design-icons/CogOutline.vue'
 import Download from 'vue-material-design-icons/Download.vue'
 import EyeOutline from 'vue-material-design-icons/EyeOutline.vue'
+import Lock from 'vue-material-design-icons/Lock.vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
 import Sync from 'vue-material-design-icons/Sync.vue'
 import Update from 'vue-material-design-icons/Update.vue'
@@ -246,6 +261,66 @@ import {
 } from '../../services/menuActions.js'
 import { localPagination } from '../localPagination.js'
 
+/**
+ * A table column whose cells wrap.
+ *
+ * @spec exclude UI plumbing — table layout; admin list contract owned by admin-list-views.
+ * @param {string} key The row field
+ * @param {string} label The header text
+ * @return {object} The CnDataTable column
+ */
+function wrappedColumn(key, label) {
+	return { key, label, cellClass: 'cn-cell--wrap' }
+}
+
+/**
+ * The check-version entry of a configuration's menu, shown for a remote one.
+ *
+ * @param {object} vm The index page
+ * @param {object} configuration The configuration
+ * @return {object} The ActionMenu entry
+ */
+function checkVersionAction(vm, configuration) {
+	return {
+		label: t('openregister', 'Check version'),
+		icon: Sync,
+		run: () => vm.checkVersion(configuration),
+		hidden: !vm.isRemoteConfiguration(configuration),
+	}
+}
+
+/**
+ * The preview-update entry of a configuration's menu, shown when an update is
+ * available.
+ *
+ * @param {object} vm The index page
+ * @param {object} configuration The configuration
+ * @return {object} The ActionMenu entry
+ */
+function previewUpdateAction(vm, configuration) {
+	return {
+		label: t('openregister', 'Preview update'),
+		icon: EyeOutline,
+		run: () => vm.previewUpdate(configuration),
+		hidden: !vm.hasUpdateAvailable(configuration),
+	}
+}
+
+/**
+ * The export entry of a configuration's menu.
+ *
+ * @param {object} vm The index page
+ * @param {object} configuration The configuration
+ * @return {object} The ActionMenu entry
+ */
+function exportAction(vm, configuration) {
+	return {
+		label: t('openregister', 'Export'),
+		icon: Download,
+		run: () => vm.handleExport(configuration),
+	}
+}
+
 export default {
 	name: 'ConfigurationsIndex',
 	components: {
@@ -254,10 +329,13 @@ export default {
 		ActionMenu,
 		ListActionsBar,
 		NcAppContent,
+		NcButton,
 		NcEmptyContent,
 		NcLoadingIcon,
 		ConfigurationCard,
 		CogOutline,
+		Lock,
+		BackupRestore,
 		Update,
 		Sync,
 		CheckCircle,
@@ -287,7 +365,7 @@ export default {
 		headerActions() {
 			return [
 				{
-					label: 'Create Configuration',
+					label: t('openregister', 'Create configuration'),
 					icon: Plus,
 					run: () => {
 						configurationStore.setConfigurationItem(null)
@@ -295,7 +373,7 @@ export default {
 					},
 				},
 				{
-					label: 'Import Configuration',
+					label: t('openregister', 'Import configuration'),
 					icon: CloudUpload,
 					run: () => navigationStore.setModal('importConfiguration'),
 				},
@@ -311,11 +389,11 @@ export default {
 		 */
 		columns() {
 			return [
-				{ key: 'title', label: t('openregister', 'Title'), cellClass: 'cn-cell--wrap' },
+				wrappedColumn('title', t('openregister', 'Title')),
 				{ key: 'sourceType', label: t('openregister', 'Source') },
-				{ key: 'localVersion', label: t('openregister', 'Local Version') },
-				{ key: 'remoteVersion', label: t('openregister', 'Remote Version') },
-				{ key: 'status', label: t('openregister', 'Status'), cellClass: 'cn-cell--wrap' },
+				{ key: 'localVersion', label: t('openregister', 'Local version') },
+				{ key: 'remoteVersion', label: t('openregister', 'Remote version') },
+				wrappedColumn('status', t('openregister', 'Status')),
 				{ key: 'updated', label: t('openregister', 'Updated') },
 			]
 		},
@@ -398,23 +476,9 @@ export default {
 			return [
 				viewAction(() => this.handleView(configuration)),
 				editAction(() => this.handleEdit(configuration)),
-				{
-					label: 'Check Version',
-					icon: Sync,
-					run: () => this.checkVersion(configuration),
-					hidden: !this.isRemoteConfiguration(configuration),
-				},
-				{
-					label: 'Preview Update',
-					icon: EyeOutline,
-					run: () => this.previewUpdate(configuration),
-					hidden: !this.hasUpdateAvailable(configuration),
-				},
-				{
-					label: 'Export',
-					icon: Download,
-					run: () => this.handleExport(configuration),
-				},
+				checkVersionAction(this, configuration),
+				previewUpdateAction(this, configuration),
+				exportAction(this, configuration),
 				deleteAction(() => this.handleDelete(configuration)),
 			]
 		},
@@ -526,6 +590,13 @@ export default {
 
 <style scoped lang="scss">
 @use '../../styles/common.scss' as *;
+
+.configurationBackupActions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-bottom: 16px;
+}
 
 /* Badge styles for table view only (card view uses ConfigurationCard styles) */
 .configBadge {

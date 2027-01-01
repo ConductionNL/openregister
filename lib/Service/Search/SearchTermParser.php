@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -48,7 +48,6 @@ use OCA\OpenRegister\Exception\SearchTermSyntaxException;
  * `en` or the English `not` keeps finding the word.
  *
  * @SuppressWarnings(PHPMD.CyclomaticComplexity)
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  * @SuppressWarnings(PHPMD.StaticAccess)           The parser builds nodes through
  * SearchTermNode's named constructors, which exist because the node's own
  * constructor is private. Injecting a factory for four calls to `all`, `any`,
@@ -58,38 +57,24 @@ final class SearchTermParser implements SearchTermParserInterface {
 	/**
 	 * Token type for a literal word or quoted phrase.
 	 */
-	private const TOKEN_TERM = 'term';
+	private const TOKEN_TERM = SearchTermTokenizer::TOKEN_TERM;
 
 	/**
 	 * Token type for an opening bracket.
 	 */
-	private const TOKEN_OPEN = 'open';
+	private const TOKEN_OPEN = SearchTermTokenizer::TOKEN_OPEN;
 
 	/**
 	 * Token type for a closing bracket.
 	 */
-	private const TOKEN_CLOSE = 'close';
+	private const TOKEN_CLOSE = SearchTermTokenizer::TOKEN_CLOSE;
 
 	/**
 	 * The boolean keywords, upper case only.
 	 *
 	 * @var string[]
 	 */
-	private const KEYWORDS = ['AND', 'OR', 'NOT'];
-
-	/**
-	 * The bracket characters, each with its token type.
-	 *
-	 * @var array<string, string>
-	 */
-	private const BRACKETS = ['(' => self::TOKEN_OPEN, ')' => self::TOKEN_CLOSE];
-
-	/**
-	 * Characters other than whitespace that end a bare word.
-	 *
-	 * @var string[]
-	 */
-	private const WORD_BREAKS = ['(', ')', '"'];
+	private const KEYWORDS = SearchTermTokenizer::KEYWORDS;
 
 	/**
 	 * Whether this term needs the boolean parser at all.
@@ -101,8 +86,9 @@ final class SearchTermParser implements SearchTermParserInterface {
 	 *
 	 * @return bool True when the term carries an operator, bracket, quote or wildcard.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function needsParsing(string $term): bool {
 		foreach (['(', ')', '"', '*'] as $marker) {
 			if (str_contains($term, $marker) === true) {
@@ -122,10 +108,11 @@ final class SearchTermParser implements SearchTermParserInterface {
 	 *
 	 * @return SearchTermNode The root node.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function parse(string $term): SearchTermNode {
-		$stream = new SearchTokenStream(tokens: $this->tokenize(term: $term), term: $term);
+		$stream = new SearchTokenStream(tokens: (new SearchTermTokenizer())->tokens(term: $term), term: $term);
 		if (empty($stream->tokens) === true) {
 			throw $stream->refuse(reason: 'The search term is empty', position: 1);
 		}
@@ -139,204 +126,6 @@ final class SearchTermParser implements SearchTermParserInterface {
 
 		return $node;
 	}//end parse()
-
-	/**
-	 * Split the term into tokens, each carrying its 1-based position.
-	 *
-	 * @param string $term The raw search term.
-	 *
-	 * @throws SearchTermSyntaxException When a quote is never closed or a wildcard stands alone.
-	 *
-	 * @return array<int, array{type: string, value: string, position: int, leading: bool, trailing: bool}> The tokens.
-	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
-	 * @SuppressWarnings(PHPMD.NPathComplexity)
-	 */
-	private function tokenize(string $term): array {
-		$tokens = [];
-		$run = new TokenizeRun(term: $term, length: mb_strlen($term));
-		$index = 0;
-
-		while ($index < $run->length) {
-			[$token, $index] = $this->tokenAt(run: $run, index: $index);
-			if ($token !== null) {
-				$tokens[] = $token;
-			}
-		}
-
-		return $tokens;
-	}//end tokenize()
-
-	/**
-	 * Read the token starting at one offset, and where the next one may start.
-	 *
-	 * @param TokenizeRun $run   The tokenize pass.
-	 * @param int         $index Offset to read at.
-	 *
-	 * @throws SearchTermSyntaxException When the term is malformed at this offset.
-	 *
-	 * @return array{0: array{type: string, value: string, position: int, leading: bool, trailing: bool}|null, 1: int}
-	 *     The token (null for whitespace) and the next offset.
-	 */
-	private function tokenAt(TokenizeRun $run, int $index): array {
-		$character = mb_substr($run->term, $index, 1);
-
-		if (trim($character) === '') {
-			return [null, ($index + 1)];
-		}
-
-		if (isset(self::BRACKETS[$character]) === true) {
-			return [$this->markerToken(marker: $character, position: ($index + 1)), ($index + 1)];
-		}
-
-		if ($character === '"') {
-			$token = $this->readPhrase(run: $run, index: $index);
-			// Skip past the closing quote; readPhrase() proved it exists.
-			return [$token, (mb_strpos($run->term, '"', ($index + 1)) + 1)];
-		}
-
-		$token = $this->readWord(run: $run, index: $index);
-		return [$token, $this->wordEnd(run: $run, index: $index)];
-	}//end tokenAt()
-
-	/**
-	 * Build a term token, with neither wildcard flag set.
-	 *
-	 * A wildcarded word sets its flags on the returned array; see readWord().
-	 *
-	 * @param string $value    The literal text.
-	 * @param int    $position 1-based position in the term.
-	 *
-	 * @return array{type: string, value: string, position: int, leading: bool, trailing: bool}
-	 */
-	private function termToken(string $value, int $position): array {
-		return [
-			'type' => self::TOKEN_TERM,
-			'value' => $value,
-			'position' => $position,
-			'leading' => false,
-			'trailing' => false,
-		];
-	}//end termToken()
-
-	/**
-	 * Build a bracket or keyword token: the marker is its value, and its type
-	 * is the bracket's token type or the keyword itself.
-	 *
-	 * @param string $marker   The bracket character or the keyword.
-	 * @param int    $position 1-based position in the term.
-	 *
-	 * @return array{type: string, value: string, position: int, leading: bool, trailing: bool}
-	 */
-	private function markerToken(string $marker, int $position): array {
-		$token = $this->termToken(value: $marker, position: $position);
-		$token['type'] = (self::BRACKETS[$marker] ?? $marker);
-
-		return $token;
-	}//end markerToken()
-
-	/**
-	 * Read a quoted phrase starting at the opening quote.
-	 *
-	 * A `*` inside quotes is a literal asterisk: the quotes are what the user
-	 * reaches for to say "this exact run of characters".
-	 *
-	 * @param TokenizeRun $run   The tokenize pass.
-	 * @param int         $index Offset of the opening quote.
-	 *
-	 * @throws SearchTermSyntaxException When the phrase is unterminated or empty.
-	 *
-	 * @return array{type: string, value: string, position: int, leading: bool, trailing: bool}
-	 */
-	private function readPhrase(TokenizeRun $run, int $index): array {
-		$closing = self::closingQuote(run: $run, index: $index);
-
-		$value = mb_substr($run->term, ($index + 1), ($closing - $index - 1));
-		if (trim($value) === '') {
-			throw new SearchTermSyntaxException(
-				reason: 'Empty quoted phrase',
-				position: ($index + 1),
-				term: $run->term
-			);
-		}
-
-		return $this->termToken(value: $value, position: ($index + 1));
-	}//end readPhrase()
-
-	/**
-	 * The offset of the quote that closes the phrase opened at $index.
-	 *
-	 * @param TokenizeRun $run   The tokenize pass.
-	 * @param int         $index Offset of the opening quote.
-	 *
-	 * @throws SearchTermSyntaxException When the phrase is unterminated.
-	 *
-	 * @return int The closing quote's offset.
-	 */
-	private static function closingQuote(TokenizeRun $run, int $index): int {
-		$closing = mb_strpos($run->term, '"', ($index + 1));
-		if ($closing === false) {
-			throw new SearchTermSyntaxException(
-				reason: 'Unterminated quoted phrase opened',
-				position: ($index + 1),
-				term: $run->term
-			);
-		}
-
-		return $closing;
-	}//end closingQuote()
-
-	/**
-	 * The offset just past the word starting at $index.
-	 *
-	 * @param TokenizeRun $run   The tokenize pass.
-	 * @param int         $index Offset of the word's first character.
-	 *
-	 * @return int
-	 */
-	private function wordEnd(TokenizeRun $run, int $index): int {
-		$end = $index;
-		while ($end < $run->length) {
-			$character = mb_substr($run->term, $end, 1);
-			if (trim($character) === '' || in_array($character, self::WORD_BREAKS, true) === true) {
-				break;
-			}
-
-			$end++;
-		}
-
-		return $end;
-	}//end wordEnd()
-
-	/**
-	 * Read a bare word, which may be a keyword or a wildcarded term.
-	 *
-	 * @param TokenizeRun $run   The tokenize pass.
-	 * @param int         $index Offset of the word's first character.
-	 *
-	 * @throws SearchTermSyntaxException When the word is a lone wildcard.
-	 *
-	 * @return array{type: string, value: string, position: int, leading: bool, trailing: bool}
-	 */
-	private function readWord(TokenizeRun $run, int $index): array {
-		$raw = mb_substr($run->term, $index, ($this->wordEnd(run: $run, index: $index) - $index));
-		$position = ($index + 1);
-
-		if (in_array($raw, self::KEYWORDS, true) === true) {
-			return $this->markerToken(marker: $raw, position: $position);
-		}
-
-		$value = trim($raw, '*');
-		if ($value === '') {
-			throw new SearchTermSyntaxException(reason: 'A wildcard needs a term beside it', position: $position, term: $run->term);
-		}
-
-		$token = $this->termToken(value: $value, position: $position);
-		$token['leading'] = str_starts_with($raw, '*');
-		$token['trailing'] = str_ends_with($raw, '*');
-
-		return $token;
-	}//end readWord()
 
 	/**
 	 * Parse a disjunction, the loosest binding level.

@@ -21,18 +21,19 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\NotSuppliedHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\NotSuppliedHandler
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\NotSuppliedReasons
- * @uses \OCA\OpenRegister\Service\Object\NotSuppliedEntry
- * @uses \OCA\OpenRegister\Service\Object\NotSuppliedRules
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\NotSuppliedHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\NotSuppliedReasons::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\NotSuppliedEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\NotSuppliedRules::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class NotSuppliedHandlerTest extends TestCase {
 
 	/**

@@ -15,29 +15,34 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-sequence-may-be-random-rather-than-counted-req-gid-004
+ * @spec openspec/specs/computed-fields/spec.md#requirement-a-sequence-may-be-random-rather-than-counted-req-gid-004
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Schemas;
+namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- the annotation fixtures read as plain arrays.
 
 use DateTimeImmutable;
 use LogicException;
+use OCA\OpenRegister\Service\Schemas\SequenceDraw;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException;
 use OCA\OpenRegister\Service\Schemas\RandomSequenceCode;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-GID-004: a sequence declared random renders `{seq}` as a code.
- *
- * @covers \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration
- * @uses   \OCA\OpenRegister\Service\Schemas\RandomSequenceCode
- * @uses   \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\RandomSequenceCode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyVocabularyException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SequenceDraw::class)]
 final class GeneratedIdentifierRandomDeclarationTest extends TestCase {
 
 	/**
@@ -52,7 +57,7 @@ final class GeneratedIdentifierRandomDeclarationTest extends TestCase {
 			['type' => 'string', 'x-openregister-generated' => $annotation],
 			'identifier'
 		);
-		$this->assertNotNull(actual: $declaration);
+		$this->assertNotNull($declaration);
 		return $declaration;
 	}//end declare()
 
@@ -66,10 +71,10 @@ final class GeneratedIdentifierRandomDeclarationTest extends TestCase {
 		$moment = new DateTimeImmutable('2026-11-13');
 		$expected = (new RandomSequenceCode(alphabet: GeneratedIdentifierDeclaration::DEFAULT_ALPHABET, length: 10, key: 'key'))->encode(number: 7);
 
-		$this->assertTrue(condition: $declaration->isRandom());
-		$this->assertSame(expected: 'Z-'.$expected, actual: $declaration->render(sequenceValue: 7, moment: $moment, randomKey: 'key'));
-		$next = $declaration->render(sequenceValue: 8, moment: $moment, randomKey: 'key');
-		$this->assertMatchesRegularExpression(pattern: '/^Z-[0-9A-HJ-NP-Z]{10}$/', string: $next);
+		$this->assertTrue($declaration->isRandom());
+		$this->assertSame('Z-'.$expected, $declaration->render(draw: new SequenceDraw(value: 7, randomKey: 'key'), moment: $moment));
+		$next = $declaration->render(draw: new SequenceDraw(value: 8, randomKey: 'key'), moment: $moment);
+		$this->assertMatchesRegularExpression('/^Z-[0-9A-HJ-NP-Z]{10}$/', $next);
 	}//end testARandomSequenceRendersTheCode()
 
 	/**
@@ -80,10 +85,10 @@ final class GeneratedIdentifierRandomDeclarationTest extends TestCase {
 	public function testThreeCreatesGetThreeUnrelatedCodes(): void {
 		$declaration = $this->declare(['sequence' => 'case', 'format' => '{seq}', 'kind' => 'random', 'length' => 10, 'alphabet' => '0123456789']);
 		$moment = new DateTimeImmutable('2026-11-13');
-		$codes = array_map(static fn (int $n): string => $declaration->render(sequenceValue: $n, moment: $moment, randomKey: 'key'), [1, 2, 3]);
+		$codes = array_map(static fn (int $n): string => $declaration->render(draw: new SequenceDraw(value: $n, randomKey: 'key'), moment: $moment), [1, 2, 3]);
 
-		$this->assertCount(expectedCount: 3, haystack: array_unique($codes));
-		$this->assertNotSame(expected: ['0000000001', '0000000002', '0000000003'], actual: $codes);
+		$this->assertCount(3, array_unique($codes));
+		$this->assertNotSame(['0000000001', '0000000002', '0000000003'], $codes);
 	}//end testThreeCreatesGetThreeUnrelatedCodes()
 
 	/**
@@ -94,8 +99,8 @@ final class GeneratedIdentifierRandomDeclarationTest extends TestCase {
 	public function testARandomSequenceNeedsTheKey(): void {
 		$declaration = $this->declare(['sequence' => 'case', 'format' => '{seq}', 'kind' => 'random', 'length' => 6]);
 
-		$this->expectException(exception: LogicException::class);
-		$declaration->render(sequenceValue: 1, moment: new DateTimeImmutable());
+		$this->expectException(LogicException::class);
+		$declaration->render(draw: new SequenceDraw(value: 1), moment: new DateTimeImmutable());
 	}//end testARandomSequenceNeedsTheKey()
 
 	/**
@@ -106,7 +111,7 @@ final class GeneratedIdentifierRandomDeclarationTest extends TestCase {
 	public function testARandomValueDoesNotParse(): void {
 		$declaration = $this->declare(['sequence' => 'case', 'format' => 'Z-{seq}', 'kind' => 'random', 'length' => 4, 'alphabet' => '0123456789']);
 
-		$this->assertNull(actual: $declaration->parse(value: 'Z-0042'));
+		$this->assertNull($declaration->parse(value: 'Z-0042'));
 	}//end testARandomValueDoesNotParse()
 
 	/**
@@ -117,9 +122,9 @@ final class GeneratedIdentifierRandomDeclarationTest extends TestCase {
 	public function testTheCounterKindIsUnchanged(): void {
 		$declaration = $this->declare(['sequence' => 'case', 'format' => 'Z-{seq:4}', 'kind' => 'counter']);
 
-		$this->assertFalse(condition: $declaration->isRandom());
-		$this->assertSame(expected: 'Z-0042', actual: $declaration->render(sequenceValue: 42, moment: new DateTimeImmutable()));
-		$this->assertSame(expected: ['sequence' => 42, 'period' => ''], actual: $declaration->parse(value: 'Z-0042'));
+		$this->assertFalse($declaration->isRandom());
+		$this->assertSame('Z-0042', $declaration->render(draw: new SequenceDraw(value: 42), moment: new DateTimeImmutable()));
+		$this->assertSame(['sequence' => 42, 'period' => ''], $declaration->parse(value: 'Z-0042'));
 	}//end testTheCounterKindIsUnchanged()
 
 	/**
@@ -143,10 +148,10 @@ final class GeneratedIdentifierRandomDeclarationTest extends TestCase {
 	 * @param array<string, mixed> $annotation The annotation.
 	 *
 	 * @return void
-	 * @dataProvider refused
 	 */
+	#[DataProvider('refused')]
 	public function testAnUnusableRandomKindIsRefused(array $annotation): void {
-		$this->expectException(exception: GeneratedIdentifierException::class);
+		$this->expectException(GeneratedIdentifierException::class);
 		GeneratedIdentifierDeclaration::fromProperty(['type' => 'string', 'x-openregister-generated' => $annotation], 'identifier');
 	}//end testAnUnusableRandomKindIsRefused()
 }//end class

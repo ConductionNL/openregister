@@ -112,6 +112,21 @@
             "created": "2026-09-26T09:00:00+02:00"
         }
     ],
+    "testALateEveningAnchorCountsFromTheLocalDate ": [
+        {
+            "timer": 0,
+            "type": "armed",
+            "actor": "alice",
+            "reason": "Armed from anchor 2027-03-12T23:30:00+01:00.",
+            "priorFireAt": null,
+            "newFireAt": "2027-03-15T23:30:00+01:00",
+            "daysImpact": "NULL",
+            "basis": null,
+            "unrolledAt": null,
+            "rolledBy": null,
+            "created": "2027-03-12T23:30:00+01:00"
+        }
+    ],
     "testAMapperHandingBackAClosedTimerIsSkippedDefensively ": [],
     "testAMovedAnchorSupersedesTheTimerAndInheritsOnlyTheRungsStillInThePast ": [
         {
@@ -306,6 +321,21 @@
             "created": "2026-09-01T09:00:00+02:00"
         }
     ],
+    "testARungAnotherPassClaimsMidSweepIsSkippedNotFiredTwice ": [
+        {
+            "timer": 0,
+            "type": "armed",
+            "actor": null,
+            "reason": "Armed from anchor 2026-09-01T09:00:00+02:00.",
+            "priorFireAt": null,
+            "newFireAt": "2026-10-27T09:00:00+01:00",
+            "daysImpact": "NULL",
+            "basis": null,
+            "unrolledAt": null,
+            "rolledBy": null,
+            "created": "2026-09-01T09:00:00+02:00"
+        }
+    ],
     "testARungFireOnAnAbsentTaskFallsBackToRoleDescriptors ": [
         {
             "timer": 0,
@@ -319,6 +349,21 @@
             "unrolledAt": null,
             "rolledBy": null,
             "created": "2026-09-01T09:00:00+02:00"
+        }
+    ],
+    "testASixWeekTermEndingOnEasterMondayEndsOnTuesday ": [
+        {
+            "timer": 0,
+            "type": "armed",
+            "actor": "alice",
+            "reason": "Armed from anchor 2027-02-15T09:00:00+01:00.",
+            "priorFireAt": null,
+            "newFireAt": "2027-03-30T09:00:00+02:00",
+            "daysImpact": "NULL",
+            "basis": null,
+            "unrolledAt": "2027-03-29T09:00:00+02:00",
+            "rolledBy": "Tweede Paasdag",
+            "created": "2027-02-15T09:00:00+01:00"
         }
     ],
     "testASixWeekTimerSurvivesARestartAndFiresExactlyOnce ": [
@@ -347,6 +392,34 @@
             "unrolledAt": null,
             "rolledBy": null,
             "created": "2026-10-14T09:00:00+02:00"
+        }
+    ],
+    "testAStatutoryBreachOutlivesCompletion ": [
+        {
+            "timer": 0,
+            "type": "armed",
+            "actor": null,
+            "reason": "Armed from anchor 2026-09-01T09:00:00+02:00.",
+            "priorFireAt": null,
+            "newFireAt": "2026-10-27T09:00:00+01:00",
+            "daysImpact": "NULL",
+            "basis": null,
+            "unrolledAt": null,
+            "rolledBy": null,
+            "created": "2026-09-01T09:00:00+02:00"
+        },
+        {
+            "timer": 0,
+            "type": "breached",
+            "actor": "flow-timer-sweep",
+            "reason": "Expiry reached; outcome 'skip'.",
+            "priorFireAt": "2026-10-27T09:00:00+01:00",
+            "newFireAt": null,
+            "daysImpact": "NULL",
+            "basis": null,
+            "unrolledAt": null,
+            "rolledBy": null,
+            "created": "2026-10-28T09:00:00+01:00"
         }
     ],
     "testASubjectMayCarryThreeDeadlinesWithDifferentMomentsIndependently ": [
@@ -459,6 +532,34 @@
             "created": "2026-09-02T09:00:00+02:00"
         }
     ],
+    "testATimerWithoutARunOrNodeIsArmedLikeARunBoundOne ": [
+        {
+            "timer": 0,
+            "type": "armed",
+            "actor": "alice",
+            "reason": "Armed from anchor 2026-09-01T09:00:00+02:00.",
+            "priorFireAt": null,
+            "newFireAt": "2026-10-27T09:00:00+01:00",
+            "daysImpact": "NULL",
+            "basis": null,
+            "unrolledAt": null,
+            "rolledBy": null,
+            "created": "2026-09-01T09:00:00+02:00"
+        },
+        {
+            "timer": 1,
+            "type": "armed",
+            "actor": "alice",
+            "reason": "Armed from anchor 2026-09-01T09:00:00+02:00.",
+            "priorFireAt": null,
+            "newFireAt": "2026-10-27T09:00:00+01:00",
+            "daysImpact": "NULL",
+            "basis": null,
+            "unrolledAt": null,
+            "rolledBy": null,
+            "created": "2026-09-01T09:00:00+02:00"
+        }
+    ],
     "testAnAbsentTaskSubjectIsLoggedNotFatal ": [
         {
             "timer": 0,
@@ -502,6 +603,34 @@
             "created": "2026-09-01T09:00:00+02:00"
         }
     ],
+    "testAnExpiredLifecycleTimerMovesItsObjectAndNotATask ": [
+        {
+            "timer": 0,
+            "type": "armed",
+            "actor": "openregister-lifecycle",
+            "reason": "Armed from anchor 2026-09-01T09:00:00+02:00.",
+            "priorFireAt": null,
+            "newFireAt": "2026-09-15T09:00:00+02:00",
+            "daysImpact": "NULL",
+            "basis": null,
+            "unrolledAt": null,
+            "rolledBy": null,
+            "created": "2026-09-01T09:00:00+02:00"
+        },
+        {
+            "timer": 0,
+            "type": "fired",
+            "actor": "flow-timer-sweep",
+            "reason": "Expiry reached; outcome 'transition:close-booking'.",
+            "priorFireAt": "2026-09-15T09:00:00+02:00",
+            "newFireAt": null,
+            "daysImpact": "NULL",
+            "basis": null,
+            "unrolledAt": null,
+            "rolledBy": null,
+            "created": "2026-09-16T09:00:00+02:00"
+        }
+    ],
     "testAnExtensionRecordsItsActorReasonAndBasisAndRefusesANonPositiveAmountFirst ": [
         {
             "timer": 0,
@@ -541,6 +670,34 @@
             "unrolledAt": null,
             "rolledBy": null,
             "created": "2026-09-04T09:00:00+02:00"
+        }
+    ],
+    "testAnExtensionThatLandsOnKoningsdagRolls ": [
+        {
+            "timer": 0,
+            "type": "armed",
+            "actor": "alice",
+            "reason": "Armed from anchor 2028-02-29T09:00:00+01:00.",
+            "priorFireAt": null,
+            "newFireAt": "2028-04-25T09:00:00+02:00",
+            "daysImpact": "NULL",
+            "basis": null,
+            "unrolledAt": null,
+            "rolledBy": null,
+            "created": "2028-02-29T09:00:00+01:00"
+        },
+        {
+            "timer": 0,
+            "type": "extended",
+            "actor": "carol",
+            "reason": "Verdaging (+2 calendarDays)",
+            "priorFireAt": "2028-04-25T09:00:00+02:00",
+            "newFireAt": "2028-04-28T09:00:00+02:00",
+            "daysImpact": "2.0",
+            "basis": "Awb 4:14",
+            "unrolledAt": "2028-04-27T09:00:00+02:00",
+            "rolledBy": "Koningsdag",
+            "created": "2028-03-01T09:00:00+01:00"
         }
     ],
     "testAnUnknownCalendarIsRefusedNotDowngraded ": [],
@@ -602,6 +759,47 @@
             "unrolledAt": null,
             "rolledBy": null,
             "created": "2026-09-01T09:00:00+02:00"
+        }
+    ],
+    "testCancelTimerCancelsOneTimerAndLeavesTheOthers ": [
+        {
+            "timer": 0,
+            "type": "armed",
+            "actor": "openregister-lifecycle",
+            "reason": "Armed from anchor 2026-09-01T09:00:00+02:00.",
+            "priorFireAt": null,
+            "newFireAt": "2026-09-15T09:00:00+02:00",
+            "daysImpact": "NULL",
+            "basis": null,
+            "unrolledAt": null,
+            "rolledBy": null,
+            "created": "2026-09-01T09:00:00+02:00"
+        },
+        {
+            "timer": 1,
+            "type": "armed",
+            "actor": "openregister-lifecycle",
+            "reason": "Armed from anchor 2026-09-01T09:00:00+02:00.",
+            "priorFireAt": null,
+            "newFireAt": "2026-09-15T09:00:00+02:00",
+            "daysImpact": "NULL",
+            "basis": null,
+            "unrolledAt": null,
+            "rolledBy": null,
+            "created": "2026-09-01T09:00:00+02:00"
+        },
+        {
+            "timer": 0,
+            "type": "cancelled",
+            "actor": "openregister-lifecycle",
+            "reason": "The object left the source state.",
+            "priorFireAt": "2026-09-15T09:00:00+02:00",
+            "newFireAt": null,
+            "daysImpact": "NULL",
+            "basis": null,
+            "unrolledAt": null,
+            "rolledBy": null,
+            "created": "2026-09-02T09:00:00+02:00"
         }
     ],
     "testCompletingTheWorkCancelsBothTimersAndRaisesNothing ": [
@@ -865,6 +1063,21 @@
             "created": "2026-10-28T09:00:00+01:00"
         }
     ],
+    "testTheHandlerReadsWhyASaturdayTermMoved ": [
+        {
+            "timer": 0,
+            "type": "armed",
+            "actor": "alice",
+            "reason": "Armed from anchor 2026-09-01T09:00:00+02:00.",
+            "priorFireAt": null,
+            "newFireAt": "2026-10-05T09:00:00+02:00",
+            "daysImpact": "NULL",
+            "basis": null,
+            "unrolledAt": "2026-10-03T09:00:00+02:00",
+            "rolledBy": "weekend",
+            "created": "2026-09-01T09:00:00+02:00"
+        }
+    ],
     "testTheOrganisationCalendarIsResolvedWhenTheTimerNamesNone ": [],
     "testTheReleaseFormOfArmArmsTheSameTimer ": [
         {
@@ -933,6 +1146,21 @@
             "unrolledAt": null,
             "rolledBy": null,
             "created": "2026-09-02T09:00:00+02:00"
+        }
+    ],
+    "testTheSameTermWithoutTheRollKeepsEasterMonday ": [
+        {
+            "timer": 0,
+            "type": "armed",
+            "actor": "alice",
+            "reason": "Armed from anchor 2027-02-15T09:00:00+01:00.",
+            "priorFireAt": null,
+            "newFireAt": "2027-03-29T09:00:00+02:00",
+            "daysImpact": "NULL",
+            "basis": null,
+            "unrolledAt": null,
+            "rolledBy": null,
+            "created": "2027-02-15T09:00:00+01:00"
         }
     ],
     "testTheSecondExtensionIsRefusedNamingTheBoundAndTheOverrideIsRecordedAsOne ": [

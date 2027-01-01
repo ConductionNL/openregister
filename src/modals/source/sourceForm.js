@@ -1,4 +1,4 @@
-/**
+/*!
  * The form values of the source edit modal.
  *
  * @spec exclude UI plumbing of the source edit modal.
@@ -19,6 +19,7 @@ export function connectionOf(authConfig) {
 	return {
 		...Object.fromEntries(fields),
 		writable: authConfig.writable === true,
+		tables: Array.isArray(authConfig.tables) ? [...authConfig.tables] : [],
 	}
 }
 
@@ -36,6 +37,7 @@ export function authConfigOf(connection, driver) {
 		driver,
 		...Object.fromEntries(fields),
 		writable: connection.writable === true,
+		tables: Array.isArray(connection.tables) ? [...connection.tables] : [],
 	}
 }
 
@@ -51,6 +53,52 @@ export function optionOf(select, id) {
 }
 
 /**
+ * The select option of a registered source type.
+ *
+ * @param {{type: string, displayName: string}} entry The registered type
+ * @return {{label: string, id: string}} The option, labelled by its display name
+ */
+function typeOption(entry) {
+	return { label: entry.displayName || entry.type, id: entry.type }
+}
+
+/**
+ * The options of the registered types a type list does not hold yet, once
+ * each, in registration order. Entries without a type are skipped.
+ *
+ * @param {Array<{type: string, displayName: string}>} types The registered types
+ * @param {Array<string>} knownIds The ids the list holds already
+ * @return {Array<{label: string, id: string}>} The options to append
+ */
+export function newTypeOptions(types, knownIds) {
+	const known = new Set(knownIds)
+	const added = []
+	for (const entry of types) {
+		if (!entry?.type || known.has(entry.type)) continue
+		added.push(typeOption(entry))
+		known.add(entry.type)
+	}
+	return added
+}
+
+/**
+ * The source fields of a closed modal.
+ *
+ * @spec exclude Form state of the source modal.
+ * @return {object} The empty source
+ */
+function emptySourceItem() {
+	return {
+		id: '',
+		title: '',
+		description: '',
+		databaseUrl: '',
+		schedule: '',
+		runAs: '',
+	}
+}
+
+/**
  * The form state of a closed modal.
  *
  * @return {object} The state
@@ -63,7 +111,7 @@ export function closedForm() {
 		actionMessage: '',
 		error: false,
 		hasUpdated: false,
-		sourceItem: { id: '', title: '', description: '', databaseUrl: '' },
+		sourceItem: emptySourceItem(),
 		connection: connectionOf({}),
 	}
 }

@@ -69,6 +69,7 @@ class GeoFeatureCollectionBuilder implements GeoFeatureCollectionBuilderInterfac
 	 *
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-008
 	 */
+	#[\Override]
 	public function buildFeatureCollection(array $rows, FeatureShape $shape=new FeatureShape()): array {
 		return $this->collect(rows: $rows, shape: $shape);
 	}//end buildFeatureCollection()
@@ -165,6 +166,7 @@ class GeoFeatureCollectionBuilder implements GeoFeatureCollectionBuilderInterfac
 	 *
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-008
 	 */
+	#[\Override]
 	public function buildWfsResponse(array $rows, GetFeatureRequest $request=new GetFeatureRequest()): array {
 		$collection = $this->collect(rows: $rows, shape: new FeatureShape(geoProperty: $request->geoProperty));
 		return $this->capped(collection: $collection, maxFeatures: $request->maxFeatures);
@@ -394,7 +396,7 @@ class GeoFeatureCollectionBuilder implements GeoFeatureCollectionBuilderInterfac
 		$lat1 = deg2rad((float)$from[1]);
 		$lat2 = deg2rad((float)$to[1]);
 
-		return (deg2rad((float)$to[0]) - deg2rad((float)$from[0])) * (2 + sin($lat1) + sin($lat2));
+		return (deg2rad((float)$to[0]) - deg2rad((float)$from[0])) * (2.0 + sin($lat1) + sin($lat2));
 	}//end edgeTerm()
 
 	/**

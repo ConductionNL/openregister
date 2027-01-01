@@ -14,6 +14,7 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
@@ -21,6 +22,7 @@ use OCA\OpenRegister\Exception\RegisterNotFoundException;
 use OCA\OpenRegister\Exception\SchemaNotFoundException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectExporterInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectImporterInterface;
+use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Service\Object\RenderObject;
 use OCA\OpenRegister\Service\Object\RenderObjectInterface;
 use OCA\OpenRegister\Service\ObjectService;
@@ -30,6 +32,8 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -38,29 +42,35 @@ use Psr\Container\ContainerInterface;
  * Golden test for GET /api/objects: which branch a request takes and what each branch asks and answers.
  *
  * Set UPDATE_GOLDEN=1 to rewrite fixtures/objects-global-list-golden.json.
- *
- * @covers \OCA\OpenRegister\Controller\ObjectsController
- * @uses   \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses   \OCA\OpenRegister\Controller\Support\EmptyValueStripper
- * @uses   \OCA\OpenRegister\Controller\Support\GeoServices
- * @uses   \OCA\OpenRegister\Controller\Support\LinkedDataServices
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectGovernanceServices
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectRequestParams
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectStore
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectTransfer
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectsControllerServices
- * @covers \OCA\OpenRegister\Controller\Support\MagicMappedTable
- * @covers \OCA\OpenRegister\Controller\Support\ObjectsRouteScope
- * @covers \OCA\OpenRegister\Controller\Support\ObjectsTableRead
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectsExtensions
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Exception\NotAuthorizedException
- * @uses   \OCA\OpenRegister\Exception\RegisterNotFoundException
- * @uses   \OCA\OpenRegister\Exception\SchemaNotFoundException
- * @uses \OCA\OpenRegister\Db\JsonArrayColumn
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectsController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\EmptyValueStripper::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GeoServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\LinkedDataServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectGovernanceServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRequestParams::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectStore::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectTransfer::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectsControllerServices::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\MagicMappedTable::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectsRouteScope::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectsTableRead::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectsExtensions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\RegisterNotFoundException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\SchemaNotFoundException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FormerSlugSignal::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LockTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SoftDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\LazyObjectTransfer::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ObjectsControllerGlobalListGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/objects-global-list-golden.json';
 
@@ -158,7 +168,8 @@ class ObjectsControllerGlobalListGoldenTest extends TestCase {
 			$this->calls[] = ['buildSearchQuery' => $args];
 			return ($setup['query'] ?? ['built' => true]);
 		});
-		$service->method('searchObjectsPaginated')->willReturnCallback(function (...$args) use ($setup): array {
+		$service->method('searchObjectsPaginated')->willReturnCallback(function (array $query = [], bool $_rbac = true, bool $_multitenancy = true, SearchOptions $options = new SearchOptions()) use ($setup): array {
+			$args = [$query, $_rbac, $_multitenancy, $options->deleted, $options->selection->ids, $options->selection->uses, $options->views];
 			$this->calls[] = ['searchObjectsPaginated' => $args];
 			if (($setup['refuse'] ?? false) === true) {
 				throw new NotAuthorizedException('no');
@@ -193,13 +204,12 @@ class ObjectsControllerGlobalListGoldenTest extends TestCase {
 	private function container(array $setup): ContainerInterface {
 		$rows = [];
 		for ($i = 0; $i < ($setup['rows'] ?? 3); $i++) {
-			$row = $this->createMock(ObjectEntity::class);
-			$row->method('jsonSerialize')->willReturn(['n' => $i, 'gone' => null]);
-			$rows[] = $row;
+			$rows[] = $this->serialized(data: ['n' => $i, 'gone' => null]);
 		}
 
 		$mapper = $this->createMock(MagicMapperInterface::class);
-		$mapper->method('searchObjectsInRegisterSchemaTable')->willReturnCallback(function (array $query, Register $register, Schema $schema) use ($rows): array {
+		$mapper->method('searchObjectsInRegisterSchemaTable')->willReturnCallback(function (RegisterSchema $table, array $query) use ($rows): array {
+			[$register, $schema] = [$table->register, $table->schema];
 			$this->calls[] = ['magicSearch' => $query, 'schema' => $schema->getId()];
 			return $rows;
 		});
@@ -236,4 +246,31 @@ class ObjectsControllerGlobalListGoldenTest extends TestCase {
 		$this->assertArrayHasKey($key, self::$golden);
 		$this->assertSame(self::$golden[$key], $actual);
 	}
+
+	/**
+	 * A real ObjectEntity that serializes to the given array.
+	 *
+	 * @param array<string, mixed> $data The serialized form.
+	 *
+	 * @return ObjectEntity
+	 */
+	private function serialized(array $data): ObjectEntity {
+		return new class($data) extends ObjectEntity {
+			/**
+			 * @param array<string, mixed> $serializedForm The serialized form.
+			 */
+			public function __construct(private readonly array $serializedForm) {
+				parent::__construct();
+			}
+
+			/**
+			 * The serialized form this double stands for.
+			 *
+			 * @return array
+			 */
+			public function jsonSerialize(): array {
+				return $this->serializedForm;
+			}
+		};
+	}//end serialized()
 }

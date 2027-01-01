@@ -20,12 +20,12 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+ * @spec openspec/specs/edepot-durable-retry/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Controller\Support\TransferControllerFactory;
 use OCA\OpenRegister\BackgroundJob\TransferExecutionJob;
@@ -73,9 +73,25 @@ class TransferControllerTest extends TestCase {
 			$this->createMock(LoggerInterface::class),
 			$this->listService,
 			$session,
+			null,
+			null,
+			$this->archivistGroups(),
 		);
 
 	}//end setUp()
+
+	/**
+	 * A group manager that puts the signed-in user in the archivaris group.
+	 *
+	 * @return \OCP\IGroupManager
+	 */
+	private function archivistGroups(): \OCP\IGroupManager {
+		$groups = $this->createMock(\OCP\IGroupManager::class);
+		$groups->method('isInGroup')->willReturn(true);
+		$groups->method('isAdmin')->willReturn(false);
+
+		return $groups;
+	}//end archivistGroups()
 
 	/**
 	 * 🔴 THE DECISION THAT MAKES THE FLOW REACHABLE AT ALL.
@@ -227,6 +243,32 @@ class TransferControllerTest extends TestCase {
 		$this->assertSame(1, $dispatched['argument']['attempt']);
 
 	}//end testCreateDispatchesApprovedTransfer()
+
+	/**
+	 * Create does not queue a second execution for a list whose execution is already queued.
+	 *
+	 * Approving a list queues its execution, and the row action that hands an approved list
+	 * over still calls create(): without this check that list would be transferred twice.
+	 *
+	 * @return void
+	 */
+	public function testCreateDoesNotQueueAnExecutionThatIsAlreadyQueued(): void {
+		$this->request->method('getParams')->willReturn(['transferListUuid' => 't1']);
+		$this->recordService->method('loadTransferList')->willReturn(
+			['uuid' => 't1', 'status' => TransferListService::STATUS_APPROVED]
+		);
+
+		$this->jobList->expects($this->once())->method('has')
+			->with(TransferExecutionJob::class, ['transferListId' => 't1', 'attempt' => 1])
+			->willReturn(true);
+		$this->jobList->expects($this->never())->method('add');
+
+		$response = $this->controller->create();
+
+		$this->assertSame(Http::STATUS_ACCEPTED, $response->getStatus());
+		$this->assertSame('queued', $response->getData()['status']);
+
+	}//end testCreateDoesNotQueueAnExecutionThatIsAlreadyQueued()
 
 	/**
 	 * Create refuses a non-approved list (409) and dispatches nothing.

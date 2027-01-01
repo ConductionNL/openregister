@@ -1,7 +1,7 @@
 <?php
 
 /**
- * DbalAggregation — what one DbalObjectSourceProvider::aggregate() call computes:
+ * DbalAggregation — what one DbalObjectSourceProvider::aggregateMetric() call computes:
  * the metric, its field, the filter map and the allowlisted columns.
  *
  * @category Service

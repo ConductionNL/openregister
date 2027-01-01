@@ -29,11 +29,23 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
+/**
+ * Creates the notification subscriptions table.
+ *
+ * @spec openspec/specs/notificatie-engine/spec.md
+ */
 class Version1Date20260502200000 extends SimpleMigrationStep {
+	/**
+	 * The file that describes the notification subscriptions table: its columns in order, the unique user, register
+	 * and schema index, and the user and register-schema indexes.
+	 *
+	 * @var string
+	 */
+	private const TABLE_FILE = __DIR__ . '/notification-subscriptions-table.json';
+
 	/**
 	 * Change the database schema.
 	 *
@@ -42,75 +54,22 @@ class Version1Date20260502200000 extends SimpleMigrationStep {
 	 * @param array<array-key, mixed> $options Migration options
 	 *
 	 * @return null|ISchemaWrapper
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
-		/*
-		 * @var ISchemaWrapper $schema
-		 */
-
 		$schema = $schemaClosure();
 
 		if ($schema->hasTable(tableName: 'openregister_notification_subscriptions') === true) {
 			return $schema;
 		}
 
-		$table = $schema->createTable(tableName: 'openregister_notification_subscriptions');
-
-		$table->addColumn(
-			name: 'id',
-			typeName: Types::BIGINT,
-			options: [
-				'autoincrement' => true,
-				'notnull' => true,
-			]
+		$table = (new MigrationData())->read(file: self::TABLE_FILE);
+		(new TableBlueprint(columns: $table['columns'], indexes: $table['indexes']))->createIn(
+			schema: $schema,
+			tableName: 'openregister_notification_subscriptions'
 		);
-
-		$table->addColumn(
-			name: 'user_id',
-			typeName: Types::STRING,
-			options: [
-				'notnull' => true,
-				'length' => 64,
-				'comment' => 'NC user UID who subscribed',
-			]
-		);
-
-		$table->addColumn(
-			name: 'register_id',
-			typeName: Types::BIGINT,
-			options: [
-				'notnull' => false,
-				'default' => null,
-				'comment' => 'Register being subscribed to (null = schema-only subscription)',
-			]
-		);
-
-		$table->addColumn(
-			name: 'schema_id',
-			typeName: Types::BIGINT,
-			options: [
-				'notnull' => false,
-				'default' => null,
-				'comment' => 'Schema being subscribed to (null = register-wide subscription)',
-			]
-		);
-
-		$table->addColumn(
-			name: 'created',
-			typeName: Types::DATETIME,
-			options: [
-				'notnull' => true,
-				'comment' => 'Subscription timestamp',
-			]
-		);
-
-		$table->setPrimaryKey(columnNames: ['id']);
-		$table->addUniqueIndex(
-			columnNames: ['user_id', 'register_id', 'schema_id'],
-			indexName: 'idx_or_subs_uid_reg_sch'
-		);
-		$table->addIndex(columnNames: ['user_id'], indexName: 'idx_or_subs_user_id');
-		$table->addIndex(columnNames: ['register_id', 'schema_id'], indexName: 'idx_or_subs_reg_sch');
 
 		return $schema;
 	}//end changeSchema()

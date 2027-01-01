@@ -39,7 +39,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Middleware;
 
 use OCA\OpenRegister\Db\TranslationMapperInterface;
-use OCA\OpenRegister\Service\LanguageServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\LanguageServiceInterface;
 use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Middleware;
 use OCP\IRequest;
@@ -53,8 +53,8 @@ use Psr\Log\LoggerInterface;
  *
  * @SuppressWarnings(PHPMD.StaticAccess)
  *
- * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-1
- * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-3
+ * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-resolution-precedence-must-be-query-header-register-default-nl
+ * @spec openspec/specs/i18n-source-of-truth/spec.md#requirement-responses-must-set-x-source-language-header
  */
 class LanguageMiddleware extends Middleware {
 
@@ -96,8 +96,9 @@ class LanguageMiddleware extends Middleware {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 *
-	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-1
+	 * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-resolution-precedence-must-be-query-header-register-default-nl
 	 */
+	#[\Override]
 	public function beforeController($controller, $methodName): void {
 		// Query-parameter overrides take precedence over Accept-Language.
 		$resolvedFromQuery = $this->resolveFromQueryParams();
@@ -121,7 +122,7 @@ class LanguageMiddleware extends Middleware {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-1
+	 * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-resolution-precedence-must-be-query-header-register-default-nl
 	 */
 	private function setPreferredLanguage(string $language, string $source): void {
 		$this->languageService->setPreferredLanguage($language);
@@ -136,7 +137,7 @@ class LanguageMiddleware extends Middleware {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-1
+	 * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-resolution-precedence-must-be-query-header-register-default-nl
 	 */
 	private function applyAcceptLanguage(bool $queryResolved): void {
 		$acceptLanguage = $this->request->getHeader('Accept-Language');
@@ -159,7 +160,7 @@ class LanguageMiddleware extends Middleware {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-1
+	 * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-resolution-precedence-must-be-query-header-register-default-nl
 	 */
 	private function applyTargetLanguage(): void {
 		$method       = strtoupper((string)$this->request->getMethod());
@@ -188,6 +189,7 @@ class LanguageMiddleware extends Middleware {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 */
+	#[\Override]
 	public function afterController($controller, $methodName, Response $response): Response {
 		return $this->withLanguageHeaders(response: $response);
 	}//end afterController()

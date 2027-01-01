@@ -55,6 +55,27 @@ class VocabularyObjectStore {
 	}//end __construct()
 
 	/**
+	 * Create the object for a uri only when none exists; an existing one is left exactly as it is.
+	 *
+	 * Unlike upsertByUri() nothing an administrator edited is overwritten, which is what a seed
+	 * that runs on every upgrade needs.
+	 *
+	 * @param array<string, mixed> $data The object data, with its `uri`.
+	 *
+	 * @return array{status: string, uuid: string} `created` or `present`, and the object's uuid.
+	 *
+	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/tasks.md#3-the-dictionary
+	 */
+	public function createIfMissing(array $data): array {
+		$existing = $this->findByUri(uri: (string)$data['uri']);
+		if ($existing !== null) {
+			return ['status' => 'present', 'uuid' => (string)$existing->getUuid()];
+		}
+
+		return ['status' => 'created', 'uuid' => (string)$this->save(data: $data, uuid: null)->getUuid()];
+	}//end createIfMissing()
+
+	/**
 	 * Create the object for `$data['uri']`, or update it when a compared key changed.
 	 *
 	 * @param array<string,mixed> $data The computed data, including `uri`.
@@ -79,7 +100,7 @@ class VocabularyObjectStore {
 	 * @return array{status: string, uuid: string} status is updated|unchanged.
 	 */
 	private function updateExisting(ObjectEntity $existing, array $data): array {
-		$existingData = ($existing->getObject() ?? []);
+		$existingData = $existing->getObject();
 		$uuid = (string)$existing->getUuid();
 		if ($this->dataChanged(existingData: $existingData, newData: $data) === false) {
 			return ['status' => 'unchanged', 'uuid' => $uuid];
@@ -98,6 +119,8 @@ class VocabularyObjectStore {
 	 * @param string|null $uuid The uuid to update, or null to create.
 	 *
 	 * @return ObjectEntity The saved object.
+	 *
+	 * @spec exclude Vocabulary import plumbing: binds register and schema; no route reaches it.
 	 */
 	public function save(array $data, ?string $uuid): ObjectEntity {
 		return $this->objectService->saveObject(
@@ -197,7 +220,7 @@ class VocabularyObjectStore {
 	 * @return int 1 when the concept was newly deprecated, else 0.
 	 */
 	private function deprecate(ObjectEntity $entity, array $seenUris): int {
-		$data = ($entity->getObject() ?? []);
+		$data = $entity->getObject();
 		if ($this->staysCurrent(data: $data, seenUris: $seenUris) === true) {
 			return 0;
 		}

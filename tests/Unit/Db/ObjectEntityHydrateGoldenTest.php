@@ -20,15 +20,17 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
 /**
  * Golden hydration for ObjectEntity.
- *
- * @covers \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\EmptyJsonHydration
  */
+#[CoversClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EmptyJsonHydration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 final class ObjectEntityHydrateGoldenTest extends TestCase {
 
 	/**

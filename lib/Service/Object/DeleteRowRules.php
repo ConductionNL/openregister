@@ -83,8 +83,6 @@ final class DeleteRowRules {
 	 * @throws AppendOnlyException When the schema is append-only.
 	 * @throws \Exception When the row is consumed shared master data, or the caller may not delete it.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is the static scope of an acting organisation.
-	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function assertDeletable(ObjectEntity $row, RegisterSchema $table, DeleteCaller $caller): void {
@@ -96,7 +94,7 @@ final class DeleteRowRules {
 			throw self::appendOnlyRefusal(schema: $table->schema);
 		}
 
-		if ($caller->rbac === true || OrganisationContext::multitenancy(requested: $caller->multitenancy) === true) {
+		if ($caller->rbac === true || (new OrganisationContext())->multitenancy(requested: $caller->multitenancy) === true) {
 			$this->assertNotConsumed(table: $table);
 		}
 

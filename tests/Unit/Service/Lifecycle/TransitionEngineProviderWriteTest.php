@@ -25,7 +25,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Lifecycle;
+namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -50,9 +50,6 @@ use Psr\Container\NotFoundExceptionInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Service\Lifecycle\TransitionEngine
- */
 class TransitionEngineProviderWriteTest extends TestCase {
 	private const CASE = '00000000-0000-0000-0000-0000000000aa';
 
@@ -82,12 +79,12 @@ class TransitionEngineProviderWriteTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->actions = new LifecycleActionContext();
 
-		$this->engine = new TransitionEngine(
+		$this->engine = new TransitionEngine(new \OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices(
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionSubjects($this->objectService, new \OCA\OpenRegister\Db\SchemaCatalog($this->createMock(RegisterMapper::class), $this->schemaMapper, $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class))),
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionDispatch($this->dispatcher, new LifecycleWriteBoundary($this->actions), $this->registry),
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionPlatform($this->createMock(IUserSession::class), $this->appConfig(), $this->logger),
 			$this->permission()
-		);
+		));
 	}//end setUp()
 
 	/**
@@ -154,8 +151,8 @@ class TransitionEngineProviderWriteTest extends TestCase {
 				}
 			);
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn(['x-openregister-lifecycle' => $annotation]);
+		$schema = new Schema();
+		$schema->setConfiguration(['x-openregister-lifecycle' => $annotation]);
 		$this->schemaMapper->method('find')->willReturn($schema);
 	}//end wire()
 
@@ -334,12 +331,12 @@ class TransitionEngineProviderWriteTest extends TestCase {
 		$serverContainer = $this->createMock(\OCP\IServerContainer::class);
 		$serverContainer->method('get')->willThrowException($notFound);
 
-		$engine = new TransitionEngine(
+		$engine = new TransitionEngine(new \OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices(
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionSubjects($this->objectService, new \OCA\OpenRegister\Db\SchemaCatalog($this->createMock(RegisterMapper::class), $this->schemaMapper, $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class))),
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionDispatch($this->dispatcher, new LifecycleWriteBoundary(new LifecycleActionContext()), new LifecycleActionProviderRegistry(new \OCA\OpenRegister\Service\Lifecycle\ContainerLookup($container, $serverContainer, $this->logger))),
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionPlatform($this->createMock(IUserSession::class), $this->appConfig(), $this->logger),
 			$this->permission()
-		);
+		));
 
 		$this->wire($this->caseObject(), $this->providerAnnotation());
 
@@ -363,9 +360,8 @@ class TransitionEngineProviderWriteTest extends TestCase {
 					return (array_shift($answers) ?? null);
 				}
 			);
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')
-			->willReturn(['x-openregister-lifecycle' => $this->providerAnnotation()]);
+		$schema = new Schema();
+		$schema->setConfiguration(['x-openregister-lifecycle' => $this->providerAnnotation()]);
 		$this->schemaMapper->method('find')->willReturn($schema);
 
 		$this->provider()->method('execute')->willReturn([]);
@@ -446,6 +442,23 @@ class TransitionEngineProviderWriteTest extends TestCase {
 
 		$this->engine->transition(self::CASE, self::ACTION);
 	}//end testASchemaWithoutAProviderIsUnaffected()
+
+	/**
+	 * A declared static transition is refused from a state it does not leave,
+	 * naming the action and the current state, and nothing is saved.
+	 */
+	public function testAStaticTransitionIsRefusedFromAStateItDoesNotLeave(): void {
+		$annotation = ['field' => 'status', 'transitions' => [
+			'goedkeuren' => ['from' => ['nieuw'], 'to' => 'afgehandeld'],
+		]];
+		$this->wire($this->caseObject(), $annotation);
+		$this->objectService->expects($this->never())->method('saveObject');
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Transition "goedkeuren" is not allowed from current state "in-behandeling".');
+
+		$this->engine->transition(self::CASE, 'goedkeuren');
+	}//end testAStaticTransitionIsRefusedFromAStateItDoesNotLeave()
 
 	/**
 	 * An EMPTY `provider` string declares no provider, so it must not be

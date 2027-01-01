@@ -74,6 +74,7 @@ class ConceptDeleteGuard implements ConceptDeleteGuardInterface {
 	 *
 	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
+	#[\Override]
 	public function isConcept(Schema $schema): bool {
 		return ((string)$schema->getSlug() === VocabularyImporterInterface::SCHEMA_CONCEPT);
 	}//end isConcept()
@@ -87,6 +88,7 @@ class ConceptDeleteGuard implements ConceptDeleteGuardInterface {
 	 *
 	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
+	#[\Override]
 	public function isSystemDefined(array $concept): bool {
 		return $this->lifecycle->isSystemDefined(concept: $concept);
 	}//end isSystemDefined()
@@ -106,6 +108,7 @@ class ConceptDeleteGuard implements ConceptDeleteGuardInterface {
 	 *
 	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
+	#[\Override]
 	public function usage(array $concept, string $schemeUri): array {
 		$holding = ConceptHolding::fromConcept(concept: $concept, schemeUri: $schemeUri);
 		if ($holding->isAnonymous() === true) {
@@ -174,7 +177,7 @@ class ConceptDeleteGuard implements ConceptDeleteGuardInterface {
 	 */
 	private function holdersInSchema(Schema $schema, ConceptHolding $holding): array {
 		$holders = [];
-		$declarations = $this->tables->declarations->fromProperties(properties: ($schema->getProperties() ?? []));
+		$declarations = $this->tables->declarations->fromProperties(properties: $schema->getProperties());
 		foreach ($declarations as $property => $declaration) {
 			$stored = $this->storedValue(declaration: $declaration, holding: $holding);
 			if ($stored === null) {
@@ -229,13 +232,9 @@ class ConceptDeleteGuard implements ConceptDeleteGuardInterface {
 	 *
 	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
+	#[\Override]
 	public function inUseMessage(array $concept, array $usage): string {
 		$label = trim((string)($concept['uri'] ?? 'this value'));
-
-		$where = [];
-		foreach (($usage['holders'] ?? []) as $holder) {
-			$where[] = sprintf('%s.%s (%d)', $holder['schema'], $holder['property'], $holder['count']);
-		}
 
 		$message = sprintf(
 			'The value "%s" is held by %d object(s) and cannot be deleted. Close its '
@@ -244,12 +243,28 @@ class ConceptDeleteGuard implements ConceptDeleteGuardInterface {
 			(int)($usage['count'] ?? 0)
 		);
 
-		if ($where !== []) {
-			$message .= ' Held on: ' . implode(', ', $where) . '.';
+		return $message . self::heldOn(usage: $usage);
+	}//end inUseMessage()
+
+	/**
+	 * The sentence naming where a value is held (schema.property and count), or nothing when the usage names no holders.
+	 *
+	 * @param array<string, mixed> $usage The usage, with its holders.
+	 *
+	 * @return string The sentence with a leading space, or an empty string.
+	 */
+	private static function heldOn(array $usage): string {
+		$where = [];
+		foreach (($usage['holders'] ?? []) as $holder) {
+			$where[] = sprintf('%s.%s (%d)', $holder['schema'], $holder['property'], $holder['count']);
 		}
 
-		return $message;
-	}//end inUseMessage()
+		if ($where === []) {
+			return '';
+		}
+
+		return ' Held on: ' . implode(', ', $where) . '.';
+	}//end heldOn()
 
 	/**
 	 * The refusal, in words, for a value the product defines.
@@ -260,6 +275,7 @@ class ConceptDeleteGuard implements ConceptDeleteGuardInterface {
 	 *
 	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
+	#[\Override]
 	public function systemDefinedMessage(array $concept): string {
 		return sprintf(
 			'The value "%s" is defined by the system and cannot be deleted. Close its validity window to retire it instead.',

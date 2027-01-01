@@ -100,6 +100,7 @@ final class SyncScheduleService implements SyncScheduleInterface {
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
+	#[\Override]
 	public function selectDueSources(array $sources, DateTimeInterface $now): array {
 		$due = [];
 		foreach ($sources as $source) {

@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigShape;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -85,9 +86,7 @@ class ExampleSetConfigShapeBehaviourTest extends TestCase {
 		];
 	}//end unwritable()
 
-	/**
-	 * @dataProvider unwritable
-	 */
+	#[DataProvider('unwritable')]
 	public function testAConfigNeedsAKeyAndAValueOrGenerate(array $entry): void {
 		$this->expectRefusal('alpha/demo.json: app config 0 needs a key and a value, or generate: true.');
 
@@ -95,9 +94,75 @@ class ExampleSetConfigShapeBehaviourTest extends TestCase {
 	}
 
 	public function testAnUnsupportedTypeIsRefused(): void {
-		$this->expectRefusal('alpha/demo.json: app config 0 has type "bool"; a set writes string or int.');
+		$this->expectRefusal('alpha/demo.json: app config 0 has type "float"; a set writes string, int or bool.');
 
-		self::shape()->appConfig(0, ['key' => 'k', 'value' => '1', 'type' => 'bool']);
+		self::shape()->appConfig(0, ['key' => 'k', 'value' => '1', 'type' => 'float']);
+	}
+
+	/**
+	 * @spec openspec/changes/example-set-nextcloud-settings/specs/example-sets/spec.md#requirement-an-app-config-entry-may-name-its-type
+	 */
+	public function testABoolIsShapedAsTrueOrFalse(): void {
+		$this->assertSame('false', self::shape()->appConfig(0, ['key' => 'k', 'value' => false, 'type' => 'bool'])['value']);
+		$this->assertSame('true', self::shape()->appConfig(0, ['key' => 'k', 'value' => '1', 'type' => 'bool'])['value']);
+	}
+
+	public function testABoolThatIsNoBoolIsRefused(): void {
+		$this->expectRefusal('alpha/demo.json: app config 0 ("k") is a boolean; its value is not.');
+
+		self::shape()->appConfig(0, ['key' => 'k', 'value' => 'yes', 'type' => 'bool']);
+	}
+
+	public function testAGeneratedBoolIsRefused(): void {
+		$this->expectRefusal('alpha/demo.json: app config 0 ("k") is a boolean; a set generates only text.');
+
+		self::shape()->appConfig(0, ['key' => 'k', 'generate' => true, 'type' => 'bool']);
+	}
+
+	/**
+	 * @spec openspec/changes/example-set-nextcloud-settings/specs/example-sets/spec.md#requirement-the-sets-own-file-may-set-a-fixed-list-of-nextclouds-own-settings-req-exs-029
+	 */
+	public function testTheSetsOwnFileMayNameAListedNextcloudKey(): void {
+		$shape = new ExampleSetConfigShape(app: 'openregister', file: 'openregister/demo.json');
+
+		$this->assertSame(
+			['key' => 'wizard_enabled', 'value' => 'false', 'generate' => false, 'type' => 'bool', 'atLeast' => false, 'app' => 'firstrunwizard'],
+			$shape->appConfig(0, ['app' => 'firstrunwizard', 'key' => 'wizard_enabled', 'value' => false])
+		);
+		$this->assertSame(
+			['user' => '', 'key' => 'lat', 'value' => '51.8', 'everyone' => true, 'app' => 'weather_status'],
+			$shape->userPreference(0, ['app' => 'weather_status', 'key' => 'lat', 'value' => '51.8', 'everyone' => true])
+		);
+	}
+
+	/**
+	 * @spec openspec/changes/example-set-nextcloud-settings/specs/example-sets/spec.md#requirement-the-sets-own-file-may-set-a-fixed-list-of-nextclouds-own-settings-req-exs-029
+	 */
+	public function testAListedKeyIsRefusedInAnotherAppsFragment(): void {
+		$this->expectRefusal('alpha/demo.json: app config 0 is for "firstrunwizard"; a fragment sets only its own app\'s config.');
+
+		self::shape()->appConfig(0, ['app' => 'firstrunwizard', 'key' => 'wizard_enabled', 'value' => false]);
+	}
+
+	/**
+	 * @spec openspec/changes/example-set-nextcloud-settings/specs/example-sets/spec.md#requirement-the-sets-own-file-may-set-a-fixed-list-of-nextclouds-own-settings-req-exs-029
+	 */
+	public function testAKeyOffTheListIsRefusedInTheSetsOwnFile(): void {
+		$this->expectRefusal('openregister/demo.json: app config 0 is for "theming"; a fragment sets only its own app\'s config.');
+
+		(new ExampleSetConfigShape(app: 'openregister', file: 'openregister/demo.json'))->appConfig(0, ['app' => 'theming', 'key' => 'name', 'value' => 'x']);
+	}
+
+	public function testAListedKeyKeepsItsType(): void {
+		$this->expectRefusal('openregister/demo.json: app config 0 ("wizard_enabled") is kept as bool by Nextcloud, not string.');
+
+		(new ExampleSetConfigShape(app: 'openregister', file: 'openregister/demo.json'))->appConfig(0, ['app' => 'firstrunwizard', 'key' => 'wizard_enabled', 'value' => 'no', 'type' => 'string']);
+	}
+
+	public function testAPreferenceOffTheListIsRefusedInTheSetsOwnFile(): void {
+		$this->expectRefusal('openregister/demo.json: user preference 0 is for "weather_status"; a fragment sets only its own app\'s preferences.');
+
+		(new ExampleSetConfigShape(app: 'openregister', file: 'openregister/demo.json'))->userPreference(0, ['app' => 'weather_status', 'user' => 'u', 'key' => 'favorites', 'value' => '[]']);
 	}
 
 	public function testANonIntegerValueOfAnIntIsRefused(): void {
@@ -144,9 +209,7 @@ class ExampleSetConfigShapeBehaviourTest extends TestCase {
 		];
 	}//end incompletePreferences()
 
-	/**
-	 * @dataProvider incompletePreferences
-	 */
+	#[DataProvider('incompletePreferences')]
 	public function testAPreferenceNeedsAUserAKeyAndAValue(array $entry): void {
 		$this->expectRefusal('alpha/demo.json: user preference 0 needs a user, a key and a value.');
 

@@ -48,31 +48,36 @@ use OCA\OpenRegister\Service\Task\TaskFormSubjectWriter;
 use OCA\OpenRegister\Service\Task\TaskFormSubmission;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
-/**
- * @covers \OCA\OpenRegister\Service\Task\TaskFormSubjectWriter
- * @covers \OCA\OpenRegister\Service\Task\TaskFormInlineSave
- * @uses \OCA\OpenRegister\Service\Task\TaskFormSubmission
- * @uses \OCA\OpenRegister\Service\Task\TaskSubjectTransition
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Exception\HookStoppedException
- * @uses \OCA\OpenRegister\Exception\InvalidTransitionInputException
- * @uses \OCA\OpenRegister\Exception\TaskFormRefusedException
- * @uses \OCA\OpenRegister\Exception\ValidationException
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunFrame
- * @uses \OCA\OpenRegister\Service\WriteCause
- */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskFormSubjectWriter::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskFormInlineSave::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskFormObjectSave::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskFormSubmission::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskSubjectTransition::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\HookStoppedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\InvalidTransitionInputException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\TaskFormRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LockTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SoftDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\LifecycleSubjectNotFoundException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
 class TaskFormSubjectWriterTest extends TestCase {
 
 	private TransitionEngine&MockObject $engine;
@@ -179,6 +184,84 @@ class TaskFormSubjectWriterTest extends TestCase {
 		$this->runContext->expects($this->once())->method('push')->with(new FlowRunFrame(null, 'task-form', 0));
 
 		$this->writer->write(new TaskFormSubmission(self::task('obj-1', '  '), ['title' => 'New'], null), self::fieldForm());
+	}
+
+	public function testAnAnswerFieldIsReturnedAndNotWrittenToTheSubject(): void {
+		$form = ['kind' => 'fields', 'fields' => [
+			['field' => 'title', 'required' => true],
+			['field' => 'returnToStep', 'required' => false, 'answer' => true],
+		]];
+		$this->engine->expects($this->once())->method('resolveTransitionInputs')
+			->with(
+				[['field' => 'title', 'required' => true], ['field' => 'returnToStep', 'required' => false]],
+				['title' => 'New', 'returnToStep' => 1],
+				'complete'
+			)
+			->willReturn(['title' => 'New', 'returnToStep' => 1]);
+		$this->objects->method('find')->willReturn(self::subject());
+		$this->objects->expects($this->once())->method('saveObject')
+			->with(['title' => 'New', 'keep' => 1, 'id' => 'obj-1'], $this->anything(), true, true)
+			->willReturn(self::subject());
+
+		$answers = $this->writer->write(new TaskFormSubmission(self::task(), ['title' => 'New', 'returnToStep' => 1], null), $form);
+
+		$this->assertSame(['returnToStep' => 1], $answers);
+	}
+
+	public function testAFormOfAnswersOnlyNeverTouchesTheSubject(): void {
+		$form = ['kind' => 'fields', 'fields' => [['field' => 'returnToStep', 'required' => false, 'answer' => true]]];
+		$this->engine->method('resolveTransitionInputs')->willReturn(['returnToStep' => 2]);
+		$this->objects->expects($this->never())->method('find');
+		$this->objects->expects($this->never())->method('saveObject');
+
+		$answers = $this->writer->write(new TaskFormSubmission(self::task(), ['returnToStep' => 2], null), $form);
+
+		$this->assertSame(['returnToStep' => 2], $answers);
+	}
+
+	public function testAFormOfAnswersOnlyNeedsNoSubject(): void {
+		$form = ['kind' => 'fields', 'fields' => [['field' => 'returnToStep', 'required' => true, 'answer' => true]]];
+		$this->engine->expects($this->once())->method('resolveTransitionInputs')->willReturn(['returnToStep' => 1]);
+		$this->objects->expects($this->never())->method('saveObject');
+
+		$answers = $this->writer->write(new TaskFormSubmission(self::task(null), ['returnToStep' => 1], null), $form);
+
+		$this->assertSame(['returnToStep' => 1], $answers);
+	}
+
+	public function testAMixedFormWithoutASubjectIsStillRefused(): void {
+		$form = ['kind' => 'fields', 'fields' => [['field' => 'title', 'required' => false], ['field' => 'returnToStep', 'required' => false, 'answer' => true]]];
+		$this->engine->expects($this->never())->method('resolveTransitionInputs');
+
+		$refused = $this->refusalOf(fn () => $this->writer->write(new TaskFormSubmission(self::task(''), ['returnToStep' => 1], null), $form));
+
+		$this->assertSame(TaskFormRefusedException::KIND_NO_SUBJECT, $refused->getKind());
+	}
+
+	public function testAnActionFormWithoutASubjectIsRefused(): void {
+		$this->engine->expects($this->never())->method('resolveTransitionInputs');
+
+		$refused = $this->refusalOf(fn () => $this->writer->write(new TaskFormSubmission(self::task(''), ['title' => 'x'], null), self::fieldForm('approve')));
+
+		$this->assertSame(TaskFormRefusedException::KIND_NO_SUBJECT, $refused->getKind());
+	}
+
+	public function testAnUndeclaredValueIsRefusedOnAnAnswersForm(): void {
+		$form = ['kind' => 'fields', 'fields' => [['field' => 'returnToStep', 'required' => false, 'answer' => true]]];
+		$this->engine->method('resolveTransitionInputs')->willThrowException(new InvalidTransitionInputException('undeclared input', ['title']));
+		$this->objects->expects($this->never())->method('saveObject');
+
+		$refused = $this->refusalOf(fn () => $this->writer->write(new TaskFormSubmission(self::task(), ['title' => 'x'], null), $form));
+
+		$this->assertSame(TaskFormRefusedException::KIND_UNDECLARED, $refused->getKind());
+	}
+
+	public function testAnInlineFormWithoutAnswerFieldsReturnsNoAnswers(): void {
+		$this->engine->method('resolveTransitionInputs')->willReturn(['title' => 'New']);
+		$this->objects->method('find')->willReturn(self::subject());
+		$this->objects->method('saveObject')->willReturn(self::subject());
+
+		$this->assertSame([], $this->writer->write(new TaskFormSubmission(self::task(), ['title' => 'New'], null), self::fieldForm()));
 	}
 
 	public function testNothingAcceptedMeansNothingWritten(): void {

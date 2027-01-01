@@ -42,24 +42,26 @@ use OCA\OpenRegister\Service\OpenProjectLinkService;
 use OCP\App\IAppManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\OpenProjectLinkService
- * @uses \OCA\OpenRegister\Db\OpenProjectLink
- * @uses \OCA\OpenRegister\Exception\ProviderUnavailableException
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Service\Integration\UpstreamRequest
- * @uses \OCA\OpenRegister\Service\LinkServiceRuntime
- * @uses \OCA\OpenRegister\Service\LinkTarget
- * @uses \OCA\OpenRegister\Service\WorkPackageDraft
- * @uses \OCA\OpenRegister\Support\FleetAppId
- * @uses \OCA\OpenRegister\Support\FleetApp\FleetAppCatalogue
- * @uses \OCA\OpenRegister\Support\FleetApp\FleetAppProbe
- */
+#[CoversClass(\OCA\OpenRegister\Service\OpenProjectLinkService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\OpenProjectLink::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ProviderUnavailableException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\UpstreamRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WorkPackageDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FleetAppId::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FleetApp\FleetAppCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FleetApp\FleetAppProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationProviderInvoker::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Compat\ImplementationForm::class)]
 class OpenProjectLinkServiceRefactorGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/openproject-link-service-golden.json';

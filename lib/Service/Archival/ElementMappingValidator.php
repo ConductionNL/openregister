@@ -32,7 +32,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 
 declare(strict_types=1);
@@ -90,14 +90,13 @@ class ElementMappingValidator implements ElementMappingValidatorInterface {
 	 *
 	 * @return array<int, array{code: string, message: string}> The errors, empty when the mapping is sound.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	public function validate(array $mapping, array $properties): array {
 		if ($mapping === []) {
-			$message = 'The MDTO mapping is declared but empty. Remove the key, or map the elements MDTO demands.';
-			return [$this->error(code: 'mdto-mapping-empty', message: $message)];
+			return [$this->emptyMappingError()];
 		}
-
 		try {
 			$known = $this->catalogue->elements();
 			$mandatory = $this->catalogue->mandatory();
@@ -107,9 +106,19 @@ class ElementMappingValidator implements ElementMappingValidatorInterface {
 
 		$run = new MdtoMappingRun(known: $known, properties: $properties);
 		$errors = $this->entryErrors(mapping: $mapping, run: $run);
-
 		return array_merge($errors, $this->missingMandatory(mapping: $mapping, mandatory: $mandatory));
 	}//end validate()
+
+	/**
+	 * The error for a mapping that is declared but empty.
+	 *
+	 * @return array{code: string, message: string} The error.
+	 */
+	private function emptyMappingError(): array {
+		$message = 'The MDTO mapping is declared but empty. Remove the key, or map the elements MDTO demands.';
+
+		return $this->error(code: 'mdto-mapping-empty', message: $message);
+	}//end emptyMappingError()
 
 	/**
 	 * Check every entry of the mapping, in the order it was written.

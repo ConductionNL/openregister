@@ -29,7 +29,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
+ * @spec openspec/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCA\OpenRegister\Service\Flow\FlowResumeState;
 /**
  * Request-scoped holder of writeOnly action inputs.
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
+ * @spec openspec/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
  */
 final class ObjectActionSecrets {
 
@@ -94,9 +94,9 @@ final class ObjectActionSecrets {
 	 *
 	 * @return string The reference.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
+	 * @spec openspec/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
 	 */
-	public static function hold(array $values): string {
+	public function hold(array $values): string {
 		$ref = bin2hex(random_bytes(16));
 		self::$held[$ref] = $values;
 
@@ -110,9 +110,9 @@ final class ObjectActionSecrets {
 	 *
 	 * @return array<string, mixed> The values.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
+	 * @spec openspec/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
 	 */
-	public static function read(mixed $ref): array {
+	public function read(mixed $ref): array {
 		if (is_string($ref) === false) {
 			return [];
 		}
@@ -133,10 +133,10 @@ final class ObjectActionSecrets {
 	 *
 	 * @return array<int|string, mixed> The items.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
+	 * @spec openspec/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
 	 */
-	public static function redactItems(array $items, mixed $ref): array {
-		$names = array_keys(self::read(ref: $ref));
+	public function redactItems(array $items, mixed $ref): array {
+		$names = array_keys($this->read(ref: $ref));
 		if ($names === []) {
 			return $items;
 		}
@@ -146,7 +146,7 @@ final class ObjectActionSecrets {
 				continue;
 			}
 
-			$items[$index] = self::redactedInputs(item: $item, names: $names);
+			$items[$index] = $this->redactedInputs(item: $item, names: $names);
 		}
 
 		return $items;
@@ -160,7 +160,7 @@ final class ObjectActionSecrets {
 	 *
 	 * @return array<string, mixed> The redacted item.
 	 */
-	private static function redactedInputs(array $item, array $names): array {
+	private function redactedInputs(array $item, array $names): array {
 		foreach ($names as $name) {
 			if (array_key_exists($name, $item['json']['inputs']) === true) {
 				$item['json']['inputs'][$name] = self::REDACTED;
@@ -178,13 +178,13 @@ final class ObjectActionSecrets {
 	 *
 	 * @return array<int, mixed> The entries.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
+	 * @spec openspec/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
 	 */
-	public static function redactLog(array $log, mixed $ref): array {
+	public function redactLog(array $log, mixed $ref): array {
 		foreach ($log as $index => $entry) {
 			foreach (['input', 'output'] as $side) {
 				if (is_array($entry) === true && is_array($entry[$side]['items'] ?? null) === true) {
-					$entry[$side]['items'] = self::redactItems(items: $entry[$side]['items'], ref: $ref);
+					$entry[$side]['items'] = $this->redactItems(items: $entry[$side]['items'], ref: $ref);
 				}
 			}
 
@@ -207,14 +207,14 @@ final class ObjectActionSecrets {
 	 *
 	 * @return string|null The text.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
+	 * @spec openspec/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
 	 */
-	public static function redactText(?string $text, mixed $ref): ?string {
+	public function redactText(?string $text, mixed $ref): ?string {
 		if ($text === null) {
 			return null;
 		}
 
-		foreach (self::copyableSecrets(ref: $ref) as $secret) {
+		foreach ($this->copyableSecrets(ref: $ref) as $secret) {
 			$pattern = '/(?<![A-Za-z0-9])' . preg_quote($secret, '/') . '(?![A-Za-z0-9])/';
 			$text    = (string)preg_replace($pattern, self::REDACTED, $text);
 		}
@@ -238,15 +238,15 @@ final class ObjectActionSecrets {
 	 *
 	 * @return mixed The data.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
+	 * @spec openspec/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
 	 */
-	public static function redactCopies(mixed $data, mixed $ref): mixed {
-		$secrets = self::copyableSecrets(ref: $ref);
+	public function redactCopies(mixed $data, mixed $ref): mixed {
+		$secrets = $this->copyableSecrets(ref: $ref);
 		if ($secrets === []) {
 			return $data;
 		}
 
-		return self::replaceCopies(data: $data, copies: new SecretCopies(secrets: $secrets, numbers: self::numericSecrets(ref: $ref)));
+		return $this->replaceCopies(data: $data, copies: new SecretCopies(secrets: $secrets, numbers: $this->numericSecrets(ref: $ref)));
 	}//end redactCopies()
 
 	/**
@@ -258,9 +258,9 @@ final class ObjectActionSecrets {
 	 *
 	 * @return array<int, string>
 	 */
-	private static function numericSecrets(mixed $ref): array {
+	private function numericSecrets(mixed $ref): array {
 		$numbers = [];
-		foreach (self::read(ref: $ref) as $value) {
+		foreach ($this->read(ref: $ref) as $value) {
 			if ((is_int($value) === true || is_float($value) === true) && strlen((string)$value) >= self::MIN_EMBEDDED_LENGTH) {
 				$numbers[] = (string)$value;
 			}
@@ -277,8 +277,8 @@ final class ObjectActionSecrets {
 	 *
 	 * @return mixed The data.
 	 */
-	private static function replaceCopies(mixed $data, SecretCopies $copies): mixed {
-		if (self::isSecretCopy(data: $data, copies: $copies) === true) {
+	private function replaceCopies(mixed $data, SecretCopies $copies): mixed {
+		if ($this->isSecretCopy(data: $data, copies: $copies) === true) {
 			return self::REDACTED;
 		}
 
@@ -292,7 +292,7 @@ final class ObjectActionSecrets {
 				continue;
 			}
 
-			$data[$key] = self::replaceCopies(data: $value, copies: $copies);
+			$data[$key] = $this->replaceCopies(data: $value, copies: $copies);
 		}
 
 		return $data;
@@ -306,7 +306,7 @@ final class ObjectActionSecrets {
 	 *
 	 * @return boolean Whether it must be redacted.
 	 */
-	private static function isSecretCopy(mixed $data, SecretCopies $copies): bool {
+	private function isSecretCopy(mixed $data, SecretCopies $copies): bool {
 		if (is_string($data) === true && in_array($data, $copies->secrets, true) === true) {
 			return true;
 		}
@@ -321,10 +321,10 @@ final class ObjectActionSecrets {
 	 *
 	 * @return array<int, string>
 	 */
-	private static function copyableSecrets(mixed $ref): array {
+	private function copyableSecrets(mixed $ref): array {
 		return array_values(
 			array_filter(
-				self::secretStrings(ref: $ref),
+				$this->secretStrings(ref: $ref),
 				static fn (string $secret): bool => strlen($secret) >= self::MIN_EMBEDDED_LENGTH
 			)
 		);
@@ -337,10 +337,10 @@ final class ObjectActionSecrets {
 	 *
 	 * @return array<int, string>
 	 */
-	private static function secretStrings(mixed $ref): array {
+	private function secretStrings(mixed $ref): array {
 		$secrets = [];
-		foreach (self::read(ref: $ref) as $value) {
-			if ((is_string($value) === true || is_int($value) === true || is_float($value) === true) && (string)$value !== '') {
+		foreach ($this->read(ref: $ref) as $value) {
+			if (self::isSecretString(value: $value) === true) {
 				$secrets[] = (string)$value;
 			}
 		}
@@ -349,15 +349,30 @@ final class ObjectActionSecrets {
 	}//end secretStrings()
 
 	/**
+	 * Whether a held value is a scalar that reads as a non-empty string.
+	 *
+	 * @param mixed $value The held value.
+	 *
+	 * @return bool True for a non-empty string, an int or a float.
+	 */
+	private static function isSecretString(mixed $value): bool {
+		if (is_string($value) === false && is_int($value) === false && is_float($value) === false) {
+			return false;
+		}
+
+		return (string)$value !== '';
+	}//end isSecretString()
+
+	/**
 	 * Forget the values held under a reference.
 	 *
 	 * @param string $ref The reference.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
+	 * @spec openspec/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
 	 */
-	public static function release(string $ref): void {
+	public function release(string $ref): void {
 		unset(self::$held[$ref]);
 	}//end release()
 }//end class

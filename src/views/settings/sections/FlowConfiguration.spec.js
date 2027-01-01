@@ -1,16 +1,23 @@
-/**
+/*!
  * FlowConfiguration: loads the flow defaults into a local form and saves them as numbers.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
+import SettingsSection from '../../../components/shared/SettingsSection.vue'
 import FlowConfiguration from './FlowConfiguration.vue'
 import { useSettingsStore } from '../../../store/settings.js'
 
 jest.mock('../../../store/settings.js', () => {
 	const { reactive } = require('vue')
-	const store = reactive({ saving: false, flowOptions: {}, loadFlowSettings: jest.fn(), updateFlowSettings: jest.fn() })
+	const store = reactive({
+		saving: false,
+		flowOptions: {},
+		loadFlowSettings: jest.fn(),
+		updateFlowSettings: jest.fn(),
+	})
 	return { useSettingsStore: () => store }
 })
 jest.mock('@nextcloud/vue', () => mockLibrary())
@@ -29,7 +36,11 @@ function mockStub(name) {
 		inheritAttrs: false,
 		render() {
 			const slots = Object.values(this.$slots).map((s) => s({}))
-			return h('div', { ...this.$attrs, class: [`stub-${name}`, this.$attrs.class] }, slots)
+			return h(
+				'div',
+				{ ...this.$attrs, class: [`stub-${name}`, this.$attrs.class] },
+				slots,
+			)
 		},
 	}
 }
@@ -41,14 +52,17 @@ function mockStub(name) {
  */
 function mockLibrary() {
 	const made = {}
-	return new Proxy({ __esModule: true }, {
-		get(target, key) {
-			if (key in target || typeof key !== 'string') return target[key]
-			made[key] = made[key] || mockStub(key)
-			return made[key]
+	return new Proxy(
+		{ __esModule: true },
+		{
+			get(target, key) {
+				if (key in target || typeof key !== 'string') return target[key]
+				made[key] = made[key] || mockStub(key)
+				return made[key]
+			},
+			has: () => true,
 		},
-		has: () => true,
-	})
+	)
 }
 
 /**
@@ -57,7 +71,9 @@ function mockLibrary() {
  * @return {Promise<object>} The wrapper.
  */
 async function mountIt() {
-	const wrapper = mount(FlowConfiguration, { global: { mocks: { t: (app, text) => text } } })
+	const wrapper = mount(FlowConfiguration, {
+		global: { mocks: { t: (app, text) => text } },
+	})
 	await flushPromises()
 	return wrapper
 }
@@ -73,10 +89,16 @@ describe('FlowConfiguration', () => {
 	})
 
 	it('loads the flow settings and merges them over the defaults', async () => {
-		store.loadFlowSettings.mockImplementation(async () => { store.flowOptions = { retentionDays: 7, killSwitch: true } })
+		store.loadFlowSettings.mockImplementation(async () => {
+			store.flowOptions = { retentionDays: 7, killSwitch: true }
+		})
 		const wrapper = await mountIt()
 		expect(store.loadFlowSettings).toHaveBeenCalled()
-		expect(wrapper.vm.form).toEqual({ retentionDays: 7, auditEnabled: false, killSwitch: true })
+		expect(wrapper.vm.form).toEqual({
+			retentionDays: 7,
+			auditEnabled: false,
+			killSwitch: true,
+		})
 		expect(wrapper.find('.stub-NcNoteCard').exists()).toBe(true)
 	})
 
@@ -90,7 +112,11 @@ describe('FlowConfiguration', () => {
 		wrapper.vm.form.retentionDays = '14'
 		wrapper.vm.form.auditEnabled = true
 		await wrapper.find('.stub-NcButton').trigger('click')
-		expect(store.updateFlowSettings).toHaveBeenCalledWith({ retentionDays: 14, auditEnabled: true, killSwitch: false })
+		expect(store.updateFlowSettings).toHaveBeenCalledWith({
+			retentionDays: 14,
+			auditEnabled: true,
+			killSwitch: false,
+		})
 	})
 
 	it('disables the button and shows Saving while saving', async () => {
@@ -99,5 +125,14 @@ describe('FlowConfiguration', () => {
 		const button = wrapper.find('.stub-NcButton')
 		expect(button.attributes('disabled')).toBeDefined()
 		expect(button.text()).toBe('Saving…')
+	})
+
+	// @spec openspec/specs/admin-settings/spec.md (1.5)
+	it('is a settings section card titled Flows, like every other section of its tab', async () => {
+		const wrapper = await mountIt()
+		const card = wrapper.findComponent(SettingsSection)
+		expect(card.exists()).toBe(true)
+		expect(card.props('name')).toBe('Flows')
+		expect(wrapper.find('h3').exists()).toBe(false)
 	})
 })

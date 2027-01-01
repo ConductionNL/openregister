@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications;
 
+use OCA\OpenRegister\Notification\NotifierRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
@@ -36,9 +37,13 @@ final class NotificationsRegistrar {
 	/**
 	 * The interfaces callers outside the component type against, bound to their class.
 	 *
-	 * @var array<class-string, class-string>
+	 * @return array<class-string, class-string>
+	 *
+	 * @spec exclude Container wiring; no behaviour of its own.
 	 */
-	public const BINDINGS = NotificationsWiring::BINDINGS;
+	public static function bindings(): array {
+		return NotificationsWiring::bindings();
+	}//end bindings()
 
 	/**
 	 * Register the Notifications component's services.
@@ -51,5 +56,8 @@ final class NotificationsRegistrar {
 	 */
 	public static function register(IRegistrationContext $context): void {
 		NotificationsWiring::register(context: $context);
+
+		// The notifiers that render this component's notifications, in their own order.
+		(new NotifierRegistrar())->register(context: $context);
 	}//end register()
 }//end class

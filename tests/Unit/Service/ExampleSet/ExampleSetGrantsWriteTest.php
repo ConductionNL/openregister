@@ -25,9 +25,9 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetActingAs;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetGrants;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
-use OCA\OpenRegister\Service\Party\PartyService;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Rbac\GrantRequest;
-use OCA\OpenRegister\Service\Rbac\ObjectSharingService;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
 use OCP\Share\IManager;
 use OCP\Share\IShare;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -37,23 +37,23 @@ use RuntimeException;
 
 final class ExampleSetGrantsWriteTest extends TestCase {
 
-	private PartyService&MockObject $parties;
-	private ObjectSharingService&MockObject $sharing;
+	private ObjectOperationsInterface&MockObject $objects;
+	private ObjectGrantsInterface&MockObject $sharing;
 	private IManager&MockObject $shares;
 	private ExampleSetActingAs&MockObject $actingAs;
 	private ExampleSetGrants $grants;
 
 	protected function setUp(): void {
-		$this->parties  = $this->createMock(PartyService::class);
-		$this->sharing  = $this->createMock(ObjectSharingService::class);
+		$this->objects  = $this->createMock(ObjectOperationsInterface::class);
+		$this->sharing  = $this->createMock(ObjectGrantsInterface::class);
 		$this->shares   = $this->createMock(IManager::class);
 		$this->actingAs = $this->createMock(ExampleSetActingAs::class);
 
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnMap(
 			[
-				[PartyService::class, $this->parties],
-				[ObjectSharingService::class, $this->sharing],
+				[ObjectOperationsInterface::class, $this->objects],
+				[ObjectGrantsInterface::class, $this->sharing],
 				[IManager::class, $this->shares],
 				[ExampleSetActingAs::class, $this->actingAs],
 			]
@@ -86,11 +86,11 @@ final class ExampleSetGrantsWriteTest extends TestCase {
 
 	public function testWritingSharesTheObjectAsTheSharerAndRecordsTheShareIdentity(): void {
 		$object = new ObjectEntity();
-		$this->parties->expects($this->once())->method('findUnscoped')->with('obj-1')->willReturn($object);
+		$this->objects->expects($this->once())->method('find')->with('obj-1', $this->anything(), false, false)->willReturn($object);
 		$this->actingAs->expects($this->once())->method('run')
-			->with('ann', $this->isType('callable'))
+			->with('ann', $this->isCallable())
 			->willReturnCallback(static fn (string $uid, callable $operation): mixed => $operation());
-		$this->sharing->expects($this->once())->method('grantWithTerms')
+		$this->sharing->expects($this->once())->method('grant')
 			->with(
 				$this->identicalTo($object),
 				$this->callback(
@@ -110,9 +110,9 @@ final class ExampleSetGrantsWriteTest extends TestCase {
 	}
 
 	public function testPermissionsDefaultToRead(): void {
-		$this->parties->method('findUnscoped')->willReturn(new ObjectEntity());
+		$this->objects->method('find')->willReturn(new ObjectEntity());
 		$this->actingAs->method('run')->willReturnCallback(static fn (string $uid, callable $operation): mixed => $operation());
-		$this->sharing->expects($this->once())->method('grantWithTerms')
+		$this->sharing->expects($this->once())->method('grant')
 			->with($this->anything(), $this->callback(static fn (GrantRequest $r): bool => $r->terms->permissions === 1 && $r->terms->verbs === []))
 			->willReturn(['id' => 1, 'nodeId' => 1, 'sharedBy' => 'a', 'sharedWith' => 'g', 'shareType' => 1]);
 
@@ -120,7 +120,7 @@ final class ExampleSetGrantsWriteTest extends TestCase {
 	}
 
 	public function testAMissingObjectIsAnErrorWithoutSharing(): void {
-		$this->parties->method('findUnscoped')->willReturn(null);
+		$this->objects->method('find')->willReturn(null);
 		$this->actingAs->expects($this->never())->method('run');
 
 		$this->assertSame(
@@ -130,7 +130,7 @@ final class ExampleSetGrantsWriteTest extends TestCase {
 	}
 
 	public function testAFailingGrantIsReportedAsItsMessage(): void {
-		$this->parties->method('findUnscoped')->willReturn(new ObjectEntity());
+		$this->objects->method('find')->willReturn(new ObjectEntity());
 		$this->actingAs->method('run')->willThrowException(new RuntimeException('not allowed'));
 
 		$this->assertSame(

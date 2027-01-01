@@ -8,14 +8,15 @@
  *
  * @license EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-2-3
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-archivalannotationvalidator-rejects-malformed-retention-declarations
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Archival;
+namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use OCA\OpenRegister\Service\Archival\ArchivalAnnotationValidator;
+use OCA\OpenRegister\Service\Archival\MdtoTerms;
 use PHPUnit\Framework\TestCase;
 
 final class ArchivalAnnotationValidatorTest extends TestCase {
@@ -79,6 +80,8 @@ final class ArchivalAnnotationValidatorTest extends TestCase {
 	 * ArchivalDeclarationReader and ClassificationOverride. Every dossiq case
 	 * schema import logged them as ignored while they were being used.
 	 *
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md#scenario-a-key-the-archive-reader-reads-is-not-unknown
+	 *
 	 * @return void
 	 */
 	public function testKeysTheArchiveReaderReadsAreNotUnknown(): void {
@@ -98,6 +101,9 @@ final class ArchivalAnnotationValidatorTest extends TestCase {
 		self::assertSame([], $findings);
 	}//end testKeysTheArchiveReaderReadsAreNotUnknown()
 
+	/**
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md#scenario-unknown-key-at-the-top-level-is-reported-not-rejected
+	 */
 	public function testUnknownTopLevelKeyIsReportedAsAWarningNotAnError(): void {
 		$findings = $this->validator->validate(
 			[
@@ -196,6 +202,9 @@ final class ArchivalAnnotationValidatorTest extends TestCase {
 		}
 	}//end testDeclaredFactsAreStillRefusedWhenMalformed()
 
+	/**
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md#scenario-a-term-outside-the-cited-begrippenlijst-is-refused
+	 */
 	public function testAggregationLevelOutsideTheListIsRejected(): void {
 		$errors = $this->validator->validate(
 			[
@@ -210,6 +219,9 @@ final class ArchivalAnnotationValidatorTest extends TestCase {
 		self::assertStringContainsString('Archief, Serie, Dossier, Archiefstuk', $errors[0]['message']);
 	}//end testAggregationLevelOutsideTheListIsRejected()
 
+	/**
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md#scenario-a-term-outside-the-cited-begrippenlijst-is-refused
+	 */
 	public function testUseRestrictionTypeOutsideTheListIsRejected(): void {
 		$errors = $this->validator->validate(
 			[
@@ -221,6 +233,7 @@ final class ArchivalAnnotationValidatorTest extends TestCase {
 		);
 
 		self::assertSame(['archival-use-restriction-type-unknown'], array_column($errors, 'code'));
+		self::assertStringContainsString('Allowed: ' . implode(', ', MdtoTerms::USE_RESTRICTION_TYPES), $errors[0]['message']);
 	}//end testUseRestrictionTypeOutsideTheListIsRejected()
 
 	public function testUseRestrictionUnknownKeyIsRejected(): void {
@@ -266,6 +279,40 @@ final class ArchivalAnnotationValidatorTest extends TestCase {
 			array_column($errors, 'code')
 		);
 	}//end testTemporalCoverageWithALiteralDateIsRejected()
+
+	/**
+	 * A typo cannot declare nothing in silence: a literal `start` inside `temporalCoverage` is an
+	 * error naming the key and the allowed keys, and a typo at the top level is a warning naming both.
+	 *
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md#scenario-an-unknown-annotation-key-is-refused
+	 */
+	public function testAnUnknownAnnotationKeyIsNamedWithTheAllowedKeys(): void {
+		$inside = $this->validator->validate(
+			[
+				'x-openregister-archival' => [
+					'retention' => ['default' => 'P30D'],
+					'temporalCoverage' => ['type' => 'Looptijd', 'start' => '2021-01-01'],
+				],
+			]
+		);
+		$message = (string) ($inside[0]['message'] ?? '');
+		self::assertSame('archival-temporal-coverage-unknown-key', $inside[0]['code']);
+		self::assertStringContainsString('"start"', $message);
+		self::assertStringContainsString('Allowed:', $message);
+		self::assertStringContainsString('startProperty', $message);
+
+		$top = $this->validator->validate(
+			[
+				'x-openregister-archival' => [
+					'retention' => ['default' => 'P30D'],
+					'aggregatieniveau' => 'Dossier',
+				],
+			]
+		);
+		self::assertSame('archival-unknown-key', $top[0]['code']);
+		self::assertStringContainsString('"aggregatieniveau"', $top[0]['message']);
+		self::assertStringContainsString('aggregationLevel', $top[0]['message']);
+	}//end testAnUnknownAnnotationKeyIsNamedWithTheAllowedKeys()
 
 	public function testMissingRetentionDefaultIsRejected(): void {
 		$errors = $this->validator->validate(
@@ -396,4 +443,39 @@ final class ArchivalAnnotationValidatorTest extends TestCase {
 
 		self::assertSame([], $errors);
 	}//end testIso8601CompoundDurationParses()
+	/**
+	 * #3552: `retention.dateProperty` is a known key and must name a property.
+	 *
+	 * @return void
+	 */
+	public function testDatePropertyIsAcceptedAndMustNameAProperty(): void {
+		$validator = new ArchivalAnnotationValidator();
+
+		self::assertSame([], $validator->validate(schema: ['x-openregister-archival' => ['retention' => ['default' => 'P10Y', 'dateProperty' => 'archiveActionDate']]]));
+
+		$codes = array_column(
+			$validator->validate(schema: ['x-openregister-archival' => ['retention' => ['default' => 'P10Y', 'dateProperty' => ' ']]]),
+			'code'
+		);
+		self::assertSame(['archival-retention-date-property-malformed'], $codes);
+	}//end testDatePropertyIsAcceptedAndMustNameAProperty()
+
+	/**
+	 * #3552 item 3: `retention.countFrom` is a known key with four values.
+	 *
+	 * @return void
+	 */
+	public function testCountFromIsAcceptedWithAKnownValue(): void {
+		$validator = new ArchivalAnnotationValidator();
+
+		foreach (['created', 'monthEnd', 'quarterEnd', 'yearEnd'] as $value) {
+			self::assertSame([], $validator->validate(schema: ['x-openregister-archival' => ['retention' => ['default' => 'P10Y', 'countFrom' => $value]]]));
+		}
+
+		$codes = array_column(
+			$validator->validate(schema: ['x-openregister-archival' => ['retention' => ['default' => 'P10Y', 'countFrom' => 'yearend']]]),
+			'code'
+		);
+		self::assertSame(['archival-retention-count-from-unknown'], $codes);
+	}//end testCountFromIsAcceptedWithAKnownValue()
 }//end class

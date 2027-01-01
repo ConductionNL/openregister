@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Service\Operations;
 use DateTime;
 use OCA\OpenRegister\Exception\ConsistencyCheckWouldWriteException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use OCP\IAppConfig;
 use OCP\IDBConnection;
 use Throwable;
 
@@ -38,7 +39,7 @@ use Throwable;
  * only holds if the check genuinely cannot change anything, and "we were
  * careful" is not a property anything can test. So every probe hands its query
  * back here, and a query that is not a SELECT is refused before it executes.
- * Remove that guard and {@see \Unit\Service\Operations\ConsistencyCheckServiceTest}
+ * Remove that guard and {@see \OCA\OpenRegister\Tests\Unit\Service\Operations\ConsistencyCheckServiceTest}
  * stops being green.
  *
  * A probe is a name, a sentence and a query returning the rows it objects to.
@@ -69,16 +70,41 @@ class ConsistencyCheckService implements ConsistencyCheckServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param IDBConnection                            $db     The connection every probe reads through.
-	 * @param array<string, array<string, mixed>>|null $probes The probes, or null for the shipped set.
+	 * @param IDBConnection                            $db          The connection every probe reads through.
+	 * @param array<string, array<string, mixed>>|null $probes      The probes, or null for the shipped set.
+	 * @param IndexReconciliationProbes|null           $indexProbes  The search index probes, added to the shipped set.
+	 * @param PublishedDigestProbes|null               $digestProbes The published file digest probe, added to the shipped set.
+	 * @param IAppConfig|null                          $appConfig    Says whether the object index is complete; null skips that check.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
 		?array $probes = null,
+		?IndexReconciliationProbes $indexProbes = null,
+		?PublishedDigestProbes $digestProbes = null,
+		private readonly ?IAppConfig $appConfig = null,
 	) {
-		$this->probes = ($probes ?? $this->shippedProbes());
+		$this->probes = ($probes ?? array_merge(
+			$this->shippedProbes(),
+			$this->addedProbes(indexProbes: $indexProbes, digestProbes: $digestProbes)
+		));
 
 	}//end __construct()
+
+	/**
+	 * The probes other services add to the shipped set, index probes first.
+	 *
+	 * @param IndexReconciliationProbes|null $indexProbes  The search index probes.
+	 * @param PublishedDigestProbes|null     $digestProbes The published file digest probe.
+	 *
+	 * @return array<string, array<string, mixed>> The added probes, keyed by slug.
+	 */
+	private function addedProbes(?IndexReconciliationProbes $indexProbes, ?PublishedDigestProbes $digestProbes): array {
+		return array_merge(($indexProbes?->probes() ?? []), ($digestProbes?->probes() ?? []));
+
+	}//end addedProbes()
 
 	/**
 	 * Every probe's findings.
@@ -87,6 +113,7 @@ class ConsistencyCheckService implements ConsistencyCheckServiceInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-the-instance-checks-its-own-data-and-repairs-it-as-a-separate-act-req-aoc-005
 	 */
+	#[\Override]
 	public function check(): array {
 		$findings = [];
 
@@ -141,45 +168,97 @@ class ConsistencyCheckService implements ConsistencyCheckServiceInterface {
 	 * @return array<string, mixed> The finding.
 	 *
 	 * @throws ConsistencyCheckWouldWriteException When the probe's query would write.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function run(string $slug, array $probe): array {
+		if (is_string($probe['skip'] ?? null) === true) {
+			// A probe that does not apply on this instance (vectorisation off) is
+			// reported as not run, never as clean.
+			return $this->describe(slug: $slug, probe: $probe) + self::outcome(rows: [], unavailable: $probe['skip']);
+		}
+
 		$build = $probe['query'];
 		$qb = $build($this->db->getQueryBuilder());
 
 		$this->refuseAnythingButARead(slug: $slug, qb: $qb);
 
-		$rows = [];
+		return $this->describe(slug: $slug, probe: $probe) + $this->fetchOutcome(qb: $qb);
 
+	}//end run()
+
+	/**
+	 * Run a probe's query and say what it found, or why it could not run.
+	 *
+	 * @param IQueryBuilder $qb The probe's query, already checked to be a read.
+	 *
+	 * @return array<string, mixed> The count, the rows and the unavailable reason.
+	 *
+	 * @throws ConsistencyCheckWouldWriteException When the probe's query would write.
+	 */
+	private function fetchOutcome(IQueryBuilder $qb): array {
 		try {
-			$result = $qb->setMaxResults(self::MAX_ROWS_PER_PROBE)->executeQuery();
-			$rows = $result->fetchAll();
-			$result->closeCursor();
+			return self::outcome(rows: $this->fetchRows(qb: $qb), unavailable: null);
 		} catch (ConsistencyCheckWouldWriteException $refusal) {
 			throw $refusal;
 		} catch (Throwable $exception) {
 			// A probe over a table this instance has not migrated yet is not a
 			// finding and not a crash: it is a probe that could not run, and
 			// saying so beats reporting zero inconsistencies.
-			return [
-				'slug' => $slug,
-				'title' => $probe['title'],
-				'description' => $probe['description'],
-				'count' => 0,
-				'objects' => [],
-				'unavailable' => $exception->getMessage(),
-			];
+			return self::outcome(rows: [], unavailable: $exception->getMessage());
 		}
 
+	}//end fetchOutcome()
+
+	/**
+	 * Run a probe's query, capped at MAX_ROWS_PER_PROBE rows.
+	 *
+	 * @param IQueryBuilder $qb The probe's query, already checked to be a read.
+	 *
+	 * @return array<int, array<string, mixed>> The offending rows.
+	 */
+	private function fetchRows(IQueryBuilder $qb): array {
+		$result = $qb->setMaxResults(self::MAX_ROWS_PER_PROBE)->executeQuery();
+		$rows = $result->fetchAll();
+		$result->closeCursor();
+
+		return $rows;
+
+	}//end fetchRows()
+
+	/**
+	 * The part of a finding that names the probe.
+	 *
+	 * @param string               $slug  The probe slug.
+	 * @param array<string, mixed> $probe The probe.
+	 *
+	 * @return array<string, mixed> The slug, title and description.
+	 */
+	private function describe(string $slug, array $probe): array {
 		return [
 			'slug' => $slug,
 			'title' => $probe['title'],
 			'description' => $probe['description'],
-			'count' => count($rows),
-			'objects' => $rows,
-			'unavailable' => null,
 		];
 
-	}//end run()
+	}//end describe()
+
+	/**
+	 * The part of a finding that says what the probe found.
+	 *
+	 * @param array<int, array<string, mixed>> $rows        The offending rows.
+	 * @param string|null                      $unavailable Why the probe did not run, or null when it did.
+	 *
+	 * @return array<string, mixed> The count, the rows and the unavailable reason.
+	 */
+	private static function outcome(array $rows, ?string $unavailable): array {
+		return [
+			'count' => count($rows),
+			'objects' => $rows,
+			'unavailable' => $unavailable,
+		];
+
+	}//end outcome()
 
 	/**
 	 * Refuse a probe whose query is not a SELECT.
@@ -237,6 +316,7 @@ class ConsistencyCheckService implements ConsistencyCheckServiceInterface {
 			'description' => 'A relation row whose target object no longer exists in the object table.',
 			'repair' => 'Delete the relation rows.',
 			'table' => 'openregister_object_relations',
+			'skip' => $this->objectIndexSkip(),
 			'query' => static function (IQueryBuilder $qb): IQueryBuilder {
 				$qb->select('id', 'uuid', 'source_uuid', 'target_uuid')
 					->from('openregister_object_relations');
@@ -258,6 +338,7 @@ class ConsistencyCheckService implements ConsistencyCheckServiceInterface {
 			'description' => 'A follow row whose object no longer exists in the object table.',
 			'repair' => 'Delete the follow rows.',
 			'table' => 'openregister_watchers',
+			'skip' => $this->objectIndexSkip(),
 			'query' => static function (IQueryBuilder $qb): IQueryBuilder {
 				$qb->select('id', 'object_uuid', 'user_id')
 					->from('openregister_watchers');
@@ -269,7 +350,28 @@ class ConsistencyCheckService implements ConsistencyCheckServiceInterface {
 	}//end orphanFollowsProbe()
 
 	/**
-	 * Narrow a query to rows whose object column names an object that no longer exists.
+	 * Why the orphan probes cannot run yet, or null when they can.
+	 *
+	 * Objects live in the magic tables, and `openregister_object_index` lists every one of them once its
+	 * backfill is complete. Until then a live object may be missing from it, and a probe over it would
+	 * report that object's relations and follows as orphaned.
+	 *
+	 * @return string|null The reason, or null when the object index is complete.
+	 */
+	private function objectIndexSkip(): ?string {
+		if ($this->appConfig === null || $this->appConfig->getValueString('openregister', 'object_index_complete', '0') === '1') {
+			return null;
+		}
+
+		return 'The object index is not complete yet, so a live object could be reported as gone. Run the object index backfill first.';
+
+	}//end objectIndexSkip()
+
+	/**
+	 * Narrow a query to rows whose object column names an object that exists nowhere.
+	 *
+	 * An object is there when the legacy `openregister_objects` table or the object index of the magic
+	 * tables lists its uuid, soft-deleted or not.
 	 *
 	 * @param IQueryBuilder $qb     The query, already selecting from the table.
 	 * @param string        $column The column holding the object uuid.
@@ -277,16 +379,14 @@ class ConsistencyCheckService implements ConsistencyCheckServiceInterface {
 	 * @return IQueryBuilder The narrowed query.
 	 */
 	private static function whereObjectIsGone(IQueryBuilder $qb, string $column): IQueryBuilder {
-		$sub = $qb->getConnection()->getQueryBuilder();
-		$sub->select('uuid')->from('openregister_objects');
+		$legacy = $qb->getConnection()->getQueryBuilder();
+		$legacy->select('uuid')->from('openregister_objects');
+		$indexed = $qb->getConnection()->getQueryBuilder();
+		$indexed->select('uuid')->from('openregister_object_index');
 
 		return $qb->where($qb->expr()->isNotNull($column))
-			->andWhere(
-				$qb->expr()->notIn(
-					$column,
-					$qb->createFunction($sub->getSQL())
-				)
-			);
+			->andWhere($qb->expr()->notIn($column, $qb->createFunction($legacy->getSQL())))
+			->andWhere($qb->expr()->notIn($column, $qb->createFunction($indexed->getSQL())));
 
 	}//end whereObjectIsGone()
 
@@ -337,6 +437,7 @@ class ConsistencyCheckService implements ConsistencyCheckServiceInterface {
 	 * @return array<string, mixed>|null The repair plan, or null when no such probe.
 	 *
 	 * @spec openspec/specs/operations-console/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function repairPlan(string $slug): ?array {
 		if (array_key_exists($slug, $this->probes) === false) {
@@ -347,6 +448,8 @@ class ConsistencyCheckService implements ConsistencyCheckServiceInterface {
 			'slug' => $slug,
 			'table' => $this->probes[$slug]['table'],
 			'action' => $this->probes[$slug]['repair'],
+			'kind' => ($this->probes[$slug]['repairKind'] ?? IndexReconciliationProbes::REPAIR_DELETE),
+			'column' => ($this->probes[$slug]['repairColumn'] ?? 'id'),
 		];
 
 	}//end repairPlan()

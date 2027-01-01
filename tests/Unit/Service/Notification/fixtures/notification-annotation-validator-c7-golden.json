@@ -34,7 +34,7 @@
     "two-rules": [
         {
             "code": "notification-bad-trigger",
-            "message": "Notification \"a\" trigger.type must be one of [created, updated, transition, scheduled, threshold, calculatedChange], or the trigger must name an app-defined event as a namespaced string (e.g. \"booking.confirmed\")."
+            "message": "Notification \"a\" trigger.type must be one of [created, updated, deleted, transition, scheduled, threshold, calculatedChange, noteAdded], or the trigger must name an app-defined event as a namespaced string (e.g. \"booking.confirmed\")."
         },
         {
             "code": "notification-channels-empty",
@@ -50,7 +50,7 @@
         },
         {
             "code": "notification-bad-trigger",
-            "message": "Notification \"b\" trigger.type must be one of [created, updated, transition, scheduled, threshold, calculatedChange], or the trigger must name an app-defined event as a namespaced string (e.g. \"booking.confirmed\")."
+            "message": "Notification \"b\" trigger.type must be one of [created, updated, deleted, transition, scheduled, threshold, calculatedChange, noteAdded], or the trigger must name an app-defined event as a namespaced string (e.g. \"booking.confirmed\")."
         },
         {
             "code": "notification-channels-empty",
@@ -86,49 +86,49 @@
     "channels-bad": [
         {
             "code": "notification-bad-channel",
-            "message": "Notification \"r\" channel \"fax\" is not in [nc-notification, email, activity, webhook, talk, web-push]."
+            "message": "Notification \"r\" channel \"fax\" is not in [nc-notification, email, activity, webhook, talk, web-push, sms]."
         },
         {
             "code": "notification-bad-channel",
-            "message": "Notification \"r\" channel \"7\" is not in [nc-notification, email, activity, webhook, talk, web-push]."
+            "message": "Notification \"r\" channel \"7\" is not in [nc-notification, email, activity, webhook, talk, web-push, sms]."
         },
         {
             "code": "notification-bad-channel",
-            "message": "Notification \"r\" channel \"\" is not in [nc-notification, email, activity, webhook, talk, web-push]."
+            "message": "Notification \"r\" channel \"\" is not in [nc-notification, email, activity, webhook, talk, web-push, sms]."
         }
     ],
     "opt-in-string": [
         {
             "code": "notification-bad-opt-in-channel",
-            "message": "Notification \"r\" opt-in channel \"NULL\" is not in [nc-notification, email, activity, web-push]."
+            "message": "Notification \"r\" opt-in channel \"NULL\" is not in [nc-notification, email, activity, web-push, sms]."
         }
     ],
     "opt-in-null": [
         {
             "code": "notification-bad-opt-in-channel",
-            "message": "Notification \"r\" opt-in channel \"NULL\" is not in [nc-notification, email, activity, web-push]."
+            "message": "Notification \"r\" opt-in channel \"NULL\" is not in [nc-notification, email, activity, web-push, sms]."
         }
     ],
     "opt-in-mixed": [
         {
             "code": "notification-bad-opt-in-channel",
-            "message": "Notification \"r\" opt-in channel \"webhook\" is not in [nc-notification, email, activity, web-push]."
+            "message": "Notification \"r\" opt-in channel \"webhook\" is not in [nc-notification, email, activity, web-push, sms]."
         },
         {
             "code": "notification-bad-opt-in-channel",
-            "message": "Notification \"r\" opt-in channel \"integer\" is not in [nc-notification, email, activity, web-push]."
+            "message": "Notification \"r\" opt-in channel \"integer\" is not in [nc-notification, email, activity, web-push, sms]."
         },
         {
             "code": "notification-bad-opt-in-channel",
-            "message": "Notification \"r\" opt-in channel \"NULL\" is not in [nc-notification, email, activity, web-push]."
+            "message": "Notification \"r\" opt-in channel \"NULL\" is not in [nc-notification, email, activity, web-push, sms]."
         },
         {
             "code": "notification-bad-opt-in-channel",
-            "message": "Notification \"r\" opt-in channel \"double\" is not in [nc-notification, email, activity, web-push]."
+            "message": "Notification \"r\" opt-in channel \"double\" is not in [nc-notification, email, activity, web-push, sms]."
         },
         {
             "code": "notification-bad-opt-in-channel",
-            "message": "Notification \"r\" opt-in channel \"array\" is not in [nc-notification, email, activity, web-push]."
+            "message": "Notification \"r\" opt-in channel \"array\" is not in [nc-notification, email, activity, web-push, sms]."
         }
     ],
     "opt-in-empty": [],
@@ -276,7 +276,7 @@
     "webhook-and-talk": [
         {
             "code": "notification-bad-channel",
-            "message": "Notification \"r\" channel \"fax\" is not in [nc-notification, email, activity, webhook, talk, web-push]."
+            "message": "Notification \"r\" channel \"fax\" is not in [nc-notification, email, activity, webhook, talk, web-push, sms]."
         },
         {
             "code": "notification-webhook-no-url",
@@ -477,11 +477,11 @@
     "everything-wrong": [
         {
             "code": "notification-bad-trigger",
-            "message": "Notification \"r\" trigger.type must be one of [created, updated, transition, scheduled, threshold, calculatedChange], or the trigger must name an app-defined event as a namespaced string (e.g. \"booking.confirmed\")."
+            "message": "Notification \"r\" trigger.type must be one of [created, updated, deleted, transition, scheduled, threshold, calculatedChange, noteAdded], or the trigger must name an app-defined event as a namespaced string (e.g. \"booking.confirmed\")."
         },
         {
             "code": "notification-bad-opt-in-channel",
-            "message": "Notification \"r\" opt-in channel \"talk\" is not in [nc-notification, email, activity, web-push]."
+            "message": "Notification \"r\" opt-in channel \"talk\" is not in [nc-notification, email, activity, web-push, sms]."
         },
         {
             "code": "notification-bad-message-category",

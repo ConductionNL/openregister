@@ -27,8 +27,13 @@ namespace OCA\OpenRegister\Service;
 
 use Adbar\Dot;
 use Exception;
+use InvalidArgumentException;
 use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Db\MappingMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingRunnerInterface;
+use OCA\OpenRegister\Twig\MappingLanguageExtension;
+use OCA\OpenRegister\Twig\MappingLexer;
+use OCA\OpenRegister\Twig\MappingRejected;
 use OCA\OpenRegister\Twig\MappingTwigInstaller;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\ICache;
@@ -57,7 +62,15 @@ use Twig\TemplateWrapper;
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)    Mapping execution requires comprehensive handling
  * @SuppressWarnings(PHPMD.BooleanArgumentFlag)      $list parameter clearly indicates list processing mode
  */
-class MappingService implements MappingServiceInterface {
+class MappingService implements MappingServiceInterface, MappingRunnerInterface {
+
+	/**
+	 * The output key of an item the mapping rejected with `fail(reason)`.
+	 *
+	 * A rejected mapping returns only `{_rejected: {reason, mapping}}`, so a
+	 * caller can tell a refused item from a mapped one without catching.
+	 */
+	public const REJECTED = '_rejected';
 
 	/**
 	 * Casts that carry an argument: prefix as written => cast type.
@@ -101,11 +114,11 @@ class MappingService implements MappingServiceInterface {
 	];
 
 	/**
-	 * Twig templating environment
+	 * Twig templating environment, built on first use by twig().
 	 *
-	 * @var Environment
+	 * @var Environment|null
 	 */
-	private Environment $twig;
+	private ?Environment $twig = null;
 
 	/**
 	 * In-memory cache for compiled Twig templates, keyed by template string hash
@@ -120,6 +133,13 @@ class MappingService implements MappingServiceInterface {
 	 * @var ICache|null
 	 */
 	private ?ICache $mappingCache = null;
+
+	/**
+	 * Evaluates rules that are a single expression to their native value.
+	 *
+	 * @var MappingNativeValue
+	 */
+	private readonly MappingNativeValue $nativeValue;
 
 	/**
 	 * Cache TTL for mapping entities in seconds (5 minutes)
@@ -151,8 +171,8 @@ class MappingService implements MappingServiceInterface {
 		private readonly LoggerInterface $logger,
 		private readonly ?IEventDispatcher $events = null,
 	) {
-		$this->twig         = $this->createTwig();
 		$this->mappingCache = $this->createMappingCache(cacheFactory: $cacheFactory);
+		$this->nativeValue  = new MappingNativeValue();
 	}//end __construct()
 
 	/**
@@ -168,9 +188,27 @@ class MappingService implements MappingServiceInterface {
 	 *
 	 * @return Environment The sandboxed environment.
 	 */
+	private function twig(): Environment {
+		// Built lazily: createTwig() dispatches RegisterMappingFunctionsEvent, and a listener
+		// that resolves services depending on this one would otherwise recurse during construction.
+		if ($this->twig === null) {
+			$this->twig = $this->createTwig();
+		}
+
+		return $this->twig;
+	}//end twig()
+
+	/**
+	 * Build the sandboxed environment with the built-in and contributed functions.
+	 *
+	 * @return Environment The sandboxed environment.
+	 */
 	private function createTwig(): Environment {
 		$twig = new Environment(new ArrayLoader([]), ['autoescape' => false]);
 		(new MappingTwigInstaller(mappingService: $this, mappingMapper: $this->mappingMapper))->installOn(twig: $twig);
+		$twig->addExtension(new MappingLanguageExtension());
+		$twig->setLexer(new MappingLexer(env: $twig));
+		$twig->addFunction($this->nativeValue->captureFunction());
 
 		$contributed = $this->contributedFunctions();
 		foreach ($contributed['functions'] as $function) {
@@ -227,9 +265,10 @@ class MappingService implements MappingServiceInterface {
 	/**
 	 * Maps (transforms) an array (input) to a different array (output).
 	 *
+	 * One item; {@see executeListMapping()} maps a list.
+	 *
 	 * @param Mapping $mapping The mapping object that forms the recipe for the mapping
 	 * @param array $input The array that need to be mapped (transformed) otherwise known as input
-	 * @param bool $list Whether we want a list instead of a single item
 	 *
 	 * @return array The result (output) of the mapping process
 	 *
@@ -237,15 +276,17 @@ class MappingService implements MappingServiceInterface {
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md
 	 */
-	public function executeMapping(Mapping $mapping, array $input, bool $list = false): array {
-		if ($list === true) {
-			return $this->executeListMapping(mapping: $mapping, input: $input);
+	#[\Override]
+	public function executeMapping(Mapping $mapping, array $input): array {
+		$run      = new MappingRun(mapping: $mapping, input: $input);
+		$dotArray = $this->startOutput(run: $run);
+		try {
+			$values = $this->mappedValues(run: $run);
+		} catch (MappingRejected $rejected) {
+			return [self::REJECTED => ['reason' => $rejected->reason, 'mapping' => $this->mappingLabel(mapping: $mapping)]];
 		}
 
-		$dotArray = $this->startOutput(mapping: $mapping, input: $input);
-		foreach ($this->mappedValues(mapping: $mapping, input: $input) as $key => $value) {
-			$dotArray->set($key, $value);
-		}
+		self::setValues(dotArray: $dotArray, values: $values);
 
 		$this->applyUnsets(mapping: $mapping, dotArray: $dotArray);
 		$this->applyCasts(mapping: $mapping, dotArray: $dotArray);
@@ -256,20 +297,110 @@ class MappingService implements MappingServiceInterface {
 	}//end executeMapping()
 
 	/**
+	 * Write the mapped values into the output, each under its (dotted) output key.
+	 *
+	 * @param Dot                      $dotArray The output being built.
+	 * @param array<int|string, mixed> $values   Output key => value.
+	 *
+	 * @return void
+	 */
+	private static function setValues(Dot $dotArray, array $values): void {
+		foreach ($values as $key => $value) {
+			$dotArray->set($key, $value);
+		}
+	}//end setValues()
+
+	/**
+	 * Map (transform) one input array with a mapping a caller outside Integrations holds.
+	 *
+	 * @param object $mapping The mapping, as MappingLookupInterface returned it.
+	 * @param array  $input   The input.
+	 *
+	 * @return array The output.
+	 *
+	 * @throws InvalidArgumentException When the value is not a mapping.
+	 * @throws Exception When mapping fails.
+	 *
+	 * @spec openspec/specs/flow-mapping/spec.md
+	 */
+	#[\Override]
+	public function runMapping(object $mapping, array $input): array {
+		if (($mapping instanceof Mapping) === false) {
+			throw new InvalidArgumentException('Not a mapping: ' . $mapping::class);
+		}
+
+		return $this->executeMapping(mapping: $mapping, input: $input);
+	}//end runMapping()
+
+	/**
+	 * Whether a rule value can name a path in the input.
+	 *
+	 * Only a string or an integer can. A list or object literal is a value, and
+	 * handing a nested one to `Dot::has()`, which reads an array as a list of
+	 * paths, threw a TypeError.
+	 *
+	 * @param mixed $value The rule value.
+	 *
+	 * @return bool True when the value may be a path.
+	 */
+	private function isInputPath(mixed $value): bool {
+		return (is_string($value) === true && $value !== '') || is_int($value) === true;
+	}//end isInputPath()
+
+	/**
+	 * The name a rejection reports for its mapping: slug, else name, else id.
+	 *
+	 * @param Mapping $mapping The mapping.
+	 *
+	 * @return string The label.
+	 */
+	private function mappingLabel(Mapping $mapping): string {
+		foreach ([$mapping->getSlug(), $mapping->getName(), (string)$mapping->getId()] as $label) {
+			if (is_string($label) === true && $label !== '') {
+				return $label;
+			}
+		}
+
+		return '';
+	}//end mappingLabel()
+
+	/**
 	 * The output a mapping starts from: empty, or for pass-through the input with dots in keys encoded.
 	 *
-	 * @param Mapping $mapping The mapping recipe.
-	 * @param array   $input   The input of the mapping.
+	 * @param MappingRun $run The mapping recipe and its input.
 	 *
 	 * @return Dot The output to build on.
 	 */
-	private function startOutput(Mapping $mapping, array $input): Dot {
-		if ($mapping->getPassThrough() === true) {
-			return new Dot($this->encodeArrayKeys(array: $input, rewrite: MappingKeyRewrite::encodeDots()));
+	private function startOutput(MappingRun $run): Dot {
+		if ($run->mapping->getPassThrough() === true) {
+			return new Dot($this->encodeArrayKeys(array: $run->input, rewrite: MappingKeyRewrite::encodeDots()));
 		}
 
 		return new Dot();
 	}//end startOutput()
+
+	/**
+	 * Render one Twig template string against a context.
+	 *
+	 * The text is returned as rendered: an `&amp;` in the data stays `&amp;`.
+	 *
+	 * Ported from Integriq's copy (the former OpenConnector), which renders
+	 * synchronisation endpoints with it; here it shares the mapping rules'
+	 * environment and template cache.
+	 *
+	 * @param string               $template The template.
+	 * @param array<string, mixed> $context  The variables it renders against.
+	 *
+	 * @return string The rendered text.
+	 *
+	 * @throws \Twig\Error\Error When the template does not parse or render
+	 *
+	 * @spec openspec/specs/flow-mapping/spec.md#requirement-one-mapping-engine
+	 */
+	#[\Override]
+	public function renderTemplateString(string $template, array $context = []): string {
+		return $this->getCachedTemplate(templateString: $template)->render($context);
+	}//end renderTemplateString()
 
 	/**
 	 * Map every item of a list, passing the extra values of a `listInput` wrapper down to each item.
@@ -280,8 +411,11 @@ class MappingService implements MappingServiceInterface {
 	 * @return array The mapped items, keyed as in the list.
 	 *
 	 * @throws Exception When mapping an item fails
+	 *
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md
 	 */
-	private function executeListMapping(Mapping $mapping, array $input): array {
+	#[\Override]
+	public function executeListMapping(Mapping $mapping, array $input): array {
 		$listResult  = [];
 		$extraValues = [];
 
@@ -326,31 +460,30 @@ class MappingService implements MappingServiceInterface {
 	 * template against the input. The root rule (`#`) is the exception: a
 	 * value without Twig tags is a path, and a path not in the input gives null.
 	 *
-	 * @param Mapping $mapping The mapping recipe.
-	 * @param array   $input   The input of the mapping.
+	 * @param MappingRun $run The mapping recipe and its input.
 	 *
 	 * @return array<int|string, mixed> Output key => value.
 	 *
 	 * @throws Exception When a template fails to render
 	 */
-	private function mappedValues(Mapping $mapping, array $input): array {
-		$dotInput = new Dot($this->encodeArrayKeys(array: $input, rewrite: MappingKeyRewrite::encodeDots()));
+	private function mappedValues(MappingRun $run): array {
+		$dotInput = new Dot($this->encodeArrayKeys(array: $run->input, rewrite: MappingKeyRewrite::encodeDots()));
 		$values   = [];
 
-		foreach ($mapping->getMapping() as $key => $value) {
-			if ($dotInput->has($value) === true) {
+		foreach ($run->mapping->getMapping() as $key => $value) {
+			if ($this->isPresentPath(dotInput: $dotInput, value: $value) === true) {
 				$values[$key] = $dotInput->get($value);
 				continue;
 			}
 
-			if ($key === '#' && is_string($value) === true && preg_match('/{{|{%/', $value) !== 1) {
+			if (self::isMissingRootPath(key: $key, value: $value) === true) {
 				$values[$key] = null;
 				continue;
 			}
 
 			$values[$key] = $value;
 			if (is_array($value) === false) {
-				$values[$key] = $this->renderRule(mapping: $mapping, key: $key, template: (string)$value, input: $input);
+				$values[$key] = $this->renderRule(run: $run, key: $key);
 			}
 		}
 
@@ -358,27 +491,92 @@ class MappingService implements MappingServiceInterface {
 	}//end mappedValues()
 
 	/**
+	 * Whether a rule's value is a path that the input holds.
+	 *
+	 * @param Dot   $dotInput The input, addressable by dotted path.
+	 * @param mixed $value    The rule's value.
+	 *
+	 * @return bool
+	 */
+	private function isPresentPath(Dot $dotInput, mixed $value): bool {
+		return $this->isInputPath(value: $value) === true && $dotInput->has($value) === true;
+	}//end isPresentPath()
+
+	/**
+	 * Whether a rule is the root rule (`#`) holding a path without Twig tags, which the input did not hold.
+	 *
+	 * @param int|string $key   The rule's output key.
+	 * @param mixed      $value The rule's value.
+	 *
+	 * @return bool
+	 */
+	private static function isMissingRootPath(int|string $key, mixed $value): bool {
+		return $key === '#' && is_string($value) === true && preg_match('/{{|{%/', $value) !== 1;
+	}//end isMissingRootPath()
+
+	/**
 	 * Render one rule's value as a Twig template against the input.
 	 *
-	 * @param Mapping    $mapping  The mapping recipe, named in the error.
-	 * @param int|string $key      The output key, named in the error.
-	 * @param string     $template The rule's template.
-	 * @param array      $input    The input of the mapping.
+	 * @param MappingRun $run The mapping recipe (named in the error) and the input rendered against.
+	 * @param int|string $key The output key whose rule is the template, named in the error.
 	 *
-	 * @return string The rendered value, HTML entities decoded.
+	 * A rule that is one variable or one function call keeps a list or object
+	 * as it is, and every type under `structured()` ({@see MappingNativeValue});
+	 * any other value renders to a string.
 	 *
-	 * @throws Exception When the template fails to render
+	 * @return mixed The value, or the rendered text as rendered.
+	 *
+	 * @throws MappingRejected When the template calls `fail(reason)`.
+	 * @throws Exception       When the template fails to render
+	 *
+	 * @spec openspec/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
+	 * @spec openspec/specs/flow-mapping/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) MappingRejected::foundIn() is a stateless lookup over the error chain.
 	 */
-	private function renderRule(Mapping $mapping, int|string $key, string $template, array $input): string {
+	private function renderRule(MappingRun $run, int|string $key): mixed {
+		$template = (string)$run->mapping->getMapping()[$key];
 		try {
-			return html_entity_decode($this->getCachedTemplate(templateString: $template)->render($input));
+			return $this->renderTemplate(run: $run, template: $template);
 		} catch (Throwable $e) {
-			$mappingName = $mapping->getName() ?? 'Unknown';
+			$rejected = MappingRejected::foundIn(error: $e);
+			if ($rejected !== null) {
+				throw $rejected;
+			}
+
+			$mappingName = $run->mapping->getName() ?? 'Unknown';
 			throw new Exception(
 				"Error for mapping: {$mappingName}, key: $key, value: $template and message: {$e->getMessage()}"
 			);
 		}
 	}//end renderRule()
+
+	/**
+	 * Render one template against the run's input: a single expression keeps its native type, anything else is text.
+	 *
+	 * @param MappingRun $run      The input rendered against.
+	 * @param string     $template The rule's template.
+	 *
+	 * @return mixed The value, or the rendered text.
+	 *
+	 * @throws Throwable When the template fails to compile or render.
+	 */
+	private function renderTemplate(MappingRun $run, string $template): mixed {
+		$expression = $this->nativeValue->expressionOf(twig: $this->twig(), template: $template);
+		if ($expression === null) {
+			return $this->getCachedTemplate(templateString: $template)->render($run->input);
+		}
+
+		$value = $this->nativeValue->evaluate(
+			template: $this->getCachedTemplate(templateString: $this->nativeValue->capturingTemplate(expression: $expression)),
+			context: $run->input
+		);
+		if ($this->nativeValue->isExplicit(expression: $expression) === true) {
+			return $value;
+		}
+
+		return $this->nativeValue->scalarsAsText(value: $value);
+	}//end renderTemplate()
 
 	/**
 	 * Remove the mapping's unset keys from the output.
@@ -560,7 +758,11 @@ class MappingService implements MappingServiceInterface {
 	}//end castToNullableBool()
 
 	/**
-	 * Decode a JSON string (HTML entities decoded first); an array passes unchanged.
+	 * Decode a JSON string; an array passes unchanged.
+	 *
+	 * The text is decoded as it is. Only text that is not JSON as it stands is
+	 * tried again with HTML entities decoded, for JSON that arrives entity-encoded
+	 * (`{&quot;a&quot;:1}`); an `&amp;` inside valid JSON stays `&amp;`.
 	 *
 	 * @param mixed $value The value.
 	 *
@@ -571,7 +773,12 @@ class MappingService implements MappingServiceInterface {
 			return $value;
 		}
 
-		return json_decode(html_entity_decode((string)$value), true);
+		$decoded = json_decode((string)$value, true);
+		if ($decoded === null && json_last_error() !== JSON_ERROR_NONE) {
+			$decoded = json_decode(html_entity_decode((string)$value), true);
+		}
+
+		return $decoded;
 	}//end castJsonToArray()
 
 	/**
@@ -755,7 +962,7 @@ class MappingService implements MappingServiceInterface {
 		$cacheKey = hash('sha256', $templateString);
 
 		if (isset($this->templateCache[$cacheKey]) === false) {
-			$this->templateCache[$cacheKey] = $this->twig->createTemplate($templateString);
+			$this->templateCache[$cacheKey] = $this->twig()->createTemplate($templateString);
 		}
 
 		return $this->templateCache[$cacheKey];
@@ -856,11 +1063,34 @@ class MappingService implements MappingServiceInterface {
 	 * @return array{functions: array<int, \Twig\TwigFunction>, names: array<int, string>}
 	 *                                                                                     The contributed functions and the names to allowlist.
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-mapping/spec.md
+	 * @spec openspec/specs/flow-mapping/spec.md
 	 */
 	private function contributedFunctions(): array {
-		if ($this->events === null) {
+		$event = $this->collectContributedFunctions();
+		if ($event === null) {
 			return ['functions' => [], 'names' => []];
+		}
+
+		$this->warnAboutFunctionClashes(event: $event);
+
+		return [
+			'functions' => $event->getFunctions(),
+			'names' => $event->getAllowedNames(),
+		];
+	}//end contributedFunctions()
+
+	/**
+	 * Ask the other apps for their functions, or null when nobody can be asked or asking failed.
+	 *
+	 * A failure is logged as a warning and never stops mappings from evaluating.
+	 *
+	 * @return RegisterMappingFunctionsEvent|null The answered event, or null.
+	 *
+	 * @spec openspec/specs/flow-mapping/spec.md
+	 */
+	private function collectContributedFunctions(): ?RegisterMappingFunctionsEvent {
+		if ($this->events === null) {
+			return null;
 		}
 
 		try {
@@ -871,24 +1101,52 @@ class MappingService implements MappingServiceInterface {
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
 
-			return ['functions' => [], 'names' => []];
+			return null;
 		}//end try
-	}//end contributedFunctions()
+	}//end collectContributedFunctions()
+
+	/**
+	 * Log every function name that more than one owner registered; the first owner keeps it.
+	 *
+	 * @param RegisterMappingFunctionsEvent $event The answered event.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-mapping/spec.md
+	 */
+	private function warnAboutFunctionClashes(RegisterMappingFunctionsEvent $event): void {
+		foreach ($event->getClashes() as $name => $owners) {
+			$this->logger->warning(
+				message: sprintf(
+					'[MappingService] Mapping function "%s" is registered by more than one owner (%s); the first, %s, is kept.',
+					$name,
+					implode(', ', $owners),
+					$owners[0]
+				),
+				context: ['function' => $name, 'owners' => $owners]
+			);
+		}
+	}//end warnAboutFunctionClashes()
 
 	/**
 	 * Ask other apps for their Twig functions.
 	 *
+	 * The event starts with OpenRegister's and Twig's own function names reserved,
+	 * so a contributed function cannot replace one of them.
+	 *
 	 * @param IEventDispatcher $events The dispatcher the contributing apps listen on.
 	 *
-	 * @return array{functions: array<int, \Twig\TwigFunction>, names: array<int, string>} The functions and names.
+	 * @return RegisterMappingFunctionsEvent The event, holding the functions and any clashes.
 	 */
-	private function dispatchContributedFunctions(IEventDispatcher $events): array {
-		$event = new RegisterMappingFunctionsEvent();
+	private function dispatchContributedFunctions(IEventDispatcher $events): RegisterMappingFunctionsEvent {
+		$event = new RegisterMappingFunctionsEvent(
+			reservedNames: array_merge(
+				[MappingNativeValue::CAPTURE_FUNCTION],
+				(new MappingTwigInstaller(mappingService: $this, mappingMapper: $this->mappingMapper))->functionNames()
+			)
+		);
 		$events->dispatchTyped($event);
 
-		return [
-			'functions' => $event->getFunctions(),
-			'names' => $event->getAllowedNames(),
-		];
+		return $event;
 	}//end dispatchContributedFunctions()
 }//end class

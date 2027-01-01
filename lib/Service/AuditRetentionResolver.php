@@ -36,6 +36,8 @@ use DateInterval;
 use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Service\Audit\DomainRetentionFloor;
+use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -89,7 +91,8 @@ use Throwable;
  *
  * ## The floor
  *
- * {@see self::MINIMUM_LIFETIME} (30 days) is applied as a FLOOR, never a
+ * The domain floor (`audit.domainRetentionFloor`, `P10Y` by default, never under
+ * {@see self::MINIMUM_LIFETIME}, 30 days) is applied as a FLOOR, never a
  * ceiling. Without it an object already past its `archiefactiedatum` would
  * have the audit row describing the action just taken purged by the next
  * hourly cron run — the row would be born expired. The old constant survives
@@ -137,14 +140,23 @@ class AuditRetentionResolver implements AuditRetentionResolverInterface {
 	private LoggerInterface $logger;
 
 	/**
+	 * The minimum lifetime of a finite audit row (`audit.domainRetentionFloor`, ten years by default).
+	 *
+	 * @var DomainRetentionFloor
+	 */
+	private DomainRetentionFloor $domainFloor;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container Service container for lazy schema lookups.
 	 * @param LoggerInterface $logger Logger for malformed retention configuration.
+	 * @param IAppConfig|null $appConfig Where the domain retention floor is stored; without it the ten-year default applies.
 	 */
-	public function __construct(ContainerInterface $container, LoggerInterface $logger) {
+	public function __construct(ContainerInterface $container, LoggerInterface $logger, ?IAppConfig $appConfig=null) {
 		$this->container = $container;
 		$this->logger = $logger;
+		$this->domainFloor = new DomainRetentionFloor(appConfig: $appConfig, logger: $logger);
 
 	}//end __construct()
 
@@ -158,6 +170,7 @@ class AuditRetentionResolver implements AuditRetentionResolverInterface {
 	 *                                                                 resolved expiry (null meaning "retain indefinitely") and the
 	 *                                                                 machine-readable token explaining which branch produced it.
 	 */
+	#[\Override]
 	public function resolve(ObjectEntity $object, DateTimeInterface $createdAt): array {
 		$retention = self::objectRetention(object: $object);
 
@@ -412,7 +425,8 @@ class AuditRetentionResolver implements AuditRetentionResolverInterface {
 	}//end intervalOf()
 
 	/**
-	 * Apply {@see self::MINIMUM_LIFETIME} as a floor to a resolved expiry.
+	 * Apply the domain floor (`audit.domainRetentionFloor`, never under
+	 * {@see self::MINIMUM_LIFETIME}) to a resolved expiry.
 	 *
 	 * @param array{expires: DateTimeImmutable, source: string} $resolved  The candidate expiry and its source token.
 	 * @param DateTimeInterface                                 $createdAt The audit row's creation instant.
@@ -422,7 +436,7 @@ class AuditRetentionResolver implements AuditRetentionResolverInterface {
 	 *                                                            actually bound, so the row records that it outlived its object.
 	 */
 	private function withFloor(array $resolved, DateTimeInterface $createdAt): array {
-		$floor = DateTimeImmutable::createFromInterface($createdAt)->add(new DateInterval(self::MINIMUM_LIFETIME));
+		$floor = $this->floorOf(createdAt: $createdAt);
 
 		if ($resolved['expires'] < $floor) {
 			return [
@@ -437,6 +451,24 @@ class AuditRetentionResolver implements AuditRetentionResolverInterface {
 		];
 
 	}//end withFloor()
+
+	/**
+	 * The earliest instant a finite audit row may expire: the domain floor, never under 30 days.
+	 *
+	 * @param DateTimeInterface $createdAt The audit row's creation instant.
+	 *
+	 * @return DateTimeImmutable
+	 */
+	private function floorOf(DateTimeInterface $createdAt): DateTimeImmutable {
+		$from  = DateTimeImmutable::createFromInterface($createdAt);
+		$floor = $from->add(new DateInterval(self::MINIMUM_LIFETIME));
+		$wide  = $from->add($this->domainFloor->interval());
+		if ($wide > $floor) {
+			return $wide;
+		}
+
+		return $floor;
+	}//end floorOf()
 
 	/**
 	 * Parse a date string from the retention metadata.

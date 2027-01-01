@@ -20,11 +20,10 @@ use OCA\OpenRegister\Db\JobRunMapper;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\JobRunMapper
- */
+#[CoversClass(\OCA\OpenRegister\Db\JobRunMapper::class)]
 final class JobRunMapperRenameJobClassTest extends TestCase {
 
 	/**
@@ -68,14 +67,14 @@ final class JobRunMapperRenameJobClassTest extends TestCase {
 
 		$updated = (new JobRunMapper(db: $db))->renameJobClass(from: 'Old\\Job', to: 'New\\Job');
 
-		$this->assertSame(expected: 3, actual: $updated);
+		$this->assertSame(3, $updated);
 		$this->assertSame(
-			expected: [
+			[
 				['update', 'openregister_job_runs'],
 				['set', 'job_class', ':New\\Job'],
 				['eq', 'job_class', ':Old\\Job'],
 			],
-			actual: $calls
+			$calls
 		);
 	}//end testTheRowsOfTheOldNameGetTheNewName()
 }//end class

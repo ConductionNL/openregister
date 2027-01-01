@@ -70,6 +70,7 @@ class ExampleSetArchival extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-openregisters-fragment-may-name-the-destruction-list-register-and-schema
 	 */
+	#[\Override]
 	public function part(): string {
 		return 'archival';
 	}//end part()
@@ -81,6 +82,7 @@ class ExampleSetArchival extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-openregisters-fragment-may-name-the-destruction-list-register-and-schema
 	 */
+	#[\Override]
 	public function noun(): string {
 		return 'archival setting';
 	}//end noun()
@@ -97,6 +99,7 @@ class ExampleSetArchival extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-openregisters-fragment-may-name-the-destruction-list-register-and-schema
 	 */
+	#[\Override]
 	public function refusal(array $data, array $users): string {
 		$unknown = array_diff(array_keys($data), self::KEYS);
 		if ($unknown !== []) {
@@ -136,6 +139,7 @@ class ExampleSetArchival extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-openregisters-fragment-may-name-the-destruction-list-register-and-schema
 	 */
+	#[\Override]
 	public function write(ExampleSetRow $row): array {
 		$data = $row->data;
 		$had     = $this->has();
@@ -177,6 +181,7 @@ class ExampleSetArchival extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-openregisters-fragment-may-name-the-destruction-list-register-and-schema
 	 */
+	#[\Override]
 	public function lost(array $entry): bool {
 		$setting = $this->setting();
 		foreach ((array) ($entry['set'] ?? []) as $name => $value) {
@@ -197,6 +202,7 @@ class ExampleSetArchival extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-openregisters-fragment-may-name-the-destruction-list-register-and-schema
 	 */
+	#[\Override]
 	public function revert(array $entry): string {
 		$setting = $this->putBack(setting: $this->setting(), entry: $entry);
 		if ($setting === [] && ($entry['hadSetting'] ?? true) === false) {

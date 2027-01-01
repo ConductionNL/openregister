@@ -22,12 +22,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Service\Relation\AffectedSetQuery;
+use OCA\OpenRegister\Service\Relation\ObjectTreeQuery;
 use OCP\IRequest;
 
 /**
  * Reads the parameters the object relations routes take from the request.
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 final class ObjectRelationsRequest {
 	/**
@@ -45,7 +48,7 @@ final class ObjectRelationsRequest {
 	 *
 	 * @return int The depth.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function depth(): int {
 		$depth = $this->request->getParam('depth', 1);
@@ -62,7 +65,7 @@ final class ObjectRelationsRequest {
 	 *
 	 * @return int|null The depth.
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function optionalDepth(): ?int {
 		if ($this->stringParam(name: 'depth') === null) {
@@ -77,7 +80,7 @@ final class ObjectRelationsRequest {
 	 *
 	 * @return string The BCP-47 tag.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function language(): string {
 		$explicit = trim((string)$this->request->getParam('language', ''));
@@ -96,7 +99,7 @@ final class ObjectRelationsRequest {
 	 *
 	 * @return string|null The value.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function stringParam(string $name): ?string {
 		$value = $this->request->getParam($name);
@@ -115,7 +118,7 @@ final class ObjectRelationsRequest {
 	 *
 	 * @return array<int, string> The items.
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function csvParam(string $name): array {
 		return array_values(
@@ -133,7 +136,7 @@ final class ObjectRelationsRequest {
 	 *
 	 * @return array<int, string>|null The values, without blanks.
 	 *
-	 * @spec openspec/changes/relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function listParam(string $name): ?array {
 		$value = $this->request->getParam($name);
@@ -157,7 +160,7 @@ final class ObjectRelationsRequest {
 	 *
 	 * @return int|null The id, or null for none or a slug.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function idOf(?string $reference): ?int {
 		if ($reference === null || is_numeric($reference) === false) {
@@ -166,4 +169,36 @@ final class ObjectRelationsRequest {
 
 		return (int)$reference;
 	}//end idOf()
+
+	/**
+	 * The affected-set query this request asks for.
+	 *
+	 * @return AffectedSetQuery The query.
+	 *
+	 * @spec openspec/specs/referential-integrity/spec.md
+	 */
+	public function affectedQuery(): AffectedSetQuery {
+		$query = new AffectedSetQuery(types: $this->listParam(name: 'types'), prune: ($this->listParam(name: 'prune') ?? []));
+
+		return $query->withPartySchemas(schemas: ($this->listParam(name: 'partySchemas') ?? []));
+	}//end affectedQuery()
+
+	/**
+	 * The tree walk this request asks for.
+	 *
+	 * @param ObjectEntity $root      The object the walk starts at.
+	 * @param string       $direction The direction of the walk.
+	 *
+	 * @return ObjectTreeQuery The query.
+	 *
+	 * @spec openspec/specs/referential-integrity/spec.md
+	 */
+	public function treeQuery(ObjectEntity $root, string $direction): ObjectTreeQuery {
+		return new ObjectTreeQuery(
+			root: $root,
+			direction: $direction,
+			depth: $this->optionalDepth(),
+			fields: $this->csvParam(name: 'fields')
+		);
+	}//end treeQuery()
 }//end class

@@ -39,7 +39,7 @@ use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\OpenRegister\Service\Flow\IFlowNodePreview;
 use OCA\OpenRegister\Service\Flow\IFlowNodeRequiresRight;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
-use OCA\OpenRegister\Notifications\Service\Notification\OptOutAuthorityInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MailOptOutInterface;
 use UnexpectedValueException;
 
 /**
@@ -70,6 +70,7 @@ class SendEmailNode extends MessagingNodeBase implements
 	 *
 	 * @return string The id.
 	 */
+	#[\Override]
 	public function getId(): string {
 		return self::TYPE;
 	}//end getId()
@@ -79,6 +80,7 @@ class SendEmailNode extends MessagingNodeBase implements
 	 *
 	 * @return string The display name.
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Send an email');
 	}//end getDisplayName()
@@ -88,6 +90,7 @@ class SendEmailNode extends MessagingNodeBase implements
 	 *
 	 * @return string The description.
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Send an email to people, at this point in the flow.');
 	}//end getDescription()
@@ -97,6 +100,7 @@ class SendEmailNode extends MessagingNodeBase implements
 	 *
 	 * @return string The icon URL.
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/mail.svg');
 	}//end getIcon()
@@ -108,6 +112,7 @@ class SendEmailNode extends MessagingNodeBase implements
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-can-say-what-it-would-do
 	 */
+	#[\Override]
 	protected function channel(): string {
 		return 'email';
 	}//end channel()
@@ -121,6 +126,7 @@ class SendEmailNode extends MessagingNodeBase implements
 	 * @spec openspec/specs/flow-send-email-external-recipients/spec.md#requirement-a-send-email-step-reaches-an-address-only-as-far-as-the-step-allows
 	 * @spec openspec/specs/external-recipient-opt-out/spec.md#requirement-the-send-email-step-declares-a-message-category-req-ero-002
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		// `messageCategory`, not `category`: getCategory() already names the
 		// palette category, and a config key of that name would read as it.
@@ -142,6 +148,7 @@ class SendEmailNode extends MessagingNodeBase implements
 	 * @spec openspec/specs/flow-send-email-external-recipients/spec.md#requirement-a-send-email-step-reaches-an-address-only-as-far-as-the-step-allows
 	 * @spec openspec/specs/external-recipient-opt-out/spec.md#requirement-the-send-email-step-declares-a-message-category-req-ero-002
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		if (trim((string)($config['body'] ?? '')) === '') {
 			throw new UnexpectedValueException($this->l10n->t('An email needs a body.'));
@@ -176,11 +183,11 @@ class SendEmailNode extends MessagingNodeBase implements
 			$shown = strtolower(trim((string)$category));
 		}
 
-		if (($shown !== '' || is_scalar($category) === false) && in_array($shown, OptOutAuthorityInterface::CATEGORIES, true) === false) {
+		if (($shown !== '' || is_scalar($category) === false) && in_array($shown, MailOptOutInterface::CATEGORIES, true) === false) {
 			throw new UnexpectedValueException(
 				$this->l10n->t(
 					'messageCategory must be one of %1$s, not "%2$s".',
-					[implode(', ', OptOutAuthorityInterface::CATEGORIES), $shown]
+					[implode(', ', MailOptOutInterface::CATEGORIES), $shown]
 				)
 			);
 		}
@@ -195,7 +202,17 @@ class SendEmailNode extends MessagingNodeBase implements
 	 * @spec openspec/specs/flow-send-email-external-recipients/spec.md#requirement-a-send-email-step-reaches-an-address-only-as-far-as-the-step-allows
 	 * @spec openspec/specs/external-recipient-opt-out/spec.md#requirement-the-send-email-step-declares-a-message-category-req-ero-002
 	 */
+	#[\Override]
 	public function configForm(): array {
+		return [...$this->recipientFields(), $this->messageCategoryField(), ...$this->messageFields()];
+	}//end configForm()
+
+	/**
+	 * The fields that say who gets the mail.
+	 *
+	 * @return array<int, array<string, mixed>> The field descriptions.
+	 */
+	private function recipientFields(): array {
 		return [
 			$this->requiredField(field: new NodeFormField(key: 'recipients', label: $this->l10n->t('Who to mail'), type: 'text', help: $this->l10n->t(
 				'User or group ids, email addresses, or a field such as {{ assignee }}. Groups are expanded; addresses need external recipients.'
@@ -204,7 +221,16 @@ class SendEmailNode extends MessagingNodeBase implements
 				key: 'externalRecipients', label: $this->l10n->t('External recipients'), type: 'text', help: $this->l10n->t(
 				'Set to none to refuse email addresses, object to mail only addresses on the item, or any to mail every valid address.'
 			))),
-			$this->messageCategoryField(),
+		];
+	}//end recipientFields()
+
+	/**
+	 * The fields that say what the mail says.
+	 *
+	 * @return array<int, array<string, mixed>> The field descriptions.
+	 */
+	private function messageFields(): array {
+		return [
 			$this->formField(field: new NodeFormField(key: 'subject', label: $this->l10n->t('Subject'), type: 'text', help: $this->l10n->t(
 				'Placeholders such as {{ name }} read fields from the item, the same syntax a schema notification uses.'
 			))),
@@ -212,7 +238,7 @@ class SendEmailNode extends MessagingNodeBase implements
 				'What the email says. Placeholders read fields from the item.'
 			))),
 		];
-	}//end configForm()
+	}//end messageFields()
 
 	/**
 	 * The message-category field: a select over the fleet categories, listed
@@ -238,7 +264,7 @@ class SendEmailNode extends MessagingNodeBase implements
 	/**
 	 * The message categories as picker options, the default first.
 	 *
-	 * The values are OptOutAuthorityInterface::CATEGORIES; a category added there
+	 * The values are MailOptOutInterface::CATEGORIES; a category added there
 	 * without a label here still shows, under its own name.
 	 *
 	 * @return array<int, array{value: string, label: string}> The options.
@@ -249,10 +275,10 @@ class SendEmailNode extends MessagingNodeBase implements
 		$labels = $this->messageCategoryLabels();
 		$ordered = array_values(
 			array_unique(
-				array_merge([OptOutAuthorityInterface::DEFAULT_CATEGORY], array_keys($labels), OptOutAuthorityInterface::CATEGORIES)
+				array_merge([MailOptOutInterface::DEFAULT_CATEGORY], array_keys($labels), MailOptOutInterface::CATEGORIES)
 			)
 		);
-		$ordered = array_values(array_intersect($ordered, OptOutAuthorityInterface::CATEGORIES));
+		$ordered = array_values(array_intersect($ordered, MailOptOutInterface::CATEGORIES));
 
 		return array_map(
 			static fn (string $category): array => ['value' => $category, 'label' => ($labels[$category] ?? $category)],
@@ -293,6 +319,7 @@ class SendEmailNode extends MessagingNodeBase implements
 	 *
 	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flows-send-through-the-notification-subsystem-never-beside-it
 	 */
+	#[\Override]
 	protected function send(MessageSend $step): void {
 		$this->messaging->email(request: $step);
 	}//end send()
@@ -304,8 +331,12 @@ class SendEmailNode extends MessagingNodeBase implements
 	 *
 	 * @return string|null The right, or null.
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) IFlowNode::requiredRight() declares the config;
+	 *     the right this node needs does not depend on it.
 	 */
+	#[\Override]
 	public function requiredRight(array $config): ?string {
 		return self::RIGHT;
 	}//end requiredRight()
@@ -315,8 +346,9 @@ class SendEmailNode extends MessagingNodeBase implements
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
+	#[\Override]
 	public function declaredRights(): array {
 		return [self::RIGHT => 'Put a step that sends e-mail in a flow.'];
 	}//end declaredRights()

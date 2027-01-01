@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -7,21 +7,26 @@
  *
  * @spec exclude Unit test of the client-side app shell.
  */
-import { mount } from '@vue/test-utils'
+
+import { flushPromises, mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import App from './App.vue'
 import { initializeAppData } from './services/AppInitializationService.js'
 import { setupDashboardStoreWatchers } from './store/modules/dashboard.js'
 
-jest.mock('./services/AppInitializationService.js', () => ({ initializeAppData: jest.fn() }))
-jest.mock('./store/modules/dashboard.js', () => ({ setupDashboardStoreWatchers: jest.fn() }))
+jest.mock('./services/AppInitializationService.js', () => ({
+	initializeAppData: jest.fn(),
+}))
+jest.mock('./store/modules/dashboard.js', () => ({
+	setupDashboardStoreWatchers: jest.fn(),
+}))
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => `${app}:${text}` }))
 const mockContinue = jest.fn()
 const mockRestart = jest.fn()
 jest.mock('@conduction/nextcloud-vue', () => ({
 	CnAppRoot: {
 		name: 'CnAppRoot',
-		props: ['manifest', 'registry', 'customComponents', 'pageTypes', 'translate', 'appId'],
+		props: ['manifest', 'registry', 'pageTypes', 'translate', 'appId'],
 		data: () => ({
 			userSettingsOpen: false,
 			walkthroughEnabled: false,
@@ -44,14 +49,24 @@ jest.mock('@conduction/nextcloud-vue', () => ({
 		</div>`,
 		computed: { pageSidebar: () => null },
 	},
-	CnObjectSidebar: {
-		name: 'CnObjectSidebar',
-		props: ['title', 'objectId', 'open', 'useRegistry'],
-		emits: ['update:open'],
-		render: () => null,
-	},
 }))
-jest.mock('./navigation/MainMenu.vue', () => ({ name: 'MainMenu', render: () => null }))
+// The app loads the object sidebar on demand, from the component's own module.
+jest.mock(
+	'@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js',
+	() => ({
+		__esModule: true,
+		default: {
+			name: 'CnObjectSidebar',
+			props: ['title', 'objectId', 'open', 'useRegistry'],
+			emits: ['update:open'],
+			render: () => null,
+		},
+	}),
+)
+jest.mock('./navigation/MainMenu.vue', () => ({
+	name: 'MainMenu',
+	render: () => null,
+}))
 jest.mock('./modals/Modals.vue', () => ({ name: 'Modals', render: () => null }))
 jest.mock('./dialogs/Dialogs.vue', () => ({ name: 'Dialogs', render: () => null }))
 jest.mock('./sidebars/SideBars.vue', () => {
@@ -97,17 +112,30 @@ describe('App', () => {
 		expect(root.props('translate')('Objects')).toBe('openregister:Objects')
 	})
 
+	it('asks the app root to blur only its navigation, as a shell without a #menu override does', () => {
+		const root = mountApp().findComponent({ name: 'CnAppRoot' })
+		expect(root.classes()).toContain('cn-app-root--nav-blur')
+	})
+
 	it('shows the object sidebar once a page activates the shared state', async () => {
 		const wrapper = mountApp()
-		expect(wrapper.findComponent({ name: 'CnObjectSidebar' }).exists()).toBe(false)
+		expect(wrapper.findComponent({ name: 'CnObjectSidebar' }).exists()).toBe(
+			false,
+		)
 		const state = wrapper.findComponent({ name: 'SideBars' }).vm.state
 		state.active = true
 		state.title = 'Case 1'
 		state.objectId = 'o-1'
 		await nextTick()
+		await flushPromises()
 		const sidebar = wrapper.findComponent({ name: 'CnObjectSidebar' })
 		expect(sidebar.props()).toEqual(
-			expect.objectContaining({ title: 'Case 1', objectId: 'o-1', open: true, useRegistry: true }),
+			expect.objectContaining({
+				title: 'Case 1',
+				objectId: 'o-1',
+				open: true,
+				useRegistry: true,
+			}),
 		)
 		sidebar.vm.$emit('update:open', false)
 		expect(state.open).toBe(false)
@@ -154,12 +182,16 @@ describe('App', () => {
 		})
 		root.walkthroughProgressValue = 3
 		expect(wrapper.vm.walkthroughSettings()).toEqual(
-			expect.objectContaining({ inProgress: true, restartLabel: 'Start over' }),
+			expect.objectContaining({
+				inProgress: true,
+				restartLabel: 'Start over',
+			}),
 		)
 	})
 
-	it('passes continue and restart from the user settings to the app root', () => {
+	it('passes continue and restart from the user settings to the app root', async () => {
 		const wrapper = mountApp()
+		await flushPromises()
 		const settings = wrapper.findComponent({ name: 'UserSettings' })
 		expect(settings.props('manifest')).toEqual(MANIFEST)
 		settings.vm.$emit('continueWalkthrough')
@@ -168,4 +200,3 @@ describe('App', () => {
 		expect(mockRestart).toHaveBeenCalledTimes(1)
 	})
 })
-

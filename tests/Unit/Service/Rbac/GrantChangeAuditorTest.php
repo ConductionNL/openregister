@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+ * @spec openspec/specs/object-ownership/spec.md
  */
 
 declare(strict_types=1);
@@ -32,26 +32,21 @@ use OCA\OpenRegister\Service\Rbac\GrantChangeAuditor;
 use OCA\OpenRegister\Service\Rbac\GrantManageGuard;
 use OCA\OpenRegister\Service\Rbac\SettingsChangeAuditor;
 use OCA\OpenRegister\Tests\Support\AuditTrailEvents;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\GrantChangeAuditor
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses \OCA\OpenRegister\Service\Object\AuditRecording
- * @uses \OCA\OpenRegister\Service\Rbac\GrantAuditEntry
- * @uses \OCA\OpenRegister\Service\Rbac\SpecialRightChange
- * @uses   \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses   \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses   \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses   \OCA\OpenRegister\Service\Object\AuditRecording
- * @uses   \OCA\OpenRegister\Service\Rbac\GrantAuditEntry
- * @uses   \OCA\OpenRegister\Service\Rbac\SpecialRightChange
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\GrantChangeAuditor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\AuditRecording::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantAuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\SpecialRightChange::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class GrantChangeAuditorTest extends TestCase {
 
 	private AuditTrailMapper&MockObject $mapper;
@@ -134,6 +129,22 @@ class GrantChangeAuditorTest extends TestCase {
 
 		$this->auditor->recordOwnerGroup(object: $this->record(), before: 'supervisors', after: 'supervisors');
 	}//end testNamingTheSameOwningGroupAgainIsNoChange()
+
+	public function testAChangeOfTheDenyListNamesBothLists(): void {
+		$this->mapper->expects($this->once())->method('recordObjectEvent')->with(AuditTrailEvents::matching([
+			$this->anything(),
+			GrantChangeAuditor::ACTION_DENY,
+			['deny' => ['old' => ['read' => ['stagiairs']], 'new' => ['read' => ['stagiairs'], 'update' => ['extern']]]]
+		]));
+
+		$this->auditor->recordDeny(object: $this->record(), before: ['read' => ['stagiairs']], after: ['read' => ['stagiairs'], 'update' => ['extern']]);
+	}//end testAChangeOfTheDenyListNamesBothLists()
+
+	public function testAnUnchangedDenyListIsNoChange(): void {
+		$this->mapper->expects($this->never())->method('recordObjectEvent');
+
+		$this->auditor->recordDeny(object: $this->record(), before: ['read' => ['stagiairs']], after: ['read' => ['stagiairs']]);
+	}//end testAnUnchangedDenyListIsNoChange()
 
 	public function testAChangeOfTheSpecialRightListIsASettingsChangeOnTheSameChain(): void {
 		$this->settings->expects($this->once())->method('recordUpdate')->with(

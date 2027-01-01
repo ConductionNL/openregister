@@ -75,6 +75,7 @@ class NarrowMagicJsonColumns implements IRepairStep {
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-a-json-column-does-not-slow-every-schema-read-of-the-instance-req-mtc-003
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Store the JSON columns of existing object tables so they no longer slow down database upgrades';
 	}//end getName()
@@ -88,6 +89,7 @@ class NarrowMagicJsonColumns implements IRepairStep {
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-a-json-column-does-not-slow-every-schema-read-of-the-instance-req-mtc-003
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			if ($this->narrower->applies() === false) {
@@ -118,23 +120,32 @@ class NarrowMagicJsonColumns implements IRepairStep {
 		}
 
 		if ($result['narrowed'] !== [] || $result['failed'] !== []) {
-			$output->info(
-				sprintf(
-					'Narrowed the JSON columns of %d object table(s); %d could not be.',
-					count($result['narrowed']),
-					count($result['failed'])
-				)
-			);
+			$counts = [count($result['narrowed']), count($result['failed'])];
+			$output->info(sprintf('Narrowed the JSON columns of %d object table(s); %d could not be.', ...$counts));
 		}
 
-		if ($result['left'] !== []) {
-			$output->warning(
-				sprintf(
-					'%d large object table(s) still hold JSON in LONGTEXT columns, which slows every database upgrade.'
-					. ' Run "occ openregister:tables:narrow-json" to rebuild them.',
-					count($result['left'])
-				)
-			);
-		}
+		self::reportLeft(output: $output, left: $result['left']);
 	}//end report()
+
+	/**
+	 * Warn about the large tables still holding JSON in LONGTEXT columns, with the command that rebuilds them; nothing when there are none.
+	 *
+	 * @param IOutput      $output The output.
+	 * @param list<string> $left   The tables left as they are.
+	 *
+	 * @return void
+	 */
+	private static function reportLeft(IOutput $output, array $left): void {
+		if ($left === []) {
+			return;
+		}
+
+		$output->warning(
+			sprintf(
+				'%d large object table(s) still hold JSON in LONGTEXT columns, which slows every database upgrade.'
+				. ' Run "occ openregister:tables:narrow-json" to rebuild them.',
+				count($left)
+			)
+		);
+	}//end reportLeft()
 }//end class

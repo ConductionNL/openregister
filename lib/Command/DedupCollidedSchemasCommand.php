@@ -49,10 +49,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Command;
 
+use OCA\OpenRegister\Command\Support\CommandOptions;
+use OCA\OpenRegister\Db\ObjectIndexMapper;
 use OCP\IDBConnection;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Throwable;
 
@@ -87,12 +88,33 @@ class DedupCollidedSchemasCommand extends Command {
               WHERE id = :rid';
 
 	/**
+	 * Every schema referenced by more than one register, one row per (schema, register).
+	 *
+	 * `schemas` is a JSON array that may hold ids as numbers OR strings,
+	 * so containment is checked against both shapes. A LIKE/substring
+	 * match would be wrong here — '21' also matches '210' and '121',
+	 * which inflates the collision count dramatically.
+	 */
+	private const COLLISIONS_SQL = 'SELECT s.id AS schema_id, s.slug AS schema_slug, s.application AS schema_app,
+                       r.id AS register_id, r.slug AS register_slug, r.application AS register_app
+                  FROM *PREFIX*openregister_schemas s
+                  JOIN *PREFIX*openregister_registers r
+                    ON (r.schemas::jsonb @> to_jsonb(s.id::text) OR r.schemas::jsonb @> to_jsonb(s.id))
+                 WHERE s.id IN (
+                       SELECT s2.id FROM *PREFIX*openregister_schemas s2
+                        JOIN *PREFIX*openregister_registers r2
+                          ON (r2.schemas::jsonb @> to_jsonb(s2.id::text) OR r2.schemas::jsonb @> to_jsonb(s2.id))
+                        GROUP BY s2.id HAVING COUNT(*) > 1)';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IDBConnection $db Database connection.
+	 * @param ObjectIndexMapper|null $objectIndex Marked incomplete when a table is renamed.
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
+		private readonly ?ObjectIndexMapper $objectIndex=null,
 	) {
 		parent::__construct();
 
@@ -103,29 +125,14 @@ class DedupCollidedSchemasCommand extends Command {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:schemas:dedup')
 			->setDescription(
 				description: 'Split schemas shared by multiple registers so each register owns its own copy (#2150 backwards fix)'
-			)
-			->addOption(
-				name: 'apply',
-				shortcut: null,
-				mode: InputOption::VALUE_NONE,
-				description: 'Actually write changes. Without this the command only reports.'
-			)
-			->addOption(
-				name: 'register',
-				shortcut: null,
-				mode: InputOption::VALUE_REQUIRED,
-				description: 'Limit to a single register slug.'
-			)
-			->addOption(
-				name: 'schema',
-				shortcut: null,
-				mode: InputOption::VALUE_REQUIRED,
-				description: 'Limit to a single schema id.'
 			);
+
+		CommandOptions::addTo(command: $this, file: __DIR__ . '/dedup-collided-schemas-options.json');
 
 	}//end configure()
 
@@ -138,27 +145,7 @@ class DedupCollidedSchemasCommand extends Command {
 	 * @return array<int, array<string, mixed>> Collision rows.
 	 */
 	private function findCollisions(?string $registerSlug, ?string $schemaId): array {
-		// `schemas` is a JSON array that may hold ids as numbers OR strings,
-		// so containment is checked against both shapes. A LIKE/substring
-		// match would be wrong here — '21' also matches '210' and '121',
-		// which inflates the collision count dramatically.
-		$sql = 'SELECT s.id AS schema_id, s.slug AS schema_slug, s.application AS schema_app,
-                       r.id AS register_id, r.slug AS register_slug, r.application AS register_app
-                  FROM *PREFIX*openregister_schemas s
-                  JOIN *PREFIX*openregister_registers r
-                    ON (r.schemas::jsonb @> to_jsonb(s.id::text) OR r.schemas::jsonb @> to_jsonb(s.id))
-                 WHERE s.id IN (
-                       SELECT s2.id FROM *PREFIX*openregister_schemas s2
-                        JOIN *PREFIX*openregister_registers r2
-                          ON (r2.schemas::jsonb @> to_jsonb(s2.id::text) OR r2.schemas::jsonb @> to_jsonb(s2.id))
-                        GROUP BY s2.id HAVING COUNT(*) > 1)';
-		$params = [];
-		if ($schemaId !== null) {
-			$sql .= ' AND s.id = :sid';
-			$params['sid'] = (int)$schemaId;
-		}
-
-		$sql .= ' ORDER BY s.id, r.id';
+		[$sql, $params] = self::collisionsQuery(schemaId: $schemaId);
 
 		$rows = $this->db->executeQuery($sql, $params)->fetchAll();
 
@@ -169,6 +156,24 @@ class DedupCollidedSchemasCommand extends Command {
 		return self::groupsInvolving(rows: $rows, registerSlug: $registerSlug);
 
 	}//end findCollisions()
+
+	/**
+	 * Build the collision query and its parameters, narrowed to one schema when asked.
+	 *
+	 * @param string|null $schemaId Optional schema id filter.
+	 *
+	 * @return array{0: string, 1: array<string, string>} The SQL and its parameters, bound as strings.
+	 */
+	private static function collisionsQuery(?string $schemaId): array {
+		$sql    = self::COLLISIONS_SQL;
+		$params = [];
+		if ($schemaId !== null) {
+			$sql .= ' AND s.id = :sid';
+			$params['sid'] = (string) (int) $schemaId;
+		}
+
+		return [$sql . ' ORDER BY s.id, r.id', $params];
+	}//end collisionsQuery()
 
 	/**
 	 * Keep whole collision groups that involve the requested register.
@@ -321,18 +326,33 @@ class DedupCollidedSchemasCommand extends Command {
 		}
 
 		$this->db->executeStatement(sprintf('ALTER TABLE *PREFIX*%s RENAME TO %s', $old, $new));
+		$this->restampSchema(table: $new, ids: ['old' => $schemaId, 'new' => $newId]);
 
-		// The rename alone is NOT enough: every row still carries the OLD
-		// schema id in its `_schema` column, so anything filtering by
-		// schema (queries, exports, RBAC scoping) would miss them or
-		// attribute them to the register that kept the original. Verified
-		// on the larpingapp split — 139 rows sat at `_schema = 21` inside
-		// `openregister_table_8_5440` until this ran.
-		$this->db->executeStatement(
-			sprintf('UPDATE %s SET _schema = :new WHERE _schema = :old', $new),
-			['new' => (string)$newId, 'old' => (string)$schemaId]
-		);
+		// A renamed table holds its rows under a new name: the object index no longer says where they live.
+		$this->objectIndex?->markIncomplete(reason: 'table ' . $old . ' renamed to ' . $new);
 	}//end moveTable()
+
+	/**
+	 * Point every row of a renamed table at the clone's schema id.
+	 *
+	 * The rename alone is NOT enough: every row still carries the OLD
+	 * schema id in its `_schema` column, so anything filtering by
+	 * schema (queries, exports, RBAC scoping) would miss them or
+	 * attribute them to the register that kept the original. Verified
+	 * on the larpingapp split — 139 rows sat at `_schema = 21` inside
+	 * `openregister_table_8_5440` until this ran.
+	 *
+	 * @param string                     $table The renamed table, with its prefix placeholder.
+	 * @param array{old: int, new: int} $ids   The original schema id and the clone's schema id.
+	 *
+	 * @return void
+	 */
+	private function restampSchema(string $table, array $ids): void {
+		$this->db->executeStatement(
+			sprintf('UPDATE %s SET _schema = :new WHERE _schema = :old', $table),
+			['new' => (string)$ids['new'], 'old' => (string)$ids['old']]
+		);
+	}//end restampSchema()
 
 	/**
 	 * Execute the command.
@@ -342,6 +362,7 @@ class DedupCollidedSchemasCommand extends Command {
 	 *
 	 * @return int Exit code.
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$apply = (bool)$input->getOption('apply');
 		$register = $input->getOption('register');
@@ -353,29 +374,64 @@ class DedupCollidedSchemasCommand extends Command {
 			return 0;
 		}
 
+		return $this->dedup(rows: $rows, run: new SchemaDedupRun(output: $output, apply: $apply));
+	}//end execute()
+
+	/**
+	 * Report and split every shared schema in the collision rows, then summarise.
+	 *
+	 * @param array<int, array<string, mixed>> $rows Collision rows.
+	 * @param SchemaDedupRun                   $run  Whether to write, and the console output stream.
+	 *
+	 * @return int Exit code: 1 when any split failed.
+	 */
+	private function dedup(array $rows, SchemaDedupRun $run): int {
 		$groups = self::groupBySchema(rows: $rows);
+		self::reportFound(groupCount: count($groups), run: $run);
 
-		$output->writeln(sprintf('Found <comment>%d</comment> schema(s) shared by more than one register.', count($groups)));
-		if ($apply === false) {
-			$output->writeln('<comment>DRY RUN</comment> — pass --apply to write. Nothing has been changed.');
-		}
-
-		$run = new SchemaDedupRun(output: $output, apply: $apply);
-		$tally = ['split' => 0, 'failed' => 0];
-		foreach ($groups as $group) {
-			$outcome = $this->splitGroup(group: $group, run: $run);
-			$tally['split'] += $outcome['split'];
-			$tally['failed'] += $outcome['failed'];
-		}
-
-		$output->writeln($run->summaryLine(tally: $tally));
+		$tally = $this->splitGroups(groups: $groups, run: $run);
+		$run->output->writeln($run->summaryLine(tally: $tally));
 
 		if ($tally['failed'] === 0) {
 			return 0;
 		}
 
 		return 1;
-	}//end execute()
+	}//end dedup()
+
+	/**
+	 * Say how many shared schemas were found, and that nothing is written on a dry run.
+	 *
+	 * @param int            $groupCount The number of shared schemas.
+	 * @param SchemaDedupRun $run        Whether to write, and the console output stream.
+	 *
+	 * @return void
+	 */
+	private static function reportFound(int $groupCount, SchemaDedupRun $run): void {
+		$run->output->writeln(sprintf('Found <comment>%d</comment> schema(s) shared by more than one register.', $groupCount));
+		if ($run->apply === false) {
+			$run->output->writeln('<comment>DRY RUN</comment> — pass --apply to write. Nothing has been changed.');
+		}
+	}//end reportFound()
+
+	/**
+	 * Split every shared schema and add up the outcomes.
+	 *
+	 * @param array<int, array<int, array<string, mixed>>> $groups Rows per schema id.
+	 * @param SchemaDedupRun                               $run    Whether to write, and the console output stream.
+	 *
+	 * @return array{split: int, failed: int} The tally over all schemas.
+	 */
+	private function splitGroups(array $groups, SchemaDedupRun $run): array {
+		$tally = ['split' => 0, 'failed' => 0];
+		foreach ($groups as $group) {
+			$outcome = $this->splitGroup(group: $group, run: $run);
+			$tally['split']  += $outcome['split'];
+			$tally['failed'] += $outcome['failed'];
+		}
+
+		return $tally;
+	}//end splitGroups()
 
 	/**
 	 * Group collision rows by schema id, in row order.
@@ -403,18 +459,8 @@ class DedupCollidedSchemasCommand extends Command {
 	 */
 	private function splitGroup(array $group, SchemaDedupRun $run): array {
 		$tally = ['split' => 0, 'failed' => 0];
-		$schemaId = (int)$group[0]['schema_id'];
 		$owner = $this->pickOwner(group: $group);
-		$run->output->writeln(
-			sprintf(
-				"\nschema #%d <info>%s</info> (application=%s) — owner: register #%s %s",
-				$schemaId,
-				$group[0]['schema_slug'],
-				($group[0]['schema_app'] ?? '-'),
-				$owner['register_id'],
-				$owner['register_slug']
-			)
-		);
+		$run->output->writeln(self::ownerLine(first: $group[0], owner: $owner));
 
 		foreach ($group as $row) {
 			if ((int)$row['register_id'] === (int)$owner['register_id']) {
@@ -426,6 +472,25 @@ class DedupCollidedSchemasCommand extends Command {
 
 		return $tally;
 	}//end splitGroup()
+
+	/**
+	 * The report line naming a shared schema and the register that keeps it.
+	 *
+	 * @param array<string, mixed> $first The schema's first collision row.
+	 * @param array<string, mixed> $owner The owner's collision row.
+	 *
+	 * @return string
+	 */
+	private static function ownerLine(array $first, array $owner): string {
+		return sprintf(
+			"\nschema #%d <info>%s</info> (application=%s) — owner: register #%s %s",
+			(int)$first['schema_id'],
+			$first['schema_slug'],
+			($first['schema_app'] ?? '-'),
+			$owner['register_id'],
+			$owner['register_slug']
+		);
+	}//end ownerLine()
 
 	/**
 	 * Split the schema off one register, or report that it would be.
@@ -442,6 +507,18 @@ class DedupCollidedSchemasCommand extends Command {
 			return 'split';
 		}
 
+		return $this->applySplit(row: $row, output: $output);
+	}//end splitRow()
+
+	/**
+	 * Split the schema off one register and say how it went.
+	 *
+	 * @param array<string, mixed> $row    The register's collision row.
+	 * @param OutputInterface      $output The console output stream.
+	 *
+	 * @return string 'split' or 'failed'.
+	 */
+	private function applySplit(array $row, OutputInterface $output): string {
 		try {
 			$newId = $this->splitOne(row: $row);
 			$output->writeln(
@@ -452,5 +529,5 @@ class DedupCollidedSchemasCommand extends Command {
 			$output->writeln(sprintf('    <error>failed</error> register #%s: %s', $row['register_id'], $e->getMessage()));
 			return 'failed';
 		}
-	}//end splitRow()
+	}//end applySplit()
 }//end class

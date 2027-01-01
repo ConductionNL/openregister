@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-bpmn-interchange/specs/flow-bpmn-interchange/spec.md
+ * @spec openspec/specs/flow-bpmn-interchange/spec.md
  */
 
 declare(strict_types=1);
@@ -287,6 +287,8 @@ class FlowBpmnRoundTripTest extends TestCase {
 	 * origin.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-bpmn-interchange/spec.md#scenario-diagram-positions-survive-and-absence-is-laid-out
 	 */
 	public function testAFileWithNoDiagramIsLaidOutRatherThanPiled(): void {
 		$result = $this->importer()->import(xml: $this->foreignFile());

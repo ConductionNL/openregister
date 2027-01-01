@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\ShippedRegister;
+use OCA\OpenRegister\Tests\Support\AppImportArgs;
 use OCA\OpenRegister\AppHost\Service\RegisterDocumentLoader;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\SchemaCatalog;
@@ -32,10 +33,13 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\AppRegisterImportRunner;
 use OCA\OpenRegister\Service\ConfigurationService;
 use OCA\OpenRegister\Service\RegisterDescriptorService;
+use OCA\OpenRegister\Service\DescriptorImports;
+use OCA\OpenRegister\Service\ShippedDescriptorFiles;
 use OCA\OpenRegister\Service\Configuration\DescriptorConfigIds;
 use OCA\OpenRegister\Service\CountedRegisterImport;
 use OCA\OpenRegister\Service\RegisterImporters;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuthorizationDecision;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use Psr\Container\ContainerInterface;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
@@ -84,26 +88,29 @@ class RegisterDescriptorServiceTest extends TestCase {
 		$this->decision             = new ShippedAuthorizationDecision();
 
 		$this->service = new RegisterDescriptorService(
-			$this->appManager,
-			$this->registerMapper,
-			new RegisterImporters(
-				$this->configurationService,
-				new CountedRegisterImport(
-				catalog: new SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->createMock(MagicMapperInterface::class)),
-				decision: $this->decision
-			),
-				new AppRegisterImportRunner(
-				appManager: $this->appManager,
-				containers: $this->containers,
-				configurationService: $this->configurationService,
-				documents: new RegisterDocumentLoader(appManager: $this->appManager)
+			descriptors: new ShippedDescriptorFiles(appManager: $this->appManager, logger: $this->createMock(LoggerInterface::class)),
+			registerMapper: $this->registerMapper,
+			imports: new DescriptorImports(
+				importers: new RegisterImporters(
+					$this->configurationService,
+					new CountedRegisterImport(
+					catalog: new SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->createMock(MagicMapperInterface::class)),
+					decision: $this->decision
+				),
+					new AppRegisterImportRunner(
+					appManager: $this->appManager,
+					containers: $this->containers,
+					configurationService: $this->configurationService,
+					documents: new RegisterDocumentLoader(appManager: $this->appManager)
+				)
+				),
+				logger: $this->createMock(LoggerInterface::class)
 			)
-			),
-			$this->createMock(LoggerInterface::class)
 		);
 	}
 
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		foreach ((glob($this->appRoot . '/lib/Settings/register.d/*') ?: []) as $file) {
 			unlink($file);
 		}
@@ -279,6 +286,7 @@ class RegisterDescriptorServiceTest extends TestCase {
 
 		$this->assertSame(RegisterDescriptorService::STATE_CURRENT, $rows[0]['state']);
 		$this->assertSame('1.3.0', $rows[0]['installedVersion']);
+		$this->assertSame($rows[0]['installedVersion'], $rows[0]['shippedVersion'], 'installed and shipped report the same value');
 	}
 
 	/**
@@ -297,6 +305,38 @@ class RegisterDescriptorServiceTest extends TestCase {
 		$this->assertSame('1.3.0', $rows[0]['installedVersion']);
 		$this->assertSame('1.4.0', $rows[0]['shippedVersion']);
 	}
+
+	/**
+	 * ONE REGISTER IN EACH STATE: every row carries its own state value, so a
+	 * consumer selects rows by state alone, without comparing versions.
+	 *
+	 * @return void
+	 * @spec openspec/specs/register-descriptor-admin/spec.md#scenario-the-three-states-are-separately-addressable
+	 */
+	public function testEachOfThreeRegistersCarriesItsOwnState(): void {
+		$this->writeDescriptor(file: 'a_register.json', slug: 'flows', version: '1.3.0');
+		$this->writeDescriptor(file: 'b_register.json', slug: 'cases', version: '2.0.0');
+		$this->writeDescriptor(file: 'c_register.json', slug: 'notes', version: '1.1.0');
+		$this->expectApp();
+		$this->registerMapper->method('findAll')->willReturn([$this->register('cases', '2.0.0'), $this->register('notes', '1.0.0')]);
+
+		$rows    = $this->service->inventory();
+		$bySlug  = array_column($rows, 'state', 'slug');
+		$byState = [];
+		foreach ($rows as $row) {
+			$byState[$row['state']][] = $row['slug'];
+		}
+
+		ksort($bySlug);
+		$this->assertSame(
+			['cases' => RegisterDescriptorService::STATE_CURRENT, 'flows' => RegisterDescriptorService::STATE_ABSENT, 'notes' => RegisterDescriptorService::STATE_BEHIND],
+			$bySlug
+		);
+		$this->assertCount(3, $rows);
+		$this->assertSame(['flows'], $byState[RegisterDescriptorService::STATE_ABSENT]);
+		$this->assertSame(['cases'], $byState[RegisterDescriptorService::STATE_CURRENT]);
+		$this->assertSame(['notes'], $byState[RegisterDescriptorService::STATE_BEHIND]);
+	}//end testEachOfThreeRegistersCarriesItsOwnState()
 
 	public function testAnAppShippingNoDescriptorIsOmittedNotListedAbsent(): void {
 		$this->expectApp();
@@ -322,6 +362,19 @@ class RegisterDescriptorServiceTest extends TestCase {
 		$this->assertSame('broker', $rows[0]['slug']);
 	}
 
+	public function testAnAppWhoseSettingsCannotBeListedIsOmitted(): void {
+		$this->writeDescriptor(file: 'a_register.json', slug: 'flows', version: '1.3.0');
+		$this->expectApp();
+		$this->registerMapper->method('findAll')->willReturn([]);
+		$listing = $this->appRoot . '/lib/Settings/*.json';
+		FunctionShadow::override(
+			'glob',
+			static fn (array $args, callable $real): array|false => ($args[0] === $listing) ? false : $real(...$args)
+		);
+
+		$this->assertSame([], $this->service->inventory());
+	}
+
 	public function testANonDescriptorJsonFileIsIgnored(): void {
 		file_put_contents($this->appRoot . '/lib/Settings/notes.json', json_encode(['hello' => 'world']));
 		$this->expectApp();
@@ -341,13 +394,13 @@ class RegisterDescriptorServiceTest extends TestCase {
 		$this->registerMapper->method('findAll')->willReturn([$this->register('flows', '1.3.0')]);
 
 		$this->configurationService->expects($this->once())
-			->method('importFromApp')
-			->with(
+			->method('importApp')
+			->with(AppImportArgs::matching(
 				$this->equalTo('fixtureapp'),
 				$this->anything(),
 				$this->equalTo('1.3.0'),
 				$this->isTrue()
-			)
+			))
 			->willReturn(['registers' => ['flows']]);
 
 		$result = $this->service->reimportShipped(register: new ShippedRegister(appId: 'fixtureapp', slug: 'flows'));
@@ -368,9 +421,9 @@ class RegisterDescriptorServiceTest extends TestCase {
 		$this->expectApp(appId: 'fixtureapp');
 		$this->registerMapper->method('findAll')->willReturn([$this->register(slug: 'flows', version: '1.0.0')]);
 
-		$this->assertTrue(condition: $this->service->isShippedBehind(register: new ShippedRegister(appId: 'fixtureapp', slug: 'flows'), mock: true));
-		$this->assertFalse(condition: $this->service->isShippedBehind(register: new ShippedRegister(appId: 'fixtureapp', slug: 'flows'), mock: false));
-		$this->assertFalse(condition: $this->service->isShippedBehind(register: new ShippedRegister(appId: 'fixtureapp', slug: 'other'), mock: true));
+		$this->assertTrue($this->service->isShippedBehind(register: new ShippedRegister(appId: 'fixtureapp', slug: 'flows'), mock: true));
+		$this->assertFalse($this->service->isShippedBehind(register: new ShippedRegister(appId: 'fixtureapp', slug: 'flows'), mock: false));
+		$this->assertFalse($this->service->isShippedBehind(register: new ShippedRegister(appId: 'fixtureapp', slug: 'other'), mock: true));
 	}//end testARegisterIsBehindOnlyWhenItsDescriptorIsNewer()
 
 	/**
@@ -398,14 +451,14 @@ class RegisterDescriptorServiceTest extends TestCase {
 		$this->registerMapper->method('findAll')->willReturn([$this->register('flows', '1.0.0')]);
 
 		$this->configurationService->expects($this->once())
-			->method('importFromApp')
-			->with(
+			->method('importApp')
+			->with(AppImportArgs::matching(
 				// NOT 'fixtureapp' — that identity belongs to the real descriptor.
 				$this->equalTo('fixtureapp.mock'),
 				$this->anything(),
 				$this->equalTo('1.0.0'),
 				$this->isTrue()
-			)
+			))
 			->willReturn(['objects' => [1, 2, 3], 'skipped' => []]);
 
 		$result = $this->service->reimportMock(appId: 'fixtureapp', slug: 'flows');
@@ -435,7 +488,7 @@ class RegisterDescriptorServiceTest extends TestCase {
 		$this->registerMapper->method('findAll')->willReturn([$this->register('flows', '1.0.0')]);
 
 		// The register lands, the data does not — exactly what was measured live.
-		$this->configurationService->method('importFromApp')
+		$this->configurationService->method('importApp')
 			->willReturn(['objects' => [], 'skipped' => ['objects' => 30, 'seedObjects' => 0]]);
 
 		$result = $this->service->reimportMock(appId: 'fixtureapp', slug: 'flows');
@@ -454,7 +507,7 @@ class RegisterDescriptorServiceTest extends TestCase {
 		$this->writeDescriptor(file: 'fixtureapp_register.json', slug: 'flows', version: '1.3.0');
 		$this->expectApp('fixtureapp');
 		$this->registerMapper->method('findAll')->willReturn([$this->register('flows', '1.3.0')]);
-		$this->configurationService->method('importFromApp')->willReturn(['registers' => ['flows']]);
+		$this->configurationService->method('importApp')->willReturn(['registers' => ['flows']]);
 
 		$result = $this->service->reimportShipped(register: new ShippedRegister(appId: 'fixtureapp', slug: 'flows'));
 
@@ -471,7 +524,7 @@ class RegisterDescriptorServiceTest extends TestCase {
 		$this->writeDescriptor(file: 'fixtureapp_register.json', slug: 'flows', version: '1.3.0');
 		$this->expectApp();
 		$this->registerMapper->method('findAll')->willReturn([]);
-		$this->configurationService->method('importFromApp')
+		$this->configurationService->method('importApp')
 			->willThrowException(new RuntimeException('the table is missing'));
 
 		$result = $this->service->reimportShipped(register: new ShippedRegister(appId: 'fixtureapp', slug: 'flows'));
@@ -489,7 +542,7 @@ class RegisterDescriptorServiceTest extends TestCase {
 		$this->writeDescriptor(file: 'fixtureapp_register.json', slug: 'flows', version: '1.3.0');
 		$this->expectApp();
 		$this->registerMapper->method('findAll')->willReturn([]);
-		$this->configurationService->method('importFromApp')->willReturn(['registers' => ['flows']]);
+		$this->configurationService->method('importApp')->willReturn(['registers' => ['flows']]);
 
 		$result = $this->service->reimportShipped(register: new ShippedRegister(appId: 'fixtureapp', slug: 'flows'));
 
@@ -567,6 +620,8 @@ class RegisterDescriptorServiceTest extends TestCase {
 
 		$this->assertSame('failed', $result['outcome']);
 		$this->assertStringContainsString('nothing-here', (string)$result['reason']);
+		$this->assertStringContainsString('it declares: flows', (string)$result['reason'], 'the message lists the registers the configuration declares');
+		$this->assertStringContainsString('--mock', (string)$result['reason'], 'and points to --mock');
 	}
 
 	/**
@@ -594,7 +649,7 @@ class RegisterDescriptorServiceTest extends TestCase {
 	 * put the mock first, so the "re-import" seeded 164 demo objects and set
 	 * the register to 0.27.0. The real configuration is the one imported now.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function testTheRealConfigurationIsImportedNotTheMock(): void {
 		$this->writeDescriptor(file: 'fixtureapp_mock_register.json', slug: 'flows', version: '0.27.0', type: 'mock', objects: 3);
@@ -603,13 +658,13 @@ class RegisterDescriptorServiceTest extends TestCase {
 		$this->registerMapper->method('findAll')->willReturn([$this->register('flows', '0.97.0')]);
 
 		$this->configurationService->expects($this->once())
-			->method('importFromApp')
-			->with(
+			->method('importApp')
+			->with(AppImportArgs::matching(
 				$this->equalTo('fixtureapp'),
 				$this->callback(static fn (array $data): bool => ($data['info']['version'] ?? null) === '0.97.0'),
 				$this->equalTo('0.97.0'),
 				$this->isTrue()
-			)
+			))
 			->willReturn(['registers' => ['flows']]);
 
 		$result = $this->service->reimportShipped(register: new ShippedRegister(appId: 'fixtureapp', slug: 'flows'));
@@ -621,7 +676,7 @@ class RegisterDescriptorServiceTest extends TestCase {
 	/**
 	 * The register.d fragments are part of the real configuration, as on upgrade.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function testRegisterDFragmentsAreImportedWithTheBase(): void {
 		$this->writeDescriptor(file: 'fixtureapp_register.json', slug: 'flows', version: '1.3.0');
@@ -634,13 +689,13 @@ class RegisterDescriptorServiceTest extends TestCase {
 		$this->registerMapper->method('findAll')->willReturn([$this->register('flows', '1.3.0')]);
 
 		$this->configurationService->expects($this->once())
-			->method('importFromApp')
-			->with(
+			->method('importApp')
+			->with(AppImportArgs::matching(
 				$this->equalTo('fixtureapp'),
 				$this->callback(static fn (array $data): bool => isset($data['components']['schemas']['extra']) === true),
 				$this->stringStartsWith('1.3.0+frag.'),
 				$this->isTrue()
-			)
+			))
 			->willReturn(['registers' => ['flows']]);
 
 		$result = $this->service->reimportShipped(register: new ShippedRegister(appId: 'fixtureapp', slug: 'flows'));
@@ -656,7 +711,7 @@ class RegisterDescriptorServiceTest extends TestCase {
 	 * page-editor groups, so the app's SettingsService is the real path. The
 	 * decision to take the file's authorization must be in effect while it runs.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function testTheAppsOwnForcedEntryPointRunsUnderTheDecision(): void {
 		$this->writeDescriptor(file: 'fixtureapp_register.json', slug: 'flows', version: '1.3.0');
@@ -688,7 +743,7 @@ class RegisterDescriptorServiceTest extends TestCase {
 		$container->method('get')->willReturn($settings);
 		$this->containers->method('find')->willReturn($container);
 
-		$this->configurationService->expects($this->never())->method('importFromApp');
+		$this->configurationService->expects($this->never())->method('importApp');
 
 		$result = $this->service->reimportShipped(register: new ShippedRegister(appId: 'fixtureapp', slug: 'flows'));
 
@@ -707,7 +762,7 @@ class RegisterDescriptorServiceTest extends TestCase {
 	/**
 	 * The counts are read from the database before and after, not from the import's own report.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function testTheCountsComeFromTheDatabase(): void {
 		$this->writeDescriptor(file: 'fixtureapp_register.json', slug: 'flows', version: '0.97.0');
@@ -727,7 +782,7 @@ class RegisterDescriptorServiceTest extends TestCase {
 				$this->schema(3, ['read' => ['admin']]),
 			]
 		);
-		$this->configurationService->method('importFromApp')->willReturn(['registers' => ['flows']]);
+		$this->configurationService->method('importApp')->willReturn(['registers' => ['flows']]);
 
 		$result = $this->service->reimportShipped(register: new ShippedRegister(appId: 'fixtureapp', slug: 'flows'));
 
@@ -738,7 +793,7 @@ class RegisterDescriptorServiceTest extends TestCase {
 	/**
 	 * `--mock` imports only a descriptor marked as a mock, even where the real one sorts first.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function testTheMockImportNeverPicksTheRealDescriptor(): void {
 		$this->writeDescriptor(file: 'a_register.json', slug: 'flows', version: '0.97.0');
@@ -747,8 +802,8 @@ class RegisterDescriptorServiceTest extends TestCase {
 		$this->registerMapper->method('findAll')->willReturn([$this->register('flows', '0.27.0')]);
 
 		$this->configurationService->expects($this->once())
-			->method('importFromApp')
-			->with($this->equalTo('fixtureapp.mock'), $this->anything(), $this->equalTo('0.27.0'), $this->isTrue())
+			->method('importApp')
+			->with(AppImportArgs::matching($this->equalTo('fixtureapp.mock'), $this->anything(), $this->equalTo('0.27.0'), $this->isTrue()))
 			->willReturn(['objects' => [1, 2], 'skipped' => []]);
 
 		$result = $this->service->reimportMock(appId: 'fixtureapp', slug: 'flows');
@@ -761,7 +816,7 @@ class RegisterDescriptorServiceTest extends TestCase {
 	 * An app with no base document, as OpenRegister itself, re-imports the
 	 * non-mock descriptor that declares the slug, never its mock.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function testAnAppWithoutABaseDocumentImportsTheDescriptorDeclaringTheSlug(): void {
 		$this->writeDescriptor(file: 'a_mock_register.json', slug: 'flows', version: '0.1.0', type: 'mock', objects: 2);
@@ -770,8 +825,8 @@ class RegisterDescriptorServiceTest extends TestCase {
 		$this->registerMapper->method('findAll')->willReturn([$this->register('flows', '1.3.0')]);
 
 		$this->configurationService->expects($this->once())
-			->method('importFromApp')
-			->with($this->equalTo('fixtureapp'), $this->anything(), $this->equalTo('1.3.0'), $this->isTrue())
+			->method('importApp')
+			->with(AppImportArgs::matching($this->equalTo('fixtureapp'), $this->anything(), $this->equalTo('1.3.0'), $this->isTrue()))
 			->willReturn(['registers' => ['flows']]);
 
 		$result = $this->service->reimportShipped(register: new ShippedRegister(appId: 'fixtureapp', slug: 'flows'));
@@ -787,7 +842,7 @@ class RegisterDescriptorServiceTest extends TestCase {
 	 * the version the force:false repair steps of other descriptors compare
 	 * against.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function testACoreDescriptorIsReimportedUnderItsInstallTimeConfigurationId(): void {
 		$this->writeDescriptor(file: 'merge_operation_register.json', slug: 'merge-operation', version: '1.4.0');
@@ -795,8 +850,8 @@ class RegisterDescriptorServiceTest extends TestCase {
 		$this->registerMapper->method('findAll')->willReturn([$this->register('merge-operation', '1.4.0')]);
 
 		$this->configurationService->expects($this->once())
-			->method('importFromApp')
-			->with($this->equalTo('openregister.merge-operation'), $this->anything(), $this->equalTo('1.4.0'), $this->isTrue())
+			->method('importApp')
+			->with(AppImportArgs::matching($this->equalTo('openregister.merge-operation'), $this->anything(), $this->equalTo('1.4.0'), $this->isTrue()))
 			->willReturn(['registers' => ['merge-operation'], 'importJobId' => 'job-7']);
 
 		$result = $this->service->reimportShipped(register: new ShippedRegister(appId: 'openregister', slug: 'merge-operation'));
@@ -810,12 +865,114 @@ class RegisterDescriptorServiceTest extends TestCase {
 	 * A descriptor whose repair step imports under the shared id keeps it, and
 	 * another app's file never takes a core descriptor's id.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function testADescriptorWithoutADedicatedIdAndAnotherAppsFileKeepTheirOwnId(): void {
 		$this->assertSame('openregister', DescriptorConfigIds::forFile(appId: 'openregister', file: 'flow_register.json'));
 		$this->assertSame('openregister', DescriptorConfigIds::forFile(appId: 'openregister', file: 'brp_register.json'));
 		$this->assertSame('fixtureapp', DescriptorConfigIds::forFile(appId: 'fixtureapp', file: 'merge_operation_register.json'));
 		$this->assertSame('openregister.dsar-policy-packs', DescriptorConfigIds::forFile(appId: 'openregister', file: 'dsar_policy_pack_register.json'));
+	}
+
+	/**
+	 * A mock re-import for an app that ships no mock descriptor for the slug fails, naming both.
+	 */
+	public function testAMockReimportWithoutAMockDescriptorFails(): void {
+		$this->writeDescriptor(file: 'a_register.json', slug: 'flows', version: '1.0.0');
+		$this->expectApp('fixtureapp');
+		$this->configurationService->expects($this->never())->method('importApp');
+
+		$this->assertSame(
+			['outcome' => 'failed', 'reason' => 'fixtureapp ships no mock descriptor declaring register "flows".'],
+			$this->service->reimportMock(appId: 'fixtureapp', slug: 'flows')
+		);
+	}
+
+	/**
+	 * A mock import that throws is reported with its reason, not swallowed.
+	 */
+	public function testAThrowingMockImportIsReportedWithItsReason(): void {
+		$this->writeDescriptor(file: 'a_mock_register.json', slug: 'flows', version: '1.0.0', type: 'mock', objects: 2);
+		$this->expectApp('fixtureapp');
+		$this->configurationService->method('importApp')->willThrowException(new RuntimeException('schema clash'));
+
+		$this->assertSame(
+			['outcome' => 'failed', 'reason' => 'schema clash'],
+			$this->service->reimportMock(appId: 'fixtureapp', slug: 'flows')
+		);
+	}
+
+	/**
+	 * A mock import that reports no error but leaves no register behind is a failure; registers
+	 * without a slug are not counted as installed.
+	 */
+	public function testAMockImportWhoseRegisterNeverLandsFails(): void {
+		$this->writeDescriptor(file: 'a_mock_register.json', slug: 'flows', version: '1.0.0', type: 'mock', objects: 2);
+		$this->expectApp('fixtureapp');
+		$this->registerMapper->method('findAll')->willReturn([$this->register('', '1.0.0')]);
+		$this->configurationService->method('importApp')->willReturn(['objects' => [1, 2], 'importJobId' => 'job-1']);
+
+		$this->assertSame(
+			[
+				'outcome' => 'failed',
+				'reason' => 'The import reported no error but register "flows" still does not exist.',
+				'importJobId' => 'job-1',
+				'importAppId' => 'fixtureapp.mock',
+			],
+			$this->service->reimportMock(appId: 'fixtureapp', slug: 'flows')
+		);
+	}
+
+	/**
+	 * An app whose path cannot be resolved, or that has no descriptor folder, contributes nothing.
+	 */
+	public function testAnAppWithoutAPathOrDescriptorFolderContributesNothing(): void {
+		$this->appManager->method('getInstalledApps')->willReturn(['gone', 'bare']);
+		$this->appManager->method('getAppPath')->willReturnCallback(
+			function (string $appId): string {
+				if ($appId === 'gone') {
+					throw new RuntimeException('not installed');
+				}
+
+				return $this->appRoot . '/nowhere';
+			}
+		);
+		$this->registerMapper->method('findAll')->willReturn([]);
+
+		$this->assertSame([], $this->service->inventory());
+	}
+
+	/**
+	 * A .json file that is not JSON is skipped with a debug line.
+	 */
+	public function testAFileThatIsNotJsonIsSkipped(): void {
+		file_put_contents($this->appRoot . '/lib/Settings/broken.json', '{not json');
+		$this->expectApp();
+		$this->registerMapper->method('findAll')->willReturn([]);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('debug')
+			->with('[RegisterDescriptorService] not JSON, skipped: ' . $this->appRoot . '/lib/Settings/broken.json');
+		$service = new RegisterDescriptorService(
+			descriptors: new ShippedDescriptorFiles(appManager: $this->appManager, logger: $logger),
+			registerMapper: $this->registerMapper,
+			imports: new DescriptorImports(
+				importers: new RegisterImporters(
+					$this->configurationService,
+					new CountedRegisterImport(
+						catalog: new SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->createMock(MagicMapperInterface::class)),
+						decision: $this->decision
+					),
+					new AppRegisterImportRunner(
+						appManager: $this->appManager,
+						containers: $this->containers,
+						configurationService: $this->configurationService,
+						documents: new RegisterDocumentLoader(appManager: $this->appManager)
+					)
+				),
+				logger: $logger
+			)
+		);
+
+		$this->assertSame([], $service->inventory());
 	}
 }

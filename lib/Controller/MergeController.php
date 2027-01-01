@@ -25,7 +25,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#5.1
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,6 @@ namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\MergeControllerServices;
 use OCA\OpenRegister\Kernel\Contracts\MergeInstruction;
-use OCA\OpenRegister\Kernel\Contracts\ObjectMergerInterface;
 use OCA\OpenRegister\Exception\MergeDecisionException;
 use OCA\OpenRegister\Exception\MergeNotFullyReadableException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
@@ -44,24 +43,9 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUserSession;
 use RuntimeException;
 
 class MergeController extends Controller {
-	/**
-	 * MDM merge engine.
-	 *
-	 * @var ObjectMergerInterface
-	 */
-	private readonly ObjectMergerInterface $mergeService;
-
-	/**
-	 * Current user session, for actor attribution.
-	 *
-	 * @var IUserSession
-	 */
-	private readonly IUserSession $userSession;
-
 	/**
 	 * Constructor.
 	 *
@@ -70,11 +54,9 @@ class MergeController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		MergeControllerServices $services,
+		private readonly MergeControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->mergeService = $services->mergeService;
-		$this->userSession = $services->userSession;
 	}//end __construct()
 
 	/**
@@ -86,29 +68,16 @@ class MergeController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#5.1
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function preview(): JSONResponse {
 		$from = (string)$this->request->getParam('from', '');
 		$into = (string)$this->request->getParam('into', '');
 
 		try {
-			$result = $this->mergeService->previewMerge(from: $from, into: $into);
-		} catch (MergeNotFullyReadableException $e) {
-			// MUST be caught before the RuntimeException below, which answers
-			// 404. A merge refused because the caller cannot read a restricted
-			// property is a permissions answer, and reporting it as "not found"
-			// would send a handler looking for a missing record instead of the
-			// group they are not in. The properties travel with it; their
-			// values never do.
-			return new JSONResponse(
-				['error' => $e->getMessage(), 'properties' => $e->getProperties()],
-				Http::STATUS_FORBIDDEN
-			);
-		} catch (NotAuthorizedException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
-		} catch (RuntimeException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
+			$result = $this->services->mergeService->previewMerge(from: $from, into: $into);
+		} catch (MergeNotFullyReadableException | NotAuthorizedException | RuntimeException $e) {
+			return $this->refused(error: $e);
 		}
 
 		return new JSONResponse($result);
@@ -123,50 +92,74 @@ class MergeController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#5.1
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function execute(): JSONResponse {
-		$from = (string)$this->request->getParam('from', '');
-		$into = (string)$this->request->getParam('into', '');
-		$reason = (string)$this->request->getParam('reason', '');
-
-		$mergedBy = ((string)($this->userSession->getUser()?->getUID() ?? ''));
-
-		// Absent, the merge behaves exactly as it did before this change: the
-		// resolver's proposal applies and no payload property is rewritten.
-		$decisions = $this->request->getParam('decisions');
-		if (is_array($decisions) === false) {
-			$decisions = null;
-		}
-
+		$decisions = $this->decisionsParam();
 		try {
-			$result = $this->mergeService->merge(
-				instruction: new MergeInstruction(from: $from, into: $into, reason: $reason, mergedBy: $mergedBy),
+			$result = $this->services->mergeService->merge(
+				instruction: $this->instruction(),
 				decisions: $decisions
 			);
 		} catch (MergeDecisionException $e) {
-			// 422, not 404 and not 403: the objects exist and the caller may
-			// merge them, but the map they approved does not describe the merge
-			// they were shown. Naming the properties is the whole value of the
-			// refusal; "invalid decision map" would leave a reviewer guessing
-			// which of twenty fields they missed.
-			return new JSONResponse(
-				['error' => $e->getMessage(), 'properties' => $e->getProperties()],
-				Http::STATUS_UNPROCESSABLE_ENTITY
-			);
-		} catch (MergeNotFullyReadableException $e) {
-			return new JSONResponse(
-				['error' => $e->getMessage(), 'properties' => $e->getProperties()],
-				Http::STATUS_FORBIDDEN
-			);
-		} catch (NotAuthorizedException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
-		} catch (RuntimeException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
+			return self::decisionRefused(error: $e);
+		} catch (MergeNotFullyReadableException | NotAuthorizedException | RuntimeException $e) {
+			return $this->refused(error: $e);
 		}
 
 		return new JSONResponse($result);
 	}//end execute()
+
+	/**
+	 * The merge the request asks for: from which object into which, why, and by whom.
+	 *
+	 * @return MergeInstruction
+	 */
+	private function instruction(): MergeInstruction {
+		return new MergeInstruction(
+			from: (string)$this->request->getParam('from', ''),
+			into: (string)$this->request->getParam('into', ''),
+			reason: (string)$this->request->getParam('reason', ''),
+			mergedBy: ((string)($this->services->userSession->getUser()?->getUID() ?? ''))
+		);
+	}//end instruction()
+
+	/**
+	 * The caller's per-property decisions, or null when the request carries none.
+	 *
+	 * Absent, the merge behaves exactly as it did before decisions existed: the
+	 * resolver's proposal applies and no payload property is rewritten.
+	 *
+	 * @return array|null
+	 */
+	private function decisionsParam(): ?array {
+		$decisions = $this->request->getParam('decisions');
+		if (is_array($decisions) === false) {
+			return null;
+		}
+
+		return $decisions;
+	}//end decisionsParam()
+
+	/**
+	 * The 422 answer for a decision map that does not describe the merge.
+	 *
+	 * 422, not 404 and not 403: the objects exist and the caller may merge
+	 * them, but the map they approved does not describe the merge they were
+	 * shown. Naming the properties is the whole value of the refusal; "invalid
+	 * decision map" would leave a reviewer guessing which of twenty fields they
+	 * missed.
+	 *
+	 * @param MergeDecisionException $error The refusal.
+	 *
+	 * @return JSONResponse
+	 */
+	private static function decisionRefused(MergeDecisionException $error): JSONResponse {
+		return new JSONResponse(
+			['error' => $error->getMessage(), 'properties' => $error->getProperties()],
+			Http::STATUS_UNPROCESSABLE_ENTITY
+		);
+	}//end decisionRefused()
 
 	/**
 	 * Reverse a merge within its reversal window, restoring both objects
@@ -178,13 +171,13 @@ class MergeController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#5.1
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function reverse(string $id): JSONResponse {
-		$reversedBy = ((string)($this->userSession->getUser()?->getUID() ?? ''));
+		$reversedBy = ((string)($this->services->userSession->getUser()?->getUID() ?? ''));
 
 		try {
-			$result = $this->mergeService->reverseMerge(mergeOperationId: $id, reversedBy: $reversedBy);
+			$result = $this->services->mergeService->reverseMerge(mergeOperationId: $id, reversedBy: $reversedBy);
 		} catch (NotAuthorizedException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
 		} catch (RuntimeException | DoesNotExistException $e) {
@@ -193,4 +186,31 @@ class MergeController extends Controller {
 
 		return new JSONResponse($result);
 	}//end reverse()
+
+	/**
+	 * The answer to a preview or merge the service refused.
+	 *
+	 * A merge refused because the caller cannot read a restricted property is
+	 * a permissions answer (403), not "not found": a 404 would send a handler
+	 * looking for a missing record instead of the group they are not in. The
+	 * properties travel with it; their values never do.
+	 *
+	 * @param MergeNotFullyReadableException|NotAuthorizedException|RuntimeException $error The refusal.
+	 *
+	 * @return JSONResponse 403 with the properties, 403, or 404 for a missing object.
+	 */
+	private function refused(MergeNotFullyReadableException|NotAuthorizedException|RuntimeException $error): JSONResponse {
+		if ($error instanceof MergeNotFullyReadableException) {
+			return new JSONResponse(
+				['error' => $error->getMessage(), 'properties' => $error->getProperties()],
+				Http::STATUS_FORBIDDEN
+			);
+		}
+
+		if ($error instanceof NotAuthorizedException) {
+			return new JSONResponse(['error' => $error->getMessage()], Http::STATUS_FORBIDDEN);
+		}
+
+		return new JSONResponse(['error' => $error->getMessage()], Http::STATUS_NOT_FOUND);
+	}//end refused()
 }//end class

@@ -20,8 +20,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\BackgroundJob;
 
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\BusinessCalendarInterface;
+use OCA\OpenRegister\Kernel\Contracts\BusinessTimeInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterEvaluator;
+use OCA\OpenRegister\Notifications\Service\Notification\ReminderPlan;
+use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterTarget;
+use RuntimeException;
 
 /**
  * Where the scheduled notification scan finds its schemas and objects, and how it filters them.
@@ -32,12 +36,87 @@ final readonly class ScheduledObjectSources {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param SchemaCatalogInterface   $catalog         The schema mapper (schema lookup) and the magic mapper (objects).
-	 * @param ScheduledFilterEvaluator $filterEvaluator Operator-aware filter evaluator.
+	 * @param ScheduledScanTables        $tables          The schemas to scan and the finder of their objects.
+	 * @param ScheduledFilterEvaluator   $filterEvaluator Operator-aware filter evaluator.
+	 * @param BusinessTimeInterface|null $businessTime    The working calendars and calculator a reminder counts its offsets with.
 	 */
 	public function __construct(
-		public SchemaCatalogInterface $catalog,
+		public ScheduledScanTables $tables,
 		public ScheduledFilterEvaluator $filterEvaluator,
+		public ?BusinessTimeInterface $businessTime = null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The business-time calculator a reminder counts its offsets with.
+	 *
+	 * @return BusinessTimeInterface The calculator and its working calendars.
+	 *
+	 * @throws RuntimeException When no business time is wired.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	public function requireBusinessTime(): BusinessTimeInterface {
+		if ($this->businessTime === null) {
+			throw new RuntimeException('it counts its offsets and no business-time calculator is available');
+		}
+
+		return $this->businessTime;
+	}//end requireBusinessTime()
+
+	/**
+	 * The working calendar an organisation counts business units on.
+	 *
+	 * @param string|null $organisation The organisation, or null for the default calendar.
+	 *
+	 * @return BusinessCalendarInterface The calendar.
+	 *
+	 * @throws RuntimeException When no business time is wired.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	public function calendarFor(?string $organisation): BusinessCalendarInterface {
+		return $this->requireBusinessTime()->calendarFor(organisation: $organisation);
+	}//end calendarFor()
+
+	/**
+	 * The working calendar a reminder plan counts its business units on, or null when it counts none.
+	 *
+	 * @param ReminderPlan $plan         The plan.
+	 * @param string|null  $organisation The object's organisation, which picks the calendar.
+	 *
+	 * @return BusinessCalendarInterface|null The calendar.
+	 *
+	 * @throws RuntimeException When the plan needs one and no business time is wired.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	public function calendarForPlan(ReminderPlan $plan, ?string $organisation): ?BusinessCalendarInterface {
+		if ($plan->needsCalendar() === false) {
+			return null;
+		}
+
+		return $this->calendarFor(organisation: $organisation);
+	}//end calendarForPlan()
+
+	/**
+	 * Whether the plan's stop condition holds for the object the fire matched; never without one.
+	 *
+	 * @param ReminderPlan $plan The plan.
+	 * @param ReminderHit  $hit  The fire, carrying the sweep's time and the schema's property types, and the object.
+	 *
+	 * @return boolean
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	public function stopHolds(ReminderPlan $plan, ReminderHit $hit): bool {
+		$stopWhen = $plan->stopWhen();
+		if ($stopWhen === null) {
+			return false;
+		}
+
+		$target = new ScheduledFilterTarget(objectData: (array)($hit->object->getObject()), now: $hit->fire->nowDt, types: $hit->fire->types);
+
+		return $this->filterEvaluator->matchesTarget(filter: $stopWhen, target: $target) === true;
+	}//end stopHolds()
 }//end class

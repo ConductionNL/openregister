@@ -20,14 +20,14 @@ use OCA\OpenRegister\Service\Flow\FlowNodePreflightInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowServiceInterface;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Mcp\BuiltIn\FlowBuiltInToolProviders
- * @uses   \OCA\OpenRegister\Mcp\BuiltIn\FlowMcpToolProvider
- * @uses   \OCA\OpenRegister\Mcp\BuiltIn\FlowToolServices
- * @uses   \OCA\OpenRegister\Mcp\BuiltIn\AbstractBuiltInToolProvider
- */
+#[CoversClass(\OCA\OpenRegister\Mcp\BuiltIn\FlowBuiltInToolProviders::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\FlowMcpToolProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\FlowToolServices::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\AbstractBuiltInToolProvider::class)]
 final class FlowBuiltInToolProvidersTest extends TestCase {
 
 	/**
@@ -49,7 +49,7 @@ final class FlowBuiltInToolProvidersTest extends TestCase {
 		$contribution = new FlowBuiltInToolProviders(flowTools: $flowTools);
 
 		self::assertInstanceOf(BuiltInToolProvidersInterface::class, $contribution);
-		self::assertSame(expected: [$flowTools], actual: $contribution->providers());
+		self::assertSame([$flowTools], $contribution->providers());
 	}//end testItContributesTheFlowToolProviderOnly()
 
 	/**
@@ -70,7 +70,7 @@ final class FlowBuiltInToolProvidersTest extends TestCase {
 
 		$ids = array_column((new FlowBuiltInToolProviders(flowTools: $flowTools))->providers()[0]->getTools(), 'id');
 
-		self::assertContains(needle: 'openregister.runFlow', haystack: $ids);
-		self::assertContains(needle: 'openregister.flowRunStatus', haystack: $ids);
+		self::assertContains('openregister.runFlow', $ids);
+		self::assertContains('openregister.flowRunStatus', $ids);
 	}//end testTheContributedProviderCarriesTheFlowTools()
 }//end class

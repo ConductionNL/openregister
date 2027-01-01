@@ -25,36 +25,39 @@ use OCA\OpenRegister\Controller\IntegrationsController;
 use OCA\OpenRegister\Controller\ObjectIntegrationsController;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
-use OCA\OpenRegister\Service\Integration\IntegrationCatalogueInterface;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\IntegrationCatalogueInterface;
+use OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for IntegrationControllersWiring.
- *
- * @covers \OCA\OpenRegister\Controller\IntegrationControllersWiring
- * @uses   \OCA\OpenRegister\Controller\IntegrationsController
- * @uses   \OCA\OpenRegister\Controller\ObjectIntegrationsController
- * @uses   \OCA\OpenRegister\Controller\Support\IntegrationsControllerServices
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectIntegrationsControllerServices
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectIntegrationsDomain
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectIntegrationsAccess
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses   \OCA\OpenRegister\Controller\Support\RelationsObjectLookup
  */
+#[CoversClass(\OCA\OpenRegister\Controller\IntegrationControllersWiring::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\IntegrationsController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\ObjectIntegrationsController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\IntegrationsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectIntegrationsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectIntegrationsDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectIntegrationsAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RelationsObjectLookup::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class IntegrationControllersWiringTest extends TestCase {
 
 	/**
@@ -71,8 +74,9 @@ final class IntegrationControllersWiringTest extends TestCase {
 			IntegrationCatalogueInterface::class => IntegrationCatalogueInterface::class,
 			ObjectOperationsInterface::class => ObjectOperationsInterface::class,
 			SchemaMapperInterface::class => SchemaMapperInterface::class,
-			TimelineVisibilityServiceInterface::class => TimelineVisibilityServiceInterface::class,
-			PermissionHandlerInterface::class => PermissionHandlerInterface::class,
+			ObjectTimelineInterface::class => ObjectTimelineInterface::class,
+			ObjectAccessInterface::class => ObjectAccessInterface::class,
+			IntegrationCreateIdempotency::class => IntegrationCreateIdempotency::class,
 		];
 	}//end served()
 
@@ -148,9 +152,10 @@ final class IntegrationControllersWiringTest extends TestCase {
 				IntegrationCatalogueInterface::class,
 				ObjectOperationsInterface::class,
 				SchemaMapperInterface::class,
-				TimelineVisibilityServiceInterface::class,
-				PermissionHandlerInterface::class,
+				ObjectTimelineInterface::class,
+				ObjectAccessInterface::class,
 				'Psr\Log\LoggerInterface',
+				IntegrationCreateIdempotency::class,
 			],
 			$asked
 		);

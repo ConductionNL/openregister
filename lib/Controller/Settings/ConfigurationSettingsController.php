@@ -85,7 +85,7 @@ class ConfigurationSettingsController extends Controller {
 			$data = $this->settingsService->getRbacSettingsOnly();
 			return new JSONResponse(data: $data);
 		} catch (Exception $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 500);
+			return $this->failure(action: __FUNCTION__, e: $e);
 		}
 	}//end getRbacSettings()
 
@@ -95,6 +95,9 @@ class ConfigurationSettingsController extends Controller {
 	 * @return JSONResponse JSON response with updated RBAC settings
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function updateRbacSettings(): JSONResponse {
 		try {
@@ -102,7 +105,7 @@ class ConfigurationSettingsController extends Controller {
 			$result = $this->settingsService->updateRbacSettingsOnly($data);
 			return new JSONResponse(data: $result);
 		} catch (Exception $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 500);
+			return $this->failure(action: __FUNCTION__, e: $e);
 		}
 	}//end updateRbacSettings()
 
@@ -120,7 +123,7 @@ class ConfigurationSettingsController extends Controller {
 			$data = $this->settingsService->getOrganisationSettingsOnly();
 			return new JSONResponse(data: $data);
 		} catch (Exception $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 500);
+			return $this->failure(action: __FUNCTION__, e: $e);
 		}
 	}//end getOrganisationSettings()
 
@@ -130,6 +133,9 @@ class ConfigurationSettingsController extends Controller {
 	 * @return JSONResponse JSON response with updated organisation settings
 	 *
 	 * @spec openspec/specs/tenant-lifecycle/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function updateOrganisationSettings(): JSONResponse {
 		try {
@@ -137,7 +143,7 @@ class ConfigurationSettingsController extends Controller {
 			$result = $this->settingsService->updateOrganisationSettingsOnly($data);
 			return new JSONResponse(data: $result);
 		} catch (Exception $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 500);
+			return $this->failure(action: __FUNCTION__, e: $e);
 		}
 	}//end updateOrganisationSettings()
 
@@ -155,7 +161,7 @@ class ConfigurationSettingsController extends Controller {
 			$data = $this->settingsService->getMultitenancySettingsOnly();
 			return new JSONResponse(data: $data);
 		} catch (Exception $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 500);
+			return $this->failure(action: __FUNCTION__, e: $e);
 		}
 	}//end getMultitenancySettings()
 
@@ -165,6 +171,9 @@ class ConfigurationSettingsController extends Controller {
 	 * @return JSONResponse JSON response with updated multitenancy settings
 	 *
 	 * @spec openspec/specs/tenant-lifecycle/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function updateMultitenancySettings(): JSONResponse {
 		try {
@@ -172,7 +181,7 @@ class ConfigurationSettingsController extends Controller {
 			$result = $this->settingsService->updateMultitenancySettingsOnly($data);
 			return new JSONResponse(data: $result);
 		} catch (Exception $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 500);
+			return $this->failure(action: __FUNCTION__, e: $e);
 		}
 	}//end updateMultitenancySettings()
 
@@ -190,7 +199,7 @@ class ConfigurationSettingsController extends Controller {
 			$settings = $this->settingsService->getObjectSettingsOnly();
 			return new JSONResponse(data: ['success' => true, 'data' => $settings]);
 		} catch (Exception $e) {
-			return $this->objectSettingsFailure(e: $e);
+			return $this->objectSettingsFailure(action: __FUNCTION__, e: $e);
 		}
 	}//end getObjectSettings()
 
@@ -200,6 +209,9 @@ class ConfigurationSettingsController extends Controller {
 	 * @return JSONResponse JSON response with updated object settings
 	 *
 	 * @spec openspec/specs/production-observability/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function updateObjectSettings(): JSONResponse {
 		try {
@@ -209,7 +221,7 @@ class ConfigurationSettingsController extends Controller {
 				data: ['success' => true, 'message' => 'Object settings updated successfully', 'data' => $result]
 			);
 		} catch (Exception $e) {
-			return $this->objectSettingsFailure(e: $e);
+			return $this->objectSettingsFailure(action: __FUNCTION__, e: $e);
 		}
 	}//end updateObjectSettings()
 
@@ -231,13 +243,40 @@ class ConfigurationSettingsController extends Controller {
 	/**
 	 * The 500 answer for an object settings read or write that threw.
 	 *
-	 * @param Exception $e The exception.
+	 * @param string    $action The controller action that failed.
+	 * @param Exception $e      The exception.
 	 *
 	 * @return JSONResponse The failure.
 	 */
-	private function objectSettingsFailure(Exception $e): JSONResponse {
+	private function objectSettingsFailure(string $action, Exception $e): JSONResponse {
+		$this->logFailure(action: $action, e: $e);
 		return new JSONResponse(data: ['success' => false, 'error' => $e->getMessage()], statusCode: 500);
 	}//end objectSettingsFailure()
+
+	/**
+	 * The 500 answer for a settings read or write that threw.
+	 *
+	 * @param string    $action The controller action that failed.
+	 * @param Exception $e      The exception.
+	 *
+	 * @return JSONResponse The failure.
+	 */
+	private function failure(string $action, Exception $e): JSONResponse {
+		$this->logFailure(action: $action, e: $e);
+		return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 500);
+	}//end failure()
+
+	/**
+	 * Log a settings action that threw, so a 500 leaves a trace in the server log.
+	 *
+	 * @param string    $action The controller action that failed.
+	 * @param Exception $e      The exception.
+	 *
+	 * @return void
+	 */
+	private function logFailure(string $action, Exception $e): void {
+		$this->logger->error('[ConfigurationSettingsController] {action} failed', ['action' => $action, 'exception' => $e]);
+	}//end logFailure()
 
 	/**
 	 * PATCH Object settings (delegates to updateObjectSettings)
@@ -245,6 +284,9 @@ class ConfigurationSettingsController extends Controller {
 	 * @return JSONResponse JSON response with patched object settings
 	 *
 	 * @spec openspec/specs/production-observability/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function patchObjectSettings(): JSONResponse {
 		return $this->updateObjectSettings();
@@ -264,7 +306,7 @@ class ConfigurationSettingsController extends Controller {
 			$data = $this->settingsService->getRetentionSettingsOnly();
 			return new JSONResponse(data: $data);
 		} catch (Exception $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 500);
+			return $this->failure(action: __FUNCTION__, e: $e);
 		}
 	}//end getRetentionSettings()
 
@@ -274,6 +316,9 @@ class ConfigurationSettingsController extends Controller {
 	 * @return JSONResponse JSON response with updated retention settings
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function updateRetentionSettings(): JSONResponse {
 		try {
@@ -281,7 +326,7 @@ class ConfigurationSettingsController extends Controller {
 			$result = $this->settingsService->updateRetentionSettingsOnly($data);
 			return new JSONResponse(data: $result);
 		} catch (Exception $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 500);
+			return $this->failure(action: __FUNCTION__, e: $e);
 		}
 	}//end updateRetentionSettings()
 
@@ -299,7 +344,7 @@ class ConfigurationSettingsController extends Controller {
 			$data = $this->settingsService->getArchivalSettingsOnly();
 			return new JSONResponse(data: $data);
 		} catch (Exception $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 500);
+			return $this->failure(action: __FUNCTION__, e: $e);
 		}
 	}//end getArchivalSettings()
 
@@ -309,6 +354,9 @@ class ConfigurationSettingsController extends Controller {
 	 * @return JSONResponse JSON response with updated archival settings
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function updateArchivalSettings(): JSONResponse {
 		try {
@@ -316,7 +364,7 @@ class ConfigurationSettingsController extends Controller {
 			$result = $this->settingsService->updateArchivalSettingsOnly($data);
 			return new JSONResponse(data: $result);
 		} catch (Exception $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 500);
+			return $this->failure(action: __FUNCTION__, e: $e);
 		}
 	}//end updateArchivalSettings()
 }//end class

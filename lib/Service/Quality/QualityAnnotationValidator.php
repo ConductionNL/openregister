@@ -50,6 +50,7 @@ class QualityAnnotationValidator implements QualityAnnotationValidatorInterface 
 	 *
 	 * @spec openspec/changes/mdm-foundation/tasks.md#task-3
 	 */
+	#[\Override]
 	public function validate(array $schema): array {
 		$annotation = ($schema['x-openregister-quality'] ?? null);
 		if ($annotation === null) {
@@ -133,12 +134,7 @@ class QualityAnnotationValidator implements QualityAnnotationValidatorInterface 
 	private function typeOrFieldRefusal(array $rule, int $index): array {
 		$type = self::typeOf(rule: $rule);
 		if (in_array($type, self::VALID_TYPES, true) === false) {
-			return [
-				[
-					'code' => 'quality.unknown-type',
-					'message' => sprintf('Rule #%d has unknown type "%s" (expected one of: %s).', $index, $type, implode(', ', self::VALID_TYPES)),
-				],
-			];
+			return [self::unknownTypeRefusal(type: $type, index: $index)];
 		}
 
 		$field = (string)($rule['field'] ?? '');
@@ -148,6 +144,21 @@ class QualityAnnotationValidator implements QualityAnnotationValidatorInterface 
 
 		return [];
 	}//end typeOrFieldRefusal()
+
+	/**
+	 * The refusal for a rule whose type is not one of the valid types.
+	 *
+	 * @param string $type  The rule's type.
+	 * @param int    $index The rule's position in the list.
+	 *
+	 * @return array{code: string, message: string}
+	 */
+	private static function unknownTypeRefusal(string $type, int $index): array {
+		return [
+			'code' => 'quality.unknown-type',
+			'message' => sprintf('Rule #%d has unknown type "%s" (expected one of: %s).', $index, $type, implode(', ', self::VALID_TYPES)),
+		];
+	}//end unknownTypeRefusal()
 
 	/**
 	 * The rule's declared type, '' when absent.

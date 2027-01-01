@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core;
  * The object API (Core) asks after it has read the object under the object's own
  * RBAC; Notifications keeps the register and binds its answer in its own wiring.
  *
- * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+ * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
  */
 interface ObjectPresenceInterface {
 
@@ -44,7 +44,7 @@ interface ObjectPresenceInterface {
 	 *
 	 * @return bool True when this beat was an arrival, false for a renewal.
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
 	public function beat(string $userId, string $objectUuid): bool;
 
@@ -56,7 +56,7 @@ interface ObjectPresenceInterface {
 	 *
 	 * @return bool True when they were present and are now not.
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
 	public function depart(string $userId, string $objectUuid): bool;
 
@@ -68,7 +68,7 @@ interface ObjectPresenceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The readers.
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
 	public function present(string $objectUuid, string $exceptUser = ''): array;
 }//end interface

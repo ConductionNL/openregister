@@ -38,7 +38,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
-use OCA\OpenRegister\Service\Configuration\DescriptorConfigIdsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Configuration\DescriptorConfigIdsInterface;
 
 /**
  * Import the MDM trust-configuration register from lib/Settings.
@@ -54,12 +54,6 @@ class ImportTrustConfigurationRegister extends AbstractRegisterImportStep {
 	 */
 	protected const REGISTER_PATH = '/lib/Settings/trust_configuration_register.json';
 
-	/**
-	 * Descriptor version passed to the importer's version_compare gate.
-	 *
-	 * @var string
-	 */
-	protected const REGISTER_VERSION = '1.0.0';
 
 	/**
 	 * Name of the register in the step's output lines.
@@ -88,6 +82,7 @@ class ImportTrustConfigurationRegister extends AbstractRegisterImportStep {
 	 *
 	 * @return string The step name.
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Import OpenRegister MDM trust-configuration register (source trust tiers for survivorship)';
 	}//end getName()

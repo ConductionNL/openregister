@@ -32,7 +32,7 @@ use ZipArchive;
  * A nested zip is handed over as a whole, so one that cannot be opened is
  * still scanned, and then copied to a temporary file and walked.
  *
- * @spec openspec/changes/upload-malware-scan/specs/file-actions/spec.md#requirement-each-archive-member-is-scanned-on-its-own-req-ums-002
+ * @spec openspec/specs/file-actions/spec.md#requirement-each-archive-member-is-scanned-on-its-own-req-ums-002
  */
 class ArchiveMemberReader {
 
@@ -55,7 +55,7 @@ class ArchiveMemberReader {
 	 *
 	 * @return int The number of members visited.
 	 *
-	 * @spec openspec/changes/upload-malware-scan/specs/file-actions/spec.md#requirement-each-archive-member-is-scanned-on-its-own-req-ums-002
+	 * @spec openspec/specs/file-actions/spec.md#requirement-each-archive-member-is-scanned-on-its-own-req-ums-002
 	 */
 	public function each(string $path, array $listed, callable $visitor): int {
 		$zip = new ZipArchive();
@@ -63,7 +63,7 @@ class ArchiveMemberReader {
 			return 0;
 		}
 
-		$visited = $this->walk(zip: $zip, prefix: '', listed: $listed, visitor: $visitor);
+		$visited = $this->walk(zip: $zip, visit: new ArchiveMemberVisit(listed: $listed, visitor: $visitor(...)));
 		$zip->close();
 
 		return $visited;
@@ -72,26 +72,24 @@ class ArchiveMemberReader {
 	/**
 	 * Visit the members of one open archive.
 	 *
-	 * @param ZipArchive                     $zip     The open archive.
-	 * @param string                         $prefix  Its path inside the outer archive, with a trailing slash, or ''.
-	 * @param array<string, string>          $listed  Listed member path to MIME type.
-	 * @param callable(string, string): void $visitor The visitor.
+	 * @param ZipArchive         $zip   The open archive.
+	 * @param ArchiveMemberVisit $visit The listing, the visitor and the archive's path prefix.
 	 *
 	 * @return int The number of members visited.
 	 */
-	private function walk(ZipArchive $zip, string $prefix, array $listed, callable $visitor): int {
+	private function walk(ZipArchive $zip, ArchiveMemberVisit $visit): int {
 		$visited = 0;
 		for ($index = 0; $index < $zip->numFiles; $index++) {
-			$name = (string)$zip->getNameIndex($index);
-			$path = $prefix . $name;
-			if (array_key_exists($path, $listed) === false) {
+			$path = $visit->pathOf(name: (string)$zip->getNameIndex($index));
+			if ($visit->admits(path: $path) === false) {
 				continue;
 			}
 
-			$visitor($path, (string)$zip->getFromIndex($index));
+			$bytes = (string)$zip->getFromIndex($index);
+			$visit->visit(path: $path, bytes: $bytes);
 			$visited++;
-			if ($listed[$path] === 'application/zip') {
-				$visited += $this->nested(zip: $zip, name: $name, path: $path, inner: ['listed' => $listed, 'visitor' => $visitor]);
+			if ($visit->isNestedZip(path: $path) === true) {
+				$visited += $this->nested(bytes: $bytes, visit: $visit->inside(path: $path));
 			}
 		}
 
@@ -101,16 +99,14 @@ class ArchiveMemberReader {
 	/**
 	 * Visit the members of a nested zip, read through a temporary copy.
 	 *
-	 * @param ZipArchive           $zip   The outer archive.
-	 * @param string               $name  The member's name in it.
-	 * @param string               $path  The member's listed path.
-	 * @param array<string, mixed> $inner The listing and the visitor.
+	 * @param string             $bytes The nested zip's bytes.
+	 * @param ArchiveMemberVisit $visit The visit inside it.
 	 *
 	 * @return int The number of members visited.
 	 */
-	private function nested(ZipArchive $zip, string $name, string $path, array $inner): int {
+	private function nested(string $bytes, ArchiveMemberVisit $visit): int {
 		$copy = $this->temp->getTemporaryFile('.zip');
-		if ($copy === false || file_put_contents($copy, (string)$zip->getFromName($name)) === false) {
+		if ($copy === false || file_put_contents($copy, $bytes) === false) {
 			return 0;
 		}
 
@@ -119,7 +115,7 @@ class ArchiveMemberReader {
 			return 0;
 		}
 
-		$visited = $this->walk(zip: $archive, prefix: $path . '/', listed: $inner['listed'], visitor: $inner['visitor']);
+		$visited = $this->walk(zip: $archive, visit: $visit);
 		$archive->close();
 
 		return $visited;

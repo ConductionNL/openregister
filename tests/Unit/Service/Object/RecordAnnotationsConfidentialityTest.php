@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md
+ * @spec openspec/specs/confidentiality-classification/spec.md
  */
 
 declare(strict_types=1);
@@ -25,23 +25,26 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\Object\ConfidentialityReading;
 use OCA\OpenRegister\Service\Object\RecordAnnotations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
 /**
  * `@self.confidentiality` states the stored tier, ground and release of a classified object.
- *
- * @covers \OCA\OpenRegister\Service\Object\RecordAnnotations
- * @covers \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses   \OCA\OpenRegister\Service\Confidentiality\ConfidentialityAnnotationValidator
- * @uses   \OCA\OpenRegister\Service\Confidentiality\ConfidentialityRule
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\RecordAnnotations::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AnnotationVocabulary::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityRule::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\ConfidentialityReading::class)]
 final class RecordAnnotationsConfidentialityTest extends TestCase {
 
 	/**
@@ -115,9 +118,7 @@ final class RecordAnnotationsConfidentialityTest extends TestCase {
 
 		(new RecordAnnotations(logger: new NullLogger()))->attachConfidentiality(
 			entity: $entity,
-			schema: $schema,
-			stored: $stored,
-			now: self::now()
+			reading: (new ConfidentialityReading(schema: $schema, stored: $stored))->at(now: self::now())
 		);
 
 		return $entity->jsonSerialize()['@self'];
@@ -217,9 +218,17 @@ final class RecordAnnotationsConfidentialityTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingMirrorIsLoggedAndLeftOut(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn(['x-openregister-confidentiality' => self::BESLUIT]);
-		$schema->method('getProperties')->willThrowException(new \RuntimeException('properties unreadable'));
+		$schema = new class extends Schema {
+			/**
+			 * The pinned property declarations.
+			 *
+			 * @return array
+			 */
+			public function getProperties(): array {
+				throw new \RuntimeException('properties unreadable');
+			}
+		};
+		$schema->setConfiguration(['x-openregister-confidentiality' => self::BESLUIT]);
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())->method('debug')->with(self::stringContains('confidentiality mirror failed'));
 
@@ -227,9 +236,7 @@ final class RecordAnnotationsConfidentialityTest extends TestCase {
 		$entity->setObject(['title' => 'x']);
 		(new RecordAnnotations(logger: $logger))->attachConfidentiality(
 			entity: $entity,
-			schema: $schema,
-			stored: ['confidentialityTier' => 'confidential'],
-			now: self::now()
+			reading: (new ConfidentialityReading(schema: $schema, stored: ['confidentialityTier' => 'confidential']))->at(now: self::now())
 		);
 
 		self::assertNull($entity->getConfidentiality());

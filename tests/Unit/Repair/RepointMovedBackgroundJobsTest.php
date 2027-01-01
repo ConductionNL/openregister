@@ -18,14 +18,14 @@ use OCA\OpenRegister\Service\Operations\MovedJobState;
 use OCP\BackgroundJob\IJob;
 use OCP\BackgroundJob\IJobList;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Repair\RepointMovedBackgroundJobs
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Repair\RepointMovedBackgroundJobs::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class RepointMovedBackgroundJobsTest extends TestCase {
 
 	private const OLD = 'OCA\\OpenRegister\\Old\\LogCleanUpTask';
@@ -55,14 +55,14 @@ final class RepointMovedBackgroundJobsTest extends TestCase {
 		$step->run($this->createMock(IOutput::class));
 
 		$this->assertSame(
-			expected: [
+			[
 				['iterate', self::OLD],
 				['add', LogCleanUpTask::class, ['a' => 1]],
 				['add', LogCleanUpTask::class, null],
 				['remove', self::OLD, null],
 				['carry', self::OLD, LogCleanUpTask::class],
 			],
-			actual: $calls
+			$calls
 		);
 	}//end testEveryRowIsReaddedWithItsArgumentAndTheOldNameRemoved()
 
@@ -83,7 +83,7 @@ final class RepointMovedBackgroundJobsTest extends TestCase {
 		);
 		$step->run($this->createMock(IOutput::class));
 
-		$this->assertSame(expected: [], actual: $calls);
+		$this->assertSame([], $calls);
 	}//end testANonJobEntryIsSkipped()
 
 	/**

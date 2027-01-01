@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the dashboard store: its initial state, reset, and every
  * request action for each kind of answer: the requests sent, the flags set
  * while it runs, what it logs, returns or throws and the state it leaves.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { createPinia, setActivePinia } from 'pinia'
 import { useDashboardStore } from './dashboard.js'
@@ -46,6 +47,16 @@ const ANSWERS = [
 	['rejected without message', { reject: { message: '' } }],
 ]
 
+const PANEL_KEYS = [
+	'auditTrailActions',
+	'objectsByRegister',
+	'objectsBySchema',
+	'objectsBySize',
+	'auditTrailStats',
+	'actionDistribution',
+	'mostActiveObjects',
+]
+
 const ACTIONS = [
 	['fetchAuditTrailActionChart', [[]]],
 	['fetchObjectsByRegisterChart', [[]]],
@@ -56,10 +67,12 @@ const ACTIONS = [
 	['fetchActionDistribution', [[], [6]]],
 	['fetchMostActiveObjects', [[], [5, 6]]],
 	['fetchAllStatistics', [[], [6, 5]]],
+	['fetchAllPanels', [[], [6, 5]]],
 	['fetchRegisters', [[]]],
 	['calculateSizes', [['reg-1']]],
 	['setDateRange', [[], ['2026-01-01', '2026-02-01']]],
 	['preload', [[]]],
+	['preloadRegisters', [[]]],
 ]
 
 /**
@@ -95,6 +108,21 @@ function freshStore(answer, requests) {
 			if (answer.reject) {
 				throw Object.assign(new Error(answer.reject.message), answer.reject)
 			}
+			// GET /api/dashboard/panels answers each panel as its own endpoint
+			// would: here, every panel answers 200 with this scenario's data.
+			if (String(request[0]).endsWith('/api/v1/dashboard/panels')) {
+				return {
+					data: Object.fromEntries(
+						PANEL_KEYS.map((key) => [
+							key,
+							{
+								status: 200,
+								data: JSON.parse(JSON.stringify(answer.data)),
+							},
+						]),
+					),
+				}
+			}
 			return JSON.parse(JSON.stringify(answer))
 		})
 	}
@@ -119,6 +147,29 @@ describe('dashboard store golden', () => {
 			initial,
 			reset: JSON.parse(JSON.stringify(store.$state)),
 		}).toMatchSnapshot()
+	})
+
+	/**
+	 * Every field the spec names is back at its initial value after reset().
+	 *
+	 * @spec openspec/specs/frontend-store-client-state/spec.md#scenario-reset-returns-cached-state-to-its-initial-shape
+	 */
+	it('reset returns every cached field to its initial value', () => {
+		const store = freshStore(ANSWERS[0][1], [])
+		const fields = ['registers', 'chartData', 'chartLoading', 'statisticsData', 'statisticsLoading', 'dateRange', 'isInitialized']
+		const initial = JSON.parse(JSON.stringify(store.$state))
+		store.registers = [{ id: 1 }]
+		store.isInitialized = true
+		store.dateRange = { from: 'a', till: 'b' }
+		store.chartData.auditTrailActions = [1]
+		store.chartLoading.objectsBySize = true
+		store.statisticsData.mostActiveObjects = [2]
+		store.statisticsLoading.actionDistribution = true
+		store.reset()
+		const after = JSON.parse(JSON.stringify(store.$state))
+		for (const field of fields) {
+			expect(after[field]).toEqual(initial[field])
+		}
 	})
 
 	it('skips a fetch that is already loading', async () => {

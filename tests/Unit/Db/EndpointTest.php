@@ -1,6 +1,6 @@
 <?php
 
-namespace Unit\Db;
+namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
 use OCA\OpenRegister\Db\Endpoint;
@@ -117,6 +117,20 @@ class EndpointTest extends TestCase {
 	public function testGetSlugGeneratedFromName(): void {
 		$this->endpoint->setName('My Test Endpoint');
 		$this->assertSame('my-test-endpoint', $this->endpoint->getSlug());
+	}
+
+	public function testANamelessEndpointSerialisesWithoutASlug(): void {
+		$this->endpoint->setName('   ');
+
+		$this->assertNull($this->endpoint->jsonSerialize()['slug']);
+		$this->expectException(\RuntimeException::class);
+		$this->endpoint->getSlug();
+	}
+
+	public function testANamedEndpointSerialisesItsGeneratedSlug(): void {
+		$this->endpoint->setName('My Test Endpoint');
+
+		$this->assertSame('my-test-endpoint', $this->endpoint->jsonSerialize()['slug']);
 	}
 
 	public function testGetSlugReturnsSetSlug(): void {

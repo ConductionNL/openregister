@@ -7,7 +7,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-external-call-that-carries-a-documents-text-is-recorded-per-document-req-adi-005
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-external-call-that-carries-a-documents-text-is-recorded-per-document-req-adi-005
  */
 
 declare(strict_types=1);
@@ -27,10 +27,10 @@ use OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeCall;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores;
-use OCA\OpenRegister\Service\Anonymisation\AnonymiserRequestInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AnonymisationInterface;
 use OCA\OpenRegister\Service\Anonymisation\TextDisclosureRecorder;
 use OCA\OpenRegister\Service\Anonymisation\TextDisclosureSource;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface;
 use OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
@@ -47,6 +47,9 @@ use RuntimeException;
 /**
  * The disclosure recorder and the outbound sites that call it.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionPeople::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionRules::class)]
 #[CoversClass(TextDisclosureRecorder::class)]
 #[CoversClass(TextDisclosureSource::class)]
 #[UsesClass(TextDisclosure::class)]
@@ -61,6 +64,16 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeResponse::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\JurisdictionPatternSets::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\FileSourceOrder::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeEntityMapping::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeServiceClient::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\DetectedEntityStore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\DetectionMarker::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\OpenAnonymiserClient::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PersonDetectionLookups::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PresidioDetector::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\RelationSource::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\RelationWriter::class)]
 final class TextDisclosureRecorderTest extends TestCase {
 	/**
 	 * Methods that open an HTTP client but send no document text, with the reason.
@@ -68,7 +81,8 @@ final class TextDisclosureRecorderTest extends TestCase {
 	 * @var array<string, string>
 	 */
 	private const NO_TEXT_SENT = [
-		'OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService::requestPresidioHealth' => 'a GET of /health, no body',
+		'OCA\OpenRegister\Service\Anonymisation\PresidioHealthProbe::requestHealth' => 'a GET of /health, no body',
+		'OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeServiceClient::getJson' => 'a GET of /api/v1/entity-types, no body, no document text',
 	];
 
 	/**
@@ -103,7 +117,7 @@ final class TextDisclosureRecorderTest extends TestCase {
 			),
 			backends: new EntityRecognitionBackends(
 				settingsService: $settings,
-				anonymisationBackendService: $this->createMock(AnonymiserRequestInterface::class),
+				anonymiser: $this->createMock(AnonymisationInterface::class),
 				clientService: $clientService,
 				disclosureRecorder: $recorder
 			),
@@ -149,7 +163,7 @@ final class TextDisclosureRecorderTest extends TestCase {
 		}
 
 		// The one known site must be found, or the scan proves nothing.
-		$this->assertContains(EntityRecognitionHandler::class . '::postAnalyzeRequest', array_keys($sites));
+		$this->assertContains(\OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeServiceClient::class . '::post', array_keys($sites));
 
 		foreach ($sites as $site => $body) {
 			if (isset(self::NO_TEXT_SENT[$site]) === true) {
@@ -311,16 +325,29 @@ final class TextDisclosureRecorderTest extends TestCase {
 			return [];
 		}
 
-		$lines = file($fileName);
-		$sites = [];
+		$lines  = file($fileName);
+		$sites  = [];
+		$bodies = [];
 		foreach ($reflection->getMethods() as $method) {
 			if ($method->getDeclaringClass()->getName() !== $class || $method->getStartLine() === false) {
 				continue;
 			}
 
 			$body = implode('', array_slice($lines, $method->getStartLine() - 1, $method->getEndLine() - $method->getStartLine() + 1));
+			$bodies[$method->getName()] = $body;
 			if (str_contains($body, 'newClient(') === true) {
 				$sites[$class . '::' . $method->getName()] = $body;
+			}
+		}
+
+		// A site may record through a helper of its own class (U02 split the
+		// body encoding and its record out of AnalyzeServiceClient::post): the helper's
+		// body counts as part of the site.
+		foreach ($sites as $site => $body) {
+			foreach ($bodies as $name => $helper) {
+				if (str_contains($body, '$this->' . $name . '(') === true && str_contains($helper, 'recordDisclosure(') === true) {
+					$sites[$site] = $body . $helper;
+				}
 			}
 		}
 

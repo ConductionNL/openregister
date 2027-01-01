@@ -61,7 +61,7 @@ interface ArchivalNominationServiceInterface {
 	 *
 	 * @return array<string, mixed> The nomination block that was written.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function nominate(ObjectEntity $object, Schema $schema): array;
 
@@ -74,9 +74,26 @@ interface ArchivalNominationServiceInterface {
 	 *
 	 * @return array<string, mixed> The nomination block that was written.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function recompute(NominationRecompute $request): array;
+
+	/**
+	 * Give one record its own selectielijst category, then derive its nomination again.
+	 *
+	 * The trigger written on the block is `reclassify`, with who asked and why.
+	 * A null category removes an earlier assignment.
+	 *
+	 * @param NominationRecompute $request        The record, its schema, who asked and why.
+	 * @param string|null         $classification The category to assign, or null to remove the assignment.
+	 *
+	 * @return array<string, mixed> The nomination block that was written.
+	 *
+	 * @throws \OCA\OpenRegister\Exception\ValidationException When the category matches no selectielijst row.
+	 *
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md
+	 */
+	public function reclassify(NominationRecompute $request, ?string $classification): array;
 	/**
 	 * Whether the lifecycle value the object just reached is one its schema calls an end.
 	 *
@@ -85,8 +102,8 @@ interface ArchivalNominationServiceInterface {
 	 *
 	 * @return bool True when the schema calls this state an end.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function isTerminalState(Schema $schema, string $state): bool;
 }//end interface

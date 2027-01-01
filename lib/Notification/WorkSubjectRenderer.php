@@ -19,6 +19,7 @@
 namespace OCA\OpenRegister\Notification;
 
 use OCP\IL10N;
+use OCP\Notification\IAction;
 use OCP\Notification\INotification;
 
 /**
@@ -38,6 +39,7 @@ class WorkSubjectRenderer extends SubjectRenderer {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
+	#[\Override]
 	public function render(INotification $notification, IL10N $l): ?INotification {
 		return match ($notification->getSubject()) {
 			'configuration_update_available' => $this->configurationUpdate(notification: $notification, l: $l),
@@ -68,8 +70,10 @@ class WorkSubjectRenderer extends SubjectRenderer {
 		$this->withAppIcon(notification: $notification);
 
 		if (($parameters['configurationId'] ?? null) !== null) {
-			$url = $this->urlGenerator->linkToRouteAbsolute(routeName: 'openregister.dashboard.page') . '#/configurations/' . $parameters['configurationId'];
-			$notification->addParsedAction($this->primaryAction(notification: $notification, label: $l->t('View'))->setLink(link: $url, requestType: 'GET'));
+			$url = $this->urlGenerator->linkToRouteAbsolute(routeName: 'openregister.dashboard.page')
+				.'#/configurations/'.$parameters['configurationId'];
+			$action = $this->primaryAction(notification: $notification, label: $l->t('View'));
+			$notification->addParsedAction($action->setLink(link: $url, requestType: IAction::TYPE_WEB));
 		}
 
 		return $notification;
@@ -87,7 +91,7 @@ class WorkSubjectRenderer extends SubjectRenderer {
 	 *
 	 * @return INotification The prepared notification
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: No provider installed, queue mode)
 	 */
 	private function handoffDrainFailed(INotification $notification, IL10N $l): INotification {
@@ -114,7 +118,7 @@ class WorkSubjectRenderer extends SubjectRenderer {
 	 *
 	 * @return string The reason
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
 	private function handoffFailureReason(mixed $status, IL10N $l): string {
 		if ($status === 'failed-permission') {
@@ -132,7 +136,7 @@ class WorkSubjectRenderer extends SubjectRenderer {
 	 *
 	 * @return INotification The prepared notification
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	private function timelineMention(INotification $notification, IL10N $l): INotification {
 		$parameters = $notification->getSubjectParameters();
@@ -166,7 +170,7 @@ class WorkSubjectRenderer extends SubjectRenderer {
 	 *
 	 * @return INotification The prepared notification
 	 *
-	 * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-a-view-alert-fires-once-per-crossing-and-re-arms
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-alert-fires-once-per-crossing-and-re-arms
 	 */
 	private function viewAlertCrossed(INotification $notification, IL10N $l): INotification {
 		$parameters = $notification->getSubjectParameters();
@@ -194,7 +198,7 @@ class WorkSubjectRenderer extends SubjectRenderer {
 	 *
 	 * @return INotification The prepared notification
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
+	 * @spec openspec/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
 	 */
 	private function formUnpublished(INotification $notification, IL10N $l): INotification {
 		$parameters = $notification->getSubjectParameters();

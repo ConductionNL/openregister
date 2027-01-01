@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/tasks-progress-report/tasks.md
+ * @spec openspec/specs/flow-progress-report/spec.md
  */
 
 declare(strict_types=1);
@@ -25,8 +25,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Added once, on the window's columns; left alone when present or when the table is absent.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261113220000
  */
 class Version1Date20261113220000Test extends TestCase {
 	use SchemaTableMockTrait;

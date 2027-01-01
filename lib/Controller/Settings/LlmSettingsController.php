@@ -19,17 +19,18 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Settings;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ChatProbe;
 use Exception;
 use OCA\OpenRegister\Controller\Support\LlmSettingsControllerServices;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
-use OCA\OpenRegister\Search\Service\VectorizationServiceInterface;
-use OCA\OpenRegister\Service\Connection\ConnectionReporterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingAdministrationInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ConnectionReportsInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use Psr\Container\ContainerInterface;
-use OCA\OpenRegister\Search\Service\Vectorization\EmbeddingProbe;
+use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingProbe;
 
 /**
  * Controller for LLM (Large Language Model) settings.
@@ -42,6 +43,9 @@ use OCA\OpenRegister\Search\Service\Vectorization\EmbeddingProbe;
  *
  * @category Controller
  * @package  OCA\OpenRegister\Controller\Settings
+ *
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Each endpoint keeps its failure guard and hands its work to
+ *   a unit within 15 lines, so the sum of small units reaches the threshold without any large one.
  */
 class LlmSettingsController extends Controller {
 	/**
@@ -66,13 +70,6 @@ class LlmSettingsController extends Controller {
 	private const DEFAULT_TEST_TEXT = 'This is a test embedding to verify the LLM configuration.';
 
 	/**
-	 * The message sent when the request names none.
-	 *
-	 * @var string
-	 */
-	private const DEFAULT_TEST_MESSAGE = 'Hello! Please respond with a brief greeting.';
-
-	/**
 	 * DI container.
 	 *
 	 * @var ContainerInterface
@@ -89,16 +86,16 @@ class LlmSettingsController extends Controller {
 	/**
 	 * Vectorization service.
 	 *
-	 * @var VectorizationServiceInterface
+	 * @var EmbeddingAdministrationInterface
 	 */
-	private readonly VectorizationServiceInterface $vectorizationService;
+	private readonly EmbeddingAdministrationInterface $vectorizationService;
 
 	/**
 	 * Reports the saved provider to integriq's connection registry.
 	 *
-	 * @var ConnectionReporterInterface
+	 * @var ConnectionReportsInterface
 	 */
-	private readonly ConnectionReporterInterface $connectionReporter;
+	private readonly ConnectionReportsInterface $connectionReporter;
 
 	/**
 	 * Constructor.
@@ -124,7 +121,7 @@ class LlmSettingsController extends Controller {
 	 *
 	 * @return JSONResponse LLM settings
 	 *
-	 * @psalm-return JSONResponse<200|500, array, array<never, never>>
+	 * @psalm-return JSONResponse<200|500, array, array{}>
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
@@ -143,6 +140,9 @@ class LlmSettingsController extends Controller {
 	 * @return JSONResponse JSON response with updated LLM settings
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function updateLLMSettings(): JSONResponse {
 		try {
@@ -190,9 +190,12 @@ class LlmSettingsController extends Controller {
 	 * @psalm-return JSONResponse<200|500,
 	 *     array{success: bool, error?: string,
 	 *     message?: 'LLM settings updated successfully', data?: array},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function patchLLMSettings(): JSONResponse {
 		return $this->updateLLMSettings();
@@ -209,24 +212,38 @@ class LlmSettingsController extends Controller {
 	 * @return JSONResponse JSON response with embedding test result
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function testEmbedding(): JSONResponse {
 		try {
-			$provider = (string)$this->request->getParam('provider');
-			$config = $this->request->getParam('config', []);
-			$testText = (string)$this->request->getParam('testText', self::DEFAULT_TEST_TEXT);
-			$invalid = $this->invalidTestRequest(provider: $provider, config: $config);
-			if ($invalid !== null) {
-				return $invalid;
-			}
-
-			$probe  = new EmbeddingProbe(provider: $provider, config: $config, testText: $testText);
-			$result = $this->vectorizationService->testEmbedding(probe: $probe);
-			return $this->testResult(result: $result);
+			return $this->runEmbeddingTest();
 		} catch (Exception $e) {
 			return $this->testFailure(prefix: 'Failed to generate embedding: ', e: $e);
 		}
 	}//end testEmbedding()
+
+	/**
+	 * Embed the request's test text with the named provider; 400 without a provider or config.
+	 *
+	 * @return JSONResponse The test result.
+	 *
+	 * @throws Exception When the vectorization service fails.
+	 */
+	private function runEmbeddingTest(): JSONResponse {
+		$provider = (string)$this->request->getParam('provider');
+		$config = $this->request->getParam('config', []);
+		$testText = (string)$this->request->getParam('testText', self::DEFAULT_TEST_TEXT);
+		$invalid = $this->invalidTestRequest(provider: $provider, config: $config);
+		if ($invalid !== null) {
+			return $invalid;
+		}
+
+		$probe  = new EmbeddingProbe(provider: $provider, config: $config, testText: $testText);
+		$result = $this->vectorizationService->testEmbedding(probe: $probe);
+		return $this->testResult(result: $result);
+	}//end runEmbeddingTest()
 
 	/**
 	 * Test LLM chat functionality
@@ -239,28 +256,42 @@ class LlmSettingsController extends Controller {
 	 * @return JSONResponse Test result with chat response
 	 *
 	 * @psalm-return JSONResponse<200|400, array<array-key, mixed>,
-	 *     array<never, never>>|JSONResponse<400,
+	 *     array{}>|JSONResponse<400,
 	 *     array{success: false, error: string, message: string},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function testChat(): JSONResponse {
 		try {
-			$provider = (string)$this->request->getParam('provider');
-			$config = $this->request->getParam('config', []);
-			$testMessage = (string)$this->request->getParam('testMessage', self::DEFAULT_TEST_MESSAGE);
-			$invalid = $this->invalidTestRequest(provider: $provider, config: $config);
-			if ($invalid !== null) {
-				return $invalid;
-			}
-
-			$result = $this->chatService()->testChat(provider: $provider, config: $config, _testMessage: $testMessage);
-			return $this->testResult(result: $result);
+			return $this->runChatTest();
 		} catch (Exception $e) {
 			return $this->testFailure(prefix: 'Failed to test chat: ', e: $e);
 		}
 	}//end testChat()
+
+	/**
+	 * Send the request's test message to the named provider; 400 without a provider or config.
+	 *
+	 * @return JSONResponse The test result.
+	 *
+	 * @throws Exception When the chat service fails.
+	 */
+	private function runChatTest(): JSONResponse {
+		$provider = (string)$this->request->getParam('provider');
+		$config = $this->request->getParam('config', []);
+		$testMessage = (string)$this->request->getParam('testMessage', ChatProbe::DEFAULT_MESSAGE);
+		$invalid = $this->invalidTestRequest(provider: $provider, config: $config);
+		if ($invalid !== null) {
+			return $invalid;
+		}
+
+		$result = $this->chatService()->testChat(probe: new ChatProbe(provider: $provider, config: $config, testMessage: $testMessage));
+		return $this->testResult(result: $result);
+	}//end runChatTest()
 
 	/**
 	 * The chat service that sends a test message, resolved when a test runs.
@@ -339,7 +370,7 @@ class LlmSettingsController extends Controller {
 	 *     array{success: bool, error?: string,
 	 *     models: list<array{description: mixed|string, id: 'unknown'|mixed,
 	 *     modified: mixed|null, name: 'unknown'|mixed, size: 0|mixed}>,
-	 *     count?: int<0, max>}, array<never, never>>
+	 *     count?: int<0, max>}, array{}>
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
@@ -535,9 +566,12 @@ class LlmSettingsController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200|500,
 	 *     array{success: bool, error?: string, message?: string, deleted?: int},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function clearAllEmbeddings(): JSONResponse {
 		try {
@@ -561,9 +595,9 @@ class LlmSettingsController extends Controller {
 	 *
 	 * @return JSONResponse The getVectorStats() shape plus a success flag
 	 *
-	 * @psalm-return JSONResponse<200|500, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200|500, array<string, mixed>, array{}>
 	 *
-	 * @spec openspec/specs/vector-embeddings/spec.md#requirement-the-system-must-expose-vector-statistics-and-surface-embedding-model-rotation-needs
+	 * @spec openspec/specs/vector-embeddings/spec.md#requirement-the-system-must-expose-database-vector-statistics-and-surface-embedding-model-rotation-needs-over-the-llm-settings-routes
 	 */
 	public function getVectorStats(): JSONResponse {
 		try {

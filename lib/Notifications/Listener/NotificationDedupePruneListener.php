@@ -56,18 +56,35 @@ final class NotificationDedupePruneListener implements IEventListener {
 	/**
 	 * Handle the event by deleting every dedup row tied to the object UUID.
 	 *
+	 * A soft delete leaves the rows: the object can still be restored.
+	 *
 	 * @param Event $event Dispatched event.
 	 *
 	 * @return void
 	 *
+	 * @spec openspec/specs/object-events/spec.md
+	 *
 	 * @listener-placement inline correctness — the prune lets a re-created object with the same uuid re-
 	 *   arm cleanly; a prune landing after a same-uuid re-create would wipe the freshly armed state.
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectDeletedEvent) === false) {
+		// A soft-deleted object can be restored; its dedup state goes with the permanent delete.
+		if (($event instanceof ObjectDeletedEvent) === false || $event->isSoft() === true) {
 			return;
 		}
 
+		$this->prune(event: $event);
+	}//end handle()
+
+	/**
+	 * Delete the deleted object's dedupe rows; a failure is skipped with a debug line.
+	 *
+	 * @param ObjectDeletedEvent $event The permanent delete.
+	 *
+	 * @return void
+	 */
+	private function prune(ObjectDeletedEvent $event): void {
 		try {
 			$uuid = (string)$event->getObject()->getUuid();
 			if ($uuid === '') {
@@ -80,5 +97,5 @@ final class NotificationDedupePruneListener implements IEventListener {
 				sprintf('[NotificationDedupePruneListener] prune skipped: %s', $e->getMessage())
 			);
 		}
-	}//end handle()
+	}//end prune()
 }//end class

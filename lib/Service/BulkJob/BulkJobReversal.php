@@ -77,6 +77,7 @@ class BulkJobReversal implements BulkJobReversalInterface {
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function reverse(ReversalRequest $request): BulkJob {
 		$original = $request->original;
 		$this->assertReversible(job: $original);
@@ -316,7 +317,7 @@ class BulkJobReversal implements BulkJobReversalInterface {
 		$reversalId = $job->getReversedByJobId();
 
 		throw new BulkJobRefusedException(
-			message: 'This job is already being undone by job '.$reversalId.'. Read that one rather than starting a '
+			message: 'This job is already being undone by job '.(string) $reversalId.'. Read that one rather than starting a '
 				.'second reversal over the same objects.',
 			reason: 'already-reversed',
 			details: ['reversalJobId' => $reversalId, 'state' => $existing->getState()]

@@ -26,8 +26,8 @@ use OCA\OpenRegister\Db\Consumer;
 use OCA\OpenRegister\Db\ConsumerMapper;
 use OCA\OpenRegister\Exception\AuthenticationException;
 use OCA\OpenRegister\Service\Audit\TokenContext;
-use OCA\OpenRegister\Service\Audit\NamedIdentifier;
-use OCA\OpenRegister\Service\Audit\TokenIdentity;
+use OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier;
+use OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity;
 use OCA\OpenRegister\Service\AuthorizationService;
 use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
 use OCP\IGroup;
@@ -36,6 +36,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -91,10 +92,9 @@ class AuthorizationServiceOutcomeGoldenTest extends TestCase {
 		$mapper->method('findAll')->willReturnCallback(fn (): array => $this->consumers);
 
 		$grants = $this->createMock(TokenGrantSource::class);
-		$grants->method('bindFromConsumer')->willReturnCallback(
-			function (?array $storedAuthorization, string $tokenId) {
+		$grants->method('bindConsumerGrant')->willReturnCallback(
+			function (?array $storedAuthorization, string $tokenId): void {
 				$this->events[] = 'grant:' . $tokenId . ':' . json_encode($storedAuthorization);
-				return null;
 			}
 		);
 
@@ -146,6 +146,7 @@ class AuthorizationServiceOutcomeGoldenTest extends TestCase {
 	 */
 	private function user(string $uid): IUser {
 		$user = $this->createMock(IUser::class);
+		$user->method('isEnabled')->willReturn(true);
 		$user->method('getUID')->willReturn($uid);
 		$user->method('getEMailAddress')->willReturn(null);
 		return $user;
@@ -214,9 +215,8 @@ class AuthorizationServiceOutcomeGoldenTest extends TestCase {
 	 * @param array<string, mixed> $expected The outcome.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider basicCases
 	 */
+	#[DataProvider('basicCases')]
 	public function testBasic(string $header, array $users, array $groups, array $expected): void {
 		$service = $this->service();
 		$this->assertSame($expected, $this->outcome(fn () => $service->authorizeBasic($header, $users, $groups)));

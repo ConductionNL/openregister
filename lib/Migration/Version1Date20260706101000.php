@@ -60,6 +60,11 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20260706101000 extends SimpleMigrationStep {
 	/**
+	 * The functional tsvector GIN index on the chunk text.
+	 */
+	private const GIN_INDEX = 'idx_or_chunks_text_search_gin';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IDBConnection $connection Database connection
@@ -82,6 +87,7 @@ class Version1Date20260706101000 extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-hybrid-document-search/tasks.md#1.2
 	 */
+	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		$schema = $schemaClosure();
 
@@ -111,27 +117,14 @@ class Version1Date20260706101000 extends SimpleMigrationStep {
 	 * @return void
 	 */
 	private function createGinIndex(string $tableName, IOutput $output): void {
-		$indexName = 'idx_or_chunks_text_search_gin';
-
 		try {
-			$result = $this->connection->executeQuery(
-				'SELECT 1 FROM pg_indexes WHERE indexname = :idx',
-				['idx' => $indexName]
-			);
-
-			if ($result->fetchOne() !== false) {
-				$output->info("GIN index $indexName already exists");
+			if ($this->ginIndexExists() === true) {
+				$output->info('GIN index '.self::GIN_INDEX.' already exists');
 				return;
 			}
 
-			$this->connection->executeStatement(
-				"CREATE INDEX $indexName ON $tableName "
-				. "USING gin (to_tsvector('simple', text_content))"
-			);
-
-			$output->info(
-				"Created functional GIN index $indexName on $tableName (to_tsvector('simple', text_content))"
-			);
+			$this->connection->executeStatement('CREATE INDEX '.self::GIN_INDEX." ON $tableName USING gin (to_tsvector('simple', text_content))");
+			$output->info('Created functional GIN index '.self::GIN_INDEX." on $tableName (to_tsvector('simple', text_content))");
 		} catch (Exception $e) {
 			$output->warning(
 				'Failed to create functional GIN index on ' . $tableName . ': ' . $e->getMessage()
@@ -139,4 +132,17 @@ class Version1Date20260706101000 extends SimpleMigrationStep {
 			);
 		}//end try
 	}//end createGinIndex()
+
+	/**
+	 * Whether the functional GIN index is already in pg_indexes.
+	 *
+	 * @return bool True when the index exists.
+	 *
+	 * @throws Exception When the catalogue cannot be read.
+	 */
+	private function ginIndexExists(): bool {
+		$result = $this->connection->executeQuery('SELECT 1 FROM pg_indexes WHERE indexname = :idx', ['idx' => self::GIN_INDEX]);
+
+		return $result->fetchOne() !== false;
+	}//end ginIndexExists()
 }//end class

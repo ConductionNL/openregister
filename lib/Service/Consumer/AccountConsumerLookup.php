@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Consumer;
 use OCA\OpenRegister\Db\Consumer;
 use OCA\OpenRegister\Db\ConsumerMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\AccountConsumerInterface;
-use OCA\OpenRegister\Service\Audit\NamedIdentifier;
+use OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier;
 use Throwable;
 
 /**
@@ -58,6 +58,7 @@ class AccountConsumerLookup implements AccountConsumerInterface {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function soleConsumerOf(string $ownerUid): ?NamedIdentifier {
 		$consumers = $this->consumersOf(ownerUid: $ownerUid);
 		if (count($consumers) !== 1) {

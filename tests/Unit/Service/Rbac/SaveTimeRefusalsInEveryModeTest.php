@@ -36,46 +36,46 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\RegisterWriteRules;
 use OCA\OpenRegister\Exception\AuthorizationBlockException;
 use OCA\OpenRegister\Service\Rbac\DenyEnforcementMode;
 use OCP\EventDispatcher\IEventDispatcher;
+use OCP\IDBConnection;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionClass;
 
 /**
  * Task 9.7: a contradiction is refused whatever the enforcement mode says.
- *
- * @covers \OCA\OpenRegister\Db\RegisterMapper
- * @covers \OCA\OpenRegister\Service\Rbac\AuthorizationDenyValidator
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Event\PermissionsDeclaringEvent
- * @uses \OCA\OpenRegister\Exception\AuthorizationBlockException
- * @uses \OCA\OpenRegister\Service\Rbac\DenyEnforcementMode
- * @uses \OCA\OpenRegister\Service\Rbac\DenyEntryMatcher
- * @uses \OCA\OpenRegister\Service\Rbac\DenyResolver
- * @uses \OCA\OpenRegister\Service\Rbac\PermissionCatalogue
- * @uses \OCA\OpenRegister\Service\Rbac\MetadataConditionFindings
- * @uses \OCA\OpenRegister\Service\Rbac\StoredRuleBlocks
- * @uses \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Service\Rbac\RuleColumns
- * @uses   \OCA\OpenRegister\Service\Rbac\UnknownRuleKeyFindings
- * @uses \OCA\OpenRegister\Db\SchemaMapper\AuthorizationBlockCheck
- * @uses \OCA\OpenRegister\Db\JsonArrayColumn
- * @uses \OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators
- * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationEdit
- * @uses \OCA\OpenRegister\Service\Rbac\DenyCollision
- * @uses \OCA\OpenRegister\Service\Rbac\GrantDeclaration
- * @uses \OCA\OpenRegister\Service\Rbac\RbacChecks
- * @uses   \OCA\OpenRegister\Db\JsonArrayColumn
- * @uses   \OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators
- * @uses   \OCA\OpenRegister\Service\Rbac\AuthorizationEdit
- * @uses   \OCA\OpenRegister\Service\Rbac\DenyCollision
- * @uses   \OCA\OpenRegister\Service\Rbac\GrantDeclaration
- * @uses   \OCA\OpenRegister\Service\Rbac\RbacChecks
  */
+#[CoversClass(\OCA\OpenRegister\Db\RegisterMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\AuthorizationDenyValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Event\PermissionsDeclaringEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\AuthorizationBlockException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEnforcementMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEntryMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PermissionCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\MetadataConditionFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\StoredRuleBlocks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RecordMetadataConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RuleColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\UnknownRuleKeyFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AuthorizationBlockCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AuthorizationEdit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyCollision::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RbacChecks::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterWriteRules::class)]
 class SaveTimeRefusalsInEveryModeTest extends TestCase {
 
 	/**
@@ -117,12 +117,15 @@ class SaveTimeRefusalsInEveryModeTest extends TestCase {
 		if ($reflection->hasProperty('eventDispatcher') === true) {
 			$property = $reflection->getProperty('eventDispatcher');
 			$property->setAccessible(true);
-			$property->setValue($mapper, $this->createMock(originalClassName: IEventDispatcher::class));
+			$property->setValue($mapper, $this->createMock(IEventDispatcher::class));
 		}
 
-		$method = $reflection->getMethod('validateAuthorizationDeny');
-		$method->setAccessible(true);
-		$method->invoke($mapper, $register);
+		$rules = new RegisterWriteRules(
+			db: $this->createMock(IDBConnection::class),
+			eventDispatcher: $this->createMock(IEventDispatcher::class)
+		);
+		$method = new \ReflectionMethod(RegisterWriteRules::class, 'validateAuthorizationDeny');
+		$method->invoke($rules, $register);
 	}//end validateAsTheSaveDoes()
 
 	/**
@@ -153,7 +156,7 @@ class SaveTimeRefusalsInEveryModeTest extends TestCase {
 	 * @return DenyEnforcementMode The reader.
 	 */
 	private function modeReading(string $stored): DenyEnforcementMode {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn($stored);
 
 		return new DenyEnforcementMode(appConfig: $appConfig, logger: new NullLogger());
@@ -165,9 +168,8 @@ class SaveTimeRefusalsInEveryModeTest extends TestCase {
 	 * @param string $stored The mode the instance is in.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider modes
 	 */
+	#[DataProvider('modes')]
 	public function testACollisionIsRefusedWhateverTheMode(string $stored): void {
 		$mode = $this->modeReading(stored: $stored);
 		$this->assertContains($mode->current(), DenyEnforcementMode::MODES);
@@ -196,9 +198,8 @@ class SaveTimeRefusalsInEveryModeTest extends TestCase {
 	 * @param string $stored The mode the instance is in.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider modes
 	 */
+	#[DataProvider('modes')]
 	public function testAnOrphanedManageIsRefusedWhateverTheMode(string $stored): void {
 		$mode = $this->modeReading(stored: $stored);
 		$this->assertContains($mode->current(), DenyEnforcementMode::MODES);
@@ -229,9 +230,8 @@ class SaveTimeRefusalsInEveryModeTest extends TestCase {
 	 * @param string $stored The mode the instance is in.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider modes
 	 */
+	#[DataProvider('modes')]
 	public function testAnHonestDenyIsStoredWhateverTheMode(string $stored): void {
 		$this->assertContains($this->modeReading(stored: $stored)->current(), DenyEnforcementMode::MODES);
 

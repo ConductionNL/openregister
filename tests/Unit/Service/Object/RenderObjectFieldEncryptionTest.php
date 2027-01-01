@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/field-level-object-encryption/specs/field-level-encryption/spec.md#requirement-authorized-reads-are-decrypted-unauthorized-reads-never-see-ciphertext
+ * @spec openspec/specs/field-level-encryption/spec.md#requirement-authorized-reads-are-decrypted-unauthorized-reads-never-see-ciphertext
  */
 
 declare(strict_types=1);
@@ -38,6 +38,8 @@ use OCA\OpenRegister\Service\FieldEncryptionHandler;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\Object\RenderObject;
+use OCA\OpenRegister\Service\Object\RenderRequest;
+use OCA\OpenRegister\Service\Object\RenderPath;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCP\Security\ICrypto;
 use OCP\SystemTag\ISystemTagManager;
@@ -114,7 +116,7 @@ class RenderObjectFieldEncryptionTest extends TestCase {
 			enrichers: new \OCA\OpenRegister\Service\Object\RenderEnrichers(
 				translations: new \OCA\OpenRegister\Service\Object\RenderTranslations(
 					translationHandler: $translationHandler,
-					translationStatusService: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class),
+					translationStatus: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class),
 					translationMapper: $this->createMock(\OCA\OpenRegister\Db\TranslationMapper::class),
 					languageService: $this->createMock(\OCA\OpenRegister\Service\LanguageService::class)
 				),
@@ -127,7 +129,7 @@ class RenderObjectFieldEncryptionTest extends TestCase {
 			),
 			runtime: new \OCA\OpenRegister\Service\Object\RenderRuntime(
 				logger: $logger,
-				extensions: new \OCA\OpenRegister\Service\Object\RenderReadExtensions(objectSourceRegistry: null, fieldEncryptionHandler: $this->fieldEncryptionHandler),
+				extensions: new \OCA\OpenRegister\Service\Object\RenderReadExtensions(objectSourceRegistry: null, fieldEncryption: $this->fieldEncryptionHandler),
 				request: null
 			),
 			propertyRbacHandler: $this->propertyRbacHandler
@@ -167,7 +169,7 @@ class RenderObjectFieldEncryptionTest extends TestCase {
 		$envelope = $this->fieldEncryptionHandler->encryptValue('123456789');
 		$entity = $this->createEntity(['name' => 'Jan Jansen', 'bsn' => $envelope]);
 
-		$result = $this->handler->renderEntity($entity);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 		$serialized = $result->jsonSerialize();
 
 		$this->assertSame('123456789', $serialized['bsn'], 'Authorized read must return decrypted plaintext');
@@ -183,7 +185,7 @@ class RenderObjectFieldEncryptionTest extends TestCase {
 		$envelope = $this->fieldEncryptionHandler->encryptValue('123456789');
 		$entity = $this->createEntity(['bsn' => $envelope]);
 
-		$result = $this->handler->renderEntity($entity);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 		$serialized = $result->jsonSerialize();
 
 		$this->assertNotSame($envelope, $serialized['bsn'], 'Raw ciphertext must never reach the caller');
@@ -212,7 +214,7 @@ class RenderObjectFieldEncryptionTest extends TestCase {
 		$envelope = $this->fieldEncryptionHandler->encryptValue('123456789');
 		$entity = $this->createEntity(['name' => 'Jan Jansen', 'bsn' => $envelope]);
 
-		$result = $this->handler->renderEntity($entity);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 		$serialized = $result->jsonSerialize();
 
 		$this->assertArrayNotHasKey('bsn', $serialized, 'Unauthorized caller must get redaction, not ciphertext or plaintext');
@@ -227,7 +229,7 @@ class RenderObjectFieldEncryptionTest extends TestCase {
 		$corrupted = FieldEncryptionHandler::ENVELOPE_PREFIX . 'corrupted-ciphertext';
 		$entity = $this->createEntity(['bsn' => $corrupted]);
 
-		$result = $this->handler->renderEntity($entity);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 		$serialized = $result->jsonSerialize();
 
 		$this->assertIsArray($serialized['bsn']);
@@ -296,10 +298,41 @@ class RenderObjectFieldEncryptionTest extends TestCase {
 			],
 		];
 
-		// _rbac: false = trusted internal read; must NOT decrypt (ciphertext stays
-		// ciphertext for internal code that reads the raw row directly).
-		$this->handler->redactWriteOnlyFromRows($rows, false);
+		// A system operation is the trusted internal read: it must NOT decrypt
+		// (ciphertext stays ciphertext for internal code that reads the raw row).
+		// `_rbac: false` alone is an admin's list and decrypts like the single-object
+		// read (see testRedactWriteOnlyFromRowsDecryptsAnAdminsRbacFalseList).
+		(new \OCA\OpenRegister\Service\SystemOperationContext())->run(
+			function () use (&$rows) {
+				$this->handler->redactWriteOnlyFromRows($rows, false);
+			}
+		);
 
 		$this->assertSame($envelope, $rows[0]['bsn']);
+	}
+
+	/**
+	 * An admin's list (`_rbac: false`) is decrypted like the single-object read.
+	 *
+	 * @spec openspec/specs/field-level-encryption/spec.md#requirement-authorized-reads-are-decrypted-unauthorized-reads-never-see-ciphertext
+	 *
+	 * @return void
+	 */
+	public function testRedactWriteOnlyFromRowsDecryptsAnAdminsRbacFalseList(): void {
+		$schema = $this->createSchema(id: 4, properties: [
+			'bsn' => ['type' => 'string', 'x-openregister-encrypted' => true],
+		]);
+		$this->schemaMapper->method('find')->willReturn($schema);
+
+		$rows = [
+			[
+				'@self' => ['schema' => 4],
+				'bsn' => $this->fieldEncryptionHandler->encryptValue('222222222'),
+			],
+		];
+
+		$this->handler->redactWriteOnlyFromRows($rows, false);
+
+		$this->assertSame('222222222', $rows[0]['bsn']);
 	}
 }

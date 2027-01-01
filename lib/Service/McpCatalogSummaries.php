@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 
 /**
  * Summaries of the registers and schemas in the catalog, built by McpDiscoveryService.
@@ -38,10 +38,10 @@ final class McpCatalogSummaries {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaCatalogInterface $catalog Live register and schema data.
+	 * @param RegisterSchemaCatalogInterface $catalog Live register and schema data.
 	 */
 	public function __construct(
-		private readonly SchemaCatalogInterface $catalog,
+		private readonly RegisterSchemaCatalogInterface $catalog,
 	) {
 	}//end __construct()
 
@@ -119,13 +119,7 @@ final class McpCatalogSummaries {
 	 * @return int
 	 */
 	private function propertyCount(Schema $schema): int {
-		$properties = $schema->getProperties();
-		$propertyCount = 0;
-		if (is_array($properties) === true) {
-			$propertyCount = count($properties);
-		}
-
-		return $propertyCount;
+		return count($schema->getProperties());
 	}//end propertyCount()
 
 	/**
@@ -152,9 +146,6 @@ final class McpCatalogSummaries {
 	 */
 	private function registerSchemaSummaries(Register $register, array $schemaIndex): array {
 		$schemaIds = $register->getSchemas();
-		if (is_array($schemaIds) === false) {
-			return [];
-		}
 
 		$summaries = [];
 		foreach ($schemaIds as $schemaId) {

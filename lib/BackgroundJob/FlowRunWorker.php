@@ -33,20 +33,22 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
-use OCA\OpenRegister\Service\Flow\FlowErrorPolicy;
 use DateTime;
 use OCA\OpenRegister\BackgroundJob\Support\AbandonedFlowClaim;
+use OCA\OpenRegister\BackgroundJob\Support\FlowClaimReaper;
 use OCA\OpenRegister\BackgroundJob\Support\FlowReapRun;
+use OCA\OpenRegister\BackgroundJob\Support\FlowRunWorkerLog;
 use OCA\OpenRegister\Db\FlowClaimMapperInterface;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
+use OCA\OpenRegister\Db\FlowRun\FlowRunQueueExpirer;
 use OCA\OpenRegister\Db\FlowRunQueueExpiry;
+use OCA\OpenRegister\Db\FlowRunStepMapperInterface;
 use OCA\OpenRegister\Db\FlowStreamMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectRunLocksInterface;
 use OCA\OpenRegister\Service\Flow\FlowConsentSweepInterface;
 use OCA\OpenRegister\Service\Flow\FlowLocatorInterface;
-use OCA\OpenRegister\Service\Object\RunLockReleaseInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunAdvancerInterface;
-use OCA\OpenRegister\Service\Flow\FlowTokenRouter;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IAppConfig;
@@ -109,7 +111,7 @@ class FlowRunWorker extends TimedJob {
 	/**
 	 * The instance-wide runtime ceiling this reaper must not undercut.
 	 *
-	 * Kept in step with FlowRunService::DEFAULT_MAX_RUNTIME_MINUTES: the reaper
+	 * Kept in step with FlowRunGuardFactory::DEFAULT_MAX_RUNTIME_MINUTES: the reaper
 	 * reads the same setting so its patience is derived from what runs are
 	 * actually allowed, rather than being a second, contradictory number.
 	 *
@@ -185,32 +187,46 @@ class FlowRunWorker extends TimedJob {
 	private readonly LoggerInterface $logger;
 
 	/**
+	 * What this worker writes to the log about the runs it settled, expired, failed and swept.
+	 *
+	 * @var FlowRunWorkerLog
+	 */
+	private readonly FlowRunWorkerLog $log;
+
+	/**
 	 * Place claims, for the abandoned-claim reaper.
 	 *
 	 * @var FlowClaimMapperInterface|null
 	 */
-	private readonly ?FlowClaimMapperInterface $claims;
+	private ?FlowClaimMapperInterface $claims;
 
 	/**
 	 * Run streams, for failing an abandoned branch.
 	 *
 	 * @var FlowStreamMapperInterface|null
 	 */
-	private readonly ?FlowStreamMapperInterface $streams;
+	private ?FlowStreamMapperInterface $streams;
 
 	/**
 	 * Resolves the run's flow, for the abandoned step's `onError` policy.
 	 *
 	 * @var FlowLocatorInterface|null
 	 */
-	private readonly ?FlowLocatorInterface $flows;
+	private ?FlowLocatorInterface $flows;
 
 	/**
 	 * Run-held object locks, for the orphaned-lock sweep.
 	 *
-	 * @var RunLockReleaseInterface|null
+	 * @var ObjectRunLocksInterface|null
 	 */
-	private readonly ?RunLockReleaseInterface $locks;
+	private ?ObjectRunLocksInterface $locks;
+
+	/**
+	 * Step rows, for removing those of pruned runs; null switches the sweep off.
+	 *
+	 * @var FlowRunStepMapperInterface|null
+	 */
+	private ?FlowRunStepMapperInterface $steps = null;
 
 	/**
 	 * Constructor.
@@ -234,10 +250,8 @@ class FlowRunWorker extends TimedJob {
 		$this->advancer = $services->advancer;
 		$this->appConfig = $services->appConfig;
 		$this->logger = $services->logger;
-		$this->claims = $recovery->claims;
-		$this->streams = $recovery->streams;
-		$this->flows = $recovery->flows;
-		$this->locks = $recovery->locks;
+		$this->log = new FlowRunWorkerLog(logger: $services->logger);
+		$this->adoptRecovery(recovery: $recovery);
 		parent::__construct(time: $time);
 		// A FLOOR, not a schedule. `setInterval` says "not more often than
 		// this"; how often the job actually runs is how often Nextcloud's cron
@@ -253,6 +267,21 @@ class FlowRunWorker extends TimedJob {
 	}//end __construct()
 
 	/**
+	 * Take the claims, streams, flows and locks the recovery of a dead pass works with.
+	 *
+	 * @param FlowRunRecoveryServices $recovery Claims, streams, flows and locks for recovering a dead pass.
+	 *
+	 * @return void
+	 */
+	private function adoptRecovery(FlowRunRecoveryServices $recovery): void {
+		$this->claims  = $recovery->claims;
+		$this->streams = $recovery->streams;
+		$this->flows   = $recovery->flows;
+		$this->locks   = $recovery->locks;
+		$this->steps   = $recovery->steps;
+	}//end adoptRecovery()
+
+	/**
 	 * One pass: start what is queued, resume what is due, prune what is old.
 	 *
 	 * @param mixed $argument Job argument (unused).
@@ -264,6 +293,7 @@ class FlowRunWorker extends TimedJob {
 	 * @spec openspec/specs/flow-runs/spec.md
 	 * @spec openspec/specs/flow-queue-fairness/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$now = new DateTime();
 
@@ -271,7 +301,19 @@ class FlowRunWorker extends TimedJob {
 		$this->expireStaleQueued(now: $now);
 		$this->expireAbandonedSignals(now: $now);
 		$this->settleConsent(now: $now);
+		$this->advanceQueue(now: $now);
+		$this->sweepOrphanedLocks(now: $now);
+		$this->prune(now: $now);
+	}//end run()
 
+	/**
+	 * Advance one batch of queued runs, then one batch of runs that are due.
+	 *
+	 * @param DateTime $now The current time.
+	 *
+	 * @return void
+	 */
+	private function advanceQueue(DateTime $now): void {
 		foreach ($this->mapper->findQueued(limit: self::BATCH) as $run) {
 			$this->advance(run: $run);
 		}
@@ -279,11 +321,7 @@ class FlowRunWorker extends TimedJob {
 		foreach ($this->mapper->findDue(now: $now, limit: self::BATCH) as $run) {
 			$this->advance(run: $run);
 		}
-
-		$this->sweepOrphanedLocks(now: $now);
-		$this->prune(now: $now);
-
-	}//end run()
+	}//end advanceQueue()
 
 	/**
 	 * Fail runs abandoned in `running` by a pass that never came back.
@@ -360,29 +398,13 @@ class FlowRunWorker extends TimedJob {
 	private function failStaleRuns(FlowReapRun $reap): void {
 		foreach ($this->mapper->findStale(before: $reap->cutoff(), limit: self::BATCH) as $run) {
 			$run->setStatus(FlowRun::STATUS_FAILED);
-			$run->setError($this->staleRunError(minutes: $reap->minutes));
+			$run->setError($reap->staleRunError());
 			$run->setUpdated($reap->now);
 			$this->mapper->update($run);
 
-			$this->logFailedRun(message: '[FlowRunWorker] Failed a run abandoned in `running`', run: $run);
+			$this->log->failedRun(message: '[FlowRunWorker] Failed a run abandoned in `running`', run: $run);
 		}
 	}//end failStaleRuns()
-
-	/**
-	 * The error a run reaped from `running` is failed with.
-	 *
-	 * @param int $minutes The stale window in minutes.
-	 *
-	 * @return string
-	 */
-	private function staleRunError(int $minutes): string {
-		return sprintf(
-			'Abandoned: no worker pass has touched this run for over %d minutes, '
-			. 'so the pass that started it did not finish (a fatal, a timeout or a restart). '
-			. 'Retry it to run it again from the start.',
-			$minutes
-		);
-	}//end staleRunError()
 
 	/**
 	 * Release claims a dead worker left behind, and FAIL the branch they held.
@@ -399,150 +421,19 @@ class FlowRunWorker extends TimedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-branch-abandoned-by-a-crashed-worker-must-be-recovered-and-must-not-be-silently-re-run
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-branch-abandoned-by-a-crashed-worker-must-be-recovered-and-must-not-be-silently-re-run
 	 */
 	private function reapAbandonedClaims(FlowReapRun $reap): void {
 		if ($this->claims === null || $this->streams === null) {
 			return;
 		}
 
+		$reaper = new FlowClaimReaper(runs: $this->mapper, claims: $this->claims, streams: $this->streams, flows: $this->flows, logger: $this->logger);
 		foreach ($this->claims->findOlderThan(before: $reap->cutoff(), limit: self::BATCH) as $claim) {
-			$this->reapClaim(abandoned: new AbandonedFlowClaim(claim: $claim, reap: $reap));
+			$reaper->reap(abandoned: new AbandonedFlowClaim(claim: $claim, reap: $reap));
 		}
 	}//end reapAbandonedClaims()
 
-	/**
-	 * Release one abandoned claim and fail the branch it held, logging (never
-	 * throwing) a failure.
-	 *
-	 * @param AbandonedFlowClaim $abandoned The abandoned claim.
-	 *
-	 * @return void
-	 */
-	private function reapClaim(AbandonedFlowClaim $abandoned): void {
-		try {
-			$this->claims->releaseByOwner(runUuid: $abandoned->runUuid, owner: (string)$abandoned->claim->getOwner());
-			$this->failAbandonedBranch(abandoned: $abandoned);
-			$this->failOrRearmClaimedRun(abandoned: $abandoned);
-			$this->logReapedClaim(abandoned: $abandoned);
-		} catch (Throwable $e) {
-			$this->logger->error(
-				message: '[FlowRunWorker] Could not reap an abandoned claim',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'run' => $abandoned->runUuid, 'error' => $e->getMessage()]
-			);
-		}
-	}//end reapClaim()
-
-	/**
-	 * Fail the stream the abandoned claim held, when it still exists.
-	 *
-	 * @param AbandonedFlowClaim $abandoned The abandoned claim.
-	 *
-	 * @return void
-	 */
-	private function failAbandonedBranch(AbandonedFlowClaim $abandoned): void {
-		$stream = $this->streams->findByRunAndStream(runUuid: $abandoned->runUuid, streamId: $abandoned->branch);
-		if ($stream !== null) {
-			$stream->setStatus(FlowRun::STATUS_FAILED);
-			$stream->setError($abandoned->error);
-			$stream->setUpdated($abandoned->now);
-			$this->streams->update($stream);
-		}
-	}//end failAbandonedBranch()
-
-	/**
-	 * Fail the claimed run, or re-arm it when the step's policy lets a live
-	 * sibling continue.
-	 *
-	 * @param AbandonedFlowClaim $abandoned The abandoned claim.
-	 *
-	 * @return void
-	 */
-	private function failOrRearmClaimedRun(AbandonedFlowClaim $abandoned): void {
-		$run = $this->mapper->findByUuid(uuid: $abandoned->runUuid);
-		// The abandoned step's policy decides the siblings' fate: the
-		// default fails the run; `continue` with a live sibling re-arms
-		// the run for the next pass instead.
-		$run->setStatus(FlowRun::STATUS_FAILED);
-		$run->setError($abandoned->error);
-		$run->setResumeAt(null);
-		$continues = $this->abandonedStepContinues(run: $run, transition: $abandoned->transition);
-		if ($continues === true && $this->hasLiveSibling(runUuid: $abandoned->runUuid, failed: $abandoned->branch) === true) {
-			$run->setStatus(FlowRun::STATUS_QUEUED);
-			$run->setError(null);
-		}
-
-		$run->setUpdated($abandoned->now);
-		$this->mapper->update($run);
-	}//end failOrRearmClaimedRun()
-
-	/**
-	 * Log a reaped claim.
-	 *
-	 * @param AbandonedFlowClaim $abandoned The abandoned claim.
-	 *
-	 * @return void
-	 */
-	private function logReapedClaim(AbandonedFlowClaim $abandoned): void {
-		$this->logger->warning(
-			message: '[FlowRunWorker] Released an abandoned place claim and failed its branch',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'run' => $abandoned->runUuid,
-				'stream' => $abandoned->branch,
-				'transition' => $abandoned->transition,
-				'owner' => $abandoned->claim->getOwner(),
-			]
-		);
-	}//end logReapedClaim()
-
-	/**
-	 * Whether the abandoned step's `onError` policy lets the run's siblings
-	 * continue. Unknown flow or step reads as the default policy, `stop`.
-	 *
-	 * @param FlowRun $run The run.
-	 * @param string $transition The abandoned transition.
-	 *
-	 * @return bool True when the policy is `continue`.
-	 */
-	private function abandonedStepContinues(FlowRun $run, string $transition): bool {
-		if ($this->flows === null || $transition === '') {
-			return false;
-		}
-
-		try {
-			$flow = $this->flows->resolveFlow((string)$run->getFlowId());
-		} catch (Throwable $e) {
-			return false;
-		}
-
-		if ($flow === null) {
-			return false;
-		}
-
-		$step = (new FlowTokenRouter())->stepFor(flow: $flow, transitionName: $transition);
-
-		return FlowErrorPolicy::continues(step: $step);
-	}//end abandonedStepContinues()
-
-	/**
-	 * Whether any stream of the run other than the failed one is still live.
-	 *
-	 * @param string $runUuid The run.
-	 * @param string $failed The failed stream id.
-	 *
-	 * @return bool True when a sibling can still advance.
-	 */
-	private function hasLiveSibling(string $runUuid, string $failed): bool {
-		foreach ($this->streams->findByRun(runUuid: $runUuid) as $stream) {
-			if ((string)$stream->getStreamId() !== $failed && $stream->isTerminal() === false) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end hasLiveSibling()
 
 	/**
 	 * Fail runs suspended on a signal that never arrived.
@@ -596,7 +487,7 @@ class FlowRunWorker extends TimedJob {
 			$run->setUpdated($now);
 			$this->mapper->update($run);
 
-			$this->logFailedRun(message: '[FlowRunWorker] Failed a run whose signal never arrived', run: $run);
+			$this->log->failedRun(message: '[FlowRunWorker] Failed a run whose signal never arrived', run: $run);
 		}
 	}//end failSignalRuns()
 
@@ -615,26 +506,6 @@ class FlowRunWorker extends TimedJob {
 			$days
 		);
 	}//end signalRunError()
-
-	/**
-	 * Log a run the worker failed.
-	 *
-	 * @param string  $message The log message.
-	 * @param FlowRun $run     The failed run.
-	 *
-	 * @return void
-	 */
-	private function logFailedRun(string $message, FlowRun $run): void {
-		$this->logger->warning(
-			message: $message,
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'run' => $run->getUuid(),
-				'flow' => $run->getFlowId(),
-			]
-		);
-	}//end logFailedRun()
 
 	/**
 	 * Release or fail runs parked waiting for somebody to allow a delegation.
@@ -665,28 +536,9 @@ class FlowRunWorker extends TimedJob {
 			return;
 		}
 
-		$this->logSettled(outcome: $outcome);
+		$this->log->settled(outcome: $outcome);
 
 	}//end settleConsent()
-
-	/**
-	 * Log how many parked runs a consent sweep released and failed.
-	 *
-	 * @param array{released: int, failed: int} $outcome The sweep outcome.
-	 *
-	 * @return void
-	 */
-	private function logSettled(array $outcome): void {
-		$this->logger->info(
-			message: '[FlowRunWorker] Settled parked runs',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'released' => $outcome['released'],
-				'failed' => $outcome['failed'],
-			]
-		);
-	}//end logSettled()
 
 	/**
 	 * Report runs parked awaiting consent while no sweep can settle them.
@@ -758,6 +610,9 @@ class FlowRunWorker extends TimedJob {
 	 * Expiry is what breaks that deadlock — fairness alone would not, because
 	 * a flow whose only run is stuck never gets a second one to be fair to.
 	 *
+	 * Expiry is housekeeping; a failing pass is logged and never costs the
+	 * worker its ability to actually run the queue.
+	 *
 	 * @param DateTime $now The current time.
 	 *
 	 * @return void
@@ -766,23 +621,17 @@ class FlowRunWorker extends TimedJob {
 	 */
 	private function expireStaleQueued(DateTime $now): void {
 		$hours = $this->intSetting(key: 'flow_run_queued_ttl_hours', default: self::DEFAULT_QUEUED_TTL_HOURS);
-
 		if ($hours <= 0) {
 			return;
 		}
 
 		try {
-			$expired = $this->mapper->expireQueuedBefore(expiry: $this->queuedExpiry(now: $now, hours: $hours));
-			$this->logExpiredQueued(expired: $expired, hours: $hours);
+			$expired = (new FlowRunQueueExpirer(runs: $this->mapper))->expire(expiry: $this->queuedExpiry(now: $now, hours: $hours));
+			$this->log->expiredQueued(expired: $expired, hours: $hours);
 		} catch (Throwable $e) {
-			// Expiry is housekeeping; it must never cost the pass its ability
-			// to actually run the queue.
-			$this->logger->error(
-				message: '[FlowRunWorker] Queued-run expiry pass failed',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
-		}//end try
-
+			$context = ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()];
+			$this->logger->error(message: '[FlowRunWorker] Queued-run expiry pass failed', context: $context);
+		}
 	}//end expireStaleQueued()
 
 	/**
@@ -803,28 +652,6 @@ class FlowRunWorker extends TimedJob {
 		$cutoff = (clone $now)->modify('-' . $hours . ' hours');
 		return new FlowRunQueueExpiry(before: $cutoff, reason: $reason, limit: self::EXPIRE_BATCH);
 	}//end queuedExpiry()
-
-	/**
-	 * Log the queued runs an expiry pass expired, if any.
-	 *
-	 * @param array<int, mixed> $expired The expired runs.
-	 * @param int               $hours   The queued TTL in hours.
-	 *
-	 * @return void
-	 */
-	private function logExpiredQueued(array $expired, int $hours): void {
-		if ($expired !== []) {
-			$this->logger->warning(
-				message: '[FlowRunWorker] Expired queued runs that waited past their TTL',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'expired' => count($expired),
-					'ttlHours' => $hours,
-				]
-			);
-		}
-	}//end logExpiredQueued()
 
 	/**
 	 * Advance one run, never letting its failure stop the batch.
@@ -868,17 +695,14 @@ class FlowRunWorker extends TimedJob {
 		try {
 			$this->pruneRunsOlderThan(now: $now, days: $days);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				message: '[FlowRunWorker] Retention pass failed',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
-		}//end try
-
+			$context = ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()];
+			$this->logger->error(message: '[FlowRunWorker] Retention pass failed', context: $context);
+		}
 	}//end prune()
 
 	/**
-	 * Delete terminal runs older than the retention window, with their stream
-	 * and claim rows.
+	 * Delete terminal runs older than the retention window, with their stream,
+	 * claim and step rows.
 	 *
 	 * @param DateTime $now  The current time.
 	 * @param int      $days The retention window in days.
@@ -891,6 +715,7 @@ class FlowRunWorker extends TimedJob {
 		// Stream and claim rows go with their runs.
 		$this->streams?->deleteOrphans();
 		$this->claims?->deleteOrphans();
+		$this->steps?->deleteOrphansBefore(before: $before);
 		if ($deleted > 0) {
 			$this->logger->info(
 				message: '[FlowRunWorker] Pruned old flow runs',
@@ -934,7 +759,7 @@ class FlowRunWorker extends TimedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
 	 */
 	private function sweepOrphanedLocks(DateTime $now): void {
 		if ($this->locks === null) {
@@ -942,17 +767,9 @@ class FlowRunWorker extends TimedJob {
 		}
 
 		try {
-			$released = $this->locks->sweepOrphaned(now: $now, limit: self::BATCH);
-			if ($released > 0) {
-				$this->logger->info(
-					sprintf('[FlowRunWorker] Swept %d orphaned object lock(s).', $released)
-				);
-			}
+			$this->log->sweptLocks(released: $this->locks->sweepOrphanedRunLocks(now: $now, limit: self::BATCH));
 		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'[FlowRunWorker] Orphaned-lock sweep failed: ' . $e->getMessage(),
-				['exception' => $e]
-			);
-		}//end try
+			$this->logger->warning('[FlowRunWorker] Orphaned-lock sweep failed: ' . $e->getMessage(), ['exception' => $e]);
+		}
 	}//end sweepOrphanedLocks()
 }//end class

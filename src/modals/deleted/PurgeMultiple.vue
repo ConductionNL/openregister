@@ -15,7 +15,7 @@ import { deletedStore, navigationStore } from '../../store/store.js'
 				{ count: objectsToDelete.length },
 			)
 		"
-		:heading="t('openregister', 'Confirm Permanent Object Deletion')"
+		:heading="t('openregister', 'Confirm permanent object deletion')"
 		:note="reviewNote"
 		noteType="warning"
 		:emptyText="

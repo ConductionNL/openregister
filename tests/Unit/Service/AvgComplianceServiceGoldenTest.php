@@ -18,7 +18,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ProcessingLogMapperInterface;
@@ -27,8 +27,8 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapperInterface;
 use OCA\OpenRegister\Service\AvgComplianceService;
 use OCA\OpenRegister\Service\UnclassifiedProcessing;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -57,6 +57,11 @@ class AvgComplianceServiceGoldenTest extends TestCase {
 
 	/**
 	 * Only rows whose register and schema both lack an attribution are reported.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#schema-and-register-both-lack-the-annotation-pii-present
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#register-carries-the-annotation-schema-inherits
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#legacy-entity-relations-row-without-register-id-or-schema-id
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#register-or-schema-lookup-failure-during-annotation-check
 	 *
 	 * @return void
 	 */
@@ -108,7 +113,27 @@ class AvgComplianceServiceGoldenTest extends TestCase {
 	}//end testOnlyRowsWithoutAnyAttributionAreReported()
 
 	/**
+	 * A schema carrying the processing-activity key itself is left out, though its register carries nothing.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#schema-carries-the-annotation
+	 *
+	 * @return void
+	 */
+	public function testASchemaCarryingTheAnnotationIsLeftOut(): void {
+		$rows = [
+			['register_id' => 'r-plain', 'schema_id' => 's-annotated', 'pii_count' => 12],
+			['register_id' => 'r-plain', 'schema_id' => 's-plain', 'pii_count' => 1],
+		];
+
+		$service = $this->service(db: $this->db(rows: $rows), logMapper: null, vrwMapper: null, logger: $this->createMock(LoggerInterface::class));
+
+		self::assertSame(['s-plain'], array_column($service->findUnannotatedSchemasWithPii(), 'schemaId'));
+	}//end testASchemaCarryingTheAnnotationIsLeftOut()
+
+	/**
 	 * A failing aggregation is logged and reports nothing; no rows reports nothing.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#aggregation-query-failure-degrades-gracefully
 	 *
 	 * @return void
 	 */
@@ -133,9 +158,9 @@ class AvgComplianceServiceGoldenTest extends TestCase {
 		$quiet->expects($this->never())->method('warning');
 		$db = $this->db(rows: []);
 
-		$fallback = new Verwerkingsactiviteit();
+		$fallback = new ProcessingActivity();
 		$fallback->setUuid('fb-uuid');
-		$vrw = $this->createMock(VerwerkingsactiviteitMapperInterface::class);
+		$vrw = $this->createMock(ProcessingActivityMapperInterface::class);
 		$vrw->method('findByCode')->with(AvgComplianceService::FALLBACK_CODE)->willReturn($fallback);
 		$log = $this->createMock(ProcessingLogMapperInterface::class);
 		$log->method('countByActivity')->willReturn(['fb-uuid' => 7, 'other' => 2]);
@@ -144,7 +169,7 @@ class AvgComplianceServiceGoldenTest extends TestCase {
 		self::assertSame(0, $this->service(db: $db, logMapper: $log, vrwMapper: null, logger: $quiet)->countUnclassifiedProcessing());
 		self::assertSame(7, $this->service(db: $db, logMapper: $log, vrwMapper: $vrw, logger: $quiet)->countUnclassifiedProcessing());
 
-		$noFallback = $this->createMock(VerwerkingsactiviteitMapperInterface::class);
+		$noFallback = $this->createMock(ProcessingActivityMapperInterface::class);
 		$noFallback->method('findByCode')->willReturn(null);
 		self::assertSame(0, $this->service(db: $db, logMapper: $log, vrwMapper: $noFallback, logger: $quiet)->countUnclassifiedProcessing());
 
@@ -166,9 +191,9 @@ class AvgComplianceServiceGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testRunAllChecksTotalsBothChecks(): void {
-		$fallback = new Verwerkingsactiviteit();
+		$fallback = new ProcessingActivity();
 		$fallback->setUuid('fb-uuid');
-		$vrw = $this->createMock(VerwerkingsactiviteitMapperInterface::class);
+		$vrw = $this->createMock(ProcessingActivityMapperInterface::class);
 		$vrw->method('findByCode')->willReturn($fallback);
 		$log = $this->createMock(ProcessingLogMapperInterface::class);
 		$log->method('countByActivity')->willReturn(['fb-uuid' => 5]);
@@ -186,7 +211,7 @@ class AvgComplianceServiceGoldenTest extends TestCase {
 	 *
 	 * @param IDBConnection                              $db        The connection.
 	 * @param ProcessingLogMapperInterface|null          $logMapper The read-log mapper.
-	 * @param VerwerkingsactiviteitMapperInterface|null  $vrwMapper The activity mapper.
+	 * @param ProcessingActivityMapperInterface|null  $vrwMapper The activity mapper.
 	 * @param LoggerInterface                            $logger    The logger.
 	 *
 	 * @return AvgComplianceService
@@ -194,7 +219,7 @@ class AvgComplianceServiceGoldenTest extends TestCase {
 	private function service(
 		IDBConnection $db,
 		?ProcessingLogMapperInterface $logMapper,
-		?VerwerkingsactiviteitMapperInterface $vrwMapper,
+		?ProcessingActivityMapperInterface $vrwMapper,
 		LoggerInterface $logger
 	): AvgComplianceService {
 		return new AvgComplianceService(
@@ -251,6 +276,10 @@ class AvgComplianceServiceGoldenTest extends TestCase {
 				if ($id === 's-empty-default') {
 					$config = [AvgComplianceService::DIALECT_KEY => ['attribution' => ['default' => '']]];
 					$schema->setTitle(null);
+				}
+
+				if ($id === 's-annotated') {
+					$config = [AvgComplianceService::ANNOTATION_KEY => 'verwerkings-act-uuid-abc'];
 				}
 
 				if ($id === 's-plain') {

@@ -77,6 +77,7 @@ class GroupReconcilerJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		try {
 			$this->reconciler->reconcile();

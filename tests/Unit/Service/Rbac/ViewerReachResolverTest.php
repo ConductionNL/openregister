@@ -27,12 +27,12 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Rbac;
+namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Exception\ViewAlertRecipientException;
 use OCA\OpenRegister\Service\Rbac\AlertRecipientChange;
-use OCA\OpenRegister\Service\Rbac\ReachedView;
-use OCA\OpenRegister\Service\Rbac\ViewerReach;
+use OCA\OpenRegister\Kernel\Contracts\Core\ReachedView;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach;
 use OCA\OpenRegister\Service\Rbac\ViewerReachResolver;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -221,7 +221,7 @@ class ViewerReachResolverTest extends TestCase {
 		$this->groupManager->method('isAdmin')->willReturn(false);
 		$this->groupManager->method('isInGroup')->willThrowException(new RuntimeException('LDAP is down'));
 
-		$refused = $this->resolver->refusedRecipients(
+		$refused = $this->resolver->alertRecipients()->refusedRecipients(
 			reached: new ReachedView(
 				view: ['owner' => 'annemarie', 'isPublic' => false, 'sharedWith' => [['group' => 'sales', 'mode' => 'read']]],
 				reach: new ViewerReach(userId: 'annemarie', groups: [], isAdmin: false)
@@ -229,7 +229,7 @@ class ViewerReachResolverTest extends TestCase {
 			change: new AlertRecipientChange(alert: ['recipients' => ['user:pieter']], previous: [])
 		);
 
-		$this->assertSame(expected: ['user:pieter'], actual: $refused);
+		$this->assertSame(['user:pieter'], $refused);
 	}//end testARecipientWhoseGroupsCannotBeReadIsRefused()
 
 	/**
@@ -237,7 +237,7 @@ class ViewerReachResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-10-30-saved-view-user-shares/tasks.md#task-2
+	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
 	public function testUserSharesAreCheckedAgainstTheUserManager(): void {
 		$users = $this->createMock(IUserManager::class);
@@ -294,4 +294,23 @@ class ViewerReachResolverTest extends TestCase {
 				'alert' => ['recipients' => ['sales']],
 			], reach: new ViewerReach(userId: 'annemarie', groups: [], isAdmin: false)), data: ['sharedWith' => []]);
 	}//end testRemovingTheShareAStoredGroupRecipientReachesTheViewThroughIsRefused()
+
+	/**
+	 * Recipients that are not a list name nobody, so nobody is refused; only strings are judged.
+	 *
+	 * @return void
+	 */
+	public function testRecipientsThatAreNotAListNameNobody(): void {
+		$this->groupManager->method('isAdmin')->willReturn(false);
+		$reached = new ReachedView(
+			view: ['owner' => 'annemarie', 'isPublic' => false, 'sharedWith' => []],
+			reach: new ViewerReach(userId: 'annemarie', groups: [], isAdmin: false)
+		);
+
+		$notAList = new AlertRecipientChange(alert: ['recipients' => 'user:pieter'], previous: []);
+		$noAlert = new AlertRecipientChange(alert: null, previous: []);
+
+		$this->assertSame([], $this->resolver->alertRecipients()->refusedRecipients(reached: $reached, change: $notAList));
+		$this->assertSame([], $this->resolver->alertRecipients()->refusedRecipients(reached: $reached, change: $noAlert));
+	}//end testRecipientsThatAreNotAListNameNobody()
 }//end class

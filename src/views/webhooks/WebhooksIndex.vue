@@ -1,5 +1,5 @@
 <template>
-	<NcAppContent :showDetails="sidebarOpen" @update:showDetails="toggleSidebar">
+	<NcAppContent>
 		<div class="viewContainer">
 			<!-- Header -->
 			<FilterToggleHeader
@@ -32,7 +32,7 @@
 					<template #icon>
 						<Plus :size="20" />
 					</template>
-					{{ t('openregister', 'Create Webhook') }}
+					{{ t('openregister', 'Create webhook') }}
 				</NcButton>
 			</ListActionsBar>
 
@@ -64,7 +64,10 @@
 					<template #column-enabled="{ row }">
 						<span
 							class="badge"
-							:class="'badge-status-' + (row.enabled ? 'enabled' : 'disabled')">
+							:class="
+								'badge-status-'
+								+ (row.enabled ? 'enabled' : 'disabled')
+							">
 							{{
 								row.enabled
 									? t('openregister', 'Enabled')
@@ -98,14 +101,25 @@
 			</ListTableStates>
 		</div>
 
-		<!-- Search Sidebar -->
-		<template #details>
-			<WebhooksSidebar
-				v-model:search="searchQuery"
-				v-model:enabled="enabledFilter"
-				@update:search="handleSearchUpdate"
-				@update:enabled="handleEnabledUpdate" />
-		</template>
+		<!--
+			Search sidebar. NcAppContent (@nextcloud/vue 9) draws only its
+			default and list slots, so a #details slot here was dropped and the
+			filters never showed. The sidebar goes to NcContent's own level
+			(#content-vue), where every right-rail sidebar of this app renders.
+		-->
+		<Teleport to="#content-vue">
+			<NcAppSidebar
+				v-if="sidebarOpen"
+				class="webhooks-filter-sidebar"
+				:name="t('openregister', 'Webhooks')"
+				@update:open="sidebarOpen = $event">
+				<WebhooksSidebar
+					v-model:search="searchQuery"
+					v-model:enabled="enabledFilter"
+					@update:search="handleSearchUpdate"
+					@update:enabled="handleEnabledUpdate" />
+			</NcAppSidebar>
+		</Teleport>
 	</NcAppContent>
 </template>
 
@@ -118,10 +132,7 @@ import { showError, showSuccess } from '@nextcloud/dialogs'
  */
 import { t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import {
-	NcAppContent,
-	NcButton,
-} from '@nextcloud/vue'
+import { NcAppContent, NcAppSidebar, NcButton } from '@nextcloud/vue'
 import DeleteOutline from 'vue-material-design-icons/DeleteOutline.vue'
 import FileDocumentOutline from 'vue-material-design-icons/FileDocumentOutline.vue'
 import PauseCircleOutline from 'vue-material-design-icons/PauseCircleOutline.vue'
@@ -143,6 +154,74 @@ import { offsetPaging } from '../offsetPaging.js'
 /**
  * Main view for managing webhooks
  */
+/**
+ * Report a test delivery the server answered: sent, or refused in the
+ * answer's own words.
+ *
+ * @param {object|undefined} data The answer
+ * @return {void}
+ */
+function showTestResult(data) {
+	// Check if the test was successful based on response data.
+	if (data && data.success === true) {
+		showSuccess(t('openregister', 'Test webhook sent successfully'))
+		return
+	}
+	const message =
+		data?.message
+		|| data?.error
+		|| t('openregister', 'Test webhook delivery failed')
+	showError(message)
+}
+
+/**
+ * Log and report a test delivery that failed.
+ *
+ * @param {object} error The failure
+ * @return {void}
+ */
+function showTestFailure(error) {
+	console.error('Failed to test webhook:', error)
+	const errorMessage =
+		error.response?.data?.error
+		|| error.response?.data?.message
+		|| t('openregister', 'Failed to test webhook')
+	showError(errorMessage)
+}
+
+/**
+ * One column definition.
+ *
+ * @spec exclude UI plumbing — column definition for the webhooks table.
+ * @param {string} key The column key
+ * @param {string} label The translated header
+ * @return {object} The column with its `column-<key>` class
+ */
+function column(key, label) {
+	return { key, label, class: `column-${key}` }
+}
+
+/**
+ * The columns of the webhooks table.
+ *
+ * @spec exclude UI plumbing — static column definitions for the webhooks table.
+ * @return {Array<object>} The columns
+ */
+function webhookColumnList() {
+	return [
+		{ ...column('name', t('openregister', 'Name')), cellClass: 'cn-cell--wrap' },
+		column('url', t('openregister', 'URL')),
+		column('method', t('openregister', 'Method')),
+		['enabled', t('openregister', 'Status'), 'column-status'],
+		[
+			'lastTriggeredAt',
+			t('openregister', 'Last triggered'),
+			'column-last-triggered',
+		],
+		['successRate', t('openregister', 'Success rate'), 'column-success-rate'],
+	].map((c) => (Array.isArray(c) ? { key: c[0], label: c[1], class: c[2] } : c))
+}
+
 export default {
 	name: 'WebhooksIndex',
 	components: {
@@ -152,6 +231,7 @@ export default {
 		OffsetPager,
 		FilterToggleHeader,
 		NcAppContent,
+		NcAppSidebar,
 		NcButton,
 		ListTableStates,
 		Webhook,
@@ -177,14 +257,7 @@ export default {
 		 * @return {Array<object>}
 		 */
 		webhookColumns() {
-			return [
-				{ key: 'name', label: t('openregister', 'Name'), class: 'column-name', cellClass: 'cn-cell--wrap' },
-				{ key: 'url', label: t('openregister', 'URL'), class: 'column-url' },
-				{ key: 'method', label: t('openregister', 'Method'), class: 'column-method' },
-				{ key: 'enabled', label: t('openregister', 'Status'), class: 'column-status' },
-				{ key: 'lastTriggeredAt', label: t('openregister', 'Last Triggered'), class: 'column-last-triggered' },
-				{ key: 'successRate', label: t('openregister', 'Success Rate'), class: 'column-success-rate' },
-			]
+			return webhookColumnList()
 		},
 
 		/**
@@ -291,30 +364,55 @@ export default {
 		webhookActions(webhook) {
 			return [
 				editAction(() => this.editWebhook(webhook)),
-				{
-					label: t('openregister', 'Test'),
-					icon: PlayOutline,
-					run: () => this.testWebhook(webhook.id),
-				},
-				{
-					label: t('openregister', 'View Logs'),
-					icon: FileDocumentOutline,
-					run: () => this.viewLogs(webhook.id),
-				},
-				{
-					label: webhook.enabled
-						? t('openregister', 'Disable')
-						: t('openregister', 'Enable'),
-
-					icon: webhook.enabled ? PauseCircleOutline : PlayOutline,
-					run: () => this.toggleWebhook(webhook),
-				},
+				...this.deliveryActions(webhook),
+				this.toggleAction(webhook),
 				{
 					label: t('openregister', 'Delete'),
 					icon: DeleteOutline,
 					run: () => this.deleteWebhook(webhook.id),
 				},
 			]
+		},
+
+		/**
+		 * The menu entries that send a test delivery and show the deliveries.
+		 *
+		 * @spec exclude Client-side menu composition.
+		 * @param {object} webhook The webhook
+		 * @return {Array<object>} The ActionMenu entries
+		 */
+		deliveryActions(webhook) {
+			return [
+				{
+					label: t('openregister', 'Test'),
+					icon: PlayOutline,
+					run: () => this.testWebhook(webhook.id),
+				},
+				{
+					label: t('openregister', 'View logs'),
+					icon: FileDocumentOutline,
+					run: () => this.viewLogs(webhook.id),
+				},
+			]
+		},
+
+		/**
+		 * The menu entry that disables an enabled webhook or enables a
+		 * disabled one.
+		 *
+		 * @spec exclude Client-side menu composition.
+		 * @param {object} webhook The webhook
+		 * @return {object} The ActionMenu entry
+		 */
+		toggleAction(webhook) {
+			return {
+				label: webhook.enabled
+					? t('openregister', 'Disable')
+					: t('openregister', 'Enable'),
+
+				icon: webhook.enabled ? PauseCircleOutline : PlayOutline,
+				run: () => this.toggleWebhook(webhook),
+			}
 		},
 
 		t,
@@ -382,27 +480,15 @@ export default {
 		async testWebhook(webhookId) {
 			try {
 				const response = await axios.post(
-					generateUrl(`/apps/openregister/api/webhooks/${webhookId}/test`),
+					generateUrl(
+						`/apps/openregister/api/v1/webhooks/${webhookId}/test`,
+					),
 				)
-				// Check if the test was successful based on response data.
-				if (response.data && response.data.success === true) {
-					showSuccess(t('openregister', 'Test webhook sent successfully'))
-				} else {
-					const message =
-						response.data?.message
-						|| response.data?.error
-						|| t('openregister', 'Test webhook delivery failed')
-					showError(message)
-				}
+				showTestResult(response.data)
 				// Always refresh webhook list to show updated statistics (last triggered, success rate).
 				this.loadWebhooks()
 			} catch (error) {
-				console.error('Failed to test webhook:', error)
-				const errorMessage =
-					error.response?.data?.error
-					|| error.response?.data?.message
-					|| t('openregister', 'Failed to test webhook')
-				showError(errorMessage)
+				showTestFailure(error)
 				// Refresh even on error to show any partial updates.
 				this.loadWebhooks()
 			}

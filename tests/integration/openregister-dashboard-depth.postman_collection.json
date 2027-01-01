@@ -1,0 +1,1582 @@
+{
+	"info": {
+		"name": "openregister-dashboard-depth",
+		"description": "Depth for /api/dashboard: anonymous refusals (401) on all ten routes, non-admin refusals (403) naming the missing privilege, the index totals shape and its register filter, audit-trail statistics that add up, the distribution shares, the most-active limit and order, one value per label in every chart series, an unknown register giving an empty chart, and the panels read answering all seven panels. Seeds only a non-admin user.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "admin_user",
+			"value": "admin"
+		},
+		{
+			"key": "admin_pass",
+			"value": "admin"
+		},
+		{
+			"key": "dd_user",
+			"value": "dashdepth"
+		},
+		{
+			"key": "dd_pass",
+			"value": "Dashdepth-Pass-2026!x"
+		}
+	],
+	"item": [
+		{
+			"name": "00 setup",
+			"item": [
+				{
+					"name": "create non-admin user",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/ocs/v2.php/cloud/users?format=json",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"userid\": \"{{dd_user}}\", \"password\": \"{{dd_pass}}\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"created or already there\", function(){ pm.expect([200,102]).to.include(pm.response.json().ocs.meta.statuscode); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "01 anonymous refusals",
+			"item": [
+				{
+					"name": "index anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/dashboard",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"index anonymous answers 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "panels anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/dashboard/panels",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"panels anonymous answers 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "audit trail action chart anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/dashboard/charts/audit-trail-actions",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"audit trail action chart anonymous answers 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "objects by register chart anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/dashboard/charts/objects-by-register",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"objects by register chart anonymous answers 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "objects by schema chart anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/dashboard/charts/objects-by-schema",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"objects by schema chart anonymous answers 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "objects by size chart anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/dashboard/charts/objects-by-size",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"objects by size chart anonymous answers 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "audit trail statistics anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/dashboard/statistics/audit-trail",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"audit trail statistics anonymous answers 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "audit trail distribution anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/dashboard/statistics/audit-trail-distribution",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"audit trail distribution anonymous answers 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "most active objects anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/dashboard/statistics/most-active-objects",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"most active objects anonymous answers 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "calculate anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/dashboard/calculate/1",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"calculate anonymous answers 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "02 non-admin refusals",
+			"item": [
+				{
+					"name": "index as non-admin is forbidden",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/dashboard",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{dd_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{dd_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"index non-admin answers 403\", function(){ pm.response.to.have.status(403); });",
+									"pm.test(\"names the missing privilege\", function(){ pm.expect(pm.response.text()).to.include(\"Admin privileges required\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "panels as non-admin is forbidden",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/dashboard/panels",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{dd_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{dd_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"panels non-admin answers 403\", function(){ pm.response.to.have.status(403); });",
+									"pm.test(\"names the missing privilege\", function(){ pm.expect(pm.response.text()).to.include(\"Admin privileges required\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "audit trail action chart as non-admin is forbidden",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/dashboard/charts/audit-trail-actions",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{dd_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{dd_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"audit trail action chart non-admin answers 403\", function(){ pm.response.to.have.status(403); });",
+									"pm.test(\"names the missing privilege\", function(){ pm.expect(pm.response.text()).to.include(\"Admin privileges required\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "objects by register chart as non-admin is forbidden",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/dashboard/charts/objects-by-register",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{dd_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{dd_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"objects by register chart non-admin answers 403\", function(){ pm.response.to.have.status(403); });",
+									"pm.test(\"names the missing privilege\", function(){ pm.expect(pm.response.text()).to.include(\"Admin privileges required\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "objects by schema chart as non-admin is forbidden",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/dashboard/charts/objects-by-schema",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{dd_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{dd_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"objects by schema chart non-admin answers 403\", function(){ pm.response.to.have.status(403); });",
+									"pm.test(\"names the missing privilege\", function(){ pm.expect(pm.response.text()).to.include(\"Admin privileges required\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "objects by size chart as non-admin is forbidden",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/dashboard/charts/objects-by-size",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{dd_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{dd_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"objects by size chart non-admin answers 403\", function(){ pm.response.to.have.status(403); });",
+									"pm.test(\"names the missing privilege\", function(){ pm.expect(pm.response.text()).to.include(\"Admin privileges required\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "audit trail statistics as non-admin is forbidden",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/dashboard/statistics/audit-trail",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{dd_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{dd_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"audit trail statistics non-admin answers 403\", function(){ pm.response.to.have.status(403); });",
+									"pm.test(\"names the missing privilege\", function(){ pm.expect(pm.response.text()).to.include(\"Admin privileges required\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "audit trail distribution as non-admin is forbidden",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/dashboard/statistics/audit-trail-distribution",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{dd_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{dd_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"audit trail distribution non-admin answers 403\", function(){ pm.response.to.have.status(403); });",
+									"pm.test(\"names the missing privilege\", function(){ pm.expect(pm.response.text()).to.include(\"Admin privileges required\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "most active objects as non-admin is forbidden",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/dashboard/statistics/most-active-objects",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{dd_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{dd_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"most active objects non-admin answers 403\", function(){ pm.response.to.have.status(403); });",
+									"pm.test(\"names the missing privilege\", function(){ pm.expect(pm.response.text()).to.include(\"Admin privileges required\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "calculate as non-admin is forbidden",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/dashboard/calculate/1",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{dd_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{dd_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"calculate non-admin answers 403\", function(){ pm.response.to.have.status(403); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "03 admin shapes",
+			"item": [
+				{
+					"name": "index leads with the system totals",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/dashboard",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"200\", function(){ pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test(\"registers is an array led by the totals\", function(){ pm.expect(b.registers).to.be.an(\"array\").that.is.not.empty; pm.expect(b.registers[0].id).to.eql(\"totals\"); });",
+									"pm.test(\"totals carry numeric object and log counts\", function(){ const s = b.registers[0].stats; pm.expect(s.objects.total).to.be.a(\"number\"); pm.expect(s.objects.invalid).to.be.a(\"number\"); pm.expect(s.logs.total).to.be.a(\"number\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "index filtered to an unknown register lists no real register",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/dashboard?registerId=999999999",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"no real register is listed, only the pseudo-entries\", function(){ const ids = pm.response.json().registers.map(function(r){ return r.id; }); pm.expect(ids.filter(function(id){ return [\"totals\",\"orphaned\"].indexOf(id) === -1; })).to.eql([]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "audit trail statistics are counts that add up",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/dashboard/statistics/audit-trail",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"200\", function(){ pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test(\"every figure is a non-negative integer\", function(){ [\"total\",\"creates\",\"updates\",\"deletes\",\"reads\"].forEach(function(k){ pm.expect(Number.isInteger(b[k]), k).to.be.true; pm.expect(b[k]).to.be.at.least(0); }); });",
+									"pm.test(\"the total holds at least the four actions\", function(){ pm.expect(b.total).to.be.at.least(b.creates + b.updates + b.deletes + b.reads); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "audit trail distribution gives a share per action",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/dashboard/statistics/audit-trail-distribution",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"200\", function(){ pm.response.to.have.status(200); });",
+									"const a = pm.response.json().actions;",
+									"pm.test(\"actions is an array of name, count and percentage\", function(){ pm.expect(a).to.be.an(\"array\"); a.forEach(function(x){ pm.expect(x.name).to.be.a(\"string\"); pm.expect(x.count).to.be.a(\"number\"); pm.expect(x.percentage).to.be.a(\"number\"); }); });",
+									"pm.test(\"the shares add up to at most a hundred\", function(){ const sum = a.reduce(function(s,x){ return s + x.percentage; }, 0); pm.expect(sum).to.be.at.most(100.5); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "most active objects honours the limit, busiest first",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/dashboard/statistics/most-active-objects?limit=2",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"200\", function(){ pm.response.to.have.status(200); });",
+									"const o = pm.response.json().objects;",
+									"pm.test(\"at most two objects\", function(){ pm.expect(o).to.be.an(\"array\"); pm.expect(o.length).to.be.at.most(2); });",
+									"pm.test(\"ordered by count, highest first\", function(){ for (let i = 1; i < o.length; i++) { pm.expect(o[i-1].count).to.be.at.least(o[i].count); } });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "audit trail action chart has one value per label in every series",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/dashboard/charts/audit-trail-actions",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"200\", function(){ pm.response.to.have.status(200); });",
+									"const c = pm.response.json();",
+									"pm.test(\"labels is an array\", function(){ pm.expect(c.labels).to.be.an(\"array\"); });",
+									"pm.test(\"each series matches the labels\", function(){ const s = Array.isArray(c.series) ? c.series : []; s.forEach(function(x){ const d = Array.isArray(x) ? x : (x.data !== undefined ? x.data : x); if (Array.isArray(d)) { pm.expect(d.length).to.eql(c.labels.length); } }); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "objects by register chart has one value per label in every series",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/dashboard/charts/objects-by-register",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"200\", function(){ pm.response.to.have.status(200); });",
+									"const c = pm.response.json();",
+									"pm.test(\"labels is an array\", function(){ pm.expect(c.labels).to.be.an(\"array\"); });",
+									"pm.test(\"each series matches the labels\", function(){ const s = Array.isArray(c.series) ? c.series : []; s.forEach(function(x){ const d = Array.isArray(x) ? x : (x.data !== undefined ? x.data : x); if (Array.isArray(d)) { pm.expect(d.length).to.eql(c.labels.length); } }); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "objects by schema chart has one value per label in every series",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/dashboard/charts/objects-by-schema",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"200\", function(){ pm.response.to.have.status(200); });",
+									"const c = pm.response.json();",
+									"pm.test(\"labels is an array\", function(){ pm.expect(c.labels).to.be.an(\"array\"); });",
+									"pm.test(\"each series matches the labels\", function(){ const s = Array.isArray(c.series) ? c.series : []; s.forEach(function(x){ const d = Array.isArray(x) ? x : (x.data !== undefined ? x.data : x); if (Array.isArray(d)) { pm.expect(d.length).to.eql(c.labels.length); } }); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "objects by size chart has one value per label in every series",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/dashboard/charts/objects-by-size",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"200\", function(){ pm.response.to.have.status(200); });",
+									"const c = pm.response.json();",
+									"pm.test(\"labels is an array\", function(){ pm.expect(c.labels).to.be.an(\"array\"); });",
+									"pm.test(\"each series matches the labels\", function(){ const s = Array.isArray(c.series) ? c.series : []; s.forEach(function(x){ const d = Array.isArray(x) ? x : (x.data !== undefined ? x.data : x); if (Array.isArray(d)) { pm.expect(d.length).to.eql(c.labels.length); } }); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "objects by register chart for an unknown register is empty",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/dashboard/charts/objects-by-register?registerId=999999999",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"no labels and no series\", function(){ const c = pm.response.json(); pm.expect(c.labels).to.eql([]); pm.expect(c.series).to.eql([]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "panels answers every panel in one read",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/dashboard/panels",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"200\", function(){ pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test(\"seven panels, each with its own status and data\", function(){ [\"auditTrailActions\",\"objectsByRegister\",\"objectsBySchema\",\"objectsBySize\",\"auditTrailStats\",\"actionDistribution\",\"mostActiveObjects\"].forEach(function(k){ pm.expect(b, k).to.have.property(k); pm.expect(b[k].status, k).to.eql(200); pm.expect(b[k], k).to.have.property(\"data\"); }); });",
+									"pm.test(\"the stats panel equals the single read\", function(){ pm.expect(b.auditTrailStats.data).to.have.all.keys(\"total\",\"creates\",\"updates\",\"deletes\",\"reads\"); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "99 cleanup",
+			"item": [
+				{
+					"name": "remove the non-admin user",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/ocs/v2.php/cloud/users/{{dd_user}}?format=json",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"removed\", function(){ pm.expect([200,101]).to.include(pm.response.json().ocs.meta.statuscode); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}

@@ -160,10 +160,32 @@ final class RuleFiring {
 		public readonly array $context,
 		public readonly string $subjectKey,
 	) {
-		$this->data       = ($object->getObject() ?? []);
+		$this->data       = $object->getObject();
 		$this->schemaSlug = (string)($schema->getSlug() ?? $schema->getId());
 		$this->tally      = new NotificationRunTally();
 	}//end __construct()
+
+	/**
+	 * The firing of one declared rule for one event.
+	 *
+	 * @param NotificationEvent    $event    The object, the trigger and its extras.
+	 * @param array<string, mixed> $declared The rule: `ruleId` (string), `spec` (array), `schema` (Schema)
+	 *                                       and `subjectKey` (the canonical subject).
+	 *
+	 * @return self The firing.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	public static function forEvent(NotificationEvent $event, array $declared): self {
+		return new self(
+			ruleId: $declared['ruleId'],
+			spec: $declared['spec'],
+			object: $event->object,
+			schema: $declared['schema'],
+			context: $event->context,
+			subjectKey: $declared['subjectKey']
+		);
+	}//end forEvent()
 
 	/**
 	 * The rule's subject template; the rule name when it declares none.

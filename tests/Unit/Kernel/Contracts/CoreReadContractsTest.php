@@ -17,16 +17,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts;
 
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecordInterface;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Kernel\Contracts\AuditRecordInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetainingActivityInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class CoreReadContractsTest extends TestCase {
 
 	/**
@@ -37,7 +36,7 @@ final class CoreReadContractsTest extends TestCase {
 	public static function contracts(): array {
 		return [
 			'audit record'       => [AuditRecordInterface::class, AuditTrail::class],
-			'retaining activity' => [RetainingActivityInterface::class, Verwerkingsactiviteit::class],
+			'retaining activity' => [RetainingActivityInterface::class, ProcessingActivity::class],
 		];
 	}//end contracts()
 
@@ -58,7 +57,13 @@ final class CoreReadContractsTest extends TestCase {
 		$this->assertSame([], (new ReflectionClass($contract))->getMethods(), 'the contract lists accessors as tags only');
 
 		$columns = self::methodTags(class: $entity);
+		$reflection = new ReflectionClass($entity);
 		foreach ($listed as $method => $type) {
+			// A natively declared accessor carries no tag (#2283): its return type is the signature.
+			if ($reflection->hasMethod($method) === true && $reflection->getMethod($method)->getReturnType() !== null) {
+				$columns[$method] = (string)$reflection->getMethod($method)->getReturnType();
+			}
+
 			$this->assertSame($type, $columns[$method] ?? null, $entity . ' has no column accessor ' . $method . '(): ' . $type);
 		}
 	}//end testTheEntityServesEveryAccessorOfTheContract()
@@ -81,7 +86,7 @@ final class CoreReadContractsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRetainingActivityReportsItsPeriod(): void {
-		$activity = new Verwerkingsactiviteit();
+		$activity = new ProcessingActivity();
 		$activity->setUuid('va-1');
 		$activity->setRetentionPeriod('P7Y');
 

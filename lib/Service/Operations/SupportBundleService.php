@@ -28,6 +28,7 @@ use DateTime;
 use OCA\OpenRegister\Db\JobRun;
 use OCA\OpenRegister\Db\JobRunFilter;
 use OCA\OpenRegister\Db\JobRunMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\App\IAppManager;
 use OCP\IConfig;
 use Throwable;
@@ -122,6 +123,7 @@ class SupportBundleService implements SupportBundleServiceInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-a-support-bundle-and-the-instances-own-facts-are-readable-req-aoc-007
 	 */
+	#[\Override]
 	public function build(): array {
 		return [
 			'producedAt' => (new DateTime())->format(DateTime::ATOM),
@@ -140,6 +142,7 @@ class SupportBundleService implements SupportBundleServiceInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-a-support-bundle-and-the-instances-own-facts-are-readable-req-aoc-007
 	 */
+	#[\Override]
 	public function facts(): array {
 		return [
 			'app' => self::APP_ID,
@@ -225,9 +228,9 @@ class SupportBundleService implements SupportBundleServiceInterface {
 	 */
 	private function recentFailures(): array {
 		try {
-			$rows = $this->runs->findRecent(
+			$rows = $this->runs->findPage(
 				filter: new JobRunFilter(outcome: JobRun::OUTCOME_FAILED),
-				limit: self::RECENT_FAILURES
+				query: new ListQuery(limit: self::RECENT_FAILURES, offset: 0)
 			);
 		} catch (Throwable $exception) {
 			return [];

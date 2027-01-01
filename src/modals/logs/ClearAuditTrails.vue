@@ -6,7 +6,7 @@ import { auditTrailStore, navigationStore } from '../../store/store.js'
 <template>
 	<ConfirmDialogFrame
 		v-if="navigationStore.dialog === 'clearAuditTrails'"
-		:name="t('openregister', 'Clear Filtered Audit Trails')"
+		:name="t('openregister', 'Clear filtered audit trails')"
 		:success="success"
 		:error="error"
 		:loading="loading"
@@ -17,7 +17,7 @@ import { auditTrailStore, navigationStore } from '../../store/store.js'
 				? t('openregister', 'Cancel')
 				: t('openregister', 'Close')
 		"
-		:confirmLabel="t('openregister', 'Clear Entries')"
+		:confirmLabel="t('openregister', 'Clear entries')"
 		@cancel="closeDialog"
 		@confirm="clearAuditTrails()">
 		<p v-if="success === null">
@@ -225,7 +225,7 @@ export default {
 		async requestClear() {
 			const params = new URLSearchParams(Object.entries(this.displayFilters))
 			const response = await fetch(
-				`/index.php/apps/openregister/api/audit-trails?${params.toString()}`,
+				`/index.php/apps/openregister/api/v1/audit-trails?${params.toString()}`,
 				withRequestToken({
 					method: 'DELETE',
 					headers: { 'Content-Type': 'application/json' },
@@ -247,10 +247,10 @@ export default {
 				register: this.t('openregister', 'Register'),
 				schema: this.t('openregister', 'Schema'),
 				user: this.t('openregister', 'User'),
-				dateFrom: this.t('openregister', 'From Date'),
-				dateTo: this.t('openregister', 'To Date'),
+				dateFrom: this.t('openregister', 'From date'),
+				dateTo: this.t('openregister', 'To date'),
 				object: this.t('openregister', 'Object ID'),
-				onlyWithChanges: this.t('openregister', 'Only With Changes'),
+				onlyWithChanges: this.t('openregister', 'Only with changes'),
 			}
 			return keyMap[key] || key
 		},

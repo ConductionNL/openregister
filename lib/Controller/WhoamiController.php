@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-the-effective-grant-is-visible-and-writes-name-the-token
+ * @spec openspec/specs/auth-system/spec.md#requirement-the-effective-grant-is-visible-and-writes-name-the-token
  */
 
 declare(strict_types=1);
@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Controller;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Service\Rbac\TokenGrant;
 use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -43,7 +44,7 @@ use OCP\IUserSession;
  * supplier who is refused can read why. Only the caller's own principal is
  * ever answered, so there is no id to scope.
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-the-effective-grant-is-visible-and-writes-name-the-token
+ * @spec openspec/specs/auth-system/spec.md#requirement-the-effective-grant-is-visible-and-writes-name-the-token
  */
 class WhoamiController extends Controller {
 
@@ -67,7 +68,7 @@ class WhoamiController extends Controller {
 	 *
 	 * @return JSONResponse `{user, actorVia, grant, expired}`; 401 without a signed-in user.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-the-effective-grant-is-visible-and-writes-name-the-token
+	 * @spec openspec/specs/auth-system/spec.md#requirement-the-effective-grant-is-visible-and-writes-name-the-token
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -77,19 +78,26 @@ class WhoamiController extends Controller {
 			return new JSONResponse(data: ['error' => 'not-logged-in'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
-		$grant = $this->grants->current();
+		return new JSONResponse(data: ['user' => $user->getUID()] + self::grantFacts(grant: $this->grants->current()));
+	}//end show()
+
+	/**
+	 * What the answer says about the token grant this request runs under.
+	 *
+	 * @param TokenGrant|null $grant The grant, or null for a request without a token.
+	 *
+	 * @return array{actorVia: string|null, grant: array<string, mixed>|null, expired: bool} The token id, the grant and whether it has expired.
+	 */
+	private static function grantFacts(?TokenGrant $grant): array {
 		$actorVia = null;
 		if ($grant !== null && $grant->tokenId !== '') {
 			$actorVia = $grant->tokenId;
 		}
 
-		return new JSONResponse(
-			data: [
-				'user' => $user->getUID(),
-				'actorVia' => $actorVia,
-				'grant' => $grant?->toArray(),
-				'expired' => ($grant !== null && $grant->isExpired(now: new DateTimeImmutable()) === true),
-			]
-		);
-	}//end show()
+		return [
+			'actorVia' => $actorVia,
+			'grant' => $grant?->toArray(),
+			'expired' => ($grant !== null && $grant->isExpired(now: new DateTimeImmutable()) === true),
+		];
+	}//end grantFacts()
 }//end class

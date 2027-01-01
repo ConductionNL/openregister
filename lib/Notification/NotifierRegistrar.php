@@ -25,7 +25,7 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 /**
  * Registers the notifiers that render OpenRegister's notifications.
  *
- * Application::register() calls register() once.
+ * NotificationsRegistrar::register() calls register() once.
  */
 final class NotifierRegistrar {
 
@@ -36,7 +36,7 @@ final class NotifierRegistrar {
 	 *
 	 * @return void
 	 */
-	public static function register(IRegistrationContext $context): void {
+	public function register(IRegistrationContext $context): void {
 		// Register the annotation-driven INotifier so notifications fired by
 		// AnnotationNotificationDispatcher get a parsed subject — without
 		// this Nextcloud silently drops the notification.

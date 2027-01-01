@@ -23,7 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
-use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\ProcessesServiceBindings;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Portal\PortalTaskDeliveryRequestInterface;
 use OCA\OpenRegister\Service\Portal\PortalTaskDeliveryService;
@@ -31,14 +31,13 @@ use OCA\OpenRegister\Service\Portal\PortalTaskService;
 use OCA\OpenRegister\Service\Portal\PortalTaskServiceInterface;
 use OCA\OpenRegister\Service\Registry\RegistrySubscriptionService;
 use OCA\OpenRegister\Service\Registry\RegistrySubscriptionServiceInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class F07PortalRegistryInterfaceBindingsTest extends TestCase {
 
 	/**
@@ -54,8 +53,8 @@ final class F07PortalRegistryInterfaceBindingsTest extends TestCase {
 	 * @var array<class-string, array{class-string, class-string, string}>
 	 */
 	private const CLASSES = [
-		PortalTaskDeliveryService::class => [PortalTaskDeliveryRequestInterface::class, ContractBindings::class, 'Service/'],
-		PortalTaskService::class => [PortalTaskServiceInterface::class, ContractBindings::class, 'Service/'],
+		PortalTaskDeliveryService::class => [PortalTaskDeliveryRequestInterface::class, ProcessesServiceBindings::class, 'Service/'],
+		PortalTaskService::class => [PortalTaskServiceInterface::class, ProcessesServiceBindings::class, 'Service/'],
 		RegistrySubscriptionService::class => [RegistrySubscriptionServiceInterface::class, CoreServiceBindings::class, 'Service/'],
 	];
 
@@ -85,10 +84,10 @@ final class F07PortalRegistryInterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('classes')]
 	public function testTheInterfaceIsImplementedAndBound(string $class, string $contract, string $registrar, string $component): void {
-		$this->assertTrue(condition: interface_exists($contract), message: $contract . ' exists');
-		$this->assertContains(needle: $contract, haystack: class_implements($class), message: $class . ' implements ' . $contract);
-		$bindings = constant($registrar . '::BINDINGS');
-		$this->assertSame(expected: $class, actual: ($bindings[$contract] ?? null), message: $contract . ' is bound in ' . $registrar);
+		$this->assertTrue(interface_exists($contract), $contract . ' exists');
+		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
+		$this->assertSame($class, ($bindings[$contract] ?? null), $contract . ' is bound in ' . $registrar);
 	}//end testTheInterfaceIsImplementedAndBound()
 
 	/**
@@ -112,7 +111,7 @@ final class F07PortalRegistryInterfaceBindingsTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: [], actual: $naming, message: 'Type against ' . $contract . ' instead.');
+		$this->assertSame([], $naming, 'Type against ' . $contract . ' instead.');
 	}//end testNoFileOutsideTheComponentNamesTheClass()
 
 	/**

@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/records-bulk-transition/tasks.md#task-1.2
+ * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/tasks.md#task-1.2
  */
 
 declare(strict_types=1);
@@ -42,6 +42,8 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -49,12 +51,20 @@ use RuntimeException;
 
 /**
  * The engine is the boundary: it is the single move, tested on its own.
- *
- * @covers \OCA\OpenRegister\BulkAction\TransitionAction
- * @uses   \OCA\OpenRegister\BulkAction\BulkActionResult
- * @uses   \OCA\OpenRegister\BulkAction\BulkObjectAccess
- * @uses   \OCA\OpenRegister\BulkAction\BulkStep
  */
+#[CoversClass(\OCA\OpenRegister\BulkAction\TransitionAction::class)]
+#[UsesClass(\OCA\OpenRegister\BulkAction\BulkActionResult::class)]
+#[UsesClass(\OCA\OpenRegister\BulkAction\BulkObjectAccess::class)]
+#[UsesClass(\OCA\OpenRegister\BulkAction\BulkStep::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\HookStoppedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\InvalidTransitionInputException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
 class TransitionActionTest extends TestCase {
 
 	private TransitionEngine&MockObject $engine;
@@ -204,6 +214,22 @@ class TransitionActionTest extends TestCase {
 	}//end testARefusedMoveFailsWithTheEnginesMessage()
 
 	/**
+	 * A padded action is trimmed before the preview looks it up and names it.
+	 *
+	 * @return void
+	 */
+	public function testThePreviewTrimsTheAction(): void {
+		$this->engine->method('availableActions')->willReturnOnConsecutiveCalls(
+			[['action' => 'start', 'to' => 'in behandeling']],
+			[['action' => 'reject', 'to' => 'afgewezen']]
+		);
+		$padded = new BulkStep($this->aanvraag(status: 'ontvangen'), ['action' => '  start '], false, $this->handler());
+
+		$this->assertSame(BulkJobMember::OUTCOME_APPLIED, $this->action->apply($padded)->getOutcome());
+		$this->assertSame('"start" is not available in state "ontvangen"', $this->action->apply($padded)->getReason());
+	}//end testThePreviewTrimsTheAction()
+
+	/**
 	 * The preview lists a member as available when the actor may start it, and as
 	 * failed when the action is not offered or is blocked; nothing is moved.
 	 *
@@ -233,6 +259,41 @@ class TransitionActionTest extends TestCase {
 
 		$this->assertSame(['handler', 'handler', 'handler', 'handler'], $this->ranAs);
 	}//end testThePreviewAsksTheAvailableActionsAsTheActor()
+
+	/**
+	 * Without a readable lifecycle declaration nothing is skipped up front: the engine decides.
+	 *
+	 * @return void
+	 */
+	public function testWithoutALifecycleDeclarationTheEngineDecides(): void {
+		$unreadable = $this->createMock(SchemaMapperInterface::class);
+		$unreadable->method('find')->willThrowException(new RuntimeException('schema gone'));
+		$undeclared = $this->createMock(SchemaMapperInterface::class);
+		$undeclared->method('find')->willReturn(new Schema());
+		$this->engine->expects($this->exactly(2))->method('transition');
+
+		foreach ([$unreadable, $undeclared] as $schemas) {
+			$action = new TransitionAction($this->engine, new BulkObjectAccess($this->objects, $schemas, new NullLogger()));
+			$result = $action->apply($this->step(object: $this->aanvraag(status: 'in behandeling'), commit: true));
+			$this->assertSame(BulkJobMember::OUTCOME_APPLIED, $result->getOutcome());
+		}
+	}//end testWithoutALifecycleDeclarationTheEngineDecides()
+
+	/**
+	 * A preview without an actor asks the engine directly, as no one.
+	 *
+	 * @return void
+	 */
+	public function testAPreviewWithoutAnActorAsksTheEngineDirectly(): void {
+		$this->engine->method('availableActions')->with('a-1')->willReturn([['action' => 'start', 'to' => 'in behandeling']]);
+
+		$result = $this->action->apply(
+			new BulkStep(object: $this->aanvraag(status: 'ontvangen'), parameters: ['action' => 'start'], commit: false, actor: null)
+		);
+
+		$this->assertSame(BulkJobMember::OUTCOME_APPLIED, $result->getOutcome());
+		$this->assertSame([], $this->ranAs);
+	}//end testAPreviewWithoutAnActorAsksTheEngineDirectly()
 
 	/**
 	 * A job without an action, or with data that is not an object, is refused before it starts.

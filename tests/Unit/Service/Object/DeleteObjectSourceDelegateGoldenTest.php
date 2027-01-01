@@ -46,6 +46,7 @@ use OCA\OpenRegister\Service\Object\DeletionRequest;
 use OCA\OpenRegister\Service\Object\ReferentialIntegrityService;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceProvider;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
+use OCA\OpenRegister\Service\ObjectSource\SourcedObjectUpdate;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use OCA\OpenRegister\Service\ObjectSource\WritableObjectSourceProvider;
 use OCA\OpenRegister\Service\SettingsService;
@@ -121,7 +122,7 @@ class DeleteObjectSourceDelegateGoldenTest extends TestCase {
 				return new ObjectEntity();
 			}
 
-			public function update(SourcedTable $source, string $id, array $data): ObjectEntity {
+			public function update(SourcedTable $source, SourcedObjectUpdate $update): ObjectEntity {
 				return new ObjectEntity();
 			}
 
@@ -148,21 +149,29 @@ class DeleteObjectSourceDelegateGoldenTest extends TestCase {
 		}
 
 		return new DeleteObject(
-			objectEntityMapper: $this->createMock(MagicMapper::class),
-			cacheHandler: $this->createMock(CacheHandler::class),
-			audit: new AuditRecording(trail: $this->audit, logger: $this->logger),
-			settingsService: $this->createMock(SettingsService::class),
-			integrity: new DeletionIntegrity(
-				integrity: $this->createMock(ReferentialIntegrityService::class),
-				db: $this->createMock(IDBConnection::class)
+			store: new \OCA\OpenRegister\Service\Object\DeletionStore(
+				objectEntityMapper: $this->createMock(MagicMapper::class),
+				cacheHandler: $this->createMock(CacheHandler::class)
 			),
-			attribution: new DeletionAttribution(
+			recording: new \OCA\OpenRegister\Service\Object\DeletionRecording(
+				audit: new AuditRecording(trail: $this->audit, logger: $this->logger),
+				settingsService: $this->createMock(SettingsService::class),
+				attribution: new DeletionAttribution(
 				userSession: $this->createMock(IUserSession::class),
 				organisationMapper: $this->createMock(OrganisationMapper::class),
 				logger: $this->logger
+			)
 			),
-			objectSourceRegistry: $registry,
-			registerMapper: $registers
+			checks: new \OCA\OpenRegister\Service\Object\DeletionChecks(
+				integrity: new DeletionIntegrity(
+				integrity: $this->createMock(ReferentialIntegrityService::class),
+				db: $this->createMock(IDBConnection::class)
+			)
+			),
+			delegates: new \OCA\OpenRegister\Service\Object\DeletionDelegates(
+				objectSourceRegistry: $registry,
+				registerMapper: $registers
+			)
 		);
 	}//end handler()
 
@@ -204,7 +213,9 @@ class DeleteObjectSourceDelegateGoldenTest extends TestCase {
 	 * @return bool
 	 */
 	private function delegate(DeleteObject $handler, Schema $schema, DeletionRequest $request): bool {
-		return (new ReflectionMethod(DeleteObject::class, 'delegateObjectSourceDelete'))->invoke($handler, $schema, $request);
+		$external = (new \ReflectionProperty(DeleteObject::class, 'externalDelete'))->getValue($handler);
+
+		return $external->delete($schema, $request);
 	}//end delegate()
 
 	/**

@@ -17,10 +17,10 @@ declare(strict_types=1);
  * @author   Conduction Development Team <dev@conduction.nl>
  * @license  EUPL-1.2
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
-namespace Unit\Service\Lifecycle;
+namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -47,7 +47,7 @@ class LifecycleFinalStateResolverTest extends TestCase {
 			->disableOriginalConstructor()
 			// onlyMethods, never addMethods: a double that invents a method the
 			// real class lacks can only ever pass.
-			->onlyMethods(['findAcrossAllSources'])
+			->onlyMethods(['findAcross'])
 			->getMock();
 		$this->logger = $this->createMock(LoggerInterface::class);
 
@@ -98,7 +98,7 @@ class LifecycleFinalStateResolverTest extends TestCase {
 	}
 
 	public function testARowThatSaysItIsFinalEndsTheLifecycle(): void {
-		$this->objects->method('findAcrossAllSources')
+		$this->objects->method('findAcross')
 			->willReturn($this->row(['name' => 'Afgehandeld', 'isFinal' => true]));
 
 		$this->assertTrue(
@@ -110,7 +110,7 @@ class LifecycleFinalStateResolverTest extends TestCase {
 	}
 
 	public function testARowThatSaysItIsNotFinalDoesNot(): void {
-		$this->objects->method('findAcrossAllSources')
+		$this->objects->method('findAcross')
 			->willReturn($this->row(['name' => 'In behandeling', 'isFinal' => false]));
 
 		$this->assertFalse(
@@ -159,9 +159,9 @@ class LifecycleFinalStateResolverTest extends TestCase {
 	private function mapperReturning(array $result): MagicMapper {
 		$mapper = $this->getMockBuilder(MagicMapper::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['findAcrossAllSources'])
+			->onlyMethods(['findAcross'])
 			->getMock();
-		$mapper->method('findAcrossAllSources')->willReturn($result);
+		$mapper->method('findAcross')->willReturn($result);
 
 		return $mapper;
 	}
@@ -175,7 +175,7 @@ class LifecycleFinalStateResolverTest extends TestCase {
 	 * @return void
 	 */
 	public function testAStateThatResolvesToNoRowIsReportedAndIsNotTerminal(): void {
-		$this->objects->method('findAcrossAllSources')
+		$this->objects->method('findAcross')
 			->willThrowException(new DoesNotExistException('no such object'));
 
 		$this->logger->expects($this->once())
@@ -195,7 +195,7 @@ class LifecycleFinalStateResolverTest extends TestCase {
 	 * @return void
 	 */
 	public function testARowFromAnotherSchemaCannotAnswerForAStatus(): void {
-		$this->objects->method('findAcrossAllSources')
+		$this->objects->method('findAcross')
 			->willReturn($this->row(['isFinal' => true], 'caseType'));
 
 		$this->logger->expects($this->once())
@@ -208,7 +208,7 @@ class LifecycleFinalStateResolverTest extends TestCase {
 	}
 
 	public function testARowWithoutTheNamedPropertyIsReported(): void {
-		$this->objects->method('findAcrossAllSources')
+		$this->objects->method('findAcross')
 			->willReturn($this->row(['name' => 'Afgehandeld']));
 
 		$this->logger->expects($this->once())
@@ -221,7 +221,7 @@ class LifecycleFinalStateResolverTest extends TestCase {
 	}
 
 	public function testHalfADeclarationResolvesNothingAndReadsNoRow(): void {
-		$this->objects->expects($this->never())->method('findAcrossAllSources');
+		$this->objects->expects($this->never())->method('findAcross');
 
 		$this->assertFalse($this->resolver->isFinalByReference(declaration: ['from' => 'statusType'], state: 'uuid-1'));
 		$this->assertFalse($this->resolver->isFinalByReference(declaration: ['field' => 'isFinal'], state: 'uuid-1'));
@@ -236,7 +236,7 @@ class LifecycleFinalStateResolverTest extends TestCase {
 	 */
 	public function testTheSameStateIsReadOncePerRequest(): void {
 		$this->objects->expects($this->once())
-			->method('findAcrossAllSources')
+			->method('findAcross')
 			->willReturn($this->row(['isFinal' => true]));
 
 		for ($i = 0; $i < 5; $i++) {
@@ -260,7 +260,7 @@ class LifecycleFinalStateResolverTest extends TestCase {
 	}
 
 	public function testAListOfStatesIsAStrictMembershipTestAndReadsNoRow(): void {
-		$this->objects->expects($this->never())->method('findAcrossAllSources');
+		$this->objects->expects($this->never())->method('findAcross');
 
 		$this->assertTrue($this->resolver->isFinalState(final: ['afgehandeld', 'ingetrokken'], state: 'ingetrokken'));
 		$this->assertFalse($this->resolver->isFinalState(final: ['afgehandeld', 'ingetrokken'], state: 'in-behandeling'));
@@ -269,7 +269,7 @@ class LifecycleFinalStateResolverTest extends TestCase {
 	}
 
 	public function testTheReferenceFormIsAnsweredByTheReferencedRow(): void {
-		$this->objects->method('findAcrossAllSources')
+		$this->objects->method('findAcross')
 			->willReturn($this->row(['name' => 'Afgehandeld', 'isFinal' => true]));
 
 		$this->assertTrue($this->resolver->isFinalState(final: $this->declaration(), state: '9f1c0a2e-0c3a-4f62-9a9d-6a0f1d2b3c44'));

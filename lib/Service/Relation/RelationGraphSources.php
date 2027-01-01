@@ -15,34 +15,34 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Relation;
 
-use OCA\OpenRegister\Db\ObjectRelationMapperInterface;
+use OCA\OpenRegister\Db\ObjectRelationReaderInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 
 /**
  * Where the relation graph reads its edges and their names from.
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 final readonly class RelationGraphSources {
 
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param ObjectRelationMapperInterface $relationMapper Mapper for stored relation rows.
+	 * @param ObjectRelationReaderInterface $relationMapper Mapper for stored relation rows.
 	 * @param SchemaMapperInterface         $schemaMapper   Mapper for schemas.
-	 * @param RelationTypeResolver          $relationTypes  Resolves what a relation is called.
+	 * @param RelationTypeResolverInterface          $relationTypes  Resolves what a relation is called.
 	 */
 	public function __construct(
-		public ObjectRelationMapperInterface $relationMapper,
+		public ObjectRelationReaderInterface $relationMapper,
 		public SchemaMapperInterface $schemaMapper,
-		public RelationTypeResolver $relationTypes,
+		public RelationTypeResolverInterface $relationTypes,
 	) {
 	}//end __construct()
 }//end class

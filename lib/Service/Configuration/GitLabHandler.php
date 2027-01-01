@@ -124,6 +124,7 @@ class GitLabHandler implements GitLabHandlerInterface {
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
 	 */
+	#[\Override]
 	public function searchConfigurations(string $search = '', int $page = 1, int $perPage = 30): array {
 		return $this->searchPage(search: $search, page: new RepositorySearchPage(page: $page, perPage: $perPage));
 	}//end searchConfigurations()
@@ -140,6 +141,7 @@ class GitLabHandler implements GitLabHandlerInterface {
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
 	 */
+	#[\Override]
 	public function searchPage(string $search, RepositorySearchPage $page): array {
 		// Always search for x-openregister, optionally narrowed by the user's terms.
 		$searchQuery = 'x-openregister';
@@ -222,6 +224,7 @@ class GitLabHandler implements GitLabHandlerInterface {
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
 	 */
+	#[\Override]
 	public function getBranches(int $projectId): array {
 		$where = ['project_id' => $projectId];
 		try {
@@ -265,6 +268,7 @@ class GitLabHandler implements GitLabHandlerInterface {
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
 	 */
+	#[\Override]
 	public function getFileContent(int $projectId, string $path, string $ref = 'main'): array {
 		return $this->fileContent(project: new GitLabProjectRef(projectId: $projectId, ref: $ref), path: $path);
 	}//end getFileContent()
@@ -281,6 +285,7 @@ class GitLabHandler implements GitLabHandlerInterface {
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
 	 */
+	#[\Override]
 	public function fileContent(GitLabProjectRef $project, string $path): array {
 		$where = ['project_id' => $project->projectId, 'path' => $path, 'ref' => $project->ref];
 		try {
@@ -312,6 +317,7 @@ class GitLabHandler implements GitLabHandlerInterface {
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
 	 */
+	#[\Override]
 	public function listConfigurationFiles(GitLabProjectRef $project, string $path = ''): array {
 		$where = ['project_id' => $project->projectId, 'ref' => $project->ref];
 		try {
@@ -371,20 +377,33 @@ class GitLabHandler implements GitLabHandlerInterface {
 	 * @return array<string, mixed>
 	 */
 	private static function fileEntry(array $item, array $configData): array {
-		$info = $configData['info'] ?? [];
-		$xOpenReg = $configData['x-openregister'] ?? [];
 		return [
 			'path' => $item['path'],
 			'id' => $item['id'] ?? null,
-			'config' => [
-				'title' => $info['title'] ?? $xOpenReg['title'] ?? basename($item['path']),
-				'description' => $info['description'] ?? $xOpenReg['description'] ?? '',
-				'version' => $info['version'] ?? $xOpenReg['version'] ?? '1.0.0',
-				'app' => $xOpenReg['app'] ?? null,
-				'type' => $xOpenReg['type'] ?? 'manual',
-			],
+			'config' => self::configurationSummary(configData: $configData, path: $item['path']),
 		];
 	}//end fileEntry()
+
+	/**
+	 * The title, description, version, app and type a configuration file declares, with their defaults.
+	 *
+	 * @param array<string, mixed> $configData The decoded configuration file.
+	 * @param string               $path       The file's path, which names it when it has no title.
+	 *
+	 * @return array<string, mixed> The summary.
+	 */
+	private static function configurationSummary(array $configData, string $path): array {
+		$info     = $configData['info'] ?? [];
+		$xOpenReg = $configData['x-openregister'] ?? [];
+
+		return [
+			'title' => $info['title'] ?? $xOpenReg['title'] ?? basename($path),
+			'description' => $info['description'] ?? $xOpenReg['description'] ?? '',
+			'version' => $info['version'] ?? $xOpenReg['version'] ?? '1.0.0',
+			'app' => $xOpenReg['app'] ?? null,
+			'type' => $xOpenReg['type'] ?? 'manual',
+		];
+	}//end configurationSummary()
 
 	/**
 	 * Get project information by namespace/project path
@@ -401,6 +420,7 @@ class GitLabHandler implements GitLabHandlerInterface {
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
 	 */
+	#[\Override]
 	public function getProjectByPath(string $namespace, string $project): array {
 		$where = ['namespace' => $namespace, 'project' => $project];
 		try {
@@ -470,8 +490,9 @@ class GitLabHandler implements GitLabHandlerInterface {
 	 *
 	 * @throws Exception If a request fails.
 	 *
-	 * @spec openspec/changes/capability-rows-verified-b/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function publishFile(GitLabProjectRef $project, string $path, string $content, string $commitMessage): array {
 		$where = ['project_id' => $project->projectId, 'path' => $path, 'ref' => $project->ref];
 		$filePath = "/projects/{$project->projectId}/repository/files/".rawurlencode($path);
@@ -541,6 +562,7 @@ class GitLabHandler implements GitLabHandlerInterface {
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
 	 */
+	#[\Override]
 	public function getApiBase(): string {
 		return $this->api->apiBase();
 	}//end getApiBase()

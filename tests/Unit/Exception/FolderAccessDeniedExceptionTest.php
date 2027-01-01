@@ -20,6 +20,8 @@ use PHPUnit\Framework\TestCase;
 class FolderAccessDeniedExceptionTest extends TestCase {
 	/**
 	 * Reflection-based parent-class assertion: must extend `\Exception` directly.
+	 *
+	 * @spec openspec/specs/self-folder-access-control/spec.md#scenario-exception-class-exists-and-extends-exception
 	 */
 	public function testExtendsExceptionDirectly(): void {
 		$reflection = new \ReflectionClass(FolderAccessDeniedException::class);
@@ -49,13 +51,15 @@ class FolderAccessDeniedExceptionTest extends TestCase {
 	 * cannot accidentally re-couple the two.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/self-folder-access-control/spec.md#scenario-exception-class-exists-and-extends-exception
 	 */
 	public function testCarriesAttemptedFolderId(): void {
 		$exception = new FolderAccessDeniedException(attemptedFolderId: '999');
 
-		$this->assertSame(expected: '999', actual: $exception->getAttemptedFolderId());
-		$this->assertSame(expected: 0, actual: $exception->getCode());
-		$this->assertSame(expected: 403, actual: FolderAccessDeniedException::HTTP_STATUS);
-		$this->assertStringContainsString(needle: '999', haystack: $exception->getMessage());
+		$this->assertSame('999', $exception->getAttemptedFolderId());
+		$this->assertSame(0, $exception->getCode());
+		$this->assertSame(403, FolderAccessDeniedException::HTTP_STATUS);
+		$this->assertStringContainsString('999', $exception->getMessage());
 	}//end testCarriesAttemptedFolderId()
 }//end class

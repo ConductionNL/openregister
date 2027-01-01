@@ -47,6 +47,7 @@ class EndNode extends LogicNodeBase implements IFlowNode, EndNodeInterface,
 	 *
 	 * @return string The id.
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister.end';
 	}//end getId()
@@ -56,6 +57,7 @@ class EndNode extends LogicNodeBase implements IFlowNode, EndNodeInterface,
 	 *
 	 * @return string The display name.
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('End');
 	}//end getDisplayName()
@@ -65,6 +67,7 @@ class EndNode extends LogicNodeBase implements IFlowNode, EndNodeInterface,
 	 *
 	 * @return string The description.
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t('End the flow here, optionally as an error with a message.');
 	}//end getDescription()
@@ -74,6 +77,7 @@ class EndNode extends LogicNodeBase implements IFlowNode, EndNodeInterface,
 	 *
 	 * @return string The icon URL.
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/close.svg');
 	}//end getIcon()
@@ -92,11 +96,12 @@ class EndNode extends LogicNodeBase implements IFlowNode, EndNodeInterface,
 	 *
 	 * @spec openspec/specs/flow-preflight/spec.md
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		// `next` overrides the manual trigger's hint for the run that reached
 		// THIS ending: "close and notify" and "close and move on" can be one
 		// flow with two endings.
-		return ['error', 'message', 'next'];
+		return ['error', 'message', 'next', 'scope'];
 	}//end configKeys()
 
 	/**
@@ -106,30 +111,54 @@ class EndNode extends LogicNodeBase implements IFlowNode, EndNodeInterface,
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
 	 */
+	#[\Override]
 	public function configForm(): array {
-		return [
-			[
-				'key' => 'error',
-				'label' => $this->l10n->t('End the run as failed'),
-				'type' => 'boolean',
-				'help' => $this->l10n->t('Failing is an outcome, not the absence of one: leave this off for an ending the flow expects.'),
-			],
-			[
-				'key' => 'message',
-				'label' => $this->l10n->t('Message'),
-				'type' => 'text',
-				'help' => $this->l10n->t('Written to the run log as the reason the run ended here.'),
-			],
-			[
-				'key' => 'next',
-				'label' => $this->l10n->t('Afterwards, go to'),
-				'type' => 'text',
-				'help' => $this->l10n->t(
-					'Overrides the manual trigger\'s choice for a run that ends here: "stay", "next" or "list". Empty keeps the trigger\'s choice.'
-				),
-			],
-		];
+		return [$this->errorField(), $this->messageField(), $this->nextField()];
 	}//end configForm()
+
+	/**
+	 * The field that ends the run as failed.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function errorField(): array {
+		return [
+			'key' => 'error',
+			'label' => $this->l10n->t('End the run as failed'),
+			'type' => 'boolean',
+			'help' => $this->l10n->t('Failing is an outcome, not the absence of one: leave this off for an ending the flow expects.'),
+		];
+	}//end errorField()
+
+	/**
+	 * The field for the message written to the run log.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function messageField(): array {
+		return [
+			'key' => 'message',
+			'label' => $this->l10n->t('Message'),
+			'type' => 'text',
+			'help' => $this->l10n->t('Written to the run log as the reason the run ended here.'),
+		];
+	}//end messageField()
+
+	/**
+	 * The field for where the person goes after a run that ends here.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function nextField(): array {
+		return [
+			'key' => 'next',
+			'label' => $this->l10n->t('Afterwards, go to'),
+			'type' => 'text',
+			'help' => $this->l10n->t(
+				'Overrides the manual trigger\'s choice for a run that ends here: "stay", "next" or "list". Empty keeps the trigger\'s choice.'
+			),
+		];
+	}//end nextField()
 
 	/**
 	 * Nothing to REQUIRE — a stop with no message is a fine clean stop.
@@ -142,7 +171,11 @@ class EndNode extends LogicNodeBase implements IFlowNode, EndNodeInterface,
 	 * @param array $config The step configuration.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) IFlowNode::validateConfig() declares the config;
+	 *     this node takes no configuration to check.
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 
 	}//end validateConfig()
@@ -159,6 +192,8 @@ class EndNode extends LogicNodeBase implements IFlowNode, EndNodeInterface,
 	 * @return array The empty item list, when there was nothing to stop for.
 	 *
 	 * @throws FlowStop When items reached it — this is how the node ends the run.
+	 *
+	 * @spec openspec/changes/end-node-path-scope/specs/flow-engine/spec.md
 	 */
 	public function execute(FlowNodeCall $call): array {
 		$items = $call->items;
@@ -184,12 +219,28 @@ class EndNode extends LogicNodeBase implements IFlowNode, EndNodeInterface,
 		// Refusing on an empty branch also cannot be what an author meant: they
 		// wrote the stop to describe a condition, and no items reaching it means
 		// the condition did not select anything.
-		if ($items === []) {
+		if ($items === [] || $this->endsOnlyItsPath(config: $config) === true) {
 			return [];
 		}
 
 		throw $this->stopFor(config: $config);
 	}//end execute()
+
+	/**
+	 * Whether this end closes only the path it sits on (`scope: "path"`), leaving other branches running.
+	 *
+	 * The default, `run`, ends the whole run, which existing flows rely on (a refusal stop on one
+	 * branch ends the run). An error end always fails the run: a failure is never local to a path.
+	 *
+	 * @param array $config The node config.
+	 *
+	 * @return bool True for a clean end with `scope: "path"`.
+	 *
+	 * @spec openspec/changes/end-node-path-scope/specs/flow-engine/spec.md
+	 */
+	private function endsOnlyItsPath(array $config): bool {
+		return (($config['scope'] ?? 'run') === 'path' && ($config['error'] ?? false) !== true);
+	}//end endsOnlyItsPath()
 
 	/**
 	 * The stop a reached end node throws: its configured message, or the
@@ -218,8 +269,9 @@ class EndNode extends LogicNodeBase implements IFlowNode, EndNodeInterface,
 	 *
 	 * @return string The BPMN kind.
 	 *
-	 * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
+	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
+	#[\Override]
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_EVENT;
 

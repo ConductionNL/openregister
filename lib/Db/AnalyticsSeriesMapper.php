@@ -51,6 +51,7 @@ class AnalyticsSeriesMapper extends QBMapper implements AnalyticsSeriesMapperInt
 	 *
 	 * @return AnalyticsSeries|null The series, or null when unknown.
 	 */
+	#[\Override]
 	public function findByKey(string $seriesKey): ?AnalyticsSeries {
 		$qb = $this->selectWhere(column: new LinkColumn(name: 'series_key', value: $seriesKey));
 

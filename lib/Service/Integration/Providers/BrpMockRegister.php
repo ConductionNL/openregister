@@ -24,7 +24,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/brp-family-members-lookup/tasks.md
+ * @spec openspec/specs/integration-person-lookup/spec.md
  */
 
 declare(strict_types=1);
@@ -32,13 +32,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Integration\Providers;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use Psr\Container\ContainerInterface;
 
 /**
  * Reads persons by BSN from the mock BRP register (design D4).
  *
- * @spec openspec/changes/brp-family-members-lookup/specs/integration-person-lookup/spec.md
+ * @spec openspec/specs/integration-person-lookup/spec.md
  */
 class BrpMockRegister {
 
@@ -55,7 +55,7 @@ class BrpMockRegister {
 	/**
 	 * Constructor.
 	 *
-	 * @param ContainerInterface $container Resolves the object service on first use, so
+	 * @param ContainerInterface $container Resolves the object operations port on first use, so
 	 *                                      constructing the provider never builds it.
 	 */
 	public function __construct(
@@ -70,7 +70,7 @@ class BrpMockRegister {
 	 *
 	 * @return array<int,array<string,mixed>>
 	 *
-	 * @spec openspec/changes/brp-family-members-lookup/specs/integration-person-lookup/spec.md
+	 * @spec openspec/specs/integration-person-lookup/spec.md
 	 */
 	public function persons(array $bsns): array {
 		$persons = [];
@@ -91,35 +91,106 @@ class BrpMockRegister {
 	 *
 	 * @return array<string,mixed>
 	 *
-	 * @spec openspec/changes/brp-family-members-lookup/specs/integration-person-lookup/spec.md
+	 * @spec openspec/specs/integration-person-lookup/spec.md
 	 */
 	public static function haalCentraalShape(array $person): array {
 		$shaped = [
 			'burgerservicenummer' => (string)($person['burgerservicenummer'] ?? ''),
-			'naam' => array_filter(
-				[
-					'voornamen' => ($person['voornamen'] ?? null),
-					'voorvoegsel' => ($person['voorvoegsel'] ?? null),
-					'geslachtsnaam' => ($person['geslachtsnaam'] ?? null),
-				],
-				static fn ($value): bool => is_string($value) === true && $value !== ''
-			),
-			'verblijfplaats' => ($person['verblijfplaats'] ?? []),
+			'naam' => self::nameShape(person: $person),
+			'verblijfplaats' => self::placeShape(place: ($person['verblijfplaats'] ?? [])),
 			'partners' => array_values(array_filter((array)($person['partners'] ?? []), 'is_array')),
 			'kinderen' => array_values(array_filter((array)($person['kinderen'] ?? []), 'is_array')),
 		];
 
-		$birth = ($person['geboortedatum'] ?? null);
+		return array_merge($shaped, self::lifeEvents(person: $person));
+	}//end haalCentraalShape()
+
+	/**
+	 * The name parts a person carries, those that are empty left out.
+	 *
+	 * @param array<string, mixed> $person The flat person record.
+	 *
+	 * @return array<string, string> The name parts.
+	 */
+	private static function nameShape(array $person): array {
+		return array_filter(
+			[
+				'voornamen' => ($person['voornamen'] ?? null),
+				'voorvoegsel' => ($person['voorvoegsel'] ?? null),
+				'geslachtsnaam' => ($person['geslachtsnaam'] ?? null),
+			],
+			static fn ($value): bool => is_string($value) === true && $value !== ''
+		);
+	}//end nameShape()
+
+	/**
+	 * The birth and death entries a person has, in that order; an unknown one is left out.
+	 *
+	 * @param array<string, mixed> $person The flat person record.
+	 *
+	 * @return array<string, mixed> The entries.
+	 */
+	private static function lifeEvents(array $person): array {
+		$events = [];
+		$birth  = ($person['geboortedatum'] ?? null);
 		if (is_string($birth) === true && $birth !== '') {
-			$shaped['geboorte'] = ['datum' => ['datum' => $birth]];
+			$events['geboorte'] = ['datum' => ['datum' => $birth]];
 		}
 
 		if (empty($person['overlijden']) === false) {
-			$shaped['overlijden'] = $person['overlijden'];
+			$events['overlijden'] = $person['overlijden'];
 		}
 
-		return $shaped;
-	}//end haalCentraalShape()
+		return $events;
+	}//end lifeEvents()
+
+	/**
+	 * A flat mock address with the HaalCentraal `verblijfadres` beside it.
+	 *
+	 * The mock rows hold `straat`, `huisnummer`, `postcode` and `woonplaats`
+	 * at the top of `verblijfplaats`; HaalCentraal answers them under
+	 * `verblijfadres` (`officieleStraatnaam`, `korteStraatnaam`, ...). The
+	 * flat keys stay, so the address object id is read where it always was.
+	 *
+	 * @param mixed $place The mock `verblijfplaats`.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function placeShape(mixed $place): array {
+		if (is_array($place) === false) {
+			return [];
+		}
+
+		if (isset($place['verblijfadres']) === true || isset($place['straat']) === false) {
+			return $place;
+		}
+
+		$place['verblijfadres'] = self::verblijfadresOf(place: $place);
+
+		return $place;
+	}//end placeShape()
+
+	/**
+	 * The set address parts of a flat place, in the Haal Centraal `verblijfadres` shape.
+	 *
+	 * @param array<string,mixed> $place The flat place, with a street.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function verblijfadresOf(array $place): array {
+		return array_filter(
+			[
+				'officieleStraatnaam' => $place['straat'],
+				'korteStraatnaam' => $place['straat'],
+				'huisnummer' => ($place['huisnummer'] ?? null),
+				'huisletter' => ($place['huisletter'] ?? null),
+				'huisnummertoevoeging' => ($place['huisnummertoevoeging'] ?? null),
+				'postcode' => ($place['postcode'] ?? null),
+				'woonplaats' => ($place['woonplaats'] ?? null),
+			],
+			static fn ($value): bool => $value !== null && $value !== ''
+		);
+	}//end verblijfadresOf()
 
 	/**
 	 * The mock object of one BSN, or null.
@@ -128,12 +199,12 @@ class BrpMockRegister {
 	 *
 	 * @return array<string,mixed>|null
 	 */
-	private function objectFor(string $bsn): ?array {
+	private function objectFor(string $bsn): array|null {
 		if (trim($bsn) === '') {
 			return null;
 		}
 
-		$found = $this->container->get(ObjectService::class)->findAll(
+		$found = $this->container->get(ObjectOperationsInterface::class)->findAll(
 			config: [
 				'filters' => ['register' => self::REGISTER, 'schema' => self::SCHEMA, 'burgerservicenummer' => $bsn],
 				'limit' => 1,
@@ -142,15 +213,27 @@ class BrpMockRegister {
 			_multitenancy: false
 		);
 
-		foreach (($found['results'] ?? $found) as $entity) {
+		return self::matching(found: ($found['results'] ?? $found), bsn: $bsn);
+	}//end objectFor()
+
+	/**
+	 * The data of the first found object whose BSN is the one asked for, or null.
+	 *
+	 * @param iterable<mixed> $found The found objects.
+	 * @param string          $bsn   The BSN.
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private static function matching(iterable $found, string $bsn): array|null {
+		foreach ($found as $entity) {
 			if ($entity instanceof ObjectEntity === true) {
 				$data = $entity->getObject();
-				if (is_array($data) === true && (string)($data['burgerservicenummer'] ?? '') === $bsn) {
+				if ((string)($data['burgerservicenummer'] ?? '') === $bsn) {
 					return $data;
 				}
 			}
 		}
 
 		return null;
-	}//end objectFor()
+	}//end matching()
 }//end class

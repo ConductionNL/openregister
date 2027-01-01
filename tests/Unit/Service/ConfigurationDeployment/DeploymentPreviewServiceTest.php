@@ -16,12 +16,12 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\ConfigurationDeployment;
+namespace OCA\OpenRegister\Tests\Unit\Service\ConfigurationDeployment;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -88,8 +88,9 @@ final class DeploymentPreviewServiceTest extends TestCase {
 		$draftService->method('requiresFourEyes')->willReturn($fourEyes);
 
 		$store = $this->createMock(ConfigurationValueStore::class);
-		$store->method('read')->willReturnCallback(
-			static function (string $layer, ?string $layerRef, string $configKey) use ($liveByKey): ConfigurationSnapshot {
+		$store->method('readAt')->willReturnCallback(
+			static function (ConfigurationAddress $address) use ($liveByKey): ConfigurationSnapshot {
+				[$layer, $layerRef, $configKey] = [$address->layer, $address->layerRef, $address->configKey];
 				return ($liveByKey[$configKey] ?? ConfigurationSnapshot::absent(new ConfigurationAddress($layer, $layerRef, $configKey)));
 			}
 		);

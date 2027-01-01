@@ -32,13 +32,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\BulkJob;
 
 use Exception;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeclarationRefusalInterface;
 
 /**
  * Raised when a reversibility declaration is refused at schema save time.
  *
  * @spec openspec/specs/bulk-action-jobs/spec.md
  */
-final class ReversibilityDeclarationException extends Exception {
+final class ReversibilityDeclarationException extends Exception implements DeclarationRefusalInterface {
 
 	/**
 	 * Constructor.
@@ -63,6 +64,7 @@ final class ReversibilityDeclarationException extends Exception {
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function getErrors(): array {
 		return $this->errors;
 	}//end getErrors()

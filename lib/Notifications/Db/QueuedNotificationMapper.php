@@ -26,7 +26,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/notification-delivery-windows/design.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -72,6 +72,7 @@ class QueuedNotificationMapper extends QBMapper implements QueuedNotificationMap
 	 *
 	 * @return array<int, QueuedNotification>
 	 */
+	#[\Override]
 	public function findAll(): array {
 		try {
 			$qb = $this->db->getQueryBuilder();

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -7,6 +7,7 @@
  *
  * @spec exclude Unit test of the client-side settings section wrapper.
  */
+
 import { mount } from '@vue/test-utils'
 import SettingsSection from './SettingsSection.vue'
 
@@ -20,10 +21,14 @@ jest.mock('@nextcloud/vue', () => ({
 	NcButton: {
 		name: 'NcButton',
 		emits: ['click'],
-		template: '<button class="retry" @click="$emit(\'click\')"><slot /></button>',
+		template:
+			'<button class="retry" @click="$emit(\'click\')"><slot /></button>',
 	},
 }))
-jest.mock('vue-material-design-icons/Refresh.vue', () => ({ name: 'Refresh', render: () => null }))
+jest.mock('vue-material-design-icons/Refresh.vue', () => ({
+	name: 'Refresh',
+	render: () => null,
+}))
 jest.mock('vue-material-design-icons/InformationOutline.vue', () => ({
 	name: 'InformationOutline',
 	render: () => null,
@@ -48,7 +53,11 @@ describe('SettingsSection', () => {
 			slots: { default: 'body' },
 		})
 		const section = wrapper.findComponent({ name: 'NcSettingsSection' })
-		expect(section.props()).toEqual({ name: 'Cache', description: 'd', docUrl: 'https://docs' })
+		expect(section.props()).toEqual({
+			name: 'Cache',
+			description: 'd',
+			docUrl: 'https://docs',
+		})
 		expect(section.attributes('id')).toBe('cache')
 		expect(wrapper.find('.section-content').text()).toBe('body')
 		expect(wrapper.find('.action-buttons').exists()).toBe(false)
@@ -75,6 +84,13 @@ describe('SettingsSection', () => {
 		expect(html).not.toContain('img')
 	})
 
+	it('shows a plain-text detailed description verbatim', () => {
+		const text = 'Quotas are enforced per organisation.'
+		const wrapper = mountSection({ detailedDescription: text })
+		expect(wrapper.find('.main-description').text()).toBe(text)
+		expect(wrapper.find('.main-description').html()).toContain(text)
+	})
+
 	it('shows the loading message and hides error and empty while loading', () => {
 		const wrapper = mountSection({ loading: true, error: true, empty: true })
 		expect(wrapper.find('.loading-section').text()).toBe('Loading...')
@@ -84,7 +100,12 @@ describe('SettingsSection', () => {
 
 	it('shows the error with a retry that calls back', async () => {
 		const onRetry = jest.fn()
-		const wrapper = mountSection({ error: true, errorMessage: 'Boom', onRetry, empty: true })
+		const wrapper = mountSection({
+			error: true,
+			errorMessage: 'Boom',
+			onRetry,
+			empty: true,
+		})
 		expect(wrapper.find('.error-message').text()).toBe('❌ Boom')
 		expect(wrapper.find('.empty-section').exists()).toBe(false)
 		await wrapper.find('.retry').trigger('click')

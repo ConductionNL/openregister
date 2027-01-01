@@ -24,7 +24,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Vocabulary;
+namespace OCA\OpenRegister\Tests\Unit\Service\Vocabulary;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\Schema;
@@ -54,7 +54,7 @@ class ConceptDeleteGuardTest extends TestCase {
 
 		$this->guard = new ConceptDeleteGuard(
 			lifecycle: new ConceptLifecycle(),
-			tables: new \OCA\OpenRegister\Service\Vocabulary\CodedSchemaTables(schemas: $this->schemas, declarations: new \OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclarationFactory(), objects: $this->objects)
+			tables: new \OCA\OpenRegister\Service\Vocabulary\CodedSchemaTables(schemas: $this->schemas,  objects: $this->objects)
 		);
 	}//end setUp()
 

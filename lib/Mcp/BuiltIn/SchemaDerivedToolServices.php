@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Mcp\BuiltIn;
 
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ToolCallAuditInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use Psr\Log\LoggerInterface;
 
@@ -38,14 +38,14 @@ final class SchemaDerivedToolServices {
 	 * Bundle the services.
 	 *
 	 * @param ObjectOperationsInterface $objectService    RBAC-enforcing object read/write facade.
-	 * @param AuditTrailMapperInterface $auditTrailMapper Immutable hash-chained audit-trail writer.
+	 * @param ToolCallAuditInterface    $auditTrailMapper Immutable hash-chained audit-trail writer.
 	 * @param LoggerInterface           $logger           PSR logger.
 	 *
 	 * @spec openspec/specs/ai-mcp/spec.md
 	 */
 	public function __construct(
 		public readonly ObjectOperationsInterface $objectService,
-		public readonly AuditTrailMapperInterface $auditTrailMapper,
+		public readonly ToolCallAuditInterface $auditTrailMapper,
 		public readonly LoggerInterface $logger,
 	) {
 	}//end __construct()

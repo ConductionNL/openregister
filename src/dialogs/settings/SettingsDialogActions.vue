@@ -1,8 +1,6 @@
 <template>
 	<div class="dialog-actions">
-		<NcButton
-			:disabled="cancelDisabled || undefined"
-			@click="$emit('cancel')">
+		<NcButton :disabled="cancelDisabled || undefined" @click="$emit('cancel')">
 			{{ t('openregister', 'Cancel') }}
 		</NcButton>
 		<NcButton variant="error" :disabled="busy" @click="$emit('confirm')">

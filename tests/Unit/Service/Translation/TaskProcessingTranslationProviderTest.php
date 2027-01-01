@@ -31,17 +31,19 @@ use OCP\IUser;
 use OCP\IUserSession;
 use OCP\TaskProcessing\IManager;
 use OCP\TaskProcessing\Task;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Translation\TaskProcessingTranslationProvider
- * @uses \OCA\OpenRegister\Service\Translation\LanguagePair
- * @uses \OCA\OpenRegister\Service\Translation\TranslationOutcome
- * @uses \OCA\OpenRegister\Service\Translation\GlossaryService
- */
+#[CoversClass(\OCA\OpenRegister\Service\Translation\TaskProcessingTranslationProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Translation\LanguagePair::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Translation\TranslationOutcome::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Translation\GlossaryService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Translation\GlossaryMatch::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class TaskProcessingTranslationProviderTest extends TestCase {
 
 	/**
@@ -225,11 +227,12 @@ class TaskProcessingTranslationProviderTest extends TestCase {
 			]
 		);
 
+		$provider = $this->provider([]);
 		$this->assertSame(
 			['core:text2text:translate' => 'Local translator', 'core:text2text' => 'Remote assistant'],
-			$this->provider([])->providerNames()
+			$provider->providerNames()
 		);
-		$this->assertSame('taskprocessing', $this->provider([])->getIdentifier());
+		$this->assertSame('taskprocessing', $provider->getIdentifier());
 	}
 
 	public function testATaskTypeWithoutAProviderIsLeftOutOfTheNames(): void {

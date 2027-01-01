@@ -25,12 +25,12 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Service\WellKnown\SecurityTxtBuilder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\WellKnown\SecurityTxtBuilder
- * @uses \OCA\OpenRegister\Support\AppConfigValue
- */
+#[CoversClass(\OCA\OpenRegister\Service\WellKnown\SecurityTxtBuilder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Outbound\AppConfigValue::class)]
 class SecurityTxtBuilderTest extends TestCase {
 
 	/**
@@ -66,6 +66,9 @@ class SecurityTxtBuilderTest extends TestCase {
 		$this->assertFalse($this->builder()->isConfigured());
 	}//end testAnUnadministeredInstanceServesNoFile()
 
+	/**
+	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-answers-the-well-known-paths-and-honours-an-administered-proxy-req-avs-004
+	 */
 	public function testAResponsibleDisclosureContactIsFindable(): void {
 		$body = $this->builder(
 			[SecurityTxtBuilder::CONTACT_KEY => 'mailto:security@gemeente.test']

@@ -53,22 +53,23 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\TaskNotesControllerFactory;
 
 /**
  * Authorization and HTTP translation for /api/flow-tasks/{uuid}/notes.
- *
- * @covers \OCA\OpenRegister\Controller\TaskNotesController
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Controller\Support\TaskLeafGuard
- * @uses \OCA\OpenRegister\Controller\Support\TaskNotesControllerServices
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\NoteEdit
  */
+#[CoversClass(\OCA\OpenRegister\Controller\TaskNotesController::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\TaskLeafGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\TaskNotesControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\NoteEdit::class)]
 class TaskNotesControllerTest extends TestCase {
 
 	/**
@@ -98,9 +99,9 @@ class TaskNotesControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->tasks = $this->createMock(originalClassName: TaskService::class);
-		$this->authorization = $this->createMock(originalClassName: TaskAuthorizationService::class);
-		$this->notes = $this->createMock(originalClassName: NoteService::class);
+		$this->tasks = $this->createMock(TaskService::class);
+		$this->authorization = $this->createMock(TaskAuthorizationService::class);
+		$this->notes = $this->createMock(NoteService::class);
 	}//end setUp()
 
 	/**
@@ -111,12 +112,12 @@ class TaskNotesControllerTest extends TestCase {
 	 * @return TaskNotesController The controller under test.
 	 */
 	private function controller(array $params = []): TaskNotesController {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn($params);
 
 		return TaskNotesControllerFactory::create(
@@ -200,7 +201,7 @@ class TaskNotesControllerTest extends TestCase {
 		$this->tasks->method('get')->willThrowException(new DoesNotExistException('gone'));
 		$absent = $this->controller()->index(uuid: 't-1');
 
-		$this->tasks = $this->createMock(originalClassName: TaskService::class);
+		$this->tasks = $this->createMock(TaskService::class);
 		$this->givenUnreadable();
 		$hidden = $this->controller()->index(uuid: 't-1');
 

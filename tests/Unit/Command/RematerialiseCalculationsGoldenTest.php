@@ -28,10 +28,10 @@ namespace OCA\OpenRegister\Tests\Unit\Command;
 use DateTime;
 use OCA\OpenRegister\Command\RematerialiseCalculationsCommand;
 use OCA\OpenRegister\Command\Support\RematerialiseEvaluation;
+use OCA\OpenRegister\Command\Support\RematerialisePreResolvers;
 use OCA\OpenRegister\Command\Support\RematerialiseStorage;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\RegisterSchema;
-use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -45,6 +45,7 @@ use OCA\OpenRegister\Service\Calculation\ReferringObject;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Console\Input\ArrayInput;
@@ -61,9 +62,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * Expressions the scripted evaluator understands: `const:<v>`, `throw`, `date`,
  * `ref` (reads `@ref.a`), `agg` (reads `@aggregate.n`), `self` (reads `@self.uuid`)
  * and `seq` (uses a sequence).
- *
- * @uses \OCA\OpenRegister\Command\RematerialiseRun
  */
+#[UsesClass(\OCA\OpenRegister\Command\RematerialiseRun::class)]
 class RematerialiseCalculationsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/rematerialise-golden.json';
 
@@ -285,8 +285,8 @@ class RematerialiseCalculationsGoldenTest extends TestCase {
 		);
 
 		return new RematerialiseCalculationsCommand(
-			new RematerialiseStorage(new SchemaCatalog($registers, $schemas, $magic), $objects),
-			new RematerialiseEvaluation($evaluator, $references, $aggregates),
+			new RematerialiseStorage($registers, $schemas, $magic, $objects),
+			new RematerialiseEvaluation($evaluator, new RematerialisePreResolvers($references, $aggregates)),
 			new SchemaTypeConverter()
 		);
 	}//end command()

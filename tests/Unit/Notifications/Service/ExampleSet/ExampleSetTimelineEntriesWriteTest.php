@@ -27,19 +27,22 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\ExampleSet;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 // phpcs:disable Squiz.Commenting.VariableComment.Missing -- test doubles named for what they stand in for.
 
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Notifications\Db\TimelineEntry;
 use OCA\OpenRegister\Notifications\Db\TimelineEntryMapper;
 use OCA\OpenRegister\Notifications\Service\ExampleSet\ExampleSetTimelineEntries;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineKindService;
+use OCA\OpenRegister\Notifications\Service\TimelineSeeds;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\TimelineSeedInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
-use OCA\OpenRegister\Service\Party\PartyService;
+use OCA\OpenRegister\Kernel\Contracts\Processes\TrustedObjectReadInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
 class ExampleSetTimelineEntriesWriteTest extends TestCase {
-	private PartyService&MockObject $parties;
+	private TrustedObjectReadInterface&MockObject $parties;
 
 	private TimelineEntryMapper&MockObject $mapper;
 
@@ -49,14 +52,14 @@ class ExampleSetTimelineEntriesWriteTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->parties = $this->createMock(PartyService::class);
+		$this->parties = $this->createMock(TrustedObjectReadInterface::class);
 		$this->mapper = $this->createMock(TimelineEntryMapper::class);
 		$this->kinds = $this->createMock(TimelineKindService::class);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(fn (string $id): object => match ($id) {
-			PartyService::class => $this->parties,
-			TimelineEntryMapper::class => $this->mapper,
-			TimelineKindService::class => $this->kinds,
+			TrustedObjectReadInterface::class => $this->parties,
+			// The entry is written through the Notifications timeline seeds, over the same mapper and kinds.
+			TimelineSeedInterface::class => new TimelineSeeds($this->mapper, $this->kinds),
 		});
 		$this->entries = new ExampleSetTimelineEntries(container: $container);
 	}
@@ -98,7 +101,7 @@ class ExampleSetTimelineEntriesWriteTest extends TestCase {
 		$earlier = new TimelineEntry();
 		$earlier->setUuid('earlier');
 		$earlier->setRawSource('example-set:alpha/status-1');
-		$this->mapper->expects($this->once())->method('findForObject')->with('obj-1', null, 500)->willReturn([$other, $earlier]);
+		$this->mapper->expects($this->once())->method('findForObject')->with('obj-1', $this->callback(static fn (ListQuery $page): bool => $page->limit === 500 && $page->offset === null && $page->filters === []))->willReturn([$other, $earlier]);
 		$this->mapper->expects($this->never())->method('insert');
 		$this->kinds->expects($this->never())->method('validateFields');
 

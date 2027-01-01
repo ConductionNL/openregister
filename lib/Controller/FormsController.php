@@ -21,13 +21,14 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Controller\Support\FormsControllerServices;
 use OCA\OpenRegister\Service\Form\FormDestination;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -38,7 +39,6 @@ use OCA\OpenRegister\Service\Form\FormSubmission;
 use OCA\OpenRegister\Service\Form\FormSubmitter;
 use OCA\OpenRegister\Service\Form\FormSubmitServiceInterface;
 use OCA\OpenRegister\Service\Form\FormUploadStoreInterface;
-use OCA\OpenRegister\Service\Hardening\ThrottledSurfacesInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\BruteForceProtection;
@@ -61,7 +61,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) One controller for the three form routes;
  * each collaborator serves one of them.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
  */
 class FormsController extends Controller {
 
@@ -71,6 +71,14 @@ class FormsController extends Controller {
 	 * @var string
 	 */
 	public const HONEYPOT = '_hp';
+
+	/**
+	 * Brute-force throttler action for form submits and uploads; one of the
+	 * surfaces ThrottledSurfacesInterface lists (FORM_SUBMIT).
+	 *
+	 * @var string
+	 */
+	public const THROTTLE_ACTION = 'openregister_form_submit';
 
 	/**
 	 * Resolves a stored form.
@@ -138,18 +146,16 @@ class FormsController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param string                   $appName     The app id.
 	 * @param IRequest                 $request     The request.
 	 * @param FormsControllerServices $services The forms controller services.
 	 *
 	 * request, session, throttler, translations and logger every public controller here takes.
 	 */
 	public function __construct(
-		string $appName,
 		IRequest $request,
 		FormsControllerServices $services,
 	) {
-		parent::__construct(appName: $appName, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->resolver = $services->domain->resolver;
 		$this->submitter = $services->domain->submitter;
 		$this->validator = $services->domain->validator;
@@ -170,41 +176,69 @@ class FormsController extends Controller {
 	 *
 	 * @return JSONResponse 200 with the findings, 404 when the schema does not exist.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
+	 * @spec openspec/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
+	 *
+	 * @no-admin-idor-exempt Guarded in-body: the destination schema is found with _rbac and _multitenancy on (404 otherwise); the answer is
+	 *   mapping findings against that schema's definition, no object data.
 	 */
 	#[NoAdminRequired]
 	public function validate(): JSONResponse {
-		$destination = $this->request->getParam('destination', []);
-		$mapping = $this->request->getParam('mapping', []);
-		$schemaRef = '';
-		if (is_array($destination) === true) {
-			$schemaRef = trim((string)($destination['schema'] ?? ''));
-		}
-
 		// The author's own tenancy and RBAC decide which schemas exist for them.
 		try {
-			$schema = $this->schemas->find($schemaRef, _rbac: true, _multitenancy: true);
+			$schema = $this->schemas->find($this->destinationSchemaParam(), _rbac: true, _multitenancy: true);
 		} catch (Throwable) {
 			return new JSONResponse(data: ['message' => $this->l10n->t('The destination schema does not exist.')], statusCode: 404);
 		}
 
-		$options = [];
-		$audience = trim((string)$this->request->getParam('audience', ''));
-		if ($audience !== '') {
-			$options['audience'] = $audience;
-		}
-
-		if (is_array($mapping) === false) {
-			$mapping = [];
-		}
-
 		$findings = $this->validator->validate(
-			mapping: $mapping,
-			destination: new FormDestination(schema: $schema, audience: ($options['audience'] ?? null))
+			mapping: $this->mappingParam(),
+			destination: new FormDestination(schema: $schema, audience: $this->audienceParam())
 		);
 
 		return new JSONResponse(data: ['accepted' => ($findings === []), 'findings' => $findings]);
 	}//end validate()
+
+	/**
+	 * The `destination.schema` request param, trimmed; empty when not given.
+	 *
+	 * @return string The schema reference.
+	 */
+	private function destinationSchemaParam(): string {
+		$destination = $this->request->getParam('destination', []);
+		if (is_array($destination) === false) {
+			return '';
+		}
+
+		return trim((string)($destination['schema'] ?? ''));
+	}//end destinationSchemaParam()
+
+	/**
+	 * The `mapping` request param; empty when it is not an array.
+	 *
+	 * @return array The mapping.
+	 */
+	private function mappingParam(): array {
+		$mapping = $this->request->getParam('mapping', []);
+		if (is_array($mapping) === false) {
+			return [];
+		}
+
+		return $mapping;
+	}//end mappingParam()
+
+	/**
+	 * The `audience` request param, trimmed; null when not given.
+	 *
+	 * @return string|null The audience.
+	 */
+	private function audienceParam(): ?string {
+		$audience = trim((string)$this->request->getParam('audience', ''));
+		if ($audience === '') {
+			return null;
+		}
+
+		return $audience;
+	}//end audienceParam()
 
 	/**
 	 * Submit a form stored in OpenRegister: create its destination in one request.
@@ -214,13 +248,13 @@ class FormsController extends Controller {
 	 * @return JSONResponse 201 with reference, id, receivedAt and confirmation; 202 for a honeypot hit;
 	 *                      401, 403, 404, 422 or 503 with `{ message, findings }`.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 10, period: 60)]
 	#[UserRateLimit(limit: 60, period: 60)]
-	#[BruteForceProtection(action: ThrottledSurfacesInterface::FORM_SUBMIT)]
+	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
 	public function submit(string $formId): JSONResponse {
 		// D7: the honeypot first. A hit stores nothing and tells the bot nothing.
 		if (trim((string)$this->request->getParam(self::HONEYPOT, '')) !== '') {
@@ -292,7 +326,7 @@ class FormsController extends Controller {
 	 *
 	 * @return JSONResponse 200 `{ id, status }`; 401, 404, 422 or 503 with `{ message, findings }`.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
+	 * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
 	 */
 	#[NoAdminRequired]
 	#[UserRateLimit(limit: 120, period: 60)]
@@ -344,19 +378,16 @@ class FormsController extends Controller {
 	 * @return JSONResponse 201 `{ token, expiresAt }`; 401 for an anonymous visitor of a sign-in-only form;
 	 *                      404 or 422 with `{ message, findings }`.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+	 * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 20, period: 60)]
 	#[UserRateLimit(limit: 120, period: 60)]
-	#[BruteForceProtection(action: ThrottledSurfacesInterface::FORM_SUBMIT)]
+	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
 	public function upload(string $formId): JSONResponse {
 		$property = trim((string)$this->request->getParam('property', ''));
-		$file = $this->request->getUploadedFile('file');
-		if (is_array($file) === false) {
-			$file = [];
-		}
+		$file = $this->uploadedFile();
 
 		try {
 			$form = $this->resolveForm(formId: $formId);
@@ -374,6 +405,20 @@ class FormsController extends Controller {
 
 		return new JSONResponse(data: $issued, statusCode: 201);
 	}//end upload()
+
+	/**
+	 * The multipart `file` of this request, or an empty array when none was sent.
+	 *
+	 * @return array<string, mixed> The uploaded file's descriptor.
+	 */
+	private function uploadedFile(): array {
+		$file = $this->request->getUploadedFile('file');
+		if (is_array($file) === false) {
+			return [];
+		}
+
+		return $file;
+	}//end uploadedFile()
 
 	/**
 	 * Whether the form's audience turns this visitor away: anonymous, and the form is not public.
@@ -433,7 +478,7 @@ class FormsController extends Controller {
 			return $this->resolver->resolve(formId: $formId);
 		} catch (FormSubmitRefusedException $refused) {
 			try {
-				$this->throttler->registerAttempt(ThrottledSurfacesInterface::FORM_SUBMIT, $this->request->getRemoteAddress());
+				$this->throttler->registerAttempt(self::THROTTLE_ACTION, $this->request->getRemoteAddress());
 			} catch (Throwable $throttlerFailure) {
 				$this->logger->warning(
 					message: '[FormsController] registerAttempt failed',
@@ -480,7 +525,7 @@ class FormsController extends Controller {
 	 */
 	private function schemaProperties(array $write): array {
 		try {
-			return $this->schemas->find((string)($write['schema'] ?? ''), _multitenancy: false)->getProperties();
+			return ($this->schemas->find((string)($write['schema'] ?? ''), _multitenancy: false)->getProperties());
 		} catch (Throwable) {
 			return [];
 		}

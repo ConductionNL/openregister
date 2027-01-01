@@ -86,6 +86,7 @@ class ApprovalChainGateListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/approval-workflow/spec.md#req-007
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectUpdatingEvent) === true) {
 			$this->gateUpdate(event: $event);
@@ -290,9 +291,8 @@ class ApprovalChainGateListener implements IEventListener {
 			chain: $this->sequences->sequenceService->chain(template: $run->template, tierPositions: $run->tierPositions),
 			anchor: $this->sequences->sequenceService->anchorOf(
 				objectUuid: $run->edit->uuid(),
-				requesterId: $this->userSession->getUser()?->getUID(),
-				registerId: $registerId
-			)
+				requesterId: $this->userSession->getUser()?->getUID()
+			)->inRegister(registerId: $registerId)
 		);
 	}//end provision()
 

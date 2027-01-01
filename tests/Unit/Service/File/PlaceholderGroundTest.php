@@ -23,10 +23,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform;
+use OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats;
 use OCA\OpenRegister\Files\Service\File\DocumentRedactionServices;
 use OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer;
 use OCA\OpenRegister\Files\Service\File\Pdf\ExtractedText;
@@ -46,6 +48,9 @@ use OCP\Files\IRootFolder;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -55,47 +60,70 @@ use ZipArchive;
 /**
  * The exception ground in the placeholder (REQ-PIS-011) and the mask form
  * computed where the placeholder is built (REQ-PIS-010).
- *
- * @covers \OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler
- * @covers \OCA\OpenRegister\Files\Service\File\PlaceholderText
- * @covers \OCA\OpenRegister\Files\Service\File\PlaceholderLookup
- * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer
- * @uses   \OCA\OpenRegister\Files\Service\File\MaskForm
- * @uses   \OCA\OpenRegister\Service\Settings\FileSettingsHandler
- * @uses   \OCA\OpenRegister\Db\EntityRelation
- * @uses   \OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform
- * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionServices
- * @uses   \OCA\OpenRegister\Files\Service\File\DocumentReplacement
- * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator
- * @uses   \OCA\OpenRegister\Files\Service\File\DocxTextReplacer
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationReport
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationResult
- * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\ExtractedText
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest
- * @uses   \OCA\OpenRegister\Service\File\DocumentAnonymization
- * @uses   \OCA\OpenRegister\Service\FileService
- * @uses   \OCA\OpenRegister\Files\Service\File\DocxTextMatch
- * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\PdfMetadataSanitizer
- * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\PdfRedaction
- * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureInspector
- * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\RedactionPlan
- * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\SerialisedPdf
- * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\StructureMeasurement
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationRevisionCounts
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts
- * @uses   \OCA\OpenRegister\Kernel\Contracts\StructurePreservation
- * @uses   \OCA\OpenRegister\Service\File\FileContentHandlers
- * @uses   \OCA\OpenRegister\Service\File\FileFolderHandlers
- * @uses   \OCA\OpenRegister\Service\File\FileHistoryHandlers
- * @uses   \OCA\OpenRegister\Service\File\FileLifecycleHandlers
- * @uses   \OCA\OpenRegister\Service\File\FileNodeHandlers
- * @uses   \OCA\OpenRegister\Service\File\FileServicePlatform
- * @uses   \OCA\OpenRegister\Service\File\FileStorageHandlers
- * @uses   \OCA\OpenRegister\Service\File\OfficeMediaBurner
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\PlaceholderText::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\PlaceholderLookup::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\MaskForm::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\FileSettingsHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\ReviewDefaultSetting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelation::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionServices::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentReplacement::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocxTextReplacer::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationReport::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationResult::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\ExtractedText::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentAnonymization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\FileService::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocxTextMatch::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfMetadataSanitizer::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfRedaction::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureInspector::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\RedactionPlan::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\SerialisedPdf::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\StructureMeasurement::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationRevisionCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\StructurePreservation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileContentHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileFolderHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileHistoryHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileLifecycleHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileNodeHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileServicePlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileStorageHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\OfficeMediaBurner::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileListOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileSettingRules::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfResidualCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureMeasure::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\AnonymisationLogWriter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\DossierFiles::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\OfficeContainerReplacement::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\PdfInputProbe::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfMetadataObjects::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderRun::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderStoredRows::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\WordDocumentReplacement::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\AnonymisationRunRecord::class)]
 class PlaceholderGroundTest extends TestCase {
 
 	/**
@@ -118,6 +146,13 @@ class PlaceholderGroundTest extends TestCase {
 	 * @var array<int, string>
 	 */
 	private array $tempPaths = [];
+
+	/**
+	 * The relation mapper of the last handler built.
+	 *
+	 * @var EntityRelationMapper&MockObject
+	 */
+	private EntityRelationMapper&MockObject $relations;
 
 	protected function tearDown(): void {
 		foreach ($this->tempPaths as $path) {
@@ -146,6 +181,7 @@ class PlaceholderGroundTest extends TestCase {
 			]
 		);
 		$mapper->method('findEntitiesForAnonymization')->with(42)->willReturn($anonymisationRows);
+		$this->relations = $mapper;
 
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => ['PERSON' => 'PERSOON'][$text] ?? $text);
@@ -167,7 +203,9 @@ class PlaceholderGroundTest extends TestCase {
 			redaction: new DocumentRedactionServices(
 				entityRelationMapper: $mapper,
 				sanitizer: $sanitizer,
-				fileSettings: new FileSettingsHandler($appConfig)
+				formats: new DocumentRedactionFormats(
+					fileSettings: new FileSettingsHandler($appConfig, rules: new FileSettingRules())
+				)
 			),
 			logger: $this->createMock(LoggerInterface::class)
 		);
@@ -260,6 +298,33 @@ class PlaceholderGroundTest extends TestCase {
 		return $this->written['brief_anonymized.txt'];
 	}//end anonymiseText()
 
+	/**
+	 * A payload entry that carries a `bases` field is replaced as if it did not: grounds come from the stored relations only.
+	 *
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#scenario-existing-anonymise-call-ignores-extra-fields-on-payload-entries
+	 *
+	 * @return void
+	 */
+	public function testAPayloadEntryWithABasesFieldChangesNothing(): void {
+		$entities = array_map(
+			static fn (array $entity): array => ($entity + ['bases' => ['9.9.9z']]),
+			self::entities()
+		);
+		$handler = $this->handler(anonymisationRows: [self::row(value: 'Maria Bakker', bases: null), self::row(value: 'NL91ABNA0417164300', bases: null)]);
+		foreach (['insert', 'update', 'insertOrUpdate', 'insertBatch', 'updateDecisionMetadata', 'linkDecision'] as $write) {
+			$this->relations->expects($this->never())->method($write);
+		}
+
+		$this->relations->expects($this->once())->method('markAsAnonymizedWithPlaceholders')->with(
+			42,
+			$this->callback(static fn (array $placeholders): bool => str_contains(implode('|', $placeholders), '9.9.9z') === false)
+		);
+
+		$handler->anonymize(request: new DocumentAnonymisationRequest(node: $this->node(name: 'brief.txt', content: self::SENTENCE, mime: 'text/plain'), entities: $entities));
+
+		$this->assertSame('Brief aan [PERSOON: 1] over rekening [IBAN: 2].', $this->written['brief_anonymized.txt']);
+	}//end testAPayloadEntryWithABasesFieldChangesNothing()
+
 	public function testAGroundIsPrintedInThePlaceholder(): void {
 		$handler = $this->handler(anonymisationRows: [self::row(value: 'Maria Bakker', bases: ['5.1.2e']), self::row(value: 'Maria Bakker', bases: ['5.1.2e', '5.1.1d'])]);
 
@@ -269,12 +334,22 @@ class PlaceholderGroundTest extends TestCase {
 		$this->assertSame([501 => '[PERSOON: 1; 5.1.2e, 5.1.1d]', 502 => '[IBAN: 2]'], $handler->getLastPlaceholderMap());
 	}//end testAGroundIsPrintedInThePlaceholder()
 
+	/**
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#scenario-no-ground-no-change
+	 *
+	 * @return void
+	 */
 	public function testNoBasesKeepsThePlaceholder(): void {
 		$handler = $this->handler(anonymisationRows: [self::row(value: 'Maria Bakker', bases: null), self::row(value: 'NL91ABNA0417164300', bases: [])]);
 
 		$this->assertSame('Brief aan [PERSOON: 1] over rekening [IBAN: 2].', $this->anonymiseText(handler: $handler));
 	}//end testNoBasesKeepsThePlaceholder()
 
+	/**
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#scenario-an-iban-keeps-its-last-four-characters
+	 *
+	 * @return void
+	 */
 	public function testAMaskedValueCarriesItsGroundAfterIt(): void {
 		$handler = $this->handler(
 			anonymisationRows: [self::row(value: 'NL91ABNA0417164300', bases: ['5.1.2e'])],
@@ -285,6 +360,11 @@ class PlaceholderGroundTest extends TestCase {
 		$this->assertSame('**************4300 [5.1.2e]', $handler->getLastPlaceholderMap()[502]);
 	}//end testAMaskedValueCarriesItsGroundAfterIt()
 
+	/**
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#scenario-a-short-value-is-never-half-shown
+	 *
+	 * @return void
+	 */
 	public function testAMaskThatShowsTooMuchKeepsThePlaceholder(): void {
 		$handler = $this->handler(anonymisationRows: [], maskForms: ['IBAN' => ['form' => 'last', 'n' => 10]]);
 
@@ -307,6 +387,11 @@ class PlaceholderGroundTest extends TestCase {
 		$this->assertStringContainsString('Brief aan [PERSON: 1] over', $this->anonymiseText(handler: $handler));
 	}//end testAFailedGroundReadPrintsNoGround()
 
+	/**
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#scenario-the-residual-check-still-sees-a-leak
+	 *
+	 * @return void
+	 */
 	public function testTheResidualCheckParsesTheExtendedForm(): void {
 		$this->assertSame(['type' => 'PERSOON', 'id' => '1', 'grounds' => ['5.1.2e', '5.1.1d']], PlaceholderText::parse(placeholder: '[PERSOON: 1; 5.1.2e, 5.1.1d]'));
 		$this->assertSame(['type' => 'PERSOON', 'id' => '1', 'grounds' => []], PlaceholderText::parse(placeholder: '[PERSOON: 1]'));
@@ -337,7 +422,7 @@ class PlaceholderGroundTest extends TestCase {
 		$this->assertSame(['a b'], PlaceholderText::groundsOf(bases: ['a]b']), 'a bracket cannot end the placeholder');
 		$this->assertSame([], PlaceholderText::groundsOf(bases: null));
 		$this->assertSame([], PlaceholderText::groundsOf(bases: 'not json'));
-		$this->assertSame('[PERSOON: 1]', PlaceholderText::placeholder(label: 'PERSOON', number: '1', grounds: []));
+		$this->assertSame('[PERSOON: 1]', PlaceholderText::placeholder(entity: 'PERSOON: 1', grounds: []));
 		$this->assertSame('**43', PlaceholderText::masked(masked: '**43', grounds: []));
 	}//end testGroundsAreReadAsStored()
 

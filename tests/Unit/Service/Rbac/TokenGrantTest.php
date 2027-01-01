@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 declare(strict_types=1);
@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Rbac\TokenGrantUse;
 use OCA\OpenRegister\Service\Rbac\PermissionCatalogue;
+use OCA\OpenRegister\Service\Rbac\StoredTokenGrant;
 use OCA\OpenRegister\Service\Rbac\TokenGrant;
 use OCA\OpenRegister\Service\Rbac\TokenGrantReach;
 use OCA\OpenRegister\Service\Rbac\TokenGrantTerms;
@@ -226,9 +227,9 @@ class TokenGrantTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMalformedGrantIsNotAnAbsentOne(): void {
-		$this->assertNull(TokenGrant::fromStored(stored: null), 'absent means the token carries its holder\'s rights');
+		$this->assertNull(StoredTokenGrant::read(stored: null), 'absent means the token carries its holder\'s rights');
 
-		$broken = TokenGrant::fromStored(stored: 'this is not a grant');
+		$broken = StoredTokenGrant::read(stored: 'this is not a grant');
 		$this->assertNotNull($broken, 'a malformed grant is a grant, not an absence');
 		$this->assertTrue($broken->isEmpty(), 'and it permits nothing, so a typo cannot become an escalation');
 	}//end testAMalformedGrantIsNotAnAbsentOne()

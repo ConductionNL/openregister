@@ -29,6 +29,8 @@ use OCA\OpenRegister\Db\MagicMapper\ConditionGroup;
 use OCA\OpenRegister\Db\MagicMapper\ConditionGroupParser;
 use OCA\OpenRegister\Db\MagicMapper\ConditionLeaf;
 use OCA\OpenRegister\Exception\ConditionGroupException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -37,13 +39,13 @@ use ReflectionClass;
  * The parser turns `_where` into a validated tree with node paths, and refuses
  * a malformed one (design D-3) with the path of the row that failed.
  *
- * @covers \OCA\OpenRegister\Db\MagicMapper\ConditionGroupParser
- * @uses \OCA\OpenRegister\Db\MagicMapper\ConditionGroup
- * @uses \OCA\OpenRegister\Db\MagicMapper\ConditionLeaf
- * @uses \OCA\OpenRegister\Exception\ConditionGroupException
- *
- * @spec openspec/changes/list-query-condition-groups/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\ConditionGroupParser::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ConditionGroup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ConditionLeaf::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ConditionGroupException::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ConditionGroupParserTest extends TestCase {
 
 	/**
@@ -214,4 +216,20 @@ class ConditionGroupParserTest extends TestCase {
 
 		$this->assertSame($expected, $actual, 'ConditionGroupParser::OPERATORS drifted from the handler\'s COMPARISON_OPERATORS');
 	}//end testTheOperatorSetMatchesTheHandlersComparisonOperators()
+	public function testAChildThatIsNeitherGroupNorLeafIsRefusedAtItsPath(): void {
+		try {
+			$this->parser->parse(['type' => 'AND', 'children' => ['loose']]);
+			$this->fail('A scalar child was accepted.');
+		} catch (ConditionGroupException $e) {
+			$this->assertStringContainsString('A condition must be a group or a leaf.', $e->getMessage());
+			$this->assertSame('$.children[0]', $e->getPath());
+		}
+	}//end testAChildThatIsNeitherGroupNorLeafIsRefusedAtItsPath()
+
+	public function testAnOperatorThatIsNotTextIsNamedByItsType(): void {
+		$this->expectException(ConditionGroupException::class);
+		$this->expectExceptionMessage('"array" is not a condition operator.');
+
+		$this->parser->parse(['type' => 'AND', 'children' => [['field' => 'place', 'operator' => ['eq'], 'value' => 'x']]]);
+	}//end testAnOperatorThatIsNotTextIsNamedByItsType()
 }//end class

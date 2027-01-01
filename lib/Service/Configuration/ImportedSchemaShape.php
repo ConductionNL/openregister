@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Configuration;
 
-use OCA\OpenRegister\Service\Oas\OasRequestValidator;
+use OCA\OpenRegister\Service\Oas\OasRequestValidatorInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use stdClass;
@@ -39,7 +39,10 @@ final class ImportedSchemaShape
 	 * The minimal shape every imported schema must have.
 	 *
 	 * Deliberately permissive: only what would fail downstream is refused (not
-	 * an object, no `properties`, `properties` of the wrong type). The full
+	 * an object, no `properties`, `properties` neither a map nor empty). A null
+	 * `title`, `description` or `slug` and an empty `properties` (`[]` after
+	 * JSON decoding) pass, because OpenRegister's own export writes them so;
+	 * the slug check refuses a missing slug on its own. The full
 	 * OpenAPI 3.1 meta-schema in `lib/Service/Resources/meta/` would over-reject,
 	 * because register schemas are JSON Schema with extensions, not OAS documents.
 	 *
@@ -49,10 +52,12 @@ final class ImportedSchemaShape
 		'type' => 'object',
 		'required' => ['properties'],
 		'properties' => [
-			'title' => ['type' => 'string'],
-			'description' => ['type' => 'string'],
-			'slug' => ['type' => 'string'],
-			'properties' => ['type' => 'object'],
+			'title' => ['type' => ['string', 'null']],
+			'description' => ['type' => ['string', 'null']],
+			'slug' => ['type' => ['string', 'null']],
+			// An empty `properties` map decodes from JSON as `[]`, a list;
+			// OpenRegister's own export writes a schema without properties so.
+			'properties' => ['anyOf' => [['type' => 'object'], ['type' => 'array', 'maxItems' => 0]]],
 			'required' => ['type' => 'array', 'items' => ['type' => 'string']],
 		],
 	];
@@ -60,11 +65,11 @@ final class ImportedSchemaShape
 	/**
 	 * Constructor.
 	 *
-	 * @param OasRequestValidator|null $validator The shape validator; null stands the shape check down.
+	 * @param OasRequestValidatorInterface|null $validator The shape validator; null stands the shape check down.
 	 * @param LoggerInterface          $logger    The logger.
 	 */
 	public function __construct(
-		private readonly ?OasRequestValidator $validator,
+		private readonly ?OasRequestValidatorInterface $validator,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -142,7 +147,10 @@ final class ImportedSchemaShape
 	}//end missingSlugMessage()
 
 	/**
-	 * Give an imported property an array shape, a title, a type and object-typed empty configurations.
+	 * Give an imported property an array shape, a title and object-typed empty configurations.
+	 *
+	 * A property without a type keeps none (schema-import: an untyped property stays untyped); one with
+	 * only a `format` is typed `string`, the type every format belongs to.
 	 *
 	 * Empty `objectConfiguration` / `fileConfiguration` maps decode from JSON
 	 * as `[]` and are turned back into objects. The binary-ish formats
@@ -161,10 +169,31 @@ final class ImportedSchemaShape
 			$property['title'] = $key;
 		}
 
-		$property['type'] ??= 'string';
-
-		return $this->withCleanedItems(property: $this->cleanedDefinition(definition: $property));
+		return $this->withCleanedItems(property: $this->cleanedDefinition(definition: self::withDeclaredType(property: $property)));
 	}//end normalisedProperty()
+
+	/**
+	 * A property's type as it declares it: an undeclared type stays undeclared, so a
+	 * property whose values have several shapes is not narrowed. A null type declares
+	 * nothing; a `format` is a string format, so it keeps implying `string`.
+	 *
+	 * @param array $property The property definition.
+	 *
+	 * @return array The property, with a null type dropped and a format-only property typed `string`.
+	 *
+	 * @spec openspec/specs/schema-import/spec.md
+	 */
+	private static function withDeclaredType(array $property): array {
+		if (array_key_exists('type', $property) === true && $property['type'] === null) {
+			unset($property['type']);
+		}
+
+		if (isset($property['type']) === false && isset($property['format']) === true) {
+			$property['type'] = 'string';
+		}
+
+		return $property;
+	}//end withDeclaredType()
 
 	/**
 	 * A property with its `items`, when it has any, in array form and cleaned.

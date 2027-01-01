@@ -25,6 +25,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\LanguageServiceInterface;
+
 /**
  * Request-scoped service for language negotiation.
  *
@@ -75,7 +77,7 @@ class LanguageService implements LanguageServiceInterface {
 	 *
 	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-1
 	 */
-	private string $requestedLanguageSource = 'default';
+	private string $requestedSource = 'default';
 
 	/**
 	 * Optional BCP-47 target language for write requests, read from the
@@ -98,6 +100,7 @@ class LanguageService implements LanguageServiceInterface {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function setPreferredLanguage(string $language): void {
 		$this->preferredLanguage = $language;
 	}//end setPreferredLanguage()
@@ -107,6 +110,7 @@ class LanguageService implements LanguageServiceInterface {
 	 *
 	 * @return string The BCP 47 language code
 	 */
+	#[\Override]
 	public function getPreferredLanguage(): string {
 		return $this->preferredLanguage;
 	}//end getPreferredLanguage()
@@ -118,6 +122,7 @@ class LanguageService implements LanguageServiceInterface {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function setAcceptedLanguages(array $languages): void {
 		$this->acceptedLanguages = $languages;
 	}//end setAcceptedLanguages()
@@ -127,6 +132,7 @@ class LanguageService implements LanguageServiceInterface {
 	 *
 	 * @return string[] Array of BCP 47 language codes
 	 */
+	#[\Override]
 	public function getAcceptedLanguages(): array {
 		return $this->acceptedLanguages;
 	}//end getAcceptedLanguages()
@@ -138,6 +144,7 @@ class LanguageService implements LanguageServiceInterface {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function setReturnAllTranslations(bool $returnAll): void {
 		$this->returnAll = $returnAll;
 	}//end setReturnAllTranslations()
@@ -149,6 +156,7 @@ class LanguageService implements LanguageServiceInterface {
 	 *
 	 * @spec exclude Trivial boolean getter for the request-scoped returnAll flag; no business logic.
 	 */
+	#[\Override]
 	public function shouldReturnAllTranslations(): bool {
 		return $this->returnAll;
 	}//end shouldReturnAllTranslations()
@@ -160,6 +168,7 @@ class LanguageService implements LanguageServiceInterface {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function setFallbackUsed(bool $fallback): void {
 		$this->fallbackUsed = $fallback;
 	}//end setFallbackUsed()
@@ -169,6 +178,7 @@ class LanguageService implements LanguageServiceInterface {
 	 *
 	 * @return bool True if the served language differs from the requested one
 	 */
+	#[\Override]
 	public function isFallbackUsed(): bool {
 		return $this->fallbackUsed;
 	}//end isFallbackUsed()
@@ -182,12 +192,13 @@ class LanguageService implements LanguageServiceInterface {
 	 *
 	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-1
 	 */
+	#[\Override]
 	public function setRequestedLanguageSource(string $source): void {
 		if (in_array($source, ['query', 'header', 'default'], true) === false) {
 			return;
 		}
 
-		$this->requestedLanguageSource = $source;
+		$this->requestedSource = $source;
 	}//end setRequestedLanguageSource()
 
 	/**
@@ -197,8 +208,9 @@ class LanguageService implements LanguageServiceInterface {
 	 *
 	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-1
 	 */
+	#[\Override]
 	public function getRequestedLanguageSource(): string {
-		return $this->requestedLanguageSource;
+		return $this->requestedSource;
 	}//end getRequestedLanguageSource()
 
 	/**
@@ -214,6 +226,7 @@ class LanguageService implements LanguageServiceInterface {
 	 *
 	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
 	 */
+	#[\Override]
 	public function setTargetLanguage(?string $language): void {
 		if ($language === null || trim($language) === '') {
 			$this->targetLanguage = null;
@@ -230,6 +243,7 @@ class LanguageService implements LanguageServiceInterface {
 	 *
 	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
 	 */
+	#[\Override]
 	public function getTargetLanguage(): ?string {
 		return $this->targetLanguage;
 	}//end getTargetLanguage()
@@ -237,9 +251,9 @@ class LanguageService implements LanguageServiceInterface {
 	/**
 	 * Resolve the best matching language for a register.
 	 *
-	 * Matches the request's accepted languages against a register's
-	 * available languages, returning the best match or the register's
-	 * default language as fallback.
+	 * Matches the language a query parameter asked for, then the request's
+	 * accepted languages, against a register's available languages,
+	 * returning the best match or the register's default language as fallback.
 	 *
 	 * @param array $registerLanguages Array of language codes from the register
 	 *
@@ -249,12 +263,13 @@ class LanguageService implements LanguageServiceInterface {
 	 *       register's available languages in priority order, with base-language fallback and register-default
 	 *       fallback flagged as fallbackUsed)
 	 */
+	#[\Override]
 	public function resolveLanguageForRegister(array $registerLanguages): string {
 		if (empty($registerLanguages) === true) {
 			return $this->preferredLanguage;
 		}
 
-		$match = $this->matchAcceptedLanguage(registerLanguages: $registerLanguages);
+		$match = ($this->matchQueryLanguage(registerLanguages: $registerLanguages) ?? $this->matchAcceptedLanguage(registerLanguages: $registerLanguages));
 		if ($match !== null) {
 			return $match;
 		}
@@ -263,6 +278,32 @@ class LanguageService implements LanguageServiceInterface {
 		$this->fallbackUsed = true;
 		return $registerLanguages[0];
 	}//end resolveLanguageForRegister()
+
+	/**
+	 * The language `?_lang=` / `?language=` asked for, when the register offers it.
+	 *
+	 * The query parameter wins over Accept-Language, so it is tried first, as-is
+	 * and then as its lower-cased base language.
+	 *
+	 * @param array $registerLanguages Array of language codes from the register
+	 *
+	 * @return string|null The match, or null without a query language the register offers
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md
+	 */
+	private function matchQueryLanguage(array $registerLanguages): ?string {
+		if ($this->requestedSource !== 'query') {
+			return null;
+		}
+
+		foreach ([$this->preferredLanguage, strtolower(explode('-', $this->preferredLanguage)[0])] as $candidate) {
+			if (in_array($candidate, $registerLanguages, true) === true) {
+				return $candidate;
+			}
+		}
+
+		return null;
+	}//end matchQueryLanguage()
 
 	/**
 	 * The first accepted language a register offers, in priority order.
@@ -301,7 +342,10 @@ class LanguageService implements LanguageServiceInterface {
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md#the-api-must-support-language-negotiation-via-accept-language-header (parses the Accept-Language
 	 *       header per RFC 9110, ordering language tags by descending q-value then appearance)
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AcceptLanguageHeader is a stateless helper over its arguments; there is nothing to inject.
 	 */
+	#[\Override]
 	public static function parseAcceptLanguageHeader(string $headerValue): array {
 		return AcceptLanguageHeader::ranked(headerValue: $headerValue);
 	}//end parseAcceptLanguageHeader()

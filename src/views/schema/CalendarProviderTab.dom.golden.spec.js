@@ -15,14 +15,30 @@ jest.mock('@nextcloud/l10n', () => ({
 }))
 jest.mock('../../store/store.js', () => ({ schemaStore: { saveSchema: jest.fn() } }))
 jest.mock('@nextcloud/vue', () => ({ __esModule: true }))
-jest.mock('vue-material-design-icons/Circle.vue', () => ({ __esModule: true, default: mockStub('CircleIcon') }))
-jest.mock('vue-material-design-icons/ContentSave.vue', () => ({ __esModule: true, default: mockStub('ContentSave') }))
+jest.mock('vue-material-design-icons/Circle.vue', () => ({
+	__esModule: true,
+	default: mockStub('CircleIcon'),
+}))
+jest.mock('vue-material-design-icons/ContentSave.vue', () => ({
+	__esModule: true,
+	default: mockStub('ContentSave'),
+}))
 
 const SCHEMA = {
 	id: 7,
 	title: 'Meetings',
-	properties: { start: { type: 'string', format: 'date-time' }, place: { type: 'string' } },
-	configuration: { calendarProvider: { enabled: true, displayName: 'Meetings', dtstart: 'start', titleTemplate: '{title}' } },
+	properties: {
+		start: { type: 'string', format: 'date-time' },
+		place: { type: 'string' },
+	},
+	configuration: {
+		calendarProvider: {
+			enabled: true,
+			displayName: 'Meetings',
+			dtstart: 'start',
+			titleTemplate: '{title}',
+		},
+	},
 }
 
 describe('CalendarProviderTab', () => {
@@ -51,10 +67,20 @@ function mockStub(name) {
 		inheritAttrs: false,
 		setup(props, { attrs, slots }) {
 			return () => {
-				const plain = Object.fromEntries(Object.entries(attrs).filter(([key]) => !/^on[A-Z]/.test(key)))
-				const listeners = Object.keys(attrs).filter((key) => /^on[A-Z]/.test(key))
+				const plain = Object.fromEntries(
+					Object.entries(attrs).filter(([key]) => !/^on[A-Z]/.test(key)),
+				)
+				const listeners = Object.keys(attrs).filter((key) =>
+					/^on[A-Z]/.test(key),
+				)
 				if (listeners.length) plain['data-on'] = listeners.join(' ')
-				return h(`x-${name}`, plain, Object.entries(slots).map(([slot, fill]) => h(`slot-${slot}`, fill())))
+				return h(
+					`x-${name}`,
+					plain,
+					Object.entries(slots).map(([slot, fill]) =>
+						h(`slot-${slot}`, fill()),
+					),
+				)
 			}
 		},
 	}
@@ -68,14 +94,28 @@ function mockStub(name) {
  * @return {object} The tab with stand-in components
  */
 function withStubs(component) {
-	const library = ['NcButton', 'NcCheckboxRadioSwitch', 'NcColorPicker', 'NcLoadingIcon', 'NcSelect', 'NcTextField']
+	const library = [
+		'NcButton',
+		'NcCheckboxRadioSwitch',
+		'NcColorPicker',
+		'NcLoadingIcon',
+		'NcSelect',
+		'NcTextField',
+	]
 	const stubs = Object.fromEntries(library.map((name) => [name, mockStub(name)]))
 	const components = Object.fromEntries(
-		Object.entries(component.components).map(([name, value]) => [name, stubs[name] || value]),
+		Object.entries(component.components).map(([name, value]) => [
+			name,
+			stubs[name] || value,
+		]),
 	)
 	const save = components.SaveButton
 	if (save) {
-		save.components = { ...save.components, NcButton: stubs.NcButton, NcLoadingIcon: stubs.NcLoadingIcon }
+		save.components = {
+			...save.components,
+			NcButton: stubs.NcButton,
+			NcLoadingIcon: stubs.NcLoadingIcon,
+		}
 	}
 	return {
 		...component,

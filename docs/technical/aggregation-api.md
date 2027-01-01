@@ -33,6 +33,7 @@ GET /api/objects/aggregations/{register}/{schema}/timeseries
 | `interval` | no | One of `MINUTE`, `HOUR`, `DAY`, `WEEK`, `MONTH`, `QUARTER`, `YEAR`. When set, the field is time-bucketed via Postgres `date_trunc()`. When absent, the field is grouped categorically. |
 | `from` | required when `interval` set | ISO-8601 lower bound, inclusive. |
 | `to` | required when `interval` set | ISO-8601 upper bound, exclusive. |
+| `dateField` | no | Without `interval`: a declared `date` or `date-time` property (or `_created`, `_updated`, `_deleted_at`). Only objects whose `dateField` lies in `[from, to)` are counted, and `from`/`to` become required. An object with no value in `dateField` lies in no period. Refused together with `interval` (the period then applies to `field`), and refused when `filter` already matches or bounds the same field. Without `dateField`, `from`/`to` have no effect on a categorical count. |
 | `metric` | no | One of `count`, `sum`, `avg`, `min`, `max`. Default `count`. |
 | `metricField` | required when `metric != count` | Field to aggregate over. MUST be a declared schema property. |
 | `filter[...]` | no | Reuses the existing object-collection filter vocabulary (`filter[status]=active`, `filter[duration][gte]=10`). |
@@ -62,6 +63,33 @@ Bucketing by `MINUTE` or `HOUR` requires the field's JSON-Schema `format` to be 
 ### Empty buckets
 
 Buckets with zero rows are **omitted** from the response — `GROUP BY` does not emit empty groups. The client fills empties at render time. See [issue #1607](https://github.com/ConductionNL/openregister/issues/1607) for cumulative / windowed series.
+
+### The report contract
+
+A report that ships with an app (a versioned report definition, such as launchpad's report library) may rely on this subset of the endpoint, and on nothing else of it:
+
+- `metric=count`, optionally grouped by one `field`, without `interval`.
+- `filter[...]` in the object-collection vocabulary.
+- An optional period: `dateField` with `from` (inclusive) and `to` (exclusive).
+- The objects with no value for the group field are **one group with key `null`**, counted, never dropped. An empty string is a value and stays its own group.
+- The answer is `{ groups: [{ key, value }], backend, cached }`, with `value` an integer.
+- The caller's `list` RBAC verdict and the active organisation's tenancy apply before anything is counted, exactly as for `findAll()`.
+
+The same subset is reachable in-process through `AggregationRunner::runAdhocByRef()` with an `AggregationQuery` built by `TimeseriesRequestValidator::validate()`.
+
+`tests/Unit/Service/Aggregation/AggregationReportContractTest.php` pins it on the native and the PHP path. A change to this request or response shape is a breaking change and follows openregister's deprecation rule: the old spelling keeps working through the deprecation period.
+
+Everything else (`sum`/`avg`/`min`/`max`, multi-field grouping, interval buckets, `cumulative`) stays available, but a shipped report should not build on it. It carries no such promise.
+
+### Binding a period into a named aggregation
+
+A named aggregation (`GET /api/objects/aggregations/{register}/{schema}/{name}`) can leave the date range to the caller. Declare `@period.from` and `@period.to` as values in its filter:
+
+```json
+{"orderDate": {"gte": "@period.from", "lt": "@period.to"}}
+```
+
+The caller then passes `period[from]=2026-01-01&period[to]=2026-04-01`. Each bound is an ISO-8601 date or date-time and is placed in the filter as a value, never spliced into SQL. A bound that is not ISO-8601, or a declared placeholder with no bound, answers `400` naming `period.from` or `period.to`; the filter is never dropped or widened. Two periods never share a cache entry. The placeholders work in the aggregation's own `filter`, not in a cross-schema `from` aggregation or a join filter.
 
 ### Status codes
 
@@ -144,6 +172,7 @@ same native-or-fallback dispatch the REST/GraphQL surfaces use.
 
 ```php
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
+use OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 
 // 1. DI-resolve the runner (constructor inject it in your service).
@@ -162,7 +191,9 @@ $query = AggregationQuery::create(
         'status' => ['notIn' => ['cancelled', 'draft']],
         'createdAt' => ['gte' => '$startOfMonth'],   // placeholders are resolved
     ],
-    groupBy: ['field' => 'costCenter'],  // optional — omit for a single scalar
+    layout: new AggregationLayout(       // optional — omit for a single scalar
+        groupBy: ['field' => 'costCenter'],  // also: dateBucket, metrics, cumulative
+    ),
 );
 
 $result = $this->aggregationRunner->runAdhocByRef(

@@ -42,8 +42,11 @@ use OCA\OpenRegister\Db\MagicMapper\SortRequest;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Service\Search\TextSearchConfiguration;
 use ReflectionMethod;
 use ReflectionProperty;
 use OCA\OpenRegister\Search\Service\Search\PropertySearchProfile;
@@ -52,16 +55,60 @@ use OCA\OpenRegister\Search\Service\Search\PropertySearchProfile;
  * Where folding is available a search compares folded text on the UNION path,
  * the QueryBuilder path and the fuzzy arm; `_accents=exact` and an unavailable
  * fold keep the historical SQL.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
- * @covers \OCA\OpenRegister\Db\MagicMapper\SearchLeaf
- * @covers \OCA\OpenRegister\Db\MagicMapper\SearchLeafScope
- * @uses   \OCA\OpenRegister\Db\MagicMapper\SearchFolding
- * @uses   \OCA\OpenRegister\Db\MagicMapper\AccentFoldingSetting
- * @uses   \OCA\OpenRegister\Db\MagicMapper\SortRequest
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\SearchLeaf::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\SearchLeafScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchFolding::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\AccentFoldingSetting::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SortRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ConditionSqlRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\DeletedLens::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\DraftListRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\LifecycleColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicReadTable::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\NestedPathFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrganisationBoundary::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacAccessCall::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ReadPosture::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchLeafRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchTermRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TableFilterRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\WhereClauseRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\PropertySearchProfile::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftListLens::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftListing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftStatusPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PreservedListLens::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PreservedListing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchGrammar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchTermLiteral::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchTermNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchTermParser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchTermSqlCompiler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchTokenStream::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\TokenizeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SchemaTypeConverter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchCore::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\ArchivedLens::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchTables::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrganisationBoundaryRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchedProperty::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\TmloFilterSql::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\EnabledAnnotation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Search\SearchTermTokenizer::class)]
 class MagicSearchHandlerAccentFoldingTest extends TestCase {
 
 	/**
@@ -187,12 +234,47 @@ class MagicSearchHandlerAccentFoldingTest extends TestCase {
 	}//end testSearchFoldingAnswers()
 
 	/**
+	 * `_accents=exact` also drops the stemmed match: a language's stemmer folds
+	 * accents itself, so it would still find "Café" for `cafe`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 */
+	public function testExactAccentsDropsTheStemmedMatch(): void {
+		$textSearch = $this->createMock(TextSearchConfiguration::class);
+		$textSearch->method('configured')->willReturn('dutch');
+
+		$handler = new MagicSearchHandler(
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $this->createMock(IDBConnection::class),
+				logger: $this->createMock(LoggerInterface::class),
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: $this->createMock(DateTimeNormalizer::class)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			),
+			settings: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings(
+				textSearch: $textSearch
+			)
+		);
+		$method = new ReflectionMethod(MagicSearchHandler::class, 'stemmingConfiguration');
+
+		$this->assertSame('dutch', $method->invoke($handler, true, ['_search' => 'cafe']));
+		$this->assertNull($method->invoke($handler, true, ['_search' => 'cafe', '_accents' => 'exact']));
+		$this->assertNull($method->invoke($handler, false, ['_search' => 'cafe']));
+	}//end testExactAccentsDropsTheStemmedMatch()
+
+	/**
 	 * An administrator who switched folding off gets the historical comparison
 	 * even where the database could fold; switched on, it folds.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
 	public function testSwitchedOffFoldingKeepsTheHistoricalComparison(): void {
 		$off = $this->createMock(IAppConfig::class);
@@ -210,7 +292,7 @@ class MagicSearchHandlerAccentFoldingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-object-search-ignores-accents-where-the-database-supports-it
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-object-search-ignores-accents-where-the-database-supports-it
 	 */
 	public function testTheRelevanceOrderScoresFoldedText(): void {
 		$handler = $this->handler(isPostgres: true, available: true, fuzzy: true);
@@ -234,6 +316,42 @@ class MagicSearchHandlerAccentFoldingTest extends TestCase {
 		$sort->folding = null;
 		$this->assertSame('similarity(t._name::text, :term)', (string) $method->invoke($handler, $qb, $sort));
 	}//end testTheRelevanceOrderScoresFoldedText()
+
+	/**
+	 * Without pg_trgm the `_relevance` sort is skipped silently: no expression, no error.
+	 *
+	 * @return void
+	 */
+	public function testTheRelevanceOrderIsSkippedWithoutPgTrgm(): void {
+		$method = new ReflectionMethod(MagicSearchHandler::class, 'relevanceSortExpression');
+		$qb     = $this->createMock(IQueryBuilder::class);
+		$qb->expects($this->never())->method('createFunction');
+
+		$sort = new SortRequest(order: ['_relevance' => 'DESC'], schema: $this->schema());
+		$sort->searchTerm = 'overlast';
+
+		$this->assertNull($method->invoke($this->handler(isPostgres: false, available: false), $qb, $sort));
+	}//end testTheRelevanceOrderIsSkippedWithoutPgTrgm()
+
+	/**
+	 * The `_relevance` column of a fuzzy search scores folded text when the
+	 * search folds, and the plain trigram similarity when it does not, the
+	 * same expression the relevance order uses.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-object-search-ignores-accents-where-the-database-supports-it
+	 */
+	public function testTheRelevanceColumnScoresFoldedText(): void {
+		$handler = $this->handler(isPostgres: true, available: true, fuzzy: true);
+		$method  = new ReflectionMethod(MagicSearchHandler::class, 'relevanceScore');
+
+		$this->assertSame(
+			'similarity(openregister_fold(t._name::text), openregister_fold(:term))',
+			$method->invoke($handler, ':term', $handler->searchFolding(query: []))
+		);
+		$this->assertSame('similarity(t._name::text, :term)', $method->invoke($handler, ':term', null));
+	}//end testTheRelevanceColumnScoresFoldedText()
 
 	/**
 	 * The UNION-path conditions for one search.
@@ -317,15 +435,23 @@ class MagicSearchHandlerAccentFoldingTest extends TestCase {
 		$organisation->method('resolveOrganizationScope')->willReturn(['mode' => MagicOrganizationHandler::SCOPE_ALL]);
 
 		$handler = new MagicSearchHandler(
-			$db,
-			$this->createMock(LoggerInterface::class),
-			$rbac,
-			$organisation,
-			new SchemaTypeConverter(),
-			$this->createMock(DateTimeNormalizer::class),
-			relatedRows: $this->createMock(RelatedRowQueryApplier::class),
-			appConfig: $appConfig,
-			searchProfile: new PropertySearchProfile()
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: $this->createMock(LoggerInterface::class),
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: $this->createMock(DateTimeNormalizer::class)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $rbac,
+				organizationHandler: $organisation,
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			),
+			columns: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns(
+				searchProfile: new PropertySearchProfile()
+			),
+			settings: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings(
+				appConfig: $appConfig
+			)
 		);
 
 		$trgm = new MagicPgTrgmProbe($this->createMock(IDBConnection::class), $this->createMock(LoggerInterface::class));

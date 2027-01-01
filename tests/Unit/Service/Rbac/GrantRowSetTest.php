@@ -24,11 +24,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Rbac\GrantRowSet;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\GrantRowSet
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\GrantRowSet::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class GrantRowSetTest extends TestCase {
 
 	private function row(array $overrides = []): array {
@@ -89,6 +90,64 @@ class GrantRowSetTest extends TestCase {
 		$set->fold($this->row(['role' => 'editor']));
 
 		$this->assertCount(5, $set->rows());
+	}
+
+	public function testRuleRowsForOnePrincipalFoldIntoOneRowAtTheWidestLevel(): void {
+		$set = new GrantRowSet([]);
+		$group = ['type' => 'group', 'id' => 'juristen'];
+		$rule  = ['origin' => 'rule', 'principal' => $group, 'relative' => false];
+		$set->fold($this->row($rule + ['level' => 'schema', 'verbs' => ['read'], 'matchedOn' => ['caseType']]));
+		$set->fold($this->row($rule + ['level' => 'register', 'verbs' => ['read', 'update'], 'matchedOn' => []]));
+		$set->fold($this->row($rule + ['level' => 'object', 'verbs' => ['delete'], 'matchedOn' => []]));
+
+		$rows = array_values($set->rows());
+		$this->assertCount(1, $rows);
+		$this->assertSame('register', $rows[0]['level']);
+		$this->assertSame('rule:register:group:juristen', $rows[0]['id']);
+		$this->assertSame(['read', 'update', 'delete'], $rows[0]['verbs']);
+		$this->assertSame(['caseType'], $rows[0]['matchedOn']);
+	}
+
+	public function testAFoldedRuleRowTakesTheRoleOfItsWidestEntry(): void {
+		$set = new GrantRowSet([]);
+		$user = ['type' => 'user', 'id' => 'bob'];
+		$set->fold($this->row(['origin' => 'rule', 'level' => 'register', 'role' => 'lead', 'principal' => $user]));
+		$set->fold($this->row(['origin' => 'rule', 'level' => 'schema', 'role' => 'editor', 'principal' => $user]));
+
+		$rows = array_values($set->rows());
+		$this->assertCount(1, $rows);
+		$this->assertSame('register', $rows[0]['level']);
+		$this->assertSame('lead', $rows[0]['role']);
+		$this->assertSame('rule:register:user:bob:lead', $rows[0]['id']);
+	}
+
+	public function testOnAnEqualLevelARoleFillsAnEmptyOneButNeverReplacesOne(): void {
+		$set = new GrantRowSet([]);
+		$user = ['type' => 'user', 'id' => 'bob'];
+		$set->fold($this->row(['origin' => 'rule', 'level' => 'schema', 'role' => null, 'principal' => $user]));
+		$set->fold($this->row(['origin' => 'rule', 'level' => 'schema', 'role' => 'editor', 'principal' => $user]));
+		$set->fold($this->row(['origin' => 'rule', 'level' => 'schema', 'role' => 'lead', 'principal' => $user]));
+
+		$rows = array_values($set->rows());
+		$this->assertCount(1, $rows);
+		$this->assertSame('editor', $rows[0]['role']);
+		$this->assertSame('rule:schema:user:bob:editor', $rows[0]['id']);
+	}
+
+	public function testARuleRowAndAShareRowForOnePrincipalStayTwoRows(): void {
+		$set = new GrantRowSet([]);
+		$set->fold($this->row(['origin' => 'rule', 'level' => 'schema']));
+		$set->fold($this->row(['origin' => 'shared']));
+
+		$this->assertCount(2, $set->rows());
+	}
+
+	public function testARuleRowIsRelativeOnlyWhenEveryFoldedRuleIs(): void {
+		$set = new GrantRowSet([]);
+		$set->fold($this->row(['origin' => 'rule', 'level' => 'schema', 'relative' => true]));
+		$set->fold($this->row(['origin' => 'rule', 'level' => 'register', 'relative' => false]));
+
+		$this->assertFalse(array_values($set->rows())[0]['relative']);
 	}
 
 	public function testARuleRowGetsAnIdFromItsNonNullParts(): void {

@@ -120,6 +120,17 @@ class ToolRegistry implements ToolRegistryInterface {
 
 		$this->loaded = true;
 
+		$this->logLoaded();
+	}//end loadTools()
+
+	/**
+	 * Log how many tools the apps registered, and which.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/ai-mcp/spec.md
+	 */
+	private function logLoaded(): void {
 		$this->logger->info(
 			message: '[ToolRegistry] Loaded tools',
 			context: [
@@ -129,7 +140,7 @@ class ToolRegistry implements ToolRegistryInterface {
 				'tools' => array_keys($this->tools),
 			]
 		);
-	}//end loadTools()
+	}//end logLoaded()
 
 	/**
 	 * Register a tool
@@ -146,6 +157,7 @@ class ToolRegistry implements ToolRegistryInterface {
 	 *
 	 * @spec openspec/specs/ai-mcp/spec.md
 	 */
+	#[\Override]
 	public function registerTool(string $id, ToolInterface $tool, array $metadata): void {
 		$this->assertRegistrable(id: $id, metadata: $metadata);
 		$this->tools[$id] = ['tool' => $tool, 'metadata' => $metadata];
@@ -169,7 +181,7 @@ class ToolRegistry implements ToolRegistryInterface {
 	 * @throws InvalidArgumentException If the id is invalid or already registered, or metadata is incomplete.
 	 */
 	private function assertRegistrable(string $id, array $metadata): void {
-		if (preg_match('/^[a-z0-9_]+(\.[a-zA-Z0-9_]+)+$/', $id) === 0) {
+		if (preg_match('/^[a-z0-9_]+(\.[a-zA-Z0-9_]+)+$/D', $id) === 0) {
 			throw new InvalidArgumentException(
 				"Invalid tool ID format: {$id}. Must be 'app_name.tool_name' (dot-separated segments)"
 			);
@@ -234,6 +246,7 @@ class ToolRegistry implements ToolRegistryInterface {
 	 * @spec openspec/specs/ai-mcp/spec.md
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
+	#[\Override]
 	public function getAllTools(): array {
 		$this->loadTools();
 

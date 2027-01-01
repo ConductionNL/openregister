@@ -38,6 +38,7 @@ namespace OCA\OpenRegister\Search\Service\Aggregation;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\TimeseriesRequestValidatorInterface;
 
 /**
  * Validates the input shape of an ad-hoc timeseries aggregation request.
@@ -83,7 +84,9 @@ class TimeseriesRequestValidator implements TimeseriesRequestValidatorInterface 
 	 *   for the value object.
 	 *
 	 * @spec openspec/specs/aggregations-backend-native/spec.md
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-a-shipped-report-shall-be-able-to-rely-on-a-stable-count-by-aggregation
 	 */
+	#[\Override]
 	public function validate(array $input, Schema $schema): AggregationQuery {
 		$request = $this->validatedRequest(input: $input, schema: $schema);
 
@@ -92,11 +95,13 @@ class TimeseriesRequestValidator implements TimeseriesRequestValidatorInterface 
 		return AggregationQuery::create(
 			metric: $this->requestedMetric(input: $input),
 			field: $request->metricField,
-			filter: (array) ($input['filter'] ?? []),
-			groupBy: $request->groupBy,
-			dateBucket: $request->dateBucket,
-			metrics: $this->validatedMetrics(raw: ($input['metrics'] ?? null), allowed: $request->allowed),
-			cumulative: $this->validatedCumulative(input: $input, dateBucket: $request->dateBucket)
+			filter: (new TimeseriesDateRangeFilter())->apply(input: $input, schema: $schema),
+			layout: new AggregationLayout(
+				groupBy: $request->groupBy,
+				dateBucket: $request->dateBucket,
+				metrics: $this->validatedMetrics(raw: ($input['metrics'] ?? null), allowed: $request->allowed),
+				cumulative: $this->validatedCumulative(input: $input, dateBucket: $request->dateBucket)
+			)
 		);
 	}//end validate()
 
@@ -388,7 +393,7 @@ class TimeseriesRequestValidator implements TimeseriesRequestValidatorInterface 
 	 * @return string[] Allow-listed field names.
 	 */
 	private function allowedFields(Schema $schema): array {
-		$properties = ($schema->getProperties() ?? []);
+		$properties = $schema->getProperties();
 		$declared = array_keys($properties);
 		return array_merge($declared, self::METADATA_FIELDS);
 	}//end allowedFields()

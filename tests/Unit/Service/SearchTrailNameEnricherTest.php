@@ -18,11 +18,14 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\SearchTrail;
 use OCA\OpenRegister\Service\SearchTrailNameEnricher;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\SearchTrailNameEnricher
- */
+#[CoversClass(\OCA\OpenRegister\Service\SearchTrailNameEnricher::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SearchTrail::class)]
 class SearchTrailNameEnricherTest extends TestCase {
 
 	private function trail(?int $register, ?int $schema): SearchTrail {

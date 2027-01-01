@@ -24,8 +24,9 @@
 
 namespace OCA\OpenRegister\Service\Configuration;
 
-use OCA\OpenRegister\Service\Oas\OasRequestValidator;
-use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard;
+use OCA\OpenRegister\Kernel\Contracts\SchemaConfigurationCheckInterface;
+use OCA\OpenRegister\Service\Oas\OasRequestValidatorInterface;
+use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuardInterface;
 
 /**
  * The shape check, the shipped-schema guard and the flow and webhook install of an imported
@@ -38,17 +39,49 @@ final class SchemaImportSteps {
 	/**
 	 * Constructor.
 	 *
-	 * @param OasRequestValidator|null       $shapeValidator Validates a schema's shape at import time.
-	 * @param ShippedConfigurationGuard|null $shippedGuard   Keeps local changes to an app-shipped schema.
+	 * @param OasRequestValidatorInterface|null $shapeValidator Validates a schema's shape at import time.
+	 * @param ShippedConfigurationGuardInterface|null $shippedGuard   Keeps local changes to an app-shipped schema.
 	 * @param SchemaImportInstaller|null     $installer      Installs a schema's flows and webhooks when an
 	 *                                                       import fired no SchemaUpdatedEvent.
+	 * @param SchemaConfigurationCheckInterface|null $configurationCheck What a schema write stores a configuration as,
+	 *                                                                   for comparing an import with the stored schema.
 	 *
 	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
 	 */
 	public function __construct(
-		public readonly ?OasRequestValidator $shapeValidator = null,
-		public readonly ?ShippedConfigurationGuard $shippedGuard = null,
+		public readonly ?OasRequestValidatorInterface $shapeValidator = null,
+		public readonly ?ShippedConfigurationGuardInterface $shippedGuard = null,
 		public readonly ?SchemaImportInstaller $installer = null,
+		public readonly ?SchemaConfigurationCheckInterface $configurationCheck = null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The steps with the shape check on, as the app's import handler runs them.
+	 *
+	 * The validator comes from the container through its Kernel port, so the
+	 * import steps do not name Core's implementation.
+	 *
+	 * @param OasRequestValidatorInterface   $shapeValidator Validates a schema's shape at import time.
+	 * @param ShippedConfigurationGuardInterface|null $shippedGuard Keeps local changes to an app-shipped schema.
+	 * @param SchemaImportInstaller|null     $installer    Installs a schema's flows and webhooks.
+	 * @param SchemaConfigurationCheckInterface|null $configurationCheck What a schema write stores a configuration as.
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
+	 */
+	public static function checkingShape(
+		OasRequestValidatorInterface $shapeValidator,
+		?ShippedConfigurationGuardInterface $shippedGuard,
+		?SchemaImportInstaller $installer,
+		?SchemaConfigurationCheckInterface $configurationCheck = null,
+	): self {
+		return new self(
+			shapeValidator: $shapeValidator,
+			shippedGuard: $shippedGuard,
+			installer: $installer,
+			configurationCheck: $configurationCheck
+		);
+	}//end checkingShape()
 }//end class

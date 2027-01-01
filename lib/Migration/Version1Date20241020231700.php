@@ -30,6 +30,34 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20241020231700 extends SimpleMigrationStep {
 	/**
+	 * The openregister_audit_trails columns: name => [type, options]. `regsiter` is the column's name as shipped.
+	 */
+	private const AUDIT_TRAIL_COLUMNS = [
+		'id'         => [Types::INTEGER, ['autoincrement' => true, 'notnull' => true]],
+		'uuid'       => [Types::STRING, ['notnull' => false, 'length' => 255]],
+		'schema'     => [Types::INTEGER, ['notnull' => false]],
+		'regsiter'   => [Types::INTEGER, ['notnull' => false]],
+		'object'     => [Types::INTEGER, ['notnull' => true]],
+		'action'     => [Types::STRING, ['notnull' => true, 'default' => 'update']],
+		'changed'    => [Types::JSON, ['notnull' => true]],
+		'user'       => [Types::STRING, ['notnull' => true, 'length' => 255]],
+		'user_name'  => [Types::STRING, ['notnull' => true, 'length' => 255]],
+		'session'    => [Types::STRING, ['notnull' => true, 'length' => 255]],
+		'request'    => [Types::STRING, ['notnull' => false, 'length' => 255]],
+		'ip_address' => [Types::STRING, ['notnull' => false, 'length' => 255]],
+		'version'    => [Types::STRING, ['notnull' => false, 'length' => 255]],
+		'created'    => [Types::DATETIME, ['notnull' => true]],
+	];
+
+	/**
+	 * The openregister_audit_trails indexes: name => [columns, unique].
+	 */
+	private const AUDIT_TRAIL_INDEXES = [
+		'openregister_logs_user_index' => [['user'], false],
+		'openregister_logs_uuid_index' => [['uuid'], false],
+	];
+
+	/**
 	 * Execute actions before schema changes
 	 *
 	 * @param IOutput $output Output interface for migration progress
@@ -38,6 +66,7 @@ class Version1Date20241020231700 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function preSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 	}//end preSchemaChange()
 
@@ -50,6 +79,7 @@ class Version1Date20241020231700 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
@@ -57,28 +87,11 @@ class Version1Date20241020231700 extends SimpleMigrationStep {
 
 		$schema = $schemaClosure();
 
-		// Create the openregister_logs table.
+		// Create the audit trail table (its indexes keep their openregister_logs names).
 		if ($schema->hasTable('openregister_audit_trails') === false) {
-			$table = $schema->createTable('openregister_audit_trails');
-			$table->addColumn('id', Types::INTEGER, ['autoincrement' => true, 'notnull' => true]);
-			$table->addColumn('uuid', Types::STRING, ['notnull' => false, 'length' => 255]);
-			$table->addColumn('schema', Types::INTEGER, ['notnull' => false]);
-			$table->addColumn('regsiter', Types::INTEGER, ['notnull' => false]);
-			$table->addColumn('object', Types::INTEGER, ['notnull' => true]);
-			$table->addColumn('action', Types::STRING, ['notnull' => true, 'default' => 'update']);
-			$table->addColumn('changed', Types::JSON, ['notnull' => true]);
-			$table->addColumn('user', Types::STRING, ['notnull' => true, 'length' => 255]);
-			$table->addColumn('user_name', Types::STRING, ['notnull' => true, 'length' => 255]);
-			$table->addColumn('session', Types::STRING, ['notnull' => true, 'length' => 255]);
-			$table->addColumn('request', Types::STRING, ['notnull' => false, 'length' => 255]);
-			$table->addColumn('ip_address', Types::STRING, ['notnull' => false, 'length' => 255]);
-			$table->addColumn('version', Types::STRING, ['notnull' => false, 'length' => 255]);
-			$table->addColumn('created', Types::DATETIME, ['notnull' => true]);
-
-			$table->setPrimaryKey(['id']);
-			$table->addIndex(['user'], 'openregister_logs_user_index');
-			$table->addIndex(['uuid'], 'openregister_logs_uuid_index');
-		}//end if
+			$blueprint = new TableBlueprint(columns: self::AUDIT_TRAIL_COLUMNS, indexes: self::AUDIT_TRAIL_INDEXES);
+			$blueprint->createIn(schema: $schema, tableName: 'openregister_audit_trails');
+		}
 
 		// Update the openregister_objects table.
 		$table = $schema->getTable('openregister_objects');
@@ -98,6 +111,7 @@ class Version1Date20241020231700 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 	}//end postSchemaChange()
 }//end class

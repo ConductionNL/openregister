@@ -99,25 +99,47 @@ class FlowTriggerIndex implements FlowTriggerIndexInterface {
 			// rather than at each caller is what stops the two from drifting:
 			// the flow save path, the publish transaction and the upgrade
 			// back-fill all reach the index through this one method.
-			$triggers = $this->sources->derivation->objectTriggersOf(flow: $this->publishedFace(flow: $flow));
-
-			// A flow that derives NO object triggers must not be left with
-			// stale rows from a previous save — deleting the flow's last
-			// trigger node has to actually unsubscribe it.
-			return $this->mapper->replaceFor(
-				set: new FlowTriggerSet(flowUuid: $uuid, triggers: $this->canonical(triggers: $triggers), enabled: ($flow->getEnabled() === true))
-			);
+			return $this->replaceRows(flow: $flow, uuid: $uuid);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[FlowTriggerIndex] Could not index flow "' . $uuid . '": ' . $e->getMessage()
-					. '. The flow keeps its previous trigger rows and, if it has none, its columns still decide.',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'flow' => $uuid]
-			);
-
+			$this->logUnindexed(uuid: $uuid, error: $e);
 			return 0;
 		}//end try
-
 	}//end reindex()
+
+	/**
+	 * Log a flow whose trigger rows could not be replaced.
+	 *
+	 * @param string    $uuid  The flow uuid.
+	 * @param Throwable $error Why it failed.
+	 *
+	 * @return void
+	 */
+	private function logUnindexed(string $uuid, Throwable $error): void {
+		$this->logger->warning(
+			message: '[FlowTriggerIndex] Could not index flow "' . $uuid . '": ' . $error->getMessage()
+				. '. The flow keeps its previous trigger rows and, if it has none, its columns still decide.',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'flow' => $uuid]
+		);
+	}//end logUnindexed()
+
+	/**
+	 * Replace the flow's trigger rows with the ones its published version derives.
+	 *
+	 * A flow that derives NO object triggers must not be left with stale rows
+	 * from a previous save: deleting the flow's last trigger node has to
+	 * actually unsubscribe it.
+	 *
+	 * @param Flow   $flow The flow.
+	 * @param string $uuid Its uuid, trimmed.
+	 *
+	 * @return int The number of rows written.
+	 */
+	private function replaceRows(Flow $flow, string $uuid): int {
+		$triggers = $this->sources->derivation->objectTriggersOf(flow: $this->publishedFace(flow: $flow));
+		return $this->mapper->replaceFor(
+			set: new FlowTriggerSet(flowUuid: $uuid, triggers: $this->canonical(triggers: $triggers), enabled: ($flow->getEnabled() === true))
+		);
+	}//end replaceRows()
 
 	/**
 	 * The derived triggers, each register and schema resolved to its SLUG.
@@ -171,12 +193,7 @@ class FlowTriggerIndex implements FlowTriggerIndexInterface {
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
 	private function publishedFace(Flow $flow): Flow {
-		$carrier = new Flow();
-		$carrier->setUuid((string)$flow->getUuid());
-		$carrier->setEnabled($flow->getEnabled());
-		$carrier->setNodes([]);
-		$carrier->setEdges([]);
-
+		$carrier = self::emptyCarrier(flow: $flow);
 		if ($this->sources->published === null) {
 			return $carrier;
 		}
@@ -192,6 +209,22 @@ class FlowTriggerIndex implements FlowTriggerIndexInterface {
 		return $carrier;
 
 	}//end publishedFace()
+
+	/**
+	 * A flow with the uuid and the enabled flag of the given one, and no nodes or edges.
+	 *
+	 * @param Flow $flow The flow.
+	 *
+	 * @return Flow The empty carrier.
+	 */
+	private static function emptyCarrier(Flow $flow): Flow {
+		$carrier = new Flow();
+		$carrier->setUuid((string)$flow->getUuid());
+		$carrier->setEnabled($flow->getEnabled());
+		$carrier->setNodes([]);
+		$carrier->setEdges([]);
+		return $carrier;
+	}//end emptyCarrier()
 
 	/**
 	 * Drop a deleted flow's rows.
@@ -229,6 +262,7 @@ class FlowTriggerIndex implements FlowTriggerIndexInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-cutover-from-trigger-columns-to-trigger-nodes-must-be-proven-per-flow
 	 */
+	#[\Override]
 	public function rebuild(array $flows): array {
 		$written = [];
 		$unconverted = [];

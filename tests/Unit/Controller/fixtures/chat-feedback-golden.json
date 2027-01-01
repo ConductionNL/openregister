@@ -19,26 +19,20 @@
                 ]
             },
             {
-                "logger.error": [
-                    "[ChatController] Failed to save feedback",
-                    {
-                        "file": "ChatController.php",
-                        "conversationUuid": "conv-uuid",
-                        "messageId": 42,
-                        "error": "no conversation"
-                    }
+                "l10n.t": [
+                    "Conversation not found"
                 ]
             },
             {
                 "l10n.t": [
-                    "Failed to save feedback"
+                    "The requested conversation does not exist"
                 ]
             }
         ],
-        "status": 500,
+        "status": 404,
         "data": {
-            "error": "t:Failed to save feedback",
-            "message": "no conversation"
+            "error": "t:Conversation not found",
+            "message": "t:The requested conversation does not exist"
         }
     },
     "conversation of another user": {
@@ -207,7 +201,7 @@
                 "logger.info": [
                     "[ChatController] Message feedback updated",
                     {
-                        "file": "ChatController.php",
+                        "file": "ChatFeedbackWriter.php",
                         "feedbackId": 8,
                         "messageId": 42,
                         "type": "negative",
@@ -457,7 +451,7 @@
                 "logger.info": [
                     "[ChatController] Message feedback created",
                     {
-                        "file": "ChatController.php",
+                        "file": "ChatFeedbackWriter.php",
                         "feedbackId": 9,
                         "messageId": 42,
                         "type": "negative",
@@ -542,7 +536,7 @@
                 "logger.info": [
                     "[ChatController] Message feedback created",
                     {
-                        "file": "ChatController.php",
+                        "file": "ChatFeedbackWriter.php",
                         "feedbackId": 9,
                         "messageId": 42,
                         "type": "negative",
@@ -629,7 +623,7 @@
                 "logger.info": [
                     "[ChatController] Message feedback created",
                     {
-                        "file": "ChatController.php",
+                        "file": "ChatFeedbackWriter.php",
                         "feedbackId": 9,
                         "messageId": 42,
                         "type": "positive",

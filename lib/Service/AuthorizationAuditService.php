@@ -66,6 +66,7 @@ class AuthorizationAuditService implements RegisterAccessChangeLogInterface, Sch
 	 *
 	 * @spec exclude Facade plumbing: the value-object form of logSchemaAuthorizationChange.
 	 */
+	#[\Override]
 	public function recordSchemaChange(AuthorizationChange $change): void {
 		$this->logChange(
 			message: '[AuthorizationAudit] Schema authorization changed',
@@ -83,6 +84,7 @@ class AuthorizationAuditService implements RegisterAccessChangeLogInterface, Sch
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-register-level-authorization-cascade
 	 */
+	#[\Override]
 	public function recordRegisterChange(AuthorizationChange $change): void {
 		$this->logChange(
 			message: '[AuthorizationAudit] Register authorization changed',
@@ -101,6 +103,7 @@ class AuthorizationAuditService implements RegisterAccessChangeLogInterface, Sch
 	 *
 	 * @spec exclude Facade plumbing: a role-definition change on a register.
 	 */
+	#[\Override]
 	public function recordRoleChange(AuthorizationChange $change): void {
 		$this->logChange(
 			message: '[AuthorizationAudit] Role definitions changed',
@@ -164,11 +167,7 @@ class AuthorizationAuditService implements RegisterAccessChangeLogInterface, Sch
 	private function affectedSchemaCount(int $registerId): int {
 		$affectedSchemaCount = 0;
 		try {
-			$register = $this->registerMapper->find($registerId);
-			$schemas = $register->getSchemas();
-			if (is_array($schemas) === true) {
-				$affectedSchemaCount = count($schemas);
-			}
+			$affectedSchemaCount = count($this->registerMapper->find($registerId)->getSchemas());
 		} catch (\Throwable $e) {
 			// The count is informational; an unreadable register reports zero.
 			$this->runtime->logger->debug(

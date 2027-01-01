@@ -43,12 +43,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Audit;
 
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Db\MagicMapperInterface;
-use OCA\OpenRegister\Db\ObjectEntity;
-use Throwable;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 
 /**
  * Lists the audit trail within the reach of one caller.
@@ -94,20 +91,28 @@ class ReadableAuditTrailLister implements ReadableAuditTrailListerInterface {
 	public const WITHHELD_FIELDS = ['session', 'request', 'ipAddress'];
 
 	/**
+	 * Locates a batch's objects and redacts their rows.
+	 *
+	 * @var ReadableTrailBatchReader
+	 */
+	private readonly ReadableTrailBatchReader $batches;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param AuditTrailMapperInterface        $auditTrailMapper Reads the candidate rows.
-	 * @param MagicMapperInterface             $objectMapper     Locates an entry's object across the magic tables.
+	 * @param ObjectReaderInterface            $objectMapper     Locates an entry's object across the magic tables.
 	 * @param ObjectHistoryForReaders $history          Reads each object and redacts its entries as its history does,
 	 *                                                  and holds the rule on who may see read entries.
 	 * @param ReadableAuditCursor     $cursors          Seals the raw-trail offset a client is handed.
 	 */
 	public function __construct(
 		private readonly AuditTrailMapperInterface $auditTrailMapper,
-		private readonly MagicMapperInterface $objectMapper,
+		ObjectReaderInterface $objectMapper,
 		private readonly ObjectHistoryForReaders $history,
 		private readonly ReadableAuditCursor $cursors,
 	) {
+		$this->batches = new ReadableTrailBatchReader(objectMapper: $objectMapper, history: $history);
 	}//end __construct()
 
 	/**
@@ -132,6 +137,7 @@ class ReadableAuditTrailLister implements ReadableAuditTrailListerInterface {
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-is-readable-within-a-callers-own-scope
 	 */
+	#[\Override]
 	public function page(?string $userId, TrailPageOptions $options=new TrailPageOptions()): array {
 		$limit  = max(1, min($options->limit, self::MAX_LIMIT));
 		$cursor = $options->cursor;
@@ -151,13 +157,14 @@ class ReadableAuditTrailLister implements ReadableAuditTrailListerInterface {
 	/**
 	 * The query a page is walked under.
 	 *
-	 * @param array       $filters Column filters, as `AuditTrailMapper::findAll()` takes them.
+	 * @param array       $filters Column filters, as `AuditTrailMapperInterface::findAll()` takes them.
 	 * @param string|null $search  Optional free-text term.
 	 *
 	 * @return AuditTrailQuery The query, to hand to {@see page()}.
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-is-readable-within-a-callers-own-scope
 	 */
+	#[\Override]
 	public function query(array $filters = [], ?string $search = null): AuditTrailQuery {
 		return new AuditTrailQuery(filters: $filters, search: $search);
 	}//end query()
@@ -198,6 +205,8 @@ class ReadableAuditTrailLister implements ReadableAuditTrailListerInterface {
 	 * @param ReadableTrailRun $run The walk, starting at its offset.
 	 *
 	 * @return bool Whether the trail ended (exhausted).
+	 *
+	 * @SuppressWarnings(PHPMD.CountInLoopExpression) The counted list changes on every pass, so the count cannot be hoisted.
 	 */
 	private function walk(ReadableTrailRun $run): bool {
 		$start = $run->offset;
@@ -247,7 +256,7 @@ class ReadableAuditTrailLister implements ReadableAuditTrailListerInterface {
 	private function appliedFilters(array $filters): array {
 		return array_intersect_key(
 			$this->history->readerColumns(columns: $filters),
-			array_flip(AuditTrailMapper::QUERY_COLUMNS)
+			array_flip(AuditTrailMapperInterface::QUERY_COLUMNS)
 		);
 	}//end appliedFilters()
 
@@ -281,14 +290,14 @@ class ReadableAuditTrailLister implements ReadableAuditTrailListerInterface {
 	 * @return int How many rows were walked.
 	 */
 	private function takeReadable(ReadableTrailRun $run, array $batch): int {
-		$readable = $this->readerRows(batch: $batch);
+		$readable = $this->batches->readerBatch(batch: $batch);
 		$room = $run->room();
 		$consumed = 0;
 		$kept = 0;
 		foreach ($batch as $index => $entry) {
 			$consumed++;
-			$row = ($readable[$index] ?? null);
-			if ($row !== null && $this->shows(run: $run, entry: $entry) === true && $this->matches(run: $run, row: $row) === true) {
+			$row = $readable->row(index: $index);
+			if ($this->matches(run: $run, row: $row) === true && $this->shows(run: $run, entry: $entry) === true) {
 				$run->results[] = $row;
 				$kept++;
 			}
@@ -314,104 +323,20 @@ class ReadableAuditTrailLister implements ReadableAuditTrailListerInterface {
 	}//end shows()
 
 	/**
-	 * Whether a redacted row matches the walk's search; every row does when there is none.
+	 * Whether a candidate row is readable and matches the walk's search; every readable row does when there is none.
 	 *
-	 * @param ReadableTrailRun $run The walk.
-	 * @param array            $row The redacted row.
+	 * @param ReadableTrailRun          $run The walk.
+	 * @param array<string, mixed>|null $row The redacted row, or null when the reader may not read it.
 	 *
-	 * @return bool True when the row matches.
+	 * @return bool True when the row is readable and matches.
+	 *
+	 * @psalm-assert-if-true array<string, mixed> $row
 	 */
-	private function matches(ReadableTrailRun $run, array $row): bool {
+	private function matches(ReadableTrailRun $run, array|null $row): bool {
+		if ($row === null) {
+			return false;
+		}
+
 		return $run->search === '' || $this->history->matches(entry: $row, search: $run->search);
 	}//end matches()
-
-	/**
-	 * The rows of this batch the caller may read, redacted, by batch index.
-	 *
-	 * The objects are located in one cross-table lookup, and each object is
-	 * then read and its rows redacted once, however many rows point at it.
-	 * Soft-deleted objects are NOT included. An entry whose object is gone
-	 * stays on the admin surface, which is where the deletion itself is read.
-	 *
-	 * @param array<AuditTrail> $batch The candidate rows.
-	 *
-	 * @return array<int, array> The redacted readable rows, keyed by their index in the batch.
-	 */
-	private function readerRows(array $batch): array {
-		$groups = $this->indicesByObject(batch: $batch);
-		if ($groups === []) {
-			return [];
-		}
-
-		$rows = [];
-		foreach ($this->locate(uuids: array_keys($groups)) as $object) {
-			$indices = ($groups[(string)$object->getUuid()] ?? []);
-			unset($groups[(string)$object->getUuid()]);
-			$rows += $this->objectRows(object: $object, entries: array_intersect_key($batch, array_flip($indices)));
-		}
-
-		return $rows;
-	}//end readerRows()
-
-	/**
-	 * The live objects the batch points at, in one cross-table lookup.
-	 *
-	 * @param array<int, string> $uuids The object uuids.
-	 *
-	 * @return array The located objects; empty when the lookup fails.
-	 */
-	private function locate(array $uuids): array {
-		try {
-			return $this->objectMapper->findMultipleAcrossAllMagicTables(uuids: $uuids, includeDeleted: false);
-		} catch (Throwable $e) {
-			// Fail closed: an unresolvable batch means nothing is readable,
-			// which hides rows rather than showing them.
-			return [];
-		}
-	}//end locate()
-
-	/**
-	 * One object's rows of the batch, redacted as its history is, by batch index.
-	 *
-	 * @param ObjectEntity      $object  The located object; anything else is read as unreadable.
-	 * @param array<AuditTrail> $entries Its rows of the batch, keyed by batch index, in order.
-	 *
-	 * @return array<int, array> The redacted rows; empty when the object's rows cannot all be read.
-	 */
-	private function objectRows(mixed $object, array $entries): array {
-		if ($entries === []) {
-			return [];
-		}
-
-		try {
-			$redacted = $this->history->readerEntries(located: $object, rows: array_values($entries));
-		} catch (Throwable $e) {
-			return [];
-		}
-
-		if ($redacted === null || count($redacted) !== count($entries)) {
-			return [];
-		}
-
-		return array_combine(array_keys($entries), $redacted);
-	}//end objectRows()
-
-	/**
-	 * The batch indices of the rows, grouped by the object uuid they point at.
-	 *
-	 * @param array<AuditTrail> $batch The candidate rows.
-	 *
-	 * @return array<string, list<int>> The indices, by object uuid.
-	 */
-	private function indicesByObject(array $batch): array {
-		$groups = [];
-		foreach ($batch as $index => $entry) {
-			$objectUuid = $entry->getObjectUuid();
-			if ($objectUuid !== null && $objectUuid !== '') {
-				$groups[$objectUuid][] = $index;
-			}
-		}
-
-		return $groups;
-	}//end indicesByObject()
 }//end class

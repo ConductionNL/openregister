@@ -14,16 +14,17 @@ use OCA\OpenRegister\Db\Decision;
 use OCA\OpenRegister\Db\DecisionMapper;
 use OCA\OpenRegister\Service\Decision\DecisionService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A decision is recorded as its own object and read back by uuid or subject (REQ-DEC-001).
  *
- * @covers \OCA\OpenRegister\Service\Decision\DecisionService
- * @uses   \OCA\OpenRegister\Db\Decision
- *
- * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
+ * @spec openspec/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
  */
+#[CoversClass(\OCA\OpenRegister\Service\Decision\DecisionService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Decision::class)]
 class DecisionServiceTest extends TestCase {
 
 	/**

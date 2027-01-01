@@ -304,7 +304,6 @@ Zoek naar:
 ## Zie Ook
 
 - [Magic Mapper Configuration](./magic-mapper.md)
-- [SOLR Integration](../features/search/solr-integration.md)
-- [Performance Optimization](../features/performance/optimization.md)
+- [Performance Optimization](../technical/faceting-performance.md)
 
 

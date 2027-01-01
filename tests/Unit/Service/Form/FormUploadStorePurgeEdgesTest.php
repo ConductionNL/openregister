@@ -12,30 +12,34 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+ * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Form;
 
-use OCA\OpenRegister\Service\File\FilePropertyRules;
 use OCA\OpenRegister\Service\Form\FormFileStorage;
 use OCA\OpenRegister\Service\Form\FormUploadStore;
 use OCA\OpenRegister\Tests\Unit\Service\Form\Fakes\MemoryAppData;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IL10N;
 use OCP\ITempManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Nothing to purge without a folder; a file that is neither record nor bytes is left alone;
  * a record that cannot be read is purged with its bytes.
- *
- * @covers \OCA\OpenRegister\Service\Form\FormUploadStore
- * @uses \OCA\OpenRegister\Service\Form\FormFileStorage
- * @uses \OCA\OpenRegister\Service\Form\FormUploadPurgeRun
  */
+#[CoversClass(\OCA\OpenRegister\Service\Form\FormUploadStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormFileStorage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadPurgeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadIntake::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadPurge::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadTokenFiles::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FilePropertyRules::class)]
 class FormUploadStorePurgeEdgesTest extends TestCase {
 
 	/**
@@ -58,7 +62,6 @@ class FormUploadStorePurgeEdgesTest extends TestCase {
 		return new FormUploadStore(
 			new FormFileStorage(appData: $this->appData, time: $time),
 			$this->createMock(ITempManager::class),
-			new FilePropertyRules(),
 			$this->createMock(IL10N::class)
 		);
 

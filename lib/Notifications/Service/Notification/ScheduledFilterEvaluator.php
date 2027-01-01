@@ -86,6 +86,13 @@ final class ScheduledFilterEvaluator {
 	private ScheduledFilterDates $dates;
 
 	/**
+	 * The type-aware comparison shared with the `created` path.
+	 *
+	 * @var FilterValueComparison
+	 */
+	private FilterValueComparison $comparison;
+
+	/**
 	 * Construct an evaluator with an optional logger.
 	 *
 	 * The logger is used to emit debug-level diagnostics when a value cannot
@@ -99,6 +106,7 @@ final class ScheduledFilterEvaluator {
 		$this->logger = ($logger ?? new NullLogger());
 		$this->parser = ($parser ?? new ScheduledFilterParser());
 		$this->dates  = new ScheduledFilterDates(logger: $this->logger);
+		$this->comparison = new FilterValueComparison();
 
 	}//end __construct()
 
@@ -228,21 +236,67 @@ final class ScheduledFilterEvaluator {
 	}//end leafMatches()
 
 	/**
-	 * `equals` / `notEquals`: strict comparison. A missing (null) field
-	 * satisfies notEquals for any non-null target.
+	 * `equals` / `notEquals`, compared as the field's declared type, else as
+	 * the operand's own type (notification-created-filter-type-aware-comparison):
+	 * a string field reads missing, null and '' as one empty value. A missing
+	 * field satisfies notEquals for any non-empty target. An array on either
+	 * side is compared strictly, as before.
 	 *
 	 * @param ScheduledFilterClause $clause The leaf clause.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private function equalityMatches(ScheduledFilterClause $clause): bool {
-		$equal = ($clause->actual === $clause->operand);
+		$read  = ['actual' => $clause->actual, 'type' => $this->comparedType(clause: $clause)];
+		$equal = $this->sameValue(read: $read, expected: $clause->operand);
 		if ($clause->operator === 'equals') {
 			return $equal;
 		}
 
 		return ($equal === false);
 	}//end equalityMatches()
+
+	/**
+	 * Whether the object's value equals one filter value, type-aware for scalars.
+	 *
+	 * @param array{actual: mixed, type: string} $read     The object's value and the type to compare as.
+	 * @param mixed                              $expected The filter's value.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	private function sameValue(array $read, mixed $expected): bool {
+		if (is_array($read['actual']) === true || is_array($expected) === true) {
+			return $read['actual'] === $expected;
+		}
+
+		return $this->comparison->same(read: $read, expected: $expected);
+	}//end sameValue()
+
+	/**
+	 * The type a clause compares as: its declared type, else the type of its (first) operand.
+	 *
+	 * @param ScheduledFilterClause $clause The clause, for the declared type and operand.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	private function comparedType(ScheduledFilterClause $clause): string {
+		if ($clause->declaredType !== null) {
+			return $clause->declaredType;
+		}
+
+		$operand = $clause->operand;
+		if (is_array($operand) === true) {
+			$operand = ($operand[array_key_first($operand) ?? 0] ?? null);
+		}
+
+		return $this->comparison->typeOf(value: $operand);
+	}//end comparedType()
 
 	/**
 	 * `in` / `notIn`. A missing (null) field is not a member of anything, so
@@ -254,10 +308,10 @@ final class ScheduledFilterEvaluator {
 	 */
 	private function inMatches(ScheduledFilterClause $clause): bool {
 		if ($clause->operator === 'in') {
-			return $this->membershipMatches(actual: $clause->actual, values: (array)$clause->operand);
+			return $this->membershipMatches(clause: $clause, values: (array)$clause->operand);
 		}
 
-		return ($clause->actual === null || $this->membershipMatches(actual: $clause->actual, values: (array)$clause->operand) === false);
+		return ($clause->actual === null || $this->membershipMatches(clause: $clause, values: (array)$clause->operand) === false);
 	}//end inMatches()
 
 	/**
@@ -297,28 +351,32 @@ final class ScheduledFilterEvaluator {
 	}//end instantMatches()
 
 	/**
-	 * Test strict membership, treating an array-valued field as an intersection.
+	 * Test type-aware membership, treating an array-valued field as an intersection.
 	 *
 	 * A multi-select field holding ["a","b"] is "in" ["b","c"] because the sets
 	 * overlap — the useful reading for tags and multi-value enums.
 	 *
-	 * @param mixed $actual The object's value.
-	 * @param array<int, mixed> $values The candidate values.
+	 * @param ScheduledFilterClause $clause The clause; its object value is tested.
+	 * @param array<int, mixed>     $values The candidate values.
 	 *
 	 * @return bool True when the value is a member, or overlaps the list.
 	 */
-	private function membershipMatches($actual, array $values): bool {
-		if (is_array($actual) === true) {
-			foreach ($actual as $item) {
-				if (in_array($item, $values, true) === true) {
+	private function membershipMatches(ScheduledFilterClause $clause, array $values): bool {
+		$items = [$clause->actual];
+		if (is_array($clause->actual) === true) {
+			$items = $clause->actual;
+		}
+
+		$type = $this->comparedType(clause: $clause);
+		foreach ($items as $item) {
+			foreach ($values as $value) {
+				if ($this->sameValue(read: ['actual' => $item, 'type' => $type], expected: $value) === true) {
 					return true;
 				}
 			}
-
-			return false;
 		}
 
-		return in_array($actual, $values, true);
+		return false;
 	}//end membershipMatches()
 
 	/**

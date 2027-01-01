@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Characterisation of ImportHandler::unshadowedSchemaIds().
+ * Characterisation of ApplicationRegisterStore::unshadowedSchemaIds() (moved out of ImportHandler).
  *
  * Pins which listed schema ids an application register keeps: ids whose
  * schema cannot be loaded, whose slug no imported schema has, or whose slug
@@ -29,17 +29,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
-use OCA\OpenRegister\Db\ConfigurationMapper;
-use OCA\OpenRegister\Db\MagicMapper;
-use OCA\OpenRegister\Db\MappingMapper;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Service\Configuration\ImportHandler;
-use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\Configuration\ApplicationRegisterStore;
 use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -85,27 +80,16 @@ class ImportHandlerUnshadowedSchemaIdsTest extends TestCase {
 				$this->calls[] = 'debug ' . $message . ' ' . json_encode(array_keys($context));
 			}
 		);
-		$handler = new ImportHandler(
-			catalog: new \OCA\OpenRegister\Db\SchemaCatalog(
-				registers: $this->createMock(RegisterMapper::class),
-				schemas: $schemaMapper,
-				tables: $this->createMock(MagicMapper::class)
-			),
-			records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
-				configurations: $this->createMock(ConfigurationMapper::class),
-				mappings: $this->createMock(MappingMapper::class),
-				appConfig: $this->createMock(IAppConfig::class)
-			),
-			schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
-			logger:              $logger,
-			appDataPath:         '/tmp',
-			objectService:       $this->createMock(ObjectService::class)
+		$reconcile = new ApplicationRegisterStore(
+			registerMapper: $this->createMock(RegisterMapper::class),
+			schemaMapper: $schemaMapper,
+			logger: $logger
 		);
 		$register = new Register();
 		$register->setSchemas($listed);
 
-		return (new ReflectionMethod(ImportHandler::class, 'unshadowedSchemaIds'))
-			->invoke($handler, $register, ['slug' => 'zaken', 'schemas' => $imported]);
+		return (new ReflectionMethod(ApplicationRegisterStore::class, 'unshadowedSchemaIds'))
+			->invoke($reconcile, $register, ['slug' => 'zaken', 'schemas' => $imported]);
 	}//end unshadowed()
 
 	public function testShadowedIdsArePrunedAndTheRestKept(): void {

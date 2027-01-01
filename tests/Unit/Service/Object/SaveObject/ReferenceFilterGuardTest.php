@@ -29,28 +29,30 @@ use OCA\OpenRegister\Exception\ReferenceValidationException;
 use OCA\OpenRegister\Service\Object\SaveObject\ReferenceFilterGuard;
 use OCA\OpenRegister\Service\Object\SaveObject\ReferencePropertyRun;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveLookups;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Each decision the guard makes.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\ReferenceFilterGuard
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferencePropertyRun
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveLookups
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceText
- * @uses \OCA\OpenRegister\Service\Schemas\ReferenceFilterDeclaration
- * @uses \OCA\OpenRegister\Exception\BrokenReference
- * @uses \OCA\OpenRegister\Exception\ReferenceValidationException
- * @uses \OCA\OpenRegister\Exception\ValidationException
- * @uses \OCA\OpenRegister\Formats\UuidFormat
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceFilterGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferencePropertyRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceText::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ReferenceFilterDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\BrokenReference::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ReferenceValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ReferenceFilterGuardTest extends TestCase {
 
 	/**
@@ -165,6 +167,8 @@ class ReferenceFilterGuardTest extends TestCase {
 	/**
 	 * A matching referenced object passes; one belonging elsewhere is refused with the property, field and uuid.
 	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#scenario-a-client-that-ignores-the-filter-is-refused
+	 *
 	 * @return void
 	 */
 	public function testTheReferencedObjectMustMatch(): void {
@@ -174,6 +178,7 @@ class ReferenceFilterGuardTest extends TestCase {
 
 		$guard->assertMatches($this->propertyRun(data: ['organisation' => 'org-1']));
 		$this->expectException(ReferenceValidationException::class);
+		$this->expectExceptionCode(422);
 		$this->expectExceptionMessage("'contactPerson' only accepts an object whose 'organisation' matches this record. 'c-1' does not.");
 		$guard->assertMatches($this->propertyRun(data: ['organisation' => 'org-2']));
 	}//end testTheReferencedObjectMustMatch()

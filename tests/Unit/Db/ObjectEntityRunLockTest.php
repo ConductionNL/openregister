@@ -39,13 +39,15 @@ use Exception;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\EmptyJsonHydration
- * @uses \OCA\OpenRegister\Db\LockTerms
- */
+#[CoversClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EmptyJsonHydration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LockTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\LockedException::class)]
 final class ObjectEntityRunLockTest extends TestCase {
 
 	private const RUN_A = 'run-aaaaaaaa-0000-0000-0000-000000000001';
@@ -72,9 +74,9 @@ final class ObjectEntityRunLockTest extends TestCase {
 	 * @return IUserSession The session.
 	 */
 	private function session(string $uid): IUserSession {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		return $session;
 	}//end session()
@@ -230,6 +232,8 @@ final class ObjectEntityRunLockTest extends TestCase {
 	/**
 	 * The caller's process tag reaches the payload.
 	 *
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#scenario-a-caller-s-process-tag-survives
+	 *
 	 * @return void
 	 */
 	public function testTheProcessTagSurvives(): void {
@@ -241,6 +245,8 @@ final class ObjectEntityRunLockTest extends TestCase {
 	 * A malformed run lock admits nobody.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-records-whether-a-run-or-a-person-holds-it
 	 */
 	public function testAMalformedRunLockAdmitsNobody(): void {
 		$expiration = (new DateTime())->add(new DateInterval('PT3600S'));

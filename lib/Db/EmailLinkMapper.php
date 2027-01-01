@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Kernel\Contracts\Integrations\EmailLinkParentInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\QBMapper;
@@ -31,7 +32,7 @@ use OCP\IDBConnection;
  *
  * @template-extends QBMapper<EmailLink>
  */
-class EmailLinkMapper extends QBMapper implements EmailLinkMapperInterface {
+class EmailLinkMapper extends QBMapper implements EmailLinkMapperInterface, EmailLinkParentInterface {
 
 	use ObjectKeyLinkTrait;
 	use DeleteLinksByObjectUuidTrait;
@@ -93,6 +94,7 @@ class EmailLinkMapper extends QBMapper implements EmailLinkMapperInterface {
 	 *
 	 * @throws DoesNotExistException When $id does not resolve.
 	 */
+	#[\Override]
 	public function find(int $id): EmailLink {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -103,34 +105,40 @@ class EmailLinkMapper extends QBMapper implements EmailLinkMapperInterface {
 	}//end find()
 
 	/**
-	 * Find email links by object UUID.
+	 * The parent object of an email link.
 	 *
-	 * @param string $objectUuid The object UUID.
-	 * @param int|null $limit Maximum results.
-	 * @param int|null $offset Results offset.
+	 * @param int $emailLinkId The email link row id.
 	 *
-	 * @return EmailLink[] Array of email links.
+	 * @return array{objectUuid: string|null, registerId: int|null} The parent's uuid and register id, as stored.
+	 *
+	 * @throws DoesNotExistException When the id does not resolve.
+	 *
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
-	public function findByObjectUuid(string $objectUuid, ?int $limit = null, ?int $offset = null): array {
-		return $this->findByObject(objectUuid: $objectUuid, query: new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: $offset));
-	}//end findByObjectUuid()
+	#[\Override]
+	public function parentOf(int $emailLinkId): array {
+		$link = $this->find(id: $emailLinkId);
+
+		return ['objectUuid' => $link->getObjectUuid(), 'registerId' => $link->getRegisterId()];
+	}//end parentOf()
 
 	/**
 	 * One page of an object's email links, newest mail first.
+	 *
+	 * There is no tableExists() short-circuit: Doctrine's schema cache can lag
+	 * manual CREATE TABLE statements (for example sandboxes that recreated the
+	 * table outside the migration framework). A real "table missing" is caught by
+	 * the try/catch at the call site (the provider).
 	 *
 	 * @param string    $objectUuid The object UUID.
 	 * @param ListQuery $query      The page; unbounded for every link.
 	 *
 	 * @return EmailLink[] Array of email links.
 	 *
-	 * @spec exclude ADR-011 ListQuery variant of findByObjectUuid(), no capability of its own
+	 * @spec openspec/specs/mail-sidebar/spec.md
 	 */
+	#[\Override]
 	public function findByObject(string $objectUuid, ListQuery $query): array {
-		// Note: tableExists() short-circuits removed — Doctrine's schema
-		// cache can lag manual CREATE TABLE statements (e.g. sandboxes
-		// that recreated the table outside the migration framework).
-		// The query below catches a real "table missing" via the
-		// try/catch wrapper at the call site (provider).
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($this->getTableName())
@@ -149,6 +157,7 @@ class EmailLinkMapper extends QBMapper implements EmailLinkMapperInterface {
 	 *
 	 * @return EmailLink[] Array of email links.
 	 */
+	#[\Override]
 	public function findBySender(string $sender): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -160,28 +169,6 @@ class EmailLinkMapper extends QBMapper implements EmailLinkMapperInterface {
 	}//end findBySender()
 
 	/**
-	 * The object uuids linked to a mail, by its RFC `Message-ID`.
-	 *
-	 * @param string $rfcMessageId The `Message-ID`, with its angle brackets.
-	 *
-	 * @return string[] The object uuids, each once.
-	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
-	 */
-	public function objectUuidsByRfcMessageId(string $rfcMessageId): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->selectDistinct('object_uuid')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('rfc_message_id', $qb->createNamedParameter($rfcMessageId)));
-
-		$result = $qb->executeQuery();
-		$uuids = $result->fetchAll(\PDO::FETCH_COLUMN);
-		$result->closeCursor();
-
-		return array_map('strval', $uuids);
-	}//end objectUuidsByRfcMessageId()
-
-	/**
 	 * Find a specific email link by object UUID and mail message ID.
 	 *
 	 * @param string $objectUuid The object UUID.
@@ -189,6 +176,7 @@ class EmailLinkMapper extends QBMapper implements EmailLinkMapperInterface {
 	 *
 	 * @return EmailLink|null The link or null if not found.
 	 */
+	#[\Override]
 	public function findByObjectAndMessage(string $objectUuid, int $mailMessageId): ?EmailLink {
 		$link = $this->findObjectLink(objectUuid: $objectUuid, key: new LinkColumn(name: 'mail_message_id', value: $mailMessageId));
 		if ($link instanceof EmailLink) {
@@ -212,6 +200,7 @@ class EmailLinkMapper extends QBMapper implements EmailLinkMapperInterface {
 	 *
 	 * @return EmailLink|null The link or null if not found.
 	 */
+	#[\Override]
 	public function findByObjectAccountMessageUid(string $objectUuid, MailMessageKey $message): ?EmailLink {
 		$qb = $this->objectAccountQuery(objectUuid: $objectUuid, mailAccountId: $message->mailAccountId);
 		$this->matchMessageId(qb: $qb, mailMessageId: $message->mailMessageId);
@@ -310,6 +299,7 @@ class EmailLinkMapper extends QBMapper implements EmailLinkMapperInterface {
 	 *
 	 * @return int Number of rows deleted (0 or 1).
 	 */
+	#[\Override]
 	public function deleteByObjectAndId(string $objectUuid, int $linkId): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->delete($this->getTableName())

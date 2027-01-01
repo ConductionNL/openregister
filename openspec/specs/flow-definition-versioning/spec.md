@@ -34,7 +34,7 @@ deprecated one.
 - **WHEN** the flow is first saved
 - **THEN** its lifecycle status MUST be `draft` and its version MUST be `1`
 - **AND** no published version MUST exist for it
-- @e2e exclude persistence contract — covered by flow lifecycle unit tests
+- @e2e exclude a create with no screen of its own; asserted by phpunit:Service\Flow\FlowServiceNodeRightsTest::testANewFlowIsStoredAsDraftVersionOne
 
 #### Scenario: Publishing a new version deprecates its predecessor
 
@@ -44,8 +44,8 @@ deprecated one.
 - **THEN** version 3 MUST become `published` and version 2 MUST become
   `deprecated` in the same transaction
 - **AND** the flow MUST still have exactly one `published` version
-- @e2e exclude transactional lifecycle rule — covered by lifecycle guard unit
   tests
+- @e2e exclude a publish transaction with no screen of its own; asserted by phpunit:Service\Flow\FlowVersionPublishGoldenTest::testAPublishDeprecatesThePreviousAndMirrorsTheNewVersionOntoTheHead
 
 #### Scenario: A published flow can be disabled without being deprecated
 
@@ -54,7 +54,6 @@ deprecated one.
 - **THEN** the published version MUST remain `published`
 - **AND** new triggers MUST NOT queue runs, for the reason "disabled", not
   "deprecated"
-- @e2e exclude flag orthogonality — covered by unit tests
 
 ### Requirement: A published version is immutable, and editing produces a new draft
 
@@ -78,8 +77,8 @@ version, and SHALL NOT affect any run.
 - **THEN** the request MUST be refused with a 409 and a machine-readable
   reason naming the lifecycle state
 - **AND** the stored graph MUST be byte-identical to what it was before the
+- @e2e exclude API refusal with no screen of its own; asserted by phpunit:Controller\FlowControllerCrudRefusalsTest::testSavingOverAPublishedVersionIsA409 (409, machine-readable reason, lifecycleStatus published) and phpunit:Service\Flow\FlowServiceEdgesTest::testAPublishedFlowRefusesADefinitionChangeButTakesARename (a changed graph is refused naming the state and the mapper is never updated)
   request
-- @e2e exclude API contract — covered by controller tests and Newman
 
 #### Scenario: Creating a draft leaves the published version serving
 
@@ -88,7 +87,7 @@ version, and SHALL NOT affect any run.
 - **THEN** version 4 MUST remain `published`
 - **AND** runs queued by that trigger while version 5 is still a draft MUST
   be pinned to version 4
-- @e2e exclude lifecycle + pinning interaction — covered by integration tests
+- @e2e exclude a version change with no screen of its own; asserted by phpunit:Service\Flow\FlowVersionPublishGoldenTest::testCreatingADraftLeavesThePublishedVersionServing (the draft is a new row, the published row is never rewritten and its triggers are not reindexed, and the run pin still resolves the published version) and phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowRunVersionPinGoldenTest::testDispatchMatchesTheRecording (a dispatch is pinned to the published version)
 
 ### Requirement: A run is pinned to a definition version when it is queued
 
@@ -116,7 +115,7 @@ of a published version wherever runs are listed.
 - **GIVEN** a flow with published version 3
 - **WHEN** an object trigger queues a run
 - **THEN** the run record MUST carry version 3
-- @e2e exclude persistence contract — covered by queue-path unit tests
+- @e2e exclude engine-internal pinning, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowRunRowTest::testTheRowCarriesTheDispatchTheAttributionAndThePin and phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowRunVersionPinGoldenTest::testDispatchMatchesTheRecording
 
 #### Scenario: Publishing a new version does not move a queued run
 
@@ -132,7 +131,7 @@ of a published version wherever runs are listed.
   version 3 has a node with no outgoing edge
 - **WHEN** a trigger queues a run
 - **THEN** the run MUST be accepted and pinned to version 2
-- @e2e exclude preflight scoping — covered by dead-end unit tests
+- @e2e exclude queue-path refusal, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowRunVersionPinGoldenTest::testTheDeadEndRefusalJudgesThePinnedVersion
 
 ### Requirement: A run advances against its pinned version, never the live definition
 
@@ -156,8 +155,8 @@ the document being walked, for as long as the pinned version exists.
 - **WHEN** the signal arrives fourteen days later and the run is advanced
 - **THEN** the run MUST resume against version 1
 - **AND** its marking MUST resolve without a dangling place
-- @e2e exclude long-suspension behaviour — covered by advancer integration
   tests with a clock double
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowVersionPinningTest::testARunSuspendedAcrossAPublishResumesOnItsOwnVersion
 
 #### Scenario: Two versions of one flow advance in the same batch
 
@@ -166,7 +165,7 @@ the document being walked, for as long as the pinned version exists.
 - **WHEN** a single worker pass advances both
 - **THEN** each MUST execute the graph of its own version
 - **AND** neither MUST observe the other's nodes or edges
-- @e2e exclude resolver cache keying — covered by locator unit tests
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Flow\FlowVersionPinningTest::testTwoVersionsOfOneFlowAdvanceInOneBatchWithoutCrossTalk
 
 ### Requirement: A run whose pinned version is gone fails loudly and is never re-pointed
 
@@ -193,7 +192,7 @@ never sit in the queue indefinitely being retried.
 - **THEN** the run MUST end in a failed state
 - **AND** its error MUST name both the flow and version 2
 - **AND** it MUST NOT have executed any node of any other version
-- @e2e exclude failure path — covered by advancer unit tests
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowRunServiceEdgesTest::testAPassPinnedToAVersionThatCannotBeResolvedFailsWithoutWalking and phpunit:Service\Flow\FlowVersionPinningTest::testARunWhosePinnedVersionWasDeletedResolvesToNothing
 
 #### Scenario: A newer version is not a substitute
 
@@ -202,7 +201,7 @@ never sit in the queue indefinitely being retried.
 - **WHEN** the run is advanced
 - **THEN** the run MUST fail
 - **AND** it MUST NOT be re-pinned to the newer version
-- @e2e exclude no-fallback rule — covered by advancer unit tests
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowVersionPinningTest::testANewerPublishedVersionIsNotSubstitutedForAMissingPin
 
 ### Requirement: A sub-flow call pins the child run at call time
 
@@ -225,7 +224,7 @@ fall back to that flow's draft.
 - **AND** C's published version is 7
 - **WHEN** the sub-flow step executes
 - **THEN** the child run MUST be pinned to C version 7
-- @e2e exclude sub-flow pinning — covered by sub-flow node unit tests
+- @e2e exclude engine-internal pinning, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes\SubFlowNodeTest::testTheChildPinsItsOwnPublishedVersion and phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowRunVersionPinGoldenTest::testDispatchMatchesTheRecording
 
 #### Scenario: A child with only a draft refuses the call
 
@@ -234,7 +233,7 @@ fall back to that flow's draft.
 - **THEN** the step MUST fail with a reason naming the flow and its draft
   state
 - **AND** the draft MUST NOT have been executed
-- @e2e exclude sub-flow refusal — covered by sub-flow node unit tests
+- @e2e exclude sub-flow step refusal, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes\SubFlowNodeTest::testAChildWithOnlyADraftRefusesTheCall and phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowRunVersionPinGoldenTest::testDispatchMatchesTheRecording
 
 ### Requirement: Trigger matching answers which flow; the queue path answers which version
 
@@ -253,7 +252,7 @@ them. A draft's trigger nodes SHALL NOT match anything.
   version 2 that adds an object-updated trigger
 - **WHEN** an object of that schema is updated
 - **THEN** no run MUST be queued
-- @e2e exclude trigger index scoping — covered by trigger service unit tests
+- @e2e exclude trigger index, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowTriggerIndexPublishedTest::testADraftsAddedTriggerIsNotIndexed and phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowLocatorTriggerCutoverTest::testAConvertedFlowDoesNotFireFromItsStaleColumns
 
 #### Scenario: Publishing swaps the trigger set atomically
 
@@ -262,7 +261,7 @@ them. A draft's trigger nodes SHALL NOT match anything.
 - **WHEN** version 2 is published
 - **THEN** writes to schema B MUST queue runs pinned to version 2
 - **AND** writes to schema A MUST NOT queue runs
-- @e2e exclude trigger rebuild — covered by integration tests
+- @e2e exclude trigger index, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowTriggerIndexPublishedTest::testPublishingSwapsTheTriggerSetInOneWrite and phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowVersionPublishGoldenTest::testAFailingWriteIsRolledBackLoggedAndRethrown
 
 ### Requirement: The upgrade leaves nothing in flight unresolvable
 
@@ -315,7 +314,7 @@ database.
 - **THEN** the canvas MUST NOT accept node or edge edits
 - **AND** a "create draft version" action MUST be offered
 - **AND** the version number and lifecycle status MUST be visible
-- @e2e covered by the flow editor lifecycle e2e spec
+- @e2e tests/e2e/ci/flow-version-lifecycle.spec.ts
 
 #### Scenario: A run shows its pinned version
 
@@ -324,4 +323,81 @@ database.
 - **THEN** version 2 MUST be shown as the run's definition
 - **AND** the run MUST be marked as running a version that is no longer the
   published one
-- @e2e covered by the flow run detail e2e spec
+- @e2e tests/e2e/ci/flow-version-lifecycle.spec.ts
+
+### Requirement: A run can be migrated to another version, explicitly and validated
+
+The system SHALL let a user with the flow's `run` right and `manage` on
+the run's subject migrate a run to a target version with a reason and an
+optional node mapping. Before applying, the system SHALL verify that every
+place in the run's marking maps to a node of a compatible kind in the
+target, and SHALL refuse with the offending places when it does not.
+`dryRun` SHALL return the verdict and the resulting marking without
+applying. Applying SHALL rewrite the pinned version and the marking in one
+transaction, keep the run log, append a `migrated` entry with both
+versions, the mapping, the reason and the actor, and supersede business
+timers whose node changed with reason `migrated`.
+
+#### Scenario: a renamed node is mapped and the run continues
+
+- **GIVEN** a run parked on user task `review` under version 2 and a version 3 that renamed it `assess`
+- **WHEN** the run is migrated to version 3 with mapping `{review: assess}` and a reason
+- **THEN** the run reads version 3 with its token on `assess`, the task keeps its assignee, and the log holds a `migrated` entry
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Flow\FlowRunMigrationServiceTest::testARenamedNodeIsMappedAndTheRunContinues
+
+#### Scenario: a removed node without a mapping refuses the migration
+
+- **GIVEN** a run parked on `review` and a version 3 without `review` or a mapping
+- **WHEN** the migration is requested
+- **THEN** the response is 422 naming `review` and the run is unchanged
+- @e2e exclude {validator, covered by FlowRunMigrationService unit tests}
+
+#### Scenario: a dry run changes nothing
+
+- **GIVEN** a valid migration request with `dryRun: true`
+- **WHEN** it is sent
+- **THEN** the response carries the resulting marking and the run still reads its old version
+- @e2e exclude migration preview with no screen of its own; asserted by phpunit:Service\Flow\FlowRunMigrationServiceTest::testADryRunChangesNothing
+
+### Requirement: Runs can be migrated in bulk per version
+
+`POST /api/flows/{flow}/migrate-runs` SHALL migrate every run pinned to a
+source version onto a target with one mapping, in bounded batches, SHALL
+skip and name every run that fails validation, and SHALL report per run.
+
+#### Scenario: forty runs move, one is named
+
+- **GIVEN** forty-one runs on version 2, one of them parked on an unmapped removed node
+- **WHEN** the bulk migration runs
+- **THEN** forty runs read version 3 and the report names the one that was skipped with its place
+
+### Requirement: A changed shipped flow is published as the next version
+
+When an app re-import changes the graph of a flow it declares in
+`x-openregister-flows`, the system SHALL publish the new graph as the flow's next
+version, provided a version is published, that version was published by an
+import (no `publishedBy`), and the flow's head is not an open draft. A version a
+person published, or an open draft, SHALL be left as it is. A failure to publish
+SHALL NOT abort the import, and the previous version SHALL keep serving.
+
+#### Scenario: An upgrade changes a shipped flow
+
+- **GIVEN** a shipped flow whose version 1 was published by its first import
+- **WHEN** the app is upgraded and its declaration now has different nodes
+- **THEN** version 2 is published with the new graph
+- **AND** version 1 is deprecated
+- **AND** `enabled` and `owner` are unchanged
+- @e2e exclude {app upgrade re-import, a repair step with no user action; PHPUnit FlowShippedUpdatePublishTest::testAChangedShippedGraphIsPublishedAsTheNextVersion, SchemaFlowImportListenerTest::testAReimportAsksForTheShippedUpdateToBePublished and ::testAReimportDoesNotResurrectEnabledOrOwner}
+
+#### Scenario: An administrator published their own version
+
+- **GIVEN** a shipped flow whose published version names the person who published it
+- **WHEN** the app is upgraded with a changed declaration
+- **THEN** no version is published and the person's version keeps serving
+- @e2e exclude {app upgrade with no user action; PHPUnit FlowShippedUpdatePublishTest::testAVersionAPersonPublishedIsLeftAlone}
+
+#### Scenario: Nothing changed
+
+- **WHEN** the app is re-imported with the same declaration
+- **THEN** no version is published
+- @e2e exclude {app re-import with no user action; PHPUnit FlowShippedUpdatePublishTest::testAnUnchangedGraphPublishesNothing and SchemaFlowImportListenerTest::testAnUnchangedGraphReimports}

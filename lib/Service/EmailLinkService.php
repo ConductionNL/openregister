@@ -65,8 +65,10 @@ namespace OCA\OpenRegister\Service;
 use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\EmailLink;
+use OCA\OpenRegister\Db\RfcMessageIdColumn;
 use OCA\OpenRegister\Db\EmailLinkMapperInterface;
 use OCA\OpenRegister\Db\MailMessageKey;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\App\IAppManager;
 use OCP\IDBConnection;
 use OCP\IUser;
@@ -123,12 +125,12 @@ class EmailLinkService implements EmailLinkServiceInterface {
 	 *
 	 * @param EmailLinkMapperInterface $mapper  Persistence for link rows.
 	 * @param IDBConnection            $db      Database connection (Mail tables).
-	 * @param LinkServiceRuntime       $runtime App manager, active session and logger.
+	 * @param LinkServiceRuntimeInterface       $runtime App manager, active session and logger.
 	 */
 	public function __construct(
 		private readonly EmailLinkMapperInterface $mapper,
 		IDBConnection $db,
-		private readonly LinkServiceRuntime $runtime,
+		private readonly LinkServiceRuntimeInterface $runtime,
 	) {
 		$this->mailQueries = new MailTableQueries(db: $db);
 	}//end __construct()
@@ -140,6 +142,7 @@ class EmailLinkService implements EmailLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function isMailAvailable(): bool {
 		try {
 			return $this->runtime->appManager()->isEnabledForUser(self::MAIL_APP_ID);
@@ -169,6 +172,7 @@ class EmailLinkService implements EmailLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function linkEmail(LinkTarget $target, EmailMessageRef $message): EmailLink {
 		$user = $this->requireLinkableMessage(message: $message);
 
@@ -278,6 +282,7 @@ class EmailLinkService implements EmailLinkServiceInterface {
 		$link->setMailAccountId($message->mailAccountId);
 		$link->setMailMessageId($message->messageNumber());
 		$link->setMailMessageUid($message->uidForMatch());
+		$link->setDirection(EmailLink::DIRECTION_INBOUND);
 
 		return $link;
 	}//end buildNewLink()
@@ -295,7 +300,7 @@ class EmailLinkService implements EmailLinkServiceInterface {
 			$link->setMailMessageUid($row['uid']);
 		}
 
-		$link->setRfcMessageId(EmailLink::storableMessageId(messageId: ($row['rfcMessageId'] ?? null)));
+		$link->setRfcMessageId(RfcMessageIdColumn::storable(messageId: ($row['rfcMessageId'] ?? null)));
 		$link->setSubject($row['subject']);
 		$link->setSender($row['sender']);
 
@@ -321,6 +326,7 @@ class EmailLinkService implements EmailLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function unlinkEmail(string $objectUuid, int $linkId): void {
 		$deleted = $this->mapper->deleteByObjectAndId($objectUuid, $linkId);
 		if ($deleted === 0) {
@@ -347,6 +353,7 @@ class EmailLinkService implements EmailLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function getLinkedEmails(string $objectUuid, ?string $cursor = null, int $limit = self::DEFAULT_LIMIT): array {
 		$limit = max(1, min($limit, self::MAX_LIMIT));
 
@@ -369,7 +376,7 @@ class EmailLinkService implements EmailLinkServiceInterface {
 	 * @return array{items: array<int,array<string,mixed>>, total: int, nextCursor: ?int}
 	 */
 	private function linkedEmailPage(string $objectUuid, LinkPageWindow $window): array {
-		$links = $this->mapper->findByObjectUuid($objectUuid, $window->limit + 1, $window->offset);
+		$links = $this->mapper->findByObject(objectUuid: $objectUuid, query: new ListQuery(limit: $window->limit + 1, offset: $window->offset));
 		$total = $this->mapper->countByObjectUuid($objectUuid);
 
 		$hasMore = count($links) > $window->limit;
@@ -423,6 +430,7 @@ class EmailLinkService implements EmailLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function getAvailableAccounts(): array {
 		$user = $this->runtime->userSession()->getUser();
 		if ($user === null || $this->isMailAvailable() === false) {
@@ -451,6 +459,7 @@ class EmailLinkService implements EmailLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function getMailboxesForAccount(int $accountId): array {
 		if ($this->isMailAvailable() === false || $accountId <= 0) {
 			return [];
@@ -483,6 +492,7 @@ class EmailLinkService implements EmailLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function getMessagesForMailbox(MailboxPage $page): array {
 		return $this->messagesOn(page: $page->withLimitAtMost(max: self::MAX_LIMIT));
 	}//end getMessagesForMailbox()
@@ -608,6 +618,7 @@ class EmailLinkService implements EmailLinkServiceInterface {
 	 *
 	 * @throws Exception When the active user does not own the account.
 	 */
+	#[\Override]
 	public function assertAccountOwnership(int $accountId): void {
 		$user = $this->runtime->userSession()->getUser();
 		if ($user === null) {

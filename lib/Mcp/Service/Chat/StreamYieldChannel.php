@@ -29,7 +29,6 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/ai-chat-companion-streaming/tasks.md#1
  * @spec openspec/specs/chat-ai/spec.md
  */
 
@@ -90,6 +89,7 @@ class StreamYieldChannel implements ChatStreamChannelInterface {
 	 * @spec exclude Pure pub-sub forwarder plumbing — registers a callback; carries no business logic
 	 *              (the class is self-documented as "pure forwarding").
 	 */
+	#[\Override]
 	public function onToken(callable $callback): void {
 		$this->tokenCallbacks[] = $callback;
 	}//end onToken()
@@ -105,6 +105,7 @@ class StreamYieldChannel implements ChatStreamChannelInterface {
 	 *
 	 * @spec exclude Pure pub-sub forwarder plumbing — registers a callback; carries no business logic.
 	 */
+	#[\Override]
 	public function onToolCall(callable $callback): void {
 		$this->toolCallCallbacks[] = $callback;
 	}//end onToolCall()
@@ -120,6 +121,7 @@ class StreamYieldChannel implements ChatStreamChannelInterface {
 	 *
 	 * @spec exclude Pure pub-sub forwarder plumbing — registers a callback; carries no business logic.
 	 */
+	#[\Override]
 	public function onToolResult(callable $callback): void {
 		$this->toolResultCallbacks[] = $callback;
 	}//end onToolResult()
@@ -134,6 +136,7 @@ class StreamYieldChannel implements ChatStreamChannelInterface {
 	 *
 	 * @spec exclude Pure pub-sub forwarder plumbing — loops registered callbacks; carries no business logic.
 	 */
+	#[\Override]
 	public function emitToken(string $delta): void {
 		foreach ($this->tokenCallbacks as $callback) {
 			$callback($delta);
@@ -151,6 +154,7 @@ class StreamYieldChannel implements ChatStreamChannelInterface {
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
+	#[\Override]
 	public function emitToolCall(array $payload): void {
 		foreach ($this->toolCallCallbacks as $callback) {
 			$callback($payload);
@@ -168,6 +172,7 @@ class StreamYieldChannel implements ChatStreamChannelInterface {
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
+	#[\Override]
 	public function emitToolResult(array $payload): void {
 		foreach ($this->toolResultCallbacks as $callback) {
 			$callback($payload);

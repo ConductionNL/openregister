@@ -21,16 +21,18 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Object\PatchDataMerge;
 use OCA\OpenRegister\Service\Object\SavedObjectScope;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Null clears, maps merge recursively, lists replace wholesale; the log context names the object.
- *
- * @covers \OCA\OpenRegister\Service\Object\PatchDataMerge
- * @covers \OCA\OpenRegister\Service\Object\SavedObjectScope
- * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\PatchDataMerge::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\SavedObjectScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class PatchDataMergeTest extends TestCase {
 
 	/**
@@ -44,7 +46,7 @@ final class PatchDataMergeTest extends TestCase {
 			patch: ['title' => 'New', 'status' => null, 'extra' => 1]
 		);
 
-		$this->assertSame(expected: ['title' => 'New', 'status' => null, 'note' => 'keep me', 'extra' => 1], actual: $merged);
+		$this->assertSame(['title' => 'New', 'status' => null, 'note' => 'keep me', 'extra' => 1], $merged);
 	}//end testScalarsReplaceAndNullClears()
 
 	/**
@@ -58,7 +60,7 @@ final class PatchDataMergeTest extends TestCase {
 			patch: ['address' => ['geo' => ['lat' => 9]]]
 		);
 
-		$this->assertSame(expected: ['address' => ['street' => 'Main', 'geo' => ['lat' => 9, 'lon' => 2]]], actual: $merged);
+		$this->assertSame(['address' => ['street' => 'Main', 'geo' => ['lat' => 9, 'lon' => 2]]], $merged);
 	}//end testMapsMergeRecursively()
 
 	/**
@@ -69,10 +71,10 @@ final class PatchDataMergeTest extends TestCase {
 	public function testListsReplaceWholesale(): void {
 		$merge = new PatchDataMerge();
 
-		$this->assertSame(expected: ['tags' => ['c']], actual: $merge->merge(stored: ['tags' => ['a', 'b']], patch: ['tags' => ['c']]));
-		$this->assertSame(expected: ['meta' => ['x']], actual: $merge->merge(stored: ['meta' => ['k' => 'v']], patch: ['meta' => ['x']]));
-		$this->assertSame(expected: ['meta' => ['k' => 'v']], actual: $merge->merge(stored: ['meta' => ['x']], patch: ['meta' => ['k' => 'v']]));
-		$this->assertSame(expected: ['meta' => ['k' => 'v']], actual: $merge->merge(stored: ['meta' => 'flat'], patch: ['meta' => ['k' => 'v']]));
+		$this->assertSame(['tags' => ['c']], $merge->merge(stored: ['tags' => ['a', 'b']], patch: ['tags' => ['c']]));
+		$this->assertSame(['meta' => ['x']], $merge->merge(stored: ['meta' => ['k' => 'v']], patch: ['meta' => ['x']]));
+		$this->assertSame(['meta' => ['k' => 'v']], $merge->merge(stored: ['meta' => ['x']], patch: ['meta' => ['k' => 'v']]));
+		$this->assertSame(['meta' => ['k' => 'v']], $merge->merge(stored: ['meta' => 'flat'], patch: ['meta' => ['k' => 'v']]));
 	}//end testListsReplaceWholesale()
 
 	/**
@@ -86,8 +88,8 @@ final class PatchDataMergeTest extends TestCase {
 		$scope = new SavedObjectScope(object: $object, registerId: 3, schemaId: null);
 
 		$this->assertSame(
-			expected: ['exception' => 'disk full', 'uuid' => 'u-42', 'register' => 3, 'schema' => null],
-			actual: $scope->logContext(failure: new RuntimeException('disk full'))
+			['exception' => 'disk full', 'uuid' => 'u-42', 'register' => 3, 'schema' => null],
+			$scope->logContext(failure: new RuntimeException('disk full'))
 		);
 	}//end testTheSavedScopeLogContextNamesTheObject()
 }//end class

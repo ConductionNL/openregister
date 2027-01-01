@@ -25,6 +25,7 @@ use OCA\OpenRegister\Exception\SharedMasterDataWriteException;
 use OCA\OpenRegister\Service\DeclaredRow;
 use OCP\AppFramework\Db\Entity;
 use OCP\IAppConfig;
+use OCP\IUserSession;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -63,12 +64,15 @@ trait OrganisationWriteGuardTrait {
 
 		$activeOrgUuid = $this->getActiveOrganisationUuid();
 		if ($activeOrgUuid !== null) {
+			// @phpstan-ignore-next-line Entity::setOrganisation() is dispatched via __call.
 			$entity->setOrganisation($activeOrgUuid);
 			return;
 		}
 
-		if ($entity->getOrganisation() === null && isset($this->appConfig) === true) {
-			$this->setDefaultOrganisation(entity: $entity, appConfig: $this->appConfig);
+		$appConfig = $this->tenancyAppConfig();
+		// @phpstan-ignore-next-line Entity::getOrganisation() is dispatched via __call.
+		if ($entity->getOrganisation() === null && $appConfig !== null) {
+			$this->setDefaultOrganisation(entity: $entity, appConfig: $appConfig);
 		}
 	}//end setOrganisationOnCreate()
 
@@ -83,6 +87,7 @@ trait OrganisationWriteGuardTrait {
 	private function setDefaultOrganisation(Entity $entity, IAppConfig $appConfig): void {
 		$defaultOrgUuid = $appConfig->getValueString('openregister', 'defaultOrganisation', '');
 		if (empty($defaultOrgUuid) === false) {
+			// @phpstan-ignore-next-line Entity::setOrganisation() is dispatched via __call.
 			$entity->setOrganisation($defaultOrgUuid);
 		}
 	}//end setDefaultOrganisation()
@@ -105,12 +110,13 @@ trait OrganisationWriteGuardTrait {
 			return;
 		}
 
-		// Get current user from session.
-		if (isset($this->userSession) === false) {
+		// Get current user from session; a mapper built without its constructor has none.
+		$userSession = $this->optionalHostProperty(name: 'userSession');
+		if (($userSession instanceof IUserSession) === false) {
 			return;
 		}
 
-		$user = $this->userSession->getUser();
+		$user = $userSession->getUser();
 		if ($user !== null) {
 			// @phpstan-ignore-next-line Entity::setOwner() is dispatched via __call.
 			$entity->setOwner($user->getUID());
@@ -181,10 +187,10 @@ trait OrganisationWriteGuardTrait {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
+	 * @spec openspec/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
 	 */
 	private function logCrossTenantDenial(Entity $entity, ?string $activeOrgUuid): void {
-		if (isset($this->logger) === false) {
+		if ($this->tenancyLogger() === null) {
 			return;
 		}
 
@@ -215,7 +221,7 @@ trait OrganisationWriteGuardTrait {
 	 *
 	 * @throws SharedMasterDataWriteException When the caller is a declared consumer.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
 	private function refuseSharedMasterDataWrite(Entity $entity): void {
 		$table = $this->getTableName();
@@ -261,10 +267,10 @@ trait OrganisationWriteGuardTrait {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
+	 * @spec openspec/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
 	 */
 	private function logSharedMasterDataRefusal(SharedMasterDataWriteException $refusal, int $entityId): void {
-		if (isset($this->logger) === false) {
+		if ($this->tenancyLogger() === null) {
 			return;
 		}
 

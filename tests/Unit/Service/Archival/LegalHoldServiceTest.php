@@ -13,10 +13,10 @@ declare(strict_types=1);
  * @license  EUPL-1.2
  */
 
-namespace Unit\Service\Archival;
+namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use OCA\OpenRegister\Db\AuditTrailMapper;
-use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Archival\LegalHoldService;
 use OCA\OpenRegister\Service\Archival\LegalHoldRecords;
@@ -33,7 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
  * Test class for LegalHoldService
  */
 class LegalHoldServiceTest extends TestCase {
-	private MagicMapper&MockObject $objectMapper;
+	private ObjectWriterInterface&MockObject $objectMapper;
 	private AuditTrailMapper&MockObject $auditTrailMapper;
 	private IUserSession&MockObject $userSession;
 	private IJobList&MockObject $jobList;
@@ -43,10 +43,7 @@ class LegalHoldServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->objectMapper = $this->getMockBuilder(MagicMapper::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['update'])
-			->getMock();
+		$this->objectMapper = $this->createMock(ObjectWriterInterface::class);
 		$this->auditTrailMapper = $this->createMock(AuditTrailMapper::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->jobList = $this->createMock(IJobList::class);
@@ -70,17 +67,12 @@ class LegalHoldServiceTest extends TestCase {
 	}
 
 	/**
-	 * Helper to create a mock ObjectEntity with retention.
+	 * Helper to create a real ObjectEntity with retention.
 	 */
-	private function createMockObject(array $retention = []): ObjectEntity&MockObject {
-		$object = $this->getMockBuilder(ObjectEntity::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['jsonSerialize'])
-			->onlyMethods(['getUuid'])
-			->addMethods(['getRetention', 'setRetention'])
-			->getMock();
-		$object->method('getRetention')->willReturn($retention);
-		$object->method('getUuid')->willReturn('test-uuid-123');
+	private function createObject(array $retention = []): ObjectEntity {
+		$object = new ObjectEntity();
+		$object->setUuid('test-uuid-123');
+		$object->setRetention($retention);
 		return $object;
 	}
 
@@ -90,19 +82,16 @@ class LegalHoldServiceTest extends TestCase {
 	public function testPlaceHold(): void {
 		$this->setupMockUser('archivaris-1');
 
-		$object = $this->createMockObject();
-		$object->expects($this->once())
-			->method('setRetention')
-			->with($this->callback(function (array $retention): bool {
-				return $retention['legalHold']['active'] === true
-					&& $retention['legalHold']['reason'] === 'WOO-verzoek 2025-0142'
-					&& $retention['legalHold']['placedBy'] === 'archivaris-1';
-			}));
+		$object = $this->createObject();
 
 		$this->objectMapper->expects($this->once())->method('update');
 
 		$result = $this->service->placeHold($object, new HoldOrder('WOO-verzoek 2025-0142'));
 		$this->assertSame($object, $result);
+		$hold = $object->getRetention()['legalHold'];
+		$this->assertTrue($hold['active']);
+		$this->assertSame('WOO-verzoek 2025-0142', $hold['reason']);
+		$this->assertSame('archivaris-1', $hold['placedBy']);
 	}
 
 	/**
@@ -111,7 +100,7 @@ class LegalHoldServiceTest extends TestCase {
 	public function testReleaseHold(): void {
 		$this->setupMockUser('archivaris-2');
 
-		$object = $this->createMockObject([
+		$object = $this->createObject([
 			'legalHold' => [
 				'active' => true,
 				'reason' => 'WOO-verzoek 2025-0142',
@@ -121,25 +110,21 @@ class LegalHoldServiceTest extends TestCase {
 			],
 		]);
 
-		$object->expects($this->once())
-			->method('setRetention')
-			->with($this->callback(function (array $retention): bool {
-				return $retention['legalHold']['active'] === false
-					&& count($retention['legalHold']['history']) === 1
-					&& $retention['legalHold']['history'][0]['releasedBy'] === 'archivaris-2';
-			}));
-
 		$this->objectMapper->expects($this->once())->method('update');
 
 		$result = $this->service->releaseHold($object, new HoldOrder('WOO-verzoek afgehandeld'));
 		$this->assertSame($object, $result);
+		$hold = $object->getRetention()['legalHold'];
+		$this->assertFalse($hold['active']);
+		$this->assertCount(1, $hold['history']);
+		$this->assertSame('archivaris-2', $hold['history'][0]['releasedBy']);
 	}
 
 	/**
 	 * Test hasActiveHold returns true when hold is active.
 	 */
 	public function testHasActiveHoldTrue(): void {
-		$object = $this->createMockObject([
+		$object = $this->createObject([
 			'legalHold' => ['active' => true, 'reason' => 'test'],
 		]);
 
@@ -150,7 +135,7 @@ class LegalHoldServiceTest extends TestCase {
 	 * Test hasActiveHold returns false when no hold.
 	 */
 	public function testHasActiveHoldFalse(): void {
-		$object = $this->createMockObject([]);
+		$object = $this->createObject([]);
 
 		$this->assertFalse($this->service->hasActiveHold($object));
 	}
@@ -159,7 +144,7 @@ class LegalHoldServiceTest extends TestCase {
 	 * Test hasActiveHold returns false when hold is released.
 	 */
 	public function testHasActiveHoldReleased(): void {
-		$object = $this->createMockObject([
+		$object = $this->createObject([
 			'legalHold' => ['active' => false, 'reason' => 'old'],
 		]);
 
@@ -210,15 +195,11 @@ class LegalHoldServiceTest extends TestCase {
 	public function testPlaceHoldSystemUser(): void {
 		$this->userSession->method('getUser')->willReturn(null);
 
-		$object = $this->createMockObject();
-		$object->expects($this->once())
-			->method('setRetention')
-			->with($this->callback(function (array $retention): bool {
-				return $retention['legalHold']['placedBy'] === 'system';
-			}));
+		$object = $this->createObject();
 
 		$this->objectMapper->expects($this->once())->method('update');
 
 		$this->service->placeHold($object, new HoldOrder('System hold'));
+		$this->assertSame('system', $object->getRetention()['legalHold']['placedBy']);
 	}
 }

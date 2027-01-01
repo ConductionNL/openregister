@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Db\MagicMapper;
  * {@see ConditionLeaf} nodes, so the condition builder wraps the child
  * expressions in `andX()` for an AND and `orX()` for an OR.
  *
- * @spec openspec/changes/list-query-condition-groups/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 final class ConditionGroup {
 
@@ -60,7 +60,7 @@ final class ConditionGroup {
 	 *
 	 * @return array<int, ConditionLeaf> The leaves.
 	 *
-	 * @spec openspec/changes/list-query-condition-groups/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function leaves(): array {
 		$leaves = [];

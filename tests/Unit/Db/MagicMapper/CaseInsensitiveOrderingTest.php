@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/case-insensitive-ordering/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
  */
 
 declare(strict_types=1);
@@ -19,6 +19,7 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
+use OCA\OpenRegister\Db\MagicMapper\MagicUnionBatch;
 use OCA\OpenRegister\Db\MagicMapper\SortRequest;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
@@ -27,22 +28,39 @@ use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use ReflectionMethod;
 use ReflectionProperty;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicUnionOrder
- * @covers \OCA\OpenRegister\Db\MagicMapper
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnSql
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUnionPage
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Support\OrderParameter
- * @uses   \OCA\OpenRegister\Support\QueryLimit
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnionOrder::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnionPage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrderParameter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\QueryLimit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\EncryptedOrderRefusal::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SortRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DateTimeNormalizer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchGrammar::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSchemaColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\FieldOrder::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SchemaTypeConverter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchCore::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnionBatch::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumns::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchTables::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrganisationBoundaryRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaPropertyFlags::class)]
 class CaseInsensitiveOrderingTest extends TestCase {
 
 	/**
@@ -68,13 +86,17 @@ class CaseInsensitiveOrderingTest extends TestCase {
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getDatabasePlatform')->willReturn($platform);
 		$handler = new MagicSearchHandler(
-			$db,
-			$logger,
-			$this->createMock(MagicRbacHandler::class),
-			$this->createMock(MagicOrganizationHandler::class),
-			new SchemaTypeConverter(),
-			new DateTimeNormalizer($logger),
-			$this->createMock(RelatedRowQueryApplier::class),
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: $logger,
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: new DateTimeNormalizer($logger)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			)
 		);
 
 		$schema = new Schema();
@@ -113,28 +135,43 @@ class CaseInsensitiveOrderingTest extends TestCase {
 		return $qb;
 	}//end queryBuilder()
 
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-the-same-order-on-mariadb
+	 *
+	 * @return void
+	 */
 	public function testTheSqlIsLowerThenRawThenIdOnPostgres(): void {
 		$this->assertSame(
 			[
 				['LOWER(CAST("t"."title" AS TEXT))', 'ASC'],
-				['"t"."title"', 'ASC'],
+				['t.title', 'ASC'],
 				['t._id', 'ASC'],
 			],
 			$this->orderTerms(['title' => 'asc'], new PostgreSQLPlatform())
 		);
 	}//end testTheSqlIsLowerThenRawThenIdOnPostgres()
 
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-the-same-order-on-mariadb
+	 *
+	 * @return void
+	 */
 	public function testTheSqlIsLowerThenRawThenIdOnMySql(): void {
 		$this->assertSame(
 			[
 				['LOWER("t"."title")', 'DESC'],
-				['"t"."title"', 'DESC'],
+				['t.title', 'DESC'],
 				['t._id', 'ASC'],
 			],
 			$this->orderTerms(['title' => 'desc'], new MariaDBPlatform())
 		);
 	}//end testTheSqlIsLowerThenRawThenIdOnMySql()
 
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-a-date-still-sorts-as-a-date
+	 *
+	 * @return void
+	 */
 	public function testANonStringPropertyKeepsNativeOrdering(): void {
 		$terms = $this->orderTerms(
 			['amount' => 'asc', 'when' => 'desc'],
@@ -149,13 +186,18 @@ class CaseInsensitiveOrderingTest extends TestCase {
 		);
 	}//end testANonStringPropertyKeepsNativeOrdering()
 
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-equal-values-page-stably
+	 *
+	 * @return void
+	 */
 	public function testTiesAreBrokenByRawValueThenId(): void {
 		$terms = $this->orderTerms(['title' => 'asc'], new MariaDBPlatform());
 
 		// "besluit" and "Besluit" lower-case alike, so the raw value decides
 		// between them, and _id closes the order so paging never repeats a row.
 		$this->assertSame('LOWER("t"."title")', $terms[0][0]);
-		$this->assertSame(['"t"."title"', 'ASC'], $terms[1]);
+		$this->assertSame(['t.title', 'ASC'], $terms[1]);
 		$this->assertSame(['t._id', 'ASC'], $terms[2]);
 		$this->assertCount(3, $terms);
 	}//end testTiesAreBrokenByRawValueThenId()
@@ -164,7 +206,7 @@ class CaseInsensitiveOrderingTest extends TestCase {
 		$this->assertSame(
 			[
 				['LOWER(CAST("t"."_name" AS TEXT))', 'ASC'],
-				['"t"."_name"', 'ASC'],
+				['t._name', 'ASC'],
 				['t._id', 'ASC'],
 			],
 			$this->orderTerms(['@self.name' => 'asc'], new PostgreSQLPlatform())
@@ -221,7 +263,8 @@ class CaseInsensitiveOrderingTest extends TestCase {
 			['_uuid' => 'u4', 'title' => 'Besluit'],
 			['_uuid' => 'u0', 'title' => 'besluit'],
 		];
-		$merged = $this->mapperCall('mergeUnionBatchRows', ['rows' => $rows, 'query' => ['_order' => ['title' => 'asc']], 'textColumns' => ['title']], new MariaDBPlatform());
+		$search = new MagicUnionBatch(query: ['_order' => ['title' => 'asc']], registerSchemaPairs: [], textColumns: ['title']);
+		$merged = $this->mapperCall('mergeUnionBatchRows', ['rows' => $rows, 'search' => $search], new MariaDBPlatform());
 
 		// aanvraag before Besluit before Zienswijze; the raw value then the uuid break the ties.
 		$this->assertSame(['u3', 'u4', 'u0', 'u2', 'u1'], array_column($merged, '_uuid'));

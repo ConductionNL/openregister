@@ -44,25 +44,27 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-5
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
+use OCA\OpenRegister\Service\Archival\ArchivistRole;
 use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Exception;
 use OCA\OpenRegister\BackgroundJob\Support\ArchivalRetentionPlatform;
 use OCA\OpenRegister\BackgroundJob\Support\ArchivalRetentionSources;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -86,7 +88,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-5
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md
  */
 class ArchivalRetentionTask extends TimedJob {
 
@@ -112,25 +114,32 @@ class ArchivalRetentionTask extends TimedJob {
 	private readonly SchemaMapperInterface $schemaMapper;
 
 	/**
-	 * Magic-table resolver used to map registers/schemas to physical tables.
+	 * Whether a register and schema have their magic table.
 	 *
-	 * @var MagicMapperInterface
+	 * @var ObjectTablesInterface
 	 */
-	private readonly MagicMapperInterface $magicMapper;
+	private readonly ObjectTablesInterface $tables;
+
+	/**
+	 * Loads a swept row as an object, to ask about its legal hold.
+	 *
+	 * @var ObjectReaderInterface
+	 */
+	private readonly ObjectReaderInterface $objectReader;
 
 	/**
 	 * Object service used to perform the sweep deletes.
 	 *
 	 * @var ObjectOperationsInterface
 	 */
-	private readonly ObjectOperationsInterface $objectService;
+	private ObjectOperationsInterface $objectService;
 
 	/**
 	 * Retention service, asked whether a row is under an active legal hold.
 	 *
 	 * @var RetentionServiceInterface
 	 */
-	private readonly RetentionServiceInterface $retentionService;
+	private RetentionServiceInterface $retentionService;
 
 	/**
 	 * App container the notification collaborators are resolved from.
@@ -141,21 +150,21 @@ class ArchivalRetentionTask extends TimedJob {
 	 *
 	 * @var ContainerInterface
 	 */
-	private readonly ContainerInterface $container;
+	private ContainerInterface $container;
 
 	/**
 	 * Logger for per-schema summaries.
 	 *
 	 * @var LoggerInterface
 	 */
-	private readonly LoggerInterface $logger;
+	private LoggerInterface $logger;
 
 	/**
 	 * Expiry of each scanned row.
 	 *
 	 * @var ArchivalRowExpiry
 	 */
-	private readonly ArchivalRowExpiry $rowExpiry;
+	private ArchivalRowExpiry $rowExpiry;
 
 	/**
 	 * Constructor.
@@ -174,14 +183,34 @@ class ArchivalRetentionTask extends TimedJob {
 		$this->db = $sources->db;
 		$this->registerMapper = $sources->registerMapper;
 		$this->schemaMapper = $sources->schemaMapper;
-		$this->magicMapper = $sources->magicMapper;
+		$this->tables = $sources->tables;
+		$this->objectReader = $sources->objects;
+		$this->takePlatform(platform: $platform);
+		$this->scheduleHourly();
+	}//end __construct()
+
+	/**
+	 * Keep the delete path, legal-hold answer, notification container and logger, and the row expiry that logs to it.
+	 *
+	 * @param ArchivalRetentionPlatform $platform The platform services.
+	 *
+	 * @return void
+	 */
+	private function takePlatform(ArchivalRetentionPlatform $platform): void {
 		$this->objectService = $platform->objectService;
 		$this->retentionService = $platform->retentionService;
 		$this->container = $platform->container;
 		$this->logger = $platform->logger;
 
 		$this->rowExpiry = new ArchivalRowExpiry(logger: $platform->logger);
+	}//end takePlatform()
 
+	/**
+	 * Run hourly, at low-load time, one instance at a time.
+	 *
+	 * @return void
+	 */
+	private function scheduleHourly(): void {
 		// Run every hour (3600 seconds).
 		$this->setInterval(seconds: 3600);
 
@@ -190,8 +219,7 @@ class ArchivalRetentionTask extends TimedJob {
 
 		// Only run one instance of this job at a time.
 		$this->setAllowParallelRuns(allow: false);
-
-	}//end __construct()
+	}//end scheduleHourly()
 
 	/**
 	 * Execute the retention sweep across every archival-annotated schema.
@@ -204,6 +232,7 @@ class ArchivalRetentionTask extends TimedJob {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$now       = new DateTimeImmutable();
 		$registers = $this->loadRegisters();
@@ -227,7 +256,7 @@ class ArchivalRetentionTask extends TimedJob {
 	 */
 	private function loadRegisters(): ?array {
 		try {
-			return $this->registerMapper->findAll(_rbac: false, _multitenancy: false);
+			return $this->registerMapper->findAll(_multitenancy: false);
 		} catch (Exception $error) {
 			$this->logger->error(
 				'[ArchivalRetentionTask] Failed to load registers: '.$error->getMessage(),
@@ -246,7 +275,7 @@ class ArchivalRetentionTask extends TimedJob {
 	 * @return void
 	 */
 	private function sweepRegister(Register $register, DateTimeInterface $now): void {
-		foreach (($register->getSchemas() ?? []) as $schemaId) {
+		foreach ($register->getSchemas() as $schemaId) {
 			$schema = $this->loadSchema(schemaId: $schemaId);
 			if ($schema === null) {
 				continue;
@@ -284,9 +313,6 @@ class ArchivalRetentionTask extends TimedJob {
 	 */
 	private function extractArchivalAnnotation(Schema $schema): ?array {
 		$configuration = ($schema->getConfiguration() ?? []);
-		if (is_array($configuration) === false) {
-			return null;
-		}
 
 		$annotation = ($configuration['x-openregister-archival'] ?? null);
 		if (is_array($annotation) === false) {
@@ -331,7 +357,7 @@ class ArchivalRetentionTask extends TimedJob {
 	 */
 	private function tableReady(ArchivalSweep $sweep): bool {
 		try {
-			return $this->magicMapper->tableExistsForRegisterSchema(register: $sweep->register, schema: $sweep->schema);
+			return $this->tables->existsTableForRegisterSchema(register: $sweep->register, schema: $sweep->schema);
 		} catch (Exception $error) {
 			$this->warn(
 				message: sprintf('Cannot check magic-table existence for schema "%s": %s', $sweep->schemaSlug, $error->getMessage())
@@ -447,16 +473,7 @@ class ArchivalRetentionTask extends TimedJob {
 	 */
 	private function deleteExpired(ArchivalSweep $sweep, string $uuid): void {
 		try {
-			$this->objectService->setRegister(register: $sweep->register);
-			$this->objectService->setSchema(schema: $sweep->schema);
-
-			$deleteOk = $this->objectService->deleteObject(
-				deletion: new ObjectDeletion(uuid: $uuid),
-				_rbac: false,
-				_multitenancy: false,
-				_retentionSweep: true
-			);
-			if ($deleteOk === true) {
+			if ($this->deleteInSweep(sweep: $sweep, uuid: $uuid) === true) {
 				$sweep->deleted++;
 			}
 		} catch (Exception $error) {
@@ -465,6 +482,28 @@ class ArchivalRetentionTask extends TimedJob {
 			);
 		}
 	}//end deleteExpired()
+
+	/**
+	 * Delete one row at the swept register and schema, past the immutability gate.
+	 *
+	 * @param ArchivalSweep $sweep The schema being swept.
+	 * @param string        $uuid  Row uuid.
+	 *
+	 * @return bool Whether the row was deleted.
+	 *
+	 * @throws Exception When the delete fails.
+	 */
+	private function deleteInSweep(ArchivalSweep $sweep, string $uuid): bool {
+		$this->objectService->setRegister(register: $sweep->register);
+		$this->objectService->setSchema(schema: $sweep->schema);
+
+		return $this->objectService->deleteObject(
+			deletion: new ObjectDeletion(uuid: $uuid),
+			_rbac: false,
+			_multitenancy: false,
+			_retentionSweep: true
+		) === true;
+	}//end deleteInSweep()
 
 	/**
 	 * Log the per-schema counters.
@@ -514,7 +553,7 @@ class ArchivalRetentionTask extends TimedJob {
 	 */
 	private function loadSweepTarget(ArchivalSweep $sweep, string $uuid): ?ObjectEntity {
 		try {
-			return $this->magicMapper->find($uuid, $sweep->register, $sweep->schema, false, false, false);
+			return $this->objectReader->find($uuid, $sweep->register, $sweep->schema, false, false, false);
 		} catch (\Throwable $error) {
 			$this->warn(
 				message: sprintf(
@@ -560,7 +599,7 @@ class ArchivalRetentionTask extends TimedJob {
 	 * @return IUser[]
 	 */
 	private function archivists(): array {
-		$group = $this->container->get(IGroupManager::class)->get('archivaris');
+		$group = $this->container->get(IGroupManager::class)->get(ArchivistRole::GROUP);
 		if ($group === null) {
 			return [];
 		}

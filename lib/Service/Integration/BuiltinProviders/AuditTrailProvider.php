@@ -33,7 +33,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Integration\BuiltinProviders;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders;
+use OCA\OpenRegister\Kernel\Contracts\Core\ReadableObjectHistoryInterface;
 use OCA\OpenRegister\Service\Integration\CoreIntegrationProvider;
 use OCP\IL10N;
 use Throwable;
@@ -45,13 +45,13 @@ class AuditTrailProvider extends CoreIntegrationProvider {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectHistoryForReaders $history The object's history for the caller.
+	 * @param ReadableObjectHistoryInterface $history The object's history for the caller.
 	 * @param IL10N $l10n Localisation.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private ObjectHistoryForReaders $history,
+		private ReadableObjectHistoryInterface $history,
 		private IL10N $l10n,
 	) {
 	}//end __construct()
@@ -61,6 +61,7 @@ class AuditTrailProvider extends CoreIntegrationProvider {
 	 *
 	 * @return string Stable provider identifier.
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'audit-trail';
 	}//end getId()
@@ -70,6 +71,7 @@ class AuditTrailProvider extends CoreIntegrationProvider {
 	 *
 	 * @return string Translated, human-readable provider label.
 	 */
+	#[\Override]
 	public function getLabel(): string {
 		return $this->l10n->t('Audit trail');
 	}//end getLabel()
@@ -79,6 +81,7 @@ class AuditTrailProvider extends CoreIntegrationProvider {
 	 *
 	 * @return string MDI icon name for the provider.
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return 'History';
 	}//end getIcon()
@@ -88,6 +91,7 @@ class AuditTrailProvider extends CoreIntegrationProvider {
 	 *
 	 * @return string Storage strategy hint for the registry.
 	 */
+	#[\Override]
 	public function getStorageStrategy(): string {
 		return 'query-time';
 	}//end getStorageStrategy()

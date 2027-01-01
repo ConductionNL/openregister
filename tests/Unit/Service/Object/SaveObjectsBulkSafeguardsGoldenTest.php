@@ -173,7 +173,7 @@ class SaveObjectsBulkSafeguardsGoldenTest extends TestCase {
 	 */
 	#[DataProvider('casesWithExpectations')]
 	public function testGatesGiveTheRecordedOutcome(array $case, array $expected): void {
-		$this->assertSame(expected: $expected, actual: $this->runCase(case: $case));
+		$this->assertSame($expected, $this->runCase(case: $case));
 	}//end testGatesGiveTheRecordedOutcome()
 
 	/**
@@ -183,7 +183,7 @@ class SaveObjectsBulkSafeguardsGoldenTest extends TestCase {
 	 */
 	public function testEveryCaseIsRecorded(): void {
 		$expected = require __DIR__.'/fixtures/bulk-safeguards.php';
-		$this->assertSame(expected: array_keys(self::cases()), actual: array_keys($expected));
+		$this->assertSame(array_keys(self::cases()), array_keys($expected));
 	}//end testEveryCaseIsRecorded()
 
 	/**
@@ -263,9 +263,9 @@ class SaveObjectsBulkSafeguardsGoldenTest extends TestCase {
 			'objectEntityMapper'  => $this->objectMapper(case: $case),
 			'schemaMapper'        => $this->schemaMapper(case: $case),
 			'registerMapper'      => $this->registerMapper(),
-			'saveHandler'         => $this->createMock(originalClassName: SaveObject::class),
+			'saveHandler'         => $this->createMock(SaveObject::class),
 			'userSession'         => $this->userSession(user: $user),
-			'organisationService' => $this->createMock(originalClassName: OrganisationService::class),
+			'organisationService' => $this->createMock(OrganisationService::class),
 			'logger'              => $logger,
 		];
 		if ($wiring === 'legacy') {
@@ -386,7 +386,7 @@ class SaveObjectsBulkSafeguardsGoldenTest extends TestCase {
 		$draft->setObject(['title' => 'draft']);
 		$stored = [self::EXISTING => $existing, self::DRAFT => $draft];
 
-		$mapper = $this->createMock(originalClassName: MagicMapper::class);
+		$mapper = $this->createMock(MagicMapper::class);
 		$mapper->method('findObjectsByUuidsInRegisterSchema')->willReturnCallback(
 			function (...$args) use ($case, $stored): array {
 				$this->calls[] = 'prefetch '.json_encode([$args[2], $args[0]->getId(), $args[1]->getId()]);
@@ -425,7 +425,7 @@ class SaveObjectsBulkSafeguardsGoldenTest extends TestCase {
 	 * @return SchemaMapper
 	 */
 	private function schemaMapper(array $case): SchemaMapper {
-		$mapper = $this->createMock(originalClassName: SchemaMapper::class);
+		$mapper = $this->createMock(SchemaMapper::class);
 		$mapper->method('find')->willReturnCallback(
 			function (...$args) use ($case): Schema {
 				$this->calls[] = 'schema find '.json_encode($args[0]);
@@ -446,7 +446,7 @@ class SaveObjectsBulkSafeguardsGoldenTest extends TestCase {
 	 * @return RegisterMapper
 	 */
 	private function registerMapper(): RegisterMapper {
-		$mapper = $this->createMock(originalClassName: RegisterMapper::class);
+		$mapper = $this->createMock(RegisterMapper::class);
 		$mapper->method('find')->willReturnCallback(
 			function (...$args): Register {
 				$this->calls[] = 'register find '.json_encode($args[0]);
@@ -469,12 +469,12 @@ class SaveObjectsBulkSafeguardsGoldenTest extends TestCase {
 	 * @return IUserSession
 	 */
 	private function userSession(?string $user): IUserSession {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		if ($user !== null) {
-			$account = $this->createMock(originalClassName: IUser::class);
+			$account = $this->createMock(IUser::class);
 			$account->method('getUID')->willReturn($user);
-			$session = $this->createMock(originalClassName: IUserSession::class);
+			$session = $this->createMock(IUserSession::class);
 			$session->method('getUser')->willReturn($account);
 		}
 
@@ -489,7 +489,7 @@ class SaveObjectsBulkSafeguardsGoldenTest extends TestCase {
 	 * @return IGroupManager
 	 */
 	private function groupManager(?string $user): IGroupManager {
-		$manager = $this->createMock(originalClassName: IGroupManager::class);
+		$manager = $this->createMock(IGroupManager::class);
 		if ($user === 'throws') {
 			$manager->method('isAdmin')->willThrowException(new RuntimeException('groups gone'));
 			return $manager;
@@ -508,8 +508,8 @@ class SaveObjectsBulkSafeguardsGoldenTest extends TestCase {
 	 * @return PermissionHandler
 	 */
 	private function permissionHandler(array $deny): PermissionHandler {
-		$handler = $this->createMock(originalClassName: PermissionHandler::class);
-		$handler->method('hasPermission')->willReturnCallback(
+		$handler = $this->createMock(PermissionHandler::class);
+		$handler->method('hasPermission')->willReturnCallback(PermissionAskArgs::spread(
 			function (...$args) use ($deny): bool {
 				$this->calls[] = 'hasPermission '.json_encode(
 					[$args[0]->getId(), $args[1], ($args[2] ?? null), ($args[3] ?? null), ($args[4] ?? true), ($args[5] ?? null)?->getUuid()]
@@ -518,7 +518,7 @@ class SaveObjectsBulkSafeguardsGoldenTest extends TestCase {
 
 				return in_array($args[1], $deny, true) === false && in_array($key, $deny, true) === false;
 			}
-		);
+		));
 
 		return $handler;
 	}//end permissionHandler()
@@ -531,10 +531,10 @@ class SaveObjectsBulkSafeguardsGoldenTest extends TestCase {
 	 * @return ValidateObject
 	 */
 	private function validator(string $mode): ValidateObject {
-		$validation = $this->createMock(originalClassName: ValidationResult::class);
+		$validation = $this->createMock(ValidationResult::class);
 		$validation->method('isValid')->willReturn($mode === 'valid');
 
-		$validator = $this->createMock(originalClassName: ValidateObject::class);
+		$validator = $this->createMock(ValidateObject::class);
 		$validator->method('validateObject')->willReturnCallback(
 			function (...$args) use ($mode, $validation): ValidationResult {
 				$this->calls[] = 'validateObject '.json_encode([$args[0], $args[1]->getId()]);
@@ -558,7 +558,7 @@ class SaveObjectsBulkSafeguardsGoldenTest extends TestCase {
 	 * @return PropertyRbacHandler
 	 */
 	private function propertyRbac(array|string $mode): PropertyRbacHandler {
-		$rbac = $this->createMock(originalClassName: PropertyRbacHandler::class);
+		$rbac = $this->createMock(PropertyRbacHandler::class);
 		$rbac->method('getUnauthorizedProperties')->willReturnCallback(
 			function (PropertyWriteCheck $write) use ($mode): array {
 				$args = [$write->schema, $write->request->object, $write->incoming, $write->request->isCreate];

@@ -1,16 +1,16 @@
 <script setup>
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
-import {
-	navigationStore,
-	registerStore,
-	sourceStore,
-} from '../../store/store.js'
+import { navigationStore, registerStore, sourceStore } from '../../store/store.js'
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="navigationStore.modal === 'viewSource'"
-		:name="`View Source: ${sourceStore.sourceItem?.title || 'Unknown'}`"
+		:name="
+			t('openregister', 'View source: {title}', {
+				title: sourceStore.sourceItem?.title || t('openregister', 'Unknown'),
+			})
+		"
 		size="large"
 		noClose>
 		<div class="formContainer viewSourceDialog">
@@ -62,7 +62,7 @@ import {
 										<template #icon>
 											<Eye :size="20" />
 										</template>
-										View
+										{{ t('openregister', 'View') }}
 									</NcActionButton>
 									<NcActionButton
 										closeAfterClick
@@ -70,7 +70,7 @@ import {
 										<template #icon>
 											<Pencil :size="20" />
 										</template>
-										Edit
+										{{ t('openregister', 'Edit') }}
 									</NcActionButton>
 								</NcActions>
 							</div>
@@ -106,31 +106,35 @@ import {
 				<template #icon>
 					<Pencil :size="20" />
 				</template>
-				Edit Source
+				{{ t('openregister', 'Edit source') }}
 			</NcActionButton>
 			<NcActionButton closeAfterClick @click="deleteSource">
 				<template #icon>
 					<TrashCanOutline :size="20" />
 				</template>
-				Delete Source
+				{{ t('openregister', 'Delete source') }}
 			</NcActionButton>
-			<CloseCancelButton label="Close" variant="primary" @click="closeModal" />
+			<CloseCancelButton
+				:label="t('openregister', 'Close')"
+				variant="primary"
+				@click="closeModal" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 
 	<EditRegisterFormDialog
 		v-if="showEditRegisterDialog"
 		:item="editingRegister"
-		:afterSave="() => { fetchRegisters() }"
+		:afterSave="
+			() => {
+				fetchRegisters()
+			}
+		"
 		@close="showEditRegisterDialog = false" />
 </template>
 
 <script>
-import {
-	NcActionButton,
-	NcActions,
-	NcDialog,
-} from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcActionButton, NcActions } from '@nextcloud/vue'
 import DatabaseOutline from 'vue-material-design-icons/DatabaseOutline.vue'
 import Eye from 'vue-material-design-icons/Eye.vue'
 import Pencil from 'vue-material-design-icons/Pencil.vue'
@@ -148,7 +152,7 @@ export default {
 		TimestampProperties,
 		ViewDialogTabs,
 		EditRegisterFormDialog,
-		NcDialog,
+		CnDialog,
 		NcActions,
 		NcActionButton,
 		CloseCancelButton,

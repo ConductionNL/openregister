@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -6,6 +6,7 @@
  *
  * @spec exclude Unit test of the client-side clear-cache dialog.
  */
+
 import { mount } from '@vue/test-utils'
 import ClearCacheDialog from './ClearCacheDialog.vue'
 
@@ -22,6 +23,11 @@ jest.mock('@nextcloud/vue', () => ({
 		emits: ['update:modelValue'],
 		template: '<label :data-checked="modelValue === value" @click="$emit(\'update:modelValue\', value)"><slot /></label>',
 	},
+}))
+// The dialog mounts CnDialog, the fleet dialog shell; serve it the NcDialog stand-in above under its own name.
+jest.mock('@conduction/nextcloud-vue', () => ({
+	...jest.requireActual('@conduction/nextcloud-vue'),
+	CnDialog: { ...jest.requireMock('@nextcloud/vue').NcDialog, name: 'CnDialog' },
 }))
 jest.mock('vue-material-design-icons/Delete.vue', () => ({ name: 'Delete', render: () => null }))
 jest.mock('./SettingsDialogActions.vue', () => ({
@@ -49,21 +55,21 @@ describe('ClearCacheDialog', () => {
 	it('passes confirm, cancel and closing to its parent', () => {
 		const wrapper = mount(ClearCacheDialog, { props: { open: true } })
 		const actions = wrapper.findComponent({ name: 'SettingsDialogActions' })
-		expect(actions.props('label')).toBe('Clear Cache')
+		expect(actions.props('label')).toBe('Clear cache')
 		actions.vm.$emit('confirm')
 		actions.vm.$emit('cancel')
-		wrapper.findComponent({ name: 'NcDialog' }).vm.$emit('closing')
+		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('closing')
 		expect(wrapper.emitted('confirm')).toHaveLength(1)
 		expect(wrapper.emitted('closing')).toHaveLength(2)
 	})
 
 	it('locks the dialog while clearing', () => {
 		const wrapper = mount(ClearCacheDialog, { props: { open: true, clearing: true } })
-		expect(wrapper.findComponent({ name: 'NcDialog' }).props('noClose')).toBe(true)
+		expect(wrapper.findComponent({ name: 'CnDialog' }).props('noClose')).toBe(true)
 		expect(wrapper.findComponent({ name: 'SettingsDialogActions' }).props()).toEqual({
 			busy: true,
 			cancelDisabled: true,
-			label: 'Clearing...',
+			label: 'Clearing…',
 		})
 	})
 })

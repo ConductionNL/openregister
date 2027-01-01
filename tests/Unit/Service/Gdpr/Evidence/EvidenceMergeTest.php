@@ -24,16 +24,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Gdpr\Evidence;
 
 use OCA\OpenRegister\Service\Gdpr\Evidence\EvidenceItem;
 use OCA\OpenRegister\Service\Gdpr\Evidence\EvidenceMerge;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins how harvested evidence is merged into a case: deduplicated by content
  * hash against what the case already holds and within one harvest.
- *
- * @covers \OCA\OpenRegister\Service\Gdpr\Evidence\EvidenceMerge
- * @uses \OCA\OpenRegister\Service\Gdpr\Case\CasePayload
- * @uses \OCA\OpenRegister\Service\Gdpr\Evidence\EvidenceItem
  */
+#[CoversClass(\OCA\OpenRegister\Service\Gdpr\Evidence\EvidenceMerge::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\Case\CasePayload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\Evidence\EvidenceItem::class)]
 final class EvidenceMergeTest extends TestCase {
 
 	/**
@@ -48,14 +49,14 @@ final class EvidenceMergeTest extends TestCase {
 
 		$merge->merge(items: [new EvidenceItem(sourceId: 'mail', contentHash: 'h2', status: EvidenceItem::STATUS_PENDING)]);
 
-		$this->assertTrue(condition: $merge->changed());
+		$this->assertTrue($merge->changed());
 		$this->assertSame(
-			expected: [$existing, ['sourceId' => 'mail', 'contentHash' => 'h2', 'status' => 'pending']],
-			actual: $merge->evidence()
+			[$existing, ['sourceId' => 'mail', 'contentHash' => 'h2', 'status' => 'pending']],
+			$merge->evidence()
 		);
 		$this->assertSame(
-			expected: ['caseUuid' => 'case-1', 'evaluated' => 1, 'appended' => 1, 'skipped' => 0, 'providers' => ['mail']],
-			actual: $merge->summary(caseUuid: 'case-1')
+			['caseUuid' => 'case-1', 'evaluated' => 1, 'appended' => 1, 'skipped' => 0, 'providers' => ['mail']],
+			$merge->summary(caseUuid: 'case-1')
 		);
 	}//end testNewItemsAreAppended()
 
@@ -77,12 +78,12 @@ final class EvidenceMergeTest extends TestCase {
 		);
 
 		$summary = $merge->summary(caseUuid: 'case-2');
-		$this->assertSame(expected: 4, actual: $summary['evaluated']);
-		$this->assertSame(expected: 1, actual: $summary['appended']);
-		$this->assertSame(expected: 3, actual: $summary['skipped']);
-		$this->assertSame(expected: [], actual: $summary['providers']);
-		$this->assertCount(expectedCount: 4, haystack: $merge->evidence());
-		$this->assertSame(expected: 'b', actual: $merge->evidence()[3]['sourceId']);
+		$this->assertSame(4, $summary['evaluated']);
+		$this->assertSame(1, $summary['appended']);
+		$this->assertSame(3, $summary['skipped']);
+		$this->assertSame([], $summary['providers']);
+		$this->assertCount(4, $merge->evidence());
+		$this->assertSame('b', $merge->evidence()[3]['sourceId']);
 	}//end testKnownRepeatedAndUnhashedItemsAreSkipped()
 
 	/**
@@ -95,7 +96,7 @@ final class EvidenceMergeTest extends TestCase {
 
 		$merge->merge(items: []);
 
-		$this->assertFalse(condition: $merge->changed());
-		$this->assertSame(expected: [], actual: $merge->evidence());
+		$this->assertFalse($merge->changed());
+		$this->assertSame([], $merge->evidence());
 	}//end testAnEmptyHarvestChangesNothing()
 }//end class

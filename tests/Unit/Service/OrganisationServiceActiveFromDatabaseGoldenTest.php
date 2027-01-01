@@ -11,6 +11,8 @@ use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
+use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
+use OCA\OpenRegister\Service\Organisation\OrganisationUserServices;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
@@ -19,6 +21,9 @@ use OCP\IGroupManager;
 use OCP\ISession;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -29,10 +34,11 @@ use ReflectionProperty;
  * fetchActiveOrganisationFromDatabase(), per scenario, and the organisation it returns,
  * against fixtures/organisation-active-from-database-golden.json. Set UPDATE_GOLDEN=1 to
  * rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Service\OrganisationService
- * @uses   \OCA\OpenRegister\Db\Organisation
  */
+#[CoversClass(\OCA\OpenRegister\Service\OrganisationService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Organisation\OrganisationUserServices::class)]
 class OrganisationServiceActiveFromDatabaseGoldenTest extends TestCase {
 
 	/**
@@ -141,13 +147,17 @@ class OrganisationServiceActiveFromDatabaseGoldenTest extends TestCase {
 
 		return new OrganisationService(
 			organisationMapper: $mapper,
-			userSession: $this->createMock(IUserSession::class),
-			session: $session,
-			config: $config,
-			appConfig: $this->createMock(IAppConfig::class),
-			groupManager: $this->createMock(IGroupManager::class),
-			userManager: $this->createMock(IUserManager::class),
-			logger: $logger
+			users: new OrganisationUserServices(
+				userSession: $this->createMock(IUserSession::class),
+				session: $session,
+				groupManager: $this->createMock(IGroupManager::class),
+				userManager: $this->createMock(IUserManager::class)
+			),
+			platform: new OrganisationPlatformServices(
+				config: $config,
+				appConfig: $this->createMock(IAppConfig::class),
+				logger: $logger
+			)
 		);
 	}
 
@@ -195,9 +205,7 @@ class OrganisationServiceActiveFromDatabaseGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider scenarios
-	 */
+	#[DataProvider('scenarios')]
 	public function testFetchActiveOrganisationFromDatabaseGolden(array $s): void {
 		$service = $this->service($s);
 		$method = new ReflectionMethod(OrganisationService::class, 'fetchActiveOrganisationFromDatabase');

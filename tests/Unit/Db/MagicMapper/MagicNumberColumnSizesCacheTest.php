@@ -25,11 +25,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicNumberColumnSizes;
 use OCP\DB\IPreparedStatement;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicNumberColumnSizes
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicNumberColumnSizes::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CatalogueScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue::class)]
 class MagicNumberColumnSizesCacheTest extends TestCase {
 
 	/**

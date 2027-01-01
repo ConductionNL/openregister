@@ -20,13 +20,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Repair;
 
-use OCA\OpenRegister\AppHost\Scheduling\ScheduleCadence;
-use OCA\OpenRegister\AppHost\Scheduling\ScheduleCall;
-use OCA\OpenRegister\AppHost\Scheduling\ScheduleDescriptor;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleFlowStoreInterface;
-use OCA\OpenRegister\AppHost\Scheduling\ScheduleManifest;
-use OCA\OpenRegister\AppHost\Scheduling\ScheduleManifestLoaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\OnDiskSchedulesInterface;
 use OCA\OpenRegister\Repair\ReportUnpublishedSchedules;
+use OCA\OpenRegister\Repair\Support\ScheduleSources;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,17 +33,12 @@ use Psr\Log\LoggerInterface;
  */
 class ReportUnpublishedSchedulesReportTest extends TestCase {
 
-	private function schedule(string $id): ScheduleDescriptor {
-		return new ScheduleDescriptor($id, new ScheduleCadence(3600, null), new ScheduleCall('sync'));
-	}
-
 	public function testOnlyUnpublishedAppsAreReportedOncePerSchedule(): void {
-		$manifests = $this->createMock(ScheduleManifestLoaderInterface::class);
-		$manifests->method('loadAllOnDisk')->willReturn(
+		$manifests = $this->createMock(OnDiskSchedulesInterface::class);
+		$manifests->method('scheduleIdsByApp')->willReturn(
 			[
-				new ScheduleManifest('crm', [$this->schedule('nightly'), $this->schedule('hourly')]),
-				new ScheduleManifest('published-app', [$this->schedule('weekly')]),
-				new ScheduleManifest('empty-app', []),
+				'crm'           => ['nightly', 'hourly'],
+				'published-app' => ['weekly'],
 			]
 		);
 		$store = $this->createMock(ScheduleFlowStoreInterface::class);
@@ -63,7 +55,7 @@ class ReportUnpublishedSchedulesReportTest extends TestCase {
 			$printed[] = $message;
 		});
 
-		(new ReportUnpublishedSchedules($manifests, $store, $logger))->run($output);
+		(new ReportUnpublishedSchedules(new ScheduleSources($manifests, $store), $logger))->run($output);
 
 		$expected = [
 			'Schedule "nightly" of app "crm" refused: nobody published it, so it has no identity to run as.',
@@ -75,8 +67,7 @@ class ReportUnpublishedSchedulesReportTest extends TestCase {
 
 	public function testTheStepNameIsWhatOccPrints(): void {
 		$step = new ReportUnpublishedSchedules(
-			$this->createMock(ScheduleManifestLoaderInterface::class),
-			$this->createMock(ScheduleFlowStoreInterface::class),
+			new ScheduleSources($this->createMock(OnDiskSchedulesInterface::class), $this->createMock(ScheduleFlowStoreInterface::class)),
 			$this->createMock(LoggerInterface::class)
 		);
 

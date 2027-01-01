@@ -23,7 +23,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/or-flow-scheduled-trigger/specs/flow-scheduled-trigger/spec.md
+ * @spec openspec/specs/flow-scheduled-trigger/spec.md
  */
 
 declare(strict_types=1);
@@ -72,8 +72,10 @@ class FlowScheduleWorker extends TimedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/or-flow-scheduled-trigger/specs/flow-scheduled-trigger/spec.md
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) TimedJob::run() fixes the signature; the job takes no argument.
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		try {
 			$this->fireDue();

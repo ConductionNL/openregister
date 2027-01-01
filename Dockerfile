@@ -5,8 +5,9 @@
 #
 #   docker build -t ghcr.io/conductionnl/openregister .
 #
-# The supported production install is still the Nextcloud App Store. This image
-# is for trying the app out, for demos and for test environments.
+# For demos and local development only, not for production. Production installs
+# use the official Nextcloud images or the hosting party's Nextcloud chart, with
+# OpenRegister installed from the Nextcloud App Store as an app.
 #
 # Rendered from ConductionNL/.github templates/app-deploy. Change the template,
 # not this copy, and render it again.
@@ -20,7 +21,7 @@ ARG NEXTCLOUD_IMAGE=nextcloud:33.0.10-apache@sha256:81cb09055a20142521a267cea2bc
 ARG APP_ID=openregister
 
 # ── Frontend: the same steps the release workflow runs ──
-FROM node:22-bookworm-slim@sha256:e9f565d32859f0cbfb52125eafe8be39390f24dac302dc3cdf566e8ba3ab21ee AS frontend
+FROM node:26-bookworm-slim@sha256:4a5807762790d6e489c993634938788d597859e636be4c5219f4f3690119ba2f AS frontend
 WORKDIR /app
 COPY . .
 # Honour engines.npm: Node 22 bundles npm 10, several apps require npm 11.
@@ -32,7 +33,7 @@ RUN set -eu; \
     rm -rf node_modules
 
 # ── Backend: runtime composer dependencies only ──
-FROM composer:2@sha256:919efe8e62179c71dfd31fad035fd671fe7454211c6b2aa30a10af0ab4acedba AS vendor
+FROM composer:2@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e AS vendor
 WORKDIR /app
 COPY --from=frontend /app /app
 # The lock was resolved for the app's own platform; the composer image does not
@@ -41,7 +42,7 @@ RUN composer install --no-dev --no-interaction --no-progress \
         --optimize-autoloader --classmap-authoritative --ignore-platform-reqs
 
 # ── Package: the same file set as the release tarball ──
-FROM alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc AS package
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS package
 ARG APP_ID
 # hadolint ignore=DL3018
 RUN apk add --no-cache rsync
@@ -64,7 +65,7 @@ RUN mkdir -p "/out/${APP_ID}" && rsync -a \
         /app/ "/out/${APP_ID}/"
 
 # ── OpenRegister: the newest stable release, checked against its SHA-256 ──
-FROM alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc AS openregister
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS openregister
 ARG APP_ID
 # Empty means the newest stable release at build time. Prereleases are refused.
 # Pin it for a reproducible build: --build-arg OPENREGISTER_VERSION=2.1.0

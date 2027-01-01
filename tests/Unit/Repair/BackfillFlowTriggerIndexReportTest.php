@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapperInterface;
+use OCA\OpenRegister\Db\FlowTriggerMapperInterface;
 use OCA\OpenRegister\Repair\BackfillFlowTriggerIndex;
 use OCA\OpenRegister\Service\Flow\FlowTriggerIndexInterface;
 use OCP\Migration\IOutput;
@@ -120,5 +121,77 @@ class BackfillFlowTriggerIndexReportTest extends TestCase {
 			$this->info
 		);
 		$this->assertSame([], $this->warnings);
+	}
+
+	public function testNoFlowsIsReportedWithoutARebuild(): void {
+		$mapper = $this->createMock(FlowMapperInterface::class);
+		$mapper->method('findAllFlows')->willReturn([]);
+		$index = $this->createMock(FlowTriggerIndexInterface::class);
+		$index->expects($this->never())->method('rebuild');
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnMap(
+			[[FlowMapperInterface::class, $mapper], [FlowTriggerIndexInterface::class, $index]]
+		);
+
+		(new BackfillFlowTriggerIndex($container, $this->logger))->run($this->output);
+
+		$this->assertSame(['Flow trigger index: no flows to derive.'], $this->info);
+	}
+
+	public function testAFailedRebuildIsWarnedAndLogged(): void {
+		$mapper = $this->createMock(FlowMapperInterface::class);
+		$mapper->method('findAllFlows')->willReturn([new Flow()]);
+		$index = $this->createMock(FlowTriggerIndexInterface::class);
+		$index->method('rebuild')->willThrowException(new RuntimeException('bad node'));
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnMap(
+			[[FlowMapperInterface::class, $mapper], [FlowTriggerIndexInterface::class, $index]]
+		);
+		$this->logger->expects($this->once())->method('warning')
+			->with('[BackfillFlowTriggerIndex] bad node', $this->anything());
+
+		(new BackfillFlowTriggerIndex($container, $this->logger))->run($this->output);
+
+		$this->assertSame([], $this->info);
+		$this->assertSame(['Flow trigger index backfill failed: bad node'], $this->warnings);
+	}
+	/**
+	 * Rows of deleted flows are swept first, even when no flow is left to derive.
+	 */
+	public function testOrphanedTriggerRowsAreSweptBeforeTheFlowsAreRead(): void {
+		$triggers = $this->createMock(FlowTriggerMapperInterface::class);
+		$triggers->expects($this->once())->method('deleteOrphaned')->willReturn(88);
+		$mapper = $this->createMock(FlowMapperInterface::class);
+		$mapper->method('findAllFlows')->willReturn([]);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnMap(
+			[[FlowTriggerMapperInterface::class, $triggers], [FlowMapperInterface::class, $mapper], [FlowTriggerIndexInterface::class, $this->createMock(FlowTriggerIndexInterface::class)]]
+		);
+
+		(new BackfillFlowTriggerIndex($container, $this->logger))->run($this->output);
+
+		$this->assertSame(
+			['Flow trigger index: removed 88 row(s) of flows that no longer exist.', 'Flow trigger index: no flows to derive.'],
+			$this->info
+		);
+	}
+
+	/**
+	 * A sweep with nothing to remove prints nothing; a failing sweep is a warning, not an abort.
+	 */
+	public function testAFailingSweepIsWarnedAndTheBackfillStillRuns(): void {
+		$triggers = $this->createMock(FlowTriggerMapperInterface::class);
+		$triggers->method('deleteOrphaned')->willThrowException(new RuntimeException('locked'));
+		$mapper = $this->createMock(FlowMapperInterface::class);
+		$mapper->method('findAllFlows')->willReturn([]);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnMap(
+			[[FlowTriggerMapperInterface::class, $triggers], [FlowMapperInterface::class, $mapper], [FlowTriggerIndexInterface::class, $this->createMock(FlowTriggerIndexInterface::class)]]
+		);
+
+		(new BackfillFlowTriggerIndex($container, $this->logger))->run($this->output);
+
+		$this->assertSame(['Orphaned flow trigger rows could not be swept: locked'], $this->warnings);
+		$this->assertSame(['Flow trigger index: no flows to derive.'], $this->info);
 	}
 }

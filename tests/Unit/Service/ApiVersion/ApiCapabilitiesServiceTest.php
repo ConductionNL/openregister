@@ -27,16 +27,20 @@ use OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesService;
 use OCA\OpenRegister\Service\ApiVersion\ApiVersionCatalogue;
 use OCA\OpenRegister\Service\Object\QueryHandler;
 use OCA\OpenRegister\Service\SecurityService;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesService
- * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersion
- * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersionCatalogue
- * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersionLifecycle
- */
+#[CoversClass(\OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionLifecycle::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionField::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ApiCapabilitiesServiceTest extends TestCase {
 
 	/**
@@ -82,7 +86,7 @@ class ApiCapabilitiesServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/list-query-condition-groups/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function testTheAnswerSaysAListQueryTakesAConditionTree(): void {
 		$this->assertSame(['where' => true], $this->service()->publicCapabilities()['listQuery']);
@@ -174,9 +178,7 @@ class ApiCapabilitiesServiceTest extends TestCase {
 		$this->assertContains('1', array_column($published['apiVersions'], 'version'));
 	}//end testAWithdrawnVersionIsListedButGetsNoContractLink()
 
-	/**
-	 * @dataProvider provideSizeShorthands
-	 */
+	#[DataProvider('provideSizeShorthands')]
 	public function testPhpSizeShorthandIsParsed(string $value, ?int $expected): void {
 		$this->assertSame($expected, ApiCapabilitiesService::toBytes(value: $value));
 	}//end testPhpSizeShorthandIsParsed()
@@ -193,6 +195,32 @@ class ApiCapabilitiesServiceTest extends TestCase {
 			'nonsense' => ['plenty', null],
 		];
 	}//end provideSizeShorthands()
+
+	/**
+	 * With both directives unlimited (0) or unset, nothing bounds the upload: no ceiling.
+	 * With both set, the lower one is the ceiling.
+	 *
+	 * @return void
+	 */
+	public function testTheUploadCeilingFollowsTheDirectivesSet(): void {
+		$values = [];
+		FunctionShadow::override('ini_get', static function (array $args) use (&$values): string|false {
+			return ($values[$args[0]] ?? false);
+		});
+
+		try {
+			$values = ['upload_max_filesize' => '0', 'post_max_size' => ''];
+			$this->assertNull($this->service()->uploadCeilingBytes());
+
+			$values = ['upload_max_filesize' => '64M', 'post_max_size' => '8M'];
+			$this->assertSame(8 * 1024 * 1024, $this->service()->uploadCeilingBytes());
+
+			$values = ['upload_max_filesize' => '2K', 'post_max_size' => '0'];
+			$this->assertSame(2048, $this->service()->uploadCeilingBytes());
+		} finally {
+			FunctionShadow::reset();
+		}
+	}//end testTheUploadCeilingFollowsTheDirectivesSet()
 
 	public function testTheUploadCeilingIsTheSmallerOfTheTwoDirectives(): void {
 		$ceiling = $this->service()->uploadCeilingBytes();

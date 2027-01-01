@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Service\Audit;
 
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\ObjectActionsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTrailReaderInterface;
 
 /**
@@ -37,10 +37,10 @@ final class ObjectTrailReader implements ObjectTrailReaderInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param AuditTrailMapperInterface $mapper The trail.
+	 * @param ObjectActionsInterface $mapper The trail's per-object reads (Core port).
 	 */
 	public function __construct(
-		private readonly AuditTrailMapperInterface $mapper,
+		private readonly ObjectActionsInterface $mapper,
 	) {
 	}//end __construct()
 
@@ -54,6 +54,7 @@ final class ObjectTrailReader implements ObjectTrailReaderInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function objectTrail(string $objectUuid, int $limit): array {
 		$rows = $this->mapper->findObjectActions(
 			objectUuid: $objectUuid,

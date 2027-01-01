@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the settings store's request actions: for every action and
  * every kind of answer, the requests sent, the flags set while it runs, the
  * messages shown and logged, what it returns or throws and the state it leaves.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { createPinia, setActivePinia } from 'pinia'
@@ -31,6 +32,10 @@ jest.mock('@nextcloud/l10n', () => ({
 	__esModule: true,
 	translate: jest.fn(
 		(app, text, vars) => `[${text}]${vars ? JSON.stringify(vars) : ''}`,
+	),
+	translatePlural: jest.fn(
+		(app, one, many, count, vars) =>
+			`[${count === 1 ? one : many}]${vars ? JSON.stringify(vars) : ''}`,
 	),
 }))
 jest.mock('@nextcloud/router', () => ({

@@ -23,15 +23,16 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicFacetFieldLabel
- * @uses   \OCA\OpenRegister\Formats\UuidFormat
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicFacetFieldLabel::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
 class MagicFacetFieldLabelTest extends TestCase {
 	private const UUID = '11111111-2222-4333-8444-555555555555';
 
@@ -70,7 +71,6 @@ class MagicFacetFieldLabelTest extends TestCase {
 	}//end labels()
 
 	/**
-	 * @dataProvider labels
 	 *
 	 * @param string                     $field  The field.
 	 * @param mixed                      $value  The value.
@@ -81,6 +81,7 @@ class MagicFacetFieldLabelTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('labels')]
 	public function testTheLabelOfAValue(string $field, mixed $value, mixed $stored, ?array $names, string $label, ?string $query): void {
 		$queries = [];
 

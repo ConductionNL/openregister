@@ -20,12 +20,12 @@ namespace OCA\OpenRegister\Tests\Unit\Dto;
 
 use OCA\OpenRegister\Dto\BulkRowCount;
 use OCA\OpenRegister\Dto\BulkSaveOutcome;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Dto\BulkSaveOutcome
- * @uses \OCA\OpenRegister\Dto\BulkRowCount
- */
+#[CoversClass(\OCA\OpenRegister\Dto\BulkSaveOutcome::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\BulkRowCount::class)]
 final class BulkSaveOutcomeFromBulkResultTest extends TestCase {
 
 	/**
@@ -93,4 +93,18 @@ final class BulkSaveOutcomeFromBulkResultTest extends TestCase {
 		$plain = BulkSaveOutcome::fromSaveResult([], new BulkRowCount(2, 1));
 		$this->assertSame('1 object(s) were not written and the save path recorded no per-object reason.', $plain->failures()[0]['error']);
 	}//end testUnaccountedRowsAreReportedWithBatchErrors()
+
+	/**
+	 * An `errors` entry that is not a list adds nothing to the unaccounted message.
+	 *
+	 * @return void
+	 */
+	public function testANonListErrorsEntryAddsNoReportedErrors(): void {
+		$outcome = BulkSaveOutcome::fromSaveResult(['errors' => 'db down'], new BulkRowCount(3, 1));
+		$this->assertSame(2, $outcome->failedCount());
+		$this->assertSame(
+			'2 object(s) were not written and the save path recorded no per-object reason.',
+			$outcome->failures()[0]['error']
+		);
+	}//end testANonListErrorsEntryAddsNoReportedErrors()
 }//end class

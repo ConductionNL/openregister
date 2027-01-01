@@ -36,23 +36,26 @@ use OCA\OpenRegister\Files\Service\File\ObjectFolderUploads;
 use OCA\OpenRegister\Service\File\FileTarget;
 use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\FileServiceInterface;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\NotFoundException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Batch uploads into one object's folder.
- *
- * @covers \OCA\OpenRegister\Files\Service\File\ObjectFolderUploads
- * @uses   \OCA\OpenRegister\Files\Service\File\ObjectFolderBrowser
- * @uses   \OCA\OpenRegister\Files\Service\File\ObjectFolderPath
- * @uses   \OCA\OpenRegister\Files\Service\File\FolderUpload
- * @uses   \OCA\OpenRegister\Service\File\FileTarget
- * @uses   \OCA\OpenRegister\Service\File\FileUpload
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\ObjectFolderUploads::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\ObjectFolderBrowser::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\ObjectFolderPath::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\FolderUpload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileUpload::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\MalwareScanRefusal::class)]
 final class ObjectFolderUploadsTest extends TestCase {
 
 	private const ROOT = '/admin/files/Open Registers/obj';
@@ -95,6 +98,7 @@ final class ObjectFolderUploadsTest extends TestCase {
 	}//end setUp()
 
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		foreach ($this->tmp as $path) {
 			if (is_file($path) === true) {
 				unlink($path);
@@ -144,7 +148,7 @@ final class ObjectFolderUploadsTest extends TestCase {
 			}
 		);
 
-		return new ObjectFolderUploads(new ObjectFolderBrowser($this->fileService));
+		return new ObjectFolderUploads(new ObjectFolderBrowser(fileService: $this->fileService, malwareCheck: new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck()));
 	}//end uploads()
 
 	public function testEachFileIsStoredOrRejectedOnItsOwn(): void {
@@ -194,6 +198,20 @@ final class ObjectFolderUploadsTest extends TestCase {
 		self::assertSame([], $this->added);
 	}//end testAnUnreadableTempFileIsRejected()
 
+	public function testATempFileThatCannotBeOpenedIsRejectedAndTheRestStored(): void {
+		$uploads = $this->uploads();
+		$locked  = $this->upload('locked.pdf', 'LLLL');
+		FunctionShadow::override(
+			'fopen',
+			static fn (array $args, callable $real): mixed => ($args[0] === $locked['tmp_name'] ? false : $real(...$args))
+		);
+
+		$outcome = $uploads->uploadAll(new ObjectFolderPath(new ObjectEntity(), ''), [$locked, $this->upload('ok.pdf', 'OOOO')]);
+
+		self::assertSame([['name' => 'locked.pdf', 'error' => 'The upload failed', 'conflict' => false]], $outcome['rejected']);
+		self::assertSame([['ok.pdf', 'OOOO']], $this->added);
+	}//end testATempFileThatCannotBeOpenedIsRejectedAndTheRestStored()
+
 	public function testAFileInASubfolderIsNamedByItsPathFromTheObjectFolder(): void {
 		$sub = $this->createMock(Folder::class);
 		$sub->method('getPath')->willReturn(self::ROOT.'/docs/2026');
@@ -231,4 +249,28 @@ final class ObjectFolderUploadsTest extends TestCase {
 
 		$uploads->uploadAll(new ObjectFolderPath(new ObjectEntity(), 'readme.txt'), [$this->upload('a.pdf')]);
 	}//end testAPathThatIsNoFolderOfTheObjectStopsTheWholeBatch()
+
+	/**
+	 * An infected file in a folder upload is rejected by name and never written (REQ-UMS-001).
+	 *
+	 * @return void
+	 */
+	public function testAnInfectedFolderUploadIsRejectedAndNotWritten(): void {
+		$this->fileService->method('addFile')->willReturnCallback(
+			function (FileTarget $target, FileUpload $upload): File {
+				$this->added[] = [$upload->fileName];
+				$file = $this->createMock(File::class);
+				$file->method('getName')->willReturn($upload->fileName);
+				$file->method('getPath')->willReturn(self::ROOT.'/'.$upload->fileName);
+				return $file;
+			}
+		);
+		$uploads = new ObjectFolderUploads(new ObjectFolderBrowser(fileService: $this->fileService, malwareCheck: \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck::refusing('eicar.com')));
+
+		$outcome = $uploads->uploadAll(new ObjectFolderPath(new ObjectEntity(), ''), [$this->upload('eicar.com', 'X5O!P'), $this->upload('a.pdf')]);
+
+		$this->assertSame([['a.pdf']], $this->added);
+		$this->assertSame('eicar.com', $outcome['rejected'][0]['name']);
+		$this->assertStringContainsString('malware found', $outcome['rejected'][0]['error']);
+	}//end testAnInfectedFolderUploadIsRejectedAndNotWritten()
 }//end class

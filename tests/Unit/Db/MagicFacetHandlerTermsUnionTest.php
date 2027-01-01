@@ -34,6 +34,8 @@ use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -42,21 +44,25 @@ use Psr\Container\ContainerInterface;
 
 /**
  * Every statement a union terms facet prepares, and the facet built from the rows.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicFacetFieldLabel
- * @uses \OCA\OpenRegister\Formats\UuidFormat
- * @uses   \OCA\OpenRegister\Db\MagicMapper\FacetLabelLookup
- * @uses   \OCA\OpenRegister\Service\Rbac\ExplicitReveal
- * @uses   \OCA\OpenRegister\Db\MagicMapper\TermsFacetUnion
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\MagicMapper\FacetResults
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicReadTable
- * @uses \OCA\OpenRegister\Db\MagicMapper\WhereClauseRequest
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicFacetFieldLabel::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\FacetLabelLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TermsFacetUnion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\FacetResults::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicReadTable::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\WhereClauseRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CatalogueScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ReferenceFacetConfig::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class MagicFacetHandlerTermsUnionTest extends TestCase {
 
 	private const KNOWN = '0d4a0f1e-5b8c-4c1e-9a7d-3f2b6c8e9a01';
@@ -198,12 +204,11 @@ class MagicFacetHandlerTermsUnionTest extends TestCase {
 	 * @return array<string, mixed> The table configuration.
 	 */
 	private function table(int $schemaId, array $properties): array {
-		$schema = $this->getMockBuilder(Schema::class)->disableOriginalConstructor()
-			->onlyMethods(['getProperties'])->addMethods(['getId'])->getMock();
-		$schema->method('getProperties')->willReturn($properties);
-		$schema->method('getId')->willReturn($schemaId);
-		$register = $this->getMockBuilder(Register::class)->disableOriginalConstructor()->addMethods(['getId'])->getMock();
-		$register->method('getId')->willReturn(7);
+		$schema = new Schema();
+		$schema->setProperties($properties);
+		$schema->setId($schemaId);
+		$register = new Register();
+		$register->setId(7);
 
 		return ['tableName' => 'openregister_table_7_'.$schemaId, 'schema' => $schema, 'register' => $register];
 	}//end table()

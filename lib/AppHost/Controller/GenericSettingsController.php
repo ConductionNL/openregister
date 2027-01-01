@@ -37,6 +37,7 @@ namespace OCA\OpenRegister\AppHost\Controller;
 use OCA\OpenRegister\AppHost\Service\AppHostSettingsService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCA\OpenRegister\AppHost\Exception\FeatureToggleRefusedException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 
@@ -45,7 +46,7 @@ use OCP\IRequest;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-1.3
+ * @spec openspec/specs/apphost-boilerplate/spec.md
  */
 class GenericSettingsController extends Controller {
 	/**
@@ -71,7 +72,7 @@ class GenericSettingsController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-1.3
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	#[NoAdminRequired]
 	public function index(): JSONResponse {
@@ -82,7 +83,7 @@ class GenericSettingsController extends Controller {
 			unset($settings['register']);
 		}
 
-		return new JSONResponse($settings);
+		return new JSONResponse(array_merge($settings, $this->settingsService->featureSettings()));
 	}//end index()
 
 	/**
@@ -90,11 +91,28 @@ class GenericSettingsController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-1.3
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	public function create(): JSONResponse {
 		$data = $this->request->getParams();
-		$config = $this->settingsService->updateSettings($data);
+		// The toggles first: an undeclared key refuses the whole request, settings included.
+		$refusal = $this->updateFeatures(data: $data);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		return $this->savedSettings(data: $data);
+	}//end create()
+
+	/**
+	 * Save the settings in a request and answer with the whole configuration.
+	 *
+	 * @param array<string, mixed> $data The request parameters.
+	 *
+	 * @return JSONResponse
+	 */
+	private function savedSettings(array $data): JSONResponse {
+		$config = array_merge($this->settingsService->updateSettings($data), $this->settingsService->featureSettings());
 
 		return new JSONResponse(
 			[
@@ -102,7 +120,26 @@ class GenericSettingsController extends Controller {
 				'config' => $config,
 			]
 		);
-	}//end create()
+	}//end savedSettings()
+
+	/**
+	 * Apply the feature toggles of the request, if it carries any.
+	 *
+	 * @param array<string, mixed> $data The request parameters.
+	 *
+	 * @return JSONResponse|null A 422 refusal for an undeclared toggle, else null.
+	 */
+	private function updateFeatures(array $data): ?JSONResponse {
+		try {
+			if (is_array($data['features'] ?? null) === true) {
+				$this->settingsService->updateFeatures($data['features']);
+			}
+		} catch (FeatureToggleRefusedException $e) {
+			return new JSONResponse(data: ['message' => $e->getMessage(), 'error' => 'feature-toggle-refused'], statusCode: 422);
+		}
+
+		return null;
+	}//end updateFeatures()
 
 	/**
 	 * Update settings with the provided data — canonical ADR-066 write verb
@@ -112,7 +149,7 @@ class GenericSettingsController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md — Requirement: Generic settings surface
+	 * @spec openspec/specs/apphost-settings-plane/spec.md — Requirement: Generic settings surface
 	 */
 	public function update(): JSONResponse {
 		return $this->create();
@@ -124,7 +161,7 @@ class GenericSettingsController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-1.3
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	public function load(): JSONResponse {
 		$result = $this->settingsService->loadConfiguration(force: true);

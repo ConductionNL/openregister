@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the rendered DOM of the source and configuration view
  * modals: filled and sparse items, on each tab.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import ViewConfiguration from './configuration/ViewConfiguration.vue'
 import ViewSource from './source/ViewSource.vue'
@@ -170,11 +171,9 @@ const CASES = {
 describe('view modals DOM golden', () => {
 	// The modals print dates with toLocaleString; keep the record zone-free.
 	beforeEach(() => {
-		jest
-			.spyOn(Date.prototype, 'toLocaleString')
-			.mockImplementation(function () {
-				return this.toISOString()
-			})
+		jest.spyOn(Date.prototype, 'toLocaleString').mockImplementation(function () {
+			return this.toISOString()
+		})
 	})
 
 	afterEach(() => jest.restoreAllMocks())
@@ -188,13 +187,18 @@ describe('view modals DOM golden', () => {
 					const wrapper = mount(spec.component, {
 						global: {
 							config: {
-								globalProperties: { t: (app, text) => `t:${text}`, $router: { push: () => {} } },
+								globalProperties: {
+									t: (app, text) => `t:${text}`,
+									$router: { push: () => {} },
+								},
 							},
 						},
 					})
 					await flushPromises()
 					if (tab) {
-						await wrapper.findAll('button.tabHeader')[tab].trigger('click')
+						await wrapper
+							.findAll('button.tabHeader')
+							[tab].trigger('click')
 					}
 					expect(normalised(wrapper.html())).toMatchSnapshot()
 					wrapper.unmount()

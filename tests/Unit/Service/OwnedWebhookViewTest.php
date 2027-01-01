@@ -12,7 +12,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-see
+ * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-read
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <dev@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -40,6 +40,7 @@ use OCA\OpenRegister\Service\MappingService;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\OwnedWebhookView;
 use OCA\OpenRegister\Service\WebhookDelivery;
+use OCA\OpenRegister\Service\WebhookDeliveryGuards;
 use OCA\OpenRegister\Service\WebhookDispatchServices;
 use OCA\OpenRegister\Service\WebhookEvent;
 use OCA\OpenRegister\Service\WebhookService;
@@ -246,6 +247,16 @@ final class OwnedWebhookViewTest extends TestCase {
 		self::assertSame([], $this->disabled, 'An unreadable object does not disable the webhook.');
 	}//end testAnObjectTheOwnerCannotReadIsNotDelivered()
 
+	/**
+	 * holdsTheRight asks the action matrix for the webhook-ownership right, and answers what it says.
+	 *
+	 * @return void
+	 */
+	public function testHoldsTheRightAsksForTheOwnershipRight(): void {
+		self::assertTrue($this->view(owner: $this->piet())->holdsTheRight(user: $this->piet()));
+		self::assertFalse($this->view(owner: $this->piet(), mayOwn: false)->holdsTheRight(user: $this->piet()));
+	}//end testHoldsTheRightAsksForTheOwnershipRight()
+
 	public function testAnotherEventIsNotDelivered(): void {
 		self::assertNull($this->view(owner: $this->piet())->view(webhook: self::hook(), event: new WebhookEvent(name: RegisterCreatedEvent::class, payload: ['register' => []])));
 		self::assertSame([], $this->disabled);
@@ -292,7 +303,7 @@ final class OwnedWebhookViewTest extends TestCase {
 
 		$service = new WebhookService(
 			stores: new WebhookStores(webhookMapper: $mapper, webhookLogMapper: $logs, mappingMapper: $this->createMock(MappingMapper::class), mappingService: $this->createMock(MappingService::class)),
-			dispatch: new WebhookDispatchServices(jobList: ($jobs ?? $this->createMock(IJobList::class)), ownedView: $view),
+			dispatch: new WebhookDispatchServices(jobList: ($jobs ?? $this->createMock(IJobList::class)), guards: new WebhookDeliveryGuards(ownedView: $view)),
 			logger: new NullLogger()
 		);
 

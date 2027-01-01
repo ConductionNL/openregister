@@ -28,16 +28,18 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Db;
 
+use OCA\OpenRegister\Db\FieldTypesFile;
 use DateTime;
 use JsonSerializable;
 use OCP\AppFramework\Db\Entity;
+use stdClass;
 
 /**
  * TimelineEntry.
@@ -76,10 +78,18 @@ use OCP\AppFramework\Db\Entity;
  * @method void setPinnedAt(?DateTime $pinnedAt)
  * @method string|null getLanguage()
  * @method void setLanguage(?string $language)
+ * @method string|null getAudienceGroups()
+ * @method void setAudienceGroups(?string $audienceGroups)
  * @method string|null getRawSource()
  * @method void setRawSource(?string $rawSource)
  * @method array|null getRawHeaders()
  * @method void setRawHeaders(?array $rawHeaders)
+ * @method string|null getWithdrawnBy()
+ * @method void setWithdrawnBy(?string $withdrawnBy)
+ * @method DateTime|null getWithdrawnAt()
+ * @method void setWithdrawnAt(?DateTime $withdrawnAt)
+ * @method string|null getWithdrawnReason()
+ * @method void setWithdrawnReason(?string $withdrawnReason)
  * @method array|null getSiblings()
  * @method void setSiblings(?array $siblings)
  * @method DateTime|null getCreated()
@@ -94,7 +104,7 @@ use OCP\AppFramework\Db\Entity;
  * mean a join per timeline row and a second place for the visibility flag to
  * disagree with the first.
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 class TimelineEntry extends Entity implements JsonSerializable {
 
@@ -111,6 +121,13 @@ class TimelineEntry extends Entity implements JsonSerializable {
 	 * @var string
 	 */
 	public const FOLLOW_UP_DONE = 'done';
+
+	/**
+	 * The author prefix of an entry written by someone without an account (a colon never occurs in a user id).
+	 *
+	 * @var string
+	 */
+	public const EXTERNAL_AUTHOR_PREFIX = 'external:';
 
 	/**
 	 * The stable id of the entry, which is what a link points at.
@@ -232,6 +249,37 @@ class TimelineEntry extends Entity implements JsonSerializable {
 	protected ?string $language = null;
 
 	/**
+	 * The groups the entry is for, stored as `,group-a,group-b,` so a reader's
+	 * group is matched in the statement on every database; null for an entry
+	 * every reader of its visibility may read. Use audienceGroupList().
+	 *
+	 * @var string|null
+	 */
+	protected ?string $audienceGroups = null;
+
+	/**
+	 * Who withdrew the entry. A withdrawn entry leaves the working timeline and
+	 * stays in the record (D-C29-4).
+	 *
+	 * @var string|null
+	 */
+	protected ?string $withdrawnBy = null;
+
+	/**
+	 * When it was withdrawn; null while the entry is in the working timeline.
+	 *
+	 * @var DateTime|null
+	 */
+	protected ?DateTime $withdrawnAt = null;
+
+	/**
+	 * Why it was withdrawn.
+	 *
+	 * @var string|null
+	 */
+	protected ?string $withdrawnReason = null;
+
+	/**
 	 * The raw inbound message, exactly as it arrived (D-5).
 	 *
 	 * @var string|null
@@ -270,28 +318,9 @@ class TimelineEntry extends Entity implements JsonSerializable {
 	 * Constructor.
 	 */
 	public function __construct() {
-		$this->addType(fieldName: 'uuid', type: 'string');
-		$this->addType(fieldName: 'objectUuid', type: 'string');
-		$this->addType(fieldName: 'register', type: 'string');
-		$this->addType(fieldName: 'schema', type: 'string');
-		$this->addType(fieldName: 'commentId', type: 'integer');
-		$this->addType(fieldName: 'kind', type: 'string');
-		$this->addType(fieldName: 'author', type: 'string');
-		$this->addType(fieldName: 'visibility', type: 'string');
-		$this->addType(fieldName: 'message', type: 'string');
-		$this->addType(fieldName: 'fields', type: 'json');
-		$this->addType(fieldName: 'followUp', type: 'string');
-		$this->addType(fieldName: 'closedBy', type: 'string');
-		$this->addType(fieldName: 'closedAt', type: 'datetime');
-		$this->addType(fieldName: 'pinned', type: 'boolean');
-		$this->addType(fieldName: 'pinnedBy', type: 'string');
-		$this->addType(fieldName: 'pinnedAt', type: 'datetime');
-		$this->addType(fieldName: 'language', type: 'string');
-		$this->addType(fieldName: 'rawSource', type: 'string');
-		$this->addType(fieldName: 'rawHeaders', type: 'json');
-		$this->addType(fieldName: 'siblings', type: 'json');
-		$this->addType(fieldName: 'created', type: 'datetime');
-		$this->addType(fieldName: 'updated', type: 'datetime');
+		foreach (FieldTypesFile::read(path: __DIR__ . '/timeline-entry-field-types.json') as $fieldName => $type) {
+			$this->addType(fieldName: $fieldName, type: $type);
+		}
 
 	}//end __construct()
 
@@ -305,9 +334,22 @@ class TimelineEntry extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string, mixed> The row as the API returns it.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
+		return array_merge($this->identityJson(), $this->contentJson(), $this->externalAuthorJson(), $this->closedAndPinnedJson(), $this->stateJson());
+
+	}//end jsonSerialize()
+
+	/**
+	 * Where the entry belongs: its ids and the object, register and schema it is on.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	private function identityJson(): array {
 		return [
 			'id' => $this->uuid,
 			'rowId' => $this->id,
@@ -315,23 +357,153 @@ class TimelineEntry extends Entity implements JsonSerializable {
 			'register' => $this->register,
 			'schema' => $this->schema,
 			'commentId' => $this->commentId,
+		];
+
+	}//end identityJson()
+
+	/**
+	 * What the entry says: kind, author, audience and its message.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	private function contentJson(): array {
+		return [
 			'kind' => $this->kind,
 			'author' => $this->author,
 			'visibility' => $this->visibility,
 			'message' => $this->message,
-			'fields' => ($this->fields ?? []),
+			'fields' => self::fieldsMap(fields: $this->fields),
 			'followUp' => $this->followUp,
+		];
+
+	}//end contentJson()
+
+	/**
+	 * For an author without an account, the flag and the name a reader shows instead of an account lookup.
+	 *
+	 * @return array<string, mixed> `authorExternal` and `authorDisplayName`, or nothing for any other author.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-synced-note-is-on-the-timeline-under-its-sources-author-and-time-req-syn-014
+	 */
+	private function externalAuthorJson(): array {
+		if ($this->author === null || str_starts_with($this->author, self::EXTERNAL_AUTHOR_PREFIX) === false) {
+			return [];
+		}
+
+		return ['authorExternal' => true, 'authorDisplayName' => substr($this->author, strlen(self::EXTERNAL_AUTHOR_PREFIX))];
+
+	}//end externalAuthorJson()
+
+	/**
+	 * Who closed and who pinned the entry, and when.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	private function closedAndPinnedJson(): array {
+		return [
 			'closedBy' => $this->closedBy,
 			'closedAt' => $this->closedAt?->format(DateTime::ATOM),
 			'pinned' => ($this->pinned === true),
 			'pinnedBy' => $this->pinnedBy,
 			'pinnedAt' => $this->pinnedAt?->format(DateTime::ATOM),
+		];
+
+	}//end closedAndPinnedJson()
+
+	/**
+	 * The entry's language, audience, source, siblings, withdrawal and timestamps.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	private function stateJson(): array {
+		return [
 			'language' => $this->language,
+			'audienceGroups' => $this->audienceGroupList(),
 			'hasSource' => ($this->rawSource !== null && $this->rawSource !== ''),
 			'siblings' => ($this->siblings ?? []),
+			'withdrawn' => $this->withdrawal(),
 			'created' => $this->created?->format(DateTime::ATOM),
 			'updated' => $this->updated?->format(DateTime::ATOM),
 		];
 
-	}//end jsonSerialize()
+	}//end stateJson()
+
+	/**
+	 * The groups the entry is for; empty when it names none.
+	 *
+	 * @return array<int, string> The group ids.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	public function audienceGroupList(): array {
+		if ($this->audienceGroups === null || trim($this->audienceGroups, ',') === '') {
+			return [];
+		}
+
+		return array_values(array_filter(explode(',', $this->audienceGroups), static fn (string $group): bool => $group !== ''));
+	}//end audienceGroupList()
+
+	/**
+	 * Name the groups the entry is for; an empty list clears them.
+	 *
+	 * @param array<int, string> $groups The group ids, none containing a comma.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	public function setAudienceGroupList(array $groups): void {
+		if ($groups === []) {
+			$this->setAudienceGroups(null);
+			return;
+		}
+
+		$this->setAudienceGroups(','.implode(',', $groups).',');
+	}//end setAudienceGroupList()
+
+	/**
+	 * The entry's fields as a JSON object, `{}` when it holds none.
+	 *
+	 * `fields` is a map of field name to value. An empty PHP array encodes as
+	 * `[]`, which a client reads as a list, so a plain note answered `[]` where
+	 * every entry with fields answered an object.
+	 *
+	 * @param array|null $fields The stored fields.
+	 *
+	 * @return array|\stdClass The fields, or an empty object.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	private static function fieldsMap(?array $fields): array|\stdClass {
+		if ($fields === null || $fields === []) {
+			return new stdClass();
+		}
+
+		return $fields;
+	}//end fieldsMap()
+
+	/**
+	 * The withdrawal as the API returns it: who, when and why, or null.
+	 *
+	 * @return array{by: string|null, at: string, reason: string|null}|null
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 */
+	public function withdrawal(): ?array {
+		if ($this->withdrawnAt === null) {
+			return null;
+		}
+
+		return [
+			'by' => $this->withdrawnBy,
+			'at' => $this->withdrawnAt->format(DateTime::ATOM),
+			'reason' => $this->withdrawnReason,
+		];
+	}//end withdrawal()
 }//end class

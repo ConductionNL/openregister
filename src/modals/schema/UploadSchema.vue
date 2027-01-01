@@ -4,13 +4,13 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="navigationStore.modal === 'uploadSchema'"
-		name="Upload Schema"
+		:name="t('openregister', 'Upload schema')"
 		size="normal"
 		noClose>
 		<NcNoteCard v-if="success" type="success">
-			<p>Schema successfully uploaded</p>
+			<p>{{ t('openregister', 'Schema successfully uploaded') }}</p>
 		</NcNoteCard>
 		<NcNoteCard v-if="error" type="error">
 			<p>{{ error }}</p>
@@ -41,7 +41,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 		</div>
 
 		<template #actions>
-			<CloseCancelButton :label="success ? 'Close' : 'Cancel'" @click="closeModal" />
+			<CloseCancelButton :success="success" @click="closeModal" />
 			<NcButton
 				v-if="!success"
 				:disabled="loading || !schema || !validateJson(schema.json)"
@@ -51,21 +51,16 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 					<NcLoadingIcon v-if="loading" :size="20" />
 					<Upload :size="20" />
 				</template>
-				Upload
+				{{ t('openregister', 'Upload') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
 import { json, jsonParseLinter } from '@codemirror/lang-json'
-import {
-	NcButton,
-	NcDialog,
-	NcLoadingIcon,
-	NcNoteCard,
-	NcTextField,
-} from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcLoadingIcon, NcNoteCard, NcTextField } from '@nextcloud/vue'
 import CodeMirror from 'vue-codemirror6'
 import AutoFix from 'vue-material-design-icons/AutoFix.vue'
 import Upload from 'vue-material-design-icons/Upload.vue'
@@ -76,7 +71,7 @@ import { getTheme } from '../../services/getTheme.js'
 export default {
 	name: 'UploadSchema',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcTextField,
 		NcButton,
 		NcLoadingIcon,
@@ -149,7 +144,10 @@ export default {
 					this.success = false
 					this.error =
 						error.message
-						|| 'An error occurred while uploading the schema'
+						|| t(
+							'openregister',
+							'An error occurred while uploading the schema',
+						)
 				})
 				.finally(() => {
 					this.loading = false

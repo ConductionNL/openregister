@@ -25,12 +25,14 @@ use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for MagicLockClaim.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(MagicLockClaim::class)]
 class MagicLockClaimTest extends TestCase {
 
@@ -78,7 +80,10 @@ class MagicLockClaimTest extends TestCase {
 		$qb->method('executeQuery')->willReturn($result);
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
-		$db->method('getDatabaseProvider')->willReturn($platform);
+		// As Nextcloud answers: MariaDB is told apart from MySQL only when asked strictly.
+		$db->method('getDatabaseProvider')->willReturnCallback(
+			fn (bool $strict = false): string => ($platform === IDBConnection::PLATFORM_MARIADB && $strict === false) ? IDBConnection::PLATFORM_MYSQL : $platform
+		);
 
 		return new MagicLockClaim(db: $db);
 	}//end claim()

@@ -29,20 +29,36 @@ use OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder;
 use OCA\OpenRegister\Listener\ArchivalDeclarationChecksListener;
+use OCA\OpenRegister\Service\Retention\ExpiryDeclaration;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use OCA\OpenRegister\Service\Schemas\RetentionAnnotationValidator;
 
 /**
  * Compliance contributes the MDTO mapping and archival checks in their own slots.
- *
- * @covers \OCA\OpenRegister\Listener\ArchivalDeclarationChecksListener
  */
+#[CoversClass(\OCA\OpenRegister\Listener\ArchivalDeclarationChecksListener::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\ArchivalDeclarationRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Retention\ExpiryDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ArchivalDeclarationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\RetentionAnnotationValidator::class)]
 class ArchivalDeclarationChecksListenerTest extends TestCase {
 
 	public function testItContributesTheMdtoMappingArchivalAndRetentionSlots(): void {
 		$event = new SchemaDeclarationChecksEvent();
-		(new ArchivalDeclarationChecksListener(logger: new NullLogger()))->handle(event: $event);
+		(new ArchivalDeclarationChecksListener(logger: new NullLogger(), retention: new RetentionAnnotationValidator()))->handle(event: $event);
 
 		$this->assertSame(
 			[SchemaDeclarationOrder::MDTO_MAPPING, SchemaDeclarationOrder::ARCHIVAL, SchemaDeclarationOrder::RETENTION],
@@ -52,7 +68,7 @@ class ArchivalDeclarationChecksListenerTest extends TestCase {
 
 	public function testTheArchivalSlotRefusesAMalformedBlock(): void {
 		$event = new SchemaDeclarationChecksEvent();
-		(new ArchivalDeclarationChecksListener(logger: new NullLogger()))->handle(event: $event);
+		(new ArchivalDeclarationChecksListener(logger: new NullLogger(), retention: new RetentionAnnotationValidator()))->handle(event: $event);
 		$schema = new Schema();
 		$schema->setSlug('dossiers');
 		$schema->setConfiguration(['x-openregister-archival' => ['foo' => 1]]);
@@ -62,8 +78,21 @@ class ArchivalDeclarationChecksListenerTest extends TestCase {
 		$event->checks()[1]->check(schema: $schema, discarded: new DiscardedAnnotations());
 	}//end testTheArchivalSlotRefusesAMalformedBlock()
 
+	public function testTheArchivalSlotRefusesAnUnknownExpiryAction(): void {
+		$event = new SchemaDeclarationChecksEvent();
+		(new ArchivalDeclarationChecksListener(logger: new NullLogger(), retention: new RetentionAnnotationValidator()))->handle(event: $event);
+		$schema = new Schema();
+		$schema->setSlug('dossiers');
+		$schema->setProperties(['reference' => ['type' => 'string']]);
+		$schema->setConfiguration([ExpiryDeclaration::ANNOTATION => [ExpiryDeclaration::KEY => ['action' => 'remove']]]);
+
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessage('expiry.action "remove" is not allowed');
+		$event->checks()[1]->check(schema: $schema, discarded: new DiscardedAnnotations());
+	}//end testTheArchivalSlotRefusesAnUnknownExpiryAction()
+
 	public function testAnyOtherEventIsIgnored(): void {
-		(new ArchivalDeclarationChecksListener(logger: new NullLogger()))->handle(event: new Event());
+		(new ArchivalDeclarationChecksListener(logger: new NullLogger(), retention: new RetentionAnnotationValidator()))->handle(event: new Event());
 
 		$this->addToAssertionCount(1);
 	}//end testAnyOtherEventIsIgnored()

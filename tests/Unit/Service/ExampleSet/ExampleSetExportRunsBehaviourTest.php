@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use DateTime;
 use OCA\OpenRegister\Db\ExportRun;
-use OCA\OpenRegister\Db\ExportRunMapper;
+use OCA\OpenRegister\Db\ExportRunMapperInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetExportRuns;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
 use OCA\OpenRegister\Service\Export\ExportRunContent;
@@ -37,6 +37,7 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\Node;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -52,8 +53,8 @@ class ExampleSetExportRunsBehaviourTest extends TestCase {
 	/** @var ExportRunRecorder&MockObject */
 	private ExportRunRecorder $recorder;
 
-	/** @var ExportRunMapper&MockObject */
-	private ExportRunMapper $mapper;
+	/** @var ExportRunMapperInterface&MockObject */
+	private ExportRunMapperInterface $mapper;
 
 	/** @var IRootFolder&MockObject */
 	private IRootFolder $root;
@@ -61,7 +62,7 @@ class ExampleSetExportRunsBehaviourTest extends TestCase {
 	protected function setUp(): void {
 		$this->folder   = $this->createMock(Folder::class);
 		$this->recorder = $this->createMock(ExportRunRecorder::class);
-		$this->mapper   = $this->createMock(ExportRunMapper::class);
+		$this->mapper   = $this->createMock(ExportRunMapperInterface::class);
 		$this->root     = $this->createMock(IRootFolder::class);
 		$this->root->method('getUserFolder')->willReturn($this->folder);
 	}//end setUp()
@@ -72,7 +73,7 @@ class ExampleSetExportRunsBehaviourTest extends TestCase {
 			[
 				[IRootFolder::class, $this->root],
 				[ExportRunRecorder::class, $this->recorder],
-				[ExportRunMapper::class, $this->mapper],
+				[ExportRunMapperInterface::class, $this->mapper],
 			]
 		);
 		return new ExampleSetExportRuns($container);
@@ -133,9 +134,7 @@ class ExampleSetExportRunsBehaviourTest extends TestCase {
 		];
 	}//end badNames()
 
-	/**
-	 * @dataProvider badNames
-	 */
+	#[DataProvider('badNames')]
 	public function testRefusesAFileNameThatIsNotPlain(string $name): void {
 		$this->assertSame('fileName is a plain file name in the Exports folder', $this->rows()->refusal(self::valid(['fileName' => $name]), ['alice']));
 	}
@@ -153,9 +152,7 @@ class ExampleSetExportRunsBehaviourTest extends TestCase {
 		];
 	}//end badContent()
 
-	/**
-	 * @dataProvider badContent
-	 */
+	#[DataProvider('badContent')]
 	public function testRefusesMissingOrOversizedContent(array $override): void {
 		$this->assertSame(
 			'an export needs its content (text, or contentBase64 for a binary file), at most 65536 bytes',
@@ -174,9 +171,7 @@ class ExampleSetExportRunsBehaviourTest extends TestCase {
 		return ['blank' => ['  '], 'garbage' => ['not a date at all'], 'number' => [5]];
 	}//end badMoments()
 
-	/**
-	 * @dataProvider badMoments
-	 */
+	#[DataProvider('badMoments')]
 	public function testRefusesAProducedAtThatIsNotADate(mixed $value): void {
 		$this->assertSame('producedAt is a date and time', $this->rows()->refusal(self::valid(['producedAt' => $value]), ['alice']));
 	}

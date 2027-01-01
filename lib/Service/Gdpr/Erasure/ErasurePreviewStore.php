@@ -73,6 +73,7 @@ class ErasurePreviewStore implements ErasurePreviewStoreInterface {
 	 *
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
+	#[\Override]
 	public function record(array $preview, ?string $requestId = null): ErasurePreview {
 		return $this->mapper->createFromArray(
 			[
@@ -99,6 +100,7 @@ class ErasurePreviewStore implements ErasurePreviewStoreInterface {
 	 *
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
+	#[\Override]
 	public function load(string $uuid): ErasurePreview {
 		try {
 			$preview = $this->mapper->findByUuid(uuid: $uuid);
@@ -127,6 +129,7 @@ class ErasurePreviewStore implements ErasurePreviewStoreInterface {
 	 *
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
+	#[\Override]
 	public function approve(string $uuid): ErasurePreview {
 		$preview = $this->load(uuid: $uuid);
 
@@ -150,6 +153,7 @@ class ErasurePreviewStore implements ErasurePreviewStoreInterface {
 	 *
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
+	#[\Override]
 	public function requireRunnable(string $uuid): ErasurePreview {
 		$preview = $this->load(uuid: $uuid);
 

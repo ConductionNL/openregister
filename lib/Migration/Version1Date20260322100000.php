@@ -21,7 +21,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Migration;
 
 use Closure;
+use Doctrine\DBAL\Schema\Table;
 use OCP\DB\ISchemaWrapper;
+use OCP\DB\Schema\ITable;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
@@ -34,6 +36,16 @@ use OCP\Migration\SimpleMigrationStep;
  * @psalm-suppress UnusedClass
  */
 class Version1Date20260322100000 extends SimpleMigrationStep {
+
+	/**
+	 * The hash chain columns, in order: name => comment. Both are nullable 64-character strings.
+	 *
+	 * @var array<string, string>
+	 */
+	private const HASH_COLUMNS = [
+		'hash' => 'SHA-256 hash of this entry chained to previous entry',
+		'previous_hash' => 'SHA-256 hash of the previous audit trail entry',
+	];
 	/**
 	 * Change the database schema.
 	 *
@@ -43,6 +55,7 @@ class Version1Date20260322100000 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null The updated schema or null if no changes
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		// Get the schema wrapper from the closure.
 		$schema = $schemaClosure();
@@ -54,56 +67,10 @@ class Version1Date20260322100000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table = $schema->getTable($tableName);
-		$changed = false;
-
-		// Add hash column for cryptographic chain integrity.
-		if ($table->hasColumn('hash') === false) {
-			$table->addColumn(
-				'hash',
-				Types::STRING,
-				[
-					'notnull' => false,
-					'length' => 64,
-					'default' => null,
-					'comment' => 'SHA-256 hash of this entry chained to previous entry',
-				]
-			);
-			$output->info("Added 'hash' column to {$tableName}");
-			$changed = true;
-		}
-
-		// Add previous_hash column linking to the preceding entry.
-		if ($table->hasColumn('previous_hash') === false) {
-			$table->addColumn(
-				'previous_hash',
-				Types::STRING,
-				[
-					'notnull' => false,
-					'length' => 64,
-					'default' => null,
-					'comment' => 'SHA-256 hash of the previous audit trail entry',
-				]
-			);
-			$output->info("Added 'previous_hash' column to {$tableName}");
-			$changed = true;
-		}
-
-		// Add index on hash column for verification queries.
-		if ($table->hasIndex('idx_audit_hash') === false) {
-			$table->addIndex(['hash'], 'idx_audit_hash');
-			$output->info("Added index 'idx_audit_hash' on {$tableName}");
-			$changed = true;
-		}
-
-		// Add index on processing_activity_id for verwerkingsregister queries.
-		if ($table->hasIndex('idx_audit_proc_act') === false
-			&& $table->hasColumn('processing_activity_id') === true
-		) {
-			$table->addIndex(['processing_activity_id'], 'idx_audit_proc_act');
-			$output->info("Added index 'idx_audit_proc_act' on {$tableName}");
-			$changed = true;
-		}
+		$table   = $schema->getTable($tableName);
+		$target  = ['table' => $table, 'name' => $tableName];
+		$changed = $this->addHashColumns(output: $output, target: $target);
+		$changed = $this->addIndexes(output: $output, target: $target) || $changed;
 
 		if ($changed === false) {
 			$output->info("All columns and indexes already exist on {$tableName}, skipping");
@@ -112,4 +79,75 @@ class Version1Date20260322100000 extends SimpleMigrationStep {
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Add the hash and previous_hash columns of the cryptographic chain where missing.
+	 *
+	 * @param IOutput              $output Migration output.
+	 * @param array<string, mixed> $target The audit trail table (`table`: Doctrine's Table before Nextcloud 35, ITable from
+	 *                                     35 on, so it carries no type hint) and its name, for the log (`name`).
+	 *
+	 * @psalm-param array{table: ITable|Table, name: string} $target
+	 *
+	 * @return bool Whether a column was added.
+	 */
+	private function addHashColumns(IOutput $output, array $target): bool {
+		[$table, $tableName] = [$target['table'], $target['name']];
+		$changed = false;
+		foreach (self::HASH_COLUMNS as $name => $comment) {
+			if ($table->hasColumn($name) === true) {
+				continue;
+			}
+
+			$table->addColumn($name, Types::STRING, ['notnull' => false, 'length' => 64, 'default' => null, 'comment' => $comment]);
+			$output->info("Added '{$name}' column to {$tableName}");
+			$changed = true;
+		}
+
+		return $changed;
+	}//end addHashColumns()
+
+	/**
+	 * Add the index on hash for verification queries, and the one on processing_activity_id for verwerkingsregister
+	 * queries when that column exists.
+	 *
+	 * @param IOutput              $output Migration output.
+	 * @param array<string, mixed> $target The audit trail table (`table`, see addHashColumns() for the missing type hint)
+	 *                                     and its name, for the log (`name`).
+	 *
+	 * @psalm-param array{table: ITable|Table, name: string} $target
+	 *
+	 * @return bool Whether an index was added.
+	 */
+	private function addIndexes(IOutput $output, array $target): bool {
+		[$table, $tableName] = [$target['table'], $target['name']];
+		$changed = $this->addHashIndex(output: $output, target: $target);
+		if ($table->hasIndex('idx_audit_proc_act') === false
+			&& $table->hasColumn('processing_activity_id') === true
+		) {
+			$table->addIndex(['processing_activity_id'], 'idx_audit_proc_act');
+			$output->info("Added index 'idx_audit_proc_act' on {$tableName}");
+			$changed = true;
+		}
+
+		return $changed;
+	}//end addIndexes()
+
+	/**
+	 * Add the index on hash, when it is missing.
+	 *
+	 * @param IOutput              $output Output interface.
+	 * @param array<string, mixed> $target The table under `table` and its name under `name`.
+	 *
+	 * @return bool Whether the index was added.
+	 */
+	private function addHashIndex(IOutput $output, array $target): bool {
+		if ($target['table']->hasIndex('idx_audit_hash') === true) {
+			return false;
+		}
+
+		$target['table']->addIndex(['hash'], 'idx_audit_hash');
+		$output->info("Added index 'idx_audit_hash' on {$target['name']}");
+		return true;
+	}//end addHashIndex()
 }//end class

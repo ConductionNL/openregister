@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -39,6 +39,11 @@ use Symfony\Component\Uid\Uuid;
  */
 class ImportPreviewMapper extends QBMapper implements ImportPreviewFinderInterface, ImportPreviewMapperInterface {
 	/**
+	 * The states of a preview still in use, whose rows are never pruned.
+	 */
+	private const IN_FLIGHT = [ImportPreview::STATE_PREVIEWING, ImportPreview::STATE_COMMITTING];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IDBConnection $db Database connection.
@@ -57,6 +62,7 @@ class ImportPreviewMapper extends QBMapper implements ImportPreviewFinderInterfa
 	 *
 	 * @throws DoesNotExistException When no such preview exists.
 	 */
+	#[\Override]
 	public function find(int $id): ImportPreview {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -75,6 +81,7 @@ class ImportPreviewMapper extends QBMapper implements ImportPreviewFinderInterfa
 	 *
 	 * @throws DoesNotExistException When no such preview exists.
 	 */
+	#[\Override]
 	public function findByUuid(string $uuid): ImportPreview {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -92,6 +99,7 @@ class ImportPreviewMapper extends QBMapper implements ImportPreviewFinderInterfa
 	 *
 	 * @return ImportPreview[] The actor's previews.
 	 */
+	#[\Override]
 	public function findByActor(string $createdBy, ListQuery $query=new ListQuery(limit: ListQuery::UNBOUNDED)): array {
 		$state = ($query->filters['state'] ?? null);
 		$qb    = $this->db->getQueryBuilder();
@@ -116,6 +124,7 @@ class ImportPreviewMapper extends QBMapper implements ImportPreviewFinderInterfa
 	 *
 	 * @return ImportPreview The persisted preview.
 	 */
+	#[\Override]
 	public function createFromArray(array $data): ImportPreview {
 		$preview = $this->previewFrom(data: $data);
 
@@ -165,23 +174,16 @@ class ImportPreviewMapper extends QBMapper implements ImportPreviewFinderInterfa
 	 *
 	 * @return ImportPreview[] The runs.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-import-export/spec.md#requirement-import-detail-is-pruned-while-the-run-survives-req-rcn-007
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-import-detail-is-pruned-while-the-run-survives-req-rcn-007
 	 */
+	#[\Override]
 	public function findUnprunedBefore(DateTime $before, int $limit): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($this->getTableName())
 			->where($qb->expr()->lt('created', $qb->createNamedParameter($before, IQueryBuilder::PARAM_DATETIME_MUTABLE)))
 			->andWhere($qb->expr()->isNull('rows_pruned_at'))
-			->andWhere(
-				$qb->expr()->notIn(
-					'state',
-					$qb->createNamedParameter(
-						[ImportPreview::STATE_PREVIEWING, ImportPreview::STATE_COMMITTING],
-						IQueryBuilder::PARAM_STR_ARRAY
-					)
-				)
-			)
+			->andWhere($qb->expr()->notIn('state', $qb->createNamedParameter(self::IN_FLIGHT, IQueryBuilder::PARAM_STR_ARRAY)))
 			->orderBy('created', 'ASC')
 			->setMaxResults(max(1, $limit));
 
@@ -195,6 +197,7 @@ class ImportPreviewMapper extends QBMapper implements ImportPreviewFinderInterfa
 	 *
 	 * @return ImportPreview The persisted preview.
 	 */
+	#[\Override]
 	public function persist(ImportPreview $preview): ImportPreview {
 		$preview->setUpdated(new DateTime());
 

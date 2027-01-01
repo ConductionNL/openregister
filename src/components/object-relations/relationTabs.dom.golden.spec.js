@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the relation tabs of an object: what each shows while
  * loading, after a failure, when its integration is missing, when empty and
  * with items; what unlinking and the action buttons do; and that a new object
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
 import ContactsTab from './ContactsTab.vue'
@@ -31,20 +32,40 @@ jest.mock('@nextcloud/router', () => ({
 }))
 jest.mock('@nextcloud/vue', () => mockLibrary())
 jest.mock('vue-material-design-icons/AccountOff.vue', () => mockIcon('AccountOff'))
-jest.mock('vue-material-design-icons/AccountOutline.vue', () => mockIcon('AccountOutline'))
+jest.mock('vue-material-design-icons/AccountOutline.vue', () =>
+	mockIcon('AccountOutline'),
+)
 jest.mock('vue-material-design-icons/AccountPlus.vue', () => mockIcon('AccountPlus'))
-jest.mock('vue-material-design-icons/AlertCircleOutline.vue', () => mockIcon('AlertCircleOutline'))
-jest.mock('vue-material-design-icons/CalendarOutline.vue', () => mockIcon('CalendarOutline'))
-jest.mock('vue-material-design-icons/CalendarPlus.vue', () => mockIcon('CalendarPlus'))
-jest.mock('vue-material-design-icons/CalendarRemove.vue', () => mockIcon('CalendarRemove'))
-jest.mock('vue-material-design-icons/CloseCircleOutline.vue', () => mockIcon('CloseCircleOutline'))
+jest.mock('vue-material-design-icons/AlertCircleOutline.vue', () =>
+	mockIcon('AlertCircleOutline'),
+)
+jest.mock('vue-material-design-icons/CalendarOutline.vue', () =>
+	mockIcon('CalendarOutline'),
+)
+jest.mock('vue-material-design-icons/CalendarPlus.vue', () =>
+	mockIcon('CalendarPlus'),
+)
+jest.mock('vue-material-design-icons/CalendarRemove.vue', () =>
+	mockIcon('CalendarRemove'),
+)
+jest.mock('vue-material-design-icons/CloseCircleOutline.vue', () =>
+	mockIcon('CloseCircleOutline'),
+)
 jest.mock('vue-material-design-icons/CubeOutline.vue', () => mockIcon('CubeOutline'))
-jest.mock('vue-material-design-icons/EmailOffOutline.vue', () => mockIcon('EmailOffOutline'))
-jest.mock('vue-material-design-icons/EmailOutline.vue', () => mockIcon('EmailOutline'))
+jest.mock('vue-material-design-icons/EmailOffOutline.vue', () =>
+	mockIcon('EmailOffOutline'),
+)
+jest.mock('vue-material-design-icons/EmailOutline.vue', () =>
+	mockIcon('EmailOutline'),
+)
 jest.mock('vue-material-design-icons/LinkVariant.vue', () => mockIcon('LinkVariant'))
-jest.mock('vue-material-design-icons/LinkVariantOff.vue', () => mockIcon('LinkVariantOff'))
+jest.mock('vue-material-design-icons/LinkVariantOff.vue', () =>
+	mockIcon('LinkVariantOff'),
+)
 jest.mock('vue-material-design-icons/TableLarge.vue', () => mockIcon('TableLarge'))
-jest.mock('vue-material-design-icons/TableLargePlus.vue', () => mockIcon('TableLargePlus'))
+jest.mock('vue-material-design-icons/TableLargePlus.vue', () =>
+	mockIcon('TableLargePlus'),
+)
 jest.mock('vue-material-design-icons/TableRemove.vue', () => mockIcon('TableRemove'))
 jest.mock('../../store/modules/object-relations/contacts.js', () => ({
 	useContactRelationsStore: () => globalThis.relationStore,
@@ -157,7 +178,12 @@ const STORE_TABS = {
 	events: {
 		component: EventsTab,
 		items: [
-			{ id: 'e1', summary: 'Meet', calendarName: 'Home', startsAt: '2026-01-02' },
+			{
+				id: 'e1',
+				summary: 'Meet',
+				calendarName: 'Home',
+				startsAt: '2026-01-02',
+			},
 		],
 	},
 }
@@ -245,9 +271,11 @@ async function clickAll(wrapper) {
 
 beforeEach(() => {
 	const toLocaleString = Date.prototype.toLocaleString
-	jest.spyOn(Date.prototype, 'toLocaleString').mockImplementation(function(locale, options) {
-		return toLocaleString.call(this, locale, { ...options, timeZone: 'UTC' })
-	})
+	jest.spyOn(Date.prototype, 'toLocaleString').mockImplementation(
+		function (locale, options) {
+			return toLocaleString.call(this, locale, { ...options, timeZone: 'UTC' })
+		},
+	)
 })
 
 afterEach(() => {

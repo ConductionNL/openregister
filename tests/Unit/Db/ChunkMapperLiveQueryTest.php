@@ -49,20 +49,22 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
 use OCA\OpenRegister\Files\Db\Chunk;
+use OCA\OpenRegister\Files\Db\ChunkKeywordSearch;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
 use OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
+use ReflectionProperty;
 
 /**
  * Live (real-database) tests for ChunkMapper's content-search queries.
- *
- * @group DB
  */
+#[Group('DB')]
 class ChunkMapperLiveQueryTest extends TestCase {
 
 	/**
@@ -171,6 +173,12 @@ class ChunkMapperLiveQueryTest extends TestCase {
 			'The IDBConnection resolved from the container is not backed by a real database; '
 			. 'every live assertion below would be vacuous.'
 		);
+
+		// A reachable Nextcloud without OpenRegister installed has no chunk table:
+		// that is the run's setup, not a defect, so skip as for an unreachable one.
+		if ($this->db->tableExists('openregister_chunks') === false) {
+			$this->markTestSkipped('ChunkMapperLiveQueryTest needs OpenRegister installed (no openregister_chunks table on this Nextcloud).');
+		}
 
 		$this->mapper = new ChunkMapper($this->db, new NullLogger());
 
@@ -301,7 +309,7 @@ class ChunkMapperLiveQueryTest extends TestCase {
 				query: self::PROBE_TERM,
 				limit: 25,
 				filters: ['source_type' => self::PROBE_SOURCE_TYPE],
-				allowUnrankedFallback: true
+				unrankedFallback: true
 			)
 		);
 
@@ -343,7 +351,7 @@ class ChunkMapperLiveQueryTest extends TestCase {
 				query: self::PROBE_TERM,
 				limit: 25,
 				filters: ['source_type' => self::PROBE_SOURCE_TYPE],
-				allowUnrankedFallback: true
+				unrankedFallback: true
 			)
 		);
 
@@ -367,7 +375,7 @@ class ChunkMapperLiveQueryTest extends TestCase {
 			search: new KeywordChunkSearch(
 				query: self::PROBE_TERM,
 				limit: 25,
-				allowUnrankedFallback: true
+				unrankedFallback: true
 			)
 		);
 		$unfilteredIds = array_column($unfiltered, 'entity_id');
@@ -379,7 +387,7 @@ class ChunkMapperLiveQueryTest extends TestCase {
 				query: self::PROBE_TERM,
 				limit: 25,
 				filters: ['source_type' => self::PROBE_OTHER_SOURCE_TYPE],
-				allowUnrankedFallback: true
+				unrankedFallback: true
 			)
 		);
 		$filteredIds = array_column($filtered, 'entity_id');
@@ -405,10 +413,12 @@ class ChunkMapperLiveQueryTest extends TestCase {
 	public function testUnrankedLikeFallbackRunsRealSqlAndReturnsTheMatchingChunk(): void {
 		// No setAccessible() call: it has been a no-op since PHP 8.1 and is
 		// deprecated from 8.5 (the runtime the container image ships).
-		$method = new ReflectionMethod(ChunkMapper::class, 'searchByKeywordUnranked');
+		// The keyword queries moved into ChunkKeywordSearch, which the mapper builds and keeps.
+		$keywords = (new ReflectionProperty(ChunkMapper::class, 'keywords'))->getValue($this->mapper);
+		$method   = new ReflectionMethod(ChunkKeywordSearch::class, 'searchByKeywordUnranked');
 
 		$results = $method->invoke(
-			$this->mapper,
+			$keywords,
 			new KeywordChunkSearch(self::PROBE_TERM, 25, ['source_type' => self::PROBE_SOURCE_TYPE])
 		);
 

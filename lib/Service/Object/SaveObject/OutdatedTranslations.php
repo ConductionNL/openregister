@@ -26,7 +26,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\TranslationSlot;
 use OCA\OpenRegister\Kernel\Contracts\Core\DerivedTranslationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SourceLanguagesInterface;
-use OCA\OpenRegister\Service\Object\TranslationHandler;
+use OCA\OpenRegister\Service\Object\TranslationHandlerInterface;
 use OCA\OpenRegister\Service\SourceLanguageLookup;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -42,13 +42,13 @@ use Throwable;
 final class OutdatedTranslations {
 
 	/**
-	 * @param TranslationHandler           $translations Names the translatable properties.
+	 * @param TranslationHandlerInterface           $translations Names the translatable properties.
 	 * @param SourceLanguagesInterface     $projection   Resolves the source language.
 	 * @param DerivedTranslationsInterface $status       Marks the derived translations.
 	 * @param LoggerInterface              $logger       Records a failure.
 	 */
 	public function __construct(
-		private readonly TranslationHandler $translations,
+		private readonly TranslationHandlerInterface $translations,
 		private readonly SourceLanguagesInterface $projection,
 		private readonly DerivedTranslationsInterface $status,
 		private readonly LoggerInterface $logger,
@@ -102,8 +102,8 @@ final class OutdatedTranslations {
 	 */
 	private function flagProperty(ObjectUpdateRun $run, mixed $property): void {
 		$source = $this->sourceLanguage(run: $run, property: $property);
-		$old = self::languageValue(value: ((array)($run->oldObject->getObject() ?? []))[$property] ?? null, language: $source);
-		$new = self::languageValue(value: ((array)($run->updated->getObject() ?? []))[$property] ?? null, language: $source);
+		$old = self::languageValue(value: ((array)($run->oldObject->getObject()))[$property] ?? null, language: $source);
+		$new = self::languageValue(value: ((array)($run->updated->getObject()))[$property] ?? null, language: $source);
 		if ($old === null || $new === null || $old === $new) {
 			return;
 		}

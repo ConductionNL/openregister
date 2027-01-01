@@ -12,7 +12,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/modelling-property-index-switch/specs/zoeken-filteren/spec.md#requirement-a-property-can-ask-for-an-index-without-being-a-facet
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-property-can-ask-for-an-index-without-being-a-facet
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <dev@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\SchemasController;
 use OCA\OpenRegister\Db\AuditTrailMapper;
@@ -63,7 +63,6 @@ class SchemasControllerIndexesTest extends TestCase {
 		$this->magicMapper    = $this->createMock(MagicMapper::class);
 
 		$this->controller = SchemasControllerFactory::create(
-			'openregister',
 			$this->createMock(IRequest::class),
 			$this->createMock(IAppConfig::class),
 			$this->schemaMapper,
@@ -119,11 +118,34 @@ class SchemasControllerIndexesTest extends TestCase {
 			}
 		);
 
+		$this->magicMapper->method('canBuildTextSearchIndex')->willReturn(true);
+
 		$response = $this->controller->indexes(12);
 
 		self::assertSame(200, $response->getStatus());
-		self::assertSame(['results' => [['register' => 3, 'indexes' => [$sort]], ['register' => 5, 'indexes' => []]]], $response->getData());
+		self::assertSame(
+			['results' => [['register' => 3, 'indexes' => [$sort]], ['register' => 5, 'indexes' => []]], 'textSearchIndex' => true],
+			$response->getData()
+		);
 	}//end testTheIndexesOfEveryRegisterThatCarriesTheSchemaAreListed()
+
+	/**
+	 * An instance that cannot build a text-search index says so, so the editor can explain its disabled switch.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-the-property-editor-offers-both-index-kinds
+	 */
+	public function testTheListSaysWhenNoTextSearchIndexCanBeBuilt(): void {
+		$this->zaken();
+		$this->registerMapper->method('getAllRegisterIdsWithSchema')->willReturn([]);
+		$this->magicMapper->expects($this->once())->method('canBuildTextSearchIndex')->willReturn(false);
+
+		$response = $this->controller->indexes(12);
+
+		self::assertSame(200, $response->getStatus());
+		self::assertSame(['results' => [], 'textSearchIndex' => false], $response->getData());
+	}//end testTheListSaysWhenNoTextSearchIndexCanBeBuilt()
 
 	public function testAnUnknownSchemaIsNotFound(): void {
 		$this->schemaMapper->method('find')->willThrowException(new DoesNotExistException('gone'));

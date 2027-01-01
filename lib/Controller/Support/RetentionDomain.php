@@ -24,7 +24,6 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface;
 use OCA\OpenRegister\Service\Archival\DestructionServiceInterface;
-use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
 
 /**
@@ -38,7 +37,6 @@ final class RetentionDomain {
 	 *
 	 * @param RetentionServiceInterface       $retentionService   Retention service
 	 * @param ArchivalSettingsInterface       $settingsHandler    Settings handler
-	 * @param SaveObjectWriterInterface    $saveObject         Save object service
 	 * @param DestructionServiceInterface $destructionService Withholds entries a reviewer decided against
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
@@ -46,7 +44,6 @@ final class RetentionDomain {
 	public function __construct(
 		public readonly RetentionServiceInterface $retentionService,
 		public readonly ArchivalSettingsInterface $settingsHandler,
-		public readonly SaveObjectWriterInterface $saveObject,
 		public readonly DestructionServiceInterface $destructionService,
 	) {
 	}//end __construct()

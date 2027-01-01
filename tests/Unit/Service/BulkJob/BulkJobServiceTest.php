@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\BulkJob;
+namespace OCA\OpenRegister\Tests\Unit\Service\BulkJob;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -276,6 +276,11 @@ final class BulkJobServiceTest extends TestCase {
 		$this->assertCount(2, $previewed);
 	}
 
+	/**
+	 * The previewed job of a reversible action names its window.
+	 *
+	 * @spec openspec/specs/bulk-action-jobs/spec.md#scenario-the-preview-says-the-job-can-be-undone
+	 */
 	public function testCreateNamesTheReversalWindowOfAReversibleAction(): void {
 		$action = $this->createMock(\OCA\OpenRegister\BulkAction\ReversibleBulkActionInterface::class);
 		$action->method('getId')->willReturn('openregister:assign');

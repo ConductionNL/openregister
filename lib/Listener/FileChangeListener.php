@@ -24,9 +24,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
-use OCA\OpenRegister\Service\File\DocumentStore;
+use OCA\OpenRegister\Kernel\Contracts\Files\ManagedFilesInterface;
 use OCA\OpenRegister\BackgroundJob\ProcessesJobHandlesInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
+use OCA\OpenRegister\Kernel\Contracts\DocumentStoreRootInterface;
 use OCP\BackgroundJob\IJobList;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -101,7 +102,7 @@ class FileChangeListener implements IEventListener {
 	 * @param AppSettingsInterface $settingsService Settings service
 	 * @param IJobList $jobList Job list for queuing background jobs
 	 * @param LoggerInterface $logger Logger
-	 * @param DocumentStore|null $documentStore The document store root, for the managed-file check
+	 * @param ManagedFilesInterface|null $documentStore The managed document store, whose root marks a managed file
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
@@ -109,7 +110,7 @@ class FileChangeListener implements IEventListener {
 		private readonly AppSettingsInterface $settingsService,
 		private readonly IJobList $jobList,
 		private readonly LoggerInterface $logger,
-		private readonly ?DocumentStore $documentStore = null,
+		private readonly ?ManagedFilesInterface $documentStore = null,
 	) {
 	}//end __construct()
 
@@ -122,6 +123,7 @@ class FileChangeListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$file = self::changedFile(event: $event);
 		if ($file === null || $this->shouldExtract(file: $file) === false) {
@@ -244,11 +246,11 @@ class FileChangeListener implements IEventListener {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	private function documentRoot(): string {
 		if ($this->documentStore === null) {
-			return DocumentStore::DEFAULT_ROOT;
+			return DocumentStoreRootInterface::DEFAULT_ROOT;
 		}
 
 		return $this->documentStore->root();
@@ -288,11 +290,7 @@ class FileChangeListener implements IEventListener {
 		$extractionMode = self::$cachedExtractionMode ?? 'background';
 
 		if (isset(self::QUEUE_MESSAGES[$extractionMode]) === true) {
-			$this->logger->debug(
-				message: self::QUEUE_MESSAGES[$extractionMode]['start'],
-				context: self::context(line: __LINE__, fields: ['file_id' => $fileId, 'file_name' => $fileName])
-			);
-			$this->queueExtractionJob(fileId: $fileId, messages: self::QUEUE_MESSAGES[$extractionMode]);
+			$this->queueLogged(file: ['file_id' => $fileId, 'file_name' => $fileName], messages: self::QUEUE_MESSAGES[$extractionMode]);
 			return;
 		}
 
@@ -303,6 +301,19 @@ class FileChangeListener implements IEventListener {
 
 		$this->queueForUnknownMode(fileId: $fileId, mode: $extractionMode);
 	}//end dispatchByMode()
+
+	/**
+	 * Log that a mode queues the file's extraction, then queue it.
+	 *
+	 * @param array{file_id: int|null, file_name: string} $file     The file's id and name.
+	 * @param array<string, string>                       $messages The mode's log messages.
+	 *
+	 * @return void
+	 */
+	private function queueLogged(array $file, array $messages): void {
+		$this->logger->debug(message: $messages['start'], context: self::context(line: __LINE__, fields: $file));
+		$this->queueExtractionJob(fileId: $file['file_id'], messages: $messages);
+	}//end queueLogged()
 
 	/**
 	 * Queue the extraction job for one file, logging the outcome with the mode's messages.

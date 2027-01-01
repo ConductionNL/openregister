@@ -25,17 +25,18 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Rbac\ExternalGrantGuard;
 use OCA\OpenRegister\Service\Rbac\LapseWindow;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Which parts of a block the guard reads, and how it names the principal and holders.
  *
  * The clock is fixed and every end date carries an explicit offset.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\ExternalGrantGuard
- * @uses \OCA\OpenRegister\Service\Rbac\LapseWindow
- * @uses   \OCA\OpenRegister\Service\Rbac\LapseWindow
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ExternalGrantGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\LapseWindow::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ExternalGrantGuardShapeTest extends TestCase {
 
 	/**

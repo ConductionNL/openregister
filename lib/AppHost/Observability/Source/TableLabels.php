@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\AppHost\Observability\Source;
 /**
  * The group-by columns of a tableCount descriptor, the label each column is
  * published under, and the value an empty column falls back to. Built and
- * consumed by {@see TableMetricSource} only.
+ * consumed by {@see TableCountQuery} only.
  *
  * @spec openspec/specs/apphost-observability/spec.md
  */

@@ -227,6 +227,7 @@ class BatchOperationStatus implements BatchOperationStatusInterface {
 	 *
 	 * @return list<string>
 	 */
+	#[\Override]
 	public function getCreated(): array {
 		return $this->created;
 	}//end getCreated()
@@ -236,6 +237,7 @@ class BatchOperationStatus implements BatchOperationStatusInterface {
 	 *
 	 * @return list<string>
 	 */
+	#[\Override]
 	public function getUpdated(): array {
 		return $this->updated;
 	}//end getUpdated()
@@ -245,6 +247,7 @@ class BatchOperationStatus implements BatchOperationStatusInterface {
 	 *
 	 * @return list<string>
 	 */
+	#[\Override]
 	public function getUnchanged(): array {
 		return $this->unchanged;
 	}//end getUnchanged()
@@ -254,6 +257,7 @@ class BatchOperationStatus implements BatchOperationStatusInterface {
 	 *
 	 * @return list<array{uuid: string|null, message: string, exceptionClass: string, index: int|null}>
 	 */
+	#[\Override]
 	public function getFailed(): array {
 		return $this->failed;
 	}//end getFailed()
@@ -263,6 +267,7 @@ class BatchOperationStatus implements BatchOperationStatusInterface {
 	 *
 	 * @return int
 	 */
+	#[\Override]
 	public function getCreatedCount(): int {
 		return count($this->created);
 	}//end getCreatedCount()
@@ -272,6 +277,7 @@ class BatchOperationStatus implements BatchOperationStatusInterface {
 	 *
 	 * @return int
 	 */
+	#[\Override]
 	public function getUpdatedCount(): int {
 		return count($this->updated);
 	}//end getUpdatedCount()
@@ -281,6 +287,7 @@ class BatchOperationStatus implements BatchOperationStatusInterface {
 	 *
 	 * @return int
 	 */
+	#[\Override]
 	public function getUnchangedCount(): int {
 		return count($this->unchanged);
 	}//end getUnchangedCount()
@@ -290,6 +297,7 @@ class BatchOperationStatus implements BatchOperationStatusInterface {
 	 *
 	 * @return int
 	 */
+	#[\Override]
 	public function getFailedCount(): int {
 		return count($this->failed);
 	}//end getFailedCount()
@@ -315,6 +323,7 @@ class BatchOperationStatus implements BatchOperationStatusInterface {
 	 *
 	 * @return int
 	 */
+	#[\Override]
 	public function getReferenceCacheHits(): int {
 		return $this->referenceCacheHits;
 	}//end getReferenceCacheHits()
@@ -324,6 +333,7 @@ class BatchOperationStatus implements BatchOperationStatusInterface {
 	 *
 	 * @return int
 	 */
+	#[\Override]
 	public function getReferenceCacheMisses(): int {
 		return $this->referenceCacheMisses;
 	}//end getReferenceCacheMisses()
@@ -337,6 +347,7 @@ class BatchOperationStatus implements BatchOperationStatusInterface {
 	 * @spec exclude Boilerplate value-object derived accessor; the batch outcome aggregator is anchored
 	 *              to reference-existence-validation at class level.
 	 */
+	#[\Override]
 	public function getDurationSeconds(): ?float {
 		if ($this->startedAt === null || $this->completedAt === null) {
 			return null;
@@ -354,6 +365,7 @@ class BatchOperationStatus implements BatchOperationStatusInterface {
 	 * @spec exclude Boilerplate value-object serialization; the batch outcome aggregator is anchored
 	 *              to reference-existence-validation at class level.
 	 */
+	#[\Override]
 	public function toArray(): array {
 		return [
 			'startedAt' => $this->startedAt,

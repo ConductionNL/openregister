@@ -19,13 +19,14 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Calculation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Calculation;
 
 use OCA\OpenRegister\Service\Calculation\CalculationAnnotationValidator;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Calculation\EvaluationException;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -218,12 +219,12 @@ class DateAddTest extends TestCase {
 	/**
 	 * A string that names only a timezone is no date.
 	 *
-	 * @dataProvider timezoneOnlyStrings
 	 *
 	 * @param string $value The date operand.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('timezoneOnlyStrings')]
 	public function testTimezoneOnlyStringReturnsNull(string $value): void {
 		$this->assertNull($this->eval->evaluate([], ['dateAdd' => ['date' => $value, 'amount' => 1, 'unit' => 'days']]));
 
@@ -242,12 +243,12 @@ class DateAddTest extends TestCase {
 	/**
 	 * A date or time with a timezone, and a relative date, stay dates.
 	 *
-	 * @dataProvider datesWithoutTheirOwnDay
 	 *
 	 * @param string $value The date operand.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('datesWithoutTheirOwnDay')]
 	public function testDatesWithATimezoneOrRelativeWordStayDates(string $value): void {
 		$this->assertNotNull($this->eval->evaluate([], ['dateAdd' => ['date' => $value, 'amount' => 1, 'unit' => 'days']]));
 

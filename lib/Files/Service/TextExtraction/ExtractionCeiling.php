@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/large-file-handling/specs/file-actions/spec.md#requirement-text-extraction-has-a-stated-ceiling-and-a-file-above-it-stays-findable-req-lfh-001
+ * @spec openspec/specs/file-actions/spec.md#requirement-text-extraction-has-a-stated-ceiling-and-a-file-above-it-stays-findable-req-lfh-001
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ namespace OCA\OpenRegister\Files\Service\TextExtraction;
  * which is read as mebibytes, so the 100 of today's default is the
  * 104857600 bytes the new key defaults to. Nothing usable reads as the default.
  *
- * @spec openspec/changes/large-file-handling/specs/file-actions/spec.md#requirement-text-extraction-has-a-stated-ceiling-and-a-file-above-it-stays-findable-req-lfh-001
+ * @spec openspec/specs/file-actions/spec.md#requirement-text-extraction-has-a-stated-ceiling-and-a-file-above-it-stays-findable-req-lfh-001
  */
 final class ExtractionCeiling {
 
@@ -74,7 +74,7 @@ final class ExtractionCeiling {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/large-file-handling/specs/file-actions/spec.md#requirement-text-extraction-has-a-stated-ceiling-and-a-file-above-it-stays-findable-req-lfh-001
+	 * @spec openspec/specs/file-actions/spec.md#requirement-text-extraction-has-a-stated-ceiling-and-a-file-above-it-stays-findable-req-lfh-001
 	 */
 	public static function fromSettings(array $fileSettings): self {
 		$maxBytes = self::positive(value: ($fileSettings['textExtraction']['maxBytes'] ?? null));
@@ -98,7 +98,7 @@ final class ExtractionCeiling {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/large-file-handling/specs/file-actions/spec.md#requirement-text-extraction-has-a-stated-ceiling-and-a-file-above-it-stays-findable-req-lfh-001
+	 * @spec openspec/specs/file-actions/spec.md#requirement-text-extraction-has-a-stated-ceiling-and-a-file-above-it-stays-findable-req-lfh-001
 	 */
 	public function admits(mixed $size): bool {
 		if (is_int($size) === false && (is_string($size) === false || ctype_digit($size) === false)) {
@@ -115,15 +115,28 @@ final class ExtractionCeiling {
 	 *
 	 * @return int|null
 	 */
-	private static function positive(mixed $value): ?int {
+	private static function positive(mixed $value): int|null {
 		if (is_int($value) === true && $value > 0) {
 			return $value;
 		}
 
-		if (is_string($value) === true && ctype_digit($value) === true && (int) $value > 0) {
+		if (self::isPositiveDigits(value: $value) === true) {
 			return (int) $value;
 		}
 
 		return null;
 	}//end positive()
+
+	/**
+	 * Whether a value is a string of digits above zero.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true numeric-string $value
+	 */
+	private static function isPositiveDigits(mixed $value): bool {
+		return is_string($value) === true && ctype_digit($value) === true && (int) $value > 0;
+	}//end isPositiveDigits()
 }//end class

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
+ * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
  */
 
 declare(strict_types=1);
@@ -29,14 +29,14 @@ use OCA\OpenRegister\BackgroundJob\ScheduledMessageSweepJob;
 use OCA\OpenRegister\Notifications\Service\Notification\ClaimAttempt;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageSweep;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\BackgroundJob\ScheduledMessageSweepJob
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\ClaimAttempt
- */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\ScheduledMessageSweepJob::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ClaimAttempt::class)]
 class ScheduledMessageSweepJobTest extends TestCase {
 
 	public function testAPassRunsAtTheClocksTimeAndLogsItsCounts(): void {

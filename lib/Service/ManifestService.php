@@ -36,12 +36,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use DateTimeInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExpressionEvaluatorInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Service\Calculation\CalculationEvaluatorInterface;
-use OCA\OpenRegister\Service\Calculation\EvaluationException;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -110,10 +109,17 @@ class ManifestService implements ManifestServiceInterface {
 	private readonly SchemaMapperInterface $schemaMapper;
 
 	/**
+	 * Evaluates the schema's calculations into the user context.
+	 *
+	 * @var ManifestCalculations
+	 */
+	private readonly ManifestCalculations $calculations;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ManifestSources $sources OR object retrieval service and schema lookup by slug.
-	 * @param CalculationEvaluatorInterface $evaluator Expression evaluator.
+	 * @param ExpressionEvaluatorInterface $evaluator Expression evaluator, through the Kernel port.
 	 * @param IUserSession $userSession Nextcloud user session.
 	 * @param LoggerInterface $logger PSR logger.
 	 *
@@ -121,12 +127,13 @@ class ManifestService implements ManifestServiceInterface {
 	 */
 	public function __construct(
 		ManifestSources $sources,
-		private readonly CalculationEvaluatorInterface $evaluator,
+		ExpressionEvaluatorInterface $evaluator,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 	) {
 		$this->objectService = $sources->objectService;
 		$this->schemaMapper = $sources->schemaMapper;
+		$this->calculations = new ManifestCalculations(evaluator: $evaluator, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -138,6 +145,7 @@ class ManifestService implements ManifestServiceInterface {
 	 *
 	 * @spec openspec/specs/openregister-app-manifest/spec.md#req-or-man-013
 	 */
+	#[\Override]
 	public function getEnrichedManifest(array $manifest): array {
 		// 1. No currentUserSchema declared → return unchanged.
 		$schemaSlug = ($manifest['currentUserSchema'] ?? null);
@@ -257,6 +265,7 @@ class ManifestService implements ManifestServiceInterface {
 	 */
 	private function profileSchemas(string $schemaSlug): ?array {
 		try {
+			// Stays global: a manifest's currentUserSchema names no register.
 			return $this->schemaMapper->findBySlug(slug: $schemaSlug, query: new ListQuery(limit: 1));
 		} catch (Throwable $e) {
 			$this->logger->warning(
@@ -313,7 +322,7 @@ class ManifestService implements ManifestServiceInterface {
 	 * @return array<string, mixed> The `runtime.user` data block.
 	 */
 	private function buildUserContext(ManifestProfile $found): array {
-		$data = $found->profile->getObject() ?? [];
+		$data = $found->profile->getObject();
 
 		// Resolve the field allowlist BEFORE copying anything from the
 		// profile object. Without an allowlist every stored field — including
@@ -329,7 +338,7 @@ class ManifestService implements ManifestServiceInterface {
 		}
 
 		$data['@self'] = $this->buildSelfMeta(profile: $found->profile);
-		return $this->applyCalculations(run: new CalculationRun(userId: $found->userId, data: $data, calcs: $calcs), context: $context);
+		return $this->calculations->apply(run: new CalculationRun(userId: $found->userId, data: $data, calcs: $calcs), context: $context);
 	}//end buildUserContext()
 
 	/**
@@ -387,52 +396,6 @@ class ManifestService implements ManifestServiceInterface {
 	}//end atom()
 
 	/**
-	 * Evaluate the calculations from the schema and merge the non-materialised
-	 * results into $context.
-	 *
-	 * @param CalculationRun       $run     The user, evaluation data including `@self`, and calculation spec map.
-	 * @param array<string, mixed> $context Base context (already contains filtered profile fields).
-	 *
-	 * @return array<string, mixed> Enriched context.
-	 */
-	private function applyCalculations(CalculationRun $run, array $context): array {
-		foreach ($run->calcs as $name => $spec) {
-			if (is_array($spec) === false) {
-				continue;
-			}
-
-			$outcome = $this->evaluateCalculation(run: $run, name: (string) $name);
-			// Only inject non-materialised computations here; materialised ones
-			// are already stored in the profile payload and surfaced via $context.
-			if ($outcome['ok'] === true && ($spec['materialise'] ?? false) !== true) {
-				$context[(string) $name] = $this->serialise(value: $outcome['value']);
-			}
-		}
-
-		return $context;
-	}//end applyCalculations()
-
-	/**
-	 * Evaluate one calculation; a failing expression is logged and reported as not ok.
-	 *
-	 * @param CalculationRun $run  The user, evaluation data and calculation spec map.
-	 * @param string         $name The calculation name.
-	 *
-	 * @return array{ok: bool, value: mixed} Whether it evaluated, and its raw value.
-	 */
-	private function evaluateCalculation(CalculationRun $run, string $name): array {
-		try {
-			return ['ok' => true, 'value' => $this->evaluator->evaluate($run->data, ($run->calcs[$name]['expression'] ?? null))];
-		} catch (EvaluationException $e) {
-			$this->logger->warning(
-				message: sprintf('[ManifestService] Calculation "%s" failed for user "%s": %s', $name, $run->userId, $e->getMessage()),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-			return ['ok' => false, 'value' => null];
-		}
-	}//end evaluateCalculation()
-
-	/**
 	 * Read `x-openregister-calculations` from the schema identified by slug.
 	 *
 	 * @param string $schemaSlug The schema slug.
@@ -471,29 +434,11 @@ class ManifestService implements ManifestServiceInterface {
 		$allowed = array_merge(
 			self::DEFAULT_SAFE_FIELDS,
 			($this->loadFieldAllowlist(schemaSlug: $schemaSlug) ?? []),
-			$this->materialisedNames(calcs: ($calcs ?? []))
+			$this->calculations->materialisedNames(calcs: ($calcs ?? []))
 		);
 
 		return array_values(array_unique($allowed));
 	}//end resolveAllowedFieldNames()
-
-	/**
-	 * The string names of the materialised calculations.
-	 *
-	 * @param array<int|string, mixed> $calcs Calculation map for the schema.
-	 *
-	 * @return list<string> The names.
-	 */
-	private function materialisedNames(array $calcs): array {
-		$names = [];
-		foreach ($calcs as $name => $spec) {
-			if (is_string($name) === true && is_array($spec) === true && ($spec['materialise'] ?? false) === true) {
-				$names[] = $name;
-			}
-		}
-
-		return $names;
-	}//end materialisedNames()
 
 	/**
 	 * Load the explicit user-field allowlist from the schema configuration.
@@ -526,6 +471,7 @@ class ManifestService implements ManifestServiceInterface {
 	 */
 	private function schemaConfiguration(string $schemaSlug): ?array {
 		try {
+			// Stays global: a manifest's currentUserSchema names no register.
 			$schemas = $this->schemaMapper->findBySlug(slug: $schemaSlug, query: new ListQuery(limit: 1));
 		} catch (Throwable) {
 			return null;
@@ -538,18 +484,4 @@ class ManifestService implements ManifestServiceInterface {
 		return ($schemas[0]->getConfiguration() ?? []);
 	}//end schemaConfiguration()
 
-	/**
-	 * Serialise a calculation result into a JSON-friendly value.
-	 *
-	 * @param mixed $value Raw evaluator output.
-	 *
-	 * @return mixed JSON-safe representation.
-	 */
-	private function serialise(mixed $value): mixed {
-		if ($value instanceof DateTimeInterface) {
-			return $this->atom(moment: $value);
-		}
-
-		return $value;
-	}//end serialise()
 }//end class

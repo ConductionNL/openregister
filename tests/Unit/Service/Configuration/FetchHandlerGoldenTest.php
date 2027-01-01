@@ -30,13 +30,15 @@ use GuzzleHttp\Psr7\Response;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Service\Configuration\FetchHandler;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Configuration\FetchHandler
- * @uses \OCA\OpenRegister\Db\Configuration
- */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\FetchHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FetchHandlerGoldenTest extends TestCase {
 	/**
 	 * What was logged: level, message and the context without file and line.
@@ -145,9 +147,8 @@ class FetchHandlerGoldenTest extends TestCase {
 	 * @param array  $log      The log.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider bodies
 	 */
+	#[DataProvider('bodies')]
 	public function testGetJsonFromUrl(string $type, string $body, array $expected, array $log): void {
 		$headers = [];
 		if ($type !== '') {

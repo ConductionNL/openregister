@@ -25,6 +25,8 @@ use OCA\OpenRegister\Service\LinkedEntityIntegrations;
 use OCA\OpenRegister\Service\LinkedEntityMappers;
 use OCA\OpenRegister\Service\LinkedEntityService;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,19 +37,18 @@ use Psr\Log\LoggerInterface;
  * Records the results, the magic-table queries, the deep-link lookups and the
  * warnings, per case, in fixtures/linked-entity-reverse-lookup-golden.json.
  * Set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Service\LinkedEntityService
- * @covers \OCA\OpenRegister\Service\LinkedEntityLookup
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\Db\Schema\LinkedTypesRule
- * @uses \OCA\OpenRegister\Service\LinkedEntityIntegrations
- * @uses \OCA\OpenRegister\Service\LinkedEntityMappers
  */
+#[CoversClass(\OCA\OpenRegister\Service\LinkedEntityService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\LinkedEntityLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\LinkedTypesRule::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkedEntityIntegrations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkedEntityMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
 class LinkedEntityServiceReverseLookupGoldenTest extends TestCase {
 
 	public static function cases(): array {
@@ -167,6 +168,8 @@ class LinkedEntityServiceReverseLookupGoldenTest extends TestCase {
 				return [self::object('obj-' . $schema->getId(), 'Object of ' . $schema->getId(), '3'), self::object('obj-b', null, null)];
 			}
 		);
+		// Every linked row is readable here; the per-row filter (#1534) has its own test.
+		$magic->method('filterReadableUuids')->willReturnArgument(2);
 		$deepLinks = $this->createMock(DeepLinkRegistryService::class);
 		$deepLinks->method('resolveUrl')->willReturnCallback(
 			function (int $registerId, int $schemaId, array $objectData) use (&$log) {
@@ -183,7 +186,7 @@ class LinkedEntityServiceReverseLookupGoldenTest extends TestCase {
 			}
 		);
 
-		$service = new LinkedEntityService(new LinkedEntityMappers(new \OCA\OpenRegister\Db\SchemaCatalog(registers: $registerMapper, schemas: $schemaMapper, tables: $magic), $organisationMapper), new LinkedEntityIntegrations($integrations, $this->createMock(PermissionHandler::class), $deepLinks), $logger);
+		$service = new LinkedEntityService(new LinkedEntityMappers($magic, $schemaMapper, $registerMapper, $organisationMapper), new LinkedEntityIntegrations($integrations, $this->createMock(PermissionHandler::class), $deepLinks), $logger);
 		$actual = ['results' => $service->reverseLookup(type: $case['type'], entityId: $case['id']), 'log' => $log];
 		$actual = json_decode((string)json_encode($actual, JSON_UNESCAPED_SLASHES), true);
 

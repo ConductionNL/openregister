@@ -31,45 +31,51 @@ use OCA\OpenRegister\Service\Task\TaskAct;
 use OCA\OpenRegister\Service\Task\TaskAnswer;
 use OCA\OpenRegister\Service\Task\TaskFormCompletion;
 use OCA\OpenRegister\Service\Task\TaskFormInlineSave;
+use OCA\OpenRegister\Service\Task\TaskAnswerPayload;
 use OCA\OpenRegister\Service\Task\TaskFormSubjectWriter;
 use OCA\OpenRegister\Service\Task\TaskFormResolver;
 use OCA\OpenRegister\Service\Task\TaskService;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * The completion path with a form payload.
- *
- * @covers \OCA\OpenRegister\Service\Task\TaskFormCompletion
- * @covers \OCA\OpenRegister\Exception\TaskFormRefusedException
- * @covers \OCA\OpenRegister\Exception\TaskSubjectWriteRefusedException
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Exception\InvalidTransitionInputException
- * @uses \OCA\OpenRegister\Exception\NotAuthorizedException
- * @uses \OCA\OpenRegister\Exception\ValidationException
- * @uses \OCA\OpenRegister\Exception\HookStoppedException
- * @uses \OCA\OpenRegister\Exception\TaskAccessDeniedException
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunContext
- * @uses \OCA\OpenRegister\Service\WriteCause
- * @uses \OCA\OpenRegister\Service\Task\FormCompletionRequest
- * @uses \OCA\OpenRegister\Service\Task\TaskAct
- * @uses \OCA\OpenRegister\Service\Task\TaskAnswer
- * @uses \OCA\OpenRegister\Service\Task\TaskAnswerPayload
- * @uses \OCA\OpenRegister\Service\Task\TaskFormInlineSave
- * @uses \OCA\OpenRegister\Service\Task\TaskFormSubjectWriter
- * @uses \OCA\OpenRegister\Service\Task\TaskFormSubmission
- * @uses \OCA\OpenRegister\Service\Task\TaskSubjectTransition
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunFrame
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskFormCompletion::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\TaskFormRefusedException::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\TaskSubjectWriteRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\InvalidTransitionInputException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\HookStoppedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\TaskAccessDeniedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\FormCompletionRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskAct::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskAnswer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskAnswerPayload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskFormInlineSave::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskFormObjectSave::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskFormSubjectWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskFormSubmission::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskSubjectTransition::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\LifecycleSubjectNotFoundException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Task\TaskSubjectTransitionRun::class)]
 class TaskFormCompletionTest extends TestCase {
 
 	private TaskService&MockObject $tasks;
@@ -242,6 +248,10 @@ class TaskFormCompletionTest extends TestCase {
 		$this->forms->method('describe')->willReturn($this->nativeForm());
 		$this->engine->method('resolveTransitionInputs')
 			->willThrowException(new InvalidTransitionInputException('Transition "complete" does not accept input field(s): "extra".', ['extra']));
+		// The subject object stays as it was: no transition, no save, and the task is not completed.
+		$this->engine->expects($this->never())->method('transition');
+		$this->objects->expects($this->never())->method('saveObject');
+		$this->tasks->expects($this->never())->method('completeWithAnswer');
 
 		try {
 			$this->completion->complete(request: new FormCompletionRequest(uuid: 't-7', answer: new TaskAnswer(outcome: 'approved', comment: null), data: ['reason' => 'r', 'extra' => 1]), actor: 'alice');
@@ -291,6 +301,31 @@ class TaskFormCompletionTest extends TestCase {
 
 		$this->assertSame(['authorize', 'save', 'complete'], $this->calls);
 	}//end testAnInlineFormWritesTheSubjectBeforeCompleting()
+
+	/**
+	 * An answer field is kept on the task as its responses and never reaches the subject,
+	 * so a performer without a write right on the subject can still give it.
+	 *
+	 * @return void
+	 */
+	public function testAnAnswerFieldIsKeptOnTheTaskNotTheSubject(): void {
+		$this->tasks->method('authorizedOpenTask')->willReturn($this->task());
+		$form = $this->nativeForm();
+		$form['form']['fields'][] = [
+			'field' => 'returnToStep', 'required' => false, 'order' => 2, 'renderable' => true, 'reason' => null, 'answer' => true,
+		];
+		$this->forms->method('describe')->willReturn($form);
+		$this->engine->method('resolveTransitionInputs')->willReturn(['returnToStep' => 1]);
+		$this->objects->expects($this->never())->method('find');
+		$this->objects->expects($this->never())->method('saveObject');
+		$expected = new TaskAnswer(outcome: 'returned', comment: 'redo', payload: new TaskAnswerPayload(responses: ['returnToStep' => 1]));
+		$this->tasks->expects($this->once())->method('completeWithAnswer')->with('t-7', $expected, 'alice')->willReturn($this->task());
+
+		$this->completion->complete(
+			request: new FormCompletionRequest(uuid: 't-7', answer: new TaskAnswer(outcome: 'returned', comment: 'redo'), data: ['returnToStep' => 1]),
+			actor: 'alice'
+		);
+	}//end testAnAnswerFieldIsKeptOnTheTaskNotTheSubject()
 
 	/**
 	 * Nothing accepted, nothing written: an all-optional form left empty skips the write.

@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Controller;
 // The poll loop only ends through connection_aborted(). The contract test next door
 // shadows that function in the controller's namespace (returning 1, so one poll runs);
 // loading it here, once, keeps that single definition and lets this file run alone.
-require_once __DIR__ . '/../../Controller/GraphQLSubscriptionControllerTest.php';
+require_once __DIR__ . '/GraphQLSubscriptionControllerTest.php';
 
 use OCA\OpenRegister\Notifications\Controller\GraphQLSubscriptionController;
 use OCA\OpenRegister\Notifications\Service\GraphQL\SubscriptionService;

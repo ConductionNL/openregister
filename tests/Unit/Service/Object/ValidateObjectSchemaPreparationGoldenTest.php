@@ -20,6 +20,8 @@ use OCA\OpenRegister\Service\Object\ValidationSchemaSource;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -32,13 +34,12 @@ use Throwable;
  * schemas, `$id` removal, computed and calculated properties, required lists, enum and type null
  * widening, translatable properties and nested nullable properties. Set OR_GOLDEN_RECORD=1 to
  * rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Service\Object\ValidateObject
- * @uses   \OCA\OpenRegister\Db\ObjectHandling
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Object\ValidationLookups
- * @uses \OCA\OpenRegister\Service\Object\ValidationSchemaSource
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ValidateObject::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectHandling::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ValidationLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ValidationSchemaSource::class)]
 class ValidateObjectSchemaPreparationGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/validate-object-schema-preparation-golden.json';
@@ -67,7 +68,7 @@ class ValidateObjectSchemaPreparationGoldenTest extends TestCase {
 		}
 
 		$expected = json_decode((string) file_get_contents(self::FIXTURE), true);
-		$this->assertSame(expected: $expected, actual: $actual);
+		$this->assertSame($expected, $actual);
 	}//end testScenariosMatchTheGolden()
 
 	/**
@@ -209,7 +210,7 @@ class ValidateObjectSchemaPreparationGoldenTest extends TestCase {
 		}
 
 		if (is_array($result) === true) {
-			$this->assertSame(expected: ['kept' => true], actual: $result[1]);
+			$this->assertSame(['kept' => true], $result[1]);
 			$result = $result[0];
 		}
 

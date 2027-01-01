@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/platform-share-provider/specs/platform-share-provider/spec.md
+ * @spec openspec/specs/platform-share-provider/spec.md
  */
 
 declare(strict_types=1);
@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\File\FolderManagementHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderLookupInterface;
 use OCA\OpenRegister\Service\Rbac\GrantManageGuard;
 use OCA\OpenRegister\Service\Rbac\GrantRequest;
 use OCA\OpenRegister\Service\Rbac\GrantTerms;
@@ -36,23 +36,37 @@ use OCA\OpenRegister\Service\Rbac\ObjectShareSurface;
 use OCA\OpenRegister\Service\Rbac\ObjectSharingContext;
 use OCA\OpenRegister\Service\Rbac\ObjectSharingService;
 use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights;
+use OCA\OpenRegister\Service\Rbac\ShareGrantAttributes;
 use OCA\OpenRegister\Service\Rbac\SharerFolderAccess;
 use OCP\Files\Folder;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Share\IManager;
+use OCP\Share\IAttributes;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * A grant's note lands on the share core creates; a grant without one sets none.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\ObjectSharingService
- * @covers \OCA\OpenRegister\Service\Rbac\GrantTerms
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ObjectSharingService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\GrantTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantManageGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantedPrincipal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectGrantRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectScopeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectShareSurface::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectShareGrantParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectSharingContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ShareGrantAttributes::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class ObjectSharingServiceGrantNoteTest extends TestCase {
 
 	private IShare&MockObject $share;
@@ -69,7 +83,7 @@ final class ObjectSharingServiceGrantNoteTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('getUserGroupIds')->willReturn([]);
-		$folders = $this->createMock(FolderManagementHandler::class);
+		$folders = $this->createMock(ObjectFolderLookupInterface::class);
 		$folders->method('getObjectFolder')->willReturn($this->createMock(Folder::class));
 
 		$this->share = $this->createMock(IShare::class);
@@ -115,5 +129,29 @@ final class ObjectSharingServiceGrantNoteTest extends TestCase {
 		$this->assertSame('Zie bijlage', $dated->note);
 		$this->assertSame(3, $dated->permissions);
 		$this->assertSame('2026-12-31', $dated->expiresAt?->format('Y-m-d'));
+	}
+	public function testOnlyNonEmptyStringVerbsAreStoredEachOnce(): void {
+		$attributes = $this->createMock(IAttributes::class);
+		$attributes->expects($this->once())->method('setAttribute')
+			->with(ShareGrantAttributes::VERB_ATTRIBUTE_SCOPE, ShareGrantAttributes::VERB_ATTRIBUTE_KEY, '["approve","sign"]');
+		$this->share->method('getAttributes')->willReturn(null);
+		$this->share->method('newAttributes')->willReturn($attributes);
+		$this->share->expects($this->once())->method('setAttributes')->with($attributes);
+
+		$grant = $this->sharing->grantWithTerms(
+			object: $this->record,
+			request: new GrantRequest(type: 'user', shareWith: 'tvisser', terms: new GrantTerms(permissions: 1, verbs: ['approve', '', '  ', 7, 'sign', 'approve']))
+		);
+
+		$this->assertSame(['approve', '', '  ', 7, 'sign', 'approve'], $grant['verbs'], 'the grant reports the verbs as asked');
+	}
+
+	public function testNoUsableVerbTouchesNoAttributes(): void {
+		$this->share->expects($this->never())->method('setAttributes');
+
+		$this->sharing->grantWithTerms(
+			object: $this->record,
+			request: new GrantRequest(type: 'user', shareWith: 'tvisser', terms: new GrantTerms(permissions: 1, verbs: ['', null]))
+		);
 	}
 }

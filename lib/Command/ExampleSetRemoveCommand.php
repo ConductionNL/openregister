@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Command;
 
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -51,12 +52,14 @@ class ExampleSetRemoveCommand extends Command {
 	/**
 	 * Constructor.
 	 *
-	 * @param ExampleSetRemoverInterface $remover Deletes what the record holds.
+	 * @param ExampleSetRemoverInterface           $remover Deletes what the record holds.
+	 * @param ExampleSetAdminServiceInterface|null $admin   Runs started over HTTP; a set with one queued or running is refused here.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly ExampleSetRemoverInterface $remover,
+		private readonly ?ExampleSetAdminServiceInterface $admin=null,
 	) {
 		parent::__construct();
 	}//end __construct()
@@ -68,6 +71,7 @@ class ExampleSetRemoveCommand extends Command {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-exactly-what-the-install-made-req-exs-007
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:example-set:remove')
 			->setDescription(description: 'Remove exactly what an install of an example set made: objects, memberships, groups and accounts')
@@ -84,14 +88,35 @@ class ExampleSetRemoveCommand extends Command {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-exactly-what-the-install-made-req-exs-007
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		$set    = trim((string) $input->getArgument('set'));
+		$set  = trim((string) $input->getArgument('set'));
+		$busy = ExampleSetAdminBusy::message(admin: $this->admin, set: $set);
+		if ($busy !== null) {
+			$output->writeln('<error>'.$busy.'</error>');
+			return self::FAILURE;
+		}
+
 		$report = $this->remover->remove(set: $set);
 		if ($report['installed'] === false) {
 			$output->writeln('Example set '.$set.' is not installed on this instance; nothing to remove.');
 			return self::SUCCESS;
 		}
 
+		return $this->printReport(report: $report, output: $output);
+	}//end execute()
+
+	/**
+	 * Print what was removed, what was left in place and what failed; answer the exit code.
+	 *
+	 * @param array<string, mixed> $report The remover's report of an installed set.
+	 * @param OutputInterface      $output The command output.
+	 *
+	 * @return int The exit code.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-exactly-what-the-install-made-req-exs-007
+	 */
+	private function printReport(array $report, OutputInterface $output): int {
 		foreach ($report['removed'] as $kind => $count) {
 			$output->writeln('Removed '.$kind.': '.$count);
 		}
@@ -99,7 +124,7 @@ class ExampleSetRemoveCommand extends Command {
 		$this->printLeft(left: $report['left'], output: $output);
 
 		return $this->reportFailed(failed: $report['failed'], output: $output);
-	}//end execute()
+	}//end printReport()
 
 	/**
 	 * Print what was left in place: a note of its own, or an account the set adopted.

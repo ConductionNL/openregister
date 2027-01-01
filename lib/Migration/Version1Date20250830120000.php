@@ -54,54 +54,24 @@ class Version1Date20250830120000 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null The modified schema
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
 
 		// Check if the configurations table exists.
-		if ($schema->hasTable('openregister_configurations') === true) {
-			$table = $schema->getTable('openregister_configurations');
-
-			// Rename 'owner' column to 'app' if it exists.
-			if ($table->hasColumn('owner') === true) {
-				// Add the new 'app' column.
-				if ($table->hasColumn('app') === false) {
-					$table->addColumn(
-						'app',
-						Types::STRING,
-						[
-							'notnull' => false,
-							'length' => 64,
-						]
-					);
-				}
-
-				// Note: We'll copy data in postSchemaChange, then drop the old column.
-			}
-
-			// Add 'schemas' column if it doesn't exist.
-			if ($table->hasColumn('schemas') === false) {
-				$table->addColumn(
-					'schemas',
-					Types::JSON,
-					[
-						'notnull' => false,
-					]
-				);
-			}
-
-			// Add 'objects' column if it doesn't exist.
-			if ($table->hasColumn('objects') === false) {
-				$table->addColumn(
-					'objects',
-					Types::JSON,
-					[
-						'notnull' => false,
-					]
-				);
-			}
-
+		if ($schema->hasTable('openregister_configurations') === false) {
 			return $schema;
-		}//end if
+		}
+
+		$table = $schema->getTable('openregister_configurations');
+		$this->addAppColumn(table: $table);
+
+		// Add the 'schemas' and 'objects' columns if they don't exist.
+		foreach (['schemas', 'objects'] as $columnName) {
+			if ($table->hasColumn($columnName) === false) {
+				$table->addColumn($columnName, Types::JSON, ['notnull' => false]);
+			}
+		}
 
 		return $schema;
 	}//end changeSchema()
@@ -115,27 +85,41 @@ class Version1Date20250830120000 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		$schema = $schemaClosure();
+		if ($schema->hasTable('openregister_configurations') === false) {
+			return;
+		}
 
-		// Check if the configurations table exists.
-		if ($schema->hasTable('openregister_configurations') === true) {
-			$table = $schema->getTable('openregister_configurations');
+		// Only when both 'owner' and 'app' columns exist: copy the data, then drop 'owner'.
+		$table = $schema->getTable('openregister_configurations');
+		if ($table->hasColumn('owner') === false || $table->hasColumn('app') === false) {
+			return;
+		}
 
-			// If both 'owner' and 'app' columns exist, copy data and drop 'owner'.
-			if ($table->hasColumn('owner') === true && $table->hasColumn('app') === true) {
-				// Copy data from 'owner' to 'app' column using raw SQL.
-				$this->connection->executeStatement(
-					'UPDATE `*PREFIX*openregister_configurations` SET `app` = `owner`'
-				);
+		$this->connection->executeStatement('UPDATE `*PREFIX*openregister_configurations` SET `app` = `owner`');
 
-				// Drop the old 'owner' column.
-				$schema = $schemaClosure();
-				$table = $schema->getTable('openregister_configurations');
-				if ($table->hasColumn('owner') === true) {
-					$table->dropColumn('owner');
-				}
-			}
-		}//end if
+		// Drop the old 'owner' column, on a freshly read schema.
+		$table = $schemaClosure()->getTable('openregister_configurations');
+		if ($table->hasColumn('owner') === true) {
+			$table->dropColumn('owner');
+		}
 	}//end postSchemaChange()
+
+	/**
+	 * Add the 'app' column that replaces 'owner', when 'owner' is still there.
+	 *
+	 * The data is copied in postSchemaChange, which then drops the old column.
+	 * Untyped on purpose: Nextcloud 35 hands an ITable, Nextcloud 32-34 a Doctrine Table.
+	 *
+	 * @param object $table The configurations table (ITable or Doctrine Table).
+	 *
+	 * @return void
+	 */
+	private function addAppColumn(object $table): void {
+		if ($table->hasColumn('owner') === true && $table->hasColumn('app') === false) {
+			$table->addColumn('app', Types::STRING, ['notnull' => false, 'length' => 64]);
+		}
+	}//end addAppColumn()
 }//end class

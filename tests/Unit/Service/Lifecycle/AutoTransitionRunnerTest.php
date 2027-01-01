@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Lifecycle;
+namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use DateTime;
 use OCA\OpenRegister\Service\Lifecycle\SchemaReading;
@@ -32,8 +32,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Exception\HookStoppedException;
-use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolver;
-use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
+use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ListenerDeferralInterface;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionCandidate;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionDecider;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionDecision;
@@ -43,7 +43,7 @@ use OCA\OpenRegister\Service\Lifecycle\AutoTransitionQueue;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionSelector;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleConditionEvaluator;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleConditionReporting;
-use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
+use OCA\OpenRegister\Service\Lifecycle\TransitionEngineInterface;
 use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IUserSession;
@@ -73,7 +73,7 @@ class AutoTransitionRunnerTest extends TestCase {
 		return new \OCA\OpenRegister\Service\Rules\ConditionDialect(
 			ast: new \OCA\OpenRegister\Service\Calculation\CalculationEvaluator(
 				placeholders: new \OCA\OpenRegister\Search\Service\Search\PlaceholderResolver(
-					userSession: $this->createMock(originalClassName: \OCP\IUserSession::class)
+					userSession: $this->createMock(\OCP\IUserSession::class)
 				)
 			)
 		);
@@ -87,11 +87,11 @@ class AutoTransitionRunnerTest extends TestCase {
 
 	private SchemaMapper&MockObject $schemaMapper;
 
-	private ListenerDeferralService&MockObject $deferral;
+	private ListenerDeferralInterface&MockObject $deferral;
 
-	private DeferredEntryObjectResolver&MockObject $resolver;
+	private DeferredEntryObjectResolverInterface&MockObject $resolver;
 
-	private TransitionEngine&MockObject $engine;
+	private TransitionEngineInterface&MockObject $engine;
 
 	private LoggerInterface&MockObject $logger;
 
@@ -103,18 +103,18 @@ class AutoTransitionRunnerTest extends TestCase {
 	protected function setUp(): void {
 		$this->container = $this->createMock(ContainerInterface::class);
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
-		$this->deferral = $this->createMock(ListenerDeferralService::class);
-		$this->resolver = $this->createMock(DeferredEntryObjectResolver::class);
-		$this->engine = $this->createMock(TransitionEngine::class);
+		$this->deferral = $this->createMock(ListenerDeferralInterface::class);
+		$this->resolver = $this->createMock(DeferredEntryObjectResolverInterface::class);
+		$this->engine = $this->createMock(TransitionEngineInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->container->method('get')->willReturnCallback(
 			function (string $id): object {
-				if ($id === DeferredEntryObjectResolver::class) {
+				if ($id === DeferredEntryObjectResolverInterface::class) {
 					return $this->resolver;
 				}
 
-				if ($id === TransitionEngine::class) {
+				if ($id === TransitionEngineInterface::class) {
 					return $this->engine;
 				}
 

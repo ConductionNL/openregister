@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 
 declare(strict_types=1);
@@ -26,20 +26,21 @@ use OCA\OpenRegister\Service\ShippedBaseline\DescriptorParts;
 use OCA\OpenRegister\Service\ShippedBaseline\DescriptorRevisions;
 use OCA\OpenRegister\Service\ShippedBaseline\DivergenceComparator;
 use OCA\OpenRegister\Service\ShippedBaseline\GuardedDescriptorMerge;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the applied list for upstream paths, decided and undecided.
- *
- * @covers \OCA\OpenRegister\Service\ShippedBaseline\GuardedDescriptorMerge
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\AuthorizationBlocks
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\DescriptorFold
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\DescriptorParts
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\DescriptorPath
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\DescriptorRevisions
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\DivergenceComparator
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\PartRevisions
  */
+#[CoversClass(\OCA\OpenRegister\Service\ShippedBaseline\GuardedDescriptorMerge::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\AuthorizationBlocks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\DescriptorFold::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\DescriptorParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\DescriptorPath::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\DescriptorRevisions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\DivergenceComparator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\PartRevisions::class)]
 class GuardedDescriptorMergeAppliedGoldenTest extends TestCase {
 
 	/**

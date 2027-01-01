@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+ * @spec openspec/specs/oas-validation/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\OpenRegister\Service\Oas;
  * warning per response would put hundreds of identical lines in the log on
  * every generation.
  *
- * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+ * @spec openspec/specs/oas-validation/spec.md
  */
 final class NlGovErrorRules {
 
@@ -66,6 +66,16 @@ final class NlGovErrorRules {
 	private const EXAMPLES = 3;
 
 	/**
+	 * What the paths breaking each rule do wrong, after the count, keyed by rule.
+	 *
+	 * @var array<string, string>
+	 */
+	private const WHAT = [
+		'/core/error-handling/problem-details' => 'error responses do not declare '.self::PROBLEM_JSON.' with the Error schema',
+		'/core/error-handling/invalid-input'   => 'POST, PUT or PATCH operations declare no 400 response',
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param NlGovFindings $findings Where the findings go.
@@ -82,33 +92,61 @@ final class NlGovErrorRules {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	public function check(array $oas): void {
-		$notProblem = [];
-		$noBadRequest = [];
-		foreach ($this->operations(oas: $oas) as $path => [$method, $operation]) {
-			$responses = self::listOf(value: ($operation['responses'] ?? null));
-			foreach ($responses as $code => $response) {
+		$operations = $this->operations(oas: $oas);
+		$this->report(
+			ruleId: '/core/error-handling/problem-details',
+			paths: $this->notProblemPaths(oas: $oas, operations: $operations)
+		);
+		$this->report(
+			ruleId: '/core/error-handling/invalid-input',
+			paths: self::noBadRequestPaths(operations: $operations)
+		);
+	}//end check()
+
+	/**
+	 * The 4xx and 5xx responses that are not problem details, as `<path>.responses.<code>`.
+	 *
+	 * @param array<string, mixed>                                 $oas        The OpenAPI document, to resolve references in.
+	 * @param array<string, array{0: string, 1: array<mixed>}> $operations The operations, by path.
+	 *
+	 * @return list<string> The offending response paths, in document order.
+	 */
+	private function notProblemPaths(array $oas, array $operations): array {
+		$paths = [];
+		foreach ($operations as $path => [, $operation]) {
+			foreach (self::listOf(value: ($operation['responses'] ?? null)) as $code => $response) {
 				if (preg_match('/^[45]/', (string)$code) === 1
 					&& $this->isProblemDetails(response: $this->resolve(oas: $oas, response: $response)) === false
 				) {
-					$notProblem[] = $path.'.responses.'.$code;
+					$paths[] = $path.'.responses.'.$code;
 				}
-			}
-
-			if (in_array($method, self::BODY_METHODS, true) === true && isset($responses['400']) === false) {
-				$noBadRequest[] = $path.'.responses';
 			}
 		}
 
-		$this->report(
-			ruleId: '/core/error-handling/problem-details',
-			paths: $notProblem,
-			what: 'error responses do not declare '.self::PROBLEM_JSON.' with the Error schema'
-		);
-		$this->report(ruleId: '/core/error-handling/invalid-input', paths: $noBadRequest, what: 'POST, PUT or PATCH operations declare no 400 response');
-	}//end check()
+		return $paths;
+	}//end notProblemPaths()
+
+	/**
+	 * The POST, PUT and PATCH operations that declare no 400 response, as `<path>.responses`.
+	 *
+	 * @param array<string, array{0: string, 1: array<mixed>}> $operations The operations, by path.
+	 *
+	 * @return list<string> The offending operations' response paths, in document order.
+	 */
+	private static function noBadRequestPaths(array $operations): array {
+		$paths = [];
+		foreach ($operations as $path => [$method, $operation]) {
+			$responses = self::listOf(value: ($operation['responses'] ?? null));
+			if (in_array($method, self::BODY_METHODS, true) === true && isset($responses['400']) === false) {
+				$paths[] = $path.'.responses';
+			}
+		}
+
+		return $paths;
+	}//end noBadRequestPaths()
 
 	/**
 	 * Every operation of the document, by its path, with its lower-case method.
@@ -176,13 +214,12 @@ final class NlGovErrorRules {
 	/**
 	 * Write one finding for a rule, when any path breaks it.
 	 *
-	 * @param string       $ruleId The rule.
+	 * @param string       $ruleId The rule, a key of WHAT.
 	 * @param list<string> $paths  The paths that break it, in document order.
-	 * @param string       $what   What they do wrong, after the count.
 	 *
 	 * @return void
 	 */
-	private function report(string $ruleId, array $paths, string $what): void {
+	private function report(string $ruleId, array $paths): void {
 		if ($paths === []) {
 			return;
 		}
@@ -192,7 +229,7 @@ final class NlGovErrorRules {
 			$examples .= ', ...';
 		}
 
-		$this->findings->add(ruleId: $ruleId, path: $paths[0], message: sprintf('%d %s (%s).', count($paths), $what, $examples));
+		$this->findings->add(ruleId: $ruleId, path: $paths[0], message: sprintf('%d %s (%s).', count($paths), self::WHAT[$ruleId], $examples));
 	}//end report()
 
 	/**

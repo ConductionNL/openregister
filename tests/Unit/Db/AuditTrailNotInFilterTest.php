@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/audit-trail-not-in-filter/specs/audit-trail-immutable/spec.md
+ * @spec openspec/specs/audit-trail-immutable/spec.md
  */
 
 declare(strict_types=1);
@@ -33,16 +33,19 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Db\AuditTrailMapper
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Db\AuditTrailFilterTerm
- */
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrailMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrailFilterTerm::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\QueryPage::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class AuditTrailNotInFilterTest extends TestCase {
 
 	private const OBJECT = 'e0b306d2-c523-5938-9b5c-3474d292dc01';
@@ -71,7 +74,7 @@ class AuditTrailNotInFilterTest extends TestCase {
 
 		$this->mapper = new AuditTrailMapper(
 			db: $this->database->idbConnection(),
-			services: new AuditTrailMapperServices(container: $this->createMock(originalClassName: ContainerInterface::class), logger: new NullLogger(), userSession: $this->createMock(originalClassName: IUserSession::class), request: $this->createMock(originalClassName: IRequest::class))
+			services: new AuditTrailMapperServices(container: $this->createMock(ContainerInterface::class), logger: new NullLogger(), userSession: $this->createMock(IUserSession::class), request: $this->createMock(IRequest::class))
 		);
 
 		$rows = [
@@ -120,7 +123,7 @@ class AuditTrailNotInFilterTest extends TestCase {
 	 * @return void
 	 */
 	public function testNotInDropsTheActionsCaseInsensitively(): void {
-		$this->assertSame(expected: [1, 3, 5, 6], actual: $this->ids(filters: ['action' => ['notIn' => 'read']]));
+		$this->assertSame([1, 3, 5, 6], $this->ids(filters: ['action' => ['notIn' => 'read']]));
 	}//end testNotInDropsTheActionsCaseInsensitively()
 
 	/**
@@ -129,7 +132,7 @@ class AuditTrailNotInFilterTest extends TestCase {
 	 * @return void
 	 */
 	public function testNotInKeepsRowsWithoutTheValue(): void {
-		$this->assertSame(expected: [1, 2, 4, 5, 6], actual: $this->ids(filters: ['user' => ['notIn' => 'System']]));
+		$this->assertSame([1, 2, 4, 5, 6], $this->ids(filters: ['user' => ['notIn' => 'System']]));
 	}//end testNotInKeepsRowsWithoutTheValue()
 
 	/**
@@ -144,8 +147,26 @@ class AuditTrailNotInFilterTest extends TestCase {
 			'user' => ['notIn' => 'System'],
 		];
 
-		$this->assertSame(expected: [1, 5], actual: $this->ids(filters: $filters, limit: 2));
+		$this->assertSame([1, 5], $this->ids(filters: $filters, limit: 2));
 	}//end testTheExclusionsApplyBeforeTheLimit()
+
+	/**
+	 * The total counts only the rows the exclusions leave, on the same filters as the page.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-a-busy-objects-history-without-reads-and-system
+	 */
+	public function testTheTotalCountsOnlyTheRowsThatAreLeft(): void {
+		$filters = [
+			'object_uuid' => self::OBJECT,
+			'action' => ['notIn' => 'read'],
+			'user' => ['notIn' => 'System'],
+		];
+
+		$this->assertSame(count($this->ids(filters: $filters)), $this->mapper->countTrail($filters));
+		$this->assertLessThan(count($this->ids(filters: ['object_uuid' => self::OBJECT])), $this->mapper->countTrail($filters));
+	}//end testTheTotalCountsOnlyTheRowsThatAreLeft()
 
 	/**
 	 * A comma-separated value names several values, as the equality filter does.
@@ -153,7 +174,7 @@ class AuditTrailNotInFilterTest extends TestCase {
 	 * @return void
 	 */
 	public function testACommaSeparatedValueNamesSeveral(): void {
-		$this->assertSame(expected: [1, 5], actual: $this->ids(filters: ['action' => ['notIn' => 'read, update']]));
+		$this->assertSame([1, 5], $this->ids(filters: ['action' => ['notIn' => 'read, update']]));
 	}//end testACommaSeparatedValueNamesSeveral()
 
 	/**
@@ -162,16 +183,18 @@ class AuditTrailNotInFilterTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPlainListIsAnInList(): void {
-		$this->assertSame(expected: [3, 6], actual: $this->ids(filters: ['action' => ['update']]));
+		$this->assertSame([3, 6], $this->ids(filters: ['action' => ['update']]));
 	}//end testAPlainListIsAnInList()
 
 	/**
 	 * An operator the mapper does not know is refused, not read as no filter.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#an-unknown-operator
 	 */
 	public function testAnUnknownOperatorIsRefused(): void {
-		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectException(InvalidArgumentException::class);
 
 		$this->mapper->findTrail(ListQuery::unbounded(['action' => ['like' => 'read']], ['created' => 'DESC']));
 	}//end testAnUnknownOperatorIsRefused()

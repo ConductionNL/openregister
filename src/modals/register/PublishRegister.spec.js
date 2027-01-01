@@ -1,4 +1,4 @@
-/**
+/*!
  * The publish-register modal: it hands the selected register, its default
  * file path and the register texts to the shared GitHub publish form, and
  * refreshes the register list after a publish.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import PublishRegister from './PublishRegister.vue'
 
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, s) => `[${app}] ${s}` }))
@@ -40,10 +41,11 @@ describe('PublishRegister', () => {
 
 	it('passes the register texts, translating the visible ones', () => {
 		expect(computed.copy.call({})).toEqual({
-			title: '[openregister] Publish Register OAS to GitHub',
+			title: '[openregister] Publish register OAS to GitHub',
 			entityHeading: '[openregister] Register',
 			filePathPlaceholder: '[openregister] e.g., lib/settings/register.json',
-			filePathHint: '[openregister] Path where the register OAS file will be saved in the repository',
+			filePathHint:
+				'[openregister] Path where the register OAS file will be saved in the repository',
 			commitPlaceholder: '[openregister] Update register OAS: ...',
 			commitPrefix: 'Update register OAS: ',
 			publishedMessage: 'Register OAS published successfully!',

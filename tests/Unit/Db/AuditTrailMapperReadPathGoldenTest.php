@@ -3,8 +3,7 @@
 /**
  * Golden record of the AuditTrailMapper read path: the queries it builds, what it groups, which activity it tags.
  *
- * Pins the exact queries and results of findByActor(), getProcessingActivities()
- * and countByPurpose(), the precedence and fall-through of the AVG processing
+ * Pins the exact queries and results of getProcessingActivities(), the precedence and fall-through of the AVG processing
  * activity a row is tagged with (override, then schema, then register; with
  * every lookup that refuses or misses, and the RBAC/multitenancy flags each
  * lookup is made with), and the version handling and refusal of revertObject().
@@ -28,12 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
-use DateTime;
-use DateTimeZone;
 use OCA\OpenRegister\Db\AuditTrail\RevertOptions;
 use OCA\OpenRegister\Db\AuditTrailMapper;
-use OCA\OpenRegister\Db\AuditTrail\ActionWindow;
-use OCA\OpenRegister\Db\AuditTrail\ActorTrailQuery;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -41,20 +36,35 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
 use ReflectionMethod;
 
-/**
- * @coversNothing
- */
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrailMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrailPayloadHelper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\RevertOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AnnotationVocabulary::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ProcessingActivity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class AuditTrailMapperReadPathGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -74,18 +84,6 @@ final class AuditTrailMapperReadPathGoldenTest extends TestCase {
 	 */
 	public function testOutcomesMatchGolden(): void {
 		$actual = [];
-		foreach (self::actorCases() as $name => $args) {
-			$actual['actor: ' . $name] = $this->recorded(
-				rows: [[['id' => 1, 'uuid' => 'a-1', 'user' => 'alice']], [['total_count' => '7']]],
-				call: fn (AuditTrailMapper $m): mixed => $this->summary(result: $m->findActorTrail(new ActorTrailQuery($args[0], $args[1] ?? 25, $args[2] ?? 0, new ActionWindow($args[3] ?? null, $args[4] ?? null, $args[5] ?? null))))
-			);
-		}
-
-		$actual['actor: no count row'] = $this->recorded(
-			rows: [[], []],
-			call: fn (AuditTrailMapper $m): mixed => $this->summary(result: $m->findActorTrail(new ActorTrailQuery('alice')))
-		);
-
 		foreach (self::activityRowCases() as $name => $rows) {
 			foreach ([null, 'org-1'] as $organisation) {
 				$actual['activities: ' . $name . ' / ' . var_export($organisation, true)] = $this->recorded(
@@ -93,22 +91,6 @@ final class AuditTrailMapperReadPathGoldenTest extends TestCase {
 					call: fn (AuditTrailMapper $m): mixed => $m->getProcessingActivities($organisation)
 				);
 			}
-		}
-
-		$from = new DateTime('2026-01-01 00:00:00', new DateTimeZone('UTC'));
-		$to = new DateTime('2026-02-01 00:00:00', new DateTimeZone('UTC'));
-		$purposeRows = [
-			['purpose' => 'zaakbehandeling', 'entry_count' => '4'],
-			['purpose' => null, 'entry_count' => '2'],
-			['purpose' => '', 'entry_count' => '3'],
-			['purpose' => 0, 'entry_count' => 1],
-			['purpose' => 'zaakbehandeling', 'entry_count' => '9'],
-		];
-		foreach (['none' => [null, null], 'from' => [$from, null], 'to' => [null, $to], 'both' => [$from, $to]] as $name => [$f, $t]) {
-			$actual['purpose: ' . $name] = $this->recorded(
-				rows: [$purposeRows],
-				call: fn (AuditTrailMapper $m): mixed => $m->countByPurpose($f, $t)
-			);
 		}
 
 		foreach (self::activityCases() as $name => $case) {
@@ -128,6 +110,32 @@ final class AuditTrailMapperReadPathGoldenTest extends TestCase {
 	}//end testOutcomesMatchGolden()
 
 	/**
+	 * A schema's `x-openregister-processing.attribution.default` tags its writes, ahead of the legacy annotation.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
+	 */
+	public function testSchemaAttributionDefaultTagsWrites(): void {
+		$known = ['pa-default' => 'uuid-default', 'pa-legacy' => 'uuid-legacy'];
+		$dialect = static fn (string $ref): array => ['x-openregister-processing' => ['attribution' => ['default' => $ref]]];
+
+		$only = $this->tagged(case: ['schema' => 3, 'schemaConfig' => $dialect('pa-default'), 'known' => $known]);
+		$this->assertSame('uuid-default', $only['result']);
+
+		$both = $this->tagged(case: ['schema' => 3, 'schemaConfig' => ($dialect('pa-default') + ['x-openregister-processing-activity' => 'pa-legacy']), 'known' => $known]);
+		$this->assertSame('uuid-default', $both['result']);
+		$this->assertNotContains('resolveReference(pa-legacy)', $both['calls']);
+
+		$override = $this->tagged(case: ['override' => 'pa-legacy', 'schema' => 3, 'schemaConfig' => $dialect('pa-default'), 'known' => $known]);
+		$this->assertSame('uuid-legacy', $override['result']);
+
+		$unknown = $this->tagged(case: ['schema' => 3, 'schemaConfig' => $dialect('typo'), 'known' => $known]);
+		$this->assertNull($unknown['result']);
+		$this->assertContains('resolveReference(typo)', $unknown['calls']);
+	}//end testSchemaAttributionDefaultTagsWrites()
+
+	/**
 	 * Keep one collaborator call or log line.
 	 *
 	 * @param string $call The call.
@@ -137,23 +145,6 @@ final class AuditTrailMapperReadPathGoldenTest extends TestCase {
 	public function keep(string $call): void {
 		$this->calls[] = $call;
 	}//end keep()
-
-	/**
-	 * Argument sets for findByActor().
-	 *
-	 * @return array<string, array<int, mixed>>
-	 */
-	private static function actorCases(): array {
-		return [
-			'user only' => ['alice'],
-			'paged' => ['alice', 10, 30],
-			'action' => ['alice', 25, 0, 'update'],
-			'empty strings' => ['alice', 25, 0, '', '', ''],
-			'from' => ['bob', 25, 0, null, '2026-01-01'],
-			'to' => ['bob', 25, 0, null, null, '2026-02-01'],
-			'all' => ['bob', 5, 5, 'read', '2026-01-01', '2026-02-01'],
-		];
-	}//end actorCases()
 
 	/**
 	 * Row sets for getProcessingActivities().
@@ -247,17 +238,6 @@ final class AuditTrailMapperReadPathGoldenTest extends TestCase {
 	}//end recorded()
 
 	/**
-	 * The ids and total of a findByActor() answer.
-	 *
-	 * @param array{results: array, total: int} $result The answer.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function summary(array $result): array {
-		return ['ids' => array_map(static fn ($trail) => $trail->getId(), $result['results']), 'total' => $result['total']];
-	}//end summary()
-
-	/**
 	 * The activity uuid a row for the case's object is tagged with, and the calls made.
 	 *
 	 * @param array<string, mixed> $case The case.
@@ -266,15 +246,15 @@ final class AuditTrailMapperReadPathGoldenTest extends TestCase {
 	 */
 	private function tagged(array $case): array {
 		$this->calls = [];
-		$vrw = $this->createMock(VerwerkingsactiviteitMapper::class);
+		$vrw = $this->createMock(ProcessingActivityMapper::class);
 		$vrw->method('resolveReference')->willReturnCallback(
-			function (string $reference) use ($case): ?Verwerkingsactiviteit {
+			function (string $reference) use ($case): ?ProcessingActivity {
 				$this->keep(call: 'resolveReference(' . $reference . ')');
 				if (array_key_exists($reference, $case['known']) === false) {
 					return null;
 				}
 
-				$activity = new Verwerkingsactiviteit();
+				$activity = new ProcessingActivity();
 				if ($case['known'][$reference] !== null) {
 					$activity->setUuid($case['known'][$reference]);
 				}
@@ -316,7 +296,7 @@ final class AuditTrailMapperReadPathGoldenTest extends TestCase {
 			function (string $id) use ($case, $vrw, $schemas, $registers): object {
 				$this->keep(call: 'container.get(' . $id . ')');
 				return match (true) {
-					$id === VerwerkingsactiviteitMapper::class && ($case['vrw'] ?? true) === true => $vrw,
+					$id === ProcessingActivityMapper::class && ($case['vrw'] ?? true) === true => $vrw,
 					$id === SchemaMapperInterface::class => $schemas,
 					$id === RegisterMapperInterface::class => $registers,
 					default => throw new \RuntimeException('not registered: ' . $id),

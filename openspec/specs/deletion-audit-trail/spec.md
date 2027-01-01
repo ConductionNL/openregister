@@ -6,8 +6,6 @@ status: done
 # Deletion Audit Trail
 ## Purpose
 
-@e2e exclude backend audit/lifecycle service — covered by PHPUnit
-
 Provide a comprehensive audit and lifecycle management system for all deletion operations in OpenRegister, encompassing soft delete (marking objects as deleted without physical removal), configurable retention before permanent purge, restore from soft delete, cascade delete tracking, and full GDPR-compliant audit trail entries. The spec ensures that every deletion -- whether user-initiated, cascade-triggered, or system-scheduled -- is recorded with sufficient context to reconstruct what happened, why, and by whom, satisfying Dutch government compliance requirements (BIO, AVG/GDPR Article 30, Archiefwet 1995, NEN-ISO 16175-1:2020).
 
 This spec builds on the existing soft-delete infrastructure (`ObjectEntity.deleted`, `DeleteObject`, `DeletedController`) and integrates tightly with the immutable audit trail (`audit-trail-immutable` spec), archiving/destruction lifecycle (`archivering-vernietiging` spec), and referential integrity enforcement (`referential-integrity` spec).
@@ -19,6 +17,7 @@ This spec builds on the existing soft-delete infrastructure (`ObjectEntity.delet
 All delete operations via the API MUST perform a soft delete by setting the `deleted` JSON field on `ObjectEntity` with metadata about the deletion. The object MUST remain in the database and be excluded from normal queries but retrievable through the trash/deleted objects API.
 
 #### Scenario: User-initiated soft delete via API
+@e2e exclude an HTTP contract (DELETE /api/objects/{register}/{schema}/{id} writing deletedBy, deletedAt, objectId and organisation into ObjectEntity.deleted) with no screen of its own; asserted by PHPUnit
 - **GIVEN** object `melding-1` exists in schema `meldingen` within register `gemeente`
 - **AND** user `behandelaar-1` is authenticated
 - **WHEN** `DELETE /api/objects/{register}/{schema}/melding-1` is called
@@ -31,12 +30,14 @@ All delete operations via the API MUST perform a soft delete by setting the `del
 - **AND** `MagicMapper::update()` MUST persist the updated entity with register and schema context
 
 #### Scenario: Soft-deleted object excluded from normal queries
+@e2e exclude an HTTP contract (GET /api/objects/{register}/{schema} omitting soft-deleted objects from results and facet counts) with no screen of its own; asserted by PHPUnit
 - **GIVEN** object `melding-1` has been soft-deleted (its `deleted` field is non-null)
 - **WHEN** a user queries `GET /api/objects/{register}/{schema}` without the `_deleted` parameter
 - **THEN** `MagicMapper` MUST exclude `melding-1` from results via the `_deleted IS NULL` filter condition
 - **AND** the object MUST NOT appear in search results, facet counts, or collection responses
 
 #### Scenario: Soft-deleted object still accessible with includeDeleted flag
+@e2e exclude a PHP service call (MagicMapper::find() with includeDeleted returning @self.deleted metadata) with no screen of its own; asserted by PHPUnit
 - **GIVEN** object `melding-1` has been soft-deleted
 - **WHEN** `MagicMapper::find()` is called with `includeDeleted: true`
 - **THEN** the object MUST be returned with its `deleted` metadata intact
@@ -47,8 +48,10 @@ All delete operations via the API MUST perform a soft delete by setting the `del
 - **WHEN** `DeleteObject::delete()` resolves the user context
 - **THEN** `deletedBy` MUST be set to `system`
 - **AND** `organisation` MUST be set to `null` (no active organisation can be resolved)
+- @e2e exclude covered by tests/Unit/Service/Object/DeleteObjectTest.php::testDeleteSetsDeletedBySystemWhenNoUser (phpunit)
 
 #### Scenario: Cache invalidation after soft delete
+@e2e exclude a PHP service call (CacheHandler::invalidateForObjectChange() on soft_delete, tolerant of a missing Solr) with no screen of its own; asserted by PHPUnit
 - **GIVEN** object `melding-1` is soft-deleted
 - **WHEN** `CacheHandler::invalidateForObjectChange()` is called with `operation: 'soft_delete'`
 - **THEN** collection caches and facet caches for the object's register and schema MUST be invalidated
@@ -59,6 +62,7 @@ All delete operations via the API MUST perform a soft delete by setting the `del
 Soft-deleted objects MUST have a configurable retention period after which they become eligible for permanent purge. The `ObjectEntity::delete()` method MUST calculate a `purgeDate` based on the configured retention period, and a background job MUST handle automated purging.
 
 #### Scenario: Purge date calculated from retention period
+@e2e exclude a PHP service call (ObjectEntity::delete() storing purgeDate and retentionPeriod in the deletion metadata) with no screen of its own; asserted by PHPUnit
 - **GIVEN** the retention settings specify `objectDeleteRetention` of 30 days
 - **AND** user `admin` deletes object `zaak-100` on 2026-03-19
 - **WHEN** `ObjectEntity::delete()` is called with `retentionPeriod: 30`
@@ -71,12 +75,14 @@ Soft-deleted objects MUST have a configurable retention period after which they 
 - **WHEN** an object in `vertrouwelijk-dossier` is deleted
 - **THEN** the `purgeDate` MUST be calculated as deletion date + 365 days
 - **AND** the schema-level setting MUST override the global default
+- @e2e exclude covered by tests/Unit/Service/Deletion/DeletionWindowServiceTest.php::testASchemaRetentionOfAYearSetsThePurgeDateAYearOut (phpunit)
 
 #### Scenario: Retention period configurable via settings API
 - **GIVEN** an admin updates retention settings via `PUT /api/settings/retention`
 - **WHEN** `objectDeleteRetention` is set to `7776000000` (90 days in milliseconds)
 - **THEN** all subsequent deletions MUST use the new 90-day retention period for `purgeDate` calculation
 - **AND** existing soft-deleted objects MUST retain their original `purgeDate`
+- @e2e exclude covered by tests/Unit/Service/Deletion/DeletionWindowServiceTest.php::testANewRetentionAppliesToLaterDeletionsOnly (phpunit)
 
 #### Scenario: Government records enforce minimum retention
 - **GIVEN** a register marked as `archive.governmentRecord: true`
@@ -102,27 +108,30 @@ The `DeletedController` MUST provide endpoints for listing, restoring, and perma
 - **AND** the response MUST include `{"restored": 3, "failed": 0, "notFound": 0}`
 
 #### Scenario: Restore non-deleted object returns error
+@e2e exclude an HTTP contract (400 on POST /api/deleted/{id}/restore of a non-deleted object) with no screen of its own; asserted by PHPUnit
 - **GIVEN** object `melding-4` exists but is NOT soft-deleted
 - **WHEN** `POST /api/deleted/melding-4/restore` is called
 - **THEN** the response MUST return HTTP 400 with `{"error": "Object is not deleted"}`
 
 #### Scenario: Restore object not found returns error
+@e2e exclude an HTTP contract (500 on POST /api/deleted/{id}/restore of an unknown id) with no screen of its own; asserted by PHPUnit
 - **GIVEN** no object with UUID `nonexistent-uuid` exists
 - **WHEN** `POST /api/deleted/nonexistent-uuid/restore` is called
 - **THEN** the response MUST return HTTP 500 with an appropriate error message
 
 #### Scenario: Bulk restore with partial failures
+@e2e exclude an HTTP contract (partial-failure counts from POST /api/deleted/restore) with no screen of its own; asserted by PHPUnit
 - **GIVEN** 5 UUIDs are submitted for restoration, 3 are deleted, 1 is not deleted, 1 does not exist
 - **WHEN** `POST /api/deleted/restore` is called with the 5 UUIDs
 - **THEN** the response MUST include `{"restored": 3, "failed": 2, "notFound": 1}`
 
 #### Scenario: The trash routes that write ask for the request token
+@e2e exclude a security property (requesttoken required on the trash write routes unless OCS-APIRequest is sent) not observable in a page; asserted by PHPUnit
 - **GIVEN** a user signed in to the web interface
 - **WHEN** `POST /api/deleted/{id}/restore`, `POST /api/deleted/restore`, `DELETE /api/deleted/{id}` or `DELETE /api/deleted` arrives with the session cookie but without a valid `requesttoken`
 - **THEN** Nextcloud refuses it before the controller runs
 - **AND** the trash page sends the token on each of these calls
 - **AND** a client that sends `OCS-APIRequest: true` (a script signing in with basic auth or an app password) is not asked for it; without that header and without the token the call is refused
-- @e2e exclude {request-token check is Nextcloud middleware; DeletedControllerCsrfTest pins the route annotations and the store golden pins the token header}
 
 ### Requirement: Permanent deletion (purge) MUST require prior soft delete and authorization
 
@@ -136,6 +145,7 @@ Objects MUST only be permanently deletable (hard delete) after they have been so
 - **AND** the response MUST return `{"success": true, "message": "Object permanently deleted"}`
 
 #### Scenario: Reject permanent deletion of non-deleted object
+@e2e exclude an HTTP contract (400 on DELETE /api/deleted/{id} of a non-deleted object) with no screen of its own; asserted by PHPUnit
 - **GIVEN** object `melding-2` exists but is NOT soft-deleted
 - **WHEN** `DELETE /api/deleted/melding-2` is called
 - **THEN** the response MUST return HTTP 400 with `{"error": "Object is not deleted"}`
@@ -176,7 +186,15 @@ When an object is deleted (soft or hard), the audit trail entry MUST capture the
   - `expires`: 30 days from creation (default)
 - **AND** the full object state MUST be recoverable from the audit trail entry's reference to the old object
 
+#### Scenario: The delete entry keeps the values after the row is purged (#4299)
+- **GIVEN** object `melding-1` with title `Overlast` and status `afgehandeld`, and a bound folder `4711`
+- **WHEN** the object is soft-deleted, as a plain delete, a referential-integrity root delete or a cascade delete
+- **THEN** the entry's `changed` MUST hold every property value the object held as `{"old": <value>, "new": null}` (`title`, `status`, ...), within the same payload cap as an update
+- **AND** for a soft delete of an object with a bound folder, `changed.keptFolder` MUST name the folder id: the folder stays so a restore brings the files back
+- **AND** a destruction whose scope declares `auditContent` MUST tombstone this entry like any other content-bearing row
+
 #### Scenario: Audit trail entry includes cascade context metadata
+@e2e exclude a PHP service call (DeleteObject::delete() writing cascadeContext into the audit trail entry) with no screen of its own; asserted by PHPUnit
 - **GIVEN** object `order-1` is deleted as part of a CASCADE operation triggered by deletion of `person-1`
 - **WHEN** `DeleteObject::delete()` is called with `cascadeContext` metadata
 - **THEN** the audit trail entry MUST have `action`: the cascade context's `action_type` (e.g., `referential_integrity.cascade_delete`)
@@ -188,6 +206,7 @@ When an object is deleted (soft or hard), the audit trail entry MUST capture the
   - `cascadeContext.property`: the property name that created the reference
 
 #### Scenario: Audit trail for root deletion with referential integrity summary
+@e2e exclude a PHP service call (DeleteObject::delete() writing the root_delete action and cascade counts) with no screen of its own; asserted by PHPUnit
 - **GIVEN** deleting `person-1` triggers CASCADE on 3 orders, SET_NULL on 2 tasks, and SET_DEFAULT on 1 contract
 - **WHEN** `DeleteObject::delete()` is called with cascade context for the root object
 - **THEN** the root deletion audit entry MUST have `action_type`: `referential_integrity.root_delete`
@@ -202,6 +221,7 @@ When an object is deleted (soft or hard), the audit trail entry MUST capture the
 - **THEN** `isAuditTrailsEnabled()` MUST return `false`
 - **AND** `createAuditTrail()` MUST NOT be called
 - **AND** the deletion MUST still succeed (audit trail is not a prerequisite for deletion)
+- @e2e exclude covered by tests/Unit/Service/Object/DeleteObjectTest.php::testDeleteSkipsAuditTrailWhenDisabled (phpunit)
 
 ### Requirement: CASCADE deletions MUST create individual AuditTrail entries with trigger context
 
@@ -219,6 +239,7 @@ Each object deleted via CASCADE referential integrity MUST produce its own Audit
   - `changed.cascadeContext.triggerSchema`: slug of the `person` schema
   - `changed.cascadeContext.property`: `assignee`
   - `user`: the user who initiated the original person deletion
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\AuditTrailMapperBulkTest::testASingleCascadeRowNamesTheTriggerThePropertyAndTheDeleter and Service\Object\ReferentialIntegrityOnDeleteActionsTest::testACascadedOrderIsAuditedWithItsCascadeContext
 
 #### Scenario: Chain cascade deletion across multiple levels
 - **GIVEN** person -> order (CASCADE) -> order-line (CASCADE)
@@ -226,6 +247,7 @@ Each object deleted via CASCADE referential integrity MUST produce its own Audit
 - **THEN** AuditTrail entries MUST be created for both the order deletion AND each order-line deletion
 - **AND** each entry's `cascadeContext.triggerObject` MUST trace back to the root trigger: `person-1`
 - **AND** `DeleteObject::getLastCascadeCount()` MUST return the total count of cascade-affected objects
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\ReferentialIntegrityOnDeleteActionsTest::testAChainCascadeAuditsEveryLevelAgainstTheRootTrigger
 
 #### Scenario: Cascade deletion within database transaction
 - **GIVEN** person `person-1` has 5 related orders with CASCADE
@@ -233,6 +255,7 @@ Each object deleted via CASCADE referential integrity MUST produce its own Audit
 - **THEN** `DeleteObject::executeIntegrityTransaction()` MUST wrap all operations in `IDBConnection::beginTransaction()` / `commit()`
 - **AND** if any cascade operation fails, `IDBConnection::rollBack()` MUST be called
 - **AND** ALL objects (including the root) MUST remain unchanged on failure
+- @e2e exclude covered by tests/Unit/Service/Object/DeleteObjectCascadeChildChecksTest.php::testAFailingCascadeRollsBackAndLeavesTheRootUnwritten (phpunit)
 
 #### Scenario: Skip already soft-deleted objects during cascade
 - **GIVEN** order `order-2` is already soft-deleted (has non-null `deleted` field)
@@ -240,6 +263,7 @@ Each object deleted via CASCADE referential integrity MUST produce its own Audit
 - **WHEN** person `person-1` is deleted
 - **THEN** `ReferentialIntegrityService` MUST skip `order-2` during cascade processing
 - **AND** no duplicate audit trail entry MUST be created for `order-2`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\ReferentialIntegrityOnDeleteActionsTest::testACascadeSkipsAnAlreadySoftDeletedDependent
 
 ### Requirement: SET_NULL and SET_DEFAULT actions MUST create AuditTrail entries
 
@@ -262,14 +286,16 @@ Each property modification via SET_NULL or SET_DEFAULT referential integrity MUS
 - **THEN** an AuditTrail entry MUST be created with:
   - `action`: `referential_integrity.set_default`
   - `objectUuid`: UUID of `order-1`
-  - `changed`: containing `property: "assignee"`, `previousValue: "person-1"`, `newValue: "system-user-uuid"`, `triggerObject: "person-1"`, `triggerSchema: "person"`
+  - `changed`: containing `property: "assignee"`, `previousValue: "person-1"`, `defaultValue: "system-user-uuid"`, `triggerObject: "person-1"`, `triggerSchema: "person"`
+- @e2e exclude {an audit row with no screen of its own; asserted by phpunit:Service\Object\ReferentialIntegrityOnDeleteActionsTest::testSetNullAndSetDefaultEachWriteTheirAuditEntry (the set_default row on contract-1 carries property, previousValue, defaultValue, triggerObject and triggerSchema)}
 
 #### Scenario: SET_NULL on array property removes specific UUID
 - **GIVEN** schema `team` with property `members` (array type, `items.$ref: "person"`, `onDelete: SET_NULL`)
 - **AND** team `team-1` has `members: ["person-1", "person-2", "person-3"]`
 - **WHEN** person `person-2` is deleted
 - **THEN** `members` MUST be updated to `["person-1", "person-3"]` (UUID removed from array, not entire property nullified)
-- **AND** the audit entry MUST record `previousValue: ["person-1", "person-2", "person-3"]` and `newValue: ["person-1", "person-3"]`
+- **AND** the audit entry MUST record the removed reference: `previousValue: "person-2"` and `newValue: null`
+- @e2e exclude {a reference rewrite and its audit row with no screen of their own; asserted by phpunit:Service\Object\ReferentialIntegrityOnDeleteActionsTest::testSetNullOnAnArrayPropertyRemovesOnlyTheDeletedUuid}
 
 ### Requirement: RESTRICT blocks MUST create AuditTrail entries and return structured errors
 
@@ -285,14 +311,17 @@ When a deletion is blocked by RESTRICT, an AuditTrail entry MUST record the bloc
   - `changed`: containing `blockerCount: 3`, `blockerSchema: "order"`, `blockerProperty: "assignee"`, `reason: "RESTRICT constraint prevents deletion"`
 - **AND** `DeleteObject::deleteObject()` MUST throw `ReferentialIntegrityException`
 - **AND** the API response MUST be HTTP 409 with `ReferentialIntegrityException::toResponseBody()` listing each blocker's UUID, schema, and property
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\ReferentialIntegrityOnDeleteActionsTest::testARestrictBlockIsAuditedOnTheObjectThatWasNotDeleted
 
 #### Scenario: RESTRICT block with multiple blocking schemas
 - **GIVEN** person `person-1` is referenced by 2 orders (RESTRICT) and 1 task (RESTRICT)
 - **WHEN** deletion of person `person-1` is attempted
 - **THEN** the `DeletionAnalysis.blockers` MUST contain entries from both schemas
 - **AND** the RESTRICT audit entry MUST record all blocking schemas and their counts
+- @e2e exclude a PHP service call (canDelete analysis and its audit row) with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\ReferentialIntegrityServiceTest::testARestrictBlockFromTwoSchemasIsAnalysedAndAuditedPerSchema
 
 #### Scenario: Pre-flight deletion analysis
+@e2e exclude a PHP service call (DeleteObject::canDelete() returning a DeletionAnalysis DTO without mutations) with no screen of its own; asserted by PHPUnit
 - **GIVEN** person `person-1` has complex referential integrity dependencies
 - **WHEN** `DeleteObject::canDelete($object)` is called (without actually deleting)
 - **THEN** `ReferentialIntegrityService::canDelete()` MUST return a `DeletionAnalysis` DTO with:
@@ -314,7 +343,8 @@ When multiple objects are deleted in a single bulk operation, each object MUST r
 - **WHEN** the bulk delete is executed
 - **THEN** `ObjectService::deleteObjects()` MUST call `DeleteObject::deleteObject()` for each person individually
 - **AND** 30 audit trail entries MUST be created (10 root deletions + 20 cascade deletions)
-- **AND** the response MUST include `cascade_count: 20` and `total_affected: 30`
+- **AND** the response MUST include `cascade_count: 20` and the 10 persons in `deleted_uuids`
+- @e2e exclude {a bulk API call with no screen of its own; asserted by phpunit:Service\ObjectServiceDeleteObjectsGoldenTest::testDeleteObjectsMatchesGolden case 'several deleted with cascades' (one DeleteObject::deleteObject per uuid, cascade_count the sum of each delete's cascades, every uuid in deleted_uuids) and Service\Object\ReferentialIntegrityOnDeleteActionsTest::testACascadedOrderIsAuditedWithItsCascadeContext (each cascaded object gets its cascade_delete row)}
 
 #### Scenario: Bulk delete with RESTRICT-blocked items
 - **GIVEN** 5 persons are selected for bulk deletion
@@ -324,13 +354,15 @@ When multiple objects are deleted in a single bulk operation, each object MUST r
 - **AND** the 2 restricted persons MUST be skipped
 - **AND** the response MUST include `skipped_uuids: ["uuid-4", "uuid-5"]` with the restriction reason
 - **AND** RESTRICT audit entries MUST be created for the 2 blocked attempts
+- @e2e exclude {a bulk API call with no screen of its own; asserted by phpunit:Service\ObjectServiceDeleteObjectsGoldenTest::testDeleteObjectsMatchesGolden case 'restrict' (the blocked uuid lands in skipped_uuids with REFERENTIAL_INTEGRITY_RESTRICT and its blocker count, the rest is still deleted) and Service\Object\ReferentialIntegrityOnDeleteActionsTest::testARestrictBlockIsAuditedOnTheObjectThatWasNotDeleted (the blocked attempt is audited)}
 
 #### Scenario: Bulk delete transaction isolation
 - **GIVEN** 100 objects are selected for bulk deletion
 - **WHEN** the bulk delete is executed
 - **THEN** each object's integrity check and cascade MUST run within its own transaction scope (via `executeIntegrityTransaction()`)
 - **AND** a failure on object #50 MUST NOT roll back deletions of objects #1-#49
-- **AND** the response MUST report partial success with counts of successful and failed deletions
+- **AND** the response MUST report partial success: the deleted objects in `deleted_uuids`, the failed ones in `skipped_uuids` with their reason in `skipped_reasons`
+- @e2e exclude {a bulk API call with no screen of its own; asserted by phpunit:Service\Object\DeletionIntegrityAtomicallyTest (each DeleteObject::deleteObject runs its integrity actions and root delete in its own DeletionIntegrity::atomically transaction: false rolls back, true commits) and Service\ObjectServiceDeleteObjectsGoldenTest::testDeleteObjectsMatchesGolden case 'handler fails' (b's failed delete is reported in skipped_uuids with DELETE_FAILED while a stays in deleted_uuids)}
 
 ### Requirement: The delete API response MUST include audit trail reference information
 
@@ -341,24 +373,28 @@ The API response for successful deletion operations MUST provide sufficient info
 - **WHEN** the delete API returns
 - **THEN** the response SHOULD include the cascade count via `DeleteObject::getLastCascadeCount()`
 - **AND** the last audit log entry MUST be attached to the object via `$savedEntity->setLastLog($log->jsonSerialize())`
+- @e2e exclude covered by tests/Unit/Service/Object/DeleteObjectTest.php::testSoftDeleteAttachesTheAuditRowToTheEntity (phpunit)
 
 #### Scenario: Delete response without audit (disabled)
 - **GIVEN** audit trails are disabled
 - **WHEN** an object is deleted
 - **THEN** the response MUST still confirm successful deletion
 - **AND** no audit reference MUST be included
+- @e2e exclude covered by tests/Unit/Service/Object/DeleteObjectTest.php::testDeleteSkipsAuditTrailWhenDisabled (phpunit)
 
 #### Scenario: Cascade delete response includes affected count
 - **GIVEN** deleting `person-1` triggers CASCADE on 5 orders
 - **WHEN** the delete operation completes
 - **THEN** `DeleteObject::getLastCascadeCount()` MUST return 5
 - **AND** the API response SHOULD include the cascade count for client-side display
+- @e2e exclude covered by tests/Unit/Service/Object/DeleteObjectTest.php::testFiveCascadedDependentsAreCountedAsFive (phpunit)
 
 ### Requirement: The trash/recycle bin API MUST support listing, filtering, and statistics for deleted objects
 
 The `DeletedController` MUST provide a full API for managing soft-deleted objects including paginated listing, filtering by schema/register, deletion statistics, and top deleter analytics.
 
 #### Scenario: List all soft-deleted objects with pagination
+@e2e exclude an HTTP contract (pagination envelope and updated DESC order of GET /api/deleted) with no screen of its own; asserted by PHPUnit
 - **GIVEN** 50 soft-deleted objects exist across multiple schemas
 - **WHEN** `GET /api/deleted?_limit=20&_page=1` is called
 - **THEN** the response MUST include:
@@ -371,17 +407,20 @@ The `DeletedController` MUST provide a full API for managing soft-deleted object
 - **AND** results MUST be sorted by `updated DESC` by default (most recently deleted first)
 
 #### Scenario: Filter deleted objects by schema
+@e2e exclude an HTTP contract (schema filter on GET /api/deleted?schema={id}) with no screen of its own; asserted by PHPUnit
 - **GIVEN** 30 deleted objects in schema `meldingen` and 20 in schema `taken`
 - **WHEN** `GET /api/deleted?schema={schemaId}` is called with the `meldingen` schema ID
 - **THEN** only the 30 deleted `meldingen` objects MUST be returned
 
 #### Scenario: Admin sees all deleted objects across organisations
+@e2e exclude an HTTP contract (GET /api/deleted lifting multitenancy for admins across organisations) with no screen of its own; asserted by PHPUnit
 - **GIVEN** the current user is an admin (verified via `isCurrentUserAdmin()`)
 - **WHEN** `GET /api/deleted` is called
 - **THEN** multitenancy filtering MUST be disabled for admins
 - **AND** deleted objects from all organisations MUST be returned
 
 #### Scenario: Deletion statistics
+@e2e exclude an HTTP contract (totalDeleted, deletedToday, deletedThisWeek and oldestDays from GET /api/deleted/statistics) with no screen of its own; asserted by PHPUnit
 - **GIVEN** various objects have been deleted over time
 - **WHEN** `GET /api/deleted/statistics` is called
 - **THEN** the response MUST include:
@@ -395,6 +434,7 @@ The `DeletedController` MUST provide a full API for managing soft-deleted object
 All normal object queries (list, search, faceted search) MUST exclude soft-deleted objects unless the caller explicitly requests their inclusion. This ensures deleted objects do not appear in user-facing search results.
 
 #### Scenario: Standard object listing excludes deleted objects
+@e2e exclude an HTTP contract (_deleted IS NULL filter and total on GET /api/objects/{register}/{schema}) with no screen of its own; asserted by PHPUnit
 - **GIVEN** register `gemeente` contains 100 active objects and 10 soft-deleted objects
 - **WHEN** `GET /api/objects/{register}/{schema}` is called
 - **THEN** `MagicMapper` MUST apply the `_deleted IS NULL` filter (or `_deleted IS NULL OR _deleted = 'null'::jsonb` for PostgreSQL)
@@ -402,6 +442,7 @@ All normal object queries (list, search, faceted search) MUST exclude soft-delet
 - **AND** the `total` count MUST be 100 (excluding deleted)
 
 #### Scenario: Search excludes deleted objects
+@e2e exclude an HTTP contract (soft-deleted objects absent from GET /api/objects/{register}/{schema}?_search=...) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a soft-deleted object `melding-1` with title `Geluidsoverlast`
 - **WHEN** `GET /api/objects/{register}/{schema}?_search=Geluidsoverlast` is called
 - **THEN** `melding-1` MUST NOT appear in search results
@@ -410,8 +451,10 @@ All normal object queries (list, search, faceted search) MUST exclude soft-delet
 - **GIVEN** 5 objects with status `afgehandeld`, 2 of which are soft-deleted
 - **WHEN** faceted search returns aggregation counts
 - **THEN** the count for `afgehandeld` MUST be 3 (not 5)
+- @e2e exclude covered by tests/Unit/Db/MagicFacetHandlerTableTermsTest.php::testAnObjectFieldFacetBuildsItsOwnFilteredQuery (phpunit)
 
 #### Scenario: Count queries exclude deleted objects
+@e2e exclude a PHP service call (MagicMapper::countAll() excluding soft-deleted objects) with no screen of its own; asserted by PHPUnit
 - **GIVEN** 100 total objects, 10 of which are soft-deleted
 - **WHEN** `MagicMapper::countAll()` is called without explicit deleted inclusion
 - **THEN** the count MUST return 90
@@ -425,8 +468,10 @@ All referential integrity AuditTrail entries (CASCADE, SET_NULL, SET_DEFAULT, RE
 - **WHEN** CASCADE actions create AuditTrail entries for affected orders and order-lines
 - **THEN** each AuditTrail entry MUST have `user: "admin"` and `userName` set to admin's display name
 - **AND** the user context MUST be consistent across all entries in the cascade chain
+- @e2e exclude audit rows with no screen of their own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\AuditTrailMapperIntegrityActionTest::testEveryRowOfTheChainCarriesTheDeletersNameAndRequest
 
 #### Scenario: API consumer context via JWT
+- @e2e exclude server-side attribution with no screen of its own (a JWT consumer reaches the delete as the Nextcloud user its token maps to in IUserSession); asserted by phpunit:Service\Object\DeletionAttributionTest::testTheActingUser and phpunit:Db\AuditTrailMapperIntegrityActionTest::testEveryRowOfTheChainCarriesTheDeletersNameAndRequest
 - **GIVEN** a JWT-authenticated external consumer deletes an object
 - **WHEN** cascade actions create AuditTrail entries
 - **THEN** each entry MUST have `user` set to the consumer's mapped Nextcloud user ID (resolved via `IUserSession`)
@@ -436,6 +481,7 @@ All referential integrity AuditTrail entries (CASCADE, SET_NULL, SET_DEFAULT, RE
 - **WHEN** cascade AuditTrail entries are created
 - **THEN** each entry MUST carry `session: "abc123"` and `request: "req-456"`
 - **AND** the `ipAddress` MUST be the IP of the original requesting client
+- @e2e exclude audit rows with no screen of their own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\AuditTrailMapperIntegrityActionTest::testEveryRowOfTheChainCarriesTheDeletersNameAndRequest (session, request and address of the deleting request)
 
 ### Requirement: GDPR right to erasure MUST be reconciled with audit trail retention for deletion records
 
@@ -471,6 +517,7 @@ The NO_ACTION `onDelete` behavior means no referential integrity action is taken
 - **WHEN** person `person-1` is deleted
 - **THEN** NO AuditTrail entry with action prefix `referential_integrity.*` MUST be created for any order
 - **AND** the standard `delete` audit entry for `person-1` MUST still be created
+- @e2e exclude a deletion audit with no screen of its own; asserted by phpunit:Service\Object\ReferentialIntegrityOnDeleteActionsTest::testANoActionDependentIsNeitherTouchedNorAudited and Service\Object\DeleteObjectTest::testDeleteCreatesAuditTrailWhenEnabled
 
 #### Scenario: Mixed actions include NO_ACTION properties
 - **GIVEN** person `person-1` is referenced by orders (CASCADE) and by tasks (NO_ACTION)
@@ -478,6 +525,7 @@ The NO_ACTION `onDelete` behavior means no referential integrity action is taken
 - **THEN** CASCADE audit entries MUST be created for the orders
 - **AND** NO integrity audit entries MUST be created for the tasks
 - **AND** the tasks MUST retain their now-broken references (eventual consistency)
+- @e2e exclude covered by tests/Unit/Service/Object/ReferentialIntegrityOnDeleteActionsTest.php::testANoActionDependentIsNeitherTouchedNorAudited (phpunit)
 
 ### Requirement: Batched integrity-cascade deletions MUST be audited with one multi-row INSERT
 
@@ -504,12 +552,14 @@ insert and legacy `changed` shape unchanged.
 - **AND** each row has action `referential_integrity.cascade_delete` and a
   `changed.cascadeContext` with `triggerObject`, `triggerSchema`,
   `action_type` and `property`
+- @e2e exclude covered by tests/Unit/Service/Object/ReferentialIntegrityBatchCascadeTest.php::testBatchedCascadeResolvesSoftDeletesAndAuditsOnce (phpunit)
 
 #### Scenario: Audit failure never aborts the cascade
 - **GIVEN** the multi-row audit INSERT throws
 - **WHEN** the batched integrity cascade continues
 - **THEN** a warning is logged and the soft-deleted targets stay deleted
 - **AND** no exception escapes `applyDeletionActions()`
+- @e2e exclude covered by tests/Unit/Service/Object/ReferentialIntegrityBatchCascadeTest.php::testAFailingAuditInsertNeverAbortsTheCascade (phpunit)
 
 ### Requirement: Cascade trigger context MUST be written in the initial audit INSERT
 
@@ -528,6 +578,7 @@ that row.
   referential_integrity` and the full `cascadeContext` key set
 - **AND** no subsequent UPDATE mutates the row
 - **AND** hash-chain verification over the row succeeds
+- @e2e exclude a PHP service call (the audit row of a cascade delete) with no screen of its own; asserted by phpunit:Db\AuditTrailMapperCascadeDeleteRowTest::testACascadeTaggedDeleteIsOneRowWrittenOnce (one row, unsealed so the sweep's later seal is the only write after it)
 
 ### Requirement: Bulk deletion paths MAY persist per-object audit rows with one multi-row INSERT
 
@@ -545,6 +596,7 @@ persisted but unhashed.
 - **THEN** M rows land via one INSERT statement, each with action `delete` and the
   full pre-removal object snapshot semantics of the per-object path
 - **AND** the rows are sealed in ascending id order and verify against the chain
+- @e2e exclude {a server-side audit contract with no screen; asserted by phpunit:tests/Unit/Db/AuditTrailMapperBulkInsertTest.php 'testInsertAuditTrailsSingleChunk' (M rows land via one multi-row INSERT, left unsealed) and tests/Unit/Service/AuditHashSweepGoldenTest.php 'testSweepRechainsForwardAcrossWindows' (the sweep seals them in ascending id order, each onto its predecessor)}
 
 ### Requirement: The recovery window is published, not only computed (REQ-DWD-001)
 
@@ -560,12 +612,14 @@ actor.
 - **GIVEN** an object soft-deleted today under a 30-day retention
 - **WHEN** the trash is listed
 - **THEN** the entry names the destroyable-from date and 30 days remaining
+- @e2e exclude covered by tests/Unit/Controller/DeletedControllerWindowTest.php::testTheTrashListingNamesTheDateAndTheDaysRemaining (phpunit)
 
 #### Scenario: the refusal says where the object went
 
 - **GIVEN** the same object
 - **WHEN** a user reads it through the normal object path
 - **THEN** the refusal states that it is deleted and names the destroyable-from date
+- @e2e exclude covered by tests/Unit/Service/Deletion/DeletionWindowServiceTest.php::testTheRefusalSaysWhereTheObjectWent and tests/Unit/Controller/ObjectsControllerDeletedRefusalScopeTest.php::testATrashedObjectInScopeGetsTheWindowRefusal (phpunit)
 
 ### Requirement: Destruction is a named right and a recorded act (REQ-DWD-002)
 
@@ -580,6 +634,7 @@ survive the object it describes.
 - **GIVEN** a soft-deleted document and a user without the destroy right
 - **WHEN** the user tries to destroy it
 - **THEN** the refusal names the missing right and the object is unchanged
+- @e2e exclude covered by tests/Unit/Controller/DeletedControllerDestroyRefusalsTest.php::testTheDestroyRightRefusesAnAdministrator (phpunit)
 
 #### Scenario: the record outlives the object
 
@@ -608,7 +663,7 @@ evidence that the destruction happened SHALL NOT be inside the scope.
 - **GIVEN** the same destruction
 - **WHEN** the audit trail is read
 - **THEN** the destruction entry is present and readable
-- @e2e exclude {audit path, covered by unit tests}
+- @e2e exclude covered by tests/Unit/Controller/DeletedControllerWindowTest.php::testTheDestructionRecordIsReadableAfterTheObjectIsGone (phpunit)
 
 ### Requirement: The AVG clock and the Archiefwet clock stay apart (REQ-DWD-004)
 
@@ -623,20 +678,272 @@ legal hold SHALL be exempt from both clocks.
 - **GIVEN** an object whose processing activity gives an AVG date of 2027 and whose selectielijst gives an archive date of 2032
 - **WHEN** the object is read
 - **THEN** both dates are returned, each naming its rule
+- @e2e exclude covered by tests/Unit/Service/Deletion/RetentionClockServiceTest.php::testTheTwoDatesAreReadableAndSeparate (phpunit)
 
 #### Scenario: a disagreement is reported, not resolved silently
 
 - **GIVEN** the same object when the AVG date has passed and the archive date has not
 - **WHEN** the retention pass runs
 - **THEN** the object is not destroyed and the conflict is reported naming both rules
-- @e2e exclude {background pass, covered by unit tests}
+- @e2e exclude covered by tests/Unit/Service/Deletion/RetentionClockServiceTest.php::testADisagreementIsReportedNotResolvedSilently (phpunit)
 
 #### Scenario: a hold outranks both clocks
 
 - **GIVEN** an object under a legal hold with both dates in the past
 - **WHEN** the retention pass runs
 - **THEN** the object is untouched and the hold is named as the reason
-- @e2e exclude {background pass, covered by unit tests}
+- @e2e exclude covered by tests/Unit/Service/Deletion/RetentionClockServiceTest.php::testAHoldOutranksBothClocks (phpunit)
+
+### Requirement: A restore brings back what the delete cascaded, as one act
+
+Restoring a soft-deleted object through `POST /api/deleted/{id}/restore` SHALL,
+unless the caller sends `cascade: false`, also restore every object that the
+same delete soft-deleted by cascade and that is still soft-deleted from that
+delete, and SHALL put back references the delete cleared or defaulted on
+surviving objects where the field still holds what the delete wrote. It SHALL
+run as one transaction and SHALL record one restore entry for the root and one
+per restored dependant naming the root.
+
+#### Scenario: a lead comes back with its activities
+@e2e exclude an HTTP contract (POST /api/deleted/{id}/restore returning restored 3 and relinked 1 for a cascaded lead) with no screen of its own; asserted by PHPUnit
+
+- **GIVEN** a sales manager who deleted lead "Acme renewal", which cascaded to two activity objects and cleared the `lead` reference on one quote
+- **WHEN** the manager calls `POST /api/deleted/{leadUuid}/restore` inside the recovery window
+- **THEN** the response is 200 with `restored` 3 and `relinked` 1
+- **AND** the lead, both activities and the quote's `lead` reference are visible again through the normal object API
+
+#### Scenario: a later edit is not overwritten
+
+- **GIVEN** the same delete, after which a colleague set the second quote's `lead` to another lead
+- **WHEN** the manager restores "Acme renewal"
+- **THEN** the second quote keeps the colleague's value and the response lists it under `skipped.changed`
+- @e2e exclude covered by tests/Unit/Service/Deletion/CascadeRestoreServiceTest.php::testAReferenceSetToAnotherValueSinceIsChangedAndLeftAlone and tests/Unit/Controller/DeletedControllerCascadeRestoreTest.php::testARestoreReportsTheCascadeCountsAndRecordsEveryDependant (phpunit)
+
+#### Scenario: one object the caller may not restore stops the act
+
+- **GIVEN** a cascade that took an activity in a schema where the manager has no `update`
+- **WHEN** the manager restores the lead
+- **THEN** the response is 403 naming one object in that schema, and nothing is restored
+- @e2e exclude covered by tests/Unit/Controller/DeletedControllerCascadeRestoreTest.php::testAForbiddenDependantAnswers403AndRecordsNothing and tests/Unit/Service/Deletion/CascadeRestoreServiceTest.php::testAnObjectTheCallerMayNotUpdateIsForbiddenAndNeverNamed (phpunit)
+
+### Requirement: The restore can be previewed
+
+`GET /api/deleted/{id}/restore-preview` SHALL return, without writing, the
+objects that would be restored, the references that would be put back, and the
+items that would not, each with its reason: changed since, destroyed or out of
+window, already restored, or not permitted.
+
+#### Scenario: the manager sees what will come back
+
+- **GIVEN** the deleted lead from above
+- **WHEN** the manager opens "Restore with related records" on the Deleted page
+- **THEN** the dialog lists two activities to restore, one quote to re-link and one quote changed since, before anything is written
+
+### Requirement: The cascade evidence is findable and lasts as long as the recovery window
+
+Every audit entry written for a cascade delete, a cleared reference or a
+defaulted reference SHALL carry the triggering object's uuid in an indexed
+field, and entries for cleared or defaulted references SHALL NOT expire before
+the triggering object's recovery window ends.
+
+#### Scenario: a reference cleared on day one can be restored on day 60
+
+- **GIVEN** a schema with a 90-day recovery window and a delete that cleared a reference 60 days ago
+- **WHEN** the object is restored
+- **THEN** the reference is put back, because its `set_null` audit entry has not expired
+- @e2e exclude covered by tests/Unit/Db/AuditTrailKeepUntilTest.php::testAClearedReferenceEntryDueToExpireInsideTheWindowIsKeptUntilTheWindowEnds (phpunit)
+
+### Requirement: Schema-teardown cascade MUST audit every object before hard-deleting it
+
+Each object of a schema deleted with the cascade disposition (`DELETE /api/schemas/{id}?deleteObjects=true`) SHALL produce its **own** AuditTrail entry, capturing the object's complete state, written **before** the row is removed.
+A single summary entry for the whole cascade SHALL NOT be sufficient.
+
+Audit entries MUST be written through `AuditTrailMapper` so that ADR-003's SHA-256
+hash-chaining applies at insert time. Entries MUST be written **inside** the same transaction
+that deletes the rows and the schema, so that a rollback discards the entries and a committed
+entry always implies a genuinely deleted object.
+
+Audit entries survive the teardown: they live in `openregister_audit_trail`, which is a
+separate table and is **not** dropped with the magic table. The deleted objects therefore
+remain reconstructible from the audit trail after the schema is gone.
+
+#### Scenario: Each cascaded object produces its own audit entry
+- **GIVEN** schema `Cow` has 3 objects
+- **WHEN** the schema is deleted with `?deleteObjects=true`
+- **THEN** 3 AuditTrail entries are created, one per object, each containing the full
+  pre-deletion snapshot of that object
+- **AND** each entry carries `action: schema.cascade_delete`, the object's `objectUuid`,
+  `changed.triggeredBy: schema_deletion`, `changed.cascadeContext.triggerSchema` set to the
+  deleted schema's slug, and `user` set to the actor who initiated the schema deletion
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\SchemaDeletionServiceTest::testEachCascadedObjectProducesItsOwnAuditEntryWithSnapshot
+
+#### Scenario: Audit entries are hash-chained
+- **WHEN** cascade audit entries are written
+- **THEN** each entry's `previousHash` is computed from the chain head and its `hash` is set
+  before persisting, per ADR-003
+- **AND** `verifyChain()` reports the entries as verified, not skipped
+
+#### Scenario: Rollback discards the audit entries with the objects
+- **GIVEN** a cascade delete is in progress and audit entries have been written
+- **WHEN** the row deletion or the schema deletion subsequently fails
+- **THEN** the transaction rolls back and no audit entry for the cascade remains
+- **AND** the objects and the schema are unchanged
+- @e2e exclude behaviour with no screen of its own, asserted by phpunit:Service\SchemaDeletionServiceTest::testPhaseOneFailureRollsEverythingBack (the audit entry is written between beginTransaction and rollBack, never committed, and the table is not dropped)
+
+#### Scenario: Objects remain reconstructible after the table is dropped
+- **GIVEN** schema `Cow` was cascade-deleted and its magic table dropped
+- **WHEN** the audit trail is queried for the cascade
+- **THEN** the full pre-deletion snapshot of every deleted object is still retrievable
+- @e2e exclude covered by tests/Unit/Service/SchemaDeletionServiceTest.php::testEachCascadedObjectProducesItsOwnAuditEntryWithSnapshot (phpunit)
+
+### Requirement: Schema teardown is exempt from the prior-soft-delete rule
+
+Requirement 4 ("Permanent deletion (purge) MUST require prior soft delete and authorization")
+governs the **per-object trash lifecycle** — `DeletedController::destroy()` purging an object
+that is already in the bin. It SHALL NOT apply to schema teardown.
+
+Schema teardown hard-deletes objects directly, without a preceding soft delete. This is
+permitted because the schema's magic table is itself dropped as part of the same operation: a
+soft-delete tombstone would be written into a table that is destroyed moments later, offering
+zero recoverability while producing two audit events per object instead of one. The guarantee
+Requirement 4 protects — that nothing disappears without a reconstructible record — is
+preserved instead by the per-object audit snapshot, which is written to a table that survives.
+
+Schema teardown MUST still be authorized: it SHALL be gated on `checkSchemaManagePermission()`
+for the target schema.
+
+#### Scenario: Cascade hard-deletes without a prior soft delete
+- **GIVEN** schema `Cow` has 1 object that has never been soft-deleted
+- **WHEN** the schema is deleted with `?deleteObjects=true`
+- **THEN** the object is hard-deleted directly, without first being soft-deleted
+- **AND** the request is NOT rejected with "Object is not deleted"
+- **AND** exactly one audit entry is produced for that object
+- @e2e exclude covered by tests/Unit/Service/SchemaDeletionServiceTest.php::testCascadeDeletesObjectsDropsTableAndDeletesSchema and tests/Unit/Service/SchemaDeletionServiceTest.php::testEachCascadedObjectProducesItsOwnAuditEntryWithSnapshot (phpunit)
+
+#### Scenario: Already soft-deleted objects are also removed by the cascade
+- **GIVEN** schema `Cow` has 1 live object and 1 already-soft-deleted object
+- **WHEN** the schema is deleted with `?deleteObjects=true`
+- **THEN** both rows are hard-deleted and the magic table is dropped
+- **AND** no row survives the teardown in any state
+- @e2e exclude covered by tests/Unit/Service/SchemaDeletionServiceTest.php::testCascadeReadsEveryRowIncludingSoftDeletedOnes and tests/Unit/Service/SchemaDeletionServiceTest.php::testCascadeDeletesObjectsDropsTableAndDeletesSchema (phpunit)
+
+#### Scenario: Cascade without manage permission is refused
+- **WHEN** a caller who fails `checkSchemaManagePermission()` requests a cascade delete
+- **THEN** the response is HTTP 403 and no object is deleted and no audit entry is written
+- @e2e exclude covered by tests/Unit/Controller/SchemasDestroySafetyTest.php::testCascadeWithoutManagePermissionIsRefusedWith403 (phpunit)
+
+### Requirement: Bulk schema-wide object deletion MUST produce per-object audit entries
+
+`ObjectService::deleteObjectsBySchema()` SHALL produce one AuditTrail entry per deleted object, per Requirement 9 — both when reached via `POST /api/bulk/{register}/{schema}/delete-objects` and when used by the schema-teardown cascade.
+Because `MagicMapper::deleteObjectsBySchema()` returns only a count, the service MUST collect the
+object UUIDs and snapshots **before** issuing the delete.
+
+Snapshot collection and audit writes SHALL be chunked, and schema-derived values SHALL be
+resolved once for the whole operation rather than once per object, per ADR-009.
+
+#### Scenario: Bulk delete audits each object
+- **GIVEN** a register/schema pair with 5 objects
+- **WHEN** `/api/bulk/{register}/{schema}/delete-objects` is called
+- **THEN** 5 AuditTrail entries are created, each with the deleted object's full snapshot
+- **AND** the response's `deleted_uuids` lists all 5 UUIDs
+- @e2e exclude covered by tests/Unit/Service/SchemaDeletionServiceTest.php::testBulkDeleteObjectsBySchemaReturnsCountAndUuids (phpunit)
+
+#### Scenario: Snapshots are collected before deletion
+- **WHEN** a schema-wide object delete runs
+- **THEN** the objects are read via `findAllInRegisterSchemaTable()` before any row is removed
+- **AND** the resulting audit entries contain the objects' pre-deletion state, not empty snapshots
+- @e2e exclude covered by tests/Unit/Service/SchemaDeletionServiceTest.php::testEachCascadedObjectProducesItsOwnAuditEntryWithSnapshot (phpunit)
+
+### Requirement: Trash scans pass by tables without rows
+
+The cross-table deleted count and the cross-table deleted listing SHALL NOT
+query a magic table that holds no row at all, as decided by one exact count
+probe over the tables the scan would read. When the probe fails, every table
+SHALL be read as before. The count and the listing SHALL answer exactly what
+they answered without the probe.
+
+#### Scenario: A table without rows
+
+- **GIVEN** a register with a lesson table that holds no row and a room table with three deleted rows
+- **WHEN** the deleted count is asked
+- **THEN** it answers 3 and only the room table is queried for deleted rows
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicMapperDeletedRestoreTest.php::testTheDeletedCountPassesByATableWithoutRows (phpunit)
+
+#### Scenario: The probe fails
+
+- **GIVEN** the row probe cannot run
+- **WHEN** the deleted listing is asked
+- **THEN** every table is read as before
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/EmptyTablesTest.php::testAFailedProbeNamesNoTableWithoutRows (phpunit)
+
+### Requirement: The trash list reads its page and its total in one walk
+
+`GET /api/deleted` SHALL take its page and its total from one walk over the
+magic tables: the total SHALL be the number of soft-deleted objects that walk
+found within the caller's read scope and the filter, before the page is taken,
+so it never counts a row the listing would not return. The listing SHALL NOT
+run a second, separate count walk.
+
+#### Scenario: A page of a larger bin
+
+- **GIVEN** a bin of three deleted objects the caller may read
+- **WHEN** the caller asks for one object at offset one
+- **THEN** the answer holds the second-newest object and a total of 3, and every magic table was read once
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicMapperDeletedRestoreTest.php::testThePageAndItsTotalComeFromOneWalk (phpunit)
+
+### Requirement: Trash statistics count a window only when the wider one holds rows
+
+`GET /api/deleted/statistics` SHALL count the last seven days only when the
+total is above 0, and today only when the last seven days are above 0;
+otherwise that number SHALL be 0 without a cross-table walk.
+
+#### Scenario: An empty trash
+
+- **GIVEN** the caller's trash holds no row
+- **WHEN** the statistics are asked
+- **THEN** all three numbers are 0 and the tables are walked once
+- @e2e exclude covered by tests/Unit/Controller/DeletedControllerTest.php::testAnEmptyTrashIsCountedOnce (phpunit)
+
+### Requirement: Trash statistics count every window in one walk
+
+`GET /api/deleted/statistics` SHALL take the total, the last seven days and
+today from one walk over the magic tables, reading each table's deleted
+markers once within the caller's read scope: the total SHALL count every
+marker, and each window the markers its deletion window admits, so every
+number equals what a separate count with that window would answer.
+
+#### Scenario: A trash with rows of this week and of today
+
+- **GIVEN** a trash with an object deleted today, one deleted three days ago and one deleted a month ago
+- **WHEN** the statistics are asked
+- **THEN** they answer 3 in all, 2 this week and 1 today, and every magic table was read once
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicMapperDeletedRestoreTest.php::testEveryWindowIsCountedFromOneWalk and tests/Unit/Controller/DeletedControllerTest.php::testStatisticsSuccess (phpunit)
+
+### Requirement: Trash statistics name the top deleters and the oldest deletion from the same walk
+
+The walk that counts the trash SHALL also count its deleted markers per
+deleting user (`deletedBy`) and keep the earliest deletion moment
+(`deletedAt`). `GET /api/deleted/top-deleters` SHALL answer, to an admin only,
+the users who deleted the most objects across the whole trash, most first,
+at most ten, users with the same count ordered by name, each as
+`{user, count}`; it SHALL never answer users who deleted nothing. A marker
+that names no deleting user SHALL count in the totals but under no user.
+`GET /api/deleted/statistics` SHALL answer `oldestDays` as the whole days
+since the earliest deletion the caller may read, and 0 for an empty trash.
+
+#### Scenario: Two users emptied part of a register
+
+- **GIVEN** a trash where `pieter` deleted three objects, `anna` deleted one and one older row names no deleter
+- **WHEN** an admin asks for the top deleters
+- **THEN** they answer `pieter` with 3 first and `anna` with 1 second, and nobody else
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/DeletedMarkerTallyTest.php::testMarkersAreCountedPerDeleterAndTheOldestIsKept and tests/Unit/Controller/DeletedControllerTest.php::testTopDeleters (phpunit)
+
+#### Scenario: The oldest deletion is a month old
+
+- **GIVEN** a trash whose earliest deletion was 30 days ago
+- **WHEN** the statistics are asked
+- **THEN** `oldestDays` is 30
+- @e2e exclude covered by tests/Unit/Controller/DeletedControllerTest.php::testOldestDaysCountsWholeDaysSinceTheEarliestDeletion (phpunit)
 
 ## Current Implementation Status
 - **Fully implemented:**
@@ -648,8 +955,8 @@ legal hold SHALL be exempt from both clocks.
   - `ObjectEntity` (`lib/Db/ObjectEntity.php`) with `deleted` JSON field storing deletion metadata (`deletedBy`, `deletedAt`, `purgeDate`, `retentionPeriod`, `deletedReason`); `delete()` method calculates purge date (currently hardcoded to 31 days, `@todo` at line 927 to use actual `retentionPeriod` parameter)
   - `DeletedController` (`lib/Controller/DeletedController.php`) with complete trash/recycle bin API:
     - `GET /api/deleted` -- list soft-deleted objects with pagination, sorting, filtering
-    - `GET /api/deleted/statistics` -- deletion statistics (total, today, this week)
-    - `GET /api/deleted/top-deleters` -- top deleters analytics (stub)
+    - `GET /api/deleted/statistics` -- deletion statistics (total, today, this week, oldest deletion in days)
+    - `GET /api/deleted/top-deleters` -- top deleters analytics (admin only, from the statistics walk)
     - `POST /api/deleted/{id}/restore` -- restore single object (clears `deleted` via direct SQL)
     - `POST /api/deleted/restore` -- restore multiple objects
     - `DELETE /api/deleted/{id}` -- permanently delete single object
@@ -673,7 +980,6 @@ legal hold SHALL be exempt from both clocks.
   - Automated purge background job for expired soft-deleted objects (no `PurgeExpiredJob` exists)
   - Schema-level delete retention override (retention is global only via `ObjectRetentionHandler`)
   - Restore audit trail entries (restoring an object does not currently create an audit entry)
-  - `DeletedController::topDeleters()` returns mock data (aggregation query not implemented)
   - `DeletedController::restoreMultiple()` and `destroyMultiple()` lack register/schema filtering (noted as TODO: "unsafe")
   - GDPR pseudonymization of deletion audit trail entries
   - Delete notification/webhook integration (no `INotifier` notification on deletion)

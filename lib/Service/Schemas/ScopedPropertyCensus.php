@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+ * @spec openspec/specs/runtime-schema-api/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use DateTimeImmutable;
  * table that ScopedPropertyGovernance does not own; a property missing from
  * the counts was not counted, which is not the same as holding none.
  *
- * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+ * @spec openspec/specs/runtime-schema-api/spec.md
  */
 final class ScopedPropertyCensus {
 	/**
@@ -42,7 +42,7 @@ final class ScopedPropertyCensus {
 	 * @param array<string, int> $counts How many values each property holds.
 	 * @param DateTimeImmutable  $asOf   When the counts were read.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function __construct(
 		public readonly array $counts,

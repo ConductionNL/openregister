@@ -27,7 +27,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 /**
  * The lineage of a derived object: the object it came out of, the object itself and what it inherited.
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 final class DerivedLineage {
 	/**
@@ -37,7 +37,7 @@ final class DerivedLineage {
 	 * @param ObjectEntity         $created   The new object.
 	 * @param array<string, mixed> $inherited What the child took at creation; empty for a split.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function __construct(
 		public readonly ObjectEntity $source,

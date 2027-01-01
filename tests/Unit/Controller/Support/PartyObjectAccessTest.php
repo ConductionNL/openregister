@@ -27,24 +27,28 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use Exception;
 use OCA\OpenRegister\Controller\Support\PartyObjectAccess;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Party routes resolve the object, ask the update right on writes and map failures to statuses.
- *
- * @covers \OCA\OpenRegister\Controller\Support\PartyObjectAccess
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\PartyObjectAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
 class PartyObjectAccessTest extends TestCase {
 	/**
 	 * The objects under test or its double.
@@ -56,9 +60,9 @@ class PartyObjectAccessTest extends TestCase {
 	/**
 	 * The permissions under test or its double.
 	 *
-	 * @var PermissionHandlerInterface&MockObject
+	 * @var ObjectAccessInterface&MockObject
 	 */
-	private PermissionHandlerInterface&MockObject $permissions;
+	private ObjectAccessInterface&MockObject $permissions;
 
 	/**
 	 * The access under test or its double.
@@ -69,7 +73,7 @@ class PartyObjectAccessTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->objects     = $this->createMock(ObjectOperationsInterface::class);
-		$this->permissions = $this->createMock(PermissionHandlerInterface::class);
+		$this->permissions = $this->createMock(ObjectAccessInterface::class);
 		$this->access      = new PartyObjectAccess(objects: $this->objects, permissions: $this->permissions);
 	}
 
@@ -146,7 +150,7 @@ class PartyObjectAccessTest extends TestCase {
 
 	public function testWriteAsksTheUpdateRightWithTheObjectOwnerBeforeRunningTheHandler(): void {
 		$object = $this->objectOwnedBy('bob');
-		$schema = $this->createMock(Schema::class);
+		$schema = new Schema();
 		$this->objects->method('getObject')->willReturn($object);
 		$this->objects->method('getCurrentSchemaEntity')->willReturn($schema);
 
@@ -156,8 +160,7 @@ class PartyObjectAccessTest extends TestCase {
 			'update',
 			$this->callback(
 				static fn (PermissionCheckOptions $options): bool => $options->objectOwner === 'bob' && $options->object === $object
-			),
-			true
+			)
 		)->willReturnCallback(
 			static function () use (&$order): void {
 				$order[] = 'check';
@@ -178,7 +181,7 @@ class PartyObjectAccessTest extends TestCase {
 
 	public function testWriteIsA403AndSkipsTheHandlerWhenTheRightIsRefused(): void {
 		$this->objects->method('getObject')->willReturn($this->objectOwnedBy('bob'));
-		$this->objects->method('getCurrentSchemaEntity')->willReturn($this->createMock(Schema::class));
+		$this->objects->method('getCurrentSchemaEntity')->willReturn(new Schema());
 		$this->permissions->method('checkPermission')->willThrowException(new NotAuthorizedException('no'));
 
 		$response = $this->access->write(['r', 's', 'o'], fn (): JSONResponse => $this->fail('handler must not run'));
@@ -195,5 +198,19 @@ class PartyObjectAccessTest extends TestCase {
 
 		$this->assertSame(403, $response->getStatus());
 		$this->assertStringContainsString('update right cannot be asked', $response->getData()['error']);
+	}
+
+	/**
+	 * The port's update check runs with RBAC on, as the explicit `_rbac: true` this bag passed before.
+	 *
+	 * @return void
+	 */
+	public function testThePortsCheckRunsWithRbacOnByDefault(): void {
+		$method = new \ReflectionMethod(PermissionHandler::class, 'checkPermission');
+		$rbac   = $method->getParameters()[3];
+
+		$this->assertSame('_rbac', $rbac->getName());
+		$this->assertTrue($rbac->getDefaultValue());
+		$this->assertTrue(is_subclass_of(PermissionHandler::class, ObjectAccessInterface::class));
 	}
 }

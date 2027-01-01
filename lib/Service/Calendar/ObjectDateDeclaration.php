@@ -151,6 +151,13 @@ final class ObjectDateDeclaration {
 	public readonly ?string $attendeesProperty;
 
 	/**
+	 * The property whose text the event's LOCATION carries (the configuration's locationField).
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $locationProperty;
+
+	/**
 	 * Constructor. Use `fromArray()`, which validates.
 	 *
 	 * @param string $property The schema property carrying the date.
@@ -168,11 +175,12 @@ final class ObjectDateDeclaration {
 		$this->kind = $kind;
 		$this->summaryTemplate = $layout->summaryTemplate;
 		$this->alarmOffsetDays = $term->alarmOffsetDays;
-		$this->endProperty = $layout->endProperty;
-		$this->durationMinutes = $layout->durationMinutes;
+		$this->endProperty = $layout->extent->endProperty;
+		$this->durationMinutes = $layout->extent->durationMinutes;
 		$this->timerPurpose = $term->timerPurpose;
 		$this->calendarSlug = $term->calendarSlug;
 		$this->attendeesProperty = $layout->attendeesProperty;
+		$this->locationProperty  = $layout->locationProperty;
 	}//end __construct()
 
 	/**
@@ -287,9 +295,9 @@ final class ObjectDateDeclaration {
 
 		return new ObjectDateLayout(
 			summaryTemplate: self::stringOrNull(value: ($run->config['summaryTemplate'] ?? null)),
-			endProperty: $endProperty,
-			durationMinutes: $duration,
+			extent: new ObjectDateExtent(endProperty: $endProperty, durationMinutes: $duration),
 			attendeesProperty: self::stringOrNull(value: ($run->config['attendeesProperty'] ?? null)),
+			locationProperty: self::stringOrNull(value: ($run->config['locationField'] ?? null)),
 		);
 	}//end readLayout()
 
@@ -306,7 +314,14 @@ final class ObjectDateDeclaration {
 	 */
 	public static function allFromConfig(array $calendarConfig): array {
 		$declarations = [];
+		// The configuration's locationField names the location of every date it declares,
+		// the same property the CalDAV provider reads; a date may name its own.
+		$location = ($calendarConfig['locationField'] ?? null);
 		foreach (self::datesBlock(calendarConfig: $calendarConfig) as $property => $config) {
+			if (is_array($config) === true && isset($config['locationField']) === false && is_string($location) === true) {
+				$config['locationField'] = $location;
+			}
+
 			$declarations[] = self::fromArray(property: self::entryName(property: $property), config: $config);
 		}
 

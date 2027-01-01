@@ -29,7 +29,7 @@ use OCA\OpenRegister\Formats\UuidFormat;
 use OCA\OpenRegister\Kernel\Contracts\SchemaExplorationInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -57,198 +57,20 @@ class SchemaService implements SchemaExplorationInterface {
 	private const SCHEMA_EXPLORE_SAMPLE_SIZE = 1000;
 
 	/**
-	 * The JSON Schema type of each non-string PHP type, by lower-case name.
+	 * The decoded schema-exploration-tables.json beside this class: type maps, patterns and empty records.
 	 *
-	 * JSON Schema standard types are preserved as-is.
-	 *
-	 * @var array<string, string>
+	 * @var array<string, array<int|string, mixed>>|null
 	 */
-	private const JSON_TYPE_OF_PHP_TYPE = [
-		'integer' => 'integer',
-		'double' => 'number',
-		'float' => 'number',
-		'boolean' => 'boolean',
-		'array' => 'array',
-		'object' => 'object',
-		'null' => 'null',
-		'number' => 'number',
-	];
-
-	/**
-	 * The suggestion for a required property whose data contains null values.
-	 *
-	 * @var array<string, string>
-	 */
-	private const REQUIRED_WITH_NULLS_SUGGESTION = [
-		'type' => 'behavior',
-		'field' => 'required',
-		'current' => 'true',
-		'recommended' => 'false',
-		'description' => 'Some objects have null values for this property',
-	];
-
-	/**
-	 * gettype() names that carry a numeric range, and the range type they get.
-	 *
-	 * @var array<string, string>
-	 */
-	private const NUMERIC_RANGE_TYPES = [
-		'integer' => 'integer',
-		'double' => 'number',
-	];
-
-	/**
-	 * Property names that are internal or metadata, never suggested (compared lower-case).
-	 *
-	 * @var list<string>
-	 */
-	private const INTERNAL_PROPERTY_NAMES = [
-		'id',
-		'uuid',
-		'_id',
-		'_uuid',
-		'created',
-		'updated',
-		'created_at',
-		'updated_at',
-		'deleted',
-		'deleted_at',
-		'@self',
-		'$schema',
-		'$id',
-	];
-
-	/**
-	 * Simple string formats, in detection order, after dates and identifiers.
-	 *
-	 * @var array<string, string>
-	 */
-	private const FORMAT_PATTERNS = [
-		// Time format (HH:MM:SS).
-		'time' => '/^\d{2}:\d{2}:\d{2}$/',
-		// Duration format (ISO 8601 duration like PT1H30M).
-		'duration' => '/^P(\d+Y)?(\d+M)?(\d+D)?(T(\d+H)?(\d+M)?(\d+S)?)?$/',
-		// Color format (hex).
-		'color' => '/^#[0-9a-fA-F]{6}$/',
-		// Hostname format.
-		'hostname' => '/^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/',
-	];
-
-	/**
-	 * Naming-convention and filename patterns, in the order they are reported.
-	 *
-	 * The filename pattern uses ~ as the delimiter: the class contains a literal
-	 * "/", which would prematurely close a /…/ pattern (PCRE delimiter scanning is
-	 * naive), making preg_match error with "Unknown modifier '\'" and silently
-	 * never match.
-	 *
-	 * @var array<string, string>
-	 */
-	private const STRING_PATTERNS = [
-		'camelCase' => '/^[a-z]+[A-Z][a-zA-Z]*$/',
-		'PascalCase' => '/^[A-Z][a-z]*([A-Z][a-z]*)*$/',
-		'snake_case' => '/^[a-z]+(_[a-z]+)*$/',
-		'SCREAMING_SNAKE_CASE' => '/^[A-Z]+(_[A-Z]+)*$/',
-		'filename' => '~^[^<>:"/\\|?*]+\.[a-zA-Z0-9]+$~',
-	];
-
-	/**
-	 * A property's discovery record before its first value; `name` goes in front.
-	 *
-	 * @var array<string, mixed>
-	 */
-	private const UNDISCOVERED_PROPERTY = [
-		'types' => [],
-		'examples' => [],
-		'nullable' => true,
-		'enum_values' => [],
-		'max_length' => 0,
-		'min_length' => PHP_INT_MAX,
-		'object_structure' => null,
-		'array_structure' => null,
-		'detected_format' => null,
-		'string_patterns' => [],
-		'numeric_range' => null,
-		'usage_count' => 0,
-	];
-
-	/**
-	 * The analysis of one value before its type is looked at; `examples` is set to the value.
-	 *
-	 * @var array<string, mixed>
-	 */
-	private const EMPTY_VALUE_ANALYSIS = [
-		'types' => [],
-		'examples' => [],
-		'max_length' => 0,
-		'min_length' => PHP_INT_MAX,
-		'object_structure' => null,
-		'array_structure' => null,
-		'detected_format' => null,
-		'numeric_range' => null,
-		'string_patterns' => [],
-	];
-
-	/**
-	 * How specific a detected format is: when two values disagree, the more specific format wins.
-	 *
-	 * @var array<string, int>
-	 */
-	private const FORMAT_PRIORITY = [
-		'date-time' => 10,
-		'date' => 9,
-		'time' => 8,
-		'uuid' => 7,
-		'email' => 6,
-		'url' => 5,
-		'hostname' => 4,
-		'ipv4' => 3,
-		'ipv6' => 3,
-		'color' => 2,
-		'duration' => 1,
-	];
-
-	/**
-	 * Formats that are string-based in JSON Schema (most are).
-	 *
-	 * @var list<string>
-	 */
-	private const STRING_FORMATS = [
-		'date',
-		'date-time',
-		'time',
-		'email',
-		'url',
-		'hostname',
-		'ipv4',
-		'ipv6',
-		'uuid',
-		'color',
-		'duration',
-	];
-
-	/**
-	 * The JSON Schema type of an array's items, by the gettype() name of its first item type; anything else is a string.
-	 *
-	 * @var array<string, string>
-	 */
-	private const ITEM_SCHEMA_TYPES = [
-		'string' => 'string',
-		'integer' => 'integer',
-		'double' => 'number',
-		'float' => 'number',
-		'boolean' => 'boolean',
-		'array' => 'array',
-	];
+	private static ?array $explorationTables = null;
 
 	/**
 	 * SchemaService constructor
 	 *
-	 * @param SchemaCatalogInterface $catalog The schema mapper (schema operations) and the magic mapper (object queries).
+	 * @param RegisterSchemaCatalogInterface $catalog The schema mapper (schema operations) and the magic mapper (object queries).
 	 * @param LoggerInterface        $logger  Logger for debugging and monitoring.
 	 */
 	public function __construct(
-		private readonly SchemaCatalogInterface $catalog,
+		private readonly RegisterSchemaCatalogInterface $catalog,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -274,6 +96,7 @@ class SchemaService implements SchemaExplorationInterface {
 	 *
 	 * @spec openspec/specs/schema-property-exploration/spec.md
 	 */
+	#[\Override]
 	public function exploreSchemaProperties(int $schemaId): array {
 		$schema = $this->findSchemaToExplore(schemaId: $schemaId);
 		$objects = $this->sampleObjectsToExplore(schemaId: $schemaId);
@@ -522,7 +345,7 @@ class SchemaService implements SchemaExplorationInterface {
 		$propertyAnalysis = $this->analyzePropertyValue(value: $propertyValue);
 
 		if (isset($discoveredProperties[$propertyName]) === false) {
-			$discoveredProperties[$propertyName] = ['name' => $propertyName] + self::UNDISCOVERED_PROPERTY;
+			$discoveredProperties[$propertyName] = ['name' => $propertyName] + self::explorationTable(key: 'undiscoveredProperty');
 		}
 
 		// Merge type analysis.
@@ -541,7 +364,7 @@ class SchemaService implements SchemaExplorationInterface {
 	 * @return array Analysis results with type and structure info
 	 */
 	private function analyzePropertyValue($value): array {
-		$analysis = self::EMPTY_VALUE_ANALYSIS;
+		$analysis = self::explorationTable(key: 'emptyValueAnalysis');
 		$analysis['examples'] = [$value];
 
 		// Determine data type.
@@ -565,8 +388,8 @@ class SchemaService implements SchemaExplorationInterface {
 			return $this->stringAnalysis(value: $value);
 		}
 
-		if (isset(self::NUMERIC_RANGE_TYPES[$type]) === true) {
-			return ['numeric_range' => ['min' => $value, 'max' => $value, 'type' => self::NUMERIC_RANGE_TYPES[$type]]];
+		if (isset(self::explorationTable(key: 'numericRangeTypes')[$type]) === true) {
+			return ['numeric_range' => ['min' => $value, 'max' => $value, 'type' => self::explorationTable(key: 'numericRangeTypes')[$type]]];
 		}
 
 		if ($type === 'array') {
@@ -720,7 +543,7 @@ class SchemaService implements SchemaExplorationInterface {
 	 * @return string|null The format or null
 	 */
 	private function detectPatternFormat(string $value): ?string {
-		foreach (self::FORMAT_PATTERNS as $format => $pattern) {
+		foreach (self::explorationTable(key: 'formatPatterns') as $format => $pattern) {
 			if (preg_match($pattern, $value) === 1) {
 				return $format;
 			}
@@ -772,7 +595,7 @@ class SchemaService implements SchemaExplorationInterface {
 		}
 
 		// Check for enum-like patterns (camelCase, PascalCase, etc.) and filenames.
-		foreach (self::STRING_PATTERNS as $name => $pattern) {
+		foreach (self::explorationTable(key: 'stringPatterns') as $name => $pattern) {
 			if (preg_match($pattern, $value) === 1) {
 				$patterns[] = $name;
 			}
@@ -1025,8 +848,9 @@ class SchemaService implements SchemaExplorationInterface {
 		}
 
 		// If formats differ, prioritize more specific formats.
-		$existingPriority = self::FORMAT_PRIORITY[$existingFormat] ?? 0;
-		$newPriority = self::FORMAT_PRIORITY[$newFormat] ?? 0;
+		$priority = self::explorationTable(key: 'formatPriority');
+		$existingPriority = $priority[$existingFormat] ?? 0;
+		$newPriority = $priority[$newFormat] ?? 0;
 
 		if ($newPriority > $existingPriority) {
 			return $newFormat;
@@ -1249,7 +1073,7 @@ class SchemaService implements SchemaExplorationInterface {
 	 */
 	private function isNewSchemaProperty(int|string $propertyName, array $existPropNames): bool {
 		return in_array($propertyName, $existPropNames) === false
-			&& $this->isInternalProperty(propertyName: $propertyName) === false;
+			&& $this->isInternalProperty(propertyName: (string) $propertyName) === false;
 	}//end isNewSchemaProperty()
 
 	/**
@@ -1460,35 +1284,47 @@ class SchemaService implements SchemaExplorationInterface {
 	 * @param array $discoveredProperties Properties found in object analysis
 	 *
 	 * @return array List of property improvements
+	 *
+	 * @spec openspec/specs/schema-property-exploration/spec.md
 	 */
 	private function analyzeExistingProperties(array $existingProperties, array $discoveredProperties): array {
 		$improvements = [];
-		foreach ($existingProperties as $propertyName => $propertyConfig) {
-			// Skip if we don't have analysis data for this property.
-			if (isset($discoveredProperties[$propertyName]) === false) {
-				continue;
+		$analysed     = array_filter($discoveredProperties, static fn (mixed $analysis): bool => $analysis !== null);
+		foreach (array_intersect_key($existingProperties, $analysed) as $propertyName => $propertyConfig) {
+			$fields = $this->existingImprovement(propertyConfig: $propertyConfig, analysis: $analysed[$propertyName]);
+			if ($fields !== null) {
+				$head           = $this->suggestionHead(propertyName: $propertyName, analysis: $analysed[$propertyName]);
+				$improvements[] = array_merge($head, $fields);
 			}
-
-			$analysis = $discoveredProperties[$propertyName];
-			$improvement = $this->comparePropertyWithAnalysis(currentConfig: $propertyConfig, analysis: $analysis);
-			if (empty($improvement['issues']) === true) {
-				continue;
-			}
-
-			$improvements[] = array_merge(
-				$this->suggestionHead(propertyName: $propertyName, analysis: $analysis),
-				[
-					'current_type' => $propertyConfig['type'] ?? 'undefined',
-					'improvement_status' => 'existing',
-					'issues' => $improvement['issues'],
-					'suggestions' => $improvement['suggestions'],
-				],
-				$this->observedFields(analysis: $analysis)
-			);
-		}//end foreach
+		}
 
 		return $this->sortByConfidence(suggestions: $improvements);
 	}//end analyzeExistingProperties()
+
+	/**
+	 * The improvement fields for one existing property, or null when its analysis finds nothing to improve.
+	 *
+	 * @param array $propertyConfig The property's current configuration.
+	 * @param array $analysis       The analysis of the property's values in the objects.
+	 *
+	 * @return array|null The fields after the suggestion head, or null when there are no issues.
+	 *
+	 * @spec openspec/specs/schema-property-exploration/spec.md
+	 */
+	private function existingImprovement(array $propertyConfig, array $analysis): ?array {
+		$improvement = $this->comparePropertyWithAnalysis(currentConfig: $propertyConfig, analysis: $analysis);
+		if (empty($improvement['issues']) === true) {
+			return null;
+		}
+
+		$fields = [
+			'current_type' => $propertyConfig['type'] ?? 'undefined',
+			'improvement_status' => 'existing',
+			'issues' => $improvement['issues'],
+			'suggestions' => $improvement['suggestions'],
+		];
+		return array_merge($fields, $this->observedFields(analysis: $analysis));
+	}//end existingImprovement()
 
 	/**
 	 * Compare a property configuration with analysis data to identify improvements
@@ -1671,13 +1507,14 @@ class SchemaService implements SchemaExplorationInterface {
 	 * @return array{0: string, 1: array}|null The issue and suggestion, or null.
 	 */
 	private function maxLengthFinding(array $currentConfig, array $analysis): ?array {
-		if (($analysis['max_length'] ?? null) === null || ($analysis['max_length'] > 0) === false) {
+		// A missing max_length compares as not above zero, so it yields no finding.
+		$observedMax = ($analysis['max_length'] ?? null);
+		if (($observedMax > 0) === false) {
 			return null;
 		}
 
-		$observedMax = $analysis['max_length'];
 		$currentMaxLength = $currentConfig['maxLength'] ?? null;
-		if ($currentMaxLength === null || $currentMaxLength === 0) {
+		if (self::isUnsetMaxLength(maxLength: $currentMaxLength) === true) {
 			return $this->missingMaxLengthFinding(observedMax: $observedMax);
 		}
 
@@ -1740,13 +1577,45 @@ class SchemaService implements SchemaExplorationInterface {
 	 */
 	private function formatFinding(array $currentConfig, array $analysis): ?array {
 		$detected = $analysis['detected_format'] ?? null;
-		$currentFormat = $currentConfig['format'] ?? null;
-		if ($detected === null || $detected === '' || ($currentFormat !== null && $currentFormat !== '')) {
+		if (self::isBlank(value: $detected) === true || self::isBlank(value: $currentConfig['format'] ?? null) === false) {
 			return null;
 		}
 
 		return self::missingFormat(detected: $detected);
 	}//end formatFinding()
+
+	/**
+	 * Whether a value is absent: null or the empty string.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool True when blank.
+	 */
+	private static function isBlank(mixed $value): bool {
+		return $value === null || $value === '';
+	}//end isBlank()
+
+	/**
+	 * Whether a maxLength is unset: null or zero.
+	 *
+	 * @param mixed $maxLength The schema's maxLength.
+	 *
+	 * @return bool True when unset.
+	 */
+	private static function isUnsetMaxLength(mixed $maxLength): bool {
+		return $maxLength === null || $maxLength === 0;
+	}//end isUnsetMaxLength()
+
+	/**
+	 * Whether a numeric bound is unset: null or false.
+	 *
+	 * @param mixed $bound The schema's bound.
+	 *
+	 * @return bool True when unset.
+	 */
+	private static function isUnsetBound(mixed $bound): bool {
+		return $bound === null || $bound === false;
+	}//end isUnsetBound()
 
 	/**
 	 * The finding of a schema without a format for values that follow one.
@@ -1841,11 +1710,16 @@ class SchemaService implements SchemaExplorationInterface {
 	 * @return array{0: string, 1: array}|null The issue and suggestion, or null.
 	 */
 	private function minimumFinding(mixed $currentMin, array $range): ?array {
-		if (($currentMin === null || $currentMin === false) && $range['min'] !== $range['max']) {
+		if (self::isUnsetBound(bound: $currentMin) === true) {
+			// A constant observed value gives no range to suggest a bound from.
+			if ($range['min'] === $range['max']) {
+				return null;
+			}
+
 			return self::missingMinimum(range: $range);
 		}
 
-		if ($currentMin === null || $currentMin === false || ($currentMin > $range['min']) === false) {
+		if (($currentMin > $range['min']) === false) {
 			return null;
 		}
 
@@ -1902,23 +1776,51 @@ class SchemaService implements SchemaExplorationInterface {
 	 * @return array{0: string, 1: array}|null The issue and suggestion, or null.
 	 */
 	private function maximumFinding(mixed $currentMax, array $range): ?array {
-		if (($currentMax === null || $currentMax === false) && $range['min'] !== $range['max']) {
-			return [
-				'missing_maximum',
-				[
-					'type' => 'constraint',
-					'field' => 'maximum',
-					'current' => 'unlimited',
-					'recommended' => $range['max'],
-					'description' => "Observed range ends at {$range['max']}",
-				],
-			];
+		if (self::isUnsetBound(bound: $currentMax) === true) {
+			// A constant observed value gives no range to suggest a bound from.
+			if ($range['min'] === $range['max']) {
+				return null;
+			}
+
+			return self::missingMaximum(range: $range);
 		}
 
-		if ($currentMax === null || $currentMax === false || ($currentMax < $range['max']) === false) {
+		if (($currentMax < $range['max']) === false) {
 			return null;
 		}
 
+		return self::maximumTooLow(currentMax: $currentMax, range: $range);
+	}//end maximumFinding()
+
+	/**
+	 * The finding of a schema without a maximum for a range that varies.
+	 *
+	 * @param array $range The observed numeric range.
+	 *
+	 * @return array
+	 */
+	private static function missingMaximum(array $range): array {
+		return [
+			'missing_maximum',
+			[
+				'type' => 'constraint',
+				'field' => 'maximum',
+				'current' => 'unlimited',
+				'recommended' => $range['max'],
+				'description' => "Observed range ends at {$range['max']}",
+			],
+		];
+	}//end missingMaximum()
+
+	/**
+	 * The finding of a schema maximum below the highest value observed.
+	 *
+	 * @param mixed $currentMax The schema's maximum.
+	 * @param array $range      The observed numeric range.
+	 *
+	 * @return array
+	 */
+	private static function maximumTooLow(mixed $currentMax, array $range): array {
 		return [
 			'maximum_too_low',
 			[
@@ -1929,7 +1831,7 @@ class SchemaService implements SchemaExplorationInterface {
 				'description' => "Schema maximum ({$currentMax}) is lower than observed max ({$range['max']})",
 			],
 		];
-	}//end maximumFinding()
+	}//end maximumTooLow()
 
 	/**
 	 * Compare nullable/required constraint.
@@ -1969,7 +1871,7 @@ class SchemaService implements SchemaExplorationInterface {
 		$currentRequired = isset($currentConfig['required']) && $currentConfig['required'] === true;
 		if ($currentRequired === true) {
 			$issues[] = 'Property contains null values but is marked as required';
-			$suggestions[] = self::REQUIRED_WITH_NULLS_SUGGESTION;
+			$suggestions[] = self::explorationTable(key: 'requiredWithNullsSuggestion');
 		}
 
 		// Check if schema doesn't allow null type.
@@ -2011,12 +1913,12 @@ class SchemaService implements SchemaExplorationInterface {
 	private function compareEnumConstraint(array $currentConfig, array $analysis): array {
 		// Check if analysis suggests enum values; limit enum suggestions to reasonable number (e.g., 20).
 		$enumValues = $analysis['enum_values'] ?? null;
-		if ($enumValues === null || is_array($enumValues) === false || count($enumValues) > 20) {
+		if (is_array($enumValues) === false || count($enumValues) > 20) {
 			return ['issues' => [], 'suggestions' => []];
 		}
 
 		$currentEnum = $currentConfig['enum'] ?? null;
-		if ($currentEnum === null || empty($currentEnum) === true) {
+		if (empty($currentEnum) === true) {
 			return [
 				'issues' => [],
 				'suggestions' => [$this->addEnumSuggestion(enumValues: $enumValues)],
@@ -2095,7 +1997,7 @@ class SchemaService implements SchemaExplorationInterface {
 	 */
 	private function isInternalProperty(string $propertyName): bool {
 		$lowerPropertyName = strtolower($propertyName);
-		return in_array($lowerPropertyName, self::INTERNAL_PROPERTY_NAMES, true);
+		return in_array($lowerPropertyName, self::explorationTable(key: 'internalPropertyNames'), true);
 	}//end isInternalProperty()
 
 	/**
@@ -2143,11 +2045,8 @@ class SchemaService implements SchemaExplorationInterface {
 	 * @psalm-return 'string'|null
 	 */
 	private function getTypeFromFormat(?string $format): ?string {
-		if ($format === null || $format === '') {
-			return null;
-		}
-
-		if (in_array($format, self::STRING_FORMATS, true) === true) {
+		// Null and the empty string are no known format, so they fall through to null.
+		if (in_array($format, self::explorationTable(key: 'stringFormats'), true) === true) {
 			return 'string';
 		}
 
@@ -2199,7 +2098,7 @@ class SchemaService implements SchemaExplorationInterface {
 		}
 
 		// Unknown types fall back to string.
-		return self::JSON_TYPE_OF_PHP_TYPE[$phpType] ?? 'string';
+		return self::explorationTable(key: 'jsonTypeOfPhpType')[$phpType] ?? 'string';
 	}//end normalizeSingleType()
 
 
@@ -2371,7 +2270,7 @@ class SchemaService implements SchemaExplorationInterface {
 
 			$typeString = (string)$primaryType;
 
-			return ['type' => (self::ITEM_SCHEMA_TYPES[$typeString] ?? 'string')];
+			return ['type' => (self::explorationTable(key: 'itemSchemaTypes')[$typeString] ?? 'string')];
 		}//end if
 
 		return ['type' => 'string'];
@@ -2392,6 +2291,7 @@ class SchemaService implements SchemaExplorationInterface {
 	 *
 	 * @spec openspec/specs/schema-property-exploration/spec.md
 	 */
+	#[\Override]
 	public function updateSchemaFromExploration(int $schemaId, array $propertyUpdates): Schema {
 		$this->logger->info(
 			message: '[SchemaService] Updating schema ' . $schemaId . ' with ' . count($propertyUpdates) . ' property updates',
@@ -2439,4 +2339,19 @@ class SchemaService implements SchemaExplorationInterface {
 
 		return $updatedSchema;
 	}//end savedExploration()
+
+	/**
+	 * One table of schema-exploration-tables.json, read once per process.
+	 *
+	 * @param string $key The table's name.
+	 *
+	 * @return array<int|string, mixed>
+	 */
+	private static function explorationTable(string $key): array {
+		if (self::$explorationTables === null) {
+			self::$explorationTables = json_decode((string) file_get_contents(__DIR__.'/schema-exploration-tables.json'), true, 8, JSON_THROW_ON_ERROR);
+		}
+
+		return self::$explorationTables[$key];
+	}//end explorationTable()
 }//end class

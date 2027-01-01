@@ -42,23 +42,25 @@ use OCA\OpenRegister\Tests\Unit\Support\RegistersContainerServices;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Controller\RelationsController
- * @uses \OCA\OpenRegister\Controller\Support\RelationTypeLookup
- * @uses \OCA\OpenRegister\Controller\Support\RelationsCollaboration
- * @uses \OCA\OpenRegister\Controller\Support\RelationsControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\RelationsObjectLookup
- * @uses \OCA\OpenRegister\Controller\Support\RelationsPlatform
- * @uses \OCA\OpenRegister\Controller\Support\RelationsRecords
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- */
+#[CoversClass(\OCA\OpenRegister\Controller\RelationsController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RelationTypeLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RelationsCollaboration::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RelationsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RelationsObjectLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RelationsPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RelationsRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\RelationTimeline::class)]
 class RelationsControllerA24GoldenTest extends TestCase {
 	use RegistersContainerServices;
 
@@ -319,6 +321,11 @@ class RelationsControllerA24GoldenTest extends TestCase {
 			$this->throwException(new RuntimeException('db down'))
 		);
 		$this->notes->expects($this->never())->method('getNotesForObject');
+		// The failing read's message reaches the server log, not the response.
+		$this->logger->expects($this->once())->method('error')->with(
+			$this->stringContains('Failed to list the relations of an object: db down'),
+			$this->arrayHasKey('exception')
+		);
 
 		$outcomes = [];
 		foreach (range(1, 4) as $call) {
@@ -331,7 +338,7 @@ class RelationsControllerA24GoldenTest extends TestCase {
 				[404, ['error' => 'Object not found']],
 				[404, ['error' => 'Object not found']],
 				[409, ['message' => 'Identifier "slug-3" matches more than one object in this register and schema', 'error' => 'ambiguous-identifier']],
-				[500, ['error' => 'db down']],
+				[500, ['error' => 'Internal server error']],
 			],
 			$outcomes
 		);

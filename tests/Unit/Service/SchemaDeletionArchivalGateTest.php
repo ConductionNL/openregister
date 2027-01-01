@@ -51,7 +51,9 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Exception\ArchivalImmutableException;
 use OCA\OpenRegister\Service\SchemaDeletionService;
+use OCA\OpenRegister\Service\SchemaDefinitionMappers;
 use OCA\OpenRegister\Service\SchemaDeletionStores;
+use OCA\OpenRegister\Service\SchemaObjectPorts;
 use OCA\OpenRegister\Service\SchemaTeardownOverride;
 use OCP\IDBConnection;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -128,9 +130,9 @@ class SchemaDeletionArchivalGateTest extends TestCase {
 		$this->auditTrailMapper = $this->createMock(AuditTrailMapper::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
-		$this->service = new SchemaDeletionService(
+		$this->service = \OCA\OpenRegister\Tests\Unit\Service\Support\SchemaDeletionServices::make(
 			$this->db,
-			new SchemaDeletionStores(new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->magicMapper), $this->auditTrailMapper),
+			new SchemaDeletionStores(objects: new SchemaObjectPorts(tables: $this->magicMapper, reader: $this->magicMapper, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess()), definitions: new SchemaDefinitionMappers(registerMapper: $this->registerMapper, schemaMapper: $this->schemaMapper), auditTrailMapper: $this->auditTrailMapper),
 			$this->logger
 		);
 
@@ -198,7 +200,7 @@ class SchemaDeletionArchivalGateTest extends TestCase {
 		$object->setObject(['reference' => 'CASE-001']);
 
 		$this->magicMapper->method('findAllInRegisterSchemaTable')->willReturn([$object]);
-		$this->magicMapper->method('deleteObjectsBySchema')->willReturn(1);
+		$this->magicMapper->method($this->matchesRegularExpression('/^(soft|hard)DeleteAllIn$/'))->willReturn(1);
 
 	}//end stubOnePopulatedTable()
 
@@ -213,7 +215,7 @@ class SchemaDeletionArchivalGateTest extends TestCase {
 	public function testBulkSchemaDeleteRefusesAnArchivalSchema(): void {
 		$this->stubOnePopulatedTable($this->makeSchema(archival: true));
 
-		$this->magicMapper->expects($this->never())->method('deleteObjectsBySchema');
+		$this->magicMapper->expects($this->never())->method($this->matchesRegularExpression('/^(soft|hard)DeleteAllIn$/'));
 		$this->auditTrailMapper->expects($this->never())->method('recordObjectEvent');
 
 		$this->expectException(ArchivalImmutableException::class);
@@ -252,7 +254,7 @@ class SchemaDeletionArchivalGateTest extends TestCase {
 	public function testBulkSoftDeleteIsRefusedAsWell(): void {
 		$this->stubOnePopulatedTable($this->makeSchema(archival: true));
 
-		$this->magicMapper->expects($this->never())->method('deleteObjectsBySchema');
+		$this->magicMapper->expects($this->never())->method($this->matchesRegularExpression('/^(soft|hard)DeleteAllIn$/'));
 
 		$this->expectException(ArchivalImmutableException::class);
 
@@ -288,7 +290,7 @@ class SchemaDeletionArchivalGateTest extends TestCase {
 		$this->stubOnePopulatedTable($schema);
 
 		$this->db->expects($this->never())->method('beginTransaction');
-		$this->magicMapper->expects($this->never())->method('deleteObjectsBySchema');
+		$this->magicMapper->expects($this->never())->method($this->matchesRegularExpression('/^(soft|hard)DeleteAllIn$/'));
 		$this->magicMapper->expects($this->never())->method('dropTable');
 		$this->schemaMapper->expects($this->never())->method('delete');
 

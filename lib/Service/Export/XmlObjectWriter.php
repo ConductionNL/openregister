@@ -101,7 +101,7 @@ final class XmlObjectWriter {
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-system-must-support-structured-export-to-csv-excel-xlsx-json-xml-and-ods-formats
 	 */
 	public static function isElementName(string $name): bool {
-		return preg_match('/^[A-Za-z_][A-Za-z0-9._-]*$/', $name) === 1;
+		return preg_match('/^[A-Za-z_][A-Za-z0-9._-]*$/D', $name) === 1;
 	}//end isElementName()
 
 	/**
@@ -123,7 +123,7 @@ final class XmlObjectWriter {
 			}
 
 			foreach ($row as $name => $value) {
-				$this->writeProperty(xml: $xml, name: (string)$name, value: $value);
+				$this->writeProperty(xml: $xml, property: new XmlNamedValue(name: (string)$name, value: $value));
 			}
 		}
 
@@ -133,37 +133,35 @@ final class XmlObjectWriter {
 	/**
 	 * One property: repeated elements for a list, one element otherwise.
 	 *
-	 * @param XMLWriter $xml   The writer.
-	 * @param string    $name  The property name.
-	 * @param mixed     $value The value.
+	 * @param XMLWriter     $xml      The writer.
+	 * @param XmlNamedValue $property The property name and its value.
 	 *
 	 * @return void
 	 */
-	private function writeProperty(XMLWriter $xml, string $name, mixed $value): void {
-		$value = $this->plain(value: $value);
+	private function writeProperty(XMLWriter $xml, XmlNamedValue $property): void {
+		$value = $this->plain(value: $property->value);
 		if (is_array($value) === true && $value !== [] && array_is_list($value) === true) {
 			foreach ($value as $entry) {
-				$this->writeElement(xml: $xml, name: $name, value: $entry);
+				$this->writeElement(xml: $xml, element: $property->withValue(value: $entry));
 			}
 
 			return;
 		}
 
-		$this->writeElement(xml: $xml, name: $name, value: $value);
+		$this->writeElement(xml: $xml, element: $property->withValue(value: $value));
 	}//end writeProperty()
 
 	/**
 	 * One element holding one value.
 	 *
-	 * @param XMLWriter $xml   The writer.
-	 * @param string    $name  The element's property name.
-	 * @param mixed     $value The value.
+	 * @param XMLWriter     $xml     The writer.
+	 * @param XmlNamedValue $element The element's property name and its value.
 	 *
 	 * @return void
 	 */
-	private function writeElement(XMLWriter $xml, string $name, mixed $value): void {
-		$this->startNamed(xml: $xml, name: $name);
-		$this->writeValue(xml: $xml, value: $this->plain(value: $value));
+	private function writeElement(XMLWriter $xml, XmlNamedValue $element): void {
+		$this->startNamed(xml: $xml, name: $element->name);
+		$this->writeValue(xml: $xml, value: $this->plain(value: $element->value));
 		$xml->endElement();
 	}//end writeElement()
 
@@ -176,39 +174,56 @@ final class XmlObjectWriter {
 	 * @return void
 	 */
 	private function writeValue(XMLWriter $xml, mixed $value): void {
+		if (is_array($value) === false) {
+			$this->writeScalar(xml: $xml, value: $value);
+			return;
+		}
+
+		if ($value !== [] && array_is_list($value) === true) {
+			$this->writeListItems(xml: $xml, entries: $value);
+			return;
+		}
+
+		foreach ($value as $childName => $childValue) {
+			$this->writeProperty(xml: $xml, property: new XmlNamedValue(name: (string)$childName, value: $childValue));
+		}
+	}//end writeValue()
+
+	/**
+	 * Write a list inside a list: its entries cannot repeat the parent's name, so each is a list item.
+	 *
+	 * @param XMLWriter    $xml     The writer.
+	 * @param list<mixed>  $entries The entries.
+	 *
+	 * @return void
+	 */
+	private function writeListItems(XMLWriter $xml, array $entries): void {
+		foreach ($entries as $entry) {
+			$this->writeElement(xml: $xml, element: new XmlNamedValue(name: self::LIST_ITEM_ELEMENT, value: $entry));
+		}
+	}//end writeListItems()
+
+	/**
+	 * Write a null, boolean or other scalar value.
+	 *
+	 * @param XMLWriter $xml   The writer.
+	 * @param mixed     $value The value, not an array.
+	 *
+	 * @return void
+	 */
+	private function writeScalar(XMLWriter $xml, mixed $value): void {
 		if ($value === null) {
 			$xml->writeAttribute('xsi:nil', 'true');
 			return;
 		}
 
-		if ($value === true) {
-			$xml->text('true');
+		if (is_bool($value) === true) {
+			$xml->text(var_export($value, true));
 			return;
 		}
 
-		if ($value === false) {
-			$xml->text('false');
-			return;
-		}
-
-		if (is_array($value) === false) {
-			$xml->text($this->text(value: (string)$value));
-			return;
-		}
-
-		if ($value !== [] && array_is_list($value) === true) {
-			// A list inside a list: its entries cannot repeat the parent's name.
-			foreach ($value as $entry) {
-				$this->writeElement(xml: $xml, name: self::LIST_ITEM_ELEMENT, value: $entry);
-			}
-
-			return;
-		}
-
-		foreach ($value as $childName => $childValue) {
-			$this->writeProperty(xml: $xml, name: (string)$childName, value: $childValue);
-		}
-	}//end writeValue()
+		$xml->text($this->text(value: (string)$value));
+	}//end writeScalar()
 
 	/**
 	 * Open the element for a property: its own name when valid, else `<property name="...">`.

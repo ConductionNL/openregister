@@ -15,6 +15,7 @@ The system SHALL register `FormsProvider` with id='forms', group='workflow', req
 
 - **WHEN** `IntegrationRegistry::getEnabled()` is called with Forms installed
 - **THEN** the result MUST include the provider with `id='forms'`, `group='workflow'`, `storageStrategy='link-table'`
+- @e2e exclude a provider method's return value with no screen of its own; asserted by LeafProvidersMetadataTest::testGreenfieldProviderContract (forms row: id forms, group workflow, required app forms, storage link-table, enabled with Forms installed)
 
 ### Requirement: Two Link Modes
 
@@ -25,6 +26,7 @@ The integration SHALL support (a) linking individual responses and (b) form-mapp
 - **WHEN** user picks an existing response and clicks "Link"
 - **THEN** `openregister_form_links` row type `response_link` MUST be created
 - **AND** the response MUST appear in the tab
+- @e2e exclude a service rule with no screen of its own; asserted by phpunit:Service\FormLinkServiceLinkWritesTest::testLinkSubmissionToInsertsASubmissionRow (a link row is created for the form and submission) and Service\FormLinkServiceTest::testGetLinkedFormsGroupsSubmissionsUnderParent (the submission is listed under its form in the tab)
 
 #### Scenario: Form-mapping auto-link
 
@@ -68,4 +70,5 @@ Response rendering SHALL be read-only. Editing delegates to NC Forms.
 
 - **WHEN** `FormsProvider::requiresPermission()` is called
 - **THEN** the system MUST return `null` so access inherits from object RBAC and Forms app access
+- @e2e exclude a provider method's return value with no screen of its own; asserted by LeafProvidersMetadataTest::testGreenfieldProviderContract (requiresPermission is null for every leaf, forms included)
 

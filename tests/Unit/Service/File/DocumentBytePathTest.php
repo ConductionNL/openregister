@@ -11,22 +11,22 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
 /**
  * Scans lib/ for local-path access to file bytes.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class DocumentBytePathTest extends TestCase {
 
 	/**
@@ -40,7 +40,9 @@ class DocumentBytePathTest extends TestCase {
 	 * @var array<string, string>
 	 */
 	private const ALLOWED = [
-		'Service/Configuration/ConfigurationServiceRegistrar.php' => 'builds the appdata_openregister configuration cache path, which holds no documents',
+		'Service/Configuration/ConfigurationServiceFactories.php' => 'builds the appdata_openregister configuration cache path, which holds no documents',
+		'Middleware/Support/LeanBaseCopy.php' => 'caches a stripped copy of lib/base.php under the data directory for the lean entry (ADR-015), which holds no documents',
+		'Middleware/Support/LeanServerRoot.php' => 'caches a config file with OC::$SERVERROOT written out beside that copy for the lean entry (ADR-015), which holds no documents',
 	];
 
 	/**
@@ -95,7 +97,7 @@ class DocumentBytePathTest extends TestCase {
 	}//end testTheScanFindsAShortcut()
 
 	public function testTheAllowedFileStillHoldsItsShortcut(): void {
-		$source = (string)file_get_contents(dirname(__DIR__, 4) . '/lib/Service/Configuration/ConfigurationServiceRegistrar.php');
+		$source = (string)file_get_contents(dirname(__DIR__, 4) . '/lib/Service/Configuration/ConfigurationServiceFactories.php');
 
 		$this->assertStringContainsString("'datadirectory'", $source, 'the exception is stale: remove it from ALLOWED');
 	}//end testTheAllowedFileStillHoldsItsShortcut()

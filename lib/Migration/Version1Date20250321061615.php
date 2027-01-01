@@ -33,6 +33,61 @@ use OCP\Migration\SimpleMigrationStep;
 
 class Version1Date20250321061615 extends SimpleMigrationStep {
 	/**
+	 * Options of a nullable string column of 255 characters.
+	 */
+	private const STRING_255 = ['notnull' => false, 'length' => 255];
+
+	/**
+	 * Options of a nullable column.
+	 */
+	private const NULLABLE = ['notnull' => false];
+
+	/**
+	 * Slug, owning Nextcloud user, application, organisation, authorization rules and deletion timestamp,
+	 * shared by schemas and registers.
+	 */
+	private const OWNED_COLUMNS = [
+		['slug', Types::STRING, self::STRING_255],
+		['owner', Types::STRING, self::STRING_255],
+		['application', Types::STRING, self::STRING_255],
+		['organisation', Types::STRING, self::STRING_255],
+		['authorization', Types::JSON, self::NULLABLE],
+		['deleted', Types::DATETIME, self::NULLABLE],
+	];
+
+	/**
+	 * The columns each table gets when it does not have them yet, in the order they are added.
+	 *
+	 * Objects: organisation, application, validation rules, deletion details, geo data and retention data.
+	 * Audit trails: object, register and schema identifiers, the organisation identifier (OIN, RSIN, KVK, etc.)
+	 * and its type, the processing activity, confidentiality level and retention period.
+	 */
+	private const NEW_COLUMNS = [
+		'openregister_objects'      => [
+			['organisation', Types::STRING, self::STRING_255],
+			['application', Types::STRING, self::STRING_255],
+			['validation', Types::JSON, self::NULLABLE],
+			['deleted', Types::JSON, self::NULLABLE],
+			['geo', Types::JSON, self::NULLABLE],
+			['retention', Types::JSON, self::NULLABLE],
+		],
+		'openregister_schemas'      => self::OWNED_COLUMNS,
+		'openregister_registers'    => self::OWNED_COLUMNS,
+		'openregister_audit_trails' => [
+			['object_uuid', Types::STRING, self::STRING_255],
+			['register_uuid', Types::STRING, self::STRING_255],
+			['schema_uuid', Types::STRING, self::STRING_255],
+			['organisation_id', Types::STRING, self::STRING_255],
+			['organisation_id_type', Types::STRING, ['notnull' => false, 'length' => 50]],
+			['processing_activity_id', Types::STRING, self::STRING_255],
+			['processing_activity_url', Types::STRING, self::STRING_255],
+			['processing_id', Types::STRING, self::STRING_255],
+			['confidentiality', Types::STRING, self::STRING_255],
+			['retention_period', Types::STRING, self::STRING_255],
+		],
+	];
+
+	/**
 	 * Pre-schema change operations.
 	 *
 	 * @param IOutput $output Output interface for migration progress
@@ -41,6 +96,7 @@ class Version1Date20250321061615 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function preSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		// No pre-schema changes required.
 	}//end preSchemaChange()
@@ -54,54 +110,13 @@ class Version1Date20250321061615 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
 
-		$string255 = ['notnull' => false, 'length' => 255];
-		$nullable  = ['notnull' => false];
-
-		// Organisation, application, validation rules, deletion details, geo data and retention data.
-		$this->addMissingColumns(
-			table: $schema->getTable('openregister_objects'),
-			columns: [
-				['organisation', Types::STRING, $string255],
-				['application', Types::STRING, $string255],
-				['validation', Types::JSON, $nullable],
-				['deleted', Types::JSON, $nullable],
-				['geo', Types::JSON, $nullable],
-				['retention', Types::JSON, $nullable],
-			]
-		);
-
-		// Slug, owning Nextcloud user, application, organisation, authorization rules and deletion timestamp.
-		$ownedColumns = [
-			['slug', Types::STRING, $string255],
-			['owner', Types::STRING, $string255],
-			['application', Types::STRING, $string255],
-			['organisation', Types::STRING, $string255],
-			['authorization', Types::JSON, $nullable],
-			['deleted', Types::DATETIME, $nullable],
-		];
-		$this->addMissingColumns(table: $schema->getTable('openregister_schemas'), columns: $ownedColumns);
-		$this->addMissingColumns(table: $schema->getTable('openregister_registers'), columns: $ownedColumns);
-
-		// Object, register and schema identifiers, the organisation identifier (OIN, RSIN, KVK, etc.)
-		// and its type, the processing activity, confidentiality level and retention period.
-		$this->addMissingColumns(
-			table: $schema->getTable('openregister_audit_trails'),
-			columns: [
-				['object_uuid', Types::STRING, $string255],
-				['register_uuid', Types::STRING, $string255],
-				['schema_uuid', Types::STRING, $string255],
-				['organisation_id', Types::STRING, $string255],
-				['organisation_id_type', Types::STRING, ['notnull' => false, 'length' => 50]],
-				['processing_activity_id', Types::STRING, $string255],
-				['processing_activity_url', Types::STRING, $string255],
-				['processing_id', Types::STRING, $string255],
-				['confidentiality', Types::STRING, $string255],
-				['retention_period', Types::STRING, $string255],
-			]
-		);
+		foreach (self::NEW_COLUMNS as $tableName => $columns) {
+			$this->addMissingColumns(table: $schema->getTable($tableName), columns: $columns);
+		}
 
 		// Drop the openregister_object_audit_logs table as it is no longer used.
 		if ($schema->hasTable('openregister_object_audit_logs') === true) {
@@ -139,6 +154,7 @@ class Version1Date20250321061615 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		// No post-schema changes required.
 	}//end postSchemaChange()

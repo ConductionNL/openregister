@@ -106,6 +106,7 @@ class FlowTimerWorker extends TimedJob {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-the-sweep-is-bounded-to-due-work-by-index-not-by-a-page-of-candidates
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		try {
 			$now = DateTimeImmutable::createFromInterface($this->time->getDateTime());

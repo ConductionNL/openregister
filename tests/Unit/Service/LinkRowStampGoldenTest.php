@@ -45,6 +45,9 @@ use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -67,28 +70,34 @@ if (class_exists('OCA\\Bookmarks\\Db\\Bookmark') === false) {
  * inserted entity plus the fields marked updated, compared with
  * tests/Unit/Service/fixtures/link-row-stamp-golden.json.
  * Run with UPDATE_GOLDEN=1 to re-record.
- *
- * @covers \OCA\OpenRegister\Service\DeckLinkService
- * @covers \OCA\OpenRegister\Service\MapLinkService
- * @covers \OCA\OpenRegister\Service\PollLinkService
- * @covers \OCA\OpenRegister\Service\BookmarkLinkService
- * @covers \OCA\OpenRegister\Service\CospendLinkService
- * @covers \OCA\OpenRegister\Service\PhotoLinkService
- * @covers \OCA\OpenRegister\Service\LinkTarget
- * @uses   \OCA\OpenRegister\Db\DeckLink
- * @uses   \OCA\OpenRegister\Db\MapLink
- * @uses   \OCA\OpenRegister\Db\PollLink
- * @uses   \OCA\OpenRegister\Db\BookmarkLink
- * @uses   \OCA\OpenRegister\Db\CospendEntryKey
- * @uses   \OCA\OpenRegister\Db\CospendLink
- * @uses   \OCA\OpenRegister\Db\PhotoLink
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Service\BookmarkDraft
- * @uses \OCA\OpenRegister\Service\AlbumLinkRun
- * @uses \OCA\OpenRegister\Service\CospendProjectDraft
- * @uses \OCA\OpenRegister\Service\LinkServiceRuntime
- * @uses \OCA\OpenRegister\Service\PollIdentity
  */
+#[CoversClass(\OCA\OpenRegister\Service\DeckLinkService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\MapLinkService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\PollLinkService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\PollRecordWriter::class)]
+#[CoversClass(\OCA\OpenRegister\Service\PollRowReader::class)]
+#[CoversClass(\OCA\OpenRegister\Service\BookmarkLinkService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\CospendLinkService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\PhotoLinkService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\LinkTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DeckLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MapLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\PollLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\BookmarkLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CospendEntryKey::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CospendLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\PhotoLink::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\BookmarkDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AlbumLinkRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CospendProjectDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PollIdentity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\BookmarkPeerMappers::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\BookmarkRows::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\CospendTables::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\DeckCardFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\PhotoAlbumReader::class)]
 class LinkRowStampGoldenTest extends TestCase {
 
 	/**
@@ -126,9 +135,8 @@ class LinkRowStampGoldenTest extends TestCase {
 	 * @param int $schemaId Schema id.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider schemas
 	 */
+	#[DataProvider('schemas')]
 	public function testLinkCardGolden(int $schemaId): void {
 		$mapper = $this->mapper(DeckLinkMapper::class, 'findByObjectAndCard');
 		$card = new class {
@@ -169,9 +177,8 @@ class LinkRowStampGoldenTest extends TestCase {
 	 * @param int $schemaId Schema id.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider schemas
 	 */
+	#[DataProvider('schemas')]
 	public function testLinkPoiGolden(int $schemaId): void {
 		$favorites = new class {
 			public function getFavoriteFromDB(int $id, string $uid): array {
@@ -198,11 +205,10 @@ class LinkRowStampGoldenTest extends TestCase {
 	 * @param int $schemaId Schema id.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider schemas
 	 */
+	#[DataProvider('schemas')]
 	public function testLinkPollGolden(int $schemaId): void {
-		$row = ['id' => 5, 'title' => 'When?', 'type' => 'datePoll', 'expire' => 1767225600, 'owner' => 'bob', 'deleted' => 0];
+		$row = ['id' => 5, 'title' => 'When?', 'type' => 'datePoll', 'expire' => 1767225600, 'owner' => 'alice', 'deleted' => 0];
 		$service = new PollLinkService(
 			$this->mapper(PollLinkMapper::class, 'findByObjectAndPoll'),
 			$this->db($row),
@@ -222,9 +228,8 @@ class LinkRowStampGoldenTest extends TestCase {
 	 * @param int $schemaId Schema id.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider schemas
 	 */
+	#[DataProvider('schemas')]
 	public function testLinkBookmarkGolden(int $schemaId): void {
 		$bookmark = new class {
 			public function getUserId(): string {
@@ -250,9 +255,8 @@ class LinkRowStampGoldenTest extends TestCase {
 	 * @param int $schemaId Schema id.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider schemas
 	 */
+	#[DataProvider('schemas')]
 	public function testCreateAndLinkBookmarkGolden(int $schemaId): void {
 		$service = $this->bookmarkService(null);
 
@@ -282,9 +286,8 @@ class LinkRowStampGoldenTest extends TestCase {
 	 * @param int    $schemaId Schema id.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cospendScenarios
 	 */
+	#[DataProvider('cospendScenarios')]
 	public function testCospendLinkGolden(string $flow, int $schemaId): void {
 		$projects = new class {
 			public function createProject(...$args): string {
@@ -316,9 +319,8 @@ class LinkRowStampGoldenTest extends TestCase {
 	 * @param int $schemaId Schema id.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider schemas
 	 */
+	#[DataProvider('schemas')]
 	public function testPhotoLinkGolden(int $schemaId): void {
 		$album = new class {
 			public function getId(): int {
@@ -327,6 +329,10 @@ class LinkRowStampGoldenTest extends TestCase {
 
 			public function getTitle(): string {
 				return 'Summer 2026';
+			}
+
+			public function getUserId(): string {
+				return 'alice';
 			}
 
 			public function getLastAddedPhoto(): int {

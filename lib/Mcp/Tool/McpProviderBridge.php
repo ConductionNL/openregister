@@ -32,6 +32,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Mcp\Tool;
 
+use OCA\OpenRegister\Mcp\IAgentAwareMcpToolProvider;
 use OCA\OpenRegister\Mcp\IMcpToolProvider;
 use OCA\OpenRegister\Mcp\Service\Mcp\McpAnnotationValidator;
 use Psr\Log\LoggerInterface;
@@ -135,6 +136,7 @@ class McpProviderBridge implements ToolInterface {
 	 *
 	 * @spec openspec/specs/ai-mcp/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		// ToolInterface getName is used as the LLM-facing identifier of the
 		// tool group. Use the appId so all MCP tools under one app cluster.
@@ -148,6 +150,7 @@ class McpProviderBridge implements ToolInterface {
 	 *
 	 * @spec openspec/specs/ai-mcp/spec.md
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return 'MCP-bridged tools from the ' . $this->provider->getAppId() . ' app.';
 	}//end getDescription()
@@ -181,6 +184,7 @@ class McpProviderBridge implements ToolInterface {
 	 * @spec openspec/specs/ai-mcp/spec.md
 	 *   (Requirement: REQ-DERIVED-002 — Both serving surfaces are fed from one derivation)
 	 */
+	#[\Override]
 	public function getFunctions(): array {
 		$functions = [];
 		foreach ($this->provider->getTools() as $descriptor) {
@@ -264,20 +268,32 @@ class McpProviderBridge implements ToolInterface {
 	 * @spec openspec/specs/ai-mcp/spec.md
 	 */
 	private function sanitiseSchema(array $schema): array {
-		if (isset($schema['type']) === true && is_array($schema['type']) === true) {
-			$schema['type'] = $this->collapseType(types: $schema['type']);
-		}
-
-		if (isset($schema['properties']) === true && is_array($schema['properties']) === true) {
+		$schema = $this->collapsed(node: $schema);
+		if (is_array(($schema['properties'] ?? null)) === true) {
 			foreach ($schema['properties'] as $name => $prop) {
-				if (is_array($prop) === true && isset($prop['type']) === true && is_array($prop['type']) === true) {
-					$schema['properties'][$name]['type'] = $this->collapseType(types: $prop['type']);
+				if (is_array($prop) === true) {
+					$schema['properties'][$name] = $this->collapsed(node: $prop);
 				}
 			}
 		}
 
 		return $schema;
 	}//end sanitiseSchema()
+
+	/**
+	 * A schema node with a nullable type list collapsed into one string type.
+	 *
+	 * @param array<string,mixed> $node The schema or one of its properties.
+	 *
+	 * @return array<string,mixed> The node, its `type` collapsed when it was a list.
+	 */
+	private function collapsed(array $node): array {
+		if (isset($node['type']) === true && is_array($node['type']) === true) {
+			$node['type'] = $this->collapseType(types: $node['type']);
+		}
+
+		return $node;
+	}//end collapsed()
 
 	/**
 	 * Collapse a JSON-Schema nullable type array into a single string.
@@ -308,7 +324,11 @@ class McpProviderBridge implements ToolInterface {
 	 * @return array<string,mixed> MCP-shaped response or error envelope.
 	 *
 	 * @spec openspec/specs/ai-mcp/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) ToolInterface::executeFunction() passes the user
+	 *     id; this tool runs as the request user.
 	 */
+	#[\Override]
 	public function executeFunction(string $functionName, array $parameters, ?string $userId = null): array {
 		// Resolve the safe function name back to the original MCP id.
 		$mcpId = $this->resolveMcpId(functionName: $functionName);
@@ -327,11 +347,7 @@ class McpProviderBridge implements ToolInterface {
 	 * @return array<string,mixed> The error envelope.
 	 */
 	private function unknownFunction(string $functionName): array {
-		return [
-			'isError' => true,
-			'error' => 'unknown_function',
-			'message' => "No MCP tool registered for function: {$functionName}",
-		];
+		return McpToolErrorEnvelope::of(code: 'unknown_function', message: "No MCP tool registered for function: {$functionName}");
 	}//end unknownFunction()
 
 	/**
@@ -346,17 +362,17 @@ class McpProviderBridge implements ToolInterface {
 		$this->logForward(call: $call, mcpId: $mcpId);
 
 		try {
+			if ($this->provider instanceof IAgentAwareMcpToolProvider) {
+				$this->provider->setAgent($this->agent);
+			}
+
 			return $this->provider->invokeTool($mcpId, $call->parameters);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'[McpProviderBridge] Provider invocation failed',
 				['function' => $call->functionName, 'mcpId' => $mcpId, 'error' => $e->getMessage()]
 			);
-			return [
-				'isError' => true,
-				'error' => 'internal_error',
-				'message' => $e->getMessage(),
-			];
+			return McpToolErrorEnvelope::of(code: 'internal_error', message: $e->getMessage());
 		}
 	}//end forward()
 
@@ -371,12 +387,21 @@ class McpProviderBridge implements ToolInterface {
 	private function logForward(ToolCall $call, string $mcpId): void {
 		$this->logger->debug(
 			'[McpProviderBridge] Forwarding LLM call to MCP provider',
-			['function' => $call->functionName, 'mcpId' => $mcpId, 'appId' => $this->provider->getAppId()]
+			[
+				'function' => $call->functionName,
+				'mcpId' => $mcpId,
+				'appId' => $this->provider->getAppId(),
+				'agent' => $this->agent?->getId(),
+			]
 		);
 	}//end logForward()
 
 	/**
 	 * Attach the active agent context.
+	 *
+	 * Handed to the provider before each call when it implements
+	 * IAgentAwareMcpToolProvider, so provider tools get the agent context
+	 * AbstractTool tools get.
 	 *
 	 * @param \OCA\OpenRegister\Mcp\Db\Agent|null $agent Acting agent or null.
 	 *
@@ -384,6 +409,7 @@ class McpProviderBridge implements ToolInterface {
 	 *
 	 * @spec openspec/specs/ai-mcp/spec.md
 	 */
+	#[\Override]
 	public function setAgent(?\OCA\OpenRegister\Mcp\Db\Agent $agent): void {
 		$this->agent = $agent;
 	}//end setAgent()
@@ -425,7 +451,7 @@ class McpProviderBridge implements ToolInterface {
 		// executeFunction() still returns the array for direct callers (the MCP server).
 		$encoded = json_encode($result);
 		if ($encoded === false) {
-			return '{"isError":true,"error":"encode_failed","message":"Tool result could not be encoded."}';
+			return (string)json_encode(McpToolErrorEnvelope::of(code: 'encode_failed', message: 'Tool result could not be encoded.'));
 		}
 
 		return $encoded;

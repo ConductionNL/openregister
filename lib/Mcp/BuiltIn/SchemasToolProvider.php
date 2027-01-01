@@ -30,11 +30,10 @@ namespace OCA\OpenRegister\Mcp\BuiltIn;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Service\AuthorizationAuditService;
+use OCA\OpenRegister\Kernel\Contracts\Core\DefinitionManageRightsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaAccessChangeLogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaAuthorizationRulesInterface;
 use OCA\OpenRegister\Service\AuthorizationChange;
-use OCA\OpenRegister\Service\Rbac\DefinitionWriteRightsInterface;
-use OCA\OpenRegister\Service\Rbac\RbacChecks;
-use OCA\OpenRegister\Service\Rbac\RbacRuleChecks;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -59,47 +58,28 @@ class SchemasToolProvider extends AbstractBuiltInToolProvider {
 	/**
 	 * Constructor
 	 *
-	 * @param SchemaMapperInterface          $schemaMapper Schema database mapper
-	 * @param DefinitionWriteRightsInterface $rights       The rights of the signed-in user
-	 * @param AuthorizationAuditService      $audit        Logs authorization changes, as the schema routes do
-	 * @param LoggerInterface                $logger       Notes an audit entry that could not be written
+	 * @param SchemaMapperInterface             $schemaMapper Schema database mapper
+	 * @param DefinitionManageRightsInterface   $rights       The rights of the signed-in user
+	 * @param SchemaAccessChangeLogInterface    $audit        Logs authorization changes, as the schema routes do
+	 * @param LoggerInterface                   $logger       Notes an audit entry that could not be written
+	 * @param SchemaAuthorizationRulesInterface $rules        The authorization rules the schema routes apply
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemaMapper,
-		private readonly DefinitionWriteRightsInterface $rights,
-		private readonly AuthorizationAuditService $audit,
+		private readonly DefinitionManageRightsInterface $rights,
+		private readonly SchemaAccessChangeLogInterface $audit,
 		private readonly LoggerInterface $logger,
+		private readonly SchemaAuthorizationRulesInterface $rules,
 	) {
 	}//end __construct()
 
 	/**
-	 * The tool definitions.
+	 * The tool descriptors, in a JSON file beside this provider; the action and paging
+	 * properties there match CrudToolSchema.
 	 *
-	 * @var array<int, array<string, mixed>>
+	 * @var string
 	 */
-	protected const TOOLS = [
-		[
-			'id' => self::TOOL_ID,
-			'name' => 'schemas',
-			'description' => 'Manage schemas (data definitions that describe the structure of objects)',
-			'inputSchema' => [
-				'type' => 'object',
-				'properties' => [
-					...CrudToolSchema::ACTION,
-					'id' => [
-						'type' => 'integer',
-						'description' => 'Schema ID (required for get, update, delete)',
-					],
-					'data' => [
-						'type' => 'object',
-						'description' => 'Schema fields (for create and update)',
-					],
-					...CrudToolSchema::PAGING,
-				],
-				'required' => ['action'],
-			],
-		],
-	];
+	protected const TOOLS_FILE = __DIR__ . '/schemas-mcp-tools.json';
 
 	/**
 	 * Invoke the schemas tool.
@@ -110,7 +90,11 @@ class SchemasToolProvider extends AbstractBuiltInToolProvider {
 	 * @return array<string, mixed> JSON-encodable result
 	 *
 	 * @throws InvalidArgumentException If action is unknown or required params missing
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The tool-provider contract passes the tool id;
+	 *     this provider serves one tool.
 	 */
+	#[\Override]
 	public function invokeTool(string $toolId, array $arguments): array {
 		$action = $arguments['action'] ?? null;
 
@@ -162,6 +146,7 @@ class SchemasToolProvider extends AbstractBuiltInToolProvider {
 	 */
 	private function getSchema(array $arguments): array {
 		$this->requireParam(arguments: $arguments, param: 'id');
+		// Stays global: the MCP tool's input carries no register to scope a slug by.
 		$schema = $this->schemaMapper->find($arguments['id']);
 		return $schema->jsonSerialize();
 	}//end getSchema()
@@ -197,18 +182,30 @@ class SchemasToolProvider extends AbstractBuiltInToolProvider {
 		$stored = $this->manageableSchema(id: $arguments['id']);
 		$this->refuseOrphanCleanupChange(schema: $stored, document: $arguments['data']);
 		$before = $stored->getAuthorization();
-		$data = $this->checkedBody(data: $this->withoutInternalKeys(data: $arguments['data']), old: $before);
-		unset($data['id'], $data['organisation'], $data['owner'], $data['created']);
-		$schema = $this->schemaMapper->updateFromArray(
-			id: $arguments['id'],
-			object: $data
-		);
+		$data   = $this->writableData(document: $arguments['data'], before: $before);
+		$schema = $this->schemaMapper->updateFromArray(id: $arguments['id'], object: $data);
 		if (array_key_exists('authorization', $data) === true) {
 			$this->auditAuthorizationChange(schema: $schema, before: $before);
 		}
 
 		return $schema->jsonSerialize();
 	}//end updateSchema()
+
+	/**
+	 * The fields of an update document that may be written: internal keys and the identity, organisation,
+	 * owner and creation fields left out, the authorization checked against the one before.
+	 *
+	 * @param array<string, mixed> $document The update document.
+	 * @param array|null           $before   The schema's authorization before the update.
+	 *
+	 * @return array<string, mixed> The fields to write.
+	 */
+	private function writableData(array $document, ?array $before): array {
+		$data = $this->checkedBody(data: $this->withoutInternalKeys(data: $document), old: $before);
+		unset($data['id'], $data['organisation'], $data['owner'], $data['created']);
+
+		return $data;
+	}//end writableData()
 
 	/**
 	 * Log a change to a schema's authorization; a failing audit never breaks the update.
@@ -220,14 +217,7 @@ class SchemasToolProvider extends AbstractBuiltInToolProvider {
 	 */
 	private function auditAuthorizationChange(Schema $schema, ?array $before): void {
 		try {
-			$this->audit->recordSchemaChange(
-				change: new AuthorizationChange(
-					entityId: (int)$schema->getId(),
-					entityTitle: $schema->getTitle() ?? '',
-					before: $before,
-					after: $schema->getAuthorization()
-				)
-			);
+			$this->audit->recordSchemaChange(change: self::authorizationChange(schema: $schema, before: $before));
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				message: '[SchemasToolProvider] Schema authorization change not written to the audit trail',
@@ -235,6 +225,23 @@ class SchemasToolProvider extends AbstractBuiltInToolProvider {
 			);
 		}
 	}//end auditAuthorizationChange()
+
+	/**
+	 * The audit record of a schema's authorization change.
+	 *
+	 * @param Schema     $schema The updated schema.
+	 * @param array|null $before The authorization before the update.
+	 *
+	 * @return AuthorizationChange The change, from before to the schema's authorization now.
+	 */
+	private static function authorizationChange(Schema $schema, ?array $before): AuthorizationChange {
+		return new AuthorizationChange(
+			entityId: (int)$schema->getId(),
+			entityTitle: $schema->getTitle() ?? '',
+			before: $before,
+			after: $schema->getAuthorization()
+		);
+	}//end authorizationChange()
 
 	/**
 	 * The fields without internal parameters, those starting with '_', as the REST routes drop them.
@@ -260,7 +267,7 @@ class SchemasToolProvider extends AbstractBuiltInToolProvider {
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function refuseOrphanCleanupChange(Schema $schema, array $document): void {
-		if (RbacRuleChecks::orphanCleanupFlag()->changedBy(schema: $schema, document: $document) === true && $this->rights->isAdmin() === false) {
+		if ($this->rules->changesOrphanCleanup(schema: $schema, document: $document) === true && $this->rights->isAdmin() === false) {
 			throw new InvalidArgumentException('Only an administrator can change orphanCleanup on a schema');
 		}
 	}//end refuseOrphanCleanupChange()
@@ -280,7 +287,7 @@ class SchemasToolProvider extends AbstractBuiltInToolProvider {
 	 *
 	 * @return array<string, mixed> Success message
 	 *
-	 * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	private function deleteSchema(array $arguments): array {
 		$this->requireParam(arguments: $arguments, param: 'id');
@@ -299,6 +306,7 @@ class SchemasToolProvider extends AbstractBuiltInToolProvider {
 	 * @throws RuntimeException When the user may not manage it
 	 */
 	private function manageableSchema(mixed $id): Schema {
+		// Stays global: the MCP update/delete input carries no register to scope a slug by.
 		$schema = $this->schemaMapper->find($id);
 		if ($this->rights->mayManage(authorization: $schema->getAuthorization()) === false) {
 			throw new RuntimeException('User does not have permission to manage this schema');
@@ -344,9 +352,8 @@ class SchemasToolProvider extends AbstractBuiltInToolProvider {
 	 * @throws RuntimeException When the block adds a crossing and the caller is not an administrator
 	 */
 	private function storedAuthorization(mixed $authorization, ?array $old): mixed {
-		$change = RbacRuleChecks::crossOrganisationMarkerChange();
-		$stored = $change->asStored(authorization: $authorization);
-		if ($change->widens(old: $old, new: $stored) === true && $this->rights->isAdmin() === false) {
+		$stored = $this->rules->authorizationAsStored(authorization: $authorization);
+		if ($this->rules->widensCrossOrganisation(old: $old, new: $stored) === true && $this->rights->isAdmin() === false) {
 			throw new RuntimeException('Only an administrator may let a rule read across organisations (crossOrganisation: true)');
 		}
 
@@ -363,7 +370,7 @@ class SchemasToolProvider extends AbstractBuiltInToolProvider {
 	 * @throws RuntimeException When an external grant has no end
 	 */
 	private function refuseOpenEndedExternalGrant(array $stored): void {
-		if (RbacChecks::externalGrants()->refusalFor($stored) !== null) {
+		if ($this->rules->externalGrantRefusal(authorization: $stored) !== null) {
 			throw new RuntimeException('An external grant needs an end date');
 		}
 	}//end refuseOpenEndedExternalGrant()

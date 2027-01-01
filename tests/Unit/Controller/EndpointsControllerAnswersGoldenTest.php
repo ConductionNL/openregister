@@ -20,6 +20,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -31,15 +33,14 @@ use Psr\Log\LoggerInterface;
  * service call, the logger messages and the response, and compares the
  * recording with fixtures/endpoints-answers-golden.json. Only the session user
  * `alice` is an administrator. Set UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Controller\EndpointsController
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Db\Endpoint
- * @uses \OCA\OpenRegister\Controller\Support\EndpointsControllerServices
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Db\EndpointLogScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\Controller\EndpointsController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Endpoint::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\EndpointsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EndpointLogScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class EndpointsControllerAnswersGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/endpoints-answers-golden.json';
 
@@ -100,7 +101,7 @@ class EndpointsControllerAnswersGoldenTest extends TestCase {
 		}
 
 		$logs = $this->createMock(EndpointLogMapper::class);
-		foreach (['findByEndpoint', 'findPageWithin', 'findAll', 'getStatistics', 'getStatisticsForEndpoint', 'countByEndpoint', 'count', 'countAll'] as $method) {
+		foreach (['findByEndpoint', 'findPageWithin', 'findAll', 'getStatistics', 'getStatisticsForEndpoint', 'countByEndpoint', 'countByEndpoints', 'count', 'countAll'] as $method) {
 			if (method_exists(EndpointLogMapper::class, $method) === false) {
 				continue;
 			}
@@ -111,10 +112,20 @@ class EndpointsControllerAnswersGoldenTest extends TestCase {
 					$args = [$scope->visibleIds, $scope->endpointId, $query->limit, $query->offset];
 				}
 
+				if ($method === 'findByEndpoint') {
+					[$endpointId, $query] = $args;
+					$args = [$endpointId, $query->limit, $query->offset];
+				}
+
 				$this->calls[] = ['endpointLogMapper.' . $method => $this->plain(args: $args)];
 				$this->failOn(fail: $fail);
 				if ($method === 'findPageWithin') {
 					return [[], 0];
+				}
+
+				// The log lists answer no rows, so their counts are 0 as count() of them was.
+				if (in_array($method, ['countAll', 'countByEndpoints'], true) === true) {
+					return 0;
 				}
 
 				return str_starts_with($method, 'count') === true ? 1 : (str_starts_with($method, 'get') === true ? ['total' => 1] : []);
@@ -177,7 +188,24 @@ class EndpointsControllerAnswersGoldenTest extends TestCase {
 	 * @return array<mixed>
 	 */
 	private function plain(array $args): array {
-		return array_map(fn ($arg) => $arg instanceof Endpoint ? ['endpoint' => $arg->getId()] : (is_object($arg) === true ? get_class($arg) : $arg), $args);
+		$plain = array_map(fn ($arg) => $arg instanceof Endpoint ? ['endpoint' => $arg->getId()] : (is_object($arg) === true ? get_class($arg) : $arg), $args);
+
+		return self::unmangled(data: $plain);
+	}
+
+	/**
+	 * An entity cast to an array mangles its non-public names by visibility, and
+	 * Entity's own fields change visibility between Nextcloud versions
+	 * (_fieldTypes is private on NC 32, protected later): compare bare names.
+	 *
+	 * @param array<mixed> $data
+	 *
+	 * @return array<mixed>
+	 */
+	private static function unmangled(array $data): array {
+		$keys = array_map(static fn ($key) => is_string($key) === true ? (string)preg_replace('/^\x00[^\x00]+\x00/', '', $key) : $key, array_keys($data));
+
+		return array_combine($keys, array_values($data));
 	}
 
 	/**
@@ -198,6 +226,11 @@ class EndpointsControllerAnswersGoldenTest extends TestCase {
 		}
 
 		$this->assertArrayHasKey($key, self::$golden);
-		$this->assertSame(self::$golden[$key], $actual);
+		$expected = self::$golden[$key];
+		if (is_array($expected['data'] ?? null) === true) {
+			$expected['data'] = self::unmangled(data: $expected['data']);
+		}
+
+		$this->assertSame($expected, $actual);
 	}
 }

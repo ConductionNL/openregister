@@ -24,12 +24,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Rbac\RoleBlockExpander;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\RoleBlockExpander
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\RoleBlockExpander::class)]
 class RoleBlockExpanderTest extends TestCase {
 
 	private const NOTHING = ['read' => [], 'create' => [], 'update' => [], 'delete' => []];
@@ -121,6 +120,45 @@ class RoleBlockExpanderTest extends TestCase {
 		$block = (new RoleBlockExpander($logger, 9))->expand(['read' => ['public'], 'roles' => ['editor' => ['staff']]], []);
 
 		$this->assertSame(['read' => ['public']], $block);
+	}
+
+	/**
+	 * A list renders one expansion per row: the same warning is logged once per
+	 * logger, while another schema, or another request's logger, logs its own.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	public function testTheSameWarningIsLoggedOncePerLogger(): void {
+		$logged = [];
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->method('warning')->willReturnCallback(
+			static function (string $message, array $context) use (&$logged): void {
+				$logged[] = [$message, $context['schemaId'], ($context['roleName'] ?? null)];
+			}
+		);
+
+		for ($row = 0; $row < 100; $row++) {
+			$block = (new RoleBlockExpander(logger: $logger, schemaId: 9))->expand(authorization: ['read' => ['public'], 'roles' => ['editor' => ['staff']]], definitions: []);
+			$this->assertSame(['read' => ['public']], $block);
+			(new RoleBlockExpander(logger: $logger, schemaId: 9))->expand(authorization: ['roles' => ['ghost' => ['staff']]], definitions: [['name' => 'viewer', 'actions' => ['read']]]);
+		}
+
+		(new RoleBlockExpander(logger: $logger, schemaId: 10))->expand(authorization: ['roles' => ['editor' => ['staff']]], definitions: []);
+		(new RoleBlockExpander(logger: $logger, schemaId: 9))->expand(authorization: ['roles' => ['other' => ['staff']]], definitions: [['name' => 'viewer', 'actions' => ['read']]]);
+
+		$this->assertSame(
+			[
+				['[PermissionHandler] Schema has role references but register has no role definitions', 9, null],
+				['[PermissionHandler] Unknown role name referenced in authorization', 9, 'ghost'],
+				['[PermissionHandler] Schema has role references but register has no role definitions', 10, null],
+				['[PermissionHandler] Unknown role name referenced in authorization', 9, 'other'],
+			],
+			$logged
+		);
+
+		$fresh = $this->createMock(LoggerInterface::class);
+		$fresh->expects($this->once())->method('warning');
+		(new RoleBlockExpander(logger: $fresh, schemaId: 9))->expand(authorization: ['roles' => ['editor' => ['staff']]], definitions: []);
 	}
 
 	public function testNoDefinitionsAndNothingElseGrantsNothing(): void {

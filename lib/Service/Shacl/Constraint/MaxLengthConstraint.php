@@ -1,0 +1,78 @@
+<?php
+
+/**
+ * OpenRegister MaxLengthConstraint
+ *
+ * Component sh:maxLength: the length of each value node.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Service\Shacl\Constraint
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git_id>
+ *
+ * @link https://OpenRegister.app
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Service\Shacl\Constraint;
+
+use EasyRdf\Literal;
+use EasyRdf\Resource;
+
+/**
+ * `sh:maxLength`: a value node longer than the bound, or a blank node, is a result.
+ *
+ * @spec openspec/changes/shacl-validation/tasks.md#task-2.4
+ */
+final class MaxLengthConstraint implements ConstraintComponent {
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
+	 */
+	#[\Override]
+	public function iri(): string {
+		return 'http://www.w3.org/ns/shacl#MaxLengthConstraintComponent';
+	}//end iri()
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
+	 */
+	#[\Override]
+	public function parameters(): array {
+		return ['http://www.w3.org/ns/shacl#maxLength'];
+	}//end parameters()
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @param ConstraintInput                                  $input      The data graph, the focus node and its value nodes.
+	 * @param array<string, array<int, array<string, string>>> $parameters The parameter values.
+	 *
+	 * @return array<int, Resource|Literal|null>
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
+	 */
+	#[\Override]
+	public function validate(ConstraintInput $input, array $parameters): array {
+		$maximum = (int)($parameters[$this->parameters()[0]][0]['value'] ?? 0);
+		$text    = new TermText();
+
+		return array_values(array_filter($input->values(), static fn (Resource|Literal $value): bool => ($text->length(node: $value) ?? INF) > $maximum));
+	}//end validate()
+}//end class

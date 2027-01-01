@@ -24,19 +24,19 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
-use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\ComplianceServiceBindings;
+use OCA\OpenRegister\Kernel\Contracts\AddressAllowlistsInterface;
 use OCA\OpenRegister\Service\Hardening\AllowedOriginsInterface;
 use OCA\OpenRegister\Service\Hardening\HardeningFloorsInterface;
 use OCA\OpenRegister\Service\Hardening\HardeningPolicy;
 use OCA\OpenRegister\Service\Hardening\ThrottledSurfaces;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class F12HardeningInterfaceBindingsTest extends TestCase {
 
 	/**
@@ -52,8 +52,9 @@ final class F12HardeningInterfaceBindingsTest extends TestCase {
 	 * @var array<class-string, array{class-string, class-string}>
 	 */
 	private const BINDINGS = [
-		AllowedOriginsInterface::class => [HardeningPolicy::class, ContractBindings::class],
-		HardeningFloorsInterface::class => [HardeningPolicy::class, ContractBindings::class],
+		AllowedOriginsInterface::class => [HardeningPolicy::class, ComplianceServiceBindings::class],
+		AddressAllowlistsInterface::class => [HardeningPolicy::class, ComplianceServiceBindings::class],
+		HardeningFloorsInterface::class => [HardeningPolicy::class, ComplianceServiceBindings::class],
 	];
 
 	/**
@@ -119,7 +120,7 @@ final class F12HardeningInterfaceBindingsTest extends TestCase {
 	#[DataProvider('interfaces')]
 	public function testTheInterfaceIsBound(string $contract): void {
 		[$class, $registrar] = self::BINDINGS[$contract];
-		$bindings = constant($registrar . '::BINDINGS');
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
 		$this->assertArrayHasKey($contract, $bindings);
 		$this->assertSame($class, $bindings[$contract]);
 	}//end testTheInterfaceIsBound()

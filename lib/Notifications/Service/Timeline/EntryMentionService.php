@@ -33,7 +33,10 @@ namespace OCA\OpenRegister\Notifications\Service\Timeline;
 
 use DateTime;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Interaction\AddressedObject;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
+use OCP\Notification\INotification;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -45,7 +48,7 @@ use Throwable;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 class EntryMentionService {
 
@@ -98,7 +101,7 @@ class EntryMentionService {
 	 *
 	 * @return array<int,string> The uids named, each once, in the order written.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function parse(?string $text): array {
 		if (is_string($text) === false || trim($text) === '') {
@@ -185,18 +188,18 @@ class EntryMentionService {
 	 * reports and what a test asserts on: a method that returned the uids it
 	 * was ASKED about would pass whether the access check worked or not.
 	 *
-	 * @param WrittenEntry $written  The entry just written: its object, uuid and text.
-	 * @param string|null  $register The register as the caller addressed it.
-	 * @param string|null  $schema   The schema as the caller addressed it.
+	 * @param WrittenEntry                                       $written   The entry just written: its object, uuid and text.
+	 * @param array{register?: string|null, schema?: string|null} $addressed The register and schema as the caller addressed them.
 	 *
 	 * @return array<int,string> The uids notified and subscribed.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
-	public function apply(WrittenEntry $written, ?string $register = null, ?string $schema = null): array {
+	public function apply(WrittenEntry $written, array $addressed = []): array {
 		$author = $this->principals->userSession->getUser()?->getUID();
+		$run    = new MentionRun(written: $written, register: ($addressed['register'] ?? null), schema: ($addressed['schema'] ?? null), author: $author);
 
-		return $this->pullInNamed(run: new MentionRun(written: $written, register: $register, schema: $schema, author: $author));
+		return $this->pullInNamed(run: $run);
 	}//end apply()
 
 	/**
@@ -211,7 +214,7 @@ class EntryMentionService {
 		foreach ($this->parse(text: $run->written->message) as $uid) {
 			// Naming yourself is not a mention. It notifies you of your
 			// own sentence and subscribes you to a case you are on.
-			if ($uid !== $run->author && $this->pullIn(run: $run, uid: $uid) === true) {
+			if ($uid !== $run->author && $this->inAudience(run: $run, uid: $uid) === true && $this->pullIn(run: $run, uid: $uid) === true) {
 				$this->notify(run: $run, uid: $uid);
 				$pulled[] = $uid;
 			}
@@ -219,6 +222,51 @@ class EntryMentionService {
 
 		return $pulled;
 	}//end pullInNamed()
+
+	/**
+	 * Whether a named principal is in one of the groups the entry is for.
+	 *
+	 * An entry for named groups notifies and subscribes its members only;
+	 * without the group manager nobody is (fails closed).
+	 *
+	 * @param MentionRun $run The entry.
+	 * @param string     $uid The named principal.
+	 *
+	 * @return boolean True for an entry without groups, or a member of one of them.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	private function inAudience(MentionRun $run, string $uid): bool {
+		$audience = $run->written->entry->audienceGroupList();
+		if ($audience === []) {
+			return true;
+		}
+
+		return $this->inAnyGroup(uid: $uid, groups: $audience);
+	}//end inAudience()
+
+	/**
+	 * Whether the user is in one of the groups; false when group membership cannot be read.
+	 *
+	 * @param string             $uid    The user.
+	 * @param array<int, string> $groups The group ids.
+	 *
+	 * @return bool
+	 */
+	private function inAnyGroup(string $uid, array $groups): bool {
+		$manager = $this->principals->groups;
+		if ($manager === null) {
+			return false;
+		}
+
+		foreach ($groups as $group) {
+			if ($manager->isInGroup($uid, $group) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end inAnyGroup()
 
 	/**
 	 * Subscribe one named principal, when they may read the object.
@@ -234,11 +282,21 @@ class EntryMentionService {
 			return false;
 		}
 
+		return $this->subscribe(run: $run, uid: $uid);
+	}//end pullIn()
+
+	/**
+	 * Subscribe a named user to the entry's object; a failure is logged and answers false.
+	 *
+	 * @param MentionRun $run The mention run.
+	 * @param string     $uid The named user.
+	 *
+	 * @return bool Whether the user is subscribed.
+	 */
+	private function subscribe(MentionRun $run, string $uid): bool {
+		$target = new AddressedObject(object: $run->written->object, register: $run->register, schema: $run->schema);
 		try {
-			$this->principals->watchers->subscribeMentioned(
-				target: new AddressedObject(object: $object, register: $run->register, schema: $run->schema),
-				userId: $uid
-			);
+			$this->principals->watchers->subscribeMentioned(target: $target, userId: $uid);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'[EntryMentionService] '.$uid.' was named in entry '.$run->written->uuid()
@@ -249,7 +307,7 @@ class EntryMentionService {
 		}
 
 		return true;
-	}//end pullIn()
+	}//end subscribe()
 
 	/**
 	 * Whether a named principal may read the object at all.
@@ -263,34 +321,40 @@ class EntryMentionService {
 	 *
 	 * @return boolean True when they may read it.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function mayRead(ObjectEntity $object, string $userId): bool {
+		$schema = $this->schemaOf(object: $object);
+		if ($schema === null) {
+			return false;
+		}
+
+		return $this->readCheck->permissions->hasPermission(
+			ask: (new PermissionAsk(schema: $schema, action: 'read'))
+				->askedBy(userId: $userId, objectOwner: $object->getOwner())
+				->about(object: $object, register: null)
+		);
+	}//end mayRead()
+
+	/**
+	 * The object's schema, read without RBAC; null (logged) when it cannot be resolved.
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return Schema|null
+	 */
+	private function schemaOf(ObjectEntity $object): ?Schema {
 		try {
-			$schema = $this->readCheck->schemaMapper->find(
-				id: (string)$object->getSchema(),
-				_rbac: false,
-				_multitenancy: false
-			);
+			return $this->readCheck->schemaMapper->find(id: (string)$object->getSchema(), _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'[EntryMentionService] Schema for object '.(string)$object->getUuid()
 					.' could not be resolved; refusing the mention',
 				['exception' => $e]
 			);
-
-			return false;
+			return null;
 		}
-
-		return $this->readCheck->permissions->hasPermission(
-			schema: $schema,
-			action: 'read',
-			userId: $userId,
-			objectOwner: $object->getOwner(),
-			_rbac: true,
-			object: $object
-		);
-	}//end mayRead()
+	}//end schemaOf()
 
 	/**
 	 * Tell the named principal they were named.
@@ -305,35 +369,56 @@ class EntryMentionService {
 	 * @return void
 	 */
 	private function notify(MentionRun $run, string $uid): void {
-		$object    = $run->written->object;
-		$entryUuid = $run->written->uuid();
 		try {
-			$notification = $this->delivery->notifications->createNotification();
-			$notification->setApp('openregister')
-				->setUser($uid)
-				->setDateTime(new DateTime())
-				->setObject('timeline_entry', $entryUuid)
-				->setSubject(
-					self::SUBJECT,
-					[
-						'objectUuid' => (string)$object->getUuid(),
-						'objectTitle' => (string)($object->getName() ?? $object->getUuid()),
-						'registerId' => $object->getRegister(),
-						'schemaId' => $object->getSchema(),
-						'entryUuid' => $entryUuid,
-						'author' => ($run->author ?? ''),
-					]
-				);
-			$notification->setLink($this->objectLink(object: $object));
-			$this->delivery->notifications->notify($notification);
+			$this->delivery->notifications->notify($this->mentionNotification(run: $run, uid: $uid));
 		} catch (Throwable $e) {
 			$this->logger->warning(
-				'[EntryMentionService] '.$uid.' was subscribed through entry '.$entryUuid
+				'[EntryMentionService] '.$uid.' was subscribed through entry '.$run->written->uuid()
 					.' but could not be notified',
 				['exception' => $e]
 			);
 		}
 	}//end notify()
+
+	/**
+	 * The mention notification for one user, linked to the entry's object.
+	 *
+	 * @param MentionRun $run The mention run.
+	 * @param string     $uid The user to notify.
+	 *
+	 * @return INotification
+	 */
+	private function mentionNotification(MentionRun $run, string $uid): INotification {
+		$notification = $this->delivery->notifications->createNotification();
+		$notification->setApp('openregister')
+			->setUser($uid)
+			->setDateTime(new DateTime())
+			->setObject('timeline_entry', $run->written->uuid())
+			->setSubject(self::SUBJECT, $this->mentionSubject(run: $run));
+		$notification->setLink($this->objectLink(object: $run->written->object));
+
+		return $notification;
+	}//end mentionNotification()
+
+	/**
+	 * The subject parameters of a mention notification.
+	 *
+	 * @param MentionRun $run The mention run.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function mentionSubject(MentionRun $run): array {
+		$object = $run->written->object;
+
+		return [
+			'objectUuid' => (string)$object->getUuid(),
+			'objectTitle' => (string)($object->getName() ?? $object->getUuid()),
+			'registerId' => $object->getRegister(),
+			'schemaId' => $object->getSchema(),
+			'entryUuid' => $run->written->uuid(),
+			'author' => ($run->author ?? ''),
+		];
+	}//end mentionSubject()
 
 	/**
 	 * Where the notification takes the named principal: the object's page.
@@ -358,16 +443,25 @@ class EntryMentionService {
 		);
 
 		if ($url === null || $url === '') {
-			return $this->delivery->urls->linkToRouteAbsolute(
-				'openregister.ui.objectDetail',
-				['register' => $registerId, 'schema' => $schemaId, 'id' => $uuid]
-			);
+			$route = ['register' => $registerId, 'schema' => $schemaId, 'id' => $uuid];
+			return $this->delivery->urls->linkToRouteAbsolute('openregister.ui.objectDetail', $route);
 		}
 
+		return $this->absoluteUrl(url: $url);
+	}//end objectLink()
+
+	/**
+	 * A deep link as an absolute URL: a relative one is made absolute, an absolute one kept.
+	 *
+	 * @param string $url The deep link.
+	 *
+	 * @return string
+	 */
+	private function absoluteUrl(string $url): string {
 		if (str_starts_with($url, 'http://') === false && str_starts_with($url, 'https://') === false) {
 			return $this->delivery->urls->getAbsoluteURL($url);
 		}
 
 		return $url;
-	}//end objectLink()
+	}//end absoluteUrl()
 }//end class

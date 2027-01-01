@@ -33,6 +33,8 @@ use OCA\OpenRegister\Service\Consumer\JwtValidator;
 use OCA\OpenRegister\Service\Consumer\RsaJwsVerifier;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Service\Consumer\DecodedJwt;
@@ -42,14 +44,14 @@ use OCA\OpenRegister\Service\Consumer\DecodedJwt;
  * so no test depends on when it runs. The PS* (RSA-PSS) algorithms are not
  * exercised: without gmp or bcmath they run in pure-PHP big-integer arithmetic
  * and take minutes per signature.
- *
- * @covers \OCA\OpenRegister\Service\Consumer\JwtValidator
- * @covers \OCA\OpenRegister\Service\Consumer\RsaJwsVerifier
- * @uses   \OCA\OpenRegister\Exception\AuthenticationException
- * @uses \OCA\OpenRegister\Service\Consumer\ClaimValidationRun
- * @uses \OCA\OpenRegister\Service\Consumer\DecodedJwt
- * @uses \OCA\OpenRegister\Service\Consumer\JwsKey
  */
+#[CoversClass(\OCA\OpenRegister\Service\Consumer\JwtValidator::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Consumer\RsaJwsVerifier::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\AuthenticationException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Consumer\ClaimValidationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Consumer\DecodedJwt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Consumer\JwsKey::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Consumer\HmacJwsVerifier::class)]
 class JwtValidatorBehaviourTest extends TestCase
 {
     private const SECRET = 'a-shared-secret-of-at-least-32-bytes!!';
@@ -270,6 +272,41 @@ class JwtValidatorBehaviourTest extends TestCase
 
         $this->assertSame('The token is not yet valid', $e->getMessage());
     }//end testValidClaimsWithinTheSkewAndWithoutJtiPass()
+
+    public function testAZgwConsumersIatMayLieUpToThreeHundredSecondsAhead(): void
+    {
+        $now       = time();
+        $validator = new JwtValidator();
+
+        // The VNG ZGW collections sign with iat = now + 257 s.
+        $validator->validateZgwClaims(['iat' => $now + 257]);
+        $validator->validateZgwClaims(['iat' => $now + 280, 'exp' => $now + 3600]);
+
+        $tooFar = $this->refusal(static fn() => $validator->validateZgwClaims(['iat' => $now + 600]));
+        $this->assertSame('The token has an invalid issue time', $tooFar->getMessage());
+        $this->assertSame(300, JwtValidator::ZGW_ISSUE_TIME_SKEW_SECONDS);
+    }//end testAZgwConsumersIatMayLieUpToThreeHundredSecondsAhead()
+
+    public function testEveryOtherConsumerKeepsTheSixtySecondIatSkew(): void
+    {
+        $now = time();
+
+        $e = $this->refusal(static fn() => (new JwtValidator())->validateClaims(['iat' => $now + 257]));
+
+        $this->assertSame('The token has an invalid issue time', $e->getMessage());
+    }//end testEveryOtherConsumerKeepsTheSixtySecondIatSkew()
+
+    public function testAZgwConsumerKeepsTheNotBeforeAndExpiryChecks(): void
+    {
+        $now       = time();
+        $validator = new JwtValidator();
+
+        $notYet  = $this->refusal(static fn() => $validator->validateZgwClaims(['iat' => $now + 257, 'nbf' => $now + 257]));
+        $expired = $this->refusal(static fn() => $validator->validateZgwClaims(['iat' => $now - 600, 'exp' => $now - 300]));
+
+        $this->assertSame('The token is not yet valid', $notYet->getMessage());
+        $this->assertSame('The token has expired', $expired->getMessage());
+    }//end testAZgwConsumerKeepsTheNotBeforeAndExpiryChecks()
 
     public function testAJtiWithoutACacheCannotBeCheckedAndIsRefused(): void
     {

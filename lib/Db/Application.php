@@ -51,16 +51,9 @@ use Symfony\Component\Uid\Uuid;
  * @method void setVersion(?string $version)
  * @method string|null getOrganisation()
  * @method void setOrganisation(?string $organisation)
- * @method array|null getConfigurations()
- * @method self setConfigurations(?array $configurations)
- * @method array|null getRegisters()
- * @method self setRegisters(?array $registers)
- * @method array|null getSchemas()
- * @method self setSchemas(?array $schemas)
  * @method string|null getOwner()
  * @method void setOwner(?string $owner)
  * @method bool|null getActive()
- * @method self setActive(?bool $active)
  * @method int|null getStorageQuota()
  * @method void setStorageQuota(?int $storageQuota)
  * @method int|null getBandwidthQuota()
@@ -71,10 +64,7 @@ use Symfony\Component\Uid\Uuid;
  * @method void setUserQuota(?int $userQuota)
  * @method int|null getGroupQuota()
  * @method void setGroupQuota(?int $groupQuota)
- * @method array|null getGroups()
- * @method self setGroups(?array $groups)
- * @method array|null getAuthorization()
- * @method self setAuthorization(array|string|null $authorization)
+ * @method static setAuthorization(array|string|null $authorization)
  * @method DateTime|null getCreated()
  * @method void setCreated(?DateTime $created)
  * @method DateTime|null getUpdated()
@@ -84,7 +74,6 @@ use Symfony\Component\Uid\Uuid;
  * @psalm-suppress PropertyNotSetInConstructor $id is set by Nextcloud's Entity base class
  *
  * @SuppressWarnings(PHPMD.TooManyFields)
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  */
 class Application extends Entity implements JsonSerializable, ApplicationInterface {
 	use IsoTimestampsTrait;
@@ -247,7 +236,7 @@ class Application extends Entity implements JsonSerializable, ApplicationInterfa
 	 * Sets up the entity type mappings for proper database handling.
 	 */
 	public function __construct() {
-		foreach (ApplicationFieldTypes::TYPES as $fieldName => $type) {
+		foreach (ApplicationFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()
@@ -440,6 +429,7 @@ class Application extends Entity implements JsonSerializable, ApplicationInterfa
 	 *     managedByConfiguration: array{id: int, uuid: null|string,
 	 *     title: null|string}|null}
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return array_merge($this->identityJson(), $this->accessJson());
 	}//end jsonSerialize()
@@ -506,6 +496,7 @@ class Application extends Entity implements JsonSerializable, ApplicationInterfa
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	protected function configurationMemberKind(): string {
 		return 'applications';
 	}//end configurationMemberKind()
@@ -547,7 +538,7 @@ class Application extends Entity implements JsonSerializable, ApplicationInterfa
 			// To be calculated from actual usage.
 			'users' => 0,
 			// Applications don't have direct users.
-			'groups' => count($groups ?? []),
+			'groups' => count($groups),
 		];
 	}//end getUsageData()
 }//end class

@@ -21,11 +21,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicUnionArm;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicUnionArm
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnionArm::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class MagicUnionArmTest extends TestCase {
 
 	/**
@@ -36,7 +38,7 @@ class MagicUnionArmTest extends TestCase {
 	 * @return MagicUnionArm
 	 */
 	private function arm(bool $isPostgres): MagicUnionArm {
-		$arm = new MagicUnionArm('oc_openregister_table_1_2', ['_limit' => 5], $this->createMock(Schema::class), $this->createMock(Register::class));
+		$arm = new MagicUnionArm('oc_openregister_table_1_2', ['_limit' => 5], new Schema(), new Register());
 		$arm->isPostgres = $isPostgres;
 		return $arm;
 	}//end arm()
@@ -71,7 +73,7 @@ class MagicUnionArmTest extends TestCase {
 	 * @return void
 	 */
 	public function testANewArmStartsEmpty(): void {
-		$arm = new MagicUnionArm('t', ['_limit' => 5], $this->createMock(Schema::class), $this->createMock(Register::class));
+		$arm = new MagicUnionArm('t', ['_limit' => 5], new Schema(), new Register());
 
 		$this->assertFalse($arm->isPostgres);
 		$this->assertFalse($arm->metadataOnly);

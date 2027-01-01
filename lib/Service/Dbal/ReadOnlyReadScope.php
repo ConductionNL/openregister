@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/dbal-query-schema-guarded-and-previewed/specs/dbal-virtual-registers/spec.md
+ * @spec openspec/specs/dbal-virtual-registers/spec.md
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ use Throwable;
  * A session timeout set on MariaDB or MySQL is put back to 0 (no limit)
  * after the read, so the pooled connection is not left limited.
  *
- * @spec openspec/changes/dbal-query-schema-guarded-and-previewed/specs/dbal-virtual-registers/spec.md
+ * @spec openspec/specs/dbal-virtual-registers/spec.md
  */
 class ReadOnlyReadScope {
 
@@ -67,7 +67,7 @@ class ReadOnlyReadScope {
 	 *
 	 * @return string `postgresql`, `mysql`, `oracle`, `sqlite` or `other`.
 	 *
-	 * @spec openspec/changes/dbal-query-schema-guarded-and-previewed/specs/dbal-virtual-registers/spec.md
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public static function platformName(Connection $connection): string {
 		$platform = $connection->getDatabasePlatform();
@@ -92,37 +92,84 @@ class ReadOnlyReadScope {
 	 *
 	 * @throws Throwable What the read, or opening the transaction, threw; the transaction is rolled back first.
 	 *
-	 * @spec openspec/changes/dbal-query-schema-guarded-and-previewed/specs/dbal-virtual-registers/spec.md
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function run(Connection $connection, callable $read, int $timeoutMs = self::DEFAULT_TIMEOUT_MS): mixed {
 		$timeoutMs = max(1, $timeoutMs);
-		$platform = $connection->getDatabasePlatform();
-		$session = $this->sessionTimeout(platform: $platform, timeoutMs: $timeoutMs);
+		$session = $this->sessionTimeout(platform: $connection->getDatabasePlatform(), timeoutMs: $timeoutMs);
+		$this->executeIfAny(connection: $connection, statement: $session['set'] ?? null);
 
-		if ($session !== null) {
-			$connection->executeStatement($session['set']);
+		try {
+			$this->openTransaction(
+				connection: $connection,
+				statements: $this->openStatements(platform: $connection->getDatabasePlatform(), timeoutMs: $timeoutMs)
+			);
+			return $this->readThenRollBack(connection: $connection, read: $read);
+		} finally {
+			$this->executeIfAny(connection: $connection, statement: $session['reset'] ?? null);
+		}
+	}//end run()
+
+	/**
+	 * Run a session statement, when there is one.
+	 *
+	 * @param Connection  $connection The connection.
+	 * @param string|null $statement  The statement, or null when the platform needs none.
+	 *
+	 * @return void
+	 */
+	private function executeIfAny(Connection $connection, ?string $statement): void {
+		if ($statement !== null) {
+			$connection->executeStatement($statement);
+		}
+	}//end executeIfAny()
+
+	/**
+	 * Open a read-only transaction with the given statements, or a plain DBAL transaction when there are none.
+	 *
+	 * The transaction counts as opened once its first statement ran, so a later statement that fails rolls it back.
+	 *
+	 * @param Connection         $connection The connection the read uses.
+	 * @param array<int, string> $statements The statements that open the transaction, in order.
+	 *
+	 * @return void
+	 *
+	 * @throws Throwable What opening the transaction threw; a part-opened transaction is rolled back first.
+	 */
+	private function openTransaction(Connection $connection, array $statements): void {
+		if ($statements === []) {
+			$connection->beginTransaction();
+			return;
 		}
 
-		$opened = false;
+		$connection->executeStatement(array_shift($statements));
 		try {
-			foreach ($this->openStatements(platform: $platform, timeoutMs: $timeoutMs) as $statement) {
+			foreach ($statements as $statement) {
 				$connection->executeStatement($statement);
-				$opened = true;
 			}
+		} catch (Throwable $e) {
+			$this->close(connection: $connection, opened: true);
+			throw $e;
+		}
+	}//end openTransaction()
 
-			if ($opened === false) {
-				$connection->beginTransaction();
-				$opened = true;
-			}
-
+	/**
+	 * Run the read in the open transaction, then roll the transaction back.
+	 *
+	 * @param Connection $connection The connection the read uses.
+	 * @param callable   $read       The read; called with no arguments, its result is returned.
+	 *
+	 * @return mixed What the read returned.
+	 *
+	 * @throws Throwable What the read threw; the transaction is rolled back first.
+	 */
+	private function readThenRollBack(Connection $connection, callable $read): mixed {
+		try {
 			return $read();
 		} finally {
-			$this->close(connection: $connection, opened: $opened);
-			if ($session !== null) {
-				$connection->executeStatement($session['reset']);
-			}
-		}//end try
-	}//end run()
+			$this->close(connection: $connection, opened: true);
+		}
+	}//end readThenRollBack()
 
 	/**
 	 * The statements that open a read-only transaction with a timeout.

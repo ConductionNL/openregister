@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Rules;
 /**
  * The document, the named conditions in scope and the caller's language.
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 final class ValidationInput {
 
@@ -35,11 +35,13 @@ final class ValidationInput {
 	 * @param array<string, mixed> $document The object as it would be saved.
 	 * @param array<string, mixed> $library  Named conditions in scope.
 	 * @param string               $language The caller's language.
+	 * @param string|null          $organisation The object's organisation, for the calendar a `$age` counts in.
 	 */
 	public function __construct(
 		public readonly array $document,
 		public readonly array $library,
 		public readonly string $language,
+		public readonly ?string $organisation = null,
 	) {
 	}//end __construct()
 }//end class

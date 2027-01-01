@@ -18,7 +18,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Object;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\Register;
@@ -34,12 +34,18 @@ use OCA\OpenRegister\Service\Object\PerformanceOptimizationHandler;
 use OCA\OpenRegister\Service\Object\QueryHandler;
 use OCA\OpenRegister\Service\Object\RenderObject;
 use OCA\OpenRegister\Service\Object\SearchQueryHandler;
+use OCA\OpenRegister\Service\Object\SearchQueryHandlerServices;
+use OCA\OpenRegister\Service\Object\SearchQuerySchemaLookup;
+use OCA\OpenRegister\Service\Object\SearchQueryLensServices;
+use OCA\OpenRegister\Service\Object\SearchQueryTermServices;
+use OCA\OpenRegister\Service\Object\SearchTrailServices;
 use OCA\OpenRegister\Service\Object\ViewScopeApplier;
 use OCA\OpenRegister\Service\Object\SearchReferenceResolver;
 use OCA\OpenRegister\Service\SearchTrailService;
 use OCA\OpenRegister\Service\SettingsService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\IAppContainer;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Db\SchemaCatalog;
@@ -61,11 +67,9 @@ use OCA\OpenRegister\Service\Object\QueryRefinements;
  * mapper int-casts exactly as MagicMapper does and answers `0` when the cast
  * lands on an id no register carries. So a test that passes here can only pass
  * because the reference was resolved before the mapper saw it.
- *
- * @coversDefaultClass \OCA\OpenRegister\Service\Object\SearchReferenceResolver
- * @uses \OCA\OpenRegister\Service\Object\SearchReferenceKey
- * @uses \OCA\OpenRegister\Service\Object\SearchReferenceText
  */
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchReferenceKey::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchReferenceText::class)]
 class SearchReferenceResolutionTest extends TestCase {
 
 	/**
@@ -227,14 +231,21 @@ class SearchReferenceResolutionTest extends TestCase {
 	 */
 	private function searchQueryHandler(): SearchQueryHandler {
 		return new SearchQueryHandler(
-			$this->createMock(ViewScopeApplier::class),
-			$this->schemaMapper(),
-			$this->createMock(SettingsService::class),
-			$this->createMock(LoggerInterface::class),
-			$this->createMock(SearchTrailService::class),
-			null,
-			null,
-			$this->resolver()
+			new SearchQueryHandlerServices(
+				schemas: new SearchQuerySchemaLookup(
+					schemaMapper: $this->schemaMapper(),
+					referenceResolver: $this->resolver()
+				),
+				lenses: new SearchQueryLensServices(
+					viewScope: $this->createMock(ViewScopeApplier::class)
+				),
+				terms: new SearchQueryTermServices(),
+				trail: new SearchTrailServices(
+					settingsService: $this->createMock(SettingsService::class),
+					searchTrailService: $this->createMock(SearchTrailService::class),
+					logger: $this->createMock(LoggerInterface::class)
+				)
+			)
 		);
 	}//end searchQueryHandler()
 

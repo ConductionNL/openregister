@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -218,6 +218,9 @@ final class ExportProfilesControllerTest extends TestCase {
 		self::assertTrue($response->getData()['deleted']);
 	}//end testDeletingAProfileAnswersDeleted()
 
+	/**
+	 * @spec openspec/specs/authorization-rbac/spec.md#requirement-export-is-its-own-permission-verb-req-exp-001
+	 */
 	public function testTheApiIsGatedToo(): void {
 		// The same principal, the same refusal, through the endpoint an
 		// integration calls. Hiding a button would not have produced this.

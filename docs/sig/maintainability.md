@@ -203,32 +203,36 @@ Development started in August 2024 (first commit 24 August 2024) at Conduction B
 
 > What are the components of this system? In other words, if you are drawing a boxes-arrows diagram of the system: What are the boxes? What arrows/connections are expected between those boxes? What kind of arrows/connections are those (REST/API, code level dependencies like calls, inheritance, etc.)? Please provide such a diagram and fill in the following table with the list of all components along with a short description of their functionality together with the corresponding source code path(s).
 
-A component is a top-level directory of the repository, as developers see it. `sigrid.yaml` declares it with `component_base_dirs: [""]`, and ADR-014 records the decision. Files in the repository root form one more component, "Root files".
+A component is a functional area: the files that serve one capability, in whatever directory Nextcloud places them. `sigrid.yaml` declares the components by file pattern, in a block generated from `scripts/component-map.csv`, and ADR-014 records the decision (amended 2026-12-11). Every measured file matches exactly one component; nothing falls in a Remainder. `lib/Migration/` is excluded by default.
 
 | Name | Source code paths | What it does |
 |---|---|---|
-| Backend | `lib/` | All production PHP: controllers, services, data access, events, background jobs and the Nextcloud integration points. |
-| Frontend | `src/` | Vue single-page app that runs in the browser. |
-| App manifest and routes | `appinfo/` | App metadata (`info.xml`) and the route table (`routes.php`) that maps URLs to controllers. |
-| Page templates | `templates/` | PHP templates that mount the frontend. |
-| Static scripts | `js/` (3 hand-written scripts) | Web push client, its service worker and the flow operator. |
-| Development containers | `docker/` | Entry points and seed scripts for the development and demo containers. Not shipped. |
-| Root files | `webpack.config.js`, jest and playwright configs, `stylelint.config.js` | Build and test configuration. |
+| Core | `lib/` by pattern | Objects, schemas and registers, access control, sharing and organisations. |
+| Processes | `lib/` by pattern | Flows, BPMN and DMN, rules, tasks, cases, forms and GDPR requests. |
+| Integrations | `lib/` by pattern | Sources, endpoints, consumers, outgoing webhooks, MCP, GraphQL, DAV, chat and federation. |
+| Configuration | `lib/` by pattern | Configuration packages, import and export, migration packs, translations and settings. |
+| Compliance | `lib/` by pattern | Audit trail, archiving and e-Depot, retention, quality and anonymisation. |
+| Files | `lib/` by pattern | File storage for objects, text extraction and chunking. |
+| Notifications | `lib/` by pattern | Notifications, push and the activity stream. |
+| Search | `lib/` by pattern | Search, facets, aggregations and the search back ends. |
+| Kernel | `lib/Kernel/`, `lib/Support/`, `lib/Contract/` and named shared types | The contracts the areas share, and the shared entities `ObjectEntity`, `Schema` and `Register`. |
+| Platform | `lib/` by pattern, `appinfo/*.php`, `templates/` | Bootstrap, middleware, settings and dashboard providers, the route table and the page templates. |
+| Frontend | `src/`, `js/` (3 hand-written scripts), `css/` | Vue single-page app that runs in the browser, the web push client and its service worker, the flow operator. |
+| CodeRunner | `exapps/` | The flow code runner ExApp, a separately deployed Node service. |
 
 The components connect in three ways. The frontend calls the backend's controllers over REST with JSON, on the routes in `appinfo/routes.php`. Other Nextcloud apps call the backend in-process, through the PHP interfaces in `lib/Contract/`. The backend reaches the Nextcloud server through the public `OCP` API.
 
 ```mermaid
 flowchart LR
-  UI[Frontend: src/, js/] -->|REST, JSON over HTTPS| BE[Backend: lib/]
-  TPL[Page templates: templates/] -->|loads| UI
-  APP[App manifest and routes: appinfo/] -->|routes to| BE
+  UI[Frontend: src/, js/, css/] -->|REST, JSON over HTTPS| BE[The ten areas: lib/, appinfo/, templates/]
+  BE -->|templates load| UI
   OTHER[Other Nextcloud apps] -->|PHP interfaces in lib/Contract| BE
   BE -->|OCP API| NC[Nextcloud server]
 ```
 
 #### Inside the backend
 
-The backend keeps the Nextcloud layout. ADR-013 sets the rules for its layers: a controller calls services, a service calls mappers, nothing calls back up a layer, and events replace upward calls. Architecture tests in `tests/Unit/Architecture/` check these rules. The table maps every directory under `lib/` to its role.
+Inside the areas the backend keeps the Nextcloud layout. ADR-013 sets the rules for its layers: a controller calls services, a service calls mappers, nothing calls back up a layer, and events replace upward calls. Architecture tests in `tests/Unit/Architecture/` check these rules. The table maps every directory under `lib/` to its role.
 
 | Part | Source code paths | What it does |
 |---|---|---|
@@ -248,7 +252,7 @@ The backend keeps the Nextcloud layout. ADR-013 sets the rules for its layers: a
 | Nextcloud integration points | `lib/AppInfo/`, `lib/Calendar/`, `lib/Contacts/`, `lib/Dav/`, `lib/ContextChat/`, `lib/Federation/`, `lib/Reference/`, `lib/Dashboard/`, `lib/Sections/`, `lib/Settings/`, `lib/Capabilities/`, `lib/WorkflowEngine/` | Bootstrap and the providers Nextcloud loads: calendar, contacts, DAV, Context Chat, federation, link previews, dashboard widgets, settings pages, capabilities, workflow operations. `lib/Settings/` also holds shipped register definitions (JSON). |
 | Shipped vocabularies | `lib/Resources/`, `lib/Service/Flow/Bpmn/schema/` | Third-party specifications shipped unchanged (schema.org, TOOI, MDTO, BPMN, GGM). See question 17. |
 
-`ARCHITECTURE.md` also groups the backend by function (objects, schemas and registers, access control, retention and more). That grouping is an internal view, not a separate component split.
+The areas above cut across these directories: a controller, its services and its mapper for one capability belong to one area. `ARCHITECTURE.md` describes the areas and the order in which they depend on each other.
 
 *Sources: `ARCHITECTURE.md`; `sigrid.yaml`; `openspec/architecture/adr-013-component-dependency-rules.md`; `openspec/architecture/adr-014-sig-components-are-top-level-directories.md`; hydra ADR-084 (OpenRegister published contract)*
 

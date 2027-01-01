@@ -43,9 +43,13 @@ use OCA\OpenRegister\Service\Object\RunLockRegistry;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectUnlock;
+use OCA\OpenRegister\Db\RegisterSchema;
 
 /**
  * Breaking a lock is the administrator escape hatch for a wedged run: a run
@@ -53,23 +57,26 @@ use Psr\Log\LoggerInterface;
  * passes, the break displaces whatever holds the lock, and it is audited under
  * its own `lock.broken` action so an override is never invisible.
  *
- * @covers \OCA\OpenRegister\Service\Object\LockHandler
- * @uses \OCA\OpenRegister\Service\Object\LockAuthorization
- * @uses \OCA\OpenRegister\Service\Object\LockStores
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses \OCA\OpenRegister\Db\LockTerms
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
- *
- * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-an-administrator-may-break-a-lock-and-the-break-is-recorded
+ * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-an-administrator-may-break-a-lock-and-the-break-is-recorded
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\LockHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\LockAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\LockStores::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LockTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChange::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails::class)]
 final class LockHandlerBreakLockTest extends TestCase {
 
 	private const RUN = 'run-aaaaaaaa-0000-0000-0000-000000000001';
@@ -142,18 +149,18 @@ final class LockHandlerBreakLockTest extends TestCase {
 	}//end unlockedObject()
 
 	private function resolvesTo(ObjectEntity $object): void {
-		$this->magic->method('findAcrossAllSources')->willReturn(
+		$this->magic->method('findAcross')->willReturn(
 			[
 				'object' => $object,
-				'register' => $this->createMock(Register::class),
-				'schema' => $this->createMock(Schema::class),
+				'register' => new Register(),
+				'schema' => new Schema(),
 			]
 		);
 	}//end resolvesTo()
 
 	public function testANonAdminCannotBreakALock(): void {
 		$this->callerIsAdmin(false);
-		$this->magic->expects($this->never())->method('unlockObjectEntity');
+		$this->magic->expects($this->never())->method('unlockIn');
 		$this->audit->expects($this->never())->method('writeObjectEvent');
 
 		$this->expectException(Exception::class);
@@ -166,8 +173,8 @@ final class LockHandlerBreakLockTest extends TestCase {
 		$this->callerIsAdmin(true);
 		$this->resolvesTo($this->runLockedObject());
 		$this->magic->expects($this->once())
-			->method('unlockObjectEntity')
-			->with($this->anything(), $this->anything(), $this->anything(), null, true)
+			->method('unlockIn')
+			->with($this->anything(), $this->callback(static fn (MagicObjectUnlock $unlock): bool => $unlock->runUuid === null && $unlock->break === true))
 			->willReturn($this->unlockedObject());
 
 		$recorded = [];
@@ -196,7 +203,7 @@ final class LockHandlerBreakLockTest extends TestCase {
 	public function testBreakingWhenThereIsNoLockReturnsFalseAndDoesNotAudit(): void {
 		$this->callerIsAdmin(true);
 		$this->resolvesTo($this->unlockedObject());
-		$this->magic->expects($this->never())->method('unlockObjectEntity');
+		$this->magic->expects($this->never())->method('unlockIn');
 		$this->audit->expects($this->never())->method('writeObjectEvent');
 
 		$this->assertFalse($this->handler()->breakLock(self::OBJ));

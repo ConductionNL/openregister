@@ -40,6 +40,9 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -55,61 +58,63 @@ use Stringable;
  * exceptions escape.
  *
  * Every call to a collaborator is recorded in order in `$trace`.
- *
- * @covers \OCA\OpenRegister\Service\Object\PermissionHandler
- * @uses   \OCA\OpenRegister\Service\Object\DenialQuestion
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Event\CustomScopeEvaluatedEvent
- * @uses   \OCA\OpenRegister\Event\CustomScopeEvaluatingEvent
- * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses   \OCA\OpenRegister\Service\Object\PermissionCheck
- * @uses   \OCA\OpenRegister\Service\Rbac\DenyEnforcementMode
- * @uses   \OCA\OpenRegister\Service\Rbac\DenyEntryMatcher
- * @uses   \OCA\OpenRegister\Service\Rbac\DenyResolver
- * @uses   \OCA\OpenRegister\Service\Rbac\GrantConstraints
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
- * @uses   \OCA\OpenRegister\Service\SystemOperationContext
- * @uses   \OCA\OpenRegister\Service\Object\GroupRuleEntries
- * @uses   \OCA\OpenRegister\Service\Object\GroupRuleRequest
- * @uses   \OCA\OpenRegister\Event\CustomScopeAccessors
- * @uses   \OCA\OpenRegister\Event\PermissionsDeclaringEvent
- * @uses   \OCA\OpenRegister\Service\ObjectAction\ActionElevation
- * @uses   \OCA\OpenRegister\Service\ObjectAction\ElevatedWrite
- * @uses   \OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope
- * @uses   \OCA\OpenRegister\Service\Object\BulkCaller
- * @uses   \OCA\OpenRegister\Service\Object\DraftCaller
- * @uses   \OCA\OpenRegister\Service\Object\DraftStatusPolicy
- * @uses   \OCA\OpenRegister\Service\Object\DraftSubject
- * @uses   \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices
- * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionDataServices
- * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionDenyServices
- * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
- * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
- * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
- * @uses   \OCA\OpenRegister\Service\Rbac\DenyQuestion
- * @uses   \OCA\OpenRegister\Service\Rbac\McpScope
- * @uses   \OCA\OpenRegister\Service\Rbac\StagedDenial
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses   \OCA\OpenRegister\Event\EvaluatedSchemaActionAccessors
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Event\CustomScopeAccessors
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDataServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDenyServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
- * @uses \OCA\OpenRegister\Service\Rbac\DenyQuestion
- * @uses \OCA\OpenRegister\Service\Rbac\McpScope
- * @uses \OCA\OpenRegister\Service\Rbac\StagedDenial
- * @uses \OCA\OpenRegister\Event\EvaluatedSchemaActionAccessors
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\PermissionHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DenialQuestion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\CustomScopeEvaluatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\CustomScopeEvaluatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEnforcementMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEntryMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantConstraints::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectScopeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleRequest::class)]
+#[UsesTrait(\OCA\OpenRegister\Event\CustomScopeAccessors::class)]
+#[UsesClass(\OCA\OpenRegister\Event\PermissionsDeclaringEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ActionElevation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ElevatedWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftStatusPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDataServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDenyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyQuestion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\McpScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\StagedDenial::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesTrait(\OCA\OpenRegister\Event\EvaluatedSchemaActionAccessors::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\UndecidablePosture::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\AuthorizationBlock::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantNarrower::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AppPrincipalContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\NarrowedAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
 class PermissionHandlerChainContractTest extends TestCase {
 
 	private const UUID = '11111111-2222-3333-4444-555555555555';
@@ -201,8 +206,8 @@ class PermissionHandlerChainContractTest extends TestCase {
 		$record->setOrganisation('org-1');
 		$record->setOwner('bea');
 		$self = $record->getMatchEnvelope()['@self'];
-		self::assertSame(expected: ['id' => self::UUID, 'owner' => 'bea', 'organisation' => 'org-1'], actual: array_intersect_key($self, ['id' => 0, 'owner' => 0, 'organisation' => 0]));
-		self::assertArrayNotHasKey(key: 'x', array: $self);
+		self::assertSame(['id' => self::UUID, 'owner' => 'bea', 'organisation' => 'org-1'], array_intersect_key($self, ['id' => 0, 'owner' => 0, 'organisation' => 0]));
+		self::assertArrayNotHasKey('x', $self);
 
 		return $self;
 	}//end recordSelf()
@@ -218,8 +223,8 @@ class PermissionHandlerChainContractTest extends TestCase {
 	 */
 	#[DataProvider('conditionalRules')]
 	public function testAConditionalRuleIsMatchedOnTheObjectEnvelope(array $case, bool $verdict, array $trace): void {
-		$this->assertSame(expected: $verdict, actual: $this->evaluate(case: $case));
-		$this->assertSame(expected: $trace, actual: $this->trace);
+		$this->assertSame($verdict, $this->evaluate(case: $case));
+		$this->assertSame($trace, $this->trace);
 	}//end testAConditionalRuleIsMatchedOnTheObjectEnvelope()
 
 	/**
@@ -242,7 +247,7 @@ class PermissionHandlerChainContractTest extends TestCase {
 			'condFalse' => true,
 		];
 
-		$this->assertFalse(condition: $this->evaluate(case: $case));
+		$this->assertFalse($this->evaluate(case: $case));
 		$asked = [];
 		foreach ($this->trace as $call) {
 			if (isset($call['cond']) === true) {
@@ -250,9 +255,9 @@ class PermissionHandlerChainContractTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: [['a' => 1], ['d' => 4], ['d' => 4], ['b' => 2], ['d' => 4], ['c' => 3], ['d' => 4]], actual: $asked);
-		$this->assertCount(expectedCount: 1, haystack: $this->lines);
-		$this->assertStringStartsWith(prefix: 'info: [PermissionHandler] Action refused;', string: $this->lines[0]);
+		$this->assertSame([['a' => 1], ['d' => 4], ['d' => 4], ['b' => 2], ['d' => 4], ['c' => 3], ['d' => 4]], $asked);
+		$this->assertCount(1, $this->lines);
+		$this->assertStringStartsWith('info: [PermissionHandler] Action refused;', $this->lines[0]);
 	}//end testEveryConditionalEntryIsAskedInOrderBeforeARefusal()
 
 	/**
@@ -270,10 +275,10 @@ class PermissionHandlerChainContractTest extends TestCase {
 			'object'  => ['owner' => 'bea', 'data' => ['title' => 't']],
 		];
 
-		$this->assertTrue(condition: $this->evaluate(case: $case));
+		$this->assertTrue($this->evaluate(case: $case));
 		$this->assertSame(
-			expected: [['userManager.get' => 'ana'], ['event' => ['sign', 'ana', ['behandelaars', 'afgeleid'], self::UUID]]],
-			actual: $this->trace
+			[['userManager.get' => 'ana'], ['event' => ['sign', 'ana', ['behandelaars', 'afgeleid'], self::UUID]]],
+			$this->trace
 		);
 	}//end testTheCustomVerbEventCarriesTheCallerTheDerivedGroupsAndTheObject()
 
@@ -292,19 +297,48 @@ class PermissionHandlerChainContractTest extends TestCase {
 			'declared'   => ['sign'],
 		];
 
-		$this->assertFalse(condition: $this->evaluate(case: $case));
+		$this->assertFalse($this->evaluate(case: $case));
 		$this->assertSame(
-			expected: [['session.getUser' => 'ana'], ['userManager.get' => 'ana'], ['event' => ['sign', 'ana', ['behandelaars'], null]]],
-			actual: $this->trace
+			[['session.getUser' => 'ana'], ['userManager.get' => 'ana'], ['event' => ['sign', 'ana', ['behandelaars'], null]]],
+			$this->trace
 		);
 		$this->assertSame(
-			expected: [
+			[
 				'warning: [PermissionHandler] A declared custom verb has no evaluator; refusing '
 				.'{"action":"sign","declaredBy":"zaken-app","schemaId":41,"userId":"ana"}',
 			],
-			actual: $this->lines
+			$this->lines
 		);
 	}//end testTheCustomVerbEventNamesTheSessionCaller()
+
+	/**
+	 * A declared verb whose declaration says the rules decide is answered by the schema's block, not refused.
+	 *
+	 * The matcher answers the block's `match`: yes admits, no refuses, and the
+	 * "no evaluator" refusal is not reached either way.
+	 *
+	 * @return void
+	 */
+	public function testADeclaredVerbTheRulesDecideIsAnsweredByTheBlock(): void {
+		$allowed = [
+			'auth'        => ['sign' => [['group' => 'authenticated', 'match' => ['assignee' => '$userId']]]],
+			'user'        => ['id' => 'ana', 'groups' => ['behandelaars']],
+			'action'      => 'sign',
+			'declared'    => ['sign'],
+			'rulesDecide' => true,
+			'object'      => ['owner' => 'bea', 'data' => ['title' => 't']],
+		];
+		$refused = $allowed;
+		$refused['condFalse'] = true;
+
+		$this->assertTrue($this->evaluate(case: $allowed));
+		$this->assertFalse($this->evaluate(case: $refused));
+		$this->assertNotContains(
+			'warning: [PermissionHandler] A declared custom verb has no evaluator; refusing '
+				.'{"action":"sign","declaredBy":"zaken-app","schemaId":41,"userId":"ana"}',
+			$this->lines
+		);
+	}//end testADeclaredVerbTheRulesDecideIsAnsweredByTheBlock()
 
 	/**
 	 * An enforced deny is decided before the caller is resolved, so it sees no user id
@@ -323,14 +357,14 @@ class PermissionHandlerChainContractTest extends TestCase {
 			'viaSession' => true,
 		];
 
-		$this->assertFalse(condition: $this->evaluate(case: $case));
-		$this->assertSame(expected: [['session.getUser' => 'ana'], ['userManager.get' => 'ana']], actual: $this->trace);
+		$this->assertFalse($this->evaluate(case: $case));
+		$this->assertSame([['session.getUser' => 'ana'], ['userManager.get' => 'ana']], $this->trace);
 		$this->assertSame(
-			expected: [
+			[
 				'info: [PermissionHandler] Action denied by an explicit deny rule '
 				.'{"schemaId":41,"action":"read","userId":null,"principal":"user:ana","rule":{"user":"ana"}}',
 			],
-			actual: $this->lines
+			$this->lines
 		);
 	}//end testTheEnforcedDenySeesNoCallerYet()
 
@@ -347,19 +381,19 @@ class PermissionHandlerChainContractTest extends TestCase {
 			'denyMode'   => DenyEnforcementMode::MODE_STAGING,
 		];
 
-		$this->assertFalse(condition: $this->evaluate(case: $case));
+		$this->assertFalse($this->evaluate(case: $case));
 		$this->assertSame(
-			expected: [
+			[
 				['session.getUser' => 'ana'],
 				['userManager.get' => 'ana'],
 				['session.getUser' => 'ana'],
 				['session.getUser' => 'ana'],
 				['userManager.get' => 'ana'],
 			],
-			actual: $this->trace
+			$this->trace
 		);
-		$this->assertCount(expectedCount: 2, haystack: $this->lines);
-		$this->assertStringStartsWith(prefix: 'warning: [DenyEnforcementMode] A deny rule would refuse this action; staging', string: $this->lines[0]);
+		$this->assertCount(2, $this->lines);
+		$this->assertStringStartsWith('warning: [DenyEnforcementMode] A deny rule would refuse this action; staging', $this->lines[0]);
 	}//end testTheStagedDenySeesNoCallerYet()
 
 	/**
@@ -375,8 +409,8 @@ class PermissionHandlerChainContractTest extends TestCase {
 			'object'     => ['owner' => 'bea', 'authorization' => ['scope' => ObjectScopeResolver::SCOPE_PRIVATE]],
 		];
 
-		$this->assertTrue(condition: $this->evaluate(case: $case));
-		$this->assertSame(expected: [['session.getUser' => 'bea'], ['userManager.get' => 'bea']], actual: $this->trace);
+		$this->assertTrue($this->evaluate(case: $case));
+		$this->assertSame([['session.getUser' => 'bea'], ['userManager.get' => 'bea']], $this->trace);
 	}//end testThePrivateScopeAnswersBeforeTheCallerIsResolved()
 
 	/**
@@ -426,8 +460,8 @@ class PermissionHandlerChainContractTest extends TestCase {
 	 */
 	#[DataProvider('unusualGroupLists')]
 	public function testUnusualGroupListsGiveTheRecordedVerdict(array $case, bool $verdict, array $lines): void {
-		$this->assertSame(expected: $verdict, actual: $this->evaluate(case: $case));
-		$this->assertSame(expected: $lines, actual: $this->lines);
+		$this->assertSame($verdict, $this->evaluate(case: $case));
+		$this->assertSame($lines, $this->lines);
 	}//end testUnusualGroupListsGiveTheRecordedVerdict()
 
 	/**
@@ -438,8 +472,8 @@ class PermissionHandlerChainContractTest extends TestCase {
 	public function testStringKeyedGroupsReachTheEventUnchanged(): void {
 		$case = ['auth' => [], 'user' => ['id' => 'ana', 'groups' => ['k' => 'a']], 'action' => 'sign', 'vote' => 'record'];
 
-		$this->assertTrue(condition: $this->evaluate(case: $case));
-		$this->assertSame(expected: [['userManager.get' => 'ana'], ['event' => ['sign', 'ana', ['k' => 'a'], null]]], actual: $this->trace);
+		$this->assertTrue($this->evaluate(case: $case));
+		$this->assertSame([['userManager.get' => 'ana'], ['event' => ['sign', 'ana', ['k' => 'a'], null]]], $this->trace);
 	}//end testStringKeyedGroupsReachTheEventUnchanged()
 
 	/**
@@ -448,8 +482,8 @@ class PermissionHandlerChainContractTest extends TestCase {
 	 * @return void
 	 */
 	public function testAListenerErrorPropagates(): void {
-		$this->expectException(exception: Error::class);
-		$this->expectExceptionMessage(message: 'listener error');
+		$this->expectException(Error::class);
+		$this->expectExceptionMessage('listener error');
 
 		$this->evaluate(
 			case: ['auth' => ['sign' => ['behandelaars']], 'user' => ['id' => 'ana', 'groups' => ['behandelaars']], 'action' => 'sign', 'vote' => 'error']
@@ -462,8 +496,8 @@ class PermissionHandlerChainContractTest extends TestCase {
 	 * @return void
 	 */
 	public function testAUserManagerFailurePropagates(): void {
-		$this->expectException(exception: RuntimeException::class);
-		$this->expectExceptionMessage(message: 'user manager down');
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('user manager down');
 
 		$this->evaluate(case: ['auth' => ['read' => ['x']], 'user' => ['id' => 'ana', 'groups' => ['behandelaars']], 'umThrows' => true]);
 	}//end testAUserManagerFailurePropagates()
@@ -546,7 +580,7 @@ class PermissionHandlerChainContractTest extends TestCase {
 			}//end log()
 		};
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueBool')->willReturnArgument(2);
 		$appConfig->method('getValueString')->willReturn($case['denyMode'] ?? DenyEnforcementMode::MODE_ENFORCING);
 
@@ -556,8 +590,8 @@ class PermissionHandlerChainContractTest extends TestCase {
 			userSession: $this->userSession(case: $case),
 			userManager: $this->userManager(case: $case),
 			groupManager: $this->groupManager(case: $case),
-			schemaMapper: $this->createMock(originalClassName: SchemaMapper::class),
-			objectEntityMapper: $this->createMock(originalClassName: MagicMapper::class),
+			schemaMapper: $this->createMock(SchemaMapper::class),
+			objectEntityMapper: $this->createMock(MagicMapper::class),
 			conditionMatcher: $this->conditionMatcher(answer: (($case['condFalse'] ?? false) === false)),
 			appConfig: $appConfig,
 			logger: $logger,
@@ -566,7 +600,7 @@ class PermissionHandlerChainContractTest extends TestCase {
 			objectScopeResolver: new ObjectScopeResolver(),
 			denyResolver: new DenyResolver(matcher: new DenyEntryMatcher()),
 			denyEnforcementMode: new DenyEnforcementMode(appConfig: $appConfig, logger: $logger),
-			permissionCatalogue: $this->catalogue(declared: ($case['declared'] ?? [])),
+			permissionCatalogue: $this->catalogue(declared: ($case['declared'] ?? []), rulesDecide: ($case['rulesDecide'] ?? false)),
 			derivedGrantStore: $this->derivedStore(derived: $derived),
 			derivedGrantResolver: $this->derivedResolver(derived: $derived)
 		);
@@ -580,7 +614,7 @@ class PermissionHandlerChainContractTest extends TestCase {
 	 * @return ConditionMatcher
 	 */
 	private function conditionMatcher(bool $answer): ConditionMatcher {
-		$matcher = $this->createMock(originalClassName: ConditionMatcher::class);
+		$matcher = $this->createMock(ConditionMatcher::class);
 		$matcher->method('objectMatchesConditions')->willReturnCallback(
 			function (array $object, array $match) use ($answer): bool {
 				$this->trace[] = ['cond' => [$object, $match]];
@@ -604,7 +638,7 @@ class PermissionHandlerChainContractTest extends TestCase {
 			$user = $this->user(uid: $case['user']['id']);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturnCallback(
 			function () use ($user): ?IUser {
 				if ($user !== null) {
@@ -632,7 +666,7 @@ class PermissionHandlerChainContractTest extends TestCase {
 		}
 
 		$fails   = ($case['umThrows'] ?? false);
-		$manager = $this->createMock(originalClassName: IUserManager::class);
+		$manager = $this->createMock(IUserManager::class);
 		$manager->method('get')->willReturnCallback(
 			function (string $uid) use ($known, $fails): ?IUser {
 				$this->trace[] = ['userManager.get' => $uid];
@@ -664,7 +698,7 @@ class PermissionHandlerChainContractTest extends TestCase {
 			$groups = $case['user']['groups'];
 		}
 
-		$manager = $this->createMock(originalClassName: IGroupManager::class);
+		$manager = $this->createMock(IGroupManager::class);
 		$manager->method('getUserGroupIds')->willReturn($groups);
 		$manager->method('isAdmin')->willReturn(in_array('admin', $groups, true));
 
@@ -679,7 +713,7 @@ class PermissionHandlerChainContractTest extends TestCase {
 	 * @return IUser
 	 */
 	private function user(string $uid): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 
 		return $user;
@@ -691,10 +725,10 @@ class PermissionHandlerChainContractTest extends TestCase {
 	 * @return ContainerInterface
 	 */
 	private function container(): ContainerInterface {
-		$registerMapper = $this->createMock(originalClassName: RegisterMapper::class);
+		$registerMapper = $this->createMock(RegisterMapper::class);
 		$registerMapper->method('getFirstRegisterWithSchema')->willReturn(null);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($registerMapper): mixed {
 				if ($id === RegisterMapperInterface::class) {
@@ -720,7 +754,7 @@ class PermissionHandlerChainContractTest extends TestCase {
 			return null;
 		}
 
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			function ($event) use ($vote): void {
 				if ($event instanceof CustomScopeEvaluatingEvent === false) {
@@ -744,15 +778,15 @@ class PermissionHandlerChainContractTest extends TestCase {
 	 *
 	 * @return PermissionCatalogue
 	 */
-	private function catalogue(array $declared): PermissionCatalogue {
-		$catalogue = $this->createMock(originalClassName: PermissionCatalogue::class);
+	private function catalogue(array $declared, bool $rulesDecide = false): PermissionCatalogue {
+		$catalogue = $this->createMock(PermissionCatalogue::class);
 		$catalogue->method('declarationFor')->willReturnCallback(
-			static function (string $verb) use ($declared): ?array {
+			static function (string $verb) use ($declared, $rulesDecide): ?array {
 				if (in_array($verb, $declared, true) === false) {
 					return null;
 				}
 
-				return ['canonical' => false, 'app' => 'zaken-app'];
+				return ['canonical' => false, 'app' => 'zaken-app', 'rulesDecide' => $rulesDecide];
 			}
 		);
 
@@ -767,7 +801,7 @@ class PermissionHandlerChainContractTest extends TestCase {
 	 * @return DerivedGrantStore
 	 */
 	private function derivedStore(array $derived): DerivedGrantStore {
-		$store = $this->createMock(originalClassName: DerivedGrantStore::class);
+		$store = $this->createMock(DerivedGrantStore::class);
 		$grants = [];
 		if ($derived !== []) {
 			$grants = [['group' => 'derived']];
@@ -786,7 +820,7 @@ class PermissionHandlerChainContractTest extends TestCase {
 	 * @return DerivedGrantResolver
 	 */
 	private function derivedResolver(array $derived): DerivedGrantResolver {
-		$resolver = $this->createMock(originalClassName: DerivedGrantResolver::class);
+		$resolver = $this->createMock(DerivedGrantResolver::class);
 		$resolver->method('groupsFor')->willReturn($derived);
 
 		return $resolver;

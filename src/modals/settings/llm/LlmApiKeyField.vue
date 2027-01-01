@@ -8,15 +8,16 @@
 -->
 <template>
 	<div class="form-group">
-		<label :for="id">{{ t('openregister', 'API Key') }}</label>
+		<label :for="id">{{ t('openregister', 'API key') }}</label>
 		<input
 			:id="id"
 			v-model="model"
 			type="password"
 			:placeholder="placeholder"
 			class="input-field" />
-		<small>{{ hint }}
-			<a :href="href" target="_blank">{{ linkText }}</a></small>
+		<small
+			>{{ hint }} <a :href="href" target="_blank">{{ linkText }}</a></small
+		>
 	</div>
 </template>
 

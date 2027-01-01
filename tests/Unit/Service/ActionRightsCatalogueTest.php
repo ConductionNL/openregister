@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -24,16 +24,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\ActionRightsCatalogue;
-use OCA\OpenRegister\Service\Flow\FlowNodeRightsGuardInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowNodeRightsGuardInterface;
 use OCA\OpenRegister\Service\OpenRegisterActionAuthService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * What the catalogue lists, and what it refuses to write.
- *
- * @covers \OCA\OpenRegister\Service\ActionRightsCatalogue
  */
+#[CoversClass(\OCA\OpenRegister\Service\ActionRightsCatalogue::class)]
 final class ActionRightsCatalogueTest extends TestCase {
 
 	/**
@@ -77,7 +77,7 @@ final class ActionRightsCatalogueTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	public function testItListsTheMatrixAndTheNodeRights(): void {
 		$this->matrix->method('getMatrix')->willReturn(['flow.create' => ['@authenticated'], 'object.correct' => ['admin']]);
@@ -107,7 +107,7 @@ final class ActionRightsCatalogueTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	public function testEachRightCarriesItsGroups(): void {
 		$this->matrix->method('getMatrix')->willReturn(['flow.create' => ['flow-authors']]);
@@ -128,7 +128,7 @@ final class ActionRightsCatalogueTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	public function testAWriteKeepsTheActionsItWasNotGiven(): void {
 		$this->matrix->method('getMatrix')->willReturn(['flow.create' => ['@authenticated'], 'object.correct' => ['admin']]);
@@ -151,7 +151,7 @@ final class ActionRightsCatalogueTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	public function testAnUnknownActionIsRefusedByName(): void {
 		$this->matrix->method('getMatrix')->willReturn(['flow.create' => ['@authenticated']]);
@@ -172,7 +172,7 @@ final class ActionRightsCatalogueTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	public function testAMalformedGroupListIsRefused(): void {
 		$this->matrix->method('getMatrix')->willReturn(['flow.create' => ['@authenticated']]);

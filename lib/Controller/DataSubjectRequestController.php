@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Event\DataSubjectErasedEvent;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Gdpr\DataSubjectRequestServiceInterface;
 use OCA\OpenRegister\Service\Gdpr\ErasureRequest;
@@ -37,6 +38,7 @@ use OCA\OpenRegister\Service\Gdpr\SubjectQuery;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IRequest;
 
 /**
@@ -48,10 +50,12 @@ class DataSubjectRequestController extends Controller {
 	 *
 	 * @param IRequest $request The request.
 	 * @param DataSubjectRequestServiceInterface $service The consumable DSR service.
+	 * @param IEventDispatcher $dispatcher Announces a carried-out erasure to leaf apps.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly DataSubjectRequestServiceInterface $service,
+		private readonly IEventDispatcher $dispatcher,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
@@ -72,7 +76,7 @@ class DataSubjectRequestController extends Controller {
 	 *   unauthorised subject ids resolve to no rows. Admin DSAR case-management lives in the separate
 	 *   DsarController (ADR-047).
 	 *
-	 * @spec openspec/changes/gdpr-data-subject-rights/tasks.md#task-2.2
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
 	public function subjectData(): JSONResponse {
 		$subject = (string)($this->request->getParam(key: 'subject') ?? '');
@@ -88,14 +92,7 @@ class DataSubjectRequestController extends Controller {
 			)
 		);
 
-		return new JSONResponse(
-			data: [
-				'subject' => $subject,
-				'count' => count($results),
-				'results' => $results,
-			]
-		);
-
+		return new JSONResponse(data: ['subject' => $subject, 'count' => count($results), 'results' => $results]);
 	}//end subjectData()
 
 	/**
@@ -108,7 +105,7 @@ class DataSubjectRequestController extends Controller {
 	 * @no-admin-idor-exempt Guarded downstream: as subjectData; every object is loaded via
 	 *   MagicMapper::find(_rbac:true,_multitenancy:true), so only objects the caller may read are exported.
 	 *
-	 * @spec openspec/changes/gdpr-data-subject-rights/tasks.md#task-2.3
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
 	public function accessExport(): JSONResponse {
 		$subject = (string)($this->request->getParam(key: 'subject') ?? '');
@@ -136,7 +133,7 @@ class DataSubjectRequestController extends Controller {
 	 *   MagicMapper::find(_rbac:true,_multitenancy:true); an unauthorised or absent id yields 404 and the write
 	 *   is re-scoped with the same flags.
 	 *
-	 * @spec openspec/changes/gdpr-data-subject-rights/tasks.md#task-2.4
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
 	public function rectify(): JSONResponse {
 		$objectId = (string)($this->request->getParam(key: 'object') ?? '');
@@ -145,12 +142,7 @@ class DataSubjectRequestController extends Controller {
 			return $this->badRequest(message: 'object and changes are required');
 		}
 
-		$result = $this->service->rectify(objectIdentifier: $objectId, changes: $changes);
-		if ($result === null) {
-			return new JSONResponse(data: ['error' => 'Object not found, not authorised, or immutable'], statusCode: Http::STATUS_NOT_FOUND);
-		}
-
-		return new JSONResponse(data: $result);
+		return self::updatedOrNotFound(result: $this->service->rectify(objectIdentifier: $objectId, changes: $changes));
 	}//end rectify()
 
 	/**
@@ -167,25 +159,52 @@ class DataSubjectRequestController extends Controller {
 	 *   MagicMapper::find(_rbac:true,_multitenancy:true); unauthorised loads are excluded and saveObject
 	 *   re-enforces _rbac + _multitenancy.
 	 *
-	 * @spec openspec/changes/gdpr-data-subject-rights/tasks.md#task-2.5
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
 	public function erase(): JSONResponse {
-		$subject = (string)($this->request->getParam(key: 'subject') ?? '');
+		$subject = trim((string)($this->request->getParam(key: 'subject') ?? ''));
 		if ($subject === '') {
 			return $this->missingSubject();
 		}
 
-		$summary = $this->service->erase(
-			request: new ErasureRequest(
-				subjectId: $subject,
-				type: $this->optionalType(),
-				eraseMode: (string)($this->request->getParam(key: 'eraseMode') ?? DataSubjectRequestServiceInterface::ERASE_MODE_PSEUDONYMISE),
-				dryRun: filter_var($this->request->getParam(key: 'dryRun'), FILTER_VALIDATE_BOOLEAN)
-			)
-		);
+		$erasure = $this->erasureRequest(subject: $subject);
+		$summary = $this->service->erase(request: $erasure);
+		$this->announce(erasure: $erasure, summary: $summary);
 
 		return new JSONResponse(data: $summary);
 	}//end erase()
+
+	/**
+	 * The erasure the request body asks for.
+	 *
+	 * @param string $subject The trimmed, non-empty subject.
+	 *
+	 * @return ErasureRequest The subject, type filter, erase mode and dry-run switch.
+	 */
+	private function erasureRequest(string $subject): ErasureRequest {
+		return new ErasureRequest(
+			subjectId: $subject,
+			type: $this->optionalType(),
+			eraseMode: (string)($this->request->getParam(key: 'eraseMode') ?? DataSubjectRequestServiceInterface::ERASE_MODE_PSEUDONYMISE),
+			dryRun: filter_var($this->request->getParam(key: 'dryRun'), FILTER_VALIDATE_BOOLEAN)
+		);
+	}//end erasureRequest()
+
+	/**
+	 * Announce a real erasure to the apps; a dry run announces nothing.
+	 *
+	 * @param ErasureRequest       $erasure The erasure as requested.
+	 * @param array<string, mixed> $summary What the service carried out.
+	 *
+	 * @return void
+	 */
+	private function announce(ErasureRequest $erasure, array $summary): void {
+		if ($erasure->dryRun === true) {
+			return;
+		}
+
+		$this->dispatcher->dispatchTyped(new DataSubjectErasedEvent(request: $erasure, summary: $summary));
+	}//end announce()
 
 	/**
 	 * POST /api/gdpr/restrict — set/clear processing restriction (art-18).
@@ -198,7 +217,7 @@ class DataSubjectRequestController extends Controller {
 	 * @no-admin-idor-exempt Guarded downstream: DataSubjectRequestService::setRestriction loads the object via
 	 *   MagicMapper::find(_rbac:true,_multitenancy:true); a null result yields 404.
 	 *
-	 * @spec openspec/changes/gdpr-data-subject-rights/tasks.md#task-2.6
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
 	public function restrict(): JSONResponse {
 		$objectId = (string)($this->request->getParam(key: 'object') ?? '');
@@ -206,18 +225,8 @@ class DataSubjectRequestController extends Controller {
 			return $this->badRequest(message: 'object is required');
 		}
 
-		$result = $this->service->setRestriction(
-			objectIdentifier: $objectId,
-			flag: new ProcessingFlag(
-				active: filter_var($this->request->getParam(key: 'restricted'), FILTER_VALIDATE_BOOLEAN),
-				reason: (string)($this->request->getParam(key: 'reason') ?? '')
-			)
-		);
-		if ($result === null) {
-			return new JSONResponse(data: ['error' => 'Object not found, not authorised, or immutable'], statusCode: Http::STATUS_NOT_FOUND);
-		}
-
-		return new JSONResponse(data: $result);
+		$flag = $this->processingFlag(activeParameter: 'restricted');
+		return self::updatedOrNotFound(result: $this->service->setRestriction(objectIdentifier: $objectId, flag: $flag));
 	}//end restrict()
 
 	/**
@@ -231,7 +240,7 @@ class DataSubjectRequestController extends Controller {
 	 * @no-admin-idor-exempt Guarded downstream: DataSubjectRequestService::setObjection loads the object via
 	 *   MagicMapper::find(_rbac:true,_multitenancy:true); a null result yields 404.
 	 *
-	 * @spec openspec/changes/gdpr-data-subject-rights/tasks.md#task-2.6
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
 	public function objection(): JSONResponse {
 		$objectId = (string)($this->request->getParam(key: 'object') ?? '');
@@ -239,18 +248,8 @@ class DataSubjectRequestController extends Controller {
 			return $this->badRequest(message: 'object is required');
 		}
 
-		$result = $this->service->setObjection(
-			objectIdentifier: $objectId,
-			flag: new ProcessingFlag(
-				active: filter_var($this->request->getParam(key: 'objected'), FILTER_VALIDATE_BOOLEAN),
-				reason: (string)($this->request->getParam(key: 'reason') ?? '')
-			)
-		);
-		if ($result === null) {
-			return new JSONResponse(data: ['error' => 'Object not found, not authorised, or immutable'], statusCode: Http::STATUS_NOT_FOUND);
-		}
-
-		return new JSONResponse(data: $result);
+		$flag = $this->processingFlag(activeParameter: 'objected');
+		return self::updatedOrNotFound(result: $this->service->setObjection(objectIdentifier: $objectId, flag: $flag));
 	}//end objection()
 
 	/**
@@ -266,6 +265,35 @@ class DataSubjectRequestController extends Controller {
 
 		return (string)$type;
 	}//end optionalType()
+
+	/**
+	 * The processing flag a restrict or objection request asks for: the given boolean parameter and an optional reason.
+	 *
+	 * @param string $activeParameter The parameter that switches the flag on or off.
+	 *
+	 * @return ProcessingFlag
+	 */
+	private function processingFlag(string $activeParameter): ProcessingFlag {
+		return new ProcessingFlag(
+			active: filter_var($this->request->getParam(key: $activeParameter), FILTER_VALIDATE_BOOLEAN),
+			reason: (string)($this->request->getParam(key: 'reason') ?? '')
+		);
+	}//end processingFlag()
+
+	/**
+	 * The updated object envelope, or 404 when the object was not found, not authorised or immutable.
+	 *
+	 * @param array<string, mixed>|null $result The service's answer.
+	 *
+	 * @return JSONResponse
+	 */
+	private static function updatedOrNotFound(?array $result): JSONResponse {
+		if ($result === null) {
+			return new JSONResponse(data: ['error' => 'Object not found, not authorised, or immutable'], statusCode: Http::STATUS_NOT_FOUND);
+		}
+
+		return new JSONResponse(data: $result);
+	}//end updatedOrNotFound()
 
 	/**
 	 * 422 — the required `subject` parameter is missing.

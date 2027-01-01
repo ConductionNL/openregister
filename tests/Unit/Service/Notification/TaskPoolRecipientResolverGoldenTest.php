@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
  */
 
 declare(strict_types=1);
@@ -28,6 +28,8 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Notifications\Service\PrincipalDirectory;
@@ -36,11 +38,10 @@ use OCP\IUserSession;
 /**
  * Resolves one mixed candidate pool and pins the uids, their order, every
  * group and user lookup, and every warning.
- *
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\TaskPoolRecipientResolver
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Notifications\Service\PrincipalDirectory
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\TaskPoolRecipientResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\PrincipalDirectory::class)]
 final class TaskPoolRecipientResolverGoldenTest extends TestCase {
 
 	/**

@@ -1,4 +1,4 @@
-/**
+/*!
  * The audit-trail entry modal: it loads the schema and register of the entry,
  * formats change values for display, and navigates to the schema or register
  * while closing itself. Hooks and methods run against a plain `this` with stub
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import ViewObjectAuditTrail from './ViewObjectAuditTrail.vue'
 
 jest.mock('@nextcloud/vue', () => ({}))
@@ -21,7 +22,8 @@ jest.mock('../../store/store.js', () => ({
 	schemaStore: { getSchema: jest.fn(), setSchemaItem: jest.fn() },
 }))
 
-const { navigationStore, objectStore, registerStore, schemaStore } = jest.requireMock('../../store/store.js')
+const { navigationStore, objectStore, registerStore, schemaStore } =
+	jest.requireMock('../../store/store.js')
 
 /**
  * A plain modal instance with its data and bound methods.
@@ -30,7 +32,8 @@ const { navigationStore, objectStore, registerStore, schemaStore } = jest.requir
  */
 function modal() {
 	const vm = { ...ViewObjectAuditTrail.data(), $router: { push: jest.fn() } }
-	for (const [name, fn] of Object.entries(ViewObjectAuditTrail.methods)) vm[name] = fn.bind(vm)
+	for (const [name, fn] of Object.entries(ViewObjectAuditTrail.methods))
+		vm[name] = fn.bind(vm)
 	return vm
 }
 

@@ -12,7 +12,7 @@
 <template>
 	<NcSelect
 		:modelValue="handlingConfig.handling"
-		inputLabel="Properties Object Configuration Handling"
+		:inputLabel="t('openregister', 'Object handling')"
 		v-bind="handlingOptions"
 		@update:modelValue="$emit('set', handlingConfig, 'handling', $event)" />
 	<NcSelect
@@ -40,7 +40,7 @@
 	<NcTextField
 		:modelValue="queryConfig.queryParams"
 		:disabled="loading || !relation.$ref"
-		:label="t('openregister', 'Extra Query Parameters')"
+		:label="t('openregister', 'Extra query parameters')"
 		placeholder="key1=value1&key2=value2"
 		:helperText="
 			t(
@@ -63,9 +63,7 @@
 		@update:modelValue="$emit('set', relation, 'writeBack', $event)">
 		{{ t('openregister', 'Enable write-back to target objects') }}
 	</NcCheckboxRadioSwitch>
-	<div
-		v-if="relation.inversedBy && !relation.writeBack"
-		class="helper-text">
+	<div v-if="relation.inversedBy && !relation.writeBack" class="helper-text">
 		{{
 			t(
 				'openregister',

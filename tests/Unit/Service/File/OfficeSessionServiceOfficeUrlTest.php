@@ -6,13 +6,14 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/object-files-follow-object-access/tasks.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
+use OCA\OpenRegister\Files\Service\File\OfficeFileAddress;
 use OCA\OpenRegister\Files\Service\File\OfficeSessionService;
 use OCA\OpenRegister\Files\Service\File\OfficeSessionSettings;
 use OCP\App\IAppManager;
@@ -104,7 +105,7 @@ class OfficeSessionServiceOfficeUrlTest extends TestCase {
 	 * @return void
 	 */
 	public function testATypeOfficeOpensGetsTheOfficePage(): void {
-		$url = $this->service()->officePageUrl(register: 'zaken', schema: 'zaak', objectId: 'obj-1', fileId: 77, mimeType: 'application/vnd.oasis.opendocument.text');
+		$url = $this->service()->officePageUrl(file: new OfficeFileAddress(register: 'zaken', schema: 'zaak', objectId: 'obj-1', fileId: 77), mimeType: 'application/vnd.oasis.opendocument.text');
 
 		$this->assertSame('/apps/openregister/office/zaken/zaak/obj-1/77', $url);
 		$this->assertSame([['openregister.files.officePage', ['register' => 'zaken', 'schema' => 'zaak', 'id' => 'obj-1', 'fileId' => 77]]], $this->routes);
@@ -118,8 +119,8 @@ class OfficeSessionServiceOfficeUrlTest extends TestCase {
 	public function testAnotherTypeGetsNone(): void {
 		$service = $this->service();
 
-		$this->assertNull($service->officePageUrl(register: 'zaken', schema: 'zaak', objectId: 'obj-1', fileId: 78, mimeType: 'image/png'));
-		$this->assertNull($service->officePageUrl(register: 'zaken', schema: 'zaak', objectId: 'obj-1', fileId: 79, mimeType: ''));
+		$this->assertNull($service->officePageUrl(file: new OfficeFileAddress(register: 'zaken', schema: 'zaak', objectId: 'obj-1', fileId: 78), mimeType: 'image/png'));
+		$this->assertNull($service->officePageUrl(file: new OfficeFileAddress(register: 'zaken', schema: 'zaak', objectId: 'obj-1', fileId: 79), mimeType: ''));
 		$this->assertSame([], $this->routes);
 		$this->assertSame(['image/png'], $this->asked, 'an empty type is not asked about');
 	}//end testAnotherTypeGetsNone()
@@ -147,7 +148,7 @@ class OfficeSessionServiceOfficeUrlTest extends TestCase {
 	public function testWithoutOfficeNothingOpens(): void {
 		$this->assertFalse($this->service(enabled: false)->opensInOffice(mimeType: 'application/vnd.oasis.opendocument.text'));
 		$this->assertFalse($this->service(resolves: false)->opensInOffice(mimeType: 'application/vnd.oasis.opendocument.text'));
-		$this->assertNull($this->service(enabled: false)->officePageUrl(register: 'r', schema: 's', objectId: 'o', fileId: 1, mimeType: 'application/vnd.oasis.opendocument.text'));
+		$this->assertNull($this->service(enabled: false)->officePageUrl(file: new OfficeFileAddress(register: 'r', schema: 's', objectId: 'o', fileId: 1), mimeType: 'application/vnd.oasis.opendocument.text'));
 		$this->assertSame([], $this->asked);
 	}//end testWithoutOfficeNothingOpens()
 }//end class

@@ -16,12 +16,12 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+ * @spec openspec/specs/row-field-level-security/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Rbac;
+namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Controller\RevertController;
 use OCA\OpenRegister\Controller\Support\RevertControllerServices;
@@ -37,6 +37,7 @@ use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Service\Query\PropertyReadGuard;
 use OCA\OpenRegister\Service\Query\RelatedRowAccess;
 use OCA\OpenRegister\Service\Query\RelatedRowFilter;
+use OCA\OpenRegister\Service\Rbac\RevealMaskRun;
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealMasker;
 use OCA\OpenRegister\Service\Rbac\RevealRecording;
@@ -44,40 +45,35 @@ use OCA\OpenRegister\Service\Rbac\ExplicitRevealTrailMasker;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Query\RelatedRowAccess
- * @uses \OCA\OpenRegister\Formats\UuidFormat
- * @covers \OCA\OpenRegister\Controller\RevertController
- * @covers \OCA\OpenRegister\Service\Rbac\ExplicitReveal
- * @covers \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasker
- * @covers \OCA\OpenRegister\Service\Rbac\ExplicitRevealTrailMasker
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowFilter
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealChangeMask
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
- * @uses \OCA\OpenRegister\Controller\Support\ObjectLinkRoute
- * @uses \OCA\OpenRegister\Controller\Support\RevertControllerServices
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm
- * @uses \OCA\OpenRegister\Service\Object\RevertPoint
- * @uses \OCA\OpenRegister\Service\PropertyAccessRequest
- * @uses \OCA\OpenRegister\Service\Rbac\RevealMaskRun
- * @uses \OCA\OpenRegister\Service\Rbac\RevealRecording
- * @uses \OCA\OpenRegister\Service\SchemaProperty
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectLinkRoute
- * @uses   \OCA\OpenRegister\Controller\Support\RevertControllerServices
- * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm
- * @uses   \OCA\OpenRegister\Service\Object\RevertPoint
- * @uses   \OCA\OpenRegister\Service\PropertyAccessRequest
- * @uses   \OCA\OpenRegister\Service\Rbac\RevealMaskRun
- * @uses   \OCA\OpenRegister\Service\Rbac\RevealRecording
- * @uses   \OCA\OpenRegister\Service\SchemaProperty
- */
+#[CoversClass(\OCA\OpenRegister\Service\Query\RelatedRowAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\RevertController::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealMasker::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealTrailMasker::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealChangeMask::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectLinkRoute::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RevertControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RevertPoint::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyAccessRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RevealMaskRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RevealRecording::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaProperty::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowFieldCheck::class)]
 class ExplicitRevealReReviewTest extends TestCase {
 
 	private const BSN = '123457609';
@@ -159,7 +155,7 @@ class ExplicitRevealReReviewTest extends TestCase {
 		$reveal->grantFor(objectId: '42', reveal: 'citizenServiceNumber');
 		$masker = new ExplicitRevealMasker($reveal, $properties, $this->createMock(IUserSession::class), new RevealRecording($this->createMock(LoggerInterface::class)));
 
-		[$byId] = $masker->maskObject(schema: $this->schema(), object: ['id' => '42', 'citizenServiceNumber' => self::BSN], objectIds: ['42']);
+		[$byId] = $masker->mask(run: new RevealMaskRun(schema: $this->schema(), object: ['id' => '42', 'citizenServiceNumber' => self::BSN], objectIds: ['42']));
 		$this->assertSame('*****7609', $byId['citizenServiceNumber']);
 
 		$reveal->grantFor(objectId: self::UUID, reveal: 'citizenServiceNumber');
@@ -191,7 +187,7 @@ class ExplicitRevealReReviewTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEntryOfADeletedSchemaIsMasked(): void {
-		$schemas = $this->createMock(originalClassName: SchemaMapper::class);
+		$schemas = $this->createMock(SchemaMapper::class);
 		$schemas->method('find')->willThrowException(new DoesNotExistException(msg: 'gone'));
 		$entry = new AuditTrail();
 		$entry->setSchema(7);
@@ -199,8 +195,8 @@ class ExplicitRevealReReviewTest extends TestCase {
 
 		$rows = (new ExplicitRevealTrailMasker($schemas))->mask(entries: [$entry]);
 
-		$this->assertSame(expected: '*****7609', actual: $rows[0]['changed']['citizenServiceNumber']['new']);
-		$this->assertSame(expected: '*****', actual: $rows[0]['changed']['pin']);
-		$this->assertStringNotContainsString(needle: self::BSN, haystack: (string)json_encode(value: $rows));
+		$this->assertSame('*****7609', $rows[0]['changed']['citizenServiceNumber']['new']);
+		$this->assertSame('*****', $rows[0]['changed']['pin']);
+		$this->assertStringNotContainsString(self::BSN, (string)json_encode(value: $rows));
 	}//end testAnEntryOfADeletedSchemaIsMasked()
 }//end class

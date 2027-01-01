@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+ * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
  */
 
 declare(strict_types=1);
@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Service\Flow\FlowNodeRightsGuardInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowNodeRightsListInterface;
 
 /**
  * Lists the action rights of the matrix and the rights flow steps declare,
@@ -60,11 +60,11 @@ class ActionRightsCatalogue implements ActionRightsCatalogueInterface {
 	 * Constructor.
 	 *
 	 * @param OpenRegisterActionAuthService $matrix     The action matrix.
-	 * @param FlowNodeRightsGuardInterface  $nodeRights The rights flow steps declare.
+	 * @param FlowNodeRightsListInterface  $nodeRights The rights flow steps declare.
 	 */
 	public function __construct(
 		private readonly OpenRegisterActionAuthService $matrix,
-		private readonly FlowNodeRightsGuardInterface $nodeRights,
+		private readonly FlowNodeRightsListInterface $nodeRights,
 	) {
 	}//end __construct()
 
@@ -73,26 +73,35 @@ class ActionRightsCatalogue implements ActionRightsCatalogueInterface {
 	 *
 	 * @return array<int, array{action: string, app: string, description: string, nodeTypes: array<int, string>}>
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
+	#[\Override]
 	public function actions(): array {
 		$nodeRights = $this->nodeRights->nodeRights();
 		$names      = array_unique(array_merge(array_keys($this->matrix->getMatrix()), array_keys($nodeRights)));
 		sort($names);
 
-		$actions = [];
-		foreach ($names as $name) {
-			$name      = (string) $name;
-			$actions[] = [
-				'action' => $name,
-				'app' => self::APP,
-				'description' => ($nodeRights[$name]['description'] ?? (self::DESCRIPTIONS[$name] ?? '')),
-				'nodeTypes' => ($nodeRights[$name]['nodeTypes'] ?? []),
-			];
-		}
-
-		return $actions;
+		return array_map(static fn ($name): array => self::actionRow(name: (string) $name, nodeRights: $nodeRights), $names);
 	}//end actions()
+
+	/**
+	 * One action's row: its name, this app, its description and the node types it rules.
+	 *
+	 * @param string                                                                   $name       The action.
+	 * @param array<string, array{description: string, nodeTypes: array<int, string>}> $nodeRights The rights flow nodes declare, keyed by right.
+	 *
+	 * @return array{action: string, app: string, description: string, nodeTypes: array<int, string>}
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 */
+	private static function actionRow(string $name, array $nodeRights): array {
+		return [
+			'action' => $name,
+			'app' => self::APP,
+			'description' => ($nodeRights[$name]['description'] ?? (self::DESCRIPTIONS[$name] ?? '')),
+			'nodeTypes' => ($nodeRights[$name]['nodeTypes'] ?? []),
+		];
+	}//end actionRow()
 
 	/**
 	 * Every action right with the groups that hold it.
@@ -101,8 +110,9 @@ class ActionRightsCatalogue implements ActionRightsCatalogueInterface {
 	 *
 	 * @return array<int, array{action: string, app: string, description: string, nodeTypes: array<int, string>, groups: array<int, string>}>
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
+	#[\Override]
 	public function actionsWithGroups(): array {
 		$actions = $this->actions();
 		foreach ($actions as $index => $action) {
@@ -121,8 +131,9 @@ class ActionRightsCatalogue implements ActionRightsCatalogueInterface {
 	 *
 	 * @throws InvalidArgumentException Naming every unknown action, or a malformed group list.
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
+	#[\Override]
 	public function setGroups(array $groups): void {
 		$known   = array_column($this->actions(), 'action');
 		$unknown = array_values(array_diff(array_map('strval', array_keys($groups)), $known));

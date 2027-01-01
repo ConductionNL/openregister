@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Configuration;
+namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
 use OCA\OpenRegister\Db\ConfigurationMapper;
@@ -21,7 +21,7 @@ use OCA\OpenRegister\Service\Configuration\SeedRelatedTarget;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Files\Service\NoteService;
 use OCA\OpenRegister\Service\ObjectService;
-use OCA\OpenRegister\Service\TaskService;
+use OCA\OpenRegister\Kernel\Contracts\ObjectCalendarTasksInterface;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -129,7 +129,7 @@ class ImportHandlerSeedRelatedItemsTest extends TestCase {
 	}
 
 	public function testTasksAreCreatedWithFullData(): void {
-		$taskService = $this->createMock(TaskService::class);
+		$taskService = $this->createMock(ObjectCalendarTasksInterface::class);
 		$captured = [];
 		$taskService->expects($this->once())
 			->method('createObjectTask')
@@ -177,7 +177,7 @@ class ImportHandlerSeedRelatedItemsTest extends TestCase {
 		// whole seed-data import.
 		$fileService = $this->createMock(FileService::class);
 		$noteService = $this->createMock(NoteService::class);
-		$taskService = $this->createMock(TaskService::class);
+		$taskService = $this->createMock(ObjectCalendarTasksInterface::class);
 
 		$fileService->expects($this->once())->method('addFile')->willReturn($this->createMock(\OCP\Files\File::class));
 		$noteService->expects($this->once())->method('createNote')->willReturn(['id' => 1]);
@@ -214,7 +214,7 @@ class ImportHandlerSeedRelatedItemsTest extends TestCase {
 		// and don't need an actor, so they still run.
 		$fileService = $this->createMock(FileService::class);
 		$noteService = $this->createMock(NoteService::class);
-		$taskService = $this->createMock(TaskService::class);
+		$taskService = $this->createMock(ObjectCalendarTasksInterface::class);
 
 		$fileService->expects($this->once())->method('addFile')->willReturn($this->createMock(\OCP\Files\File::class));
 		$noteService->expects($this->never())->method('createNote');
@@ -291,6 +291,38 @@ class ImportHandlerSeedRelatedItemsTest extends TestCase {
 		$this->assertSame(1, $result['relatedFiles']);
 	}
 
+	public function testSpecsThatAreNotObjectsCreateNothing(): void {
+		// A file, note or task spec that is a scalar or null is skipped
+		// before it reaches a service; the objects next to it still run.
+		$fileService = $this->createMock(FileService::class);
+		$noteService = $this->createMock(NoteService::class);
+		$taskService = $this->createMock(ObjectCalendarTasksInterface::class);
+
+		$fileService->expects($this->once())->method('addFile')->willReturn($this->createMock(\OCP\Files\File::class));
+		$noteService->expects($this->once())->method('createNote')->willReturn(['id' => 1]);
+		$taskService->expects($this->once())->method('createObjectTask')->willReturn(['id' => 1]);
+
+		$handler = $this->makeHandler();
+		$handler->setFileService($fileService);
+		$handler->setNoteService($noteService);
+		$handler->setTaskService($taskService);
+		$handler->setUserSession($this->loggedInUserSession('alice'));
+
+		$object = $this->object('uuid-7');
+		$items  = [
+			'files' => ['doc.txt', null, ['name' => 'doc.txt', 'content' => 'x']],
+			'notes' => [42, ['message' => 'm'], 'just text'],
+			'tasks' => [true, ['summary' => 't']],
+		];
+
+		$result = ['relatedFiles' => 0, 'relatedNotes' => 0, 'relatedTasks' => 0];
+		$this->invokeProcess($handler, $object, $items, 1, 1, 'X', true, $result);
+
+		$this->assertSame(1, $result['relatedFiles']);
+		$this->assertSame(1, $result['relatedNotes']);
+		$this->assertSame(1, $result['relatedTasks']);
+	}
+
 	/**
 	 * Build an ImportHandler with all required constructor deps mocked
 	 * so we can exercise the related-items logic in isolation.
@@ -302,15 +334,17 @@ class ImportHandlerSeedRelatedItemsTest extends TestCase {
 				schemas: $this->schemaMapper,
 				tables: $this->objectEntityMapper
 			),
-			records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
-				configurations: $this->configurationMapper,
-				mappings: $this->mappingMapper,
-				appConfig: $this->appConfig
-			),
-			schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
-			logger: $this->logger,
-			appDataPath: '/tmp',
-			objectService: $this->objectService
+			services: new \OCA\OpenRegister\Service\Configuration\ImportHandlerServices(
+				records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
+					configurations: $this->configurationMapper,
+					mappings: $this->mappingMapper,
+					appConfig: $this->appConfig
+				),
+				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
+				objectService: $this->objectService,
+				appDataPath: '/tmp',
+				logger: $this->logger
+			)
 		);
 	}
 
@@ -337,7 +371,7 @@ class ImportHandlerSeedRelatedItemsTest extends TestCase {
 		$logger->expects($this->never())->method('warning');
 		$items = new SeedRelatedItems(logger: $logger);
 		$items->useNoteService($this->createMock(NoteService::class));
-		$items->useTaskService($this->createMock(TaskService::class));
+		$items->useTaskService($this->createMock(ObjectCalendarTasksInterface::class));
 
 		$result = [];
 		$items->create(new SeedRelatedTarget(object: new ObjectEntity()), $result);

@@ -30,6 +30,8 @@ use OCA\OpenRegister\Db\ImportPreviewMapper;
 use OCA\OpenRegister\Service\Import\ImportPreviewService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use ReflectionMethod;
@@ -38,12 +40,12 @@ use Throwable;
 
 /**
  * Pins every call run() makes on the mapper, the service and the logger.
- *
- * @covers \OCA\OpenRegister\BackgroundJob\ImportPreviewRunner
- * @uses \OCA\OpenRegister\Db\ImportPreview
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Import\ImportCommit
  */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\ImportPreviewRunner::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ImportPreview::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\ImportCommit::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\ImportPreviewJobServices::class)]
 class ImportPreviewRunnerGoldenTest extends TestCase {
 
 	/**
@@ -107,7 +109,7 @@ class ImportPreviewRunnerGoldenTest extends TestCase {
 			}
 		};
 
-		$job = new ImportPreviewRunner($this->createMock(ITimeFactory::class), $mapper, $service, $logger);
+		$job = new ImportPreviewRunner($this->createMock(ITimeFactory::class), new \OCA\OpenRegister\BackgroundJob\Support\ImportPreviewJobServices($mapper, $service, $logger));
 		try {
 			(new ReflectionMethod($job, 'run'))->invoke($job, $argument);
 		} catch (Throwable $e) {

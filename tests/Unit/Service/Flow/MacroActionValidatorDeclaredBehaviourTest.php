@@ -23,12 +23,16 @@ use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Service\Flow\FlowTriggerDerivation;
 use OCA\OpenRegister\Service\Flow\MacroActionValidator;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\MacroActionValidator
- * @uses \OCA\OpenRegister\Service\Flow\MacroActionBinding
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\MacroActionValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\MacroActionBinding::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTriggerDerivation::class)]
 class MacroActionValidatorDeclaredBehaviourTest extends TestCase {
 
 	private function validator(): MacroActionValidator {

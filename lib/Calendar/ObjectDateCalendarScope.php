@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+ * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
  */
 
 declare(strict_types=1);
@@ -26,32 +26,68 @@ namespace OCA\OpenRegister\Calendar;
  * The calendar key, its display name and colour, the scope the feed's event
  * generator lists (a schema or a saved view) and the principal it lists for.
  *
- * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+ * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
  */
 final readonly class ObjectDateCalendarScope {
 
 	/**
+	 * The calendar key and URI: `openregister-<scopeType>-<scopeId>`.
+	 *
+	 * @var string
+	 */
+	public string $key;
+
+	/**
+	 * The name the client shows.
+	 *
+	 * @var string
+	 */
+	public string $displayName;
+
+	/**
+	 * The CSS hex colour.
+	 *
+	 * @var string
+	 */
+	public string $color;
+
+	/**
+	 * CalendarFeedToken::SCOPE_SCHEMA or CalendarFeedToken::SCOPE_VIEW.
+	 *
+	 * @var string
+	 */
+	public string $scopeType;
+
+	/**
+	 * The schema or view id.
+	 *
+	 * @var string
+	 */
+	public string $scopeId;
+
+	/**
+	 * The principal the calendar is listed for.
+	 *
+	 * @var string
+	 */
+	public string $principalUri;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string $key          The calendar key and URI.
-	 * @param string $displayName  The name the client shows.
-	 * @param string $color        The CSS hex colour.
-	 * @param string $scopeType    CalendarFeedToken::SCOPE_SCHEMA or CalendarFeedToken::SCOPE_VIEW.
-	 * @param string $scopeId      The schema or view id.
-	 * @param string $principalUri The principal the calendar is listed for.
+	 * @param ObjectDateCalendarLabel   $label   The name and colour the client shows.
+	 * @param ObjectDateCalendarListing $listing The schema or view listed, and the principal it is listed for.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
-	public function __construct(
-		public string $key,
-		public string $displayName,
-		public string $color,
-		public string $scopeType,
-		public string $scopeId,
-		public string $principalUri,
-	) {
-
+	public function __construct(ObjectDateCalendarLabel $label, ObjectDateCalendarListing $listing) {
+		$this->scopeType    = $listing->target->scopeType;
+		$this->scopeId      = $listing->target->scopeId;
+		$this->principalUri = $listing->principalUri;
+		$this->key          = 'openregister-' . $this->scopeType . '-' . $this->scopeId;
+		$this->displayName  = $label->displayName;
+		$this->color        = $label->color;
 	}//end __construct()
 }//end class

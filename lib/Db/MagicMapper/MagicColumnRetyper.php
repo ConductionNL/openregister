@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 use Psr\Log\LoggerInterface;
 
 /**
- * Retype PostgreSQL columns whose stored type no longer fits their property.
+ * Retype columns whose stored type no longer fits their property (PostgreSQL, and MySQL JSON).
  *
  * Both retypes leave a column as it is when the statement fails, and neither
  * reorders or truncates stored data.
@@ -35,9 +35,13 @@ use Psr\Log\LoggerInterface;
 final class MagicColumnRetyper {
 	private const JSON_RETYPED = '[MagicMapper] Migrated object-typed column from JSONB to JSON for key-order preservation';
 
+	private const JSON_TEXT_RETYPED = '[MagicMapper] Migrated object-typed column from JSON to checked text for key-order preservation';
+
 	private const RELATION_RETYPED = '[MagicMapper] Retyped relation column from JSON to VARCHAR (it now holds a UUID reference)';
 
 	private const TEXT_RETYPED = '[MagicMapper] Widened a VARCHAR column to TEXT, as its property now requires';
+
+	private const UNTYPED_RETYPED = '[MagicMapper] Retyped an untyped property\'s text column to JSON, each old value kept as a JSON string';
 
 	/**
 	 * Live types of a length-bound string column, as information_schema names them on each platform.
@@ -61,23 +65,40 @@ final class MagicColumnRetyper {
 	}//end __construct()
 
 	/**
-	 * Move object-typed columns from JSONB to JSON to keep client key order (#1720).
+	 * Move object-typed columns to a type that keeps client key order (#1720).
 	 *
-	 * JSONB hashes keys; plain JSON stores the document verbatim. Going through
-	 * text keeps the order the column already held, so only new writes keep the
-	 * client's order. MySQL/MariaDB JSON already keeps document order.
+	 * PostgreSQL JSONB hashes keys; plain JSON stores the document verbatim.
+	 * MySQL JSON sorts object keys; checked text stores it verbatim. Either way
+	 * the column keeps the order it already held, so only new writes keep the
+	 * client's order. MariaDB JSON is text already.
 	 *
 	 * @param TableStructureSync $sync The table sync.
 	 *
 	 * @return array<string> The column names retyped.
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function orderedJson(TableStructureSync $sync): array {
+		if ($sync->orderedJsonAsText === true && $sync->isPostgres === false) {
+			return $this->orderedJsonToText(sync: $sync);
+		}
+
 		if ($sync->isPostgres === false) {
 			return [];
 		}
 
+		return $this->orderedJsonbToJson(sync: $sync);
+	}//end orderedJson()
+
+	/**
+	 * On PostgreSQL, retype every ordered-JSON column still stored as jsonb to json.
+	 *
+	 * @param TableStructureSync $sync The table sync.
+	 *
+	 * @return array<string> The column names retyped.
+	 */
+	private function orderedJsonbToJson(TableStructureSync $sync): array {
 		$retyped = [];
 		foreach ($sync->columns->storedAs(declaredType: 'json_ordered', liveTypes: ['jsonb']) as $columnName) {
 			if ($this->retypeToJson(sync: $sync, columnName: $columnName) === true) {
@@ -87,7 +108,28 @@ final class MagicColumnRetyper {
 		}
 
 		return $retyped;
-	}//end orderedJson()
+	}//end orderedJsonbToJson()
+
+	/**
+	 * Move MySQL JSON columns of object-typed properties to checked text.
+	 *
+	 * @param TableStructureSync $sync The table sync.
+	 *
+	 * @return array<string> The column names retyped.
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md
+	 */
+	private function orderedJsonToText(TableStructureSync $sync): array {
+		$retyped = [];
+		foreach ($sync->columns->storedAs(declaredType: 'json_ordered', liveTypes: ['json']) as $columnName) {
+			if ($this->retypeToCheckedText(sync: $sync, columnName: $columnName) === true) {
+				$retyped[] = $columnName;
+				$this->logger->debug(message: self::JSON_TEXT_RETYPED, context: ['columnName' => $columnName]);
+			}
+		}
+
+		return $retyped;
+	}//end orderedJsonToText()
 
 	/**
 	 * Convert JSON columns that now hold a UUID reference to VARCHAR.
@@ -118,6 +160,57 @@ final class MagicColumnRetyper {
 
 		return $retyped;
 	}//end relations()
+
+	/**
+	 * Move a text column whose property is now declared JSON to JSON, keeping every value.
+	 *
+	 * An untyped property used to get a string column; it now gets a JSON column
+	 * that holds each value's own JSON type. `to_json()` turns every old value into
+	 * a JSON string, so a row written before reads back exactly as it did. Only on
+	 * PostgreSQL. Only columns marked `untyped` are touched: an array or object column
+	 * stored as text holds JSON documents, which to_json() would turn into strings.
+	 *
+	 * @param TableStructureSync $sync The table sync.
+	 *
+	 * @return array<string> The column names retyped.
+	 *
+	 * @spec openspec/specs/schema-import/spec.md
+	 */
+	public function untypedJson(TableStructureSync $sync): array {
+		if ($sync->isPostgres === false) {
+			return [];
+		}
+
+		$retyped = [];
+		foreach ($sync->columns->untypedStoredAs(liveTypes: array_merge(['text'], self::BOUNDED_STRING_TYPES)) as $columnName) {
+			if ($this->retypeToJsonString(sync: $sync, columnName: $columnName) === true) {
+				$retyped[] = $columnName;
+				$this->logger->info(message: self::UNTYPED_RETYPED, context: ['tableName' => $sync->tableName, 'columnName' => $columnName]);
+			}
+		}
+
+		return $retyped;
+	}//end untypedJson()
+
+	/**
+	 * Retype one text column to JSON on PostgreSQL, each value becoming a JSON string.
+	 *
+	 * @param TableStructureSync $sync       The table sync.
+	 * @param string             $columnName The physical column.
+	 *
+	 * @return bool Whether the statement succeeded.
+	 */
+	private function retypeToJsonString(TableStructureSync $sync, string $columnName): bool {
+		$column = (new MagicColumnSql(isPostgres: true))->quote(name: $columnName);
+
+		return $this->ddl->attempt(
+			sql: 'ALTER TABLE ' . $sync->tableNameQuoted . ' ALTER COLUMN ' . $column . ' TYPE JSON USING to_json(' . $column . ')',
+			failure: new MagicDdlFailure(
+				message: '[MagicMapper] Could not retype an untyped property\'s text column to JSON; its values keep the old read type',
+				context: ['tableName' => $sync->tableName, 'columnName' => $columnName]
+			)
+		);
+	}//end retypeToJsonString()
 
 	/**
 	 * Widen length-bound string columns whose property now needs TEXT.
@@ -153,25 +246,71 @@ final class MagicColumnRetyper {
 	 * @return bool Whether the statement succeeded.
 	 */
 	private function retypeToText(TableStructureSync $sync, string $columnName): bool {
-		$column = (new MagicColumnSql(isPostgres: $sync->isPostgres))->quote(name: $columnName);
-		$sql = 'ALTER TABLE ' . $sync->tableNameQuoted . ' ALTER COLUMN ' . $column . ' TYPE TEXT';
-		if ($sync->isPostgres === false) {
-			$nullability = ' NULL';
-			if (($sync->columns->current[$columnName]['nullable'] ?? true) === false) {
-				$nullability = ' NOT NULL';
-			}
-
-			$sql = 'ALTER TABLE ' . $sync->tableNameQuoted . ' MODIFY ' . $column . ' TEXT' . $nullability;
-		}
-
 		return $this->ddl->attempt(
-			sql: $sql,
+			sql: self::textSql(sync: $sync, columnName: $columnName),
 			failure: new MagicDdlFailure(
 				message: '[MagicMapper] Could not widen a VARCHAR column to TEXT; values longer than it are refused on save',
 				context: ['tableName' => $sync->tableName, 'columnName' => $columnName]
 			)
 		);
 	}//end retypeToText()
+
+	/**
+	 * The statement that retypes one column to TEXT: ALTER COLUMN on PostgreSQL, MODIFY with its nullability elsewhere.
+	 *
+	 * @param TableStructureSync $sync       The table sync.
+	 * @param string             $columnName The physical column.
+	 *
+	 * @return string
+	 */
+	private static function textSql(TableStructureSync $sync, string $columnName): string {
+		$column = (new MagicColumnSql(isPostgres: $sync->isPostgres))->quote(name: $columnName);
+		if ($sync->isPostgres === true) {
+			return 'ALTER TABLE ' . $sync->tableNameQuoted . ' ALTER COLUMN ' . $column . ' TYPE TEXT';
+		}
+
+		return 'ALTER TABLE ' . $sync->tableNameQuoted . ' MODIFY ' . $column . ' TEXT' . self::nullability(sync: $sync, columnName: $columnName);
+	}//end textSql()
+
+	/**
+	 * The column's current nullability, restated for MODIFY; a column not known as NOT NULL is NULL.
+	 *
+	 * @param TableStructureSync $sync       The table sync.
+	 * @param string             $columnName The physical column.
+	 *
+	 * @return string
+	 */
+	private static function nullability(TableStructureSync $sync, string $columnName): string {
+		if (($sync->columns->current[$columnName]['nullable'] ?? true) === false) {
+			return ' NOT NULL';
+		}
+
+		return ' NULL';
+	}//end nullability()
+
+	/**
+	 * Retype one MySQL JSON column to text that must hold JSON, keeping its nullability.
+	 *
+	 * @param TableStructureSync $sync       The table sync.
+	 * @param string             $columnName The physical column.
+	 *
+	 * @return bool Whether the statement succeeded.
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md
+	 */
+	private function retypeToCheckedText(TableStructureSync $sync, string $columnName): bool {
+		$sql = $sync->columnSql();
+		$nullability = ' NULL';
+		if (($sync->columns->current[$columnName]['nullable'] ?? true) === false) {
+			$nullability = ' NOT NULL';
+		}
+
+		return $this->ddl->attempt(
+			sql: 'ALTER TABLE ' . $sync->tableNameQuoted . ' MODIFY ' . $sql->quote(name: $columnName) . ' '
+				. $sql->type(type: 'json_ordered', column: []) . $nullability . $sql->check(type: 'json_ordered', name: $columnName),
+			failure: new MagicDdlFailure(message: '[MagicMapper] Failed to migrate column from JSON to checked text', context: ['columnName' => $columnName])
+		);
+	}//end retypeToCheckedText()
 
 	/**
 	 * Retype one column to JSON.

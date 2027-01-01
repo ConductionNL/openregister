@@ -12,7 +12,7 @@
  *
  * @link      https://www.OpenRegister.app
  *
- * @spec openspec/changes/modelling-property-index-switch/tasks.md#1-backend
+ * @spec openspec/specs/zoeken-filteren/spec.md
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -25,11 +25,12 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexCatalogue;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexCatalogue
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIndexCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue::class)]
 class MagicTableIndexCatalogueTest extends TestCase {
 
 	/**

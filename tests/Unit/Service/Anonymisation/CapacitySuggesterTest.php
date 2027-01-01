@@ -23,14 +23,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Anonymisation;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
-use OCA\OpenRegister\Service\Anonymisation\CapacityPolicy;
+use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
 use OCA\OpenRegister\Service\Anonymisation\CapacitySuggester;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Anonymisation\CapacitySuggester
- * @covers \OCA\OpenRegister\Service\Anonymisation\CapacityPolicy
- */
+#[CoversClass(\OCA\OpenRegister\Service\Anonymisation\CapacitySuggester::class)]
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\CapacityPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class CapacitySuggesterTest extends TestCase {
 
 	private const OFFICIALS = [
@@ -112,5 +113,12 @@ class CapacitySuggesterTest extends TestCase {
 		$this->assertSame(['decision' => 'withhold', 'ground' => '5.1.2e'], CapacityPolicy::fromStored($policy)->ruleFor('private'));
 		$this->assertSame(['decision' => 'withhold', 'ground' => '5.1.2e'], CapacityPolicy::fromStored($policy)->ruleFor('unknown'));
 		$this->assertSame(['decision' => 'withhold', 'ground' => '5.1.2i'], CapacityPolicy::fromStored($policy)->ruleFor('public-office'));
+	}
+
+	public function testABlankNameNeverMatchesABlankOfficialsEntry(): void {
+		$this->assertSame(
+			['capacity' => 'unknown', 'capacitySource' => 'none', 'decision' => 'withhold', 'ground' => '5.1.2e'],
+			$this->suggest('   ', '', [['name' => '', 'capacity' => 'public-office']])
+		);
 	}
 }

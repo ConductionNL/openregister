@@ -22,6 +22,9 @@ use OCA\OpenRegister\Event\DeepLinkRegistrationEvent;
 use OCA\OpenRegister\Service\DeepLinkRegistryService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -31,13 +34,12 @@ use OCA\OpenRegister\Dto\DeepLinkRegistration;
 /**
  * Pins when the registry asks the apps for their deep links, how often, through
  * which dispatcher, what it logs, and which registration resolve() returns.
- *
- * @covers \OCA\OpenRegister\Service\DeepLinkRegistryService
- * @uses   \OCA\OpenRegister\Event\DeepLinkRegistrationEvent
- * @uses   \OCA\OpenRegister\Dto\DeepLinkRegistration
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Service\DeepLinkRegistryService::class)]
+#[UsesClass(\OCA\OpenRegister\Event\DeepLinkRegistrationEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\DeepLinkRegistration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class DeepLinkRegistryRequestGoldenTest extends TestCase {
 
 	private array $log = [];
@@ -61,9 +63,7 @@ class DeepLinkRegistryRequestGoldenTest extends TestCase {
 		];
 	}//end dispatcherCases()
 
-	/**
-	 * @dataProvider dispatcherCases
-	 */
+	#[DataProvider('dispatcherCases')]
 	public function testRequestRegistrationsAsksOnceThroughTheRightDispatcher(string $mode, array $expected): void {
 		$registry = new DeepLinkRegistryService($this->container($mode), $this->logger());
 		$given = null;
@@ -88,9 +88,7 @@ class DeepLinkRegistryRequestGoldenTest extends TestCase {
 		];
 	}//end resolveCases()
 
-	/**
-	 * @dataProvider resolveCases
-	 */
+	#[DataProvider('resolveCases')]
 	public function testResolve(int $registerId, int $schemaId, ?string $expectedApp): void {
 		$registry = new DeepLinkRegistryService($this->container('container'), $this->logger());
 		$registry->add(new DeepLinkRegistration('app-a', 'reg', 'sch', '/a/{uuid}'));
@@ -139,8 +137,10 @@ class DeepLinkRegistryRequestGoldenTest extends TestCase {
 
 		$registerMapper = $this->createMock(RegisterMapperInterface::class);
 		$registerMapper->method('findAll')->willReturn($registers);
+		$registerMapper->method('getIdToSlugMap')->willReturn(array_column(array_map(static fn ($row): array => [$row->getId(), $row->getSlug()], $registers), 1, 0));
 		$schemaMapper = $this->createMock(SchemaMapperInterface::class);
 		$schemaMapper->method('findAll')->willReturn($schemas);
+		$schemaMapper->method('getIdToSlugMap')->willReturn(array_column(array_map(static fn ($row): array => [$row->getId(), $row->getSlug()], $schemas), 1, 0));
 		$dispatcher = $this->dispatcher('container', false);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(

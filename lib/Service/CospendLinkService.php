@@ -55,7 +55,6 @@ use Exception;
 use OCA\OpenRegister\Db\CospendEntryKey;
 use OCA\OpenRegister\Db\CospendLink;
 use OCA\OpenRegister\Db\CospendLinkMapperInterface;
-use OCP\DB\IResult;
 use OCP\IDBConnection;
 use Psr\Container\ContainerInterface;
 use Throwable;
@@ -78,10 +77,6 @@ class CospendLinkService implements CospendLinkServiceInterface {
 
 	private const PROJECT_SERVICE = 'OCA\\Cospend\\Service\\ProjectService';
 
-	private const PROJECTS_TABLE = 'cospend_projects';
-
-	private const BILLS_TABLE = 'cospend_bills';
-
 	private const ENTRY_PROJECT = 'project';
 
 	private const ENTRY_BILL = 'bill';
@@ -90,17 +85,24 @@ class CospendLinkService implements CospendLinkServiceInterface {
 	// 24 hours in seconds.
 
 	/**
+	 * NC Cospend's project and bill tables.
+	 *
+	 * @var CospendTables|null
+	 */
+	private ?CospendTables $tables = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param CospendLinkMapperInterface $cospendLinkMapper Persistence for link rows.
 	 * @param ContainerInterface $container Container for late-bound Cospend classes.
-	 * @param LinkServiceRuntime $runtime Whether the app is enabled, the current user, and the logger.
+	 * @param LinkServiceRuntimeInterface $runtime Whether the app is enabled, the current user, and the logger.
 	 * @param IDBConnection $db DB connection for direct Cospend table queries.
 	 */
 	public function __construct(
 		private readonly CospendLinkMapperInterface $cospendLinkMapper,
 		private readonly ContainerInterface $container,
-		private readonly LinkServiceRuntime $runtime,
+		private readonly LinkServiceRuntimeInterface $runtime,
 		private readonly IDBConnection $db,
 	) {
 	}//end __construct()
@@ -110,6 +112,7 @@ class CospendLinkService implements CospendLinkServiceInterface {
 	 *
 	 * @return bool
 	 */
+	#[\Override]
 	public function isCospendAvailable(): bool {
 		return $this->runtime->appManager()->isEnabledForUser(self::REQUIRED_APP);
 	}//end isCospendAvailable()
@@ -136,22 +139,6 @@ class CospendLinkService implements CospendLinkServiceInterface {
 	}//end getProjectService()
 
 	/**
-	 * Active session UID, or throw if no user is logged in.
-	 *
-	 * @return string The user id.
-	 *
-	 * @throws Exception When there is no active user.
-	 */
-	private function requireUid(): string {
-		$user = $this->runtime->userSession()->getUser();
-		if ($user === null) {
-			throw new Exception('No user logged in', 401);
-		}
-
-		return $user->getUID();
-	}//end requireUid()
-
-	/**
 	 * Link an existing NC Cospend project to an OR object.
 	 *
 	 * Idempotent: a duplicate link raises a 409 Exception. Project name +
@@ -167,11 +154,12 @@ class CospendLinkService implements CospendLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the link contract is owned by the integration-cospend capability.
 	 */
+	#[\Override]
 	public function linkProject(LinkTarget $target, string $projectId): CospendLink {
-		$uid = $this->requireUid();
+		$uid = $this->runtime->requireUid();
 		$this->assertProjectLinkable(target: $target, projectId: $projectId);
 
-		$project = $this->fetchProject(projectId: $projectId);
+		$project = $this->getTables()->fetchProject(projectId: $projectId, ownerUid: $uid);
 		if ($project === null) {
 			throw new Exception('Cospend project not found', 404);
 		}
@@ -245,6 +233,7 @@ class CospendLinkService implements CospendLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the link contract is owned by the integration-cospend capability.
 	 */
+	#[\Override]
 	public function linkBill(LinkTarget $target, string $projectId, int $billId): CospendLink {
 		$entry = (new CospendEntryKey(entryType: self::ENTRY_BILL, projectId: $projectId))->withBill(billId: $billId);
 		return $this->linkBillEntry(target: $target, entry: $entry);
@@ -262,18 +251,20 @@ class CospendLinkService implements CospendLinkServiceInterface {
 	 *                   duplicate (409), Cospend unavailable (503).
 	 */
 	private function linkBillEntry(LinkTarget $target, CospendEntryKey $entry): CospendLink {
-		$uid = $this->requireUid();
+		$uid = $this->runtime->requireUid();
 		$this->assertBillLinkable(target: $target, entry: $entry);
 
-		$bill = $this->fetchBill(projectId: $entry->projectId, billId: (int)$entry->billId());
+		// A bill is linkable only inside a project the caller owns, as the picker lists them.
+		$bill = null;
+		if ($this->getTables()->fetchProject(projectId: $entry->projectId, ownerUid: $uid) !== null) {
+			$bill = $this->getTables()->fetchBill(projectId: $entry->projectId, billId: (int)$entry->billId());
+		}
+
 		if ($bill === null) {
 			throw new Exception('Cospend bill not found', 404);
 		}
 
-		$link = $this->hydrateLink(
-			target: $target,
-			opts: $this->billLinkFields(entry: $entry, bill: $bill) + ['uid' => $uid]
-		);
+		$link = $this->hydrateLink(target: $target, opts: $this->billLinkFields(entry: $entry, bill: $bill) + ['uid' => $uid]);
 
 		return $this->cospendLinkMapper->insert($link);
 	}//end linkBillEntry()
@@ -307,7 +298,7 @@ class CospendLinkService implements CospendLinkServiceInterface {
 	 */
 	private function billLinkFields(CospendEntryKey $entry, array $bill): array {
 		$projectId = $entry->projectId;
-		$project = $this->fetchProject(projectId: $projectId);
+		$project = $this->getTables()->fetchProject(projectId: $projectId);
 
 		return [
 			'entryType' => self::ENTRY_BILL,
@@ -352,8 +343,9 @@ class CospendLinkService implements CospendLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the create-and-link contract is owned by the integration-cospend capability.
 	 */
+	#[\Override]
 	public function createAndLinkProject(LinkTarget $target, CospendProjectDraft $draft): CospendLink {
-		$uid  = $this->requireUid();
+		$uid  = $this->runtime->requireUid();
 		$name = self::requiredProjectName(draft: $draft);
 
 		$projectId     = $this->createNamedProject(name: $name, uid: $uid);
@@ -414,7 +406,7 @@ class CospendLinkService implements CospendLinkServiceInterface {
 	private function resolveCurrency(string $projectId, string $currency): ?string {
 		$cleanCurrency = trim($currency);
 		if ($cleanCurrency === '') {
-			$project = $this->fetchProject(projectId: $projectId);
+			$project = $this->getTables()->fetchProject(projectId: $projectId);
 			$cleanCurrency = (string)($project['currency'] ?? '');
 		}
 
@@ -606,8 +598,9 @@ class CospendLinkService implements CospendLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the unlink contract is owned by the integration-cospend capability.
 	 */
+	#[\Override]
 	public function unlink(string $objectUuid, int $entryId): void {
-		$this->requireUid();
+		$this->runtime->requireUid();
 
 		$deleted = $this->cospendLinkMapper->deleteByObjectAndId($objectUuid, $entryId);
 		if ($deleted === 0) {
@@ -626,6 +619,7 @@ class CospendLinkService implements CospendLinkServiceInterface {
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the linked-entries listing contract is owned
 	 *              by the integration-cospend capability.
 	 */
+	#[\Override]
 	public function getLinkedEntries(string $objectUuid): array {
 		$links = $this->cospendLinkMapper->findByObjectUuid($objectUuid);
 		$available = $this->isCospendAvailable();
@@ -680,6 +674,7 @@ class CospendLinkService implements CospendLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the picker-source contract is owned by the integration-cospend capability.
 	 */
+	#[\Override]
 	public function getAvailableProjects(?string $search = null): array {
 		if ($this->isCospendAvailable() === false) {
 			return [];
@@ -690,84 +685,8 @@ class CospendLinkService implements CospendLinkServiceInterface {
 			return [];
 		}
 
-		return $this->queryProjects(uid: $uid, needle: $this->searchNeedle(search: $search ?? ''));
+		return $this->getTables()->queryProjects(uid: $uid, search: $search ?? '');
 	}//end getAvailableProjects()
-
-	/**
-	 * The lower-cased name filter, or null for no filter.
-	 *
-	 * @param string $search The search text; '' for none.
-	 *
-	 * @return string|null
-	 */
-	private function searchNeedle(string $search): ?string {
-		if ($search === '') {
-			return null;
-		}
-
-		return mb_strtolower($search);
-	}//end searchNeedle()
-
-	/**
-	 * Read the user's projects ordered by name; a failure is logged and yields none.
-	 *
-	 * @param string      $uid    The current user's id.
-	 * @param string|null $needle Lower-cased name filter, or null.
-	 *
-	 * @return array<int,array<string,mixed>>
-	 */
-	private function queryProjects(string $uid, ?string $needle): array {
-		try {
-			$result = $this->userProjectsQuery(uid: $uid)->executeQuery();
-			$out = $this->collectProjects(result: $result, needle: $needle);
-			$result->closeCursor();
-			return $out;
-		} catch (Throwable $e) {
-			$this->runtime->logger()->warning('CospendLinkService::getAvailableProjects failed: ' . $e->getMessage());
-			return [];
-		}//end try
-	}//end queryProjects()
-
-	/**
-	 * The query for a user's projects, by name.
-	 *
-	 * @param string $uid The user id.
-	 *
-	 * @return \OCP\DB\QueryBuilder\IQueryBuilder
-	 */
-	private function userProjectsQuery(string $uid): \OCP\DB\QueryBuilder\IQueryBuilder {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from(self::PROJECTS_TABLE)
-			->where($qb->expr()->eq('user_id', $qb->createNamedParameter($uid)))
-			->orderBy('name', 'ASC');
-
-		return $qb;
-	}//end userProjectsQuery()
-
-	/**
-	 * Normalise the fetched project rows, keeping those whose name contains the needle.
-	 *
-	 * @param IResult     $result The project query result.
-	 * @param string|null $needle Lower-cased name filter, or null.
-	 *
-	 * @return array<int,array<string,mixed>>
-	 */
-	private function collectProjects(IResult $result, ?string $needle): array {
-		$out = [];
-		$row = $result->fetch();
-		while ($row !== false) {
-			$project = $this->normaliseProjectRow(row: $row);
-			$row = $result->fetch();
-			if ($needle !== null && str_contains(mb_strtolower((string)$project['name']), $needle) === false) {
-				continue;
-			}
-
-			$out[] = $project;
-		}
-
-		return $out;
-	}//end collectProjects()
 
 	/**
 	 * Whether a link row's cache is older than the stale window.
@@ -797,38 +716,41 @@ class CospendLinkService implements CospendLinkServiceInterface {
 	 */
 	private function refreshLink(CospendLink $link): CospendLink {
 		$projectId = (string)$link->getProjectId();
-		$project = $this->fetchProject(projectId: $projectId);
+		$project = $this->getTables()->fetchProject(projectId: $projectId);
 		if ($project === null) {
 			return $link;
 		}
 
-		if ($link->getEntryType() === self::ENTRY_BILL && $link->getBillId() !== null) {
-			$this->refreshBillFields(link: $link, projectId: $projectId);
-		} else {
-			$link->setName((string)($project['name'] ?? $link->getName()));
-		}
-
+		$this->refreshEntryFields(link: $link, project: ['id' => $projectId] + $project);
 		$link->setCurrency($project['currency'] ?? $link->getCurrency());
 		$link->setLinkedAt(new DateTime());
 
 		return $this->saveRefreshed(link: $link);
 	}//end refreshLink()
 
+
 	/**
-	 * Copy the bill's current description and amount onto a bill link row, when the bill still exists.
+	 * Refresh a link's cached name, and a bill link's amount, from its bill; a project link's name from its project.
 	 *
-	 * @param CospendLink $link      The bill link row.
-	 * @param string      $projectId The bill's project id.
+	 * A bill that can no longer be resolved leaves the bill link's name and amount untouched.
+	 *
+	 * @param CospendLink          $link    The link row.
+	 * @param array<string, mixed> $project The project row, its `id` the link's project id.
 	 *
 	 * @return void
 	 */
-	private function refreshBillFields(CospendLink $link, string $projectId): void {
-		$bill = $this->fetchBill(projectId: $projectId, billId: (int)$link->getBillId());
+	private function refreshEntryFields(CospendLink $link, array $project): void {
+		if ($link->getEntryType() !== self::ENTRY_BILL || $link->getBillId() === null) {
+			$link->setName((string)($project['name'] ?? $link->getName()));
+			return;
+		}
+
+		$bill = $this->getTables()->fetchBill(projectId: (string)$project['id'], billId: (int)$link->getBillId());
 		if ($bill !== null) {
 			$link->setName((string)($bill['what'] ?? $link->getName()));
 			$link->setAmount($bill['amount'] ?? $link->getAmount());
 		}
-	}//end refreshBillFields()
+	}//end refreshEntryFields()
 
 	/**
 	 * Persist a refreshed link row; a failed save is logged and the in-memory row returned.
@@ -847,125 +769,11 @@ class CospendLinkService implements CospendLinkServiceInterface {
 	}//end saveRefreshed()
 
 	/**
-	 * Fetch a normalised Cospend project row by id.
+	 * NC Cospend's project and bill tables, built on first use.
 	 *
-	 * @param string $projectId The Cospend project id.
-	 *
-	 * @return array<string,mixed>|null
+	 * @return CospendTables
 	 */
-	private function fetchProject(string $projectId): ?array {
-		try {
-			$result = $this->projectQuery(projectId: $projectId)->executeQuery();
-			$row = $result->fetch();
-			$result->closeCursor();
-
-			if ($row === false) {
-				return null;
-			}
-
-			return $this->normaliseProjectRow(row: $row);
-		} catch (Throwable $e) {
-			$this->runtime->logger()->debug('CospendLinkService::fetchProject failed: ' . $e->getMessage());
-			return null;
-		}//end try
-	}//end fetchProject()
-
-	/**
-	 * The query for one project.
-	 *
-	 * @param string $projectId The Cospend project id.
-	 *
-	 * @return \OCP\DB\QueryBuilder\IQueryBuilder
-	 */
-	private function projectQuery(string $projectId): \OCP\DB\QueryBuilder\IQueryBuilder {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from(self::PROJECTS_TABLE)
-			->where($qb->expr()->eq('id', $qb->createNamedParameter($projectId)))
-			->setMaxResults(1);
-
-		return $qb;
-	}//end projectQuery()
-
-	/**
-	 * Fetch a normalised Cospend bill row by project + bill id.
-	 *
-	 * @param string $projectId The Cospend project id.
-	 * @param int $billId The Cospend bill id.
-	 *
-	 * @return array<string,mixed>|null
-	 */
-	private function fetchBill(string $projectId, int $billId): ?array {
-		try {
-			$result = $this->billQuery(projectId: $projectId, billId: $billId)->executeQuery();
-			$row = $result->fetch();
-			$result->closeCursor();
-
-			if ($row === false) {
-				return null;
-			}
-
-			return self::billRow(row: $row, projectId: $projectId);
-		} catch (Throwable $e) {
-			$this->runtime->logger()->debug('CospendLinkService::fetchBill failed: ' . $e->getMessage());
-			return null;
-		}//end try
-	}//end fetchBill()
-
-	/**
-	 * The query for one bill of a project.
-	 *
-	 * @param string $projectId The Cospend project id.
-	 * @param int    $billId    The Cospend bill id.
-	 *
-	 * @return \OCP\DB\QueryBuilder\IQueryBuilder
-	 */
-	private function billQuery(string $projectId, int $billId): \OCP\DB\QueryBuilder\IQueryBuilder {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from(self::BILLS_TABLE)
-			->where($qb->expr()->eq('id', $qb->createNamedParameter($billId, \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_INT)))
-			->andWhere($qb->expr()->eq('project_id', $qb->createNamedParameter($projectId)))
-			->setMaxResults(1);
-
-		return $qb;
-	}//end billQuery()
-
-	/**
-	 * A bill row in the shape the link service uses.
-	 *
-	 * @param array<string, mixed> $row       The bill row.
-	 * @param string               $projectId The project it was read under.
-	 *
-	 * @return array{id: int, projectId: string, what: string, amount: float|null}
-	 */
-	private static function billRow(array $row, string $projectId): array {
-		$amount = null;
-		if (isset($row['amount']) === true) {
-			$amount = (float)$row['amount'];
-		}
-
-		return [
-			'id' => (int)($row['id'] ?? 0),
-			'projectId' => (string)($row['project_id'] ?? $projectId),
-			'what' => (string)($row['what'] ?? ''),
-			'amount' => $amount,
-		];
-	}//end billRow()
-
-	/**
-	 * Normalise a raw cospend_projects row into the picker / cache shape.
-	 *
-	 * @param array<string,mixed> $row Raw DB row.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function normaliseProjectRow(array $row): array {
-		return [
-			'id' => (string)($row['id'] ?? ''),
-			'name' => (string)($row['name'] ?? ($row['id'] ?? '')),
-			'currency' => (string)($row['currency_name'] ?? ''),
-			'userId' => (string)($row['user_id'] ?? ''),
-		];
-	}//end normaliseProjectRow()
+	private function getTables(): CospendTables {
+		return $this->tables ??= new CospendTables(db: $this->db, runtime: $this->runtime);
+	}//end getTables()
 }//end class

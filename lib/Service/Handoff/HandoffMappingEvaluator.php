@@ -31,7 +31,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ namespace OCA\OpenRegister\Service\Handoff;
 /**
  * Evaluate handoff mapping expressions to contract-field values.
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  *   (Requirement: HandoffService executes conversions on top of SemanticTypeResolver)
  */
 class HandoffMappingEvaluator {
@@ -54,7 +54,7 @@ class HandoffMappingEvaluator {
 	 *
 	 * @return array<string, mixed> Contract field → evaluated value (fields evaluating to null are omitted).
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: Semantic references are carried, not copied)
 	 */
 	public function evaluate(array $mapping, HandoffMappingSource $source): array {
@@ -82,7 +82,7 @@ class HandoffMappingEvaluator {
 	 * @return mixed The evaluated value, or null when the expression yields nothing
 	 *               (e.g. `from` on an absent property without a `default`).
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: `x-openregister-handoff` declarative dialect)
 	 */
 	private function evaluateExpression(array $expression, HandoffMappingSource $source): mixed {
@@ -157,26 +157,41 @@ class HandoffMappingEvaluator {
 	 *
 	 * @return string|null The reference UUID/identifier, or null when absent.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: Semantic references are carried, not copied)
 	 */
-	private function carryReference(string $property, array $sourceData): ?string {
+	private function carryReference(string $property, array $sourceData): string|null {
 		$value = ($sourceData[$property] ?? null);
 		if (is_string($value) === true && $value !== '') {
 			return $value;
 		}
 
 		if (is_array($value) === true) {
-			foreach (['uuid', 'id', '@id'] as $key) {
-				$candidate = ($value[$key] ?? null);
-				if (is_string($candidate) === true && $candidate !== '') {
-					return $candidate;
-				}
-			}
+			return self::embeddedIdOf(value: $value);
 		}
 
 		return null;
 	}//end carryReference()
+
+	/**
+	 * The first non-empty `uuid`, `id` or `@id` of an embedded object.
+	 *
+	 * @param array $value The embedded object.
+	 *
+	 * @return string|null The identifier, or null when it has none.
+	 *
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
+	 */
+	private static function embeddedIdOf(array $value): string|null {
+		foreach (['uuid', 'id', '@id'] as $key) {
+			$candidate = ($value[$key] ?? null);
+			if (is_string($candidate) === true && $candidate !== '') {
+				return $candidate;
+			}
+		}
+
+		return null;
+	}//end embeddedIdOf()
 
 	/**
 	 * `{{prop}}` interpolation over the source data, HTML-escaped, unknown or
@@ -188,7 +203,7 @@ class HandoffMappingEvaluator {
 	 *
 	 * @return string The interpolated string.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: `x-openregister-handoff` declarative dialect)
 	 */
 	private function interpolate(string $template, array $data): string {

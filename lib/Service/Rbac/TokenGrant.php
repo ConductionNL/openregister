@@ -38,20 +38,19 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
-use DateTimeImmutable;
 use DateTimeInterface;
 
 /**
  * What one token or Consumer may do, as a filter over its holder's rights.
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 class TokenGrant {
 
@@ -150,103 +149,11 @@ class TokenGrant {
 	}//end __construct()
 
 	/**
-	 * A grant read from stored configuration, or null when there is none.
-	 *
-	 * 🔴 A MALFORMED GRANT IS NOT AN ABSENT ONE. Absent means the token carries
-	 * the holder's full rights, which is the documented behaviour for a token
-	 * issued before this existed. Malformed means somebody meant to narrow and
-	 * the narrowing cannot be read, and answering that with "full rights" would
-	 * turn a typo into an escalation. So this returns a grant that permits
-	 * NOTHING, and the caller can tell the two apart by asking
-	 * {@see self::isEmpty()}.
-	 *
-	 * @param mixed  $stored  The stored grant.
-	 * @param string $tokenId The token the grant belongs to.
-	 *
-	 * @return self|null The grant, or null when none is declared.
-	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
-	 */
-	public static function fromStored(mixed $stored, string $tokenId = ''): ?self {
-		if ($stored === null) {
-			return null;
-		}
-
-		$verbs = self::storedVerbs(stored: $stored);
-		if ($verbs === null) {
-			return new self(verbs: [], tokenId: $tokenId);
-		}
-
-		return new self(
-			verbs: $verbs,
-			reach: self::storedReach(stored: $stored),
-			terms: self::storedTerms(stored: $stored),
-			tokenId: $tokenId
-		);
-	}//end fromStored()
-
-	/**
-	 * The stored verbs as strings, or null when the grant or its verb list is malformed.
-	 *
-	 * @param mixed $stored The stored grant.
-	 *
-	 * @return array<int, string>|null The verbs.
-	 */
-	private static function storedVerbs(mixed $stored): ?array {
-		if (is_array($stored) === false) {
-			return null;
-		}
-
-		$verbs = ($stored['verbs'] ?? null);
-		if (is_array($verbs) === false) {
-			return null;
-		}
-
-		return array_values(array_map(static fn (mixed $v): string => (string)$v, $verbs));
-	}//end storedVerbs()
-
-	/**
-	 * Where a stored grant reaches: its registers, schemas and match; each null when absent or malformed.
-	 *
-	 * @param array<string, mixed> $stored The stored grant.
-	 *
-	 * @return TokenGrantReach The reach.
-	 */
-	private static function storedReach(array $stored): TokenGrantReach {
-		$match = null;
-		if (is_array(($stored['match'] ?? null)) === true) {
-			$match = $stored['match'];
-		}
-
-		return new TokenGrantReach(
-			registers: self::listOrNull(value: ($stored['registers'] ?? null)),
-			schemas: self::listOrNull(value: ($stored['schemas'] ?? null)),
-			match: $match
-		);
-	}//end storedReach()
-
-	/**
-	 * Until when and how often a stored grant may be used; each null when absent or malformed.
-	 *
-	 * @param array<string, mixed> $stored The stored grant.
-	 *
-	 * @return TokenGrantTerms The terms.
-	 */
-	private static function storedTerms(array $stored): TokenGrantTerms {
-		$rateLimit = null;
-		if (is_numeric(($stored['rateLimit'] ?? null)) === true) {
-			$rateLimit = (int)$stored['rateLimit'];
-		}
-
-		return new TokenGrantTerms(expiresAt: self::dateOrNull(value: ($stored['expiresAt'] ?? null)), rateLimit: $rateLimit);
-	}//end storedTerms()
-
-	/**
 	 * Whether this grant permits nothing at all.
 	 *
 	 * @return bool True when it permits nothing.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function isEmpty(): bool {
 		return ($this->verbs === []);
@@ -259,7 +166,7 @@ class TokenGrant {
 	 *
 	 * @return bool True when it does.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function permits(string $verb): bool {
 		if ($verb === self::UNGRANTABLE) {
@@ -280,23 +187,29 @@ class TokenGrant {
 	 *
 	 * @return bool True when the grant reaches it.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function covers(?string $schemaSlug, ?string $registerSlug): bool {
-		if ($this->schemas !== null) {
-			if ($schemaSlug === null || in_array($schemaSlug, $this->schemas, true) === false) {
-				return false;
-			}
-		}
-
-		if ($this->registers !== null) {
-			if ($registerSlug === null || in_array($registerSlug, $this->registers, true) === false) {
-				return false;
-			}
-		}
-
-		return true;
+		return self::reaches(allowed: $this->schemas, slug: $schemaSlug)
+			&& self::reaches(allowed: $this->registers, slug: $registerSlug);
 	}//end covers()
+
+	/**
+	 * Whether one axis of the grant reaches a slug: an absent axis does not narrow,
+	 * a present one is a closed list that a missing slug is not in.
+	 *
+	 * @param array<int, string>|null $allowed The axis, null when the grant does not narrow it.
+	 * @param string|null             $slug    The schema or register slug.
+	 *
+	 * @return bool True when the axis reaches the slug.
+	 */
+	private static function reaches(?array $allowed, ?string $slug): bool {
+		if ($allowed === null) {
+			return true;
+		}
+
+		return $slug !== null && in_array($slug, $allowed, true) === true;
+	}//end reaches()
 
 	/**
 	 * Whether the grant has lapsed.
@@ -311,7 +224,7 @@ class TokenGrant {
 	 *
 	 * @return bool True when it has lapsed.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function isExpired(DateTimeInterface $now): bool {
 		if ($this->expiresAt === null) {
@@ -328,7 +241,7 @@ class TokenGrant {
 	 *
 	 * @return int|null The days left, negative when it has already lapsed.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function daysLeft(DateTimeInterface $now): ?int {
 		if ($this->expiresAt === null) {
@@ -343,7 +256,7 @@ class TokenGrant {
 	 *
 	 * @return array<string, mixed> The grant.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function toArray(): array {
 		return [
@@ -356,38 +269,4 @@ class TokenGrant {
 			'tokenId' => $this->tokenId,
 		];
 	}//end toArray()
-
-	/**
-	 * A list of strings, or null when the axis is absent.
-	 *
-	 * @param mixed $value The stored value.
-	 *
-	 * @return array<int, string>|null The list.
-	 */
-	private static function listOrNull(mixed $value): ?array {
-		if (is_array($value) === false) {
-			return null;
-		}
-
-		return array_values(array_map(static fn (mixed $v): string => (string)$v, $value));
-	}//end listOrNull()
-
-	/**
-	 * A date, or null when it cannot be read.
-	 *
-	 * @param mixed $value The stored value.
-	 *
-	 * @return DateTimeImmutable|null The date.
-	 */
-	private static function dateOrNull(mixed $value): ?DateTimeImmutable {
-		if (is_string($value) === false || $value === '') {
-			return null;
-		}
-
-		try {
-			return new DateTimeImmutable($value);
-		} catch (\Exception $e) {
-			return null;
-		}
-	}//end dateOrNull()
 }//end class

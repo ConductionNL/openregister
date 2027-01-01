@@ -25,36 +25,44 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Source;
-use OCA\OpenRegister\Db\SourceMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionException;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceException;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider;
 use OCA\OpenRegister\Service\ObjectSource\DbalWriteException;
+use OCA\OpenRegister\Service\ObjectSource\SourcedObjectUpdate;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Locks the provider's availability check, its connection fallbacks and its
  * write-error translation against a real SQLite table.
- *
- * @covers \OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\RegisterSchema
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Source
- * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalAggregator
- * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalListClauses
- * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalObjectRef
- * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalStatement
- * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalTarget
- * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalWriteException
- * @uses   \OCA\OpenRegister\Service\ObjectSource\SourcedTable
- * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceException
- * @uses   \OCA\OpenRegister\Support\QueryLimit
  */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalAggregator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalListClauses::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalStatement::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalWriteException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\SourcedTable::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\QueryLimit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalIdShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalReadGuards::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dbal\DbalConnectionException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\SourcedObjectUpdate::class)]
 final class DbalObjectSourceProviderEdgeTest extends TestCase {
 
 	/**
@@ -129,10 +137,10 @@ final class DbalObjectSourceProviderEdgeTest extends TestCase {
 	 * @return DbalObjectSourceProvider
 	 */
 	private function provider(DbalConnectionFactory $factory): DbalObjectSourceProvider {
-		$sourceMapper = $this->createMock(SourceMapper::class);
-		$sourceMapper->method('findForSystem')->willReturn($this->source());
+		$sourceMapper = $this->createMock(ConnectedSourcesInterface::class);
+		$sourceMapper->method('forSystem')->willReturn($this->source());
 
-		return new DbalObjectSourceProvider(sourceMapper: $sourceMapper, connectionFactory: $factory, logger: new NullLogger());
+		return new DbalObjectSourceProvider(sources: $sourceMapper, connectionFactory: $factory, logger: new NullLogger());
 	}//end provider()
 
 	/**
@@ -225,6 +233,26 @@ final class DbalObjectSourceProviderEdgeTest extends TestCase {
 	}//end testIsDisabledWhenNoSupportedDriverIsAvailable()
 
 	/**
+	 * Without Doctrine DBAL the provider is disabled, without asking for any driver.
+	 *
+	 * @return void
+	 */
+	public function testIsDisabledWithoutDoctrineDbal(): void {
+		$factory = $this->createMock(DbalConnectionFactory::class);
+		$factory->expects($this->never())->method('isDriverAvailable');
+		FunctionShadow::override(
+			'class_exists',
+			static fn (array $args, callable $real): bool => ($args[0] === DriverManager::class) ? false : $real(...$args)
+		);
+
+		try {
+			$this->assertFalse($this->provider(factory: $factory)->isEnabled());
+		} finally {
+			FunctionShadow::reset();
+		}
+	}//end testIsDisabledWithoutDoctrineDbal()
+
+	/**
 	 * A list on a source whose driver extension is missing degrades to an empty list.
 	 *
 	 * @return void
@@ -234,6 +262,26 @@ final class DbalObjectSourceProviderEdgeTest extends TestCase {
 
 		$this->assertSame([], $provider->findAll(source: $this->table(properties: $this->peopleProperties())));
 	}//end testListWithAMissingDriverIsEmpty()
+
+	/**
+	 * Without the driver's extension the provider reports itself disabled, and
+	 * a read of a schema bound to that source lists nothing with a logged warning.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md#scenario-driver-extension-missing-degrades-gracefully
+	 *
+	 * @return void
+	 */
+	public function testAMissingDriverDisablesTheProviderAndAReadListsNothingWithAWarning(): void {
+		$factory = $this->factoryReturning(connections: [], driverAvailable: false);
+		$sourceMapper = $this->createMock(ConnectedSourcesInterface::class);
+		$sourceMapper->method('forSystem')->willReturn($this->source());
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with($this->stringContains('driver unavailable — returning empty list'));
+		$provider = new DbalObjectSourceProvider(sources: $sourceMapper, connectionFactory: $factory, logger: $logger);
+
+		$this->assertFalse($provider->isEnabled());
+		$this->assertSame([], $provider->findAll(source: $this->table(properties: $this->peopleProperties())));
+	}//end testAMissingDriverDisablesTheProviderAndAReadListsNothingWithAWarning()
 
 	/**
 	 * A config without a source id lists nothing and never connects.
@@ -266,6 +314,32 @@ final class DbalObjectSourceProviderEdgeTest extends TestCase {
 
 		$this->fail('Expected DbalObjectSourceException was not thrown.');
 	}//end testListOnAnUnreachableDatabaseIsA503()
+
+	/**
+	 * An unreachable database during a list is a 503 and leaves a warning in the log, never a 500.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md#scenario-external-database-down-during-a-read
+	 *
+	 * @return void
+	 */
+	public function testAnUnreachableDatabaseDuringAReadIsA503WithALoggedWarning(): void {
+		$sourceMapper = $this->createMock(ConnectedSourcesInterface::class);
+		$sourceMapper->method('forSystem')->willReturn($this->source());
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with($this->stringContains('connection unavailable for list'));
+		$provider = new DbalObjectSourceProvider(
+			sources: $sourceMapper,
+			connectionFactory: $this->factoryReturning(connections: []),
+			logger: $logger
+		);
+
+		try {
+			$provider->findAll(source: $this->table(properties: $this->peopleProperties()));
+			$this->fail('Expected DbalObjectSourceException was not thrown.');
+		} catch (DbalObjectSourceException $e) {
+			$this->assertSame(503, $e->getStatusCode());
+		}
+	}//end testAnUnreachableDatabaseDuringAReadIsA503WithALoggedWarning()
 
 	/**
 	 * A schema without scalar columns (a non-array definition is skipped) selects every column.
@@ -308,8 +382,7 @@ final class DbalObjectSourceProviderEdgeTest extends TestCase {
 
 		$updated = $provider->update(
 			source: $this->table(properties: $this->peopleProperties()),
-			id: '2',
-			data: ['status' => 'archived']
+			update: new SourcedObjectUpdate(id: '2', data: ['status' => 'archived'])
 		);
 
 		$this->assertSame('archived', $updated->getObject()['status']);
@@ -328,8 +401,7 @@ final class DbalObjectSourceProviderEdgeTest extends TestCase {
 		try {
 			$provider->update(
 				source: $this->table(properties: $this->peopleProperties()),
-				id: '1',
-				data: ['name' => null]
+				update: new SourcedObjectUpdate(id: '1', data: ['name' => null])
 			);
 		} catch (DbalWriteException $e) {
 			$this->assertStringNotContainsString('people', $e->getMessage());
@@ -385,4 +457,29 @@ final class DbalObjectSourceProviderEdgeTest extends TestCase {
 
 		$this->fail('Expected DbalWriteException was not thrown.');
 	}//end testACompositeIdOfTheWrongShapeIsRefused()
+	/**
+	 * A slug-shaped id against an integer key is not found, without a query (#2157).
+	 *
+	 * @return void
+	 */
+	public function testASlugAgainstAnIntegerKeyIsNotFoundWithoutConnecting(): void {
+		$factory = $this->createMock(DbalConnectionFactory::class);
+		$factory->method('isDriverAvailable')->willReturn(true);
+		$factory->expects($this->never())->method('getConnection');
+
+		$this->assertNull($this->provider(factory: $factory)->find(source: $this->table(properties: $this->peopleProperties()), id: 'public_sector'));
+	}//end testASlugAgainstAnIntegerKeyIsNotFoundWithoutConnecting()
+
+	/**
+	 * A numeric id against an integer key still reads the row.
+	 *
+	 * @return void
+	 */
+	public function testANumericIdAgainstAnIntegerKeyIsFound(): void {
+		$provider = $this->provider(factory: $this->factoryReturning(connections: [self::connection()]));
+		$object   = $provider->find(source: $this->table(properties: $this->peopleProperties()), id: '2');
+
+		$this->assertNotNull($object);
+		$this->assertSame('Person 2', $object->getObject()['name']);
+	}//end testANumericIdAgainstAnIntegerKeyIsFound()
 }//end class

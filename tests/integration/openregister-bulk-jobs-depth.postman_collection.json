@@ -1,0 +1,2938 @@
+{
+	"info": {
+		"name": "openregister-bulk-jobs-depth",
+		"description": "Depth for /api/bulk-jobs and /api/bulk-actions: create validation messages, job shape, members and csv download, ownership (another user gets 404), per-state guards for pause, resume, retry, reverse, commit, idempotent cancel, anonymous refusals. Seeds its own register, schema and object.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "00 setup",
+			"item": [
+				{
+					"name": "create non-admin user",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/ocs/v2.php/cloud/users?format=json",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"userid\": \"{{mp_user}}\", \"password\": \"{{mp_pass}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"created or already there\", function(){ pm.expect([200,102]).to.include(pm.response.json().ocs.meta.statuscode); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "create a register",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/registers",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\":\"BJ depth {{bj_ts}}\",\"slug\":\"bj-depth-{{bj_ts}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.collectionVariables.set(\"bj_ts\", String(Date.now()));"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 201\", function(){ pm.response.to.have.status(201); });",
+									"pm.collectionVariables.set(\"bj_reg\", pm.response.json().id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "create a schema without a lifecycle",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/schemas",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\":\"BJ depth schema {{bj_ts}}\",\"slug\":\"bj-depth-schema-{{bj_ts}}\",\"properties\":{\"name\":{\"type\":\"string\"}}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 201\", function(){ pm.response.to.have.status(201); });",
+									"pm.collectionVariables.set(\"bj_sch\", pm.response.json().id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "attach the schema",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/registers/{{bj_reg}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\":\"BJ depth {{bj_ts}}\",\"slug\":\"bj-depth-{{bj_ts}}\",\"schemas\":[{{bj_sch}}]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "seed an object",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{bj_reg}}/{{bj_sch}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"Alice\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 201\", function(){ pm.response.to.have.status(201); });",
+									"pm.collectionVariables.set(\"bj_obj\", pm.response.json().id);"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "01 action catalogue and list",
+			"item": [
+				{
+					"name": "the action catalogue lists the built-in actions",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-actions",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"var j = pm.response.json();",
+									"pm.test(\"rows carry id, label and reversal data\", function(){ pm.expect(j.results).to.be.an(\"array\").and.not.empty; j.results.forEach(function(a){ pm.expect(a).to.include.keys(\"id\",\"label\",\"description\",\"requiresJustification\",\"guards\",\"reversible\"); }); var ids = j.results.map(function(a){ return a.id; }); pm.expect(ids).to.include.members([\"openregister:set-properties\",\"openregister:assign\"]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the action catalogue as non-admin is allowed",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-actions",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the action catalogue anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-actions",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "list as admin: results array",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"results\", function(){ pm.expect(pm.response.json().results).to.be.an(\"array\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "list anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "02 create",
+			"item": [
+				{
+					"name": "create without an action is a 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 400\", function(){ pm.response.to.have.status(400); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body status\", function(){ pm.expect(j.status).to.eql(400); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"Unknown bulk action: \"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "create with an unknown action names it",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"action\":\"nope:thing\",\"selection\":{\"ids\":[]},\"register\":{{bj_reg}},\"schema\":{{bj_sch}}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 400\", function(){ pm.response.to.have.status(400); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body status\", function(){ pm.expect(j.status).to.eql(400); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"Unknown bulk action: nope:thing\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "create without a selection is a 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"action\":\"openregister:transition\",\"parameters\":{\"action\":\"start\"},\"register\":{{bj_reg}},\"schema\":{{bj_sch}}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 400\", function(){ pm.response.to.have.status(400); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body status\", function(){ pm.expect(j.status).to.eql(400); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"A selection needs either an ids array or a query object, so the job can say which of the two it holds.\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "create without register and schema is a 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"action\":\"openregister:transition\",\"parameters\":{\"action\":\"start\"},\"selection\":{\"ids\":[\"x\"]}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 400\", function(){ pm.response.to.have.status(400); });",
+									"pm.test(\"explains both are needed\", function(){ pm.expect(pm.response.json().error).to.include(\"needs both a register and a schema\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "create anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"action\":\"openregister:transition\",\"parameters\":{\"action\":\"start\"},\"selection\":{\"ids\":[\"{{bj_obj}}\"]},\"register\":{{bj_reg}},\"schema\":{{bj_sch}}}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "create a preview job",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"action\":\"openregister:transition\",\"parameters\":{\"action\":\"start\"},\"selection\":{\"ids\":[\"{{bj_obj}}\"]},\"register\":{{bj_reg}},\"schema\":{{bj_sch}}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 201\", function(){ pm.response.to.have.status(201); });",
+									"var j = pm.response.json();",
+									"pm.test(\"job shape\", function(){ pm.expect(j).to.include.keys(\"id\",\"uuid\",\"action\",\"state\",\"total\",\"processed\",\"counts\",\"startedBy\",\"registerId\",\"schemaId\"); pm.expect(j.counts).to.have.all.keys(\"applied\",\"skipped\",\"refused\",\"failed\"); });",
+									"pm.collectionVariables.set(\"bj_id\", String(j.id));",
+									"pm.test(\"previewed, nothing written\", function(){ pm.expect(j.state).to.eql(\"previewed\"); pm.expect(j.total).to.eql(1); pm.expect(j.processed).to.eql(0); pm.expect(j.startedBy).to.eql(\"admin\"); pm.expect(j.selectionType).to.eql(\"ids\"); pm.expect(j.counts.applied).to.eql(0); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "create a preview job with an empty selection",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"action\":\"openregister:transition\",\"parameters\":{\"action\":\"start\"},\"selection\":{\"ids\":[]},\"register\":{{bj_reg}},\"schema\":{{bj_sch}}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 201\", function(){ pm.response.to.have.status(201); });",
+									"var j = pm.response.json();",
+									"pm.test(\"job shape\", function(){ pm.expect(j).to.include.keys(\"id\",\"uuid\",\"action\",\"state\",\"total\",\"processed\",\"counts\",\"startedBy\",\"registerId\",\"schemaId\"); pm.expect(j.counts).to.have.all.keys(\"applied\",\"skipped\",\"refused\",\"failed\"); });",
+									"pm.test(\"total zero\", function(){ pm.expect(j.state).to.eql(\"previewed\"); pm.expect(j.total).to.eql(0); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a non-admin creates a job of their own",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"action\":\"openregister:transition\",\"parameters\":{\"action\":\"start\"},\"selection\":{\"ids\":[\"{{bj_obj}}\"]},\"register\":{{bj_reg}},\"schema\":{{bj_sch}}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 201\", function(){ pm.response.to.have.status(201); });",
+									"var j = pm.response.json();",
+									"pm.test(\"job shape\", function(){ pm.expect(j).to.include.keys(\"id\",\"uuid\",\"action\",\"state\",\"total\",\"processed\",\"counts\",\"startedBy\",\"registerId\",\"schemaId\"); pm.expect(j.counts).to.have.all.keys(\"applied\",\"skipped\",\"refused\",\"failed\"); });",
+									"pm.collectionVariables.set(\"bj_user_id\", String(j.id));",
+									"pm.test(\"owned by the caller\", function(){ pm.expect(j.startedBy).to.eql(\"mpdepth\"); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "03 read, members, download, ownership",
+			"item": [
+				{
+					"name": "show returns the job",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs/{{bj_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"var j = pm.response.json();",
+									"pm.test(\"job shape\", function(){ pm.expect(j).to.include.keys(\"id\",\"uuid\",\"action\",\"state\",\"total\",\"processed\",\"counts\",\"startedBy\",\"registerId\",\"schemaId\"); pm.expect(j.counts).to.have.all.keys(\"applied\",\"skipped\",\"refused\",\"failed\"); });",
+									"pm.test(\"same job\", function(){ pm.expect(String(j.id)).to.eql(pm.collectionVariables.get(\"bj_id\")); pm.expect(j.state).to.eql(\"previewed\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "list holds the job",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"listed\", function(){ var m = pm.response.json().results.filter(function(x){ return String(x.id) === pm.collectionVariables.get(\"bj_id\"); }); pm.expect(m).to.have.lengthOf(1); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "members report the object as failed on a schema without a lifecycle",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs/{{bj_id}}/members",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"var j = pm.response.json();",
+									"pm.test(\"one failed member\", function(){ pm.expect(j.total).to.eql(1); pm.expect(j.results).to.have.lengthOf(1); pm.expect(j.results[0].outcome).to.eql(\"failed\"); pm.expect(j.results[0].objectUuid).to.eql(pm.collectionVariables.get(\"bj_obj\")); pm.expect(j.results[0].reason).to.include(\"is not available in state\"); pm.expect(j.results[0].jobId).to.eql(Number(pm.collectionVariables.get(\"bj_id\"))); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "members filter by outcome keeps the failed one",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs/{{bj_id}}/members?outcome=failed",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"failed member kept\", function(){ pm.expect(pm.response.json().results).to.have.lengthOf(1); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "members filter by outcome drops the others",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs/{{bj_id}}/members?outcome=applied",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"no applied member\", function(){ pm.expect(pm.response.json().results).to.have.lengthOf(0); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "download serves the members as a csv",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs/{{bj_id}}/download",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"csv headers\", function(){ pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"text/csv\"); pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.match(/attachment; filename=bulk-job-[0-9a-f-]{36}\\.csv/); });",
+									"var t = pm.response.text();",
+									"pm.test(\"csv body\", function(){ pm.expect(t.split(\"\\n\")[0]).to.eql(\"object,outcome,reason,schema version,added at commit\"); pm.expect(t).to.include(pm.collectionVariables.get(\"bj_obj\")).and.include('\"failed\"'); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "another user does not see the job in their list",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"not listed\", function(){ var m = pm.response.json().results.filter(function(x){ return String(x.id) === pm.collectionVariables.get(\"bj_id\"); }); pm.expect(m).to.have.lengthOf(0); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "another user cannot show it",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs/{{bj_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body status\", function(){ pm.expect(j.status).to.eql(404); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"No such bulk job\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "another user cannot read its members",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs/{{bj_id}}/members",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body status\", function(){ pm.expect(j.status).to.eql(404); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"No such bulk job\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "another user cannot download it",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs/{{bj_id}}/download",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body status\", function(){ pm.expect(j.status).to.eql(404); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"No such bulk job\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "another user cannot commit it",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs/{{bj_id}}/commit",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body status\", function(){ pm.expect(j.status).to.eql(404); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"No such bulk job\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "another user cannot cancel it",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs/{{bj_id}}/cancel",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body status\", function(){ pm.expect(j.status).to.eql(404); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"No such bulk job\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "an admin sees the job another user started",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs/{{bj_user_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"started by the user\", function(){ pm.expect(pm.response.json().startedBy).to.eql(\"mpdepth\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "show an unknown id is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs/999999999",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body status\", function(){ pm.expect(j.status).to.eql(404); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"No such bulk job\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "members of an unknown id is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs/999999999/members",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body status\", function(){ pm.expect(j.status).to.eql(404); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"No such bulk job\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "download of an unknown id is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs/999999999/download",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body status\", function(){ pm.expect(j.status).to.eql(404); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"No such bulk job\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "show anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs/{{bj_id}}",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "04 verbs on unknown ids and anonymous",
+			"item": [
+				{
+					"name": "commit an unknown id is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs/999999999/commit",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body status\", function(){ pm.expect(j.status).to.eql(404); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"No such bulk job\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "commit anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs/{{bj_id}}/commit",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "cancel an unknown id is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs/999999999/cancel",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body status\", function(){ pm.expect(j.status).to.eql(404); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"No such bulk job\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "cancel anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs/{{bj_id}}/cancel",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "retry an unknown id is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs/999999999/retry",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body status\", function(){ pm.expect(j.status).to.eql(404); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"No such bulk job\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "retry anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs/{{bj_id}}/retry",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "reverse an unknown id is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs/999999999/reverse",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body status\", function(){ pm.expect(j.status).to.eql(404); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"No such bulk job\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "reverse anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs/{{bj_id}}/reverse",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "pause an unknown id is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs/999999999/pause",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body status\", function(){ pm.expect(j.status).to.eql(404); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"No such bulk job\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "pause anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs/{{bj_id}}/pause",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "resume an unknown id is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs/999999999/resume",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body status\", function(){ pm.expect(j.status).to.eql(404); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"No such bulk job\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "resume anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs/{{bj_id}}/resume",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "05 state guards on a previewed job",
+			"item": [
+				{
+					"name": "pause a previewed job is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs/{{bj_id}}/pause",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 422\", function(){ pm.response.to.have.status(422); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body status\", function(){ pm.expect(j.status).to.eql(422); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"Only a running job can be paused. This one is previewed.\"); });",
+									"pm.test(\"guard reason and state\", function(){ pm.expect(j.reason).to.eql(\"not-pausable\"); pm.expect(j.details.state).to.eql(\"previewed\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "resume a previewed job is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs/{{bj_id}}/resume",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 422\", function(){ pm.response.to.have.status(422); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body status\", function(){ pm.expect(j.status).to.eql(422); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"Only a paused job can be resumed. This one is previewed.\"); });",
+									"pm.test(\"guard reason and state\", function(){ pm.expect(j.reason).to.eql(\"not-resumable\"); pm.expect(j.details.state).to.eql(\"previewed\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "retry a previewed job is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs/{{bj_id}}/retry",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 422\", function(){ pm.response.to.have.status(422); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body status\", function(){ pm.expect(j.status).to.eql(422); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"Only a job that has stopped can be retried. This one is previewed.\"); });",
+									"pm.test(\"guard reason and state\", function(){ pm.expect(j.reason).to.eql(\"not-retryable\"); pm.expect(j.details.state).to.eql(\"previewed\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "reverse a previewed job is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs/{{bj_id}}/reverse",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 422\", function(){ pm.response.to.have.status(422); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body status\", function(){ pm.expect(j.status).to.eql(422); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"Only a job that has stopped can be undone. This one is previewed. Cancel it first, then undo what it managed to write.\"); });",
+									"pm.test(\"guard reason and state\", function(){ pm.expect(j.reason).to.eql(\"not-finished\"); pm.expect(j.details.state).to.eql(\"previewed\"); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "06 cancel and what follows",
+			"item": [
+				{
+					"name": "cancel the job",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs/{{bj_id}}/cancel",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"var j = pm.response.json();",
+									"pm.test(\"job shape\", function(){ pm.expect(j).to.include.keys(\"id\",\"uuid\",\"action\",\"state\",\"total\",\"processed\",\"counts\",\"startedBy\",\"registerId\",\"schemaId\"); pm.expect(j.counts).to.have.all.keys(\"applied\",\"skipped\",\"refused\",\"failed\"); });",
+									"pm.test(\"cancelled\", function(){ pm.expect(j.state).to.eql(\"cancelled\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "cancel again is idempotent",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs/{{bj_id}}/cancel",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"still cancelled\", function(){ pm.expect(pm.response.json().state).to.eql(\"cancelled\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "commit a cancelled job is a 409 naming the state",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs/{{bj_id}}/commit",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 409\", function(){ pm.response.to.have.status(409); });",
+									"var j = pm.response.json();",
+									"pm.test(\"conflict body\", function(){ pm.expect(j.error).to.eql(\"Only a previewed job can be committed. This one is cancelled.\"); pm.expect(j.state).to.eql(\"cancelled\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "pause a cancelled job is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs/{{bj_id}}/pause",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 422\", function(){ pm.response.to.have.status(422); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body status\", function(){ pm.expect(j.status).to.eql(422); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"Only a running job can be paused. This one is cancelled.\"); });",
+									"pm.test(\"guard reason and state\", function(){ pm.expect(j.reason).to.eql(\"not-pausable\"); pm.expect(j.details.state).to.eql(\"cancelled\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "resume a cancelled job is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs/{{bj_id}}/resume",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 422\", function(){ pm.response.to.have.status(422); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body status\", function(){ pm.expect(j.status).to.eql(422); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"Only a paused job can be resumed. This one is cancelled.\"); });",
+									"pm.test(\"guard reason and state\", function(){ pm.expect(j.reason).to.eql(\"not-resumable\"); pm.expect(j.details.state).to.eql(\"cancelled\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the cancelled job is still readable",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs/{{bj_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"state persisted\", function(){ pm.expect(pm.response.json().state).to.eql(\"cancelled\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "cancel the user's job",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/bulk-jobs/{{bj_user_id}}/cancel",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"cancelled\", function(){ pm.expect(pm.response.json().state).to.eql(\"cancelled\"); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "99 cleanup",
+			"item": [
+				{
+					"name": "remove the seeded register",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/registers/{{bj_reg}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"removed or already gone\", function(){ pm.expect(pm.response.code).to.be.oneOf([200,204,400,404,409]); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "admin_user",
+			"value": "admin"
+		},
+		{
+			"key": "admin_pass",
+			"value": "admin"
+		},
+		{
+			"key": "mp_user",
+			"value": "mpdepth"
+		},
+		{
+			"key": "mp_pass",
+			"value": "Mpdepth-Pass-2026!x"
+		},
+		{
+			"key": "bj_ts",
+			"value": ""
+		},
+		{
+			"key": "bj_reg",
+			"value": ""
+		},
+		{
+			"key": "bj_sch",
+			"value": ""
+		},
+		{
+			"key": "bj_obj",
+			"value": ""
+		},
+		{
+			"key": "bj_id",
+			"value": ""
+		},
+		{
+			"key": "bj_user_id",
+			"value": ""
+		}
+	]
+}

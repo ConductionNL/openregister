@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/mdm-surface-api/tasks.md#task-1
+ * @spec openspec/specs/mdm-quality-api/spec.md
  */
 
 declare(strict_types=1);
@@ -27,9 +27,16 @@ namespace OCA\OpenRegister\Service\Quality;
 /**
  * The sort and page of one lowest-quality listing.
  *
- * @spec openspec/changes/mdm-surface-api/tasks.md#task-1
+ * @spec openspec/specs/mdm-quality-api/spec.md
  */
 final readonly class QualityListingWindow {
+
+	/**
+	 * Page size when the caller names none.
+	 *
+	 * @var int
+	 */
+	public const DEFAULT_LIMIT = 20;
 
 	/**
 	 * Constructor.
@@ -42,7 +49,7 @@ final readonly class QualityListingWindow {
 	public function __construct(
 		public string $sort = 'qualityScore',
 		public string $order = 'asc',
-		public int $limit = QualityStatisticsServiceInterface::DEFAULT_LIMIT,
+		public int $limit = self::DEFAULT_LIMIT,
 		public int $offset = 0,
 	) {
 	}//end __construct()

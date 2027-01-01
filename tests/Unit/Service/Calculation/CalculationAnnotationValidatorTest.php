@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Calculation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Calculation;
 
 use OCA\OpenRegister\Service\Calculation\CalculationAnnotationValidator;
 use PHPUnit\Framework\TestCase;
@@ -143,5 +143,24 @@ class CalculationAnnotationValidatorTest extends TestCase {
 			'properties' => ['name' => ['type' => 'string']],
 		]);
 		$this->assertSame([], $errors);
+	}
+
+	/**
+	 * A calculation that uses length validates.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-the-length-operator-counts-characters-or-items
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-a-schema-using-length-validates
+	 * @e2e computed-fields::a-schema-using-length-validates
+	 */
+	public function testLengthOpAccepted(): void {
+		$errors = $this->v->validate(schema: [
+			'x-openregister-calculations' => [
+				'long' => ['type' => 'boolean', 'expression' => ['gt' => [['length' => [['prop' => 'name']]], 100]]],
+			],
+			'properties' => ['name' => ['type' => 'string']],
+		]);
+		$this->assertSame(expected: [], actual: $errors);
 	}
 }

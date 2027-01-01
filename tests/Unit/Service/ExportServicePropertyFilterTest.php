@@ -23,12 +23,13 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\ExportService;
+use OCA\OpenRegister\Service\Export\ExportServiceAccess;
+use OCA\OpenRegister\Service\Export\ExportServiceReaders;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCP\IGroupManager;
-use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest;
 
@@ -56,12 +57,17 @@ class ExportServicePropertyFilterTest extends TestCase {
 		);
 
 		$service = new ExportService(
-			$this->createMock(RegisterMapper::class),
-			$this->createMock(IUserManager::class),
-			$this->createMock(IGroupManager::class),
-			$objectService,
-			$this->createMock(CacheHandler::class),
-			$this->createMock(PropertyRbacHandler::class));
+			new ExportServiceReaders(
+				$this->createMock(RegisterMapper::class),
+				$objectService,
+				$this->createMock(CacheHandler::class)
+			),
+			new ExportServiceAccess(
+				$this->createMock(IGroupManager::class),
+				$this->createMock(PropertyRbacHandler::class),
+				(new \ReflectionClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class))->newInstanceWithoutConstructor()
+			)
+		);
 
 		$register = new Register();
 		$register->setId(3);
@@ -84,6 +90,8 @@ class ExportServicePropertyFilterTest extends TestCase {
 
 	/**
 	 * A property filter reaches the query; request plumbing does not.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-export-with-metadata-filters
 	 *
 	 * @return void
 	 */

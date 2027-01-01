@@ -78,6 +78,7 @@ class McpAnnotationValidator implements McpAnnotationValidatorInterface {
 	 * @spec openspec/specs/ai-mcp/spec.md
 	 *   (Requirement: REQ-DIALECT-001 — The x-openregister-mcp schema dialect)
 	 */
+	#[\Override]
 	public function validate(array $schema): array {
 		if (isset($schema['x-openregister-mcp']) === false) {
 			return [];

@@ -22,7 +22,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/ai-translation-with-a-glossary/specs
+ * @spec openspec/specs/register-i18n/spec.md#requirement-a-shared-glossary-and-style-guide-steer-the-translation
  */
 
 declare(strict_types=1);
@@ -32,19 +32,21 @@ namespace OCA\OpenRegister\Tests\Unit\Repair;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Repair\ImportTranslationGlossaryRegister;
+use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\Repair\RegisterDescriptorImport;
 use OCA\OpenRegister\Service\ConfigurationService;
 use OCP\App\IAppManager;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Repair\ImportTranslationGlossaryRegister
- * @covers \OCA\OpenRegister\Repair\AbstractRegisterImportStep
- * @uses \OCA\OpenRegister\Repair\RegisterDescriptorImport
- */
+#[CoversClass(\OCA\OpenRegister\Repair\ImportTranslationGlossaryRegister::class)]
+#[CoversClass(\OCA\OpenRegister\Repair\AbstractRegisterImportStep::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\RegisterDescriptorImport::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\DescriptorVersion::class)]
 class ImportTranslationGlossaryRegisterTest extends TestCase {
 
 	/**
@@ -93,8 +95,9 @@ class ImportTranslationGlossaryRegisterTest extends TestCase {
 	public function testImportingTwiceSendsTheSameVersionGatedImport(): void {
 		$calls  = [];
 		$config = $this->createMock(ConfigurationService::class);
-		$config->expects($this->exactly(2))->method('importFromApp')->willReturnCallback(
-			static function (string $appId, array $data, string $version, bool $force) use (&$calls): array {
+		$config->expects($this->exactly(2))->method('importApp')->willReturnCallback(
+			static function (AppImport $import) use (&$calls): array {
+				[$appId, $data, $version, $force] = [$import->appId, $import->data, $import->version, $import->force];
 				$calls[] = [$appId, $data, $version, $force];
 				return [];
 			}
@@ -120,7 +123,7 @@ class ImportTranslationGlossaryRegisterTest extends TestCase {
 	 */
 	public function testAFailingImportIsReportedNotThrown(): void {
 		$config = $this->createMock(ConfigurationService::class);
-		$config->method('importFromApp')->willThrowException(new RuntimeException('database gone'));
+		$config->method('importApp')->willThrowException(new RuntimeException('database gone'));
 		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning')
 			->with('Translation-glossary register import skipped: database gone');

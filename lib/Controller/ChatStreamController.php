@@ -37,12 +37,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ChatMessageRequest;
 use OCA\OpenRegister\Controller\Support\ChatStreamControllerServices;
 use OCA\OpenRegister\Controller\Support\ChatStreamTurn;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\AgentMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Mcp\Db\Conversation;
+use OCA\OpenRegister\Kernel\Contracts\ConversationInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\NewConversation;
+use OCP\AppFramework\Db\Entity;
 use OCA\OpenRegister\Kernel\Contracts\ConversationMapperInterface;
 use OCA\OpenRegister\Mcp\Service\Chat\StreamYieldChannels;
 use OCA\OpenRegister\Kernel\Contracts\ChatServiceInterface;
@@ -260,15 +263,26 @@ class ChatStreamController extends Controller {
 			);
 		}
 
+		return $this->bodyTurn(userId: $user->getUID());
+	}//end readTurn()
+
+	/**
+	 * The caller's turn from the request body; stops when the body has no message.
+	 *
+	 * @param string $userId The caller.
+	 *
+	 * @return ChatStreamTurn The turn.
+	 */
+	private function bodyTurn(string $userId): ChatStreamTurn {
 		$turn         = new ChatStreamTurn();
-		$turn->userId = $user->getUID();
+		$turn->userId = $userId;
 		$body         = $this->readBody();
 		$turn->message          = $this->requireMessage(body: $body);
 		$turn->agentUuid        = (string)($body['agentUuid'] ?? '');
 		$turn->conversationUuid = (string)($body['conversationUuid'] ?? '');
 		$turn->context          = $body['context'] ?? null;
 		return $turn;
-	}//end readTurn()
+	}//end bodyTurn()
 
 	/**
 	 * The decoded request body, [] when it is empty or not JSON.
@@ -334,9 +348,9 @@ class ChatStreamController extends Controller {
 	 *
 	 * @param ChatStreamTurn $turn The turn.
 	 *
-	 * @return Conversation The conversation.
+	 * @return Entity&ConversationInterface The conversation.
 	 */
-	private function turnConversation(ChatStreamTurn $turn): Conversation {
+	private function turnConversation(ChatStreamTurn $turn): Entity&ConversationInterface {
 		try {
 			return $this->resolveConversation(turn: $turn);
 		} catch (RuntimeException $e) {
@@ -359,7 +373,7 @@ class ChatStreamController extends Controller {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/enforce-organisation-special-rights/specs/organisation-special-rights/spec.md
+	 * @spec openspec/specs/organisation-special-rights/spec.md
 	 */
 	private function refuseMissingRight(ChatStreamTurn $turn): void {
 		$missingRight = $this->chatService->missingRightIn(conversationId: $turn->conversation->getId(), userId: $turn->userId);
@@ -392,16 +406,15 @@ class ChatStreamController extends Controller {
 			$context = $turn->context;
 		}
 
-		return $this->chatService->processMessage(
+		$request = new ChatMessageRequest(
 			conversationId: $turn->conversation->getId(),
 			userId: $turn->userId,
-			userMessage: $turn->message,
-			selectedViews: [],
-			selectedTools: [],
-			ragSettings: [],
-			context: $context,
-			channel: $this->streamChannel()
+			userMessage: $turn->message
 		);
+		$request->cnAiContext = $context;
+		$request->channel = $this->streamChannel();
+
+		return $this->chatService->processMessage(request: $request);
 	}//end processTurn()
 
 	/**
@@ -508,26 +521,34 @@ class ChatStreamController extends Controller {
 	 */
 	private function safeShutdown(bool $rollback): void {
 		try {
-			if ($this->db->inTransaction() === true) {
-				if ($rollback === true) {
-					$this->db->rollBack();
-					return;
-				}
-
-				$this->db->commit();
-			}
+			$this->finishTransaction(rollback: $rollback);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[ChatStreamController] Shutdown finalisation failed',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'rollback' => $rollback,
-					'error' => $e->getMessage(),
-				]
+				context: ['file' => __FILE__, 'line' => __LINE__, 'rollback' => $rollback, 'error' => $e->getMessage()]
 			);
 		}
 	}//end safeShutdown()
+
+	/**
+	 * Roll back or commit the open transaction, if there is one.
+	 *
+	 * @param bool $rollback True to roll back, false to commit.
+	 *
+	 * @return void
+	 */
+	private function finishTransaction(bool $rollback): void {
+		if ($this->db->inTransaction() === false) {
+			return;
+		}
+
+		if ($rollback === true) {
+			$this->db->rollBack();
+			return;
+		}
+
+		$this->db->commit();
+	}//end finishTransaction()
 
 	/**
 	 * Emit a single SSE frame and flush.
@@ -667,11 +688,7 @@ class ChatStreamController extends Controller {
 			// Cheap cap — we only need the first match. Twenty rows is
 			// enough headroom for any realistic instance.
 			$agents = $this->agentMapper->findAll(query: new ListQuery(limit: 20));
-			foreach ($agents as $agent) {
-				if ($this->agentMapper->canUserAccessAgent(agent: $agent, userId: $userId) === true) {
-					return (string)$agent->getUuid();
-				}
-			}
+			return $this->firstAccessibleAgent(agents: $agents, userId: $userId);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[ChatStreamController] Agent fallback lookup failed',
@@ -681,6 +698,26 @@ class ChatStreamController extends Controller {
 
 		return '';
 	}//end pickFallbackAgentForUser()
+
+	/**
+	 * The uuid of the first agent the user may access, in the given order, or '' when there is none.
+	 *
+	 * @param iterable $agents The agents, most recent first.
+	 * @param string   $userId Nextcloud user id.
+	 *
+	 * @psalm-param iterable<\OCA\OpenRegister\Mcp\Db\Agent> $agents
+	 *
+	 * @return string The agent uuid, or ''.
+	 */
+	private function firstAccessibleAgent(iterable $agents, string $userId): string {
+		foreach ($agents as $agent) {
+			if ($this->agentMapper->canUserAccessAgent(agent: $agent, userId: $userId) === true) {
+				return (string)$agent->getUuid();
+			}
+		}
+
+		return '';
+	}//end firstAccessibleAgent()
 
 	/**
 	 * Resolve (load or create) the conversation referenced by the request.
@@ -695,7 +732,7 @@ class ChatStreamController extends Controller {
 	 * @param ChatStreamTurn $turn The turn: its conversation UUID ('' to create new),
 	 *                             agent UUID (required when creating new) and caller.
 	 *
-	 * @return Conversation Resolved conversation.
+	 * @return Entity&ConversationInterface Resolved conversation.
 	 *
 	 * @throws RuntimeException When the caller does not own the conversation
 	 *                          (message === self::ERROR_FORBIDDEN); the
@@ -704,7 +741,7 @@ class ChatStreamController extends Controller {
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
-	private function resolveConversation(ChatStreamTurn $turn): Conversation {
+	private function resolveConversation(ChatStreamTurn $turn): Entity&ConversationInterface {
 		$userId = $turn->userId;
 		if ($turn->conversationUuid !== '') {
 			$conversation = $this->conversationMapper->findByUuid(uuid: $turn->conversationUuid);
@@ -723,11 +760,6 @@ class ChatStreamController extends Controller {
 		// Need an agent to create a new conversation.
 		$agent = $this->agentMapper->findByUuid(uuid: $turn->agentUuid);
 
-		$conversation = new Conversation();
-		$conversation->setUserId($userId);
-		$conversation->setAgentId($agent->getId());
-		$conversation->setTitle('New conversation');
-
-		return $this->conversationMapper->insert($conversation);
+		return $this->conversationMapper->start(new NewConversation(userId: $userId, agentId: $agent->getId(), title: 'New conversation'));
 	}//end resolveConversation()
 }//end class

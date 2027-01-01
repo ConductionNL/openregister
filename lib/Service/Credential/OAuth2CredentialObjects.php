@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Credential;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\WriteCause;
@@ -73,9 +74,9 @@ final readonly class OAuth2CredentialObjects {
 	 * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-re-authorisation-overrides-the-same-credential
 	 */
 	public function find(string $credentialId): ?ObjectEntity {
-		$entity = WriteCause::asLookup(fn () => $this->objectService->find(
+		$entity = (new WriteCause())->asLookup(fn () => $this->objectService->find(
 			id: $credentialId,
-			options: new ObjectFindOptions(register: CredentialBrokerService::REGISTER, schema: CredentialBrokerService::SCHEMA, render: false),
+			options: new ObjectFindOptions(register: CredentialBrokerStoreInterface::REGISTER, schema: CredentialBrokerStoreInterface::SCHEMA, render: false),
 			_rbac: false,
 			_multitenancy: false
 		));
@@ -103,7 +104,7 @@ final readonly class OAuth2CredentialObjects {
 		$this->objectService->saveObject(
 			object: $object,
 			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: CredentialBrokerService::REGISTER, schema: CredentialBrokerService::SCHEMA),
+				target: new ObjectFindTarget(register: CredentialBrokerStoreInterface::REGISTER, schema: CredentialBrokerStoreInterface::SCHEMA),
 				uuid: $credentialId
 			),
 			_rbac: false,
@@ -126,7 +127,7 @@ final readonly class OAuth2CredentialObjects {
 		$this->objectService->deleteObject(
 			deletion: new ObjectDeletion(
 				uuid: $credentialId,
-				target: new ObjectFindTarget(register: CredentialBrokerService::REGISTER, schema: CredentialBrokerService::SCHEMA)
+				target: new ObjectFindTarget(register: CredentialBrokerStoreInterface::REGISTER, schema: CredentialBrokerStoreInterface::SCHEMA)
 			),
 			_rbac: false,
 			_multitenancy: false

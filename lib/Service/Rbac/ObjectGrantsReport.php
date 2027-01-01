@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCP\Share\IShare;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Each collaborator is one source of the rows
  *                                                 (rules, shares, ancestors, names) or the rule fit.
  *
- * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 class ObjectGrantsReport implements ObjectGrantsReportInterface {
 
@@ -54,6 +54,22 @@ class ObjectGrantsReport implements ObjectGrantsReportInterface {
 	 * @var string[]
 	 */
 	private const SHARE_BIT_VERBS = ['read', 'update', 'create', 'delete'];
+
+	/**
+	 * The fields of a row that start empty, after the identity fields.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const EMPTY_FIELDS = [
+		'level' => 'object',
+		'role' => null,
+		'matchedOn' => [],
+		'relative' => false,
+		'sharedBy' => null,
+		'inheritedFrom' => null,
+		'expiresAt' => null,
+		'sharedAt' => null,
+	];
 
 	/**
 	 * The owning group; stateless, so it is built in place.
@@ -94,8 +110,9 @@ class ObjectGrantsReport implements ObjectGrantsReportInterface {
 	 *
 	 * @throws \RuntimeException When a share source cannot be read.
 	 *
-	 * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function rowsFor(ObjectEntity $object, GrantRowsQuery $query): array {
 		$set = $this->sources->accessReport->setFor(object: $object, table: $query->table);
 
@@ -235,16 +252,29 @@ class ObjectGrantsReport implements ObjectGrantsReportInterface {
 					continue;
 				}
 
-				[$type, $principalId] = $this->sources->rules->principalOf(principal: (string)$rule['principal'], entry: $rule['rule']);
-				$row = $this->row(origin: self::ORIGIN_RULE, holder: new GrantHolder(type: $type, principalId: $principalId, verbs: [(string)$rule['action']]));
-				$row['level'] = (string)$rule['level'];
-				$row['role'] = $rule['role'];
-				$row['matchedOn'] = $fit['matchedOn'];
-				$row['relative'] = $fit['relative'];
-				$rows->fold(row: $row);
+				$rows->fold(row: $this->ruleRow(rule: $rule, fit: $fit));
 			}
 		}
 	}//end ruleRows()
+
+	/**
+	 * The row of one rule that fits the record.
+	 *
+	 * @param array<string, mixed> $rule The rule the holder carries.
+	 * @param array<string, mixed> $fit  What the rule matched on, and whether it is relative.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private function ruleRow(array $rule, array $fit): array {
+		[$type, $principalId] = $this->sources->rules->principalOf(principal: (string)$rule['principal'], entry: $rule['rule']);
+		$row = $this->row(origin: self::ORIGIN_RULE, holder: new GrantHolder(type: $type, principalId: $principalId, verbs: [(string)$rule['action']]));
+		$row['level'] = (string)$rule['level'];
+		$row['role'] = $rule['role'];
+		$row['matchedOn'] = $fit['matchedOn'];
+		$row['relative'] = $fit['relative'];
+
+		return $row;
+	}//end ruleRow()
 
 	/**
 	 * Take the verbs an enforcing deny removes out of the rows, and drop rows left empty.
@@ -347,15 +377,7 @@ class ObjectGrantsReport implements ObjectGrantsReportInterface {
 			'principal' => ['type' => $type, 'id' => $principalId, 'displayName' => null],
 			'verbs' => $holder->verbs,
 			'origin' => $origin,
-			'level' => 'object',
-			'role' => null,
-			'matchedOn' => [],
-			'relative' => false,
-			'sharedBy' => null,
-			'inheritedFrom' => null,
-			'expiresAt' => null,
-			'sharedAt' => null,
-		];
+		] + self::EMPTY_FIELDS;
 	}//end row()
 
 
@@ -363,8 +385,8 @@ class ObjectGrantsReport implements ObjectGrantsReportInterface {
 	 * The name a principal is shown by.
 	 *
 	 * A user or group that no longer exists keeps its id and gets null. A
-	 * remote or e-mail principal is shown by its address; a pseudo principal
-	 * has no name.
+	 * remote or e-mail principal is shown by its address, an app by its app
+	 * id; a pseudo principal has no name.
 	 *
 	 * @param string $type        The principal type.
 	 * @param string $principalId The principal id.
@@ -375,7 +397,7 @@ class ObjectGrantsReport implements ObjectGrantsReportInterface {
 		return match ($type) {
 			'user' => $this->directory->userManager->getDisplayName($principalId),
 			'group' => $this->directory->groupManager->get($principalId)?->getDisplayName(),
-			'remote', 'remote_group', 'email' => $principalId,
+			'remote', 'remote_group', 'email', 'app' => $principalId,
 			default => null,
 		};
 	}//end displayNameOf()

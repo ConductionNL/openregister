@@ -56,6 +56,8 @@ class FlowStop extends RuntimeException {
 	 *                             Stop step. Structured rather than folded into
 	 *                             the reason so "which gate closed" stays a
 	 *                             query instead of a substring search.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A value-object field carried as data, not a behaviour switch.
 	 */
 	public function __construct(
 		string $reason = 'stopped',
@@ -93,7 +95,7 @@ class FlowStop extends RuntimeException {
 	 *
 	 * @return string The run status.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function runStatus(): string {
 		if ($this->isError === true) {
@@ -108,7 +110,7 @@ class FlowStop extends RuntimeException {
 	 *
 	 * @return string|null The message, or null.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function runError(): ?string {
 		if ($this->isError === true) {

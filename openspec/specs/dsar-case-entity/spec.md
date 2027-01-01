@@ -22,19 +22,23 @@ Entity/Mapper (ADR-001).
 - **WHEN** a data-subject-request case is created and assigned to a handler
 - **THEN** the persisted object MUST hold the `handler`, `receivedAt`, `dueAt`, and (once closed) `closedAt` values
 - **AND** the object MUST be retrievable through `ObjectService` scoped to the caller's RBAC and tenant
+- @e2e exclude {a stored stamp with no screen of its own; asserted by phpunit:Settings\DsarClosedAtCalculationTest::testAFinalStateStampsClosedAtOnce (a final state stamps closedAt once, an open case stays empty) and ::testClosedAtIsComputedBeforeTheRetentionDate; handler, receivedAt and dueAt by phpunit:Controller\DsarCaseControllerActionsTest::testCreateStampsTheBaseDeadlineOneMonthAfterReceipt and Settings\DsarRegisterJsonTest::testEveryCasePropertyIsHumanLabelled}
 
 #### Scenario: DPIA flag is recorded on the case
 - **WHEN** a case is flagged as requiring a DPIA
 - **THEN** the persisted object MUST carry `dpiaRequired = true`
+- @e2e exclude {no screen: a background job sets dpiaRequired and no page shows it; asserted by DsarDpiaDetectionJobTest::testThresholdCrossingFlagsUnflaggedCasesWithAudit}
 
 #### Scenario: Added properties are optional and non-breaking
 - **WHEN** the extended schema is imported over the existing `dataSubjectRequest` schema
 - **THEN** no existing required property MUST be removed or renamed
 - **AND** every added case-management property MUST be optional so pre-existing objects remain valid
+- @e2e exclude covered by tests/Unit/Settings/DsarRegisterJsonTest.php::testAddedCasePropertiesAreOptional (phpunit, the shipped register JSON)
 
 #### Scenario: Every added property is human-labelled
 - **WHEN** the extended schema is rendered in a create/edit form or a list
 - **THEN** each added property MUST show its `title` as the field label and its `description` as help text (no raw camelCase key leaks)
+- @e2e exclude covered by tests/Unit/Settings/DsarRegisterJsonTest.php::testEveryCasePropertyIsHumanLabelled (phpunit)
 
 ### Requirement: Denial-workflow fields
 The case SHALL carry a config-driven `denialGround` enum property and a `regulatorReference`
@@ -52,6 +56,7 @@ capability.
 - **WHEN** the `denialGround` property is defined in the schema
 - **THEN** its allowed values MUST be generic ground keys declared as schema config
 - **AND** no jurisdiction-specific statutory wording MUST be baked into the schema
+- @e2e exclude covered by tests/Unit/Settings/DsarRegisterJsonTest.php::testDenialGroundIsAGenericKeyEnum (phpunit, the shipped register JSON)
 
 ### Requirement: Evidence and redaction sub-collections declared on the case
 The case SHALL declare an `evidence` sub-collection and a `redactions` sub-collection as schema
@@ -65,8 +70,10 @@ from the erase-time pseudonymise already performed by `DataSubjectRequestService
 #### Scenario: Evidence item shape supports content-hash dedup
 - **WHEN** an evidence item is stored on a case
 - **THEN** the item MUST carry a `sourceId`, a `contentHash`, and a `status`
+- @e2e exclude {no screen: the case page lists evidence source and status but not the content hash; asserted by EvidenceHarvestServiceTest::testHarvestStoresItemsWithSourceHashStatus}
 
 #### Scenario: Redaction entry records before/after and ground
 - **WHEN** a redaction entry is stored on a case
 - **THEN** the entry MUST carry the `field`, its `before` value, its `after` value, and the `ground`
 - **AND** the redaction entry MUST be distinct from an erase-time pseudonymise record
+- @e2e exclude {no screen: the case page lists a redaction's field and ground, never its before/after values; asserted by RedactionWriteServiceTest::testRedactionRecordsBeforeAfterAndGround and RedactionWriteServiceTest::testServiceDoesNotDependOnEraseService}

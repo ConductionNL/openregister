@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
+ * @spec openspec/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
  */
 
 declare(strict_types=1);
@@ -24,6 +24,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\TextExtraction;
 
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlParser;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ZBateson\MailMimeParser\MailMimeParser;
@@ -32,12 +34,13 @@ use ZBateson\MailMimeParser\MailMimeParser;
  * REQ-RTH-010: `In-Reply-To` and `References` are read into the structure
  * with their angle brackets stripped, matched case-insensitively by header
  * name, and absent when the message carries no such header.
- *
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\EmlParser
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlBody
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderParser
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlParser::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlBody::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderParser::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderReader::class)]
 final class EmlThreadHeadersTest extends TestCase {
 
 	/**
@@ -53,7 +56,7 @@ final class EmlThreadHeadersTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->parser = new EmlParser(logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$this->parser = new EmlParser(logger: $this->createMock(LoggerInterface::class));
 	}//end setUp()
 
 	/**
@@ -82,8 +85,8 @@ final class EmlThreadHeadersTest extends TestCase {
 
 		$structure = $this->structureFrom(eml: $eml);
 
-		$this->assertSame(expected: 'a1@gemeente.nl', actual: $structure->headers['inReplyTo']);
-		$this->assertSame(expected: ['a0@gemeente.nl', 'a1@gemeente.nl'], actual: $structure->headers['references']);
+		$this->assertSame('a1@gemeente.nl', $structure->headers['inReplyTo']);
+		$this->assertSame(['a0@gemeente.nl', 'a1@gemeente.nl'], $structure->headers['references']);
 	}//end testInReplyToAndReferencesAreRead()
 
 	/**
@@ -100,8 +103,8 @@ final class EmlThreadHeadersTest extends TestCase {
 
 		$structure = $this->structureFrom(eml: $eml);
 
-		$this->assertSame(expected: 'a1@gemeente.nl', actual: $structure->headers['inReplyTo']);
-		$this->assertSame(expected: ['a1@gemeente.nl'], actual: $structure->headers['references']);
+		$this->assertSame('a1@gemeente.nl', $structure->headers['inReplyTo']);
+		$this->assertSame(['a1@gemeente.nl'], $structure->headers['references']);
 	}//end testHeaderNamesAreCaseInsensitive()
 
 	/**
@@ -117,7 +120,7 @@ final class EmlThreadHeadersTest extends TestCase {
 
 		$structure = $this->structureFrom(eml: $eml);
 
-		$this->assertSame(expected: '', actual: $structure->headers['inReplyTo']);
-		$this->assertSame(expected: [], actual: $structure->headers['references']);
+		$this->assertSame('', $structure->headers['inReplyTo']);
+		$this->assertSame([], $structure->headers['references']);
 	}//end testAFirstMessageHasNoThreadHeaders()
 }//end class

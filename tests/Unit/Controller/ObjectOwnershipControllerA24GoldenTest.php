@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use OCA\OpenRegister\Service\Rbac\ClaimReach;
 use OCA\OpenRegister\Service\Rbac\OwnershipReassignment;
 use OCA\OpenRegister\Service\Rbac\OwnershipHandover;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\MapperBackedSchemaCatalog;
@@ -141,7 +142,7 @@ class ObjectOwnershipControllerA24GoldenTest extends TestCase {
 
 	public function testClaimOutcomes(): void {
 		$this->params = ['cascade' => 'true'];
-		$this->ownership->method('claim')->with($this->anything(), true)->willReturnOnConsecutiveCalls(
+		$this->ownership->method('claim')->with($this->anything(), ClaimReach::Family)->willReturnOnConsecutiveCalls(
 			['owner' => 'me'],
 			$this->throwException(new NotAuthorizedException('Not yours')),
 			$this->throwException(new \InvalidArgumentException('bad'))

@@ -18,9 +18,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Service\Object\RefusedDeletion;
 use OCA\OpenRegister\Service\Object\CascadeDeleteOrigin;
 use Exception;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectDelete;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -40,6 +42,7 @@ use OCA\OpenRegister\Service\Object\RemovalOptions;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Service\Object\ReferentialIntegrityService;
 use OCA\OpenRegister\Service\SettingsService;
+use OCA\OpenRegister\Tests\Support\AuditChangeCalls;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -110,12 +113,18 @@ class DeleteObjectTest extends TestCase {
 		$this->organisationMapper = $this->createMock(OrganisationMapper::class);
 
 		$this->handler = new DeleteObject(
-			$this->objectMapper,
-			$this->cacheHandler,
-			new \OCA\OpenRegister\Service\Object\AuditRecording($this->auditTrailMapper, $this->logger),
-			$this->settingsService,
-			new \OCA\OpenRegister\Service\Object\DeletionIntegrity($this->integrityService, $this->createMock(\OCP\IDBConnection::class)),
-			new \OCA\OpenRegister\Service\Object\DeletionAttribution($this->userSession, $this->organisationMapper, $this->logger)
+			store: new \OCA\OpenRegister\Service\Object\DeletionStore(
+				objectEntityMapper: $this->objectMapper,
+				cacheHandler: $this->cacheHandler
+			),
+			recording: new \OCA\OpenRegister\Service\Object\DeletionRecording(
+				audit: new \OCA\OpenRegister\Service\Object\AuditRecording($this->auditTrailMapper, $this->logger),
+				settingsService: $this->settingsService,
+				attribution: new \OCA\OpenRegister\Service\Object\DeletionAttribution($this->userSession, $this->organisationMapper, $this->logger)
+			),
+			checks: new \OCA\OpenRegister\Service\Object\DeletionChecks(
+				integrity: new \OCA\OpenRegister\Service\Object\DeletionIntegrity($this->integrityService, $this->createMock(\OCP\IDBConnection::class))
+			)
 		);
 	}
 
@@ -132,13 +141,19 @@ class DeleteObjectTest extends TestCase {
 	 */
 	private function handlerWithFiles(\OCA\OpenRegister\Service\FileService $files): DeleteObject {
 		return new DeleteObject(
-			$this->objectMapper,
-			$this->cacheHandler,
-			new \OCA\OpenRegister\Service\Object\AuditRecording($this->auditTrailMapper, $this->logger),
-			$this->settingsService,
-			new \OCA\OpenRegister\Service\Object\DeletionIntegrity($this->integrityService, $this->createMock(\OCP\IDBConnection::class)),
-			new \OCA\OpenRegister\Service\Object\DeletionAttribution($this->userSession, $this->organisationMapper, $this->logger),
-			$files
+			store: new \OCA\OpenRegister\Service\Object\DeletionStore(
+				objectEntityMapper: $this->objectMapper,
+				cacheHandler: $this->cacheHandler,
+				fileService: $files
+			),
+			recording: new \OCA\OpenRegister\Service\Object\DeletionRecording(
+				audit: new \OCA\OpenRegister\Service\Object\AuditRecording($this->auditTrailMapper, $this->logger),
+				settingsService: $this->settingsService,
+				attribution: new \OCA\OpenRegister\Service\Object\DeletionAttribution($this->userSession, $this->organisationMapper, $this->logger)
+			),
+			checks: new \OCA\OpenRegister\Service\Object\DeletionChecks(
+				integrity: new \OCA\OpenRegister\Service\Object\DeletionIntegrity($this->integrityService, $this->createMock(\OCP\IDBConnection::class))
+			)
 		);
 	}
 
@@ -344,8 +359,8 @@ class DeleteObjectTest extends TestCase {
 
 		$this->objectMapper
 			->expects($this->once())
-			->method('findAcrossAllSources')
-			->with('uuid-3', true, false, false)
+			->method('findAcross')
+			->with($this->callback(static fn (MagicIdentifierFind $find): bool => $find->identifier === 'uuid-3' && $find->includeDeleted === true), false, false)
 			->willReturn($context);
 
 		$this->objectMapper
@@ -400,7 +415,7 @@ class DeleteObjectTest extends TestCase {
 
 		$this->objectMapper->method('assertDeletable')->willThrowException($refusal);
 		$this->objectMapper->expects($this->never())->method('update');
-		$this->auditTrailMapper->expects($this->never())->method('createAuditTrail');
+		$this->auditTrailMapper->expects($this->never())->method('recordChange');
 		$this->withAuditTrailsEnabled(true);
 
 		try {
@@ -420,8 +435,11 @@ class DeleteObjectTest extends TestCase {
 		$object = $this->createObjectEntity('uuid-permanent', '2', '5');
 
 		$this->objectMapper->expects($this->once())->method('assertDeletable')->with($this->identicalTo($object));
-		$this->objectMapper->expects($this->once())->method('deleteObjectEntity')
-			->with($this->identicalTo($object), $this->anything(), $this->anything(), true, false)
+		$this->objectMapper->expects($this->once())->method('deleteObjectIn')
+			->with(
+				$this->anything(),
+				$this->callback(fn (MagicObjectDelete $delete): bool => $delete->entity === $object && $delete->hardDelete === true && $delete->dispatchEvents === false)
+			)
 			->willReturn($object);
 		$this->withAuditTrailsEnabled(false);
 
@@ -435,17 +453,25 @@ class DeleteObjectTest extends TestCase {
 		$object = $this->createObjectEntity('uuid-permanent-event', '2', '5');
 		$events = $this->createMock(IEventDispatcher::class);
 		$handler = new DeleteObject(
-			$this->objectMapper,
-			$this->cacheHandler,
-			new \OCA\OpenRegister\Service\Object\AuditRecording($this->auditTrailMapper, $this->logger),
-			$this->settingsService,
-			new \OCA\OpenRegister\Service\Object\DeletionIntegrity($this->integrityService, $this->createMock(\OCP\IDBConnection::class)),
-			new \OCA\OpenRegister\Service\Object\DeletionAttribution($this->userSession, $this->organisationMapper, $this->logger),
-			eventDispatcher: $events
+			store: new \OCA\OpenRegister\Service\Object\DeletionStore(
+				objectEntityMapper: $this->objectMapper,
+				cacheHandler: $this->cacheHandler
+			),
+			recording: new \OCA\OpenRegister\Service\Object\DeletionRecording(
+				audit: new \OCA\OpenRegister\Service\Object\AuditRecording($this->auditTrailMapper, $this->logger),
+				settingsService: $this->settingsService,
+				attribution: new \OCA\OpenRegister\Service\Object\DeletionAttribution($this->userSession, $this->organisationMapper, $this->logger)
+			),
+			checks: new \OCA\OpenRegister\Service\Object\DeletionChecks(
+				integrity: new \OCA\OpenRegister\Service\Object\DeletionIntegrity($this->integrityService, $this->createMock(\OCP\IDBConnection::class))
+			),
+			delegates: new \OCA\OpenRegister\Service\Object\DeletionDelegates(
+				eventDispatcher: $events
+			)
 		);
 
 		$order = [];
-		$this->objectMapper->method('deleteObjectEntity')->willReturnCallback(
+		$this->objectMapper->method('deleteObjectIn')->willReturnCallback(
 			function () use (&$order, $object) {
 				$order[] = 'row';
 				return $object;
@@ -463,20 +489,34 @@ class DeleteObjectTest extends TestCase {
 	}
 
 	/**
-	 * A soft delete leaves the announcement to the mapper's update.
+	 * A soft delete is announced as a delete too, marked soft (#4299).
+	 *
+	 * @spec openspec/specs/object-events/spec.md
 	 */
-	public function testASoftDeleteDoesNotAnnounceADeletion(): void {
+	public function testASoftDeleteAnnouncesASoftDeletion(): void {
 		$object = $this->createObjectEntity('uuid-soft-event', '2', '5');
 		$events = $this->createMock(IEventDispatcher::class);
-		$events->expects($this->never())->method('dispatchTyped');
+		$events->expects($this->once())->method('dispatchTyped')->with($this->callback(
+			callback: static fn ($event): bool => $event instanceof \OCA\OpenRegister\Event\ObjectDeletedEvent
+				&& $event->isSoft() === true
+				&& $event->getObject()->getUuid() === 'uuid-soft-event'
+		));
 		$handler = new DeleteObject(
-			$this->objectMapper,
-			$this->cacheHandler,
-			new \OCA\OpenRegister\Service\Object\AuditRecording($this->auditTrailMapper, $this->logger),
-			$this->settingsService,
-			new \OCA\OpenRegister\Service\Object\DeletionIntegrity($this->integrityService, $this->createMock(\OCP\IDBConnection::class)),
-			new \OCA\OpenRegister\Service\Object\DeletionAttribution($this->userSession, $this->organisationMapper, $this->logger),
-			eventDispatcher: $events
+			store: new \OCA\OpenRegister\Service\Object\DeletionStore(
+				objectEntityMapper: $this->objectMapper,
+				cacheHandler: $this->cacheHandler
+			),
+			recording: new \OCA\OpenRegister\Service\Object\DeletionRecording(
+				audit: new \OCA\OpenRegister\Service\Object\AuditRecording($this->auditTrailMapper, $this->logger),
+				settingsService: $this->settingsService,
+				attribution: new \OCA\OpenRegister\Service\Object\DeletionAttribution($this->userSession, $this->organisationMapper, $this->logger)
+			),
+			checks: new \OCA\OpenRegister\Service\Object\DeletionChecks(
+				integrity: new \OCA\OpenRegister\Service\Object\DeletionIntegrity($this->integrityService, $this->createMock(\OCP\IDBConnection::class))
+			),
+			delegates: new \OCA\OpenRegister\Service\Object\DeletionDelegates(
+				eventDispatcher: $events
+			)
 		);
 		$this->objectMapper->method('update')->willReturn($object);
 		$this->withNoUser();
@@ -496,7 +536,7 @@ class DeleteObjectTest extends TestCase {
 		$handler = $this->handlerWithFiles(files: $files);
 
 		$this->objectMapper->method('assertDeletable')->willThrowException(new HookStoppedException(message: 'locked'));
-		$this->objectMapper->expects($this->never())->method('deleteObjectEntity');
+		$this->objectMapper->expects($this->never())->method('deleteObjectIn');
 
 		$this->expectException(HookStoppedException::class);
 		$handler->delete($object, new RemovalOptions(permanent: true, table: new RegisterSchema(register: $this->createRegister(2), schema: $this->createSchema(5))));
@@ -510,8 +550,8 @@ class DeleteObjectTest extends TestCase {
 		$child = $this->createObjectEntity('child-1', '1', '10');
 		$register = $this->createRegister(1);
 		$schema = $this->createSchema(10, ['childRef' => ['cascade' => true, 'type' => 'string']]);
-		$this->objectMapper->method('findAcrossAllSources')->willReturnCallback(
-			fn (string $identifier) => $this->makeContext($identifier === 'child-1' ? $child : $parent, $register, $schema)
+		$this->objectMapper->method('findAcross')->willReturnCallback(
+			fn (MagicIdentifierFind $find) => $this->makeContext($find->identifier === 'child-1' ? $child : $parent, $register, $schema)
 		);
 		$this->integrityService->method('hasIncomingOnDeleteReferences')->willReturn(false);
 		$this->withNoUser();
@@ -535,7 +575,7 @@ class DeleteObjectTest extends TestCase {
 	 */
 	public function testARootDeleteAsksItsGuardsOnce(): void {
 		$object = $this->createObjectEntity('uuid-root', '1', '10');
-		$this->objectMapper->method('findAcrossAllSources')->willReturn($this->makeContext($object));
+		$this->objectMapper->method('findAcross')->willReturn($this->makeContext($object));
 		$this->objectMapper->method('update')->willReturn($object);
 		$this->integrityService->method('hasIncomingOnDeleteReferences')->willReturn(false);
 		$this->withNoUser();
@@ -551,8 +591,8 @@ class DeleteObjectTest extends TestCase {
 	public function testANewRootDeleteForgetsTheGuardsAnEarlierFailedRootAsked(): void {
 		$failed = $this->createObjectEntity('uuid-failed', '1', '10');
 		$other = $this->createObjectEntity('uuid-other', '1', '20');
-		$this->objectMapper->method('findAcrossAllSources')->willReturnCallback(
-			fn (string $identifier): array => $this->makeContext($identifier === 'uuid-failed' ? $failed : $other)
+		$this->objectMapper->method('findAcross')->willReturnCallback(
+			fn (MagicIdentifierFind $find): array => $this->makeContext($find->identifier === 'uuid-failed' ? $failed : $other)
 		);
 		$this->objectMapper->method('update')->willReturnArgument(0);
 		$this->integrityService->method('hasIncomingOnDeleteReferences')
@@ -591,7 +631,7 @@ class DeleteObjectTest extends TestCase {
 		$context = $this->makeContext($object);
 
 		$this->objectMapper
-			->method('findAcrossAllSources')
+			->method('findAcross')
 			->willReturn($context);
 
 		$capturedEntity = null;
@@ -622,13 +662,15 @@ class DeleteObjectTest extends TestCase {
 	}
 
 	/**
-	 * delete() sets deletedBy to "system" when no user is logged in.
+	 * delete() sets deletedBy to "system" when no user is logged in, and no organisation.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-deletions-must-use-soft-delete-by-default-marking-objects-as-deleted-without-physical-removal
 	 */
 	public function testDeleteSetsDeletedBySystemWhenNoUser(): void {
 		$object = $this->createObjectEntity('uuid-5');
 		$context = $this->makeContext($object);
 
-		$this->objectMapper->method('findAcrossAllSources')->willReturn($context);
+		$this->objectMapper->method('findAcross')->willReturn($context);
 
 		$capturedEntity = null;
 		$this->objectMapper
@@ -645,6 +687,9 @@ class DeleteObjectTest extends TestCase {
 
 		$deleted = $capturedEntity->getDeleted();
 		$this->assertSame('system', $deleted['deletedBy']);
+		// No session, so no active organisation can be resolved.
+		$this->assertArrayHasKey('organisation', $deleted);
+		$this->assertNull($deleted['organisation']);
 	}
 
 	/**
@@ -654,7 +699,7 @@ class DeleteObjectTest extends TestCase {
 		$object = $this->createObjectEntity('uuid-6');
 		$context = $this->makeContext($object);
 
-		$this->objectMapper->method('findAcrossAllSources')->willReturn($context);
+		$this->objectMapper->method('findAcross')->willReturn($context);
 		$this->objectMapper->method('update')->willReturn($object);
 
 		$this->withNoUser();
@@ -662,30 +707,114 @@ class DeleteObjectTest extends TestCase {
 
 		$this->auditTrailMapper
 			->expects($this->once())
-			->method('createAuditTrail')
-			->with($object, null, 'delete');
+			->method('recordChange')
+			->with(AuditChangeCalls::matching([$object, null, 'delete']));
 
 		$this->handler->delete($object);
 	}
 
 	/**
-	 * delete() does not create an audit trail when audit trails are disabled.
+	 * A soft delete attaches the audit row it wrote to the deleted entity (deletion-audit-trail).
+	 */
+	public function testSoftDeleteAttachesTheAuditRowToTheEntity(): void {
+		$object = $this->createObjectEntity('uuid-6a');
+		$context = $this->makeContext($object);
+		$this->objectMapper->method('findAcross')->willReturn($context);
+		$this->objectMapper->method('update')->willReturn($object);
+		$this->withNoUser();
+		$this->withAuditTrailsEnabled(true);
+
+		$log = new \OCA\OpenRegister\Db\AuditTrail();
+		$log->setAction('delete');
+		$log->setObjectUuid('uuid-6a');
+		$this->auditTrailMapper->method('recordChange')->willReturn($log);
+
+		$this->handler->delete($object);
+
+		$this->assertSame('delete', $object->getLastLog()['action'] ?? null);
+		$this->assertSame('uuid-6a', $object->getLastLog()['objectUuid'] ?? null);
+	}
+
+	/**
+	 * A soft delete keeps the bound folder and its audit entry names it (#4299).
+	 */
+	public function testSoftDeleteAuditEntryNamesTheKeptFolder(): void {
+		$object = $this->createObjectEntity('uuid-6b');
+		$object->setFolder('4711');
+		$context = $this->makeContext($object);
+
+		$this->objectMapper->method('findAcross')->willReturn($context);
+		$this->objectMapper->method('update')->willReturn($object);
+
+		$this->withNoUser();
+		$this->withAuditTrailsEnabled(true);
+
+		$marks = null;
+		$this->auditTrailMapper
+			->expects($this->once())
+			->method('recordChange')
+			->willReturnCallback(function (\OCA\OpenRegister\Db\AuditTrail\AuditedChange $change) use (&$marks) {
+				$marks = $change->details->marks;
+				return new \OCA\OpenRegister\Db\AuditTrail();
+			});
+
+		$this->handler->delete($object);
+
+		$this->assertSame(['keptFolder' => '4711'], $marks);
+	}
+
+	/**
+	 * A soft delete of an object without a folder adds no folder mark.
+	 */
+	public function testSoftDeleteWithoutFolderAddsNoMark(): void {
+		$object = $this->createObjectEntity('uuid-6c');
+		$context = $this->makeContext($object);
+
+		$this->objectMapper->method('findAcross')->willReturn($context);
+		$this->objectMapper->method('update')->willReturn($object);
+
+		$this->withNoUser();
+		$this->withAuditTrailsEnabled(true);
+
+		$marks = null;
+		$this->auditTrailMapper
+			->method('recordChange')
+			->willReturnCallback(function (\OCA\OpenRegister\Db\AuditTrail\AuditedChange $change) use (&$marks) {
+				$marks = $change->details->marks;
+				return new \OCA\OpenRegister\Db\AuditTrail();
+			});
+
+		$this->handler->delete($object);
+
+		$this->assertSame([], $marks);
+	}
+
+	/**
+	 * delete() does not create an audit trail when audit trails are disabled, and still deletes.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-full-object-snapshot-must-be-preserved-in-the-audit-trail-before-deletion
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-delete-response-without-audit-disabled
+	 * @e2e deletion-audit-trail::delete-response-without-audit-disabled
 	 */
 	public function testDeleteSkipsAuditTrailWhenDisabled(): void {
 		$object = $this->createObjectEntity('uuid-7');
 		$context = $this->makeContext($object);
 
-		$this->objectMapper->method('findAcrossAllSources')->willReturn($context);
-		$this->objectMapper->method('update')->willReturn($object);
+		$this->objectMapper->method('findAcross')->willReturn($context);
+		// The audit trail is no prerequisite: the soft delete is still written.
+		$this->objectMapper->expects($this->once())->method('update')
+			->with($this->callback(static fn ($entity): bool => is_array($entity->getDeleted()) === true))
+			->willReturn($object);
 
 		$this->withNoUser();
 		$this->withAuditTrailsEnabled(false);
 
 		$this->auditTrailMapper
 			->expects($this->never())
-			->method('createAuditTrail');
+			->method('recordChange');
 
-		$this->handler->delete($object);
+		$this->assertTrue($this->handler->delete($object), 'the delete still confirms success');
+		$this->assertNull($object->getLastLog(), 'no audit reference is attached to the deleted object');
 	}
 
 	/**
@@ -695,7 +824,7 @@ class DeleteObjectTest extends TestCase {
 		$object = $this->createObjectEntity('uuid-8', '3', '7');
 		$context = $this->makeContext($object);
 
-		$this->objectMapper->method('findAcrossAllSources')->willReturn($context);
+		$this->objectMapper->method('findAcross')->willReturn($context);
 		$this->objectMapper->method('update')->willReturn($object);
 
 		$this->withNoUser();
@@ -716,7 +845,7 @@ class DeleteObjectTest extends TestCase {
 		$object = $this->createObjectEntity('uuid-9');
 		$context = $this->makeContext($object);
 
-		$this->objectMapper->method('findAcrossAllSources')->willReturn($context);
+		$this->objectMapper->method('findAcross')->willReturn($context);
 		$this->objectMapper->method('update')->willReturn($object);
 
 		$this->cacheHandler
@@ -739,7 +868,7 @@ class DeleteObjectTest extends TestCase {
 		$object = $this->createObjectEntity('uuid-10');
 		$context = $this->makeContext($object);
 
-		$this->objectMapper->method('findAcrossAllSources')->willReturn($context);
+		$this->objectMapper->method('findAcross')->willReturn($context);
 		$this->objectMapper->method('update')->willReturn($object);
 
 		$this->withNoUser();
@@ -753,14 +882,14 @@ class DeleteObjectTest extends TestCase {
 	/**
 	 * A soft delete moves `updated` to the deletion moment, the same one `deleted.deletedAt` records.
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md
+	 * @spec openspec/specs/incremental-sync/spec.md
 	 */
 	public function testASoftDeleteMovesUpdatedToTheDeletionMoment(): void {
 		$object = $this->createObjectEntity('uuid-sync-1');
 		$object->setUpdated(new \DateTime('2020-01-01T00:00:00+00:00'));
 		$context = $this->makeContext($object);
 
-		$this->objectMapper->method('findAcrossAllSources')->willReturn($context);
+		$this->objectMapper->method('findAcross')->willReturn($context);
 		$written = null;
 		$this->objectMapper->method('update')->willReturnCallback(
 			static function ($entity) use (&$written) {
@@ -787,7 +916,7 @@ class DeleteObjectTest extends TestCase {
 		$object = $this->createObjectEntity('uuid-11');
 		$context = $this->makeContext($object);
 
-		$this->objectMapper->method('findAcrossAllSources')->willReturn($context);
+		$this->objectMapper->method('findAcross')->willReturn($context);
 		$this->objectMapper->method('update')->willReturn($object);
 
 		$this->settingsService
@@ -800,7 +929,7 @@ class DeleteObjectTest extends TestCase {
 		// Audit trail should still be created (default-enabled fallback).
 		$this->auditTrailMapper
 			->expects($this->once())
-			->method('createAuditTrail');
+			->method('recordChange');
 
 		$this->handler->delete($object);
 	}
@@ -818,8 +947,8 @@ class DeleteObjectTest extends TestCase {
 
 		$this->objectMapper
 			->expects($this->once())
-			->method('findAcrossAllSources')
-			->with('uuid-arr-1', false, false, false)
+			->method('findAcross')
+			->with($this->callback(static fn (MagicIdentifierFind $find): bool => $find->identifier === 'uuid-arr-1' && $find->includeDeleted === false), false, false)
 			->willReturn($context);
 
 		$this->objectMapper->method('update')->willReturn($object);
@@ -847,7 +976,7 @@ class DeleteObjectTest extends TestCase {
 
 		$this->objectMapper
 			->expects($this->atLeastOnce())
-			->method('findAcrossAllSources')
+			->method('findAcross')
 			->willReturn($context);
 
 		$this->objectMapper->method('update')->willReturn($object);
@@ -880,7 +1009,7 @@ class DeleteObjectTest extends TestCase {
 		$schema = $this->createSchema(10);
 		$context = $this->makeContext($object, $register, $schema);
 
-		$this->objectMapper->method('findAcrossAllSources')->willReturn($context);
+		$this->objectMapper->method('findAcross')->willReturn($context);
 
 		$this->integrityService->method('hasIncomingOnDeleteReferences')->willReturn(true);
 
@@ -913,7 +1042,7 @@ class DeleteObjectTest extends TestCase {
 		$context = $this->makeContext($object, $register, $schema);
 
 		$this->objectMapper
-			->method('findAcrossAllSources')
+			->method('findAcross')
 			->willReturn($context);
 
 		$this->objectMapper->method('update')->willReturn($object);
@@ -948,7 +1077,7 @@ class DeleteObjectTest extends TestCase {
 	 */
 	public function testAPermanentDeleteWithReferrersDestroysTheRoot(): void {
 		$object = $this->createObjectEntity('uuid-do-4', '1', '10');
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willReturn($this->makeContext($object, $this->createRegister(1), $this->createSchema(10, [], 'my-schema')));
 		$this->integrityService->method('hasIncomingOnDeleteReferences')->willReturn(true);
 		$this->integrityService->method('canDelete')->willReturn(
@@ -958,7 +1087,7 @@ class DeleteObjectTest extends TestCase {
 		$this->withNoUser();
 		$this->withAuditTrailsEnabled(false);
 
-		$this->objectMapper->expects($this->once())->method('deleteObjectEntity');
+		$this->objectMapper->expects($this->once())->method('deleteObjectIn');
 		$this->objectMapper->expects($this->never())->method('update');
 
 		$this->assertTrue(
@@ -966,6 +1095,58 @@ class DeleteObjectTest extends TestCase {
 				new DeletionRequest(register: 1, schema: 10, uuid: 'uuid-do-4', options: new DeletionOptions(permanent: true))
 			)
 		);
+	}
+
+	/**
+	 * A cascade target the archival obligation keeps live is reported as retained and not counted as a casualty.
+	 */
+	public function testARetainedCascadeTargetIsReportedAndNotCounted(): void {
+		$object = $this->createObjectEntity('uuid-do-5', '1', '10');
+		$this->objectMapper->method('findAcross')
+			->willReturn($this->makeContext($object, $this->createRegister(1), $this->createSchema(10, [], 'my-schema')));
+		$this->objectMapper->method('update')->willReturn($object);
+		$this->integrityService->method('hasIncomingOnDeleteReferences')->willReturn(true);
+		$kept = ['objectUuid' => 'child-kept', 'schema' => 'besluit'];
+		$this->integrityService->method('canDelete')->willReturn(
+			new DeletionAnalysis(
+				deletable: true,
+				effects: new DeletionEffects(cascadeTargets: [$kept, ['objectUuid' => 'child-gone', 'schema' => 'notitie']], nullifyTargets: [['objectUuid' => 'ref-1', 'property' => 'owner']])
+			)
+		);
+		$this->integrityService->expects($this->once())->method('applyDeletionActions')->willReturn(['retained' => [$kept]]);
+		$this->withNoUser();
+		$this->withAuditTrailsEnabled(false);
+
+		$this->assertSame([], $this->handler->getLastRetainedCascadeTargets(), 'nothing is retained before a delete');
+		$this->assertTrue($this->handler->deleteObject(new DeletionRequest(register: 1, schema: 10, uuid: 'uuid-do-5')));
+
+		$this->assertSame([$kept], $this->handler->getLastRetainedCascadeTargets());
+		$this->assertSame(2, $this->handler->getLastCascadeCount(), 'one cascade casualty and one nullified referrer');
+	}
+
+	/**
+	 * A delete that cascades to five dependents reports five as its cascade count.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-cascade-delete-response-includes-affected-count
+	 * @e2e deletion-audit-trail::cascade-delete-response-includes-affected-count
+	 */
+	public function testFiveCascadedDependentsAreCountedAsFive(): void {
+		$object = $this->createObjectEntity('uuid-do-6', '1', '10');
+		$this->objectMapper->method('findAcross')
+			->willReturn($this->makeContext($object, $this->createRegister(1), $this->createSchema(10, [], 'person')));
+		$this->objectMapper->method('update')->willReturn($object);
+		$this->integrityService->method('hasIncomingOnDeleteReferences')->willReturn(true);
+		$orders = array_map(static fn (int $n): array => ['objectUuid' => 'order-'.$n, 'schema' => 'order'], range(1, 5));
+		$this->integrityService->method('canDelete')->willReturn(
+			new DeletionAnalysis(deletable: true, effects: new DeletionEffects(cascadeTargets: $orders))
+		);
+		$this->integrityService->expects($this->once())->method('applyDeletionActions')->willReturn(['retained' => []]);
+		$this->withNoUser();
+		$this->withAuditTrailsEnabled(false);
+
+		$this->assertTrue($this->handler->deleteObject(new DeletionRequest(register: 1, schema: 10, uuid: 'uuid-do-6')));
+
+		$this->assertSame(5, $this->handler->getLastCascadeCount());
 	}
 
 	/**
@@ -977,7 +1158,7 @@ class DeleteObjectTest extends TestCase {
 		$schema = $this->createSchema(10);
 		$context = $this->makeContext($object, $register, $schema);
 
-		$this->objectMapper->method('findAcrossAllSources')->willReturn($context);
+		$this->objectMapper->method('findAcross')->willReturn($context);
 		$this->objectMapper->method('update')->willReturn($object);
 
 		// Neither hasIncomingOnDeleteReferences nor canDelete must be called.
@@ -1021,7 +1202,7 @@ class DeleteObjectTest extends TestCase {
 
 		$context = $this->makeContext($parentObject, $register, $schema);
 
-		$this->objectMapper->method('findAcrossAllSources')->willReturn($context);
+		$this->objectMapper->method('findAcross')->willReturn($context);
 		$this->objectMapper->method('update')->willReturn($parentObject);
 
 		$this->integrityService->method('hasIncomingOnDeleteReferences')->willReturn(false);
@@ -1053,7 +1234,7 @@ class DeleteObjectTest extends TestCase {
 
 		$context = $this->makeContext($parentObject, $register, $schema);
 
-		$this->objectMapper->method('findAcrossAllSources')->willReturn($context);
+		$this->objectMapper->method('findAcross')->willReturn($context);
 		$this->objectMapper->method('update')->willReturn($parentObject);
 
 		$this->integrityService->method('hasIncomingOnDeleteReferences')->willReturn(false);
@@ -1080,7 +1261,7 @@ class DeleteObjectTest extends TestCase {
 		$context = $this->makeContext($object);
 
 		$this->objectMapper
-			->method('findAcrossAllSources')
+			->method('findAcross')
 			->willReturn($context);
 
 		$this->objectMapper
@@ -1106,7 +1287,7 @@ class DeleteObjectTest extends TestCase {
 		$object = $this->createObjectEntity('uuid-locked', '1', '10');
 		$refusal = new HookStoppedException(message: 'This record is locked', errors: ['status' => 409]);
 
-		$this->objectMapper->method('findAcrossAllSources')->willReturn($this->makeContext($object));
+		$this->objectMapper->method('findAcross')->willReturn($this->makeContext($object));
 		$this->objectMapper->method('assertDeletable')->willThrowException($refusal);
 		$this->integrityService->method('hasIncomingOnDeleteReferences')->willReturn(false);
 		$this->withNoUser();
@@ -1132,8 +1313,9 @@ class DeleteObjectTest extends TestCase {
 
 		$this->objectMapper
 			->expects($this->atLeastOnce())
-			->method('findAcrossAllSources')
-			->willReturnCallback(function (string $id, bool $incDel, bool $rbac, bool $mt) use ($context) {
+			->method('findAcross')
+			->willReturnCallback(function (MagicIdentifierFind $find, bool $rbac=true, bool $mt=true) use ($context) {
+				$id = $find->identifier;
 				// Root deleteObject call must have the flags we passed.
 				if ($id === 'uuid-rbac-1') {
 					$this->assertFalse($rbac);
@@ -1164,8 +1346,9 @@ class DeleteObjectTest extends TestCase {
 
 		$this->objectMapper
 			->expects($this->atLeastOnce())
-			->method('findAcrossAllSources')
-			->willReturnCallback(function (string $id, bool $incDel, bool $rbac, bool $mt) use ($context) {
+			->method('findAcross')
+			->willReturnCallback(function (MagicIdentifierFind $find, bool $rbac=true, bool $mt=true) use ($context) {
+				$id = $find->identifier;
 				if ($id === 'uuid-mt-1') {
 					$this->assertTrue($rbac);
 					$this->assertFalse($mt);
@@ -1199,7 +1382,7 @@ class DeleteObjectTest extends TestCase {
 		$register = $this->createRegister(1);
 		$context = $this->makeContext($object, $register, null);
 
-		$this->objectMapper->method('findAcrossAllSources')->willReturn($context);
+		$this->objectMapper->method('findAcross')->willReturn($context);
 		$this->objectMapper->method('update')->willReturn($object);
 
 		// hasIncomingOnDeleteReferences must NOT be called when schemaId is null.
@@ -1285,7 +1468,7 @@ class DeleteObjectTest extends TestCase {
 		$object = $this->createObjectEntity('uuid-nonnumeric', 'reg-slug', 'schema-slug');
 		$context = $this->makeContext($object);
 
-		$this->objectMapper->method('findAcrossAllSources')->willReturn($context);
+		$this->objectMapper->method('findAcross')->willReturn($context);
 		$this->objectMapper->method('update')->willReturn($object);
 
 		$this->withNoUser();
@@ -1307,7 +1490,7 @@ class DeleteObjectTest extends TestCase {
 		$object = $this->createObjectEntity('uuid-numeric', '42', '99');
 		$context = $this->makeContext($object);
 
-		$this->objectMapper->method('findAcrossAllSources')->willReturn($context);
+		$this->objectMapper->method('findAcross')->willReturn($context);
 		$this->objectMapper->method('update')->willReturn($object);
 
 		$this->withNoUser();

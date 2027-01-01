@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/mdm-merge-relinks-every-reference/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
+ * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
  * validation and the audit trail all apply. A refusal of any kind leaves the
  * object as it was and answers false; nothing is forced (design D-1).
  *
- * @spec openspec/changes/mdm-merge-relinks-every-reference/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
+ * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
  */
 final class SavePathReferenceWriter implements ReferenceWriterInterface {
 
@@ -60,27 +60,13 @@ final class SavePathReferenceWriter implements ReferenceWriterInterface {
 	 *
 	 * @return bool True when the move was written.
 	 *
-	 * @spec openspec/changes/mdm-merge-relinks-every-reference/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
+	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
+	#[\Override]
 	public function write(ReferenceMove $move, string $actor): bool {
 		try {
-			$entity = WriteCause::asLookup(fn () => $this->objects->find(id: $move->objectUuid, _rbac: true, _multitenancy: true));
-			if ($entity === null) {
-				return false;
-			}
-
-			$data = MergeService::normaliseRoundTripDates(data: ($entity->getObject() ?? []));
-			$data[$move->path] = $move->after;
-			$entity->setObject($data);
-			$this->objects->saveObject(
-				object: $entity,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $entity->getRegister(), schema: $entity->getSchema()),
-					uuid: $entity->getUuid()
-				),
-				_rbac: true,
-				_multitenancy: true
-			);
+			return $this->relink(move: $move);
 		} catch (NotAuthorizedException $e) {
 			return false;
 		} catch (Throwable $e) {
@@ -89,7 +75,30 @@ final class SavePathReferenceWriter implements ReferenceWriterInterface {
 			);
 			return false;
 		}//end try
+	}//end write()
+
+	/**
+	 * Load the referencing object, point its path at the new uuid and save it, all with RBAC and tenancy on.
+	 *
+	 * @param ReferenceMove $move The object, the path and the uuid it now points at.
+	 *
+	 * @return bool False when the object is not there.
+	 *
+	 * @throws NotAuthorizedException When the caller may not read or write the object.
+	 */
+	private function relink(ReferenceMove $move): bool {
+		$entity = (new WriteCause())->asLookup(fn () => $this->objects->find(id: $move->objectUuid, _rbac: true, _multitenancy: true));
+		if ($entity === null) {
+			return false;
+		}
+
+		$data = RoundTripDates::normalise(data: ($entity->getObject() ?? []));
+		$data[$move->path] = $move->after;
+		$entity->setObject($data);
+		$target = new ObjectFindTarget(register: $entity->getRegister(), schema: $entity->getSchema());
+		$options = new ObjectSaveOptions(target: $target, uuid: $entity->getUuid());
+		$this->objects->saveObject(object: $entity, options: $options, _rbac: true, _multitenancy: true);
 
 		return true;
-	}//end write()
+	}//end relink()
 }//end class

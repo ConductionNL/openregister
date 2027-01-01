@@ -46,17 +46,14 @@
                 ]
             },
             {
-                "findAll": [
-                    null,
-                    null
-                ]
+                "countAll": []
             }
         ]
     },
     "mapper fails": {
         "status": 500,
         "data": {
-            "error": "Failed to retrieve webhook logs: db down"
+            "error": "Internal server error"
         },
         "calls": [
             {
@@ -78,7 +75,7 @@
                 ]
             },
             {
-                "log": "[WebhooksController] Error retrieving webhook logs: db down"
+                "log": "[OCA\\OpenRegister\\Controller\\WebhooksController] Webhook log listing failed: db down"
             }
         ]
     },
@@ -131,10 +128,7 @@
                 ]
             },
             {
-                "findAll": [
-                    null,
-                    null
-                ]
+                "countAll": []
             }
         ]
     },
@@ -185,10 +179,7 @@
                 ]
             },
             {
-                "findAll": [
-                    null,
-                    null
-                ]
+                "countAll": []
             }
         ]
     },
@@ -227,10 +218,7 @@
                 ]
             },
             {
-                "findAll": [
-                    null,
-                    null
-                ]
+                "countAll": []
             },
             {
                 "findAll": [
@@ -279,10 +267,7 @@
                 ]
             },
             {
-                "findAll": [
-                    null,
-                    null
-                ]
+                "countAll": []
             },
             {
                 "findAll": [
@@ -327,10 +312,7 @@
                 ]
             },
             {
-                "findAll": [
-                    null,
-                    null
-                ]
+                "countAll": []
             },
             {
                 "findAll": [
@@ -379,10 +361,7 @@
                 ]
             },
             {
-                "findAll": [
-                    null,
-                    null
-                ]
+                "countAll": []
             },
             {
                 "findAll": [
@@ -439,10 +418,7 @@
                 ]
             },
             {
-                "findAll": [
-                    null,
-                    null
-                ]
+                "countAll": []
             }
         ]
     },
@@ -493,10 +469,7 @@
                 ]
             },
             {
-                "findAll": [
-                    null,
-                    null
-                ]
+                "countAll": []
             }
         ]
     },
@@ -547,10 +520,7 @@
                 ]
             },
             {
-                "findAll": [
-                    null,
-                    null
-                ]
+                "countAll": []
             }
         ]
     },
@@ -601,10 +571,7 @@
                 ]
             },
             {
-                "findAll": [
-                    null,
-                    null
-                ]
+                "countAll": []
             }
         ]
     },
@@ -645,18 +612,6 @@
                 "getParam": "success"
             },
             {
-                "findAll": [
-                    50,
-                    0
-                ]
-            },
-            {
-                "findAll": [
-                    null,
-                    null
-                ]
-            },
-            {
                 "findByWebhook": [
                     5,
                     50,
@@ -664,10 +619,8 @@
                 ]
             },
             {
-                "findByWebhook": [
-                    5,
-                    null,
-                    null
+                "countByWebhook": [
+                    5
                 ]
             }
         ]
@@ -709,18 +662,6 @@
                 "getParam": "success"
             },
             {
-                "findAll": [
-                    50,
-                    0
-                ]
-            },
-            {
-                "findAll": [
-                    null,
-                    null
-                ]
-            },
-            {
                 "findByWebhook": [
                     0,
                     50,
@@ -728,10 +669,8 @@
                 ]
             },
             {
-                "findByWebhook": [
-                    0,
-                    null,
-                    null
+                "countByWebhook": [
+                    0
                 ]
             }
         ]
@@ -769,18 +708,6 @@
                 "getParam": "success"
             },
             {
-                "findAll": [
-                    3,
-                    0
-                ]
-            },
-            {
-                "findAll": [
-                    null,
-                    null
-                ]
-            },
-            {
                 "findByWebhook": [
                     5,
                     3,
@@ -788,10 +715,8 @@
                 ]
             },
             {
-                "findByWebhook": [
-                    5,
-                    null,
-                    null
+                "countByWebhook": [
+                    5
                 ]
             }
         ]
@@ -825,18 +750,6 @@
                 "getParam": "success"
             },
             {
-                "findAll": [
-                    3,
-                    0
-                ]
-            },
-            {
-                "findAll": [
-                    null,
-                    null
-                ]
-            },
-            {
                 "findByWebhook": [
                     5,
                     3,
@@ -844,10 +757,8 @@
                 ]
             },
             {
-                "findByWebhook": [
-                    5,
-                    null,
-                    null
+                "countByWebhook": [
+                    5
                 ]
             },
             {
@@ -890,18 +801,6 @@
                 "getParam": "success"
             },
             {
-                "findAll": [
-                    3,
-                    0
-                ]
-            },
-            {
-                "findAll": [
-                    null,
-                    null
-                ]
-            },
-            {
                 "findByWebhook": [
                     5,
                     3,
@@ -909,10 +808,8 @@
                 ]
             },
             {
-                "findByWebhook": [
-                    5,
-                    null,
-                    null
+                "countByWebhook": [
+                    5
                 ]
             },
             {
@@ -959,18 +856,6 @@
                 "getParam": "success"
             },
             {
-                "findAll": [
-                    3,
-                    0
-                ]
-            },
-            {
-                "findAll": [
-                    null,
-                    null
-                ]
-            },
-            {
                 "findByWebhook": [
                     5,
                     3,
@@ -978,10 +863,8 @@
                 ]
             },
             {
-                "findByWebhook": [
-                    5,
-                    null,
-                    null
+                "countByWebhook": [
+                    5
                 ]
             },
             {
@@ -1024,18 +907,6 @@
                 "getParam": "success"
             },
             {
-                "findAll": [
-                    3,
-                    0
-                ]
-            },
-            {
-                "findAll": [
-                    null,
-                    null
-                ]
-            },
-            {
                 "findByWebhook": [
                     5,
                     3,
@@ -1043,10 +914,8 @@
                 ]
             },
             {
-                "findByWebhook": [
-                    5,
-                    null,
-                    null
+                "countByWebhook": [
+                    5
                 ]
             },
             {
@@ -1097,18 +966,6 @@
                 "getParam": "success"
             },
             {
-                "findAll": [
-                    3,
-                    0
-                ]
-            },
-            {
-                "findAll": [
-                    null,
-                    null
-                ]
-            },
-            {
                 "findByWebhook": [
                     5,
                     3,
@@ -1116,10 +973,8 @@
                 ]
             },
             {
-                "findByWebhook": [
-                    5,
-                    null,
-                    null
+                "countByWebhook": [
+                    5
                 ]
             }
         ]
@@ -1157,18 +1012,6 @@
                 "getParam": "success"
             },
             {
-                "findAll": [
-                    3,
-                    0
-                ]
-            },
-            {
-                "findAll": [
-                    null,
-                    null
-                ]
-            },
-            {
                 "findByWebhook": [
                     5,
                     3,
@@ -1176,10 +1019,8 @@
                 ]
             },
             {
-                "findByWebhook": [
-                    5,
-                    null,
-                    null
+                "countByWebhook": [
+                    5
                 ]
             }
         ]
@@ -1221,18 +1062,6 @@
                 "getParam": "success"
             },
             {
-                "findAll": [
-                    50,
-                    0
-                ]
-            },
-            {
-                "findAll": [
-                    null,
-                    null
-                ]
-            },
-            {
                 "findByWebhook": [
                     7,
                     50,
@@ -1240,10 +1069,8 @@
                 ]
             },
             {
-                "findByWebhook": [
-                    7,
-                    null,
-                    null
+                "countByWebhook": [
+                    7
                 ]
             }
         ]

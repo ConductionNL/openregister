@@ -20,29 +20,41 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Calendar;
 
+use OCA\OpenRegister\Service\Calendar\ObjectDateEventBuilder;
+use Psr\Container\ContainerInterface;
+use OCP\IUserSession;
+use OCA\OpenRegister\Service\NamedUserScope;
+use OCA\OpenRegister\Kernel\Contracts\NamedUserScopeInterface;
 use DateTime;
 use DateTimeImmutable;
 use DateTimeZone;
+use OCA\OpenRegister\Contract\SearchOptions;
+use OCA\OpenRegister\Calendar\CalendarDefinition;
+use OCA\OpenRegister\Calendar\CalendarSearchCriteria;
+use OCA\OpenRegister\Calendar\CalendarSearchPage;
 use OCA\OpenRegister\Calendar\CalendarSearchQuery;
 use OCA\OpenRegister\Calendar\DeclaredDateCalendars;
+use OCA\OpenRegister\Calendar\PrincipalSavedViews;
 use OCA\OpenRegister\Calendar\ObjectDateCalendar;
+use OCA\OpenRegister\Calendar\ObjectDateCalendarLabel;
+use OCA\OpenRegister\Calendar\ObjectDateCalendarListing;
 use OCA\OpenRegister\Calendar\ObjectDateCalendarScope;
-use OCA\OpenRegister\Calendar\VeventSearchShape;
+use OCA\OpenRegister\Calendar\ObjectDateCalendarTarget;
 use OCA\OpenRegister\Db\CalendarFeedToken;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectDateEventsSourceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Search\Db\View;
-use OCA\OpenRegister\Search\Db\ViewMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\SavedView;
+use OCA\OpenRegister\Kernel\Contracts\Search\SavedViewsInterface;
 use OCA\OpenRegister\Service\Calendar\AppointmentAttendeeService;
 use OCA\OpenRegister\Service\Calendar\DeadlineDateResolver;
 use OCA\OpenRegister\Service\Calendar\DeadlineLookup;
-use OCA\OpenRegister\Service\Calendar\IcalendarWriter;
 use OCA\OpenRegister\Service\Calendar\ObjectCalendarFeedRendering;
 use OCA\OpenRegister\Service\Calendar\ObjectCalendarFeedService;
 use OCA\OpenRegister\Service\Calendar\ObjectCalendarFeedSources;
+use OCA\OpenRegister\Service\Calendar\ObjectDateEvents;
 use OCP\IDateTimeZone;
 use OCP\IUser;
 use OCP\IUserManager;
@@ -71,9 +83,9 @@ class DeclaredDateCalendarsTest extends TestCase {
 	private SchemaMapperInterface $schemas;
 
 	/**
-	 * @var ViewMapperInterface&MockObject
+	 * @var SavedViewsInterface&MockObject
 	 */
-	private ViewMapperInterface $views;
+	private SavedViewsInterface $views;
 
 	/**
 	 * @var IUserManager&MockObject
@@ -115,7 +127,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 
 		$this->objects     = $this->createMock(ObjectOperationsInterface::class);
 		$this->schemas     = $this->createMock(SchemaMapperInterface::class);
-		$this->views       = $this->createMock(ViewMapperInterface::class);
+		$this->views       = $this->createMock(SavedViewsInterface::class);
 		$this->userManager = $this->createMock(IUserManager::class);
 		$this->termEngine  = $this->createMock(DeadlineDateResolver::class);
 		$this->logger      = $this->createMock(LoggerInterface::class);
@@ -132,8 +144,9 @@ class DeclaredDateCalendarsTest extends TestCase {
 			}
 		);
 
-		$this->objects->method('searchObjects')->willReturnCallback(
-			function (array $query = [], bool $_rbac = true, bool $_multitenancy = true, ?array $ids = null, ?string $uses = null, ?array $views = null): array {
+		$this->objects->method('searchObjectsPaginated')->willReturnCallback(
+			function (array $query = [], bool $_rbac = true, bool $_multitenancy = true, SearchOptions $options = new SearchOptions()): array {
+				$views = $options->views;
 				$this->searches[] = [
 					'user' => $this->currentUser,
 					'query' => $query,
@@ -142,7 +155,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 					'views' => $views,
 				];
 
-				return ($this->listable[(string)$this->currentUser] ?? []);
+				return ['results' => ($this->listable[(string)$this->currentUser] ?? [])];
 			}
 		);
 
@@ -167,18 +180,17 @@ class DeclaredDateCalendarsTest extends TestCase {
 		$attendees = $this->createMock(AppointmentAttendeeService::class);
 		$attendees->method('responsesByAttendee')->willReturn([]);
 
-		$sources = new ObjectCalendarFeedSources($this->objects, $this->schemas, $this->views, $this->userManager);
+		$sources = new ObjectCalendarFeedSources($this->objectsIn($this->objects), $this->schemas, $this->views, $this->userManager);
 		$this->feed = new ObjectCalendarFeedService(
 			$sources,
 			new ObjectCalendarFeedRendering(
 				$zone,
-				new \OCA\OpenRegister\Service\Calendar\ObjectDateEventBuilder($this->termEngine, $attendees),
-				new IcalendarWriter()
+				$this->builderIn(new \OCA\OpenRegister\Service\Calendar\ObjectDateEventBuilder($this->termEngine, $attendees))
 			),
 			$this->createMock(LoggerInterface::class)
 		);
 
-		$this->calendars = new DeclaredDateCalendars($this->feed, $this->objects, $this->views, $this->userManager, new VeventSearchShape(), $this->logger);
+		$this->calendars = new DeclaredDateCalendars($this->feed, new PrincipalSavedViews(userScope: $this->userScope(), views: $this->views), $this->userManager, $this->logger);
 	}
 
 	private function deadlineSchema(): Schema {
@@ -228,17 +240,32 @@ class DeclaredDateCalendarsTest extends TestCase {
 		$schema = $this->deadlineSchema();
 
 		return $this->calendars->schemaCalendar(
-			schema: $schema,
-			config: (array)$schema->getCalendarProviderConfig(),
+			definition: new CalendarDefinition(schema: $schema, config: (array)$schema->getCalendarProviderConfig()),
 			principalUri: $principalUri
 		);
+	}
+
+	public function testASchemaCalendarTakesItsNameAndColourFromTheConfigOrTheSchema(): void {
+		$schema = $this->deadlineSchema();
+
+		$configured = $this->calendars->schemaCalendar(
+			definition: new CalendarDefinition(schema: $schema, config: ['displayName' => ' Termijnen ', 'color' => '#00AA00']),
+			principalUri: 'principals/users/alice'
+		);
+		$plain      = $this->schemaCalendar('principals/users/alice');
+
+		$this->assertSame('Termijnen', $configured->getDisplayName());
+		$this->assertSame('#00AA00', $configured->getDisplayColor());
+		$this->assertSame('Bezwaren', $plain->getDisplayName());
+		$this->assertNotSame('', (string)$plain->getDisplayColor());
+		$this->assertSame('openregister-schema-9', $plain->getKey());
 	}
 
 	public function testADeclaredDeadlineIsAnAllDayEventOnTheWorkingDayWithItsAlarm(): void {
 		$this->termEngineMovesDeadlinesTwoDays();
 		$this->listable['alice'] = [$this->object('zaak-1', 'Bezwaar 2026-114', '2026-10-17')];
 
-		$results = $this->schemaCalendar('principals/users/alice')->search();
+		$results = $this->schemaCalendar('principals/users/alice')->search('', [], ['types' => []]);
 
 		$this->assertCount(1, $results);
 		$this->assertSame('openregister-9-zaak-1-beslistermijn@openregister.app', $results[0]['id']);
@@ -272,7 +299,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 		preg_match_all('/^DTSTART;VALUE=DATE:(\d{8})\r$/m', $body, $feedStarts);
 		preg_match_all('/^TRIGGER;RELATED=START:(.*)\r$/m', $body, $feedTriggers);
 
-		$results = $this->schemaCalendar('principals/users/alice')->search();
+		$results = $this->schemaCalendar('principals/users/alice')->search('', [], ['types' => []]);
 
 		$this->assertSame(
 			['openregister-9-zaak-1-beslistermijn@openregister.app', 'openregister-9-zaak-2-beslistermijn@openregister.app'],
@@ -295,8 +322,8 @@ class DeclaredDateCalendarsTest extends TestCase {
 		$this->listable['alice'] = [$this->object('zaak-a', 'Van Alice', '2026-10-17')];
 		$this->listable['bob']   = [$this->object('zaak-b', 'Van Bob', '2026-10-17')];
 
-		$alice = $this->schemaCalendar('principals/users/alice')->search();
-		$bob   = $this->schemaCalendar('principals/users/bob')->search();
+		$alice = $this->schemaCalendar('principals/users/alice')->search('', [], ['types' => []]);
+		$bob   = $this->schemaCalendar('principals/users/bob')->search('', [], ['types' => []]);
 
 		$this->assertSame(['openregister-9-zaak-a-beslistermijn@openregister.app'], array_column($alice, 'id'));
 		$this->assertSame(['openregister-9-zaak-b-beslistermijn@openregister.app'], array_column($bob, 'id'));
@@ -305,59 +332,77 @@ class DeclaredDateCalendarsTest extends TestCase {
 		foreach ($this->searches as $search) {
 			$this->assertTrue($search['rbac']);
 			$this->assertTrue($search['multitenancy']);
-			$this->assertSame(['schema' => '9'], $search['query']['@self']);
+			$this->assertSame(['schema' => ['9']], $search['query']['@self']);
 			$this->assertNull($search['views']);
 		}
+	}
+
+	public function testListingCalendarsBuildsNeitherTheObjectServiceNorTheEventBuilder(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+		$zone = $this->createMock(IDateTimeZone::class);
+		$feed = new ObjectCalendarFeedService(
+			new ObjectCalendarFeedSources($container, $this->schemas, $this->views, $this->userManager),
+			new ObjectCalendarFeedRendering(
+				$zone,
+				$container
+			),
+			$this->createMock(LoggerInterface::class)
+		);
+		$calendarView = new SavedView(id: 5, uuid: null, name: 'Termijnen', presentation: ['viewType' => 'calendar']);
+		$this->views->method('ownedBy')->willReturn([$calendarView]);
+
+		$calendars = new DeclaredDateCalendars($feed, new PrincipalSavedViews(userScope: $this->userScope(), views: $this->views), $this->userManager, $this->logger);
+		$schema    = $this->deadlineSchema();
+		$config    = (array)$schema->getCalendarProviderConfig();
+
+		$this->assertTrue($calendars->declaresDates($schema, $config));
+		$this->assertFalse($calendars->declaresDates($schema, ['enabled' => true, 'dtstart' => 'datum']));
+		$this->assertSame('openregister-schema-9', $calendars->schemaCalendar(new CalendarDefinition($schema, $config), 'principals/users/alice')->getKey());
+		$this->assertSame(['openregister-view-5'], array_map(static fn ($calendar): string => $calendar->getKey(), $calendars->viewCalendars('principals/users/alice')));
 	}
 
 	public function testADeniedReadAnswersNoEvents(): void {
 		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$objects->method('runAs')->willReturnCallback(static fn (IUser $user, callable $operation) => $operation());
-		$objects->expects($this->once())->method('searchObjects')
+		$objects->expects($this->once())->method('searchObjectsPaginated')
 			->willThrowException(new RuntimeException('Access denied'));
 
-		$sources = new ObjectCalendarFeedSources($objects, $this->schemas, $this->views, $this->userManager);
+		$sources = new ObjectCalendarFeedSources($this->objectsIn($objects), $this->schemas, $this->views, $this->userManager);
 		$zone = $this->createMock(IDateTimeZone::class);
 		$zone->method('getTimeZone')->willReturn(new DateTimeZone('UTC'));
 		$feed = new ObjectCalendarFeedService(
 			$sources,
 			new ObjectCalendarFeedRendering(
 				$zone,
-				$this->createMock(\OCA\OpenRegister\Service\Calendar\ObjectDateEventBuilder::class),
-				new IcalendarWriter()
+				$this->builderIn($this->createMock(\OCA\OpenRegister\Service\Calendar\ObjectDateEventBuilder::class))
 			),
 			$this->createMock(LoggerInterface::class)
 		);
-		$calendars = new DeclaredDateCalendars($feed, $objects, $this->views, $this->userManager, new VeventSearchShape(), $this->logger);
+		$calendars = new DeclaredDateCalendars($feed, new PrincipalSavedViews(userScope: $this->userScope(), views: $this->views), $this->userManager, $this->logger);
 
 		$schema = $this->deadlineSchema();
-		$calendar = $calendars->schemaCalendar($schema, (array)$schema->getCalendarProviderConfig(), 'principals/users/alice');
+		$calendar = $calendars->schemaCalendar(new CalendarDefinition($schema, (array)$schema->getCalendarProviderConfig()), 'principals/users/alice');
 
-		$this->assertSame([], $calendar->search());
+		$this->assertSame([], $calendar->search('', [], ['types' => []]));
 	}
 
 	public function testAnUnknownOrNonUserPrincipalNeverReachesTheObjects(): void {
 		$this->listable['alice'] = [$this->object('zaak-a', 'Van Alice', '2026-10-17')];
 
-		$this->assertSame([], $this->schemaCalendar('principals/users/mallory')->search());
-		$this->assertSame([], $this->schemaCalendar('principals/groups/admin')->search());
+		$this->assertSame([], $this->schemaCalendar('principals/users/mallory')->search('', [], ['types' => []]));
+		$this->assertSame([], $this->schemaCalendar('principals/groups/admin')->search('', [], ['types' => []]));
 		$this->assertSame([], $this->searches);
 	}
 
 	public function testASavedCalendarViewIsACalendarHoldingOnlyItsObjects(): void {
 		$this->termEngineMovesDeadlinesTwoDays();
 
-		$calendarView = new View();
-		$calendarView->setId(5);
-		$calendarView->setName('Mijn termijnen');
-		$calendarView->setPresentation(['viewType' => 'calendar', 'calendar' => ['color' => '#AA0000']]);
-		$tableView = new View();
-		$tableView->setId(6);
-		$tableView->setName('Tabel');
-		$tableView->setPresentation(['viewType' => 'table']);
+		$calendarView = new SavedView(id: 5, uuid: null, name: 'Mijn termijnen', presentation: ['viewType' => 'calendar', 'calendar' => ['color' => '#AA0000']]);
+		$tableView = new SavedView(id: 6, uuid: null, name: 'Tabel', presentation: ['viewType' => 'table']);
 
 		$viewOwners = [];
-		$this->views->expects($this->once())->method('findAll')->with('alice')
+		$this->views->expects($this->once())->method('ownedBy')->with('alice')
 			->willReturnCallback(
 				function () use (&$viewOwners, $calendarView, $tableView): array {
 					$viewOwners[] = $this->currentUser;
@@ -375,7 +420,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 		$this->assertSame('Mijn termijnen', $calendars[0]->getDisplayName());
 		$this->assertSame('#AA0000', $calendars[0]->getDisplayColor());
 
-		$results = $calendars[0]->search();
+		$results = $calendars[0]->search('', [], ['types' => []]);
 
 		$this->assertSame(['openregister-9-zaak-v-beslistermijn@openregister.app'], array_column($results, 'id'));
 		$this->assertSame('openregister-view-5', $results[0]['calendar-key']);
@@ -385,7 +430,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 	}
 
 	public function testViewListingFailureAnswersNoViewCalendars(): void {
-		$this->views->method('findAll')->willThrowException(new RuntimeException('no read permission'));
+		$this->views->method('ownedBy')->willThrowException(new RuntimeException('no read permission'));
 		$this->logger->expects($this->once())->method('warning')
 			->with($this->stringContains('Could not list saved views'));
 
@@ -434,7 +479,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 
 		$this->assertSame(
 			['openregister-9-z2-beslistermijn@openregister.app'],
-			array_column($calendar->search('', [], [], 1, 1), 'id')
+			array_column($calendar->search('', [], ['types' => []], 1, 1), 'id')
 		);
 	}
 
@@ -450,22 +495,162 @@ class DeclaredDateCalendarsTest extends TestCase {
 
 		$calendars = new DeclaredDateCalendars(
 			$feed,
-			$this->objects,
-			$this->views,
+			new PrincipalSavedViews(userScope: $this->userScope(), views: $this->views),
 			$this->userManager,
-			new VeventSearchShape(),
 			$this->logger
 		);
 
 		$scope = new ObjectDateCalendarScope(
-			key: 'openregister-view-12',
-			displayName: 'View',
-			color: '#000000',
-			scopeType: CalendarFeedToken::SCOPE_VIEW,
-			scopeId: '12',
-			principalUri: 'principals/users/bob'
+			label: new ObjectDateCalendarLabel(displayName: 'View', color: '#000000'),
+			listing: new ObjectDateCalendarListing(
+				target: new ObjectDateCalendarTarget(scopeType: CalendarFeedToken::SCOPE_VIEW, scopeId: '12'),
+				principalUri: 'principals/users/bob'
+			)
 		);
 
-		$this->assertSame([], $calendars->searchResults($scope, new CalendarSearchQuery('', [], null, null)));
+		$this->assertSame([], $calendars->searchResults($scope, new CalendarSearchQuery()));
 	}
+
+	/**
+	 * An event without a readable start is left out of a search with a timerange, and kept without one.
+	 *
+	 * @return void
+	 */
+	public function testAnEventWithoutAReadableStartIsOutsideEveryTimerange(): void {
+		$events = new ObjectDateEvents(
+			name: 'View',
+			timeZone: new DateTimeZone('Europe/Amsterdam'),
+			events: [
+				['lines' => ['BEGIN:VEVENT', 'UID:no-start', 'SUMMARY:Geen datum', 'END:VEVENT'], 'years' => []],
+				['lines' => ['BEGIN:VEVENT', 'UID:dated', 'SUMMARY:Zitting', 'DTSTART;VALUE=DATE:20261015', 'END:VEVENT'], 'years' => [2026]],
+			]
+		);
+		$feed = $this->createMock(ObjectDateEventsSourceInterface::class);
+		$feed->method('eventsFor')->willReturn($events);
+
+		$calendars = new DeclaredDateCalendars(
+			$feed,
+			new PrincipalSavedViews(userScope: $this->userScope(), views: $this->views),
+			$this->userManager,
+			$this->logger
+		);
+		$scope = new ObjectDateCalendarScope(
+			label: new ObjectDateCalendarLabel(displayName: 'View', color: '#000000'),
+			listing: new ObjectDateCalendarListing(
+				target: new ObjectDateCalendarTarget(scopeType: CalendarFeedToken::SCOPE_VIEW, scopeId: '12'),
+				principalUri: 'principals/users/bob'
+			)
+		);
+
+		$this->assertSame(
+			['no-start', 'dated'],
+			array_column($calendars->searchResults($scope, new CalendarSearchQuery()), 'id')
+		);
+		$this->assertSame(
+			['dated'],
+			array_column(
+				$calendars->searchResults(
+					$scope,
+					new CalendarSearchQuery(
+						criteria: new CalendarSearchCriteria(options: ['timerange' => ['start' => '2026-10-01', 'end' => '2026-10-31']])
+					)
+				),
+				'id'
+			)
+		);
+	}
+
+	/**
+	 * A blank or unreadable timerange bound limits nothing; a readable one still does.
+	 *
+	 * @return void
+	 */
+	public function testABlankOrUnreadableTimerangeBoundLimitsNothing(): void {
+		$this->termEngineMovesDeadlinesTwoDays();
+		$this->listable['alice'] = [
+			$this->object('z1', 'Bezwaar A', '2026-10-01'),
+			$this->object('z2', 'Bezwaar B', '2026-10-15'),
+		];
+		$calendar = $this->schemaCalendar('principals/users/alice');
+
+		$all = ['openregister-9-z1-beslistermijn@openregister.app', 'openregister-9-z2-beslistermijn@openregister.app'];
+		$this->assertSame($all, array_column($calendar->search('', [], ['timerange' => ['start' => '  ', 'end' => 'geen datum']]), 'id'));
+		$this->assertSame($all, array_column($calendar->search('', [], ['timerange' => ['start' => 20261010, 'end' => null]]), 'id'));
+		$this->assertSame(
+			['openregister-9-z2-beslistermijn@openregister.app'],
+			array_column($calendar->search('', [], ['timerange' => ['start' => '2026-10-10', 'end' => 'geen datum']]), 'id')
+		);
+		$this->assertSame(
+			['openregister-9-z1-beslistermijn@openregister.app'],
+			array_column($calendar->search('', [], ['timerange' => ['start' => 'geen datum', 'end' => '2026-10-10']]), 'id')
+		);
+	}
+
+	/**
+	 * A saved calendar view without a name is called OpenRegister.
+	 *
+	 * @return void
+	 */
+	public function testACalendarViewWithoutANameIsCalledOpenRegister(): void {
+		$view = new SavedView(id: 8, uuid: null, name: '   ', presentation: ['viewType' => 'calendar']);
+		$this->views->method('ownedBy')->willReturn([$view]);
+
+		$calendars = $this->calendars->viewCalendars('principals/users/alice');
+
+		$this->assertCount(1, $calendars);
+		$this->assertSame('OpenRegister', $calendars[0]->getDisplayName());
+	}
+
+	/**
+	 * A view listing that does not answer a list gives no view calendars.
+	 *
+	 * @return void
+	 */
+	public function testAViewListingThatIsNotAListGivesNoCalendars(): void {
+		$scope = $this->createMock(NamedUserScopeInterface::class);
+		$scope->method('run')->willReturn(null);
+		$calendars = new DeclaredDateCalendars($this->feed, new PrincipalSavedViews(userScope: $scope, views: $this->views), $this->userManager, $this->logger);
+		$this->logger->expects($this->never())->method('warning');
+
+		$this->assertSame([], $calendars->viewCalendars('principals/users/alice'));
+	}
+
+	/**
+	 * The named-user scope over a session double that records the acting user.
+	 *
+	 * @return NamedUserScope The scope.
+	 */
+	private function userScope(): NamedUserScope {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('setVolatileActiveUser')->willReturnCallback(
+			function (?IUser $user): void {
+				$this->currentUser = $user?->getUID();
+			}
+		);
+		return new NamedUserScope($session);
+	}//end userScope()
+	/**
+	 * A container that answers the object service, as the DI container does on first use.
+	 *
+	 * @param ObjectOperationsInterface $objects The object service.
+	 *
+	 * @return ContainerInterface The container.
+	 */
+	private function objectsIn(ObjectOperationsInterface $objects): ContainerInterface {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->with(ObjectOperationsInterface::class)->willReturn($objects);
+		return $container;
+	}//end objectsIn()
+	/**
+	 * A container that answers the event builder, as the DI container does on first use.
+	 *
+	 * @param ObjectDateEventBuilder $builder The event builder.
+	 *
+	 * @return ContainerInterface The container.
+	 */
+	private function builderIn(ObjectDateEventBuilder $builder): ContainerInterface {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->with(ObjectDateEventBuilder::class)->willReturn($builder);
+		return $container;
+	}//end builderIn()
 }

@@ -32,21 +32,20 @@ use OCA\OpenRegister\Search\Service\Quality\DedupCreatePolicyInterface;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolverInterface;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolvers;
-use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Survivorship\TrustTierResolver;
 use OCA\OpenRegister\Service\Survivorship\TrustTierResolverInterface;
 use OCA\OpenRegister\Service\Sync\SourceFetcherLookupInterface;
 use OCA\OpenRegister\Service\Sync\SourceFetcherRegistry;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class F02RuntimeInterfaceBindingsTest extends TestCase {
 
 	/**
@@ -66,8 +65,8 @@ final class F02RuntimeInterfaceBindingsTest extends TestCase {
 	 */
 	private const CLASSES = [
 		DedupCreatePolicy::class => [DedupCreatePolicyInterface::class, SearchRegistrar::class],
-		PlaceholderResolver::class => [PlaceholderResolverInterface::class, SearchRegistrar::class],
-		SourceFetcherRegistry::class => [SourceFetcherLookupInterface::class, ContractBindings::class],
+		PlaceholderResolver::class => [PlaceholderResolverInterface::class, CoreServiceBindings::class],
+		SourceFetcherRegistry::class => [SourceFetcherLookupInterface::class, IntegrationWiring::class],
 		TaskObjectAdapter::class => [ObjectEntity::class, null],
 		TrustTierResolver::class => [TrustTierResolverInterface::class, CoreServiceBindings::class],
 	];
@@ -75,11 +74,26 @@ final class F02RuntimeInterfaceBindingsTest extends TestCase {
 	/**
 	 * Outside files still allowed to name the class, and why.
 	 *
-	 * None: no outside file names any of these classes.
+	 * PlaceholderResolver lives in the Search directory but counts to Core
+	 * (scripts/component-map.csv), so Core's own map binds it; that map is the
+	 * only file outside the directory that names it.
 	 *
 	 * @var array<class-string, list<string>>
 	 */
-	private const KEPT_CALLERS = [];
+	private const KEPT_CALLERS = [
+		PlaceholderResolver::class => ['Service/CoreServiceBindings.php'],
+	];
+
+	/**
+	 * Classes whose area (csv row) differs from their directory, with the area that binds them.
+	 *
+	 * CoreServiceBindingsTest::testEveryClassCountsToCore checks the row.
+	 *
+	 * @var array<class-string, string>
+	 */
+	private const BOUND_BY_ITS_AREA = [
+		PlaceholderResolver::class => 'Core',
+	];
 
 	/**
 	 * One case per class.
@@ -114,8 +128,8 @@ final class F02RuntimeInterfaceBindingsTest extends TestCase {
 	#[DataProvider('classes')]
 	public function testTheClassImplementsItsInterface(string $class): void {
 		$contract = self::CLASSES[$class][0];
-		$this->assertTrue(condition: (interface_exists($contract) || class_exists($contract)), message: $contract . ' exists');
-		$this->assertTrue(condition: is_a($class, $contract, true), message: $class . ' is a ' . $contract);
+		$this->assertTrue((interface_exists($contract) || class_exists($contract)), $contract . ' exists');
+		$this->assertTrue(is_a($class, $contract, true), $class . ' is a ' . $contract);
 	}//end testTheClassImplementsItsInterface()
 
 	/**
@@ -128,10 +142,13 @@ final class F02RuntimeInterfaceBindingsTest extends TestCase {
 	#[DataProvider('boundClasses')]
 	public function testTheInterfaceIsBound(string $class): void {
 		[$contract, $registrar] = self::CLASSES[$class];
-		$this->assertSame(expected: explode('\\', $class)[2], actual: explode('\\', (string) $registrar)[2], message: 'Bound in its own component');
-		$bindings = constant($registrar . '::BINDINGS');
-		$this->assertArrayHasKey(key: $contract, array: $bindings);
-		$this->assertSame(expected: $class, actual: $bindings[$contract]);
+		if (isset(self::BOUND_BY_ITS_AREA[$class]) === false) {
+			$this->assertSame(explode('\\', $class)[2], explode('\\', (string) $registrar)[2], 'Bound in its own component');
+		}
+
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
+		$this->assertArrayHasKey($contract, $bindings);
+		$this->assertSame($class, $bindings[$contract]);
 	}//end testTheInterfaceIsBound()
 
 	/**
@@ -150,7 +167,7 @@ final class F02RuntimeInterfaceBindingsTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: (self::KEPT_CALLERS[$class] ?? []), actual: $naming, message: 'Type against ' . self::CLASSES[$class][0] . ' instead.');
+		$this->assertSame((self::KEPT_CALLERS[$class] ?? []), $naming, 'Type against ' . self::CLASSES[$class][0] . ' instead.');
 	}//end testNoOutsideFileNamesTheClass()
 
 	/**
@@ -175,7 +192,7 @@ final class F02RuntimeInterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('factories')]
 	public function testTheFactoryBuildsTheClass(callable $build, string $class): void {
-		$this->assertInstanceOf(expected: $class, actual: $build($this));
+		$this->assertInstanceOf($class, $build($this));
 	}//end testTheFactoryBuildsTheClass()
 
 	/**

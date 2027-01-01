@@ -15,21 +15,21 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+ * @spec openspec/specs/flow-typed-principals/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Flow\Principal;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Principal;
 
 use OCA\OpenRegister\Service\Flow\Principal\PrincipalReference;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for {@see PrincipalReference}.
- *
- * @covers \OCA\OpenRegister\Service\Flow\Principal\PrincipalReference
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Principal\PrincipalReference::class)]
 final class PrincipalReferenceTest extends TestCase {
 
 	/**
@@ -236,4 +236,17 @@ final class PrincipalReferenceTest extends TestCase {
 		$this->assertSame('', PrincipalReference::storedString(value: []));
 	}//end testNothingStoresNothing()
 
+	/**
+	 * A map that names no type reads as the default type.
+	 *
+	 * @return void
+	 */
+	public function testAMapWithoutATypeTakesTheDefaultType(): void {
+		$reference = PrincipalReference::from(value: ['id' => 'alice', 'type' => '  ']);
+
+		$this->assertNotNull($reference);
+		$this->assertSame(PrincipalReference::DEFAULT_TYPE, $reference->type);
+		$this->assertSame('user', $reference->type);
+		$this->assertSame('alice', $reference->id);
+	}//end testAMapWithoutATypeTakesTheDefaultType()
 }//end class

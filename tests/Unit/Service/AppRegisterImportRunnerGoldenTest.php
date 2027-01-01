@@ -31,15 +31,16 @@ use OCA\OpenRegister\AppHost\AppContainerLocator;
 use OCA\OpenRegister\Service\AppRegisterImportRunner;
 use OCA\OpenRegister\Service\ConfigurationServiceInterface;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\AppRegisterImportRunner
- * @uses \OCA\OpenRegister\AppHost\Service\RegisterDocumentLoader
- * @uses \OCA\OpenRegister\Service\RegisterImportRoute
- */
+#[CoversClass(\OCA\OpenRegister\Service\AppRegisterImportRunner::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Service\RegisterDocumentLoader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterImportRoute::class)]
 class AppRegisterImportRunnerGoldenTest extends TestCase {
 
 	private const APP = 'demoapp';
@@ -113,12 +114,12 @@ class AppRegisterImportRunnerGoldenTest extends TestCase {
 	}//end scenarios()
 
 	/**
-	 * @dataProvider scenarios
 	 *
 	 * @param array<string, mixed> $options Scenario options.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testRunnerMatchesGolden(array $options): void {
 		$this->log = [];
 		$options = array_merge(
@@ -355,8 +356,9 @@ class AppRegisterImportRunnerGoldenTest extends TestCase {
 	 */
 	private function importer(string $mode): ConfigurationServiceInterface {
 		$importer = $this->createMock(ConfigurationServiceInterface::class);
-		$importer->method('importFromApp')->willReturnCallback(
-			function (...$args) use ($mode): array {
+		$importer->method('importApp')->willReturnCallback(
+			function (\OCA\OpenRegister\Kernel\Contracts\Value\AppImport $import) use ($mode): array {
+				$args        = [$import->appId, $import->data, $import->version, $import->force];
 				$this->log[] = ['importer.importFromApp', $args];
 				if ($mode === 'throws') {
 					throw new RuntimeException('import failed');

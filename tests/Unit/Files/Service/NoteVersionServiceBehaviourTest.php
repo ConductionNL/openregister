@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Files\Service;
 
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Files\Db\NoteVersion;
 use OCA\OpenRegister\Files\Db\NoteVersionMapper;
 use OCA\OpenRegister\Files\Service\NoteVersionService;
@@ -47,7 +47,7 @@ class NoteVersionServiceBehaviourTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->service = new NoteVersionService(
 			$this->mapper,
-			$this->createMock(AuditTrailMapperInterface::class),
+			$this->createMock(ObjectAuditRecorderInterface::class),
 			$this->userManager,
 			$this->logger
 		);

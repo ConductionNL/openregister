@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 
 declare(strict_types=1);
@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Service\Handoff;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffRequest;
 
 /**
  * A handoff request with its loaded source object, source schema and the
@@ -35,7 +36,7 @@ use OCA\OpenRegister\Db\Schema;
  *
  * Passed between the execution steps of {@see HandoffService}.
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 final class HandoffPlan {
 
@@ -47,7 +48,7 @@ final class HandoffPlan {
 	 * @param Schema               $sourceSchema The source object's schema.
 	 * @param array<string, mixed> $entry        The declared handoff entry.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
 	public function __construct(
 		public readonly HandoffRequest $request,
@@ -62,7 +63,7 @@ final class HandoffPlan {
 	 *
 	 * @return string The kind URI, or '' when the entry names none.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
 	public function kindUri(): string {
 		return (string)($this->entry['targetSemanticType'] ?? '');

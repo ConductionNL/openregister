@@ -1,4 +1,4 @@
-/**
+/*!
  * The select options JoinOrganisation builds from what the organisation
  * store and the Nextcloud user API return.
  *
@@ -23,6 +23,22 @@ export function organisationOption(org) {
 		users: org.users || [],
 		isDefault: org.isDefault,
 	}
+}
+
+/**
+ * Whether an organisation option matches a search on its name or description,
+ * ignoring case: the local filter of the organisation select.
+ *
+ * @param {object} option The organisation option
+ * @param {string} search The search query
+ * @return {boolean|undefined} True on a match
+ */
+export function organisationMatches(option, search) {
+	const needle = search.toLowerCase()
+	return (
+		option.name?.toLowerCase().includes(needle)
+		|| option.description?.toLowerCase().includes(needle)
+	)
 }
 
 /**

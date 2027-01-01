@@ -58,6 +58,15 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20260818090000 extends SimpleMigrationStep {
 	/**
+	 * The column options of flows.application_slug.
+	 */
+	private const APPLICATION_SLUG_OPTIONS = [
+		'notnull' => false,
+		'length'  => 255,
+		'default' => null,
+	];
+
+	/**
 	 * Add the column and its index.
 	 *
 	 * @param IOutput $output        Migration output.
@@ -68,6 +77,7 @@ class Version1Date20260818090000 extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
@@ -79,29 +89,14 @@ class Version1Date20260818090000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table   = $schema->getTable('openregister_flows');
-		$changed = false;
+		$table = $schema->getTable('openregister_flows');
 
 		if ($table->hasColumn('application_slug') === false) {
-			$table->addColumn(
-				'application_slug',
-				Types::STRING,
-				[
-					'notnull' => false,
-					'length' => 255,
-					'default' => null,
-				]
-			);
-			$changed = true;
+			$table->addColumn('application_slug', Types::STRING, self::APPLICATION_SLUG_OPTIONS);
 		}
 
 		if ($table->hasIndex('or_flow_app_slug_idx') === false) {
 			$table->addIndex(['application_slug', 'id'], 'or_flow_app_slug_idx');
-			$changed = true;
-		}
-
-		if ($changed === false) {
-			return $schema;
 		}
 
 		return $schema;

@@ -20,7 +20,7 @@
  * @version   GIT: <git-id>
  * @link      https://OpenRegister.app
  *
- * @spec openspec/changes/scheduled-report-jobs/specs/scheduled-report-jobs/spec.md
+ * @spec openspec/specs/scheduled-report-jobs/spec.md
  */
 
 declare(strict_types=1);
@@ -141,7 +141,7 @@ class ScheduledReportServiceRunOneTest extends TestCase {
 		$folder = $this->createMock(Folder::class);
 		$folder->method('nodeExists')->willReturn($fileExists);
 		if ($fileExists === false) {
-			$folder->expects(self::once())->method('newFile');
+			$folder->expects(self::once())->method('newFile')->willReturn($this->createMock(\OCP\Files\File::class));
 		} else {
 			$existingFile = $this->createMock(\OCP\Files\File::class);
 			$existingFile->expects(self::once())->method('putContent');
@@ -161,6 +161,13 @@ class ScheduledReportServiceRunOneTest extends TestCase {
 		return $folder;
 	}//end mockOwnerFolder()
 
+	/**
+	 * A successful run writes the file into the owner's Reports folder, marks the report a success and notifies the owner.
+	 *
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#scenario-successful-run-delivers-file-and-notifies
+	 *
+	 * @return void
+	 */
 	public function testSuccessfulRunSetsSuccessStatusAndNotifies(): void {
 		$report = $this->makeReport('csv');
 		$this->mockOwnerFolder(folderExists: false, fileExists: false);
@@ -185,6 +192,13 @@ class ScheduledReportServiceRunOneTest extends TestCase {
 		self::assertNotNull($report->getLastRunAt());
 	}//end testSuccessfulRunSetsSuccessStatusAndNotifies()
 
+	/**
+	 * A PDF export over the row limit fails the report, names count and limit, notifies the owner and is tried once.
+	 *
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#scenario-export-too-large-marks-the-report-failed-not-retried
+	 *
+	 * @return void
+	 */
 	public function testExportTooLargeMarksFailedAndNotifiesWithoutThrowing(): void {
 		$report = $this->makeReport('pdf');
 		$owner = $this->createMock(IUser::class);
@@ -207,7 +221,70 @@ class ScheduledReportServiceRunOneTest extends TestCase {
 
 		self::assertSame('failed', $report->getLastStatus());
 		self::assertStringContainsString('9000', (string)$report->getLastError());
+		self::assertStringContainsString('5000', (string)$report->getLastError());
 	}//end testExportTooLargeMarksFailedAndNotifiesWithoutThrowing()
+
+	/**
+	 * Characterisation: a too-large export is logged as a warning, any other failure
+	 * as an error; both mark the report failed with the exception message and notify.
+	 *
+	 * @return void
+	 */
+	public function testFailureLogLevelFollowsTheFailureKind(): void {
+		$owner = $this->createMock(IUser::class);
+		$owner->method('getUID')->willReturn('alice');
+		$this->userManager->method('get')->with('alice')->willReturn($owner);
+		$this->notificationManager->method('createNotification')->willReturn($this->createMock(INotification::class));
+		$this->notificationManager->expects(self::exactly(2))->method('notify');
+
+		$logged = [];
+		$logger = $this->createMock(LoggerInterface::class);
+		foreach (['warning', 'error'] as $level) {
+			$logger->method($level)->willReturnCallback(
+				function (string $message, array $context) use (&$logged, $level): void {
+					$logged[] = [$level, $message, array_keys($context), $context['reportId'] ?? null];
+				}
+			);
+		}
+
+		$service = $this->serviceWith(logger: $logger);
+		$this->exportService->method('exportToPdf')->willThrowException(new ExportTooLargeException(rowCount: 9000, maxRows: 5000));
+		$this->exportService->method('exportToCsv')->willThrowException(new \RuntimeException('disk gone'));
+
+		$service->runOne(report: $this->makeReport('pdf'));
+		$csv = $this->makeReport('csv');
+		$service->runOne(report: $csv);
+
+		self::assertSame(
+			[
+				['warning', '[ScheduledReportService] Export too large', ['file', 'line', 'reportId', 'error'], 7],
+				['error', '[ScheduledReportService] Scheduled report run failed', ['file', 'line', 'reportId', 'error'], 7],
+			],
+			$logged
+		);
+		self::assertSame('failed', $csv->getLastStatus());
+		self::assertSame('disk gone', $csv->getLastError());
+	}//end testFailureLogLevelFollowsTheFailureKind()
+
+	/**
+	 * The service under test with the given logger.
+	 *
+	 * @param LoggerInterface $logger The logger.
+	 *
+	 * @return ScheduledReportService
+	 */
+	private function serviceWith(LoggerInterface $logger): ScheduledReportService {
+		return new ScheduledReportService(
+			new ScheduledReportStores($this->mapper, new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class))),
+			new ScheduledReportExporters($this->exportService, null, null),
+			new ScheduledReportDelivery(
+				new ScheduledReportOwnerServices($this->userManager, $this->userSession, $this->rootFolder, $this->notificationManager),
+				$this->mailer,
+				$this->config
+			),
+			$logger
+		);
+	}//end serviceWith()
 
 	public function testMissingOwnerAccountMarksFailedWithoutNotifying(): void {
 		$report = $this->makeReport('csv');
@@ -238,14 +315,20 @@ class ScheduledReportServiceRunOneTest extends TestCase {
 				}
 			);
 
-		$this->exportService->method('exportToCsv')->willReturn('id,name');
+		$this->exportService->method('exportToCsv')->willReturnCallback(
+			function () use (&$setUserCalls): string {
+				$setUserCalls[] = 'export';
+				return 'id,name';
+			}
+		);
 		$this->notificationManager->method('createNotification')->willReturn($this->createMock(INotification::class));
 
 		$this->service->runOne(report: $report);
 
-		// First swap to the owner (for RBAC-correct export), then restore
-		// the previously-active session user in the finally block.
-		self::assertSame(['owner', 'previous'], $setUserCalls);
+		// First swap to the owner (for RBAC-correct export), export while that
+		// session is active, then restore the previously-active session user
+		// in the finally block.
+		self::assertSame(['owner', 'export', 'previous'], $setUserCalls);
 	}//end testSessionIsSwappedToOwnerAndRestoredAfterRun()
 
 	/**
@@ -258,6 +341,7 @@ class ScheduledReportServiceRunOneTest extends TestCase {
 	public function testRunOneRefusesAReportThatIsNotAStoredRow(): void {
 		$this->userManager->expects($this->never())->method('get');
 		$this->mapper->expects($this->never())->method('update');
+		$this->mapper->expects($this->never())->method('updateReport');
 		$this->exportService->expects($this->never())->method($this->anything());
 
 		$this->expectException(InvalidArgumentException::class);

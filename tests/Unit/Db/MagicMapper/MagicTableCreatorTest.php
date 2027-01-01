@@ -27,17 +27,17 @@ use Exception;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableCreator;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicTableCreator
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicTableDdl
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnSql
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicTableSql
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableCreator::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableDdl::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableSql::class)]
 class MagicTableCreatorTest extends TestCase {
 
 	/**
@@ -147,6 +147,25 @@ class MagicTableCreatorTest extends TestCase {
 		$this->assertStringNotContainsString(', PRIMARY KEY (', $sql);
 		$this->assertStringContainsString('UNIQUE (`_uuid`)', $sql);
 	}//end testSqliteInlinesThePrimaryKey()
+
+	/**
+	 * An object-typed property is checked text on MySQL, whose JSON sorts object keys, and JSON elsewhere.
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md
+	 *
+	 * @return void
+	 */
+	public function testOrderedJsonIsCheckedTextOnlyOnMysql(): void {
+		$columns = [['name' => 'rows', 'type' => 'json_ordered', 'nullable' => true], ['name' => 'meta', 'type' => 'json', 'nullable' => true]];
+		$this->creator(new MySQLPlatform())->create('t', $columns);
+		$this->creator(new PostgreSQLPlatform())->create('t', $columns);
+
+		$this->assertSame(
+			'CREATE TABLE IF NOT EXISTS `nc_t` (`rows` MEDIUMTEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_bin CHECK (json_valid(`rows`)), `meta` JSON)',
+			$this->statements[0]
+		);
+		$this->assertSame('CREATE TABLE IF NOT EXISTS "nc_t" ("rows" JSON, "meta" JSONB)', $this->statements[1]);
+	}//end testOrderedJsonIsCheckedTextOnlyOnMysql()
 
 	/**
 	 * A table without primary or unique columns gets no constraints, and nullable is the default.

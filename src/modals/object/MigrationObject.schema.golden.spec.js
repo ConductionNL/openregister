@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of how the migration modal loads the source and target
  * schema properties: what it fetches, what it keeps, and when it stops.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import MigrationObject from './MigrationObject.vue'
 import { schemaStore } from '../../store/store.js'
 
@@ -47,22 +48,57 @@ afterEach(() => jest.restoreAllMocks())
 
 describe('MigrationObject.loadSchemaProperties (golden)', () => {
 	it.each([
-		['without a source schema', null, { id: 2 }, () => Promise.resolve({ json: async () => ({}) })],
-		['without a target schema', { id: 1, properties: {} }, null, () => Promise.resolve({ json: async () => ({}) })],
-		['loads both schemas', { id: 1, properties: { a: { type: 'string', title: 'A' } } }, { id: 2 }, () => Promise.resolve({ json: async () => ({ id: 2, properties: { b: { type: 'number' } } }) })],
-		['stops on a failed fetch', { id: 1, properties: { a: {} } }, { id: 2 }, () => Promise.reject(new Error('offline'))],
+		[
+			'without a source schema',
+			null,
+			{ id: 2 },
+			() => Promise.resolve({ json: async () => ({}) }),
+		],
+		[
+			'without a target schema',
+			{ id: 1, properties: {} },
+			null,
+			() => Promise.resolve({ json: async () => ({}) }),
+		],
+		[
+			'loads both schemas',
+			{ id: 1, properties: { a: { type: 'string', title: 'A' } } },
+			{ id: 2 },
+			() =>
+				Promise.resolve({
+					json: async () => ({
+						id: 2,
+						properties: { b: { type: 'number' } },
+					}),
+				}),
+		],
+		[
+			'stops on a failed fetch',
+			{ id: 1, properties: { a: {} } },
+			{ id: 2 },
+			() => Promise.reject(new Error('offline')),
+		],
 	])('%s', async (name, source, target, answer) => {
 		const log = []
 		schemaStore.schemaItem = source
 		global.fetch = jest.fn(answer)
-		const ctx = context({ targetSchema: target, sourceProperties: ['old'], targetProperties: ['old'] }, log)
-		await ctx.loadSchemaProperties()
-		expect(JSON.stringify({
-			fetched: global.fetch.mock.calls,
-			sourceProperties: ctx.sourceProperties,
-			targetProperties: ctx.targetProperties,
+		const ctx = context(
+			{
+				targetSchema: target,
+				sourceProperties: ['old'],
+				targetProperties: ['old'],
+			},
 			log,
-			errors: console.error.mock.calls.length,
-		})).toMatchSnapshot()
+		)
+		await ctx.loadSchemaProperties()
+		expect(
+			JSON.stringify({
+				fetched: global.fetch.mock.calls,
+				sourceProperties: ctx.sourceProperties,
+				targetProperties: ctx.targetProperties,
+				log,
+				errors: console.error.mock.calls.length,
+			}),
+		).toMatchSnapshot()
 	})
 })

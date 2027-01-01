@@ -99,6 +99,7 @@ class CalendarFeedTokenService implements CalendarFeedTokenServiceInterface {
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md
 	 */
+	#[\Override]
 	public function mint(string $userId, CalendarFeedToken $draft, ?int $ttlSeconds=null): array {
 		return $this->mintToken(mint: new FeedTokenMint(userId: $userId, draft: $draft, ttlSeconds: $ttlSeconds));
 	}//end mint()
@@ -114,6 +115,7 @@ class CalendarFeedTokenService implements CalendarFeedTokenServiceInterface {
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md
 	 */
+	#[\Override]
 	public function mintToken(FeedTokenMint $mint): array {
 		$token = $this->secureRandom->generate(self::TOKEN_LENGTH, ISecureRandom::CHAR_ALPHANUMERIC);
 		$draft = $this->stampedDraft(mint: $mint, token: $token);
@@ -150,15 +152,14 @@ class CalendarFeedTokenService implements CalendarFeedTokenServiceInterface {
 	 * @return CalendarFeedToken The stamped draft, not yet saved.
 	 */
 	private function stampedDraft(FeedTokenMint $mint, string $token): CalendarFeedToken {
-		$draft     = $mint->draft;
-		$scopeType = self::scopeTypeOf(draft: $draft);
-		$scopeId   = self::scopeIdOf(draft: $draft);
-		$userId    = self::principalOf(userId: $mint->userId);
-		$now       = new DateTime();
+		$draft  = $mint->draft;
+		$scope  = self::scopeOf(draft: $draft);
+		$userId = self::principalOf(userId: $mint->userId);
+		$now    = new DateTime();
 		$draft->setToken(self::storedForm(token: $token));
 		$draft->setUserId($userId);
-		$draft->setScopeType($scopeType);
-		$draft->setScopeId($scopeId);
+		$draft->setScopeType($scope['type']);
+		$draft->setScopeId($scope['id']);
 		$draft->setCreatedAt($now);
 		$draft->setExpiresAt(self::expiryOf(now: $now, ttlSeconds: $this->lifetimeOf(ttlSeconds: $mint->ttlSeconds)));
 		$draft->setRevokedAt(null);
@@ -166,6 +167,19 @@ class CalendarFeedTokenService implements CalendarFeedTokenServiceInterface {
 
 		return $draft;
 	}//end stampedDraft()
+
+	/**
+	 * The draft's checked scope: its type first, then the schema or view it covers.
+	 *
+	 * @param CalendarFeedToken $draft The token being minted.
+	 *
+	 * @return array{type: string, id: string}
+	 *
+	 * @throws InvalidArgumentException When the scope type is unknown or the scope id is empty.
+	 */
+	private static function scopeOf(CalendarFeedToken $draft): array {
+		return ['type' => self::scopeTypeOf(draft: $draft), 'id' => self::scopeIdOf(draft: $draft)];
+	}//end scopeOf()
 
 	/**
 	 * The draft's scope type, refusing anything but a schema or a view.
@@ -234,7 +248,7 @@ class CalendarFeedTokenService implements CalendarFeedTokenServiceInterface {
 	 *
 	 * @return int|null Seconds until expiry, or null when the configured default is no expiry.
 	 */
-	private function lifetimeOf(?int $ttlSeconds): ?int {
+	private function lifetimeOf(int|null $ttlSeconds): int|null {
 		if ($ttlSeconds !== null && $ttlSeconds > 0) {
 			return $ttlSeconds;
 		}
@@ -279,6 +293,7 @@ class CalendarFeedTokenService implements CalendarFeedTokenServiceInterface {
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md
 	 */
+	#[\Override]
 	public function resolve(string $token): ?CalendarFeedToken {
 		$token = trim($token);
 		if ($token === '') {
@@ -305,6 +320,7 @@ class CalendarFeedTokenService implements CalendarFeedTokenServiceInterface {
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md
 	 */
+	#[\Override]
 	public function noteRead(CalendarFeedToken $token): void {
 		try {
 			$token->setLastReadAt(new DateTime());
@@ -324,6 +340,7 @@ class CalendarFeedTokenService implements CalendarFeedTokenServiceInterface {
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md
 	 */
+	#[\Override]
 	public function revoke(int $id, string $userId): bool {
 		if (trim($userId) === '') {
 			return false;
@@ -358,6 +375,7 @@ class CalendarFeedTokenService implements CalendarFeedTokenServiceInterface {
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md
 	 */
+	#[\Override]
 	public function listForUser(string $userId): array {
 		$userId = trim($userId);
 		if ($userId === '') {

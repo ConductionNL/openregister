@@ -29,6 +29,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
+
 /**
  * The write step of ExampleSetChanges::follow().
  *
@@ -36,20 +38,80 @@ namespace OCA\OpenRegister\Service\ExampleSet;
  */
 class ExampleSetChangeFollower {
 	/**
-	 * Constructor.
+	 * Reads and writes values at dot paths; stateless, so built here.
 	 *
-	 * @param ExampleSetPaths        $paths   Reads and writes values at dot paths.
-	 * @param ExampleSetChangeFields $fields  Reads the fields a change touches.
-	 * @param ExampleSetWrittenValue $written Compares and records written values.
+	 * @var ExampleSetPaths
+	 */
+	private readonly ExampleSetPaths $paths;
+
+	/**
+	 * Compares and records written values; stateless, so built here.
+	 *
+	 * @var ExampleSetWrittenValue
+	 */
+	private readonly ExampleSetWrittenValue $written;
+
+	/**
+	 * Constructor. The path reader and the written-value comparison are
+	 * stateless and built here.
+	 *
+	 * @param ExampleSetChangeFields $fields Reads the fields a change touches.
+	 * @param ExampleSetStore|null   $store  Reads the object a held entry names; null skips that check.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly ExampleSetPaths $paths,
 		private readonly ExampleSetChangeFields $fields,
-		private readonly ExampleSetWrittenValue $written,
+		private readonly ?ExampleSetStore $store=null,
 	) {
+		$this->paths   = new ExampleSetPaths();
+		$this->written = new ExampleSetWrittenValue();
 	}//end __construct()
+
+	/**
+	 * Whether the object a held entry names is no longer there; false when the read failed.
+	 *
+	 * @param array<string, mixed> $entry The record entry.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-held-change-or-preference-follows-its-declaration
+	 */
+	public function heldIsGone(array $entry): bool {
+		$id = (string) ($entry['id'] ?? '');
+		if ($id === '' || $this->store === null) {
+			return false;
+		}
+
+		$read = $this->store->readRow(ref: new ObjectRef(register: (string) $entry['register'], schema: (string) $entry['schema'], id: $id));
+
+		return $read['row'] === null && $read['error'] === '';
+	}//end heldIsGone()
+
+	/**
+	 * Whether the object the change finds now is another one than the record holds.
+	 *
+	 * The recorded object was removed and another took its place (an app's example
+	 * site removed and installed again). Following the entry would write the new
+	 * object's fields under the removed object's id, which brings that one back
+	 * next to the new one and leaves the new one without the change.
+	 *
+	 * @param array<string, mixed> $entry    The record entry.
+	 * @param array<string, mixed> $resolved From resolve().
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-held-change-or-preference-follows-its-declaration
+	 */
+	public function replaced(array $entry, array $resolved): bool {
+		if ($this->store === null || $resolved['refusal'] !== '' || (string) ($entry['id'] ?? '') === '') {
+			return false;
+		}
+
+		$found = (new ExampleSetRowValues())->idOf(row: (array) $resolved['row']);
+
+		return $found !== '' && $found !== (string) $entry['id'];
+	}//end replaced()
 
 	/**
 	 * A record entry without the fields and values the declaration no longer names.

@@ -22,12 +22,12 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/integration-photos/tasks.md
+ * @spec openspec/specs/integration-photos/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\LinkServiceRuntime;
 use Exception;
@@ -39,6 +39,8 @@ use OCP\App\IAppManager;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -48,10 +50,9 @@ use Psr\Log\LoggerInterface;
  * PhotoLinkServiceTest.
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
- *
- * @group requires-app-photos
- * @uses \OCA\OpenRegister\Service\LinkTarget
  */
+#[Group('requires-app-photos')]
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
 class PhotoLinkServiceTest extends TestCase {
 
 	private PhotoLinkMapper&MockObject $mapper;

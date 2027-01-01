@@ -29,7 +29,7 @@ use OCA\OpenRegister\Service\Archival\SelectielijstImportServiceInterface;
 /**
  * The services of SelectielijstController, bundled so its constructor stays small.
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 final class SelectielijstControllerServices {
 	/**

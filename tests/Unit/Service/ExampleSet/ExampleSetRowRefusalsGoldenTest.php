@@ -31,20 +31,21 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkConversations;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetParties;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetCasePlans;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetEmailLinks;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppointments
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetDeckCards
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetCollectivesPages
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkConversations
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetParties
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetCasePlans
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetEmailLinks
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFieldRules
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRowShape
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppointments::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDeckCards::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCollectivesPages::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkConversations::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetParties::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCasePlans::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEmailLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFieldRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowShape::class)]
 class ExampleSetRowRefusalsGoldenTest extends TestCase {
 	/**
 	 * A row of each kind and the exact refusal it gets ('' when it may be written).
@@ -132,9 +133,8 @@ class ExampleSetRowRefusalsGoldenTest extends TestCase {
 	 * @param string               $expected The refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testRefusal(string $kind, array $data, array $users, string $expected): void {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->never())->method('get');

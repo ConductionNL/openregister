@@ -33,6 +33,7 @@ use OCA\OpenRegister\Controller\Support\ObjectSharingEndpoint;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -78,12 +79,34 @@ class ObjectSharingEndpointGoldenTest extends TestCase {
 		$this->assertNotFound($this->endpoint()->resolve(new ObjectRef('reg', 'sch', 'uuid-1')));
 	}
 
+	public function testResolveRefusesAnObjectTheLookupCannotFindWith404(): void {
+		// The RBAC-bounded lookup throws for a row the caller may not read, as for a missing one.
+		$this->objects->method('setObject')->willThrowException(new DoesNotExistException('Object not found in magic table'));
+		$this->objects->expects($this->never())->method('getObject');
+
+		$this->assertNotFound($this->endpoint()->resolve(new ObjectRef('reg', 'sch', 'uuid-1')));
+	}
+
+	public function testResolveLetsAnyOtherLookupFailurePropagate(): void {
+		$this->objects->method('setObject')->willThrowException(new RuntimeException('database gone'));
+
+		$this->expectException(RuntimeException::class);
+		$this->endpoint()->resolve(new ObjectRef('reg', 'sch', 'uuid-1'));
+	}
+
 	public function testResolveLetsAnUnknownRegisterPropagate(): void {
 		$this->objects->method('setRegister')->willThrowException(new RuntimeException('no register'));
 		$this->objects->expects($this->never())->method('getObject');
 
 		$this->expectException(RuntimeException::class);
 		$this->endpoint()->resolve(new ObjectRef('reg', 'sch', 'uuid-1'));
+	}
+
+	public function testResolveRefusesAnUnknownRegisterOrSchemaWith404(): void {
+		$this->objects->method('setRegister')->willThrowException(new DoesNotExistException('Did expect one result but found none'));
+		$this->objects->expects($this->never())->method('setObject');
+
+		$this->assertNotFound($this->endpoint()->resolve(new ObjectRef('reg', 'sch', 'uuid-1')));
 	}
 
 	public function testRunReturnsTheOperationResult(): void {

@@ -24,7 +24,7 @@ use OCA\OpenRegister\Notifications\Db\TimelineEntryMapper;
 /**
  * The record store, the kind registry and the language detector of an entry.
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 final readonly class TimelineEntryRecords {
 	/**

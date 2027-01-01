@@ -33,6 +33,24 @@ namespace OCA\OpenRegister\Db\Source;
 final class SourceJson {
 
 	/**
+	 * The fields harvest() carries over, in the order it writes them.
+	 *
+	 * @var list<string>
+	 */
+	private const HARVEST_KEYS = [
+		'application',
+		'config',
+		'runAs',
+		'schedule',
+		'flowId',
+		'identityProperty',
+		'protectedFields',
+		'provenance',
+		'conflictRules',
+		'maxItemsPerRun',
+	];
+
+	/**
 	 * The serialised source, in its fixed key order.
 	 *
 	 * @param array<string, mixed> $fields The source's field values by name.
@@ -42,7 +60,12 @@ final class SourceJson {
 	 * @spec exclude source plumbing moved out of the entity, not a capability of its own
 	 */
 	public function serialise(array $fields): array {
-		return array_merge($this->identity(fields: $fields), $this->sync(fields: $fields), $this->target(fields: $fields));
+		return array_merge(
+			$this->identity(fields: $fields),
+			$this->sync(fields: $fields),
+			$this->target(fields: $fields),
+			$this->harvest(fields: $fields)
+		);
 	}//end serialise()
 
 	/**
@@ -105,4 +128,22 @@ final class SourceJson {
 			'managedByConfiguration' => null,
 		];
 	}//end target()
+
+	/**
+	 * The harvest-for-apps fields: owning app, fetcher config, acting identity, schedule, flow and item rules.
+	 *
+	 * @param array<string, mixed> $fields The entity's properties.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
+	 */
+	private function harvest(array $fields): array {
+		$harvest = [];
+		foreach (self::HARVEST_KEYS as $key) {
+			$harvest[$key] = ($fields[$key] ?? null);
+		}
+
+		return $harvest;
+	}//end harvest()
 }//end class

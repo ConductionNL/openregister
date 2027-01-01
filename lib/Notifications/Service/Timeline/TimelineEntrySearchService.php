@@ -40,15 +40,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Notifications\Service\Timeline;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Notifications\Db\TimelineEntry;
 use OCA\OpenRegister\Notifications\Db\TimelineEntryMapper;
 use OCA\OpenRegister\Notifications\Db\TimelineEntryScope;
 use OCA\OpenRegister\Notifications\Db\TimelineSearch;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
-use Psr\Log\LoggerInterface;
-use Throwable;
+use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
 
 /**
  * Searching timeline entries across objects.
@@ -58,7 +54,7 @@ use Throwable;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/unified-search-provider/spec.md
+ * @spec openspec/specs/unified-search-provider/spec.md
  */
 class TimelineEntrySearchService {
 
@@ -75,32 +71,20 @@ class TimelineEntrySearchService {
 	public const OVERFETCH = 4;
 
 	/**
-	 * Objects already resolved this request, keyed by uuid.
-	 *
-	 * The value is the object when the caller may read it and FALSE when they
-	 * may not, so a refusal is remembered as firmly as an admission: without
-	 * that, a search matching forty entries on one forbidden case would run
-	 * forty identical refused reads.
-	 *
-	 * @var array<string, ObjectEntity|false>
-	 */
-	private array $resolved = [];
-
-	/**
 	 * Constructor.
 	 *
-	 * @param TimelineEntryMapper       $entries    The entry records.
-	 * @param ObjectOperationsInterface             $objects    Resolves each hit's object under the caller's own access.
-	 * @param TimelineVisibilityService $visibility Normalises the flag.
-	 * @param LoggerInterface           $logger     Logger.
+	 * @param TimelineEntryMapper $entries The entry records.
+	 * @param TimelineHitObjects $hitObjects Resolves each hit's object under the caller's own access, once per request.
+	 * @param TimelineVisibilityServiceInterface $visibility Normalises the flag.
+	 * @param TimelineAudience|null $audience The reader's groups; without it no entry that names groups is a hit.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly TimelineEntryMapper $entries,
-		private readonly ObjectOperationsInterface $objects,
-		private readonly TimelineVisibilityService $visibility,
-		private readonly LoggerInterface $logger,
+		private readonly TimelineHitObjects $hitObjects,
+		private readonly TimelineVisibilityServiceInterface $visibility,
+		private readonly ?TimelineAudience $audience = null,
 	) {
 	}//end __construct()
 
@@ -112,7 +96,7 @@ class TimelineEntrySearchService {
 	 *
 	 * @return array<int, array{entry: TimelineEntry, object: ObjectEntity}> The hits, each naming its object.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
 	public function findHits(EntrySearch $search): array {
 		$trimmed = trim($search->term);
@@ -120,34 +104,48 @@ class TimelineEntrySearchService {
 			return [];
 		}
 
-		$normalised = null;
-		if ($search->visibility !== null) {
-			$normalised = $this->visibility->normalise(value: $search->visibility);
-		}
-
 		$candidates = $this->entries->searchEntries(
-			search: new TimelineSearch(
-				term: $trimmed,
-				scope: new TimelineEntryScope(objectUuids: null, kind: $search->kind, limit: ($search->limit * self::OVERFETCH)),
-				visibility: $normalised
-			)
+			search: $this->timelineSearch(search: $search, term: $trimmed),
+			readerGroups: ($this->audience?->readerGroups() ?? [])
 		);
 
 		return $this->readableHits(candidates: $candidates, limit: $search->limit);
 	}//end findHits()
 
 	/**
+	 * The store search for a caller's search: the trimmed term, the kind, an over-fetched
+	 * limit and the visibility in its stored form (null for both).
+	 *
+	 * @param EntrySearch $search The caller's search.
+	 * @param string      $term   The trimmed, non-empty term.
+	 *
+	 * @return TimelineSearch
+	 */
+	private function timelineSearch(EntrySearch $search, string $term): TimelineSearch {
+		$normalised = null;
+		if ($search->visibility !== null) {
+			$normalised = $this->visibility->normalise(value: $search->visibility);
+		}
+
+		return new TimelineSearch(
+			term: $term,
+			scope: new TimelineEntryScope(objectUuids: null, kind: $search->kind, limit: ($search->limit * self::OVERFETCH)),
+			visibility: $normalised
+		);
+	}//end timelineSearch()
+
+	/**
 	 * The first candidates, up to the limit, whose object the caller may read.
 	 *
 	 * @param array<int, TimelineEntry> $candidates The matching entries.
-	 * @param integer                   $limit      How many hits to return.
+	 * @param integer $limit How many hits to return.
 	 *
 	 * @return array<int, array{entry: TimelineEntry, object: ObjectEntity}> The hits, each naming its object.
 	 */
 	private function readableHits(array $candidates, int $limit): array {
 		$hits = [];
 		foreach ($candidates as $entry) {
-			$object = $this->objectFor(objectUuid: (string)$entry->getObjectUuid());
+			$object = $this->hitObjects->objectFor(objectUuid: (string)$entry->getObjectUuid());
 			if ($object === null) {
 				continue;
 			}
@@ -169,7 +167,7 @@ class TimelineEntrySearchService {
 	 *
 	 * @return array<int, array<string,mixed>> The hits.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
 	public function findHitsAsArrays(EntrySearch $search): array {
 		$results = [];
@@ -187,49 +185,4 @@ class TimelineEntrySearchService {
 
 		return $results;
 	}//end findHitsAsArrays()
-
-	/**
-	 * Resolve one hit's object under the caller's own access, once per request.
-	 *
-	 * A read that throws or answers null is a refusal, and the refusal is
-	 * REMEMBERED: the caller may not read this object, and asking again inside
-	 * the same search would only produce the same answer more slowly.
-	 *
-	 * @param string $objectUuid The object a hit sits on.
-	 *
-	 * @return ObjectEntity|null The object, or null when the caller may not read it.
-	 */
-	private function objectFor(string $objectUuid): ?ObjectEntity {
-		if ($objectUuid === '') {
-			return null;
-		}
-
-		if (array_key_exists($objectUuid, $this->resolved) === true) {
-			$known = $this->resolved[$objectUuid];
-			if ($known === false) {
-				return null;
-			}
-
-			return $known;
-		}
-
-		try {
-			$object = $this->objects->find(
-				id: $objectUuid,
-				options: new ObjectFindOptions(render: false, audit: false),
-				_rbac: true,
-				_multitenancy: true
-			);
-		} catch (Throwable $e) {
-			$this->logger->debug(
-				'[TimelineEntrySearchService] Entry hit on object '.$objectUuid
-					.' dropped; the searcher may not read it'
-			);
-			$object = null;
-		}
-
-		$this->resolved[$objectUuid] = ($object ?? false);
-
-		return $object;
-	}//end objectFor()
 }//end class

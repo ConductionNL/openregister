@@ -28,7 +28,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Controller\Support\CredentialOauth2ControllerFactory;
 use OCA\OpenRegister\Controller\CredentialOauth2Controller;
@@ -50,32 +50,38 @@ use OCP\IRequest;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Service\Credential\OAuth2ClientRegistration;
 use OCA\OpenRegister\Service\Credential\OAuth2Revocation;
 
-/**
- * @covers \OCA\OpenRegister\Controller\CredentialOauth2Controller
- * @uses \OCA\OpenRegister\Controller\Support\CredentialOauth2Mappers
- * @uses \OCA\OpenRegister\Controller\Support\CredentialOauth2Domain
- * @uses \OCA\OpenRegister\Controller\Support\AccessLinkPlatform
- * @uses \OCA\OpenRegister\Controller\Support\CredentialOauth2ControllerServices
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2Endpoints
- * @uses \OCA\OpenRegister\Controller\Support\OAuth2StartRequest
- * @uses \OCA\OpenRegister\Controller\Support\OAuth2StartRun
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2AuthorizationRequest
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2ClientRegistration
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2CodeGrant
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2ConnectionRecord
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2Revocation
- * @uses \OCA\OpenRegister\Service\Credential\TokenSetAddress
- */
+#[CoversClass(\OCA\OpenRegister\Controller\CredentialOauth2Controller::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\CredentialOauth2Mappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\CredentialOauth2Domain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AccessLinkPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\CredentialOauth2ControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2Endpoints::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\OAuth2StartRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\OAuth2StartRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2AuthorizationRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2ClientRegistration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2CodeGrant::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2ConnectionRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2Revocation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\TokenSetAddress::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2ClientNotConfiguredException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2RegistrationFailedException::class)]
 class CredentialOauth2ControllerTest extends TestCase {
 	/** @var string This instance's own callback URL. */
 	private const OWN_CALLBACK = 'https://home.example/apps/openregister/oauth2/callback';
+
+	private const ISSUED_VERIFIER = 'VERIFIER_STAYS_ON_THE_SERVER';
 
 	/** @var integer How many brute-force attempts were registered. */
 	private int $attempts = 0;
@@ -88,6 +94,12 @@ class CredentialOauth2ControllerTest extends TestCase {
 
 	/** @var array<int, string|null> The credential each upstream revoke was asked for. */
 	private array $revokedFor = [];
+
+	/** @var array<int, array{state: string, challenge: string}> What every provider authorization request was built from. */
+	private array $authorizationRequests = [];
+
+	/** @var array<int, string> The disconnect steps in the order they ran: 'revoke' or 'disable'. */
+	private array $disconnectSteps = [];
 
 	/** @var array<int, array{0: string, 1: string}> Every minted client credential a failed start removed, with its scope. */
 	private array $discards = [];
@@ -106,6 +118,8 @@ class CredentialOauth2ControllerTest extends TestCase {
 		$this->completions = 0;
 		$this->disables = [];
 		$this->revokedFor = [];
+		$this->disconnectSteps = [];
+		$this->authorizationRequests = [];
 		$this->discards = [];
 		$this->issuedClaims = [];
 		$this->withdrawals = [];
@@ -413,6 +427,32 @@ class CredentialOauth2ControllerTest extends TestCase {
 		$this->assertSame([], $this->discards);
 	}
 
+	/**
+	 * @spec openspec/specs/credential-oauth2-connect/spec.md#scenario-the-verifier-never-leaves-the-instance
+	 */
+	public function testTheVerifierIsInNeitherTheAuthorizationRequestNorTheResponse(): void {
+		$response = $this->makeController(params: ['provider' => 'linkedin'])->start();
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$body = (string) json_encode($response->getData());
+		$this->assertStringNotContainsString(self::ISSUED_VERIFIER, $body);
+		$this->assertSame(['state' => 'STATE', 'challenge' => 'CHALLENGE'], $this->authorizationRequests[0], 'the provider URL is built from the state and challenge only');
+	}
+
+	/**
+	 * @spec openspec/specs/credential-oauth2-connect/spec.md#scenario-a-revoke-is-attempted-before-the-local-delete
+	 */
+	public function testARevokeIsAttemptedBeforeTheLocalDisable(): void {
+		$controller = $this->makeController(
+			params: [],
+			manageable: ['provider' => 'mastodon', 'scope' => 'personal', 'owner' => 'alice']
+		);
+
+		$controller->disconnect(id: 'cred-1');
+
+		$this->assertSame(['revoke', 'disable'], $this->disconnectSteps);
+	}
+
 	public function testDisconnectRevokesUpstreamThenDisablesLocally(): void {
 		$controller = $this->makeController(
 			params: [],
@@ -546,7 +586,7 @@ class CredentialOauth2ControllerTest extends TestCase {
 					throw $startThrows['issue'];
 				}
 
-				return ['state' => 'STATE', 'nonce' => 'n', 'verifier' => 'v', 'challenge' => 'CHALLENGE'];
+				return ['state' => 'STATE', 'nonce' => 'n', 'verifier' => self::ISSUED_VERIFIER, 'challenge' => 'CHALLENGE'];
 			}
 		);
 		$states->method('withdraw')->willReturnCallback(
@@ -624,6 +664,7 @@ class CredentialOauth2ControllerTest extends TestCase {
 					throw new RuntimeException('the object store is down');
 				}
 
+				$this->disconnectSteps[] = 'disable';
 				$this->disables[] = ['credentialId' => $connection->credentialId, 'lastError' => $lastError];
 			}
 		);
@@ -660,7 +701,12 @@ class CredentialOauth2ControllerTest extends TestCase {
 		);
 
 		$connect->method('authorizationRequest')->willReturnCallback(
-			static fn (string $redirectUri, array $issued): OAuth2AuthorizationRequest => new OAuth2AuthorizationRequest($redirectUri, $issued['state'], $issued['challenge'])
+			function (string $redirectUri, array $issued): OAuth2AuthorizationRequest {
+				$request = new OAuth2AuthorizationRequest($redirectUri, $issued['state'], $issued['challenge']);
+				$this->authorizationRequests[] = ['state' => $request->state, 'challenge' => $request->challenge];
+
+				return $request;
+			}
 		);
 		if (isset($startThrows['authorizationUrl']) === true) {
 			$connect->method('authorizationUrl')->willThrowException($startThrows['authorizationUrl']);
@@ -673,6 +719,7 @@ class CredentialOauth2ControllerTest extends TestCase {
 		}
 		$connect->method('revokeUpstream')->willReturnCallback(
 			function (OAuth2Revocation $revocation) use ($revokeResult): string {
+				$this->disconnectSteps[] = 'revoke';
 				$this->revokedFor[] = $revocation->address->credentialId;
 				if ($revokeResult === null) {
 					throw new RuntimeException('the provider is unreachable');

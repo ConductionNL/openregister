@@ -21,7 +21,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Listener;
+namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -29,17 +29,15 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Listener\LifecycleInitialStateListener;
 use OCA\OpenRegister\Service\Calculation\ReferenceResolver;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Listener\LifecycleInitialStateListener
- * @uses \OCA\OpenRegister\Listener\LifecycleCreate
- * @uses \OCA\OpenRegister\Listener\LifecycleDeclaration
- * @uses \OCA\OpenRegister\Listener\LifecycleEditReader
- * @uses \OCA\OpenRegister\Listener\LifecycleInitialReference
- */
+#[UsesClass(\OCA\OpenRegister\Listener\LifecycleCreate::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\LifecycleDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\LifecycleEditReader::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\LifecycleInitialReference::class)]
 class LifecycleInitialStateListenerTest extends TestCase {
 
 	/** @var SchemaMapper&MockObject */
@@ -157,7 +155,7 @@ class LifecycleInitialStateListenerTest extends TestCase {
 		);
 
 		$event = new ObjectCreatingEvent($this->object(['status' => 'closed']));
-		\OCA\OpenRegister\Service\SystemOperationContext::run(fn () => $this->listener->handle($event));
+		(new \OCA\OpenRegister\Service\SystemOperationContext())->run(fn () => $this->listener->handle($event));
 
 		$this->assertFalse($event->isPropagationStopped());
 

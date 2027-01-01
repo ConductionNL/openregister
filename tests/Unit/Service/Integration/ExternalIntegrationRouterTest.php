@@ -521,6 +521,20 @@ class ExternalIntegrationRouterTest extends TestCase {
 		$this->assertSame('missing', $report['authStatus']);
 	}//end testMissingSourceRaisesSourceMissing()
 
+	public function testABlankSourceIdIsMissingWithoutALookup(): void {
+		$router = $this->routerOn($this->objectService(['integriq/' => $this->sourceEntity(['slug' => ''])]), new ExplodingCallService());
+
+		try {
+			$router->call(new FakeExternalProvider(source: ''), new UpstreamRequest(method: 'GET', path: 'zoeken', options: []));
+			$this->fail('Expected ProviderUnavailableException');
+		} catch (ProviderUnavailableException $e) {
+			$this->assertSame(ProviderUnavailableException::CAUSE_OPENCONNECTOR_SOURCE_MISSING, $e->getCause());
+			$this->assertNull($e->getPrevious());
+		}
+
+		$this->assertSame([], $this->finds, 'a blank source id is not looked up');
+	}//end testABlankSourceIdIsMissingWithoutALookup()
+
 	public function testUnreadableSourceRaisesSourceMissing(): void {
 		$failure = new \RuntimeException('database gone');
 		$router = $this->routerOn($this->objectService([], $failure), new ExplodingCallService());
@@ -768,6 +782,9 @@ class ExternalIntegrationRouterTest extends TestCase {
 		return $this->routerOn($this->objectService($sources), new ExplodingCallService());
 	}//end buildMockRouter()
 
+	/**
+	 * @spec openspec/specs/integration-registry/spec.md#scenario-a-mock-flagged-source-returns-the-canned-body-without-a-real-call
+	 */
 	public function testCallReturnsCannedMockBodyWithoutRealCall(): void {
 		// A source flagged mock returns its canned mockResponse shaped exactly
 		// like the real KvK upstream — and the ExplodingCallService proves no
@@ -825,6 +842,9 @@ class ExternalIntegrationRouterTest extends TestCase {
 		$this->assertSame('fixed-cid', $result['meta']['correlationId']);
 	}//end testCallWithMetaHonoursMockMetaOverride()
 
+	/**
+	 * @spec openspec/specs/integration-registry/spec.md#scenario-a-non-mock-source-still-uses-the-real-call-path-unchanged
+	 */
 	public function testNonMockSourceStillUsesTheRealCallPath(): void {
 		// A source WITHOUT the mock flag must still hit the real CallService
 		// path unchanged (here the FakeCallService returns a normal CallLog).

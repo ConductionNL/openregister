@@ -100,6 +100,7 @@ class LikeOperator implements LikeOperatorInterface {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-like-filter-matches-a-substring-ignoring-case
 	 */
+	#[\Override]
 	public function terms(mixed $value): array {
 		$values = [$value];
 		if (is_array($value) === true) {
@@ -123,6 +124,7 @@ class LikeOperator implements LikeOperatorInterface {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-like-matches-percent-underscore-and-backslash-literally
 	 */
+	#[\Override]
 	public function pattern(string $term): string {
 		return '%' . addcslashes($term, '\\%_') . '%';
 	}//end pattern()
@@ -163,6 +165,7 @@ class LikeOperator implements LikeOperatorInterface {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-like-filter-matches-a-substring-ignoring-case
 	 */
+	#[\Override]
 	public function anyCondition(string $column, array $patternSqls): ?string {
 		if ($patternSqls === []) {
 			return null;

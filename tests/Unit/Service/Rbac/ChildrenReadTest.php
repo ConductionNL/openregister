@@ -24,11 +24,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Rbac\ChildrenRead;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\ChildrenRead
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ChildrenRead::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ChildrenReadTest extends TestCase {
 
 	public function testAnUncappedReadHasNoRemainderAndNeverMeetsItsLimit(): void {

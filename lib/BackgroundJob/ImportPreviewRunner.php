@@ -7,7 +7,9 @@
  * writing belongs in an HTTP request that a browser will time out of (D-6).
  * This queued job advances one {@see \OCA\OpenRegister\Db\ImportPreview}
  * through whichever phase it was enqueued for, while the preview record's own
- * counters report progress to anyone polling it.
+ * counters report progress to anyone polling it. Each phase also runs as a
+ * `bulk-action-jobs` record ({@see \OCA\OpenRegister\Service\Import\ImportJobTracker}), so it shows in the
+ * operations console with its progress and outcome and can be cancelled there.
  *
  * @category BackgroundJob
  * @package  OCA\OpenRegister\BackgroundJob
@@ -23,21 +25,20 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
+use OCA\OpenRegister\BackgroundJob\Support\BaseImportJobServices;
+use OCA\OpenRegister\BackgroundJob\Support\ImportPreviewJobServices;
 use OCA\OpenRegister\Db\ImportPreview;
 use OCA\OpenRegister\Service\Import\ImportCommit;
-use OCA\OpenRegister\Db\ImportPreviewFinderInterface;
-use OCA\OpenRegister\Service\Import\ImportPreviewServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -62,18 +63,23 @@ class ImportPreviewRunner extends QueuedJob {
 	public const PHASE_COMMIT = 'commit';
 
 	/**
+	 * Write a confirmed whole base: its register, schemas and every table.
+	 *
+	 * @var string
+	 */
+	public const PHASE_BASE = 'base';
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory                  $time          Time factory.
-	 * @param ImportPreviewFinderInterface  $previewMapper Preview persistence.
-	 * @param ImportPreviewServiceInterface $service       The preview lifecycle.
-	 * @param LoggerInterface               $logger        Logger.
+	 * @param ITimeFactory               $time     Time factory.
+	 * @param ImportPreviewJobServices   $services Preview persistence, the preview lifecycle, the logger and the bulk job tracker.
+	 * @param BaseImportJobServices|null $base     Writes a confirmed whole base as the administrator who confirmed it.
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		private readonly ImportPreviewFinderInterface $previewMapper,
-		private readonly ImportPreviewServiceInterface $service,
-		private readonly LoggerInterface $logger,
+		private readonly ImportPreviewJobServices $services,
+		private readonly ?BaseImportJobServices $base=null,
 	) {
 		parent::__construct(time: $time);
 
@@ -88,20 +94,84 @@ class ImportPreviewRunner extends QueuedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
+		if ($this->phase(argument: $argument) === self::PHASE_BASE) {
+			$this->runBase(argument: $argument);
+			return;
+		}
+
 		$preview = $this->loadPreview(argument: $argument);
 		if ($preview === null) {
 			return;
 		}
 
+		$this->runTracked(preview: $preview, argument: $argument);
+	}//end run()
+
+	/**
+	 * Run the preview or commit phase between the tracker's open and close; a failure is closed and logged.
+	 *
+	 * @param ImportPreview $preview  The preview.
+	 * @param mixed         $argument The job argument.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	private function runTracked(ImportPreview $preview, mixed $argument): void {
+		$this->services->tracker?->open(preview: $preview, commit: $this->phase(argument: $argument) === self::PHASE_COMMIT);
+
 		try {
 			$this->runPhase(preview: $preview, argument: $argument);
+			$this->services->tracker?->close(preview: $preview);
 		} catch (Throwable $exception) {
+			$this->services->tracker?->close(preview: $preview, failure: $exception);
 			$this->logFailure(argument: $argument, exception: $exception);
 		}
-	}//end run()
+	}//end runTracked()
+
+	/**
+	 * Write a confirmed whole base as the administrator who confirmed it.
+	 *
+	 * @param mixed $argument The job argument: job_id.
+	 *
+	 * @return void
+	 */
+	private function runBase(mixed $argument): void {
+		if ($this->base === null) {
+			return;
+		}
+
+		$job = $this->base->baseRun->runnable(id: (int) ($argument['job_id'] ?? 0));
+		if ($job === null) {
+			$this->services->logger->warning(
+				message: '[ImportPreviewRunner] Base import job '.(string) ($argument['job_id'] ?? '?').' is gone or not running'
+			);
+			return;
+		}
+
+		$this->runAsStarter(job: $job);
+	}//end runBase()
+
+	/**
+	 * Run a base import job as the administrator who started it, signing them out again afterwards.
+	 *
+	 * @param array<string, mixed> $job The runnable job.
+	 *
+	 * @return void
+	 */
+	private function runAsStarter(array $job): void {
+		$user = $this->base?->userManager?->get((string) $job['startedBy']);
+		$this->base?->userSession?->setUser($user);
+		try {
+			$this->base?->baseRun->run(job: $job, user: $user);
+		} finally {
+			$this->base?->userSession?->setUser(null);
+		}
+	}//end runAsStarter()
 
 	/**
 	 * The preview named by the job argument, or null when it is missing or gone.
@@ -113,14 +183,14 @@ class ImportPreviewRunner extends QueuedJob {
 	private function loadPreview(mixed $argument): ?ImportPreview {
 		$previewId = ($argument['preview_id'] ?? null);
 		if ($previewId === null) {
-			$this->logger->error(message: '[ImportPreviewRunner] Missing preview_id argument');
+			$this->services->logger->error(message: '[ImportPreviewRunner] Missing preview_id argument');
 			return null;
 		}
 
 		try {
-			return $this->previewMapper->find((int)$previewId);
+			return $this->services->previewMapper->find((int)$previewId);
 		} catch (DoesNotExistException $exception) {
-			$this->logger->warning(message: '[ImportPreviewRunner] Preview '.(string)$previewId.' no longer exists');
+			$this->services->logger->warning(message: '[ImportPreviewRunner] Preview '.(string)$previewId.' no longer exists');
 			return null;
 		}
 	}//end loadPreview()
@@ -146,11 +216,11 @@ class ImportPreviewRunner extends QueuedJob {
 	 */
 	private function runPhase(ImportPreview $preview, mixed $argument): void {
 		if ($this->phase(argument: $argument) === self::PHASE_COMMIT) {
-			$this->service->commit(preview: $preview, commit: new ImportCommit(sourceHash: ($argument['source_hash'] ?? null)));
+			$this->services->service->commit(preview: $preview, commit: new ImportCommit(sourceHash: ($argument['source_hash'] ?? null)));
 			return;
 		}
 
-		$this->service->runPreview(preview: $preview);
+		$this->services->service->runPreview(preview: $preview);
 	}//end runPhase()
 
 	/**
@@ -165,7 +235,7 @@ class ImportPreviewRunner extends QueuedJob {
 	 * @return void
 	 */
 	private function logFailure(mixed $argument, Throwable $exception): void {
-		$this->logger->error(
+		$this->services->logger->error(
 			message: '[ImportPreviewRunner] Preview '.(string)$argument['preview_id'].' failed: '.$exception->getMessage(),
 			context: ['phase' => $this->phase(argument: $argument)]
 		);

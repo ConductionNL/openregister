@@ -21,76 +21,46 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Service\Rbac\GrantRowsQuery;
-use OCA\OpenRegister\Controller\Support\ObjectSharingEndpoint;
+use OCA\OpenRegister\Controller\Support\HiddenObjectAnswer;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Rbac\AccessReviewGateInterface;
-use OCA\OpenRegister\Service\Rbac\ObjectGrantsReportInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Controller\Support\ObjectGrantsControllerServices;
 
 /**
  * The grants list of one object.
  *
- * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 class ObjectGrantsController extends Controller {
 
 	/**
-	 * Names the register and schema the request resolved.
-	 *
-	 * @var ObjectOperationsInterface
-	 */
-	private readonly ObjectOperationsInterface $objectService;
-
-	/**
-	 * Resolves the object and decides who may ask.
-	 *
-	 * @var AccessReviewGateInterface
-	 */
-	private readonly AccessReviewGateInterface $gate;
-
-	/**
-	 * Assembles the rows.
-	 *
-	 * @var ObjectGrantsReportInterface
-	 */
-	private readonly ObjectGrantsReportInterface $report;
-
-	/**
 	 * Constructor.
 	 *
-	 * @param string             $appName       Application identifier.
-	 * @param IRequest           $request       Active HTTP request.
-	 * @param ObjectGrantsControllerServices $services The services, bundled.
-	 * @param LoggerInterface    $logger        Records why the rows could not be assembled.
+	 * @param IRequest                       $request  Active HTTP request.
+	 * @param ObjectGrantsControllerServices $services The services and the logger, bundled.
 	 */
 	public function __construct(
-		string $appName,
 		IRequest $request,
-		ObjectGrantsControllerServices $services,
-		private readonly LoggerInterface $logger,
+		private readonly ObjectGrantsControllerServices $services,
 	) {
-		parent::__construct(appName: $appName, request: $request);
-		$this->objectService = $services->objectService;
-		$this->gate = $services->gate;
-		$this->report = $services->report;
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 
 	/**
@@ -105,7 +75,7 @@ class ObjectGrantsController extends Controller {
 	 *
 	 * @SuppressWarnings(PHPMD.ShortVariable) `id` is the route parameter's name.
 	 *
-	 * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -122,16 +92,9 @@ class ObjectGrantsController extends Controller {
 	 * @return JSONResponse The rows, 404, 403 or 500.
 	 */
 	private function indexForObject(ObjectRef $ref, ?string $principalTypes = null): JSONResponse {
-		$object = $this->gate->resolve(ref: $ref);
-		if ($object === null) {
-			return ObjectSharingEndpoint::notFound();
-		}
-
-		if ($this->gate->mayReadGrants(object: $object) === false) {
-			return new JSONResponse(
-				['message' => 'Reading who has access to this object needs the right to read its grants'],
-				Http::STATUS_FORBIDDEN
-			);
+		$object = $this->objectWithReadableGrants(ref: $ref);
+		if ($object instanceof JSONResponse) {
+			return $object;
 		}
 
 		$types = array_values(array_filter(array_map('trim', explode(',', (string)$principalTypes))));
@@ -146,6 +109,29 @@ class ObjectGrantsController extends Controller {
 	}//end indexForObject()
 
 	/**
+	 * The addressed object when the caller may read its grants, else the hidden 404 or the 403.
+	 *
+	 * @param ObjectRef $ref The register, schema and id.
+	 *
+	 * @return ObjectEntity|JSONResponse The object, or the refusal.
+	 */
+	private function objectWithReadableGrants(ObjectRef $ref): ObjectEntity|JSONResponse {
+		$object = $this->services->gate->resolve(ref: $ref);
+		if ($object === null) {
+			return HiddenObjectAnswer::notFound();
+		}
+
+		if ($this->services->gate->mayReadGrants(object: $object) === false) {
+			return new JSONResponse(
+				['message' => 'Reading who has access to this object needs the right to read its grants'],
+				Http::STATUS_FORBIDDEN
+			);
+		}
+
+		return $object;
+	}//end objectWithReadableGrants()
+
+	/**
 	 * The rows of the object.
 	 *
 	 * @param ObjectEntity  $object The object.
@@ -156,10 +142,10 @@ class ObjectGrantsController extends Controller {
 	 * @throws \Throwable When a source could not be read.
 	 */
 	private function rows(ObjectEntity $object, array $types): array {
-		return $this->report->rowsFor(
+		return $this->services->report->rowsFor(
 			object: $object,
 			query: new GrantRowsQuery(
-				table: new RegisterSchemaRef(register: $this->objectService->getRegister(), schema: $this->objectService->getSchema()),
+				table: new RegisterSchemaRef(register: $this->services->objectService->getRegister(), schema: $this->services->objectService->getSchema()),
 				principalTypes: $types
 			)
 		);
@@ -174,7 +160,7 @@ class ObjectGrantsController extends Controller {
 	 * @return JSONResponse The 500.
 	 */
 	private function unlisted(\Throwable $exception, string $id): JSONResponse {
-		$this->logger->error(
+		$this->services->logger->error(
 			message: '[ObjectGrantsController] The grants of {uuid} could not be listed: {error}',
 			context: ['uuid' => $id, 'error' => $exception->getMessage(), 'exception' => $exception]
 		);

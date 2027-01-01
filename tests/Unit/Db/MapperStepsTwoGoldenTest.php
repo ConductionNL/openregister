@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationAddress;
 use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ConfigurationValueMapper;
@@ -28,18 +29,21 @@ use OCA\OpenRegister\Db\PortalTaskDeliveryMapper;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskBlockerMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden queries of three mapper methods.
- *
- * @covers \OCA\OpenRegister\Db\TaskBlockerMapper
- * @covers \OCA\OpenRegister\Db\ConfigurationValueMapper
- * @covers \OCA\OpenRegister\Db\PortalTaskDeliveryMapper
- * @uses \OCA\OpenRegister\Db\ConfigurationValue
- * @uses \OCA\OpenRegister\Db\PortalTaskDelivery
- * @uses \OCA\OpenRegister\Db\Task
  */
+#[CoversClass(\OCA\OpenRegister\Db\TaskBlockerMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ConfigurationValueMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\PortalTaskDeliveryMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ConfigurationValue::class)]
+#[UsesClass(\OCA\OpenRegister\Db\PortalTaskDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationAddress::class)]
 final class MapperStepsTwoGoldenTest extends TestCase {
 	use RecordsQueries;
 
@@ -71,8 +75,8 @@ final class MapperStepsTwoGoldenTest extends TestCase {
 		$mapper = new ConfigurationValueMapper($this->recordingDb());
 		$this->results[] = [['id' => 4, 'config_key' => 'k']];
 
-		$this->assertSame(4, $mapper->findAtAddress('tenant', 'org-1', 'k')?->getId());
-		$this->assertNull($mapper->findAtAddress('instance', null, 'k'));
+		$this->assertSame(4, $mapper->findAtAddress(new ConfigurationAddress('tenant', 'org-1', 'k'))?->getId());
+		$this->assertNull($mapper->findAtAddress(new ConfigurationAddress('instance', null, 'k')));
 
 		$this->assertSame(
 			'select(*) from(openregister_config_values) where(eq(layer, :p0)) andWhere(eq(config_key, :p1)) setMaxResults(1) andWhere(eq(layer_ref, :p2)) executeQuery()',

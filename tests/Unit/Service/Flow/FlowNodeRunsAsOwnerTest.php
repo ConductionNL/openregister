@@ -33,7 +33,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Flow;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -44,6 +44,7 @@ use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectNodeSources;
+use OCA\OpenRegister\Service\Flow\Nodes\ObjectReadOwner;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectReadNode;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteNode;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlatform;
@@ -204,7 +205,7 @@ class FlowNodeRunsAsOwnerTest extends TestCase {
 
 		$node = new ObjectReadNode(
 			new ObjectNodeSources($this->objects, $registers, $schemas),
-			$this->userManager(),
+			new ObjectReadOwner(users: $this->userManager(), presentation: new FlowNodePresentation($this->l10n(), $this->createMock(IURLGenerator::class))),
 			new FlowNodePresentation($this->l10n(), $this->createMock(IURLGenerator::class))
 		);
 
@@ -279,7 +280,7 @@ class FlowNodeRunsAsOwnerTest extends TestCase {
 
 		$node = new ObjectReadNode(
 			new ObjectNodeSources($this->objects, $registers, $schemas),
-			$this->userManager(),
+			new ObjectReadOwner(users: $this->userManager(), presentation: new FlowNodePresentation($this->l10n(), $this->createMock(IURLGenerator::class))),
 			new FlowNodePresentation($this->l10n(), $this->createMock(IURLGenerator::class))
 		);
 

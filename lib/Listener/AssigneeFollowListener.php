@@ -38,7 +38,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Listener;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\Interaction\AddressedObject;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
@@ -47,6 +46,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Listener\Support\AssigneeFollowServices;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 
 /**
  * Follows an object for its new assignee.
@@ -82,6 +82,7 @@ final class AssigneeFollowListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-being-assigned-an-object-follows-it-with-notifications-on
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatedEvent) {
 			$this->followSafely(object: $event->getNewObject(), old: $event->getOldObject());
@@ -138,10 +139,7 @@ final class AssigneeFollowListener implements IEventListener {
 			return;
 		}
 
-		$this->follow->watchers->followAssigned(
-			target: new AddressedObject(object: $object, register: (string)$object->getRegister(), schema: $schemaId),
-			userId: $assignee
-		);
+		$this->follow->watchers->followAssignee(object: $object, userId: $assignee);
 
 	}//end followNewAssignee()
 
@@ -191,7 +189,12 @@ final class AssigneeFollowListener implements IEventListener {
 		$object = $run->object;
 		$owner = $object->getOwner();
 
-		return $this->permissions->hasPermission(schema: $run->schema, action: 'read', userId: $userId, objectOwner: $owner, _rbac: true, object: $object);
+		return $this->permissions->hasPermission(
+			ask: (new PermissionAsk(schema: $run->schema, action: 'read'))
+				->askedBy(userId: $userId, objectOwner: $owner)
+				->about(object: $object, register: null),
+			_rbac: true
+		);
 
 	}//end mayRead()
 

@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Timer;
 
-use DateTimeImmutable;
 use OCA\OpenRegister\Db\FlowTimer;
 use OCA\OpenRegister\Exception\FlowTimerValidationException;
 use Symfony\Component\Uid\Uuid;
@@ -47,36 +46,25 @@ final class FlowTimerFactory {
 	private readonly FlowTimerValues $values;
 
 	/**
-	 * Calendar resolution.
+	 * Moves anchors by a timer's offset in its calendar.
 	 *
-	 * @var WorkingCalendarService
+	 * @var FlowTimerAnchors
 	 */
-	private readonly WorkingCalendarService $calendars;
+	private readonly FlowTimerAnchors $anchors;
 
 	/**
-	 * Business-time arithmetic.
-	 *
-	 * @var SlaCalculatorInterface
+	 * The metadata key a lifecycle timer names its transition under (LifecycleScheduleReconciler::METADATA_TRANSITION).
 	 */
-	private readonly SlaCalculatorInterface $calculator;
-
-	/**
-	 * Normalises the escalation rules.
-	 *
-	 * @var EscalationLadderService
-	 */
-	private readonly EscalationLadderService $ladder;
+	private const LIFECYCLE_MARK = 'lifecycleTransition';
 
 	/**
 	 * Constructor.
 	 *
 	 * @param FlowTimerArithmetic $arithmetic The calendar resolution, the business-time arithmetic and the ladder.
 	 */
-	public function __construct(FlowTimerArithmetic $arithmetic) {
-		$this->calendars = $arithmetic->calendars;
-		$this->calculator = $arithmetic->calculator;
-		$this->ladder = $arithmetic->ladder;
+	public function __construct(private readonly FlowTimerArithmetic $arithmetic) {
 		$this->values = new FlowTimerValues();
+		$this->anchors = new FlowTimerAnchors(calculator: $arithmetic->calculator, calendars: $arithmetic->calendars);
 	}//end __construct()
 
 	/**
@@ -96,11 +84,11 @@ final class FlowTimerFactory {
 		$this->applySubject(timer: $timer, config: $config);
 		$this->applyKind(timer: $timer, config: $config);
 
-		$sla = $this->calculator->validateSla(sla: ($config['sla'] ?? null));
+		$sla = $this->arithmetic->calculator->validateSla(sla: ($config['sla'] ?? null));
 		$this->applyBudget(timer: $timer, sla: $sla);
 		$this->applyProvenance(timer: $timer, config: $config);
-		$timer->setEscalationRules($this->ladder->normaliseRules(rules: ($config['escalationRules'] ?? []), sla: $sla));
-		$this->applyStart(timer: $timer, actor: $act->actor);
+		$timer->setEscalationRules($this->arithmetic->ladder->normaliseRules(rules: ($config['escalationRules'] ?? []), sla: $sla));
+		$this->applyAct(timer: $timer, act: $act);
 
 		$eventAt = ($this->values->dateOrNull(value: ($config['anchorEventAt'] ?? null), field: 'anchorEventAt') ?? $act->now);
 		$timer->setAnchorAt($this->values->mutable(value: $eventAt));
@@ -123,7 +111,7 @@ final class FlowTimerFactory {
 	public function successor(FlowTimerScope $scope, FlowTimerAct $act): FlowTimer {
 		$prior = $scope->timer;
 		$successor = $this->inheritedCopy(prior: $prior);
-		$anchorAt = $this->values->mutable(value: $this->movedAnchor(scope: $scope, act: $act));
+		$anchorAt = $this->values->mutable(value: $this->anchors->moved(scope: $scope, act: $act));
 
 		$successor->setUuid(Uuid::v4()->toRfc4122());
 		$successor->setSupersedesUuid((string)$prior->getUuid());
@@ -165,7 +153,7 @@ final class FlowTimerFactory {
 	}//end applySubject()
 
 	/**
-	 * Validate and set the purpose, the legal effect and the enforcing outcome.
+	 * Validate and set the purpose and the legal effect, and set the configured outcome ({@see applyAct()} validates it).
 	 *
 	 * @param FlowTimer            $timer  The timer being built.
 	 * @param array<string, mixed> $config The configuration.
@@ -189,22 +177,49 @@ final class FlowTimerFactory {
 
 		$timer->setPurpose($purpose);
 		$timer->setLegalEffect($legalEffect);
-		$timer->setOnExpiry($this->validOnExpiry(timer: $timer, onExpiry: $this->values->stringOrNull(value: ($config['onExpiry'] ?? null))));
+		$timer->setOnExpiry($this->values->stringOrNull(value: ($config['onExpiry'] ?? null)));
 	}//end applyKind()
 
 	/**
-	 * The enforcing outcome, permitted ONLY on an expiry timer with legal effect wettelijk.
+	 * Apply the arming identity: start the timer as it, validate the outcome against what it allows,
+	 * and keep the lifecycle-transition mark only on a timer the lifecycle reconciler arms.
 	 *
-	 * @param FlowTimer   $timer    The timer being built, its purpose and legal effect set.
-	 * @param string|null $onExpiry The configured outcome.
+	 * @param FlowTimer    $timer The timer being built, its kind and metadata set.
+	 * @param FlowTimerAct $act   The arming identity.
+	 *
+	 * @return void
+	 *
+	 * @throws FlowTimerValidationException When an outcome is given where none may be.
+	 *
+	 * @spec openspec/changes/scheduled-lifecycle-transition/specs/flow-business-timers/spec.md#requirement-a-deadline-declares-its-legal-effect-and-only-a-legal-one-enforces
+	 */
+	private function applyAct(FlowTimer $timer, FlowTimerAct $act): void {
+		$this->applyStart(timer: $timer, actor: $act->actor);
+		$timer->setOnExpiry($this->validOnExpiry(timer: $timer, act: $act));
+		$this->dropLifecycleMark(timer: $timer, act: $act);
+	}//end applyAct()
+
+	/**
+	 * The enforcing outcome, permitted ONLY on an expiry timer with legal effect wettelijk, or on
+	 * an expiry timer OpenRegister arms from a lifecycle declaration with a `transition:` outcome.
+	 *
+	 * @param FlowTimer    $timer The timer being built, its purpose, legal effect and configured outcome set.
+	 * @param FlowTimerAct $act   The arming identity, which says whether OpenRegister arms it from a lifecycle declaration.
 	 *
 	 * @return string|null The outcome, or null for an advisory timer.
 	 *
 	 * @throws FlowTimerValidationException When an outcome is given where none may be.
+	 *
+	 * @spec openspec/changes/scheduled-lifecycle-transition/specs/flow-business-timers/spec.md#requirement-a-deadline-declares-its-legal-effect-and-only-a-legal-one-enforces
 	 */
-	private function validOnExpiry(FlowTimer $timer, ?string $onExpiry): ?string {
+	private function validOnExpiry(FlowTimer $timer, FlowTimerAct $act): ?string {
+		$onExpiry = $timer->getOnExpiry();
 		if ($onExpiry === null) {
 			return null;
+		}
+
+		if ($this->armsLifecycleTransition(timer: $timer, act: $act) === true) {
+			return $onExpiry;
 		}
 
 		$this->refuseAdvisory(timer: $timer, onExpiry: $onExpiry);
@@ -212,6 +227,20 @@ final class FlowTimerFactory {
 
 		return $onExpiry;
 	}//end validOnExpiry()
+
+	/**
+	 * Whether OpenRegister arms this expiry timer from a lifecycle declaration with a `transition:` outcome.
+	 *
+	 * @param FlowTimer    $timer The timer being built, with its purpose and configured outcome.
+	 * @param FlowTimerAct $act   The arming identity.
+	 *
+	 * @return bool
+	 */
+	private function armsLifecycleTransition(FlowTimer $timer, FlowTimerAct $act): bool {
+		return $act->isLifecycle() === true
+			&& $timer->getPurpose() === FlowTimer::PURPOSE_EXPIRY
+			&& str_starts_with((string) $timer->getOnExpiry(), 'transition:') === true;
+	}//end armsLifecycleTransition()
 
 	/**
 	 * Refuse an outcome outside the vocabulary.
@@ -274,6 +303,29 @@ final class FlowTimerFactory {
 	}//end applyBudget()
 
 	/**
+	 * Drop the lifecycle-transition mark from a timer that OpenRegister's lifecycle reconciler does not arm.
+	 *
+	 * The mark lets a fired timer move its object on the system path, so a configuration from the API
+	 * or a flow must not be able to set it.
+	 *
+	 * @param FlowTimer    $timer The timer being built, its metadata set.
+	 * @param FlowTimerAct $act   The arming identity.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/scheduled-lifecycle-transition/specs/flow-business-timers/spec.md#requirement-a-deadline-declares-its-legal-effect-and-only-a-legal-one-enforces
+	 */
+	private function dropLifecycleMark(FlowTimer $timer, FlowTimerAct $act): void {
+		$metadata = $timer->getMetadata();
+		if ($act->isLifecycle() === true || is_array($metadata) === false || array_key_exists(self::LIFECYCLE_MARK, $metadata) === false) {
+			return;
+		}
+
+		unset($metadata[self::LIFECYCLE_MARK]);
+		$timer->setMetadata($metadata);
+	}//end dropLifecycleMark()
+
+	/**
 	 * Set where the timer comes from and which calendar and ladder it uses.
 	 *
 	 * @param FlowTimer            $timer  The timer being built.
@@ -291,7 +343,70 @@ final class FlowTimerFactory {
 		$timer->setCalendarSlug($this->values->stringOrNull(value: ($config['calendar'] ?? null)));
 		$timer->setLadderSlug($this->values->stringOrNull(value: ($config['ladder'] ?? null)));
 		$timer->setExtensionMax(max(0, (int)($config['extensionMax'] ?? 1)));
+		$this->applyCalendarScope(timer: $timer, config: $config);
 	}//end applyProvenance()
+
+	/**
+	 * Record the record type's calendar and the person the term is computed for.
+	 *
+	 * A timer that names no calendar of its own takes the one its record type
+	 * (`schema`) names, if any; the unit and instance calendars follow as
+	 * before. `person` is the user whose working pattern the engine asks for.
+	 * Both go into the timer's metadata under
+	 * {@see WorkingCalendarScope::METADATA_KEY}, so every later computation
+	 * resolves the same way. A timer configured with neither is built exactly
+	 * as before.
+	 *
+	 * @param FlowTimer            $timer  The timer being built, its calendar slug set.
+	 * @param array<string, mixed> $config The configuration.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-working-calendar-resolves-per-record-type-unit-and-instance-req-wca-005
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-persons-working-pattern-is-read-from-the-app-that-owns-it-req-wca-006
+	 */
+	private function applyCalendarScope(FlowTimer $timer, array $config): void {
+		$scope  = [];
+		$person = $this->values->stringOrNull(value: ($config['person'] ?? null));
+		if ($person !== null) {
+			$scope['person'] = $person;
+		}
+
+		$scope = array_merge($scope, $this->applyRecordTypeCalendar(timer: $timer, config: $config));
+		if ($scope === []) {
+			return;
+		}
+
+		$metadata = ($timer->getMetadata() ?? []);
+		$metadata[WorkingCalendarScope::METADATA_KEY] = $scope;
+		$timer->setMetadata($metadata);
+	}//end applyCalendarScope()
+
+	/**
+	 * Give a timer without a calendar the calendar of its record type, when that has one.
+	 *
+	 * @param FlowTimer $timer  The timer being built.
+	 * @param array     $config The timer node's config.
+	 *
+	 * @return array The scope entries this adds: none, or the record-type scope.
+	 */
+	private function applyRecordTypeCalendar(FlowTimer $timer, array $config): array {
+		$schema = $this->values->stringOrNull(value: ($config['schema'] ?? null));
+		if ($timer->getCalendarSlug() !== null || $schema === null) {
+			return [];
+		}
+
+		$slug = $this->arithmetic->calendars->recordTypeCalendar(schema: $schema);
+		if ($slug === null) {
+			return [];
+		}
+
+		$timer->setCalendarSlug($slug);
+		return [
+			'scope'      => WorkingCalendarScope::SCOPE_RECORD_TYPE,
+			'recordType' => $schema,
+		];
+	}//end applyRecordTypeCalendar()
 
 	/**
 	 * Set the state a new timer starts in.
@@ -333,7 +448,8 @@ final class FlowTimerFactory {
 			throw new FlowTimerValidationException(message: sprintf("anchorOffset '%s' must be an integer.", var_export($offset, true)));
 		}
 
-		$timer->setAnchorOffsetUnit($this->calculator->validateUnit(unit: ($config['anchorOffsetUnit'] ?? SlaCalculatorInterface::UNIT_CALENDAR_DAYS)));
+		$unit = ($config['anchorOffsetUnit'] ?? SlaCalculatorInterface::UNIT_CALENDAR_DAYS);
+		$timer->setAnchorOffsetUnit($this->arithmetic->calculator->validateUnit(unit: $unit));
 		$this->shiftAnchor(timer: $timer);
 	}//end applyAnchor()
 
@@ -345,16 +461,7 @@ final class FlowTimerFactory {
 	 * @return void
 	 */
 	private function shiftAnchor(FlowTimer $timer): void {
-		$calendar = $this->calendars->resolve(calendarSlug: $timer->getCalendarSlug(), organisation: $timer->getOrganisation());
-		$anchorAt = $this->calculator->add(
-			addition: new SlaAddition(
-				start: DateTimeImmutable::createFromInterface($timer->getAnchorAt()),
-				value: (float)$timer->getAnchorOffset(),
-				unit: (string)$timer->getAnchorOffsetUnit(),
-				calendar: $calendar
-			)
-		);
-		$timer->setAnchorAt($this->values->mutable(value: $anchorAt));
+		$timer->setAnchorAt($this->values->mutable(value: $this->anchors->shifted(timer: $timer)));
 	}//end shiftAnchor()
 
 	/**
@@ -375,31 +482,6 @@ final class FlowTimerFactory {
 
 		return $successor;
 	}//end inheritedCopy()
-
-	/**
-	 * The successor's anchor: the new event instant plus the predecessor's offset.
-	 *
-	 * @param FlowTimerScope $scope The timer being superseded and its calendar.
-	 * @param FlowTimerAct   $act   Carries the new anchoring instant in `when`.
-	 *
-	 * @return DateTimeImmutable The anchor.
-	 */
-	private function movedAnchor(FlowTimerScope $scope, FlowTimerAct $act): DateTimeImmutable {
-		$anchorAt = DateTimeImmutable::createFromInterface($act->when);
-		$prior = $scope->timer;
-		if ($prior->getAnchorOffset() === null) {
-			return $anchorAt;
-		}
-
-		return $this->calculator->add(
-			addition: new SlaAddition(
-				start: DateTimeImmutable::createFromInterface($anchorAt),
-				value: (float)$prior->getAnchorOffset(),
-				unit: (string)$prior->getAnchorOffsetUnit(),
-				calendar: $scope->calendar
-			)
-		);
-	}//end movedAnchor()
 
 	/**
 	 * Clear the lifecycle fields a successor must not carry over.

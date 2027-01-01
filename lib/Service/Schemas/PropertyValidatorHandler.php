@@ -27,7 +27,6 @@ namespace OCA\OpenRegister\Service\Schemas;
 
 use Exception;
 use OCA\OpenRegister\Kernel\Contracts\PropertySearchProfileInterface;
-use OCA\OpenRegister\Service\Object\ReferenceKey;
 
 /**
  * Class PropertyValidatorHandler
@@ -35,446 +34,13 @@ use OCA\OpenRegister\Service\Object\ReferenceKey;
  * Service class for validating schema properties according to JSON Schema specification
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Complex JSON Schema property validation logic
- * @SuppressWarnings(PHPMD.ExcessiveClassLength) The length is the TYPES and STRING_FORMATS
- *   vocabulary tables (~170 lines of pure data), deliberately co-located so a type is
- *   accepted, published and documented in one edit — see the TYPES docblock: "there is no
- *   second file to forget". Extracting them to satisfy a line count would defeat that intent.
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Thirteen: most are the declaration checks
+ *   (generated identifier, coded choice, reference filter, scoped property, property source,
+ *   error messages), each a static assert on one annotation; the vocabulary is their sum.
+ *
+ * @spec openspec/specs/runtime-schema-api/spec.md
  */
 class PropertyValidatorHandler implements PropertyValidatorHandlerInterface {
-
-	/**
-	 * The property types the layer accepts, and what an editor should say about each.
-	 *
-	 * This table is the vocabulary. `PropertyVocabulary` publishes it and
-	 * `$validTypes` is derived from its keys, so the list a form is generated
-	 * from and the list the save path checks against are one array. A type
-	 * added here is accepted, published and documented in the same edit, and
-	 * there is no second file to forget.
-	 *
-	 * `conversion` answers the question an administrator asks right after
-	 * "what types are there": what happens to the objects that already exist.
-	 * `supported` means every stored value survives the change. `conditional`
-	 * means values that do not parse are refused, so the change needs a
-	 * migration run. `unsupported` means the stored shape cannot be derived
-	 * from the old one at all.
-	 *
-	 * @var array<string, array{category: string, conversion: string, conversionNote: string, description: string}>
-	 */
-	public const TYPES = [
-		'string' => [
-			'category' => 'text',
-			'conversion' => 'supported',
-			'conversionNote' => 'Every stored value can be read back as text, so populated objects survive the change.',
-			'description' => 'Text. Add a format to say which kind of text it is.',
-		],
-		'number' => [
-			'category' => 'numeric',
-			'conversion' => 'conditional',
-			'conversionNote' => 'A stored value that is not numeric is refused, so run a migration first.',
-			'description' => 'A number with decimals.',
-		],
-		'integer' => [
-			'category' => 'numeric',
-			'conversion' => 'conditional',
-			'conversionNote' => 'A stored value that is not a whole number is refused, so run a migration first.',
-			'description' => 'A whole number.',
-		],
-		'boolean' => [
-			'category' => 'numeric',
-			'conversion' => 'conditional',
-			'conversionNote' => 'Only true, false and the strings that spell them convert.',
-			'description' => 'Yes or no.',
-		],
-		'array' => [
-			'category' => 'composite',
-			'conversion' => 'conditional',
-			'conversionNote' => 'A single stored value becomes a list of one. The other direction loses everything after the first entry.',
-			'description' => 'A list. Use items to say what one entry looks like.',
-		],
-		'object' => [
-			'category' => 'composite',
-			'conversion' => 'conditional',
-			'conversionNote' => 'A stored value that is not an object is refused, so run a migration first.',
-			'description' => 'A nested set of properties, stored inside this object.',
-		],
-		'null' => [
-			'category' => 'composite',
-			'conversion' => 'supported',
-			'conversionNote' => 'Nothing is stored, so there is nothing to convert.',
-			'description' => 'No value at all. Use it inside oneOf to allow an empty answer.',
-		],
-		'file' => [
-			'category' => 'file',
-			'conversion' => 'unsupported',
-			'conversionNote' => 'A file has to be uploaded. No stored value converts into one.',
-			'description' => 'An uploaded file, stored in the object folder.',
-		],
-		'geo' => [
-			'category' => 'spatial',
-			'conversion' => 'unsupported',
-			'conversionNote' => 'Coordinates cannot be derived from another value. Import them instead.',
-			'description' => 'A point or a shape on the map.',
-		],
-		'color' => [
-			'category' => 'presentation',
-			'conversion' => 'conditional',
-			'conversionNote' => 'A stored value that is not a colour is refused, so run a migration first.',
-			'description' => 'A colour, written as hex, rgb or hsl.',
-		],
-		'recurrence' => [
-			'category' => 'temporal',
-			'conversion' => 'unsupported',
-			'conversionNote' => 'A repeat rule cannot be derived from a date or a sentence.',
-			'description' => 'A repeat rule, such as every second Tuesday.',
-		],
-		'calendar-range' => [
-			'category' => 'temporal',
-			'conversion' => 'unsupported',
-			'conversionNote' => 'A start and an end cannot be derived from one stored value. Migrate the records first.',
-			'description' => 'A period: a start and an end kept together, the end not before the start.',
-		],
-		'image-url' => [
-			'category' => 'presentation',
-			'conversion' => 'conditional',
-			'conversionNote' => 'A stored value that is not a URL is refused, so run a migration first.',
-			'description' => 'An image address, with its width, height, alt text and file format.',
-		],
-		'NcFile' => [
-			'category' => 'nextcloud',
-			'conversion' => 'unsupported',
-			'conversionNote' => 'The reference points at a file that has to exist first.',
-			'description' => 'A link to a file already in Nextcloud.',
-		],
-		'NcMail' => [
-			'category' => 'nextcloud',
-			'conversion' => 'unsupported',
-			'conversionNote' => 'The reference points at a message that has to exist first.',
-			'description' => 'A link to a message in Nextcloud Mail.',
-		],
-		'NcContact' => [
-			'category' => 'nextcloud',
-			'conversion' => 'unsupported',
-			'conversionNote' => 'The reference points at a contact that has to exist first.',
-			'description' => 'A link to a contact in Nextcloud Contacts.',
-		],
-		'NcNote' => [
-			'category' => 'nextcloud',
-			'conversion' => 'unsupported',
-			'conversionNote' => 'The reference points at a note that has to exist first.',
-			'description' => 'A link to a note in Nextcloud Notes.',
-		],
-		'NcTodo' => [
-			'category' => 'nextcloud',
-			'conversion' => 'unsupported',
-			'conversionNote' => 'The reference points at a task that has to exist first.',
-			'description' => 'A link to a task in Nextcloud Tasks.',
-		],
-		'NcCalendarEvent' => [
-			'category' => 'nextcloud',
-			'conversion' => 'unsupported',
-			'conversionNote' => 'The reference points at an event that has to exist first.',
-			'description' => 'A link to an event in Nextcloud Calendar.',
-		],
-		'NcTalk' => [
-			'category' => 'nextcloud',
-			'conversion' => 'unsupported',
-			'conversionNote' => 'The reference points at a conversation that has to exist first.',
-			'description' => 'A link to a conversation in Nextcloud Talk.',
-		],
-		'NcDeck' => [
-			'category' => 'nextcloud',
-			'conversion' => 'unsupported',
-			'conversionNote' => 'The reference points at a card that has to exist first.',
-			'description' => 'A link to a card in Nextcloud Deck.',
-		],
-	];
-
-	/**
-	 * Valid string formats for JSON Schema
-	 *
-	 * A format this allowlist accepts is one the value validator can actually
-	 * enforce, so the two lists must agree. See `bsn` and `user` below for
-	 * what it costs when they drift apart.
-	 *
-	 * @var array<string> List of valid string formats
-	 */
-	public const STRING_FORMATS = [
-		'',
-		// Text content formats.
-		'text',
-		'markdown',
-		'html',
-		// Standard JSON Schema formats.
-		'date-time',
-		'date',
-		'time',
-		'duration',
-		'email',
-		'idn-email',
-		'hostname',
-		'idn-hostname',
-		'ipv4',
-		'ipv6',
-		'uri',
-		'uri-reference',
-		'iri',
-		'iri-reference',
-		'uuid',
-		'uri-template',
-		'json-pointer',
-		'relative-json-pointer',
-		'regex',
-		'url',
-		// Additional type.
-		'color',
-		// Additional type.
-		'color-hex',
-		// Additional type.
-		'color-hex-alpha',
-		// Additional type.
-		'color-rgb',
-		// Additional type.
-		'color-rgba',
-		// Additional type.
-		'color-hsl',
-		// Additional type.
-		'color-hsla',
-		// Semantic versioning format.
-		'semver',
-		// Dutch burgerservicenummer, checked with the 11-proef.
-		//
-		// BsnFormat has existed and been REGISTERED with the value validator all
-		// along (ValidateObject::registerCustomFormat), so OpenRegister could
-		// already checksum a BSN. It simply refused to accept a schema that
-		// said so, because this allowlist never got the entry. procest declares
-		// `format: bsn` on a burgerservicenummer, and that one missing word
-		// failed its schema import, then schema creation, then its "Load default
-		// ZGW API mapping configurations" repair step. A built and wired feature
-		// was unreachable because two lists disagreed.
-		'bsn',
-		// Dutch licence plate in one of the fourteen sidecodes. See LicensePlateNlFormat.
-		'license-plate-nl',
-		// International Bank Account Number, checked with mod-97. See IbanFormat.
-		'iban',
-		// Nextcloud user id, checked against the user backend. The referenced
-		// user must exist. See UserFormat.
-		'user',
-	];
-
-	/**
-	 * The constraint keys a property may carry, and which types take them.
-	 *
-	 * `appliesTo` lists the types the key is meaningful on, or `*` for every
-	 * type. A key outside this table, outside the modifiers and outside the
-	 * pass-through set fails the save naming itself, so a typo cannot quietly
-	 * become a property that constrains nothing.
-	 *
-	 * `breaking` marks the keys that change how stored objects validate.
-	 * Adding a `format` to a property that already holds values is the one
-	 * our own notes keep rediscovering.
-	 *
-	 * @var array<string, array{appliesTo: array<int, string>, value: string, breaking: bool, description: string}>
-	 */
-	public const CONSTRAINTS = [
-		'format' => [
-			'appliesTo' => ['string'],
-			'value' => 'string',
-			'breaking' => true,
-			'description' => 'Which kind of text this is. Adding one to a populated property is breaking.',
-		],
-		'pattern' => [
-			'appliesTo' => ['string'],
-			'value' => 'string',
-			'breaking' => true,
-			'description' => 'A regular expression the value must match.',
-		],
-		'minLength' => [
-			'appliesTo' => ['string'],
-			'value' => 'integer',
-			'breaking' => true,
-			'description' => 'The shortest text you accept.',
-		],
-		'maxLength' => [
-			'appliesTo' => ['string'],
-			'value' => 'integer',
-			'breaking' => true,
-			'description' => 'The longest text you accept.',
-		],
-		'minimum' => [
-			'appliesTo' => ['number', 'integer'],
-			'value' => 'number',
-			'breaking' => true,
-			'description' => 'The lowest number you accept.',
-		],
-		'maximum' => [
-			'appliesTo' => ['number', 'integer'],
-			'value' => 'number',
-			'breaking' => true,
-			'description' => 'The highest number you accept.',
-		],
-		'exclusiveMinimum' => [
-			'appliesTo' => ['number', 'integer'],
-			'value' => 'number',
-			'breaking' => true,
-			'description' => 'The value must be above this number, not equal to it.',
-		],
-		'exclusiveMaximum' => [
-			'appliesTo' => ['number', 'integer'],
-			'value' => 'number',
-			'breaking' => true,
-			'description' => 'The value must be below this number, not equal to it.',
-		],
-		'exclusiveMin' => [
-			'appliesTo' => ['number', 'integer'],
-			'value' => 'boolean',
-			'breaking' => true,
-			'description' => 'Read minimum as "above" instead of "at least". The property form writes this one.',
-		],
-		'exclusiveMax' => [
-			'appliesTo' => ['number', 'integer'],
-			'value' => 'boolean',
-			'breaking' => true,
-			'description' => 'Read maximum as "below" instead of "at most". The property form writes this one.',
-		],
-		'multipleOf' => [
-			'appliesTo' => ['number', 'integer'],
-			'value' => 'number',
-			'breaking' => true,
-			'description' => 'The value must be a multiple of this number.',
-		],
-		'items' => [
-			'appliesTo' => ['array'],
-			'value' => 'object',
-			'breaking' => true,
-			'description' => 'What one entry in the list looks like.',
-		],
-		'minItems' => [
-			'appliesTo' => ['array'],
-			'value' => 'integer',
-			'breaking' => true,
-			'description' => 'The fewest entries you accept.',
-		],
-		'maxItems' => [
-			'appliesTo' => ['array'],
-			'value' => 'integer',
-			'breaking' => true,
-			'description' => 'The most entries you accept.',
-		],
-		'uniqueItems' => [
-			'appliesTo' => ['array'],
-			'value' => 'boolean',
-			'breaking' => true,
-			'description' => 'Refuse a list that repeats an entry.',
-		],
-		'properties' => [
-			'appliesTo' => ['object'],
-			'value' => 'object',
-			'breaking' => true,
-			'description' => 'The properties nested inside this one.',
-		],
-		'required' => [
-			'appliesTo' => ['*'],
-			'value' => 'boolean or array',
-			'breaking' => true,
-			'description' => 'On a property, whether an answer is required. On an object, which nested properties are.',
-		],
-		'additionalProperties' => [
-			'appliesTo' => ['object'],
-			'value' => 'boolean or object',
-			'breaking' => true,
-			'description' => 'Whether properties you did not declare may be stored.',
-		],
-		'minProperties' => [
-			'appliesTo' => ['object'],
-			'value' => 'integer',
-			'breaking' => true,
-			'description' => 'The fewest nested properties you accept.',
-		],
-		'maxProperties' => [
-			'appliesTo' => ['object'],
-			'value' => 'integer',
-			'breaking' => true,
-			'description' => 'The most nested properties you accept.',
-		],
-		'enum' => [
-			'appliesTo' => ['*'],
-			'value' => 'array',
-			'breaking' => true,
-			'description' => 'The list of answers you accept. Removing an entry refuses objects that already hold it.',
-		],
-		'const' => [
-			'appliesTo' => ['*'],
-			'value' => 'any',
-			'breaking' => true,
-			'description' => 'The one value you accept.',
-		],
-		'default' => [
-			'appliesTo' => ['*'],
-			'value' => 'any',
-			'breaking' => false,
-			'description' => 'What a new object starts with.',
-		],
-		'oneOf' => [
-			'appliesTo' => ['*'],
-			'value' => 'array',
-			'breaking' => true,
-			'description' => 'A list of alternative shapes. Exactly one has to match.',
-		],
-		'$ref' => [
-			'appliesTo' => ['*'],
-			'value' => 'string',
-			'breaking' => true,
-			'description' => 'A reference to another schema. This is how one object points at another.',
-		],
-		'allowedTypes' => [
-			'appliesTo' => ['file'],
-			'value' => 'array',
-			'breaking' => false,
-			'description' => 'The MIME types you accept on upload.',
-		],
-		'allowedTags' => [
-			'appliesTo' => ['file'],
-			'value' => 'array',
-			'breaking' => false,
-			'description' => 'The tags a person may put on the upload.',
-		],
-		'autoTags' => [
-			'appliesTo' => ['file'],
-			'value' => 'array',
-			'breaking' => false,
-			'description' => 'The tags every upload gets automatically.',
-		],
-		'maxSize' => [
-			'appliesTo' => ['file'],
-			'value' => 'integer',
-			'breaking' => false,
-			'description' => 'The largest upload you accept, in bytes, up to 100 MB.',
-		],
-		'fileConfiguration' => [
-			'appliesTo' => ['file', 'NcFile'],
-			'value' => 'object',
-			'breaking' => false,
-			'description' => 'Where the upload lands and how many files fit.',
-		],
-		'allowedMimeTypes' => [
-			'appliesTo' => ['file', 'NcFile'],
-			'value' => 'array',
-			'breaking' => false,
-			'description' => 'The MIME types the upload field offers.',
-		],
-		'uploadMaxFiles' => [
-			'appliesTo' => ['file', 'NcFile'],
-			'value' => 'integer',
-			'breaking' => false,
-			'description' => 'How many files one answer may hold.',
-		],
-		'uploadMaxSizeMb' => [
-			'appliesTo' => ['file', 'NcFile'],
-			'value' => 'integer',
-			'breaking' => false,
-			'description' => 'The largest upload you accept, in megabytes.',
-		],
-	];
 
 	/**
 	 * The modifiers that take one value from a closed list, and that list.
@@ -485,110 +51,10 @@ class PropertyValidatorHandler implements PropertyValidatorHandlerInterface {
 	 *
 	 * @var array<string, array<int, string>>
 	 */
-	/**
-	 * The actions an onDelete may name.
-	 *
-	 * @var array<int, string>
-	 */
-	private const ON_DELETE_ACTIONS = ['CASCADE', 'RESTRICT', 'SET_NULL', 'SET_DEFAULT', 'NO_ACTION'];
-
 	public const CLOSED_MODIFIER_VALUES = [
 		'matchType' => PropertySearchProfileInterface::MATCH_TYPES,
 		'inputControl' => PropertySearchProfileInterface::INPUT_CONTROLS,
-	];
-
-	/**
-	 * The keys that change how a property behaves rather than what it accepts.
-	 *
-	 * These are OpenRegister's own, they are valid on every type, and they are
-	 * published so a generated form offers them instead of a hand-written six.
-	 *
-	 * @var array<string, array{value: string, description: string}>
-	 */
-	public const MODIFIERS = [
-		'title' => ['value' => 'string', 'description' => 'The label a person reads above the field.'],
-		'titles' => [
-			'value' => 'object',
-			'description' => 'The label in other languages, by language tag: {"nl": "Einddatum contract", "en": "Contract end date"}. '
-				. 'A schema read with _lang or Accept-Language answers title in that language when it is here.',
-		],
-		'description' => ['value' => 'string', 'description' => 'The sentence under the field.'],
-		'example' => ['value' => 'any', 'description' => 'A sample answer, shown in the API documentation.'],
-		'order' => ['value' => 'number', 'description' => 'Where the field sits in the form.'],
-		'behavior' => ['value' => 'string', 'description' => 'How the field behaves in the form.'],
-		'visible' => ['value' => 'boolean', 'description' => 'Set this to false and the property disappears from every read.'],
-		'hideOnCollection' => ['value' => 'boolean', 'description' => 'Keep the field out of the list view.'],
-		'hideOnForm' => ['value' => 'boolean', 'description' => 'Keep the field out of the form.'],
-		'readOnly' => ['value' => 'boolean', 'description' => 'Show the value, refuse a write.'],
-		'writeOnly' => ['value' => 'boolean', 'description' => 'Accept a write, never read it back.'],
-		'immutable' => ['value' => 'boolean', 'description' => 'Accept the first answer, refuse every change after it.'],
-		'repeatingGroup' => ['value' => 'boolean', 'description' => 'Rows a person adds and removes. Set items to the shape of one row.'],
-		'groupOrdered' => ['value' => 'boolean', 'description' => 'Keep the order the rows were authored in. Needs repeatingGroup.'],
-		'groupLabel' => ['value' => 'string', 'description' => 'The member whose value labels a collapsed row. Needs repeatingGroup.'],
-		'deprecated' => ['value' => 'boolean', 'description' => 'Mark the field as on its way out.'],
-		'facetable' => ['value' => 'boolean', 'description' => 'Offer the field as a filter in search.'],
-		'indexed' => [
-			'value' => 'boolean',
-			'description' => 'Keep a database index on the field, so filtering and sorting on it stays fast without making it a facet.',
-		],
-		'facetConfig' => ['value' => 'object', 'description' => 'How the filter buckets its values.'],
-		'matchType' => ['value' => 'string', 'description' => 'How search compares a term against this field: exact, prefix, range, fuzzy or fulltext.'],
-		'inputControl' => ['value' => 'string', 'description' => 'The control a list surface should render to filter on this field.'],
-		'aggregated' => ['value' => 'boolean', 'description' => 'Count the field in aggregations.'],
-		'translatable' => ['value' => 'boolean', 'description' => 'Store one value per language.'],
-		'sourceLanguage' => ['value' => 'string', 'description' => 'Which language the authored value is in. Needs translatable.'],
-		'calculation' => ['value' => 'object', 'description' => 'Derive the value from other properties instead of asking for it.'],
-		'computed' => ['value' => 'string', 'description' => 'A Twig expression that derives the value.'],
-		'onDelete' => ['value' => 'string', 'description' => 'What happens to this object when the one it points at is deleted.'],
-		'referenceSchema' => ['value' => 'string', 'description' => 'The schema whose rows this value cites by a key, not a uuid.'],
-		'referenceKey' => ['value' => 'string', 'description' => 'The cited schema\'s property this value matches, e.g. code.'],
-		'cascade' => ['value' => 'boolean', 'description' => 'Save the referenced object along with this one.'],
-		'cascadeDelete' => ['value' => 'boolean', 'description' => 'Delete the referenced object along with this one.'],
-		'inversedBy' => ['value' => 'string', 'description' => 'The property on the other side of the relation.'],
-		'register' => ['value' => 'string', 'description' => 'The register the referenced object lives in.'],
-		'schema' => ['value' => 'string', 'description' => 'The schema the referenced object follows.'],
-		'writeBack' => ['value' => 'boolean', 'description' => 'Write changes back to the referenced object.'],
-		'removeAfterWriteBack' => ['value' => 'boolean', 'description' => 'Drop the nested copy once it is written back.'],
-		'objectConfiguration' => ['value' => 'object', 'description' => 'Whether a reference is stored nested, by id or by URL.'],
-		'validateReference' => ['value' => 'boolean', 'description' => 'Check that the referenced object exists before saving.'],
-		'validationStrictness' => ['value' => 'string', 'description' => 'How hard a failed check refuses the write.'],
-		'referenceType' => ['value' => 'string', 'description' => 'What kind of thing the reference points at.'],
-		'referenceSemanticType' => ['value' => 'string', 'description' => 'The semantic type the reference resolves to.'],
-		'referenceSemanticApp' => ['value' => 'string', 'description' => 'The app that owns the semantic type.'],
-		'iri' => ['value' => 'string', 'description' => 'The vocabulary term this property means.'],
-		'domains' => ['value' => 'array', 'description' => 'The classes this property may be used on.'],
-		'ranges' => ['value' => 'array', 'description' => 'The classes this property may point at.'],
-		'authorization' => ['value' => 'object', 'description' => 'Which roles or groups may read and write this one property.'],
-		'scope' => ['value' => 'string', 'description' => 'The team or unit this field belongs to. Only they may read or change it.'],
-		'x-openregister-property-source' => [
-			'value' => 'object',
-			'description' => 'Where this one field\'s values come from: a provider id, what to ask it, and whether the answer is '
-				. 'looked up live or offered as a starting value. It binds ONE FIELD, not the whole schema.',
-		],
-		RequiredWhenDeclaration::ANNOTATION => [
-			'value' => 'object',
-			'description' => 'Make the field required only when a condition on another field holds: '
-				. '{field, op, value} or a list of them that must all hold. op is eq, neq, gt, gte, lt, lte, '
-				. 'empty or notEmpty. Every save is refused while the condition holds and the field is empty.',
-		],
-		'table' => ['value' => 'object', 'description' => 'How the field behaves in a table: whether it is one of the default columns.'],
-		'widget' => ['value' => 'string', 'description' => 'Which control a form renders the field with.'],
-		'columns' => [
-			'value' => 'array',
-			'description' => 'The fields of the related rows a form shows as table columns, for an inverse relation edited inline.',
-		],
-		'totals' => ['value' => 'array', 'description' => 'The sums a form shows under the table of related rows, each over one column.'],
-		'addFrom' => [
-			'value' => 'object',
-			'description' => 'The picker that adds a related row prefilled from another schema\'s object, with its field map.',
-		],
-		'defaultBehavior' => ['value' => 'string', 'description' => 'When the declared default is applied: always, or only to a falsy answer.'],
-		'conceptScheme' => [
-			'value' => 'string',
-			'description' => 'The SKOS concept scheme this field takes its choices from, by slug. The concepts are the answers, so '
-				. 'the list is maintained once in the vocabulary register and every schema binding to it follows. A '
-				. 'field carrying both this and an inline enum has two sources, and the scheme is the one that wins.',
-		],
+		PortalPropertyPolicy::KEY => PortalPropertyPolicy::LEVELS,
 	];
 
 	/**
@@ -607,51 +73,12 @@ class PropertyValidatorHandler implements PropertyValidatorHandlerInterface {
 	/**
 	 * @var string A PCRE matching the part after the colon.
 	 */
-	public const LANGUAGE_TAG_PATTERN = '/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/';
-
-	/**
-	 * Keys that are stored and handed on, but not enforced here.
-	 *
-	 * Standard JSON Schema keywords the layer keeps so an imported schema
-	 * round-trips unchanged. They are published with the rest of the
-	 * vocabulary, marked as not enforced, because a contract that hides which
-	 * half it actually checks is the expensive kind of lie.
-	 *
-	 * Any key starting with `x-` is a vendor extension and passes through the
-	 * same way, which is the JSON Schema convention and the reason an app can
-	 * annotate a property without asking us first.
-	 *
-	 * @var array<string, string>
-	 */
-	public const PASSTHROUGH = [
-		'$id' => 'The identifier of this sub-schema.',
-		'$schema' => 'Which JSON Schema draft the author wrote against.',
-		'$comment' => 'A note for whoever reads the schema next.',
-		'comment' => 'A note for whoever reads the schema next.',
-		'examples' => 'Sample answers, shown in the API documentation.',
-		'nullable' => 'The OpenAPI 3.0 spelling of "an empty answer is allowed".',
-		'allOf' => 'Every listed shape has to match. Stored, not enforced here.',
-		'anyOf' => 'At least one listed shape has to match. Stored, not enforced here.',
-		'not' => 'The listed shape must not match. Stored, not enforced here.',
-		'if' => 'The condition of a conditional sub-schema.',
-		'then' => 'The shape that applies when the condition matches.',
-		'else' => 'The shape that applies when the condition does not match.',
-		'contains' => 'At least one list entry has to match this shape.',
-		'prefixItems' => 'The shape of the first entries of a list, in order.',
-		'patternProperties' => 'Nested properties matched by name against a regular expression.',
-		'propertyNames' => 'A shape every nested property name has to match.',
-		'dependentRequired' => 'Which properties become required once this one is answered.',
-		'contentMediaType' => 'The media type of the encoded content.',
-		'contentEncoding' => 'How the content is encoded.',
-		'extends' => 'A reference to the property template this definition builds on. Stored, not resolved here.',
-		'enumNames' => 'Display labels for the enum values, in the same order. An export renders a value through them.',
-		'enumLabels' => 'Display labels for the enum values, in the same order; the older spelling of enumNames.',
-	];
+	public const LANGUAGE_TAG_PATTERN = '/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/D';
 
 	/**
 	 * Valid JSON Schema types
 	 *
-	 * Derived from {@see self::TYPES} so the published vocabulary and the
+	 * Derived from {@see PropertyVocabularyTables::types()} so the published vocabulary and the
 	 * list the save path checks against cannot drift apart.
 	 *
 	 * @var array<string> List of valid JSON Schema types
@@ -661,7 +88,7 @@ class PropertyValidatorHandler implements PropertyValidatorHandlerInterface {
 	/**
 	 * Valid string formats for JSON Schema
 	 *
-	 * Derived from {@see self::STRING_FORMATS}.
+	 * Derived from {@see PropertyVocabularyTables::stringFormats()}.
 	 *
 	 * @var array<string> List of valid string formats
 	 */
@@ -685,15 +112,23 @@ class PropertyValidatorHandler implements PropertyValidatorHandlerInterface {
 	private FilePropertyOptionsValidator $fileOptions;
 
 	/**
+	 * The save-time rules for sourceLanguage and onDelete.
+	 *
+	 * @var PropertyDeleteAndLanguageRules
+	 */
+	private PropertyDeleteAndLanguageRules $deleteAndLanguage;
+
+	/**
 	 * Read the two allowlists off the published vocabulary.
 	 *
 	 * @return void
 	 */
 	public function __construct() {
-		$this->validTypes = array_map('strval', array_keys(self::TYPES));
-		$this->validStringFormats = self::STRING_FORMATS;
+		$this->validTypes = array_map('strval', array_keys(PropertyVocabularyTables::types()));
+		$this->validStringFormats = PropertyVocabularyTables::stringFormats();
 		$this->repeatingGroups = new RepeatingGroupDeclarationValidator();
 		$this->fileOptions = new FilePropertyOptionsValidator();
+		$this->deleteAndLanguage = new PropertyDeleteAndLanguageRules();
 	}//end __construct()
 
 	/**
@@ -710,9 +145,9 @@ class PropertyValidatorHandler implements PropertyValidatorHandlerInterface {
 			array_unique(
 				array_merge(
 					['type'],
-					array_map('strval', array_keys(self::CONSTRAINTS)),
-					array_map('strval', array_keys(self::MODIFIERS)),
-					array_map('strval', array_keys(self::PASSTHROUGH))
+					array_map('strval', array_keys(PropertyVocabularyTables::constraints())),
+					array_map('strval', array_keys(PropertyVocabularyTables::modifiers())),
+					array_map('strval', array_keys(PropertyVocabularyTables::passthrough()))
 				)
 			)
 		);
@@ -892,8 +327,8 @@ class PropertyValidatorHandler implements PropertyValidatorHandlerInterface {
 	 */
 	private function assertModifiers(array $property, string $path): void {
 		$this->assertModifierShapes(property: $property, path: $path);
-		$this->assertSourceLanguage(property: $property, path: $path);
-		$this->assertOnDelete(property: $property, path: $path);
+		$this->deleteAndLanguage->assertSourceLanguage(property: $property, path: $path);
+		$this->deleteAndLanguage->assertOnDelete(property: $property, path: $path);
 		$this->validateSearchProfile(property: $property, path: $path);
 	}//end assertModifiers()
 
@@ -940,7 +375,7 @@ class PropertyValidatorHandler implements PropertyValidatorHandlerInterface {
 	 *                                       would answer one question and hold no state.
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
-	 * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+	 * @spec openspec/specs/semantic-schema-references/spec.md
 	 */
 	private function assertDeclarations(array $property, string $path): void {
 		GeneratedIdentifierDeclaration::fromProperty(property: $property, path: $path);
@@ -948,6 +383,7 @@ class PropertyValidatorHandler implements PropertyValidatorHandlerInterface {
 		ReferenceFilterDeclaration::fromProperty(property: $property, path: $path);
 		ScopedPropertyDeclaration::assert(property: $property, path: $path);
 		PropertySourceDeclaration::assert(property: $property, path: $path);
+		ErrorMessagesDeclaration::assert(property: $property, path: $path);
 		RequiredWhenDeclaration::fromProperty(property: $property, path: $path);
 		PropertyTitles::assert(property: $property, path: $path);
 		// Cross-app-semantic-references: a semantic type no resolver can match is refused at save.
@@ -1194,7 +630,30 @@ class PropertyValidatorHandler implements PropertyValidatorHandlerInterface {
 		}
 
 		$this->assertDisplayFlags(property: $property, path: $path);
+		$this->assertLengthBounds(property: $property, path: $path);
 	}//end assertModifierShapes()
+
+	/**
+	 * Refuse a minLength or maxLength that is present and not a non-negative integer.
+	 *
+	 * A string property's maxLength sizes its database column, so only a whole
+	 * number may be stored.
+	 *
+	 * @param array  $property The property definition.
+	 * @param string $path     The current path in the schema, for the message.
+	 *
+	 * @throws Exception When a length bound is not a non-negative integer.
+	 *
+	 * @return void
+	 */
+	private function assertLengthBounds(array $property, string $path): void {
+		foreach (['minLength', 'maxLength'] as $bound) {
+			$value = ($property[$bound] ?? null);
+			if ($value !== null && (is_int($value) === false || $value < 0)) {
+				throw new Exception("'{$bound}' at '$path' must be a non-negative integer");
+			}
+		}
+	}//end assertLengthBounds()
 
 	/**
 	 * Refuse a visible, hideOnCollection or hideOnForm flag that is present and not a boolean.
@@ -1215,122 +674,6 @@ class PropertyValidatorHandler implements PropertyValidatorHandlerInterface {
 	}//end assertDisplayFlags()
 
 	/**
-	 * Refuse a sourceLanguage on a property that is not translatable, or one that is not a BCP-47 tag.
-	 *
-	 * @param array  $property The property definition to check.
-	 * @param string $path     The current path in the schema, for the message.
-	 *
-	 * @throws Exception When the sourceLanguage modifier is misplaced or malformed.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/runtime-schema-api/spec.md
-	 */
-	private function assertSourceLanguage(array $property, string $path): void {
-		if (array_key_exists('sourceLanguage', $property) === false) {
-			return;
-		}
-
-		if (($property['translatable'] ?? false) !== true) {
-			throw new Exception("'sourceLanguage' at '$path' requires translatable: true");
-		}
-
-		$this->assertLanguageTag(sourceLanguage: $property['sourceLanguage'], path: $path);
-	}//end assertSourceLanguage()
-
-	/**
-	 * Refuse a sourceLanguage that is not a non-empty BCP-47 tag.
-	 *
-	 * The syntax check is basic: 2-3 lowercase letters, then optional
-	 * region or subtag suffixes.
-	 *
-	 * @param mixed  $sourceLanguage The declared source language.
-	 * @param string $path           The current path in the schema, for the message.
-	 *
-	 * @throws Exception When the value is empty, not a string, or not a BCP-47 tag.
-	 *
-	 * @return void
-	 */
-	private function assertLanguageTag(mixed $sourceLanguage, string $path): void {
-		if (is_string($sourceLanguage) === false || $sourceLanguage === '') {
-			throw new Exception("'sourceLanguage' at '$path' must be a non-empty string");
-		}
-
-		if (preg_match('/^[a-z]{2,3}(-[a-zA-Z0-9]{2,8})*$/', $sourceLanguage) !== 1) {
-			throw new Exception(
-				"'sourceLanguage' at '$path' is not a valid BCP-47 language tag: '$sourceLanguage'"
-			);
-		}
-	}//end assertLanguageTag()
-
-	/**
-	 * Refuse an onDelete outside a relation, outside the known actions, or other than RESTRICT on a reference by key.
-	 *
-	 * A reference by key only refuses: the other actions rewrite or delete by
-	 * uuid and would act on the wrong value. An empty referenceKey or the
-	 * literal `uuid` is a plain uuid reference, read the way the delete reads it.
-	 *
-	 * @param array  $property The property definition to check.
-	 * @param string $path     The current path in the schema, for the message.
-	 *
-	 * @throws Exception When the onDelete action is not allowed here.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/runtime-schema-api/spec.md
-	 */
-	private function assertOnDelete(array $property, string $path): void {
-		if (($property['onDelete'] ?? null) === null) {
-			return;
-		}
-
-		if ($this->isRelation(property: $property) === false) {
-			throw new Exception("'onDelete' at '$path' is only valid on relation properties with '\$ref' or 'referenceSchema'");
-		}
-
-		$this->assertOnDeleteAction(property: $property, path: $path);
-	}//end assertOnDelete()
-
-	/**
-	 * Refuse an onDelete action other than RESTRICT on a reference by key, or outside the known actions.
-	 *
-	 * @param array  $property The relation property definition.
-	 * @param string $path     The current path in the schema, for the message.
-	 *
-	 * @throws Exception When the action is not allowed.
-	 *
-	 * @return void
-	 */
-	private function assertOnDeleteAction(array $property, string $path): void {
-		$upperValue = strtoupper((string)$property['onDelete']);
-		if ((new ReferenceKey())->keyOf(property: $property) !== null && $upperValue !== 'RESTRICT') {
-			throw new Exception("'referenceKey' at '$path' is only valid with onDelete RESTRICT");
-		}
-
-		if (in_array($upperValue, self::ON_DELETE_ACTIONS, true) === false) {
-			$validList = implode(', ', self::ON_DELETE_ACTIONS);
-			throw new Exception("Invalid onDelete value '{$property['onDelete']}' at '$path'. Must be one of: {$validList}");
-		}
-	}//end assertOnDeleteAction()
-
-	/**
-	 * Whether the property, or its items, references another schema.
-	 *
-	 * @param array $property The property definition.
-	 *
-	 * @return bool True when a `$ref` or `referenceSchema` is declared.
-	 */
-	private function isRelation(array $property): bool {
-		$items = ($property['items'] ?? null);
-		if (is_array($items) === false) {
-			$items = [];
-		}
-
-		return isset($property['$ref']) === true || isset($items['$ref']) === true
-			|| isset($property['referenceSchema']) === true || isset($items['referenceSchema']) === true;
-	}//end isRelation()
-
-	/**
 	 * Refuse an unknown match type or input control, naming the property.
 	 *
 	 * @param array  $property The property definition to check.
@@ -1344,7 +687,7 @@ class PropertyValidatorHandler implements PropertyValidatorHandlerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function validateSearchProfile(array $property, string $path): void {
 		foreach (self::CLOSED_MODIFIER_VALUES as $key => $allowed) {
@@ -1381,6 +724,7 @@ class PropertyValidatorHandler implements PropertyValidatorHandlerInterface {
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
+	#[\Override]
 	public function validateProperties(array $properties, string $path = ''): bool {
 		foreach ($properties as $propertyName => $property) {
 			if (is_array($property) === false) {
@@ -1412,7 +756,7 @@ class PropertyValidatorHandler implements PropertyValidatorHandlerInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) `fromProperty()` is a named constructor on a value object.
 	 *
-	 * @spec openspec/changes/modelling-required-when-enforced/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function assertRequiredWhenFieldsDeclared(array $properties): void {
 		$declared = array_map('strval', array_keys($properties));

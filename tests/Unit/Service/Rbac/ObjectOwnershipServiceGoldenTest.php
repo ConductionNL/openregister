@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Service\Rbac\OwnershipReassignment;
 use OCA\OpenRegister\Service\Rbac\OwnedRecord;
 use InvalidArgumentException;
@@ -61,58 +62,52 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use Throwable;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\ObjectOwnershipService
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationAssignment
- * @uses \OCA\OpenRegister\Service\Rbac\GrantCaller
- * @uses \OCA\OpenRegister\Service\Rbac\GrantManageGuard
- * @uses \OCA\OpenRegister\Service\Rbac\GrantedPrincipal
- * @uses \OCA\OpenRegister\Service\Rbac\ObjectLookup
- * @uses \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
- * @uses \OCA\OpenRegister\Service\Rbac\OwnedRecord
- * @uses \OCA\OpenRegister\Service\Rbac\OwnerAssignment
- * @uses \OCA\OpenRegister\Service\Rbac\OwnershipCascade
- * @uses \OCA\OpenRegister\Service\Rbac\OwnershipGuards
- * @uses \OCA\OpenRegister\Service\Rbac\OwnershipHandover
- * @uses \OCA\OpenRegister\Service\Rbac\OwnershipLog
- * @uses \OCA\OpenRegister\Service\Rbac\OwnershipReassignment
- * @uses \OCA\OpenRegister\Service\Rbac\OwnershipSources
- * @uses \OCA\OpenRegister\Service\Rbac\OwnershipWriters
- * @uses \OCA\OpenRegister\Service\Rbac\PrincipalDirectory
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\RegisterSchema
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses   \OCA\OpenRegister\Service\Rbac\AuthorizationAssignment
- * @uses   \OCA\OpenRegister\Service\Rbac\GrantCaller
- * @uses   \OCA\OpenRegister\Service\Rbac\GrantManageGuard
- * @uses   \OCA\OpenRegister\Service\Rbac\GrantedPrincipal
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectLookup
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
- * @uses   \OCA\OpenRegister\Service\Rbac\OwnedRecord
- * @uses   \OCA\OpenRegister\Service\Rbac\OwnerAssignment
- * @uses   \OCA\OpenRegister\Service\Rbac\OwnershipCascade
- * @uses   \OCA\OpenRegister\Service\Rbac\OwnershipGuards
- * @uses   \OCA\OpenRegister\Service\Rbac\OwnershipHandover
- * @uses   \OCA\OpenRegister\Service\Rbac\OwnershipLog
- * @uses   \OCA\OpenRegister\Service\Rbac\OwnershipReassignment
- * @uses   \OCA\OpenRegister\Service\Rbac\OwnershipSources
- * @uses   \OCA\OpenRegister\Service\Rbac\OwnershipWriters
- * @uses   \OCA\OpenRegister\Service\Rbac\PrincipalDirectory
- * @uses   \OCA\OpenRegister\Service\SystemOperationContext
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ObjectOwnershipService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AuthorizationAssignment::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantManageGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantedPrincipal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectScopeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnedRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnerAssignment::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipCascade::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipHandover::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipLog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipReassignment::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipWriters::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PrincipalDirectory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChange::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\OwnerGroupWriter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipBulkReassigner::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipCaller::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipCascader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipChildReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipFamilyRights::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipHandoverNotifier::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipPreviousOwnerNotice::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipTransferLink::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipVerdicts::class)]
 final class ObjectOwnershipServiceGoldenTest extends TestCase {
 
 	private IUserSession $userSession;
@@ -158,7 +153,7 @@ final class ObjectOwnershipServiceGoldenTest extends TestCase {
 		$this->userManager->method('userExists')->willReturnCallback(
 			static fn (string $uid) => in_array($uid, $knownUsers, true)
 		);
-		$this->auditTrailMapper->method('createAuditTrail')->willReturn($this->createMock(AuditTrail::class));
+		$this->auditTrailMapper->method('recordChange')->willReturn(new AuditTrail());
 
 		$notices      = &$this->notices;
 		$this->notificationManager->method('createNotification')->willReturnCallback(
@@ -218,6 +213,8 @@ final class ObjectOwnershipServiceGoldenTest extends TestCase {
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->groupManager->method('getUserGroupIds')->willReturn($groups);
+		// Nextcloud's own administrator check, as it answers inside allowed_admin_ranges.
+		$this->groupManager->method('isAdmin')->willReturn(in_array('admin', $groups, true));
 	}//end signIn()
 
 	/**
@@ -294,8 +291,9 @@ final class ObjectOwnershipServiceGoldenTest extends TestCase {
 		$service = $this->service();
 		$this->signIn('root', ['admin']);
 
-		$this->magicMapper->method('findAcrossAllSources')->willReturnCallback(
-			function (string|int $identifier) {
+		$this->magicMapper->method('findAcross')->willReturnCallback(
+			function (MagicIdentifierFind $find) {
+				$identifier = $find->identifier;
 				return match ($identifier) {
 					'gone' => throw new RuntimeException('Object not found'),
 					'no-register' => ['object' => $this->record('no-register', 'alice'), 'register' => null, 'schema' => new Schema()],
@@ -359,8 +357,9 @@ final class ObjectOwnershipServiceGoldenTest extends TestCase {
 			}
 		);
 
-		$this->magicMapper->method('findAcrossAllSources')->willReturnCallback(
-			function (string|int $identifier) {
+		$this->magicMapper->method('findAcross')->willReturnCallback(
+			function (MagicIdentifierFind $find) {
+				$identifier = $find->identifier;
 				return match ($identifier) {
 					'unowned' => ['object' => $this->record('unowned', null), 'register' => new Register(), 'schema' => new Schema()],
 					'empty-owner' => ['object' => $this->record('empty-owner', ''), 'register' => new Register(), 'schema' => new Schema()],
@@ -372,7 +371,7 @@ final class ObjectOwnershipServiceGoldenTest extends TestCase {
 
 		// No session: a system operation, the actor falls back to the new owner.
 		$this->userSession->method('getUser')->willReturn(null);
-		$outcome = SystemOperationContext::run(
+		$outcome = (new SystemOperationContext())->run(
 			fn () => $service->reassign(['unowned', 'empty-owner', 'departed', 'untitled'], new OwnershipReassignment('carol', true))
 		);
 
@@ -402,7 +401,7 @@ final class ObjectOwnershipServiceGoldenTest extends TestCase {
 	public function testCascadeChildReadFailureLeavesNoChildren(): void {
 		$service = $this->service();
 		$this->signIn('root', ['admin']);
-		$this->magicMapper->method('findAcrossAllSources')->willReturn(
+		$this->magicMapper->method('findAcross')->willReturn(
 			['object' => $this->record('parent', 'alice'), 'register' => new Register(), 'schema' => new Schema()]
 		);
 		$this->magicMapper->expects($this->once())->method('findByRelationUsingRelationsColumn')

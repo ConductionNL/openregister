@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -6,6 +6,7 @@
  *
  * @spec exclude Unit test of the client-side pager.
  */
+
 import { mount } from '@vue/test-utils'
 import PaginationComponent from './PaginationComponent.vue'
 
@@ -14,7 +15,8 @@ jest.mock('@nextcloud/vue', () => ({
 		name: 'NcButton',
 		props: ['disabled', 'variant'],
 		emits: ['click'],
-		template: '<button :disabled="disabled" :data-variant="variant" @click="$emit(\'click\')"><slot /></button>',
+		template:
+			'<button :disabled="disabled" :data-variant="variant" @click="$emit(\'click\')"><slot /></button>',
 	},
 	NcSelect: {
 		name: 'NcSelect',
@@ -36,7 +38,9 @@ function mountPager(props) {
 		global: {
 			mocks: {
 				t: (app, text, vars = {}) =>
-					text.replace(/{(\w+)}/g, (m, key) => (key in vars ? vars[key] : m)),
+					text.replace(/{(\w+)}/g, (m, key) =>
+						key in vars ? vars[key] : m,
+					),
 			},
 		},
 	})
@@ -122,7 +126,9 @@ describe('PaginationComponent', () => {
 		const select = known.findComponent({ name: 'NcSelect' })
 		expect(select.props('modelValue')).toEqual({ value: 50, label: '50' })
 		const unknown = mountPager({ totalPages: 2, currentPageSize: 7 })
-		expect(unknown.findComponent({ name: 'NcSelect' }).props('modelValue')).toEqual({
+		expect(
+			unknown.findComponent({ name: 'NcSelect' }).props('modelValue'),
+		).toEqual({
 			value: 20,
 			label: '20',
 		})

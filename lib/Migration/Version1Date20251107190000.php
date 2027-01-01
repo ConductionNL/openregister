@@ -44,35 +44,29 @@ class Version1Date20251107190000 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null The modified schema or null
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
 		 */
 
 		$schema = $schemaClosure();
-		$updated = false;
-
-		if ($schema->hasTable('openregister_organisations') === true) {
-			$table = $schema->getTable('openregister_organisations');
-
-			// Remove is_default column if it exists.
-			if ($table->hasColumn('is_default') === false) {
-				$output->info(message: 'ℹ️  is_default column does not exist in organisations table');
-				return $schema;
-			}
-
-			$table->dropColumn('is_default');
-			$output->info(message: '✅ Removed is_default column from organisations table');
-			$updated = true;
-		}
 
 		if ($schema->hasTable('openregister_organisations') === false) {
 			$output->warning(message: '⚠️  openregister_organisations table does not exist');
-		}
-
-		if ($updated === false) {
 			return $schema;
 		}
+
+		$table = $schema->getTable('openregister_organisations');
+
+		// Remove is_default column if it exists.
+		if ($table->hasColumn('is_default') === false) {
+			$output->info(message: 'ℹ️  is_default column does not exist in organisations table');
+			return $schema;
+		}
+
+		$table->dropColumn('is_default');
+		$output->info(message: '✅ Removed is_default column from organisations table');
 
 		return $schema;
 	}//end changeSchema()
@@ -86,6 +80,7 @@ class Version1Date20251107190000 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		$output->info(message: '✅ Migration complete - is_default column removed from organisations table');
 		$output->info(message: '   Default organisation is now managed via configuration');

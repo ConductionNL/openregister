@@ -46,6 +46,24 @@ final class SearchPageRun {
 	public array $countQuery = [];
 
 	/**
+	 * The chunk-only owners of a `_content_search`, one group per table (register, schema, uuids).
+	 *
+	 * They are not in the metadata arm, so the facets count them separately (#4039).
+	 *
+	 * @var array<int, array{register: int, schema: int, uuids: array<int, string>}>
+	 */
+	public array $chunkArmGroups = [];
+
+	/**
+	 * The search term as the dictionary expanded it, one group of alternatives per word (#4038).
+	 *
+	 * Empty when the dictionary left the term as typed; the chunk arm then searches the term itself.
+	 *
+	 * @var array<int, array<int, string>>
+	 */
+	public array $termGroups = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param array<string, mixed>       $query   The search query.

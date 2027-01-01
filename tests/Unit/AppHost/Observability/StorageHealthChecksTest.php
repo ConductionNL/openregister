@@ -27,13 +27,14 @@ use OCA\OpenRegister\AppHost\Observability\StorageHealthChecks;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
 use OCP\ITempManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * StorageHealthChecks.
- *
- * @covers \OCA\OpenRegister\AppHost\Observability\StorageHealthChecks
  */
+#[CoversClass(\OCA\OpenRegister\AppHost\Observability\StorageHealthChecks::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class StorageHealthChecksTest extends TestCase {
 
 	private function checks(?IDBConnection $db = null, ?ITempManager $temp = null): StorageHealthChecks {

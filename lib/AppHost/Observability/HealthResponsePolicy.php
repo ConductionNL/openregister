@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\AppHost\Observability;
  *
  * @psalm-immutable
  *
- * @spec openspec/changes/apphost-observability-engine/tasks.md#task-1.2
+ * @spec openspec/specs/apphost-observability/spec.md
  */
 final readonly class HealthResponsePolicy {
 	/**
@@ -37,10 +37,14 @@ final readonly class HealthResponsePolicy {
 	 *
 	 * @param string $statusCodePolicy adr006|always200.
 	 * @param bool $cors Emit CORS headers when true.
+	 * @param bool $upFollowsHealth The `up` gauge reports 0 unless health is "ok".
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public string $statusCodePolicy = ObservabilityManifest::POLICY_ADR006,
 		public bool $cors = false,
+		public bool $upFollowsHealth = false,
 	) {
 	}//end __construct()
 }//end class

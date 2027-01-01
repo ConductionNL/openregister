@@ -39,7 +39,6 @@ final class ObjectSearchServices {
 	 * @param SearchQueryHandler             $searchQueryHandler Handler for search query operations.
 	 * @param QueryHandler                   $queryHandler       Handler for query operations.
 	 * @param FacetHandler                   $facetHandler       Handler for facet operations.
-	 * @param PerformanceOptimizationHandler $perfOptHandler     Handler for performance optimization.
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md
 	 */
@@ -47,7 +46,6 @@ final class ObjectSearchServices {
 		public readonly SearchQueryHandler $searchQueryHandler,
 		public readonly QueryHandler $queryHandler,
 		public readonly FacetHandler $facetHandler,
-		public readonly PerformanceOptimizationHandler $perfOptHandler,
 	) {
 	}//end __construct()
 }//end class

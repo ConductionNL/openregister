@@ -7,7 +7,7 @@
   so what it shows is what an import does. Runs 400 ms after the last change;
   an answer to an older request is dropped when a newer one is on its way.
 
-  @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
+  @spec openspec/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
   SPDX-License-Identifier: EUPL-1.2
   SPDX-FileCopyrightText: 2026 Conduction B.V.
 -->
@@ -166,7 +166,11 @@ export default {
 		 */
 		sampleColumns() {
 			return [
-				{ key: 'id', label: t('openregister', 'Source column'), cellClass: 'cn-cell--wrap' },
+				{
+					key: 'id',
+					label: t('openregister', 'Source column'),
+					cellClass: 'cn-cell--wrap',
+				},
 				{ key: 'value', label: t('openregister', 'Sample value') },
 			]
 		},
@@ -187,8 +191,16 @@ export default {
 		 */
 		fieldColumns() {
 			return [
-				{ key: 'name', label: t('openregister', 'Field'), cellClass: 'cn-cell--wrap' },
-				{ key: 'value', label: t('openregister', 'Value'), cellClass: 'cn-cell--wrap' },
+				{
+					key: 'name',
+					label: t('openregister', 'Field'),
+					cellClass: 'cn-cell--wrap',
+				},
+				{
+					key: 'value',
+					label: t('openregister', 'Value'),
+					cellClass: 'cn-cell--wrap',
+				},
 			]
 		},
 
@@ -199,10 +211,10 @@ export default {
 		 */
 		problemColumns() {
 			return [
-				{ key: 'source', label: t('openregister', 'Source column'), cellClass: 'cn-cell--wrap' },
-				{ key: 'target', label: t('openregister', 'Target field'), cellClass: 'cn-cell--wrap' },
-				{ key: 'message', label: t('openregister', 'Problem'), cellClass: 'cn-cell--wrap' },
-			]
+				['source', t('openregister', 'Source column')],
+				['target', t('openregister', 'Target field')],
+				['message', t('openregister', 'Problem')],
+			].map(([key, label]) => ({ key, label, cellClass: 'cn-cell--wrap' }))
 		},
 
 		/**
@@ -211,7 +223,10 @@ export default {
 		 * @return {Array<object>} The rows.
 		 */
 		problemRows() {
-			return (this.result?.errors || []).map((problem, id) => ({ ...problem, id }))
+			return (this.result?.errors || []).map((problem, id) => ({
+				...problem,
+				id,
+			}))
 		},
 
 		/**
@@ -219,7 +234,7 @@ export default {
 		 *
 		 * @return {Array<{name: string, value: string}>} The fields.
 		 *
-		 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
+		 * @spec openspec/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
 		 */
 		resultFields() {
 			return Object.entries(this.result?.data || {}).map(([name, value]) => ({
@@ -238,7 +253,7 @@ export default {
 		 *
 		 * @param {object|null} definition The new definition.
 		 *
-		 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
+		 * @spec openspec/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
 		 */
 		definition(definition) {
 			if (definition === null) {
@@ -258,7 +273,7 @@ export default {
 		/**
 		 * Forget the last result and drop any request still on its way.
 		 *
-		 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
+		 * @spec openspec/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
 		 */
 		clear() {
 			clearTimeout(this.timer)
@@ -274,7 +289,7 @@ export default {
 		 * @param {string} column The source column.
 		 * @param {string} value The value.
 		 *
-		 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
+		 * @spec openspec/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
 		 */
 		setValue(column, value) {
 			this.sample = { ...this.sample, [column]: value }
@@ -284,7 +299,7 @@ export default {
 		/**
 		 * Test once the user stops typing, if there is anything to test.
 		 *
-		 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
+		 * @spec openspec/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
 		 */
 		schedule() {
 			clearTimeout(this.timer)
@@ -302,42 +317,80 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
+		 * @spec openspec/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
 		 */
 		async run() {
 			clearTimeout(this.timer)
-			if (!this.definition) {
+			if (!this.definition) return
+			const sequence = this.startRun()
+			try {
+				const row = sampleRowFrom(this.columns, this.sample)
+				this.showResult(sequence, await previewPack(this.definition, [row]))
+			} catch (error) {
+				this.showRunError(sequence, error)
+			} finally {
+				this.endRun(sequence)
+			}
+		},
+
+		/**
+		 * Number a new test and mark the panel busy.
+		 *
+		 * @return {number} The new test's sequence number.
+		 * @spec openspec/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
+		 */
+		startRun() {
+			this.runSequence += 1
+			this.running = true
+			return this.runSequence
+		},
+
+		/**
+		 * Clear the busy mark, unless a newer test has started since.
+		 *
+		 * @param {number} sequence The test that finished.
+		 * @spec openspec/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
+		 */
+		endRun(sequence) {
+			if (sequence === this.runSequence) {
+				this.running = false
+			}
+		},
+
+		/**
+		 * Show the mapped first row, unless a newer test has started since.
+		 *
+		 * @param {number} sequence The test this result belongs to.
+		 * @param {Array<object>} rows The mapped rows.
+		 * @spec openspec/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
+		 */
+		showResult(sequence, rows) {
+			if (sequence !== this.runSequence) {
 				return
 			}
-			this.runSequence += 1
-			const sequence = this.runSequence
-			const row = sampleRowFrom(this.columns, this.sample)
-			this.running = true
-			try {
-				const rows = await previewPack(this.definition, [row])
-				if (sequence !== this.runSequence) {
-					return
-				}
-				const first = rows[0] || {}
-				this.result = {
-					data: first.data || {},
-					errors: Array.isArray(first.errors) ? first.errors : [],
-				}
-				this.runError = null
-			} catch (error) {
-				if (sequence !== this.runSequence) {
-					return
-				}
-				this.result = null
-				this.runError = explainError(
-					error,
-					t('openregister', 'The test could not run.'),
-				)
-			} finally {
-				if (sequence === this.runSequence) {
-					this.running = false
-				}
+			const first = rows[0] || {}
+			this.result = {
+				data: first.data || {},
+				errors: Array.isArray(first.errors) ? first.errors : [],
 			}
+			this.runError = null
+		},
+
+		/**
+		 * Show why the test failed, unless a newer test has started since.
+		 *
+		 * @param {number} sequence The test this failure belongs to.
+		 * @param {Error} error The failure.
+		 * @spec openspec/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
+		 */
+		showRunError(sequence, error) {
+			if (sequence !== this.runSequence) {
+				return
+			}
+			this.result = null
+			this.runError = explainError(error, {
+				fallback: t('openregister', 'The test could not run.'),
+			})
 		},
 	},
 }

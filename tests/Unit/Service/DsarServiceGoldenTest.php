@@ -12,13 +12,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
-use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapper;
 use OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard;
 use OCA\OpenRegister\Service\DsarGuards;
 use OCA\OpenRegister\Service\DsarService;
+use OCA\OpenRegister\Service\DsarObjectAccess;
 use OCA\OpenRegister\Service\DsarStores;
 use OCA\OpenRegister\Service\DsarSubjectQuery;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -30,6 +32,8 @@ use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -42,15 +46,15 @@ use Throwable;
  * Every query-builder call, object load and update (with the stamped deletion and
  * processing activity), refusal and log line, and the returned summary, per case,
  * in fixtures/dsar-service-golden.json. Set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Service\DsarService
- * @covers \OCA\OpenRegister\Service\DsarErasureRun
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Verwerkingsactiviteit
- * @uses \OCA\OpenRegister\Service\DsarGuards
- * @uses \OCA\OpenRegister\Service\DsarStores
- * @uses \OCA\OpenRegister\Service\DsarSubjectQuery
  */
+#[CoversClass(\OCA\OpenRegister\Service\DsarService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\DsarErasureRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ProcessingActivity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DsarGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DsarStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DsarSubjectQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DsarObjectAccess::class)]
 class DsarServiceGoldenTest extends TestCase {
 
 	/**
@@ -86,6 +90,7 @@ class DsarServiceGoldenTest extends TestCase {
 			'erase config throws' => [['call' => 'erase', 'subject' => 'a@b.nl', 'activity' => 'throw', 'rows' => [$rows[0]]]],
 			'erase dry run' => [['call' => 'erase', 'subject' => 'a@b.nl', 'dryRun' => true, 'rows' => $rows]],
 			'erase nothing' => [['call' => 'erase', 'subject' => 'a@b.nl', 'rows' => []]],
+			'erase wildcard subject' => [['call' => 'erase', 'subject' => '%@%', 'rows' => []]],
 			'erase only clean' => [['call' => 'erase', 'subject' => 'a@b.nl', 'rows' => [$rows[0], $rows[2]]]],
 			'erase withheld only' => [['call' => 'erase', 'subject' => 'a@b.nl', 'rows' => [$rows[0], $rows[4]]]],
 			'rectify' => [['call' => 'rectify', 'id' => 10, 'changes' => ['name' => 'Bea', 'new' => 1]]],
@@ -94,6 +99,27 @@ class DsarServiceGoldenTest extends TestCase {
 		];
 	}//end cases()
 
+	/**
+	 * Every find, erase and rectify case matches its recording.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#erasure-supports-dry-run
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#find-returns-one-envelope-per-matched-object
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#like-wildcards-in-the-subject-are-escaped
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-dry-run-erase-returns-matches-without-writing
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-erase-soft-deletes-with-vergetelheid-metadata
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-rectification-merges-changes-and-attributes-the-activity
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-unresolved-activity-does-not-block-the-write
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-a-missing-object-yields-a-null-result-not-an-error
+	 *
+	 * @param array<string, mixed> $case The call and its inputs.
+	 *
+	 * @return void
+	 */
 	#[DataProvider('cases')]
 	public function testDsarMatchesGolden(array $case): void {
 		$this->log = [];
@@ -133,27 +159,28 @@ class DsarServiceGoldenTest extends TestCase {
 		$db->method('escapeLikeParameter')->willReturnCallback(fn (string $p) => addcslashes($p, '\\%_'));
 		$db->method('getQueryBuilder')->willReturnCallback(fn () => $this->queryBuilder($case));
 
-		$objects = $this->createMock(MagicMapper::class);
-		$objects->method('find')->willReturnCallback(
-			function ($identifier, ...$rest) {
-				$this->log[] = ['find', $identifier];
-				if ($identifier === 'gone' || $identifier === 13) {
-					throw new DoesNotExistException('none');
-				}
-
-				if ($identifier === 'broken') {
-					throw new RuntimeException('db down');
-				}
-
-				$object = new ObjectEntity();
-				$object->setUuid(is_string($identifier) === true ? $identifier : 'by-id-' . $identifier);
-				$object->setRegister('1');
-				$object->setSchema('2');
-				$object->setObject(['name' => 'Ann', 'email' => 'a@b.nl']);
-				return $object;
+		// The system read is the same find(): no register or schema, no deleted rows, RBAC and multitenancy off.
+		$find = function ($identifier, ...$rest) {
+			$this->log[] = ['find', $identifier];
+			if ($identifier === 'gone' || $identifier === 13) {
+				throw new DoesNotExistException('none');
 			}
-		);
-		$objects->method('update')->willReturnCallback(
+
+			if ($identifier === 'broken') {
+				throw new RuntimeException('db down');
+			}
+
+			$object = new ObjectEntity();
+			$object->setUuid(is_string($identifier) === true ? $identifier : 'by-id-' . $identifier);
+			$object->setRegister('1');
+			$object->setSchema('2');
+			$object->setObject(['name' => 'Ann', 'email' => 'a@b.nl']);
+			return $object;
+		};
+		$objects = $this->createMock(ObjectReaderInterface::class);
+		$objects->method('findUnscoped')->willReturnCallback(fn ($identifier) => $find($identifier, null, null, false, false, false));
+		$writer = $this->createMock(ObjectWriterInterface::class);
+		$writer->method('update')->willReturnCallback(
 			function (ObjectEntity $entity) {
 				$this->log[] = ['update', $entity->getUuid(), $entity->getDeleted(), $entity->getProcessingActivityId(), $entity->getObject()];
 				if ($entity->getUuid() === 'readonly' || $entity->getUuid() === 'by-id-15') {
@@ -164,7 +191,7 @@ class DsarServiceGoldenTest extends TestCase {
 			}
 		);
 
-		$activities = $this->createMock(VerwerkingsactiviteitMapper::class);
+		$activities = $this->createMock(ProcessingActivityMapper::class);
 		$activities->method('resolveReference')->willReturnCallback(
 			function (string $reference) {
 				$this->log[] = ['resolveReference', $reference];
@@ -172,7 +199,7 @@ class DsarServiceGoldenTest extends TestCase {
 					return null;
 				}
 
-				$activity = new Verwerkingsactiviteit();
+				$activity = new ProcessingActivity();
 				$activity->setUuid('act-' . $reference);
 				return $activity;
 			}
@@ -214,7 +241,7 @@ class DsarServiceGoldenTest extends TestCase {
 		}
 
 		return new DsarService(
-			stores: new DsarStores(db: $db, objectMapper: $objects, vrwMapper: $activities, appConfig: $config),
+			stores: new DsarStores(db: $db, access: new DsarObjectAccess(objects: $objects, writer: $writer), vrwMapper: $activities, appConfig: $config),
 			guards: new DsarGuards(userSession: $session, groupManager: $groups, archivalGuard: $guard),
 			logger: $logger
 		);

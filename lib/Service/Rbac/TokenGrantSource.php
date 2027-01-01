@@ -29,19 +29,24 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use OCA\OpenRegister\Exception\TokenRateLimitExceededException;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConsumerTokenGrantBinderInterface;
+use OCA\OpenRegister\Kernel\Contracts\CurrentTokenGrantInterface;
+use OCP\ICacheFactory;
+
 /**
  * The grant in force for the current request.
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
-class TokenGrantSource {
+class TokenGrantSource implements CurrentTokenGrantInterface, ConsumerTokenGrantBinderInterface {
 
 	/**
 	 * The grant in force, when one is.
@@ -64,12 +69,32 @@ class TokenGrantSource {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function bind(?TokenGrant $grant): void {
 		$this->grant = $grant;
 		$this->bound = true;
 	}//end bind()
+
+	/**
+	 * Bind a Consumer's grant and count it against its own rate limit.
+	 *
+	 * @param array<string, mixed>|null $storedAuthorization The Consumer's configuration.
+	 * @param string                    $tokenId             Which Consumer this is.
+	 * @param ICacheFactory|null        $cacheFactory        Distributed cache, null to skip the rate limit.
+	 * @param int                       $now                 Current Unix time.
+	 *
+	 * @return void
+	 *
+	 * @throws TokenRateLimitExceededException When the grant's rate limit is spent.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md
+	 */
+	#[\Override]
+	public function bindConsumerGrant(?array $storedAuthorization, string $tokenId, ?ICacheFactory $cacheFactory, int $now): void {
+		$grant = $this->bindFromConsumer(storedAuthorization: $storedAuthorization, tokenId: $tokenId);
+		$this->refuseOverGrantLimit(grant: $grant, cacheFactory: $cacheFactory, now: $now);
+	}//end bindConsumerGrant()
 
 	/**
 	 * Bind from a Consumer's stored authorization configuration.
@@ -79,7 +104,7 @@ class TokenGrantSource {
 	 *
 	 * @return TokenGrant|null The grant that was bound.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function bindFromConsumer(?array $storedAuthorization, string $tokenId): ?TokenGrant {
 		$stored = null;
@@ -87,7 +112,7 @@ class TokenGrantSource {
 			$stored = ($storedAuthorization[TokenGrant::KEY] ?? null);
 		}
 
-		$grant = TokenGrant::fromStored(stored: $stored, tokenId: $tokenId);
+		$grant = StoredTokenGrant::read(stored: $stored, tokenId: $tokenId);
 		$this->bind(grant: $grant);
 
 		return $grant;
@@ -98,18 +123,85 @@ class TokenGrantSource {
 	 *
 	 * @return TokenGrant|null The grant.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function current(): ?TokenGrant {
 		return $this->grant;
 	}//end current()
 
 	/**
+	 * The id of the token whose grant is bound to this request, or null when no
+	 * grant with an id is bound (an interactive session or an ungranted token).
+	 *
+	 * @return string|null The token id, or null.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#requirement-the-effective-grant-is-visible-and-writes-name-the-token
+	 */
+	#[\Override]
+	public function currentTokenId(): ?string {
+		if ($this->grant === null || $this->grant->tokenId === '') {
+			return null;
+		}
+
+		return $this->grant->tokenId;
+	}//end currentTokenId()
+
+	/**
+	 * Count this call against the grant's own rate limit, refusing it when over.
+	 *
+	 * Counted at the moment the credential is accepted, before the request acts
+	 * as the consumer's user, so a call over the limit never runs. A grant
+	 * without a limit, or an instance without a distributed cache, counts and
+	 * refuses nothing.
+	 *
+	 * @param TokenGrant|null    $grant        The grant just bound, or null.
+	 * @param ICacheFactory|null $cacheFactory The cache the counter lives in, or null.
+	 * @param int                $now          The current time (unix seconds).
+	 *
+	 * @return void
+	 *
+	 * @throws TokenRateLimitExceededException When the call is over the grant's limit.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#scenario-one-runaway-integration-does-not-take-the-balie-down
+	 */
+	public function refuseOverGrantLimit(TokenGrant|null $grant, ICacheFactory|null $cacheFactory, int $now): void {
+		if ($grant === null || $grant->rateLimit === null || $cacheFactory === null) {
+			return;
+		}
+
+		$outcome = (new TokenGrantRateLimiter(cacheFactory: $cacheFactory))->consume(grant: $grant, now: $now);
+		if (self::isOverLimit(outcome: $outcome) === false) {
+			return;
+		}
+
+		throw new TokenRateLimitExceededException(
+			limit: $outcome['limit'],
+			window: TokenGrantRateLimiter::WINDOW_SECONDS,
+			retryAfter: ($outcome['resetAt'] - $now)
+		);
+	}//end refuseOverGrantLimit()
+
+	/**
+	 * Whether a counted call is over its grant's limit.
+	 *
+	 * @param array{allowed: bool, limit: int, remaining: int, resetAt: int}|null $outcome The count, or null when nothing was counted.
+	 *
+	 * @return bool True when the call was counted and is not allowed.
+	 *
+	 * @psalm-assert-if-true array{allowed: bool, limit: int, remaining: int, resetAt: int} $outcome
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#scenario-one-runaway-integration-does-not-take-the-balie-down
+	 */
+	private static function isOverLimit(array|null $outcome): bool {
+		return $outcome !== null && $outcome['allowed'] === false;
+	}//end isOverLimit()
+
+	/**
 	 * Whether a machine principal was bound for this request.
 	 *
 	 * @return bool True when one was.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function isBound(): bool {
 		return $this->bound;
@@ -143,7 +235,7 @@ class TokenGrantSource {
 	 *
 	 * @return mixed Whatever the callable returns.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function runWithoutGrant(callable $operation) {

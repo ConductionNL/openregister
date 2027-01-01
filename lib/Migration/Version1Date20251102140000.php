@@ -24,7 +24,6 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
@@ -36,10 +35,38 @@ use OCP\Migration\SimpleMigrationStep;
  * - Views can be made public to share with others
  * - Views can be set as default for a user
  * - Configuration includes registers, schemas, filters, and facets
+ *
+ * @spec openspec/specs/saved-search-views/spec.md
  */
 class Version1Date20251102140000 extends SimpleMigrationStep {
 	/**
+	 * The file that describes the views table.
+	 *
+	 * @var string
+	 */
+	private const TABLE_FILE = __DIR__ . '/views-table.json';
+
+	/**
+	 * What the migration reports once it created the table.
+	 *
+	 * @var list<string>
+	 */
+	private const CREATED_MESSAGES = [
+		'✅ Created openregister_views table',
+		'🎯 Views system now supports:',
+		'   • Saving reusable query filters',
+		'   • Multi-register and multi-schema constraints',
+		'   • Public and private views',
+		'   • Favorite views per user',
+		'   • Search terms, facets, and filters',
+		'   • Future: Expose views as API endpoints',
+	];
+
+	/**
 	 * Create views table
+	 *
+	 * A view has a uuid for external references, a name, description and owner, public and default
+	 * flags, its query parameters as JSON and the users who favoured it.
 	 *
 	 * @param IOutput $output Migration output interface
 	 * @param Closure $schemaClosure Schema closure
@@ -47,156 +74,23 @@ class Version1Date20251102140000 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null Updated schema
 	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
+	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
-
 		$output->info(message: '🔧 Creating views table...');
 
-		if ($schema->hasTable('openregister_views') === false) {
-			$table = $schema->createTable('openregister_views');
-
-			// Primary key.
-			$table->addColumn(
-				'id',
-				Types::INTEGER,
-				[
-					'autoincrement' => true,
-					'notnull' => true,
-					'unsigned' => true,
-					'comment' => 'Primary key',
-				]
-			);
-
-			// UUID for external references.
-			$table->addColumn(
-				'uuid',
-				Types::STRING,
-				[
-					'notnull' => false,
-					'length' => 255,
-					'comment' => 'Unique identifier for external references',
-				]
-			);
-
-			// View name.
-			$table->addColumn(
-				'name',
-				Types::STRING,
-				[
-					'notnull' => true,
-					'length' => 255,
-					'comment' => 'Name of the view',
-				]
-			);
-
-			// Description.
-			$table->addColumn(
-				'description',
-				Types::TEXT,
-				[
-					'notnull' => false,
-					'comment' => 'Optional description of the view',
-				]
-			);
-
-			// Owner.
-			$table->addColumn(
-				'owner',
-				Types::STRING,
-				[
-					'notnull' => true,
-					'length' => 64,
-					'comment' => 'User ID of the view owner',
-				]
-			);
-
-			// Public flag.
-			$table->addColumn(
-				'is_public',
-				Types::BOOLEAN,
-				[
-					'notnull' => true,
-					'default' => false,
-					'comment' => 'Whether the view is public and shareable',
-				]
-			);
-
-			// Default flag.
-			$table->addColumn(
-				'is_default',
-				Types::BOOLEAN,
-				[
-					'notnull' => true,
-					'default' => false,
-					'comment' => 'Whether this is the user\'s default view',
-				]
-			);
-
-			// Query parameters as JSON.
-			$table->addColumn(
-				'query',
-				Types::JSON,
-				[
-					'notnull' => true,
-					'comment' => 'Query parameters: registers, schemas, search terms, and facet filters',
-				]
-			);
-
-			// Favorited by users.
-			$table->addColumn(
-				'favored_by',
-				Types::JSON,
-				[
-					'notnull' => false,
-					'default' => null,
-					'comment' => 'Array of user IDs who favorited this view',
-				]
-			);
-
-			// Timestamps.
-			$table->addColumn(
-				'created',
-				Types::DATETIME,
-				[
-					'notnull' => true,
-					'comment' => 'Creation timestamp',
-				]
-			);
-
-			$table->addColumn(
-				'updated',
-				Types::DATETIME,
-				[
-					'notnull' => true,
-					'comment' => 'Last update timestamp',
-				]
-			);
-
-			// Set primary key.
-			$table->setPrimaryKey(['id']);
-
-			// Add indexes.
-			$table->addIndex(['uuid'], 'views_uuid_index');
-			$table->addIndex(['owner'], 'views_owner_index');
-			$table->addIndex(['is_public'], 'views_public_index');
-			$table->addIndex(['is_default'], 'views_default_index');
-			$table->addIndex(['owner', 'is_default'], 'views_owner_default_index');
-
-			$output->info(message: '✅ Created openregister_views table');
-			$output->info('🎯 Views system now supports:');
-			$output->info(message: '   • Saving reusable query filters');
-			$output->info(message: '   • Multi-register and multi-schema constraints');
-			$output->info(message: '   • Public and private views');
-			$output->info(message: '   • Favorite views per user');
-			$output->info(message: '   • Search terms, facets, and filters');
-			$output->info('   • Future: Expose views as API endpoints');
-
+		if ($schema->hasTable('openregister_views') === true) {
+			$output->info(message: 'ℹ️  Views table already exists, skipping...');
 			return $schema;
-		}//end if
+		}
 
-		$output->info(message: 'ℹ️  Views table already exists, skipping...');
+		$table = (new MigrationData())->read(file: self::TABLE_FILE);
+		(new TableBlueprint(columns: $table['columns'], indexes: $table['indexes']))->createIn(schema: $schema, tableName: 'openregister_views');
+		foreach (self::CREATED_MESSAGES as $message) {
+			$output->info(message: $message);
+		}
 
 		return $schema;
 	}//end changeSchema()

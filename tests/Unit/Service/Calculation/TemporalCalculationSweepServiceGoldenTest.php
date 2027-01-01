@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Calculation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Calculation;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -38,7 +38,6 @@ use OCA\OpenRegister\Service\Calculation\ReferenceResolver;
 use OCA\OpenRegister\Service\Calculation\TemporalCalculationSweepService;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\CalculationRecomputer;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\LifecycleTerminals;
-use OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalCalculations;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalObjectRefresher;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalSchemaScan;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalSchemaSweeper;
@@ -127,17 +126,18 @@ class TemporalCalculationSweepServiceGoldenTest extends TestCase {
 		$logger = $this->logger;
 		$this->service = new TemporalCalculationSweepService(
 			scan: new TemporalSchemaScan(catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)), logger: $logger),
-			calculations: new TemporalCalculations(),
 			sweeper: new TemporalSchemaSweeper(
 				terminals: new LifecycleTerminals(),
 				refresher: new TemporalObjectRefresher(
 					recomputer: new CalculationRecomputer(evaluator: $this->evaluator, payloadBuilder: $payloadBuilder, logger: $logger),
 					objectService: $this->objectService,
-					logger: $logger
+					logger: $logger,
+					types: new \OCA\OpenRegister\Service\Object\SchemaTypeConverter()
 				),
 				logger: $logger
 			),
 			objectMapper: $this->objectMapper,
+			cursor: new \OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalSweepCursor(appConfig: $this->createMock(\OCP\IAppConfig::class)),
 		);
 
 	}//end setUp()

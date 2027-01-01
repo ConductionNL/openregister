@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\OpenRegister\Service\Flow;
  * A step that declares no policy, or one this engine does not know (a typo),
  * reads as `stop`, so a mistake fails safe instead of silently carrying on.
  *
- * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 final class FlowErrorPolicy {
 
@@ -53,11 +53,21 @@ final class FlowErrorPolicy {
 	public const DEAD_LETTER = 'dead_letter';
 
 	/**
+	 * Send the failed items down the node's `error` output and walk on.
+	 */
+	public const BRANCH = 'branch';
+
+	/**
+	 * The output a branching step's failed items leave through: edges with `fromExit: "error"`.
+	 */
+	public const ERROR_EXIT = 'error';
+
+	/**
 	 * Every policy the engine applies.
 	 *
 	 * @var list<string>
 	 */
-	public const KNOWN = [self::STOP, self::CONTINUE, self::DEAD_LETTER];
+	public const KNOWN = [self::STOP, self::CONTINUE, self::DEAD_LETTER, self::BRANCH];
 
 	/**
 	 * The policy a step's failure follows.
@@ -66,7 +76,7 @@ final class FlowErrorPolicy {
 	 *
 	 * @return string One of {@see self::KNOWN}.
 	 *
-	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public static function for(?array $step): string {
 		$declared = ($step['onError'] ?? self::STOP);
@@ -84,7 +94,7 @@ final class FlowErrorPolicy {
 	 *
 	 * @return string The declared policy, or `stop` when none is declared.
 	 *
-	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public static function declared(?array $step): string {
 		$declared = ($step['onError'] ?? self::STOP);
@@ -96,13 +106,26 @@ final class FlowErrorPolicy {
 	}//end declared()
 
 	/**
+	 * Whether a step's failure sends its items down the `error` output.
+	 *
+	 * @param array<string, mixed>|null $step The lowered step.
+	 *
+	 * @return bool True under `branch`.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	public static function branches(?array $step): bool {
+		return self::for(step: $step) === self::BRANCH;
+	}//end branches()
+
+	/**
 	 * Whether a step's failure lets the walk go on.
 	 *
 	 * @param array<string, mixed>|null $step The lowered step.
 	 *
 	 * @return bool True under `continue`.
 	 *
-	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public static function continues(?array $step): bool {
 		return self::for(step: $step) === self::CONTINUE;

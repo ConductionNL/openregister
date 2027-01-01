@@ -39,12 +39,15 @@ use OCA\OpenRegister\Service\Portal\PortalSubject;
 use OCA\OpenRegister\Service\Portal\PortalSubjectAssertion;
 use OCA\OpenRegister\Service\Portal\PortalTaskDeliveryService;
 use OCA\OpenRegister\Service\Portal\PortalTaskService;
+use OCA\OpenRegister\Service\Portal\TaskCompletionCommand;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -52,20 +55,24 @@ use RuntimeException;
 
 /**
  * HTTP status and body translation for every portal task route.
- *
- * @covers \OCA\OpenRegister\Controller\PortalTaskController
- * @uses \OCA\OpenRegister\Controller\Support\PortalTaskDomain
- * @uses \OCA\OpenRegister\Controller\Support\PortalTaskPlatform
- * @uses \OCA\OpenRegister\Controller\Support\PortalTaskControllerServices
- * @covers \OCA\OpenRegister\Exception\PortalSubjectException
- * @covers \OCA\OpenRegister\Db\PortalTaskDelivery
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Exception\TaskCompleteViaAppException
- * @uses \OCA\OpenRegister\Service\Portal\PortalSubject
- * @uses \OCA\OpenRegister\Service\Portal\PortalCompletion
- * @uses \OCA\OpenRegister\Service\Portal\PortalSubjectClaims
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  */
+#[CoversClass(\OCA\OpenRegister\Controller\PortalTaskController::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\MalwareScanRefusal::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\PortalTaskDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\PortalTaskPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\PortalTaskControllerServices::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\PortalSubjectException::class)]
+#[CoversClass(\OCA\OpenRegister\Db\PortalTaskDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\TaskCompleteViaAppException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Portal\PortalSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Portal\PortalCompletion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Portal\PortalSubjectClaims::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\TaskAccessDeniedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\TaskConflictException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\TaskValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Portal\TaskCompletionCommand::class)]
 class PortalTaskControllerTest extends TestCase {
 
 	/**
@@ -238,14 +245,16 @@ class PortalTaskControllerTest extends TestCase {
 		$this->portal->expects($this->once())
 			->method('complete')
 			->with(
-				$subject,
-				't-1',
 				$this->equalTo(
-					new PortalCompletion(
-						answers: ['remarks' => 'ok'],
-						comment: 'here',
-						files: [['name' => 'a.pdf', 'type' => 'application/pdf', 'size' => 12, 'tmp_name' => '/tmp/a', 'error' => UPLOAD_ERR_OK]],
-						outcome: 'submitted'
+					new TaskCompletionCommand(
+						subject: $subject,
+						uuid: 't-1',
+						completion: new PortalCompletion(
+							answers: ['remarks' => 'ok'],
+							comment: 'here',
+							files: [['name' => 'a.pdf', 'type' => 'application/pdf', 'size' => 12, 'tmp_name' => '/tmp/a', 'error' => UPLOAD_ERR_OK]],
+							outcome: 'submitted'
+						)
 					)
 				)
 			)
@@ -294,6 +303,26 @@ class PortalTaskControllerTest extends TestCase {
 			}
 		}
 	}//end testCompletionRefusalsTranslateUniformly()
+
+	/**
+	 * A malware scan refusal keeps its own status and body: 422 for an infected file, 503 with no scanner (REQ-UMS-001).
+	 *
+	 * @return void
+	 */
+	public function testAMalwareScanRefusalAnswersWithItsOwnStatus(): void {
+		$this->subjectResolves();
+		$this->request->method('getUploadedFile')->willReturn(null);
+		foreach ([new \OCA\OpenRegister\Service\File\MalwareScanRefusal(status: 422, body: ['error' => 'malware-found', 'file' => 'eicar.com']), \OCA\OpenRegister\Service\File\MalwareScanRefusal::unavailable()] as $refusal) {
+			$portal = $this->createMock(PortalTaskService::class);
+			$portal->method('complete')->willThrowException($refusal);
+			$this->portal = $portal;
+
+			$response = $this->controller()->complete(uuid: 't-1');
+
+			$this->assertSame($refusal->status, $response->getStatus());
+			$this->assertSame($refusal->body, $response->getData());
+		}
+	}//end testAMalwareScanRefusalAnswersWithItsOwnStatus()
 
 	/**
 	 * A task completed through an app action answers 409 `complete-via-app`

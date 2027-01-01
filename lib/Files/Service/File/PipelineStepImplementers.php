@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
  */
 
 declare(strict_types=1);
@@ -26,6 +26,8 @@ use OCA\OpenRegister\Files\Service\File\Pdf\PdfMetadataSanitizer;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\DocxSanitizer;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\OdtSanitizer;
+use OCA\OpenRegister\Files\Service\File\Sanitizer\PptxSanitizer;
+use OCA\OpenRegister\Files\Service\File\Sanitizer\XlsxSanitizer;
 use OCA\OpenRegister\Service\Anonymisation\PipelineSteps;
 use OCA\OpenRegister\Service\File\ImageBurner;
 
@@ -40,7 +42,7 @@ use OCA\OpenRegister\Service\File\ImageBurner;
  * @category Service
  * @package  OCA\OpenRegister\Files\Service\File
  *
- * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
  */
 final class PipelineStepImplementers {
 
@@ -55,6 +57,8 @@ final class PipelineStepImplementers {
 		PipelineSteps::PDF_METADATA_SANITISER => PdfMetadataSanitizer::class,
 		PipelineSteps::DOCX_SANITISER => DocxSanitizer::class,
 		PipelineSteps::ODT_SANITISER => OdtSanitizer::class,
+		PipelineSteps::XLSX_SANITISER => XlsxSanitizer::class,
+		PipelineSteps::PPTX_SANITISER => PptxSanitizer::class,
 		PipelineSteps::IMAGE_BURNER => ImageBurner::class,
 	];
 
@@ -65,7 +69,7 @@ final class PipelineStepImplementers {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
 	 */
 	public function stepImplementedBy(string $class): ?string {
 		$step = array_search(ltrim($class, '\\'), self::IMPLEMENTED_BY, true);

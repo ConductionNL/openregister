@@ -30,6 +30,8 @@ use OCA\OpenRegister\Repair\Support\RepairPlatform;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -38,12 +40,12 @@ use RuntimeException;
 
 /**
  * Pins verifyStep() outcome by outcome, and templateFor() for declared and undeclared chains.
- *
- * @covers \OCA\OpenRegister\Repair\MigrateApprovalChainsToTasks
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Repair\Support\ApprovalTaskStores
- * @uses \OCA\OpenRegister\Repair\Support\RepairPlatform
  */
+#[CoversClass(\OCA\OpenRegister\Repair\MigrateApprovalChainsToTasks::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\ApprovalTaskStores::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\RepairPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskBuilder::class)]
 class MigrateApprovalChainsVerifyStepTest extends TestCase {
 
 	/**

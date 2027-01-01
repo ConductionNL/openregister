@@ -17,14 +17,15 @@ use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunSignalService;
 use OCA\OpenRegister\Service\Flow\FlowRunSignals;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowRunSignals
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunSignalService
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunAssignee
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowRunSignals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunSignalService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunAssignee::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class FlowRunSignalsTest extends TestCase {
 
 	/**

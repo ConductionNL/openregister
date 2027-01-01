@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/audit-seal-backlog-repair/tasks.md
+ * @spec openspec/changes/archive/2026-11-30-audit-seal-backlog-repair/tasks.md
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use Throwable;
  * (`IF NOT EXISTS`), and a refused statement is reported, never fatal: the
  * index is a speed-up, and the sweep is correct without it.
  *
- * @spec openspec/changes/audit-seal-backlog-repair/tasks.md
+ * @spec openspec/changes/archive/2026-11-30-audit-seal-backlog-repair/tasks.md
  */
 class Version1Date20261113210000 extends TargetedMigrationStep {
 
@@ -70,8 +70,9 @@ class Version1Date20261113210000 extends TargetedMigrationStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/audit-seal-backlog-repair/tasks.md
+	 * @spec openspec/changes/archive/2026-11-30-audit-seal-backlog-repair/tasks.md
 	 */
+	#[\Override]
 	protected function afterTargetedSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		$provider = $this->connection->getDatabaseProvider();
 		if ($provider !== IDBConnection::PLATFORM_POSTGRES && $provider !== IDBConnection::PLATFORM_SQLITE) {
@@ -79,6 +80,19 @@ class Version1Date20261113210000 extends TargetedMigrationStep {
 			return;
 		}
 
+		$this->createIndex(output: $output);
+	}//end afterTargetedSchemaChange()
+
+	/**
+	 * Create the partial index, reporting a refused statement as a warning.
+	 *
+	 * @param IOutput $output Output for the migration process.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-audit-seal-backlog-repair/tasks.md
+	 */
+	private function createIndex(IOutput $output): void {
 		$table = $this->connection->getQueryBuilder()->getTableName('openregister_audit_trails');
 		try {
 			$this->connection->executeStatement(
@@ -90,5 +104,5 @@ class Version1Date20261113210000 extends TargetedMigrationStep {
 		}
 
 		$output->info('Created ' . self::INDEX . ' (or it was already present).');
-	}//end afterTargetedSchemaChange()
+	}//end createIndex()
 }//end class

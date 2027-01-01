@@ -12,7 +12,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-trigger-transitions-and-changed-fields/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -23,16 +23,18 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Listener\FlowTriggerListener;
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerObjectNode;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\TriggerObjectNode
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\TriggerNodeBase
- * @uses \OCA\OpenRegister\Service\Rules\RuleScope
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\TriggerObjectNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TriggerNodeBase::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RuleScope::class)]
 final class TriggerObjectNodeTest extends TestCase {
 
 	private TriggerObjectNode $node;
@@ -79,6 +81,24 @@ final class TriggerObjectNodeTest extends TestCase {
 	}//end assertRefused()
 
 	/**
+	 * Every object event the engine fires can start a flow: a trigger on it passes validation.
+	 * The engine's list is FlowTriggerListener's map, read here so the two cannot drift apart again
+	 * (object.locked, object.unlocked and object.reverted fired but were refused).
+	 *
+	 * @return void
+	 */
+	public function testEveryEventTheEngineFiresIsAccepted(): void {
+		$fired = (new ReflectionClass(FlowTriggerListener::class))->getConstant('EVENT_IDS');
+
+		foreach ((array)$fired as $event) {
+			$this->node->validateConfig($this->config($event, []));
+			$this->assertContains($event, TriggerObjectNode::EVENTS);
+		}
+
+		$this->assertContains('object.locked', (array)$fired);
+	}//end testEveryEventTheEngineFiresIsAccepted()
+
+	/**
 	 * A transition trigger is accepted with no filter, an empty filter, or any subset of lists.
 	 *
 	 * @return void
@@ -101,6 +121,15 @@ final class TriggerObjectNodeTest extends TestCase {
 	public function testTransitionOnTheWrongEventIsRefused(): void {
 		$this->assertRefused($this->config('object.created', ['transition' => ['to' => ['closed']]]), ['"transition"', 'object.transitioned', 'object.created']);
 	}//end testTransitionOnTheWrongEventIsRefused()
+
+	/**
+	 * A visibility filter on another event than a note being added names the key and the event it belongs to.
+	 *
+	 * @return void
+	 */
+	public function testVisibilityOnTheWrongEventIsRefused(): void {
+		$this->assertRefused($this->config('object.updated', ['visibility' => 'public']), ['"visibility"', 'object.noteAdded', 'object.updated']);
+	}//end testVisibilityOnTheWrongEventIsRefused()
 
 	/**
 	 * A malformed transition filter is refused, naming what is wrong.
@@ -127,6 +156,23 @@ final class TriggerObjectNodeTest extends TestCase {
 		$this->assertContains('changedFields', $this->node->configKeys());
 		$this->assertContains('transition', $this->node->configKeys());
 	}//end testChangedFieldsOnAnUpdateIsAccepted()
+
+	/**
+	 * The filter keys are declared as list and object fields, so the editor never draws a text box for them.
+	 *
+	 * A text box stores a string, and validateConfig() refuses a string for every one of these keys.
+	 *
+	 * @return void
+	 */
+	public function testFilterKeysAreDeclaredAsListAndObjectFields(): void {
+		$types = array_column($this->node->configForm(), 'type', 'key');
+
+		$this->assertSame('list', $types['changedFields']);
+		$this->assertSame('list', $types['ignoreWritesFrom']);
+		$this->assertSame('object', $types['transition']);
+		$this->assertSame('object', $types['scope']);
+		$this->assertSame(['event', 'register', 'schema'], array_keys(array_filter(array_column($this->node->configForm(), 'required', 'key'))));
+	}//end testFilterKeysAreDeclaredAsListAndObjectFields()
 
 	/**
 	 * changedFields on another event, empty, not a list, or with a non-name entry is refused.

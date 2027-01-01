@@ -21,7 +21,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Deletion;
+namespace OCA\OpenRegister\Tests\Unit\Service\Deletion;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -29,19 +29,19 @@ namespace Unit\Service\Deletion;
 use DateTime;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapper;
 use OCA\OpenRegister\Service\Deletion\RetentionClockService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 final class RetentionClockServiceTest extends TestCase {
 	private function service(?string $retentionPeriod): RetentionClockService {
-		$mapper = $this->createMock(VerwerkingsactiviteitMapper::class);
+		$mapper = $this->createMock(ProcessingActivityMapper::class);
 		if ($retentionPeriod === null) {
 			$mapper->method('resolveReference')->willReturn(null);
 		} else {
-			$activity = new Verwerkingsactiviteit();
+			$activity = new ProcessingActivity();
 			$activity->setUuid('activity-1');
 			$activity->setRetentionPeriod($retentionPeriod);
 			$mapper->method('resolveReference')->willReturn($activity);
@@ -62,6 +62,9 @@ final class RetentionClockServiceTest extends TestCase {
 		return $object;
 	}//end object()
 
+	/**
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-the-avg-clock-and-the-archiefwet-clock-stay-apart-req-dwd-004
+	 */
 	public function testTheTwoDatesAreReadableAndSeparate(): void {
 		// P1Y from the last write gives 2027; the selectielijst gives 2032.
 		$clocks = $this->service('P1Y')->clocksFor(
@@ -88,6 +91,9 @@ final class RetentionClockServiceTest extends TestCase {
 		self::assertNull($clocks['conflict']);
 	}//end testTheTwoDatesAreReadableAndSeparate()
 
+	/**
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-the-avg-clock-and-the-archiefwet-clock-stay-apart-req-dwd-004
+	 */
 	public function testADisagreementIsReportedNotResolvedSilently(): void {
 		$service = $this->service('P1Y');
 		$object = $this->object(
@@ -114,6 +120,9 @@ final class RetentionClockServiceTest extends TestCase {
 		self::assertStringContainsString('VNG 2020', $body['clocks']['archive']['rule']);
 	}//end testADisagreementIsReportedNotResolvedSilently()
 
+	/**
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-the-avg-clock-and-the-archiefwet-clock-stay-apart-req-dwd-004
+	 */
 	public function testAHoldOutranksBothClocks(): void {
 		$service = $this->service('P1Y');
 		$object = $this->object(
@@ -147,6 +156,14 @@ final class RetentionClockServiceTest extends TestCase {
 		self::assertNull($clocks['conflict']);
 	}//end testAnObjectWithNoActivityAndNoActionDateNamesWhyEachIsAbsent()
 
+	public function testAnUnreadableActionDateCountsAsNoArchiveClock(): void {
+		$clocks = $this->service(null)->clocksFor($this->object(['archiefactiedatum' => 'not a date at all']));
+
+		self::assertNull($clocks['archive']['date']);
+		self::assertSame(RetentionClockService::RULE_NO_ARCHIVE, $clocks['archive']['rule']);
+		self::assertNull($clocks['conflict']);
+	}//end testAnUnreadableActionDateCountsAsNoArchiveClock()
+
 	public function testOneClockAloneIsNeverAConflict(): void {
 		// Only the AVG clock is set, and it has passed. There is no second
 		// rule to disagree with, so the pass proceeds.
@@ -158,4 +175,21 @@ final class RetentionClockServiceTest extends TestCase {
 
 		self::assertNull($refusal);
 	}//end testOneClockAloneIsNeverAConflict()
+	/**
+	 * The erasure pass (Compliance) reads the refusal through the Kernel port,
+	 * as the body of the same refusal.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-the-avg-clock-and-the-archiefwet-clock-stay-apart-req-dwd-004
+	 */
+	public function testThePortGivesTheRefusalBodyOrNull(): void {
+		$service = $this->service('P1Y');
+		self::assertInstanceOf(\OCA\OpenRegister\Kernel\Contracts\Core\RetentionClockRefusalInterface::class, $service);
+
+		$held = $this->object(['legalHold' => ['active' => true, 'reason' => 'bezwaarprocedure']]);
+		$body = $service->refusalBodyFor($held);
+		self::assertNotNull($body);
+		self::assertSame($service->refusalFor($held)?->toResponseBody(), $body);
+
+		self::assertNull($service->refusalBodyFor($this->object([])));
+	}//end testThePortGivesTheRefusalBodyOrNull()
 }//end class

@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Migration;
 
 use Closure;
+use Doctrine\DBAL\Schema\Table;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\IDBConnection;
@@ -39,39 +40,35 @@ use OCP\Migration\SimpleMigrationStep;
 class Version1Date20260818230000 extends SimpleMigrationStep {
 
 	/**
-	 * Old (Dutch) column name => new (English) column name, in the shape `IDBConnection` needs.
-	 *
-	 * @var array<string, string>
+	 * The 13 English-named columns: type and options. Type/length mirror each old column's definition
+	 * (Version1Date20260430160000).
 	 */
-	private const COLUMN_MAP = [
-		'naam' => 'name',
-		'beschrijving' => 'description',
-		'doelbinding' => 'purpose',
-		'rechtsgrond' => 'legal_basis',
-		'categorieen_betrokkenen' => 'data_subject_categories',
-		'categorieen_persoonsgegevens' => 'personal_data_categories',
-		'bewaartermijn' => 'retention_period',
-		'ontvangers' => 'recipients',
-		'doorgifte_buiten_eu' => 'international_transfers',
-		'technische_maatregelen' => 'technical_measures',
-		'organisatorische_maatregelen' => 'organisational_measures',
-		'verwerkingsverantwoordelijke' => 'controller',
-		'contactgegevens_fg' => 'dpo_contact_details',
+	private const NEW_COLUMN_TYPES = [
+		'name' => [Types::STRING, ['notnull' => false, 'length' => 255]],
+		'description' => [Types::TEXT, ['notnull' => false]],
+		'purpose' => [Types::TEXT, ['notnull' => false]],
+		'legal_basis' => [Types::STRING, ['notnull' => false, 'length' => 64]],
+		'data_subject_categories' => [Types::JSON, ['notnull' => false]],
+		'personal_data_categories' => [Types::JSON, ['notnull' => false]],
+		'retention_period' => [Types::STRING, ['notnull' => false, 'length' => 64]],
+		'recipients' => [Types::JSON, ['notnull' => false]],
+		'international_transfers' => [Types::JSON, ['notnull' => false]],
+		'technical_measures' => [Types::TEXT, ['notnull' => false]],
+		'organisational_measures' => [Types::TEXT, ['notnull' => false]],
+		'controller' => [Types::JSON, ['notnull' => false]],
+		'dpo_contact_details' => [Types::JSON, ['notnull' => false]],
 	];
 
 	/**
-	 * `rechtsgrond` (Dutch) value => `legal_basis` (English, GDPR Art. 6(1)(a)-(f)) value.
-	 *
-	 * @var array<string, string>
+	 * The warning when legacy legal-basis values fall outside the known six; %d is the row count.
 	 */
-	private const LEGAL_BASIS_VALUE_MAP = [
-		'toestemming' => 'consent',
-		'overeenkomst' => 'contract',
-		'wettelijke_verplichting' => 'legal_obligation',
-		'vitaal_belang' => 'vital_interests',
-		'publieke_taak' => 'public_task',
-		'gerechtvaardigd_belang' => 'legitimate_interest',
-	];
+	private const UNMAPPED_WARNING = '%d row(s) had a rechtsgrond value outside the known 6 legal-basis values. '
+		. 'Copying it across unchanged into legal_basis rather than dropping it.';
+
+	/**
+	 * The JSON file beside this migration that holds the Dutch-to-English column renames and the legal-basis value renames.
+	 */
+	private const DATA_FILE = __DIR__ . '/processing-activity-renames.json';
 
 	/**
 	 * Constructor.
@@ -92,6 +89,7 @@ class Version1Date20260818230000 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
 
@@ -101,24 +99,8 @@ class Version1Date20260818230000 extends SimpleMigrationStep {
 
 		$table = $schema->getTable('openregister_verwerkingsactiviteiten');
 
-		// Type/length must mirror each old column's definition (Version1Date20260430160000).
-		$newColumnTypes = [
-			'name' => [Types::STRING, ['notnull' => false, 'length' => 255]],
-			'description' => [Types::TEXT, ['notnull' => false]],
-			'purpose' => [Types::TEXT, ['notnull' => false]],
-			'legal_basis' => [Types::STRING, ['notnull' => false, 'length' => 64]],
-			'data_subject_categories' => [Types::JSON, ['notnull' => false]],
-			'personal_data_categories' => [Types::JSON, ['notnull' => false]],
-			'retention_period' => [Types::STRING, ['notnull' => false, 'length' => 64]],
-			'recipients' => [Types::JSON, ['notnull' => false]],
-			'international_transfers' => [Types::JSON, ['notnull' => false]],
-			'technical_measures' => [Types::TEXT, ['notnull' => false]],
-			'organisational_measures' => [Types::TEXT, ['notnull' => false]],
-			'controller' => [Types::JSON, ['notnull' => false]],
-			'dpo_contact_details' => [Types::JSON, ['notnull' => false]],
-		];
 
-		foreach ($newColumnTypes as $columnName => [$typeName, $columnOptions]) {
+		foreach (self::NEW_COLUMN_TYPES as $columnName => [$typeName, $columnOptions]) {
 			if ($table->hasColumn($columnName) === false) {
 				$table->addColumn($columnName, $typeName, $columnOptions);
 			}
@@ -137,6 +119,7 @@ class Version1Date20260818230000 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		$schema = $schemaClosure();
 
@@ -144,9 +127,24 @@ class Version1Date20260818230000 extends SimpleMigrationStep {
 			return;
 		}
 
-		$table = $schema->getTable('openregister_verwerkingsactiviteiten');
+		$this->copyIntoEnglishColumns(
+			table: $schema->getTable('openregister_verwerkingsactiviteiten'),
+			output: $output
+		);
+		$this->dropDutchColumns(schemaClosure: $schemaClosure);
+	}//end postSchemaChange()
 
-		foreach (self::COLUMN_MAP as $oldColumn => $newColumn) {
+	/**
+	 * Copy each Dutch column into its English counterpart, remapping `rechtsgrond`.
+	 * A pair is skipped unless both columns exist, so a rerun is harmless.
+	 *
+	 * @param Table|\OCP\DB\Schema\ITable $table  The processing-activities table: Doctrine's Table on NC 32-34, ITable on NC 35.
+	 * @param IOutput                     $output Migration output sink.
+	 *
+	 * @return void
+	 */
+	private function copyIntoEnglishColumns($table, IOutput $output): void {
+		foreach ((new MigrationData())->read(file: self::DATA_FILE)['column_map'] as $oldColumn => $newColumn) {
 			if ($table->hasColumn($oldColumn) === false
 				|| $table->hasColumn($newColumn) === false
 			) {
@@ -158,15 +156,18 @@ class Version1Date20260818230000 extends SimpleMigrationStep {
 				continue;
 			}
 
-			$this->connection->executeStatement(
-				sprintf(
-					'UPDATE `*PREFIX*openregister_verwerkingsactiviteiten` SET `%s` = `%s`',
-					$newColumn,
-					$oldColumn
-				)
-			);
+			$this->connection->executeStatement(sprintf('UPDATE `*PREFIX*openregister_verwerkingsactiviteiten` SET `%s` = `%s`', $newColumn, $oldColumn));
 		}//end foreach
+	}//end copyIntoEnglishColumns()
 
+	/**
+	 * Drop the Dutch columns that still exist, through raw SQL.
+	 *
+	 * @param Closure $schemaClosure Closure returning the ISchemaWrapper.
+	 *
+	 * @return void
+	 */
+	private function dropDutchColumns(Closure $schemaClosure): void {
 		// Drop via raw SQL, not $table->dropColumn(): mutating the Doctrine Table object
 		// fetched here is never applied by the migration framework — postSchemaChange has no
 		// return value for it to diff against, unlike changeSchema's returned ISchemaWrapper.
@@ -174,7 +175,7 @@ class Version1Date20260818230000 extends SimpleMigrationStep {
 		// successful, error-free migration run) until switched to executeStatement().
 		$schema = $schemaClosure();
 		$table = $schema->getTable('openregister_verwerkingsactiviteiten');
-		foreach (array_keys(self::COLUMN_MAP) as $oldColumn) {
+		foreach (array_keys((new MigrationData())->read(file: self::DATA_FILE)['column_map']) as $oldColumn) {
 			if ($table->hasColumn($oldColumn) === true) {
 				$this->connection->executeStatement(
 					sprintf(
@@ -183,8 +184,8 @@ class Version1Date20260818230000 extends SimpleMigrationStep {
 					)
 				);
 			}
-		}
-	}//end postSchemaChange()
+		}//end foreach
+	}//end dropDutchColumns()
 
 	/**
 	 * Remap `rechtsgrond` (Dutch legal-basis term) into `legal_basis` (GDPR Art. 6(1)(a)-(f)
@@ -196,33 +197,37 @@ class Version1Date20260818230000 extends SimpleMigrationStep {
 	 * @return void
 	 */
 	private function remapLegalBasis(IOutput $output): void {
-		foreach (self::LEGAL_BASIS_VALUE_MAP as $oldValue => $newValue) {
+		foreach ((new MigrationData())->read(file: self::DATA_FILE)['legal_basis_value_map'] as $oldValue => $newValue) {
 			$this->connection->executeStatement(
 				'UPDATE `*PREFIX*openregister_verwerkingsactiviteiten` SET `legal_basis` = ? WHERE `rechtsgrond` = ?',
 				[$newValue, $oldValue]
 			);
 		}
 
-		$unmappedCount = $this->connection->executeQuery(
+		$this->copyUnmappedLegalBasis(output: $output);
+	}//end remapLegalBasis()
+
+	/**
+	 * Copy a `rechtsgrond` value outside the known six across unchanged, with a warning naming how many rows.
+	 *
+	 * @param IOutput $output Migration output sink.
+	 *
+	 * @return void
+	 */
+	private function copyUnmappedLegalBasis(IOutput $output): void {
+		$unmappedCount = (int) $this->connection->executeQuery(
 			'SELECT COUNT(*) AS c FROM `*PREFIX*openregister_verwerkingsactiviteiten` '
 			. 'WHERE `legal_basis` IS NULL AND `rechtsgrond` IS NOT NULL'
 		)->fetchOne();
-
-		if ((int)$unmappedCount === 0) {
+		if ($unmappedCount === 0) {
 			return;
 		}
 
-		$output->warning(
-			sprintf(
-				'%d row(s) had a rechtsgrond value outside the known 6 legal-basis values. '
-				. 'Copying it across unchanged into legal_basis rather than dropping it.',
-				(int)$unmappedCount
-			)
-		);
+		$output->warning(sprintf(self::UNMAPPED_WARNING, $unmappedCount));
 		$this->connection->executeStatement(
 			'UPDATE `*PREFIX*openregister_verwerkingsactiviteiten` '
 			. 'SET `legal_basis` = `rechtsgrond` '
 			. 'WHERE `legal_basis` IS NULL AND `rechtsgrond` IS NOT NULL'
 		);
-	}//end remapLegalBasis()
+	}//end copyUnmappedLegalBasis()
 }//end class

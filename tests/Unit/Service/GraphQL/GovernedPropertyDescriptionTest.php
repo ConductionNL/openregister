@@ -10,7 +10,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://www.OpenRegister.app
  *
- * @spec openspec/changes/schema-shape-exposure/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\GraphQL;
 
+use OCA\OpenRegister\Tests\Unit\Support\AdminFollowsGroups;
 use GraphQL\Type\Definition\FieldDefinition;
 use GraphQL\Type\Definition\InputObjectType;
 use GraphQL\Type\Definition\ObjectType;
@@ -41,6 +42,8 @@ use Psr\Log\LoggerInterface;
  * Covers no metadata on purpose: it drives the generator through every collaborator it builds.
  */
 class GovernedPropertyDescriptionTest extends TestCase {
+	use AdminFollowsGroups;
+
 	private const PROPERTIES = ['name', 'salary', 'notes', 'motto', 'badge', 'odd'];
 
 	private const GROUPS = ['alice' => ['hr'], 'bob' => ['staff'], 'root' => ['admin']];
@@ -66,6 +69,7 @@ class GovernedPropertyDescriptionTest extends TestCase {
 
 	private function rbac(IUserSession $session): PropertyRbacHandler {
 		$groups = $this->createMock(IGroupManager::class);
+		$this->adminFollowsGroups(groupManager: $groups);
 		$groups->method('getUserGroupIds')->willReturnCallback(
 			static fn (IUser $user): array => self::GROUPS[$user->getUID()]
 		);
@@ -161,6 +165,33 @@ class GovernedPropertyDescriptionTest extends TestCase {
 		$this->assertStringNotContainsString('odd', (string)$field->description);
 	}//end testTheObjectTypeStatesHowManyPropertiesAreWithheld()
 
+	/**
+	 * One generator, two callers in turn: each generate() describes the governed
+	 * properties for the caller of that request, never for the one before.
+	 *
+	 * @return void
+	 */
+	public function testOneGeneratorNeverCarriesASchemaAcrossCallers(): void {
+		$current = 'alice';
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturnCallback(
+			function () use (&$current): IUser {
+				$user = $this->createMock(IUser::class);
+				$user->method('getUID')->willReturn($current);
+				return $user;
+			}
+		);
+		$mapper = $this->createMock(SchemaMapper::class);
+		$mapper->method('findAll')->willReturn([self::schema()]);
+		$generator = new SchemaGenerator($mapper, $session, $this->rbac($session));
+
+		$this->assertContains('salary', $this->fieldsOfType($generator->generate(), 'PeopleFilter'));
+		$current = 'bob';
+		$this->assertNotContains('salary', $this->fieldsOfType($generator->generate(), 'PeopleFilter'));
+		$current = 'alice';
+		$this->assertContains('salary', $this->fieldsOfType($generator->generate(), 'PeopleFilter'));
+	}//end testOneGeneratorNeverCarriesASchemaAcrossCallers()
+
 	public function testAnUngovernedSchemaStatesNoWithheldCount(): void {
 		$plain = new Schema();
 		$plain->setId(2);
@@ -179,7 +210,7 @@ class GovernedPropertyDescriptionTest extends TestCase {
 	}//end testAnUngovernedSchemaStatesNoWithheldCount()
 
 	#[DataProvider('objectFields')]
-	public function testOnlyAnAdministratorReadsTheGroupsOfARule(?string $uid): void {
+	public function testOnlyAnAdministratorReadsTheGroupsOfARule(?string $uid, array $expected): void {
 		$type = $this->generated($uid)->getType('People');
 		$this->assertInstanceOf(ObjectType::class, $type);
 		$notes = array_map(static fn (FieldDefinition $field): ?string => $field->description, $type->getFields());

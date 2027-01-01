@@ -21,12 +21,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetProof;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetProof
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetProofPlace
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetProof::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetProofPlace::class)]
 class ExampleSetProofTest extends TestCase {
 
 	/**
@@ -40,7 +39,7 @@ class ExampleSetProofTest extends TestCase {
 			stored: ['name' => 'bouwkosten', 'title' => 'Bouwkosten']
 		);
 
-		$this->assertSame(expected: [], actual: $lost);
+		$this->assertSame([], $lost);
 	}//end testALanguageMapReadInOneLanguageIsKept()
 
 	/**
@@ -54,7 +53,7 @@ class ExampleSetProofTest extends TestCase {
 			stored: ['title' => 'Bouwsom']
 		);
 
-		$this->assertSame(expected: ['title.nl', 'title.en'], actual: $lost);
+		$this->assertSame(['title.nl', 'title.en'], $lost);
 	}//end testALanguageMapReadAsAnotherTextIsLost()
 
 	/**
@@ -68,6 +67,6 @@ class ExampleSetProofTest extends TestCase {
 			stored: ['address' => 'Lindelaan']
 		);
 
-		$this->assertSame(expected: ['address.street', 'address.number'], actual: $lost);
+		$this->assertSame(['address.street', 'address.number'], $lost);
 	}//end testAMapOfOtherKeysIsComparedKeyByKey()
 }//end class

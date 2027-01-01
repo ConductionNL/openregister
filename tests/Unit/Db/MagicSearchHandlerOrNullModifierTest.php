@@ -87,13 +87,17 @@ class MagicSearchHandlerOrNullModifierTest extends TestCase {
 		$related->method('mayReadProperty')->willReturn(true);
 
 		$this->handler = new MagicSearchHandler(
-			db: $db,
-			logger: $logger,
-			rbacHandler: $this->createMock(MagicRbacHandler::class),
-			organizationHandler: $this->createMock(MagicOrganizationHandler::class),
-			schemaTypeConverter: new SchemaTypeConverter(),
-			dateTimeNormalizer: new DateTimeNormalizer($logger),
-			relatedRows: $related
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: $logger,
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: new DateTimeNormalizer($logger)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $related
+			)
 		);
 		$this->captured = [];
 	}//end setUp()
@@ -121,6 +125,7 @@ class MagicSearchHandlerOrNullModifierTest extends TestCase {
 		$expr->method('isNotNull')->willReturnCallback(static fn (string $c): string => "isNotNull({$c})");
 
 		$qb = $this->createMock(IQueryBuilder::class);
+		$qb->method('getColumnName')->willReturnArgument(0);
 		$qb->method('expr')->willReturn($expr);
 		$qb->method('createNamedParameter')->willReturnCallback(
 			static function ($value) {
@@ -161,8 +166,8 @@ class MagicSearchHandlerOrNullModifierTest extends TestCase {
 	 * @return Schema The schema double.
 	 */
 	private function makeSchema(): Schema {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(self::PROPERTIES);
+		$schema = new Schema();
+		$schema->setProperties(self::PROPERTIES);
 		return $schema;
 	}//end makeSchema()
 
@@ -209,13 +214,15 @@ class MagicSearchHandlerOrNullModifierTest extends TestCase {
 	/**
 	 * Run the raw UNION metadata builder and return its conditions.
 	 *
-	 * @param array<string,mixed> $filters The `@self` bag.
+	 * @param array<string,mixed> $filters    The `@self` bag.
+	 * @param IDBConnection|null  $connection The connection that quotes values, a mock when null.
+	 * @param bool                $isPostgres Whether to write PostgreSQL identifiers.
 	 *
 	 * @return string[] Generated SQL conditions.
 	 */
-	private function unionMetadata(array $filters): array {
+	private function unionMetadata(array $filters, ?IDBConnection $connection = null, bool $isPostgres = true): array {
 		$method = new ReflectionMethod(MagicSearchHandler::class, 'buildMetadataFilterConditionsSql');
-		return $method->invoke($this->handler, new ConditionSqlRun(query: ['@self' => $filters], table: new MagicReadTable(schema: new Schema()), connection: $this->makeConnection(), isPostgres: true));
+		return $method->invoke($this->handler, new ConditionSqlRun(query: ['@self' => $filters], table: new MagicReadTable(schema: new Schema()), connection: $connection ?? $this->makeConnection(), isPostgres: $isPostgres));
 	}//end unionMetadata()
 
 	public function testQueryBuilderPathAdmitsNullBesideNe(): void {
@@ -233,6 +240,9 @@ class MagicSearchHandlerOrNullModifierTest extends TestCase {
 		$this->assertStringEndsWith(') OR t.title IS NULL)', $captured[0]);
 	}//end testQueryBuilderPathKeepsTheBagsOperatorsAndedInsideTheGroup()
 
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-filter-can-also-admit-empty-values-with-ornull
+	 */
 	public function testNeWithoutOrNullKeepsItsMeaning(): void {
 		$this->assertSame(['neq(t.is_final_status,1)'], $this->qbObject(['isFinalStatus' => ['ne' => true]]));
 	}//end testNeWithoutOrNullKeepsItsMeaning()
@@ -308,6 +318,8 @@ class MagicSearchHandlerOrNullModifierTest extends TestCase {
 	 * The condition run against a real database: the row whose flag was never
 	 * written is the one `ne` alone loses and `orNull` brings back.
 	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-ne-with-ornull-returns-the-unwritten-row
+	 *
 	 * @return void
 	 */
 	public function testOnARealDatabaseOrNullBringsBackTheUnwrittenRow(): void {
@@ -331,4 +343,33 @@ class MagicSearchHandlerOrNullModifierTest extends TestCase {
 		$this->assertSame([2, 3], $select(['ne' => true, 'orNull' => true]));
 		$this->assertSame([2, 3], $select(['in' => [false], 'orNull' => 'true']));
 	}//end testOnARealDatabaseOrNullBringsBackTheUnwrittenRow()
+
+	/**
+	 * A metadata bag with orNull, run against a real database: the objects that
+	 * expire before 2026 and the objects without an expiry come back.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#ornull-on-a-metadata-field
+	 *
+	 * @return void
+	 */
+	public function testOnARealDatabaseMetadataOrNullBringsBackTheRowsWithoutAnExpiry(): void {
+		if (in_array('sqlite', PDO::getAvailableDrivers(), true) === false) {
+			$this->markTestSkipped('pdo_sqlite is not available');
+		}
+
+		$pdo = new PDO('sqlite::memory:');
+		$pdo->exec('CREATE TABLE objects (id INTEGER, _expires TEXT)');
+		$pdo->exec("INSERT INTO objects VALUES (1, '2025-06-01'), (2, '2027-01-01'), (3, NULL), (4, '2025-12-31')");
+
+		$connection = $this->createMock(IDBConnection::class);
+		$connection->method('quote')->willReturnCallback(static fn ($v) => $pdo->quote((string)$v));
+
+		$select = function (array $filter) use ($pdo, $connection): array {
+			$where = implode(' AND ', $this->unionMetadata(['expires' => $filter], $connection, false));
+			return array_map('intval', $pdo->query("SELECT id FROM objects WHERE {$where} ORDER BY id")->fetchAll(PDO::FETCH_COLUMN));
+		};
+
+		$this->assertSame([1, 4], $select(['lt' => '2026-01-01']), '`lt` alone drops the object without an expiry');
+		$this->assertSame([1, 3, 4], $select(['lt' => '2026-01-01', 'orNull' => 'true']));
+	}//end testOnARealDatabaseMetadataOrNullBringsBackTheRowsWithoutAnExpiry()
 }//end class

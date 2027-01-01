@@ -24,19 +24,21 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Party;
 
 use OCA\OpenRegister\Db\ContactLink;
 use OCA\OpenRegister\Db\ContactLinkMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectReadCheckInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Party\PartyIndicatorGuard;
 use OCA\OpenRegister\Service\Party\PartyServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A party that can no longer be found carries no indicator, and a refuse-send is
  * reported by its label.
- *
- * @covers \OCA\OpenRegister\Service\Party\PartyIndicatorGuard
- * @uses \OCA\OpenRegister\Db\ContactLink
- * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\Service\Party\PartyIndicatorGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ContactLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class PartyIndicatorGuardMissingPartyTest extends TestCase {
 
 	/**
@@ -58,7 +60,8 @@ class PartyIndicatorGuardMissingPartyTest extends TestCase {
 		$parties->method('find')->willReturnCallback(static fn (string $partyUuid): ?ObjectEntity => $partyUuid === 'kept' ? $party : null);
 		$parties->method('indicators')->with($party)->willReturn([['label' => 'Geheim', 'effect' => 'warn']]);
 
-		$found = (new PartyIndicatorGuard(links: $links, parties: $parties))->indicatorsForObject(objectUuid: 'case-1');
+		$readable = $this->createMock(type: ObjectReadCheckInterface::class);
+		$found = (new PartyIndicatorGuard(links: $links, parties: $parties, readable: $readable))->indicatorsForObject(objectUuid: 'case-1');
 
 		$this->assertSame([['party' => 'kept', 'partyKind' => null, 'role' => 'aanvrager', 'label' => 'Geheim', 'effect' => 'warn']], $found);
 	}//end testUnreadablePartyContributesNoIndicator()
@@ -73,7 +76,11 @@ class PartyIndicatorGuardMissingPartyTest extends TestCase {
 		$parties = $this->createMock(PartyServiceInterface::class);
 		$parties->method('find')->willReturnCallback(static fn (string $partyUuid): ?ObjectEntity => $partyUuid === 'p' ? $party : null);
 		$parties->method('indicators')->willReturn([['label' => 'Let op', 'effect' => 'warn'], ['label' => 'Niet sturen', 'effect' => 'refuse-send']]);
-		$guard = new PartyIndicatorGuard(links: $this->createMock(ContactLinkMapperInterface::class), parties: $parties);
+		$guard = new PartyIndicatorGuard(
+			links: $this->createMock(type: ContactLinkMapperInterface::class),
+			parties: $parties,
+			readable: $this->createMock(type: ObjectReadCheckInterface::class)
+		);
 
 		$this->assertNull($guard->sendRefusalFor(partyUuid: 'unknown'));
 		$this->assertSame('Niet sturen', $guard->sendRefusalFor(partyUuid: 'p'));

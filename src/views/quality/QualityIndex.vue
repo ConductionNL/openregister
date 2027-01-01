@@ -2,12 +2,27 @@
 	<NcAppContent>
 		<div class="viewContainer">
 			<QualityPageFrame
-				:title="t('openregister', 'Data Quality')"
-				:description="t('openregister', 'Review score distribution and the lowest-quality objects for a register and schema.')"
-				:selectDescription="t('openregister', 'Choose a register and schema above to see its quality statistics.')"
+				:title="t('openregister', 'Data quality')"
+				:description="
+					t(
+						'openregister',
+						'Review score distribution and the lowest-quality objects for a register and schema.',
+					)
+				"
+				:selectDescription="
+					t(
+						'openregister',
+						'Choose a register and schema above to see its quality statistics.',
+					)
+				"
 				:empty="isEmpty"
 				:emptyName="t('openregister', 'No scored objects for this schema')"
-				:emptyDescription="t('openregister', 'This schema has no objects with a materialised quality score yet.')">
+				:emptyDescription="
+					t(
+						'openregister',
+						'This schema has no objects with a materialised quality score yet.',
+					)
+				">
 				<template #icon>
 					<ChartBoxOutline :size="64" />
 				</template>
@@ -65,12 +80,18 @@
 							<ChartBoxOutline :size="48" />
 						</template>
 					</NcEmptyContent>
-					<CnDataTable v-else :columns="lowQualityColumns" :rows="lowQualityObjects">
+					<CnDataTable
+						v-else
+						:columns="lowQualityColumns"
+						:rows="lowQualityObjects">
 						<template #column-qualityScore="{ value }">
 							{{ value }}
 						</template>
 						<template #column-qualityStatus="{ row }">
-							<span :class="'badge badge-status-' + row.qualityStatus">{{ row.qualityStatus }}</span>
+							<span
+								:class="'badge badge-status-' + row.qualityStatus"
+								>{{ row.qualityStatus }}</span
+							>
 						</template>
 					</CnDataTable>
 					<RangePager
@@ -141,7 +162,15 @@ export default {
 		 * @spec openspec/specs/mdm-frontend/spec.md
 		 */
 		histogram() {
-			return this.qualityStats.histogram ?? []
+			// The stats endpoint answers each tenth as `{min, max, count}`;
+			// the chart and the table draw the count.
+			return (this.qualityStats.histogram ?? []).map((bucket) =>
+				Number(
+					bucket !== null && typeof bucket === 'object'
+						? (bucket.count ?? 0)
+						: bucket,
+				),
+			)
 		},
 
 		/**
@@ -235,14 +264,12 @@ export default {
 		async loadData() {
 			if (!qualityStore.hasSelection) return
 			this.chartAvailable = true
+			const register = qualityStore.selectedRegister
+			const schema = qualityStore.selectedSchema
 			await Promise.all([
-				qualityStore.fetchQualityStats(
-					qualityStore.selectedRegister,
-					qualityStore.selectedSchema,
-				),
+				qualityStore.fetchQualityStats(register, schema),
 				qualityStore.fetchLowQualityObjects(
-					qualityStore.selectedRegister,
-					qualityStore.selectedSchema,
+					{ register, schema },
 					{ limit: 20, offset: 0 },
 				),
 			])

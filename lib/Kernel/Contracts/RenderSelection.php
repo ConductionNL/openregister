@@ -41,4 +41,42 @@ final class RenderSelection {
 		public readonly ?array $unset,
 	) {
 	}//end __construct()
+
+	/**
+	 * The selection a search query asks for: its `_filter`, `_fields` and `_unset`, each as a list, with this extend.
+	 *
+	 * A comma-separated option becomes a list of trimmed, non-empty names.
+	 *
+	 * @param array             $query  The search query.
+	 * @param array|string|null $extend The relations to extend.
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	public static function fromQuery(array $query, array|string|null $extend): self {
+		return new self(
+			extend: $extend,
+			filter: self::listOf(value: ($query['_filter'] ?? null)),
+			fields: self::listOf(value: ($query['_fields'] ?? null)),
+			unset: self::listOf(value: ($query['_unset'] ?? null))
+		);
+	}//end fromQuery()
+
+	/**
+	 * A comma-separated option as a list of trimmed, non-empty names; any other value as it is.
+	 *
+	 * @param array|string|null $value The option.
+	 *
+	 * @return array|null The list.
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private static function listOf(array|string|null $value): ?array {
+		if (is_string($value) === true) {
+			return array_filter(array_map('trim', explode(',', $value)));
+		}
+
+		return $value;
+	}//end listOf()
 }//end class

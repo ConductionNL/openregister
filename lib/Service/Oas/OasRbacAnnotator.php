@@ -25,9 +25,10 @@ namespace OCA\OpenRegister\Service\Oas;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Authorization\RbacGroupCollector;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 use OCA\OpenRegister\Service\Rbac\AggregateVisibility;
 use OCA\OpenRegister\Service\Rbac\EffectiveAuthorization;
+use OCA\OpenRegister\Service\Schemas\SchemaCatalogue;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -318,7 +319,7 @@ class OasRbacAnnotator {
 	 *
 	 * @return bool Whether it may be described.
 	 *
-	 * @spec openspec/changes/schema-shape-exposure/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function mayDescribe(object $schema, string $property): bool {
 		if (($schema instanceof Schema) === false) {
@@ -348,15 +349,39 @@ class OasRbacAnnotator {
 			return [];
 		}
 
-		$kept = [];
-		foreach ($required as $name) {
-			if (array_key_exists((string)$name, $described) === true) {
-				$kept[] = (string)$name;
-			}
+		$names = array_map(static fn ($name): string => (string)$name, $required);
+
+		return array_values(
+			array_filter($names, static fn (string $name): bool => array_key_exists($name, $described) === true)
+		);
+	}//end describableRequired()
+
+	/**
+	 * The described schema with its classification and catalogue block, when set.
+	 *
+	 * The OpenAPI document does not know its reader, and it is published to
+	 * anonymous readers too, so the catalogue's contact person is left out
+	 * here: it is read from the schema API by a signed-in caller.
+	 *
+	 * @param array<string, mixed> $described The described schema.
+	 * @param object               $schema    The schema.
+	 *
+	 * @return array<string, mixed> The described schema.
+	 *
+	 * @spec openspec/specs/schema-catalogue-metadata/spec.md#requirement-catalogue-metadata-travels-with-the-register
+	 */
+	public function withCatalogue(array $described, object $schema): array {
+		$serialised = SchemaCatalogue::withoutContact(schema: ['classification' => $schema->getClassification(), 'catalogue' => $schema->getCatalogue()]);
+		if ($serialised['classification'] !== null) {
+			$described['x-openregister-classification'] = $serialised['classification'];
 		}
 
-		return $kept;
-	}//end describableRequired()
+		if ($serialised['catalogue'] !== null) {
+			$described['x-openregister-catalogue'] = $serialised['catalogue'];
+		}
+
+		return $described;
+	}//end withCatalogue()
 
 	/**
 	 * The shared answer to "may this person see this field".

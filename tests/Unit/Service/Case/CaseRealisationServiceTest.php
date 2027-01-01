@@ -36,6 +36,8 @@ use OCA\OpenRegister\Service\Flow\FlowRunService;
 use OCA\OpenRegister\Service\Task\TaskService;
 use OCA\OpenRegister\Service\Task\TaskTrigger;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -44,16 +46,16 @@ use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
 
 /**
  * Coverage of CaseRealisationService.
- *
- * @covers \OCA\OpenRegister\Service\Case\CaseRealisationService
- * @uses \OCA\OpenRegister\Db\CaseItem
- * @uses \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Service\Case\CaseRealisationRuns
- * @uses \OCA\OpenRegister\Service\Case\CaseRealisationTasks
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunQueueOptions
- * @uses \OCA\OpenRegister\Service\Task\TaskTrigger
  */
+#[CoversClass(\OCA\OpenRegister\Service\Case\CaseRealisationService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItem::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseRealisationRuns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseRealisationTasks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunQueueOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskTrigger::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class CaseRealisationServiceTest extends TestCase {
 
 	/**

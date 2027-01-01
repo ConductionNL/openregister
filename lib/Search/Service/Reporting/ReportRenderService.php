@@ -37,10 +37,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
-use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface;
 use OCA\OpenRegister\Service\Aggregation\NamedAggregationRef;
 use OCA\OpenRegister\Service\Aggregation\NamedAggregationOptions;
 use OCA\OpenRegister\Search\Service\GraphQL\GraphQLService;
@@ -57,7 +56,23 @@ class ReportRenderService {
 	 *
 	 * @var array<int, string>
 	 */
-	public const FORMATS = ['csv', 'xlsx', 'ods', 'html', 'pdf'];
+	public const FORMATS = ['csv', 'xlsx', 'ods', 'html', 'pdf', 'json'];
+
+	/**
+	 * MIME type of the spreadsheet formats that have no entry in MIME_TYPES.
+	 */
+	private const MIME_XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+	/**
+	 * MIME type per format.
+	 */
+	private const MIME_TYPES = [
+		'csv'  => 'text/csv; charset=utf-8',
+		'ods'  => 'application/vnd.oasis.opendocument.spreadsheet',
+		'html' => 'text/html; charset=utf-8',
+		'pdf'  => 'application/pdf',
+		'json' => 'application/json; charset=utf-8',
+	];
 
 	/**
 	 * Constructor.
@@ -66,12 +81,14 @@ class ReportRenderService {
 	 * @param GraphQLService             $graphqlService    GraphQL executor.
 	 * @param ReportWriters              $writers           The spreadsheet, HTML and PDF writers.
 	 * @param LoggerInterface            $logger            Logger.
+	 * @param ReportStatisticsResolver|null $statistics     Server-side reads of `statistics` widgets (#1372).
 	 */
 	public function __construct(
 		private readonly AggregationRunnerInterface $aggregationRunner,
 		private readonly GraphQLService $graphqlService,
 		private readonly ReportWriters $writers,
 		private readonly LoggerInterface $logger,
+		private readonly ?ReportStatisticsResolver $statistics = null,
 	) {
 	}//end __construct()
 
@@ -94,14 +111,33 @@ class ReportRenderService {
 		$this->assertSupportedFormat(format: $format);
 		$payload = $this->widgetPayload(dashboard: $dashboard);
 		$content = new ReportContent(dashboard: $payload, resolvedWidgets: $this->resolveWidgets(widgets: $payload['widgets']));
-		$filename = $this->filenameFor(payload: $payload, format: $format);
+
+		return $this->renderContent(content: $content, format: $format);
+	}//end render()
+
+	/**
+	 * Render widgets whose data the caller already resolved, such as the
+	 * sections of a report template.
+	 *
+	 * @param ReportContent $content The report payload and its resolved widgets.
+	 * @param string        $format  One of `FORMATS`.
+	 *
+	 * @return array{mime: string, filename: string, bytes: string}
+	 *
+	 * @throws InvalidArgumentException When the format is unsupported.
+	 * @throws \OCA\OpenRegister\Exception\OfficeServerRequiredException When a PDF is asked for and no office server converts it.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function renderContent(ReportContent $content, string $format): array {
+		$this->assertSupportedFormat(format: $format);
 
 		return [
 			'mime' => $this->mimeFor(format: $format),
-			'filename' => $filename,
+			'filename' => $this->filenameFor(payload: $content->dashboard, format: $format),
 			'bytes' => $this->write(content: $content, format: $format),
 		];
-	}//end render()
+	}//end renderContent()
 
 	/**
 	 * Refuse a format outside `FORMATS`.
@@ -168,7 +204,7 @@ class ReportRenderService {
 	private function filenameFor(array $payload, string $format): string {
 		$title = (string)($payload['titel'] ?? $payload['title'] ?? 'dashboard');
 		$slug = $this->slugify(value: $title);
-		$stamp = (new DateTime())->format('Y-m-d_His');
+		$stamp = date('Y-m-d_His');
 
 		return sprintf('%s_%s.%s', $slug, $stamp, $format);
 	}//end filenameFor()
@@ -184,21 +220,17 @@ class ReportRenderService {
 	 * @throws \OCA\OpenRegister\Exception\OfficeServerRequiredException When a PDF is asked for and no office server converts it.
 	 */
 	private function write(ReportContent $content, string $format): string {
-		if ($format === 'html') {
-			return $this->writers->htmlWriter->write(
-				dashboard: $content->dashboard,
-				resolvedWidgets: $content->resolvedWidgets
-			);
+		$writer = match ($format) {
+			'html' => $this->writers->htmlWriter,
+			'json' => $this->writers->jsonWriter,
+			'pdf'  => $this->writers->pdfWriter,
+			default => null,
+		};
+		if ($writer === null) {
+			return $this->writers->spreadsheetWriter->write(content: $content, format: $format);
 		}
 
-		if ($format === 'pdf') {
-			return $this->writers->pdfWriter->write(
-				dashboard: $content->dashboard,
-				resolvedWidgets: $content->resolvedWidgets
-			);
-		}
-
-		return $this->writers->spreadsheetWriter->write(content: $content, format: $format);
+		return $writer->write(dashboard: $content->dashboard, resolvedWidgets: $content->resolvedWidgets);
 	}//end write()
 
 	/**
@@ -244,9 +276,10 @@ class ReportRenderService {
 			return $this->runGraphQL(dataSource: $dataSource);
 		}
 
-		// `statistics` mode is only honoured client-side because the
-		// backing endpoint is multi-call; for server-side renders the
-		// operator should declare an explicit aggregation.
+		if ($mode === 'statistics') {
+			return $this->statistics?->resolve(dataSource: $dataSource);
+		}
+
 		return null;
 	}//end fetchWidgetData()
 
@@ -319,12 +352,7 @@ class ReportRenderService {
 	 */
 	private function normalisePayload($dashboard): array {
 		if ($dashboard instanceof ObjectEntity === true) {
-			$payload = $dashboard->getObject();
-			if (is_array($payload) === true) {
-				return $payload;
-			}
-
-			return [];
+			return $dashboard->getObject();
 		}
 
 		if (is_array($dashboard) === true) {
@@ -363,22 +391,6 @@ class ReportRenderService {
 	 * @return string MIME type.
 	 */
 	private function mimeFor(string $format): string {
-		if ($format === 'csv') {
-			return 'text/csv; charset=utf-8';
-		}
-
-		if ($format === 'ods') {
-			return 'application/vnd.oasis.opendocument.spreadsheet';
-		}
-
-		if ($format === 'html') {
-			return 'text/html; charset=utf-8';
-		}
-
-		if ($format === 'pdf') {
-			return 'application/pdf';
-		}
-
-		return 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+		return (self::MIME_TYPES[$format] ?? self::MIME_XLSX);
 	}//end mimeFor()
 }//end class

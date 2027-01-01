@@ -14,14 +14,15 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/appraisal-inherited-from-a-parent/specs/archivering-vernietiging/spec.md
+ * @spec openspec/specs/archivering-vernietiging/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Schemas;
 
-use OCA\OpenRegister\Service\Relation\RelationAnnotationValidator;
+use OCA\OpenRegister\Kernel\Contracts\Core\RetentionDeclarationCheckInterface;
+use OCA\OpenRegister\Service\Relation\RelationPropertyShape;
 
 /**
  * Checks `inheritAppraisalFrom` against the schema's own properties.
@@ -30,9 +31,9 @@ use OCA\OpenRegister\Service\Relation\RelationAnnotationValidator;
  * be followed to nothing, so the declaration would hold nothing back while its
  * author believed a parent's permanent appraisal protected the records.
  *
- * @spec openspec/changes/appraisal-inherited-from-a-parent/specs/archivering-vernietiging/spec.md
+ * @spec openspec/specs/archivering-vernietiging/spec.md
  */
-class RetentionAnnotationValidator {
+class RetentionAnnotationValidator implements RetentionDeclarationCheckInterface {
 
 	/**
 	 * The key of the declared properties inside `x-openregister-retention`.
@@ -52,17 +53,43 @@ class RetentionAnnotationValidator {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/appraisal-inherited-from-a-parent/specs/archivering-vernietiging/spec.md
+	 * @spec openspec/specs/archivering-vernietiging/spec.md
 	 */
+	#[\Override]
 	public function validate(mixed $annotation, array $properties): array {
 		if ($annotation === null) {
 			return [];
 		}
 
-		if (is_array($annotation) === false || ($annotation !== [] && array_is_list($annotation) === true)) {
+		if (self::isObjectShaped(annotation: $annotation) === false) {
 			return ['The annotation must be an object.'];
 		}
 
+		return self::listErrors(annotation: $annotation, properties: $properties);
+	}//end validate()
+
+	/**
+	 * Whether the annotation is a JSON object: an array that is not a non-empty list.
+	 *
+	 * @param mixed $annotation The `x-openregister-retention` value.
+	 *
+	 * @return bool True for an object.
+	 */
+	private static function isObjectShaped(mixed $annotation): bool {
+		return is_array($annotation) === true && ($annotation === [] || array_is_list($annotation) === false);
+	}//end isObjectShaped()
+
+	/**
+	 * The errors of the annotation's list of property names.
+	 *
+	 * @param array<string, mixed> $annotation The annotation, known to be an object.
+	 * @param array<string, mixed> $properties The schema's properties.
+	 *
+	 * @return list<string> The errors.
+	 *
+	 * @spec openspec/specs/archivering-vernietiging/spec.md
+	 */
+	private static function listErrors(array $annotation, array $properties): array {
 		if (array_key_exists(self::KEY, $annotation) === false) {
 			return [];
 		}
@@ -78,7 +105,7 @@ class RetentionAnnotationValidator {
 		}
 
 		return $errors;
-	}//end validate()
+	}//end listErrors()
 
 	/**
 	 * Why one declared name is refused.
@@ -97,7 +124,7 @@ class RetentionAnnotationValidator {
 			return [sprintf("%s names '%s', which is not a property of this schema.", self::KEY, $name)];
 		}
 
-		if (RelationAnnotationValidator::isReferenceProperty(property: $properties[$name]) === false) {
+		if (RelationPropertyShape::isReferenceProperty(property: $properties[$name]) === false) {
 			return [sprintf("%s names '%s', which does not reference other objects.", self::KEY, $name)];
 		}
 

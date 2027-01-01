@@ -33,19 +33,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
-use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
-
 /**
  * Applies, proves and reverts changes to existing objects.
  *
  * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-change-an-object-it-did-not-create-and-undo-exactly-that-req-exs-011
  */
 class ExampleSetChanges {
-	/**
-	 * What resolve() answers besides the refusal when a change cannot be made.
-	 */
-	private const NONE = ['refusal' => '', 'row' => [], 'merged' => [], 'set' => [], 'append' => []];
-
 	/**
 	 * Compares and records written values.
 	 *
@@ -82,6 +75,13 @@ class ExampleSetChanges {
 	private readonly ExampleSetPaths $paths;
 
 	/**
+	 * Finds the object a change describes.
+	 *
+	 * @var ExampleSetChangeResolver
+	 */
+	private readonly ExampleSetChangeResolver $resolver;
+
+	/**
 	 * Constructor. The path reader and the proof (whether a value read back
 	 * is the value written) are stateless and built here.
 	 *
@@ -92,172 +92,30 @@ class ExampleSetChanges {
 	 */
 	public function __construct(
 		private readonly ExampleSetStore $store,
-		private readonly ExampleSetValues $values,
+		ExampleSetValues $values,
 	) {
 		$this->paths    = new ExampleSetPaths();
+		$this->resolver = new ExampleSetChangeResolver(store: $store, values: $values);
 		$this->written  = new ExampleSetWrittenValue(proof: new ExampleSetProof());
 		$this->fields   = new ExampleSetChangeFields(store: $store, paths: $this->paths);
-		$this->readBack = new ExampleSetChangeReadBack(store: $store, paths: $this->paths, fields: $this->fields, written: $this->written);
-		$this->follower = new ExampleSetChangeFollower(paths: $this->paths, fields: $this->fields, written: $this->written);
+		$this->readBack = new ExampleSetChangeReadBack(store: $store, fields: $this->fields);
+		$this->follower = new ExampleSetChangeFollower(fields: $this->fields, store: $store);
 	}//end __construct()
 
 	/**
 	 * Resolve a change and find its object, without writing.
 	 *
 	 * @param array<string, mixed> $change  The declared change.
-	 * @param array<string, mixed> $context `cast`, `objects` and `today`, as for ExampleSetValues::fill().
+	 * @param array<string, mixed> $context `cast`, `objects`, `planned` and `today`, as for ExampleSetValues::fill().
 	 *
-	 * @return array{refusal: string, row: array<string, mixed>, merged: array<string, mixed>, set: array<string, mixed>,
-	 *               append: array<string, mixed>} The object, the object as the change makes it, and the filled
-	 *               `set` and `append`; or why the change cannot be made.
+	 * @return array<string, mixed> The object, the object as the change makes it, and the filled `set` and `append`; or
+	 *                              why the change cannot be made, and whether an optional change may be left out for it.
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-change-an-object-it-did-not-create-and-undo-exactly-that-req-exs-011
-	 * @spec openspec/specs/example-sets/spec.md#requirement-a-field-a-schema-keeps-as-json-text-is-sent-as-text-req-exs-012
 	 */
 	public function resolve(array $change, array $context): array {
-		$found = $this->located(change: $change, context: $context);
-		if ($found['refusal'] !== '') {
-			return array_merge(self::NONE, ['refusal' => $found['refusal']]);
-		}
-
-		return $this->merged(change: $change, found: $found);
+		return $this->resolver->resolve(change: $change, context: $context);
 	}//end resolve()
-
-	/**
-	 * Fill a change's placeholders and find the one object it changes.
-	 *
-	 * @param array<string, mixed> $change  The declared change.
-	 * @param array<string, mixed> $context See resolve().
-	 *
-	 * @return array{refusal: string, row?: array<string, mixed>|null, fill?: array<string, mixed>} The object and the
-	 *                                                                                               filled change, or why
-	 *                                                                                               it cannot be made.
-	 */
-	private function located(array $change, array $context): array {
-		$gaps = [];
-		$fill = (array) $this->values->fill(value: $this->declaredParts(change: $change), scope: new ExampleSetFillScope(context: $context, gaps: $gaps));
-		if ($gaps !== []) {
-			return ['refusal' => 'cannot resolve '.implode(', ', array_unique($gaps))];
-		}
-
-		$filled = array_merge($change, ['where' => $fill['where']]);
-		$found  = $this->target(change: $filled, objects: (array) ($context['objects'] ?? []));
-
-		return ['refusal' => $this->refusal(change: $filled, found: $found), 'row' => ($found[0] ?? null), 'fill' => $fill];
-	}//end located()
-
-	/**
-	 * The parts of a change that hold placeholders: `where`, `set` and `append`, each empty when not declared.
-	 *
-	 * @param array<string, mixed> $change The declared change.
-	 *
-	 * @return array{where: mixed, set: mixed, append: mixed}
-	 */
-	private function declaredParts(array $change): array {
-		$parts = [];
-		foreach (['where', 'set', 'append'] as $part) {
-			$parts[$part] = ($change[$part] ?? []);
-		}
-
-		return $parts;
-	}//end declaredParts()
-
-	/**
-	 * Why a change cannot be made on what its target found: none, or more than one object.
-	 *
-	 * @param array<string, mixed>             $change The declared change, its `where` filled.
-	 * @param array<int, array<string, mixed>> $found  What target() found.
-	 *
-	 * @return string Empty when exactly one object was found.
-	 */
-	private function refusal(array $change, array $found): string {
-		if (count($found) === 1) {
-			return '';
-		}
-
-		$where = (string) json_encode($change['where'], JSON_UNESCAPED_UNICODE);
-		if (count($found) > 1) {
-			return count($found).' '.$change['register'].' '.$change['schema'].' rows match '.$where.'; a change needs exactly one to change';
-		}
-
-		return $this->noneFound(change: $change, where: $where);
-	}//end refusal()
-
-	/**
-	 * Why a change whose target found nothing cannot be made.
-	 *
-	 * @param array<string, mixed> $change The declared change.
-	 * @param string               $where  The filled `where`, as JSON.
-	 *
-	 * @return string
-	 */
-	private function noneFound(array $change, string $where): string {
-		if (is_string($change['object'] ?? null) === true) {
-			return 'object "'.$change['object'].'" is not written earlier in this fragment';
-		}
-
-		return 'no '.$change['register'].' '.$change['schema'].' with '.$where.' to change';
-	}//end noneFound()
-
-	/**
-	 * A located change as resolve() answers it: the object, and the object as the change makes it.
-	 *
-	 * A field the schema keeps as JSON text is changed as its structure and written as text again; so is a text
-	 * property the store reads back as a structure, which the change does not have to name.
-	 *
-	 * @param array<string, mixed> $change The declared change.
-	 * @param array<string, mixed> $found  From located(), without a refusal.
-	 *
-	 * @return array{refusal: string, row: array<string, mixed>, merged: array<string, mixed>, set: array<string, mixed>,
-	 *               append: array<string, mixed>}
-	 */
-	private function merged(array $change, array $found): array {
-		$fields = $this->fields->textFields(change: $change, row: $found['row']);
-		$row    = $this->paths->withJsonDecoded(row: $found['row'], fields: $fields);
-		$set    = (array) $found['fill']['set'];
-		$append = (array) $found['fill']['append'];
-		$merged = $this->withAppended(row: $this->withSet(row: $row, set: $set), append: $append);
-		$merged = $this->paths->withJsonText(row: $merged, fields: $fields);
-
-		return ['refusal' => '', 'row' => $row, 'merged' => $merged, 'set' => $set, 'append' => $append];
-	}//end merged()
-
-	/**
-	 * The row with every value of a filled `set` at its path.
-	 *
-	 * @param array<string, mixed> $row The row.
-	 * @param array<string, mixed> $set The values by path.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function withSet(array $row, array $set): array {
-		foreach ($set as $path => $value) {
-			$row = $this->paths->withPath(row: $row, set: new ExampleSetPathValue(path: (string) $path, value: $value));
-		}
-
-		return $row;
-	}//end withSet()
-
-	/**
-	 * The row with every value of a filled `append` in the list at its path, once.
-	 *
-	 * @param array<string, mixed> $row    The row.
-	 * @param array<string, mixed> $append The values by list path.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function withAppended(array $row, array $append): array {
-		foreach ($append as $path => $value) {
-			$list = (array) ($this->paths->atPath(row: $row, path: (string) $path)['value'] ?? []);
-			if (in_array($value, $list, true) === false) {
-				$list[] = $value;
-			}
-
-			$row = $this->paths->withPath(row: $row, set: new ExampleSetPathValue(path: (string) $path, value: array_values($list)));
-		}
-
-		return $row;
-	}//end withAppended()
 
 	/**
 	 * Make a resolved change, writing only what differs.
@@ -371,15 +229,79 @@ class ExampleSetChanges {
 	public function follow(array $change, array $entry, array $context, bool $refresh): array {
 		$entry  = $this->follower->heldOnly(change: $change, entry: $entry);
 		$gained = $this->follower->gained(change: $change, entry: $entry);
-		if ($refresh === false && $gained === []) {
-			return ['error' => '', 'entry' => $entry, 'wrote' => false];
+		$gone   = $this->isGoneWhileIdle(idle: self::isIdle(refresh: $refresh, gained: $gained), entry: $entry);
+		if (self::isIdle(refresh: $refresh, gained: $gained) === true && $gone === false) {
+			return self::unchanged(entry: $entry);
 		}
 
 		$resolved = $this->resolve(change: $change, context: $context);
-		$held     = new ExampleSetHeldChange(change: $change, entry: $entry, resolved: $resolved, refresh: $refresh);
+		if ($this->follower->replaced(entry: $entry, resolved: $resolved) === true) {
+			return $this->madeAfresh(change: $change, resolved: $resolved, entry: $entry);
+		}
 
-		return $this->follower->write(held: $held, gained: $gained);
+		$held = new ExampleSetHeldChange(change: $change, entry: $entry, resolved: $resolved, refresh: $refresh);
+
+		return match ($gone) { true => self::unchanged(entry: $entry), false => $this->follower->write(held: $held, gained: $gained) };
 	}//end follow()
+
+	/**
+	 * The result of a follow that writes nothing: the entry to hold, unchanged.
+	 *
+	 * @param array<string, mixed> $entry The held entry.
+	 *
+	 * @return array{error: string, entry: array<string, mixed>, wrote: bool}
+	 */
+	private static function unchanged(array $entry): array {
+		return ['error' => '', 'entry' => $entry, 'wrote' => false];
+	}//end unchanged()
+
+	/**
+	 * Whether, with nothing to refresh or gain, the held object is gone.
+	 *
+	 * @param bool                 $idle  Whether there is nothing to refresh and nothing gained.
+	 * @param array<string, mixed> $entry The held entry.
+	 *
+	 * @return bool
+	 */
+	private function isGoneWhileIdle(bool $idle, array $entry): bool {
+		return $idle === true && $this->follower->heldIsGone(entry: $entry) === true;
+	}//end isGoneWhileIdle()
+
+	/**
+	 * Whether there is nothing to do: no refresh asked and nothing gained.
+	 *
+	 * @param bool              $refresh Whether a refresh is asked.
+	 * @param array<int, mixed> $gained  What the change gained.
+	 *
+	 * @return bool
+	 */
+	private static function isIdle(bool $refresh, array $gained): bool {
+		return $refresh === false && $gained === [];
+	}//end isIdle()
+
+	/**
+	 * Make the change on the object it finds now, and hold that object instead of the removed one.
+	 *
+	 * @param array<string, mixed> $change   The declared change.
+	 * @param array<string, mixed> $resolved From resolve(), without a refusal.
+	 * @param array<string, mixed> $entry    The stale record entry, kept when the write fails.
+	 *
+	 * @return array{error: string, entry: array<string, mixed>, wrote: bool}
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-held-change-or-preference-follows-its-declaration
+	 */
+	private function madeAfresh(array $change, array $resolved, array $entry): array {
+		$made = $this->apply(change: $change, resolved: $resolved);
+		if ($made['error'] !== '') {
+			return ['error' => $made['error'], 'entry' => $entry, 'wrote' => false];
+		}
+
+		if ($made['entry'] === null) {
+			return ['error' => '', 'entry' => $this->entryOf(change: $change, resolved: $resolved), 'wrote' => false];
+		}
+
+		return ['error' => '', 'entry' => $made['entry'], 'wrote' => true];
+	}//end madeAfresh()
 
 	/**
 	 * Bring top-level fields of an object the set wrote earlier to the values its declaration resolves to now.
@@ -530,29 +452,4 @@ class ExampleSetChanges {
 	public function asSent(array $row, array $fields): array {
 		return $this->paths->withJsonText(row: $row, fields: $fields);
 	}//end asSent()
-
-	/**
-	 * The objects a change describes: the object written earlier in the same
-	 * fragment by its key, or every object its `where` finds.
-	 *
-	 * @param array<string, mixed>                $change  The declared change, its `where` filled.
-	 * @param array<string, array<string, mixed>> $objects The fragment's objects so far, by key.
-	 *
-	 * @return array<int, array<string, mixed>> None, one, or every match; a change is made only on exactly one.
-	 */
-	private function target(array $change, array $objects): array {
-		if (is_string($change['object'] ?? null) === true) {
-			return array_values(array_filter([($objects[$change['object']] ?? null)], static fn ($earlier): bool => $earlier !== null));
-		}
-
-		$where = (array) $change['where'];
-		if ($where === []) {
-			return [];
-		}
-
-		return $this->store->rowsMatching(
-			table: new RegisterSchemaRef(register: (string) $change['register'], schema: (string) $change['schema']),
-			where: $where
-		);
-	}//end target()
 }//end class

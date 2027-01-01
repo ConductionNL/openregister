@@ -69,6 +69,7 @@ class MetadataConditionFindings implements MetadataConditionFindingsInterface {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function assertSchemaSavable(Schema $schema): void {
 		if ($this->schemaFindings(schema: $schema) === []) {
 			return;
@@ -89,6 +90,7 @@ class MetadataConditionFindings implements MetadataConditionFindingsInterface {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function assertRegisterSavable(Register $register, string $subject): void {
 		if ($this->findings(edit: new AuthorizationEdit(authorization: $register->getAuthorization()), context: $subject) === []) {
 			return;
@@ -118,6 +120,7 @@ class MetadataConditionFindings implements MetadataConditionFindingsInterface {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function findings(AuthorizationEdit $edit, string $context): array {
 		return array_map(
 			fn (array $condition): string => $this->findingFor(condition: $condition, context: $context),
@@ -176,11 +179,18 @@ class MetadataConditionFindings implements MetadataConditionFindingsInterface {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function schemaFindings(Schema $schema, ?Schema $stored = null): array {
 		$name = sprintf('schema "%s"', (string)($schema->getSlug() ?? $schema->getTitle() ?? $schema->getId()));
-		$findings = $this->findings(edit: new AuthorizationEdit(authorization: $schema->getAuthorization(), stored: $stored?->getAuthorization()), context: $name);
+		$findings = $this->findings(
+			edit: new AuthorizationEdit(authorization: $schema->getAuthorization(), stored: $stored?->getAuthorization()),
+			context: $name
+		);
 		foreach ($this->stored->propertyBlocks(save: new SchemaSave(schema: $schema, stored: $stored), name: $name) as $block) {
-			$findings = array_merge($findings, $this->findings(edit: new AuthorizationEdit(authorization: $block['authorization'], stored: $block['stored']), context: $block['context']));
+			$findings = array_merge(
+				$findings,
+				$this->findings(edit: new AuthorizationEdit(authorization: $block['authorization'], stored: $block['stored']), context: $block['context'])
+			);
 		}
 
 		return $findings;
@@ -224,7 +234,7 @@ class MetadataConditionFindings implements MetadataConditionFindingsInterface {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
-	public function matchRules(?array $authorization): array {
+	public function matchRules(array|null $authorization): array {
 		$found = [];
 		foreach ($this->ruleLists(authorization: $authorization) as $label => $rules) {
 			foreach ($rules as $rule) {

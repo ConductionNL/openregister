@@ -8,10 +8,7 @@
 			<Delete :size="20" />
 		</template>
 	</NcButton>
-	<NcButton
-		v-else
-		variant="secondary"
-		@click="$emit('click', $event)">
+	<NcButton v-else variant="secondary" @click="$emit('click', $event)">
 		<template #icon>
 			<Plus :size="20" />
 		</template>

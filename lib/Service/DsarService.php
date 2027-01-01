@@ -17,7 +17,7 @@
  * existing AuditTrailMapper hook (Phase 1) tags the audit row with
  * the operator-configured DSAR processing-activity uuid. The configured
  * activity is read from app-config key `dsar_processing_activity` and
- * resolved through `VerwerkingsactiviteitMapper::resolveReference`
+ * resolved through `ProcessingActivityMapper::resolveReference`
  * (accepts both `code` and `uuid`). When unset, the audit row falls
  * back to the schema/register annotation.
  *
@@ -39,11 +39,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use DateTime;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
-use OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard;
-use OCP\AppFramework\Db\DoesNotExistException;
+use OCA\OpenRegister\Db\ProcessingActivityMapperInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
@@ -62,7 +59,7 @@ class DsarService implements DsarServiceInterface {
 	/**
 	 * App-config key for the DSAR processing-activity reference.
 	 *
-	 * Operators register one Verwerkingsactiviteit (typically with
+	 * Operators register one ProcessingActivity (typically with
 	 * code `dsar`) describing the legal basis + purpose of DSAR
 	 * handling itself, then point this app-config key at it. All audit
 	 * rows produced by `eraseObjectsFor` /
@@ -105,18 +102,18 @@ class DsarService implements DsarServiceInterface {
 	private readonly IDBConnection $db;
 
 	/**
-	 * Object-routing mapper used to load found objects.
+	 * The objects: loads found objects and stores an erased or rectified one.
 	 *
-	 * @var MagicMapperInterface
+	 * @var DsarStores
 	 */
-	private readonly MagicMapperInterface $objectMapper;
+	private readonly DsarStores $stores;
 
 	/**
 	 * Resolves the configured DSAR activity reference.
 	 *
-	 * @var VerwerkingsactiviteitMapperInterface
+	 * @var ProcessingActivityMapperInterface
 	 */
-	private readonly VerwerkingsactiviteitMapperInterface $vrwMapper;
+	private readonly ProcessingActivityMapperInterface $vrwMapper;
 
 	/**
 	 * App-config reader.
@@ -140,16 +137,16 @@ class DsarService implements DsarServiceInterface {
 	private readonly IGroupManager $groupManager;
 
 	/**
-	 * Refuses erasure of a legally retained record and puts the refusal into words.
+	 * Erases one matched object: loads it, withholds archival records, soft-deletes the rest.
 	 *
-	 * @var ArchivalRetentionGuard
+	 * @var DsarErasureStep
 	 */
-	private readonly ArchivalRetentionGuard $archivalGuard;
+	private readonly DsarErasureStep $step;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param DsarStores      $stores The relation tables, the object mapper, the activity mapper and app config.
+	 * @param DsarStores      $stores The relation tables, the object reader and writer, the activity mapper and app config.
 	 * @param DsarGuards      $guards The current user, the group manager and the archival retention guard.
 	 * @param LoggerInterface $logger Logger.
 	 */
@@ -159,12 +156,12 @@ class DsarService implements DsarServiceInterface {
 		private readonly LoggerInterface $logger,
 	) {
 		$this->db = $stores->db;
-		$this->objectMapper = $stores->objectMapper;
+		$this->stores = $stores;
 		$this->vrwMapper = $stores->vrwMapper;
 		$this->appConfig = $stores->appConfig;
 		$this->userSession = $guards->userSession;
 		$this->groupManager = $guards->groupManager;
-		$this->archivalGuard = $guards->archivalGuard;
+		$this->step = new DsarErasureStep(stores: $stores, archivalGuard: $guards->archivalGuard, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -228,6 +225,7 @@ class DsarService implements DsarServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-11
 	 */
+	#[\Override]
 	public function findObjectsFor(DsarSubjectQuery $query): array {
 		$this->assertPrivileged();
 
@@ -254,7 +252,7 @@ class DsarService implements DsarServiceInterface {
 	private function subjectEnvelopes(array $hits): array {
 		$envelopes = [];
 		foreach ($this->groupHitsByObject(hits: $hits) as $entry) {
-			$object = $this->loadObjectByEntry(entry: $entry);
+			$object = $this->step->loadObjectByEntry(entry: $entry);
 			if ($object === null) {
 				continue;
 			}
@@ -318,6 +316,7 @@ class DsarService implements DsarServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-11
 	 */
+	#[\Override]
 	public function eraseObjectsFor(DsarSubjectQuery $query, bool $dryRun): array {
 		$this->assertPrivileged();
 
@@ -369,125 +368,12 @@ class DsarService implements DsarServiceInterface {
 	private function eraseEntries(array $entries, string $subject): DsarErasureRun {
 		$run = $this->startErasure(subject: $subject);
 		foreach ($entries as $entry) {
-			$this->eraseOneEntry(entry: $entry, run: $run);
+			$this->step->eraseOneEntry(entry: $entry, run: $run);
 		}
 
 		return $run;
 	}//end eraseEntries()
 
-	/**
-	 * Erase one matched object, or record why it was not erased.
-	 *
-	 * EVERY ENTRY LANDS IN EXACTLY ONE BUCKET of `$summary`: `erased`, `failed`
-	 * or `withheld`. An entry that reached none of them would be a match the
-	 * caller is never told about.
-	 *
-	 * @param array<string, mixed> $entry The deduped match (object_id / object_uuid).
-	 * @param DsarErasureRun       $run   The run: stamp, activity and buckets.
-	 *
-	 * @return void
-	 */
-	private function eraseOneEntry(array $entry, DsarErasureRun $run): void {
-		$object = $this->loadObjectByEntry(entry: $entry);
-		if ($object === null) {
-			$this->failUnloadable(entry: $entry, run: $run);
-			return;
-		}
-
-		if ($this->withholdArchival(object: $object, run: $run) === true) {
-			return;
-		}
-
-		$error = $this->softDelete(object: $object, run: $run);
-		if ($error !== null) {
-			$run->fail(entry: $entry, error: $error);
-			$this->logSoftDeleteFailure(entry: $entry, error: $error);
-		}
-	}//end eraseOneEntry()
-
-
-	/**
-	 * Record a matched object that could not be loaded as a failure.
-	 *
-	 * BUG-SVC-2: a matched object we cannot load was NOT erased — record it as
-	 * a failure rather than silently skipping it.
-	 *
-	 * @param array<string, mixed> $entry The deduped match (object_id / object_uuid).
-	 * @param DsarErasureRun       $run   The run: stamp, activity and buckets.
-	 *
-	 * @return void
-	 */
-	private function failUnloadable(array $entry, DsarErasureRun $run): void {
-		$run->fail(entry: $entry, error: 'Object could not be loaded for erasure');
-		$this->logger->warning(
-			message: '[DSAR] Matched object could not be loaded during vergetelheid',
-			context: ['object' => $entry]
-		);
-	}//end failUnloadable()
-
-	/**
-	 * Withhold an object held under an archival obligation.
-	 *
-	 * RETENTION WINS OVER ERASURE. Vergetelheid is art-17, and art-17(3)(b)
-	 * stands down for processing the law requires: an archival record is
-	 * kept, the refusal is recorded, and it travels back in `withheld` so
-	 * the officer answering the data subject can name it. The refusal is
-	 * per row, so every non-archival match in the same request is still
-	 * erased.
-	 *
-	 * @param ObjectEntity   $object The loaded object.
-	 * @param DsarErasureRun $run    The run: stamp, activity and buckets.
-	 *
-	 * @return bool True when the object is withheld and must not be erased.
-	 */
-	private function withholdArchival(ObjectEntity $object, DsarErasureRun $run): bool {
-		$refusal = $this->archivalGuard->erasureRefusal(object: $object);
-		if ($refusal === null) {
-			return false;
-		}
-
-		$run->withheld[] = $refusal;
-		return true;
-	}//end withholdArchival()
-
-	/**
-	 * Stamp and soft-delete one object, recording it as erased.
-	 *
-	 * @param ObjectEntity   $object The loaded object.
-	 * @param DsarErasureRun $run    The run: stamp, activity and buckets.
-	 *
-	 * @return string|null Why the update failed, or null when the object was erased.
-	 */
-	private function softDelete(ObjectEntity $object, DsarErasureRun $run): ?string {
-		$run->stamp(object: $object);
-
-		try {
-			$this->objectMapper->update(entity: $object);
-			$run->erased[] = [
-				'uuid' => $object->getUuid(),
-				'register' => $object->getRegister(),
-				'schema' => $object->getSchema(),
-			];
-			return null;
-		} catch (\Throwable $e) {
-			return $e->getMessage();
-		}
-	}//end softDelete()
-
-	/**
-	 * Log a soft-delete that failed.
-	 *
-	 * @param array<string, mixed> $entry The deduped match (object_id / object_uuid).
-	 * @param string               $error Why the update failed.
-	 *
-	 * @return void
-	 */
-	private function logSoftDeleteFailure(array $entry, string $error): void {
-		$this->logger->warning(
-			message: '[DSAR] Soft-delete failed during vergetelheid',
-			context: ['object' => $entry, 'error' => $error]
-		);
-	}//end logSoftDeleteFailure()
 
 	/**
 	 * A run that erases on behalf of the current user (or `system`) for a subject,
@@ -592,79 +478,6 @@ class DsarService implements DsarServiceInterface {
 	}//end buildObjectKey()
 
 	/**
-	 * Load the owning ObjectEntity for a deduplicated hit entry.
-	 *
-	 * Uses uuid lookup when the relation row carries one (deterministic
-	 * across magic-tables), otherwise falls back to the int id (best
-	 * effort, may collide on the legacy schema).
-	 *
-	 * @param array{object_id: int, object_uuid: string} $entry Dedup entry.
-	 *
-	 * @return ObjectEntity|null
-	 */
-	private function loadObjectByEntry(array $entry): ?ObjectEntity {
-		$identifier = self::entryIdentifier(entry: $entry);
-		if ($identifier === 0 || $identifier === '') {
-			return null;
-		}
-
-		return $this->findUnscoped(identifier: $identifier);
-	}//end loadObjectByEntry()
-
-	/**
-	 * The identifier a matched object is loaded by: its uuid, else its id.
-	 *
-	 * @param array{object_id: int, object_uuid: string} $entry The matched object.
-	 *
-	 * @return int|string
-	 */
-	private static function entryIdentifier(array $entry): int|string {
-		$identifier = $entry['object_id'];
-		if ($entry['object_uuid'] !== '') {
-			$identifier = $entry['object_uuid'];
-		}
-
-		return $identifier;
-	}//end entryIdentifier()
-
-	/**
-	 * Load an object outside RBAC and tenancy; null when it is gone or fails to load.
-	 *
-	 * @param int|string $identifier The uuid or id.
-	 *
-	 * @return ObjectEntity|null
-	 */
-	private function findUnscoped(int|string $identifier): ?ObjectEntity {
-		try {
-			return $this->objectMapper->find(
-				$identifier,
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (DoesNotExistException $e) {
-			return null;
-		} catch (\Throwable $e) {
-			$this->logLoadFailure(identifier: $identifier, error: $e);
-			return null;
-		}
-	}//end findUnscoped()
-
-	/**
-	 * Log a matched object that failed to load.
-	 *
-	 * @param int|string $identifier The uuid or id.
-	 * @param \Throwable $error      Why it failed.
-	 *
-	 * @return void
-	 */
-	private function logLoadFailure(int|string $identifier, \Throwable $error): void {
-		$this->logger->debug(
-			message: '[DSAR] Failed to load object',
-			context: ['identifier' => $identifier, 'error' => $error->getMessage()]
-		);
-	}//end logLoadFailure()
-
-	/**
 	 * Update a single object with DSAR attribution (Art 16 rectificatie).
 	 *
 	 * Thin wrapper around the existing object update path that pins
@@ -679,6 +492,7 @@ class DsarService implements DsarServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-12
 	 */
+	#[\Override]
 	public function rectifyObjectForSubject(int $objectId, array $changes): ?array {
 		$this->assertPrivileged();
 
@@ -705,11 +519,7 @@ class DsarService implements DsarServiceInterface {
 	 */
 	private function findForRectification(int $objectId): ?ObjectEntity {
 		try {
-			return $this->objectMapper->find(
-				$objectId,
-				_rbac: false,
-				_multitenancy: false
-			);
+			return $this->stores->objects->findUnscoped(identifier: $objectId);
 		} catch (\Throwable $e) {
 			return null;
 		}
@@ -724,7 +534,7 @@ class DsarService implements DsarServiceInterface {
 	 * @return void
 	 */
 	private function applyRectification(ObjectEntity $object, array $changes): void {
-		$current = $object->getObject() ?? [];
+		$current = $object->getObject();
 		$merged = array_merge($current, $changes);
 		$object->setObject($merged);
 
@@ -744,7 +554,7 @@ class DsarService implements DsarServiceInterface {
 	 */
 	private function persistRectification(ObjectEntity $object, int $objectId): bool {
 		try {
-			$this->objectMapper->update(entity: $object);
+			$this->stores->writer->update(object: $object);
 			return true;
 		} catch (\Throwable $e) {
 			$this->logger->warning(
@@ -756,7 +566,7 @@ class DsarService implements DsarServiceInterface {
 	}//end persistRectification()
 
 	/**
-	 * Get the configured DSAR Verwerkingsactiviteit uuid.
+	 * Get the configured DSAR ProcessingActivity uuid.
 	 *
 	 * Reads the app-config key, falling back to the
 	 * `DEFAULT_DSAR_ACTIVITY_CODE` literal. Resolves either form
@@ -769,16 +579,7 @@ class DsarService implements DsarServiceInterface {
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-11
 	 */
 	public function getDsarProcessingActivityUuid(): ?string {
-		try {
-			$reference = (string)$this->appConfig->getValueString(
-				app: 'openregister',
-				key: self::APP_CONFIG_DSAR_ACTIVITY,
-				default: self::DEFAULT_DSAR_ACTIVITY_CODE
-			);
-		} catch (\Throwable $e) {
-			$reference = self::DEFAULT_DSAR_ACTIVITY_CODE;
-		}
-
+		$reference = $this->dsarActivityReference();
 		if ($reference === '') {
 			return null;
 		}
@@ -786,6 +587,25 @@ class DsarService implements DsarServiceInterface {
 		$activity = $this->vrwMapper->resolveReference(reference: $reference);
 		return $activity?->getUuid();
 	}//end getDsarProcessingActivityUuid()
+
+	/**
+	 * The administered DSAR processing-activity reference, or the default
+	 * code when the app config cannot be read.
+	 *
+	 * @return string The reference; empty when an administrator cleared it.
+	 */
+	private function dsarActivityReference(): string {
+		try {
+			return (string)$this->appConfig->getValueString(
+				app: 'openregister',
+				key: self::APP_CONFIG_DSAR_ACTIVITY,
+				default: self::DEFAULT_DSAR_ACTIVITY_CODE
+			);
+		} catch (\Throwable $e) {
+			return self::DEFAULT_DSAR_ACTIVITY_CODE;
+		}
+
+	}//end dsarActivityReference()
 
 	/**
 	 * Run the SQL join used by inzage / vergetelheid / portabiliteit.
@@ -804,11 +624,7 @@ class DsarService implements DsarServiceInterface {
 		try {
 			$qb = $this->entityRelationQuery();
 			$this->filterBySubject(qb: $qb, query: $query);
-
-			$result = $qb->executeQuery();
-			$rows = $result->fetchAll();
-			$result->closeCursor();
-			return $rows;
+			return $this->fetchRows(qb: $qb);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				message: '[DSAR] GdprEntity lookup failed',
@@ -817,6 +633,22 @@ class DsarService implements DsarServiceInterface {
 			return [];
 		}//end try
 	}//end matchEntities()
+
+	/**
+	 * Every row a query returns, with its cursor closed.
+	 *
+	 * @param IQueryBuilder $qb The query to run.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 */
+	private function fetchRows(IQueryBuilder $qb): array {
+		$result = $qb->executeQuery();
+		$rows   = $result->fetchAll();
+		$result->closeCursor();
+
+		return $rows;
+
+	}//end fetchRows()
 
 
 	/**

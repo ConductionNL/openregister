@@ -2,13 +2,16 @@
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Kernel\Contracts\Value\GrantActor;
 use OCA\OpenRegister\Kernel\Contracts\Value\GrantObject;
 use OCA\OpenRegister\Kernel\Contracts\Value\GrantQuery;
 use DateTime;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\Schema\SchemaGrantEvaluator;
 use PHPUnit\Framework\TestCase;
+use OCA\OpenRegister\Db\Schema\VocabularyEntries;
 
 class SchemaTest extends TestCase {
 	private Schema $schema;
@@ -54,6 +57,7 @@ class SchemaTest extends TestCase {
 	}
 
 	public function testConstructorDefaults(): void {
+		$this->assertNull($this->schema->getId());
 		$this->assertNull($this->schema->getUuid());
 		$this->assertNull($this->schema->getUri());
 		$this->assertNull($this->schema->getSlug());
@@ -247,69 +251,70 @@ class SchemaTest extends TestCase {
 	public function testValidatePropertiesEmptyReturnsTrue(): void {
 		$validator = $this->createMock(\OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler::class);
 		$validator->expects($this->never())->method('validateProperties');
-		$this->assertTrue($this->schema->validateProperties($validator));
+		$this->schema->hydrate(['properties' => []], $validator);
+		$this->assertSame([], $this->schema->getProperties());
 	}
 
 	public function testValidatePropertiesDelegatesToValidator(): void {
 		$props = ['name' => ['type' => 'string']];
-		$this->schema->setProperties($props);
 		$validator = $this->createMock(\OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler::class);
 		$validator->expects($this->once())->method('validateProperties')->with($props)->willReturn(true);
-		$this->assertTrue($this->schema->validateProperties($validator));
+		$this->schema->hydrate(['properties' => $props], $validator);
+		$this->assertSame($props, $this->schema->getProperties());
 	}
 
 	// --- hasPermission ---
 
 	public function testHasPermissionAdminGroup(): void {
-		$this->assertTrue($this->schema->hasPermission($this->grantQuery('admin', 'read')));
+		$this->assertTrue((new SchemaGrantEvaluator())->allows(authorization: $this->schema->getAuthorization(), query: $this->grantQuery('admin', 'read')));
 	}
 
 	public function testHasPermissionAdminUserGroup(): void {
-		$this->assertTrue($this->schema->hasPermission($this->grantQuery('users', 'read', null, 'admin')));
+		$this->assertTrue((new SchemaGrantEvaluator())->allows(authorization: $this->schema->getAuthorization(), query: $this->grantQuery('users', 'read', null, 'admin')));
 	}
 
 	public function testHasPermissionOwnerMatch(): void {
-		$this->assertTrue($this->schema->hasPermission($this->grantQuery('users', 'read', 'user1', null, 'user1')));
+		$this->assertTrue((new SchemaGrantEvaluator())->allows(authorization: $this->schema->getAuthorization(), query: $this->grantQuery('users', 'read', 'user1', null, 'user1')));
 	}
 
 	public function testHasPermissionEmptyAuthReturnsTrue(): void {
-		$this->assertTrue($this->schema->hasPermission($this->grantQuery('users', 'read')));
+		$this->assertTrue((new SchemaGrantEvaluator())->allows(authorization: $this->schema->getAuthorization(), query: $this->grantQuery('users', 'read')));
 	}
 
 	public function testHasPermissionGroupMatch(): void {
 		$this->schema->setAuthorization(['read' => ['editors']]);
-		$this->assertTrue($this->schema->hasPermission($this->grantQuery('editors', 'read')));
+		$this->assertTrue((new SchemaGrantEvaluator())->allows(authorization: $this->schema->getAuthorization(), query: $this->grantQuery('editors', 'read')));
 	}
 
 	public function testHasPermissionGroupNoMatch(): void {
 		$this->schema->setAuthorization(['read' => ['editors']]);
-		$this->assertFalse($this->schema->hasPermission($this->grantQuery('viewers', 'read')));
+		$this->assertFalse((new SchemaGrantEvaluator())->allows(authorization: $this->schema->getAuthorization(), query: $this->grantQuery('viewers', 'read')));
 	}
 
 	public function testHasPermissionMissingAction(): void {
 		// Fail-closed (rbac-default-deny): once a schema declares a non-empty
 		// authorization block, an action that isn't explicitly listed (here
 		// 'delete', only 'read' is declared) must be denied, not implicitly
-		// allowed. See Schema::hasPermission()'s fail-closed comment.
+		// allowed. See SchemaGrantEvaluator::allows()'s fail-closed comment.
 		$this->schema->setAuthorization(['read' => ['editors']]);
-		$this->assertFalse($this->schema->hasPermission($this->grantQuery('viewers', 'delete')));
+		$this->assertFalse((new SchemaGrantEvaluator())->allows(authorization: $this->schema->getAuthorization(), query: $this->grantQuery('viewers', 'delete')));
 	}
 
 	public function testHasPermissionComplexEntryWithGroup(): void {
 		$this->schema->setAuthorization(['read' => [['group' => 'editors']]]);
-		$this->assertTrue($this->schema->hasPermission($this->grantQuery('editors', 'read')));
+		$this->assertTrue((new SchemaGrantEvaluator())->allows(authorization: $this->schema->getAuthorization(), query: $this->grantQuery('editors', 'read')));
 	}
 
 	public function testHasPermissionComplexEntryWithMatchNotEvaluated(): void {
 		$this->schema->setAuthorization(['read' => [['group' => 'editors', 'match' => ['field' => 'val']]]]);
-		$this->assertFalse($this->schema->hasPermission($this->grantQuery('editors', 'read')));
+		$this->assertFalse((new SchemaGrantEvaluator())->allows(authorization: $this->schema->getAuthorization(), query: $this->grantQuery('editors', 'read')));
 	}
 
 	// --- Hydrate ---
 
 	public function testHydrateBasicFields(): void {
 		$data = ['title' => 'Test', 'description' => 'Desc', 'version' => '1.0'];
-		$result = $this->schema->hydrate($data);
+		$result = CheckedSchema::settled($this->schema->hydrate($data));
 		$this->assertSame('Test', $this->schema->getTitle());
 		$this->assertSame('Desc', $this->schema->getDescription());
 		$this->assertSame('1.0', $this->schema->getVersion());
@@ -317,51 +322,51 @@ class SchemaTest extends TestCase {
 	}
 
 	public function testHydrateDefaultRequired(): void {
-		$this->schema->hydrate([]);
+		CheckedSchema::settled($this->schema->hydrate([]));
 		$this->assertSame([], $this->schema->getRequired());
 	}
 
 	public function testHydrateDefaultHardValidation(): void {
-		$this->schema->hydrate([]);
+		CheckedSchema::settled($this->schema->hydrate([]));
 		$this->assertTrue($this->schema->getHardValidation());
 	}
 
 	public function testHydrateExplicitFalseHardValidation(): void {
-		$this->schema->hydrate(['hardValidation' => false]);
+		CheckedSchema::settled($this->schema->hydrate(['hardValidation' => false]));
 		$this->assertFalse($this->schema->getHardValidation());
 	}
 
 	public function testHydrateEmptyJsonArraysSetToNull(): void {
-		$this->schema->hydrate(['properties' => [], 'archive' => []]);
+		CheckedSchema::settled($this->schema->hydrate(['properties' => [], 'archive' => []]));
 		$this->assertSame([], $this->schema->getProperties());
 		$this->assertSame([], $this->schema->getArchive());
 	}
 
 	public function testHydrateIgnoresInvalidProperties(): void {
-		$this->schema->hydrate(['title' => 'Test', 'nonExistent' => 'ignored']);
+		CheckedSchema::settled($this->schema->hydrate(['title' => 'Test', 'nonExistent' => 'ignored']));
 		$this->assertSame('Test', $this->schema->getTitle());
 	}
 
 	public function testHydrateDateTimeStrings(): void {
-		$this->schema->hydrate(['created' => '2024-01-15T10:30:00+00:00']);
+		CheckedSchema::settled($this->schema->hydrate(['created' => '2024-01-15T10:30:00+00:00']));
 		$this->assertInstanceOf(DateTime::class, $this->schema->getCreated());
 		$this->assertSame('2024-01-15T10:30:00+00:00', $this->schema->getCreated()->format(DATE_ATOM));
 	}
 
 	public function testHydrateDateTimeObject(): void {
 		$dt = new DateTime('2024-01-15');
-		$this->schema->hydrate(['created' => $dt]);
+		CheckedSchema::settled($this->schema->hydrate(['created' => $dt]));
 		$this->assertSame($dt, $this->schema->getCreated());
 	}
 
 	public function testHydrateInvalidDateTimeString(): void {
-		$this->schema->hydrate(['created' => 'not-a-date']);
+		CheckedSchema::settled($this->schema->hydrate(['created' => 'not-a-date']));
 		$this->assertNull($this->schema->getCreated());
 	}
 
 	public function testHydrateConfigurationJsonString(): void {
 		$config = ['objectNameField' => 'name'];
-		$this->schema->hydrate(['configuration' => json_encode($config)]);
+		CheckedSchema::settled($this->schema->hydrate(['configuration' => json_encode($config)]));
 		// setConfiguration goes through fallback path (no Server available)
 		$result = $this->schema->getConfiguration();
 		$this->assertSame($config, $result);
@@ -371,7 +376,7 @@ class SchemaTest extends TestCase {
 		$props = ['name' => ['type' => 'string']];
 		$validator = $this->createMock(\OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler::class);
 		$validator->expects($this->once())->method('validateProperties')->with($props)->willReturn(true);
-		$this->schema->hydrate(['properties' => $props], $validator);
+		CheckedSchema::settled($this->schema->hydrate(['properties' => $props], $validator));
 	}
 
 	// --- jsonSerialize ---
@@ -476,12 +481,14 @@ class SchemaTest extends TestCase {
 
 	public function testSetConfigurationNull(): void {
 		$this->schema->setConfiguration(null);
+		CheckedSchema::settled($this->schema);
 		$this->assertNull($this->schema->getConfiguration());
 	}
 
 	public function testSetConfigurationFallbackArray(): void {
 		// Server::get will throw, fallback stores as-is
 		$this->schema->setConfiguration(['allowFiles' => true]);
+		CheckedSchema::settled($this->schema);
 		$result = $this->schema->getConfiguration();
 		$this->assertIsArray($result);
 		$this->assertTrue($result['allowFiles']);
@@ -493,7 +500,7 @@ class SchemaTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
 	 */
 	public function testLinkRolesRoundTripAndNormalise(): void {
 		$this->schema->setConfiguration(
@@ -505,8 +512,9 @@ class SchemaTest extends TestCase {
 				],
 			]
 		);
+		CheckedSchema::settled($this->schema);
 
-		$roles = $this->schema->getLinkRoles();
+		$roles = (new VocabularyEntries())->configuredVocabulary(configuration: $this->schema->getConfiguration(), config: 'linkRoles');
 
 		$this->assertSame(['initiator', 'handler', 'advisor'], array_column($roles, 'key'));
 		$this->assertSame('Initiator', $roles[0]['label']);
@@ -522,12 +530,13 @@ class SchemaTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
 	 */
 	public function testNoLinkRolesIsAnEmptyVocabulary(): void {
 		$this->schema->setConfiguration(['allowFiles' => true]);
+		CheckedSchema::settled($this->schema);
 
-		$this->assertSame([], $this->schema->getLinkRoles());
+		$this->assertSame([], (new VocabularyEntries())->configuredVocabulary(configuration: $this->schema->getConfiguration(), config: 'linkRoles'));
 	}//end testNoLinkRolesIsAnEmptyVocabulary()
 
 	/**
@@ -536,7 +545,7 @@ class SchemaTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
 	 */
 	public function testInvalidLinkRolesAreDroppedWithoutLosingTheRest(): void {
 		foreach ([
@@ -546,16 +555,18 @@ class SchemaTest extends TestCase {
 			'not-a-list',
 		] as $bad) {
 			$this->schema->setConfiguration(['allowFiles' => true, 'linkRoles' => $bad]);
+			CheckedSchema::settled($this->schema);
 			$configuration = $this->schema->getConfiguration();
 
 			$this->assertArrayNotHasKey('linkRoles', $configuration);
 			$this->assertTrue($configuration['allowFiles']);
-			$this->assertSame([], $this->schema->getLinkRoles());
+			$this->assertSame([], (new VocabularyEntries())->configuredVocabulary(configuration: $this->schema->getConfiguration(), config: 'linkRoles'));
 		}
 	}//end testInvalidLinkRolesAreDroppedWithoutLosingTheRest()
 
 	public function testSetConfigurationFallbackJsonString(): void {
 		$this->schema->setConfiguration('{"allowFiles":true}');
+		CheckedSchema::settled($this->schema);
 		$result = $this->schema->getConfiguration();
 		$this->assertIsArray($result);
 		$this->assertTrue($result['allowFiles']);
@@ -569,6 +580,7 @@ class SchemaTest extends TestCase {
 	 * that throw is swallowed and the schema silently lost its ENTIRE config
 	 * (including `x-openregister-mcp`, so no MCP tools derived). The per-key
 	 * isolation must drop only the offending key and keep valid siblings.
+	 * Within `linkedTypes` only the unknown id goes: the known ids stay.
 	 */
 	public function testSetConfigurationDropsInvalidValueKeepsRest(): void {
 		$this->schema->setConfiguration([
@@ -576,10 +588,11 @@ class SchemaTest extends TestCase {
 			'linkedTypes' => ['mail', 'not-a-real-provider'],
 			'x-openregister-mcp' => ['search' => ['enabled' => true]],
 		]);
+		CheckedSchema::settled($this->schema);
 		$result = $this->schema->getConfiguration();
 		$this->assertIsArray($result);
-		// The offending key is dropped ...
-		$this->assertArrayNotHasKey('linkedTypes', $result);
+		// The unknown id is dropped, the known one kept ...
+		$this->assertSame(['mail'], $result['linkedTypes']);
 		// ... but valid siblings survive.
 		$this->assertSame('name', $result['objectNameField']);
 		$this->assertArrayHasKey('x-openregister-mcp', $result);
@@ -595,6 +608,7 @@ class SchemaTest extends TestCase {
 	 */
 	public function testContextChatAnnotationRoundTrips(): void {
 		$this->schema->setConfiguration(['x-openregister-contextchat' => true]);
+		CheckedSchema::settled($this->schema);
 		$result = $this->schema->getConfiguration();
 		$this->assertIsArray($result);
 		$this->assertArrayHasKey('x-openregister-contextchat', $result);
@@ -608,6 +622,7 @@ class SchemaTest extends TestCase {
 
 	public function testIsContextChatIndexingEnabledFalseWhenFlagFalse(): void {
 		$this->schema->setConfiguration(['x-openregister-contextchat' => false]);
+		CheckedSchema::settled($this->schema);
 		$this->assertFalse($this->schema->isContextChatIndexingEnabled());
 	}
 
@@ -798,13 +813,13 @@ class SchemaTest extends TestCase {
 	// --- Full round-trip ---
 
 	public function testHydrateThenSerialize(): void {
-		$this->schema->hydrate([
+		CheckedSchema::settled($this->schema->hydrate([
 			'uuid' => 'test-uuid',
 			'title' => 'Test Schema',
 			'description' => 'A test',
 			'version' => '1.0',
 			'properties' => ['name' => ['type' => 'string', 'required' => true]],
-		]);
+		]));
 		$json = $this->schema->jsonSerialize();
 		$this->assertSame('test-uuid', $json['uuid']);
 		$this->assertSame('Test Schema', $json['title']);
@@ -820,7 +835,7 @@ class SchemaTest extends TestCase {
 			'update' => ['admin'],
 			'delete' => ['admin'],
 		]);
-		$this->assertTrue($this->schema->validateAuthorization());
+		$this->assertTrue(CheckedSchema::authorizationIsValid($this->schema));
 	}
 
 	public function testValidateAuthorizationAcceptsInheritFromPublicFlag(): void {
@@ -830,7 +845,7 @@ class SchemaTest extends TestCase {
 			'inheritFromPublic' => true,
 			'read' => ['public'],
 		]);
-		$this->assertTrue($this->schema->validateAuthorization());
+		$this->assertTrue(CheckedSchema::authorizationIsValid($this->schema));
 	}
 
 	public function testValidateAuthorizationRejectsNonBooleanInheritFromPublic(): void {
@@ -839,7 +854,7 @@ class SchemaTest extends TestCase {
 		]);
 		$this->expectException(\InvalidArgumentException::class);
 		$this->expectExceptionMessage("Authorization flag 'inheritFromPublic' in schema must be a boolean");
-		$this->schema->validateAuthorization();
+		CheckedSchema::authorizationIsValid($this->schema);
 	}
 
 	public function testValidateAuthorizationAcceptsABooleanCrossOrganisationMarker(): void {
@@ -849,7 +864,7 @@ class SchemaTest extends TestCase {
 				['group' => 'team', 'match' => ['status' => 'open'], 'crossOrganisation' => false],
 			],
 		]);
-		$this->assertTrue($this->schema->validateAuthorization());
+		$this->assertTrue(CheckedSchema::authorizationIsValid($this->schema));
 	}
 
 	public function testValidateAuthorizationRejectsANonBooleanCrossOrganisationMarker(): void {
@@ -861,7 +876,7 @@ class SchemaTest extends TestCase {
 			"Authorization 'crossOrganisation' for action 'read' in schema must be true or false;"
 			. " set it to true only on a rule that may read other organisations' rows"
 		);
-		$this->schema->validateAuthorization();
+		CheckedSchema::authorizationIsValid($this->schema);
 	}
 
 	public function testValidateAuthorizationRejectsUnknownAction(): void {
@@ -870,11 +885,11 @@ class SchemaTest extends TestCase {
 		]);
 		$this->expectException(\InvalidArgumentException::class);
 		$this->expectExceptionMessage("Invalid authorization action 'frobnicate'");
-		$this->schema->validateAuthorization();
+		CheckedSchema::authorizationIsValid($this->schema);
 	}
 
 	/**
-	 * The GrantQuery Schema::hasPermission() takes, built from the group, action, actor and object fields.
+	 * The GrantQuery SchemaGrantEvaluator::allows() takes, built from the group, action, actor and object fields.
 	 *
 	 * @return GrantQuery
 	 */

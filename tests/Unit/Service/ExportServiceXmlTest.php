@@ -29,7 +29,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use DOMDocument;
 use DOMElement;
@@ -42,16 +42,32 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest;
 use OCA\OpenRegister\Service\Export\XmlObjectWriter;
 use OCA\OpenRegister\Service\ExportService;
+use OCA\OpenRegister\Service\Export\ExportServiceAccess;
+use OCA\OpenRegister\Service\Export\ExportServiceReaders;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCP\IGroupManager;
-use OCP\IUserManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ExportService::class)]
 #[CoversClass(XmlObjectWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\StoredEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Export\ExportServiceAccess::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Export\ExportServiceReaders::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Export\ExportFilters::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Export\ExportServiceOutput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Export\XmlNamedValue::class)]
 class ExportServiceXmlTest extends TestCase {
 
 	private ExportService $service;
@@ -62,12 +78,16 @@ class ExportServiceXmlTest extends TestCase {
 		$this->objectService = $this->createMock(ObjectService::class);
 
 		$this->service = new ExportService(
-			$this->createMock(RegisterMapper::class),
-			$this->createMock(IUserManager::class),
-			$this->createMock(IGroupManager::class),
-			$this->objectService,
-			$this->createMock(CacheHandler::class),
-			$this->createMock(PropertyRbacHandler::class),
+			new ExportServiceReaders(
+				$this->createMock(RegisterMapper::class),
+				$this->objectService,
+				$this->createMock(CacheHandler::class)
+			),
+			new ExportServiceAccess(
+				$this->createMock(IGroupManager::class),
+				$this->createMock(PropertyRbacHandler::class),
+				(new \ReflectionClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class))->newInstanceWithoutConstructor()
+			)
 		);
 	}//end setUp()
 
@@ -118,6 +138,9 @@ class ExportServiceXmlTest extends TestCase {
 		$this->service->exportToXml(request: new ObjectExportRequest(register: new Register()));
 	}//end testXmlRefusesAnExportWithoutASchema()
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-export-to-xml
+	 */
 	public function testTheExportScenarioOneObjectElementPerRecord(): void {
 		$objects = [];
 		for ($i = 1; $i <= 45; $i++) {
@@ -136,6 +159,9 @@ class ExportServiceXmlTest extends TestCase {
 		$this->assertSame('Melding 7', $xpath->query("/objects/object[@id='uuid-7']/title")->item(0)->textContent);
 	}//end testTheExportScenarioOneObjectElementPerRecord()
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-export-to-xml
+	 */
 	public function testArraysNestedObjectsSelfAndAnInvalidNameAreKept(): void {
 		$object = new ObjectEntity();
 		$object->setUuid('uuid-1');

@@ -24,12 +24,12 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/integration-collectives/tasks.md
+ * @spec openspec/specs/integration-collectives/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Exception;
 use OCA\OpenRegister\Db\CollectiveLink;
@@ -41,6 +41,7 @@ use OCP\App\IAppManager;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -57,9 +58,8 @@ foreach (['CollectiveService', 'PageService'] as $collectivesClass) {
  * CollectiveLinkServiceTest.
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
- *
- * @group requires-app-collectives
  */
+#[Group('requires-app-collectives')]
 class CollectiveLinkServiceTest extends TestCase {
 
 	private CollectiveLinkMapper&MockObject $mapper;
@@ -245,6 +245,32 @@ class CollectiveLinkServiceTest extends TestCase {
 		$this->assertSame('Ops', $rows[0]['collectiveName']);
 	}//end testGetLinkedPagesReturnsRows()
 
+	/**
+	 * @e2e generic-integrations::graceful-degradation-when-the-peer-app-is-uninstalled
+	 */
+	public function testAnUninstalledPeerAppReturnsCachedRowsUnchangedWithoutARefresh(): void {
+		$this->setupUser();
+		$this->appManager->method('isEnabledForUser')->with('collectives')->willReturn(false);
+
+		$link = new CollectiveLink();
+		$link->setObjectUuid('abc-123');
+		$link->setPageId(42);
+		$link->setPageTitle('Runbook');
+		$link->setCollectiveName('Ops');
+		$link->setUrl('/index.php/apps/collectives/?fileId=42');
+		// No linkedAt: the row is stale, so an available peer app would refresh it.
+
+		$this->mapper->method('findByObjectUuid')->with('abc-123')->willReturn([$link]);
+		$this->mapper->expects($this->never())->method('update');
+		$this->container->expects($this->never())->method('get');
+
+		$rows = $this->service->getLinkedPages('abc-123');
+
+		$this->assertSame('Runbook', $rows[0]['pageTitle']);
+		$this->assertSame('Ops', $rows[0]['collectiveName']);
+		$this->assertSame([], $this->service->getAvailablePages());
+	}//end testAnUninstalledPeerAppReturnsCachedRowsUnchangedWithoutARefresh()
+
 	public function testGetLinkedPagesEmpty(): void {
 		$this->setupUser();
 		$this->appManager->method('isEnabledForUser')->willReturn(false);
@@ -412,6 +438,53 @@ class CollectiveLinkServiceTest extends TestCase {
 		$this->assertSame('Team', $link->getCollectiveName());
 		$this->assertSame('runbook', $link->getSlug());
 	}//end testCreateAndLinkPageStampsTheObjectAndTheNewPage()
+
+	public function testCreateAndLinkPageCreatesUnderTheLandingPage(): void {
+		$this->setupUser('bob');
+		$pages = new class {
+			public array $created = [];
+			public array $asked = [];
+
+			public function findByPath(int $collectiveId, string $path, string $uid): object {
+				$this->asked = [$collectiveId, $path, $uid];
+				return CollectiveLinkServiceTest::pageFor(12);
+			}
+
+			public function create(int $collectiveId, int $parentId, string $title, ?int $templateId, string $uid): object {
+				$this->created = [$collectiveId, $parentId, $title, $templateId, $uid];
+				return CollectiveLinkServiceTest::pageFor(77);
+			}
+
+			public function find(int $collectiveId, int $pageId, string $uid): object {
+				return CollectiveLinkServiceTest::pageFor($pageId);
+			}
+		};
+		$this->collectives($pages);
+
+		$link = $this->service->createAndLinkPage($this->target(), 5, 'Runbook');
+
+		$this->assertSame([5, '', 'bob'], $pages->asked);
+		$this->assertSame([5, 12, 'Runbook', null, 'bob'], $pages->created);
+		$this->assertSame(77, $link->getPageId());
+	}//end testCreateAndLinkPageCreatesUnderTheLandingPage()
+
+	public function testCreateAndLinkPageThrowsWhenTheLandingPageIsMissing(): void {
+		$this->setupUser();
+		$this->collectives(new class {
+			public function findByPath(int $collectiveId, string $path, string $uid): object {
+				throw new RuntimeException('File not found');
+			}
+
+			public function create(int $collectiveId, int $parentId, string $title, ?int $templateId, string $uid): object {
+				throw new RuntimeException('must not be reached');
+			}
+		});
+
+		$this->expectException(Exception::class);
+		$this->expectExceptionCode(500);
+
+		$this->service->createAndLinkPage($this->target(), 5, 'Runbook');
+	}//end testCreateAndLinkPageThrowsWhenTheLandingPageIsMissing()
 
 	public function testCreateAndLinkPageFallsBackToTheTitleWhenTheReadFails(): void {
 		$this->setupUser();

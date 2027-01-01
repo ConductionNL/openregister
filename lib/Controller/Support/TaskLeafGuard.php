@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaskManagerInterface;
-use OCA\OpenRegister\Service\Task\TaskAuthorizationService;
+use OCA\OpenRegister\Service\Task\TaskAuthorizationServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUserSession;
@@ -58,12 +58,12 @@ final class TaskLeafGuard {
 	 * Bundle the guard's collaborators.
 	 *
 	 * @param TaskManagerInterface     $tasks         Resolves a task by uuid.
-	 * @param TaskAuthorizationService $authorization Read-visibility decisions.
+	 * @param TaskAuthorizationServiceInterface $authorization Read-visibility decisions.
 	 * @param IUserSession             $userSession   Names the acting identity.
 	 */
 	public function __construct(
 		public readonly TaskManagerInterface $tasks,
-		public readonly TaskAuthorizationService $authorization,
+		public readonly TaskAuthorizationServiceInterface $authorization,
 		public readonly IUserSession $userSession,
 	) {
 	}//end __construct()
@@ -82,7 +82,7 @@ final class TaskLeafGuard {
 	public function withReadableTask(string $uuid, callable $action): JSONResponse {
 		$task = $this->readableTask(uuid: $uuid);
 		if ($task === null) {
-			return self::notFound();
+			return $this->notFound();
 		}
 
 		return $action($task);
@@ -93,7 +93,7 @@ final class TaskLeafGuard {
 	 *
 	 * @return JSONResponse The refusal.
 	 */
-	public static function notFound(): JSONResponse {
+	public function notFound(): JSONResponse {
 		return new JSONResponse(self::NOT_FOUND, Http::STATUS_NOT_FOUND);
 	}//end notFound()
 

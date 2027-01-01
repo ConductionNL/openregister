@@ -23,14 +23,16 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\SearchQueryHandler;
+use OCA\OpenRegister\Service\SearchMeasurement;
 use OCA\OpenRegister\Service\Object\SearchTrailRecorder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\SearchTrailRecorder
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SearchTrailRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SearchMeasurement::class)]
 class SearchTrailRecorderTest extends TestCase
 {
     /**
@@ -48,15 +50,35 @@ class SearchTrailRecorderTest extends TestCase
         $handler = $this->createMock(SearchQueryHandler::class);
         $handler->method('getEffectiveRecordingMode')->willReturn($mode);
         $handler->method('logSearchTrail')->willReturnCallback(
-            function () use (&$entry): void {
-                $entry = func_get_args();
+            function (array $query, SearchMeasurement $measured) use (&$entry): void {
+                $entry = [$query, $measured->resultCount, $measured->totalResults, $measured->responseTime, $measured->executionType];
             }
         );
 
-        $recorder = new SearchTrailRecorder($handler, $this->createMock(LoggerInterface::class), 0.0);
+        $recorder = (new SearchTrailRecorder($handler, $this->createMock(LoggerInterface::class)))->startedAt(0.0);
         $recorder->record(query: $query, result: $result);
 
         return $entry;
+    }
+
+    public function testTheResponseTimeIsMeasuredFromTheStartGiven(): void
+    {
+        $times   = [];
+        $handler = $this->createMock(SearchQueryHandler::class);
+        $handler->method('getEffectiveRecordingMode')->willReturn('all');
+        $handler->method('logSearchTrail')->willReturnCallback(
+            function (array $query, SearchMeasurement $measured) use (&$times): void {
+                $times[] = $measured->responseTime;
+            }
+        );
+        $recorder = new SearchTrailRecorder($handler, $this->createMock(LoggerInterface::class));
+
+        $recorder->startedAt(microtime(true) - 2.0)->record(query: [], result: []);
+        $recorder->record(query: [], result: []);
+
+        $this->assertGreaterThanOrEqual(2000.0, $times[0]);
+        $this->assertLessThan(60000.0, $times[0], 'measured from the start given, not from 0');
+        $this->assertGreaterThan(1.0e9, $times[1], 'startedAt() returns a copy; the original still measures from 0');
     }
 
     public function testModeNoneRecordsNothing(): void
@@ -117,6 +139,6 @@ class SearchTrailRecorderTest extends TestCase
         $logger->expects($this->once())->method('warning')
             ->with($this->stringContains('recordSearchTrail failed: trail down'));
 
-        (new SearchTrailRecorder($handler, $logger, 0.0))->record(query: [], result: []);
+        (new SearchTrailRecorder($handler, $logger))->startedAt(0.0)->record(query: [], result: []);
     }
 }

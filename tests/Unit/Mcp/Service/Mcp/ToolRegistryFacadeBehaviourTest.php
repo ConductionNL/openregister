@@ -27,15 +27,17 @@ namespace OCA\OpenRegister\Tests\Unit\Mcp\Service\Mcp;
 
 use OCA\OpenRegister\Mcp\Service\Mcp\ToolRegistryFacade;
 use OCA\OpenRegister\Mcp\Service\ToolRegistry;
+use OCA\OpenRegister\Mcp\Tool\McpToolErrorEnvelope;
 use OCA\OpenRegister\Mcp\Tool\ToolInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Mcp\Service\Mcp\ToolRegistryFacade
- */
+#[CoversClass(\OCA\OpenRegister\Mcp\Service\Mcp\ToolRegistryFacade::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Tool\McpToolErrorEnvelope::class)]
 class ToolRegistryFacadeBehaviourTest extends TestCase {
 
 	private ToolRegistry&MockObject $registry;
@@ -194,4 +196,18 @@ class ToolRegistryFacadeBehaviourTest extends TestCase {
 
 		$this->assertSame(['result' => ['error' => 'bad'], 'isError' => true], $this->facade->invokeTool('x', []));
 	}//end testInvokeFailureIsLoggedAndReported()
+
+	/**
+	 * #14263: a tool that answers an MCP error envelope without throwing is an error result.
+	 *
+	 * @return void
+	 */
+	public function testAnAnsweredErrorEnvelopeIsReportedAsAnError(): void {
+		$envelope = McpToolErrorEnvelope::of(code: 'internal_error', message: 'boom');
+		$tool = $this->tool([['name' => 'app_x', 'mcpId' => 'app.x']]);
+		$tool->method('executeFunction')->willReturn($envelope);
+		$this->withTools(['app.x' => $tool]);
+
+		$this->assertSame(['result' => $envelope, 'isError' => true], $this->facade->invokeTool('app.x', []));
+	}//end testAnAnsweredErrorEnvelopeIsReportedAsAnError()
 }//end class

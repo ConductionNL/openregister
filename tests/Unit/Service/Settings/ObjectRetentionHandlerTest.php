@@ -87,7 +87,7 @@ class ObjectRetentionHandlerTest extends TestCase {
 	public function testUpdateObjectSettingsOnlyStoresConfig(): void {
 		$this->appConfig->expects($this->once())
 			->method('setValueString')
-			->with('openregister', 'objectManagement', $this->isType('string'));
+			->with('openregister', 'objectManagement', $this->isString());
 
 		$result = $this->handler->updateObjectSettingsOnly([
 			'vectorizationEnabled' => true,
@@ -112,6 +112,54 @@ class ObjectRetentionHandlerTest extends TestCase {
 		$this->assertTrue($result['vectorizeOnCreate']);
 		$this->assertSame(10, $result['maxNestingDepth']);
 		$this->assertSame(25, $result['batchSize']);
+	}
+
+	/**
+	 * A save that names an extraction mode stores it.
+	 */
+	public function testUpdateObjectSettingsOnlyStoresTheExtractionMode(): void {
+		$this->appConfig->method('getValueString')->willReturn('');
+		$this->appConfig->expects($this->once())
+			->method('setValueString')
+			->with('openregister', 'objectManagement', $this->stringContains('"objectExtractionMode":"cron"'));
+
+		$result = $this->handler->updateObjectSettingsOnly(['objectExtractionMode' => 'cron']);
+
+		$this->assertSame('cron', $result['objectExtractionMode']);
+	}
+
+	/**
+	 * A vectorization save without the mode keeps the stored mode.
+	 */
+	public function testUpdateObjectSettingsOnlyKeepsTheStoredExtractionMode(): void {
+		$this->appConfig->method('getValueString')
+			->willReturn(json_encode(['vectorizationEnabled' => false, 'objectExtractionMode' => 'none']));
+		$this->appConfig->method('setValueString');
+
+		$result = $this->handler->updateObjectSettingsOnly(['vectorizationEnabled' => true]);
+
+		$this->assertTrue($result['vectorizationEnabled']);
+		$this->assertSame('none', $result['objectExtractionMode']);
+	}
+
+	/**
+	 * An unknown mode is not stored: the stored (or default) mode stays.
+	 */
+	public function testUpdateObjectSettingsOnlyRefusesAnUnknownExtractionMode(): void {
+		$this->appConfig->method('getValueString')
+			->willReturn(json_encode(['objectExtractionMode' => 'manual']));
+		$this->appConfig->method('setValueString');
+
+		$this->assertSame('manual', $this->handler->updateObjectSettingsOnly(['objectExtractionMode' => 'sometimes'])['objectExtractionMode']);
+	}
+
+	/**
+	 * Settings stored before the mode existed read the background default.
+	 */
+	public function testGetObjectSettingsOnlyDefaultsTheExtractionModeToBackground(): void {
+		$this->appConfig->method('getValueString')->willReturn(json_encode(['batchSize' => 5]));
+
+		$this->assertSame('background', $this->handler->getObjectSettingsOnly()['objectExtractionMode']);
 	}
 
 	/**
@@ -191,7 +239,7 @@ class ObjectRetentionHandlerTest extends TestCase {
 	public function testUpdateRetentionSettingsOnlyStoresConfig(): void {
 		$this->appConfig->expects($this->once())
 			->method('setValueString')
-			->with('openregister', 'retention', $this->isType('string'));
+			->with('openregister', 'retention', $this->isString());
 
 		$result = $this->handler->updateRetentionSettingsOnly([
 			'objectArchiveRetention' => 500,

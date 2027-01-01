@@ -16,8 +16,12 @@ describe('ensureRegisterAndSchemaLists', () => {
 	const calls = []
 	beforeEach(() => {
 		calls.length = 0
-		registerStore.refreshRegisterList.mockReset().mockImplementation(async () => calls.push('registers'))
-		schemaStore.refreshSchemaList.mockReset().mockImplementation(async () => calls.push('schemas'))
+		registerStore.refreshRegisterList
+			.mockReset()
+			.mockImplementation(async () => calls.push('registers'))
+		schemaStore.refreshSchemaList
+			.mockReset()
+			.mockImplementation(async () => calls.push('schemas'))
 	})
 
 	it.each([
@@ -25,12 +29,15 @@ describe('ensureRegisterAndSchemaLists', () => {
 		[[1], [], ['schemas']],
 		[[], [1], ['registers']],
 		[[1], [1], []],
-	])('registers %j, schemas %j fetches %j', async (registers, schemas, expected) => {
-		registerStore.registerList = registers
-		schemaStore.schemaList = schemas
-		await ensureRegisterAndSchemaLists()
-		expect(calls).toEqual(expected)
-	})
+	])(
+		'registers %j, schemas %j fetches %j',
+		async (registers, schemas, expected) => {
+			registerStore.registerList = registers
+			schemaStore.schemaList = schemas
+			await ensureRegisterAndSchemaLists()
+			expect(calls).toEqual(expected)
+		},
+	)
 
 	it('stops at a failed register fetch', async () => {
 		registerStore.registerList = []

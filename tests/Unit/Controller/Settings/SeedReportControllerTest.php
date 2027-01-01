@@ -10,7 +10,7 @@
  * @package  OCA\OpenRegister\Tests\Unit\Controller\Settings
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -25,9 +25,11 @@ use OCA\OpenRegister\Service\Configuration\SeedDirectoryImporter;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(SeedReportController::class)]
 class SeedReportControllerTest extends TestCase {
 
@@ -49,19 +51,31 @@ class SeedReportControllerTest extends TestCase {
 	public function testTheLastReportIsReturned(): void {
 		$importer = $this->createMock(SeedDirectoryImporter::class);
 		$importer->expects(self::once())->method('lastReport')->willReturn(['status' => 'partial', 'files' => []]);
+		$importer->method('configuredDirectory')->willReturn('/srv/seed');
 
 		$response = (new SeedReportController(request: $this->createMock(IRequest::class), importer: $importer))->show();
 
 		self::assertSame(200, $response->getStatus());
-		self::assertSame(['report' => ['status' => 'partial', 'files' => []]], $response->getData());
+		self::assertSame(['report' => ['status' => 'partial', 'files' => []], 'directory' => '/srv/seed'], $response->getData());
 	}//end testTheLastReportIsReturned()
 
 	public function testNoRunAnswersANullReport(): void {
 		$importer = $this->createMock(SeedDirectoryImporter::class);
 		$importer->method('lastReport')->willReturn(null);
+		$importer->method('configuredDirectory')->willReturn('/srv/seed');
 
 		$response = (new SeedReportController(request: $this->createMock(IRequest::class), importer: $importer))->show();
 
-		self::assertSame(['report' => null], $response->getData());
+		self::assertSame(['report' => null, 'directory' => '/srv/seed'], $response->getData());
 	}//end testNoRunAnswersANullReport()
+
+	public function testNoConfiguredDirectoryIsNamedAsNull(): void {
+		$importer = $this->createMock(SeedDirectoryImporter::class);
+		$importer->method('lastReport')->willReturn(null);
+		$importer->method('configuredDirectory')->willReturn(null);
+
+		$response = (new SeedReportController(request: $this->createMock(IRequest::class), importer: $importer))->show();
+
+		self::assertSame(['report' => null, 'directory' => null], $response->getData());
+	}//end testNoConfiguredDirectoryIsNamedAsNull()
 }//end class

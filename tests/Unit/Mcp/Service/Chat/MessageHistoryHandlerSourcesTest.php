@@ -11,6 +11,8 @@ namespace OCA\OpenRegister\Tests\Unit\Mcp\Service\Chat;
 
 use OCA\OpenRegister\Mcp\Service\Chat\MessageHistoryHandler;
 use OCA\OpenRegister\Notifications\Db\MessageMapperInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Mcp\Service\Chat\ChatReply;
@@ -18,11 +20,11 @@ use OCA\OpenRegister\Mcp\Service\Chat\ChatReply;
 /**
  * An assistant message with RAG sources is stored, with the sources on the
  * entity's `sources` column.
- *
- * @covers \OCA\OpenRegister\Mcp\Service\Chat\MessageHistoryHandler
- * @uses \OCA\OpenRegister\Mcp\Service\Chat\ChatReply
- * @uses \OCA\OpenRegister\Notifications\Db\Message
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\Service\Chat\MessageHistoryHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\ChatReply::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\Message::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class MessageHistoryHandlerSourcesTest extends TestCase
 {
 

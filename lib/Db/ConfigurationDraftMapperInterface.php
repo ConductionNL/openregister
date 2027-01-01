@@ -40,28 +40,9 @@ interface ConfigurationDraftMapperInterface {
 	 *
 	 * @return ConfigurationDraft[] The drafts.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function findBySet(string $setUuid): array;
-
-	/**
-	 * The pending value one set holds for one address, when it holds one.
-	 *
-	 * @param string      $setUuid   The set uuid.
-	 * @param string      $layer     The layer.
-	 * @param string|null $layerRef  The layer reference, null at instance level.
-	 * @param string      $configKey The configuration key.
-	 *
-	 * @return ConfigurationDraft|null The draft, or null when the set holds none.
-	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
-	 */
-	public function findAtAddress(
-		string $setUuid,
-		string $layer,
-		?string $layerRef,
-		string $configKey
-	): ?ConfigurationDraft;
 
 	/**
 	 * The pending value one set holds for one address, when it holds one.
@@ -71,7 +52,7 @@ interface ConfigurationDraftMapperInterface {
 	 *
 	 * @return ConfigurationDraft|null The draft, or null when the set holds none.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function findAt(string $setUuid, ConfigurationAddress $address): ?ConfigurationDraft;
 
@@ -84,7 +65,7 @@ interface ConfigurationDraftMapperInterface {
 	 *
 	 * @throws DoesNotExistException When no such draft exists.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function findByUuid(string $uuid): ConfigurationDraft;
 
@@ -95,7 +76,7 @@ interface ConfigurationDraftMapperInterface {
 	 *
 	 * @return ConfigurationDraft The persisted draft.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function createFromArray(array $data): ConfigurationDraft;
 
@@ -106,7 +87,7 @@ interface ConfigurationDraftMapperInterface {
 	 *
 	 * @return ConfigurationDraft The updated draft.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function save(ConfigurationDraft $draft): ConfigurationDraft;
 }//end interface

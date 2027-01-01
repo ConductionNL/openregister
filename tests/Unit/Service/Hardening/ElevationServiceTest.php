@@ -34,7 +34,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Hardening;
 // phpcs:disable Squiz.Commenting.VariableComment.Missing -- typed mock fixtures; the declaration IS the description.
 
 use OCA\OpenRegister\Service\Hardening\HardeningFact;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Service\Hardening\PlatformSecurityReader;
 use OCA\OpenRegister\Service\Hardening\HardeningSettingsStore;
@@ -53,15 +56,14 @@ use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Hardening\ElevationService
- * @uses \OCA\OpenRegister\Service\Hardening\ElevationRequiredException
- * @uses \OCA\OpenRegister\Service\Hardening\HardeningPolicy
- * @uses \OCA\OpenRegister\Service\Hardening\ElevationIdentity
- * @uses \OCA\OpenRegister\Service\Hardening\HardeningFact
- * @uses \OCA\OpenRegister\Service\Hardening\HardeningPosture
- * @uses \OCA\OpenRegister\Service\Hardening\HardeningSettingsStore
- */
+#[CoversClass(\OCA\OpenRegister\Service\Hardening\ElevationService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\ElevationRequiredException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\ElevationIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningFact::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningPosture::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningSettingsStore::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder::class)]
 class ElevationServiceTest extends TestCase {
 
 	private HardeningAuditWriter&MockObject $audit;
@@ -115,7 +117,7 @@ class ElevationServiceTest extends TestCase {
 			time: $time,
 			posture: new HardeningPosture(
 				policy: new HardeningPolicy($appConfig),
-				store: new HardeningSettingsStore($appConfig, $this->createMock(AuditTrailMapperInterface::class), $this->createMock(LoggerInterface::class)),
+				store: new HardeningSettingsStore($appConfig, new AuditTrailRecorder($this->createMock(AuditTrailMapperInterface::class)), $this->createMock(LoggerInterface::class)),
 				audit: $this->audit,
 				platform: $this->createMock(PlatformSecurityReader::class),
 			)

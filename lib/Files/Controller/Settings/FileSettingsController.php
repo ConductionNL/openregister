@@ -19,24 +19,18 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Controller\Settings;
 
-use OCA\OpenRegister\Service\File\MalwareScanGate;
-use OCA\OpenRegister\Service\File\MalwareScanState;
-use OCA\OpenRegister\Exception\ConfidenceThresholdOutOfRangeException;
-use OCA\OpenRegister\Exception\UnknownMaskFormException;
-use OCA\OpenRegister\Exception\UnknownPatternSetException;
-use OCA\OpenRegister\Files\Controller\Support\FileSettingsControllerServices;
-use OCA\OpenRegister\Files\Controller\Support\ServiceHealthProbe;
-use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use Exception;
-use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendServiceInterface;
-use OCA\OpenRegister\Service\Anonymisation\BackendMethodsInterface;
-use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
-use OCA\OpenRegister\Service\File\DocumentStore;
+use OCA\OpenRegister\Files\Controller\Support\FileExtractionStatsReader;
+use OCA\OpenRegister\Files\Controller\Support\FileSettingsControllerServices;
+use OCA\OpenRegister\Files\Controller\Support\FileSettingsEndpoints;
+use OCA\OpenRegister\Files\Controller\Support\ServiceConnectionChecks;
+use OCA\OpenRegister\Kernel\Contracts\AnonymisationMethodsInterface;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AnonymisationInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 
 /**
  * Controller for file processing settings.
@@ -50,7 +44,6 @@ use Psr\Log\LoggerInterface;
  * @category Controller
  * @package  OCA\OpenRegister\Controller\Settings
  *
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Service health check methods contribute inherent complexity
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
  */
 class FileSettingsController extends Controller {
@@ -79,39 +72,32 @@ class FileSettingsController extends Controller {
 	];
 
 	/**
-	 * DI container, for the optional extraction backends.
+	 * Reads and saves the file settings.
+	 *
+	 * @var FileSettingsEndpoints
+	 */
+	private readonly FileSettingsEndpoints $endpoints;
+
+	/**
+	 * DI container, for the optional anonymisation backend.
 	 *
 	 * @var ContainerInterface
 	 */
 	private readonly ContainerInterface $container;
 
 	/**
-	 * Settings service.
+	 * Health checks of the extraction and anonymisation services.
 	 *
-	 * @var AppSettingsInterface
+	 * @var ServiceConnectionChecks
 	 */
-	private readonly AppSettingsInterface $settingsService;
+	private readonly ServiceConnectionChecks $checks;
 
 	/**
-	 * Logger.
+	 * Measures the file extraction statistics.
 	 *
-	 * @var LoggerInterface
+	 * @var FileExtractionStatsReader
 	 */
-	private readonly LoggerInterface $logger;
-
-	/**
-	 * Where the documents live; null leaves `documentStore` out of the file settings.
-	 *
-	 * @var DocumentStore|null
-	 */
-	private readonly ?DocumentStore $documentStore;
-
-	/**
-	 * Whether uploads can be scanned for malware; null leaves the state out.
-	 *
-	 * @var MalwareScanState|null
-	 */
-	private readonly ?MalwareScanState $malwareScanState;
+	private readonly FileExtractionStatsReader $extractionStats;
 
 	/**
 	 * Constructor.
@@ -125,10 +111,9 @@ class FileSettingsController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->container = $services->container;
-		$this->settingsService = $services->settingsService;
-		$this->logger = $services->logger;
-		$this->documentStore = $services->documentStore;
-		$this->malwareScanState = $services->malwareScanState;
+		$this->endpoints = new FileSettingsEndpoints(services: $services);
+		$this->checks = new ServiceConnectionChecks();
+		$this->extractionStats = new FileExtractionStatsReader(container: $services->container);
 	}//end __construct()
 
 	/**
@@ -141,51 +126,14 @@ class FileSettingsController extends Controller {
 	 *
 	 * @return JSONResponse File settings
 	 *
-	 * @psalm-return JSONResponse<200|500, array, array<never, never>>
+	 * @psalm-return JSONResponse<200|500, array, array{}>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-2
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function getFileSettings(): JSONResponse {
-		try {
-			$data = $this->settingsService->getFileSettingsOnly();
-			if ($this->documentStore !== null) {
-				$data['documentStore'] = $this->describeDocumentStore();
-			}
-
-			if ($this->malwareScanState !== null) {
-				// Whether uploads can be scanned for malware (upload-malware-scan REQ-UMS-001).
-				$data[MalwareScanGate::METADATA_KEY] = $this->malwareScanState->state();
-			}
-
-			return new JSONResponse(data: $data);
-		} catch (Exception $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 500);
-		}
+		return $this->endpoints->read();
 	}//end getFileSettings()
-
-	/**
-	 * Where the documents live, or null when the storage cannot be read.
-	 *
-	 * A store that cannot be described does not keep the rest of the file
-	 * settings from loading; the reason is logged.
-	 *
-	 * @return array<string, mixed>|null The description, or null.
-	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
-	 */
-	private function describeDocumentStore(): ?array {
-		try {
-			return $this->documentStore?->describe();
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				message: '[FileSettingsController] The document store cannot be described: {error}',
-				context: ['error' => $e->getMessage()]
-			);
-
-			return null;
-		}
-	}//end describeDocumentStore()
 
 	/**
 	 * Update File Management settings
@@ -193,37 +141,12 @@ class FileSettingsController extends Controller {
 	 * @return JSONResponse JSON response with updated file settings
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-2
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function updateFileSettings(): JSONResponse {
-		try {
-			$data = $this->request->getParams();
-
-			// Extract IDs from objects sent by frontend.
-			if (($data['provider'] ?? null) !== null && is_array($data['provider']) === true) {
-				$data['provider'] = $data['provider']['id'] ?? null;
-			}
-
-			if (($data['chunkingStrategy'] ?? null) !== null && is_array($data['chunkingStrategy']) === true) {
-				$data['chunkingStrategy'] = $data['chunkingStrategy']['id'] ?? null;
-			}
-
-			$result = $this->settingsService->updateFileSettingsOnly($data);
-			return new JSONResponse(
-				data: [
-					'success' => true,
-					'message' => 'File settings updated successfully',
-					'data' => $result,
-				]
-			);
-		} catch (ConfidenceThresholdOutOfRangeException $e) {
-			return $this->error(message: $e->getMessage(), status: 400);
-		} catch (UnknownPatternSetException $e) {
-			return $this->error(message: $e->getMessage(), status: 400);
-		} catch (UnknownMaskFormException $e) {
-			return $this->error(message: $e->getMessage(), status: 400);
-		} catch (Exception $e) {
-			return $this->error(message: $e->getMessage());
-		}//end try
+		return $this->endpoints->update(params: $this->request->getParams());
 	}//end updateFileSettings()
 
 	/**
@@ -235,9 +158,12 @@ class FileSettingsController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @psalm-return JSONResponse<200|400|500, array{success: bool, error?: string,
-	 *     message?: 'Dolphin connection successful'}, array<never, never>>
+	 *     message?: 'Dolphin connection successful'}, array{}>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-2
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function testDolphinConnection(string $apiEndpoint, string $apiKey): JSONResponse {
 		try {
@@ -246,16 +172,7 @@ class FileSettingsController extends Controller {
 				return $this->error(message: 'API endpoint and API key are required', status: 400);
 			}
 
-			$headers = [
-				'Authorization: Bearer ' . $apiKey,
-				'Content-Type: application/json',
-			];
-
-			$result = $this->performHealthCheck(
-				probe: new ServiceHealthProbe(serviceName: 'Dolphin', url: $apiEndpoint . '/health', headers: $headers)
-			);
-
-			return new JSONResponse(data: $result);
+			return new JSONResponse(data: $this->checks->dolphin(apiEndpoint: $apiEndpoint, apiKey: $apiKey));
 		} catch (Exception $e) {
 			return $this->error(message: $e->getMessage());
 		}//end try
@@ -269,9 +186,12 @@ class FileSettingsController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @psalm-return JSONResponse<200|400|500, array{success: bool, error?: string,
-	 *     message?: string, capabilities?: array}, array<never, never>>
+	 *     message?: string, capabilities?: array}, array{}>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-2
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function testPresidioConnection(string $apiEndpoint): JSONResponse {
 		try {
@@ -280,17 +200,7 @@ class FileSettingsController extends Controller {
 				return $this->error(message: 'API endpoint is required', status: 400);
 			}
 
-			$result = $this->performHealthCheck(
-				probe: new ServiceHealthProbe(serviceName: 'Presidio', url: $apiEndpoint . '/health')
-			);
-
-			if ($result['success'] === true) {
-				// Try to get supported entities.
-				$capabilities = $this->fetchPresidioCapabilities(apiEndpoint: $apiEndpoint);
-				$result['capabilities'] = $capabilities;
-			}
-
-			return new JSONResponse(data: $result);
+			return new JSONResponse(data: $this->checks->presidio(apiEndpoint: $apiEndpoint));
 		} catch (Exception $e) {
 			return $this->error(message: $e->getMessage());
 		}//end try
@@ -311,35 +221,23 @@ class FileSettingsController extends Controller {
 	 *
 	 * @deprecated OpenAnonymiser is now detected via AppAPI, not an HTTP endpoint.
 	 *
-	 * @psalm-return JSONResponse<200|500, array{success: bool, error?: string,
-	 *     message?: string}, array<never, never>>
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The route keeps its old
+	 *     parameter so existing callers still match; the probe no longer needs it.
 	 *
-	 * @spec openspec/changes/anonymiser-backend-selection/tasks.md#task-4.4
+	 * @psalm-return JSONResponse<200|500, array{success: bool, error?: string,
+	 *     message?: string}, array{}>
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-anonymiser-backend-selection/tasks.md#task-4.4
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function testOpenAnonymiserConnection(string $apiEndpoint = ''): JSONResponse {
 		try {
-			/*
-			 * @var AnonymisationBackendServiceInterface $service
-			 */
+			$service = $this->container->get(AnonymisationInterface::class);
+			$probe = $service->testConnection(method: AnonymisationMethodsInterface::METHOD_OPENANONYMISER);
 
-			$service = $this->container->get(AnonymisationBackendServiceInterface::class);
-			$probe = $service->testConnection(method: BackendMethodsInterface::METHOD_OPENANONYMISER);
-
-			if ($probe->reachable === true) {
-				return new JSONResponse(
-					data: [
-						'success' => true,
-						'message' => 'OpenAnonymiser ExApp detected via AppAPI',
-					]
-				);
-			}
-
-			return new JSONResponse(
-				data: [
-					'success' => false,
-					'error' => ($probe->error ?? 'OpenAnonymiser ExApp not available'),
-				]
-			);
+			return new JSONResponse(data: $this->checks->openAnonymiserResult(reachable: $probe->reachable, error: $probe->error));
 		} catch (Exception $e) {
 			return $this->error(message: $e->getMessage());
 		}//end try
@@ -371,13 +269,13 @@ class FileSettingsController extends Controller {
 	 *     completed: int, failed: 0, indexed: int,
 	 *     processing: 0, vectorized: int, totalChunks?: int,
 	 *     totalEntities?: int, error?: string},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-2
 	 */
 	public function getFileExtractionStats(): JSONResponse {
 		try {
-			$stats = array_merge(self::EMPTY_EXTRACTION_STATS, $this->measureFileExtraction());
+			$stats = array_merge(self::EMPTY_EXTRACTION_STATS, $this->extractionStats->measure());
 		} catch (Exception $e) {
 			// Return zeros instead of error to avoid breaking UI.
 			$stats = array_merge(self::EMPTY_EXTRACTION_STATS, ['error' => $e->getMessage()]);
@@ -385,187 +283,6 @@ class FileSettingsController extends Controller {
 
 		return new JSONResponse(data: $stats);
 	}//end getFileExtractionStats()
-
-	/**
-	 * Measure the file cache, the chunk table and the extraction totals.
-	 *
-	 * @return array<string, int|string> The measured statistics, keyed as in EMPTY_EXTRACTION_STATS
-	 *                                   plus totalChunks and totalEntities.
-	 *
-	 * @spec exclude Private helper of getFileExtractionStats();
-	 *              the file-index HTTP surface is owned by retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-2.
-	 */
-	private function measureFileExtraction(): array {
-		$fileMapper = $this->container->get(\OCA\OpenRegister\Files\Db\FileMapperInterface::class);
-		$chunkMapper = $this->container->get(\OCA\OpenRegister\Files\Db\ChunkIndexOverviewInterface::class);
-		$extractionStats = $this->container->get(\OCA\OpenRegister\Files\Service\TextExtractionService::class)->getStats();
-
-		$processedFiles = $chunkMapper->countFileSourceSummaries();
-		$totalFilesStorageMB = round($fileMapper->getTotalFilesSize() / 1024 / 1024, 2);
-
-		return [
-			'totalFiles' => $fileMapper->countAllFiles(),
-			'processedFiles' => $processedFiles,
-			'untrackedFiles' => $extractionStats['untrackedFiles'],
-			'totalFilesStorageMB' => number_format($totalFilesStorageMB, 2),
-			'completed' => $processedFiles,
-		] + $this->chunkIndexCounts(chunkMapper: $chunkMapper) + $this->extractionTotals(extractionStats: $extractionStats);
-	}//end measureFileExtraction()
-
-	/**
-	 * The indexed and vectorized chunk counts.
-	 *
-	 * @param \OCA\OpenRegister\Files\Db\ChunkIndexOverviewInterface $chunkMapper The chunk table overview.
-	 *
-	 * @return array{indexed: int, vectorized: int}
-	 *
-	 * @spec exclude Private helper of getFileExtractionStats();
-	 *              the file-index HTTP surface is owned by retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-2.
-	 */
-	private function chunkIndexCounts(\OCA\OpenRegister\Files\Db\ChunkIndexOverviewInterface $chunkMapper): array {
-		return [
-			'indexed' => $chunkMapper->countIndexed(),
-			'vectorized' => $chunkMapper->countVectorized(),
-		];
-	}//end chunkIndexCounts()
-
-	/**
-	 * The chunk and entity totals from the text extraction statistics.
-	 *
-	 * @param array<string, mixed> $extractionStats The TextExtractionService statistics.
-	 *
-	 * @return array{totalChunks: mixed, totalEntities: mixed}
-	 *
-	 * @spec exclude Private helper of getFileExtractionStats();
-	 *              the file-index HTTP surface is owned by retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-2.
-	 */
-	private function extractionTotals(array $extractionStats): array {
-		return [
-			'totalChunks' => $extractionStats['totalChunks'],
-			'totalEntities' => $extractionStats['totalEntities'],
-		];
-	}//end extractionTotals()
-
-	/**
-	 * Perform a health check HTTP request against a service endpoint.
-	 *
-	 * Executes a GET request to the given URL with optional headers and returns
-	 * a standardized result array indicating success or failure.
-	 *
-	 * @param ServiceHealthProbe $probe The service name, the URL to check and its optional headers.
-	 *
-	 * @return array{success: bool, message?: string, error?: string} Health check result.
-	 *
-	 * @spec exclude Private helper: shared cURL health-check used by the connection-test endpoints;
-	 *              the file-index HTTP surface is owned by retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-2.
-	 */
-	private function performHealthCheck(ServiceHealthProbe $probe): array {
-		$ch = curl_init($probe->url);
-		curl_setopt_array($ch, $this->healthCheckCurlOptions(probe: $probe));
-
-		curl_exec($ch);
-		$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-		$curlError = curl_error($ch);
-		// No curl_close(): deprecated since PHP 8.0 and a no-op — the
-		// CurlHandle object is freed when it goes out of scope.
-		if ($curlError !== '') {
-			return [
-				'success' => false,
-				'error' => 'Connection failed: ' . $curlError,
-			];
-		}
-
-		return $this->healthCheckStatusResult(probe: $probe, httpCode: $httpCode);
-	}//end performHealthCheck()
-
-	/**
-	 * The cURL options of a health check request; without headers it sends a JSON content type.
-	 *
-	 * @param ServiceHealthProbe $probe The service name, the URL to check and its optional headers.
-	 *
-	 * @return array<int, mixed> The cURL options.
-	 *
-	 * @spec exclude Private helper of performHealthCheck();
-	 *              the file-index HTTP surface is owned by retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-2.
-	 */
-	private function healthCheckCurlOptions(ServiceHealthProbe $probe): array {
-		$headers = $probe->headers;
-		if (empty($headers) === true) {
-			$headers = ['Content-Type: application/json'];
-		}
-
-		return [
-			CURLOPT_RETURNTRANSFER => true,
-			CURLOPT_HTTPHEADER => $headers,
-			CURLOPT_TIMEOUT => 10,
-			CURLOPT_SSL_VERIFYPEER => true,
-		];
-	}//end healthCheckCurlOptions()
-
-	/**
-	 * The health check result for the HTTP status a reachable service answered with.
-	 *
-	 * @param ServiceHealthProbe $probe    The probed service.
-	 * @param int                $httpCode The HTTP status code it answered with.
-	 *
-	 * @return array{success: bool, message?: string, error?: string} Health check result.
-	 *
-	 * @spec exclude Private helper of performHealthCheck();
-	 *              the file-index HTTP surface is owned by retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-2.
-	 */
-	private function healthCheckStatusResult(ServiceHealthProbe $probe, int $httpCode): array {
-		if ($httpCode === 200 || $httpCode === 201) {
-			return [
-				'success' => true,
-				'message' => $probe->serviceName . ' connection successful',
-			];
-		}
-
-		return [
-			'success' => false,
-			'error' => $probe->serviceName . ' API returned HTTP ' . $httpCode,
-		];
-	}//end healthCheckStatusResult()
-
-	/**
-	 * Fetch Presidio supported entity capabilities.
-	 *
-	 * Makes a separate request to the Presidio /supportedentities endpoint
-	 * and returns the capabilities array.
-	 *
-	 * @param string $apiEndpoint The Presidio API base endpoint URL.
-	 *
-	 * @return array Capabilities array, potentially containing 'supported_entities'.
-	 *
-	 * @spec exclude Private helper: fetches Presidio supported-entities for the connection test;
-	 *              the file-index HTTP surface is owned by retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-2.
-	 */
-	private function fetchPresidioCapabilities(string $apiEndpoint): array {
-		$capabilities = [];
-
-		$ch = curl_init($apiEndpoint . '/supportedentities');
-		curl_setopt_array(
-			$ch,
-			[
-				CURLOPT_RETURNTRANSFER => true,
-				CURLOPT_HTTPHEADER => [
-					'Content-Type: application/json',
-				],
-				CURLOPT_TIMEOUT => 10,
-			]
-		);
-		$entitiesResponse = curl_exec($ch);
-		// No curl_close(): deprecated since PHP 8.0 and a no-op — the
-		// CurlHandle object is freed when it goes out of scope.
-		if ($entitiesResponse !== false) {
-			$entities = json_decode($entitiesResponse, true);
-			if (is_array($entities) === true) {
-				$capabilities['supported_entities'] = $entities;
-			}
-		}
-
-		return $capabilities;
-	}//end fetchPresidioCapabilities()
 
 	/**
 	 * A failed response: `success` false and the error.

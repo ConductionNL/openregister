@@ -11,7 +11,7 @@
  * These tests pin the controller's half of that contract: the lookup keeps
  * both flags on, a refused lookup answers 404 with no value, and nothing is
  * evaluated against an object the caller could not read. The mapper's half,
- * that `findInRegisterSchemaTable()` with RBAC on adds the read filter to the
+ * that `findInTable()` with RBAC on adds the read filter to the
  * query, is pinned by MagicMapperFindInRegisterSchemaTableAccessControlTest.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -20,8 +20,10 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\CalculationsControllerFactory;
 use OCA\OpenRegister\Controller\CalculationsController;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -30,7 +32,6 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Service\Calculation\CalculationAnnotationValidator;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Calculation\CalculationPayloadBuilder;
 use OCA\OpenRegister\Service\Calculation\CalculationTrialService;
@@ -94,7 +95,6 @@ class CalculationsControllerTest extends TestCase {
 		$userSession->method('getUser')->willReturn(null);
 
 		$trials = new CalculationTrialService(
-			new CalculationAnnotationValidator(),
 			new CalculationEvaluator(new PlaceholderResolver($userSession)),
 			$this->payloadBuilder,
 		);
@@ -137,8 +137,8 @@ class CalculationsControllerTest extends TestCase {
 			->with('7', true, true)->willReturn($this->register);
 		$this->schemaMapper->expects($this->once())->method('find')
 			->with('9', [], true, true)->willReturn($this->schema);
-		$this->objectMapper->expects($this->once())->method('findInRegisterSchemaTable')
-			->with('42', $this->register, $this->schema, true, true)
+		$this->objectMapper->expects($this->once())->method('findInTable')
+			->with(new RegisterSchema(register: $this->register, schema: $this->schema), new MagicIdentifierFind(identifier: '42'), true, true)
 			->willThrowException(new DoesNotExistException('Object not found in magic table'));
 		$this->payloadBuilder->expects($this->never())->method('build');
 
@@ -159,7 +159,7 @@ class CalculationsControllerTest extends TestCase {
 	public function testAnUnreadableRegisterIsRefusedBeforeTheObjectLookup(): void {
 		$this->registerMapper->method('find')
 			->willThrowException(new DoesNotExistException('Register not found'));
-		$this->objectMapper->expects($this->never())->method('findInRegisterSchemaTable');
+		$this->objectMapper->expects($this->never())->method('findInTable');
 		$this->payloadBuilder->expects($this->never())->method('build');
 
 		$response = $this->controller($this->objectTrial())->evaluate();
@@ -177,8 +177,8 @@ class CalculationsControllerTest extends TestCase {
 		$object = new ObjectEntity();
 		$this->registerMapper->method('find')->willReturn($this->register);
 		$this->schemaMapper->method('find')->willReturn($this->schema);
-		$this->objectMapper->expects($this->once())->method('findInRegisterSchemaTable')
-			->with('42', $this->register, $this->schema, true, true)
+		$this->objectMapper->expects($this->once())->method('findInTable')
+			->with(new RegisterSchema(register: $this->register, schema: $this->schema), new MagicIdentifierFind(identifier: '42'), true, true)
 			->willReturn($object);
 		$this->payloadBuilder->expects($this->once())->method('build')
 			->with($object, $this->schema)
@@ -212,4 +212,28 @@ class CalculationsControllerTest extends TestCase {
 		$this->assertSame(200, $response->getStatus());
 		$this->assertSame(2, $response->getData()['value']);
 	}
+
+	/**
+	 * An unsaved date calculation answers the resulting date and writes no schema.
+	 *
+	 * @return void
+	 */
+	public function testAnUnsavedDateCalculationAnswersTheResultingDateAndWritesNothing(): void {
+		$this->schemaMapper->expects($this->never())->method($this->anything());
+		$this->registerMapper->expects($this->never())->method($this->anything());
+		$this->objectMapper->expects($this->never())->method($this->anything());
+
+		$response = $this->controller(
+			[
+				'calculation' => [
+					'type'       => 'string',
+					'expression' => ['dateAdd' => ['date' => ['prop' => 'ontvangstdatum'], 'amount' => 6, 'unit' => 'weeks']],
+				],
+				'object'      => ['ontvangstdatum' => '2026-01-05'],
+			]
+		)->evaluate();
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame('2026-02-16', substr((string) $response->getData()['value'], 0, 10));
+	}//end testAnUnsavedDateCalculationAnswersTheResultingDateAndWritesNothing()
 }

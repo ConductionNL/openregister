@@ -36,9 +36,11 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime;
+use OCA\OpenRegister\Db\MagicMapper\MagicUnionBatch;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\ConditionMatcher;
@@ -47,7 +49,7 @@ use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverterInterface;
 use OCA\OpenRegister\Service\SettingsService;
-use OCA\OpenRegister\Support\QueryLimit;
+use OCA\OpenRegister\Db\MagicMapper\QueryLimit;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IConfig;
@@ -123,7 +125,8 @@ class MagicMapperSequentialOrderTest extends TestCase {
 			->getMock();
 
 		$mapper->method('searchObjectsInRegisterSchemaTable')->willReturnCallback(
-			static function (array $query, Register $register, Schema $schema): array {
+			static function (RegisterSchema $table, array $query): array {
+				[$register, $schema] = [$table->register, $table->schema];
 				$rows = self::orderLikeOneTable(rows: self::ROWS[$schema->getSlug()], query: $query);
 				$rows = array_slice(
 					$rows,
@@ -251,7 +254,7 @@ class MagicMapperSequentialOrderTest extends TestCase {
 		$rows = $method->invoke(
 			$this->mapper(),
 			array_merge(self::ROWS['zaak'], self::ROWS['taak']),
-			$query
+			new MagicUnionBatch(query: $query, registerSchemaPairs: [])
 		);
 
 		return array_column($rows, '_uuid');

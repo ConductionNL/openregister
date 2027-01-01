@@ -2,11 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Controller\Support\DeletedControllerFactory;
 use OCA\OpenRegister\Controller\DeletedController;
 use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\Deletion\DeletedObjectAuthorizer;
 use OCA\OpenRegister\Service\Rbac\CallerContext;
 use OCA\OpenRegister\Service\Deletion\DeletionServiceBundle;
@@ -46,6 +47,14 @@ class DeletedControllerGapTest extends TestCase {
 
 		$this->request = $this->createMock(IRequest::class);
 		$this->objectMapper = $this->createMock(MagicMapper::class);
+		// The trash list reads its page and total in one walk; here that walk answers what this test's
+		// list and count stubs answer, so their expectations still describe the one walk.
+		$this->objectMapper->method('findDeletedPageAcrossAllMagicTables')->willReturnCallback(
+			fn (ListQuery $page, array $access = [], $filter = null): array => [
+				'objects' => $this->objectMapper->findDeletedAcross($page, ($access['rbac'] ?? true), ($access['multitenancy'] ?? true), $filter),
+				'total'   => $this->objectMapper->countDeletedAcrossAllMagicTables(($access['rbac'] ?? true), ($access['multitenancy'] ?? true), $filter),
+			]
+		);
 		$this->registerMapper = $this->createMock(RegisterMapper::class);
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 		$this->userSession = $this->createMock(IUserSession::class);
@@ -53,10 +62,10 @@ class DeletedControllerGapTest extends TestCase {
 		$this->permissionHandler = $this->createMock(PermissionHandler::class);
 
 		$deletion = new DeletionServiceBundle(
-			$this->createMock(originalClassName: DeletionWindowService::class),
-			$this->createMock(originalClassName: DestroyRightService::class),
-			$this->createMock(originalClassName: RetentionClockService::class),
-			new DestructionServices($this->createMock(originalClassName: DestructionScopeService::class), $this->createMock(originalClassName: DestructionRecorder::class)),
+			$this->createMock(DeletionWindowService::class),
+			$this->createMock(DestroyRightService::class),
+			$this->createMock(RetentionClockService::class),
+			new DestructionServices($this->createMock(DestructionScopeService::class), $this->createMock(DestructionRecorder::class), $this->createMock(\OCA\OpenRegister\Service\Deletion\DestroyRightService::class), $this->createMock(\OCA\OpenRegister\Service\Deletion\RetentionClockService::class)),
 		);
 
 		$authorizer = new DeletedObjectAuthorizer(
@@ -66,12 +75,11 @@ class DeletedControllerGapTest extends TestCase {
 		);
 
 		$this->controller = DeletedControllerFactory::create(
-			'openregister',
 			$this->request,
 			$this->objectMapper,
 			$this->registerMapper,
 			$this->userSession,
-			$this->createMock(originalClassName: AuditTrailMapper::class),
+			$this->createMock(AuditTrailMapper::class),
 			$deletion,
 			$authorizer,
 			$this->createMock(\OCA\OpenRegister\Service\Object\RenderObject::class)
@@ -331,7 +339,7 @@ class DeletedControllerGapTest extends TestCase {
 			static fn (...$args): ObjectEntity => ['uuid-1' => $deletedObject, 'uuid-2' => $notDeletedObject][$args[0]]
 		);
 
-		$result = $this->controller->destroyMultiple();
+		$result = DeletedControllerFactory::destructionOf($this->controller)->destroyMultiple();
 
 		$this->assertEquals(200, $result->getStatus());
 		$data = $result->getData();
@@ -391,7 +399,7 @@ class DeletedControllerGapTest extends TestCase {
 		$this->objectMapper->method('delete')
 			->willThrowException(new \Exception('DB error'));
 
-		$result = $this->controller->destroyMultiple();
+		$result = DeletedControllerFactory::destructionOf($this->controller)->destroyMultiple();
 
 		$this->assertEquals(200, $result->getStatus());
 		$data = $result->getData();
@@ -460,7 +468,7 @@ class DeletedControllerGapTest extends TestCase {
 		$this->objectMapper->method('findMultipleAcrossAllMagicTables')
 			->willReturn([$deletedObject]);
 
-		$result = $this->controller->destroyMultiple();
+		$result = DeletedControllerFactory::destructionOf($this->controller)->destroyMultiple();
 
 		$this->assertEquals(200, $result->getStatus());
 		$data = $result->getData();
@@ -481,4 +489,24 @@ class DeletedControllerGapTest extends TestCase {
 
 		return $slim;
 	}
+
+	/**
+	 * A row that disappears between the bulk lookup and its full read counts as failed, and nothing is deleted.
+	 */
+	public function testDestroyMultipleCountsARowThatVanishedBeforeItsFullReadAsFailed(): void {
+		$this->stubAdminUser();
+		$slim = new ObjectEntity();
+		$slim->setDeleted(['deleted' => '2024-01-01']);
+		$slim->setUuid('uuid-1');
+
+		$this->request->method('getParam')->willReturnMap([['ids', [], ['uuid-1']]]);
+		$this->objectMapper->method('findMultipleAcrossAllMagicTables')->willReturn([$slim]);
+		$this->objectMapper->method('find')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('gone'));
+		$this->objectMapper->expects($this->never())->method('delete');
+
+		$data = DeletedControllerFactory::destructionOf($this->controller)->destroyMultiple()->getData();
+
+		$this->assertSame([0, 1, 0], [$data['deleted'], $data['failed'], $data['notFound']]);
+	}
 }
+

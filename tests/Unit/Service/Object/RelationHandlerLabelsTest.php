@@ -28,10 +28,10 @@ declare(strict_types=1);
  * @author  Conduction Development Team <dev@conduction.nl>
  * @license EUPL-1.2
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 
-namespace Unit\Service\Object;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
@@ -43,21 +43,23 @@ use OCA\OpenRegister\Service\Object\RelationHandlerStores;
 use OCA\OpenRegister\Service\Object\RelationMap;
 use OCA\OpenRegister\Service\Object\RelationLink;
 use OCA\OpenRegister\Service\Relation\RelationTypeResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\RelationHandler
- * @covers \OCA\OpenRegister\Service\Object\RelationMap
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Object\RelationLink
- * @uses \OCA\OpenRegister\Service\Relation\RelationAnnotationValidator
- * @uses \OCA\OpenRegister\Service\Relation\RelationTypeResolver
- * @uses \OCA\OpenRegister\Service\Object\RelationHandlerStores
- * @uses \OCA\OpenRegister\Service\Relation\DescribeRun
- * @uses \OCA\OpenRegister\Service\Relation\RelationValueReader
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\RelationHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\RelationMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RelationLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationTypeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RelationHandlerStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\DescribeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationValueReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationPropertyShape::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class RelationHandlerLabelsTest extends TestCase {
 	private RelationHandler $handler;
 
@@ -196,7 +198,7 @@ class RelationHandlerLabelsTest extends TestCase {
 	/**
 	 * Task 2.1: an outgoing row reads the near label.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function testAnOutgoingRowReadsTheNearLabel(): void {
 		$row = $this->call(
@@ -216,7 +218,7 @@ class RelationHandlerLabelsTest extends TestCase {
 	/**
 	 * Task 2.2 and the spec's "the far side reads blocked by" scenario.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function testAnIncomingRowReadsTheInverseLabel(): void {
 		$row = $this->call(
@@ -237,7 +239,7 @@ class RelationHandlerLabelsTest extends TestCase {
 	 * The spec's "an unannotated reference still reads" scenario, on the
 	 * reverse side where the fallback actually shows.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function testAnUnannotatedReferenceReadsAsItsTitleAndReferencedBy(): void {
 		$row = $this->call(

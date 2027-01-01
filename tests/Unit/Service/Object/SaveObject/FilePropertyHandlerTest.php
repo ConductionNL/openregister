@@ -27,14 +27,17 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyHandler;
+use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyParts;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectFileWrite;
 use OCA\OpenRegister\Service\Object\SaveObject\FileStoreRequest;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use ReflectionMethod;
+use OCA\OpenRegister\Service\File\UrlFileFetcher;
 
 /**
  * Stream wrapper standing in for `http://` so the URL-fetch path can be tested
@@ -170,8 +173,9 @@ class FilePropertyHandlerTest extends TestCase {
 		$this->fileService = $this->createMock(FileService::class);
 
 		$this->handler = new FilePropertyHandler(
-			$this->logger,
-			$this->fileService
+			new FilePropertyParts($this->logger, $this->fileService),
+			urlFetcher: new UrlFileFetcher(opener: new WrapperStreamOpener()),
+			malwareCheck: new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck()
 		);
 	}
 
@@ -640,6 +644,26 @@ class FilePropertyHandlerTest extends TestCase {
 	public function testIsFilePropertyWithShortBase64String(): void {
 		// Short string that is valid base64 but under 100 chars.
 		$result = $this->handler->isFileValue(base64_encode('short'));
+
+		$this->assertFalse($result);
+	}
+
+	public function testIsFilePropertyWithLongNonBase64String(): void {
+		// Over 100 chars but not valid strict base64 (raw PDF-like bytes): the
+		// strict base64_decode() returns false, and the heuristic MUST say no.
+		$value = "%PDF-1.4\n" . str_repeat("\x00\xff binary ", 20);
+		$this->assertGreaterThan(100, strlen($value));
+
+		$result = $this->handler->isFileValue($value);
+
+		$this->assertFalse($result);
+	}
+
+	public function testIsFilePropertyWithArrayOfLongNonBase64Strings(): void {
+		// Same as above for the list-item branch.
+		$value = ["%PDF-1.4\n" . str_repeat("\x00\xff binary ", 20)];
+
+		$result = $this->handler->isFileValue($value);
 
 		$this->assertFalse($result);
 	}
@@ -1164,9 +1188,7 @@ class FilePropertyHandlerTest extends TestCase {
 		$this->assertTrue(true, 'a genuine PNG must not be rejected as PHP on the object-save path');
 	}//end testFilePropertyPathAcceptsTheRealPngReproducer()
 
-	/**
-	 * @dataProvider filePropertyBinaryContainerProvider
-	 */
+	#[DataProvider('filePropertyBinaryContainerProvider')]
 	public function testFilePropertyPathSkipsPhpScanForBinaryContainers(string $magic, string $fileName, string $mime): void {
 		$fileData = [
 			'filename' => $fileName,
@@ -1193,9 +1215,7 @@ class FilePropertyHandlerTest extends TestCase {
 
 	// --- MUST-FAIL side: the protection survives on this path too. ---
 
-	/**
-	 * @dataProvider filePropertyStillRejectedProvider
-	 */
+	#[DataProvider('filePropertyStillRejectedProvider')]
 	public function testFilePropertyPathStillRejectsPhpPayloads(string $content, string $fileName, string $mime): void {
 		$fileData = [
 			'filename' => $fileName,
@@ -1851,6 +1871,48 @@ class FilePropertyHandlerTest extends TestCase {
 		$this->assertSame(42, $object['document']);
 	}
 
+	/**
+	 * A file property that declares no types and no size stores a spreadsheet as it is.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	public function testAPropertyWithoutAListStoresASpreadsheet(): void {
+		$entity = $this->createObjectEntity(1, 'uuid-sheet-1');
+		$entity->setObject([]);
+
+		$schema = new Schema();
+		$schema->setProperties([
+			'bijlage' => ['type' => 'file'],
+		]);
+
+		$sheetMime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+		// The ZIP signature an .xlsx starts with, followed by a body.
+		$content = "PK\x03\x04" . str_repeat('cell;', 40);
+		$dataUri = 'data:' . $sheetMime . ';base64,' . base64_encode($content);
+
+		$fileMock = $this->createMock(File::class);
+		$fileMock->method('getId')->willReturn(77);
+
+		$stored = null;
+		$this->fileService->expects($this->once())
+			->method('addFile')
+			->willReturnCallback(
+				static function ($target, $upload) use (&$stored, $fileMock) {
+					$stored = $upload;
+					return $fileMock;
+				}
+			);
+
+		$object = $this->handleFile($entity, ['bijlage' => $dataUri], 'bijlage', $schema);
+
+		$this->assertSame(77, $object['bijlage']);
+		$this->assertNotNull($stored);
+		$this->assertSame($content, $stored->content);
+		$this->assertStringEndsWith('.xlsx', $stored->fileName);
+	}
+
 	public function testHandleFilePropertyArrayFileUpload(): void {
 		$entity = $this->createObjectEntity(1, 'uuid-upload-2');
 		$entity->setObject([]);
@@ -1893,11 +1955,11 @@ class FilePropertyHandlerTest extends TestCase {
 		$entity = $this->createObjectEntity(1, 'uuid-autoshare-schema');
 		$entity->setObject([]);
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn([
+		$schema = new Schema();
+		$schema->setProperties([
 			'document' => ['type' => 'file'],
 		]);
-		$schema->method('getConfiguration')->willReturn(['autoShare' => true]);
+		$schema->setConfiguration(['autoShare' => true]);
 
 		$content = 'some content';
 		$dataUri = 'data:text/plain;base64,' . base64_encode($content);
@@ -1909,7 +1971,7 @@ class FilePropertyHandlerTest extends TestCase {
 			->method('addFile')
 			->with(
 				$this->callback(fn (FileTarget $target): bool => $target->object === $entity),
-				$this->callback(fn (FileUpload $upload): bool => $this->matchesRegularExpression('/^document_\d+_[a-f0-9]+\.txt$/')->evaluate($upload->fileName, '', true) && $upload->content === $content && $upload->share === true && $this->isType('array')->evaluate($upload->tags, '', true))
+				$this->callback(fn (FileUpload $upload): bool => $this->matchesRegularExpression('/^document_\d+_[a-f0-9]+\.txt$/')->evaluate($upload->fileName, '', true) && $upload->content === $content && $upload->share === true && $this->isArray()->evaluate($upload->tags, '', true))
 			)
 			->willReturn($fileMock);
 
@@ -1941,7 +2003,7 @@ class FilePropertyHandlerTest extends TestCase {
 			->method('addFile')
 			->with(
 				$this->callback(fn (FileTarget $target): bool => $target->object === $entity),
-				$this->callback(fn (FileUpload $upload): bool => $this->isType('string')->evaluate($upload->fileName, '', true) && $upload->content === $content && $upload->share === true && $this->isType('array')->evaluate($upload->tags, '', true))
+				$this->callback(fn (FileUpload $upload): bool => $this->isString()->evaluate($upload->fileName, '', true) && $upload->content === $content && $upload->share === true && $this->isArray()->evaluate($upload->tags, '', true))
 			)
 			->willReturn($fileMock);
 
@@ -1978,7 +2040,7 @@ class FilePropertyHandlerTest extends TestCase {
 			->method('addFile')
 			->with(
 				$this->callback(fn (FileTarget $target): bool => $target->object === $entity),
-				$this->callback(fn (FileUpload $upload): bool => $this->isType('string')->evaluate($upload->fileName, '', true) && $upload->content === $content && $upload->share === false && $upload->tags === ['property:photo', 'category:profile', 'public'])
+				$this->callback(fn (FileUpload $upload): bool => $this->isString()->evaluate($upload->fileName, '', true) && $upload->content === $content && $upload->share === false && $upload->tags === ['property:photo', 'category:profile', 'public'])
 			)
 			->willReturn($fileMock);
 
@@ -2200,7 +2262,7 @@ class FilePropertyHandlerTest extends TestCase {
 			->method('addFile')
 			->with(
 				$this->callback(fn (FileTarget $target): bool => $target->object === $entity),
-				$this->callback(fn (FileUpload $upload): bool => $this->matchesRegularExpression('/^images_3_\d+_[a-f0-9]+\.txt$/')->evaluate($upload->fileName, '', true) && $upload->content === $content && $upload->share === false && $this->isType('array')->evaluate($upload->tags, '', true))
+				$this->callback(fn (FileUpload $upload): bool => $this->matchesRegularExpression('/^images_3_\d+_[a-f0-9]+\.txt$/')->evaluate($upload->fileName, '', true) && $upload->content === $content && $upload->share === false && $this->isArray()->evaluate($upload->tags, '', true))
 			)
 			->willReturn($fileMock);
 
@@ -2351,11 +2413,11 @@ class FilePropertyHandlerTest extends TestCase {
 	}
 
 	// =========================================================================
-	// Extension lists — COMMON_FILE_EXTENSIONS
+	// Extension lists — FileTypeTables::commonFileExtensions()
 	// =========================================================================
 
 	public function testGetCommonFileExtensionsContainsExpectedTypes(): void {
-		$result = (new \ReflectionClassConstant(FilePropertyHandler::class, 'COMMON_FILE_EXTENSIONS'))->getValue();
+		$result = \OCA\OpenRegister\Service\Object\SaveObject\FileTypeTables::commonFileExtensions();
 
 		$this->assertContains('pdf', $result);
 		$this->assertContains('jpg', $result);
@@ -2368,11 +2430,11 @@ class FilePropertyHandlerTest extends TestCase {
 	}
 
 	// =========================================================================
-	// Extension lists — DANGEROUS_EXECUTABLE_EXTENSIONS
+	// Extension lists — DangerousFileExtensions::all()
 	// =========================================================================
 
 	public function testGetDangerousExecutableExtensionsContainsExpected(): void {
-		$result = (new \ReflectionClassConstant(\OCA\OpenRegister\Service\Object\SaveObject\FilePropertyParts::class, 'DANGEROUS_EXECUTABLE_EXTENSIONS'))->getValue();
+		$result = \OCA\OpenRegister\Service\File\DangerousFileExtensions::all();
 
 		$this->assertContains('exe', $result);
 		$this->assertContains('bat', $result);
@@ -2546,7 +2608,7 @@ class FilePropertyHandlerTest extends TestCase {
 			->method('addFile')
 			->with(
 				$this->callback(fn (FileTarget $target): bool => $target->object === $entity),
-				$this->callback(fn (FileUpload $upload): bool => $this->isType('string')->evaluate($upload->fileName, '', true) && $upload->content === $content && $upload->share === false && $this->isType('array')->evaluate($upload->tags, '', true))
+				$this->callback(fn (FileUpload $upload): bool => $this->isString()->evaluate($upload->fileName, '', true) && $upload->content === $content && $upload->share === false && $this->isArray()->evaluate($upload->tags, '', true))
 			)
 			->willReturn($fileMock);
 
@@ -2568,8 +2630,8 @@ class FilePropertyHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testSchemaDeclaredFilePropertyIsDetected(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(['document' => ['type' => 'file']]);
+		$schema = new Schema();
+		$schema->setProperties(['document' => ['type' => 'file']]);
 
 		$this->assertTrue($this->handler->isFileInSchema($schema, 'document'));
 	}
@@ -2580,8 +2642,8 @@ class FilePropertyHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testPropertyAbsentFromSchemaIsNotAFileProperty(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(['title' => ['type' => 'string']]);
+		$schema = new Schema();
+		$schema->setProperties(['title' => ['type' => 'string']]);
 
 		$this->assertFalse($this->handler->isFileInSchema($schema, 'nosuchproperty'));
 	}
@@ -2595,8 +2657,8 @@ class FilePropertyHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testSchemaTypeWinsOverAFileLookingValue(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(['title' => ['type' => 'string']]);
+		$schema = new Schema();
+		$schema->setProperties(['title' => ['type' => 'string']]);
 
 		$this->assertFalse(
 			$this->handler->isFileInSchema($schema, 'title')
@@ -2614,10 +2676,51 @@ class FilePropertyHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testASchemaWithNoPropertiesIsHandled(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn([]);
+		$schema = new Schema();
+		$schema->setProperties([]);
 
 		$this->assertFalse($this->handler->isFileInSchema($schema, 'document'));
+	}
+
+	/**
+	 * The property path fetches through the shared fetcher, not strict and without a size
+	 * ceiling, and reports any refusal other than the address guard as before
+	 * (files-create-from-url 1.1: no behaviour change on that path).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	public function testTheFetchGoesThroughTheSharedFetcher(): void {
+		$fetcher = $this->createMock(UrlFileFetcher::class);
+		$fetcher->expects($this->exactly(2))
+			->method('fetchLenient')
+			->with('http://93.184.216.34/a.pdf', PHP_INT_MAX)
+			->willReturnOnConsecutiveCalls(
+				'%PDF-1.4 bytes',
+				$this->throwException(new \OCA\OpenRegister\Service\File\UrlFetchRefused(reason: 'status', message: 'The URL answered with status 404.'))
+			);
+		$handler = new FilePropertyHandler(new FilePropertyParts($this->logger, $this->fileService), urlFetcher: $fetcher, malwareCheck: new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck());
+		$method = new ReflectionMethod($handler, 'fetchFileFromUrl');
+
+		$this->assertSame('%PDF-1.4 bytes', $method->invoke($handler, 'http://93.184.216.34/a.pdf'));
+
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessage('Unable to fetch file from URL: http://93.184.216.34/a.pdf');
+		$method->invoke($handler, 'http://93.184.216.34/a.pdf');
+	}
+
+	/**
+	 * Without an injected shared fetch the handler still runs the SEC-SVC-2 guard first.
+	 *
+	 * @return void
+	 */
+	public function testWithoutASharedFetcherALoopbackAddressIsStillRefused(): void {
+		$handler = new FilePropertyHandler(new FilePropertyParts($this->logger, $this->fileService));
+		$method  = new ReflectionMethod($handler, 'fetchFileFromUrl');
+
+		$this->expectException(InvalidArgumentException::class);
+		$method->invoke($handler, 'http://127.0.0.1/a.pdf');
 	}
 
 	/**

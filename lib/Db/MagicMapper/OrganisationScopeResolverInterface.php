@@ -84,6 +84,8 @@ interface OrganisationScopeResolverInterface {
 	 * @param int|null $schemaId The schema of the table being read, for shared master data.
 	 *
 	 * @return array{mode: string, uuids: array<int, string>} `mode` is one of the SCOPE_* constants.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
 	public function resolveOrganizationScope(
 		bool $adminBypassEnabled = false,

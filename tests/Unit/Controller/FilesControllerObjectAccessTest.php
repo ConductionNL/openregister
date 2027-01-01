@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-files-follow-object-access/specs/file-actions/spec.md#requirement-reading-an-objects-files-follows-the-objects-read-rule-req-ofoa-002
+ * @spec openspec/specs/file-actions/spec.md#requirement-reading-an-objects-files-follows-the-objects-read-rule-req-ofoa-002
  */
 
 declare(strict_types=1);
@@ -40,10 +40,12 @@ use OCA\OpenRegister\Files\Service\File\ObjectFileAccess;
 use OCA\OpenRegister\Files\Service\File\OfficeSession;
 use OCA\OpenRegister\Files\Service\File\OfficeSessionToken;
 use OCA\OpenRegister\Files\Service\File\OfficeOpenRequest;
+use OCA\OpenRegister\Files\Service\File\OfficeFileAddress;
 use OCA\OpenRegister\Files\Service\File\OfficeSessionService;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Rbac\DenyEnforcementMode;
 use OCA\OpenRegister\Service\Rbac\DenyEntryMatcher;
 use OCA\OpenRegister\Service\Rbac\DenyResolver;
@@ -65,7 +67,7 @@ use Psr\Log\NullLogger;
 /**
  * Read with read, change with update, refuse with 404 and 403.
  *
- * @spec openspec/changes/object-files-follow-object-access/specs/file-actions/spec.md#requirement-reading-an-objects-files-follows-the-objects-read-rule-req-ofoa-002
+ * @spec openspec/specs/file-actions/spec.md#requirement-reading-an-objects-files-follows-the-objects-read-rule-req-ofoa-002
  */
 class FilesControllerObjectAccessTest extends TestCase {
 
@@ -123,13 +125,13 @@ class FilesControllerObjectAccessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-files-follow-object-access/tasks.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function testAListedOfficeDocumentCarriesItsOfficeUrl(): void {
 		$office = $this->createMock(OfficeSessionService::class);
 		$office->expects($this->exactly(2))->method('officePageUrl')->willReturnCallback(
-			static fn (string $register, string $schema, string $objectId, int $fileId, string $mimeType): ?string => (
-				$mimeType === 'application/vnd.oasis.opendocument.text' ? '/office/' . $register . '/' . $schema . '/' . $objectId . '/' . $fileId : null
+			static fn (OfficeFileAddress $file, string $mimeType): ?string => (
+				$mimeType === 'application/vnd.oasis.opendocument.text' ? '/office/' . $file->register . '/' . $file->schema . '/' . $file->objectId . '/' . $file->fileId : null
 			)
 		);
 		$this->officeService = $office;
@@ -200,12 +202,10 @@ class FilesControllerObjectAccessTest extends TestCase {
 		$this->objectService->method('find')->willReturnCallback(
 			static function () use ($permissionHandler, $schema, $object): ObjectEntity {
 				$mayRead = $permissionHandler->hasPermission(
-					schema: $schema,
-					action: 'read',
-					userId: null,
-					objectOwner: $object->getOwner(),
-					_rbac: true,
-					object: $object
+					ask: (new PermissionAsk(schema: $schema, action: 'read'))
+						->askedBy(userId: null, objectOwner: $object->getOwner())
+						->about(object: $object, register: null),
+					_rbac: true
 				);
 				if ($mayRead === false) {
 					throw new NotAuthorizedException('Not readable');
@@ -281,6 +281,40 @@ class FilesControllerObjectAccessTest extends TestCase {
 
 		$this->assertSame(200, $response->getStatus());
 	}//end testAnAdminListsTheAttachments()
+
+	/**
+	 * An admin lists both attachments of the submission and downloads each by id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#scenario-an-admin-reads-the-attachments
+	 */
+	public function testAnAdminListsAndDownloadsBothAttachments(): void {
+		$first  = $this->createMock(File::class);
+		$second = $this->createMock(File::class);
+		$first->method('getId')->willReturn(901);
+		$second->method('getId')->willReturn(902);
+		$this->fileService->expects($this->once())->method('getFiles')->willReturn([$first, $second]);
+		$this->fileService->method('getFileById')->willReturnMap([[901, $first], [902, $second]]);
+		$this->fileService->method('isManagedFile')->willReturn(true);
+		$this->fileService->method('findObjectForFile')->willReturn($this->object);
+		$streamed = [];
+		$this->fileService->expects($this->exactly(2))->method('streamFile')->willReturnCallback(
+			function (File $file) use (&$streamed) {
+				$streamed[] = $file->getId();
+				return new \OCP\AppFramework\Http\StreamResponse('bytes-' . $file->getId());
+			}
+		);
+
+		$controller = $this->controllerAs('admin', ['admin']);
+		$listed     = $controller->index(register: '7', schema: '42', id: self::OBJECT_UUID);
+
+		$this->assertSame(200, $listed->getStatus());
+		$this->assertSame(2, $listed->getData()['total']);
+		$this->assertSame(200, $controller->downloadById(fileId: 901)->getStatus());
+		$this->assertSame(200, $controller->downloadById(fileId: 902)->getStatus());
+		$this->assertSame([901, 902], $streamed);
+	}//end testAnAdminListsAndDownloadsBothAttachments()
 
 	public function testTheSavingAccountListsThroughTheOwnerRule(): void {
 		$this->fileService->expects($this->once())->method('getFiles')->willReturn([$this->createMock(File::class)]);

@@ -21,16 +21,18 @@ use OCA\OpenRegister\AppHost\Scheduling\ScheduleActionNodes;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleCadence;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleCall;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleDescriptor;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Covers the closed action to flow node map.
- *
- * @covers \OCA\OpenRegister\AppHost\Scheduling\ScheduleActionNodes
- * @uses   \OCA\OpenRegister\AppHost\Scheduling\ScheduleDescriptor
- * @uses \OCA\OpenRegister\AppHost\Scheduling\ScheduleCadence
- * @uses \OCA\OpenRegister\AppHost\Scheduling\ScheduleCall
  */
+#[CoversClass(\OCA\OpenRegister\AppHost\Scheduling\ScheduleActionNodes::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Scheduling\ScheduleDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Scheduling\ScheduleCadence::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Scheduling\ScheduleCall::class)]
 class ScheduleActionNodesTest extends TestCase {
 	/**
 	 * The flow node of a schedule with this action and these arguments.
@@ -53,13 +55,22 @@ class ScheduleActionNodesTest extends TestCase {
 		);
 	}
 
+	public function testAFlowCompilesToTheSubFlowNodeFromWhatBuildiqEmits(): void {
+		$this->assertSame(
+			['type' => 'openregister.sub-flow', 'config' => ['flowId' => 'flow-1']],
+			$this->nodeOf('openregister:flow', ['flowId' => 'flow-1'])
+		);
+	}
+
+	public function testAFlowWithoutItsIdHasNoNode(): void {
+		$this->assertNull($this->nodeOf('openregister:flow', ['synchronizationId' => 'sync-1']));
+	}
+
 	public function testAnActionOffTheMapHasNoNode(): void {
 		$this->assertNull($this->nodeOf('OCA\\Evil\\Backdoor', ['synchronizationId' => 'x']));
 	}
 
-	/**
-	 * @dataProvider missingArguments
-	 */
+	#[DataProvider('missingArguments')]
 	public function testAMissingArgumentHasNoNode(array $arguments): void {
 		$this->assertNull($this->nodeOf('openconnector:synchronization', $arguments));
 	}

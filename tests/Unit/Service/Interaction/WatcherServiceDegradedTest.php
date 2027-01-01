@@ -31,31 +31,37 @@ use OCA\OpenRegister\Service\Interaction\WatcherCaller;
 use OCA\OpenRegister\Service\Interaction\WatcherService;
 use OCA\OpenRegister\Service\Interaction\WatcherStore;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectScopeResolver;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 
 /**
  * The watcher service when its inputs are empty or its storage fails: every
  * read answers the fail-closed value and logs, and nothing reaches the mapper
  * for an object without a uuid.
- *
- * @covers \OCA\OpenRegister\Service\Interaction\WatcherService
- * @uses   \OCA\OpenRegister\Service\Interaction\WatcherStore
- * @uses   \OCA\OpenRegister\Service\Interaction\WatcherCaller
- * @uses   \OCA\OpenRegister\Service\Interaction\AddressedObject
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
- * @uses   \OCA\OpenRegister\Notifications\Db\Watcher
- * @uses   \OCA\OpenRegister\Exception\NotAuthorizedException
- * @uses   \OCA\OpenRegister\Db\LockTerms
- * @uses   \OCA\OpenRegister\Db\SoftDeletion
- * @uses   \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Service\Interaction\WatcherService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Interaction\WatcherStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Interaction\WatcherCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Interaction\AddressedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectScopeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\Watcher::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LockTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SoftDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
 class WatcherServiceDegradedTest extends TestCase {
 
 	/** @var WatcherMapperInterface&MockObject */
@@ -91,15 +97,15 @@ class WatcherServiceDegradedTest extends TestCase {
 			new WatcherStore($this->mapper, $this->schemas, $this->logger),
 			new WatcherCaller($session, $this->createMock(IGroupManager::class)),
 			$this->permissions,
-			new ObjectScopeResolver()
+			$this->scopeAccess()
 		);
 	}
 
 	private function object(string $uuid = 'uuid-1'): ObjectEntity {
-		$object = $this->createMock(ObjectEntity::class);
-		$object->method('getUuid')->willReturn($uuid);
-		$object->method('getSchema')->willReturn('7');
-		$object->method('getOwner')->willReturn('owner');
+		$object = new ObjectEntity();
+		$object->setUuid($uuid);
+		$object->setSchema('7');
+		$object->setOwner('owner');
 
 		return $object;
 	}
@@ -163,7 +169,7 @@ class WatcherServiceDegradedTest extends TestCase {
 		}
 
 		$this->mapper->method('countsByObject')->willReturn($map);
-		$this->mapper->expects($this->once())->method('countForObject')->with('uuid-1')->willReturn(9);
+		$this->mapper->expects($this->once())->method('countsForObjects')->with(['uuid-1'])->willReturn(['uuid-1' => 9]);
 
 		$this->assertSame(9, $this->service()->watcherCount('uuid-1'));
 	}
@@ -175,16 +181,76 @@ class WatcherServiceDegradedTest extends TestCase {
 		}
 
 		$this->mapper->method('countsByObject')->willReturn($map);
-		$this->mapper->method('countForObject')->willThrowException(new RuntimeException('timeout'));
+		$this->mapper->method('countsForObjects')->willThrowException(new RuntimeException('timeout'));
 		$this->logger->expects($this->once())->method('warning')
 			->with('[WatcherService] watcher count failed for "uuid-1": timeout');
 
 		$this->assertSame(0, $this->service()->watcherCount('uuid-1'));
 	}
 
+	/**
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-watchers-are-a-lens-and-a-list
+	 */
+	public function testPrimedCountsAnswerWithoutTheWholeTableMapOrAPerRowCount(): void {
+		$this->mapper->expects($this->once())->method('countsForObjects')->with(['uuid-1', 'uuid-2'])->willReturn(['uuid-1' => 3]);
+		$this->mapper->expects($this->never())->method('countsByObject');
+
+		$service = $this->service();
+		$service->primeWatcherCounts(['uuid-1', 'uuid-2', 'uuid-1', '']);
+
+		$this->assertSame(3, $service->watcherCount('uuid-1'));
+		$this->assertSame(0, $service->watcherCount('uuid-2'));
+	}
+
+	/**
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-watchers-are-a-lens-and-a-list
+	 */
+	public function testAPrimeAsksOnlyForUuidsNotPrimedYet(): void {
+		$this->mapper->expects($this->exactly(2))->method('countsForObjects')
+			->willReturnCallback(fn (array $uuids): array => array_fill_keys($uuids, count($uuids)));
+
+		$service = $this->service();
+		$service->primeWatcherCounts(['uuid-1', 'uuid-2']);
+		$service->primeWatcherCounts(['uuid-2', 'uuid-3']);
+		$service->primeWatcherCounts(['uuid-1', 'uuid-3']);
+
+		$this->assertSame([2, 2, 1], [$service->watcherCount('uuid-1'), $service->watcherCount('uuid-2'), $service->watcherCount('uuid-3')]);
+	}
+
+	/**
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-watchers-are-a-lens-and-a-list
+	 */
+	public function testAFailedPrimeLogsAndLeavesTheCountToItsOwnPath(): void {
+		$this->mapper->method('countsForObjects')->willThrowException(new RuntimeException('gone'));
+		$this->mapper->expects($this->once())->method('countsByObject')->willReturn(['uuid-1' => 4]);
+		$this->logger->expects($this->once())->method('warning')->with('[WatcherService] watcher counts for a page failed: gone');
+
+		$service = $this->service();
+		$service->primeWatcherCounts(['uuid-1']);
+
+		$this->assertSame(4, $service->watcherCount('uuid-1'));
+	}
+
+	/**
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-watchers-are-a-lens-and-a-list
+	 */
+	public function testAnUnwatchForgetsThePrimedCounts(): void {
+		$this->mapper->method('countsForObjects')->willReturn(['uuid-1' => 3]);
+		$this->mapper->method('unsubscribe')->willReturn(true);
+		$this->mapper->expects($this->once())->method('countsByObject')->willReturn(['uuid-1' => 2]);
+
+		$service = $this->service();
+		$service->primeWatcherCounts(['uuid-1']);
+		$this->assertSame(3, $service->watcherCount('uuid-1'));
+
+		$service->unwatch($this->object('uuid-1'));
+
+		$this->assertSame(2, $service->watcherCount('uuid-1'));
+	}
+
 	public function testAFailedCountMapCountsNobodyAndLogs(): void {
 		$this->mapper->method('countsByObject')->willThrowException(new RuntimeException('boom'));
-		$this->mapper->expects($this->never())->method('countForObject');
+		$this->mapper->expects($this->never())->method('countsForObjects');
 		$this->logger->expects($this->once())->method('warning')
 			->with('[WatcherService] watcher count map failed: boom');
 
@@ -210,7 +276,17 @@ class WatcherServiceDegradedTest extends TestCase {
 		$object = $this->object();
 		$this->schemas->method('find')->willReturn($schema);
 		$this->permissions->expects($this->once())->method('hasPermission')
-			->with($schema, 'update', null, 'owner', true, $object, null)
+			->with(
+				$this->callback(
+					static fn (PermissionAsk $ask): bool => $ask->schema === $schema
+						&& $ask->action === 'update'
+						&& $ask->userId === null
+						&& $ask->objectOwner === 'owner'
+						&& $ask->object === $object
+						&& $ask->register === null
+				),
+				true
+			)
 			->willReturn(true);
 
 		$this->assertTrue($this->service()->maySeeWatchers($object));
@@ -279,5 +355,25 @@ class WatcherServiceDegradedTest extends TestCase {
 		$this->mapper->expects($this->never())->method('deleteByObject');
 
 		$this->assertSame(0, $this->service()->cleanupForObject(''));
+	}
+
+	/**
+	 * The Core access port, answering "admitted unconditionally" with the real scope resolver.
+	 *
+	 * @return ObjectAccessInterface
+	 */
+	private function scopeAccess(): ObjectAccessInterface {
+		$resolver = new ObjectScopeResolver();
+		$access   = $this->createMock(ObjectAccessInterface::class);
+		$access->method('admitsUnconditionally')->willReturnCallback(
+			static fn (?string $userId, array $userGroups, ?string $objectOwner, ?array $authorization = null): bool => $resolver->admitsUnconditionally(
+				userId: $userId,
+				userGroups: $userGroups,
+				objectOwner: $objectOwner,
+				authorization: $authorization
+			)
+		);
+
+		return $access;
 	}
 }

@@ -1,8 +1,15 @@
 import { registerWidget } from '@nextcloud/vue-richtext'
 
 // Not installed in this repo's node_modules; the widget API is the edge.
-jest.mock('@nextcloud/vue-richtext', () => ({ __esModule: true, registerWidget: jest.fn() }), { virtual: true })
-jest.mock('./ObjectReferenceWidget.vue', () => ({ __esModule: true, default: { name: 'ObjectReferenceWidget' } }))
+jest.mock(
+	'@nextcloud/vue-richtext',
+	() => ({ __esModule: true, registerWidget: jest.fn() }),
+	{ virtual: true },
+)
+jest.mock('./ObjectReferenceWidget.vue', () => ({
+	__esModule: true,
+	default: { name: 'ObjectReferenceWidget' },
+}))
 
 describe('reference widget registration', () => {
 	beforeAll(async () => {

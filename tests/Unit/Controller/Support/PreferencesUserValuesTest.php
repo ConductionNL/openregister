@@ -30,15 +30,16 @@ use OCA\OpenRegister\Controller\Support\PreferencesUserValues;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IConfig;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A user preference resolves to a sanitised per-user slot that reads, writes and clears.
- *
- * @covers \OCA\OpenRegister\Controller\Support\PreferencesUserValues
- * @uses \OCA\OpenRegister\Controller\Support\PreferenceSlot
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\PreferencesUserValues::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\PreferenceSlot::class)]
 class PreferencesUserValuesTest extends TestCase {
 	/**
 	 * The config under test or its double.
@@ -88,10 +89,12 @@ class PreferencesUserValuesTest extends TestCase {
 		$this->assertSame('pref_tablecolumns-v2', $slot->storedKey);
 	}
 
-	public function testTheKeyIsCutAt64Characters(): void {
+	public function testTheStoredKeyFitsNextcloudsSixtyFourCharacterLimit(): void {
+		// Nextcloud throws (a 500) on a user-config key over 64 characters; the stored key carries 'pref_'.
 		$slot = $this->values->slotFor($this->user('ann'), str_repeat('a', 100));
 
-		$this->assertSame('pref_' . str_repeat('a', 64), $slot->storedKey);
+		$this->assertSame('pref_' . str_repeat('a', 59), $slot->storedKey);
+		$this->assertLessThanOrEqual(64, strlen($slot->storedKey));
 	}
 
 	public function testReadReturnsTheStoredValueOrNullWhenEmpty(): void {

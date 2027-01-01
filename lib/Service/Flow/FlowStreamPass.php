@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+ * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
  */
 
 declare(strict_types=1);
@@ -126,7 +126,7 @@ final class FlowStreamPass {
 	 *
 	 * @return array<int, object> The candidate transitions, in declaration order.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function candidatesFor(string $streamId): array {
 		$place = $this->streams->placeOf(id: $streamId);
@@ -147,7 +147,7 @@ final class FlowStreamPass {
 	 *
 	 * @return array{status: string, log: array, context: array, items: array} The envelope.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function result(string $status): array {
 		return ['status' => $status, 'log' => $this->log, 'context' => $this->context, 'items' => $this->items];
@@ -157,14 +157,19 @@ final class FlowStreamPass {
 	 * The pass's last word, under the lock, from the marking there.
 	 *
 	 * "Work remains" excludes the transitions parked streams keep enabled: a
-	 * wait is not work, and counting it would re-queue every parked run.
+	 * wait is not work, and counting it would re-queue every parked run. A join
+	 * step waiting on a token upstream is a wait as well.
 	 *
 	 * @return array The run result.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function finish(): array {
-		$enabled = $this->streams->workRemains(transitions: $this->workflow->getEnabledTransitions(subject: $this->subject));
+		$transitions = (new FlowInclusiveJoin(workflow: $this->workflow, subject: $this->subject))->ready(
+			enabled: $this->workflow->getEnabledTransitions(subject: $this->subject),
+			flow: $this->flow
+		);
+		$enabled = $this->streams->workRemains(transitions: $transitions);
 		$status = $this->streams->finalize(enabled: $enabled);
 
 		$result = $this->result(status: $status);

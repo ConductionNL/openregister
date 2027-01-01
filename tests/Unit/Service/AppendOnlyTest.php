@@ -99,22 +99,22 @@ class AppendOnlyTest extends TestCase {
 	private ReflectionClass $reflection;
 
 	/** @var MockObject&SaveObject */
-	private MockObject $saveHandler;
+	private SaveObject&MockObject $saveHandler;
 
 	/** @var MockObject&RenderObject */
-	private MockObject $renderHandler;
+	private RenderObject&MockObject $renderHandler;
 
 	/** @var MockObject&DeleteObject */
-	private MockObject $deleteHandler;
+	private DeleteObject&MockObject $deleteHandler;
 
 	/** @var MockObject&MagicMapper */
-	private MockObject $objectMapper;
+	private MagicMapper&MockObject $objectMapper;
 
 	/** @var MockObject&CascadingHandler */
-	private MockObject $cascadingHandler;
+	private CascadingHandler&MockObject $cascadingHandler;
 
 	/** @var MockObject&DateTimeNormalizer */
-	private MockObject $dateTimeNormalizer;
+	private DateTimeNormalizer&MockObject $dateTimeNormalizer;
 
 	/**
 	 * Set up fresh service + mocks before each test.
@@ -131,9 +131,9 @@ class AppendOnlyTest extends TestCase {
 		$this->cascadingHandler = $this->createMock(CascadingHandler::class);
 		$this->dateTimeNormalizer = $this->createMock(DateTimeNormalizer::class);
 
-		// saveObject() returns renderHandler->renderEntity($savedObject, …);
+		// saveObject() returns renderHandler->render($savedObject, …);
 		// echo the saved entity back so the tests can assertSame() on it.
-		$this->renderHandler->method('renderEntity')->willReturnArgument(0);
+		$this->renderHandler->method('render')->willReturnArgument(0);
 
 		// normalize() echoes input unchanged (no date coercion side-effects needed here).
 		$this->dateTimeNormalizer->method('normalize')->willReturnCallback(

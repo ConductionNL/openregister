@@ -20,6 +20,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Service;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectInsert;
+use OCA\OpenRegister\Db\RegisterSchema;
+use Sabre\VObject\Component\VEvent;
 use OCA\OpenRegister\Calendar\RegisterCalendar;
 use OCA\OpenRegister\Calendar\RegisterCalendarProvider;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -29,12 +32,11 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class CalendarProviderIntegrationTest extends TestCase {
 	private RegisterCalendarProvider $provider;
 	private RegisterMapper $registerMapper;
@@ -223,7 +225,12 @@ class CalendarProviderIntegrationTest extends TestCase {
 	 * `objects` as a list of VEVENT property maps where each property is
 	 * `[value, params]`. Concretely: `$event['objects'][0]['SUMMARY'][0]`.
 	 */
-	private function extractSummary(array $event): ?string {
+	private function extractSummary(array|VEvent $event): ?string {
+		if ($event instanceof VEvent) {
+			// search() returns Sabre VEVENT components (VeventComponents) since the
+			// AppCalendar shape change; the SUMMARY is a property on the event.
+			return isset($event->SUMMARY) === true ? (string)$event->SUMMARY : null;
+		}
 		if (isset($event['summary']) === true) {
 			return (string)$event['summary'];
 		}
@@ -247,7 +254,7 @@ class CalendarProviderIntegrationTest extends TestCase {
 		$entity->setSchema((string)$this->testSchema->getId());
 		$entity->setObject($data);
 
-		$entity = $this->objectMapper->insertObjectEntity($entity, $this->testRegister, $this->testSchema, false);
+		$entity = $this->objectMapper->insertObjectIn(new RegisterSchema(register: $this->testRegister, schema: $this->testSchema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 		$this->createdObjectUuids[] = $entity->getUuid();
 		return $entity;
 	}

@@ -23,7 +23,6 @@ namespace OCA\OpenRegister\Migration;
 use Closure;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
-use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
@@ -31,24 +30,15 @@ use OCP\Migration\SimpleMigrationStep;
  * Migration to add is_default column to organisations table
  */
 class Version1Date20250723110323 extends SimpleMigrationStep {
-
 	/**
-	 * Database connection.
+	 * The options of the is_default column.
 	 *
-	 * @var IDBConnection
+	 * @var array<string, mixed>
 	 */
-	private IDBConnection $connection;
-
-	/**
-	 * Constructor.
-	 *
-	 * @param IDBConnection $connection Database connection.
-	 *
-	 * @return void
-	 */
-	public function __construct(IDBConnection $connection) {
-		$this->connection = $connection;
-	}//end __construct()
+	private const COLUMN_OPTIONS = [
+		'notnull' => false,
+		'default' => false,
+	];
 
 	/**
 	 * Pre-schema change operations.
@@ -59,6 +49,7 @@ class Version1Date20250723110323 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function preSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		// No pre-schema changes required.
 	}//end preSchemaChange()
@@ -74,6 +65,7 @@ class Version1Date20250723110323 extends SimpleMigrationStep {
 	 *
 	 * @psalm-suppress UnusedParam $options is required by interface but not used
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		// Get schema from closure.
 		$schema = $schemaClosure();
@@ -84,14 +76,7 @@ class Version1Date20250723110323 extends SimpleMigrationStep {
 
 			// Add is_default field (boolean flag for default organisation).
 			if ($table->hasColumn('is_default') === false) {
-				$table->addColumn(
-					'is_default',
-					Types::BOOLEAN,
-					[
-						'notnull' => false,
-						'default' => false,
-					]
-				);
+				$table->addColumn('is_default', Types::BOOLEAN, self::COLUMN_OPTIONS);
 				$output->info(message: 'Added is_default column to organisations table');
 			}
 		}
@@ -108,6 +93,7 @@ class Version1Date20250723110323 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		// No post-schema changes required.
 	}//end postSchemaChange()

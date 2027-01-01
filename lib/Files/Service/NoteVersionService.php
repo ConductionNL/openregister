@@ -32,10 +32,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Files\Service;
 
 use DateTime;
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Files\Db\NoteVersion;
 use OCA\OpenRegister\Files\Db\NoteVersionMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\Comments\IComment;
 use OCP\IUserManager;
@@ -66,10 +66,15 @@ class NoteVersionService {
 	public const LOCK_AUDIT_ACTION = 'note.locked';
 
 	/**
+	 * The audit action of a note created on an object.
+	 */
+	public const CREATE_AUDIT_ACTION = 'note.created';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param NoteVersionMapper $mapper      Reads and writes the version rows.
-	 * @param AuditTrailMapperInterface  $auditTrail  Writes the entry on the object.
+	 * @param ObjectAuditRecorderInterface $auditTrail Writes the entry on the object (Core's audit port).
 	 * @param IUserManager      $userManager Resolves display names for the version list.
 	 * @param LoggerInterface   $logger      Logger for the paths that must not lose the edit.
 	 *
@@ -77,7 +82,7 @@ class NoteVersionService {
 	 */
 	public function __construct(
 		private readonly NoteVersionMapper $mapper,
-		private readonly AuditTrailMapperInterface $auditTrail,
+		private readonly ObjectAuditRecorderInterface $auditTrail,
 		private readonly IUserManager $userManager,
 		private readonly LoggerInterface $logger,
 	) {
@@ -168,25 +173,59 @@ class NoteVersionService {
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function summaries(array $noteIds): array {
-		$ids = array_values(array_unique(array_map('intval', $noteIds)));
-		$empty = [
+		$ids       = array_values(array_unique(array_map('intval', $noteIds)));
+		$summaries = array_fill_keys($ids, self::emptySummary());
+		if (count($ids) === 0) {
+			return $summaries;
+		}
+
+		foreach ($this->storedSummaries(ids: $ids) as $id => $summary) {
+			$summaries[$id] = $this->withDisplayName(summary: $summary);
+		}
+
+		return $summaries;
+	}//end summaries()
+
+	/**
+	 * A stored summary with the editor's display name added.
+	 *
+	 * @param array{editedAt: string|null, editedBy: string|null, versionCount: int} $summary The stored summary.
+	 *
+	 * @return array{editedAt: string|null, editedBy: string|null, editedByDisplayName: string|null, versionCount: int}
+	 */
+	private function withDisplayName(array $summary): array {
+		return [
+			'editedAt' => $summary['editedAt'],
+			'editedBy' => $summary['editedBy'],
+			'editedByDisplayName' => $this->displayName(userId: $summary['editedBy']),
+			'versionCount' => $summary['versionCount'],
+		];
+	}//end withDisplayName()
+
+	/**
+	 * The summary of a note nobody edited.
+	 *
+	 * @return array{editedAt: null, editedBy: null, editedByDisplayName: null, versionCount: int}
+	 */
+	private static function emptySummary(): array {
+		return [
 			'editedAt' => null,
 			'editedBy' => null,
 			'editedByDisplayName' => null,
 			'versionCount' => 0,
 		];
+	}//end emptySummary()
 
-		$summaries = [];
-		foreach ($ids as $id) {
-			$summaries[$id] = $empty;
-		}
-
-		if (count($ids) === 0) {
-			return $summaries;
-		}
-
+	/**
+	 * The stored edit summaries of the given notes; none when the history cannot be read.
+	 *
+	 * @param int[] $ids The notes to summarise, deduplicated.
+	 *
+	 * @return array<int, array{editedAt: string|null, editedBy: string|null, versionCount: int}> Keyed by note id.
+	 */
+	private function storedSummaries(array $ids): array {
 		try {
-			$stored = $this->mapper->summariesFor(commentIds: $ids);
+			return $this->mapper->summariesFor(commentIds: $ids);
 		} catch (Throwable $e) {
 			// A note list must still render when the history cannot be read;
 			// reporting "not edited" here is wrong but recoverable, and it is
@@ -196,20 +235,9 @@ class NoteVersionService {
 				['exception' => $e]
 			);
 
-			return $summaries;
+			return [];
 		}
-
-		foreach ($stored as $id => $summary) {
-			$summaries[$id] = [
-				'editedAt' => $summary['editedAt'],
-				'editedBy' => $summary['editedBy'],
-				'editedByDisplayName' => $this->displayName(userId: $summary['editedBy']),
-				'versionCount' => $summary['versionCount'],
-			];
-		}
-
-		return $summaries;
-	}//end summaries()
+	}//end storedSummaries()
 
 	/**
 	 * Drop the versions of the given notes.
@@ -253,10 +281,36 @@ class NoteVersionService {
 	 */
 	public function auditEdit(ObjectEntity $object, array $note): bool {
 		return $this->writeEditEntry(
-			object: $object,
-			context: ['noteId' => (int)($note['id'] ?? 0), 'versionCount' => (int)($note['versionCount'] ?? 0)]
+			entry: new ObjectAuditEntry(
+				object: $object,
+				action: self::AUDIT_ACTION,
+				context: ['noteId' => (int)($note['id'] ?? 0), 'versionCount' => (int)($note['versionCount'] ?? 0)]
+			)
 		);
 	}//end auditEdit()
+
+	/**
+	 * Record on the object that a note was created on it, with the note's text.
+	 *
+	 * Unlike an edit entry this one carries the text: the first version of the
+	 * note has no earlier version to hold it, so the entry is where it is kept.
+	 *
+	 * @param ObjectEntity         $object The object the note hangs on.
+	 * @param array<string, mixed> $note   The created note, carrying its id and message.
+	 *
+	 * @return boolean True when an audit entry was written.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	public function auditCreate(ObjectEntity $object, array $note): bool {
+		return $this->writeEditEntry(
+			entry: new ObjectAuditEntry(
+				object: $object,
+				action: self::CREATE_AUDIT_ACTION,
+				context: ['noteId' => (int)($note['id'] ?? 0), 'message' => (string)($note['message'] ?? '')]
+			)
+		);
+	}//end auditCreate()
 
 	/**
 	 * Record on the object that one of its notes was locked, by whom and when.
@@ -266,45 +320,36 @@ class NoteVersionService {
 	 *
 	 * @return boolean True when an audit entry was written.
 	 *
-	 * @spec openspec/changes/notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
 	 */
 	public function auditLock(ObjectEntity $object, array $note): bool {
 		return $this->writeEditEntry(
-			object: $object,
-			context: [
-				'noteId' => (int)($note['id'] ?? 0),
-				'lockedBy' => (string)($note['lockedBy'] ?? ''),
-				'lockedAt' => (string)($note['lockedAt'] ?? ''),
-			],
-			action: self::LOCK_AUDIT_ACTION
+			entry: new ObjectAuditEntry(
+				object: $object,
+				action: self::LOCK_AUDIT_ACTION,
+				context: [
+					'noteId' => (int)($note['id'] ?? 0),
+					'lockedBy' => (string)($note['lockedBy'] ?? ''),
+					'lockedAt' => (string)($note['lockedAt'] ?? ''),
+				]
+			)
 		);
 	}//end auditLock()
 
 	/**
 	 * Write the note-edited entry on the object; a failure is logged, never thrown.
 	 *
-	 * @param ObjectEntity                             $object  The object the note hangs on.
-	 * @param array<string, int|string>              $context The note and what the entry says about it.
-	 * @param string                                 $action  The audit action.
+	 * @param ObjectAuditEntry $entry The entry: the object the note hangs on, the audit action, and the note and what the entry says about it.
 	 *
 	 * @return boolean True when an audit entry was written.
 	 */
-	private function writeEditEntry(ObjectEntity $object, array $context, string $action = self::AUDIT_ACTION): bool {
+	private function writeEditEntry(ObjectAuditEntry $entry): bool {
 		try {
-			$this->auditTrail->recordObjectEvent(
-				event: new ObjectAuditEvent(
-					object: $object,
-					action: $action,
-					context: $context
-				)
-			);
+			$this->auditTrail->writeObjectEvent(entry: $entry);
 		} catch (Throwable $e) {
 			// The text has already been replaced and the version already
 			// written; losing the trail entry must not lose the edit.
-			$this->logger->error(
-				'[NoteVersionService] Note ' . $context['noteId'] . ' was ' . $this->pastTense(action: $action) . ' but the audit entry could not be written',
-				['exception' => $e]
-			);
+			$this->logger->error($this->lostEntryMessage(noteId: $entry->context['noteId'], action: $entry->action), ['exception' => $e]);
 
 			return false;
 		}
@@ -313,15 +358,31 @@ class NoteVersionService {
 	}//end writeEditEntry()
 
 	/**
+	 * The log line for a note change whose trail entry could not be written.
+	 *
+	 * @param int|string $noteId The note that changed.
+	 * @param string     $action The audit action.
+	 *
+	 * @return string The message.
+	 */
+	private function lostEntryMessage(int|string $noteId, string $action): string {
+		return '[NoteVersionService] Note ' . $noteId . ' was ' . $this->pastTense(action: $action) . ' but the audit entry could not be written';
+	}//end lostEntryMessage()
+
+	/**
 	 * What happened to the note, in the words of the log line.
 	 *
 	 * @param string $action The audit action.
 	 *
-	 * @return string `locked` for a lock, `edited` for anything else.
+	 * @return string `locked` for a lock, `created` for a creation, `edited` for anything else.
 	 */
 	private function pastTense(string $action): string {
 		if ($action === self::LOCK_AUDIT_ACTION) {
 			return 'locked';
+		}
+
+		if ($action === self::CREATE_AUDIT_ACTION) {
+			return 'created';
 		}
 
 		return 'edited';
@@ -334,7 +395,7 @@ class NoteVersionService {
 	 *
 	 * @return string|null The display name, the id, or null when there is no actor.
 	 */
-	private function displayName(?string $userId): ?string {
+	private function displayName(string|null $userId): string|null {
 		if ($userId === null || trim($userId) === '') {
 			return null;
 		}

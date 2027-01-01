@@ -67,6 +67,7 @@ class ShareableConfigTypeRegistrationListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof RegisterShareableConfigTypesEvent) === false) {
 			return;

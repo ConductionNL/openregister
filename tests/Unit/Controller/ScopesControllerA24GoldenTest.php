@@ -23,7 +23,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use OCA\OpenRegister\Tests\Unit\Support\AdminFollowsGroups;
 use OCA\OpenRegister\Controller\ScopesController;
+use OCA\OpenRegister\Controller\Support\ScopesAccess;
+use OCA\OpenRegister\Controller\Support\ScopesControllerParts;
+use OCA\OpenRegister\Controller\Support\ScopesLookups;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
@@ -39,12 +43,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\OpenRegister\Controller\Support\ScopesControllerServices;
+use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
 use OCA\OpenRegister\Service\Object\ProvenanceRequest;
 
 /**
  * Pins what each caller (anonymous, member, admin) is told it may do, and every fallback.
  */
 class ScopesControllerA24GoldenTest extends TestCase {
+	use AdminFollowsGroups;
+
 	/**
 	 * The userSession of the case.
 	 *
@@ -86,14 +93,21 @@ class ScopesControllerA24GoldenTest extends TestCase {
 		parent::setUp();
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
+		$this->adminFollowsGroups(groupManager: $this->groupManager);
 		$this->registers = $this->createMock(RegisterMapperInterface::class);
 		$this->schemas = $this->createMock(SchemaMapperInterface::class);
 		$this->permissions = $this->createMock(PermissionHandlerInterface::class);
 		$this->controller = new ScopesController(
-			$this->createMock(IRequest::class),
-			new ControllerSession($this->userSession, $this->groupManager, new NullLogger()),
-			new ScopesControllerServices($this->registers, $this->schemas),
-			$this->permissions
+			request: $this->createMock(IRequest::class),
+			services: new ScopesControllerParts(
+				access: new ScopesAccess(
+					session: new ControllerSession($this->userSession, $this->groupManager, new NullLogger()),
+					permissionHandler: $this->permissions
+				),
+				lookups: new ScopesLookups(
+					services: new ScopesControllerServices($this->registers, $this->schemas)
+				)
+			)
 		);
 	}
 
@@ -146,7 +160,7 @@ class ScopesControllerA24GoldenTest extends TestCase {
 	public function testAMemberIsToldOnlyWhatThePermissionChainGrants(): void {
 		$this->signIn(['users']);
 		$this->catalogue();
-		$this->permissions->method('hasPermission')->willReturnCallback(
+		$this->permissions->method('hasPermission')->willReturnCallback(PermissionAskArgs::spread(
 			static function (Schema $schema, string $action, ?string $userId, ?string $owner, bool $rbac): bool {
 				if ($userId !== 'alice' || $owner !== null || $rbac !== true) {
 					return false;
@@ -156,7 +170,7 @@ class ScopesControllerA24GoldenTest extends TestCase {
 				}
 				return $schema->getSlug() !== 'medewerker' && in_array($action, ['read', 'list', 'delete'], true);
 			}
-		);
+		));
 		$this->permissions->method('provenanceFor')->willReturnCallback(
 			static function (ProvenanceRequest $request): array {
 				if ($request->schema->getSlug() === 'besluit') {
@@ -187,9 +201,9 @@ class ScopesControllerA24GoldenTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn(null);
 		$this->groupManager->expects($this->never())->method('getUserGroupIds');
 		$this->catalogue();
-		$this->permissions->method('hasPermission')->willReturnCallback(
+		$this->permissions->method('hasPermission')->willReturnCallback(PermissionAskArgs::spread(
 			static fn (Schema $schema, string $action, ?string $userId): bool => $userId === null && $action === 'read' && $schema->getId() === 3
-		);
+		));
 		$this->permissions->method('provenanceFor')->willReturn([]);
 
 		$data = $this->controller->index()->getData();
@@ -218,7 +232,7 @@ class ScopesControllerA24GoldenTest extends TestCase {
 
 	public function testEmptyFiltersListEverythingWithRbacOff(): void {
 		$this->signIn(['admin']);
-		$this->registers->expects($this->once())->method('findAll')->with(null, null, [], [], [], false)->willReturn([]);
+		$this->registers->expects($this->once())->method('findAll')->with([], true)->willReturn([]);
 		$this->schemas->expects($this->once())->method('findAll')->willReturn([]);
 
 		$this->assertSame([], $this->controller->index('', '')->getData()['scopes']);

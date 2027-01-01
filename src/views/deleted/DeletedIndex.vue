@@ -15,7 +15,7 @@ import {
 			<!-- Header -->
 			<div class="viewHeader">
 				<h1 class="viewHeaderTitleIndented">
-					{{ t('openregister', 'Soft Deleted Items') }}
+					{{ t('openregister', 'Soft deleted items') }}
 				</h1>
 				<p>
 					{{
@@ -42,10 +42,19 @@ import {
 					:disabled="selectedItems.length === 0"
 					:title="
 						selectedItems.length === 0
-							? 'Select one or more objects to use mass actions'
-							: `Mass actions (${selectedItems.length} selected)`
+							? t(
+									'openregister',
+									'Select one or more objects to use mass actions',
+								)
+							: t('openregister', '{count} selected', {
+									count: selectedItems.length,
+								})
 					"
-					:menuName="`Mass Actions (${selectedItems.length})`">
+					:menuName="
+						t('openregister', 'Mass actions ({count})', {
+							count: selectedItems.length,
+						})
+					">
 					<template #icon>
 						<FormatListChecks :size="20" />
 					</template>
@@ -56,7 +65,7 @@ import {
 						<template #icon>
 							<Restore :size="20" />
 						</template>
-						Restore
+						{{ t('openregister', 'Restore') }}
 					</NcActionButton>
 					<NcActionButton
 						:disabled="selectedItems.length === 0"
@@ -65,7 +74,7 @@ import {
 						<template #icon>
 							<Delete :size="20" />
 						</template>
-						Purge
+						{{ t('openregister', 'Purge') }}
 					</NcActionButton>
 				</NcActions>
 			</ListActionsBar>
@@ -88,7 +97,7 @@ import {
 				:rows="paginatedItems"
 				selectable
 				:selectedIds="selectedItems"
-				:selectAllLabel="t('openregister', 'Select All')"
+				:selectAllLabel="t('openregister', 'Select all')"
 				@select="selectedItems = $event">
 				<template #column-title="{ row: item }">
 					<div class="titleContent">
@@ -114,7 +123,10 @@ import {
 					}}
 				</template>
 				<template #column-deletedBy="{ row: item }">
-					{{ item['@self']?.deleted?.deletedBy || t('openregister', 'Unknown') }}
+					{{
+						item['@self']?.deleted?.deletedBy
+						|| t('openregister', 'Unknown')
+					}}
 				</template>
 				<template #column-destroyableFrom="{ row: item }">
 					{{
@@ -144,6 +156,12 @@ import {
 				@pageChanged="onPageChanged"
 				@pageSizeChanged="onPageSizeChanged" />
 		</div>
+
+		<RestoreWithRelatedDialog
+			:show="restoreWithRelatedId !== null"
+			:objectId="restoreWithRelatedId"
+			@close="restoreWithRelatedId = null"
+			@restored="onRestoredWithRelated" />
 	</NcAppContent>
 </template>
 
@@ -160,9 +178,11 @@ import Delete from 'vue-material-design-icons/Delete.vue'
 import DeleteEmpty from 'vue-material-design-icons/DeleteEmpty.vue'
 import FormatListChecks from 'vue-material-design-icons/FormatListChecks.vue'
 import Restore from 'vue-material-design-icons/Restore.vue'
+import RestoreAlert from 'vue-material-design-icons/RestoreAlert.vue'
 import PaginationComponent from '../../components/PaginationComponent.vue'
 import ActionMenu from '../../components/shared/ActionMenu.vue'
 import ListActionsBar from '../../components/shared/ListActionsBar.vue'
+import RestoreWithRelatedDialog from '../../dialogs/deleted/RestoreWithRelatedDialog.vue'
 import { ensureRegisterAndSchemaLists } from '../../composables/registerSchemaLists.js'
 import eventBus from '../../eventBus.js'
 import { refreshAction } from '../../services/menuActions.js'
@@ -197,6 +217,126 @@ function deletionRange(filters) {
 	return range
 }
 
+/**
+ * The row menu of a deleted item: label, icon and the page method that runs
+ * against the item.
+ */
+const ITEM_ACTIONS = [
+	{
+		label: () => t('openregister', 'Restore'),
+		icon: Restore,
+		method: 'restoreItem',
+	},
+	{
+		label: () => t('openregister', 'Permanently delete'),
+		icon: Delete,
+		method: 'permanentlyDelete',
+	},
+	{
+		label: () => t('openregister', 'Restore with related records'),
+		icon: RestoreAlert,
+		method: 'restoreWithRelated',
+	},
+]
+
+/**
+ * Where a deleted item's title may be found, in order of preference; the
+ * item's id is the fallback.
+ */
+const TITLE_PATHS = [
+	['title'],
+	['fileName'],
+	['name'],
+	['object', 'title'],
+	['object', 'name'],
+]
+
+/**
+ * The value at a property path of an item, undefined where the path breaks off.
+ *
+ * @param {object} item The deleted item
+ * @param {Array<string>} path The property names
+ * @return {string|number|undefined} The value
+ */
+function valueAt(item, path) {
+	return path.reduce((value, key) => value?.[key], item)
+}
+
+/**
+ * Whether the store shows (or is loading) the first page of deleted items.
+ *
+ * @return {boolean} True on page 1
+ */
+function onFirstPage() {
+	return (deletedStore.deletedPagination?.page || 1) === 1
+}
+
+/**
+ * Whether two API filter sets ask for exactly the same thing.
+ *
+ * @param {object} apiFilters The filters in API format
+ * @param {object} current The filters the store last read with
+ * @return {boolean} True when they are equal
+ */
+function sameFilters(apiFilters, current) {
+	const keys = Object.keys(apiFilters)
+	return (
+		keys.length === Object.keys(current).length
+		&& keys.every(
+			(key) =>
+				JSON.stringify(apiFilters[key]) === JSON.stringify(current[key]),
+		)
+	)
+}
+
+/**
+ * A column that keeps to the constrained width.
+ *
+ * @spec exclude list-view table layout
+ * @param {string} key The row field
+ * @param {string} label The header text
+ * @return {object} The CnDataTable column
+ */
+function constrainedColumn(key, label) {
+	return { key, label, class: 'tableColumnConstrained' }
+}
+
+/**
+ * The columns that say which object was deleted.
+ *
+ * @spec exclude list-view table layout
+ * @return {Array<object>} The CnDataTable columns
+ */
+function identityColumns() {
+	return [
+		{
+			key: 'title',
+			label: t('openregister', 'Title'),
+			cellClass: 'cn-cell--wrap',
+		},
+		constrainedColumn('register', t('openregister', 'Register')),
+		constrainedColumn('schema', t('openregister', 'Schema')),
+	]
+}
+
+/**
+ * The columns that say when and by whom it was deleted and when it may go.
+ *
+ * @spec exclude list-view table layout
+ * @return {Array<object>} The CnDataTable columns
+ */
+function retentionColumns() {
+	return [
+		{ key: 'deleted', label: t('openregister', 'Deleted date') },
+		{ key: 'deletedBy', label: t('openregister', 'Deleted by') },
+		{
+			key: 'destroyableFrom',
+			label: t('openregister', 'Destroyable from'),
+		},
+		constrainedColumn('daysLeft', t('openregister', 'Days left')),
+	]
+}
+
 export default {
 	name: 'DeletedIndex',
 	components: {
@@ -213,6 +353,7 @@ export default {
 		Delete,
 		FormatListChecks,
 		PaginationComponent,
+		RestoreWithRelatedDialog,
 	},
 
 	mixins: [
@@ -227,6 +368,9 @@ export default {
 	data() {
 		return {
 			selectedItems: [],
+			restoreWithRelatedId: null,
+			// Whether loadItems() has sent its first list read.
+			listRequested: false,
 		}
 	},
 
@@ -238,15 +382,7 @@ export default {
 		 * @return {Array<object>} The CnDataTable columns
 		 */
 		columns() {
-			return [
-				{ key: 'title', label: t('openregister', 'Title'), cellClass: 'cn-cell--wrap' },
-				{ key: 'register', label: t('openregister', 'Register'), class: 'tableColumnConstrained' },
-				{ key: 'schema', label: t('openregister', 'Schema'), class: 'tableColumnConstrained' },
-				{ key: 'deleted', label: t('openregister', 'Deleted Date') },
-				{ key: 'deletedBy', label: t('openregister', 'Deleted By') },
-				{ key: 'destroyableFrom', label: t('openregister', 'Destroyable from') },
-				{ key: 'daysLeft', label: t('openregister', 'Days left'), class: 'tableColumnConstrained' },
-			]
+			return [...identityColumns(), ...retentionColumns()]
 		},
 
 		/**
@@ -278,8 +414,6 @@ export default {
 		currentPage() {
 			return deletedStore.deletedPagination.page || 1
 		},
-
-
 
 		/**
 		 * @spec exclude list-view empty-state title text helper (computed)
@@ -378,18 +512,11 @@ export default {
 		 * @return {Array<object>} The ActionMenu entries
 		 */
 		itemActions(item) {
-			return [
-				{
-					label: t('openregister', 'Restore'),
-					icon: Restore,
-					run: () => this.restoreItem(item),
-				},
-				{
-					label: t('openregister', 'Permanently Delete'),
-					icon: Delete,
-					run: () => this.permanentlyDelete(item),
-				},
-			]
+			return ITEM_ACTIONS.map(({ label, icon, method }) => ({
+				label: label(),
+				icon,
+				run: () => this[method](item),
+			}))
 		},
 
 		/**
@@ -400,7 +527,9 @@ export default {
 		 */
 		async loadItems() {
 			try {
-				await deletedStore.fetchDeleted()
+				const read = deletedStore.fetchDeleted()
+				this.listRequested = true
+				await read
 
 				// Load register and schema data if not already loaded
 				await ensureRegisterAndSchemaLists()
@@ -420,6 +549,23 @@ export default {
 			// Convert sidebar filters to API filters using @self.deleted notation
 			const apiFilters = this.convertFiltersToApiFormat(filters)
 
+			// The sidebar announces the route's filters once on mount. When they
+			// are the ones the first page was (or is being) read with, that page
+			// is already the answer: do not read it again.
+			if (this.listReadWith(apiFilters)) {
+				return
+			}
+			await this.applyFilters(apiFilters)
+		},
+
+		/**
+		 * Store new API filters, read their first page and clear the selection.
+		 *
+		 * @spec exclude list-view filter apply plumbing via deletedStore
+		 * @param {object} apiFilters The filters in API format
+		 * @return {Promise<void>}
+		 */
+		async applyFilters(apiFilters) {
 			deletedStore.setDeletedFilters(apiFilters)
 
 			// Reset pagination and fetch new data
@@ -434,6 +580,21 @@ export default {
 			} catch (error) {
 				console.error('Error applying filters:', error)
 			}
+		},
+
+		/**
+		 * Whether the list shows (or is loading) its first page read with exactly
+		 * these API filters.
+		 *
+		 * @spec openspec/specs/archivering-vernietiging/spec.md
+		 * @param {object} apiFilters The filters in API format
+		 * @return {boolean} True when reading again would fetch the same page
+		 */
+		listReadWith(apiFilters) {
+			if (!this.listRequested || !onFirstPage()) {
+				return false
+			}
+			return sameFilters(apiFilters, deletedStore.deletedFilters || {})
 		},
 
 		/**
@@ -468,14 +629,8 @@ export default {
 		 */
 		getItemTitle(item) {
 			// Try various title fields, fallback to ID without "Object" prefix
-			return (
-				item.title
-				|| item.fileName
-				|| item.name
-				|| item.object?.title
-				|| item.object?.name
-				|| item.id
-			)
+			const path = TITLE_PATHS.find((candidate) => valueAt(item, candidate))
+			return path ? valueAt(item, path) : item.id
 		},
 
 		/**
@@ -501,7 +656,7 @@ export default {
 		 * @return {string} The register name
 		 */
 		getRegisterName(registerId) {
-			if (!registerId) return t('openregister', 'Unknown Register')
+			if (!registerId) return t('openregister', 'Unknown register')
 
 			const register = registerStore.registerList.find(
 				(r) => r.id === parseInt(registerId),
@@ -517,15 +672,13 @@ export default {
 		 * @return {string} The schema name
 		 */
 		getSchemaName(schemaId) {
-			if (!schemaId) return t('openregister', 'Unknown Schema')
+			if (!schemaId) return t('openregister', 'Unknown schema')
 
 			const schema = schemaStore.schemaList.find(
 				(s) => s.id === parseInt(schemaId),
 			)
 			return schema?.title || `Schema ${schemaId}`
 		},
-
-
 
 		/**
 		 * Restore selected items using dialog
@@ -646,6 +799,29 @@ export default {
 		},
 
 		/**
+		 * Open the preview of restoring an item together with its related records.
+		 *
+		 * @spec openspec/specs/deletion-audit-trail/spec.md
+		 * @param {object} item - The deleted item
+		 * @return {void}
+		 */
+		restoreWithRelated(item) {
+			this.restoreWithRelatedId = item.id ?? item['@self']?.id ?? null
+		},
+
+		/**
+		 * Close the related-records restore and reload the list, which the restore shortened by more than one row.
+		 *
+		 * @spec openspec/specs/deletion-audit-trail/spec.md
+		 * @return {Promise<void>}
+		 */
+		async onRestoredWithRelated() {
+			this.restoreWithRelatedId = null
+			this.selectedItems = []
+			await this.refreshItems()
+		},
+
+		/**
 		 * Refresh items list
 		 *
 		 * @spec exclude list-view manual refresh plumbing
@@ -666,8 +842,6 @@ export default {
 			eventBus.emit('deleted-selection-count', this.selectedItems.length)
 			eventBus.emit('deleted-filtered-count', this.filteredItems.length)
 		},
-
-
 
 		/**
 		 * Format purge date in ISO format yyyy:mm:dd hh:mm

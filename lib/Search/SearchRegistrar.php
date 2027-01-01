@@ -36,12 +36,22 @@ final class SearchRegistrar {
 	/**
 	 * The interfaces callers outside the component type against, bound to their class.
 	 *
-	 * @var array<class-string, class-string>
+	 * @return array<class-string, class-string>
+	 *
+	 * @spec exclude Container wiring; no behaviour of its own.
 	 */
-	public const BINDINGS = SearchWiring::BINDINGS;
+	public static function bindings(): array {
+		return SearchWiring::bindings();
+	}//end bindings()
 
 	/**
-	 * Register the Search component's services.
+	 * Register the Search component's services and its unified search providers.
+	 *
+	 * The providers register here, inside the component that owns them, the way
+	 * Notifications and Processes register theirs; Application names no Search
+	 * provider class. Nextcloud orders providers by their getOrder(), not by
+	 * registration, so registering them earlier in Application::register()
+	 * changes nothing a searcher sees.
 	 *
 	 * @param IRegistrationContext $context The registration context.
 	 *
@@ -51,5 +61,6 @@ final class SearchRegistrar {
 	 */
 	public static function register(IRegistrationContext $context): void {
 		SearchWiring::register(context: $context);
+		(new SearchProviderRegistrar())->register(context: $context);
 	}//end register()
 }//end class

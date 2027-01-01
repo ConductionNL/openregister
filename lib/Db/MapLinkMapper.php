@@ -33,6 +33,10 @@ use OCP\IDBConnection;
 class MapLinkMapper extends QBMapper implements MapLinkMapperInterface {
 
 	use ObjectKeyLinkTrait;
+	// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- Psalm only reads @use from a /** */ block.
+	/**
+	 * @use FindLinksByObjectUuidTrait<MapLink>
+	 */
 	use FindLinksByObjectUuidTrait;
 	use DeleteLinksByObjectUuidTrait;
 	/**
@@ -52,6 +56,7 @@ class MapLinkMapper extends QBMapper implements MapLinkMapperInterface {
 	 *
 	 * @return MapLink|null The link or null if not found.
 	 */
+	#[\Override]
 	public function findByObjectAndFavorite(string $objectUuid, int $favoriteId): ?MapLink {
 		$link = $this->findObjectLink(objectUuid: $objectUuid, key: new LinkColumn(name: 'favorite_id', value: $favoriteId));
 		if ($link instanceof MapLink) {
@@ -72,6 +77,7 @@ class MapLinkMapper extends QBMapper implements MapLinkMapperInterface {
 	 *
 	 * @return int Number of deleted rows.
 	 */
+	#[\Override]
 	public function deleteByObjectAndFavorite(string $objectUuid, int $favoriteId): int {
 		return $this->deleteObjectLinks(objectUuid: $objectUuid, key: new LinkColumn(name: 'favorite_id', value: $favoriteId));
 	}//end deleteByObjectAndFavorite()

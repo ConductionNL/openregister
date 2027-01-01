@@ -31,11 +31,11 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\Translation;
-use OCA\OpenRegister\Db\TranslationEdit;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationEdit;
 use OCA\OpenRegister\Db\TranslationMapper;
 use OCA\OpenRegister\Db\TranslationSlot;
 use OCA\OpenRegister\Service\BulkTranslationService;
-use OCA\OpenRegister\Service\Object\TranslationHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Service\ObjectTranslationRequest;
 use OCA\OpenRegister\Service\Translation\DetailedTranslationProviderInterface;
 use OCA\OpenRegister\Service\Translation\IdentityTranslationProvider;
@@ -43,22 +43,27 @@ use OCA\OpenRegister\Service\Translation\LanguagePair;
 use OCA\OpenRegister\Service\Translation\TranslationOutcome;
 use OCA\OpenRegister\Service\Translation\TranslationProviderInterface;
 use OCA\OpenRegister\Service\TranslationStores;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\BulkTranslationService
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\TranslationEdit
- * @uses \OCA\OpenRegister\Db\TranslationSlot
- * @uses \OCA\OpenRegister\Service\ObjectTranslationRequest
- * @uses \OCA\OpenRegister\Service\PropertyTranslation
- * @uses \OCA\OpenRegister\Service\TranslationStores
- * @uses \OCA\OpenRegister\Service\Translation\IdentityTranslationProvider
- * @uses \OCA\OpenRegister\Service\Translation\LanguagePair
- * @uses \OCA\OpenRegister\Service\Translation\TranslationOutcome
- */
+#[CoversClass(\OCA\OpenRegister\Service\BulkTranslationService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyTranslator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\TranslationEdit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TranslationSlot::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectTranslationRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyTranslation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TranslationStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Translation\IdentityTranslationProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Translation\LanguagePair::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Translation\TranslationOutcome::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Translation::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaPropertyFlags::class)]
 class BulkTranslationServiceGlossaryTest extends TestCase {
 
 	/**
@@ -87,8 +92,8 @@ class BulkTranslationServiceGlossaryTest extends TestCase {
 			}
 		);
 
-		$handler = $this->createMock(TranslationHandler::class);
-		$handler->method('getTranslatableProperties')->willReturn(['omschrijving', 'toelichting', 'naam']);
+		$handler = $this->createMock(ObjectReaderInterface::class);
+		$handler->method('translatableProperties')->willReturn(['omschrijving', 'toelichting', 'naam']);
 
 		$schema = new Schema();
 		$schema->setProperties(
@@ -140,6 +145,13 @@ class BulkTranslationServiceGlossaryTest extends TestCase {
 		return $provider;
 	}
 
+	/**
+	 * A translation that misses a glossary term is stored as a draft for a person, naming the term.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-a-missed-term-goes-to-a-person
+	 */
 	public function testAMissedGlossaryTermIsStoredAsADraftAndNamed(): void {
 		$provider = $this->detailedProvider(
 			[
@@ -166,6 +178,13 @@ class BulkTranslationServiceGlossaryTest extends TestCase {
 		);
 	}
 
+	/**
+	 * An encrypted property is never sent to the provider, and the register is passed on with every request.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-an-encrypted-field-stays-home
+	 */
 	public function testAnEncryptedPropertyIsNeverSentAndTheRegisterIsPassedOn(): void {
 		$provider = $this->detailedProvider(
 			[
@@ -210,6 +229,9 @@ class BulkTranslationServiceGlossaryTest extends TestCase {
 		$this->assertSame(['provider:identity', 'provider:identity'], array_column($this->upserts, 4));
 	}
 
+	/**
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-provider-strategy-contract
+	 */
 	public function testAPlainProviderAnsweringNullIsAnEmptyAnswer(): void {
 		$provider = $this->createMock(TranslationProviderInterface::class);
 		$provider->method('getIdentifier')->willReturn('plain');
@@ -218,5 +240,6 @@ class BulkTranslationServiceGlossaryTest extends TestCase {
 		$result = $this->service($provider)->translate($this->request(), ['naam']);
 
 		$this->assertSame(['translated' => [], 'skipped' => ['naam' => 'provider-returned-empty']], $result);
+		$this->assertSame([], $this->upserts, 'a null answer is a skip and is never persisted');
 	}
 }

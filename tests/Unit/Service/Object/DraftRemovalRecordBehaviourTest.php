@@ -27,26 +27,28 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\DraftRemovalRecord;
 use OCA\OpenRegister\Tests\Support\AuditTrailEvents;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The record's facts, the job scope and the failure path.
- *
- * @covers \OCA\OpenRegister\Service\Object\DraftRemovalRecord
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditedObject
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses \OCA\OpenRegister\Service\Object\RemovedDraft
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\DraftRemovalRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RemovedDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry::class)]
 class DraftRemovalRecordBehaviourTest extends TestCase {
 
 	/**
@@ -173,4 +175,18 @@ class DraftRemovalRecordBehaviourTest extends TestCase {
 
 		$this->assertFalse((new DraftRemovalRecord($audit, $logger))->write(new RemovedDraft(draft: $draft, register: null, schema: null)));
 	}//end testAFailedEntryIsLoggedAndReported()
+
+	/**
+	 * actingJob() names the job only while its operation runs.
+	 *
+	 * @return void
+	 */
+	public function testActingJobNamesTheJobOnlyInsideItsScope(): void {
+		$this->assertNull(DraftRemovalRecord::actingJob());
+
+		$inside = DraftRemovalRecord::asJob('expiry-sweep', static fn (): ?string => DraftRemovalRecord::actingJob());
+
+		$this->assertSame('expiry-sweep', $inside);
+		$this->assertNull(DraftRemovalRecord::actingJob());
+	}//end testActingJobNamesTheJobOnlyInsideItsScope()
 }//end class

@@ -19,6 +19,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Gdpr\Lifecycle;
 
 use OCA\OpenRegister\Lifecycle\LifecycleGuardInterface;
 use OCA\OpenRegister\Service\Gdpr\Lifecycle\DenialFinaliseGuard;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -57,6 +58,12 @@ class DenialFinaliseGuardTest extends TestCase {
 	/**
 	 * finaliseDenial is refused when regulatorReference is empty.
 	 *
+	 * @spec openspec/specs/dsar-case-detail-actions/spec.md#scenario-finalise-is-blocked-without-a-regulator-reference
+	 *
+	 * @spec openspec/specs/dsar-case-lifecycle/spec.md#scenario-finalise-denial-is-blocked-without-a-regulator-reference
+	 *
+	 * @spec openspec/specs/dsar-denial-guard/spec.md#scenario-finalise-denial-is-blocked-without-a-regulator-reference
+	 *
 	 * @return void
 	 */
 	public function testFinaliseBlockedWithoutRegulatorReference(): void {
@@ -68,6 +75,8 @@ class DenialFinaliseGuardTest extends TestCase {
 
 	/**
 	 * finaliseDenial is permitted once a regulatorReference is present.
+	 *
+	 * @spec openspec/specs/dsar-case-lifecycle/spec.md#scenario-finalise-denial-succeeds-once-the-reference-is-recorded
 	 *
 	 * @return void
 	 */
@@ -88,10 +97,10 @@ class DenialFinaliseGuardTest extends TestCase {
 	 *
 	 * @param string $userId The caller uid variant.
 	 *
-	 * @dataProvider unidentifiedCallerProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('unidentifiedCallerProvider')]
 	public function testFinaliseBlockedForUnidentifiedCaller(string $userId): void {
 		$result = $this->guard->check(
 			['regulatorReference' => 'REG-REF-PLACEHOLDER-0001'],
@@ -148,10 +157,10 @@ class DenialFinaliseGuardTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $payload The case payload variant.
 	 *
-	 * @dataProvider failClosedProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('failClosedProvider')]
 	public function testFailsClosedOnUnsatisfiablePrecondition(array $payload): void {
 		$result = $this->guard->check($payload, 'finaliseDenial', 'handler1');
 		$this->assertFalse($result->isAllowed());

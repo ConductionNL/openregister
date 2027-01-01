@@ -10,44 +10,48 @@ import {
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="navigationStore.modal === 'importRegister'"
-		name="import"
-		:title="t('openregister', 'Import Data into Register')"
+		:name="t('openregister', 'Import data into register')"
 		size="large"
 		@update:open="handleDialogClose">
 		<NcNoteCard
 			v-if="success && importSummary && !hasImportErrors"
 			type="success">
-			<p>Register imported successfully!</p>
+			<p>{{ t('openregister', 'Register imported successfully') }}</p>
 			<p>
-				<small
-					>The register list is being refreshed in the background.</small
-				>
+				<small>{{
+					t(
+						'openregister',
+						'The register list is being refreshed in the background.',
+					)
+				}}</small>
 			</p>
 		</NcNoteCard>
 
 		<NcNoteCard
 			v-if="success && importSummary && hasImportErrors"
 			type="warning">
-			<p>Import completed with errors!</p>
+			<p>{{ t('openregister', 'Import completed with errors') }}</p>
 			<p>
-				<small
-					>Some objects could not be imported. Check the details
-					below.</small
-				>
+				<small>{{
+					t(
+						'openregister',
+						'Some objects could not be imported. Check the details below.',
+					)
+				}}</small>
 			</p>
 		</NcNoteCard>
 
 		<div v-if="importResults" class="importResults">
 			<!-- Summary Table -->
 			<div class="summaryTable">
-				<h3>Import Summary</h3>
+				<h3>{{ t('openregister', 'Import summary') }}</h3>
 				<table class="sheetSummaryTable">
 					<thead>
 						<tr>
-							<th scope="col">Sheet</th>
-							<th scope="col">Found</th>
+							<th scope="col">{{ t('openregister', 'Sheet') }}</th>
+							<th scope="col">{{ t('openregister', 'Found') }}</th>
 							<th scope="col">
 								{{ t('openregister', 'Created') }}
 							</th>
@@ -60,7 +64,7 @@ import {
 							<th scope="col">
 								{{ t('openregister', 'Invalid') }}
 							</th>
-							<th scope="col">Errors</th>
+							<th scope="col">{{ t('openregister', 'Errors') }}</th>
 							<th scope="col">{{ t('openregister', 'Total') }}</th>
 						</tr>
 					</thead>
@@ -75,33 +79,59 @@ import {
 										v-if="sheetSummary.schema"
 										class="schemaInfo">
 										<small
-											>Schema:
+											>{{ t('openregister', 'Schema:') }}
 											{{ sheetSummary.schema.title }}</small
 										>
 									</div>
 									<div
-										v-if="hasErrorType(sheetSummary, 'MissingIdColumnException')"
+										v-if="
+											hasErrorType(
+												sheetSummary,
+												'MissingIdColumnException',
+											)
+										"
 										class="errorInfo">
-										<small class="errorText"
-											>Missing required "id" column</small
-										>
+										<small class="errorText">{{
+											t(
+												'openregister',
+												'Missing required "id" column',
+											)
+										}}</small>
 									</div>
 									<div
-										v-else-if="hasErrorType(sheetSummary, 'InvalidUuidException')"
+										v-else-if="
+											hasErrorType(
+												sheetSummary,
+												'InvalidUuidException',
+											)
+										"
 										class="errorInfo">
-										<small class="errorText"
-											>Invalid UUID format in ID column</small
-										>
+										<small class="errorText">{{
+											t(
+												'openregister',
+												'Invalid UUID format in the id column',
+											)
+										}}</small>
 									</div>
 									<div
-										v-else-if="hasErrorType(sheetSummary, 'ValidationException')"
+										v-else-if="
+											hasErrorType(
+												sheetSummary,
+												'ValidationException',
+											)
+										"
 										class="errorInfo">
-										<small class="errorText"
-											>{{
-												getInvalidCount(sheetSummary)
-											}}
-											objects failed validation</small
-										>
+										<small class="errorText">{{
+											t(
+												'openregister',
+												'Objects that failed validation: {count}',
+												{
+													count: getInvalidCount(
+														sheetSummary,
+													),
+												},
+											)
+										}}</small>
 									</div>
 									<div
 										v-else-if="
@@ -110,18 +140,24 @@ import {
 											&& sheetSummary.errors.length > 0
 										"
 										class="errorInfo">
-										<small class="errorText"
-											>No data found - check schema matching or
-											cache issues</small
-										>
+										<small class="errorText">{{
+											t(
+												'openregister',
+												'No data found. Check the schema matching or the cache.',
+											)
+										}}</small>
 									</div>
 									<div
 										v-if="isCacheRelatedError(sheetSummary)"
 										class="cacheWarning">
 										<small class="warningText"
-											>⚠️ Cache-related error detected. Try
-											refreshing the page or contact
-											support.</small
+											>⚠️
+											{{
+												t(
+													'openregister',
+													'Cache-related error detected. Refresh the page or contact support.',
+												)
+											}}</small
 										>
 									</div>
 									<div
@@ -131,10 +167,12 @@ import {
 											&& sheetSummary.errors.length === 0
 										"
 										class="infoInfo">
-										<small class="infoText"
-											>Sheet appears empty or has no matching
-											data</small
-										>
+										<small class="infoText">{{
+											t(
+												'openregister',
+												'The sheet is empty or has no matching data',
+											)
+										}}</small>
 									</div>
 									<div
 										v-if="
@@ -147,10 +185,15 @@ import {
 										"
 										class="debugInfo">
 										<small class="debugText">
-											Headers:
+											{{ t('openregister', 'Headers') }}:
 											{{ sheetSummary.debug.headers.join(', ')
 											}}<br />
-											Schema properties:
+											{{
+												t(
+													'openregister',
+													'Schema properties',
+												)
+											}}:
 											{{
 												Array.isArray(
 													sheetSummary.debug
@@ -181,7 +224,9 @@ import {
 								</td>
 								<td class="statCell errors">
 									<div class="errorCell">
-										<span>{{ countOf(sheetSummary, 'errors') }}</span>
+										<span>{{
+											countOf(sheetSummary, 'errors')
+										}}</span>
 										<button
 											v-if="
 												sheetSummary.errors
@@ -196,7 +241,7 @@ import {
 												!!expandedErrors[sheetKey]
 											"
 											:aria-label="
-												t('openregister', 'Error Details')
+												t('openregister', 'Error details')
 											"
 											@click="toggleErrorDetails(sheetKey)">
 											<ChevronDown :size="16" />
@@ -226,13 +271,24 @@ import {
 										<table class="errorTable">
 											<thead>
 												<tr>
-													<th scope="col">Row</th>
-													<th scope="col">Error Type</th>
+													<th scope="col">
+														{{
+															t('openregister', 'Row')
+														}}
+													</th>
 													<th scope="col">
 														{{
 															t(
 																'openregister',
-																'Error Message',
+																'Error type',
+															)
+														}}
+													</th>
+													<th scope="col">
+														{{
+															t(
+																'openregister',
+																'Error message',
 															)
 														}}
 													</th>
@@ -256,7 +312,10 @@ import {
 													<td class="errorType">
 														{{
 															importError.type
-															|| 'Unknown'
+															|| t(
+																'openregister',
+																'Unknown',
+															)
 														}}
 													</td>
 													<td class="errorMessage">
@@ -265,21 +324,36 @@ import {
 															v-if="importError.debug"
 															class="errorDebugInfo">
 															<small
-																>File:
+																>{{
+																	t(
+																		'openregister',
+																		'File',
+																	)
+																}}:
 																{{
 																	importError.debug
 																		.file
 																}}</small
 															><br />
 															<small
-																>Line:
+																>{{
+																	t(
+																		'openregister',
+																		'Line',
+																	)
+																}}:
 																{{
 																	importError.debug
 																		.line
 																}}</small
 															><br />
 															<small
-																>Class:
+																>{{
+																	t(
+																		'openregister',
+																		'Class',
+																	)
+																}}:
 																{{
 																	importError.debug
 																		.class
@@ -302,8 +376,15 @@ import {
 																	2,
 																)
 															}}</pre>
-														<span v-else class="noData"
-															>No data</span
+														<span
+															v-else
+															class="noData"
+															>{{
+																t(
+																	'openregister',
+																	'No data',
+																)
+															}}</span
 														>
 													</td>
 												</tr>
@@ -318,7 +399,7 @@ import {
 			</div>
 
 			<CloseCancelButton
-				label="Close"
+				:label="t('openregister', 'Close')"
 				variant="secondary"
 				style="margin-top: 1rem"
 				@click="closeModal" />
@@ -330,29 +411,70 @@ import {
 
 		<!-- Heartbeat indicator for long imports -->
 		<NcNoteCard v-if="loading && isHeartbeatActive" type="info">
-			<p>🔄 Processing large file - keeping connection alive...</p>
 			<p>
-				<small
-					>This may take several minutes for large datasets. The system is
-					actively preventing timeouts.</small
-				>
+				🔄
+				{{
+					t(
+						'openregister',
+						'Processing a large file, keeping the connection alive…',
+					)
+				}}
+			</p>
+			<p>
+				<small>{{
+					t(
+						'openregister',
+						'This may take several minutes for large datasets.',
+					)
+				}}</small>
 			</p>
 			<div
 				v-if="heartbeatStatus && heartbeatStatus.count > 0"
 				class="heartbeatStatus">
 				<small>
 					<span v-if="heartbeatStatus.healthy" class="heartbeatHealthy"
-						>✓ Connection stable</span
+						>✓ {{ t('openregister', 'Connection stable') }}</span
 					>
 					<span v-else class="heartbeatUnhealthy"
-						>⚠ Connection issues detected</span
+						>⚠
+						{{ t('openregister', 'Connection issues detected') }}</span
 					>
-					({{ heartbeatStatus.count }} heartbeats sent)
+					({{
+						t('openregister', 'Heartbeats sent: {count}', {
+							count: heartbeatStatus.count,
+						})
+					}})
 				</small>
 			</div>
 		</NcNoteCard>
 
-		<div v-if="!success && !importResults" class="formContainer">
+		<div v-if="!success && !importResults" class="importModes">
+			<NcCheckboxRadioSwitch
+				:modelValue="importMode"
+				value="file"
+				name="importMode"
+				type="radio"
+				data-test="import-mode-file"
+				@update:modelValue="importMode = $event">
+				{{ t('openregister', 'Import a file') }}
+			</NcCheckboxRadioSwitch>
+			<NcCheckboxRadioSwitch
+				:modelValue="importMode"
+				value="base"
+				name="importMode"
+				type="radio"
+				data-test="import-mode-base"
+				@update:modelValue="importMode = $event">
+				{{ t('openregister', 'Import a whole base') }}
+			</NcCheckboxRadioSwitch>
+		</div>
+
+		<WholeBaseImport
+			v-if="isWholeBase && !success && !importResults"
+			@close="closeModal"
+			@chooseFile="importMode = 'file'" />
+
+		<div v-if="!isWholeBase && !success && !importResults" class="formContainer">
 			<input
 				ref="fileInput"
 				type="file"
@@ -365,7 +487,7 @@ import {
 					<template #icon>
 						<Upload :size="20" />
 					</template>
-					Select File
+					{{ t('openregister', 'Select file') }}
 				</NcButton>
 				<div v-if="selectedFile" class="selectedFile">
 					<div class="fileInfo">
@@ -406,7 +528,9 @@ import {
 				@update:modelValue="handleSchemaChange" />
 
 			<div class="fileTypes">
-				<p class="fileTypesTitle">Supported file types:</p>
+				<p class="fileTypesTitle">
+					{{ t('openregister', 'Supported file types') }}:
+				</p>
 				<ul class="fileTypesList">
 					<li v-for="fileType in fileTypesHelp" :key="fileType.name">
 						<strong>{{ fileType.name }}</strong>{{ fileType.text }}<br />
@@ -415,24 +539,46 @@ import {
 				</ul>
 				<div class="importRequirements">
 					<p class="requirementsTitle">
-						<strong>Import Requirements:</strong>
+						<strong
+							>{{ t('openregister', 'Import requirements') }}:</strong
+						>
 					</p>
 					<ul class="requirementsList">
 						<li>
-							Every sheet must have an <strong>"id"</strong> column for
-							object identification
+							{{
+								t(
+									'openregister',
+									'Every sheet needs an "id" column that identifies the object',
+								)
+							}}
 						</li>
 						<li>
-							Empty "id" values create new objects, existing "id"
-							values update objects
+							{{
+								t(
+									'openregister',
+									'An empty "id" creates a new object, an existing "id" updates it',
+								)
+							}}
 						</li>
 						<li>
-							ID values must be valid UUID format (e.g.,
-							123e4567-e89b-12d3-a456-426614174000)
+							{{
+								t(
+									'openregister',
+									'An "id" must be a valid UUID, for example {example}',
+									{
+										example:
+											'123e4567-e89b-12d3-a456-426614174000',
+									},
+								)
+							}}
 						</li>
 						<li>
-							Metadata columns (starting with "_") are automatically
-							ignored
+							{{
+								t(
+									'openregister',
+									'Metadata columns (starting with "_") are ignored',
+								)
+							}}
 						</li>
 					</ul>
 				</div>
@@ -443,9 +589,14 @@ import {
 					:modelValue="includeObjects"
 					type="switch"
 					@update:modelValue="includeObjects = $event">
-					Include objects in the import
+					{{ t('openregister', 'Include objects in the import') }}
 					<template #helper>
-						This will create or update objects on the register
+						{{
+							t(
+								'openregister',
+								'Creates or updates objects in the register',
+							)
+						}}
 					</template>
 				</NcCheckboxRadioSwitch>
 
@@ -453,10 +604,14 @@ import {
 					:modelValue="validation"
 					type="switch"
 					@update:modelValue="validation = $event">
-					Enable validation
+					{{ t('openregister', 'Enable validation') }}
 					<template #helper>
-						Validate objects against schema definitions before saving.
-						Invalid objects will be excluded from import.
+						{{
+							t(
+								'openregister',
+								'Validates objects against their schema before saving. Invalid objects are left out of the import.',
+							)
+						}}
 					</template>
 				</NcCheckboxRadioSwitch>
 
@@ -464,10 +619,14 @@ import {
 					:modelValue="events"
 					type="switch"
 					@update:modelValue="events = $event">
-					Enable events (experimental)
+					{{ t('openregister', 'Enable events (experimental)') }}
 					<template #helper>
-						Dispatch object lifecycle events during bulk operations. May
-						impact performance.
+						{{
+							t(
+								'openregister',
+								'Dispatches object lifecycle events during bulk operations. May slow the import down.',
+							)
+						}}
 					</template>
 				</NcCheckboxRadioSwitch>
 
@@ -475,10 +634,16 @@ import {
 					:modelValue="rbac"
 					type="switch"
 					@update:modelValue="rbac = $event">
-					Enable RBAC (Role-Based Access Control)
+					{{
+						t('openregister', 'Enable RBAC (role-based access control)')
+					}}
 					<template #helper>
-						Apply role-based access control checks during import.
-						Recommended for production environments.
+						{{
+							t(
+								'openregister',
+								'Applies role-based access control checks during the import. Recommended in production.',
+							)
+						}}
 					</template>
 				</NcCheckboxRadioSwitch>
 
@@ -486,17 +651,23 @@ import {
 					:modelValue="multi"
 					type="switch"
 					@update:modelValue="multi = $event">
-					Enable Multi-tenancy
+					{{ t('openregister', 'Enable multitenancy') }}
 					<template #helper>
-						Apply multi-tenancy filtering during import. Recommended for
-						multi-organization setups.
+						{{
+							t(
+								'openregister',
+								'Applies multitenancy filtering during the import. Recommended when several organisations share the instance.',
+							)
+						}}
 					</template>
 				</NcCheckboxRadioSwitch>
 			</div>
 		</div>
 
-		<template v-if="!success && !importResults" #actions>
-			<CloseCancelButton label="Cancel" @click="closeModal" />
+		<template v-if="!isWholeBase && !success && !importResults" #actions>
+			<CloseCancelButton
+				:label="t('openregister', 'Cancel')"
+				@click="closeModal" />
 			<BusyButton
 				:busy="loading"
 				:disabled="
@@ -510,20 +681,20 @@ import {
 				<template #icon>
 					<Import :size="20" />
 				</template>
-				Import
+				{{ t('openregister', 'Import') }}
 			</BusyButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 /**
  * @spec openspec/specs/data-import-export/spec.md
  */
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcNoteCard,
 	NcSelect,
 } from '@nextcloud/vue'
@@ -532,6 +703,7 @@ import Import from 'vue-material-design-icons/Import.vue'
 import Upload from 'vue-material-design-icons/Upload.vue'
 import BusyButton from '../../components/shared/BusyButton.vue'
 import CloseCancelButton from '../../components/shared/CloseCancelButton.vue'
+import WholeBaseImport from './WholeBaseImport.vue'
 import { freshState } from '../../services/initialState.js'
 import {
 	registerSelect,
@@ -552,9 +724,17 @@ const MANY_SCHEMAS = 'You can create or update objects for multiple schemas at o
  * The supported file types the import form lists, with what each can do.
  */
 const FILE_TYPES_HELP = [
-	{ name: 'JSON', text: ' - Register configuration and objects.', note: MANY_SCHEMAS },
+	{
+		name: 'JSON',
+		text: ' - Register configuration and objects.',
+		note: MANY_SCHEMAS,
+	},
 	{ name: 'Excel', text: ' (.xlsx, .xls) - Objects data.', note: MANY_SCHEMAS },
-	{ name: 'CSV', text: ' - Objects data.', note: 'You can only update one schema within a register.' },
+	{
+		name: 'CSV',
+		text: ' - Objects data.',
+		note: 'You can only update one schema within a register.',
+	},
 ]
 
 const LARGE_FILE = 500 * 1024
@@ -570,24 +750,44 @@ const SCOPE_NEEDED = {
 }
 
 /**
- * The state the import modal returns to when it closes.
+ * The state the import modal opens with and returns to when it closes.
  */
 const CLOSED_STATE = {
-	selectedFile: null,
-	loading: false,
-	success: false,
-	error: null,
-	includeObjects: true,
-	validation: true,
-	events: false,
-	rbac: true,
-	multi: true,
-	importSummary: null,
-	importResults: null,
-	expandedSheets: {},
-	expandedErrors: {},
-	isHeartbeatActive: false,
-	heartbeatStatus: null,
+	selectedFile: null, // The file selected for import
+	loading: false, // Loading state
+	success: false, // Success state
+	error: null, // Error message
+	includeObjects: true, // Whether to include objects (default: true)
+	validation: true, // Whether to enable validation (default: true)
+	events: false, // Whether to enable events (default: false)
+	rbac: true, // Whether to enable RBAC (default: true)
+	multi: true, // Whether to enable multi-tenancy (default: true)
+	importSummary: null, // The import summary from the backend
+	importResults: null, // The import results for display
+	expandedSheets: {}, // To track expanded details for each sheet
+	expandedErrors: {}, // To track expanded error details for each sheet
+	isHeartbeatActive: false, // Whether heartbeat is currently running for timeout prevention
+	heartbeatStatus: null, // Current heartbeat status (healthy, failure count, etc.)
+	importMode: 'file', // 'file' for one file, 'base' for a whole base from another product
+}
+
+/**
+ * The per-sheet entries of an import summary. An Excel import's summary is
+ * keyed by sheet title and also carries the import's `importJobId`; only the
+ * sheets are rows of the summary table.
+ *
+ * @param {object|null} summary The summary the import returned
+ * @return {object|null} Sheet title to its summary, or null without a summary
+ */
+export function sheetSummaries(summary) {
+	if (!summary) {
+		return null
+	}
+	return Object.fromEntries(
+		Object.entries(summary).filter(
+			([, entry]) => entry !== null && typeof entry === 'object',
+		),
+	)
 }
 
 /**
@@ -606,7 +806,7 @@ function registerSchemaIds(register) {
 export default {
 	name: 'ImportRegister',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcButton,
 		NcNoteCard,
 		NcCheckboxRadioSwitch,
@@ -617,6 +817,7 @@ export default {
 		Import,
 		Upload,
 		ChevronDown,
+		WholeBaseImport,
 	},
 
 	/**
@@ -626,29 +827,26 @@ export default {
 	 */
 	data() {
 		return {
-			selectedFile: null, // The file selected for import
-			loading: false, // Loading state
-			success: false, // Success state
-			error: null, // Error message
-			includeObjects: true, // Whether to include objects (default: true)
-			validation: true, // Whether to enable validation (default: true)
-			events: false, // Whether to enable events (default: false)
-			rbac: true, // Whether to enable RBAC (default: true)
-			multi: true, // Whether to enable multi-tenancy (default: true)
+			...freshState(CLOSED_STATE),
 			allowedFileTypes: ['json', 'xlsx', 'xls', 'csv'], // Allowed file types
-			importSummary: null, // The import summary from the backend
-			importResults: null, // The import results for display
 			registerLoading: false,
 			schemaLoading: false,
-			expandedSheets: {}, // To track expanded details for each sheet
-			expandedErrors: {}, // To track expanded error details for each sheet
 			sheetName: null, // Current sheet name for error details
-			isHeartbeatActive: false, // Whether heartbeat is currently running for timeout prevention
-			heartbeatStatus: null, // Current heartbeat status (healthy, failure count, etc.)
 		}
 	},
 
 	computed: {
+		/**
+		 * Whether the "Whole base" option is chosen.
+		 *
+		 * @return {boolean}
+		 *
+		 * @spec openspec/specs/data-import-export/spec.md#REQ-IPC-006
+		 */
+		isWholeBase() {
+			return this.importMode === 'base'
+		},
+
 		/**
 		 * The supported file types the form lists.
 		 *
@@ -754,7 +952,10 @@ export default {
 		 * @return {boolean} Whether such an error was reported
 		 */
 		hasErrorType(sheetSummary, type) {
-			return !!sheetSummary.errors && sheetSummary.errors.some((error) => error.type === type)
+			return (
+				!!sheetSummary.errors
+				&& sheetSummary.errors.some((error) => error.type === type)
+			)
 		},
 
 		/**
@@ -849,16 +1050,12 @@ export default {
 		 * @spec exclude modal submit handler delegating to registerStore.importRegister
 		 */
 		async importRegister() {
-			if (!this.selectedFile || !this.isValidFileType) {
-				this.error = 'Please select a valid file to import'
+			if (this.refusedInvalidFile()) {
 				return
 			}
 			this.loading = true
 			this.error = null
-			// Activate heartbeat indicator for large files (>500KB) to show timeout prevention
-			if (this.selectedFile.size > LARGE_FILE) {
-				this.isHeartbeatActive = true
-			}
+			this.showHeartbeatForLargeFile()
 			try {
 				await this.runImport()
 			} catch (error) {
@@ -870,6 +1067,34 @@ export default {
 		},
 
 		/**
+		 * Refuse an import without a valid file, saying so.
+		 *
+		 * @return {boolean} True when there is no valid file
+		 */
+		refusedInvalidFile() {
+			if (!this.selectedFile || !this.isValidFileType) {
+				this.error = t(
+					'openregister',
+					'Please select a valid file to import',
+				)
+				return true
+			}
+			return false
+		},
+
+		/**
+		 * Activate the heartbeat indicator for large files (>500KB), to show
+		 * the timeout prevention.
+		 *
+		 * @return {void}
+		 */
+		showHeartbeatForLargeFile() {
+			if (this.selectedFile.size > LARGE_FILE) {
+				this.isHeartbeatActive = true
+			}
+		},
+
+		/**
 		 * Show why the import failed.
 		 *
 		 * @param {Error} error The failure
@@ -877,8 +1102,22 @@ export default {
 		 */
 		importFailed(error) {
 			console.error('ImportRegister: Import failed:', error)
-			this.error = error.message || 'Failed to import register'
+			this.error =
+				error.message || t('openregister', 'Failed to import register')
 			this.loading = false
+		},
+
+		/**
+		 * The import options the user chose: objects too, validation, events.
+		 *
+		 * @return {{includeObjects: boolean, validation: boolean, events: boolean}} The options
+		 */
+		importOptions() {
+			return {
+				includeObjects: this.includeObjects,
+				validation: this.validation,
+				events: this.events,
+			}
 		},
 
 		/**
@@ -889,15 +1128,15 @@ export default {
 		 * @spec exclude modal submit handler delegating to registerStore.importRegister
 		 */
 		async runImport() {
-			const result = await registerStore.importRegister(
-				this.selectedFile,
-				(status) => {
+			const result = await registerStore.importRegister(this.selectedFile, {
+				onHeartbeat: (status) => {
 					this.heartbeatStatus = status
 				},
-			)
+				options: this.importOptions(),
+			})
 			const summary = result?.responseData?.summary || result?.summary || null
 			this.importSummary = summary
-			this.importResults = summary
+			this.importResults = sheetSummaries(summary)
 			this.success = true
 			// The register refresh happens in the background
 			this.loading = false

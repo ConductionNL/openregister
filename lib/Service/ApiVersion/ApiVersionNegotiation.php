@@ -29,6 +29,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ApiVersion;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionNegotiationInterface;
+
 /**
  * The outcome of reading a request for the version it speaks.
  *
@@ -109,6 +111,7 @@ class ApiVersionNegotiation implements ApiVersionNegotiationInterface {
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
+	#[\Override]
 	public function requestedIdentifier(): ?string {
 		return $this->requestedId;
 
@@ -121,6 +124,7 @@ class ApiVersionNegotiation implements ApiVersionNegotiationInterface {
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
+	#[\Override]
 	public function answeringVersion(): ?ApiVersion {
 		return $this->version;
 
@@ -145,6 +149,7 @@ class ApiVersionNegotiation implements ApiVersionNegotiationInterface {
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
+	#[\Override]
 	public function isUnknown(): bool {
 		return ($this->requestedId !== null && $this->version === null);
 

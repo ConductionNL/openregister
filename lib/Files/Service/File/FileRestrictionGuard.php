@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Service\File;
 
+use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
 use OCA\OpenRegister\Event\FileRestrictionAdmitEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\Node;
@@ -86,6 +87,7 @@ class FileRestrictionGuard implements FileRestrictionGuardInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-restricted-file-is-readable-only-by-its-listed-principals-administrators-and-admitted-callers-req-pfrr-002
 	 */
+	#[\Override]
 	public function readable(array $fileIds): array {
 		$fileIds = array_values(array_unique(array_map('intval', $fileIds)));
 		if ($fileIds === []) {
@@ -174,7 +176,7 @@ class FileRestrictionGuard implements FileRestrictionGuardInterface {
 			return true;
 		}
 
-		$check->groups ??= $this->callerGroups();
+		$this->resolveCaller(check: $check);
 		// An anonymous caller is never admitted to a restricted file.
 		if ($check->callerIsNamed() === false) {
 			return false;
@@ -182,9 +184,26 @@ class FileRestrictionGuard implements FileRestrictionGuardInterface {
 
 		return $this->admits(
 			question: new FileRestrictionAdmitEvent(fileId: $fileId, userId: $check->userId, restriction: $restriction),
-			groups: $check->groups
+			check: $check
 		);
 	}//end verdictFor()
+
+	/**
+	 * Read the caller's groups and administrator status into the check, once per check.
+	 *
+	 * @param FileReadCheck $check The read check.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AdministratorCheck is a stateless helper over its arguments.
+	 */
+	private function resolveCaller(FileReadCheck $check): void {
+		$check->groups        ??= $this->callerGroups();
+		$check->administrator ??= AdministratorCheck::isAdministrator(
+			groupManager: $this->caller->groupManager,
+			user: $this->caller->userSession->getUser()
+		);
+	}//end resolveCaller()
 
 	/**
 	 * Keep only the nodes the caller may read, in their order.
@@ -195,6 +214,7 @@ class FileRestrictionGuard implements FileRestrictionGuardInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-every-openregister-file-path-honours-the-restriction-req-pfrr-003
 	 */
+	#[\Override]
 	public function readableNodes(array $nodes): array {
 		$ids = [];
 		foreach ($nodes as $node) {
@@ -222,6 +242,7 @@ class FileRestrictionGuard implements FileRestrictionGuardInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-restricted-file-has-no-public-link-req-pfrr-004
 	 */
+	#[\Override]
 	public function isRestricted(int $fileId): bool {
 		try {
 			return $this->store->find(fileId: $fileId) !== null;
@@ -253,16 +274,18 @@ class FileRestrictionGuard implements FileRestrictionGuardInterface {
 	 * else only when an app's listener admits them on the same question.
 	 *
 	 * @param FileRestrictionAdmitEvent $question The file, the caller and the stored restriction.
-	 * @param list<string>              $groups   The caller's groups.
+	 * @param FileReadCheck             $check    The read check, with the caller's groups and administrator verdict.
 	 *
 	 * @return bool True when admitted.
+	 *
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
-	private function admits(FileRestrictionAdmitEvent $question, array $groups): bool {
+	private function admits(FileRestrictionAdmitEvent $question, FileReadCheck $check): bool {
 		$userId = $question->getUserId();
 		$restriction = $question->getRestriction();
-		if (in_array('admin', $groups, true) === true
+		if ($check->administrator === true
 			|| in_array($userId, (array)($restriction['users'] ?? []), true) === true
-			|| array_intersect($groups, (array)($restriction['groups'] ?? [])) !== []
+			|| array_intersect($check->groups, (array)($restriction['groups'] ?? [])) !== []
 		) {
 			return true;
 		}

@@ -12,7 +12,8 @@ jest.mock('@nextcloud/dialogs', () => ({
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars) =>
 		vars ? `${text} ${JSON.stringify(vars)}` : text,
-	translatePlural: (app, one, many) => many,
+	translatePlural: (app, one, many, count, vars) =>
+		vars ? `${many} ${JSON.stringify(vars)}` : many,
 }))
 jest.mock('@nextcloud/vue', () => ({}))
 jest.mock('vue-material-design-icons/Api.vue', () => ({}))

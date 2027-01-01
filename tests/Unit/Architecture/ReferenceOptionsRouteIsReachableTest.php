@@ -33,13 +33,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Structural: the route and its target.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ReferenceOptionsRouteIsReachableTest extends TestCase {
 
 	/**
@@ -48,7 +48,7 @@ class ReferenceOptionsRouteIsReachableTest extends TestCase {
 	 * @return array<int, array<string, mixed>> The routes, in declaration order.
 	 */
 	private function routes(): array {
-		$declared = require dirname(__DIR__, 3) . '/appinfo/routes.php';
+		$declared = \OCA\OpenRegister\Tests\Unit\Support\DeclaredRoutes::expanded();
 
 		return ($declared['routes'] ?? []);
 	}//end routes()

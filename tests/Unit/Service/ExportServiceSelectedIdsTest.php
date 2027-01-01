@@ -24,15 +24,18 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Service\ExportService;
+use OCA\OpenRegister\Service\Export\ExportServiceAccess;
+use OCA\OpenRegister\Service\Export\ExportServiceOutput;
+use OCA\OpenRegister\Service\Export\ExportServiceReaders;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Service\Rbac\ProcessRevealAuditInterface;
-use OCA\OpenRegister\Service\Rbac\RevealingProcess;
+use OCA\OpenRegister\Kernel\Contracts\Core\RevealingProcess;
 use OCP\IGroupManager;
-use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest;
 
@@ -52,19 +55,24 @@ class ExportServiceSelectedIdsTest extends TestCase {
 		$captured = ['unset'];
 		$objectService = $this->createMock(ObjectService::class);
 		$objectService->method('searchObjects')->willReturnCallback(
-			static function (array $query, bool $_rbac = true, bool $_multitenancy = true, ?array $ids = null) use (&$captured): array {
-				$captured = $ids;
+			static function (array $query, bool $_rbac = true, bool $_multitenancy = true, SearchOptions $options = new SearchOptions()) use (&$captured): array {
+				$captured = $options->selection->ids;
 				return [];
 			}
 		);
 
 		$service = new ExportService(
-			$this->createMock(RegisterMapper::class),
-			$this->createMock(IUserManager::class),
-			$this->createMock(IGroupManager::class),
-			$objectService,
-			$this->createMock(CacheHandler::class),
-			$this->createMock(PropertyRbacHandler::class));
+			new ExportServiceReaders(
+				$this->createMock(RegisterMapper::class),
+				$objectService,
+				$this->createMock(CacheHandler::class)
+			),
+			new ExportServiceAccess(
+				$this->createMock(IGroupManager::class),
+				$this->createMock(PropertyRbacHandler::class),
+				(new \ReflectionClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class))->newInstanceWithoutConstructor()
+			)
+		);
 
 		$register = new Register();
 		$register->setId(3);
@@ -79,6 +87,8 @@ class ExportServiceSelectedIdsTest extends TestCase {
 	/**
 	 * A list of ids narrows the export to them.
 	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-two-selected-case-types
+	 *
 	 * @return void
 	 */
 	public function testAListOfIdsNarrowsTheExport(): void {
@@ -87,6 +97,8 @@ class ExportServiceSelectedIdsTest extends TestCase {
 
 	/**
 	 * A comma-separated string of ids narrows it too.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-a-comma-separated-selection
 	 *
 	 * @return void
 	 */
@@ -121,14 +133,20 @@ class ExportServiceSelectedIdsTest extends TestCase {
 		);
 
 		$service = new ExportService(
-			$this->createMock(RegisterMapper::class),
-			$this->createMock(IUserManager::class),
-			$this->createMock(IGroupManager::class),
-			$objectService,
-			$this->createMock(CacheHandler::class),
-			$this->createMock(PropertyRbacHandler::class),
-			null,
-			$audit
+			new ExportServiceReaders(
+				$this->createMock(RegisterMapper::class),
+				$objectService,
+				$this->createMock(CacheHandler::class)
+			),
+			new ExportServiceAccess(
+				$this->createMock(IGroupManager::class),
+				$this->createMock(PropertyRbacHandler::class),
+				(new \ReflectionClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class))->newInstanceWithoutConstructor()
+			),
+			new ExportServiceOutput(
+				null,
+				$audit
+			)
 		);
 		$schema = new Schema();
 		$schema->setId(9);

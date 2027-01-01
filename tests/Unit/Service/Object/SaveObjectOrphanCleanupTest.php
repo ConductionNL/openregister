@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -55,6 +56,9 @@ use OCA\OpenRegister\Exception\SharedMasterDataWriteException;
 use OCA\OpenRegister\Service\Object\DeleteObject;
 use OCA\OpenRegister\Service\SharedMasterDataService;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Container\ContainerInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -62,155 +66,134 @@ use ReflectionClass;
 use OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject\SaveLookupsAccess;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 
 /**
  * Every case runs the real SaveObject::saveObject. The mapper finds a row by uuid or slug, as
  * the real one does, and the test reads which rows were soft-deleted.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveLookups
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveCallFrame
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveCallStack
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceStrictness
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceEvents
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceExistence
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceFilterGuard
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceValidator
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferencePropertyRun
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceText
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\RegisterReferenceLookup
- * @uses \OCA\OpenRegister\Formats\UuidFormat
- * @covers \OCA\OpenRegister\Service\Object\OrphanDeletionGuard
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Dto\DeletionAnalysis
- * @uses   \OCA\OpenRegister\Exception\HookStoppedException
- * @uses   \OCA\OpenRegister\Exception\NotAuthorizedException
- * @uses   \OCA\OpenRegister\Exception\SharedMasterDataWriteException
- * @uses   \OCA\OpenRegister\Db\ObjectHandling
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Object\DraftStatusPolicy
- * @uses   \OCA\OpenRegister\Service\Object\ObjectVersionHandler
- * @uses   \OCA\OpenRegister\Service\OrganisationContext
- * @uses   \OCA\OpenRegister\Service\WritePhaseProbe
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugBatch
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugClientValue
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugLog
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSource
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugStore
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceAdminBypass
- * @uses \OCA\OpenRegister\Service\Rbac\AdminGate
- * @uses   \OCA\OpenRegister\Db\RegisterSchema
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses   \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
- * @uses   \OCA\OpenRegister\Db\Schema\PropertyAuthorization
- * @uses   \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument
- * @uses   \OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold
- * @uses   \OCA\OpenRegister\Dto\DeletionEffects
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses   \OCA\OpenRegister\Service\DeclaredRow
- * @uses   \OCA\OpenRegister\Service\Object\ObjectUpdateOptions
- * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\CascadeItem
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\CascadeRules
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\CascadeRun
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\DefaultValueContext
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\EmptyValues
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\FolderBind
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\InverseRelationWrite
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\InverseRelations
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\InverseWriteBack
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\NestedObjectTarget
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\NestedSaveTransaction
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ObjectFileProperties
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ObjectPayload
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ObjectWriteTarget
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\OutdatedTranslations
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\PropertyDefaults
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\RelationScanLevel
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\RelationScanner
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectHandlers
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectMappers
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPersistence
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPropertyHandlers
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRecords
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectServices
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectTenancy
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SelfSubmission
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SlugRequest
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\UpdatePreparation
- * @uses   \OCA\OpenRegister\Service\Object\StoredObjectUpdate
- * @uses   \OCA\OpenRegister\Service\Object\TranslationScope
- * @uses   \OCA\OpenRegister\Service\ProtectedCarryForward
- * @uses   \OCA\OpenRegister\Db\LockTerms
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses   \OCA\OpenRegister\Db\SoftDeletion
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
- * @uses \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument
- * @uses \OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold
- * @uses \OCA\OpenRegister\Dto\DeletionEffects
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Service\DeclaredRow
- * @uses \OCA\OpenRegister\Service\Object\ObjectUpdateOptions
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\CascadeItem
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\CascadeRules
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\CascadeRun
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\DefaultValueContext
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\EmptyValues
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\FolderBind
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\InverseRelationWrite
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\InverseRelations
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\InverseWriteBack
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\NestedObjectTarget
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectFileProperties
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectPayload
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectWriteTarget
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\OutdatedTranslations
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\PropertyDefaults
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\RelationScanLevel
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\RelationScanner
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectHandlers
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectMappers
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPersistence
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPropertyHandlers
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRecords
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectServices
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectTenancy
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SelfSubmission
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SlugRequest
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\UpdatePreparation
- * @uses \OCA\OpenRegister\Service\Object\StoredObjectUpdate
- * @uses \OCA\OpenRegister\Service\Object\TranslationScope
- * @uses \OCA\OpenRegister\Service\ProtectedCarryForward
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ClassificationFloorGuard
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ImageObjectForm
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveCallFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveCallStack::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceStrictness::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceExistence::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceFilterGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferencePropertyRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceText::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\RegisterReferenceLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\OrphanDeletionGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\DeletionAnalysis::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\HookStoppedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\SharedMasterDataWriteException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectHandling::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftStatusPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectVersionHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WritePhaseProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugBatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugClientValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugLog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceAdminBypass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AdminGate::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\SchemaPropertyDocument::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\DeletionEffects::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DeclaredRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectUpdateOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\CascadeItem::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\CascadeRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\CascadeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\DefaultValueContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\EmptyValues::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FolderBind::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\InverseRelationWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\InverseRelations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\InverseWriteBack::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\WriteBackTargets::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\NestedObjectTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\NestedSaveTransaction::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectFileProperties::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectPayload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectWriteTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\OutdatedTranslations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\PropertyDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\RelationScanLevel::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\RelationScanner::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPersistence::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPropertyHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectTenancy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SelfSubmission::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SlugRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\UpdatePreparation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\StoredObjectUpdate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\TranslationScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ProtectedCarryForward::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LockTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SoftDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ClassificationFloorGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ImageObjectForm::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Organisation\OrganisationAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Organisation\OrganisationFromProperty::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Retention\ExpiryDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaRefInRegister::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChange::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\InlineComposition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RouteUrlTemplate::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\PropertySourceConfigShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectCreation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\AnnotationVocabulary::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\AuthorizationCheckState::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\DeclarationChecks::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\EnabledAnnotation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaDocumentMemo::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\OrphanSharedDataCheck::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\OwnIdProperty::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectWriting::class)]
 class SaveObjectOrphanCleanupTest extends TestCase {
 
 	private const PARENT = '11111111-1111-1111-1111-111111111111';
@@ -403,12 +386,12 @@ class SaveObjectOrphanCleanupTest extends TestCase {
 				}
 			}
 		);
-		$permissions->method('hasPermission')->willReturnCallback(
+		$permissions->method('hasPermission')->willReturnCallback(PermissionAskArgs::spread(
 			function (Schema $schema, string $action, ?string $userId = null, ?string $objectOwner = null, bool $_rbac = true, ?ObjectEntity $object = null): bool {
 				$this->asked[] = [$schema->getSlug(), $action, $userId, $objectOwner, $_rbac, $object?->getUuid()];
 				return $this->mayDelete;
 			}
-		);
+		));
 
 		$translations = $this->createMock(TranslationHandler::class);
 		$translations->method('normalizeTranslationsForSave')->willReturnArgument(0);
@@ -441,9 +424,9 @@ class SaveObjectOrphanCleanupTest extends TestCase {
 					),
 					values: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers(
 						translationHandler: $translations,
-						translationProjectionService: $this->createMock(TranslationProjectionService::class),
-						translationStatusService: $this->createMock(TranslationStatusService::class),
-						fieldEncryptionHandler: null
+						sourceLanguages: $this->createMock(TranslationProjectionService::class),
+						translationStatus: $this->createMock(TranslationStatusService::class),
+						fieldEncryption: null
 					)
 				),
 				platform: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform(
@@ -491,11 +474,13 @@ class SaveObjectOrphanCleanupTest extends TestCase {
 		$note->setId(2);
 		$note->setSlug('note');
 		$note->setConfiguration($this->noteConfig);
+		CheckedSchema::settled($note);
 		$note->setAppendOnly($this->appendOnly);
 		$incident = new Schema();
 		$incident->setId(1);
 		$incident->setSlug('incident');
 		$incident->setConfiguration($config);
+		CheckedSchema::settled($incident);
 		$incident->setProperties(
 			['notes' => ['type' => 'array', 'items' => ['$ref' => 'note'] + $items, 'objectConfiguration' => ['handling' => 'related-object']] + ($this->inverseOnProperty === true ? ['inversedBy' => 'incident'] : [])] + $this->extra['properties']
 		);
@@ -508,7 +493,7 @@ class SaveObjectOrphanCleanupTest extends TestCase {
 		SaveLookupsAccess::set($handler, 'registerCache', ['10' => $register]);
 
 		try {
-			$handler->saveObject(data: ['notes' => $notes] + $this->extra['data'], options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $incident), uuid: $uuid), _rbac: $rbac, persist: $this->persist);
+			$handler->saveObject(data: ['notes' => $notes] + $this->extra['data'], options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $incident), uuid: $uuid), guards: new ObjectSaveGuards(rbac: $rbac, persist: $this->persist));
 		} catch (NotAuthorizedException $e) {
 			$this->refused = true;
 		}
@@ -532,10 +517,10 @@ class SaveObjectOrphanCleanupTest extends TestCase {
 	}//end incompleteScopes()
 
 	/**
-	 * @dataProvider incompleteScopes
 	 *
 	 * @param array $scope The orphan scope.
 	 */
+	#[DataProvider('incompleteScopes')]
 	public function testAnIncompleteScopeLooksNothingUp(array $scope): void {
 		(new ReflectionClass(SaveObject::class))->getMethod('deleteOrphanedRelatedObjects')->invoke($this->handler(), [self::ROW], $scope);
 
@@ -645,10 +630,10 @@ class SaveObjectOrphanCleanupTest extends TestCase {
 	}//end cleanupOff()
 
 	/**
-	 * @dataProvider cleanupOff
 	 *
 	 * @param array $config The incident schema's configuration.
 	 */
+	#[DataProvider('cleanupOff')]
 	public function testWithoutTheOptInARemovedReferenceOnlyLosesTheReference(array $config): void {
 		$this->stored = ['notes' => [self::ROW]];
 
@@ -658,10 +643,10 @@ class SaveObjectOrphanCleanupTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider cleanupOff
 	 *
 	 * @param array $config The incident schema's configuration.
 	 */
+	#[DataProvider('cleanupOff')]
 	public function testWithoutTheOptInASlugNamedInASaveTouchesNothing(array $config): void {
 		$this->assertFalse($this->saveRemovesRow(notes: ['row-slug'], config: $config));
 		$this->assertNotContains('row-slug', $this->finds);
@@ -732,10 +717,10 @@ class SaveObjectOrphanCleanupTest extends TestCase {
 	}//end dependants()
 
 	/**
-	 * @dataProvider dependants
 	 *
 	 * @param DeletionAnalysis $analysis The integrity analysis.
 	 */
+	#[DataProvider('dependants')]
 	public function testARowOthersDependOnIsNotDeleted(DeletionAnalysis $analysis): void {
 		$this->stored = ['notes' => [self::ROW]];
 		$this->analysis = $analysis;
@@ -798,10 +783,10 @@ class SaveObjectOrphanCleanupTest extends TestCase {
 	}//end sameRow()
 
 	/**
-	 * @dataProvider sameRow
 	 *
 	 * @param string $spelling The kept reference.
 	 */
+	#[DataProvider('sameRow')]
 	public function testAnotherSpellingOfAKeptReferenceIsKept(string $spelling): void {
 		$lower = strtolower($spelling);
 		$stored = str_contains($lower, 'abcdef12') === true ? $lower : self::ROW;
@@ -814,8 +799,7 @@ class SaveObjectOrphanCleanupTest extends TestCase {
 	public function testAStaleOrphanOfARefusedSaveIsNotDeletedByTheNextSave(): void {
 		$handler = $this->handler();
 		$this->stored = ['notes' => [self::ROW]];
-		(new ReflectionClass(SaveObject::class))->getProperty('pendingOrphans')->setValue(
-			$handler,
+		(new ReflectionClass(SaveObject::class))->getMethod('cascade')->invoke($handler)->pendingOrphans = (
 			[self::PARENT => [[[self::ROW], ['register' => new Register(), 'schema' => new Schema(), 'inverse' => 'incident', 'parent' => self::PARENT]]]]
 		);
 
@@ -825,15 +809,14 @@ class SaveObjectOrphanCleanupTest extends TestCase {
 	public function testASettledOrphanIsNotDeletedAgain(): void {
 		$handler = $this->handler();
 		$settle = (new ReflectionClass(SaveObject::class))->getMethod('settleOrphans');
-		$pending = (new ReflectionClass(SaveObject::class))->getProperty('pendingOrphans');
-		$pending->setValue(
-			$handler,
+		$cascade = (new ReflectionClass(SaveObject::class))->getMethod('cascade')->invoke($handler);
+		$cascade->pendingOrphans = (
 			[self::PARENT => [[[self::ROW], ['register' => new Register(), 'schema' => new Schema(), 'inverse' => 'incident', 'parent' => self::PARENT]]]]
 		);
 
 		$settle->invoke($handler, self::PARENT);
 
-		$this->assertSame([], $pending->getValue($handler));
+		$this->assertSame([], $cascade->pendingOrphans);
 	}
 
 	public function testAConsumerOfASharedRegisterDeletesNothing(): void {
@@ -872,10 +855,11 @@ class SaveObjectOrphanCleanupTest extends TestCase {
 	public function testTheFlagSurvivesAnExportAndImport(): void {
 		$schema = new Schema();
 		$schema->setConfiguration(['orphanCleanup' => true, 'allowFiles' => true]);
+		CheckedSchema::settled($schema);
 		$exported = json_decode((string)json_encode($schema->jsonSerialize()), true);
 
 		$imported = new Schema();
-		$imported->hydrate(['configuration' => $exported['configuration']]);
+		CheckedSchema::settled($imported->hydrate(['configuration' => $exported['configuration']]));
 
 		$this->assertTrue($imported->getConfiguration()['orphanCleanup']);
 		$this->assertTrue($imported->getConfiguration()['allowFiles']);
@@ -884,6 +868,7 @@ class SaveObjectOrphanCleanupTest extends TestCase {
 	public function testANonBooleanFlagIsNotStored(): void {
 		$schema = new Schema();
 		$schema->setConfiguration(['orphanCleanup' => 'true', 'allowFiles' => true]);
+		CheckedSchema::settled($schema);
 
 		$this->assertArrayNotHasKey('orphanCleanup', $schema->getConfiguration());
 	}
@@ -891,6 +876,7 @@ class SaveObjectOrphanCleanupTest extends TestCase {
 	public function testTheOptInSurvivesTheSchemasConfigurationCheck(): void {
 		$schema = new Schema();
 		$schema->setConfiguration(['orphanCleanup' => true]);
+		CheckedSchema::settled($schema);
 
 		$this->assertTrue($schema->getConfiguration()['orphanCleanup']);
 	}

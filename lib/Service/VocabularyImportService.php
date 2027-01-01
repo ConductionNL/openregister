@@ -109,6 +109,7 @@ class VocabularyImportService implements VocabularyImporterInterface {
 	 *
 	 * @spec openspec/specs/skos-concept-registers/spec.md#requirement-idempotent-skos-import-keyed-on-uri-skos-002
 	 */
+	#[\Override]
 	public function importJsonLd(array $jsonLd): array {
 		$nodes = $this->partitionGraph(graph: $this->graphOf(jsonLd: $jsonLd));
 		$schemeNode = $nodes['scheme'];
@@ -118,6 +119,32 @@ class VocabularyImportService implements VocabularyImporterInterface {
 
 		return $this->importParsedGraph(schemeNode: $schemeNode, conceptNodes: $nodes['concepts']);
 	}//end importJsonLd()
+
+	/**
+	 * Make sure a concept scheme exists, creating it empty when its uri is unknown.
+	 *
+	 * @param array{uri: string, title: string, description?: string} $schemeMeta The scheme.
+	 *
+	 * @return array{scheme: string, status: string} The scheme uri and `created` or `present`.
+	 *
+	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/tasks.md#3-the-dictionary
+	 */
+	#[\Override]
+	public function ensureScheme(array $schemeMeta): array {
+		$uri  = (string)$schemeMeta['uri'];
+		$data = [
+			'uri'       => $uri,
+			'title'     => (string)$schemeMeta['title'],
+			'publisher' => 'OpenRegister',
+			'version'   => '1.0',
+			'source'    => $uri,
+		];
+		if (($schemeMeta['description'] ?? '') !== '') {
+			$data['description'] = (string)$schemeMeta['description'];
+		}
+
+		return ['scheme' => $uri, 'status' => $this->schemes->createIfMissing(data: $data)['status']];
+	}//end ensureScheme()
 
 	/**
 	 * Import a concept scheme + its concepts from a CSV value-list export.
@@ -136,6 +163,7 @@ class VocabularyImportService implements VocabularyImporterInterface {
 	 *
 	 * @spec openspec/specs/skos-concept-registers/spec.md#requirement-idempotent-skos-import-keyed-on-uri-skos-002
 	 */
+	#[\Override]
 	public function importCsvValueList(string $csvPath, array $schemeMeta): array {
 		$schemeNode = $this->csvReader->schemeNode(schemeMeta: $schemeMeta);
 		$conceptNodes = $this->csvReader->conceptNodes(csvPath: $csvPath);
@@ -398,10 +426,10 @@ class VocabularyImportService implements VocabularyImporterInterface {
 	 * @return void
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-only-a-person-opening-an-object-counts-as-recently-opened
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function applyRelationFieldsToDraft(string $uuid, array $relations): void {
-		$existing = WriteCause::asLookup(fn () => $this->objectService->find(
+		$existing = (new WriteCause())->asLookup(fn () => $this->objectService->find(
 			id: $uuid,
 			options: new ObjectFindOptions(register: self::REGISTER, schema: self::SCHEMA_CONCEPT)
 		));

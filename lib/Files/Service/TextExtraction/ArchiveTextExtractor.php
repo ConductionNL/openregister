@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md
+ * @spec openspec/specs/text-extraction/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use ZipArchive;
  * text returned here. A member path is only ever used as a name inside the
  * archive, never against the file system.
  *
- * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md
+ * @spec openspec/specs/text-extraction/spec.md
  */
 class ArchiveTextExtractor {
 
@@ -63,45 +63,53 @@ class ArchiveTextExtractor {
 		'application/x-rar-compressed',
 	];
 
-	/**
-	 * Office reader per member MIME type.
-	 *
-	 * @var array<string, string>
-	 */
-	private const WORD_READERS = [
-		'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'Word2007',
-		'application/vnd.oasis.opendocument.text'                                 => 'ODText',
-	];
 
-	/**
-	 * Spreadsheet member MIME types.
-	 *
-	 * @var array<int, string>
-	 */
-	private const SPREADSHEET_TYPES = [
-		'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-		'application/vnd.ms-excel',
-		'application/vnd.oasis.opendocument.spreadsheet',
-		'text/csv',
-	];
 
 	/**
 	 * Constructor.
 	 *
-	 * @param ArchiveMemberEnumerator $enumerator  Lists the members under the bounds.
-	 * @param PdfExtractor            $pdf         PDF text.
-	 * @param SpreadsheetExtractor    $spreadsheet Spreadsheet text.
-	 * @param EmlParser               $eml         E-mail text.
-	 * @param LoggerInterface         $logger      Logger; never given member text.
+	 * @param ArchiveMemberEnumerator $enumerator Lists the members under the bounds.
+	 * @param ArchiveMemberReader     $reader     Turns one member's bytes into text.
+	 * @param LoggerInterface         $logger     Logger; never given member text.
 	 */
 	public function __construct(
 		private readonly ArchiveMemberEnumerator $enumerator,
-		private readonly PdfExtractor $pdf,
-		private readonly SpreadsheetExtractor $spreadsheet,
-		private readonly EmlParser $eml,
+		private readonly ArchiveMemberReader $reader,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
+
+	/**
+	 * Whether this extractor opens a file of this type (a zip).
+	 *
+	 * The instance form of {@see self::isZip()}, so a service holding the
+	 * extractor asks it rather than reaching the class by name.
+	 *
+	 * @param string $mimeType The MIME type.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
+	 */
+	public function opens(string $mimeType): bool {
+		return self::isZip(mimeType: $mimeType);
+	}//end opens()
+
+	/**
+	 * Whether a file of this type is indexed as an archive: opened member by
+	 * member, or reported as an archive that is not opened.
+	 *
+	 * @param string $mimeType The MIME type.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
+	 */
+	public function handles(string $mimeType): bool {
+		return self::isZip(mimeType: $mimeType) === true || self::isUnsupportedArchive(mimeType: $mimeType) === true;
+	}//end handles()
 
 	/**
 	 * Whether a file of this type is an archive this class opens.
@@ -110,7 +118,7 @@ class ArchiveTextExtractor {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	public static function isZip(string $mimeType): bool {
 		return in_array($mimeType, self::ZIP_TYPES, true);
@@ -123,7 +131,7 @@ class ArchiveTextExtractor {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	public static function isUnsupportedArchive(string $mimeType): bool {
 		return in_array($mimeType, self::UNSUPPORTED_TYPES, true);
@@ -136,7 +144,7 @@ class ArchiveTextExtractor {
 	 *
 	 * @return ArchiveExtraction The member texts and what could not be read.
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	public function extractFile(File $file): ArchiveExtraction {
 		$mimeType = (string) $file->getMimeType();
@@ -144,116 +152,225 @@ class ArchiveTextExtractor {
 			return new ArchiveExtraction(archiveType: $mimeType, supported: false);
 		}
 
+		return $this->extractZip(file: $file, mimeType: $mimeType);
+	}//end extractFile()
+
+	/**
+	 * The member texts of a zip file, read from a local copy that is removed afterwards.
+	 *
+	 * @param File   $file     The zip archive.
+	 * @param string $mimeType Its mime type.
+	 *
+	 * @return ArchiveExtraction The member texts and what could not be read.
+	 */
+	private function extractZip(File $file, string $mimeType): ArchiveExtraction {
 		$path = tempnam(sys_get_temp_dir(), 'or-archive-');
 		if ($path === false) {
 			return $this->unreadable(archiveType: $mimeType, name: (string) $file->getName());
 		}
 
 		try {
-			$source = $file->fopen('r');
-			$target = fopen($path, 'w');
-			if ($source === false || $target === false) {
+			if ($this->copyToPath(file: $file, path: $path) === false) {
 				return $this->unreadable(archiveType: $mimeType, name: (string) $file->getName());
 			}
 
-			stream_copy_to_stream($source, $target);
-			fclose($source);
-			fclose($target);
-
-			return $this->extractPath(path: $path, archiveType: $mimeType);
+			return $this->extractPath(archive: new ArchiveOnDisk(path: $path, archiveType: $mimeType));
 		} finally {
 			// NOSEMGREP: php.lang.security.unlink-use.unlink-use -- The path is the tempnam() file this method created.
 			unlink($path);
 		}
-	}//end extractFile()
+	}//end extractZip()
+
+	/**
+	 * Copy a Nextcloud file's content to a local path.
+	 *
+	 * @param File   $file The source file.
+	 * @param string $path The local target path.
+	 *
+	 * @return bool False when either side could not be opened.
+	 */
+	private function copyToPath(File $file, string $path): bool {
+		$source = $file->fopen('r');
+		$target = fopen($path, 'w');
+		if ($source === false || $target === false) {
+			return false;
+		}
+
+		stream_copy_to_stream($source, $target);
+		fclose($source);
+		fclose($target);
+		return true;
+	}//end copyToPath()
 
 	/**
 	 * The text of each member of a zip archive on disk.
 	 *
-	 * @param string             $path        The archive path.
-	 * @param string             $archiveType The archive MIME type.
-	 * @param ArchiveBounds|null $bounds      The bounds; the file settings when null.
+	 * @param ArchiveOnDisk      $archive The archive path and its MIME type.
+	 * @param ArchiveBounds|null $bounds  The bounds; the file settings when null.
 	 *
 	 * @return ArchiveExtraction The member texts and what could not be read.
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
 	 */
-	public function extractPath(string $path, string $archiveType='application/zip', ?ArchiveBounds $bounds=null): ArchiveExtraction {
-		$extraction = new ArchiveExtraction(archiveType: $archiveType);
-		$listing    = $this->enumerator->enumeratePath(path: $path, bounds: $bounds);
-		$zip        = new ZipArchive();
-		if ($zip->open($path, ZipArchive::RDONLY) !== true) {
+	public function extractPath(ArchiveOnDisk $archive, ?ArchiveBounds $bounds=null): ArchiveExtraction {
+		$extraction = new ArchiveExtraction(archiveType: $archive->archiveType);
+		$listing    = $this->enumerator->enumeratePath(path: $archive->path, bounds: $bounds);
+		$zip        = self::openZip(path: $archive->path);
+		if ($zip === null) {
 			$extraction->addUnread(path: '', reason: 'unreadable');
 			return $extraction;
 		}
 
-		$containers = new ArchiveContainers(outer: $zip);
-		try {
-			foreach ($listing->members() as $member) {
-				$this->readMember(member: $member, containers: $containers, extraction: $extraction);
-			}
-		} finally {
-			$containers->close();
-		}
+		$this->readListing(
+			listing: $listing,
+			reading: new ArchiveReading(containers: new ArchiveContainers(outer: $zip), extraction: $extraction)
+		);
 
-		if ($listing->stoppedAt() !== null) {
-			$extraction->addUnread(path: $listing->stoppedMember(), reason: 'over-bound:'.$listing->stoppedAt());
-		}
+		self::noteStop(listing: $listing, extraction: $extraction);
 
 		return $extraction;
 	}//end extractPath()
 
 	/**
-	 * Read one listed member into the extraction.
+	 * Record the member the listing stopped at, when a bound stopped it, as not read.
 	 *
-	 * @param array<string, mixed> $member     The listed member.
-	 * @param ArchiveContainers    $containers The open archives.
-	 * @param ArchiveExtraction    $extraction The extraction.
+	 * @param ArchiveListing    $listing    The members under the bounds.
+	 * @param ArchiveExtraction $extraction The extraction to note it on.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
+	 */
+	private static function noteStop(ArchiveListing $listing, ArchiveExtraction $extraction): void {
+		if ($listing->stoppedAt() !== null) {
+			$extraction->addUnread(path: $listing->stoppedMember(), reason: 'over-bound:'.$listing->stoppedAt());
+		}
+	}//end noteStop()
+
+	/**
+	 * The zip archive at a path, opened read-only, or null when it cannot be opened.
+	 *
+	 * @param string $path The archive path.
+	 *
+	 * @return ZipArchive|null The open archive.
+	 */
+	private static function openZip(string $path): ?ZipArchive {
+		$zip = new ZipArchive();
+		if ($zip->open($path, ZipArchive::RDONLY) !== true) {
+			return null;
+		}
+
+		return $zip;
+	}//end openZip()
+
+	/**
+	 * Read every listed member into the reading's extraction, then close its containers.
+	 *
+	 * @param ArchiveListing $listing The members under the bounds.
+	 * @param ArchiveReading $reading The open archive and the extraction.
 	 *
 	 * @return void
 	 */
-	private function readMember(array $member, ArchiveContainers $containers, ArchiveExtraction $extraction): void {
-		$path   = (string) $member['path'];
+	private function readListing(ArchiveListing $listing, ArchiveReading $reading): void {
+		try {
+			foreach ($listing->members() as $member) {
+				$this->readMember(member: $member, reading: $reading);
+			}
+		} finally {
+			$reading->containers->close();
+		}
+	}//end readListing()
+
+	/**
+	 * Read one listed member into the extraction.
+	 *
+	 * @param array<string, mixed> $member  The listed member.
+	 * @param ArchiveReading       $reading The open archives and the extraction.
+	 *
+	 * @return void
+	 */
+	private function readMember(array $member, ArchiveReading $reading): void {
 		$status = (string) $member['status'];
 		if ($status !== ArchiveListing::LISTED) {
-			$extraction->addUnread(path: $path, reason: $status);
+			$reading->extraction->addUnread(path: (string) $member['path'], reason: $status);
 			return;
 		}
 
-		$mimeType = (string) $member['mimeType'];
-		if (self::isZip(mimeType: $mimeType) === true) {
+		if (self::isZip(mimeType: (string) $member['mimeType']) === true) {
 			// A nested archive is a container: its own members are listed after it.
-			$containers->openNested(path: $path);
+			$reading->containers->openNested(path: (string) $member['path']);
 			return;
 		}
 
-		$bytes = $containers->read(path: $path);
-		if ($bytes === null) {
-			$extraction->addUnread(path: $path, reason: 'unreadable');
+		$this->readLeaf(member: $member, reading: $reading);
+	}//end readMember()
+
+	/**
+	 * Read one listed member that is not a container into the extraction.
+	 *
+	 * @param array<string, mixed> $member  The listed member.
+	 * @param ArchiveReading       $reading The open archives and the extraction.
+	 *
+	 * @return void
+	 */
+	private function readLeaf(array $member, ArchiveReading $reading): void {
+		$path   = (string) $member['path'];
+		$text   = $this->safeMemberText(bytes: $reading->containers->read(path: $path), mimeType: (string) $member['mimeType']);
+		$reason = $this->unreadReason(text: $text);
+		if ($reason !== null) {
+			$reading->extraction->addUnread(path: $path, reason: $reason);
 			return;
+		}
+
+		if (trim($text) !== '') {
+			$reading->extraction->addText(path: $path, text: $text);
+		}
+	}//end readLeaf()
+
+	/**
+	 * Why a member's text is missing: `unreadable` when reading failed,
+	 * `unsupported` for a type without an extractor, null when there is text.
+	 *
+	 * @param string|null|false $text The member text, as safeMemberText() returns it.
+	 *
+	 * @return string|null The reason, or null.
+	 */
+	private function unreadReason(string|null|false $text): ?string {
+		if ($text === false) {
+			return 'unreadable';
+		}
+
+		if ($text === null) {
+			return 'unsupported';
+		}
+
+		return null;
+	}//end unreadReason()
+
+	/**
+	 * The text of a member's bytes, with a failing extractor logged.
+	 *
+	 * @param string|null $bytes    The member bytes, null when they could not be read.
+	 * @param string      $mimeType Its detected MIME type.
+	 *
+	 * @return string|null|false The text, null for a type without an extractor, false when reading failed.
+	 */
+	private function safeMemberText(?string $bytes, string $mimeType): string|null|false {
+		if ($bytes === null) {
+			return false;
 		}
 
 		try {
-			$text = $this->memberText(bytes: $bytes, mimeType: $mimeType);
+			return $this->memberText(bytes: $bytes, mimeType: $mimeType);
 		} catch (Throwable $failure) {
 			$this->logger->warning(
 				'[ArchiveTextExtractor] An archive member could not be read',
 				['mimeType' => $mimeType, 'exception' => get_class($failure)]
 			);
-			$extraction->addUnread(path: $path, reason: 'unreadable');
-			return;
+			return false;
 		}
-
-		if ($text === null) {
-			$extraction->addUnread(path: $path, reason: 'unsupported');
-			return;
-		}
-
-		if (trim($text) !== '') {
-			$extraction->addText(path: $path, text: $text);
-		}
-	}//end readMember()
+	}//end safeMemberText()
 
 	/**
 	 * The text of a member's bytes, read the way its type asks.
@@ -263,30 +380,10 @@ class ArchiveTextExtractor {
 	 *
 	 * @return string|null The text, or null for a type without an extractor.
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	public function memberText(string $bytes, string $mimeType): ?string {
-		if (in_array($mimeType, self::SPREADSHEET_TYPES, true) === true) {
-			return $this->spreadsheet->readBytes(content: $bytes);
-		}
-
-		if (str_starts_with($mimeType, 'text/') === true || in_array($mimeType, ['application/json', 'application/xml'], true) === true) {
-			return $bytes;
-		}
-
-		if ($mimeType === 'application/pdf') {
-			return $this->pdf->extractText(pdfBytes: $bytes);
-		}
-
-		if (isset(self::WORD_READERS[$mimeType]) === true) {
-			return (new WordTextReader())->read(bytes: $bytes, format: self::WORD_READERS[$mimeType]);
-		}
-
-		if ($mimeType === 'message/rfc822') {
-			return $this->eml->flatten(structure: $this->eml->parseBytes(bytes: $bytes));
-		}
-
-		return null;
+		return $this->reader->memberText(bytes: $bytes, mimeType: $mimeType);
 	}//end memberText()
 
 	/**

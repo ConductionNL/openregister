@@ -70,6 +70,31 @@ class RuleRunMapper extends QBMapper implements RuleRunMapperInterface {
 	public const PRUNE_BATCH = 2000;
 
 	/**
+	 * The most rows one multi-row INSERT carries (ten parameters each).
+	 *
+	 * @var integer
+	 */
+	public const INSERT_BATCH = 100;
+
+	/**
+	 * The columns one row inserts, in order, with the parameter type of each.
+	 *
+	 * @var array<string, int|string>
+	 */
+	private const INSERT_TYPES = [
+		'rule_id'       => IQueryBuilder::PARAM_STR,
+		'schema_slug'   => IQueryBuilder::PARAM_STR,
+		'register_slug' => IQueryBuilder::PARAM_STR,
+		'object_uuid'   => IQueryBuilder::PARAM_STR,
+		'verdict'       => IQueryBuilder::PARAM_STR,
+		'operand'       => IQueryBuilder::PARAM_STR,
+		'operand_value' => IQueryBuilder::PARAM_STR,
+		'message'       => IQueryBuilder::PARAM_STR,
+		'actor'         => IQueryBuilder::PARAM_STR,
+		'created'       => IQueryBuilder::PARAM_DATETIME_MUTABLE,
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IDBConnection $db Database connection.
@@ -84,33 +109,6 @@ class RuleRunMapper extends QBMapper implements RuleRunMapperInterface {
 	}//end __construct()
 
 	/**
-	 * One rule's runs, newest first, optionally narrowed.
-	 *
-	 * @param string $ruleId The derived rule id.
-	 * @param string|null $verdict Narrow to one verdict.
-	 * @param DateTime|null $since Only runs at or after this moment.
-	 * @param DateTime|null $until Only runs at or before this moment.
-	 * @param int $limit How many rows to return, capped at MAX_LIMIT.
-	 * @param int $offset Where to start.
-	 *
-	 * @return array<int, RuleRun> The rows.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md
-	 */
-	public function findByRule(
-		string $ruleId,
-		?string $verdict = null,
-		?DateTime $since = null,
-		?DateTime $until = null,
-		int $limit = self::DEFAULT_LIMIT,
-		int $offset = 0,
-	): array {
-		$selection = new RuleRunSelection(ruleId: $ruleId, filter: new RuleRunFilter(verdict: $verdict, since: $since, until: $until));
-		return $this->findRuns(selection: $selection, page: new ListQuery(limit: $limit, offset: $offset));
-
-	}//end findByRule()
-
-	/**
 	 * One rule's runs, newest first, narrowed by the selection's filter.
 	 *
 	 * @param RuleRunSelection $selection The rule and its filter.
@@ -120,6 +118,7 @@ class RuleRunMapper extends QBMapper implements RuleRunMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function findRuns(RuleRunSelection $selection, ListQuery $page): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')->from($this->getTableName())
@@ -137,7 +136,7 @@ class RuleRunMapper extends QBMapper implements RuleRunMapperInterface {
 	 * The per-rule listing answers "how is this rule doing"; an operations
 	 * console asks the other question, "what has the engine been doing", and
 	 * cannot ask it by walking the rules one at a time. The order and the
-	 * narrowing are the same as {@see findByRule()}, minus the rule.
+	 * narrowing are the same as {@see findRuns()}, minus the rule.
 	 *
 	 * Index-backed on `created` (`or_rulerun_created_idx`), which is the
 	 * column the ordering and the window both use, so the console never
@@ -150,6 +149,7 @@ class RuleRunMapper extends QBMapper implements RuleRunMapperInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
+	#[\Override]
 	public function findRecent(?DateTime $since = null, int $limit = self::DEFAULT_LIMIT): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -162,29 +162,6 @@ class RuleRunMapper extends QBMapper implements RuleRunMapperInterface {
 	}//end findRecent()
 
 	/**
-	 * How many runs one rule has in the log, under the same filters.
-	 *
-	 * @param string $ruleId The derived rule id.
-	 * @param string|null $verdict Narrow to one verdict.
-	 * @param DateTime|null $since Only runs at or after this moment.
-	 * @param DateTime|null $until Only runs at or before this moment.
-	 *
-	 * @return int The number of matching rows.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md
-	 */
-	public function countByRule(
-		string $ruleId,
-		?string $verdict = null,
-		?DateTime $since = null,
-		?DateTime $until = null,
-	): int {
-		$filter = new RuleRunFilter(verdict: $verdict, since: $since, until: $until);
-		return $this->countRuns(selection: new RuleRunSelection(ruleId: $ruleId, filter: $filter));
-
-	}//end countByRule()
-
-	/**
 	 * How many runs one rule has in the log, under the selection's filter.
 	 *
 	 * @param RuleRunSelection $selection The rule and its filter.
@@ -193,6 +170,7 @@ class RuleRunMapper extends QBMapper implements RuleRunMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function countRuns(RuleRunSelection $selection): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->selectAlias($qb->createFunction('COUNT(*)'), 'run_count')->from($this->getTableName())
@@ -258,6 +236,7 @@ class RuleRunMapper extends QBMapper implements RuleRunMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function pruneBefore(DateTime $before, int $batches = 25): int {
 		$deleted = 0;
 		for ($pass = 0; $pass < max(1, $batches); $pass++) {
@@ -340,4 +319,85 @@ class RuleRunMapper extends QBMapper implements RuleRunMapperInterface {
 
 		return (int)$del->executeStatement();
 	}//end deleteIds()
+	/**
+	 * Insert many rows: one multi-row INSERT per 100 rows; one insert() per row on Oracle.
+	 *
+	 * One save evaluates every calculation of its schema; their rows go in
+	 * together instead of one statement each.
+	 *
+	 * @param array<int, RuleRun> $runs The rows to insert.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	#[\Override]
+	public function insertAll(array $runs): void {
+		if ($this->db->getDatabaseProvider() === IDBConnection::PLATFORM_ORACLE) {
+			foreach ($runs as $run) {
+				$this->insert(entity: $run);
+			}
+
+			return;
+		}
+
+		foreach (array_chunk($runs, self::INSERT_BATCH) as $chunk) {
+			$this->insertChunk(runs: $chunk);
+		}
+	}//end insertAll()
+
+	/**
+	 * One multi-row INSERT for up to INSERT_BATCH rows.
+	 *
+	 * @param array<int, RuleRun> $runs The rows.
+	 *
+	 * @return void
+	 */
+	private function insertChunk(array $runs): void {
+		$params = [];
+		$types = [];
+		foreach ($runs as $run) {
+			array_push($params, ...$this->insertParams(run: $run));
+			array_push($types, ...array_values(self::INSERT_TYPES));
+		}
+
+		$this->db->executeStatement($this->insertSql(rows: count($runs)), $params, $types);
+	}//end insertChunk()
+
+	/**
+	 * The multi-row INSERT statement for a number of rows.
+	 *
+	 * @param int $rows How many value tuples it carries.
+	 *
+	 * @return string
+	 */
+	private function insertSql(int $rows): string {
+		$tuple = '(' . implode(', ', array_fill(0, count(self::INSERT_TYPES), '?')) . ')';
+
+		return 'INSERT INTO *PREFIX*' . $this->getTableName()
+			. ' (' . implode(', ', array_keys(self::INSERT_TYPES)) . ') VALUES '
+			. implode(', ', array_fill(0, $rows, $tuple));
+	}//end insertSql()
+
+	/**
+	 * The values of one row, in the column order of INSERT_TYPES.
+	 *
+	 * @param RuleRun $run The row.
+	 *
+	 * @return list<mixed>
+	 */
+	private function insertParams(RuleRun $run): array {
+		return [
+			$run->getRuleId(),
+			$run->getSchemaSlug(),
+			$run->getRegisterSlug(),
+			$run->getObjectUuid(),
+			$run->getVerdict(),
+			$run->getOperand(),
+			$run->getOperandValue(),
+			$run->getMessage(),
+			$run->getActor(),
+			$run->getCreated(),
+		];
+	}//end insertParams()
 }//end class

@@ -15,7 +15,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/archive-members-are-searchable/specs
+ * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\File;
 /**
  * The members of an archive and why the listing stopped, if it did.
  *
- * @spec openspec/changes/archive-members-are-searchable/specs
+ * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs
  */
 final class ArchiveListing {
 
@@ -78,7 +78,7 @@ final class ArchiveListing {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs
 	 */
 	public function add(array $member): void {
 		$this->members[] = $member;
@@ -92,7 +92,7 @@ final class ArchiveListing {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs
 	 */
 	public function stop(string $bound, string $member): void {
 		$this->stoppedAt     = $bound;
@@ -104,18 +104,35 @@ final class ArchiveListing {
 	 *
 	 * @return list<array{path: string, size: int, compressedSize: int, mimeType: string, status: string, depth: int}>
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs
 	 */
 	public function members(): array {
 		return $this->members;
 	}//end members()
 
 	/**
+	 * The first member the enumerator did not admit (refused or encrypted), or null when every member is listed.
+	 *
+	 * @return array{path: string, size: int, compressedSize: int, mimeType: string, status: string, depth: int}|null
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs
+	 */
+	public function firstUnlisted(): ?array {
+		foreach ($this->members as $member) {
+			if ($member['status'] !== self::LISTED) {
+				return $member;
+			}
+		}
+
+		return null;
+	}//end firstUnlisted()
+
+	/**
 	 * The bound the listing stopped at, or null when it is complete.
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs
 	 */
 	public function stoppedAt(): ?string {
 		return $this->stoppedAt;
@@ -126,7 +143,7 @@ final class ArchiveListing {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs
 	 */
 	public function stoppedMember(): string {
 		return $this->stoppedMember;
@@ -137,7 +154,7 @@ final class ArchiveListing {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs
 	 */
 	public function isComplete(): bool {
 		return $this->stoppedAt === null;

@@ -28,7 +28,7 @@ use OCA\OpenRegister\Files\Db\Chunk;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
 use OCA\OpenRegister\Files\Service\RiskLevelService;
 use OCA\OpenRegister\Files\Service\TextExtractionService;
-use OCA\OpenRegister\Search\Service\VectorizationService;
+use OCA\OpenRegister\Kernel\Contracts\Search\VectorIndexInterface;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\FileExtractionControllerFactory;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
@@ -38,18 +38,24 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Files\Controller\FileExtractionController
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileExtractionControllerServices
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileExtractionDomain
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileExtractionMappers
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileExtractionPlatform
- * @uses \OCA\OpenRegister\Files\Service\FileExtractionOptions
- * @uses \OCA\OpenRegister\Files\Service\File\CallerFileAccess
- */
+#[CoversClass(\OCA\OpenRegister\Files\Controller\FileExtractionController::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileExtractionControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileExtractionDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileExtractionMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileExtractionPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileExtractionOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\CallerFileAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\PolicyContextParam::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\Chunk::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\FileSourceOrder::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileExtractionRows::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileObjectOwner::class)]
 final class FileExtractionControllerResponsesGoldenTest extends TestCase {
 
 	/**
@@ -69,9 +75,9 @@ final class FileExtractionControllerResponsesGoldenTest extends TestCase {
 	/**
 	 * The vectorization service.
 	 *
-	 * @var VectorizationService
+	 * @var VectorIndexInterface
 	 */
-	private VectorizationService $vectorizer;
+	private VectorIndexInterface $vectorizer;
 
 	/**
 	 * The chunk mapper.
@@ -209,7 +215,7 @@ final class FileExtractionControllerResponsesGoldenTest extends TestCase {
 	 */
 	private function controller(string $caller, string $outcome, bool $refused): FileExtractionController {
 		$this->extractor  = $this->createMock(TextExtractionService::class);
-		$this->vectorizer = $this->createMock(VectorizationService::class);
+		$this->vectorizer = $this->createMock(VectorIndexInterface::class);
 		$this->chunks     = $this->createMock(ChunkMapper::class);
 		if ($refused === true) {
 			$this->expectNoServiceCall();
@@ -282,8 +288,23 @@ final class FileExtractionControllerResponsesGoldenTest extends TestCase {
 		}
 
 		$this->vectorizer->method('vectorizeBatch')->willReturn(['vectorized' => 4]);
-		$chunk = $this->createMock(Chunk::class);
-		$chunk->method('jsonSerialize')->willReturn(['id' => 7]);
+		$chunk = new class(['id' => 7]) extends Chunk {
+			/**
+			 * @param array<string, mixed> $serializedForm The serialized form.
+			 */
+			public function __construct(private readonly array $serializedForm) {
+				parent::__construct();
+			}
+
+			/**
+			 * The serialized form this double stands for.
+			 *
+			 * @return array
+			 */
+			public function jsonSerialize(): array {
+				return $this->serializedForm;
+			}
+		};
 		$this->chunks->method('findBySource')->willReturn($outcome === 'empty' ? [] : [$chunk]);
 	}//end stubServices()
 

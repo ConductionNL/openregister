@@ -31,6 +31,17 @@ use OCP\Migration\SimpleMigrationStep;
  * Add configuration column to webhooks table
  */
 class Version1Date20250125000000 extends SimpleMigrationStep {
+
+	/**
+	 * The options of the configuration column.
+	 *
+	 * @var array<string, bool|string>
+	 */
+	private const CONFIGURATION_OPTIONS = [
+		'notnull' => false,
+		'comment' => 'Additional webhook configuration (JSON object)',
+	];
+
 	/**
 	 * Change schema to add configuration column
 	 *
@@ -40,6 +51,7 @@ class Version1Date20250125000000 extends SimpleMigrationStep {
 	 *
 	 * @return null|ISchemaWrapper
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		// @var ISchemaWrapper $schema
 		$schema = $schemaClosure();
@@ -51,24 +63,27 @@ class Version1Date20250125000000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table = $schema->getTable('openregister_webhooks');
-
-		if ($table->hasColumn('configuration') === false) {
-			$output->info('🔧 Adding configuration column to webhooks table...');
-			$table->addColumn(
-				'configuration',
-				Types::TEXT,
-				[
-					'notnull' => false,
-					'comment' => 'Additional webhook configuration (JSON object)',
-				]
-			);
-			$output->info('✅ Added configuration column to webhooks table');
-			return $schema;
-		}
-
-		$output->info('ℹ️  Configuration column already exists in webhooks table');
+		$this->addConfigurationColumn(table: $schema->getTable('openregister_webhooks'), output: $output);
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Add the configuration column to the webhooks table unless it is already there.
+	 *
+	 * @param object  $table  The webhooks table (an ITable or a Doctrine Table).
+	 * @param IOutput $output Migration output.
+	 *
+	 * @return void
+	 */
+	private function addConfigurationColumn(object $table, IOutput $output): void {
+		if ($table->hasColumn('configuration') === true) {
+			$output->info('ℹ️  Configuration column already exists in webhooks table');
+			return;
+		}
+
+		$output->info('🔧 Adding configuration column to webhooks table...');
+		$table->addColumn('configuration', Types::TEXT, self::CONFIGURATION_OPTIONS);
+		$output->info('✅ Added configuration column to webhooks table');
+	}//end addConfigurationColumn()
 }//end class

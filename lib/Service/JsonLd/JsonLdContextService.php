@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Service\JsonLd;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\AbsoluteIriCheckInterface;
 use OCP\IURLGenerator;
 
 /**
@@ -38,7 +39,7 @@ use OCP\IURLGenerator;
  *
  * @spec openspec/specs/json-ld-output/spec.md
  */
-class JsonLdContextService implements JsonLdContextServiceInterface {
+class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIriCheckInterface {
 
 	/**
 	 * The OpenRegister metadata namespace IRI. Used for the `or:` prefix that
@@ -54,6 +55,28 @@ class JsonLdContextService implements JsonLdContextServiceInterface {
 	 * @var string
 	 */
 	public const XSD_NAMESPACE = 'http://www.w3.org/2001/XMLSchema#';
+
+	/**
+	 * The FOAF namespace: an object's document node is a `foaf:Document`
+	 * whose `foaf:primaryTopic` is the object itself.
+	 *
+	 * @var string
+	 */
+	public const FOAF_NAMESPACE = 'http://xmlns.com/foaf/0.1/';
+
+	/**
+	 * The prefixes and terms every schema and register context starts with.
+	 * `or:sameAs` holds the instance's own IRI for a foreign subject it
+	 * imported, so it is coerced to an IRI, never a string.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const BASE_TERMS = [
+		'or' => self::OR_NAMESPACE,
+		'xsd' => self::XSD_NAMESPACE,
+		'foaf' => self::FOAF_NAMESPACE,
+		'or:sameAs' => ['@type' => '@id'],
+	];
 
 	/**
 	 * Request-scoped cache of derived schema contexts, keyed by
@@ -141,7 +164,7 @@ class JsonLdContextService implements JsonLdContextServiceInterface {
 	 *
 	 * @return array<int, string> The list of implemented absolute-IRI types (may be empty).
 	 *
-	 * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+	 * @spec openspec/specs/semantic-schema-references/spec.md
 	 *   (Requirement: Schemas advertise the canonical types they implement)
 	 */
 	public function getImplementedTypes(Schema $schema): array {
@@ -199,98 +222,12 @@ class JsonLdContextService implements JsonLdContextServiceInterface {
 
 		// (b) schema-level `x-schema-org` CURIE(s) — top-level or in configuration.
 		$xSchemaOrg = ($configuration['x-schema-org'] ?? null);
-		foreach ($this->expandSchemaOrgMarker(marker: $xSchemaOrg) as $iri) {
+		foreach (SchemaOrgMarker::expand(marker: $xSchemaOrg) as $iri) {
 			$types[] = $iri;
 		}
 
 		return $types;
 	}//end defaultImplementedTypes()
-
-	/**
-	 * Expand a schema-level `x-schema-org` marker into absolute schema.org IRIs.
-	 *
-	 * Accepts a single value or an array. Each entry may be a compact CURIE
-	 * (`schema:Organization` → `https://schema.org/Organization`) or an already-
-	 * absolute IRI (passed through). Non-string / unresolvable entries are
-	 * dropped.
-	 *
-	 * @param mixed $marker The raw `x-schema-org` marker value (string, array, or null).
-	 *
-	 * @return array<int, string> Expanded absolute IRIs (may be empty).
-	 */
-	private function expandSchemaOrgMarker(mixed $marker): array {
-		if ($marker === null) {
-			return [];
-		}
-
-		if (is_array($marker) === true) {
-			$entries = $marker;
-		} else {
-			$entries = [$marker];
-		}
-
-		$iris = [];
-		foreach ($entries as $entry) {
-			$iri = $this->expandSchemaOrgEntry(entry: $entry);
-			if ($iri !== null) {
-				$iris[] = $iri;
-			}
-		}
-
-		return $iris;
-	}//end expandSchemaOrgMarker()
-
-	/**
-	 * Expand one `x-schema-org` entry: a `schema:` CURIE becomes a schema.org
-	 * IRI, an absolute IRI passes through, anything else is dropped.
-	 *
-	 * @param mixed $entry The marker entry.
-	 *
-	 * @return string|null The absolute IRI, or null when the entry is dropped.
-	 */
-	private function expandSchemaOrgEntry(mixed $entry): ?string {
-		if ($this->isNonEmptyString(value: $entry) === false) {
-			return null;
-		}
-
-		// Compact schema.org CURIE, e.g. `schema:Organization`.
-		if (str_starts_with($entry, 'schema:') === true) {
-			return $this->schemaOrgIri(term: substr($entry, strlen('schema:')));
-		}
-
-		// Already an absolute IRI — accept as-is.
-		if ($this->isAbsoluteIri(value: $entry) === true) {
-			return $entry;
-		}
-
-		return null;
-	}//end expandSchemaOrgEntry()
-
-	/**
-	 * Whether a value is a non-empty string.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return bool True for a string other than `''`.
-	 */
-	private function isNonEmptyString(mixed $value): bool {
-		return is_string($value) === true && $value !== '';
-	}//end isNonEmptyString()
-
-	/**
-	 * The schema.org IRI of a CURIE's local part.
-	 *
-	 * @param string $term The part after `schema:`.
-	 *
-	 * @return string|null The IRI, or null for an empty term.
-	 */
-	private function schemaOrgIri(string $term): ?string {
-		if ($term === '') {
-			return null;
-		}
-
-		return 'https://schema.org/' . $term;
-	}//end schemaOrgIri()
 
 	/**
 	 * Build the JSON-LD context map for a single schema.
@@ -309,26 +246,65 @@ class JsonLdContextService implements JsonLdContextServiceInterface {
 	 *
 	 * @spec openspec/specs/json-ld-output/spec.md
 	 */
+	#[\Override]
 	public function buildSchemaContext(Register $register, Schema $schema): array {
 		$cacheKey = $this->cacheKey(schema: $schema);
 		if (isset($this->contextCache[$cacheKey]) === true) {
 			return $this->contextCache[$cacheKey];
 		}
 
-		$source  = new JsonLdContextSource(
-			schema: $schema,
-			jsonld: $this->jsonLdConfig(schema: $schema),
-			contextUrl: $this->getSchemaContextUrl(register: $register, schema: $schema)
-		);
-		$context = $this->schemaContextHead(source: $source);
-
-		foreach ($this->propertyTerms(source: $source) as $name => $term) {
-			$context[$name] = $term;
-		}
+		$source  = $this->contextSource(register: $register, schema: $schema);
+		$context = array_replace($this->schemaContextHead(source: $source), $this->propertyTerms(source: $source));
+		$context = self::withCatalogueTerms(context: $context, schema: $schema);
 
 		$this->contextCache[$cacheKey] = $context;
 		return $context;
 	}//end buildSchemaContext()
+
+	/**
+	 * The schema, its JSON-LD configuration and its context URL, as one source.
+	 *
+	 * @param Register $register The register the schema belongs to.
+	 * @param Schema   $schema   The schema.
+	 *
+	 * @return JsonLdContextSource The context source.
+	 */
+	private function contextSource(Register $register, Schema $schema): JsonLdContextSource {
+		return new JsonLdContextSource(
+			schema: $schema,
+			jsonld: $this->jsonLdConfig(schema: $schema),
+			contextUrl: $this->getSchemaContextUrl(register: $register, schema: $schema)
+		);
+	}//end contextSource()
+
+	/**
+	 * The catalogue terms, for a schema that carries a catalogue block: the
+	 * maintainer as `dcat:contactPoint`, the update frequency as
+	 * `dct:accrualPeriodicity`, so a DCAT harvester reads them.
+	 *
+	 * Added only where the context has no term of that name yet: a schema
+	 * property called `maintainer` keeps its own term. A schema without a
+	 * catalogue block gets the context it had before.
+	 *
+	 * @param array<string, mixed> $context The context so far.
+	 * @param Schema               $schema  The schema.
+	 *
+	 * @return array<string, mixed> The context.
+	 *
+	 * @spec openspec/specs/schema-catalogue-metadata/spec.md#requirement-catalogue-metadata-travels-with-the-register
+	 */
+	private static function withCatalogueTerms(array $context, Schema $schema): array {
+		if ($schema->getCatalogue() === null) {
+			return $context;
+		}
+
+		return $context + [
+			'dcat'            => 'http://www.w3.org/ns/dcat#',
+			'dct'             => 'http://purl.org/dc/terms/',
+			'maintainer'      => 'dcat:contactPoint',
+			'updateFrequency' => 'dct:accrualPeriodicity',
+		];
+	}//end withCatalogueTerms()
 
 	/**
 	 * One context term per named schema property (mapped IRI or fragment term).
@@ -336,23 +312,22 @@ class JsonLdContextService implements JsonLdContextServiceInterface {
 	 * @param JsonLdContextSource $source The schema, its JSON-LD configuration and context URL.
 	 *
 	 * @return array<string, mixed> The property terms, in property order.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) JsonLdRelationProperties is a stateless reader of property definitions; there is nothing to inject.
 	 */
 	private function propertyTerms(JsonLdContextSource $source): array {
 		$propMap = $this->mappedIris(jsonld: $source->jsonld);
 
 		$terms = [];
 		foreach ($source->schema->getProperties() as $name => $definition) {
-			if ($this->isNonEmptyString(value: $name) === false) {
+			if (is_string($name) === false || $name === '') {
 				continue;
 			}
 
-			if (is_array($definition) === false) {
-				$definition = [];
-			}
-
-			$terms[$name] = $this->buildPropertyTerm(
-				id: $this->termId(mappedIri: ($propMap[$name] ?? null), fallback: $source->contextUrl . '#' . $name),
-				definition: $definition
+			$terms[$name] = JsonLdPropertyTerm::build(
+				mappedIri: ($propMap[$name] ?? null),
+				fallback: $source->contextUrl . '#' . $name,
+				definition: JsonLdRelationProperties::definition(definition: $definition)
 			);
 		}
 
@@ -386,11 +361,7 @@ class JsonLdContextService implements JsonLdContextServiceInterface {
 	 */
 	private function schemaContextHead(JsonLdContextSource $source): array {
 		$jsonld = $source->jsonld;
-		// Base prefixes always present.
-		$context = [
-			'or' => self::OR_NAMESPACE,
-			'xsd' => self::XSD_NAMESPACE,
-		];
+		$context = self::BASE_TERMS;
 
 		// Vocabulary base, when declared.
 		$vocab = ($jsonld['@vocab'] ?? null);
@@ -434,17 +405,11 @@ class JsonLdContextService implements JsonLdContextServiceInterface {
 	 *
 	 * @spec openspec/specs/json-ld-output/spec.md
 	 */
+	#[\Override]
 	public function buildRegisterContext(Register $register, array $schemas): array {
-		$context = [
-			'or' => self::OR_NAMESPACE,
-			'xsd' => self::XSD_NAMESPACE,
-		];
+		$context = self::BASE_TERMS;
 
-		foreach ($schemas as $schema) {
-			if (($schema instanceof Schema) === false) {
-				continue;
-			}
-
+		foreach (array_filter($schemas, static fn (mixed $schema): bool => $schema instanceof Schema) as $schema) {
 			$context = $this->mergeSchemaTerms(
 				context: $context,
 				schemaContext: $this->buildSchemaContext(register: $register, schema: $schema)
@@ -455,7 +420,7 @@ class JsonLdContextService implements JsonLdContextServiceInterface {
 	}//end buildRegisterContext()
 
 	/**
-	 * Merge a schema context into the register context; the shared `or`/`xsd`
+	 * Merge a schema context into the register context; the shared `or`/`xsd`/`foaf`
 	 * prefixes of the base are kept, every other term overwrites.
 	 *
 	 * @param array<string, mixed> $context       The register context so far.
@@ -466,7 +431,7 @@ class JsonLdContextService implements JsonLdContextServiceInterface {
 	private function mergeSchemaTerms(array $context, array $schemaContext): array {
 		foreach ($schemaContext as $term => $value) {
 			// Keep the shared prefixes from the base; merge the rest.
-			if ($term === 'or' || $term === 'xsd') {
+			if (in_array($term, ['or', 'xsd', 'foaf'], true) === true) {
 				continue;
 			}
 
@@ -487,191 +452,10 @@ class JsonLdContextService implements JsonLdContextServiceInterface {
 	 *
 	 * @spec openspec/specs/json-ld-output/spec.md
 	 */
+	#[\Override]
 	public function validateMapping(array $jsonld): array {
-		$vocab = ($jsonld['@vocab'] ?? null);
-		if (is_string($vocab) === true) {
-			$vocabBase = $vocab;
-		} else {
-			$vocabBase = null;
-		}
-
-		return array_merge(
-			$this->vocabErrors(jsonld: $jsonld, vocab: $vocab),
-			$this->typeErrors(jsonld: $jsonld, vocab: $vocabBase),
-			$this->propertiesErrors(jsonld: $jsonld, vocab: $vocabBase)
-		);
+		return JsonLdMappingValidator::errors(jsonld: $jsonld);
 	}//end validateMapping()
-
-	/**
-	 * The `@vocab` error: a declared `@vocab` must be an absolute IRI.
-	 *
-	 * @param array<string, mixed> $jsonld The `jsonld` configuration block.
-	 * @param mixed                $vocab  The declared `@vocab` value.
-	 *
-	 * @return array<int, string> The error, or none.
-	 */
-	private function vocabErrors(array $jsonld, mixed $vocab): array {
-		if (array_key_exists('@vocab', $jsonld) === true && $this->isAbsoluteIri(value: $vocab) === false) {
-			return ['@vocab must be an absolute IRI'];
-		}
-
-		return [];
-	}//end vocabErrors()
-
-	/**
-	 * The `type` error: a declared type must be a resolvable term.
-	 *
-	 * @param array<string, mixed> $jsonld The `jsonld` configuration block.
-	 * @param string|null          $vocab  The vocabulary base, or null.
-	 *
-	 * @return array<int, string> The error, or none.
-	 */
-	private function typeErrors(array $jsonld, ?string $vocab): array {
-		if (array_key_exists('type', $jsonld) === true
-			&& $this->isResolvableTerm(value: $jsonld['type'], vocab: $vocab) === false
-		) {
-			return ['type must be an absolute IRI or a term resolvable against @vocab'];
-		}
-
-		return [];
-	}//end typeErrors()
-
-	/**
-	 * The `properties` errors: the block must be an array of resolvable terms.
-	 *
-	 * @param array<string, mixed> $jsonld The `jsonld` configuration block.
-	 * @param string|null          $vocab  The vocabulary base, or null.
-	 *
-	 * @return array<int, string> One error per bad entry, in order.
-	 */
-	private function propertiesErrors(array $jsonld, ?string $vocab): array {
-		if (array_key_exists('properties', $jsonld) === false) {
-			return [];
-		}
-
-		if (is_array($jsonld['properties']) === false) {
-			return ['properties must be an object mapping property names to IRIs'];
-		}
-
-		return $this->unresolvablePropertyErrors(properties: $jsonld['properties'], vocab: $vocab);
-	}//end propertiesErrors()
-
-	/**
-	 * One error per property mapping that is not a resolvable term.
-	 *
-	 * @param array<mixed> $properties The `properties` mapping block.
-	 * @param string|null  $vocab      The vocabulary base, or null.
-	 *
-	 * @return array<int, string> The errors, in order.
-	 */
-	private function unresolvablePropertyErrors(array $properties, ?string $vocab): array {
-		$errors = [];
-		foreach ($properties as $property => $iri) {
-			if ($this->isResolvableTerm(value: $iri, vocab: $vocab) === false) {
-				$errors[] = sprintf(
-					'properties.%s must be an absolute IRI or a term resolvable against @vocab',
-					(string)$property
-				);
-			}
-		}
-
-		return $errors;
-	}//end unresolvablePropertyErrors()
-
-	/**
-	 * Build a single JSON-LD context term for a schema property.
-	 *
-	 * @param string               $id         The term's `@id`.
-	 * @param array<string, mixed> $definition The JSON-Schema property definition.
-	 *
-	 * @return array<string, mixed>|string The term definition (string IRI, or expanded term definition).
-	 */
-	private function buildPropertyTerm(string $id, array $definition): array|string {
-		$coercion = $this->coercionForDefinition(definition: $definition);
-
-		// Plain string term when there is no datatype/node coercion.
-		if ($coercion === null) {
-			return $id;
-		}
-
-		return [
-			'@id' => $id,
-			'@type' => $coercion,
-		];
-	}//end buildPropertyTerm()
-
-	/**
-	 * The `@id` of a property term: the explicit mapping, else the fragment term.
-	 *
-	 * @param mixed  $mappedIri An explicit vocabulary IRI, or null.
-	 * @param string $fallback  The fragment term of the property in the context document.
-	 *
-	 * @return string The term's `@id`.
-	 */
-	private function termId(mixed $mappedIri, string $fallback): string {
-		if (is_string($mappedIri) === true && $mappedIri !== '') {
-			return $mappedIri;
-		}
-
-		return $fallback;
-	}//end termId()
-
-	/**
-	 * Map a JSON-Schema property definition to a JSON-LD `@type` coercion.
-	 *
-	 * - relation properties (object/array with `$ref`, or `format: uri`) →
-	 *   `@id` (node reference)
-	 * - `format: date` → `xsd:date`
-	 * - `format: date-time` → `xsd:dateTime`
-	 * - everything else → null (no coercion)
-	 *
-	 * @param array<string, mixed> $definition The JSON-Schema property definition.
-	 *
-	 * @return string|null The coercion value, or null when none applies.
-	 */
-	private function coercionForDefinition(array $definition): ?string {
-		$format = ($definition['format'] ?? null);
-
-		if ($this->isRelationDefinition(definition: $definition) === true) {
-			return '@id';
-		}
-
-		return match ($format) {
-			'uri', 'uri-reference' => '@id',
-			'date' => 'xsd:date',
-			'date-time' => 'xsd:dateTime',
-			default => null,
-		};
-	}//end coercionForDefinition()
-
-	/**
-	 * Determine whether a JSON-Schema property definition is a relation to
-	 * another register object (carries a `$ref`, an `objectConfiguration`,
-	 * or items with a `$ref`).
-	 *
-	 * @param array<string, mixed> $definition The JSON-Schema property definition.
-	 *
-	 * @return bool True when the property references another object.
-	 */
-	private function isRelationDefinition(array $definition): bool {
-		if ($this->carriesReference(definition: $definition) === true) {
-			return true;
-		}
-
-		$items = ($definition['items'] ?? null);
-		return is_array($items) === true && $this->carriesReference(definition: $items) === true;
-	}//end isRelationDefinition()
-
-	/**
-	 * Whether a definition carries a `$ref` or an `objectConfiguration`.
-	 *
-	 * @param array<mixed> $definition The definition (or its `items`).
-	 *
-	 * @return bool True when it references another object.
-	 */
-	private function carriesReference(array $definition): bool {
-		return isset($definition['$ref']) === true || isset($definition['objectConfiguration']) === true;
-	}//end carriesReference()
 
 	/**
 	 * Read the optional `jsonld` block from a schema's configuration.
@@ -703,10 +487,9 @@ class JsonLdContextService implements JsonLdContextServiceInterface {
 	 */
 	private function cacheKey(Schema $schema): string {
 		$updated = $schema->getUpdated();
+		$stamp   = '0';
 		if ($updated !== null) {
 			$stamp = $updated->format('U');
-		} else {
-			$stamp = '0';
 		}
 
 		return ((string)$schema->getId()) . ':' . $stamp;
@@ -719,6 +502,7 @@ class JsonLdContextService implements JsonLdContextServiceInterface {
 	 *
 	 * @return bool True when the value is an absolute IRI.
 	 */
+	#[\Override]
 	public function isAbsoluteIri(mixed $value): bool {
 		return self::isAbsoluteIriValue(value: $value);
 	}//end isAbsoluteIri()
@@ -727,52 +511,16 @@ class JsonLdContextService implements JsonLdContextServiceInterface {
 	 * Whether a value is an absolute IRI (it has a scheme), for callers without
 	 * an instance, such as schema-save validation. The same rule as isAbsoluteIri().
 	 *
+	 * Delegates to {@see AbsoluteIri::matches()}.
+	 *
 	 * @param mixed $value The candidate value.
 	 *
 	 * @return bool True when the value is a non-empty string with a scheme.
 	 *
-	 * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+	 * @spec openspec/specs/semantic-schema-references/spec.md
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function isAbsoluteIriValue(mixed $value): bool {
-		if (is_string($value) === false || $value === '') {
-			return false;
-		}
-
-		return preg_match('/^[a-zA-Z][a-zA-Z0-9+.-]*:/', $value) === 1;
+		return AbsoluteIri::matches(value: $value);
 	}//end isAbsoluteIriValue()
-
-	/**
-	 * Whether a value is a resolvable JSON-LD term: an absolute IRI, or a
-	 * compact term that resolves against a declared `@vocab`.
-	 *
-	 * @param mixed $value The candidate term value.
-	 * @param string|null $vocab The declared vocabulary base, or null.
-	 *
-	 * @return bool True when the term is resolvable.
-	 */
-	private function isResolvableTerm(mixed $value, ?string $vocab): bool {
-		if (is_string($value) === false || $value === '') {
-			return false;
-		}
-
-		if ($this->isAbsoluteIri(value: $value) === true) {
-			return true;
-		}
-
-		// A bare term (no scheme, no whitespace) is acceptable only when a
-		// @vocab base is declared to resolve it against.
-		return $this->resolvesAgainstVocab(value: $value, vocab: $vocab);
-	}//end isResolvableTerm()
-
-	/**
-	 * Whether a bare term resolves against a declared, non-empty `@vocab`.
-	 *
-	 * @param string      $value The term.
-	 * @param string|null $vocab The declared vocabulary base, or null.
-	 *
-	 * @return bool True when a vocabulary is declared and the term has no whitespace.
-	 */
-	private function resolvesAgainstVocab(string $value, ?string $vocab): bool {
-		return $vocab !== null && $vocab !== '' && preg_match('/\s/', $value) !== 1;
-	}//end resolvesAgainstVocab()
 }//end class

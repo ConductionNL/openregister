@@ -42,7 +42,6 @@ use OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService;
 use OCA\OpenRegister\Service\Dbal\IntrospectionTools;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
 use OCA\OpenRegister\Service\Dbal\SqlTypeMapper;
-use OCA\OpenRegister\Service\Schema\SchemaDiffService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionClass;
@@ -126,7 +125,7 @@ class DatabaseIntrospectionServiceTest extends TestCase {
 		};
 
 		return new DatabaseIntrospectionService(
-			tools: new IntrospectionTools(connectionFactory: new DbalConnectionFactory(credentialStore: $store, logger: new NullLogger()), typeMapper: new SqlTypeMapper(logger: new NullLogger()), diffService: new SchemaDiffService()),
+			tools: new IntrospectionTools(connectionFactory: new DbalConnectionFactory(credentialStore: $store, logger: new NullLogger()), typeMapper: new SqlTypeMapper(logger: new NullLogger())),
 			registerMapper: (new ReflectionClass(RegisterMapper::class))->newInstanceWithoutConstructor(),
 			schemaMapper: (new ReflectionClass(SchemaMapper::class))->newInstanceWithoutConstructor(),
 			logger: new NullLogger()
@@ -194,7 +193,9 @@ class DatabaseIntrospectionServiceTest extends TestCase {
 		$this->assertNotNull($applicants);
 		$this->assertSame(['full_name', 'email'], $applicants['required']);
 		$this->assertSame(255, $applicants['properties']['email']['maxLength']);
+		$this->assertSame('string', $applicants['properties']['email']['type']);
 		$this->assertArrayHasKey('kvk_number', $applicants['properties']);
+		$this->assertNotContains('kvk_number', $applicants['required']);
 
 		$annotation = $applicants['configuration']['x-openregister-object-source'];
 		$this->assertSame('dbal-source', $annotation['provider']);
@@ -227,6 +228,9 @@ class DatabaseIntrospectionServiceTest extends TestCase {
 		$this->assertSame('array', $inverse['type']);
 		$this->assertSame('permits', $inverse['items']['$ref']);
 		$this->assertSame('applicant_id', $inverse['items']['inversedBy']);
+		// A derived back-reference, kept off the Data card and the form (#2181).
+		$this->assertTrue($inverse['x-openregister-inverse']);
+		$this->assertArrayNotHasKey('x-openregister-inverse', $byTitle['permits']['properties']['applicant_id']);
 	}//end testForeignKeysMapToRelationDialect()
 
 	/**
@@ -326,4 +330,44 @@ class DatabaseIntrospectionServiceTest extends TestCase {
 			$this->assertFalse($reflection->invoke($service, $name), $name . ' must NOT be filtered');
 		}
 	}//end testSystemCatalogObjectsAreFiltered()
+
+	/**
+	 * The picker lists the fixture's tables and its view, nothing picked yet.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	public function testListTablesNamesTablesAndViews(): void {
+		$listing = $this->service()->listTables(source: $this->source(path: self::$fixturePath));
+
+		$this->assertContains('permits', $listing['tables']);
+		$this->assertContains('applicants', $listing['tables']);
+		$this->assertContains('permit_types', $listing['tables']);
+		$this->assertSame(['active_permits'], $listing['views']);
+		$this->assertSame([], $listing['chosen']);
+	}//end testListTablesNamesTablesAndViews()
+
+	/**
+	 * Picked tables are the only ones introspected; a key to a table left out is skipped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	public function testPickedTablesAreTheOnlyOnesIntrospected(): void {
+		$source = $this->source(path: self::$fixturePath);
+		$source->setAuthConfig(['driver' => 'pdo_sqlite', 'path' => self::$fixturePath, 'tables' => ['permits', 'applicants', 7, '']]);
+
+		$blueprint = $this->service()->buildBlueprint(source: $source);
+		$titles    = array_column($blueprint['schemas'], 'title');
+		sort($titles);
+
+		$this->assertSame(['applicants', 'permits'], $titles);
+		$this->assertSame(['permits', 'applicants'], $this->service()->listTables(source: $source)['chosen']);
+
+		$byTitle = array_combine(array_column($blueprint['schemas'], 'title'), $blueprint['schemas']);
+		$this->assertSame('applicants', $byTitle['permits']['properties']['applicant_id']['$ref']);
+		$this->assertArrayNotHasKey('$ref', $byTitle['permits']['properties']['permit_type_id'] ?? []);
+	}//end testPickedTablesAreTheOnlyOnesIntrospected()
 }//end class

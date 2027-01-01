@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Service\TextExtraction\PatternSet;
 
+use OCA\OpenRegister\Files\Service\TextExtraction\EntityVocabulary;
+use OCA\OpenRegister\Kernel\Contracts\BasePatternSetInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\DetectionPatternsVersionInterface;
 
 /**
@@ -30,17 +32,18 @@ use OCA\OpenRegister\Kernel\Contracts\Compliance\DetectionPatternsVersionInterfa
  * The backend recognises with {@see NlPatternSet}, so its version and change
  * day are the ones reported.
  *
- * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
  */
-final class PatternSetVersion implements DetectionPatternsVersionInterface {
+final class PatternSetVersion implements DetectionPatternsVersionInterface, BasePatternSetInterface {
 
 	/**
 	 * The version of the pattern set.
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
 	 */
+	#[\Override]
 	public function patternsVersion(): string {
 		return NlPatternSet::VERSION;
 	}//end patternsVersion()
@@ -50,9 +53,30 @@ final class PatternSetVersion implements DetectionPatternsVersionInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-the-detector-says-when-it-last-changed-req-adi-004
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-the-detector-says-when-it-last-changed-req-adi-004
 	 */
+	#[\Override]
 	public function patternsChangedAt(): string {
 		return NlPatternSet::CHANGED_AT;
 	}//end patternsChangedAt()
+
+	/**
+	 * The shipped pattern set as the redaction policy's base layer.
+	 *
+	 * @return array{name: string, version: string, changedAt: string, entityTypes: array<int, string>}
+	 *
+	 * @spec openspec/specs/redaction-policy/spec.md#requirement-detection-rules-come-in-a-shipped-base-layer-and-an-organisation-layer-req-rpd-003
+	 */
+	#[\Override]
+	public function basePatternSet(): array {
+		return [
+			'name'        => 'NlPatternSet',
+			'version'     => $this->patternsVersion(),
+			'changedAt'   => $this->patternsChangedAt(),
+			'entityTypes' => [
+				EntityVocabulary::ENTITY_TYPE_SSN,
+				EntityVocabulary::ENTITY_TYPE_LICENSE_PLATE,
+			],
+		];
+	}//end basePatternSet()
 }//end class

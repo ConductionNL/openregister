@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/mdm-merge-relinks-every-reference/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
+ * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
  */
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
@@ -23,7 +23,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Merge;
+namespace OCA\OpenRegister\Tests\Unit\Service\Merge;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicRelationReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -31,6 +31,7 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Merge\ReferenceMove;
+use OCA\OpenRegister\Service\Merge\ReferencingObject;
 use OCA\OpenRegister\Service\Merge\RelationIndexReferenceFinder;
 use OCA\OpenRegister\Service\Merge\SavePathReferenceWriter;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -42,6 +43,13 @@ use RuntimeException;
 #[CoversClass(RelationIndexReferenceFinder::class)]
 #[CoversClass(SavePathReferenceWriter::class)]
 #[UsesClass(ReferenceMove::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Merge\MergeService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Merge\ReferencingObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Merge\RoundTripDates::class)]
+#[UsesClass(NotAuthorizedException::class)]
 class ReferenceFinderWriterTest extends TestCase {
 
 	private function object(string $uuid, ?string $register, ?string $schema, ?array $data): ObjectEntity {
@@ -55,7 +63,7 @@ class ReferenceFinderWriterTest extends TestCase {
 	}//end object()
 
 	private function move(): ReferenceMove {
-		return new ReferenceMove(objectUuid: 'conn-1', register: 'catalogus', schema: 'connection', path: 'module', before: 'loser', after: 'survivor');
+		return (new ReferencingObject(uuid: 'conn-1', register: 'catalogus', schema: 'connection', data: []))->moveOf(path: 'module', before: 'loser', after: 'survivor');
 	}//end move()
 
 	public function testTheFinderListsEveryReferencingObjectButTheRecordItself(): void {

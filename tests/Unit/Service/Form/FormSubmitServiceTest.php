@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
  */
 
 declare(strict_types=1);
@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\Form\FormSubmission;
 use OCA\OpenRegister\Service\Form\FormSubmitService;
 use OCA\OpenRegister\Service\Form\FormSubmitter;
 use OCA\OpenRegister\Service\Form\FormUploadStore;
+use OCA\OpenRegister\Service\Object\DraftFinder;
 use OCA\OpenRegister\Service\Object\DraftOwner;
 use OCA\OpenRegister\Service\Object\DraftStatusPolicy;
 use OCA\OpenRegister\Service\Object\ValidateObject;
@@ -46,6 +47,8 @@ use OCP\ITempManager;
 use OCP\IUser;
 use Opis\JsonSchema\ValidationResult;
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -58,56 +61,61 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 
 /**
  * The submit contract against real stores, a real opis validator and a fake creating listener.
- *
- * @covers \OCA\OpenRegister\Service\Form\FormSubmitService
- * @uses \OCA\OpenRegister\Service\Form\FormPayloadFindings
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Service\Form\FormFileStorage
- * @uses \OCA\OpenRegister\Service\Form\FormPayloadMapper
- * @uses \OCA\OpenRegister\Service\Form\FormSubmission
- * @uses \OCA\OpenRegister\Service\Form\FormSubmitDestinations
- * @uses \OCA\OpenRegister\Service\Form\FormSubmitKeeping
- * @uses \OCA\OpenRegister\Service\Form\FormSubmitPlatform
- * @uses \OCA\OpenRegister\Service\Form\FormSubmitRefusals
- * @uses \OCA\OpenRegister\Service\Form\FormSubmitter
- * @uses \OCA\OpenRegister\Service\Form\FormWriteCompensation
- * @uses \OCA\OpenRegister\Service\Form\FormWriteContext
- * @uses \OCA\OpenRegister\Service\Form\FormWriteReferences
- * @uses \OCA\OpenRegister\Service\Form\FormIdempotencyStore
- * @uses \OCA\OpenRegister\Service\Form\FormUploadStore
- * @uses \OCA\OpenRegister\Service\Form\FormDestinationValidator
- * @uses \OCA\OpenRegister\Service\File\FilePropertyRules
- * @uses \OCA\OpenRegister\Exception\FormSubmitRefusedException
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Exception\CustomValidationException
- * @uses \OCA\OpenRegister\Exception\NotAuthorizedException
- * @uses \OCA\OpenRegister\Event\ObjectActivatedEvent
- * @uses \OCA\OpenRegister\Event\ObjectCreatedEvent
- * @uses \OCA\OpenRegister\Service\Object\ObjectEventGate
- * @uses \OCA\OpenRegister\Service\Object\DraftFinder
- * @uses \OCA\OpenRegister\Service\Object\DraftOwner
- * @uses \OCA\OpenRegister\Service\Object\DraftStatusPolicy
- * @uses \OCA\OpenRegister\Exception\DraftAlreadyLeftException
- * @uses \OCA\OpenRegister\Exception\ValidationException
- * @uses \OCA\OpenRegister\Service\Form\FormUploadClaims
- * @uses \OCA\OpenRegister\Service\Form\NestedIdentityGuard
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Service\Form\FormFinding
- * @uses \OCA\OpenRegister\Service\Form\FormSubmitFailure
- * @uses \OCA\OpenRegister\Service\Form\FormUploadClaim
- * @uses \OCA\OpenRegister\Service\Form\FormUploadTarget
- * @uses \OCA\OpenRegister\Service\Form\IdempotentRequest
- * @uses \OCA\OpenRegister\Service\Form\OwnedDraft
- * @uses \OCA\OpenRegister\Service\Object\DraftAddress
- * @uses \OCA\OpenRegister\Service\Object\OwnDraftSearch
  */
+#[CoversClass(\OCA\OpenRegister\Service\Form\FormSubmitService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormPayloadFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormFileStorage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormPayloadMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormSubmission::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormSubmitDestinations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormSubmitKeeping::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormSubmitPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormSubmitRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormSubmitter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormWriteCompensation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormWriteContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormWriteReferences::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormIdempotencyStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDestinationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FilePropertyRules::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FormSubmitRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\CustomValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectActivatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectEventGate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftFinder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftOwner::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftStatusPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\DraftAlreadyLeftException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadClaims::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\NestedIdentityGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormFinding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormSubmitFailure::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadClaim::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\IdempotentRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\OwnedDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftAddress::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\OwnDraftSearch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\ExtendingFormValues::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadIntake::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadTokenFiles::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ServerFilledProperty::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites::class)]
 class FormSubmitServiceTest extends TestCase {
 
 	private ObjectService&MockObject $objects;
@@ -195,6 +203,13 @@ class FormSubmitServiceTest extends TestCase {
 	 * @var bool
 	 */
 	private bool $saveSkipsStatusPolicy = false;
+
+	/**
+	 * Whether the fake save leaves the creation moment unset.
+	 *
+	 * @var bool
+	 */
+	private bool $savesUndated = false;
 
 	protected function setUp(): void {
 		DraftStatusPolicy::resetPromotions();
@@ -293,7 +308,7 @@ class FormSubmitServiceTest extends TestCase {
 
 		$appData = new MemoryAppData();
 		$this->locks = new MemoryLockingProvider();
-		$this->uploads = new FormUploadStore(storage: new FormFileStorage(appData: $appData, time: $time), temp: $temp, rules: new FilePropertyRules(), l10n: $l10n);
+		$this->uploads = new FormUploadStore(storage: new FormFileStorage(appData: $appData, time: $time), temp: $temp, l10n: $l10n);
 
 		$this->service = new FormSubmitService(
 			destinations: new FormSubmitDestinations(
@@ -312,7 +327,8 @@ class FormSubmitServiceTest extends TestCase {
 				logger: $this->createMock(LoggerInterface::class),
 				events: $events,
 				time: $time
-			)
+			),
+			drafts: new DraftFinder(objects: $this->objects, events: $events)
 		);
 	}//end setUp()
 
@@ -354,6 +370,10 @@ class FormSubmitServiceTest extends TestCase {
 	 */
 	private function opisValidate(array $object, Schema|int|string|null $schema = null, object $schemaObject = new \stdClass(), array $notSupplied = []): ValidationResult {
 		$this->assertInstanceOf(Schema::class, $schema);
+		if (($object['title'] ?? null) === 'Gereserveerd') {
+			throw new CustomValidationException('Not allowed', ['title' => 'This title is reserved.']);
+		}
+
 		$properties = [];
 		foreach ($schema->getProperties() as $name => $property) {
 			$property = array_diff_key($property, ['x-openregister' => true]);
@@ -449,11 +469,90 @@ class FormSubmitServiceTest extends TestCase {
 		$entity->setObject($data);
 		$entity->setStatus($status);
 		$entity->setOwner(($this->stored[(string)$uuid] ?? null)?->getOwner() ?? $_owner ?? $currentUser?->getUID());
-		$entity->setCreated(new DateTime('2026-10-10T14:03:11+02:00'));
+		if ($this->savesUndated === false) {
+			$entity->setCreated(new DateTime('2026-10-10T14:03:11+02:00'));
+		}
+
 		$this->stored[$entity->getUuid()] = $entity;
 
 		return $entity;
 	}//end fakeSave()
+
+	/**
+	 * A stored object without a creation moment answers no receipt moment.
+	 */
+	public function testAnUndatedObjectHasNoReceiptMoment(): void {
+		$this->savesUndated = true;
+
+		$answer = $this->service->submit(submission: new FormSubmission(writes: [array_merge(['register' => 'dossiq', 'schema' => 'case'], ['mapping' => ['fields' => [['field' => 'onderwerp', 'property' => 'title']], 'fixed' => ['caseType' => 'ct-1']]])], payload: ['onderwerp' => 'Kapvergunning'], submitter: new FormSubmitter()));
+
+		$this->assertSame('uuid-case-1', $answer['id']);
+		$this->assertNull($answer['receivedAt']);
+	}//end testAnUndatedObjectHasNoReceiptMoment()
+
+	/**
+	 * A custom validation refusal becomes the findings of the refused form.
+	 */
+	public function testACustomValidationRefusalIsAFinding(): void {
+		try {
+			$this->service->submit(submission: new FormSubmission(writes: [array_merge(['register' => 'dossiq', 'schema' => 'case'], ['mapping' => ['fields' => [['field' => 'onderwerp', 'property' => 'title']], 'fixed' => ['caseType' => 'ct-1']]])], payload: ['onderwerp' => 'Gereserveerd'], submitter: new FormSubmitter()));
+			$this->fail('The reserved title was accepted.');
+		} catch (FormSubmitRefusedException $refused) {
+			$this->assertSame(422, $refused->getStatus());
+			$this->assertSame('title', $refused->getFindings()[0]['property']);
+			$this->assertSame('This title is reserved.', $refused->getFindings()[0]['message']);
+		}
+
+		$this->assertSame([], $this->saves);
+	}//end testACustomValidationRefusalIsAFinding()
+
+	/**
+	 * A field the schema does not declare lands as an entry of its extending array.
+	 */
+	public function testAnExtendingSchemaFoldsUndeclaredFieldsIntoItsArray(): void {
+		$this->schemaBySlug['product'] = $this->schema(
+			id: 4,
+			slug: 'product',
+			required: ['name'],
+			properties: [
+				'name' => ['type' => 'string'],
+				'attributes' => [
+					'type' => 'array',
+					'items' => ['type' => 'object', 'properties' => ['name' => ['type' => 'string'], 'value' => ['type' => 'string']]],
+					'x-openregister-extends-form' => ['values' => ['mode' => 'array', 'arrayKey' => 'attributes', 'nameKey' => 'name', 'valueKey' => 'value']],
+				],
+			]
+		);
+
+		$this->service->submit(submission: new FormSubmission(writes: [['register' => 'shop', 'schema' => 'product', 'mapping' => null]], payload: ['name' => 'Fiets', 'kleur' => 'rood'], submitter: new FormSubmitter()));
+
+		$this->assertSame('Fiets', $this->saves[0]['object']['name']);
+		$this->assertArrayNotHasKey('kleur', $this->saves[0]['object']);
+		$this->assertContains('rood', array_column($this->saves[0]['object']['attributes'], 'value'));
+	}//end testAnExtendingSchemaFoldsUndeclaredFieldsIntoItsArray()
+
+	/**
+	 * Without a draft id, or for an unknown destination, nobody owns a draft.
+	 */
+	public function testNoDraftIdOrNoDestinationOwnsNoDraft(): void {
+		$alice = new FormSubmitter(subject: $this->user(uid: 'alice'));
+		$draft = $this->service->saveDraft(submission: new FormSubmission(writes: [['register' => 'dossiq', 'schema' => 'case', 'mapping' => null]], payload: ['title' => 'Concept'], submitter: $alice));
+
+		$this->assertFalse($this->service->isOwnerOfDraft(destination: ['register' => 'dossiq', 'schema' => 'case'], submitter: $alice));
+		$this->assertFalse($this->service->isOwnerOfDraft(destination: ['register' => 'dossiq', 'schema' => 'nope'], submitter: new FormSubmitter(subject: $this->user(uid: 'alice'), draftId: $draft['id'])));
+	}//end testNoDraftIdOrNoDestinationOwnsNoDraft()
+
+	/**
+	 * A destination given as its register and schema entities is used as given.
+	 */
+	public function testADestinationGivenAsEntitiesIsUsedAsGiven(): void {
+		$draft = $this->service->saveDraft(submission: new FormSubmission(writes: [['register' => 'dossiq', 'schema' => 'case', 'mapping' => null]], payload: ['title' => 'Concept'], submitter: new FormSubmitter(subject: $this->user(uid: 'alice'))));
+		$register = new Register();
+		$register->setId(10);
+		$register->setSlug('dossiq');
+
+		$this->assertTrue($this->service->isOwnerOfDraft(destination: ['register' => $register, 'schema' => $this->schemaBySlug['case']], submitter: new FormSubmitter(subject: $this->user(uid: 'alice'), draftId: $draft['id'])));
+	}//end testADestinationGivenAsEntitiesIsUsedAsGiven()
 
 	/**
 	 * Spec scenario: the response carries the listener-computed fields, and only marked ones.
@@ -498,6 +597,8 @@ class FormSubmitServiceTest extends TestCase {
 
 	/**
 	 * Spec scenario: a schema without hard validation is still validated, and nothing is created.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	public function testASchemaWithoutHardValidationIsStillValidated(): void {
 		$this->assertFalse($this->schemaBySlug['case']->getHardValidation());
@@ -516,6 +617,8 @@ class FormSubmitServiceTest extends TestCase {
 
 	/**
 	 * Spec scenario: a repeated idempotency key repeats the answer and creates nothing.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-repeated-idempotency-key-must-repeat-the-first-answer-or-be-refused
 	 */
 	public function testARepeatedIdempotencyKeyRepeatsTheAnswer(): void {
 		$first = $this->service->submit(submission: new FormSubmission(writes: [array_merge(['register' => 'dossiq', 'schema' => 'case'], ['mapping' => null])], payload: ['title' => 'a', 'caseType' => 'b'], submitter: new FormSubmitter(scope: 'form-1')), idempotencyKey: 'k1');
@@ -624,6 +727,8 @@ class FormSubmitServiceTest extends TestCase {
 
 	/**
 	 * Spec scenario: a refused second write deletes the first, and the answer names the contact finding.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-writing-several-objects-must-commit-all-or-none
 	 */
 	public function testARefusedSecondWriteDeletesTheFirst(): void {
 		$this->refuseSave['contact'] = new CustomValidationException(
@@ -791,7 +896,7 @@ class FormSubmitServiceTest extends TestCase {
 	/**
 	 * Spec scenario: a draft without required data is saved, in status draft, with no receipt.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
+	 * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
 	 */
 	public function testADraftWithoutRequiredDataIsSaved(): void {
 		$user = $this->user(uid: 'alice');
@@ -829,6 +934,8 @@ class FormSubmitServiceTest extends TestCase {
 
 	/**
 	 * Spec scenario: a type-invalid draft is refused and nothing is stored.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
 	 */
 	public function testATypeInvalidDraftIsRefused(): void {
 		try {
@@ -857,6 +964,8 @@ class FormSubmitServiceTest extends TestCase {
 
 	/**
 	 * Spec scenario: leaving draft runs full validation and stamps receipt.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-leave-draft-only-through-a-submit-or-its-owners-activation
 	 */
 	public function testLeavingDraftRunsFullValidationAndStampsReceipt(): void {
 		$user = $this->user(uid: 'alice');
@@ -898,6 +1007,41 @@ class FormSubmitServiceTest extends TestCase {
 	}//end testAnIncompleteDraftCannotLeaveDraft()
 
 	/**
+	 * A draft is one object: a form that writes several cannot leave draft in one step, and the draft stays a draft.
+	 */
+	public function testAFormWithSeveralWritesCannotLeaveDraft(): void {
+		$user = $this->user(uid: 'alice');
+		$draft = $this->service->saveDraft(submission: new FormSubmission(writes: [array_merge(['register' => 'dossiq', 'schema' => 'case'], ['mapping' => null])], payload: ['title' => 'Half af'], submitter: new FormSubmitter(subject: $user)));
+
+		try {
+			$this->service->submit(submission: new FormSubmission(writes: $this->organisationThenContact(), payload: ['naam' => 'Groenwerk', 'mail' => 'info@groenwerk.example'], submitter: new FormSubmitter(subject: $user, draftId: $draft['id'])));
+			$this->fail('Several writes left draft.');
+		} catch (FormSubmitRefusedException $refused) {
+			$this->assertSame(422, $refused->getStatus());
+			$this->assertStringContainsString('cannot leave draft in one step', $refused->getMessage());
+		}
+
+		$this->assertCount(1, $this->saves);
+		$this->assertTrue($this->stored[$draft['id']]->isDraft());
+		$this->assertSame([], $this->dispatched);
+	}//end testAFormWithSeveralWritesCannotLeaveDraft()
+
+	/**
+	 * A form that names no write has no destination: a 404, and nothing is saved.
+	 */
+	public function testAFormWithoutAWriteHasNoDestination(): void {
+		try {
+			$this->service->submit(submission: new FormSubmission(writes: [], payload: ['title' => 'a'], submitter: new FormSubmitter()));
+			$this->fail('A form without a write was accepted.');
+		} catch (FormSubmitRefusedException $refused) {
+			$this->assertSame(404, $refused->getStatus());
+			$this->assertSame('This form has no destination.', $refused->getMessage());
+		}
+
+		$this->assertSame([], $this->saves);
+	}//end testAFormWithoutAWriteHasNoDestination()
+
+	/**
 	 * A draft id that is not a draft, or not found under the subject's RBAC, is a 404.
 	 */
 	public function testAnUnknownDraftIsA404(): void {
@@ -916,7 +1060,7 @@ class FormSubmitServiceTest extends TestCase {
 	/**
 	 * Spec scenario: a portal subject saves, reads, finds and sends its own draft (decision 195).
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
 	 */
 	public function testAPortalSubjectSavesReadsFindsAndSendsItsOwnDraft(): void {
 		$destination = ['register' => 'dossiq', 'schema' => 'case'];
@@ -956,7 +1100,9 @@ class FormSubmitServiceTest extends TestCase {
 	 * The owner assertion authorises the draft, as it authorises its update and
 	 * its send; the destination schema does not have to allow public create.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#requirement-the-owner-assertion-must-authorise-a-drafts-writes-in-process-only
 	 */
 	public function testAScopeOwnedDraftStartsWhereThePublicMayNotCreate(): void {
 		$this->publicCreateRefused = true;
@@ -982,7 +1128,7 @@ class FormSubmitServiceTest extends TestCase {
 	 * owner asserted on a fresh submit changes nothing (it names a draft's
 	 * owner, and there is no draft), and nobody at all saves no draft (401).
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
 	 */
 	public function testWithoutAnOwnedDraftThePublicCreateRuleStillDecides(): void {
 		$this->publicCreateRefused = true;
@@ -1012,7 +1158,8 @@ class FormSubmitServiceTest extends TestCase {
 	/**
 	 * Spec scenario: anyone else gets 404, whether another portal subject or a signed-in user.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+	 * @spec openspec/specs/form-destination/spec.md#scenario-anyone-else-gets-404
 	 */
 	public function testAnyoneElseGets404OnAPortalDraft(): void {
 		$destination = ['register' => 'dossiq', 'schema' => 'case'];
@@ -1070,7 +1217,7 @@ class FormSubmitServiceTest extends TestCase {
 	 * the id filter removed: the second save then carries `id` and the stored
 	 * draft of subject 1 is the one the fake updates.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
 	 */
 	public function testAPayloadIdNeverPicksTheUuidOfADraftSave(): void {
 		$destination = ['register' => 'dossiq', 'schema' => 'case'];
@@ -1093,7 +1240,7 @@ class FormSubmitServiceTest extends TestCase {
 	 * `@self.id`, are held to the same rule: the submit never names an
 	 * existing object, the draft id is the only way to.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	public function testAPayloadIdNeverPicksTheUuidOfASubmit(): void {
 		$destination = ['register' => 'dossiq', 'schema' => 'case'];
@@ -1114,6 +1261,27 @@ class FormSubmitServiceTest extends TestCase {
 	}//end testAPayloadIdNeverPicksTheUuidOfASubmit()
 
 	/**
+	 * A uuid the caller stamps for a named write is the uuid that write is stored under; other writes get their own.
+	 *
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-repeated-items-may-hang-under-one-bundle-and-must-commit-and-retry-per-item-req-fjr-010
+	 */
+	public function testAStampedUuidIsTheUuidOfItsWriteOnly(): void {
+		$destination = ['register' => 'dossiq', 'schema' => 'case', 'mapping' => null];
+		$this->service->submit(
+			submission: new FormSubmission(
+				writes: [array_merge($destination, ['as' => 'first']), array_merge($destination, ['as' => 'second'])],
+				payload: ['title' => 'a', 'caseType' => 'b'],
+				submitter: new FormSubmitter(subject: null),
+				uuids: ['second' => '0d6f1a2b-3c4d-8e5f-9a6b-7c8d9e0f1a2b']
+			)
+		);
+
+		$this->assertCount(2, $this->saves);
+		$this->assertNull($this->saves[0]['uuid']);
+		$this->assertSame('0d6f1a2b-3c4d-8e5f-9a6b-7c8d9e0f1a2b', $this->saves[1]['uuid']);
+	}//end testAStampedUuidIsTheUuidOfItsWriteOnly()
+
+	/**
 	 * Two requests on one draft: the one that finds it already sent is refused and announces nothing.
 	 *
 	 * The first request's save leaves draft between the second one's "is it
@@ -1121,7 +1289,7 @@ class FormSubmitServiceTest extends TestCase {
 	 * write (an allowance for an object that is no longer a draft), so no
 	 * second `ObjectCreatedEvent` goes out.
 	 *
-	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
+	 * @spec openspec/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
 	 */
 	public function testALostRaceToLeaveDraftAnnouncesNothing(): void {
 		$destination = ['register' => 'dossiq', 'schema' => 'case'];
@@ -1148,7 +1316,7 @@ class FormSubmitServiceTest extends TestCase {
 	 * returned an object that was already `active`; goes red without the
 	 * check on the allowance after the write.
 	 *
-	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
+	 * @spec openspec/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
 	 */
 	public function testASaveThatDidNotUseThePromotionAnnouncesNothing(): void {
 		$destination = ['register' => 'dossiq', 'schema' => 'case'];
@@ -1171,7 +1339,7 @@ class FormSubmitServiceTest extends TestCase {
 	 *
 	 * A refused draft save keeps the token for the retry, as a refused submit does. Goes red without the claim.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
+	 * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
 	 */
 	public function testADraftSaveClaimsItsUploadTokens(): void {
 		$path = (string)tempnam(sys_get_temp_dir(), 'or-submit-upload');
@@ -1232,7 +1400,7 @@ class FormSubmitServiceTest extends TestCase {
 	 * Goes red without the claimed-by-this-draft record: the second save then
 	 * materialises a deleted token and is refused as unknown.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+	 * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
 	 */
 	public function testAnAutosaveWithTheTokenItsDraftAlreadyClaimedIsAccepted(): void {
 		$token = $this->bijlageToken();
@@ -1250,7 +1418,7 @@ class FormSubmitServiceTest extends TestCase {
 	/**
 	 * A token another draft claimed stays unknown to this one.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+	 * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
 	 */
 	public function testATokenAnotherDraftClaimedIsStillRefused(): void {
 		$token = $this->bijlageToken();
@@ -1271,7 +1439,7 @@ class FormSubmitServiceTest extends TestCase {
 	 * The cascade takes a nested `id` (or `@self.id`) as the uuid of an
 	 * existing object and updates it. Goes red without withoutNestedIdentity().
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	public function testANestedCascadeObjectNeverNamesAnExistingObject(): void {
 		$case = $this->schemaBySlug['case'];

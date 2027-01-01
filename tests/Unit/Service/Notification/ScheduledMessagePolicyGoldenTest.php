@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md
+ * @spec openspec/specs/integration-message-dispatch/spec.md
  */
 
 declare(strict_types=1);
@@ -24,6 +24,9 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessagePolicy;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Notifications\Service\Notification\ClaimAttempt;
 
@@ -31,10 +34,9 @@ use OCA\OpenRegister\Notifications\Service\Notification\ClaimAttempt;
  * Runs every public decision of the policy over a fixed table of rows at a
  * fixed moment (every timestamp carries an explicit offset, so neither
  * today's date nor the default timezone matters) and compares the answers.
- *
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessagePolicy
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\ClaimAttempt
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessagePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ClaimAttempt::class)]
 final class ScheduledMessagePolicyGoldenTest extends TestCase {
 
 	/**
@@ -82,9 +84,8 @@ final class ScheduledMessagePolicyGoldenTest extends TestCase {
 	 * @param bool                 $due       Recorded dueness.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider rows
 	 */
+	#[DataProvider('rows')]
 	public function testClaimableAndDue(array $message, bool $claimable, bool $due): void {
 		$policy = new ScheduledMessagePolicy();
 		$this->assertSame($claimable, $policy->isClaimable($message, self::now()));

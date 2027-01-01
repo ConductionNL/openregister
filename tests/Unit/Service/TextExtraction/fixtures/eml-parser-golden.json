@@ -3,13 +3,17 @@
         "structure": {
             "headers": {
                 "from": null,
+                "fromName": null,
                 "to": [
-                    "john@example.com"
+                    "john@example.com",
+                    "jane@example.com",
+                    "e@x.org"
                 ],
                 "cc": [
-                    "a",
-                    "b@example.com"
+                    "a,b@example.com",
+                    "plain"
                 ],
+                "replyTo": null,
                 "subject": null,
                 "date": null,
                 "messageId": null,
@@ -29,10 +33,12 @@
         "structure": {
             "headers": {
                 "from": null,
+                "fromName": null,
                 "to": [],
                 "cc": [
                     "one@example.com"
                 ],
+                "replyTo": null,
                 "subject": null,
                 "date": null,
                 "messageId": null,
@@ -52,10 +58,12 @@
         "structure": {
             "headers": {
                 "from": null,
+                "fromName": null,
                 "to": [
                     "\"open, quote <q@example.com>\""
                 ],
                 "cc": [],
+                "replyTo": null,
                 "subject": null,
                 "date": null,
                 "messageId": null,
@@ -75,8 +83,10 @@
         "structure": {
             "headers": {
                 "from": null,
+                "fromName": null,
                 "to": [],
                 "cc": [],
+                "replyTo": null,
                 "subject": "alt",
                 "date": null,
                 "messageId": null,
@@ -99,8 +109,10 @@
         "structure": {
             "headers": {
                 "from": null,
+                "fromName": null,
                 "to": [],
                 "cc": [],
+                "replyTo": null,
                 "subject": "mixed",
                 "date": null,
                 "messageId": null,
@@ -210,7 +222,7 @@
                 "extra": "x"
             },
             "body": {
-                "plainText": "caf\ufffd cr\ufffdme",
+                "plainText": "caf� cr�me",
                 "html": "<p>ignored</p>"
             },
             "attachments": []
@@ -233,24 +245,24 @@
             },
             "body": {
                 "plainText": "",
-                "html": "<p>caf\ufffd</p>"
+                "html": "<p>caf�</p>"
             },
             "attachments": []
         },
         "flat": {
             "returned": "\"To: x@y, z@w\\nSubject: 0\\nDate: yesterday-ish\\n\\ncaf\\u00e9\""
         },
-        "warnings": [
-            "2: Array to string conversion"
-        ],
+        "warnings": [],
         "log": []
     },
     "date-garbage": {
         "structure": {
             "headers": {
                 "from": null,
+                "fromName": null,
                 "to": [],
                 "cc": [],
+                "replyTo": null,
                 "subject": null,
                 "date": null,
                 "messageId": null,
@@ -273,8 +285,10 @@
         "structure": {
             "headers": {
                 "from": null,
+                "fromName": null,
                 "to": [],
                 "cc": [],
+                "replyTo": null,
                 "subject": null,
                 "date": {
                     "date": "2026-05-11 14:00:00.000000",
@@ -298,8 +312,10 @@
         "structure": {
             "headers": {
                 "from": null,
+                "fromName": null,
                 "to": [],
                 "cc": [],
+                "replyTo": null,
                 "subject": null,
                 "date": {
                     "date": "0026-05-11 14:00:00.000000",
@@ -323,8 +339,10 @@
         "structure": {
             "headers": {
                 "from": null,
+                "fromName": null,
                 "to": [],
                 "cc": [],
+                "replyTo": null,
                 "subject": null,
                 "date": {
                     "date": "2026-05-11 14:00:00.000000",
@@ -348,8 +366,10 @@
         "structure": {
             "headers": {
                 "from": null,
+                "fromName": null,
                 "to": [],
                 "cc": [],
+                "replyTo": null,
                 "subject": null,
                 "date": {
                     "date": "2026-05-11 14:00:00.000000",
@@ -373,8 +393,10 @@
         "structure": {
             "headers": {
                 "from": null,
+                "fromName": null,
                 "to": [],
                 "cc": [],
+                "replyTo": null,
                 "subject": "empty",
                 "date": null,
                 "messageId": null,
@@ -407,8 +429,10 @@
         "structure": {
             "headers": {
                 "from": null,
+                "fromName": null,
                 "to": [],
                 "cc": [],
+                "replyTo": null,
                 "subject": "from file",
                 "date": null,
                 "messageId": null,
@@ -431,8 +455,10 @@
         "structure": {
             "headers": {
                 "from": "alice@example.com",
+                "fromName": "Alice",
                 "to": [],
                 "cc": [],
+                "replyTo": null,
                 "subject": null,
                 "date": null,
                 "messageId": null,
@@ -446,7 +472,7 @@
             "attachments": []
         },
         "flat": {
-            "returned": "\"From: alice@example.com\\n\\nBody text.\\r\""
+            "returned": "\"From: Alice <alice@example.com>\\n\\nBody text.\\r\""
         },
         "warnings": [],
         "log": []
@@ -455,8 +481,10 @@
         "structure": {
             "headers": {
                 "from": null,
+                "fromName": null,
                 "to": [],
                 "cc": [],
+                "replyTo": null,
                 "subject": "Hello",
                 "date": null,
                 "messageId": null,
@@ -479,10 +507,12 @@
         "structure": {
             "headers": {
                 "from": null,
+                "fromName": null,
                 "to": [
                     "bob@example.com"
                 ],
                 "cc": [],
+                "replyTo": null,
                 "subject": null,
                 "date": null,
                 "messageId": null,
@@ -498,17 +528,17 @@
         "flat": {
             "returned": "\"To: bob@example.com\\n\\nBody text.\\r\""
         },
-        "warnings": [
-            "2: Array to string conversion"
-        ],
+        "warnings": [],
         "log": []
     },
     "headers-with-date": {
         "structure": {
             "headers": {
                 "from": null,
+                "fromName": null,
                 "to": [],
                 "cc": [],
+                "replyTo": null,
                 "subject": "d",
                 "date": {
                     "date": "2026-05-11 14:00:00.000000",
@@ -526,7 +556,7 @@
             "attachments": []
         },
         "flat": {
-            "threw": "Error: Object of class DateTimeImmutable could not be converted to string"
+            "returned": "\"Subject: d\\nDate: 2026-05-11T14:00:00+02:00\\n\\nBody text.\\r\""
         },
         "warnings": [],
         "log": []
@@ -535,8 +565,10 @@
         "structure": {
             "headers": {
                 "from": null,
+                "fromName": null,
                 "to": [],
                 "cc": [],
+                "replyTo": null,
                 "subject": "h",
                 "date": null,
                 "messageId": null,
@@ -559,8 +591,10 @@
         "structure": {
             "headers": {
                 "from": null,
+                "fromName": null,
                 "to": [],
                 "cc": [],
+                "replyTo": null,
                 "subject": "level 1",
                 "date": null,
                 "messageId": null,
@@ -581,8 +615,10 @@
                     "nestedEml": {
                         "headers": {
                             "from": "inner@example.com",
+                            "fromName": null,
                             "to": [],
                             "cc": [],
+                            "replyTo": null,
                             "subject": "level 0",
                             "date": null,
                             "messageId": null,
@@ -608,8 +644,10 @@
         "structure": {
             "headers": {
                 "from": null,
+                "fromName": null,
                 "to": [],
                 "cc": [],
+                "replyTo": null,
                 "subject": "level 5",
                 "date": null,
                 "messageId": null,
@@ -630,8 +668,10 @@
                     "nestedEml": {
                         "headers": {
                             "from": null,
+                            "fromName": null,
                             "to": [],
                             "cc": [],
+                            "replyTo": null,
                             "subject": "level 4",
                             "date": null,
                             "messageId": null,
@@ -652,8 +692,10 @@
                                 "nestedEml": {
                                     "headers": {
                                         "from": null,
+                                        "fromName": null,
                                         "to": [],
                                         "cc": [],
+                                        "replyTo": null,
                                         "subject": "level 3",
                                         "date": null,
                                         "messageId": null,
@@ -674,8 +716,10 @@
                                             "nestedEml": {
                                                 "headers": {
                                                     "from": null,
+                                                    "fromName": null,
                                                     "to": [],
                                                     "cc": [],
+                                                    "replyTo": null,
                                                     "subject": "level 2",
                                                     "date": null,
                                                     "messageId": null,
@@ -718,8 +762,10 @@
         "structure": {
             "headers": {
                 "from": null,
+                "fromName": null,
                 "to": [],
                 "cc": [],
+                "replyTo": null,
                 "subject": "mixed",
                 "date": null,
                 "messageId": null,
@@ -751,8 +797,10 @@
         "structure": {
             "headers": {
                 "from": null,
+                "fromName": null,
                 "to": [],
                 "cc": [],
+                "replyTo": null,
                 "subject": "level 2",
                 "date": null,
                 "messageId": null,

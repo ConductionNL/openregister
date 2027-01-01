@@ -11,12 +11,13 @@ declare(strict_types=1);
  * @license  EUPL-1.2
  */
 
-namespace Unit\Service\Edepot;
+namespace OCA\OpenRegister\Tests\Unit\Service\Edepot;
 
 use DateTime;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\TrailQueryInterface;
 use OCA\OpenRegister\Service\Edepot\MdtoEventMapper;
 use OCA\OpenRegister\Tests\Support\AuditTrailListing;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -161,6 +162,15 @@ class MdtoEventMapperTest extends TestCase {
 	}
 
 	/**
+	 * The event history is read through the Core trail-query port, not the audit mapper type.
+	 */
+	public function testReadsTheTrailThroughTheCorePort(): void {
+		$property = new \ReflectionProperty(MdtoEventMapper::class, 'auditTrailMapper');
+
+		$this->assertSame(TrailQueryInterface::class, (string)$property->getType());
+	}
+
+	/**
 	 * Build an AuditTrail row.
 	 *
 	 * @param int $id The row id.
@@ -187,12 +197,9 @@ class MdtoEventMapperTest extends TestCase {
 	 *
 	 * @return ObjectEntity&MockObject The mock.
 	 */
-	private function objectEntity(?string $uuid): ObjectEntity&MockObject {
-		$object = $this->getMockBuilder(ObjectEntity::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['getUuid'])
-			->getMock();
-		$object->method('getUuid')->willReturn($uuid);
+	private function objectEntity(?string $uuid): ObjectEntity {
+		$object = new ObjectEntity();
+		$object->setUuid($uuid);
 
 		return $object;
 	}

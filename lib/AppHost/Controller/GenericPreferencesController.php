@@ -13,7 +13,7 @@
  * copies (pipelinq, decidesk, procest, opencatalogi, …):
  *   - `getPreference($key)`  → `{value: string|null}` for the current user.
  *   - `setPreference($key, $value='')` → store, or delete when `$value === ''`.
- *   - keys are sanitised to `[a-z0-9-]{0,64}` and stored under the `pref_`
+ *   - keys are sanitised to `[a-z0-9-]{0,59}` (64 with the prefix, Nextcloud's key limit) and stored under the `pref_`
  *     namespace, so a caller can never reach arbitrary IConfig user values.
  *
  * The controller's `$appName` is the leaf app id, supplied by the leaf's alias
@@ -47,6 +47,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\AppHost\Controller;
 
+use OCA\OpenRegister\AppHost\Controller\Support\UserPreference;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -126,15 +127,26 @@ class GenericPreferencesController extends Controller {
 			return new JSONResponse(data: ['value' => null]);
 		}
 
+		$this->storeValue(user: $user, preference: new UserPreference(safeKey: $safeKey, value: $value));
+		return new JSONResponse(data: ['value' => $value]);
+	}//end setPreference()
+
+	/**
+	 * Store the user's value for a preference.
+	 *
+	 * @param IUser          $user       The current user.
+	 * @param UserPreference $preference The sanitised key and the value to store.
+	 *
+	 * @return void
+	 */
+	private function storeValue(IUser $user, UserPreference $preference): void {
 		$this->config->setUserValue(
 			userId: $user->getUID(),
 			appName: $this->appName,
-			key: 'pref_' . $safeKey,
-			value: $value
+			key: 'pref_' . $preference->safeKey,
+			value: $preference->value
 		);
-
-		return new JSONResponse(data: ['value' => $value]);
-	}//end setPreference()
+	}//end storeValue()
 
 	/**
 	 * The refusal of a preference call: 401 when anonymous, 400 on an invalid key.
@@ -206,6 +218,8 @@ class GenericPreferencesController extends Controller {
 	 */
 	private function sanitizeKey(string $key): string {
 		$safe = preg_replace(pattern: '/[^a-z0-9-]/', replacement: '', subject: strtolower($key));
-		return substr((string)$safe, offset: 0, length: 64);
+		// Nextcloud refuses a user-config key longer than 64 characters (InvalidArgumentException, a 500),
+		// and the stored key is 'pref_' + this one: keep 64 - 5 = 59 so every key reaches the store.
+		return substr((string)$safe, offset: 0, length: 59);
 	}//end sanitizeKey()
 }//end class

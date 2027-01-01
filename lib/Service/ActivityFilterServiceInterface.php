@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ActivityEntriesOptions;
+
 /**
  * The methods of ActivityFilterService that callers outside the Service component use.
  */
@@ -44,7 +46,7 @@ interface ActivityFilterServiceInterface {
 	 *
 	 * @return array{results: array<int,array<string,mixed>>, total: int, nextCursor: ?int}
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @spec openspec/specs/integration-activity/spec.md
 	 */
 	public function getActivityEntries(ActivityFilter $filter, ActivityEntriesOptions $options): array;
 

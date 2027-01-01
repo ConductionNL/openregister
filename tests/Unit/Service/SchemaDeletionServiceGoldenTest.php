@@ -26,9 +26,9 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Service\TableDeletionOptions;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
@@ -38,46 +38,51 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\ArchivalImmutableException;
 use OCA\OpenRegister\Exception\LockedException;
 use OCA\OpenRegister\Service\SchemaDeletionService;
+use OCA\OpenRegister\Service\SchemaDefinitionMappers;
 use OCA\OpenRegister\Service\SchemaDeletionStores;
+use OCA\OpenRegister\Service\SchemaObjectPorts;
 use OCA\OpenRegister\Service\SchemaTeardownOverride;
 use OCA\OpenRegister\Tests\Support\AuditTrailEvents;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IFunctionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionProperty;
 use RuntimeException;
 use Throwable;
 
-/**
- * @covers \OCA\OpenRegister\Service\SchemaDeletionService
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Exception\LockedException
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Service\Object\FileWriteGuard
- * @uses \OCA\OpenRegister\Service\SchemaCascade
- * @uses \OCA\OpenRegister\Service\SchemaDeletionStores
- * @uses \OCA\OpenRegister\Service\SchemaTeardownGuard
- * @uses \OCA\OpenRegister\Service\SchemaTeardownOverride
- * @uses \OCA\OpenRegister\Service\TableDeletionOptions
- * @uses \OCA\OpenRegister\Service\TableDeletionRun
- * @uses \OCA\OpenRegister\Service\WholeTableRows
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Exception\ArchivalImmutableException
- */
+#[CoversClass(\OCA\OpenRegister\Service\SchemaDeletionService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[CoversClass(\OCA\OpenRegister\Service\WholeTableRowLock::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\LockedException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\FileWriteGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaCascade::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaDeletionStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaTeardownGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaTeardownOverride::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TableDeletionOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TableDeletionRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WholeTableRows::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ArchivalImmutableException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaDefinitionMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaObjectPorts::class)]
 final class SchemaDeletionServiceGoldenTest extends TestCase {
 
 	/**
@@ -161,7 +166,7 @@ final class SchemaDeletionServiceGoldenTest extends TestCase {
 		$db->method('tableExists')->willReturnCallback(fn (string $t): bool => isset($this->rawCounts[$t]));
 		$db->method('getQueryBuilder')->willReturnCallback(fn () => $this->countQuery());
 
-		$magic = $this->createMock(MagicMapperInterface::class);
+		$magic = $this->createMock(MagicMapper::class);
 		$magic->method('getAllRegisterSchemaPairs')->willReturnCallback(fn () => $this->pairs);
 		$magic->method('tableExistsForRegisterSchema')->willReturnCallback(
 			fn (Register $r, Schema $s): bool => isset($this->rows[$r->getId() . '_' . $s->getId()])
@@ -171,13 +176,19 @@ final class SchemaDeletionServiceGoldenTest extends TestCase {
 			$this->trace[] = 'findAll ' . $register->getId() . '_' . $schema->getId() . ' ' . $offset . ' ' . json_encode($filters);
 			return ($offset === 0 ? ($this->rows[$register->getId() . '_' . $schema->getId()] ?? []) : []);
 		});
-		$magic->method('deleteObjectsBySchema')->willReturnCallback(function (Register $register, Schema $schema, bool $hardDelete): int {
-			$key = $register->getId() . '_' . $schema->getId();
+		$deleteAllIn = function (RegisterSchema $table, bool $hardDelete): int {
+			$register = $table->register;
+			$schema   = $table->schema;
+$key = $register->getId() . '_' . $schema->getId();
 			$this->trace[] = 'deleteObjects ' . $key . ' ' . ($hardDelete ? 'hard' : 'soft');
 			return count($this->rows[$key] ?? []);
-		});
-		$magic->method('countObjectsInRegisterSchemaTable')->willReturnCallback(function (array $query, Register $register, Schema $schema): int {
-			$key = $register->getId() . '_' . $schema->getId();
+		};
+		$magic->method('softDeleteAllIn')->willReturnCallback(static fn (RegisterSchema $table): int => $deleteAllIn($table, false));
+		$magic->method('hardDeleteAllIn')->willReturnCallback(static fn (RegisterSchema $table): int => $deleteAllIn($table, true));
+		$magic->method('countIn')->willReturnCallback(function (RegisterSchema $table, array $query): int {
+			$register = $table->register;
+			$schema   = $table->schema;
+$key = $register->getId() . '_' . $schema->getId();
 			$this->trace[] = 'count ' . $key . ' ' . json_encode($query);
 			if (in_array($key, $this->uncountable, true) === true) {
 				throw new RuntimeException('unreadable');
@@ -215,12 +226,11 @@ final class SchemaDeletionServiceGoldenTest extends TestCase {
 			return $entity;
 		});
 
-		$audit = $this->createMock(AuditTrailMapperInterface::class);
-		$audit->method('recordObjectEvent')->willReturnCallback(AuditTrailEvents::positional(function ($object, $action, $context = []) {
+		$audit = $this->createMock(AuditTrailMapper::class);
+		$audit->method('writeObjectEvent')->willReturnCallback(AuditTrailEvents::positional(function ($object, $action, $context = []) {
 			$this->trace[] = 'audit ' . $action . ' ' . $object->getUuid();
 			unset($context['snapshot']);
 			$this->audits[] = [$action, $object->getUuid(), $context];
-			return new AuditTrail();
 		}));
 
 		$logger = $this->createMock(LoggerInterface::class);
@@ -231,7 +241,7 @@ final class SchemaDeletionServiceGoldenTest extends TestCase {
 			});
 		}
 
-		return new SchemaDeletionService($db, new SchemaDeletionStores(new \OCA\OpenRegister\Db\SchemaCatalog(registers: $registers, schemas: $schemas, tables: $magic), $audit), $logger);
+		return \OCA\OpenRegister\Tests\Unit\Service\Support\SchemaDeletionServices::make($db, new SchemaDeletionStores(objects: new SchemaObjectPorts(tables: $magic, reader: $magic, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess()), definitions: new SchemaDefinitionMappers(registerMapper: $registers, schemaMapper: $schemas), auditTrailMapper: $audit), $logger);
 	}//end service()
 
 	/**

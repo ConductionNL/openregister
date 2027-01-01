@@ -19,14 +19,14 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+ * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
-use OCA\OpenRegister\Service\Flow\FlowNodeRightsGuardInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowNodeRightsListInterface;
 use OCA\OpenRegister\Service\OpenRegisterActionAuthService;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
@@ -40,11 +40,11 @@ class InitializeFlowNodeRights implements IRepairStep {
 	/**
 	 * Constructor.
 	 *
-	 * @param FlowNodeRightsGuardInterface  $nodeRights The rights the registered steps declare.
+	 * @param FlowNodeRightsListInterface  $nodeRights The rights the registered steps declare.
 	 * @param OpenRegisterActionAuthService $actionAuth The action matrix.
 	 */
 	public function __construct(
-		private readonly FlowNodeRightsGuardInterface $nodeRights,
+		private readonly FlowNodeRightsListInterface $nodeRights,
 		private readonly OpenRegisterActionAuthService $actionAuth,
 	) {
 	}//end __construct()
@@ -54,8 +54,9 @@ class InitializeFlowNodeRights implements IRepairStep {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Add the rights flow steps declare to the openregister action matrix';
 	}//end getName()
@@ -67,8 +68,9 @@ class InitializeFlowNodeRights implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$declared = array_fill_keys(array_keys($this->nodeRights->nodeRights()), ['admin']);

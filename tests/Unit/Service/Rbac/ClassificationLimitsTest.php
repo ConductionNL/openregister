@@ -10,14 +10,16 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Service\Rbac\ClassificationLimits;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Ceilings refuse a scope outright; the floor refuses a lowering write.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\ClassificationLimits
- * @uses   \OCA\OpenRegister\Service\Rbac\ClassificationScale
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ClassificationLimits::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationScale::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ClassificationLimitsTest extends TestCase {
 
 	public function testACeilingRefusesItsScopeAtOrAboveTheLevel(): void {
@@ -43,5 +45,10 @@ final class ClassificationLimitsTest extends TestCase {
 		$this->assertNull($scale->belowFloor('openbaar', 'unknown'), 'an unknown floor refuses nothing');
 		$this->assertNull($scale->belowFloor('bogus', 'geheim'), 'an unknown request ranks most restrictive');
 		$this->assertNull(ClassificationLimits::fromBlock(ClassificationScaleTest::zgw(), [])->floor());
+	}
+
+	public function testItKeepsTheScaleItPlacesLevelsOn(): void {
+		$scale = ClassificationScaleTest::zgw();
+		$this->assertSame($scale, ClassificationLimits::fromBlock($scale, [])->scale);
 	}
 }

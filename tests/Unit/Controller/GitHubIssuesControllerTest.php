@@ -49,6 +49,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -58,21 +60,25 @@ use ReflectionMethod;
  *
  * @package OCA\OpenRegister\Tests\Unit\Controller
  *
- * @covers \OCA\OpenRegister\Controller\GitHubIssuesController
- * @uses \OCA\OpenRegister\Controller\Support\GitHubIssuesDomain
- * @uses \OCA\OpenRegister\Controller\Support\GitHubIssuesPlatform
- * @uses \OCA\OpenRegister\Controller\Support\GitHubIssuesControllerServices
- * @uses \OCA\OpenRegister\Service\Configuration\GitHubGuards
- * @uses \OCA\OpenRegister\Service\Configuration\GitHubRequestValidator
- * @uses \OCA\OpenRegister\Service\Configuration\RateLimiterService
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Controller\Support\GitHubIssueDraft
- * @uses \OCA\OpenRegister\Controller\Support\GitHubIssueListing
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueSelection
- * @uses \OCA\OpenRegister\Service\Configuration\DistinctKeyBudget
- *
- * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-11
+ * @spec openspec/specs/features-roadmap-menu/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Controller\GitHubIssuesController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GitHubIssuesDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GitHubIssuesPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GitHubIssuesControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubRequestValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\RateLimiterService::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GitHubIssueDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GitHubIssueListing::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\DistinctKeyBudget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueSubmission::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueText::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\GitHubFailureResponses::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\GitHubIssueSubmitter::class)]
 class GitHubIssuesControllerTest extends TestCase {
 	/**
 	 * Placeholder token used in PAT-leak assertions (task 1.11).
@@ -82,7 +88,7 @@ class GitHubIssuesControllerTest extends TestCase {
 	/**
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/specs/github-issue-proxy/spec.md (scenario "Unauthenticated submission")
+	 * @spec openspec/specs/github-issue-proxy/spec.md (scenario "Unauthenticated submission")
 	 */
 	public function testCreateUnauthenticatedReturns401(): void {
 		$controller = $this->buildController(
@@ -97,7 +103,9 @@ class GitHubIssuesControllerTest extends TestCase {
 	/**
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/specs/github-issue-proxy/spec.md (scenario "Title too short")
+	 * @spec openspec/specs/github-issue-proxy/spec.md (scenario "Title too short")
+	 * @spec openspec/specs/github-issue-proxy/spec.md#scenario-title-too-short
+	 * @e2e github-issue-proxy::title-too-short
 	 */
 	public function testCreateRejectsShortTitleWithoutHittingGithub(): void {
 		$handler = $this->createMock(GitHubHandler::class);
@@ -117,7 +125,9 @@ class GitHubIssuesControllerTest extends TestCase {
 	/**
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-16
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
+	 * @spec openspec/specs/github-issue-proxy/spec.md#scenario-invalid-specref-format
+	 * @e2e github-issue-proxy::invalid-specref-format
 	 */
 	public function testCreateRejectsInvalidSpecRefWithoutHittingGithub(): void {
 		$handler = $this->createMock(GitHubHandler::class);
@@ -140,9 +150,32 @@ class GitHubIssuesControllerTest extends TestCase {
 	}//end testCreateRejectsInvalidSpecRefWithoutHittingGithub()
 
 	/**
+	 * A listing without a `repo` query parameter is refused before GitHub is asked.
+	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-14
+	 * @spec openspec/specs/github-issue-proxy/spec.md#scenario-missing-repo-parameter
+	 * @e2e github-issue-proxy::missing-repo-parameter
+	 */
+	public function testAListingWithoutARepoIsAnswered400RepoRequired(): void {
+		$handler = $this->createMock(GitHubHandler::class);
+		$handler->expects($this->never())->method($this->anything());
+
+		$controller = $this->buildController(
+			requestParams: ['state' => 'open'],
+			currentUser: 'alice',
+			handler: $handler
+		);
+
+		$response = $controller->index();
+		$this->assertEquals(400, $response->getStatus());
+		$this->assertEquals('repo_required', $this->errorCode(response: $response));
+	}//end testAListingWithoutARepoIsAnswered400RepoRequired()
+
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function testCreateRejectsCrossRepoWhenAllowlistSet(): void {
 		$handler = $this->createMock(GitHubHandler::class);
@@ -167,7 +200,7 @@ class GitHubIssuesControllerTest extends TestCase {
 	/**
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-21
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function testFeatureDisabledShortCircuitsBothEndpoints(): void {
 		$handler = $this->createMock(GitHubHandler::class);
@@ -204,8 +237,8 @@ class GitHubIssuesControllerTest extends TestCase {
 	 * smell — this test deliberately uses an obvious placeholder string so a regression
 	 * detected by this assertion is unambiguous.
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-11
-	 * @spec openspec/changes/add-features-roadmap-menu/specs/github-issue-proxy/spec.md (requirement "PAT never leaks")
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
+	 * @spec openspec/specs/github-issue-proxy/spec.md (requirement "PAT never leaks")
 	 */
 	public function testPlaceholderPatNeverLeaksInResponses(): void {
 		// 1. Successful list (cache miss + handler returns sanitized DTO).
@@ -253,8 +286,39 @@ class GitHubIssuesControllerTest extends TestCase {
 	/**
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/specs/github-issue-proxy/spec.md (requirement "Authentication and authorization")
+	 * @spec openspec/specs/github-issue-proxy/spec.md (requirement "Authentication and authorization")
 	 */
+	/**
+	 * A second submission by the same user within the window is a 429 with Retry-After, and reaches GitHub once.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
+	 * @spec openspec/specs/github-issue-proxy/spec.md#scenario-second-submission-within-60-seconds
+	 * @e2e github-issue-proxy::second-submission-within-60-seconds
+	 */
+	public function testASecondSubmissionWithinTheWindowIsRateLimited(): void {
+		$handler = $this->createMock(GitHubHandler::class);
+		$handler->expects($this->once())->method('createIssue')->willReturn(['number' => 12, 'html_url' => 'https://github.com/ConductionNL/openregister/issues/12']);
+
+		$controller = $this->buildController(
+			requestParams: ['repo' => 'ConductionNL/openregister', 'title' => 'Exporteer zaken naar CSV', 'body' => 'Een export van de zakenlijst naar CSV.'],
+			currentUser: 'alice',
+			handler: $handler
+		);
+
+		$first  = $controller->create();
+		$second = $controller->create();
+
+		$this->assertNotSame(429, $first->getStatus());
+		$this->assertSame(429, $second->getStatus());
+		$this->assertSame('rate_limited', $second->getData()['error']);
+		$this->assertIsInt($second->getData()['retry_after']);
+		$this->assertGreaterThan(0, $second->getData()['retry_after']);
+		$this->assertLessThanOrEqual(60, $second->getData()['retry_after']);
+		$this->assertSame((string) $second->getData()['retry_after'], $second->getHeaders()['Retry-After']);
+	}//end testASecondSubmissionWithinTheWindowIsRateLimited()
+
 	public function testGetMethodCarriesNoCSRFRequired(): void {
 		$reflection = new ReflectionMethod(GitHubIssuesController::class, 'index');
 		$attrs = $reflection->getAttributes(NoCSRFRequired::class);
@@ -264,7 +328,7 @@ class GitHubIssuesControllerTest extends TestCase {
 	/**
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/specs/github-issue-proxy/spec.md (requirement "Authentication and authorization")
+	 * @spec openspec/specs/github-issue-proxy/spec.md (requirement "Authentication and authorization")
 	 */
 	public function testPostMethodDoesNotCarryNoCSRFRequired(): void {
 		$reflection = new ReflectionMethod(GitHubIssuesController::class, 'create');
@@ -410,4 +474,27 @@ class GitHubIssuesControllerTest extends TestCase {
 
 		return (string)($data['error'] ?? '');
 	}//end errorCode()
+
+	/**
+	 * With neither a user nor a server token the submission is a 503 with github_pat_not_configured, and the handler is the one that refuses.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/github-issue-proxy/spec.md#scenario-both-pats-absent
+	 * @e2e github-issue-proxy::both-pats-absent
+	 */
+	public function testBothPatsAbsentIsA503(): void {
+		$handler = $this->createMock(GitHubHandler::class);
+		$handler->expects($this->once())->method('createIssue')->willThrowException(new \RuntimeException('github_pat_not_configured'));
+
+		$controller = $this->buildController(
+			requestParams: ['repo' => 'ConductionNL/openregister', 'title' => 'A real title', 'body' => 'A real body — at least ten chars long.'],
+			currentUser: 'alice',
+			handler: $handler
+		);
+
+		$response = $controller->create();
+		$this->assertSame(503, $response->getStatus());
+		$this->assertSame('github_pat_not_configured', $this->errorCode(response: $response));
+	}//end testBothPatsAbsentIsA503()
 }//end class

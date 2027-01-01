@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
 use OCA\OpenRegister\Db\MagicMapper\TableSearch;
 use OCA\OpenRegister\Db\Register;
@@ -69,7 +70,7 @@ class MagicMapperCountInTableTest extends TestCase {
 			}
 		);
 		(new ReflectionProperty(MagicMapper::class, 'logger'))->setValue($mapper, new NullLogger());
-		(new ReflectionProperty(MagicMapper::class, 'searchHandler'))->setValue($mapper, $handler);
+		MagicMapperFields::set('searchHandler', $mapper, $handler);
 
 		return $mapper;
 	}//end mapper()
@@ -116,7 +117,7 @@ class MagicMapperCountInTableTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/list-query-condition-groups/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function testACountWithARefusedConditionTreeFailsLoud(): void {
 		[$register, $schema] = $this->table();

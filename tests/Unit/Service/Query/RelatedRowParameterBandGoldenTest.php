@@ -39,26 +39,28 @@ use OCA\OpenRegister\Service\Query\RelatedRowSource;
 use OCA\OpenRegister\Service\Query\RelatedRowSqlTarget;
 use OCA\OpenRegister\Service\Query\RelatedRowSubquery;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Golden pins: `RelatedRowExistsClause::render()` and `RelatedRowAccess::predicate()`.
- *
- * @covers \OCA\OpenRegister\Service\Query\RelatedRowExistsClause
- * @covers \OCA\OpenRegister\Service\Query\RelatedRowAccess
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Query\PropertyReadGuard
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowFilter
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowInnerRow
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowSource
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowSqlTarget
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowSubquery
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowField
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowBoundCondition
- * @uses \OCA\OpenRegister\Db\MagicMapper\AliasedRows
  */
+#[CoversClass(\OCA\OpenRegister\Service\Query\RelatedRowExistsClause::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Query\RelatedRowAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\PropertyReadGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowInnerRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSqlTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSubquery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowField::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowBoundCondition::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\AliasedRows::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowColumnSql::class)]
 class RelatedRowParameterBandGoldenTest extends TestCase {
 
 	/**
@@ -118,7 +120,7 @@ class RelatedRowParameterBandGoldenTest extends TestCase {
 			'mysql json forward, scalar in, int bound, bool bound' => [
 				new RelatedRowFilter('cp', 'ref', $mixed, RelatedRowFilter::DIRECTION_FORWARD),
 				new RelatedRowSqlTarget(engine: 'mysql', table: 'tbl', outerAlias: 'o'),
-				'EXISTS (SELECT 1 FROM tbl r1 WHERE r1."schema" = :q1_schema AND r1.uuid = JSON_UNQUOTE(JSON_EXTRACT(o.object, \'$.ref\'))'
+				'EXISTS (SELECT 1 FROM tbl r1 WHERE r1.`schema` = :q1_schema AND r1.uuid = JSON_UNQUOTE(JSON_EXTRACT(o.object, \'$.ref\'))'
 				. ' AND r1.deleted IS NULL AND (P) AND JSON_UNQUOTE(JSON_EXTRACT(r1.object, \'$.a\')) IN (:q1_c0_0)'
 				. ' AND (CASE WHEN JSON_UNQUOTE(JSON_EXTRACT(r1.object, \'$.b\')) REGEXP \'^-?[0-9]+(\\.[0-9]+)?$\' THEN CAST(JSON_UNQUOTE(JSON_EXTRACT(r1.object, \'$.b\')) AS DECIMAL(65,30)) > :q1_c1 ELSE FALSE END)'
 				. ' AND JSON_UNQUOTE(JSON_EXTRACT(r1.object, \'$.c\')) = :q1_c2'
@@ -170,7 +172,7 @@ class RelatedRowParameterBandGoldenTest extends TestCase {
 			'in on unknown engine' => [
 				new RelatedRowFilter('cp', 'ref', [['field' => 'x', 'operator' => 'in', 'value' => ['a']]], RelatedRowFilter::DIRECTION_FORWARD),
 				new RelatedRowSqlTarget(engine: 'oracle', table: 'tbl', outerAlias: 'o', storage: 'columns'),
-				'',
+				"No related-row SQL for engine 'oracle'.",
 			],
 			'unknown engine wins over unknown operator on json' => [
 				new RelatedRowFilter('cp', 'ref', [['field' => 'x', 'operator' => 'like', 'value' => '1']]),

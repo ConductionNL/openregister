@@ -22,19 +22,18 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
-use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\ProcessesServiceBindings;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarWriteGuard;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarWriteGuardInterface;
 use OCA\OpenRegister\Service\Quota\ObjectQuotaService;
 use OCA\OpenRegister\Service\Quota\ObjectQuotaServiceInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class C08GuardListenerInterfaceBindingsTest extends TestCase {
 
 	/**
@@ -50,8 +49,8 @@ final class C08GuardListenerInterfaceBindingsTest extends TestCase {
 	 * @var array<class-string, array{class-string, class-string}>
 	 */
 	private const CLASSES = [
-		ObjectQuotaService::class => [ObjectQuotaServiceInterface::class, ContractBindings::class],
-		WorkingCalendarWriteGuard::class => [WorkingCalendarWriteGuardInterface::class, ContractBindings::class],
+		ObjectQuotaService::class => [ObjectQuotaServiceInterface::class, ProcessesServiceBindings::class],
+		WorkingCalendarWriteGuard::class => [WorkingCalendarWriteGuardInterface::class, ProcessesServiceBindings::class],
 	];
 
 	/**
@@ -103,7 +102,7 @@ final class C08GuardListenerInterfaceBindingsTest extends TestCase {
 	#[DataProvider('classes')]
 	public function testTheInterfaceIsBound(string $class): void {
 		[$contract, $registrar] = self::CLASSES[$class];
-		$bindings = constant($registrar . '::BINDINGS');
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
 		$this->assertArrayHasKey($contract, $bindings);
 		$this->assertSame($class, $bindings[$contract]);
 	}//end testTheInterfaceIsBound()

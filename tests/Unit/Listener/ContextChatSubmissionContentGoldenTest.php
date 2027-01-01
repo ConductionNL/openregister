@@ -32,22 +32,24 @@ use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCP\ContextChat\ContentItem;
 use OCP\ContextChat\IContentManager;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * Golden ContentItem of ContextChatSubmissionListener::submitIfEligible().
- *
- * @covers \OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionListener
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Mcp\Listener\ContextChatCandidate
- * @uses \OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionServices
- * @uses \OCA\OpenRegister\Service\Object\GroupRuleRequest
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionListener::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Listener\ContextChatCandidate::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionServices::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Listener\ContextChatTargets::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleRequest::class)]
 class ContextChatSubmissionContentGoldenTest extends TestCase {
 
 	/**
@@ -77,9 +79,8 @@ class ContextChatSubmissionContentGoldenTest extends TestCase {
 
 		return new ContextChatSubmissionListener(
 			new ContextChatSubmissionServices(
-				$container,
+				new \OCA\OpenRegister\Mcp\Listener\ContextChatTargets($container, $this->createMock(IUserManager::class)),
 				$this->createMock(SchemaMapper::class),
-				$this->createMock(IUserManager::class),
 				$this->createMock(LoggerInterface::class),
 			),
 			$permissions,
@@ -142,4 +143,26 @@ class ContextChatSubmissionContentGoldenTest extends TestCase {
 		$this->assertTrue($this->listener()->submitIfEligible($object, $this->schema()));
 		$this->assertSame([], $this->submitted);
 	}//end testObjectWithoutUuidSubmitsNothing()
+
+	/**
+	 * The title is the object's name before its summary; with neither (or
+	 * both empty) it is the object's uuid.
+	 *
+	 * @return void
+	 */
+	public function testTitleFallsFromNameToSummaryToUuid(): void {
+		$titles = [];
+		foreach ([['name' => 'N', 'summary' => 'S'], ['name' => '', 'summary' => 'S'], ['name' => '', 'summary' => '', 'title' => 'T'], ['n' => 4]] as $i => $data) {
+			$object = new ObjectEntity();
+			$object->setUuid('u-' . $i);
+			$object->setSchema('3');
+			$object->setObject($data);
+
+			$this->submitted = [];
+			$this->assertTrue($this->listener()->submitIfEligible($object, $this->schema()));
+			$titles[] = $this->submitted[0][1][0]->title;
+		}
+
+		$this->assertSame(['N', 'S', 'u-2', 'u-3'], $titles);
+	}//end testTitleFallsFromNameToSummaryToUuid()
 }//end class

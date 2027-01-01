@@ -83,6 +83,7 @@ class GitHubGuards implements GitHubGuardsInterface {
 	 * @spec exclude Generic guard-runner combinator — loops guard closures and short-circuits on the first
 	 *              non-null response; carries no policy itself (the individual guards are separately annotated).
 	 */
+	#[\Override]
 	public function runGuards(array $guards): ?JSONResponse {
 		foreach ($guards as $guard) {
 			$response = $guard();
@@ -102,8 +103,9 @@ class GitHubGuards implements GitHubGuardsInterface {
 	 *
 	 * @return JSONResponse|null Null on enabled, 403 `feature_disabled` on disabled.
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-21
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
+	#[\Override]
 	public function enforceFeatureFlag(): ?JSONResponse {
 		$enabled = $this->appConfig->getValueBool('openregister', 'features_roadmap_enabled', true);
 		if ($enabled === true) {
@@ -140,8 +142,9 @@ class GitHubGuards implements GitHubGuardsInterface {
 	 *
 	 * @return JSONResponse|null Null on match, structured 403/200/503 otherwise.
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-14
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
+	#[\Override]
 	public function enforceRepoAllowlist(string $repo, bool $isRead): ?JSONResponse {
 		$allowed = $this->allowedOwners();
 		if ($allowed === []) {
@@ -195,9 +198,10 @@ class GitHubGuards implements GitHubGuardsInterface {
 	 * @return JSONResponse|null Null when within budget, 503 `rate_limiter_unavailable` when no
 	 *                           cache backend exists, 429 `user_rate_limited` when exhausted.
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-19
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-18
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
+	#[\Override]
 	public function enforceGetRateLimit(string $cacheKey): ?JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {

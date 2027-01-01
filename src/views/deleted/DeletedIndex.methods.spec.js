@@ -15,16 +15,44 @@ jest.mock('@nextcloud/l10n', () => ({
 }))
 jest.mock('@nextcloud/vue', () => ({ __esModule: true }))
 jest.mock('@conduction/nextcloud-vue', () => ({ __esModule: true, CnDataTable: {} }))
-jest.mock('vue-material-design-icons/Delete.vue', () => ({ __esModule: true, default: { name: 'Delete' } }))
-jest.mock('vue-material-design-icons/DeleteEmpty.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/FormatListChecks.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/Restore.vue', () => ({ __esModule: true, default: { name: 'Restore' } }))
-jest.mock('../../components/shared/ActionMenu.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('../../components/shared/ListActionsBar.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('../../components/PaginationComponent.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('../../services/menuActions.js', () => ({ refreshAction: () => ({ label: 'Refresh' }) }))
-jest.mock('../../composables/registerSchemaLists.js', () => ({ ensureRegisterAndSchemaLists: jest.fn(() => Promise.resolve()) }))
-jest.mock('../../eventBus.js', () => ({ __esModule: true, default: { on: jest.fn(), off: jest.fn(), emit: jest.fn() } }))
+jest.mock('vue-material-design-icons/Delete.vue', () => ({
+	__esModule: true,
+	default: { name: 'Delete' },
+}))
+jest.mock('vue-material-design-icons/DeleteEmpty.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/FormatListChecks.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/Restore.vue', () => ({
+	__esModule: true,
+	default: { name: 'Restore' },
+}))
+jest.mock('../../components/shared/ActionMenu.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('../../components/shared/ListActionsBar.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('../../components/PaginationComponent.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('../../services/menuActions.js', () => ({
+	refreshAction: () => ({ label: 'Refresh' }),
+}))
+jest.mock('../../composables/registerSchemaLists.js', () => ({
+	ensureRegisterAndSchemaLists: jest.fn(() => Promise.resolve()),
+}))
+jest.mock('../../eventBus.js', () => ({
+	__esModule: true,
+	default: { on: jest.fn(), off: jest.fn(), emit: jest.fn() },
+}))
 jest.mock('../../store/store.js', () => ({
 	deletedStore: {
 		deletedList: [],
@@ -53,7 +81,10 @@ function page(data = {}) {
 		state[name] = fn.bind(state)
 	}
 	for (const [name, getter] of Object.entries(DeletedIndex.computed)) {
-		Object.defineProperty(state, name, { get: getter.bind(state), configurable: true })
+		Object.defineProperty(state, name, {
+			get: getter.bind(state),
+			configurable: true,
+		})
 	}
 	return state
 }
@@ -91,17 +122,29 @@ describe('DeletedIndex computed state', () => {
 	it('names the empty state while loading, when empty, and not at all with items', () => {
 		deletedStore.deletedLoading = true
 		expect(page().emptyContentName).toBe('t:Loading deleted items...')
-		expect(page().emptyContentDescription).toBe('t:Please wait while we fetch your deleted items.')
+		expect(page().emptyContentDescription).toBe(
+			't:Please wait while we fetch your deleted items.',
+		)
 		deletedStore.deletedLoading = false
 		expect(page().emptyContentName).toBe('t:No deleted items found')
-		expect(page().emptyContentDescription).toBe('t:There are no deleted items matching your current filters.')
+		expect(page().emptyContentDescription).toBe(
+			't:There are no deleted items matching your current filters.',
+		)
 		deletedStore.deletedList = ITEMS
 		expect(page().emptyContentName).toBe('')
 		expect(page().emptyContentDescription).toBe('')
 	})
 
 	it('lists the seven table columns in order', () => {
-		expect(page().columns.map((column) => column.key)).toEqual(['title', 'register', 'schema', 'deleted', 'deletedBy', 'destroyableFrom', 'daysLeft'])
+		expect(page().columns.map((column) => column.key)).toEqual([
+			'title',
+			'register',
+			'schema',
+			'deleted',
+			'deletedBy',
+			'destroyableFrom',
+			'daysLeft',
+		])
 	})
 })
 
@@ -130,10 +173,10 @@ describe('DeletedIndex labels', () => {
 		const state = page()
 		expect(state.getRegisterName('4')).toBe('Zaken')
 		expect(state.getRegisterName(9)).toBe('Register 9')
-		expect(state.getRegisterName(null)).toBe('t:Unknown Register')
+		expect(state.getRegisterName(null)).toBe('t:Unknown register')
 		expect(state.getSchemaName(7)).toBe('Zaak')
 		expect(state.getSchemaName(8)).toBe('Schema 8')
-		expect(state.getSchemaName('')).toBe('t:Unknown Schema')
+		expect(state.getSchemaName('')).toBe('t:Unknown schema')
 	})
 
 	it.each([
@@ -148,7 +191,13 @@ describe('DeletedIndex labels', () => {
 	})
 
 	it.each([
-		[{ deletionWindow: { destroyableFrom: 'w' }, '@self': { deleted: { destroyableFrom: 's', purgeDate: 'p' } } }, 'w'],
+		[
+			{
+				deletionWindow: { destroyableFrom: 'w' },
+				'@self': { deleted: { destroyableFrom: 's', purgeDate: 'p' } },
+			},
+			'w',
+		],
 		[{ '@self': { deleted: { destroyableFrom: 's', purgeDate: 'p' } } }, 's'],
 		[{ '@self': { deleted: { purgeDate: 'p' } } }, 'p'],
 		[{}, null],
@@ -168,41 +217,65 @@ describe('DeletedIndex dialogs', () => {
 		const state = page()
 		const item = { id: 'a' }
 		const [restore, remove] = state.itemActions(item)
-		expect([restore.label, remove.label]).toEqual(['t:Restore', 't:Permanently Delete'])
-		expect([restore.icon, remove.icon]).toEqual([{ name: 'Restore' }, { name: 'Delete' }])
+		expect([restore.label, remove.label]).toEqual([
+			't:Restore',
+			't:Permanently delete',
+		])
+		expect([restore.icon, remove.icon]).toEqual([
+			{ name: 'Restore' },
+			{ name: 'Delete' },
+		])
 		restore.run()
-		expect(deletedStore.setSelectedForBulkAction).toHaveBeenLastCalledWith([item])
+		expect(deletedStore.setSelectedForBulkAction).toHaveBeenLastCalledWith([
+			item,
+		])
 		expect(navigationStore.setDialog).toHaveBeenLastCalledWith('restoreMultiple')
 		remove.run()
-		expect(deletedStore.setSelectedForBulkAction).toHaveBeenLastCalledWith([item])
-		expect(navigationStore.setDialog).toHaveBeenLastCalledWith('permanentlyDeleteMultiple')
+		expect(deletedStore.setSelectedForBulkAction).toHaveBeenLastCalledWith([
+			item,
+		])
+		expect(navigationStore.setDialog).toHaveBeenLastCalledWith(
+			'permanentlyDeleteMultiple',
+		)
 	})
 
 	it.each([
 		['bulkRestore', 'restoreMultiple'],
 		['bulkDelete', 'permanentlyDeleteMultiple'],
-	])('%s hands the selected items on the page to the %s dialog', (method, dialog) => {
-		deletedStore.deletedList = ITEMS
-		page({ selectedItems: ['c', 'a', 'gone'] })[method]()
-		expect(deletedStore.setSelectedForBulkAction).toHaveBeenCalledWith([{ id: 'a' }, { id: 'c' }])
-		expect(navigationStore.setDialog).toHaveBeenCalledWith(dialog)
-	})
+	])(
+		'%s hands the selected items on the page to the %s dialog',
+		(method, dialog) => {
+			deletedStore.deletedList = ITEMS
+			page({ selectedItems: ['c', 'a', 'gone'] })[method]()
+			expect(deletedStore.setSelectedForBulkAction).toHaveBeenCalledWith([
+				{ id: 'a' },
+				{ id: 'c' },
+			])
+			expect(navigationStore.setDialog).toHaveBeenCalledWith(dialog)
+		},
+	)
 
-	it.each(['bulkRestore', 'bulkDelete'])('%s does nothing without a selection', (method) => {
-		deletedStore.deletedList = ITEMS
-		page({ selectedItems: [] })[method]()
-		expect(deletedStore.setSelectedForBulkAction).not.toHaveBeenCalled()
-		expect(navigationStore.setDialog).not.toHaveBeenCalled()
-	})
+	it.each(['bulkRestore', 'bulkDelete'])(
+		'%s does nothing without a selection',
+		(method) => {
+			deletedStore.deletedList = ITEMS
+			page({ selectedItems: [] })[method]()
+			expect(deletedStore.setSelectedForBulkAction).not.toHaveBeenCalled()
+			expect(navigationStore.setDialog).not.toHaveBeenCalled()
+		},
+	)
 })
 
 describe('DeletedIndex selection and reloads', () => {
-	it.each(['handleObjectsDeleted', 'handleObjectsRestored'])('%s drops the handled ids from the selection and reloads', async (method) => {
-		const state = page({ selectedItems: ['a', 'b', 'c'] })
-		await state[method](['a', 'c', 'x'])
-		expect(state.selectedItems).toEqual(['b'])
-		expect(deletedStore.fetchDeleted).toHaveBeenCalledTimes(1)
-	})
+	it.each(['handleObjectsDeleted', 'handleObjectsRestored'])(
+		'%s drops the handled ids from the selection and reloads',
+		async (method) => {
+			const state = page({ selectedItems: ['a', 'b', 'c'] })
+			await state[method](['a', 'c', 'x'])
+			expect(state.selectedItems).toEqual(['b'])
+			expect(deletedStore.fetchDeleted).toHaveBeenCalledTimes(1)
+		},
+	)
 
 	it('reloads and clears the selection on refresh', async () => {
 		const state = page({ selectedItems: ['a'] })
@@ -223,19 +296,62 @@ describe('DeletedIndex selection and reloads', () => {
 	it('stores the converted filters, fetches page 1 with them and clears the selection', async () => {
 		const state = page({ selectedItems: ['a'] })
 		await state.handleFiltersChanged({ register: 4, dateTo: '2026-02-01' })
-		const filters = { '@self.register': 4, '@self.deleted.deleted': { lte: '2026-02-01' } }
+		const filters = {
+			'@self.register': 4,
+			'@self.deleted.deleted': { lte: '2026-02-01' },
+		}
 		expect(deletedStore.setDeletedFilters).toHaveBeenCalledWith(filters)
 		expect(deletedStore.fetchDeleted).toHaveBeenCalledWith({ page: 1, filters })
 		expect(state.selectedItems).toEqual([])
 	})
 
+	it('does not read page 1 again when the sidebar announces the filters the first read used', async () => {
+		deletedStore.deletedFilters = { '@self.register': 4 }
+		deletedStore.deletedPagination = { page: 1 }
+		const state = page({ listRequested: true })
+		await state.handleFiltersChanged({ register: 4 })
+		expect(deletedStore.fetchDeleted).not.toHaveBeenCalled()
+		expect(deletedStore.setDeletedFilters).not.toHaveBeenCalled()
+
+		deletedStore.deletedFilters = {}
+		await state.handleFiltersChanged({})
+		expect(deletedStore.fetchDeleted).not.toHaveBeenCalled()
+	})
+
+	it('reads again when the filters differ, the list is on another page, or no read went out yet', async () => {
+		deletedStore.deletedFilters = { '@self.register': 4 }
+		deletedStore.deletedPagination = { page: 1 }
+		await page({ listRequested: true }).handleFiltersChanged({ register: 5 })
+		expect(deletedStore.fetchDeleted).toHaveBeenCalledTimes(1)
+
+		deletedStore.deletedPagination = { page: 2 }
+		await page({ listRequested: true }).handleFiltersChanged({ register: 4 })
+		expect(deletedStore.fetchDeleted).toHaveBeenCalledTimes(2)
+
+		deletedStore.deletedPagination = { page: 1 }
+		await page({ listRequested: false }).handleFiltersChanged({ register: 4 })
+		expect(deletedStore.fetchDeleted).toHaveBeenCalledTimes(3)
+		delete deletedStore.deletedFilters
+	})
+
+	it('marks the first list read as sent', async () => {
+		const state = page({ listRequested: false })
+		await state.loadItems()
+		expect(state.listRequested).toBe(true)
+	})
+
 	it('keeps the selection and logs when applying filters fails', async () => {
-		deletedStore.fetchDeleted.mockImplementation(() => Promise.reject(new Error('down')))
+		deletedStore.fetchDeleted.mockImplementation(() =>
+			Promise.reject(new Error('down')),
+		)
 		const logged = jest.spyOn(console, 'error').mockImplementation(() => {})
 		const state = page({ selectedItems: ['a'] })
 		await state.handleFiltersChanged({})
 		expect(state.selectedItems).toEqual(['a'])
-		expect(logged).toHaveBeenCalledWith('Error applying filters:', expect.any(Error))
+		expect(logged).toHaveBeenCalledWith(
+			'Error applying filters:',
+			expect.any(Error),
+		)
 		logged.mockRestore()
 	})
 
@@ -243,19 +359,27 @@ describe('DeletedIndex selection and reloads', () => {
 		deletedStore.deletedPagination = { limit: 50 }
 		const state = page({ selectedItems: ['a'] })
 		await state.onPageChanged(3)
-		expect(deletedStore.fetchDeleted).toHaveBeenCalledWith({ page: 3, limit: 50 })
+		expect(deletedStore.fetchDeleted).toHaveBeenCalledWith({
+			page: 3,
+			limit: 50,
+		})
 		expect(state.selectedItems).toEqual([])
 	})
 
 	it('returns to page 1 with a new page size', async () => {
 		const state = page({ selectedItems: ['a'] })
 		await state.onPageSizeChanged(100)
-		expect(deletedStore.fetchDeleted).toHaveBeenCalledWith({ page: 1, limit: 100 })
+		expect(deletedStore.fetchDeleted).toHaveBeenCalledWith({
+			page: 1,
+			limit: 100,
+		})
 		expect(state.selectedItems).toEqual([])
 	})
 
 	it('keeps the selection without logging when a page fails to load', async () => {
-		deletedStore.fetchDeleted.mockImplementation(() => Promise.reject(new Error('down')))
+		deletedStore.fetchDeleted.mockImplementation(() =>
+			Promise.reject(new Error('down')),
+		)
 		const logged = jest.spyOn(console, 'error').mockImplementation(() => {})
 		const state = page({ selectedItems: ['a'] })
 		await state.onPageChanged(2)

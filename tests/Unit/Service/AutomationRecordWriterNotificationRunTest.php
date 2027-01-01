@@ -22,15 +22,22 @@ use OCA\OpenRegister\Db\AutomationRecord;
 use OCA\OpenRegister\Db\AutomationRecordMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRun;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunResult;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunSubject;
 use OCA\OpenRegister\Service\AutomationRecordWriter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\AutomationRecordWriter
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRun
- */
+#[CoversClass(\OCA\OpenRegister\Service\AutomationRecordWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunResult::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AutomationRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AutomationRecordDraft::class)]
 final class AutomationRecordWriterNotificationRunTest extends TestCase {
 	private function object(): ObjectEntity {
 		$object = new ObjectEntity();
@@ -43,14 +50,8 @@ final class AutomationRecordWriterNotificationRunTest extends TestCase {
 
 	private function notificationRun(?string $message = null): NotificationRun {
 		return new NotificationRun(
-			key: ' rule-key ',
-			name: 'case-assigned',
-			object: $this->object(),
-			eventId: 'evt-1',
-			outcome: 'sent',
-			reason: 'reached',
-			message: $message,
-			channels: '{"email":1}'
+			subject: new NotificationRunSubject(key: ' rule-key ', name: 'case-assigned', object: $this->object(), eventId: 'evt-1'),
+			result: new NotificationRunResult(outcome: 'sent', reason: 'reached', message: $message, channels: '{"email":1}')
 		);
 	}
 

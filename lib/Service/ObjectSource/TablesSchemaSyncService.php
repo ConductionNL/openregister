@@ -34,19 +34,22 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ObjectSource;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\TablesSchemaRetirementInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use OCA\OpenRegister\Kernel\Contracts\Core\TablesSchemaReconcilerInterface;
 
 /**
  * Reconciler for the auto-seeded `tables` virtual register and its schemas.
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
-class TablesSchemaSyncService implements TablesSchemaReconcilerInterface {
+class TablesSchemaSyncService implements TablesSchemaReconcilerInterface, TablesSchemaRetirementInterface {
 
 	/**
 	 * The virtual register slug every Tables schema is seeded under.
@@ -93,14 +96,27 @@ class TablesSchemaSyncService implements TablesSchemaReconcilerInterface {
 	 *
 	 * @spec openspec/specs/tables-virtual-register/spec.md
 	 */
+	#[\Override]
 	public function reconcile(array $tables): array {
-		$register = $this->ensureRegister();
-		$stats = ['seeded' => 0, 'retired' => 0, 'skipped' => 0];
+		$register     = $this->ensureRegister();
+		$seenTableIds = array_map(static fn (array $table): int => (int)($table['id'] ?? 0), $tables);
+		$seeding      = $this->seedAll(register: $register, tables: $tables);
+		$retired      = $this->retireMissing(run: new TablesRetireRun(register: $register, keepTableIds: $seenTableIds));
 
-		$seenTableIds = [];
+		return ['seeded' => $seeding['seeded'], 'retired' => $retired, 'skipped' => $seeding['skipped']];
+	}//end reconcile()
+
+	/**
+	 * Seed or refresh the managed schema of every table, in order.
+	 *
+	 * @param Register                         $register The `tables` register.
+	 * @param array<int, array<string, mixed>> $tables   The table descriptors ({id, title, columns}).
+	 *
+	 * @return array{seeded: int, skipped: int} How many were seeded and how many skipped.
+	 */
+	private function seedAll(Register $register, array $tables): array {
+		$stats = ['seeded' => 0, 'skipped' => 0];
 		foreach ($tables as $table) {
-			$tableId = (int)($table['id'] ?? 0);
-			$seenTableIds[] = $tableId;
 			if ($this->seedTable(register: $register, table: $table) === true) {
 				$stats['seeded']++;
 				continue;
@@ -109,10 +125,8 @@ class TablesSchemaSyncService implements TablesSchemaReconcilerInterface {
 			$stats['skipped']++;
 		}
 
-		$stats['retired'] = $this->retireMissing(run: new TablesRetireRun(register: $register, keepTableIds: $seenTableIds));
-
 		return $stats;
-	}//end reconcile()
+	}//end seedAll()
 
 	/**
 	 * Retire the managed schema bound to a single deleted table.
@@ -123,6 +137,7 @@ class TablesSchemaSyncService implements TablesSchemaReconcilerInterface {
 	 *
 	 * @spec openspec/specs/tables-virtual-register/spec.md
 	 */
+	#[\Override]
 	public function retireByTableId(int $tableId): bool {
 		try {
 			$register = $this->registerMapper->find(self::REGISTER_SLUG, _rbac: false, _multitenancy: false);
@@ -211,32 +226,49 @@ class TablesSchemaSyncService implements TablesSchemaReconcilerInterface {
 	private function seedTable(Register $register, array $table): bool {
 		$payload = $this->schemaPayload(table: $table);
 
-		$schema = $this->findSchemaBySlug(slug: $payload['slug']);
-		if ($schema === null) {
-			$schema = $this->schemaMapper->createFromArray(object: $payload);
-		} elseif ($this->isManaged(schema: $schema) === false) {
+		$schema = $this->findSchemaBySlug(slug: $payload['slug'], register: $register);
+		if ($schema !== null && $this->isManaged(schema: $schema) === false) {
 			$this->warnHandAuthored(slug: $payload['slug']);
 			return false;
-		} else {
-			$this->schemaMapper->updateFromArray(id: (int)$schema->getId(), object: $payload);
 		}
 
-		$this->linkSchema(register: $register, schema: $schema);
+		$this->linkSchema(register: $register, schema: $this->saveSchema(schema: $schema, payload: $payload));
 
 		return true;
 	}//end seedTable()
 
+	/**
+	 * Refresh the table's managed schema, or create it when there is none yet.
+	 *
+	 * @param Schema|null          $schema  The managed schema, or null when the table has none.
+	 * @param array<string, mixed> $payload The schema payload of the table.
+	 *
+	 * @return Schema The schema to link to the register.
+	 */
+	private function saveSchema(?Schema $schema, array $payload): Schema {
+		if ($schema === null) {
+			return $this->schemaMapper->createFromArray(object: $payload);
+		}
+
+		$this->schemaMapper->updateFromArray(id: (int)$schema->getId(), object: $payload);
+		return $schema;
+	}//end saveSchema()
+
 
 	/**
-	 * The schema with a slug, outside RBAC and tenancy.
+	 * The schema with a slug, outside RBAC and tenancy, looked up among the `tables` register's schemas first.
 	 *
-	 * @param string $slug The schema slug.
+	 * @param string   $slug     The schema slug.
+	 * @param Register $register The `tables` register.
 	 *
 	 * @return Schema|null The schema, or null when there is none.
+	 *
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
-	private function findSchemaBySlug(string $slug): ?Schema {
+	private function findSchemaBySlug(string $slug, Register $register): ?Schema {
 		try {
-			return $this->schemaMapper->find($slug, _rbac: false, _multitenancy: false);
+			return (new SchemaRefInRegister(schemas: $this->schemaMapper))
+				->find(schemaRef: $slug, register: $register, _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {
 			return null;
 		}
@@ -456,6 +488,8 @@ class TablesSchemaSyncService implements TablesSchemaReconcilerInterface {
 	 * @return Schema|null Null when it cannot be read.
 	 */
 	private function findUnscopedSchema(mixed $ref): ?Schema {
+		// Stays global: the ref IS the register's own entry for the schema, so
+		// there is no id set to narrow a slug entry against.
 		try {
 			return $this->schemaMapper->find($ref, _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {

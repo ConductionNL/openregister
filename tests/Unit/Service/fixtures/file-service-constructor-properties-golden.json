@@ -14,10 +14,9 @@
     "taggingHandler": "taggingHandler",
     "fileFormattingHandler": "fileFormatHandler",
     "documentProcessingHandler": "docProcHandler",
+    "reviewGate": "reviewGate",
     "filePublishingHandler": "filePubHandler",
-    "fileVersioningHandler": "fileVerHandler",
     "fileLockHandler": "fileLockHandler",
     "fileBatchHandler": "fileBatchHandler",
-    "filePreviewHandler": "filePreviewHandler",
     "fileAuditHandler": "fileAuditHandler"
 }

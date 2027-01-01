@@ -15,7 +15,7 @@
 			},
 			{
 				"key": "password",
-				"value": "{{admin_password}}",
+				"value": "{{admin_app_password}}",
 				"type": "string"
 			}
 		]
@@ -27,6 +27,8 @@
 				"type": "text/javascript",
 				"exec": [
 					"pm.request.headers.upsert({ key: 'OCS-APIRequest', value: 'true' });",
+					"// Sign in with an app password: Nextcloud's password hash check adds about 300 ms to every Basic-auth request.",
+					"if (!pm.collectionVariables.get('admin_app_password')) { pm.collectionVariables.set('admin_app_password', pm.variables.get('admin_password')); pm.sendRequest({ url: pm.variables.get('base_url') + '/ocs/v2.php/core/getapppassword', method: 'GET', header: { 'OCS-APIRequest': 'true', Accept: 'application/json', Authorization: 'Basic ' + btoa(pm.variables.get('admin_user') + ':' + pm.variables.get('admin_password')) } }, (err, res) => { try { const token = res.json().ocs.data.apppassword; if (!err && token) { pm.collectionVariables.set('admin_app_password', token); } } catch (e) { /* already an app password: keep it */ } }); }",
 					"// Every request authenticates on its own basic-auth header: drop the Nextcloud session cookie",
 					"// so a non-admin or anonymous request never rides on the admin session (and vice versa).",
 					"pm.cookies.jar().clear(pm.variables.replaceIn('{{base_url}}'), function () {});"
@@ -102,6 +104,21 @@
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"userid\": \"{{t21_user}}\",\n  \"password\": \"{{t21_password}}\"\n}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
 						}
 					}
 				},
@@ -142,7 +159,7 @@
 						"url": "{{base_url}}/index.php/apps/openregister/api/schemas",
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"title\": \"T21 schema {{run}}\",\n  \"slug\": \"t21-schema-{{run}}\",\n  \"description\": \"original\",\n  \"properties\": {\n    \"name\": {\n      \"type\": \"string\"\n    }\n  }\n}"
+							"raw": "{\n  \"title\": \"T21 schema {{run}}\",\n  \"slug\": \"t21-schema-{{run}}\",\n  \"description\": \"original\",\n  \"configuration\": {\n    \"federatable\": true\n  },\n  \"properties\": {\n    \"name\": {\n      \"type\": \"string\"\n    }\n  }\n}"
 						}
 					}
 				},
@@ -3450,10 +3467,10 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('Patch unknown configuration: status 400', function () { pm.response.to.have.status(400); });",
+									"pm.test('Patch unknown configuration: status 404', function () { pm.response.to.have.status(404); });",
 									"let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
 									"pm.test('Patch unknown configuration: body', function () {",
-									"\tpm.expect(json).to.be.an('object'); pm.expect(String(json.error || json.message)).to.include(\"Failed to update configuration\");",
+									"\tpm.expect(json).to.be.an('object'); pm.expect(String(json.error || json.message)).to.equal(\"Configuration not found\");",
 									"});"
 								]
 							}
@@ -4022,10 +4039,10 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('Patch unknown application: status 400', function () { pm.response.to.have.status(400); });",
+									"pm.test('Patch unknown application: status 404', function () { pm.response.to.have.status(404); });",
 									"let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
 									"pm.test('Patch unknown application: body', function () {",
-									"\tpm.expect(json).to.be.an('object'); pm.expect(String(json.error || json.message)).to.include(\"Failed to update application\");",
+									"\tpm.expect(json).to.be.an('object'); pm.expect(String(json.error || json.message)).to.equal(\"Application not found\");",
 									"});"
 								]
 							}
@@ -4227,10 +4244,10 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('Patch unknown agent: status 400', function () { pm.response.to.have.status(400); });",
+									"pm.test('Patch unknown agent: status 404', function () { pm.response.to.have.status(404); });",
 									"let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
 									"pm.test('Patch unknown agent: body', function () {",
-									"\tpm.expect(json).to.be.an('object'); pm.expect(String(json.error || json.message)).to.include(\"Failed to update agent\");",
+									"\tpm.expect(json).to.be.an('object'); pm.expect(String(json.error || json.message)).to.equal(\"Agent not found\");",
 									"});"
 								]
 							}
@@ -9671,7 +9688,22 @@
 								"value": "application/json"
 							}
 						],
-						"url": "{{base_url}}/ocs/v2.php/cloud/users/{{t21_user}}?format=json"
+						"url": "{{base_url}}/ocs/v2.php/cloud/users/{{t21_user}}?format=json",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
 					}
 				}
 			]

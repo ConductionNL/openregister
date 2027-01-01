@@ -21,11 +21,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Task;
 
 use OCA\OpenRegister\Service\Task\ChangeGateDeclaration;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Task\ChangeGateDeclaration
- */
+#[CoversClass(\OCA\OpenRegister\Service\Task\ChangeGateDeclaration::class)]
 class ChangeGateDeclarationTest extends TestCase {
 
 	public function testAChainWithoutAChangeGateDeclaresNone(): void {

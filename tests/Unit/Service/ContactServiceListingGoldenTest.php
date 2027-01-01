@@ -24,6 +24,8 @@ use OCA\OpenRegister\Service\LinkSessionRuntime;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -34,15 +36,16 @@ use Throwable;
  * and createAndLinkContact(), compared with
  * tests/Unit/Service/fixtures/contact-service-listing-golden.json.
  * Run with UPDATE_GOLDEN=1 to re-record.
- *
- * @covers \OCA\OpenRegister\Service\ContactService
- * @uses   \OCA\OpenRegister\Db\ContactLink
- * @uses \OCA\OpenRegister\Db\ContactLink\ContactLinkJson
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Service\ContactCardRef
- * @uses \OCA\OpenRegister\Service\ContactPlacement
- * @uses \OCA\OpenRegister\Service\LinkSessionRuntime
  */
+#[CoversClass(\OCA\OpenRegister\Service\ContactService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ContactLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ContactLink\ContactLinkJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ContactCardRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ContactPlacement::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkSessionRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\NewContactCard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ContactCardReader::class)]
 class ContactServiceListingGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/contact-service-listing-golden.json';
@@ -64,6 +67,7 @@ class ContactServiceListingGoldenTest extends TestCase {
 			'addressbooks' => [1 => ['id' => 1, 'uri' => 'contacts'], 2 => ['id' => 2, 'uri' => ''], 3 => ['id' => 3]],
 			'abThrows' => false,
 			'userBooks' => [['id' => 1, 'uri' => 'contacts']],
+			'sessionEnds' => false,
 		];
 	}//end world()
 
@@ -85,6 +89,7 @@ class ContactServiceListingGoldenTest extends TestCase {
 			'list update fails' => ['getContactsForObject', ['obj-1'], ['links' => [$stale, $uncached], 'updateThrows' => true]],
 			'list addressbook throws' => ['getContactsForObject', ['obj-1'], ['links' => [$fresh], 'abThrows' => true]],
 			'create no user' => ['createAndLinkContact', [new ContactPlacement('obj-1', 3, 7, 'owner'), $contact], ['uid' => null]],
+			'create session ends before the addressbook' => ['createAndLinkContact', [new ContactPlacement('obj-1', 3, 7, 'owner'), $contact], ['sessionEnds' => true]],
 			'create no addressbook' => ['createAndLinkContact', [new ContactPlacement('obj-1', 3, 7, 'owner'), $contact], ['userBooks' => []]],
 			'create full' => ['createAndLinkContact', [new ContactPlacement('obj-1', 3, 7, 'owner'), $contact], []],
 			'create minimal' => ['createAndLinkContact', [new ContactPlacement('obj-1', 3, null, null), []], []],
@@ -179,7 +184,12 @@ class ContactServiceListingGoldenTest extends TestCase {
 			$user->method('getUID')->willReturn($w['uid']);
 		}
 
-		$session->method('getUser')->willReturn($user);
+		if ($w['sessionEnds'] === true) {
+			// The session is gone between the user check and the addressbook lookup.
+			$session->method('getUser')->willReturnOnConsecutiveCalls($user, null);
+		} else {
+			$session->method('getUser')->willReturn($user);
+		}
 		$cardDav = $this->createMock(CardDavBackend::class);
 		$cardDav->method('getCard')->willReturnCallback(
 			function ($book, $uri) {

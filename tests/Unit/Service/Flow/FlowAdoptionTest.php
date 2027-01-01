@@ -32,8 +32,10 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Service\Flow;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapper;
@@ -53,6 +55,8 @@ use OCA\OpenRegister\Service\Flow\FlowTriggerIndex;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -62,30 +66,32 @@ use OCA\OpenRegister\Service\Flow\FlowDeletionSweep;
 use OCA\OpenRegister\Service\Flow\FlowRunDispatch;
 use OCA\OpenRegister\Service\Flow\FlowServicePlatform;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowService
- * @covers \OCA\OpenRegister\Service\Flow\FlowAdoptionRefused
- *
- * @uses \OCA\OpenRegister\Db\Flow
- * @uses \OCA\OpenRegister\Db\FlowVersion
- * @uses \OCA\OpenRegister\Service\Flow\FlowLocator
- * @uses \OCA\OpenRegister\Service\Flow\FlowCaller
- * @uses \OCA\OpenRegister\Service\Flow\FlowDefinitionStore
- * @uses \OCA\OpenRegister\Service\Flow\FlowDeletionSweep
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunDispatch
- * @uses \OCA\OpenRegister\Service\Flow\FlowServicePlatform
- * @uses \OCA\OpenRegister\Db\Flow\TriggerLookup
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Service\Flow\FlowLocatorStores
- * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowAdoption::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSave::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSaveTarget::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowAdoptionRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowLocator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDefinitionStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDeletionSweep::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunDispatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowServicePlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\TriggerLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowLocatorStores::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowSubjectLookup::class)]
 class FlowAdoptionTest extends TestCase {
 
 	/**
@@ -98,7 +104,7 @@ class FlowAdoptionTest extends TestCase {
 	/**
 	 * A FlowService whose session answers $uid (or nobody when null).
 	 */
-	private function service(?string $uid): FlowService {
+	private function service(?string $uid, ?LoggerInterface $logger = null): FlowService {
 		$mapper = $this->createMock(FlowMapper::class);
 		$mapper->method('update')->willReturnCallback(
 			function (Flow $flow): Flow {
@@ -135,7 +141,7 @@ class FlowAdoptionTest extends TestCase {
 			),
 			new FlowServicePlatform(
 				$session,
-				$this->createMock(LoggerInterface::class),
+				$logger ?? $this->createMock(LoggerInterface::class),
 				$this->createMock(ContainerInterface::class)
 			)
 		);
@@ -163,6 +169,32 @@ class FlowAdoptionTest extends TestCase {
 		$this->assertFalse((bool)$adopted->getEnabled(), 'adoption must NOT enable: whose flow and may-it-run are separate acts');
 	}
 
+	/**
+	 * The adoption is audited: one log line names the flow, the adopter and that there was no owner before.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-storage/spec.md
+	 */
+	public function testTheAdoptionIsAudited(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())
+			->method('info')
+			->with(
+				$this->stringContains('was ADOPTED by "alice"'),
+				$this->callback(
+					static fn (array $context): bool => $context['flow'] === 'flow-imported'
+						&& $context['adoptedBy'] === 'alice'
+						&& array_key_exists('previousOwner', $context) === true
+						&& $context['previousOwner'] === null
+				)
+			);
+
+		$adopted = $this->service('alice', $logger)->adopt(flow: $this->importedFlow());
+
+		$this->assertSame('alice', $adopted->getOwner());
+	}
+
 	public function testAdoptionWithNoSessionIsRefused(): void {
 		$service = $this->service(null);
 
@@ -176,6 +208,9 @@ class FlowAdoptionTest extends TestCase {
 		$this->assertCount(0, $this->updated, 'nothing may be written on a refusal');
 	}
 
+	/**
+	 * @spec openspec/specs/flow-storage/spec.md#requirement-adopting-a-flow-is-a-deliberate-caller-bound-act
+	 */
 	public function testAdoptionIsNotATakeover(): void {
 		$flow = $this->importedFlow();
 		$flow->setOwner('bob');
@@ -235,7 +270,7 @@ class FlowAdoptionTest extends TestCase {
 
 			$locator = new FlowLocator(
 				new FlowLocatorStores($flowMapper, $triggerMapper, $versionMapper),
-				$this->createMock(ObjectService::class),
+				new OneServiceContainer(ObjectOperationsInterface::class, $this->createMock(ObjectService::class)),
 				new NullLogger()
 			);
 

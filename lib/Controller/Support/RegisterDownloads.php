@@ -45,15 +45,13 @@ final class RegisterDownloads {
 	private const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
 	/**
-	 * Keep the session and services the downloads read.
+	 * Keep the services the downloads read.
 	 *
-	 * @param ControllerSession           $session  The session, for the current user.
-	 * @param RegistersControllerServices $services The controller's services.
+	 * @param RegistersControllerServices $services The controller's services, with the session for the current user.
 	 *
 	 * @spec openspec/specs/export-pdf-format/spec.md
 	 */
 	public function __construct(
-		private readonly ControllerSession $session,
 		private readonly RegistersControllerServices $services,
 	) {
 	}//end __construct()
@@ -68,8 +66,8 @@ final class RegisterDownloads {
 	 * @spec openspec/specs/export-pdf-format/spec.md
 	 */
 	public function excel(Register $register): DataDownloadResponse {
-		$spreadsheet = $this->services->transfer->exportService->exportToExcel(
-			request: new ObjectExportRequest(register: $register, currentUser: $this->session->userSession->getUser()),
+		$spreadsheet = $this->services->transfer->get()->exportService->exportToExcel(
+			request: new ObjectExportRequest(register: $register, currentUser: $this->services->session->userSession->getUser()),
 		);
 		$filename    = $this->stamped(stem: $register->getSlug() ?? 'register', extension: 'xlsx');
 		return new DataDownloadResponse($this->xlsxBytes(spreadsheet: $spreadsheet), $filename, self::XLSX_MIME);
@@ -86,8 +84,8 @@ final class RegisterDownloads {
 	 * @spec openspec/specs/export-pdf-format/spec.md
 	 */
 	public function csv(Register $register, Schema $schema): DataDownloadResponse {
-		$csv = $this->services->transfer->exportService->exportToCsv(
-			request: new ObjectExportRequest(register: $register, schema: $schema, currentUser: $this->session->userSession->getUser()),
+		$csv = $this->services->transfer->get()->exportService->exportToCsv(
+			request: new ObjectExportRequest(register: $register, schema: $schema, currentUser: $this->services->session->userSession->getUser()),
 		);
 		$stem = $this->schemaStem(register: $register, schema: $schema);
 		return new DataDownloadResponse($csv, $this->stamped(stem: $stem, extension: 'csv'), 'text/csv');
@@ -105,14 +103,7 @@ final class RegisterDownloads {
 	 */
 	public function pdf(Register $register, Schema $schema): JSONResponse|DataDownloadResponse {
 		try {
-			$user = $this->session->userSession->getUser();
-			$pdf = $this->services->transfer->exportService->exportToPdf(
-				request: new ObjectExportRequest(
-					register: $register,
-					schema: $schema,
-					currentUser: $user,
-				)
-			);
+			$pdf = $this->pdfOf(register: $register, schema: $schema);
 		} catch (ExportTooLargeException $e) {
 			return $this->tooLarge(refusal: $e);
 		} catch (OfficeServerRequiredException $e) {
@@ -122,6 +113,27 @@ final class RegisterDownloads {
 		$stem = $this->schemaStem(register: $register, schema: $schema);
 		return new DataDownloadResponse($pdf, $this->stamped(stem: $stem, extension: 'pdf'), 'application/pdf');
 	}//end pdf()
+
+	/**
+	 * The schema's objects as a PDF, as the signed-in user may read them.
+	 *
+	 * @param Register $register The register.
+	 * @param Schema   $schema   The schema.
+	 *
+	 * @return string The PDF bytes.
+	 *
+	 * @throws ExportTooLargeException When the export is above the limit.
+	 * @throws OfficeServerRequiredException When no office server renders the PDF.
+	 */
+	private function pdfOf(Register $register, Schema $schema): string {
+		return $this->services->transfer->get()->exportService->exportToPdf(
+			request: new ObjectExportRequest(
+				register: $register,
+				schema: $schema,
+				currentUser: $this->services->session->userSession->getUser(),
+			)
+		);
+	}//end pdfOf()
 
 	/**
 	 * A register's configuration as a JSON download.
@@ -160,8 +172,8 @@ final class RegisterDownloads {
 	 * @spec openspec/specs/export-pdf-format/spec.md
 	 */
 	public function templateCsv(Register $register, Schema $schema): DataDownloadResponse {
-		$content = $this->services->transfer->exportService->buildTemplateCsv(
-			request: new ObjectExportRequest(register: $register, schema: $schema, currentUser: $this->session->userSession->getUser()),
+		$content = $this->services->transfer->get()->exportService->buildTemplateCsv(
+			request: new ObjectExportRequest(register: $register, schema: $schema, currentUser: $this->services->session->userSession->getUser()),
 		);
 		return new DataDownloadResponse($content, $this->templateName(schema: $schema) . '.csv', 'text/csv');
 	}//end templateCsv()
@@ -177,8 +189,8 @@ final class RegisterDownloads {
 	 * @spec openspec/specs/export-pdf-format/spec.md
 	 */
 	public function templateXlsx(Register $register, Schema $schema): DataDownloadResponse {
-		$spreadsheet = $this->services->transfer->exportService->buildTemplateSpreadsheet(
-			request: new ObjectExportRequest(register: $register, schema: $schema, currentUser: $this->session->userSession->getUser()),
+		$spreadsheet = $this->services->transfer->get()->exportService->buildTemplateSpreadsheet(
+			request: new ObjectExportRequest(register: $register, schema: $schema, currentUser: $this->services->session->userSession->getUser()),
 		);
 		$content     = $this->xlsxBytes(spreadsheet: $spreadsheet);
 		return new DataDownloadResponse($content, $this->templateName(schema: $schema) . '.xlsx', self::XLSX_MIME);

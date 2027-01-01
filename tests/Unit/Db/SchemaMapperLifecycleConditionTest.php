@@ -40,6 +40,7 @@ use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -50,13 +51,13 @@ use OCA\OpenRegister\Tests\Unit\Support\ProcessDeclarationChecksDispatcher;
 
 /**
  * Save-time policy for lifecycle conditions.
- * @uses \OCA\OpenRegister\Db\SchemaMapper\LifecycleAnnotationCheck
- * @uses \OCA\OpenRegister\Db\SchemaMapper\CalculationAnnotationCheck
- * @uses \OCA\OpenRegister\Db\SchemaMapper\RelationDeclarationCheck
- * @uses \OCA\OpenRegister\Db\SchemaMapper\DeclaredActionCheck
- * @uses \OCA\OpenRegister\Db\SchemaMapper\ReferenceLoopCheck
- * @uses \OCA\OpenRegister\Db\SchemaMapper\ReferenceLoops
  */
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\LifecycleAnnotationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\CalculationAnnotationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\RelationDeclarationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\DeclaredActionCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\ReferenceLoopCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\ReferenceLoops::class)]
 class SchemaMapperLifecycleConditionTest extends TestCase {
 
 	private LoggerInterface&MockObject $logger;
@@ -137,6 +138,33 @@ class SchemaMapperLifecycleConditionTest extends TestCase {
 	}//end testAScalarConditionRefusesTheSave()
 
 	/**
+	 * The action-envelope string dialect on a TRANSITION is refused naming the
+	 * transition and pointing at the rule-object form, while the same string on
+	 * an `actions[]` entry keeps saving.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#scenario-an-action-dialect-condition-string-on-a-transition-is-refused
+	 *
+	 * @return void
+	 */
+	public function testAnActionDialectStringOnATransitionIsRefusedButStaysValidOnAnAction(): void {
+		$dialect = "@self.settlementMode == 'reimbursable'";
+
+		try {
+			$this->validate($this->lifecycle(['condition' => $dialect]));
+			$this->fail('A transition condition in the action string dialect must refuse the save.');
+		} catch (Exception $e) {
+			$this->assertStringContainsString('lifecycle-condition-malformed', $e->getMessage());
+			$this->assertStringContainsString('Transition "beslissen"', $e->getMessage(), 'the refusal names the transition');
+			$this->assertStringContainsString('rule object', $e->getMessage(), 'the refusal points at the rule-object form');
+			$this->assertStringContainsString('JSONLogic', $e->getMessage());
+		}
+
+		// The same string one level deeper, on an action, is that action's own dialect.
+		$this->validate($this->lifecycle(['actions' => [['action' => 'notify', 'condition' => $dialect]]]));
+		$this->addToAssertionCount(1);
+	}//end testAnActionDialectStringOnATransitionIsRefusedButStaysValidOnAnAction()
+
+	/**
 	 * @return void
 	 */
 	public function testAnUnevaluableConditionRefusesTheSave(): void {
@@ -180,7 +208,7 @@ class SchemaMapperLifecycleConditionTest extends TestCase {
 			$this->validate($this->lifecycle(['condition' => ['nosuchoperator' => [1]]]));
 			$this->fail('A malformed condition must refuse the save.');
 		} catch (Exception $e) {
-			$this->assertStringStartsWith(prefix: 'Invalid', string: $e->getMessage());
+			$this->assertStringStartsWith('Invalid', $e->getMessage());
 		}
 	}//end testTheRefusalLeadsWithInvalidSoTheControllerAnswers400()
 

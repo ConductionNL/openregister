@@ -23,19 +23,23 @@ namespace OCA\OpenRegister\Tests\Unit\Command;
 use OCA\OpenRegister\Command\FederationShareRightsCommand;
 use OCA\OpenRegister\Db\FederatedShare;
 use OCA\OpenRegister\Db\FederatedShareMapper;
+use OCA\OpenRegister\Service\Federation\ShareCreatorCheck;
 use OCA\OpenRegister\Service\Federation\ShareGrantor;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * The report lists shares past their creator's rights and changes nothing.
- *
- * @covers \OCA\OpenRegister\Command\FederationShareRightsCommand
- * @uses   \OCA\OpenRegister\Db\FederatedShare
  */
+#[CoversClass(\OCA\OpenRegister\Command\FederationShareRightsCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FederatedShare::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Federation\ShareCreatorCheck::class)]
 class FederationShareRightsCommandTest extends TestCase {
 
 	private function share(int $id, ?string $owner): FederatedShare {
@@ -86,7 +90,7 @@ class FederationShareRightsCommandTest extends TestCase {
 			return ($current?->getUID() === 'bob' ? 'This share needs the right to manage its schema' : null);
 		});
 
-		$tester = new CommandTester(new FederationShareRightsCommand($mapper, $grantor, $users, $session));
+		$tester = new CommandTester(new FederationShareRightsCommand($mapper, new ShareCreatorCheck($grantor, $users, $session)));
 		$code   = $tester->execute([]);
 		$out    = $tester->getDisplay();
 
@@ -107,9 +111,11 @@ class FederationShareRightsCommandTest extends TestCase {
 
 		$tester = new CommandTester(new FederationShareRightsCommand(
 			$mapper,
-			$this->createMock(ShareGrantor::class),
-			$this->createMock(IUserManager::class),
-			$this->createMock(IUserSession::class)
+			new ShareCreatorCheck(
+				$this->createMock(ShareGrantor::class),
+				$this->createMock(IUserManager::class),
+				$this->createMock(IUserSession::class)
+			)
 		));
 
 		$this->assertSame(0, $tester->execute([]));

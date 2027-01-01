@@ -40,32 +40,27 @@ use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 use Stringable;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\HierarchyDescender
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Service\Rbac\ChildrenRead
- * @uses \OCA\OpenRegister\Service\Rbac\HierarchyGrantExpander
- * @uses \OCA\OpenRegister\Service\Rbac\HierarchyLevel
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses   \OCA\OpenRegister\Service\Rbac\ChildrenRead
- * @uses   \OCA\OpenRegister\Service\Rbac\HierarchyGrantExpander
- * @uses   \OCA\OpenRegister\Service\Rbac\HierarchyLevel
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\HierarchyDescender::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ChildrenRead::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\HierarchyTableReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\HierarchyGrantExpander::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\HierarchyLevel::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CatalogueScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class HierarchyDescenderGoldenTest extends TestCase {
 
 	/**
@@ -178,11 +173,7 @@ final class HierarchyDescenderGoldenTest extends TestCase {
 		}
 
 		$db = $this->createMock(IDBConnection::class);
-		if ($schemaFails === true) {
-			$db->method('createSchema')->willThrowException(new RuntimeException('no schema'));
-		} else {
-			$db->method('createSchema')->willReturn($dbal);
-		}
+		$this->catalogue(db: $db, dbal: $schemaFails === true ? null : $dbal);
 
 		$db->method('getQueryBuilder')->willReturnCallback(fn () => $this->queryBuilder($rows));
 
@@ -351,7 +342,7 @@ final class HierarchyDescenderGoldenTest extends TestCase {
 		$this->assertSame([], $descender->hierarchicalTables());
 		$this->assertSame(
 			[
-				['warning', '[HierarchyDescender] Could not read the instance\'s tables; nothing is inherited this request', []],
+				['warning', '[HierarchyDescender] Could not read the columns of {table}; nothing is inherited this request', ['table' => 'openregister_table_1_10']],
 				['warning', '[HierarchyDescender] A schema declares a parent property its table does not carry; nothing is inherited for it', ['schemaId' => 10, 'property' => 'parent', 'column' => 'parent', 'table' => 'openregister_table_1_10']],
 			],
 			$this->logs
@@ -480,7 +471,7 @@ final class HierarchyDescenderGoldenTest extends TestCase {
 		$db = $this->createMock(IDBConnection::class);
 		$dbal = new DbalSchema();
 		$dbal->createTable('oc_openregister_table_1_10')->addColumn('parent', 'string', ['length' => 40]);
-		$db->method('createSchema')->willReturn($dbal);
+		$this->catalogue(db: $db, dbal: $dbal);
 		$db->method('getQueryBuilder')->willThrowException(new RuntimeException('down'));
 
 		$schemaMapper = $this->createMock(SchemaMapper::class);
@@ -549,4 +540,35 @@ final class HierarchyDescenderGoldenTest extends TestCase {
 			array_map(static fn (array $log): string => $log[2]['table'], $this->logs)
 		);
 	}//end testWhichRegistersClaimTheSchema()
+
+	/**
+	 * Answer the descender's catalogue query from a DBAL schema, or fail it when there is none.
+	 *
+	 * @param IDBConnection&\PHPUnit\Framework\MockObject\MockObject $db   The database double.
+	 * @param DbalSchema|null                                        $dbal The tables and columns.
+	 *
+	 * @return void
+	 */
+	private function catalogue(IDBConnection $db, ?DbalSchema $dbal): void {
+		$db->method('prepare')->willReturnCallback(
+			function (string $sql) use ($dbal): \OCP\DB\IPreparedStatement {
+				if ($dbal === null) {
+					throw new RuntimeException('no schema');
+				}
+
+				$rows = [];
+				foreach ($dbal->getTables() as $table) {
+					foreach ($table->getColumns() as $column) {
+						$rows[] = ['table_name' => $table->getName(), 'column_name' => $column->getName()];
+					}
+				}
+
+				$result = $this->createMock(\OCP\DB\IResult::class);
+				$result->method('fetchAll')->willReturn($rows);
+				$statement = $this->createMock(\OCP\DB\IPreparedStatement::class);
+				$statement->method('execute')->willReturn($result);
+				return $statement;
+			}
+		);
+	}//end catalogue()
 }//end class

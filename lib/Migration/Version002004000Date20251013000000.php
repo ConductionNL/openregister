@@ -27,7 +27,21 @@ use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
+/**
+ * Create the chat history table.
+ *
+ * @spec openspec/specs/chat-ai/spec.md
+ */
 class Version002004000Date20251013000000 extends SimpleMigrationStep {
+	/**
+	 * The file that describes the chat history table: the user who sent a message, the message, the AI
+	 * response, the context sources used for it (a JSON array), the user's feedback (positive, negative
+	 * or none) and the time.
+	 *
+	 * @var string
+	 */
+	private const TABLE_FILE = __DIR__ . '/chat-history-table.json';
+
 	/**
 	 * Create conversations table for AI chat history.
 	 *
@@ -36,7 +50,10 @@ class Version002004000Date20251013000000 extends SimpleMigrationStep {
 	 * @param array $options Migration options
 	 *
 	 * @return null|ISchemaWrapper Modified schema or null
+	 *
+	 * @spec openspec/specs/chat-ai/spec.md
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
@@ -44,88 +61,10 @@ class Version002004000Date20251013000000 extends SimpleMigrationStep {
 
 		$schema = $schemaClosure();
 
-		// Create openregister_chat_history table for conversation storage.
 		if ($schema->hasTable('openregister_chat_history') === false) {
-			$table = $schema->createTable('openregister_chat_history');
-
-			// Primary key.
-			$table->addColumn(
-				'id',
-				'bigint',
-				[
-					'autoincrement' => true,
-					'notnull' => true,
-					'length' => 20,
-				]
-			);
-
-			// User who sent the message.
-			$table->addColumn(
-				'user_id',
-				'string',
-				[
-					'notnull' => true,
-					'length' => 64,
-				]
-			);
-
-			// User message.
-			$table->addColumn(
-				'user_message',
-				'text',
-				[
-					'notnull' => true,
-				]
-			);
-
-			// AI response.
-			$table->addColumn(
-				'ai_response',
-				'text',
-				[
-					'notnull' => true,
-				]
-			);
-
-			// Context sources used for the response (JSON array).
-			$table->addColumn(
-				'context_sources',
-				'text',
-				[
-					'notnull' => false,
-					'default' => null,
-				]
-			);
-
-			// User feedback (positive, negative, or null).
-			$table->addColumn(
-				'feedback',
-				'string',
-				[
-					'notnull' => false,
-					'length' => 20,
-					'default' => null,
-				]
-			);
-
-			// Timestamp.
-			$table->addColumn(
-				'created_at',
-				'bigint',
-				[
-					'notnull' => true,
-					'default' => 0,
-				]
-			);
-
-			// Set primary key.
-			$table->setPrimaryKey(['id']);
-
-			// Add indexes for common queries.
-			$table->addIndex(['user_id'], 'idx_chat_user_id');
-			$table->addIndex(['created_at'], 'idx_chat_created_at');
-			$table->addIndex(['user_id', 'created_at'], 'idx_chat_user_created');
-		}//end if
+			$table = (new MigrationData())->read(file: self::TABLE_FILE);
+			(new TableBlueprint(columns: $table['columns'], indexes: $table['indexes']))->createIn(schema: $schema, tableName: 'openregister_chat_history');
+		}
 
 		return $schema;
 	}//end changeSchema()
@@ -139,6 +78,7 @@ class Version002004000Date20251013000000 extends SimpleMigrationStep {
 	 *
 	 * @return null Modified schema or null
 	 */
+	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		return null;
 	}//end postSchemaChange()

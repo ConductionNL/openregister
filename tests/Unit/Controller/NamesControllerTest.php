@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use Exception;
 use OCA\OpenRegister\Controller\NamesController;
@@ -19,7 +19,7 @@ use ReflectionClass;
 /**
  * Unit tests for NamesController
  *
- * @package Unit\Controller
+ * @package OCA\OpenRegister\Tests\Unit\Controller
  */
 class NamesControllerTest extends TestCase {
 	private NamesController $controller;
@@ -43,7 +43,6 @@ class NamesControllerTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn($user);
 
 		$this->controller = new NamesController(
-			'openregister',
 			$this->request,
 			$this->cacheHandler,
 			$this->logger,
@@ -115,7 +114,6 @@ class NamesControllerTest extends TestCase {
 		$session->method('getUser')->willReturn(null);
 
 		$controller = new NamesController(
-			'openregister',
 			$this->request,
 			$this->cacheHandler,
 			$this->logger,
@@ -134,7 +132,6 @@ class NamesControllerTest extends TestCase {
 		$session->method('getUser')->willReturn(null);
 
 		$controller = new NamesController(
-			'openregister',
 			$this->request,
 			$this->cacheHandler,
 			$this->logger,
@@ -374,7 +371,7 @@ class NamesControllerTest extends TestCase {
 		$session->method('getUser')->willReturn(null);
 		$this->cacheHandler->expects($this->never())->method('getMultipleObjectNames');
 		$this->cacheHandler->expects($this->never())->method('getAllObjectNames');
-		$controller = new NamesController('openregister', $this->request, $this->cacheHandler, $this->logger, $session);
+		$controller = new NamesController($this->request, $this->cacheHandler, $this->logger, $session);
 
 		foreach ([$controller->index(), $controller->create()] as $response) {
 			$this->assertSame(401, $response->getStatus());

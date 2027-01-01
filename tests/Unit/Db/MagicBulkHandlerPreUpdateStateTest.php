@@ -28,7 +28,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Db;
+namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicBulkHandler;
 use PHPUnit\Framework\TestCase;
@@ -118,7 +118,6 @@ class MagicBulkHandlerPreUpdateStateTest extends TestCase {
 	public static function plumbedMethods(): array {
 		return [
 			'upsert command' => [\OCA\OpenRegister\Db\MagicMapper\BulkUpsertCommand::class, '__construct', 3],
-			'mapper ultraFastBulkSave' => [\OCA\OpenRegister\Db\MagicMapper::class, 'ultraFastBulkSave', 4],
 			'bulk save group' => [\OCA\OpenRegister\Db\MagicMapper\MagicBulkSaveGroup::class, '__construct', 1],
 			'saveObjects persistChunk' => [\OCA\OpenRegister\Service\Object\SaveObjects::class, 'persistChunk', 3],
 		];

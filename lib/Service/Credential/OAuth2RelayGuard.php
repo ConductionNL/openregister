@@ -100,6 +100,7 @@ class OAuth2RelayGuard implements OAuth2RelayGuardInterface {
 	 *
 	 * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-a-relay-forwards-a-code-and-never-exchanges-it
 	 */
+	#[\Override]
 	public function permits(string $callbackUrl): bool {
 		$parts = parse_url(trim($callbackUrl));
 		if (is_array($parts) === false) {
@@ -182,7 +183,7 @@ class OAuth2RelayGuard implements OAuth2RelayGuardInterface {
 	 *
 	 * @return string|null The origin.
 	 */
-	private function originOf(string $entry): ?string {
+	private function originOf(string $entry): string|null {
 		$parts = parse_url(rtrim(strtolower(trim($entry)), '/'));
 		if (is_array($parts) === false || strtolower((string)($parts['scheme'] ?? '')) !== 'https') {
 			return null;

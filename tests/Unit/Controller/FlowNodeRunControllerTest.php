@@ -188,6 +188,8 @@ class FlowNodeRunControllerTest extends TestCase {
 	 * node". Mutation check: remove the `instanceof IFlowDirectlyInvokable`
 	 * check in `resolveInvokableStep()` and this reddens (200/201 instead of
 	 * 404, and `runner->queueRun()` gets called).
+	 *
+	 * @spec openspec/specs/flow-run-node/spec.md#requirement-a-node-type-opts-in-to-direct-invocation
 	 */
 	public function testANodeThatHasNotOptedInIsRefused(): void {
 		$this->flows->method('find')->willReturn(new Flow());
@@ -253,6 +255,8 @@ class FlowNodeRunControllerTest extends TestCase {
 	 * `true` (or delete the call) in `resolveAuthorizedSubject()` and this
 	 * reddens — the run proceeds (`queue()` is called, 201 comes back)
 	 * against a subject the caller has no rights to.
+	 *
+	 * @spec openspec/specs/flow-run-node/spec.md#requirement-direct-invocation-is-authorized-against-the-subject-object
 	 */
 	public function testACallerWithoutSubjectPermissionIsRefused(): void {
 		$this->anOptedInFlowAndNode();

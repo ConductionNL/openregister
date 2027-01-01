@@ -19,6 +19,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 use OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults;
 use OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions;
 use OCA\OpenRegister\Service\Object\SaveObject\RelationScan;
@@ -37,6 +40,7 @@ use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler;
 use OCA\OpenRegister\Service\Object\SaveObjects;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
@@ -47,9 +51,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * Tests real code paths in RelationCascadeHandler,
  * DeleteObject, CascadingHandler, BulkOperationsHandler,
  * and SaveObjects.
- *
- * @group DB
  */
+#[Group('DB')]
 class SaveObjectHandlersIntegrationTest extends TestCase {
 	private RelationCascadeHandler $relationCascadeHandler;
 	private DeleteObject $deleteObject;
@@ -211,12 +214,9 @@ class SaveObjectHandlersIntegrationTest extends TestCase {
 	 */
 	private function createTestObject(array $data): ObjectEntity {
 		$object = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$this->testSchema,
-			$data,
-			null,
-			false,
-			false
+			data: $data,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $this->testSchema)),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 		$this->createdObjectUuids[] = $object->getUuid();
 		return $object;
@@ -468,7 +468,7 @@ class SaveObjectHandlersIntegrationTest extends TestCase {
 	 * Test scanForRelations with empty data.
 	 */
 	public function testScanForRelationsEmptyData(): void {
-		$result = $this->relationCascadeHandler->scanForRelations([], '', null);
+		$result = $this->relationCascadeHandler->scanForRelations(new RelationScan(data: []));
 		$this->assertIsArray($result);
 		$this->assertEmpty($result);
 	}
@@ -483,7 +483,7 @@ class SaveObjectHandlersIntegrationTest extends TestCase {
 			'_register' => 'some-register',
 			'title' => 'Hello',
 		];
-		$result = $this->relationCascadeHandler->scanForRelations($data, '', null);
+		$result = $this->relationCascadeHandler->scanForRelations(new RelationScan(data: $data));
 		$this->assertIsArray($result);
 		// title is not a reference, metadata is skipped.
 		$this->assertEmpty($result);
@@ -498,9 +498,7 @@ class SaveObjectHandlersIntegrationTest extends TestCase {
 			'relatedItem' => $uuid,
 		];
 		$result = $this->relationCascadeHandler->scanForRelations(
-			$data,
-			'',
-			$this->testSchema
+			new RelationScan(data: $data, schema: $this->testSchema)
 		);
 		$this->assertIsArray($result);
 		// With $ref in schema, this should be detected.
@@ -516,7 +514,7 @@ class SaveObjectHandlersIntegrationTest extends TestCase {
 		$data = [
 			'relatedItems' => [$uuid1, $uuid2],
 		];
-		$result = $this->relationCascadeHandler->scanForRelations($data, '', null);
+		$result = $this->relationCascadeHandler->scanForRelations(new RelationScan(data: $data));
 		$this->assertContains('relatedItems', $result);
 	}
 
@@ -532,7 +530,7 @@ class SaveObjectHandlersIntegrationTest extends TestCase {
 				'ref' => $uuid,
 			],
 		];
-		$result = $this->relationCascadeHandler->scanForRelations($data, '', null);
+		$result = $this->relationCascadeHandler->scanForRelations(new RelationScan(data: $data));
 		// The method recurses into nested arrays. Without a schema $ref definition,
 		// detection depends on both isReference and looksLikeObjectReference.
 		// This exercises the recursive branch regardless of the final result.
@@ -549,49 +547,10 @@ class SaveObjectHandlersIntegrationTest extends TestCase {
 		];
 		// Use testSchema which has $ref on relatedItem property.
 		$result = $this->relationCascadeHandler->scanForRelations(
-			$data,
-			'',
-			$this->testSchema
+			new RelationScan(data: $data, schema: $this->testSchema)
 		);
 		$this->assertIsArray($result);
 		$this->assertContains('relatedItem', $result);
-	}
-
-	/**
-	 * Test updateObjectRelations with no relations.
-	 */
-	public function testUpdateObjectRelationsNoRelations(): void {
-		$object = $this->createTestObject([
-			'title' => 'No relations test',
-			'description' => 'Test object with no relations',
-		]);
-
-		$result = $this->relationCascadeHandler->updateObjectRelations(
-			$object,
-			new RelationScan(data: ['title' => 'No relations test'], schema: $this->testSchema)
-		);
-		$this->assertInstanceOf(ObjectEntity::class, $result);
-	}
-
-	/**
-	 * Test updateObjectRelations with UUID reference keeps it.
-	 */
-	public function testUpdateObjectRelationsWithUuidReference(): void {
-		$uuid = Uuid::v4()->toRfc4122();
-		$object = $this->createTestObject([
-			'title' => 'With relation',
-			'relatedItem' => $uuid,
-		]);
-
-		$result = $this->relationCascadeHandler->updateObjectRelations(
-			$object,
-			new RelationScan(data: ['relatedItem' => $uuid], schema: $this->testSchema)
-		);
-
-		$this->assertInstanceOf(ObjectEntity::class, $result);
-		$objectData = $result->getObject();
-		// UUID should remain as-is since it's already a valid UUID.
-		$this->assertEquals($uuid, $objectData['relatedItem']);
 	}
 
 	/**
@@ -758,11 +717,10 @@ class SaveObjectHandlersIntegrationTest extends TestCase {
 		$this->assertTrue($result);
 
 		// Object should still exist but be marked as deleted.
-		// Use findAcrossAllSources which searches both blob and magic tables.
+		// Use findAcross which searches both blob and magic tables.
 		try {
-			$context = $this->objectMapper->findAcrossAllSources(
-				identifier: $uuid,
-				includeDeleted: true,
+			$context = $this->objectMapper->findAcross(
+				find: new \OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind(identifier: $uuid, includeDeleted: true),
 				_rbac: false,
 				_multitenancy: false
 			);
@@ -909,12 +867,26 @@ class SaveObjectHandlersIntegrationTest extends TestCase {
 			'child' => ['name' => 'nested child'],
 		];
 
-		[$resultObject, $resultUuid] = $this->cascadingHandler->handlePreValidationCascading(
-			$object,
-			$cascadeSchema,
-			null,
-			$this->testRegister->getId()
-		);
+		// The cascade writes the nested child through the RBAC-checked save, so it
+		// runs as a user who may create; the job itself has no session user.
+		$userSession = \OC::$server->get(\OCP\IUserSession::class);
+		$previous = $userSession->getUser();
+		$admin = \OC::$server->get(\OCP\IUserManager::class)->get('admin');
+		if ($admin === null) {
+			$this->markTestSkipped('no admin user on this instance');
+		}
+
+		$userSession->setUser($admin);
+		try {
+			[$resultObject, $resultUuid] = $this->cascadingHandler->handlePreValidationCascading(
+				$object,
+				$cascadeSchema,
+				null,
+				$this->testRegister->getId()
+			);
+		} finally {
+			$userSession->setUser($previous);
+		}
 
 		// UUID should have been generated.
 		$this->assertNotNull($resultUuid);

@@ -50,14 +50,20 @@ use OCP\Migration\IOutput;
 class Version1Date20260915061500 extends TargetedMigrationStep {
 
 	/**
-	 * The favourites table.
+	 * The file that describes the favourites and view history tables.
+	 *
+	 * The favourites table holds one star per (user, object): its unique index makes starring twice
+	 * starring once, `or_fav_object` serves the cascade when an object is deleted, and
+	 * `or_fav_user_scope` the narrowed `_favourite` lens (what has this user starred, here).
+	 *
+	 * The view history holds one row per (user, object), so the cap counts objects and not opens.
+	 * `or_objview_object` serves the cascade on deletion. `viewed_at` is indexed with the user because
+	 * that pair answers both questions the table exists for: order my recent objects, and find the
+	 * oldest rows to drop when I pass the cap.
+	 *
+	 * @var string
 	 */
-	private const FAVOURITES_TABLE = 'openregister_favourites';
-
-	/**
-	 * The per-user view history table.
-	 */
-	private const VIEWS_TABLE = 'openregister_object_views';
+	private const TABLES_FILE = __DIR__ . '/favourite-and-view-tables.json';
 
 	/**
 	 * Create both tables when they are absent.
@@ -75,92 +81,38 @@ class Version1Date20260915061500 extends TargetedMigrationStep {
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
-		$changed = 0;
-
-		$changed += $this->createFavourites(schema: $schema);
-		$changed += $this->createViews(schema: $schema);
-
+		$changed = $this->createMissingTables(schema: $schema);
 		if ($changed === 0) {
 			$output->info('favourites and recent: both tables already present, nothing to do');
 			return $schema;
 		}
 
 		return $schema;
-
 	}//end changeTargetedSchema()
 
 	/**
-	 * Create the favourites table.
+	 * Create each table of the file that the schema does not have yet.
 	 *
 	 * @param ISchemaWrapper $schema The schema being changed.
 	 *
-	 * @return integer 1 when the table was created, 0 when it was already there.
+	 * @return integer How many tables were created.
 	 *
-	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-user-can-star-an-object-without-changing-it
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
-	private function createFavourites(ISchemaWrapper $schema): int {
-		if ($schema->hasTable(self::FAVOURITES_TABLE) === true) {
-			return 0;
+	private function createMissingTables(ISchemaWrapper $schema): int {
+		$created = 0;
+		foreach ((new MigrationData())->read(file: self::TABLES_FILE)['tables'] as $tableName => $table) {
+			if ($schema->hasTable($tableName) === true) {
+				continue;
+			}
+
+			(new TableBlueprint(columns: $table['columns'], indexes: $table['indexes']))->createIn(schema: $schema, tableName: $tableName);
+			$created++;
 		}
 
-		$table = $schema->createTable(self::FAVOURITES_TABLE);
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true]);
-		$table->addColumn('user_id', Types::STRING, ['notnull' => true, 'length' => 64]);
-		$table->addColumn('object_uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
-		$table->addColumn('register', Types::STRING, ['notnull' => false, 'length' => 64]);
-		$table->addColumn('schema', Types::STRING, ['notnull' => false, 'length' => 64]);
-		$table->addColumn('created', Types::DATETIME_MUTABLE, ['notnull' => true]);
-
-		$table->setPrimaryKey(['id']);
-		// One star per (user, object): starring twice is starring once.
-		$table->addUniqueIndex(['user_id', 'object_uuid'], 'or_fav_user_object');
-		// The cascade on object deletion: every star on this object.
-		$table->addIndex(['object_uuid'], 'or_fav_object');
-		// The narrowed `_favourite` lens: what has this user starred, here.
-		$table->addIndex(['user_id', 'register', 'schema'], 'or_fav_user_scope');
-
-		return 1;
-
-	}//end createFavourites()
-
-	/**
-	 * Create the per-user view history table.
-	 *
-	 * `viewed_at` is indexed with the user because that pair answers both
-	 * questions this table exists for: order my recent objects, and find the
-	 * oldest rows to drop when I pass the cap.
-	 *
-	 * @param ISchemaWrapper $schema The schema being changed.
-	 *
-	 * @return integer 1 when the table was created, 0 when it was already there.
-	 *
-	 * @spec openspec/changes/archive/2026-10-05-favourites-and-recent/specs/object-interactions/spec.md#requirement-opening-an-object-records-a-per-user-view
-	 */
-	private function createViews(ISchemaWrapper $schema): int {
-		if ($schema->hasTable(self::VIEWS_TABLE) === true) {
-			return 0;
-		}
-
-		$table = $schema->createTable(self::VIEWS_TABLE);
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true]);
-		$table->addColumn('user_id', Types::STRING, ['notnull' => true, 'length' => 64]);
-		$table->addColumn('object_uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
-		$table->addColumn('register', Types::STRING, ['notnull' => false, 'length' => 64]);
-		$table->addColumn('schema', Types::STRING, ['notnull' => false, 'length' => 64]);
-		$table->addColumn('viewed_at', Types::DATETIME_MUTABLE, ['notnull' => true]);
-		$table->addColumn('created', Types::DATETIME_MUTABLE, ['notnull' => true]);
-
-		$table->setPrimaryKey(['id']);
-		// One row per (user, object), so the cap counts objects and not opens.
-		$table->addUniqueIndex(['user_id', 'object_uuid'], 'or_objview_user_object');
-		// The cascade on object deletion: every view of this object.
-		$table->addIndex(['object_uuid'], 'or_objview_object');
-		// The `_recent` ordering and the trim to the most recent hundred.
-		$table->addIndex(['user_id', 'viewed_at'], 'or_objview_user_time');
-
-		return 1;
-
-	}//end createViews()
+		return $created;
+	}//end createMissingTables()
 }//end class

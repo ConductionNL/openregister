@@ -8,7 +8,7 @@
  * every notification about the task and re-render its calendar entry; a
  * non-terminal or task-less event does nothing.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-notification-for-an-answered-task-is-withdrawn
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-notification-for-an-answered-task-is-withdrawn
  */
 
 declare(strict_types=1);

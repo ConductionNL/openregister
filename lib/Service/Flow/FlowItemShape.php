@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -56,6 +56,15 @@ final class FlowItemShape {
 	public const OUTPUT = 'output';
 
 	/**
+	 * The key naming the branch an item arrived over at a merge.
+	 *
+	 * Set by the engine when items land on a node that several edges lead to:
+	 * the edge's `branch` label, or the id of the node the edge leaves. A step
+	 * that rebuilds its items keeps it only when it passes it on.
+	 */
+	public const BRANCH = 'branch';
+
+	/**
 	 * Coerce whatever a step returned into a well-formed item list.
 	 *
 	 * Steps are written by consuming apps, so the engine cannot assume the
@@ -75,7 +84,7 @@ final class FlowItemShape {
 	 *
 	 * @return array<int, array<string, mixed>> A well-formed item list.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public static function normalise(mixed $value, ?int $fromItemIndex = null): array {
 		if (is_array($value) === false || $value === []) {
@@ -100,7 +109,7 @@ final class FlowItemShape {
 	 *
 	 * @return array<string, mixed> The item.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public static function item(array $json, FlowItemOptions $options=new FlowItemOptions()): array {
 		$paired = null;
@@ -142,6 +151,24 @@ final class FlowItemShape {
 	}//end outputOf()
 
 	/**
+	 * Read the branch a member arrived over at a merge, if it carries one.
+	 *
+	 * @param array $member An item.
+	 *
+	 * @return string|null The branch, or null when none is recorded.
+	 *
+	 * @spec openspec/specs/flow-token-semantics/spec.md
+	 */
+	public static function branchOf(array $member): ?string {
+		$branch = ($member[self::BRANCH] ?? null);
+		if (is_string($branch) === true && $branch !== '') {
+			return $branch;
+		}
+
+		return null;
+	}//end branchOf()
+
+	/**
 	 * The well-formed items of a list, skipping members that are not arrays.
 	 *
 	 * @param array<int, mixed> $members       The returned list.
@@ -169,7 +196,7 @@ final class FlowItemShape {
 	 * @return array<string, mixed> The item.
 	 */
 	private static function fromMember(array $member, ?int $fallback): array {
-		return self::item(
+		$item = self::item(
 			json: (array)($member[self::JSON] ?? $member),
 			options: new FlowItemOptions(
 				binary: (array)($member[self::BINARY] ?? []),
@@ -177,7 +204,28 @@ final class FlowItemShape {
 				output: self::outputOf(member: $member)
 			)
 		);
+
+		return self::onBranch(item: $item, branch: self::branchOf(member: $member));
 	}//end fromMember()
+
+	/**
+	 * The item recording the branch it arrived over at a merge; unchanged
+	 * without one.
+	 *
+	 * @param array       $item   The item.
+	 * @param string|null $branch The branch, or null.
+	 *
+	 * @return array The item.
+	 *
+	 * @spec openspec/specs/flow-token-semantics/spec.md
+	 */
+	public static function onBranch(array $item, ?string $branch): array {
+		if ($branch !== null && $branch !== '') {
+			$item[self::BRANCH] = $branch;
+		}
+
+		return $item;
+	}//end onBranch()
 
 	/**
 	 * Read an already-set `pairedItem` index, falling back when absent.
@@ -190,7 +238,7 @@ final class FlowItemShape {
 	 *
 	 * @return int|null The paired input index.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private static function pairedIndex(array $member, ?int $fallback): ?int {
 		$tracked = self::trackedIndex(paired: ($member[self::PAIRED_ITEM] ?? null));

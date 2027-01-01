@@ -23,16 +23,18 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\ProcessingLog\ProcessingLogSubject;
 use OCA\OpenRegister\Db\ProcessingLogMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * Golden subject match of the processing log.
- *
- * @covers \OCA\OpenRegister\Db\ProcessingLogMapper
- * @uses \OCA\OpenRegister\Db\ProcessingLogReadScope
- * @uses \OCA\OpenRegister\Db\ProcessingLog\ProcessingLogSubject
  */
+#[CoversClass(\OCA\OpenRegister\Db\ProcessingLogMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ProcessingLogReadScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ProcessingLog\ProcessingLogSubject::class)]
 final class ProcessingLogMapperSubjectMatchGoldenTest extends TestCase {
 	use RecordsQueries;
 
@@ -59,9 +61,8 @@ final class ProcessingLogMapperSubjectMatchGoldenTest extends TestCase {
 	 * @param list<string> $bound     The bound values, in order.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider subjects
 	 */
+	#[DataProvider('subjects')]
 	public function testSubjectMatch(?string $type, ?string $value, string $condition, array $bound): void {
 		$mapper = new ProcessingLogMapper($this->recordingDb());
 		$qb = $this->recordingDb()->getQueryBuilder();

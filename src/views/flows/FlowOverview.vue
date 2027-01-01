@@ -109,6 +109,11 @@
 							}}
 						</NcButton>
 						<NcButton
+							data-testid="flow-progress-link"
+							:to="{ name: 'flow-progress', params: { id } }">
+							{{ t('openregister', 'Workflow progress') }}
+						</NcButton>
+						<NcButton
 							variant="primary"
 							data-testid="flow-overview-editor"
 							:to="editorRoute">
@@ -268,6 +273,20 @@
 									}}
 								</dd>
 							</div>
+							<div v-if="flow.slug" data-testid="flow-overview-slug">
+								<dt>{{ t('openregister', 'Slug') }}</dt>
+								<dd class="mono">
+									{{ flow.slug }}
+								</dd>
+							</div>
+							<div
+								v-if="flow.configuration"
+								data-testid="flow-overview-configuration">
+								<dt>{{ t('openregister', 'Configuration') }}</dt>
+								<dd class="mono">
+									{{ flow.configuration }}
+								</dd>
+							</div>
 							<div v-if="flow.owner">
 								<dt>{{ t('openregister', 'Owner') }}</dt>
 								<dd>{{ flow.owner }}</dd>
@@ -334,7 +353,7 @@
 							:columns="versionColumns"
 							:rows="versionRows">
 							<template #column-semver="{ row: version }">
-								v{{ version.semver || version.version }}
+								{{ 'v' + (version.semver || version.version) }}
 							</template>
 							<template #column-status="{ value }">
 								<CnStatusBadge
@@ -343,10 +362,15 @@
 									size="small" />
 							</template>
 							<template #column-publishedAt="{ row: version }">
-								<template v-if="version.publishedAt && version.publishedBy">
+								<template
+									v-if="
+										version.publishedAt && version.publishedBy
+									">
 									{{
 										t('openregister', '{date} by {person}', {
-											date: formatDateTime(version.publishedAt),
+											date: formatDateTime(
+												version.publishedAt,
+											),
 											person: version.publishedBy,
 										})
 									}}
@@ -404,7 +428,9 @@
 							{{ formatDuration(runDuration(run)) }}
 						</template>
 						<template #column-subjectUuid="{ value }">
-							<span class="mono" :title="value || ''">{{ shortUuid(value) }}</span>
+							<span class="mono" :title="value || ''">{{
+								shortUuid(value)
+							}}</span>
 						</template>
 						<template #column-stoppedAt="{ row: run }">
 							{{ stoppedAt(run) }}
@@ -513,7 +539,11 @@ export default {
 			return [
 				{ key: 'semver', label: t('openregister', 'Version') },
 				{ key: 'status', label: t('openregister', 'Status') },
-				{ key: 'publishedAt', label: t('openregister', 'Published'), cellClass: 'cn-cell--wrap' },
+				{
+					key: 'publishedAt',
+					label: t('openregister', 'Published'),
+					cellClass: 'cn-cell--wrap',
+				},
 			]
 		},
 
@@ -523,7 +553,10 @@ export default {
 		 * @return {Array<object>} The rows.
 		 */
 		versionRows() {
-			return this.versions.map((version) => ({ ...version, id: version.id || version.version }))
+			return this.versions.map((version) => ({
+				...version,
+				id: version.id || version.version,
+			}))
 		},
 
 		/**
@@ -537,7 +570,11 @@ export default {
 				{ key: 'created', label: t('openregister', 'Started') },
 				{ key: 'duration', label: t('openregister', 'Duration') },
 				{ key: 'subjectUuid', label: t('openregister', 'About') },
-				{ key: 'stoppedAt', label: t('openregister', 'Stopped at'), cellClass: 'cn-cell--wrap' },
+				{
+					key: 'stoppedAt',
+					label: t('openregister', 'Stopped at'),
+					cellClass: 'cn-cell--wrap',
+				},
 				{ key: 'flowVersion', label: t('openregister', 'Version') },
 			]
 		},
@@ -565,9 +602,15 @@ export default {
 
 		/**
 		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-the-overview-summarises-the-run-history-it-loaded
+		 * @spec openspec/specs/flow-storage/spec.md#requirement-a-flow-carries-its-last-run-req-fs-012
 		 */
 		lastRun() {
-			return this.runs[0] || null
+			// A queued or running run has no outcome yet, so it is not the last run (REQ-FS-012).
+			const finished = ['completed', 'stopped', 'failed', 'dead_letter']
+			return (
+				this.runs.find((run) => finished.includes(String(run?.status || '')))
+				|| null
+			)
 		},
 
 		/**
@@ -645,8 +688,8 @@ export default {
 			}
 
 			const [versions, catalog] = await Promise.all([
-				this.quietGet(`/apps/openregister/api/flows/${this.id}/versions`),
-				this.quietGet('/apps/openregister/api/flow/node-catalog'),
+				this.quietGet(`/apps/openregister/api/v1/flows/${this.id}/versions`),
+				this.quietGet('/apps/openregister/api/v1/flow/node-catalog'),
 				this.loadRuns(),
 			])
 			this.versions = versions?.results || []
@@ -664,7 +707,7 @@ export default {
 		async readFlow() {
 			try {
 				const response = await axios.get(
-					generateUrl(`/apps/openregister/api/flows/${this.id}`),
+					generateUrl(`/apps/openregister/api/v1/flows/${this.id}`),
 				)
 				this.flow = response?.data || null
 				return true
@@ -682,7 +725,7 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async loadRuns() {
-			const data = await this.quietGet('/apps/openregister/api/flow-runs', {
+			const data = await this.quietGet('/apps/openregister/api/v1/flow-runs', {
 				flowId: this.flow?.uuid || this.id,
 				limit: RUN_HISTORY_LIMIT,
 			})
@@ -709,7 +752,7 @@ export default {
 		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-the-overview-summarises-the-run-history-it-loaded
 		 */
 		stoppedAt(run) {
-			const step = failedStep(run, this.steps, this.names)
+			const step = failedStep(run, { ordered: this.steps, names: this.names })
 			if (step) {
 				return step.error ? `${step.label}: ${step.error}` : step.label
 			}
@@ -748,7 +791,7 @@ export default {
 		async runNow() {
 			await this.act(async () => {
 				const response = await axios.post(
-					generateUrl(`/apps/openregister/api/flows/${this.id}/run`),
+					generateUrl(`/apps/openregister/api/v1/flows/${this.id}/run`),
 					{},
 				)
 				const uuid = response?.data?.uuid
@@ -774,7 +817,7 @@ export default {
 		async adopt() {
 			await this.act(async () => {
 				const response = await axios.post(
-					generateUrl(`/apps/openregister/api/flows/${this.id}/adopt`),
+					generateUrl(`/apps/openregister/api/v1/flows/${this.id}/adopt`),
 					{},
 				)
 				this.flow = { ...this.flow, ...(response?.data || {}) }
@@ -791,7 +834,7 @@ export default {
 		async toggleEnabled() {
 			await this.act(async () => {
 				const response = await axios.put(
-					generateUrl(`/apps/openregister/api/flows/${this.id}`),
+					generateUrl(`/apps/openregister/api/v1/flows/${this.id}`),
 					{
 						enabled: !this.flow.enabled,
 					},
@@ -813,7 +856,7 @@ export default {
 		async createDraft() {
 			await this.act(async () => {
 				await axios.post(
-					generateUrl(`/apps/openregister/api/flows/${this.id}/draft`),
+					generateUrl(`/apps/openregister/api/v1/flows/${this.id}/draft`),
 					{},
 				)
 				this.$router.push(this.editorRoute)

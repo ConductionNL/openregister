@@ -27,7 +27,7 @@ use OCP\IUser;
  * Core asks (an owned webhook checks that its owner still holds `webhook.own`);
  * the action matrix (Platform) answers and is bound to this contract.
  *
- * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+ * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
  */
 interface ActionCheckInterface {
 
@@ -39,7 +39,7 @@ interface ActionCheckInterface {
 	 *
 	 * @return bool True when the user may perform the action.
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	public function can(IUser $user, string $action): bool;
 }//end interface

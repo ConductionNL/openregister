@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-draft-must-not-be-changed-by-somebody-who-cannot-read-it
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-not-be-changed-by-somebody-who-cannot-read-it
  */
 
 declare(strict_types=1);
@@ -123,7 +123,7 @@ class RelationHandlerDraftTest extends TestCase {
 	 */
 	public function testSomebodyElsesDraftIsLeftOut(): void {
 		$this->assertSame(['done-1'], $this->uses(caller: 'bob', isAdmin: false));
-		$this->assertSame(['done-1'], AnonymousEvaluationContext::run(fn (): array => $this->uses(caller: null, isAdmin: false)));
+		$this->assertSame(['done-1'], (new AnonymousEvaluationContext())->run(fn (): array => $this->uses(caller: null, isAdmin: false)));
 	}//end testSomebodyElsesDraftIsLeftOut()
 
 	/**

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/notes-replies-by-parent/specs/object-interactions/spec.md#requirement-a-note-can-reply-to-another-note-on-the-same-record
+ * @spec openspec/specs/object-interactions/spec.md#requirement-a-note-can-reply-to-another-note-on-the-same-record
  */
 
 declare(strict_types=1);
@@ -34,22 +34,32 @@ use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\NotesControllerFactory;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The controller reads parentId, passes the caller's readable view, and answers a bad parent with 422.
- *
- * @covers \OCA\OpenRegister\Notifications\Controller\NotesController
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Exception\InvalidNoteParentException
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft
- * @uses \OCA\OpenRegister\Notifications\Controller\Support\AddressedObject
- * @uses \OCA\OpenRegister\Notifications\Controller\Support\NotePath
- * @uses \OCA\OpenRegister\Notifications\Controller\Support\NoteStep
- * @uses \OCA\OpenRegister\Notifications\Controller\Support\NotesControllerServices
- * @uses \OCA\OpenRegister\Notifications\Service\Timeline\NoteProjection
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Controller\NotesController::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\InvalidNoteParentException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\AddressedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NotePath::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteStep::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NotesControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\NoteProjection::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteAudienceCheck::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteCreation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteEditing::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteFailures::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteObjectRoute::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteReading::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteSteps::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteVisibilityGuard::class)]
 class NotesControllerRepliesTest extends TestCase {
 
 	private IRequest&MockObject $request;
@@ -150,4 +160,32 @@ class NotesControllerRepliesTest extends TestCase {
 
 		$this->assertSame(201, $this->controller->create('reg', 'schema', 'obj-id')->getStatus());
 	}//end testANoteWithoutAParentIsUnchanged()
+
+	/**
+	 * A created note is recorded on the object's audit trail with its id and text.
+	 *
+	 * @return void
+	 */
+	public function testACreatedNoteIsAuditedOnItsObject(): void {
+		$this->request->method('getParams')->willReturn(['message' => 'Hello']);
+		$this->notes->method('createNote')->willReturn(['id' => 1, 'message' => 'Hello']);
+		$this->notes->expects($this->once())->method('auditCreate')
+			->with($this->anything(), ['id' => 1, 'message' => 'Hello'])
+			->willReturn(true);
+
+		$this->assertSame(201, $this->controller->create('reg', 'schema', 'obj-id')->getStatus());
+	}//end testACreatedNoteIsAuditedOnItsObject()
+
+	/**
+	 * A refused note writes no audit entry: nothing was created.
+	 *
+	 * @return void
+	 */
+	public function testARefusedNoteIsNotAudited(): void {
+		$this->request->method('getParams')->willReturn(['message' => 'Answer', 'parentId' => 9]);
+		$this->notes->method('createNote')->willThrowException(new InvalidNoteParentException());
+		$this->notes->expects($this->never())->method('auditCreate');
+
+		$this->assertSame(422, $this->controller->create('reg', 'schema', 'obj-id')->getStatus());
+	}//end testARefusedNoteIsNotAudited()
 }//end class

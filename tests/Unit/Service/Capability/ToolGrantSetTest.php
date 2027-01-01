@@ -36,6 +36,8 @@ class ToolGrantSetTest extends TestCase {
 	/**
 	 * A legacy `string[]` still loads and still means the same thing.
 	 *
+	 * @spec openspec/specs/structured-tool-grants/spec.md#scenario-a-legacy-list-is-honoured-unchanged
+	 *
 	 * @return void
 	 */
 	public function testLegacyStringListLoadsUnchanged(): void {
@@ -47,6 +49,11 @@ class ToolGrantSetTest extends TestCase {
 			$set->toGrantStrings(),
 			'a stored legacy list must resolve to exactly the grants it always did'
 		);
+
+		// The spec's own list, a derived and a hand-written id, read without being rewritten.
+		$stored = ['openregister.contact.read', 'hermiq.listFiles'];
+		$this->assertSame($stored, ToolGrantSet::fromStored($stored)->toGrantStrings());
+		$this->assertSame(['openregister.contact.read', 'hermiq.listFiles'], $stored);
 	}//end testLegacyStringListLoadsUnchanged()
 
 	/**
@@ -111,6 +118,29 @@ class ToolGrantSetTest extends TestCase {
 	}//end testTheTwoShapesAreDistinguishedByTheirKeys()
 
 	/**
+	 * A structured map that carries one stray numeric key is still read as the structured shape.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/structured-tool-grants/spec.md#scenario-a-structured-map-with-a-numeric-key-is-not-mistaken-for-a-list
+	 */
+	public function testAStructuredMapWithANumericKeyIsNotMistakenForAList(): void {
+		$set = ToolGrantSet::fromStored([
+			'pipelinq' => ['lead' => ['search' => 'pipelinq.lead.search']],
+			0 => 'stray',
+			'hermiq' => ['file' => ['list' => 'hermiq.listFiles']],
+		]);
+
+		$this->assertFalse($set->isEmpty(), 'the agent must not lose every one of its tools');
+		$this->assertTrue($set->has(new ToolGrantCoordinates('pipelinq', 'lead', 'search')));
+		$this->assertTrue($set->has(new ToolGrantCoordinates('hermiq', 'file', 'list')));
+
+		$resolved = $set->toGrantStrings();
+		sort($resolved);
+		$this->assertSame(['hermiq.listFiles', 'pipelinq.lead.search'], $resolved);
+	}//end testAStructuredMapWithANumericKeyIsNotMistakenForAList()
+
+	/**
 	 * A wildcard grant keeps its meaning through the round trip.
 	 *
 	 * @return void
@@ -159,6 +189,8 @@ class ToolGrantSetTest extends TestCase {
 	 * also legal (it means "every target") and must not displace it either.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/structured-tool-grants/spec.md#requirement-tool-grants-are-a-structure-in-the-domain-and-a-list-in-storage
 	 */
 	public function testTwoConstrainedGrantsForOneToolBothSurvive(): void {
 		$set = ToolGrantSet::fromStored([
@@ -336,4 +368,31 @@ class ToolGrantSetTest extends TestCase {
 		$this->assertSame([], $set->toolIds());
 		$this->assertFalse($set->has(new ToolGrantCoordinates(app: 'hermiq', subject: 'listFiles', action: 'listFiles')));
 	}//end testAnEmptyListGrantsNothing()
+
+	/**
+	 * Grants submitted in either shape are written as one list of grant strings.
+	 *
+	 * A legacy list and the structured map of the same grants, constraints
+	 * included, both come out as the same `string[]` that `Agent.tools`
+	 * declares: a list (not a map), every entry a string.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/structured-tool-grants/spec.md#scenario-the-written-shape-is-the-one-the-schema-declares
+	 */
+	public function testEitherShapeIsWrittenAsAListOfGrantStrings(): void {
+		$legacy = ToolGrantSet::fromStored(['pipelinq.lead.search?status=open', 'hermiq.listFiles']);
+		$structured = ToolGrantSet::fromStored([
+			'pipelinq' => ['lead' => ['search' => [['id' => 'pipelinq.lead.search', 'args' => ['status' => 'open']]]]],
+			'hermiq' => ['file' => ['list' => 'hermiq.listFiles']],
+		]);
+
+		foreach (['legacy' => $legacy, 'structured' => $structured] as $shape => $set) {
+			$written = $set->toGrantStrings();
+			$this->assertTrue(array_is_list($written), "$shape grants must be written as a list");
+			$this->assertContainsOnlyString($written, "$shape grants must be written as strings");
+			sort($written);
+			$this->assertSame(['hermiq.listFiles', 'pipelinq.lead.search?status=open'], $written, "$shape grants");
+		}
+	}//end testEitherShapeIsWrittenAsAListOfGrantStrings()
 }//end class

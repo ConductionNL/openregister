@@ -33,6 +33,9 @@ use OCA\OpenRegister\Db\WebhookLogMapper;
 use OCA\OpenRegister\Db\WebhookMapper;
 use OCA\OpenRegister\Event\AppWebhookEvents;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Event\WebhookCatalogueEntry;
+use OCA\OpenRegister\Event\WebhookEventDeclaration;
+use OCA\OpenRegister\Event\WebhookEventLabel;
 use OCA\OpenRegister\Kernel\Contracts\AppEventWebhookListenerInterface;
 use OCA\OpenRegister\Listener\WebhookEventListener;
 use OCA\OpenRegister\Service\WebhookService;
@@ -47,6 +50,26 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(AppWebhookEvents::class)]
 #[UsesClass(WebhookEventListener::class)]
 #[UsesClass(WebhooksController::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\TasksPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WebhooksControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WebhooksMappers::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(WebhookCatalogueEntry::class)]
+#[UsesClass(WebhookEventDeclaration::class)]
+#[UsesClass(WebhookEventLabel::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\WebhookAccess::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\WebhookDesks::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\WebhookFailedDelivery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\WebhookFailures::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\WebhookLogViews::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\WebhookOwned::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\WebhookPreviews::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\WebhookRedelivery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\WebhookRefusals::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\WebhookRetries::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\WebhookTestDelivery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites::class)]
 class AppWebhookEventsTest extends TestCase {
 
 	/**
@@ -146,6 +169,76 @@ class AppWebhookEventsTest extends TestCase {
 	}
 
 	/**
+	 * The typed form records the catalogue entry it is given and subscribes the webhook listener once.
+	 *
+	 * @spec openspec/specs/app-declared-webhook-events/spec.md#requirement-an-app-declares-its-own-event-for-webhook-delivery
+	 */
+	public function testDeclareEventRecordsItsDeclaration(): void {
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher->expects($this->once())
+			->method('addServiceListener')
+			->with(ThingArchivedEvent::class, AppEventWebhookListenerInterface::class);
+
+		$declaration = new WebhookEventDeclaration(
+			event: ThingArchivedEvent::class,
+			entry: new WebhookCatalogueEntry(category: 'Things', label: new WebhookEventLabel(name: 'Thing archived', description: 'A thing was archived'))
+		);
+
+		$this->assertTrue(AppWebhookEvents::declareEvent(dispatcher: $dispatcher, declaration: $declaration));
+		$this->assertTrue(AppWebhookEvents::declareEvent(dispatcher: $dispatcher, declaration: $declaration));
+		$this->assertSame(
+			[
+				[
+					'class' => ThingArchivedEvent::class,
+					'name' => 'Thing archived',
+					'description' => 'A thing was archived',
+					'category' => 'Things',
+					'type' => 'after',
+					'properties' => ['payload'],
+				],
+			],
+			AppWebhookEvents::catalogue()
+		);
+	}
+
+	/**
+	 * The typed form refuses what declare() refuses: here a payload method that needs an argument.
+	 */
+	public function testDeclareEventRefusesAnUnusablePayloadMethod(): void {
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher->expects($this->never())->method('addServiceListener');
+
+		$declaration = (new WebhookEventDeclaration(
+			event: ThingSignedEvent::class,
+			entry: new WebhookCatalogueEntry(category: 'x', label: new WebhookEventLabel(name: 'x', description: 'x'))
+		))->withPayload(payload: 'payloadFor');
+
+		$this->assertFalse(AppWebhookEvents::declareEvent(dispatcher: $dispatcher, declaration: $declaration));
+		$this->assertSame([], AppWebhookEvents::catalogue());
+	}
+
+	/**
+	 * The deprecated declare() gives the same catalogue as the typed form.
+	 */
+	public function testTheDeprecatedDeclareMatchesTheTypedForm(): void {
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$this->declareSigned($dispatcher);
+		$wrapped = AppWebhookEvents::catalogue();
+
+		$_SERVER['REQUEST_TIME_FLOAT'] = 'app-webhook-events-' . (++self::$request);
+		AppWebhookEvents::declareEvent(
+			dispatcher: $dispatcher,
+			declaration: new WebhookEventDeclaration(
+				event: ThingSignedEvent::class,
+				entry: new WebhookCatalogueEntry(category: 'Things', label: new WebhookEventLabel(name: 'Thing signed', description: 'A thing was signed'))
+			)
+		);
+
+		$this->assertNotSame([], $wrapped);
+		$this->assertSame($wrapped, AppWebhookEvents::catalogue());
+	}
+
+	/**
 	 * @return array<string, array{0: string, 1: string}>
 	 */
 	public static function refusedDeclarations(): array {
@@ -160,6 +253,11 @@ class AppWebhookEventsTest extends TestCase {
 		];
 	}
 
+	/**
+	 * Every refused declaration subscribes nothing; the openregister-namespace rows are a built-in event an app may not shadow.
+	 *
+	 * @spec openspec/specs/app-declared-webhook-events/spec.md#scenario-a-built-in-event-cannot-be-shadowed
+	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider('refusedDeclarations')]
 	public function testARefusedDeclarationSubscribesNothing(string $event, string $payload): void {
 		$dispatcher = $this->createMock(IEventDispatcher::class);
@@ -232,7 +330,6 @@ class AppWebhookEventsTest extends TestCase {
 
 	public function testTheEventsEndpointAppendsDeclaredEventsToTheBuiltInOnes(): void {
 		$controller = WebhooksControllerFactory::create(
-			'openregister',
 			$this->createMock(IRequest::class),
 			$this->createMock(WebhookMapper::class),
 			$this->createMock(WebhookLogMapper::class),
@@ -249,4 +346,19 @@ class AppWebhookEventsTest extends TestCase {
 		$this->assertSame(ThingSignedEvent::class, $data['events'][count($builtIn)]['class']);
 		$this->assertSame('Thing signed', $data['events'][count($builtIn)]['name']);
 	}
+
+	/**
+	 * The instance accessors read the same per-request registry as the static API.
+	 *
+	 * @return void
+	 */
+	public function testInstanceAccessorsReadTheSameRegistry(): void {
+		$this->declareSigned($this->createMock(IEventDispatcher::class));
+		$events = new AppWebhookEvents();
+
+		$this->assertSame(AppWebhookEvents::catalogue(), $events->entries());
+		$this->assertSame(['event' => 'thing.signed', 'id' => 7], $events->payloadFor(event: new ThingSignedEvent(['event' => 'thing.signed', 'id' => 7])));
+		$this->assertNull($events->payloadFor(event: new ThingArchivedEvent(['id' => 1])));
+
+	}//end testInstanceAccessorsReadTheSameRegistry()
 }

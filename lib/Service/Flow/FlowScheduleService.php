@@ -35,17 +35,14 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/or-flow-scheduled-trigger/specs/flow-scheduled-trigger/spec.md
+ * @spec openspec/specs/flow-scheduled-trigger/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
-use Cron\CronExpression;
-use DateTimeImmutable;
 use DateTimeInterface;
-use DateTimeZone;
 use OCA\OpenRegister\Service\Delegation\DelegationRefused;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
@@ -69,6 +66,13 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 	private const LAST_FIRE_KEY = 'flow_sched_last_';
 
 	/**
+	 * Reads a candidate's cron and timezone and finds its next occurrence.
+	 *
+	 * @var FlowScheduleCron
+	 */
+	private readonly FlowScheduleCron $crons;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param FlowLocator $resolvers Lists the scheduled flows every app owns.
@@ -82,7 +86,7 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
 	) {
-
+		$this->crons = new FlowScheduleCron();
 	}//end __construct()
 
 	/**
@@ -92,8 +96,9 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 	 *
 	 * @return array<int, string> The uuids of the flows that fired.
 	 *
-	 * @spec openspec/changes/or-flow-scheduled-trigger/specs/flow-scheduled-trigger/spec.md
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md
 	 */
+	#[\Override]
 	public function fireDueFlows(DateTimeInterface $now): array {
 		try {
 			$candidates = $this->resolvers->scheduledFlows();
@@ -104,13 +109,127 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 
 		$fired = [];
 		foreach ($candidates as $candidate) {
-			if ($this->fireIfDue(candidate: $candidate, now: $now) === true) {
+			if ($this->fireCandidate(candidate: $candidate, now: $now) === true) {
 				$fired[] = $candidate['id'];
 			}
 		}
 
 		return $fired;
 	}//end fireDueFlows()
+
+	/**
+	 * Fire one candidate; whatever it throws is logged against it and never ends the tick.
+	 *
+	 * @param array<string, mixed> $candidate The scheduled-flow candidate.
+	 * @param DateTimeInterface    $now       The tick.
+	 *
+	 * @return bool True when the flow fired.
+	 *
+	 * @spec openspec/changes/schedule-tick-per-flow/specs/flow-scheduled-trigger/spec.md
+	 */
+	private function fireCandidate(array $candidate, DateTimeInterface $now): bool {
+		try {
+			return $this->fireIfDue(candidate: $candidate, now: $now);
+		} catch (Throwable $e) {
+			$this->reportFailure(uuid: (string)($candidate['id'] ?? ''), failure: $e);
+			return false;
+		}
+	}//end fireCandidate()
+
+	/**
+	 * Report a due flow whose firing failed in a way no refusal covers.
+	 *
+	 * @param string    $uuid    The flow that failed.
+	 * @param Throwable $failure What it threw.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/schedule-tick-per-flow/specs/flow-scheduled-trigger/spec.md
+	 */
+	private function reportFailure(string $uuid, Throwable $failure): void {
+		$this->logger->error(
+			message: '[FlowSchedule] Skipping due flow — firing it failed: ' . $failure->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__, 'flow' => $uuid, 'exception' => $failure]
+		);
+	}//end reportFailure()
+
+	/**
+	 * The next run of every enabled scheduled flow, read without firing or recording anything.
+	 *
+	 * The same clock fireDueFlows() decides by: the first cron occurrence after the
+	 * flow's last fire (or its last save), read in the trigger's timezone. A flow
+	 * the scheduler has not seen yet has no baseline; its clock would start at
+	 * $now, so its next run is the first occurrence after $now. Unlike the firing
+	 * path this never writes that baseline, so a caller that only displays the
+	 * next run (a leaf app whose own schedule a flow mirrors) cannot move it. An
+	 * occurrence that has passed but not fired yet is returned as it is: the next
+	 * worker tick fires it.
+	 *
+	 * @param DateTimeInterface $now The moment to read against.
+	 *
+	 * @return array<string, DateTimeInterface> The next run per flow uuid; a flow
+	 *                                          whose cron cannot be read is left out.
+	 *
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md#requirement-a-scheduled-flows-next-run-is-readable-without-firing-it-req-sch-005
+	 */
+	public function nextRuns(DateTimeInterface $now): array {
+		try {
+			$candidates = $this->resolvers->scheduledFlows();
+		} catch (Throwable $e) {
+			return [];
+		}
+
+		$next = [];
+		foreach ($candidates as $candidate) {
+			$run = $this->nextRunOf(candidate: $candidate, now: $now);
+			if ($run !== null) {
+				$next[(string)$candidate['id']] = $run;
+			}
+		}
+
+		return $next;
+	}//end nextRuns()
+
+	/**
+	 * One flow's next run, or null when its cron cannot be read.
+	 *
+	 * @param array<string, mixed> $candidate The scheduled-flow candidate.
+	 * @param DateTimeInterface    $now       The moment to read against.
+	 *
+	 * @return DateTimeInterface|null The next run, or null.
+	 *
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md#requirement-a-scheduled-flows-next-run-is-readable-without-firing-it-req-sch-005
+	 */
+	private function nextRunOf(array $candidate, DateTimeInterface $now): ?DateTimeInterface {
+		if ($this->crons->cronOf(candidate: $candidate) === null) {
+			return null;
+		}
+
+		return $this->crons->nextAfter(candidate: $candidate, baseline: $this->readBaseline(candidate: $candidate, now: $now));
+	}//end nextRunOf()
+
+	/**
+	 * The moment a flow's schedule counts from, read only: its last fire, else its last save, else now.
+	 *
+	 * @param array<string, mixed> $candidate The scheduled-flow candidate.
+	 * @param DateTimeInterface    $now       The moment to read against.
+	 *
+	 * @return string The baseline as an ATOM timestamp.
+	 *
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md#requirement-a-scheduled-flows-next-run-is-readable-without-firing-it-req-sch-005
+	 */
+	private function readBaseline(array $candidate, DateTimeInterface $now): string {
+		$baseline = $this->appConfig->getValueString(self::APP_ID, self::LAST_FIRE_KEY . (string)$candidate['id'], '');
+		if ($baseline === '') {
+			$baseline = (string)($candidate['since'] ?? '');
+		}
+
+		if ($baseline === '') {
+			$baseline = $now->format(DATE_ATOM);
+		}
+
+		return $baseline;
+	}//end readBaseline()
 
 	/**
 	 * Fire one candidate when it is a valid schedule, due, and not still running.
@@ -120,7 +239,7 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 	 *
 	 * @return bool True when the flow fired.
 	 *
-	 * @spec openspec/changes/or-flow-scheduled-trigger/specs/flow-scheduled-trigger/spec.md
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md
 	 */
 	private function fireIfDue(array $candidate, DateTimeInterface $now): bool {
 		if ($this->isDue(candidate: $candidate, now: $now) === false) {
@@ -177,7 +296,7 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 	 * @return bool True when the flow is due.
 	 */
 	private function isDue(array $candidate, DateTimeInterface $now): bool {
-		$cron = $this->scheduleOf(candidate: $candidate);
+		$cron = $this->crons->cronOf(candidate: $candidate);
 		if ($cron === null) {
 			return false;
 		}
@@ -187,7 +306,7 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 			return false;
 		}
 
-		$next = $this->nextRunAfter(cron: $cron, baseline: $baseline, timezone: $this->timezoneOf(candidate: $candidate));
+		$next = $this->crons->nextAfter(candidate: $candidate, baseline: $baseline);
 		if ($next === null || $next > $now) {
 			return false;
 		}
@@ -226,7 +345,7 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 	 *
 	 * @return bool True when it fired, false when it was refused.
 	 *
-	 * @spec openspec/changes/or-flow-scheduled-trigger/specs/flow-scheduled-trigger/spec.md
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md
 	 */
 	private function tryFire(string $uuid, DateTimeInterface $now): bool {
 		try {
@@ -244,22 +363,54 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 			$this->reportRefusedDelegation(uuid: $uuid, refusal: $e);
 			return false;
 		} catch (FlowDeadEnd $e) {
-			// The refusal already recorded status/status_message on the
-			// flow itself, so the author can see why without reading logs.
-			$this->logger->warning(
-				message: '[FlowSchedule] Skipping due flow — it is not runnable: ' . $e->getMessage(),
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'flow' => $uuid,
-					'nodes' => $e->getNodeIds(),
-				]
-			);
+			$this->reportDeadEnd(uuid: $uuid, refusal: $e);
 			return false;
-		}
+		} catch (FlowLifecycleRefused $e) {
+			// No published version: the last fire is not recorded, so the flow
+			// fires on the first tick after one is published.
+			$this->reportUnpublished(uuid: $uuid, refusal: $e);
+			return false;
+		}//end try
 
 		return true;
 	}//end tryFire()
+
+	/**
+	 * Report a due flow with a node its token cannot leave.
+	 *
+	 * The refusal already recorded status/status_message on the flow itself,
+	 * so the author can see why without reading logs.
+	 *
+	 * @param string      $uuid    The flow that was refused.
+	 * @param FlowDeadEnd $refusal The refusal.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md
+	 */
+	private function reportDeadEnd(string $uuid, FlowDeadEnd $refusal): void {
+		$this->logger->warning(
+			message: '[FlowSchedule] Skipping due flow — it is not runnable: ' . $refusal->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__, 'flow' => $uuid, 'nodes' => $refusal->getNodeIds()]
+		);
+	}//end reportDeadEnd()
+
+	/**
+	 * Report a due flow refused by its lifecycle, such as one with no published version.
+	 *
+	 * @param string               $uuid    The flow that was refused.
+	 * @param FlowLifecycleRefused $refusal The refusal.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/schedule-tick-per-flow/specs/flow-scheduled-trigger/spec.md
+	 */
+	private function reportUnpublished(string $uuid, FlowLifecycleRefused $refusal): void {
+		$this->logger->warning(
+			message: '[FlowSchedule] Skipping due flow — ' . $refusal->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__, 'flow' => $uuid, 'reason' => $refusal->getReason()]
+		);
+	}//end reportUnpublished()
 
 	/**
 	 * Report a due flow that named no acting identity.
@@ -316,101 +467,11 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 				'flow' => $uuid,
 				'principal' => $refusal->getPrincipal(),
 				'actingAs' => $refusal->getActingAs(),
-				'reason' => $refusal->getVerdict()->reason,
+				'reason' => $refusal->getVerdict()->reason(),
 			]
 		);
 
 	}//end reportRefusedDelegation()
-
-	/**
-	 * The cron expression of a candidate that is an enabled schedule, or null.
-	 *
-	 * Every gate a scheduled flow has to pass is here, in the scheduler, and
-	 * NOT in the app that contributed the candidate. A source is trusted to say
-	 * which flows it owns; it is not trusted to decide which of them may run.
-	 * That matters most for `enabled`: a leaf app that got its own filtering
-	 * wrong would otherwise be able to run a flow an admin had switched off.
-	 *
-	 * @param array $candidate The candidate flow reported by a source, shaped
-	 *                         `{id, enabled, trigger, cron, owner}`.
-	 *
-	 * @return string|null The cron expression, or null when the candidate is not
-	 *                     a valid enabled schedule.
-	 */
-	private function scheduleOf(array $candidate): ?string {
-		if ($this->isScheduleCandidate(candidate: $candidate) === false) {
-			return null;
-		}
-
-		$cron = trim((string)($candidate['cron'] ?? ''));
-		if ($cron === '' || CronExpression::isValidExpression($cron) === false) {
-			return null;
-		}
-
-		return $cron;
-	}//end scheduleOf()
-
-	/**
-	 * Whether a candidate is an enabled flow on the schedule trigger.
-	 *
-	 * @param array<string, mixed> $candidate The candidate.
-	 *
-	 * @return bool True for an enabled schedule.
-	 *
-	 * @spec openspec/changes/or-flow-scheduled-trigger/specs/flow-scheduled-trigger/spec.md
-	 */
-	private function isScheduleCandidate(array $candidate): bool {
-		return ($candidate['enabled'] ?? false) === true && (string)($candidate['trigger'] ?? '') === 'schedule';
-	}//end isScheduleCandidate()
-
-	/**
-	 * The first cron occurrence after a flow's baseline, or null when the cron or the baseline cannot be read.
-	 *
-	 * With a timezone the cron's fields are read in it ("0 7 * * *" is 07:00 in
-	 * Europe/Amsterdam, summer and winter); without one, in the server's.
-	 *
-	 * @param string            $cron     The cron expression.
-	 * @param string            $baseline The last fire, or the moment the flow was scheduled from.
-	 * @param DateTimeZone|null $timezone The timezone the cron is read in, or null for the server's.
-	 *
-	 * @return DateTimeInterface|null The next run date.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-trigger-is-a-node-and-a-flow-may-carry-several
-	 */
-	private function nextRunAfter(string $cron, string $baseline, ?DateTimeZone $timezone = null): ?DateTimeInterface {
-		try {
-			$from = new DateTimeImmutable($baseline);
-			if ($timezone === null) {
-				return (new CronExpression($cron))->getNextRunDate($from);
-			}
-
-			return (new CronExpression($cron))->getNextRunDate($from->setTimezone($timezone), 0, false, $timezone->getName());
-		} catch (Throwable $e) {
-			return null;
-		}
-	}//end nextRunAfter()
-
-	/**
-	 * The timezone a candidate's cron is read in, or null for the server's.
-	 *
-	 * An identifier PHP does not know reads as the server's timezone: the
-	 * trigger node refuses one on save, so only a candidate a source wrote by
-	 * hand can carry it, and refusing to schedule it would stop the flow.
-	 *
-	 * @param array<string, mixed> $candidate The candidate flow.
-	 *
-	 * @return DateTimeZone|null The timezone, or null.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-trigger-is-a-node-and-a-flow-may-carry-several
-	 */
-	private function timezoneOf(array $candidate): ?DateTimeZone {
-		$name = trim((string)($candidate['timezone'] ?? ''));
-		if ($name === '' || in_array(needle: $name, haystack: DateTimeZone::listIdentifiers(), strict: true) === false) {
-			return null;
-		}
-
-		return new DateTimeZone($name);
-	}//end timezoneOf()
 
 	/**
 	 * The moment a flow's next occurrence is measured from.
@@ -451,6 +512,7 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 	 *
 	 * @throws FlowUnattributed   When the schedule trigger names no acting identity.
 	 * @throws FlowDeadEnd       When the flow has a node that cannot pass its token on.
+	 * @throws FlowLifecycleRefused When the flow has no published version.
 	 * @throws DelegationRefused When the trigger asserts a delegation that is no
 	 *                           longer live. Declared SEPARATELY from
 	 *                           FlowUnattributed on purpose — the sweep catches

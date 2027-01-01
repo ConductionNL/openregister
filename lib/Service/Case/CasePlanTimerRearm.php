@@ -78,6 +78,7 @@ class CasePlanTimerRearm implements CasePlanTimerRearmInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-plan-item-deadlines-run-on-the-shared-clock
 	 */
+	#[\Override]
 	public function run(?DateTimeInterface $now = null): array {
 		$moment = DateTimeImmutable::createFromInterface($now ?? new DateTimeImmutable());
 		$result = ['armed' => 0, 'enforced' => 0, 'dropped' => 0, 'failed' => 0];

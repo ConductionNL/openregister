@@ -35,6 +35,12 @@ use Psr\Log\LoggerInterface;
 class ObjectSlugLog {
 
 	/**
+	 * Paths whose suffixed outcome is always logged: the object silently changes its
+	 * public slug there.
+	 */
+	private const SUFFIX_ALWAYS_SAID = ['restore', 'move', 'seed'];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param LoggerInterface $logger Receives the warnings.
@@ -93,6 +99,22 @@ class ObjectSlugLog {
 
 		return sprintf(' (suffixed "%s" also taken)', $suffixed);
 	}//end alsoTaken()
+
+	/**
+	 * Log a suffixed outcome on the paths where the object silently changes its public slug.
+	 *
+	 * @param ObjectSlugClash $clash The clash the suffixed slug resolved.
+	 * @param bool            $log   Whether this decision logs at all.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-object-slugs-must-be-unique-within-a-register-and-schema-and-a-colliding-slug-must-not-be-written
+	 */
+	public function suffixedOutcome(ObjectSlugClash $clash, bool $log): void {
+		if ($log === true && in_array($clash->want->path, self::SUFFIX_ALWAYS_SAID, true) === true) {
+			$this->suffixedInstead(clash: $clash);
+		}
+	}//end suffixedOutcome()
 
 	/**
 	 * Log a restore, move or seed import that took the suffixed slug because the wanted one is held.

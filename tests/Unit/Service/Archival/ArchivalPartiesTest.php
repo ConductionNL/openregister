@@ -12,15 +12,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use OCA\OpenRegister\Service\Archival\ArchivalParties;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The parties a schema's archival block names, read off one row.
  *
- * @covers \OCA\OpenRegister\Service\Archival\ArchivalParties
- *
- * @spec openspec/changes/archival-conformance/tasks.md#task-1.2
+ * @spec openspec/specs/edepot-transfer/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Archival\ArchivalParties::class)]
 class ArchivalPartiesTest extends TestCase {
 
 	/**

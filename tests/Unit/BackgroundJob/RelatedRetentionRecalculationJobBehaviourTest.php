@@ -26,6 +26,8 @@ use OCA\OpenRegister\BackgroundJob\Support\RelatedRetentionLookup;
 use OCA\OpenRegister\BackgroundJob\Support\RelatedRetentionRules;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Service\SystemOperationContext;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
@@ -40,6 +42,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
+use OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup;
+use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 
 /**
  * Behaviour of run() and recalculateDependantsOf().
@@ -93,6 +97,19 @@ class RelatedRetentionRecalculationJobBehaviourTest extends TestCase {
 	private array $rows = [];
 
 	/**
+	 * An object port whose system scope is the real one.
+	 *
+	 * @return ObjectOperationsInterface The port.
+	 */
+	private function systemScope(): ObjectOperationsInterface {
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects->method('runAsSystem')->willReturnCallback(
+			static fn (callable $operation): mixed => (new SystemOperationContext())->run($operation)
+		);
+		return $objects;
+	}//end systemScope()
+
+	/**
 	 * Uuids written through update(), with the register and schema ids.
 	 *
 	 * @var list<array{0: string, 1: int, 2: int}>
@@ -111,7 +128,7 @@ class RelatedRetentionRecalculationJobBehaviourTest extends TestCase {
 		$this->job = new RelatedRetentionRecalculationJob(
 			$this->createMock(ITimeFactory::class),
 			new RelatedRetentionLookup(new SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->objectMapper)),
-			new RelatedRetentionRules($this->index, $this->calculator, $this->retention),
+			new RelatedRetentionRules($this->index, $this->calculator, $this->retention, $this->systemScope()),
 			$this->logger
 		);
 
@@ -184,10 +201,10 @@ class RelatedRetentionRecalculationJobBehaviourTest extends TestCase {
 		$this->index->method('dependantsOf')->willReturn([['schema' => $this->schema(9), 'relation' => 'owner']]);
 		$this->registerMapper->method('getAllRegisterIdsWithSchema')->with(9)->willReturn(array_keys($rowsByRegister));
 		$this->registerMapper->method('find')->willReturnCallback(fn (int|string $id): Register => $this->register((int)$id));
-		$this->objectMapper->method('findByRelationBatchInSchema')->willReturnCallback(
-			function (array $uuids, int $schemaId, int $registerId, string $field, array $extra) use ($rowsByRegister): array {
-				TestCase::assertSame([[self::SOURCE], 9, 'owner', ['owner']], [$uuids, $schemaId, $field, $extra]);
-				return $rowsByRegister[$registerId];
+		$this->objectMapper->method('findByRelationBatchIn')->willReturnCallback(
+			function (RegisterSchemaRef $ref, RelationBatchLookup $lookup) use ($rowsByRegister): array {
+				TestCase::assertSame([[self::SOURCE], 9, 'owner', ['owner']], [$lookup->uuids, $ref->schema, $lookup->fieldName, $lookup->additionalFieldNames]);
+				return $rowsByRegister[$ref->register];
 			}
 		);
 	}

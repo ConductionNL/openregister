@@ -33,9 +33,10 @@ use OCA\OpenRegister\Files\Service\File\FileReadScope;
 use OCA\OpenRegister\Files\Service\File\FileReadScopeRules;
 use OCA\OpenRegister\Files\Service\File\FileReadScopeTree;
 use OCA\OpenRegister\Files\Service\File\FileRestrictionGuard;
-use OCA\OpenRegister\Files\Service\File\FileRestrictionGuardInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
 use OCA\OpenRegister\Files\Service\File\ObjectFileAccess;
 use OCA\OpenRegister\Files\Service\File\ObjectFolderBrowser;
+use OCA\OpenRegister\Files\Service\File\RenameInstruction;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\Integration\BuiltinProviders\FilesProvider;
 use OCA\OpenRegister\Service\ObjectService;
@@ -202,7 +203,7 @@ class FileRestrictionPathsTest extends TestCase {
 		$this->fileService->expects($this->never())->method('renameAttachedFile');
 
 		$this->expectException(NotFoundException::class);
-		(new ObjectFolderBrowser($this->fileService, $this->guard(admitted: false)))->rename($this->object, self::RESTRICTED, 'x.pdf');
+		(new ObjectFolderBrowser($this->fileService, $this->guard(admitted: false)))->rename($this->object, new RenameInstruction(self::RESTRICTED, 'x.pdf'));
 	}//end testRenamingTheRestrictedFileThroughTheFolderBrowserIs404()
 
 	public function testTheFilesListLeavesTheRestrictedFileOut(): void {
@@ -258,6 +259,51 @@ class FileRestrictionPathsTest extends TestCase {
 		$handler->createObjectFilesZip($this->object);
 	}//end testTheZipLeavesTheRestrictedFileOut()
 
+	/**
+	 * The ZIP asks for the object's published (shared) files unless the caller says otherwise.
+	 *
+	 * @return array<int, bool|null> The sharedFilesOnly flag getFiles() was asked with, per call.
+	 */
+	private function zipSharedFlags(?bool $publishedOnly): array {
+		$container = $this->createMock(IServerContainer::class);
+		$container->method('get')->willReturn($this->guard(admitted: true));
+		$flags = [];
+		$this->fileService->method('getFiles')->willReturnCallback(
+			static function (...$args) use (&$flags): array {
+				$flags[] = ($args['sharedFilesOnly'] ?? $args[1] ?? false);
+				return [];
+			}
+		);
+		$handler = new FilePublishingHandler(
+			$this->createMock(MagicMapper::class),
+			$this->createMock(FileMapper::class),
+			new NullLogger(),
+			$container,
+			$this->passThroughDigests()
+		);
+		$handler->setFileService($this->fileService);
+
+		try {
+			if ($publishedOnly === false) {
+				$handler->createObjectAllFilesZip($this->object);
+			} else {
+				$handler->createObjectFilesZip($this->object);
+			}
+		} catch (Exception $e) {
+			$this->assertSame('No files found for this object', $e->getMessage());
+		}
+
+		return $flags;
+	}//end zipSharedFlags()
+
+	public function testTheZipHoldsOnlyPublishedFilesByDefault(): void {
+		$this->assertSame([true], $this->zipSharedFlags(publishedOnly: null));
+	}//end testTheZipHoldsOnlyPublishedFilesByDefault()
+
+	public function testTheZipHoldsEveryFileWhenTheCallerMaySeeThem(): void {
+		$this->assertSame([false], $this->zipSharedFlags(publishedOnly: false));
+	}//end testTheZipHoldsEveryFileWhenTheCallerMaySeeThem()
+
 	public function testSearchDropsTheRestrictedHit(): void {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('anna');
@@ -300,7 +346,7 @@ class FileRestrictionPathsTest extends TestCase {
 		$guard = $this->guard(admitted: false);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
-			static fn (string $id): object => $id === FileRestrictionGuardInterface::class ? $guard : $mapper
+			static fn (string $id): object => $id === FileReadRestrictionInterface::class ? $guard : $mapper
 		);
 		$this->fileService->method('getFilesForEntity')->willReturn([$this->restricted, $this->open]);
 

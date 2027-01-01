@@ -31,15 +31,17 @@ use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCP\ICache;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicTableSql
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class MagicMetadataColumnHealerBehaviourTest extends TestCase {
 
 	private const TABLE = 'oc_openregister_table_1_2';
@@ -148,10 +150,20 @@ class MagicMetadataColumnHealerBehaviourTest extends TestCase {
 		$cache = $this->createMock(ICache::class);
 		$cache->method('get')->willReturn(null);
 		$cache->expects($this->once())->method('remove')->with($this->stringStartsWith('meta_fail_'));
-		$cache->expects($this->once())->method('set')->with($this->stringStartsWith('meta_ok_'), true, MagicMetadataColumnHealer::HEALTHY_TTL);
+		$sets = [];
+		$cache->expects($this->exactly(2))->method('set')->willReturnCallback(
+			static function (string $key, mixed $value, int $ttl) use (&$sets): bool {
+				$sets[] = [$key, $value, $ttl];
+				return true;
+			}
+		);
 
 		$this->assertSame([], $this->healer($cache)->ensure(self::TABLE));
 		$this->assertSame([], $this->statements);
+		$this->assertStringStartsWith('meta_ok_', $sets[0][0]);
+		$this->assertSame([true, MagicMetadataColumnHealer::HEALTHY_TTL], [$sets[0][1], $sets[0][2]]);
+		$this->assertStringStartsWith('meta_ok_map_', $sets[1][0], 'the table also goes into the healthy-table map');
+		$this->assertSame([self::TABLE], array_keys($sets[1][1]));
 	}//end testACompleteTableIsRememberedAsHealthyInTheCache()
 
 	public function testInsideAMySqlTransactionTheMissingColumnsAreSkippedNotAdded(): void {

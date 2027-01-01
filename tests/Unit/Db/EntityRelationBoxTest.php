@@ -23,12 +23,12 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 use OCA\OpenRegister\Db\EntityRelation;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\EntityRelation
- * @uses   \OCA\OpenRegister\Db\EntityRelation\EntityRelationFieldTypes
- */
+#[CoversClass(\OCA\OpenRegister\Db\EntityRelation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 final class EntityRelationBoxTest extends TestCase {
 
 	public function testPageAndBoxAreNullForATextFinding(): void {

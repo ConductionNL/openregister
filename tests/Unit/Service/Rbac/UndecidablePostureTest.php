@@ -10,7 +10,7 @@
  * @package  OCA\OpenRegister\Tests\Unit\Service\Rbac
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/an-app-declares-object-access-rather-than-guarding-it/specs/object-access-contract/spec.md#requirement-a-schema-declares-what-an-undecidable-access-question-means
+ * @spec openspec/specs/object-access-contract/spec.md#requirement-a-schema-declares-what-an-undecidable-access-question-means
  */
 
 declare(strict_types=1);
@@ -20,20 +20,24 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\InvalidAuthorizationRuleException;
 use OCA\OpenRegister\Service\Rbac\UndecidablePosture;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\UndecidablePosture
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\AuthorizationControlKeys
- * @uses   \OCA\OpenRegister\Db\Schema\AuthorizationEntry
- * @uses   \OCA\OpenRegister\Db\Schema\AuthorizationRulesValidator
- * @uses   \OCA\OpenRegister\Db\Schema\DeclaredActions
- * @uses   \OCA\OpenRegister\Db\JsonArrayColumn
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\UndecidablePosture::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AuthorizationControlKeys::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AuthorizationEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AuthorizationRulesValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AuthorizationMatchValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\DeclaredActions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class UndecidablePostureTest extends TestCase {
 
 	/**
@@ -60,9 +64,8 @@ final class UndecidablePostureTest extends TestCase {
 	 * @param string     $posture       The posture it declares.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider blocks
 	 */
+	#[DataProvider('blocks')]
 	public function testOnlyTheWordOpenOpens(?array $authorization, string $posture): void {
 		$this->assertSame($posture, (new UndecidablePosture())->of($authorization));
 		$this->assertSame($posture === 'open', (new UndecidablePosture())->admits($authorization));
@@ -89,11 +92,11 @@ final class UndecidablePostureTest extends TestCase {
 	public function testASchemaSavesAKnownPostureAndRefusesAnyOther(): void {
 		$schema = new Schema();
 		$schema->setAuthorization(['read' => ['g'], 'onUndecidable' => 'open']);
-		$this->assertTrue($schema->validateAuthorization());
+		$this->assertTrue(CheckedSchema::authorizationIsValid($schema));
 
 		$schema->setAuthorization(['read' => ['g'], 'onUndecidable' => 'sometimes']);
 		$this->expectException(InvalidAuthorizationRuleException::class);
 		$this->expectExceptionMessage('Authorization key \'onUndecidable\' in schema must be "closed" or "open"');
-		$schema->validateAuthorization();
+		CheckedSchema::authorizationIsValid($schema);
 	}//end testASchemaSavesAKnownPostureAndRefusesAnyOther()
 }//end class

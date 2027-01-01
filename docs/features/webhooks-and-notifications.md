@@ -101,6 +101,23 @@ POST   /api/webhooks/{id}/retry/{logId}      Manually retry a failed delivery
 GET    /api/webhooks/events                  List all available event types
 ```
 
+### Webhooks a person owns
+
+Webhooks are not only for administrators. A person who holds the right `webhook.own` can make their own webhooks, for the records they can read. An administrator grants the right per group in **Administration settings, Access, Action rights**. Out of the box only the `admin` group holds it.
+
+An owned webhook is narrower than an administrator's:
+
+- It subscribes to object created, updated and deleted events only, and names at least one of them.
+- It names one register in `filters.register` and one or more schemas in `filters.schema`, all of which its owner can read.
+- It cannot set `interceptRequests` or `allowPrivateTargets`, and it never reaches the instance's own network: a loopback or private address is refused at delivery.
+- One person has at most 20 (the app config `webhookOwnerMax`).
+
+What it delivers is what its owner may see. The object is read again as the owner at delivery time, a property the owner cannot read is left out, the old object of an update is not sent, and a deleted object is sent as identifiers only. If the owner loses the right, is disabled or is deleted, their webhooks stop.
+
+The owner sees and manages only their own webhooks on the same page as the administrator, under **Integration, Webhooks**. Another person's webhook answers 404, and a person without the right gets 403 on the list.
+
+![A person's own webhook on the Webhooks page](owned-webhooks-owner-view.png)
+
 ## In-App Notifications
 
 OpenRegister integrates with Nextcloud's `INotificationManager` for user-facing in-app notifications:
@@ -114,10 +131,11 @@ OpenRegister integrates with Nextcloud's `INotificationManager` for user-facing 
 | `activity` | Activity stream entry per recipient |
 | `webhook` | Inline POST per dispatch; with `webhook.persistent: true` an auto-managed `Webhook` entity routes through the standard retry / HMAC / dead-letter pipeline |
 | `talk` | Posts a chat message to the configured Spreed room (one-shot per dispatch, recipients are not @-mentioned) |
+| `sms` | Declares an SMS rule: `source` names the SMS source (`cmcom-sms`, `messagebird-sms` or `twilio-sms`) and `phoneField` the object property that holds the number; a rule without either is refused on schema save. The admin sets the send path and the sender id on the source itself, as `smsPath` and `smsSender` in its configuration (for Twilio the path holds the account SID). An object without a number is skipped and logged. Delivery to recipients who opted in follows in a later change. |
 
 ### Notification Rules
 
-Rules live on the schema under `configuration['x-openregister-notifications']`. Each entry has `trigger`, `recipients`, `channels`, and a `subject` template (supports `{{prop}}` interpolation).
+Rules live on the schema under `configuration['x-openregister-notifications']`. Each entry has `trigger`, `recipients`, `channels`, and a `subject` template (supports `{{prop}}` interpolation). Two names are reserved and always come from the object itself: `{{_uuid}}` is the object's own uuid, and `{{_reference}}` is its first eight hex characters in upper case (`3F2A9C1E`), a reference number a citizen can quote. An object property of the same name never fills them, and every placeholder name that starts with an underscore is reserved.
 
 #### Triggers
 
@@ -125,9 +143,11 @@ Rules live on the schema under `configuration['x-openregister-notifications']`. 
 |----------------|-----------|
 | `created` | Object created. |
 | `updated` | Object updated. |
+| `deleted` | Object deleted, by a normal (soft) delete or a permanent one. Fires once per delete, at the moment of the delete, with the object as it was before it, so recipients and the subject are read from that. The dispatch context carries `soft`: true while the object can still be restored. A purge of an object that was soft-deleted earlier fires it again with `soft` false. |
 | `transition` | Object transitioned via the lifecycle state machine. Optional `trigger.action` filters to a specific action. |
 | `scheduled` | Periodic. Requires `trigger.intervalSec >= 60`. The 60s `ScheduledNotificationJob` iterates the schema, optionally narrowed by `trigger.filter` (flat equality, relative-date and inequality operators — see below), and dispatches **at most once per object per dedup fingerprint** until the watched fields change (see *Scheduled trigger filters & per-object dedup* below). |
 | `threshold` | Aggregation crossed a threshold. Requires `trigger.aggregation` (declared on the same schema), `trigger.op` ∈ `[gt, gte, lt, lte, eq, ne]`, and `trigger.value`. `AggregationThresholdListener` re-runs the aggregation on object-write events and dispatches once per below→above transition. |
+| `noteAdded` | A note was added to an object of the schema, by a user or through an access link. Optional `trigger.visibility` ∈ `[public, internal]` narrows to notes of that visibility; any other key is refused when the schema is saved. Templates can use `{{note.author}}` (the user's display name, or the link's label) and `{{note.excerpt}}` (the note as plain text, at most 140 characters). A delivery never reaches the note's author, and every recipient must be able to read the object: a recipient without read receives nothing. The trigger reaches accounts only, not parties or referenced addresses. |
 
 #### Recipient kinds
 
@@ -140,6 +160,48 @@ Rules live on the schema under `configuration['x-openregister-notifications']`. 
 | `object-acl` | ACL holders of the object for the configured `recipient.permission` ∈ `[read, manage]`. |
 | `expression` | Arbitrary resolver class (DI tag in `recipient.resolver`). Must implement `RecipientResolverInterface::resolve(ObjectEntity $object, array $context): string[]`. |
 | `watchers` | Whoever follows the object. Spelled `{"watchers": true}`, with no `kind`; anything but boolean true is refused when the schema is saved. Resolved at dispatch time, so a watcher who has lost read on the object receives nothing and is dropped from the list. |
+| `referrers` | The people behind the objects that point at this one. `recipient.register`, `recipient.schema` and `recipient.property` name where the referring objects live and which of their properties points back; optional `recipient.of` names a property of this object, and the referring objects are then those pointing at what it points to (at most 10). `recipient.recipients` is a nested block of any other kind (not `referrers`), resolved against each referring object. At most 200 referring objects are used; a rule that stops there records `referrers-truncated` with the count in its delivery history. Everyone reached must be able to read the triggering object, and placeholders render from the triggering object only. |
+
+Any entry may add `excludeActor: true`: the user who caused the event is then left out of that entry ("assigned to you" does not reach someone who assigned the task to themselves). Another entry of the rule that reaches them still does; without a known actor, as in a scheduled sweep, nobody is left out. Default false.
+
+Two rules from the fleet show both:
+
+```json
+{
+  "x-openregister-notifications": {
+    "new-comment": {
+      "trigger": { "type": "noteAdded", "visibility": "public" },
+      "recipients": [{ "watchers": true }],
+      "channels": ["nc-notification"],
+      "subject": "{{note.author}} commented on {{title}}: {{note.excerpt}}"
+    }
+  }
+}
+```
+
+A planninq task schema: whoever watches a task hears about a new public comment on it, except the person who wrote it.
+
+```json
+{
+  "x-openregister-notifications": {
+    "module-version-published": {
+      "trigger": { "type": "created" },
+      "recipients": [{
+        "kind": "referrers",
+        "of": "module",
+        "register": "softwarecatalogus",
+        "schema": "usage",
+        "property": "module",
+        "recipients": [{ "kind": "object-acl", "permission": "read" }]
+      }],
+      "channels": ["nc-notification"],
+      "subject": "A new version of {{module}} is available"
+    }
+  }
+}
+```
+
+A stackiq `moduleVersion` schema: when a supplier publishes a new version, the people who can read each `usage` of that module (the organisations using it) are told.
 
 ### Clearing, snoozing and archiving
 
@@ -274,6 +336,16 @@ Read them with `GET /api/automation-records`:
 
 The response is `{ "results": [...], "limit": n, "offset": n }`, newest first. An admin sees every record; anyone else sees only records of objects they may read. An app in the same server reads the same way through `OCA\OpenRegister\Service\AutomationRecordService::find()`, under the current user.
 
+A consuming app that only wants to know what its automations did reads the same records, under the same access rule, through `GET /api/automation-outcomes`. It takes `keyPrefix` (e.g. `aut-7f3c`), `kind` (`notification` or `lifecycle`), `since`, `until`, `limit` and `offset`, and answers each record in one shape for both kinds:
+
+```json
+{ "kind": "notification", "key": "aut-7f3c-reminder", "at": "2026-11-24T09:30:00+00:00",
+  "subject": { "register": "7", "schema": "12", "id": "Z-2026-0042" },
+  "outcome": "sent", "reason": null, "recipients": 2 }
+```
+
+A lifecycle action that succeeded answers `outcome: done`; `failed`, `partial` and `skipped` are answered as stored. `reason` is the skip's gate or the failure's own text, at most 200 characters. `recipients` (notifications only) is the largest number of people any one channel addressed, so a person reached by mail and in-app counts once. No message body, recipient address or per-channel breakdown is returned.
+
 Records are kept 90 days, set by app config `automation_record_retention_days`, and pruned daily. The dedup log keeps its own, shorter window.
 
 ### User Notification Preferences
@@ -336,6 +408,15 @@ notification with an "Open client" button:
       "target": { "kind": "object-detail", "object": { "kind": "relation", "field": "client" } } }
   ]
 }
+```
+
+An `object-detail` target can also name a section of the object page, so the link opens
+there instead of at the top. The section is an id of lowercase letters, digits and dashes,
+such as `pub-tables`. The link carries it as the `section` query parameter, and the page
+scrolls to that section once it has loaded:
+
+```jsonc
+"target": { "kind": "object-detail", "section": "pub-tables" }
 ```
 
 ### Setup (admin)
@@ -453,4 +534,4 @@ browser closed there is only one source, so no suppression is needed.
 - [Event-Driven Architecture](event-driven-architecture.md) — all mutations dispatch events consumed by `WebhookEventListener`
 - [Workflow Automation](workflow-automation.md) — schema hooks also trigger on object events
 - [Real-Time Updates](realtime-updates.md) — SSE provides in-browser realtime (no polling)
-- [Access Control (RBAC)](access-control.md) — webhooks are organisation-scoped
+- [Access Control (RBAC)](../Features/access-control.md) — webhooks are organisation-scoped

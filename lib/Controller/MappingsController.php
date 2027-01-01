@@ -25,13 +25,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Trait\AnswersResourceWrites;
 use Exception;
 use OCA\OpenRegister\Controller\Support\MappingsControllerServices;
 use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Db\MappingMapperInterface;
 use OCA\OpenRegister\Service\MappingServiceInterface;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
@@ -61,6 +62,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/openapi-generation/spec.md
  */
 class MappingsController extends Controller {
+	use AnswersResourceWrites;
 	use HandlesExceptionsTrait;
 
 	/**
@@ -87,9 +89,9 @@ class MappingsController extends Controller {
 	/**
 	 * Organisation service for multi-tenancy
 	 *
-	 * @var OrganisationServiceInterface
+	 * @var TenancyInterface
 	 */
-	private readonly OrganisationServiceInterface $organisationService;
+	private readonly TenancyInterface $organisationService;
 
 	/**
 	 * Constructor
@@ -226,9 +228,12 @@ class MappingsController extends Controller {
 	public function create(): JSONResponse {
 		$data = $this->withoutInternalParams(data: $this->request->getParams());
 
-		// Remove ID if present to ensure a new record is created.
-		if (isset($data['id']) === true) {
-			unset($data['id']);
+		// Remove ID if present to ensure a new record is created (unset is a no-op when absent).
+		unset($data['id']);
+
+		$missing = $this->missingField(data: $data, fields: ['name']);
+		if ($missing !== null) {
+			return $missing;
 		}
 
 		try {
@@ -268,7 +273,7 @@ class MappingsController extends Controller {
 	 *
 	 * @return JSONResponse The translated error response
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
+	 * @spec openspec/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
 	 */
 	private function creationFailed(Exception $exception): JSONResponse {
 		return $this->handleApiException(e: $exception, context: 'Mapping creation failed');
@@ -318,7 +323,7 @@ class MappingsController extends Controller {
 	 *
 	 * @return JSONResponse The translated error response
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
+	 * @spec openspec/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
 	 */
 	private function updateFailed(int $id, Exception $exception): JSONResponse {
 		return $this->handleApiException(e: $exception, context: 'Mapping update failed (mapping ' . $id . ')');
@@ -385,7 +390,7 @@ class MappingsController extends Controller {
 	 *
 	 * @return JSONResponse JSON response with test results
 	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Existing suppression, kept.
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md#requirement-schema-authoring-sub-resources-and-meta-entity-operational-endpoints
 	 */
@@ -418,32 +423,14 @@ class MappingsController extends Controller {
 	 */
 	private function mappingTrial(Mapping $mapping, mixed $input): JSONResponse {
 		try {
-			$resultObject = $this->mappingService->executeMapping(
-				mapping: $mapping,
-				input: $input
-			);
+			$resultObject = $this->mappingService->executeMapping(mapping: $mapping, input: $input);
 		} catch (Exception $e) {
 			// The author sees why the trial failed; the log keeps the class for support.
-			$this->logger->debug(
-				message: '[MappingsController] Mapping trial failed',
-				context: ['exception' => $e::class]
-			);
+			$this->logger->debug(message: '[MappingsController] Mapping trial failed', context: ['exception' => $e::class]);
 
-			// If mapping fails, return an error response.
-			return new JSONResponse(
-				data: [
-					'error' => 'Mapping error',
-					'message' => $e->getMessage(),
-				],
-				statusCode: 400
-			);
+			return new JSONResponse(data: ['error' => 'Mapping error', 'message' => $e->getMessage()], statusCode: 400);
 		}
 
-		return new JSONResponse(
-			data: [
-				'resultObject' => $resultObject,
-				'success' => true,
-			]
-		);
+		return new JSONResponse(data: ['resultObject' => $resultObject, 'success' => true]);
 	}//end mappingTrial()
 }//end class

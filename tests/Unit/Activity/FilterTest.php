@@ -70,6 +70,8 @@ class FilterTest extends TestCase {
 
 	/**
 	 * Test: filterTypes returns all three OpenRegister activity types.
+	 *
+	 * @spec openspec/specs/activity-provider/spec.md#scenario-filter-returns-correct-activity-types
 	 */
 	public function testFilterTypes(): void {
 		$expected = ['openregister_objects', 'openregister_registers', 'openregister_schemas'];
@@ -78,6 +80,8 @@ class FilterTest extends TestCase {
 
 	/**
 	 * Test: allowedApps returns openregister.
+	 *
+	 * @spec openspec/specs/activity-provider/spec.md#scenario-filter-returns-correct-activity-types
 	 */
 	public function testAllowedApps(): void {
 		$this->assertSame(['openregister'], $this->filter->allowedApps());

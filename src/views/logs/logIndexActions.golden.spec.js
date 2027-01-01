@@ -1,4 +1,4 @@
-/**
+/*!
  * The audit trail table columns and export, and the search trail details
  * dialog: what they show, request and save, step by step.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import AuditTrailIndex from './AuditTrailIndex.vue'
 import SearchTrailIndex from './SearchTrailIndex.vue'
@@ -53,9 +54,9 @@ beforeEach(() => {
 	log = []
 	showSuccess.mockImplementation((text) => log.push(['success', text]))
 	showError.mockImplementation((text) => log.push(['error', text]))
-	jest
-		.spyOn(console, 'error')
-		.mockImplementation((...args) => log.push(['console', ...args]))
+	jest.spyOn(console, 'error').mockImplementation((...args) =>
+		log.push(['console', ...args]),
+	)
 })
 
 afterEach(() => {
@@ -89,9 +90,9 @@ describe('AuditTrailIndex.exportFilteredAuditTrails', () => {
 			log.push(['remove', node.tagName])
 			return node
 		})
-		jest
-			.spyOn(HTMLAnchorElement.prototype, 'click')
-			.mockImplementation(() => log.push(['click']))
+		jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() =>
+			log.push(['click']),
+		)
 	})
 
 	afterEach(() => {
@@ -120,10 +121,21 @@ describe('AuditTrailIndex.exportFilteredAuditTrails', () => {
 		'defaults without filters': [{}, null, SAVED],
 		'given options with filters': [
 			{ format: 'json', includeChanges: true, includeMetadata: true },
-			{ action: 'update', user: '', schema: null, register: undefined, size: 0, ok: false },
+			{
+				action: 'update',
+				user: '',
+				schema: null,
+				register: undefined,
+				size: 0,
+				ok: false,
+			},
 			SAVED,
 		],
-		'a refusal with a reason': [{}, {}, Promise.resolve({ success: false, error: 'Too big' })],
+		'a refusal with a reason': [
+			{},
+			{},
+			Promise.resolve({ success: false, error: 'Too big' }),
+		],
 		'a refusal without a reason': [{}, {}, Promise.resolve({ success: true })],
 		'a broken answer': [{}, {}, Promise.reject(new Error('bad json'))],
 	}
@@ -186,7 +198,7 @@ describe('SearchTrailIndex.viewDetails', () => {
 			parameters: { limit: 5 },
 		})
 		expect(shown[0][1].replace(when, '<when>')).toMatchSnapshot()
-		expect(shown[0].slice(2)).toEqual(['[Search Trail Details]', null, true])
+		expect(shown[0].slice(2)).toEqual(['[Search trail details]', null, true])
 	})
 
 	it('falls back field by field', () => {

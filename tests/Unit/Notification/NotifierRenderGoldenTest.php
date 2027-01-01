@@ -32,24 +32,29 @@ use OCP\IUserManager;
 use OCP\L10N\IFactory;
 use OCP\Notification\IAction;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Records every call each renderer makes on the notification and its actions,
  * for two parameter sets per subject, against a golden recorded before the renderers were split.
- *
- * @covers \OCA\OpenRegister\Notification\Notifier
- * @covers \OCA\OpenRegister\Notification\SubjectRenderer
- * @covers \OCA\OpenRegister\Notification\SubjectRenderers
- * @covers \OCA\OpenRegister\Notification\ArchivalSubjectRenderer
- * @covers \OCA\OpenRegister\Notification\ReportSubjectRenderer
- * @covers \OCA\OpenRegister\Notification\WorkSubjectRenderer
- * @covers \OCA\OpenRegister\Notification\AccessSubjectRenderer
- * @covers \OCA\OpenRegister\Notification\DelegationConsentRenderer
- * @covers \OCA\OpenRegister\Notification\ConsentPromptDraft
- * @covers \OCA\OpenRegister\Notification\DisplayNames
- * @uses \OCA\OpenRegister\Kernel\Contracts\TemplateRendering
  */
+#[CoversClass(\OCA\OpenRegister\Notification\Notifier::class)]
+#[CoversClass(\OCA\OpenRegister\Notification\SubjectRenderer::class)]
+#[CoversClass(\OCA\OpenRegister\Notification\SubjectRenderers::class)]
+#[UsesClass(\OCA\OpenRegister\Notification\SubjectRendererList::class)]
+#[CoversClass(\OCA\OpenRegister\Notification\ArchivalSubjectRenderer::class)]
+#[CoversClass(\OCA\OpenRegister\Notification\ReportSubjectRenderer::class)]
+#[CoversClass(\OCA\OpenRegister\Notification\WorkSubjectRenderer::class)]
+#[CoversClass(\OCA\OpenRegister\Notification\AccessSubjectRenderer::class)]
+#[CoversClass(\OCA\OpenRegister\Notification\DelegationConsentRenderer::class)]
+#[CoversClass(\OCA\OpenRegister\Notification\ConsentPromptDraft::class)]
+#[CoversClass(\OCA\OpenRegister\Notification\DisplayNames::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\TemplateRendering::class)]
+#[UsesClass(\OCA\OpenRegister\Notification\ObservabilitySubjectRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Notification\SchemaChangeSubjectRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Notification\FlowSubjectRenderer::class)]
 class NotifierRenderGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/Golden/notifier-render.json';

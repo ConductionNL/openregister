@@ -26,7 +26,6 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
@@ -40,6 +39,23 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20251115000000 extends SimpleMigrationStep {
 	/**
+	 * The JSON file beside this migration that holds the sync columns, in the order they are added (name => [type, options]).
+	 */
+	private const COLUMNS_FILE = __DIR__ . '/configuration-sync-columns.json';
+
+	/**
+	 * The lines printed once the columns are in place.
+	 */
+	private const CLOSING = [
+		'✅ Configuration management columns added successfully',
+		'🎯 Features enabled:',
+		'   • Local vs External configuration tracking',
+		'   • Automatic synchronization from external sources',
+		'   • Synchronization status and history tracking',
+		'   • Configurable sync intervals per configuration',
+	];
+
+	/**
 	 * Add configuration management columns to configurations table
 	 *
 	 * @param IOutput $output Migration output interface
@@ -47,150 +63,49 @@ class Version1Date20251115000000 extends SimpleMigrationStep {
 	 * @param array $options Migration options
 	 *
 	 * @return ISchemaWrapper|null Updated schema
-	 *
-	 * @SuppressWarnings(PHPMD.NPathComplexity)       Database migration requires checking many columns
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
-	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
 
 		$output->info(message: '🔧 Adding configuration management columns...');
 
-		if ($schema->hasTable('openregister_configurations') === true) {
-			$table = $schema->getTable('openregister_configurations');
-
-			// Add isLocal field (boolean) - true = maintained locally, false = imported externally.
-			if ($table->hasColumn('is_local') === false) {
-				$comment = 'Whether this configuration is maintained locally (true) ';
-				$comment .= 'or imported from external source (false)';
-				$table->addColumn(
-					'is_local',
-					Types::BOOLEAN,
-					[
-						'notnull' => true,
-						'default' => true,
-						'comment' => $comment,
-					]
-				);
-
-				$output->info(message: '   ✓ Added is_local column to configurations table');
-			}
-
-			if ($table->hasColumn('is_local') === true) {
-				$output->info(message: '   ⚠️  is_local column already exists');
-			}
-
-			// Add syncEnabled field (boolean) - whether auto-sync is enabled.
-			if ($table->hasColumn('sync_enabled') === false) {
-				$table->addColumn(
-					'sync_enabled',
-					Types::BOOLEAN,
-					[
-						'notnull' => true,
-						'default' => false,
-						'comment' => 'Whether automatic synchronization is enabled for this configuration',
-					]
-				);
-
-				$output->info(message: '   ✓ Added sync_enabled column to configurations table');
-			}
-
-			if ($table->hasColumn('sync_enabled') === true) {
-				$output->info(message: '   ⚠️  sync_enabled column already exists');
-			}
-
-			// Add syncInterval field (integer) - sync interval in hours.
-			if ($table->hasColumn('sync_interval') === false) {
-				$table->addColumn(
-					'sync_interval',
-					Types::INTEGER,
-					[
-						'notnull' => true,
-						'default' => 24,
-						'comment' => 'Synchronization interval in hours',
-					]
-				);
-
-				$output->info(message: '   ✓ Added sync_interval column to configurations table');
-			}
-
-			if ($table->hasColumn('sync_interval') === true) {
-				$output->info(message: '   ⚠️  sync_interval column already exists');
-			}
-
-			// Add lastSyncDate field (datetime) - last synchronization timestamp.
-			if ($table->hasColumn('last_sync_date') === false) {
-				$table->addColumn(
-					'last_sync_date',
-					Types::DATETIME,
-					[
-						'notnull' => false,
-						'default' => null,
-						'comment' => 'Last time the configuration was synchronized with its source',
-					]
-				);
-
-				$output->info(message: '   ✓ Added last_sync_date column to configurations table');
-			}
-
-			if ($table->hasColumn('last_sync_date') === true) {
-				$output->info(message: '   ⚠️  last_sync_date column already exists');
-			}
-
-			// Add syncStatus field (string) - status of last sync.
-			if ($table->hasColumn('sync_status') === false) {
-				$table->addColumn(
-					'sync_status',
-					Types::STRING,
-					[
-						'notnull' => true,
-						'length' => 20,
-						'default' => 'never',
-						'comment' => 'Status of the last synchronization attempt: success, failed, pending, never',
-					]
-				);
-
-				$output->info(message: '   ✓ Added sync_status column to configurations table');
-			}
-
-			if ($table->hasColumn('sync_status') === true) {
-				$output->info(message: '   ⚠️  sync_status column already exists');
-			}
-
-			// Add openregister field (string) - required OpenRegister version.
-			if ($table->hasColumn('openregister') === false) {
-				$comment = 'Required OpenRegister version using Composer notation ';
-				$comment .= '(e.g., ^v8.14.0, ~1.2.0, >=1.0.0 <2.0.0)';
-				$table->addColumn(
-					'openregister',
-					Types::STRING,
-					[
-						'notnull' => false,
-						'length' => 100,
-						'default' => null,
-						'comment' => $comment,
-					]
-				);
-
-				$output->info(message: '   ✓ Added openregister column to configurations table');
-			}
-
-			if ($table->hasColumn('openregister') === true) {
-				$output->info(message: '   ⚠️  openregister column already exists');
-			}
-
-			$output->info(message: '✅ Configuration management columns added successfully');
-			$output->info('🎯 Features enabled:');
-			$output->info(message: '   • Local vs External configuration tracking');
-			$output->info(message: '   • Automatic synchronization from external sources');
-			$output->info(message: '   • Synchronization status and history tracking');
-			$output->info(message: '   • Configurable sync intervals per configuration');
+		if ($schema->hasTable('openregister_configurations') === false) {
+			$output->info(message: '⚠️  Configurations table does not exist!');
 			return $schema;
-		}//end if
+		}
 
-		$output->info(message: '⚠️  Configurations table does not exist!');
+		$table = $schema->getTable('openregister_configurations');
+		foreach (array_keys((new MigrationData())->read(file: self::COLUMNS_FILE)['columns']) as $name) {
+			$this->ensureColumn(output: $output, column: ['table' => $table, 'name' => (string)$name]);
+		}
+
+		array_map(static fn (string $line) => $output->info(message: $line), self::CLOSING);
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Add a column when the table lacks it, and report it when the table has it.
+	 *
+	 * @param IOutput              $output Migration output
+	 * @param array<string, mixed> $column The configurations table (`table`, the server's own table type) and the
+	 *                                     column name (`name`, a key of the `columns` in COLUMNS_FILE that holds its type and options)
+	 *
+	 * @psalm-param array{table: object, name: string} $column
+	 *
+	 * @return void
+	 */
+	private function ensureColumn(IOutput $output, array $column): void {
+		[$table, $name] = [$column['table'], $column['name']];
+		if ($table->hasColumn($name) === false) {
+			[$type, $options] = (new MigrationData())->read(file: self::COLUMNS_FILE)['columns'][$name];
+			$table->addColumn($name, $type, $options);
+			$output->info(message: '   ✓ Added '.$name.' column to configurations table');
+		}
+
+		if ($table->hasColumn($name) === true) {
+			$output->info(message: '   ⚠️  '.$name.' column already exists');
+		}
+	}//end ensureColumn()
 }//end class

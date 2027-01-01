@@ -40,21 +40,19 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Schema;
 
 use DateTime;
-use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Db\OutcomeFilter;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaChangelog;
-use OCA\OpenRegister\Db\SchemaChangelogMapperInterface;
-use OCA\OpenRegister\Db\SchemaRun;
-use OCA\OpenRegister\Db\SchemaRunEntry;
 use OCA\OpenRegister\Exception\BreakingSchemaChangeException;
-use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogRecorderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaVersioningInterface;
 
 /**
  * Shared schema-update gate + changelog recorder.
+ *
+ * Implements the two Kernel ports so a caller in another area (the configuration
+ * import) can classify and record a change without naming this Core class.
  */
-class SchemaVersioningService {
+class SchemaVersioningService implements SchemaVersioningInterface {
 	/**
 	 * Pure diff/classification: constructor-less, so it is built here, not injected.
 	 *
@@ -63,20 +61,24 @@ class SchemaVersioningService {
 	private readonly SchemaDiffService $diffService;
 
 	/**
+	 * Reads the invalid count of the latest completed revalidation, built here from the run ledger.
+	 *
+	 * @var SchemaRevalidationCount
+	 */
+	private readonly SchemaRevalidationCount $revalidation;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param SchemaChangelogMapperInterface $changelogMapper Changelog persistence.
-	 * @param SchemaPopulationRuns           $runs            The run ledger (for invalid counts).
-	 * @param IUserSession                   $userSession     Current user resolution.
-	 * @param LoggerInterface                $logger          Logger.
+	 * @param SchemaChangelogRecorderInterface $changelog Changelog persistence, actor resolution and warnings.
+	 * @param SchemaPopulationRuns    $runs      The run ledger (for invalid counts).
 	 */
 	public function __construct(
-		private readonly SchemaChangelogMapperInterface $changelogMapper,
+		private readonly SchemaChangelogRecorderInterface $changelog,
 		private readonly SchemaPopulationRuns $runs,
-		private readonly IUserSession $userSession,
-		private readonly LoggerInterface $logger,
 	) {
 		$this->diffService = new SchemaDiffService();
+		$this->revalidation = new SchemaRevalidationCount(runs: $this->runs);
 	}//end __construct()
 
 	/**
@@ -89,10 +91,11 @@ class SchemaVersioningService {
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
+	#[\Override]
 	public function classify(Schema $existing, IncomingDefinition $incoming): SchemaChangeSet {
 		$old = [
-			'properties' => ($existing->getProperties() ?? []),
-			'required' => ($existing->getRequired() ?? []),
+			'properties' => ($existing->getProperties()),
+			'required' => ($existing->getRequired()),
 		];
 
 		return $this->diffService->diff($old, $incoming->definition, $incoming->renames);
@@ -110,6 +113,7 @@ class SchemaVersioningService {
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
+	#[\Override]
 	public function gateChange(int $schemaId, SchemaChangeRecord $record): void {
 		if ($record->changeSet->isBreaking() === false) {
 			return;
@@ -121,7 +125,7 @@ class SchemaVersioningService {
 
 		throw new BreakingSchemaChangeException(
 			changes: $record->changeSet->getChanges(),
-			invalidCount: $this->latestInvalidCount(schemaId: $schemaId)
+			invalidCount: $this->revalidation->latestInvalidCount(schemaId: $schemaId)
 		);
 
 	}//end gateChange()
@@ -136,6 +140,7 @@ class SchemaVersioningService {
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
+	#[\Override]
 	public function nextVersion(Schema $existing, SchemaChangeSet $changeSet): string {
 		return $this->diffService->nextVersion($existing->getVersion(), $changeSet);
 	}//end nextVersion()
@@ -152,169 +157,28 @@ class SchemaVersioningService {
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
+	#[\Override]
 	public function recordChange(int $schemaId, SchemaChangeRecord $record): ?SchemaChangelog {
 		if ($record->changeSet->hasChanges() === false) {
 			return null;
 		}
 
-		$data = $this->changelogData(schemaId: $schemaId, record: $record);
-
-		return $this->persistChangelog(data: $this->withAcknowledgement(data: $data, record: $record));
+		return $this->changelog->record(schemaId: $schemaId, record: $record);
 	}//end recordChange()
 
 	/**
-	 * A breaking change's changelog fields with who acknowledged it, or warned about when nobody did.
+	 * The newest breaking change recorded on a schema since a moment, or null when there is none.
 	 *
-	 * @param array<string, mixed> $data   The changelog fields.
-	 * @param SchemaChangeRecord   $record The change set, acknowledgement and origin.
+	 * @param int      $schemaId The schema id.
+	 * @param DateTime $since    The earliest moment that counts.
 	 *
-	 * @return array<string, mixed> The fields to record.
+	 * @return SchemaChangelog|null
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
 	 */
-	private function withAcknowledgement(array $data, SchemaChangeRecord $record): array {
-		if ($record->changeSet->isBreaking() === false) {
-			return $data;
-		}
+	#[\Override]
+	public function latestBreakingSince(int $schemaId, DateTime $since): ?SchemaChangelog {
+		return $this->changelog->latestBreakingSince(schemaId: $schemaId, since: $since);
+	}//end latestBreakingSince()
 
-		if ($record->acknowledged === false) {
-			$this->warnUnacknowledged(data: $data, origin: $record->origin);
-			return $data;
-		}
-
-		$data['acknowledgedBy'] = $data['actor'];
-		$data['acknowledgedAt'] = new DateTime();
-
-		return $data;
-	}//end withAcknowledgement()
-
-	/**
-	 * The changelog fields every recorded change carries.
-	 *
-	 * @param int                $schemaId The schema id.
-	 * @param SchemaChangeRecord $record   The change set and resulting version.
-	 *
-	 * @return array<string, mixed> The fields.
-	 */
-	private function changelogData(int $schemaId, SchemaChangeRecord $record): array {
-		return [
-			'schemaId' => $schemaId,
-			'version' => $record->version,
-			'classification' => $record->changeSet->getClassification(),
-			'changes' => $record->changeSet->getChanges(),
-			'actor' => $this->currentActor(),
-		];
-	}//end changelogData()
-
-	/**
-	 * Log an unacknowledged breaking change.
-	 *
-	 * Paths without a person to ask are recorded and logged, never refused (decided 29 Sep 2026).
-	 *
-	 * @param array<string, mixed> $data   The changelog fields.
-	 * @param string|null          $origin Where the change came from.
-	 *
-	 * @return void
-	 */
-	private function warnUnacknowledged(array $data, ?string $origin): void {
-		$this->logger->warning(
-			'[SchemaVersioningService] An unacknowledged breaking schema change was recorded, not refused.',
-			[
-				'schema_id' => $data['schemaId'],
-				'version' => $data['version'],
-				'origin' => $origin,
-				'actor' => $data['actor'],
-				'changes' => $data['changes'],
-			]
-		);
-
-	}//end warnUnacknowledged()
-
-	/**
-	 * Write a changelog entry; a failed write never breaks the update itself.
-	 *
-	 * @param array<string, mixed> $data The changelog fields.
-	 *
-	 * @return SchemaChangelog|null The entry, or null when the write failed.
-	 */
-	private function persistChangelog(array $data): ?SchemaChangelog {
-		try {
-			return $this->changelogMapper->createFromArray($data);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'[SchemaVersioningService] Failed to record changelog',
-				['schema_id' => $data['schemaId'], 'error' => $e->getMessage()]
-			);
-			return null;
-		}
-
-	}//end persistChangelog()
-
-	/**
-	 * The invalid-object count from the most recent completed revalidation,
-	 * or null when none exists.
-	 *
-	 * @param int $schemaId The schema id.
-	 *
-	 * @return int|null The invalid count, or null.
-	 */
-	private function latestInvalidCount(int $schemaId): ?int {
-		try {
-			$runs = $this->runs->runMapper->findBySchema($schemaId, new ListQuery(limit: 25));
-		} catch (\Throwable $e) {
-			return null;
-		}
-
-		foreach ($runs as $run) {
-			if ($this->isCompletedRevalidation(run: $run) === true) {
-				return $this->invalidCountOf(run: $run);
-			}
-		}
-
-		return null;
-	}//end latestInvalidCount()
-
-	/**
-	 * Whether a run is a revalidation that completed.
-	 *
-	 * @param SchemaRun $run The run.
-	 *
-	 * @return bool True for a completed revalidation.
-	 */
-	private function isCompletedRevalidation(SchemaRun $run): bool {
-		return $run->getType() === SchemaRun::TYPE_REVALIDATION && $run->getState() === SchemaRun::STATE_COMPLETED;
-	}//end isCompletedRevalidation()
-
-	/**
-	 * The invalid count of one completed revalidation: its report, else its invalid entries.
-	 *
-	 * @param SchemaRun $run The run.
-	 *
-	 * @return int|null The count, or null when the entries cannot be read.
-	 */
-	private function invalidCountOf(SchemaRun $run): ?int {
-		$report = ($run->getReport() ?? []);
-		if (array_key_exists('invalid', $report) === true) {
-			return (int)$report['invalid'];
-		}
-
-		try {
-			return count($this->runs->runEntryMapper->findByRun(runId: $run->getId(), filter: new OutcomeFilter(outcome: SchemaRunEntry::OUTCOME_INVALID)));
-		} catch (\Throwable $e) {
-			return null;
-		}
-
-	}//end invalidCountOf()
-
-	/**
-	 * The current acting user id, or 'system'.
-	 *
-	 * @return string The actor id.
-	 */
-	private function currentActor(): string {
-		$user = $this->userSession->getUser();
-		if ($user !== null) {
-			return $user->getUID();
-		}
-
-		return 'system';
-	}//end currentActor()
 }//end class

@@ -34,19 +34,24 @@ use OCA\OpenRegister\Service\UrnService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
 
-/**
- * @covers \OCA\OpenRegister\Service\UrnService
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- */
+#[CoversClass(\OCA\OpenRegister\Service\UrnService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Urn\UrnCatalogLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Urn\UrnInstanceSlug::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Urn\UrnMoveTrail::class)]
 class UrnServiceGoldenTest extends TestCase {
 
 	private const UUID = '1C1C970F-D50C-4943-8128-78999E240EEC';
@@ -94,22 +99,27 @@ class UrnServiceGoldenTest extends TestCase {
 	}//end scenarios()
 
 	/**
-	 * @dataProvider scenarios
 	 *
 	 * @param array<string, mixed>     $options Scenario options.
 	 * @param array<int, array<mixed>> $calls   Calls to run.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testUrnServiceMatchesGolden(array $options, array $calls): void {
 		$this->log = [];
 		$options = array_merge(['config' => '', 'base' => 'https://Cloud.Example.com'], $options);
+		$logger = $this->logger();
+		$urls   = $this->urlGenerator($options['base']);
+
 		$service = new UrnService(
-			new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper(), schemas: $this->schemaMapper(), tables: $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)),
-			$this->urlGenerator($options['base']),
-			$this->appConfig($options['config']),
-			$this->logger(),
-			$this->createMock(\OCA\OpenRegister\Db\AuditTrailMapperInterface::class)
+			lookup: new \OCA\OpenRegister\Service\Urn\UrnCatalogLookup(
+				catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper(), schemas: $this->schemaMapper(), tables: $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)),
+				logger: $logger
+			),
+			urlGenerator: $urls,
+			moves: new \OCA\OpenRegister\Service\Urn\UrnMoveTrail(trail: $this->createMock(\OCA\OpenRegister\Db\AuditTrailMapperInterface::class), logger: $logger),
+			instance: new \OCA\OpenRegister\Service\Urn\UrnInstanceSlug(appConfig: $this->appConfig($options['config']), urlGenerator: $urls)
 		);
 
 		$results = [];

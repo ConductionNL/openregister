@@ -21,12 +21,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\RegistrySubscription;
 use OCA\OpenRegister\Db\RegistrySubscriptionMapper;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\RegistrySubscriptionMapper
- * @uses   \OCA\OpenRegister\Db\RegistrySubscription
- */
+#[CoversClass(\OCA\OpenRegister\Db\RegistrySubscriptionMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegistrySubscription::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class RegistrySubscriptionMapperTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -121,6 +122,24 @@ class RegistrySubscriptionMapperTest extends TestCase {
 		$this->assertStringContainsString('eq(identity_value, :p2', $log);
 		$this->assertStringContainsString('param :p3 = active, 2', $log);
 	}//end testFindActiveByIdentityMatchesActiveOnly()
+
+	/**
+	 * findLiveByIdentity matches registry, identity and the requested or active state.
+	 *
+	 * @return void
+	 */
+	public function testFindLiveByIdentityMatchesRequestedAndActive(): void {
+		$this->queuedRows = [[['id' => 1, 'object_uuid' => 'o-1'], ['id' => 2, 'object_uuid' => 'o-2']]];
+
+		$rows = $this->mapper()->findLiveByIdentity('brp', '999990019');
+
+		$this->assertCount(2, $rows);
+		$log = $this->log();
+		$this->assertStringContainsString('eq(registry, :p1', $log);
+		$this->assertStringContainsString('eq(identity_value, :p2', $log);
+		$this->assertStringContainsString('requested', $log);
+		$this->assertStringContainsString('active', $log);
+	}//end testFindLiveByIdentityMatchesRequestedAndActive()
 
 	/**
 	 * save inserts a row without an id.

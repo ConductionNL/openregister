@@ -50,6 +50,7 @@ final class PositionedDeclarationCheck implements SchemaDeclarationCheckInterfac
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
+	#[\Override]
 	public function position(): int {
 		return $this->position;
 	}//end position()
@@ -64,6 +65,7 @@ final class PositionedDeclarationCheck implements SchemaDeclarationCheckInterfac
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
+	#[\Override]
 	public function check(Schema $schema, DiscardedAnnotations $discarded): void {
 		($this->check)($schema, $discarded);
 	}//end check()

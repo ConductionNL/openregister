@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
@@ -37,6 +37,8 @@ use OCA\OpenRegister\Service\XwikiPageDraft;
 use OCP\App\IAppManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -45,23 +47,24 @@ use RuntimeException;
 
 /**
  * XwikiLinkServiceGoldenTest.
- *
- * @covers \OCA\OpenRegister\Service\XwikiLinkService
- * @uses   \OCA\OpenRegister\Service\LinkTarget
- * @uses \OCA\OpenRegister\Db\TaskSequence
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Db\WebhookLog
- * @uses \OCA\OpenRegister\Db\XwikiLink
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Service\LinkServiceRuntime
- * @uses \OCA\OpenRegister\Service\XwikiPageDraft
- * @uses \OCA\OpenRegister\Service\XwikiPendingLink
- * @uses \OCA\OpenRegister\Support\FleetAppId
- * @uses \OCA\OpenRegister\Support\FleetApp\FleetAppCatalogue
- * @uses \OCA\OpenRegister\Support\FleetApp\FleetAppProbe
- * @uses \OCA\OpenRegister\Exception\ProviderUnavailableException
  */
+#[CoversClass(\OCA\OpenRegister\Service\XwikiLinkService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskSequence::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\WebhookLog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\XwikiLink::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\XwikiPageDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Service\XwikiPendingLink::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FleetAppId::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FleetApp\FleetAppCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FleetApp\FleetAppProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ProviderUnavailableException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationProviderInvoker::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Compat\ImplementationForm::class)]
 class XwikiLinkServiceGoldenTest extends TestCase {
 
 	private XwikiLinkMapper&MockObject $mapper;

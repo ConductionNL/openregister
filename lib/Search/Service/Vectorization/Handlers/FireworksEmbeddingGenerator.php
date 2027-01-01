@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Search\Service\Vectorization\Handlers;
 
 use CurlHandle;
 use Exception;
+use RuntimeException;
 use LLPhant\Embeddings\Document;
 use LLPhant\Embeddings\EmbeddingGenerator\EmbeddingGeneratorInterface;
 use Psr\Log\LoggerInterface;
@@ -88,6 +89,7 @@ final class FireworksEmbeddingGenerator implements EmbeddingGeneratorInterface {
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function embedText(string $text): array {
 		$url = rtrim($this->config['base_url'] ?? 'https://api.fireworks.ai/inference/v1', '/') . '/embeddings';
 
@@ -115,6 +117,7 @@ final class FireworksEmbeddingGenerator implements EmbeddingGeneratorInterface {
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function getEmbeddingLength(): int {
 		// Return expected dimensions based on model.
 		return match ($this->model) {
@@ -135,6 +138,7 @@ final class FireworksEmbeddingGenerator implements EmbeddingGeneratorInterface {
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function embedDocument(Document $document): Document {
 		$document->embedding = $this->embedText(text: $document->content);
 		return $document;
@@ -149,6 +153,7 @@ final class FireworksEmbeddingGenerator implements EmbeddingGeneratorInterface {
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function embedDocuments(array $documents): array {
 		foreach ($documents as $document) {
 			$document->embedding = $this->embedText(text: $document->content);
@@ -167,6 +172,10 @@ final class FireworksEmbeddingGenerator implements EmbeddingGeneratorInterface {
 	 */
 	private function openRequest(string $url, string $text): CurlHandle {
 		$ch = curl_init($url);
+		if ($ch === false) {
+			throw new RuntimeException('Could not start the embedding request.');
+		}
+
 		curl_setopt($ch, CURLOPT_POST, true);
 		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 		// Bound the request: without timeouts a hung/slow embedding

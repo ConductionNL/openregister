@@ -29,16 +29,16 @@ use OCA\OpenRegister\Service\Edepot\TransferListService;
 use OCA\OpenRegister\Service\Edepot\TransferRecordService;
 use OCP\IAppConfig;
 use OCP\Notification\IManager as INotificationManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Edepot\TransferListService
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Edepot\TransferStores
- */
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\TransferListService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferStores::class)]
 class TransferListServicePersistenceTest extends TestCase {
 
 	/**
@@ -108,7 +108,7 @@ class TransferListServicePersistenceTest extends TestCase {
 
 		$this->assertSame('bagit', $list['packageFormat']);
 		$this->assertTrue($list['saved']);
-		$this->assertSame([['uuid' => 'o-1', 'schema' => '5', 'register' => '3']], $list['objectReferences']);
+		$this->assertSame([['uuid' => 'o-1', 'schema' => 5, 'register' => 3]], $list['objectReferences']);
 	}//end testAKnownFormatIsUsed()
 
 	/**

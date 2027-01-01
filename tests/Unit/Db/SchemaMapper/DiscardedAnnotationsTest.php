@@ -22,16 +22,17 @@ namespace OCA\OpenRegister\Tests\Unit\Db\SchemaMapper;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * One entry per discarded family, named without the annotation prefix.
  *
- * @covers \OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations
- * @uses   \OCA\OpenRegister\Db\Schema
- *
- * @spec openspec/changes/aggregation-dialect-repair/specs/annotation-validation-surfacing/spec.md
+ * @spec openspec/specs/annotation-validation-surfacing/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class DiscardedAnnotationsTest extends TestCase {
 
 	/**

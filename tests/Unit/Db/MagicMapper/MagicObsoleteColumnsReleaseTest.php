@@ -28,19 +28,20 @@ use OCA\OpenRegister\Db\MagicMapper\MagicTableColumnReader;
 use OCA\OpenRegister\Db\MagicMapper\TableStructureSync;
 use OCP\DB\IPreparedStatement;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicObsoleteColumns
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicTableColumnReader
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnSql
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicDdlFailure
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicDdlRunner
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicNullabilityChange
- * @uses   \OCA\OpenRegister\Db\MagicMapper\TableStructureSync
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicObsoleteColumns::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableColumnReader::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicDdlFailure::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicDdlRunner::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicNullabilityChange::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TableStructureSync::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue::class)]
 class MagicObsoleteColumnsReleaseTest extends TestCase {
 	private const ROW = [
 		'column_name' => 'legacy',

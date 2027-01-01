@@ -9,6 +9,7 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,9 +41,7 @@ class DateTimeNormalizerTest extends TestCase {
 		$this->assertNull($this->normalizer->normalize(''));
 	}//end testEmptyStringReturnsNull()
 
-	/**
-	 * @dataProvider whitespaceOnlyProvider
-	 */
+	#[DataProvider('whitespaceOnlyProvider')]
 	public function testWhitespaceOnlyReturnsNull(string $value): void {
 		$this->logger->expects($this->never())->method('debug');
 		$this->assertNull($this->normalizer->normalize($value));
@@ -103,8 +102,24 @@ class DateTimeNormalizerTest extends TestCase {
 	}//end testGarbledStringReturnsNullAndLogs()
 
 	/**
-	 * @dataProvider nonStringNonDateTimeProvider
+	 * An unparseable value is a property value and may be personal data: only its length is logged.
 	 */
+	public function testAnUnparseableValueIsNotLogged(): void {
+		$this->logger->expects($this->once())
+			->method('debug')
+			->with(
+				$this->anything(),
+				$this->callback(
+					static function (array $context): bool {
+						return $context['valueLength'] === 20
+							&& str_contains((string) json_encode($context), '123456782') === false;
+					}
+				)
+			);
+		$this->assertNull($this->normalizer->normalize('geen datum 123456782'));
+	}//end testAnUnparseableValueIsNotLogged()
+
+	#[DataProvider('nonStringNonDateTimeProvider')]
 	public function testNonStringNonDateTimeReturnsNullAndLogs(mixed $value): void {
 		$this->logger->expects($this->once())
 			->method('debug')
@@ -149,9 +164,7 @@ class DateTimeNormalizerTest extends TestCase {
 	// moving a WMEBV objection deadline two hours forward.
 	// ------------------------------------------------------------------
 
-	/**
-	 * @dataProvider offsetToUtcProvider
-	 */
+	#[DataProvider('offsetToUtcProvider')]
 	public function testFormatForDatabaseConvertsOffsetToUtc(string $input, string $expected): void {
 		$this->assertSame($expected, $this->normalizer->formatForDatabase($input));
 	}//end testFormatForDatabaseConvertsOffsetToUtc()
@@ -198,9 +211,8 @@ class DateTimeNormalizerTest extends TestCase {
 
 	/**
 	 * The end-to-end contract: write then read must land on the same instant.
-	 *
-	 * @dataProvider roundTripProvider
 	 */
+	#[DataProvider('roundTripProvider')]
 	public function testWriteThenReadPreservesTheInstant(string $input): void {
 		$stored = $this->normalizer->formatForDatabase($input);
 		$this->assertIsString($stored);
@@ -229,9 +241,8 @@ class DateTimeNormalizerTest extends TestCase {
 	 * The round-trip must not depend on the server's `date.timezone`: the
 	 * column carries no offset, so both directions have to agree on UTC
 	 * rather than on whatever PHP happens to default to.
-	 *
-	 * @dataProvider serverTimezoneProvider
 	 */
+	#[DataProvider('serverTimezoneProvider')]
 	public function testRoundTripIsIndependentOfServerTimezone(string $serverTimezone): void {
 		$original = date_default_timezone_get();
 		date_default_timezone_set($serverTimezone);
@@ -283,9 +294,8 @@ class DateTimeNormalizerTest extends TestCase {
 	 * in both directions — `2026-10-20T00:00:00+02:00` would store the 19th and
 	 * `2026-10-20T23:30:00-05:00` the 21st — which would silently move a due
 	 * date for any client that sends an offset.
-	 *
-	 * @dataProvider calendarDateProvider
 	 */
+	#[DataProvider('calendarDateProvider')]
 	public function testACalendarDateKeepsItsDayWhateverOffsetItArrivesWith(
 		string $input,
 		string $expectedDay

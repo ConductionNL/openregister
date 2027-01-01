@@ -26,7 +26,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+ * @spec openspec/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ namespace OCA\OpenRegister\Service\ObjectAction;
 /**
  * Reads and shape-checks `elevate` declarations.
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+ * @spec openspec/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
  */
 final class ObjectActionElevation {
 
@@ -55,6 +55,14 @@ final class ObjectActionElevation {
 	private const BROADCAST_GROUPS = ['public', 'authenticated', ''];
 
 	/**
+	 * The refusal for an elevated action that everyone may run; both placeholders are the action key.
+	 *
+	 * @var string
+	 */
+	private const OPEN_GRANT_REFUSAL = 'Action "%s": "elevate" needs an authorization rule granting "%s"; '
+		. 'an elevated action open to everyone is a privilege escalation.';
+
+	/**
 	 * Refusals about one action's `elevate`.
 	 *
 	 * @param ObjectActionEntry         $action        The action key and its declared entry.
@@ -62,7 +70,7 @@ final class ObjectActionElevation {
 	 *
 	 * @return list<string> The refusals.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+	 * @spec openspec/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
 	 */
 	public static function refusals(ObjectActionEntry $action, ?array $authorization): array {
 		if (array_key_exists('elevate', $action->definition) === false) {
@@ -84,7 +92,7 @@ final class ObjectActionElevation {
 	 *
 	 * @return string|null The refusal.
 	 */
-	private static function shapeRefusal(ObjectActionEntry $action): ?string {
+	private static function shapeRefusal(ObjectActionEntry $action): string|null {
 		$elevate = $action->definition['elevate'];
 		if (is_array($elevate) === false || array_is_list($elevate) === false || $elevate === []) {
 			return sprintf('Action "%s": "elevate" must be a non-empty list of {register, schema, verbs}.', $action->key);
@@ -134,13 +142,7 @@ final class ObjectActionElevation {
 			return [];
 		}
 
-		return [
-			sprintf(
-				'Action "%s": "elevate" needs an authorization rule granting "%s"; an elevated action open to everyone is a privilege escalation.',
-				$key,
-				$key
-			),
-		];
+		return [sprintf(self::OPEN_GRANT_REFUSAL, $key, $key)];
 	}//end grantRefusals()
 
 	/**
@@ -150,7 +152,7 @@ final class ObjectActionElevation {
 	 *
 	 * @return bool True when one rule names a broadcast group.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+	 * @spec openspec/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
 	 */
 	private static function grantsEveryone(array $rules): bool {
 		foreach ($rules as $rule) {
@@ -174,7 +176,7 @@ final class ObjectActionElevation {
 	 *
 	 * @return list<array{register: string, schema: string, verbs: list<string>}> The entries.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+	 * @spec openspec/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
 	 */
 	public static function entriesOf(array $definition): array {
 		$elevate = [];
@@ -210,19 +212,56 @@ final class ObjectActionElevation {
 			return sprintf('Action "%s": "elevate" may not use a wildcard.', $key);
 		}
 
-		foreach (['register', 'schema'] as $field) {
-			if (is_string($entry[$field] ?? null) === false || trim((string)$entry[$field]) === '') {
-				return sprintf('Action "%s": every "elevate" entry must name a register and a schema.', $key);
-			}
+		return self::grantEntryRefusal(key: $key, entry: $entry);
+	}//end entryRefusal()
+
+	/**
+	 * The refusal for an entry's register, schema or verbs.
+	 *
+	 * @param string $key   The action key.
+	 * @param array  $entry The entry.
+	 *
+	 * @return string|null The refusal, or null when the grant is well-formed.
+	 */
+	private static function grantEntryRefusal(string $key, array $entry): ?string {
+		if (self::namesRegisterAndSchema(entry: $entry) === false) {
+			return sprintf('Action "%s": every "elevate" entry must name a register and a schema.', $key);
 		}
 
-		$verbs = ($entry['verbs'] ?? null);
-		if (is_array($verbs) === false || $verbs === [] || array_diff($verbs, self::VERBS) !== []) {
+		if (self::hasOnlyKnownVerbs(verbs: ($entry['verbs'] ?? null)) === false) {
 			return sprintf('Action "%s": "elevate" verbs may only be %s.', $key, implode(', ', self::VERBS));
 		}
 
 		return null;
-	}//end entryRefusal()
+	}//end grantEntryRefusal()
+
+	/**
+	 * Whether an entry names a non-empty register and schema.
+	 *
+	 * @param array $entry The entry.
+	 *
+	 * @return bool True when both are non-empty strings.
+	 */
+	private static function namesRegisterAndSchema(array $entry): bool {
+		foreach (['register', 'schema'] as $field) {
+			if (is_string($entry[$field] ?? null) === false || trim((string)$entry[$field]) === '') {
+				return false;
+			}
+		}
+
+		return true;
+	}//end namesRegisterAndSchema()
+
+	/**
+	 * Whether a verbs value is a non-empty list of known verbs.
+	 *
+	 * @param mixed $verbs The entry's verbs.
+	 *
+	 * @return bool True when every verb is known.
+	 */
+	private static function hasOnlyKnownVerbs(mixed $verbs): bool {
+		return is_array($verbs) === true && $verbs !== [] && array_diff($verbs, self::VERBS) === [];
+	}//end hasOnlyKnownVerbs()
 
 	/**
 	 * Whether any field of an entry holds a wildcard.

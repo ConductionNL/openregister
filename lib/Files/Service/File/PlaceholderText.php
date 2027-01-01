@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymisation-placeholder-id-scope/specs/entity-relation-grondslagen/spec.md
+ * @spec openspec/specs/entity-relation-grondslagen/spec.md
  */
 
 declare(strict_types=1);
@@ -29,27 +29,27 @@ namespace OCA\OpenRegister\Files\Service\File;
  * as it is stored, without lookup. A masked value carries its grounds after
  * it as ` [<ground>, ...]`.
  *
- * @spec openspec/changes/anonymisation-placeholder-id-scope/specs/entity-relation-grondslagen/spec.md
+ * @spec openspec/specs/entity-relation-grondslagen/spec.md
  */
 final class PlaceholderText {
 
 	/**
 	 * A placeholder, with its grounds after a semicolon when there are any.
 	 *
-	 * @param string             $label   The (localised) entity type label.
-	 * @param string             $number  The scope-local number or key.
+	 * @param string             $entity  The (localised) entity type label and the scope-local number or key,
+	 *                                    e.g. `PERSOON: 1`.
 	 * @param array<int, string> $grounds The grounds, in stored order.
 	 *
 	 * @return string E.g. `[PERSOON: 1]` or `[PERSOON: 1; 5.1.2e]`.
 	 *
-	 * @spec openspec/changes/anonymisation-placeholder-id-scope/specs/entity-relation-grondslagen/spec.md#requirement-the-placeholder-carries-the-exception-ground-where-it-applies-req-pis-011
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-the-placeholder-carries-the-exception-ground-where-it-applies-req-pis-011
 	 */
-	public static function placeholder(string $label, string $number, array $grounds): string {
+	public static function placeholder(string $entity, array $grounds): string {
 		if ($grounds === []) {
-			return '['.$label.': '.$number.']';
+			return '['.$entity.']';
 		}
 
-		return '['.$label.': '.$number.'; '.implode(', ', $grounds).']';
+		return '['.$entity.'; '.implode(', ', $grounds).']';
 	}//end placeholder()
 
 	/**
@@ -60,7 +60,7 @@ final class PlaceholderText {
 	 *
 	 * @return string E.g. `**************4300 [5.1.2e]`.
 	 *
-	 * @spec openspec/changes/anonymisation-placeholder-id-scope/specs/entity-relation-grondslagen/spec.md#requirement-the-placeholder-carries-the-exception-ground-where-it-applies-req-pis-011
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-the-placeholder-carries-the-exception-ground-where-it-applies-req-pis-011
 	 */
 	public static function masked(string $masked, array $grounds): string {
 		if ($grounds === []) {
@@ -77,7 +77,7 @@ final class PlaceholderText {
 	 *
 	 * @return array{type: string, id: string, grounds: array<int, string>}|null The parts, or null when it is no placeholder.
 	 *
-	 * @spec openspec/changes/anonymisation-placeholder-id-scope/specs/entity-relation-grondslagen/spec.md#requirement-the-placeholder-carries-the-exception-ground-where-it-applies-req-pis-011
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-the-placeholder-carries-the-exception-ground-where-it-applies-req-pis-011
 	 */
 	public static function parse(string $placeholder): ?array {
 		if (preg_match('/^\[([^:\]]+):\s*([^\];]*)(?:;\s*([^\]]*))?\]$/', $placeholder, $parts) !== 1) {
@@ -101,24 +101,17 @@ final class PlaceholderText {
 	 *
 	 * @return array<int, string> The grounds.
 	 *
-	 * @spec openspec/changes/anonymisation-placeholder-id-scope/specs/entity-relation-grondslagen/spec.md#requirement-the-placeholder-carries-the-exception-ground-where-it-applies-req-pis-011
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-the-placeholder-carries-the-exception-ground-where-it-applies-req-pis-011
 	 */
 	public static function groundsOf(mixed $bases): array {
-		if (is_string($bases) === true) {
-			$bases = json_decode($bases, true);
-		}
-
+		$bases = self::decoded(bases: $bases);
 		if (is_array($bases) === false) {
 			return [];
 		}
 
 		$grounds = [];
 		foreach ($bases as $base) {
-			if (is_string($base) === false) {
-				continue;
-			}
-
-			$ground = trim(str_replace(['[', ']', ';', ',', "\n", "\r"], ' ', $base));
+			$ground = self::groundOf(base: $base);
 			if ($ground !== '' && in_array($ground, $grounds, true) === false) {
 				$grounds[] = $ground;
 			}
@@ -126,4 +119,34 @@ final class PlaceholderText {
 
 		return $grounds;
 	}//end groundsOf()
+
+	/**
+	 * The bases as given, or decoded when they arrive as a JSON string.
+	 *
+	 * @param mixed $bases The stored bases.
+	 *
+	 * @return mixed
+	 */
+	private static function decoded(mixed $bases): mixed {
+		if (is_string($bases) === true) {
+			return json_decode($bases, true);
+		}
+
+		return $bases;
+	}//end decoded()
+
+	/**
+	 * One basis as a placeholder ground, without brackets, separators or line breaks; '' for a non-string.
+	 *
+	 * @param mixed $base One basis.
+	 *
+	 * @return string
+	 */
+	private static function groundOf(mixed $base): string {
+		if (is_string($base) === false) {
+			return '';
+		}
+
+		return trim(str_replace(['[', ']', ';', ',', "\n", "\r"], ' ', $base));
+	}//end groundOf()
 }//end class

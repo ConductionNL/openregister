@@ -30,6 +30,8 @@ use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -45,19 +47,20 @@ use ReflectionMethod;
  * `_multitenancy` is off, a system operation lifts both, an organisation
  * context keeps its own organisation only, and `@self.organisation` narrows
  * by organisation. The org-less count reads past the context.
- *
- * @covers \OCA\OpenRegister\Service\Object\ValidateObject
- * @covers \OCA\OpenRegister\Service\Object\UniqueFieldScope
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Exception\CustomValidationException
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses \OCA\OpenRegister\Service\Object\ValidationLookups
- * @uses \OCA\OpenRegister\Service\Object\ValidationSchemaSource
- * @uses \OCA\OpenRegister\Service\OrganisationContext
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ValidateObject::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\UniqueFieldScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\CustomValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ValidationLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ValidationSchemaSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
 class UniqueFieldPerOrganisationTest extends TestCase {
 
 	private const CALLER_ORG = 'org-a';
@@ -72,8 +75,8 @@ class UniqueFieldPerOrganisationTest extends TestCase {
 	public function testDuplicateInOwnOrganisationIsRefusedEvenWhenTheRowIsUnreadable(): void {
 		$validator = $this->validator(rows: [['org' => self::CALLER_ORG, 'code' => 'A-1', 'readable' => false]]);
 
-		$this->expectException(exception: CustomValidationException::class);
-		$this->expectExceptionMessage(message: 'Fields are not unique: code (values: code=A-1)');
+		$this->expectException(CustomValidationException::class);
+		$this->expectExceptionMessage('Fields are not unique: code (values: code=A-1)');
 
 		$this->check(validator: $validator, object: ['code' => 'A-1']);
 	}//end testDuplicateInOwnOrganisationIsRefusedEvenWhenTheRowIsUnreadable()
@@ -88,7 +91,7 @@ class UniqueFieldPerOrganisationTest extends TestCase {
 
 		$this->check(validator: $validator, object: ['code' => 'A-1']);
 
-		$this->addToAssertionCount(count: 1);
+		$this->addToAssertionCount(1);
 	}//end testSameValueInAnotherOrganisationIsAllowed()
 
 	/**
@@ -101,7 +104,7 @@ class UniqueFieldPerOrganisationTest extends TestCase {
 
 		$this->check(validator: $validator, object: ['code' => 'A-1', '@self' => ['organisation' => self::OTHER_ORG]]);
 
-		$this->addToAssertionCount(count: 1);
+		$this->addToAssertionCount(1);
 	}//end testAnOrganisationTheCallerCannotWriteIntoIsNotCounted()
 
 	/**
@@ -116,9 +119,9 @@ class UniqueFieldPerOrganisationTest extends TestCase {
 		$alone = $this->refusal(validator: $this->validator(rows: [$own]));
 		$both  = $this->refusal(validator: $this->validator(rows: [$own, $other, $other]));
 
-		self::assertNotNull(actual: $alone);
-		self::assertSame(expected: $alone->getMessage(), actual: $both->getMessage());
-		self::assertSame(expected: $alone->getErrors(), actual: $both->getErrors());
+		self::assertNotNull($alone);
+		self::assertSame($alone->getMessage(), $both->getMessage());
+		self::assertSame($alone->getErrors(), $both->getErrors());
 	}//end testRefusalDoesNotDependOnAnotherOrganisationsData()
 
 	/**
@@ -129,7 +132,7 @@ class UniqueFieldPerOrganisationTest extends TestCase {
 	public function testOrganisationlessRowsCountWithTheCallersOrganisation(): void {
 		$validator = $this->validator(rows: [['org' => null, 'code' => 'A-1', 'readable' => false]]);
 
-		$this->expectException(exception: CustomValidationException::class);
+		$this->expectException(CustomValidationException::class);
 
 		$this->check(validator: $validator, object: ['code' => 'A-1']);
 	}//end testOrganisationlessRowsCountWithTheCallersOrganisation()
@@ -142,12 +145,12 @@ class UniqueFieldPerOrganisationTest extends TestCase {
 	public function testAnOrganisationContextCountsThatOrganisation(): void {
 		$validator = $this->validator(rows: [['org' => self::OTHER_ORG, 'code' => 'A-1', 'readable' => false]]);
 
-		$refusal = OrganisationContext::run(
+		$refusal = (new OrganisationContext())->run(
 			organisationUuid: self::OTHER_ORG,
 			operation: fn (): ?CustomValidationException => $this->refusal(validator: $validator)
 		);
 
-		self::assertNotNull(actual: $refusal);
+		self::assertNotNull($refusal);
 	}//end testAnOrganisationContextCountsThatOrganisation()
 
 	/**
@@ -158,12 +161,12 @@ class UniqueFieldPerOrganisationTest extends TestCase {
 	public function testAnOrganisationlessDuplicateIsRefusedInsideAContext(): void {
 		$validator = $this->validator(rows: [['org' => null, 'code' => 'A-1', 'readable' => false]]);
 
-		$refusal = OrganisationContext::run(
+		$refusal = (new OrganisationContext())->run(
 			organisationUuid: self::CALLER_ORG,
 			operation: fn (): ?CustomValidationException => $this->refusal(validator: $validator)
 		);
 
-		self::assertNotNull(actual: $refusal);
+		self::assertNotNull($refusal);
 	}//end testAnOrganisationlessDuplicateIsRefusedInsideAContext()
 
 	/**
@@ -174,12 +177,12 @@ class UniqueFieldPerOrganisationTest extends TestCase {
 	public function testAnotherOrganisationsRowsAreNotCountedInsideAContext(): void {
 		$validator = $this->validator(rows: [['org' => self::OTHER_ORG, 'code' => 'A-1', 'readable' => true]]);
 
-		$refusal = OrganisationContext::run(
+		$refusal = (new OrganisationContext())->run(
 			organisationUuid: self::CALLER_ORG,
 			operation: fn (): ?CustomValidationException => $this->refusal(validator: $validator)
 		);
 
-		self::assertNull(actual: $refusal);
+		self::assertNull($refusal);
 	}//end testAnotherOrganisationsRowsAreNotCountedInsideAContext()
 
 	/**
@@ -223,7 +226,7 @@ class UniqueFieldPerOrganisationTest extends TestCase {
 	 * @return ValidateObject The validator.
 	 */
 	private function validator(array $rows): ValidateObject {
-		$mapper = $this->createMock(originalClassName: MagicMapper::class);
+		$mapper = $this->createMock(MagicMapper::class);
 		$mapper->method('countAll')->willReturnCallback(
 			static fn (?array $_filters = null): int => count(
 				array_filter($rows, static fn (array $row): bool => self::counted(row: $row, filters: ($_filters ?? [])))
@@ -235,25 +238,25 @@ class UniqueFieldPerOrganisationTest extends TestCase {
 			)
 		);
 
-		$organisations = $this->createMock(originalClassName: OrganisationServiceInterface::class);
+		$organisations = $this->createMock(OrganisationServiceInterface::class);
 		$organisations->method('getOrganisationForNewEntity')->willReturn(self::CALLER_ORG);
 		$organisations->method('hasAccessToOrganisation')->willReturnCallback(static fn (string $uuid): bool => $uuid === self::CALLER_ORG);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->with(OrganisationServiceInterface::class)->willReturn($organisations);
 
 		return new ValidateObject(
 			schemas: new ValidationSchemaSource(
-				config: $this->createMock(originalClassName: IAppConfig::class),
-				schemaMapper: $this->createMock(originalClassName: SchemaMapper::class),
-				urlGenerator: $this->createMock(originalClassName: IURLGenerator::class)
+				config: $this->createMock(IAppConfig::class),
+				schemaMapper: $this->createMock(SchemaMapper::class),
+				urlGenerator: $this->createMock(IURLGenerator::class)
 			),
 			lookups: new ValidationLookups(
 				objectMapper: $mapper,
-				userManager: $this->createMock(originalClassName: IUserManager::class),
+				userManager: $this->createMock(IUserManager::class),
 				container: $container
 			),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end validator()
 
@@ -266,12 +269,12 @@ class UniqueFieldPerOrganisationTest extends TestCase {
 	 * @return bool True when the row is counted.
 	 */
 	private static function counted(array $row, array $filters): bool {
-		$context = OrganisationContext::current();
+		$context = (new OrganisationContext())->current();
 		if ($context !== null && $row['org'] !== $context) {
 			return false;
 		}
 
-		$system = SystemOperationContext::isActive();
+		$system = (new SystemOperationContext())->isActive();
 		if ($system === false && ($filters['_rbac'] ?? true) !== false && $row['readable'] === false) {
 			return false;
 		}

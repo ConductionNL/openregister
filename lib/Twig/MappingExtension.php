@@ -46,6 +46,7 @@ class MappingExtension extends AbstractExtension {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function getFilters(): array {
 		return [
 			new TwigFilter('b64enc', [MappingRuntime::class, 'b64enc']),
@@ -64,6 +65,7 @@ class MappingExtension extends AbstractExtension {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function getFunctions(): array {
 		return [
 			new TwigFunction(name: 'executeMapping', callable: [MappingRuntime::class, 'executeMapping']),
@@ -79,6 +81,7 @@ class MappingExtension extends AbstractExtension {
 			new TwigFunction(name: 'createSlug', callable: [MappingRuntime::class, 'createSlug']),
 			new TwigFunction(name: 'b64enc', callable: [MappingRuntime::class, 'b64enc']),
 			new TwigFunction(name: 'b64dec', callable: [MappingRuntime::class, 'b64dec']),
+			new TwigFunction(name: 'structured', callable: [MappingRuntime::class, 'structured']),
 		];
 	}//end getFunctions()
 }//end class

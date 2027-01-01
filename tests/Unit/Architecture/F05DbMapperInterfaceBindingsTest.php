@@ -28,22 +28,24 @@ use OCA\OpenRegister\Db\ConfigurationMapperRegistrar;
 use OCA\OpenRegister\Db\ProcessesMapperRegistrar;
 use OCA\OpenRegister\Db\ExportProfileMapper;
 use OCA\OpenRegister\Db\ExportProfileMapperInterface;
+use OCA\OpenRegister\Db\ExportRunMapper;
+use OCA\OpenRegister\Db\ExportRunMapperInterface;
 use OCA\OpenRegister\Db\FlowStreamMapper;
 use OCA\OpenRegister\Db\FlowStreamMapperInterface;
 use OCA\OpenRegister\Db\FlowTimerEventMapper;
 use OCA\OpenRegister\Db\FlowTimerEventMapperInterface;
 use OCA\OpenRegister\Db\FormLinkMapper;
 use OCA\OpenRegister\Db\FormLinkMapperInterface;
+use OCA\OpenRegister\Db\IntegrationsMapperRegistrar;
 use OCA\OpenRegister\Db\SchemaRunEntryMapper;
 use OCA\OpenRegister\Db\SchemaRunEntryMapperInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class F05DbMapperInterfaceBindingsTest extends TestCase {
 
 	/**
@@ -60,9 +62,10 @@ final class F05DbMapperInterfaceBindingsTest extends TestCase {
 	 */
 	private const CLASSES = [
 		ExportProfileMapper::class => [ExportProfileMapperInterface::class, ConfigurationMapperRegistrar::class],
+		ExportRunMapper::class => [ExportRunMapperInterface::class, ConfigurationMapperRegistrar::class],
 		FlowStreamMapper::class => [FlowStreamMapperInterface::class, ProcessesMapperRegistrar::class],
 		FlowTimerEventMapper::class => [FlowTimerEventMapperInterface::class, ProcessesMapperRegistrar::class],
-		FormLinkMapper::class => [FormLinkMapperInterface::class, ProcessesMapperRegistrar::class],
+		FormLinkMapper::class => [FormLinkMapperInterface::class, IntegrationsMapperRegistrar::class],
 		SchemaRunEntryMapper::class => [SchemaRunEntryMapperInterface::class, DbRegistrar::class],
 	];
 
@@ -112,7 +115,7 @@ final class F05DbMapperInterfaceBindingsTest extends TestCase {
 	#[DataProvider('classes')]
 	public function testTheInterfaceIsBound(string $class): void {
 		[$contract, $registrar] = self::CLASSES[$class];
-		$bindings = constant($registrar . '::BINDINGS');
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
 		$this->assertArrayHasKey($contract, $bindings);
 		$this->assertSame($class, $bindings[$contract]);
 	}//end testTheInterfaceIsBound()

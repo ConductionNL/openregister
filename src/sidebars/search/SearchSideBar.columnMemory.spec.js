@@ -1,12 +1,17 @@
-/**
+/*!
  * The search sidebar keeps the picked columns per schema (REQ-RAT-002).
  *
- * @spec openspec/changes/records-api-and-table-stated/specs/zoeken-filteren/spec.md#REQ-RAT-002
+ * @spec openspec/specs/zoeken-filteren/spec.md#REQ-RAT-002
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import SearchSideBar from './SearchSideBar.vue'
 
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('@conduction/nextcloud-vue', () => ({ CnIndexSidebar: {} }))
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
@@ -38,7 +43,9 @@ jest.mock('../../store/store.js', () => ({
 	viewsStore: { clearActiveView: jest.fn(), fetchView: jest.fn() },
 }))
 
-const { objectStore, registerStore, schemaStore } = jest.requireMock('../../store/store.js')
+const { objectStore, registerStore, schemaStore } = jest.requireMock(
+	'../../store/store.js',
+)
 const { methods, computed } = SearchSideBar
 
 /**
@@ -86,19 +93,28 @@ describe('the picked columns are kept for the schema', () => {
 
 		sidebar().onColumnsChange(['prioriteit'])
 
-		expect(objectStore.setSearchVisibleColumns).toHaveBeenCalledWith(['prioriteit'])
-		expect(JSON.parse(window.localStorage.getItem('openregister:search-columns:7'))).toEqual(['prioriteit'])
+		expect(objectStore.setSearchVisibleColumns).toHaveBeenCalledWith([
+			'prioriteit',
+		])
+		expect(
+			JSON.parse(window.localStorage.getItem('openregister:search-columns:7')),
+		).toEqual(['prioriteit'])
 	})
 
 	it('brings the remembered columns back when the schema is opened again', () => {
-		window.localStorage.setItem('openregister:search-columns:7', JSON.stringify(['prioriteit']))
+		window.localStorage.setItem(
+			'openregister:search-columns:7',
+			JSON.stringify(['prioriteit']),
+		)
 
 		sidebar({ selectedSchemas: [7] }).syncSearchParamsAndRefetch()
 
-		expect(objectStore.setSearchVisibleColumns).toHaveBeenCalledWith(['prioriteit'])
+		expect(objectStore.setSearchVisibleColumns).toHaveBeenCalledWith([
+			'prioriteit',
+		])
 	})
 
-	it('shows the defaults for a schema with no choice, not the previous schema\'s', () => {
+	it("shows the defaults for a schema with no choice, not the previous schema's", () => {
 		objectStore.searchParams = { filters: {}, schema: 7 }
 
 		sidebar({ selectedSchemas: [8] }).syncSearchParamsAndRefetch()

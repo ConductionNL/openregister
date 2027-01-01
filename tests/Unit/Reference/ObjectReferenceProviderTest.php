@@ -26,35 +26,51 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Reference;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
+use OCA\OpenRegister\Tests\Support\RealObjectEntity;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Reference\ObjectReferenceProvider;
 use OCA\OpenRegister\Service\DeepLinkRegistryService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectPreviewInterface;
 use OCA\OpenRegister\Service\Reference\ObjectPreviewSources;
 use OCP\Collaboration\Reference\Reference;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for ObjectReferenceProvider.
- *
- * @covers \OCA\OpenRegister\Reference\ObjectReferenceProvider
- * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\WriteCause
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewSources
  */
+#[CoversClass(\OCA\OpenRegister\Reference\ObjectReferenceProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewSources::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ReferenceCardDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewText::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Reference\PreviewedObject::class)]
 class ObjectReferenceProviderTest extends TestCase {
 
 	/**
@@ -151,7 +167,7 @@ class ObjectReferenceProviderTest extends TestCase {
 			$this->urlGenerator,
 			$this->l10n,
 			new ObjectPreviewSources(
-				objectService: $this->objectService,
+				container: new OneServiceContainer(ObjectOperationsInterface::class, $this->objectService),
 				deepLinkRegistry: $this->deepLinkRegistry,
 				schemaMapper: $this->schemaMapper,
 				registerMapper: $this->registerMapper
@@ -162,10 +178,53 @@ class ObjectReferenceProviderTest extends TestCase {
 		$this->provider = new ObjectReferenceProvider(
 			$this->urlGenerator,
 			$this->l10n,
-			$this->formatter,
+			$this->formatterContainer(),
 			'test-user'
 		);
 	}//end setUp()
+
+	/**
+	 * A container that builds the test's formatter.
+	 *
+	 * @return ContainerInterface The container.
+	 */
+	private function formatterContainer(): ContainerInterface {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->with(ObjectPreviewInterface::class)->willReturn($this->formatter);
+		return $container;
+	}//end formatterContainer()
+
+	/**
+	 * Constructing the provider builds no formatter: the reference manager
+	 * constructs every provider on pages that render references.
+	 *
+	 * @return void
+	 */
+	public function testConstructingTheProviderBuildsNoFormatter(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+
+		$provider = new ObjectReferenceProvider($this->urlGenerator, $this->l10n, $container, 'test-user');
+
+		$this->assertSame('openregister-ref-objects', $provider->getId());
+	}//end testConstructingTheProviderBuildsNoFormatter()
+
+	/**
+	 * The formatter is built once, on first use, and reused.
+	 *
+	 * @return void
+	 */
+	public function testTheFormatterIsBuiltOnceOnFirstUse(): void {
+		$formatter = $this->createMock(ObjectPreviewInterface::class);
+		$formatter->method('parseReference')->willReturn(null);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects($this->once())->method('get')->with(ObjectPreviewInterface::class)->willReturn($formatter);
+
+		$provider = new ObjectReferenceProvider($this->urlGenerator, $this->l10n, $container, 'test-user');
+
+		$this->assertFalse($provider->matchReference('https://example.test/a'));
+		$this->assertFalse($provider->matchReference('https://example.test/b'));
+	}//end testTheFormatterIsBuiltOnceOnFirstUse()
 
 	/**
 	 * Test getId returns correct identifier.
@@ -182,7 +241,7 @@ class ObjectReferenceProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetTitleReturnsTranslatedString(): void {
-		$this->assertSame('Register Objects', $this->provider->getTitle());
+		$this->assertSame('Register objects', $this->provider->getTitle());
 	}//end testGetTitleReturnsTranslatedString()
 
 	/**
@@ -285,13 +344,13 @@ class ObjectReferenceProviderTest extends TestCase {
 		$url = 'https://cloud.example.com/apps/openregister/#/registers/5/schemas/12/objects/' . $uuid;
 
 		// Create a mock ObjectEntity.
-		$object = $this->createMock(ObjectEntity::class);
-		$object->method('jsonSerialize')->willReturn([
+		$object = RealObjectEntity::fromSerialised([
 			'@self' => ['name' => 'Test Object', 'updated' => '2026-03-25T10:00:00Z'],
 			'status' => 'Active',
 			'category' => 'Test',
 			'priority' => 1,
 		]);
+		$object->setUpdated(new \DateTime('2026-03-25T10:00:00+00:00'));
 
 		$this->objectService->method('find')
 			->willReturn($object);
@@ -321,6 +380,20 @@ class ObjectReferenceProviderTest extends TestCase {
 		$rich = $reference->jsonSerialize()['richObject'];
 		$this->assertSame('Test Object', $rich['title']);
 		$this->assertSame(['id' => 12, 'title' => 'Producten'], $rich['schema']);
+		// The whole rich-object shape the card reads (mail-smart-picker REQ: rich object data structure).
+		$this->assertSame(
+			['id', 'title', 'description', 'schema', 'register', 'url', 'icon_url', 'updated', 'properties'],
+			array_keys($rich)
+		);
+		$this->assertSame($uuid, $rich['id']);
+		$this->assertSame(['id' => 5, 'title' => 'Gemeente'], $rich['register']);
+		$this->assertStringEndsWith('/objects/5/12/' . $uuid, $rich['url']);
+		$this->assertSame('/apps/openregister/img/app-dark.svg', $rich['icon_url']);
+		$this->assertStringStartsWith('2026-03-25T10:00:00', (string) $rich['updated']);
+		$this->assertSame(
+			[['label' => 'Status', 'value' => 'Active'], ['label' => 'Category', 'value' => 'Test'], ['label' => 'Priority', 'value' => '1']],
+			$rich['properties']
+		);
 	}//end testResolveReferenceSuccess()
 
 	/**
@@ -403,7 +476,7 @@ class ObjectReferenceProviderTest extends TestCase {
 		$anonProvider = new ObjectReferenceProvider(
 			$this->urlGenerator,
 			$this->l10n,
-			$this->formatter,
+			$this->formatterContainer(),
 			null
 		);
 
@@ -447,4 +520,60 @@ class ObjectReferenceProviderTest extends TestCase {
 		$key = $this->provider->getCacheKeyPublic('any-url', 'token-123');
 		$this->assertSame('token-123', $key);
 	}//end testGetCacheKeyPublicReturnsSharingToken()
+
+	/**
+	 * The Smart Picker lists the provider as "Register objects" with the
+	 * OpenRegister app icon, at order 10.
+	 *
+	 * @spec openspec/specs/mail-smart-picker/spec.md#scenario-provider-appears-in-smart-picker
+	 *
+	 * @return void
+	 */
+	public function testTheProviderOffersItselfToTheSmartPicker(): void {
+		$this->urlGenerator->expects($this->once())->method('imagePath')
+			->with('openregister', 'app-dark.svg')
+			->willReturn('/apps/openregister/img/app-dark.svg');
+
+		$this->assertSame(
+			['Register objects', '/apps/openregister/img/app-dark.svg', 10],
+			[$this->provider->getTitle(), $this->provider->getIconUrl(), $this->provider->getOrder()]
+		);
+	}//end testTheProviderOffersItselfToTheSmartPicker()
+
+	/**
+	 * For a Dutch reader the Smart Picker entry carries the shipped Dutch title
+	 * from l10n/nl.json.
+	 *
+	 * @spec openspec/specs/mail-smart-picker/spec.md#scenario-provider-title-is-translated
+	 *
+	 * @return void
+	 */
+	public function testTheTitleIsDutchForADutchReader(): void {
+		$translations = json_decode((string) file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$dutch = $this->createMock(IL10N::class);
+		$dutch->method('t')->willReturnCallback(static fn (string $text): string => ($translations[$text] ?? $text));
+
+		$provider = new ObjectReferenceProvider($this->urlGenerator, $dutch, $this->formatterContainer(), 'test-user');
+
+		$this->assertSame('Register-objecten', $provider->getTitle());
+	}//end testTheTitleIsDutchForADutchReader()
+
+	/**
+	 * An anonymous viewer of a public share gets no preview of an object the
+	 * access check refuses: the object is looked up (not bypassed), the refusal
+	 * gives no reference, so the URL stays a plain link.
+	 *
+	 * @spec openspec/specs/mail-smart-picker/spec.md#scenario-private-object-shows-no-preview-for-anonymous-viewer
+	 *
+	 * @return void
+	 */
+	public function testAPrivateObjectShowsAnAnonymousViewerNoPreview(): void {
+		$url = 'https://cloud.example.com/apps/openregister/#/registers/5/schemas/12/objects/550e8400-e29b-41d4-a716-446655440000';
+		$this->objectService->expects($this->once())->method('find')
+			->willThrowException(new NotAuthorizedException('Not allowed to read this object'));
+
+		$anonymous = new ObjectReferenceProvider($this->urlGenerator, $this->l10n, $this->formatterContainer(), null);
+
+		$this->assertNull($anonymous->resolveReferencePublic($url, 'share-token'));
+	}//end testAPrivateObjectShowsAnAnonymousViewerNoPreview()
 }//end class

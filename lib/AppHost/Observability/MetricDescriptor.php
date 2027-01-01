@@ -34,7 +34,7 @@ namespace OCA\OpenRegister\AppHost\Observability;
  *
  * @psalm-immutable
  *
- * @spec openspec/changes/apphost-observability-engine/tasks.md#task-1.1
+ * @spec openspec/specs/apphost-observability/spec.md
  */
 final class MetricDescriptor {
 	/**
@@ -99,7 +99,7 @@ final class MetricDescriptor {
 	 *
 	 * @throws ObservabilityValidationException When the entry is malformed.
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-1.1
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	public static function fromArray(array $raw): self {
 		$name = self::validName(raw: $raw);
@@ -128,7 +128,7 @@ final class MetricDescriptor {
 	 */
 	private static function validName(array $raw): string {
 		$name = $raw['name'] ?? null;
-		if (is_string($name) === false || preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $name) !== 1) {
+		if (is_string($name) === false || preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/D', $name) !== 1) {
 			throw new ObservabilityValidationException('Metric "name" must be a valid Prometheus metric name.');
 		}
 
@@ -274,8 +274,7 @@ final class MetricDescriptor {
 			throw new ObservabilityValidationException(sprintf('Metric "%s" objectSum source requires a numeric "field".', $name));
 		}
 
-		self::validateGroupBy(name: $name, source: $source);
-		self::validateFilter(name: $name, source: $source);
+		MetricSourceShape::validate(name: $name, source: $source);
 	}//end validateObjectSource()
 
 	/**
@@ -317,26 +316,8 @@ final class MetricDescriptor {
 			);
 		}
 
-		self::validateGroupBy(name: $name, source: $source);
-		self::validateFilter(name: $name, source: $source);
-		self::validateLabelMaps(name: $name, source: $source);
+		MetricSourceShape::validate(name: $name, source: $source);
 	}//end validateTableSource()
-
-	/**
-	 * Validate the optional `labelMap` and `labelDefaults` column maps of a table source.
-	 *
-	 * @param string               $name   Metric name (for messages).
-	 * @param array<string, mixed> $source Raw source block.
-	 *
-	 * @return void
-	 *
-	 * @throws ObservabilityValidationException When either map is malformed.
-	 */
-	private static function validateLabelMaps(string $name, array $source): void {
-		foreach (['labelMap', 'labelDefaults'] as $key) {
-			self::validateColumnMap(label: sprintf('Metric "%s" %s', $name, $key), map: $source[$key] ?? null);
-		}
-	}//end validateLabelMaps()
 
 	/**
 	 * Validate an `appConfig` source block: it requires a non-empty `key`.
@@ -353,133 +334,6 @@ final class MetricDescriptor {
 			throw new ObservabilityValidationException(sprintf('Metric "%s" appConfig source requires a "key".', $name));
 		}
 	}//end validateAppConfigSource()
-
-	/**
-	 * Validate a `groupBy` list of string field/column names.
-	 *
-	 * @param string               $name   Metric name.
-	 * @param array<string, mixed> $source Source block.
-	 *
-	 * @return void
-	 *
-	 * @throws ObservabilityValidationException When malformed.
-	 */
-	private static function validateGroupBy(string $name, array $source): void {
-		$fields = self::optionalArray(
-			value: $source['groupBy'] ?? null,
-			error: sprintf('Metric "%s" groupBy must be an array.', $name)
-		);
-		foreach ($fields as $field) {
-			self::validateFieldName(label: sprintf('Metric "%s" groupBy', $name), field: $field);
-		}
-	}//end validateGroupBy()
-
-	/**
-	 * Validate a `filter` map of field => { operator: value } against the
-	 * operator allowlist.
-	 *
-	 * @param string               $name   Metric name.
-	 * @param array<string, mixed> $source Source block.
-	 *
-	 * @return void
-	 *
-	 * @throws ObservabilityValidationException When an operator is not allowlisted.
-	 */
-	private static function validateFilter(string $name, array $source): void {
-		$filter = self::optionalArray(value: $source['filter'] ?? null, error: sprintf('Metric "%s" filter must be an object.', $name));
-		foreach ($filter as $field => $ops) {
-			self::validateFieldName(label: sprintf('Metric "%s" filter', $name), field: $field);
-			if (is_array($ops) === false) {
-				throw new ObservabilityValidationException(sprintf('Metric "%s" filter "%s" must map operators to values.', $name, $field));
-			}
-
-			self::validateFilterOperators(name: $name, ops: $ops);
-		}
-	}//end validateFilter()
-
-	/**
-	 * Validate that every operator of one filter field is allowlisted.
-	 *
-	 * @param string              $name Metric name.
-	 * @param array<mixed, mixed> $ops  Operator => value map of one filter field.
-	 *
-	 * @return void
-	 *
-	 * @throws ObservabilityValidationException When an operator is not allowlisted.
-	 */
-	private static function validateFilterOperators(string $name, array $ops): void {
-		foreach (array_keys($ops) as $operator) {
-			if (in_array($operator, self::FILTER_OPERATORS, true) === false) {
-				$shown = DescriptorValue::describe(value: $operator);
-				$allowed = implode(', ', self::FILTER_OPERATORS);
-				throw new ObservabilityValidationException(
-					sprintf('Metric "%s" filter operator "%s" is not allowed (allowed: %s).', $name, $shown, $allowed)
-				);
-			}
-		}
-	}//end validateFilterOperators()
-
-	/**
-	 * Validate one `groupBy` or `filter` field name: `[a-zA-Z0-9_.]+`.
-	 *
-	 * @param string $label Message prefix, e.g. `Metric "x" groupBy`.
-	 * @param mixed  $field The field name.
-	 *
-	 * @return void
-	 *
-	 * @throws ObservabilityValidationException When the name is invalid.
-	 */
-	private static function validateFieldName(string $label, mixed $field): void {
-		if (is_string($field) === false || preg_match('/^[a-zA-Z0-9_.]+$/', $field) !== 1) {
-			$shown = DescriptorValue::describe(value: $field);
-			throw new ObservabilityValidationException(sprintf('%s field "%s" is invalid.', $label, $shown));
-		}
-	}//end validateFieldName()
-
-	/**
-	 * Validate a column => string map (labelMap / labelDefaults).
-	 *
-	 * @param string $label Message prefix, e.g. `Metric "x" labelMap`.
-	 * @param mixed  $map   The map, or null when absent.
-	 *
-	 * @return void
-	 *
-	 * @throws ObservabilityValidationException When malformed.
-	 */
-	private static function validateColumnMap(string $label, mixed $map): void {
-		foreach (self::optionalArray(value: $map, error: sprintf('%s must be an object.', $label)) as $column => $value) {
-			if (is_string($column) === false || preg_match('/^[a-zA-Z0-9_]+$/', $column) !== 1) {
-				$shown = DescriptorValue::describe(value: $column);
-				throw new ObservabilityValidationException(sprintf('%s column "%s" is invalid.', $label, $shown));
-			}
-
-			if (is_scalar($value) === false) {
-				throw new ObservabilityValidationException(sprintf('%s value for "%s" must be scalar.', $label, $column));
-			}
-		}
-	}//end validateColumnMap()
-
-	/**
-	 * An optional array-valued source key: absent (null) reads as empty.
-	 *
-	 * @param mixed  $value The key's value, or null when absent.
-	 * @param string $error The message to raise when the value is not an array.
-	 *
-	 * @return array<mixed, mixed> The array, or [] when absent.
-	 *
-	 * @throws ObservabilityValidationException When present but not an array.
-	 */
-	private static function optionalArray(mixed $value, string $error): array {
-		if ($value === null) {
-			return [];
-		}
-
-		if (is_array($value) === false) {
-			throw new ObservabilityValidationException($error);
-		}
-
-		return $value;
-	}//end optionalArray()
 
 	/**
 	 * Whether a value is a non-empty string.

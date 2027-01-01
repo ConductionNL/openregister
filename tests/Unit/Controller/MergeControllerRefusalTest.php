@@ -32,19 +32,21 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Refusal answers of MergeController.
- *
- * @covers \OCA\OpenRegister\Controller\MergeController
- * @uses   \OCA\OpenRegister\Controller\Support\MergeControllerServices
- * @uses   \OCA\OpenRegister\Exception\MergeDecisionException
- * @uses   \OCA\OpenRegister\Exception\MergeNotFullyReadableException
- * @uses   \OCA\OpenRegister\Exception\NotAuthorizedException
- * @uses   \OCA\OpenRegister\Kernel\Contracts\MergeInstruction
  */
+#[CoversClass(\OCA\OpenRegister\Controller\MergeController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\MergeControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\MergeDecisionException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\MergeNotFullyReadableException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\MergeInstruction::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class MergeControllerRefusalTest extends TestCase {
 
 	/**

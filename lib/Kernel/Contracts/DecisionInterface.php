@@ -37,7 +37,7 @@ use JsonSerializable;
  * @method string|null getNote()
  * @method string|null getSupersedes()
  *
- * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
+ * @spec openspec/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
  */
 interface DecisionInterface extends JsonSerializable {
 	/**
@@ -45,7 +45,8 @@ interface DecisionInterface extends JsonSerializable {
 	 *
 	 * @return array<string, mixed> The decision as plain data.
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
+	 * @spec openspec/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
 	 */
+	#[\Override]
 	public function jsonSerialize(): array;
 }//end interface

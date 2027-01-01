@@ -50,15 +50,11 @@ final class MomentShift {
 	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public static function by(DateTimeImmutable $moment, string $modifier): DateTimeImmutable {
-		// Since PHP 8.3 an unparseable modifier throws instead of returning false.
+		// An unparseable modifier throws (PHP 8.3+); modify() no longer returns false (8.4).
 		try {
 			$shifted = $moment->modify($modifier);
 		} catch (DateMalformedStringException $e) {
 			throw new FlowTimerValidationException(message: sprintf("Date modifier '%s' is not parseable.", $modifier), previous: $e);
-		}
-
-		if ($shifted === false) {
-			throw new FlowTimerValidationException(message: sprintf("Date modifier '%s' is not parseable.", $modifier));
 		}
 
 		return $shifted;

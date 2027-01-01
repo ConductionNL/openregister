@@ -30,18 +30,20 @@ use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSearchHandler;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStatsHandler;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStorageHandlerInterface;
 use OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddings;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * generateEmbeddingWithCustomConfig.
- *
- * @covers \OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddings
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorEmbeddingHandlers
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddings::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorEmbeddingHandlers::class)]
 class VectorEmbeddingsCustomConfigTest extends TestCase {
 
 	private EmbeddingGeneratorHandler&MockObject $generator;
@@ -65,7 +67,7 @@ class VectorEmbeddingsCustomConfigTest extends TestCase {
 	private function service(): VectorEmbeddings {
 		return new VectorEmbeddings(
 			$this->createMock(IDBConnection::class),
-			$this->createMock(SettingsServiceInterface::class),
+			$this->createMock(AppSettingsInterface::class),
 			new VectorEmbeddingHandlers(
 				$this->generator,
 				$this->createMock(VectorStorageHandlerInterface::class),
@@ -144,10 +146,10 @@ class VectorEmbeddingsCustomConfigTest extends TestCase {
 	 * @param string               $message  The thrown message.
 	 * @param string               $provider The provider in the error log.
 	 *
-	 * @dataProvider refusals
 	 *
 	 * @return void
 	 */
+	#[DataProvider('refusals')]
 	public function testRefusal(array $config, string $message, string $provider): void {
 		$this->generator->expects($this->never())->method('getGenerator');
 		$this->logger->expects($this->once())->method('error')->with(

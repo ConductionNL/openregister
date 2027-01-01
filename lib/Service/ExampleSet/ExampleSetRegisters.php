@@ -32,7 +32,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\ExampleSet;
 
 use OCA\OpenRegister\Service\ShippedRegister;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Service\Configuration\AppImportJobRecorder;
 use OCA\OpenRegister\Service\RegisterDescriptorService;
@@ -40,6 +39,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use Psr\Container\ContainerInterface;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface;
 
 /**
  * Imports and removes the registers a set requires.
@@ -142,7 +142,10 @@ class ExampleSetRegisters {
 	 */
 	public function isBehind(string $slug, bool $mock): bool {
 		try {
-			return $this->container->get(RegisterDescriptorService::class)->isShippedBehind(register: new ShippedRegister(appId: self::APP, slug: $slug), mock: $mock);
+			return $this->container->get(RegisterDescriptorService::class)->isShippedBehind(
+				register: new ShippedRegister(appId: self::APP, slug: $slug),
+				mock: $mock
+			);
 		} catch (Throwable) {
 			return false;
 		}
@@ -203,12 +206,31 @@ class ExampleSetRegisters {
 	 */
 	public function removeImport(string $appId, string $jobId): bool {
 		try {
-			$uuids   = $this->container->get(AuditTrailMapperInterface::class)->objectUuidsByImportJobId(importJobId: $jobId);
+			$entries = $this->container->get(AuditRecorderInterface::class)->objectUuidsOfImportJob(importJobId: $jobId);
+			// An entry without an object uuid (null or empty) names nothing to delete.
+			$uuids   = array_unique(array_filter($entries));
 			$objects = $this->container->get(ObjectOperationsInterface::class);
 		} catch (Throwable) {
 			return false;
 		}
 
+		$clean = self::deleteAll(objects: $objects, uuids: $uuids);
+		if ($clean === true) {
+			$this->container->get(AppImportJobRecorder::class)->forget(appId: $appId, importJobId: $jobId);
+		}
+
+		return $clean;
+	}//end removeImport()
+
+	/**
+	 * Delete each object, going on past a failure.
+	 *
+	 * @param ObjectOperationsInterface $objects The object operations.
+	 * @param array<int, string>        $uuids   The uuids to delete.
+	 *
+	 * @return bool True when every delete went through.
+	 */
+	private static function deleteAll(ObjectOperationsInterface $objects, array $uuids): bool {
 		$clean = true;
 		foreach ($uuids as $uuid) {
 			try {
@@ -218,10 +240,6 @@ class ExampleSetRegisters {
 			}
 		}
 
-		if ($clean === true) {
-			$this->container->get(AppImportJobRecorder::class)->forget(appId: $appId, importJobId: $jobId);
-		}
-
 		return $clean;
-	}//end removeImport()
+	}//end deleteAll()
 }//end class

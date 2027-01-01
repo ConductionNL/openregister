@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-003
+ * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-003
  */
 
 declare(strict_types=1);
@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Repair\AbstractRegisterImportStep;
+use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\Repair\ImportRedactionPolicyRegister;
 use OCA\OpenRegister\Repair\RegisterDescriptorImport;
 use OCA\OpenRegister\Service\ConfigurationService;
@@ -39,6 +40,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(ImportRedactionPolicyRegister::class)]
 #[CoversClass(AbstractRegisterImportStep::class)]
 #[CoversClass(RegisterDescriptorImport::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Repair\DescriptorVersion::class)]
 class ImportRedactionPolicyRegisterTest extends TestCase {
 
 	/**
@@ -50,9 +52,10 @@ class ImportRedactionPolicyRegisterTest extends TestCase {
 		$imported = null;
 		$importer = $this->createMock(ConfigurationService::class);
 		$importer->expects($this->once())
-			->method('importFromApp')
+			->method('importApp')
 			->willReturnCallback(
-				static function (string $appId, array $data, string $version, bool $force) use (&$imported): array {
+				static function (AppImport $import) use (&$imported): array {
+					[$appId, $data, $version, $force] = [$import->appId, $import->data, $import->version, $import->force];
 					$imported = ['appId' => $appId, 'data' => $data, 'version' => $version, 'force' => $force];
 					return [];
 				}

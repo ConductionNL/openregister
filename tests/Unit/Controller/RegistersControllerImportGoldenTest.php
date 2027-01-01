@@ -5,7 +5,7 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\RegistersController;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\RegistersControllerFactory;
@@ -152,6 +152,7 @@ class RegistersControllerImportGoldenTest extends TestCase {
 			],
 			'excel as member with manage rule' => ['file' => $excel, 'user' => 'member', 'manage' => ['editors'], 'params' => ['type' => 'excel']],
 			'excel with pack' => ['file' => $excel, 'params' => ['type' => 'excel', 'packId' => 'pack-a']],
+			'excel with unknown pack' => ['file' => $excel, 'params' => ['type' => 'excel', 'packId' => 'missing']],
 			'unknown pack' => ['file' => $csv, 'params' => ['type' => 'csv', 'packId' => 'missing', 'schema' => '5']],
 			'empty pack id' => ['file' => $csv, 'params' => ['type' => 'csv', 'packId' => '', 'schema' => '5']],
 			'auto xlsx' => ['file' => $excel],
@@ -199,6 +200,7 @@ class RegistersControllerImportGoldenTest extends TestCase {
 				'configResult' => ['registers' => [], 'schemas' => [20]],
 			],
 			'configuration explicit unknown type' => ['file' => $csv, 'params' => ['type' => 'yaml'], 'configResult' => $configResult],
+			'configuration explicit unknown type with pack' => ['file' => $csv, 'params' => ['type' => 'yaml', 'packId' => 'pack-a'], 'configResult' => $configResult],
 			'configuration objects not a list' => ['file' => $jsonConfig, 'configResult' => ['registers' => ['r'], 'schemas' => [], 'objects' => 'none']],
 			'row errors become a csv' => ['file' => $excel, 'summary' => ['Sheet' => ['errors' => [['row' => 2, 'error' => 'bad']]]]],
 			'import service throws' => ['file' => $excel, 'throw' => 'importFromExcel'],
@@ -331,8 +333,8 @@ class RegistersControllerImportGoldenTest extends TestCase {
 				throw new DoesNotExistException('Pack not found');
 			}
 
-			$pack = $this->createMock(MigrationPack::class);
-			$pack->method('getDefinitionArray')->willReturn(['slug' => $slug, 'mappings' => ['a' => 'b']]);
+			$pack = new MigrationPack();
+			$pack->setDefinition(json_encode(['slug' => $slug, 'mappings' => ['a' => 'b']]));
 			return $pack;
 		});
 
@@ -341,7 +343,7 @@ class RegistersControllerImportGoldenTest extends TestCase {
 			$importService->method($method)->willReturnCallback(function (ImportRequest $request, bool $_rbac = true, bool $_multitenancy = true) use ($method, $case) {
 				$this->record(method: 'importService.' . $method, args: $this->importArguments(method: $method, request: $request, guards: [$_rbac, $_multitenancy]));
 				$this->ranAsSystem[] = KeepLifecycleStatesScope::isActive();
-				$this->elevated[] = SystemOperationContext::isActive();
+				$this->elevated[] = (new SystemOperationContext())->isActive();
 				if (($case['throw'] ?? null) === $method) {
 					throw new \Exception('Import failed hard');
 				}
@@ -388,7 +390,6 @@ class RegistersControllerImportGoldenTest extends TestCase {
 		}
 
 		return RegistersControllerFactory::create(
-			'openregister',
 			$request,
 			$registerService,
 			$this->createMock(MagicMapper::class),

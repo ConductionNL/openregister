@@ -73,6 +73,7 @@ class FlowNodePreflightListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/flow-preflight/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {
 			$this->check(event: $event, object: $event->getObject());

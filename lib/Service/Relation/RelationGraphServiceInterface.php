@@ -45,7 +45,7 @@ interface RelationGraphServiceInterface {
 	 *     truncated: bool, truncatedBy: string|null}
 	 *     The graph.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function graph(string $rootUuid, GraphExportOptions $options = new GraphExportOptions()): array;
 
@@ -60,7 +60,7 @@ interface RelationGraphServiceInterface {
 	 *
 	 * @return array<int, array<int, string>> The rows.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function rowsOf(array $graph): array;
 }//end interface

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Registry;
+namespace OCA\OpenRegister\Tests\Unit\Service\Registry;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Registry\InboundUpdate;
@@ -13,6 +13,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Registry\RegistryIdentity;
 use OCA\OpenRegister\Service\Registry\RegistryInboundServices;
+use OCA\OpenRegister\Service\Registry\RegistryInboundUpdateApplier;
 use OCA\OpenRegister\Service\Registry\RegistrySubscriptionNotifier;
 use OCA\OpenRegister\Service\Registry\RegistrySubscriptionService;
 use OCA\OpenRegister\Service\Registry\RegistryUpdateTargetGuard;
@@ -30,7 +31,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
  * what THIS class is responsible for: reading the annotation, building and
  * persisting the state row, and deciding matched/applied/rejected.
  *
- * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md
+ * @spec openspec/specs/registry-subscriptions/spec.md
  */
 class RegistrySubscriptionServiceTest extends TestCase {
 	private RegistrySubscriptionService $service;
@@ -48,8 +49,12 @@ class RegistrySubscriptionServiceTest extends TestCase {
 		$this->service = new RegistrySubscriptionService(
 			$this->subscriptionMapper,
 			$this->notifier,
-			new RegistryInboundServices(objectService: $this->objectService, updateTargetGuard: $this->updateTargetGuard),
-			$this->createMock(LoggerInterface::class),
+			new RegistryInboundUpdateApplier(
+				$this->subscriptionMapper,
+				$this->notifier,
+				new RegistryInboundServices(objectService: $this->objectService, updateTargetGuard: $this->updateTargetGuard),
+				$this->createMock(LoggerInterface::class),
+			),
 		);
 	}
 
@@ -158,7 +163,7 @@ class RegistrySubscriptionServiceTest extends TestCase {
 	// ── applyInboundUpdate ──
 
 	public function testApplyInboundUpdateWithNoMatchesAppliesNothing(): void {
-		$this->subscriptionMapper->method('findActiveByIdentity')->willReturn([]);
+		$this->subscriptionMapper->method('findLiveByIdentity')->willReturn([]);
 		$this->updateTargetGuard->expects($this->never())->method('evaluate');
 
 		$result = $this->service->applyInboundUpdate(new InboundUpdate(new RegistryIdentity('brp', '999990019'), ['address' => 'Dam 1'], 'evt-1'));
@@ -177,7 +182,7 @@ class RegistrySubscriptionServiceTest extends TestCase {
 		$row->setIdentityValue('999990019');
 		$row->setState(RegistrySubscription::STATE_ACTIVE);
 
-		$this->subscriptionMapper->method('findActiveByIdentity')->willReturn([$row]);
+		$this->subscriptionMapper->method('findLiveByIdentity')->willReturn([$row]);
 		$this->updateTargetGuard->method('evaluate')->willReturn(['allowed' => true, 'rejected' => []]);
 
 		// Argument correctness is checked inside these callbacks, reading
@@ -233,7 +238,7 @@ class RegistrySubscriptionServiceTest extends TestCase {
 		$row->setIdentityValue('999990019');
 		$row->setState(RegistrySubscription::STATE_ACTIVE);
 
-		$this->subscriptionMapper->method('findActiveByIdentity')->willReturn([$row]);
+		$this->subscriptionMapper->method('findLiveByIdentity')->willReturn([$row]);
 		$this->updateTargetGuard->method('evaluate')->willReturn(['allowed' => false, 'rejected' => ['notes']]);
 
 		$this->objectService->expects($this->never())->method('saveObject');
@@ -256,7 +261,7 @@ class RegistrySubscriptionServiceTest extends TestCase {
 		$row->setIdentityValue('999990019');
 		$row->setState(RegistrySubscription::STATE_ACTIVE);
 
-		$this->subscriptionMapper->method('findActiveByIdentity')->willReturn([$row]);
+		$this->subscriptionMapper->method('findLiveByIdentity')->willReturn([$row]);
 		$this->updateTargetGuard->method('evaluate')->willReturn(['allowed' => true, 'rejected' => []]);
 
 		$this->objectService->expects($this->never())->method('saveObject');

@@ -25,15 +25,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Mcp;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
+use OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationDigest;
 use OCA\OpenRegister\Mcp\Db\Agent;
-use OCA\OpenRegister\Kernel\Contracts\AgentMapperInterface;
 use OCA\OpenRegister\Service\Capability\ToolGrantResolver;
-use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRightsInterface;
 use OCP\ICache;
-use OCP\ICacheFactory;
-use Psr\Log\LoggerInterface;
 use Throwable;
-use OCA\OpenRegister\Mcp\Service\Mcp\McpToolCatalogueInterface;
 
 /**
  * Binds an MCP session to an agent and holds every call on it to the agent's grant.
@@ -50,6 +47,10 @@ use OCA\OpenRegister\Mcp\Service\Mcp\McpToolCatalogueInterface;
  * asked to be narrowed must not silently get the user's full rights instead.
  *
  * A session that declares no agent keeps the signed-in user's rights, as before.
+ *
+ * Every refusal is written to the audit trail as a tool invocation that did not
+ * run: the tool id, the argument digest, and for an argument-scoped refusal the
+ * argument and the constraint it missed.
  *
  * @spec openspec/specs/agent-tool-governance/spec.md#requirement-an-agent-is-held-to-its-tool-grant-on-every-path
  */
@@ -70,22 +71,14 @@ class McpAgentScope {
 	/**
 	 * Constructor
 	 *
-	 * @param AgentMapperInterface $agentMapper Agent lookup
-	 * @param ToolGrantResolver $grantResolver Grant grammar (shared with the chat)
-	 * @param McpToolCatalogueInterface $toolsService The MCP tool catalogue
-	 * @param ICacheFactory $cacheFactory Cache factory
-	 * @param LoggerInterface $logger Logger
-	 * @param OrganisationSpecialRightsInterface $specialRights Reads agent_use from the agent's organisation
+	 * @param McpAgentScopeServices              $services      The agent lookup, grant grammar, tool catalogue, cache, logger and audit trail
+	 * @param ObjectGrantsInterface              $specialRights Reads agent_use from the agent's organisation (Core's grants port)
 	 */
 	public function __construct(
-		private readonly AgentMapperInterface $agentMapper,
-		private readonly ToolGrantResolver $grantResolver,
-		private readonly McpToolCatalogueInterface $toolsService,
-		ICacheFactory $cacheFactory,
-		private readonly LoggerInterface $logger,
-		private readonly OrganisationSpecialRightsInterface $specialRights,
+		private readonly McpAgentScopeServices $services,
+		private readonly ObjectGrantsInterface $specialRights,
 	) {
-		$this->cache = $cacheFactory->createDistributed(prefix: 'openregister_mcp_agent');
+		$this->cache = $services->cacheFactory->createDistributed(prefix: 'openregister_mcp_agent');
 	}//end __construct()
 
 	/**
@@ -163,10 +156,10 @@ class McpAgentScope {
 			return;
 		}
 
-		$catalog  = $this->toolsService->listTools()['tools'];
+		$catalog  = $this->services->toolsService->listTools()['tools'];
 		$resolved = new ToolCall(name: $this->toolIdOf(catalog: $catalog, name: $call->name), arguments: $call->arguments);
 		if (in_array($resolved->name, $this->grantedIds(agent: $agent, catalog: $catalog), true) === false) {
-			throw $this->notGranted(agent: $agent, toolId: $resolved->name);
+			$this->refuseNotGranted(agent: $agent, call: $resolved);
 		}
 
 		$this->assertArguments(agent: $agent, call: $resolved);
@@ -191,6 +184,26 @@ class McpAgentScope {
 	}//end toolIdOf()
 
 	/**
+	 * Refuse a call to a tool outside the agent's grant: log it, audit it and throw.
+	 *
+	 * @param Agent    $agent The session agent
+	 * @param ToolCall $call  The call, named by its catalogue id
+	 *
+	 * @return never
+	 *
+	 * @throws InvalidArgumentException Naming the tool the grant does not cover
+	 *
+	 * @spec openspec/specs/agent-tool-governance/spec.md#requirement-an-agent-is-held-to-its-tool-grant-on-every-path
+	 */
+	private function refuseNotGranted(Agent $agent, ToolCall $call): never {
+		$refusal = $this->notGranted(agent: $agent, toolId: $call->name);
+		$summary = $this->refusalSummary(refusal: $refusal, detail: ['agent' => (string) $agent->getUuid(), 'refused' => 'not-granted']);
+		$this->recordRefusal(call: $call, summary: $summary);
+
+		throw $refusal;
+	}//end refuseNotGranted()
+
+	/**
 	 * Log and build the refusal of a tool outside the agent's grant.
 	 *
 	 * @param Agent  $agent  The session agent
@@ -199,7 +212,7 @@ class McpAgentScope {
 	 * @return InvalidArgumentException The refusal to throw
 	 */
 	private function notGranted(Agent $agent, string $toolId): InvalidArgumentException {
-		$this->logger->info(
+		$this->services->logger->info(
 			message: '[MCP] Tool call refused: not in the agent grant',
 			context: ['tool' => $toolId, 'agent' => $agent->getUuid()]
 		);
@@ -220,20 +233,86 @@ class McpAgentScope {
 	 * @throws InvalidArgumentException Naming the tool and the constrained argument
 	 */
 	private function assertArguments(Agent $agent, ToolCall $call): void {
-		$constraints = $this->grantResolver->argumentConstraints(grants: (array) $agent->getTools());
-		$violation   = $this->grantResolver::violationFor(
-			constraintSets: ($constraints[$call->name] ?? []),
-			arguments: $call->arguments
-		);
+		$violation = $this->argumentViolation(agent: $agent, call: $call);
 		if ($violation === null) {
 			return;
 		}
 
-		throw new InvalidArgumentException(
+		$constraint = $this->constraintText(violation: $violation);
+		$refusal    = new InvalidArgumentException(
 			message: 'Tool ' . $call->name . ' is granted to agent ' . (string) $agent->getName()
-				. ' only with argument ' . $this->constraintText(violation: $violation)
+				. ' only with argument ' . $constraint
 		);
+		$detail     = [
+			'agent'      => (string) $agent->getUuid(),
+			'refused'    => 'argument-scope',
+			'argument'   => $violation['argument'],
+			'constraint' => $constraint,
+		];
+		$this->recordRefusal(call: $call, summary: $this->refusalSummary(refusal: $refusal, detail: $detail));
+
+		throw $refusal;
 	}//end assertArguments()
+
+	/**
+	 * The first argument of a call that the agent's argument-scoped grant of the tool excludes.
+	 *
+	 * @param Agent    $agent The session agent
+	 * @param ToolCall $call  The call, named by its catalogue id
+	 *
+	 * @return array{argument: string, mode: string, values: array<int, string>}|null Null when the arguments are allowed
+	 *
+	 * @spec openspec/specs/agent-tool-governance/spec.md#requirement-an-agent-is-held-to-its-tool-grant-on-every-path
+	 */
+	private function argumentViolation(Agent $agent, ToolCall $call): ?array {
+		$constraints = $this->services->grantResolver->argumentConstraints(grants: (array) $agent->getTools());
+
+		return $this->services->grantResolver::violationFor(
+			constraintSets: ($constraints[$call->name] ?? []),
+			arguments: $call->arguments
+		);
+	}//end argumentViolation()
+
+	/**
+	 * What the audit trail keeps about a refused call: the refusal, the agent and why it was refused.
+	 *
+	 * @param InvalidArgumentException $refusal The refusal about to be thrown
+	 * @param array<string, string>    $detail  The agent's uuid under `agent`, then why it was refused (and the argument and constraint)
+	 *
+	 * @return array<string, mixed> The result summary of the refused call
+	 *
+	 * @spec openspec/specs/agent-tool-governance/spec.md#requirement-an-agent-is-held-to-its-tool-grant-on-every-path
+	 */
+	private function refusalSummary(InvalidArgumentException $refusal, array $detail): array {
+		return array_merge(ToolInvocationDigest::errorSummary(error: $refusal), $detail);
+	}//end refusalSummary()
+
+	/**
+	 * Write a refused call to the audit trail; a failed write is logged, never thrown.
+	 *
+	 * The arguments are kept as a digest only, as for a call that ran.
+	 *
+	 * @param ToolCall             $call    The call, named by its catalogue id
+	 * @param array<string, mixed> $summary The result summary, from refusalSummary()
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/agent-tool-governance/spec.md#requirement-an-agent-is-held-to-its-tool-grant-on-every-path
+	 */
+	private function recordRefusal(ToolCall $call, array $summary): void {
+		try {
+			$this->services->toolCallAudit->recordToolCall(
+				toolId: $call->name,
+				paramsDigest: ToolInvocationDigest::paramsDigest(arguments: $call->arguments),
+				resultSummary: $summary
+			);
+		} catch (Throwable $e) {
+			$this->services->logger->error(
+				message: '[MCP] Failed to write the refused tool call to the audit trail',
+				context: ['tool' => $call->name, 'error' => $e->getMessage()]
+			);
+		}
+	}//end recordRefusal()
 
 	/**
 	 * The constraint a violating argument missed, as the refusal names it.
@@ -281,26 +360,14 @@ class McpAgentScope {
 	 * @throws InvalidArgumentException When the agent is unknown, inactive or not accessible
 	 */
 	private function loadAgent(string $agentUuid, string $userId): Agent {
-		try {
-			$agent = $this->agentMapper->findByUuid(uuid: $agentUuid);
-		} catch (Throwable $e) {
-			throw new InvalidArgumentException(message: 'Unknown agent: ' . $agentUuid);
-		}
-
+		$agent = $this->findAgent(agentUuid: $agentUuid);
 		if ($agent->getActive() === false
-			|| $this->agentMapper->canUserAccessAgent(agent: $agent, userId: $userId) === false
+			|| $this->services->agentMapper->canUserAccessAgent(agent: $agent, userId: $userId) === false
 		) {
 			throw new InvalidArgumentException(message: 'Agent ' . $agentUuid . ' is not available to this user');
 		}
 
-		// Acting as an agent is running it (decision 239). Read on every call,
-		// like the grant, so narrowing agent_use narrows open sessions too.
-		if ($this->specialRights->mayUse(
-			right: OrganisationSpecialRightsInterface::AGENT_USE,
-			userId: $userId,
-			organisationUuid: $agent->getOrganisation()
-		) === false
-		) {
+		if ($this->holdsAgentUse(agent: $agent, userId: $userId) === false) {
 			throw new InvalidArgumentException(
 				message: 'Agent ' . $agentUuid . ' needs the special right agent_use, which this user does not hold'
 			);
@@ -308,6 +375,42 @@ class McpAgentScope {
 
 		return $agent;
 	}//end loadAgent()
+
+	/**
+	 * Find an agent by uuid.
+	 *
+	 * @param string $agentUuid The agent uuid
+	 *
+	 * @return Agent The agent
+	 *
+	 * @throws InvalidArgumentException When no agent has that uuid
+	 */
+	private function findAgent(string $agentUuid): Agent {
+		try {
+			return $this->services->agentMapper->findByUuid(uuid: $agentUuid);
+		} catch (Throwable $e) {
+			throw new InvalidArgumentException(message: 'Unknown agent: ' . $agentUuid);
+		}
+	}//end findAgent()
+
+	/**
+	 * Whether a user holds the special right agent_use in the agent's organisation.
+	 *
+	 * Acting as an agent is running it (decision 239). Read on every call,
+	 * like the grant, so narrowing agent_use narrows open sessions too.
+	 *
+	 * @param Agent  $agent  The agent
+	 * @param string $userId The signed-in user
+	 *
+	 * @return bool
+	 */
+	private function holdsAgentUse(Agent $agent, string $userId): bool {
+		return $this->specialRights->mayUse(
+			right: ObjectGrantsInterface::AGENT_USE,
+			userId: $userId,
+			organisationUuid: $agent->getOrganisation()
+		);
+	}//end holdsAgentUse()
 
 	/**
 	 * The catalogue ids an agent's grant resolves to.
@@ -324,6 +427,6 @@ class McpAgentScope {
 			$catalog
 		);
 
-		return $this->grantResolver->resolve(grants: (array) ($agent->getTools() ?? []), catalog: $forResolver);
+		return $this->services->grantResolver->resolve(grants: (array) ($agent->getTools() ?? []), catalog: $forResolver);
 	}//end grantedIds()
 }//end class

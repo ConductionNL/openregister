@@ -33,6 +33,10 @@ use OCP\IDBConnection;
  * @method list<TimeTrackerLink> findByObjectUuid(string $objectUuid) FindLinksByObjectUuidTrait, typed for this mapper.
  */
 class TimeTrackerLinkMapper extends QBMapper implements TimeTrackerLinkMapperInterface {
+	// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- Psalm only reads @use from a /** */ block.
+	/**
+	 * @use FindLinksByObjectUuidTrait<TimeTrackerLink>
+	 */
 	use FindLinksByObjectUuidTrait;
 	use DeleteLinksByObjectUuidTrait;
 	/**
@@ -60,6 +64,7 @@ class TimeTrackerLinkMapper extends QBMapper implements TimeTrackerLinkMapperInt
 	 *
 	 * @return TimeTrackerLink|null The link or null if not found.
 	 */
+	#[\Override]
 	public function findByObjectAndEntry(string $objectUuid, TimeTrackerLink $entry): TimeTrackerLink|null {
 		$qb = $this->objectEntryQuery(objectUuid: $objectUuid, entryType: $entry->getEntryType());
 		$this->applyIdComponents(
@@ -116,6 +121,7 @@ class TimeTrackerLinkMapper extends QBMapper implements TimeTrackerLinkMapperInt
 	 *
 	 * @return int Number of deleted rows.
 	 */
+	#[\Override]
 	public function deleteByObjectAndEntryId(string $objectUuid, string $entryId): int {
 		$qb = $this->db->getQueryBuilder();
 		$param = $qb->createNamedParameter($entryId);
@@ -146,6 +152,7 @@ class TimeTrackerLinkMapper extends QBMapper implements TimeTrackerLinkMapperInt
 	 *
 	 * @spec openspec/specs/integration-time-tracker/spec.md
 	 */
+	#[\Override]
 	public function findAll(?string $objectUuid = null): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')

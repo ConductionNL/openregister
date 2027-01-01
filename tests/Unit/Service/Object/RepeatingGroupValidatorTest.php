@@ -21,13 +21,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\RepeatingGroupValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\RepeatingGroupValidator
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Object\RepeatingGroupPlace
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\RepeatingGroupValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RepeatingGroupPlace::class)]
 final class RepeatingGroupValidatorTest extends TestCase {
 
 	/**
@@ -112,6 +112,9 @@ final class RepeatingGroupValidatorTest extends TestCase {
 	 * The maximum is enforced, and the refusal names it.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-a-repeating-group-is-a-declared-property-kind-req-rgc-001
+	 * @spec openspec/specs/runtime-schema-api/spec.md#scenario-the-maximum-is-enforced
 	 */
 	public function testTheMaximumIsEnforced(): void {
 		$violations = (new RepeatingGroupValidator())->validate(

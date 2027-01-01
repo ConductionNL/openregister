@@ -95,6 +95,27 @@ class FlowNodeRegistry implements FlowNodeCatalogueInterface {
 	private bool $loaded = false;
 
 	/**
+	 * Whether a re-collection after a miss is running.
+	 *
+	 * @var boolean
+	 */
+	private bool $recollecting = false;
+
+	/**
+	 * The types a lookup missed, each re-collected for once.
+	 *
+	 * @var array<string, true>
+	 */
+	private array $missed = [];
+
+	/**
+	 * Builds one palette entry from a node.
+	 *
+	 * @var FlowPaletteEntry
+	 */
+	private readonly FlowPaletteEntry $entries;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IEventDispatcher $dispatcher Dispatches the contribution event.
@@ -128,6 +149,11 @@ class FlowNodeRegistry implements FlowNodeCatalogueInterface {
 			$this->taxonomy = new FlowNodeTaxonomyResolver($this->logger);
 		}
 
+		$this->entries = new FlowPaletteEntry(
+			taxonomy: $this->taxonomy,
+			icons: new FlowNodeIcon(logger: $this->logger, urls: $this->urls)
+		);
+
 	}//end __construct()
 
 	/**
@@ -147,21 +173,36 @@ class FlowNodeRegistry implements FlowNodeCatalogueInterface {
 	public function register(IFlowNode $node): void {
 		$id = $node->getId();
 		if ($id === '') {
-			$this->logger->warning(
-				message: '[FlowNodeRegistry] Refusing a node type with an empty id',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'class' => get_class($node)]
-			);
+			$this->warnEmptyId(node: $node);
 			return;
 		}
 
 		if (isset($this->nodes[$id]) === true) {
-			$this->warnDuplicate(node: $node);
+			// A re-collection hears every app again; the same node again is not a clash.
+			if ($this->recollecting === false || get_class($this->nodes[$id]) !== get_class($node)) {
+				$this->warnDuplicate(node: $node);
+			}
+
 			return;
 		}
 
 		$this->nodes[$id] = $node;
 
 	}//end register()
+
+	/**
+	 * Say that a node type was refused because its id is empty.
+	 *
+	 * @param IFlowNode $node The rejected node.
+	 *
+	 * @return void
+	 */
+	private function warnEmptyId(IFlowNode $node): void {
+		$this->logger->warning(
+			message: '[FlowNodeRegistry] Refusing a node type with an empty id',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'class' => get_class($node)]
+		);
+	}//end warnEmptyId()
 
 	/**
 	 * Say that a node type was refused because its id is already registered.
@@ -222,175 +263,47 @@ class FlowNodeRegistry implements FlowNodeCatalogueInterface {
 	 *
 	 * @spec openspec/specs/flow-nodes/spec.md
 	 */
+	#[\Override]
 	public function palette(int $scope = IManager::SCOPE_ADMIN): array {
 		$palette = [];
 		foreach ($this->all(scope: $scope) as $id => $node) {
 			try {
-				$palette[] = $this->paletteEntry(node: $node, id: $id);
+				$palette[] = $this->entries->of(node: $node, id: $id);
 			} catch (\Throwable $e) {
 				// One node whose metadata throws must not blank the whole
 				// palette — the author would lose every node, not just the bad
-				// one. A DROPPED NODE IS NOT A COSMETIC PROBLEM, though: it
-				// cannot be added to a flow at all, from anywhere, and the
-				// author is given no reason. So this is an error naming the
-				// type, not a warning, and the commonest cause — an icon the
-				// server does not ship — no longer reaches here at all
-				// ({@see self::iconFor()}).
-				$this->logger->error(
-					message: sprintf(
-						'[FlowNodeRegistry] DROPPED the node "%s" from the palette: its metadata threw (%s). It cannot be added to a flow until this is fixed.',
-						$id,
-						$e->getMessage()
-					),
-					context: ['file' => __FILE__, 'line' => __LINE__, 'type' => $id, 'exception' => $e]
-				);
-			}//end try
-		}//end foreach
+				// one.
+				$this->logDroppedNode(id: $id, error: $e);
+			}
+		}
 
 		return $palette;
 	}//end palette()
 
 	/**
-	 * One palette entry: the node's metadata, role, taxonomy and config surface.
+	 * Say that a node was dropped from the palette because its metadata threw.
 	 *
-	 * @param IFlowNode  $node The node.
-	 * @param int|string $id   Its type id, as the catalogue keys it.
+	 * A DROPPED NODE IS NOT A COSMETIC PROBLEM: it cannot be added to a flow at
+	 * all, from anywhere, and the author is given no reason. So this is an
+	 * error naming the type, not a warning, and the commonest cause — an icon
+	 * the server does not ship — no longer reaches here at all
+	 * ({@see FlowNodeIcon::iconFor()}).
 	 *
-	 * @return array<string, mixed> The entry.
+	 * @param int|string $id    The node's type id.
+	 * @param \Throwable $error What its metadata threw.
 	 *
-	 * @throws \Throwable Whatever the node's metadata throws; palette() drops and logs that node.
+	 * @return void
 	 */
-	private function paletteEntry(IFlowNode $node, int|string $id): array {
-		$entry = [
-			'id' => $id,
-			'displayName' => $node->getDisplayName(),
-			'description' => $node->getDescription(),
-			'icon' => $this->iconFor(node: $node, type: $id),
-			// ALWAYS present, and always one of trigger/step/end. An
-			// editor that had to infer this fell back to matching the
-			// id against a naming convention, which mis-labels every
-			// node another app contributes under a name that does not
-			// fit the pattern. The engine knows; it says so.
-			'role' => $this->taxonomy->roleOf(node: $node),
-			// ALWAYS present, both of them, defaulted here rather than
-			// on the interface. 43 of 64 step types on a measured
-			// instance come from other repositories on their own
-			// release cycles, so a required declaration would mean
-			// either breaking those apps or guessing their semantics —
-			// and a guessed `serviceTask` in a BPMN export is a wrong
-			// answer wearing the appearance of a right one. An honest
-			// `other` in the palette is visible and gets fixed.
-			'kind' => $this->taxonomy->kindOf(node: $node),
-			'category' => $this->taxonomy->categoryOf(node: $node),
-			// Ids that used to mean this node. An editor resolving a
-			// STORED flow looks its types up in this catalogue, so
-			// without the aliases a flow saved before a rename shows a
-			// raw type id where its name should be — the engine
-			// resolves it perfectly well through RENAMED and only the
-			// display breaks, which is the sort of half-failure nobody
-			// files. Published rather than duplicated in each editor,
-			// so the map has one home.
-			'aliases' => $this->aliasesFor(type: $id),
-			// The right an author needs to place this step, as the node
-			// declares it for a step with no configuration; null when it
-			// needs none. The administrator's map and the caller's `locked`
-			// are applied by FlowNodeRightsGuard, which also checks every
-			// save, so this is advice and never the control.
-			'requiresRight' => $this->requiredRightOf(node: $node),
-		];
-
-		// The node's config vocabulary, when it declares one. This is
-		// what stops a second, hand-maintained table of accepted keys
-		// from existing somewhere else and drifting: hydra's
-		// `scripts/test-flow-definitions.sh` keeps exactly such a table
-		// today, and a table maintained in another repository is only
-		// ever correct until the next node ships a key.
-		//
-		// ABSENT rather than empty when the node declares nothing, so a
-		// consumer can tell "reads no config" (`[]`, which
-		// openregister.switch really means) from "did not say", which
-		// is every node predating IFlowNodeConfigKeys and must not be
-		// read as a licence to reject its keys.
-		if (($node instanceof IFlowNodeConfigKeys) === true) {
-			$entry['configKeys'] = array_values($node->configKeys());
-		}
-
-		// The node's own form, when it describes one. Absent — not
-		// empty — when it does not, for the same reason `configKeys`
-		// is: the editor must be able to tell "this node described no
-		// form, fall back to raw JSON" from "this node has no fields",
-		// and an empty array would say the second while meaning the
-		// first.
-		if (($node instanceof IFlowNodeConfigForm) === true) {
-			$entry['configForm'] = array_values($node->configForm());
-		}
-
-		return $entry;
-	}//end paletteEntry()
-
-	/**
-	 * The right a node declares for a step with no configuration, or null.
-	 *
-	 * @param IFlowNode $node The node.
-	 *
-	 * @return string|null The right.
-	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
-	 */
-	private function requiredRightOf(IFlowNode $node): ?string {
-		if (($node instanceof IFlowNodeRequiresRight) === false) {
-			return null;
-		}
-
-		return $node->requiredRight(config: []);
-	}//end requiredRightOf()
-
-	/**
-	 * A node's icon, or the app's own when the node's does not resolve.
-	 *
-	 * 🔴 A MISSING ICON USED TO DELETE THE NODE. `IURLGenerator::imagePath()`
-	 * throws for an image the server does not ship, `palette()` caught that
-	 * along with everything else, and the node simply was not in the
-	 * catalogue: `openregister.lock-object` and `openregister.unlock-object`
-	 * shipped pointing at `actions/lock.svg` and `actions/unlock.svg`, which
-	 * NEITHER NC 33 NOR NC 34 has, so neither node could be added to a flow
-	 * from the editor at all. Nothing failed; they were absent. Core's icon
-	 * set is not a stable API and the next node to name a retired icon would
-	 * have vanished the same way.
-	 *
-	 * So an icon is now resolved on its own, an unresolvable one is an ERROR
-	 * naming the type and the icon, and the node is served with the app's icon
-	 * instead of being dropped. A node the author can see and place with the
-	 * wrong picture is strictly better than a node that does not exist.
-	 *
-	 * @param IFlowNode $node The node.
-	 * @param string $type Its type id, for the message.
-	 *
-	 * @return string|null The icon path, the app's icon, or null when neither resolves.
-	 *
-	 * @spec openspec/specs/flow-nodes/spec.md
-	 */
-	private function iconFor(IFlowNode $node, string $type): ?string {
-		try {
-			return $node->getIcon();
-		} catch (\Throwable $missing) {
-			$this->logger->error(
-				message: sprintf(
-					'[FlowNodeRegistry] The node "%s" names an icon this server does not have (%s); '
-					. 'it is served with the app icon instead. Point it at an image that exists.',
-					$type,
-					$missing->getMessage()
-				),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'type' => $type, 'exception' => $missing]
-			);
-		}
-
-		try {
-			return $this->urls?->imagePath('openregister', 'app-dark.svg');
-		} catch (\Throwable $noFallback) {
-			return null;
-		}
-	}//end iconFor()
+	private function logDroppedNode(int|string $id, \Throwable $error): void {
+		$this->logger->error(
+			message: sprintf(
+				'[FlowNodeRegistry] DROPPED the node "%s" from the palette: its metadata threw (%s). It cannot be added to a flow until this is fixed.',
+				$id,
+				$error->getMessage()
+			),
+			context: ['file' => __FILE__, 'line' => __LINE__, 'type' => $id, 'exception' => $error]
+		);
+	}//end logDroppedNode()
 
 	/**
 	 * The links one run-log entry earns, from the node that wrote it.
@@ -414,14 +327,10 @@ class FlowNodeRegistry implements FlowNodeCatalogueInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
 	 */
+	#[\Override]
 	public function logActions(array $entry): array {
-		$type = trim((string)($entry['type'] ?? ''));
-		if ($type === '') {
-			return [];
-		}
-
-		$node = ($this->all()[$type] ?? null);
-		if ($node === null || ($node instanceof IFlowNodeLogActions) === false) {
+		$node = $this->logActionsNodeFor(entry: $entry);
+		if ($node === null) {
 			return [];
 		}
 
@@ -430,13 +339,34 @@ class FlowNodeRegistry implements FlowNodeCatalogueInterface {
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				message: '[FlowNodeRegistry] A node\'s log actions failed: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'type' => $type]
+				context: ['file' => __FILE__, 'line' => __LINE__, 'type' => trim((string)($entry['type'] ?? ''))]
 			);
 
 			return [];
 		}
 
 	}//end logActions()
+
+	/**
+	 * The node that wrote a run-log entry, when it is known and declares log actions.
+	 *
+	 * @param array<string, mixed> $entry One entry from a run's log.
+	 *
+	 * @return IFlowNodeLogActions|null The node, or null.
+	 */
+	private function logActionsNodeFor(array $entry): ?IFlowNodeLogActions {
+		$type = trim((string)($entry['type'] ?? ''));
+		if ($type === '') {
+			return null;
+		}
+
+		$node = ($this->all()[$type] ?? null);
+		if (($node instanceof IFlowNodeLogActions) === false) {
+			return null;
+		}
+
+		return $node;
+	}//end logActionsNodeFor()
 
 	/**
 	 * Resolve a step's `type` to its node.
@@ -453,21 +383,13 @@ class FlowNodeRegistry implements FlowNodeCatalogueInterface {
 	 *
 	 * @spec openspec/specs/flow-nodes/spec.md
 	 */
+	#[\Override]
 	public function get(string $type): IFlowNode {
 		$this->load();
+		$type = $this->renamedTo(type: $type);
 
-		if (isset($this->nodes[$type]) === false && isset(self::RENAMED[$type]) === true) {
-			$this->logger->info(
-				message: sprintf(
-					'[FlowNodeRegistry] Flow node "%s" was renamed to "%s"; resolving via the '
-					. 'compatibility alias. A flow definition still references the old id.',
-					$type,
-					self::RENAMED[$type]
-				),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-
-			$type = self::RENAMED[$type];
+		if (isset($this->nodes[$type]) === false) {
+			$this->recollectAfterMiss(type: $type);
 		}
 
 		if (isset($this->nodes[$type]) === false) {
@@ -478,6 +400,31 @@ class FlowNodeRegistry implements FlowNodeCatalogueInterface {
 
 		return $this->nodes[$type];
 	}//end get()
+
+	/**
+	 * The current id of a renamed type that is not registered under its old id; any other type as it is.
+	 *
+	 * @param string $type The step type.
+	 *
+	 * @return string The type to resolve.
+	 */
+	private function renamedTo(string $type): string {
+		if (isset($this->nodes[$type]) === true || isset(self::RENAMED[$type]) === false) {
+			return $type;
+		}
+
+		$this->logger->info(
+			message: sprintf(
+				'[FlowNodeRegistry] Flow node "%s" was renamed to "%s"; resolving via the '
+				. 'compatibility alias. A flow definition still references the old id.',
+				$type,
+				self::RENAMED[$type]
+			),
+			context: ['file' => __FILE__, 'line' => __LINE__]
+		);
+
+		return self::RENAMED[$type];
+	}//end renamedTo()
 
 	/**
 	 * Whether a node TYPE ends a path deliberately.
@@ -498,6 +445,7 @@ class FlowNodeRegistry implements FlowNodeCatalogueInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-declares-whether-it-triggers-or-ends-a-path
 	 */
+	#[\Override]
 	public function isEnd(string $type): bool {
 		if (trim($type) === '') {
 			return false;
@@ -524,6 +472,7 @@ class FlowNodeRegistry implements FlowNodeCatalogueInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-declares-whether-it-triggers-or-ends-a-path
 	 */
+	#[\Override]
 	public function isTrigger(string $type): bool {
 		if (trim($type) === '') {
 			return false;
@@ -572,29 +521,6 @@ class FlowNodeRegistry implements FlowNodeCatalogueInterface {
 	}//end roleOf()
 
 	/**
-	 * The old ids that still resolve to a type.
-	 *
-	 * The reverse of {@see RENAMED}. Empty for almost every node, which is why
-	 * it is computed rather than stored: the map is small and read once per
-	 * palette build.
-	 *
-	 * @param string $type The current type id.
-	 *
-	 * @return array<int, string> The ids that used to mean this node.
-	 */
-	private function aliasesFor(string $type): array {
-		$aliases = [];
-		foreach (self::RENAMED as $old => $new) {
-			if ($new === $type) {
-				$aliases[] = $old;
-			}
-		}
-
-		return $aliases;
-	}//end aliasesFor()
-
-
-	/**
 	 * Collect contributions once per request.
 	 *
 	 * @return void
@@ -613,4 +539,34 @@ class FlowNodeRegistry implements FlowNodeCatalogueInterface {
 		$this->dispatcher->dispatchTyped(new RegisterFlowNodesEvent(registry: $this));
 
 	}//end load()
+
+	/**
+	 * Ask the apps for their nodes again after a lookup missed, once per type.
+	 *
+	 * Contributions are collected once per process. An app enabled later in
+	 * that process (`occ app:enable a b`: the first app's install reads the
+	 * catalogue before the second app is loaded) was not listening then, so
+	 * its own register import found none of its nodes and dropped the schemas
+	 * whose actions name them.
+	 *
+	 * @param string $type The type the lookup missed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-nodes/spec.md
+	 */
+	private function recollectAfterMiss(string $type): void {
+		if ($this->recollecting === true || isset($this->missed[$type]) === true) {
+			return;
+		}
+
+		$this->missed[$type] = true;
+		$this->recollecting  = true;
+		try {
+			$this->dispatcher->dispatchTyped(new RegisterFlowNodesEvent(registry: $this));
+		} finally {
+			$this->recollecting = false;
+		}
+
+	}//end recollectAfterMiss()
 }//end class

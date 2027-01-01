@@ -9,7 +9,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Survey;
+namespace OCA\OpenRegister\Tests\Unit\Service\Survey;
 
 use OCA\OpenRegister\Service\Survey\SurveyRules;
 use PHPUnit\Framework\TestCase;

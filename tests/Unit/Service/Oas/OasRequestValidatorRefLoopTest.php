@@ -22,19 +22,23 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Oas;
 
 use OCA\OpenRegister\Service\Oas\OasRequestValidator;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionInputs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use OCA\OpenRegister\Tests\Unit\Support\EndsWithinSeconds;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A reference that comes back to itself ends, and every other reference still judges the data.
- *
- * @covers \OCA\OpenRegister\Service\Oas\OasRequestValidator
- * @uses   \OCA\OpenRegister\Service\ObjectAction\ObjectActionInputs
- * @uses   \OCA\OpenRegister\Service\Object\RefLoopGuard
- * @uses   \OCA\OpenRegister\Service\Object\RefLoopGuardParser
- * @uses \OCA\OpenRegister\Service\Oas\DynamicAnchorScan
  */
+#[CoversClass(\OCA\OpenRegister\Service\Oas\OasRequestValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionInputs::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RefLoopGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RefLoopGuardParser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\DynamicAnchorScan::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalSchemaParser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExactMultipleOfKeywordParser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExactMultipleOfParsers::class)]
 final class OasRequestValidatorRefLoopTest extends TestCase {
 	use EndsWithinSeconds;
 

@@ -27,15 +27,30 @@ jest.mock('vue3-apexcharts', () => ({
 	__esModule: true,
 	default: { render: () => null },
 }))
-jest.mock('vue-material-design-icons/AccountCircle.vue', () => mockLibrary().AccountCircle)
+jest.mock(
+	'vue-material-design-icons/AccountCircle.vue',
+	() => mockLibrary().AccountCircle,
+)
 jest.mock('vue-material-design-icons/ChartLine.vue', () => mockLibrary().ChartLine)
 jest.mock('vue-material-design-icons/CogOutline.vue', () => mockLibrary().CogOutline)
 jest.mock('vue-material-design-icons/Delete.vue', () => mockLibrary().Delete)
-jest.mock('vue-material-design-icons/DatabaseOutline.vue', () => mockLibrary().DatabaseOutline)
+jest.mock(
+	'vue-material-design-icons/DatabaseOutline.vue',
+	() => mockLibrary().DatabaseOutline,
+)
 jest.mock('vue-material-design-icons/Eye.vue', () => mockLibrary().Eye)
-jest.mock('vue-material-design-icons/FilterOffOutline.vue', () => mockLibrary().FilterOffOutline)
-jest.mock('vue-material-design-icons/FilterOutline.vue', () => mockLibrary().FilterOutline)
-jest.mock('vue-material-design-icons/MagnifyPlus.vue', () => mockLibrary().MagnifyPlus)
+jest.mock(
+	'vue-material-design-icons/FilterOffOutline.vue',
+	() => mockLibrary().FilterOffOutline,
+)
+jest.mock(
+	'vue-material-design-icons/FilterOutline.vue',
+	() => mockLibrary().FilterOutline,
+)
+jest.mock(
+	'vue-material-design-icons/MagnifyPlus.vue',
+	() => mockLibrary().MagnifyPlus,
+)
 jest.mock('vue-material-design-icons/Monitor.vue', () => mockLibrary().Monitor)
 jest.mock('vue-material-design-icons/Pencil.vue', () => mockLibrary().Pencil)
 jest.mock('vue-material-design-icons/Plus.vue', () => mockLibrary().Plus)
@@ -101,7 +116,7 @@ function mockStub(name) {
 /**
  * Anything at all: the parts of a store that the filters do not read.
  */
-const anything = new Proxy(function() {}, {
+const anything = new Proxy(function () {}, {
 	get(target, key) {
 		if (key === Symbol.toPrimitive) return () => ''
 		if (key === Symbol.iterator) return [][Symbol.iterator].bind([])
@@ -247,7 +262,11 @@ describe.each(Object.keys(SIDEBARS))('route sidebar %s', (name) => {
 	it('renders the filters without and with a register', async () => {
 		const { wrapper } = await open(entry)
 		expect(filters(wrapper)).toMatchSnapshot()
-		stores.scope.register = { id: 1, title: 'R', schemas: [{ id: 2, title: 'S' }] }
+		stores.scope.register = {
+			id: 1,
+			title: 'R',
+			schemas: [{ id: 2, title: 'S' }],
+		}
 		await nextTick()
 		expect(filters(wrapper)).toMatchSnapshot()
 	})

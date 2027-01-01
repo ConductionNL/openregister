@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ObjectSource;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers take positional args by convention.
 
 use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Service\ObjectSource\SourcedObjectUpdate;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Driver\Exception as DriverExceptionContract;
@@ -41,7 +42,7 @@ use Doctrine\DBAL\Platforms\SQLitePlatform;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Source;
-use OCA\OpenRegister\Db\SourceMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionException;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
@@ -118,8 +119,8 @@ class DbalObjectSourceProviderWriteGoldenTest extends TestCase {
 	 */
 	private function provider(?DbalConnectionFactory $factory = null): DbalObjectSourceProvider {
 		$source       = $this->source();
-		$sourceMapper = $this->createMock(SourceMapper::class);
-		$sourceMapper->method('findForSystem')->willReturn($source);
+		$sourceMapper = $this->createMock(ConnectedSourcesInterface::class);
+		$sourceMapper->method('forSystem')->willReturn($source);
 
 		if ($factory === null) {
 			$store = new class implements CredentialStore {
@@ -136,7 +137,7 @@ class DbalObjectSourceProviderWriteGoldenTest extends TestCase {
 			$factory = new DbalConnectionFactory(credentialStore: $store, logger: new NullLogger());
 		}
 
-		return new DbalObjectSourceProvider(sourceMapper: $sourceMapper, connectionFactory: $factory, logger: new NullLogger());
+		return new DbalObjectSourceProvider(sources: $sourceMapper, connectionFactory: $factory, logger: new NullLogger());
 	}//end provider()
 
 	/**
@@ -253,8 +254,7 @@ class DbalObjectSourceProviderWriteGoldenTest extends TestCase {
 		$failure = $this->writeFailure(
 			fn () => $this->provider()->update(
 				source: new SourcedTable(new RegisterSchema($this->register(), $this->schema()), $this->config()),
-				id: '1',
-				data: ['id' => 1]
+				update: new SourcedObjectUpdate(id: '1', data: ['id' => 1])
 			)
 		);
 		$this->assertSame([400, 'The update contains no writable columns.'], $failure);

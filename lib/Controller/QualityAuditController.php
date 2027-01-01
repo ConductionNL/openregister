@@ -20,35 +20,33 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md
+ * @spec openspec/specs/data-quality-scoring/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use DateTimeImmutable;
 use OCA\OpenRegister\Controller\Support\AdministratorOnlyGate;
+use OCA\OpenRegister\Controller\Support\QualityAuditActions;
+use OCA\OpenRegister\Controller\Support\QualityAuditControllerServices;
+use OCA\OpenRegister\Controller\Support\QualityAuditLookup;
 use OCA\OpenRegister\Db\QualityAudit;
-use OCA\OpenRegister\Db\QualityAuditRun;
+use OCA\OpenRegister\Kernel\Contracts\AdminSettingDelegation;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Service\Quality\QualityAuditRefusedException;
-use OCA\OpenRegister\Service\Quality\QualityAuditService;
+use OCA\OpenRegister\Service\Quality\QualityAuditServiceInterface;
 use OCA\OpenRegister\Service\Quality\QualityAuditStores;
-use OCA\OpenRegister\Kernel\Contracts\AdminSettingDelegation;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUserSession;
 
 /**
  * The quality audit endpoints (REQ-RCN-003, REQ-RCN-004).
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md
+ * @spec openspec/specs/data-quality-scoring/spec.md
  */
 class QualityAuditController extends Controller {
 
@@ -67,22 +65,53 @@ class QualityAuditController extends Controller {
 	private const MAX_PAGE = 500;
 
 	/**
+	 * The administrator check.
+	 *
+	 * @var AdministratorOnlyGate
+	 */
+	private readonly AdministratorOnlyGate $gate;
+
+	/**
+	 * The audits.
+	 *
+	 * @var QualityAuditServiceInterface
+	 */
+	private readonly QualityAuditServiceInterface $service;
+
+	/**
+	 * The audit and run lookups.
+	 *
+	 * @var QualityAuditStores
+	 */
+	private readonly QualityAuditStores $stores;
+
+	/**
+	 * The actions done as the acting user.
+	 *
+	 * @var QualityAuditActions
+	 */
+	private readonly QualityAuditActions $actions;
+
+	/**
+	 * Finds the audit or run an id names, for an administrator.
+	 *
+	 * @var QualityAuditLookup
+	 */
+	private readonly QualityAuditLookup $lookup;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IRequest              $request     The request.
-	 * @param AdministratorOnlyGate $gate        The administrator check.
-	 * @param QualityAuditService   $service     The audits.
-	 * @param QualityAuditStores    $stores      The audit and run lookups.
-	 * @param IUserSession          $userSession The acting user.
+	 * @param IRequest                       $request  The HTTP request.
+	 * @param QualityAuditControllerServices $services The controller's services.
 	 */
-	public function __construct(
-		IRequest $request,
-		private readonly AdministratorOnlyGate $gate,
-		private readonly QualityAuditService $service,
-		private readonly QualityAuditStores $stores,
-		private readonly IUserSession $userSession,
-	) {
+	public function __construct(IRequest $request, QualityAuditControllerServices $services) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		$this->gate    = $services->gate;
+		$this->service = $services->service;
+		$this->stores  = $services->stores;
+		$this->actions = $services->actions;
+		$this->lookup  = new QualityAuditLookup(gate: $services->gate, stores: $services->stores, forbidden: self::ADMIN_ONLY);
 	}//end __construct()
 
 	/**
@@ -90,7 +119,7 @@ class QualityAuditController extends Controller {
 	 *
 	 * @return JSONResponse The audits.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function index(): JSONResponse {
@@ -107,7 +136,7 @@ class QualityAuditController extends Controller {
 	 *
 	 * @return JSONResponse 201 with the audit, or 400 with the faults.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function create(): JSONResponse {
@@ -116,7 +145,7 @@ class QualityAuditController extends Controller {
 			return $refusal;
 		}
 
-		return $this->saved(existing: null, status: 201);
+		return $this->saved(existing: null);
 	}//end create()
 
 	/**
@@ -126,11 +155,11 @@ class QualityAuditController extends Controller {
 	 *
 	 * @return JSONResponse The audit and its runs, or 404.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function show(int $id): JSONResponse {
-		$audit = $this->audit(id: $id);
+		$audit = $this->lookup->audit(id: $id);
 		if ($audit instanceof JSONResponse) {
 			return $audit;
 		}
@@ -147,16 +176,16 @@ class QualityAuditController extends Controller {
 	 *
 	 * @return JSONResponse The audit, 400 with the faults, or 404.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function update(int $id): JSONResponse {
-		$audit = $this->audit(id: $id);
+		$audit = $this->lookup->audit(id: $id);
 		if ($audit instanceof JSONResponse) {
 			return $audit;
 		}
 
-		return $this->saved(existing: $audit, status: 200);
+		return $this->saved(existing: $audit);
 	}//end update()
 
 	/**
@@ -166,11 +195,11 @@ class QualityAuditController extends Controller {
 	 *
 	 * @return JSONResponse 204, or 404.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function destroy(int $id): JSONResponse {
-		$audit = $this->audit(id: $id);
+		$audit = $this->lookup->audit(id: $id);
 		if ($audit instanceof JSONResponse) {
 			return $audit;
 		}
@@ -187,22 +216,16 @@ class QualityAuditController extends Controller {
 	 *
 	 * @return JSONResponse 201 with the kept run, or 404.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function run(int $id): JSONResponse {
-		$audit = $this->audit(id: $id);
+		$audit = $this->lookup->audit(id: $id);
 		if ($audit instanceof JSONResponse) {
 			return $audit;
 		}
 
-		$run = $this->service->run(
-			audit: $audit,
-			startedBy: (string)$this->userSession->getUser()?->getUID(),
-			now: new DateTimeImmutable()
-		);
-
-		return new JSONResponse(data: $run->jsonSerialize(), statusCode: 201);
+		return $this->actions->runNow(audit: $audit);
 	}//end run()
 
 	/**
@@ -212,11 +235,11 @@ class QualityAuditController extends Controller {
 	 *
 	 * @return JSONResponse The runs, or 404.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function runs(int $id): JSONResponse {
-		$audit = $this->audit(id: $id);
+		$audit = $this->lookup->audit(id: $id);
 		if ($audit instanceof JSONResponse) {
 			return $audit;
 		}
@@ -231,11 +254,11 @@ class QualityAuditController extends Controller {
 	 *
 	 * @return JSONResponse The failures, or 404.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function failures(int $id): JSONResponse {
-		$run = $this->auditRun(id: $id);
+		$run = $this->lookup->run(id: $id);
 		if ($run instanceof JSONResponse) {
 			return $run;
 		}
@@ -255,11 +278,11 @@ class QualityAuditController extends Controller {
 	 *
 	 * @return DataDownloadResponse|JSONResponse The CSV, or the refusal.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function failuresCsv(int $id): DataDownloadResponse|JSONResponse {
-		$run = $this->auditRun(id: $id);
+		$run = $this->lookup->run(id: $id);
 		if ($run instanceof JSONResponse) {
 			return $run;
 		}
@@ -275,11 +298,10 @@ class QualityAuditController extends Controller {
 	 * Save the declaration in the request body.
 	 *
 	 * @param QualityAudit|null $existing The audit being changed, or null.
-	 * @param int               $status   The status of a successful save.
 	 *
 	 * @return JSONResponse The audit, or 400 with the faults.
 	 */
-	private function saved(?QualityAudit $existing, int $status): JSONResponse {
+	private function saved(?QualityAudit $existing): JSONResponse {
 		$input = [
 			'name' => $this->request->getParam('name'),
 			'population' => $this->request->getParam('population'),
@@ -288,58 +310,8 @@ class QualityAuditController extends Controller {
 			'schedule' => $this->request->getParam('schedule'),
 		];
 
-		try {
-			$audit = $this->service->save(
-				input: $input,
-				existing: $existing,
-				actor: $this->userSession->getUser()?->getUID()
-			);
-		} catch (QualityAuditRefusedException $exception) {
-			return new JSONResponse(data: ['error' => $exception->getMessage(), 'faults' => $exception->faults()], statusCode: 400);
-		}
-
-		return new JSONResponse(data: $audit->jsonSerialize(), statusCode: $status);
+		return $this->actions->save(input: $input, existing: $existing);
 	}//end saved()
-
-	/**
-	 * The audit an id names, for an administrator.
-	 *
-	 * @param int $id The audit id.
-	 *
-	 * @return QualityAudit|JSONResponse The audit, or the refusal.
-	 */
-	private function audit(int $id): QualityAudit|JSONResponse {
-		$refusal = $this->gate->refusal(forbidden: self::ADMIN_ONLY);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		try {
-			return $this->stores->audits->find(id: $id);
-		} catch (DoesNotExistException) {
-			return new JSONResponse(data: ['error' => 'Quality audit not found'], statusCode: 404);
-		}
-	}//end audit()
-
-	/**
-	 * The run an id names, for an administrator.
-	 *
-	 * @param int $id The run id.
-	 *
-	 * @return QualityAuditRun|JSONResponse The run, or the refusal.
-	 */
-	private function auditRun(int $id): QualityAuditRun|JSONResponse {
-		$refusal = $this->gate->refusal(forbidden: self::ADMIN_ONLY);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		try {
-			return $this->stores->runs->find(id: $id);
-		} catch (DoesNotExistException) {
-			return new JSONResponse(data: ['error' => 'Quality audit run not found'], statusCode: 404);
-		}
-	}//end auditRun()
 
 	/**
 	 * The page the request asks for, capped.

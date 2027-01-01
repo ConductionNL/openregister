@@ -47,20 +47,14 @@ use DateTime;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Service\Delegation\DelegationRefused;
 use OCA\OpenRegister\Service\Delegation\DelegationRequest;
-use OCA\OpenRegister\Service\Delegation\DelegationService;
-use OCA\OpenRegister\Service\Delegation\DelegationVerdict;
+use OCA\OpenRegister\Kernel\Contracts\Core\DelegationVerdictInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DelegationVerdictsInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
  * Stops a run whose delegation is no longer live.
- *
- * @SuppressWarnings(PHPMD.StaticAccess) DelegationVerdict is a value object with
- *   NAMED CONSTRUCTORS and a private constructor, so `permitted` and `reason`
- *   can never be built disagreeing. Injecting a factory to satisfy the rule
- *   would add a collaborator whose only job is to call the constructor that
- *   pattern exists to hide.
  *
  * @spec openspec/specs/delegation-grants/spec.md
  */
@@ -119,11 +113,11 @@ class FlowDelegationCheck {
 		$verdict = $this->delegationService(run: $run)->verdictFor(
 			request: new DelegationRequest(principal: (string)$run->declaredBy, actingAs: $run->runAs, scope: [], now: new DateTime())
 		);
-		if ($verdict->permitted === true) {
+		if ($verdict->permitted() === true) {
 			return null;
 		}
 
-		if ($verdict->reason === DelegationVerdict::REASON_PENDING) {
+		if ($verdict->reason() === DelegationVerdictInterface::REASON_PENDING) {
 			return $this->park(run: $run, verdict: $verdict);
 		}
 
@@ -131,39 +125,103 @@ class FlowDelegationCheck {
 	}//end verify()
 
 	/**
+	 * Why a caller may not act as an account, or null when they may.
+	 *
+	 * The same question {@see FlowTriggerValidator} asks at save time, put to
+	 * the caller who wants to take a flow's declaration over. Fails closed: a
+	 * delegation store that cannot be reached is a refusal.
+	 *
+	 * @param string $caller The signed-in user.
+	 * @param string $runAs  The account the trigger runs as.
+	 *
+	 * @return array{reason: string, detail: string}|null The refusal, or null when permitted.
+	 *
+	 * @spec openspec/changes/flow-runas-redeclare/specs/delegation-grants/spec.md
+	 */
+	public function refusalFor(string $caller, string $runAs): ?array {
+		try {
+			$verdict = $this->takeoverVerdict(caller: $caller, runAs: $runAs);
+		} catch (Throwable $e) {
+			return $this->takeoverUnreadable(runAs: $runAs, error: $e);
+		}
+
+		if ($verdict->permitted() === true) {
+			return null;
+		}
+
+		return ['reason' => $verdict->reason(), 'detail' => $verdict->detail()];
+	}//end refusalFor()
+
+	/**
+	 * The verdict on a caller acting as an account, now.
+	 *
+	 * @param string $caller The signed-in user.
+	 * @param string $runAs  The account the trigger runs as.
+	 *
+	 * @return DelegationVerdictInterface The verdict.
+	 */
+	private function takeoverVerdict(string $caller, string $runAs): DelegationVerdictInterface {
+		$service = $this->container->get(DelegationVerdictsInterface::class);
+
+		return $service->verdictFor(
+			request: new DelegationRequest(principal: $caller, actingAs: $runAs, scope: [], now: new DateTime())
+		);
+	}//end takeoverVerdict()
+
+	/**
+	 * The refusal for a delegation store that could not be reached.
+	 *
+	 * @param string    $runAs The account the trigger runs as.
+	 * @param Throwable $error Why it could not be reached.
+	 *
+	 * @return array{reason: string, detail: string} The refusal.
+	 */
+	private function takeoverUnreadable(string $runAs, Throwable $error): array {
+		$this->logger->error(
+			message: '[FlowDelegationCheck] Could not resolve the delegation for a takeover; refusing: ' . $error->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__, 'runAs' => $runAs]
+		);
+
+		return [
+			'reason' => DelegationVerdictInterface::REASON_UNREADABLE,
+			'detail' => 'The delegation store could not be reached, so the declaration was not taken over.',
+		];
+	}//end takeoverUnreadable()
+
+	/**
 	 * Park instructions for a run whose consent request is unanswered.
 	 *
-	 * @param DelegatedRun      $run     The run.
-	 * @param DelegationVerdict $verdict The pending verdict.
+	 * @param DelegatedRun               $run     The run.
+	 * @param DelegationVerdictInterface $verdict The pending verdict.
 	 *
 	 * @return array{principal: string, actingAs: string, reason: string} The park instructions.
 	 */
-	private function park(DelegatedRun $run, DelegationVerdict $verdict): array {
+	private function park(DelegatedRun $run, DelegationVerdictInterface $verdict): array {
 		$this->logger->info(
 			message: '[FlowDelegationCheck] Parking a run — its delegation is awaiting an answer',
 			context: array_merge(['file' => __FILE__, 'line' => __LINE__], $run->logContext())
 		);
 
-		return ['principal' => (string)$run->declaredBy, 'actingAs' => $run->runAs, 'reason' => $verdict->reason];
+		return ['principal' => (string)$run->declaredBy, 'actingAs' => $run->runAs, 'reason' => $verdict->reason()];
 	}//end park()
 
 	/**
 	 * Refuse a run whose delegation was answered with anything but yes, and
 	 * make the refusal visible on the flow.
 	 *
-	 * @param DelegatedRun      $run     The run.
-	 * @param DelegationVerdict $verdict The refusing verdict.
+	 * @param DelegatedRun               $run     The run.
+	 * @param DelegationVerdictInterface $verdict The refusing verdict.
 	 *
 	 * @return never
 	 *
 	 * @throws DelegationRefused Always.
 	 */
-	private function refuse(DelegatedRun $run, DelegationVerdict $verdict): never {
+	private function refuse(DelegatedRun $run, DelegationVerdictInterface $verdict): never {
 		$refusal = new DelegationRefused(principal: (string)$run->declaredBy, actingAs: $run->runAs, verdict: $verdict);
 
 		$this->logger->warning(
 			message: '[FlowDelegationCheck] Refused a run whose delegation is no longer live',
-			context: array_merge(['file' => __FILE__, 'line' => __LINE__], $run->logContext(), ['reason' => $verdict->reason])
+			context: array_merge(['file' => __FILE__, 'line' => __LINE__], $run->logContext(), ['reason' => $verdict->reason()])
 		);
 
 		$this->record(flowId: $run->flowId, refusal: $refusal);
@@ -180,20 +238,20 @@ class FlowDelegationCheck {
 	 *
 	 * @param DelegatedRun $run The run asserting the delegation.
 	 *
-	 * @return DelegationService The service.
+	 * @return DelegationVerdictsInterface The service.
 	 *
 	 * @throws DelegationRefused When the service cannot be resolved.
 	 */
-	private function delegationService(DelegatedRun $run): DelegationService {
+	private function delegationService(DelegatedRun $run): DelegationVerdictsInterface {
 		try {
-			$resolved = $this->container->get(DelegationService::class);
+			$resolved = $this->container->get(DelegationVerdictsInterface::class);
 		} catch (Throwable $e) {
 			$this->logUnresolvable(run: $run, error: $e);
 
 			throw self::unreadable(run: $run, detail: 'The delegation store could not be reached, so the delegation is refused.');
 		}
 
-		if (($resolved instanceof DelegationService) === false) {
+		if (($resolved instanceof DelegationVerdictsInterface) === false) {
 			throw self::unreadable(run: $run, detail: 'The delegation store did not answer, so the delegation is refused.');
 		}
 
@@ -228,7 +286,7 @@ class FlowDelegationCheck {
 		return new DelegationRefused(
 			principal: (string)$run->declaredBy,
 			actingAs: $run->runAs,
-			verdict: DelegationVerdict::refused(reason: DelegationVerdict::REASON_UNREADABLE, detail: $detail)
+			verdict: new UnreadableDelegationVerdict(detail: $detail)
 		);
 	}//end unreadable()
 

@@ -12,7 +12,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Tool;
 
 use BadMethodCallException;
-use OCA\OpenRegister\Db\ApplicationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ApplicationRecordsInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Mcp\Db\Agent;
@@ -24,9 +24,11 @@ use OCA\OpenRegister\Mcp\Tool\ApplicationTool;
 use OCA\OpenRegister\Mcp\Tool\ObjectsTool;
 use OCA\OpenRegister\Mcp\Tool\RegisterTool;
 use OCA\OpenRegister\Mcp\Tool\SchemaTool;
-use OCA\OpenRegister\Service\RegisterServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceInterface;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,22 +39,21 @@ use RuntimeException;
  * the schema, register and objects tools refuse a call without a user
  * context before touching their backend; the agent and application tools
  * have no such gate and leave it to their mapper.
- *
- * @covers \OCA\OpenRegister\Mcp\Tool\AbstractTool
- * @covers \OCA\OpenRegister\Mcp\Tool\SchemaTool
- * @covers \OCA\OpenRegister\Mcp\Tool\RegisterTool
- * @covers \OCA\OpenRegister\Mcp\Tool\ObjectsTool
- * @covers \OCA\OpenRegister\Mcp\Tool\AgentTool
- * @covers \OCA\OpenRegister\Mcp\Tool\ApplicationTool
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Mcp\Db\Agent
- * @uses \OCA\OpenRegister\Mcp\Tool\ToolCall
- * @uses \OCA\OpenRegister\Mcp\Tool\ToolCallTrail
- * @uses \OCA\OpenRegister\Mcp\Tool\ToolLogOptions
- * @uses \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Service\WriteCause
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\Tool\AbstractTool::class)]
+#[CoversClass(\OCA\OpenRegister\Mcp\Tool\SchemaTool::class)]
+#[CoversClass(\OCA\OpenRegister\Mcp\Tool\RegisterTool::class)]
+#[CoversClass(\OCA\OpenRegister\Mcp\Tool\ObjectsTool::class)]
+#[CoversClass(\OCA\OpenRegister\Mcp\Tool\AgentTool::class)]
+#[CoversClass(\OCA\OpenRegister\Mcp\Tool\ApplicationTool::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Db\Agent::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Tool\ToolCall::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Tool\ToolCallTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Tool\ToolLogOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
 class ToolDispatchGoldenTest extends TestCase
 {
 
@@ -229,7 +230,7 @@ class ToolDispatchGoldenTest extends TestCase
             'register'    => RegisterServiceInterface::class,
             'objects'     => ObjectOperationsInterface::class,
             'agent'       => AgentMapper::class,
-            'application' => ApplicationMapperInterface::class,
+            'application' => ApplicationRecordsInterface::class,
         };
         $methods = match ($kind) {
             'schema', 'register'   => ['find'],

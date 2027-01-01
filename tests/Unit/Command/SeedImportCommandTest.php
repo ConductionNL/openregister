@@ -10,7 +10,7 @@
  * @package  OCA\OpenRegister\Tests\Unit\Command
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use OCA\OpenRegister\Command\SeedImportCommand;
 use OCA\OpenRegister\Service\Configuration\SeedDirectoryImporter;
+use OCA\OpenRegister\Service\Configuration\SeedFileEntry;
 use OCA\OpenRegister\Service\Configuration\SeedReport;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -31,6 +32,8 @@ use Symfony\Component\Console\Tester\CommandTester;
 
 #[CoversClass(SeedImportCommand::class)]
 #[UsesClass(SeedReport::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\SeedFileEntry::class)]
 class SeedImportCommandTest extends TestCase {
 
 	private SeedDirectoryImporter&MockObject $importer;
@@ -54,7 +57,7 @@ class SeedImportCommandTest extends TestCase {
 		$this->importer->expects(self::once())->method('import')->willReturn(
 			$this->report(
 				files: [
-					SeedReport::fileFromResult(file: '10-seed.json', result: ['schemas' => ['s'], 'objects' => array_fill(0, 10, 'o'), 'failed' => ['schemas' => [['key' => 'Untitled', 'slug' => '', 'error' => 'a schema needs a slug']]]]),
+					SeedFileEntry::fromResult(file: '10-seed.json', result: ['schemas' => ['s'], 'objects' => array_fill(0, 10, 'o'), 'failed' => ['schemas' => [['key' => 'Untitled', 'slug' => '', 'error' => 'a schema needs a slug']]]]),
 				]
 			)
 		);
@@ -70,7 +73,7 @@ class SeedImportCommandTest extends TestCase {
 
 	public function testAFailedRunExitsOne(): void {
 		$this->importer->method('import')->willReturn(
-			$this->report(files: [SeedReport::failedFile(file: 'a.json', reason: 'a.json is not valid JSON: Syntax error')])
+			$this->report(files: [SeedFileEntry::failed(file: 'a.json', reason: 'a.json is not valid JSON: Syntax error')])
 		);
 
 		self::assertSame(1, $this->execute()->getStatusCode());
@@ -78,7 +81,7 @@ class SeedImportCommandTest extends TestCase {
 
 	public function testASuccessfulRunExitsZero(): void {
 		$this->importer->method('import')->willReturn(
-			$this->report(files: [SeedReport::fileFromResult(file: 'a.json', result: ['registers' => ['r']])])
+			$this->report(files: [SeedFileEntry::fromResult(file: 'a.json', result: ['registers' => ['r']])])
 		);
 
 		$tester = $this->execute();
@@ -86,6 +89,25 @@ class SeedImportCommandTest extends TestCase {
 		self::assertSame(0, $tester->getStatusCode());
 		self::assertStringContainsString('a.json: imported', $tester->getDisplay());
 	}//end testASuccessfulRunExitsZero()
+
+	public function testTheSummaryComesFirstThenEveryFileThenEveryFailure(): void {
+		$this->importer->method('import')->willReturn(
+			$this->report(
+				files: [
+					SeedFileEntry::fromResult(file: 'a.json', result: ['registers' => ['r', 'r'], 'skipped' => ['schemas' => 3]]),
+					SeedFileEntry::failed(file: 'b.json', reason: 'b.json is not valid JSON: Syntax error'),
+				]
+			)
+		);
+
+		$lines = explode(PHP_EOL, trim($this->execute()->getDisplay()));
+
+		self::assertCount(4, $lines);
+		self::assertStringStartsWith('Seed ', $lines[0]);
+		self::assertSame('  a.json: failed (registers 2/0/0, schemas 0/0/3, objects 0/0/0 imported/skipped/failed)', $lines[1]);
+		self::assertStringStartsWith('  b.json: failed (registers 0/0/0', $lines[2]);
+		self::assertSame('  failed: b.json is not valid JSON: Syntax error', $lines[3]);
+	}//end testTheSummaryComesFirstThenEveryFileThenEveryFailure()
 
 	public function testNoDirectoryExitsOneAndSaysWhatToSet(): void {
 		$this->importer->method('import')->willReturn(null);

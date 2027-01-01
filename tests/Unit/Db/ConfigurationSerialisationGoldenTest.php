@@ -21,14 +21,15 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
 use OCA\OpenRegister\Db\Configuration;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden field types and serialisation for Configuration.
- *
- * @covers \OCA\OpenRegister\Db\Configuration
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  */
+#[CoversClass(\OCA\OpenRegister\Db\Configuration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 final class ConfigurationSerialisationGoldenTest extends TestCase {
 
 	/**
@@ -67,6 +68,7 @@ final class ConfigurationSerialisationGoldenTest extends TestCase {
 		'agents' => 'json',
 		'sources' => 'json',
 		'mappings' => 'json',
+		'flows' => 'json',
 		'applications' => 'json',
 		'organisation' => 'string',
 		'owner' => 'string',
@@ -113,6 +115,7 @@ final class ConfigurationSerialisationGoldenTest extends TestCase {
 		'agents' => [],
 		'sources' => [],
 		'mappings' => [],
+		'flows' => [],
 		'applications' => [],
 		'created' => null,
 		'updated' => null,
@@ -172,6 +175,9 @@ final class ConfigurationSerialisationGoldenTest extends TestCase {
 		],
 		'mappings' => [
 			'k' => 'mappings',
+		],
+		'flows' => [
+			'k' => 'flows',
 		],
 		'applications' => [
 			'k' => 'applications',

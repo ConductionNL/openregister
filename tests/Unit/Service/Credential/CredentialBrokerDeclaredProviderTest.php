@@ -18,12 +18,12 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/app-declared-credential-providers/specs/credential-broker/spec.md
+ * @spec openspec/specs/credential-broker/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Credential;
+namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException;
@@ -42,20 +42,47 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\CredentialBrokerService
- * @uses   \OCA\OpenRegister\Service\Credential\CredentialSources
- * @uses   \OCA\OpenRegister\Service\Credential\CredentialPrincipals
- * @uses   \OCA\OpenRegister\Service\Credential\CredentialOutbound
- * @uses   \OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException
- * @uses   \OCA\OpenRegister\Service\Credential\ProviderCatalogue
- * @uses   \OCA\OpenRegister\Service\Credential\DeclaredProviderResolver
- * @uses   \OCA\OpenRegister\Service\Credential\InjectableSecretRequest
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\CredentialBrokerService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialPrincipals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialOutbound::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\ProviderCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\DeclaredProviderResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\InjectableSecretRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OutsideCustody::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\BrokerCaller::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\BrokerOutboundCall::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\BrokerCallDispatch::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\BrokerCallGuard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\BrokerCallPath::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\BrokerHttpCall::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialAdmission::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialAdmissionRequest::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialBrokerParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialGuardParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialKind::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialLookup::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialNames::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialProviderGuard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialSecretReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialShareAdmission::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialTokenSources::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenExchanges::class)]
 class CredentialBrokerDeclaredProviderTest extends TestCase {
 
 	private const TOKEN = 'YOUR_TOKEN_HERE';
@@ -175,8 +202,43 @@ class CredentialBrokerDeclaredProviderTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider unadmittedStatuses
+	 * A path that would put the declared call on another host never gets there: the
+	 * single-slash path rule refuses it before any request leaves the instance.
 	 */
+	public function testAPathThatWouldLeaveTheDeclaredHostIsRefused(): void {
+		$this->declaredEntry(['baseUrl' => 'https://codeberg.org', 'allowRules' => [['method' => 'GET', 'pathPattern' => '*']]]);
+		$this->client->expects($this->never())->method('request');
+		$this->logger->expects($this->once())->method('warning')
+			->with('[CredentialBrokerService] request denied: path must be a single-slash-rooted relative path', ['credential' => '']);
+		$this->expectException(CredentialAccessDeniedException::class);
+		$this->expectExceptionMessage('Request not permitted');
+
+		$this->broker()->request(credentialId: self::CREDENTIAL, appId: 'alpha', method: 'GET', path: '.evil.example/repos/x');
+	}
+
+	/**
+	 * The host-lock guard itself runs for a declared provider: a declared baseUrl whose
+	 * host does not resolve is denied with the host-lock reason.
+	 */
+	public function testTheHostLockAppliesToADeclaredBaseUrl(): void {
+		$this->declaredEntry(['baseUrl' => 'codeberg.org/api/v1']);
+		$this->expectDenial('host-lock violation for provider host ""');
+
+		$this->broker()->request(credentialId: self::CREDENTIAL, appId: 'alpha', method: 'GET', path: '/repos/conduction/hydra');
+	}
+
+	/**
+	 * Admit `alpha:codeberg` with the given entry fields overridden.
+	 *
+	 * @param array<string, mixed> $override Entry fields to replace.
+	 */
+	private function declaredEntry(array $override): void {
+		$this->declared->method('resolve')->with('alpha:codeberg')->willReturn(
+			['status' => 'admitted', 'origin' => 'alpha', 'lane' => 'approval', 'entry' => array_merge(self::ENTRY, $override)]
+		);
+	}
+
+	#[DataProvider('unadmittedStatuses')]
 	public function testADeclarationThatIsNotAdmittedDenies(string $status): void {
 		$this->declared->method('resolve')->willReturn(['status' => $status, 'origin' => 'alpha', 'lane' => '', 'entry' => null]);
 		$this->expectDenial('declared provider "alpha:codeberg" is not admitted (' . $status . ')');
@@ -223,6 +285,36 @@ class CredentialBrokerDeclaredProviderTest extends TestCase {
 		$this->store->expects($this->never())->method('get');
 
 		$this->assertNull($this->broker()->resolveInjectable(credentialId: self::CREDENTIAL, appId: 'alpha'));
+	}
+
+	/**
+	 * Scenario "The reviewed generic inject_only entries are unchanged": with the
+	 * declaration layer wired, a `generic-bearer` credential still hands its secret
+	 * to its allowed app, and the declarations are never asked.
+	 *
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#scenario-the-reviewed-generic-inject_only-entries-are-unchanged
+	 */
+	public function testTheReviewedGenericBearerEntryStillInjectsItsSecret(): void {
+		$this->declared->expects($this->never())->method('resolve');
+
+		$secret = $this->broker(provider: 'generic-bearer', allowedApps: ['alpha'])
+			->resolveInjectable(credentialId: self::CREDENTIAL, appId: 'alpha');
+
+		$this->assertSame(self::TOKEN, $secret);
+	}
+
+	/**
+	 * The same reviewed entry still refuses an app the credential does not allow.
+	 *
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#scenario-the-reviewed-generic-inject_only-entries-are-unchanged
+	 */
+	public function testTheReviewedGenericBearerEntryStillRefusesAnotherApp(): void {
+		$this->declared->expects($this->never())->method('resolve');
+		$this->store->expects($this->never())->method('get');
+		$this->expectException(CredentialAccessDeniedException::class);
+
+		$this->broker(provider: 'generic-bearer', allowedApps: ['alpha'])
+			->resolveInjectable(credentialId: self::CREDENTIAL, appId: 'beta');
 	}
 
 	public function testWithoutTheDeclarationLayerADeclaredIdentifierIsUnknown(): void {

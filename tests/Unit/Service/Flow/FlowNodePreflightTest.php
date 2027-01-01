@@ -33,16 +33,20 @@ use OCA\OpenRegister\Service\Flow\FlowNodePreflight;
 use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use UnexpectedValueException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowNodePreflight
- * @uses \OCA\OpenRegister\Service\Flow\FlowConnectivity
- * @uses \OCA\OpenRegister\Service\Flow\FlowGraph
- * @uses \OCA\OpenRegister\Service\Flow\FlowPreflightStep
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowNodePreflight::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowConnectivity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowGraph::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowPreflightStep::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowEdgeConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepCondition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepConditionReader::class)]
 class FlowNodePreflightTest extends TestCase {
 	use FiltersFlowLevelFindings;
 
@@ -134,6 +138,8 @@ class FlowNodePreflightTest extends TestCase {
 
 	/**
 	 * An unnamespaced type can never resolve, so it is refused too.
+	 *
+	 * @spec openspec/specs/flow-preflight/spec.md#requirement-a-flows-step-types-are-resolved-when-it-is-stored-not-when-it-runs-req-pf-001
 	 */
 	public function testAnUnnamespacedTypeIsRefused(): void {
 		$preflight = $this->preflight(known: ['openregister.route'], enabled: ['openregister']);
@@ -198,12 +204,12 @@ class FlowNodePreflightTest extends TestCase {
 	/**
 	 * Recognition is structural, so it must not claim ordinary objects.
 	 *
-	 * @dataProvider nonFlowProvider
 	 *
 	 * @param array $data The object data.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('nonFlowProvider')]
 	public function testOnlyGraphShapedDataIsTreatedAsAFlow(array $data): void {
 		$preflight = $this->preflight(known: [], enabled: []);
 		$this->assertFalse($preflight->looksLikeFlow(data: $data));

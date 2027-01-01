@@ -27,18 +27,17 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Exception\FlowTimerValidationException;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar
- * @uses \OCA\OpenRegister\Service\Flow\Timer\ServiceHours
- * @uses \OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarHolidays
- * @covers \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinition
- * @covers \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules
- * @uses \OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarHolidays
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\ServiceHours::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarHolidays::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinition::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules::class)]
 class WorkingCalendarTest extends TestCase {
 
 	/**
@@ -65,21 +64,23 @@ class WorkingCalendarTest extends TestCase {
 	 */
 	public static function easterProvider(): array {
 		return [
-			'2026' => [2026, '2026-04-05'],
-			'2030' => [2030, '2030-04-21'],
-			'2035' => [2035, '2035-03-25'],
-			'2038' => [2038, '2038-04-25'],
-			'2049' => [2049, '2049-04-18'],
+			'Easter 2026' => [2026, '2026-04-05'],
+			'Easter 2030' => [2030, '2030-04-21'],
+			'Easter 2035' => [2035, '2035-03-25'],
+			'Easter 2038' => [2038, '2038-04-25'],
+			'Easter 2049' => [2049, '2049-04-18'],
 		];
 	}//end easterProvider()
 
-	/**
-	 * @dataProvider easterProvider
-	 */
+	#[DataProvider('easterProvider')]
 	public function testEasterIsComputedForFutureYears(int $year, string $expected): void {
 		self::assertSame($expected, WorkingCalendar::easterSunday(year: $year)->format('Y-m-d'));
 	}//end testEasterIsComputedForFutureYears()
 
+	/**
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-the-calendar-does-not-expire
+	 * @e2e flow-business-timers::the-calendar-does-not-expire
+	 */
 	public function testNationalCalendarIsCorrectMoreThanFiveYearsOut(): void {
 		$calendar = WorkingCalendar::fromArray(definition: self::nlNational());
 		$dates = $calendar->nonWorkingDates(year: 2035);

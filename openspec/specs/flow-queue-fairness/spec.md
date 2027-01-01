@@ -27,6 +27,7 @@ waited about thirty-two hours to start.
 - **GIVEN** flow A has 9,000 queued runs and flow B has one
 - **WHEN** the worker makes a pass
 - **THEN** flow B's run is among the runs claimed by that pass
+- @e2e exclude a background worker with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\FlowRunMapperFairnessTest::testASingleQueuedRunIsNotStarvedByAHugeBacklog
 
 #### Scenario: The batch is shared, not handed to the oldest flow
 
@@ -34,12 +35,14 @@ waited about thirty-two hours to start.
 - **WHEN** the worker makes a pass
 - **THEN** both flows contribute runs to the batch
 - **AND** neither flow contributes more than its share
+- @e2e exclude a background worker with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\FlowRunMapperFairnessTest::testTheBatchIsSharedBetweenFlowsThatBothHaveDeepBacklogs
 
 #### Scenario: One waiting flow behaves exactly as before
 
 - **GIVEN** exactly one flow has queued runs
 - **WHEN** the worker makes a pass
 - **THEN** the pass claims a full batch of that flow's runs, oldest first
+- @e2e exclude a background worker with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\FlowQueueFairnessScenariosTest::testOneWaitingFlowTakesAFullBatchOfItsRunsOldestFirst (the lone flow is asked for the whole batch, ordered by id ascending) and OCA\OpenRegister\Tests\Unit\Db\FlowRunMapperFairnessTest::testOneWaitingFlowStillTakesTheWholeBatch
 
 #### Scenario: The batch size is never exceeded
 
@@ -47,6 +50,7 @@ waited about thirty-two hours to start.
 - **WHEN** the worker makes a pass
 - **THEN** no more than `limit` runs are claimed
 - **AND** the pass claims at least one run
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Db\FlowRunMapperFairnessTest::testTheBatchLimitIsNeverExceeded
 
 ### Requirement: Flows are served longest-waiting first, and the order rotates
 
@@ -61,6 +65,7 @@ without any stored cursor.
 - **GIVEN** flow A's oldest queued run predates flow B's
 - **WHEN** the worker makes a pass
 - **THEN** flow A's runs are claimed before flow B's
+- @e2e exclude a background worker with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\FlowRunMapperFairnessTest::testTheLongestWaitingFlowIsServedFirst
 
 ### Requirement: A run that waited past its TTL is abandoned, not executed
 
@@ -77,12 +82,14 @@ world that has moved on.
 - **WHEN** the worker makes a pass
 - **THEN** the run's status is `failed`
 - **AND** its error says it expired in the queue and can be retried
+- @e2e exclude a background worker with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\FlowRunMapperFairnessTest::testExpiryFailsStaleRunsAndSkipsOnesThatMovedOn and OCA\OpenRegister\Tests\Unit\BackgroundJob\FlowRunWorkerExpiryTest::testAStaleQueuedRunIsExpiredWithAReadableReason
 
 #### Scenario: A fresh queued run is not expired
 
 - **GIVEN** a run queued one hour ago and a TTL of 24 hours
 - **WHEN** the worker makes a pass
 - **THEN** the run is still `queued` or has been executed, but was not expired
+- @e2e exclude a background worker with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\FlowQueueFairnessScenariosTest::testAFreshQueuedRunIsNotExpired (the expiry query selects only runs created before the cut-off, and writes nothing when none is)
 
 ### Requirement: Expiry never executes the run it abandons
 
@@ -98,6 +105,7 @@ happen anyway is what the retry surface is for.
 - **WHEN** the worker expires it
 - **THEN** no flow is resolved and no node is executed
 - **AND** no new run is queued
+- @e2e exclude a background worker with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\FlowQueueFairnessScenariosTest::testExpiringARunWritesOnlyItsOwnFailure (one UPDATE of the run's own row, no INSERT, no other table read)
 
 ### Requirement: Expiry unblocks the scheduler's singleton guard
 
@@ -114,6 +122,7 @@ tick of its own flow, so one stuck run silently stops a whole schedule.
 - **WHEN** the worker expires that run
 - **THEN** the flow has no active run
 - **AND** the scheduler may fire its next tick
+- @e2e exclude a background worker with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\FlowQueueFairnessScenariosTest::testAScheduleResumesOnceItsStuckRunExpires (hasActiveRun is true while the run is queued and false once expiry has failed it)
 
 ### Requirement: The TTL is configurable and can be switched off
 
@@ -128,12 +137,14 @@ queued tick eventually run, SHALL be able to opt out.
 - **GIVEN** a configured TTL of `0`
 - **WHEN** the worker makes a pass
 - **THEN** no expiry query is issued and no queued run is failed
+- @e2e exclude a background worker with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\BackgroundJob\FlowRunWorkerExpiryTest::testAZeroTtlSwitchesExpiryOff
 
 #### Scenario: The configured window reaches the query
 
 - **GIVEN** a configured TTL of 72 hours
 - **WHEN** the worker makes a pass
 - **THEN** the expiry query is asked for runs queued before ~72 hours ago
+- @e2e exclude a background worker with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\BackgroundJob\FlowRunWorkerExpiryTest::testTheConfiguredTtlReachesTheQueryAsACutoff
 
 ### Requirement: Expiry is capped per pass and happens before the queue is drained
 
@@ -150,6 +161,7 @@ expire.
 - **WHEN** the worker makes a pass
 - **THEN** at most the cap are expired
 - **AND** the remainder are expired by later passes
+- @e2e exclude a background worker with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\FlowQueueFairnessScenariosTest::testAVeryLargeStaleBacklogIsExpiredOverSeveralPasses (five stale runs under a cap of two expire as 2, 2, 1) and OCA\OpenRegister\Tests\Unit\BackgroundJob\FlowRunWorkerExpiryTest::testExpiryIsCappedPerPass
 
 #### Scenario: A failing expiry pass still drains the queue
 
@@ -157,3 +169,4 @@ expire.
 - **WHEN** the worker makes a pass
 - **THEN** the error is logged
 - **AND** the pass still claims and advances queued runs
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:BackgroundJob\FlowRunWorkerExpiryTest::testAFailingExpiryIsLoggedAndTheQueueIsStillClaimed

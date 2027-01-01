@@ -26,8 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Party;
 
-use OCA\OpenRegister\Db\ContactLink;
-use OCA\OpenRegister\Db\ContactLinkMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\ContactLinkInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectPartyLinksInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\PartyRecipientsInterface;
 
@@ -41,12 +41,12 @@ final class PartyRecipients implements PartyRecipientsInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ContactLinkMapperInterface $links      The link rows, for the parties on an object.
+	 * @param ObjectPartyLinksInterface  $links      The link rows, for the parties on an object.
 	 * @param PartyServiceInterface      $parties    The party records and their addresses.
 	 * @param PartySendRefusalInterface  $indicators The indicator that may refuse a send.
 	 */
 	public function __construct(
-		private readonly ContactLinkMapperInterface $links,
+		private readonly ObjectPartyLinksInterface $links,
 		private readonly PartyServiceInterface $parties,
 		private readonly PartySendRefusalInterface $indicators,
 	) {
@@ -65,6 +65,7 @@ final class PartyRecipients implements PartyRecipientsInterface {
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-without-an-account-carries-its-own-fields-and-is-reachable-req-prm-002
 	 */
+	#[\Override]
 	public function recipientsForObject(string $objectUuid, ?string $role = null): array {
 		$recipients = [];
 		foreach ($this->linksInRole(objectUuid: $objectUuid, role: $role) as $link) {
@@ -83,7 +84,7 @@ final class PartyRecipients implements PartyRecipientsInterface {
 	 * @param string      $objectUuid The object.
 	 * @param string|null $role       Only the parties in this role, or null for all of them.
 	 *
-	 * @return array<int, ContactLink> The links, in the order the mapper returned them.
+	 * @return array<int, ContactLinkInterface> The links, in the order the mapper returned them.
 	 */
 	private function linksInRole(string $objectUuid, ?string $role): array {
 		$links = [];
@@ -101,11 +102,12 @@ final class PartyRecipients implements PartyRecipientsInterface {
 	/**
 	 * One link's recipient, or null when the link names no party.
 	 *
-	 * @param ContactLink $link The link.
+	 * @param ContactLinkInterface $link The link.
 	 *
-	 * @return array{party: string, role: string|null, displayName: string|null, address: string|null, refusedBy: string|null}|null The recipient.
+	 * @return array<string, string|false|null>|null The recipient: party, role, displayName, address, refusedBy,
+	 *                                             and addressVerified false for an address marked unverified.
 	 */
-	private function recipientOf(ContactLink $link): ?array {
+	private function recipientOf(ContactLinkInterface $link): array|null {
 		$partyUuid = (string)($link->getPartyUuid() ?? '');
 		if ($partyUuid === '') {
 			return null;
@@ -118,24 +120,48 @@ final class PartyRecipients implements PartyRecipientsInterface {
 
 		$definition = $this->parties->definitionFor(party: $party);
 
-		return [
-			'party' => $partyUuid,
-			'role' => $link->getRole(),
-			'displayName' => $link->getDisplayName(),
-			'address' => $this->outboundAddress(party: $party, definition: $definition),
-			'refusedBy' => $this->indicators->sendRefusalFor(partyUuid: $partyUuid),
-		];
+		return $this->recipientRow(
+			link: $link,
+			address: $this->outboundEmail(party: $party, definition: $definition)
+		);
 	}//end recipientOf()
 
 	/**
-	 * The address an outbound message picks: the correspondence one, else the first.
+	 * The recipient row of a link whose party was found.
+	 *
+	 * @param ContactLinkInterface      $link    The link, naming a party.
+	 * @param array<string, mixed>|null $address The party's outbound e-mail address, or null.
+	 *
+	 * @return array<string, string|false|null> The recipient: party, role, displayName, address, refusedBy,
+	 *                                          and addressVerified false for an address marked unverified.
+	 */
+	private function recipientRow(ContactLinkInterface $link, ?array $address): array {
+		$partyUuid = (string) $link->getPartyUuid();
+		$recipient = [
+			'party' => $partyUuid,
+			'role' => $link->getRole(),
+			'displayName' => $link->getDisplayName(),
+			'address' => ($address['value'] ?? null),
+			'refusedBy' => $this->indicators->sendRefusalFor(partyUuid: $partyUuid),
+		];
+
+		// Only an address the record marks unverified is said so; one that says nothing reads as before.
+		if ($address !== null && ($address['verified'] ?? null) === false) {
+			$recipient['addressVerified'] = false;
+		}
+
+		return $recipient;
+	}//end recipientRow()
+
+	/**
+	 * The e-mail address an outbound message picks: the correspondence one, else the first.
 	 *
 	 * @param ObjectEntity         $party      The party.
 	 * @param PartyDefinition|null $definition The declaration.
 	 *
-	 * @return string|null The address.
+	 * @return array<string, mixed>|null The e-mail address entry, with its `value` and any `verified` mark.
 	 */
-	private function outboundAddress(ObjectEntity $party, ?PartyDefinition $definition): ?string {
+	private function outboundEmail(ObjectEntity $party, ?PartyDefinition $definition): ?array {
 		$addresses = $this->parties->addressesOfKind(
 			party: $party,
 			selection: new PartyAddressSelection(kind: self::OUTBOUND_KIND, definition: $definition)
@@ -149,16 +175,16 @@ final class PartyRecipients implements PartyRecipientsInterface {
 	}//end outboundAddress()
 
 	/**
-	 * The value of the first e-mail address in a list.
+	 * The first e-mail address in a list.
 	 *
 	 * @param array<int, array<string, mixed>> $addresses The party's addresses, in preference order.
 	 *
-	 * @return string|null The address, or null when none is an e-mail address.
+	 * @return array<string, mixed>|null The entry, or null when none is an e-mail address.
 	 */
-	private function firstEmailAddress(array $addresses): ?string {
+	private function firstEmailAddress(array $addresses): ?array {
 		foreach ($addresses as $address) {
 			if ($address['type'] === 'email') {
-				return $address['value'];
+				return $address;
 			}
 		}
 

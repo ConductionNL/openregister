@@ -31,7 +31,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
-use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -46,6 +45,7 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Translation\TranslationCsvCodec;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -59,11 +59,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ImportOptions;
  * Tests that bulk imports flush deduplicated notify_push collection events
  * on the default import path (lifecycle events disabled).
  *
- * @coversDefaultClass \OCA\OpenRegister\Service\ImportService
- * @uses \OCA\OpenRegister\Db\StoredEntity
- *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) End-to-end wiring test requires the real listener plus import mocks
  */
+#[UsesClass(\OCA\OpenRegister\Db\StoredEntity::class)]
 class ImportServiceNotifyPushBatchTest extends TestCase {
 
 	/**
@@ -135,13 +133,13 @@ class ImportServiceNotifyPushBatchTest extends TestCase {
 			->willReturn($this->queue);
 
 		// Slug resolution for the listener (events-enabled variant + post-import checks).
-		$register = $this->getMockBuilder(Register::class)->addMethods(['getSlug'])->getMock();
-		$register->method('getSlug')->willReturn('test-register');
+		$register = new Register();
+		$register->setSlug('test-register');
 		$registerMapper = $this->createMock(RegisterMapper::class);
 		$registerMapper->method('find')->willReturn($register);
 
-		$schemaEntity = $this->getMockBuilder(Schema::class)->addMethods(['getSlug'])->getMock();
-		$schemaEntity->method('getSlug')->willReturn('test-schema');
+		$schemaEntity = new Schema();
+		$schemaEntity->setSlug('test-schema');
 		$listenerSchemaMapper = $this->createMock(SchemaMapper::class);
 		$listenerSchemaMapper->method('find')->willReturn($schemaEntity);
 
@@ -161,7 +159,7 @@ class ImportServiceNotifyPushBatchTest extends TestCase {
 			->willReturnCallback(static fn (array $row) => $row);
 
 		$this->service = new ImportService(
-			new \OCA\OpenRegister\Service\Import\ImportServiceStores($this->createMock(SchemaMapper::class), $this->objectService, $this->createMock(AuditTrailMapper::class), $this->createMock(\OCA\OpenRegister\Service\Object\ValidateObject::class)),
+			new \OCA\OpenRegister\Service\Import\ImportServiceStores($this->createMock(SchemaMapper::class), $this->objectService, $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface::class), $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface::class)),
 			new \OCA\OpenRegister\Service\Import\ImportServiceCodecs($translationCsvCodec, $this->createMock(\OCA\OpenRegister\Service\MigrationPack\MappingEngine::class)),
 			new \OCA\OpenRegister\Service\Import\ImportServiceRuntime($container, new \OCA\OpenRegister\Listener\NotifyPushBatch(), $this->createMock(LoggerInterface::class)),
 			$this->createMock(IGroupManager::class)

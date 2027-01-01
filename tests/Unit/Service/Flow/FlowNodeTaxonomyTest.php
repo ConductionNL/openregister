@@ -22,12 +22,12 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md
+ * @spec openspec/specs/flow-node-taxonomy/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Flow;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
@@ -37,6 +37,8 @@ use OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\WorkflowEngine\IManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -169,12 +171,11 @@ class DeclaredNode extends UndeclaredNode implements IFlowNodeTaxonomy {
 
 /**
  * Tests for the taxonomy the registry serves.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowNodeRegistry
- * @covers \OCA\OpenRegister\Service\Flow\FlowNodeTaxonomyResolver
- * @uses \OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent
- * @uses \OCA\OpenRegister\Service\Flow\FlowTaxonomyVocabulary
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowNodeRegistry::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowNodeTaxonomyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTaxonomyVocabulary::class)]
 final class FlowNodeTaxonomyTest extends TestCase {
 
 	/**

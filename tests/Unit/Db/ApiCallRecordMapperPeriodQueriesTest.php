@@ -21,6 +21,7 @@ use OCA\OpenRegister\Db\ApiCall\ApiCallPeriod;
 use DateTime;
 use OCA\OpenRegister\Db\ApiCallKey;
 use OCA\OpenRegister\Db\ApiCallRecordMapper;
+use OCA\OpenRegister\Db\ApiCallRoute;
 use RuntimeException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\TestCase;
@@ -123,7 +124,7 @@ class ApiCallRecordMapperPeriodQueriesTest extends TestCase {
 	 * @return ApiCallKey
 	 */
 	private function key(): ApiCallKey {
-		return new ApiCallKey('leverancier', '/api/objects/{register}', 'POST', 'v1');
+		return new ApiCallKey('leverancier', new ApiCallRoute('/api/objects/{register}', 'POST'), 'v1');
 	}//end key()
 
 	/**
@@ -138,10 +139,10 @@ class ApiCallRecordMapperPeriodQueriesTest extends TestCase {
 		$this->assertTrue($this->mapper->count($this->key(), $moment));
 		$this->assertCount(1, $this->queries);
 		$this->assertSame(
-			'update(openregister_api_calls) set(call_count, call_count + 1) set(last_seen, :p0) where(eq(principal, :p1)) andWhere(eq(route, :p2)) andWhere(eq(method, :p3)) andWhere(eq(api_version, :p4)) executeStatement()',
+			'update(openregister_api_calls) set(call_count, call_count + :p0) set(last_seen, :p1) where(eq(principal, :p2)) andWhere(eq(route, :p3)) andWhere(eq(method, :p4)) andWhere(eq(api_version, :p5)) andWhere(eq(client, :p6)) executeStatement()',
 			$this->sql()
 		);
-		$this->assertSame([$moment, 'leverancier', '/api/objects/{register}', 'POST', 'v1'], $this->boundValues());
+		$this->assertSame([1, $moment, 'leverancier', '/api/objects/{register}', 'POST', 'v1', ''], $this->boundValues());
 	}//end testCountIncrementsAKnownKey()
 
 	/**
@@ -161,7 +162,7 @@ class ApiCallRecordMapperPeriodQueriesTest extends TestCase {
 			$this->assertStringContainsString('setValue(' . $column . ', ', $insert);
 		}
 
-		$values = array_slice($this->boundValues(), 5);
+		$values = array_slice($this->boundValues(), 7);
 		$this->assertSame(['leverancier', '/api/objects/{register}', 'POST', 'v1', 1, $moment, $moment], $values);
 	}//end testCountInsertsANewKey()
 

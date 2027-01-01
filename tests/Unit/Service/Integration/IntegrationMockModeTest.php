@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/integration-mock-mode/tasks.md
+ * @spec openspec/specs/integration-registry/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Integration;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- test method names + arrange/act/assert structure make intent obvious; matches ExternalIntegrationRouterTest convention.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion + local fixture helpers take positional args by convention; mirroring ExternalIntegrationRouterTest in this repo.
 
-use OCA\OpenRegister\Service\Integration\Providers\OutboundMessage;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\OutboundMessage;
 use OCA\OpenRegister\Controller\CompanyLookupController;
 use OCA\OpenRegister\Service\Integration\Providers\ConnectorRouting;
 use OCA\OpenRegister\Controller\Support\CompanyLookupControllerServices;
@@ -131,17 +131,8 @@ class IntegrationMockModeTest extends TestCase {
 		$l10n->method('t')->willReturnArgument(0);
 
 		$router = $this->realMockRouter(mockResponse: $mockResponse, mockMeta: $mockMeta);
-		if (in_array($class, [KvkProvider::class, OpenCorporatesProvider::class, MessageDispatchProvider::class], true) === true) {
-			return new $class(
-				routing: new ConnectorRouting(router: $router, appManager: $appManager, l10n: $l10n),
-				logger: new NullLogger(),
-			);
-		}
-
 		return new $class(
-			router: $router,
-			appManager: $appManager,
-			l10n: $l10n,
+			routing: new ConnectorRouting(router: $router, appManager: $appManager, l10n: $l10n),
 			logger: new NullLogger(),
 		);
 	}//end provider()

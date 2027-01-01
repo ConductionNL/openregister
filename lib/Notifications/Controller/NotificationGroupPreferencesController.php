@@ -37,7 +37,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Notifications\Controller;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\NotificationPreferencesInterface;
 use OCA\OpenRegister\Kernel\Contracts\PreferenceAddress;
@@ -63,6 +62,13 @@ class NotificationGroupPreferencesController extends Controller {
 	private readonly IGroupManager $groupManager;
 
 	/**
+	 * The authority on who administers one particular group.
+	 *
+	 * @var ISubAdmin
+	 */
+	private readonly ISubAdmin $subAdmin;
+
+	/**
 	 * The user session.
 	 *
 	 * @var IUserSession
@@ -70,39 +76,28 @@ class NotificationGroupPreferencesController extends Controller {
 	private readonly IUserSession $userSession;
 
 	/**
-	 * The three-layer preference resolver.
+	 * The controller's collaborators.
 	 *
-	 * @var NotificationPreferencesInterface
+	 * @var NotificationGroupPreferencesControllerServices
 	 */
-	private readonly NotificationPreferencesInterface $preferenceService;
-
-	/**
-	 * Mapper used to enumerate the notifications a group may hold defaults for.
-	 *
-	 * @var SchemaMapperInterface
-	 */
-	private readonly SchemaMapperInterface $schemaMapper;
+	private readonly NotificationGroupPreferencesControllerServices $services;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest                                       $request      Request.
-	 * @param NotificationGroupPreferencesControllerServices $services     The preference resolver, the schema mapper and the session.
-	 * @param IGroupManager                                  $groupManager The authority on who is an administrator.
-	 * @param ISubAdmin                                      $subAdmin     The authority on who administers one particular group.
+	 * @param IRequest                                       $request  Request.
+	 * @param NotificationGroupPreferencesControllerServices $services The preference resolver, the schema mapper, the session and the group authorities.
 	 */
 	public function __construct(
 		IRequest $request,
 		NotificationGroupPreferencesControllerServices $services,
-		IGroupManager $groupManager,
-		private readonly ISubAdmin $subAdmin,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
-		$this->preferenceService = $services->preferenceService;
-		$this->schemaMapper      = $services->schemaMapper;
+		$this->services = $services;
 		$this->userSession       = $services->userSession;
-		$this->groupManager      = $groupManager;
+		$this->groupManager      = $services->groups->groupManager;
+		$this->subAdmin          = $services->groups->subAdmin;
 	}//end __construct()
 
 	/**
@@ -122,7 +117,7 @@ class NotificationGroupPreferencesController extends Controller {
 		}
 
 		$groupId = $this->nonEmptyString(value: $this->request->getParam('group'));
-		$refusal = $this->refuseRead(userId: $userId, groupId: $groupId);
+		$refusal = $this->refuseRead(groupId: $groupId);
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -180,12 +175,11 @@ class NotificationGroupPreferencesController extends Controller {
 	 * Members of the group read its defaults, and so do the administrators and
 	 * sub-admins who set them.
 	 *
-	 * @param string      $userId  The caller.
 	 * @param string|null $groupId The group asked for.
 	 *
 	 * @return JSONResponse|null The refusal, or null when the read may proceed.
 	 */
-	private function refuseRead(string $userId, ?string $groupId): ?JSONResponse {
+	private function refuseRead(string|null $groupId): JSONResponse|null {
 		if ($groupId === null) {
 			return new JSONResponse(data: ['error' => 'A "group" is required'], statusCode: 422);
 		}
@@ -230,7 +224,7 @@ class NotificationGroupPreferencesController extends Controller {
 	private function groupDefaults(string $groupId, ?string $scope): array {
 		$items = [];
 		foreach ($this->declaredNotifications() as $entry) {
-			$stored = $this->preferenceService->groupDefaultAt(
+			$stored = $this->services->preferenceService->groupDefaultAt(
 				groupId: $groupId,
 				address: new PreferenceAddress(schemaSlug: $entry['schema'], notificationKey: $entry['notification'], scope: $scope)
 			);
@@ -280,9 +274,9 @@ class NotificationGroupPreferencesController extends Controller {
 			notificationKey: (string)$target['notification'],
 			scope: $target['scope']
 		);
-		$this->preferenceService->storeGroupDefault(write: new PreferenceWrite(party: $groupId, address: $address, value: $default));
+		$this->services->preferenceService->storeGroupDefault(write: new PreferenceWrite(party: $groupId, address: $address, value: $default));
 
-		$stored = $this->preferenceService->groupDefaultAt(groupId: $groupId, address: $address);
+		$stored = $this->services->preferenceService->groupDefaultAt(groupId: $groupId, address: $address);
 		return $this->settingResponse(target: $target, stored: ['default' => $stored]);
 	}//end writeGroupDefault()
 
@@ -361,7 +355,7 @@ class NotificationGroupPreferencesController extends Controller {
 	 */
 	private function declaredNotifications(): array {
 		try {
-			$schemas = $this->schemaMapper->findAll();
+			$schemas = $this->services->schemaMapper->findAll();
 		} catch (\Throwable $e) {
 			return [];
 		}

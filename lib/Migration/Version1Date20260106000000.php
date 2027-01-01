@@ -23,7 +23,6 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
@@ -34,6 +33,16 @@ use OCP\Migration\SimpleMigrationStep;
  * mapping configurations for transforming data between different formats.
  * Mappings use Twig templating for dynamic value transformation and
  * support type casting, key unsetting, and pass-through modes.
+ *
+ * Column notes (carried over from the inline definitions that moved to
+ * mappings-table.json): the mapping itself is a JSON object of Twig templates;
+ * "unset" is a JSON array of keys removed from the output; "cast" is a JSON
+ * object of type casting rules; "pass_through" is a flag that copies the input
+ * through unchanged; "configurations" is a JSON array of configuration IDs;
+ * "slug" is the URL-friendly name; "organisation" is the organisation UUID used
+ * for multi-tenancy; "uuid" is the identifier used for external references and
+ * "reference" is the external reference identifier. The primary key is set
+ * first, then the indexes for common queries are added.
  *
  * @category  Migration
  * @package   OCA\OpenRegister\Migration
@@ -50,6 +59,11 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20260106000000 extends SimpleMigrationStep {
 	/**
+	 * The openregister_mappings table's columns and indexes.
+	 */
+	private const TABLE_FILE = __DIR__ . '/mappings-table.json';
+
+	/**
 	 * Execute actions before schema changes
 	 *
 	 * @param IOutput $output Output interface for migration progress
@@ -58,6 +72,7 @@ class Version1Date20260106000000 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function preSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 	}//end preSchemaChange()
 
@@ -73,6 +88,7 @@ class Version1Date20260106000000 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null The modified schema wrapper
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
@@ -83,161 +99,9 @@ class Version1Date20260106000000 extends SimpleMigrationStep {
 		if ($schema->hasTable('openregister_mappings') === false) {
 			$output->info(message: '📋 Creating openregister_mappings table...');
 
-			$table = $schema->createTable('openregister_mappings');
-
-			// Primary key.
-			$table->addColumn(
-				'id',
-				Types::BIGINT,
-				[
-					'autoincrement' => true,
-					'notnull' => true,
-				]
-			);
-
-			// UUID for external references.
-			$table->addColumn(
-				'uuid',
-				Types::STRING,
-				[
-					'notnull' => true,
-					'length' => 255,
-				]
-			);
-
-			// External reference identifier.
-			$table->addColumn(
-				'reference',
-				Types::STRING,
-				[
-					'notnull' => false,
-					'length' => 255,
-				]
-			);
-
-			// Semantic version.
-			$table->addColumn(
-				'version',
-				Types::STRING,
-				[
-					'notnull' => true,
-					'length' => 255,
-					'default' => '0.0.1',
-				]
-			);
-
-			// Human-readable name.
-			$table->addColumn(
-				'name',
-				Types::STRING,
-				[
-					'notnull' => true,
-					'length' => 255,
-				]
-			);
-
-			// Description of the mapping.
-			$table->addColumn(
-				'description',
-				Types::TEXT,
-				[
-					'notnull' => false,
-				]
-			);
-
-			// JSON mapping configuration (Twig templates).
-			$table->addColumn(
-				'mapping',
-				Types::JSON,
-				[
-					'notnull' => false,
-				]
-			);
-
-			// JSON array of keys to unset from output.
-			$table->addColumn(
-				'unset',
-				Types::JSON,
-				[
-					'notnull' => false,
-				]
-			);
-
-			// JSON object of type casting rules.
-			$table->addColumn(
-				'cast',
-				Types::JSON,
-				[
-					'notnull' => false,
-				]
-			);
-
-			// Pass-through mode flag.
-			$table->addColumn(
-				'pass_through',
-				Types::BOOLEAN,
-				[
-					'notnull' => true,
-					'default' => false,
-				]
-			);
-
-			// JSON array of configuration IDs.
-			$table->addColumn(
-				'configurations',
-				Types::JSON,
-				[
-					'notnull' => false,
-				]
-			);
-
-			// URL-friendly slug.
-			$table->addColumn(
-				'slug',
-				Types::STRING,
-				[
-					'notnull' => false,
-					'length' => 255,
-				]
-			);
-
-			// Organisation UUID for multi-tenancy.
-			$table->addColumn(
-				'organisation',
-				Types::STRING,
-				[
-					'notnull' => false,
-					'length' => 255,
-				]
-			);
-
-			// Timestamps.
-			$table->addColumn(
-				'created',
-				Types::DATETIME,
-				[
-					'notnull' => true,
-					'default' => 'CURRENT_TIMESTAMP',
-				]
-			);
-
-			$table->addColumn(
-				'updated',
-				Types::DATETIME,
-				[
-					'notnull' => true,
-					'default' => 'CURRENT_TIMESTAMP',
-				]
-			);
-
-			// Set primary key.
-			$table->setPrimaryKey(['id']);
-
-			// Add indexes for common queries.
-			$table->addIndex(['uuid'], 'openreg_mappings_uuid_idx');
-			$table->addIndex(['name'], 'openreg_mappings_name_idx');
-			$table->addIndex(['slug'], 'openreg_mappings_slug_idx');
-			$table->addIndex(['organisation'], 'openreg_mappings_org_idx');
+			$table = (new MigrationData())->read(file: self::TABLE_FILE);
+			$blueprint = new TableBlueprint(columns: $table['columns'], indexes: $table['indexes']);
+			$blueprint->createIn(schema: $schema, tableName: 'openregister_mappings');
 
 			$output->info(message: '   ✓ Table openregister_mappings created successfully');
 		}//end if
@@ -258,6 +122,7 @@ class Version1Date20260106000000 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		$output->info(message: '✅ Migration Version1Date20260106000000 completed - mappings table ready');
 	}//end postSchemaChange()

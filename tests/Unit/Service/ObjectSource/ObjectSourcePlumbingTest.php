@@ -88,10 +88,11 @@ class ObjectSourcePlumbingTest extends TestCase {
 		$schema   = new Schema();
 		$provider = $this->getMockBuilder($class)->disableOriginalConstructor()->onlyMethods(['findAll'])->getMock();
 		$provider->expects($this->once())->method('findAll')
-			->with(new SourcedTable(new RegisterSchema($register, $schema), ['k' => 'v']), ['limit' => 2])
+			->with(new SourcedTable(new RegisterSchema($register, $schema), ['k' => 'v']), ['status' => 'open'])
 			->willReturn([new ObjectEntity(), new ObjectEntity(), new ObjectEntity()]);
 
-		$this->assertSame(3, $provider->count(new SourcedTable(new RegisterSchema($register, $schema), ['k' => 'v']), ['limit' => 2]));
+		// The page asked for (limit/offset) is dropped, the filters are kept: a count is of every match.
+		$this->assertSame(3, $provider->count(new SourcedTable(new RegisterSchema($register, $schema), ['k' => 'v']), ['limit' => 2, 'offset' => 1, 'status' => 'open']));
 	}//end testCountIsTheSizeOfFindAll()
 
 	/**
@@ -144,7 +145,7 @@ class ObjectSourcePlumbingTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('appProviders')]
-	public function testResolveService(string $class): void {
+	public function testResolveService(string $class, string $app): void {
 		$id = (new ReflectionClass($class))->newInstanceWithoutConstructor()->getId();
 		$this->assertServiceResolution(
 			label: $id,
@@ -205,7 +206,7 @@ class ObjectSourcePlumbingTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('appProviders')]
-	public function testGetters(string $class): void {
+	public function testGetters(string $class, string $app): void {
 		$provider = (new ReflectionClass($class))->newInstanceWithoutConstructor();
 		$entity   = new class {
 			public function getN(): string { return '42'; }

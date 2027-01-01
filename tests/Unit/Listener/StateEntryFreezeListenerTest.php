@@ -17,7 +17,7 @@
  * @author   Conduction Development Team <dev@conduction.nl>
  * @license  EUPL-1.2
  *
- * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Listener;
 
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -38,10 +38,12 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Listener\StateEntryFreezeListener;
-use OCA\OpenRegister\Listener\Support\EventSchemaLookup;
+use OCA\OpenRegister\Kernel\Contracts\Core\EventSchemaLookup;
 use OCA\OpenRegister\Service\Lifecycle\TransitionActor;
 use OCA\OpenRegister\Service\Lifecycle\TransitionMove;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -49,20 +51,19 @@ use RuntimeException;
 
 /**
  * Tests for StateEntryFreezeListener.
- *
- * @covers \OCA\OpenRegister\Listener\StateEntryFreezeListener
- * @uses   \OCA\OpenRegister\Listener\Support\EventSchemaLookup
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Event\ObjectTransitionedEvent
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionMove
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionActor
- * @uses   \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  */
+#[CoversClass(\OCA\OpenRegister\Listener\StateEntryFreezeListener::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\EventSchemaLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectTransitionedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionMove::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
 class StateEntryFreezeListenerTest extends TestCase {
 
 	/**
@@ -86,9 +87,9 @@ class StateEntryFreezeListenerTest extends TestCase {
 	/**
 	 * Where the freeze is recorded.
 	 *
-	 * @var AuditTrailMapperInterface&MockObject
+	 * @var AuditRecorderInterface&MockObject
 	 */
-	private AuditTrailMapperInterface&MockObject $auditTrail;
+	private AuditRecorderInterface&MockObject $auditTrail;
 	/**
 	 * Where a failure is reported.
 	 *
@@ -114,7 +115,7 @@ class StateEntryFreezeListenerTest extends TestCase {
 			->onlyMethods(['find'])
 			->getMock();
 		$this->registerMapper = $this->createMock(RegisterMapperInterface::class);
-		$this->auditTrail = $this->createMock(AuditTrailMapperInterface::class);
+		$this->auditTrail = $this->createMock(AuditRecorderInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->listener = new StateEntryFreezeListener(
@@ -182,7 +183,7 @@ class StateEntryFreezeListenerTest extends TestCase {
 					return $entity;
 				}
 			);
-		$this->auditTrail->expects($this->once())->method('createAuditTrail')
+		$this->auditTrail->expects($this->once())->method('recordChange')
 			->with($this->isInstanceOf(ObjectEntity::class), $this->isInstanceOf(ObjectEntity::class), 'freeze');
 
 		$this->listener->handle($this->event('afgerond'));
@@ -211,7 +212,7 @@ class StateEntryFreezeListenerTest extends TestCase {
 			$this->schemaWithStates(['afgerond' => ['freezesObject' => true], 'in_behandeling' => ['fields' => ['readOnly' => [['fields' => ['x']]]]]])
 		);
 		$this->objectMapper->expects($this->never())->method('updateObjectEntity');
-		$this->auditTrail->expects($this->never())->method('createAuditTrail');
+		$this->auditTrail->expects($this->never())->method('recordChange');
 
 		$event = $this->event('in_behandeling');
 		$this->listener->handle($event);
@@ -237,7 +238,7 @@ class StateEntryFreezeListenerTest extends TestCase {
 		$this->schemaMapper->method('find')->willReturn($this->schemaWithStates(['afgerond' => ['freezesObject' => true]]));
 		$this->registerMapper->method('find')->willReturn(new Register());
 		$this->objectMapper->method('updateObjectEntity')->willThrowException(new RuntimeException('table gone'));
-		$this->auditTrail->expects($this->never())->method('createAuditTrail');
+		$this->auditTrail->expects($this->never())->method('recordChange');
 		$this->logger->expects($this->once())->method('error')
 			->with($this->stringContains('Could not freeze obj-1 on entering "afgerond": table gone'));
 

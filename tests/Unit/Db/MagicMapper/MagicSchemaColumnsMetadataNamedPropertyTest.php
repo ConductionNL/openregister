@@ -22,32 +22,38 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumns;
 use OCA\OpenRegister\Db\MagicMapper\MagicSchemaColumns;
 use OCA\OpenRegister\Db\Schema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSchemaColumns
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnNameClaims
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicSchemaColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicObjectReferenceShape::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnNameClaims::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\LinkedTypesRule::class)]
 class MagicSchemaColumnsMetadataNamedPropertyTest extends TestCase {
 	private function plan(array $properties, array $linkedTypes = []): array {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn($properties);
-		$schema->method('getLinkedTypes')->willReturn($linkedTypes);
+		$schema = new Schema();
+		$schema->setProperties($properties);
+		$schema->setConfiguration(['linkedTypes' => $linkedTypes]);
 
 		return (new MagicSchemaColumns(logger: $this->createMock(LoggerInterface::class)))->forSchema(schema: $schema);
 	}//end plan()
 
 	public function testEveryMetadataColumnSurvivesAPropertyOfTheSameName(): void {
-		$properties = array_fill_keys(array_keys(MagicMetadataColumns::ALL), ['type' => 'string']);
+		$properties = array_fill_keys(array_keys(MagicMetadataColumns::all()), ['type' => 'string']);
 
 		$plan = $this->plan($properties);
 
-		foreach (MagicMetadataColumns::ALL as $name => $definition) {
+		foreach (MagicMetadataColumns::all() as $name => $definition) {
 			$this->assertSame($definition, $plan[$name], $name);
 		}
 
-		$this->assertCount(count(MagicMetadataColumns::ALL), $plan);
+		$this->assertCount(count(MagicMetadataColumns::all()), $plan);
 	}//end testEveryMetadataColumnSurvivesAPropertyOfTheSameName()
 
 	public function testALinkedTypeColumnSurvivesAPropertyOfTheSameName(): void {

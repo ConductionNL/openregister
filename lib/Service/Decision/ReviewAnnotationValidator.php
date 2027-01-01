@@ -47,6 +47,7 @@ final class ReviewAnnotationValidator implements ReviewAnnotationValidatorInterf
 	 *
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
+	#[\Override]
 	public function validate(array $configuration): array {
 		if (array_key_exists(ReviewPolicy::ANNOTATION, $configuration) === false) {
 			return [];
@@ -146,13 +147,24 @@ final class ReviewAnnotationValidator implements ReviewAnnotationValidatorInterf
 		}
 
 		foreach ($value as $item) {
-			if (is_string($item) === false || trim($item) === '') {
+			if (self::isFilledString(item: $item) === false) {
 				return false;
 			}
 		}
 
 		return true;
 	}//end isListOfStrings()
+
+	/**
+	 * Whether an item is a string with more than whitespace.
+	 *
+	 * @param mixed $item The item.
+	 *
+	 * @return bool True for a non-blank string.
+	 */
+	private static function isFilledString(mixed $item): bool {
+		return is_string($item) === true && trim($item) !== '';
+	}//end isFilledString()
 
 	/**
 	 * One refusal.

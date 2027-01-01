@@ -37,23 +37,22 @@ use OCA\OpenRegister\Service\Task\TaskService;
 use OCA\OpenRegister\Service\Task\TaskTrigger;
 use OCA\OpenRegister\Service\Task\TimerOutcome;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Timer\FlowTimerSweep
- * @covers \OCA\OpenRegister\Db\FlowTimer
- * @covers \OCA\OpenRegister\Db\FlowTimerMapper
- *
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerSweepTally
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerSweepTasks
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerSweepTimers
- * @uses \OCA\OpenRegister\Service\Task\TaskTrigger
- * @uses \OCA\OpenRegister\Service\Task\TimerOutcome
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerSweep::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowTimer::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowTimerMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerSweepTally::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerSweepTasks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerSweepTimers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskTrigger::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TimerOutcome::class)]
 class FlowTimerSweepTest extends TestCase {
 
 	private InMemoryTimerStore $store;
@@ -94,6 +93,9 @@ class FlowTimerSweepTest extends TestCase {
 		return $this->mapper->insert($timer);
 	}//end seed()
 
+	/**
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-the-sweep-is-bounded-to-due-work-by-index-not-by-a-page-of-candidates
+	 */
 	public function testADueTimerBeyondTheBatchSizeIsStillReached(): void {
 		// 250 armed expiry timers that are NOT due, and one that is, with a batch of 200.
 		for ($i = 0; $i < 250; $i++) {
@@ -108,6 +110,9 @@ class FlowTimerSweepTest extends TestCase {
 		self::assertSame(['expiriesFired' => 1, 'rungsFired' => 0, 'taskTimeouts' => 0, 'truncated' => false, 'errors' => 0], $result);
 	}//end testADueTimerBeyondTheBatchSizeIsStillReached()
 
+	/**
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-counts-report-work-not-reads
+	 */
 	public function testCountsReportWorkNotReadsAndTruncationIsVisible(): void {
 		foreach (['a', 'b', 'c'] as $name) {
 			$this->seed('exp-' . $name, 'expiry', '2026-08-30 00:00:00');
@@ -127,6 +132,10 @@ class FlowTimerSweepTest extends TestCase {
 		self::assertSame(0, $result['errors']);
 	}//end testCountsReportWorkNotReadsAndTruncationIsVisible()
 
+	/**
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-a-suspended-term-is-not-overdue
+	 * @e2e flow-business-timers::a-suspended-term-is-not-overdue
+	 */
 	public function testASuspendedTimerIsNeverSelected(): void {
 		$this->seed('s-1', 'expiry', '2026-08-30 00:00:00', '2026-08-30 00:00:00', FlowTimer::STATE_SUSPENDED);
 		$this->service->expects(self::never())->method('fireExpiry');

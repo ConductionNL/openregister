@@ -51,6 +51,42 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20260525140000 extends SimpleMigrationStep {
 	/**
+	 * The columns of a newly created table, in order: name => [type, options].
+	 */
+	private const CREATE_COLUMNS = [
+		'id'          => [Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]],
+		'object_uuid' => [Types::STRING, ['notnull' => true, 'length' => 36]],
+		'register_id' => [Types::BIGINT, ['notnull' => true, 'unsigned' => true]],
+		'schema_id'   => [Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]],
+		'bookmark_id' => [Types::BIGINT, ['notnull' => true, 'unsigned' => true]],
+		'title'       => [Types::STRING, ['notnull' => false, 'length' => 512, 'default' => null]],
+		'url'         => [Types::TEXT, ['notnull' => false, 'default' => null]],
+		'description' => [Types::TEXT, ['notnull' => false, 'default' => null]],
+		'tags'        => [Types::JSON, ['notnull' => false, 'default' => null]],
+		'added_at'    => [Types::DATETIME, ['notnull' => false, 'default' => null]],
+		'linked_by'   => [Types::STRING, ['notnull' => true, 'length' => 64]],
+		'linked_at'   => [Types::DATETIME, ['notnull' => true]],
+	];
+
+	/**
+	 * The table this step creates or extends.
+	 */
+	private const TABLE_NAME = 'openregister_bookmark_links';
+
+	/**
+	 * The Tier-2 bookmark columns after schema_id, in the order they are added.
+	 *
+	 * @var array<string, array{0: string, 1: array<string, mixed>}>
+	 */
+	private const BOOKMARK_COLUMNS = [
+		'title'       => [Types::STRING, ['notnull' => false, 'length' => 512, 'default' => null]],
+		'url'         => [Types::TEXT, ['notnull' => false, 'default' => null]],
+		'description' => [Types::TEXT, ['notnull' => false, 'default' => null]],
+		'tags'        => [Types::JSON, ['notnull' => false, 'default' => null]],
+		'added_at'    => [Types::DATETIME, ['notnull' => false, 'default' => null]],
+	];
+
+	/**
 	 * Change the database schema.
 	 *
 	 * @param IOutput $output Output for the migration process
@@ -59,29 +95,23 @@ class Version1Date20260525140000 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
 		 */
 
 		$schema = $schemaClosure();
-		$changed = false;
-
 		if ($schema->hasTable('openregister_bookmark_links') === false) {
 			$this->createBookmarkLinksTable(schema: $schema, output: $output);
-			$changed = true;
 		}
 
-		if ($schema->hasTable('openregister_bookmark_links') === true
-			&& $this->extendBookmarkLinksTable(schema: $schema, output: $output) === true
-		) {
-			$changed = true;
+		// Run on a table that was just created too: extending is a no-op where every column is there.
+		if ($schema->hasTable('openregister_bookmark_links') === true) {
+			$this->extendBookmarkLinksTable(schema: $schema, output: $output);
 		}
 
-		if ($changed === false) {
-			return $schema;
-		}
-
+		// The same schema object is returned whether or not anything changed.
 		return $schema;
 	}//end changeSchema()
 
@@ -96,18 +126,9 @@ class Version1Date20260525140000 extends SimpleMigrationStep {
 	private function createBookmarkLinksTable(ISchemaWrapper $schema, IOutput $output): void {
 		$table = $schema->createTable('openregister_bookmark_links');
 
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-		$table->addColumn('object_uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
-		$table->addColumn('register_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-		$table->addColumn('schema_id', Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]);
-		$table->addColumn('bookmark_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-		$table->addColumn('title', Types::STRING, ['notnull' => false, 'length' => 512, 'default' => null]);
-		$table->addColumn('url', Types::TEXT, ['notnull' => false, 'default' => null]);
-		$table->addColumn('description', Types::TEXT, ['notnull' => false, 'default' => null]);
-		$table->addColumn('tags', Types::JSON, ['notnull' => false, 'default' => null]);
-		$table->addColumn('added_at', Types::DATETIME, ['notnull' => false, 'default' => null]);
-		$table->addColumn('linked_by', Types::STRING, ['notnull' => true, 'length' => 64]);
-		$table->addColumn('linked_at', Types::DATETIME, ['notnull' => true]);
+		foreach (self::CREATE_COLUMNS as $name => [$type, $options]) {
+			$table->addColumn($name, $type, $options);
+		}
 
 		$table->setPrimaryKey(['id']);
 		$table->addUniqueIndex(['object_uuid', 'bookmark_id'], 'idx_bm_object_bm');
@@ -128,50 +149,59 @@ class Version1Date20260525140000 extends SimpleMigrationStep {
 	 * @return bool True when a column was added.
 	 */
 	private function extendBookmarkLinksTable(ISchemaWrapper $schema, IOutput $output): bool {
-		$table = $schema->getTable('openregister_bookmark_links');
+		$table   = $schema->getTable(self::TABLE_NAME);
+		$changed = $this->addSchemaId(table: $table, output: $output);
+
+		// The other Tier-2 columns are added whether or not schema_id was.
+		return $this->addMissingColumns(output: $output, missing: ['table' => $table, 'columns' => self::BOOKMARK_COLUMNS]) === true || $changed;
+	}//end extendBookmarkLinksTable()
+
+	/**
+	 * Add the schema_id column with its index when the column is missing.
+	 *
+	 * @param object  $table  The bookmark links table (an ITable or a Doctrine Table).
+	 * @param IOutput $output Migration output.
+	 *
+	 * @return bool True when the column was added.
+	 */
+	private function addSchemaId(object $table, IOutput $output): bool {
+		if ($table->hasColumn('schema_id') === true) {
+			return false;
+		}
+
+		$table->addColumn('schema_id', Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]);
+		$table->addIndex(['schema_id'], 'idx_bm_schema');
+		$output->info('Added schema_id column to openregister_bookmark_links');
+		return true;
+	}//end addSchemaId()
+
+	/**
+	 * Add every column of the list that the table does not have yet, in list order.
+	 *
+	 * Untyped on purpose: Nextcloud 35 hands an ITable, Nextcloud 32-34 a Doctrine
+	 * Table. Both answer hasColumn() and addColumn().
+	 *
+	 * @param IOutput              $output  Migration output.
+	 * @param array<string, mixed> $missing The table (`table`, an ITable or Doctrine Table) and its columns
+	 *                                      (`columns`, column name to type and options).
+	 *
+	 * @psalm-param array{table: object, columns: array<string, array{0: string, 1: array<string, mixed>}>} $missing
+	 *
+	 * @return bool True when a column was added.
+	 */
+	private function addMissingColumns(IOutput $output, array $missing): bool {
+		$table   = $missing['table'];
 		$changed = false;
+		foreach ($missing['columns'] as $name => [$type, $options]) {
+			if ($table->hasColumn($name) === true) {
+				continue;
+			}
 
-		if ($table->hasColumn('schema_id') === false) {
-			$table->addColumn(
-				'schema_id',
-				Types::BIGINT,
-				['notnull' => false, 'unsigned' => true, 'default' => null]
-			);
-			$table->addIndex(['schema_id'], 'idx_bm_schema');
-			$output->info('Added schema_id column to openregister_bookmark_links');
-			$changed = true;
-		}
-
-		if ($table->hasColumn('title') === false) {
-			$table->addColumn('title', Types::STRING, ['notnull' => false, 'length' => 512, 'default' => null]);
-			$output->info('Added title column to openregister_bookmark_links');
-			$changed = true;
-		}
-
-		if ($table->hasColumn('url') === false) {
-			$table->addColumn('url', Types::TEXT, ['notnull' => false, 'default' => null]);
-			$output->info('Added url column to openregister_bookmark_links');
-			$changed = true;
-		}
-
-		if ($table->hasColumn('description') === false) {
-			$table->addColumn('description', Types::TEXT, ['notnull' => false, 'default' => null]);
-			$output->info('Added description column to openregister_bookmark_links');
-			$changed = true;
-		}
-
-		if ($table->hasColumn('tags') === false) {
-			$table->addColumn('tags', Types::JSON, ['notnull' => false, 'default' => null]);
-			$output->info('Added tags column to openregister_bookmark_links');
-			$changed = true;
-		}
-
-		if ($table->hasColumn('added_at') === false) {
-			$table->addColumn('added_at', Types::DATETIME, ['notnull' => false, 'default' => null]);
-			$output->info('Added added_at column to openregister_bookmark_links');
+			$table->addColumn($name, $type, $options);
+			$output->info('Added '.$name.' column to '.self::TABLE_NAME);
 			$changed = true;
 		}
 
 		return $changed;
-	}//end extendBookmarkLinksTable()
+	}//end addMissingColumns()
 }//end class

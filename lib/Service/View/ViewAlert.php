@@ -26,7 +26,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use OCA\OpenRegister\Kernel\Contracts\ViewAlertInterface;
 /**
  * One view's declared count alert.
  *
- * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
  */
 final class ViewAlert implements JsonSerializable, ViewAlertInterface {
 
@@ -71,20 +71,6 @@ final class ViewAlert implements JsonSerializable, ViewAlertInterface {
 	 * @var string
 	 */
 	public const USER_PREFIX = 'user:';
-
-	/**
-	 * Waiting for the count to cross.
-	 *
-	 * @var string
-	 */
-	public const ARMED = 'armed';
-
-	/**
-	 * Crossed, and said so. Stays here until the count comes back.
-	 *
-	 * @var string
-	 */
-	public const FIRED = 'fired';
 
 	/**
 	 * Shortest interval a view may be evaluated on, in seconds.
@@ -143,7 +129,7 @@ final class ViewAlert implements JsonSerializable, ViewAlertInterface {
 	 *
 	 * @throws InvalidViewAlertException When a declared alert does not read.
 	 *
-	 * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
 	 */
 	public static function parse(mixed $raw): ?self {
 		$raw = self::declaredBlock(raw: $raw);
@@ -174,7 +160,7 @@ final class ViewAlert implements JsonSerializable, ViewAlertInterface {
 	 *
 	 * @throws InvalidViewAlertException When a declared alert is not an object.
 	 */
-	private static function declaredBlock(mixed $raw): ?array {
+	private static function declaredBlock(mixed $raw): array|null {
 		if ($raw === null || $raw === [] || $raw === '') {
 			return null;
 		}
@@ -218,15 +204,15 @@ final class ViewAlert implements JsonSerializable, ViewAlertInterface {
 	 *
 	 * @throws InvalidViewAlertException When `alert` is neither empty nor an object.
 	 *
-	 * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
 	 */
-	public static function declaredIn(array $body): ?array {
+	public static function declaredIn(array $body): array|null {
 		if (array_key_exists('alert', $body) === false) {
 			return null;
 		}
 
 		$raw = $body['alert'];
-		if ($raw === null || $raw === '' || $raw === []) {
+		if (in_array($raw, [null, '', []], true) === true) {
 			return [];
 		}
 
@@ -246,7 +232,7 @@ final class ViewAlert implements JsonSerializable, ViewAlertInterface {
 	 *
 	 * @throws InvalidViewAlertException When it is not one this class knows.
 	 *
-	 * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
 	 */
 	private static function validOperator(mixed $raw): string {
 		if (is_string($raw) === false || in_array($raw, self::OPERATORS, true) === false) {
@@ -272,7 +258,7 @@ final class ViewAlert implements JsonSerializable, ViewAlertInterface {
 	 *
 	 * @throws InvalidViewAlertException When it is not a whole count of rows.
 	 *
-	 * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
 	 */
 	private static function validThreshold(mixed $raw): int {
 		if (is_int($raw) === false || $raw < 0) {
@@ -297,7 +283,7 @@ final class ViewAlert implements JsonSerializable, ViewAlertInterface {
 	 *
 	 * @throws InvalidViewAlertException When the list is empty or unreadable.
 	 *
-	 * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
 	 */
 	private static function validRecipients(mixed $raw): array {
 		$recipients = self::stringList(raw: $raw, field: 'alert.recipients');
@@ -320,7 +306,7 @@ final class ViewAlert implements JsonSerializable, ViewAlertInterface {
 	 *
 	 * @throws InvalidViewAlertException When it is under the floor.
 	 *
-	 * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
 	 */
 	private static function validEvery(mixed $raw): int {
 		if (is_int($raw) === false || $raw < self::MIN_EVERY) {
@@ -340,7 +326,7 @@ final class ViewAlert implements JsonSerializable, ViewAlertInterface {
 	 *
 	 * @return bool True when it has crossed.
 	 *
-	 * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
 	 */
 	public function isCrossed(int $count): bool {
 		if ($this->operator === self::GTE) {
@@ -362,8 +348,9 @@ final class ViewAlert implements JsonSerializable, ViewAlertInterface {
 	 *
 	 * @return array{state: string, fires: bool} The decision.
 	 *
-	 * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
 	 */
+	#[\Override]
 	public function decide(string $state, int $count): array {
 		$crossed = $this->isCrossed(count: $count);
 
@@ -393,8 +380,9 @@ final class ViewAlert implements JsonSerializable, ViewAlertInterface {
 	 *
 	 * @return bool True when it is due.
 	 *
-	 * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
 	 */
+	#[\Override]
 	public function isDue(?int $lastEvaluated, int $now): bool {
 		if ($lastEvaluated === null) {
 			return true;
@@ -408,8 +396,9 @@ final class ViewAlert implements JsonSerializable, ViewAlertInterface {
 	 *
 	 * @return string The operator.
 	 *
-	 * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
 	 */
+	#[\Override]
 	public function getOperator(): string {
 		return $this->operator;
 	}//end getOperator()
@@ -419,8 +408,9 @@ final class ViewAlert implements JsonSerializable, ViewAlertInterface {
 	 *
 	 * @return int The threshold.
 	 *
-	 * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
 	 */
+	#[\Override]
 	public function getThreshold(): int {
 		return $this->threshold;
 	}//end getThreshold()
@@ -430,8 +420,9 @@ final class ViewAlert implements JsonSerializable, ViewAlertInterface {
 	 *
 	 * @return string[] The recipients.
 	 *
-	 * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
 	 */
+	#[\Override]
 	public function getRecipients(): array {
 		return $this->recipients;
 	}//end getRecipients()
@@ -441,8 +432,9 @@ final class ViewAlert implements JsonSerializable, ViewAlertInterface {
 	 *
 	 * @return string[] The channels.
 	 *
-	 * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
 	 */
+	#[\Override]
 	public function getChannels(): array {
 		return $this->channels;
 	}//end getChannels()
@@ -452,8 +444,9 @@ final class ViewAlert implements JsonSerializable, ViewAlertInterface {
 	 *
 	 * @return array<string, mixed> The block.
 	 *
-	 * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'operator' => $this->operator,

@@ -56,7 +56,7 @@ class ExampleSetAppConfig {
 	 *
 	 * @var ExampleSetConfigStore
 	 */
-	private readonly ExampleSetConfigStore $store;
+	public readonly ExampleSetConfigStore $store;
 
 	/**
 	 * Constructor.
@@ -102,7 +102,7 @@ class ExampleSetAppConfig {
 	 *                                                                 written), or why the write failed.
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-set-its-own-apps-config-and-undo-exactly-that-req-exs-015
-	 * @spec openspec/changes/example-set-app-config-at-least/specs/example-sets/spec.md#requirement-an-integer-app-config-entry-may-be-a-floor
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-integer-app-config-entry-may-be-a-floor
 	 */
 	public function apply(ExampleSetConfigValue $target): array {
 		$had    = $this->store->has(app: $target->app, key: $target->key);
@@ -134,12 +134,10 @@ class ExampleSetAppConfig {
 		$this->store->write(target: $target);
 		$entry = ['app' => $target->app, 'key' => $target->key, 'had' => $prior['had'], 'old' => $prior['old'], 'new' => $target->value];
 		$entry += ['generated' => false, 'type' => $target->type];
-		if ($target->kind === ExampleSetConfigValue::KIND_FLOOR) {
-			$entry['atLeast'] = true;
-		}
 
-		return $entry;
+		return (new ExampleSetEntryMark())->marked(target: $target, entry: $entry);
 	}//end writeEntry()
+
 
 	/**
 	 * Generate a value, store it as sensitive, and describe it without the value.
@@ -175,7 +173,7 @@ class ExampleSetAppConfig {
 	 * @return array{entry: array<string, mixed>|null, written: bool} The updated entry (null when it already holds this
 	 *                                                                floor, or the write failed) and whether the key was written.
 	 *
-	 * @spec openspec/changes/example-set-recorded-floor/specs/example-sets/spec.md#requirement-a-recorded-app-config-entry-follows-a-floor-declared-later
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-recorded-app-config-entry-follows-a-floor-declared-later
 	 */
 	public function raise(array $entry, string $value): array {
 		if ($this->holdsFloor(entry: $entry, value: $value) === true) {
@@ -233,7 +231,7 @@ class ExampleSetAppConfig {
 	 * @return bool
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-an-install-proves-what-arrived-req-exs-006
-	 * @spec openspec/changes/example-set-app-config-at-least/specs/example-sets/spec.md#requirement-an-integer-app-config-entry-may-be-a-floor
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-integer-app-config-entry-may-be-a-floor
 	 */
 	public function lost(array $entry): bool {
 		if (($entry['generated'] ?? false) === true) {
@@ -242,6 +240,10 @@ class ExampleSetAppConfig {
 
 		if (($entry['atLeast'] ?? false) === true) {
 			return $this->belowFloor(entry: $entry);
+		}
+
+		if (($entry['secret'] ?? false) === true) {
+			return $this->lostFingerprint(entry: $entry);
 		}
 
 		return $this->store->read(target: $this->targetOf(entry: $entry, type: $this->typeOf(entry: $entry))) !== (string) $entry['new'];
@@ -338,7 +340,7 @@ class ExampleSetAppConfig {
 			return false;
 		}
 
-		if (($entry['generated'] ?? false) === true) {
+		if (($entry['generated'] ?? false) === true || ($entry['secret'] ?? false) === true) {
 			return $this->lostFingerprint(entry: $entry);
 		}
 

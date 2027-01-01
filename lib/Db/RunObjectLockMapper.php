@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
+ * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
  */
 
 declare(strict_types=1);
@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use DateTime;
+use OCA\OpenRegister\Kernel\Contracts\Core\RunObjectLockMapperInterface;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\Exception as DbException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -61,8 +62,9 @@ class RunObjectLockMapper extends QBMapper implements RunObjectLockMapperInterfa
 	 *
 	 * @throws DbException On any database failure other than the duplicate.
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
 	 */
+	#[\Override]
 	public function record(RunObjectLock $lock): void {
 		if ($this->insertUnlessRecorded(lock: $lock) === true) {
 			return;
@@ -118,6 +120,7 @@ class RunObjectLockMapper extends QBMapper implements RunObjectLockMapperInterfa
 	 *
 	 * @return array<int, RunObjectLock> The run's locks.
 	 */
+	#[\Override]
 	public function findByRun(string $runUuid): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -134,6 +137,7 @@ class RunObjectLockMapper extends QBMapper implements RunObjectLockMapperInterfa
 	 *
 	 * @return int Rows deleted.
 	 */
+	#[\Override]
 	public function forgetRun(string $runUuid): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->delete($this->getTableName())
@@ -150,6 +154,7 @@ class RunObjectLockMapper extends QBMapper implements RunObjectLockMapperInterfa
 	 *
 	 * @return int Rows deleted.
 	 */
+	#[\Override]
 	public function forget(string $runUuid, string $objectUuid): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->delete($this->getTableName())
@@ -187,8 +192,9 @@ class RunObjectLockMapper extends QBMapper implements RunObjectLockMapperInterfa
 	 *
 	 * @return array<int, RunObjectLock> The orphaned locks.
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
 	 */
+	#[\Override]
 	public function findOrphaned(DateTime $now, int $limit = 100): array {
 		$byRun = $this->findNotHeldByAnActiveRun(limit: $limit);
 		$byExpiry = $this->findExpired(now: $now, limit: $limit);

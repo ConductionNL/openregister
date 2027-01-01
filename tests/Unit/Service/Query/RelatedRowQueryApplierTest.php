@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Query;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Exception\RelatedRowFilterNotSupportedException;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableHandler;
@@ -40,37 +41,51 @@ use OCA\OpenRegister\Service\Query\RelatedRowLookups;
 use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * `RelatedRowQueryApplier`.
- *
- * @covers \OCA\OpenRegister\Service\Query\RelatedRowQueryApplier
- * @covers \OCA\OpenRegister\Service\Query\RelatedRowAccess
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Query\PropertyReadGuard
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowAccess
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowExistsClause
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowFilter
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowFilterParser
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowInnerRow
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowLookups
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowSource
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowSqlTarget
- * @uses \OCA\OpenRegister\Db\MagicMapper\AliasedRows
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowApplyRun
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowBlockField
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowBoundCondition
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowField
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowFilterTarget
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowSubquery
  */
+#[CoversClass(\OCA\OpenRegister\Service\Query\RelatedRowQueryApplier::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Query\RelatedRowAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\PropertyReadGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowExistsClause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowFilterParser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowInnerRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSqlTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\AliasedRows::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowApplyRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowBlockField::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowBoundCondition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowField::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowFilterTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSubquery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowColumnSql::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowFilterApplication::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowFilterReading::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowFilterRequest::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowNames::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowNarrowing::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowReadRefusal::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowReferenceFollowing::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowReferenceJoins::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSqlParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSubqueries::class)]
 class RelatedRowQueryApplierTest extends TestCase {
 
 	/**
@@ -200,6 +215,41 @@ class RelatedRowQueryApplierTest extends TestCase {
 	}//end testAnAmbiguousSchemaNameIsRefused()
 
 	/**
+	 * An unresolvable schema is the refusal the API answers with HTTP 400, as a bad `_ref` block is.
+	 *
+	 * @return void
+	 */
+	public function testAnUnresolvableSchemaIsTheRefusalTheApiAnswersWith400(): void {
+		$this->expectException(RelatedRowFilterNotSupportedException::class);
+
+		$this->applierFinding(found: [])->apply(
+			target: new RelatedRowFilterTarget(
+				qb: $this->createMock(IQueryBuilder::class),
+				register: $this->register(),
+				organisationScopeFor: $this->allOrganisations()
+			),
+			query: $this->relatedQuery()
+		);
+	}//end testAnUnresolvableSchemaIsTheRefusalTheApiAnswersWith400()
+
+	/**
+	 * A malformed `_related` block is the refusal the API answers with HTTP 400, never a 500.
+	 *
+	 * @return void
+	 */
+	public function testAMalformedRelatedBlockIsTheRefusalTheApiAnswersWith400(): void {
+		$qb = $this->createMock(IQueryBuilder::class);
+		$qb->expects($this->never())->method('andWhere');
+
+		$this->expectException(RelatedRowFilterNotSupportedException::class);
+
+		$this->applierFinding(found: [$this->schema()])->apply(
+			target: new RelatedRowFilterTarget(qb: $qb, register: $this->register(), organisationScopeFor: $this->allOrganisations()),
+			query: ['_related' => 'x']
+		);
+	}//end testAMalformedRelatedBlockIsTheRefusalTheApiAnswersWith400()
+
+	/**
 	 * A resolvable block narrows the query and binds its parameters.
 	 *
 	 * The control for the two refusals above: without it, "0 clauses applied"
@@ -256,7 +306,7 @@ class RelatedRowQueryApplierTest extends TestCase {
 	 */
 	public function testAReferencedSchemaWithoutATableMatchesNothing(): void {
 		$conditions = [];
-		$qb = $this->createMock(originalClassName: IQueryBuilder::class);
+		$qb = $this->createMock(IQueryBuilder::class);
 		$qb->method('createFunction')->willReturnArgument(0);
 		$qb->expects($this->never())->method('setParameter');
 		$qb->method('andWhere')->willReturnCallback(
@@ -274,8 +324,8 @@ class RelatedRowQueryApplierTest extends TestCase {
 				],
 			]);
 
-		$this->assertSame(expected: 1, actual: $applied);
-		$this->assertSame(expected: ['1 = 0'], actual: $conditions);
+		$this->assertSame(1, $applied);
+		$this->assertSame(['1 = 0'], $conditions);
 	}//end testAReferencedSchemaWithoutATableMatchesNothing()
 
 	/**

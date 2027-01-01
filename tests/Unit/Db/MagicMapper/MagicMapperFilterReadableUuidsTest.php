@@ -18,6 +18,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
+use OCA\OpenRegister\Db\MagicMapper\ReadPosture;
+use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime;
@@ -27,6 +30,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -43,6 +47,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
 
 #[CoversClass(MagicMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicBulkHandler::class)]
@@ -55,6 +60,18 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowQueryApplier::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowReadRefusal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowFilterApplication::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowFilterReading::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowReferenceJoins::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowReferenceFollowing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSqlParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSubqueries::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowNames::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowApplyRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowFilterTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowExistsClause::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Query\PropertyReadGuard::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowAccess::class)]
@@ -68,6 +85,28 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowLookups::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Search\SearchGrammar::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\EmptyTables::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacResolvers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\TextSearchConfiguration::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicBulkPropertyColumns::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicBulkRowPreparer::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicBulkTableColumns::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicExpiredRowPurge::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnCache::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPacketSizing::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicReadTable::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicRowHydrator::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchCore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableCatalogQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUpsertLog::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrganisationBoundaryRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\ReadPosture::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsEntityCache::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\TableFilterRun::class)]
 class MagicMapperFilterReadableUuidsTest extends TestCase {
 
 	private IDBConnection&MockObject $db;
@@ -119,7 +158,13 @@ class MagicMapperFilterReadableUuidsTest extends TestCase {
 		$this->tableHandler->method('getTableNameForRegisterSchema')->willReturn('openregister_table_26_961');
 
 		$this->searchHandler->method('applyAccessControlToQuery')->willReturnCallback(
-			function (IQueryBuilder $qb, Schema $schema, bool $_rbac = true, bool $_multitenancy = true, ?int $registerId = null): void {
+			function (TableFilterRun $run, ReadPosture $posture): void {
+				$qb    = $run->qb;
+				$table = $run->table;
+				$schema = $table->schema;
+				$_rbac = $posture->rbac;
+				$_multitenancy = $posture->multitenancy;
+				$registerId = $table->registerId;
 				$this->accessControlCalls[] = [
 					'schemaId' => $schema->getId(),
 					'_rbac' => $_rbac,
@@ -166,9 +211,7 @@ class MagicMapperFilterReadableUuidsTest extends TestCase {
 		$this->tableHandler->method('existsTableForRegisterSchema')->willReturn($tableExists);
 
 		foreach (['tableHandler' => $this->tableHandler, 'searchHandler' => $this->searchHandler] as $property => $value) {
-			$reflection = new \ReflectionProperty(MagicMapper::class, $property);
-			$reflection->setAccessible(true);
-			$reflection->setValue($mapper, $value);
+			MagicMapperFields::set($property, $mapper, $value);
 		}
 
 		return $mapper;
@@ -268,4 +311,58 @@ class MagicMapperFilterReadableUuidsTest extends TestCase {
 		$this->assertCount(3, $this->boundChunks);
 		$this->assertCount(3, $this->accessControlCalls, 'Every chunk goes through the read rule.');
 	}//end testALongListIsAskedInChunks()
+
+	/**
+	 * readableUuidsOrNull() tells a failed check (null) apart from "none readable" ([]).
+	 */
+	public function testAFailedCheckIsNullNotEmpty(): void {
+		$registerMapper = $this->createMock(RegisterMapper::class);
+		$registerMapper->method('find')->willThrowException(new \RuntimeException('register gone'));
+		$this->registerMapper = $registerMapper;
+
+		$this->assertNull($this->makeMapper()->readableUuidsOrNull(26, 961, ['uuid-readable']));
+	}//end testAFailedCheckIsNullNotEmpty()
+
+	/**
+	 * A failure in the query itself is null too, and asked nothing past the failing chunk.
+	 */
+	public function testAFailingQueryIsNull(): void {
+		$this->searchHandler = $this->createMock(MagicSearchHandler::class);
+		$this->searchHandler->method('applyAccessControlToQuery')->willThrowException(new \RuntimeException('rule broken'));
+
+		$this->assertNull($this->makeMapper()->readableUuidsOrNull(26, 961, ['uuid-readable']));
+		$this->assertCount(1, $this->boundChunks);
+	}//end testAFailingQueryIsNull()
+
+	/**
+	 * A check that ran and admitted nothing is an empty list, not null.
+	 */
+	public function testACheckThatAdmitsNothingIsEmptyNotNull(): void {
+		$this->admitted = [];
+
+		$this->assertSame([], $this->makeMapper()->readableUuidsOrNull(26, 961, ['uuid-refused']));
+		$this->assertCount(1, $this->accessControlCalls);
+	}//end testACheckThatAdmitsNothingIsEmptyNotNull()
+
+	/**
+	 * A missing table and an empty list are complete answers: empty, not null.
+	 */
+	public function testAMissingTableAndAnEmptyListAreEmptyNotNull(): void {
+		$this->assertSame([], $this->makeMapper(tableExists: false)->readableUuidsOrNull(26, 961, ['uuid-readable']));
+		$this->assertSame([], $this->makeMapper()->readableUuidsOrNull(26, 961, ['', '']));
+		$this->assertSame([], $this->accessControlCalls);
+	}//end testAMissingTableAndAnEmptyListAreEmptyNotNull()
+
+	/**
+	 * readableUuidsIn() answers for the table its ref names, with non-string uuids dropped.
+	 */
+	public function testReadableUuidsInUsesTheRefAndDropsNonStrings(): void {
+		$this->admitted = ['uuid-readable'];
+
+		$readable = $this->makeMapper()->readableUuidsIn(new RegisterSchemaRef(register: 26, schema: 961), ['uuid-readable', 7, null, 'uuid-refused']);
+
+		$this->assertSame(['uuid-readable'], $readable);
+		$this->assertSame([['uuid-readable', 'uuid-refused']], $this->boundChunks);
+		$this->assertSame(26, $this->accessControlCalls[0]['registerId']);
+	}//end testReadableUuidsInUsesTheRefAndDropsNonStrings()
 }//end class

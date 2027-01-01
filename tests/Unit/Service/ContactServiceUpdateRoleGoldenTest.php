@@ -16,6 +16,9 @@ use OCA\OpenRegister\Service\ContactService;
 use OCA\OpenRegister\Service\LinkSessionRuntime;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -23,11 +26,11 @@ use Throwable;
 /**
  * Pins what updateRole() does per branch: the CardDAV reads and writes, the logged
  * warning, the mapper update and what escapes, in call order.
- *
- * @covers \OCA\OpenRegister\Service\ContactService
- * @uses   \OCA\OpenRegister\Db\ContactLink
- * @uses \OCA\OpenRegister\Service\LinkSessionRuntime
  */
+#[CoversClass(\OCA\OpenRegister\Service\ContactService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ContactLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkSessionRuntime::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ContactCardReader::class)]
 class ContactServiceUpdateRoleGoldenTest extends TestCase {
 
 	/**
@@ -121,10 +124,10 @@ class ContactServiceUpdateRoleGoldenTest extends TestCase {
 	 * @param Throwable|null $fail       What getCard throws.
 	 * @param string|null    $objectUuid The object scope.
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testUpdateRole(int $linkId, string $card, ?Throwable $fail, ?string $objectUuid): void {
 		$service = $this->service($card, $fail);
 		try {

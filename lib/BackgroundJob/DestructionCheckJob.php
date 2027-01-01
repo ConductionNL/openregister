@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
+use OCA\OpenRegister\Service\Archival\ArchivistRole;
 use Closure;
 use DateTime;
 use Exception;
@@ -37,7 +38,7 @@ use OCA\OpenRegister\BackgroundJob\Support\PreDestructionPass;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Archival\AppraisalInterface;
 use OCA\OpenRegister\Service\Archival\RecordStateInterface;
-use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
@@ -103,6 +104,7 @@ class DestructionCheckJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$logger = $this->container->get(LoggerInterface::class);
 		$logger->info('[DestructionCheckJob] Starting destruction check');
@@ -167,15 +169,24 @@ class DestructionCheckJob extends TimedJob {
 	}//end isListTargetMissing()
 
 	/**
-	 * The objects eligible for destruction that are not on a pending list yet.
+	 * The objects due for destruction or anonymising that are not on a pending list yet.
+	 *
+	 * One list carries both: each entry says its action, so the reviewer sees
+	 * the records to anonymise beside the records to destroy, and an approval
+	 * never destroys an entry whose action is anonymise.
 	 *
 	 * @param DestructionCheckRun $check The run.
 	 *
 	 * @return array The eligible objects; empty when there are none.
+	 *
+	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-is-an-archival-action-a-result-type-can-choose-req-aao-001
 	 */
 	private function eligibleForDestruction(DestructionCheckRun $check): array {
 		$excludeUuids = $check->retention->getObjectsOnPendingDestructionLists();
-		$eligible     = $check->retention->findEligibleForDestruction($excludeUuids);
+		$eligible     = array_merge(
+			$check->retention->findEligibleForDestruction($excludeUuids),
+			$check->retention->findEligibleForAnonymisation($excludeUuids)
+		);
 
 		if (empty($eligible) === true) {
 			$check->logger->info('[DestructionCheckJob] No objects eligible for destruction');
@@ -222,15 +233,13 @@ class DestructionCheckJob extends TimedJob {
 	 * @return ObjectEntity The saved list.
 	 */
 	private function saveDestructionList(array $settings, array $listData): ObjectEntity {
-		$saveObject = $this->container->get(SaveObjectWriterInterface::class);
-		return $saveObject->saveObject(
+		$objectWriter = $this->container->get(ObjectWriterInterface::class);
+		return $objectWriter->saveUnscoped(
 			data: $listData,
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: $settings['destructionListRegister'], schema: $settings['destructionListSchema']),
 				policy: new SavePolicy(silent: true)
-			),
-			_rbac: false,
-			_multitenancy: false
+			)
 		);
 	}//end saveDestructionList()
 
@@ -244,10 +253,7 @@ class DestructionCheckJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-the-system-must-send-pre-destruction-notifications
 	 */
-	private function sendPreDestructionNotifications(
-		array $settings,
-		LoggerInterface $logger,
-	): void {
+	private function sendPreDestructionNotifications(array $settings, LoggerInterface $logger): void {
 		$accept = self::approachingWithin(leadDays: (int)($settings['notificationLeadDays'] ?? 30));
 
 		try {
@@ -265,16 +271,27 @@ class DestructionCheckJob extends TimedJob {
 
 			// An object a declared ancestor keeps is not going to be destroyed,
 			// so nobody is warned that it will be.
-			$approaching = array_filter(
-				$scan['objects'],
-				static fn (ObjectEntity $object): bool => $retentionService->heldBackByAncestor(object: $object) === null
-			);
-			$this->notifyEach(objects: $approaching, pass: $pass);
+			$this->notifyEach(objects: self::notHeldBack(objects: $scan['objects'], retention: $retentionService), pass: $pass);
 			$pass->save(truncated: ($scan['truncated'] === true));
 		} catch (Exception $e) {
 			$logger->warning('[DestructionCheckJob] Notification error: ' . $e->getMessage());
 		}//end try
 	}//end sendPreDestructionNotifications()
+
+	/**
+	 * The objects no declared ancestor keeps.
+	 *
+	 * @param array<int, ObjectEntity>  $objects   The approaching objects.
+	 * @param RetentionServiceInterface $retention The retention service, which knows the ancestors.
+	 *
+	 * @return array<int, ObjectEntity>
+	 */
+	private static function notHeldBack(array $objects, RetentionServiceInterface $retention): array {
+		return array_filter(
+			$objects,
+			static fn (ObjectEntity $object): bool => $retention->heldBackByAncestor(object: $object) === null
+		);
+	}//end notHeldBack()
 
 	/**
 	 * The scan filter: live objects whose action date falls after today and within the lead days.
@@ -518,7 +535,7 @@ class DestructionCheckJob extends TimedJob {
 	private function archivists(): iterable {
 		$groupManager = $this->container->get(IGroupManager::class);
 
-		$group = $groupManager->get('archivaris');
+		$group = $groupManager->get(ArchivistRole::GROUP);
 		if ($group === null) {
 			return [];
 		}

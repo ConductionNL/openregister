@@ -24,12 +24,12 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/integration-flow/tasks.md
+ * @spec openspec/specs/integration-flow/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Exception;
 use OCA\OpenRegister\Db\FlowLink;
@@ -42,6 +42,7 @@ use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -254,9 +255,8 @@ class FlowLinkServiceTest extends TestCase {
 	/**
 	 * Real WorkflowEngine round-trip — only runs when the app is on
 	 * the classpath.
-	 *
-	 * @group requires-app-workflowengine
 	 */
+	#[Group('requires-app-workflowengine')]
 	public function testLinkOperationEndToEndWithRealWorkflowEngine(): void {
 		if (class_exists('OCA\\WorkflowEngine\\Manager') === false) {
 			$this->markTestSkipped('NC WorkflowEngine is not installed');

@@ -30,12 +30,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Service\File\FilePropertyRules;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\FilePropertyRules
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\FilePropertyRules::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FilePropertyRulesGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/file-property-rules-golden.json';
@@ -86,9 +88,7 @@ class FilePropertyRulesGoldenTest extends TestCase {
 		];
 	}//end scenarios()
 
-	/**
-	 * @dataProvider cases
-	 */
+	#[DataProvider('cases')]
 	public function testFilePropertyRulesMatchGolden(string $name): void {
 		$recorded = $this->record(config: self::scenarios()[$name]);
 
@@ -116,20 +116,20 @@ class FilePropertyRulesGoldenTest extends TestCase {
 	private function record(array $config): array {
 		$rules = new FilePropertyRules();
 		return [
-			'fileConfigOf' => $this->attempt(fn () => $rules->fileConfigOf($config)),
-			'allowedTypes' => $this->attempt(fn () => $rules->allowedTypes($config)),
-			'maxSizeBytes' => $this->attempt(fn () => $rules->maxSizeBytes($config)),
+			'fileConfigOf' => $this->attemptCall(fn () => $rules->fileConfigOf($config)),
+			'allowedTypes' => $this->attemptCall(fn () => $rules->allowedTypes($config)),
+			'maxSizeBytes' => $this->attemptCall(fn () => $rules->maxSizeBytes($config)),
 		];
 	}//end record()
 
 	/**
 	 * @return array<string, mixed>
 	 */
-	private function attempt(callable $call): array {
+	private function attemptCall(callable $call): array {
 		try {
 			return ['returned' => $call()];
 		} catch (Throwable $e) {
 			return ['threw' => get_class($e) . ': ' . $e->getMessage()];
 		}
-	}//end attempt()
+	}//end attemptCall()
 }//end class

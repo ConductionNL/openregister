@@ -19,6 +19,7 @@
 namespace OCA\OpenRegister\Db\Schema;
 
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\ShaclShapesBodyCheckInterface;
 
 /**
  * Routes one configuration key to the rule that validates or converts its value.
@@ -29,76 +30,6 @@ use OCA\OpenRegister\Db\Schema;
  * @spec exclude schema plumbing moved out of the entity, not a capability of its own
  */
 final class ConfigurationEntryRules {
-	// `objectSlugField` was missing here, so every save and import dropped it
-	// and object slugs could not be switched on outside the database (#4037).
-	private const CONFIG_STRING_FIELDS = ['objectNameField', 'objectDescriptionField', 'objectSummaryField', 'objectImageField', 'objectSlugField'];
-	// `exportable` opts the schema into nextcloud-vue's native Export menu
-	// on an index page (or#4103). Off the allowlist it was dropped without
-	// a log line, so `allowExport: true` on every app page was a no-op.
-	// `staging` and `additionalProperties` are read by FormDestinationValidator
-	// (decision 179): a staging schema is no form destination, and a form
-	// field into an undeclared property is a finding unless the schema opts
-	// into extras. Off this list both were dropped on save, so neither could
-	// ever be declared.
-	// `draftsListed` (decision 216) is read by DraftListLens: false keeps the
-	// caller's own drafts out of the schema's lists by default.
-	// `autoShare` is the schema-level default FilePropertyHandler reads for
-	// every file property. `objectSlugSuffix` (#4037) is read by
-	// ObjectSlugHandler: true appends a UTC date-time suffix to a colliding slug.
-	// `fireEventsOnBulkWrites` is read by BulkWriteEvents: whether a bulk write
-	// runs the save events per row. `orphanCleanup` is read by SaveObject: a removed
-	// reference soft-deletes the child the parent owns. `platformSharing` is read
-	// by PlatformShareGate: true offers the schema's objects for platform sharing.
-// `federatable` is read by ShareGrantor: true lets the schema's objects be shared
-// with another instance (platform-cloud-federation-provider); absent means not.
-	private const CONFIG_BOOL_FIELDS = [
-		'allowFiles',
-		'autoShare',
-		'defaultAutoShare',
-		'exportable',
-		'federatable',
-		'staging',
-		'additionalProperties',
-		'draftsVisible',
-		'draftsListed',
-		'fireEventsOnBulkWrites',
-		'objectSlugSuffix',
-		'orphanCleanup',
-		'platformSharing',
-	];
-	// `implements` + `x-schema-org` carry the cross-app semantic-type
-	// markers (ADR-048); they must round-trip through the configuration
-	// column so SemanticTypeResolver can discover the schema. Their IRI
-	// shape is validated on read by JsonLdContextService::getImplementedTypes.
-	// `handoffContract` is the ADR-051 provider-side binding block
-	// (contract field → own property, per kind URI); its shape is
-	// validated at save time by HandoffContractBindingValidator.
-	// `importSource` is the schema-import provenance block (dialect,
-	// reference, snapshot version, baseline) written by
-	// SchemaImportService and read back by the reimport / update-from-
-	// source endpoint; without it in the allowlist the provenance is
-	// silently dropped on save and the entire update-from-source feature
-	// is dead (the schema reports "not imported from a standard").
-	// `uniqueConstraints` is the declared uniqueness block that
-	// UniqueConstraintEvaluator and UniqueConstraintListener read (named
-	// refuse/report constraints, beside the legacy `unique`). Off this
-	// list every save dropped it in silence and no constraint ever fired.
-	// `autoPublish` is the retired name of `autoShare`. It is kept unvalidated
-	// and never acted on, so FilePropertyHandler can still log the
-	// deprecation warning that names `autoShare`.
-	private const CONFIG_PASS_THROUGH = [
-		'autoPublish',
-		'unique',
-		'uniqueConstraints',
-		'facetCacheTtl',
-		'calendarProvider',
-		'jsonld',
-		'implements',
-		'x-schema-org',
-		'handoffContract',
-		'importSource',
-	];
-
 	/**
 	 * The schema's declared properties, which a write-only path must be rooted at.
 	 *
@@ -121,13 +52,24 @@ final class ConfigurationEntryRules {
 	private readonly VocabularyEntries $vocabulary;
 
 	/**
+	 * The check that a shacl slice body parses, when one is bound.
+	 *
+	 * @var ShaclShapesBodyCheckInterface|null
+	 */
+	private readonly ?ShaclShapesBodyCheckInterface $shapesBodies;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param array|null $properties The schema's declared properties.
+	 * @param array|null             $properties The schema's declared properties.
+	 * @param DeclarationChecks|null $checks     The calendar date and shacl slice body checks, when bound.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
-	public function __construct(?array $properties) {
-		$this->properties = $properties;
-		$this->values = new ConfigurationValueRules();
+	public function __construct(?array $properties, ?DeclarationChecks $checks=null) {
+		$this->properties   = $properties;
+		$this->shapesBodies = $checks?->shapesBodies();
+		$this->values = new ConfigurationValueRules(calendarDates: $checks?->calendarDates());
 		$this->vocabulary = new VocabularyEntries();
 	}//end __construct()
 
@@ -147,12 +89,12 @@ final class ConfigurationEntryRules {
 	 * @return array<int, mixed> The value to store as a one-element list; empty when the key is not stored.
 	 */
 	public function validateConfigurationEntry(int|string $key, mixed $value): array {
-		if (in_array($key, self::CONFIG_STRING_FIELDS, true) === true) {
-			return [$this->values->validateStringConfigValue(key: $key, value: $value)];
+		if (self::isField(kind: 'string', key: $key) === true) {
+			return [$this->values->validateStringConfigValue(key: (string)$key, value: $value)];
 		}
 
 		if ($this->validatesRawConfigurationValue(key: (string)$key, value: $value) === true
-			|| in_array($key, self::CONFIG_PASS_THROUGH, true) === true
+			|| self::isField(kind: 'passThrough', key: $key) === true
 		) {
 			return [$value];
 		}
@@ -171,7 +113,7 @@ final class ConfigurationEntryRules {
 	 * @return bool True when the key is one of these and its value passed.
 	 */
 	private function validatesRawConfigurationValue(string $key, mixed $value): bool {
-		if (in_array($key, self::CONFIG_BOOL_FIELDS, true) === true) {
+		if (self::isField(kind: 'bool', key: $key) === true) {
 			$this->values->validateBoolConfigValue(key: $key, value: $value);
 			return true;
 		}
@@ -186,14 +128,14 @@ final class ConfigurationEntryRules {
 	}//end validatesRawConfigurationValue()
 
 	/**
-	 * Validate the tag, linked-type and mail-template keys, stored as given.
+	 * Validate the tag, linked-type, shacl and mail-template keys, stored as given.
 	 *
 	 * @param string $key   The configuration key.
 	 * @param mixed  $value The value given for that key.
 	 *
-	 * @throws \InvalidArgumentException If the tags, linked types or mail template are invalid.
+	 * @throws \InvalidArgumentException If the tags, linked types, shacl block or mail template are invalid.
 	 *
-	 * @return bool Whether the key is one of these three (its value then passed).
+	 * @return bool Whether the key is one of these four (its value then passed).
 	 */
 	private function validatesShapedConfigurationValue(string $key, mixed $value): bool {
 		if ($key === 'allowedTags') {
@@ -203,6 +145,11 @@ final class ConfigurationEntryRules {
 
 		if ($key === 'linkedTypes') {
 			(new LinkedTypesRule())->validateLinkedTypesValue(value: $value);
+			return true;
+		}
+
+		if ($key === ShaclConfigurationRule::KEY) {
+			(new ShaclConfigurationRule(bodies: $this->shapesBodies))->validate(value: $value);
 			return true;
 		}
 
@@ -247,8 +194,26 @@ final class ConfigurationEntryRules {
 			return $this->draftLifetimeEntry(value: $value);
 		}
 
-		if ($key === 'linkRoles' || $key === 'partyKinds') {
+		if (in_array($key, ['linkRoles', 'partyKinds'], true) === true) {
 			return [$this->validateVocabularyValue(key: $key, value: $value)];
+		}
+
+		return $this->declaredPathOrAnnotationValue(key: $key, value: $value);
+	}//end convertedConfigurationValue()
+
+	/**
+	 * Validate a preview URL template, a write-only path list or any other annotation value.
+	 *
+	 * @param string $key   The configuration key.
+	 * @param mixed  $value The value given for that key.
+	 *
+	 * @throws \InvalidArgumentException If the value is invalid for the key.
+	 *
+	 * @return array<int, mixed> The normalised value as a one-element list; empty when nothing is stored for the key.
+	 */
+	private function declaredPathOrAnnotationValue(string $key, mixed $value): array {
+		if ($key === PreviewUrlTemplate::KEY) {
+			return $this->previewUrlEntry(value: $value);
 		}
 
 		if ($key === Schema::WRITEONLY_PATHS_ANNOTATION) {
@@ -256,7 +221,7 @@ final class ConfigurationEntryRules {
 		}
 
 		return $this->annotationConfigurationValue(key: $key, value: $value);
-	}//end convertedConfigurationValue()
+	}//end declaredPathOrAnnotationValue()
 
 	/**
 	 * The `draftLifetimeDays` value to store, as a one-element list; empty for null, which means the default.
@@ -274,6 +239,26 @@ final class ConfigurationEntryRules {
 
 		return [$this->values->validateDraftLifetimeValue(value: $value)];
 	}//end draftLifetimeEntry()
+
+	/**
+	 * The `previewUrl` template to store, as a one-element list; empty when none is declared.
+	 *
+	 * @param mixed $value Raw value for the key.
+	 *
+	 * @throws \InvalidArgumentException If the value is not a usable URL template.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
+	 */
+	private function previewUrlEntry(mixed $value): array {
+		$template = PreviewUrlTemplate::validated(value: $value);
+		if ($template === null) {
+			return [];
+		}
+
+		return [$template];
+	}//end previewUrlEntry()
 
 	/**
 	 * Validate `linkRoles` or `partyKinds`.
@@ -294,7 +279,7 @@ final class ConfigurationEntryRules {
 	}//end validateVocabularyValue()
 
 	/**
-	 * Keep a declared `x-openregister-*` annotation; record an unknown one.
+	 * Keep a declared `x-openregister` or `x-openregister-*` annotation; record an unknown one.
 	 *
 	 * Declarative annotation extensions round-trip through the configuration
 	 * column; their shape is validated by the dedicated validators (e.g.
@@ -308,15 +293,37 @@ final class ConfigurationEntryRules {
 	 * @return array<int, mixed> The value to store as a one-element list; empty when the key is not stored.
 	 */
 	private function annotationConfigurationValue(string $key, mixed $value): array {
-		if (str_starts_with($key, 'x-openregister-') === false) {
+		// The bare `x-openregister` block (expired-object-sweep's `expiry`) is kept like any declared annotation.
+		if ($key !== 'x-openregister' && str_starts_with($key, 'x-openregister-') === false) {
 			return [];
 		}
 
-		if (in_array($key, AnnotationVocabulary::KEYS, true) === true) {
+		if (in_array($key, AnnotationVocabulary::keys(), true) === true) {
 			return [$value];
 		}
 
 		// Recorded as dropped by ConfigurationValidator.
 		return [];
 	}//end annotationConfigurationValue()
+
+	/**
+	 * Whether a key is one of the stored configuration fields of a kind.
+	 *
+	 * The fields, and why each is stored, are listed in
+	 * configuration-entry-fields.json beside this class, read once per process.
+	 * A field that is not listed there is dropped on save.
+	 *
+	 * @param string     $kind `string`, `bool` or `passThrough`.
+	 * @param int|string $key  The configuration key.
+	 *
+	 * @return bool True when the key is listed under the kind.
+	 */
+	private static function isField(string $kind, int|string $key): bool {
+		static $fields = null;
+		if ($fields === null) {
+			$fields = json_decode((string) file_get_contents(__DIR__.'/configuration-entry-fields.json'), true, 4, JSON_THROW_ON_ERROR);
+		}
+
+		return is_string($key) === true && array_key_exists($key, $fields[$kind]) === true;
+	}//end isField()
 }//end class

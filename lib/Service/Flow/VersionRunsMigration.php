@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Flow;
 /**
  * A request to move every run pinned to one version of a flow onto another.
  *
- * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-runs-can-be-migrated-in-bulk-per-version
+ * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-runs-can-be-migrated-in-bulk-per-version
  */
 final class VersionRunsMigration {
 
@@ -37,7 +37,7 @@ final class VersionRunsMigration {
 	 * @param FlowRunMigrationTarget $target        The version to move onto, why, who asked and one mapping for all of them.
 	 * @param int                    $limit         The batch bound.
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-runs-can-be-migrated-in-bulk-per-version
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-runs-can-be-migrated-in-bulk-per-version
 	 */
 	public function __construct(
 		public readonly string $flowId,

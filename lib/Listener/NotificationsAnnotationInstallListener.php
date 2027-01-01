@@ -59,6 +59,7 @@ final class NotificationsAnnotationInstallListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-5
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$this->installer->handle(event: $event);
 	}//end handle()

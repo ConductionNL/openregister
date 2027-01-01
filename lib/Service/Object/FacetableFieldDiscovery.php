@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Service\Object;
 use Generator;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\PropertySearchProfileInterface;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 use OCA\OpenRegister\Service\Rbac\AggregateVisibility;
 use Psr\Log\LoggerInterface;
 
@@ -139,7 +139,7 @@ final class FacetableFieldDiscovery {
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-facet-discovery-via-facetable-parameter
 	 */
 	private function summarisableProperties(Schema $schema): Generator {
-		foreach ($schema->getProperties() ?? [] as $propertyKey => $property) {
+		foreach ($schema->getProperties() as $propertyKey => $property) {
 			$visibility = new AggregateVisibility(rbac: $this->propertyRbac, logger: $this->logger);
 			if ($visibility->maySummarise(schema: $schema, property: (string)$propertyKey) === false
 				|| ($property['x-openregister-encrypted'] ?? false) === true
@@ -175,6 +175,7 @@ final class FacetableFieldDiscovery {
 
 	/**
 	 * File a described property under the aggregated or non-aggregated fields; one that is not facetable is left out.
+	 * An aggregated date facet offers a monthly histogram by default.
 	 *
 	 * @param array<string, mixed> $fields The fields so far.
 	 * @param array<string, mixed> $facet  The described property with its field and schema id.
@@ -182,6 +183,7 @@ final class FacetableFieldDiscovery {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
+	 * @spec openspec/specs/faceting-configuration/spec.md#scenario-discover-facetable-fields-for-a-single-schema
 	 */
 	private function addField(array $fields, array $facet): array {
 		if ($facet['facetConfig'] === null) {
@@ -196,7 +198,12 @@ final class FacetableFieldDiscovery {
 			return $fields;
 		}
 
-		$fields['object_fields'][$facet['field']] = ['type' => $facet['facetType'], 'title' => $facet['title']] + $shared + $control;
+		$type = ['type' => $facet['facetType']];
+		if ($facet['facetType'] === 'date_histogram') {
+			$type['default_interval'] = 'month';
+		}
+
+		$fields['object_fields'][$facet['field']] = $type + ['title' => $facet['title']] + $shared + $control;
 		return $fields;
 	}//end addField()
 
@@ -269,10 +276,9 @@ final class FacetableFieldDiscovery {
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-facet-discovery-via-facetable-parameter
 	 */
 	private function logFailure(Schema $schema, \Exception $error): void {
-		$schemaId = 'unknown';
-		if (method_exists($schema, 'getId') === true) {
-			$schemaId = $schema->getId();
-		}
+		// Entity getters are magic (__call), so method_exists() was always false
+		// and every failure logged schemaId 'unknown'.
+		$schemaId = ($schema->getId() ?? 'unknown');
 
 		$this->logger->error(
 			message: '[FacetHandler] Failed to get facetable fields from schema properties',

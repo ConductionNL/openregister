@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Controller\Support\SettingsControllerFactory;
 use OCA\OpenRegister\Controller\SettingsController;
@@ -129,6 +129,7 @@ class SettingsControllerGapTest extends TestCase {
 		$result = $this->controller->getVersionInfo();
 
 		$this->assertEquals(200, $result->getStatus());
+		$this->assertSame(['version' => '2.0.0'], $result->getData(), 'the answer is the service payload');
 	}
 
 	/**

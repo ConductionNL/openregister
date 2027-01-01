@@ -124,6 +124,7 @@
 		<EditWorkingCalendarModal
 			:show="editing"
 			:calendar="selected"
+			:initialSla="linkedSla"
 			@close="editing = false"
 			@saved="onSaved" />
 	</SettingsSection>
@@ -138,6 +139,7 @@ import Pencil from 'vue-material-design-icons/Pencil.vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
 import SettingsSection from '../../../components/shared/SettingsSection.vue'
 import EditWorkingCalendarModal from '../../../modals/settings/EditWorkingCalendarModal.vue'
+import { readDeepLink } from '../../../services/termDiagnosticLink.js'
 
 /**
  * Working calendars section.
@@ -161,8 +163,24 @@ import EditWorkingCalendarModal from '../../../modals/settings/EditWorkingCalend
  */
 function fetchCalendars() {
 	return axios.get(
-		generateUrl('/apps/openregister/api/objects/flow-timers/working-calendar'),
+		generateUrl(
+			'/apps/openregister/api/v1/objects/flow-timers/working-calendar',
+		),
 		{ params: { _limit: 100 } },
+	)
+}
+
+/**
+ * The objects API address of a working calendar.
+ *
+ * @param {object} calendar The calendar
+ * @return {string} Its address
+ * @spec openspec/specs/flow-business-timers/spec.md#requirement-only-an-administrator-writes-a-calendar-and-a-referenced-one-cannot-be-deleted
+ */
+function calendarUrl(calendar) {
+	return generateUrl(
+		'/apps/openregister/api/v1/objects/flow-timers/working-calendar/'
+			+ (calendar['@self']?.id || calendar['@self']?.uuid),
 	)
 }
 
@@ -188,20 +206,44 @@ export default {
 			outcome: null,
 			editing: false,
 			selected: null,
+			// The term a deep link asked the "Try a date" panel to start from.
+			linkedSla: null,
 		}
 	},
 
-	mounted() {
-		this.load()
+	async mounted() {
+		await this.load()
+		this.openDeepLink(window.location.search)
 	},
 
 	methods: {
+		/**
+		 * Open the calendar a deep link names, with its term in the "Try a date" panel.
+		 * A link naming a calendar this instance does not have opens nothing.
+		 *
+		 * @param {string} search The page's query string.
+		 * @return {void}
+		 *
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-the-diagnostic-is-reachable-from-the-calendar-admin-page-and-by-deep-link
+		 */
+		openDeepLink(search) {
+			const link = readDeepLink(search)
+			const calendar = link
+				? this.calendars.find((entry) => entry.slug === link.calendar)
+				: null
+			if (!calendar) {
+				return
+			}
+			this.edit(calendar)
+			this.linkedSla = link.sla
+		},
+
 		/**
 		 * Read every working calendar through the objects API.
 		 *
 		 * @return {Promise<void>} Resolves when the list has been read.
 		 *
-		 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-the-objects-api-is-the-public-api-of-the-calendar
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-the-objects-api-is-the-public-api-of-the-calendar
 		 */
 		async load() {
 			this.loading = true
@@ -225,7 +267,7 @@ export default {
 		 * @param {object} calendar One calendar.
 		 * @return {string} The label.
 		 *
-		 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
 		 */
 		weekLabel(calendar) {
 			const names = [
@@ -250,10 +292,11 @@ export default {
 		 * @param {object|null} calendar The calendar, or null to create.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
 		 */
 		edit(calendar) {
 			this.selected = calendar
+			this.linkedSla = null
 			this.editing = true
 		},
 
@@ -263,7 +306,7 @@ export default {
 		 *
 		 * @return {Promise<void>} Resolves when the list has been re-read.
 		 *
-		 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
 		 */
 		async onSaved() {
 			this.editing = false
@@ -283,40 +326,38 @@ export default {
 		 * @param {object} calendar The calendar to delete.
 		 * @return {Promise<void>} Resolves when the delete has been attempted.
 		 *
-		 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-only-an-administrator-writes-a-calendar-and-a-referenced-one-cannot-be-deleted
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-only-an-administrator-writes-a-calendar-and-a-referenced-one-cannot-be-deleted
 		 */
 		async remove(calendar) {
 			this.busy = calendar.slug
 			this.outcome = null
-
 			try {
-				await axios.delete(
-					generateUrl(
-						'/apps/openregister/api/objects/flow-timers/working-calendar/'
-							+ (calendar['@self']?.id || calendar['@self']?.uuid),
-					),
-				)
-				this.outcome = {
-					ok: true,
-					message: this.t('openregister', 'The calendar was deleted.'),
-				}
+				await axios.delete(calendarUrl(calendar))
+				const deleted = this.t('openregister', 'The calendar was deleted.')
+				this.outcome = { ok: true, message: deleted }
 				await this.load()
 			} catch (error) {
-				// The refusal names the timers that keep this calendar alive.
-				// Replacing it with "could not delete" would remove the only
-				// information the reader needs to act.
-				this.outcome = {
-					ok: false,
-					message:
-						error.response?.data?.error
-						|| this.t(
-							'openregister',
-							'The calendar could not be deleted.',
-						),
-				}
+				this.outcome = { ok: false, message: this.deleteRefusal(error) }
 			} finally {
 				this.busy = ''
 			}
+		},
+
+		/**
+		 * Why a delete failed. The refusal names the timers that keep the
+		 * calendar alive; replacing it with "could not delete" would remove the
+		 * only information the reader needs to act.
+		 *
+		 * @param {Error} error The failed request.
+		 * @return {string} The message to show.
+		 *
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-only-an-administrator-writes-a-calendar-and-a-referenced-one-cannot-be-deleted
+		 */
+		deleteRefusal(error) {
+			return (
+				error.response?.data?.error
+				|| this.t('openregister', 'The calendar could not be deleted.')
+			)
 		},
 	},
 }

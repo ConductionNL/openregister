@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
-use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\ProcessesServiceBindings;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Dmn\DecisionTableValidator;
 use OCA\OpenRegister\Service\Dmn\DecisionTableValidatorInterface;
@@ -30,14 +30,13 @@ use OCA\OpenRegister\Service\Vocabulary\CodedValueGuard;
 use OCA\OpenRegister\Service\Vocabulary\CodedValueGuardInterface;
 use OCA\OpenRegister\Service\Vocabulary\ConceptShapeGuard;
 use OCA\OpenRegister\Service\Vocabulary\ConceptShapeGuardInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class C08ValidationInterfaceBindingsTest extends TestCase {
 
 	/**
@@ -55,7 +54,7 @@ final class C08ValidationInterfaceBindingsTest extends TestCase {
 	private const CLASSES = [
 		CodedValueGuard::class => [CodedValueGuardInterface::class, CoreServiceBindings::class],
 		ConceptShapeGuard::class => [ConceptShapeGuardInterface::class, CoreServiceBindings::class],
-		DecisionTableValidator::class => [DecisionTableValidatorInterface::class, ContractBindings::class],
+		DecisionTableValidator::class => [DecisionTableValidatorInterface::class, ProcessesServiceBindings::class],
 	];
 
 	/**
@@ -107,7 +106,7 @@ final class C08ValidationInterfaceBindingsTest extends TestCase {
 	#[DataProvider('classes')]
 	public function testTheInterfaceIsBound(string $class): void {
 		[$contract, $registrar] = self::CLASSES[$class];
-		$bindings = constant($registrar . '::BINDINGS');
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
 		$this->assertArrayHasKey($contract, $bindings);
 		$this->assertSame($class, $bindings[$contract]);
 	}//end testTheInterfaceIsBound()

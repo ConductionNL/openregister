@@ -1,4 +1,4 @@
-/**
+/*!
  * The explore schema modal's analysis results as rendered: the issues and
  * recommendations of an existing property, its sample values, the filters,
  * the pagination and the selection footer.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import ExploreSchema from './ExploreSchema.vue'
 
@@ -51,7 +52,12 @@ const EXISTING = {
 	improvement_status: 'existing',
 	issues: ['type_mismatch', 'missing_max_length', 'missing_enum', 'unheard_of'],
 	suggestions: [
-		{ field: 'maxLength', current: 'none', recommended: '255', description: 'Cap the length' },
+		{
+			field: 'maxLength',
+			current: 'none',
+			recommended: '255',
+			description: 'Cap the length',
+		},
 	],
 	examples: [null, { a: 1 }, 'abcdefghijklmnopqrstuvwxyz', 42],
 	type_variations: ['string', 'integer'],
@@ -75,7 +81,10 @@ function analysisOf(suggestions) {
 	return {
 		total_objects: 12,
 		analysis_date: '2026-01-02T03:04:05Z',
-		analysis_summary: { new_properties_count: 1, existing_properties_improvements: 1 },
+		analysis_summary: {
+			new_properties_count: 1,
+			existing_properties_improvements: 1,
+		},
 		suggestions,
 	}
 }
@@ -87,14 +96,27 @@ function analysisOf(suggestions) {
  * @return {Promise<object>} The wrapper
  */
 async function dialog(analysis = analysisOf([NEW, EXISTING])) {
-	global.fetch = jest.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve(analysis) }))
+	global.fetch = jest.fn(() =>
+		Promise.resolve({ ok: true, json: () => Promise.resolve(analysis) }),
+	)
 	const { translate: t, translatePlural: n } = jest.requireMock('@nextcloud/l10n')
 	const stores = jest.requireMock('../../store/store.js')
-	const SchemaStatsBlock = jest.requireMock('../../components/SchemaStatsBlock.vue').default
-	const bindings = { ...ExploreSchema.components, ...stores, SchemaStatsBlock, t, n }
-	const wrapper = mount({ ...ExploreSchema, setup: () => bindings }, {
-		global: { config: { warnHandler: () => {} } },
-	})
+	const SchemaStatsBlock = jest.requireMock(
+		'../../components/SchemaStatsBlock.vue',
+	).default
+	const bindings = {
+		...ExploreSchema.components,
+		...stores,
+		SchemaStatsBlock,
+		t,
+		n,
+	}
+	const wrapper = mount(
+		{ ...ExploreSchema, setup: () => bindings },
+		{
+			global: { config: { warnHandler: () => {} } },
+		},
+	)
 	await wrapper.vm.startAnalysis()
 	await flushPromises()
 	return wrapper
@@ -108,7 +130,9 @@ async function dialog(analysis = analysisOf([NEW, EXISTING])) {
  * @return {Array<string>} The texts
  */
 function texts(wrapper, selector) {
-	return wrapper.findAll(selector).map((el) => el.text().replace(/\s+/g, ' ').trim())
+	return wrapper
+		.findAll(selector)
+		.map((el) => el.text().replace(/\s+/g, ' ').trim())
 }
 
 /**
@@ -144,27 +168,47 @@ describe('ExploreSchema existing property details', () => {
 	it('lists one labelled, described issue per detected issue', async () => {
 		const wrapper = await dialog()
 		const items = wrapper.findAll('.improvement-details .issue-item')
-		expect(items.map((item) => [
-			item.find('.issue-badge').classes(),
-			item.find('.issue-badge').text(),
-			item.find('.issue-description').text(),
-		])).toEqual([
-			[['issue-badge', 'issue-type'], 't:Type Issue', 't:Data type does not match observed values'],
-			[['issue-badge', 'issue-constraint'], 't:Constraint Issue', 't:Maximum length constraint is missing'],
-			[['issue-badge', 'issue-enum'], 't:Enum Issue', 't:Enum constraint is missing'],
-			[['issue-badge', 'issue-general'], 't:General Issue', 't:Property can be improved'],
+		expect(
+			items.map((item) => [
+				item.find('.issue-badge').classes(),
+				item.find('.issue-badge').text(),
+				item.find('.issue-description').text(),
+			]),
+		).toEqual([
+			[
+				['issue-badge', 'issue-type'],
+				't:Type issue',
+				't:Data type does not match observed values',
+			],
+			[
+				['issue-badge', 'issue-constraint'],
+				't:Constraint issue',
+				't:Maximum length constraint is missing',
+			],
+			[
+				['issue-badge', 'issue-enum'],
+				't:Enum issue',
+				't:Enum constraint is missing',
+			],
+			[
+				['issue-badge', 'issue-general'],
+				't:General issue',
+				't:Property can be improved',
+			],
 		])
 	})
 
 	it('shows each recommendation as field, current and recommended value', async () => {
 		const wrapper = await dialog()
 		const items = wrapper.findAll('.suggestions-list .suggestion-item')
-		expect(items.map((item) => [
-			item.find('.suggestion-field').text(),
-			item.find('.current').text(),
-			item.find('.recommended').text(),
-			item.find('.suggestion-desc').text(),
-		])).toEqual([['maxLength:', 'none', '255', 'Cap the length']])
+		expect(
+			items.map((item) => [
+				item.find('.suggestion-field').text(),
+				item.find('.current').text(),
+				item.find('.recommended').text(),
+				item.find('.suggestion-desc').text(),
+			]),
+		).toEqual([['maxLength:', 'none', '255', 'Cap the length']])
 	})
 
 	it('shows no issue section for a new property', async () => {
@@ -203,7 +247,10 @@ describe('ExploreSchema existing property details', () => {
 		toggle.vm.$attrs['onUpdate:modelValue'](true)
 		await flushPromises()
 		expect(wrapper.vm.selectedProperties).toEqual(['name'])
-		expect(wrapper.vm.selectedPropertiesConfig.name).toMatchObject({ type: 'string', title: 'name' })
+		expect(wrapper.vm.selectedPropertiesConfig.name).toMatchObject({
+			type: 'string',
+			title: 'name',
+		})
 		toggle.vm.$attrs['onUpdate:modelValue'](false)
 		await flushPromises()
 		expect(wrapper.vm.selectedProperties).toEqual([])
@@ -221,8 +268,10 @@ describe('ExploreSchema result filters', () => {
 	 */
 	function filter(wrapper, index) {
 		return wrapper
-			.findAll('.property-filters .filter-section')[index]
-			.findAllComponents({ name: index === 0 ? 'NcTextField' : 'NcSelect' })[0]
+			.findAll('.property-filters .filter-section')
+			[index].findAllComponents({
+				name: index === 0 ? 'NcTextField' : 'NcSelect',
+			})[0]
 	}
 
 	it('narrows the cards by a case-insensitive name search', async () => {
@@ -270,7 +319,12 @@ describe('ExploreSchema pagination', () => {
 	it('pages the cards, ten at a time', async () => {
 		const wrapper = await dialog(analysisOf(many))
 		const pagination = wrapper.findComponent({ name: 'PaginationComponent' })
-		expect(pagination.vm.$attrs).toMatchObject({ currentPage: 1, totalPages: 2, totalItems: 12, currentPageSize: 10 })
+		expect(pagination.vm.$attrs).toMatchObject({
+			currentPage: 1,
+			totalPages: 2,
+			totalItems: 12,
+			currentPageSize: 10,
+		})
 		expect(wrapper.findAll('.property-card')).toHaveLength(10)
 		pagination.vm.$attrs.onPageChanged(2)
 		await flushPromises()
@@ -313,7 +367,7 @@ describe('ExploreSchema selection footer', () => {
 		await flushPromises()
 		const titleConfig = wrapper.vm.selectedPropertiesConfig.title
 		delete wrapper.vm.selectedPropertiesConfig.name
-		button(wrapper, 'Select All').vm.$attrs.onClick()
+		button(wrapper, 'Select all').vm.$attrs.onClick()
 		await flushPromises()
 		expect(wrapper.vm.selectedProperties).toEqual(['title', 'name'])
 		expect(wrapper.vm.selectedPropertiesConfig.title).toBe(titleConfig)
@@ -330,7 +384,7 @@ describe('ExploreSchema selection footer', () => {
 		const wrapper = await dialog()
 		wrapper.vm.togglePropertySelection('title')
 		await flushPromises()
-		button(wrapper, 'Clear Selection').vm.$attrs.onClick()
+		button(wrapper, 'Clear selection').vm.$attrs.onClick()
 		await flushPromises()
 		expect(wrapper.vm.selectedProperties).toEqual([])
 		expect(wrapper.vm.selectedPropertiesConfig).toEqual({})
@@ -343,17 +397,20 @@ describe('ExploreSchema selection footer', () => {
 			const wrapper = await dialog()
 			wrapper.vm.togglePropertySelection('title')
 			await flushPromises()
-			global.fetch = jest.fn(() => Promise.resolve({
-				ok: true,
-				json: () => Promise.resolve({ schema: { id: 7, title: 'Updated' } }),
-			}))
-			const apply = button(wrapper, 'Apply Changes')
+			global.fetch = jest.fn(() =>
+				Promise.resolve({
+					ok: true,
+					json: () =>
+						Promise.resolve({ schema: { id: 7, title: 'Updated' } }),
+				}),
+			)
+			const apply = button(wrapper, 'Apply changes')
 			expect(apply.vm.$attrs.disabled).toBe(false)
 			await apply.vm.$attrs.onClick()
 			await flushPromises()
 			expect(global.fetch).toHaveBeenCalledTimes(1)
 			expect(global.fetch.mock.calls[0][0]).toBe(
-				'/index.php/apps/openregister/api/schemas/7/update-from-exploration',
+				'/index.php/apps/openregister/api/v1/schemas/7/update-from-exploration',
 			)
 			expect(JSON.parse(global.fetch.mock.calls[0][1].body)).toEqual({
 				properties: {
@@ -366,10 +423,17 @@ describe('ExploreSchema selection footer', () => {
 					},
 				},
 			})
-			const { navigationStore, schemaStore } = jest.requireMock('../../store/store.js')
-			expect(schemaStore.setSchemaItem).toHaveBeenCalledWith({ id: 7, title: 'Updated' })
+			const { navigationStore, schemaStore } = jest.requireMock(
+				'../../store/store.js',
+			)
+			expect(schemaStore.setSchemaItem).toHaveBeenCalledWith({
+				id: 7,
+				title: 'Updated',
+			})
 			expect(schemaStore.refreshSchemaList).toHaveBeenCalledTimes(1)
-			expect(wrapper.text()).toContain('Schema successfully updated with 1 properties')
+			expect(wrapper.text()).toContain(
+				'Schema successfully updated. t:Properties: 1',
+			)
 			expect(navigationStore.setDialog).not.toHaveBeenCalled()
 			jest.advanceTimersByTime(2000)
 			expect(navigationStore.setDialog).toHaveBeenCalledWith(false)

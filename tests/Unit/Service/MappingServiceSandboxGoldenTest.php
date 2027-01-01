@@ -32,6 +32,8 @@ use OCA\OpenRegister\Twig\MappingExtension;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionProperty;
@@ -44,32 +46,35 @@ use Twig\TwigFunction;
 
 /**
  * Pins what the mapping engine allows and refuses, and how it caches.
- *
- * @covers \OCA\OpenRegister\Service\MappingService
- * @uses \OCA\OpenRegister\Db\Mapping
- * @uses \OCA\OpenRegister\Db\Mapping\MappingSlug
- * @uses \OCA\OpenRegister\Db\SubjectExport
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Service\MappingKeyRewrite
- * @uses \OCA\OpenRegister\Service\MappingTwigSandbox
- * @uses \OCA\OpenRegister\Twig\MappingExtension
- * @uses \OCA\OpenRegister\Twig\MappingRuntimeLoader
- * @uses \OCA\OpenRegister\Twig\MappingTwigInstaller
- * @uses \OCA\OpenRegister\Service\RegisterMappingFunctionsEvent
  */
+#[CoversClass(\OCA\OpenRegister\Service\MappingService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Mapping::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Mapping\MappingSlug::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SubjectExport::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MappingKeyRewrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MappingTwigSandbox::class)]
+#[UsesClass(\OCA\OpenRegister\Twig\MappingExtension::class)]
+#[UsesClass(\OCA\OpenRegister\Twig\MappingRuntimeLoader::class)]
+#[UsesClass(\OCA\OpenRegister\Twig\MappingTwigInstaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterMappingFunctionsEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MappingRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 class MappingServiceSandboxGoldenTest extends TestCase {
 
 	private const TAGS = ['apply', 'for', 'if', 'set'];
 
 	private const FILTERS = [
-		'abs', 'b64dec', 'b64enc', 'date', 'date_modify', 'default', 'escape', 'first', 'format', 'join',
-		'json_decode', 'json_encode', 'keys', 'last', 'length', 'lower', 'merge', 'number_format', 'raw',
-		'replace', 'round', 'slice', 'split', 'trim', 'upper', 'zgw_enum', 'zgw_enum_reverse', 'zgw_extract_uuid',
+		'abs', 'b64dec', 'b64enc', 'column', 'date', 'date_modify', 'default', 'escape', 'filter', 'first', 'format', 'join',
+		'json_decode', 'json_encode', 'keys', 'last', 'length', 'lower', 'map', 'merge', 'number_format', 'raw',
+		'reduce', 'replace', 'round', 'slice', 'sort', 'split', 'trim', 'upper', 'url_encode',
+		'zgw_enum', 'zgw_enum_reverse', 'zgw_extract_uuid',
 	];
 
 	private const FUNCTIONS = [
-		'b64dec', 'b64enc', 'createSlug', 'executeMapping', 'generateUuid', 'getFileContents', 'getFiles',
-		'jsonDecode', 'json_decode', 'max', 'min', 'range', 'zgwEnum', 'zgwEnumReverse', 'zgwExtractUuid',
+		'__mapping_value', 'attribute', 'b64dec', 'b64enc', 'createSlug', 'executeMapping', 'fail', 'generateUuid', 'getFileContents',
+		'getFiles', 'jsonDecode', 'json_decode', 'max', 'min', 'range', 'structured', 'zgwEnum', 'zgwEnumReverse',
+		'zgwExtractUuid',
 	];
 
 	private function service(?IEventDispatcher $events = null, ?ICacheFactory $factory = null, ?LoggerInterface $logger = null): MappingService {
@@ -87,8 +92,7 @@ class MappingServiceSandboxGoldenTest extends TestCase {
 	}
 
 	private function twig(MappingService $service): Environment {
-		$prop = new ReflectionProperty(MappingService::class, 'twig');
-		return $prop->getValue($service);
+		return (new \ReflectionMethod(MappingService::class, 'twig'))->invoke($service);
 	}
 
 	private function policyList(SecurityPolicy $policy, string $name): array {
@@ -135,6 +139,51 @@ class MappingServiceSandboxGoldenTest extends TestCase {
 		}
 	}
 
+	/**
+	 * Each name added for Integriq's connector sets renders on plain data.
+	 *
+	 * @return void
+	 */
+	public function testIntegriqFiltersAndAttributeRender(): void {
+		$service = $this->service();
+		$rows    = ['v' => [['n' => 'b', 'k' => 2], ['n' => 'a', 'k' => 1], ['n' => 'c', 'k' => 3]]];
+
+		$this->assertSame('b,c', $this->render($service, '{{ v|filter(r => r.k > 1)|map(r => r.n)|join(",") }}', $rows));
+		$this->assertSame('6', $this->render($service, '{{ v|reduce((c, r) => c + r.k, 0) }}', $rows));
+		$this->assertSame('a,b,c', $this->render($service, '{{ v|sort((x, y) => x.n <=> y.n)|column("n")|join(",") }}', $rows));
+		$this->assertSame('a%20b%26c', $this->render($service, '{{ v|url_encode }}', ['v' => 'a b&c']));
+		$this->assertSame('42', $this->render($service, '{{ attribute(v, key) }}', ['v' => ['id' => 42], 'key' => 'id']));
+	}
+
+	/**
+	 * The callable filters refuse a string callable, and attribute() reaches no object method.
+	 *
+	 * The negative control for the test above: allowing the filters must not
+	 * let a template call a PHP function by name, and attribute() must not get
+	 * round the policy's empty method list.
+	 *
+	 * @return void
+	 */
+	public function testTheAddedNamesReachNoCode(): void {
+		$service = $this->service();
+
+		foreach (['filter', 'map', 'sort'] as $filter) {
+			try {
+				$this->render($service, '{{ v|' . $filter . '("system")|join }}', ['v' => ['id']]);
+				$this->fail($filter . ' accepted a string callable');
+			} catch (\Exception $e) {
+				$this->assertStringContainsString('must be a Closure in sandbox mode', $e->getMessage(), $filter);
+			}
+		}
+
+		try {
+			$this->render($service, '{{ attribute(v, "getUid") }}', ['v' => new \ArrayObject(['x' => 1])]);
+			$this->fail('attribute() called a method on an object');
+		} catch (\Exception $e) {
+			$this->assertMatchesRegularExpression('/not allowed/', $e->getMessage());
+		}
+	}
+
 	public function testRefusedTagFails(): void {
 		$this->expectException(\Exception::class);
 		$this->expectExceptionMessageMatches('/Tag "macro" is not allowed/');
@@ -154,6 +203,72 @@ class MappingServiceSandboxGoldenTest extends TestCase {
 
 		$this->assertSame('from-app', $this->render($service, '{{ contributed() }}'));
 		$this->assertContains('contributed', $this->policyList($policy, 'allowedFunctions'));
+	}
+
+	/**
+	 * An app that registers `max` does not replace Twig's own `max`.
+	 *
+	 * The engine's names are reserved under the owner `openregister` before any
+	 * app contributes, so the app's function is refused as a clash and the
+	 * mapping still computes a maximum.
+	 *
+	 * @spec openspec/specs/flow-mapping/spec.md#scenario-an-app-cannot-replace-a-built-in-function
+	 *
+	 * @return void
+	 */
+	public function testAnAppCannotReplaceTheBuiltInMax(): void {
+		$clashes = null;
+		$events  = $this->createMock(IEventDispatcher::class);
+		$events->method('dispatchTyped')->willReturnCallback(
+			static function (RegisterMappingFunctionsEvent $event) use (&$clashes): void {
+				$event->registerFunction(new TwigFunction('max', static fn (): string => 'hijacked'), 'someapp');
+				$clashes = $event->getClashes();
+			}
+		);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			$this->logicalAnd($this->stringContains('"max"'), $this->stringContains('openregister, someapp')),
+			$this->anything()
+		);
+
+		$service = $this->service($events, null, $logger);
+
+		$this->assertSame('5', $this->render($service, '{{ max(1, 5) }}'));
+		$this->assertSame(['max' => ['openregister', 'someapp']], $clashes);
+	}
+
+	/**
+	 * @spec openspec/specs/flow-mapping/spec.md#scenario-two-apps-register-the-same-name
+	 */
+	public function testTwoAppsRegisteringOneNameKeepTheFirstAndAWarningNamesBoth(): void {
+		$clashes = null;
+		$events  = $this->createMock(IEventDispatcher::class);
+		$events->method('dispatchTyped')->willReturnCallback(
+			static function (RegisterMappingFunctionsEvent $event) use (&$clashes): void {
+				$event->registerFunction(new TwigFunction('twice', static fn (): string => 'first'), 'first');
+				$event->registerFunction(new TwigFunction('twice', static fn (): string => 'second'), 'second');
+				$clashes = $event->getClashes();
+			}
+		);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			$this->logicalAnd($this->stringContains('"twice"'), $this->stringContains('first, second')),
+			$this->anything()
+		);
+
+		$service = $this->service($events, null, $logger);
+
+		$this->assertSame('first', $this->render($service, '{{ twice() }}'));
+		$this->assertSame(['twice' => ['first', 'second']], $clashes);
+	}
+
+	public function testConstructionDispatchesNothing(): void {
+		// A contributor that resolves services depending on MappingService (integriq) recursed
+		// forever when the event fired from the constructor; it fires on first render instead.
+		$events = $this->createMock(IEventDispatcher::class);
+		$events->expects($this->never())->method('dispatchTyped');
+		$events->expects($this->never())->method('dispatch');
+		$this->service($events);
 	}
 
 	public function testThrowingContributorIsLoggedAndIgnored(): void {

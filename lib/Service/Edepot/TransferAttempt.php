@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+ * @spec openspec/specs/edepot-durable-retry/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCA\OpenRegister\Service\Edepot\Transport\TransportInterface;
  * the transfer list as the attempt changes it and the objects the attempt
  * (re)sends, so the steps of the attempt take the run instead of both.
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+ * @spec openspec/specs/edepot-durable-retry/spec.md
  */
 final class TransferAttempt {
 
@@ -84,7 +84,7 @@ final class TransferAttempt {
 	 *
 	 * @return array<string,mixed> The transfer list with the appended attempt.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 * @spec openspec/specs/edepot-durable-retry/spec.md
 	 *   (Requirement: Append-only attempt records)
 	 */
 	public function recordOutcome(string $outcome, ?string $error): array {
@@ -93,16 +93,34 @@ final class TransferAttempt {
 			$attempts = [];
 		}
 
-		$attempts[] = [
-			'attempt' => $this->number,
-			'timestamp' => (new DateTime())->format('c'),
-			'transport' => $this->transportName(),
-			'outcome' => $outcome,
-			'error' => $error,
-		];
+		$attempts[] = $this->attemptRecord(outcome: $outcome, error: $error);
 
 		$this->transferList['attempts'] = $attempts;
 
 		return $this->transferList;
 	}//end recordOutcome()
+
+	/**
+	 * This attempt as the list records it: number, time, transport, outcome and any error.
+	 *
+	 * @param string      $outcome The outcome.
+	 * @param string|null $error   The error, or null when the attempt succeeded.
+	 *
+	 * @return array<string, mixed> The attempt record.
+	 */
+	private function attemptRecord(string $outcome, ?string $error): array {
+		$record = [
+			'attempt' => $this->number,
+			'timestamp' => (new DateTime())->format('c'),
+			'transport' => $this->transportName(),
+			'outcome' => $outcome,
+		];
+		// The schema stores the error as a string; a successful attempt has none, and a null
+		// there failed validation, so the completed attempt was never written.
+		if ($error !== null) {
+			$record['error'] = $error;
+		}
+
+		return $record;
+	}//end attemptRecord()
 }//end class

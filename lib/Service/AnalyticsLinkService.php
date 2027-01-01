@@ -110,12 +110,12 @@ class AnalyticsLinkService implements AnalyticsLinkServiceInterface {
 	 * Constructor.
 	 *
 	 * @param AnalyticsLinkMapperInterface $analyticsLinkMapper Persistence for link rows.
-	 * @param LinkServiceRuntime $runtime Whether the app is enabled, the current user, and the logger.
+	 * @param LinkServiceRuntimeInterface $runtime Whether the app is enabled, the current user, and the logger.
 	 * @param ContainerInterface $container App container NC Analytics' ReportService is resolved from.
 	 */
 	public function __construct(
 		private readonly AnalyticsLinkMapperInterface $analyticsLinkMapper,
-		private readonly LinkServiceRuntime $runtime,
+		private readonly LinkServiceRuntimeInterface $runtime,
 		private readonly ContainerInterface $container,
 	) {
 	}//end __construct()
@@ -125,25 +125,10 @@ class AnalyticsLinkService implements AnalyticsLinkServiceInterface {
 	 *
 	 * @return bool
 	 */
+	#[\Override]
 	public function isAnalyticsAvailable(): bool {
 		return $this->runtime->appManager()->isEnabledForUser(self::REQUIRED_APP);
 	}//end isAnalyticsAvailable()
-
-	/**
-	 * Active session UID, or throw if no user is logged in.
-	 *
-	 * @return string The user id.
-	 *
-	 * @throws Exception When there is no active user.
-	 */
-	private function requireUid(): string {
-		$user = $this->runtime->userSession()->getUser();
-		if ($user === null) {
-			throw new Exception('No user logged in', 401);
-		}
-
-		return $user->getUID();
-	}//end requireUid()
 
 	/**
 	 * Lazily resolve NC Analytics' ReportService behind a class_exists
@@ -188,8 +173,9 @@ class AnalyticsLinkService implements AnalyticsLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function linkReport(LinkTarget $target, int $reportId): AnalyticsLink {
-		$uid = $this->requireUid();
+		$uid = $this->runtime->requireUid();
 		$this->assertReportLinkable(target: $target, reportId: $reportId);
 
 		$info = $this->fetchReportInfo(reportId: $reportId);
@@ -239,8 +225,9 @@ class AnalyticsLinkService implements AnalyticsLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function createAndLinkReport(LinkTarget $target, AnalyticsReportDraft $draft): AnalyticsLink {
-		$uid = $this->requireUid();
+		$uid = $this->runtime->requireUid();
 
 		$name = trim($draft->name);
 		if ($name === '') {
@@ -333,8 +320,9 @@ class AnalyticsLinkService implements AnalyticsLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function unlinkReport(string $objectUuid, int $reportId): void {
-		$this->requireUid();
+		$this->runtime->requireUid();
 
 		$deleted = $this->analyticsLinkMapper->deleteByObjectAndReport($objectUuid, $reportId);
 		if ($deleted === 0) {
@@ -355,6 +343,7 @@ class AnalyticsLinkService implements AnalyticsLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function getLinkedReports(string $objectUuid): array {
 		$links = $this->analyticsLinkMapper->findByObjectUuid($objectUuid);
 		$available = $this->isAnalyticsAvailable();
@@ -386,6 +375,7 @@ class AnalyticsLinkService implements AnalyticsLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function getAvailableReports(?string $search = null): array {
 		$reports = $this->indexReports();
 		$needle = $this->needleOf(search: $search);

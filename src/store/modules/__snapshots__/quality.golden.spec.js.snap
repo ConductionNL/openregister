@@ -8,7 +8,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a apiE
       "patch": [],
       "post": [
         [
-          "/index.php/apps/openregister/api/objects/survivorship/i/override",
+          "/index.php/apps/openregister/api/v1/objects/survivorship/i/override",
           {
             "attribute": "attr",
             "clear": true,
@@ -51,13 +51,13 @@ exports[`quality store actions (golden) matches the recorded behaviour on a apiE
     },
     "thrown": "transport",
   },
-  "executeMerge(["a","b","why"])": {
+  "executeMerge([{"from":"a","into":"b","reason":"why"}])": {
     "calls": {
       "get": [],
       "patch": [],
       "post": [
         [
-          "/index.php/apps/openregister/api/objects/merge/execute",
+          "/index.php/apps/openregister/api/v1/objects/merge/execute",
           {
             "from": "a",
             "into": "b",
@@ -101,7 +101,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a apiE
     },
     "thrown": "transport",
   },
-  "fetchDuplicates(["","s"])": {
+  "fetchDuplicates([{"register":"","schema":"s"}])": {
     "calls": {
       "get": [],
       "patch": [],
@@ -140,11 +140,11 @@ exports[`quality store actions (golden) matches the recorded behaviour on a apiE
       "webhooks": [],
     },
   },
-  "fetchDuplicates(["r 1","s/2",{"limit":3,"offset":0,"threshold":0.8}])": {
+  "fetchDuplicates([{"register":"r 1","schema":"s/2"},{"limit":3,"offset":0,"threshold":0.8}])": {
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/duplicates/r%201/s%2F2",
+          "/index.php/apps/openregister/api/v1/objects/duplicates/r%201/s%2F2",
           {
             "params": {
               "limit": 3,
@@ -192,11 +192,11 @@ exports[`quality store actions (golden) matches the recorded behaviour on a apiE
     },
     "thrown": "transport",
   },
-  "fetchDuplicates(["r","s"])": {
+  "fetchDuplicates([{"register":"r","schema":"s"}])": {
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/duplicates/r/s",
+          "/index.php/apps/openregister/api/v1/objects/duplicates/r/s",
           {
             "params": {
               "limit": 20,
@@ -243,7 +243,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a apiE
     },
     "thrown": "transport",
   },
-  "fetchGoldenRecord(["r","s",""])": {
+  "fetchGoldenRecord([{"register":"r","schema":"s","id":""}])": {
     "calls": {
       "get": [],
       "patch": [],
@@ -279,11 +279,11 @@ exports[`quality store actions (golden) matches the recorded behaviour on a apiE
       "webhooks": [],
     },
   },
-  "fetchGoldenRecord(["r","s","i"])": {
+  "fetchGoldenRecord([{"register":"r","schema":"s","id":"i"}])": {
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/r/s/i",
+          "/index.php/apps/openregister/api/v1/objects/r/s/i",
         ],
       ],
       "patch": [],
@@ -324,11 +324,11 @@ exports[`quality store actions (golden) matches the recorded behaviour on a apiE
     },
     "thrown": "transport",
   },
-  "fetchLowQualityObjects(["r 1","s/2",{"limit":3,"offset":4,"qualityStatus":"low"}])": {
+  "fetchLowQualityObjects([{"register":"r 1","schema":"s/2"},{"limit":3,"offset":4,"qualityStatus":"low"}])": {
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/quality/r%201/s%2F2",
+          "/index.php/apps/openregister/api/v1/objects/quality/r%201/s%2F2",
           {
             "params": {
               "limit": 3,
@@ -376,7 +376,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a apiE
     },
     "thrown": "transport",
   },
-  "fetchLowQualityObjects(["r",""])": {
+  "fetchLowQualityObjects([{"register":"r","schema":""}])": {
     "calls": {
       "get": [],
       "patch": [],
@@ -415,11 +415,11 @@ exports[`quality store actions (golden) matches the recorded behaviour on a apiE
       "webhooks": [],
     },
   },
-  "fetchLowQualityObjects(["r","s"])": {
+  "fetchLowQualityObjects([{"register":"r","schema":"s"}])": {
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/quality/r/s",
+          "/index.php/apps/openregister/api/v1/objects/quality/r/s",
           {
             "params": {
               "limit": 20,
@@ -466,7 +466,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a apiE
     },
     "thrown": "transport",
   },
-  "fetchMasterEntities(["r",""])": {
+  "fetchMasterEntities([{"register":"r","schema":""}])": {
     "calls": {
       "get": [],
       "patch": [],
@@ -505,11 +505,11 @@ exports[`quality store actions (golden) matches the recorded behaviour on a apiE
       "webhooks": [],
     },
   },
-  "fetchMasterEntities(["r","s",{"limit":2}])": {
+  "fetchMasterEntities([{"register":"r","schema":"s"},{"limit":2}])": {
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/r/s",
+          "/index.php/apps/openregister/api/v1/objects/r/s",
           {
             "params": {
               "limit": 2,
@@ -595,7 +595,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a apiE
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/survivorship/i/sources",
+          "/index.php/apps/openregister/api/v1/objects/survivorship/i/sources",
         ],
       ],
       "patch": [],
@@ -640,7 +640,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a apiE
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/merge-operation/mergeOperation",
+          "/index.php/apps/openregister/api/v1/objects/merge-operation/mergeOperation",
           {
             "params": {
               "_limit": 20,
@@ -691,7 +691,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a apiE
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/merge-operation/mergeOperation",
+          "/index.php/apps/openregister/api/v1/objects/merge-operation/mergeOperation",
           {
             "params": {
               "_limit": 2,
@@ -778,7 +778,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a apiE
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/quality/r/s/stats",
+          "/index.php/apps/openregister/api/v1/objects/quality/r/s/stats",
         ],
       ],
       "patch": [],
@@ -823,7 +823,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a apiE
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/registers",
+          "/index.php/apps/openregister/api/v1/registers",
           {
             "params": {
               "_extend[]": "schemas",
@@ -909,7 +909,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a apiE
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/registers/5/schemas",
+          "/index.php/apps/openregister/api/v1/registers/5/schemas",
         ],
       ],
       "patch": [],
@@ -954,7 +954,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a apiE
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/webhooks",
+          "/index.php/apps/openregister/api/v1/webhooks",
         ],
       ],
       "patch": [],
@@ -1001,7 +1001,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a apiE
       "patch": [],
       "post": [
         [
-          "/index.php/apps/openregister/api/objects/trust-configuration/trustConfiguration",
+          "/index.php/apps/openregister/api/v1/objects/trust-configuration/trustConfiguration",
           {
             "attribute": "a",
             "entityType": "e",
@@ -1053,7 +1053,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a apiE
       "patch": [],
       "post": [
         [
-          "/index.php/apps/openregister/api/objects/merge/preview",
+          "/index.php/apps/openregister/api/v1/objects/merge/preview",
           {
             "from": "a",
             "into": "b",
@@ -1102,7 +1102,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a apiE
       "patch": [],
       "post": [
         [
-          "/index.php/apps/openregister/api/objects/merge/i/reverse",
+          "/index.php/apps/openregister/api/v1/objects/merge/i/reverse",
         ],
       ],
     },
@@ -1141,13 +1141,13 @@ exports[`quality store actions (golden) matches the recorded behaviour on a apiE
     },
     "thrown": "transport",
   },
-  "setAttributeOverride(["i","attr","v","why"])": {
+  "setAttributeOverride(["i",{"attribute":"attr","value":"v","rationale":"why"}])": {
     "calls": {
       "get": [],
       "patch": [],
       "post": [
         [
-          "/index.php/apps/openregister/api/objects/survivorship/i/override",
+          "/index.php/apps/openregister/api/v1/objects/survivorship/i/override",
           {
             "attribute": "attr",
             "rationale": "why",
@@ -1191,12 +1191,12 @@ exports[`quality store actions (golden) matches the recorded behaviour on a apiE
     },
     "thrown": "transport",
   },
-  "touchObject(["r","s","i"])": {
+  "touchObject([{"register":"r","schema":"s","id":"i"}])": {
     "calls": {
       "get": [],
       "patch": [
         [
-          "/index.php/apps/openregister/api/objects/r/s/i",
+          "/index.php/apps/openregister/api/v1/objects/r/s/i",
           {},
         ],
       ],
@@ -1248,7 +1248,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a bare
       "patch": [],
       "post": [
         [
-          "/index.php/apps/openregister/api/objects/survivorship/i/override",
+          "/index.php/apps/openregister/api/v1/objects/survivorship/i/override",
           {
             "attribute": "attr",
             "clear": true,
@@ -1291,13 +1291,13 @@ exports[`quality store actions (golden) matches the recorded behaviour on a bare
     },
     "thrown": "{}",
   },
-  "executeMerge(["a","b","why"])": {
+  "executeMerge([{"from":"a","into":"b","reason":"why"}])": {
     "calls": {
       "get": [],
       "patch": [],
       "post": [
         [
-          "/index.php/apps/openregister/api/objects/merge/execute",
+          "/index.php/apps/openregister/api/v1/objects/merge/execute",
           {
             "from": "a",
             "into": "b",
@@ -1341,7 +1341,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a bare
     },
     "thrown": "{}",
   },
-  "fetchDuplicates(["","s"])": {
+  "fetchDuplicates([{"register":"","schema":"s"}])": {
     "calls": {
       "get": [],
       "patch": [],
@@ -1380,11 +1380,11 @@ exports[`quality store actions (golden) matches the recorded behaviour on a bare
       "webhooks": [],
     },
   },
-  "fetchDuplicates(["r 1","s/2",{"limit":3,"offset":0,"threshold":0.8}])": {
+  "fetchDuplicates([{"register":"r 1","schema":"s/2"},{"limit":3,"offset":0,"threshold":0.8}])": {
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/duplicates/r%201/s%2F2",
+          "/index.php/apps/openregister/api/v1/objects/duplicates/r%201/s%2F2",
           {
             "params": {
               "limit": 3,
@@ -1432,11 +1432,11 @@ exports[`quality store actions (golden) matches the recorded behaviour on a bare
     },
     "thrown": "{}",
   },
-  "fetchDuplicates(["r","s"])": {
+  "fetchDuplicates([{"register":"r","schema":"s"}])": {
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/duplicates/r/s",
+          "/index.php/apps/openregister/api/v1/objects/duplicates/r/s",
           {
             "params": {
               "limit": 20,
@@ -1483,7 +1483,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a bare
     },
     "thrown": "{}",
   },
-  "fetchGoldenRecord(["r","s",""])": {
+  "fetchGoldenRecord([{"register":"r","schema":"s","id":""}])": {
     "calls": {
       "get": [],
       "patch": [],
@@ -1519,11 +1519,11 @@ exports[`quality store actions (golden) matches the recorded behaviour on a bare
       "webhooks": [],
     },
   },
-  "fetchGoldenRecord(["r","s","i"])": {
+  "fetchGoldenRecord([{"register":"r","schema":"s","id":"i"}])": {
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/r/s/i",
+          "/index.php/apps/openregister/api/v1/objects/r/s/i",
         ],
       ],
       "patch": [],
@@ -1564,11 +1564,11 @@ exports[`quality store actions (golden) matches the recorded behaviour on a bare
     },
     "thrown": "{}",
   },
-  "fetchLowQualityObjects(["r 1","s/2",{"limit":3,"offset":4,"qualityStatus":"low"}])": {
+  "fetchLowQualityObjects([{"register":"r 1","schema":"s/2"},{"limit":3,"offset":4,"qualityStatus":"low"}])": {
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/quality/r%201/s%2F2",
+          "/index.php/apps/openregister/api/v1/objects/quality/r%201/s%2F2",
           {
             "params": {
               "limit": 3,
@@ -1616,7 +1616,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a bare
     },
     "thrown": "{}",
   },
-  "fetchLowQualityObjects(["r",""])": {
+  "fetchLowQualityObjects([{"register":"r","schema":""}])": {
     "calls": {
       "get": [],
       "patch": [],
@@ -1655,11 +1655,11 @@ exports[`quality store actions (golden) matches the recorded behaviour on a bare
       "webhooks": [],
     },
   },
-  "fetchLowQualityObjects(["r","s"])": {
+  "fetchLowQualityObjects([{"register":"r","schema":"s"}])": {
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/quality/r/s",
+          "/index.php/apps/openregister/api/v1/objects/quality/r/s",
           {
             "params": {
               "limit": 20,
@@ -1706,7 +1706,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a bare
     },
     "thrown": "{}",
   },
-  "fetchMasterEntities(["r",""])": {
+  "fetchMasterEntities([{"register":"r","schema":""}])": {
     "calls": {
       "get": [],
       "patch": [],
@@ -1745,11 +1745,11 @@ exports[`quality store actions (golden) matches the recorded behaviour on a bare
       "webhooks": [],
     },
   },
-  "fetchMasterEntities(["r","s",{"limit":2}])": {
+  "fetchMasterEntities([{"register":"r","schema":"s"},{"limit":2}])": {
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/r/s",
+          "/index.php/apps/openregister/api/v1/objects/r/s",
           {
             "params": {
               "limit": 2,
@@ -1835,7 +1835,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a bare
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/survivorship/i/sources",
+          "/index.php/apps/openregister/api/v1/objects/survivorship/i/sources",
         ],
       ],
       "patch": [],
@@ -1880,7 +1880,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a bare
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/merge-operation/mergeOperation",
+          "/index.php/apps/openregister/api/v1/objects/merge-operation/mergeOperation",
           {
             "params": {
               "_limit": 20,
@@ -1931,7 +1931,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a bare
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/merge-operation/mergeOperation",
+          "/index.php/apps/openregister/api/v1/objects/merge-operation/mergeOperation",
           {
             "params": {
               "_limit": 2,
@@ -2018,7 +2018,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a bare
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/quality/r/s/stats",
+          "/index.php/apps/openregister/api/v1/objects/quality/r/s/stats",
         ],
       ],
       "patch": [],
@@ -2063,7 +2063,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a bare
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/registers",
+          "/index.php/apps/openregister/api/v1/registers",
           {
             "params": {
               "_extend[]": "schemas",
@@ -2149,7 +2149,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a bare
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/registers/5/schemas",
+          "/index.php/apps/openregister/api/v1/registers/5/schemas",
         ],
       ],
       "patch": [],
@@ -2194,7 +2194,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a bare
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/webhooks",
+          "/index.php/apps/openregister/api/v1/webhooks",
         ],
       ],
       "patch": [],
@@ -2241,7 +2241,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a bare
       "patch": [],
       "post": [
         [
-          "/index.php/apps/openregister/api/objects/trust-configuration/trustConfiguration",
+          "/index.php/apps/openregister/api/v1/objects/trust-configuration/trustConfiguration",
           {
             "attribute": "a",
             "entityType": "e",
@@ -2293,7 +2293,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a bare
       "patch": [],
       "post": [
         [
-          "/index.php/apps/openregister/api/objects/merge/preview",
+          "/index.php/apps/openregister/api/v1/objects/merge/preview",
           {
             "from": "a",
             "into": "b",
@@ -2342,7 +2342,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a bare
       "patch": [],
       "post": [
         [
-          "/index.php/apps/openregister/api/objects/merge/i/reverse",
+          "/index.php/apps/openregister/api/v1/objects/merge/i/reverse",
         ],
       ],
     },
@@ -2381,13 +2381,13 @@ exports[`quality store actions (golden) matches the recorded behaviour on a bare
     },
     "thrown": "{}",
   },
-  "setAttributeOverride(["i","attr","v","why"])": {
+  "setAttributeOverride(["i",{"attribute":"attr","value":"v","rationale":"why"}])": {
     "calls": {
       "get": [],
       "patch": [],
       "post": [
         [
-          "/index.php/apps/openregister/api/objects/survivorship/i/override",
+          "/index.php/apps/openregister/api/v1/objects/survivorship/i/override",
           {
             "attribute": "attr",
             "rationale": "why",
@@ -2431,12 +2431,12 @@ exports[`quality store actions (golden) matches the recorded behaviour on a bare
     },
     "thrown": "{}",
   },
-  "touchObject(["r","s","i"])": {
+  "touchObject([{"register":"r","schema":"s","id":"i"}])": {
     "calls": {
       "get": [],
       "patch": [
         [
-          "/index.php/apps/openregister/api/objects/r/s/i",
+          "/index.php/apps/openregister/api/v1/objects/r/s/i",
           {},
         ],
       ],
@@ -2488,7 +2488,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a empt
       "patch": [],
       "post": [
         [
-          "/index.php/apps/openregister/api/objects/survivorship/i/override",
+          "/index.php/apps/openregister/api/v1/objects/survivorship/i/override",
           {
             "attribute": "attr",
             "clear": true,
@@ -2526,13 +2526,13 @@ exports[`quality store actions (golden) matches the recorded behaviour on a empt
       "webhooks": [],
     },
   },
-  "executeMerge(["a","b","why"])": {
+  "executeMerge([{"from":"a","into":"b","reason":"why"}])": {
     "calls": {
       "get": [],
       "patch": [],
       "post": [
         [
-          "/index.php/apps/openregister/api/objects/merge/execute",
+          "/index.php/apps/openregister/api/v1/objects/merge/execute",
           {
             "from": "a",
             "into": "b",
@@ -2571,7 +2571,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a empt
       "webhooks": [],
     },
   },
-  "fetchDuplicates(["","s"])": {
+  "fetchDuplicates([{"register":"","schema":"s"}])": {
     "calls": {
       "get": [],
       "patch": [],
@@ -2610,11 +2610,11 @@ exports[`quality store actions (golden) matches the recorded behaviour on a empt
       "webhooks": [],
     },
   },
-  "fetchDuplicates(["r 1","s/2",{"limit":3,"offset":0,"threshold":0.8}])": {
+  "fetchDuplicates([{"register":"r 1","schema":"s/2"},{"limit":3,"offset":0,"threshold":0.8}])": {
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/duplicates/r%201/s%2F2",
+          "/index.php/apps/openregister/api/v1/objects/duplicates/r%201/s%2F2",
           {
             "params": {
               "limit": 3,
@@ -2657,11 +2657,11 @@ exports[`quality store actions (golden) matches the recorded behaviour on a empt
       "webhooks": [],
     },
   },
-  "fetchDuplicates(["r","s"])": {
+  "fetchDuplicates([{"register":"r","schema":"s"}])": {
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/duplicates/r/s",
+          "/index.php/apps/openregister/api/v1/objects/duplicates/r/s",
           {
             "params": {
               "limit": 20,
@@ -2703,7 +2703,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a empt
       "webhooks": [],
     },
   },
-  "fetchGoldenRecord(["r","s",""])": {
+  "fetchGoldenRecord([{"register":"r","schema":"s","id":""}])": {
     "calls": {
       "get": [],
       "patch": [],
@@ -2739,11 +2739,11 @@ exports[`quality store actions (golden) matches the recorded behaviour on a empt
       "webhooks": [],
     },
   },
-  "fetchGoldenRecord(["r","s","i"])": {
+  "fetchGoldenRecord([{"register":"r","schema":"s","id":"i"}])": {
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/r/s/i",
+          "/index.php/apps/openregister/api/v1/objects/r/s/i",
         ],
       ],
       "patch": [],
@@ -2779,11 +2779,11 @@ exports[`quality store actions (golden) matches the recorded behaviour on a empt
       "webhooks": [],
     },
   },
-  "fetchLowQualityObjects(["r 1","s/2",{"limit":3,"offset":4,"qualityStatus":"low"}])": {
+  "fetchLowQualityObjects([{"register":"r 1","schema":"s/2"},{"limit":3,"offset":4,"qualityStatus":"low"}])": {
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/quality/r%201/s%2F2",
+          "/index.php/apps/openregister/api/v1/objects/quality/r%201/s%2F2",
           {
             "params": {
               "limit": 3,
@@ -2826,7 +2826,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a empt
       "webhooks": [],
     },
   },
-  "fetchLowQualityObjects(["r",""])": {
+  "fetchLowQualityObjects([{"register":"r","schema":""}])": {
     "calls": {
       "get": [],
       "patch": [],
@@ -2865,11 +2865,11 @@ exports[`quality store actions (golden) matches the recorded behaviour on a empt
       "webhooks": [],
     },
   },
-  "fetchLowQualityObjects(["r","s"])": {
+  "fetchLowQualityObjects([{"register":"r","schema":"s"}])": {
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/quality/r/s",
+          "/index.php/apps/openregister/api/v1/objects/quality/r/s",
           {
             "params": {
               "limit": 20,
@@ -2911,7 +2911,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a empt
       "webhooks": [],
     },
   },
-  "fetchMasterEntities(["r",""])": {
+  "fetchMasterEntities([{"register":"r","schema":""}])": {
     "calls": {
       "get": [],
       "patch": [],
@@ -2950,11 +2950,11 @@ exports[`quality store actions (golden) matches the recorded behaviour on a empt
       "webhooks": [],
     },
   },
-  "fetchMasterEntities(["r","s",{"limit":2}])": {
+  "fetchMasterEntities([{"register":"r","schema":"s"},{"limit":2}])": {
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/r/s",
+          "/index.php/apps/openregister/api/v1/objects/r/s",
           {
             "params": {
               "limit": 2,
@@ -3035,7 +3035,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a empt
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/survivorship/i/sources",
+          "/index.php/apps/openregister/api/v1/objects/survivorship/i/sources",
         ],
       ],
       "patch": [],
@@ -3075,7 +3075,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a empt
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/merge-operation/mergeOperation",
+          "/index.php/apps/openregister/api/v1/objects/merge-operation/mergeOperation",
           {
             "params": {
               "_limit": 20,
@@ -3121,7 +3121,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a empt
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/merge-operation/mergeOperation",
+          "/index.php/apps/openregister/api/v1/objects/merge-operation/mergeOperation",
           {
             "params": {
               "_limit": 2,
@@ -3203,7 +3203,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a empt
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/quality/r/s/stats",
+          "/index.php/apps/openregister/api/v1/objects/quality/r/s/stats",
         ],
       ],
       "patch": [],
@@ -3243,7 +3243,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a empt
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/registers",
+          "/index.php/apps/openregister/api/v1/registers",
           {
             "params": {
               "_extend[]": "schemas",
@@ -3324,7 +3324,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a empt
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/registers/5/schemas",
+          "/index.php/apps/openregister/api/v1/registers/5/schemas",
         ],
       ],
       "patch": [],
@@ -3364,7 +3364,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a empt
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/webhooks",
+          "/index.php/apps/openregister/api/v1/webhooks",
         ],
       ],
       "patch": [],
@@ -3410,7 +3410,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a empt
       "patch": [],
       "post": [
         [
-          "/index.php/apps/openregister/api/objects/trust-configuration/trustConfiguration",
+          "/index.php/apps/openregister/api/v1/objects/trust-configuration/trustConfiguration",
           {
             "attribute": "a",
             "entityType": "e",
@@ -3457,7 +3457,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a empt
       "patch": [],
       "post": [
         [
-          "/index.php/apps/openregister/api/objects/merge/preview",
+          "/index.php/apps/openregister/api/v1/objects/merge/preview",
           {
             "from": "a",
             "into": "b",
@@ -3501,7 +3501,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a empt
       "patch": [],
       "post": [
         [
-          "/index.php/apps/openregister/api/objects/merge/i/reverse",
+          "/index.php/apps/openregister/api/v1/objects/merge/i/reverse",
         ],
       ],
     },
@@ -3535,13 +3535,13 @@ exports[`quality store actions (golden) matches the recorded behaviour on a empt
       "webhooks": [],
     },
   },
-  "setAttributeOverride(["i","attr","v","why"])": {
+  "setAttributeOverride(["i",{"attribute":"attr","value":"v","rationale":"why"}])": {
     "calls": {
       "get": [],
       "patch": [],
       "post": [
         [
-          "/index.php/apps/openregister/api/objects/survivorship/i/override",
+          "/index.php/apps/openregister/api/v1/objects/survivorship/i/override",
           {
             "attribute": "attr",
             "rationale": "why",
@@ -3580,12 +3580,12 @@ exports[`quality store actions (golden) matches the recorded behaviour on a empt
       "webhooks": [],
     },
   },
-  "touchObject(["r","s","i"])": {
+  "touchObject([{"register":"r","schema":"s","id":"i"}])": {
     "calls": {
       "get": [],
       "patch": [
         [
-          "/index.php/apps/openregister/api/objects/r/s/i",
+          "/index.php/apps/openregister/api/v1/objects/r/s/i",
           {},
         ],
       ],
@@ -3632,7 +3632,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a full
       "patch": [],
       "post": [
         [
-          "/index.php/apps/openregister/api/objects/survivorship/i/override",
+          "/index.php/apps/openregister/api/v1/objects/survivorship/i/override",
           {
             "attribute": "attr",
             "clear": true,
@@ -3690,13 +3690,13 @@ exports[`quality store actions (golden) matches the recorded behaviour on a full
       "webhooks": [],
     },
   },
-  "executeMerge(["a","b","why"])": {
+  "executeMerge([{"from":"a","into":"b","reason":"why"}])": {
     "calls": {
       "get": [],
       "patch": [],
       "post": [
         [
-          "/index.php/apps/openregister/api/objects/merge/execute",
+          "/index.php/apps/openregister/api/v1/objects/merge/execute",
           {
             "from": "a",
             "into": "b",
@@ -3755,7 +3755,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a full
       "webhooks": [],
     },
   },
-  "fetchDuplicates(["","s"])": {
+  "fetchDuplicates([{"register":"","schema":"s"}])": {
     "calls": {
       "get": [],
       "patch": [],
@@ -3794,11 +3794,11 @@ exports[`quality store actions (golden) matches the recorded behaviour on a full
       "webhooks": [],
     },
   },
-  "fetchDuplicates(["r 1","s/2",{"limit":3,"offset":0,"threshold":0.8}])": {
+  "fetchDuplicates([{"register":"r 1","schema":"s/2"},{"limit":3,"offset":0,"threshold":0.8}])": {
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/duplicates/r%201/s%2F2",
+          "/index.php/apps/openregister/api/v1/objects/duplicates/r%201/s%2F2",
           {
             "params": {
               "limit": 3,
@@ -3865,11 +3865,11 @@ exports[`quality store actions (golden) matches the recorded behaviour on a full
       "webhooks": [],
     },
   },
-  "fetchDuplicates(["r","s"])": {
+  "fetchDuplicates([{"register":"r","schema":"s"}])": {
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/duplicates/r/s",
+          "/index.php/apps/openregister/api/v1/objects/duplicates/r/s",
           {
             "params": {
               "limit": 20,
@@ -3935,7 +3935,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a full
       "webhooks": [],
     },
   },
-  "fetchGoldenRecord(["r","s",""])": {
+  "fetchGoldenRecord([{"register":"r","schema":"s","id":""}])": {
     "calls": {
       "get": [],
       "patch": [],
@@ -3971,11 +3971,11 @@ exports[`quality store actions (golden) matches the recorded behaviour on a full
       "webhooks": [],
     },
   },
-  "fetchGoldenRecord(["r","s","i"])": {
+  "fetchGoldenRecord([{"register":"r","schema":"s","id":"i"}])": {
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/r/s/i",
+          "/index.php/apps/openregister/api/v1/objects/r/s/i",
         ],
       ],
       "patch": [],
@@ -4051,11 +4051,11 @@ exports[`quality store actions (golden) matches the recorded behaviour on a full
       "webhooks": [],
     },
   },
-  "fetchLowQualityObjects(["r 1","s/2",{"limit":3,"offset":4,"qualityStatus":"low"}])": {
+  "fetchLowQualityObjects([{"register":"r 1","schema":"s/2"},{"limit":3,"offset":4,"qualityStatus":"low"}])": {
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/quality/r%201/s%2F2",
+          "/index.php/apps/openregister/api/v1/objects/quality/r%201/s%2F2",
           {
             "params": {
               "limit": 3,
@@ -4122,7 +4122,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a full
       "webhooks": [],
     },
   },
-  "fetchLowQualityObjects(["r",""])": {
+  "fetchLowQualityObjects([{"register":"r","schema":""}])": {
     "calls": {
       "get": [],
       "patch": [],
@@ -4161,11 +4161,11 @@ exports[`quality store actions (golden) matches the recorded behaviour on a full
       "webhooks": [],
     },
   },
-  "fetchLowQualityObjects(["r","s"])": {
+  "fetchLowQualityObjects([{"register":"r","schema":"s"}])": {
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/quality/r/s",
+          "/index.php/apps/openregister/api/v1/objects/quality/r/s",
           {
             "params": {
               "limit": 20,
@@ -4231,7 +4231,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a full
       "webhooks": [],
     },
   },
-  "fetchMasterEntities(["r",""])": {
+  "fetchMasterEntities([{"register":"r","schema":""}])": {
     "calls": {
       "get": [],
       "patch": [],
@@ -4270,11 +4270,11 @@ exports[`quality store actions (golden) matches the recorded behaviour on a full
       "webhooks": [],
     },
   },
-  "fetchMasterEntities(["r","s",{"limit":2}])": {
+  "fetchMasterEntities([{"register":"r","schema":"s"},{"limit":2}])": {
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/r/s",
+          "/index.php/apps/openregister/api/v1/objects/r/s",
           {
             "params": {
               "limit": 2,
@@ -4379,7 +4379,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a full
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/survivorship/i/sources",
+          "/index.php/apps/openregister/api/v1/objects/survivorship/i/sources",
         ],
       ],
       "patch": [],
@@ -4423,7 +4423,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a full
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/merge-operation/mergeOperation",
+          "/index.php/apps/openregister/api/v1/objects/merge-operation/mergeOperation",
           {
             "params": {
               "_limit": 20,
@@ -4493,7 +4493,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a full
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/merge-operation/mergeOperation",
+          "/index.php/apps/openregister/api/v1/objects/merge-operation/mergeOperation",
           {
             "params": {
               "_limit": 2,
@@ -4599,7 +4599,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a full
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/quality/r/s/stats",
+          "/index.php/apps/openregister/api/v1/objects/quality/r/s/stats",
         ],
       ],
       "patch": [],
@@ -4679,7 +4679,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a full
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/registers",
+          "/index.php/apps/openregister/api/v1/registers",
           {
             "params": {
               "_extend[]": "schemas",
@@ -4768,7 +4768,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a full
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/registers/5/schemas",
+          "/index.php/apps/openregister/api/v1/registers/5/schemas",
         ],
       ],
       "patch": [],
@@ -4816,13 +4816,13 @@ exports[`quality store actions (golden) matches the recorded behaviour on a full
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/webhooks",
+          "/index.php/apps/openregister/api/v1/webhooks",
         ],
         [
-          "/index.php/apps/openregister/api/webhooks/w1/logs/stats",
+          "/index.php/apps/openregister/api/v1/webhooks/w1/logs/stats",
         ],
         [
-          "/index.php/apps/openregister/api/webhooks/logs",
+          "/index.php/apps/openregister/api/v1/webhooks/logs",
           {
             "params": {
               "success": "false",
@@ -4933,7 +4933,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a full
       "patch": [],
       "post": [
         [
-          "/index.php/apps/openregister/api/objects/trust-configuration/trustConfiguration",
+          "/index.php/apps/openregister/api/v1/objects/trust-configuration/trustConfiguration",
           {
             "attribute": "a",
             "entityType": "e",
@@ -5000,7 +5000,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a full
       "patch": [],
       "post": [
         [
-          "/index.php/apps/openregister/api/objects/merge/preview",
+          "/index.php/apps/openregister/api/v1/objects/merge/preview",
           {
             "from": "a",
             "into": "b",
@@ -5064,7 +5064,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a full
       "patch": [],
       "post": [
         [
-          "/index.php/apps/openregister/api/objects/merge/i/reverse",
+          "/index.php/apps/openregister/api/v1/objects/merge/i/reverse",
         ],
       ],
     },
@@ -5118,13 +5118,13 @@ exports[`quality store actions (golden) matches the recorded behaviour on a full
       "webhooks": [],
     },
   },
-  "setAttributeOverride(["i","attr","v","why"])": {
+  "setAttributeOverride(["i",{"attribute":"attr","value":"v","rationale":"why"}])": {
     "calls": {
       "get": [],
       "patch": [],
       "post": [
         [
-          "/index.php/apps/openregister/api/objects/survivorship/i/override",
+          "/index.php/apps/openregister/api/v1/objects/survivorship/i/override",
           {
             "attribute": "attr",
             "rationale": "why",
@@ -5183,12 +5183,12 @@ exports[`quality store actions (golden) matches the recorded behaviour on a full
       "webhooks": [],
     },
   },
-  "touchObject(["r","s","i"])": {
+  "touchObject([{"register":"r","schema":"s","id":"i"}])": {
     "calls": {
       "get": [],
       "patch": [
         [
-          "/index.php/apps/openregister/api/objects/r/s/i",
+          "/index.php/apps/openregister/api/v1/objects/r/s/i",
           {},
         ],
       ],
@@ -5255,7 +5255,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a mess
       "patch": [],
       "post": [
         [
-          "/index.php/apps/openregister/api/objects/survivorship/i/override",
+          "/index.php/apps/openregister/api/v1/objects/survivorship/i/override",
           {
             "attribute": "attr",
             "clear": true,
@@ -5298,13 +5298,13 @@ exports[`quality store actions (golden) matches the recorded behaviour on a mess
     },
     "thrown": "boom",
   },
-  "executeMerge(["a","b","why"])": {
+  "executeMerge([{"from":"a","into":"b","reason":"why"}])": {
     "calls": {
       "get": [],
       "patch": [],
       "post": [
         [
-          "/index.php/apps/openregister/api/objects/merge/execute",
+          "/index.php/apps/openregister/api/v1/objects/merge/execute",
           {
             "from": "a",
             "into": "b",
@@ -5348,7 +5348,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a mess
     },
     "thrown": "boom",
   },
-  "fetchDuplicates(["","s"])": {
+  "fetchDuplicates([{"register":"","schema":"s"}])": {
     "calls": {
       "get": [],
       "patch": [],
@@ -5387,11 +5387,11 @@ exports[`quality store actions (golden) matches the recorded behaviour on a mess
       "webhooks": [],
     },
   },
-  "fetchDuplicates(["r 1","s/2",{"limit":3,"offset":0,"threshold":0.8}])": {
+  "fetchDuplicates([{"register":"r 1","schema":"s/2"},{"limit":3,"offset":0,"threshold":0.8}])": {
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/duplicates/r%201/s%2F2",
+          "/index.php/apps/openregister/api/v1/objects/duplicates/r%201/s%2F2",
           {
             "params": {
               "limit": 3,
@@ -5439,11 +5439,11 @@ exports[`quality store actions (golden) matches the recorded behaviour on a mess
     },
     "thrown": "boom",
   },
-  "fetchDuplicates(["r","s"])": {
+  "fetchDuplicates([{"register":"r","schema":"s"}])": {
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/duplicates/r/s",
+          "/index.php/apps/openregister/api/v1/objects/duplicates/r/s",
           {
             "params": {
               "limit": 20,
@@ -5490,7 +5490,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a mess
     },
     "thrown": "boom",
   },
-  "fetchGoldenRecord(["r","s",""])": {
+  "fetchGoldenRecord([{"register":"r","schema":"s","id":""}])": {
     "calls": {
       "get": [],
       "patch": [],
@@ -5526,11 +5526,11 @@ exports[`quality store actions (golden) matches the recorded behaviour on a mess
       "webhooks": [],
     },
   },
-  "fetchGoldenRecord(["r","s","i"])": {
+  "fetchGoldenRecord([{"register":"r","schema":"s","id":"i"}])": {
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/r/s/i",
+          "/index.php/apps/openregister/api/v1/objects/r/s/i",
         ],
       ],
       "patch": [],
@@ -5571,11 +5571,11 @@ exports[`quality store actions (golden) matches the recorded behaviour on a mess
     },
     "thrown": "boom",
   },
-  "fetchLowQualityObjects(["r 1","s/2",{"limit":3,"offset":4,"qualityStatus":"low"}])": {
+  "fetchLowQualityObjects([{"register":"r 1","schema":"s/2"},{"limit":3,"offset":4,"qualityStatus":"low"}])": {
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/quality/r%201/s%2F2",
+          "/index.php/apps/openregister/api/v1/objects/quality/r%201/s%2F2",
           {
             "params": {
               "limit": 3,
@@ -5623,7 +5623,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a mess
     },
     "thrown": "boom",
   },
-  "fetchLowQualityObjects(["r",""])": {
+  "fetchLowQualityObjects([{"register":"r","schema":""}])": {
     "calls": {
       "get": [],
       "patch": [],
@@ -5662,11 +5662,11 @@ exports[`quality store actions (golden) matches the recorded behaviour on a mess
       "webhooks": [],
     },
   },
-  "fetchLowQualityObjects(["r","s"])": {
+  "fetchLowQualityObjects([{"register":"r","schema":"s"}])": {
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/quality/r/s",
+          "/index.php/apps/openregister/api/v1/objects/quality/r/s",
           {
             "params": {
               "limit": 20,
@@ -5713,7 +5713,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a mess
     },
     "thrown": "boom",
   },
-  "fetchMasterEntities(["r",""])": {
+  "fetchMasterEntities([{"register":"r","schema":""}])": {
     "calls": {
       "get": [],
       "patch": [],
@@ -5752,11 +5752,11 @@ exports[`quality store actions (golden) matches the recorded behaviour on a mess
       "webhooks": [],
     },
   },
-  "fetchMasterEntities(["r","s",{"limit":2}])": {
+  "fetchMasterEntities([{"register":"r","schema":"s"},{"limit":2}])": {
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/r/s",
+          "/index.php/apps/openregister/api/v1/objects/r/s",
           {
             "params": {
               "limit": 2,
@@ -5842,7 +5842,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a mess
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/survivorship/i/sources",
+          "/index.php/apps/openregister/api/v1/objects/survivorship/i/sources",
         ],
       ],
       "patch": [],
@@ -5887,7 +5887,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a mess
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/merge-operation/mergeOperation",
+          "/index.php/apps/openregister/api/v1/objects/merge-operation/mergeOperation",
           {
             "params": {
               "_limit": 20,
@@ -5938,7 +5938,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a mess
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/merge-operation/mergeOperation",
+          "/index.php/apps/openregister/api/v1/objects/merge-operation/mergeOperation",
           {
             "params": {
               "_limit": 2,
@@ -6025,7 +6025,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a mess
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/objects/quality/r/s/stats",
+          "/index.php/apps/openregister/api/v1/objects/quality/r/s/stats",
         ],
       ],
       "patch": [],
@@ -6070,7 +6070,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a mess
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/registers",
+          "/index.php/apps/openregister/api/v1/registers",
           {
             "params": {
               "_extend[]": "schemas",
@@ -6156,7 +6156,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a mess
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/registers/5/schemas",
+          "/index.php/apps/openregister/api/v1/registers/5/schemas",
         ],
       ],
       "patch": [],
@@ -6201,7 +6201,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a mess
     "calls": {
       "get": [
         [
-          "/index.php/apps/openregister/api/webhooks",
+          "/index.php/apps/openregister/api/v1/webhooks",
         ],
       ],
       "patch": [],
@@ -6248,7 +6248,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a mess
       "patch": [],
       "post": [
         [
-          "/index.php/apps/openregister/api/objects/trust-configuration/trustConfiguration",
+          "/index.php/apps/openregister/api/v1/objects/trust-configuration/trustConfiguration",
           {
             "attribute": "a",
             "entityType": "e",
@@ -6300,7 +6300,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a mess
       "patch": [],
       "post": [
         [
-          "/index.php/apps/openregister/api/objects/merge/preview",
+          "/index.php/apps/openregister/api/v1/objects/merge/preview",
           {
             "from": "a",
             "into": "b",
@@ -6349,7 +6349,7 @@ exports[`quality store actions (golden) matches the recorded behaviour on a mess
       "patch": [],
       "post": [
         [
-          "/index.php/apps/openregister/api/objects/merge/i/reverse",
+          "/index.php/apps/openregister/api/v1/objects/merge/i/reverse",
         ],
       ],
     },
@@ -6388,13 +6388,13 @@ exports[`quality store actions (golden) matches the recorded behaviour on a mess
     },
     "thrown": "boom",
   },
-  "setAttributeOverride(["i","attr","v","why"])": {
+  "setAttributeOverride(["i",{"attribute":"attr","value":"v","rationale":"why"}])": {
     "calls": {
       "get": [],
       "patch": [],
       "post": [
         [
-          "/index.php/apps/openregister/api/objects/survivorship/i/override",
+          "/index.php/apps/openregister/api/v1/objects/survivorship/i/override",
           {
             "attribute": "attr",
             "rationale": "why",
@@ -6438,12 +6438,12 @@ exports[`quality store actions (golden) matches the recorded behaviour on a mess
     },
     "thrown": "boom",
   },
-  "touchObject(["r","s","i"])": {
+  "touchObject([{"register":"r","schema":"s","id":"i"}])": {
     "calls": {
       "get": [],
       "patch": [
         [
-          "/index.php/apps/openregister/api/objects/r/s/i",
+          "/index.php/apps/openregister/api/v1/objects/r/s/i",
           {},
         ],
       ],

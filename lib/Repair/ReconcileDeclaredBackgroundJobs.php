@@ -17,6 +17,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
+use OCA\OpenRegister\Repair\Support\DeclaredJobSources;
 use OCP\BackgroundJob\IJob;
 use OCP\BackgroundJob\IJobList;
 use OCP\Migration\IOutput;
@@ -46,22 +47,34 @@ use Throwable;
  */
 class ReconcileDeclaredBackgroundJobs implements IRepairStep {
 	/**
+	 * The Nextcloud job list.
+	 *
+	 * @var IJobList
+	 */
+	private readonly IJobList $jobList;
+
+	/**
+	 * DI container, used to resolve job classes lazily: a job whose own
+	 * dependencies cannot be built must not take the whole repair run down.
+	 *
+	 * @var ContainerInterface
+	 */
+	private readonly ContainerInterface $container;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IJobList $jobList The Nextcloud job list.
-	 * @param ContainerInterface $container DI container, used to resolve job
-	 *                                      classes lazily — a job whose own
-	 *                                      dependencies cannot be built must
-	 *                                      not take the whole repair run down.
+	 * @param DeclaredJobSources $pair The job list to reconcile and the container that resolves each declared job.
 	 * @param LoggerInterface $logger Logger.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly IJobList $jobList,
-		private readonly ContainerInterface $container,
+		DeclaredJobSources $pair,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->jobList = $pair->jobList;
+		$this->container = $pair->container;
 	}//end __construct()
 
 	/**
@@ -69,6 +82,7 @@ class ReconcileDeclaredBackgroundJobs implements IRepairStep {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Register OpenRegister background jobs declared in info.xml but missing from the job list';
 	}//end getName()
@@ -83,6 +97,7 @@ class ReconcileDeclaredBackgroundJobs implements IRepairStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$declared = $this->declaredJobs();
 		if ($declared === []) {

@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/field-level-object-encryption/specs/field-level-encryption/spec.md#requirement-flagged-properties-are-encrypted-on-save
+ * @spec openspec/specs/field-level-encryption/spec.md#requirement-flagged-properties-are-encrypted-on-save
  */
 
 declare(strict_types=1);
@@ -68,10 +68,6 @@ class EncryptionTestableSchema extends Schema {
 	public function getConfiguration(): ?array {
 		return null;
 	}//end getConfiguration()
-
-	public function hasPropertyAuthorization(): bool {
-		return false;
-	}//end hasPropertyAuthorization()
 }
 
 class SaveObjectFieldEncryptionTest extends TestCase {
@@ -145,9 +141,9 @@ class SaveObjectFieldEncryptionTest extends TestCase {
 					),
 					values: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers(
 						translationHandler: $this->createMock(TranslationHandler::class),
-						translationProjectionService: $this->createMock(\OCA\OpenRegister\Service\TranslationProjectionService::class),
-						translationStatusService: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class),
-						fieldEncryptionHandler: $fieldEncryptionHandler
+						sourceLanguages: $this->createMock(\OCA\OpenRegister\Service\TranslationProjectionService::class),
+						translationStatus: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class),
+						fieldEncryption: $fieldEncryptionHandler
 					)
 				),
 				platform: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform(

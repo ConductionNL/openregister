@@ -93,7 +93,7 @@ interface ProcessingPurposeMapperInterface {
 	/**
 	 * Resolve a reference that may be a code or a uuid.
 	 *
-	 * Code first, exactly as {@see VerwerkingsactiviteitMapper::resolveReference()},
+	 * Code first, exactly as {@see ProcessingActivityMapper::resolveReference()},
 	 * so an administrator may write either form wherever a purpose is named.
 	 *
 	 * @param string $reference The reference (code or uuid).

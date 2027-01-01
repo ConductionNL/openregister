@@ -26,7 +26,9 @@ use OCA\OpenRegister\Files\Db\FileMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch;
+use OCA\OpenRegister\Service\Object\ContentSearchGuards;
 use OCA\OpenRegister\Service\Object\ContentSearchHandler;
+use OCA\OpenRegister\Service\Object\ContentSearchReach;
 use OCA\OpenRegister\Service\Object\ContentSearchWidening;
 use OCA\OpenRegister\Service\Object\MetadataArmPage;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -118,6 +120,30 @@ class ContentSearchHandlerTest extends TestCase {
 		$this->assertSame(1, $result['total']);
 	}//end testEmptyChunkHitsReturnsResultsAndTotalUnchanged()
 
+	/**
+	 * The chunk arm searches the term the dictionary expanded, as groups, not the typed term alone (#4038).
+	 */
+	public function testChunkArmSearchesTheDictionaryGroups(): void {
+		$seen = null;
+		$this->chunkMapper->expects($this->once())->method('searchByKeyword')->willReturnCallback(
+			function (KeywordChunkSearch $search) use (&$seen): array {
+				$seen = $search;
+				return [];
+			}
+		);
+
+		$this->handler->widen(
+			widening: new ContentSearchWidening(
+				query: ['_search' => '(fiets OR rijwiel) lamp'],
+				page: new MetadataArmPage(results: [], total: 0, limit: 20),
+				termGroups: [['fiets', 'rijwiel'], ['lamp']]
+			)
+		);
+
+		$this->assertSame([['fiets', 'rijwiel'], ['lamp']], $seen->termGroups);
+		$this->assertTrue($seen->unrankedFallback);
+	}//end testChunkArmSearchesTheDictionaryGroups()
+
 	// =========================================================================
 	// Chunk-hit -> owning-object resolution (ZKN-CONTENT-002)
 	// =========================================================================
@@ -145,6 +171,36 @@ class ContentSearchHandlerTest extends TestCase {
 		$this->assertSame(1, $result['total']);
 	}//end testObjectSourceTypeResolvesDirectlyByEntityId()
 
+	/**
+	 * Two objects in different register/schema tables share the numeric id 42; a word only B's chunk holds finds B.
+	 *
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
+	 *
+	 * @return void
+	 */
+	public function testAnObjectHitResolvesByItsUuidNotItsSharedId(): void {
+		$this->chunkMapper->method('searchByKeyword')->willReturn(
+			[
+				['entity_type' => 'object', 'entity_id' => '42', 'entity_uuid' => 'uuid-of-b', 'score' => 0.8, 'chunk_text' => 'only b', 'chunk_index' => 0, 'metadata' => []],
+			]
+		);
+
+		$objectB = $this->makeObject(42, '2', '2');
+		$objectB->setUuid('uuid-of-b');
+		$this->objectMapper->expects($this->once())->method('find')->with('uuid-of-b')->willReturn($objectB);
+
+		$result = $this->handler->widen(
+			widening: new ContentSearchWidening(query: ['_search' => 'only b'], page: new MetadataArmPage(results: [], total: 0, limit: 20))
+		);
+
+		$this->assertSame([$objectB], $result['results'], 'B is found by its uuid, not A under the shared id');
+	}//end testAnObjectHitResolvesByItsUuidNotItsSharedId()
+
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#chunk-hit-maps-to-owning-object
+	 *
+	 * @return void
+	 */
 	public function testFileSourceTypeResolvesViaFileMapperJoin(): void {
 		$this->chunkMapper->method('searchByKeyword')->willReturn(
 			[
@@ -171,6 +227,11 @@ class ContentSearchHandlerTest extends TestCase {
 		$this->assertSame($matchedObject, $result['results'][0]);
 	}//end testFileSourceTypeResolvesViaFileMapperJoin()
 
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#chunk-with-unresolvable-owning-object-is-silently-skipped
+	 *
+	 * @return void
+	 */
 	public function testFileChunkWithUnresolvableOwningObjectIsSkippedSilently(): void {
 		$this->chunkMapper->method('searchByKeyword')->willReturn(
 			[
@@ -192,6 +253,11 @@ class ContentSearchHandlerTest extends TestCase {
 		$this->assertSame(3, $result['total']);
 	}//end testFileChunkWithUnresolvableOwningObjectIsSkippedSilently()
 
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#chunk-with-unresolvable-owning-object-is-silently-skipped
+	 *
+	 * @return void
+	 */
 	public function testResolveExceptionIsCaughtLoggedAndSkipped(): void {
 		$this->chunkMapper->method('searchByKeyword')->willReturn(
 			[
@@ -278,6 +344,44 @@ class ContentSearchHandlerTest extends TestCase {
 		$this->assertStringNotContainsString('bijlage.pdf', (string)$serialised);
 	}//end testAnAppendedRowCarriesNoneOfTheChunksText()
 
+	/**
+	 * A chunk-only row carries no chunk-shaped field and has exactly the keys of a metadata-only row.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#no-chunk-fields-in-response-rows
+	 * @spec openspec/specs/zoeken-filteren/spec.md#the-fields-a-row-never-carries
+	 *
+	 * @return void
+	 */
+	public function testAChunkOnlyRowHasNoChunkFieldsAndTheShapeOfAMetadataRow(): void {
+		$this->chunkMapper->method('searchByKeyword')->willReturn(
+			[
+				['entity_type' => 'object', 'entity_id' => '42', 'chunk_id' => 9, 'score' => 0.8, 'ts_rank' => 0.8, 'chunk_text' => 'x', 'text_content' => 'x', 'chunk_index' => 0, 'metadata' => []],
+			]
+		);
+		$this->objectMapper->method('find')->with(42)->willReturn($this->makeObject(42));
+
+		$result = $this->handler->widen(
+			widening: new ContentSearchWidening(query: ['_search' => 'x'], page: new MetadataArmPage(results: [], total: 0, limit: 20))
+		);
+
+		$this->assertCount(1, $result['results']);
+		$row = $result['results'][0]->jsonSerialize();
+		$self = ($row['@self'] ?? []);
+		foreach (['chunk_id', 'chunk', 'source_id', 'text_content', 'snippet', 'ts_rank', 'score'] as $field) {
+			$this->assertArrayNotHasKey($field, $row, $field . ' must not be a row property');
+			$this->assertArrayNotHasKey($field, $self, $field . ' must not ride along in @self');
+		}
+
+		$metadataRow = $this->makeObject(43)->jsonSerialize();
+		$this->assertSame(array_keys($metadataRow), array_keys($row));
+		$this->assertSame(array_keys($metadataRow['@self'] ?? []), array_keys($self));
+	}//end testAChunkOnlyRowHasNoChunkFieldsAndTheShapeOfAMetadataRow()
+
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#object-matching-both-surfaces-appears-once
+	 *
+	 * @return void
+	 */
 	public function testObjectAlreadyMatchedByMetadataArmIsNotDuplicated(): void {
 		$existing = $this->makeObject(42);
 
@@ -444,11 +548,84 @@ class ContentSearchHandlerTest extends TestCase {
 			->willReturn(['results' => [], 'total' => 0]);
 
 		$this->handler->widen(
-			widening: new ContentSearchWidening(query: ['_search' => 'q', '_registers' => [4], '_schemas' => [9, 10], '_page' => 3, '_limit' => 5, '_content_search' => true, '_facetable' => true], page: new MetadataArmPage(results: [], total: 10, limit: 5, offset: 10), activeOrgUuid: 'org-1'),
-			_rbac: false,
-			_multitenancy: false
+			widening: new ContentSearchWidening(query: ['_search' => 'q', '_registers' => [4], '_schemas' => [9, 10], '_page' => 3, '_limit' => 5, '_content_search' => true, '_facetable' => true], page: new MetadataArmPage(results: [], total: 10, limit: 5, offset: 10), reach: new ContentSearchReach(activeOrgUuid: 'org-1')),
+			guards: new ContentSearchGuards(rbac: false, multitenancy: false)
 		);
 	}//end testTheOverlapProbeIsTheSameQueryRestrictedToTheCandidatesWithoutPaging()
+
+
+	/**
+	 * A chunk-found owner must pass the caller's property filters as well:
+	 * `portal=a&status=published` with `_content_search=true` answered another
+	 * portal's page and a draft (portaliq public search, 1 Dec 2026). The
+	 * filter probe is the query without the term, restricted to the owners;
+	 * only the owners it returns are appended and counted.
+	 *
+	 * @return void
+	 */
+	public function testAChunkOwnerOutsideThePropertyFiltersIsNotAppendedOrCounted(): void {
+		$this->chunkMapper->method('searchByKeyword')->willReturn(
+			[
+				['entity_type' => 'object', 'entity_id' => '7', 'score' => 0.9, 'chunk_text' => 'a', 'chunk_index' => 0, 'metadata' => []],
+				['entity_type' => 'object', 'entity_id' => '8', 'score' => 0.8, 'chunk_text' => 'b', 'chunk_index' => 0, 'metadata' => []],
+			]
+		);
+		$this->objectMapper->method('find')->willReturnCallback(
+			fn (int $id): ObjectEntity => $this->makeObject(id: $id)
+		);
+		$probes = [];
+		$this->objectMapper->method('searchObjectsPaginated')->willReturnCallback(
+			function (array $searchQuery) use (&$probes): array {
+				$probes[] = $searchQuery;
+				if (array_key_exists('_search', $searchQuery) === true) {
+					return ['results' => [], 'total' => 0];
+				}
+
+				// Only 7 is on portal a and published.
+				return ['results' => [$this->makeObject(id: 7)], 'total' => 1];
+			}
+		);
+
+		$query  = ['_search' => 'q', 'portal' => 'a', 'status' => 'published'];
+		$result = $this->handler->widen(
+			widening: new ContentSearchWidening(query: $query, page: new MetadataArmPage(results: [], total: 0, limit: 20))
+		);
+
+		$uuids = array_map(static fn (ObjectEntity $o): string => $o->getUuid(), $result['results']);
+		$this->assertSame(['obj-uuid-7'], $uuids);
+		$this->assertSame(1, $result['total']);
+		$filterProbe = $probes[0];
+		$this->assertArrayNotHasKey('_search', $filterProbe);
+		$this->assertSame('a', $filterProbe['portal']);
+		$this->assertSame('published', $filterProbe['status']);
+		$this->assertSame(['obj-uuid-7', 'obj-uuid-8'], $filterProbe['_ids']);
+	}//end testAChunkOwnerOutsideThePropertyFiltersIsNotAppendedOrCounted()
+
+
+	/**
+	 * A query without property filters asks no filter probe: only the overlap
+	 * probe runs, as before.
+	 *
+	 * @return void
+	 */
+	public function testAQueryWithoutPropertyFiltersAsksNoFilterProbe(): void {
+		$this->chunkMapper->method('searchByKeyword')->willReturn(
+			[
+				['entity_type' => 'object', 'entity_id' => '7', 'score' => 0.9, 'chunk_text' => 'a', 'chunk_index' => 0, 'metadata' => []],
+			]
+		);
+		$this->objectMapper->method('find')->willReturn($this->makeObject(id: 7));
+		$this->objectMapper->expects($this->once())->method('searchObjectsPaginated')
+			->with($this->callback(static fn (array $probe): bool => ($probe['_search'] ?? null) === 'q'))
+			->willReturn(['results' => [], 'total' => 0]);
+
+		$query  = ['_search' => 'q', '@self' => ['schema' => 1]];
+		$result = $this->handler->widen(
+			widening: new ContentSearchWidening(query: $query, page: new MetadataArmPage(results: [], total: 0, limit: 20))
+		);
+
+		$this->assertSame(1, $result['total']);
+	}//end testAQueryWithoutPropertyFiltersAsksNoFilterProbe()
 
 
 	/**
@@ -509,6 +686,59 @@ class ContentSearchHandlerTest extends TestCase {
 	// =========================================================================
 	// Register / schema scope filtering
 	// =========================================================================
+
+	/**
+	 * #4038: an owner outside the id set the metadata arm ran under is neither appended nor counted.
+	 *
+	 * @return void
+	 */
+	public function testAChunkOwnerOutsideTheIdRestrictionIsNotAppendedOrCounted(): void {
+		$this->chunkMapper->method('searchByKeyword')->willReturn(
+			[
+				['entity_type' => 'object', 'entity_id' => '42', 'score' => 0.8, 'chunk_text' => 'x', 'chunk_index' => 0, 'metadata' => []],
+				['entity_type' => 'object', 'entity_id' => '43', 'score' => 0.7, 'chunk_text' => 'y', 'chunk_index' => 0, 'metadata' => []],
+			]
+		);
+		$this->objectMapper->method('find')->willReturnCallback(fn (int $id): ObjectEntity => $this->makeObject($id));
+		$this->metadataArmAlsoMatches([]);
+
+		$result = $this->handler->widen(
+			widening: new ContentSearchWidening(
+				query: ['_search' => 'quarterly report'],
+				page: new MetadataArmPage(results: [], total: 0, limit: 20),
+				reach: new ContentSearchReach(ids: ['obj-uuid-43'])
+			)
+		);
+
+		$this->assertSame(['obj-uuid-43'], array_map(static fn (ObjectEntity $row): string => $row->getUuid(), $result['results']));
+		$this->assertSame(1, $result['total']);
+	}//end testAChunkOwnerOutsideTheIdRestrictionIsNotAppendedOrCounted()
+
+	/**
+	 * #4038: a history predicate that left nothing leaves the chunk arm nothing either.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyIdRestrictionAddsNothing(): void {
+		$this->chunkMapper->method('searchByKeyword')->willReturn(
+			[
+				['entity_type' => 'object', 'entity_id' => '42', 'score' => 0.8, 'chunk_text' => 'x', 'chunk_index' => 0, 'metadata' => []],
+			]
+		);
+		$this->objectMapper->method('find')->willReturn($this->makeObject(42));
+		$this->metadataArmAlsoMatches([]);
+
+		$result = $this->handler->widen(
+			widening: new ContentSearchWidening(
+				query: ['_search' => 'quarterly report'],
+				page: new MetadataArmPage(results: [], total: 0, limit: 20),
+				reach: new ContentSearchReach(ids: [])
+			)
+		);
+
+		$this->assertSame([], $result['results']);
+		$this->assertSame(0, $result['total']);
+	}//end testAnEmptyIdRestrictionAddsNothing()
 
 	public function testObjectOutsideRequestedRegisterIsSkipped(): void {
 		$this->chunkMapper->method('searchByKeyword')->willReturn(
@@ -651,7 +881,7 @@ class ContentSearchHandlerTest extends TestCase {
 	public function testAlwaysRequestsUnrankedFallbackFromChunkMapper(): void {
 		$this->chunkMapper->expects($this->once())
 			->method('searchByKeyword')
-			->with($this->callback(static fn (KeywordChunkSearch $search): bool => $search->query === 'quarterly report' && $search->allowUnrankedFallback === true))
+			->with($this->callback(static fn (KeywordChunkSearch $search): bool => $search->query === 'quarterly report' && $search->unrankedFallback === true))
 			->willReturn([]);
 
 		$this->handler->widen(
@@ -765,6 +995,6 @@ class ContentSearchHandlerTest extends TestCase {
 		$this->handler->widen(widening: new ContentSearchWidening(query: ['_search' => 'a'], page: new MetadataArmPage(results: [], total: 0, limit: 5)));
 		$this->handler->widen(widening: new ContentSearchWidening(query: ['_search' => 'a'], page: new MetadataArmPage(results: [], total: 0, limit: 5)));
 		$this->handler->widen(widening: new ContentSearchWidening(query: ['_search' => 'b'], page: new MetadataArmPage(results: [], total: 0, limit: 5)));
-		$this->handler->widen(widening: new ContentSearchWidening(query: ['_search' => 'a'], page: new MetadataArmPage(results: [], total: 0, limit: 5)), _rbac: false);
+		$this->handler->widen(widening: new ContentSearchWidening(query: ['_search' => 'a'], page: new MetadataArmPage(results: [], total: 0, limit: 5)), guards: new ContentSearchGuards(rbac: false));
 	}//end testTheCandidateMemoIsKeyedOnTermAndGuardFlags()
 }//end class

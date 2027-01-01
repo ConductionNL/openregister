@@ -24,6 +24,7 @@ use OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationEntries;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionGate;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionInputs;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionList;
+use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -54,9 +55,9 @@ class ObjectActionListTest extends TestCase {
 	 */
 	private function list(): ObjectActionList {
 		$permissions = $this->createMock(PermissionHandler::class);
-		$permissions->method('hasPermission')->willReturnCallback(
+		$permissions->method('hasPermission')->willReturnCallback(PermissionAskArgs::spread(
 			fn ($schema, string $action): bool => ($this->rights[$action] ?? true)
-		);
+		));
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('anna');
 		$session = $this->createMock(IUserSession::class);
@@ -149,6 +150,9 @@ class ObjectActionListTest extends TestCase {
 		$this->assertSame(['reason'], $entries['finish']['inputs']['required']);
 	}//end testAHandlerSeesWhatTheyCanDoAndWhyOneIsGreyedOut()
 
+	/**
+	 * @spec openspec/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
+	 */
 	public function testAnActionTheUserMayNotRunIsAbsent(): void {
 		$this->transitions->method('availableActions')->willReturn([]);
 		$this->rights['publish'] = false;
@@ -156,6 +160,11 @@ class ObjectActionListTest extends TestCase {
 		$this->assertArrayNotHasKey('publish', $this->keyed($this->list()->forObject($this->object(), $this->schema())));
 	}//end testAnActionTheUserMayNotRunIsAbsent()
 
+	/**
+	 * A user granted `sendMail` does not see it: an action with no body is never listed.
+	 *
+	 * @spec openspec/specs/declared-actions/spec.md#scenario-a-bodiless-action-is-grantable-but-not-runnable
+	 */
 	public function testABodilessActionIsNeverListed(): void {
 		$this->transitions->method('availableActions')->willReturn([]);
 
@@ -218,4 +227,16 @@ class ObjectActionListTest extends TestCase {
 
 		$this->assertSame(['claim'], array_keys($entries));
 	}//end testASelectionOffersOnlyBulkActions()
+
+	/**
+	 * Selection actions are offered only to a caller who may read the schema.
+	 *
+	 * @return void
+	 */
+	public function testMaySeeSelectionFollowsTheReadRight(): void {
+		$this->assertTrue($this->list()->maySeeSelection(schema: $this->schema()));
+
+		$this->rights['read'] = false;
+		$this->assertFalse($this->list()->maySeeSelection(schema: $this->schema()));
+	}//end testMaySeeSelectionFollowsTheReadRight()
 }//end class

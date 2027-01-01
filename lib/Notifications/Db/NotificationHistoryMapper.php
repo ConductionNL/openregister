@@ -115,13 +115,7 @@ class NotificationHistoryMapper extends QBMapper implements NotificationHistoryM
 	 */
 	public function record(HistoryEntry $entry): NotificationHistory {
 		$entity = new NotificationHistory();
-		$entity->setRuleId($entry->delivery->ruleId);
-		$entity->setChannel($entry->delivery->channel);
-		$entity->setRecipient($entry->delivery->recipient);
-		$entity->setStatus($entry->delivery->status);
-		$entity->setSchemaId($entry->target->schemaId);
-		$entity->setRegisterId($entry->target->registerId);
-		$entity->setObjectUuid($entry->target->objectUuid);
+		self::fillDelivery(entity: $entity, entry: $entry);
 		$entity->setSubject($entry->notice->subject);
 		$entity->setErrorMessage($entry->notice->errorMessage);
 		$entity->setLocale($entry->notice->locale);
@@ -136,6 +130,24 @@ class NotificationHistoryMapper extends QBMapper implements NotificationHistoryM
 
 		return $this->insert(entity: $entity);
 	}//end record()
+
+	/**
+	 * Copy who was notified, how, and about which object onto a history row.
+	 *
+	 * @param NotificationHistory $entity The row being built.
+	 * @param HistoryEntry $entry The delivery being recorded.
+	 *
+	 * @return void
+	 */
+	private static function fillDelivery(NotificationHistory $entity, HistoryEntry $entry): void {
+		$entity->setRuleId($entry->delivery->ruleId);
+		$entity->setChannel($entry->delivery->channel);
+		$entity->setRecipient($entry->delivery->recipient);
+		$entity->setStatus($entry->delivery->status);
+		$entity->setSchemaId($entry->target->schemaId);
+		$entity->setRegisterId($entry->target->registerId);
+		$entity->setObjectUuid($entry->target->objectUuid);
+	}//end fillDelivery()
 
 	/**
 	 * Find history rows matching the supplied filters.
@@ -180,6 +192,7 @@ class NotificationHistoryMapper extends QBMapper implements NotificationHistoryM
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
+	#[\Override]
 	public function countByStatus(?DateTime $since = null): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('status')

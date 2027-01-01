@@ -26,23 +26,30 @@ use DateTime;
 use OCA\OpenRegister\Db\ApiCallRecord;
 use OCA\OpenRegister\Db\ApiCallKey;
 use OCA\OpenRegister\Db\ApiCallRecordMapper;
+use OCA\OpenRegister\Db\ApiCallRoute;
 use OCA\OpenRegister\Service\ApiCaller\ApiCallRecorder;
+use OCA\OpenRegister\Service\ApiCaller\ApiCallRecordingContext;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Service\ApiCaller\ApiCallObservation;
 
-/**
- * @covers \OCA\OpenRegister\Service\ApiCaller\ApiCallRecorder
- * @covers \OCA\OpenRegister\Db\ApiCallRecord
- * @uses \OCA\OpenRegister\Db\ApiCallKey
- * @uses \OCA\OpenRegister\Db\ApiCallKeys
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Service\ApiCaller\ApiCallObservation
- */
+#[CoversClass(\OCA\OpenRegister\Service\ApiCaller\ApiCallRecorder::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ApiCaller\ApiCallRecordingContext::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ApiCallRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApiCallKey::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApiCallKeys::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiCaller\ApiCallObservation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiCaller\ApiClientName::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApiCallRoute::class)]
 class ApiCallRecorderTest extends TestCase {
 
 	/**
@@ -70,17 +77,14 @@ class ApiCallRecorderTest extends TestCase {
 
 		$recorder = new ApiCallRecorder(
 			$mapper,
-			$session,
-			$appConfig,
+			new ApiCallRecordingContext($session, $appConfig),
 			$this->createMock(\Psr\Log\LoggerInterface::class),
 		);
 
 		return [$recorder, $mapper];
 	}//end build()
 
-	/**
-	 * @dataProvider provideRoutes
-	 */
+	#[DataProvider('provideRoutes')]
 	public function testARouteIsCollapsedBackToItsShape(string $path, string $expected, string $why): void {
 		$this->assertSame($expected, ApiCallRecorder::routeOf(path: $path), $why);
 	}//end testARouteIsCollapsedBackToItsShape()
@@ -136,7 +140,7 @@ class ApiCallRecorderTest extends TestCase {
 		$mapper->expects($this->once())
 			->method('count')
 			->with(
-				$this->equalTo(new ApiCallKey('leverancier', '/apps/openregister/api/objects/zaken/melding/{id}', 'GET', '1')),
+				$this->equalTo(new ApiCallKey('leverancier', new ApiCallRoute('/apps/openregister/api/objects/zaken/melding/{id}', 'GET'), '1')),
 				$this->isInstanceOf(DateTime::class),
 			)
 			->willReturn(true);
@@ -152,7 +156,7 @@ class ApiCallRecorderTest extends TestCase {
 		$mapper->expects($this->once())
 			->method('count')
 			->with(
-				$this->equalTo(new ApiCallKey('', '/apps/openregister/api/capabilities', 'POST', '2')),
+				$this->equalTo(new ApiCallKey('', new ApiCallRoute('/apps/openregister/api/capabilities', 'POST'), '2')),
 				$this->isInstanceOf(DateTime::class),
 			)
 			->willReturn(true);
@@ -200,7 +204,7 @@ class ApiCallRecorderTest extends TestCase {
 		$published = $record->jsonSerialize();
 
 		$this->assertSame(
-			['id', 'principal', 'route', 'method', 'version', 'calls', 'firstSeen', 'lastSeen'],
+			['id', 'principal', 'route', 'method', 'version', 'client', 'calls', 'firstSeen', 'lastSeen'],
 			array_keys($published),
 			'Recording what a caller sent puts a second copy of case data in a log.'
 		);

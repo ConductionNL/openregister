@@ -1,4 +1,4 @@
-/**
+/*!
  * The connection and token tests of the file and API token sections: every
  * state write, message, request and log line, in the order they happen.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import ApiTokenConfiguration from './ApiTokenConfiguration.vue'
@@ -70,8 +71,7 @@ function section(component, state) {
 	for (const [name, method] of Object.entries(component.methods)) {
 		target[name] = method.bind(vm)
 	}
-	target.t = (app, text, vars) =>
-		vars ? `${text} ${JSON.stringify(vars)}` : text
+	target.t = (app, text, vars) => (vars ? `${text} ${JSON.stringify(vars)}` : text)
 	target.showSaveMessage = (text, type) => log.push(['message', text, type])
 	return vm
 }
@@ -114,9 +114,9 @@ const REPLIES = {
 beforeEach(() => {
 	jest.clearAllMocks()
 	log = []
-	jest
-		.spyOn(console, 'error')
-		.mockImplementation((...args) => log.push(['console', ...args]))
+	jest.spyOn(console, 'error').mockImplementation((...args) =>
+		log.push(['console', ...args]),
+	)
 	showSuccess.mockImplementation((text) => log.push(['success', text]))
 	showError.mockImplementation((text) => log.push(['error', text]))
 })

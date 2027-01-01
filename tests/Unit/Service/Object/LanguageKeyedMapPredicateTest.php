@@ -14,6 +14,9 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\SaveObject\MetadataHydrationHandler;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -21,12 +24,12 @@ use ReflectionMethod;
 /**
  * Pins what the save path (MetadataHydrationHandler) and the translation path
  * (TranslationHandler) both call a language-keyed map.
- *
- * @covers \OCA\OpenRegister\Service\Object\TranslationHandler
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\MetadataHydrationHandler
- * @uses   \OCA\OpenRegister\Service\Object\LanguageKeyedMap
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\LanguageMapText
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\TranslationHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\MetadataHydrationHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\LanguageKeyedMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\LanguageMapText::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class LanguageKeyedMapPredicateTest extends TestCase {
 
 	/**
@@ -48,13 +51,12 @@ class LanguageKeyedMapPredicateTest extends TestCase {
 			'list'             => [['a', 'b'], false],
 			'mixed keys'       => [['nl' => 'a', 0 => 'b'], false],
 			'one bad key'      => [['nl' => 'a', 'title' => 'b'], false],
-			'trailing newline' => [["nl\n" => 'a'], true],
+			// Was true while the tag pattern lacked `D`; a key with a newline is no language tag.
+			'trailing newline' => [["nl\n" => 'a'], false],
 		];
 	}//end maps()
 
-	/**
-	 * @dataProvider maps
-	 */
+	#[DataProvider('maps')]
 	public function testBothPathsAgree(array $value, bool $expected): void {
 		$this->assertSame([$expected, $expected], [
 			$this->call(TranslationHandler::class, $value),

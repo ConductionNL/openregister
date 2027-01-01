@@ -23,12 +23,13 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Gdpr\Export;
+namespace OCA\OpenRegister\Tests\Unit\Service\Gdpr\Export;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use DateTime;
+use OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -150,7 +151,7 @@ final class ExportGoldenTest extends TestCase {
 			$audit->method('findByObjectUntil')->willReturn($trail);
 		}
 
-		return new ExportBundleService(new ExportDossierSources($dsr, $accessor, $audit), new UnsignedPadesSigner(), $tokens, $this->logger());
+		return new ExportBundleService(new ExportDossierSources($dsr, $accessor, new AuditTrailRecorder($audit)), new UnsignedPadesSigner(), $tokens, $this->logger());
 	}//end bundleService()
 
 	public function testGenerateRefusesAnUnreachableCaseBeforeAnything(): void {

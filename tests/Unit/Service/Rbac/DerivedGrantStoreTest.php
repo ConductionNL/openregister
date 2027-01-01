@@ -34,17 +34,17 @@ use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Tasks 8.1 and 8.3: what is stored, and what a rule change reports.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\DerivedGrantStore
- * @uses \OCA\OpenRegister\Service\Rbac\DerivedGrantResolver
- * @uses \OCA\OpenRegister\Service\Rbac\DerivedGrantConfig
- * @uses   \OCA\OpenRegister\Service\Rbac\DerivedGrantConfig
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\DerivedGrantStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DerivedGrantResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DerivedGrantConfig::class)]
 class DerivedGrantStoreTest extends TestCase {
 
 	/**
@@ -80,7 +80,7 @@ class DerivedGrantStoreTest extends TestCase {
 	 * @return DerivedGrantStore The store under test.
 	 */
 	private function storeFor(array $accounts): DerivedGrantStore {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(IConfig::class);
 		$config->method('getUserValue')->willReturnCallback(
 			function (string $userId, string $app, string $key, string $default = ''): string {
 				return ($this->preferences[$userId . '/' . $key] ?? $default);
@@ -92,14 +92,14 @@ class DerivedGrantStoreTest extends TestCase {
 			}
 		);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(fn (): string => $this->rules);
 
-		$userManager = $this->createMock(originalClassName: IUserManager::class);
+		$userManager = $this->createMock(IUserManager::class);
 		$userManager->method('callForSeenUsers')->willReturnCallback(
 			function (callable $callback) use ($accounts): void {
 				foreach ($accounts as $uid) {
-					$user = $this->createMock(originalClassName: IUser::class);
+					$user = $this->createMock(IUser::class);
 					$user->method('getUID')->willReturn($uid);
 					$callback($user);
 				}

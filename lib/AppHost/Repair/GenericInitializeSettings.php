@@ -72,27 +72,47 @@ use Throwable;
  *   lazily resolves its collaborators via `OCP\Server::get` when the Bootstrap
  *   factory did not inject them, preserving the degrade-don't-throw posture.
  *
- * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.3
+ * @spec openspec/specs/apphost-boilerplate/spec.md
  */
 class GenericInitializeSettings implements IRepairStep {
 	/**
+	 * Locates the leaf's bundled manifest (lazily resolved when null).
+	 *
+	 * @var IAppManager|null
+	 */
+	protected readonly ?IAppManager $appManager;
+
+	/**
+	 * Credential-broker app registry (lazily resolved when null).
+	 *
+	 * @var CredentialAppTokenServiceInterface|null
+	 */
+	protected readonly ?CredentialAppTokenServiceInterface $tokenService;
+
+	/**
+	 * Per-app Doriath application registrar (lazily resolved when null).
+	 *
+	 * @var DoriathApplicationRegistrarInterface|null
+	 */
+	protected readonly ?DoriathApplicationRegistrarInterface $applicationRegistrar;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string $appId The leaf app id (display only).
-	 * @param AppHostSettingsService $settingsService App-scoped settings service.
-	 * @param LoggerInterface $logger PSR logger.
-	 * @param IAppManager|null $appManager Locates the leaf's bundled manifest (lazily resolved when null).
-	 * @param CredentialAppTokenServiceInterface|null $tokenService Credential-broker app registry (lazily resolved when null).
-	 * @param DoriathApplicationRegistrarInterface|null $applicationRegistrar Per-app Doriath application registrar (lazily resolved when null).
+	 * @param string                    $appId           The leaf app id (display only).
+	 * @param AppHostSettingsService    $settingsService App-scoped settings service.
+	 * @param LoggerInterface           $logger          PSR logger.
+	 * @param CredentialOnboarding|null $onboarding      Credential-onboarding collaborators; each null one is lazily resolved.
 	 */
 	public function __construct(
 		protected readonly string $appId,
 		protected readonly AppHostSettingsService $settingsService,
 		protected readonly LoggerInterface $logger,
-		protected readonly ?IAppManager $appManager = null,
-		protected readonly ?CredentialAppTokenServiceInterface $tokenService = null,
-		protected readonly ?DoriathApplicationRegistrarInterface $applicationRegistrar = null,
+		?CredentialOnboarding $onboarding = null,
 	) {
+		$this->appManager           = $onboarding?->appManager;
+		$this->tokenService         = $onboarding?->tokenService;
+		$this->applicationRegistrar = $onboarding?->applicationRegistrar;
 	}//end __construct()
 
 	/**
@@ -100,6 +120,7 @@ class GenericInitializeSettings implements IRepairStep {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getName(): string {
 		return sprintf('Initialize %s register and schemas via ConfigurationService', $this->appId);
 	}//end getName()
@@ -119,6 +140,7 @@ class GenericInitializeSettings implements IRepairStep {
 	 * @spec openspec/specs/apphost-boilerplate/spec.md — Requirement: Install Plumbing via Repair Steps
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$output->info(sprintf('Initializing %s configuration...', $this->appId));
 
@@ -271,7 +293,7 @@ class GenericInitializeSettings implements IRepairStep {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
-	protected function manifestDescription(): ?string {
+	protected function manifestDescription(): string|null {
 		$manifestPath = $this->readableManifestPath();
 		if ($manifestPath === null) {
 			return null;
@@ -318,14 +340,8 @@ class GenericInitializeSettings implements IRepairStep {
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
 	protected function manifestDeclaresCredentials(): bool {
-		try {
-			$appManager = ($this->appManager ?? Server::get(IAppManager::class));
-			$manifestPath = $appManager->getAppPath($this->appId) . '/src/manifest.json';
-		} catch (Throwable $e) {
-			return false;
-		}
-
-		if (is_readable($manifestPath) === false) {
+		$manifestPath = $this->readableManifestPath();
+		if ($manifestPath === null) {
 			return false;
 		}
 

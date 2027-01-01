@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -24,6 +24,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\ScopesController;
+use OCA\OpenRegister\Controller\Support\ScopesAccess;
+use OCA\OpenRegister\Controller\Support\ScopesControllerParts;
+use OCA\OpenRegister\Controller\Support\ScopesLookups;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\ScopesControllerServices;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
@@ -92,11 +95,17 @@ class ScopesControllerMatrixPreviewTest extends TestCase {
 		$this->users = $this->createMock(IUserManager::class);
 		$this->users->method('get')->willReturnCallback(fn (string $uid): ?IUser => $uid === 'bob' ? $this->user(uid: 'bob') : null);
 		$this->controller = new ScopesController(
-			$this->createMock(IRequest::class),
-			new ControllerSession($this->session, $this->groups, new NullLogger()),
-			new ScopesControllerServices($this->createMock(RegisterMapperInterface::class), $this->schemas),
-			$this->permissions,
-			$this->users
+			request: $this->createMock(IRequest::class),
+			services: new ScopesControllerParts(
+				access: new ScopesAccess(
+					session: new ControllerSession($this->session, $this->groups, new NullLogger()),
+					permissionHandler: $this->permissions
+				),
+				lookups: new ScopesLookups(
+					services: new ScopesControllerServices($this->createMock(RegisterMapperInterface::class), $this->schemas),
+					userManager: $this->users
+				)
+			)
 		);
 	}//end setUp()
 

@@ -44,7 +44,10 @@ namespace OCA\OpenRegister\Middleware;
 use Exception;
 use OCA\OpenRegister\Middleware\Exception\CallerRefusedException;
 use OCA\OpenRegister\Middleware\Exception\CeilingBreach;
+use OCA\OpenRegister\Middleware\Exception\CeilingClock;
+use OCA\OpenRegister\Middleware\Exception\CeilingRate;
 use OCA\OpenRegister\Service\ApiCaller\ApiCallObservation;
+use OCA\OpenRegister\Service\ApiCaller\ApiClientName;
 use OCA\OpenRegister\Service\ApiCaller\CallerPolicyInterface;
 use OCA\OpenRegister\Service\ApiCaller\CallerRateLimiterInterface;
 use OCP\AppFramework\Http\Response;
@@ -116,6 +119,7 @@ class ApiCallerMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-every-api-call-records-its-caller-and-a-caller-carries-a-limit-and-an-address-binding-req-avs-003
 	 */
+	#[\Override]
 	public function beforeController($controller, $methodName): void {
 		$this->servedVersion = null;
 		if ($this->isApiRequest() === false) {
@@ -123,7 +127,7 @@ class ApiCallerMiddleware extends Middleware {
 		}
 
 		$this->refuseOutOfBounds(principal: $this->services->recorder->principal());
-		$this->servedVersion = $this->services->negotiator->negotiate(request: $this->request)->version?->id;
+		$this->servedVersion = $this->services->negotiator->negotiate(request: $this->request)->answeringVersion()?->identifier();
 
 	}//end beforeController()
 
@@ -140,6 +144,7 @@ class ApiCallerMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-every-api-call-records-its-caller-and-a-caller-carries-a-limit-and-an-address-binding-req-avs-003
 	 */
+	#[\Override]
 	public function afterController($controller, $methodName, Response $response): Response {
 		$this->recordServedCall();
 		return $response;
@@ -163,11 +168,26 @@ class ApiCallerMiddleware extends Middleware {
 			return;
 		}
 
-		$this->services->recorder->recordCall(
-			call: new ApiCallObservation(path: $path, method: $this->request->getMethod(), apiVersion: $this->servedVersion)
-		);
+		$this->services->recorder->recordCall(call: $this->servedCallObservation(path: $path));
 
 	}//end recordServedCall()
+
+	/**
+	 * The observation of the served call on the given path.
+	 *
+	 * @param string $path The request path.
+	 *
+	 * @return ApiCallObservation The path, method, served version and client of the call.
+	 */
+	private function servedCallObservation(string $path): ApiCallObservation {
+		return new ApiCallObservation(
+			path: $path,
+			method: $this->request->getMethod(),
+			apiVersion: (string)$this->servedVersion,
+			client: ApiClientName::fromUserAgent(userAgent: (string)$this->request->getHeader('User-Agent')),
+		);
+
+	}//end servedCallObservation()
 
 	/**
 	 * Turn a refusal into its response; re-throw anything else.
@@ -184,6 +204,7 @@ class ApiCallerMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md
 	 */
+	#[\Override]
 	public function afterException($controller, $methodName, Exception $exception): Response {
 		return $this->refusalResponse(exception: $exception);
 
@@ -249,17 +270,29 @@ class ApiCallerMiddleware extends Middleware {
 			return;
 		}
 
-		$ceiling = $this->policy->limitFor(principal: $principal);
 		throw CallerRefusedException::overCeiling(
 			breach: new CeilingBreach(
-				limit: $outcome['limit'],
-				windowSeconds: (int)($ceiling['windowSeconds'] ?? 60),
-				resetAt: $outcome['resetAt'],
-				now: $now,
+				rate: $this->ceilingRate(principal: $principal, limit: $outcome['limit']),
+				clock: new CeilingClock(resetAt: $outcome['resetAt'], now: $now),
 			)
 		);
 
 	}//end refuseOverLimit()
+
+	/**
+	 * The administered rate of a caller that spent its budget.
+	 *
+	 * @param string $principal The caller.
+	 * @param int    $limit     The limit the limiter refused at.
+	 *
+	 * @return CeilingRate The limit and the window it counts over.
+	 */
+	private function ceilingRate(string $principal, int $limit): CeilingRate {
+		$ceiling = $this->policy->limitFor(principal: $principal);
+
+		return new CeilingRate(limit: $limit, windowSeconds: (int)($ceiling['windowSeconds'] ?? 60));
+
+	}//end ceilingRate()
 
 	/**
 	 * Whether the current request is part of the API surface.

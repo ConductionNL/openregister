@@ -1,4 +1,4 @@
-/**
+/*!
  * The connection-test icon renders what each of the file settings' test
  * buttons rendered inline before: the same icon for every combination of
  * answer and running state, in both spinner orders.
@@ -8,6 +8,7 @@
  *
  * @spec exclude Unit test of a presentational icon.
  */
+
 import { mount } from '@vue/test-utils'
 import ConnectionTestIcon from './ConnectionTestIcon.vue'
 
@@ -75,7 +76,9 @@ const NO_SPINNER = `
  * @return {string} The markup
  */
 function render(component, props) {
-	return mount(component, { props }).html().replace(/<!--[\s\S]*?-->/g, '')
+	return mount(component, { props })
+		.html()
+		.replace(/<!--[\s\S]*?-->/g, '')
 }
 
 /**
@@ -99,7 +102,11 @@ describe('ConnectionTestIcon', () => {
 		for (const testing of [false, true]) {
 			it(`renders as before for result ${result}, testing ${testing}`, () => {
 				expect(
-					render(ConnectionTestIcon, { result, testing, testingFirst: true }),
+					render(ConnectionTestIcon, {
+						result,
+						testing,
+						testingFirst: true,
+					}),
 				).toBe(render(inline(SPINNER_FIRST), { result, testing }))
 				expect(render(ConnectionTestIcon, { result, testing })).toBe(
 					render(inline(ANSWER_FIRST), { result, testing }),

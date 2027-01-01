@@ -42,38 +42,32 @@ use OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor;
 use OCA\OpenRegister\Files\Service\TextExtractionService;
 use OCP\Files\IRootFolder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\TextExtractionService::getExtractedText
- * @covers \OCA\OpenRegister\Files\Service\TextExtractionService::readExtractedText
- * @uses \OCA\OpenRegister\Files\Db\Chunk
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\SpreadsheetExtractor
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor
- * @uses \OCA\OpenRegister\Files\Service\TextExtractionService
- * @uses \OCA\OpenRegister\Files\Service\TextSplitPass
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Files\Service\ChunkSizing
- * @uses \OCA\OpenRegister\Files\Service\ChunkingPlan
- * @uses \OCA\OpenRegister\Files\Service\SplitLevel
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionAnalysis
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionObjects
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionReaders
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionSources
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionStorage
- * @uses   \OCA\OpenRegister\Files\Service\ChunkSizing
- * @uses   \OCA\OpenRegister\Files\Service\ChunkingPlan
- * @uses   \OCA\OpenRegister\Files\Service\SplitLevel
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionAnalysis
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionObjects
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionReaders
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionSources
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionStorage
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtractionService::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\Chunk::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\SpreadsheetExtractor::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextSplitPass::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\ChunkSizing::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\ChunkingPlan::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\SplitLevel::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionAnalysis::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionReaders::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionSources::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionStorage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\FileSourceOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\DocumentChunker::class)]
 final class TextExtractionReadBackTest extends TestCase {
 
 	private ChunkMapper&MockObject $chunks;
@@ -255,4 +249,26 @@ final class TextExtractionReadBackTest extends TestCase {
 
 		$this->assertNull($this->service->readExtractedText(fileId: 5));
 	}//end testOnlyAMetadataChunkReadsAsNoText()
+
+	/**
+	 * A chunk with only a creation time dates the read by it; chunks with no time leave extractedAt null.
+	 *
+	 * @return void
+	 */
+	public function testTheCreationTimeStandsInAndNoTimeLeavesTheDateOpen(): void {
+		$created = new Chunk();
+		$created->setChunkIndex(0);
+		$created->setTextContent('Created only.');
+		$created->setCreatedAt(new \DateTime('2026-10-01T07:15:00+00:00'));
+		$undated = new Chunk();
+		$undated->setChunkIndex(0);
+		$undated->setTextContent('No time at all.');
+		$this->chunks->method('findBySource')->willReturnOnConsecutiveCalls([$created], [$undated]);
+
+		$this->assertSame(expected: '2026-10-01T07:15:00+00:00', actual: $this->service->readExtractedText(fileId: 5)['extractedAt']);
+		$this->assertSame(
+			expected: ['text' => 'No time at all.', 'chunkCount' => 1, 'extractedAt' => null],
+			actual: $this->service->readExtractedText(fileId: 6)
+		);
+	}//end testTheCreationTimeStandsInAndNoTimeLeavesTheDateOpen()
 }//end class

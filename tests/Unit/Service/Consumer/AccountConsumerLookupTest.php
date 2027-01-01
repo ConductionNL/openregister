@@ -25,12 +25,14 @@ use OCA\OpenRegister\Db\Consumer;
 use OCA\OpenRegister\Db\ConsumerMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\AccountConsumerInterface;
 use OCA\OpenRegister\Service\Consumer\AccountConsumerLookup;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Consumer\AccountConsumerLookup
- */
+#[CoversClass(\OCA\OpenRegister\Service\Consumer\AccountConsumerLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Consumer::class)]
 final class AccountConsumerLookupTest extends TestCase {
 
 	private function lookup(array|RuntimeException $rows, ?array &$filters = null): AccountConsumerLookup {

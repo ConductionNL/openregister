@@ -198,6 +198,8 @@ class ReferentialIntegrityBatchCascadeTest extends TestCase {
 	 * audit INSERT — and zero per-object deleteObjects()/insert() calls.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-batched-integrity-cascade-deletions-must-be-audited-with-one-multi-row-insert
 	 */
 	public function testBatchedCascadeResolvesSoftDeletesAndAuditsOnce(): void {
 		$entities = [
@@ -209,10 +211,7 @@ class ReferentialIntegrityBatchCascadeTest extends TestCase {
 		// Targets are reversed by applyDeletionActions (deepest first).
 		$this->objectMapper->expects($this->once())
 			->method('findStoredAcrossAllMagicTables')
-			->with(
-				$this->equalTo(['uuid-3', 'uuid-2', 'uuid-1']),
-				$this->equalTo(false)
-			)
+			->with($this->equalTo(['uuid-3', 'uuid-2', 'uuid-1']))
 			->willReturn($entities);
 
 		$capturedDeleted = [];
@@ -237,7 +236,7 @@ class ReferentialIntegrityBatchCascadeTest extends TestCase {
 						'uuid' => $change->old?->getUuid(),
 						'new' => $change->new,
 						'action' => $change->action,
-						'cascadeContext' => $change->cascadeContext,
+						'cascadeContext' => $change->details->cascadeContext,
 					];
 					$trail = new AuditTrail();
 					$trail->setUuid('audit-' . count($builtRows));
@@ -302,6 +301,51 @@ class ReferentialIntegrityBatchCascadeTest extends TestCase {
 	}//end testBatchedCascadeResolvesSoftDeletesAndAuditsOnce()
 
 	/**
+	 * A failing multi-row audit INSERT is logged as a warning and never aborts the cascade.
+	 *
+	 * The targets were soft-deleted before the audit write, and they stay so:
+	 * applyDeletionActions() returns normally.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-batched-integrity-cascade-deletions-must-be-audited-with-one-multi-row-insert
+	 */
+	public function testAFailingAuditInsertNeverAbortsTheCascade(): void {
+		$entities = [$this->createEntity('uuid-1'), $this->createEntity('uuid-2')];
+		$this->objectMapper->method('findStoredAcrossAllMagicTables')->willReturn($entities);
+
+		$softDeleted = [];
+		$this->objectMapper->expects($this->once())
+			->method('softDeleteMultipleObjectEntities')
+			->willReturnCallback(
+				function (array $entities) use (&$softDeleted) {
+					$softDeleted = array_map(static fn ($entity): string => (string) $entity->getUuid(), $entities);
+					return $entities;
+				}
+			);
+		$this->auditTrailMapper->method('buildEntry')->willReturnCallback(static fn (): AuditTrail => new AuditTrail());
+		$this->auditTrailMapper->expects($this->once())
+			->method('insertAuditTrails')
+			->willThrowException(new \RuntimeException('audit store down'));
+
+		$this->logger->expects($this->once())
+			->method('warning')
+			->with(
+				'[ReferentialIntegrity] Bulk cascade audit insert failed',
+				$this->callback(static fn (array $context): bool => $context['count'] === 2 && $context['error'] === 'audit store down')
+			);
+		// Nothing undoes the soft delete.
+		$this->objectMapper->expects($this->never())->method('restoreObject');
+
+		$this->service->applyDeletionActions(
+			$this->analysisWithCascade([$this->target('uuid-1', 'refA'), $this->target('uuid-2', 'refB')]),
+			new CascadeDeleteOrigin(userId: 'admin', cascadeSource: 'root-uuid', triggerSchemaSlug: 'root-slug', organisationId: 'org-1')
+		);
+
+		$this->assertEqualsCanonicalizing(['uuid-1', 'uuid-2'], $softDeleted);
+	}//end testAFailingAuditInsertNeverAbortsTheCascade()
+
+	/**
 	 * Duplicate targets (same uuid via two properties) resolve/delete once but
 	 * still produce one audit row per analysis target.
 	 *
@@ -312,7 +356,7 @@ class ReferentialIntegrityBatchCascadeTest extends TestCase {
 
 		$this->objectMapper->expects($this->once())
 			->method('findStoredAcrossAllMagicTables')
-			->with($this->equalTo(['uuid-1']), $this->equalTo(false))
+			->with($this->equalTo(['uuid-1']))
 			->willReturn([$entity]);
 
 		$this->objectMapper->expects($this->once())
@@ -323,7 +367,7 @@ class ReferentialIntegrityBatchCascadeTest extends TestCase {
 		$this->auditTrailMapper->method('buildEntry')
 			->willReturnCallback(
 				function (AuditedChange $change) use (&$properties) {
-					$properties[] = $change->cascadeContext['property'];
+					$properties[] = $change->details->cascadeContext['property'];
 					$trail = new AuditTrail();
 					$trail->setUuid('audit-' . count($properties));
 					return $trail;
@@ -503,12 +547,12 @@ class ReferentialIntegrityBatchCascadeTest extends TestCase {
 				analysis: $this->analysisWithCascade(targets: [$this->target(uuid: 'uuid-1')]),
 				origin: new CascadeDeleteOrigin(userId: 'bob', cascadeSource: 'root-uuid', triggerSchemaSlug: null, organisationId: null)
 			);
-			$this->fail(message: 'The cascade should be refused.');
+			$this->fail('The cascade should be refused.');
 		} catch (HookStoppedException $refusal) {
-			$this->assertStringNotContainsString(needle: 'Alice', haystack: $refusal->getMessage());
+			$this->assertStringNotContainsString('Alice', $refusal->getMessage());
 			$this->assertSame(
-				expected: ['message' => $refusal->getMessage(), 'code' => 'object-locked', 'status' => 423],
-				actual: $refusal->getErrors()
+				['message' => $refusal->getMessage(), 'code' => 'object-locked', 'status' => 423],
+				$refusal->getErrors()
 			);
 		}
 	}//end testARefusedTargetDoesNotNameItsLockHolder()
@@ -788,12 +832,12 @@ class ReferentialIntegrityBatchCascadeTest extends TestCase {
 		$object->setUuid('dep-uuid');
 		$object->setObject(['parentRef' => 'root-uuid']);
 
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willReturn(
 				[
 					'object' => $object,
-					'register' => $this->createMock(\OCA\OpenRegister\Db\Register::class),
-					'schema' => $this->createMock(\OCA\OpenRegister\Db\Schema::class),
+					'register' => new \OCA\OpenRegister\Db\Register(),
+					'schema' => new \OCA\OpenRegister\Db\Schema(),
 				]
 			);
 

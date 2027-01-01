@@ -18,12 +18,12 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
+ * @spec openspec/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
  */
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\WorkingCalendarController;
 use OCA\OpenRegister\Controller\Support\WorkingCalendarControllerServices;
@@ -35,9 +35,6 @@ use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Controller\WorkingCalendarController
- */
 class WorkingCalendarControllerTest extends TestCase {
 
 	private IUserSession&MockObject $userSession;
@@ -137,6 +134,35 @@ class WorkingCalendarControllerTest extends TestCase {
 			$response->getData()
 		);
 	}
+
+	/**
+	 * The shipped `nl-national` rules previewed for 2031, when 27 April is a
+	 * Sunday, list Koningsdag on Saturday the 26th and not on the 27th.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-the-preview-shows-koningsdag-observed-on-the-26th
+	 *
+	 * @return void
+	 */
+	public function testThePreviewShowsKoningsdagObservedOnThe26th(): void {
+		$this->asUser(true);
+		$register = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/flow_timer_register.json'), true);
+		$shipped  = [];
+		foreach (($register['components']['objects'] ?? $register['objects'] ?? []) as $object) {
+			if (($object['slug'] ?? null) === 'nl-national') {
+				$shipped = $object;
+			}
+		}
+
+		unset($shipped['@self']);
+		$this->assertNotSame([], $shipped, 'the shipped nl-national calendar');
+
+		$response = $this->controller->preview($shipped, 2031);
+
+		$this->assertSame(200, $response->getStatus());
+		$byDate = array_column($response->getData()['dates'], 'name', 'date');
+		$this->assertSame('Koningsdag', ($byDate['2031-04-26'] ?? null));
+		$this->assertArrayNotHasKey('2031-04-27', $byDate);
+	}//end testThePreviewShowsKoningsdagObservedOnThe26th()
 
 	public function testPreviewEchoesTheValidatedDefinitionAndItsDates(): void {
 		$this->asUser(true);

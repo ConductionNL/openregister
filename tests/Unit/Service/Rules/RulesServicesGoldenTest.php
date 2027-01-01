@@ -25,6 +25,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Rules;
 
+use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Service\Rules\RuleRunSubject;
 use DateTime;
 use OCA\OpenRegister\Db\BulkJob;
@@ -47,6 +49,7 @@ use OCA\OpenRegister\Service\BulkJob\BulkJobService;
 use OCA\OpenRegister\Service\BulkJob\BulkJobRequest;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluatorInterface;
+use OCA\OpenRegister\Service\Calculation\CalculationPayloadBuilderInterface;
 use OCA\OpenRegister\Service\Calculation\EvaluationException;
 use OCA\OpenRegister\Service\Calculation\PropertyCalculations;
 use OCA\OpenRegister\Service\Flow\FlowPublishedGraph;
@@ -254,8 +257,9 @@ class RulesServicesGoldenTest extends TestCase {
 			}
 		);
 		$objects = $this->createMock(MagicMapperInterface::class);
-		$objects->method('findInRegisterSchemaTable')->willReturnCallback(
-			static function (string $identifier): ObjectEntity {
+		$objects->method('findInTable')->willReturnCallback(
+			static function (RegisterSchema $table, MagicIdentifierFind $find): ObjectEntity {
+				$identifier = $find->identifier;
 				if ($identifier === 'gone') {
 					throw new RuntimeException('no object');
 				}
@@ -271,9 +275,23 @@ class RulesServicesGoldenTest extends TestCase {
 		);
 		return new RuleTrialService(
 			targets: $this->targets(registers: $registers, tables: $objects),
-			engine: new RuleTrialEngine(evaluator: $evaluator, tracer: new ConditionTracer(dialect: $dialect), dialect: $dialect)
+			engine: new RuleTrialEngine(evaluator: $evaluator, tracer: new ConditionTracer(dialect: $dialect), dialect: $dialect, payloads: $this->payloads())
 		);
 	}//end trialService()
+
+	/**
+	 * A payload builder that adds a resolved reference block, as the save path does.
+	 *
+	 * @return CalculationPayloadBuilderInterface
+	 */
+	private function payloads(): CalculationPayloadBuilderInterface {
+		$payloads = $this->createMock(CalculationPayloadBuilderInterface::class);
+		$payloads->method('build')->willReturnCallback(
+			static fn (ObjectEntity $object): array => array_replace(($object->getObject() ?? []), ['@ref' => ['zaaktype' => ['termijn' => 'P6W']]])
+		);
+		$payloads->method('unresolvedReferencesUsedBy')->willReturn([]);
+		return $payloads;
+	}//end payloads()
 
 	public function testTrial(): void {
 		$trials = $this->trialService();
@@ -368,9 +386,23 @@ class RulesServicesGoldenTest extends TestCase {
 			function (BulkJobRequest $request): BulkJob {
 				$args = [$request->call, $request->selection, $request->actorUid, $request->justification];
 				$this->calls[] = ['create', $args];
-				$job = $this->createMock(BulkJob::class);
-				$job->method('jsonSerialize')->willReturn(['previewed' => $args[0]]);
-				return $job;
+				return new class(['previewed' => $args[0]]) extends BulkJob {
+					/**
+					 * @param array<string, mixed> $serializedForm The serialized form.
+					 */
+					public function __construct(private readonly array $serializedForm) {
+						parent::__construct();
+					}
+
+					/**
+					 * The serialized form this double stands for.
+					 *
+					 * @return array
+					 */
+					public function jsonSerialize(): array {
+						return $this->serializedForm;
+					}
+				};
 			}
 		);
 		$objects = $this->createMock(ObjectOperationsInterface::class);

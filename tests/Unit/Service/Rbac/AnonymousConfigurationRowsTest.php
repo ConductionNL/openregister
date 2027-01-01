@@ -28,12 +28,15 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\AnonymousEnvelope
- * @covers \OCA\OpenRegister\Middleware\AnonymousEnvelopeMiddleware
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\AnonymousEnvelope::class)]
+#[CoversClass(\OCA\OpenRegister\Middleware\AnonymousEnvelopeMiddleware::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AlertRecipientReach::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class AnonymousConfigurationRowsTest extends TestCase {
 
 	/**
@@ -127,14 +130,14 @@ class AnonymousConfigurationRowsTest extends TestCase {
 	}//end configurationControllers()
 
 	/**
-	 * @dataProvider configurationControllers
 	 *
 	 * @param class-string<Controller> $class The controller that answered.
 	 */
+	#[DataProvider('configurationControllers')]
 	public function testTheMiddlewareRedactsAnAnonymousConfigurationAnswer(string $class): void {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
-		$middleware = new AnonymousEnvelopeMiddleware($session, new AnonymousEnvelope());
+		$middleware = new AnonymousEnvelopeMiddleware($session, $this->anonymousReach());
 
 		$response = $this->answer(response: $middleware->afterController(
 			$this->createMock($class),
@@ -151,7 +154,7 @@ class AnonymousConfigurationRowsTest extends TestCase {
 	public function testASignedInConfigurationAnswerIsNotRewritten(): void {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($this->createMock(IUser::class));
-		$middleware = new AnonymousEnvelopeMiddleware($session, new AnonymousEnvelope());
+		$middleware = new AnonymousEnvelopeMiddleware($session, $this->anonymousReach());
 
 		$response = $this->answer(response: $middleware->afterController(
 			$this->createMock(SchemasController::class),
@@ -165,7 +168,7 @@ class AnonymousConfigurationRowsTest extends TestCase {
 	public function testAnotherControllersAnswerKeepsItsBodyOwner(): void {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
-		$middleware = new AnonymousEnvelopeMiddleware($session, new AnonymousEnvelope());
+		$middleware = new AnonymousEnvelopeMiddleware($session, $this->anonymousReach());
 
 		$response = $this->answer(response: $middleware->afterController(
 			$this->createMock(Controller::class),
@@ -175,4 +178,13 @@ class AnonymousConfigurationRowsTest extends TestCase {
 
 		$this->assertSame(['results' => [['title' => 'x', 'owner' => 'a body property']]], $response->getData());
 	}//end testAnotherControllersAnswerKeepsItsBodyOwner()
+
+	/**
+	 * Core's anonymous-redaction port as the container binds it: the real envelope.
+	 *
+	 * @return AnonymousEnvelope
+	 */
+	private function anonymousReach(): AnonymousEnvelope {
+		return new AnonymousEnvelope();
+	}//end anonymousReach()
 }//end class

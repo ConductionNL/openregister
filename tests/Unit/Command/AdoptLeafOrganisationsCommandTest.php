@@ -20,8 +20,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use OCA\OpenRegister\Command\AdoptLeafOrganisationsCommand;
+use OCA\OpenRegister\Command\LeafOrganisationStores;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
+use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
 use OCA\OpenRegister\Service\ObjectService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -322,13 +324,10 @@ class AdoptLeafOrganisationsCommandTest extends TestCase {
 		$objectService = $this->createMock(ObjectService::class);
 		$objectService->expects($this->once())
 			->method('searchObjectsBySlug')
-			->with('register', 'schema', ['_limit' => false], false, false)
+			->with($this->equalTo(new RegisterSchemaSlugs(register: 'register', schema: 'schema')), ['_limit' => false], false, false)
 			->willReturn([]);
 
-		$command = new AdoptLeafOrganisationsCommand(
-			organisationMapper: $this->createMock(OrganisationMapper::class),
-			objectService: $objectService,
-			logger: $this->createMock(LoggerInterface::class)
+		$command = new AdoptLeafOrganisationsCommand(stores: new LeafOrganisationStores(organisationMapper: $this->createMock(OrganisationMapper::class), objectService: $objectService), logger: $this->createMock(LoggerInterface::class)
 		);
 
 		(new CommandTester($command))->execute(['--register' => 'register', '--schema' => 'schema']);
@@ -351,10 +350,7 @@ class AdoptLeafOrganisationsCommandTest extends TestCase {
 		$mapper->method('findAll')->willReturn($existing);
 		$mapper->method('insert')->willReturnArgument(0);
 
-		$command = new AdoptLeafOrganisationsCommand(
-			organisationMapper: $mapper,
-			objectService: $objectService,
-			logger: $this->createMock(LoggerInterface::class)
+		$command = new AdoptLeafOrganisationsCommand(stores: new LeafOrganisationStores(organisationMapper: $mapper, objectService: $objectService), logger: $this->createMock(LoggerInterface::class)
 		);
 
 		return ['tester' => new CommandTester($command), 'mapper' => $mapper];

@@ -37,7 +37,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ namespace OCA\OpenRegister\Files\Service\Integration;
 /**
  * Narrows the attach picker's targets to what the caller may write.
  *
- * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 class AttachTargetFilter {
 
@@ -78,7 +78,7 @@ class AttachTargetFilter {
 	 *
 	 * @return array<int,array<string,mixed>> The offerable schemas, in the declared order when one was given.
 	 *
-	 * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function offerableSchemas(array $candidates, ?array $declared = null): array {
 		$offerable = $this->offerableBySchema(candidates: $candidates);
@@ -91,6 +91,18 @@ class AttachTargetFilter {
 		// the caller may not write to does not thereby grant it: the pin says
 		// which of the caller's targets this app cares about, and a pin that
 		// could add one would be a manifest handing out write access.
+		return $this->pinned(declared: $declared, offerable: $offerable);
+	}//end offerableSchemas()
+
+	/**
+	 * The offerable targets an app's declaration pins, in declaration order.
+	 *
+	 * @param array<int|string, mixed>             $declared  The schemas the app declares.
+	 * @param array<string, array<string, string>> $offerable The offerable targets, keyed by schema.
+	 *
+	 * @return list<array<string, string>> The pinned targets.
+	 */
+	private function pinned(array $declared, array $offerable): array {
 		$pinned = [];
 		foreach ($declared as $wanted) {
 			$wanted = trim((string)$wanted);
@@ -100,7 +112,7 @@ class AttachTargetFilter {
 		}
 
 		return $pinned;
-	}//end offerableSchemas()
+	}//end pinned()
 
 	/**
 	 * The candidates that may actually be offered, keyed by schema.
@@ -113,34 +125,55 @@ class AttachTargetFilter {
 	 *
 	 * @return array<string,array<string,mixed>> The offerable schemas, keyed by slug.
 	 *
-	 * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	private function offerableBySchema(array $candidates): array {
 		$offerable = [];
 
 		foreach ($candidates as $candidate) {
-			if (is_array($candidate) === false) {
-				continue;
+			$target = $this->offerableTarget(candidate: $candidate);
+			if ($target !== null) {
+				$offerable[$target['schema']] = $target;
 			}
-
-			if (($candidate['writable'] ?? false) !== true || ($candidate['hasFilesLeaf'] ?? false) !== true) {
-				continue;
-			}
-
-			$schema = trim((string)($candidate['schema'] ?? ''));
-			if ($schema === '') {
-				continue;
-			}
-
-			$offerable[$schema] = [
-				'schema' => $schema,
-				'register' => (string)($candidate['register'] ?? ''),
-				'label' => trim((string)($candidate['label'] ?? $schema)),
-			];
 		}
 
 		return $offerable;
 	}//end offerableBySchema()
+
+	/**
+	 * One candidate as an offerable target, when the caller may add files to it.
+	 *
+	 * @param mixed $candidate The candidate: schema, register, label, writable, hasFilesLeaf.
+	 *
+	 * @return array{schema: string, register: string, label: string}|null The target, or null when it is not offerable.
+	 */
+	private function offerableTarget(mixed $candidate): ?array {
+		if (is_array($candidate) === false || $this->holdsWritableFiles(candidate: $candidate) === false) {
+			return null;
+		}
+
+		$schema = trim((string)($candidate['schema'] ?? ''));
+		if ($schema === '') {
+			return null;
+		}
+
+		return [
+			'schema' => $schema,
+			'register' => (string)($candidate['register'] ?? ''),
+			'label' => trim((string)($candidate['label'] ?? $schema)),
+		];
+	}//end offerableTarget()
+
+	/**
+	 * Whether the caller may write to a candidate and its schema holds files.
+	 *
+	 * @param array<string, mixed> $candidate The candidate.
+	 *
+	 * @return bool True when both hold.
+	 */
+	private function holdsWritableFiles(array $candidate): bool {
+		return ($candidate['writable'] ?? false) === true && ($candidate['hasFilesLeaf'] ?? false) === true;
+	}//end holdsWritableFiles()
 
 	/**
 	 * Whether this caller may attach this file at all.
@@ -155,7 +188,7 @@ class AttachTargetFilter {
 	 *
 	 * @return string The refusal, or '' when the attach may proceed.
 	 *
-	 * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function whyRefused(array $node, array $target): string {
 		if (($node['readable'] ?? false) !== true) {
@@ -188,30 +221,17 @@ class AttachTargetFilter {
 	 *
 	 * @return array<int,array<string,mixed>> The results, at most {@see self::MAX_RESULTS}.
 	 *
-	 * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function searchResults(array $hits, array $offerable): array {
 		$results = [];
 
 		foreach ($hits as $hit) {
-			if (is_array($hit) === false) {
+			if (self::isOfferable(hit: $hit, offerable: $offerable) === false) {
 				continue;
 			}
 
-			// A hit outside the offerable schemas is dropped in silence and
-			// NOT counted. Nobody is owed a tally of objects they may not
-			// write to, and a count of them names the registers they live in.
-			if (in_array((string)($hit['schema'] ?? ''), $offerable, true) === false) {
-				continue;
-			}
-
-			$results[] = [
-				'objectUuid' => (string)($hit['objectUuid'] ?? ''),
-				'title' => trim((string)($hit['title'] ?? '')),
-				'schema' => (string)($hit['schema'] ?? ''),
-				'register' => (string)($hit['register'] ?? ''),
-			];
-
+			$results[] = self::resultOf(hit: $hit);
 			if (count($results) >= self::MAX_RESULTS) {
 				break;
 			}
@@ -219,4 +239,36 @@ class AttachTargetFilter {
 
 		return $results;
 	}//end searchResults()
+
+	/**
+	 * Whether a search hit may be offered: a well-formed hit in one of the offerable schemas.
+	 *
+	 * A hit outside the offerable schemas is dropped in silence and NOT counted.
+	 * Nobody is owed a tally of objects they may not write to, and a count of
+	 * them names the registers they live in.
+	 *
+	 * @param mixed             $hit       The hit.
+	 * @param array<int,string> $offerable The schemas the picker may offer.
+	 *
+	 * @return bool True when the hit may be offered.
+	 */
+	private static function isOfferable(mixed $hit, array $offerable): bool {
+		return is_array($hit) === true && in_array((string)($hit['schema'] ?? ''), $offerable, true) === true;
+	}//end isOfferable()
+
+	/**
+	 * The result entry of an offerable hit.
+	 *
+	 * @param array<string,mixed> $hit The hit.
+	 *
+	 * @return array<string,string> Its object uuid, title, schema and register.
+	 */
+	private static function resultOf(array $hit): array {
+		return [
+			'objectUuid' => (string)($hit['objectUuid'] ?? ''),
+			'title' => trim((string)($hit['title'] ?? '')),
+			'schema' => (string)($hit['schema'] ?? ''),
+			'register' => (string)($hit['register'] ?? ''),
+		];
+	}//end resultOf()
 }//end class

@@ -8,3 +8,7 @@ which takes a few minutes. Follow it with:
 
 Then open https://{{ .Values.nextcloud.nextcloud.host }}/apps/openregister/ and sign in as
 {{ .Values.nextcloud.nextcloud.username }}.
+
+This is a demo install, not a production one. Production installs use the
+official Nextcloud images or the hosting party's Nextcloud chart, with
+OpenRegister installed from the Nextcloud App Store as an app.

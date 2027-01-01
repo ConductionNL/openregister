@@ -38,6 +38,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -120,9 +121,8 @@ class DeploymentServiceAccessGoldenTest extends TestCase {
 	 * @param string $name The case name.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testOutcomeMatchesGolden(string $name): void {
 		$actual = $this->runCase(case: self::corpus()[$name]);
 
@@ -354,8 +354,9 @@ class DeploymentServiceAccessGoldenTest extends TestCase {
 				return ['undo' => $configKey];
 			}
 		);
-		$store->method('remove')->willReturnCallback(
-			function (string $layer, ?string $layerRef, string $configKey) use ($fails): array {
+		$store->method('removeAt')->willReturnCallback(
+			function (ConfigurationAddress $address) use ($fails): array {
+				[$layer, $layerRef, $configKey] = [$address->layer, $address->layerRef, $address->configKey];
 				$this->calls[] = ['store.remove', $layer, $layerRef, $configKey];
 				if ($fails === true && str_starts_with($configKey, 'fail-') === true) {
 					throw new RuntimeException('disk full');
@@ -370,8 +371,9 @@ class DeploymentServiceAccessGoldenTest extends TestCase {
 				return count($undo);
 			}
 		);
-		$store->method('read')->willReturnCallback(
-			function (string $layer, ?string $layerRef, string $configKey): ConfigurationSnapshot {
+		$store->method('readAt')->willReturnCallback(
+			function (ConfigurationAddress $address): ConfigurationSnapshot {
+				[$layer, $layerRef, $configKey] = [$address->layer, $address->layerRef, $address->configKey];
 				$this->calls[] = ['store.read', $layer, $layerRef, $configKey];
 				return new ConfigurationSnapshot(new ConfigurationAddress($layer, $layerRef, $configKey), 'live-'.$configKey, true);
 			}

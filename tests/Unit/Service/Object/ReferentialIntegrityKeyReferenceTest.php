@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Exception\ReferentialIntegrityException;
 use OCA\OpenRegister\Kernel\Contracts\Core\CascadeRetentionCheckInterface;
 use OCA\OpenRegister\Service\Object\IntegrityCascadeControls;
 use OCA\OpenRegister\Service\Object\IntegrityRelationIndex;
@@ -41,6 +42,8 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -53,26 +56,27 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
  *
  * The fixture is neutral: a `label` schema whose rows carry a `code`, and a
  * `note` schema whose `labels` property lists codes.
- *
- * @covers \OCA\OpenRegister\Service\Object\ReferentialIntegrityService
- * @uses \OCA\OpenRegister\Service\Object\IntegrityAuditEntry
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Dto\DeletionAnalysis
- * @uses \OCA\OpenRegister\Service\Object\ReferenceKey
- * @uses \OCA\OpenRegister\Service\Object\DeletionGraph\DeletionGraphNode
- * @uses \OCA\OpenRegister\Service\Object\DeletionGraph\DeletionGraphStep
- * @uses \OCA\OpenRegister\Service\Object\DeletionGraph\DeletionGraphWalk
- * @uses \OCA\OpenRegister\Service\Object\DeletionGraph\DeclaredRelation
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Dto\DeletionEffects
- * @uses \OCA\OpenRegister\Service\Object\IntegrityCascadeControls
- * @uses \OCA\OpenRegister\Service\Object\IntegrityRelationIndex
- * @uses \OCA\OpenRegister\Service\Object\IntegrityStorage
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ReferentialIntegrityService::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\Audit\IntegrityAuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\DeletionAnalysis::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ReferenceKey::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionGraph\DeletionGraphNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionGraph\DeletionGraphStep::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionGraph\DeletionGraphWalk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionGraph\DeclaredRelation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\DeletionEffects::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\IntegrityCascadeControls::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\IntegrityRelationIndex::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\IntegrityStorage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ReferentialIntegrityException::class)]
 class ReferentialIntegrityKeyReferenceTest extends TestCase {
 
 	/**
@@ -238,6 +242,8 @@ class ReferentialIntegrityKeyReferenceTest extends TestCase {
 	/**
 	 * A row cited by its code may not be deleted; the citing row is named.
 	 *
+	 * @spec openspec/specs/referential-integrity/spec.md#scenario-a-cited-code-refuses-the-delete
+	 *
 	 * @return void
 	 */
 	public function testCitedByKeyIsRestricted(): void {
@@ -251,6 +257,11 @@ class ReferentialIntegrityKeyReferenceTest extends TestCase {
 		self::assertSame('note-1', $analysis->blockers[0]['objectUuid']);
 		self::assertSame('RESTRICT', $analysis->blockers[0]['action']);
 		self::assertSame(['A1'], $params, 'the citing table must be searched for the CODE, not the uuid');
+
+		// The refusal the delete raises from this analysis is DELETION_BLOCKED naming the note.
+		$body = (new ReferentialIntegrityException($analysis))->toResponseBody();
+		self::assertSame('DELETION_BLOCKED', $body['error']);
+		self::assertSame('note-1', $body['blockers'][0]['objectUuid']);
 	}//end testCitedByKeyIsRestricted()
 
 	/**
@@ -415,4 +426,92 @@ class ReferentialIntegrityKeyReferenceTest extends TestCase {
 		self::assertSame('itemKey', $read->invoke($service, ['items' => ['referenceSchema' => 'itemKey']]));
 		self::assertNull($read->invoke($service, ['items' => 'string']));
 	}
+
+	/**
+	 * A citing table without the `_status` column is read again without the draft condition.
+	 *
+	 * @return void
+	 */
+	public function testATableWithoutStatusIsReadWithoutTheDraftCondition(): void {
+		$this->schemas(labelsProperty: ['type' => 'string', 'referenceSchema' => 'label', 'referenceKey' => 'code', 'onDelete' => 'RESTRICT']);
+		$statement = $this->createMock(IPreparedStatement::class);
+		$params = [];
+		$statement->expects(self::once())->method('execute')->willReturnCallback(
+			function (?array $bound = null) use (&$params) {
+				$params = (array)$bound;
+				return $this->createMock(\OCP\DB\IResult::class);
+			}
+		);
+		$statement->expects(self::once())->method('fetchAll')->willReturn([['_uuid' => 'note-9', '_register' => '7', '_schema' => '2', '_deleted' => null, '_prop' => 'A1']]);
+		$sqls = [];
+		$this->db->method('prepare')->willReturnCallback(
+			function (string $sql) use ($statement, &$sqls) {
+				$sqls[] = $sql;
+				if (str_contains($sql, '_status') === true) {
+					throw new RuntimeException('column _status does not exist');
+				}
+
+				return $statement;
+			}
+		);
+
+		$analysis = $this->service->canDelete($this->label(code: 'A1'));
+
+		self::assertFalse($analysis->deletable);
+		self::assertSame('note-9', $analysis->blockers[0]['objectUuid']);
+		self::assertSame(['A1'], $params);
+		self::assertCount(2, $sqls);
+		self::assertStringNotContainsString('_status', $sqls[1]);
+	}//end testATableWithoutStatusIsReadWithoutTheDraftCondition()
+
+	/**
+	 * Rows without any update stamp have no newest stamp.
+	 *
+	 * @return void
+	 */
+	public function testNoStampsMeansNoNewestStamp(): void {
+		$newest = new \ReflectionMethod(ReferentialIntegrityService::class, 'newestStamp');
+
+		self::assertNull($newest->invoke(null, []));
+		self::assertNull($newest->invoke(null, [['id' => 1, 'updated' => null], ['id' => 2, 'updated' => '']]));
+		self::assertFalse($newest->invoke(null, [['updated' => 'not a date']]));
+		self::assertSame(strtotime('2026-01-02 03:04:05'), $newest->invoke(null, [['updated' => '2026-01-01 00:00:00'], ['updated' => '2026-01-02 03:04:05']]));
+	}//end testNoStampsMeansNoNewestStamp()
+
+	/**
+	 * Schemas that cannot be loaded leave the detail cache empty and read no tables.
+	 *
+	 * @return void
+	 */
+	public function testUnloadableSchemasLeaveTheDetailCacheEmpty(): void {
+		$this->schemaMapper->method('findAll')->willThrowException(new RuntimeException('db down'));
+		$this->db->expects(self::never())->method('prepare');
+		$register = new Register();
+		$register->setId(7);
+		$schema = new Schema();
+		$schema->setId(2);
+
+		$table = $this->service->cascadePropertyTable(['$ref' => 'label'], new \OCA\OpenRegister\Db\RegisterSchema(register: $register, schema: $schema));
+
+		self::assertNull($table);
+		$cache = new \ReflectionProperty(ReferentialIntegrityService::class, 'schemaCache');
+		self::assertSame([], $cache->getValue($this->service));
+	}//end testUnloadableSchemasLeaveTheDetailCacheEmpty()
+
+	/**
+	 * An object without a schema is cited by no relation.
+	 *
+	 * @return void
+	 */
+	public function testAnObjectWithoutSchemaIsCitedByNothing(): void {
+		$this->setProperty(name: 'relationIndex', value: ['' => [['sourceSchemaId' => '2', 'property' => 'labels']]]);
+		$citing = new \ReflectionMethod(ReferentialIntegrityService::class, 'relationsCiting');
+		$object = new ObjectEntity();
+		$object->setUuid('orphan');
+
+		self::assertSame([], $citing->invoke($this->service, $object));
+
+		$object->setSchema('');
+		self::assertCount(1, $citing->invoke($this->service, $object));
+	}//end testAnObjectWithoutSchemaIsCitedByNothing()
 }//end class

@@ -20,12 +20,12 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#6.1
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Merge;
+namespace OCA\OpenRegister\Tests\Unit\Service\Merge;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\AuditTrailMapper;
@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\Merge\MergeService;
 use OCA\OpenRegister\Service\Merge\MergeSurvivorshipServices;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
+use OCA\OpenRegister\Service\ReadOnlyStamp;
 use OCA\OpenRegister\Service\Survivorship\SourceRecordResolver;
 use OCA\OpenRegister\Service\Survivorship\SurvivorshipResolver;
 use OCA\OpenRegister\Service\Survivorship\TrustTierResolver;
@@ -174,6 +175,9 @@ class MergeServiceTest extends TestCase {
 		$this->service->previewMerge('same-uuid', 'same-uuid');
 	}//end testPreviewRejectsSelfMerge()
 
+	/**
+	 * @spec openspec/specs/mdm-merge/spec.md#scenario-a-merge-appends-one-operation-row
+	 */
 	public function testExecuteMergeRelinksRecomputesLogsAndDispatches(): void {
 		[$from, $into] = $this->buildPair();
 		$this->schemaMapper->method('find')->willReturn($this->schemaWithConfig());
@@ -194,9 +198,17 @@ class MergeServiceTest extends TestCase {
 		$savedOperation->setObject(['mergedIntoUuid' => 'into-uuid', 'mergedFromUuids' => ['from-uuid'], 'reversible' => true]);
 
 		$saveCalls = [];
+		$stamps    = [];
 		$this->objectService->method('saveObject')->willReturnCallback(
-			function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true) use (&$saveCalls, $savedFrom, $savedInto, $savedOperation) {
+			function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true) use (&$saveCalls, &$stamps, $savedFrom, $savedInto, $savedOperation) {
 				$saveCalls[] = $object;
+				$uuid        = (string)$options->uuid;
+				$stamps[]    = [
+					$uuid,
+					ReadOnlyStamp::allows(uuid: $uuid, property: 'status'),
+					ReadOnlyStamp::allows(uuid: $uuid, property: 'goldenRecord'),
+					ReadOnlyStamp::allows(uuid: $uuid, property: 'sources'),
+				];
 				if ($object instanceof ObjectEntity && $object->getUuid() === 'from-uuid') {
 					return $savedFrom;
 				}
@@ -227,6 +239,29 @@ class MergeServiceTest extends TestCase {
 
 		// 3 saves: from (status flip), into (relink+recompute+status), mergeOperation.
 		$this->assertCount(3, $saveCalls);
+
+		// Exactly one mergeOperation row, carrying the full record of the merge.
+		$rows = array_values(array_filter($saveCalls, static fn ($call): bool => is_array($call) === true));
+		$this->assertCount(1, $rows, 'exactly one mergeOperation row is persisted');
+		$row = $rows[0];
+		$this->assertSame('into-uuid', $row['mergedIntoUuid']);
+		$this->assertSame(['from-uuid'], $row['mergedFromUuids']);
+		$this->assertSame('data-stewardship-review', $row['reason']);
+		$this->assertNotEmpty($row['preMergeSnapshot']);
+		$this->assertTrue($row['reversible']);
+		$this->assertNotEmpty($row['mergedAt']);
+
+		// The engine stamps its own fields (readOnly or not) as the merging user:
+		// the loser only its status, the survivor its status and golden record,
+		// never a business field like `sources`; the operation row nothing.
+		$this->assertSame(
+			[
+				['from-uuid', true, false, false],
+				['into-uuid', true, true, false],
+				['', false, false, false],
+			],
+			$stamps
+		);
 	}//end testExecuteMergeRelinksRecomputesLogsAndDispatches()
 
 	public function testExecuteMergeRejectsSelfMerge(): void {
@@ -270,6 +305,9 @@ class MergeServiceTest extends TestCase {
 		$this->service->merge(instruction: new MergeInstruction(from: 'from-uuid', into: 'into-uuid', reason: 'reason', mergedBy: 'alice'));
 	}//end testExecuteMergeRejectsInactiveSurvivor()
 
+	/**
+	 * @spec openspec/specs/mdm-merge/spec.md#scenario-reversal-inside-the-window-restores-the-snapshot
+	 */
 	public function testReverseMergeRestoresSnapshotWithinWindow(): void {
 		$now = new DateTimeImmutable();
 		$mergedAt = $now->format(DATE_ATOM);
@@ -323,7 +361,21 @@ class MergeServiceTest extends TestCase {
 			]
 		);
 
-		$this->objectService->method('saveObject')->willReturn($savedOperation);
+		$this->schemaMapper->method('find')->willReturn($this->schemaWithConfig());
+
+		$restoredStatus = [];
+		$written        = [];
+		$this->objectService->method('saveObject')->willReturnCallback(
+			function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions()) use (&$restoredStatus, &$written, $savedOperation) {
+				$uuid = (string)$options->uuid;
+				$written[$uuid] = ($object instanceof ObjectEntity) ? $object->getObject() : $object;
+				if ($uuid !== 'op-uuid') {
+					$restoredStatus[$uuid] = ReadOnlyStamp::allows(uuid: $uuid, property: 'status');
+				}
+
+				return $savedOperation;
+			}
+		);
 
 		$this->eventDispatcher->expects($this->once())
 			->method('dispatchTyped')
@@ -335,8 +387,19 @@ class MergeServiceTest extends TestCase {
 
 		$result = $this->service->reverseMerge('op-uuid', 'bob');
 
+		// The reversal puts the engine's status back on both records.
+		$this->assertSame(['from-uuid' => true, 'into-uuid' => true], $restoredStatus);
+
 		$this->assertFalse($result['reversible']);
 		$this->assertSame('bob', $result['reversedBy']);
+
+		// Both objects are written back to their snapshot state.
+		$this->assertSame('active', $written['from-uuid']['status'], 'the merged-away record is active again');
+		$this->assertSame('active', $written['into-uuid']['status']);
+		// The operation itself is closed: not reversible, with who and when.
+		$this->assertFalse($written['op-uuid']['reversible']);
+		$this->assertSame('bob', $written['op-uuid']['reversedBy']);
+		$this->assertNotEmpty($written['op-uuid']['reversedAt']);
 	}//end testReverseMergeRestoresSnapshotWithinWindow()
 
 	public function testReverseMergeRejectedOutsideWindowNoMutation(): void {

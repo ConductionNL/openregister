@@ -1,9 +1,10 @@
-/**
+/*!
  * @jest-environment node
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  */
+
 /**
  * The config-content mixin emits exactly the scrolling content rule the file,
  * object, LLM and file vectorization settings modals used to spell out by hand.
@@ -29,7 +30,9 @@ describe('the config-content mixin', () => {
 		'emits the hand-written rule for .%s-content',
 		(name) => {
 			expect(
-				compile(`@use 'modals.scss' as *;\n@include config-content('${name}');`),
+				compile(
+					`@use 'modals.scss' as *;\n@include config-content('${name}');`,
+				),
 			).toBe(
 				compile(`.${name}-content {
 	padding: 20px;

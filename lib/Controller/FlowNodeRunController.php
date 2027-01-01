@@ -16,7 +16,7 @@
  * else in OpenRegister lets an app do that safely: `FlowController::run()`
  * runs the WHOLE flow under the flat, subject-blind `flow.run` right,
  * and `FlowRunController::test()` is an editor tool. RN-1
- * (`openspec/changes/or-flow-run-node/design.md`) decided this needs BOTH of
+ * (`openspec/changes/archive/2026-12-05-or-flow-run-node/design.md`) decided this needs BOTH of
  * two independent, fail-closed checks:
  *
  *  1. the node type opted in ({@see IFlowDirectlyInvokable}) — an author
@@ -44,7 +44,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md
+ * @spec openspec/specs/flow-run-node/spec.md
  */
 
 declare(strict_types=1);
@@ -54,11 +54,9 @@ namespace OCA\OpenRegister\Controller;
 use OCA\OpenRegister\Controller\Support\FlowLifecycleRefusalTrait;
 use OCA\OpenRegister\Controller\Support\FlowNodeCall;
 use OCA\OpenRegister\Controller\Support\FlowNodeRunControllerServices;
+use OCA\OpenRegister\Controller\Support\FlowNodeSubjectGate;
 use OCA\OpenRegister\Db\FlowRun;
-use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Flow\FlowDeadEndInterface;
 use OCA\OpenRegister\Service\Flow\FlowLifecycleRefusedInterface;
 use OCA\OpenRegister\Service\Flow\FlowLocatorInterface;
@@ -71,15 +69,12 @@ use OCA\OpenRegister\Service\Flow\IFlowDirectlyInvokable;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Delegation\DelegationRefused;
-use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUserSession;
 use Throwable;
 use OCA\OpenRegister\Service\Flow\FlowRunPass;
 use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
@@ -106,13 +101,6 @@ use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
  */
 class FlowNodeRunController extends Controller {
 	use FlowLifecycleRefusalTrait;
-
-	/**
-	 * Resolves the calling user.
-	 *
-	 * @var IUserSession
-	 */
-	private readonly IUserSession $userSession;
 
 	/**
 	 * Org-scoped flow lookup — the same non-oracle
@@ -150,25 +138,11 @@ class FlowNodeRunController extends Controller {
 	private readonly FlowRunServiceInterface $runner;
 
 	/**
-	 * Loads the subject, scoped to the CALLER's
+	 * Resolves and authorizes the subject of a direct run.
 	 *
-	 * @var ObjectOperationsInterface
+	 * @var FlowNodeSubjectGate
 	 */
-	private readonly ObjectOperationsInterface $objects;
-
-	/**
-	 * Resolves the subject's
-	 *
-	 * @var SchemaMapperInterface
-	 */
-	private readonly SchemaMapperInterface $schemas;
-
-	/**
-	 * The SAME object-RBAC evaluator the
-	 *
-	 * @var PermissionCheckInterface
-	 */
-	private readonly PermissionCheckInterface $permissions;
+	private readonly FlowNodeSubjectGate $subjectGate;
 
 	/**
 	 * Constructor.
@@ -188,15 +162,12 @@ class FlowNodeRunController extends Controller {
 		FlowNodeRunControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->userSession = $services->platform->userSession;
+		$this->subjectGate = new FlowNodeSubjectGate(services: $services);
 		$this->flows = $services->graph->flows;
 		$this->publishedGraphs = $services->graph->publishedGraphs;
 		$this->subjects = $services->graph->subjects;
 		$this->nodes = $services->graph->nodes;
 		$this->runner = $services->execution->runner;
-		$this->objects = $services->execution->objects;
-		$this->schemas = $services->mappers->schemas;
-		$this->permissions = $services->execution->permissions;
 
 	}//end __construct()
 
@@ -226,7 +197,7 @@ class FlowNodeRunController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md#requirement-a-direct-invoked-nodes-config-form-is-inspectable
+	 * @spec openspec/specs/flow-run-node/spec.md#requirement-a-direct-invoked-nodes-config-form-is-inspectable
 	 */
 	#[NoAdminRequired]
 	public function form(string $id, string $nodeId): JSONResponse {
@@ -263,7 +234,7 @@ class FlowNodeRunController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md#requirement-direct-invocation-is-authorized-against-the-subject-object
+	 * @spec openspec/specs/flow-run-node/spec.md#requirement-direct-invocation-is-authorized-against-the-subject-object
 	 */
 	#[NoAdminRequired]
 	public function run(string $id, string $nodeId): JSONResponse {
@@ -272,45 +243,81 @@ class FlowNodeRunController extends Controller {
 			return $resolved;
 		}
 
-		$step = $resolved['step'];
-
-		$subjectRef = (array)$this->request->getParam('subject', []);
-		$subjectResolution = $this->resolveAuthorizedSubject(subjectRef: $subjectRef);
-		if ($subjectResolution instanceof JSONResponse) {
-			return $subjectResolution;
+		$pass = $this->queueForSubject(call: new FlowNodeCall(flowId: $id, nodeId: $nodeId), step: $resolved['step']);
+		if ($pass instanceof JSONResponse) {
+			return $pass;
 		}
 
-		['object' => $object, 'ref' => $ref] = $subjectResolution;
+		// The caller's config goes in explicitly: executeNode() re-pins the
+		// PUBLISHED graph, which replaces every node in the flow document, so
+		// a merged step placed there alone never reached the node.
+		$run = $this->runner->runNode(pass: $pass, config: $this->callerConfig());
 
-		// The caller's config OVERLAYS the step's authored config — the
-		// authored config is the flow author's defaults for this graph
-		// position; the caller's is what a picker (sourced from
-		// IFlowNodeConfigForm, above) actually chose for THIS call. Caller
-		// values win: they are the more specific of the two.
-		$callerConfig = (array)$this->request->getParam('config', []);
-		$mergedStep = [
-			'id' => $nodeId,
-			'type' => (string)($step['type'] ?? ''),
-			'config' => array_merge((array)($step['config'] ?? []), $callerConfig),
-		];
+		return new JSONResponse($run->jsonSerialize(), Http::STATUS_CREATED);
+	}//end run()
 
-		$run = $this->queueRun(call: new FlowNodeCall(flowId: $id, nodeId: $nodeId), ref: $ref);
+	/**
+	 * Authorize the request's subject, then queue the direct run against it.
+	 *
+	 * @param FlowNodeCall         $call The flow and the node invoked.
+	 * @param array<string, mixed> $step The node's authored step.
+	 *
+	 * @return FlowRunPass|JSONResponse The queued run with its flow and subject, or a 4xx refusal.
+	 *
+	 * @spec openspec/specs/flow-run-node/spec.md#requirement-direct-invocation-is-authorized-against-the-subject-object
+	 */
+	private function queueForSubject(FlowNodeCall $call, array $step): FlowRunPass|JSONResponse {
+		$subject = $this->subjectGate->resolveAuthorizedSubject(subjectRef: (array)$this->request->getParam('subject', []));
+		if ($subject instanceof JSONResponse) {
+			return $subject;
+		}
+
+		$run = $this->queueRun(call: $call, ref: $subject['ref']);
 		if ($run instanceof JSONResponse) {
 			return $run;
 		}
 
-		$flowDocument = ($this->subjects->resolveFlow(flowId: $id) ?? ['id' => $id, 'nodes' => [$mergedStep], 'edges' => []]);
-
-		// The caller's config goes in explicitly: executeNode() re-pins the
-		// PUBLISHED graph, which replaces every node in $flowDocument, so a
-		// $mergedStep placed there alone never reached the node.
-		$run = $this->runner->runNode(
-			pass: new FlowRunPass(run: $run, flow: $flowDocument, subject: $object),
-			config: $callerConfig
+		return new FlowRunPass(
+			run: $run,
+			flow: $this->flowDocument(call: $call, step: $step),
+			subject: $subject['object']
 		);
+	}//end queueForSubject()
 
-		return new JSONResponse($run->jsonSerialize(), Http::STATUS_CREATED);
-	}//end run()
+	/**
+	 * The config the caller chose for this call.
+	 *
+	 * @return array<string, mixed> The caller's config.
+	 */
+	private function callerConfig(): array {
+		return (array)$this->request->getParam('config', []);
+	}//end callerConfig()
+
+	/**
+	 * The live flow document, or a one-node document when it no longer resolves.
+	 *
+	 * In the one-node document the caller's config OVERLAYS the step's authored
+	 * config — the authored config is the flow author's defaults for this graph
+	 * position; the caller's is what a picker (sourced from IFlowNodeConfigForm)
+	 * actually chose for THIS call. Caller values win: they are the more
+	 * specific of the two.
+	 *
+	 * @param FlowNodeCall         $call The flow and the node invoked.
+	 * @param array<string, mixed> $step The node's authored step.
+	 *
+	 * @return array<string, mixed> The flow document.
+	 *
+	 * @spec openspec/specs/flow-run-node/spec.md#requirement-direct-invocation-is-authorized-against-the-subject-object
+	 */
+	private function flowDocument(FlowNodeCall $call, array $step): array {
+		$mergedStep = [
+			'id' => $call->nodeId,
+			'type' => (string)($step['type'] ?? ''),
+			'config' => array_merge((array)($step['config'] ?? []), $this->callerConfig()),
+		];
+
+		return ($this->subjects->resolveFlow(flowId: $call->flowId) ?? ['id' => $call->flowId, 'nodes' => [$mergedStep], 'edges' => []]);
+	}//end flowDocument()
 
 	/**
 	 * Queue the direct run as the caller, answering each queue refusal with its 409.
@@ -320,21 +327,11 @@ class FlowNodeRunController extends Controller {
 	 *
 	 * @return FlowRun|JSONResponse The queued run, or the 409 refusal.
 	 *
-	 * @spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md#requirement-direct-invocation-is-authorized-against-the-subject-object
+	 * @spec openspec/specs/flow-run-node/spec.md#requirement-direct-invocation-is-authorized-against-the-subject-object
 	 */
 	private function queueRun(FlowNodeCall $call, array $ref): FlowRun|JSONResponse {
-		$callerUid = $this->callerUid();
-
 		try {
-			return $this->runner->queueRun(
-				flowId: $call->flowId,
-				options: new FlowRunQueueOptions(
-					subject: $ref,
-					trigger: FlowRunServiceInterface::TRIGGER_DIRECT_NODE,
-					context: [FlowRunServiceInterface::NODE_ID_CONTEXT_KEY => $call->nodeId],
-					user: $callerUid
-				)
-			);
+			return $this->runner->queueRun(flowId: $call->flowId, options: $this->queueOptions(call: $call, ref: $ref));
 		} catch (FlowLifecycleRefusedInterface $e) {
 			return $this->lifecycleRefusal(refusal: $e);
 		} catch (FlowDeadEndInterface $e) {
@@ -348,6 +345,25 @@ class FlowNodeRunController extends Controller {
 	}//end queueRun()
 
 	/**
+	 * The queue options of a direct node run: the subject, the trigger, the node and the caller.
+	 *
+	 * @param FlowNodeCall          $call The flow and the node invoked.
+	 * @param array<string, string> $ref  The subject reference `{uuid, register, schema}`.
+	 *
+	 * @return FlowRunQueueOptions The options.
+	 *
+	 * @spec openspec/specs/flow-run-node/spec.md#requirement-direct-invocation-is-authorized-against-the-subject-object
+	 */
+	private function queueOptions(FlowNodeCall $call, array $ref): FlowRunQueueOptions {
+		return new FlowRunQueueOptions(
+			subject: $ref,
+			trigger: FlowRunServiceInterface::TRIGGER_DIRECT_NODE,
+			context: [FlowRunServiceInterface::NODE_ID_CONTEXT_KEY => $call->nodeId],
+			user: $this->subjectGate->callerUid()
+		);
+	}//end queueOptions()
+
+	/**
 	 * Resolve the flow, its published node, and the node's opt-in — the half
 	 * of RN-1 shared by both `form()` and `run()`.
 	 *
@@ -357,40 +373,71 @@ class FlowNodeRunController extends Controller {
 	 * @return array{node: \OCA\OpenRegister\Service\Flow\IFlowNode, step: array<string, mixed>}|JSONResponse
 	 *         The resolved node and its authored step, or a 404 refusal.
 	 *
-	 * @spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md#requirement-a-node-type-opts-in-to-direct-invocation
+	 * @spec openspec/specs/flow-run-node/spec.md#requirement-a-node-type-opts-in-to-direct-invocation
 	 */
 	private function resolveInvokableStep(string $flowId, string $nodeId): array|JSONResponse {
-		try {
-			// Org-scoped, same non-oracle 404 as every other flow-by-id
-			// endpoint: a flow the caller may not see reads exactly like one
-			// that does not exist.
-			$this->flows->find(uuid: $flowId);
-		} catch (Throwable $e) {
+		if ($this->flowVisible(flowId: $flowId) === false) {
 			return new JSONResponse(['error' => 'No such flow: ' . $flowId], Http::STATUS_NOT_FOUND);
 		}
 
-		$graph = $this->publishedGraphs->graphOf(flowId: $flowId);
-		if ($graph === null) {
-			// No published version at all. Folded into the SAME 404 a missing
-			// node id gets, rather than a distinct "not published" answer —
-			// distinguishing them would let a caller probe whether a flow has
-			// ever been published, which is not this endpoint's business to
-			// reveal.
-			return new JSONResponse(['error' => 'No such node: ' . $nodeId], Http::STATUS_NOT_FOUND);
+		$step = $this->publishedStepOf(flowId: $flowId, nodeId: $nodeId);
+		$node = null;
+		if ($step !== null) {
+			$node = $this->invokableNode(type: (string)($step['type'] ?? ''));
 		}
 
-		$step = $this->publishedStep(graph: $graph, nodeId: $nodeId);
-		if ($step === null) {
-			return new JSONResponse(['error' => 'No such node: ' . $nodeId], Http::STATUS_NOT_FOUND);
-		}
-
-		$node = $this->invokableNode(type: (string)($step['type'] ?? ''));
 		if ($node === null) {
 			return new JSONResponse(['error' => 'No such node: ' . $nodeId], Http::STATUS_NOT_FOUND);
 		}
 
 		return ['node' => $node, 'step' => $step];
 	}//end resolveInvokableStep()
+
+	/**
+	 * Whether the caller's organisation sees this flow.
+	 *
+	 * Org-scoped, same non-oracle 404 as every other flow-by-id endpoint: a
+	 * flow the caller may not see reads exactly like one that does not exist.
+	 *
+	 * @param string $flowId The flow's uuid.
+	 *
+	 * @return bool Whether the flow resolves for the caller.
+	 *
+	 * @spec openspec/specs/flow-run-node/spec.md#requirement-a-node-type-opts-in-to-direct-invocation
+	 */
+	private function flowVisible(string $flowId): bool {
+		try {
+			$this->flows->find(uuid: $flowId);
+		} catch (Throwable $e) {
+			return false;
+		}
+
+		return true;
+	}//end flowVisible()
+
+	/**
+	 * The node's authored step in the flow's published graph.
+	 *
+	 * A flow with no published version at all answers null, folded into the
+	 * SAME 404 a missing node id gets rather than a distinct "not published"
+	 * answer — distinguishing them would let a caller probe whether a flow has
+	 * ever been published, which is not this endpoint's business to reveal.
+	 *
+	 * @param string $flowId The flow's uuid.
+	 * @param string $nodeId The node's id.
+	 *
+	 * @return array<string, mixed>|null The authored step, or null when unpublished or absent.
+	 *
+	 * @spec openspec/specs/flow-run-node/spec.md#requirement-a-node-type-opts-in-to-direct-invocation
+	 */
+	private function publishedStepOf(string $flowId, string $nodeId): array|null {
+		$graph = $this->publishedGraphs->graphOf(flowId: $flowId);
+		if ($graph === null) {
+			return null;
+		}
+
+		return $this->publishedStep(graph: $graph, nodeId: $nodeId);
+	}//end publishedStepOf()
 
 	/**
 	 * The first step of the published graph with this node id.
@@ -400,7 +447,7 @@ class FlowNodeRunController extends Controller {
 	 *
 	 * @return array<string, mixed>|null The authored step, or null when the graph has none.
 	 *
-	 * @spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md#requirement-a-node-type-opts-in-to-direct-invocation
+	 * @spec openspec/specs/flow-run-node/spec.md#requirement-a-node-type-opts-in-to-direct-invocation
 	 */
 	private function publishedStep(array $graph, string $nodeId): array|null {
 		foreach ((array)($graph['nodes'] ?? []) as $candidate) {
@@ -424,7 +471,7 @@ class FlowNodeRunController extends Controller {
 	 *
 	 * @return IFlowNode|null The node, or null when unknown or not invokable this way.
 	 *
-	 * @spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md#requirement-a-node-type-opts-in-to-direct-invocation
+	 * @spec openspec/specs/flow-run-node/spec.md#requirement-a-node-type-opts-in-to-direct-invocation
 	 */
 	private function invokableNode(string $type): IFlowNode|null {
 		try {
@@ -439,159 +486,4 @@ class FlowNodeRunController extends Controller {
 
 		return $node;
 	}//end invokableNode()
-
-	/**
-	 * Resolve the subject and require the caller's own update permission on
-	 * it — RN-1(c)'s second, independent half.
-	 *
-	 * Loaded through `ObjectService::find()` with `_rbac: false` but
-	 * `_multitenancy: true`: multitenancy still scopes existence to the
-	 * caller's own organisation (an object in another tenant answers 404,
-	 * the same non-oracle refusal every cross-tenant lookup in this codebase
-	 * gives), but RBAC is evaluated explicitly, next, so a 403 can say WHY —
-	 * "you may not write to this object" is meaningfully different
-	 * information from "no such object", and unlike a cross-tenant probe,
-	 * exposing that difference within the caller's OWN organisation is not a
-	 * new information leak: ADR-022/023's `object-op` path already answers
-	 * exactly this way.
-	 *
-	 * @param array<string, mixed> $subjectRef `{uuid, register, schema}` from the request body.
-	 *
-	 * @return array{object: ObjectEntity, ref: array<string, string>}|JSONResponse
-	 *         The loaded subject and its reference, or a 4xx refusal.
-	 *
-	 * @spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md#requirement-direct-invocation-is-authorized-against-the-subject-object
-	 */
-	private function resolveAuthorizedSubject(array $subjectRef): array|JSONResponse {
-		$ref = $this->subjectReference(subjectRef: $subjectRef);
-		if ($ref instanceof JSONResponse) {
-			return $ref;
-		}
-
-		$object = $this->loadSubject(ref: $ref);
-		if ($object === null) {
-			return new JSONResponse(['error' => 'No such object.'], Http::STATUS_NOT_FOUND);
-		}
-
-		$refusal = $this->refuseSubjectUpdate(object: $object);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		return [
-			'object' => $object,
-			'ref' => $ref,
-		];
-	}//end resolveAuthorizedSubject()
-
-	/**
-	 * The trimmed subject reference, or the 400 when a part of it is missing.
-	 *
-	 * @param array<string, mixed> $subjectRef `{uuid, register, schema}` from the request body.
-	 *
-	 * @return array<string, string>|JSONResponse `{uuid, register, schema}`, or the 400.
-	 *
-	 * @spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md#requirement-direct-invocation-is-authorized-against-the-subject-object
-	 */
-	private function subjectReference(array $subjectRef): array|JSONResponse {
-		$uuid = trim((string)($subjectRef['uuid'] ?? ''));
-		$register = trim((string)($subjectRef['register'] ?? ''));
-		$schema = trim((string)($subjectRef['schema'] ?? ''));
-
-		if ($uuid === '' || $register === '' || $schema === '') {
-			return new JSONResponse(
-				['error' => 'A subject needs uuid, register and schema.'],
-				Http::STATUS_BAD_REQUEST
-			);
-		}
-
-		return ['uuid' => $uuid, 'register' => $register, 'schema' => $schema];
-	}//end subjectReference()
-
-	/**
-	 * Load the subject in the caller's organisation, RBAC evaluated separately.
-	 *
-	 * @param array<string, string> $ref `{uuid, register, schema}`.
-	 *
-	 * @return ObjectEntity|null The subject, or null when it does not load.
-	 *
-	 * @spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md#requirement-direct-invocation-is-authorized-against-the-subject-object
-	 */
-	private function loadSubject(array $ref): ObjectEntity|null {
-		try {
-			$object = $this->objects->find(
-				id: $ref['uuid'],
-				// This load is the boundary CHECK, not the business read — the
-				// node itself performs whatever reads/writes it is built to,
-				// and those are what should appear in the audit trail. Auditing
-				// this preliminary load too would double every direct-invoke
-				// call in the trail for a read that touched no shown data.
-				options: new ObjectFindOptions(register: $ref['register'], schema: $ref['schema'], audit: false),
-				_rbac: false,
-				_multitenancy: true
-			);
-		} catch (Throwable $e) {
-			return null;
-		}
-
-		if (($object instanceof ObjectEntity) === false) {
-			return null;
-		}
-
-		return $object;
-	}//end loadSubject()
-
-	/**
-	 * Refuse the run unless the caller may update the subject; no decision is a refusal.
-	 *
-	 * @param ObjectEntity $object The subject.
-	 *
-	 * @return JSONResponse|null The 403, or null when the caller may update it.
-	 *
-	 * @spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md#requirement-direct-invocation-is-authorized-against-the-subject-object
-	 */
-	private function refuseSubjectUpdate(ObjectEntity $object): JSONResponse|null {
-		try {
-			$schemaEntity = $this->schemas->find(id: (string)$object->getSchema(), _rbac: false, _multitenancy: false);
-		} catch (Throwable $e) {
-			// The object resolved but its own schema did not — an internal
-			// inconsistency, not the caller's fault, but still no way to
-			// evaluate a permission. Fails CLOSED: no way to decide is a
-			// refusal, never an allow.
-			return new JSONResponse(['error' => 'The subject\'s schema could not be resolved.'], Http::STATUS_FORBIDDEN);
-		}
-
-		$permitted = $this->permissions->hasPermission(
-			schema: $schemaEntity,
-			action: 'update',
-			userId: $this->callerUid(),
-			objectOwner: $object->getOwner(),
-			_rbac: true,
-			object: $object
-		);
-
-		if ($permitted === false) {
-			return new JSONResponse(
-				['error' => 'You do not have permission to act on this object.'],
-				Http::STATUS_FORBIDDEN
-			);
-		}
-
-		return null;
-	}//end refuseSubjectUpdate()
-
-	/**
-	 * The current caller's uid, or null when anonymous.
-	 *
-	 * @return string|null
-	 */
-	private function callerUid(): ?string {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return null;
-		}
-
-		return $user->getUID();
-	}//end callerUid()
-
 }//end class

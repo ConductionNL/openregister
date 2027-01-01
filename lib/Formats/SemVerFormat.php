@@ -60,7 +60,7 @@ class SemVerFormat implements Format {
 /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)
 (?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)
 (?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?
-(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$/x
+(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$/xD
 REGEX;
 
 	/**
@@ -74,6 +74,7 @@ REGEX;
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function validate(mixed $data): bool {
 		// Only validate strings.
 		if (is_string($data) === false) {

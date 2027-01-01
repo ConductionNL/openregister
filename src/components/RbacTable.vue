@@ -3,7 +3,7 @@
 		<table class="rbac-table">
 			<thead>
 				<tr>
-					<th scope="col">Group</th>
+					<th scope="col">{{ t('openregister', 'Group') }}</th>
 					<th :id="`${uid}-col-create`" scope="col">
 						{{ t('openregister', 'Create') }}
 					</th>
@@ -22,15 +22,21 @@
 				<!-- Public group at top -->
 				<tr class="public-row">
 					<td :id="`${uid}-row-public`" class="group-name">
+						<!-- eslint-disable-next-line vue/no-bare-strings-in-template -- the rule's group keyword, not prose -->
 						<span class="group-badge public">public</span>
-						<small>Unauthenticated users</small>
+						<small>{{
+							t('openregister', 'Unauthenticated users')
+						}}</small>
 					</td>
 					<td>
 						<NcCheckboxRadioSwitch
 							:modelValue="hasPermission('public', 'create')"
 							:aria-labelledby="`${uid}-row-public ${uid}-col-create`"
 							@update:modelValue="
-								updatePermission('public', 'create', $event)
+								updatePermission(
+									{ groupId: 'public', action: 'create' },
+									$event,
+								)
 							" />
 					</td>
 					<td>
@@ -38,7 +44,10 @@
 							:modelValue="hasPermission('public', 'read')"
 							:aria-labelledby="`${uid}-row-public ${uid}-col-read`"
 							@update:modelValue="
-								updatePermission('public', 'read', $event)
+								updatePermission(
+									{ groupId: 'public', action: 'read' },
+									$event,
+								)
 							" />
 					</td>
 					<td>
@@ -46,7 +55,10 @@
 							:modelValue="hasPermission('public', 'update')"
 							:aria-labelledby="`${uid}-row-public ${uid}-col-update`"
 							@update:modelValue="
-								updatePermission('public', 'update', $event)
+								updatePermission(
+									{ groupId: 'public', action: 'update' },
+									$event,
+								)
 							" />
 					</td>
 					<td>
@@ -54,7 +66,10 @@
 							:modelValue="hasPermission('public', 'delete')"
 							:aria-labelledby="`${uid}-row-public ${uid}-col-delete`"
 							@update:modelValue="
-								updatePermission('public', 'delete', $event)
+								updatePermission(
+									{ groupId: 'public', action: 'delete' },
+									$event,
+								)
 							" />
 					</td>
 				</tr>
@@ -62,15 +77,19 @@
 				<!-- Authenticated users group -->
 				<tr class="user-row">
 					<td :id="`${uid}-row-authenticated`" class="group-name">
+						<!-- eslint-disable-next-line vue/no-bare-strings-in-template -- the rule's group keyword, not prose -->
 						<span class="group-badge user">authenticated</span>
-						<small>Authenticated users</small>
+						<small>{{ t('openregister', 'Authenticated users') }}</small>
 					</td>
 					<td>
 						<NcCheckboxRadioSwitch
 							:modelValue="hasPermission('authenticated', 'create')"
 							:aria-labelledby="`${uid}-row-authenticated ${uid}-col-create`"
 							@update:modelValue="
-								updatePermission('authenticated', 'create', $event)
+								updatePermission(
+									{ groupId: 'authenticated', action: 'create' },
+									$event,
+								)
 							" />
 					</td>
 					<td>
@@ -78,7 +97,10 @@
 							:modelValue="hasPermission('authenticated', 'read')"
 							:aria-labelledby="`${uid}-row-authenticated ${uid}-col-read`"
 							@update:modelValue="
-								updatePermission('authenticated', 'read', $event)
+								updatePermission(
+									{ groupId: 'authenticated', action: 'read' },
+									$event,
+								)
 							" />
 					</td>
 					<td>
@@ -86,7 +108,10 @@
 							:modelValue="hasPermission('authenticated', 'update')"
 							:aria-labelledby="`${uid}-row-authenticated ${uid}-col-update`"
 							@update:modelValue="
-								updatePermission('authenticated', 'update', $event)
+								updatePermission(
+									{ groupId: 'authenticated', action: 'update' },
+									$event,
+								)
 							" />
 					</td>
 					<td>
@@ -94,7 +119,10 @@
 							:modelValue="hasPermission('authenticated', 'delete')"
 							:aria-labelledby="`${uid}-row-authenticated ${uid}-col-delete`"
 							@update:modelValue="
-								updatePermission('authenticated', 'delete', $event)
+								updatePermission(
+									{ groupId: 'authenticated', action: 'delete' },
+									$event,
+								)
 							" />
 					</td>
 				</tr>
@@ -109,7 +137,10 @@
 							:modelValue="hasPermission(group.id, 'create')"
 							:aria-labelledby="`${uid}-row-${group.id} ${uid}-col-create`"
 							@update:modelValue="
-								updatePermission(group.id, 'create', $event)
+								updatePermission(
+									{ groupId: group.id, action: 'create' },
+									$event,
+								)
 							" />
 					</td>
 					<td>
@@ -117,7 +148,10 @@
 							:modelValue="hasPermission(group.id, 'read')"
 							:aria-labelledby="`${uid}-row-${group.id} ${uid}-col-read`"
 							@update:modelValue="
-								updatePermission(group.id, 'read', $event)
+								updatePermission(
+									{ groupId: group.id, action: 'read' },
+									$event,
+								)
 							" />
 					</td>
 					<td>
@@ -125,7 +159,10 @@
 							:modelValue="hasPermission(group.id, 'update')"
 							:aria-labelledby="`${uid}-row-${group.id} ${uid}-col-update`"
 							@update:modelValue="
-								updatePermission(group.id, 'update', $event)
+								updatePermission(
+									{ groupId: group.id, action: 'update' },
+									$event,
+								)
 							" />
 					</td>
 					<td>
@@ -133,7 +170,10 @@
 							:modelValue="hasPermission(group.id, 'delete')"
 							:aria-labelledby="`${uid}-row-${group.id} ${uid}-col-delete`"
 							@update:modelValue="
-								updatePermission(group.id, 'delete', $event)
+								updatePermission(
+									{ groupId: group.id, action: 'delete' },
+									$event,
+								)
 							" />
 					</td>
 				</tr>
@@ -141,8 +181,11 @@
 				<!-- Admin group at bottom (disabled) -->
 				<tr class="admin-row">
 					<td :id="`${uid}-row-admin`" class="group-name">
+						<!-- eslint-disable-next-line vue/no-bare-strings-in-template -- the Nextcloud group id, not prose -->
 						<span class="group-badge admin">admin</span>
-						<small>Always has full access</small>
+						<small>{{
+							t('openregister', 'Always has full access')
+						}}</small>
 					</td>
 					<td>
 						<NcCheckboxRadioSwitch
@@ -175,14 +218,22 @@
 		<div class="rbac-summary">
 			<NcNoteCard v-if="!hasAnyPermissions" type="success">
 				<p>
-					<strong>Open Access:</strong> No specific permissions set - all
-					organisation members can perform all operations.
+					{{
+						t(
+							'openregister',
+							'Open access: no specific permissions are set, so every organisation member can perform every operation.',
+						)
+					}}
 				</p>
 			</NcNoteCard>
 			<NcNoteCard v-else-if="isRestrictive" type="warning">
 				<p>
-					<strong>Restrictive Access:</strong> Only specified groups can
-					perform these operations.
+					{{
+						t(
+							'openregister',
+							'Restrictive access: only the groups chosen here can perform these operations.',
+						)
+					}}
 				</p>
 			</NcNoteCard>
 		</div>
@@ -354,13 +405,12 @@ export default {
 		/**
 		 * Update a permission for a group
 		 *
-		 * @param {string} groupId - The group ID
-		 * @param {string} action - The action (create, read, update, delete)
+		 * @param {{groupId: string, action: string}} cell - The group ID and the action (create, read, update, delete)
 		 * @param {boolean} hasPermission - Whether to grant or revoke permission
 		 * @return {void}
 		 * @spec exclude emit update event to parent, RBAC contract owned by rbac capability
 		 */
-		updatePermission(groupId, action, hasPermission) {
+		updatePermission({ groupId, action }, hasPermission) {
 			this.$emit('update', {
 				entityType: this.entityType,
 				groupId,

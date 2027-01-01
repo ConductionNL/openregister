@@ -47,7 +47,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\Archival\SelectielijstStorage;
 use OCA\OpenRegister\Db\SchemaCatalog;
-use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 
 /**
  * Per-object override of the selectielijst category.
@@ -83,7 +83,7 @@ class RetentionClassificationOverrideTest extends TestCase {
 		$objectMapper->method('findAllListed')->willReturnCallback(
 			function (MagicListRequest $request): array {
 				$filters = $request->query->filters;
-				$category = ($filters['object->categorie'] ?? null);
+				$category = ($filters['categorie'] ?? null);
 				if (isset($this->rows[$category]) === false) {
 					return [];
 				}
@@ -96,15 +96,12 @@ class RetentionClassificationOverrideTest extends TestCase {
 		);
 
 		$this->service = new RetentionService(
-			new RetentionStores(
-				new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->createMock(RegisterMapper::class), schemas: $this->createMock(SchemaMapper::class), tables: $objectMapper),
-				$this->createMock(AuditTrailMapper::class)
-			),
+			new RetentionStores(objectMapper: $objectMapper, schemaMapper: $this->createMock(SchemaMapper::class), registerMapper: $this->createMock(RegisterMapper::class), auditMapper: $this->createMock(AuditTrailMapper::class)),
 			new RetentionRules(
 				$settings,
 				$this->createMock(RetentionRowScanner::class),
 				new ArchiveActionDateCalculator($objectMapper, $logger),
-				new SelectielijstResolver(new SelectielijstStorage(settings: $settings, catalog: new SchemaCatalog(registers: $this->createMock(RegisterMapper::class), schemas: $this->createMock(SchemaMapper::class), tables: $objectMapper), writer: $this->createMock(SaveObjectWriterInterface::class)), $logger)
+				new SelectielijstResolver(new SelectielijstStorage(settings: $settings, catalog: new SchemaCatalog(registers: $this->createMock(RegisterMapper::class), schemas: $this->createMock(SchemaMapper::class), tables: $objectMapper), writer: $this->createMock(ObjectWriterInterface::class)), $logger)
 			),
 			$this->createMock(IUserSession::class),
 			$logger
@@ -197,6 +194,9 @@ class RetentionClassificationOverrideTest extends TestCase {
 		$this->assertSame('1.1', (new ClassificationOverride())->effective(declaration: new CategoryDeclaration(archive: $archive), data: ['categorie' => '2.3']));
 	}
 
+	/**
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-the-selectielijst-category-is-declared-on-the-schema-and-can-be-overridden-per-object
+	 */
 	public function testAnInvalidCategoryIsRefused(): void {
 		$this->expectException(ValidationException::class);
 		$this->expectExceptionMessage('9.9');
@@ -290,6 +290,23 @@ class RetentionClassificationOverrideTest extends TestCase {
 		$this->service->applyClassification(update: new RecordUpdate(object: $object, schema: $schema, previousData: []));
 	}
 
+	public function testAnArchivistsAssignmentWinsOverAChangedProperty(): void {
+		$schema = $this->schema();
+		$object = $this->object(['selectielijstCategorie' => '2.3']);
+		$object->setRetention(
+			[
+				'classification' => '1.1',
+				'archiefstatus' => RecordState::SEMI_STATIC,
+				'nomination' => ['status' => 'nominated'],
+				ClassificationOverride::ASSIGNMENT_KEY => ['classification' => '1.1'],
+			]
+		);
+
+		// Nominated, yet not refused: with an assignment the property change changes nothing.
+		$before = $object->getRetention();
+		$this->assertSame($before, $this->service->applyClassification(update: new RecordUpdate(object: $object, schema: $schema, previousData: []))->getRetention());
+	}
+
 	public function testAnInvalidCategoryIsRefusedOnUpdate(): void {
 		$object = $this->object(['selectielijstCategorie' => '9.9']);
 		$object->setRetention(['classification' => '1.1', 'archiefstatus' => RecordState::ACTIVE]);
@@ -313,5 +330,14 @@ class RetentionClassificationOverrideTest extends TestCase {
 		$after  = $this->service->applyClassification(update: new RecordUpdate(object: $object, schema: $schema, previousData: ['titel' => 'oud']))->getRetention();
 
 		$this->assertSame($before, $after);
+	}
+
+	public function testAnAssignmentIsOnlyReadFromAnArrayBlock(): void {
+		$override = new ClassificationOverride();
+
+		$this->assertNull($override->assigned(retention: 'not-a-block'));
+		$this->assertNull($override->assigned(retention: null));
+		$this->assertNull($override->assigned(retention: [ClassificationOverride::ASSIGNMENT_KEY => 'flat']));
+		$this->assertSame('2.3', $override->assigned(retention: [ClassificationOverride::ASSIGNMENT_KEY => ['classification' => '2.3']]));
 	}
 }

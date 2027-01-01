@@ -18,6 +18,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -29,13 +32,12 @@ use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class ReferenceExistenceValidationIntegrationTest extends TestCase {
 
 	private SaveObject $saveHandler;
@@ -306,12 +308,9 @@ class ReferenceExistenceValidationIntegrationTest extends TestCase {
 		// Update an unrelated field on the referrer — MUST succeed
 		// because the reference is unchanged.
 		$updated = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$this->referrerSchema,
-			['title' => 'V2 (updated)', 'targetUuid' => $target->getUuid()],
-			$referrer->getUuid(),
-			false,
-			false
+			data: ['title' => 'V2 (updated)', 'targetUuid' => $target->getUuid()],
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $this->referrerSchema), uuid: $referrer->getUuid()),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 
 		$this->assertSame('V2 (updated)', ($updated->getObject() ?? [])['title']);
@@ -319,12 +318,9 @@ class ReferenceExistenceValidationIntegrationTest extends TestCase {
 
 	private function saveTarget(array $data): ObjectEntity {
 		$object = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$this->targetSchema,
-			$data,
-			null,
-			false,
-			false
+			data: $data,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $this->targetSchema)),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 		$this->createdObjectUuids[] = $object->getUuid();
 		return $object;
@@ -332,12 +328,9 @@ class ReferenceExistenceValidationIntegrationTest extends TestCase {
 
 	private function saveReferrer(array $data): ObjectEntity {
 		$object = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$this->referrerSchema,
-			$data,
-			null,
-			false,
-			false
+			data: $data,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $this->referrerSchema)),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 		$this->createdObjectUuids[] = $object->getUuid();
 		return $object;

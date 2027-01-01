@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/act-for-an-organisation/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -42,11 +42,11 @@ class OrganisationContextAttribution implements OrganisationContextAttributionIn
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/act-for-an-organisation/specs/rbac-scopes/spec.md
-	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is an ambient scope marker, read statically by design.
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function apply(AuditTrail $auditTrail): void {
-		$organisationUuid = OrganisationContext::current();
+		$organisationUuid = (new OrganisationContext())->current();
 		if ($organisationUuid === null) {
 			return;
 		}

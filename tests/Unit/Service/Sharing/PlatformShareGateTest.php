@@ -13,7 +13,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/platform-share-provider/specs/platform-share-provider/spec.md
+ * @spec openspec/specs/platform-share-provider/spec.md
  */
 
 declare(strict_types=1);
@@ -29,25 +29,26 @@ use OCA\OpenRegister\Service\Rbac\GrantTerms;
 use OCA\OpenRegister\Service\Rbac\ObjectSharingServiceInterface;
 use OCA\OpenRegister\Service\Sharing\PlatformShareGate;
 use OCP\Constants;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Sharing\PlatformShareGate
- * @uses   \OCA\OpenRegister\Service\Sharing\PlatformSharePermissions
- * @uses   \OCA\OpenRegister\Service\Rbac\GrantRequest
- * @uses   \OCA\OpenRegister\Service\Rbac\GrantTerms
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses   \OCA\OpenRegister\Db\Schema\LinkedTypesRule
- * @uses   \OCA\OpenRegister\Db\Schema\VocabularyEntries
- * @uses   \OCA\OpenRegister\Db\Schema\WriteOnlyPathsDeclaration
- * @uses   \OCA\OpenRegister\Service\Calendar\ObjectDateDeclaration
- * @uses   \OCA\OpenRegister\Service\Calendar\CalendarDateDeclarationCheck
- */
+#[CoversClass(\OCA\OpenRegister\Service\Sharing\PlatformShareGate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\PlatformSharePermissions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AnnotationVocabulary::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\LinkedTypesRule::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\VocabularyEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\WriteOnlyPathsDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calendar\ObjectDateDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calendar\CalendarDateDeclarationCheck::class)]
 final class PlatformShareGateTest extends TestCase {
 
 	private function schema(array $configuration): Schema {
@@ -76,9 +77,7 @@ final class PlatformShareGateTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider declarations
-	 */
+	#[DataProvider('declarations')]
 	public function testOnlyASchemaDeclaringItOffersPlatformSharing(array $configuration, bool $offered): void {
 		$gate = new PlatformShareGate(sharing: $this->createMock(ObjectSharingServiceInterface::class));
 
@@ -86,8 +85,8 @@ final class PlatformShareGateTest extends TestCase {
 	}
 
 	public function testANonBooleanDeclarationDoesNotOptIn(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn(['platformSharing' => 'yes']);
+		$schema = new Schema();
+		$schema->setConfiguration(['platformSharing' => 'yes']);
 
 		$this->assertFalse((new PlatformShareGate(sharing: $this->createMock(ObjectSharingServiceInterface::class)))->isOffered(schema: $schema));
 	}

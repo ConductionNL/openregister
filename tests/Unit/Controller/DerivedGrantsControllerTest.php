@@ -28,13 +28,15 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use OCA\OpenRegister\Controller\DerivedGrantsController;
 use OCA\OpenRegister\Service\Rbac\DerivedGrantStore;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Task 8.3, over the wire.
- *
- * @covers \OCA\OpenRegister\Controller\DerivedGrantsController
  */
+#[CoversClass(\OCA\OpenRegister\Controller\DerivedGrantsController::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class DerivedGrantsControllerTest extends TestCase {
 
 	/**
@@ -46,7 +48,7 @@ class DerivedGrantsControllerTest extends TestCase {
 	 */
 	private function controllerFor(DerivedGrantStore $store): DerivedGrantsController {
 		return new DerivedGrantsController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			store: $store
 		);
 	}//end controllerFor()
@@ -57,7 +59,7 @@ class DerivedGrantsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDerivedGrantReRunReportsWhatMoved(): void {
-		$store = $this->createMock(originalClassName: DerivedGrantStore::class);
+		$store = $this->createMock(DerivedGrantStore::class);
 		$store->method('rules')->willReturn([['claim' => 'department', 'equals' => 'vergunningen']]);
 		$store->method('reapply')->willReturn(
 			[
@@ -92,7 +94,7 @@ class DerivedGrantsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheReRunSaysWhenNoRulesAreDeclared(): void {
-		$store = $this->createMock(originalClassName: DerivedGrantStore::class);
+		$store = $this->createMock(DerivedGrantStore::class);
 		$store->method('rules')->willReturn([]);
 		$store->expects($this->never())->method('reapply');
 

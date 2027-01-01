@@ -36,6 +36,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
+use OCA\OpenRegister\Service\ObjectSource\SourcedObjectUpdate;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -103,13 +104,16 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\ObjectServiceFactory;
 class ObjectServiceDeleteOnObjectSourceTest extends TestCase {
 
 	/** @var MockObject&MagicMapper */
-	private MockObject $objectMapper;
+	private MagicMapper&MockObject $objectMapper;
 
 	/** @var MockObject&PermissionHandler */
-	private MockObject $permissionHandler;
+	private PermissionHandler&MockObject $permissionHandler;
+
+	/** @var MockObject&SaveObject */
+	private SaveObject&MockObject $saveHandler;
 
 	/** @var MockObject&OrganisationMapper */
-	private MockObject $organisationMapper;
+	private OrganisationMapper&MockObject $organisationMapper;
 
 	/** @var ObjectSourceRegistry */
 	private ObjectSourceRegistry $registry;
@@ -127,6 +131,7 @@ class ObjectServiceDeleteOnObjectSourceTest extends TestCase {
 
 		$this->objectMapper = $this->createMock(MagicMapper::class);
 		$this->permissionHandler = $this->createMock(PermissionHandler::class);
+		$this->saveHandler = $this->createMock(SaveObject::class);
 		$this->organisationMapper = $this->createMock(OrganisationMapper::class);
 		$this->registry = new ObjectSourceRegistry($this->createMock(LoggerInterface::class));
 
@@ -137,14 +142,22 @@ class ObjectServiceDeleteOnObjectSourceTest extends TestCase {
 		);
 
 		$deleteHandler = new DeleteObject(
-			objectEntityMapper: $this->objectMapper,
-			cacheHandler: $this->createMock(CacheHandler::class),
-			audit: new \OCA\OpenRegister\Service\Object\AuditRecording(trail: $this->createMock(AuditTrailMapper::class), logger: $this->createMock(LoggerInterface::class)),
-			settingsService: $this->createMock(SettingsService::class),
-			integrity: new \OCA\OpenRegister\Service\Object\DeletionIntegrity($this->createMock(ReferentialIntegrityService::class), $this->createMock(IDBConnection::class)),
-			attribution: new \OCA\OpenRegister\Service\Object\DeletionAttribution($this->createMock(IUserSession::class), $this->organisationMapper, $this->createMock(LoggerInterface::class)),
-			objectSourceRegistry: $this->registry,
-			registerMapper: $this->createMock(RegisterMapper::class)
+			store: new \OCA\OpenRegister\Service\Object\DeletionStore(
+				objectEntityMapper: $this->objectMapper,
+				cacheHandler: $this->createMock(CacheHandler::class)
+			),
+			recording: new \OCA\OpenRegister\Service\Object\DeletionRecording(
+				audit: new \OCA\OpenRegister\Service\Object\AuditRecording(trail: $this->createMock(AuditTrailMapper::class), logger: $this->createMock(LoggerInterface::class)),
+				settingsService: $this->createMock(SettingsService::class),
+				attribution: new \OCA\OpenRegister\Service\Object\DeletionAttribution($this->createMock(IUserSession::class), $this->organisationMapper, $this->createMock(LoggerInterface::class))
+			),
+			checks: new \OCA\OpenRegister\Service\Object\DeletionChecks(
+				integrity: new \OCA\OpenRegister\Service\Object\DeletionIntegrity($this->createMock(ReferentialIntegrityService::class), $this->createMock(IDBConnection::class))
+			),
+			delegates: new \OCA\OpenRegister\Service\Object\DeletionDelegates(
+				objectSourceRegistry: $this->registry,
+				registerMapper: $this->createMock(RegisterMapper::class)
+			)
 		);
 
 		$this->service = new ObjectService(...ObjectServiceFactory::args(
@@ -153,7 +166,7 @@ class ObjectServiceDeleteOnObjectSourceTest extends TestCase {
 			$this->createMock(GetObject::class),
 			$this->permissionHandler,
 			$this->createMock(RenderObject::class),
-			$this->createMock(SaveObject::class),
+			$this->saveHandler,
 			$this->createMock(SaveObjects::class),
 			$this->createMock(SearchQueryHandler::class),
 			$this->createMock(ValidateObject::class),
@@ -250,7 +263,7 @@ class ObjectServiceDeleteOnObjectSourceTest extends TestCase {
 				throw new RuntimeException('insert is not part of this test');
 			}
 
-			public function update(SourcedTable $source, string $id, array $data): ObjectEntity {
+			public function update(SourcedTable $source, SourcedObjectUpdate $update): ObjectEntity {
 				throw new RuntimeException('update is not part of this test');
 			}
 
@@ -350,6 +363,33 @@ class ObjectServiceDeleteOnObjectSourceTest extends TestCase {
 
 		$this->assertSame([], $removed, 'the external row was removed for a caller without delete rights');
 	}//end testSchemaDeleteRbacRunsBeforeTheSourceIsConsulted()
+
+	/**
+	 * A create refused by schema RBAC stops before the save reaches the object source, so the external database is not asked.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md#scenario-denied-create-never-reaches-the-external-database
+	 *
+	 * @return void
+	 */
+	public function testADeniedCreateNeverReachesTheObjectSource(): void {
+		$removed = [];
+		$this->registry->addProvider($this->recordingProvider($removed));
+		[$register, $schema] = $this->scope(['provider' => 'dbal-source', 'readOnly' => false]);
+		$this->service->setRegister($register);
+		$this->service->setSchema($schema);
+
+		$this->permissionHandler->expects($this->atLeastOnce())
+			->method('checkPermission')
+			->willThrowException(new \Exception('User does not have permission to create'));
+		$this->saveHandler->expects($this->never())->method('saveObject');
+
+		try {
+			$this->service->saveObject(object: ['name' => 'Permit']);
+			$this->fail('a refused caller reached the save');
+		} catch (\Exception $e) {
+			$this->assertSame('User does not have permission to create', $e->getMessage());
+		}
+	}//end testADeniedCreateNeverReachesTheObjectSource()
 
 	/**
 	 * Control: a scoped delete of an absent native object is still "not found".

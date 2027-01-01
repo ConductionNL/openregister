@@ -36,8 +36,10 @@ use OCA\OpenRegister\Service\DeckCardServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use ReflectionNamedType;
 
@@ -51,6 +53,8 @@ class DeckControllerCharacterisationTest extends TestCase {
 	private ObjectOperationsInterface&MockObject $objects;
 
 	private IRequest&MockObject $request;
+
+	private LoggerInterface&MockObject $logger;
 
 	/**
 	 * The register, schema and object the controller resolved.
@@ -68,6 +72,7 @@ class DeckControllerCharacterisationTest extends TestCase {
 		$this->objects->method('setSchema')->willReturnCallback(fn ($v) => $this->record($v));
 		$this->objects->method('setObject')->willReturnCallback(fn ($v) => $this->record($v));
 		$this->request = $this->createMock(IRequest::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->request->method('getParams')->willReturn(['cardId' => 7]);
 	}
 
@@ -110,6 +115,7 @@ class DeckControllerCharacterisationTest extends TestCase {
 				IRequest::class => $this->request,
 				DeckCardServiceInterface::class => $this->cards,
 				ObjectOperationsInterface::class => $this->objects,
+				LoggerInterface::class => $this->logger,
 				default => $this->build(class: $name),
 			};
 		}
@@ -152,6 +158,26 @@ class DeckControllerCharacterisationTest extends TestCase {
 		$this->assertSame([], $this->resolved);
 	}
 
+	public function testTheBoardObjectsListAndCountOrAnswerTheGenericFailure(): void {
+		$this->cards->expects($this->exactly(2))->method('getObjectsForBoard')->with(12)->willReturnOnConsecutiveCalls(
+			[['uuid' => 'a'], ['uuid' => 'b']],
+			$this->throwException(new Exception('deck db down'))
+		);
+		$controller = $this->controller();
+
+		$this->assertSame([200, ['results' => [['uuid' => 'a'], ['uuid' => 'b']], 'total' => 2]], $this->pair($controller->objects('12')));
+		$this->assertSame([500, ['error' => 'Internal server error']], $this->pair($controller->objects('12')));
+	}
+
+	public function testWithoutDeckTheBoardObjectsAre501(): void {
+		$cards = $this->createMock(DeckCardServiceInterface::class);
+		$cards->method('isDeckAvailable')->willReturn(false);
+		$cards->expects($this->never())->method('getObjectsForBoard');
+		$this->cards = $cards;
+
+		$this->assertSame(501, $this->controller()->objects('12')->getStatus());
+	}
+
 	public function testIndexResolvesTheRoutedObjectAndListsItsCards(): void {
 		$this->objects->method('getObject')->willReturn($this->object());
 		$this->cards->expects($this->once())->method('getCardsForObject')->with('obj-1')->willReturn(['results' => [1]]);
@@ -172,7 +198,7 @@ class DeckControllerCharacterisationTest extends TestCase {
 
 		$this->assertSame([404, ['error' => 'Object not found']], $this->pair($controller->index('r', 's', 'o')));
 		$this->assertSame([404, ['error' => 'Object not found']], $this->pair($controller->index('r', 's', 'o')));
-		$this->assertSame([500, ['error' => 'db down']], $this->pair($controller->index('r', 's', 'o')));
+		$this->assertSame([500, ['error' => 'Internal server error']], $this->pair($controller->index('r', 's', 'o')));
 	}
 
 	public function testCreatePassesTheObjectItsRegisterAndTheBody(): void {
@@ -199,12 +225,12 @@ class DeckControllerCharacterisationTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider createFailures
 	 *
 	 * @param Exception $failure The failure.
 	 * @param int       $status  The status.
 	 * @param string    $error   The error text.
 	 */
+	#[DataProvider('createFailures')]
 	public function testCreateMapsFailures(Exception $failure, int $status, string $error): void {
 		$this->objects->method('getObject')->willReturn($this->object());
 		$this->cards->method('linkOrCreateCard')->willThrowException($failure);
@@ -217,5 +243,33 @@ class DeckControllerCharacterisationTest extends TestCase {
 		$this->cards->expects($this->never())->method('linkOrCreateCard');
 
 		$this->assertSame([404, ['error' => 'Object not found']], $this->pair($this->controller()->create('r', 's', 'o')));
+	}
+
+	public function testAnUntypedFailureIsLoggedAndAnswersAGenericBody(): void {
+		$this->cards->method('getObjectsForBoard')->willThrowException(new Exception('SQLSTATE secret detail'));
+		$this->logger->expects($this->once())->method('error')->with(
+			$this->stringContains('SQLSTATE secret detail'),
+			$this->anything()
+		);
+
+		$response = $this->controller()->objects('5');
+
+		$this->assertSame([500, ['error' => 'Internal server error']], $this->pair($response));
+	}
+
+	public function testATypedFailureKeepsItsStatusAndMessage(): void {
+		$this->cards->method('getObjectsForBoard')->willThrowException(new \InvalidArgumentException('Board id must be positive'));
+		$this->objects->method('getObject')->willReturn($this->object());
+		$this->cards->method('getCardsForObject')->willThrowException(new \OCA\OpenRegister\Exception\NotAuthorizedException('Not your board'));
+		$controller = $this->controller();
+
+		$this->assertSame(
+			[400, ['message' => 'Board id must be positive', 'error' => 'invalid-argument']],
+			$this->pair($controller->objects('-1'))
+		);
+		$this->assertSame(
+			[403, ['message' => 'Not your board', 'error' => 'not-authorized']],
+			$this->pair($controller->index('r', 's', 'o'))
+		);
 	}
 }

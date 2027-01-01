@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category  Test
- * @package   Unit\Service\GraphQL
+ * @package   OCA\OpenRegister\Tests\Unit\Service\GraphQL
  * @author    Conduction B.V. <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
@@ -19,12 +19,14 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Service\GraphQL;
+namespace OCA\OpenRegister\Tests\Unit\Service\GraphQL;
 
 use GraphQL\Error\Error;
 use GraphQL\Language\Parser;
 use OCA\OpenRegister\Search\Service\GraphQL\QueryComplexityAnalyzer;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -32,10 +34,9 @@ use PHPUnit\Framework\TestCase;
  * Each case analyses one query under a config and records the result or the
  * error (message and extensions), plus every config read. Compared with
  * fixtures/query-complexity-golden.json; set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Search\Service\GraphQL\QueryComplexityAnalyzer
- * @uses \OCA\OpenRegister\Search\Service\GraphQL\SelectionContext
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\GraphQL\QueryComplexityAnalyzer::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\GraphQL\SelectionContext::class)]
 class QueryComplexityAnalyzerGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/query-complexity-golden.json';
 

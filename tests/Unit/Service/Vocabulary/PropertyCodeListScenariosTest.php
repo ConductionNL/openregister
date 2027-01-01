@@ -10,12 +10,12 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/property-code-list-from-concept-scheme/specs/skos-concept-registers/spec.md
+ * @spec openspec/specs/skos-concept-registers/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Vocabulary;
+namespace OCA\OpenRegister\Tests\Unit\Service\Vocabulary;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\Schema;

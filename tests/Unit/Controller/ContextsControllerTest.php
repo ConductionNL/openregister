@@ -18,7 +18,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use DateTime;
 use OCA\OpenRegister\Controller\ContextsController;
@@ -39,6 +39,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 
 class ContextsControllerTest extends TestCase {
 	private IRequest&MockObject $request;
@@ -252,7 +253,7 @@ class ContextsControllerTest extends TestCase {
 			fn ($id): Schema => ((int) $id === 2 ? $hidden : $published)
 		);
 		$this->permissions->method('hasPermission')->willReturnCallback(
-			fn (Schema $schema): bool => $schema->getId() === 1
+			fn (PermissionAsk $ask): bool => $ask->schema->getId() === 1
 		);
 		$this->request->method('getHeader')->willReturn('');
 
@@ -260,5 +261,39 @@ class ContextsControllerTest extends TestCase {
 
 		$this->assertArrayHasKey('name', $context);
 		$this->assertArrayNotHasKey('secretTerm', $context);
+	}
+
+	public function testSchemaContextOfAnUnknownRegisterReturns404(): void {
+		$this->signedIn();
+		$this->registerMapper->method('find')->willThrowException(new DoesNotExistException('nope'));
+		$this->schemaMapper->expects($this->never())->method('find');
+		$this->request->method('getHeader')->willReturn('');
+
+		$response = $this->controller->schema('does-not-exist', 'persoon');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['error' => 'Register not found'], $response->getData());
+	}
+
+	public function testAStaleSchemaIdInTheRegisterIsSkippedNotA500(): void {
+		$this->signedIn();
+		$register = $this->makeRegister();
+		$register->setSchemas([99, 1]);
+		$this->registerMapper->method('find')->willReturn($register);
+		$this->schemaMapper->method('find')->willReturnCallback(
+			function ($id): Schema {
+				if ((int) $id === 99) {
+					throw new DoesNotExistException('stale');
+				}
+
+				return $this->makeSchema();
+			}
+		);
+		$this->request->method('getHeader')->willReturn('');
+
+		$response = $this->controller->register('personen');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertArrayHasKey('name', $response->getData()['@context']);
 	}
 }

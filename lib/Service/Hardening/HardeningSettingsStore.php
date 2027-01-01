@@ -22,26 +22,26 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Hardening;
 
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 
 /**
  * Where hardening settings are stored and their changes written down.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md
+ * @spec openspec/specs/instance-hardening/spec.md
  */
 final class HardeningSettingsStore {
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param IAppConfig                $appConfig        Stores the administered values and the floors.
-	 * @param AuditTrailMapperInterface $auditTrailMapper Records the change, and the refusal.
-	 * @param LoggerInterface           $logger           Records an audit write that could not be made.
+	 * @param IAppConfig             $appConfig     Stores the administered values and the floors.
+	 * @param AuditRecorderInterface $auditRecorder Records the change, and the refusal.
+	 * @param LoggerInterface        $logger        Records an audit write that could not be made.
 	 */
 	public function __construct(
 		public readonly IAppConfig $appConfig,
-		public readonly AuditTrailMapperInterface $auditTrailMapper,
+		public readonly AuditRecorderInterface $auditRecorder,
 		public readonly LoggerInterface $logger,
 	) {
 	}//end __construct()

@@ -42,8 +42,6 @@ use OCA\OpenRegister\Db\CospendLinkMapperInterface;
 use OCA\OpenRegister\Service\Integration\AbstractIntegrationProvider;
 use OCP\App\IAppManager;
 use OCP\DB\QueryBuilder\IQueryBuilder;
-use OCP\IDBConnection;
-use OCP\IL10N;
 use OCP\Server;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -90,25 +88,11 @@ class CospendProvider extends AbstractIntegrationProvider {
 	private ?ContainerInterface $container;
 
 	/**
-	 * NC DB connection.
-	 *
-	 * @var IDBConnection
-	 */
-	private IDBConnection $db;
-
-	/**
 	 * NC app manager.
 	 *
 	 * @var IAppManager
 	 */
 	private IAppManager $appManager;
-
-	/**
-	 * Localisation.
-	 *
-	 * @var IL10N
-	 */
-	private IL10N $l10n;
 
 	/**
 	 * Constructor.
@@ -120,28 +104,30 @@ class CospendProvider extends AbstractIntegrationProvider {
 	 * @return void
 	 */
 	public function __construct(
-		LeafProviderPlatform $platform,
+		private readonly LeafProviderPlatform $platform,
 		private CospendLinkMapperInterface $cospendLinkMapper,
 		?ContainerInterface $container = null,
 	) {
-		$this->db = $platform->db;
 		$this->appManager = $platform->appManager;
-		$this->l10n = $platform->l10n;
 		$this->container = $container;
 	}//end __construct()
 
+	#[\Override]
 	public function getId(): string {
 		return 'cospend';
 	}//end getId()
 
+	#[\Override]
 	public function getLabel(): string {
-		return $this->l10n->t('Costs');
+		return $this->platform->l10n->t('Costs');
 	}//end getLabel()
 
+	#[\Override]
 	public function getIcon(): string {
 		return 'CurrencyEur';
 	}//end getIcon()
 
+	#[\Override]
 	public function getGroup(): ?string {
 		return 'workflow';
 	}//end getGroup()
@@ -190,7 +176,7 @@ class CospendProvider extends AbstractIntegrationProvider {
 	private function entryIdOf(CospendLink $link): string {
 		$projectId = (string)$link->getProjectId();
 		if ((string)$link->getEntryType() === 'bill' && $link->getBillId() !== null) {
-			return $projectId . '/' . $link->getBillId();
+			return $projectId . '/' . (string) $link->getBillId();
 		}
 
 		return $projectId;
@@ -204,6 +190,7 @@ class CospendProvider extends AbstractIntegrationProvider {
 	 *
 	 * @return array<int,array<string,mixed>>
 	 */
+	#[\Override]
 	protected function unlinkedRows(string $objectId): array {
 		$projectMapper = $this->serviceOrNull(serviceName: 'OCA\\Cospend\\Db\\ProjectMapper');
 		if ($projectMapper === null) {
@@ -243,6 +230,7 @@ class CospendProvider extends AbstractIntegrationProvider {
 	 * @spec exclude Static enabled/disabled descriptor echoing isEnabled() — no standalone health behaviour;
 	 *              the health/OCS contract is owned by pluggable-integration-registry task-2.
 	 */
+	#[\Override]
 	public function health(): array {
 		return $this->installedHealth(available: $this->isEnabled(), missing: 'NC Cospend app is not installed');
 	}//end health()
@@ -314,8 +302,8 @@ class CospendProvider extends AbstractIntegrationProvider {
 	 */
 	private function projectQuery(object $projectMapper, string $marker): IQueryBuilder {
 		$tableName = $projectMapper->getTableName();
-		$qb = $this->db->getQueryBuilder();
-		$like = '%' . $this->db->escapeLikeParameter($marker) . '%';
+		$qb = $this->platform->db->getQueryBuilder();
+		$like = '%' . $this->platform->db->escapeLikeParameter($marker) . '%';
 
 		return $qb->select('*')
 			->from($tableName)
@@ -412,7 +400,7 @@ class CospendProvider extends AbstractIntegrationProvider {
 	 */
 	private function billQuery(object $billMapper, string $projectId): IQueryBuilder {
 		$tableName = $billMapper->getTableName();
-		$qb = $this->db->getQueryBuilder();
+		$qb = $this->platform->db->getQueryBuilder();
 
 		return $qb->select('*')
 			->from($tableName)

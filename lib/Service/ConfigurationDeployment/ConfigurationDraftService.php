@@ -24,7 +24,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,6 @@ use OCA\OpenRegister\Db\ConfigurationDraftSet;
 use OCA\OpenRegister\Db\ConfigurationDraftSetMapperInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
-use OCP\IAppConfig;
 use OCP\IUserSession;
 
 /**
@@ -61,26 +60,27 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 	public const FOUR_EYES_KEY = 'configuration_four_eyes';
 
 	/**
+	 * The declared vocabulary. It holds no state, so the service builds it itself.
+	 *
+	 * @var ConfigurationKeyRegistry
+	 */
+	private readonly ConfigurationKeyRegistry $registry;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ConfigurationDraftSetMapperInterface $sets      The draft sets.
 	 * @param ConfigurationDraftMapperInterface    $drafts    The pending values.
 	 * @param ConfigurationValueStore     $store     The live values.
-	 * @param ConfigurationKeyRegistry    $registry  The declared vocabulary.
 	 * @param IUserSession                $session   The current session.
-	 * @param IAppConfig                  $appConfig Nextcloud's app configuration.
-	 * @param string                      $appName   The app the instance keys live under.
 	 */
 	public function __construct(
 		private readonly ConfigurationDraftSetMapperInterface $sets,
 		private readonly ConfigurationDraftMapperInterface $drafts,
 		private readonly ConfigurationValueStore $store,
-		private readonly ConfigurationKeyRegistry $registry,
 		private readonly IUserSession $session,
-		private readonly IAppConfig $appConfig,
-		private readonly string $appName = 'openregister'
 	) {
-
+		$this->registry = new ConfigurationKeyRegistry();
 	}//end __construct()
 
 	/**
@@ -88,10 +88,11 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 	 *
 	 * @return boolean True when four eyes are required.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function requiresFourEyes(): bool {
-		return $this->appConfig->getValueBool($this->appName, self::FOUR_EYES_KEY, false);
+		return $this->store->instanceFlag(configKey: self::FOUR_EYES_KEY);
 
 	}//end requiresFourEyes()
 
@@ -105,8 +106,9 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 	 *
 	 * @throws DeploymentRefusedException When the name is empty.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function openSet(string $name, ?string $description = null): ConfigurationDraftSet {
 		$name = trim($name);
 		if ($name === '') {
@@ -148,8 +150,9 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 	 *
 	 * @throws DeploymentRefusedException When no such set exists.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function loadSet(string $uuid): ConfigurationDraftSet {
 		try {
 			return $this->sets->findByUuid(uuid: $uuid);
@@ -178,8 +181,9 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 	 *
 	 * @throws DeploymentRefusedException When the set is closed or the address is not draftable.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function draftValue(ConfigurationDraftTarget $target, mixed $value): ConfigurationDraft {
 		return $this->stage(setUuid: $target->setUuid, change: new ConfigurationDraftChange(address: $target->address, value: $value, removes: false));
 
@@ -200,8 +204,9 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 	 *
 	 * @throws DeploymentRefusedException When the set is closed or the address is not draftable.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function draftRemoval(ConfigurationDraftTarget $target): ConfigurationDraft {
 		return $this->stage(setUuid: $target->setUuid, change: new ConfigurationDraftChange(address: $target->address, value: null, removes: true));
 
@@ -217,7 +222,7 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 	 *
 	 * @throws DeploymentRefusedException When the set is closed or the address is not draftable.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private function stage(string $setUuid, ConfigurationDraftChange $change): ConfigurationDraft {
 		$set = $this->loadSet(uuid: $setUuid);
@@ -227,7 +232,7 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 		$run     = new DraftStageRun(setUuid: $setUuid, change: $change);
 		$address = $change->address;
 
-		$run->live = $this->store->read(layer: $address->layer, layerRef: $address->layerRef, configKey: $address->configKey);
+		$run->live = $this->store->readAt(address: $address);
 		$existing  = $this->draftAt(run: $run);
 
 		if ($existing !== null) {
@@ -246,14 +251,7 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 	 * @return ConfigurationDraft|null The pending value, or null.
 	 */
 	private function draftAt(DraftStageRun $run): ?ConfigurationDraft {
-		$address = $run->change->address;
-
-		return $this->drafts->findAtAddress(
-			setUuid: $run->setUuid,
-			layer: $address->layer,
-			layerRef: $address->layerRef,
-			configKey: $address->configKey
-		);
+		return $this->drafts->findAt(setUuid: $run->setUuid, address: $run->change->address);
 
 	}//end draftAt()
 
@@ -284,20 +282,18 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 	 */
 	private function createDraft(DraftStageRun $run): ConfigurationDraft {
 		$address = $run->change->address;
-
-		return $this->drafts->createFromArray(
-			[
-				'setUuid' => $run->setUuid,
-				'layer' => $address->layer,
-				'layerRef' => $address->layerRef,
-				'configKey' => $address->configKey,
-				'baseValue' => ['value' => $run->live->value],
-				'basePresent' => $run->live->present,
-				'draftValue' => ['value' => $run->change->value],
-				'removes' => $run->change->removes,
-				'createdBy' => $this->actor(),
-			]
-		);
+		$draft   = [
+			'setUuid' => $run->setUuid,
+			'layer' => $address->layer,
+			'layerRef' => $address->layerRef,
+			'configKey' => $address->configKey,
+			'baseValue' => ['value' => $run->live->value],
+			'basePresent' => $run->live->present,
+			'draftValue' => ['value' => $run->change->value],
+			'removes' => $run->change->removes,
+			'createdBy' => $this->actor(),
+		];
+		return $this->drafts->createFromArray($draft);
 
 	}//end createDraft()
 
@@ -308,8 +304,9 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 	 *
 	 * @return ConfigurationDraft[] The pending values.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function draftsIn(string $setUuid): array {
 		return $this->drafts->findBySet(setUuid: $setUuid);
 
@@ -329,8 +326,9 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 	 *
 	 * @throws DeploymentRefusedException When the set is closed, empty, or self-approved under four eyes.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function approveSet(string $setUuid): ConfigurationDraftSet {
 		$set = $this->loadSet(uuid: $setUuid);
 		$this->requireEditable(set: $set);
@@ -401,8 +399,9 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 	 *
 	 * @throws DeploymentRefusedException When the set has already been deployed.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function discardSet(string $setUuid): ConfigurationDraftSet {
 		$set = $this->loadSet(uuid: $setUuid);
 
@@ -427,8 +426,9 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 	 *
 	 * @return ConfigurationDraftSet[] The sets.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function listSets(?string $state = null, int $limit = 100): array {
 		return $this->sets->findAllSets(state: $state, limit: $limit);
 
@@ -443,7 +443,7 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 	 *
 	 * @throws DeploymentRefusedException When the set is not open.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private function requireEditable(ConfigurationDraftSet $set): void {
 		if ($set->isEditable() === true) {
@@ -473,7 +473,7 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 	 *
 	 * @throws DeploymentRefusedException When the address or the value is refused.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private function requireDraftableAddress(ConfigurationDraftChange $change): void {
 		$refusal = $this->refusalFor(change: $change);
@@ -517,12 +517,9 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 	 *
 	 * @return string|null The refusal: the key at that layer, a missing reference, or the value's shape.
 	 */
-	private function refusalFor(ConfigurationDraftChange $change): ?string {
+	private function refusalFor(ConfigurationDraftChange $change): string|null {
 		$address = $change->address;
-		$refusal = $this->registry->refusalFor(layer: $address->layer, configKey: $address->configKey);
-		if ($refusal === null && ConfigurationLayer::requiresReference($address->layer) === true && $address->layerRef === null) {
-			$refusal = sprintf('the %s layer addresses one subject and needs a reference', $address->layer);
-		}
+		$refusal = ($this->registry->refusalFor(layer: $address->layer, configKey: $address->configKey) ?? self::referenceRefusal(address: $address));
 
 		if ($refusal === null && $change->removes === false) {
 			$refusal = $this->registry->valueRefusalFor(configKey: $address->configKey, value: $change->value);
@@ -533,11 +530,26 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 	}//end refusalFor()
 
 	/**
+	 * The refusal for an address on a layer that needs a reference and has none.
+	 *
+	 * @param ConfigurationAddress $address The address drafted at.
+	 *
+	 * @return string|null The refusal, or null when the address is complete.
+	 */
+	private static function referenceRefusal(ConfigurationAddress $address): string|null {
+		if (ConfigurationLayer::requiresReference($address->layer) === true && $address->layerRef === null) {
+			return sprintf('the %s layer addresses one subject and needs a reference', $address->layer);
+		}
+
+		return null;
+	}//end referenceRefusal()
+
+	/**
 	 * The current user id, or null when there is no session.
 	 *
 	 * @return string|null The actor.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private function actor(): ?string {
 		return $this->session->getUser()?->getUID();

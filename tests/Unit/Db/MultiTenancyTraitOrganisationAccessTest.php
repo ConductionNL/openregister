@@ -55,6 +55,10 @@ use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Db\Webhook;
 use OCP\AppFramework\Db\Entity;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\Response;
@@ -149,24 +153,23 @@ final class TenancyGuardHost {
 
 /**
  * Enforcement coverage across all twelve trait-using entity types.
- *
- * @covers \OCA\OpenRegister\Db\MultiTenancyTrait
- * @uses \OCA\OpenRegister\Db\Configuration
- * @uses \OCA\OpenRegister\Db\Endpoint
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Search\Db\View
- * @uses \OCA\OpenRegister\Db\Webhook
- * @uses \OCA\OpenRegister\Mcp\Db\Agent
- * @uses \OCA\OpenRegister\Db\Application
- * @uses \OCA\OpenRegister\Db\Mapping
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Source
- * @uses \OCA\OpenRegister\Service\TenantLogRedactor
- * @uses \OCA\OpenRegister\Db\MappingMapper
- * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
- * @uses \OCA\OpenRegister\Service\TenancyCollaborators
  */
+#[CoversTrait(\OCA\OpenRegister\Db\MultiTenancyTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Endpoint::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\View::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Db\Agent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Application::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Mapping::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TenantLogRedactor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MappingMapper::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TenancyCollaborators::class)]
 class MultiTenancyTraitOrganisationAccessTest extends TestCase {
 
 	/**
@@ -217,10 +220,10 @@ class MultiTenancyTraitOrganisationAccessTest extends TestCase {
 	 * @param class-string<Entity> $entityClass Entity under test.
 	 * @param bool $hasConcreteGetter Whether the getter is written out.
 	 *
-	 * @dataProvider accessorShapeProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('accessorShapeProvider')]
 	public function testOrganisationAccessorShapeIsWhatTheGuardAssumes(
 		string $entityClass,
 		bool $hasConcreteGetter,
@@ -248,10 +251,10 @@ class MultiTenancyTraitOrganisationAccessTest extends TestCase {
 	 *
 	 * @param class-string<Entity> $entityClass Entity under test.
 	 *
-	 * @dataProvider tenantEntityProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('tenantEntityProvider')]
 	public function testCrossOrganisationWriteIsRefused(string $entityClass): void {
 		$entity = new $entityClass();
 		$entity->setOrganisation('org-a');
@@ -277,10 +280,10 @@ class MultiTenancyTraitOrganisationAccessTest extends TestCase {
 	 *
 	 * @param class-string<Entity> $entityClass Entity under test.
 	 *
-	 * @dataProvider tenantEntityProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('tenantEntityProvider')]
 	public function testSameOrganisationWriteIsAllowed(string $entityClass): void {
 		$entity = new $entityClass();
 		$entity->setOrganisation('org-a');
@@ -302,10 +305,10 @@ class MultiTenancyTraitOrganisationAccessTest extends TestCase {
 	 *
 	 * @param class-string<Entity> $entityClass Entity under test.
 	 *
-	 * @dataProvider tenantEntityProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('tenantEntityProvider')]
 	public function testEntityWithoutAnOrganisationIsAllowed(string $entityClass): void {
 		$host = new TenancyGuardHost('org-b');
 		$host->verify(new $entityClass());

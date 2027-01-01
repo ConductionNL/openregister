@@ -52,6 +52,20 @@ use OCP\Migration\SimpleMigrationStep;
  * @link https://www.OpenRegister.app
  */
 class Version1Date20250902140000 extends SimpleMigrationStep {
+
+	/**
+	 * The single-column indexes on objects, in order: name => [column, what the line says it is for].
+	 * Organisation (multi-tenancy, critical for performance), publication window and owner (RBAC).
+	 *
+	 * @var array<string, array{0: string, 1: string}>
+	 */
+	private const INDEXES = [
+		'objects_organisation_idx' => ['organisation', 'multi-tenancy performance'],
+		'objects_published_idx'    => ['published', 'publication filtering'],
+		'objects_depublished_idx'  => ['depublished', 'depublication filtering'],
+		'objects_owner_idx'        => ['owner', 'RBAC owner filtering'],
+	];
+
 	/**
 	 * Apply performance-critical database indexes
 	 *
@@ -61,6 +75,7 @@ class Version1Date20250902140000 extends SimpleMigrationStep {
 	 *
 	 * @return null|ISchemaWrapper Updated schema or null
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
 
@@ -74,28 +89,7 @@ class Version1Date20250902140000 extends SimpleMigrationStep {
 		// TODO: Add indexes after app is enabled.
 		$output->info(message: 'Skipping complex index creation to avoid MySQL key length issues');
 
-		// Multi-tenancy organization filtering (critical for performance).
-		if ($table->hasIndex('objects_organisation_idx') === false) {
-			$table->addIndex(['organisation'], 'objects_organisation_idx');
-			$output->info(message: 'Added index objects_organisation_idx for multi-tenancy performance');
-		}
-
-		// Publication status filtering.
-		if ($table->hasIndex('objects_published_idx') === false) {
-			$table->addIndex(['published'], 'objects_published_idx');
-			$output->info(message: 'Added index objects_published_idx for publication filtering');
-		}
-
-		if ($table->hasIndex('objects_depublished_idx') === false) {
-			$table->addIndex(['depublished'], 'objects_depublished_idx');
-			$output->info(message: 'Added index objects_depublished_idx for depublication filtering');
-		}
-
-		// Owner filtering for RBAC.
-		if ($table->hasIndex('objects_owner_idx') === false) {
-			$table->addIndex(['owner'], 'objects_owner_idx');
-			$output->info(message: 'Added index objects_owner_idx for RBAC owner filtering');
-		}
+		$this->addMissingIndexes(table: $table, output: $output);
 
 		// Soft delete filtering.
 		// Note: 'deleted' column is JSON type in PostgreSQL, which cannot have a standard btree index.
@@ -114,4 +108,21 @@ class Version1Date20250902140000 extends SimpleMigrationStep {
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Add each index the objects table lacks, writing a line for each one added.
+	 *
+	 * @param mixed   $table  The objects table.
+	 * @param IOutput $output Migration output.
+	 *
+	 * @return void
+	 */
+	private function addMissingIndexes(mixed $table, IOutput $output): void {
+		foreach (self::INDEXES as $name => [$column, $purpose]) {
+			if ($table->hasIndex($name) === false) {
+				$table->addIndex([$column], $name);
+				$output->info(message: 'Added index ' . $name . ' for ' . $purpose);
+			}
+		}
+	}//end addMissingIndexes()
 }//end class

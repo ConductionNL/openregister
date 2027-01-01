@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\ApiCallRecordMapperInterface;
-use OCA\OpenRegister\Service\ApiVersion\ApiVersionCatalogueInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionsInterface;
 use OCP\IAppConfig;
 
 /**
@@ -36,7 +36,7 @@ final class ApiCallersControllerServices {
 	 * Bundle the services.
 	 *
 	 * @param ApiCallRecordMapperInterface $records Reads the caller record.
-	 * @param ApiVersionCatalogueInterface $catalogue The declared contract versions.
+	 * @param ApiVersionsInterface $catalogue The declared contract versions.
 	 * @param IAppConfig $appConfig Reads and writes the declaration.
 	 * @param ControllerSession $session Session, group manager and logger.
 	 *
@@ -44,7 +44,7 @@ final class ApiCallersControllerServices {
 	 */
 	public function __construct(
 		public readonly ApiCallRecordMapperInterface $records,
-		public readonly ApiVersionCatalogueInterface $catalogue,
+		public readonly ApiVersionsInterface $catalogue,
 		public readonly IAppConfig $appConfig,
 		public readonly ControllerSession $session,
 	) {

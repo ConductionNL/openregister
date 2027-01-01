@@ -79,6 +79,6 @@ final class BulkChunkRun {
 	 * @return void
 	 */
 	public function finishPhase(string $phase, float $start): void {
-		$this->phaseMs[$phase] = round((microtime(true) - $start) * 1000, 2);
+		$this->phaseMs[$phase] = round((microtime(true) - $start) * 1000.0, 2);
 	}//end finishPhase()
 }//end class

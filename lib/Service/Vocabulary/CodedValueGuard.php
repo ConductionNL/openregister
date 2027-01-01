@@ -79,6 +79,7 @@ class CodedValueGuard implements CodedValueGuardInterface {
 	 *
 	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
+	#[\Override]
 	public function enforce(CodedValueWrite $write): void {
 		$this->refuse(errors: $this->collectViolations(write: $write));
 	}//end enforce()
@@ -134,7 +135,7 @@ class CodedValueGuard implements CodedValueGuardInterface {
 	 * @return array<string,CodedPropertyDeclaration> The declarations.
 	 */
 	private function declarationsOf(Schema $schema): array {
-		return $this->declarationFactory->fromProperties(properties: ($schema->getProperties() ?? []));
+		return $this->declarationFactory->fromProperties(properties: $schema->getProperties());
 	}//end declarationsOf()
 
 	/**

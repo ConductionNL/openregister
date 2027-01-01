@@ -21,27 +21,31 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\Translation\LanguageCoverageCheck;
-use OCA\OpenRegister\Db\TranslationEdit;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationEdit;
 use OCA\OpenRegister\Db\TranslationFilter;
 use OCA\OpenRegister\Db\TranslationSlot;
 use OCA\OpenRegister\Db\Translation;
 use OCA\OpenRegister\Db\TranslationMapper;
+use OCA\OpenRegister\Db\TranslationSourceLanguageBackfill;
 use OCP\AppFramework\Db\Entity;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Db\TranslationMapper
- * @uses \OCA\OpenRegister\Db\Translation
- * @uses \OCA\OpenRegister\Db\TranslationBackfillScope
- * @uses \OCA\OpenRegister\Db\TranslationEdit
- * @uses \OCA\OpenRegister\Db\TranslationFilter
- * @uses \OCA\OpenRegister\Db\TranslationSlot
- * @uses \OCA\OpenRegister\Db\Translation\LanguageCoverageCheck
- *
- * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-3
+ * @spec openspec/specs/i18n-source-of-truth/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Db\TranslationMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Translation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TranslationBackfillScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\TranslationEdit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TranslationFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TranslationSlot::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Translation\LanguageCoverageCheck::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TranslationSourceLanguageBackfill::class)]
 class TranslationMapperGoldenTest extends TestCase {
 	use SqlLogQueryBuilderTrait;
 
@@ -87,10 +91,13 @@ class TranslationMapperGoldenTest extends TestCase {
 			'deleteByObject' => ['deleteByObject', ['obj-1'], [4], []],
 			'completeness' => ['getCompletenessByObject', ['obj-1'], [], [[['language' => 'en', 'count' => '3'], ['language' => 'de', 'count' => 1]]]],
 			'completeness empty' => ['getCompletenessByObject', ['obj-1'], [], [[]]],
-			'search defaults' => ['search', [new TranslationFilter()], [], [[self::row('draft')]]],
+			'completeness of many objects' => ['getCompletenessByObjects', [['obj-1', 'obj-2', 'obj-1']], [], [[['object_uuid' => 'obj-1', 'language' => 'en', 'count' => '3'], ['object_uuid' => 'obj-1', 'language' => 'de', 'count' => 1], ['object_uuid' => 'obj-2', 'language' => 'en', 'count' => '2']]]],
+			'completeness of many objects without rows' => ['getCompletenessByObjects', [['obj-1']], [], [[]]],
+			'completeness of no objects' => ['getCompletenessByObjects', [[]], [], []],
+			'search defaults' => ['search', [new TranslationFilter(), null, 100, false], [], [[self::row('draft')]]],
 			'search every filter' => ['search', [new TranslationFilter('de', 'approved', 'obj-1', 'nl'), '50%_off\\x', 20, true], [], [[]]],
 			'search empty strings are ignored' => ['search', [new TranslationFilter('', '', '', ''), '', 0, false], [], [[]]],
-			'search limit is capped' => ['search', [new TranslationFilter('en'), null, 5000], [], [[]]],
+			'search limit is capped' => ['search', [new TranslationFilter('en'), null, 5000, false], [], [[]]],
 			'search negative limit and outdated only' => ['search', [new TranslationFilter(), null, -3, true], [], [[]]],
 			'markDerivedOutdated' => ['markDerivedOutdated', [new TranslationSlot('obj-1', 'title', 'nl')], [2], []],
 			'backfill without registers' => ['backfillSourceLanguage', [[]], [7], []],
@@ -102,6 +109,9 @@ class TranslationMapperGoldenTest extends TestCase {
 			'dominant source language without rows' => ['getDominantSourceLanguage', ['obj-1'], [], [[]]],
 			'dominant source language null column' => ['getDominantSourceLanguage', ['obj-1'], [], [[['source_language' => null, 'cnt' => 4]]]],
 			'dominant source language empty column' => ['getDominantSourceLanguage', ['obj-1'], [], [[['source_language' => '', 'cnt' => 4]]]],
+			'row statuses of many objects' => ['rowStatusesFor', [['obj-1', 'obj-2', 'obj-1'], 'en'], [], [[['object_uuid' => 'obj-1', 'property' => 'title', 'status' => 'approved'], ['object_uuid' => 'obj-1', 'property' => 'body', 'status' => null], ['object_uuid' => 'obj-2', 'property' => 'title', 'status' => 'draft']]]],
+			'row statuses without rows' => ['rowStatusesFor', [['obj-1'], 'de'], [], [[]]],
+			'row statuses of no objects' => ['rowStatusesFor', [[], 'en'], [], []],
 			'missing language without properties' => ['findObjectsMissingLanguage', [new LanguageCoverageCheck('en', [], ['a'])], [], []],
 			'missing language without candidates' => ['findObjectsMissingLanguage', [new LanguageCoverageCheck('en', ['title'], [])], [], []],
 			'missing language' => [
@@ -194,12 +204,25 @@ class TranslationMapperGoldenTest extends TestCase {
 		$this->parameterCount = 0;
 		$this->statementResults = $case['statements'];
 		$this->queryResults = $case['queries'];
-		$mapper = $this->mapper($this->recordingConnection());
-		$result = $mapper->{$case['method']}(...$case['args']);
+		$db = $this->recordingConnection();
+		$subject = in_array($case['method'], ['backfillSourceLanguage', 'countMissingSourceLanguage'], true) ? new TranslationSourceLanguageBackfill($db) : $this->mapper($db);
+		$result = $subject->{$case['method']}(...$case['args']);
 
 		return ['sql' => $this->sqlLog, 'result' => self::normalise($result)];
 	}//end run()
 
+	/**
+	 * Each mapper and back-fill case issues the recorded SQL and answers the recorded result.
+	 *
+	 * @param array<string, mixed> $case The case.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md#scenario-existing-translation-rows-are-back-filled
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md#scenario-mixed-source-object-exposes-the-dominant-language
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-new-translation-starts-as-draft
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-source-text-change-marks-translations-as-outdated
+	 */
 	#[DataProvider('cases')]
 	public function testMatchesGolden(array $case): void {
 		$actual = $this->runCase($case);

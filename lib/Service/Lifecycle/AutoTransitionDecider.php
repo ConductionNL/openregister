@@ -26,10 +26,11 @@ namespace OCA\OpenRegister\Service\Lifecycle;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolver;
+use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use OCA\OpenRegister\Service\Rules\NamedConditionScope;
 
 /**
  * The deciding half of {@see AutoTransitionRunner}: re-read, then select.
@@ -95,7 +96,7 @@ final class AutoTransitionDecider {
 			return null;
 		}
 
-		$write = new AutoTransitionWrite(objectData: ($object->getObject() ?? []), previous: $previous, schemaSlug: $declaration[1]);
+		$write = new AutoTransitionWrite(objectData: $object->getObject(), previous: $previous, schemaSlug: $declaration[1]);
 		$candidate = $this->selector->select(annotation: $declaration[0], write: $write);
 		if ($candidate === null) {
 			return null;
@@ -114,7 +115,7 @@ final class AutoTransitionDecider {
 	 */
 	private function resolveObject(array $entry): ?ObjectEntity {
 		try {
-			$resolver = $this->container->get(DeferredEntryObjectResolver::class);
+			$resolver = $this->container->get(DeferredEntryObjectResolverInterface::class);
 			return $resolver->resolve(entry: $entry);
 		} catch (Throwable $e) {
 			$this->logger->warning(
@@ -144,6 +145,8 @@ final class AutoTransitionDecider {
 			return null;
 		}
 
-		return [$annotation, (string)($entity->getSlug() ?? '')];
+		// The schema's named conditions travel with the annotation, so an
+		// `autoWhen` naming one resolves against the library the save checked.
+		return [NamedConditionScope::withLibrary(annotation: $annotation, configuration: $entity->getConfiguration()), (string)($entity->getSlug() ?? '')];
 	}//end annotationFor()
 }//end class

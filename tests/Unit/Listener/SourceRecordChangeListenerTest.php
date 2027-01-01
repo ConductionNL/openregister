@@ -20,12 +20,12 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#6.1
+ * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Listener;
+namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\BackgroundJob\SourceRecordRecomputeJob;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -35,7 +35,7 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Listener\SourceRecordChangeListener;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
-use OCA\OpenRegister\Service\Merge\MasterRecomputeService;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCP\ICacheFactory;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -52,14 +52,14 @@ class SourceRecordChangeListenerTest extends TestCase {
 
 	private ListenerDeferralService&MockObject $deferral;
 
-	private MasterRecomputeService&MockObject $recompute;
+	private ObjectWriterInterface&MockObject $recompute;
 
 	protected function setUp(): void {
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->cacheFactory = $this->createMock(ICacheFactory::class);
 		$this->deferral = $this->createMock(ListenerDeferralService::class);
-		$this->recompute = $this->createMock(MasterRecomputeService::class);
+		$this->recompute = $this->createMock(ObjectWriterInterface::class);
 		// No distributed cache in unit tests — the listener falls back to
 		// its per-instance memoisation when cache creation fails.
 		$this->cacheFactory->method('createDistributed')
@@ -147,7 +147,7 @@ class SourceRecordChangeListenerTest extends TestCase {
 		$this->schemaMapper->method('find')->willReturn($this->schemaWith('sourceRecord'));
 
 		// NOT recomputed inline — that is the defect this change closes.
-		$this->recompute->expects($this->never())->method('recompute');
+		$this->recompute->expects($this->never())->method('recomputeMaster');
 
 		$this->deferral->expects($this->once())
 			->method('defer')
@@ -193,6 +193,33 @@ class SourceRecordChangeListenerTest extends TestCase {
 	}//end testReassignmentDefersBothOldAndNewMaster()
 
 	/**
+	 * An edit to a source's mapped attributes, under the same master, defers that master's recompute once.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md#scenario-editing-a-source-refreshes-its-masters-golden-record
+	 */
+	public function testAnEditedSourceDefersItsMastersRecompute(): void {
+		$this->schemaMapper->method('findAll')->willReturn([$this->masterSchema()]);
+		$this->schemaMapper->method('find')->willReturn($this->schemaWith('sourceRecord'));
+
+		$deferred = [];
+		$this->deferral->expects($this->once())
+			->method('defer')
+			->willReturnCallback(
+				function (string $jobClass, array $entry) use (&$deferred): void {
+					$deferred[] = [$jobClass, $entry['masterUuid']];
+				}
+			);
+
+		$new = $this->source('106', ['currentMasterEntity' => 'master-1', 'mappedAttributes' => ['name' => 'Acme Holding']]);
+		$old = $this->source('106', ['currentMasterEntity' => 'master-1', 'mappedAttributes' => ['name' => 'Acme']]);
+		$this->listener(true)->handle(new ObjectUpdatedEvent($new, $old));
+
+		$this->assertSame([[SourceRecordRecomputeJob::class, 'master-1']], $deferred);
+	}//end testAnEditedSourceDefersItsMastersRecompute()
+
+	/**
 	 * With the kill switch at `inline`, the recompute runs in-request again.
 	 *
 	 * @return void
@@ -203,7 +230,7 @@ class SourceRecordChangeListenerTest extends TestCase {
 
 		$this->deferral->expects($this->never())->method('defer');
 		$this->recompute->expects($this->once())
-			->method('recompute')
+			->method('recomputeMaster')
 			->with($this->equalTo('master-1'));
 
 		$source = $this->source('106', ['currentMasterEntity' => 'master-1']);
@@ -216,7 +243,7 @@ class SourceRecordChangeListenerTest extends TestCase {
 		$this->schemaMapper->method('find')->willReturn($this->schemaWith('contact'));
 
 		$this->deferral->expects($this->never())->method('defer');
-		$this->recompute->expects($this->never())->method('recompute');
+		$this->recompute->expects($this->never())->method('recomputeMaster');
 
 		$object = $this->source('999', ['currentMasterEntity' => 'master-1']);
 		$this->listener(true)->handle(new ObjectCreatedEvent($object));

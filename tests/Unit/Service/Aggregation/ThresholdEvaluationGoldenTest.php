@@ -19,14 +19,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Notifications\Service\Notification\NotificationRuleDispatcherInterface;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\ThresholdEvaluationService;
 use OCA\OpenRegister\Service\Aggregation\NamedAggregationRef;
 use OCA\OpenRegister\Service\Aggregation\NamedAggregationOptions;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -34,17 +36,19 @@ use RuntimeException;
 /**
  * Every early return, the comparison table, a missing or failing state
  * cache, and the exact calls made.
- *
- * @covers \OCA\OpenRegister\Search\Service\Aggregation\ThresholdEvaluationService
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Search\Service\Aggregation\ThresholdRun
- * @uses \OCA\OpenRegister\Search\Service\Aggregation\ThresholdTrigger
- * @uses \OCA\OpenRegister\Service\Aggregation\NamedAggregationOptions
- * @uses \OCA\OpenRegister\Service\Aggregation\NamedAggregationRef
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Aggregation\ThresholdEvaluationService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\ThresholdRun::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\ThresholdTrigger::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Aggregation\NamedAggregationOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Aggregation\NamedAggregationRef::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\ThresholdValueReader::class)]
 final class ThresholdEvaluationGoldenTest extends TestCase {
 
 	/**
@@ -72,7 +76,7 @@ final class ThresholdEvaluationGoldenTest extends TestCase {
 				return ['value' => $value];
 			}
 		);
-		$dispatcher = $this->createMock(NotificationRuleDispatcherInterface::class);
+		$dispatcher = $this->createMock(NotificationRulesInterface::class);
 		$dispatcher->method('dispatch')->willReturnCallback(
 			function (ObjectEntity $object, string $kind, array $payload): void {
 				$this->calls[] = ['dispatch', $object->getUuid(), $kind, $payload];
@@ -227,7 +231,7 @@ final class ThresholdEvaluationGoldenTest extends TestCase {
 		$factory = $this->createMock(ICacheFactory::class);
 		$service = new ThresholdEvaluationService(
 			$this->createMock(AggregationRunnerInterface::class),
-			$this->createMock(NotificationRuleDispatcherInterface::class),
+			$this->createMock(NotificationRulesInterface::class),
 			$this->createMock(LoggerInterface::class),
 			$factory
 		);

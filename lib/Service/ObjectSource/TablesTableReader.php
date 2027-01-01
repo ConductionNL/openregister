@@ -39,6 +39,7 @@ use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use OCA\OpenRegister\Kernel\Contracts\Core\TablesCatalogueInterface;
 
 /**
  * Guarded plain-array reader over the Nextcloud Tables internal services.
@@ -143,6 +144,7 @@ class TablesTableReader implements TablesCatalogueInterface {
 	 *
 	 * @spec openspec/specs/tables-virtual-register/spec.md
 	 */
+	#[\Override]
 	public function isAvailable(): bool {
 		try {
 			$enabled = $this->appManager->isEnabledForUser(self::REQUIRED_APP);
@@ -215,6 +217,7 @@ class TablesTableReader implements TablesCatalogueInterface {
 	 *
 	 * @spec openspec/specs/tables-virtual-register/spec.md
 	 */
+	#[\Override]
 	public function collectTableDescriptors(array $userIds): array {
 		$byId = [];
 		foreach ($userIds as $userId) {

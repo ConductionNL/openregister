@@ -165,7 +165,7 @@ class CredentialLock {
 			return;
 		}
 
-		$deadline = (microtime(true) + (self::WAIT_BUDGET_MS / 1000));
+		$deadline = (microtime(true) + ((float)self::WAIT_BUDGET_MS / 1000.0));
 		while (microtime(true) < $deadline) {
 			if ($cache->hasKey($credentialId) === false) {
 				return;

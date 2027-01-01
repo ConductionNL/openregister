@@ -12,16 +12,16 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Service\File;
+namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Service\File\FileListFilter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\File\FileListFilter
- *
  * @spec openspec/specs/file-actions/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\File\FileListFilter::class)]
 class FileFiltersGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/file-filters-golden.json';
 

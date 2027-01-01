@@ -42,10 +42,12 @@ namespace OCA\OpenRegister\Service\Interaction;
 use DateTime;
 use DateTimeInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReadStateCleanupInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectUnreadMarkerInterface;
 use OCA\OpenRegister\Db\ObjectReadState;
 use OCA\OpenRegister\Db\ObjectReadStateMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Kernel\Contracts\Core\ReadStateServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\UnreadCountsInterface;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -53,13 +55,8 @@ use Psr\Log\LoggerInterface;
 /**
  * Mark seen, mark unread, invalidate, and count what is unread on the tabs.
  *
- * @SuppressWarnings(PHPMD.TooManyPublicMethods) Nine, and each has a caller no other
- * method can serve: three are the API verbs, three are read by the render layer (the
- * marker, the counts, the caller's uid), two are the write path's (invalidate, prune)
- * and one is the memo reset the write path needs. Splitting them would put the single
- * permission rule in more than one class, which is the drift this class prevents.
  */
-class ReadStateService implements ReadStateServiceInterface, ObjectUnreadMarkerInterface {
+class ReadStateService implements ReadStateServiceInterface, ObjectUnreadMarkerInterface, ObjectReadStateCleanupInterface {
 
 	/**
 	 * The uuids the current user has already seen, loaded once per request.
@@ -70,6 +67,15 @@ class ReadStateService implements ReadStateServiceInterface, ObjectUnreadMarkerI
 	 * @var array<string, bool>|null
 	 */
 	private ?array $seenByCallerMemo = null;
+
+	/**
+	 * Whether the caller has seen each object a list render primed, by uuid.
+	 *
+	 * Exact for every primed uuid, where the seen set above stops at its cap.
+	 *
+	 * @var array<string, bool>
+	 */
+	private array $primedSeen = [];
 
 	/**
 	 * Constructor.
@@ -94,6 +100,7 @@ class ReadStateService implements ReadStateServiceInterface, ObjectUnreadMarkerI
 	 *
 	 * @spec openspec/specs/object-read-state/spec.md
 	 */
+	#[\Override]
 	public function callerUid(): ?string {
 		return $this->userSession->getUser()?->getUID();
 
@@ -114,6 +121,7 @@ class ReadStateService implements ReadStateServiceInterface, ObjectUnreadMarkerI
 	 *
 	 * @spec openspec/specs/object-read-state/spec.md#requirement-an-object-carries-a-read-state-per-user-req-ors-001
 	 */
+	#[\Override]
 	public function markRead(AddressedObject $target, ?string $subResource = null): ObjectReadState {
 		$now = new DateTime();
 
@@ -146,6 +154,7 @@ class ReadStateService implements ReadStateServiceInterface, ObjectUnreadMarkerI
 	 *
 	 * @spec openspec/specs/object-read-state/spec.md#requirement-an-object-carries-a-read-state-per-user-req-ors-001
 	 */
+	#[\Override]
 	public function markUnread(ObjectEntity $object): bool {
 		$uid = $this->requireCaller();
 		$uuid = $this->requireUuid(object: $object);
@@ -172,6 +181,7 @@ class ReadStateService implements ReadStateServiceInterface, ObjectUnreadMarkerI
 	 *
 	 * @spec openspec/specs/object-read-state/spec.md#requirement-an-object-carries-a-read-state-per-user-req-ors-001
 	 */
+	#[\Override]
 	public function readStateFor(ObjectEntity $object, ?string $userId = null): ?ObjectReadState {
 		$uid = $this->requireCaller();
 		$this->refuseAnotherUser(userId: $userId, uid: $uid);
@@ -211,14 +221,105 @@ class ReadStateService implements ReadStateServiceInterface, ObjectUnreadMarkerI
 	 *
 	 * @spec openspec/specs/object-read-state/spec.md#requirement-unread-is-a-filter-and-a-badge-resolved-in-the-query-req-ors-002
 	 */
+	#[\Override]
 	public function isUnreadForCaller(string $objectUuid): bool {
 		if ($objectUuid === '') {
 			return false;
 		}
 
+		if (array_key_exists($objectUuid, $this->primedSeen) === true) {
+			return $this->primedSeen[$objectUuid] === false;
+		}
+
 		return isset($this->seenSetForCaller()[$objectUuid]) === false;
 
 	}//end isUnreadForCaller()
+
+	/**
+	 * Ask whether the caller has seen a page of objects, in one indexed query per 1000 uuids.
+	 *
+	 * Then isUnreadForCaller() answers those uuids without loading the caller's
+	 * whole seen set (up to SEEN_SET_LIMIT uuids), and exactly, where that set
+	 * stops at its cap. Anonymous callers and a failed lookup prime nothing, so
+	 * the existing path answers.
+	 *
+	 * @param list<string> $objectUuids The objects' uuids.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-read-state/spec.md#requirement-unread-is-a-filter-and-a-badge-resolved-in-the-query-req-ors-002
+	 */
+	#[\Override]
+	public function primeUnreadMarkers(array $objectUuids): void {
+		$uid    = $this->callerUid();
+		$wanted = $this->unprimedUuids(objectUuids: $objectUuids);
+		if ($uid === null || $uid === '' || $wanted === []) {
+			return;
+		}
+
+		$unread = $this->unreadSet(uid: $uid, wanted: $wanted);
+		if ($unread !== null) {
+			$this->primeSeen(wanted: $wanted, unread: $unread);
+		}
+	}//end primeUnreadMarkers()
+
+	/**
+	 * Prime the read state of each wanted uuid: seen unless it is among the unread ones.
+	 *
+	 * @param array $wanted The uuids looked up.
+	 * @param array $unread The unread uuids as keys.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-read-state/spec.md#requirement-unread-is-a-filter-and-a-badge-resolved-in-the-query-req-ors-002
+	 */
+	private function primeSeen(array $wanted, array $unread): void {
+		foreach ($wanted as $uuid) {
+			$this->primedSeen[$uuid] = (isset($unread[$uuid]) === false);
+		}
+	}//end primeSeen()
+
+	/**
+	 * The distinct, non-empty uuids whose read state is not primed yet.
+	 *
+	 * @param array $objectUuids The uuids of a page.
+	 *
+	 * @return array The uuids to look up, re-indexed.
+	 *
+	 * @spec openspec/specs/object-read-state/spec.md#requirement-unread-is-a-filter-and-a-badge-resolved-in-the-query-req-ors-002
+	 */
+	private function unprimedUuids(array $objectUuids): array {
+		return array_values(
+			array_filter(
+				array_unique($objectUuids),
+				fn (string $uuid): bool => $uuid !== '' && array_key_exists($uuid, $this->primedSeen) === false
+			)
+		);
+	}//end unprimedUuids()
+
+	/**
+	 * The uuids among the wanted ones that the user has not read, looked up a thousand at a time.
+	 *
+	 * @param string $uid    The user id.
+	 * @param array  $wanted The uuids to look up.
+	 *
+	 * @return array|null The unread uuids as keys, or null (logged) when the lookup failed.
+	 *
+	 * @spec openspec/specs/object-read-state/spec.md#requirement-unread-is-a-filter-and-a-badge-resolved-in-the-query-req-ors-002
+	 */
+	private function unreadSet(string $uid, array $wanted): ?array {
+		try {
+			$unread = [];
+			foreach (array_chunk($wanted, 1000) as $chunk) {
+				$unread += array_fill_keys($this->mapper->unreadAmong(userId: $uid, objectUuids: $chunk), true);
+			}
+
+			return $unread;
+		} catch (\Throwable $e) {
+			$this->logger->warning(sprintf('[ReadStateService] read state for a page failed for "%s": %s', $uid, $e->getMessage()));
+			return null;
+		}
+	}//end unreadSet()
 
 	/**
 	 * How many entries of each sub-resource are unread for the calling user.
@@ -234,6 +335,7 @@ class ReadStateService implements ReadStateServiceInterface, ObjectUnreadMarkerI
 	 *
 	 * @spec openspec/specs/object-read-state/spec.md#requirement-unread-is-a-filter-and-a-badge-resolved-in-the-query-req-ors-002
 	 */
+	#[\Override]
 	public function unreadCounts(ObjectEntity $object): array {
 		$uid = $this->callerUid();
 		$uuid = (string)$object->getUuid();
@@ -243,7 +345,11 @@ class ReadStateService implements ReadStateServiceInterface, ObjectUnreadMarkerI
 
 		$state = $this->mapper->findOne(userId: $uid, objectUuid: $uuid);
 
-		return $this->counter->countsFor(object: $object, state: $state);
+		return $this->counter->countsFor(
+			object: $object,
+			lastSeenAt: $state?->getLastSeenAt(),
+			subSeen: ($state?->getSubSeen() ?? [])
+		);
 
 	}//end unreadCounts()
 
@@ -262,6 +368,7 @@ class ReadStateService implements ReadStateServiceInterface, ObjectUnreadMarkerI
 	 *
 	 * @spec openspec/specs/object-read-state/spec.md#requirement-an-object-carries-a-read-state-per-user-req-ors-001
 	 */
+	#[\Override]
 	public function invalidate(string $objectUuid, ?string $actorUid = null): int {
 		if ($objectUuid === '') {
 			return 0;
@@ -289,6 +396,7 @@ class ReadStateService implements ReadStateServiceInterface, ObjectUnreadMarkerI
 	 *
 	 * @spec openspec/specs/object-read-state/spec.md
 	 */
+	#[\Override]
 	public function cleanupForObject(string $objectUuid): int {
 		if ($objectUuid === '') {
 			return 0;
@@ -319,6 +427,7 @@ class ReadStateService implements ReadStateServiceInterface, ObjectUnreadMarkerI
 	 */
 	public function forgetMemo(): void {
 		$this->seenByCallerMemo = null;
+		$this->primedSeen = [];
 
 	}//end forgetMemo()
 

@@ -412,7 +412,7 @@ class CacheHandlerTest extends TestCase {
 
 		$result = $this->handler->preloadObjects(identifiers: ['uuid-1'], registerId: 23);
 
-		$this->assertCount(expectedCount: 1, haystack: $result);
+		$this->assertCount(1, $result);
 	}
 
 	/**
@@ -435,7 +435,38 @@ class CacheHandlerTest extends TestCase {
 
 		$result = $this->handler->preloadObjects(identifiers: ['uuid-1', 'uuid-2'], registerId: 23);
 
-		$this->assertCount(expectedCount: 2, haystack: $result);
+		$this->assertCount(2, $result);
+	}
+
+	/**
+	 * With schemas, preload looks in their tables first, then the register's
+	 * tables for the rest, then every table for what is still missing.
+	 *
+	 * @return void
+	 */
+	public function testPreloadWithSchemasFallsBackToTheRegisterThenEverywhere(): void {
+		$entity1 = $this->createObjectEntity(id: 1, uuid: 'uuid-1');
+		$entity2 = $this->createObjectEntity(id: 2, uuid: 'uuid-2');
+		$entity3 = $this->createObjectEntity(id: 3, uuid: 'uuid-3');
+
+		$calls = [];
+		$this->objectMapper->expects($this->exactly(2))
+			->method('findMultipleAcrossAllMagicTables')
+			->willReturnCallback(
+				function (array $uuids, bool $includeDeleted=false, ?int $registerIdScope=null, ?array $schemaIdScope=null) use (&$calls, $entity1, $entity2): array {
+					$calls[] = [$uuids, $registerIdScope, $schemaIdScope];
+					return ($schemaIdScope !== null) ? [$entity1] : [$entity2];
+				}
+			);
+		$this->objectMapper->expects($this->once())
+			->method('findMultiple')
+			->with(['uuid-3'])
+			->willReturn([$entity3]);
+
+		$result = $this->handler->preloadObjects(identifiers: ['uuid-1', 'uuid-2', 'uuid-3'], registerId: 23, schemaIds: [7]);
+
+		$this->assertSame([[['uuid-1', 'uuid-2', 'uuid-3'], null, [7]], [['uuid-2', 'uuid-3'], 23, null]], $calls);
+		$this->assertSame([$entity1, $entity2, $entity3], array_values($result));
 	}
 
 	/**
@@ -647,7 +678,7 @@ class CacheHandlerTest extends TestCase {
 		// Miss (unknown uuid, DB will fail).
 		$this->organisationMapper->method('findByUuid')
 			->willThrowException(new Exception('Not found'));
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willThrowException(new Exception('Not found'));
 		$this->nameDistributedCache->method('get')
 			->willReturn(null);
@@ -1133,7 +1164,7 @@ class CacheHandlerTest extends TestCase {
 		$this->organisationMapper->method('findByUuid')
 			->willThrowException(new Exception('Not found'));
 
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willThrowException(new Exception('Not found'));
 
 		// Return null from distributed cache.
@@ -1182,7 +1213,7 @@ class CacheHandlerTest extends TestCase {
 		// Falls through to DB lookup.
 		$this->organisationMapper->method('findByUuid')
 			->willThrowException(new Exception('Not found'));
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willThrowException(new Exception('Not found'));
 
 		$this->logger->expects($this->atLeastOnce())
@@ -1210,7 +1241,7 @@ class CacheHandlerTest extends TestCase {
 	}
 
 	/**
-	 * Test getSingleObjectName finds object via findAcrossAllSources.
+	 * Test getSingleObjectName finds object via findAcross.
 	 *
 	 * @return void
 	 */
@@ -1223,7 +1254,7 @@ class CacheHandlerTest extends TestCase {
 		$this->organisationMapper->method('findByUuid')
 			->willThrowException(new Exception('Not found'));
 
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willReturn(['object' => $entity]);
 
 		$result = $this->handler->getSingleObjectName('obj-uuid-1');
@@ -1244,7 +1275,7 @@ class CacheHandlerTest extends TestCase {
 		$this->organisationMapper->method('findByUuid')
 			->willThrowException(new Exception('Not found'));
 
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willReturn(['object' => $entity]);
 
 		$result = $this->handler->getSingleObjectName('obj-uuid-2');
@@ -1264,7 +1295,7 @@ class CacheHandlerTest extends TestCase {
 		$this->handler->setObjectName(42, 'Name for 42', source: '1:1');
 
 		$this->organisationMapper->method('findByUuid')->willThrowException(new Exception('Not found'));
-		$this->objectMapper->method('findAcrossAllSources')->willThrowException(new Exception('Not found'));
+		$this->objectMapper->method('findAcross')->willThrowException(new Exception('Not found'));
 
 		$this->assertNull($this->handler->getSingleObjectName(42));
 	}
@@ -1327,7 +1358,7 @@ class CacheHandlerTest extends TestCase {
 	}
 
 	/**
-	 * Test getSingleObjectName with findAcrossAllSources returning null object.
+	 * Test getSingleObjectName with findAcross returning null object.
 	 *
 	 * @return void
 	 */
@@ -1337,7 +1368,7 @@ class CacheHandlerTest extends TestCase {
 		$this->organisationMapper->method('findByUuid')
 			->willThrowException(new Exception('Not found'));
 
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willReturn(['object' => null]);
 
 		$result = $this->handler->getSingleObjectName('uuid-null-result');
@@ -1633,7 +1664,7 @@ class CacheHandlerTest extends TestCase {
 		$this->objectMapper->method('findAllListed')
 			->willReturn([]);
 
-		$result = $this->handler->getAllObjectNames(true);
+		$result = $this->handler->getAllObjectNamesAfterWarmup();
 		$this->assertIsArray($result);
 		$this->assertSame(['uuid-1' => 'Name 1'], $result);
 		$this->assertSame(1, $this->handler->getStats()['name_warmups']);
@@ -1652,7 +1683,7 @@ class CacheHandlerTest extends TestCase {
 		$this->organisationMapper->expects($this->never())
 			->method('findAllWithUserCount');
 
-		$result = $this->handler->getAllObjectNames(false);
+		$result = $this->handler->getAllObjectNames();
 		$this->assertArrayHasKey('uuid-1', $result);
 	}
 
@@ -1665,7 +1696,7 @@ class CacheHandlerTest extends TestCase {
 		$this->handler->setObjectName('abc-def', 'UUID Name', source: '1:1');
 		$this->handler->setObjectName(123, 'Numeric Name', source: '1:1');
 
-		$result = $this->handler->getAllObjectNames(false);
+		$result = $this->handler->getAllObjectNames();
 
 		$this->assertArrayHasKey('abc-def', $result);
 		$this->assertArrayNotHasKey('123', $result);

@@ -26,15 +26,16 @@ use OCA\OpenRegister\BackgroundJob\SchemaChangeNoticeJob;
 use OCA\OpenRegister\Service\Schema\SchemaChangeNoticeService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\BackgroundJob\SchemaChangeNoticeJob
- * @uses   \OCA\OpenRegister\Service\Schema\SchemaChangeNoticeService
- */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\SchemaChangeNoticeJob::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\SchemaChangeNoticeService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\SchemaChangeNote::class)]
 final class SchemaChangeNoticeJobTest extends TestCase {
 
 	private SchemaChangeNoticeService&MockObject $notices;

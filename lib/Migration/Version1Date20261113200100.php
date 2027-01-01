@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
+ * @spec openspec/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
  */
 
 declare(strict_types=1);
@@ -24,7 +24,6 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 
 /**
@@ -32,9 +31,15 @@ use OCP\Migration\IOutput;
  * its Message-ID, In-Reply-To, References chain and sent date. Idempotent:
  * created only when absent.
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
+ * @spec openspec/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
  */
 class Version1Date20261113200100 extends TargetedMigrationStep {
+
+	/**
+	 * The JSON file beside this migration that holds the table it creates: its columns (name => [type, options])
+	 * and its indexes (name => [columns, unique]). The primary key is `id`.
+	 */
+	private const TABLE_FILE = __DIR__ . '/mail-headers-table.json';
 
 	/**
 	 * Change the database schema.
@@ -47,31 +52,19 @@ class Version1Date20261113200100 extends TargetedMigrationStep {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is Nextcloud's.
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
+	 * @spec openspec/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
-		/*
-		 * @var ISchemaWrapper $schema
-		 */
-
 		$schema = $schemaClosure();
+
 		if ($schema->hasTable('openregister_mail_headers') === true) {
 			return $schema;
 		}
 
-		$table = $schema->createTable('openregister_mail_headers');
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-		$table->addColumn('file_id', Types::BIGINT, ['notnull' => true]);
-		$table->addColumn('message_id', Types::STRING, ['notnull' => false, 'length' => 255, 'default' => '']);
-		$table->addColumn('in_reply_to', Types::STRING, ['notnull' => false, 'length' => 255, 'default' => '']);
-		$table->addColumn('reference_ids', Types::TEXT, ['notnull' => false]);
-		$table->addColumn('sent_at', Types::DATETIME, ['notnull' => false]);
-
-		$table->setPrimaryKey(['id']);
-		$table->addUniqueIndex(['file_id'], 'or_mail_headers_file');
-		$table->addIndex(['message_id'], 'or_mail_headers_msgid');
-		$table->addIndex(['in_reply_to'], 'or_mail_headers_reply');
-
+		$definition = (new MigrationData())->read(file: self::TABLE_FILE);
+		$blueprint  = new TableBlueprint(columns: $definition['columns'], indexes: $definition['indexes']);
+		$blueprint->createIn(schema: $schema, tableName: 'openregister_mail_headers');
 		$output->info('Created openregister_mail_headers table');
 
 		return $schema;

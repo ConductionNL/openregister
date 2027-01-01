@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
+ * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
  */
 
 declare(strict_types=1);
@@ -26,17 +26,20 @@ use Exception;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper\RecordAnnotationRefusals;
 use OCA\OpenRegister\Service\Search\SearchResultDeclaration;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the save-time refusal of a search result declaration.
- *
- * @covers \OCA\OpenRegister\Db\SchemaMapper\RecordAnnotationRefusals
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses \OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults
- * @uses \OCA\OpenRegister\Service\Search\SearchResultDeclaration
  */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\RecordAnnotationRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchResultDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
 final class SchemaSearchResultRefusalTest extends TestCase {
 
 	/**
@@ -71,8 +74,10 @@ final class SchemaSearchResultRefusalTest extends TestCase {
 			$this->checks()->checkSearchResult(schema: self::schemaWith(['titleProperty' => 'identificatie', 'sublineProperty' => 'omschrijving']));
 			$this->fail('The save went through.');
 		} catch (Exception $refusal) {
-			$this->assertStringContainsString('x-openregister-search-result.sublineProperty', $refusal->getMessage());
-			$this->assertStringContainsString('omschrijving', $refusal->getMessage());
+			$this->assertSame(
+				'x-openregister-search-result: x-openregister-search-result.sublineProperty "omschrijving" is not a property of this schema.',
+				$refusal->getMessage()
+			);
 		}
 	}//end testADeclarationNamingAnAbsentPropertyFailsTheSave()
 

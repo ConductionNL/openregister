@@ -45,7 +45,7 @@ use ReflectionMethod;
 use RuntimeException;
 
 /**
- * Pins the admin-only posture and every allowed/refused transfer outcome.
+ * Pins the access posture (admin-only, approve archivist-or-admin) and every allowed/refused transfer outcome.
  */
 class TransferControllerA24GoldenTest extends TestCase {
 
@@ -116,12 +116,32 @@ class TransferControllerA24GoldenTest extends TestCase {
 			$this->jobList,
 			$this->logger,
 			$this->lists,
-			$session
+			$session,
+			null,
+			null,
+			$this->archivistGroups()
 		);
 	}//end setUp()
 
 	/**
-	 * Every action is admin only and csrf posture is unchanged.
+	 * A group manager that puts the signed-in user in the archivaris group.
+	 *
+	 * @return \OCP\IGroupManager
+	 */
+	private function archivistGroups(): \OCP\IGroupManager {
+		$groups = $this->createMock(\OCP\IGroupManager::class);
+		$groups->method('isInGroup')->willReturn(true);
+		$groups->method('isAdmin')->willReturn(false);
+
+		return $groups;
+	}//end archivistGroups()
+
+	/**
+	 * Every action but approve is admin only, and the csrf posture is unchanged.
+	 *
+	 * Approve is open to any signed-in user at the framework level and checks
+	 * the archivist role itself (openregister#19841); TransferControllerApprovalTest
+	 * pins that check.
 	 *
 	 * @return void
 	 */
@@ -129,6 +149,7 @@ class TransferControllerA24GoldenTest extends TestCase {
 		$expected = [
 			'index' => true,
 			'show' => true,
+			'eligible' => true,
 			'approve' => false,
 			'reject' => false,
 			'create' => false,
@@ -140,7 +161,8 @@ class TransferControllerA24GoldenTest extends TestCase {
 				continue;
 			}
 
-			$this->assertSame([], $method->getAttributes(NoAdminRequired::class), $method->getName());
+			$adminOnly = ($method->getName() !== 'approve');
+			$this->assertSame($adminOnly, $method->getAttributes(NoAdminRequired::class) === [], $method->getName());
 			$this->assertSame([], $method->getAttributes(PublicPage::class), $method->getName());
 			$this->assertStringNotContainsString('@NoAdminRequired', (string)$method->getDocComment(), $method->getName());
 			$this->assertStringNotContainsString('@PublicPage', (string)$method->getDocComment(), $method->getName());

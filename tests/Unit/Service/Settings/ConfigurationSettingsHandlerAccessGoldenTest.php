@@ -22,8 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
-use OCA\OpenRegister\Db\OrganisationMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
+use OCA\OpenRegister\Service\Audit\AuditSettings;
 use OCA\OpenRegister\Service\Audit\SecuritySettingAnnouncer;
+use OCA\OpenRegister\Service\Audit\SecuritySettingRegistry;
 use OCA\OpenRegister\Service\Settings\ConfigurationSettingsHandler;
 use OCA\OpenRegister\Service\Settings\SettingsDirectory;
 use OCA\OpenRegister\Service\Settings\ConfigurationSettingsSupport;
@@ -88,13 +90,13 @@ class ConfigurationSettingsHandlerAccessGoldenTest extends TestCase {
 		$groups->method('search')->willReturn([]);
 		$users = $this->createMock(IUserManager::class);
 		$users->method('search')->willReturn([]);
-		$organisations = $this->createMock(OrganisationMapper::class);
-		$organisations->method('findAllWithUserCount')->willReturn([]);
+		$organisations = $this->createMock(TenancyInterface::class);
+		$organisations->method('organisationNames')->willReturn([]);
 
 		return new ConfigurationSettingsHandler(
 			$appConfig,
 			new SettingsDirectory($groups, $users, $organisations),
-			new ConfigurationSettingsSupport($this->createMock(LoggerInterface::class), $this->createMock(IAppManager::class), $announcer, $changeRecorder)
+			new ConfigurationSettingsSupport($this->createMock(LoggerInterface::class), $this->createMock(IAppManager::class), $announcer === null ? null : new AuditSettings($announcer, $this->createMock(SecuritySettingRegistry::class)), $changeRecorder)
 		);
 	}//end handler()
 

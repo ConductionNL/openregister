@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Rbac;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\File\FolderManagementHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderLookupInterface;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Share\IManager;
@@ -40,7 +40,7 @@ use Throwable;
  * gate first. A new caller that skips its own guard hands every share on a
  * record to whoever asks.
  *
- * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 class ObjectShareReader {
 
@@ -61,13 +61,13 @@ class ObjectShareReader {
 	/**
 	 * Constructor.
 	 *
-	 * @param FolderManagementHandler $folders      Resolves an object's NC folder, creating it when missing.
+	 * @param ObjectFolderLookupInterface $folders      Resolves an object's NC folder, creating it when missing.
 	 * @param IManager                $shareManager Core share manager.
 	 * @param LoggerInterface         $logger       Where an unresolvable folder is noted.
 	 * @param IRootFolder|null        $rootFolder   Looks a folder up by id without creating anything.
 	 */
 	public function __construct(
-		private readonly FolderManagementHandler $folders,
+		private readonly ObjectFolderLookupInterface $folders,
 		private readonly IManager $shareManager,
 		private readonly LoggerInterface $logger,
 		private readonly ?IRootFolder $rootFolder = null,
@@ -88,7 +88,7 @@ class ObjectShareReader {
 	 *
 	 * @return array<string, array{type: string, share: IShare}> The shares with their type label.
 	 *
-	 * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function sharesOn(ObjectEntity $object, array $sharers): array {
 		$folder = $this->resolveFolder(object: $object);
@@ -116,7 +116,7 @@ class ObjectShareReader {
 	 *
 	 * @throws RuntimeException When the folder, its owner or a share type cannot be read.
 	 *
-	 * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function completeSharesOn(ObjectEntity $object, array $sharers): array {
 		$folder = $this->existingFolder(object: $object);
@@ -138,31 +138,50 @@ class ObjectShareReader {
 	 * @throws RuntimeException When the reading is complete and the owner or a share type cannot be read.
 	 */
 	private function sharesIn(FolderShareScan $scan, array $sharers): array {
-		$owner = match ($scan->complete) {
-			true => $this->folderOwner(folder: $scan->folder),
-			false => $this->folderOwnerOrNone(folder: $scan->folder),
-		};
-
-		$sharers = array_values(array_unique(array_filter($sharers, static fn ($uid) => is_string($uid) === true && $uid !== '' && $uid !== $owner)));
-
+		$owner = $this->ownerFor(scan: $scan);
 		$found = [];
-		foreach ($sharers as $sharer) {
-			foreach ($this->sharesBy(scan: $scan, sharer: $sharer, reshares: $scan->complete) as $fullId => $row) {
-				$found[$fullId] = $row;
-			}
+		foreach (self::otherSharers(sharers: $sharers, owner: $owner) as $sharer) {
+			$found = array_replace($found, $this->sharesBy(scan: $scan, sharer: $sharer, reshares: $scan->complete));
 		}
 
 		// Asked as the folder's owner with re-shares, core answers every share on
 		// the folder, so a grant stays listed whoever made it, including one whose
 		// sharer has since lost the object.
 		if ($owner !== '') {
-			foreach ($this->sharesBy(scan: $scan, sharer: $owner, reshares: true) as $fullId => $row) {
-				$found[$fullId] = $row;
-			}
+			$found = array_replace($found, $this->sharesBy(scan: $scan, sharer: $owner, reshares: true));
 		}
 
 		return $found;
 	}//end sharesIn()
+
+	/**
+	 * The folder's owner: read strictly for a complete reading, leniently ('' when unreadable) otherwise.
+	 *
+	 * @param FolderShareScan $scan The folder and the reading.
+	 *
+	 * @return string The owner uid, or ''.
+	 *
+	 * @throws RuntimeException When the reading is complete and the owner cannot be read.
+	 */
+	private function ownerFor(FolderShareScan $scan): string {
+		if ($scan->complete === true) {
+			return $this->folderOwner(folder: $scan->folder);
+		}
+
+		return $this->folderOwnerOrNone(folder: $scan->folder);
+	}//end ownerFor()
+
+	/**
+	 * The distinct, non-empty sharer uids other than the owner.
+	 *
+	 * @param array  $sharers The uids asked for.
+	 * @param string $owner   The folder owner's uid, or ''.
+	 *
+	 * @return string[] The sharers to read, each once.
+	 */
+	private static function otherSharers(array $sharers, string $owner): array {
+		return array_values(array_unique(array_filter($sharers, static fn ($uid) => is_string($uid) === true && $uid !== '' && $uid !== $owner)));
+	}//end otherSharers()
 
 	/**
 	 * The shares one sharer created on the folder, for every listable type.

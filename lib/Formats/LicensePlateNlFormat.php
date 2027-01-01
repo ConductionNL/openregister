@@ -40,7 +40,7 @@ use Opis\JsonSchema\Format;
  * than the source: a false negative leaks a plate, a false positive only
  * redacts something needlessly.
  *
- * @spec openspec/changes/detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
+ * @spec openspec/specs/pii-entity-detection/spec.md
  */
 class LicensePlateNlFormat implements Format {
 
@@ -94,8 +94,9 @@ class LicensePlateNlFormat implements Format {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
+	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
+	#[\Override]
 	public function validate(mixed $data): bool {
 		return is_string($data) === true && $this->sidecode(value: $data) !== null;
 	}//end validate()
@@ -110,7 +111,7 @@ class LicensePlateNlFormat implements Format {
 	 *
 	 * @return int|null The sidecode, 1 to 14.
 	 *
-	 * @spec openspec/changes/detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
+	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
 	public function sidecode(string $value): ?int {
 		$plate = strtoupper(trim($value));

@@ -21,18 +21,18 @@ use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\WorkflowEngine\IManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 use OCA\OpenRegister\Service\Flow\FlowStop;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
 use OCA\OpenRegister\Service\Flow\Nodes\EndNode;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\EndNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase
- * @uses   \OCA\OpenRegister\Service\Flow\FlowStop
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeCall
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\EndNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStop::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeCall::class)]
 class EndNodeBehaviourTest extends TestCase {
 
 	/**
@@ -94,7 +94,7 @@ class EndNodeBehaviourTest extends TestCase {
 		$this->assertSame('End', $node->getDisplayName());
 		$this->assertSame('End the flow here, optionally as an error with a message.', $node->getDescription());
 		$this->assertSame('/img/core/actions/close.svg', $node->getIcon());
-		$this->assertSame(['error', 'message', 'next'], $node->configKeys());
+		$this->assertSame(['error', 'message', 'next', 'scope'], $node->configKeys());
 		$this->assertSame(IFlowNodeTaxonomy::KIND_EVENT, $node->getKind());
 		$this->assertSame(IFlowNodeTaxonomy::CATEGORY_LOGIC, $node->getCategory());
 		$this->assertTrue($node->isAvailableForScope(IManager::SCOPE_ADMIN));

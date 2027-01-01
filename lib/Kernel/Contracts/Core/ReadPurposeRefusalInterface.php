@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
-use Throwable;
+use OCA\OpenRegister\Kernel\Contracts\ReadPurposeRefusalReaderInterface;
 
 /**
  * What a reader that catches the refusal needs to answer the caller.
@@ -32,7 +32,7 @@ use Throwable;
  *
  * @spec openspec/specs/verwerkingsregister-api/spec.md
  */
-interface ReadPurposeRefusalInterface extends Throwable {
+interface ReadPurposeRefusalInterface extends ReadPurposeRefusalReaderInterface {
 
 	/**
 	 * The HTTP status the caller should answer with.
@@ -41,6 +41,7 @@ interface ReadPurposeRefusalInterface extends Throwable {
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
+	#[\Override]
 	public function getStatusCode(): int;
 
 	/**
@@ -50,5 +51,6 @@ interface ReadPurposeRefusalInterface extends Throwable {
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
+	#[\Override]
 	public function toResponseBody(): array;
 }//end interface

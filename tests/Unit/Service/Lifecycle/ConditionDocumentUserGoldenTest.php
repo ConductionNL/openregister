@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\Lifecycle\LifecycleConditionEvaluator;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleConditionReporting;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleRuleCaller;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleRuleCheck;
+use OCA\OpenRegister\Service\Lifecycle\StateFieldAudience;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRuleResolver;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluatorInterface;
 use OCA\OpenRegister\Service\Rules\ConditionDialect;
@@ -97,7 +98,10 @@ final class ConditionDocumentUserGoldenTest extends TestCase {
 					'user' => $user,
 					'transition' => ['action' => 'close', 'from' => 'open', 'to' => 'closed'],
 				],
-				$evaluator->document(['a' => 1], ['a' => 0], 'close', 'open', 'closed')
+				$evaluator->documentOf(new \OCA\OpenRegister\Service\Lifecycle\TransitionAttempt(
+					write: new \OCA\OpenRegister\Service\Lifecycle\LifecycleWrite(newData: ['a' => 1], oldData: ['a' => 0], schemaSlug: '', field: ''),
+					move: new \OCA\OpenRegister\Service\Lifecycle\TransitionMove(action: 'close', from: 'open', to: 'closed')
+				))
 			);
 		}
 	}//end testTheTransitionDocumentNamesTheSessionUser()
@@ -110,7 +114,7 @@ final class ConditionDocumentUserGoldenTest extends TestCase {
 	public function testTheStateRuleDocumentNamesTheSessionUser(): void {
 		foreach ([true, false] as $signedIn) {
 			[$session, $groups] = $this->identity($signedIn);
-			$resolver = new StateFieldRuleResolver($session, $groups, $this->dialect());
+			$resolver = new StateFieldRuleResolver(new StateFieldAudience($session, $groups), $this->dialect());
 
 			$user = ['uid' => '', 'groups' => []];
 			if ($signedIn === true) {

@@ -29,6 +29,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRegisters;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -36,10 +38,11 @@ use RuntimeException;
 /**
  * ExampleSetRegisters::exists(): whether a register slug resolves through the
  * register mapper, and that every failure to look it up reads as absent.
- *
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetRegisters
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
  */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRegisters::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ExampleSetPresentRegistersTest extends TestCase {
 
 	/**
@@ -50,7 +53,7 @@ class ExampleSetPresentRegistersTest extends TestCase {
 	public function testARegisterTheMapperFindsIsThere(): void {
 		$mapper = $this->createMock(RegisterMapperInterface::class);
 		$mapper->expects($this->once())->method('find')->with('zaken', false, false)
-			->willReturn($this->createMock(Register::class));
+			->willReturn(new Register());
 
 		$this->assertTrue($this->subject(mapper: $mapper)->exists(slug: 'zaken'));
 	}//end testARegisterTheMapperFindsIsThere()

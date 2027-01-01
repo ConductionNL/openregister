@@ -4,7 +4,12 @@
 		@previous="$emit('previous')"
 		@next="$emit('next')">
 		<span class="pagination-info">
-			{{ t('openregister', 'Page {current} of {total}', { current: currentPage, total: totalPages }) }}
+			{{
+				t('openregister', 'Page {current} of {total}', {
+					current: currentPage,
+					total: totalPages,
+				})
+			}}
 		</span>
 	</PagerFrame>
 </template>

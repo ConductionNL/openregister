@@ -12,21 +12,65 @@ import { organisationStore } from '../../store/store.js'
  */
 
 jest.mock('@conduction/nextcloud-vue', () => ({ __esModule: true, CnIndexPage: {} }))
-jest.mock('@nextcloud/dialogs', () => ({ __esModule: true, showError: jest.fn(), showSuccess: jest.fn() }))
-jest.mock('@nextcloud/l10n', () => ({ __esModule: true, translate: (app, text, vars) => (vars ? `${text} ${JSON.stringify(vars)}` : text) }))
+jest.mock('@nextcloud/dialogs', () => ({
+	__esModule: true,
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
+jest.mock('@nextcloud/l10n', () => ({
+	__esModule: true,
+	translate: (app, text, vars) =>
+		vars ? `${text} ${JSON.stringify(vars)}` : text,
+}))
 jest.mock('@nextcloud/vue', () => ({ __esModule: true }))
-jest.mock('vue-material-design-icons/AccountMultiplePlus.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/AccountPlus.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/Check.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/OfficeBuilding.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/OpenInNew.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/SwapHorizontal.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('../../components/shared/ActionMenu.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('../../modals/organisation/SwitchOrganisationModal.vue', () => ({ __esModule: true, default: {} }))
+jest.mock('vue-material-design-icons/AccountMultiplePlus.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/AccountPlus.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/Check.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/OfficeBuilding.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/OpenInNew.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/SwapHorizontal.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('../../components/shared/ActionMenu.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('../../modals/organisation/SwitchOrganisationModal.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
 jest.mock('../IndexRowDescription.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('../../services/AppInitializationService.js', () => ({ __esModule: true, reloadAppData: jest.fn() }))
-jest.mock('../../services/menuActions.js', () => ({ __esModule: true, deleteAction: () => ({}), editAction: () => ({}), viewAction: () => ({}) }))
-jest.mock('../../store/store.js', () => ({ __esModule: true, navigationStore: {}, organisationStore: {} }))
+jest.mock('../../services/AppInitializationService.js', () => ({
+	__esModule: true,
+	reloadAppData: jest.fn(),
+}))
+jest.mock('../../services/menuActions.js', () => ({
+	__esModule: true,
+	deleteAction: () => ({}),
+	editAction: () => ({}),
+	viewAction: () => ({}),
+}))
+jest.mock('../../store/store.js', () => ({
+	__esModule: true,
+	navigationStore: {},
+	organisationStore: {},
+}))
 
 let events
 
@@ -48,7 +92,9 @@ beforeEach(() => {
 	events = []
 	showSuccess.mockImplementation(recorded('showSuccess'))
 	showError.mockImplementation(recorded('showError'))
-	reloadAppData.mockImplementation(recorded('reloadAppData', () => Promise.resolve()))
+	reloadAppData.mockImplementation(
+		recorded('reloadAppData', () => Promise.resolve()),
+	)
 })
 
 describe('OrganisationsIndex.setActiveOrganisation', () => {
@@ -56,14 +102,24 @@ describe('OrganisationsIndex.setActiveOrganisation', () => {
 		['allowed', () => Promise.resolve({})],
 		['refused', () => Promise.reject(new Error('Not a member'))],
 	])('switches when %s', async (label, answer) => {
-		organisationStore.setActiveOrganisationById = recorded('setActiveOrganisationById', answer)
+		organisationStore.setActiveOrganisationById = recorded(
+			'setActiveOrganisationById',
+			answer,
+		)
 		await OrganisationsIndex.methods.setActiveOrganisation.call({}, 'org-1')
 		expect(events).toMatchSnapshot()
 	})
 
 	it('reports a failing app reload as a failed switch', async () => {
-		organisationStore.setActiveOrganisationById = recorded('setActiveOrganisationById', () => Promise.resolve())
-		reloadAppData.mockImplementation(recorded('reloadAppData', () => Promise.reject(new Error('reload failed'))))
+		organisationStore.setActiveOrganisationById = recorded(
+			'setActiveOrganisationById',
+			() => Promise.resolve(),
+		)
+		reloadAppData.mockImplementation(
+			recorded('reloadAppData', () =>
+				Promise.reject(new Error('reload failed')),
+			),
+		)
 		await OrganisationsIndex.methods.setActiveOrganisation.call({}, 'org-1')
 		expect(events).toMatchSnapshot()
 	})
@@ -72,7 +128,11 @@ describe('OrganisationsIndex.setActiveOrganisation', () => {
 describe('OrganisationsIndex.leaveOrganisation', () => {
 	it.each([
 		['confirmed and allowed', true, () => Promise.resolve({})],
-		['confirmed and refused', true, () => Promise.reject(new Error('Last owner'))],
+		[
+			'confirmed and refused',
+			true,
+			() => Promise.reject(new Error('Last owner')),
+		],
 		['declined', false, () => Promise.resolve({})],
 	])('leaves when %s', async (label, answer, leave) => {
 		global.confirm = jest.fn((text) => {
@@ -80,7 +140,10 @@ describe('OrganisationsIndex.leaveOrganisation', () => {
 			return answer
 		})
 		organisationStore.leaveOrganisation = recorded('leaveOrganisation', leave)
-		await OrganisationsIndex.methods.leaveOrganisation.call({}, { uuid: 'org-1', name: 'Acme' })
+		await OrganisationsIndex.methods.leaveOrganisation.call(
+			{},
+			{ uuid: 'org-1', name: 'Acme' },
+		)
 		expect(events).toMatchSnapshot()
 	})
 })

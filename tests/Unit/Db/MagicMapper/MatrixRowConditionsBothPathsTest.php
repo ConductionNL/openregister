@@ -43,6 +43,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\ConditionUserResolvers;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
@@ -247,28 +248,32 @@ class MatrixRowConditionsBothPathsTest extends TestCase {
 	public static function listed(MagicRbacHandler $rbac, Schema $schema, array $cases = self::CASES): array {
 		$test = new class('listed') extends TestCase {
 		};
-		$connection = $test->getMockBuilder(IDBConnection::class)->getMock();
+		$connection = (new \PHPUnit\Framework\MockObject\MockBuilder($test, IDBConnection::class))->getMock();
 		$connection->method('quote')->willReturnCallback(
 			static fn ($value): string => "'" . str_replace("'", "''", (string)$value) . "'"
 		);
-		$queryBuilder = $test->getMockBuilder(\OCP\DB\QueryBuilder\IQueryBuilder::class)->getMock();
+		$queryBuilder = (new \PHPUnit\Framework\MockObject\MockBuilder($test, \OCP\DB\QueryBuilder\IQueryBuilder::class))->getMock();
 		$queryBuilder->method('getConnection')->willReturn($connection);
-		$db = $test->getMockBuilder(IDBConnection::class)->getMock();
+		$db = (new \PHPUnit\Framework\MockObject\MockBuilder($test, IDBConnection::class))->getMock();
 		$db->method('getQueryBuilder')->willReturn($queryBuilder);
 		$db->method('getDatabasePlatform')->willReturn(new SqlitePlatform());
 
-		$organisation = $test->getMockBuilder(MagicOrganizationHandler::class)->disableOriginalConstructor()->getMock();
+		$organisation = (new \PHPUnit\Framework\MockObject\MockBuilder($test, MagicOrganizationHandler::class))->disableOriginalConstructor()->getMock();
 		$organisation->method('resolveOrganizationScope')->willReturn(['mode' => MagicOrganizationHandler::SCOPE_IN, 'uuids' => ['org-home']]);
 		$organisation->method('isAdminOverrideEnabled')->willReturn(false);
 
 		$search = new MagicSearchHandler(
-			$db,
-			new NullLogger(),
-			$rbac,
-			$organisation,
-			$test->getMockBuilder(SchemaTypeConverter::class)->disableOriginalConstructor()->getMock(),
-			$test->getMockBuilder(DateTimeNormalizer::class)->disableOriginalConstructor()->getMock(),
-			relatedRows: $test->getMockBuilder(RelatedRowQueryApplier::class)->disableOriginalConstructor()->getMock()
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: new NullLogger(),
+				schemaTypeConverter: (new \PHPUnit\Framework\MockObject\MockBuilder($test, SchemaTypeConverter::class))->disableOriginalConstructor()->getMock(),
+				dateTimeNormalizer: (new \PHPUnit\Framework\MockObject\MockBuilder($test, DateTimeNormalizer::class))->disableOriginalConstructor()->getMock()
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $rbac,
+				organizationHandler: $organisation,
+				relatedRows: (new \PHPUnit\Framework\MockObject\MockBuilder($test, RelatedRowQueryApplier::class))->disableOriginalConstructor()->getMock()
+			)
 		);
 		$conditions = $search->buildWhereClause(request: new WhereClauseRequest(query: [], table: new MagicReadTable(schema: $schema)));
 
@@ -311,7 +316,7 @@ class MatrixRowConditionsBothPathsTest extends TestCase {
 			$object->setUuid($uuid);
 			$object->setOwner('importer');
 			$object->setObject(['assignedGroup' => $team, 'status' => $status]);
-			if ($permissions->hasPermission(schema: $schema, action: $action, userId: $uid, objectOwner: 'importer', object: $object) === true) {
+			if ($permissions->hasPermission(ask: (new PermissionAsk(schema: $schema, action: $action))->askedBy(userId: $uid, objectOwner: 'importer')->about(object: $object, register: null)) === true) {
 				$admitted[] = $uuid;
 			}
 		}
@@ -363,17 +368,15 @@ class MatrixRowConditionsBothPathsTest extends TestCase {
 		foreach (self::CASES as $uuid => [$team, $status]) {
 			$this->assertSame(
 				$permissions->hasPermission(
-					schema: $schema,
-					action: 'update',
-					userId: 'anna',
-					objectOwner: 'importer',
-					object: (static function () use ($uuid, $team, $status): ObjectEntity {
+					ask: (new PermissionAsk(schema: $schema, action: 'update'))
+						->askedBy(userId: 'anna', objectOwner: 'importer')
+						->about(object: (static function () use ($uuid, $team, $status): ObjectEntity {
 						$object = new ObjectEntity();
 						$object->setUuid($uuid);
 						$object->setOwner('importer');
 						$object->setObject(['assignedGroup' => $team, 'status' => $status]);
 						return $object;
-					})()
+					})(), register: null)
 				),
 				$rbac->hasPermission(ask: new RbacPermissionAsk(schema: $schema, action: 'update', objectOwner: 'importer', objectData: ['assignedGroup' => $team, 'status' => $status])),
 				'the row-level verdict agrees for ' . $uuid

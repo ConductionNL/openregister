@@ -29,10 +29,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Service;
 
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -63,16 +65,16 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param TimelineVisibilityPlatform $platform          The schema mapper, the caller's session and the logger.
-	 * @param PermissionCheckInterface   $permissionHandler Canonical RBAC verdict.
-	 * @param AuditTrailMapperInterface  $auditTrailMapper  Writes the audit entry on a change.
+	 * @param TimelineVisibilityPlatform   $platform          The schema mapper, the caller's session and the logger.
+	 * @param PermissionCheckInterface     $permissionHandler Canonical RBAC verdict.
+	 * @param ObjectAuditRecorderInterface $auditTrailMapper  Writes the audit entry on a change.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly TimelineVisibilityPlatform $platform,
 		private readonly PermissionCheckInterface $permissionHandler,
-		private readonly AuditTrailMapperInterface $auditTrailMapper,
+		private readonly ObjectAuditRecorderInterface $auditTrailMapper,
 	) {
 	}//end __construct()
 
@@ -88,8 +90,9 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 	 *
 	 * @return string Either `internal` or `public`.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
+	#[\Override]
 	public function normalise(?string $value): string {
 		if (is_string($value) === false) {
 			return self::INTERNAL;
@@ -113,8 +116,9 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 	 *
 	 * @return boolean True when the value is `internal` or `public`.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
+	#[\Override]
 	public function isKnownValue(?string $value): bool {
 		if (is_string($value) === false) {
 			return false;
@@ -135,8 +139,9 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 	 *
 	 * @return boolean True when the caller holds `update` on the object.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
+	#[\Override]
 	public function mayManage(?ObjectEntity $object): bool {
 		return $this->holds(object: $object, action: 'update');
 	}//end mayManage()
@@ -156,6 +161,7 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
+	#[\Override]
 	public function mayManageObject(?ObjectEntity $object): bool {
 		return $this->holds(object: $object, action: 'manage');
 	}//end mayManageObject()
@@ -168,43 +174,60 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 	 *
 	 * @return boolean True when the caller holds it.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	private function holds(?ObjectEntity $object, string $action): bool {
 		if ($object === null) {
 			return false;
 		}
 
+		$schema = $this->schemaOf(object: $object, action: $action);
+		if ($schema === null) {
+			return false;
+		}
+
+		return $this->permissionHandler->hasPermission(
+			ask: (new PermissionAsk(schema: $schema, action: $action))
+				->askedBy(userId: $this->currentUserId(), objectOwner: $object->getOwner())
+				->about(object: $object, register: null),
+			_rbac: true
+		);
+	}//end holds()
+
+	/**
+	 * The object's schema, read without RBAC or multitenancy, or null when it
+	 * cannot be resolved; the refusal is logged with the action it blocks.
+	 *
+	 * @param ObjectEntity $object The object being acted on.
+	 * @param string       $action The permission asked for, named in the log line.
+	 *
+	 * @return Schema|null The schema, or null so the caller refuses.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	private function schemaOf(ObjectEntity $object, string $action): ?Schema {
 		try {
-			$schema = $this->platform->schemaMapper->find(
-				id: (string)$object->getSchema(),
-				_rbac: false,
-				_multitenancy: false
-			);
+			return $this->platform->schemaMapper->find(id: (string)$object->getSchema(), _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {
 			$this->platform->logger->warning(
 				'[TimelineVisibilityService] Schema for object ' . (string)$object->getUuid()
 					. ' could not be resolved; refusing ' . $action,
 				['exception' => $e]
 			);
-			return false;
+			return null;
 		}
+	}//end schemaOf()
 
-		$userId = null;
-		$user = $this->platform->userSession->getUser();
-		if ($user !== null) {
-			$userId = $user->getUID();
-		}
-
-		return $this->permissionHandler->hasPermission(
-			schema: $schema,
-			action: $action,
-			userId: $userId,
-			objectOwner: $object->getOwner(),
-			_rbac: true,
-			object: $object
-		);
-	}//end holds()
+	/**
+	 * The signed-in user's id, or null for an anonymous caller.
+	 *
+	 * @return string|null The user id.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	private function currentUserId(): ?string {
+		return $this->platform->userSession->getUser()?->getUID();
+	}//end currentUserId()
 
 	/**
 	 * The filter a read actually gets, whatever it asked for.
@@ -219,8 +242,9 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 	 *
 	 * @return string|null `public`, `internal`, or null for the unfiltered view.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @spec openspec/specs/integration-activity/spec.md
 	 */
+	#[\Override]
 	public function effectiveFilter(?ObjectEntity $object, ?string $requested): ?string {
 		if ($this->mayManage(object: $object) === false) {
 			return self::PUBLIC_ENTRY;
@@ -255,8 +279,9 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 	 *
 	 * @return array<int,mixed> The admitted rows, re-indexed.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @spec openspec/specs/integration-activity/spec.md
 	 */
+	#[\Override]
 	public function filterRows(array $rows, ?string $filter): array {
 		if ($filter === null) {
 			return $rows;
@@ -301,8 +326,9 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 	 *
 	 * @return boolean True when the leaf's rows carry a timeline visibility.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @spec openspec/specs/integration-activity/spec.md
 	 */
+	#[\Override]
 	public function isTimelineIntegration(string $integrationId): bool {
 		return in_array(strtolower(trim($integrationId)), self::TIMELINE_INTEGRATIONS, true);
 	}//end isTimelineIntegration()
@@ -319,19 +345,32 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 	 *
 	 * @return boolean True when an audit entry was written.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
+	#[\Override]
 	public function auditNoteMove(ObjectEntity $object, NoteVisibilityMove $move): bool {
 		$context = ['noteId' => $move->noteId, 'from' => $this->normalise(value: $move->from), 'to' => $this->normalise(value: $move->to)];
 		if ($context['from'] === $context['to']) {
 			return false;
 		}
 
+		return $this->writeMoveAudit(object: $object, context: $context);
+	}//end auditNoteMove()
+
+	/**
+	 * Write a note's visibility move to the object's audit trail; a failed write is logged and answers false.
+	 *
+	 * @param ObjectEntity                                  $object  The object the note is on.
+	 * @param array{noteId: mixed, from: string, to: string} $context The note and its old and new visibility.
+	 *
+	 * @return bool True when the audit entry was written.
+	 */
+	private function writeMoveAudit(ObjectEntity $object, array $context): bool {
 		try {
-			$this->auditTrailMapper->recordObjectEvent(event: new ObjectAuditEvent(object: $object, action: self::AUDIT_ACTION, context: $context));
+			$this->auditTrailMapper->writeObjectEvent(entry: new ObjectAuditEntry(object: $object, action: self::AUDIT_ACTION, context: $context));
 		} catch (Throwable $e) {
 			$this->platform->logger->error(
-				'[TimelineVisibilityService] Visibility of note ' . $move->noteId . ' moved from ' . $context['from']
+				'[TimelineVisibilityService] Visibility of note ' . $context['noteId'] . ' moved from ' . $context['from']
 					. ' to ' . $context['to'] . ' but the audit entry could not be written',
 				['exception' => $e]
 			);
@@ -339,5 +378,32 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 		}
 
 		return true;
-	}//end auditNoteMove()
+	}//end writeMoveAudit()
+
+	/**
+	 * Record another timeline event (e.g. an entry's withdrawal) on the object's audit trail.
+	 *
+	 * A failed write is logged and answers false; it never throws, so losing the trail
+	 * entry never loses the change it records.
+	 *
+	 * @param ObjectAuditEntry $event The object the entry hangs on, the audit action and its context.
+	 *
+	 * @return boolean True when an audit entry was written.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 */
+	#[\Override]
+	public function auditTimelineEvent(ObjectAuditEntry $event): bool {
+		try {
+			$this->auditTrailMapper->writeObjectEvent(entry: $event);
+		} catch (Throwable $e) {
+			$this->platform->logger->warning(
+				'[TimelineVisibilityService] The timeline event ' . $event->action . ' could not be audited',
+				['exception' => $e]
+			);
+			return false;
+		}
+
+		return true;
+	}//end auditTimelineEvent()
 }//end class

@@ -18,6 +18,8 @@
 
 namespace OCA\OpenRegister\Db\Schema;
 
+use OCA\OpenRegister\Db\FieldTypesFile;
+
 use OCP\DB\Types;
 
 /**
@@ -31,51 +33,13 @@ use OCP\DB\Types;
 final class SchemaFieldTypes {
 
 	/**
-	 * Each persisted field and its column type, in the order the entity registers them.
+	 * Field name to Nextcloud entity type, read from schema-field-types.json beside this class.
 	 *
-	 * @var array<string, string>
+	 * @return array<string, string> Field name => entity type, in registration order.
+	 *
+	 * @spec exclude entity plumbing: the column types moved out of the entity, not a capability of its own
 	 */
-	public const TYPES = [
-		'uuid' => 'string',
-		'uri' => 'string',
-		'slug' => 'string',
-		'title' => 'string',
-		'description' => 'string',
-		'version' => 'string',
-		'summary' => 'string',
-		'icon' => 'string',
-		'required' => 'json',
-		'properties' => 'json',
-		'archive' => 'json',
-		'facets' => 'json',
-		'allOf' => 'json',
-		'oneOf' => 'json',
-		'anyOf' => 'json',
-		'source' => 'string',
-		'hardValidation' => Types::BOOLEAN,
-		'immutable' => Types::BOOLEAN,
-		'appendOnly' => Types::BOOLEAN,
-		'searchable' => Types::BOOLEAN,
-		'smartPickerEnabled' => Types::BOOLEAN,
-		'updated' => 'datetime',
-		'created' => 'datetime',
-		'maxDepth' => Types::INTEGER,
-		'owner' => 'string',
-		'application' => 'string',
-		'organisation' => 'string',
-		'authorization' => 'json',
-		'sharedWith' => 'json',
-		'deleted' => 'datetime',
-		'configuration' => 'json',
-		'groups' => 'json',
-		'hooks' => 'json',
-		'mail' => 'json',
-		'contacts' => 'json',
-		'notes' => 'json',
-		'todos' => 'json',
-		'calendar' => 'json',
-		'talk' => 'json',
-		'deck' => 'json',
-		'draft' => 'json',
-	];
+	public static function types(): array {
+		return FieldTypesFile::read(path: __DIR__ . '/schema-field-types.json');
+	}//end types()
 }//end class

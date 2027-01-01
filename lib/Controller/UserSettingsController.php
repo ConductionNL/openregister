@@ -21,7 +21,7 @@
 namespace OCA\OpenRegister\Controller;
 
 use Exception;
-use OCA\OpenRegister\Kernel\Contracts\GitHubClientInterface;
+use OCA\OpenRegister\Kernel\Contracts\GitHub\GitHubTokensInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -46,9 +46,9 @@ class UserSettingsController extends Controller {
 	/**
 	 * GitHub service instance.
 	 *
-	 * @var GitHubClientInterface The GitHub service instance.
+	 * @var GitHubTokensInterface The GitHub service instance.
 	 */
-	private GitHubClientInterface $gitHubService;
+	private GitHubTokensInterface $gitHubService;
 
 	/**
 	 * User session instance.
@@ -133,6 +133,8 @@ class UserSettingsController extends Controller {
 	 * @return JSONResponse JSON response containing result of token save operation
 	 *
 	 * @spec openspec/specs/auth-system/spec.md
+	 *
+	 * @no-admin-idor-exempt Session-scoped: forUser() acts on the session user's own settings only; no caller-supplied user or object id.
 	 */
 	public function setGitHubToken(): JSONResponse {
 		return $this->forUser(
@@ -177,6 +179,8 @@ class UserSettingsController extends Controller {
 	 * @return JSONResponse Success or error message
 	 *
 	 * @spec openspec/specs/auth-system/spec.md
+	 *
+	 * @no-admin-idor-exempt Session-scoped: forUser() clears the session user's own token only; no caller-supplied user or object id.
 	 */
 	public function removeGitHubToken(): JSONResponse {
 		return $this->forUser(

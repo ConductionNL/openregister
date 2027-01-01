@@ -23,15 +23,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\RegisterNotFoundException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\ImportService;
 use OCA\OpenRegister\Service\MigrationPack\MappingEngine;
-use OCA\OpenRegister\Service\Object\ValidateObjectInterface;
 use OCA\OpenRegister\Service\Translation\TranslationCsvCodec;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -39,13 +39,13 @@ use ReflectionClass;
 use ReflectionMethod;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\ImportService
- * @uses   \OCA\OpenRegister\Exception\RegisterNotFoundException
- * @uses \OCA\OpenRegister\Service\Import\ImportServiceCodecs
- * @uses \OCA\OpenRegister\Service\Import\ImportServiceRuntime
- * @uses \OCA\OpenRegister\Service\Import\ImportServiceStores
- */
+#[CoversClass(\OCA\OpenRegister\Service\ImportService::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\RegisterNotFoundException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\ImportServiceCodecs::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\ImportServiceRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\ImportServiceStores::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\CollectionHint::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\NotifyPushBatch::class)]
 class ImportServiceRegisterBundleGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/import-register-bundle-golden.json';
 
@@ -77,7 +77,7 @@ class ImportServiceRegisterBundleGoldenTest extends TestCase {
 			}
 		);
 		$service = new ImportService(
-			new \OCA\OpenRegister\Service\Import\ImportServiceStores($this->createMock(SchemaMapperInterface::class), $this->createMock(ObjectOperationsInterface::class), $this->createMock(AuditTrailMapperInterface::class), $this->createMock(ValidateObjectInterface::class)),
+			new \OCA\OpenRegister\Service\Import\ImportServiceStores($this->createMock(SchemaMapperInterface::class), $this->createMock(ObjectOperationsInterface::class), $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface::class), $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface::class)),
 			new \OCA\OpenRegister\Service\Import\ImportServiceCodecs($this->createMock(TranslationCsvCodec::class), (new ReflectionClass(MappingEngine::class))->newInstanceWithoutConstructor()),
 			new \OCA\OpenRegister\Service\Import\ImportServiceRuntime($container, new \OCA\OpenRegister\Listener\NotifyPushBatch(), $this->createMock(LoggerInterface::class)),
 			$this->createMock(IGroupManager::class)

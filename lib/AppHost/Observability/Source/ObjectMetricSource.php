@@ -34,12 +34,13 @@ use OCA\OpenRegister\AppHost\Observability\MetricDescriptor;
 use OCA\OpenRegister\AppHost\Observability\MetricSample;
 use OCA\OpenRegister\AppHost\Observability\MetricSourceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use Throwable;
 
 /**
  * Object-count / object-sum source via OR's portable aggregation layer.
  *
- * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.2
+ * @spec openspec/specs/apphost-observability/spec.md
  */
 class ObjectMetricSource implements MetricSourceInterface {
 
@@ -73,8 +74,9 @@ class ObjectMetricSource implements MetricSourceInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.2
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
+	#[\Override]
 	public function kind(): string {
 		// This source handles two kinds; the engine routes both here.
 		return 'objectCount';
@@ -88,18 +90,20 @@ class ObjectMetricSource implements MetricSourceInterface {
 	 *
 	 * @return MetricSample[]
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.2
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
+	#[\Override]
 	public function collect(string $appId, MetricDescriptor $descriptor): array {
 		$source = $descriptor->source;
 		$help   = $descriptor->help ?? sprintf('%s for %s', $descriptor->kind, $source['schema'] ?? 'objects');
 
+		$samples   = [];
 		$baseQuery = $this->resolvedBaseQuery(appId: $appId, descriptor: $descriptor);
-		if ($baseQuery === null) {
-			return [new MetricSample(name: $descriptor->name, type: $descriptor->type, help: $help, samples: [])];
+		if ($baseQuery !== null) {
+			$samples = GroupedLabels::relabelled(samples: $this->samplesFor(descriptor: $descriptor, baseQuery: $baseQuery), source: $source);
 		}
 
-		$samples = $this->samplesFor(descriptor: $descriptor, baseQuery: $baseQuery);
+		$samples = GroupedLabels::withZeroes(samples: $samples, source: $source);
 		return [new MetricSample(name: $descriptor->name, type: $descriptor->type, help: $help, samples: $samples)];
 	}//end collect()
 
@@ -173,17 +177,69 @@ class ObjectMetricSource implements MetricSourceInterface {
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When the schema slug is unknown.
 	 */
 	private function buildBaseQuery(array $source): array {
-		$schemaId = $this->lookups->schemaMapper->find($source['schema'], _rbac: false, _multitenancy: false)->getId();
-
-		$self = ['schema' => $schemaId];
-		if (isset($source['register']) === true && $source['register'] !== '') {
-			$registerId = $this->lookups->registerMapper->find($source['register'], _rbac: false, _multitenancy: false)->getId();
-			$self['register'] = $registerId;
+		// The register is read once, before the schema, so the schema slug is
+		// looked up inside it: two apps may carry a schema with the same slug.
+		// A missing register still fails after the schema, as it always did.
+		$named  = (isset($source['register']) === true && $source['register'] !== '');
+		$lookup = ['register' => null, 'error' => null];
+		if ($named === true) {
+			$lookup = $this->lookUpRegister(registerRef: $source['register']);
 		}
 
-		$query = ['@self' => $self];
+		$self = ['schema' => $this->schemaIdIn(schemaRef: $source['schema'], register: $lookup['register'])];
+		if ($named === true) {
+			if ($lookup['error'] !== null) {
+				throw $lookup['error'];
+			}
 
-		foreach (($source['filter'] ?? []) as $fieldName => $ops) {
+			$self['register'] = $lookup['register']->getId();
+		}
+
+		return $this->withFilters(query: ['@self' => $self], filters: ($source['filter'] ?? []));
+	}//end buildBaseQuery()
+
+	/**
+	 * Read a register as the system; a failure is returned, not thrown, so the schema is still looked up first.
+	 *
+	 * @param mixed $registerRef The register id, uuid or slug from the source block.
+	 *
+	 * @return array{register: mixed, error: Throwable|null} The register (null when it failed) and the failure.
+	 */
+	private function lookUpRegister(mixed $registerRef): array {
+		try {
+			$register = $this->lookups->registerMapper->find($registerRef, _rbac: false, _multitenancy: false);
+			return ['register' => $register, 'error' => null];
+		} catch (Throwable $e) {
+			return ['register' => null, 'error' => $e];
+		}
+	}//end lookUpRegister()
+
+	/**
+	 * The numeric id of a schema, looked up inside the register when there is one.
+	 *
+	 * @param mixed $schemaRef The schema id, uuid or slug from the source block.
+	 * @param mixed $register  The register it belongs to, null for none.
+	 *
+	 * @return mixed The schema id.
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException When the schema slug is unknown.
+	 */
+	private function schemaIdIn(mixed $schemaRef, mixed $register): mixed {
+		return (new SchemaRefInRegister(schemas: $this->lookups->schemaMapper))
+			->find(schemaRef: $schemaRef, register: $register, _rbac: false, _multitenancy: false)
+			->getId();
+	}//end schemaIdIn()
+
+	/**
+	 * Apply every filter of the source block to the query.
+	 *
+	 * @param array<string, mixed>                $query   The query so far.
+	 * @param array<string, array<string, mixed>> $filters Per field, operator => raw value.
+	 *
+	 * @return array<string, mixed> The query with the filters applied.
+	 */
+	private function withFilters(array $query, array $filters): array {
+		foreach ($filters as $fieldName => $ops) {
 			foreach ($ops as $operator => $value) {
 				$filter = new ObjectMetricFilter(field: (string)$fieldName, operator: (string)$operator, value: $value);
 				$query  = $this->applyFilter(query: $query, filter: $filter);
@@ -191,7 +247,7 @@ class ObjectMetricSource implements MetricSourceInterface {
 		}
 
 		return $query;
-	}//end buildBaseQuery()
+	}//end withFilters()
 
 	/**
 	 * Apply one filter operator into the MagicMapper query shape, resolving
@@ -215,8 +271,7 @@ class ObjectMetricSource implements MetricSourceInterface {
 		}
 
 		if (in_array($operator, self::RANGE_OPERATORS, true) === true) {
-			$query[$field] = ($query[$field] ?? []);
-			$query[$field][$operator] = $resolved;
+			$query[$field] = array_merge(($query[$field] ?? []), [$operator => $resolved]);
 		}
 
 		return $query;
@@ -368,18 +423,6 @@ class ObjectMetricSource implements MetricSourceInterface {
 
 		$facets = $this->objectService->getFacetsForObjects(query: $facetQuery);
 
-		// External standardized format: { "_<field>": { data: { buckets: [{value,count}] } } }.
-		$node = $facets['_' . $field] ?? $facets[$field] ?? null;
-		$buckets = $node['data']['buckets'] ?? $node['buckets'] ?? [];
-
-		$values = [];
-		foreach ($buckets as $bucket) {
-			$value = $bucket['value'] ?? $bucket['key'] ?? null;
-			if ($value !== null && $value !== '') {
-				$values[] = (string)$value;
-			}
-		}
-
-		return $values;
+		return (new FacetBucketReader())->valuesOf(facets: $facets, field: $field);
 	}//end facetValues()
 }//end class

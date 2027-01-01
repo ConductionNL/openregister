@@ -20,15 +20,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Hinge;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Hinge\IntakeSourceRegistry;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Rows arrive as entities or rendered arrays; both are read, anything else is ignored, and disabled sources drop out.
- *
- * @covers \OCA\OpenRegister\Service\Hinge\IntakeSourceRegistry
- * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\Service\Hinge\IntakeSourceRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class IntakeSourceRegistryRowsTest extends TestCase {
 
 	/**

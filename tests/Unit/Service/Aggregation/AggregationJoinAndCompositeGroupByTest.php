@@ -34,7 +34,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Aggregation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
@@ -49,6 +49,10 @@ use OCA\OpenRegister\Search\Service\Aggregation\AggregationAnnotationValidator;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationCache;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationSlot;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
+use OCA\OpenRegister\Service\Aggregation\AggregationAccess;
+use OCA\OpenRegister\Service\Aggregation\AggregationCaller;
+use OCA\OpenRegister\Service\Aggregation\AggregationPresentation;
+use OCA\OpenRegister\Service\Aggregation\AggregationSources;
 use OCA\OpenRegister\Service\Aggregation\NamedAggregationRef;
 use OCA\OpenRegister\Service\Aggregation\NamedAggregationOptions;
 use OCA\OpenRegister\Service\LanguageService;
@@ -57,11 +61,14 @@ use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
 use Doctrine\DBAL\Platforms\SqlitePlatform;
+use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
 use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
+use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IUserSession;
 use PDO;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -98,6 +105,13 @@ class AggregationJoinAndCompositeGroupByTest extends TestCase {
 	private SchemaMapper&MockObject $schemaMapper;
 
 	private IDBConnection&MockObject $db;
+
+	/**
+	 * The administered fallback row cap, when a test sets one.
+	 *
+	 * @var IAppConfig|null
+	 */
+	private ?IAppConfig $rowCapConfig = null;
 
 	private AggregationCache&MockObject $cache;
 
@@ -892,9 +906,8 @@ class AggregationJoinAndCompositeGroupByTest extends TestCase {
 	 * list, and a non-string scalar all fail the same way.
 	 *
 	 * @param mixed $onClause The malformed `on` value.
-	 *
-	 * @dataProvider malformedOnProvider
 	 */
+	#[DataProvider('malformedOnProvider')]
 	public function testMalformedJoinOnIsRejected(mixed $onClause): void {
 		$validator = new AggregationAnnotationValidator();
 
@@ -925,9 +938,8 @@ class AggregationJoinAndCompositeGroupByTest extends TestCase {
 	 * with a `metric` but no `field`.
 	 *
 	 * @param mixed $entry The malformed select entry.
-	 *
-	 * @dataProvider malformedSelectEntryProvider
 	 */
+	#[DataProvider('malformedSelectEntryProvider')]
 	public function testMalformedJoinSelectEntryIsRejected(mixed $entry): void {
 		$validator = new AggregationAnnotationValidator();
 
@@ -1008,9 +1020,8 @@ class AggregationJoinAndCompositeGroupByTest extends TestCase {
 	 * nothing.
 	 *
 	 * @param mixed $groupBy The groupBy value that names no field.
-	 *
-	 * @dataProvider emptyGroupByProvider
 	 */
+	#[DataProvider('emptyGroupByProvider')]
 	public function testGroupByNamingNoFieldIsRejected(mixed $groupBy): void {
 		$validator = new AggregationAnnotationValidator();
 
@@ -1173,7 +1184,7 @@ class AggregationJoinAndCompositeGroupByTest extends TestCase {
 	}//end testSelectObjectSpellingHonoursMetricAndRejectsUnknownOnes()
 
 	/**
-	 * When the joined hydrate hits PHP_FALLBACK_ROW_CAP the envelope says so.
+	 * When the joined hydrate hits the fallback row cap the envelope says so.
 	 * The joined numbers are then computed over a PREFIX of the joined table,
 	 * so a consumer that ignores `join.truncated` is reading a partial budget
 	 * as if it were the whole one.
@@ -1201,6 +1212,32 @@ class AggregationJoinAndCompositeGroupByTest extends TestCase {
 
 		$this->assertFalse($result['join']['truncated']);
 	}//end testJoinTruncatedIsFalseBelowTheRowCap()
+
+	/**
+	 * An administrator who raises the cap gets every row of a read past the default, untruncated.
+	 *
+	 * 30 000 joined rows mark the read truncated under the default 10 000; under
+	 * an administered 50 000 the same read sums all of them and is not truncated.
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md#scenario-an-administrator-raises-the-cap
+	 */
+	public function testARaisedCapReadsPastTheDefaultWithoutTruncating(): void {
+		$rows = array_fill(0, 30000, ['programmeCode' => 'P1', 'authorisedAmount' => 1]);
+		$ref = new NamedAggregationRef(register: 'finance', schema: 'commitment-line', name: 'committed');
+
+		$default = $this->makeJoinRunner(joinedRowsOverride: $rows)->run(ref: $ref);
+		$this->assertTrue($default['join']['truncated'], 'the default cap of 10 000 truncates a 30 000-row read');
+
+		$this->setUp();
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueInt')->with('openregister', 'aggregationFallbackRowCap', 10000)->willReturn(50000);
+		$this->rowCapConfig = $appConfig;
+
+		$raised = $this->makeJoinRunner(joinedRowsOverride: $rows)->run(ref: $ref);
+
+		$this->assertFalse($raised['join']['truncated']);
+		$this->assertSame(30000.0, $raised['groups'][0]['joined']['commitment-budget.authorisedAmount']);
+	}//end testARaisedCapReadsPastTheDefaultWithoutTruncating()
 
 	// ------------------------------------------------------------------
 	// Fixtures + helpers.
@@ -1306,7 +1343,7 @@ class AggregationJoinAndCompositeGroupByTest extends TestCase {
 			]
 		);
 
-		$this->permissionHandler->method('hasPermission')->willReturnCallback(
+		$this->permissionHandler->method('hasPermission')->willReturnCallback(PermissionAskArgs::spread(
 			static function (Schema $schema) use ($joinedSchemaListAllowed): bool {
 				if ((string)$schema->getSlug() === 'commitment-budget') {
 					return $joinedSchemaListAllowed;
@@ -1314,7 +1351,7 @@ class AggregationJoinAndCompositeGroupByTest extends TestCase {
 
 				return true;
 			}
-		);
+		));
 
 		$this->usePhpFallback();
 
@@ -1705,16 +1742,25 @@ class AggregationJoinAndCompositeGroupByTest extends TestCase {
 	 */
 	private function makeRunner(): AggregationRunner {
 		return new AggregationRunner(
-			catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->magicMapper),
-			placeholders: new PlaceholderResolver($this->userSession),
-			db: $this->db,
+			sources: new AggregationSources(
+				catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->magicMapper),
+				db: $this->db,
+				appConfig: $this->rowCapConfig
+			),
 			cache: $this->cache,
-			permissionHandler: $this->permissionHandler,
-			userSession: $this->userSession,
-			organisationService: $this->organisationService,
-			organizationHandler: $this->orgHandlerScopedTo('__no_active_org__'),
-			translationHandler: $this->translationHandler,
-			languageService: $this->languageService,
+			access: new AggregationAccess(
+				permissionHandler: $this->permissionHandler,
+				organizationHandler: $this->orgHandlerScopedTo('__no_active_org__')
+			),
+			caller: new AggregationCaller(
+				userSession: $this->userSession,
+				organisationService: $this->organisationService,
+				placeholders: new PlaceholderResolver($this->userSession)
+			),
+			presentation: new AggregationPresentation(
+				translationHandler: $this->translationHandler,
+				languageService: $this->languageService
+			)
 		);
 	}//end makeRunner()
 

@@ -17,6 +17,8 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Contract\ObjectSelection;
+use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Search\Db\ViewMapper;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
@@ -43,6 +45,7 @@ use OCA\OpenRegister\Service\Object\RevertHandler;
 use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\Object\SaveObjects;
 use OCA\OpenRegister\Service\Object\SearchQueryHandler;
+use OCA\OpenRegister\Service\SearchMeasurement;
 use OCA\OpenRegister\Service\Object\UtilityHandler;
 use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Service\Object\ValidationHandler;
@@ -56,6 +59,8 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Tests\Unit\Service\Object\Support\ObjectServiceFactory;
@@ -67,44 +72,46 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\ObjectServiceFactory;
  * @self annotations, the _extend objects and _names maps, and the search-trail call.
  * Set OR_GOLDEN_RECORD=1 to rewrite the fixture.
  *
- * @covers \OCA\OpenRegister\Service\ObjectService
- * @uses   \OCA\OpenRegister\Service\Object\SearchTrailRecorder
- * @uses   \OCA\OpenRegister\Service\Object\ObjectSourcePageReader
- * @uses   \OCA\OpenRegister\Service\Object\ObjectSourceQuery
- * @uses   \OCA\OpenRegister\Service\Object\ObjectSourceWindow
- * @uses \OCA\OpenRegister\Formats\UuidFormat
- * @uses \OCA\OpenRegister\Service\Object\ObjectSaveRun
- * @uses   \OCA\OpenRegister\Service\ObjectSourceRead
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Exception\NotAuthorizedException
- * @uses   \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
- * @uses   \OCA\OpenRegister\Service\ObjectSourceRead
- * @uses   \OCA\OpenRegister\Service\Object\ResultNameCollector
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
- * @uses \OCA\OpenRegister\Service\Interaction\ProcessingListRead
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectAccessServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectAuthorisationServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectCallerServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectHistoryServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectMapperServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectPlatformServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectQueryServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectReadServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectRemovalServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectRuntimeServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectSaveServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectSearchServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectShapingServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectWriteServices
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
  */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchTrailRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectSourcePageReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectSourceQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectSourceWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectSaveRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSourceRead::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterScopedSchemaResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ResultNameCollector::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Interaction\ProcessingListRead::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectAccessServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectAuthorisationServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectCallerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectHistoryServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectPlatformServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectQueryServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectReadServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectRemovalServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectRuntimeServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectSaveServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectSearchServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectShapingServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectWriteServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchSnippetAttacher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SearchMeasurement::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
 class ObjectServiceSearchPaginatedGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/object-service-search-paginated-golden.json';
@@ -186,7 +193,7 @@ class ObjectServiceSearchPaginatedGoldenTest extends TestCase {
 		}
 
 		$expected = json_decode((string) file_get_contents(self::FIXTURE), true);
-		$this->assertSame(expected: $expected, actual: json_decode((string) json_encode($actual, JSON_UNESCAPED_SLASHES), true));
+		$this->assertSame($expected, json_decode((string) json_encode($actual, JSON_UNESCAPED_SLASHES), true));
 	}//end testScenariosMatchTheGolden()
 
 	/**
@@ -261,10 +268,11 @@ class ObjectServiceSearchPaginatedGoldenTest extends TestCase {
 				query: $setup['query'],
 				_rbac: ($setup['rbac'] ?? true),
 				_multitenancy: ($setup['multi'] ?? true),
-				deleted: ($setup['deleted'] ?? false),
-				ids: ($setup['ids'] ?? null),
-				uses: ($setup['uses'] ?? null),
-				views: ($setup['views'] ?? null)
+				options: new SearchOptions(
+					selection: new ObjectSelection(ids: ($setup['ids'] ?? null), uses: ($setup['uses'] ?? null)),
+					views: ($setup['views'] ?? null),
+					deleted: ($setup['deleted'] ?? false)
+				)
 			);
 		} catch (\Throwable $e) {
 			$returned = ['exception' => [get_class($e), $e->getMessage()]];
@@ -285,8 +293,8 @@ class ObjectServiceSearchPaginatedGoldenTest extends TestCase {
 
 		$queryHandler = $this->createMock(QueryHandler::class);
 		$queryHandler->method('searchObjectsPaginatedDatabase')->willReturnCallback(
-			function (array $query = [], bool $_rbac = true, bool $_multitenancy = true, bool $deleted = false, ?array $ids = null, ?string $uses = null): array {
-				$this->calls[] = ['database' => $query, 'rbac' => $_rbac, 'multitenancy' => $_multitenancy, 'deleted' => $deleted, 'ids' => $ids, 'uses' => $uses];
+			function (array $query = [], bool $_rbac = true, bool $_multitenancy = true, ObjectSelection $selection = new ObjectSelection()): array {
+				$this->calls[] = ['database' => $query, 'rbac' => $_rbac, 'multitenancy' => $_multitenancy, 'ids' => $selection->ids, 'uses' => $selection->uses];
 				return ($this->setup['result'] ?? ['results' => [['id' => 1]], 'total' => 1, 'page' => 1]);
 			}
 		);
@@ -309,8 +317,8 @@ class ObjectServiceSearchPaginatedGoldenTest extends TestCase {
 			}
 		);
 		$searchQueryHandler->method('logSearchTrail')->willReturnCallback(
-			function (array $_query, int $_resultCount, int $_totalResults, float $_executionTime, string $_executionType = 'sync'): void {
-				$this->calls[] = ['trail' => $_query, 'count' => $_resultCount, 'total' => $_totalResults, 'type' => $_executionType, 'timeIsNonNegative' => $_executionTime >= 0];
+			function (array $_query, SearchMeasurement $_measured): void {
+				$this->calls[] = ['trail' => $_query, 'count' => $_measured->resultCount, 'total' => $_measured->totalResults, 'type' => $_measured->executionType, 'timeIsNonNegative' => $_measured->responseTime >= 0];
 			}
 		);
 

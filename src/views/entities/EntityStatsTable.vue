@@ -33,6 +33,49 @@ import { displayDateTime } from '../../services/displayDateTime.js'
  * @spec exclude Presentational entity statistics table; no behaviour of its own.
  */
 /**
+ * The rows that describe what the entity is: value, type and category.
+ *
+ * @param {object} entity The entity
+ * @return {Object<string, object>} The rows by key
+ */
+function identityRows(entity) {
+	return {
+		value: { label: t('openregister', 'Value'), value: entity.value },
+		type: {
+			label: t('openregister', 'Type'),
+			value: entity.type,
+			badge: 'badge-type',
+		},
+		category: {
+			label: t('openregister', 'Category'),
+			value: entity.category,
+			badge: 'badge-category',
+		},
+	}
+}
+
+/**
+ * The rows that describe how the entity was found: detection time and confidence.
+ *
+ * @param {object} entity The entity
+ * @return {Object<string, object>} The rows by key
+ */
+function detectionRows(entity) {
+	return {
+		detectedAt: {
+			label: t('openregister', 'Detected at'),
+			value: displayDateTime(entity.detectedAt),
+		},
+		confidence: {
+			label: t('openregister', 'Confidence score'),
+			value: entity.confidence
+				? (entity.confidence * 100).toFixed(2) + '%'
+				: '-',
+		},
+	}
+}
+
+/**
  * Every row the table can draw for an entity, by field key; the source row
  * only when the entity has a source.
  *
@@ -41,17 +84,15 @@ import { displayDateTime } from '../../services/displayDateTime.js'
  */
 function statRows(entity) {
 	return {
-		value: { label: t('openregister', 'Value'), value: entity.value },
-		type: { label: t('openregister', 'Type'), value: entity.type, badge: 'badge-type' },
-		category: { label: t('openregister', 'Category'), value: entity.category, badge: 'badge-category' },
-		detectedAt: { label: t('openregister', 'Detected At'), value: displayDateTime(entity.detectedAt) },
-		confidence: {
-			label: t('openregister', 'Confidence Score'),
-			value: entity.confidence ? (entity.confidence * 100).toFixed(2) + '%' : '-',
+		...identityRows(entity),
+		...detectionRows(entity),
+		source: entity.source
+			? { label: t('openregister', 'Source'), value: entity.source }
+			: null,
+		relations: {
+			label: t('openregister', 'Relations'),
+			value: entity.relationCount || 0,
 		},
-
-		source: entity.source ? { label: t('openregister', 'Source'), value: entity.source } : null,
-		relations: { label: t('openregister', 'Relations'), value: entity.relationCount || 0 },
 	}
 }
 

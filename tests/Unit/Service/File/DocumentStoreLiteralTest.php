@@ -6,13 +6,14 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -20,10 +21,9 @@ use RecursiveIteratorIterator;
 /**
  * Scans the string literals of lib/ for the default root.
  *
- * Comments may say `Open Registers`; code may not, outside DocumentStore.
- *
- * @coversNothing
+ * Comments may say `Open Registers`; code may not, outside DocumentStoreRootInterface::DEFAULT_ROOT.
  */
+#[CoversNothing]
 class DocumentStoreLiteralTest extends TestCase {
 
 	/**
@@ -40,7 +40,7 @@ class DocumentStoreLiteralTest extends TestCase {
 			}
 
 			$relative = substr($file->getPathname(), strlen($lib) + 1);
-			if ($relative === 'Service/File/DocumentStore.php') {
+			if ($relative === 'Kernel/Contracts/DocumentStoreRootInterface.php') {
 				continue;
 			}
 
@@ -61,6 +61,6 @@ class DocumentStoreLiteralTest extends TestCase {
 	public function testNoOtherOpenRegistersLiteralInLib(): void {
 		$found = self::literals(dirname(__DIR__, 4) . '/lib');
 
-		$this->assertSame([], $found, "The root is spelled out instead of read from DocumentStore:\n" . implode("\n", $found));
+		$this->assertSame([], $found, "The root is spelled out instead of read from DocumentStoreRootInterface::DEFAULT_ROOT:\n" . implode("\n", $found));
 	}//end testNoOtherOpenRegistersLiteralInLib()
 }//end class

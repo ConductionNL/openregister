@@ -25,90 +25,109 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 
-/**
- * @covers \OCA\OpenRegister\Db\SchemaMapper
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\MultiTenancyTrait
- * @uses   \OCA\OpenRegister\Service\WritePhaseProbe
- * @uses \OCA\OpenRegister\Db\EntityChangeDetector
- * @uses \OCA\OpenRegister\Db\SchemaPropertyInheritance
- * @uses \OCA\OpenRegister\Event\SchemaUpdatedEvent
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses \OCA\OpenRegister\Service\Schemas\ScopedPropertyGovernance
- * @uses \OCA\OpenRegister\Db\SchemaMapper\AdvisoryAnnotationChecks
- * @uses \OCA\OpenRegister\Db\SchemaMapper\CalculationAnnotationCheck
- * @uses \OCA\OpenRegister\Db\SchemaMapper\DeclaredActionCheck
- * @uses \OCA\OpenRegister\Db\SchemaMapper\ReferenceLoopCheck
- * @uses \OCA\OpenRegister\Db\SchemaMapper\ReferenceLoops
- * @uses \OCA\OpenRegister\Db\SchemaMapper\LifecycleAnnotationCheck
- * @uses \OCA\OpenRegister\Db\SchemaMapper\PropertyDeclarationRefusals
- * @uses \OCA\OpenRegister\Db\SchemaMapper\RecordAnnotationRefusals
- * @uses \OCA\OpenRegister\Db\SchemaMapper\RelationDeclarationCheck
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses \OCA\OpenRegister\Service\BulkJob\ReversibilityAnnotationValidator
- * @uses \OCA\OpenRegister\Service\Calculation\PropertyCalculations
- * @uses \OCA\OpenRegister\Service\Decision\ReviewAnnotationValidator
- * @uses \OCA\OpenRegister\Service\Flow\MacroActionBinding
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionDefinition
- * @uses \OCA\OpenRegister\Service\Rbac\MetadataConditionFindings
- * @uses \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
- * @uses \OCA\OpenRegister\Service\Rbac\RuleColumns
- * @uses \OCA\OpenRegister\Service\Rbac\StoredRuleBlocks
- * @uses \OCA\OpenRegister\Service\Rbac\UnknownRuleKeyFindings
- * @uses \OCA\OpenRegister\Service\Relation\RelationAnnotationValidator
- * @uses \OCA\OpenRegister\Service\Relation\RelationTypeResolver
- * @uses \OCA\OpenRegister\Service\Rules\DependentValueValidator
- * @uses \OCA\OpenRegister\Service\Rules\ExpressionDefaultResolver
- * @uses \OCA\OpenRegister\Service\Schemas\ExtendingFormDeclaration
- * @uses \OCA\OpenRegister\Db\SchemaMapper\ReferenceNormaliser
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaDefaults
- * @uses \OCA\OpenRegister\Db\SchemaMapper\ConfigurationFields
- * @uses \OCA\OpenRegister\Db\SchemaMapper\FacetConfiguration
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaComposition
- * @uses \OCA\OpenRegister\Db\SchemaMapper\ParentReference
- * @uses \OCA\OpenRegister\Db\SchemaMapper\PropertyMerge
- * @uses \OCA\OpenRegister\Db\SchemaMapper\PropertyDelta
- * @uses \OCA\OpenRegister\Db\SchemaMapper\ExtendedByReads
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaReferenceSearch
- * @uses \OCA\OpenRegister\Db\SchemaMapper\AccessDeclarationChecks
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SubjectDeclarationRefusals
- * @uses \OCA\OpenRegister\Db\SchemaMapper\AuthorizationBlockCheck
- * @uses \OCA\OpenRegister\Db\MappingMapper
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaLookup
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaReadTrace
- * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
- * @uses \OCA\OpenRegister\Service\WritePhase
- * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
- * @uses \OCA\OpenRegister\Db\SchemaMapper\NotificationAnnotationCheck
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\Db\Tenancy\EntityRbacTrait
- * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionDeclarationReader
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionDeclarations
- * @uses \OCA\OpenRegister\Service\ObjectAction\SchemaRules
- * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationEdit
- * @uses \OCA\OpenRegister\Service\Rbac\RbacChecks
- * @uses \OCA\OpenRegister\Service\Rbac\SchemaSave
- * @uses \OCA\OpenRegister\Service\Relation\DeclaredProperty
- * @uses \OCA\OpenRegister\Service\Rules\ExpressionDefaultDeclarations
- * @uses \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
- */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\MultiTenancyTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WritePhaseProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityChangeDetector::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaPropertyInheritance::class)]
+#[UsesClass(\OCA\OpenRegister\Event\SchemaUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ScopedPropertyGovernance::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AdvisoryAnnotationChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\CalculationAnnotationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\DeclaredActionCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\ReferenceLoopCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\ReferenceLoops::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\LifecycleAnnotationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\PropertyDeclarationRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\RecordAnnotationRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\RelationDeclarationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\BulkJob\ReversibilityAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\PropertyCalculations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\ReviewAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\MacroActionBinding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\MetadataConditionFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RecordMetadataConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RuleColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\StoredRuleBlocks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\UnknownRuleKeyFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationTypeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\DependentValueValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ExpressionDefaultResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ExtendingFormDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\ReferenceNormaliser::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\ConfigurationFields::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\FacetConfiguration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaComposition::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\ParentReference::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\PropertyMerge::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\PropertyDelta::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\ExtendedByReads::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaReferenceSearch::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AccessDeclarationChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SubjectDeclarationRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AuthorizationBlockCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MappingMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaReadTrace::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WritePhase::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\NotificationAnnotationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\EntityRbacTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionDeclarationReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\SchemaRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AuthorizationEdit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RbacChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\SchemaSave::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\DeclaredProperty::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ExpressionDefaultDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Db\IdentifierArms::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RequestIdentityMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\IdentityDeclarationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaRequestMemo::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchResultDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\PropertySourceConfigShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationPropertyShape::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class SchemaMapperCompositionGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -268,7 +287,14 @@ class SchemaMapperCompositionGoldenTest extends TestCase {
 	}//end testPropertySourceMatchesGolden()
 
 	public function testExtendedByMatchesGolden(): void {
-		$found = [['uuid' => 'a'], ['uuid' => null], ['uuid' => 'b']];
+		$found = [
+			['id' => 1, 'uuid' => 'a', 'slug' => 'a', 'all_of' => '["s"]', 'one_of' => null, 'any_of' => null],
+			['id' => 2, 'uuid' => null, 'slug' => 'n', 'all_of' => '["u"]', 'one_of' => null, 'any_of' => null],
+			['id' => 3, 'uuid' => 'b', 'slug' => 'b', 'all_of' => null, 'one_of' => '[{"$ref":"#/components/schemas/u"}]', 'any_of' => null],
+			['id' => 4, 'uuid' => 'c', 'slug' => 'c', 'all_of' => '[5]', 'one_of' => null, 'any_of' => null],
+			['id' => 6, 'uuid' => 'd', 'slug' => 'd', 'all_of' => '[{"properties":{"x":{"default":"s"}}}]', 'one_of' => null, 'any_of' => null],
+			['id' => 8, 'uuid' => 'e', 'slug' => 'e', 'all_of' => null, 'one_of' => null, 'any_of' => '[{"$ref":"seven"}]'],
+		];
 		$cases = [
 			'known uuid and slug' => [[$found], [self::known(5, 'u', 's')]],
 			'known uuid' => [[$found], [self::known(5, 'u', null)]],
@@ -308,6 +334,151 @@ class SchemaMapperCompositionGoldenTest extends TestCase {
 		$this->assertGolden($actual, 'schema-mapper-extended-by-golden.json');
 	}//end testExtendedByMatchesGolden()
 
+	/**
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 */
+	public function testListAnswerKeyReadsEveryStampOnce(): void {
+		$this->assertNull($this->makeMapper()->listAnswerKey(caller: 'signed-in'), 'no key without a local cache');
+		$this->assertSame([], $this->queryLog, 'and no read');
+
+		$stored = [];
+		$local  = $this->createMock(\OCP\ICache::class);
+		$local->method('get')->willReturnCallback(function (string $key) use (&$stored) {
+			return $stored[$key] ?? null;
+		});
+		$local->method('set')->willReturnCallback(function (string $key, $value) use (&$stored) {
+			$stored[$key] = $value;
+			return true;
+		});
+		$factory = $this->createMock(\OCP\ICacheFactory::class);
+		$factory->method('isLocalCacheAvailable')->willReturn(true);
+		$factory->method('createLocal')->willReturn($local);
+
+		$keys = [];
+		foreach ([[['id' => '1', 'updated' => '2026-12-04 08:00:00']], [['id' => '1', 'updated' => '2026-12-04 08:00:01']]] as $rows) {
+			$this->queryLog = [];
+			$this->builderCount = 0;
+			$this->parameterCount = 0;
+			$this->queuedRows = [$rows];
+			$keys[] = $this->makeMapper(cacheFactory: $factory)->listAnswerKey(caller: 'signed-in');
+		}
+
+		$this->assertNotNull($keys[0]);
+		$this->assertNotSame($keys[0], $keys[1], 'a new stamp is a new key');
+		$this->assertSame(['#1 select(*)', '#1 from(openregister_schemas, NULL)'], array_slice($this->queryLog, 0, 2));
+		$this->assertContains('#1 select(id, updated)', $this->queryLog);
+		$this->assertContains('#1 executeQuery()', $this->queryLog);
+	}//end testListAnswerKeyReadsEveryStampOnce()
+
+	/**
+	 * A WRITE THROUGH THE MAPPER IS NEVER ANSWERED FROM AN OLDER LIST: with the
+	 * same rows and stamps before and after, an update, a delete and
+	 * the mapper a create each move the parameterless list key, so the next read builds
+	 * the list again.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#scenario-a-schema-is-written
+	 */
+	public function testAWriteThroughTheMapperMovesTheListAnswerKey(): void {
+		$factory  = $this->perPrefixCacheFactory();
+		$sameRows = [['id' => '1', 'updated' => '2026-12-04 08:00:00']];
+
+		$keyNow = function () use ($factory, $sameRows): ?string {
+			$this->queuedRows = [$sameRows];
+			return $this->makeMapper(cacheFactory: $factory)->listAnswerKey(caller: 'signed-in');
+		};
+
+		$beforeUpdate = $keyNow();
+		$this->assertNotNull($beforeUpdate);
+		$this->assertSame($beforeUpdate, $keyNow(), 'unchanged rows and no write keep the key');
+
+		$this->queuedRows = [[self::row(1, 'child')]];
+		$schema = new Schema();
+		$schema->setId(1);
+		$schema->setUuid('uuid-1');
+		$schema->setSlug('child');
+		$schema->setTitle('Child');
+		$schema->setProperties(['name' => ['type' => 'string']]);
+		$this->makeMapper(cacheFactory: $factory)->update($schema);
+		$afterUpdate = $keyNow();
+		$this->assertNotSame($beforeUpdate, $afterUpdate, 'an update through the mapper moves the key');
+
+		$this->queuedRows = [[self::row(1, 'child')], [], [], [], []];
+		$this->makeMapper(cacheFactory: $factory)->delete($schema);
+
+		$afterDelete = $keyNow();
+		$this->assertNotSame($afterUpdate, $afterDelete, 'a delete through the mapper moves the key');
+
+		$this->queuedRows = [[], [], [], []];
+		$created = new Schema();
+		$created->setUuid('uuid-2');
+		$created->setSlug('fresh');
+		$created->setTitle('Fresh');
+		$created->setProperties(['name' => ['type' => 'string']]);
+		$this->makeMapper(cacheFactory: $factory)->insert($created);
+		$this->assertNotSame($afterDelete, $keyNow(), 'a create through the mapper moves the key');
+	}//end testAWriteThroughTheMapperMovesTheListAnswerKey()
+
+	/**
+	 * A CHANGED SCHEMA IS HYDRATED AGAIN: an entity the bulk read kept for this
+	 * id and stamp is dropped by an update through the mapper, so the next bulk
+	 * read cannot answer from it even when the stamp did not move.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#scenario-a-schema-is-changed
+	 */
+	public function testAnUpdateThroughTheMapperDropsTheKeptEntity(): void {
+		$factory = $this->perPrefixCacheFactory();
+		$row     = ['id' => 1, 'uuid' => 'uuid-1', 'slug' => 'child', 'title' => 'Child', 'updated' => '2026-12-04 08:00:00'];
+		$kept    = new SchemaRowCache($factory);
+		$kept->keepEntity($row, Schema::fromRow($row));
+		$this->assertNotNull((new SchemaRowCache($factory))->entity($row), 'the bulk read would answer from the kept entity');
+
+		$this->queuedRows = [[self::row(1, 'child')]];
+		$schema = new Schema();
+		$schema->setId(1);
+		$schema->setUuid('uuid-1');
+		$schema->setSlug('child');
+		$schema->setTitle('Child renamed');
+		$schema->setProperties(['name' => ['type' => 'string']]);
+		$this->makeMapper(cacheFactory: $factory)->update($schema);
+
+		$this->assertNull((new SchemaRowCache($factory))->entity($row), 'after the update the next bulk read hydrates the row');
+	}//end testAnUpdateThroughTheMapperDropsTheKeptEntity()
+
+	/**
+	 * A cache factory with one in-memory store per prefix, as Nextcloud keeps
+	 * them, so one cache's entries cannot stand in for another's.
+	 */
+	private function perPrefixCacheFactory(): \OCP\ICacheFactory {
+		$stores  = [];
+		$factory = $this->createMock(\OCP\ICacheFactory::class);
+		$factory->method('isLocalCacheAvailable')->willReturn(true);
+		$factory->method('createLocal')->willReturnCallback(function (string $prefix = '') use (&$stores) {
+			$local = $this->createMock(\OCP\ICache::class);
+			$local->method('get')->willReturnCallback(function (string $key) use (&$stores, $prefix) {
+				return $stores[$prefix][$key] ?? null;
+			});
+			$local->method('set')->willReturnCallback(function (string $key, $value) use (&$stores, $prefix) {
+				$stores[$prefix][$key] = $value;
+				return true;
+			});
+			$local->method('remove')->willReturnCallback(function (string $key) use (&$stores, $prefix) {
+				unset($stores[$prefix][$key]);
+				return true;
+			});
+			$local->method('clear')->willReturnCallback(function (string $start = '') use (&$stores, $prefix) {
+				foreach (array_keys($stores[$prefix] ?? []) as $key) {
+					if (str_starts_with((string)$key, $start) === true) {
+						unset($stores[$prefix][$key]);
+					}
+				}
+				return true;
+			});
+			return $local;
+		});
+
+		return $factory;
+	}//end perPrefixCacheFactory()
+
 	public function testFlagReadsMatchGolden(): void {
 		$actual = [];
 		foreach (['findNonSearchableIds', 'findSearchableIds', 'findSmartPickerEnabledIds'] as $read) {
@@ -320,6 +491,24 @@ class SchemaMapperCompositionGoldenTest extends TestCase {
 
 		$this->assertGolden($actual, 'schema-mapper-flag-reads-golden.json');
 	}//end testFlagReadsMatchGolden()
+
+	public function testExistingIdsMatchesGolden(): void {
+		$cases = [
+			'ids, numeric strings, a slug and a repeat' => [[3, '4', 'zaak', 3, 999], [[['id' => '3'], ['id' => 4]]]],
+			'no ids reads nothing' => [[], []],
+			'only a slug reads nothing' => [['zaak'], []],
+		];
+		$actual = [];
+		foreach ($cases as $name => [$ids, $rows]) {
+			$this->queryLog = [];
+			$this->builderCount = 0;
+			$this->parameterCount = 0;
+			$this->queuedRows = $rows;
+			$actual[$name] = ['ids' => $this->makeMapper()->existingIds($ids), 'queries' => $this->queryLog];
+		}
+
+		$this->assertGolden($actual, 'schema-mapper-existing-ids-golden.json');
+	}//end testExistingIdsMatchesGolden()
 
 	public function testReferenceSearchMatchesGolden(): void {
 		$target = ['12', 'a0b1-uuid', 'zaak'];
@@ -385,7 +574,7 @@ class SchemaMapperCompositionGoldenTest extends TestCase {
 		$this->assertSame(json_decode((string) file_get_contents($fixture), true), $actual);
 	}//end assertGolden()
 
-	private function makeMapper(): SchemaMapper {
+	private function makeMapper(?\OCP\ICacheFactory $cacheFactory = null): SchemaMapper {
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturnCallback(fn () => $this->recordingBuilder());
 
@@ -400,8 +589,34 @@ class SchemaMapperCompositionGoldenTest extends TestCase {
 			services: new SchemaMapperServices(
 				eventDispatcher: $this->createMock(IEventDispatcher::class),
 				validator: $this->createMock(PropertyValidatorHandler::class),
-				logger: $this->createMock(LoggerInterface::class)
+				logger: $this->createMock(LoggerInterface::class),
+				cacheFactory: $cacheFactory
 			)
 		);
 	}//end makeMapper()
+
+	public function testAnUnreadableStoredRowMakesEveryPropertyInherited(): void {
+		$db = $this->createMock(IDBConnection::class);
+		$db->expects($this->once())->method('getQueryBuilder')->willThrowException(new \Exception('db down'));
+		$mapper = new SchemaMapper(
+			db: $db,
+			tenancy: new TenancyServices(
+				organisationMapper: $this->createMock(OrganisationMapper::class),
+				userSession: $this->createMock(IUserSession::class),
+				groupManager: $this->createMock(IGroupManager::class)
+			),
+			appConfig: $this->createMock(IAppConfig::class),
+			services: new SchemaMapperServices(
+				eventDispatcher: $this->createMock(IEventDispatcher::class),
+				validator: $this->createMock(PropertyValidatorHandler::class),
+				logger: $this->createMock(LoggerInterface::class)
+			)
+		);
+		$schema = new Schema();
+		$schema->setId(1);
+		$schema->setProperties(['own' => []]);
+		$schema->setAllOf([]);
+
+		$this->assertSame(['own' => ['source' => 'inherited', 'inheritedFrom' => null]], $mapper->getPropertySourceMetadata($schema));
+	}
 }//end class

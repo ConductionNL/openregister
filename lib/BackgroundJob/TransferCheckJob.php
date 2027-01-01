@@ -95,6 +95,7 @@ class TransferCheckJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/edepot-transfer/spec.md
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		if ($this->isEdepotConfigured() === false) {
 			$this->logger->debug(

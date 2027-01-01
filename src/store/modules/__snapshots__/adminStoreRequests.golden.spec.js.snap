@@ -39,7 +39,7 @@ exports[`admin store requests golden application.deleteApplication([{"id":"x1","
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications/x1",
+      "/index.php/apps/openregister/api/v1/applications/x1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -68,7 +68,7 @@ exports[`admin store requests golden application.deleteApplication([{"id":"x1","
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications/x1",
+      "/index.php/apps/openregister/api/v1/applications/x1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -97,7 +97,7 @@ exports[`admin store requests golden application.deleteApplication([{"id":"x1","
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications/x1",
+      "/index.php/apps/openregister/api/v1/applications/x1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -122,7 +122,7 @@ exports[`admin store requests golden application.deleteApplication([{"id":"x1","
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications/x1",
+      "/index.php/apps/openregister/api/v1/applications/x1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -131,7 +131,7 @@ exports[`admin store requests golden application.deleteApplication([{"id":"x1","
       },
     ],
     [
-      "/index.php/apps/openregister/api/applications",
+      "/index.php/apps/openregister/api/v1/applications",
       {
         "method": "GET",
       },
@@ -151,7 +151,7 @@ exports[`admin store requests golden application.deleteApplication([{"id":"x1","
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications/x1",
+      "/index.php/apps/openregister/api/v1/applications/x1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -160,7 +160,7 @@ exports[`admin store requests golden application.deleteApplication([{"id":"x1","
       },
     ],
     [
-      "/index.php/apps/openregister/api/applications",
+      "/index.php/apps/openregister/api/v1/applications",
       {
         "method": "GET",
       },
@@ -180,7 +180,7 @@ exports[`admin store requests golden application.deleteApplication([{"id":"x1","
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications/x1",
+      "/index.php/apps/openregister/api/v1/applications/x1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -189,7 +189,7 @@ exports[`admin store requests golden application.deleteApplication([{"id":"x1","
       },
     ],
     [
-      "/index.php/apps/openregister/api/applications",
+      "/index.php/apps/openregister/api/v1/applications",
       {
         "method": "GET",
       },
@@ -209,7 +209,7 @@ exports[`admin store requests golden application.deleteApplication([{"id":"x1","
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications/x1",
+      "/index.php/apps/openregister/api/v1/applications/x1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -218,7 +218,7 @@ exports[`admin store requests golden application.deleteApplication([{"id":"x1","
       },
     ],
     [
-      "/index.php/apps/openregister/api/applications",
+      "/index.php/apps/openregister/api/v1/applications",
       {
         "method": "GET",
       },
@@ -242,7 +242,7 @@ exports[`admin store requests golden application.getApplication(["x1"]): 404 wit
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications/x1",
+      "/index.php/apps/openregister/api/v1/applications/x1",
       {
         "method": "GET",
       },
@@ -268,7 +268,7 @@ exports[`admin store requests golden application.getApplication(["x1"]): 500 wit
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications/x1",
+      "/index.php/apps/openregister/api/v1/applications/x1",
       {
         "method": "GET",
       },
@@ -294,7 +294,7 @@ exports[`admin store requests golden application.getApplication(["x1"]): network
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications/x1",
+      "/index.php/apps/openregister/api/v1/applications/x1",
       {
         "method": "GET",
       },
@@ -314,7 +314,7 @@ exports[`admin store requests golden application.getApplication(["x1"]): ok null
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications/x1",
+      "/index.php/apps/openregister/api/v1/applications/x1",
       {
         "method": "GET",
       },
@@ -341,7 +341,7 @@ exports[`admin store requests golden application.getApplication(["x1"]): ok obje
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications/x1",
+      "/index.php/apps/openregister/api/v1/applications/x1",
       {
         "method": "GET",
       },
@@ -395,7 +395,7 @@ exports[`admin store requests golden application.getApplication(["x1"]): ok text
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications/x1",
+      "/index.php/apps/openregister/api/v1/applications/x1",
       {
         "method": "GET",
       },
@@ -454,7 +454,7 @@ exports[`admin store requests golden application.getApplication(["x1"]): unreada
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications/x1",
+      "/index.php/apps/openregister/api/v1/applications/x1",
       {
         "method": "GET",
       },
@@ -480,7 +480,7 @@ exports[`admin store requests golden application.refreshApplicationList(["find m
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications?_search=find%20me",
+      "/index.php/apps/openregister/api/v1/applications?_search=find%20me",
       {
         "method": "GET",
       },
@@ -506,7 +506,7 @@ exports[`admin store requests golden application.refreshApplicationList(["find m
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications?_search=find%20me",
+      "/index.php/apps/openregister/api/v1/applications?_search=find%20me",
       {
         "method": "GET",
       },
@@ -532,7 +532,7 @@ exports[`admin store requests golden application.refreshApplicationList(["find m
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications?_search=find%20me",
+      "/index.php/apps/openregister/api/v1/applications?_search=find%20me",
       {
         "method": "GET",
       },
@@ -558,7 +558,7 @@ exports[`admin store requests golden application.refreshApplicationList(["find m
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications?_search=find%20me",
+      "/index.php/apps/openregister/api/v1/applications?_search=find%20me",
       {
         "method": "GET",
       },
@@ -585,7 +585,7 @@ exports[`admin store requests golden application.refreshApplicationList(["find m
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications?_search=find%20me",
+      "/index.php/apps/openregister/api/v1/applications?_search=find%20me",
       {
         "method": "GET",
       },
@@ -647,7 +647,7 @@ exports[`admin store requests golden application.refreshApplicationList(["find m
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications?_search=find%20me",
+      "/index.php/apps/openregister/api/v1/applications?_search=find%20me",
       {
         "method": "GET",
       },
@@ -673,7 +673,7 @@ exports[`admin store requests golden application.refreshApplicationList(["find m
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications?_search=find%20me",
+      "/index.php/apps/openregister/api/v1/applications?_search=find%20me",
       {
         "method": "GET",
       },
@@ -699,7 +699,7 @@ exports[`admin store requests golden application.saveApplication([{"id":"x1","uu
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications/x1",
+      "/index.php/apps/openregister/api/v1/applications/x1",
       {
         "body": "{"title":"Item","active":true}",
         "headers": {
@@ -730,7 +730,7 @@ exports[`admin store requests golden application.saveApplication([{"id":"x1","uu
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications/x1",
+      "/index.php/apps/openregister/api/v1/applications/x1",
       {
         "body": "{"title":"Item","active":true}",
         "headers": {
@@ -761,7 +761,7 @@ exports[`admin store requests golden application.saveApplication([{"id":"x1","uu
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications/x1",
+      "/index.php/apps/openregister/api/v1/applications/x1",
       {
         "body": "{"title":"Item","active":true}",
         "headers": {
@@ -792,7 +792,7 @@ exports[`admin store requests golden application.saveApplication([{"id":"x1","uu
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications/x1",
+      "/index.php/apps/openregister/api/v1/applications/x1",
       {
         "body": "{"title":"Item","active":true}",
         "headers": {
@@ -854,7 +854,7 @@ exports[`admin store requests golden application.saveApplication([{"id":"x1","uu
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications/x1",
+      "/index.php/apps/openregister/api/v1/applications/x1",
       {
         "body": "{"title":"Item","active":true}",
         "headers": {
@@ -865,7 +865,7 @@ exports[`admin store requests golden application.saveApplication([{"id":"x1","uu
       },
     ],
     [
-      "/index.php/apps/openregister/api/applications",
+      "/index.php/apps/openregister/api/v1/applications",
       {
         "method": "GET",
       },
@@ -955,7 +955,7 @@ exports[`admin store requests golden application.saveApplication([{"id":"x1","uu
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications/x1",
+      "/index.php/apps/openregister/api/v1/applications/x1",
       {
         "body": "{"title":"Item","active":true}",
         "headers": {
@@ -966,7 +966,7 @@ exports[`admin store requests golden application.saveApplication([{"id":"x1","uu
       },
     ],
     [
-      "/index.php/apps/openregister/api/applications",
+      "/index.php/apps/openregister/api/v1/applications",
       {
         "method": "GET",
       },
@@ -1025,7 +1025,7 @@ exports[`admin store requests golden application.saveApplication([{"id":"x1","uu
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications/x1",
+      "/index.php/apps/openregister/api/v1/applications/x1",
       {
         "body": "{"title":"Item","active":true}",
         "headers": {
@@ -1056,7 +1056,7 @@ exports[`admin store requests golden application.saveApplication([{"title":"New"
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications",
+      "/index.php/apps/openregister/api/v1/applications",
       {
         "body": "{"title":"New","active":true}",
         "headers": {
@@ -1087,7 +1087,7 @@ exports[`admin store requests golden application.saveApplication([{"title":"New"
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications",
+      "/index.php/apps/openregister/api/v1/applications",
       {
         "body": "{"title":"New","active":true}",
         "headers": {
@@ -1118,7 +1118,7 @@ exports[`admin store requests golden application.saveApplication([{"title":"New"
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications",
+      "/index.php/apps/openregister/api/v1/applications",
       {
         "body": "{"title":"New","active":true}",
         "headers": {
@@ -1149,7 +1149,7 @@ exports[`admin store requests golden application.saveApplication([{"title":"New"
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications",
+      "/index.php/apps/openregister/api/v1/applications",
       {
         "body": "{"title":"New","active":true}",
         "headers": {
@@ -1211,7 +1211,7 @@ exports[`admin store requests golden application.saveApplication([{"title":"New"
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications",
+      "/index.php/apps/openregister/api/v1/applications",
       {
         "body": "{"title":"New","active":true}",
         "headers": {
@@ -1222,7 +1222,7 @@ exports[`admin store requests golden application.saveApplication([{"title":"New"
       },
     ],
     [
-      "/index.php/apps/openregister/api/applications",
+      "/index.php/apps/openregister/api/v1/applications",
       {
         "method": "GET",
       },
@@ -1312,7 +1312,7 @@ exports[`admin store requests golden application.saveApplication([{"title":"New"
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications",
+      "/index.php/apps/openregister/api/v1/applications",
       {
         "body": "{"title":"New","active":true}",
         "headers": {
@@ -1323,7 +1323,7 @@ exports[`admin store requests golden application.saveApplication([{"title":"New"
       },
     ],
     [
-      "/index.php/apps/openregister/api/applications",
+      "/index.php/apps/openregister/api/v1/applications",
       {
         "method": "GET",
       },
@@ -1382,7 +1382,7 @@ exports[`admin store requests golden application.saveApplication([{"title":"New"
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications",
+      "/index.php/apps/openregister/api/v1/applications",
       {
         "body": "{"title":"New","active":true}",
         "headers": {
@@ -1440,7 +1440,7 @@ exports[`admin store requests golden configuration.deleteConfiguration([{"id":"x
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/x1",
+      "/index.php/apps/openregister/api/v1/configurations/x1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -1467,7 +1467,7 @@ exports[`admin store requests golden configuration.deleteConfiguration([{"id":"x
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/x1",
+      "/index.php/apps/openregister/api/v1/configurations/x1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -1494,7 +1494,7 @@ exports[`admin store requests golden configuration.deleteConfiguration([{"id":"x
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/x1",
+      "/index.php/apps/openregister/api/v1/configurations/x1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -1517,7 +1517,7 @@ exports[`admin store requests golden configuration.deleteConfiguration([{"id":"x
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/x1",
+      "/index.php/apps/openregister/api/v1/configurations/x1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -1526,7 +1526,7 @@ exports[`admin store requests golden configuration.deleteConfiguration([{"id":"x
       },
     ],
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "method": "GET",
       },
@@ -1548,7 +1548,7 @@ exports[`admin store requests golden configuration.deleteConfiguration([{"id":"x
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/x1",
+      "/index.php/apps/openregister/api/v1/configurations/x1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -1557,7 +1557,7 @@ exports[`admin store requests golden configuration.deleteConfiguration([{"id":"x
       },
     ],
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "method": "GET",
       },
@@ -1579,7 +1579,7 @@ exports[`admin store requests golden configuration.deleteConfiguration([{"id":"x
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/x1",
+      "/index.php/apps/openregister/api/v1/configurations/x1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -1588,7 +1588,7 @@ exports[`admin store requests golden configuration.deleteConfiguration([{"id":"x
       },
     ],
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "method": "GET",
       },
@@ -1610,7 +1610,7 @@ exports[`admin store requests golden configuration.deleteConfiguration([{"id":"x
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/x1",
+      "/index.php/apps/openregister/api/v1/configurations/x1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -1619,7 +1619,7 @@ exports[`admin store requests golden configuration.deleteConfiguration([{"id":"x
       },
     ],
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "method": "GET",
       },
@@ -1641,7 +1641,7 @@ exports[`admin store requests golden configuration.getConfiguration(["x1"]): 404
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/x1",
+      "/index.php/apps/openregister/api/v1/configurations/x1",
       {
         "method": "GET",
       },
@@ -1681,7 +1681,7 @@ exports[`admin store requests golden configuration.getConfiguration(["x1"]): 500
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/x1",
+      "/index.php/apps/openregister/api/v1/configurations/x1",
       {
         "method": "GET",
       },
@@ -1727,7 +1727,7 @@ exports[`admin store requests golden configuration.getConfiguration(["x1"]): net
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/x1",
+      "/index.php/apps/openregister/api/v1/configurations/x1",
       {
         "method": "GET",
       },
@@ -1745,7 +1745,7 @@ exports[`admin store requests golden configuration.getConfiguration(["x1"]): ok 
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/x1",
+      "/index.php/apps/openregister/api/v1/configurations/x1",
       {
         "method": "GET",
       },
@@ -1774,7 +1774,7 @@ exports[`admin store requests golden configuration.getConfiguration(["x1"]): ok 
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/x1",
+      "/index.php/apps/openregister/api/v1/configurations/x1",
       {
         "method": "GET",
       },
@@ -1814,7 +1814,7 @@ exports[`admin store requests golden configuration.getConfiguration(["x1"]): ok 
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/x1",
+      "/index.php/apps/openregister/api/v1/configurations/x1",
       {
         "method": "GET",
       },
@@ -1860,7 +1860,7 @@ exports[`admin store requests golden configuration.getConfiguration(["x1"]): unr
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/x1",
+      "/index.php/apps/openregister/api/v1/configurations/x1",
       {
         "method": "GET",
       },
@@ -1884,7 +1884,7 @@ exports[`admin store requests golden configuration.importConfiguration([{},true]
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import",
+      "/index.php/apps/openregister/api/v1/configurations/import",
       {
         "body": {
           "formData": [
@@ -1917,7 +1917,7 @@ exports[`admin store requests golden configuration.importConfiguration([{},true]
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import",
+      "/index.php/apps/openregister/api/v1/configurations/import",
       {
         "body": {
           "formData": [
@@ -1950,7 +1950,7 @@ exports[`admin store requests golden configuration.importConfiguration([{},true]
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import",
+      "/index.php/apps/openregister/api/v1/configurations/import",
       {
         "body": {
           "formData": [
@@ -1983,7 +1983,7 @@ exports[`admin store requests golden configuration.importConfiguration([{},true]
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import",
+      "/index.php/apps/openregister/api/v1/configurations/import",
       {
         "body": {
           "formData": [
@@ -2022,7 +2022,7 @@ exports[`admin store requests golden configuration.importConfiguration([{},true]
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import",
+      "/index.php/apps/openregister/api/v1/configurations/import",
       {
         "body": {
           "formData": [
@@ -2037,7 +2037,7 @@ exports[`admin store requests golden configuration.importConfiguration([{},true]
       },
     ],
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "method": "GET",
       },
@@ -2061,7 +2061,7 @@ exports[`admin store requests golden configuration.importConfiguration([{},true]
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import",
+      "/index.php/apps/openregister/api/v1/configurations/import",
       {
         "body": {
           "formData": [
@@ -2094,7 +2094,7 @@ exports[`admin store requests golden configuration.importConfiguration([{},true]
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import",
+      "/index.php/apps/openregister/api/v1/configurations/import",
       {
         "body": {
           "formData": [
@@ -2127,7 +2127,7 @@ exports[`admin store requests golden configuration.saveConfiguration([{"id":"x1"
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/x1",
+      "/index.php/apps/openregister/api/v1/configurations/x1",
       {
         "body": "{"title":"Item","usage":3,"owner":"o","active":""}",
         "headers": {
@@ -2156,7 +2156,7 @@ exports[`admin store requests golden configuration.saveConfiguration([{"id":"x1"
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/x1",
+      "/index.php/apps/openregister/api/v1/configurations/x1",
       {
         "body": "{"title":"Item","usage":3,"owner":"o","active":""}",
         "headers": {
@@ -2185,7 +2185,7 @@ exports[`admin store requests golden configuration.saveConfiguration([{"id":"x1"
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/x1",
+      "/index.php/apps/openregister/api/v1/configurations/x1",
       {
         "body": "{"title":"Item","usage":3,"owner":"o","active":""}",
         "headers": {
@@ -2214,7 +2214,7 @@ exports[`admin store requests golden configuration.saveConfiguration([{"id":"x1"
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/x1",
+      "/index.php/apps/openregister/api/v1/configurations/x1",
       {
         "body": "{"title":"Item","usage":3,"owner":"o","active":""}",
         "headers": {
@@ -2260,7 +2260,7 @@ exports[`admin store requests golden configuration.saveConfiguration([{"id":"x1"
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/x1",
+      "/index.php/apps/openregister/api/v1/configurations/x1",
       {
         "body": "{"title":"Item","usage":3,"owner":"o","active":""}",
         "headers": {
@@ -2271,7 +2271,7 @@ exports[`admin store requests golden configuration.saveConfiguration([{"id":"x1"
       },
     ],
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "method": "GET",
       },
@@ -2317,7 +2317,7 @@ exports[`admin store requests golden configuration.saveConfiguration([{"id":"x1"
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/x1",
+      "/index.php/apps/openregister/api/v1/configurations/x1",
       {
         "body": "{"title":"Item","usage":3,"owner":"o","active":""}",
         "headers": {
@@ -2346,7 +2346,7 @@ exports[`admin store requests golden configuration.saveConfiguration([{"id":"x1"
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/x1",
+      "/index.php/apps/openregister/api/v1/configurations/x1",
       {
         "body": "{"title":"Item","usage":3,"owner":"o","active":""}",
         "headers": {
@@ -2375,7 +2375,7 @@ exports[`admin store requests golden configuration.saveConfiguration([{"title":"
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "body": "{"title":"New"}",
         "headers": {
@@ -2404,7 +2404,7 @@ exports[`admin store requests golden configuration.saveConfiguration([{"title":"
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "body": "{"title":"New"}",
         "headers": {
@@ -2433,7 +2433,7 @@ exports[`admin store requests golden configuration.saveConfiguration([{"title":"
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "body": "{"title":"New"}",
         "headers": {
@@ -2462,7 +2462,7 @@ exports[`admin store requests golden configuration.saveConfiguration([{"title":"
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "body": "{"title":"New"}",
         "headers": {
@@ -2508,7 +2508,7 @@ exports[`admin store requests golden configuration.saveConfiguration([{"title":"
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "body": "{"title":"New"}",
         "headers": {
@@ -2519,7 +2519,7 @@ exports[`admin store requests golden configuration.saveConfiguration([{"title":"
       },
     ],
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "method": "GET",
       },
@@ -2565,7 +2565,7 @@ exports[`admin store requests golden configuration.saveConfiguration([{"title":"
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "body": "{"title":"New"}",
         "headers": {
@@ -2594,257 +2594,9 @@ exports[`admin store requests golden configuration.saveConfiguration([{"title":"
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "body": "{"title":"New"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "POST",
-      },
-    ],
-  ],
-  "state": {},
-}
-`;
-
-exports[`admin store requests golden configuration.uploadConfiguration([{"title":"Up"}]): 404 with error 1`] = `
-{
-  "logged": [
-    [
-      "Error uploading configuration:",
-      "HTTP error! status: 404",
-    ],
-  ],
-  "outcome": {
-    "cause": "HTTP error! status: 404",
-    "thrown": "Failed to upload configuration: HTTP error! status: 404",
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/configurations/upload",
-      {
-        "body": "{"title":"Up"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "POST",
-      },
-    ],
-  ],
-  "state": {},
-}
-`;
-
-exports[`admin store requests golden configuration.uploadConfiguration([{"title":"Up"}]): 500 without error 1`] = `
-{
-  "logged": [
-    [
-      "Error uploading configuration:",
-      "HTTP error! status: 500",
-    ],
-  ],
-  "outcome": {
-    "cause": "HTTP error! status: 500",
-    "thrown": "Failed to upload configuration: HTTP error! status: 500",
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/configurations/upload",
-      {
-        "body": "{"title":"Up"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "POST",
-      },
-    ],
-  ],
-  "state": {},
-}
-`;
-
-exports[`admin store requests golden configuration.uploadConfiguration([{"title":"Up"}]): network failure 1`] = `
-{
-  "logged": [
-    [
-      "Error uploading configuration:",
-      "Network down",
-    ],
-  ],
-  "outcome": {
-    "cause": "Network down",
-    "thrown": "Failed to upload configuration: Network down",
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/configurations/upload",
-      {
-        "body": "{"title":"Up"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "POST",
-      },
-    ],
-  ],
-  "state": {},
-}
-`;
-
-exports[`admin store requests golden configuration.uploadConfiguration([{"title":"Up"}]): ok null 1`] = `
-{
-  "logged": [
-    [
-      "Error uploading configuration:",
-      "Invalid response data",
-    ],
-  ],
-  "outcome": {
-    "cause": "Invalid response data",
-    "thrown": "Failed to upload configuration: Invalid response data",
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/configurations/upload",
-      {
-        "body": "{"title":"Up"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "POST",
-      },
-    ],
-  ],
-  "state": {},
-}
-`;
-
-exports[`admin store requests golden configuration.uploadConfiguration([{"title":"Up"}]): ok object 1`] = `
-{
-  "logged": [],
-  "outcome": {
-    "returned": {
-      "data": {
-        "application": "",
-        "created": "",
-        "description": null,
-        "githubBranch": null,
-        "githubPath": null,
-        "githubRepo": null,
-        "id": "srv",
-        "lastSyncDate": null,
-        "localVersion": null,
-        "organisation": null,
-        "owner": "",
-        "registers": [],
-        "remoteVersion": null,
-        "schemas": [],
-        "sourceUrl": null,
-        "title": "Server",
-        "type": "",
-        "updated": "",
-        "version": null,
-      },
-      "response": "<response 200>",
-    },
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/configurations/upload",
-      {
-        "body": "{"title":"Up"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "POST",
-      },
-    ],
-    [
-      "/index.php/apps/openregister/api/configurations",
-      {
-        "method": "GET",
-      },
-    ],
-  ],
-  "state": {
-    "configurationItem": {
-      "application": "",
-      "created": "",
-      "description": null,
-      "githubBranch": null,
-      "githubPath": null,
-      "githubRepo": null,
-      "id": "srv",
-      "lastSyncDate": null,
-      "localVersion": null,
-      "organisation": null,
-      "owner": "",
-      "registers": [],
-      "remoteVersion": null,
-      "schemas": [],
-      "sourceUrl": null,
-      "title": "Server",
-      "type": "",
-      "updated": "",
-      "version": null,
-    },
-  },
-}
-`;
-
-exports[`admin store requests golden configuration.uploadConfiguration([{"title":"Up"}]): ok text 1`] = `
-{
-  "logged": [
-    [
-      "Error uploading configuration:",
-      "Invalid response data",
-    ],
-  ],
-  "outcome": {
-    "cause": "Invalid response data",
-    "thrown": "Failed to upload configuration: Invalid response data",
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/configurations/upload",
-      {
-        "body": "{"title":"Up"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "POST",
-      },
-    ],
-  ],
-  "state": {},
-}
-`;
-
-exports[`admin store requests golden configuration.uploadConfiguration([{"title":"Up"}]): unreadable body 1`] = `
-{
-  "logged": [
-    [
-      "Error uploading configuration:",
-      "Unexpected token",
-    ],
-  ],
-  "outcome": {
-    "cause": "Unexpected token",
-    "thrown": "Failed to upload configuration: Unexpected token",
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/configurations/upload",
-      {
-        "body": "{"title":"Up"}",
         "headers": {
           "Content-Type": "application/json",
           "requesttoken": "test-request-token",
@@ -2898,7 +2650,7 @@ exports[`admin store requests golden register.deleteRegister([{"id":"x1","uuid":
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers/x1",
+      "/index.php/apps/openregister/api/v1/registers/x1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -2925,7 +2677,7 @@ exports[`admin store requests golden register.deleteRegister([{"id":"x1","uuid":
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers/x1",
+      "/index.php/apps/openregister/api/v1/registers/x1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -2952,7 +2704,7 @@ exports[`admin store requests golden register.deleteRegister([{"id":"x1","uuid":
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers/x1",
+      "/index.php/apps/openregister/api/v1/registers/x1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -2979,7 +2731,7 @@ exports[`admin store requests golden register.deleteRegister([{"id":"x1","uuid":
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers/x1",
+      "/index.php/apps/openregister/api/v1/registers/x1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -3012,7 +2764,7 @@ exports[`admin store requests golden register.deleteRegister([{"id":"x1","uuid":
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers/x1",
+      "/index.php/apps/openregister/api/v1/registers/x1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -3021,7 +2773,13 @@ exports[`admin store requests golden register.deleteRegister([{"id":"x1","uuid":
       },
     ],
     [
-      "/index.php/apps/openregister/api/registers?_extend[]=schemas&_extend[]=@self.stats",
+      "/index.php/apps/openregister/api/v1/registers?_extend[]=@self.stats&_extend[]=@self.schemaStats",
+      {
+        "method": "GET",
+      },
+    ],
+    [
+      "/index.php/apps/openregister/api/v1/schemas",
       {
         "method": "GET",
       },
@@ -3045,7 +2803,7 @@ exports[`admin store requests golden register.deleteRegister([{"id":"x1","uuid":
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers/x1",
+      "/index.php/apps/openregister/api/v1/registers/x1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -3072,7 +2830,7 @@ exports[`admin store requests golden register.deleteRegister([{"id":"x1","uuid":
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers/x1",
+      "/index.php/apps/openregister/api/v1/registers/x1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -3095,7 +2853,7 @@ exports[`admin store requests golden register.getRegister(["x1"]): 404 with erro
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers/x1",
+      "/index.php/apps/openregister/api/v1/registers/x1",
       {
         "method": "GET",
       },
@@ -3139,7 +2897,7 @@ exports[`admin store requests golden register.getRegister(["x1"]): 500 without e
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers/x1",
+      "/index.php/apps/openregister/api/v1/registers/x1",
       {
         "method": "GET",
       },
@@ -3189,7 +2947,7 @@ exports[`admin store requests golden register.getRegister(["x1"]): network failu
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers/x1",
+      "/index.php/apps/openregister/api/v1/registers/x1",
       {
         "method": "GET",
       },
@@ -3207,7 +2965,7 @@ exports[`admin store requests golden register.getRegister(["x1"]): ok null 1`] =
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers/x1",
+      "/index.php/apps/openregister/api/v1/registers/x1",
       {
         "method": "GET",
       },
@@ -3234,7 +2992,7 @@ exports[`admin store requests golden register.getRegister(["x1"]): ok object 1`]
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers/x1",
+      "/index.php/apps/openregister/api/v1/registers/x1",
       {
         "method": "GET",
       },
@@ -3279,7 +3037,7 @@ exports[`admin store requests golden register.getRegister(["x1"]): ok text 1`] =
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers/x1",
+      "/index.php/apps/openregister/api/v1/registers/x1",
       {
         "method": "GET",
       },
@@ -3329,7 +3087,7 @@ exports[`admin store requests golden register.getRegister(["x1"]): unreadable bo
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers/x1",
+      "/index.php/apps/openregister/api/v1/registers/x1",
       {
         "method": "GET",
       },
@@ -3349,7 +3107,7 @@ exports[`admin store requests golden register.getRegisterStats(["x1"]): 404 with
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers/x1/stats",
+      "/index.php/apps/openregister/api/v1/registers/x1/stats",
       {
         "method": "GET",
       },
@@ -3367,7 +3125,7 @@ exports[`admin store requests golden register.getRegisterStats(["x1"]): 500 with
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers/x1/stats",
+      "/index.php/apps/openregister/api/v1/registers/x1/stats",
       {
         "method": "GET",
       },
@@ -3391,7 +3149,7 @@ exports[`admin store requests golden register.getRegisterStats(["x1"]): network 
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers/x1/stats",
+      "/index.php/apps/openregister/api/v1/registers/x1/stats",
       {
         "method": "GET",
       },
@@ -3409,7 +3167,7 @@ exports[`admin store requests golden register.getRegisterStats(["x1"]): ok null 
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers/x1/stats",
+      "/index.php/apps/openregister/api/v1/registers/x1/stats",
       {
         "method": "GET",
       },
@@ -3436,7 +3194,7 @@ exports[`admin store requests golden register.getRegisterStats(["x1"]): ok objec
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers/x1/stats",
+      "/index.php/apps/openregister/api/v1/registers/x1/stats",
       {
         "method": "GET",
       },
@@ -3454,7 +3212,7 @@ exports[`admin store requests golden register.getRegisterStats(["x1"]): ok text 
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers/x1/stats",
+      "/index.php/apps/openregister/api/v1/registers/x1/stats",
       {
         "method": "GET",
       },
@@ -3478,7 +3236,7 @@ exports[`admin store requests golden register.getRegisterStats(["x1"]): unreadab
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers/x1/stats",
+      "/index.php/apps/openregister/api/v1/registers/x1/stats",
       {
         "method": "GET",
       },
@@ -3502,7 +3260,7 @@ exports[`admin store requests golden register.importRegister([{}]): 404 with err
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers/x1/import",
+      "/index.php/apps/openregister/api/v1/registers/x1/import",
       {
         "body": {
           "formData": [
@@ -3535,7 +3293,7 @@ exports[`admin store requests golden register.importRegister([{}]): 500 without 
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers/x1/import",
+      "/index.php/apps/openregister/api/v1/registers/x1/import",
       {
         "body": {
           "formData": [
@@ -3568,7 +3326,7 @@ exports[`admin store requests golden register.importRegister([{}]): network fail
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers/x1/import",
+      "/index.php/apps/openregister/api/v1/registers/x1/import",
       {
         "body": {
           "formData": [
@@ -3601,7 +3359,7 @@ exports[`admin store requests golden register.importRegister([{}]): ok null 1`] 
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers/x1/import",
+      "/index.php/apps/openregister/api/v1/registers/x1/import",
       {
         "body": {
           "formData": [
@@ -3640,7 +3398,7 @@ exports[`admin store requests golden register.importRegister([{}]): ok object 1`
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers/x1/import",
+      "/index.php/apps/openregister/api/v1/registers/x1/import",
       {
         "body": {
           "formData": [
@@ -3655,7 +3413,13 @@ exports[`admin store requests golden register.importRegister([{}]): ok object 1`
       },
     ],
     [
-      "/index.php/apps/openregister/api/registers?_extend[]=schemas&_extend[]=@self.stats",
+      "/index.php/apps/openregister/api/v1/registers?_extend[]=@self.stats&_extend[]=@self.schemaStats",
+      {
+        "method": "GET",
+      },
+    ],
+    [
+      "/index.php/apps/openregister/api/v1/schemas",
       {
         "method": "GET",
       },
@@ -3679,7 +3443,7 @@ exports[`admin store requests golden register.importRegister([{}]): ok text 1`] 
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers/x1/import",
+      "/index.php/apps/openregister/api/v1/registers/x1/import",
       {
         "body": {
           "formData": [
@@ -3712,7 +3476,7 @@ exports[`admin store requests golden register.importRegister([{}]): unreadable b
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers/x1/import",
+      "/index.php/apps/openregister/api/v1/registers/x1/import",
       {
         "body": {
           "formData": [
@@ -3745,7 +3509,7 @@ exports[`admin store requests golden register.saveRegister([{"id":"x1","uuid":"u
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers/x1",
+      "/index.php/apps/openregister/api/v1/registers/x1",
       {
         "body": "{"title":"Item","usage":3,"owner":"o","active":""}",
         "headers": {
@@ -3774,7 +3538,7 @@ exports[`admin store requests golden register.saveRegister([{"id":"x1","uuid":"u
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers/x1",
+      "/index.php/apps/openregister/api/v1/registers/x1",
       {
         "body": "{"title":"Item","usage":3,"owner":"o","active":""}",
         "headers": {
@@ -3803,7 +3567,7 @@ exports[`admin store requests golden register.saveRegister([{"id":"x1","uuid":"u
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers/x1",
+      "/index.php/apps/openregister/api/v1/registers/x1",
       {
         "body": "{"title":"Item","usage":3,"owner":"o","active":""}",
         "headers": {
@@ -3832,7 +3596,7 @@ exports[`admin store requests golden register.saveRegister([{"id":"x1","uuid":"u
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers/x1",
+      "/index.php/apps/openregister/api/v1/registers/x1",
       {
         "body": "{"title":"Item","usage":3,"owner":"o","active":""}",
         "headers": {
@@ -3883,7 +3647,7 @@ exports[`admin store requests golden register.saveRegister([{"id":"x1","uuid":"u
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers/x1",
+      "/index.php/apps/openregister/api/v1/registers/x1",
       {
         "body": "{"title":"Item","usage":3,"owner":"o","active":""}",
         "headers": {
@@ -3894,7 +3658,13 @@ exports[`admin store requests golden register.saveRegister([{"id":"x1","uuid":"u
       },
     ],
     [
-      "/index.php/apps/openregister/api/registers?_extend[]=schemas&_extend[]=@self.stats",
+      "/index.php/apps/openregister/api/v1/registers?_extend[]=@self.stats&_extend[]=@self.schemaStats",
+      {
+        "method": "GET",
+      },
+    ],
+    [
+      "/index.php/apps/openregister/api/v1/schemas",
       {
         "method": "GET",
       },
@@ -3945,7 +3715,7 @@ exports[`admin store requests golden register.saveRegister([{"id":"x1","uuid":"u
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers/x1",
+      "/index.php/apps/openregister/api/v1/registers/x1",
       {
         "body": "{"title":"Item","usage":3,"owner":"o","active":""}",
         "headers": {
@@ -3974,7 +3744,7 @@ exports[`admin store requests golden register.saveRegister([{"id":"x1","uuid":"u
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers/x1",
+      "/index.php/apps/openregister/api/v1/registers/x1",
       {
         "body": "{"title":"Item","usage":3,"owner":"o","active":""}",
         "headers": {
@@ -4003,7 +3773,7 @@ exports[`admin store requests golden register.saveRegister([{"title":"New"}]): 4
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers",
+      "/index.php/apps/openregister/api/v1/registers",
       {
         "body": "{"title":"New"}",
         "headers": {
@@ -4032,7 +3802,7 @@ exports[`admin store requests golden register.saveRegister([{"title":"New"}]): 5
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers",
+      "/index.php/apps/openregister/api/v1/registers",
       {
         "body": "{"title":"New"}",
         "headers": {
@@ -4061,7 +3831,7 @@ exports[`admin store requests golden register.saveRegister([{"title":"New"}]): n
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers",
+      "/index.php/apps/openregister/api/v1/registers",
       {
         "body": "{"title":"New"}",
         "headers": {
@@ -4090,7 +3860,7 @@ exports[`admin store requests golden register.saveRegister([{"title":"New"}]): o
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers",
+      "/index.php/apps/openregister/api/v1/registers",
       {
         "body": "{"title":"New"}",
         "headers": {
@@ -4141,7 +3911,7 @@ exports[`admin store requests golden register.saveRegister([{"title":"New"}]): o
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers",
+      "/index.php/apps/openregister/api/v1/registers",
       {
         "body": "{"title":"New"}",
         "headers": {
@@ -4152,7 +3922,13 @@ exports[`admin store requests golden register.saveRegister([{"title":"New"}]): o
       },
     ],
     [
-      "/index.php/apps/openregister/api/registers?_extend[]=schemas&_extend[]=@self.stats",
+      "/index.php/apps/openregister/api/v1/registers?_extend[]=@self.stats&_extend[]=@self.schemaStats",
+      {
+        "method": "GET",
+      },
+    ],
+    [
+      "/index.php/apps/openregister/api/v1/schemas",
       {
         "method": "GET",
       },
@@ -4203,7 +3979,7 @@ exports[`admin store requests golden register.saveRegister([{"title":"New"}]): o
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers",
+      "/index.php/apps/openregister/api/v1/registers",
       {
         "body": "{"title":"New"}",
         "headers": {
@@ -4232,237 +4008,9 @@ exports[`admin store requests golden register.saveRegister([{"title":"New"}]): u
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/registers",
+      "/index.php/apps/openregister/api/v1/registers",
       {
         "body": "{"title":"New"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "POST",
-      },
-    ],
-  ],
-  "state": {},
-}
-`;
-
-exports[`admin store requests golden register.uploadRegister([{"title":"Up"}]): 404 with error 1`] = `
-{
-  "logged": [],
-  "outcome": {
-    "cause": undefined,
-    "thrown": "HTTP error! status: 404",
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/registers/upload",
-      {
-        "body": "{"title":"Up"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "POST",
-      },
-    ],
-  ],
-  "state": {},
-}
-`;
-
-exports[`admin store requests golden register.uploadRegister([{"title":"Up"}]): 500 without error 1`] = `
-{
-  "logged": [],
-  "outcome": {
-    "cause": undefined,
-    "thrown": "HTTP error! status: 500",
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/registers/upload",
-      {
-        "body": "{"title":"Up"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "POST",
-      },
-    ],
-  ],
-  "state": {},
-}
-`;
-
-exports[`admin store requests golden register.uploadRegister([{"title":"Up"}]): network failure 1`] = `
-{
-  "logged": [],
-  "outcome": {
-    "cause": undefined,
-    "thrown": "Network down",
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/registers/upload",
-      {
-        "body": "{"title":"Up"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "POST",
-      },
-    ],
-  ],
-  "state": {},
-}
-`;
-
-exports[`admin store requests golden register.uploadRegister([{"title":"Up"}]): ok null 1`] = `
-{
-  "logged": [],
-  "outcome": {
-    "cause": undefined,
-    "thrown": "Invalid response data",
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/registers/upload",
-      {
-        "body": "{"title":"Up"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "POST",
-      },
-    ],
-  ],
-  "state": {},
-}
-`;
-
-exports[`admin store requests golden register.uploadRegister([{"title":"Up"}]): ok object 1`] = `
-{
-  "logged": [],
-  "outcome": {
-    "returned": {
-      "data": {
-        "created": "",
-        "groups": [],
-        "id": "srv",
-        "languages": [],
-        "quota": {
-          "bandwidth": null,
-          "groups": null,
-          "requests": null,
-          "storage": null,
-          "users": null,
-        },
-        "schemas": [],
-        "slug": "",
-        "source": "",
-        "tablePrefix": "",
-        "title": "Server",
-        "updated": "",
-        "usage": {
-          "bandwidth": 0,
-          "groups": 0,
-          "requests": 0,
-          "storage": 0,
-          "users": 0,
-        },
-      },
-      "response": "<response 200>",
-    },
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/registers/upload",
-      {
-        "body": "{"title":"Up"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "POST",
-      },
-    ],
-    [
-      "/index.php/apps/openregister/api/registers?_extend[]=schemas&_extend[]=@self.stats",
-      {
-        "method": "GET",
-      },
-    ],
-  ],
-  "state": {
-    "registerItem": {
-      "created": "",
-      "groups": [],
-      "id": "srv",
-      "languages": [],
-      "quota": {
-        "bandwidth": null,
-        "groups": null,
-        "requests": null,
-        "storage": null,
-        "users": null,
-      },
-      "schemas": [],
-      "slug": "",
-      "source": "",
-      "tablePrefix": "",
-      "title": "Server",
-      "updated": "",
-      "usage": {
-        "bandwidth": 0,
-        "groups": 0,
-        "requests": 0,
-        "storage": 0,
-        "users": 0,
-      },
-    },
-  },
-}
-`;
-
-exports[`admin store requests golden register.uploadRegister([{"title":"Up"}]): ok text 1`] = `
-{
-  "logged": [],
-  "outcome": {
-    "cause": undefined,
-    "thrown": "Invalid response data",
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/registers/upload",
-      {
-        "body": "{"title":"Up"}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "POST",
-      },
-    ],
-  ],
-  "state": {},
-}
-`;
-
-exports[`admin store requests golden register.uploadRegister([{"title":"Up"}]): unreadable body 1`] = `
-{
-  "logged": [],
-  "outcome": {
-    "cause": undefined,
-    "thrown": "Unexpected token",
-  },
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/registers/upload",
-      {
-        "body": "{"title":"Up"}",
         "headers": {
           "Content-Type": "application/json",
           "requesttoken": "test-request-token",
@@ -4694,7 +4242,7 @@ exports[`admin store requests golden schema.getSchema(["x1",{"setItem":true}]): 
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/schemas/x1",
+      "/index.php/apps/openregister/api/v1/schemas/x1",
       {
         "method": "GET",
       },
@@ -4704,6 +4252,8 @@ exports[`admin store requests golden schema.getSchema(["x1",{"setItem":true}]): 
     "schemaItem": {
       "archive": {},
       "authorization": {},
+      "catalogue": null,
+      "classification": null,
       "configuration": {
         "allowFiles": false,
         "allowedTags": [],
@@ -4743,7 +4293,7 @@ exports[`admin store requests golden schema.getSchema(["x1",{"setItem":true}]): 
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/schemas/x1",
+      "/index.php/apps/openregister/api/v1/schemas/x1",
       {
         "method": "GET",
       },
@@ -4753,6 +4303,8 @@ exports[`admin store requests golden schema.getSchema(["x1",{"setItem":true}]): 
     "schemaItem": {
       "archive": {},
       "authorization": {},
+      "catalogue": null,
+      "classification": null,
       "configuration": {
         "allowFiles": false,
         "allowedTags": [],
@@ -4798,7 +4350,7 @@ exports[`admin store requests golden schema.getSchema(["x1",{"setItem":true}]): 
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/schemas/x1",
+      "/index.php/apps/openregister/api/v1/schemas/x1",
       {
         "method": "GET",
       },
@@ -4816,7 +4368,7 @@ exports[`admin store requests golden schema.getSchema(["x1",{"setItem":true}]): 
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/schemas/x1",
+      "/index.php/apps/openregister/api/v1/schemas/x1",
       {
         "method": "GET",
       },
@@ -4845,7 +4397,7 @@ exports[`admin store requests golden schema.getSchema(["x1",{"setItem":true}]): 
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/schemas/x1",
+      "/index.php/apps/openregister/api/v1/schemas/x1",
       {
         "method": "GET",
       },
@@ -4855,6 +4407,8 @@ exports[`admin store requests golden schema.getSchema(["x1",{"setItem":true}]): 
     "schemaItem": {
       "archive": {},
       "authorization": {},
+      "catalogue": null,
+      "classification": null,
       "configuration": {
         "allowFiles": false,
         "allowedTags": [],
@@ -4894,7 +4448,7 @@ exports[`admin store requests golden schema.getSchema(["x1",{"setItem":true}]): 
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/schemas/x1",
+      "/index.php/apps/openregister/api/v1/schemas/x1",
       {
         "method": "GET",
       },
@@ -4904,6 +4458,8 @@ exports[`admin store requests golden schema.getSchema(["x1",{"setItem":true}]): 
     "schemaItem": {
       "archive": {},
       "authorization": {},
+      "catalogue": null,
+      "classification": null,
       "configuration": {
         "allowFiles": false,
         "allowedTags": [],
@@ -4949,7 +4505,7 @@ exports[`admin store requests golden schema.getSchema(["x1",{"setItem":true}]): 
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/schemas/x1",
+      "/index.php/apps/openregister/api/v1/schemas/x1",
       {
         "method": "GET",
       },
@@ -4969,7 +4525,7 @@ exports[`admin store requests golden schema.getSchemaStats(["x1"]): 404 with err
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/schemas/x1/stats",
+      "/index.php/apps/openregister/api/v1/schemas/x1/stats",
       {
         "method": "GET",
       },
@@ -4987,7 +4543,7 @@ exports[`admin store requests golden schema.getSchemaStats(["x1"]): 500 without 
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/schemas/x1/stats",
+      "/index.php/apps/openregister/api/v1/schemas/x1/stats",
       {
         "method": "GET",
       },
@@ -5011,7 +4567,7 @@ exports[`admin store requests golden schema.getSchemaStats(["x1"]): network fail
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/schemas/x1/stats",
+      "/index.php/apps/openregister/api/v1/schemas/x1/stats",
       {
         "method": "GET",
       },
@@ -5029,7 +4585,7 @@ exports[`admin store requests golden schema.getSchemaStats(["x1"]): ok null 1`] 
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/schemas/x1/stats",
+      "/index.php/apps/openregister/api/v1/schemas/x1/stats",
       {
         "method": "GET",
       },
@@ -5056,7 +4612,7 @@ exports[`admin store requests golden schema.getSchemaStats(["x1"]): ok object 1`
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/schemas/x1/stats",
+      "/index.php/apps/openregister/api/v1/schemas/x1/stats",
       {
         "method": "GET",
       },
@@ -5074,7 +4630,7 @@ exports[`admin store requests golden schema.getSchemaStats(["x1"]): ok text 1`] 
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/schemas/x1/stats",
+      "/index.php/apps/openregister/api/v1/schemas/x1/stats",
       {
         "method": "GET",
       },
@@ -5098,7 +4654,7 @@ exports[`admin store requests golden schema.getSchemaStats(["x1"]): unreadable b
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/schemas/x1/stats",
+      "/index.php/apps/openregister/api/v1/schemas/x1/stats",
       {
         "method": "GET",
       },
@@ -5285,7 +4841,7 @@ exports[`admin store requests golden schema.uploadSchema([{"title":"Up"}]): 404 
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/schemas/upload",
+      "/index.php/apps/openregister/api/v1/schemas/upload",
       {
         "body": "{"title":"Up"}",
         "headers": {
@@ -5309,7 +4865,7 @@ exports[`admin store requests golden schema.uploadSchema([{"title":"Up"}]): 500 
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/schemas/upload",
+      "/index.php/apps/openregister/api/v1/schemas/upload",
       {
         "body": "{"title":"Up"}",
         "headers": {
@@ -5333,7 +4889,7 @@ exports[`admin store requests golden schema.uploadSchema([{"title":"Up"}]): netw
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/schemas/upload",
+      "/index.php/apps/openregister/api/v1/schemas/upload",
       {
         "body": "{"title":"Up"}",
         "headers": {
@@ -5357,7 +4913,7 @@ exports[`admin store requests golden schema.uploadSchema([{"title":"Up"}]): ok n
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/schemas/upload",
+      "/index.php/apps/openregister/api/v1/schemas/upload",
       {
         "body": "{"title":"Up"}",
         "headers": {
@@ -5380,6 +4936,8 @@ exports[`admin store requests golden schema.uploadSchema([{"title":"Up"}]): ok o
       "data": {
         "archive": {},
         "authorization": {},
+        "catalogue": null,
+        "classification": null,
         "configuration": {
           "allowFiles": false,
           "allowedTags": [],
@@ -5412,7 +4970,7 @@ exports[`admin store requests golden schema.uploadSchema([{"title":"Up"}]): ok o
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/schemas/upload",
+      "/index.php/apps/openregister/api/v1/schemas/upload",
       {
         "body": "{"title":"Up"}",
         "headers": {
@@ -5423,7 +4981,7 @@ exports[`admin store requests golden schema.uploadSchema([{"title":"Up"}]): ok o
       },
     ],
     [
-      "/index.php/apps/openregister/api/schemas",
+      "/index.php/apps/openregister/api/v1/schemas",
       {
         "method": "GET",
       },
@@ -5433,6 +4991,8 @@ exports[`admin store requests golden schema.uploadSchema([{"title":"Up"}]): ok o
     "schemaItem": {
       "archive": {},
       "authorization": {},
+      "catalogue": null,
+      "classification": null,
       "configuration": {
         "allowFiles": false,
         "allowedTags": [],
@@ -5473,7 +5033,7 @@ exports[`admin store requests golden schema.uploadSchema([{"title":"Up"}]): ok t
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/schemas/upload",
+      "/index.php/apps/openregister/api/v1/schemas/upload",
       {
         "body": "{"title":"Up"}",
         "headers": {
@@ -5497,7 +5057,7 @@ exports[`admin store requests golden schema.uploadSchema([{"title":"Up"}]): unre
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/schemas/upload",
+      "/index.php/apps/openregister/api/v1/schemas/upload",
       {
         "body": "{"title":"Up"}",
         "headers": {
@@ -5521,7 +5081,7 @@ exports[`admin store requests golden source.deleteSource([{"id":"x1","uuid":"u1"
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/sources/x1",
+      "/index.php/apps/openregister/api/v1/sources/x1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -5543,7 +5103,7 @@ exports[`admin store requests golden source.deleteSource([{"id":"x1","uuid":"u1"
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/sources/x1",
+      "/index.php/apps/openregister/api/v1/sources/x1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -5565,7 +5125,7 @@ exports[`admin store requests golden source.deleteSource([{"id":"x1","uuid":"u1"
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/sources/x1",
+      "/index.php/apps/openregister/api/v1/sources/x1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -5587,7 +5147,7 @@ exports[`admin store requests golden source.deleteSource([{"id":"x1","uuid":"u1"
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/sources/x1",
+      "/index.php/apps/openregister/api/v1/sources/x1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -5620,7 +5180,7 @@ exports[`admin store requests golden source.deleteSource([{"id":"x1","uuid":"u1"
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/sources/x1",
+      "/index.php/apps/openregister/api/v1/sources/x1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -5629,7 +5189,7 @@ exports[`admin store requests golden source.deleteSource([{"id":"x1","uuid":"u1"
       },
     ],
     [
-      "/index.php/apps/openregister/api/sources",
+      "/index.php/apps/openregister/api/v1/sources",
       {
         "method": "GET",
       },
@@ -5650,7 +5210,7 @@ exports[`admin store requests golden source.deleteSource([{"id":"x1","uuid":"u1"
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/sources/x1",
+      "/index.php/apps/openregister/api/v1/sources/x1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -5672,7 +5232,7 @@ exports[`admin store requests golden source.deleteSource([{"id":"x1","uuid":"u1"
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/sources/x1",
+      "/index.php/apps/openregister/api/v1/sources/x1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -5695,7 +5255,7 @@ exports[`admin store requests golden source.getSource(["x1"]): 404 with error 1`
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/sources/x1",
+      "/index.php/apps/openregister/api/v1/sources/x1",
       {
         "method": "GET",
       },
@@ -5724,7 +5284,7 @@ exports[`admin store requests golden source.getSource(["x1"]): 500 without error
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/sources/x1",
+      "/index.php/apps/openregister/api/v1/sources/x1",
       {
         "method": "GET",
       },
@@ -5759,7 +5319,7 @@ exports[`admin store requests golden source.getSource(["x1"]): network failure 1
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/sources/x1",
+      "/index.php/apps/openregister/api/v1/sources/x1",
       {
         "method": "GET",
       },
@@ -5777,7 +5337,7 @@ exports[`admin store requests golden source.getSource(["x1"]): ok null 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/sources/x1",
+      "/index.php/apps/openregister/api/v1/sources/x1",
       {
         "method": "GET",
       },
@@ -5806,7 +5366,7 @@ exports[`admin store requests golden source.getSource(["x1"]): ok object 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/sources/x1",
+      "/index.php/apps/openregister/api/v1/sources/x1",
       {
         "method": "GET",
       },
@@ -5835,7 +5395,7 @@ exports[`admin store requests golden source.getSource(["x1"]): ok text 1`] = `
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/sources/x1",
+      "/index.php/apps/openregister/api/v1/sources/x1",
       {
         "method": "GET",
       },
@@ -5870,7 +5430,7 @@ exports[`admin store requests golden source.getSource(["x1"]): unreadable body 1
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/sources/x1",
+      "/index.php/apps/openregister/api/v1/sources/x1",
       {
         "method": "GET",
       },
@@ -5889,7 +5449,7 @@ exports[`admin store requests golden source.saveSource([{"id":"x1","uuid":"u1","
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/sources/x1",
+      "/index.php/apps/openregister/api/v1/sources/x1",
       {
         "body": "{"id":"x1","uuid":"u1","title":"Item","created":"c","updated":"2026-01-01T00:00:00.000Z","usage":3,"owner":"o","active":""}",
         "headers": {
@@ -5913,7 +5473,7 @@ exports[`admin store requests golden source.saveSource([{"id":"x1","uuid":"u1","
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/sources/x1",
+      "/index.php/apps/openregister/api/v1/sources/x1",
       {
         "body": "{"id":"x1","uuid":"u1","title":"Item","created":"c","updated":"2026-01-01T00:00:00.000Z","usage":3,"owner":"o","active":""}",
         "headers": {
@@ -5937,7 +5497,7 @@ exports[`admin store requests golden source.saveSource([{"id":"x1","uuid":"u1","
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/sources/x1",
+      "/index.php/apps/openregister/api/v1/sources/x1",
       {
         "body": "{"id":"x1","uuid":"u1","title":"Item","created":"c","updated":"2026-01-01T00:00:00.000Z","usage":3,"owner":"o","active":""}",
         "headers": {
@@ -5961,7 +5521,7 @@ exports[`admin store requests golden source.saveSource([{"id":"x1","uuid":"u1","
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/sources/x1",
+      "/index.php/apps/openregister/api/v1/sources/x1",
       {
         "body": "{"id":"x1","uuid":"u1","title":"Item","created":"c","updated":"2026-01-01T00:00:00.000Z","usage":3,"owner":"o","active":""}",
         "headers": {
@@ -5996,7 +5556,7 @@ exports[`admin store requests golden source.saveSource([{"id":"x1","uuid":"u1","
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/sources/x1",
+      "/index.php/apps/openregister/api/v1/sources/x1",
       {
         "body": "{"id":"x1","uuid":"u1","title":"Item","created":"c","updated":"2026-01-01T00:00:00.000Z","usage":3,"owner":"o","active":""}",
         "headers": {
@@ -6007,7 +5567,7 @@ exports[`admin store requests golden source.saveSource([{"id":"x1","uuid":"u1","
       },
     ],
     [
-      "/index.php/apps/openregister/api/sources",
+      "/index.php/apps/openregister/api/v1/sources",
       {
         "method": "GET",
       },
@@ -6037,7 +5597,7 @@ exports[`admin store requests golden source.saveSource([{"id":"x1","uuid":"u1","
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/sources/x1",
+      "/index.php/apps/openregister/api/v1/sources/x1",
       {
         "body": "{"id":"x1","uuid":"u1","title":"Item","created":"c","updated":"2026-01-01T00:00:00.000Z","usage":3,"owner":"o","active":""}",
         "headers": {
@@ -6061,7 +5621,7 @@ exports[`admin store requests golden source.saveSource([{"id":"x1","uuid":"u1","
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/sources/x1",
+      "/index.php/apps/openregister/api/v1/sources/x1",
       {
         "body": "{"id":"x1","uuid":"u1","title":"Item","created":"c","updated":"2026-01-01T00:00:00.000Z","usage":3,"owner":"o","active":""}",
         "headers": {

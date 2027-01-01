@@ -49,10 +49,15 @@ class RecentLensLookupCallSitesTest extends TestCase {
 	 * @var array<string, array<int, string>>
 	 */
 	private const OPENED = [
-		'lib/Controller/ObjectsController.php' => ['foundForShow'],
+		// rowWithoutRules is grantedOnThisRecord's read, foundForShow's grant fallback: the same person opening the record.
+		'lib/Controller/ObjectsController.php' => ['foundForShow', 'rowWithoutRules'],
 		'lib/Controller/TmloController.php' => ['exportSingle'],
 		'lib/Controller/ObjectShareLinkController.php' => ['show'],
-		'lib/Service/CaseTokenService.php' => ['resolve'],
+		// pdfDownload is show's download step (split out in #15218).
+		'lib/Controller/RecordPdfController.php' => ['pdfDownload'],
+		// forTarget is RecordPdfController::show's download step once it moved to its own class in #16549.
+		// readPublic is resolve's read of the token's object (split out for unit size).
+		'lib/Service/CaseTokenService.php' => ['readPublic'],
 		'lib/Service/ObjectServiceMapperAdapter.php' => ['find'],
 	];
 
@@ -62,16 +67,23 @@ class RecentLensLookupCallSitesTest extends TestCase {
 	 * @var array<string, array<int, string>>
 	 */
 	private const NOT_OBJECT_SERVICE = [
-		'lib/BackgroundJob/SharerAccessSweepJob.php' => ['objectOf'],
-		'lib/Controller/ContentReportController.php' => ['create'],
+		'lib/BackgroundJob/OriginalRetentionJob.php' => ['objectOf'],
+		'lib/BackgroundJob/Support/SharerViewSource.php' => ['objectOf'],
+		'lib/Controller/Support/BreakGlassTargets.php' => ['find'],
+		// filingFor is create's object read (split out in #15066); $objects is the MagicObjectFinderInterface.
+		'lib/Controller/ContentReportController.php' => ['filingFor'],
 		'lib/Service/Portal/PortalPartyResolver.php' => ['resolveFromObject'],
 		'lib/Service/Object/SaveObject/InverseRelations.php' => ['relatedObject'],
 		'lib/Service/Edepot/MdtoContainment.php' => ['nameOf'],
 		'lib/Service/Object/SaveObject/InverseWriteBack.php' => ['writeToTarget'],
+		'lib/Service/Object/ObjectActivityAudit.php' => ['record'],
+		// The read in referencedData is check's read of the referenced object (split out for unit size); $objects is the MagicMapperInterface.
+		'lib/Service/Object/ClassificationFloorCheck.php' => ['referencedData'],
+		'lib/Service/Integration/ContactCasesReader.php' => ['read'],
 	];
 
 	/**
-	 * Lookups whose `fn ()` sits on the line after `WriteCause::asLookup(`.
+	 * Lookups whose `fn ()` sits on the line after `(new WriteCause())->asLookup(`.
 	 *
 	 * Keyed by file, valued by the enclosing method. A listed call still has to
 	 * be wrapped in the lookup: being listed decides nothing by itself.
@@ -79,7 +91,9 @@ class RecentLensLookupCallSitesTest extends TestCase {
 	 * @var array<string, array<int, string>>
 	 */
 	private const WRAPPED_LOOKUPS = [
-		'lib/Files/Controller/FilesController.php' => ['objectUnderReadCheck'],
+		'lib/Controller/ObjectsController.php' => ['readableObject'],
+		'lib/Files/Controller/FilesController.php' => ['lookUpRouted'],
+		'lib/Service/Credential/CredentialLookup.php' => ['find'],
 	];
 
 	/**
@@ -89,7 +103,7 @@ class RecentLensLookupCallSitesTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		WriteCause::reset();
+		(new WriteCause())->reset();
 	}//end setUp()
 
 	/**
@@ -102,7 +116,7 @@ class RecentLensLookupCallSitesTest extends TestCase {
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('find')->willReturnCallback(
 			function () use (&$seen): ObjectEntity {
-				$seen[] = WriteCause::current()['cause'];
+				$seen[] = (new WriteCause())->current()['cause'];
 				return new ObjectEntity();
 			}
 		);
@@ -117,7 +131,7 @@ class RecentLensLookupCallSitesTest extends TestCase {
 		$access->readable(register: 'zaken', schema: 'zaak', id: 'a');
 
 		$this->assertSame([WriteCause::LOOKUP], $seen);
-		$this->assertSame(WriteCause::PERSON, WriteCause::current()['cause'], 'the frame closes after the read');
+		$this->assertSame(WriteCause::PERSON, (new WriteCause())->current()['cause'], 'the frame closes after the read');
 	}//end testTheRelationsTabReadIsALookup()
 
 	/**
@@ -131,7 +145,7 @@ class RecentLensLookupCallSitesTest extends TestCase {
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('find')->willReturnCallback(
 			function () use (&$seen): ObjectEntity {
-				$seen[] = WriteCause::current()['cause'];
+				$seen[] = (new WriteCause())->current()['cause'];
 				return new ObjectEntity();
 			}
 		);
@@ -141,7 +155,7 @@ class RecentLensLookupCallSitesTest extends TestCase {
 			dsarService: $this->createMock(DsarService::class)
 		);
 		$accessor->load(caseUuid: 'case-1');
-		WriteCause::runAs(
+		(new WriteCause())->runAs(
 			frame: new CauseFrame(cause: WriteCause::SCHEDULED, run: 'sweep-1'),
 			operation: static fn () => $accessor->load(caseUuid: 'case-1')
 		);
@@ -152,7 +166,8 @@ class RecentLensLookupCallSitesTest extends TestCase {
 	/**
 	 * Every `ObjectService::find()` in lib/ has a decision.
 	 *
-	 * Either it is a lookup (`WriteCause::asLookup`), or it writes no audit
+	 * Either it is a lookup (`(new WriteCause())->asLookup`, or `asLookup` on the
+	 * Kernel LookupReadInterface outside Core), or it writes no audit
 	 * row (`_audit: false`, or `audit: false` in its ObjectFindOptions), or it
 	 * is one of the listed opens. A new internal
 	 * read that is none of these would put objects in people's recent lists
@@ -184,12 +199,12 @@ class RecentLensLookupCallSitesTest extends TestCase {
 				$method = $this->enclosingMethod(source: $source, offset: $offset);
 				$prefix = substr($source, max(0, $offset - 40), min(40, $offset));
 
-				if (str_contains($prefix, 'WriteCause::asLookup(fn () => ') === true
+				if (str_contains($prefix, 'asLookup(fn () => ') === true
 					|| $this->skipsTheAuditRow(call: $call) === true
 					|| in_array($method, (self::OPENED[$relative] ?? []), true) === true
 					|| in_array($method, (self::NOT_OBJECT_SERVICE[$relative] ?? []), true) === true
 					|| (in_array($method, (self::WRAPPED_LOOKUPS[$relative] ?? []), true) === true
-					&& preg_match('/WriteCause::asLookup\(\s+fn \(\) => $/', $prefix) === 1)
+					&& preg_match('/WriteCause\(\)\)->asLookup\(\s+fn \(\) => $/', $prefix) === 1)
 				) {
 					continue;
 				}

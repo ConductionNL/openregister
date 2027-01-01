@@ -1,4 +1,4 @@
-/**
+/*!
  * The settings text field: its label points at the field, the hint sits
  * under it, and the value, attributes and listeners reach the NcTextField.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { mount } from '@vue/test-utils'
 import { h } from 'vue'
 import SettingsTextField from './SettingsTextField.vue'
@@ -19,15 +20,20 @@ jest.mock('@nextcloud/vue', () => {
 			props: ['modelValue'],
 			emits: ['update:modelValue'],
 			setup(props, { attrs, slots }) {
-				return () => render('div', { class: 'nc-text-field' }, [
-					render('input', {
-						...attrs,
-						value: props.modelValue,
-					}),
-					slots['trailing-button-icon']
-						? render('span', { class: 'trailing' }, slots['trailing-button-icon']())
-						: null,
-				])
+				return () =>
+					render('div', { class: 'nc-text-field' }, [
+						render('input', {
+							...attrs,
+							value: props.modelValue,
+						}),
+						slots['trailing-button-icon']
+							? render(
+									'span',
+									{ class: 'trailing' },
+									slots['trailing-button-icon'](),
+								)
+							: null,
+					])
 			},
 		},
 	}
@@ -42,7 +48,12 @@ jest.mock('@nextcloud/vue', () => {
  */
 function mountField(attrs = {}, slots = {}) {
 	return mount(SettingsTextField, {
-		props: { id: 'presidio-endpoint', label: 'Endpoint', hint: 'The URL', ...attrs },
+		props: {
+			id: 'presidio-endpoint',
+			label: 'Endpoint',
+			hint: 'The URL',
+			...attrs,
+		},
 		slots,
 	})
 }

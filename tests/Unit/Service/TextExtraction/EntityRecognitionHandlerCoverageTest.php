@@ -41,6 +41,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use ReflectionMethod;
+use ReflectionProperty;
 use OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeCall;
 use OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeDialect;
 use OCA\OpenRegister\Files\Service\TextExtraction\ChunkEntityScan;
@@ -102,7 +103,7 @@ class EntityRecognitionHandlerCoverageTest extends TestCase {
 			),
 			backends: new EntityRecognitionBackends(
 				settingsService: $this->settingsService,
-				anonymisationBackendService: $this->anonymisationBackendService
+				anonymiser: $this->anonymisationBackendService
 			),
 			logger: $this->logger
 		);
@@ -148,6 +149,24 @@ class EntityRecognitionHandlerCoverageTest extends TestCase {
 	 * @return mixed
 	 */
 	private function invokePrivate(string $methodName, array $args): mixed {
+		// Collaborators the handler builds in its constructor own these methods now.
+		$moved = [
+			'postAnalyzeRequest' => ['analyzeClient', 'post'],
+			'buildAnalyzeRequestBody' => ['analyzeMapping', 'requestBody'],
+			'convertApiResultsToEntities' => ['analyzeMapping', 'entities'],
+			'mapToPresidioEntityTypes' => ['analyzeMapping', 'mapToPresidioEntityTypes'],
+			'mapFromPresidioEntityType' => ['analyzeMapping', 'typeFromBackend'],
+			'findOrCreateEntity' => ['entityStore', 'findOrCreate'],
+		];
+		if (isset($moved[$methodName]) === true) {
+			$holder = new ReflectionProperty(EntityRecognitionHandler::class, $moved[$methodName][0]);
+			$holder->setAccessible(true);
+			$target = $holder->getValue($this->handler);
+			$method = new ReflectionMethod($target, $moved[$methodName][1]);
+			$method->setAccessible(true);
+			return $method->invokeArgs($target, $args);
+		}
+
 		$ref = new ReflectionMethod(EntityRecognitionHandler::class, $methodName);
 		$ref->setAccessible(true);
 
@@ -251,6 +270,13 @@ class EntityRecognitionHandlerCoverageTest extends TestCase {
 		$expr->method('eq')->willReturn('condition');
 		$this->db->method('getQueryBuilder')->willReturn($qb);
 
+		$failures = [];
+		$this->logger->method('error')->willReturnCallback(
+			function (string $message, array $context) use (&$failures): void {
+				$failures[] = $context;
+			}
+		);
+
 		$callCount = 0;
 		$this->entityMapper->method('findEntitiesPublic')
 			->willThrowException(new DoesNotExistException('not found'));
@@ -301,6 +327,40 @@ class EntityRecognitionHandlerCoverageTest extends TestCase {
 		// First entity failed, second succeeded.
 		$this->assertEquals(1, $result['entities_found']);
 		$this->assertEquals(1, $result['relations_created']);
+
+		// The failure log names the chunk, the type and the value, then the error.
+		$this->assertCount(1, $failures);
+		$this->assertSame(['file', 'line', 'chunk_id', 'type', 'value', 'error'], array_keys($failures[0]));
+		$this->assertSame([10, 'EMAIL', 'email@test.com', 'DB insert failure'], [$failures[0]['chunk_id'], $failures[0]['type'], $failures[0]['value'], $failures[0]['error']]);
+	}
+
+	/**
+	 * A stored entity of the same type and value is reused: its timestamp is touched, nothing new is inserted.
+	 *
+	 * @return void
+	 */
+	public function testFindOrCreateEntityReusesTheStoredEntity(): void {
+		$existing = new GdprEntity();
+		$qb = $this->createMock(\OCP\DB\QueryBuilder\IQueryBuilder::class);
+		$expr = $this->createMock(\OCP\DB\QueryBuilder\IExpressionBuilder::class);
+		foreach (['select', 'from', 'where', 'setMaxResults'] as $chained) {
+			$qb->method($chained)->willReturnSelf();
+		}
+
+		$qb->expects($this->exactly(2))->method('andWhere')->willReturnSelf();
+		$qb->method('expr')->willReturn($expr);
+		$qb->method('createNamedParameter')->willReturn('param');
+		$expr->method('eq')->willReturn('condition');
+		$expr->expects($this->once())->method('isNull')->with('organisation')->willReturn('no-organisation');
+		$this->db->method('getQueryBuilder')->willReturn($qb);
+		$this->entityMapper->method('findEntitiesPublic')->willReturn([$existing]);
+		$this->entityMapper->expects($this->once())->method('update')->with($existing);
+		$this->entityMapper->expects($this->never())->method('insert');
+
+		$found = $this->invokePrivate('findOrCreateEntity', [['type' => 'EMAIL', 'value' => ' a@b.nl '], null]);
+
+		$this->assertSame($existing, $found);
+		$this->assertNotNull($existing->getUpdatedAt());
 	}
 
 	/**
@@ -972,6 +1032,8 @@ class EntityRecognitionHandlerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testDetectEntitiesUnknownMethodFallsBackToRegex(): void {
+		// The backend resolves an unknown method to the effective one, here regex.
+		$this->anonymisationBackendService->method('effectiveMethod')->willReturn('regex');
 		// Since resolveMethod() was added, unknown methods fall back to regex
 		// (via AnonymisationBackendService fallback) instead of throwing.
 		// "Some text" has no PII patterns → empty result.
@@ -986,8 +1048,7 @@ class EntityRecognitionHandlerCoverageTest extends TestCase {
 	public function testDetectEntitiesUnknownMethodThrows(): void {
 		// resolveMethod delegates unknown methods to AnonymisationBackendService.
 		// Return a BackendState that echoes the unknown method so detectEntities throws.
-		$this->anonymisationBackendService->method('getState')
-			->willReturn(new BackendState(false, 'foobar', 'foobar', []));
+		$this->anonymisationBackendService->method('effectiveMethod')->willReturn('foobar');
 
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('Unknown detection method: foobar');
@@ -1008,7 +1069,7 @@ class EntityRecognitionHandlerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetRegexPatternsReturnsThreePatterns(): void {
-		$patterns = $this->invokePrivate('getRegexPatterns', []);
+		$patterns = (new \OCA\OpenRegister\Files\Service\TextExtraction\RegexEntityDetector())->patterns();
 
 		$this->assertCount(3, $patterns);
 

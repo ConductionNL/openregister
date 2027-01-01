@@ -27,7 +27,7 @@ use DateTime;
 use JsonSerializable;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailFieldTypes;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm;
-use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecordInterface;
+use OCA\OpenRegister\Kernel\Contracts\AuditRecordInterface;
 use OCP\AppFramework\Db\Entity;
 
 /**
@@ -57,7 +57,6 @@ use OCP\AppFramework\Db\Entity;
  * @method void setSchemaUuid(?string $schemaUuid)
  * @method string|null getAction()
  * @method void setAction(?string $action)
- * @method array|null getChanged()
  * @method void setChanged(?array $changed)
  * @method string|null getUser()
  * @method void setUser(?string $user)
@@ -93,6 +92,7 @@ use OCP\AppFramework\Db\Entity;
  * @method string|null getCause()
  * @method void setCause(?string $cause)
  * @method string|null getCauseRun()
+ * @method int|null getId()
  * @method void setCauseRun(?string $causeRun)
  * @method void setFlowRun(?string $flowRun)
  * @method string|null getFlowNode()
@@ -103,8 +103,18 @@ use OCP\AppFramework\Db\Entity;
  * @method void setPurpose(?string $purpose)
  * @method string|null getConsumer()
  * @method void setConsumer(?string $consumer)
+ * @method string|null getTriggerObject()
+ * @method void setTriggerObject(?string $triggerObject)
+ * @method string|null getRuleDigest()
+ * @method void setRuleDigest(?string $ruleDigest)
+ * @method string|null getRuleVersion()
+ * @method void setRuleVersion(?string $ruleVersion)
+ * @method string|null getCategory()
+ * @method void setCategory(?string $category)
  * @method string|null getProcessingActivityId()
  * @method void setProcessingActivityId(?string $processingActivityId)
+ * @method string|null getImportJobId()
+ * @method void setImportJobId(?string $importJobId)
  * @method string|null getVersion()
  * @method void setVersion(?string $version)
  *
@@ -493,12 +503,66 @@ class AuditTrail extends Entity implements JsonSerializable, AuditRecordInterfac
 	protected ?string $consumer = null;
 
 	/**
+	 * The uuid of the object whose delete caused this entry, for a cascade
+	 * delete, a cleared reference or a defaulted reference.
+	 *
+	 * A projection of `changed` (the cascade context's or the integrity entry's
+	 * `triggerObject`), written in the same insert so the dependants of a delete
+	 * are one indexed lookup instead of a scan of the JSON column. It is NOT in
+	 * the sealed form: `changed` already carries the value and is sealed, so no
+	 * chain is re-sealed and no stored hash changes (openregister ADR-003).
+	 * Null on every other entry and on rows written before the column existed.
+	 *
+	 * @var string|null
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-the-cascade-evidence-is-findable-and-lasts-as-long-as-the-recovery-window
+	 */
+	protected ?string $triggerObject = null;
+
+	/**
+	 * The SHA-256 of the canonical JSON of the read rule that let the reader see the object.
+	 *
+	 * Set on a `read` entry only, and only when a rule mediated the read; null for an
+	 * administrator, the object's owner, a schema without read rules, and every entry
+	 * written before the column existed. Sealed when set; left out of the sealed form
+	 * when null, so older entries hash exactly as they did.
+	 *
+	 * @var string|null
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
+	 */
+	protected ?string $ruleDigest = null;
+
+	/**
+	 * The schema version the rule in {@see $ruleDigest} belonged to.
+	 *
+	 * @var string|null
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
+	 */
+	protected ?string $ruleVersion = null;
+
+	/**
+	 * Which history the row belongs to: `domain` or `administrative`
+	 * ({@see \OCA\OpenRegister\Kernel\Contracts\AuditCategory}).
+	 *
+	 * ⚠️ DELIBERATELY OUTSIDE the canonical JSON, like `purpose` and
+	 * `consumer`: it is derived from the sealed `action`, and adding it to
+	 * jsonSerialize() would change the canonical form of every row ever
+	 * written. The migration backfills it by action without touching the
+	 * chain (history-schema-and-settings-edits-audited, REQ-HSA-011).
+	 *
+	 * @var string|null
+	 */
+	protected ?string $category = null;
+
+	/**
 	 * Constructor for the AuditTrail class
 	 *
 	 * Sets up field types for all properties
 	 */
 	public function __construct() {
-		foreach (AuditTrailFieldTypes::TYPES as $fieldName => $type) {
+		foreach (AuditTrailFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()
@@ -567,6 +631,7 @@ class AuditTrail extends Entity implements JsonSerializable, AuditRecordInterfac
 	 *     flowStep: int|null
 	 * }
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return (new AuditTrailSealedForm())->serialise(values: get_object_vars($this));
 	}//end jsonSerialize()
@@ -581,7 +646,7 @@ class AuditTrail extends Entity implements JsonSerializable, AuditRecordInterfac
 	 */
 	public function __toString(): string {
 		if ($this->isFilled(value: $this->uuid) === true) {
-			return $this->uuid;
+			return (string) $this->uuid;
 		}
 
 		if ($this->isFilled(value: $this->action) === true) {
@@ -594,6 +659,38 @@ class AuditTrail extends Entity implements JsonSerializable, AuditRecordInterfac
 
 		return 'Audit Trail';
 	}//end __toString()
+
+	/**
+	 * Stamp the register and schema of the object the row is about.
+	 *
+	 * An object keeps its register and schema ids as strings; the row stores them as integers.
+	 *
+	 * @param string|null $register The object's register id.
+	 * @param string|null $schema   The object's schema id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
+	 */
+	public function stampObjectScope(?string $register, ?string $schema): void {
+		$this->setRegister(self::columnId(id: $register));
+		$this->setSchema(self::columnId(id: $schema));
+	}//end stampObjectScope()
+
+	/**
+	 * An object's string id as the integer the row's column holds, null stays null.
+	 *
+	 * @param string|null $id The id.
+	 *
+	 * @return int|null
+	 */
+	private static function columnId(?string $id): ?int {
+		if ($id === null) {
+			return null;
+		}
+
+		return (int) $id;
+	}//end columnId()
 
 	/**
 	 * Whether a string field holds a non-empty value.

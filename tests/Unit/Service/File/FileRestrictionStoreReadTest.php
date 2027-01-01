@@ -25,15 +25,17 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins how stored restriction rows are read back, and how one is removed.
  *
- * @covers \OCA\OpenRegister\Files\Service\File\FileRestrictionStore
- *
  * @spec openspec/specs/file-actions/spec.md#requirement-a-file-in-an-objects-folder-can-carry-a-read-restriction-req-pfrr-001
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\FileRestrictionStore::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FileRestrictionStoreReadTest extends TestCase {
 
 	/**

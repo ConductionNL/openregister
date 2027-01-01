@@ -94,6 +94,7 @@ class NotificationService implements NotificationServiceInterface {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
+	#[\Override]
 	public function notifyConfigurationUpdate(ConfigurationInterface $configuration): int {
 		// Log start of notification process for monitoring.
 		$this->logger->info(
@@ -120,7 +121,7 @@ class NotificationService implements NotificationServiceInterface {
 	private function notifyRecipients(ConfigurationInterface $configuration): int {
 		$notificationCount = 0;
 		foreach ($this->recipientsOf(configuration: $configuration) as $userId) {
-			$notificationCount += $this->trySendUpdateNotification(userId: $userId, configuration: $configuration);
+			$notificationCount += $this->trySendUpdateNotification(userId: (string) $userId, configuration: $configuration);
 		}
 
 		return $notificationCount;
@@ -253,6 +254,7 @@ class NotificationService implements NotificationServiceInterface {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
+	#[\Override]
 	public function markConfigurationUpdated(ConfigurationInterface $configuration): void {
 		$notification = $this->notificationManager->createNotification();
 

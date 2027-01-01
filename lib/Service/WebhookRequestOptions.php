@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use Closure;
-use OCA\OpenRegister\Db\Support\SecretAtRest;
+use OCA\OpenRegister\Db\Support\SealedSecret;
 use OCA\OpenRegister\Db\Webhook;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
@@ -39,6 +39,14 @@ use RuntimeException;
  * @spec openspec/specs/notificatie-engine/spec.md
  */
 final class WebhookRequestOptions {
+
+	/**
+	 * The headers every delivery carries unless the webhook overrides them.
+	 */
+	private const DEFAULT_HEADERS = [
+		'Content-Type' => 'application/json',
+		'User-Agent' => 'OpenRegister-Webhooks/1.0',
+	];
 
 	/**
 	 * Constructor.
@@ -67,16 +75,10 @@ final class WebhookRequestOptions {
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function headers(array $payload): array {
-		$headers = array_merge(
-			[
-				'Content-Type' => 'application/json',
-				'User-Agent' => 'OpenRegister-Webhooks/1.0',
-			],
-			$this->webhook->getHeadersArray()
-		);
+		$headers = array_merge(self::DEFAULT_HEADERS, $this->webhook->getHeadersArray());
 
 		$secret = $this->webhook->getSecret();
-		if (SecretAtRest::isSealed(value: $secret) === true) {
+		if (SealedSecret::isSealed(value: $secret) === true) {
 			// A secret the instance cannot decrypt must not become an unsigned delivery.
 			throw new RuntimeException('The webhook signing secret cannot be decrypted; the delivery is not sent.');
 		}
@@ -112,9 +114,10 @@ final class WebhookRequestOptions {
 	}//end timeouts()
 
 	/**
-	 * The per-request redirect policy: the shared client's default (max, strict,
-	 * protocols) with every redirect target passed to the given check, so it can
-	 * honour this hook's allowPrivate flag.
+	 * The per-request redirect policy of a hook that follows redirects (only one
+	 * an administrator opted into private targets; every other delivery follows
+	 * none): max, strict, protocols, with every redirect target passed to the
+	 * given check.
 	 *
 	 * @param Closure(string): void $assertSafe Throws when a redirect target is not allowed.
 	 *

@@ -23,9 +23,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object\SaveObject;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\DerivedTranslationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExpiryRequestInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SourceLanguagesInterface;
 use OCA\OpenRegister\Service\FieldEncryptionHandler;
-use OCA\OpenRegister\Service\Object\TranslationHandler;
+use OCA\OpenRegister\Service\Object\TranslationHandlerInterface;
 
 /**
  * The handlers that transform stored values: translations and field encryption.
@@ -36,18 +37,20 @@ final class SaveObjectValueHandlers {
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param TranslationHandler           $translationHandler           Handler for translation operations.
-	 * @param SourceLanguagesInterface     $translationProjectionService Resolves a translatable property's source language.
-	 * @param DerivedTranslationsInterface $translationStatusService     Marks the translations derived from a changed source value.
-	 * @param ?FieldEncryptionHandler      $fieldEncryptionHandler       Field-level encryption handler.
+	 * @param TranslationHandlerInterface           $translationHandler           Handler for translation operations.
+	 * @param SourceLanguagesInterface     $sourceLanguages              Resolves a translatable property's source language.
+	 * @param DerivedTranslationsInterface $translationStatus            Marks the translations derived from a changed source value.
+	 * @param ?FieldEncryptionHandler      $fieldEncryption              Field-level encryption handler.
+	 * @param ?ExpiryRequestInterface      $expiry                       Stamps a requested expiry where the schema declares one.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	public function __construct(
-		public readonly TranslationHandler $translationHandler,
-		public readonly SourceLanguagesInterface $translationProjectionService,
-		public readonly DerivedTranslationsInterface $translationStatusService,
-		public readonly ?FieldEncryptionHandler $fieldEncryptionHandler = null,
+		public readonly TranslationHandlerInterface $translationHandler,
+		public readonly SourceLanguagesInterface $sourceLanguages,
+		public readonly DerivedTranslationsInterface $translationStatus,
+		public readonly ?FieldEncryptionHandler $fieldEncryption = null,
+		public readonly ?ExpiryRequestInterface $expiry = null,
 	) {
 	}//end __construct()
 }//end class

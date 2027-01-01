@@ -24,25 +24,26 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
-use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface;
 use OCA\OpenRegister\Service\Configuration\AppImportJobRecorder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\Configuration\FinishedImportJob;
 
-/**
- * @covers \OCA\OpenRegister\Service\Configuration\AppImportJobRecorder
- * @uses \OCA\OpenRegister\Service\Configuration\FinishedImportJob
- */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\AppImportJobRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\FinishedImportJob::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class AppImportJobRecorderTest extends TestCase {
 	/**
 	 * Audit trail mapper double.
 	 *
-	 * @var AuditTrailMapper&MockObject
+	 * @var AuditRecorderInterface&MockObject
 	 */
-	private AuditTrailMapper&MockObject $auditTrailMapper;
+	private AuditRecorderInterface&MockObject $auditTrailMapper;
 
 	/**
 	 * In-memory app config values, key => value, for the openregister app.
@@ -83,7 +84,7 @@ class AppImportJobRecorderTest extends TestCase {
 		$this->config = [];
 		$this->scope = null;
 
-		$this->auditTrailMapper = $this->createMock(AuditTrailMapper::class);
+		$this->auditTrailMapper = $this->createMock(AuditRecorderInterface::class);
 		$this->auditTrailMapper->method('getRequestImportJobId')->willReturnCallback(fn (): ?string => $this->scope);
 		$this->auditTrailMapper->method('setRequestImportJobId')->willReturnCallback(
 			function (?string $importJobId): void {
@@ -148,6 +149,8 @@ class AppImportJobRecorderTest extends TestCase {
 	/**
 	 * Without an outer import, end() clears the stamp.
 	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-a-failing-import-does-not-leak-its-stamp
+	 *
 	 * @return void
 	 */
 	public function testEndClearsTheStampWhenNoImportWasOuter(): void {
@@ -161,6 +164,8 @@ class AppImportJobRecorderTest extends TestCase {
 
 	/**
 	 * A job that created objects is recorded under its app id.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-a-first-demo-import-is-recorded
 	 *
 	 * @return void
 	 */
@@ -180,6 +185,8 @@ class AppImportJobRecorderTest extends TestCase {
 	/**
 	 * A job that created nothing is not recorded, so re-imports do not grow the list.
 	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-a-re-import-that-only-updates-is-not-recorded
+	 *
 	 * @return void
 	 */
 	public function testRecordSkipsAJobThatCreatedNothing(): void {
@@ -192,6 +199,8 @@ class AppImportJobRecorderTest extends TestCase {
 
 	/**
 	 * Objects written but nothing traced means the audit trail is off, and it is said.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-an-untraceable-import-says-so
 	 *
 	 * @return void
 	 */

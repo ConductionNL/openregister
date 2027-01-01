@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\PresencePushInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\ObjectWritePushInterface;
 
 /**
@@ -41,5 +42,7 @@ final class PlatformListenerBindings {
 	 */
 	public const BINDINGS = [
 		ObjectWritePushInterface::class => NotifyPushListener::class,
+		PresencePushInterface::class    => NotifyPushListener::class,
+		NotifyPushBatchInterface::class => NotifyPushBatch::class,
 	];
 }//end class

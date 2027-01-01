@@ -27,16 +27,17 @@ use OCA\OpenRegister\Service\ApiVersion\ApiVersionNegotiation;
 use OCA\OpenRegister\Service\ApiVersion\ApiVersionNegotiator;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\ApiVersion\ApiVersionNegotiator
- * @covers \OCA\OpenRegister\Service\ApiVersion\ApiVersionNegotiation
- * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersion
- * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersionCatalogue
- * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersionLifecycle
- */
+#[CoversClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionNegotiator::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionNegotiation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionLifecycle::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionField::class)]
 class ApiVersionNegotiatorTest extends TestCase {
 
 	/**
@@ -198,4 +199,17 @@ class ApiVersionNegotiatorTest extends TestCase {
 		$this->assertFalse($outcome->version->isServed());
 		$this->assertSame(['2'], $negotiator->acceptableIdentifiers());
 	}//end testAWithdrawnVersionResolvesSoTheRefusalCanNameItsSuccessor()
+
+	/**
+	 * The negotiation reports the identifier the caller named, and null when it named none.
+	 *
+	 * @return void
+	 */
+	public function testTheRequestedIdentifierIsReportedAsNamed(): void {
+		$named = new ApiVersionNegotiation('9', null, ApiVersionNegotiation::SOURCE_HEADER);
+		$none  = new ApiVersionNegotiation(null, null, ApiVersionNegotiation::SOURCE_DEFAULT);
+
+		$this->assertSame('9', $named->requestedIdentifier());
+		$this->assertNull($none->requestedIdentifier());
+	}//end testTheRequestedIdentifierIsReportedAsNamed()
 }//end class

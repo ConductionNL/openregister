@@ -47,6 +47,7 @@ class Version1Date20260502120000 extends SimpleMigrationStep {
 	 *
 	 * @return null|ISchemaWrapper
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
@@ -61,21 +62,11 @@ class Version1Date20260502120000 extends SimpleMigrationStep {
 		$table = $schema->getTable(tableName: 'openregister_audit_trails');
 
 		if ($table->hasColumn(name: 'import_job_id') === false) {
-			$table->addColumn(
-				name: 'import_job_id',
-				typeName: Types::STRING,
-				options: [
-					'notnull' => false,
-					'length' => 36,
-				]
-			);
+			$table->addColumn(name: 'import_job_id', typeName: Types::STRING, options: ['notnull' => false, 'length' => 36]);
 		}
 
 		if ($table->hasIndex(name: 'idx_audit_trails_import_job_id') === false) {
-			$table->addIndex(
-				columnNames: ['import_job_id'],
-				indexName: 'idx_audit_trails_import_job_id'
-			);
+			$table->addIndex(columnNames: ['import_job_id'], indexName: 'idx_audit_trails_import_job_id');
 		}
 
 		return $schema;

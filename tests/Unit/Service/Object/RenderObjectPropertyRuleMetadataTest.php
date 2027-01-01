@@ -28,34 +28,33 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\EntityRead;
 use OCA\OpenRegister\Service\Object\RenderObject;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
 /**
  * Tests the envelope RenderObject hands to the property read filter.
- *
- * @covers \OCA\OpenRegister\Service\Object\RenderObject
- * @uses \OCA\OpenRegister\Service\Object\RecordAnnotations
- * @uses \OCA\OpenRegister\Service\Object\RecurrenceOccurrences
- * @uses \OCA\OpenRegister\Service\Object\VirtualCalculations
- * @uses \OCA\OpenRegister\Service\Object\InverseBatch
- * @uses \OCA\OpenRegister\Service\Object\InverseLookup
- * @uses \OCA\OpenRegister\Service\Object\ExtendTargetReads
- * @uses \OCA\OpenRegister\Service\Object\InverseRelationCache
- * @uses \OCA\OpenRegister\Service\Object\InverseRelationPreload
- * @uses \OCA\OpenRegister\Service\Object\InverseRelationRender
- * @uses \OCA\OpenRegister\Service\Object\InverseRenderSupport
- * @uses \OCA\OpenRegister\Service\Object\InverseSchemaLookups
- * @uses \OCA\OpenRegister\Service\Object\InverseObjectHooks
- * @uses \OCA\OpenRegister\Service\Object\InverseTarget
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Object\EntityRead
- * @uses   \OCA\OpenRegister\Service\Object\WithheldProperties
- * @uses \OCA\OpenRegister\Service\Object\EntityRead
- * @uses \OCA\OpenRegister\Service\Object\WithheldProperties
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\RenderObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RecordAnnotations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RecurrenceOccurrences::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\VirtualCalculations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseBatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExtendTargetReads::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseRelationCache::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseRelationPreload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseRelationRender::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseRenderSupport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseSchemaLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseObjectHooks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\EntityRead::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\WithheldProperties::class)]
 class RenderObjectPropertyRuleMetadataTest extends TestCase {
 
 	/**
@@ -73,12 +72,12 @@ class RenderObjectPropertyRuleMetadataTest extends TestCase {
 	public function testTheFilterReadsTheRecordsMetadata(): void {
 		$result = $this->filter(data: ['title' => 't', '@self' => ['organisation' => 'org-a', 'owner' => 'alice']]);
 
-		$this->assertSame(expected: 'org-b', actual: $this->seen['@self']['organisation']);
-		$this->assertSame(expected: 'bob', actual: $this->seen['@self']['owner']);
-		$this->assertSame(expected: 'rec-1', actual: $this->seen['@self']['id']);
+		$this->assertSame('org-b', $this->seen['@self']['organisation']);
+		$this->assertSame('bob', $this->seen['@self']['owner']);
+		$this->assertSame('rec-1', $this->seen['@self']['id']);
 		$this->assertSame(
-			expected: ['title' => 't', '@self' => ['organisation' => 'org-a', 'owner' => 'alice']],
-			actual: $result
+			['title' => 't', '@self' => ['organisation' => 'org-a', 'owner' => 'alice']],
+			$result
 		);
 	}//end testTheFilterReadsTheRecordsMetadata()
 
@@ -90,8 +89,8 @@ class RenderObjectPropertyRuleMetadataTest extends TestCase {
 	public function testDataWithoutSelfComesBackWithoutOne(): void {
 		$result = $this->filter(data: ['title' => 't', 'secret' => 's']);
 
-		$this->assertSame(expected: 'org-b', actual: $this->seen['@self']['organisation']);
-		$this->assertSame(expected: ['title' => 't'], actual: $result);
+		$this->assertSame('org-b', $this->seen['@self']['organisation']);
+		$this->assertSame(['title' => 't'], $result);
 	}//end testDataWithoutSelfComesBackWithoutOne()
 
 	/**
@@ -104,7 +103,7 @@ class RenderObjectPropertyRuleMetadataTest extends TestCase {
 	 * @return array<int|string, mixed>
 	 */
 	private function filter(array $data): array {
-		$rbac = $this->createMock(originalClassName: PropertyRbacHandler::class);
+		$rbac = $this->createMock(PropertyRbacHandler::class);
 		$rbac->method('filterReadableProperties')->willReturnCallback(
 			function (Schema $schema, array $object): array {
 				$this->seen = $object;

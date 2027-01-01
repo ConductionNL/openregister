@@ -85,6 +85,20 @@ final class SchemaDeclarationOrder {
 	public const NAMED_CONDITIONS = 100;
 
 	/**
+	 * The administered validations' shape (Processes).
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	public const ADMINISTERED_VALIDATIONS = 102;
+
+	/**
+	 * The calendars of relative-time conditions (Processes).
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	public const RELATIVE_TIME_CALENDARS = 104;
+
+	/**
 	 * The quality annotation, advisory.
 	 */
 	public const QUALITY = 110;
@@ -120,6 +134,11 @@ final class SchemaDeclarationOrder {
 	public const MERGE = 170;
 
 	/**
+	 * The processing annotation: the legal basis of a catalogue entry and the `logReads` switch.
+	 */
+	public const PROCESSING = 175;
+
+	/**
 	 * The party annotation, advisory.
 	 */
 	public const PARTY = 180;
@@ -135,6 +154,11 @@ final class SchemaDeclarationOrder {
 	public const WIDGETS = 200;
 
 	/**
+	 * The geo-fences of the schema's configuration.
+	 */
+	public const GEO_FENCES = 205;
+
+	/**
 	 * The archival annotation.
 	 */
 	public const ARCHIVAL = 210;
@@ -148,6 +172,11 @@ final class SchemaDeclarationOrder {
 	 * The search result.
 	 */
 	public const SEARCH_RESULT = 230;
+
+	/**
+	 * The team-resources declaration (Platform).
+	 */
+	public const TEAM_RESOURCES = 235;
 
 	/**
 	 * The retention annotation.
@@ -210,9 +239,24 @@ final class SchemaDeclarationOrder {
 	public const CLASSIFICATION = 350;
 
 	/**
+	 * The break-glass declaration (grants-that-follow-a-slot-a-relation-or-a-reason).
+	 */
+	public const BREAK_GLASS = 355;
+
+	/**
+	 * The relationship-grants declaration (grants-that-follow-a-slot-a-relation-or-a-reason).
+	 */
+	public const RELATIONSHIP_GRANTS = 357;
+
+	/**
 	 * The confidentiality.
 	 */
 	public const CONFIDENTIALITY = 360;
+
+	/**
+	 * The organisation an object's rights follow (object-organisation-from-a-property).
+	 */
+	public const ORGANISATION = 365;
 
 	/**
 	 * The reversible bulk actions (Processes).
@@ -227,7 +271,7 @@ final class SchemaDeclarationOrder {
 	/**
 	 * The first and last slot of what objects of a schema do.
 	 */
-	public const BEHAVIOUR = [self::LIFECYCLE, self::NAMED_CONDITIONS];
+	public const BEHAVIOUR = [self::LIFECYCLE, self::RELATIVE_TIME_CALENDARS];
 
 	/**
 	 * The first and last slot of what the data of a schema means.

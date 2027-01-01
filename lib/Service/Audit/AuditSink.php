@@ -168,6 +168,7 @@ class AuditSink implements AuditSinkInterface, AuditSinkShipperInterface {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function path(): ?string {
 		try {
 			$path = trim($this->appConfig->getValueString(self::APP, self::CONFIG_PATH, ''));
@@ -193,6 +194,7 @@ class AuditSink implements AuditSinkInterface, AuditSinkShipperInterface {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function format(): string {
 		try {
 			$format = strtolower(trim($this->appConfig->getValueString(self::APP, self::CONFIG_FORMAT, '')));
@@ -214,6 +216,7 @@ class AuditSink implements AuditSinkInterface, AuditSinkShipperInterface {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function isConfigured(): bool {
 		return $this->path() !== null;
 	}//end isConfigured()
@@ -279,6 +282,7 @@ class AuditSink implements AuditSinkInterface, AuditSinkShipperInterface {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function shipMany(array $entries): int {
 		$failed = 0;
 		foreach ($entries as $entry) {
@@ -318,7 +322,7 @@ class AuditSink implements AuditSinkInterface, AuditSinkShipperInterface {
 
 		for ($attempt = 1; $attempt <= $attempts; $attempt++) {
 			$written = @file_put_contents($run->path, $run->line, (FILE_APPEND | LOCK_EX));
-			if ($written !== false && $written === strlen($run->line)) {
+			if (self::isWholeLine(written: $written, line: $run->line) === true) {
 				return true;
 			}
 
@@ -331,6 +335,18 @@ class AuditSink implements AuditSinkInterface, AuditSinkShipperInterface {
 
 		return false;
 	}//end append()
+
+	/**
+	 * Whether a write put the whole line in the file.
+	 *
+	 * @param int|false $written What file_put_contents answered.
+	 * @param string    $line    The line that was written.
+	 *
+	 * @return bool True when every byte of the line was written.
+	 */
+	private static function isWholeLine(int|false $written, string $line): bool {
+		return $written !== false && $written === strlen($line);
+	}//end isWholeLine()
 
 	/**
 	 * Say what went wrong, in the words the operator has to act on.
@@ -435,6 +451,7 @@ class AuditSink implements AuditSinkInterface, AuditSinkShipperInterface {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function setFailureRecorder(callable $recorder): void {
 		$this->failureRecorder = $recorder;
 	}//end setFailureRecorder()

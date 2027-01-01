@@ -39,7 +39,6 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
@@ -49,6 +48,11 @@ use OCP\Migration\SimpleMigrationStep;
  * @spec openspec/specs/integration-leaf-foundation/spec.md
  */
 class Version1Date20260615000000 extends SimpleMigrationStep {
+	/**
+	 * The tables this migration creates, with their columns and indexes.
+	 */
+	private const TABLES_FILE = __DIR__ . '/case-token-and-analytics-tables.json';
+
 	/**
 	 * Change the database schema.
 	 *
@@ -60,6 +64,7 @@ class Version1Date20260615000000 extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/specs/integration-leaf-foundation/spec.md
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
@@ -67,47 +72,14 @@ class Version1Date20260615000000 extends SimpleMigrationStep {
 
 		$schema = $schemaClosure();
 
-		if ($schema->hasTable('openregister_case_tokens') === false) {
-			$table = $schema->createTable('openregister_case_tokens');
-			$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-			$table->addColumn('token', Types::STRING, ['notnull' => true, 'length' => 64]);
-			$table->addColumn('object_uuid', Types::STRING, ['notnull' => true, 'length' => 64]);
-			$table->addColumn('register_id', Types::BIGINT, ['notnull' => false, 'unsigned' => true]);
-			$table->addColumn('schema_id', Types::BIGINT, ['notnull' => false, 'unsigned' => true]);
-			$table->addColumn('label', Types::STRING, ['notnull' => false, 'length' => 255]);
-			$table->addColumn('created_by', Types::STRING, ['notnull' => false, 'length' => 64]);
-			$table->addColumn('created_at', Types::DATETIME, ['notnull' => false]);
-			$table->addColumn('expires_at', Types::DATETIME, ['notnull' => false]);
-			$table->addColumn('revoked_at', Types::DATETIME, ['notnull' => false]);
-
-			$table->setPrimaryKey(['id']);
-			$table->addUniqueIndex(['token'], 'idx_or_casetok_token');
-			$table->addIndex(['object_uuid'], 'idx_or_casetok_object');
-
-			$output->info('Created openregister_case_tokens table');
-		}//end if
-
-		if ($schema->hasTable('openregister_analytics_series') === false) {
-			$table = $schema->createTable('openregister_analytics_series');
-			$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-			$table->addColumn('series_key', Types::STRING, ['notnull' => true, 'length' => 128]);
-			$table->addColumn('register_id', Types::BIGINT, ['notnull' => false, 'unsigned' => true]);
-			$table->addColumn('schema_id', Types::BIGINT, ['notnull' => false, 'unsigned' => true]);
-			$table->addColumn('title', Types::STRING, ['notnull' => false, 'length' => 255]);
-			$table->addColumn('chart_type', Types::STRING, ['notnull' => true, 'length' => 32, 'default' => 'line']);
-			$table->addColumn('labels', Types::TEXT, ['notnull' => false]);
-			$table->addColumn('datasets', Types::TEXT, ['notnull' => false]);
-			$table->addColumn('visibility', Types::STRING, ['notnull' => true, 'length' => 16, 'default' => 'private']);
-			$table->addColumn('created_by', Types::STRING, ['notnull' => false, 'length' => 64]);
-			$table->addColumn('created_at', Types::DATETIME, ['notnull' => false]);
-			$table->addColumn('updated_at', Types::DATETIME, ['notnull' => false]);
-
-			$table->setPrimaryKey(['id']);
-			$table->addUniqueIndex(['series_key'], 'idx_or_anaser_key');
-			$table->addIndex(['register_id', 'schema_id'], 'idx_or_anaser_scope');
-
-			$output->info('Created openregister_analytics_series table');
-		}//end if
+		// Each table is created only when it is missing, and reported when it is.
+		foreach ((new MigrationData())->read(file: self::TABLES_FILE)['tables'] as $tableName => $table) {
+			if ($schema->hasTable($tableName) === false) {
+				$blueprint = new TableBlueprint(columns: $table['columns'], indexes: $table['indexes']);
+				$blueprint->createIn(schema: $schema, tableName: $tableName);
+				$output->info("Created $tableName table");
+			}
+		}
 
 		return $schema;
 	}//end changeSchema()

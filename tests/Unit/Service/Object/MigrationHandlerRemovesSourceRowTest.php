@@ -9,6 +9,9 @@
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
+use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectDelete;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Kernel\Contracts\ObjectMigration;
 use Exception;
@@ -27,11 +30,14 @@ use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\Object\UtilityHandler;
 use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Event\ObjectLeavingEvent;
+use OCA\OpenRegister\Tests\Support\AuditChangeCalls;
 use OCA\OpenRegister\Tests\Support\AuditTrailEvents;
 use OCP\EventDispatcher\IEventDispatcher;
 use Opis\JsonSchema\Errors\ValidationError;
 use Opis\JsonSchema\Info\DataInfo;
 use Opis\JsonSchema\ValidationResult;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -40,43 +46,33 @@ use RuntimeException;
  * The doubles keep one array of rows per table, as the magic tables do: the batch load returns
  * the slim entity MagicMapper::findMultiple() returns, and a write lands in one table only.
  *
- * @covers \OCA\OpenRegister\Service\Object\MigrationHandler
- * @covers \OCA\OpenRegister\Service\Object\MigrationRun
- * @uses   \OCA\OpenRegister\Db\AuditTrail
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Object\MigrationSide
- * @uses   \OCA\OpenRegister\Service\Object\MoveAddress
- * @uses   \OCA\OpenRegister\Service\Object\MoveObject
- * @uses   \OCA\OpenRegister\Service\Object\ObjectMove
- * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Event\AbstractPreWriteObjectEvent
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectMigration
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Service\Object\FileWriteGuard
- * @uses \OCA\OpenRegister\Service\Object\MigrationMapping
- * @uses \OCA\OpenRegister\Service\Object\MigrationStorage
- * @uses \OCA\OpenRegister\Service\Object\ObjectChangeRecording
- *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
- * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Event\AbstractPreWriteObjectEvent
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectMigration
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Service\Object\FileWriteGuard
- * @uses \OCA\OpenRegister\Service\Object\MigrationMapping
- * @uses \OCA\OpenRegister\Service\Object\MigrationStorage
- * @uses \OCA\OpenRegister\Service\Object\ObjectChangeRecording
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\MigrationHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\MigrationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\MigrationSide::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\MoveAddress::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\MoveObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectMove::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractPreWriteObjectEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectMigration::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\FileWriteGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\MigrationMapping::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\MigrationStorage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectChangeRecording::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChange::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails::class)]
 class MigrationHandlerRemovesSourceRowTest extends TestCase {
 
 	private const UUID = '11111111-1111-1111-1111-111111111111';
@@ -310,8 +306,8 @@ class MigrationHandlerRemovesSourceRowTest extends TestCase {
 	private function mapper(): MagicMapper {
 		$mapper = $this->createMock(MagicMapper::class);
 		$mapper->method('findMultiple')->willReturnCallback(fn (): array => [$this->slim()]);
-		$mapper->method('findInRegisterSchemaTable')->willReturnCallback(
-			fn (string $uuid, Register $register, Schema $schema): ObjectEntity => clone $this->tables[$this->table($register, $schema)][$uuid]
+		$mapper->method('findInTable')->willReturnCallback(
+			fn (RegisterSchema $table, MagicIdentifierFind $find): ObjectEntity => clone $this->tables[$this->table($table->register, $table->schema)][$find->identifier]
 		);
 		$mapper->method('update')->willReturnCallback(
 			function (ObjectEntity $entity, Register $register, Schema $schema, ?ObjectEntity $oldEntity = null): ObjectEntity {
@@ -320,8 +316,11 @@ class MigrationHandlerRemovesSourceRowTest extends TestCase {
 				return $entity;
 			}
 		);
-		$mapper->method('deleteObjectEntity')->willReturnCallback(
-			function (ObjectEntity $entity, Register $register, Schema $schema): ObjectEntity {
+		$mapper->method('deleteObjectIn')->willReturnCallback(
+			function (RegisterSchema $table, MagicObjectDelete $delete): ObjectEntity {
+				$entity = $delete->entity;
+				$register = $table->register;
+				$schema = $table->schema;
 				if ($this->removalFails === true) {
 					throw new RuntimeException('row locked');
 				}
@@ -360,7 +359,7 @@ class MigrationHandlerRemovesSourceRowTest extends TestCase {
 				return new AuditTrail();
 			}
 		));
-		$audit->method('createAuditTrail')->willReturnCallback(
+		$audit->method('recordChange')->willReturnCallback(AuditChangeCalls::positional(
 			function (ObjectEntity $old, ObjectEntity $new, string $action): AuditTrail {
 				if ($this->auditFails === true) {
 					throw new Exception('audit down');
@@ -369,7 +368,7 @@ class MigrationHandlerRemovesSourceRowTest extends TestCase {
 				$this->auditEntries[] = [$action, [$old->getObject(), $new->getObject()]];
 				return new AuditTrail();
 			}
-		);
+		));
 		return $audit;
 	}//end audit()
 

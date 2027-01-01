@@ -35,7 +35,7 @@ use DateTime;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Service\Flow\Principal\PrincipalReference;
 use OCA\OpenRegister\Service\Flow\FlowAdvanceBudget;
-use OCA\OpenRegister\Service\Flow\FlowTaskBridge;
+use OCA\OpenRegister\Service\Flow\FlowTaskNodeBridgeInterface;
 use OCA\OpenRegister\Service\Task\TaskFormReader;
 use OCP\IL10N;
 use UnexpectedValueException;
@@ -213,39 +213,95 @@ final class UserTaskConfig {
 		$config = $step->config;
 		$items  = $step->items;
 		$json   = $this->common->representativeJson(items: $items);
-		$assignee = $this->assignee(config: $config);
+		$data   = [
+			'title' => $this->renderedTitle(config: $config, items: $items),
+			'description' => $this->common->renderedOrNull(value: ($config['description'] ?? null), json: $json),
+		]
+			+ $this->assignmentFields(config: $config, assignee: $this->assignee(config: $config))
+			+ $this->timingFields(config: $config, json: $json)
+			+ ['metadata' => $this->taskMetadata(step: $step, nodeType: $nodeType)];
 
+		return array_merge($data, $this->common->subjectAnchor(json: $json));
+	}//end taskData()
+
+	/**
+	 * Who performs the task: the state its assignee implies, the performer kind, the priority,
+	 * the assignee, the candidates and the routing.
+	 *
+	 * @param array<string, mixed> $config   The step configuration.
+	 * @param string               $assignee The resolved assignee, empty for none.
+	 *
+	 * @return array<string, mixed> The fields from state to routingFallback, in payload order.
+	 */
+	private function assignmentFields(array $config, string $assignee): array {
 		$state = Task::STATE_ENABLED;
 		if ($assignee !== '') {
 			$state = Task::STATE_ACTIVE;
 		}
 
-		$data = [
-			'title' => $this->renderedTitle(config: $config, items: $items),
-			'description' => $this->common->renderedOrNull(value: ($config['description'] ?? null), json: $json),
+		$fields = [
 			'state' => $state,
 			'performerType' => UserTaskPerformers::kindFor(config: $config, performers: $this->performers(config: $config)),
 			'priority' => trim((string)($config['priority'] ?? 'normal')),
 			'assignee' => $this->nullIfEmpty(value: $assignee),
+		];
+
+		return array_merge($fields, $this->candidateFields(config: $config));
+	}//end assignmentFields()
+
+	/**
+	 * Who else may take the task: the candidate users, groups and role, and the routing.
+	 *
+	 * @param array<string, mixed> $config The step configuration.
+	 *
+	 * @return array<string, mixed> The fields from candidateUsers to routingFallback, in payload order.
+	 */
+	private function candidateFields(array $config): array {
+		return [
 			'candidateUsers' => $this->nullIfEmptyList(value: $this->common->listOf(value: ($config['candidateUsers'] ?? null))),
 			'candidateGroups' => $this->nullIfEmptyList(value: $this->common->listOf(value: ($config['candidateGroups'] ?? null))),
 			'candidateRole' => $this->nullIfEmpty(value: trim((string)($config['candidateRole'] ?? ''))),
 			'routingStrategy' => $this->nullIfEmpty(value: trim((string)($config['routingStrategy'] ?? ''))),
-			'routingFallback' => $this->nullIfEmpty(value: trim((string)($config['routingFallback'] ?? ''))),
+			'routingFallback' => $this->nullIfEmpty(value: PrincipalReference::storedString(value: ($config['routingFallback'] ?? ''))),
+		];
+	}//end candidateFields()
+
+	/**
+	 * When the task is due or expires (templated), what happens on timeout or rejection,
+	 * and the mandate it requires.
+	 *
+	 * @param array<string, mixed> $config The step configuration.
+	 * @param array<string, mixed> $json   The representative item, for templating.
+	 *
+	 * @return array<string, mixed> The fields from dueAt to requiredMandate, in payload order.
+	 */
+	private function timingFields(array $config, array $json): array {
+		return [
 			'dueAt' => $this->common->renderedOrNull(value: ($config['dueAt'] ?? null), json: $json),
 			'expiresAt' => $this->common->renderedOrNull(value: ($config['expiresAt'] ?? null), json: $json),
 			'onTimeout' => $this->nullIfEmpty(value: trim((string)($config['onTimeout'] ?? ''))),
 			'onReject' => $this->nullIfEmpty(value: trim((string)($config['onReject'] ?? ''))),
-			'metadata' => [
-				'flowNodeType' => $nodeType,
-				'flowNode' => $step->nodeId,
-				'outcomes' => $this->common->listOf(value: ($config['outcomes'] ?? null)),
-				'outcomeKey' => $this->outcomeKey(config: $config),
-			],
+			'requiredMandate' => $this->nullIfEmpty(value: trim((string)($config['requiredMandate'] ?? ''))),
 		];
+	}//end timingFields()
 
-		return array_merge($data, $this->common->subjectAnchor(json: $json));
-	}//end taskData()
+	/**
+	 * The metadata the task service carries without interpreting: the node, the outcome
+	 * vocabulary and the item key.
+	 *
+	 * @param UserTaskStep $step     The step configuration and the node raising the task.
+	 * @param string       $nodeType The node's catalogue id.
+	 *
+	 * @return array<string, mixed> The metadata.
+	 */
+	private function taskMetadata(UserTaskStep $step, string $nodeType): array {
+		return [
+			'flowNodeType' => $nodeType,
+			'flowNode' => $step->nodeId,
+			'outcomes' => $this->common->listOf(value: ($step->config['outcomes'] ?? null)),
+			'outcomeKey' => $this->outcomeKey(config: $step->config),
+		];
+	}//end taskMetadata()
 
 	/**
 	 * What the node remembers in its resume slot once the task exists.
@@ -267,9 +323,9 @@ final class UserTaskConfig {
 		$config = $step->config;
 
 		return [
-			FlowTaskBridge::SLOT_TASK_UUID => $taskUuid,
-			FlowTaskBridge::SLOT_ASKED_AT => (new DateTime())->format('c'),
-			FlowTaskBridge::SLOT_ADVANCE => FlowAdvanceBudget::fromConfig(config: $config)->toStored(),
+			FlowTaskNodeBridgeInterface::SLOT_TASK_UUID => $taskUuid,
+			FlowTaskNodeBridgeInterface::SLOT_ASKED_AT => (new DateTime())->format('c'),
+			FlowTaskNodeBridgeInterface::SLOT_ADVANCE => FlowAdvanceBudget::fromConfig(config: $config)->toStored(),
 			'assignee' => $this->assigneeValue(config: $config),
 			'title' => $this->renderedTitle(config: $config, items: $step->items),
 		];
@@ -286,7 +342,7 @@ final class UserTaskConfig {
 	 *
 	 * @return string The stored assignee, or ''.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function assignee(array $config): string {
 		return PrincipalReference::storedString(value: ($config['assignee'] ?? ''));
@@ -299,7 +355,7 @@ final class UserTaskConfig {
 	 *
 	 * @return string|array<mixed> The configured assignee.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function assigneeValue(array $config): string|array {
 		$value = ($config['assignee'] ?? '');
@@ -343,21 +399,37 @@ final class UserTaskConfig {
 	 * canonical PHP idiom and indistinguishable to this rule from a static call
 	 * into a service.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function performers(array $config): array {
-		return array_merge(
-			PrincipalReference::listFrom(value: ($config['assignee'] ?? null)),
-			PrincipalReference::listFrom(value: ($config['candidates'] ?? null)),
-			PrincipalReference::listFrom(value: ($config['routingFallback'] ?? null)),
-			PrincipalReference::listOfType(value: ($config['candidateUsers'] ?? null), type: 'user'),
-			PrincipalReference::listOfType(value: ($config['candidateGroups'] ?? null), type: 'group'),
+		return array_merge(...array_values($this->performersByField(config: $config)));
+	}//end performers()
+
+	/**
+	 * The same performers as {@see self::performers()}, keyed by the config field each came from.
+	 *
+	 * @param array<string, mixed> $config The step configuration.
+	 *
+	 * @return array<string, array<int, PrincipalReference>> The references per field name.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `PrincipalReference::listFrom()` and
+	 * `listOfType()` are named constructors on a value object.
+	 *
+	 * @spec openspec/specs/flow-typed-principals/spec.md
+	 */
+	public function performersByField(array $config): array {
+		return [
+			'assignee' => PrincipalReference::listFrom(value: ($config['assignee'] ?? null)),
+			'candidates' => PrincipalReference::listFrom(value: ($config['candidates'] ?? null)),
+			'routingFallback' => PrincipalReference::listFrom(value: ($config['routingFallback'] ?? null)),
+			'candidateUsers' => PrincipalReference::listOfType(value: ($config['candidateUsers'] ?? null), type: 'user'),
+			'candidateGroups' => PrincipalReference::listOfType(value: ($config['candidateGroups'] ?? null), type: 'group'),
 			// `candidateRole` names a GROUP: the pre-typed guard resolved it
 			// through `isInGroup()`, so reading it as anything else would move
 			// who may answer on every stored flow that uses it.
-			PrincipalReference::listOfType(value: ($config['candidateRole'] ?? null), type: 'group')
-		);
-	}//end performers()
+			'candidateRole' => PrincipalReference::listOfType(value: ($config['candidateRole'] ?? null), type: 'group'),
+		];
+	}//end performersByField()
 
 	/**
 	 * Refuse a set value outside a published vocabulary, naming both.

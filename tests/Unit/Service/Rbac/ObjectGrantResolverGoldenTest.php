@@ -36,26 +36,21 @@ use OCP\Files\Node;
 use OCP\Share\IAttributes;
 use OCP\Share\IManager;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 use Stringable;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\ObjectGrantResolver
- * @uses \OCA\OpenRegister\Formats\UuidFormat
- * @uses \OCA\OpenRegister\Service\Rbac\GrantLookup
- * @uses \OCA\OpenRegister\Service\Rbac\PermissionBit
- * @uses \OCA\OpenRegister\Service\Rbac\ShareGrantAttributes
- * @uses \OCA\OpenRegister\Service\Rbac\ShareGrantRun
- * @uses   \OCA\OpenRegister\Formats\UuidFormat
- * @uses   \OCA\OpenRegister\Service\Rbac\GrantLookup
- * @uses   \OCA\OpenRegister\Service\Rbac\PermissionBit
- * @uses   \OCA\OpenRegister\Service\Rbac\ShareGrantAttributes
- * @uses   \OCA\OpenRegister\Service\Rbac\ShareGrantRun
- * @uses   \OCA\OpenRegister\Service\Rbac\StoredFolderShares
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ObjectGrantResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PermissionBit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ShareGrantAttributes::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ShareGrantRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\StoredFolderShares::class)]
 final class ObjectGrantResolverGoldenTest extends TestCase {
 
 	private const UUID_A = '11111111-1111-4111-8111-111111111111';
@@ -183,13 +178,16 @@ final class ObjectGrantResolverGoldenTest extends TestCase {
 			}
 		);
 
+		// Typed array on NC 33+, untyped on NC 32 where an unconfigured double answers null.
+		$manager->method('getSharesBy')->willReturn([]);
+
 		$folders = $this->folders;
-		$objects = $this->createMock(originalClassName: MagicCrossTableReaderInterface::class);
+		$objects = $this->createMock(MagicCrossTableReaderInterface::class);
 		$objects->method('findFolderIdsByUuids')->willReturnCallback(
 			static fn (array $uuids): array => array_intersect_key($folders, array_flip($uuids))
 		);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static fn (string $id) => match ($id) {
 				IManager::class => $manager,
@@ -357,6 +355,25 @@ final class ObjectGrantResolverGoldenTest extends TestCase {
 	}//end testTheShareWalkGolden()
 
 	/**
+	 * A principal granted only read can read the object and is refused every other action.
+	 *
+	 * @spec openspec/specs/object-level-sharing/spec.md#scenario-a-read-only-recipient-is-refused-the-action
+	 *
+	 * @return void
+	 */
+	public function testAReadOnlyRecipientIsRefusedTheActionButStillReads(): void {
+		$resolver = $this->resolver(
+			fn (int $type): array => $type === IShare::TYPE_USER ? [$this->share(self::UUID_A, Constants::PERMISSION_READ)] : []
+		);
+
+		$lookup = new GrantLookup('alice', self::UUID_A);
+
+		$this->assertFalse($resolver->isGranted($lookup, 'update'));
+		$this->assertFalse($resolver->isGranted($lookup, 'delete'));
+		$this->assertTrue($resolver->isGranted($lookup, 'read'));
+	}//end testAReadOnlyRecipientIsRefusedTheActionButStillReads()
+
+	/**
 	 * A full page reads the next; a short page stops; the bound is logged.
 	 *
 	 * @return void
@@ -478,14 +495,14 @@ final class ObjectGrantResolverGoldenTest extends TestCase {
 
 		$resolver = $this->resolver(sharesFor: static fn (int $type): array => ($byType[$type] ?? []));
 
-		$this->assertSame(expected: [self::UUID_A => $read], actual: $resolver->grantedObjectUuids(userId: 'mallory'));
-		$this->assertFalse(condition: $resolver->isGranted(lookup: new GrantLookup(userId: 'mallory', objectUuid: self::UUID_B)));
-		$this->assertFalse(condition: $resolver->isGranted(lookup: new GrantLookup(userId: 'mallory', objectUuid: self::UUID_C)));
+		$this->assertSame([self::UUID_A => $read], $resolver->grantedObjectUuids(userId: 'mallory'));
+		$this->assertFalse($resolver->isGranted(lookup: new GrantLookup(userId: 'mallory', objectUuid: self::UUID_B)));
+		$this->assertFalse($resolver->isGranted(lookup: new GrantLookup(userId: 'mallory', objectUuid: self::UUID_C)));
 		$this->assertFalse(
-			condition: $resolver->grantCarriesVerb(lookup: new GrantLookup(userId: 'mallory', objectUuid: self::UUID_B), verb: 'use')
+			$resolver->grantCarriesVerb(lookup: new GrantLookup(userId: 'mallory', objectUuid: self::UUID_B), verb: 'use')
 		);
 		$this->assertFalse(
-			condition: $resolver->isGranted(lookup: new GrantLookup(userId: 'mallory', objectUuid: self::UUID_A), action: 'update')
+			$resolver->isGranted(lookup: new GrantLookup(userId: 'mallory', objectUuid: self::UUID_A), action: 'update')
 		);
 	}//end testAShareOnAnotherFolderWithTheObjectsNameGrantsNothing()
 
@@ -502,7 +519,7 @@ final class ObjectGrantResolverGoldenTest extends TestCase {
 
 		$resolver = $this->resolver(sharesFor: static fn (int $type): array => ($byType[$type] ?? []));
 
-		$this->assertSame(expected: [], actual: $resolver->grantedObjectUuids(userId: 'alice'));
+		$this->assertSame([], $resolver->grantedObjectUuids(userId: 'alice'));
 	}//end testAShareNamingNoStoredObjectGrantsNothing()
 
 	/**
@@ -512,18 +529,19 @@ final class ObjectGrantResolverGoldenTest extends TestCase {
 	 */
 	public function testUnreadableStoredFoldersFailClosed(): void {
 		$byType  = [IShare::TYPE_USER => [$this->share(name: self::UUID_A, permissions: Constants::PERMISSION_ALL)]];
-		$manager = $this->createMock(originalClassName: IManager::class);
+		$manager = $this->createMock(IManager::class);
+		$manager->method('getSharesBy')->willReturn([]);
 		$manager->method('getSharedWith')->willReturnCallback(
 			static fn (string $userId, int $type): array => ($byType[$type] ?? [])
 		);
 
-		$objects = $this->createMock(originalClassName: MagicCrossTableReaderInterface::class);
+		$objects = $this->createMock(MagicCrossTableReaderInterface::class);
 		$objects->method('findFolderIdsByUuids')->willThrowException(new RuntimeException(message: 'db down'));
 		$readers = ['throws' => $objects, 'wrongType' => new \stdClass()];
 
 		foreach ($readers as $mode => $reader) {
 			$this->logLines = [];
-			$container      = $this->createMock(originalClassName: ContainerInterface::class);
+			$container      = $this->createMock(ContainerInterface::class);
 			$container->method('get')->willReturnCallback(
 				static fn (string $id) => match ($id) {
 					IManager::class => $manager,
@@ -532,15 +550,15 @@ final class ObjectGrantResolverGoldenTest extends TestCase {
 			);
 
 			$resolver = new ObjectGrantResolver(logger: $this->logger(), container: $container);
-			$this->assertSame(expected: [], actual: $resolver->grantedObjectUuids(userId: 'alice'), message: $mode);
+			$this->assertSame([], $resolver->grantedObjectUuids(userId: 'alice'), $mode);
 			$this->assertFalse(
-				condition: $resolver->isGranted(lookup: new GrantLookup(userId: 'alice', objectUuid: self::UUID_A)),
-				message: $mode
+				$resolver->isGranted(lookup: new GrantLookup(userId: 'alice', objectUuid: self::UUID_A)),
+				$mode
 			);
 			$this->assertSame(
-				expected: ['error [ObjectGrantResolver] Could not read the stored object folders; treating the caller as holding no grants'],
-				actual: $this->logLines,
-				message: $mode
+				['error [ObjectGrantResolver] Could not read the stored object folders; treating the caller as holding no grants'],
+				$this->logLines,
+				$mode
 			);
 		}
 	}//end testUnreadableStoredFoldersFailClosed()

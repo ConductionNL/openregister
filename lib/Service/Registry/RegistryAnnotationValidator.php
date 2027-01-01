@@ -41,7 +41,7 @@ namespace OCA\OpenRegister\Service\Registry;
  * BLOCKING by the caller (`SchemaMapper::validateRegistryAnnotation()`),
  * unlike most other `x-openregister-*` validators, which only warn.
  *
- * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md
+ * @spec openspec/specs/registry-subscriptions/spec.md
  */
 final class RegistryAnnotationValidator implements RegistryAnnotationValidatorInterface {
 
@@ -54,8 +54,9 @@ final class RegistryAnnotationValidator implements RegistryAnnotationValidatorIn
 	 *
 	 * @return array<int, array{code: string, message: string}>
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-a-schema-declares-which-registry-owns-which-properties
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-a-schema-declares-which-registry-owns-which-properties
 	 */
+	#[\Override]
 	public function validate(array $schema): array {
 		if (isset($schema['x-openregister-registry']) === false) {
 			return [];

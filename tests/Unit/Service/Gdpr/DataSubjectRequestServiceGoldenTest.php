@@ -19,7 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Gdpr;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -65,7 +65,7 @@ class DataSubjectRequestServiceGoldenTest extends TestCase {
 	/**
 	 * Object mapper mock.
 	 *
-	 * @var MagicMapperInterface&MockObject
+	 * @var ObjectReaderInterface&MockObject
 	 */
 	private $objectMapper;
 
@@ -146,7 +146,7 @@ class DataSubjectRequestServiceGoldenTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->db = $this->createMock(IDBConnection::class);
-		$this->objectMapper = $this->createMock(MagicMapperInterface::class);
+		$this->objectMapper = $this->createMock(ObjectReaderInterface::class);
 		$this->objectService = $this->createMock(ObjectOperationsInterface::class);
 		$this->retentionService = $this->createMock(RetentionServiceInterface::class);
 		$this->dsarService = $this->createMock(DsarService::class);

@@ -23,7 +23,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\BulkLegalHoldJob;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -87,12 +89,14 @@ class BulkLegalHoldJobPlacementGoldenTest extends TestCase {
 			$objects[] = $object;
 		}
 
-		$mapper = $this->createMock(MagicMapperInterface::class);
-		$mapper->method('findBySchema')->willReturnCallback(function (int $schemaId) use ($objects): array {
+		$mapper = $this->createMock(ObjectReaderInterface::class);
+		$mapper->method('findBySchemaListed')->willReturnCallback(function (int $schemaId, ListQuery $listing) use ($objects): array {
+			$this->assertEquals(new ListQuery(limit: ListQuery::UNBOUNDED), $listing, 'every object of the schema, unfiltered');
 			$this->trail[] = 'find schema ' . $schemaId;
 			return $objects;
 		});
-		$mapper->method('update')->willReturnCallback(function (ObjectEntity $object): ObjectEntity {
+		$writer = $this->createMock(ObjectWriterInterface::class);
+		$writer->method('update')->willReturnCallback(function (ObjectEntity $object): ObjectEntity {
 			$this->trail[] = 'update ' . $object->getUuid();
 			return $object;
 		});
@@ -119,7 +123,8 @@ class BulkLegalHoldJobPlacementGoldenTest extends TestCase {
 		$services  = [
 			LoggerInterface::class => $logger,
 			RetentionServiceInterface::class => $retention,
-			MagicMapperInterface::class => $mapper,
+			ObjectReaderInterface::class => $mapper,
+			ObjectWriterInterface::class => $writer,
 		];
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static fn (string $id): object => $services[$id]);

@@ -39,21 +39,22 @@ namespace OCA\OpenRegister\Service;
 use Exception;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTimelineLinksInterface;
-use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notes\NoteCleanupInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectCalendarTasksInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectRelationCleanupServiceInterface;
 
 /**
  * Cleans up every Nextcloud-entity relation belonging to a deleted object.
  *
  * @SuppressWarnings("PHPMD.CouplingBetweenObjects") Cleanup spans six entity services by design.
  *
- * @spec openspec/changes/object-event-sync-async-split/specs/event-driven-architecture/spec.md
+ * @spec openspec/specs/event-driven-architecture/spec.md
  */
 class ObjectRelationCleanupService implements ObjectRelationCleanupServiceInterface, ObjectTimelineLinksInterface {
 	/**
 	 * Wire the entity services this cleanup spans.
 	 *
-	 * @param NoteServiceInterface         $noteService Note (comment) cleanup.
+	 * @param NoteCleanupInterface         $noteService Note (comment) cleanup.
 	 * @param ObjectCalendarTasksInterface $taskService CalDAV task cleanup.
 	 * @param ObjectRelationCleanupLinks   $links       Email, calendar-event, contact and deck-card link services.
 	 * @param LoggerInterface              $logger      PSR logger.
@@ -61,7 +62,7 @@ class ObjectRelationCleanupService implements ObjectRelationCleanupServiceInterf
 	 * @return void
 	 */
 	public function __construct(
-		private readonly NoteServiceInterface $noteService,
+		private readonly NoteCleanupInterface $noteService,
 		private readonly ObjectCalendarTasksInterface $taskService,
 		private readonly ObjectRelationCleanupLinks $links,
 		private readonly LoggerInterface $logger,
@@ -79,8 +80,9 @@ class ObjectRelationCleanupService implements ObjectRelationCleanupServiceInterf
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-event-sync-async-split/specs/event-driven-architecture/spec.md
+	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	public function cleanup(string $objectUuid): void {
 		// (a) Delete all notes (comments).
 		$this->cleanupNotes(objectUuid: $objectUuid);
@@ -116,6 +118,7 @@ class ObjectRelationCleanupService implements ObjectRelationCleanupServiceInterf
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function countTimelineLinks(string $objectUuid): int {
 		$total = 0;
 		foreach ($this->timelineLinkReaders(objectUuid: $objectUuid) as $label => $read) {
@@ -174,6 +177,7 @@ class ObjectRelationCleanupService implements ObjectRelationCleanupServiceInterf
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function destroyTimelineLinks(string $objectUuid): void {
 		$this->cleanupEmails(objectUuid: $objectUuid);
 		$this->cleanupCalendarEvents(objectUuid: $objectUuid);

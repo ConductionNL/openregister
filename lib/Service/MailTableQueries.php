@@ -45,12 +45,12 @@ final class MailTableQueries {
 	/**
 	 * Constructor.
 	 *
-	 * @param IDBConnection $db Database connection.
+	 * @param IDBConnection $db Database connection; EmailLinkReconciler builds its own Mail queries on it.
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
 	public function __construct(
-		private readonly IDBConnection $db,
+		public readonly IDBConnection $db,
 	) {
 	}//end __construct()
 
@@ -200,6 +200,23 @@ final class MailTableQueries {
 		$qb->where($qb->expr()->eq('m.id', $this->intParam(qb: $qb, value: $messageId)))->setMaxResults(1);
 		return $qb;
 	}//end messageQuery()
+
+	/**
+	 * Build the query for the RFC `Message-ID` of Mail messages, by their database ids.
+	 *
+	 * @param int[] $messageIds Mail message ids.
+	 *
+	 * @return IQueryBuilder The query, selecting `id` and `message_id`.
+	 *
+	 * @spec openspec/specs/integration-email/spec.md
+	 */
+	public function rfcMessageIdsQuery(array $messageIds): IQueryBuilder {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('id', 'message_id')
+			->from('mail_messages')
+			->where($qb->expr()->in('id', $qb->createNamedParameter(array_values($messageIds), IQueryBuilder::PARAM_INT_ARRAY)));
+		return $qb;
+	}//end rfcMessageIdsQuery()
 
 	/**
 	 * Join the mailbox of a message, restricted to one account.

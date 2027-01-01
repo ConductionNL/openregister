@@ -36,15 +36,15 @@ final class ObjectDateLayout {
 	 * Constructor.
 	 *
 	 * @param string|null $summaryTemplate Template for the event summary.
-	 * @param string|null $endProperty The property carrying the end of a period or appointment.
-	 * @param int|null $durationMinutes The length of an appointment without an end property.
+	 * @param ObjectDateExtent $extent Where the event ends: an end property or a fixed length.
 	 * @param string|null $attendeesProperty The property holding the appointment's attendees.
+	 * @param string|null $locationProperty The property whose text the event's LOCATION carries.
 	 */
 	public function __construct(
-		public readonly ?string $summaryTemplate,
-		public readonly ?string $endProperty,
-		public readonly ?int $durationMinutes,
-		public readonly ?string $attendeesProperty,
+		public readonly string|null $summaryTemplate,
+		public readonly ObjectDateExtent $extent,
+		public readonly string|null $attendeesProperty,
+		public readonly string|null $locationProperty = null,
 	) {
 	}//end __construct()
 }//end class

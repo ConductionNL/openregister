@@ -84,6 +84,7 @@ class NameCacheWarmupJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$startTime = microtime(true);
 
@@ -154,7 +155,7 @@ class NameCacheWarmupJob extends TimedJob {
 			'line' => __LINE__,
 			'job_id' => $this->getId(),
 			'names_loaded' => $namesLoaded,
-			'execution_time' => $executionTime . 'ms',
+			'execution_time' => (string) $executionTime . 'ms',
 		];
 	}//end completedContext()
 
@@ -174,7 +175,7 @@ class NameCacheWarmupJob extends TimedJob {
 			'line' => __LINE__,
 			'job_id' => $this->getId(),
 			'error' => $error->getMessage(),
-			'execution_time' => $executionTime . 'ms',
+			'execution_time' => (string) $executionTime . 'ms',
 		];
 	}//end failedContext()
 
@@ -186,6 +187,6 @@ class NameCacheWarmupJob extends TimedJob {
 	 * @return float
 	 */
 	private static function elapsedMilliseconds(float $startTime): float {
-		return round((microtime(true) - $startTime) * 1000, 2);
+		return round((microtime(true) - $startTime) * 1000.0, 2);
 	}//end elapsedMilliseconds()
 }//end class

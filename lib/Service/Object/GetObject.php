@@ -29,17 +29,8 @@
 
 namespace OCA\OpenRegister\Service\Object;
 
-use OCA\OpenRegister\Db\RegisterSchema;
-use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
-use Exception;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ReadHistoryInterface;
-use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Db\MagicMapper\MagicListRequest;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\Schema;
 use OCP\AppFramework\Db\DoesNotExistException;
 
 /**
@@ -55,86 +46,42 @@ use OCP\AppFramework\Db\DoesNotExistException;
  * @link      https://github.com/OpenCatalogi/OpenRegister
  * @version   GIT: <git_id>
  * @copyright 2024 Conduction b.v.
+ *
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 class GetObject
 {
     /**
+     * Reads served from an external object source.
+     *
+     * @var GetObjectSourceReads
+     */
+    private readonly GetObjectSourceReads $sourceReads;
+
+    /**
+     * Lists objects from the magic table.
+     *
+     * @var GetObjectTableListing
+     */
+    private readonly GetObjectTableListing $listing;
+
+    /**
      * Constructor for GetObject handler.
      *
      * @param MagicObjectFinderInterface $objectMapper     Object entity data mapper.
-     * @param AuditTrailMapperInterface  $auditTrailMapper Audit trail mapper for logs.
-     * @param ReadHistoryInterface       $readHistory      The one read registration (audit trail and AVG log).
+     * @param GetObjectReadAudit            $audit            Registers reads on the audit trail and reads the trail back.
      * @param GetObjectSources           $sources          Object-source registry and the logger for its warnings.
      *
      * @spec openspec/specs/object-lifecycle/spec.md
      */
     public function __construct(
         private readonly MagicObjectFinderInterface $objectMapper,
-        private readonly AuditTrailMapperInterface $auditTrailMapper,
-        private readonly ReadHistoryInterface $readHistory,
-        private readonly GetObjectSources $sources
+        private readonly GetObjectReadAudit $audit,
+        GetObjectSources $sources
     ) {
+        $this->sourceReads = new GetObjectSourceReads(sources: $sources);
+        $this->listing     = new GetObjectTableListing(finder: $objectMapper);
     }//end __construct()
-
-    /**
-     * The object source a read is served from, or null when the schema is
-     * served from the magic table (no `x-openregister-object-source`).
-     *
-     * When a schema declares an object source whose provider is missing or
-     * disabled, this logs a warning and returns a binding WITHOUT a provider,
-     * so the caller degrades to an empty result instead of reading the database.
-     *
-     * @param ReadScope $scope The register and schema being read (no schema = magic table).
-     *
-     * @return ObjectSourceBinding|null The binding, or null for the magic table.
-     *
-     * @spec openspec/changes/object-source-providers/tasks.md#task-3.1
-     */
-    private function sourceBinding(ReadScope $scope): ?ObjectSourceBinding
-    {
-        $schema = $scope->schema;
-        if ($schema === null) {
-            return null;
-        }
-
-        $source = $schema->getObjectSource();
-        if ($source === null) {
-            return null;
-        }
-
-        return new ObjectSourceBinding(
-            provider: $this->enabledProvider(schema: $schema, source: $source),
-            register: $scope->register,
-            schema: $schema
-        );
-    }//end sourceBinding()
-
-    /**
-     * The enabled provider an object-source declaration names, or null (logged) when missing or disabled.
-     *
-     * @param Schema $schema The schema declaring the object source.
-     * @param array  $source The object-source declaration.
-     *
-     * @return object|null The provider
-     *
-     * @spec openspec/specs/object-lifecycle/spec.md
-     */
-    private function enabledProvider(Schema $schema, array $source): ?object
-    {
-        $provider = $this->sources->objectSourceRegistry->get($source['provider']);
-        if ($provider === null || $provider->isEnabled() === false) {
-            $this->sources->logger->warning(
-                sprintf(
-                    '[ObjectSource] schema "%s" declares object-source provider "%s" but it is missing or disabled — returning empty result',
-                    (string) $schema->getSlug(),
-                    (string) $source['provider']
-                )
-            );
-            return null;
-        }
-
-        return $provider;
-    }//end enabledProvider()
 
     /**
      * Gets an object by its ID, and registers the read on the audit trail unless the request opts out.
@@ -156,9 +103,9 @@ class GetObject
         // Object-source delegation: for a schema served from an external source
         // (x-openregister-object-source) the object is fetched live from the
         // provider and never read from the magic table. Absent/denied → 404.
-        $source = $this->sourceBinding(scope: $scope);
+        $source = $this->sourceReads->binding(scope: $scope);
         if ($source !== null) {
-            return $this->findInSource(source: $source, id: $request->id);
+            return $this->sourceReads->find(source: $source, request: $request);
         }
 
         // Register the read on the audit trail (read-history-on-audit-trail).
@@ -173,33 +120,10 @@ class GetObject
         //
         // The same row is what "recently opened" (the `_recent` lens) reads
         // back, so this is the only place a view is recorded.
-        return $this->withReadRegistered(object: $this->findInTable(request: $request, scope: $scope), audit: $request->audit);
+        $audit = ($request->audit === true && $this->audit->auditsReads(schema: $scope->schema) === true);
+
+        return $this->audit->withReadRegistered(object: $this->findInTable(request: $request, scope: $scope), audit: $audit);
     }//end find()
-
-    /**
-     * Fetch one object live from its object-source provider; a missing provider or object is a 404.
-     *
-     * @param ObjectSourceBinding $source The provider (null when missing or disabled), register and schema.
-     * @param string              $id     The object id.
-     *
-     * @return ObjectEntity The object
-     *
-     * @throws DoesNotExistException When the provider is unavailable or has no such object.
-     *
-     * @spec openspec/specs/object-lifecycle/spec.md
-     */
-    private function findInSource(ObjectSourceBinding $source, string $id): ObjectEntity
-    {
-        $virtual = $source->provider?->find(
-            source: new SourcedTable(table: new RegisterSchema(register: $source->register, schema: $source->schema), config: $source->config()),
-            id: $id
-        );
-        if ($virtual === null) {
-            throw new DoesNotExistException(sprintf('Object %s not found', $id));
-        }
-
-        return $virtual;
-    }//end findInSource()
 
     /**
      * Read one object from the magic table, hydrating files when asked.
@@ -231,26 +155,6 @@ class GetObject
     }//end findInTable()
 
     /**
-     * Register a read on the audit trail and attach the audit row as the object's last log.
-     *
-     * @param ObjectEntity $object The object read.
-     * @param bool         $audit  The per-call audit opt-out.
-     *
-     * @return ObjectEntity The object
-     *
-     * @spec openspec/specs/object-lifecycle/spec.md
-     */
-    private function withReadRegistered(ObjectEntity $object, bool $audit): ObjectEntity
-    {
-        $log = $this->readHistory->registerAuditRead(object: $object, audit: $audit);
-        if ($log !== null) {
-            $object->setLastLog($log->jsonSerialize());
-        }
-
-        return $object;
-    }//end withReadRegistered()
-
-    /**
      * Gets an object by its ID without creating an audit trail: from its object source, or from the magic table.
      *
      * This method is used internally by other operations (like UPDATE) that need to
@@ -268,9 +172,9 @@ class GetObject
     public function findSilent(ObjectFindRequest $request, ReadScope $scope=new ReadScope()): ObjectEntity
     {
         // Object-source delegation (silent read, no audit) — see find().
-        $source = $this->sourceBinding(scope: $scope);
+        $source = $this->sourceReads->binding(scope: $scope);
         if ($source !== null) {
-            return $this->findInSource(source: $source, id: $request->id);
+            return $this->sourceReads->find(source: $source, request: $request);
         }
 
         // No audit trail creation - this is a silent read.
@@ -296,59 +200,14 @@ class GetObject
         // Object-source delegation: a schema served from an external source
         // lists live from the provider, never the magic table. A missing/disabled
         // provider degrades to an empty list (resolveObjectSource logs it).
-        $source = $this->sourceBinding(scope: $request->scope);
+        $source = $this->sourceReads->binding(scope: $request->scope);
         if ($source !== null) {
-            return $this->findAllInSource(source: $source, request: $request);
+            return $this->sourceReads->findAll(source: $source, request: $request);
         }
 
-        // Thread the RBAC / multitenancy posture into the filters so the search
-        // handler honours them. These are read from the query array downstream;
-        // passing them only as method arguments left them silently dropped, so
-        // a caller's `_rbac:false` (e.g. installer/system context) had no effect.
-        $query   = $request->query;
-        $listing = new ListQuery(
-            limit: $query->limit,
-            offset: $query->offset,
-            filters: array_merge($query->filters, ['_rbac' => $_rbac, '_multitenancy' => $_multitenancy]),
-            sort: $query->sort,
-            search: $query->search
-        );
-        $table   = null;
-        if ($request->scope->register !== null && $request->scope->schema !== null) {
-            $table = new RegisterSchema(register: $request->scope->register, schema: $request->scope->schema);
-        }
-
-        $listRequest = new MagicListRequest(table: $table, query: $listing, ids: $request->selection->ids, uses: $request->selection->uses);
-        $objects     = $this->objectMapper->findAllListed(request: $listRequest);
+        $objects = $this->listing->list(request: $request, posture: ['_rbac' => $_rbac, '_multitenancy' => $_multitenancy]);
         return $this->withFilesHydrated(objects: $objects, files: $request->files);
     }//end findAll()
-
-    /**
-     * List objects live from their object-source provider; a missing provider lists nothing.
-     *
-     * @param ObjectSourceBinding $source  The provider (null when missing or disabled), register and schema.
-     * @param ObjectListRequest   $request The page, filters and ids of the listing.
-     *
-     * @return array The objects
-     *
-     * @spec openspec/specs/object-lifecycle/spec.md
-     */
-    private function findAllInSource(ObjectSourceBinding $source, ObjectListRequest $request): array
-    {
-        $query       = $request->query;
-        $sourceQuery = [
-            'limit'   => $query->limitOrNull(),
-            'offset'  => $query->offset,
-            'filters' => $query->filters,
-            'sort'    => $query->sort,
-            'search'  => $query->search,
-            'ids'     => $request->selection->ids,
-        ];
-        return $source->provider?->findAll(
-            source: new SourcedTable(table: new RegisterSchema(register: $source->register, schema: $source->schema), config: $source->config()),
-            query: $sourceQuery
-        ) ?? [];
-    }//end findAllInSource()
 
     /**
      * Hydrate files onto every listed object when asked.
@@ -388,18 +247,30 @@ class GetObject
                 continue;
             }
 
-            $objectData[$propertyName] = [
-                'name' => $file->getName(),
-                'type' => $file->getMimeType(),
-                'size' => $file->getSize(),
-                'url'  => $file->getPath(),
-            ];
+            $objectData[$propertyName] = self::fileSummary(file: $file);
         }
 
         $object->setObject($objectData);
 
         return $object;
     }//end hydrateFiles()
+
+    /**
+     * What a hydrated property shows of its file.
+     *
+     * @param mixed $file The file node.
+     *
+     * @return array{name: mixed, type: mixed, size: mixed, url: mixed} The summary.
+     */
+    private static function fileSummary(mixed $file): array
+    {
+        return [
+            'name' => $file->getName(),
+            'type' => $file->getMimeType(),
+            'size' => $file->getSize(),
+            'url'  => $file->getPath(),
+        ];
+    }//end fileSummary()
 
     /**
      * Find the whole history of an object, newest first.
@@ -424,11 +295,6 @@ class GetObject
         bool $_rbac=true,
         bool $_multitenancy=true
     ): array {
-        // The uuid is the only identity an object keeps across a move: register,
-        // schema and numeric id all belong to the table it lives in now.
-        unset($filters['object'], $filters['register'], $filters['schema']);
-        $filters['object_uuid'] = $object->getUuid();
-
-        return $this->auditTrailMapper->findTrail(query: ListQuery::unbounded(filters: $filters, sort: ['created' => 'DESC']));
+        return $this->audit->findLogs(object: $object, filters: $filters);
     }//end findLogs()
 }//end class

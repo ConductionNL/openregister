@@ -30,22 +30,25 @@ use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder;
 use OCA\OpenRegister\Mcp\Listener\McpDeclarationChecksListener;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Integrations contributes the MCP declaration check in the MCP slot, and only there.
- *
- * @covers \OCA\OpenRegister\Mcp\Listener\McpDeclarationChecksListener
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\McpDeclarationCheck
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent
- * @uses   \OCA\OpenRegister\Mcp\Service\Mcp\McpAnnotationValidators
- * @uses   \OCA\OpenRegister\Mcp\Service\Mcp\McpAnnotationValidator
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\Listener\McpDeclarationChecksListener::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\McpDeclarationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Mcp\McpAnnotationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Mcp\McpAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
 class McpDeclarationChecksListenerTest extends TestCase {
 
 	public function testItContributesOneCheckInTheMcpSlot(): void {

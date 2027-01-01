@@ -177,7 +177,7 @@ final class MagicNumberColumn {
 		$scale = $size['scale'];
 		$integerDigits = $size['precision'] - $scale;
 		$rounded = round($value, $scale);
-		if (abs($value - $rounded) > abs($value) * 4 * PHP_FLOAT_EPSILON) {
+		if (abs($value - $rounded) > abs($value) * 4.0 * PHP_FLOAT_EPSILON) {
 			return sprintf('has more than %d decimals', $scale);
 		}
 

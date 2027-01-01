@@ -44,19 +44,21 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Schema\LinkedTypesRule;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\Schema\LinkedTypesRule::validateLinkedTypesValue
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Integration\IntegrationRegistry
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- */
+#[CoversClass(\OCA\OpenRegister\Db\Schema\LinkedTypesRule::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationCheck::class)]
 class SchemaLinkedTypesTest extends TestCase {
 
 	/**
@@ -86,11 +88,28 @@ class SchemaLinkedTypesTest extends TestCase {
 		$legacy = ['files', 'mail', 'contacts', 'notes', 'todos', 'calendar', 'talk', 'deck'];
 
 		$this->schema->setConfiguration(['linkedTypes' => $legacy]);
+		CheckedSchema::settled($this->schema);
 
 		$config = $this->schema->getConfiguration();
 		$this->assertIsArray($config);
 		$this->assertSame($legacy, $config['linkedTypes']);
 	}//end testLegacyLinkedTypesStillAccepted()
+
+	/**
+	 * A schema saved with `files` and `notes` before the registry keeps validating and keeps exactly those two types.
+	 *
+	 * @spec openspec/specs/generic-integrations/spec.md#scenario-existing-schema-with-linkedtypes-works-unchanged
+	 * @spec openspec/specs/cleanup-linked-entity-type-map/spec.md#scenario-existing-schemas-continue-to-validate
+	 *
+	 * @return void
+	 */
+	public function testExistingSchemaWithLinkedTypesWorksUnchanged(): void {
+		$this->schema->setConfiguration(['linkedTypes' => ['files', 'notes']]);
+		CheckedSchema::settled($this->schema);
+
+		$config = $this->schema->getConfiguration();
+		$this->assertSame(['files', 'notes'], $config['linkedTypes'], 'validation passes and the schema still limits integrations to the same two types');
+	}//end testExistingSchemaWithLinkedTypesWorksUnchanged()
 
 	/**
 	 * A subset of the legacy list (just `files`) also round-trips.
@@ -99,6 +118,7 @@ class SchemaLinkedTypesTest extends TestCase {
 	 */
 	public function testSingleLegacyLinkedTypeAccepted(): void {
 		$this->schema->setConfiguration(['linkedTypes' => ['files']]);
+		CheckedSchema::settled($this->schema);
 
 		$config = $this->schema->getConfiguration();
 		$this->assertSame(['files'], $config['linkedTypes']);
@@ -183,6 +203,7 @@ class SchemaLinkedTypesTest extends TestCase {
 				'objectNameField' => 'name',
 			]
 		);
+		CheckedSchema::settled($this->schema);
 
 		$config = $this->schema->getConfiguration();
 		$this->assertIsArray($config);
@@ -190,6 +211,28 @@ class SchemaLinkedTypesTest extends TestCase {
 		$this->assertSame('name', $config['objectNameField'], 'Other keys must survive per-key isolation.');
 		$this->assertContains('linkedTypes', $this->schema->consumeDroppedAnnotationKeys());
 	}//end testUnknownLinkedTypeDroppedNotThrown()
+
+	/**
+	 * A list with one unknown id keeps its known ids (an app that is not
+	 * installed must not take the registered leaves with it), and the key
+	 * is still recorded so the import warns.
+	 *
+	 * @return void
+	 */
+	public function testUnknownLinkedTypeLeavesTheKnownOnes(): void {
+		$this->schema->setConfiguration(
+			[
+				'linkedTypes' => ['decidesk-decisions', 'calendar', 'deck'],
+				'objectNameField' => 'name',
+			]
+		);
+		CheckedSchema::settled($this->schema);
+
+		$config = $this->schema->getConfiguration();
+		$this->assertSame(['calendar', 'deck'], $config['linkedTypes']);
+		$this->assertSame('name', $config['objectNameField']);
+		$this->assertContains('linkedTypes', $this->schema->consumeDroppedAnnotationKeys());
+	}//end testUnknownLinkedTypeLeavesTheKnownOnes()
 
 	/**
 	 * `linkedTypes` MUST be an array — strings and other scalars are
@@ -232,6 +275,7 @@ class SchemaLinkedTypesTest extends TestCase {
 	 */
 	public function testNullLinkedTypesIsAccepted(): void {
 		$this->schema->setConfiguration(['linkedTypes' => null]);
+		CheckedSchema::settled($this->schema);
 
 		$config = $this->schema->getConfiguration();
 		// Either the linkedTypes key is dropped, or it round-trips as null.
@@ -250,6 +294,7 @@ class SchemaLinkedTypesTest extends TestCase {
 	 */
 	public function testEmptyLinkedTypesArrayAccepted(): void {
 		$this->schema->setConfiguration(['linkedTypes' => []]);
+		CheckedSchema::settled($this->schema);
 
 		$config = $this->schema->getConfiguration();
 		$this->assertIsArray($config);

@@ -33,6 +33,10 @@ use OCP\IDBConnection;
 class CospendLinkMapper extends QBMapper implements CospendLinkMapperInterface {
 
 	use ObjectKeyLinkTrait;
+	// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- Psalm only reads @use from a /** */ block.
+	/**
+	 * @use FindLinksByObjectUuidTrait<CospendLink>
+	 */
 	use FindLinksByObjectUuidTrait;
 	use DeleteLinksByObjectUuidTrait;
 	/**
@@ -56,6 +60,7 @@ class CospendLinkMapper extends QBMapper implements CospendLinkMapperInterface {
 	 *
 	 * @return CospendLink|null The existing link or null.
 	 */
+	#[\Override]
 	public function findDuplicate(string $objectUuid, CospendEntryKey $entry): ?CospendLink {
 		$key  = (new LinkColumn(name: 'entry_type', value: $entry->entryType))
 			->also(column: new LinkColumn(name: 'project_id', value: $entry->projectId))
@@ -79,6 +84,7 @@ class CospendLinkMapper extends QBMapper implements CospendLinkMapperInterface {
 	 *
 	 * @return int Number of deleted rows.
 	 */
+	#[\Override]
 	public function deleteByObjectAndId(string $objectUuid, int $entryId): int {
 		return $this->deleteObjectLinks(objectUuid: $objectUuid, key: new LinkColumn(name: 'id', value: $entryId));
 	}//end deleteByObjectAndId()

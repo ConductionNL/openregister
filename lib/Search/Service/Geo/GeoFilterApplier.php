@@ -59,6 +59,7 @@ class GeoFilterApplier implements GeoFilterApplierInterface {
 	 *
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geo-004-spatial-queries-in-the-api
 	 */
+	#[\Override]
 	public function applyAll(array $rows, array $filters): array {
 		if (count($filters) === 0) {
 			return $rows;
@@ -73,6 +74,73 @@ class GeoFilterApplier implements GeoFilterApplierInterface {
 
 		return $matched;
 	}//end applyAll()
+
+	/**
+	 * Rows under a near filter, each with `_geo_distance` in metres, nearest first; other rows as they are.
+	 *
+	 * Only the first near filter counts. Rows without a usable point keep their
+	 * relative order after the measured ones. The sort is stable.
+	 *
+	 * @param array       $rows    The rows that passed the filters.
+	 * @param GeoFilter[] $filters The filters.
+	 *
+	 * @return array The rows.
+	 *
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#scenario-req-geo-004-filter-objects-within-radius-of-a-point
+	 */
+	#[\Override]
+	public function nearestFirst(array $rows, array $filters): array {
+		$near = self::firstNear(filters: $filters);
+		if ($near === null) {
+			return $rows;
+		}
+
+		[$measured, $unmeasured] = $this->measured(rows: $rows, near: $near);
+		usort($measured, static fn (array $a, array $b): int => $a['_geo_distance'] <=> $b['_geo_distance']);
+		return array_merge($measured, $unmeasured);
+	}//end nearestFirst()
+
+	/**
+	 * The first near filter, or null.
+	 *
+	 * @param GeoFilter[] $filters The filters.
+	 *
+	 * @return GeoFilter|null
+	 */
+	private static function firstNear(array $filters): ?GeoFilter {
+		foreach ($filters as $filter) {
+			if ($filter->type === GeoFilter::TYPE_NEAR) {
+				return $filter;
+			}
+		}
+
+		return null;
+	}//end firstNear()
+
+	/**
+	 * The rows with a usable point, each with `_geo_distance` in metres from the near filter's centre, and the rest.
+	 *
+	 * @param array     $rows The rows.
+	 * @param GeoFilter $near The near filter.
+	 *
+	 * @return array{0: array, 1: array} The measured rows and the rows without a point, each in their original order.
+	 */
+	private function measured(array $rows, GeoFilter $near): array {
+		$centre = new GeoPoint((float)$near->payload['lon'], (float)$near->payload['lat']);
+		$split  = [[], []];
+		foreach ($rows as $row) {
+			$distance = $this->evaluator->distanceMeters(rowGeometry: $this->extractGeometry(row: $row, property: $near->property), centre: $centre);
+			if ($distance === null) {
+				$split[1][] = $row;
+				continue;
+			}
+
+			$row['_geo_distance'] = round($distance, 1);
+			$split[0][] = $row;
+		}
+
+		return $split;
+	}//end measured()
 
 	/**
 	 * Test a single row against every filter.
@@ -103,7 +171,7 @@ class GeoFilterApplier implements GeoFilterApplierInterface {
 	 *
 	 * @return ?array The GeoJSON geometry, or null when none found.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-geo-metadata-kaart/tasks.md#task-1
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md
 	 */
 	public function extractGeometry(array $row, ?string $property): ?array {
 		if ($property !== null) {
@@ -120,7 +188,7 @@ class GeoFilterApplier implements GeoFilterApplierInterface {
 	 *
 	 * @return ?array The GeoJSON geometry, or null when none found.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-geo-metadata-kaart/tasks.md#task-1
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md
 	 */
 	private function firstGeometry(array $row): ?array {
 		foreach ($row as $value) {

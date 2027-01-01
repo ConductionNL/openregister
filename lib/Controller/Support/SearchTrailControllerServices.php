@@ -22,7 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Db\SearchTrailMapperInterface;
+use OCA\OpenRegister\Db\SearchTrail\SearchTrailRowsInterface;
+use OCA\OpenRegister\Kernel\Contracts\AuditorGroupInterface;
 use OCA\OpenRegister\Service\SearchTrailServiceInterface;
 use OCP\IGroupManager;
 use OCP\IUserSession;
@@ -52,14 +53,27 @@ final class SearchTrailControllerServices {
 	 *
 	 * @param SessionPrincipal $principal The session and group manager, kept as userSession and groupManager.
 	 * @param SearchTrailServiceInterface $searchTrailService The search trail service
-	 * @param SearchTrailMapperInterface  $searchTrailMapper  Mapper the admin clear-all path deletes through
+	 * @param SearchTrailRowsInterface  $searchTrailMapper  Mapper the admin clear-all path deletes through
+	 * @param AuditorGroupInterface|null           $auditorGroup       The auditor group that also reads the trail (#2001).
 	 */
 	public function __construct(
 		SessionPrincipal $principal,
 		public readonly SearchTrailServiceInterface $searchTrailService,
-		public readonly SearchTrailMapperInterface $searchTrailMapper,
+		public readonly SearchTrailRowsInterface $searchTrailMapper,
+		public readonly ?AuditorGroupInterface $auditorGroup = null,
 	) {
 		$this->userSession  = $principal->userSession;
 		$this->groupManager = $principal->groupManager;
 	}//end __construct()
+
+	/**
+	 * The gate that admits administrators and the auditor group; administrators only without one.
+	 *
+	 * @return AuditorOrAdminGate The gate.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-administrator-can-name-one-auditor-group-that-reads-the-instance-wide-trails
+	 */
+	public function auditorGate(): AuditorOrAdminGate {
+		return new AuditorOrAdminGate(userSession: $this->userSession, groupManager: $this->groupManager, auditors: $this->auditorGroup);
+	}//end auditorGate()
 }//end class

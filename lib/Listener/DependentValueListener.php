@@ -34,7 +34,7 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Service\Rules\DependentValueTableInterface;
 use OCA\OpenRegister\Service\Rules\DependentValueWrite;
 use OCA\OpenRegister\Kernel\Contracts\Core\DependentValueCheckInterface;
-use OCA\OpenRegister\Listener\Support\EventSchemaLookup;
+use OCA\OpenRegister\Kernel\Contracts\Core\EventSchemaLookup;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Throwable;
@@ -91,6 +91,7 @@ class DependentValueListener implements IEventListener, DependentValueCheckInter
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent || $event instanceof ObjectUpdatingEvent) {
 			$this->validate(event: $event);
@@ -110,8 +111,9 @@ class DependentValueListener implements IEventListener, DependentValueCheckInter
 	 *
 	 * @return array<int, array{property: string, message: string, rule: string}>
 	 *
-	 * @spec openspec/changes/records-validate-without-saving/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
 	 */
+	#[\Override]
 	public function check(array $object, Schema $schema, ?ObjectEntity $existing): array {
 		try {
 			$violations = $this->violationsAgainst(
@@ -123,6 +125,17 @@ class DependentValueListener implements IEventListener, DependentValueCheckInter
 			return [];
 		}
 
+		return self::asViolations(violations: $violations);
+	}//end check()
+
+	/**
+	 * The dependent-value violations in the save checks' shape.
+	 *
+	 * @param list<array{property: mixed, message: mixed}> $violations The violations found.
+	 *
+	 * @return list<array{property: string, message: string, rule: string}>
+	 */
+	private static function asViolations(array $violations): array {
 		return array_map(
 			static fn (array $violation): array => [
 				'property' => (string)$violation['property'],
@@ -131,7 +144,7 @@ class DependentValueListener implements IEventListener, DependentValueCheckInter
 			],
 			$violations
 		);
-	}//end check()
+	}//end asViolations()
 
 	/**
 	 * Validate one write against every table its schema declares.
@@ -191,8 +204,8 @@ class DependentValueListener implements IEventListener, DependentValueCheckInter
 	 * @return array<string, mixed>|null The properties, or null.
 	 */
 	private function declaringProperties(Schema $schema): ?array {
-		$properties = ($schema->getProperties() ?? []);
-		if (is_array($properties) === false || $this->tables->declaresAny(properties: $properties) === false) {
+		$properties = $schema->getProperties();
+		if ($this->tables->declaresAny(properties: $properties) === false) {
 			return null;
 		}
 
@@ -231,7 +244,7 @@ class DependentValueListener implements IEventListener, DependentValueCheckInter
 	private function violationsOf(ObjectEntity $object, ?ObjectEntity $stored): array {
 		$data = $object->getObject();
 		$properties = $this->tablesFor(object: $object);
-		if (is_array($data) === false || $properties === null) {
+		if ($properties === null) {
 			return [];
 		}
 
@@ -277,9 +290,6 @@ class DependentValueListener implements IEventListener, DependentValueCheckInter
 		}
 
 		$data = $stored->getObject();
-		if (is_array($data) === false) {
-			return [];
-		}
 
 		return $data;
 	}//end storedData()

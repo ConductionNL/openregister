@@ -1,0 +1,1600 @@
+{
+ "info": {
+  "name": "OpenRegister — the personal lenses count every match",
+  "description": "record-star-follow-and-unread-on-screen task 3.2: the list with `_watching`, `_recent` and `_unread`, each with a page size, answers a total that counts every match, not the page (guards the tables page's counts against a filter applied after paging). Creates its own user, group, register, schema and five records and deletes them. Requests send no cookies, so each request runs as the user its header names.",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "item": [
+  {
+   "name": "00 — setup",
+   "item": [
+    {
+     "name": "create the colleague",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (!pm.collectionVariables.get('stamp')) { pm.collectionVariables.set('stamp', 'lens' + Date.now().toString(36)); }",
+         "pm.collectionVariables.set('authToken', btoa(pm.collectionVariables.get('username') + ':' + pm.collectionVariables.get('password')));",
+         "pm.collectionVariables.set('colleagueToken', btoa(pm.collectionVariables.get('stamp') + '-colleague:' + pm.collectionVariables.get('userPassword')));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('user created', () => pm.expect(pm.response.json().ocs.meta.statuscode).to.eql(100));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Basic {{authToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/ocs/v1.php/cloud/users?format=json",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"userid\": \"{{stamp}}-colleague\", \"password\": \"{{userPassword}}\"}"
+      }
+     }
+    },
+    {
+     "name": "create the group",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('group created', () => pm.expect(pm.response.json().ocs.meta.statuscode).to.eql(100));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Basic {{authToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/ocs/v1.php/cloud/groups?format=json",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"groupid\": \"{{stamp}}-g\"}"
+      }
+     }
+    },
+    {
+     "name": "the colleague joins it",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('added', () => pm.expect(pm.response.json().ocs.meta.statuscode).to.eql(100));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Basic {{authToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/ocs/v1.php/cloud/users/{{stamp}}-colleague/groups?format=json",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"groupid\": \"{{stamp}}-g\"}"
+      }
+     }
+    },
+    {
+     "name": "create the schema",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('schema created', () => pm.expect(pm.response.code, pm.response.text()).to.be.below(300));",
+         "pm.collectionVariables.set('schema', pm.response.json().id);"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Basic {{authToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/schemas",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"title\": \"Lens {{stamp}}\", \"slug\": \"lens-{{stamp}}\", \"properties\": {\"titel\": {\"type\": \"string\"}}, \"authorization\": {\"read\": [\"{{stamp}}-g\"], \"update\": [\"{{stamp}}-g\"]}}"
+      }
+     }
+    },
+    {
+     "name": "create the register",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('register created', () => pm.expect(pm.response.code, pm.response.text()).to.be.below(300));",
+         "pm.collectionVariables.set('register', pm.response.json().id);"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Basic {{authToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/registers",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"title\": \"Lens {{stamp}}\", \"slug\": \"lens-reg-{{stamp}}\", \"schemas\": [{{schema}}]}"
+      }
+     }
+    },
+    {
+     "name": "create record 1",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('record created', () => pm.expect(pm.response.code, pm.response.text()).to.be.below(300));",
+         "const b = pm.response.json(); pm.collectionVariables.set('o1', String((b['@self'] || {}).id || b.id));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Basic {{authToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{schema}}",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"titel\": \"Record 1\"}"
+      }
+     }
+    },
+    {
+     "name": "create record 2",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('record created', () => pm.expect(pm.response.code, pm.response.text()).to.be.below(300));",
+         "const b = pm.response.json(); pm.collectionVariables.set('o2', String((b['@self'] || {}).id || b.id));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Basic {{authToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{schema}}",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"titel\": \"Record 2\"}"
+      }
+     }
+    },
+    {
+     "name": "create record 3",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('record created', () => pm.expect(pm.response.code, pm.response.text()).to.be.below(300));",
+         "const b = pm.response.json(); pm.collectionVariables.set('o3', String((b['@self'] || {}).id || b.id));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Basic {{authToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{schema}}",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"titel\": \"Record 3\"}"
+      }
+     }
+    },
+    {
+     "name": "create record 4",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('record created', () => pm.expect(pm.response.code, pm.response.text()).to.be.below(300));",
+         "const b = pm.response.json(); pm.collectionVariables.set('o4', String((b['@self'] || {}).id || b.id));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Basic {{authToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{schema}}",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"titel\": \"Record 4\"}"
+      }
+     }
+    },
+    {
+     "name": "create record 5",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('record created', () => pm.expect(pm.response.code, pm.response.text()).to.be.below(300));",
+         "const b = pm.response.json(); pm.collectionVariables.set('o5', String((b['@self'] || {}).id || b.id));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Basic {{authToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{schema}}",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"titel\": \"Record 5\"}"
+      }
+     }
+    },
+    {
+     "name": "unfollow record 1 (a creator may follow by default)",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('unfollowed or not followed', () => pm.expect([200, 204, 404]).to.include(pm.response.code));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Basic {{authToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{schema}}/{{o1}}/watch"
+     }
+    },
+    {
+     "name": "unfollow record 2 (a creator may follow by default)",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('unfollowed or not followed', () => pm.expect([200, 204, 404]).to.include(pm.response.code));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Basic {{authToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{schema}}/{{o2}}/watch"
+     }
+    },
+    {
+     "name": "unfollow record 3 (a creator may follow by default)",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('unfollowed or not followed', () => pm.expect([200, 204, 404]).to.include(pm.response.code));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Basic {{authToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{schema}}/{{o3}}/watch"
+     }
+    },
+    {
+     "name": "unfollow record 4 (a creator may follow by default)",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('unfollowed or not followed', () => pm.expect([200, 204, 404]).to.include(pm.response.code));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Basic {{authToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{schema}}/{{o4}}/watch"
+     }
+    },
+    {
+     "name": "unfollow record 5 (a creator may follow by default)",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('unfollowed or not followed', () => pm.expect([200, 204, 404]).to.include(pm.response.code));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Basic {{authToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{schema}}/{{o5}}/watch"
+     }
+    }
+   ]
+  },
+  {
+   "name": "10 — follow three",
+   "item": [
+    {
+     "name": "follow record 1",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('followed', () => pm.expect(pm.response.code, pm.response.text()).to.be.below(300));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Basic {{authToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{schema}}/{{o1}}/watch",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"notify\": true}"
+      }
+     }
+    },
+    {
+     "name": "follow record 2",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('followed', () => pm.expect(pm.response.code, pm.response.text()).to.be.below(300));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Basic {{authToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{schema}}/{{o2}}/watch",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"notify\": true}"
+      }
+     }
+    },
+    {
+     "name": "follow record 3",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('followed', () => pm.expect(pm.response.code, pm.response.text()).to.be.below(300));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Basic {{authToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{schema}}/{{o3}}/watch",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"notify\": true}"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "20 — lenses",
+   "item": [
+    {
+     "name": "Following: a page of two",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const b = pm.response.json();",
+         "pm.test('200', () => pm.expect(pm.response.code, pm.response.text()).to.eql(200));",
+         "pm.test('a page of at most two', () => pm.expect(b.results.length).to.be.at.most(2));",
+         "pm.collectionVariables.set('_watchingTotal', String(b.total));",
+         "pm.test('the total counts every match, not the page', () => pm.expect(Number(b.total)).to.eql(3));",
+         "pm.test('the page is full', () => pm.expect(b.results.length).to.eql(2));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Basic {{authToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{schema}}?_watching=true&_limit=2"
+     }
+    },
+    {
+     "name": "Following: the whole list",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const b = pm.response.json();",
+         "const ids = b.results.map((r) => String((r['@self'] || {}).id || r.id));",
+         "pm.test('the paged total equals what the whole list holds', () => pm.expect(ids.length).to.eql(Number(pm.collectionVariables.get('_watchingTotal'))));",
+         "pm.test('the total agrees', () => pm.expect(Number(b.total)).to.eql(ids.length));",
+         "pm.test('exactly the three followed', () => pm.expect(ids.slice().sort()).to.eql([pm.collectionVariables.get('o1'), pm.collectionVariables.get('o2'), pm.collectionVariables.get('o3')].sort()));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Basic {{authToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{schema}}?_watching=true&_limit=100"
+     }
+    },
+    {
+     "name": "open record 4 (an audited read)",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('read', () => pm.expect(pm.response.code, pm.response.text()).to.be.below(300));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Basic {{authToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{schema}}/{{o4}}"
+     }
+    },
+    {
+     "name": "open record 5 (an audited read)",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('read', () => pm.expect(pm.response.code, pm.response.text()).to.be.below(300));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Basic {{authToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{schema}}/{{o5}}"
+     }
+    },
+    {
+     "name": "Recent: a page of two",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const b = pm.response.json();",
+         "pm.test('200', () => pm.expect(pm.response.code, pm.response.text()).to.eql(200));",
+         "pm.test('a page of at most two', () => pm.expect(b.results.length).to.be.at.most(2));",
+         "pm.collectionVariables.set('_recentTotal', String(b.total));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Basic {{authToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{schema}}?_recent=true&_limit=2"
+     }
+    },
+    {
+     "name": "Recent: the whole list",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const b = pm.response.json();",
+         "const ids = b.results.map((r) => String((r['@self'] || {}).id || r.id));",
+         "pm.test('the paged total equals what the whole list holds', () => pm.expect(ids.length).to.eql(Number(pm.collectionVariables.get('_recentTotal'))));",
+         "pm.test('the total agrees', () => pm.expect(Number(b.total)).to.eql(ids.length));",
+         "pm.test('o4 is listed', () => pm.expect(ids).to.include(pm.collectionVariables.get('o4')));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Basic {{authToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{schema}}?_recent=true&_limit=100"
+     }
+    },
+    {
+     "name": "the colleague changes record 1",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('changed', () => pm.expect(pm.response.code, pm.response.text()).to.be.below(300));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Basic {{colleagueToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{schema}}/{{o1}}",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"titel\": \"Record 1, changed\"}"
+      }
+     }
+    },
+    {
+     "name": "Unread: a page of two",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const b = pm.response.json();",
+         "pm.test('200', () => pm.expect(pm.response.code, pm.response.text()).to.eql(200));",
+         "pm.test('a page of at most two', () => pm.expect(b.results.length).to.be.at.most(2));",
+         "pm.collectionVariables.set('_unreadTotal', String(b.total));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Basic {{authToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{schema}}?_unread=true&_limit=2"
+     }
+    },
+    {
+     "name": "Unread: the whole list",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const b = pm.response.json();",
+         "const ids = b.results.map((r) => String((r['@self'] || {}).id || r.id));",
+         "pm.test('the paged total equals what the whole list holds', () => pm.expect(ids.length).to.eql(Number(pm.collectionVariables.get('_unreadTotal'))));",
+         "pm.test('the total agrees', () => pm.expect(Number(b.total)).to.eql(ids.length));",
+         "pm.test('o1 is listed', () => pm.expect(ids).to.include(pm.collectionVariables.get('o1')));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Basic {{authToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{schema}}?_unread=true&_limit=100"
+     }
+    }
+   ]
+  },
+  {
+   "name": "99 — teardown",
+   "item": [
+    {
+     "name": "delete record 1",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('deleted', () => pm.expect(pm.response.code).to.be.below(300));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Basic {{authToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{schema}}/{{o1}}"
+     }
+    },
+    {
+     "name": "delete record 2",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('deleted', () => pm.expect(pm.response.code).to.be.below(300));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Basic {{authToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{schema}}/{{o2}}"
+     }
+    },
+    {
+     "name": "delete record 3",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('deleted', () => pm.expect(pm.response.code).to.be.below(300));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Basic {{authToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{schema}}/{{o3}}"
+     }
+    },
+    {
+     "name": "delete record 4",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('deleted', () => pm.expect(pm.response.code).to.be.below(300));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Basic {{authToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{schema}}/{{o4}}"
+     }
+    },
+    {
+     "name": "delete record 5",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('deleted', () => pm.expect(pm.response.code).to.be.below(300));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Basic {{authToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{schema}}/{{o5}}"
+     }
+    },
+    {
+     "name": "delete the register",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('deleted', () => pm.expect(pm.response.code).to.be.below(300));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Basic {{authToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/registers/{{register}}"
+     }
+    },
+    {
+     "name": "delete the schema",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('deleted', () => pm.expect(pm.response.code).to.be.below(300));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Basic {{authToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/schemas/{{schema}}"
+     }
+    },
+    {
+     "name": "delete the colleague",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('deleted', () => pm.expect(pm.response.json().ocs.meta.statuscode).to.eql(100));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Basic {{authToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/ocs/v1.php/cloud/users/{{stamp}}-colleague?format=json"
+     }
+    },
+    {
+     "name": "delete the group",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('deleted', () => pm.expect(pm.response.json().ocs.meta.statuscode).to.eql(100));"
+        ]
+       }
+      }
+     ],
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Basic {{authToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/ocs/v1.php/cloud/groups/{{stamp}}-g?format=json"
+     }
+    }
+   ]
+  }
+ ],
+ "variable": [
+  {
+   "key": "baseUrl",
+   "value": "http://localhost:8080"
+  },
+  {
+   "key": "username",
+   "value": "admin"
+  },
+  {
+   "key": "password",
+   "value": "admin"
+  },
+  {
+   "key": "userPassword",
+   "value": "Lens-User-Pass-2026"
+  },
+  {
+   "key": "stamp",
+   "value": ""
+  },
+  {
+   "key": "authToken",
+   "value": ""
+  },
+  {
+   "key": "colleagueToken",
+   "value": ""
+  },
+  {
+   "key": "register",
+   "value": ""
+  },
+  {
+   "key": "schema",
+   "value": ""
+  },
+  {
+   "key": "o1",
+   "value": ""
+  },
+  {
+   "key": "o2",
+   "value": ""
+  },
+  {
+   "key": "o3",
+   "value": ""
+  },
+  {
+   "key": "o4",
+   "value": ""
+  },
+  {
+   "key": "o5",
+   "value": ""
+  },
+  {
+   "key": "_watchingTotal",
+   "value": ""
+  },
+  {
+   "key": "_recentTotal",
+   "value": ""
+  },
+  {
+   "key": "_unreadTotal",
+   "value": ""
+  }
+ ]
+}

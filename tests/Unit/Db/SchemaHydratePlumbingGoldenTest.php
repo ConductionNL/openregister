@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Db\Schema;
 use PHPUnit\Framework\TestCase;
 
@@ -66,6 +67,8 @@ class SchemaHydratePlumbingGoldenTest extends TestCase {
 				'owner'              => 'string',
 				'application'        => 'string',
 				'organisation'       => 'string',
+				'classification'     => 'string',
+				'catalogue'          => 'json',
 				'authorization'      => 'json',
 				'sharedWith'         => 'json',
 				'deleted'            => 'datetime',
@@ -80,6 +83,7 @@ class SchemaHydratePlumbingGoldenTest extends TestCase {
 				'talk'               => 'json',
 				'deck'               => 'json',
 				'draft'              => 'json',
+				'formerSlugs'        => 'json',
 			],
 			(new Schema())->getFieldTypes()
 		);
@@ -130,7 +134,7 @@ class SchemaHydratePlumbingGoldenTest extends TestCase {
 			],
 		];
 		foreach ($cases as $name => [$payload, $configuration]) {
-			$schema = (new Schema())->hydrate($payload);
+			$schema = CheckedSchema::settled((new Schema())->hydrate($payload));
 			$this->assertSame($configuration, $schema->getConfiguration(), $name);
 		}
 	}
@@ -138,13 +142,13 @@ class SchemaHydratePlumbingGoldenTest extends TestCase {
 	public function testHydrateMarksOnlyTheFieldsItSets(): void {
 		$cases = [
 			'nothing to fold'     => [['title' => 'T'], ['title', 'required', 'hardValidation']],
-			'config not an array' => [['configuration' => 'text'], ['configuration', 'required', 'hardValidation']],
+			'config not an array' => [['configuration' => 'text'], ['required', 'hardValidation', 'configuration']],
 			'annotation'          => [['x-openregister-mcp' => ['tools' => []]], ['required', 'hardValidation', 'configuration']],
 			'marker'              => [['x-schema-org' => 'schema:Place'], ['required', 'hardValidation', 'configuration']],
 			'empty'               => [[], ['required', 'hardValidation']],
 		];
 		foreach ($cases as $name => [$payload, $updated]) {
-			$schema = (new Schema())->hydrate($payload);
+			$schema = CheckedSchema::settled((new Schema())->hydrate($payload));
 			$this->assertSame($updated, array_keys($schema->getUpdatedFields()), $name);
 		}
 	}

@@ -44,7 +44,7 @@ interface AuditTrailPageServiceInterface {
 	 *
 	 * @throws \InvalidArgumentException When a period bound or the format is not valid.
 	 *
-	 * @spec openspec/changes/audit-log-page/specs/audit-trail-immutable/spec.md#requirement-the-filtered-audit-list-exports-with-its-hash-chain
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-filtered-audit-list-exports-with-its-hash-chain
 	 */
 	public function export(AuditTrailQuery $query, string $format, bool $includeChanges, ?string $actor): array;
 
@@ -59,7 +59,7 @@ interface AuditTrailPageServiceInterface {
 	 *
 	 * @throws \InvalidArgumentException When a period bound is not a date.
 	 *
-	 * @spec openspec/changes/audit-log-page/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
 	 */
 	public function page(AuditTrailQuery $query, int $limit, int $cursor): array;
 
@@ -73,7 +73,7 @@ interface AuditTrailPageServiceInterface {
 	 *
 	 * @return AuditTrailQuery The query, to hand to {@see page()} or {@see export()}.
 	 *
-	 * @spec openspec/changes/audit-log-page/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
 	 */
 	public function query(array $filters, ?string $search): AuditTrailQuery;
 }//end interface

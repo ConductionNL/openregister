@@ -17,29 +17,32 @@ declare(strict_types=1);
  * @author  Conduction Development Team <dev@conduction.nl>
  * @license EUPL-1.2
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 
-namespace Unit\Db;
+namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Relation\RelationAnnotationValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
- */
+#[CoversClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AnnotationVocabulary::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
 class SchemaRelationVocabularyTest extends TestCase {
 	/**
 	 * The key the resolver reads is the key the vocabulary declares. A test
 	 * naming the string itself would still pass if the two drifted apart.
 	 */
 	public function testTheVocabularyDeclaresTheKeyTheValidatorReads(): void {
-		$vocabulary = (new ReflectionClass(Schema::class))->getConstant('ANNOTATION_VOCABULARY');
+		$vocabulary = AnnotationVocabulary::keys();
 
 		$this->assertIsArray($vocabulary);
 		$this->assertContains(RelationAnnotationValidator::VOCABULARY_ANNOTATION, $vocabulary);
@@ -56,6 +59,7 @@ class SchemaRelationVocabularyTest extends TestCase {
 
 		$schema = new Schema();
 		$schema->setConfiguration([RelationAnnotationValidator::VOCABULARY_ANNOTATION => $declared]);
+		CheckedSchema::settled($schema);
 
 		$configuration = ($schema->getConfiguration() ?? []);
 
@@ -71,6 +75,7 @@ class SchemaRelationVocabularyTest extends TestCase {
 	public function testATypoedRelationKeyIsStillDroppedAndReported(): void {
 		$schema = new Schema();
 		$schema->setConfiguration(['x-openregister-relation-type' => [['key' => 'blocks']]]);
+		CheckedSchema::settled($schema);
 
 		$this->assertArrayNotHasKey('x-openregister-relation-type', ($schema->getConfiguration() ?? []));
 		$this->assertContains('x-openregister-relation-type', $schema->consumeDroppedAnnotationKeys());

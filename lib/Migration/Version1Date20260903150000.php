@@ -26,7 +26,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/retire-external-workflow-engines/specs/single-flow-engine/spec.md#requirement-the-external-engine-tables-are-removed-req-sfe-102
+ * @spec openspec/specs/single-flow-engine/spec.md#requirement-the-external-engine-tables-are-removed-req-sfe-102
  */
 
 declare(strict_types=1);
@@ -43,9 +43,15 @@ use Throwable;
 /**
  * Removes the tables the external engine layer owned.
  *
- * @spec openspec/changes/retire-external-workflow-engines/specs/single-flow-engine/spec.md#requirement-the-external-engine-tables-are-removed-req-sfe-102
+ * @spec openspec/specs/single-flow-engine/spec.md#requirement-the-external-engine-tables-are-removed-req-sfe-102
  */
 class Version1Date20260903150000 extends SimpleMigrationStep {
+
+	/**
+	 * The first line of the removal report; %d is the number of scheduled workflows.
+	 */
+	private const REMOVAL_HEADER = '%d scheduled workflow(s) are being removed with the external engine layer. '
+		. 'Re-create them as OpenRegister flows:';
 
 	/**
 	 * The tables the external engine layer owned.
@@ -87,9 +93,30 @@ class Version1Date20260903150000 extends SimpleMigrationStep {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The interface fixes the signature.
 	 *
-	 * @spec openspec/changes/retire-external-workflow-engines/specs/single-flow-engine/spec.md#requirement-the-external-engine-tables-are-removed-req-sfe-102
+	 * @spec openspec/specs/single-flow-engine/spec.md#requirement-the-external-engine-tables-are-removed-req-sfe-102
 	 */
+	#[\Override]
 	public function preSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
+		$rows = $this->scheduledWorkflows();
+		if ($rows === []) {
+			return;
+		}
+
+		$output->warning(message: sprintf(self::REMOVAL_HEADER, count($rows)));
+		foreach ($rows as $row) {
+			$name     = (string) ($row['name'] ?? 'unnamed');
+			$engine   = (string) ($row['engine'] ?? 'unknown');
+			$interval = (int) ($row['interval_sec'] ?? 0);
+			$output->warning(message: sprintf('  %s (engine=%s, every %ds)', $name, $engine, $interval));
+		}
+	}//end preSchemaChange()
+
+	/**
+	 * The scheduled workflows about to be removed; none when the table is missing or unreadable.
+	 *
+	 * @return array<int, array<string, mixed>> Rows with `name`, `engine` and `interval_sec`.
+	 */
+	private function scheduledWorkflows(): array {
 		try {
 			// Built through the query builder, not raw SQL. The first version of
 			// this used backticks around the table name, which is MySQL syntax:
@@ -99,35 +126,12 @@ class Version1Date20260903150000 extends SimpleMigrationStep {
 			$qb = $this->db->getQueryBuilder();
 			$qb->select('name', 'engine', 'interval_sec')
 				->from('openregister_scheduled_workflows');
-			$rows = $qb->executeQuery()->fetchAll();
+			return $qb->executeQuery()->fetchAll();
 		} catch (Throwable $e) {
 			// No table, or it is already gone. Nothing to report.
-			return;
+			return [];
 		}
-
-		if ($rows === []) {
-			return;
-		}
-
-		$output->warning(
-			message: sprintf(
-				'%d scheduled workflow(s) are being removed with the external engine layer. '
-				. 'Re-create them as OpenRegister flows:',
-				count($rows)
-			)
-		);
-
-		foreach ($rows as $row) {
-			$output->warning(
-				message: sprintf(
-					'  %s (engine=%s, every %ds)',
-					(string)($row['name'] ?? 'unnamed'),
-					(string)($row['engine'] ?? 'unknown'),
-					(int)($row['interval_sec'] ?? 0)
-				)
-			);
-		}
-	}//end preSchemaChange()
+	}//end scheduledWorkflows()
 
 	/**
 	 * Drop each table, idempotently.
@@ -140,8 +144,9 @@ class Version1Date20260903150000 extends SimpleMigrationStep {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The interface fixes the signature.
 	 *
-	 * @spec openspec/changes/retire-external-workflow-engines/specs/single-flow-engine/spec.md#requirement-the-external-engine-tables-are-removed-req-sfe-102
+	 * @spec openspec/specs/single-flow-engine/spec.md#requirement-the-external-engine-tables-are-removed-req-sfe-102
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
 		$dropped = [];
@@ -155,11 +160,9 @@ class Version1Date20260903150000 extends SimpleMigrationStep {
 			$dropped[] = $table;
 		}
 
-		if ($dropped === []) {
-			return $schema;
+		if ($dropped !== []) {
+			$output->info(message: 'External workflow engine tables dropped: ' . implode(', ', $dropped));
 		}
-
-		$output->info(message: 'External workflow engine tables dropped: ' . implode(', ', $dropped));
 
 		return $schema;
 	}//end changeSchema()

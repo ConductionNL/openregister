@@ -51,12 +51,17 @@ class LockRequest {
 	 * @param string|null $process    What the lock is taken for.
 	 * @param int|null    $duration   Lock duration in seconds.
 	 * @param LockRunStep $runStep    The flow run and node taking it, both null outside a run.
+	 * @param bool        $advisory   Treat the identifier as a synthetic pre-creation key and take the
+	 *                                appConfig-backed advisory lock without scanning object tables.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly string $identifier,
 		public readonly ?string $process=null,
 		public readonly ?int $duration=null,
 		LockRunStep $runStep=new LockRunStep(runUuid: null, nodeId: null),
+		public readonly bool $advisory=false,
 	) {
 		$this->runUuid = $runStep->runUuid;
 		$this->nodeId = $runStep->nodeId;

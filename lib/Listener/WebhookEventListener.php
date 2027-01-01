@@ -27,45 +27,21 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
-use OCA\OpenRegister\Event\AgentCreatedEvent;
+use OCA\OpenRegister\Event\AbstractGeoFenceMoveEvent;
 use OCA\OpenRegister\Event\AppWebhookEvents;
-use OCA\OpenRegister\Event\AgentDeletedEvent;
-use OCA\OpenRegister\Event\AgentUpdatedEvent;
-use OCA\OpenRegister\Event\ApplicationCreatedEvent;
-use OCA\OpenRegister\Event\ApplicationDeletedEvent;
-use OCA\OpenRegister\Event\ApplicationUpdatedEvent;
-use OCA\OpenRegister\Event\ConfigurationCreatedEvent;
-use OCA\OpenRegister\Event\ConfigurationDeletedEvent;
-use OCA\OpenRegister\Event\ConfigurationUpdatedEvent;
-use OCA\OpenRegister\Event\ConversationCreatedEvent;
-use OCA\OpenRegister\Event\ConversationDeletedEvent;
-use OCA\OpenRegister\Event\ConversationUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Event\ObjectCreatedInGeoFenceEvent;
+use OCA\OpenRegister\Event\ObjectEnteredGeoFenceEvent;
+use OCA\OpenRegister\Event\ObjectExitedGeoFenceEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
-use OCA\OpenRegister\Event\ObjectDeletingEvent;
-use OCA\OpenRegister\Event\ObjectLockedEvent;
 use OCA\OpenRegister\Event\ObjectRevertedEvent;
-use OCA\OpenRegister\Event\ObjectUnlockedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCA\OpenRegister\Event\OrganisationCreatedEvent;
-use OCA\OpenRegister\Event\OrganisationDeletedEvent;
-use OCA\OpenRegister\Event\OrganisationUpdatedEvent;
-use OCA\OpenRegister\Event\RegisterCreatedEvent;
-use OCA\OpenRegister\Event\RegisterDeletedEvent;
-use OCA\OpenRegister\Event\RegisterUpdatedEvent;
-use OCA\OpenRegister\Event\SchemaCreatedEvent;
-use OCA\OpenRegister\Event\SchemaDeletedEvent;
-use OCA\OpenRegister\Event\SchemaUpdatedEvent;
-use OCA\OpenRegister\Event\SourceCreatedEvent;
-use OCA\OpenRegister\Event\SourceDeletedEvent;
-use OCA\OpenRegister\Event\SourceUpdatedEvent;
-use OCA\OpenRegister\Event\ViewCreatedEvent;
-use OCA\OpenRegister\Event\ViewDeletedEvent;
-use OCA\OpenRegister\Event\ViewUpdatedEvent;
 use OCA\OpenRegister\Kernel\Contracts\AppEventWebhookListenerInterface;
-use OCA\OpenRegister\Service\WebhookService;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\WebhookDeliveryListenerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites;
+use OCA\OpenRegister\Service\WebhookServiceInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
@@ -77,47 +53,7 @@ use Psr\Log\LoggerInterface;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
-class WebhookEventListener implements IEventListener, AppEventWebhookListenerInterface {
-
-	/**
-	 * Events whose payload is one serialised entity: event class => [objectType, action, getter].
-	 *
-	 * The entity lands under the objectType key.
-	 *
-	 * @var array<class-string<Event>, array{0: string, 1: string, 2: string}>
-	 */
-	private const SNAPSHOT_EVENTS = [
-		ObjectDeletingEvent::class => ['object', 'deleting', 'getObject'],
-		ObjectLockedEvent::class => ['object', 'locked', 'getObject'],
-		ObjectUnlockedEvent::class => ['object', 'unlocked', 'getObject'],
-		RegisterCreatedEvent::class => ['register', 'created', 'getRegister'],
-		RegisterUpdatedEvent::class => ['register', 'updated', 'getNewRegister'],
-		RegisterDeletedEvent::class => ['register', 'deleted', 'getRegister'],
-		SchemaCreatedEvent::class => ['schema', 'created', 'getSchema'],
-		SchemaUpdatedEvent::class => ['schema', 'updated', 'getNewSchema'],
-		SchemaDeletedEvent::class => ['schema', 'deleted', 'getSchema'],
-		ApplicationCreatedEvent::class => ['application', 'created', 'getApplication'],
-		ApplicationUpdatedEvent::class => ['application', 'updated', 'getNewApplication'],
-		ApplicationDeletedEvent::class => ['application', 'deleted', 'getApplication'],
-		AgentCreatedEvent::class => ['agent', 'created', 'getAgent'],
-		AgentUpdatedEvent::class => ['agent', 'updated', 'getAgent'],
-		AgentDeletedEvent::class => ['agent', 'deleted', 'getAgent'],
-		SourceCreatedEvent::class => ['source', 'created', 'getSource'],
-		SourceUpdatedEvent::class => ['source', 'updated', 'getSource'],
-		SourceDeletedEvent::class => ['source', 'deleted', 'getSource'],
-		ConfigurationCreatedEvent::class => ['configuration', 'created', 'getConfiguration'],
-		ConfigurationUpdatedEvent::class => ['configuration', 'updated', 'getConfiguration'],
-		ConfigurationDeletedEvent::class => ['configuration', 'deleted', 'getConfiguration'],
-		ViewCreatedEvent::class => ['view', 'created', 'getView'],
-		ViewUpdatedEvent::class => ['view', 'updated', 'getView'],
-		ViewDeletedEvent::class => ['view', 'deleted', 'getView'],
-		ConversationCreatedEvent::class => ['conversation', 'created', 'getConversation'],
-		ConversationUpdatedEvent::class => ['conversation', 'updated', 'getConversation'],
-		ConversationDeletedEvent::class => ['conversation', 'deleted', 'getConversation'],
-		OrganisationCreatedEvent::class => ['organisation', 'created', 'getOrganisation'],
-		OrganisationUpdatedEvent::class => ['organisation', 'updated', 'getOrganisation'],
-		OrganisationDeletedEvent::class => ['organisation', 'deleted', 'getOrganisation'],
-	];
+class WebhookEventListener implements IEventListener, AppEventWebhookListenerInterface, WebhookDeliveryListenerInterface {
 
 	/**
 	 * Object save and delete events: event class => [action, getter of the object].
@@ -133,9 +69,9 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 	/**
 	 * Webhook service
 	 *
-	 * @var WebhookService
+	 * @var WebhookServiceInterface
 	 */
-	private WebhookService $webhookService;
+	private WebhookServiceInterface $webhookService;
 
 	/**
 	 * Logger
@@ -147,13 +83,13 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 	/**
 	 * Constructor
 	 *
-	 * @param WebhookService $webhookService Webhook service
+	 * @param WebhookServiceInterface $webhookService Webhook service
 	 * @param LoggerInterface $logger Logger
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
 	public function __construct(
-		WebhookService $webhookService,
+		WebhookServiceInterface $webhookService,
 		LoggerInterface $logger,
 	) {
 		$this->webhookService = $webhookService;
@@ -168,9 +104,17 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 	 * @return void
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
-	 * @spec openspec/changes/object-event-sync-async-split/specs/event-driven-architecture/spec.md#requirement-trigger-flow-and-rule-resolution-must-filter-at-query-time
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-trigger-flow-and-rule-resolution-must-filter-at-query-time
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-event-listener-isolation-must-prevent-cascading-failures
+	 * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md#requirement-test-all-backgroundjob-command-cron-and-listener-classes
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
+		// A quiet write delivers no webhook.
+		if ((new QuietWrites())->silences(event: $event) === true) {
+			return;
+		}
+
 		$eventClass = get_class($event);
 
 		// No webhook for this event: return before the entity is serialised.
@@ -187,9 +131,49 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 
 		$this->logProcessing(eventClass: $eventClass);
 
-		// Dispatch to webhook service.
-		$this->webhookService->dispatchEvent(eventName: $eventClass, payload: $payload);
+		$this->dispatch(eventClass: $eventClass, payload: $payload);
 	}//end handle()
+
+	/**
+	 * Dispatch the payload to the webhook service.
+	 *
+	 * A failure there is logged, never thrown: it must not stop the other
+	 * listeners or fail the write that fired the event.
+	 *
+	 * @param string               $eventClass The event class.
+	 * @param array<string, mixed> $payload    The extracted payload.
+	 *
+	 * @return void
+	 */
+	private function dispatch(string $eventClass, array $payload): void {
+		try {
+			$this->webhookService->dispatchEvent(eventName: $eventClass, payload: $payload);
+		} catch (\Exception $failure) {
+			$this->logDispatchFailure(eventClass: $eventClass, failure: $failure);
+		}
+	}//end dispatch()
+
+	/**
+	 * Log a webhook dispatch that failed.
+	 *
+	 * @param string     $eventClass The event class.
+	 * @param \Exception $failure    What the webhook service threw.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-event-listener-isolation-must-prevent-cascading-failures
+	 */
+	private function logDispatchFailure(string $eventClass, \Exception $failure): void {
+		$this->logger->error(
+			message: '[WebhookEventListener] Dispatching the event to the webhooks failed',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'event' => $eventClass,
+				'error' => $failure->getMessage(),
+			]
+		);
+	}//end logDispatchFailure()
 
 	/**
 	 * Log an event no payload could be extracted from.
@@ -231,7 +215,8 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 	 * Extract payload from event
 	 *
 	 * Events that carry one entity map to `objectType`, `action` and the
-	 * serialised entity under the objectType key (SNAPSHOT_EVENTS). Object
+	 * serialised entity under the objectType key (webhook-snapshot-events.json
+	 * beside this class: event class => [objectType, action, getter]). Object
 	 * create, update and revert events carry more context (objectPayload()).
 	 * An event another app declared through AppWebhookEvents returns its own
 	 * payload.
@@ -241,10 +226,10 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 	 * @return array<string, mixed>|null The event payload or null if not extractable
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-event-payload-input-must-include-full-context-for-mapping-templates
-	 * @spec openspec/changes/connect-document-webhooks/specs/app-declared-webhook-events/spec.md#requirement-a-declared-event-is-delivered-with-its-own-payload
+	 * @spec openspec/specs/app-declared-webhook-events/spec.md#requirement-a-declared-event-is-delivered-with-its-own-payload
 	 */
 	private function extractPayload(Event $event): ?array {
-		foreach (self::SNAPSHOT_EVENTS as $class => [$objectType, $action, $getter]) {
+		foreach (self::snapshotEvents() as $class => [$objectType, $action, $getter]) {
 			if ($event instanceof $class) {
 				return [
 					'objectType' => $objectType,
@@ -255,8 +240,23 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 		}
 
 		// An event another app declared hands over its own payload.
-		return ($this->objectPayload(event: $event) ?? AppWebhookEvents::payloadOf(event: $event));
+		return ($this->objectPayload(event: $event) ?? (new AppWebhookEvents())->payloadFor(event: $event));
 	}//end extractPayload()
+
+	/**
+	 * The events whose payload is one serialised entity, from
+	 * webhook-snapshot-events.json, read once per process.
+	 *
+	 * @return array<class-string<Event>, array{0: string, 1: string, 2: string}> Event class => [objectType, action, getter].
+	 */
+	private static function snapshotEvents(): array {
+		static $events = null;
+		if ($events === null) {
+			$events = json_decode((string) file_get_contents(__DIR__ . '/webhook-snapshot-events.json'), true, 3, JSON_THROW_ON_ERROR);
+		}
+
+		return $events;
+	}//end snapshotEvents()
 
 	/**
 	 * Build the payload of an object create, update or revert event.
@@ -266,7 +266,7 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 	 * @return array<string, mixed>|null The payload, or null for any other event
 	 */
 	private function objectPayload(Event $event): ?array {
-		return ($this->lifecyclePayload(event: $event) ?? $this->statePayload(event: $event));
+		return ($this->lifecyclePayload(event: $event) ?? $this->geoFencePayload(event: $event) ?? $this->statePayload(event: $event));
 	}//end objectPayload()
 
 	/**
@@ -328,7 +328,7 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 	 *
 	 * @return array<string, mixed> The payload with both states.
 	 *
-	 * @spec openspec/changes/publication-tells-its-source/specs/webhooks/spec.md#requirement-an-update-payload-carries-the-object-before-and-after
+	 * @spec openspec/specs/webhooks/spec.md#requirement-an-update-payload-carries-the-object-before-and-after
 	 */
 	private function withUpdateStates(array $payload, ObjectUpdatedEvent $event): array {
 		$payload['newObject'] = $payload['object'];
@@ -389,6 +389,69 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 			'revertPoint' => $event->getRevertPoint(),
 		];
 	}//end revertedPayload()
+
+	/**
+	 * Build the payload of an object created inside a geo-fence.
+	 *
+	 * @param Event $event The event
+	 *
+	 * @return array<string, mixed>|null The object, its register and schema, and the geo-fence's name and boundary id; null for any other event
+	 *
+	 * @spec openspec/changes/geo-fence-create-events/specs/geo-metadata-kaart/spec.md#scenario-trigger-event-on-object-creation-within-a-geo-fence
+	 */
+	private function geoFencePayload(Event $event): ?array {
+		if (($event instanceof ObjectCreatedInGeoFenceEvent) === false) {
+			return $this->geoFenceMovePayload(event: $event);
+		}
+
+		return $this->fencePayload(event: $event, action: 'createdInGeoFence');
+	}//end geoFencePayload()
+
+	/**
+	 * Build the payload of an updated object entering or leaving a geo-fence.
+	 *
+	 * @param Event $event The event
+	 *
+	 * @return array<string, mixed>|null The created-style payload plus `occurredAt`; null for any other event
+	 *
+	 * @spec openspec/changes/geo-fence-enter-exit-events/specs/geo-metadata-kaart/spec.md#scenario-trigger-event-on-object-entering-a-geo-fence
+	 */
+	private function geoFenceMovePayload(Event $event): ?array {
+		if (($event instanceof AbstractGeoFenceMoveEvent) === false) {
+			return null;
+		}
+
+		$action = 'exitedGeoFence';
+		if ($event instanceof ObjectEnteredGeoFenceEvent) {
+			$action = 'enteredGeoFence';
+		}
+
+		return $this->fencePayload(event: $event, action: $action)
+			+ ['occurredAt' => $event->getOccurredAt()->format(\DateTimeInterface::ATOM)];
+	}//end geoFenceMovePayload()
+
+	/**
+	 * The payload every geo-fence event shares: the object, its register and schema, and the geo-fence.
+	 *
+	 * @param ObjectCreatedInGeoFenceEvent|AbstractGeoFenceMoveEvent $event The geo-fence event
+	 * @param string $action The webhook action name
+	 *
+	 * @return array<string, mixed> The payload
+	 *
+	 * @spec openspec/changes/geo-fence-enter-exit-events/specs/geo-metadata-kaart/spec.md#scenario-trigger-event-on-object-entering-a-geo-fence
+	 */
+	private function fencePayload(ObjectCreatedInGeoFenceEvent|AbstractGeoFenceMoveEvent $event, string $action): array {
+		$object = $event->getObject();
+		return [
+			'objectType' => 'object',
+			'action' => $action,
+			'object' => $object->jsonSerialize(),
+			'objectUuid' => $object->getUuid(),
+			'register' => $object->getRegister(),
+			'schema' => $object->getSchema(),
+			'geoFence' => ['name' => $event->getGeoFenceName(), 'boundaryId' => $event->getBoundaryId()],
+		];
+	}//end fencePayload()
 
 	/**
 	 * Build the payload of a saved or deleted object.

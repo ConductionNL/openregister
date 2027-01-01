@@ -13,6 +13,8 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -26,10 +28,12 @@ use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorQuery;
  * recording holds the ranked results, or the thrown error, plus the log
  * levels and messages written. Compared with
  * fixtures/vector-semantic-search-golden.json; set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSearchHandler
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorQuery
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSearchHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\PgVectorKnnSearch::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\CosineVectorRanker::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\EmbeddingCodec::class)]
 class VectorSearchHandlerSemanticSearchGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/vector-semantic-search-golden.json';
 

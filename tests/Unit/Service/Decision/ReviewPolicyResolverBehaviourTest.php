@@ -31,18 +31,19 @@ use OCA\OpenRegister\Service\File\ManagedFileOwnerLookup;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Decision\ReviewPolicyResolver
- * @uses   \OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners
- * @uses   \OCA\OpenRegister\Service\Decision\ReviewPolicy
- * @uses   \OCA\OpenRegister\Db\EntityRelation
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- */
+#[CoversClass(\OCA\OpenRegister\Service\Decision\ReviewPolicyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\ReviewPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ReviewPolicyResolverBehaviourTest extends TestCase
 {
     private const CLOSED = ['ownership' => 'decider', 'supervisors' => [], 'hideOthers' => true];
@@ -98,8 +99,8 @@ class ReviewPolicyResolverBehaviourTest extends TestCase
     private function schemaWith(?array $configuration): Schema
     {
         // A double: the real setter runs the configuration validator, which is not under test here.
-        $schema = $this->createMock(Schema::class);
-        $schema->method('getConfiguration')->willReturn($configuration);
+        $schema = new Schema();
+        $schema->setConfiguration($configuration);
         return $schema;
     }//end schemaWith()
 
@@ -188,18 +189,20 @@ class ReviewPolicyResolverBehaviourTest extends TestCase
         $this->assertArrayNotHasKey('lookupFailed', $resolved['subject']);
     }//end testAFileTakesTheRegisterSchemaAndUuidOfItsOwningObject()
 
-    public function testAFileWithoutAnOwningObjectUsesTheInstanceDefault(): void
+    public function testAFileWithoutAnOwningObjectIsClosed(): void
     {
+        // Ruben, 8 Dec 2026 (#4692): no owning object counts as closed, never the open instance default.
         $this->root->method('getFirstNodeById')->willReturn($this->createMock(File::class));
         $this->owners->method('find')->willReturn(null);
         $this->schemas->expects($this->never())->method('find');
-        $this->settings->method('getFileSettingsOnly')->willReturn([]);
+        $this->settings->expects($this->never())->method('getFileSettingsOnly');
 
         $resolved = $this->resolve($this->relation('', 55));
 
-        $this->assertSame(['ownership' => 'open', 'supervisors' => [], 'hideOthers' => false], $resolved['policy']);
+        $this->assertSame(self::CLOSED, $resolved['policy']);
         $this->assertSame('obj-own', $resolved['subject']['objectUuid']);
-    }//end testAFileWithoutAnOwningObjectUsesTheInstanceDefault()
+        $this->assertArrayNotHasKey('lookupFailed', $resolved['subject']);
+    }//end testAFileWithoutAnOwningObjectIsClosed()
 
     public function testAFileThatCannotBeFoundFailsClosedWithoutTheLookupFlag(): void
     {

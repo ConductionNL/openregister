@@ -13,15 +13,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Service\Object\ExtendedFieldCheck;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\ExtendedFieldCheck
- * @uses \OCA\OpenRegister\Formats\FormatFactory
- * @uses \OCA\OpenRegister\Formats\ExtendedFieldTypeValidator
- * @uses \OCA\OpenRegister\Formats\FormattedProperty
- * @uses \OCA\OpenRegister\Exception\CustomValidationException
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ExtendedFieldCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\FormatFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\ExtendedFieldTypeValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\FormattedProperty::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\CustomValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ExtendedFieldCheckTest extends TestCase {
 
 	public function testNonStringColorIsRefusedWithThePropertyAsErrorKey(): void {
@@ -69,4 +70,21 @@ class ExtendedFieldCheckTest extends TestCase {
 		$check->assertValid((object) ['properties' => 'tint']);
 		$this->addToAssertionCount(1);
 	}//end testSchemaWithoutPropertiesIsNotChecked()
+
+	public function testANonTextFormatOnARecurrenceOrImageUrlFieldIsIgnored(): void {
+		$check  = new ExtendedFieldCheck(object: ['repeat' => 'FREQ=WEEKLY;COUNT=3', 'photo' => ['url' => 'https://example.org/a.png']]);
+		$schema = (object) [
+			'properties' => [
+				'repeat' => ['type' => 'recurrence', 'format' => ['not', 'text']],
+				'photo'  => ['type' => 'image-url', 'format' => 7],
+			],
+		];
+
+		$check->assertValid($schema);
+		$this->addToAssertionCount(1);
+
+		$broken = new ExtendedFieldCheck(object: ['repeat' => 'FREQ=NEVERLY']);
+		$this->expectException(CustomValidationException::class);
+		$broken->assertValid((object) ['properties' => ['repeat' => ['type' => 'recurrence', 'format' => ['not', 'text']]]]);
+	}//end testANonTextFormatOnARecurrenceOrImageUrlFieldIsIgnored()
 }//end class

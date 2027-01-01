@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the whole markup of the single-action object modals —
  * copy, download, lock and delete — in their form state, their success state
  * and their error state, and that each primary button calls its action.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { mount } from '@vue/test-utils'
 import CopyObject from './CopyObject.vue'
 import DeleteObject from './DeleteObject.vue'
@@ -32,7 +33,10 @@ jest.mock('vue', () => ({
 	NcNoteCard: mockLibrary().NcNoteCard,
 	NcTextField: mockLibrary().NcTextField,
 }))
-jest.mock('@codemirror/lang-json', () => ({ json: () => ({}), jsonParseLinter: () => () => [] }))
+jest.mock('@codemirror/lang-json', () => ({
+	json: () => ({}),
+	jsonParseLinter: () => () => [],
+}))
 jest.mock('vue-codemirror6', () => mockModule('CodeMirror'))
 jest.mock('../../services/getTheme.js', () => ({ getTheme: () => 'light' }))
 jest.mock('../../services/objectCopy.js', () => ({
@@ -43,14 +47,28 @@ jest.mock('../../services/objectCopy.js', () => ({
 	copyName: (item) => `Copy of ${item?.name || 'Object'}`,
 	copyRows: jest.fn(() => Promise.resolve([])),
 }))
-jest.mock('vue-material-design-icons/ContentCopy.vue', () => mockModule('ContentCopy'))
-jest.mock('vue-material-design-icons/LockOutline.vue', () => mockModule('LockOutline'))
-jest.mock('../../components/shared/CloseCancelButton.vue', () => mockModule('CloseCancelButton'))
+jest.mock('vue-material-design-icons/ContentCopy.vue', () =>
+	mockModule('ContentCopy'),
+)
+jest.mock('vue-material-design-icons/LockOutline.vue', () =>
+	mockModule('LockOutline'),
+)
+jest.mock('../../components/shared/CloseCancelButton.vue', () =>
+	mockModule('CloseCancelButton'),
+)
 jest.mock('../shared/ConfirmDialogFrame.vue', () => mockModule('ConfirmDialogFrame'))
 jest.mock('../../store/store.js', () => ({
-	navigationStore: { dialog: null, modal: null, setDialog: jest.fn(), setModal: jest.fn() },
+	navigationStore: {
+		dialog: null,
+		modal: null,
+		setDialog: jest.fn(),
+		setModal: jest.fn(),
+	},
 	objectStore: {
-		objectItem: { '@self': { register: 2, schema: 3, id: 'o1', name: 'Contract' }, id: 'o1' },
+		objectItem: {
+			'@self': { register: 2, schema: 3, id: 'o1', name: 'Contract' },
+			id: 'o1',
+		},
 		objectTypes: ['object-2-3'],
 		errors: {},
 		createObjectTypeSlug: (r, s) => `object-${r}-${s}`,
@@ -139,10 +157,22 @@ const GLOBAL = {
 }
 
 const MODALS = {
-	CopyObject: { component: CopyObject, open: () => (navigationStore.dialog = 'copyObject') },
-	DownloadObject: { component: DownloadObject, open: () => (navigationStore.modal = 'downloadObject') },
-	LockObject: { component: LockObject, open: () => (navigationStore.modal = 'lockObject') },
-	DeleteObject: { component: DeleteObject, open: () => (navigationStore.dialog = 'deleteObject') },
+	CopyObject: {
+		component: CopyObject,
+		open: () => (navigationStore.dialog = 'copyObject'),
+	},
+	DownloadObject: {
+		component: DownloadObject,
+		open: () => (navigationStore.modal = 'downloadObject'),
+	},
+	LockObject: {
+		component: LockObject,
+		open: () => (navigationStore.modal = 'lockObject'),
+	},
+	DeleteObject: {
+		component: DeleteObject,
+		open: () => (navigationStore.dialog = 'deleteObject'),
+	},
 }
 
 describe('single-action object modals (markup golden)', () => {
@@ -152,10 +182,16 @@ describe('single-action object modals (markup golden)', () => {
 			const form = mount(component, { global: GLOBAL })
 			expect(form.html()).toMatchSnapshot('form')
 
-			const success = mount(component, { global: GLOBAL, data: () => ({ success: true }) })
+			const success = mount(component, {
+				global: GLOBAL,
+				data: () => ({ success: true }),
+			})
 			expect(success.html()).toMatchSnapshot('success')
 
-			const error = mount(component, { global: GLOBAL, data: () => ({ success: false, error: 'it broke' }) })
+			const error = mount(component, {
+				global: GLOBAL,
+				data: () => ({ success: false, error: 'it broke' }),
+			})
 			expect(error.html()).toMatchSnapshot('error')
 		})
 	}

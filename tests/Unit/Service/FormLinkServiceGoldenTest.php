@@ -41,15 +41,23 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @coversNothing
- */
+#[CoversClass(\OCA\OpenRegister\Db\FormLink::class)]
+#[CoversClass(\OCA\OpenRegister\Service\FormLinkService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\FormLinkScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\FormsAppRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FormSubmissionRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\NewForm::class)]
 final class FormLinkServiceGoldenTest extends TestCase {
 
 	/**
@@ -115,7 +123,7 @@ final class FormLinkServiceGoldenTest extends TestCase {
 	private function queries(array $results): void {
 		$expr = $this->createMock(IExpressionBuilder::class);
 		$qb   = $this->createMock(IQueryBuilder::class);
-		foreach (['select', 'from', 'where', 'orderBy'] as $fluent) {
+		foreach (['select', 'from', 'where', 'andWhere', 'setMaxResults', 'orderBy'] as $fluent) {
 			$qb->method($fluent)->willReturnSelf();
 		}
 
@@ -189,7 +197,7 @@ final class FormLinkServiceGoldenTest extends TestCase {
 	public function testLinkFormSubmissionSnapshotsDraftForm(): void {
 		$this->appManager->method('isInstalled')->willReturn(true);
 		$this->mapper->method('findSubmissionLink')->willReturn(null);
-		$this->queries([$this->rowsResult([['id' => 42, 'hash' => 'h42', 'title' => 'Intake', 'expires' => 1700000000, 'state' => 2]])]);
+		$this->queries([$this->rowsResult([['id' => 42]]), $this->rowsResult([['id' => 42, 'hash' => 'h42', 'title' => 'Intake', 'expires' => 1700000000, 'state' => 2]])]);
 
 		$link = $this->service->linkSubmissionTo(scope: new FormLinkScope(objectUuid: 'obj-1', registerId: 3), submission: new FormSubmissionRef(formId: 42, submissionId: 9));
 
@@ -212,8 +220,11 @@ final class FormLinkServiceGoldenTest extends TestCase {
 		$this->mapper->method('findFormLink')->willReturn(null);
 		$this->queries(
 			[
+				$this->rowsResult([['id' => 1]]),
 				$this->rowsResult([['title' => null, 'hash' => null, 'expires' => 0, 'state' => 1]]),
+				$this->rowsResult([['id' => 2]]),
 				$this->rowsResult([]),
+				$this->rowsResult([['id' => 3]]),
 				new RuntimeException('boom'),
 			]
 		);

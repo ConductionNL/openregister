@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 
 declare(strict_types=1);
@@ -35,26 +35,34 @@ use OCA\OpenRegister\Service\Outbound\ProxySettingsInterface;
 use OCA\OpenRegister\Service\Resilience\BreakerRegistry;
 use OCA\OpenRegister\Service\Resilience\BreakerThresholds;
 use OCA\OpenRegister\Service\Resilience\CircuitBreaker;
+use OCA\OpenRegister\Service\Resilience\BreakerStore;
+use OCA\OpenRegister\Service\Resilience\BreakerReporting;
 use OCA\OpenRegister\Service\Resilience\DependencyUnavailableException;
 use OCA\OpenRegister\Service\Resilience\OutboundBreaker;
 use OCA\OpenRegister\Tests\Unit\Service\Resilience\FakeMemcache;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 require_once __DIR__ . '/../Resilience/FakeMemcache.php';
 
-/**
- * @covers \OCA\OpenRegister\Service\Outbound\OutboundHttpClient
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerRegistry
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerThresholds
- * @uses   \OCA\OpenRegister\Service\Resilience\CircuitBreaker
- * @uses   \OCA\OpenRegister\Service\Resilience\DependencyUnavailableException
- * @uses   \OCA\OpenRegister\Service\Resilience\OutboundBreaker
- */
+#[CoversClass(\OCA\OpenRegister\Service\Outbound\OutboundHttpClient::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerThresholds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerTrip::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerBackoff::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerKeys::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\CircuitBreaker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\DependencyUnavailableException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\OutboundBreaker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerReporting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerStore::class)]
 class OutboundHttpClientBreakerTest extends TestCase {
 
 	private const URI = 'https://api.example.test/v1/people/1';
@@ -79,11 +87,10 @@ class OutboundHttpClientBreakerTest extends TestCase {
 		$clock = $this->createMock(ITimeFactory::class);
 		$clock->method('getTime')->willReturnCallback(fn (): int => $this->now);
 		$this->breaker = new CircuitBreaker(
-			cache: new FakeMemcache(),
+			store: new BreakerStore(cache: new FakeMemcache(), shared: true),
 			thresholds: new BreakerThresholds(),
 			clock: $clock,
-			logger: new NullLogger(),
-			shared: true
+			reporting: new BreakerReporting(logger: new NullLogger())
 		);
 
 		$registry = $this->createMock(BreakerRegistry::class);
@@ -238,5 +245,27 @@ class OutboundHttpClientBreakerTest extends TestCase {
 
 		$client = new OutboundHttpClient(inner: $inner, proxy: $proxy);
 		$this->assertSame($response, $client->post(self::URI, ['json' => [1], OutboundHttpClient::DEPENDENCY_OPTION => 'brp']));
+	}
+
+	public function testARequestThatNamesNoHostIsSentUnguarded(): void {
+		$this->answers(status: 503);
+		for ($i = 0; $i < 12; $i++) {
+			try {
+				$this->client->get('/status', ['timeout' => 5]);
+			} catch (ServerException) {
+				// The transport's error reaches the caller; no breaker counts it.
+			}
+		}
+
+		$this->assertCount(12, $this->sent, 'with no host there is no breaker to refuse the 11th and 12th request');
+		$this->assertSame(['timeout' => 5], $this->sent[11]);
+	}
+
+	public function testABlankDependencyNameFallsBackToTheHost(): void {
+		$this->answers(status: 503);
+		$this->calls(n: 10, options: [OutboundHttpClient::DEPENDENCY_OPTION => '  ']);
+
+		$this->assertSame([], $this->sent[0], 'the blank name is still stripped before sending');
+		$this->assertSame('open', $this->breaker->state(BreakerRegistry::outboundKey('api.example.test'))['state']);
 	}
 }

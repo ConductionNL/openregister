@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ use OCA\OpenRegister\Db\ConsumerMapperInterface;
 /**
  * The default consumer source: OpenRegister's Consumer entities.
  *
- * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 class ConsumerMapperSource implements ConsumerSource {
 
@@ -44,7 +44,7 @@ class ConsumerMapperSource implements ConsumerSource {
 	 *
 	 * @param ConsumerMapperInterface $consumers OpenRegister's consumer table.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function __construct(
 		private readonly ConsumerMapperInterface $consumers,
@@ -58,8 +58,9 @@ class ConsumerMapperSource implements ConsumerSource {
 	 *
 	 * @return ResolvedConsumer|null The consumer, or null.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
+	#[\Override]
 	public function findByIssuer(string $issuer): ?ResolvedConsumer {
 		$found = $this->consumers->findAll(filters: ['name' => $issuer]);
 		if (count($found) === 0) {
@@ -76,8 +77,9 @@ class ConsumerMapperSource implements ConsumerSource {
 	 *
 	 * @return ResolvedConsumer|null The consumer, or null.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
+	#[\Override]
 	public function findByApiKey(string $apiKey): ?ResolvedConsumer {
 		if ($apiKey === '') {
 			return null;
@@ -116,16 +118,16 @@ class ConsumerMapperSource implements ConsumerSource {
 	 *
 	 * @return ResolvedConsumer
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public static function resolve(Consumer $consumer): ResolvedConsumer {
 		return new ResolvedConsumer(
-			source: self::SOURCE,
-			uuid: $consumer->getUuid(),
-			name: (string)$consumer->getName(),
-			userId: $consumer->getUserId(),
-			authorizationType: $consumer->getAuthorizationType(),
-			configuration: $consumer->getAuthorizationConfiguration(),
+			identity: new ConsumerIdentity(source: self::SOURCE, uuid: $consumer->getUuid(), name: (string)$consumer->getName()),
+			authorization: new ConsumerAuthorization(
+				userId: $consumer->getUserId(),
+				authorizationType: $consumer->getAuthorizationType(),
+				configuration: $consumer->getAuthorizationConfiguration()
+			),
 			record: $consumer
 		);
 	}//end resolve()

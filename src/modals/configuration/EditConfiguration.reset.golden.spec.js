@@ -36,7 +36,10 @@ function filled() {
 	}
 	for (const [name, getter] of Object.entries(EditConfiguration.computed)) {
 		const fn = typeof getter === 'function' ? getter : getter.get
-		Object.defineProperty(ctx, name, { get: () => fn.call(ctx), enumerable: false })
+		Object.defineProperty(ctx, name, {
+			get: () => fn.call(ctx),
+			enumerable: false,
+		})
 	}
 	Object.assign(ctx, {
 		loading: true,
@@ -62,9 +65,20 @@ function filled() {
  * @return {object} The recorded state.
  */
 function state(ctx) {
-	const keys = ['loading', 'error', 'selectedRegisters', 'selectedSchemas', 'selectedObjects',
-		'selectedSources', 'selectedAgents', 'selectedViews', 'selectedManagedApplications',
-		'selectedApplication', 'selectedType', 'selectedSourceType']
+	const keys = [
+		'loading',
+		'error',
+		'selectedRegisters',
+		'selectedSchemas',
+		'selectedObjects',
+		'selectedSources',
+		'selectedAgents',
+		'selectedViews',
+		'selectedManagedApplications',
+		'selectedApplication',
+		'selectedType',
+		'selectedSourceType',
+	]
 	return Object.fromEntries(keys.map((key) => [key, ctx[key]]))
 }
 
@@ -74,6 +88,9 @@ describe('EditConfiguration close and reset (golden)', () => {
 	it.each(['closeModal', 'resetSelections'])('%s', (method) => {
 		const ctx = filled()
 		ctx[method]()
-		expect({ state: state(ctx), setModal: navigationStore.setModal.mock.calls }).toMatchSnapshot()
+		expect({
+			state: state(ctx),
+			setModal: navigationStore.setModal.mock.calls,
+		}).toMatchSnapshot()
 	})
 })

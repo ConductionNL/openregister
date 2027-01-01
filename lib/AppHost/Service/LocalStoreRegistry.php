@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\AppHost\Service;
 
+use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
@@ -85,27 +86,72 @@ class LocalStoreRegistry {
 		$limit = (int)($params['_limit'] ?? self::DEFAULT_LIMIT);
 		unset($params['_limit']);
 
-		try {
-			// The concrete class: not every app's container aliases the interface.
-			$objects = $this->container->get(ObjectOperationsInterface::class);
-			if ($objects instanceof ObjectServiceInterface === false) {
-				return ['outcome' => GenericStoreService::OUTCOME_UNREACHABLE, 'results' => []];
-			}
+		$rows = $this->found(store: $store, params: $params);
+		if ($rows === null) {
+			return ['outcome' => GenericStoreService::OUTCOME_UNREACHABLE, 'results' => []];
+		}
 
-			$found = $objects->searchObjectsBySlug(
-				registerSlug: (string)$store->register,
-				schemaSlug: (string)$store->schema,
+		$results = $this->withRequestedSlug(rows: $rows, params: $params);
+
+		return ['outcome' => GenericStoreService::OUTCOME_OK, 'results' => array_slice($results, 0, $limit)];
+	}//end read()
+
+	/**
+	 * The object service, or null when the container hands back something else.
+	 *
+	 * The concrete class is asked for: not every app's container aliases the interface.
+	 *
+	 * @return ObjectServiceInterface|null
+	 */
+	private function objects(): ?ObjectServiceInterface {
+		$objects = $this->container->get(ObjectOperationsInterface::class);
+		if ($objects instanceof ObjectServiceInterface) {
+			return $objects;
+		}
+
+		return null;
+	}//end objects()
+
+	/**
+	 * The rows the register holds for the query, or null when the register cannot be read.
+	 *
+	 * @param RegisterSchemaRef    $store  The register and schema slugs.
+	 * @param array<string, mixed> $params The query, without `_limit`.
+	 *
+	 * @return array<int, array<string, mixed>>|null
+	 */
+	private function found(RegisterSchemaRef $store, array $params): ?array {
+		try {
+			$objects = $this->objects();
+			$found   = $objects?->searchObjectsBySlug(
+				target: new RegisterSchemaSlugs(register: (string)$store->register, schema: (string)$store->schema),
 				filters: $params,
 				_rbac: true,
 				_multitenancy: false
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning('AppHost store: local registry read failed: '.$e->getMessage());
-			return ['outcome' => GenericStoreService::OUTCOME_UNREACHABLE, 'results' => []];
+			return null;
 		}
 
+		if ($objects === null) {
+			return null;
+		}
+
+		return $this->asArrays(found: $found);
+	}//end found()
+
+	/**
+	 * The rows whose slug is the requested `slug`, or every row when no slug was asked for.
+	 *
+	 * @param array<int, array<string, mixed>> $rows   The rows found.
+	 * @param array<string, mixed>             $params The query.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function withRequestedSlug(array $rows, array $params): array {
 		$results = [];
-		foreach ($this->asArrays(found: $found) as $object) {
+		foreach ($rows as $object) {
 			if (isset($params['slug']) === true && (string) ($object['slug'] ?? '') !== (string) $params['slug']) {
 				continue;
 			}
@@ -113,8 +159,8 @@ class LocalStoreRegistry {
 			$results[] = $object;
 		}
 
-		return ['outcome' => GenericStoreService::OUTCOME_OK, 'results' => array_slice($results, 0, $limit)];
-	}//end read()
+		return $results;
+	}//end withRequestedSlug()
 
 	/**
 	 * Write a published item into the register: the object that carries the
@@ -139,28 +185,36 @@ class LocalStoreRegistry {
 			return ['outcome' => $existing['outcome'], 'slug' => ''];
 		}
 
-		$uuid = $this->idOf(object: ($existing['results'][0] ?? []));
-
-		try {
-			$objects = $this->container->get(ObjectOperationsInterface::class);
-			if ($objects instanceof ObjectServiceInterface === false) {
-				return ['outcome' => GenericStoreService::OUTCOME_UNREACHABLE, 'slug' => ''];
-			}
-
-			$objects->saveObject(
-				object: $body,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: (string)$store->register, schema: (string)$store->schema),
-					uuid: $uuid
-				)
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning('AppHost store: local registry write failed: '.$e->getMessage());
+		$options = new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: (string)$store->register, schema: (string)$store->schema),
+			uuid: $this->idOf(object: ($existing['results'][0] ?? []))
+		);
+		if ($this->saved(body: $body, options: $options) === false) {
 			return ['outcome' => GenericStoreService::OUTCOME_UNREACHABLE, 'slug' => ''];
 		}
 
 		return ['outcome' => GenericStoreService::OUTCOME_OK, 'slug' => $slug];
 	}//end write()
+
+	/**
+	 * Save the body; false when the register cannot be written.
+	 *
+	 * @param array<string, mixed> $body    The publish body.
+	 * @param ObjectSaveOptions    $options Where it goes, and the uuid it updates.
+	 *
+	 * @return bool
+	 */
+	private function saved(array $body, ObjectSaveOptions $options): bool {
+		try {
+			$objects = $this->objects();
+			$objects?->saveObject(object: $body, options: $options);
+		} catch (Throwable $e) {
+			$this->logger->warning('AppHost store: local registry write failed: '.$e->getMessage());
+			return false;
+		}
+
+		return $objects !== null;
+	}//end saved()
 
 	/**
 	 * The id of a stored object, or null.
@@ -197,15 +251,31 @@ class LocalStoreRegistry {
 
 		$rows = [];
 		foreach ($found as $object) {
-			if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
-				$object = $object->jsonSerialize();
-			}
-
-			if (is_array($object) === true) {
-				$rows[] = $object;
+			$row = $this->asArray(object: $object);
+			if ($row !== null) {
+				$rows[] = $row;
 			}
 		}
 
 		return $rows;
 	}//end asArrays()
+
+	/**
+	 * One search answer item as an array: an entity serialised, an array as is, anything else null.
+	 *
+	 * @param mixed $object The item.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function asArray(mixed $object): ?array {
+		if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
+			$object = $object->jsonSerialize();
+		}
+
+		if (is_array($object) === true) {
+			return $object;
+		}
+
+		return null;
+	}//end asArray()
 }//end class

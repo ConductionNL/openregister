@@ -23,8 +23,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\LockTerms;
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Value\LockRequest;
 use OCA\OpenRegister\Kernel\Contracts\Value\LockRunStep;
@@ -47,6 +50,12 @@ use Psr\Log\NullLogger;
 #[UsesClass(LockRequest::class)]
 #[UsesClass(LockRunStep::class)]
 #[UsesClass(ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\LockTerms::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class LockHandlerClaimTest extends TestCase {
 
 	private MagicMapper&MockObject $mapper;
@@ -81,8 +90,8 @@ class LockHandlerClaimTest extends TestCase {
 	private function resolves(): ObjectEntity {
 		$entity = new ObjectEntity();
 		$entity->setUuid('u-1');
-		$this->mapper->expects($this->once())->method('findAcrossAllSources')
-			->with('u-1', false, false, false)
+		$this->mapper->expects($this->once())->method('findAcross')
+			->with($this->callback(static fn (MagicIdentifierFind $find): bool => $find->identifier === 'u-1' && $find->includeDeleted === false), false, false)
 			->willReturn(['object' => $entity, 'register' => new Register(), 'schema' => new Schema()]);
 
 		return $entity;
@@ -91,7 +100,12 @@ class LockHandlerClaimTest extends TestCase {
 	public function testAWinningClaimIsTakenForTheNamedOwnerAndAudited(): void {
 		$entity = $this->resolves();
 		$this->mapper->expects($this->once())->method('claimObjectEntity')
-			->with($entity, $this->isInstanceOf(Register::class), $this->isInstanceOf(Schema::class), 'job:sync', 60, 'sync', 'run-1')
+			->with(
+				$entity,
+				$this->isInstanceOf(RegisterSchema::class),
+				'job:sync',
+				$this->callback(static fn (LockTerms $terms): bool => $terms->process === 'sync' && $terms->duration === 60 && $terms->runUuid === 'run-1')
+			)
 			->willReturn(true);
 		$this->audit->expects($this->once())->method('createAuditTrail')
 			->with($this->isInstanceOf(ObjectEntity::class), $entity, 'lock');
@@ -108,7 +122,7 @@ class LockHandlerClaimTest extends TestCase {
 	}//end testALosingClaimAnswersFalseAndRecordsNothing()
 
 	public function testAnIdentifierWithoutAnObjectClaimsTheAdvisoryLock(): void {
-		$this->mapper->method('findAcrossAllSources')->willThrowException(new DoesNotExistException('none'));
+		$this->mapper->method('findAcross')->willThrowException(new DoesNotExistException('none'));
 		$request = new LockRequest(identifier: 'createApp:x');
 		$this->advisory->expects($this->once())->method('claim')->with($request, 'job:sync')->willReturn(true);
 		$this->mapper->expects($this->never())->method('claimObjectEntity');
@@ -117,7 +131,7 @@ class LockHandlerClaimTest extends TestCase {
 	}//end testAnIdentifierWithoutAnObjectClaimsTheAdvisoryLock()
 
 	public function testAClaimNeedsAnOwner(): void {
-		$this->mapper->expects($this->never())->method('findAcrossAllSources');
+		$this->mapper->expects($this->never())->method('findAcross');
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->handler->claim(new LockRequest(identifier: 'u-1'), '  ');

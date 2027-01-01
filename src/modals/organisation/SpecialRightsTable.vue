@@ -8,6 +8,17 @@
 				)
 			}}
 		</p>
+		<p
+			v-if="readonly"
+			class="special-rights-readonly"
+			data-testid="special-rights-readonly">
+			{{
+				t(
+					'openregister',
+					'Only an administrator or the owner of this organisation can change its special rights.',
+				)
+			}}
+		</p>
 
 		<table class="rbac-table special-rights-table">
 			<thead>
@@ -29,14 +40,25 @@
 						<NcSelect
 							:modelValue="selected[row.right]"
 							:inputLabel="row.inputLabel"
-							:options="options"
+							:options="optionsFor(row)"
 							label="name"
 							trackBy="id"
 							:multiple="true"
-							:placeholder="t('openregister', 'Select groups...')"
+							:disabled="readonly"
+							:placeholder="t('openregister', 'Select groups…')"
 							@update:modelValue="
 								$emit('update', { right: row.right, groups: $event })
 							" />
+						<ul
+							v-if="narrowedOf(row).length > 0"
+							class="narrowed-entries"
+							:data-testid="`narrowed-${row.right}`">
+							<li
+								v-for="(entry, index) in narrowedOf(row)"
+								:key="index">
+								{{ narrowedEntryLabel(entry) }}
+							</li>
+						</ul>
 					</td>
 				</tr>
 			</tbody>
@@ -47,7 +69,11 @@
 <script>
 import { translate as t } from '@nextcloud/l10n'
 import { NcSelect } from '@nextcloud/vue'
-import { everyoneOption, SPECIAL_RIGHTS } from './organisationRights.js'
+import {
+	everyoneOption,
+	narrowedEntryLabel,
+	SPECIAL_RIGHTS,
+} from './organisationRights.js'
 
 /**
  * The table granting each special right to groups.
@@ -61,6 +87,9 @@ export default {
 	props: {
 		selected: { type: Object, required: true },
 		groups: { type: Array, required: true },
+		narrowed: { type: Object, default: () => ({}) },
+		/** Shown, not editable: the caller is neither an administrator nor the owner. */
+		readonly: { type: Boolean, default: false },
 	},
 
 	emits: ['update'],
@@ -77,7 +106,35 @@ export default {
 		},
 	},
 
-	methods: { t },
+	methods: {
+		t,
+		narrowedEntryLabel,
+
+		/**
+		 * The choices under one right: everyone and the groups, or only the groups
+		 * for a right the server does not give to everyone.
+		 *
+		 * @param {object} row The right
+		 * @return {Array<object>} The options
+		 * @spec openspec/specs/object-ownership/spec.md
+		 */
+		optionsFor(row) {
+			return row.allowsEveryone === false ? this.groups : this.options
+		},
+
+		/**
+		 * The narrowed entries of one right, shown under its picker and kept as stored.
+		 *
+		 * @param {object} row The right
+		 * @return {Array<object>} The entries
+		 * @spec openspec/specs/object-ownership/spec.md
+		 */
+		narrowedOf(row) {
+			return Array.isArray(this.narrowed[row.right])
+				? this.narrowed[row.right]
+				: []
+		},
+	},
 }
 </script>
 
@@ -91,6 +148,13 @@ export default {
 	flex-direction: column;
 	gap: 12px;
 	padding: 8px 0;
+}
+
+.narrowed-entries {
+	margin: 4px 0 0;
+	padding-inline-start: 20px;
+	list-style: disc;
+	color: var(--color-text-maxcontrast);
 }
 
 .special-rights-table {

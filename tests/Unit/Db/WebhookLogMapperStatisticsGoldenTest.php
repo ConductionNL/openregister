@@ -28,13 +28,14 @@ use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden statistics query and totals of WebhookLogMapper.
- *
- * @covers \OCA\OpenRegister\Db\WebhookLogMapper
  */
+#[CoversClass(\OCA\OpenRegister\Db\WebhookLogMapper::class)]
 final class WebhookLogMapperStatisticsGoldenTest extends TestCase {
 
 	/**
@@ -78,9 +79,8 @@ final class WebhookLogMapperStatisticsGoldenTest extends TestCase {
 	 * @param list<string>                   $expected  The query builder calls.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testStatisticsQuery(string $platform, int $webhookId, array $expected): void {
 		$mapper = new WebhookLogMapper($this->connection(platform: new $platform(), row: ['total' => '7', 'successful' => '5', 'failed' => 2]));
 

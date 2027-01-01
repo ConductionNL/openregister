@@ -58,34 +58,34 @@ class MagicMapperFindMultipleRegisterScopeTest extends TestCase {
 			['table_name' => 'oc_openregister_table_25_663'],
 		];
 
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('prepare')->willReturnCallback(
 			function (string $sql) use ($tables) {
 				$this->sql[] = $sql;
-				$result = $this->createMock(originalClassName: IResult::class);
+				$result = $this->createMock(IResult::class);
 				$rows = [];
 				if (str_contains(haystack: $sql, needle: 'information_schema.tables') === true) {
 					$rows = $tables;
 				}
 
 				$result->method('fetchAll')->willReturn($rows);
-				$stmt = $this->createMock(originalClassName: IPreparedStatement::class);
+				$stmt = $this->createMock(IPreparedStatement::class);
 				$stmt->method('execute')->willReturn($result);
 				return $stmt;
 			}
 		);
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(IConfig::class);
 		$config->method('getSystemValue')->willReturn('oc_');
 
 		$reflection = new ReflectionClass(objectOrClass: MagicMapper::class);
 		$mapper = $reflection->newInstanceWithoutConstructor();
 		$values = [
 			'db'     => $db,
-			'logger' => $this->createMock(originalClassName: LoggerInterface::class),
+			'logger' => $this->createMock(LoggerInterface::class),
 			'config' => $config,
-			'registerMapper' => $this->createMock(originalClassName: RegisterMapper::class),
-			'schemaMapper'   => $this->createMock(originalClassName: SchemaMapper::class),
+			'registerMapper' => $this->createMock(RegisterMapper::class),
+			'schemaMapper'   => $this->createMock(SchemaMapper::class),
 		];
 		foreach ($values as $name => $value) {
 			$prop = $reflection->getProperty(name: $name);
@@ -104,9 +104,9 @@ class MagicMapperFindMultipleRegisterScopeTest extends TestCase {
 		$this->makeMapper()->findMultipleAcrossAllMagicTables(uuids: ['3c0f5a00-0000-4000-a000-00000000a002'], registerIdScope: 23);
 
 		$union = $this->sql[1] ?? '';
-		$this->assertStringContainsString(needle: 'oc_openregister_table_23_165', haystack: $union);
-		$this->assertStringContainsString(needle: 'oc_openregister_table_23_172', haystack: $union);
-		$this->assertStringNotContainsString(needle: 'oc_openregister_table_25_663', haystack: $union);
+		$this->assertStringContainsString('oc_openregister_table_23_165', $union);
+		$this->assertStringContainsString('oc_openregister_table_23_172', $union);
+		$this->assertStringNotContainsString('oc_openregister_table_25_663', $union);
 	}//end testTheScopedLookupNamesOnlyTheRegistersTables()
 
 	/**
@@ -118,7 +118,7 @@ class MagicMapperFindMultipleRegisterScopeTest extends TestCase {
 		$this->makeMapper()->findMultipleAcrossAllMagicTables(uuids: ['3c0f5a00-0000-4000-a000-00000000a002']);
 
 		$union = $this->sql[1] ?? '';
-		$this->assertStringContainsString(needle: 'oc_openregister_table_25_663', haystack: $union);
-		$this->assertStringContainsString(needle: 'oc_openregister_table_23_165', haystack: $union);
+		$this->assertStringContainsString('oc_openregister_table_25_663', $union);
+		$this->assertStringContainsString('oc_openregister_table_23_165', $union);
 	}//end testTheUnscopedLookupNamesEveryTable()
 }//end class

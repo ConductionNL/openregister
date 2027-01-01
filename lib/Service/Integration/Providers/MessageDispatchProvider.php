@@ -43,7 +43,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-10-05-messaging-dispatch-leaf/tasks.md
+ * @spec openspec/specs/integration-message-dispatch/spec.md
  */
 
 declare(strict_types=1);
@@ -57,6 +57,8 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Integration\AbstractIntegrationProvider;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageDispatcherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\OutboundMessage;
 
 /**
  * Outbound-messaging dispatch integration provider — external,
@@ -106,6 +108,7 @@ class MessageDispatchProvider extends AbstractIntegrationProvider implements Mes
 		'twilio-sms',
 		'whatsapp-cloud-api',
 		'whatsapp-bsp',
+		self::EMAIL_SOURCE,
 	];
 
 	/**
@@ -138,6 +141,7 @@ class MessageDispatchProvider extends AbstractIntegrationProvider implements Mes
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'message-dispatch';
 	}//end getId()
@@ -147,6 +151,7 @@ class MessageDispatchProvider extends AbstractIntegrationProvider implements Mes
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getLabel(): string {
 		return $this->l10n->t('Outbound messaging (SMS / WhatsApp)');
 	}//end getLabel()
@@ -156,6 +161,7 @@ class MessageDispatchProvider extends AbstractIntegrationProvider implements Mes
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return 'MessageText';
 	}//end getIcon()
@@ -167,6 +173,7 @@ class MessageDispatchProvider extends AbstractIntegrationProvider implements Mes
 	 *
 	 * @return string|null
 	 */
+	#[\Override]
 	public function getOpenConnectorSource(): ?string {
 		return $this->targetSource;
 	}//end getOpenConnectorSource()
@@ -179,8 +186,9 @@ class MessageDispatchProvider extends AbstractIntegrationProvider implements Mes
 	 *
 	 * @return array<string,mixed>
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-messaging-dispatch-leaf/tasks.md
+	 * @spec openspec/specs/integration-message-dispatch/spec.md
 	 */
+	#[\Override]
 	public function authRequirements(): array {
 		return [
 			'type' => 'external',
@@ -201,7 +209,7 @@ class MessageDispatchProvider extends AbstractIntegrationProvider implements Mes
 	 *
 	 * @return array<int,array<string,mixed>>
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-messaging-dispatch-leaf/tasks.md
+	 * @spec openspec/specs/integration-message-dispatch/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) register/schema/objectId/
 	 *   filters are mandated by the IntegrationProvider contract; this leaf is
@@ -239,8 +247,9 @@ class MessageDispatchProvider extends AbstractIntegrationProvider implements Mes
 	 *
 	 * @throws InvalidArgumentException When neither a message nor a path and body is given.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-messaging-dispatch-leaf/tasks.md
+	 * @spec openspec/specs/integration-message-dispatch/spec.md
 	 */
+	#[\Override]
 	public function dispatch(
 		string $source,
 		OutboundMessage|array|null $message = null,
@@ -262,9 +271,44 @@ class MessageDispatchProvider extends AbstractIntegrationProvider implements Mes
 		}
 
 		$options = ['body' => $message->body, 'headers' => $this->withJsonAccept(headers: $message->headers)];
+		$result  = $this->sendThrough(source: trim($source), send: fn (): array => $this->send(path: $message->path, options: $options));
 
-		return $this->sendThrough(source: trim($source), send: fn (): array => $this->send(path: $message->path, options: $options));
+		return $this->withMessageId(result: $result, headers: $message->headers);
 	}//end dispatch()
+
+	/**
+	 * The configuration of one allowed source, read through the router with the caller-chosen source.
+	 *
+	 * @param string $source The seeded source slug.
+	 *
+	 * @return array<string,mixed> The source's configuration, or an empty array for an unknown,
+	 *                             missing or unreachable source.
+	 *
+	 * @spec openspec/changes/notification-sms-channel/specs/notificatie-engine/spec.md
+	 */
+	#[\Override]
+	public function configurationOf(string $source): array {
+		$result        = $this->sendThrough(source: trim($source), send: $this->routedConfiguration(...));
+		$configuration = ($result['configuration'] ?? []);
+		if (is_array($configuration) === false) {
+			return [];
+		}
+
+		return $configuration;
+	}//end configurationOf()
+
+	/**
+	 * The configuration of the source the router is pinned to, or nothing when it cannot be reached.
+	 *
+	 * @return array{configuration?: array<string, mixed>} The configuration under `configuration`, or an empty array.
+	 */
+	private function routedConfiguration(): array {
+		try {
+			return ['configuration' => $this->router->sourceConfiguration(provider: $this)];
+		} catch (ProviderUnavailableException $e) {
+			return [];
+		}
+	}//end routedConfiguration()
 
 	/**
 	 * Make one call through an allowed messaging source; refuse any other source.
@@ -322,6 +366,29 @@ class MessageDispatchProvider extends AbstractIntegrationProvider implements Mes
 
 		return ['status' => 'sent', 'source' => $this->targetSource, 'response' => $response];
 	}//end send()
+
+	/**
+	 * A sent message answers with the Message-ID it left with, so the caller (and
+	 * the scheduled sweep) can record the handle a reply is threaded by. A
+	 * message without one, or one that did not leave, answers as it did.
+	 *
+	 * @param array<string,mixed>  $result  The dispatch result.
+	 * @param array<string,string> $headers The headers the message left with.
+	 *
+	 * @return array<string,mixed> The result, with `messageId` when the message carried one and was sent.
+	 *
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-e-mail-is-a-channel-of-the-dispatch-leaf
+	 */
+	private function withMessageId(array $result, array $headers): array {
+		$messageId = trim((string)($headers[MessageIdMinter::HEADER] ?? ''));
+		if ($messageId === '' || ($result['status'] ?? null) !== 'sent') {
+			return $result;
+		}
+
+		$result['messageId'] = $messageId;
+
+		return $result;
+	}//end withMessageId()
 
 	/**
 	 * The caller's headers with `Accept: application/json` added when the

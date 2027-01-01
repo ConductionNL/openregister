@@ -198,4 +198,43 @@ class FlowLifecycleGuardTest extends TestCase {
 			$this->assertStringContainsString('flow-42', $refusal->getMessage());
 		}
 	}//end testTheRefusalNamesTheFlowAndItsState()
+
+	/**
+	 * A step the preflight blocks (a decision table by an unknown `tableRef`)
+	 * may be saved in a draft, but that draft is refused at publish, and the
+	 * refusal names the finding.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-decision-tables/spec.md
+	 */
+	public function testPublishingAGraphWithABlockingFindingIsRefused(): void {
+		$preflight = $this->createMock(FlowNodePreflight::class);
+		$preflight->method('inspect')->willReturn([
+			'blocking' => [['reason' => FlowNodePreflight::REASON_CONFIG_REJECTED, 'step' => 'decide']],
+			'warnings' => [],
+		]);
+		$preflight->method('describe')->willReturn('step decide: no stored table named "nope".');
+		$guard = new FlowLifecycleGuard($preflight, new NullLogger());
+
+		try {
+			$guard->refusePublishOnBlockingFindings('f', ['nodes' => [['id' => 'decide']], 'edges' => []]);
+		} catch (FlowLifecycleRefused $refusal) {
+			$this->assertSame(FlowLifecycleRefused::REASON_BLOCKING_FINDINGS, $refusal->getReason());
+			$this->assertStringContainsString('no stored table named "nope"', $refusal->getMessage());
+			return;
+		}
+
+		$this->fail('A graph with a blocking finding was published.');
+	}//end testPublishingAGraphWithABlockingFindingIsRefused()
+
+	/**
+	 * Warnings alone (a dead end is judged by its own guard) do not block publish here.
+	 *
+	 * @return void
+	 */
+	public function testAGraphWithoutBlockingFindingsMayBePublished(): void {
+		$this->guard(['end'])->refusePublishOnBlockingFindings('f', ['nodes' => [], 'edges' => []]);
+		$this->addToAssertionCount(1);
+	}//end testAGraphWithoutBlockingFindingsMayBePublished()
 }//end class

@@ -31,15 +31,19 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Mcp\Controller\Support\JsonRpcCall;
 use OCA\OpenRegister\Mcp\Controller\Support\JsonRpcError;
+use OCA\OpenRegister\Mcp\Controller\Support\McpInitializeHandler;
 use OCA\OpenRegister\Mcp\Controller\Support\McpServerControllerServices;
 use OCA\OpenRegister\Service\Mcp\McpAgentScope;
 use OCA\OpenRegister\Service\Mcp\McpSessionCaller;
 use OCA\OpenRegister\Service\Mcp\ToolCall;
+use OCA\OpenRegister\Mcp\Service\Mcp\McpProtectedResource;
 use OCA\OpenRegister\Mcp\Service\Mcp\McpProtocolService;
 use OCA\OpenRegister\Mcp\Service\Mcp\McpResourcesService;
 use OCA\OpenRegister\Mcp\Service\Mcp\McpToolsService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\AnonRateLimit;
+use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
@@ -150,6 +154,20 @@ class McpServerController extends Controller {
 	private readonly McpAgentScope $agentScope;
 
 	/**
+	 * Answers `initialize`: checks the declared agent, opens the session and binds the agent to it.
+	 *
+	 * @var McpInitializeHandler
+	 */
+	private readonly McpInitializeHandler $initializer;
+
+	/**
+	 * Where an OAuth 2.1 client gets a token (#4374); null in callers that predate it
+	 *
+	 * @var McpProtectedResource|null
+	 */
+	private readonly ?McpProtectedResource $protectedResource;
+
+	/**
 	 * McpServerController constructor
 	 *
 	 * @param IRequest $request Request object
@@ -166,22 +184,24 @@ class McpServerController extends Controller {
 		$this->logger = $services->platform->logger;
 		$this->userSession = $services->platform->userSession;
 		$this->agentScope = $services->domain->agentScope;
+		$this->protectedResource = $services->platform->protectedResource;
+		$this->initializer = new McpInitializeHandler(request: $request, services: $services);
 	}//end __construct()
 
 	/**
 	 * Handle MCP JSON-RPC 2.0 request
 	 *
 	 * The caller is read from the user session here, not injected as a
-	 * constructor `$userId`. Nextcloud 34 builds controllers as lazy ghosts, and
-	 * the CORS middleware logs the caller out and back in with their basic-auth
-	 * credentials before this runs. Anything that touches the ghost in that
-	 * window (a debug-level log that serialises the stack, for one) ran the
-	 * constructor while no one was logged in, so a `string $userId` threw a
-	 * TypeError that reached the client as an empty 200 (#4284).
+	 * constructor `$userId`: Nextcloud 34 builds controllers as lazy ghosts, and
+	 * a `string $userId` resolved before login threw a TypeError (#4284).
+	 *
+	 * Not a CORS route: there Nextcloud logs the caller out and accepts
+	 * HTTP Basic only, which shut out OAuth 2.1 Bearer clients (#4374). Without
+	 * it Nextcloud's own login (an app password over Basic, a session, or a
+	 * Bearer token from the oauth2/oidc apps) reaches this method unchanged.
 	 *
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
-	 * @CORS
 	 *
 	 * @return Response JSON-RPC response or HTTP 202 for notifications
 	 *
@@ -239,7 +259,7 @@ class McpServerController extends Controller {
 		}
 
 		if ($request['method'] === 'initialize') {
-			return $this->handleInitialize(call: new JsonRpcCall(request: $request, userId: $userId));
+			return $this->initializer->handle(call: new JsonRpcCall(request: $request, userId: $userId));
 		}
 
 		return $this->dispatchInSession(request: $request, userId: $userId);
@@ -294,14 +314,31 @@ class McpServerController extends Controller {
 		}
 
 		if ($this->protocolService->validateSession(sessionId: $sessionId) === null) {
-			return (new JsonRpcError(
-				code: self::ERR_SESSION_REQUIRED,
-				message: 'Invalid or expired session'
-			))->responseFor(id: $id);
+			return self::unknownSessionError(id: $id);
 		}
 
 		return null;
 	}//end sessionError()
+
+	/**
+	 * The JSON-RPC error for an unknown or expired MCP session, answered with 404
+	 *
+	 * Streamable HTTP: an unknown or expired session answers 404, which tells the
+	 * client to send a new `initialize` instead of retrying the same id (#4478).
+	 *
+	 * @param mixed $id JSON-RPC request ID
+	 *
+	 * @return JSONResponse The error
+	 */
+	private static function unknownSessionError(mixed $id): JSONResponse {
+		$response = (new JsonRpcError(
+			code: self::ERR_SESSION_REQUIRED,
+			message: 'Invalid or expired session'
+		))->responseFor(id: $id);
+		$response->setStatus(Http::STATUS_NOT_FOUND);
+
+		return $response;
+	}//end unknownSessionError()
 
 	/**
 	 * Build the 401 answer for a request without an authenticated user
@@ -314,22 +351,72 @@ class McpServerController extends Controller {
 	 * @return JSONResponse HTTP 401 with a JSON-RPC error
 	 */
 	private function unauthorized(mixed $request): JSONResponse {
-		$id = null;
-		if (is_array($request) === true && isset($request['id']) === true
-			&& (is_string($request['id']) === true || is_int($request['id']) === true)
-		) {
-			$id = $request['id'];
-		}
-
 		$response = (new JsonRpcError(
 			code: self::ERR_UNAUTHORIZED,
 			message: 'Authentication required: send Nextcloud credentials (an app password over basic auth, or a bearer token)'
-		))->responseFor(id: $id);
+		))->responseFor(id: self::rpcIdOf(request: $request));
 		$response->setStatus(Http::STATUS_UNAUTHORIZED);
-		$response->addHeader('WWW-Authenticate', 'Basic realm="Nextcloud", charset="UTF-8"');
+		$response->addHeader('WWW-Authenticate', $this->challenge());
 
 		return $response;
 	}//end unauthorized()
+
+	/**
+	 * The JSON-RPC id of the request, when it carries a string or integer one.
+	 *
+	 * @param mixed $request The decoded request body, or null when it did not parse
+	 *
+	 * @return string|int|null The id, or null
+	 */
+	private static function rpcIdOf(mixed $request): string|int|null {
+		if (is_array($request) === true && isset($request['id']) === true
+			&& (is_string($request['id']) === true || is_int($request['id']) === true)
+		) {
+			return $request['id'];
+		}
+
+		return null;
+	}//end rpcIdOf()
+
+	/**
+	 * The WWW-Authenticate challenge: basic auth, preceded by the bearer challenge when one is configured.
+	 *
+	 * @return string The challenge
+	 */
+	private function challenge(): string {
+		$challenge = 'Basic realm="Nextcloud", charset="UTF-8"';
+		$bearer    = $this->protectedResource?->bearerChallenge();
+		if ($bearer !== null) {
+			$challenge = $bearer . ', ' . $challenge;
+		}
+
+		return $challenge;
+	}//end challenge()
+
+	/**
+	 * RFC 9728 protected-resource metadata for the MCP endpoint
+	 *
+	 * Names the authorization servers an OAuth 2.1 MCP client gets a Bearer
+	 * token from; 404 when none is configured and the oidc app is not enabled.
+	 *
+	 * @PublicPage
+	 * @NoCSRFRequired
+	 * @CORS
+	 *
+	 * @return JSONResponse The metadata document
+	 *
+	 * @spec openspec/specs/mcp-discovery/spec.md
+	 */
+	#[UserRateLimit(limit: 600, period: 60)]
+	#[AnonRateLimit(limit: 60, period: 60)]
+	public function protectedResource(): JSONResponse {
+		$document = $this->protectedResource?->document();
+		if ($document === null) {
+			return new JSONResponse(['message' => 'No OAuth authorization server is configured for the MCP endpoint'], Http::STATUS_NOT_FOUND);
+		}
+
+		return new JSONResponse($document);
+	}//end protectedResource()
 
 	/**
 	 * Handle a notification (no id, no response expected)
@@ -348,91 +435,6 @@ class McpServerController extends Controller {
 		$response->setStatus(Http::STATUS_ACCEPTED);
 		return $response;
 	}//end handleNotification()
-
-	/**
-	 * Handle MCP initialize request
-	 *
-	 * An agent the client declares is checked BEFORE a session exists, so a
-	 * refused agent never yields a session with the user's full rights.
-	 *
-	 * @param JsonRpcCall $call The initialize call
-	 *
-	 * @return JSONResponse JSON-RPC response with session ID header
-	 */
-	private function handleInitialize(JsonRpcCall $call): JSONResponse {
-		$agentUuid = $this->declaredAgent(params: $call->params);
-		if ($agentUuid !== null) {
-			$refusal = $this->agentRefusal(call: $call, agentUuid: $agentUuid);
-			if ($refusal !== null) {
-				return $refusal;
-			}
-		}
-
-		return $this->initializeSession(call: $call, agentUuid: $agentUuid);
-	}//end handleInitialize()
-
-	/**
-	 * The agent a client declares: the `agent` initialize parameter or, for
-	 * clients that can only add headers, `X-OpenRegister-Agent`
-	 *
-	 * @param array $params Initialize parameters
-	 *
-	 * @return mixed The declared agent, not yet validated, or null when none is declared
-	 */
-	private function declaredAgent(array $params): mixed {
-		$agentUuid = $params['agent'] ?? null;
-		if ($agentUuid === null && $this->request->getHeader('X-OpenRegister-Agent') !== '') {
-			$agentUuid = $this->request->getHeader('X-OpenRegister-Agent');
-		}
-
-		return $agentUuid;
-	}//end declaredAgent()
-
-	/**
-	 * The JSON-RPC error for a declared agent that is no uuid or that the caller may not use, if any
-	 *
-	 * @param JsonRpcCall $call      The initialize call
-	 * @param mixed       $agentUuid The declared agent
-	 *
-	 * @return JSONResponse|null The error to answer with, or null when the agent is usable
-	 */
-	private function agentRefusal(JsonRpcCall $call, mixed $agentUuid): ?JSONResponse {
-		try {
-			if (is_string($agentUuid) === false || $agentUuid === '') {
-				throw new InvalidArgumentException(message: 'The agent parameter must be an agent uuid');
-			}
-
-			$this->agentScope->assertUsable(agentUuid: $agentUuid, userId: $call->userId);
-		} catch (InvalidArgumentException $e) {
-			return (new JsonRpcError(code: self::ERR_INVALID_PARAMS, message: $e->getMessage()))->responseFor(id: $call->id);
-		}
-
-		return null;
-	}//end agentRefusal()
-
-	/**
-	 * Open the MCP session and bind the declared agent to it
-	 *
-	 * @param JsonRpcCall $call      The initialize call
-	 * @param mixed       $agentUuid The declared agent, already found usable, or null
-	 *
-	 * @return JSONResponse JSON-RPC response with session ID header
-	 */
-	private function initializeSession(JsonRpcCall $call, mixed $agentUuid): JSONResponse {
-		try {
-			$result   = $this->protocolService->initialize(params: $call->params, userId: $call->userId);
-			$response = $this->jsonRpcSuccess(id: $call->id, result: $result['result']);
-			$response->addHeader('Mcp-Session-Id', $result['sessionId']);
-			if (is_string($agentUuid) === true) {
-				$this->agentScope->bind(sessionId: $result['sessionId'], agentUuid: $agentUuid);
-			}
-
-			return $response;
-		} catch (\Exception $e) {
-			$this->logger->error(message: '[MCP] Initialize failed', context: ['error' => $e->getMessage()]);
-			return (new JsonRpcError(code: self::ERR_INTERNAL, message: 'Initialize failed: ' . $e->getMessage()))->responseFor(id: $call->id);
-		}//end try
-	}//end initializeSession()
 
 	/**
 	 * Dispatch a JSON-RPC method to the appropriate handler

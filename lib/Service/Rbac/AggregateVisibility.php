@@ -15,20 +15,22 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/aggregate-paths-ask-permission/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
 use OCA\OpenRegister\Service\PropertyAccessRequest;
 use OCA\OpenRegister\Service\SchemaProperty;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
 /**
  * One answer, asked in more places.
@@ -45,24 +47,35 @@ use Throwable;
  * two answers to one question, they would drift, and the wider one would be the
  * one that discloses.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal's rules and SystemOperationContext are process-wide.
+ * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal's rules are pure and stateless.
  *
- * @spec openspec/changes/aggregate-paths-ask-permission/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 class AggregateVisibility implements AggregateVisibilityInterface {
+
+	/**
+	 * The system-operation scope; null on an instance built without its constructor.
+	 *
+	 * @var SystemOperationContextInterface|null
+	 */
+	private ?SystemOperationContextInterface $systemScope = null;
 
 	/**
 	 * The collaborators.
 	 *
 	 * @param PropertyRbacHandlerInterface|null $rbac   The one thing that decides property reads.
 	 * @param LoggerInterface|null     $logger The logger.
-	 * @param ExplicitReveal|null      $reveal The request's trusted-code state; without it only a system operation is trusted.
+	 * @param ExplicitRevealInterface|null $reveal The request's trusted-code state; without it only a system operation is trusted.
+	 * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
 	 */
 	public function __construct(
 		private readonly ?PropertyRbacHandlerInterface $rbac = null,
 		private readonly ?LoggerInterface $logger = null,
-		private readonly ?ExplicitReveal $reveal = null,
+		private readonly ?ExplicitRevealInterface $reveal = null,
+		?SystemOperationContextInterface $systemScope = null,
 	) {
+		$this->systemScope = $systemScope;
+
 	}//end __construct()
 
 	/**
@@ -86,8 +99,9 @@ class AggregateVisibility implements AggregateVisibilityInterface {
 	 *
 	 * @return bool Whether the summary may be shown.
 	 *
-	 * @spec openspec/changes/aggregate-paths-ask-permission/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function maySummarise(?Schema $schema, string $property): bool {
 		if ($schema === null) {
 			// No schema means no property-level rule to apply. A metadata
@@ -112,7 +126,7 @@ class AggregateVisibility implements AggregateVisibilityInterface {
 	 * @return bool True when the property is not governed at property level.
 	 */
 	private static function isUngoverned(Schema $schema, string $property): bool {
-		if ($schema->hasPropertyAuthorization() === false) {
+		if ((new PropertyAuthorization())->hasAny(properties: $schema->getProperties()) === false) {
 			// Nothing on this schema is governed at property level, so there is
 			// no question to ask and no handler to resolve. This short-circuit
 			// is what keeps every ordinary aggregate on every ordinary schema
@@ -131,7 +145,7 @@ class AggregateVisibility implements AggregateVisibilityInterface {
 		// so `canReadProperty()` already returns true for it. Answering here
 		// changes nothing when the rule is available and keeps the fallback
 		// proportionate when it is not.
-		return ($schema->getPropertyAuthorization($property) === null);
+		return ((new PropertyAuthorization())->forProperty(properties: $schema->getProperties(), propertyName: $property) === null);
 	}//end isUngoverned()
 
 	/**
@@ -166,10 +180,11 @@ class AggregateVisibility implements AggregateVisibilityInterface {
 	 *
 	 * @return bool Whether some row could show it.
 	 *
-	 * @spec openspec/changes/schema-shape-exposure/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function mayReadOnSomeRow(Schema $schema, string $property): bool {
-		if ($schema->getPropertyAuthorization($property) === null) {
+		if ((new PropertyAuthorization())->forProperty(properties: $schema->getProperties(), propertyName: $property) === null) {
 			return true;
 		}
 
@@ -190,20 +205,20 @@ class AggregateVisibility implements AggregateVisibilityInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function isMaskedExplicit(?Schema $schema, string $property): bool {
 		if ($schema === null) {
 			return false;
 		}
 
-		$definition = (($schema->getProperties() ?? [])[$property] ?? null);
-		if (ExplicitReveal::isExplicit(definition: $definition) === false) {
+		$definition = ($schema->getProperties()[$property] ?? null);
+		if (ExplicitRevealRules::isExplicit(definition: $definition) === false) {
 			return false;
 		}
 
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		$trusted = ($this->reveal?->isTrusted() ?? SystemOperationContext::isActive());
+		$trusted = ($this->reveal?->isTrusted() ?? ($this->systemScope ?? new SystemOperationContext())->isActive());
 
 		return $trusted === false;
 	}//end isMaskedExplicit()
@@ -224,8 +239,9 @@ class AggregateVisibility implements AggregateVisibilityInterface {
 	 *
 	 * @return bool Whether its values may be summarised.
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function maySummariseValues(?Schema $schema, string $property): bool {
 		if ($this->isMaskedExplicit(schema: $schema, property: $property) === true) {
 			$this->warn(property: $property, reason: 'the property is shown only on an explicit reveal');
@@ -249,7 +265,7 @@ class AggregateVisibility implements AggregateVisibilityInterface {
 	 *
 	 * @return array{allowed: array<int, string>, withheld: array<int, string>} The split.
 	 *
-	 * @spec openspec/changes/aggregate-paths-ask-permission/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function partition(?Schema $schema, array $fields): array {
 		$allowed  = [];

@@ -32,6 +32,8 @@ use OCA\OpenRegister\Exception\CaseAccessDeniedException;
 use OCA\OpenRegister\Service\Case\CasePlanAuthorizationService;
 use OCA\OpenRegister\Service\Case\CasePlanTree;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -39,14 +41,14 @@ use OCA\OpenRegister\Service\Case\CasePlanAct;
 
 /**
  * Every branch of the public decisions, pinned.
- *
- * @covers \OCA\OpenRegister\Service\Case\CasePlanAuthorizationService
- * @uses \OCA\OpenRegister\Db\CaseItem
- * @uses \OCA\OpenRegister\Service\Case\CasePlanTree
- * @uses \OCA\OpenRegister\Exception\CaseAccessDeniedException
- * @uses \OCA\OpenRegister\Service\Case\CasePlanAct
- * @uses \OCA\OpenRegister\Service\Task\Authorization\FailClosedGroups
  */
+#[CoversClass(\OCA\OpenRegister\Service\Case\CasePlanAuthorizationService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItem::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanTree::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\CaseAccessDeniedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanAct::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\Authorization\FailClosedGroups::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class CasePlanAuthorizationServiceGoldenTest extends TestCase {
 
 	private const ALLOWED = 'allowed';

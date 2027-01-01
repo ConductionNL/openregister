@@ -39,9 +39,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Gdpr\Erasure;
 
-use DateTimeImmutable;
 use OCA\OpenRegister\Db\ErasurePreview;
-use OCA\OpenRegister\Service\Gdpr\DataSubjectRequestService;
+use OCA\OpenRegister\Service\Gdpr\DataSubjectRequestServiceInterface;
 use OCA\OpenRegister\Service\Gdpr\SubjectMatch;
 use OCA\OpenRegister\Service\Gdpr\SubjectQuery;
 
@@ -73,7 +72,7 @@ class ErasureRunner implements ErasureRunnerInterface {
 	 *
 	 * @param ErasurePreviewService     $previewService The preview, recomputed for the digest check.
 	 * @param ErasurePreviewStore       $store          The recorded preview and its approval.
-	 * @param DataSubjectRequestService $subjects       Discovery and the audited pseudonymise write.
+	 * @param DataSubjectRequestServiceInterface $subjects       Discovery and the audited pseudonymise write.
 	 * @param ErasureDestroyer          $destroyer      The one recorded destruction path, refusals first.
 	 *
 	 * @return void
@@ -81,7 +80,7 @@ class ErasureRunner implements ErasureRunnerInterface {
 	public function __construct(
 		private readonly ErasurePreviewService $previewService,
 		private readonly ErasurePreviewStore $store,
-		private readonly DataSubjectRequestService $subjects,
+		private readonly DataSubjectRequestServiceInterface $subjects,
 		private readonly ErasureDestroyer $destroyer,
 	) {
 	}//end __construct()
@@ -97,15 +96,13 @@ class ErasureRunner implements ErasureRunnerInterface {
 	 *
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
+	#[\Override]
 	public function run(ErasurePreview $record): array {
 		$run = new ApprovedErasureRun(record: $record);
-		$subject = new SubjectQuery(subjectId: $run->subject(), type: $record->getSubjectType());
-		$fresh = $this->previewService->preview(subject: $subject, eraseMode: $run->mode());
-		$this->refuseIfStale(record: $record, freshDigest: $fresh['digest']);
+		$items = $this->freshItems(run: $run, record: $record);
 
-		$run->hits = $this->hitsByUuid(subject: $subject);
 		$run->outcome = $this->emptyOutcome(run: $run);
-		foreach ($fresh['items'] as $item) {
+		foreach ($items as $item) {
 			$this->runOne(run: $run, item: $item);
 		}
 
@@ -114,6 +111,29 @@ class ErasureRunner implements ErasureRunnerInterface {
 
 		return $outcome;
 	}//end run()
+
+	/**
+	 * Discover the subject again, refuse when the approved preview is stale, and keep the hits on the run.
+	 *
+	 * @param ApprovedErasureRun $run    The run: the preview, its subject and mode.
+	 * @param ErasurePreview     $record The approved preview.
+	 *
+	 * @return array<int, array<string, mixed>> The items of the preview recomputed now.
+	 *
+	 * @throws ErasureRefusedException When the approved preview no longer describes the world.
+	 */
+	private function freshItems(ApprovedErasureRun $run, ErasurePreview $record): array {
+		$subject = new SubjectQuery(subjectId: $run->subject(), type: $record->getSubjectType());
+		// One discovery serves the staleness check and the run: it scans every register.
+		$hits = $this->subjects->findSubjectObjects($subject);
+		$request = new ErasurePreviewRun(subjectId: $subject->subjectId, type: $subject->type, eraseMode: $run->mode());
+		$fresh = $this->previewService->previewFromHits(request: $request, hits: $hits);
+		$this->refuseIfStale(record: $record, freshDigest: $fresh['digest']);
+
+		$run->hits = $this->hitsByUuid(hits: $hits);
+
+		return $fresh['items'];
+	}//end freshItems()
 
 	/**
 	 * Refuse before any write when the world moved since the approval.
@@ -144,17 +164,17 @@ class ErasureRunner implements ErasureRunnerInterface {
 	/**
 	 * The subject's discovery hits, indexed by object uuid.
 	 *
-	 * @param SubjectQuery $subject The subject value and optional GdprEntity type filter, exact match.
+	 * @param array<int, array<string, mixed>> $hits DataSubjectRequestServiceInterface::findSubjectObjects() output.
 	 *
 	 * @return array<string, array> The hits.
 	 */
-	private function hitsByUuid(SubjectQuery $subject): array {
-		$hits = [];
-		foreach ($this->subjects->findSubjectObjects($subject) as $hit) {
-			$hits[(string)($hit['object']->getUuid() ?? '')] = $hit;
+	private function hitsByUuid(array $hits): array {
+		$byUuid = [];
+		foreach ($hits as $hit) {
+			$byUuid[(string)($hit['object']->getUuid() ?? '')] = $hit;
 		}
 
-		return $hits;
+		return $byUuid;
 	}//end hitsByUuid()
 
 	/**
@@ -170,7 +190,7 @@ class ErasureRunner implements ErasureRunnerInterface {
 			'request' => $run->record->getRequestId(),
 			'subject' => $run->subject(),
 			'eraseMode' => $run->mode(),
-			'ranAt' => (new DateTimeImmutable())->format(DATE_ATOM),
+			'ranAt' => date(DATE_ATOM),
 		];
 
 		return array_merge($outcome, array_fill_keys(self::OUTCOME_BUCKETS, []));
@@ -180,7 +200,7 @@ class ErasureRunner implements ErasureRunnerInterface {
 	 * Stamp completeness and the per-bucket counts on the run report.
 	 *
 	 * A RUN THAT KEPT DATA BACK IS NOT A COMPLETE ERASURE, on the same terms
-	 * DataSubjectRequestService::erase() already answers on: `withheld` is
+	 * DataSubjectRequestServiceInterface::erase() already answers on: `withheld` is
 	 * explained to the subject, `refused` waits for a rule to move, `failed`
 	 * is retried. Only an empty three means the request is closed.
 	 *

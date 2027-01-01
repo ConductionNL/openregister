@@ -19,6 +19,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
+use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups;
@@ -28,10 +30,12 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
+use OCP\DB\QueryBuilder\IParameter;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -66,6 +70,9 @@ class MagicMapperIdentifierFetchTest extends TestCase {
 	private int $identifierId = 0;
 
 	private string $identifierText = '';
+
+	/** Whether the conversion of the found row fails (answers null). */
+	private bool $convertsToNull = false;
 
 	/**
 	 * A mapper over a fake driver; only the finder itself is real.
@@ -103,8 +110,12 @@ class MagicMapperIdentifierFetchTest extends TestCase {
 		$mapper->method('existsTableForRegisterSchema')->willReturn(true);
 		$mapper->method('getTableNameForRegisterSchema')->willReturn('oc_openregister_table_1_2');
 		$mapper->method('convertRowToObjectEntity')->willReturnCallback(
-			function (array $row): ObjectEntity {
+			function (array $row): ?ObjectEntity {
 				$this->converted[] = $row;
+				if ($this->convertsToNull === true) {
+					return null;
+				}
+
 				$entity = new ObjectEntity();
 				$entity->setUuid((string)$row['_uuid']);
 				return $entity;
@@ -158,12 +169,12 @@ class MagicMapperIdentifierFetchTest extends TestCase {
 			}
 		);
 		$qb->method('createNamedParameter')->willReturnCallback(
-			function ($value, $type = null): string {
+			function ($value, $type = null): IParameter {
 				if ($type === IQueryBuilder::PARAM_INT) {
 					$this->idParams[] = $value;
 				}
 
-				return ':p' . (is_scalar($value) ? $value : '');
+				return $this->boundParameter(placeholder: ':p' . (is_scalar($value) ? $value : ''));
 			}
 		);
 		$qb->method('createFunction')->willReturnCallback(
@@ -222,10 +233,9 @@ class MagicMapperIdentifierFetchTest extends TestCase {
 		$schema = new Schema();
 		$schema->setId(2);
 
-		return $this->makeMapper()->findInRegisterSchemaTable(
-			identifier: $identifier,
-			register: $register,
-			schema: $schema,
+		return $this->makeMapper()->findInTable(
+			new RegisterSchema(register: $register, schema: $schema),
+			new MagicIdentifierFind(identifier: $identifier),
 			_rbac: false,
 			_multitenancy: false
 		);
@@ -287,6 +297,20 @@ class MagicMapperIdentifierFetchTest extends TestCase {
 		$this->assertSame([-1], $this->idParams);
 	}//end testAZeroPaddedIdentifierIsASlugNotAnId()
 
+	public function testARowThatDoesNotConvertIsNotFound(): void {
+		$this->matching = [['_id' => 7, '_uuid' => 'uuid-7', '_slug' => 'x']];
+		$this->convertsToNull = true;
+
+		try {
+			$this->find('uuid-7');
+			$this->fail('A row that does not convert is not an object.');
+		} catch (DoesNotExistException $e) {
+			$this->assertSame('Failed to convert row to ObjectEntity', $e->getMessage());
+		}
+
+		$this->assertCount(1, $this->converted, 'the one row was handed to the conversion');
+	}//end testARowThatDoesNotConvertIsNotFound()
+
 	public function testACanonicalIntegerIsBoundAsTheId(): void {
 		$this->matching = [['_id' => 7, '_uuid' => 'uuid-7', '_slug' => 'x']];
 
@@ -294,4 +318,18 @@ class MagicMapperIdentifierFetchTest extends TestCase {
 
 		$this->assertSame([7], $this->idParams);
 	}//end testACanonicalIntegerIsBoundAsTheId()
+
+	/**
+	 * A bound parameter that prints as the given placeholder, as the real builder's do.
+	 *
+	 * @param string $placeholder The placeholder text.
+	 *
+	 * @return IParameter The parameter double.
+	 */
+	private function boundParameter(string $placeholder): IParameter {
+		$parameter = $this->createMock(IParameter::class);
+		$parameter->method('__toString')->willReturn($placeholder);
+
+		return $parameter;
+	}//end boundParameter()
 }//end class

@@ -35,23 +35,23 @@ use OCA\OpenRegister\Service\Edepot\TransferSettings;
 use OCA\OpenRegister\Service\Edepot\Transport\TransportResult;
 use OCP\IAppConfig;
 use OCP\Notification\IManager as INotificationManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Edepot\TransferResultProcessor
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Edepot\AuditRecording
- * @uses \OCA\OpenRegister\Service\Edepot\ObjectConfirmation
- * @uses \OCA\OpenRegister\Service\Edepot\TransferAuditLog
- * @uses \OCA\OpenRegister\Service\Edepot\TransferContext
- * @uses \OCA\OpenRegister\Service\Edepot\TransferDelivery
- * @uses \OCA\OpenRegister\Service\Edepot\TransferFailure
- * @uses \OCA\OpenRegister\Service\Edepot\TransferOutcomeRecorder
- * @uses \OCA\OpenRegister\Service\Edepot\TransferSettings
- * @uses \OCA\OpenRegister\Service\Edepot\TransferStores
- * @uses \OCA\OpenRegister\Service\Edepot\Transport\TransportResult
- */
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\TransferResultProcessor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\AuditRecording::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\ObjectConfirmation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferAuditLog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferFailure::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferOutcomeRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferSettings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\Transport\TransportResult::class)]
 class TransferResultProcessorTest extends TestCase {
 
 	/**
@@ -155,7 +155,7 @@ class TransferResultProcessorTest extends TestCase {
 		$this->assertSame(TransferListService::STATUS_FAILED, $list['status']);
 		$this->assertSame(['a' => ['accepted' => false, 'reference' => null, 'error' => 'down']], $list['transferResult']['objectResults']);
 		$this->assertSame([], $this->proofs);
-		$this->assertSame('down', TransferResultProcessor::firstError(results: $results));
-		$this->assertNull(TransferResultProcessor::firstError(results: [new TransportResult()]));
+		$this->assertSame('down', $this->processor()->firstError(results: $results));
+		$this->assertNull($this->processor()->firstError(results: [new TransportResult()]));
 	}
 }//end class

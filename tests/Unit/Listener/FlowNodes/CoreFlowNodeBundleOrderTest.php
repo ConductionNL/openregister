@@ -28,9 +28,12 @@ use OCA\OpenRegister\Listener\FlowNodes\CaseFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\CoreFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\WaitFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ObjectLookupFlowNodes;
+use OCA\OpenRegister\Listener\FlowNodes\EnrichFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ObjectChangeFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ItemLoopFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ItemListFlowNodes;
+use OCA\OpenRegister\Listener\FlowNodes\ItemCombineFlowNodes;
+use OCA\OpenRegister\Listener\FlowNodes\JoinFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ItemHandlingFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\HandOffFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\FieldFlowNodes;
@@ -63,6 +66,8 @@ use OCA\OpenRegister\Service\Flow\Nodes\LockObjectNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\LoopNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\MapNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\MergeNodeInterface;
+use OCA\OpenRegister\Service\Flow\Nodes\AuditTrailNodeInterface;
+use OCA\OpenRegister\Service\Flow\Nodes\ExtendInputNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectReadNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\PortalTaskNodeInterface;
@@ -73,6 +78,7 @@ use OCA\OpenRegister\Service\Flow\Nodes\SendTalkMessageNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\SetFieldsNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\SubFlowNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\SwitchNodeInterface;
+use OCA\OpenRegister\Service\Flow\Nodes\TagObjectNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\TransitionNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerManualNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerObjectNodeInterface;
@@ -120,7 +126,7 @@ class CoreFlowNodeBundleOrderTest extends TestCase {
 	private function dataShaping(): DataShapingFlowNodes {
 		return new DataShapingFlowNodes(
 			new FieldFlowNodes($this->node('setFields', SetFieldsNodeInterface::class), $this->node('actionInputs', ActionInputsNodeInterface::class)),
-			new ItemListFlowNodes($this->node('explode', ExplodeNodeInterface::class), $this->node('filter', FilterNodeInterface::class)),
+			new ItemListFlowNodes($this->node('explode', ExplodeNodeInterface::class), $this->node('filter', FilterNodeInterface::class), new ItemCombineFlowNodes($this->node('aggregate', \OCA\OpenRegister\Service\Flow\Nodes\AggregateNodeInterface::class), new JoinFlowNodes($this->node('antiJoin', \OCA\OpenRegister\Service\Flow\Nodes\AntiJoinNodeInterface::class), $this->node('join', \OCA\OpenRegister\Service\Flow\Nodes\JoinNodeInterface::class))), $this->node('collect', \OCA\OpenRegister\Service\Flow\Nodes\CollectNodeInterface::class)),
 		);
 	}
 
@@ -140,8 +146,9 @@ class CoreFlowNodeBundleOrderTest extends TestCase {
 
 	private function objects(): ObjectFlowNodes {
 		return new ObjectFlowNodes(
-			new ObjectChangeFlowNodes($this->node('objectWrite', ObjectWriteNodeInterface::class), $this->node('transition', TransitionNodeInterface::class)),
-			new ObjectLookupFlowNodes($this->node('linkObject', LinkObjectNodeInterface::class), $this->node('objectRead', ObjectReadNodeInterface::class)),
+			new ObjectChangeFlowNodes($this->node('objectWrite', ObjectWriteNodeInterface::class), $this->node('transition', TransitionNodeInterface::class), $this->node('tagObject', TagObjectNodeInterface::class)),
+			new \OCA\OpenRegister\Listener\FlowNodes\ObjectInteractionFlowNodes($this->node('objectNote', \OCA\OpenRegister\Service\Flow\Nodes\ObjectNoteNodeInterface::class), $this->node('objectFollow', \OCA\OpenRegister\Service\Flow\Nodes\ObjectFollowNodeInterface::class)),
+			new ObjectLookupFlowNodes($this->node('linkObject', LinkObjectNodeInterface::class), $this->node('objectRead', ObjectReadNodeInterface::class), $this->node('auditTrail', AuditTrailNodeInterface::class), new EnrichFlowNodes($this->node('extendInput', ExtendInputNodeInterface::class), $this->node('entityRead', \OCA\OpenRegister\Service\Flow\Nodes\EntityReadNodeInterface::class))),
 		);
 	}
 
@@ -157,6 +164,7 @@ class CoreFlowNodeBundleOrderTest extends TestCase {
 			$this->node('sendNotification', SendNotificationNodeInterface::class),
 			$this->node('sendEmail', SendEmailNodeInterface::class),
 			$this->node('sendTalkMessage', SendTalkMessageNodeInterface::class),
+			$this->node('surveyInvite', \OCA\OpenRegister\Service\Flow\Nodes\SurveyInviteNodeInterface::class),
 		);
 	}
 
@@ -191,7 +199,7 @@ class CoreFlowNodeBundleOrderTest extends TestCase {
 
 	public function testDataShapingListsSetFieldsActionInputsExplodeFilter(): void {
 		$nodes = $this->dataShaping()->nodes();
-		$this->assertSame($this->pick(['setFields', 'actionInputs', 'explode', 'filter']), $nodes);
+		$this->assertSame($this->pick(['setFields', 'actionInputs', 'explode', 'filter', 'aggregate', 'antiJoin', 'join', 'collect']), $nodes);
 	}
 
 	public function testWaitAndBranchListsWaitAwaitSignalSwitchEnd(): void {
@@ -204,9 +212,9 @@ class CoreFlowNodeBundleOrderTest extends TestCase {
 		$this->assertSame($this->pick(['merge', 'loop', 'subFlow', 'router']), $nodes);
 	}
 
-	public function testObjectsListWriteTransitionLinkRead(): void {
+	public function testObjectsListWriteTransitionTagLinkReadAuditTrailExtend(): void {
 		$nodes = $this->objects()->nodes();
-		$this->assertSame($this->pick(['objectWrite', 'transition', 'linkObject', 'objectRead']), $nodes);
+		$this->assertSame($this->pick(['objectWrite', 'transition', 'tagObject', 'objectNote', 'objectFollow', 'linkObject', 'objectRead', 'auditTrail', 'extendInput', 'entityRead']), $nodes);
 	}
 
 	public function testCoreFlattensShapingBranchingRoutingThenObjects(): void {
@@ -217,10 +225,10 @@ class CoreFlowNodeBundleOrderTest extends TestCase {
 
 		$this->assertSame(
 			$this->pick([
-				'setFields', 'actionInputs', 'explode', 'filter',
+				'setFields', 'actionInputs', 'explode', 'filter', 'aggregate', 'antiJoin', 'join', 'collect',
 				'wait', 'awaitSignal', 'switch', 'end',
 				'merge', 'loop', 'subFlow', 'router',
-				'objectWrite', 'transition', 'linkObject', 'objectRead',
+				'objectWrite', 'transition', 'tagObject', 'objectNote', 'objectFollow', 'linkObject', 'objectRead', 'auditTrail', 'extendInput', 'entityRead',
 			]),
 			$core->nodes()
 		);

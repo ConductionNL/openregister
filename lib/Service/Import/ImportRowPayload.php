@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use Symfony\Component\Uid\Uuid;
  * Pure functions over decided rows: the reason a mapping refusal carries,
  * the id a payload's write targets, and which batch row a refused object is.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 final class ImportRowPayload {
 
@@ -43,7 +43,7 @@ final class ImportRowPayload {
 	 *
 	 * @return array{decision: string, reason: string, targetUuid: null, candidates: array<int, string>, payload: array<string, mixed>} The refusal.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public static function refusal(string $reason, array $payload = []): array {
 		return [
@@ -62,7 +62,7 @@ final class ImportRowPayload {
 	 *
 	 * @return string The reason.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public static function mappingRefusal(array $errors): string {
 		$messages = [];
@@ -81,7 +81,7 @@ final class ImportRowPayload {
 	 *
 	 * @return array<string, mixed> The object, with `@self.id` set for an update or a create.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public static function withTargetId(array $object, array $decision): array {
 		if ($decision['decision'] === ImportPreviewRow::DECISION_UPDATE) {
@@ -124,7 +124,7 @@ final class ImportRowPayload {
 	 *
 	 * @return array<int, array<string, mixed>> The payloads.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public static function payloadsOf(array $batch): array {
 		$objects = [];
@@ -143,7 +143,7 @@ final class ImportRowPayload {
 	 *
 	 * @return int|null The row's key, or null.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public static function batchKeyOf(array $batch, array $object): ?int {
 		$id = self::objectId(object: $object);
@@ -163,7 +163,7 @@ final class ImportRowPayload {
 	 *
 	 * @return string|null The id.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-import-export/spec.md#requirement-an-import-leaves-a-durable-record-with-an-outcome-per-row-req-rcn-005
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-import-leaves-a-durable-record-with-an-outcome-per-row-req-rcn-005
 	 */
 	public static function idOf(array $object): ?string {
 		$id = self::objectId(object: $object);

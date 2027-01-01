@@ -39,7 +39,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 
 declare(strict_types=1);
@@ -73,7 +73,7 @@ class AnonymisationSweep {
 	 *
 	 * @return array<string, mixed> The report: what was done, and what was refused and why.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function sweep(AnonymisationBatch $batch): array {
 		$outcome = ['anonymised' => [], 'refused' => []];
@@ -183,10 +183,14 @@ class AnonymisationSweep {
 	 */
 	private function planFor(array $candidate, string $salt): AnonymisationPlan {
 		$subject = new AnonymisationSubject(
-			objectUuid: $this->uuidOf(candidate: $candidate),
-			payload: (array)($candidate['payload'] ?? []),
-			annotation: (array)($candidate['annotation'] ?? []),
-			profileName: (string)($candidate['profileName'] ?? '')
+			record: new AnonymisationRecord(
+				objectUuid: $this->uuidOf(candidate: $candidate),
+				payload: (array)($candidate['payload'] ?? [])
+			),
+			profile: new AnonymisationProfileSource(
+				annotation: (array)($candidate['annotation'] ?? []),
+				profileName: (string)($candidate['profileName'] ?? '')
+			)
 		);
 
 		return $this->run->plan(subject: $subject, salt: $salt);

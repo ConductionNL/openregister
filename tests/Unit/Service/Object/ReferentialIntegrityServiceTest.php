@@ -616,6 +616,56 @@ class ReferentialIntegrityServiceTest extends TestCase {
 		$this->assertSame('ref-uuid', $result->blockers[0]['objectUuid']);
 	}
 
+	/**
+	 * A person referenced by two orders and one task, all RESTRICT: the analysis names blockers from
+	 * both schemas, and the RESTRICT audit row records every blocking schema with its count.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-restrict-block-with-multiple-blocking-schemas
+	 */
+	public function testARestrictBlockFromTwoSchemasIsAnalysedAndAuditedPerSchema(): void {
+		$orders = $this->createSchema(1, ['customer' => ['$ref' => '2', 'onDelete' => 'RESTRICT']]);
+		$people = $this->createSchema(2);
+		$tasks  = $this->createSchema(3, ['assignee' => ['$ref' => '2', 'onDelete' => 'RESTRICT']]);
+
+		$this->setRelationIndex(
+			[
+				'2' => [
+					['sourceSchemaId' => '1', 'property' => 'customer', 'onDelete' => 'RESTRICT', 'isArray' => false],
+					['sourceSchemaId' => '3', 'property' => 'assignee', 'onDelete' => 'RESTRICT', 'isArray' => false],
+				],
+			],
+			['1' => $orders, '2' => $people, '3' => $tasks]
+		);
+
+		$this->objectMapper->method('findByRelation')->willReturn([
+			$this->createObjectEntity('order-1', '1', '1', ['customer' => 'person-1']),
+			$this->createObjectEntity('order-2', '1', '1', ['customer' => 'person-1']),
+			$this->createObjectEntity('task-1', '3', '1', ['assignee' => 'person-1']),
+		]);
+
+		$analysis = $this->service->canDelete($this->createObjectEntity('person-1', '2'));
+
+		$this->assertFalse($analysis->deletable);
+		$blockingSchemas = array_values(array_unique(array_map(static fn (array $b): string => (string)$b['schema'], $analysis->blockers)));
+		sort($blockingSchemas);
+		$this->assertSame(['1', '3'], $blockingSchemas);
+
+		$recorded = null;
+		$this->auditTrailMapper->expects($this->once())->method('insert')->willReturnCallback(
+			static function (AuditTrail $trail) use (&$recorded): AuditTrail {
+				$recorded = $trail;
+				return $trail;
+			}
+		);
+
+		$this->service->logRestrictBlock(new RefusedDeletion(objectUuid: 'person-1', schemaId: '2', userId: 'admin'), $analysis);
+
+		$this->assertSame('referential_integrity.restrict_blocked', $recorded->getAction());
+		$changed = $recorded->getChanged();
+		$this->assertSame(3, $changed['blockerCount']);
+		$this->assertSame(['1' => 2, '3' => 1], $changed['blockerSchemas']);
+	}
+
 	// =========================================================================
 	// canDelete — CASCADE
 	// =========================================================================
@@ -1406,7 +1456,7 @@ class ReferentialIntegrityServiceTest extends TestCase {
 		$register = $this->createRegister(1);
 		$schema = $this->createSchema(1);
 
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willReturn([
 				'object' => $object,
 				'register' => $register,
@@ -1453,7 +1503,7 @@ class ReferentialIntegrityServiceTest extends TestCase {
 		$register = $this->createRegister(1);
 		$schema = $this->createSchema(1);
 
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willReturn([
 				'object' => $object,
 				'register' => $register,
@@ -1492,7 +1542,7 @@ class ReferentialIntegrityServiceTest extends TestCase {
 	}
 
 	public function testApplyDeletionActionsSetNullHandlesException(): void {
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willThrowException(new \Exception('Not found'));
 
 		$this->logger->expects($this->atLeastOnce())
@@ -1527,7 +1577,7 @@ class ReferentialIntegrityServiceTest extends TestCase {
 		$register = $this->createRegister(1);
 		$schema = $this->createSchema(1);
 
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willReturn([
 				'object' => $object,
 				'register' => $register,
@@ -1564,7 +1614,7 @@ class ReferentialIntegrityServiceTest extends TestCase {
 	}
 
 	public function testApplyDeletionActionsSetDefaultHandlesException(): void {
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willThrowException(new \Exception('Not found'));
 
 		$this->logger->expects($this->atLeastOnce())
@@ -1732,12 +1782,20 @@ class ReferentialIntegrityServiceTest extends TestCase {
 	// applyDeletionActions — audit trail logging for each action
 	// =========================================================================
 
+	/**
+	 * A SET_NULL dependent gets one audit row naming the property, the old and new value and the trigger.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-set_null-on-single-property
+	 * @e2e deletion-audit-trail::set-null-on-single-property
+	 *
+	 * @return void
+	 */
 	public function testApplyDeletionActionsLogsSetNullAuditTrail(): void {
 		$object = $this->createObjectEntity('dep-uuid', '1', '1', ['parentRef' => 'source-uuid']);
 		$register = $this->createRegister(1);
 		$schema = $this->createSchema(1);
 
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willReturn([
 				'object' => $object,
 				'register' => $register,
@@ -1748,8 +1806,15 @@ class ReferentialIntegrityServiceTest extends TestCase {
 		$this->auditTrailMapper->expects($this->once())
 			->method('insert')
 			->with($this->callback(function (AuditTrail $trail) {
+				$changed = $trail->getChanged();
 				return $trail->getAction() === 'referential_integrity.set_null'
-					&& $trail->getObjectUuid() === 'dep-uuid';
+					&& $trail->getObjectUuid() === 'dep-uuid'
+					&& ($changed['property'] ?? null) === 'parentRef'
+					&& ($changed['previousValue'] ?? null) === 'source-uuid'
+					&& array_key_exists('newValue', $changed) === true
+					&& $changed['newValue'] === null
+					&& ($changed['triggerObject'] ?? null) === 'source-uuid'
+					&& ($changed['triggerSchema'] ?? null) === 'test-slug';
 			}));
 
 		$analysis = new DeletionAnalysis(
@@ -1771,12 +1836,79 @@ class ReferentialIntegrityServiceTest extends TestCase {
 		);
 	}
 
+	/**
+	 * Run one set_null cascade whose stored row resolves to the given expiry, with a recovery window ending at the given moment.
+	 *
+	 * @param \DateTime|null          $resolved The expiry the retention resolver gives the row.
+	 * @param \DateTimeImmutable|null $windowEnd The end of the deleted object's recovery window.
+	 *
+	 * @return AuditTrail The stored row.
+	 */
+	private function storedSetNullRow(?\DateTime $resolved, ?\DateTimeImmutable $windowEnd): AuditTrail {
+		$object = $this->createObjectEntity('dep-uuid', '1', '1', ['parentRef' => 'source-uuid']);
+		$this->objectMapper->method('findAcross')
+			->willReturn(['object' => $object, 'register' => $this->createRegister(1), 'schema' => $this->createSchema(1)]);
+		$this->auditTrailMapper->method('applyRetentionExpiry')->willReturnCallback(
+			static function (AuditTrail $trail) use ($resolved): AuditTrail {
+				$trail->setExpires($resolved);
+				return $trail;
+			}
+		);
+
+		$stored = null;
+		$this->auditTrailMapper->expects($this->once())->method('insert')->willReturnCallback(
+			static function (AuditTrail $trail) use (&$stored): AuditTrail {
+				$stored = $trail;
+				return $trail;
+			}
+		);
+
+		$analysis = new DeletionAnalysis(
+			deletable: true,
+			effects: new DeletionEffects(
+				nullifyTargets: [['objectUuid' => 'dep-uuid', 'schema' => '1', 'property' => 'parentRef', 'isArray' => false, 'sourceUuid' => 'source-uuid']]
+			)
+		);
+		$this->service->applyDeletionActions(
+			$analysis,
+			new CascadeDeleteOrigin(userId: 'admin', cascadeSource: 'source-uuid', triggerSchemaSlug: 'lead', organisationId: null, evidenceUntil: $windowEnd)
+		);
+
+		return $stored;
+	}
+
+	public function testAClearedReferenceIsKeptUntilTheNinetyDayWindowEnds(): void {
+		$windowEnd = new \DateTimeImmutable('+90 days');
+		$row = $this->storedSetNullRow(resolved: new \DateTime('+30 days'), windowEnd: $windowEnd);
+
+		$this->assertSame('referential_integrity.set_null', $row->getAction());
+		$this->assertSame($windowEnd->getTimestamp(), $row->getExpires()->getTimestamp(), 'a 30-day expiry is pushed out to the end of the 90-day window');
+		$this->assertSame('source-uuid', $row->getTriggerObject(), 'the row names its trigger in the indexed column');
+	}
+
+	public function testALaterExpiryThanTheWindowIsKept(): void {
+		$resolved = new \DateTime('+400 days');
+		$row = $this->storedSetNullRow(resolved: $resolved, windowEnd: new \DateTimeImmutable('+90 days'));
+
+		$this->assertSame($resolved->getTimestamp(), $row->getExpires()->getTimestamp(), 'the floor only lengthens');
+	}
+
+	public function testAnIndefinitelyRetainedRowStaysIndefinite(): void {
+		$this->assertNull($this->storedSetNullRow(resolved: null, windowEnd: new \DateTimeImmutable('+90 days'))->getExpires());
+	}
+
+	public function testWithoutAWindowTheResolvedExpiryStands(): void {
+		$resolved = new \DateTime('+30 days');
+
+		$this->assertSame($resolved->getTimestamp(), $this->storedSetNullRow(resolved: $resolved, windowEnd: null)->getExpires()->getTimestamp());
+	}
+
 	public function testApplyDeletionActionsLogsSetDefaultAuditTrail(): void {
 		$object = $this->createObjectEntity('dep-uuid', '1', '1', ['parentRef' => 'source-uuid']);
 		$register = $this->createRegister(1);
 		$schema = $this->createSchema(1);
 
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willReturn([
 				'object' => $object,
 				'register' => $register,
@@ -1851,7 +1983,7 @@ class ReferentialIntegrityServiceTest extends TestCase {
 
 		// Should not call any mapper methods.
 		$this->objectMapper->expects($this->never())
-			->method('findAcrossAllSources');
+			->method('findAcross');
 		$this->objectMapper->expects($this->never())
 			->method('update');
 		$this->objectMapper->expects($this->never())
@@ -1873,7 +2005,7 @@ class ReferentialIntegrityServiceTest extends TestCase {
 		$register = $this->createRegister(1);
 		$schema = $this->createSchema(1);
 
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willReturn([
 				'object' => $object,
 				'register' => $register,
@@ -1945,7 +2077,7 @@ class ReferentialIntegrityServiceTest extends TestCase {
 		$register = $this->createRegister(1);
 		$schema = $this->createSchema(1);
 
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willReturn([
 				'object' => $object,
 				'register' => $register,
@@ -2040,7 +2172,7 @@ class ReferentialIntegrityServiceTest extends TestCase {
 		$register = $this->createRegister(1);
 		$schema = $this->createSchema(1);
 
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willReturn([
 				'object' => $object,
 				'register' => $register,
@@ -2387,7 +2519,7 @@ class ReferentialIntegrityServiceTest extends TestCase {
 		$register = $this->createRegister(1);
 		$schema = $this->createSchema(1);
 
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willReturn([
 				'object' => $object,
 				'register' => $register,
@@ -2433,7 +2565,7 @@ class ReferentialIntegrityServiceTest extends TestCase {
 		$register = $this->createRegister(1);
 		$schema = $this->createSchema(1);
 
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willReturn([
 				'object' => $object,
 				'register' => $register,
@@ -2571,7 +2703,7 @@ class ReferentialIntegrityServiceTest extends TestCase {
 		$register = $this->createRegister(1);
 		$schema = $this->createSchema(1);
 
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willReturn([
 				'object' => $object,
 				'register' => $register,

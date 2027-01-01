@@ -46,30 +46,32 @@ use OCA\OpenRegister\Service\Rbac\ObjectAccessReportSources;
 use OCA\OpenRegister\Service\Rbac\ObjectPermissionsResolver;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\ObjectAccessReport
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectAccessReportSources
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectPermissionsResolver
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectAccessHistory
- * @uses   \OCA\OpenRegister\Service\Rbac\DenyEnforcementMode
- * @uses   \OCA\OpenRegister\Service\Rbac\ReportedPlace
- * @uses   \OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\AuditTrail
- * @uses   \OCA\OpenRegister\Db\JsonArrayColumn
- * @uses   \OCA\OpenRegister\Service\Rbac\DenyResolver
- * @uses   \OCA\OpenRegister\Service\Rbac\HoldersRun
- * @uses   \OCA\OpenRegister\Service\Rbac\PermissionCatalogue
- * @uses   \OCA\OpenRegister\Service\Rbac\RoleActionMap
- * @uses   \OCA\OpenRegister\Service\Rbac\RuleOrigin
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ObjectAccessReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectAccessReportSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectPermissionsResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectAccessHistory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEnforcementMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ReportedPlace::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\HoldersRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PermissionCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RoleActionMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RuleOrigin::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ObjectTrailReader::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ObjectAccessReportTest extends TestCase {
 
 	/**
@@ -192,6 +194,42 @@ class ObjectAccessReportTest extends TestCase {
 		$this->assertSame(['read', 'update'], $byPrincipal['behandelaars']['verbs']);
 		$this->assertSame('behandelaar', $byPrincipal['behandelaars']['rules'][0]['role']);
 	}//end testTheSetIsReadFromObjectSchemaAndRegisterWithTheRegistersRoles()
+
+	/**
+	 * The object's register and schema are loaded without the reader's organisation filter.
+	 *
+	 * A reader whose active organisation is not the one that installed the
+	 * register (a municipality's employee on an app's own register) read no
+	 * rule at all: the filtered lookup threw, both came back null, and the
+	 * grants list showed only the owner and the shares.
+	 *
+	 * @return void
+	 */
+	public function testTheTableIsLoadedWithoutTheReadersOrganisationFilter(): void {
+		$register = new Register();
+		$register->setSlug('dossiq');
+		$register->setAuthorization(['read' => ['dossiq-medewerkers']]);
+
+		$schema = new Schema();
+		$schema->setSlug('case');
+
+		$this->registers->expects($this->once())->method('find')
+			->with('dossiq', false, false)
+			->willReturn($register);
+		$this->schemas->expects($this->once())->method('find')
+			->with(95, [], false, false)
+			->willReturn($schema);
+		$this->appConfig->method('getValueString')->willReturn('enforcing');
+
+		$set = $this->report->setFor(
+			object: $this->object([]),
+			table: new RegisterSchemaRef(register: 'dossiq', schema: 95)
+		);
+
+		$this->assertSame('dossiq', $set['register']);
+		$this->assertSame('case', $set['schema']);
+		$this->assertSame(['dossiq-medewerkers'], array_column($set['holders'], 'principal'));
+	}//end testTheTableIsLoadedWithoutTheReadersOrganisationFilter()
 
 	/**
 	 * A register or schema that cannot be resolved is reported as null, not thrown.

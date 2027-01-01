@@ -24,8 +24,8 @@ use OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch;
 use OCP\AppFramework\Db\Entity;
 use OCA\OpenRegister\Kernel\Contracts\ChunkMapperInterface;
 use OCP\AppFramework\Db\QBMapper;
-use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use OCA\OpenRegister\Service\Search\TextSearchConfiguration;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -45,28 +45,33 @@ use OCA\OpenRegister\Db\QueryPage;
  *
  * @template-extends QBMapper<Chunk>
  *
- * @SuppressWarnings(PHPMD.TooManyPublicMethods) Data-mapper surface: each method is one
- *   query over openregister_chunks (counts, source lookups, work queues, keyword search);
- *   splitting the mapper would scatter the table's query surface without reducing complexity.
  */
 class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOverviewInterface, ChunkStoreInterface {
 
 	/**
-	 * PSR-3 logger.
+	 * The keyword search over the chunks' text.
 	 *
-	 * @var LoggerInterface
+	 * @var ChunkKeywordSearch
 	 */
-	private LoggerInterface $logger;
+	private readonly ChunkKeywordSearch $keywords;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param IDBConnection $db Database connection.
-	 * @param LoggerInterface|null $logger PSR-3 logger (nullable for BC with existing constructions).
+	 * @param IDBConnection                $db         Database connection.
+	 * @param LoggerInterface|null         $logger     PSR-3 logger (nullable for BC with existing constructions).
+	 * @param TextSearchConfiguration|null $textSearch The configuration ranked keyword search also stems with
+	 *                                                 on PostgreSQL; none keeps the `simple` match alone.
+	 *
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
 	 */
-	public function __construct(IDBConnection $db, ?LoggerInterface $logger = null) {
+	public function __construct(
+		IDBConnection $db,
+		?LoggerInterface $logger = null,
+		?TextSearchConfiguration $textSearch = null,
+	) {
 		parent::__construct(db: $db, tableName: 'openregister_chunks', entityClass: Chunk::class);
-		$this->logger = $logger ?? new NullLogger();
+		$this->keywords = new ChunkKeywordSearch(db: $db, logger: ($logger ?? new NullLogger()), textSearch: $textSearch);
 	}//end __construct()
 
 	/**
@@ -76,9 +81,51 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 *
 	 * @return list<Chunk> Array of chunks.
 	 */
+	#[\Override]
 	public function findEntitiesPublic(IQueryBuilder $query): array {
 		return parent::findEntities(query: $query);
 	}//end findEntitiesPublic()
+
+	/**
+	 * An object's chunks, keyed by the object's uuid rather than its numeric id.
+	 *
+	 * @return ObjectChunks The uuid-keyed reader and writer over this table.
+	 *
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
+	 */
+	public function objectChunks(): ObjectChunks {
+		return new ObjectChunks(chunks: $this, db: $this->db);
+	}//end objectChunks()
+
+	/**
+	 * Every chunk of one object, in chunk order, by the object's uuid.
+	 *
+	 * @param string $objectUuid The object's uuid.
+	 *
+	 * @return Chunk[]
+	 *
+	 * @psalm-return list<\OCA\OpenRegister\Files\Db\Chunk>
+	 *
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
+	 */
+	#[\Override]
+	public function findByObjectUuid(string $objectUuid): array {
+		return $this->objectChunks()->find(objectUuid: $objectUuid);
+	}//end findByObjectUuid()
+
+	/**
+	 * Delete every chunk of one object, by the object's uuid.
+	 *
+	 * @param string $objectUuid The object's uuid.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
+	 */
+	#[\Override]
+	public function deleteByObjectUuid(string $objectUuid): void {
+		$this->objectChunks()->delete(objectUuid: $objectUuid);
+	}//end deleteByObjectUuid()
 
 	/**
 	 * Find chunks by source reference.
@@ -94,11 +141,12 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Files\Db\Chunk>
 	 */
+	#[\Override]
 	public function findBySource(string $sourceType, int $sourceId): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($this->getTableName())
-			->where($this->isFromSource(qb: $qb, sourceType: $sourceType, sourceId: $sourceId))
+			->where((new ChunkSourceRef(sourceType: $sourceType, sourceId: $sourceId))->conditionOn(qb: $qb))
 			->orderBy('chunk_index', 'ASC');
 
 		return $this->findEntities(query: $qb);
@@ -115,10 +163,11 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function deleteBySource(string $sourceType, int $sourceId): void {
 		$qb = $this->db->getQueryBuilder();
 		$qb->delete($this->getTableName())
-			->where($this->isFromSource(qb: $qb, sourceType: $sourceType, sourceId: $sourceId))
+			->where((new ChunkSourceRef(sourceType: $sourceType, sourceId: $sourceId))->conditionOn(qb: $qb))
 			->executeStatement();
 	}//end deleteBySource()
 
@@ -133,16 +182,9 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 *
 	 * @return int|null Unix timestamp of the latest update or null when unavailable.
 	 */
+	#[\Override]
 	public function getLatestUpdatedTimestamp(string $sourceType, int $sourceId): ?int {
-		$qb = $this->db->getQueryBuilder();
-		$qb->selectAlias($qb->createFunction('MAX(updated_at)'), 'max_updated_at')
-			->from($this->getTableName())
-			->where($this->isFromSource(qb: $qb, sourceType: $sourceType, sourceId: $sourceId));
-
-		$result = $qb->executeQuery();
-		$value = $result->fetchOne();
-		$result->closeCursor();
-
+		$value = $this->maxUpdatedAt(sourceType: $sourceType, sourceId: $sourceId);
 		if ($value === false || $value === null) {
 			return null;
 		}
@@ -157,10 +199,32 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	}//end getLatestUpdatedTimestamp()
 
 	/**
+	 * The raw MAX(updated_at) of a source's chunks.
+	 *
+	 * @param string $sourceType Source type identifier.
+	 * @param int    $sourceId   Source identifier.
+	 *
+	 * @return mixed The column value, false or null when the source has no chunks.
+	 */
+	private function maxUpdatedAt(string $sourceType, int $sourceId): mixed {
+		$qb = $this->db->getQueryBuilder();
+		$qb->selectAlias($qb->createFunction('MAX(updated_at)'), 'max_updated_at')
+			->from($this->getTableName())
+			->where((new ChunkSourceRef(sourceType: $sourceType, sourceId: $sourceId))->conditionOn(qb: $qb));
+
+		$result = $qb->executeQuery();
+		$value = $result->fetchOne();
+		$result->closeCursor();
+
+		return $value;
+	}//end maxUpdatedAt()
+
+	/**
 	 * Count all chunks in the database.
 	 *
 	 * @return int Total chunk count
 	 */
+	#[\Override]
 	public function countAll(): int {
 		return $this->countChunks(flag: null);
 	}//end countAll()
@@ -172,6 +236,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 *
 	 * @return int Indexed chunk count
 	 */
+	#[\Override]
 	public function countIndexed(): int {
 		return $this->countChunks(flag: 'indexed');
 	}//end countIndexed()
@@ -183,6 +248,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 *
 	 * @return int Vectorized chunk count
 	 */
+	#[\Override]
 	public function countVectorized(): int {
 		return $this->countChunks(flag: 'vectorized');
 	}//end countVectorized()
@@ -221,6 +287,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 *
 	 * @return array List of file source summaries
 	 */
+	#[\Override]
 	public function getFileSourceSummaries(
 		?int $limit = null,
 		?int $offset = null,
@@ -343,6 +410,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 *
 	 * @return int Number of distinct file sources
 	 */
+	#[\Override]
 	public function countFileSourceSummaries(?string $search = null): int {
 		$qb = $this->db->getQueryBuilder();
 
@@ -376,19 +444,12 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-hybrid-document-search/tasks.md#5.1
 	 */
+	#[\Override]
 	public function findUnvectorized(?int $limit = null, ?int $offset = null): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($this->getTableName())
-			->where(
-				$qb->expr()->eq(
-					'vectorized',
-					$qb->createNamedParameter(
-						false,
-						\OCP\DB\QueryBuilder\IQueryBuilder::PARAM_BOOL
-					)
-				)
-			)
+			->where($this->isNotVectorized(qb: $qb))
 			->orderBy('created_at', 'ASC');
 
 		(new QueryPage(limit: $limit, offset: $offset))->applyTo(qb: $qb);
@@ -397,235 +458,32 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	}//end findUnvectorized()
 
 	/**
-	 * Ranked keyword search over chunk text (PostgreSQL only).
+	 * The condition for a chunk that has no embedding yet.
 	 *
-	 * Queries `to_tsvector('simple', text_content) @@ plainto_tsquery('simple',
-	 * :query)`, ranked by `ts_rank` descending. The expression form matches the
-	 * functional GIN index created by Version1Date20260706101000 (a STORED
-	 * tsvector generated column is not viable on Nextcloud: Doctrine schema
-	 * introspection throws on unknown column types — live-verified amendment,
-	 * 2026-07-06). The 'simple' configuration avoids English-only stemming bias
-	 * given OpenRegister's Dutch-government usage context (decision 7).
+	 * @param IQueryBuilder $qb The query builder the condition is for.
 	 *
-	 * Each row is shaped for VectorSearchHandler::reciprocalRankFusion()'s
-	 * `$keywordResults` input. On non-PostgreSQL platforms, or when the query
-	 * fails, returns [] with a logged warning — never throws (no ranked
-	 * keyword path existed before this change on any platform, so this is
-	 * purely additive).
+	 * @return string The `vectorized = false` expression.
+	 */
+	private function isNotVectorized(IQueryBuilder $qb): string {
+		return $qb->expr()->eq(
+			'vectorized',
+			$qb->createNamedParameter(false, IQueryBuilder::PARAM_BOOL)
+		);
+	}//end isNotVectorized()
+
+	/**
+	 * Ranked keyword search over chunk text (PostgreSQL), or the unranked scan the search asks for.
 	 *
-	 * @param KeywordChunkSearch $search The query text, the result cap, optional filters (source_type), and
-	 *                                   whether non-PostgreSQL platforms run an unranked `LIKE` scan over
-	 *                                   `text_content` instead of returning `[]`. That flag defaults to
-	 *                                   false so the hybrid-search RRF caller ({@see
-	 *                                   \OCA\OpenRegister\Files\Controller\FileSearchController::hybridSearch()})
-	 *                                   keeps its documented empty-on-non-Postgres behaviour.
+	 * @param KeywordChunkSearch $search The query text, the result cap, optional filters and the fallback flag.
 	 *
 	 * @return array<int, array{entity_type: string, entity_id: string, score: float,
-	 *                          chunk_text: string|null, chunk_index: int, metadata: array}>
+	 *                          chunk_text: string|null, chunk_index: int, metadata: array, entity_uuid?: string}>
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-hybrid-document-search/tasks.md#3.3
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function searchByKeyword(KeywordChunkSearch $search): array {
-		if ($search->allowUnrankedFallback === true) {
-			return $this->searchByKeywordWithFallback(search: $search);
-		}
-
-		return $this->searchByKeywordRankedOnly(search: $search);
+		return $this->keywords->search(search: $search);
 	}//end searchByKeyword()
-
-	/**
-	 * Ranked keyword search on PostgreSQL, otherwise the unranked `LIKE` scan.
-	 *
-	 * @param KeywordChunkSearch $search The query, limit and filters.
-	 *
-	 * @return array The matching chunks.
-	 */
-	private function searchByKeywordWithFallback(KeywordChunkSearch $search): array {
-		if ($this->isPostgres() === true) {
-			return $this->searchByKeywordRanked(search: $search);
-		}
-
-		return $this->searchByKeywordUnranked(search: $search);
-	}//end searchByKeywordWithFallback()
-
-	/**
-	 * Ranked keyword search on PostgreSQL; elsewhere nothing, with a warning.
-	 *
-	 * @param KeywordChunkSearch $search The query, limit and filters.
-	 *
-	 * @return array The matching chunks, or `[]` off PostgreSQL.
-	 */
-	private function searchByKeywordRankedOnly(KeywordChunkSearch $search): array {
-		if ($this->isPostgres() === true) {
-			return $this->searchByKeywordRanked(search: $search);
-		}
-
-		$platform = $this->db->getDatabasePlatform();
-		$this->logger->warning(
-			message: '[ChunkMapper] Ranked keyword search unavailable: requires PostgreSQL '
-				. 'with the tsvector keyword-search index',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'platform' => get_class($platform),
-			]
-		);
-		return [];
-	}//end searchByKeywordRankedOnly()
-
-	/**
-	 * Whether the connection is PostgreSQL, where the tsvector index lives.
-	 *
-	 * @return bool True on PostgreSQL.
-	 */
-	private function isPostgres(): bool {
-		return str_contains(get_class($this->db->getDatabasePlatform()), 'PostgreSQL') === true;
-	}//end isPostgres()
-
-	/**
-	 * Ranked `ts_rank` keyword search (PostgreSQL); [] with a logged warning when the query fails.
-	 *
-	 * @param KeywordChunkSearch $search Query text, result cap and filters.
-	 *
-	 * @return array<int, array{entity_type: string, entity_id: string, score: float,
-	 *                          chunk_text: string|null, chunk_index: int, metadata: array}>
-	 *
-	 * @spec openspec/changes/archive/2026-10-05-hybrid-document-search/tasks.md#3.3
-	 */
-	private function searchByKeywordRanked(KeywordChunkSearch $search): array {
-		$tsVector = "to_tsvector('simple', text_content)";
-		$where = [$tsVector . " @@ plainto_tsquery('simple', :query)"];
-		$params = ['query' => $search->query];
-
-		if ($search->sourceType() !== null) {
-			$where[] = 'source_type = :sourceType';
-			$params['sourceType'] = $search->sourceType();
-		}
-
-		$sql = 'SELECT id, source_type, source_id, text_content, chunk_index, '
-			. 'ts_rank(' . $tsVector . ", plainto_tsquery('simple', :query)) AS score "
-			. 'FROM *PREFIX*openregister_chunks '
-			. 'WHERE ' . implode(' AND ', $where) . ' '
-			. 'ORDER BY score DESC '
-			. 'LIMIT ' . $search->rowCap();
-
-		try {
-			$result = $this->db->executeQuery($sql, $params);
-			$rows = $result->fetchAll();
-			$result->closeCursor();
-		} catch (\Exception $e) {
-			// Query failure (a missing GIN index alone does not fail the
-			// expression form, it only slows it) — degrade, don't throw.
-			$this->logger->warning(
-				message: '[ChunkMapper] Keyword search query failed; returning empty result',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'error' => $e->getMessage(),
-				]
-			);
-			return [];
-		}
-
-		return array_map(
-			static fn (array $row): array => self::keywordHit(row: $row, score: (float)$row['score']),
-			$rows
-		);
-	}//end searchByKeywordRanked()
-
-	/**
-	 * Shape one chunk row as a keyword-search hit.
-	 *
-	 * @param array $row   The chunk row.
-	 * @param float $score The hit's score.
-	 *
-	 * @return array{entity_type: string, entity_id: string, score: float,
-	 *               chunk_text: string|null, chunk_index: int, metadata: array}
-	 */
-	private static function keywordHit(array $row, float $score): array {
-		return [
-			'entity_type' => (string)($row['source_type'] ?? 'file'),
-			'entity_id' => (string)$row['source_id'],
-			'score' => $score,
-			'chunk_text' => $row['text_content'],
-			'chunk_index' => (int)$row['chunk_index'],
-			'metadata' => [],
-		];
-	}//end keywordHit()
-
-	/**
-	 * Unranked `LIKE` fallback for platforms without a `tsvector` index (e.g. MariaDB).
-	 *
-	 * Preserves the match set (every chunk whose `text_content` contains the query as a
-	 * substring) while degrading ranking — every row scores `0.0` and ordering is by
-	 * chunk id rather than relevance. Called only from {@see searchByKeyword()} when
-	 * `$allowUnrankedFallback` is true; the pre-existing hybrid-search RRF caller does not
-	 * opt in and keeps seeing `[]` on non-PostgreSQL platforms.
-	 *
-	 * @param KeywordChunkSearch $search Query text, result cap and filters.
-	 *
-	 * @return array<int, array{entity_type: string, entity_id: string, score: float,
-	 *                          chunk_text: string|null, chunk_index: int, metadata: array}>
-	 *
-	 * @spec openspec/specs/zoeken-filteren/spec.md
-	 */
-	private function searchByKeywordUnranked(KeywordChunkSearch $search): array {
-		$qb = $this->db->getQueryBuilder();
-		$searchPattern = '%' . $this->db->escapeLikeParameter($search->query) . '%';
-
-		$qb->select('id', 'source_type', 'source_id', 'text_content', 'chunk_index')
-			->from($this->getTableName())
-			->where(
-				$qb->expr()->iLike(
-					'text_content',
-					$qb->createNamedParameter($searchPattern, IQueryBuilder::PARAM_STR)
-				)
-			)
-			->orderBy('id', 'ASC')
-			->setMaxResults($search->rowCap());
-
-		if ($search->sourceType() !== null) {
-			$qb->andWhere(
-				$qb->expr()->eq(
-					'source_type',
-					$qb->createNamedParameter($search->sourceType(), IQueryBuilder::PARAM_STR)
-				)
-			);
-		}
-
-		try {
-			$result = $qb->executeQuery();
-			$rows = $result->fetchAll();
-			$result->closeCursor();
-		} catch (\Exception $e) {
-			$this->logger->warning(
-				message: '[ChunkMapper] Unranked keyword search query failed; returning empty result',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'error' => $e->getMessage(),
-				]
-			);
-			return [];
-		}
-
-		return array_map(static fn (array $row): array => self::keywordHit(row: $row, score: 0.0), $rows);
-	}//end searchByKeywordUnranked()
-
-	/**
-	 * The condition that a chunk belongs to the given source.
-	 *
-	 * @param IQueryBuilder $qb         The query the condition is for.
-	 * @param string        $sourceType Source type identifier.
-	 * @param int           $sourceId   Source identifier.
-	 *
-	 * @return ICompositeExpression
-	 */
-	private function isFromSource(IQueryBuilder $qb, string $sourceType, int $sourceId): ICompositeExpression {
-		return $qb->expr()->andX(
-			$qb->expr()->eq('source_type', $qb->createNamedParameter($sourceType, IQueryBuilder::PARAM_STR)),
-			$qb->expr()->eq('source_id', $qb->createNamedParameter($sourceId, IQueryBuilder::PARAM_INT))
-		);
-	}//end isFromSource()
 }//end class

@@ -9,7 +9,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Controller\Support\CalculationsControllerFactory;
 use OCA\OpenRegister\Controller\CalculationsController;
@@ -19,7 +19,6 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Service\Calculation\CalculationAnnotationValidator;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Calculation\CalculationPayloadBuilder;
 use OCA\OpenRegister\Service\Calculation\CalculationTrialService;
@@ -83,7 +82,6 @@ class CalculationsControllerTrialRequestsTest extends TestCase {
 		$userSession->method('getUser')->willReturn(null);
 
 		$trials = new CalculationTrialService(
-			new CalculationAnnotationValidator(),
 			new CalculationEvaluator(new PlaceholderResolver($userSession)),
 			$this->payloadBuilder,
 		);
@@ -112,6 +110,14 @@ class CalculationsControllerTrialRequestsTest extends TestCase {
 			$this->assertSame(422, $response->getStatus());
 			$this->assertSame($refusal, $response->getData());
 		}
+	}
+
+	public function testASampleTrialThatFailsAnswers422WithItsReason(): void {
+		$response = $this->controller(['calculation' => ['type' => 'integer', 'expression' => ['no-such-operator' => [1]]], 'object' => []])->evaluate();
+
+		$this->assertSame(422, $response->getStatus());
+		$this->assertFalse($response->getData()['ok']);
+		$this->assertSame('calculation-unknown-op', $response->getData()['error']['code']);
 	}
 
 	public function testASampleThatIsNotAnObjectIsTriedAsAnEmptySample(): void {

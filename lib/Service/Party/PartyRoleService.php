@@ -31,13 +31,14 @@ namespace OCA\OpenRegister\Service\Party;
 
 use DateTime;
 use Exception;
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
-use OCA\OpenRegister\Db\ContactLink;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\Schema\VocabularyEntries;
-use OCA\OpenRegister\Service\PersonLinkEvents;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\PartyLinkRecordInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\PersonLinkEventsInterface;
+use OCP\AppFramework\Db\Entity;
 use Throwable;
 
 /**
@@ -67,13 +68,13 @@ class PartyRoleService implements PartyRoleServiceInterface {
 	 * @param PartyRoleRecords $records The link rows, the link writer and the audit trail.
 	 * @param TrustedPartyReaderInterface $parties The party records.
 	 * @param SchemaMapperInterface $schemas The schemas, for the accepted kinds and roles.
-	 * @param PersonLinkEvents $events Announces what happened to a link.
+	 * @param PersonLinkEventsInterface $events Announces what happened to a link.
 	 */
 	public function __construct(
 		private readonly PartyRoleRecords $records,
 		private readonly TrustedPartyReaderInterface $parties,
 		private readonly SchemaMapperInterface $schemas,
-		private readonly PersonLinkEvents $events,
+		private readonly PersonLinkEventsInterface $events,
 	) {
 	}//end __construct()
 
@@ -88,35 +89,58 @@ class PartyRoleService implements PartyRoleServiceInterface {
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
 	 */
+	#[\Override]
 	public function listForObject(string $objectUuid, int|string|null $schemaId): array {
-		$results = [];
-		$byRole = [];
-		$primary = null;
+		$listing = $this->linkListing(objectUuid: $objectUuid);
+		$configuration = $this->schemaOf(schemaId: $schemaId)?->getConfiguration();
+		$vocabulary = new VocabularyEntries();
+
+		return [
+			'results' => $listing['results'],
+			'total' => count($listing['results']),
+			'byRole' => $listing['byRole'],
+			'kinds' => $vocabulary->configuredVocabulary(configuration: $configuration, config: 'partyKinds'),
+			'roles' => $vocabulary->configuredVocabulary(configuration: $configuration, config: 'linkRoles'),
+			'primary' => $listing['primary'],
+		];
+	}//end listForObject()
+
+	/**
+	 * An object's party links as rows, grouped by role, with the primary party's uuid.
+	 *
+	 * @param string $objectUuid The object's uuid.
+	 *
+	 * @return array{results: list<array<string, mixed>>, byRole: array<string, list<array<string, mixed>>>, primary: ?string}
+	 */
+	private function linkListing(string $objectUuid): array {
+		$listing = ['results' => [], 'byRole' => [], 'primary' => null];
 		foreach ($this->records->links->findPartiesForObject(objectUuid: $objectUuid) as $link) {
 			$row = $link->jsonSerialize();
-			$results[] = $row;
-			$role = (string)($link->getRole() ?? '');
-			if ($role === '') {
-				$role = 'other';
-			}
-
-			$byRole[$role][] = $row;
+			$listing['results'][] = $row;
+			$listing['byRole'][$this->roleOf(link: $link)][] = $row;
 			if ($link->getPrimaryParty() === true) {
-				$primary = $link->getPartyUuid();
+				$listing['primary'] = $link->getPartyUuid();
 			}
 		}
 
-		$schema = $this->schemaOf(schemaId: $schemaId);
+		return $listing;
+	}//end linkListing()
 
-		return [
-			'results' => $results,
-			'total' => count($results),
-			'byRole' => $byRole,
-			'kinds' => (new VocabularyEntries())->configuredVocabulary(configuration: $schema?->getConfiguration(), config: 'partyKinds'),
-			'roles' => (new VocabularyEntries())->configuredVocabulary(configuration: $schema?->getConfiguration(), config: 'linkRoles'),
-			'primary' => $primary,
-		];
-	}//end listForObject()
+	/**
+	 * A link's role, `other` when it has none.
+	 *
+	 * @param PartyLinkRecordInterface&Entity $link The party link.
+	 *
+	 * @return string
+	 */
+	private function roleOf(PartyLinkRecordInterface&Entity $link): string {
+		$role = (string)($link->getRole() ?? '');
+		if ($role === '') {
+			return 'other';
+		}
+
+		return $role;
+	}//end roleOf()
 
 	/**
 	 * Give a party a role on an object.
@@ -126,13 +150,14 @@ class PartyRoleService implements PartyRoleServiceInterface {
 	 * @param int|string|null $schemaId The object's schema id.
 	 * @param array<string, mixed> $payload `partyUuid`, `role`, `validFrom`, `validUntil`, `note`, `primary`.
 	 *
-	 * @return ContactLink The link as stored.
+	 * @return PartyLinkRecordInterface&Entity The link as stored.
 	 *
 	 * @throws Exception 400 for an undeclared kind or role, 404 for an unknown party.
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
 	 */
-	public function addParty(string $objectUuid, int $registerId, int|string|null $schemaId, array $payload): ContactLink {
+	#[\Override]
+	public function addParty(string $objectUuid, int $registerId, int|string|null $schemaId, array $payload): PartyLinkRecordInterface&Entity {
 		$target = new PartyLinkTarget(objectUuid: $objectUuid, registerId: $registerId, schemaId: self::intOrNull(value: $schemaId));
 		$request = new PartyLinkRequest(
 			target: $target,
@@ -153,13 +178,13 @@ class PartyRoleService implements PartyRoleServiceInterface {
 	 * @param array<string, mixed> $payload `partyUuid`, `role`, `validFrom`, `validUntil`, `note`, `primary`.
 	 * @param string $linkedBy Who links the party, such as the app that ships an example set.
 	 *
-	 * @return ContactLink The link as stored.
+	 * @return PartyLinkRecordInterface&Entity The link as stored.
 	 *
 	 * @throws Exception 400 for an undeclared kind or role, 404 for an unknown party.
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-parties-on-its-objects
 	 */
-	public function importParty(ObjectEntity $object, array $payload, string $linkedBy): ContactLink {
+	public function importParty(ObjectEntity $object, array $payload, string $linkedBy): PartyLinkRecordInterface&Entity {
 		$request = new PartyLinkRequest(
 			target: self::targetOf(object: $object),
 			partyUuid: self::partyUuidOf(payload: $payload),
@@ -176,11 +201,11 @@ class PartyRoleService implements PartyRoleServiceInterface {
 	 * @param ObjectEntity         $object  The object; its uuid, register and schema are recorded.
 	 * @param array<string, mixed> $payload `partyUuid`, `role`, `validFrom`, `validUntil`, `note`, `primary`.
 	 *
-	 * @return ContactLink The link as stored.
+	 * @return PartyLinkRecordInterface&Entity The link as stored.
 	 *
 	 * @throws Exception 400 for an undeclared kind or role, 404 for an unknown party.
 	 */
-	private function addToObject(ObjectEntity $object, array $payload): ContactLink {
+	private function addToObject(ObjectEntity $object, array $payload): PartyLinkRecordInterface&Entity {
 		$request = new PartyLinkRequest(
 			target: self::targetOf(object: $object),
 			partyUuid: self::partyUuidOf(payload: $payload),
@@ -229,11 +254,11 @@ class PartyRoleService implements PartyRoleServiceInterface {
 	 * @param PartyLinkRequest     $request The object, party, role and named linker.
 	 * @param array<string, mixed> $payload The link fields: period, note and primary flag.
 	 *
-	 * @return ContactLink The link as stored.
+	 * @return PartyLinkRecordInterface&Entity The link as stored.
 	 *
 	 * @throws Exception 404 for an unknown party, 401 when nobody links.
 	 */
-	private function linkParty(PartyLinkRequest $request, array $payload): ContactLink {
+	private function linkParty(PartyLinkRequest $request, array $payload): PartyLinkRecordInterface&Entity {
 		$link = $this->applyPeriodAndNote(link: $this->records->writer->write(request: $request), payload: $payload);
 		if (($payload['primary'] ?? false) === true) {
 			$link = $this->markPrimary(objectUuid: $request->target->objectUuid, link: $link);
@@ -256,6 +281,7 @@ class PartyRoleService implements PartyRoleServiceInterface {
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
 	 */
+	#[\Override]
 	public function removeParty(string $objectUuid, PartyHolding $holding): int {
 		$links = $this->records->links->findPartiesForObject(objectUuid: $objectUuid);
 		return $this->unlinkAll(targets: array_values(array_filter($links, $holding->matches(...))));
@@ -264,7 +290,7 @@ class PartyRoleService implements PartyRoleServiceInterface {
 	/**
 	 * Delete each link and announce it.
 	 *
-	 * @param array<int, ContactLink> $targets The party's links to remove.
+	 * @param array<int, PartyLinkRecordInterface&Entity> $targets The party's links to remove.
 	 *
 	 * @return int How many roles went.
 	 *
@@ -294,19 +320,20 @@ class PartyRoleService implements PartyRoleServiceInterface {
 	 * @param string $partyUuid The party that becomes primary.
 	 * @param string|null $role The role the new primary party holds.
 	 *
-	 * @return ContactLink The new primary link.
+	 * @return PartyLinkRecordInterface&Entity The new primary link.
 	 *
 	 * @throws Exception 400 for an undeclared kind or role, 404 for an unknown party.
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
 	 */
-	public function replacePrimaryParty(ObjectEntity $object, string $partyUuid, ?string $role = null): ContactLink {
+	#[\Override]
+	public function replacePrimaryParty(ObjectEntity $object, string $partyUuid, ?string $role = null): PartyLinkRecordInterface&Entity {
 		$previous = $this->records->links->findPrimaryParty(objectUuid: (string)($object->getUuid() ?? ''));
 		$link = $this->addToObject(object: $object, payload: ['partyUuid' => $partyUuid, 'role' => $role, 'primary' => true]);
 
 		// The party as the caller named it, exactly as before the link was stored.
 		$context = array_replace(self::replacement(previous: $previous, link: $link), ['to' => $partyUuid]);
-		$this->records->audit->recordObjectEvent(event: new ObjectAuditEvent(object: $object, action: self::PRIMARY_REPLACED_ACTION, context: $context));
+		$this->records->audit->writeObjectEvent(entry: new ObjectAuditEntry(object: $object, action: self::PRIMARY_REPLACED_ACTION, context: $context));
 
 		return $link;
 	}//end replacePrimaryParty()
@@ -314,12 +341,12 @@ class PartyRoleService implements PartyRoleServiceInterface {
 	/**
 	 * The audit context of a primary-party replacement: who went, who came, in which role.
 	 *
-	 * @param ContactLink|null $previous The primary link that went, if any.
-	 * @param ContactLink      $link     The new primary link.
+	 * @param (PartyLinkRecordInterface&Entity)|null $previous The primary link that went, if any.
+	 * @param PartyLinkRecordInterface&Entity      $link     The new primary link.
 	 *
 	 * @return array<string, string|null> The context.
 	 */
-	private static function replacement(?ContactLink $previous, ContactLink $link): array {
+	private static function replacement((PartyLinkRecordInterface&Entity)|null $previous, PartyLinkRecordInterface&Entity $link): array {
 		return [
 			'from' => ($previous?->getPartyUuid() ?? null),
 			'fromName' => ($previous?->getDisplayName() ?? null),
@@ -468,11 +495,11 @@ class PartyRoleService implements PartyRoleServiceInterface {
 	 * Make one link the object's primary party, and no other.
 	 *
 	 * @param string $objectUuid The object uuid.
-	 * @param ContactLink $link The link that becomes primary.
+	 * @param PartyLinkRecordInterface&Entity $link The link that becomes primary.
 	 *
-	 * @return ContactLink The stored link.
+	 * @return PartyLinkRecordInterface&Entity The stored link.
 	 */
-	private function markPrimary(string $objectUuid, ContactLink $link): ContactLink {
+	private function markPrimary(string $objectUuid, PartyLinkRecordInterface&Entity $link): PartyLinkRecordInterface&Entity {
 		foreach ($this->records->links->findPartiesForObject(objectUuid: $objectUuid) as $other) {
 			// The natural key, not the row id: the link that just came back
 			// from the writer may not carry an id the caller can compare, and
@@ -495,21 +522,13 @@ class PartyRoleService implements PartyRoleServiceInterface {
 	/**
 	 * Set validity and note from a payload; a key absent is left alone, empty clears.
 	 *
-	 * @param ContactLink $link The link.
+	 * @param PartyLinkRecordInterface&Entity $link The link.
 	 * @param array<string, mixed> $payload The payload.
 	 *
-	 * @return ContactLink The stored link, unchanged when the payload carried none of the keys.
+	 * @return PartyLinkRecordInterface&Entity The stored link, unchanged when the payload carried none of the keys.
 	 */
-	private function applyPeriodAndNote(ContactLink $link, array $payload): ContactLink {
-		$touched = false;
-		foreach (['validFrom' => 'setValidFrom', 'validUntil' => 'setValidUntil'] as $key => $setter) {
-			if (array_key_exists($key, $payload) === false) {
-				continue;
-			}
-
-			$link->{$setter}(self::dateOrNull(value: $payload[$key]));
-			$touched = true;
-		}
+	private function applyPeriodAndNote(PartyLinkRecordInterface&Entity $link, array $payload): PartyLinkRecordInterface&Entity {
+		$touched = $this->applyPeriod(link: $link, payload: $payload);
 
 		if (array_key_exists('note', $payload) === true) {
 			$link->setNote(self::text(value: $payload['note']));
@@ -522,6 +541,28 @@ class PartyRoleService implements PartyRoleServiceInterface {
 
 		return $this->records->links->update($link);
 	}//end applyPeriodAndNote()
+
+	/**
+	 * Set the validity dates a payload carries; a key absent is left alone, empty clears.
+	 *
+	 * @param PartyLinkRecordInterface&Entity $link The link.
+	 * @param array<string, mixed> $payload The payload.
+	 *
+	 * @return bool Whether the payload carried a validity date.
+	 */
+	private function applyPeriod(PartyLinkRecordInterface&Entity $link, array $payload): bool {
+		$touched = false;
+		foreach (['validFrom' => 'setValidFrom', 'validUntil' => 'setValidUntil'] as $key => $setter) {
+			if (array_key_exists($key, $payload) === false) {
+				continue;
+			}
+
+			$link->{$setter}(self::dateOrNull(value: $payload[$key]));
+			$touched = true;
+		}
+
+		return $touched;
+	}//end applyPeriod()
 
 	/**
 	 * The schema behind an id, null when there is none.

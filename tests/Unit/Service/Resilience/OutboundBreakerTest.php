@@ -31,17 +31,19 @@ use OCA\OpenRegister\Service\Resilience\CircuitBreaker;
 use OCA\OpenRegister\Service\Resilience\DependencyUnavailableException;
 use OCA\OpenRegister\Service\Resilience\OutboundBreaker;
 use OCP\Http\Client\IResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The Platform answer to the outbound breaker port.
- *
- * @covers \OCA\OpenRegister\Service\Resilience\OutboundBreaker
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerRegistry
- * @uses   \OCA\OpenRegister\Service\Resilience\DependencyUnavailableException
  */
+#[CoversClass(\OCA\OpenRegister\Service\Resilience\OutboundBreaker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\DependencyUnavailableException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerKeys::class)]
 final class OutboundBreakerTest extends TestCase {
 
 	private CircuitBreaker&MockObject $breaker;

@@ -1,4 +1,4 @@
-/**
+/*!
  * The fixed choices of the LLM configuration modal: providers, the models each
  * provider offers before any are fetched, and the AI features.
  *
@@ -6,6 +6,8 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
+import { translate as t } from '@nextcloud/l10n'
 
 export const EMBEDDING_PROVIDERS = [
 	{
@@ -209,37 +211,37 @@ export const FIREWORKS_CHAT_MODELS = [
 export const AI_FEATURES = [
 	{
 		id: 'text_generation',
-		label: 'Text Generation',
+		label: t('openregister', 'Text generation'),
 		icon: '✍️',
 		enabled: true,
 	},
 	{
 		id: 'summarization',
-		label: 'Document Summarization',
+		label: t('openregister', 'Document summarization'),
 		icon: '📋',
 		enabled: true,
 	},
 	{
 		id: 'semantic_search',
-		label: 'Semantic Search',
+		label: t('openregister', 'Semantic search'),
 		icon: '🔍',
 		enabled: true,
 	},
 	{
 		id: 'embedding',
-		label: 'Text Embeddings',
+		label: t('openregister', 'Text embeddings'),
 		icon: '🧮',
 		enabled: true,
 	},
 	{
 		id: 'translation',
-		label: 'Translation',
+		label: t('openregister', 'Translation'),
 		icon: '🌍',
 		enabled: false,
 	},
 	{
 		id: 'classification',
-		label: 'Content Classification',
+		label: t('openregister', 'Content classification'),
 		icon: '🏷️',
 		enabled: false,
 	},

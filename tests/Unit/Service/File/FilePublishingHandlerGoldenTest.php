@@ -32,6 +32,9 @@ use OCP\Files\Folder;
 use OCP\Files\NotFoundException;
 use OCP\IServerContainer;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -40,12 +43,22 @@ use Psr\Log\LoggerInterface;
  * and compares every log line, every share call and the outcome with
  * `fixtures/file-publishing-golden.json`. Set `OR_GOLDEN_WRITE=1` to
  * regenerate it.
- *
- * @covers \OCA\OpenRegister\Service\File\FilePublishingHandler
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\File\ObjectFileFinder
- * @uses \OCA\OpenRegister\Service\File\ObjectFileLookup
  */
+#[CoversClass(\OCA\OpenRegister\Service\File\FilePublishingHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ObjectFileFinder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ObjectFileLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\OriginalCustodyService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FileDigest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\PublicShareRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\AnonymisedCopyName::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\PublicationWindow::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\FilePublicShares::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\FilePublicationGuard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\FilePublishingParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\RedactedCopyCustody::class)]
 class FilePublishingHandlerGoldenTest extends TestCase {
 	use PassThroughDigestsTrait;
 
@@ -108,9 +121,8 @@ class FilePublishingHandlerGoldenTest extends TestCase {
 	 * @param string $method The handler method.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testPublishingMatchesGolden(string $name, string $method): void {
 		$actual = $this->runCase(case: self::corpus()[$name], method: $method);
 		$key = "$method $name";
@@ -182,8 +194,8 @@ class FilePublishingHandlerGoldenTest extends TestCase {
 		$container->method('get')->willReturnCallback(fn (string $id): object => $id === FileReadRestrictionInterface::class ? $restrictions : $guard);
 
 		$fileMapper = $this->createMock(FileMapper::class);
-		$fileMapper->method('publishFile')->willReturnCallback(function (int $fileId, string $sharedBy) use ($share): array {
-			$this->calls[] = ['share.publish' => [$fileId, $sharedBy]];
+		$fileMapper->method('publishFile')->willReturnCallback(function (\OCA\OpenRegister\Files\Db\PublicShareRequest $request) use ($share): array {
+			$this->calls[] = ['share.publish' => [$request->fileId, $request->sharedBy]];
 			if ($share['fails'] === true) {
 				throw new Exception('db down');
 			}

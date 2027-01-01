@@ -23,17 +23,16 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Service\ApiVersion\ApiVersion;
-use OCA\OpenRegister\Service\ApiVersion\ApiVersionInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionInterface;
 use OCA\OpenRegister\Service\ApiVersion\ApiVersionNegotiation;
-use OCA\OpenRegister\Service\ApiVersion\ApiVersionNegotiationInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionNegotiationInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class K19InterfaceBindingsTest extends TestCase {
 
 	/**
@@ -89,7 +88,11 @@ final class K19InterfaceBindingsTest extends TestCase {
 		[$contract, $registrar] = self::CLASSES[$class];
 		$this->assertTrue(interface_exists($contract), $contract . ' exists');
 		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
-		$this->assertSame(explode('\\', $class)[2], explode('\\', $contract)[2], 'Owned by its own component');
+		$published = str_starts_with($contract, 'OCA\\OpenRegister\\Kernel\\Contracts\\');
+		$this->assertTrue(
+			$published || explode('\\', $class)[2] === explode('\\', $contract)[2],
+			'Owned by its own component, or published as an area contract under Kernel\\Contracts'
+		);
 		if ($registrar !== null) {
 			$this->assertSame(explode('\\', $class)[2], explode('\\', $registrar)[2], 'Bound in its own component');
 		}
@@ -110,7 +113,7 @@ final class K19InterfaceBindingsTest extends TestCase {
 			return;
 		}
 
-		$bindings = constant($registrar . '::BINDINGS');
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
 		$this->assertArrayHasKey($contract, $bindings);
 		$this->assertSame($class, $bindings[$contract]);
 	}//end testTheInterfaceIsBound()

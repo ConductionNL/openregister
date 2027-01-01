@@ -23,18 +23,27 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Audit;
 use DateTime;
 use OCA\OpenRegister\Db\AccessLink;
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\EventRecorderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkUseRecorderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\UsedAccessLink;
 use OCA\OpenRegister\Service\Audit\AccessLinkUseRecorder;
 use OCA\OpenRegister\Service\Sharing\AccessLinkUse;
 use OCA\OpenRegister\Tests\Support\AuditTrailEvents;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Audit\AccessLinkUseRecorder
- */
+#[CoversClass(\OCA\OpenRegister\Service\Audit\AccessLinkUseRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkUse::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AccessLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class AccessLinkUseRecorderTest extends TestCase {
 
 	/**
@@ -42,9 +51,9 @@ class AccessLinkUseRecorderTest extends TestCase {
 	 *
 	 * @param string|null $label The link's label.
 	 *
-	 * @return AccessLink The link.
+	 * @return UsedAccessLink The link, as a use of it is recorded under.
 	 */
-	private function link(?string $label = 'Advice request'): AccessLink {
+	private function link(?string $label = 'Advice request'): UsedAccessLink {
 		$link = new AccessLink();
 		$link->setUuid('7a1f0f2e-0000-4000-8000-000000000001');
 		$link->setSubjectType(AccessLink::SUBJECT_OBJECT);
@@ -54,7 +63,7 @@ class AccessLinkUseRecorderTest extends TestCase {
 		$link->setCreatedBy('owner');
 		$link->setExpiresAt(new DateTime('+1 day'));
 
-		return $link;
+		return $link->usedAs();
 	}//end link()
 
 	/**
@@ -63,9 +72,9 @@ class AccessLinkUseRecorderTest extends TestCase {
 	 * @return void
 	 */
 	public function testItImplementsThePortCoreOwns(): void {
-		$recorder = new AccessLinkUseRecorder(auditTrail: $this->createMock(originalClassName: AuditTrailMapperInterface::class));
+		$recorder = new AccessLinkUseRecorder(auditTrail: $this->createMock(EventRecorderInterface::class));
 
-		$this->assertInstanceOf(expected: AccessLinkUseRecorderInterface::class, actual: $recorder);
+		$this->assertInstanceOf(AccessLinkUseRecorderInterface::class, $recorder);
 	}//end testItImplementsThePortCoreOwns()
 
 	/**
@@ -75,7 +84,7 @@ class AccessLinkUseRecorderTest extends TestCase {
 	 */
 	public function testAUseWritesOneObjectEntryNamingTheLink(): void {
 		$object = new ObjectEntity();
-		$trail  = $this->createMock(originalClassName: AuditTrailMapperInterface::class);
+		$trail  = $this->createMock(EventRecorderInterface::class);
 		$trail->expects($this->once())
 			->method('recordObjectEvent')
 			->with(
@@ -116,7 +125,7 @@ class AccessLinkUseRecorderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAUseWithoutAnObjectWritesNothing(): void {
-		$trail = $this->createMock(originalClassName: AuditTrailMapperInterface::class);
+		$trail = $this->createMock(EventRecorderInterface::class);
 		$trail->expects($this->never())->method('recordObjectEvent');
 
 		(new AccessLinkUseRecorder(auditTrail: $trail))->recordLinkUse(link: $this->link(), use: new AccessLinkUse(act: 'accessLink.read'));
@@ -128,7 +137,7 @@ class AccessLinkUseRecorderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedWriteIsThrownToTheCaller(): void {
-		$trail = $this->createMock(originalClassName: AuditTrailMapperInterface::class);
+		$trail = $this->createMock(EventRecorderInterface::class);
 		$trail->method('recordObjectEvent')->willThrowException(new RuntimeException('db down'));
 
 		$this->expectException(RuntimeException::class);

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Exception;
 use OCA\OpenRegister\Exception\NoVtodoCalendarException;
@@ -134,6 +134,102 @@ class TaskServiceTest extends TestCase {
 		$service->requireTaskAt(objectUuid: 'uuid-mine', at: new TaskLocation(calendarId: '1', uri: 'task.ics'));
 	}
 
+	// ── changeUserTask ──
+
+	public function testChangeUserTaskCompletesTheSessionUsersTaskByUid(): void {
+		[$service, $calDavBackend] = $this->createServiceWithBackend();
+		$this->mockUserWithCalendar('testuser', $calDavBackend);
+		$calendarData = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VTODO\r\nUID:abc\r\nSUMMARY:Mine\r\n"
+			. "STATUS:NEEDS-ACTION\r\nEND:VTODO\r\nEND:VCALENDAR\r\n";
+		$calDavBackend->method('getCalendarObjects')->willReturn([['uri' => 'task.ics']]);
+		$calDavBackend->method('getCalendarObject')->willReturn(['calendardata' => $calendarData]);
+		$calDavBackend->expects($this->once())->method('updateCalendarObject')
+			->with(1, 'task.ics', $this->callback(fn (string $ics): bool => str_contains($ics, 'STATUS:COMPLETED') && str_contains($ics, 'COMPLETED:')));
+
+		$task = $service->changeUserTask(uid: 'abc', data: ['status' => 'completed']);
+
+		$this->assertSame('abc', $task['uid']);
+	}
+
+	public function testChangeUserTaskReopeningDropsTheCompletionTime(): void {
+		[$service, $calDavBackend] = $this->createServiceWithBackend();
+		$this->mockUserWithCalendar('testuser', $calDavBackend);
+		$calendarData = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VTODO\r\nUID:abc\r\nSUMMARY:Mine\r\n"
+			. "STATUS:COMPLETED\r\nCOMPLETED:20261219T120000Z\r\nEND:VTODO\r\nEND:VCALENDAR\r\n";
+		$calDavBackend->method('getCalendarObjects')->willReturn([['uri' => 'task.ics']]);
+		$calDavBackend->method('getCalendarObject')->willReturn(['calendardata' => $calendarData]);
+		$calDavBackend->expects($this->once())->method('updateCalendarObject')
+			->with(1, 'task.ics', $this->callback(fn (string $ics): bool => str_contains($ics, 'STATUS:NEEDS-ACTION') && str_contains($ics, "\nCOMPLETED:") === false));
+
+		$service->changeUserTask(uid: 'abc', data: ['status' => 'needs-action']);
+	}
+
+	/**
+	 * A calendar row of the session user's home that another user shared with them.
+	 */
+	private function sharedCalendar(int $id, bool $readOnly): array {
+		return [
+			'id' => $id,
+			'uri' => 'shared-' . $id,
+			'{urn:ietf:params:xml:ns:caldav}supported-calendar-component-set' => 'VTODO',
+			'{http://owncloud.org/ns}owner-principal' => 'principals/users/colleague',
+			'{http://owncloud.org/ns}read-only' => $readOnly,
+		];
+	}
+
+	public function testChangeUserTaskWritesATaskInAReadWriteShare(): void {
+		[$service, $calDavBackend] = $this->createServiceWithBackend();
+		$this->mockUserWithCalendar('testuser');
+		$calDavBackend->method('getCalendarsForUser')->willReturn([$this->sharedCalendar(id: 7, readOnly: false)]);
+		$calendarData = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VTODO\r\nUID:abc\r\nSUMMARY:Shared\r\n"
+			. "STATUS:NEEDS-ACTION\r\nEND:VTODO\r\nEND:VCALENDAR\r\n";
+		$calDavBackend->method('getCalendarObjects')->willReturn([['uri' => 'task.ics']]);
+		$calDavBackend->method('getCalendarObject')->willReturn(['calendardata' => $calendarData]);
+		$calDavBackend->expects($this->once())->method('updateCalendarObject')
+			->with(7, 'task.ics', $this->callback(fn (string $ics): bool => str_contains($ics, 'STATUS:COMPLETED')));
+
+		$service->changeUserTask(uid: 'abc', data: ['status' => 'completed']);
+	}
+
+	public function testChangeUserTaskRefusesATaskOnlyInAReadOnlyShareAndWritesNothing(): void {
+		[$service, $calDavBackend] = $this->createServiceWithBackend();
+		$this->mockUserWithCalendar('testuser');
+		$calDavBackend->method('getCalendarsForUser')->willReturn([$this->sharedCalendar(id: 7, readOnly: true)]);
+		$calendarData = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VTODO\r\nUID:abc\r\nSUMMARY:Theirs\r\n"
+			. "STATUS:NEEDS-ACTION\r\nEND:VTODO\r\nEND:VCALENDAR\r\n";
+		$calDavBackend->method('getCalendarObjects')->willReturn([['uri' => 'task.ics']]);
+		$calDavBackend->method('getCalendarObject')->willReturn(['calendardata' => $calendarData]);
+		$calDavBackend->expects($this->never())->method('updateCalendarObject');
+
+		$this->expectException(\OCA\OpenRegister\Exception\TaskAccessDeniedException::class);
+		$service->changeUserTask(uid: 'abc', data: ['status' => 'completed']);
+	}
+
+	public function testChangeUserTaskPrefersTheWritableCopyOverAReadOnlyShare(): void {
+		[$service, $calDavBackend] = $this->createServiceWithBackend();
+		$this->mockUserWithCalendar('testuser');
+		$own = [
+			'id' => 1,
+			'uri' => 'personal',
+			'{urn:ietf:params:xml:ns:caldav}supported-calendar-component-set' => 'VTODO',
+		];
+		$calDavBackend->method('getCalendarsForUser')->willReturn([$this->sharedCalendar(id: 7, readOnly: true), $own]);
+		$calendarData = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VTODO\r\nUID:abc\r\nSUMMARY:Both\r\n"
+			. "STATUS:NEEDS-ACTION\r\nEND:VTODO\r\nEND:VCALENDAR\r\n";
+		$calDavBackend->method('getCalendarObjects')->willReturn([['uri' => 'task.ics']]);
+		$calDavBackend->method('getCalendarObject')->willReturn(['calendardata' => $calendarData]);
+		$calDavBackend->expects($this->once())->method('updateCalendarObject')->with(1, 'task.ics', $this->anything());
+
+		$service->changeUserTask(uid: 'abc', data: ['status' => 'completed']);
+	}
+
+	public function testChangeUserTaskRefusesAUidTheUserDoesNotHave(): void {
+		$service = $this->serviceWithOneLinkedTask();
+
+		$this->expectExceptionCode(404);
+		$service->changeUserTask(uid: 'someone-elses', data: ['status' => 'completed']);
+	}
+
 	// ── getTasksForObject (no calendar) ──
 
 	public function testGetTasksForObjectThrowsWhenNoCalendar(): void {
@@ -259,6 +355,49 @@ class TaskServiceTest extends TestCase {
 		$service->deleteTask('1', 'task.ics');
 	}
 
+	// ── createObjectTask for another person, into their shared list ──
+
+	public function testCreateObjectTaskWritesIntoTheAssigneesSharedListWithTheAssignee(): void {
+		$this->requireCalDav();
+		$calDavBackend = $this->createMock(\OCA\DAV\CalDAV\CalDavBackend::class);
+		$users = $this->createMock(\OCP\IUserManager::class);
+		$users->method('get')->willReturnCallback(function (string $uid): IUser {
+			$user = $this->createMock(IUser::class);
+			$user->method('getDisplayName')->willReturn(ucfirst($uid));
+			$user->method('getEMailAddress')->willReturn($uid . '@example.org');
+			return $user;
+		});
+		$service = new TaskService($calDavBackend, $this->userSession, $this->logger, $this->urlGenerator, null, $users);
+		$this->mockUserWithCalendar('testuser');
+		$calDavBackend->method('getCalendarsForUser')->willReturn([
+			['id' => 1, 'uri' => 'personal', '{urn:ietf:params:xml:ns:caldav}supported-calendar-component-set' => 'VTODO'],
+			['id' => 7, 'uri' => 'team_shared_by_anne', '{urn:ietf:params:xml:ns:caldav}supported-calendar-component-set' => 'VTODO', '{http://owncloud.org/ns}owner-principal' => 'principals/users/anne'],
+		]);
+
+		$calDavBackend->expects($this->once())->method('createCalendarObject')
+			->with(7, $this->anything(), $this->callback(static fn (string $ics): bool => str_contains($ics, "X-OPENREGISTER-ASSIGNEE:anne\r\n")
+				&& str_contains($ics, 'ATTENDEE;CN="Anne";PARTSTAT=NEEDS-ACTION:mailto:anne@example.org')
+				&& str_contains($ics, 'ORGANIZER;CN="Testuser":mailto:testuser@example.org')));
+
+		$service->createObjectTask(ref: new ObjectRef(register: 1, schema: 2, id: 'uuid-1'), draft: new LinkedTaskDraft(objectTitle: 'Case', data: ['summary' => 'Bel terug', 'assignee' => 'anne', 'calendarId' => 7]));
+	}
+
+	public function testCreateObjectTaskRefusesAListTheCallerMayNotWriteAndWritesNothing(): void {
+		[$service, $calDavBackend] = $this->createServiceWithBackend();
+		$this->mockUserWithCalendar('testuser', $calDavBackend);
+		$calDavBackend->expects($this->never())->method('createCalendarObject');
+
+		$this->expectException(\OCA\OpenRegister\Exception\TaskListAccessDeniedException::class);
+		$service->createObjectTask(ref: new ObjectRef(register: 1, schema: 2, id: 'uuid-1'), draft: new LinkedTaskDraft(objectTitle: 'Case', data: ['summary' => 'x', 'calendarId' => 42]));
+	}
+
+	public function testWritableTaskListsDefaultToTheCallersOwn(): void {
+		[$service, $calDavBackend] = $this->createServiceWithBackend();
+		$this->mockUserWithCalendar('testuser', $calDavBackend);
+
+		$this->assertSame([['id' => 1, 'uri' => 'personal', 'displayName' => 'personal', 'color' => null, 'owner' => 'testuser', 'shared' => false]], $service->writableTaskLists(''));
+	}
+
 	// ── createObjectTask with due date ──
 
 	public function testCreateTaskWithDueDate(): void {
@@ -286,6 +425,33 @@ class TaskServiceTest extends TestCase {
 		$this->assertSame(1, $result['registerId']);
 		$this->assertSame(2, $result['schemaId']);
 		$this->assertSame('in-process', $result['status']);
+	}
+
+	/**
+	 * The stored VTODO carries the object, register and schema properties and an
+	 * RFC 9253 related LINK to the object's API path.
+	 *
+	 * @spec openspec/specs/integration-registry/spec.md#scenario-creating-a-task-links-it-back-to-the-object
+	 */
+	public function testACreatedTaskLinksBackToTheObject(): void {
+		[$service, $calDavBackend] = $this->createServiceWithBackend();
+		$this->mockUserWithCalendar('testuser', $calDavBackend);
+		$stored = null;
+		$calDavBackend->expects($this->once())->method('createCalendarObject')->willReturnCallback(
+			static function ($calendarId, string $uri, string $data) use (&$stored): string {
+				$stored = $data;
+				return '"etag"';
+			}
+		);
+
+		$service->createObjectTask(ref: new ObjectRef(register: 1, schema: 2, id: 'obj-1'), draft: new LinkedTaskDraft(objectTitle: 'Aanvraag X', data: ['summary' => 'Beoordelen']));
+
+		$vtodo = \Sabre\VObject\Reader::read((string)$stored)->VTODO;
+		$this->assertSame('obj-1', (string)$vtodo->{'X-OPENREGISTER-OBJECT'});
+		$this->assertSame('1', (string)$vtodo->{'X-OPENREGISTER-REGISTER'});
+		$this->assertSame('2', (string)$vtodo->{'X-OPENREGISTER-SCHEMA'});
+		$this->assertSame('related', (string)$vtodo->LINK['LINKREL']);
+		$this->assertSame('/apps/openregister/api/v1/objects/1/2/obj-1', (string)$vtodo->LINK);
 	}
 
 	// ── createObjectTask with special characters in summary ──

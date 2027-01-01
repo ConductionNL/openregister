@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetCastShape;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -68,9 +69,7 @@ class ExampleSetCastShapeBehaviourTest extends TestCase {
 		];
 	}//end badCasts()
 
-	/**
-	 * @dataProvider badCasts
-	 */
+	#[DataProvider('badCasts')]
 	public function testEveryCastEntryNeedsAKeyOfItsOwn(array $cast, string $fragment): void {
 		$this->expectException(ExampleSetException::class);
 		$this->expectExceptionMessageMatches('/^openregister\/demo\.json: every cast entry needs a key of its own; '.preg_quote($fragment, '/').'/');
@@ -97,9 +96,7 @@ class ExampleSetCastShapeBehaviourTest extends TestCase {
 		];
 	}//end badRequirements()
 
-	/**
-	 * @dataProvider badRequirements
-	 */
+	#[DataProvider('badRequirements')]
 	public function testARequirementNeedsASlugAndABooleanMock(mixed $entry): void {
 		$this->expectException(ExampleSetException::class);
 		$this->expectExceptionMessage('openregister/demo.json: requires 0 needs a register slug, or {"register": "<slug>", "mock": true}.');

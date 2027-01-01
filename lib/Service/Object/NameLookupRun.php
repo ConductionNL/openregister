@@ -35,7 +35,7 @@ final class NameLookupRun {
 	/**
 	 * Identifier => name of every name found so far.
 	 *
-	 * @var array<string, string>
+	 * @var array<array-key, string>
 	 */
 	public array $candidates = [];
 

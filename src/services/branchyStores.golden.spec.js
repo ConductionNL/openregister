@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of branch-heavy store and service steps: the register import
  * heartbeat, the schema object count and save cleaning, the quality store's
  * scoped listings, the reports store's dashboard and widget reads, and the
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { createPinia, setActivePinia } from 'pinia'
 import { useQualityStore } from '../store/modules/quality.js'
@@ -162,26 +163,16 @@ describe('branchy stores golden', () => {
 		const cases = [
 			[[{ id: 7, stats: { objects: { total: 4 } } }], [OK({ count: 9 })]],
 			[[{ id: '7', stats: { objects: { total: 0 } } }], [OK({ count: 9 })]],
-			[[{ id: 7, stats: {} }], [OK({ count: 9 })]],
-			[[], [OK({ total: 5 })]],
+			[[{ id: 7, stats: {} }], [OK({ objectCount: 9 })]],
+			[[], [OK({ objectCount: 3 })]],
+			[[], [OK({ objects_count: 2 })]],
 			[[], [OK({})]],
-			[[], [FAIL(404), OK({ objectCount: 3 })]],
-			[[], [FAIL(404), OK({ objects_count: 2 })]],
-			[[], [FAIL(404), OK({})]],
-			[[], [FAIL(404), FAIL(500)]],
-			[[], [FAIL(404), { ok: false, status: 500, body: { objectCount: 5 } }]],
-			[[], [{ reject: 'down' }, OK({ objectCount: 6 })]],
-			[[], [OK({}), OK({})]],
-			[
-				[],
-				[
-					{ ok: true, status: 200, unreadable: true },
-					OK({ objectCount: 8 }),
-				],
-			],
-			[[], [{ reject: 'down' }, { reject: 'down' }]],
-			[[], [FAIL(404), { ok: true, status: 200, unreadable: true }]],
-			[null, [OK({ count: 1 })]],
+			[[], [FAIL(404)]],
+			[[], [FAIL(500)]],
+			[[], [{ ok: false, status: 500, body: { objectCount: 5 } }]],
+			[[], [{ reject: 'down' }]],
+			[[], [{ ok: true, status: 200, unreadable: true }]],
+			[null, [OK({ objectCount: 1 })]],
 		]
 		const out = []
 		for (const [schemas, answers] of cases) {
@@ -267,14 +258,17 @@ describe('branchy stores golden', () => {
 			['nothing', () => axios.get.mockRejectedValue({})],
 		]
 		const calls = [
-			['fetchMasterEntities', ['r', 's', { limit: 3 }]],
-			['fetchMasterEntities', ['', 's']],
-			['fetchMasterEntities', ['r', null]],
+			['fetchMasterEntities', [{ register: 'r', schema: 's' }, { limit: 3 }]],
+			['fetchMasterEntities', [{ register: '', schema: 's' }]],
+			['fetchMasterEntities', [{ register: 'r', schema: null }]],
 			['fetchMergeOperations', [{ limit: 2, offset: 4 }]],
 			['fetchMergeOperations', []],
-			['fetchLowQualityObjects', ['r', 's', { limit: 7 }]],
-			['fetchLowQualityObjects', ['r', 's']],
-			['fetchDuplicates', ['r', 's', { offset: 7 }]],
+			[
+				'fetchLowQualityObjects',
+				[{ register: 'r', schema: 's' }, { limit: 7 }],
+			],
+			['fetchLowQualityObjects', [{ register: 'r', schema: 's' }]],
+			['fetchDuplicates', [{ register: 'r', schema: 's' }, { offset: 7 }]],
 		]
 		const out = []
 		for (const [answerName, answer] of answers) {

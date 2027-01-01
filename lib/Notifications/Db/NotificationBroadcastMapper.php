@@ -32,6 +32,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\OutgoingBroadcast;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
 
 /**
@@ -142,18 +143,28 @@ class NotificationBroadcastMapper extends QBMapper {
 			->from($this->getTableName(), 'b')
 			->where($qb->expr()->lte('b.starts_at', $qb->createNamedParameter($moment, IQueryBuilder::PARAM_DATETIME_MUTABLE)))
 			->andWhere($qb->expr()->gte('b.ends_at', $qb->createNamedParameter($moment, IQueryBuilder::PARAM_DATETIME_MUTABLE)))
-			->andWhere(
-				$qb->createFunction(
-					'NOT EXISTS (SELECT 1 FROM `*PREFIX*openregister_notif_bc_receipt` r '
-					. 'WHERE r.`broadcast_uuid` = b.`uuid` AND r.`user_id` = '
-					. $qb->createNamedParameter($userId) . ')'
-				)
-			)
+			->andWhere(self::notReceivedBy(qb: $qb, userId: $userId))
 			->orderBy('b.starts_at', 'ASC');
 
 		return $this->findEntities(query: $qb);
 
 	}//end findUnseenFor()
+
+	/**
+	 * The condition that the reader has no receipt for the broadcast `b` yet.
+	 *
+	 * @param IQueryBuilder $qb     The query being built.
+	 * @param string        $userId The reader.
+	 *
+	 * @return IQueryFunction
+	 */
+	private static function notReceivedBy(IQueryBuilder $qb, string $userId): IQueryFunction {
+		return $qb->createFunction(
+			'NOT EXISTS (SELECT 1 FROM `*PREFIX*openregister_notif_bc_receipt` r '
+			. 'WHERE r.`broadcast_uuid` = b.`uuid` AND r.`user_id` = '
+			. (string) $qb->createNamedParameter($userId) . ')'
+		);
+	}//end notReceivedBy()
 
 	/**
 	 * Delete one broadcast by uuid.

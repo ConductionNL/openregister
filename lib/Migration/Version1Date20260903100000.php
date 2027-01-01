@@ -31,7 +31,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/file-publication-window/specs/file-publication-window/spec.md#requirement-a-file-carries-its-own-publication-window-req-fpw-101
+ * @spec openspec/specs/file-publication-window/spec.md#requirement-a-file-carries-its-own-publication-window-req-fpw-101
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use OCP\Migration\SimpleMigrationStep;
 /**
  * Adds `published` and `depublished` to the file metadata row.
  *
- * @spec openspec/changes/file-publication-window/specs/file-publication-window/spec.md#requirement-a-file-carries-its-own-publication-window-req-fpw-101
+ * @spec openspec/specs/file-publication-window/spec.md#requirement-a-file-carries-its-own-publication-window-req-fpw-101
  */
 class Version1Date20260903100000 extends SimpleMigrationStep {
 
@@ -55,6 +55,16 @@ class Version1Date20260903100000 extends SimpleMigrationStep {
 	 * The OpenRegister file metadata table.
 	 */
 	private const TABLE_FILES = 'openregister_files';
+
+	/**
+	 * The window columns added when missing, in order, with their comments.
+	 *
+	 * @var array<string, string>
+	 */
+	private const WINDOW_COLUMNS = [
+		'published'   => 'When this file becomes public. Null means it has never been published.',
+		'depublished' => 'When this file stops being public. Null means no end date.',
+	];
 
 	/**
 	 * Add the window columns and the expiry index, idempotently.
@@ -67,8 +77,9 @@ class Version1Date20260903100000 extends SimpleMigrationStep {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The interface fixes the signature.
 	 *
-	 * @spec openspec/changes/file-publication-window/specs/file-publication-window/spec.md#requirement-a-file-carries-its-own-publication-window-req-fpw-101
+	 * @spec openspec/specs/file-publication-window/spec.md#requirement-a-file-carries-its-own-publication-window-req-fpw-101
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
 		if ($schema->hasTable(self::TABLE_FILES) === false) {
@@ -76,38 +87,7 @@ class Version1Date20260903100000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table = $schema->getTable(self::TABLE_FILES);
-		$added = [];
-
-		if ($table->hasColumn('published') === false) {
-			$table->addColumn(
-				'published',
-				Types::DATETIME_MUTABLE,
-				[
-					'notnull' => false,
-					'comment' => 'When this file becomes public. Null means it has never been published.',
-				]
-			);
-			$added[] = 'published';
-		}
-
-		if ($table->hasColumn('depublished') === false) {
-			$table->addColumn(
-				'depublished',
-				Types::DATETIME_MUTABLE,
-				[
-					'notnull' => false,
-					'comment' => 'When this file stops being public. Null means no end date.',
-				]
-			);
-			$added[] = 'depublished';
-		}
-
-		if ($table->hasIndex('openregister_file_depub_idx') === false) {
-			$table->addIndex(['depublished'], 'openregister_file_depub_idx');
-			$added[] = 'index:depublished';
-		}
-
+		$added = $this->addMissingWindow(table: $schema->getTable(self::TABLE_FILES));
 		if ($added === []) {
 			return $schema;
 		}
@@ -116,4 +96,28 @@ class Version1Date20260903100000 extends SimpleMigrationStep {
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Add the window columns and the depublished index the table lacks.
+	 *
+	 * @param mixed $table The files table.
+	 *
+	 * @return list<string> What was added, in order: column names, then `index:depublished`.
+	 */
+	private function addMissingWindow(mixed $table): array {
+		$added = [];
+		foreach (self::WINDOW_COLUMNS as $column => $comment) {
+			if ($table->hasColumn($column) === false) {
+				$table->addColumn($column, Types::DATETIME_MUTABLE, ['notnull' => false, 'comment' => $comment]);
+				$added[] = $column;
+			}
+		}
+
+		if ($table->hasIndex('openregister_file_depub_idx') === false) {
+			$table->addIndex(['depublished'], 'openregister_file_depub_idx');
+			$added[] = 'index:depublished';
+		}
+
+		return $added;
+	}//end addMissingWindow()
 }//end class

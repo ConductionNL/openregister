@@ -33,6 +33,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\MagicMapper;
 
+use Closure;
 use Exception;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapperInterface;
@@ -52,17 +53,10 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Table lifecycle requires IDBConnection, IAppConfig,
  *   LoggerInterface, MagicMapper, Register, and Schema — each used for a distinct concern (DDL, feature
  *   flags, audit, column building, and schema metadata).
- * @SuppressWarnings(PHPMD.StaticAccess)           MagicMapper::isTableColumnsVerified / setTableColumnsVerified
+ * @SuppressWarnings(PHPMD.StaticAccess)           MagicTableCache is the shared per-process table memo
  *   are process-scoped static caches with no injectable alternative in the current design.
  */
 class MagicTableHandler implements MagicTableHandlerInterface {
-
-	/**
-	 * The database table prefix the table listing assumes (the Nextcloud default).
-	 *
-	 * @var string
-	 */
-	private const DEFAULT_DB_PREFIX = 'oc_';
 
 	/**
 	 * Constructor for MagicTableHandler
@@ -71,12 +65,16 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 	 * @param IAppConfig                     $appConfig       App configuration for feature flags
 	 * @param MagicMapperInterface           $magicMapper     Parent MagicMapper for callback access to helpers
 	 * @param MagicMetadataColumnHealer|null $metadataColumns Adds missing metadata columns on first use of a table
+	 * @param MagicCatalogueCache|null       $catalogue       Keeps the "columns verified" answer across requests
+	 * @param Closure|null                   $buildLocks      Gives the shared memory cache the build lock lives in, or null for the database lock
 	 */
 	public function __construct(
 		private readonly MagicTableSql $sql,
 		private readonly IAppConfig $appConfig,
 		private readonly MagicMapperInterface $magicMapper,
 		private readonly ?MagicMetadataColumnHealer $metadataColumns = null,
+		private readonly ?MagicCatalogueCache $catalogue = null,
+		private readonly ?Closure $buildLocks = null,
 	) {
 	}//end __construct()
 
@@ -121,7 +119,7 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 		// objects against it) still falls through and re-syncs its columns.
 		// isTableColumnsVerified() is process-scoped, so a fresh request always
 		// re-verifies at least once. `force` bypasses both, as before.
-		if ($force === false && $this->isVerifiedAndCurrent(target: $target) === true) {
+		if ($force === false && $this->tableSync()->isVerifiedAndCurrent(target: $target) === true) {
 			return true;
 		}
 
@@ -134,18 +132,6 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 			throw $this->ensureFailure(target: $target, error: $e);
 		}
 	}//end ensureTargetTable()
-
-	/**
-	 * Whether the table's columns were verified this process and its schema version is unchanged.
-	 *
-	 * @param MagicTableTarget $target The table, with its cache key.
-	 *
-	 * @return bool True when the table needs no work.
-	 */
-	private function isVerifiedAndCurrent(MagicTableTarget $target): bool {
-		return MagicMapper::isTableColumnsVerified(cacheKey: $target->cacheKey) === true
-			&& $this->magicMapper->hasRegisterSchemaChanged(register: $target->register, schema: $target->schema) === false;
-	}//end isVerifiedAndCurrent()
 
 	/**
 	 * Log that a table is being created or updated.
@@ -182,7 +168,55 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 	 * @throws Exception If table creation/update fails
 	 */
 	private function ensureTable(MagicTableTarget $target, bool $force): bool {
-		// Check if table exists using cached method.
+		if ($force === false && $this->isUsable(target: $target) === true) {
+			return true;
+		}
+
+		// Creating or syncing: one request at a time per table, and whoever
+		// waited decides again from the database, not from what it saw before.
+		return (new MagicTableBuildLock(sql: $this->sql, locks: $this->buildLocks?->__invoke()))->hold(
+			table: $target->tableName,
+			work: function () use ($target, $force): bool {
+				$this->forgetTableState(target: $target);
+				return $this->buildTable(target: $target, force: $force);
+			}
+		);
+	}//end ensureTable()
+
+	/**
+	 * Whether the table exists with its current schema version and verified columns, so it needs no DDL.
+	 *
+	 * @param MagicTableTarget $target The table, with its name and cache key.
+	 *
+	 * @return bool True when the table can be used as it is.
+	 *
+	 * @spec openspec/specs/magic-table-columns/spec.md
+	 */
+	private function isUsable(MagicTableTarget $target): bool {
+		if ($this->tableExistsForRegisterSchema(register: $target->register, schema: $target->schema) === false) {
+			return false;
+		}
+
+		if ($this->magicMapper->hasRegisterSchemaChanged(register: $target->register, schema: $target->schema) === true) {
+			return false;
+		}
+
+		return (new MagicTableCache())->columnsVerified(key: $target->cacheKey) === true || $this->tableSync()->verifyColumns(target: $target) === true;
+	}//end isUsable()
+
+	/**
+	 * Use an existing table, recreate it when forced, or create it; called under the build lock.
+	 *
+	 * @param MagicTableTarget $target The table.
+	 * @param bool             $force  Whether an existing table is dropped and recreated.
+	 *
+	 * @return bool True when the table is ready to use.
+	 *
+	 * @throws Exception If table creation/update fails
+	 *
+	 * @spec openspec/specs/magic-table-columns/spec.md
+	 */
+	private function buildTable(MagicTableTarget $target, bool $force): bool {
 		if ($this->tableExistsForRegisterSchema(register: $target->register, schema: $target->schema) === true) {
 			if ($force === false) {
 				return $this->handleExistingTable(target: $target);
@@ -193,8 +227,47 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 			$this->magicMapper->invalidateTableCache(cacheKey: $target->cacheKey);
 		}
 
-		return $this->magicMapper->createTableForRegisterSchema(register: $target->register, schema: $target->schema);
-	}//end ensureTable()
+		return $this->createTable(target: $target);
+	}//end buildTable()
+
+	/**
+	 * Create the table, or use it when another process created it first.
+	 *
+	 * @param MagicTableTarget $target The table.
+	 *
+	 * @return bool True when the table is ready to use.
+	 *
+	 * @throws Exception If table creation fails for another reason
+	 */
+	private function createTable(MagicTableTarget $target): bool {
+		try {
+			return $this->magicMapper->createTableForRegisterSchema(register: $target->register, schema: $target->schema);
+		} catch (Exception $e) {
+			// Another process created it without the lock (an older node, or a
+			// platform without one): use the table it made.
+			if (MagicTableAlreadyExists::isCause(failure: $e) === false) {
+				throw $e;
+			}
+
+			$this->forgetTableState(target: $target);
+			return $this->handleExistingTable(target: $target);
+		}//end try
+	}//end createTable()
+
+	/**
+	 * Drop what this process remembers about the table, so the next check reads the database.
+	 *
+	 * @param MagicTableTarget $target The table, with its cache key.
+	 *
+	 * @return void
+	 */
+	private function forgetTableState(MagicTableTarget $target): void {
+		$this->magicMapper->invalidateTableCache(cacheKey: $target->cacheKey);
+		$this->magicMapper->invalidateTableMemos();
+		// The stored schema version lives in app config, which this process
+		// may have read before the request that built the table stored it.
+		$this->appConfig->clearCache();
+	}//end forgetTableState()
 
 	/**
 	 * Log a failed ensure and wrap the cause in an exception naming the register and schema.
@@ -229,11 +302,11 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 	private function handleExistingTable(MagicTableTarget $target): bool {
 		// Fast path: schema unchanged and columns already verified this process.
 		if ($this->magicMapper->hasRegisterSchemaChanged(register: $target->register, schema: $target->schema) === false) {
-			if (MagicMapper::isTableColumnsVerified(cacheKey: $target->cacheKey) === true) {
+			if ($this->tableSync()->isColumnsVerified(cacheKey: $target->cacheKey) === true) {
 				return true;
 			}
 
-			if ($this->verifyColumns(target: $target) === true) {
+			if ($this->tableSync()->verifyColumns(target: $target) === true) {
 				return true;
 			}
 		}
@@ -242,80 +315,6 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 		$result = $this->syncTableForRegisterSchema(register: $target->register, schema: $target->schema);
 		return $result['success'] ?? true;
 	}//end handleExistingTable()
-
-	/**
-	 * Sanity check: verify all schema columns exist and that object-typed
-	 * columns aren't still on the legacy JSONB storage type (issue #1720).
-	 *
-	 * Marks the table verified when nothing is missing or mistyped; otherwise
-	 * logs why a sync is forced.
-	 *
-	 * @param MagicTableTarget $target The table, with its name and cache key.
-	 *
-	 * @return bool True when the table's columns match its schema.
-	 */
-	private function verifyColumns(MagicTableTarget $target): bool {
-		$columns = [
-			'required' => $this->magicMapper->buildTableColumnsFromSchema(schema: $target->schema),
-			'current' => $this->magicMapper->getExistingTableColumns(tableName: $target->tableName),
-		];
-		// Compare on PHYSICAL column names: required columns are keyed by
-		// property name (camelCase) while the live table reports snake_case,
-		// so a raw array_diff_key() flags every camelCase property as missing
-		// and the forced sync below re-fires on every request forever.
-		$missingColumns = $this->magicMapper->findMissingColumns(currentColumns: $columns['current'], requiredColumns: $columns['required']);
-		$retypeColumns = $this->retypeColumns(tableName: $target->tableName, columns: $columns);
-		if (empty($missingColumns) === true && empty($retypeColumns) === true) {
-			MagicMapper::setTableColumnsVerified(cacheKey: $target->cacheKey);
-			return true;
-		}
-
-		$this->logForcedSync(tableName: $target->tableName, drift: ['missingColumns' => array_keys($missingColumns), 'retypeColumns' => $retypeColumns]);
-		return false;
-	}//end verifyColumns()
-
-	/**
-	 * The columns that need retyping, migrating relation columns to VARCHAR first.
-	 *
-	 * A property that BECOMES a relation stops holding a document and starts
-	 * holding a bare UUID, so its column must go from json to VARCHAR. Without
-	 * this the table stays broken forever after such an edit — every save is
-	 * rejected with "invalid input syntax for type json".
-	 *
-	 * @param string                                  $tableName Physical table name.
-	 * @param array{required: array, current: array} $columns   The schema's and the live table's columns.
-	 *
-	 * @return array The columns needing a retype.
-	 */
-	private function retypeColumns(string $tableName, array $columns): array {
-		$current = $columns['current'];
-		$required = $columns['required'];
-		$retypeColumns = $this->magicMapper->findJsonbColumnsNeedingRetype(currentColumns: $current, requiredColumns: $required);
-		$relationRetype = $this->magicMapper->findRelationColumnsNeedingRetype(currentColumns: $current, requiredColumns: $required);
-		if (empty($relationRetype) === false) {
-			$this->magicMapper->migrateRelationColumnsToVarchar(tableName: $tableName, columns: new MagicColumnDrift(current: $current, required: $required));
-			$retypeColumns = array_merge($retypeColumns, $relationRetype);
-		}
-
-		return $retypeColumns;
-	}//end retypeColumns()
-
-	/**
-	 * Warn that an unchanged schema version still has missing or mistyped columns.
-	 *
-	 * @param string $tableName Physical table name.
-	 * @param array  $drift     missingColumns and retypeColumns.
-	 *
-	 * @return void
-	 */
-	private function logForcedSync(string $tableName, array $drift): void {
-		$warnMsg = '[MagicTableHandler] Schema version unchanged';
-		$warnMsg .= ' but columns missing or need retype, forcing sync';
-		$this->sql->logger->warning(
-			message: $warnMsg,
-			context: ['file' => __FILE__, 'line' => __LINE__, 'tableName' => $tableName] + $drift
-		);
-	}//end logForcedSync()
 
 
 	/**
@@ -326,6 +325,7 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 	 *
 	 * @return string The table name for the register+schema combination
 	 */
+	#[\Override]
 	public function getTableNameForRegisterSchema(Register $register, Schema $schema): string {
 		$registerId = $register->getId();
 		$schemaId = $schema->getId();
@@ -343,7 +343,7 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 
 		// Cache the table name for this register+schema combination.
 		$cacheKey = $this->magicMapper->getCacheKey(registerId: $registerId, schemaId: $schemaId);
-		MagicMapper::setRegSchemaTableCache(key: $cacheKey, value: $tableName);
+		(new MagicTableCache())->rememberTableName(key: $cacheKey, value: $tableName);
 
 		return $tableName;
 	}//end getTableNameForRegisterSchema()
@@ -362,11 +362,12 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-magic-table-missing-metadata-columns-heals-itself-on-first-use-req-mth-001
 	 */
+	#[\Override]
 	public function existsTableForRegisterSchema(Register $register, Schema $schema): bool {
 		$cacheKey = $this->magicMapper->getCacheKey(registerId: $register->getId(), schemaId: $schema->getId());
 
 		// Check cache first (with timeout).
-		if ($this->hasFreshExistsCache(cacheKey: $cacheKey) === true) {
+		if ((new MagicTableCache())->existsWithin(key: $cacheKey, timeout: MagicMapper::TABLE_CACHE_TIMEOUT) === true) {
 			$this->ensureMetadataColumns(register: $register, schema: $schema);
 			return true;
 		}
@@ -377,34 +378,12 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 
 		if ($exists === true) {
 			// Cache positive result.
-			MagicMapper::setTableExistsCache(key: $cacheKey, value: time());
+			(new MagicTableCache())->markExists(key: $cacheKey, value: time());
 			$this->ensureMetadataColumns(register: $register, schema: $schema);
 		}
 
 		return $exists;
 	}//end existsTableForRegisterSchema()
-
-	/**
-	 * Whether the table-exists cache holds an unexpired entry; an expired one is removed.
-	 *
-	 * @param string $cacheKey Per-register+schema cache key.
-	 *
-	 * @return bool True when the cached answer may be used.
-	 */
-	private function hasFreshExistsCache(string $cacheKey): bool {
-		$cachedTime = MagicMapper::getTableExistsCache(key: $cacheKey);
-		if ($cachedTime === null) {
-			return false;
-		}
-
-		if ((time() - $cachedTime) < MagicMapper::TABLE_CACHE_TIMEOUT) {
-			return true;
-		}
-
-		// Cache expired, remove it.
-		MagicMapper::unsetTableExistsCache(key: $cacheKey);
-		return false;
-	}//end hasFreshExistsCache()
 
 	/**
 	 * Give an existing table any metadata column it lacks, before it is queried.
@@ -472,136 +451,21 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 		);
 
 		try {
-			return $this->syncTable(target: $target);
+			$exists = $this->tableExistsForRegisterSchema(register: $register, schema: $schema);
+			return $this->tableSync()->sync(target: $target, exists: $exists);
 		} catch (Exception $e) {
-			throw $this->loggedSyncFailure(target: $target, error: $e);
+			throw $this->tableSync()->loggedFailure(target: $target, error: $e);
 		}
 	}//end syncTableForRegisterSchema()
 
 	/**
-	 * Log a failed sync and hand the exception back to be rethrown unchanged.
+	 * The sync path of one table: create it, or bring its structure and indexes in line.
 	 *
-	 * @param MagicTableTarget $target The table.
-	 * @param Exception        $error  The failure.
-	 *
-	 * @return Exception The same exception.
+	 * @return MagicTableSync
 	 */
-	private function loggedSyncFailure(MagicTableTarget $target, Exception $error): Exception {
-		$this->sql->logger->error(
-			message: '[MagicTableHandler] Failed to update register+schema table',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'tableName' => $target->tableName,
-				'error' => $error->getMessage(),
-			]
-		);
-
-		return $error;
-	}//end loggedSyncFailure()
-
-	/**
-	 * Create the table when it does not exist, else bring its structure and indexes in line.
-	 *
-	 * @param MagicTableTarget $target The table, with its name and cache key.
-	 *
-	 * @return array Statistics about what was changed
-	 *
-	 * @throws Exception If table sync fails
-	 */
-	private function syncTable(MagicTableTarget $target): array {
-		if ($this->tableExistsForRegisterSchema(register: $target->register, schema: $target->schema) === false) {
-			return $this->createMissingTable(target: $target);
-		}
-
-		$this->sql->logger->info(
-			message: '[MagicTableHandler] Table exists, updating structure',
-			context: $target->logContext(file: __FILE__, line: __LINE__)
-		);
-
-		$result = $this->alterTable(tableName: $target->tableName, schema: $target->schema);
-		$this->magicMapper->updateTableIndexes(tableName: $target->tableName, register: $target->register, schema: $target->schema);
-		$this->markSynced(target: $target);
-		$this->logSynced(target: $target, stats: $result);
-
-		return $result;
-	}//end syncTable()
-
-	/**
-	 * Log a successful structure update.
-	 *
-	 * @param MagicTableTarget $target The table, with its cache key.
-	 * @param array            $stats  Statistics about what was changed.
-	 *
-	 * @return void
-	 */
-	private function logSynced(MagicTableTarget $target, array $stats): void {
-		$this->sql->logger->info(
-			message: '[MagicTableHandler] Successfully updated register+schema table',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'tableName' => $target->tableName,
-				'cacheKey' => $target->cacheKey,
-				'stats' => $stats,
-			]
-		);
-	}//end logSynced()
-
-	/**
-	 * Create a table that does not exist yet.
-	 *
-	 * @param MagicTableTarget $target The table.
-	 *
-	 * @return array Statistics: every column was added.
-	 */
-	private function createMissingTable(MagicTableTarget $target): array {
-		$this->sql->logger->info(
-			message: '[MagicTableHandler] Table does not exist, creating it',
-			context: $target->logContext(file: __FILE__, line: __LINE__)
-		);
-
-		$this->magicMapper->createTableForRegisterSchema(register: $target->register, schema: $target->schema);
-		$columns = new TableSyncColumns(required: $this->magicMapper->buildTableColumnsFromSchema(schema: $target->schema));
-		return $columns->createdStatistics();
-	}//end createMissingTable()
-
-	/**
-	 * Store the updated schema version and refresh the caches after a sync.
-	 *
-	 * @param MagicTableTarget $target The table, with its cache key.
-	 *
-	 * @return void
-	 */
-	private function markSynced(MagicTableTarget $target): void {
-		$this->magicMapper->storeRegisterSchemaVersion(register: $target->register, schema: $target->schema);
-		MagicMapper::setTableExistsCache(key: $target->cacheKey, value: time());
-
-		MagicMapper::setTableColumnsVerified(cacheKey: $target->cacheKey);
-	}//end markSynced()
-
-
-	/**
-	 * Bring an existing table's columns in line with its schema.
-	 *
-	 * @param string $tableName The magic table name
-	 * @param Schema $schema    The schema the table stores
-	 *
-	 * @return array Statistics about what was changed
-	 */
-	private function alterTable(string $tableName, Schema $schema): array {
-		$currentColumns = $this->magicMapper->getExistingTableColumns(tableName: $tableName);
-		$requiredColumns = $this->magicMapper->buildTableColumnsFromSchema(schema: $schema);
-		$changes = $this->magicMapper->updateTableStructure(
-			tableName: $tableName,
-			currentColumns: $currentColumns,
-			requiredColumns: $requiredColumns
-		);
-
-		$columns = new TableSyncColumns(required: $requiredColumns, changes: $changes);
-		return $columns->updatedStatistics(current: $currentColumns);
-	}//end alterTable()
-
+	private function tableSync(): MagicTableSync {
+		return new MagicTableSync(sql: $this->sql, magicMapper: $this->magicMapper, catalogue: $this->catalogue);
+	}//end tableSync()
 
 	/**
 	 * Clear all caches for MagicMapper
@@ -651,6 +515,7 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 	 */
 	private function clearAllCaches(): void {
 		MagicMapper::clearAllStaticCaches();
+		$this->catalogue?->bump();
 
 		$this->sql->logger->debug(message: '[MagicTableHandler] Cleared all MagicMapper caches', context: ['file' => __FILE__, 'line' => __LINE__]);
 	}//end clearAllCaches()
@@ -658,158 +523,61 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 	/**
 	 * Get all existing register+schema tables
 	 *
-	 * This method scans the database for all tables matching our naming pattern
-	 * and returns them as an array of register+schema combinations.
+	 * Scans the database for every table matching the magic naming pattern; see
+	 * MagicRegisterSchemaTables, which also pre-populates the table caches.
 	 *
 	 * @return (int|string)[][] Array of ['registerId' => int, 'schemaId' => int, 'tableName' => string].
 	 */
 	public function getExistingRegisterSchemaTables(): array {
-		try {
-			return $this->listRegisterSchemaTables();
-		} catch (Exception $e) {
-			$this->sql->logger->error(
-				message: '[MagicTableHandler] Failed to get existing register+schema tables',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'error' => $e->getMessage(),
-				]
-			);
-
-			return [];
-		}
+		return (new MagicRegisterSchemaTables(sql: $this->sql, magicMapper: $this->magicMapper))->all();
 	}//end getExistingRegisterSchemaTables()
-
-	/**
-	 * List the register+schema tables and log how many were found.
-	 *
-	 * @return (int|string)[][] Array of ['registerId' => int, 'schemaId' => int, 'tableName' => string].
-	 *
-	 * @throws Exception When the tables cannot be listed.
-	 */
-	private function listRegisterSchemaTables(): array {
-		$registerSchemaTables = $this->registerSchemaTablesIn(rows: $this->fetchMagicTableRows());
-
-		$this->sql->logger->info(
-			message: '[MagicTableHandler] Found existing register+schema tables',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'tableCount' => count($registerSchemaTables),
-			]
-		);
-
-		return $registerSchemaTables;
-	}//end listRegisterSchemaTables()
-
-	/**
-	 * List the database tables whose name starts with the magic table prefix.
-	 *
-	 * @return array The rows, each with a `tablename`.
-	 */
-	private function fetchMagicTableRows(): array {
-		// Use direct SQL to list tables (Nextcloud 32 compatible).
-		// NOTE: We use raw SQL here because pg_tables is a system table that should not be prefixed.
-		$searchPattern = self::DEFAULT_DB_PREFIX . MagicMapper::TABLE_PREFIX . '%';
-
-		$sql = "SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename LIKE ?";
-		$stmt = $this->sql->db->prepare($sql);
-		$stmt->execute([$searchPattern]);
-		return $stmt->fetchAll();
-	}//end fetchMagicTableRows()
-
-	/**
-	 * The register+schema tables among the listed rows, pre-populating the caches for each.
-	 *
-	 * @param array $rows The rows from fetchMagicTableRows().
-	 *
-	 * @return (int|string)[][] Array of ['registerId' => int, 'schemaId' => int, 'tableName' => string].
-	 */
-	private function registerSchemaTablesIn(array $rows): array {
-		$registerSchemaTables = [];
-		foreach ($rows as $row) {
-			$entry = $this->registerSchemaEntry(tableName: $row['tablename']);
-			if ($entry === null) {
-				continue;
-			}
-
-			$registerSchemaTables[] = $entry;
-
-			// Pre-populate cache while we're at it.
-			$cacheKey = $this->magicMapper->getCacheKey(registerId: $entry['registerId'], schemaId: $entry['schemaId']);
-			MagicMapper::setTableExistsCache(key: $cacheKey, value: time());
-			MagicMapper::setRegSchemaTableCache(key: $cacheKey, value: $entry['tableName']);
-		}
-
-		return $registerSchemaTables;
-	}//end registerSchemaTablesIn()
-
-	/**
-	 * The register and schema IDs a table name encodes, or null for any other table.
-	 *
-	 * @param string $tableName The full table name.
-	 *
-	 * @return array{registerId: int, schemaId: int, tableName: string}|null The entry, or null.
-	 */
-	private function registerSchemaEntry(string $tableName): array|null {
-		$fullPrefix = self::DEFAULT_DB_PREFIX . MagicMapper::TABLE_PREFIX;
-		if (str_starts_with($tableName, $fullPrefix) === false) {
-			return null;
-		}
-
-		// Extract register and schema IDs from table name. Expected format: {registerId}_{schemaId}.
-		$suffix = substr($tableName, strlen($fullPrefix));
-		if (preg_match('/^(\d+)_(\d+)$/', $suffix, $matches) !== 1) {
-			return null;
-		}
-
-		return ['registerId' => (int)$matches[1], 'schemaId' => (int)$matches[2], 'tableName' => $tableName];
-	}//end registerSchemaEntry()
 
 	/**
 	 * Check if MagicMapper is enabled for a register+schema combination
 	 *
-	 * @param Register $_register The register to check
-	 * @param Schema $schema The schema to check
+	 * Answers what the read and write paths use: the register's magic-mapping
+	 * configuration for this schema (by id or slug), or the global app flag.
+	 *
+	 * @param Register $register The register to check
+	 * @param Schema   $schema   The schema to check
 	 *
 	 * @return bool True if MagicMapper should be used for this register+schema
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $_register is for future per-register overrides; check uses schema config and global flag only
 	 */
-	public function isMagicMappingEnabled(Register $_register, Schema $schema): bool {
-		return $this->schemaOrGlobalMagicMapping(schema: $schema);
+	public function isMagicMappingEnabled(Register $register, Schema $schema): bool {
+		$schemaId = $schema->getId();
+		if ($schemaId !== null
+			&& $register->isMagicMappingEnabledForSchema(schemaId: (int) $schemaId, schemaSlug: $schema->getSlug()) === true
+		) {
+			return true;
+		}
+
+		return $this->globalMagicMapping();
 	}//end isMagicMappingEnabled()
 
 	/**
 	 * BACKWARD COMPATIBILITY: Check if MagicMapper is enabled for a schema only
 	 *
+	 * Magic mapping is configured per register, so without a register only the
+	 * global app flag can answer. A schema's own configuration never holds the
+	 * switch (Schema::setConfiguration does not keep a `magicMapping` key).
+	 *
 	 * @param Schema $schema The schema to check
 	 *
 	 * @deprecated Use isMagicMappingEnabled(Register, Schema) instead
 	 * @return bool True if MagicMapper should be used for this schema
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) kept for the deprecated signature
 	 */
 	public function isMagicMappingEnabledForSchema(Schema $schema): bool {
-		// For backward compatibility, just check schema config without register context.
-		return $this->schemaOrGlobalMagicMapping(schema: $schema);
+		return $this->globalMagicMapping();
 	}//end isMagicMappingEnabledForSchema()
 
 	/**
-	 * Whether the schema's configuration enables magic mapping, else whether it is enabled globally.
+	 * Whether magic mapping is enabled globally (app config `magic_mapping_enabled`).
 	 *
-	 * @param Schema $schema The schema to check
-	 *
-	 * @return bool True if MagicMapper should be used for this schema
+	 * @return bool True when the global flag is 'true'
 	 */
-	private function schemaOrGlobalMagicMapping(Schema $schema): bool {
-		// Enable magic mapping if explicitly enabled in schema config.
-		$configuration = $schema->getConfiguration();
-		if (is_array($configuration) === true && ($configuration['magicMapping'] ?? null) === true) {
-			return true;
-		}
-
-		// Check global configuration.
-		$globalEnabled = $this->appConfig->getValueString('openregister', 'magic_mapping_enabled', 'false');
-
-		return $globalEnabled === 'true';
-	}//end schemaOrGlobalMagicMapping()
+	private function globalMagicMapping(): bool {
+		return $this->appConfig->getValueString('openregister', 'magic_mapping_enabled', 'false') === 'true';
+	}//end globalMagicMapping()
 }//end class

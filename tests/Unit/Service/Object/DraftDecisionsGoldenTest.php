@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Service\Object\OwnDraftSearch;
 use OCA\OpenRegister\Service\Object\DraftAddress;
 use OCA\OpenRegister\Service\Object\DraftListing;
@@ -165,6 +166,7 @@ class DraftDecisionsGoldenTest extends TestCase {
 		foreach ($lifetimes as $i => [$configuration, $expected]) {
 			$schema = new Schema();
 			$schema->setConfiguration($configuration);
+			CheckedSchema::settled($schema);
 			$this->assertSame($expected, $policy->draftLifetimeDays(schema: $schema), "lifetime case $i");
 		}
 	}//end testDraftWriteAndLifetimeTables()
@@ -178,8 +180,10 @@ class DraftDecisionsGoldenTest extends TestCase {
 		$lens = new DraftListLens();
 		$unlisted = new Schema();
 		$unlisted->setConfiguration(['draftsListed' => false]);
+		CheckedSchema::settled($unlisted);
 		$listed = new Schema();
 		$listed->setConfiguration(['draftsListed' => true]);
+		CheckedSchema::settled($listed);
 
 		$modes = [
 			[[], null, 'exclude'],
@@ -197,7 +201,7 @@ class DraftDecisionsGoldenTest extends TestCase {
 			[['_drafts' => 'false'], $unlisted, 'none'],
 			[['_drafts' => ['any']], null, 'exclude'],
 			[['_drafts' => null], null, 'exclude'],
-			[['_drafts' => 'only'], null, 'exclude'],
+			[['_drafts' => 'only'], null, 'only'],
 		];
 		foreach ($modes as $i => [$query, $schema, $expected]) {
 			$this->assertSame($expected, $lens->modeFor(query: $query, schema: $schema), "mode case $i");

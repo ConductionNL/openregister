@@ -27,7 +27,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 
 declare(strict_types=1);
@@ -73,7 +73,7 @@ use OCP\AppFramework\Db\Entity;
  *
  * @psalm-suppress PropertyNotSetInConstructor $id is set by Nextcloud's Entity base class
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  *   (Scenario: No provider installed, queue mode)
  */
 class HandoffQueueEntry extends Entity implements JsonSerializable {
@@ -218,7 +218,7 @@ class HandoffQueueEntry extends Entity implements JsonSerializable {
 	 * @return void
 	 */
 	public function __construct() {
-		foreach (HandoffQueueEntryFieldTypes::TYPES as $fieldName => $type) {
+		foreach (HandoffQueueEntryFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 
@@ -230,9 +230,10 @@ class HandoffQueueEntry extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string, mixed> The serialized entry.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: Handoff REST surface)
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$json = (new TypedFieldsJson())->pick(values: get_object_vars($this), names: array_diff(array_keys($this->getFieldTypes()), ['mappingHash']));
 		$json['created'] = $this->created->format('c');

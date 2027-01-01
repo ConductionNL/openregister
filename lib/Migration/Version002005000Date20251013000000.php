@@ -35,8 +35,22 @@ use OCP\Migration\SimpleMigrationStep;
  * @author   Conduction <info@conduction.nl>
  * @license  EUPL-1.2 https://opensource.org/licenses/EUPL-1.2
  * @link     https://www.conduction.nl
+ *
+ * @spec openspec/specs/production-observability/spec.md
  */
 class Version002005000Date20251013000000 extends SimpleMigrationStep {
+	/**
+	 * The file that describes the metrics table, which tracks operational metrics.
+	 *
+	 * `metric_type` is what happened (for example file_processed, embedding_generated or
+	 * search_executed), `entity_type` what it happened to (file, object, search), with the entity id
+	 * when there is one, the user who triggered it, success or failure, the duration in milliseconds,
+	 * metadata as JSON and the error message of a failure.
+	 *
+	 * @var string
+	 */
+	private const TABLE_FILE = __DIR__ . '/metrics-table.json';
+
 	/**
 	 * Create metrics table for performance and usage tracking.
 	 *
@@ -46,8 +60,9 @@ class Version002005000Date20251013000000 extends SimpleMigrationStep {
 	 *
 	 * @return null|ISchemaWrapper Modified schema or null
 	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
@@ -55,125 +70,10 @@ class Version002005000Date20251013000000 extends SimpleMigrationStep {
 
 		$schema = $schemaClosure();
 
-		// Create openregister_metrics table for tracking operational metrics.
 		if ($schema->hasTable('openregister_metrics') === false) {
-			$table = $schema->createTable('openregister_metrics');
-
-			// Primary key.
-			$table->addColumn(
-				'id',
-				'bigint',
-				[
-					'autoincrement' => true,
-					'notnull' => true,
-					'length' => 20,
-				]
-			);
-
-			// Metric type (e.g., 'file_processed', 'embedding_generated', 'search_executed').
-			$table->addColumn(
-				'metric_type',
-				'string',
-				[
-					'notnull' => true,
-					'length' => 64,
-				]
-			);
-
-			// Entity type (e.g., 'file', 'object', 'search').
-			$table->addColumn(
-				'entity_type',
-				'string',
-				[
-					'notnull' => false,
-					'length' => 32,
-					'default' => null,
-				]
-			);
-
-			// Entity ID (if applicable).
-			$table->addColumn(
-				'entity_id',
-				'string',
-				[
-					'notnull' => false,
-					'length' => 64,
-					'default' => null,
-				]
-			);
-
-			// User who triggered the action.
-			$table->addColumn(
-				'user_id',
-				'string',
-				[
-					'notnull' => false,
-					'length' => 64,
-					'default' => null,
-				]
-			);
-
-			// Success or failure.
-			$table->addColumn(
-				'status',
-				'string',
-				[
-					'notnull' => true,
-					'length' => 20,
-					'default' => 'success',
-				]
-			);
-
-			// Duration in milliseconds.
-			$table->addColumn(
-				'duration_ms',
-				'integer',
-				[
-					'notnull' => false,
-					'default' => null,
-				]
-			);
-
-			// Additional metadata (JSON).
-			$table->addColumn(
-				'metadata',
-				'text',
-				[
-					'notnull' => false,
-					'default' => null,
-				]
-			);
-
-			// Error message (if failed).
-			$table->addColumn(
-				'error_message',
-				'text',
-				[
-					'notnull' => false,
-					'default' => null,
-				]
-			);
-
-			// Timestamp.
-			$table->addColumn(
-				'created_at',
-				'bigint',
-				[
-					'notnull' => true,
-				]
-			);
-
-			// Set primary key.
-			$table->setPrimaryKey(['id']);
-
-			// Add indexes for common queries.
-			$table->addIndex(['metric_type'], 'idx_metrics_type');
-			$table->addIndex(['entity_type'], 'idx_metrics_entity_type');
-			$table->addIndex(['status'], 'idx_metrics_status');
-			$table->addIndex(['created_at'], 'idx_metrics_created');
-			$table->addIndex(['metric_type', 'created_at'], 'idx_metrics_type_created');
-			$table->addIndex(['entity_type', 'created_at'], 'idx_metrics_entity_created');
-		}//end if
+			$table = (new MigrationData())->read(file: self::TABLE_FILE);
+			(new TableBlueprint(columns: $table['columns'], indexes: $table['indexes']))->createIn(schema: $schema, tableName: 'openregister_metrics');
+		}
 
 		return $schema;
 	}//end changeSchema()
@@ -187,6 +87,7 @@ class Version002005000Date20251013000000 extends SimpleMigrationStep {
 	 *
 	 * @return null Modified schema or null
 	 */
+	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		return null;
 	}//end postSchemaChange()

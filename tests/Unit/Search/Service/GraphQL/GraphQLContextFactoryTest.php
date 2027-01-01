@@ -21,7 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\GraphQL;
 
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\AuditReaderInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -30,8 +30,8 @@ use OCA\OpenRegister\Search\Service\GraphQL\GraphQLAccessServices;
 use OCA\OpenRegister\Search\Service\GraphQL\GraphQLContextFactory;
 use OCA\OpenRegister\Search\Service\GraphQL\GraphQLDataServices;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -60,9 +60,9 @@ final class GraphQLContextFactoryTest extends TestCase {
 		$catalog->expects($this->once())->method('registers')->willReturn($registers);
 		$catalog->expects($this->once())->method('schemas')->willReturn($schemas);
 
-		$permissions = $this->createMock(PermissionHandlerInterface::class);
-		$propertyRbac = $this->createMock(PropertyRbacHandlerInterface::class);
-		$audit = $this->createMock(AuditTrailMapperInterface::class);
+		$permissions = $this->createMock(ObjectAccessInterface::class);
+		$propertyRbac = $this->createMock(PropertyAccessInterface::class);
+		$audit = $this->createMock(AuditReaderInterface::class);
 		$request = $this->createMock(IRequest::class);
 		$generator = $this->createMock(SchemaGenerator::class);
 
@@ -109,9 +109,9 @@ final class GraphQLContextFactoryTest extends TestCase {
 		$factory = new GraphQLContextFactory(
 			data: new GraphQLDataServices(objectService: $this->createMock(ObjectOperationsInterface::class), catalog: $catalog),
 			access: new GraphQLAccessServices(
-				permissionHandler: $this->createMock(PermissionHandlerInterface::class),
-				propertyRbac: $this->createMock(PropertyRbacHandlerInterface::class),
-				auditTrailMapper: $this->createMock(AuditTrailMapperInterface::class),
+				permissionHandler: $this->createMock(ObjectAccessInterface::class),
+				propertyRbac: $this->createMock(PropertyAccessInterface::class),
+				auditTrailMapper: $this->createMock(AuditReaderInterface::class),
 			),
 			request: $this->createMock(IRequest::class),
 		);

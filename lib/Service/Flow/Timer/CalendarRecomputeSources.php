@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/calendar-change-recomputes-timers/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 
 declare(strict_types=1);
@@ -26,21 +26,21 @@ namespace OCA\OpenRegister\Service\Flow\Timer;
 /**
  * The calendar collaborators CalendarRecompute recomputes a timer with.
  *
- * @spec openspec/changes/calendar-change-recomputes-timers/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 final class CalendarRecomputeSources {
 	/**
 	 * Bundle the collaborators.
 	 *
 	 * @param CalendarDependency     $dependency The one dependency question.
-	 * @param WorkingCalendarService $calendars  The resolver.
+	 * @param WorkingCalendarServiceInterface $calendars  The resolver.
 	 * @param SlaCalculatorInterface $calculator The engine.
 	 *
-	 * @spec openspec/changes/calendar-change-recomputes-timers/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function __construct(
 		public readonly CalendarDependency $dependency,
-		public readonly WorkingCalendarService $calendars,
+		public readonly WorkingCalendarServiceInterface $calendars,
 		public readonly SlaCalculatorInterface $calculator,
 	) {
 	}//end __construct()

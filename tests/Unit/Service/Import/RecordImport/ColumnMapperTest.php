@@ -12,7 +12,7 @@
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+ * @spec openspec/specs/widget-record-import/spec.md
  */
 
 declare(strict_types=1);
@@ -24,13 +24,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Import\RecordImport;
 
 use OCA\OpenRegister\Service\Import\RecordImport\ColumnMapper;
 use OCA\OpenRegister\Service\Import\RecordImport\UnconfirmedMappingException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Import\RecordImport\ColumnMapper
- * @covers \OCA\OpenRegister\Service\Import\RecordImport\ConfirmedMapping
- * @covers \OCA\OpenRegister\Service\Import\RecordImport\UnconfirmedMappingException
- */
+#[CoversClass(\OCA\OpenRegister\Service\Import\RecordImport\ColumnMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Import\RecordImport\ConfirmedMapping::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Import\RecordImport\UnconfirmedMappingException::class)]
 class ColumnMapperTest extends TestCase {
 
 	private const PROPERTIES = ['reference', 'streetName', 'houseNumber', 'city'];

@@ -21,7 +21,7 @@ namespace OCA\OpenRegister\Search\Service;
 
 use OCA\OpenRegister\Db\AuditTrail\AuditStatisticsScope;
 use Exception;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\AuditReaderInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -33,11 +33,11 @@ class DashboardAuditReads {
 	/**
 	 * Constructor.
 	 *
-	 * @param AuditTrailMapperInterface $auditTrailMapper Audit trail mapper.
-	 * @param LoggerInterface           $logger           Logger.
+	 * @param AuditReaderInterface $auditTrailMapper The audit trail read roles (Core port).
+	 * @param LoggerInterface      $logger           Logger.
 	 */
 	public function __construct(
-		private readonly AuditTrailMapperInterface $auditTrailMapper,
+		private readonly AuditReaderInterface $auditTrailMapper,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()

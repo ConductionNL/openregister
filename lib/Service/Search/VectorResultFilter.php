@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/search-file-text-and-vector-facade
+ * @spec openspec/specs/vector-embeddings/spec.md
  */
 
 declare(strict_types=1);
@@ -27,6 +27,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ReadableFileHitsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\StoredViewQueriesInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Service\WriteCause;
 use OCP\IUserSession;
 use Throwable;
 
@@ -38,7 +39,7 @@ use Throwable;
  * caller. A hit of any other type is dropped: unknown means unreadable. Each
  * distinct entity is checked once per call, however many chunks of it rank.
  *
- * @spec openspec/changes/search-file-text-and-vector-facade
+ * @spec openspec/specs/vector-embeddings/spec.md
  */
 class VectorResultFilter {
 
@@ -71,17 +72,28 @@ class VectorResultFilter {
 	 *
 	 * @return array<int, array<string, mixed>> The readable hits.
 	 *
-	 * @spec openspec/changes/search-file-text-and-vector-facade
+	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
 	public function readable(array $results): array {
 		if ($results === [] || $this->userSession->getUser() === null) {
 			return [];
 		}
 
+		return $this->readableOf(results: $results);
+	}//end readable()
+
+	/**
+	 * The results the signed-in user may read, one verdict per entity.
+	 *
+	 * @param array<int, array<string, mixed>> $results The search results.
+	 *
+	 * @return array<int, array<string, mixed>> The readable results, in order.
+	 */
+	private function readableOf(array $results): array {
 		$verdicts = [];
 		$readable = [];
 		foreach ($results as $result) {
-			$key = ($result['entity_type'] ?? '') . ':' . (string)($result['entity_id'] ?? '');
+			$key = self::entityKey(result: $result);
 			if (array_key_exists($key, $verdicts) === false) {
 				$verdicts[$key] = $this->mayRead(result: $result);
 			}
@@ -92,7 +104,18 @@ class VectorResultFilter {
 		}
 
 		return $readable;
-	}//end readable()
+	}//end readableOf()
+
+	/**
+	 * The `<entity_type>:<entity_id>` key a result's read verdict is cached under.
+	 *
+	 * @param array<string, mixed> $result The search result.
+	 *
+	 * @return string The key.
+	 */
+	private static function entityKey(array $result): string {
+		return ($result['entity_type'] ?? '') . ':' . (string)($result['entity_id'] ?? '');
+	}//end entityKey()
 
 	/**
 	 * Narrow object hits to the registers and schemas of the given views.
@@ -106,7 +129,7 @@ class VectorResultFilter {
 	 *
 	 * @return array<int, array<string, mixed>> The hits inside the views.
 	 *
-	 * @spec openspec/changes/search-file-text-and-vector-facade
+	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
 	public function inViews(array $results, array $viewIds): array {
 		if ($viewIds === []) {
@@ -154,23 +177,35 @@ class VectorResultFilter {
 	 */
 	private function mayReadObject(int|string $id, array $metadata): bool {
 		try {
-			$object = $this->objects->find(
+			// A permission check on a search hit is a lookup, not a person opening the object.
+			$object = (new WriteCause())->asLookup(fn () => $this->objects->find(
 				id: $id,
-				options: new ObjectFindOptions(
-					register: $this->scalarOf(value: $metadata['register'] ?? null),
-					schema: $this->scalarOf(value: $metadata['schema'] ?? null),
-					render: false,
-					audit: false
-				),
+				options: $this->findOptionsOf(metadata: $metadata),
 				_rbac: true,
 				_multitenancy: true
-			);
+			));
 		} catch (Throwable $e) {
 			return false;
 		}
 
 		return $object instanceof ObjectEntity;
 	}//end mayReadObject()
+
+	/**
+	 * The find options for a hit: its register and schema when the metadata names them, no render, no audit.
+	 *
+	 * @param array<string, mixed> $metadata The hit's metadata.
+	 *
+	 * @return ObjectFindOptions The options.
+	 */
+	private function findOptionsOf(array $metadata): ObjectFindOptions {
+		return new ObjectFindOptions(
+			register: $this->scalarOf(value: $metadata['register'] ?? null),
+			schema: $this->scalarOf(value: $metadata['schema'] ?? null),
+			render: false,
+			audit: false
+		);
+	}//end findOptionsOf()
 
 	/**
 	 * The registers and schemas of each usable view.
@@ -187,20 +222,35 @@ class VectorResultFilter {
 
 		$scopes = [];
 		foreach ($viewIds as $viewId) {
-			try {
-				$query = ($this->views->usableQueryOf(viewId: $viewId, owner: $uid) ?? []);
-			} catch (Throwable $e) {
-				continue;
+			$scope = $this->viewScope(viewId: $viewId, uid: $uid);
+			if ($scope !== null) {
+				$scopes[] = $scope;
 			}
-
-			$scopes[] = [
-				'registers' => $this->idList(value: $query['registers'] ?? []),
-				'schemas' => $this->idList(value: $query['schemas'] ?? []),
-			];
 		}
 
 		return $scopes;
 	}//end viewScopes()
+
+	/**
+	 * The registers and schemas of one view the caller may use, or null when it cannot be read.
+	 *
+	 * @param int|string $viewId The view id.
+	 * @param string     $uid    The caller's uid.
+	 *
+	 * @return array{registers: string[], schemas: string[]}|null The scope, or null.
+	 */
+	private function viewScope(int|string $viewId, string $uid): ?array {
+		try {
+			$query = ($this->views->usableQueryOf(viewId: $viewId, owner: $uid) ?? []);
+		} catch (Throwable $e) {
+			return null;
+		}
+
+		return [
+			'registers' => $this->idList(value: $query['registers'] ?? []),
+			'schemas' => $this->idList(value: $query['schemas'] ?? []),
+		];
+	}//end viewScope()
 
 	/**
 	 * Whether a hit's register and schema fall inside one of the scopes.
@@ -217,15 +267,27 @@ class VectorResultFilter {
 		$schema = (string)($this->scalarOf(value: $metadata['schema'] ?? null) ?? '');
 
 		foreach ($scopes as $scope) {
-			$registerFits = ($scope['registers'] === [] || in_array($register, $scope['registers'], true) === true);
-			$schemaFits = ($scope['schemas'] === [] || in_array($schema, $scope['schemas'], true) === true);
-			if ($registerFits === true && $schemaFits === true) {
+			if (self::allows(allowed: $scope['registers'], value: $register) === true
+				&& self::allows(allowed: $scope['schemas'], value: $schema) === true
+			) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end insideAnyScope()
+
+	/**
+	 * Whether a scope's list allows a value: an empty list allows every value.
+	 *
+	 * @param string[] $allowed The scope's ids.
+	 * @param string   $value   The id.
+	 *
+	 * @return bool
+	 */
+	private static function allows(array $allowed, string $value): bool {
+		return $allowed === [] || in_array($value, $allowed, true) === true;
+	}//end allows()
 
 	/**
 	 * A hit's metadata as an array.
@@ -272,11 +334,22 @@ class VectorResultFilter {
 
 		$ids = [];
 		foreach ($value as $id) {
-			if (is_int($id) === true || (is_string($id) === true && $id !== '')) {
+			if (self::isId(value: $id) === true) {
 				$ids[] = (string)$id;
 			}
 		}
 
 		return $ids;
 	}//end idList()
+
+	/**
+	 * Whether a value is an id: an int or a non-empty string.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	private static function isId(mixed $value): bool {
+		return is_int($value) === true || (is_string($value) === true && $value !== '');
+	}//end isId()
 }//end class

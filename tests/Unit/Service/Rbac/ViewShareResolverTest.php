@@ -36,10 +36,10 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Rbac;
+namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Service\Rbac\ShareTargetLookup;
-use OCA\OpenRegister\Service\Rbac\ViewerReach;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach;
 use OCA\OpenRegister\Service\Rbac\ViewShareResolver;
 use PHPUnit\Framework\TestCase;
 
@@ -364,7 +364,7 @@ class ViewShareResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-10-30-saved-view-user-shares/tasks.md#task-1
+	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
 	public function testAUserShareGrantsItsModeToThatUserOnly(): void {
 		$view = $this->view(['sharedWith' => [['user' => 'fatma', 'mode' => 'read'], ['user' => 'joris', 'mode' => 'write']]]);
@@ -381,7 +381,7 @@ class ViewShareResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-10-30-saved-view-user-shares/tasks.md#task-1
+	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
 	public function testTheWidestOfAUserAndAGroupShareWins(): void {
 		$view = $this->view(['sharedWith' => [['user' => 'fatma', 'mode' => 'read'], ['group' => 'vth', 'mode' => 'write']]]);
@@ -395,7 +395,7 @@ class ViewShareResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-10-30-saved-view-user-shares/tasks.md#task-2
+	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
 	public function testAUserShareIsValidated(): void {
 		$groups = static fn (string $gid): bool => ($gid === 'vth');
@@ -409,4 +409,33 @@ class ViewShareResolverTest extends TestCase {
 		$this->assertSame(['share.no-group'], $codes($this->resolver->validateShares([['mode' => 'read']], new ShareTargetLookup($groups, $users))));
 		$this->assertSame(['share.unknown-user'], $codes($this->resolver->validateShares([['user' => 'fatma', 'mode' => 'read']], new ShareTargetLookup($groups))));
 	}//end testAUserShareIsValidated()
+
+	/**
+	 * An update compares each field by value: absent and empty text, truthy and
+	 * true flags, reordered shares and reordered query keys are no change.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md
+	 */
+	public function testChangedFieldsComparesEachFieldByValue(): void {
+		$view = [
+			'name'       => 'Open cases',
+			'isPublic'   => true,
+			'sharedWith' => [['group' => 'vth', 'mode' => 'read'], ['user' => 'fatma', 'mode' => 'write']],
+			'query'      => ['a' => 1, 'b' => 2],
+		];
+
+		$same = [
+			'name'        => 'Open cases',
+			'description' => null,
+			'isPublic'    => 1,
+			'sharedWith'  => [['user' => 'fatma', 'mode' => 'write'], ['group' => 'vth', 'mode' => 'read']],
+			'query'       => ['b' => 2, 'a' => 1],
+		];
+		$this->assertSame(expected: [], actual: $this->resolver->changedFields(update: $same, view: $view));
+
+		$changed = ['name' => 'Closed cases', 'isPublic' => false, 'isDefault' => true, 'query' => ['a' => 2, 'b' => 2]];
+		$this->assertSame(expected: $changed, actual: $this->resolver->changedFields(update: $changed, view: $view));
+	}//end testChangedFieldsComparesEachFieldByValue()
 }//end class

@@ -53,10 +53,30 @@ class CacheHandlerNameWarmupGoldenTest extends TestCase {
 	private array $calls = [];
 
 	/**
+	 * Filtered schema preloads asked of the schema mapper.
+	 *
+	 * @var array<int, array<int, int>>
+	 */
+	private array $preloaded = [];
+
+	/**
 	 * Every scenario matches the recorded golden.
 	 *
 	 * @return void
 	 */
+	/**
+	 * The magic-table warm-up reads every register schema in one preload before it walks them.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-reading-many-schemas-by-id-loads-them-in-one-query
+	 *
+	 * @return void
+	 */
+	public function testTheMagicTableWarmupPreloadsTheRegisterSchemasOnce(): void {
+		$this->handler(['findAll' => [], 'rows' => [], 'brokenSecondRegister' => true])->warmupNameCache();
+
+		$this->assertSame([[5]], $this->preloaded);
+	}
+
 	public function testScenariosMatchTheGolden(): void {
 		$actual = [];
 		foreach ($this->scenarios() as $name => $scenario) {
@@ -118,6 +138,17 @@ class CacheHandlerNameWarmupGoldenTest extends TestCase {
 			},
 			'preload failure' => fn () => $this->handler(['findMultiple' => new RuntimeException('down')])->preloadObjects([self::UUID_A, self::UUID_B]),
 			'preload in a register' => fn () => $this->handler(['acrossMagic' => [$a], 'findMultiple' => [$b]])->preloadObjects([self::UUID_A, self::UUID_B], 7),
+			'preload in the target schemas' => fn () => $this->handler(setup: ['acrossMagic' => [$a, $b]])->preloadObjects(
+				identifiers: [self::UUID_A, self::UUID_B],
+				registerId: 7,
+				schemaIds: [66]
+			),
+			'preload in the target schemas, the rest in the register, then everywhere' => fn () => $this->handler(
+				setup: ['acrossMagicSequence' => [[$a], [$b]], 'findMultiple' => []]
+			)->preloadObjects(identifiers: [self::UUID_A, self::UUID_B, self::UUID_C], registerId: 7, schemaIds: [66, 67]),
+			'preload with no target schemas reads the register' => fn () => $this->handler(
+				setup: ['acrossMagic' => [$a], 'findMultiple' => [$b]]
+			)->preloadObjects(identifiers: [self::UUID_A, self::UUID_B], registerId: 7, schemaIds: []),
 		];
 	}
 
@@ -153,7 +184,7 @@ class CacheHandlerNameWarmupGoldenTest extends TestCase {
 				$handler = $this->handler(['findAll' => $objects, 'noMagic' => true, 'readable' => [self::UUID_A]]);
 				$first = $handler->getAllObjectNames();
 				$second = $handler->getAllObjectNames();
-				$forced = $handler->getAllObjectNames(true);
+				$forced = $handler->getAllObjectNamesAfterWarmup();
 				return [$first, $second, $forced, $handler->getStats()['name_warmups']];
 			},
 		];
@@ -286,8 +317,13 @@ class CacheHandlerNameWarmupGoldenTest extends TestCase {
 			$record('findMultiple', $ids);
 			return self::answer($setup['findMultiple'] ?? []);
 		});
-		$mapper->method('findMultipleAcrossAllMagicTables')->willReturnCallback(function (array $uuids, mixed ...$rest) use ($setup, $record) {
+		$sequence = ($setup['acrossMagicSequence'] ?? null);
+		$mapper->method('findMultipleAcrossAllMagicTables')->willReturnCallback(function (array $uuids, mixed ...$rest) use ($setup, $record, &$sequence) {
 			$record('acrossMagic', $uuids, $rest);
+			if ($sequence !== null) {
+				return self::answer(value: array_shift($sequence) ?? []);
+			}
+
 			return self::answer($setup['acrossMagic'] ?? []);
 		});
 		$mapper->method('findAllListed')->willReturnCallback(fn () => self::answer($setup['findAll'] ?? []));
@@ -448,6 +484,9 @@ class CacheHandlerNameWarmupGoldenTest extends TestCase {
 		$schema = new Schema();
 		$schema->setSlug('person');
 		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->method('preloadFiltered')->willReturnCallback(function (array $ids): void {
+			$this->preloaded[] = $ids;
+		});
 		$schemas->method('find')->willReturnCallback(fn () => self::answer(($setup['schemaMissing'] ?? false) ? new RuntimeException('gone') : $schema));
 
 		$logger = $this->createMock(LoggerInterface::class);

@@ -22,28 +22,28 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Controller\Support;
 
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
+use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
 use OCA\OpenRegister\Notifications\Service\Timeline\ReferenceService;
 use Psr\Log\LoggerInterface;
 
 /**
  * Services of the timeline entries API.
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 final class TimelineEntriesVisibility {
 	/**
 	 * Bundle the services.
 	 *
 	 * @param ReferenceService          $references What an entry points at.
-	 * @param TimelineVisibilityService $visibility The internal or public flag and who may set it.
+	 * @param TimelineVisibilityServiceInterface $visibility The internal or public flag and who may set it.
 	 * @param LoggerInterface           $logger     Logger.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function __construct(
 		public readonly ReferenceService $references,
-		public readonly TimelineVisibilityService $visibility,
+		public readonly TimelineVisibilityServiceInterface $visibility,
 		public readonly LoggerInterface $logger,
 	) {
 	}//end __construct()

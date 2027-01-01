@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use OCA\OpenRegister\Kernel\Contracts\Configuration\SeedOutcomeInterface;
  *
  * STATUS_SUCCESS ("nothing failed") is inherited from SeedOutcomeInterface.
  *
- * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 final class SeedReport implements SeedOutcomeInterface {
 
@@ -55,37 +55,12 @@ final class SeedReport implements SeedOutcomeInterface {
 	public const STATUS_FAILED = 'failed';
 
 	/**
-	 * A file the import wrote from.
-	 */
-	public const FILE_IMPORTED = 'imported';
-
-	/**
-	 * A file whose content the import already holds.
-	 */
-	public const FILE_UNCHANGED = 'unchanged';
-
-	/**
-	 * A file refused before it was read: outside the directory or too large.
-	 */
-	public const FILE_REFUSED = 'refused';
-
-	/**
-	 * A file whose import failed as a whole, or partly.
-	 */
-	public const FILE_FAILED = 'failed';
-
-	/**
-	 * The entity kinds a file reports on.
-	 */
-	public const KINDS = ['registers', 'schemas', 'objects'];
-
-	/**
 	 * Build a report.
 	 *
 	 * @param string                           $directory The seed directory as configured.
 	 * @param string                           $digest    The SHA-256 over the directory's file names and contents ('' when it could not be read).
 	 * @param string                           $moment    When the run happened, ISO 8601.
-	 * @param list<array<string, mixed>>       $files     One entry per file, from {@see fileFromResult()}, {@see refusedFile()} or {@see failedFile()}.
+	 * @param list<array<string, mixed>>       $files     One entry per file, from {@see SeedFileEntry}.
 	 * @param list<string>                     $problems  What kept the whole directory from being read.
 	 */
 	public function __construct(
@@ -98,104 +73,13 @@ final class SeedReport implements SeedOutcomeInterface {
 	}//end __construct()
 
 	/**
-	 * The file entry for an import result.
-	 *
-	 * @param string               $file   The file name.
-	 * @param array<string, mixed> $result What the import returned.
-	 *
-	 * @return array<string, mixed> The file entry.
-	 *
-	 * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
-	 */
-	public static function fileFromResult(string $file, array $result): array {
-		$failures = [];
-		foreach (($result['failed']['schemas'] ?? []) as $schema) {
-			// A schema rejected for lacking a slug is named by its key in the file.
-			$name = (string)($schema['slug'] ?? '');
-			if ($name === '') {
-				$name = (string)($schema['key'] ?? '');
-			}
-
-			$failures[] = self::failure(file: $file, entity: 'schema', slug: $name, reason: (string)($schema['error'] ?? ''));
-		}
-
-		foreach (($result['failed']['objects'] ?? []) as $object) {
-			$failures[] = self::failure(file: $file, entity: 'object', slug: (string)($object['slug'] ?? ''), reason: (string)($object['error'] ?? ''));
-		}
-
-		$failedRegisters = (int)($result['skipped']['registers'] ?? 0);
-		if ($failedRegisters > 0) {
-			$failures[] = self::failure(
-				file: $file,
-				entity: 'register',
-				slug: '',
-				reason: $failedRegisters . ' register(s) could not be imported; the log names them'
-			);
-		}
-
-		$failedSchemas  = max(count($result['failed']['schemas'] ?? []), (int)($result['skipped']['schemas'] ?? 0));
-		$failedObjects  = count($result['failed']['objects'] ?? []);
-		$skippedObjects = (int)($result['unchanged']['objects'] ?? 0) + max(0, (int)($result['skipped']['objects'] ?? 0) - $failedObjects);
-
-		$counts = [
-			'registers' => ['imported' => count($result['registers'] ?? []), 'skipped' => 0, 'failed' => $failedRegisters],
-			'schemas'   => ['imported' => count($result['schemas'] ?? []), 'skipped' => 0, 'failed' => $failedSchemas],
-			'objects'   => ['imported' => count($result['objects'] ?? []), 'skipped' => $skippedObjects, 'failed' => $failedObjects],
-		];
-
-		return [
-			'file'     => $file,
-			'status'   => self::fileStatus(counts: $counts),
-			'counts'   => $counts,
-			'failures' => $failures,
-		];
-	}//end fileFromResult()
-
-	/**
-	 * The entry for a file refused before it was read.
-	 *
-	 * @param string $file   The file name.
-	 * @param string $reason Why it was refused.
-	 *
-	 * @return array<string, mixed> The file entry.
-	 *
-	 * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
-	 */
-	public static function refusedFile(string $file, string $reason): array {
-		return [
-			'file'     => $file,
-			'status'   => self::FILE_REFUSED,
-			'counts'   => self::zeroCounts(),
-			'failures' => [self::failure(file: $file, entity: 'file', slug: '', reason: $reason)],
-		];
-	}//end refusedFile()
-
-	/**
-	 * The entry for a file whose import failed as a whole.
-	 *
-	 * @param string $file   The file name.
-	 * @param string $reason Why it failed.
-	 *
-	 * @return array<string, mixed> The file entry.
-	 *
-	 * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
-	 */
-	public static function failedFile(string $file, string $reason): array {
-		return [
-			'file'     => $file,
-			'status'   => self::FILE_FAILED,
-			'counts'   => self::zeroCounts(),
-			'failures' => [self::failure(file: $file, entity: 'file', slug: '', reason: $reason)],
-		];
-	}//end failedFile()
-
-	/**
 	 * The run's status: success, partial or failed.
 	 *
 	 * @return string One of the STATUS_ constants.
 	 *
-	 * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function status(): string {
 		if ($this->problems !== []) {
 			return self::STATUS_FAILED;
@@ -217,8 +101,9 @@ final class SeedReport implements SeedOutcomeInterface {
 	 *
 	 * @return list<array{file: string, entity: string, slug: string, reason: string}>
 	 *
-	 * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function failures(): array {
 		$failures = [];
 		foreach ($this->files as $file) {
@@ -237,12 +122,12 @@ final class SeedReport implements SeedOutcomeInterface {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function total(string $column): int {
 		$total = 0;
 		foreach ($this->files as $file) {
-			foreach (self::KINDS as $kind) {
+			foreach (SeedFileEntry::KINDS as $kind) {
 				$total += (int)($file['counts'][$kind][$column] ?? 0);
 			}
 		}
@@ -255,7 +140,7 @@ final class SeedReport implements SeedOutcomeInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function toArray(): array {
 		return [
@@ -278,8 +163,9 @@ final class SeedReport implements SeedOutcomeInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function summary(): string {
 		$line = sprintf(
 			'Seed %s: %d file(s), %d imported, %d skipped, %d failure(s)',
@@ -315,58 +201,4 @@ final class SeedReport implements SeedOutcomeInterface {
 
 		return $files;
 	}//end fileFailures()
-
-	/**
-	 * A file's status from its counts.
-	 *
-	 * @param array<string, array{imported: int, skipped: int, failed: int}> $counts The counts.
-	 *
-	 * @return string One of the FILE_ constants.
-	 */
-	private static function fileStatus(array $counts): string {
-		$imported = 0;
-		$failed   = 0;
-		foreach ($counts as $count) {
-			$imported += $count['imported'];
-			$failed   += $count['failed'];
-		}
-
-		if ($failed > 0) {
-			return self::FILE_FAILED;
-		}
-
-		if ($imported > 0) {
-			return self::FILE_IMPORTED;
-		}
-
-		return self::FILE_UNCHANGED;
-	}//end fileStatus()
-
-	/**
-	 * Counts of zero for every kind.
-	 *
-	 * @return array<string, array{imported: int, skipped: int, failed: int}>
-	 */
-	private static function zeroCounts(): array {
-		$counts = [];
-		foreach (self::KINDS as $kind) {
-			$counts[$kind] = ['imported' => 0, 'skipped' => 0, 'failed' => 0];
-		}
-
-		return $counts;
-	}//end zeroCounts()
-
-	/**
-	 * One named failure.
-	 *
-	 * @param string $file   The file.
-	 * @param string $entity `register`, `schema`, `object` or `file`.
-	 * @param string $slug   The entity's slug, '' when it has none or is a file.
-	 * @param string $reason Why it failed.
-	 *
-	 * @return array{file: string, entity: string, slug: string, reason: string}
-	 */
-	private static function failure(string $file, string $entity, string $slug, string $reason): array {
-		return ['file' => $file, 'entity' => $entity, 'slug' => $slug, 'reason' => $reason];
-	}//end failure()
 }//end class

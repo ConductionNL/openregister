@@ -28,7 +28,6 @@ use OCA\OpenRegister\Db\FlowStateMapper;
 use OCA\OpenRegister\Db\FlowVersion;
 use OCA\OpenRegister\Service\Flow\EventCatalogService;
 use OCA\OpenRegister\Service\Flow\FlowAccess;
-use OCA\OpenRegister\Service\Rbac\CallerContext;
 use OCA\OpenRegister\Service\Flow\FlowAdoptionRefused;
 use OCA\OpenRegister\Service\Flow\FlowLifecycleRefused;
 use OCA\OpenRegister\Service\Flow\FlowNodePreflight;
@@ -38,6 +37,7 @@ use OCA\OpenRegister\Service\Flow\FlowVersionService;
 use OCA\OpenRegister\Service\OpenRegisterActionAuthService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\FlowControllerFactory;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
@@ -101,7 +101,7 @@ class FlowControllerLifecycleAccessGoldenTest extends TestCase {
 			$this->createMock(FlowStateMapper::class),
 			$this->createMock(FlowNodePreflight::class),
 			$this->flows,
-			new FlowAccess(new CallerContext($session, $this->createMock(IGroupManager::class)), $auth),
+			new FlowAccess($session, $this->createMock(IGroupManager::class), $auth),
 			$this->versions
 		);
 	}
@@ -269,6 +269,31 @@ class FlowControllerLifecycleAccessGoldenTest extends TestCase {
 		$this->assertSame(401, $anonymous->getStatus());
 		$this->assertSame(403, $noRight->getStatus());
 		$this->assertSame(['error' => sprintf('You do not have the "%s" right.', $right)], $noRight->getData());
+	}
+
+	/**
+	 * A reader without the edit right exports; a caller without the read right gets the read endpoint's own refusal.
+	 *
+	 * @spec openspec/specs/flow-bpmn-interchange/spec.md#scenario-export-requires-only-read-access
+	 */
+	public function testAReaderExportsAndANonReaderGetsTheSameRefusalAsTheRead(): void {
+		$flow = $this->flow();
+		$flow->setName('Melding');
+		$flow->setNodes([['id' => 'start', 'name' => 'Start', 'type' => 'openregister.trigger-manual']]);
+		$flow->setEdges([]);
+		$this->flows->method('find')->with('f1')->willReturn($flow);
+
+		$export = $this->controller('bob', ['flow.read'])->exportBpmn(id: 'f1');
+
+		$this->assertInstanceOf(DataDownloadResponse::class, $export);
+		$this->assertSame(200, $export->getStatus());
+		$this->assertNotContains('flow.update', $this->asked, 'exporting must not ask for the edit right');
+
+		$editor   = $this->controller('carol', ['flow.update']);
+		$refused  = $editor->exportBpmn(id: 'f1');
+		$readRefusal = $editor->show(id: 'f1');
+		$this->assertSame(403, $refused->getStatus());
+		$this->assertSame([$readRefusal->getStatus(), $readRefusal->getData()], [$refused->getStatus(), $refused->getData()]);
 	}
 
 	public function testExportOfUnknownFlowAndRunOutcomes(): void {

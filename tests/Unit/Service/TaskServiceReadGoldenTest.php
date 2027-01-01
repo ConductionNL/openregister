@@ -14,6 +14,9 @@ use OCA\OpenRegister\Service\TaskService;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -25,13 +28,14 @@ use RuntimeException;
  * fixtures/task-service-read-golden.json. Set UPDATE_GOLDEN=1 to rewrite it.
  * Every date carries an explicit UTC value so the record does not depend on the
  * PHP timezone setting.
- *
- * @covers \OCA\OpenRegister\Service\TaskService
- * @uses \OCA\OpenRegister\Kernel\Contracts\TaskLocation
- * @uses \OCA\OpenRegister\Service\TaskVtodoDocument
- * @uses \OCA\OpenRegister\Service\Task\VtodoCalendarLocator
- * @uses \OCA\OpenRegister\Service\Task\VtodoReader
  */
+#[CoversClass(\OCA\OpenRegister\Service\TaskService::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\TaskLocation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TaskVtodoDocument::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\VtodoCalendarLocator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\VtodoReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskListDirectory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskTargetResolver::class)]
 class TaskServiceReadGoldenTest extends TestCase {
 
 	/**
@@ -172,13 +176,13 @@ class TaskServiceReadGoldenTest extends TestCase {
 	}//end parseScenarios()
 
 	/**
-	 * @dataProvider objectScenarios
 	 *
 	 * @param string $uuid The object.
 	 * @param array  $opt  Options.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('objectScenarios')]
 	public function testTasksForObject(string $uuid, array $opt): void {
 		$this->calls = [];
 		try {
@@ -192,12 +196,12 @@ class TaskServiceReadGoldenTest extends TestCase {
 	}//end testTasksForObject()
 
 	/**
-	 * @dataProvider parseScenarios
 	 *
 	 * @param string $ics The calendar data.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('parseScenarios')]
 	public function testVtodoToArray(string $ics): void {
 		$actual = (new ReflectionMethod(TaskService::class, 'vtodoToArray'))->invoke($this->service([]), $ics, new TaskLocation(calendarId: '5', uri: 'x.ics'));
 		$this->assertGolden(['return' => $actual]);

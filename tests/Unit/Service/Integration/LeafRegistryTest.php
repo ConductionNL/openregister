@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-provider-registration/spec.md
+ * @spec openspec/specs/leaf-provider-registration/spec.md
  */
 
 declare(strict_types=1);
@@ -545,6 +545,38 @@ class LeafRegistryTest extends TestCase {
 	}//end testAnnouncedLeafReachesCatalogue()
 
 	/**
+	 * Hermiq's leaf, built in the flat form, is registered and equals the value-object form.
+	 *
+	 * @spec openspec/specs/leaf-provider-registration/spec.md#scenario-an-apps-leaf-registers-through-the-flat-form
+	 *
+	 * @return void
+	 */
+	public function testAFlatFormLeafIsRegisteredAsItsValueObjectForm(): void {
+		$surfaces = ['user-dashboard', 'app-dashboard', 'detail-page', 'single-entity'];
+		$kinds    = [LeafDescriptor::KIND_RENDER_SURFACE, LeafDescriptor::KIND_AGENT_RUNNER];
+		$registry = $this->makeRegistry(
+			listeners: [
+				static function (RegisterLeafProvidersEvent $event) use ($surfaces, $kinds): void {
+					$event->registerLeaf(
+						new LeafDescriptor(id: 'agent', label: 'Agent', icon: 'Creation', kinds: $kinds, requiredApp: 'hermiq', group: 'workflow', surfaces: $surfaces)
+					);
+				},
+			]
+		);
+
+		$expected = new LeafDescriptor(
+			identity: new LeafIdentity(id: 'agent', label: 'Agent', icon: 'Creation', group: 'workflow'),
+			kinds: $kinds,
+			availability: new LeafAvailability(requiredApp: 'hermiq'),
+			rendering: new LeafRendering(surfaces: $surfaces),
+		);
+		$registered = array_values(array: $registry->getDescriptors());
+		$ids        = array_map(callback: static fn (LeafDescriptor $leaf): string => $leaf->getId(), array: $registered);
+		$this->assertSame(expected: ['agent'], actual: $ids);
+		$this->assertSame(expected: $expected->toArray(), actual: $registered[0]->toArray());
+	}//end testAFlatFormLeafIsRegisteredAsItsValueObjectForm()
+
+	/**
 	 * A data-provider leaf lands on the shared IntegrationRegistry and is
 	 * reachable through the lazy loader hook.
 	 *
@@ -585,6 +617,8 @@ class LeafRegistryTest extends TestCase {
 
 	/**
 	 * A throwing listener is swallowed; leaves registered before it survive.
+	 *
+	 * @spec openspec/specs/leaf-provider-registration/spec.md#scenario-a-throwing-listener-does-not-break-discovery
 	 *
 	 * @return void
 	 */
@@ -726,17 +760,24 @@ class LeafRegistryTest extends TestCase {
 	}//end testRenderOnlyLeafNeedsNoProvider()
 
 	/**
-	 * Duplicate id: first registration wins (ADR-013).
+	 * Duplicate id: first registration wins and the second is logged (ADR-013).
+	 *
+	 * @spec openspec/specs/leaf-discovery-parity/spec.md#scenario-the-second-registration-of-an-id-is-ignored
 	 *
 	 * @return void
 	 */
 	public function testDuplicateIdFirstWins(): void {
-		$registry = $this->makeRegistry([
-			function (RegisterLeafProvidersEvent $event) {
-				$event->registerLeaf(new LeafDescriptor(identity: new LeafIdentity(id: 'dupe', label: 'First', icon: 'Cube'), kinds: [LeafDescriptor::KIND_RENDER_SURFACE]));
-				$event->registerLeaf(new LeafDescriptor(identity: new LeafIdentity(id: 'dupe', label: 'Second', icon: 'Cube'), kinds: [LeafDescriptor::KIND_RENDER_SURFACE]));
-			},
-		]);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with($this->stringContains('duplicate leaf id "dupe"'));
+		$registry = $this->makeRegistry(
+			[
+				function (RegisterLeafProvidersEvent $event) {
+					$event->registerLeaf(new LeafDescriptor(identity: new LeafIdentity(id: 'dupe', label: 'First', icon: 'Cube'), kinds: [LeafDescriptor::KIND_RENDER_SURFACE]));
+					$event->registerLeaf(new LeafDescriptor(identity: new LeafIdentity(id: 'dupe', label: 'Second', icon: 'Cube'), kinds: [LeafDescriptor::KIND_RENDER_SURFACE]));
+				},
+			],
+			logger: $logger
+		);
 
 		$descriptors = $registry->getDescriptors();
 		$this->assertCount(1, $descriptors);
@@ -747,6 +788,8 @@ class LeafRegistryTest extends TestCase {
 	 * Namespaced ids do not collide.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/leaf-discovery-parity/spec.md#requirement-duplicate-leaf-ids-follow-first-wins
 	 */
 	public function testNamespacedIdsDoNotCollide(): void {
 		$registry = $this->makeRegistry([
@@ -805,6 +848,8 @@ class LeafRegistryTest extends TestCase {
 
 	/**
 	 * A read-only app-local leaf lets create() throw while list() still works.
+	 *
+	 * @spec openspec/specs/leaf-data-providers/spec.md#scenario-a-read-only-data-leaf-refuses-writes-cleanly
 	 *
 	 * @return void
 	 */
@@ -888,6 +933,8 @@ class LeafRegistryTest extends TestCase {
 	 * A leaf whose required app is disabled reports unusable.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/leaf-discovery-parity/spec.md#requirement-registered-leaves-are-discoverable-without-loading-their-js
 	 */
 	public function testLeafWithDisabledRequiredAppReportsUnusable(): void {
 		$appManager = $this->createMock(IAppManager::class);
@@ -928,6 +975,8 @@ class LeafRegistryTest extends TestCase {
 	/**
 	 * Render-and-read boundary (ADR-066): the IntegrationProvider contract
 	 * exposes list + linked-item CRUD only — no business-action verb.
+	 *
+	 * @spec openspec/specs/leaf-data-providers/spec.md#scenario-the-provider-contract-exposes-no-command-path
 	 *
 	 * @return void
 	 */

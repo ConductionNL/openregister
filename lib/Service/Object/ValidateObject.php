@@ -32,7 +32,6 @@
 namespace OCA\OpenRegister\Service\Object;
 
 use Exception;
-use GuzzleHttp\Client;
 use GuzzleHttp\Exception\GuzzleException;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectSearchInterface;
 use OCA\OpenRegister\Db\ObjectHandling;
@@ -90,52 +89,6 @@ class ValidateObject implements ValidateObjectInterface {
 	 * @var string
 	 */
 	private const UUID_REFERENCE_PATTERN = '^([a-z]+-)?([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{32}|[0-9]+)$';
-
-	/**
-	 * OpenRegister keywords that are not JSON Schema and are removed before validation.
-	 *
-	 * @var array<int, string>
-	 */
-	private const METADATA_KEYWORDS = [
-		'cascadeDelete',
-		'objectConfiguration',
-		'inversedBy',
-		'mappedBy',
-		'targetEntity',
-		'fetch',
-		'indexBy',
-		'orphanRemoval',
-		'joinColumns',
-		'inverseJoinColumns',
-		'joinTable',
-		'uniqueConstraints',
-		'indexes',
-		'options',
-		'computed',
-		'calculation',
-	];
-
-	/**
-	 * Custom OpenRegister types and the JSON Schema type they validate as. File references are
-	 * integer file ids, data URIs or null; a calendar range is an object, an image a URL or an
-	 * object; the others are stored as strings.
-	 *
-	 * @var array<string, string|array<int, string>>
-	 */
-	private const CUSTOM_TYPE_MAP = [
-		'file' => ['integer', 'string', 'null'],
-		'datetime' => 'string',
-		'date' => 'string',
-		'time' => 'string',
-		'uuid' => 'string',
-		'url' => 'string',
-		'email' => 'string',
-		'phone' => 'string',
-		'color' => 'string',
-		'recurrence' => 'string',
-		'calendar-range' => 'object',
-		'image-url' => ['string', 'object'],
-	];
 
 	/**
 	 * Request-scoped memoized validator instance.
@@ -205,6 +158,7 @@ class ValidateObject implements ValidateObjectInterface {
 	 *
 	 * @return array<int, array{property: string, attempted: mixed, stored: mixed, message: string}>
 	 */
+	#[\Override]
 	public function validateReadOnlyConstraints(WriteConstraintCheck $check, Schema $schema): array {
 		if ($check->hasStored() === false) {
 			return [];
@@ -237,8 +191,9 @@ class ValidateObject implements ValidateObjectInterface {
 	 *
 	 * @return array<int, array{property: string, attempted: mixed, stored: mixed, message: string}>
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function validateImmutableConstraints(WriteConstraintCheck $check, Schema $schema): array {
 		if ($check->hasStored() === false) {
 			return [];
@@ -275,13 +230,10 @@ class ValidateObject implements ValidateObjectInterface {
 	 *
 	 * @return array The property definitions.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private static function declaredProperties(Schema $schema): array {
 		$properties = $schema->getProperties();
-		if (is_array($properties) === false) {
-			return [];
-		}
 
 		return $properties;
 	}//end validateImmutableConstraints()
@@ -292,6 +244,13 @@ class ValidateObject implements ValidateObjectInterface {
 	 * @var NotSuppliedHandler|null
 	 */
 	private ?NotSuppliedHandler $notSuppliedHandler = null;
+
+	/**
+	 * Fetches schemas at external URIs behind the outbound URL guard; constructed on first use.
+	 *
+	 * @var ExternalSchemaFetcher|null
+	 */
+	private ?ExternalSchemaFetcher $schemaFetcher = null;
 
 	/**
 	 * Constructor for ValidateObject
@@ -1019,7 +978,7 @@ class ValidateObject implements ValidateObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function stripMetadataKeywords(object $schema): void {
-		foreach (self::METADATA_KEYWORDS as $keyword) {
+		foreach (self::keywords(key: 'metadataKeywords') as $keyword) {
 			if (($schema->$keyword ?? null) !== null) {
 				unset($schema->$keyword);
 			}
@@ -1123,12 +1082,13 @@ class ValidateObject implements ValidateObjectInterface {
 	 */
 	private function transformCustomTypeToJsonSchemaType(object $propertySchema): object {
 		$type = ($propertySchema->type ?? null);
-		if (is_string($type) === true && isset(self::CUSTOM_TYPE_MAP[$type]) === true) {
-			$propertySchema->type = self::CUSTOM_TYPE_MAP[$type];
+		$customTypes = self::keywords(key: 'customTypes');
+		if (is_string($type) === true && isset($customTypes[$type]) === true) {
+			$propertySchema->type = $customTypes[$type];
 		}
 
 		if (is_array($type) === true) {
-			$propertySchema->type = array_map(static fn ($t) => self::CUSTOM_TYPE_MAP[$t] ?? $t, $type);
+			$propertySchema->type = array_map(static fn ($t) => $customTypes[$t] ?? $t, $type);
 		}
 
 		return $propertySchema;
@@ -1241,38 +1201,28 @@ class ValidateObject implements ValidateObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private static function asRelationReferenceItems(object $itemsSchema): object {
-		// Transform to accept both UUID strings and objects with id field.
-		// Remove all object-specific properties.
-		unset($itemsSchema->properties, $itemsSchema->required, $itemsSchema->{'$ref'});
-
-		// UUID pattern for string validation.
-		$uuidPattern = self::UUID_REFERENCE_PATTERN;
-
-		// Accept either a UUID string or an object with an id field.
-		// This allows flexibility in how related objects are submitted.
-		unset($itemsSchema->type);
-		$itemsSchema->oneOf = [
-			(object)[
-				'type' => 'string',
-				'pattern' => $uuidPattern,
-				'description' => 'UUID reference to a related object',
-			],
-			(object)[
-				'type' => 'object',
-				'description' => 'Object with id field referencing a related object',
-				'properties' => (object)[
-					'id' => (object)[
-						'type' => 'string',
-						'pattern' => $uuidPattern,
-					],
-				],
-				'required' => ['id'],
-				'additionalProperties' => true,
-			],
-		];
+		// Accept either a UUID string or an object with an id field, so related objects can be
+		// submitted either way; every object-specific keyword goes.
+		unset($itemsSchema->properties, $itemsSchema->required, $itemsSchema->{'$ref'}, $itemsSchema->type);
+		$itemsSchema->oneOf       = [self::uuidReference(), self::idObjectReference()];
 		$itemsSchema->description = 'UUID reference or object with id field';
 		return $itemsSchema;
 	}//end asRelationReferenceItems()
+
+	/**
+	 * The schema of an object whose `id` references a related object; other fields are allowed.
+	 *
+	 * @return object The schema.
+	 */
+	private static function idObjectReference(): object {
+		return (object)[
+			'type' => 'object',
+			'description' => 'Object with id field referencing a related object',
+			'properties' => (object)['id' => (object)['type' => 'string', 'pattern' => self::UUID_REFERENCE_PATTERN]],
+			'required' => ['id'],
+			'additionalProperties' => true,
+		];
+	}//end idObjectReference()
 
 	/**
 	 * The `handling` of an items schema's objectConfiguration, given as an array or an object.
@@ -1361,6 +1311,7 @@ class ValidateObject implements ValidateObjectInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-check-validates-every-object-against-its-real-schema-without-writing-req-exs-004
 	 */
+	#[\Override]
 	public function validateWithPlannedAccounts(array $object, PlannedAccountsCheck $check): ValidationResult {
 		$this->plannedUsers = array_values(array_filter($check->plannedUsers, 'is_string'));
 		try {
@@ -1384,6 +1335,7 @@ class ValidateObject implements ValidateObjectInterface {
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 * @spec openspec/specs/objects-crud/spec.md
 	 */
+	#[\Override]
 	public function validateObject(
 		array $object,
 		Schema|int|string|null $schema = null,
@@ -1691,7 +1643,7 @@ class ValidateObject implements ValidateObjectInterface {
 			return '';
 		}
 
-		return $schema->getSlug();
+		return (string) $schema->getSlug();
 	}//end slugOf()
 
 	/**
@@ -2053,6 +2005,8 @@ class ValidateObject implements ValidateObjectInterface {
 	 * a DATETIME column and reads emit RFC 3339.
 	 *
 	 * @return array<string, object> The resolvers by format.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FormatFactory::customStringFormats is a stateless factory
 	 */
 	private function customFormats(): array {
 		return FormatFactory::customStringFormats(
@@ -2076,15 +2030,17 @@ class ValidateObject implements ValidateObjectInterface {
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
+	#[\Override]
 	public function resolveSchema(Uri $uri): string {
 		$local = ($this->schemas->urlGenerator->getBaseUrl() === $uri->scheme().'://'.$uri->host());
 		$path  = ($uri->path() ?? '');
 
 		if ($local === true && str_contains($path, '/api/schemas') === true) {
 			$exploded = explode('/', $path);
+			// Stays global: the JSON-schema loader is handed only the $ref URI, with no register in scope.
 			$schema   = $this->schemas->schemaMapper->find(end($exploded));
 
-			return json_encode($schema->getSchemaObject($this->schemas->urlGenerator));
+			return json_encode($schema->getSchemaObject($this->schemas->urlGenerator), JSON_THROW_ON_ERROR);
 		}
 
 		if ($local === true && str_contains($path, '/api/files/schema') === true) {
@@ -2105,7 +2061,8 @@ class ValidateObject implements ValidateObjectInterface {
 		$properties = ['id' => 'integer', 'name' => 'string', 'path' => 'string', 'mimetype' => 'string', 'size' => 'integer'];
 
 		return json_encode(
-			(object)['type' => 'object', 'properties' => (object)array_map(static fn (string $type): object => (object)['type' => $type], $properties)]
+			(object)['type' => 'object', 'properties' => (object)array_map(static fn (string $type): object => (object)['type' => $type], $properties)],
+			JSON_THROW_ON_ERROR
 		);
 	}//end fileSchema()
 
@@ -2117,16 +2074,31 @@ class ValidateObject implements ValidateObjectInterface {
 	 * @return string The schema, empty when not allowed.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) Uri::fromParts is standard GuzzleHttp\Psr7 pattern
+	 *
+	 * @spec openspec/specs/object-validation/spec.md
 	 */
 	private function externalSchema(Uri $uri): string {
 		if ($this->schemas->config->getValueBool('openregister', 'allowExternalSchemas') !== true) {
 			return '';
 		}
 
-		$client = new Client();
+		$url = (string) \GuzzleHttp\Psr7\Uri::fromParts($uri->components());
 
-		return $client->get(\GuzzleHttp\Psr7\Uri::fromParts($uri->components()))->getBody()->getContents();
+		return $this->externalFetcher()->fetch(url: $url);
 	}//end externalSchema()
+
+	/**
+	 * The guarded fetcher for external schemas, constructed on first use.
+	 *
+	 * @return ExternalSchemaFetcher The fetcher.
+	 */
+	private function externalFetcher(): ExternalSchemaFetcher {
+		if ($this->schemaFetcher === null) {
+			$this->schemaFetcher = new ExternalSchemaFetcher();
+		}
+
+		return $this->schemaFetcher;
+	}//end externalFetcher()
 
 	/**
 	 * Removes query parameters from a reference string.
@@ -2159,8 +2131,9 @@ class ValidateObject implements ValidateObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 * @spec openspec/specs/objects-crud/spec.md
 	 */
+	#[\Override]
 	public function generateErrorMessage(ValidationResult $result): string {
-		return (new ValidationErrorMessages())->forResult(result: $result);
+		return (new ValidationErrorMessages(language: $this->lookups->preferredLanguage()))->forResult(result: $result);
 	}//end generateErrorMessage()
 
 	/**
@@ -2171,21 +2144,55 @@ class ValidateObject implements ValidateObjectInterface {
 	 * @return JSONResponse JSON error response with validation errors and 400 status code.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-failed-rule-returns-the-declared-message-in-the-request-language
 	 */
+	#[\Override]
 	public function handleValidationException(ValidationException|CustomValidationException $exception): JSONResponse {
 		if ($exception instanceof ValidationException === false) {
 			return self::validationFailedResponse(errors: array_values($exception->getErrors()));
 		}
 
+		$identity = self::entryIdentity(exception: $exception);
+
+		return self::validationFailedResponse(
+			errors: [[
+				'property' => $identity['property'],
+				'keyword' => $identity['keyword'],
+				'message' => $exception->getMessage(),
+				'errors' => self::formattedErrors(exception: $exception),
+			]]
+		);
+	}//end handleValidationException()
+
+	/**
+	 * The property and keyword the error entry of an exception names.
+	 *
+	 * The keyword and property come from the error the message was built from,
+	 * so an entry carrying a declared message still says which rule failed.
+	 * An exception thrown with a message alone (readOnly enforcement is one)
+	 * names neither.
+	 *
+	 * @param ValidationException $exception The exception.
+	 *
+	 * @return array{keyword: string|null, property: string|null} The keyword and property.
+	 *
+	 * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-failed-rule-returns-the-declared-message-in-the-request-language
+	 */
+	private static function entryIdentity(ValidationException $exception): array {
 		$property = null;
 		if (method_exists($exception, 'getProperty') === true) {
 			$property = $exception->getProperty();
 		}
 
-		return self::validationFailedResponse(
-			errors: [['property' => $property, 'message' => $exception->getMessage(), 'errors' => self::formattedErrors(exception: $exception)]]
-		);
-	}//end handleValidationException()
+		$error = $exception->getErrors();
+		if ($error === null) {
+			return ['keyword' => null, 'property' => $property];
+		}
+
+		$identity = (new ErrorEntryIdentity())->of(error: $error);
+
+		return ['keyword' => $identity['keyword'], 'property' => ($property ?? $identity['property'])];
+	}//end entryIdentity()
 
 	/**
 	 * The formatted Opis errors of an exception.
@@ -2244,7 +2251,7 @@ class ValidateObject implements ValidateObjectInterface {
 		$unique  = self::uniqueFilters(object: $object, uniqueFields: $uniqueFields);
 		$filters = $scope->countFilters(object: $object, uniqueFilters: $unique);
 		// Counted as a system operation, so a property read or reveal rule cannot refuse the filter and count 0.
-		$existing = SystemOperationContext::run(
+		$existing = (new SystemOperationContext())->run(
 			function () use ($scope, $unique, $filters, $schema): int {
 				$count = $this->lookups->objectMapper->countAll(_filters: $filters, schema: $schema);
 				if ($count === 0 && $scope->countsOrganisationlessSeparately() === true) {
@@ -2305,4 +2312,25 @@ class ValidateObject implements ValidateObjectInterface {
 			errors: [$errorName => "The identifying fields ({$fieldNames}) are not unique. Found duplicate values: {$fieldValues}"]
 		);
 	}//end validateUniqueFields()
+
+	/**
+	 * One table of validation-keywords.json beside this class, read once per process:
+	 * metadataKeywords (OpenRegister keywords that are not JSON Schema and are removed
+	 * before validation) or customTypes (custom OpenRegister types and the JSON Schema
+	 * type they validate as: file references are integer file ids, data URIs or null;
+	 * a calendar range is an object, an image a URL or an object; the others are
+	 * stored as strings).
+	 *
+	 * @param string $key The table's name.
+	 *
+	 * @return array<int|string, string|array<int, string>> The keywords, or custom type => JSON Schema type.
+	 */
+	private static function keywords(string $key): array {
+		static $tables = null;
+		if ($tables === null) {
+			$tables = json_decode((string) file_get_contents(__DIR__ . '/validation-keywords.json'), true, 4, JSON_THROW_ON_ERROR);
+		}
+
+		return $tables[$key];
+	}//end keywords()
 }//end class

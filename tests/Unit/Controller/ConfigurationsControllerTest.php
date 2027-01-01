@@ -52,7 +52,7 @@ class ConfigurationsControllerTest extends TestCase {
 
 	public function testIndexSuccess(): void {
 		$this->request->method('getParams')->willReturn([]);
-		$this->configurationMapper->method('findAll')->willReturn([]);
+		$this->configurationMapper->method('findListing')->willReturn([]);
 
 		$result = $this->controller->index();
 
@@ -61,7 +61,7 @@ class ConfigurationsControllerTest extends TestCase {
 	}
 
 	public function testShowSuccess(): void {
-		$config = $this->createMock(\OCA\OpenRegister\Db\Configuration::class);
+		$config = new \OCA\OpenRegister\Db\Configuration();
 		$this->configurationMapper->method('find')->willReturn($config);
 
 		$result = $this->controller->show(1);
@@ -82,7 +82,7 @@ class ConfigurationsControllerTest extends TestCase {
 		$this->request->method('getParams')->willReturn([
 			'title' => 'Test',
 		]);
-		$config = $this->createMock(\OCA\OpenRegister\Db\Configuration::class);
+		$config = new \OCA\OpenRegister\Db\Configuration();
 		$this->configurationMapper->method('createFromArray')->willReturn($config);
 
 		$result = $this->controller->create();
@@ -94,7 +94,7 @@ class ConfigurationsControllerTest extends TestCase {
 		$this->request->method('getParams')->willReturn([
 			'title' => 'Test',
 		]);
-		$config = $this->createMock(\OCA\OpenRegister\Db\Configuration::class);
+		$config = new \OCA\OpenRegister\Db\Configuration();
 		$this->configurationMapper
 			->expects($this->once())
 			->method('createFromArray')
@@ -118,7 +118,7 @@ class ConfigurationsControllerTest extends TestCase {
 
 	public function testUpdateSuccess(): void {
 		$this->request->method('getParams')->willReturn(['title' => 'Updated']);
-		$config = $this->createMock(\OCA\OpenRegister\Db\Configuration::class);
+		$config = new \OCA\OpenRegister\Db\Configuration();
 		$this->configurationMapper->method('updateFromArray')->willReturn($config);
 
 		$result = $this->controller->update(1);
@@ -134,7 +134,7 @@ class ConfigurationsControllerTest extends TestCase {
 			'created' => '2020-01-01',
 			'title' => 'Updated',
 		]);
-		$config = $this->createMock(\OCA\OpenRegister\Db\Configuration::class);
+		$config = new \OCA\OpenRegister\Db\Configuration();
 		$this->configurationMapper
 			->expects($this->once())
 			->method('updateFromArray')
@@ -152,7 +152,7 @@ class ConfigurationsControllerTest extends TestCase {
 
 	public function testPatchDelegatesToUpdate(): void {
 		$this->request->method('getParams')->willReturn(['title' => 'Patched']);
-		$config = $this->createMock(\OCA\OpenRegister\Db\Configuration::class);
+		$config = new \OCA\OpenRegister\Db\Configuration();
 		$this->configurationMapper->method('updateFromArray')->willReturn($config);
 
 		$result = $this->controller->patch(1);
@@ -161,7 +161,7 @@ class ConfigurationsControllerTest extends TestCase {
 	}
 
 	public function testDestroySuccess(): void {
-		$config = $this->createMock(\OCA\OpenRegister\Db\Configuration::class);
+		$config = new \OCA\OpenRegister\Db\Configuration();
 		$this->configurationMapper->method('find')->willReturn($config);
 
 		$result = $this->controller->destroy(1);
@@ -185,7 +185,7 @@ class ConfigurationsControllerTest extends TestCase {
 			'title' => 'GH Config',
 			'sourceType' => 'github',
 		]);
-		$config = $this->createMock(\OCA\OpenRegister\Db\Configuration::class);
+		$config = new \OCA\OpenRegister\Db\Configuration();
 		$this->configurationMapper
 			->expects($this->once())
 			->method('createFromArray')
@@ -204,7 +204,7 @@ class ConfigurationsControllerTest extends TestCase {
 			'title' => 'Manual Config',
 			'sourceType' => 'manual',
 		]);
-		$config = $this->createMock(\OCA\OpenRegister\Db\Configuration::class);
+		$config = new \OCA\OpenRegister\Db\Configuration();
 		$this->configurationMapper
 			->expects($this->once())
 			->method('createFromArray')
@@ -224,7 +224,7 @@ class ConfigurationsControllerTest extends TestCase {
 			'title' => 'Unknown Config',
 			'sourceType' => 'exotic',
 		]);
-		$config = $this->createMock(\OCA\OpenRegister\Db\Configuration::class);
+		$config = new \OCA\OpenRegister\Db\Configuration();
 		$this->configurationMapper
 			->expects($this->once())
 			->method('createFromArray')
@@ -244,7 +244,7 @@ class ConfigurationsControllerTest extends TestCase {
 			'data' => 'also-ignored',
 			'title' => 'Kept',
 		]);
-		$config = $this->createMock(\OCA\OpenRegister\Db\Configuration::class);
+		$config = new \OCA\OpenRegister\Db\Configuration();
 		$this->configurationMapper
 			->expects($this->once())
 			->method('createFromArray')
@@ -265,7 +265,7 @@ class ConfigurationsControllerTest extends TestCase {
 			'title' => 'URL Config',
 			'sourceType' => 'url',
 		]);
-		$config = $this->createMock(\OCA\OpenRegister\Db\Configuration::class);
+		$config = new \OCA\OpenRegister\Db\Configuration();
 		$this->configurationMapper
 			->expects($this->once())
 			->method('updateFromArray')
@@ -283,7 +283,7 @@ class ConfigurationsControllerTest extends TestCase {
 		$this->request->method('getParams')->willReturn([
 			'sourceType' => 'local',
 		]);
-		$config = $this->createMock(\OCA\OpenRegister\Db\Configuration::class);
+		$config = new \OCA\OpenRegister\Db\Configuration();
 		$this->configurationMapper
 			->expects($this->once())
 			->method('updateFromArray')
@@ -334,6 +334,43 @@ class ConfigurationsControllerTest extends TestCase {
 		$data = $result->getData();
 		$this->assertEquals('Import successful', $data['message']);
 		$this->assertArrayHasKey('imported', $data);
+	}
+
+	/**
+	 * @spec openspec/specs/configuration-import/spec.md#scenario-a-descriptor-carrying-seed-objects-imports
+	 */
+	public function testADescriptorWhoseSeedObjectsComeBackAsIdsImportsAndListsThem(): void {
+		$this->request->method('getUploadedFile')->willReturn(['tmp_name' => '/tmp/test.json']);
+		$this->request->method('getParam')
+			->willReturnMap([
+				['appId', null, 'stackiq'],
+				['owner', null, 'admin'],
+				['version', null, '1.0.0'],
+				['force', null, false],
+			]);
+		$this->request->method('getParams')->willReturn([]);
+		$this->configurationService->method('getUploadedJson')->willReturn(
+			['info' => ['title' => 'Stack', 'version' => '1.0.0'], 'x-openregister' => ['app' => 'stackiq']]
+		);
+
+		// The seed paths hand back bare ids, the other paths an entity: a mixed list.
+		$seeded = new \OCA\OpenRegister\Db\ObjectEntity();
+		$seeded->setId(9);
+		$this->configurationService->method('importFromJson')->willReturn(
+			['registers' => [3], 'schemas' => [5, 5], 'objects' => [7, $seeded, 7]]
+		);
+
+		$configuration = new Configuration();
+		$this->configurationMapper->method('createFromArray')->willReturn($configuration);
+		$this->configurationMapper->expects($this->once())->method('update')->with($configuration)->willReturn($configuration);
+
+		$result = $this->controller->import();
+
+		$this->assertSame(200, $result->getStatus());
+		$this->assertSame('Import successful', $result->getData()['message']);
+		$this->assertSame([3], $configuration->getRegisters());
+		$this->assertSame([5], $configuration->getSchemas());
+		$this->assertSame([7, 9], $configuration->getObjects());
 	}
 
 	public function testImportBuildsTheConfigurationThroughTheMapper(): void {
@@ -403,5 +440,43 @@ class ConfigurationsControllerTest extends TestCase {
 
 		$this->assertEquals(400, $result->getStatus());
 		$this->assertStringContainsString('Failed to import', $result->getData()['error']);
+	}
+
+	/**
+	 * A known id answers 200 with the entity's JSON, an unknown one 404 with an error body,
+	 * and PATCH writes through the same update path.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-crud-over-configuration-entities
+	 *
+	 * @return void
+	 */
+	public function testShowAnswersTheEntityOrA404AndPatchUpdates(): void {
+		$config = new \OCA\OpenRegister\Db\Configuration();
+		$config->setTitle('Woo-publicaties');
+		$this->configurationMapper->method('find')->willReturnCallback(
+			static function (int $id) use ($config) {
+				if ($id === 1) {
+					return $config;
+				}
+
+				throw new \OCP\AppFramework\Db\DoesNotExistException('not found');
+			}
+		);
+
+		$shown = $this->controller->show(1);
+		$this->assertSame(200, $shown->getStatus());
+		$this->assertSame($config, $shown->getData(), 'the response serialises the entity itself');
+		$this->assertSame('Woo-publicaties', json_decode(json_encode($shown->getData()), true)['title']);
+
+		$missing = $this->controller->show(999);
+		$this->assertSame(404, $missing->getStatus());
+		$this->assertSame(['error' => 'Configuration not found'], $missing->getData());
+
+		$this->request->method('getParams')->willReturn(['title' => 'Patched']);
+		$this->configurationMapper->expects($this->once())
+			->method('updateFromArray')
+			->with(1, $this->callback(static fn (array $data): bool => ($data['title'] ?? null) === 'Patched'))
+			->willReturn($config);
+		$this->assertSame(200, $this->controller->patch(1)->getStatus());
 	}
 }

@@ -41,6 +41,7 @@ use OCA\OpenRegister\Service\ObjectAction\ObjectActionSelfAssign;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionStepsFlow;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionWriters;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionTarget;
+use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\IUser;
@@ -77,9 +78,9 @@ class ObjectActionRunnerTest extends TestCase {
 		parent::setUp();
 
 		$this->permissions = $this->createMock(PermissionHandler::class);
-		$this->permissions->method('hasPermission')->willReturnCallback(
+		$this->permissions->method('hasPermission')->willReturnCallback(PermissionAskArgs::spread(
 			fn ($schema, string $action): bool => ($this->rights[$action] ?? true)
-		);
+		));
 		$this->steps = $this->createMock(ObjectActionStepsFlow::class);
 		$this->steps->method('flowFor')->willReturn('steps-flow');
 		$this->audit = $this->createMock(ObjectActionAudit::class);
@@ -224,6 +225,15 @@ class ObjectActionRunnerTest extends TestCase {
 		$this->assertSame(Http::STATUS_NOT_FOUND, $this->invoke('fly')['status']);
 	}//end testAnUnknownActionIs404()
 
+	public function testAKeyWhoseMovesCannotBeReadIsNoActionAndRunsNothing(): void {
+		$this->transitions = $this->createMock(TransitionEngine::class);
+		$this->transitions->method('declaredInputs')->willReturn(null);
+		$this->transitions->method('availableActions')->willThrowException(new \RuntimeException('Lifecycle unreadable.'));
+		$this->expectNothingRuns();
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->invoke('reopen')['status']);
+	}//end testAKeyWhoseMovesCannotBeReadIsNoActionAndRunsNothing()
+
 	public function testABodilessActionIsNotRunnable(): void {
 		$this->expectNothingRuns();
 
@@ -298,6 +308,8 @@ class ObjectActionRunnerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $answer['status']);
 		$this->assertSame('Step 1 failed: not-available', $answer['body']['error']);
+		$this->assertSame(['error', 'run', 'outcome', 'action', 'links'], array_keys($answer['body']));
+		$this->assertArrayNotHasKey('details', $answer['body']);
 	}//end testAFailedStepsRunIs422NamingTheError()
 
 	public function testAnActionOverATransitionKeepsTheTransitionsGuards(): void {
@@ -334,12 +346,12 @@ class ObjectActionRunnerTest extends TestCase {
 		$asked = [];
 		$this->rights = [];
 		$this->permissions = $this->createMock(PermissionHandler::class);
-		$this->permissions->method('hasPermission')->willReturnCallback(
+		$this->permissions->method('hasPermission')->willReturnCallback(PermissionAskArgs::spread(
 			function ($schema, string $action) use (&$asked): bool {
 				$asked[] = $action;
 				return true;
 			}
-		);
+		));
 
 		$answer = $this->runner()->run(new ObjectActionTarget($this->object(), $schema, '', ''), new ObjectActionRequest('reopen', ['reason' => 'x']));
 
@@ -408,7 +420,7 @@ class ObjectActionRunnerTest extends TestCase {
 		$this->flows->method('runForAction')->willReturnCallback(
 			function (string $uuid, \OCA\OpenRegister\Service\Flow\FlowRunOptions $options) use (&$seen): FlowRun {
 				$seen = $options->context;
-				$seen['held'] = ObjectActionSecrets::read($options->context[ObjectActionSecrets::CONTEXT_KEY] ?? null);
+				$seen['held'] = (new ObjectActionSecrets())->read($options->context[ObjectActionSecrets::CONTEXT_KEY] ?? null);
 				return $this->flowRun(FlowRun::STATUS_COMPLETED);
 			}
 		);
@@ -423,7 +435,7 @@ class ObjectActionRunnerTest extends TestCase {
 
 		$this->assertSame(['note' => 'ok'], $seen['inputs']);
 		$this->assertSame(['pin' => '1234'], $seen['held']);
-		$this->assertSame([], ObjectActionSecrets::read($seen[ObjectActionSecrets::CONTEXT_KEY]));
+		$this->assertSame([], (new ObjectActionSecrets())->read($seen[ObjectActionSecrets::CONTEXT_KEY]));
 		$this->assertSame('sha256:' . hash('sha256', (string)json_encode(['note' => 'ok'])), $digests[0]);
 	}//end testAWriteOnlyInputNeverReachesTheStoredContextOrTheDigest()
 }//end class

@@ -42,26 +42,28 @@ use OCA\OpenRegister\Service\ObjectSource\CalDavVtodoObjectSourceProvider;
 use OCA\OpenRegister\Service\ObjectSource\CalendarEventObjectSourceProvider;
 use OCA\OpenRegister\Service\TaskService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 
 /**
  * The CalDAV object sources, recorded.
- *
- * @covers \OCA\OpenRegister\Service\ObjectSource\CalDavVtodoObjectSourceProvider
- * @covers \OCA\OpenRegister\Service\ObjectSource\CalendarEventObjectSourceProvider
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\ObjectSource\OptionalAppBridge
- * @uses \OCA\OpenRegister\Service\ObjectSource\SourcedObjectBinding
- * @uses \OCA\OpenRegister\Service\ObjectSource\SourcedTable
- * @uses \OCA\OpenRegister\Service\ObjectSource\VtodoScope
- * @uses \OCA\OpenRegister\Service\ObjectSource\VtodoSelection
  */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectSource\CalDavVtodoObjectSourceProvider::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ObjectSource\CalendarEventObjectSourceProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OptionalAppBridge::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\SourcedObjectBinding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\SourcedTable::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\VtodoScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\VtodoSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\TablesObjectQuery::class)]
 class CalDavSourcesGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/caldav-sources-golden.json';

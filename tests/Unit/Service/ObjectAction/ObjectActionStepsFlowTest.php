@@ -103,6 +103,9 @@ class ObjectActionStepsFlowTest extends TestCase {
 		$builder->build($document);
 	}//end testStepsLowerToAStraightLineThatBuilds()
 
+	/**
+	 * @spec openspec/specs/object-actions/spec.md#requirement-inline-steps-are-a-straight-line-lowered-to-the-one-flow-engine
+	 */
 	public function testABranchingStepIsRefusedWithTheWayOut(): void {
 		$refusals = $this->steps->refusals($this->configuration([['type' => 'openregister.set-fields'], ['type' => 'openregister.user-task']]));
 
@@ -194,17 +197,17 @@ class ObjectActionStepsFlowTest extends TestCase {
 
 	public function testTheInputsStepPutsContextAndHeldInputsOnEveryItem(): void {
 		$node = new ActionInputsNode($this->createMock(IL10N::class), $this->createMock(IURLGenerator::class));
-		$ref = ObjectActionSecrets::hold(['pin' => '1234']);
+		$ref = (new ObjectActionSecrets())->hold(['pin' => '1234']);
 
 		$out = $node->execute(new FlowNodeCall(
 			items: [FlowItems::item(json: ['title' => 'Besluit'])],
 			config: [],
 			context: ['inputs' => ['from' => '2026-11-01'], ObjectActionSecrets::CONTEXT_KEY => $ref]
 		));
-		ObjectActionSecrets::release($ref);
+		(new ObjectActionSecrets())->release($ref);
 
 		$this->assertSame(['from' => '2026-11-01', 'pin' => '1234'], $out[0][FlowItems::JSON]['inputs']);
 		$this->assertSame('Besluit', $out[0][FlowItems::JSON]['title']);
-		$this->assertSame([], ObjectActionSecrets::read($ref));
+		$this->assertSame([], (new ObjectActionSecrets())->read($ref));
 	}//end testTheInputsStepPutsContextAndHeldInputsOnEveryItem()
 }//end class

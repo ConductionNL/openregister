@@ -14,7 +14,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
+ * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
  */
 
 declare(strict_types=1);
@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Reference\ReferenceCardDeclaration;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SearchResultOrderDateInterface;
 use Throwable;
 
 /**
@@ -33,9 +34,9 @@ use Throwable;
  * A schema that cannot be loaded reads as declaring none, so its results are
  * built the way they were before any schema could declare one.
  *
- * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
+ * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
  */
-class SearchResultDeclarations {
+class SearchResultDeclarations implements SearchResultOrderDateInterface {
 
 	/**
 	 * Schema id => the schema, or null when it could not be loaded.
@@ -65,7 +66,7 @@ class SearchResultDeclarations {
 	 *
 	 * @return SearchResultDeclaration|null The declaration.
 	 *
-	 * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
 	 */
 	public function forSchema(int $schemaId): ?SearchResultDeclaration {
 		$schema = $this->schemaOf(schemaId: $schemaId);
@@ -75,6 +76,21 @@ class SearchResultDeclarations {
 
 		return SearchResultDeclaration::of(schema: $schema);
 	}//end forSchema()
+
+	/**
+	 * The ordering date one object's schema declares, as a timestamp.
+	 *
+	 * @param int                  $schemaId The object's schema.
+	 * @param array<string, mixed> $object   The rendered object.
+	 *
+	 * @return int|null The timestamp, or null when the schema declares none or the object has none.
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
+	 */
+	#[\Override]
+	public function orderDate(int $schemaId, array $object): ?int {
+		return $this->forSchema(schemaId: $schemaId)?->orderDate(object: $object);
+	}//end orderDate()
 
 	/**
 	 * The reference card one schema declares, or null.
@@ -87,7 +103,7 @@ class SearchResultDeclarations {
 	 *
 	 * @return ReferenceCardDeclaration|null The card.
 	 *
-	 * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
 	public function cardFor(int $schemaId): ?ReferenceCardDeclaration {
 		$schema = $this->schemaOf(schemaId: $schemaId);

@@ -21,18 +21,25 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\AppInfo\Application;
+use OCA\OpenRegister\Kernel\Contracts\Core\FilterPlaceholdersInterface;
+use OCA\OpenRegister\Kernel\Contracts\PropertySearchProfileInterface;
+use OCA\OpenRegister\Kernel\Contracts\SemanticProvidersInterface;
+use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
+use OCA\OpenRegister\Search\Service\Search\PlaceholderResolverInterface;
+use OCA\OpenRegister\Search\Service\Search\PropertySearchProfile;
 use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\CoreServiceBindings;
+use OCA\OpenRegister\Service\SemanticProviderCatalogue;
 use OCA\OpenRegister\Service\ServiceRegistrar;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * Every Core entry is one alias, registered once, to the same class as before.
- *
- * @coversNothing
  */
+#[CoversNothing]
 final class CoreServiceBindingsTest extends TestCase {
 
 	/**
@@ -52,8 +59,8 @@ final class CoreServiceBindingsTest extends TestCase {
 		ServiceRegistrar::register(context: $context);
 		$aliases = array_column($context->aliases, 'target', 'alias');
 
-		$this->assertNotSame(expected: [], actual: CoreServiceBindings::BINDINGS);
-		$this->assertSame(expected: CoreServiceBindings::BINDINGS, actual: array_intersect_key($aliases, CoreServiceBindings::BINDINGS));
+		$this->assertNotSame([], CoreServiceBindings::BINDINGS);
+		$this->assertSame(CoreServiceBindings::BINDINGS, array_intersect_key($aliases, CoreServiceBindings::BINDINGS));
 	}//end testServiceRegistrarAliasesEveryEntry()
 
 	/**
@@ -63,7 +70,7 @@ final class CoreServiceBindingsTest extends TestCase {
 	 */
 	public function testEveryInterfaceIsImplementedByItsClass(): void {
 		foreach (CoreServiceBindings::BINDINGS as $interface => $class) {
-			$this->assertTrue(condition: (new ReflectionClass($class))->implementsInterface($interface), message: $class . ' implements ' . $interface);
+			$this->assertTrue((new ReflectionClass($class))->implementsInterface($interface), $class . ' implements ' . $interface);
 		}
 	}//end testEveryInterfaceIsImplementedByItsClass()
 
@@ -78,8 +85,8 @@ final class CoreServiceBindingsTest extends TestCase {
 
 		foreach (CoreServiceBindings::BINDINGS as $interface => $class) {
 			$targets = array_column(array_filter($context->aliases, static fn (array $alias): bool => $alias['alias'] === $interface), 'target');
-			$this->assertSame(expected: [$class], actual: $targets, message: $interface . ' is aliased once, to ' . $class);
-			$this->assertNotContains(needle: $interface, haystack: $context->services, message: $interface . ' has no factory of its own');
+			$this->assertSame([$class], $targets, $interface . ' is aliased once, to ' . $class);
+			$this->assertNotContains($interface, $context->services, $interface . ' has no factory of its own');
 		}
 	}//end testTheAppBindsEveryIdOnceToItsClass()
 
@@ -93,8 +100,47 @@ final class CoreServiceBindingsTest extends TestCase {
 		ContractBindings::register(context: $context);
 		$aliases = array_column($context->aliases, 'target', 'alias');
 
-		$this->assertSame(expected: [], actual: array_intersect_key($aliases, CoreServiceBindings::BINDINGS));
+		$this->assertSame([], array_intersect_key($aliases, CoreServiceBindings::BINDINGS));
 	}//end testContractBindingsDoesNotRegisterThemAgain()
+
+	/**
+	 * The Core filter-placeholders port and the resolver contract resolve to the same
+	 * resolver, so the aggregation runner resolves exactly what it did; the property
+	 * search profile keeps its Kernel contract. All three are bound by Core.
+	 *
+	 * @return void
+	 */
+	public function testThePlaceholdersAndTheSearchProfileAreBoundByCore(): void {
+		$this->assertSame(PlaceholderResolver::class, CoreServiceBindings::BINDINGS[FilterPlaceholdersInterface::class]);
+		$this->assertSame(PlaceholderResolver::class, CoreServiceBindings::BINDINGS[PlaceholderResolverInterface::class]);
+		$this->assertSame(PropertySearchProfile::class, CoreServiceBindings::BINDINGS[PropertySearchProfileInterface::class]);
+		$this->assertTrue(is_subclass_of(PlaceholderResolverInterface::class, FilterPlaceholdersInterface::class));
+	}//end testThePlaceholdersAndTheSearchProfileAreBoundByCore()
+
+	/**
+	 * The semantic provider port the integrations capability reads is the Core catalogue itself,
+	 * so the capability and the cache listener share one instance.
+	 *
+	 * @return void
+	 */
+	public function testTheSemanticProvidersPortIsTheCatalogue(): void {
+		$this->assertSame(SemanticProviderCatalogue::class, CoreServiceBindings::BINDINGS[SemanticProvidersInterface::class]);
+		$this->assertTrue(is_subclass_of(SemanticProviderCatalogue::class, SemanticProvidersInterface::class));
+	}//end testTheSemanticProvidersPortIsTheCatalogue()
+
+	/**
+	 * The delegation verdict port the flows read is the Core delegation service itself,
+	 * so a flow and the delegation API answer from one resolver.
+	 *
+	 * @return void
+	 */
+	public function testTheDelegationVerdictsPortIsTheDelegationService(): void {
+		$port    = \OCA\OpenRegister\Kernel\Contracts\Core\DelegationVerdictsInterface::class;
+		$service = \OCA\OpenRegister\Service\Delegation\DelegationService::class;
+
+		$this->assertSame(expected: $service, actual: CoreServiceBindings::BINDINGS[$port]);
+		$this->assertTrue(condition: is_subclass_of(object_or_class: $service, class: $port));
+	}//end testTheDelegationVerdictsPortIsTheDelegationService()
 
 	/**
 	 * The map binds only classes that count to Core in scripts/component-map.csv.
@@ -112,7 +158,7 @@ final class CoreServiceBindingsTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: [], actual: $elsewhere);
+		$this->assertSame([], $elsewhere);
 	}//end testEveryClassCountsToCore()
 
 	/**
@@ -122,7 +168,7 @@ final class CoreServiceBindingsTest extends TestCase {
 	 */
 	private function csvRows(): array {
 		$handle = fopen(self::ROOT . '/scripts/component-map.csv', 'r');
-		$this->assertNotFalse(condition: $handle);
+		$this->assertNotFalse($handle);
 		$header = (array) fgetcsv($handle, null, ',', '"', '');
 		$files  = [];
 		$dirs   = [];

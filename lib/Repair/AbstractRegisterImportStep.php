@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCP\Migration\IRepairStep;
 use Throwable;
 
@@ -43,7 +44,7 @@ abstract class AbstractRegisterImportStep implements IRepairStep {
 	protected const REGISTER_PATH = '';
 
 	/**
-	 * Descriptor version passed to the importer's version_compare gate.
+	 * Version the import is gated on when the descriptor names none; the descriptor's own `info.version` wins (#3452).
 	 *
 	 * @var string
 	 */
@@ -89,11 +90,12 @@ abstract class AbstractRegisterImportStep implements IRepairStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function run(\OCP\Migration\IOutput $output): void {
 		try {
 			$data = $this->readDescriptor(output: $output);
 			if ($data !== null) {
-				$this->import->configurationService->importFromApp(appId: static::CONFIG_APP_ID, data: $data, version: static::REGISTER_VERSION, force: false);
+				$this->importDescriptor(data: $data);
 				$output->info(static::IMPORTED);
 			}
 		} catch (Throwable $e) {
@@ -102,6 +104,22 @@ abstract class AbstractRegisterImportStep implements IRepairStep {
 			$output->warning(static::LABEL . ' register import skipped: ' . $e->getMessage());
 		}//end try
 	}//end run()
+
+	/**
+	 * Import the decoded descriptor as this app's configuration, at its own version.
+	 *
+	 * @param array<mixed> $data The decoded register descriptor.
+	 *
+	 * @return void
+	 */
+	private function importDescriptor(array $data): void {
+		$this->import->configurationService->importApp(import: new AppImport(
+			appId: static::CONFIG_APP_ID,
+			data: $data,
+			version: DescriptorVersion::of(data: $data, fallback: static::REGISTER_VERSION),
+			force: false
+		));
+	}//end importDescriptor()
 
 	/**
 	 * The decoded descriptor, or null after reporting why it cannot be read.

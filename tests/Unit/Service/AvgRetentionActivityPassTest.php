@@ -22,15 +22,18 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
-use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapper;
 use OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard;
 use OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup;
+use OCA\OpenRegister\Service\AvgRetentionObjects;
 use OCA\OpenRegister\Service\AvgRetentionService;
+use OCA\OpenRegister\Service\AvgRetentionSources;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IFunctionBuilder;
@@ -49,9 +52,16 @@ class AvgRetentionActivityPassTest extends TestCase {
 	/**
 	 * Object mapper the pass writes its soft deletes through.
 	 *
-	 * @var MagicMapper&MockObject
+	 * @var ObjectReaderInterface&MockObject
 	 */
-	private MagicMapper&MockObject $objectMapper;
+	private ObjectReaderInterface&MockObject $objects;
+
+	/**
+	 * Object mapper the pass writes its soft deletes through.
+	 *
+	 * @var ObjectWriterInterface&MockObject
+	 */
+	private ObjectWriterInterface&MockObject $writer;
 
 	/**
 	 * Warnings the pass logged, as [message, context] pairs.
@@ -67,7 +77,7 @@ class AvgRetentionActivityPassTest extends TestCase {
 	 */
 	public function testALiveRunSkipsUnusablePeriodsAndErasesWhatIsOverdue(): void {
 		$service = $this->service(overdueRows: [$this->overdueRow()]);
-		$this->objectMapper->expects($this->once())->method('update');
+		$this->writer->expects($this->once())->method('update');
 
 		$summary = $this->withoutCutoffs(summary: $service->runRetentionPass());
 
@@ -101,7 +111,7 @@ class AvgRetentionActivityPassTest extends TestCase {
 	 */
 	public function testADryRunCountsButDoesNotErase(): void {
 		$service = $this->service(overdueRows: [$this->overdueRow()]);
-		$this->objectMapper->expects($this->never())->method('update');
+		$this->writer->expects($this->never())->method('update');
 
 		$summary = $this->withoutCutoffs(summary: $service->runRetentionPass(true));
 
@@ -117,8 +127,8 @@ class AvgRetentionActivityPassTest extends TestCase {
 	 */
 	public function testAnActivityWithoutOverdueObjectsErasesNothing(): void {
 		$service = $this->service(overdueRows: []);
-		$this->objectMapper->expects($this->never())->method('update');
-		$this->objectMapper->expects($this->never())->method('find');
+		$this->writer->expects($this->never())->method('update');
+		$this->objects->expects($this->never())->method('findUnscoped');
 
 		$summary = $this->withoutCutoffs(summary: $service->runRetentionPass());
 
@@ -208,7 +218,7 @@ class AvgRetentionActivityPassTest extends TestCase {
 		$result->method('fetchAll')->willReturn($overdueRows);
 		$db->method('getQueryBuilder')->willReturn($queryBuilder);
 
-		$activityMapper = $this->createMock(VerwerkingsactiviteitMapper::class);
+		$activityMapper = $this->createMock(ProcessingActivityMapper::class);
 		$activityMapper->method('findAll')->willReturn(
 			[
 				$this->activity(uuid: 'activity-none', period: null),
@@ -222,8 +232,9 @@ class AvgRetentionActivityPassTest extends TestCase {
 		$candidate->setRegister('1');
 		$candidate->setSchema('klacht');
 		$candidate->setRetention([]);
-		$this->objectMapper = $this->createMock(MagicMapper::class);
-		$this->objectMapper->method('find')->willReturn($candidate);
+		$this->objects = $this->createMock(ObjectReaderInterface::class);
+		$this->writer  = $this->createMock(ObjectWriterInterface::class);
+		$this->objects->method('findUnscoped')->willReturn($candidate);
 
 		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('find')->willReturnCallback(
@@ -244,7 +255,7 @@ class AvgRetentionActivityPassTest extends TestCase {
 			}
 		);
 
-		return new AvgRetentionService($db, $activityMapper, $this->objectMapper, $logger, $guard);
+		return new AvgRetentionService(new AvgRetentionSources($db, $activityMapper), new AvgRetentionObjects($this->objects, $guard, $this->writer), $logger);
 	}//end service()
 
 	/**
@@ -253,10 +264,10 @@ class AvgRetentionActivityPassTest extends TestCase {
 	 * @param string      $uuid   The activity uuid.
 	 * @param string|null $period The retention period, or null for none.
 	 *
-	 * @return Verwerkingsactiviteit
+	 * @return ProcessingActivity
 	 */
-	private function activity(string $uuid, ?string $period): Verwerkingsactiviteit {
-		$activity = new Verwerkingsactiviteit();
+	private function activity(string $uuid, ?string $period): ProcessingActivity {
+		$activity = new ProcessingActivity();
 		$activity->setUuid($uuid);
 		$activity->setName('Klachtafhandeling');
 		if ($period !== null) {

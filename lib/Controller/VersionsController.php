@@ -21,59 +21,64 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/records-draft-versions
+ * @spec openspec/changes/archive/2026-11-30-records-draft-versions
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use InvalidArgumentException;
-use OCA\OpenRegister\Db\DraftVersion;
-use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Controller\Support\DraftTarget;
+use OCA\OpenRegister\Controller\Support\VersionsActions;
+use OCA\OpenRegister\Controller\Support\VersionsControllerServices;
+use OCA\OpenRegister\Controller\Support\VersionsObjectLookup;
+use OCA\OpenRegister\Controller\Support\VersionsPromotion;
+use OCA\OpenRegister\Controller\Support\VersionsTarget;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Service\Object\DraftService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUserSession;
-use Throwable;
 
 /**
  * The versions endpoints. A record the caller may not read, and a draft the
  * caller may not see, both answer 404, so the routes cannot be used to probe
  * which ids or keys exist.
  *
- * @spec openspec/changes/records-draft-versions
+ * @spec openspec/changes/archive/2026-11-30-records-draft-versions
  */
 class VersionsController extends Controller {
 
 	/**
+	 * The draft and preview actions.
+	 *
+	 * @var VersionsActions
+	 */
+	private readonly VersionsActions $actions;
+
+	/**
+	 * Promotion of a draft to the published object.
+	 *
+	 * @var VersionsPromotion
+	 */
+	private readonly VersionsPromotion $promotion;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IRequest                  $request     The request.
-	 * @param RegisterMapperInterface   $registers   Resolves the register.
-	 * @param SchemaMapperInterface     $schemas     Resolves the schema.
-	 * @param ObjectOperationsInterface $objects     Reads the object under the caller's RBAC.
-	 * @param DraftService              $drafts      Owns the drafts and who may touch them.
-	 * @param IUserSession              $userSession The caller.
+	 * @param IRequest                   $request  The request.
+	 * @param VersionsObjectLookup       $lookup   Finds the caller and the object the route names.
+	 * @param VersionsControllerServices $services Drafts, promotion and preview links.
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly RegisterMapperInterface $registers,
-		private readonly SchemaMapperInterface $schemas,
-		private readonly ObjectOperationsInterface $objects,
-		private readonly DraftService $drafts,
-		private readonly IUserSession $userSession,
+		private readonly VersionsObjectLookup $lookup,
+		private readonly VersionsControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		$this->actions   = new VersionsActions(request: $request, services: $services);
+		$this->promotion = new VersionsPromotion(services: $services, lookup: $lookup);
 	}//end __construct()
 
 	/**
@@ -85,21 +90,11 @@ class VersionsController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/records-draft-versions
+	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions
 	 */
 	#[NoAdminRequired]
 	public function index(string $register, string $schema, string $id): JSONResponse {
-		return $this->withObject(
-			route: [$register, $schema, $id],
-			action: fn (ObjectEntity $object, Schema $schemaEntity, string $caller): JSONResponse => new JSONResponse(
-				[
-					'results' => array_map(
-						[self::class, 'summary'],
-						$this->drafts->visibleDrafts(object: $object, schema: $schemaEntity, caller: $caller)
-					),
-				]
-			)
-		);
+		return $this->withObject(route: [$register, $schema, $id], action: $this->actions->drafts->visible(...));
 	}//end index()
 
 	/**
@@ -111,32 +106,11 @@ class VersionsController extends Controller {
 	 *
 	 * @return JSONResponse 201 with the draft; 403 without the right to change the object; 422 for a bad or taken key.
 	 *
-	 * @spec openspec/changes/records-draft-versions
+	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions
 	 */
 	#[NoAdminRequired]
 	public function create(string $register, string $schema, string $id): JSONResponse {
-		return $this->withObject(
-			route: [$register, $schema, $id],
-			action: function (ObjectEntity $object, Schema $schemaEntity, string $caller): JSONResponse {
-				if ($this->drafts->mayCreate(object: $object, schema: $schemaEntity, caller: $caller) === false) {
-					return self::error(message: 'Creating a draft needs the right to change this object.', status: Http::STATUS_FORBIDDEN);
-				}
-
-				try {
-					$draft = $this->drafts->create(
-						object: $object,
-						key: (string)$this->request->getParam('key', ''),
-						name: (string)$this->request->getParam('name', ''),
-						changes: $this->changes(),
-						actor: $caller
-					);
-				} catch (InvalidArgumentException $e) {
-					return self::error(message: $e->getMessage(), status: Http::STATUS_UNPROCESSABLE_ENTITY);
-				}
-
-				return new JSONResponse(self::summary(draft: $draft), Http::STATUS_CREATED);
-			}
-		);
+		return $this->withObject(route: [$register, $schema, $id], action: $this->actions->drafts->create(...));
 	}//end create()
 
 	/**
@@ -149,15 +123,13 @@ class VersionsController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/records-draft-versions
+	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions
 	 */
 	#[NoAdminRequired]
 	public function show(string $register, string $schema, string $id, string $key): JSONResponse {
 		return $this->withDraft(
 			route: [$register, $schema, $id, $key],
-			action: fn (DraftVersion $draft, ObjectEntity $object): JSONResponse => new JSONResponse(
-				$this->drafts->merged(object: $object, draft: $draft) + ['@self' => ['id' => (string)$object->getUuid(), '_version' => $key]]
-			)
+			action: fn (DraftTarget $found): JSONResponse => $this->actions->drafts->show(found: $found, key: $key)
 		);
 	}//end show()
 
@@ -171,18 +143,11 @@ class VersionsController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/records-draft-versions
+	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions
 	 */
 	#[NoAdminRequired]
 	public function update(string $register, string $schema, string $id, string $key): JSONResponse {
-		return $this->withDraft(
-			route: [$register, $schema, $id, $key],
-			action: function (DraftVersion $draft, ObjectEntity $object, Schema $schemaEntity, string $caller): JSONResponse {
-				$saved = $this->drafts->update(draft: $draft, object: $object, schema: $schemaEntity, changes: $this->changes(), caller: $caller);
-
-				return new JSONResponse(self::summary(draft: $saved));
-			}
-		);
+		return $this->withDraft(route: [$register, $schema, $id, $key], action: $this->actions->drafts->update(...));
 	}//end update()
 
 	/**
@@ -195,38 +160,86 @@ class VersionsController extends Controller {
 	 *
 	 * @return JSONResponse 204.
 	 *
-	 * @spec openspec/changes/records-draft-versions
+	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions
 	 */
 	#[NoAdminRequired]
 	public function destroy(string $register, string $schema, string $id, string $key): JSONResponse {
+		return $this->withDraft(route: [$register, $schema, $id, $key], action: $this->actions->drafts->discard(...));
+	}//end destroy()
+
+	/**
+	 * Promote a draft: it becomes the published object and is deleted.
+	 *
+	 * `force=true` promotes over conflicting changes and is for administrators only.
+	 *
+	 * @param string $register The register id or slug.
+	 * @param string $schema   The schema id or slug.
+	 * @param string $id       The object id.
+	 * @param string $key      The draft key.
+	 *
+	 * @return JSONResponse 200 with the saved object; 403 without the right; 409 with the conflicting fields; 422 when the save refuses.
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-must-be-promotable-to-published-version
+	 */
+	#[NoAdminRequired]
+	public function promote(string $register, string $schema, string $id, string $key): JSONResponse {
 		return $this->withDraft(
 			route: [$register, $schema, $id, $key],
-			action: function (DraftVersion $draft, ObjectEntity $object, Schema $schemaEntity, string $caller): JSONResponse {
-				$this->drafts->discard(draft: $draft, object: $object, schema: $schemaEntity, caller: $caller);
-
-				return new JSONResponse(null, Http::STATUS_NO_CONTENT);
-			}
+			action: fn (DraftTarget $found): JSONResponse => $this->promoteDraft(found: $found)
 		);
-	}//end destroy()
+	}//end promote()
+
+	/**
+	 * Make a preview link for a draft: read-only, scoped to this draft, expiring (24 hours unless `expiresAt` says otherwise).
+	 *
+	 * The answer is the link, plus `previewUrl` filled from the schema's
+	 * template when the schema declares one, else null.
+	 *
+	 * @param string $register The register id or slug.
+	 * @param string $schema   The schema id or slug.
+	 * @param string $id       The object id.
+	 * @param string $key      The draft key.
+	 *
+	 * @return JSONResponse 201 with the link; 400 for an unusable expiry; 404 for a draft the caller may not see.
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
+	 */
+	#[NoAdminRequired]
+	public function preview(string $register, string $schema, string $id, string $key): JSONResponse {
+		return $this->withDraft(route: [$register, $schema, $id, $key], action: $this->actions->preview->preview(...));
+	}//end preview()
+
+	/**
+	 * Promote the draft, `force` from the request.
+	 *
+	 * @param DraftTarget $found The draft and its object.
+	 *
+	 * @return JSONResponse
+	 */
+	private function promoteDraft(DraftTarget $found): JSONResponse {
+		$force = filter_var($this->request->getParam('force', false), FILTER_VALIDATE_BOOLEAN);
+
+		return $this->promotion->promote(found: $found, force: $force);
+	}//end promoteDraft()
 
 	/**
 	 * Run an action on a draft the caller may see; 404 otherwise.
 	 *
 	 * @param array{0: string, 1: string, 2: string, 3: string} $route  Register, schema, object id and draft key.
-	 * @param callable                                           $action The action.
+	 * @param callable(DraftTarget): JSONResponse                $action The action.
 	 *
 	 * @return JSONResponse
 	 */
 	private function withDraft(array $route, callable $action): JSONResponse {
 		return $this->withObject(
 			route: [$route[0], $route[1], $route[2]],
-			action: function (ObjectEntity $object, Schema $schemaEntity, string $caller) use ($route, $action): JSONResponse {
-				$draft = $this->drafts->find(object: $object, schema: $schemaEntity, key: $route[3], caller: $caller);
+			action: function (VersionsTarget $target) use ($route, $action): JSONResponse {
+				$draft = $this->services->drafts->find(access: $target->access(), key: $route[3]);
 				if ($draft === null) {
 					return self::error(message: 'This draft does not exist.', status: Http::STATUS_NOT_FOUND);
 				}
 
-				return $action($draft, $object, $schemaEntity, $caller);
+				return $action(new DraftTarget(draft: $draft, target: $target));
 			}
 		);
 	}//end withDraft()
@@ -235,66 +248,23 @@ class VersionsController extends Controller {
 	 * Run an action on an object the signed-in caller may read; 401 or 404 otherwise.
 	 *
 	 * @param array{0: string, 1: string, 2: string} $route  Register, schema and object id.
-	 * @param callable                                $action The action.
+	 * @param callable(VersionsTarget): JSONResponse  $action The action.
 	 *
 	 * @return JSONResponse
 	 */
 	private function withObject(array $route, callable $action): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
+		$caller = $this->lookup->callerUid();
+		if ($caller === null) {
 			return self::error(message: 'Please sign in.', status: Http::STATUS_UNAUTHORIZED);
 		}
 
-		$schemaEntity = null;
-		try {
-			$registerEntity = $this->registers->find(id: $route[0], _rbac: false, _multitenancy: false);
-			$schemaEntity = $this->schemas->find(id: $route[1], _rbac: false, _multitenancy: false);
-			$object = $this->objects->find(
-				id: $route[2],
-				options: new ObjectFindOptions(register: $registerEntity, schema: $schemaEntity, render: false, audit: false)
-			);
-		} catch (Throwable) {
-			$object = null;
-		}
-
-		if (($object instanceof ObjectEntity) === false || $schemaEntity === null) {
+		$target = $this->lookup->target(route: $route, caller: $caller);
+		if ($target === null) {
 			return self::error(message: 'This object does not exist.', status: Http::STATUS_NOT_FOUND);
 		}
 
-		return $action($object, $schemaEntity, $user->getUID());
+		return $action($target);
 	}//end withObject()
-
-	/**
-	 * The changed fields the request carries in `object`.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function changes(): array {
-		$changes = $this->request->getParam('object');
-		if (is_array($changes) === false) {
-			return [];
-		}
-
-		return $changes;
-	}//end changes()
-
-	/**
-	 * A draft as listed: no delta, only what identifies it.
-	 *
-	 * @param DraftVersion $draft The draft.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function summary(DraftVersion $draft): array {
-		return [
-			'key' => $draft->getDraftKey(),
-			'name' => $draft->getName(),
-			'createdBy' => $draft->getCreatedBy(),
-			'baseVersion' => $draft->getBaseVersion(),
-			'created' => $draft->getCreated()?->format('c'),
-			'updated' => $draft->getUpdated()?->format('c'),
-		];
-	}//end summary()
 
 	/**
 	 * An error answer.

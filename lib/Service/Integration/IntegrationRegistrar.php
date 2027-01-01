@@ -20,6 +20,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Integration;
 
+use OCA\OpenRegister\Listener\MappingUserFunctionsListener;
+use OCA\OpenRegister\Service\RegisterMappingFunctionsEvent;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
+use OCA\OpenRegister\Listener\IntegrationsListenerBindings;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
@@ -27,8 +31,9 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  * this class keeps the entry points its callers use.
  *
  * Registers the integration registry, the external integration router, the
- * built-in integration providers and the services around them, and adds the
- * providers and the leaf loader to the registry at boot.
+ * built-in integration providers and the services around them, the calendar
+ * provider and the proxy-aware outbound HTTP client, and adds the providers,
+ * the leaf loader and the cloud-federation provider at boot.
  *
  * Application::register() calls register() once; Application::boot() calls boot() once.
  */
@@ -37,14 +42,20 @@ final class IntegrationRegistrar {
 	/**
 	 * Contract => the service that implements it.
 	 *
-	 * Callers that only read the registry type against its read-side contracts;
-	 * registration (addProvider, withProviders, setLeafLoader) stays on
-	 * IntegrationRegistry. The lookup and dispatch controllers type against the
-	 * provider contracts.
+	 * @return array<class-string, class-string>
+	 *
+	 * @spec exclude Container wiring; no behaviour of its own.
+	 */
+	public static function bindings(): array {
+		return IntegrationWiring::bindings();
+	}//end bindings()
+
+	/**
+	 * The listener contracts the ordered listener list registers, bound to their Integrations listener.
 	 *
 	 * @var array<class-string, class-string>
 	 */
-	public const BINDINGS = IntegrationWiring::BINDINGS;
+	public const LISTENER_BINDINGS = IntegrationsListenerBindings::BINDINGS;
 
 	/**
 	 * Register the IntegrationRegistry + ExternalIntegrationRouter
@@ -65,16 +76,32 @@ final class IntegrationRegistrar {
 	 */
 	public static function register(IRegistrationContext $context): void {
 		IntegrationWiring::register(context: $context);
+		IntegrationWiring::registerOutboundClient(context: $context);
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: self::LISTENER_BINDINGS);
+		// OpenRegister's own mapping functions, contributed through the same seam other apps use.
+		$context->registerEventListener(RegisterMappingFunctionsEvent::class, MappingUserFunctionsListener::class);
 	}//end register()
 
 	/**
-	 * Resolve every BuiltinProviders/* class and register it with the
-	 * shared IntegrationRegistry.
+	 * Register OpenRegister's OCM cloud-federation provider with Nextcloud.
 	 *
-	 * Kept separate from the DI registration in register() because
-	 * addProvider() needs the registry instance — i.e. it has to run after
-	 * the container has fully bootstrapped. `boot()` is the canonical
-	 * post-registration hook for that.
+	 * Application::boot() calls it once, at the point it registered the
+	 * provider itself before. Guarded: without a federation stack OpenRegister
+	 * still runs and federation is simply not offered.
+	 *
+	 * @param mixed $server Server container (passed in from boot()).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
+	 */
+	public static function bootFederation($server): void {
+		IntegrationWiring::bootFederation(server: $server);
+	}//end bootFederation()
+
+	/**
+	 * Install the loader that adds every built-in provider to the shared
+	 * IntegrationRegistry on the registry's first read.
 	 *
 	 * @param mixed $server Server container (passed in from boot()).
 	 *
@@ -95,7 +122,7 @@ final class IntegrationRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	public static function bootObjectSources($server): void {
 		IntegrationWiring::bootObjectSources(server: $server);
@@ -115,7 +142,7 @@ final class IntegrationRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-provider-registration/spec.md
+	 * @spec openspec/specs/leaf-provider-registration/spec.md
 	 */
 	public static function bootLeafRegistry($server): void {
 		IntegrationWiring::bootLeafRegistry(server: $server);

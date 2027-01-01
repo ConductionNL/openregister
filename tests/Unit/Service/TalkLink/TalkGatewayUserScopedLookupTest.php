@@ -31,6 +31,8 @@ use OCA\OpenRegister\Service\TalkLink\TalkSession;
 use OCA\OpenRegister\Service\LinkServiceRuntime;
 use OCA\OpenRegister\Service\TalkLink\TalkGateway;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
@@ -65,13 +67,10 @@ class TalkGatewayCurrentManager {
 	}
 }
 
-/**
- * @covers \OCA\OpenRegister\Service\TalkLink\TalkGateway
- * @uses   \OCA\OpenRegister\Service\LinkServiceRuntime
- * @uses   \OCA\OpenRegister\Service\TalkLink\TalkSession
- * @uses \OCA\OpenRegister\Service\LinkServiceRuntime
- * @uses \OCA\OpenRegister\Service\TalkLink\TalkSession
- */
+#[CoversClass(\OCA\OpenRegister\Service\TalkLink\TalkGateway::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TalkLink\TalkSession::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class TalkGatewayUserScopedLookupTest extends TestCase {
 
 	private function gateway(?ContainerInterface $container = null, bool $talkEnabled = true): TalkGateway {
@@ -102,6 +101,34 @@ class TalkGatewayUserScopedLookupTest extends TestCase {
 	 * Own process: other Talk tests declare OCA\Talk stand-ins, which would make
 	 * the classes exist here when the suite runs them first.
 	 */
+	public function testTheLinkLookupFindsARoomTheUserIsIn(): void {
+		$manager = new TalkGatewayCurrentManager();
+
+		$room = $this->gateway()->findRoomForUser(new TalkSession($manager, 'alice'), 'abc');
+
+		$this->assertEquals((object)['token' => 'abc', 'for' => 'alice'], $room);
+		$this->assertSame(['user:abc:alice'], $manager->calls);
+	}
+
+	public function testTheLinkLookupNeverFallsBackToTheRawLookup(): void {
+		$manager = new TalkGatewayCurrentManager();
+
+		$room = $this->gateway()->findRoomForUser(new TalkSession($manager, 'mallory'), 'not-a-member');
+
+		$this->assertNull($room);
+		$this->assertSame(['user:not-a-member:mallory'], $manager->calls);
+	}
+
+	public function testTheLinkLookupOnAManagerWithoutAPerUserLookupFindsNothing(): void {
+		$manager = new class {
+			public function getRoomByToken(string $token): object {
+				return (object)['token' => $token];
+			}
+		};
+
+		$this->assertNull($this->gateway()->findRoomForUser(new TalkSession($manager, 'alice'), 'abc'));
+	}
+
 	#[RunInSeparateProcess]
 	#[PreserveGlobalState(false)]
 	public function testAnEnabledTalkWithoutItsClassesHasNoManagerAndTheContainerIsNotAsked(): void {

@@ -71,7 +71,7 @@ final class AuditTrailSystemActorTest extends TestCase {
 	public function testAWriteInsideASystemOperationNamesTheSystem(): void {
 		$mapper = $this->mapper();
 
-		$row = SystemOperationContext::run(
+		$row = (new SystemOperationContext())->run(
 			static fn (): AuditTrail => $mapper->buildEntry(change: new AuditedChange(old: null, new: self::created()))
 		);
 

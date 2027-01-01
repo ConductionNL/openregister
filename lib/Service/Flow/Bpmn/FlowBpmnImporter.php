@@ -43,7 +43,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Bpmn;
 
-use DOMDocument;
 use DOMElement;
 use DOMNode;
 use DOMXPath;
@@ -86,6 +85,13 @@ class FlowBpmnImporter {
 	private BpmnDiagramLayout $layout;
 
 	/**
+	 * Parses, validates and opens the uploaded file for reading.
+	 *
+	 * @var BpmnImportDocument
+	 */
+	private readonly BpmnImportDocument $documents;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param BpmnVocabulary      $vocabulary The one mapping table.
@@ -95,7 +101,8 @@ class FlowBpmnImporter {
 		private readonly BpmnVocabulary $vocabulary,
 		private readonly BpmnSchemaValidator $validator,
 	) {
-		$this->layout = new BpmnDiagramLayout();
+		$this->layout    = new BpmnDiagramLayout();
+		$this->documents = new BpmnImportDocument(validator: $validator);
 	}//end __construct()
 
 	/**
@@ -156,10 +163,7 @@ class FlowBpmnImporter {
 	 * @spec openspec/specs/flow-bpmn-interchange/spec.md
 	 */
 	private function read(string $xml, bool $strict): array {
-		$document = $this->parse(xml: $xml);
-		$this->validator->assertValid(document: $document);
-
-		$xpath = $this->xpathOf(document: $document);
+		$xpath = $this->documents->xpathOf(xml: $xml);
 		$process = $this->singleProcess(xpath: $xpath);
 
 		$pass = new BpmnImportPass(xpath: $xpath, report: new BpmnMappingReport());
@@ -168,25 +172,6 @@ class FlowBpmnImporter {
 
 		return ['flow' => $flow, 'report' => $pass->report];
 	}//end read()
-
-	/**
-	 * An xpath over the document with every namespace the importer reads.
-	 *
-	 * @param DOMDocument $document The validated document.
-	 *
-	 * @return DOMXPath The xpath.
-	 *
-	 * @spec openspec/specs/flow-bpmn-interchange/spec.md
-	 */
-	private function xpathOf(DOMDocument $document): DOMXPath {
-		$xpath = new DOMXPath($document);
-		$xpath->registerNamespace('bpmn', FlowBpmnExporter::NS_BPMN);
-		$xpath->registerNamespace('bpmndi', FlowBpmnExporter::NS_BPMNDI);
-		$xpath->registerNamespace('dc', FlowBpmnExporter::NS_DC);
-		$xpath->registerNamespace(BpmnVocabulary::EXTENSION_PREFIX, BpmnVocabulary::EXTENSION_NS);
-
-		return $xpath;
-	}//end xpathOf()
 
 	/**
 	 * The file's one bpmn:process element.
@@ -210,7 +195,7 @@ class FlowBpmnImporter {
 		}
 
 		if ($processes->length > 1) {
-			throw new BpmnImportRefused(message: BpmnVocabulary::REFUSED['process:multiple']);
+			throw new BpmnImportRefused(message: BpmnVocabulary::refusal(construct: 'process:multiple'));
 		}
 
 		return $processes->item(0);
@@ -232,7 +217,7 @@ class FlowBpmnImporter {
 
 		return [
 			'name' => $this->nameOf(process: $process),
-			'nodes' => $this->layout->laidOut(nodes: $graph['nodes'], positions: $positions),
+			'nodes' => $this->layout->laidOut(nodes: $graph['nodes'], positions: $positions, edges: $graph['edges']),
 			'edges' => $graph['edges'],
 		];
 	}//end flowOf()
@@ -274,20 +259,65 @@ class FlowBpmnImporter {
 	 *
 	 * @spec openspec/specs/flow-bpmn-interchange/spec.md
 	 */
-	private function graphOf(BpmnImportPass $pass, ?DOMNode $process): array {
-		$nodes = [];
-		$edges = [];
+	private function graphOf(BpmnImportPass $pass, DOMNode|null $process): array {
+		$nodes    = [];
+		$edges    = [];
+		$gateways = [];
 		foreach ($pass->childElements(process: $process) as $child) {
 			if ($child->localName === 'sequenceFlow') {
 				$edges[] = $this->edgeFrom(element: $child);
 				continue;
 			}
 
-			$nodes[] = $this->nodeFrom(element: $child, pass: $pass);
+			$node = $this->nodeFrom(element: $child, pass: $pass);
+			if ($node !== null && $this->isPlainParallelGateway(element: $child, pass: $pass) === true) {
+				$gateways[] = $node['id'];
+			}
+
+			$nodes[] = $node;
 		}
 
-		return ['nodes' => array_values(array_filter($nodes)), 'edges' => $edges];
+		return ['nodes' => $this->withJoins(nodes: array_values(array_filter($nodes)), edges: $edges, gateways: $gateways), 'edges' => $edges];
 	}//end graphOf()
+
+	/**
+	 * Whether an element is a parallel gateway read through the vocabulary, not through our own extension type.
+	 *
+	 * @param DOMElement     $element The element.
+	 * @param BpmnImportPass $pass    The xpath and the report.
+	 *
+	 * @return bool True for a plain parallel gateway.
+	 */
+	private function isPlainParallelGateway(DOMElement $element, BpmnImportPass $pass): bool {
+		return $pass->kindOf(element: $element) === 'parallelGateway' && $pass->extensionType(element: $element) === '';
+	}//end isPlainParallelGateway()
+
+	/**
+	 * The nodes, with every parallel gateway that two or more paths enter marked as a join.
+	 *
+	 * A converging parallel gateway waits for every incoming path; in the engine
+	 * converging edges merge unless the node says `join: true`, so the gateway
+	 * says it. A diverging one needs nothing: edges out of one node already run
+	 * side by side.
+	 *
+	 * @param array<int, array<string, mixed>> $nodes    The nodes.
+	 * @param array<int, array<string, mixed>> $edges    The edges.
+	 * @param array<int, string>               $gateways The ids of the parallel gateways.
+	 *
+	 * @return array<int, array<string, mixed>> The nodes.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-person-draws-parallel-paths-and-waits-in-the-flow-editor-and-the-flow-runs-as-drawn
+	 */
+	private function withJoins(array $nodes, array $edges, array $gateways): array {
+		$incoming = array_count_values(array_map(static fn (array $edge): string => (string)$edge['to'], $edges));
+		foreach ($nodes as $index => $node) {
+			if (in_array($node['id'], $gateways, true) === true && ($incoming[$node['id']] ?? 0) >= 2) {
+				$nodes[$index]['join'] = true;
+			}
+		}
+
+		return $nodes;
+	}//end withJoins()
 
 	/**
 	 * One node, and its entry in the report.
@@ -310,8 +340,28 @@ class FlowBpmnImporter {
 
 		$node = ['id' => $id, 'name' => trim($element->getAttribute('name')), 'type' => $mapping['type']];
 
-		return $this->withConfig(node: $node, config: $pass->extensionConfig(element: $element));
+		$config = self::failingWhenErrorEnd(kind: $mapping['kind'], config: $pass->extensionConfig(element: $element));
+
+		return $this->withConfig(node: $node, config: $config);
 	}//end nodeFrom()
+
+	/**
+	 * The declared config, marked failing for an error end event.
+	 *
+	 * A foreign error end event is a failing end whatever config it carries.
+	 *
+	 * @param string                    $kind   The element's vocabulary kind.
+	 * @param array<string, mixed>|null $config The declared config, or null.
+	 *
+	 * @return array<string, mixed>|null The config to keep.
+	 */
+	private static function failingWhenErrorEnd(string $kind, ?array $config): ?array {
+		if ($kind !== 'errorEndEvent') {
+			return $config;
+		}
+
+		return array_merge(($config ?? []), ['error' => true]);
+	}//end failingWhenErrorEnd()
 
 	/**
 	 * The node with its declared config, when the element declares one.
@@ -390,69 +440,4 @@ class FlowBpmnImporter {
 
 		return trim($process->getAttribute('name'));
 	}//end nameOf()
-
-	/**
-	 * Parse the file, refusing one that is not XML.
-	 *
-	 * @param string $xml The file.
-	 *
-	 * @return DOMDocument The document.
-	 *
-	 * @throws BpmnImportRefused When it does not parse.
-	 */
-	private function parse(string $xml): DOMDocument {
-		if (trim($xml) === '') {
-			throw new BpmnImportRefused(message: 'The file is empty.');
-		}
-
-		$document = new DOMDocument();
-		$errors = $this->loadQuietly(document: $document, xml: $xml);
-		if ($errors !== null) {
-			throw new BpmnImportRefused(message: sprintf('The file could not be read: %s', $this->firstError(errors: $errors)));
-		}
-
-		return $document;
-	}//end parse()
-
-	/**
-	 * Load the XML into the document with libxml's errors captured, not raised.
-	 *
-	 * 🔴 EXTERNAL ENTITIES STAY OFF. A BPMN file is somebody else's document,
-	 * uploaded; parsing one with entity substitution on is an XXE read of the
-	 * server's filesystem dressed as a process import.
-	 *
-	 * @param DOMDocument $document The empty document to load into.
-	 * @param string      $xml      The file.
-	 *
-	 * @return array<int, \LibXMLError>|null The libxml errors when it did not load, null when it did.
-	 */
-	private function loadQuietly(DOMDocument $document, string $xml): ?array {
-		$previous = libxml_use_internal_errors(true);
-		libxml_clear_errors();
-		$loaded = $document->loadXML($xml, LIBXML_NONET);
-		$errors = libxml_get_errors();
-		libxml_clear_errors();
-		libxml_use_internal_errors($previous);
-
-		if ($loaded === false) {
-			return $errors;
-		}
-
-		return null;
-	}//end loadQuietly()
-
-	/**
-	 * The first libxml error's message, or a generic one when there is none.
-	 *
-	 * @param array<int, \LibXMLError> $errors The errors.
-	 *
-	 * @return string The message.
-	 */
-	private function firstError(array $errors): string {
-		if ($errors === []) {
-			return 'the document is not well-formed XML';
-		}
-
-		return trim((string)$errors[0]->message);
-	}//end firstError()
 }//end class

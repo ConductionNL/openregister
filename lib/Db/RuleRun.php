@@ -158,7 +158,11 @@ class RuleRun extends Entity implements JsonSerializable {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
-		return (new TypedFieldsJson())->renamed(json: (new TypedFieldsJson())->serialise(fieldTypes: $this->getFieldTypes(), values: get_object_vars($this)), names: ['schemaSlug' => 'schema', 'registerSlug' => 'register']);
+		return (new TypedFieldsJson())->renamed(
+			json: (new TypedFieldsJson())->serialise(fieldTypes: $this->getFieldTypes(), values: get_object_vars($this)),
+			names: ['schemaSlug' => 'schema', 'registerSlug' => 'register']
+		);
 	}//end jsonSerialize()
 }//end class

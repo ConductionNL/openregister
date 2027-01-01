@@ -45,14 +45,13 @@ use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Service\Object\ValidateObjectInterface;
 use OCA\OpenRegister\Service\Object\ValidationErrorResponseInterface;
 use OCA\OpenRegister\Service\Object\WriteConstraintValidatorInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class A07InterfaceBindingsTest extends TestCase {
 
 	/**
@@ -67,6 +66,7 @@ final class A07InterfaceBindingsTest extends TestCase {
 			'clearNameCache',
 			'clearSearchCache',
 			'getAllObjectNames',
+			'getAllObjectNamesAfterWarmup',
 			'getDistributedNameCacheCount',
 			'getMultipleObjectNames',
 			'getObject',
@@ -78,6 +78,8 @@ final class A07InterfaceBindingsTest extends TestCase {
 			'warmupNameCache',
 		],
 		PermissionHandlerInterface::class => [
+			'admitsUnconditionally',
+			'assertFileWritable',
 			'checkPermission',
 			'clearInheritFromPublicCache',
 			'clearPermissionCache',
@@ -90,12 +92,16 @@ final class A07InterfaceBindingsTest extends TestCase {
 			'getReadableByUsers',
 			'hasGroupPermission',
 			'hasPermission',
+			'hierarchyParentOf',
 			'inheritFromPublicTenantDefault',
 			'isTransitionAuthorized',
 			'matrixRowsFromApps',
+			'matrixWithAppRows',
 			'permittedActionsFor',
 			'previewDepartmentMatrix',
 			'provenanceFor',
+			'readsAreOpen',
+			'remoteRecipientDenial',
 			'resolveAuthorization',
 			'resolveDeclaredAuthorization',
 			'resolveInheritFromPublic',

@@ -30,7 +30,7 @@ use OCA\OpenRegister\Db\FlowClaim;
  * branch it held, the step it was taken at, and the error the branch and run
  * are failed with.
  *
- * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-branch-abandoned-by-a-crashed-worker-must-be-recovered-and-must-not-be-silently-re-run
+ * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-branch-abandoned-by-a-crashed-worker-must-be-recovered-and-must-not-be-silently-re-run
  */
 final class AbandonedFlowClaim {
 
@@ -83,14 +83,28 @@ final class AbandonedFlowClaim {
 		$this->runUuid = (string)$claim->getRunUuid();
 		$this->branch = (string)($claim->getStreamId() ?? '');
 		$this->transition = (string)($claim->getTransition() ?? '');
-		$this->error = sprintf(
+		$this->error = $this->abandonedError(owner: (string)$claim->getOwner(), minutes: $reap->minutes);
+	}//end __construct()
+
+	/**
+	 * The error recorded on the run: who took the branch, at which step, and that it was not re-run.
+	 *
+	 * Reads the branch and transition, so it runs after those are set.
+	 *
+	 * @param string $owner   The worker pass that took the stream.
+	 * @param int    $minutes The reap threshold in minutes.
+	 *
+	 * @return string The error message.
+	 */
+	private function abandonedError(string $owner, int $minutes): string {
+		return sprintf(
 			'Abandoned branch: worker pass "%s" took stream "%s" at step "%s" and never finished it '
 			. '(no commit for over %d minutes). The step may have performed its side effect; '
 			. 'it was NOT re-run.',
-			(string)$claim->getOwner(),
+			$owner,
 			$this->branch,
 			$this->transition,
-			$reap->minutes
+			$minutes
 		);
-	}//end __construct()
+	}//end abandonedError()
 }//end class

@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionNamedType;
@@ -28,9 +29,19 @@ use ReflectionNamedType;
  * Every service in a controller's services bundle reaches the controller.
  *
  * A controller keeps a bundled service in its own property, reads it through the
- * bundle it keeps in $services, or hands it to an object it builds and keeps.
+ * bundle it keeps in $services (public or private fields, so a Support collaborator
+ * such as OwnMailReverseLookup counts), or hands it to an object it builds and keeps.
  */
 class ControllerServicesWiringTest extends TestCase {
+	/**
+	 * Bundle arguments the bundle reads its services from in its constructor and does not keep.
+	 *
+	 * @var array<int, string>
+	 */
+	private const UNPACKED = [
+		'TablesControllerServices::$catalog',
+	];
+
 	/**
 	 * Controllers whose constructor takes a Support\*ControllerServices bundle.
 	 *
@@ -61,9 +72,8 @@ class ControllerServicesWiringTest extends TestCase {
 	 * @param class-string $class The controller.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider controllerProvider
 	 */
+	#[DataProvider('controllerProvider')]
 	public function testEveryBundledServiceReachesTheController(string $class): void {
 		$leaves = [];
 		$args   = [];
@@ -90,8 +100,8 @@ class ControllerServicesWiringTest extends TestCase {
 			}
 		}
 
-		foreach ($leaves as $name => $leaf) {
-			$this->assertTrue(condition: $this->reaches(held: $held, leaf: $leaf), message: $class . ' loses ' . $name);
+		foreach (array_diff_key($leaves, array_flip(self::UNPACKED)) as $name => $leaf) {
+			$this->assertTrue($this->reaches(held: $held, leaf: $leaf), $class . ' loses ' . $name);
 		}
 	}//end testEveryBundledServiceReachesTheController()
 
@@ -106,7 +116,7 @@ class ControllerServicesWiringTest extends TestCase {
 	private function standIn(string $type, array &$leaves): object {
 		$reflection = new ReflectionClass($type);
 		if ($reflection->isFinal() === false) {
-			return $this->createMock(originalClassName: $type);
+			return $this->createMock($type);
 		}
 
 		$args = [];
@@ -119,7 +129,12 @@ class ControllerServicesWiringTest extends TestCase {
 
 			$value  = $this->standIn(type: $paramType->getName(), leaves: $leaves);
 			$args[] = $value;
-			if ($this->isBundle(type: $type) === true && $this->isBundle(type: $paramType->getName()) === false) {
+			// An argument the bundle only unpacks in its constructor (a catalogue it reads three
+			// mappers from) has no property of its own name and is not a leaf.
+			if ($this->isBundle(type: $type) === true
+				&& $this->isBundle(type: $paramType->getName()) === false
+				&& $reflection->hasProperty($param->getName()) === true
+			) {
 				$leaves[$reflection->getShortName() . '::$' . $param->getName()] = $value;
 			}
 		}
@@ -164,7 +179,7 @@ class ControllerServicesWiringTest extends TestCase {
 			}
 
 			if ($this->isBundle(type: $object::class) === true
-				&& $this->reaches(held: array_values(get_object_vars($object)), leaf: $leaf) === true
+				&& $this->reaches(held: array_values(array_filter($this->propertiesOf(object: $object), 'is_object')), leaf: $leaf) === true
 			) {
 				return true;
 			}

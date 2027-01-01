@@ -26,6 +26,7 @@ use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\QBMapper;
+use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
 /**
@@ -62,6 +63,7 @@ class ContentReportMapper extends QBMapper implements ContentReportMapperInterfa
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function find(int $id): ContentReport {
 		return $this->findEntity(query: $this->selectWhere(column: new LinkColumn(name: 'id', value: $id)));
 	}//end find()
@@ -75,6 +77,7 @@ class ContentReportMapper extends QBMapper implements ContentReportMapperInterfa
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function findByUuid(string $uuid): ?ContentReport {
 		$found = $this->findOneByFilledColumn(name: 'uuid', value: $uuid);
 		if ($found instanceof ContentReport) {
@@ -96,6 +99,7 @@ class ContentReportMapper extends QBMapper implements ContentReportMapperInterfa
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function findByObjectUuid(string $objectUuid): array {
 		if ($objectUuid === '') {
 			return [];
@@ -120,18 +124,14 @@ class ContentReportMapper extends QBMapper implements ContentReportMapperInterfa
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function findAll(ListQuery $query): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($this->getTableName())
 			->orderBy('id', 'DESC');
 
-		foreach (['status', 'organisation_id'] as $column) {
-			$value = ($query->filters[$column] ?? null);
-			if ($value !== null && $value !== '') {
-				$qb->andWhere($qb->expr()->eq($column, $qb->createNamedParameter($value)));
-			}
-		}
+		self::applyFilters(qb: $qb, query: $query);
 
 		$limit = $query->limitOrNull();
 		if ($limit !== null && $limit > 0) {
@@ -142,6 +142,23 @@ class ContentReportMapper extends QBMapper implements ContentReportMapperInterfa
 	}//end findAll()
 
 	/**
+	 * Add the `status` and `organisation_id` filters the query names; an empty one is no filter.
+	 *
+	 * @param IQueryBuilder $qb    The listing query.
+	 * @param ListQuery     $query The listing request.
+	 *
+	 * @return void
+	 */
+	private static function applyFilters(IQueryBuilder $qb, ListQuery $query): void {
+		foreach (['status', 'organisation_id'] as $column) {
+			$value = ($query->filters[$column] ?? null);
+			if (in_array($value, [null, ''], true) === false) {
+				$qb->andWhere($qb->expr()->eq($column, $qb->createNamedParameter($value)));
+			}
+		}
+	}//end applyFilters()
+
+	/**
 	 * Insert a report, filling the uuid and the timestamps.
 	 *
 	 * @param ContentReport $entity The report to insert.
@@ -150,6 +167,7 @@ class ContentReportMapper extends QBMapper implements ContentReportMapperInterfa
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function insert($entity): ContentReport {
 		(new NewRowStamps())->onInsert(entity: $entity);
 
@@ -165,6 +183,7 @@ class ContentReportMapper extends QBMapper implements ContentReportMapperInterfa
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function update($entity): ContentReport {
 		$entity->setUpdated(new DateTime());
 

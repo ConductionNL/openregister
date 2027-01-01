@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\AppHost;
 use OCA\OpenRegister\AppHost\Service\GenericActionAuthService;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -54,13 +55,13 @@ class GenericActionAuthMatrixGoldenTest extends TestCase {
 	}//end storedMatrices()
 
 	/**
-	 * @dataProvider storedMatrices
 	 *
 	 * @param string $stored   The stored JSON.
 	 * @param array  $expected The matrix read back.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('storedMatrices')]
 	public function testTheStoredMatrixIsReadBackCleaned(string $stored, array $expected): void {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn($stored);

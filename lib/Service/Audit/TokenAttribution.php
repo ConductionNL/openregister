@@ -22,7 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Audit;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity;
 use OCA\OpenRegister\Db\AuditTrail;
+use OCA\OpenRegister\Kernel\Contracts\ActingHumanRecordInterface;
+use OCA\OpenRegister\Kernel\Contracts\CurrentTokenGrantInterface;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
@@ -99,7 +102,11 @@ class TokenAttribution implements TokenAttributionInterface {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function apply(AuditTrail $auditTrail): void {
+		$this->applyActorVia(auditTrail: $auditTrail);
+		$this->applyActingHuman(auditTrail: $auditTrail);
+
 		$identity = $this->attributableIdentity();
 		if ($identity === null) {
 			return;
@@ -111,6 +118,59 @@ class TokenAttribution implements TokenAttributionInterface {
 		// invocation both already write here, and neither may be erased.
 		(new AuditRowAttribution())->mergeIntoSummary(auditTrail: $auditTrail, entries: ['token' => $identity->toArray()]);
 	}//end apply()
+
+	/**
+	 * Name the granted token or Consumer behind a write as `actorVia`.
+	 *
+	 * The user stays the actor; `actorVia` says which narrowed credential
+	 * acted for them, so an auditor can tell which token wrote. Written only
+	 * when a grant with an id is bound to the request, so an interactive
+	 * session or an ungranted token carries no `actorVia` key. Fail-soft,
+	 * like the rest of the attribution.
+	 *
+	 * @param AuditTrail $auditTrail The row being built.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#requirement-the-effective-grant-is-visible-and-writes-name-the-token
+	 */
+	private function applyActorVia(AuditTrail $auditTrail): void {
+		$rows   = new AuditRowAttribution();
+		$source = $rows->requestContext(container: $this->container, class: CurrentTokenGrantInterface::class);
+		if ($source === null) {
+			return;
+		}
+
+		$tokenId = $source->currentTokenId();
+		if ($tokenId === null) {
+			return;
+		}
+
+		$rows->mergeIntoSummary(auditTrail: $auditTrail, entries: ['actorVia' => $tokenId]);
+	}//end applyActorVia()
+
+	/**
+	 * Stamp the verified acting human of a machine write onto the row, inside the sealed summary.
+	 *
+	 * Only a pair {@see \OCA\OpenRegister\Service\Authorization\ActingHumanGuard} verified against a live delegation is
+	 * ever held, so a row naming an acting user always names one who consented. Runs after
+	 * applyActorVia(): the guard's `actorVia` is the credential it verified the delegation for.
+	 *
+	 * @param AuditTrail $auditTrail The row being built.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
+	 */
+	private function applyActingHuman(AuditTrail $auditTrail): void {
+		$context = (new AuditRowAttribution())->requestContext(container: $this->container, class: ActingHumanRecordInterface::class);
+		$pair    = $context?->toArray();
+		if ($pair === null) {
+			return;
+		}
+
+		(new AuditRowAttribution())->mergeIntoSummary(auditTrail: $auditTrail, entries: $pair);
+	}//end applyActingHuman()
 
 	/**
 	 * The calling token, when the request-scoped context resolves it and it can be attributed.
@@ -127,6 +187,19 @@ class TokenAttribution implements TokenAttributionInterface {
 			return null;
 		}
 
+		return self::identityOf(context: $context);
+	}//end attributableIdentity()
+
+	/**
+	 * The context's identity, when it resolves and can be attributed.
+	 *
+	 * @param TokenContext $context The request-scoped token context.
+	 *
+	 * @return TokenIdentity|null The identity, or null.
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 */
+	private static function identityOf(TokenContext $context): ?TokenIdentity {
 		try {
 			$identity = $context->identity();
 		} catch (Throwable $resolutionFailed) {
@@ -138,7 +211,7 @@ class TokenAttribution implements TokenAttributionInterface {
 		}
 
 		return $identity;
-	}//end attributableIdentity()
+	}//end identityOf()
 
 	/**
 	 * Whether a row carries a stored request or response payload.
@@ -177,17 +250,26 @@ class TokenAttribution implements TokenAttributionInterface {
 		}
 
 		foreach ($value as $key => $nested) {
-			if (is_string($key) === true && in_array($key, self::PAYLOAD_KEYS, true) === true) {
-				return true;
-			}
-
-			if (self::hasPayloadKey(value: $nested) === true) {
+			if (self::isPayloadKey(key: $key) === true || self::hasPayloadKey(value: $nested) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end hasPayloadKey()
+
+	/**
+	 * Whether an array key names a stored payload.
+	 *
+	 * @param int|string $key The key.
+	 *
+	 * @return bool True for one of the payload keys.
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 */
+	private static function isPayloadKey(int|string $key): bool {
+		return is_string($key) === true && in_array($key, self::PAYLOAD_KEYS, true) === true;
+	}//end isPayloadKey()
 
 	/**
 	 * Whether a row's consumer column disagrees with its sealed consumer.

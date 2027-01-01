@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\File\Pdf;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use ddn\sapp\PDFDoc;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfMetadataSanitizer;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -25,9 +26,8 @@ use Psr\Log\LoggerInterface;
 /**
  * Each missing or dangling reference on the Info and XMP paths, the
  * strip list versus preserved fields, and the logged diagnostic.
- *
- * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfMetadataSanitizer
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfMetadataSanitizer::class)]
 final class PdfMetadataSanitizerGoldenTest extends TestCase {
 
 	private const XMP_PII = '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF><rdf:Description>'
@@ -145,12 +145,12 @@ final class PdfMetadataSanitizerGoldenTest extends TestCase {
 		if ($stripped > 0) {
 			$this->assertStringContainsString('/CreationDate(D)', $out);
 			$this->assertStringNotContainsString('/Author(A)', $out);
-			$this->assertSame(3, substr_count($out, '([REDACTED])'));
+			$this->assertSame(3, substr_count($out, '(DocuDesk Anonymisation)'));
 		}
 
 		if ($xmp === true) {
-			$this->assertStringContainsString('<dc:title lang="nl">[REDACTED]</dc:title>', $out);
-			$this->assertStringContainsString('<xmp:CreatorTool>[REDACTED]</xmp:CreatorTool>', $out);
+			$this->assertStringContainsString('<dc:title lang="nl">DocuDesk Anonymisation</dc:title>', $out);
+			$this->assertStringContainsString('<xmp:CreatorTool>DocuDesk Anonymisation</xmp:CreatorTool>', $out);
 			$this->assertStringContainsString('<dc:empty/>', $out);
 			$this->assertStringContainsString('<wcm:caseId>K-1</wcm:caseId>', $out);
 		}

@@ -66,6 +66,22 @@ final class BaseSet {
 			$byName[$table->name] = $table;
 		}
 
+		self::refuseDanglingLinks(tables: $tables, byName: $byName);
+
+		$this->tables = $byName;
+	}//end __construct()
+
+	/**
+	 * Refuse a link column whose table is not in the set.
+	 *
+	 * @param array<int, BaseTable>    $tables The tables.
+	 * @param array<string, BaseTable> $byName The same tables by name.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When a link names no table in the set.
+	 */
+	private static function refuseDanglingLinks(array $tables, array $byName): void {
 		foreach ($tables as $table) {
 			foreach ($table->columns as $column) {
 				if ($column->isLink() === true && isset($byName[$column->linkTable]) === false) {
@@ -75,9 +91,7 @@ final class BaseSet {
 				}
 			}
 		}
-
-		$this->tables = $byName;
-	}//end __construct()
+	}//end refuseDanglingLinks()
 
 	/**
 	 * A table by name, or null when the set has none by that name.
@@ -91,4 +105,27 @@ final class BaseSet {
 	public function table(string $name): ?BaseTable {
 		return ($this->tables[$name] ?? null);
 	}//end table()
+
+	/**
+	 * The same base with at most the first rows of each table, for a trial import.
+	 *
+	 * @param int $limit How many rows per table at most.
+	 *
+	 * @return BaseSet The trimmed base; links into rows left out are named as dangling by the proposer.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
+	 */
+	public function firstRows(int $limit): BaseSet {
+		$tables = [];
+		foreach ($this->tables as $table) {
+			$tables[] = new BaseTable(
+				name: $table->name,
+				columns: $table->columns,
+				rows: array_slice($table->rows, 0, max(0, $limit), true),
+				views: $table->views
+			);
+		}
+
+		return new BaseSet(name: $this->name, source: $this->source, tables: $tables);
+	}//end firstRows()
 }//end class

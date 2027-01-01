@@ -26,7 +26,7 @@ use PHPUnit\Framework\TestCase;
  * with `addMethods(['find'])` — a double that adds a method the real class
  * lacks passes whatever the real class does.
  *
- * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-can-be-updated-and-removed-per-role
+ * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-can-be-updated-and-removed-per-role
  */
 class ContactLinkMapperTest extends TestCase {
 

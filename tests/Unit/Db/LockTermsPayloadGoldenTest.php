@@ -22,13 +22,14 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use DateTime;
 use OCA\OpenRegister\Db\LockTerms;
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden lock payloads.
- *
- * @covers \OCA\OpenRegister\Db\LockTerms
  */
+#[CoversClass(\OCA\OpenRegister\Db\LockTerms::class)]
 final class LockTermsPayloadGoldenTest extends TestCase {
 
 	/**
@@ -57,9 +58,8 @@ final class LockTermsPayloadGoldenTest extends TestCase {
 	 * @param int|null    $duration The duration.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testPayload(LockTerms $terms, string $kind, ?string $runUuid, ?string $process, ?int $duration): void {
 		$this->assertSame(
 			['kind' => $kind, 'runUuid' => $runUuid, 'user' => 'anna', 'process' => $process, 'created' => '2026-02-03T04:05:06+00:00', 'duration' => $duration],

@@ -24,7 +24,6 @@
  * @link https://OpenRegister.app
  *
  * @spec openspec/specs/graphql-api/spec.md
- * @spec openspec/changes/api-explorer-in-the-app/tasks.md#task-1.3
  */
 
 declare(strict_types=1);
@@ -58,6 +57,13 @@ class GraphQLControllerExplorerTest extends TestCase {
 		);
 	}
 
+	/**
+	 * The explorer answers the bundled template, with no parameters.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/graphql-api/spec.md#scenario-access-graphql-ide
+	 */
 	public function testTheExplorerIsTheBundledTemplate(): void {
 		$response = $this->controller->explorer();
 
@@ -68,6 +74,13 @@ class GraphQLControllerExplorerTest extends TestCase {
 		$this->assertSame([], $response->getParams());
 	}
 
+	/**
+	 * The template loads the bundled entry and no script from outside the instance.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/graphql-api/spec.md#scenario-access-graphql-ide
+	 */
 	public function testTheTemplateLoadsTheBundledEntryAndNoOutsideScript(): void {
 		$template = (string)file_get_contents(__DIR__ . '/../../../templates/graphqlExplorer.php');
 
@@ -77,6 +90,13 @@ class GraphQLControllerExplorerTest extends TestCase {
 		$this->assertStringNotContainsString('https://', $template);
 	}
 
+	/**
+	 * The policy allows no outside, inline or eval script, and workers from the instance only.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/graphql-api/spec.md#scenario-content-security-policy-for-explorer
+	 */
 	public function testThePolicyAllowsNoOutsideOrInlineScript(): void {
 		$policy = $this->controller->explorer()->getContentSecurityPolicy()->buildPolicy();
 

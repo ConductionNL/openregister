@@ -49,7 +49,7 @@ interface AggregateVisibilityInterface {
 	 *
 	 * @return bool Whether the summary may be shown.
 	 *
-	 * @spec openspec/changes/aggregate-paths-ask-permission/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function maySummarise(?Schema $schema, string $property): bool;
 
@@ -64,7 +64,7 @@ interface AggregateVisibilityInterface {
 	 *
 	 * @return bool Whether some row could show it.
 	 *
-	 * @spec openspec/changes/schema-shape-exposure/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function mayReadOnSomeRow(Schema $schema, string $property): bool;
 
@@ -84,7 +84,7 @@ interface AggregateVisibilityInterface {
 	 *
 	 * @return bool Whether its values may be summarised.
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function maySummariseValues(?Schema $schema, string $property): bool;
 }//end interface

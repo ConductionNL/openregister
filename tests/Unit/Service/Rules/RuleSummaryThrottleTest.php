@@ -65,7 +65,7 @@ class RuleSummaryThrottleTest extends TestCase {
 	 * @return RuleRunSummaryMapper The mapper.
 	 */
 	private function mapper(): RuleRunSummaryMapper {
-		return new RuleRunSummaryMapper(db: $this->createMock(originalClassName: IDBConnection::class));
+		return new RuleRunSummaryMapper(db: $this->createMock(IDBConnection::class));
 
 	}//end mapper()
 
@@ -78,7 +78,7 @@ class RuleSummaryThrottleTest extends TestCase {
 	 */
 	public function testARepeatInsideTheWindowIsDropped(): void {
 		$this->assertFalse(
-			condition: $this->mapper()->worthWriting(
+			$this->mapper()->worthWriting(
 				summary: $this->stored(verdict: RuleVocabulary::VERDICT_FIRED, lastRun: '2026-09-14 12:00:00'),
 				evaluation: new RuleEvaluation(verdict: RuleVocabulary::VERDICT_FIRED, moment: new DateTime('2026-09-14 12:00:30'))
 			)
@@ -96,7 +96,7 @@ class RuleSummaryThrottleTest extends TestCase {
 	 */
 	public function testTheSameVerdictPastTheWindowIsWritten(): void {
 		$this->assertTrue(
-			condition: $this->mapper()->worthWriting(
+			$this->mapper()->worthWriting(
 				summary: $this->stored(verdict: RuleVocabulary::VERDICT_FIRED, lastRun: '2026-09-14 12:00:00'),
 				evaluation: new RuleEvaluation(verdict: RuleVocabulary::VERDICT_FIRED, moment: new DateTime('2026-09-14 12:02:00'))
 			)
@@ -115,7 +115,7 @@ class RuleSummaryThrottleTest extends TestCase {
 	 */
 	public function testAChangedVerdictIsNeverDropped(): void {
 		$this->assertTrue(
-			condition: $this->mapper()->worthWriting(
+			$this->mapper()->worthWriting(
 				summary: $this->stored(verdict: RuleVocabulary::VERDICT_FIRED, lastRun: '2026-09-14 12:00:00'),
 				evaluation: new RuleEvaluation(verdict: RuleVocabulary::VERDICT_REFUSED, moment: new DateTime('2026-09-14 12:00:01'))
 			)
@@ -133,7 +133,7 @@ class RuleSummaryThrottleTest extends TestCase {
 	 */
 	public function testAnErrorIsNeverDropped(): void {
 		$this->assertTrue(
-			condition: $this->mapper()->worthWriting(
+			$this->mapper()->worthWriting(
 				summary: $this->stored(verdict: RuleVocabulary::VERDICT_ERROR, lastRun: '2026-09-14 12:00:00'),
 				evaluation: new RuleEvaluation(verdict: RuleVocabulary::VERDICT_ERROR, moment: new DateTime('2026-09-14 12:00:01'), error: 'the rule failed')
 			)
@@ -150,7 +150,7 @@ class RuleSummaryThrottleTest extends TestCase {
 	 */
 	public function testAFirstEvaluationIsAlwaysWritten(): void {
 		$this->assertTrue(
-			condition: $this->mapper()->worthWriting(
+			$this->mapper()->worthWriting(
 				summary: new RuleRunSummary(),
 				evaluation: new RuleEvaluation(verdict: RuleVocabulary::VERDICT_FIRED, moment: new DateTime('2026-09-14 12:00:00'))
 			)
@@ -170,14 +170,14 @@ class RuleSummaryThrottleTest extends TestCase {
 		$descriptor = new RuleDescriptor(origin: new \OCA\OpenRegister\Service\Rules\RuleOrigin(kind: RuleVocabulary::KIND_CALCULATION, schemaSlug: 'bezwaar', key: 'uiterlijkeDatum', source: 'x-openregister-calculations.uiterlijkeDatum'), label: 'uiterlijkeDatum');
 
 		$this->assertSame(
-			expected: $descriptor->getId(),
-			actual: RuleDescriptor::idFor(
+			$descriptor->getId(),
+			RuleDescriptor::idFor(
 				kind: RuleVocabulary::KIND_CALCULATION,
 				schemaSlug: 'bezwaar',
 				key: 'uiterlijkeDatum'
 			)
 		);
-		$this->assertSame(expected: 'calculation:bezwaar:uiterlijkeDatum', actual: $descriptor->getId());
+		$this->assertSame('calculation:bezwaar:uiterlijkeDatum', $descriptor->getId());
 
 	}//end testTheDerivedIdMatchesTheDescriptorsOwn()
 }//end class

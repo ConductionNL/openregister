@@ -4,7 +4,7 @@ import { translate as t } from '@nextcloud/l10n'
 
 <template>
 	<SettingsSection
-		:name="t('openregister', 'Permission Matrix')"
+		:name="t('openregister', 'Permission matrix')"
 		:description="
 			t(
 				'openregister',
@@ -13,6 +13,15 @@ import { translate as t } from '@nextcloud/l10n'
 		"
 		:loading="loading"
 		:loadingMessage="t('openregister', 'Loading permission matrix...')">
+		<template v-if="isAdminUser" #actions>
+			<NcButton
+				class="permission-matrix-download"
+				variant="secondary"
+				:href="matrixExportUrl"
+				:download="true">
+				{{ t('openregister', 'Download permission matrix (CSV)') }}
+			</NcButton>
+		</template>
 		<div v-if="!isAdminUser" class="access-denied">
 			<p>
 				{{
@@ -54,7 +63,7 @@ import { translate as t } from '@nextcloud/l10n'
 					<thead>
 						<tr>
 							<th scope="col" class="name-column">
-								{{ t('openregister', 'Register / Schema') }}
+								{{ t('openregister', 'Register / schema') }}
 							</th>
 							<th
 								v-for="action in actions"
@@ -230,7 +239,7 @@ import { translate as t } from '@nextcloud/l10n'
 				class="bulk-actions">
 				<h4>
 					{{
-						t('openregister', 'Bulk Role Assignment: {title}', {
+						t('openregister', 'Bulk role assignment: {title}', {
 							title: register.title || 'Register #' + register.id,
 						})
 					}}
@@ -267,6 +276,7 @@ import { translate as t } from '@nextcloud/l10n'
 </template>
 
 <script>
+import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcCheckboxRadioSwitch, NcSelect } from '@nextcloud/vue'
 import { mapStores } from 'pinia'
 import SettingsSection from '../../../components/shared/SettingsSection.vue'
@@ -298,7 +308,51 @@ function groupNames(entries) {
  */
 function hasDirectAction(schema, action) {
 	const schemaAuth = schema.authorization
-	return Boolean(schemaAuth && Object.keys(schemaAuth).length > 0 && schemaAuth[action])
+	return Boolean(
+		schemaAuth && Object.keys(schemaAuth).length > 0 && schemaAuth[action],
+	)
+}
+
+/**
+ * A copy of an authorization with `public` added to or removed from its read list.
+ *
+ * @param {object} authorization The authorization to start from
+ * @param {boolean} enabled Whether public read access is wanted
+ * @return {object} The new authorization
+ */
+function withPublicRead(authorization, enabled) {
+	const auth = { ...authorization }
+	const read = auth.read || []
+	if (enabled) {
+		auth.read = read.includes('public') ? [...read] : [...read, 'public']
+	} else if (auth.read) {
+		auth.read = read.filter((e) => e !== 'public')
+	}
+	return auth
+}
+
+/**
+ * Whether a schema carries an authorization of its own.
+ *
+ * @param {object} schema The schema
+ * @return {boolean} True when it has at least one configured action
+ */
+function hasOwnAuthorization(schema) {
+	return Boolean(
+		schema.authorization && Object.keys(schema.authorization).length > 0,
+	)
+}
+
+/**
+ * The list a store refresh answered, else the list the store holds, else none.
+ *
+ * @param {object|undefined} result The refresh result, carrying `data`.
+ * @param {Array|undefined} stored The store's list.
+ * @return {Array} The list.
+ * @spec exclude settings-matrix data fetch plumbing; loads registers and schemas (auth-system contract)
+ */
+function listFrom(result, stored) {
+	return result?.data || stored || []
 }
 
 export default {
@@ -328,6 +382,18 @@ export default {
 		...mapStores(useRegisterStore, useSchemaStore),
 
 		/**
+		 * Address of the server's matrix export: every group, register, schema and action as one CSV row.
+		 *
+		 * @return {string} The download address
+		 */
+		matrixExportUrl() {
+			return (
+				generateUrl('/apps/openregister/api/permissions/matrix')
+				+ '?format=csv&level=group'
+			)
+		},
+
+		/**
 		 * Returns only the registers that are expanded and have role configuration.
 		 * Used in the bulk actions section to avoid mixing v-for with v-if.
 		 *
@@ -355,18 +421,29 @@ export default {
 		async loadData() {
 			this.loading = true
 			try {
-				const registerResult = await this.registerStore.refreshRegisterList()
-				this.registers =
-					registerResult?.data || this.registerStore.registerList || []
-
-				const schemaResult = await this.schemaStore.refreshSchemaList()
-				this.schemas =
-					schemaResult?.data || this.schemaStore.schemaList || []
+				await this.loadRegisters()
+				await this.loadSchemas()
 			} catch (error) {
 				console.error('Failed to load permission matrix data:', error)
 			} finally {
 				this.loading = false
 			}
+		},
+
+		/**
+		 * @spec exclude settings-matrix data fetch plumbing
+		 */
+		async loadRegisters() {
+			const result = await this.registerStore.refreshRegisterList()
+			this.registers = listFrom(result, this.registerStore.registerList)
+		},
+
+		/**
+		 * @spec exclude settings-matrix data fetch plumbing
+		 */
+		async loadSchemas() {
+			const result = await this.schemaStore.refreshSchemaList()
+			this.schemas = listFrom(result, this.schemaStore.schemaList)
 		},
 
 		/**
@@ -378,14 +455,20 @@ export default {
 		},
 
 		/**
-		 * @param {object} register
-		 * @spec exclude settings-matrix lookup helper; resolves a register's schemas for display
+		 * The schemas of a register, whether the register lists them as ids or,
+		 * read with `_extend[]=schemas` as the register store does, as schema
+		 * objects. Matching only ids left every register of the matrix without
+		 * schema rows.
+		 *
+		 * @param {object} register The register
+		 * @return {Array<object>} Its schemas, in the order of the schema list
+		 * @spec openspec/specs/rbac-scopes/spec.md#requirement-rights-are-managed-in-a-permission-matrix-screen-req-rss-001
 		 */
 		getRegisterSchemas(register) {
-			const schemaIds = register.schemas || []
-			return this.schemas.filter(
-				(s) => schemaIds.includes(s.id) || schemaIds.includes(String(s.id)),
+			const schemaIds = (register.schemas || []).map((entry) =>
+				String(entry && typeof entry === 'object' ? entry.id : entry),
 			)
+			return this.schemas.filter((s) => schemaIds.includes(String(s.id)))
 		},
 
 		/**
@@ -498,18 +581,7 @@ export default {
 		 * @spec openspec/specs/rbac-scopes/spec.md
 		 */
 		async togglePublicAccess(register, enabled) {
-			const auth = { ...(register.authorization || {}) }
-			if (enabled) {
-				if (!auth.read) auth.read = []
-				if (!auth.read.includes('public')) {
-					auth.read.push('public')
-				}
-			} else {
-				if (auth.read) {
-					auth.read = auth.read.filter((e) => e !== 'public')
-				}
-			}
-
+			const auth = withPublicRead(register.authorization || {}, enabled)
 			try {
 				await this.registerStore.saveRegister({
 					...register,
@@ -528,21 +600,10 @@ export default {
 		 * @spec openspec/specs/rbac-scopes/spec.md
 		 */
 		async toggleSchemaPublicAccess(schema, register, enabled) {
-			const schemaAuth =
-				schema.authorization && Object.keys(schema.authorization).length > 0
-					? { ...schema.authorization }
-					: { ...(register.authorization || {}) }
-
-			if (enabled) {
-				if (!schemaAuth.read) schemaAuth.read = []
-				if (!schemaAuth.read.includes('public')) {
-					schemaAuth.read.push('public')
-				}
-			} else {
-				if (schemaAuth.read) {
-					schemaAuth.read = schemaAuth.read.filter((e) => e !== 'public')
-				}
-			}
+			const base = hasOwnAuthorization(schema)
+				? schema.authorization
+				: register.authorization || {}
+			const schemaAuth = withPublicRead(base, enabled)
 
 			try {
 				await this.schemaStore.saveSchema({
@@ -592,46 +653,52 @@ export default {
 		 * @spec openspec/specs/rbac-scopes/spec.md
 		 */
 		async applyBulkRole(register) {
-			const roleName = this.bulkRole[register.id]?.value
-			const groupName = this.bulkGroup[register.id]?.value
-			if (!roleName || !groupName) return
+			const auth = this.bulkRoleAuthorization(register)
+			if (!auth) return
 
-			const schemas = this.getRegisterSchemas(register)
+			// Schemas with their own authorization keep it.
+			const inheriting = this.getRegisterSchemas(register).filter(
+				(schema) => !hasOwnAuthorization(schema),
+			)
 			let applied = 0
-
-			for (const schema of schemas) {
-				// Skip schemas with explicit authorization
-				if (
-					schema.authorization
-					&& Object.keys(schema.authorization).length > 0
-				) {
-					continue
-				}
-
-				// Build authorization with role assignment
-				const auth = {
-					roles: {
-						[roleName]: [groupName],
-					},
-				}
-
-				try {
-					await this.schemaStore.saveSchema({
-						...schema,
-						authorization: auth,
-					})
-					applied++
-				} catch (error) {
-					console.error(
-						'Failed to apply role to schema:',
-						schema.id,
-						error,
-					)
-				}
+			for (const schema of inheriting) {
+				if (await this.saveSchemaAuthorization(schema, auth)) applied++
 			}
 
 			if (applied > 0) {
 				await this.loadData()
+			}
+		},
+
+		/**
+		 * The role assignment picked in a register's bulk selects, or null when one is empty.
+		 *
+		 * @param {object} register The register
+		 * @return {object|null} The authorization `{ roles: { role: [group] } }`
+		 * @spec openspec/specs/rbac-scopes/spec.md
+		 */
+		bulkRoleAuthorization(register) {
+			const roleName = this.bulkRole[register.id]?.value
+			const groupName = this.bulkGroup[register.id]?.value
+			if (!roleName || !groupName) return null
+			return { roles: { [roleName]: [groupName] } }
+		},
+
+		/**
+		 * Save one schema with the given authorization; a failure is logged.
+		 *
+		 * @param {object} schema The schema
+		 * @param {object} authorization The authorization to store on it
+		 * @return {Promise<boolean>} Whether the save succeeded
+		 * @spec openspec/specs/rbac-scopes/spec.md
+		 */
+		async saveSchemaAuthorization(schema, authorization) {
+			try {
+				await this.schemaStore.saveSchema({ ...schema, authorization })
+				return true
+			} catch (error) {
+				console.error('Failed to apply role to schema:', schema.id, error)
+				return false
 			}
 		},
 	},

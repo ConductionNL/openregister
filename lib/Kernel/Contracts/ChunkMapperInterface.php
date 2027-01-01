@@ -55,6 +55,44 @@ interface ChunkMapperInterface {
 	public function findBySource(string $sourceType, int $sourceId): array;
 
 	/**
+	 * Delete every chunk of one source.
+	 *
+	 * @param string $sourceType The source type (e.g. 'object', 'file').
+	 * @param int    $sourceId   The source id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
+	 */
+	public function deleteBySource(string $sourceType, int $sourceId): void;
+
+	/**
+	 * Every chunk of one object, in chunk order, by the object's uuid.
+	 *
+	 * An object's numeric id repeats across register/schema tables, so its chunks are found by its uuid.
+	 *
+	 * @param string $objectUuid The object's uuid.
+	 *
+	 * @return list<\OCA\OpenRegister\Files\Db\Chunk>
+	 *
+	 * @psalm-return list<\OCA\OpenRegister\Files\Db\Chunk>
+	 *
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
+	 */
+	public function findByObjectUuid(string $objectUuid): array;
+
+	/**
+	 * Delete every chunk of one object, by the object's uuid.
+	 *
+	 * @param string $objectUuid The object's uuid.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
+	 */
+	public function deleteByObjectUuid(string $objectUuid): void;
+
+	/**
 	 * Count all chunks in the database.
 	 *
 	 * @return int Total chunk count
@@ -95,7 +133,7 @@ interface ChunkMapperInterface {
 	 *                                   keeps its documented empty-on-non-Postgres behaviour.
 	 *
 	 * @return array<int, array{entity_type: string, entity_id: string, score: float,
-	 *                          chunk_text: string|null, chunk_index: int, metadata: array}>
+	 *                          chunk_text: string|null, chunk_index: int, metadata: array, entity_uuid?: string}>
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-hybrid-document-search/tasks.md#3.3
 	 * @spec openspec/specs/zoeken-filteren/spec.md

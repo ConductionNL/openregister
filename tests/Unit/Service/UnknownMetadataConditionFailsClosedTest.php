@@ -35,6 +35,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\ConditionUserResolvers;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\OperatorEvaluator;
 use OCA\OpenRegister\Service\Rbac\DenyEnforcementMode;
@@ -49,6 +50,9 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -61,58 +65,78 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
 
 /**
  * Unknown metadata in a stored rule: deny denies, allow does not grant, logged once.
- *
- * @covers \OCA\OpenRegister\Service\ConditionMatcher
- * @uses   \OCA\OpenRegister\Service\Object\DenialQuestion
- * @covers \OCA\OpenRegister\Service\Object\PermissionHandler
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacPermissionCheck
- * @uses   \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
- * @uses   \OCA\OpenRegister\Service\Rbac\ReadRuleTenancy
- * @uses   \OCA\OpenRegister\Service\OperatorEvaluator
- * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacResolvers
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses   \OCA\OpenRegister\Service\Object\DraftStatusPolicy
- * @uses   \OCA\OpenRegister\Service\Object\PermissionCheck
- * @uses   \OCA\OpenRegister\Service\Rbac\DenyEnforcementMode
- * @uses   \OCA\OpenRegister\Service\Rbac\DenyEntryMatcher
- * @uses   \OCA\OpenRegister\Service\Rbac\DenyResolver
- * @uses   \OCA\OpenRegister\Service\Rbac\GrantConstraints
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
- * @uses   \OCA\OpenRegister\Service\SystemOperationContext
- * @uses   \OCA\OpenRegister\Service\Rbac\RuleColumns
- * @uses   \OCA\OpenRegister\Service\Rbac\UnknownRuleKeyFindings
- * @uses \OCA\OpenRegister\Service\Rbac\StoredRuleBlocks
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope
- * @uses   \OCA\OpenRegister\Service\Object\GroupRuleEntries
- * @uses   \OCA\OpenRegister\Service\Object\GroupRuleRequest
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport
- * @uses \OCA\OpenRegister\Db\MagicMapper\RbacAccessCall
- * @uses \OCA\OpenRegister\Db\MagicMapper\RbacMatchSql
- * @uses \OCA\OpenRegister\Db\MagicMapper\RbacOperatorTerm
- * @uses \OCA\OpenRegister\Db\MagicMapper\RbacPermissionAsk
- * @uses \OCA\OpenRegister\Db\MagicMapper\RbacSqlDialect
- * @uses \OCA\OpenRegister\Service\ConditionUserResolvers
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDataServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDenyServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
- * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationColumn
- * @uses \OCA\OpenRegister\Service\Rbac\DenyQuestion
- * @uses \OCA\OpenRegister\Service\Rbac\DenyRowTest
- * @uses \OCA\OpenRegister\Service\Rbac\GrantedRows
- * @uses \OCA\OpenRegister\Service\Rbac\McpScope
- * @uses \OCA\OpenRegister\Service\Rbac\RbacCollaborators
- * @uses \OCA\OpenRegister\Service\Rbac\RbacFallbacks
- * @uses \OCA\OpenRegister\Db\MagicMapper\RbacQueryMatch
  */
+#[CoversClass(\OCA\OpenRegister\Service\ConditionMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DenialQuestion::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\PermissionHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacPermissionCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RecordMetadataConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ReadRuleTenancy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OperatorEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacResolvers::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftStatusPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEnforcementMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEntryMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantConstraints::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectScopeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RuleColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\UnknownRuleKeyFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\StoredRuleBlocks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacAccessCall::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacMatchSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacOperatorTerm::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacPermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacSqlDialect::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConditionUserResolvers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDataServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDenyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AuthorizationColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyQuestion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyRowTest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantedRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\McpScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RbacCollaborators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RbacFallbacks::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacQueryMatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\AuthorizationBlock::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationListTerm::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationClearances::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClearanceResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantNarrower::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\UndecidablePosture::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacMatchValue::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\NarrowedAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\NestedMatchPath::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\DenyRowSql::class)]
 class UnknownMetadataConditionFailsClosedTest extends TestCase {
 
 	/**
@@ -310,9 +334,8 @@ class UnknownMetadataConditionFailsClosedTest extends TestCase {
 	 * @param array<string, mixed> $match The condition.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider conditionsANullSatisfies
 	 */
+	#[DataProvider('conditionsANullSatisfies')]
 	public function testAnUnknownMetadataConditionIsNeverMet(array $match): void {
 		$this->assertFalse($this->matcher->objectMatchesConditions(object: $this->record()->getMatchEnvelope(), match: $match));
 		$this->assertFalse($this->matcher->objectMatchesConditions(object: ['title' => 'x'], match: $match));
@@ -362,9 +385,9 @@ class UnknownMetadataConditionFailsClosedTest extends TestCase {
 			['update' => [['group' => 'editors', 'match' => ['_organisation' => 'org-a']]], 'deny' => ['update' => [['group' => 'editors', 'match' => ['_organisation' => 'org-z']]]]]
 		);
 
-		$this->assertFalse($this->permissionHandler()->hasPermission(schema: $denied, action: 'update', userId: 'alice', objectOwner: 'bob', object: $this->record()));
-		$this->assertTrue($this->permissionHandler()->hasPermission(schema: $control, action: 'update', userId: 'alice', objectOwner: 'bob', object: $this->record()));
-		$this->assertTrue($this->permissionHandler()->hasPermission(schema: $otherDeny, action: 'update', userId: 'alice', objectOwner: 'bob', object: $this->record()));
+		$this->assertFalse($this->permissionHandler()->hasPermission(ask: (new PermissionAsk(schema: $denied, action: 'update'))->askedBy(userId: 'alice', objectOwner: 'bob')->about(object: $this->record(), register: null)));
+		$this->assertTrue($this->permissionHandler()->hasPermission(ask: (new PermissionAsk(schema: $control, action: 'update'))->askedBy(userId: 'alice', objectOwner: 'bob')->about(object: $this->record(), register: null)));
+		$this->assertTrue($this->permissionHandler()->hasPermission(ask: (new PermissionAsk(schema: $otherDeny, action: 'update'))->askedBy(userId: 'alice', objectOwner: 'bob')->about(object: $this->record(), register: null)));
 	}//end testAConditionalDenyOnUnknownMetadataDenies()
 
 	/**
@@ -376,8 +399,8 @@ class UnknownMetadataConditionFailsClosedTest extends TestCase {
 		$allow = $this->schemaWith(['update' => [['group' => 'editors', 'match' => ['_published' => ['$exists' => false]]]]]);
 		$control = $this->schemaWith(['update' => [['group' => 'editors', 'match' => ['_organisation' => 'org-a']]]]);
 
-		$this->assertFalse($this->permissionHandler()->hasPermission(schema: $allow, action: 'update', userId: 'alice', objectOwner: 'bob', object: $this->record()));
-		$this->assertTrue($this->permissionHandler()->hasPermission(schema: $control, action: 'update', userId: 'alice', objectOwner: 'bob', object: $this->record()));
+		$this->assertFalse($this->permissionHandler()->hasPermission(ask: (new PermissionAsk(schema: $allow, action: 'update'))->askedBy(userId: 'alice', objectOwner: 'bob')->about(object: $this->record(), register: null)));
+		$this->assertTrue($this->permissionHandler()->hasPermission(ask: (new PermissionAsk(schema: $control, action: 'update'))->askedBy(userId: 'alice', objectOwner: 'bob')->about(object: $this->record(), register: null)));
 	}//end testAnAllowOnUnknownMetadataDoesNotGrant()
 
 	/**
@@ -429,25 +452,21 @@ class UnknownMetadataConditionFailsClosedTest extends TestCase {
 		$this->assertFalse($this->matcher->objectMatchesConditions(object: $envelope, match: $match));
 		$this->assertFalse(
 			$this->permissionHandler()->hasPermission(
-				schema: $this->schemaWith(['update' => [['group' => 'editors', 'match' => $match]]]),
-				action: 'update',
-				userId: 'alice',
-				objectOwner: 'bob',
-				object: $this->record()
+				ask: (new PermissionAsk(schema: $this->schemaWith(['update' => [['group' => 'editors', 'match' => $match]]]), action: 'update'))
+					->askedBy(userId: 'alice', objectOwner: 'bob')
+					->about(object: $this->record(), register: null)
 			)
 		);
 		$this->assertFalse(
 			$this->permissionHandler()->hasPermission(
-				schema: $this->schemaWith(
+				ask: (new PermissionAsk(schema: $this->schemaWith(
 					[
 						'update' => [['group' => 'editors', 'match' => ['_organisation' => 'org-a']]],
 						'deny'   => ['update' => [['group' => 'editors', 'match' => ['@self.published' => true]]]],
 					]
-				),
-				action: 'update',
-				userId: 'alice',
-				objectOwner: 'bob',
-				object: $this->record()
+				), action: 'update'))
+					->askedBy(userId: 'alice', objectOwner: 'bob')
+					->about(object: $this->record(), register: null)
 			)
 		);
 	}//end testAnUnknownSelfKeyFailsClosed()
@@ -465,16 +484,14 @@ class UnknownMetadataConditionFailsClosedTest extends TestCase {
 		$this->assertTrue($this->matcher->objectMatchesConditions(object: $envelope, match: ['@self.uuid' => 'rec-1']));
 		$this->assertFalse(
 			$this->permissionHandler()->hasPermission(
-				schema: $this->schemaWith(
+				ask: (new PermissionAsk(schema: $this->schemaWith(
 					[
 						'update' => [['group' => 'editors', 'match' => ['_organisation' => 'org-a']]],
 						'deny'   => ['update' => [['group' => 'editors', 'match' => ['@self.owner' => 'bob']]]],
 					]
-				),
-				action: 'update',
-				userId: 'alice',
-				objectOwner: 'bob',
-				object: $this->record()
+				), action: 'update'))
+					->askedBy(userId: 'alice', objectOwner: 'bob')
+					->about(object: $this->record(), register: null)
 			)
 		);
 	}//end testAKnownSelfKeyReadsTheRecord()

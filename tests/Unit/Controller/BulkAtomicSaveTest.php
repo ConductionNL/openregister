@@ -39,33 +39,40 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Controller\BulkController
- * @uses \OCA\OpenRegister\Controller\Support\BulkStore
- * @uses \OCA\OpenRegister\Controller\Support\BulkPlatform
- * @uses \OCA\OpenRegister\Controller\Support\BulkControllerServices
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Dto\BulkSaveOutcome
- * @uses \OCA\OpenRegister\Service\Rbac\SchemaManageGate
- * @uses \OCA\OpenRegister\Controller\Support\BulkSaveBatch
- * @uses \OCA\OpenRegister\Controller\Support\BulkSaveCounts
- * @uses \OCA\OpenRegister\Controller\Support\BulkSaveReport
- * @uses \OCA\OpenRegister\Controller\Support\BulkSaveSummary
- * @uses \OCA\OpenRegister\Controller\Support\SessionPrincipal
- * @uses \OCA\OpenRegister\Dto\BulkRowCount
- * @uses \OCA\OpenRegister\Dto\BulkSaveOutcomes
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses \OCA\OpenRegister\Service\Rbac\RbacCollaborators
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- */
+#[CoversClass(\OCA\OpenRegister\Controller\BulkController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkBatchWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkSaveResponses::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkStore::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\BulkSaveOutcome::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\SchemaManageGate::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkSaveBatch::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkSaveCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkSaveReport::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkSaveSummary::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SessionPrincipal::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\BulkRowCount::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\BulkSaveOutcomes::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RbacCollaborators::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FormerSlugSignal::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\BulkSaveSummaries::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\BulkSchemaGate::class)]
 class BulkAtomicSaveTest extends TestCase {
 
 	private Connection $sqlite;
@@ -149,6 +156,7 @@ class BulkAtomicSaveTest extends TestCase {
 
 	/**
 	 * One bad row stops the batch: nothing is stored and the answer names row 2.
+	 * @spec openspec/specs/objects-crud/spec.md#scenario-one-bad-row-stops-the-batch
 	 */
 	public function testOneBadRowStopsAnAtomicBatch(): void {
 		$this->request->method('getParams')->willReturn(
@@ -223,4 +231,20 @@ class BulkAtomicSaveTest extends TestCase {
 		$this->assertFalse($this->sqlite->isTransactionActive());
 		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
 	}//end testAThrowingSaveRollsBack()
+
+	/**
+	 * `atomic` wins over `partial` and `stream`: a bad row still rolls the batch back with a 422.
+	 */
+	public function testAtomicWinsOverPartialAndStream(): void {
+		$this->request->method('getParams')->willReturn(
+			['atomic' => 'true', 'partial' => 'true', 'stream' => 'true', 'objects' => [['name' => 'order'], ['name' => '']]]
+		);
+		$this->objectService->expects($this->never())->method('saveObjectsStreaming');
+
+		$response = $this->controller->save('1', '2');
+
+		$this->assertSame(0, $this->stored());
+		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
+		$this->assertFalse($response->getData()['success']);
+	}//end testAtomicWinsOverPartialAndStream()
 }//end class

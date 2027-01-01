@@ -25,20 +25,26 @@ use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use RuntimeException;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectCallerServices;
+use OCP\IGroupManager;
+use OCP\IUserManager;
 
 /**
  * runForOrganisation() refuses an unknown organisation, then runs the callable
  * as an anonymous caller acting for the organisation.
- *
- * @covers \OCA\OpenRegister\Service\ObjectService
- * @uses   \OCA\OpenRegister\Service\OrganisationContext
- * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses   \OCA\OpenRegister\Service\SystemOperationContext
- * @uses   \OCA\OpenRegister\Db\Organisation
  */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectCallerServices::class)]
 class ObjectServiceRunForOrganisationTest extends TestCase {
 
 	private ObjectService $service;
@@ -70,7 +76,7 @@ class ObjectServiceRunForOrganisationTest extends TestCase {
 
 		$reflection = new ReflectionClass(ObjectService::class);
 		$this->service = $reflection->newInstanceWithoutConstructor();
-		foreach (['userSession' => $session, 'organisationService' => $organisations] as $name => $value) {
+		foreach (['caller' => new ObjectCallerServices(userSession: $session, userManager: $this->createMock(IUserManager::class), groupManager: $this->createMock(IGroupManager::class)), 'organisationService' => $organisations] as $name => $value) {
 			$property = $reflection->getProperty($name);
 			$property->setAccessible(true);
 			$property->setValue($this->service, $value);
@@ -89,21 +95,21 @@ class ObjectServiceRunForOrganisationTest extends TestCase {
 		$seen = $this->service->runForOrganisation(
 			'org-a',
 			fn (): array => [
-				OrganisationContext::current(),
-				AnonymousEvaluationContext::isActive(),
+				(new OrganisationContext())->current(),
+				(new AnonymousEvaluationContext())->isActive(),
 				$this->current,
 			]
 		);
 
 		$this->assertSame(['org-a', true, null], $seen);
-		$this->assertFalse(OrganisationContext::isActive());
-		$this->assertFalse(AnonymousEvaluationContext::isActive());
+		$this->assertFalse((new OrganisationContext())->isActive());
+		$this->assertFalse((new AnonymousEvaluationContext())->isActive());
 		$this->assertSame('admin', $this->current?->getUID(), 'the session user is back afterwards');
 	}//end testTheCallableActsForTheOrganisationAsAnAnonymousCaller()
 
 	public function testTheSystemScopeYieldsInsideTheContext(): void {
-		$inside = SystemOperationContext::run(
-			fn (): bool => $this->service->runForOrganisation('org-a', static fn (): bool => SystemOperationContext::isActive())
+		$inside = (new SystemOperationContext())->run(
+			fn (): bool => $this->service->runForOrganisation('org-a', static fn (): bool => (new SystemOperationContext())->isActive())
 		);
 
 		$this->assertFalse($inside);
@@ -116,9 +122,7 @@ class ObjectServiceRunForOrganisationTest extends TestCase {
 		return ['unknown' => ['org-x'], 'empty' => ['']];
 	}//end unknownOrganisations()
 
-	/**
-	 * @dataProvider unknownOrganisations
-	 */
+	#[DataProvider('unknownOrganisations')]
 	public function testAnUnknownOrganisationIsRefusedBeforeTheCallableRuns(string $uuid): void {
 		$ran = false;
 		try {
@@ -134,7 +138,7 @@ class ObjectServiceRunForOrganisationTest extends TestCase {
 		}
 
 		$this->assertFalse($ran);
-		$this->assertFalse(OrganisationContext::isActive());
+		$this->assertFalse((new OrganisationContext())->isActive());
 	}//end testAnUnknownOrganisationIsRefusedBeforeTheCallableRuns()
 
 	public function testAThrowRestoresTheContextAndTheUser(): void {
@@ -152,7 +156,7 @@ class ObjectServiceRunForOrganisationTest extends TestCase {
 			$this->assertSame('write failed', $e->getMessage());
 		}
 
-		$this->assertFalse(OrganisationContext::isActive());
+		$this->assertFalse((new OrganisationContext())->isActive());
 		$this->assertSame('bob', $this->current?->getUID());
 	}//end testAThrowRestoresTheContextAndTheUser()
 
@@ -160,8 +164,8 @@ class ObjectServiceRunForOrganisationTest extends TestCase {
 		$seen = $this->service->runForOrganisation(
 			'org-a',
 			fn (): array => [
-				$this->service->runForOrganisation('org-b', static fn (): ?string => OrganisationContext::current()),
-				OrganisationContext::current(),
+				$this->service->runForOrganisation('org-b', static fn (): ?string => (new OrganisationContext())->current()),
+				(new OrganisationContext())->current(),
 			]
 		);
 

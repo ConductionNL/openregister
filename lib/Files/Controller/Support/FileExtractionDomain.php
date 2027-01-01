@@ -22,10 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Controller\Support;
 
-use OCA\OpenRegister\Search\Service\VectorizationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\VectorIndexInterface;
 use OCA\OpenRegister\Files\Service\File\FileReadScope;
 use OCA\OpenRegister\Files\Service\RiskLevelService;
-use OCA\OpenRegister\Files\Service\TextExtractionService;
+use OCA\OpenRegister\Files\Service\TextExtractionRunsInterface;
 
 /**
  * The domain services of the file extraction API.
@@ -36,16 +36,16 @@ final class FileExtractionDomain {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param TextExtractionService         $textExtractor        Text extraction service
-	 * @param VectorizationServiceInterface $vectorizationService Unified vectorization service
+	 * @param TextExtractionRunsInterface   $textExtractor        Text extraction runs
+	 * @param VectorIndexInterface $vectorizationService Unified vectorization service
 	 * @param RiskLevelService              $riskLevelService     Risk level computation service
 	 * @param ?FileReadScope                $fileReadScope        The object read rule for an object's file.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(
-		public readonly TextExtractionService $textExtractor,
-		public readonly VectorizationServiceInterface $vectorizationService,
+		public readonly TextExtractionRunsInterface $textExtractor,
+		public readonly VectorIndexInterface $vectorizationService,
 		public readonly RiskLevelService $riskLevelService,
 		public readonly ?FileReadScope $fileReadScope = null,
 	) {

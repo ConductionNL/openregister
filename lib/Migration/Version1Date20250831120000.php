@@ -37,6 +37,17 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20250831120000 extends SimpleMigrationStep {
 	/**
+	 * The options of the size column.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const COLUMN_OPTIONS = [
+		'notnull' => false,
+		'default' => null,
+		'comment' => 'Size of the search trail entry in bytes',
+	];
+
+	/**
 	 * Add size column to search trails table.
 	 *
 	 * @param IOutput $output Output interface for logging
@@ -45,6 +56,7 @@ class Version1Date20250831120000 extends SimpleMigrationStep {
 	 *
 	 * @return null|ISchemaWrapper Modified schema or null
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
 
@@ -57,15 +69,7 @@ class Version1Date20250831120000 extends SimpleMigrationStep {
 
 		// Add size column if it doesn't exist.
 		if ($table->hasColumn('size') === false) {
-			$table->addColumn(
-				'size',
-				'bigint',
-				[
-					'notnull' => false,
-					'default' => null,
-					'comment' => 'Size of the search trail entry in bytes',
-				]
-			);
+			$table->addColumn('size', 'bigint', self::COLUMN_OPTIONS);
 			$output->info(message: 'Added size column to openregister_search_trails table');
 		}
 

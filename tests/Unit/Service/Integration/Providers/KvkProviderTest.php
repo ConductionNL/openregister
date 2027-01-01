@@ -30,7 +30,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-10-05-integration-kvk-opencorporates/tasks.md
+ * @spec openspec/specs/integration-company-lookup/spec.md
  */
 
 declare(strict_types=1);
@@ -92,7 +92,7 @@ class KvkProviderTest extends TestCase {
 
 	public function testMetadataMatchesLeafSpec(): void {
 		$this->assertSame('kvk', $this->provider->getId());
-		$this->assertSame('KvK Company Register', $this->provider->getLabel());
+		$this->assertSame('KvK company register', $this->provider->getLabel());
 		$this->assertSame('OfficeBuilding', $this->provider->getIcon());
 		$this->assertSame('external', $this->provider->getGroup());
 		// The CANONICAL name: this fixture's app manager reports nothing
@@ -169,6 +169,9 @@ class KvkProviderTest extends TestCase {
 		$this->assertSame(['results' => [], 'total' => 0], $result);
 	}//end testLookupByEmptyNumberShortCircuits()
 
+	/**
+	 * @spec openspec/specs/integration-company-lookup/spec.md#scenario-kvk-lookup-degrades-when-the-source-is-missing
+	 */
 	public function testLookupDegradesOnSourceMissing(): void {
 		$this->router->method('call')->willThrowException(
 			new ProviderUnavailableException(

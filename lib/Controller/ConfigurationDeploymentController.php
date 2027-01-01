@@ -115,7 +115,7 @@ class ConfigurationDeploymentController extends Controller {
 	 *
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function index(): JSONResponse {
 		$state = $this->optional(key: 'state');
@@ -142,7 +142,10 @@ class ConfigurationDeploymentController extends Controller {
 	 *
 	 * @return JSONResponse The opened set, or the refusal.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function create(): JSONResponse {
 		try {
@@ -167,7 +170,7 @@ class ConfigurationDeploymentController extends Controller {
 	 *
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function show(string $id): JSONResponse {
 		try {
@@ -179,14 +182,28 @@ class ConfigurationDeploymentController extends Controller {
 		return new JSONResponse(
 			data: [
 				'set' => $set->jsonSerialize(),
-				'drafts' => array_map(
-					static fn ($draft) => $draft->jsonSerialize(),
-					$this->drafts->draftsIn(setUuid: $id)
-				),
+				'drafts' => $this->draftsOfSet(setUuid: $id),
 			]
 		);
 
 	}//end show()
+
+	/**
+	 * The drafts of one set, serialised for the answer.
+	 *
+	 * @param string $setUuid The set's UUID
+	 *
+	 * @return array<int, mixed> The serialised drafts
+	 *
+	 * @spec openspec/specs/configuration-deployment/spec.md
+	 */
+	private function draftsOfSet(string $setUuid): array {
+		return array_map(
+			static fn ($draft) => $draft->jsonSerialize(),
+			$this->drafts->draftsIn(setUuid: $setUuid)
+		);
+
+	}//end draftsOfSet()
 
 	/**
 	 * POST /api/configuration/draft-sets/{id}/values — draft one value.
@@ -201,13 +218,13 @@ class ConfigurationDeploymentController extends Controller {
 	 *
 	 * @return JSONResponse The pending value, or the refusal.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function draftValue(string $id): JSONResponse {
-		$layer = (string)($this->request->getParam(key: 'layer') ?? ConfigurationLayerInterface::INSTANCE);
-		$layerRef = $this->optional(key: 'layerRef');
-		$configKey = (string)($this->request->getParam(key: 'key') ?? '');
-		$target = new ConfigurationDraftTarget(setUuid: $id, address: new ConfigurationAddress(layer: $layer, layerRef: $layerRef, configKey: $configKey));
+		$target = $this->requestedDraftTarget(setUuid: $id);
 
 		try {
 			if (((bool)($this->request->getParam(key: 'removes') ?? false)) === true) {
@@ -227,6 +244,26 @@ class ConfigurationDeploymentController extends Controller {
 	}//end draftValue()
 
 	/**
+	 * The draft target the request names: the set, plus the layer, layer reference and key.
+	 *
+	 * @param string $setUuid The set uuid.
+	 *
+	 * @return ConfigurationDraftTarget The target of the draft.
+	 *
+	 * @spec openspec/specs/configuration-deployment/spec.md
+	 */
+	private function requestedDraftTarget(string $setUuid): ConfigurationDraftTarget {
+		$address = new ConfigurationAddress(
+			layer: (string)($this->request->getParam(key: 'layer') ?? ConfigurationLayerInterface::INSTANCE),
+			layerRef: $this->optional(key: 'layerRef'),
+			configKey: (string)($this->request->getParam(key: 'key') ?? '')
+		);
+
+		return new ConfigurationDraftTarget(setUuid: $setUuid, address: $address);
+
+	}//end requestedDraftTarget()
+
+	/**
 	 * GET /api/configuration/draft-sets/{id}/preview — what it would change.
 	 *
 	 * @param string $id The set uuid.
@@ -235,7 +272,7 @@ class ConfigurationDeploymentController extends Controller {
 	 *
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function preview(string $id): JSONResponse {
 		try {
@@ -255,7 +292,10 @@ class ConfigurationDeploymentController extends Controller {
 	 *
 	 * @return JSONResponse The approved set, or the refusal.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function approve(string $id): JSONResponse {
 		try {
@@ -275,7 +315,10 @@ class ConfigurationDeploymentController extends Controller {
 	 *
 	 * @return JSONResponse The recorded deployment, or the refusal naming the value.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function deploy(string $id): JSONResponse {
 		try {
@@ -295,7 +338,10 @@ class ConfigurationDeploymentController extends Controller {
 	 *
 	 * @return JSONResponse The discarded set, or the refusal.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function discard(string $id): JSONResponse {
 		try {
@@ -313,7 +359,7 @@ class ConfigurationDeploymentController extends Controller {
 	 *
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function deployments(): JSONResponse {
 		$history = $this->deployments->history();
@@ -336,7 +382,7 @@ class ConfigurationDeploymentController extends Controller {
 	 *
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function deployment(string $id): JSONResponse {
 		try {
@@ -357,7 +403,10 @@ class ConfigurationDeploymentController extends Controller {
 	 *
 	 * @return JSONResponse The recorded rollback, or the refusal.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function rollback(string $id): JSONResponse {
 		try {
@@ -383,7 +432,7 @@ class ConfigurationDeploymentController extends Controller {
 	 *
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function effective(): JSONResponse {
 		$configKey = trim((string)($this->request->getParam(key: 'key') ?? ''));
@@ -395,17 +444,26 @@ class ConfigurationDeploymentController extends Controller {
 		}
 
 		return new JSONResponse(
-			data: $this->explainer->explain(
-				configKey: $configKey,
-				scope: new ConfigurationScope(
-					register: $this->optional(key: 'register'),
-					bundle: $this->optional(key: 'bundle'),
-					subject: $this->optional(key: 'subject')
-				)
-			)
+			data: $this->explainer->explain(configKey: $configKey, scope: $this->requestedScope())
 		);
 
 	}//end effective()
+
+	/**
+	 * The lower layer the request reads within: its register, bundle and subject, each optional.
+	 *
+	 * @return ConfigurationScope The scope to explain the value in.
+	 *
+	 * @spec openspec/specs/configuration-deployment/spec.md
+	 */
+	private function requestedScope(): ConfigurationScope {
+		return new ConfigurationScope(
+			register: $this->optional(key: 'register'),
+			bundle: $this->optional(key: 'bundle'),
+			subject: $this->optional(key: 'subject')
+		);
+
+	}//end requestedScope()
 
 	/**
 	 * A request parameter, normalised to null when absent or empty.
@@ -414,7 +472,7 @@ class ConfigurationDeploymentController extends Controller {
 	 *
 	 * @return string|null The value, or null.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private function optional(string $key): ?string {
 		$value = trim((string)($this->request->getParam(key: $key) ?? ''));

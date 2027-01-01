@@ -18,7 +18,7 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Service\Timeline;
+namespace OCA\OpenRegister\Tests\Unit\Service\Timeline;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
 use OCA\OpenRegister\Notifications\Service\Timeline\WrittenEntry;
@@ -48,6 +48,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryGuards;
 
 /**
  * Drives the services through the collaborators they build.
@@ -90,14 +92,21 @@ class TimelineEntryGoldenTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 
 		$records = new TimelineEntryRecords(entryMapper: $mapper, kinds: $kinds, languages: $languages);
-		return new TimelineEntryService($records, $visibility, $session, $this->createMock(LoggerInterface::class));
+		return new TimelineEntryService(
+			records: $records,
+			visibility: $visibility,
+			guards: new TimelineEntryGuards(
+				audience: new TimelineAudience(userSession: $session, groups: null)
+			),
+			logger: $this->createMock(LoggerInterface::class)
+		);
 	}//end entryService()
 
 	public function testAListPassesTheVisibilityFilterAndThePageToTheRead(): void {
 		$mapper = $this->createMock(TimelineEntryMapper::class);
 		$mapper->expects($this->exactly(2))->method('findForObject')->willReturnCallback(
-			function (string $objectUuid, ?string $visibility, int $limit, int $offset): array {
-				$this->log[] = 'find '.json_encode([$objectUuid, $visibility, $limit, $offset]);
+			function (string $objectUuid, ListQuery $page): array {
+				$this->log[] = 'find '.json_encode([$objectUuid, ($page->filters['visibility'] ?? null), $page->limit, ($page->offset ?? 0)]);
 				return [];
 			}
 		);
@@ -255,7 +264,7 @@ class TimelineEntryGoldenTest extends TestCase {
 
 	private function writeService(TimelineEntryService $entries, ?callable $failing = null): TimelineWriteService {
 		$notes = $this->createMock(NoteService::class);
-		$notes->method('createNote')->willReturnCallback(
+		$notes->method('createEntryNote')->willReturnCallback(
 			function (NoteDraft $draft): array {
 				$this->log[] = 'note '.json_encode([$draft->objectUuid, $draft->message, $draft->visibility]);
 				return ['id' => 41];
@@ -274,8 +283,8 @@ class TimelineEntryGoldenTest extends TestCase {
 		);
 		$mentions = $this->createMock(EntryMentionService::class);
 		$mentions->method('apply')->willReturnCallback(
-			function (WrittenEntry $written, ?string $register, ?string $schema) use ($failing): array {
-				$this->log[] = 'mentions '.json_encode([$written->object->getUuid(), $written->uuid(), $written->message, $register, $schema]);
+			function (WrittenEntry $written, array $addressed) use ($failing): array {
+				$this->log[] = 'mentions '.json_encode([$written->object->getUuid(), $written->uuid(), $written->message, $addressed['register'], $addressed['schema']]);
 				if ($failing !== null) {
 					$failing();
 				}

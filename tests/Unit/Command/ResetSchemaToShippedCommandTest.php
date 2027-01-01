@@ -23,6 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use OCA\OpenRegister\Command\ResetSchemaToShippedCommand;
+use OCA\OpenRegister\Command\Support\OccActor;
+use OCA\OpenRegister\Command\Support\OccAdministrators;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -31,7 +33,9 @@ use OCA\OpenRegister\Service\ShippedBaseline\DivergenceComparator;
 use OCA\OpenRegister\Service\ShippedBaseline\GuardedDescriptorMerge;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedBaselineResetService;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedBaselineStore;
+use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuditTrail;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard;
+use OCA\OpenRegister\Service\ShippedBaseline\ShippedPartReset;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
@@ -109,14 +113,7 @@ class ResetSchemaToShippedCommandTest extends TestCase {
 
 		$parts = new DescriptorParts();
 		$comparator = new DivergenceComparator(parts: $parts);
-		$guard = new ShippedConfigurationGuard(
-			baselines: $store,
-			merge: new GuardedDescriptorMerge(parts: $parts, comparator: $comparator),
-			comparator: $comparator,
-			audit: $audit,
-			session: $session,
-			logger: $this->createMock(LoggerInterface::class)
-		);
+		$resets = new ShippedPartReset(baselines: $store, comparator: $comparator, trail: new ShippedAuditTrail(audit: $audit, session: $session, logger: $this->createMock(LoggerInterface::class)));
 
 		$schemas = $this->createMock(SchemaMapper::class);
 		$schemas->method('find')->willReturn($this->schema);
@@ -143,10 +140,11 @@ class ResetSchemaToShippedCommandTest extends TestCase {
 		$groups->method('isAdmin')->willReturnCallback(static fn (string $uid): bool => ($uid === 'admin'));
 
 		$command = new ResetSchemaToShippedCommand(
-			reset: new ShippedBaselineResetService(schemas: $schemas, guard: $guard),
-			users: $users,
-			groups: $groups,
-			session: $session
+			reset: new ShippedBaselineResetService(schemas: $schemas, resets: $resets),
+			actor: new OccActor(
+				administrators: new OccAdministrators(users: $users, groups: $groups),
+				session: $session
+			)
 		);
 
 		return new CommandTester($command);
@@ -185,6 +183,8 @@ class ResetSchemaToShippedCommandTest extends TestCase {
 	 * --apply as an administrator restores the rule, records the actor, and leaves no session behind.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/occ-commands/spec.md#requirement-a-command-that-changes-data-shows-what-it-would-do-before-it-writes
 	 */
 	public function testApplyAsAnAdministratorResetsAndRecords(): void {
 		$tester = $this->tester();
@@ -220,6 +220,8 @@ class ResetSchemaToShippedCommandTest extends TestCase {
 	 * An unknown actor and a non-administrator get the same refusal line, before any lookup of the schema.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/occ-commands/spec.md#requirement-a-command-that-changes-data-shows-what-it-would-do-before-it-writes
 	 */
 	public function testTheRefusalNamesWhatIsNeeded(): void {
 		$tester = $this->tester();
@@ -234,6 +236,30 @@ class ResetSchemaToShippedCommandTest extends TestCase {
 		$this->assertSame(0, $this->writes);
 		$this->assertNull($this->active);
 	}//end testTheRefusalNamesWhatIsNeeded()
+
+	/**
+	 * An empty part is refused with a reason even as an administrator, and
+	 * nothing is written; with no administrator named, likewise.
+	 *
+	 * @spec openspec/specs/schema-import/spec.md#scenario-no-part-named-or-no-administrator-named-means-no-reset
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/occ-commands/spec.md#requirement-a-command-that-changes-data-shows-what-it-would-do-before-it-writes
+	 */
+	public function testNoPartNamedOrNoAdministratorNamedMeansNoReset(): void {
+		$tester = $this->tester();
+
+		$this->assertSame(1, $tester->execute(['schema' => 'learner-profile', 'part' => '', '--apply' => true, '--actor' => 'admin']));
+		$this->assertStringContainsString('name one part to reset', $tester->getDisplay());
+
+		$this->assertSame(1, $tester->execute(['schema' => 'learner-profile', 'part' => 'authorization.read', '--apply' => true]));
+		$this->assertStringContainsString('--apply needs --actor=UID of an administrator', $tester->getDisplay());
+
+		$this->assertSame(0, $this->writes);
+		$this->assertSame([], $this->actions);
+		$this->assertNull($this->active);
+	}//end testNoPartNamedOrNoAdministratorNamedMeansNoReset()
 
 	/**
 	 * A successful reset prints both values and the closing line naming the part, schema and actor.

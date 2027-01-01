@@ -24,13 +24,14 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Db;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Files\Db\MailHeader;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Files\Db\MailHeader
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
+ * @spec openspec/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
  */
+#[CoversClass(\OCA\OpenRegister\Files\Db\MailHeader::class)]
 class MailHeaderTest extends TestCase {
 	/**
 	 * The parsed headers become the row, references in order.

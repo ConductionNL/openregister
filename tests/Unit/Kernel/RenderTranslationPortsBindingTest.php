@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Kernel;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 
-use OCA\OpenRegister\Db\ConfigurationMapperBindings;
+use OCA\OpenRegister\Db\DbRegistrar;
 use OCA\OpenRegister\Db\Translation;
 use OCA\OpenRegister\Db\TranslationMapper;
 use OCA\OpenRegister\Db\TranslationMapperInterface;
@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\LanguageService;
 use OCA\OpenRegister\Service\Object\RenderTranslations;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
+use OCA\OpenRegister\Service\Object\TranslationHandlerInterface;
 use OCA\OpenRegister\Service\TranslationStatusService;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -50,7 +51,8 @@ final class RenderTranslationPortsBindingTest extends TestCase {
 	public function testTheTranslationStoreAnswersTheRowStatusPort(): void {
 		self::assertTrue(is_subclass_of(TranslationMapperInterface::class, TranslationRowStatusInterface::class));
 		self::assertTrue(is_subclass_of(TranslationMapper::class, TranslationRowStatusInterface::class));
-		self::assertSame(TranslationMapper::class, ConfigurationMapperBindings::BINDINGS[TranslationRowStatusInterface::class] ?? null);
+		self::assertSame(TranslationMapper::class, DbRegistrar::bindings()[TranslationRowStatusInterface::class] ?? null);
+		self::assertArrayNotHasKey(key: TranslationRowStatusInterface::class, array: \OCA\OpenRegister\Db\ConfigurationMapperBindings::BINDINGS);
 	}
 
 	public function testTheLanguageServiceAnswersTheRequestLanguagesPort(): void {
@@ -61,14 +63,15 @@ final class RenderTranslationPortsBindingTest extends TestCase {
 	public function testTheRenderPathTypesAgainstThePorts(): void {
 		self::assertSame(
 			[
-				'translationHandler'       => TranslationHandler::class,
-				'translationStatusService' => TranslationCompletenessInterface::class,
+				'translationHandler'       => TranslationHandlerInterface::class,
+				'translationStatus' => TranslationCompletenessInterface::class,
 				'translationMapper'        => TranslationRowStatusInterface::class,
 				'languageService'          => RequestLanguagesInterface::class,
 			],
 			$this->constructorTypes(RenderTranslations::class)
 		);
 		self::assertSame(RequestLanguagesInterface::class, $this->constructorTypes(TranslationHandler::class)['languageService'] ?? null);
+		self::assertSame(TranslationHandler::class, CoreServiceBindings::BINDINGS[TranslationHandlerInterface::class] ?? null);
 	}
 
 	public function testRowStatusIsNullWithoutARow(): void {

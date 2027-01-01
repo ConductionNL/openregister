@@ -238,11 +238,11 @@ test.describe('notification routing over HTTP', () => {
 		}
 	})
 
-	test('a rule may address a role the schema assigns, and one it does not is refused at save', async () => {
+	test('a rule may address a role the schema assigns, and one it does not is saved with a warning', async () => {
 		// The schema in beforeAll already addresses `behandelaar` and saved,
-		// which is half the scenario. The other half is that the validator is
-		// actually looking: a rule naming a role nobody is assigned to reaches
-		// nobody, silently, every time it fires.
+		// which is half the scenario. A role the schema itself does not assign
+		// is saved too: the assignment may live on the register, so it is a
+		// warning in the log, not a refusal (coordinator decision, 7 Dec 2026).
 		const bad = await admin.post(`${API}/schemas`, {
 			data: {
 				title: `e2e routing bad role ${RUN}`,
@@ -262,8 +262,10 @@ test.describe('notification routing over HTTP', () => {
 
 		expect(
 			bad.status(),
-			`a role the schema does not assign must be refused, got ${bad.status()}: ${await bad.text()}`,
-		).toBe(422)
+			`a role the schema does not assign is a warning, not a refusal, got ${bad.status()}: ${await bad.text()}`,
+		).toBeLessThan(300)
+
+		await admin.delete(`${API}/schemas/${(await bad.json()).id}`)
 	})
 
 	test('an outbound transport that names no handler is refused at save', async () => {

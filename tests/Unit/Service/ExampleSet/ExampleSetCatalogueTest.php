@@ -24,73 +24,84 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetException;
-use OCA\OpenRegister\Service\ExampleSet\ExampleSetPeople;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRefusals;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetValues;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppConfig
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChanges
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFiles
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstaller
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOrder
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPeople
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPrerequisites
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRecord
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetUserPreferences
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetValues
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineKinds
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTasks
- * @uses \OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppointments
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetArchival
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAuditEntries
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetCasePlans
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetCollectivesPages
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetDeckCards
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetEmailLinks
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetExportRuns
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFlows
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetLock
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetNotes
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetParties
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetReadStates
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkConversations
- * @uses \OCA\OpenRegister\Notifications\Service\ExampleSet\ExampleSetTimelineEntries
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetWatchers
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinks
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetGrants
- * @uses \OCA\OpenRegister\Service\ExampleSet\CastOrganisationsRun
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppAndHistoryRowKinds
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppRowKinds
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetCastOrganisations
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFields
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFollower
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeReadBack
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigStore
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFillRun
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetHistoryRowKinds
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallerObjects
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallerSetup
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallerWriters
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetLinkRowKinds
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetMoment
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnRowKinds
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverObjects
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverRows
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverSettings
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetWorkRowKinds
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetWrittenValue
- * @uses \OCA\OpenRegister\Service\ExampleSet\FragmentOrdering
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetCastShape
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigShape
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentFile
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentShape
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppConfig::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChanges::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFiles::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnFilesAccount::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetInstaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOrganisationCreator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPeople::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPrerequisites::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRemoval::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetUserPreferences::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetValues::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineKinds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTasks::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppointments::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetArchival::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAuditEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCasePlans::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCollectivesPages::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDeckCards::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEmailLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetExportRuns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFlows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetLock::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetNotes::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetParties::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetReadStates::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkConversations::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\ExampleSet\ExampleSetTimelineEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetWatchers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinkMint::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetGrants::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\CastOrganisationsRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppAndHistoryRowKinds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppRowKinds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCastOrganisations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFields::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFollower::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeReadBack::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFillRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetHistoryRowKinds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallerObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallerSetup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallerWriters::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetLinkRowKinds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetMoment::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnRowKinds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverSettings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetWorkRowKinds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetWrittenValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\FragmentOrdering::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCastShape::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigShape::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentFile::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentShape::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeResolver::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEntryCompleteness::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEventIcs::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetNextcloudSettings::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetSeedShape::class)]
 class ExampleSetCatalogueTest extends ExampleSetTestCase {
 	public function testGathersEnabledAppsInOrderAndNamesTheAbsentOnes(): void {
 		$this->app(app: 'openregister', fragment: $this->castFile());
@@ -156,8 +167,8 @@ class ExampleSetCatalogueTest extends ExampleSetTestCase {
 		$plan  = $this->catalogue->gather(set: 'demo');
 		$alpha = $plan['fragments'][1];
 
-		$this->assertSame(expected: ['main', 'sooner', 'later'], actual: array_column($alpha['objects'], 'key'));
-		$this->assertSame(expected: ['demo' => ['alpha', 'openregister']], actual: $this->catalogue->sets());
+		$this->assertSame(['main', 'sooner', 'later'], array_column($alpha['objects'], 'key'));
+		$this->assertSame(['demo' => ['alpha', 'openregister']], $this->catalogue->sets());
 	}
 
 	/**
@@ -170,9 +181,9 @@ class ExampleSetCatalogueTest extends ExampleSetTestCase {
 		$this->app(app: 'alpha', fragment: ['objects' => []]);
 		$this->part(app: 'alpha', name: 'extra.json', part: ['after' => 'beta']);
 
-		$this->expectException(exception: ExampleSetException::class);
+		$this->expectException(ExampleSetException::class);
 		$this->expectExceptionMessage(
-			message: 'alpha/lib/Settings/example-sets/demo.d/extra.json: a part may only add lists; "after" belongs in the main file.'
+			'alpha/lib/Settings/example-sets/demo.d/extra.json: a part may only add lists; "after" belongs in the main file.'
 		);
 		$this->catalogue->gather(set: 'demo');
 	}
@@ -188,8 +199,8 @@ class ExampleSetCatalogueTest extends ExampleSetTestCase {
 		$this->app(app: 'alpha', fragment: ['objects' => [$object]]);
 		$this->part(app: 'alpha', name: 'again.json', part: ['objects' => [$object]]);
 
-		$this->expectException(exception: ExampleSetException::class);
-		$this->expectExceptionMessage(message: 'the key "one" is used twice');
+		$this->expectException(ExampleSetException::class);
+		$this->expectExceptionMessage('the key "one" is used twice');
 		$this->catalogue->gather(set: 'demo');
 	}
 
@@ -229,88 +240,93 @@ class ExampleSetCatalogueTest extends ExampleSetTestCase {
 		$this->apps['openregister'] = dirname(__DIR__, 4);
 		$plan = $this->catalogue->gather(set: 'zuiddrecht');
 
-		$this->assertCount(expectedCount: 41, haystack: $plan['cast']['people']);
+		// 44: the colleague sanne (key sannecollega) joined for launchpad's boards.
+		$this->assertCount(44, $plan['cast']['people']);
 		// DqOrganisaties: 23 organisations in Zuiddrecht, 8 associations, 6 foundations, 9 companies, each with its own made-up KvK number.
 		$forms = array_count_values(array_column($plan['cast']['organisations'], 'legalForm'));
 		$companies = ($forms['Besloten Vennootschap'] + $forms['Eenmanszaak']);
-		$this->assertSame(expected: [8, 6, 9], actual: [$forms['Vereniging'], $forms['Stichting'], $companies]);
+		$this->assertSame([8, 6, 9], [$forms['Vereniging'], $forms['Stichting'], $companies]);
 		$kvk = array_column($plan['cast']['organisations'], 'kvk');
-		$this->assertSame(expected: $kvk, actual: array_values(array_unique($kvk)));
-		$this->assertSame(expected: [], actual: array_values(array_filter($kvk, static fn (string $n): bool => preg_match('/^00001\d{3}$/', $n) !== 1)));
+		$this->assertSame($kvk, array_values(array_unique($kvk)));
+		$this->assertSame([], array_values(array_filter($kvk, static fn (string $n): bool => preg_match('/^00001\d{3}$/', $n) !== 1)));
 		// DqOverdragen's team picker: Juridische zaken with six members, Juridische zaken sociaal domein with four.
 		$members = static fn (string $group): int => count(
 			array_filter($plan['cast']['people'], static fn (array $person): bool => in_array($group, ($person['groups'] ?? []), true))
 		);
-		$this->assertSame(expected: [6, 4], actual: [$members('juridische-zaken'), $members('juridische-zaken-sociaal-domein')]);
+		$this->assertSame([6, 4], [$members('juridische-zaken'), $members('juridische-zaken-sociaal-domein')]);
 		// Buurtvereniging Oost and its chair, whom DqOrganisatie draws.
-		$this->assertSame(expected: 'buurtoost', actual: $plan['cast']['people']['marja']['organisation']);
+		$this->assertSame('buurtoost', $plan['cast']['people']['marja']['organisation']);
 		// The parties on the Lindelaan Woo case: Van Wijk's representative and the residents' association.
-		$this->assertSame(expected: 'vanwijk', actual: $plan['cast']['people']['jvanwijk']['organisation']);
+		$this->assertSame('vanwijk', $plan['cast']['people']['jvanwijk']['organisation']);
 		// The contacts and companies the dossiq list and new-case boards name, and the second tenant with its contact.
 		$this->assertSame(
-			expected: ['Pieter Bos', 'Henk Visser', 'Marieke Visser'],
-			actual: [$plan['cast']['people']['pieterbos']['displayName'], $plan['cast']['people']['henkvisser']['displayName'], $plan['cast']['people']['marieke']['displayName']]
+			['Pieter Bos', 'Henk Visser', 'Marieke Visser'],
+			[$plan['cast']['people']['pieterbos']['displayName'], $plan['cast']['people']['henkvisser']['displayName'], $plan['cast']['people']['marieke']['displayName']]
 		);
-		$this->assertSame(expected: 'Beukenlaan', actual: $plan['cast']['people']['henkvisser']['address']['street']);
+		$this->assertSame('Beukenlaan', $plan['cast']['people']['henkvisser']['address']['street']);
 		// Sanne's first names as the BRP holds them, which DqContact, PqKlant and PqBriefOpstellen draw
 		// ("Sanne Johanna"); her given name stays "Sanne", the name the portal greets her by, and her
 		// initials stay "S.", which the case lists draw as "S. de Vries".
 		$sanne = $plan['cast']['people']['sanne'];
-		$this->assertSame(expected: ['Sanne Johanna', 'Sanne'], actual: [$sanne['firstNames'], $sanne['givenName']]);
+		$this->assertSame(['Sanne Johanna', 'Sanne'], [$sanne['firstNames'], $sanne['givenName']]);
 		$brp = array_column($plan['fragments'][0]['objects'], 'data', 'key')['brp-sanne'];
-		$this->assertSame(expected: ['{{cast:sanne.firstNames}}', 'S.'], actual: [$brp['voornamen'], $brp['voorletters']]);
+		$this->assertSame(['{{cast:sanne.firstNames}}', 'S.'], [$brp['voornamen'], $brp['voorletters']]);
 		// The handler the dossiq boards draw as "u", who owns a saved view; his one team is Woo en informatie, so the
-		// team queue (DqTeamwachtrij) is that team's.
+		// team queue (DqTeamwachtrij) is that team's. Dossiq's and Pipelinq's staff groups are app roles, not teams.
 		$pieter = $plan['cast']['people']['pieter'];
 		$this->assertSame(
-			expected: ['pieter', 'Pieter Jansen', ['woo-en-informatie']],
-			actual: [$pieter['uid'], $pieter['displayName'], array_values(array_diff($pieter['groups'], ['medewerkers']))]
+			['pieter', 'Pieter Jansen', ['woo-en-informatie']],
+			[
+				$pieter['uid'],
+				$pieter['displayName'],
+				array_values(array_diff($pieter['groups'], ['medewerkers', 'dossiq-medewerkers', 'behandelaars', 'sales'])),
+			]
 		);
 		// The jeugdteam's regisseur of the jeugdwet example case.
 		$this->assertSame(['fatma.kaya', ['sociaal-domein']], [$plan['cast']['people']['fatma']['uid'], array_values(array_diff($plan['cast']['people']['fatma']['groups'], ['medewerkers']))]);
 		$this->assertSame(
-			expected: ['brp' => ['mock' => true], 'kvk' => ['mock' => true], 'destruction-lists' => ['mock' => false], 'public-space' => ['mock' => true]],
-			actual: $plan['requires']
+			['brp' => ['mock' => true], 'kvk' => ['mock' => true], 'destruction-lists' => ['mock' => false], 'public-space' => ['mock' => true]],
+			$plan['requires']
 		);
 		// Dossiq's archival review widget reads the destruction lists in the register the archival setting names.
 		$this->assertSame(
-			expected: [['key' => 'destruction-lists', 'data' => ['destructionListRegister' => '{{register:destruction-lists}}', 'destructionListSchema' => '{{schema:destruction-lists/destructionList}}']]],
-			actual: $plan['fragments'][0]['archival']
+			[['key' => 'destruction-lists', 'data' => ['destructionListRegister' => '{{register:destruction-lists}}', 'destructionListSchema' => '{{schema:destruction-lists/destructionList}}']]],
+			$plan['fragments'][0]['archival']
 		);
 		// The colleague at Mobiliteit en verkeer the dossiq case boards ask for the Lindelaan documents.
 		$this->assertSame(
-			expected: ['lars.dekoning', 'Lars de Koning', ['mobiliteit-en-verkeer']],
-			actual: [$plan['cast']['people']['lars']['uid'], $plan['cast']['people']['lars']['displayName'], array_values(array_diff($plan['cast']['people']['lars']['groups'], ['medewerkers']))]
+			['lars.dekoning', 'Lars de Koning', ['mobiliteit-en-verkeer']],
+			[$plan['cast']['people']['lars']['uid'], $plan['cast']['people']['lars']['displayName'], array_values(array_diff($plan['cast']['people']['lars']['groups'], ['medewerkers']))]
 		);
 		// DqTeamwachtrij / DqAfdelingen: Lars is in a meeting until two.
-		$this->assertSame(expected: ['status' => 'busy', 'message' => 'In overleg tot 14:00'], actual: $plan['cast']['people']['lars']['status']);
+		$this->assertSame(['status' => 'busy', 'message' => 'In overleg tot 14:00'], $plan['cast']['people']['lars']['status']);
 		// Buurtvereniging Oost's secretary, a contact person with no BSN and no account (dossiq DqOrganisatie).
 		$kees = $plan['cast']['people']['keesdewit'];
-		$this->assertSame(expected: ['Kees de Wit', 'buurtoost', 'kees.dewit@zuiddrecht.example'], actual: [$kees['displayName'], $kees['organisation'], $kees['email']]);
-		$this->assertArrayNotHasKey(key: 'bsn', array: $kees);
-		$this->assertArrayNotHasKey(key: 'uid', array: $kees);
+		$this->assertSame(['Kees de Wit', 'buurtoost', 'kees.dewit@zuiddrecht.example'], [$kees['displayName'], $kees['organisation'], $kees['email']]);
+		$this->assertArrayNotHasKey('bsn', $kees);
+		$this->assertArrayNotHasKey('uid', $kees);
 		$this->assertSame(['vergunningen'], array_values(array_diff($plan['cast']['people']['marleen']['groups'], ['medewerkers'])));
 		$this->assertSame('Teamleider', $plan['cast']['people']['marleen']['function']);
 		// The Woo team of six the dossiq boards name, led by Anouk Bakker; Tim Mulder is away today.
 		$woo = array_keys(array_filter($plan['cast']['people'], static fn (array $p): bool => in_array('woo-en-informatie', ($p['groups'] ?? []), true)));
-		$this->assertSame(expected: ['thomas', 'anouk', 'pieter', 'hannabos', 'timmulder', 'fatmayildiz'], actual: $woo);
+		$this->assertSame(['thomas', 'anouk', 'pieter', 'hannabos', 'timmulder', 'fatmayildiz'], $woo);
 		$absence = $plan['cast']['people']['timmulder']['absence'];
-		$this->assertSame(expected: [0, 1], actual: [$absence['fromDay'], $absence['untilDay']]);
-		$this->assertSame(expected: ['Teamleider', 'Woo en informatie'], actual: [$plan['cast']['people']['anouk']['function'], $plan['cast']['people']['anouk']['department']]);
+		$this->assertSame([0, 1], [$absence['fromDay'], $absence['untilDay']]);
+		$this->assertSame(['Teamleider', 'Woo en informatie'], [$plan['cast']['people']['anouk']['function'], $plan['cast']['people']['anouk']['department']]);
 		// The dossiq header reads the profile role: Pieter is the Woo-coördinator there, as on the boards.
-		$this->assertSame(expected: ['Woo-coördinator', ['Woo-coördinator']], actual: [$plan['cast']['people']['pieter']['function'], $plan['cast']['people']['pieter']['roles']]);
+		$this->assertSame(['Woo-coördinator', ['Woo-coördinator']], [$plan['cast']['people']['pieter']['function'], $plan['cast']['people']['pieter']['roles']]);
 		// The ketenpartner DqZaakSamenwerken shares a case with: an organisation of type partner.
 		$partner = array_values(array_filter($plan['organisations'], static fn (array $o): bool => $o['slug'] === 'odzhz'))[0];
-		$this->assertSame(expected: ['Omgevingsdienst Zuid-Holland Zuid', 'partner'], actual: [$partner['name'], $partner['type']]);
+		$this->assertSame(['Omgevingsdienst Zuid-Holland Zuid', 'partner'], [$partner['name'], $partner['type']]);
 		// Gemeente Waterland, the second tenant: its quota, its administrator and Pieter, who reads it on DqTenant.
 		$waterland = array_values(array_filter($plan['organisations'], static fn (array $o): bool => $o['slug'] === 'waterland'))[0];
-		$this->assertSame(expected: ['marieke.visser', 'pieter'], actual: $waterland['members']);
-		$this->assertSame(expected: 107374182400, actual: $waterland['quota']['storage']);
+		$this->assertSame(['marieke.visser', 'pieter'], $waterland['members']);
+		$this->assertSame(107374182400, $waterland['quota']['storage']);
 		// DqTenant's quota: 5,000 cases and 50 users.
-		$this->assertSame(expected: [5000, 'case', 50], actual: [$waterland['quota']['objects'], $waterland['quota']['objectsSchema'], $waterland['quota']['users']]);
+		$this->assertSame([5000, 'case', 50], [$waterland['quota']['objects'], $waterland['quota']['objectsSchema'], $waterland['quota']['users']]);
 		$this->assertNotContains('admin', array_column($plan['cast']['groups'], 'gid'));
 		// DqAfdelingen: Pieter, the boards' functional administrator, is sub-admin of every cast group, so he sees the department tree.
-		$this->assertSame(expected: [['pieter']], actual: array_values(array_unique(array_column($plan['cast']['groups'], 'subAdmins'), SORT_REGULAR)));
+		$this->assertSame([['pieter']], array_values(array_unique(array_column($plan['cast']['groups'], 'subAdmins'), SORT_REGULAR)));
 		$this->assertNotContains('noor', array_keys(array_filter($plan['cast']['people'], static fn (array $p): bool => in_array('admin', ($p['groups'] ?? []), true))));
 		$apps = json_decode((string) file_get_contents(dirname(__DIR__, 4).'/lib/Settings/example-sets/zuiddrecht.json'), true)['apps'];
 		$this->assertCount(18, $apps);
@@ -321,7 +337,7 @@ class ExampleSetCatalogueTest extends ExampleSetTestCase {
 		foreach ($plan['cast']['people'] as $key => $person) {
 			$this->assertStringEndsWith('@zuiddrecht.example', $person['email'], $key);
 			if (isset($person['bsn']) === true) {
-				$this->assertTrue(ExampleSetPeople::passesElevenTest(bsn: $person['bsn']), $key.' '.$person['bsn']);
+				$this->assertTrue(ExampleSetPeopleRefusals::passesElevenTest(bsn: $person['bsn']), $key.' '.$person['bsn']);
 				$this->assertStringStartsWith('99999', $person['bsn'], $key);
 			}
 		}
@@ -332,5 +348,26 @@ class ExampleSetCatalogueTest extends ExampleSetTestCase {
 			$values->fill(value: $object['data'], scope: new ExampleSetFillScope(context: ['cast' => $plan['cast']['entries'], 'objects' => [], 'today' => $this->today()], gaps: $gaps));
 			$this->assertSame([], $gaps, $object['key']);
 		}
+	}
+
+	/**
+	 * The shipped wilgenboom file gathers with an empty cast: the school's
+	 * accounts come from learniq's po set, so the set creates and takes over none,
+	 * and portaliq's part installs after OpenRegister's.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md
+	 */
+	public function testTheShippedWilgenboomSetCreatesNoAccounts(): void {
+		$this->apps['openregister'] = dirname(__DIR__, 4);
+		$this->app(app: 'portaliq', set: 'wilgenboom', fragment: ['objects' => []]);
+
+		$plan = $this->catalogue->gather(set: 'wilgenboom');
+
+		$this->assertSame(expected: ['Basisschool De Wilgenboom', 'Europe/Amsterdam'], actual: [$plan['title'], $plan['timezone']]);
+		$this->assertSame(expected: [], actual: $plan['cast']['entries']);
+		$this->assertSame(expected: ['openregister', 'portaliq'], actual: array_column($plan['fragments'], 'app'));
+		$this->assertSame(expected: ['learniq'], actual: $plan['skipped']);
 	}
 }

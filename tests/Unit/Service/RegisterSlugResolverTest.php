@@ -95,6 +95,7 @@ class RegisterSlugResolverTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/register-slug-resolution/spec.md
+	 * @spec openspec/specs/register-slug-resolution/spec.md#a-migrated-instance-resolves-to-the-new-slug
 	 */
 	public function testAMigratedInstanceResolvesToTheNewSlug(): void {
 		$resolution = $this->instanceCarrying(['buildiq'])->resolve(canonical: 'buildiq');
@@ -114,6 +115,8 @@ class RegisterSlugResolverTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/register-slug-resolution/spec.md
+	 * @spec openspec/specs/register-slug-resolution/spec.md#an-unmigrated-instance-resolves-to-the-old-slug
+	 * @spec openspec/specs/register-slug-resolution/spec.md#an-installed-app-with-an-unmigrated-register
 	 */
 	public function testAnUnmigratedInstanceResolvesToTheOldSlug(): void {
 		$resolution = $this->instanceCarrying(['openbuild'])->resolve(canonical: 'buildiq');
@@ -158,6 +161,7 @@ class RegisterSlugResolverTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/register-slug-resolution/spec.md
+	 * @spec openspec/specs/register-slug-resolution/spec.md#an-absent-register-yields-no-slug
 	 */
 	public function testAnAbsentRegisterYieldsNoSlug(): void {
 		$resolution = $this->instanceCarrying([])->resolve(canonical: 'buildiq');
@@ -173,6 +177,8 @@ class RegisterSlugResolverTest extends TestCase {
 	 *
 	 * Reachable because the repair step refuses to merge when both rows exist,
 	 * rather than guessing which one holds the objects.
+	 *
+	 * @spec openspec/specs/register-slug-resolution/spec.md#scenario-both-slugs-present-is-reported-not-silently-merged
 	 *
 	 * @return void
 	 *
@@ -199,6 +205,7 @@ class RegisterSlugResolverTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/register-slug-resolution/spec.md
+	 * @spec openspec/specs/register-slug-resolution/spec.md#a-slug-that-is-not-the-old-app-id-still-resolves
 	 */
 	public function testTheCandidatesAreDeclaredNotDerivedFromAppIds(): void {
 		$resolution = $this->instanceCarrying(['voorzieningen'])->resolve(canonical: 'stackiq');

@@ -29,15 +29,16 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
-use OCA\OpenRegister\Db\AuditTrail\PartyQueryRefusal;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\PartyQueryRefusal;
 use OCA\OpenRegister\Db\AuditTrailMapper;
-use OCA\OpenRegister\Db\AuditTrail\SlugBackfill;
-use OCA\OpenRegister\Db\AuditTrail\PurposeRefusal;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\SlugBackfill;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\PurposeRefusal;
 use OCA\OpenRegister\Db\AuditTrail\HardeningChange;
-use OCA\OpenRegister\Db\AuditTrail\AuditedObject;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject;
 use OCA\OpenRegister\Db\AuditTrail\ActionScope;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
+use OCA\OpenRegister\Service\Audit\AuditTombstoneLedgerInterface;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IFunctionBuilder;
@@ -47,13 +48,33 @@ use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 
-/**
- * @coversNothing
- */
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrailMapper::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ActionScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\HardeningChange::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\Audit\PartyQueryRefusal::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\Audit\PurposeRefusal::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\Audit\SlugBackfill::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AuditCategory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditRowAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailCollaborators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailAttributionFactories::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailContainerReads::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\OrganisationContextAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\PurposeAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\TokenAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ActingAgentAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ActingAgentContext::class)]
 final class AuditTrailMapperM03EntryGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/audit-trail-m03-entry-golden.json';
@@ -222,6 +243,8 @@ final class AuditTrailMapperM03EntryGoldenTest extends TestCase {
 		$qb->method('func')->willReturn($func);
 		$qb->method('createNamedParameter')->willReturnCallback(static fn (...$args): string => $describe('param', $args));
 		$qb->method('createFunction')->willReturnCallback(static fn (string $call) => self::fn(call: $call));
+		$qb->method('orderBy')->willReturnSelf();
+		$qb->method('setMaxResults')->willReturnSelf();
 		foreach (['select', 'from', 'where', 'andWhere', 'update', 'set'] as $method) {
 			$qb->method($method)->willReturnCallback(
 				function (...$args) use ($qb, $method, $describe): IQueryBuilder {
@@ -233,6 +256,7 @@ final class AuditTrailMapperM03EntryGoldenTest extends TestCase {
 
 		$result = $this->createMock(IResult::class);
 		$result->method('fetchOne')->willReturn('3');
+		$result->method('fetchAll')->willReturn([['id' => 7, 'hash' => 'h7'], ['id' => 8, 'hash' => 'h8']]);
 		$qb->method('executeQuery')->willReturn($result);
 		$qb->method('executeStatement')->willReturn(2);
 		$qb->method('getTableName')->willReturn('openregister_audit_trails');
@@ -311,7 +335,16 @@ final class AuditTrailMapperM03EntryGoldenTest extends TestCase {
 		$request->method('getId')->willReturn('req-1');
 		$request->method('getRemoteAddress')->willReturn('127.0.0.1');
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willThrowException(new \RuntimeException('not registered'));
+		$ledger = $this->createMock(AuditTombstoneLedgerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static function (string $id) use ($ledger): object {
+				if ($id === AuditTombstoneLedgerInterface::class) {
+					return $ledger;
+				}
+
+				throw new \RuntimeException('not registered');
+			}
+		);
 
 		return new AuditTrailMapper($db, new AuditTrailMapperServices($container, new NullLogger(), $session, $request));
 	}//end mapper()

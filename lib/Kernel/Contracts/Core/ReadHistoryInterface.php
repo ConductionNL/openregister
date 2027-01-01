@@ -21,6 +21,7 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 use JsonSerializable;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\RecentLensInterface;
 
 /**
  * The read history, as the object read path (Core) asks it.
@@ -30,7 +31,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
  *
  * @spec openspec/specs/object-interactions/spec.md#requirement-recently-opened-is-read-from-the-audit-trail
  */
-interface ReadHistoryInterface {
+interface ReadHistoryInterface extends RecentLensInterface {
 
 	/**
 	 * The reason the `_recent` lens gives when the history could not be read.
@@ -42,16 +43,15 @@ interface ReadHistoryInterface {
 	/**
 	 * Register an audited read of an object; the row written, or null when none was due.
 	 *
+	 * An internal load that must not be audited does not call this at all.
+	 *
 	 * @param ObjectEntity $object The object that was read.
-	 * @param bool         $audit  False for an internal load that must not be audited.
 	 *
 	 * @return JsonSerializable|null The row written, or null when none was due.
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Mirrors the `audit` flag of an object read request.
-	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-every-user-facing-read-of-an-object-is-logged-as-a-read
 	 */
-	public function registerAuditRead(ObjectEntity $object, bool $audit = true): ?JsonSerializable;
+	public function registerAuditRead(ObjectEntity $object): ?JsonSerializable;
 
 	/**
 	 * The `_recent` lens for one caller: whether it can answer, why not, and the history.
@@ -62,5 +62,6 @@ interface ReadHistoryInterface {
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-the-recent-lens-says-why-it-is-empty
 	 */
+	#[\Override]
 	public function resolveRecentLens(?string $userId): array;
 }//end interface

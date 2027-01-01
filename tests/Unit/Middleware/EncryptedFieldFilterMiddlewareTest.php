@@ -20,15 +20,15 @@ use OCA\OpenRegister\Exception\EncryptedFieldSortException;
 use OCA\OpenRegister\Middleware\EncryptedFieldFilterMiddleware;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\EncryptedFieldFilterMiddleware
- * @covers \OCA\OpenRegister\Exception\EncryptedFieldFilterException
- * @covers \OCA\OpenRegister\Exception\EncryptedFieldSortException
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\EncryptedFieldFilterMiddleware::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\EncryptedFieldFilterException::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\EncryptedFieldSortException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class EncryptedFieldFilterMiddlewareTest extends TestCase {
 	private function after(Exception $exception): JSONResponse {
 		$middleware = new EncryptedFieldFilterMiddleware($this->createMock(LoggerInterface::class));
@@ -63,6 +63,17 @@ class EncryptedFieldFilterMiddlewareTest extends TestCase {
 			$response->getData()
 		);
 	}//end testARefusedSortIsABadRequest()
+
+	public function testARefusalIsLoggedWithTheControllerAndMethod(): void {
+		$controller = $this->createMock(Controller::class);
+		$logger     = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('info')->with(
+			'[EncryptedFieldFilterMiddleware] rejected encrypted-field-not-filterable on property "bsn" in '.$controller::class.'::index',
+			$this->arrayHasKey('file')
+		);
+
+		(new EncryptedFieldFilterMiddleware($logger))->afterException($controller, 'index', new EncryptedFieldFilterException(property: 'bsn'));
+	}//end testARefusalIsLoggedWithTheControllerAndMethod()
 
 	public function testAnyOtherExceptionPassesThrough(): void {
 		$this->expectException(RuntimeException::class);

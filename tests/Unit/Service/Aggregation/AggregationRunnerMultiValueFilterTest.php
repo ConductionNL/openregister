@@ -42,7 +42,7 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Service\Aggregation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
@@ -54,8 +54,13 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationCache;
+use OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
+use OCA\OpenRegister\Service\Aggregation\AggregationAccess;
+use OCA\OpenRegister\Service\Aggregation\AggregationCaller;
+use OCA\OpenRegister\Service\Aggregation\AggregationPresentation;
+use OCA\OpenRegister\Service\Aggregation\AggregationSources;
 use OCA\OpenRegister\Service\LanguageService;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
@@ -122,6 +127,8 @@ class AggregationRunnerMultiValueFilterTest extends TestCase {
 	 * already established. The `region` field isolates the group so a
 	 * correct any-of filter surfaces as `nl => 3` with `be` absent entirely
 	 * (its rows are filtered out before GROUP BY, not miscounted).
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md#scenario-count-with-a-multi-value-filter
 	 */
 	public function testNativeBareArrayFilterEmitsInPredicateAndCountsAnyOf(): void {
 		$runner = $this->makeNativeRunner(dataset: $this->statusDataset(), capturedSql: $captured);
@@ -132,7 +139,9 @@ class AggregationRunnerMultiValueFilterTest extends TestCase {
 			query: AggregationQuery::create(
 				metric: 'count',
 				filter: ['status' => ['open', 'in-progress']],
-				groupBy: ['field' => 'region']
+				layout: new AggregationLayout(
+					groupBy: ['field' => 'region']
+				)
 			)
 		);
 
@@ -159,7 +168,9 @@ class AggregationRunnerMultiValueFilterTest extends TestCase {
 			query: AggregationQuery::create(
 				metric: 'count',
 				filter: ['status' => []],
-				groupBy: ['field' => 'region']
+				layout: new AggregationLayout(
+					groupBy: ['field' => 'region']
+				)
 			)
 		);
 
@@ -179,7 +190,9 @@ class AggregationRunnerMultiValueFilterTest extends TestCase {
 			query: AggregationQuery::create(
 				metric: 'count',
 				filter: ['status' => ['in' => ['open', 'in-progress']]],
-				groupBy: ['field' => 'region']
+				layout: new AggregationLayout(
+					groupBy: ['field' => 'region']
+				)
 			)
 		);
 
@@ -230,7 +243,9 @@ class AggregationRunnerMultiValueFilterTest extends TestCase {
 			query: AggregationQuery::create(
 				metric: 'count',
 				filter: ['region' => 'IS NULL'],
-				groupBy: ['field' => 'status']
+				layout: new AggregationLayout(
+					groupBy: ['field' => 'status']
+				)
 			)
 		);
 
@@ -248,7 +263,9 @@ class AggregationRunnerMultiValueFilterTest extends TestCase {
 			query: AggregationQuery::create(
 				metric: 'count',
 				filter: ['region' => ['isnull' => 'false']],
-				groupBy: ['field' => 'status']
+				layout: new AggregationLayout(
+					groupBy: ['field' => 'status']
+				)
 			)
 		);
 
@@ -277,6 +294,44 @@ class AggregationRunnerMultiValueFilterTest extends TestCase {
 	// PHP-fallback path: the actual #2027 regression.
 	// -----------------------------------------------------------------------
 
+	/**
+	 * A report period narrows on the `_created` metadata column. The PHP path's rows used to hold only
+	 * the object's data, so that filter matched nothing and every metric counted 0 (#17454).
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md
+	 */
+	public function testPhpFallbackFiltersOnTheCreatedMetadataColumn(): void {
+		$db = $this->createMock(IDBConnection::class);
+		$db->method('getDatabasePlatform')->willReturn($this->createMock(AbstractPlatform::class));
+
+		$entities = [];
+		foreach ([['open', '2026-03-01T10:00:00+00:00'], ['closed', '2026-11-30T23:00:00+00:00'], ['open', '2025-12-31T23:59:59+00:00']] as [$status, $created]) {
+			$entity = new ObjectEntity();
+			$entity->setObject(['status' => $status]);
+			$entity->setCreated(new \DateTime($created));
+			$entities[] = $entity;
+		}
+
+		$magicMapper = $this->createMock(MagicMapper::class);
+		$magicMapper->method('findAllInRegisterSchemaTable')->willReturn($entities);
+		$runner = $this->makeRunner(db: $db, magicMapper: $magicMapper);
+
+		$result = $runner->runAdhoc(
+			register: $this->makeRegister(),
+			schema: $this->makeStatusSchema(),
+			query: AggregationQuery::create(
+				metric: 'count',
+				filter: ['_created' => ['gte' => '2026-01-01', 'lt' => '2027-01-01']]
+			)
+		);
+
+		$this->assertSame('php-fallback', $result['backend']);
+		$this->assertSame(2, $result['value'], 'the two objects created in 2026, not 0 and not the one from 2025');
+	}//end testPhpFallbackFiltersOnTheCreatedMetadataColumn()
+
+	/**
+	 * @spec openspec/specs/aggregation-api/spec.md#scenario-count-with-a-multi-value-filter
+	 */
 	public function testPhpFallbackBareArrayFilterCountsAnyOfNotAllRows(): void {
 		// Before the fix: numeric array keys (0, 1, ...) matched no known
 		// operator in checkOp() and fell through to `default => true`, so
@@ -471,13 +526,16 @@ class AggregationRunnerMultiValueFilterTest extends TestCase {
 
 	}//end testUngroupedSingleMetricResponseShapeIsByteIdentical()
 
+	/**
+	 * @spec openspec/specs/aggregation-api/spec.md#scenario-single-field-shape-is-unchanged
+	 */
 	public function testGroupedSingleFieldSingleMetricResponseShapeIsByteIdentical(): void {
 		$runner = $this->makeNativeRunner(dataset: $this->statusDataset(), capturedSql: $captured);
 
 		$result = $runner->runAdhoc(
 			register: $this->makeRegister(),
 			schema: $this->makeStatusSchema(),
-			query: AggregationQuery::create(metric: 'count', groupBy: ['field' => 'status'])
+			query: AggregationQuery::create(metric: 'count', layout: new AggregationLayout(groupBy: ['field' => 'status']))
 		);
 
 		$this->assertSame(['backend', 'cached', 'groups'], $this->sortedKeys($result));
@@ -565,8 +623,8 @@ class AggregationRunnerMultiValueFilterTest extends TestCase {
 		// and needs real rows to filter, not an empty/null default.
 		$entities = [];
 		foreach ($dataset as $row) {
-			$entity = $this->createMock(ObjectEntity::class);
-			$entity->method('getObject')->willReturn($row);
+			$entity = new ObjectEntity();
+			$entity->setObject($row);
 			$entities[] = $entity;
 		}
 
@@ -591,8 +649,8 @@ class AggregationRunnerMultiValueFilterTest extends TestCase {
 
 		$entities = [];
 		foreach ($dataset as $row) {
-			$entity = $this->createMock(ObjectEntity::class);
-			$entity->method('getObject')->willReturn($row);
+			$entity = new ObjectEntity();
+			$entity->setObject($row);
 			$entities[] = $entity;
 		}
 
@@ -633,7 +691,7 @@ class AggregationRunnerMultiValueFilterTest extends TestCase {
 		$permissionHandler->method('hasPermission')->willReturn(true);
 
 		$cache = $this->createMock(AggregationCache::class);
-		$cache->method('getAdhoc')->willReturn(null);
+		$cache->method('get')->willReturn(null);
 
 		$translationHandler = $this->createMock(TranslationHandler::class);
 		$translationHandler->method('getTranslatableProperties')->willReturn([]);
@@ -642,16 +700,24 @@ class AggregationRunnerMultiValueFilterTest extends TestCase {
 		$languageService->method('shouldReturnAllTranslations')->willReturn(false);
 
 		return new AggregationRunner(
-			catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->createMock(RegisterMapper::class), schemas: $this->createMock(SchemaMapper::class), tables: $magicMapper),
-			placeholders: new PlaceholderResolver($userSession),
-			db: $db,
+			sources: new AggregationSources(
+				catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->createMock(RegisterMapper::class), schemas: $this->createMock(SchemaMapper::class), tables: $magicMapper),
+				db: $db
+			),
 			cache: $cache,
-			permissionHandler: $permissionHandler,
-			userSession: $userSession,
-			organisationService: $organisationService,
-			organizationHandler: $this->orgHandlerScopedTo('__no_active_org__'),
-			translationHandler: $translationHandler,
-			languageService: $languageService,
+			access: new AggregationAccess(
+				permissionHandler: $permissionHandler,
+				organizationHandler: $this->orgHandlerScopedTo('__no_active_org__')
+			),
+			caller: new AggregationCaller(
+				userSession: $userSession,
+				organisationService: $organisationService,
+				placeholders: new PlaceholderResolver($userSession)
+			),
+			presentation: new AggregationPresentation(
+				translationHandler: $translationHandler,
+				languageService: $languageService
+			)
 		);
 
 	}//end makeRunner()

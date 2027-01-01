@@ -31,14 +31,16 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md
+ * @spec openspec/specs/flow-node-taxonomy/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Flow;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -49,42 +51,61 @@ use ReflectionClass;
  * and the coverage guard was right to still refuse the change: a test that
  * attributes no coverage leaves 54 new methods reading as untested, which is
  * indistinguishable from not having written it.
- *
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\ActionInputsNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\LinkObjectNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\TransitionNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\AwaitSignalNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\DecisionTableNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\EndNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\ExplodeNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\FilterNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\FlowStateNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\IterateNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\LockObjectNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\LoopNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\MapNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\MergeNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\ObjectReadNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\PortalTaskNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\RouterNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\SendEmailNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\SendNotificationNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\SendTalkMessageNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\SetFieldsNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\SubFlowNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\SwitchNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\TriggerManualNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\TriggerObjectNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\TriggerScheduleNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\UnlockObjectNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\UserTaskNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\WaitNode
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\MessagingNodeBase
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectNodeBase
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\TriggerNodeBase
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ActionInputsNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\LinkObjectNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\TransitionNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\AwaitSignalNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\CodeNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\DecisionTableNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\EndNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ExplodeNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\FilterNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\FlowStateNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\IterateNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\LockObjectNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\LoopNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\AuditTrailNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\AuditTrailReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\AuditTrailServices::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ExtendInputNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\MapNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\MergeNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectReadNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\PortalTaskNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\RouterNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\SendEmailNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\SendNotificationNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\SendTalkMessageNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\SetFieldsNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\SubFlowNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\SubFlowChildRuns::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\SurveyInviteNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\SwitchNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\TriggerManualNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\TriggerObjectNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\TriggerCalendarNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\TriggerWebhookNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\TriggerScheduleNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\UnlockObjectNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\WaitNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\MessagingNodeBase::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectNodeBase::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TriggerNodeBase::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\HarvestSourceNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\McpClientNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TagObjectNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\WriteFileNode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\AggregateNode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\AntiJoinNode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\CollectNode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\EntityReadNode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\JoinNode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectFollowNode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectNoteNode::class)]
 final class FlowNodeDeclaredTaxonomyTest extends TestCase {
 
 	/**
@@ -104,6 +125,8 @@ final class FlowNodeDeclaredTaxonomyTest extends TestCase {
 			// Ways in. An `event` is what BPMN calls a start, whatever fires it.
 			'TriggerObjectNode' => ['event', 'triggers'],
 			'TriggerManualNode' => ['event', 'triggers'],
+			'TriggerCalendarNode' => ['event', 'triggers'],
+			'TriggerWebhookNode' => ['event', 'triggers'],
 			'TriggerScheduleNode' => ['event', 'triggers'],
 
 			// People. `await-signal` is a receiveTask by kind and `human` by
@@ -119,21 +142,37 @@ final class FlowNodeDeclaredTaxonomyTest extends TestCase {
 			// Objects. Calling the register is a serviceTask; that it is OUR
 			// register is the category's business, not the kind's.
 			'ObjectReadNode' => ['serviceTask', 'objects'],
+			'AuditTrailNode' => ['serviceTask', 'objects'],
+			'ExtendInputNode' => ['serviceTask', 'objects'],
 			'ObjectWriteNode' => ['serviceTask', 'objects'],
 			'LockObjectNode' => ['serviceTask', 'objects'],
 			'UnlockObjectNode' => ['serviceTask', 'objects'],
+			'TagObjectNode' => ['serviceTask', 'objects'],
+			'ObjectNoteNode' => ['serviceTask', 'objects'],
+			'ObjectFollowNode' => ['serviceTask', 'objects'],
+			'WriteFileNode' => ['serviceTask', 'objects'],
 			'LoopNode' => ['serviceTask', 'objects'],
+
+			// Integrations. Reading a source is a serviceTask.
+			'HarvestSourceNode' => ['serviceTask', 'integrations'],
+			'EntityReadNode' => ['serviceTask', 'integrations'],
+			'McpClientNode' => ['serviceTask', 'integrations'],
 
 			// Logic. Branches and joins are gateways; reshaping is a scriptTask.
 			'SwitchNode' => ['gateway', 'logic'],
 			'RouterNode' => ['gateway', 'logic'],
 			'MergeNode' => ['gateway', 'logic'],
+			'JoinNode' => ['gateway', 'logic'],
 			'FilterNode' => ['scriptTask', 'logic'],
 			'IterateNode' => ['scriptTask', 'logic'],
 			'ExplodeNode' => ['scriptTask', 'logic'],
+			'AggregateNode' => ['scriptTask', 'logic'],
+			'AntiJoinNode' => ['scriptTask', 'logic'],
+			'CollectNode' => ['scriptTask', 'logic'],
 			'MapNode' => ['scriptTask', 'logic'],
 			'SetFieldsNode' => ['scriptTask', 'logic'],
 			'FlowStateNode' => ['scriptTask', 'logic'],
+			'CodeNode' => ['scriptTask', 'logic'],
 			'WaitNode' => ['event', 'logic'],
 			'EndNode' => ['event', 'logic'],
 			'SubFlowNode' => ['subProcess', 'logic'],
@@ -143,6 +182,7 @@ final class FlowNodeDeclaredTaxonomyTest extends TestCase {
 			'SendEmailNode' => ['sendTask', 'messaging'],
 			'SendNotificationNode' => ['sendTask', 'messaging'],
 			'SendTalkMessageNode' => ['sendTask', 'messaging'],
+			'SurveyInviteNode' => ['sendTask', 'messaging'],
 		];
 	}//end expected()
 
@@ -174,6 +214,8 @@ final class FlowNodeDeclaredTaxonomyTest extends TestCase {
 	 * only to whoever opens the palette.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-node-taxonomy/spec.md#scenario-the-gate-refuses-an-undeclared-node-here-and-ignores-one-elsewhere
 	 */
 	public function testEveryShippedNodeIsAccountedFor(): void {
 		$this->assertSame(

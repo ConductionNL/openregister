@@ -17,22 +17,24 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rbac-scopes/tasks.md
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-custom-non-canonical-action-verbs-must-be-resolvable-via-a-voting-event-pair
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Object;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Event\CustomScopeEvaluatedEvent;
 use OCA\OpenRegister\Event\CustomScopeEvaluatingEvent;
 use OCA\OpenRegister\Service\ConditionMatcher;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
@@ -45,9 +47,6 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Service\Object\PermissionHandler
- */
 class PermissionHandlerCustomScopeTest extends TestCase {
 
 	private PermissionHandler $handler;
@@ -132,9 +131,8 @@ class PermissionHandlerCustomScopeTest extends TestCase {
 			);
 
 		$verdict = $this->handler->hasPermission(
-			schema: $schema,
-			action: 'besluit_nemen',
-			userId: 'behandelaar-1'
+			ask: (new PermissionAsk(schema: $schema, action: 'besluit_nemen'))
+				->askedBy(userId: 'behandelaar-1', objectOwner: null)
 		);
 
 		$this->assertTrue($verdict, 'listener allow MUST grant the custom action');
@@ -168,9 +166,8 @@ class PermissionHandlerCustomScopeTest extends TestCase {
 			);
 
 		$verdict = $this->handler->hasPermission(
-			schema: $schema,
-			action: 'besluit_nemen',
-			userId: 'behandelaar-1'
+			ask: (new PermissionAsk(schema: $schema, action: 'besluit_nemen'))
+				->askedBy(userId: 'behandelaar-1', objectOwner: null)
 		);
 
 		$this->assertFalse($verdict, 'listener deny MUST reject the custom action');
@@ -202,9 +199,8 @@ class PermissionHandlerCustomScopeTest extends TestCase {
 			);
 
 		$verdict = $this->handler->hasPermission(
-			schema: $schema,
-			action: 'besluit_nemen',
-			userId: 'behandelaar-1'
+			ask: (new PermissionAsk(schema: $schema, action: 'besluit_nemen'))
+				->askedBy(userId: 'behandelaar-1', objectOwner: null)
 		);
 
 		$this->assertTrue(
@@ -234,9 +230,8 @@ class PermissionHandlerCustomScopeTest extends TestCase {
 			);
 
 		$verdict = $this->handler->hasPermission(
-			schema: $schema,
-			action: 'besluit_nemen',
-			userId: 'behandelaar-1'
+			ask: (new PermissionAsk(schema: $schema, action: 'besluit_nemen'))
+				->askedBy(userId: 'behandelaar-1', objectOwner: null)
 		);
 
 		$this->assertFalse($verdict, 'standard chain MUST decide when no listener votes');
@@ -248,6 +243,68 @@ class PermissionHandlerCustomScopeTest extends TestCase {
 		);
 		$this->assertInstanceOf(CustomScopeEvaluatingEvent::class, $dispatched[0]);
 	}//end testNoListenerVoteFallsThroughToStandardChain()
+
+	/**
+	 * #4034: a verb the schema declares is answered by its own group list, without widening `read`.
+	 *
+	 * integriq's case: "may this account query this connector?" is a different
+	 * question from "may it read the row that holds the connector's keys".
+	 */
+	public function testSchemaDeclaredVerbIsAnsweredByItsOwnGroupList(): void {
+		$schema = $this->createSchema(id: 1, authorization: ['read' => ['admin'], 'query' => ['behandelaar']]);
+		$schema->setConfiguration(['x-openregister-action' => ['query' => ['name' => 'Query', 'description' => 'Query this connector']]]);
+		$this->eventDispatcher->method('dispatchTyped')->willReturnCallback(static function ($event): void {
+		});
+
+		$ask = static fn (string $action): PermissionAsk => (new PermissionAsk(schema: $schema, action: $action))
+			->askedBy(userId: 'behandelaar-1', objectOwner: 'someone-else');
+
+		$this->assertTrue($this->handler->hasPermission(ask: $ask('query')), 'the declared verb grants its group');
+		$this->handler->clearPermissionCache();
+		$this->assertFalse($this->handler->hasPermission(ask: $ask('read')), 'granting query does not grant read');
+	}//end testSchemaDeclaredVerbIsAnsweredByItsOwnGroupList()
+
+	/**
+	 * #4034: a declared verb whose group list leaves the caller out is refused.
+	 */
+	public function testSchemaDeclaredVerbRefusesAGroupItDoesNotName(): void {
+		$schema = $this->createSchema(id: 1, authorization: ['read' => ['admin'], 'query' => ['brp-beheer']]);
+		$schema->setConfiguration(['x-openregister-action' => ['query' => ['name' => 'Query', 'description' => 'Query this connector']]]);
+		$this->eventDispatcher->method('dispatchTyped')->willReturnCallback(static function ($event): void {
+		});
+
+		$verdict = $this->handler->hasPermission(
+			ask: (new PermissionAsk(schema: $schema, action: 'query'))
+				->askedBy(userId: 'behandelaar-1', objectOwner: 'someone-else')
+		);
+
+		$this->assertFalse($verdict, 'a group the verb does not name is refused');
+	}//end testSchemaDeclaredVerbRefusesAGroupItDoesNotName()
+
+	/**
+	 * #4034: the verb can sit on one object's own block, so the answer is per object.
+	 */
+	public function testSchemaDeclaredVerbOnAnObjectBlockIsAnsweredPerObject(): void {
+		$schema = $this->createSchema(id: 1, authorization: ['read' => ['admin']]);
+		$schema->setConfiguration(['x-openregister-action' => ['query' => ['name' => 'Query', 'description' => 'Query this connector']]]);
+		$this->eventDispatcher->method('dispatchTyped')->willReturnCallback(static function ($event): void {
+		});
+
+		$granted = new ObjectEntity();
+		$granted->setUuid('00000000-0000-0000-0000-0000000000a1');
+		$granted->setAuthorization(['query' => ['behandelaar']]);
+		$other = new ObjectEntity();
+		$other->setUuid('00000000-0000-0000-0000-0000000000a2');
+		$other->setAuthorization(['query' => ['brp-beheer']]);
+
+		$ask = static fn (ObjectEntity $object): PermissionAsk => (new PermissionAsk(schema: $schema, action: 'query'))
+			->askedBy(userId: 'behandelaar-1', objectOwner: 'someone-else')
+			->about(object: $object, register: null);
+
+		$this->assertTrue($this->handler->hasPermission(ask: $ask($granted)), 'the object naming the group admits it');
+		$this->handler->clearPermissionCache();
+		$this->assertFalse($this->handler->hasPermission(ask: $ask($other)), 'the object naming another group refuses it');
+	}//end testSchemaDeclaredVerbOnAnObjectBlockIsAnsweredPerObject()
 
 	public function testCanonicalActionsSkipEventDispatch(): void {
 		$schema = $this->createSchema(id: 1, authorization: null);
@@ -264,9 +321,8 @@ class PermissionHandlerCustomScopeTest extends TestCase {
 		foreach (['read', 'create', 'update', 'delete', 'list'] as $action) {
 			$this->handler->clearPermissionCache();
 			$this->handler->hasPermission(
-				schema: $schema,
-				action: $action,
-				userId: 'behandelaar-1'
+				ask: (new PermissionAsk(schema: $schema, action: $action))
+					->askedBy(userId: 'behandelaar-1', objectOwner: null)
 			);
 		}
 

@@ -26,7 +26,7 @@ use OCP\Files\IAppData;
 /**
  * Where a form keeps what it holds between requests, and the clock that ages it: upload tokens and remembered submit answers.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+ * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
  */
 final class FormFileStorage {
 	/**

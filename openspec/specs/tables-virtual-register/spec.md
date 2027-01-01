@@ -26,7 +26,7 @@ public API.
 - **WHEN** `GET /api/objects/{register}/{schema}` is requested
 - **THEN** each Tables row is returned as a virtual object with cells mapped to schema properties by column
 - **AND** no row is written to any OpenRegister magic table.
-- `@e2e exclude` Requires the Tables app installed in the dev env (not present); covered by `TablesObjectSourceProviderTest` with Tables services mocked, and live-verified once Tables is installed.
+- `@e2e exclude` Backend provider contract, covered in part: phpunit:Service\ObjectSource\TablesObjectSourceProviderTest::testFindAllPushesPaginationAndMaps (the bound table's rows are read through the reader with the page pushed down, and each row's cells are mapped to the schema's properties by column). The HTTP route and the absence of a magic-table write are not asserted here.
 
 #### Scenario: Single object find by row id
 - **GIVEN** a schema bound to a Tables table holding row `<ROW_ID>`

@@ -33,12 +33,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
+use OCA\OpenRegister\Service\ObjectSource\SourcedObjectUpdate;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\SaveObject;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRecords;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
 use OCA\OpenRegister\Service\ObjectSource\WritableObjectSourceProvider;
 use PHPUnit\Framework\TestCase;
@@ -153,11 +156,11 @@ class SaveObjectDispatchTest extends TestCase {
 			 *
 			 * @return ObjectEntity The updated stub entity.
 			 */
-			public function update(SourcedTable $source, string $id, array $data): ObjectEntity {
+			public function update(SourcedTable $source, SourcedObjectUpdate $update): ObjectEntity {
 				$this->calls[] = 'update';
 				$entity = new ObjectEntity();
-				$entity->setUuid($id);
-				$entity->setObject($data);
+				$entity->setUuid($update->id);
+				$entity->setObject($update->data);
 				return $entity;
 			}//end update()
 
@@ -194,9 +197,16 @@ class SaveObjectDispatchTest extends TestCase {
 		$reflection = new ReflectionClass(SaveObject::class);
 		$service = $reflection->newInstanceWithoutConstructor();
 		foreach ([
-			'objectSourceRegistry' => $registry,
+			'runtime' => new SaveObjectRuntime(
+				cacheHandler: $this->createMock(type: \OCA\OpenRegister\Service\Object\CacheHandlerInterface::class),
+				objectSourceRegistry: $registry
+			),
 			'logger' => new NullLogger(),
-			'auditTrailMapper' => $this->createMock(AuditTrailMapper::class),
+			'records' => new SaveObjectRecords(
+				auditTrailMapper: $this->createMock(type: AuditTrailMapper::class),
+				settingsService: $this->createMock(type: \OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface::class),
+				tmloService: $this->createMock(type: \OCA\OpenRegister\Kernel\Contracts\Core\ObjectArchivalMetadataInterface::class)
+			),
 		] as $property => $value
 		) {
 			$prop = $reflection->getProperty($property);

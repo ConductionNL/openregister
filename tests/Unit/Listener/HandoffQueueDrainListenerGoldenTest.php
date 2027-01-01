@@ -27,21 +27,23 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\SchemaCreatedEvent;
 use OCA\OpenRegister\Event\SchemaUpdatedEvent;
 use OCA\OpenRegister\Listener\HandoffQueueDrainListener;
-use OCA\OpenRegister\Service\Handoff\HandoffService;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ParkedHandoffDrainInterface;
 use OCP\App\Events\AppEnableEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 
 /**
  * Pins the drain calls and every log line for each trigger and summary shape.
- *
- * @covers \OCA\OpenRegister\Listener\HandoffQueueDrainListener
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Event\AbstractSchemaEvent
- * @uses \OCA\OpenRegister\Event\SchemaUpdatedEvent
  */
+#[CoversClass(\OCA\OpenRegister\Listener\HandoffQueueDrainListener::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractSchemaEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\SchemaUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\SchemaCreatedEvent::class)]
 class HandoffQueueDrainListenerGoldenTest extends TestCase {
 
 	/**
@@ -52,7 +54,7 @@ class HandoffQueueDrainListenerGoldenTest extends TestCase {
 	private array $trace = [];
 
 	private function act(Event $event, mixed $summary): array {
-		$service = $this->createMock(HandoffService::class);
+		$service = $this->createMock(ParkedHandoffDrainInterface::class);
 		$service->method('drainParked')->willReturnCallback(
 			function (...$args) use ($summary): array {
 				$this->trace[] = ['drainParked', $args];

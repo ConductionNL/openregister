@@ -280,22 +280,49 @@ final class TablesObjectQuery {
 	/**
 	 * Order two objects by the sort fields.
 	 *
+	 * An object without a value for a field sorts after every object that has
+	 * one, in either direction: a task without a due date comes after the
+	 * dated ones whether the list asks for soonest or latest first.
+	 *
 	 * @param array{0: ObjectEntity, 1: ObjectEntity} $pair The two objects.
 	 * @param array<string, int> $fields The fields and direction factors.
 	 *
 	 * @return int Negative, zero or positive.
+	 *
+	 * @spec openspec/specs/tables-virtual-register/spec.md
 	 */
 	private static function compare(array $pair, array $fields): int {
 		[$left, $right] = [$pair[0]->getObject(), $pair[1]->getObject()];
 		foreach ($fields as $field => $factor) {
-			$order = (($left[$field] ?? null) <=> ($right[$field] ?? null));
+			$order = self::compareValues(values: [($left[$field] ?? null), ($right[$field] ?? null)], factor: $factor);
 			if ($order !== 0) {
-				return ($order * $factor);
+				return $order;
 			}
 		}
 
 		return 0;
 	}//end compare()
+
+	/**
+	 * Order two values of one sort field; an empty value (null or '') goes last.
+	 *
+	 * @param array{0: mixed, 1: mixed} $values The two values, left then right.
+	 * @param int                       $factor 1 for ascending, -1 for descending.
+	 *
+	 * @return int Negative, zero or positive.
+	 *
+	 * @spec openspec/specs/tables-virtual-register/spec.md
+	 */
+	private static function compareValues(array $values, int $factor): int {
+		[$left, $right] = $values;
+		$leftEmpty  = ($left === null || $left === '');
+		$rightEmpty = ($right === null || $right === '');
+		if ($leftEmpty === true || $rightEmpty === true) {
+			return ((int)$leftEmpty - (int)$rightEmpty);
+		}
+
+		return (($left <=> $right) * $factor);
+	}//end compareValues()
 
 	/**
 	 * A value as the list of texts it can match on.

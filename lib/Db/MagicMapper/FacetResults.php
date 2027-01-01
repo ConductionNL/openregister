@@ -31,14 +31,14 @@ final class FacetResults {
 	/**
 	 * The facets computed so far, keyed by field ('@self' holds the metadata facets).
 	 *
-	 * @var array<string, mixed>
+	 * @var array<array-key, mixed>
 	 */
 	public array $facets = [];
 
 	/**
 	 * The time each facet took in milliseconds, keyed by field ('@self.<field>' for metadata).
 	 *
-	 * @var array<string, float>
+	 * @var array<array-key, float>
 	 */
 	public array $times = [];
 
@@ -76,6 +76,23 @@ final class FacetResults {
 
 		$this->times[$field] = self::elapsedMs(since: $computed['start']);
 	}//end putField()
+
+	/**
+	 * Record a facet over a field of a referenced object, under `_ref.<property>.<field>`.
+	 *
+	 * @param string $property The reference property.
+	 * @param string $field    The field of the referenced schema.
+	 * @param array  $facet    The facet.
+	 * @param float  $start    When computing it started, from microtime(true).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	public function putReferenceField(string $property, string $field, array $facet, float $start): void {
+		$this->facets['_ref'][$property][$field] = $facet;
+		$this->times['_ref.' . $property . '.' . $field] = self::elapsedMs(since: $start);
+	}//end putReferenceField()
 
 	/**
 	 * Compute and keep the metadata (@self) facets of the configuration, timing each.
@@ -129,6 +146,6 @@ final class FacetResults {
 	 * @return float The elapsed milliseconds.
 	 */
 	private static function elapsedMs(float $since): float {
-		return round((microtime(true) - $since) * 1000, 2);
+		return round((microtime(true) - $since) * 1000.0, 2);
 	}//end elapsedMs()
 }//end class

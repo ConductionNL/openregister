@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/platform-share-provider/specs/platform-share-provider/spec.md
+ * @spec openspec/specs/platform-share-provider/spec.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use OCP\Constants;
  *     exactly the silent narrowing this mapping exists to prevent.
  *   - any bit the platform does not define.
  *
- * @spec openspec/changes/platform-share-provider/specs/platform-share-provider/spec.md
+ * @spec openspec/specs/platform-share-provider/spec.md
  */
 final class PlatformSharePermissions {
 
@@ -77,7 +77,7 @@ final class PlatformSharePermissions {
 	 *
 	 * @return string[] The verbs, in bit order.
 	 *
-	 * @spec openspec/changes/platform-share-provider/specs/platform-share-provider/spec.md
+	 * @spec openspec/specs/platform-share-provider/spec.md
 	 */
 	public function verbsFor(int $permissions): array {
 		if ($permissions <= 0) {
@@ -90,15 +90,28 @@ final class PlatformSharePermissions {
 				continue;
 			}
 
-			if (isset(self::MAPPED[$bit]) === false) {
-				throw new InvalidArgumentException($this->refusal(bit: $bit));
-			}
-
-			$verbs[] = self::MAPPED[$bit];
+			$verbs[] = $this->verbOf(bit: $bit);
 		}
 
 		return $verbs;
 	}//end verbsFor()
+
+	/**
+	 * The object verb one set bit grants.
+	 *
+	 * @param int $bit The single bit.
+	 *
+	 * @throws InvalidArgumentException When the bit maps to no object verb (naming it).
+	 *
+	 * @return string The verb.
+	 */
+	private function verbOf(int $bit): string {
+		if (isset(self::MAPPED[$bit]) === false) {
+			throw new InvalidArgumentException($this->refusal(bit: $bit));
+		}
+
+		return self::MAPPED[$bit];
+	}//end verbOf()
 
 	/**
 	 * The refusal message for one bit, naming it.

@@ -15,11 +15,11 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Oas;
+namespace OCA\OpenRegister\Tests\Unit\Service\Oas;
 
-use OCA\OpenRegister\Service\Oas\ProblemDescription;
+use OCA\OpenRegister\Kernel\Contracts\Core\ProblemDescription;
 use OCA\OpenRegister\Service\Oas\ProblemDetailsBuilder;
-use OCA\OpenRegister\Service\Oas\ProblemStatement;
+use OCA\OpenRegister\Kernel\Contracts\Core\ProblemStatement;
 use PHPUnit\Framework\TestCase;
 
 class ProblemDetailsBuilderTest extends TestCase {

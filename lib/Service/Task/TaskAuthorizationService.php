@@ -38,9 +38,10 @@ use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Exception\TaskAccessDeniedException;
 use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
 use OCA\OpenRegister\Service\Task\Authorization\FailClosedGroups;
+use OCA\OpenRegister\Service\Task\Authorization\TaskAssigneeMatch;
 use OCA\OpenRegister\Service\Task\Authorization\TaskVerbAttempt;
 use OCA\OpenRegister\Service\Flow\Principal\PrincipalReference;
-use OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry;
+use OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistryInterface;
 use OCP\IGroupManager;
 
 /**
@@ -53,7 +54,7 @@ use OCP\IGroupManager;
  *
  * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
  */
-class TaskAuthorizationService {
+class TaskAuthorizationService implements TaskAuthorizationServiceInterface {
 
 	/**
 	 * Which relationship each verb requires of the caller.
@@ -81,6 +82,9 @@ class TaskAuthorizationService {
 		// Editing the title, description, due date or priority belongs to
 		// whoever works the task: the assignee or a member of its pool.
 		'edit' => 'assertAssigneeOrPoolMember',
+		// Annotating a closed task records a fact the requester's process
+		// learnt afterwards (the advice was processed): the requester's call.
+		'annotate' => 'assertRequester',
 	];
 
 	/**
@@ -107,6 +111,13 @@ class TaskAuthorizationService {
 	private readonly FailClosedGroups $groups;
 
 	/**
+	 * Whether a caller is the stored assignee (uid, `user:`, `group:`).
+	 *
+	 * @var TaskAssigneeMatch
+	 */
+	private readonly TaskAssigneeMatch $assignee;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IGroupManager|null $groupManager Resolves group membership, role
@@ -118,18 +129,19 @@ class TaskAuthorizationService {
 	 *                                         DENIES — the fail-closed
 	 *                                         direction, same as
 	 *                                         {@see \OCA\OpenRegister\Service\Flow\FlowRunAssignee}.
-	 * @param PrincipalResolverRegistry|null $principals Resolves a TYPED candidate
+	 * @param PrincipalResolverRegistryInterface|null $principals Resolves a TYPED candidate
 	 *                             reference to whoever it means right now, so this
 	 *                             guard and the run guard cannot disagree. Absent,
 	 *                             a typed candidate is not affirmed.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function __construct(
 		?IGroupManager $groupManager = null,
-		private readonly ?PrincipalResolverRegistry $principals = null,
+		private readonly ?PrincipalResolverRegistryInterface $principals = null,
 	) {
 		$this->groups = new FailClosedGroups(groupManager: $groupManager);
+		$this->assignee = new TaskAssigneeMatch(groups: $this->groups, principals: $principals);
 
 	}//end __construct()
 
@@ -150,6 +162,7 @@ class TaskAuthorizationService {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
 	 */
+	#[\Override]
 	public function assertMay(TaskAct $act, Task $task): void {
 		$verb = $act->verb;
 		$attempt = new TaskVerbAttempt(verb: $verb, task: $task, uid: $this->identityOf(verb: $verb, uid: $act->actor));
@@ -190,6 +203,7 @@ class TaskAuthorizationService {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
 	 */
+	#[\Override]
 	public function mayRead(TaskInterface $task, ?string $uid): bool {
 		if ($uid === null || trim($uid) === '') {
 			return false;
@@ -228,6 +242,7 @@ class TaskAuthorizationService {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
 	 */
+	#[\Override]
 	public function isAdministrator(?string $uid): bool {
 		return $uid !== null && trim($uid) !== '' && $this->groups->isAdmin(uid: $uid) === true;
 	}//end isAdministrator()
@@ -243,7 +258,7 @@ class TaskAuthorizationService {
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
 	 */
 	private function isRelated(TaskInterface $task, string $uid): bool {
-		return trim((string)$task->getAssignee()) === $uid
+		return $this->assignee->matches(assignee: $task->getAssignee(), uid: $uid) === true
 			|| trim((string)$task->getRequester()) === $uid
 			|| in_array($uid, ($task->getWatchers() ?? []), true) === true;
 	}//end isRelated()
@@ -366,7 +381,7 @@ class TaskAuthorizationService {
 			return;
 		}
 
-		if (trim((string)$attempt->task->getAssignee()) === $attempt->uid) {
+		if ($this->assignee->matches(assignee: $attempt->task->getAssignee(), uid: $attempt->uid) === true) {
 			return;
 		}
 
@@ -395,7 +410,7 @@ class TaskAuthorizationService {
 	 *
 	 * @throws TaskAccessDeniedException When denied, or undeterminable.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-tasks/spec.md#requirement-the-external-performer-type-is-portal-scoped-and-never-pooled
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-external-performer-type-is-portal-scoped-and-never-pooled
 	 */
 	private function assertExternal(TaskVerbAttempt $attempt): void {
 		if ($attempt->verb === 'create') {
@@ -421,7 +436,7 @@ class TaskAuthorizationService {
 	 *
 	 * @throws TaskAccessDeniedException When the verb is one of REFUSED_FOR_EXTERNAL.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-tasks/spec.md#requirement-the-external-performer-type-is-portal-scoped-and-never-pooled
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-external-performer-type-is-portal-scoped-and-never-pooled
 	 */
 	private function refuseExternalPooling(TaskVerbAttempt $attempt): void {
 		if (in_array($attempt->verb, self::REFUSED_FOR_EXTERNAL, true) === true) {
@@ -445,7 +460,7 @@ class TaskAuthorizationService {
 	 *
 	 * @throws TaskAccessDeniedException When denied.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-tasks/spec.md#requirement-the-external-performer-type-is-portal-scoped-and-never-pooled
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-external-performer-type-is-portal-scoped-and-never-pooled
 	 */
 	private function assertExternalCancel(TaskVerbAttempt $attempt): void {
 		if ($attempt->verb !== 'cancel') {
@@ -479,7 +494,7 @@ class TaskAuthorizationService {
 	 *
 	 * @throws TaskAccessDeniedException When the caller is not the matched party.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
 	 */
 	private function assertMatchedParty(TaskVerbAttempt $attempt): void {
 		$party = trim((string)$attempt->task->getAssignee());
@@ -510,8 +525,7 @@ class TaskAuthorizationService {
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
 	 */
 	private function assertAssignee(TaskVerbAttempt $attempt): void {
-		$assignee = trim((string)$attempt->task->getAssignee());
-		if ($assignee === '' || $assignee !== $attempt->uid) {
+		if ($this->assignee->matches(assignee: $attempt->task->getAssignee(), uid: $attempt->uid) === false) {
 			throw new TaskAccessDeniedException(
 				message: sprintf("Verb '%s' denied: only the current assignee may perform it.", $attempt->verb)
 			);
@@ -639,7 +653,7 @@ class TaskAuthorizationService {
 	 *
 	 * @return boolean True when a typed candidate resolves to the caller.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	private function matchesTypedCandidate(TaskVerbAttempt $attempt): bool {
 		if ($this->principals === null) {
@@ -665,7 +679,7 @@ class TaskAuthorizationService {
 	 *
 	 * @return array<int, PrincipalReference> The typed references.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) `PrincipalReference::listFrom()` is a
 	 * NAMED CONSTRUCTOR on a value object, which is the canonical PHP idiom for

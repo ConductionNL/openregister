@@ -47,6 +47,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use Psr\Log\LoggerInterface;
@@ -196,7 +197,7 @@ class CrossRegisterExistenceService {
 			return $this->refusedSearchAnswer(target: $target, refusedFields: $refusedFields);
 		}
 
-		$rows = $this->rowsOf(value: $found['value']);
+		$rows = (new SearchAnswerRows())->of(value: $found['value']);
 
 		return $this->answer(
 			target: $target,
@@ -378,7 +379,7 @@ class CrossRegisterExistenceService {
 				'declared' => array_keys($found->getProperties()),
 				'withheld' => array_merge(
 					$found->getWriteOnlyProperties(),
-					array_keys($found->getPropertiesWithAuthorization())
+					array_keys((new PropertyAuthorization())->all(properties: $found->getProperties()))
 				),
 			];
 		} catch (Throwable $e) {
@@ -461,64 +462,6 @@ class CrossRegisterExistenceService {
 
 		return $revealed;
 	}//end reveal()
-
-	/**
-	 * Normalise whatever the search answered into plain rows.
-	 *
-	 * The store answers a bare list on some reads and a paged envelope on
-	 * others; reading one shape only is how a probe reports "nothing exists"
-	 * about a register that answered.
-	 *
-	 * @param mixed $value The search answer.
-	 *
-	 * @return array<int, array<string, mixed>> The rows.
-	 */
-	private function rowsOf(mixed $value): array {
-		$value = $this->unwrapResults(value: $value);
-		if (is_array($value) === false) {
-			return [];
-		}
-
-		$rows = [];
-		foreach ($value as $row) {
-			$row = $this->plainRow(row: $row);
-			if (is_array($row) === true) {
-				$rows[] = $row;
-			}
-		}
-
-		return $rows;
-	}//end rowsOf()
-
-	/**
-	 * The `results` list of a paged envelope, or the value itself.
-	 *
-	 * @param mixed $value The search answer.
-	 *
-	 * @return mixed The list to read rows from.
-	 */
-	private function unwrapResults(mixed $value): mixed {
-		if (is_array($value) === true && isset($value['results']) === true && is_array($value['results']) === true) {
-			return $value['results'];
-		}
-
-		return $value;
-	}//end unwrapResults()
-
-	/**
-	 * A serialisable row as its array, anything else as it is.
-	 *
-	 * @param mixed $row One entry of the search answer.
-	 *
-	 * @return mixed The row.
-	 */
-	private function plainRow(mixed $row): mixed {
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			return $row->jsonSerialize();
-		}
-
-		return $row;
-	}//end plainRow()
 
 	/**
 	 * An answer, shaped like every other one.

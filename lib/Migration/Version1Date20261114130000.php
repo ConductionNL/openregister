@@ -24,7 +24,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md
+ * @spec openspec/specs/data-quality-scoring/spec.md
  */
 
 declare(strict_types=1);
@@ -33,91 +33,47 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 
 /**
  * Create the three quality audit tables.
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md
+ * @spec openspec/specs/data-quality-scoring/spec.md
  */
 class Version1Date20261114130000 extends TargetedMigrationStep {
+	/**
+	 * The JSON file beside this migration that holds the audit, run and failure tables, in creation order: each
+	 * with its columns (name => [type, options]) and its indexes (name => [columns, unique]). Every table's
+	 * primary key is `id`.
+	 */
+	private const TABLES_FILE = __DIR__ . '/quality-audit-tables.json';
 
 	/**
-	 * Create the tables.
+	 * Create each quality audit table that is missing, in the file's order, and say so once when any was created.
 	 *
-	 * @param IOutput              $output        Migration output.
-	 * @param Closure              $schemaClosure Returns the schema wrapper.
-	 * @param array<string, mixed> $options       Migration options.
+	 * @param IOutput $output Output for the migration process.
+	 * @param Closure $schemaClosure The schema closure.
+	 * @param array<array-key, mixed> $options Migration options.
 	 *
-	 * @return ISchemaWrapper The schema, changed or not: a null return drops the shared snapshot.
+	 * @return ISchemaWrapper|null The changed schema.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is Nextcloud's.
-	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
+	 * @spec openspec/specs/data-quality-scoring/spec.md
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
 		 */
-
 		$schema = $schemaClosure();
-		$changed = false;
 
-		if ($schema->hasTable('openregister_quality_audits') === false) {
-			$table = $schema->createTable('openregister_quality_audits');
-			$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-			$table->addColumn('uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
-			$table->addColumn('name', Types::STRING, ['notnull' => true, 'length' => 255]);
-			$table->addColumn('register_ref', Types::STRING, ['notnull' => true, 'length' => 255]);
-			$table->addColumn('schema_ref', Types::STRING, ['notnull' => true, 'length' => 255]);
-			$table->addColumn('filters', Types::TEXT, ['notnull' => false]);
-			$table->addColumn('rules', Types::TEXT, ['notnull' => false]);
-			$table->addColumn('tolerance', Types::FLOAT, ['notnull' => true, 'default' => 1]);
-			$table->addColumn('schedule', Types::STRING, ['notnull' => false, 'length' => 16]);
-			$table->addColumn('last_run_at', Types::DATETIME, ['notnull' => false]);
-			$table->addColumn('created_by', Types::STRING, ['notnull' => false, 'length' => 64]);
-			$table->addColumn('created', Types::DATETIME, ['notnull' => false]);
-			$table->addColumn('updated', Types::DATETIME, ['notnull' => false]);
-
-			$table->setPrimaryKey(['id']);
-			$table->addUniqueIndex(['uuid'], 'idx_or_qaudit_uuid');
-			$table->addIndex(['schedule'], 'idx_or_qaudit_schedule');
-			$changed = true;
+		$tables  = (new MigrationData())->read(file: self::TABLES_FILE)['tables'];
+		$missing = array_filter(array_keys($tables), static fn (string $name): bool => $schema->hasTable($name) === false);
+		foreach ($missing as $tableName) {
+			(new TableBlueprint(columns: $tables[$tableName]['columns'], indexes: $tables[$tableName]['indexes']))
+				->createIn(schema: $schema, tableName: $tableName);
 		}
 
-		if ($schema->hasTable('openregister_quality_audit_runs') === false) {
-			$table = $schema->createTable('openregister_quality_audit_runs');
-			$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-			$table->addColumn('uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
-			$table->addColumn('audit_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-			$table->addColumn('started_at', Types::DATETIME, ['notnull' => false]);
-			$table->addColumn('started_by', Types::STRING, ['notnull' => false, 'length' => 64]);
-			$table->addColumn('evaluated', Types::INTEGER, ['notnull' => true, 'default' => 0, 'unsigned' => true]);
-			$table->addColumn('score', Types::FLOAT, ['notnull' => false]);
-			$table->addColumn('tolerance', Types::FLOAT, ['notnull' => false]);
-			$table->addColumn('verdict', Types::STRING, ['notnull' => false, 'length' => 8]);
-			$table->addColumn('failed', Types::INTEGER, ['notnull' => true, 'default' => 0, 'unsigned' => true]);
-
-			$table->setPrimaryKey(['id']);
-			$table->addUniqueIndex(['uuid'], 'idx_or_qarun_uuid');
-			$table->addIndex(['audit_id', 'started_at'], 'idx_or_qarun_audit');
-			$changed = true;
-		}
-
-		if ($schema->hasTable('openregister_quality_audit_failures') === false) {
-			$table = $schema->createTable('openregister_quality_audit_failures');
-			$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-			$table->addColumn('run_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-			$table->addColumn('record', Types::STRING, ['notnull' => true, 'length' => 255]);
-			$table->addColumn('rules', Types::TEXT, ['notnull' => false]);
-
-			$table->setPrimaryKey(['id']);
-			$table->addIndex(['run_id'], 'idx_or_qafail_run');
-			$changed = true;
-		}
-
-		if ($changed === true) {
+		if ($missing !== []) {
 			$output->info('Created the quality audit tables');
 		}
 

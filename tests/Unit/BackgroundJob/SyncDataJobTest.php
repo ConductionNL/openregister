@@ -18,9 +18,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\Support\SyncDataServices;
+use OCA\OpenRegister\BackgroundJob\Support\SyncDataSources;
 use OCA\OpenRegister\BackgroundJob\SyncDataJob;
 use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Db\SourceMapperInterface;
+use OCA\OpenRegister\Db\SyncEnabledSourcesInterface;
 use OCA\OpenRegister\Service\Sync\HarvestPipelineServiceInterface;
 use OCA\OpenRegister\Service\Sync\HarvestRun;
 use OCA\OpenRegister\Service\Sync\SourceFetcherInterface;
@@ -39,9 +41,9 @@ class SyncDataJobTest extends TestCase {
 	/**
 	 * The source store.
 	 *
-	 * @var SourceMapperInterface&MockObject
+	 * @var SourceMapperInterface&SyncEnabledSourcesInterface&MockObject
 	 */
-	private SourceMapperInterface&MockObject $sources;
+	private SourceMapperInterface&SyncEnabledSourcesInterface&MockObject $sources;
 
 	/**
 	 * The fetcher lookup.
@@ -76,7 +78,7 @@ class SyncDataJobTest extends TestCase {
 		$this->source->setType('rest');
 		$this->source->setLastSyncToken('tok-9');
 
-		$this->sources = $this->createMock(SourceMapperInterface::class);
+		$this->sources = $this->createMockForIntersectionOfInterfaces([SourceMapperInterface::class, SyncEnabledSourcesInterface::class]);
 		$this->sources->method('findBySyncEnabled')->willReturn([$this->source]);
 		$this->fetchers = $this->createMock(SourceFetcherLookupInterface::class);
 		$this->pipeline = $this->createMock(HarvestPipelineServiceInterface::class);
@@ -87,7 +89,7 @@ class SyncDataJobTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	private function runJob(): void {
+	private function runJob(?LoggerInterface $logger = null): void {
 		$schedule = $this->createMock(SyncScheduleInterface::class);
 		$schedule->method('selectDueSources')->willReturnCallback(
 			function (array $sources): array {
@@ -96,8 +98,8 @@ class SyncDataJobTest extends TestCase {
 		);
 		$job = new SyncDataJob(
 			$this->createMock(ITimeFactory::class),
-			new SyncDataServices($this->sources, $schedule, $this->fetchers, $this->pipeline),
-			$this->createMock(LoggerInterface::class)
+			new SyncDataServices(new SyncDataSources($this->sources, $this->sources), $schedule, $this->fetchers, $this->pipeline),
+			($logger ?? $this->createMock(LoggerInterface::class))
 		);
 		$method = (new \ReflectionClass($job))->getMethod('run');
 		$method->invoke($job, null);
@@ -143,4 +145,49 @@ class SyncDataJobTest extends TestCase {
 		$this->runJob();
 		$this->assertSame('failed', $this->source->getLastSyncStatus());
 	}//end testPipelineFailureMarksTheSourceFailed()
+
+	/**
+	 * A source with a harvest flow is left to the flow engine; the rest are named in one warning.
+	 *
+	 * @return void
+	 */
+	public function testASourceWithAFlowIsSkippedAndTheRestAreNamed(): void {
+		$flowSource = new Source();
+		$flowSource->setUuid('s-flow');
+		$flowSource->setTitle('DCAT feed');
+		$flowSource->setType('rest');
+		$flowSource->setFlowId('s-flow');
+		$this->source->setTitle('BAG Adressen');
+		$sources = $this->createMockForIntersectionOfInterfaces([SourceMapperInterface::class, SyncEnabledSourcesInterface::class]);
+		$sources->method('findBySyncEnabled')->willReturn([$flowSource, $this->source]);
+		$this->sources = $sources;
+
+		$this->fetchers->method('get')->willReturn($this->createMock(SourceFetcherInterface::class));
+		$this->pipeline->expects($this->once())->method('run')
+			->with($this->callback(fn (HarvestRun $h): bool => $h->source === $this->source))
+			->willReturn(['status' => 'success']);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			$this->callback(static fn (string $message): bool => str_contains($message, 'BAG Adressen') && str_contains($message, 'DCAT feed') === false)
+		);
+
+		$this->runJob($logger);
+
+		$this->assertNull($flowSource->getLastSyncStatus());
+		$this->assertSame('success', $this->source->getLastSyncStatus());
+	}//end testASourceWithAFlowIsSkippedAndTheRestAreNamed()
+
+	/**
+	 * With every source on a flow the job harvests nothing and warns about nothing.
+	 *
+	 * @return void
+	 */
+	public function testNoWarningWhenEverySourceHasAFlow(): void {
+		$this->source->setFlowId('s-1');
+		$this->pipeline->expects($this->never())->method('run');
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+
+		$this->runJob($logger);
+	}//end testNoWarningWhenEverySourceHasAFlow()
 }//end class

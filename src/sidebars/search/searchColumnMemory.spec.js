@@ -1,11 +1,15 @@
-/**
+/*!
  * The columns picked on the records page are kept per schema and come back.
  *
- * @spec openspec/changes/records-api-and-table-stated/specs/zoeken-filteren/spec.md#REQ-RAT-002
+ * @spec openspec/specs/zoeken-filteren/spec.md#REQ-RAT-002
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
-import { rememberedSearchColumns, rememberSearchColumns } from './searchColumnMemory.js'
+
+import {
+	rememberedSearchColumns,
+	rememberSearchColumns,
+} from './searchColumnMemory.js'
 
 describe('searchColumnMemory', () => {
 	beforeEach(() => {
@@ -33,7 +37,9 @@ describe('searchColumnMemory', () => {
 		rememberSearchColumns(7, [])
 
 		expect(rememberedSearchColumns(7)).toEqual([])
-		expect(window.localStorage.getItem('openregister:search-columns:7')).toBeNull()
+		expect(
+			window.localStorage.getItem('openregister:search-columns:7'),
+		).toBeNull()
 	})
 
 	it('remembers nothing without a schema', () => {
@@ -48,16 +54,26 @@ describe('searchColumnMemory', () => {
 		window.localStorage.setItem('openregister:search-columns:7', '{not json')
 		expect(rememberedSearchColumns(7)).toEqual([])
 
-		window.localStorage.setItem('openregister:search-columns:7', JSON.stringify({ a: 1 }))
+		window.localStorage.setItem(
+			'openregister:search-columns:7',
+			JSON.stringify({ a: 1 }),
+		)
 		expect(rememberedSearchColumns(7)).toEqual([])
 
-		window.localStorage.setItem('openregister:search-columns:7', JSON.stringify(['ok', 3]))
+		window.localStorage.setItem(
+			'openregister:search-columns:7',
+			JSON.stringify(['ok', 3]),
+		)
 		expect(rememberedSearchColumns(7)).toEqual(['ok'])
 	})
 
 	it('survives storage that refuses to be used', () => {
-		jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked') })
-		jest.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('blocked') })
+		jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+			throw new Error('blocked')
+		})
+		jest.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+			throw new Error('blocked')
+		})
 
 		expect(() => rememberSearchColumns(7, ['prioriteit'])).not.toThrow()
 		expect(rememberedSearchColumns(7)).toEqual([])

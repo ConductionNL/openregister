@@ -11,7 +11,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+ * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
  */
 
 declare(strict_types=1);
@@ -21,7 +21,6 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Form;
 use OCA\OpenRegister\Service\Form\FormDestination;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\FormSubmitRefusedException;
-use OCA\OpenRegister\Service\File\FilePropertyRules;
 use OCA\OpenRegister\Service\Form\FormDestinationValidator;
 use OCA\OpenRegister\Service\Form\FormFieldRules;
 use OCA\OpenRegister\Service\Form\FormFileStorage;
@@ -72,7 +71,7 @@ class FormUploadAccessGoldenTest extends TestCase {
 		);
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
-		$this->store = new FormUploadStore(storage: new FormFileStorage(appData: $this->appData, time: $this->time), temp: $temp, rules: new FilePropertyRules(), l10n: $l10n);
+		$this->store = new FormUploadStore(storage: new FormFileStorage(appData: $this->appData, time: $this->time), temp: $temp, l10n: $l10n);
 		$this->keys = new FormIdempotencyStore(storage: new FormFileStorage(appData: $this->appData, time: $this->time), locks: new MemoryLockingProvider(), l10n: $l10n);
 	}//end setUp()
 

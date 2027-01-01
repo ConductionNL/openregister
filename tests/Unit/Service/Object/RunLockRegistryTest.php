@@ -24,6 +24,7 @@ use DateInterval;
 use DateTime;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RunObjectLock;
@@ -33,21 +34,25 @@ use OCA\OpenRegister\Kernel\Contracts\Value\LockRunStep;
 use OCA\OpenRegister\Service\Object\RunLockRegistry;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\RunLockRegistry
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\RunObjectLock
- * @uses \OCA\OpenRegister\Db\LockTerms
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\LockRunStep
- * @uses \OCA\OpenRegister\Service\Object\ObjectChangeRecording
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\RunLockRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RunObjectLock::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LockTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\LockRunStep::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectChangeRecording::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChange::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails::class)]
 final class RunLockRegistryTest extends TestCase {
 
 	private const RUN_A = 'run-aaaaaaaa-0000-0000-0000-000000000001';
@@ -69,9 +74,9 @@ final class RunLockRegistryTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->magic = $this->createMock(originalClassName: MagicMapper::class);
-		$this->audit = $this->createMock(originalClassName: AuditTrailMapper::class);
-		$this->rows = $this->createMock(originalClassName: RunObjectLockMapper::class);
+		$this->magic = $this->createMock(MagicMapper::class);
+		$this->audit = $this->createMock(AuditTrailMapper::class);
+		$this->rows = $this->createMock(RunObjectLockMapper::class);
 	}//end setUp()
 
 	/**
@@ -111,11 +116,11 @@ final class RunLockRegistryTest extends TestCase {
 	 * @return void
 	 */
 	private function resolvesTo(ObjectEntity $object): void {
-		$this->magic->method('findAcrossAllSources')->willReturn(
+		$this->magic->method('findAcross')->willReturn(
 			[
 				'object' => $object,
-				'register' => $this->createMock(Register::class),
-				'schema' => $this->createMock(Schema::class),
+				'register' => new Register(),
+				'schema' => new Schema(),
 			]
 		);
 	}//end resolvesTo()
@@ -150,7 +155,7 @@ final class RunLockRegistryTest extends TestCase {
 		$this->resolvesTo($this->lockedObject(self::RUN_A));
 		$this->rows->method('findByRun')->with(self::RUN_A)->willReturn([$this->row(self::RUN_A)]);
 		$this->rows->expects($this->once())->method('forgetRun')->with(self::RUN_A);
-		$this->magic->expects($this->once())->method('unlockObjectEntity')->willReturn(new ObjectEntity());
+		$this->magic->expects($this->once())->method('unlockIn')->willReturn(new ObjectEntity());
 
 		$this->assertSame(1, $this->registry()->releaseRunLocks(runUuid: self::RUN_A));
 	}//end testReleaseRunLocksReleasesWhatTheRunHolds()
@@ -167,7 +172,7 @@ final class RunLockRegistryTest extends TestCase {
 	public function testAStaleRowDoesNotStripAnotherRunsLock(): void {
 		$this->resolvesTo($this->lockedObject(self::RUN_B));
 		$this->rows->method('findByRun')->willReturn([$this->row(self::RUN_A)]);
-		$this->magic->expects($this->never())->method('unlockObjectEntity');
+		$this->magic->expects($this->never())->method('unlockIn');
 
 		$this->assertSame(0, $this->registry()->releaseRunLocks(runUuid: self::RUN_A));
 	}//end testAStaleRowDoesNotStripAnotherRunsLock()
@@ -180,7 +185,7 @@ final class RunLockRegistryTest extends TestCase {
 	public function testAUserLockIsNeverReleasedByTheRunPath(): void {
 		$this->resolvesTo($this->lockedObject(null));
 		$this->rows->method('findByRun')->willReturn([$this->row(self::RUN_A)]);
-		$this->magic->expects($this->never())->method('unlockObjectEntity');
+		$this->magic->expects($this->never())->method('unlockIn');
 
 		$this->assertSame(0, $this->registry()->releaseRunLocks(runUuid: self::RUN_A));
 	}//end testAUserLockIsNeverReleasedByTheRunPath()
@@ -194,7 +199,7 @@ final class RunLockRegistryTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedReleaseIsSwallowed(): void {
-		$this->magic->method('findAcrossAllSources')->willThrowException(new RuntimeException('gone'));
+		$this->magic->method('findAcross')->willThrowException(new RuntimeException('gone'));
 		$this->rows->method('findByRun')->willReturn([$this->row(self::RUN_A)]);
 
 		$this->assertSame(0, $this->registry()->releaseRunLocks(runUuid: self::RUN_A));
@@ -217,7 +222,7 @@ final class RunLockRegistryTest extends TestCase {
 		$this->resolvesTo($this->lockedObject(self::RUN_A));
 		$this->rows->method('findOrphaned')->willReturn([$this->row(self::RUN_A)]);
 		$this->rows->expects($this->once())->method('forget')->with(self::RUN_A, self::OBJ);
-		$this->magic->expects($this->once())->method('unlockObjectEntity')->willReturn(new ObjectEntity());
+		$this->magic->expects($this->once())->method('unlockIn')->willReturn(new ObjectEntity());
 
 		$this->assertSame(1, $this->registry()->sweepOrphaned(now: new DateTime()));
 	}//end testTheSweepReleasesALockWhoseHolderIsGone()
@@ -229,7 +234,7 @@ final class RunLockRegistryTest extends TestCase {
 	 */
 	public function testTheSweepLeavesALiveRunsLockAlone(): void {
 		$this->rows->method('findOrphaned')->willReturn([]);
-		$this->magic->expects($this->never())->method('unlockObjectEntity');
+		$this->magic->expects($this->never())->method('unlockIn');
 
 		$this->assertSame(0, $this->registry()->sweepOrphaned(now: new DateTime()));
 	}//end testTheSweepLeavesALiveRunsLockAlone()
@@ -253,19 +258,19 @@ final class RunLockRegistryTest extends TestCase {
 	 */
 	public function testTheReleaseReadAppliesNoScoping(): void {
 		$seen = [];
-		$this->magic->method('findAcrossAllSources')->willReturnCallback(
-			function (...$args) use (&$seen) {
-				// Positional order: identifier, includeDeleted, _rbac, _multitenancy.
-				$seen = $args;
+		$this->magic->method('findAcross')->willReturnCallback(
+			function (MagicIdentifierFind $find, bool $_rbac=true, bool $_multitenancy=true) use (&$seen) {
+				// The old positional order: identifier, includeDeleted, _rbac, _multitenancy.
+				$seen = [$find->identifier, $find->includeDeleted, $_rbac, $_multitenancy];
 				return [
 					'object' => $this->lockedObject(self::RUN_A),
-					'register' => $this->createMock(Register::class),
-					'schema' => $this->createMock(Schema::class),
+					'register' => new Register(),
+					'schema' => new Schema(),
 				];
 			}
 		);
 		$this->rows->method('findByRun')->willReturn([$this->row(self::RUN_A)]);
-		$this->magic->method('unlockObjectEntity')->willReturn(new ObjectEntity());
+		$this->magic->method('unlockIn')->willReturn(new ObjectEntity());
 
 		$this->registry()->releaseRunLocks(runUuid: self::RUN_A);
 

@@ -55,6 +55,18 @@ final class Version1Date20260911050000 extends TargetedMigrationStep {
 	private const COLUMN = 'legal_name';
 
 	/**
+	 * The options of the column this migration adds.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const COLUMN_OPTIONS = [
+		'notnull' => false,
+		'length'  => 255,
+		'comment' => 'The name the organisation is registered under (statutaire naam). '
+			. 'Identity only, never a key: nothing may match, merge or scope on it.',
+	];
+
+	/**
 	 * Add the column when it is absent.
 	 *
 	 * @param IOutput $output Migration output.
@@ -63,8 +75,8 @@ final class Version1Date20260911050000 extends TargetedMigrationStep {
 	 *
 	 * @return ISchemaWrapper The changed schema.
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ISchemaWrapper {
-		/* @var ISchemaWrapper $schema The schema wrapper. */
 		$schema = $schemaClosure();
 
 		if ($schema->hasTable(self::TABLE) === false) {
@@ -78,16 +90,7 @@ final class Version1Date20260911050000 extends TargetedMigrationStep {
 			return $schema;
 		}
 
-		$table->addColumn(
-			self::COLUMN,
-			Types::STRING,
-			[
-				'notnull' => false,
-				'length' => 255,
-				'comment' => 'The name the organisation is registered under (statutaire naam). '
-					. 'Identity only, never a key: nothing may match, merge or scope on it.',
-			]
-		);
+		$table->addColumn(self::COLUMN, Types::STRING, self::COLUMN_OPTIONS);
 
 		$output->info(message: 'openregister_organisations: added ' . self::COLUMN);
 

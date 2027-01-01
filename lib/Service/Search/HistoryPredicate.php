@@ -34,7 +34,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use JsonSerializable;
 /**
  * One parsed history predicate.
  *
- * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 final class HistoryPredicate implements HistoryPredicateInterface, JsonSerializable {
 
@@ -86,7 +86,7 @@ final class HistoryPredicate implements HistoryPredicateInterface, JsonSerializa
 	 *
 	 * @return self The predicate, empty when the query carries none.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function parse(array $query): self {
 		[$wasEver, $unparsedWasEver] = self::parseWasEver(raw: (array)($query[self::WAS_EVER] ?? []));
@@ -106,8 +106,9 @@ final class HistoryPredicate implements HistoryPredicateInterface, JsonSerializa
 	 *
 	 * @return bool True when at least one filter read.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function narrows(): bool {
 		return ($this->wasEver !== [] || $this->changedBetween !== []);
 	}//end narrows()
@@ -117,7 +118,7 @@ final class HistoryPredicate implements HistoryPredicateInterface, JsonSerializa
 	 *
 	 * @return array<string, string> The filters.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function wasEver(): array {
 		return $this->wasEver;
@@ -128,7 +129,7 @@ final class HistoryPredicate implements HistoryPredicateInterface, JsonSerializa
 	 *
 	 * @return array<string, array{after: DateTimeImmutable, before: DateTimeImmutable}> The filters.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function changedBetween(): array {
 		return $this->changedBetween;
@@ -141,8 +142,9 @@ final class HistoryPredicate implements HistoryPredicateInterface, JsonSerializa
 	 *
 	 * @psalm-return list<string>
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function properties(): array {
 		return array_values(array_unique(array_merge(array_keys($this->wasEver), array_keys($this->changedBetween))));
 	}//end properties()
@@ -154,7 +156,7 @@ final class HistoryPredicate implements HistoryPredicateInterface, JsonSerializa
 	 *
 	 * @psalm-return list<string>
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function unparsed(): array {
 		return $this->unparsed;
@@ -172,8 +174,9 @@ final class HistoryPredicate implements HistoryPredicateInterface, JsonSerializa
 	 *
 	 * @return string|null The refusal, or null.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function refusalFor(array $projectedProperties): ?string {
 		foreach ($this->properties() as $property) {
 			if (in_array($property, $projectedProperties, true) === false) {
@@ -193,8 +196,9 @@ final class HistoryPredicate implements HistoryPredicateInterface, JsonSerializa
 	 *
 	 * @return array<string, mixed> The predicate.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$periods = [];
 		foreach ($this->changedBetween as $property => $period) {

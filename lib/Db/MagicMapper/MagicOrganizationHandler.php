@@ -39,14 +39,18 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\MagicMapper;
 
+use OCA\OpenRegister\Db\OrganisationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
+use OCA\OpenRegister\Service\AnonymousEvaluationContext;
 use OCA\OpenRegister\Service\OrganisationContext;
 use OCA\OpenRegister\Service\DeclaredPair;
-use OCA\OpenRegister\Service\SharedMasterDataServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SharedMasterDataServiceInterface;
 use OCA\OpenRegister\Service\TenancyCollaborators;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Service\SystemOperationContext;
 
 /**
  * Organization filtering handler for MagicMapper dynamic tables
@@ -58,6 +62,20 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
 class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
+
+	/**
+	 * Whether the Default Organisation was looked up already (once per instance).
+	 *
+	 * @var bool
+	 */
+	private bool $defaultOrgRead = false;
+
+	/**
+	 * The Default Organisation's UUID, once looked up.
+	 *
+	 * @var string|null
+	 */
+	private ?string $defaultOrgUuid = null;
 
 	/**
 	 * Constructor for MagicOrganizationHandler.
@@ -96,7 +114,7 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
 	 * @SuppressWarnings(PHPMD.NPathComplexity)
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
 	public function applyOrganizationFilter(IQueryBuilder $qb, OrganisationBoundary $boundary): void {
 		$scope = $this->resolveOrganizationScope(
@@ -168,14 +186,128 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 *   branches are the tenancy rule itself (system context, admin, bypass,
 	 *   SaaS, active-org set) and collapsing them would hide it.
 	 */
+	#[\Override]
 	public function resolveOrganizationScope(
+		bool $adminBypassEnabled = false,
+		?int $registerId = null,
+		?int $schemaId = null,
+	): array {
+		return $this->admitShippedConfiguration(
+			scope: $this->resolveWriteScope(adminBypassEnabled: $adminBypassEnabled, registerId: $registerId, schemaId: $schemaId)
+		);
+
+	}//end resolveOrganizationScope()
+
+	/**
+	 * The caller's OWN organisations, for deciding whether a write may land on a stored row.
+	 *
+	 * The read scope ({@see resolveOrganizationScope()}) also admits the Default
+	 * Organisation's shipped configuration; a write must not follow it there, so
+	 * write guards (MagicMapper::callerOrganisationsHold()) ask this instead.
+	 *
+	 * @param bool     $adminBypassEnabled Whether the caller honours the admin bypass (disabled in SaaS mode).
+	 * @param int|null $registerId         The register of the table, for shared master data.
+	 * @param int|null $schemaId           The schema of the table, for shared master data.
+	 *
+	 * @return array{mode: string, uuids: array<int, string>} `mode` is one of the SCOPE_* constants.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The same flag resolveOrganizationScope() takes.
+	 *
+	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#requirement-req-ots-004-reads-admit-the-default-organisations-shipped-configuration
+	 */
+	public function resolveWriteScope(
 		bool $adminBypassEnabled = false,
 		?int $registerId = null,
 		?int $schemaId = null,
 	): array {
 		return $this->scopeOf(adminBypassEnabled: $adminBypassEnabled, table: new OrganisationScopeTable(registerId: $registerId, schemaId: $schemaId));
 
-	}//end resolveOrganizationScope()
+	}//end resolveWriteScope()
+
+	/**
+	 * Widen a read scope by the Default Organisation: its rows are app-shipped configuration.
+	 *
+	 * An app's shipped configuration (case types, value lists, templates) is
+	 * stamped with the organisation that imported it, the Default Organisation
+	 * on a fresh install. A caller scoped to its own organisations (SCOPE_IN,
+	 * SCOPE_IN_OR_NULL), or code acting for an organisation, reads those rows
+	 * too, as ReferenceTenantGuard rule 5 admits them to reference reads. Every
+	 * other organisation's rows stay outside. A scope without organisations
+	 * (none, org-less only, all) is returned untouched, as is any scope when no
+	 * Default Organisation is configured or the configuration cannot be read.
+	 *
+	 * @param array{mode: string, uuids: array<int, string>} $scope The decided scope.
+	 *
+	 * @return array{mode: string, uuids: array<int, string>} The scope, widened for reading.
+	 *
+	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#requirement-req-ots-004-reads-admit-the-default-organisations-shipped-configuration
+	 */
+	private function admitShippedConfiguration(array $scope): array {
+		$mode = ($scope['mode'] ?? null);
+		if ($mode !== self::SCOPE_IN && $mode !== self::SCOPE_IN_OR_NULL) {
+			return $scope;
+		}
+
+		$default = $this->defaultOrganisation();
+		if ($default === null || in_array($default, $scope['uuids'], true) === true) {
+			return $scope;
+		}
+
+		$scope['uuids'][] = $default;
+		return $scope;
+	}//end admitShippedConfiguration()
+
+	/**
+	 * The configured Default Organisation's UUID, or null when none is configured or it cannot be read.
+	 *
+	 * @return string|null The UUID.
+	 *
+	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#requirement-req-ots-004-reads-admit-the-default-organisations-shipped-configuration
+	 */
+	public function defaultOrganisation(): string|null {
+		if ($this->defaultOrgRead === true) {
+			return $this->defaultOrgUuid;
+		}
+
+		$this->defaultOrgRead = true;
+		$this->readDefaultOrganisation();
+
+		return $this->defaultOrgUuid;
+	}//end defaultOrganisation()
+
+	/**
+	 * Read the configured Default Organisation's UUID into the memo; a failure is logged and leaves it as it was.
+	 *
+	 * @return void
+	 */
+	private function readDefaultOrganisation(): void {
+		try {
+			$organisations = $this->container->get(OrganisationMapperInterface::class);
+			if (($organisations instanceof OrganisationMapperInterface) === true) {
+				$this->defaultOrgUuid = self::nonEmptyString(value: $organisations->getDefaultOrganisationFromConfig()) ?? $this->defaultOrgUuid;
+			}
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				message: '[MagicOrganizationHandler] Default Organisation unreadable; shipped configuration not admitted',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
+			);
+		}
+	}//end readDefaultOrganisation()
+
+	/**
+	 * The value when it is a non-empty string, else null.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string|null
+	 */
+	private static function nonEmptyString(mixed $value): string|null {
+		if (is_string($value) === true && $value !== '') {
+			return $value;
+		}
+
+		return null;
+	}//end nonEmptyString()
 
 	/**
 	 * The organisation scope of a table: the active organisation context's, else the session caller's.
@@ -185,15 +317,13 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 *
 	 * @return array{mode: string, uuids: array<int, string>} `mode` is one of the SCOPE_* constants.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is an ambient scope marker, read statically by design.
-	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
 	private function scopeOf(bool $adminBypassEnabled, OrganisationScopeTable $table): array {
 		// Code acting for an organisation reads that organisation (and its
 		// parents and shared master data holders), never more: the session
 		// user, the admin bypass and the system context do not widen it.
-		if (OrganisationContext::isActive() === true) {
+		if ((new OrganisationContext())->isActive() === true) {
 			return $this->contextOrganizationScope(table: $table);
 		}
 
@@ -233,13 +363,15 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 * @param \OCP\IUser|null $user The session user.
 	 *
 	 * @return bool True for a member of the admin group.
+	 *
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	private function isAdmin(?\OCP\IUser $user): bool {
 		if ($user === null) {
 			return false;
 		}
 
-		return in_array('admin', $this->identity->groupManager->getUserGroupIds($user), true);
+		return AdministratorCheck::isAdministrator(groupManager: $this->identity->groupManager, user: $user);
 	}//end isAdmin()
 
 	/**
@@ -343,7 +475,7 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 *
 	 * @return array{mode: string, uuids: array<int, string>} SCOPE_IN, or SCOPE_NONE when the organisation is unknown.
 	 *
-	 * @spec openspec/changes/act-for-an-organisation/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function contextOrganizationScope(OrganisationScopeTable $table): array {
 		$orgUuids = $this->getActiveOrganizationUuids();
@@ -389,7 +521,7 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 *
 	 * @return array<int, string> The holder UUIDs to widen by.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
 	private function sharedHolders(OrganisationScopeTable $table, array $consumerOrgUuids): array {
 		if ($table->isNamed() === false) {
@@ -445,9 +577,6 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 *
 	 * @return bool True when the org filter should be bypassed.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) AnonymousEvaluationContext is an ambient-context
-	 *   marker; a static read is the whole point of it (WOO-578).
-	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function isSystemContext(?\OCP\IUser $user): bool {
@@ -476,7 +605,7 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 
 		// A forced-anonymous evaluation (WOO-578) has no user on purpose; it is
 		// the one CLI case that is a caller, not the system.
-		return \OCA\OpenRegister\Service\AnonymousEvaluationContext::isActive() === false;
+		return (new AnonymousEvaluationContext())->isActive() === false;
 	}//end isSystemCaller()
 
 	/**
@@ -486,7 +615,7 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 */
 	private function runsAsSystem(): bool {
 		return $this->isCommandLine() === true
-			|| \OCA\OpenRegister\Service\SystemOperationContext::isActive() === true;
+			|| (new SystemOperationContext())->isActive() === true;
 	}//end runsAsSystem()
 
 	/**

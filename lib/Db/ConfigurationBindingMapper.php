@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 
 declare(strict_types=1);
@@ -58,8 +58,9 @@ class ConfigurationBindingMapper extends QBMapper implements ConfigurationBindin
 	 *
 	 * @return ConfigurationBinding|null The binding, or null when the subject follows no bundle.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function findBySubject(string $subject): ?ConfigurationBinding {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -82,8 +83,9 @@ class ConfigurationBindingMapper extends QBMapper implements ConfigurationBindin
 	 *
 	 * @return ConfigurationBinding[] The bindings.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function findByBundle(string $bundle): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -100,8 +102,9 @@ class ConfigurationBindingMapper extends QBMapper implements ConfigurationBindin
 	 *
 	 * @return ConfigurationBinding[] The bindings.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function findAllBindings(): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -120,8 +123,9 @@ class ConfigurationBindingMapper extends QBMapper implements ConfigurationBindin
 	 *
 	 * @return ConfigurationBinding The persisted binding.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function createFromArray(array $data): ConfigurationBinding {
 		$binding = new ConfigurationBinding();
 		$binding->hydrate($data);
@@ -131,14 +135,11 @@ class ConfigurationBindingMapper extends QBMapper implements ConfigurationBindin
 		}
 
 		$now = new DateTime();
-		if ($binding->getCreated() === null) {
-			$binding->setCreated($now);
-		}
+		$binding->setCreated($binding->getCreated() ?? $now);
 
 		$binding->setUpdated($now);
 
 		return $this->insert(entity: $binding);
-
 	}//end createFromArray()
 
 	/**
@@ -148,7 +149,7 @@ class ConfigurationBindingMapper extends QBMapper implements ConfigurationBindin
 	 *
 	 * @return ConfigurationBinding The updated binding.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function save(ConfigurationBinding $binding): ConfigurationBinding {
 		$binding->setUpdated(new DateTime());
@@ -164,8 +165,9 @@ class ConfigurationBindingMapper extends QBMapper implements ConfigurationBindin
 	 *
 	 * @return ConfigurationBinding The removed binding.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function remove(ConfigurationBinding $binding): ConfigurationBinding {
 		return $this->delete(entity: $binding);
 

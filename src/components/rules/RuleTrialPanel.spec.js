@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -6,6 +6,7 @@
  *
  * @spec exclude Unit test of the client-side rule trial panel.
  */
+
 import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
 import RuleTrialPanel from './RuleTrialPanel.vue'
@@ -32,19 +33,22 @@ jest.mock('@nextcloud/vue', () => ({
 		name: 'NcButton',
 		props: ['disabled'],
 		emits: ['click'],
-		template: '<button class="nc-button" :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+		template:
+			'<button class="nc-button" :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
 	},
 	NcCheckboxRadioSwitch: {
 		name: 'NcCheckboxRadioSwitch',
 		props: ['modelValue', 'value'],
 		emits: ['update:modelValue'],
-		template: '<label class="radio" @click="$emit(\'update:modelValue\', value)"><slot /></label>',
+		template:
+			'<label class="radio" @click="$emit(\'update:modelValue\', value)"><slot /></label>',
 	},
 	NcTextField: {
 		name: 'NcTextField',
 		props: ['id', 'modelValue'],
 		emits: ['update:modelValue'],
-		template: '<input :id="id" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)">',
+		template:
+			'<input :id="id" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)">',
 	},
 }))
 jest.mock('@conduction/nextcloud-vue', () => ({
@@ -57,7 +61,7 @@ jest.mock('@conduction/nextcloud-vue', () => ({
 	},
 }))
 
-const URL = '/index.php/apps/openregister/api/schemas/7/rules/deadline/evaluate'
+const URL = '/index.php/apps/openregister/api/v1/schemas/7/rules/deadline/evaluate'
 
 /**
  * Mount the panel for rule "deadline" on schema 7.
@@ -90,7 +94,10 @@ describe('RuleTrialPanel', () => {
 	it('tries an empty sample and shows the trace and the writes', async () => {
 		const trace = [{ step: 1 }]
 		axios.post.mockResolvedValue({
-			data: { trace, writes: { due: '2026-02-01', meta: { a: 1 }, gone: null, n: 3 } },
+			data: {
+				trace,
+				writes: { due: '2026-02-01', meta: { a: 1 }, gone: null, n: 3 },
+			},
 		})
 		const wrapper = mountPanel()
 		expect(wrapper.find('.nc-button').text()).toBe('Run it')
@@ -169,7 +176,9 @@ describe('RuleTrialPanel', () => {
 	})
 
 	it('shows the refusal of an unsuccessful trial', async () => {
-		axios.post.mockResolvedValueOnce({ data: { ok: false, error: { message: 'No such rule' } } })
+		axios.post.mockResolvedValueOnce({
+			data: { ok: false, error: { message: 'No such rule' } },
+		})
 		const wrapper = mountPanel()
 		await run(wrapper)
 		expect(wrapper.find('.refusal').text()).toBe('No such rule')

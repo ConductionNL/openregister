@@ -43,11 +43,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow;
 
 use OCA\OpenRegister\Db\FlowRun;
-use OCA\OpenRegister\Db\FlowRunMapperInterface;
+use OCA\OpenRegister\Db\FlowRunLookupInterface;
 use OCA\OpenRegister\Db\FlowStreamMapperInterface;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Service\Task\TaskServiceInterface;
-use OCA\OpenRegister\Service\Task\TaskState;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -58,56 +57,30 @@ use OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef;
 /**
  * Creates the node's task, reads it back, and continues the run it parked.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) TaskState is a stateless published
- * vocabulary and FlowAdvanceBudget a value object with named constructors;
- * calling either statically is the design, an instance would be a second copy.
+ * @SuppressWarnings(PHPMD.StaticAccess) FlowAdvanceBudget is a value object
+ * with named constructors and FlowTaskOutcomeBag a pure function; calling
+ * either statically is the design, an instance would be a second copy.
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) This class IS the coupling
  * point between the task layer (service, entity, state vocabulary) and the run
  * layer (run, mapper, service, advancer, engine constant, resume state). Every
  * name it imports is one side or the other; splitting it would put the two
  * halves of "a task the graph raised" in two files that must agree.
  */
-class FlowTaskBridge implements FlowTaskBridgeInterface {
+class FlowTaskBridge implements FlowTaskBridgeInterface, FlowTaskNodeBridgeInterface {
 
-	/**
-	 * Resume-slot key holding the created task's uuid.
-	 *
-	 * @var string
-	 */
-	public const SLOT_TASK_UUID = 'taskUuid';
-
-	/**
-	 * Resume-slot key holding when the task was created. Written ONCE.
-	 *
-	 * @var string
-	 */
-	public const SLOT_ASKED_AT = 'askedAt';
-
-	/**
-	 * Resume-slot key holding the node's stored `advance` budget.
-	 *
-	 * @var string
-	 */
-	public const SLOT_ADVANCE = 'advance';
-
-	/**
-	 * Prefix of the actor a propagation records itself as.
-	 *
-	 * @var string
-	 */
-	public const ACTOR_PREFIX = 'flow-run:';
+	// The resume-slot keys and ACTOR_PREFIX are FlowTaskNodeBridgeInterface's constants.
 
 	/**
 	 * Constructor.
 	 *
 	 * @param TaskServiceInterface $tasks The task lifecycle.
-	 * @param FlowRunMapperInterface $runs Reads the run for its version pin, and to wake it.
+	 * @param FlowRunLookupInterface $runs Reads the run for its version pin, and to wake it.
 	 * @param ContainerInterface $container Lazily resolves the run service and advancer.
 	 * @param LoggerInterface $logger Diagnostics.
 	 */
 	public function __construct(
 		private readonly TaskServiceInterface $tasks,
-		private readonly FlowRunMapperInterface $runs,
+		private readonly FlowRunLookupInterface $runs,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 	) {
@@ -142,6 +115,7 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 	 *
 	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-a-user-task-step-creates-exactly-one-task-and-suspends-the-run
 	 */
+	#[\Override]
 	public function createTask(array $data, string $runUuid, string $nodeId, ?string $actor): Task {
 		return $this->create(request: new FlowTaskRequest(data: $data, runUuid: $runUuid, nodeId: $nodeId, actor: $actor));
 	}//end createTask()
@@ -176,11 +150,19 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-a-user-task-step-creates-exactly-one-task-and-suspends-the-run
 	 */
 	private function stamped(FlowTaskRequest $request): array {
+		$run = $this->runOf(runUuid: $request->runUuid);
+
 		$data = $request->data;
 		$data['runUuid'] = $request->runUuid;
 		$data['nodeId'] = $request->nodeId;
 		$data['requester'] = ($data['requester'] ?? $request->actor);
-		$data['definitionVersion'] = $this->definitionVersionOf(runUuid: $request->runUuid);
+		$data['definitionVersion'] = $run?->getFlowVersion();
+
+		// The task belongs to the run's organisation. Without it the task
+		// falls outside every organisation-scoped count (the progress report).
+		if ((string)($data['organisation'] ?? '') === '' && (string)($run?->getOrganisation() ?? '') !== '') {
+			$data['organisation'] = $run->getOrganisation();
+		}
 
 		return $data;
 	}//end stamped()
@@ -220,8 +202,9 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
 	 */
+	#[\Override]
 	public function record(TaskAuditEntry $entry): void {
 		$this->tasks->record(entry: $entry);
 	}//end record()
@@ -248,31 +231,11 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 	 *
 	 * @spec openspec/specs/flow-heartbeat-recovery/spec.md#requirement-a-heartbeat-recovered-delivery-is-recorded-on-the-tasks-audit
 	 */
+	#[\Override]
 	public function recordHeartbeatRecovery(Task $task): void {
 		try {
-			$this->tasks->record(
-				entry: new TaskAuditEntry(
-					uuid: (string)$task->getUuid(),
-					action: 'heartbeat-recovered',
-					actor: $task->getCompletedBy(),
-					reason: sprintf(
-						'The completion signal never reached run %s; the heartbeat re-read this task and applied its outcome.',
-						(string)$task->getRunUuid()
-					)
-				)
-			);
-
-			$this->logger->info(
-				message: '[FlowTaskBridge] Heartbeat recovered a missed completion signal',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'task' => (string)$task->getUuid(),
-					'run' => (string)$task->getRunUuid(),
-					'node' => (string)$task->getNodeId(),
-					'completedBy' => (string)($task->getCompletedBy() ?? ''),
-				]
-			);
+			$this->tasks->record(entry: self::heartbeatRecoveryEntry(task: $task));
+			$this->logHeartbeatRecovered(task: $task);
 		} catch (Throwable $failure) {
 			$this->logger->warning(
 				message: '[FlowTaskBridge] Could not record a heartbeat recovery on task ' . $task->getUuid()
@@ -283,6 +246,49 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 	}//end recordHeartbeatRecovery()
 
 	/**
+	 * Log that the heartbeat recovered a task's missed completion signal.
+	 *
+	 * @param Task $task The recovered task.
+	 *
+	 * @return void
+	 */
+	private function logHeartbeatRecovered(Task $task): void {
+		$this->logger->info(
+			message: '[FlowTaskBridge] Heartbeat recovered a missed completion signal',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'task' => (string)$task->getUuid(),
+				'run' => (string)$task->getRunUuid(),
+				'node' => (string)$task->getNodeId(),
+				'completedBy' => (string)($task->getCompletedBy() ?? ''),
+			]
+		);
+	}//end logHeartbeatRecovered()
+
+	/**
+	 * The audit row saying the heartbeat, not the completion signal, delivered a task's outcome.
+	 * Attributed to whoever completed the task.
+	 *
+	 * @param Task $task The terminal task whose outcome the heartbeat applied.
+	 *
+	 * @return TaskAuditEntry The audit row.
+	 *
+	 * @spec openspec/specs/flow-heartbeat-recovery/spec.md#requirement-a-heartbeat-recovered-delivery-is-recorded-on-the-tasks-audit
+	 */
+	private static function heartbeatRecoveryEntry(Task $task): TaskAuditEntry {
+		return new TaskAuditEntry(
+			uuid: (string)$task->getUuid(),
+			action: 'heartbeat-recovered',
+			actor: $task->getCompletedBy(),
+			reason: sprintf(
+				'The completion signal never reached run %s; the heartbeat re-read this task and applied its outcome.',
+				(string)$task->getRunUuid()
+			)
+		);
+	}//end heartbeatRecoveryEntry()
+
+	/**
 	 * The task a node's resume slot points at, or null when it is gone.
 	 *
 	 * @param string $uuid The task uuid held in the slot.
@@ -291,6 +297,7 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 	 *
 	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-the-run-continues-on-task-terminality-never-on-a-nudge
 	 */
+	#[\Override]
 	public function taskOrNull(string $uuid): ?Task {
 		try {
 			return $this->tasks->get(uuid: $uuid);
@@ -300,33 +307,7 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 	}//end taskOrNull()
 
 	/**
-	 * What a terminal task tells the steps downstream.
-	 *
-	 * A fixed bag rather than the task row: the row is fifty columns of which
-	 * a Switch needs six, and a delegated approval must be routable as
-	 * "approved by the deputy under mandate X", which is a different fact from
-	 * "approved by the manager". `decided` is what separates a person's
-	 * decision from a task that merely ENDED (terminated, expired, waived):
-	 * both are terminal, only one is an answer, and collapsing them would let
-	 * an expired approval read as an approval (D-6).
-	 *
-	 * 🔴 `answers` IS PART OF THE BAG, and was not. A step may declare a form;
-	 * the values are validated against the subject schema and written to
-	 * `task.responses`. Every hop of that had a test — the declaration is
-	 * refused if it names a field the schema lacks, the form is rendered, the
-	 * values are validated on completion, the row is stored. None of them
-	 * asked whether a LATER STEP could read the value, and none could: this
-	 * bag omitted the key while {@see PortalTaskNode} has placed one since it
-	 * was written. So every answer a person typed into a user-task form was
-	 * collected and then discarded.
-	 *
-	 * Placed HERE rather than in each node, so the two callers cannot drift
-	 * apart again — the asymmetry was the whole defect.
-	 *
-	 * ALWAYS PRESENT, sometimes empty. A missing key would make a downstream
-	 * `answers.reason` fail one way when the performer skipped the form and
-	 * another way when the step declared none, which teaches every author to
-	 * write two guards for one question.
+	 * What a terminal task tells the steps downstream; see FlowTaskOutcomeBag.
 	 *
 	 * @param Task $task The terminal task.
 	 *
@@ -335,29 +316,7 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-the-outcome-is-written-onto-every-item-not-only-onto-the-run
 	 */
 	public static function outcomeBagFor(Task $task): array {
-		$state = (string)$task->getState();
-		$decided = ($state === Task::STATE_COMPLETED);
-		$outcome = $task->getOutcome();
-		if ($decided === false && ($outcome === null || trim($outcome) === '')) {
-			$outcome = $state;
-		}
-
-		return [
-			'taskUuid' => $task->getUuid(),
-			'state' => $state,
-			'decided' => $decided,
-			'outcome' => $outcome,
-			'rejected' => ($decided === true && TaskState::isRejectingOutcome(outcome: $outcome) === true),
-			'comment' => $task->getComment(),
-			'result' => $task->getResultText(),
-			'answers' => ($task->getResponses() ?? []),
-			'completedBy' => $task->getCompletedBy(),
-			'completedAt' => $task->getCompletedAt()?->format('c'),
-			'performerType' => $task->getPerformerType(),
-			'assignee' => $task->getAssignee(),
-			'onBehalfOf' => $task->getOnBehalfOf(),
-			'mandate' => $task->getMandate(),
-		];
+		return FlowTaskOutcomeBag::of(task: $task);
 	}//end outcomeBagFor()
 
 	/**
@@ -389,20 +348,10 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 	 *
 	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-the-advance-budget-says-how-far-a-completion-may-push-the-run
 	 */
+	#[\Override]
 	public function continueRun(Task $task): ?FlowRun {
-		$runUuid = trim((string)$task->getRunUuid());
-		if ($runUuid === '') {
-			return null;
-		}
-
-		try {
-			$run = $this->runs->findByUuid(uuid: $runUuid);
-		} catch (DoesNotExistException) {
-			$this->logger->warning(
-				message: '[FlowTaskBridge] Task ' . $task->getUuid() . ' names run ' . $runUuid . ', which no longer exists.',
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-
+		$run = $this->suspendedRunOf(task: $task);
+		if ($run === null) {
 			return null;
 		}
 
@@ -412,12 +361,132 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 			return null;
 		}
 
-		$nodeId = (string)$task->getNodeId();
-		$budget = $this->budgetFor(run: $woken, nodeId: $nodeId);
-		if ($budget->advancesInRequest() === false) {
+		return $this->advanceInRequest(task: $task, woken: $woken);
+	}//end continueRun()
+
+	/**
+	 * The run a terminal task names, or null when it names none or the run no longer exists.
+	 *
+	 * @param Task $task The task as persisted in its terminal state.
+	 *
+	 * @return FlowRun|null The run, or null.
+	 *
+	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-the-run-continues-on-task-terminality-never-on-a-nudge
+	 */
+	private function suspendedRunOf(Task $task): ?FlowRun {
+		$runUuid = trim((string)$task->getRunUuid());
+		if ($runUuid === '') {
+			return null;
+		}
+
+		try {
+			return $this->runs->findByUuid(uuid: $runUuid);
+		} catch (DoesNotExistException) {
+			$this->logger->warning(
+				message: '[FlowTaskBridge] Task ' . $task->getUuid() . ' names run ' . $runUuid . ', which no longer exists.',
+				context: ['file' => __FILE__, 'line' => __LINE__]
+			);
+
+			return null;
+		}
+	}//end suspendedRunOf()
+
+	/**
+	 * Continue the stream parked on the task's node in this request, as far as the node's budget
+	 * allows. Every way this cannot happen returns the woken run, which is due for the worker.
+	 *
+	 * @param Task    $task  The task as persisted in its terminal state.
+	 * @param FlowRun $woken The run the completion signal woke.
+	 *
+	 * @return FlowRun The run after this call.
+	 *
+	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-the-advance-budget-says-how-far-a-completion-may-push-the-run
+	 */
+	private function advanceInRequest(Task $task, FlowRun $woken): FlowRun {
+		$target = $this->advanceTarget(task: $task, woken: $woken);
+		if ($target === null) {
 			return $woken;
 		}
 
+		try {
+			return $this->advanceStream(woken: $woken, target: $target);
+		} catch (Throwable $failure) {
+			// The budget is an optimisation. Its failure mode is the default:
+			// the completion is committed, the run is due, the worker will
+			// advance it. Nothing is lost except the latency saving.
+			$this->warnInRequestFailed(task: $task, failure: $failure);
+
+			return $woken;
+		}//end try
+	}//end advanceInRequest()
+
+	/**
+	 * Advance the woken run's stream by the firings the task's completion allows.
+	 *
+	 * @param FlowRun                                       $woken  The run the task woke.
+	 * @param array{streamId: string, firings: int|string} $target The stream and its firing budget.
+	 *
+	 * @return FlowRun The run after the advance.
+	 */
+	private function advanceStream(FlowRun $woken, array $target): FlowRun {
+		return $this->container->get(FlowRunAdvancer::class)->advanceStream(
+			run: $woken,
+			advance: new FlowStreamAdvance(streamId: $target['streamId'], budget: $target['firings'])
+		);
+	}//end advanceStream()
+
+	/**
+	 * What to advance in this request: the stream parked on the task's node and the firings
+	 * its budget allows, when the node's budget asks for an in-request advance at all.
+	 *
+	 * @param Task    $task  The task as persisted in its terminal state.
+	 * @param FlowRun $woken The run, woken by the completion.
+	 *
+	 * @return array{streamId: string, firings: int|string}|null The target, or null to leave the run to the worker.
+	 */
+	private function advanceTarget(Task $task, FlowRun $woken): ?array {
+		$budget = $this->budgetFor(run: $woken, nodeId: (string)$task->getNodeId());
+		if ($budget->advancesInRequest() === false) {
+			return null;
+		}
+
+		$streamId = $this->streamParkedOnTaskNode(task: $task);
+		if ($streamId === null) {
+			return null;
+		}
+
+		return ['streamId' => $streamId, 'firings' => (new TaskOutcomeFields())->firingsFor(budget: $budget)];
+	}//end advanceTarget()
+
+	/**
+	 * Log a failed in-request continuation; the task stays completed and the worker takes over.
+	 *
+	 * @param Task      $task    The task.
+	 * @param Throwable $failure What the advance threw.
+	 *
+	 * @return void
+	 */
+	private function warnInRequestFailed(Task $task, Throwable $failure): void {
+		$this->logger->warning(
+			message: '[FlowTaskBridge] In-request continuation of run ' . trim((string)$task->getRunUuid())
+				. ' failed; the task stays completed and the worker takes over: ' . $failure->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__, 'task' => $task->getUuid()]
+		);
+	}//end warnInRequestFailed()
+
+	/**
+	 * The live stream parked on the task's node, or null (logged) when none stands there: a run
+	 * whose stream rows predate the node is left due for the worker.
+	 *
+	 * @param Task $task The task as persisted in its terminal state.
+	 *
+	 * @return string|null The stream id, or null.
+	 *
+	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-the-advance-budget-says-how-far-a-completion-may-push-the-run
+	 */
+	private function streamParkedOnTaskNode(Task $task): ?string {
+		$runUuid = trim((string)$task->getRunUuid());
+		$nodeId = (string)$task->getNodeId();
 		$streamId = $this->streamParkedOn(runUuid: $runUuid, nodeId: $nodeId);
 		if ($streamId === null) {
 			$this->logger->info(
@@ -425,37 +494,10 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 					. '; the run is due and the worker continues it.',
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
-
-			return $woken;
 		}
 
-		// The node's own re-entry is the first firing of the resumed stream and
-		// is the completion LANDING, not the run being pushed. `N` transitions
-		// past the node is therefore N + 1 firings; "all" is passed through.
-		$firings = $budget->toStored();
-		if ($budget->isUnlimited() === false) {
-			$firings = ((int)$budget->transitions() + 1);
-		}
-
-		try {
-			return $this->container->get(FlowRunAdvancer::class)->advanceStream(
-				run: $woken,
-				streamId: $streamId,
-				budget: $firings
-			);
-		} catch (Throwable $failure) {
-			// The budget is an optimisation. Its failure mode is the default:
-			// the completion is committed, the run is due, the worker will
-			// advance it. Nothing is lost except the latency saving.
-			$this->logger->warning(
-				message: '[FlowTaskBridge] In-request continuation of run ' . $runUuid
-					. ' failed; the task stays completed and the worker takes over: ' . $failure->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'task' => $task->getUuid()]
-			);
-
-			return $woken;
-		}
-	}//end continueRun()
+		return $streamId;
+	}//end streamParkedOnTaskNode()
 
 	/**
 	 * The live stream whose token stands on a node's input place, if any.
@@ -478,8 +520,24 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 			return null;
 		}
 
+		$streams = $this->streamsOfRun(runUuid: $runUuid);
+		if ($streams === null) {
+			return null;
+		}
+
+		return (new TaskOutcomeFields())->liveStreamOn(streams: $streams, nodeId: $nodeId);
+	}//end streamParkedOn()
+
+	/**
+	 * The run's streams, or null (logged) when the stream layer is not available.
+	 *
+	 * @param string $runUuid The run.
+	 *
+	 * @return array|null The streams.
+	 */
+	private function streamsOfRun(string $runUuid): ?array {
 		try {
-			$streams = $this->container->get(FlowStreamMapperInterface::class)->findByRun(runUuid: $runUuid);
+			return $this->container->get(FlowStreamMapperInterface::class)->findByRun(runUuid: $runUuid);
 		} catch (Throwable $unavailable) {
 			$this->logger->debug(
 				message: '[FlowTaskBridge] The stream layer is not available: ' . $unavailable->getMessage(),
@@ -488,21 +546,7 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 
 			return null;
 		}
-
-		$joinPrefix = $nodeId . FlowGraph::PLACE_JOIN;
-		foreach ($streams as $stream) {
-			if ($stream->isTerminal() === true) {
-				continue;
-			}
-
-			$place = (string)$stream->getPlace();
-			if ($place === $nodeId || str_starts_with($place, $joinPrefix) === true) {
-				return (string)$stream->getStreamId();
-			}
-		}
-
-		return null;
-	}//end streamParkedOn()
+	}//end streamsOfRun()
 
 	/**
 	 * The budget the node stored when it created the task.
@@ -529,31 +573,45 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 		try {
 			return FlowAdvanceBudget::fromValue(value: $slot[self::SLOT_ADVANCE]);
 		} catch (Throwable $refused) {
-			$this->logger->warning(
-				message: '[FlowTaskBridge] Node ' . $nodeId . ' of run ' . $run->getUuid()
-					. ' stored an unreadable advance budget; parking for the worker: ' . $refused->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
+			$this->warnUnreadableBudget(where: 'Node ' . $nodeId . ' of run ' . $run->getUuid(), refused: $refused);
 
 			return FlowAdvanceBudget::none();
 		}
 	}//end budgetFor()
 
 	/**
-	 * The definition version a run is pinned to, or null.
+	 * Log an advance budget that could not be read; the run parks for the worker.
+	 *
+	 * @param string    $where   Which node of which run stored it.
+	 * @param Throwable $refused Why it was refused.
+	 *
+	 * @return void
+	 */
+	private function warnUnreadableBudget(string $where, Throwable $refused): void {
+		$this->logger->warning(
+			message: '[FlowTaskBridge] ' . $where
+				. ' stored an unreadable advance budget; parking for the worker: ' . $refused->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__]
+		);
+	}//end warnUnreadableBudget()
+
+	/**
+	 * The run a task is created for, or null when it cannot be read. Its
+	 * version pin (null for a test run of a draft) and its organisation are
+	 * stamped on the task.
 	 *
 	 * @param string $runUuid The run.
 	 *
-	 * @return integer|null The pinned version; null for a test run of a draft
-	 *                      or a run that cannot be read.
+	 * @return FlowRun|null The run.
 	 *
 	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-a-user-task-step-creates-exactly-one-task-and-suspends-the-run
+	 * @spec openspec/specs/flow-progress-report/spec.md
 	 */
-	private function definitionVersionOf(string $runUuid): ?int {
+	private function runOf(string $runUuid): ?FlowRun {
 		try {
-			return $this->runs->findByUuid(uuid: $runUuid)->getFlowVersion();
+			return $this->runs->findByUuid(uuid: $runUuid);
 		} catch (Throwable) {
 			return null;
 		}
-	}//end definitionVersionOf()
+	}//end runOf()
 }//end class

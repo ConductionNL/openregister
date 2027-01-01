@@ -31,9 +31,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Export;
 
-use OCA\OpenRegister\Db\AuditTrail\AuditedObject;
-use OCA\OpenRegister\Db\AuditTrail\ExportOutcome;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExportOutcome;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -63,70 +63,16 @@ class ExportAuditRecorder implements ExportAuditRecorderInterface {
 	/**
 	 * Wire the ledger.
 	 *
-	 * @param AuditTrailMapperInterface $auditTrailMapper The hash-chained audit trail.
-	 * @param LoggerInterface  $logger           PSR logger.
+	 * @param AuditRecorderInterface $auditTrailMapper The hash-chained audit trail.
+	 * @param LoggerInterface        $logger           PSR logger.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly AuditTrailMapperInterface $auditTrailMapper,
+		private readonly AuditRecorderInterface $auditTrailMapper,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
-
-	/**
-	 * Record a completed export from its fields; see {@see recordCompletion()}.
-	 *
-	 * @param string      $profile  The profile name, or `ad-hoc` when the caller named no profile.
-	 * @param int         $rowCount How many rows left the instance.
-	 * @param string      $format   The format written.
-	 * @param string|null $valueMode The value mode the file was written in, when a profile chose one.
-	 * @param int|null    $register The register exported.
-	 * @param int|null    $schema   The schema exported.
-	 * @param string|null $actorId  The principal the export ran as, when it is not the session user.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	public function recordCompleted(
-		string $profile,
-		int $rowCount,
-		string $format,
-		?string $valueMode = null,
-		?int $register = null,
-		?int $schema = null,
-		?string $actorId = null,
-	): void {
-		$completion = new ExportCompletion(profile: $profile, rowCount: $rowCount, format: $format, valueMode: $valueMode);
-		$this->recordCompletion(completion: $completion, scope: new ExportScope(register: $register, schema: $schema, actorId: $actorId));
-	}//end recordCompleted()
-
-	/**
-	 * Record a refused export from its fields; see {@see recordRefusal()}.
-	 *
-	 * @param string      $profile  The profile name, or `ad-hoc` when the caller named no profile.
-	 * @param string      $rule     The rule that refused.
-	 * @param string      $reason   The sentence the caller was given.
-	 * @param int|null    $register The register that was asked for.
-	 * @param int|null    $schema   The schema that was asked for.
-	 * @param string|null $actorId  The principal that was refused, when it is not the session user.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	public function recordRefused(
-		string $profile,
-		string $rule,
-		string $reason,
-		?int $register = null,
-		?int $schema = null,
-		?string $actorId = null,
-	): void {
-		$refusal = new ExportRefusal(profile: $profile, rule: $rule, reason: $reason);
-		$this->recordRefusal(refusal: $refusal, scope: new ExportScope(register: $register, schema: $schema, actorId: $actorId));
-	}//end recordRefused()
 
 	/**
 	 * Record a completed export.
@@ -138,6 +84,7 @@ class ExportAuditRecorder implements ExportAuditRecorderInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function recordCompletion(ExportCompletion $completion, ExportScope $scope): void {
 		$summary = [
 			'profile' => $completion->profile,
@@ -158,14 +105,20 @@ class ExportAuditRecorder implements ExportAuditRecorderInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function recordRefusal(ExportRefusal $refusal, ExportScope $scope): void {
 		$summary = [
 			'profile' => $refusal->profile,
 			'rowCount' => 0,
-			'verb' => ExportRightService::ACTION,
+			'verb' => ExportRightServiceInterface::ACTION,
 			'rule' => $refusal->rule,
 			'reason' => $refusal->reason,
 		];
+		// The object a row grant was judged against, so the refusal names what was refused.
+		if ($scope->object !== null) {
+			$summary['object'] = $scope->object;
+		}
+
 		$this->write(entry: new ExportAuditEntry(outcome: self::OUTCOME_REFUSED, summary: $summary, scope: $scope));
 	}//end recordRefusal()
 
@@ -178,15 +131,33 @@ class ExportAuditRecorder implements ExportAuditRecorderInterface {
 	 */
 	private function write(ExportAuditEntry $entry): void {
 		try {
-			$target = new AuditedObject(register: $entry->scope->register, schema: $entry->scope->schema);
 			$this->auditTrailMapper->recordExport(
-				export: new ExportOutcome(outcome: $entry->outcome, summary: $entry->summary, target: $target, actorId: $entry->scope->actorId)
+				export: new ExportOutcome(
+					outcome: $entry->outcome,
+					summary: $entry->summary,
+					target: new AuditedObject(register: $entry->scope->register, schema: $entry->scope->schema),
+					actorId: $entry->scope->actorId
+				)
 			);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				message: '[ExportAudit] Could not record the export',
-				context: ['outcome' => $entry->outcome, 'summary' => $entry->summary, 'error' => $e->getMessage()]
-			);
+			$this->logFailure(entry: $entry, error: $e);
 		}
 	}//end write()
+
+	/**
+	 * Log that an export could not be recorded.
+	 *
+	 * @param ExportAuditEntry $entry The entry that was not written.
+	 * @param Throwable        $error Why.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	private function logFailure(ExportAuditEntry $entry, Throwable $error): void {
+		$this->logger->error(
+			message: '[ExportAudit] Could not record the export',
+			context: ['outcome' => $entry->outcome, 'summary' => $entry->summary, 'error' => $error->getMessage()]
+		);
+	}//end logFailure()
 }//end class

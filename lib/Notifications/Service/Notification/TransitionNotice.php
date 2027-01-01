@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Notifications\Service\Notification;
  * The fields a transition adds to the task's notification payload, and the
  * context the task rules match on.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
  */
 final class TransitionNotice {
 	/**
@@ -37,7 +37,7 @@ final class TransitionNotice {
 	 * @param array<string, mixed> $extra   Fields added to the task's notification payload.
 	 * @param array<string, mixed> $context The transition context the rules match on.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
 	 */
 	public function __construct(
 		public readonly array $extra,

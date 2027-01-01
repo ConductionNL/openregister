@@ -30,18 +30,19 @@ use OCA\OpenRegister\Service\Flow\FlowTriggerDerivation;
 use OCA\OpenRegister\Service\Flow\FlowTriggerIndex;
 use OCA\OpenRegister\Service\Flow\FlowTriggerSlugs;
 use OCA\OpenRegister\Service\Flow\FlowTriggerSources;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowTriggerIndex
- * @uses \OCA\OpenRegister\Db\Flow
- * @uses \OCA\OpenRegister\Service\Flow\FlowTriggerDerivation
- * @uses \OCA\OpenRegister\Service\Flow\FlowTriggerSources
- * @uses \OCA\OpenRegister\Db\Flow\FlowTriggerSet
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTriggerIndex::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTriggerDerivation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTriggerSources::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowTriggerSet::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FlowTriggerIndexBehaviourTest extends TestCase {
 
 	private FlowTriggerMapperInterface&MockObject $mapper;
@@ -90,7 +91,7 @@ class FlowTriggerIndexBehaviourTest extends TestCase {
 
 		return new FlowTriggerIndex(
 			mapper: $this->mapper,
-			sources: new FlowTriggerSources(derivation: new FlowTriggerDerivation(), slugs: $this->slugs, published: $published),
+			sources: new FlowTriggerSources(slugs: $this->slugs, published: $published),
 			logger: $this->logger
 		);
 	}//end index()

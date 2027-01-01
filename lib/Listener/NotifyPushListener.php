@@ -52,13 +52,14 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageChannelsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\ObjectWritePushInterface;
 use OCA\OpenRegister\Listener\Support\PushSlugResolver;
-use OCA\OpenRegister\Push\PushChannels;
-use OCA\OpenRegister\Service\Object\ObjectReadersInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCA\OpenRegister\Listener\Support\NotifyPushPlatform;
+use OCA\OpenRegister\Kernel\Contracts\Core\PresencePushInterface;
 
 /**
  * Pushes object lifecycle events to browser clients via notify_push.
@@ -81,35 +82,6 @@ use OCA\OpenRegister\Listener\Support\NotifyPushPlatform;
 class NotifyPushListener implements IEventListener, PresencePushInterface, ObjectWritePushInterface {
 
 	/**
-	 * Whether batch mode is active.
-	 *
-	 * In batch mode individual object pushes are suppressed; collection events
-	 * are accumulated and flushed once via flushBatch().
-	 *
-	 * @var boolean
-	 */
-	private static bool $batchMode = false;
-
-	/**
-	 * Accumulated (register-slug, schema-slug) pairs during batch mode.
-	 *
-	 * Keys are composite strings `"{registerSlug}|{schemaSlug}"` to deduplicate.
-	 *
-	 * @var array<string, array{register: string, schema: string}>
-	 */
-	private static array $batchedCollections = [];
-
-	/**
-	 * Per-request deduplication accumulator.
-	 *
-	 * Keys are `"{uuid}|{action}"` to prevent double-emitting when the same
-	 * object fires the same action more than once in a single request.
-	 *
-	 * @var array<string, true>
-	 */
-	private static array $seen = [];
-
-	/**
 	 * Whether the IQueue could not be resolved this request.
 	 *
 	 * Avoids logging the same DEBUG message multiple times per request.
@@ -119,19 +91,29 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 	private static bool $queueUnavailable = false;
 
 	/**
+	 * The per-request batch state: batch mode, the accumulated pairs and the seen push keys.
+	 *
+	 * @var NotifyPushBatch
+	 */
+	private readonly NotifyPushBatch $batch;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param NotifyPushPlatform $platform Logger, container and app config.
-	 * @param ObjectReadersInterface $permissionHandler RBAC handler for reader-list resolution.
+	 * @param ObjectAccessInterface $permissionHandler RBAC handler for reader-list resolution.
 	 * @param PushSlugResolver $slugs Resolves register and schema slugs as the system.
+	 * @param CollectionHint $hint Sends the collection hints that name no reader groups.
 	 *
 	 * @spec openspec/changes/add-live-updates/tasks.md#task-4
 	 */
 	public function __construct(
 		private readonly NotifyPushPlatform $platform,
-		private readonly ObjectReadersInterface $permissionHandler,
+		private readonly ObjectAccessInterface $permissionHandler,
 		private readonly PushSlugResolver $slugs,
+		private readonly CollectionHint $hint=new CollectionHint(),
 	) {
+		$this->batch = new NotifyPushBatch(hint: $this->hint);
 
 	}//end __construct()
 
@@ -147,6 +129,7 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 	 *
 	 * @spec openspec/changes/add-live-updates/tasks.md#task-4
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$resolved = $this->resolveEventAction(event: $event);
 		if ($resolved === null) {
@@ -161,13 +144,47 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 			return;
 		}
 
-		$run = new NotifyPushRun();
-		$run->queue = $queue;
-		$run->action = $action;
-		$run->object = $object;
-		$this->route(run: $run);
-
+		$this->route(run: self::runOf(queue: $queue, actionAndObject: $resolved));
 	}//end handle()
+
+	/**
+	 * A run for one action on one object, through the given queue.
+	 *
+	 * @param object                          $queue           The notify_push queue.
+	 * @param array{0: string, 1: ObjectEntity} $actionAndObject The action and the object.
+	 *
+	 * @return NotifyPushRun The run, without payload or readers yet.
+	 */
+	private static function runOf(object $queue, array $actionAndObject): NotifyPushRun {
+		$run        = new NotifyPushRun();
+		$run->queue = $queue;
+		[$run->action, $run->object] = $actionAndObject;
+		return $run;
+	}//end runOf()
+
+	/**
+	 * The action of an update: a soft delete (an update that sets `deleted`) leaves its
+	 * collection and a restore (one that clears it) joins it again.
+	 *
+	 * @param ObjectUpdatedEvent $event The update.
+	 *
+	 * @return string `delete` for a soft delete, `create` for a restore, else `update`.
+	 *
+	 * @spec openspec/specs/realtime-updates/spec.md
+	 */
+	private function updateAction(ObjectUpdatedEvent $event): string {
+		$wasDeleted = empty($event->getOldObject()?->getDeleted()) === false;
+		$isDeleted  = empty($event->getNewObject()->getDeleted()) === false;
+		if ($wasDeleted === $isDeleted) {
+			return 'update';
+		}
+
+		if ($isDeleted === true) {
+			return 'delete';
+		}
+
+		return 'create';
+	}//end updateAction()
 
 	/**
 	 * Accumulate the object's collection in batch mode, else push it now.
@@ -177,7 +194,7 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 	 * @return void
 	 */
 	private function route(NotifyPushRun $run): void {
-		if (self::$batchMode === true) {
+		if ($this->batch->isBatchMode() === true) {
 			$this->accumulateBatchEntry(object: $run->object);
 			return;
 		}
@@ -202,12 +219,7 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 		}
 
 		$dedupKey = $uuid . '|' . $action;
-		if (isset(self::$seen[$dedupKey]) === true) {
-			return false;
-		}
-
-		self::$seen[$dedupKey] = true;
-		return true;
+		return $this->batch->firstSighting(key: $dedupKey);
 	}//end firstSighting()
 
 	/**
@@ -225,7 +237,7 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 		}
 
 		if ($event instanceof ObjectUpdatedEvent) {
-			return ['update', $event->getObject()];
+			return [$this->updateAction(event: $event), $event->getObject()];
 		}
 
 		if ($event instanceof ObjectDeletedEvent) {
@@ -247,11 +259,7 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 		$schemaSlug = $this->slugs->schemaSlug(schemaUuid: $object->getSchema());
 
 		if ($registerSlug !== null && $schemaSlug !== null) {
-			$collectionKey = $registerSlug . '|' . $schemaSlug;
-			self::$batchedCollections[$collectionKey] = [
-				'register' => $registerSlug,
-				'schema' => $schemaSlug,
-			];
+			$this->batch->addBatchedCollection(registerSlug: $registerSlug, schemaSlug: $schemaSlug);
 		}
 	}//end accumulateBatchEntry()
 
@@ -271,16 +279,43 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 	private function dispatchPushes(NotifyPushRun $run): void {
 		$run->payload = $this->lifecyclePayload(action: $run->action, object: $run->object);
 		$run->readers = $this->permissionHandler->getReadableByUsers(object: $run->object);
-		$pushed = $this->pushToUsers(run: $run, channel: PushChannels::OR_OBJECT . '-' . $run->payload['uuid']);
+		if ($run->readers === []) {
+			$this->hintOpenCollection(run: $run);
+			return;
+		}
 
-		$collectionChannel = $this->collectionChannel(payload: $run->payload);
+		$this->markPushAvailable(pushed: $this->pushToReaders(run: $run));
+	}//end dispatchPushes()
+
+	/**
+	 * With no resolved readers, hint only an open object's collection (CollectionHint).
+	 *
+	 * @param NotifyPushRun $run The run, with its payload.
+	 *
+	 * @return void
+	 */
+	private function hintOpenCollection(NotifyPushRun $run): void {
+		$open = $this->permissionHandler->readsAreOpen(object: $run->object);
+		$this->markPushAvailable(pushed: $open === true && $this->hint->toOpenCollection(queue: $run->queue, payload: $run->payload));
+	}//end hintOpenCollection()
+
+	/**
+	 * Push to the readers on the object's channel, then on its collection's channel when it has one.
+	 *
+	 * @param NotifyPushRun $run The run, with its payload and readers.
+	 *
+	 * @return boolean True when at least one push was queued.
+	 */
+	private function pushToReaders(NotifyPushRun $run): bool {
+		$pushed = $this->pushToUsers(run: $run, channel: MessageChannelsInterface::PUSH_OBJECT . '-' . $run->payload['uuid']);
+
+		$collectionChannel = $this->hint->channelFor(prefix: MessageChannelsInterface::PUSH_COLLECTION, payload: $run->payload);
 		if ($collectionChannel !== null) {
 			$pushed = ($this->pushToUsers(run: $run, channel: $collectionChannel) || $pushed);
 		}
 
-		$this->markPushAvailable(pushed: $pushed);
-
-	}//end dispatchPushes()
+		return $pushed;
+	}//end pushToReaders()
 
 	/**
 	 * The body of a lifecycle push: action, slugs, uuid and version.
@@ -299,27 +334,6 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 			'version' => $object->getVersion(),
 		];
 	}//end lifecyclePayload()
-
-	/**
-	 * The collection channel a lifecycle push is also sent on.
-	 *
-	 * Emit collection event on create and delete (not on update to avoid noise),
-	 * and only when both slugs resolved.
-	 *
-	 * @param array{action: string, register: string|null, schema: string|null, uuid: string|null, version: mixed} $payload The push body.
-	 *
-	 * @return string|null Null when the push has no collection channel.
-	 */
-	private function collectionChannel(array $payload): ?string {
-		if (in_array($payload['action'], ['create', 'delete'], true) === false
-			|| $payload['register'] === null
-			|| $payload['schema'] === null
-		) {
-			return null;
-		}
-
-		return PushChannels::OR_COLLECTION . '-' . $payload['register'] . '-' . $payload['schema'];
-	}//end collectionChannel()
 
 	/**
 	 * Push one message to each of the run's readers on one channel.
@@ -373,10 +387,7 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 	 * @spec openspec/changes/add-live-updates/tasks.md#task-4
 	 */
 	public static function setBatchMode(bool $enabled): void {
-		self::$batchMode = $enabled;
-		if ($enabled === false) {
-			self::$batchedCollections = [];
-		}
+		(new NotifyPushBatch())->setBatchMode(enabled: $enabled);
 	}//end setBatchMode()
 
 	/**
@@ -392,9 +403,7 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 	 * @spec openspec/specs/realtime-updates/spec.md
 	 */
 	public static function resetStaticState(): void {
-		self::$batchMode = false;
-		self::$batchedCollections = [];
-		self::$seen = [];
+		(new NotifyPushBatch())->reset();
 		self::$queueUnavailable = false;
 	}//end resetStaticState()
 
@@ -410,7 +419,7 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 	 * @spec openspec/specs/realtime-updates/spec.md
 	 */
 	public static function hasBatchedCollections(): bool {
-		return self::$batchedCollections !== [];
+		return (new NotifyPushBatch())->hasBatchedCollections();
 	}//end hasBatchedCollections()
 
 	/**
@@ -432,14 +441,7 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 	 * @spec openspec/specs/realtime-updates/spec.md
 	 */
 	public static function addBatchedCollection(string $registerSlug, string $schemaSlug): void {
-		if ($registerSlug === '' || $schemaSlug === '') {
-			return;
-		}
-
-		self::$batchedCollections[$registerSlug . '|' . $schemaSlug] = [
-			'register' => $registerSlug,
-			'schema' => $schemaSlug,
-		];
+		(new NotifyPushBatch())->addBatchedCollection(registerSlug: $registerSlug, schemaSlug: $schemaSlug);
 	}//end addBatchedCollection()
 
 	/**
@@ -457,54 +459,22 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 	 * }
 	 * ```
 	 *
-	 * The flush is a broadcast: collection events carry no per-user targeting
-	 * (payload is slugs + action only); clients refetch through the RBAC-filtered
-	 * REST API, so no data can leak to unauthorised subscribers.
+	 * The flush is a collection hint: the payload is slugs + action only, and
+	 * clients refetch through the RBAC-filtered REST API, so no data can leak to
+	 * unauthorised subscribers. The push server refuses a message without a
+	 * `user`, so the hint goes to each user of the given CollectionHint's audience.
 	 *
-	 * @param object $queue Resolved IQueue instance.
+	 * @param object         $queue Resolved IQueue instance.
+	 * @param CollectionHint $hint  Sends the hints; without an audience one user-less push per pair.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/realtime-updates/spec.md
 	 */
-	public static function flushBatch(object $queue): void {
-		foreach (self::$batchedCollections as $entry) {
-			self::broadcastCollection(queue: $queue, entry: $entry);
-		}
-
-		self::$batchedCollections = [];
-		self::$seen = [];
+	public static function flushBatch(object $queue, CollectionHint $hint=new CollectionHint()): void {
+		(new NotifyPushBatch(hint: $hint))->flushBatch(queue: $queue);
 
 	}//end flushBatch()
-
-	/**
-	 * Broadcast one accumulated collection change.
-	 *
-	 * Batch flush is a collection-wide signal that does not target a specific
-	 * reader set. We omit the `user` field; notify_push treats this as a
-	 * broadcast to every connected client subscribed to the collection
-	 * channel. Clients that don't have access to the underlying objects
-	 * simply ignore the event when they refetch and the API returns an
-	 * empty page.
-	 *
-	 * @param object                                 $queue Resolved IQueue instance.
-	 * @param array{register: string, schema: string} $entry The accumulated pair.
-	 *
-	 * @return void
-	 */
-	private static function broadcastCollection(object $queue, array $entry): void {
-		$queue->push(
-			'notify_custom',
-			[
-				'message' => PushChannels::OR_COLLECTION . '-' . $entry['register'] . '-' . $entry['schema'],
-				'body' => [
-					'action' => 'batch',
-					'register' => $entry['register'],
-					'schema' => $entry['schema'],
-				],
-			]
-		);
-	}//end broadcastCollection()
 
 	/**
 	 * Lazily resolve the IQueue from the container.
@@ -569,8 +539,9 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 	 *
 	 * @return boolean True when at least one push was queued.
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-presence-changes-are-pushed-not-polled
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-presence-changes-are-pushed-not-polled
 	 */
+	#[\Override]
 	public function pushPresence(ObjectEntity $object, array $present): bool {
 		$uuid = $object->getUuid();
 		if ($uuid === null || $uuid === '') {
@@ -582,13 +553,10 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 			return false;
 		}
 
-		$run = new NotifyPushRun();
-		$run->queue = $queue;
-		$run->action = 'presence';
-		$run->object = $object;
+		$run          = self::runOf(queue: $queue, actionAndObject: ['presence', $object]);
 		$run->payload = ['action' => 'presence', 'uuid' => $uuid, 'present' => array_values($present)];
 		$run->readers = $this->permissionHandler->getReadableByUsers(object: $object);
 
-		return $this->pushToUsers(run: $run, channel: PushChannels::OR_OBJECT . '-' . $uuid);
+		return $this->pushToUsers(run: $run, channel: MessageChannelsInterface::PUSH_OBJECT . '-' . $uuid);
 	}//end pushPresence()
 }//end class

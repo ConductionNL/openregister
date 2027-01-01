@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject\BuildsObjectSlugHandler;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
@@ -53,7 +54,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Locks two Phase-0 fixes:
  *
- *  - findDeletedAcrossAllMagicTables() scans EVERY magic table for `_deleted`
+ *  - findDeletedAcross() scans EVERY magic table for `_deleted`
  *    rows and merges them newest-first by the RAW `_updated` value, then
  *    paginates — replacing the broken register/schema-less search path that
  *    always returned an empty list.
@@ -180,7 +181,7 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 	}//end resultReturning()
 
 	// -------------------------------------------------------------------------
-	// findDeletedAcrossAllMagicTables()
+	// findDeletedAcross()
 	// -------------------------------------------------------------------------
 
 	public function testFindDeletedMergesAllTablesNewestFirst(): void {
@@ -216,7 +217,7 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 			->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('no schema'));
 
 		// Unscoped (an admin or system caller): this test is about the merge.
-		$found = $mapper->findDeletedAcrossAllMagicTables(_rbac: false, _multitenancy: false);
+		$found = $mapper->findDeletedAcross(page: new ListQuery(limit: ListQuery::UNBOUNDED), _rbac: false, _multitenancy: false);
 
 		$this->assertCount(2, $found);
 		$this->assertContainsOnlyInstancesOf(ObjectEntity::class, $found);
@@ -224,6 +225,49 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 		$this->assertSame('newer', $found[0]->getUuid());
 		$this->assertSame('older', $found[1]->getUuid());
 	}//end testFindDeletedMergesAllTablesNewestFirst()
+
+	/**
+	 * A table whose deleted-row query fails is skipped; the other tables still answer.
+	 *
+	 * @return void
+	 */
+	public function testFindDeletedSkipsATableWhoseQueryFails(): void {
+		$mapper = $this->makeMapper();
+
+		$discoverStmt = $this->createMock(\OCP\DB\IPreparedStatement::class);
+		$discoverStmt->method('execute')->willReturn(
+			$this->resultReturning(
+				[
+					['table_name' => 'oc_openregister_table_1_1'],
+					['table_name' => 'oc_openregister_table_1_2'],
+				]
+			)
+		);
+		$this->db->method('prepare')->willReturn($discoverStmt);
+
+		$broken = $this->createMock(IQueryBuilder::class);
+		$expr = $this->createMock(\OCP\DB\QueryBuilder\IExpressionBuilder::class);
+		$expr->method('isNotNull')->willReturn('cond');
+		$broken->method('expr')->willReturn($expr);
+		foreach (['select', 'from', 'where', 'orderBy', 'andWhere'] as $chain) {
+			$broken->method($chain)->willReturnSelf();
+		}
+
+		$broken->method('executeQuery')->willThrowException(new \RuntimeException('relation is being rewritten'));
+		$healthy = $this->makeSelectQbReturning(
+			[
+				['_uuid' => 'survivor', '_updated' => '2024-06-01T00:00:00Z', '_deleted' => '2024-06-02T00:00:00Z'],
+			]
+		);
+		$this->db->method('getQueryBuilder')->willReturnOnConsecutiveCalls($broken, $healthy);
+		$this->schemaMapper->method('find')
+			->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('no schema'));
+
+		$found = $mapper->findDeletedAcross(page: new ListQuery(limit: ListQuery::UNBOUNDED), _rbac: false, _multitenancy: false);
+
+		$this->assertCount(1, $found);
+		$this->assertSame('survivor', $found[0]->getUuid());
+	}//end testFindDeletedSkipsATableWhoseQueryFails()
 
 	public function testFindDeletedAppliesPaginationAfterMerge(): void {
 		$mapper = $this->makeMapper();
@@ -246,11 +290,71 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 			->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('no schema'));
 
 		// offset 1, limit 1 over the newest-first set [a, b, c] -> [b].
-		$found = $mapper->findDeletedAcrossAllMagicTables(limit: 1, offset: 1, _rbac: false, _multitenancy: false);
+		$found = $mapper->findDeletedAcross(page: new ListQuery(limit: 1, offset: 1), _rbac: false, _multitenancy: false);
 
 		$this->assertCount(1, $found);
 		$this->assertSame('b', $found[0]->getUuid());
 	}//end testFindDeletedAppliesPaginationAfterMerge()
+
+	/**
+	 * One walk answers the page and the total: the total counts every deleted object the walk found, not the page.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-the-trash-list-reads-its-page-and-its-total-in-one-walk
+	 */
+	public function testThePageAndItsTotalComeFromOneWalk(): void {
+		$mapper = $this->makeMapper();
+
+		$discoverStmt = $this->createMock(\OCP\DB\IPreparedStatement::class);
+		$discoverStmt->method('execute')->willReturn($this->resultReturning([['table_name' => 'oc_openregister_table_1_1']]));
+		$this->db->method('prepare')->willReturn($discoverStmt);
+
+		$qb = $this->makeSelectQbReturning(
+			[
+				['_uuid' => 'a', '_updated' => '2024-03-01T00:00:00Z', '_deleted' => '2024-03-02T00:00:00Z'],
+				['_uuid' => 'b', '_updated' => '2024-02-01T00:00:00Z', '_deleted' => '2024-02-02T00:00:00Z'],
+				['_uuid' => 'c', '_updated' => '2024-01-01T00:00:00Z', '_deleted' => '2024-01-02T00:00:00Z'],
+			]
+		);
+		// One table, read once: the total is not a second walk.
+		$this->db->expects($this->once())->method('getQueryBuilder')->willReturn($qb);
+
+		$this->schemaMapper->method('find')
+			->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('no schema'));
+
+		$page = $mapper->findDeletedPageAcrossAllMagicTables(page: new ListQuery(limit: 1, offset: 1), access: ['rbac' => false, 'multitenancy' => false]);
+
+		$this->assertSame(3, $page['total']);
+		$this->assertCount(1, $page['objects']);
+		$this->assertSame('b', $page['objects'][0]->getUuid());
+	}//end testThePageAndItsTotalComeFromOneWalk()
+
+	/**
+	 * Without a limit the page is the whole bin and the total its size, as the list and the count answer apart.
+	 *
+	 * @return void
+	 */
+	public function testAnUnboundedPageIsTheWholeBinAndItsTotal(): void {
+		$mapper = $this->makeMapper();
+
+		$discoverStmt = $this->createMock(\OCP\DB\IPreparedStatement::class);
+		$discoverStmt->method('execute')->willReturn(
+			$this->resultReturning([['table_name' => 'oc_openregister_table_1_1'], ['table_name' => 'oc_openregister_table_1_2']])
+		);
+		$this->db->method('prepare')->willReturn($discoverStmt);
+		$this->db->method('getQueryBuilder')->willReturnOnConsecutiveCalls(
+			$this->makeSelectQbReturning([['_uuid' => 'older', '_updated' => '2024-01-01T00:00:00Z', '_deleted' => '2024-01-02T00:00:00Z']]),
+			$this->makeSelectQbReturning([['_uuid' => 'newer', '_updated' => '2024-06-01T00:00:00Z', '_deleted' => '2024-06-02T00:00:00Z']])
+		);
+		$this->schemaMapper->method('find')
+			->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('no schema'));
+
+		$page = $mapper->findDeletedPageAcrossAllMagicTables(page: new ListQuery(limit: ListQuery::UNBOUNDED), access: ['rbac' => false, 'multitenancy' => false]);
+
+		$this->assertSame(2, $page['total']);
+		$this->assertSame(['newer', 'older'], array_map(static fn (ObjectEntity $o): string => (string) $o->getUuid(), $page['objects']));
+	}//end testAnUnboundedPageIsTheWholeBinAndItsTotal()
 
 	/**
 	 * Build a SELECT QueryBuilder mock whose executeQuery()->fetchAll()
@@ -306,7 +410,7 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 		$this->schemaMapper->method('find')
 			->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('no schema'));
 
-		$this->assertSame([], $mapper->findDeletedAcrossAllMagicTables(_rbac: true, _multitenancy: true));
+		$this->assertSame([], $mapper->findDeletedAcross(page: new ListQuery(limit: ListQuery::UNBOUNDED), _rbac: true, _multitenancy: true));
 	}//end testScopedScanSkipsATableWhoseSchemaCannotBeResolved()
 
 	/**
@@ -333,7 +437,7 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->groupManager->method('getUserGroupIds')->willReturn([]);
 
-		$mapper->findDeletedAcrossAllMagicTables(_rbac: true, _multitenancy: false);
+		$mapper->findDeletedAcross(page: new ListQuery(limit: ListQuery::UNBOUNDED), _rbac: true, _multitenancy: false);
 	}//end testScopedScanNarrowsTheQueryWithTheListAccessControl()
 
 	/**
@@ -367,7 +471,7 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 		$this->assertSame(5, $mapper->countDeletedAcrossAllMagicTables(_rbac: false, _multitenancy: false));
 		$this->assertSame(
 			0,
-			\OCA\OpenRegister\Service\OrganisationContext::run(
+			(new \OCA\OpenRegister\Service\OrganisationContext())->run(
 				'org-a',
 				static fn (): int => $mapper->countDeletedAcrossAllMagicTables(_rbac: false, _multitenancy: false)
 			),
@@ -414,7 +518,8 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 		$this->schemaMapper->method('find')
 			->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('no schema'));
 
-		$found = $mapper->findDeletedAcrossAllMagicTables(
+		$found = $mapper->findDeletedAcross(
+			page: new ListQuery(limit: ListQuery::UNBOUNDED),
 			_rbac: false,
 			_multitenancy: false,
 			filter: new \OCA\OpenRegister\Db\MagicMapper\DeletedFilter(schemaId: 7, deletedSince: new \DateTimeImmutable('2026-10-05T00:00:00+00:00'))
@@ -455,22 +560,190 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 		);
 	}//end testTheFilteredCountMatchesTheFilteredRows()
 
+	/**
+	 * The statistics read every table's deleted markers once and count the total and each window from them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-count-every-window-in-one-walk
+	 */
+	public function testEveryWindowIsCountedFromOneWalk(): void {
+		$mapper = $this->makeMapper();
+		$this->discoverLessonAndRoomTables();
+
+		$tables = [
+			// The lesson table: deleted on 4, 6 and 7 October.
+			array_map(static fn (array $row): array => ['_deleted' => $row['_deleted']], self::lessonRows()),
+			// The room table: deleted in September.
+			[['_deleted' => '{"deletedAt":"2026-09-01T10:00:00+00:00"}']],
+		];
+		$builders = [];
+		foreach ($tables as $rows) {
+			$qb = $this->createMock(IQueryBuilder::class);
+			$expr = $this->createMock(\OCP\DB\QueryBuilder\IExpressionBuilder::class);
+			$expr->method('isNotNull')->willReturn('cond');
+			$qb->method('expr')->willReturn($expr);
+			foreach (['select', 'from', 'where', 'andWhere'] as $chain) {
+				$qb->method($chain)->willReturnSelf();
+			}
+
+			$result = $this->createMock(IResult::class);
+			$result->method('fetch')->willReturnOnConsecutiveCalls(...[...$rows, false]);
+			$qb->method('executeQuery')->willReturn($result);
+			$builders[] = $qb;
+		}
+
+		// Two tables, each read once, for all three numbers.
+		$this->db->expects($this->exactly(2))->method('getQueryBuilder')->willReturnOnConsecutiveCalls(...$builders);
+
+		$counts = $mapper->countDeletedSinceAcrossAllMagicTables(
+			since: [
+				'week'  => new \DateTimeImmutable('2026-10-05T00:00:00+00:00'),
+				'today' => new \DateTimeImmutable('2026-10-07T00:00:00+00:00'),
+			],
+			_rbac: false,
+			_multitenancy: false
+		);
+
+		$this->assertSame(4, $counts['total']);
+		$this->assertSame(['week' => 2, 'today' => 1], $counts['since']);
+		// No marker names its deleter; the September row is the oldest deletion.
+		$this->assertSame([], $counts['byDeleter']);
+		$this->assertEquals(new \DateTimeImmutable('2026-09-01T10:00:00+00:00'), $counts['oldest']);
+	}//end testEveryWindowIsCountedFromOneWalk()
+
+	/**
+	 * Serve the empty-table probe: both tables estimated empty, the lesson table (3_7) holds no row, the room table (3_8) three.
+	 *
+	 * @param array<int, string> $read Receives the table each deleted-row query reads.
+	 *
+	 * @return void
+	 */
+	private function lessonTableWithoutRows(array &$read): void {
+		$this->db->method('executeQuery')->willReturnCallback(function (string $sql): IResult {
+			$result = $this->createMock(IResult::class);
+			if (str_contains($sql, 'information_schema') === true) {
+				$result->method('fetchAll')->willReturn([['table_name' => 'oc_openregister_table_3_7'], ['table_name' => 'oc_openregister_table_3_8']]);
+				return $result;
+			}
+
+			preg_match_all('/SELECT (\d+) AS pair_index, c\d+\.\* FROM \(SELECT COUNT\(\*\) AS `count` FROM `oc_([a-z0-9_]+)`\)/', $sql, $parts, PREG_SET_ORDER);
+			$answer = [];
+			foreach ($parts as [, $index, $table]) {
+				$answer[] = ['pair_index' => (int) $index, 'count' => ($table === 'openregister_table_3_7' ? '0' : '3')];
+			}
+
+			$result->method('fetchAll')->willReturn($answer);
+			return $result;
+		});
+		$this->db->method('getQueryBuilder')->willReturnCallback(function () use (&$read): IQueryBuilder {
+			$table = '';
+			$qb = $this->createMock(IQueryBuilder::class);
+			$expr = $this->createMock(\OCP\DB\QueryBuilder\IExpressionBuilder::class);
+			$expr->method('isNotNull')->willReturn('cond');
+			$qb->method('expr')->willReturn($expr);
+			$func = $this->createMock(\OCP\DB\QueryBuilder\IFunctionBuilder::class);
+			$func->method('count')->willReturn($this->createMock(\OCP\DB\QueryBuilder\IQueryFunction::class));
+			$qb->method('func')->willReturn($func);
+			$qb->method('createFunction')->willReturn($this->createMock(\OCP\DB\QueryBuilder\IQueryFunction::class));
+			foreach (['select', 'selectAlias', 'where', 'andWhere', 'orderBy', 'setMaxResults', 'setFirstResult'] as $chain) {
+				$qb->method($chain)->willReturnSelf();
+			}
+
+			$qb->method('from')->willReturnCallback(function (string $name, ?string $alias = null) use ($qb, &$table, &$read): IQueryBuilder {
+				$table = $name;
+				if ($alias !== null) {
+					$read[] = $name;
+				}
+
+				return $qb;
+			});
+			$qb->method('getSQL')->willReturnCallback(function () use (&$table): string {
+				return 'SELECT COUNT(*) AS `count` FROM `oc_' . $table . '`';
+			});
+			$qb->method('getParameters')->willReturn([]);
+			$qb->method('getParameterTypes')->willReturn([]);
+			$result = $this->createMock(IResult::class);
+			$result->method('fetch')->willReturnOnConsecutiveCalls(['cnt' => 3], false);
+			$result->method('fetchAll')->willReturn([]);
+			$qb->method('executeQuery')->willReturn($result);
+			return $qb;
+		});
+	}//end lessonTableWithoutRows()
+
+	/**
+	 * The trash count passes by a table without any row: it holds no deleted row for anyone.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-scans-pass-by-tables-without-rows
+	 */
+	public function testTheDeletedCountPassesByATableWithoutRows(): void {
+		$mapper = $this->makeMapper();
+		$this->discoverLessonAndRoomTables();
+		$read = [];
+		$this->lessonTableWithoutRows($read);
+
+		$this->assertSame(3, $mapper->countDeletedAcrossAllMagicTables(_rbac: false, _multitenancy: false));
+		$this->assertSame(['openregister_table_3_8'], $read);
+	}//end testTheDeletedCountPassesByATableWithoutRows()
+
+	/**
+	 * The trash listing passes by a table without any row as well.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-scans-pass-by-tables-without-rows
+	 */
+	public function testTheDeletedListingPassesByATableWithoutRows(): void {
+		$mapper = $this->makeMapper();
+		$this->discoverLessonAndRoomTables();
+		$read = [];
+		$this->lessonTableWithoutRows($read);
+
+		$this->assertSame([], $mapper->findDeletedAcross(page: new ListQuery(limit: ListQuery::UNBOUNDED), _rbac: false, _multitenancy: false));
+		$this->assertSame(['openregister_table_3_8'], $read);
+	}//end testTheDeletedListingPassesByATableWithoutRows()
+
+	/**
+	 * The trash statistics pass by a table without any row as well.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-scans-pass-by-tables-without-rows
+	 */
+	public function testTheDeletedStatisticsPassByATableWithoutRows(): void {
+		$mapper = $this->makeMapper();
+		$this->discoverLessonAndRoomTables();
+		$read = [];
+		$this->lessonTableWithoutRows($read);
+
+		$counts = $mapper->countDeletedSinceAcrossAllMagicTables(
+			since: ['week' => new \DateTimeImmutable('2026-10-05T00:00:00+00:00')],
+			_rbac: false,
+			_multitenancy: false
+		);
+
+		$this->assertSame(['openregister_table_3_8'], $read);
+		$this->assertSame(1, $counts['total'], 'only the room table is read: its one row in this double');
+	}//end testTheDeletedStatisticsPassByATableWithoutRows()
+
 	// -------------------------------------------------------------------------
 	// restoreObject()
 	// -------------------------------------------------------------------------
 
 	public function testRestoreObjectThrowsWhenRegisterOrSchemaUnresolvable(): void {
-		// Partial mock: stub the public findAcrossAllSources to return an object
+		// Partial mock: stub the public findAcross to return an object
 		// with NO resolvable register/schema context.
 		$mapper = $this->getMockBuilder(MagicMapper::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['findAcrossAllSources'])
+			->onlyMethods(['findAcross'])
 			->getMock();
 
 		$entity = new ObjectEntity();
 		$entity->setUuid('orphan-uuid');
 
-		$mapper->method('findAcrossAllSources')->willReturn(
+		$mapper->method('findAcross')->willReturn(
 			[
 				'object' => $entity,
 				'register' => null,
@@ -486,7 +759,7 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 	public function testRestoreObjectClearsDeleteMarkerWhenContextResolvable(): void {
 		$mapper = $this->getMockBuilder(MagicMapper::class)
 			->setConstructorArgs($this->constructorArgs())
-			->onlyMethods(['findAcrossAllSources', 'getTableNameForRegisterSchema'])
+			->onlyMethods(['findAcross', 'getTableNameForRegisterSchema'])
 			->getMock();
 
 		$entity = new ObjectEntity();
@@ -498,7 +771,7 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 		$schema = new Schema();
 		$schema->setId(2);
 
-		$mapper->method('findAcrossAllSources')->willReturn(
+		$mapper->method('findAcross')->willReturn(
 			[
 				'object' => $entity,
 				'register' => $register,
@@ -542,7 +815,7 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 	private function restoreWithSlug(array $configuration, array $holders, array &$setColumns, array &$params): ObjectEntity {
 		$mapper = $this->getMockBuilder(MagicMapper::class)
 			->setConstructorArgs($this->constructorArgs())
-			->onlyMethods(['findAcrossAllSources', 'getTableNameForRegisterSchema', 'findSlugHolders'])
+			->onlyMethods(['findAcross', 'getTableNameForRegisterSchema', 'findSlugHolders'])
 			->getMock();
 		$this->slugHandler = $this->buildSlugHandler(
 			magicMapper: $mapper,
@@ -564,7 +837,7 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 		$schema->setId(2);
 		$schema->setConfiguration($configuration);
 
-		$mapper->method('findAcrossAllSources')->willReturn(['object' => $entity, 'register' => $register, 'schema' => $schema]);
+		$mapper->method('findAcross')->willReturn(['object' => $entity, 'register' => $register, 'schema' => $schema]);
 		$mapper->method('getTableNameForRegisterSchema')->willReturn('openregister_table_1_2');
 		// Only the original slug is taken; its suffixed variant is free.
 		$mapper->method('findSlugHolders')->willReturnCallback(
@@ -660,7 +933,7 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md
+	 * @spec openspec/specs/incremental-sync/spec.md
 	 */
 	public function testARestoreMovesUpdatedToTheRestoreMoment(): void {
 		$setColumns = [];
@@ -717,4 +990,45 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 
 		return $config;
 	}//end systemDefaults()
+
+	/**
+	 * A restore tells the object index the row is live again, under its slug.
+	 *
+	 * @return void
+	 */
+	public function testARestoreMarksTheIndexRowLiveAgainUnderItsSlug(): void {
+		$mapper = $this->getMockBuilder(MagicMapper::class)
+			->setConstructorArgs($this->constructorArgs())
+			->onlyMethods(['findAcross', 'getTableNameForRegisterSchema'])
+			->getMock();
+
+		$entity = new ObjectEntity();
+		$entity->setUuid('indexed-uuid');
+		$entity->setSlug('indexed-slug');
+		$entity->setDeleted('2024-01-01T00:00:00Z');
+		$register = new Register();
+		$register->setId(1);
+		$schema = new Schema();
+		$schema->setId(2);
+		$mapper->method('findAcross')->willReturn(['object' => $entity, 'register' => $register, 'schema' => $schema]);
+		$mapper->method('getTableNameForRegisterSchema')->willReturn('openregister_table_1_2');
+
+		$qb = $this->createMock(IQueryBuilder::class);
+		$qb->method('expr')->willReturn($this->createMock(\OCP\DB\QueryBuilder\IExpressionBuilder::class));
+		foreach (['update', 'set', 'where'] as $chain) {
+			$qb->method($chain)->willReturnSelf();
+		}
+
+		$qb->method('executeStatement')->willReturn(1);
+		$this->db->method('getQueryBuilder')->willReturn($qb);
+
+		$index = $this->createMock(\OCA\OpenRegister\Db\ObjectIndexMapper::class);
+		$index->expects($this->once())->method('markDeleted')
+			->with('openregister_table_1_2', ['indexed-uuid'], false);
+		$index->expects($this->once())->method('setSlug')
+			->with('openregister_table_1_2', 'indexed-uuid', 'indexed-slug');
+		(new \ReflectionProperty(MagicMapper::class, 'objectIndex'))->setValue($mapper, $index);
+
+		$mapper->restoreObject('indexed-uuid');
+	}//end testARestoreMarksTheIndexRowLiveAgainUnderItsSlug()
 }//end class

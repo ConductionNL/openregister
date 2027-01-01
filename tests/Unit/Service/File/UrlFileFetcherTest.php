@@ -26,18 +26,21 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 use OCA\OpenRegister\Service\File\UrlFetchRefused;
 use OCA\OpenRegister\Service\File\UrlFileFetcher;
 use OCA\OpenRegister\Service\File\UrlStreamOpener;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The opener is a stub serving an in-memory body; the address guard is the real one.
- *
- * @covers \OCA\OpenRegister\Service\File\UrlFileFetcher
- * @covers \OCA\OpenRegister\Service\File\UrlFetchRefused
- * @uses   \OCA\OpenRegister\Service\SecurityService
- * @uses   \OCA\OpenRegister\Service\Security\SafeFetchUrl
- * @uses   \OCA\OpenRegister\Service\Security\OutboundAddressGuard
  */
+#[CoversClass(\OCA\OpenRegister\Service\File\UrlFileFetcher::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\UrlFetchRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SecurityService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Security\SafeFetchUrl::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Security\OutboundAddressGuard::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class UrlFileFetcherTest extends TestCase {
 
 	/**
@@ -49,6 +52,11 @@ class UrlFileFetcherTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->opener = $this->createMock(UrlStreamOpener::class);
+	}
+
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
 	}
 
 	/**
@@ -145,5 +153,75 @@ class UrlFileFetcherTest extends TestCase {
 		$this->assertSame(0, UrlStreamOpener::OPTIONS['http']['max_redirects']);
 		$this->assertSame(30, UrlStreamOpener::OPTIONS['http']['timeout']);
 		$this->assertTrue(UrlStreamOpener::OPTIONS['http']['ignore_errors']);
+	}
+
+	public function testNotStrictReturnsAnEmptyBody(): void {
+		$this->serve(200, '');
+
+		$this->assertSame('', (new UrlFileFetcher($this->opener))->fetchLenient(self::PUBLIC_URL, 1000));
+	}
+
+	public function testNotStrictReadsAnAnswerBelow400AndOneWithoutAStatusLine(): void {
+		foreach ([[302, 'moved'], [null, 'served']] as [$status, $body]) {
+			$this->opener = $this->createMock(UrlStreamOpener::class);
+			$this->serve($status, $body);
+
+			$this->assertSame($body, (new UrlFileFetcher($this->opener))->fetchLenient(self::PUBLIC_URL, 1000));
+		}
+	}
+
+	public function testNotStrictStillRefusesAnAnswerOf400OrMore(): void {
+		$this->serve(404, 'not here');
+
+		try {
+			(new UrlFileFetcher($this->opener))->fetchLenient(self::PUBLIC_URL, 1000);
+			$this->fail('a 404 should have been refused');
+		} catch (UrlFetchRefused $refusal) {
+			$this->assertSame(UrlFetchRefused::STATUS, $refusal->reason);
+		}
+	}
+
+	public function testNotStrictStillChecksTheAddressFirst(): void {
+		$this->opener->expects($this->never())->method('open');
+
+		try {
+			(new UrlFileFetcher($this->opener))->fetchLenient('http://127.0.0.1/x', 1000);
+			$this->fail('a loopback address should have been refused');
+		} catch (UrlFetchRefused $refusal) {
+			$this->assertSame(UrlFetchRefused::REFUSED_ADDRESS, $refusal->reason);
+		}
+	}
+
+	public function testAReadThatFailsKeepsWhatWasReadSoFar(): void {
+		$this->serve(200, str_repeat('x', 20000));
+		$reads = 0;
+		FunctionShadow::override(
+			'fread',
+			static function (array $args, callable $real) use (&$reads): mixed {
+				$reads++;
+				return $reads === 1 ? $real(...$args) : false;
+			}
+		);
+
+		$body = (new UrlFileFetcher($this->opener))->fetch(self::PUBLIC_URL, 100000);
+
+		$this->assertSame(2, $reads, 'the read stops at the failed chunk');
+		$this->assertGreaterThan(0, strlen($body));
+		$this->assertLessThan(20000, strlen($body));
+		$this->assertSame(str_repeat('x', strlen($body)), $body);
+	}
+
+	public function testAReadThatTimesOutIsATimeout(): void {
+		$stream = $this->serve(200, '%PDF-1.4 besluit');
+		FunctionShadow::override(
+			'stream_get_meta_data',
+			static fn (array $args, callable $real): array => ['timed_out' => true] + $real(...$args)
+		);
+
+		$refusal = $this->refusal(self::PUBLIC_URL);
+
+		$this->assertSame(UrlFetchRefused::TIMEOUT, $refusal->reason);
+		$this->assertSame('The URL stopped answering in time.', $refusal->getMessage());
+		$this->assertFalse(is_resource($stream), 'the stream is closed');
 	}
 }

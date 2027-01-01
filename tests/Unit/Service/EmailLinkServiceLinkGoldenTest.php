@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Exception;
 use OCA\OpenRegister\Db\EmailLink;
@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\EmailLinkService;
 use OCA\OpenRegister\Service\EmailMessageRef;
 use OCA\OpenRegister\Service\LinkServiceRuntime;
 use OCA\OpenRegister\Service\LinkTarget;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\App\IAppManager;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
@@ -60,7 +61,7 @@ class EmailLinkServiceLinkGoldenTest extends TestCase {
 	protected function setUp(): void {
 		$this->mapper = $this->getMockBuilder(EmailLinkMapper::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['findByObjectUuid', 'findByObjectAccountMessageUid', 'countByObjectUuid', 'insert'])
+			->onlyMethods(['findByObject', 'findByObjectAccountMessageUid', 'countByObjectUuid', 'insert'])
 			->getMock();
 		$this->db          = $this->createMock(IDBConnection::class);
 		$this->userSession = $this->createMock(IUserSession::class);
@@ -198,8 +199,10 @@ class EmailLinkServiceLinkGoldenTest extends TestCase {
 	public function testLinkedEmailsPaging(): void {
 		$calls = [];
 		$this->mapper->method('countByObjectUuid')->willReturn(9);
-		$this->mapper->method('findByObjectUuid')->willReturnCallback(
-			function (string $uuid, int $limit, int $offset) use (&$calls): array {
+		$this->mapper->method('findByObject')->willReturnCallback(
+			function (string $uuid, ListQuery $query) use (&$calls): array {
+				$limit  = $query->limit;
+				$offset = (int) $query->offset;
 				$calls[] = [$uuid, $limit, $offset];
 				$rows = [];
 				for ($i = 0; $i < min($limit, 3); $i++) {

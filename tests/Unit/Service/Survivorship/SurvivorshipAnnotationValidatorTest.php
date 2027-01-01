@@ -13,12 +13,12 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/mdm-survivorship-engine/tasks.md#7.2
+ * @spec openspec/specs/mdm-survivorship/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Survivorship;
+namespace OCA\OpenRegister\Tests\Unit\Service\Survivorship;
 
 use OCA\OpenRegister\Service\Survivorship\SurvivorshipAnnotationValidator;
 use PHPUnit\Framework\TestCase;

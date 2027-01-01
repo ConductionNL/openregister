@@ -33,7 +33,7 @@ use RuntimeException;
  * Runs the real UniqueConstraintEvaluator and the real MatchResolver; only the
  * object store's findAll() and Nextcloud's lock provider are doubles.
  *
- * @spec openspec/changes/api-upsert-on-a-declared-key/specs/objects-crud/spec.md
+ * @spec openspec/specs/objects-crud/spec.md
  */
 class UpsertOnKeyHandlerTest extends TestCase {
 
@@ -147,6 +147,9 @@ class UpsertOnKeyHandlerTest extends TestCase {
 		$this->assertSame('u-1', $outcome['object']->getUuid());
 	}//end testOneMatchUpdatesThatRecord()
 
+	/**
+	 * @spec openspec/specs/objects-crud/spec.md#scenario-a-key-that-matches-two-legacy-records-is-refused
+	 */
 	public function testTwoMatchesAreRefusedWithTheMatches(): void {
 		$this->storeFinds(['u-1', 'u-2']);
 		$calls = [];
@@ -191,6 +194,9 @@ class UpsertOnKeyHandlerTest extends TestCase {
 		$this->assertSame(['u-1'], $calls);
 	}//end testTheLegacyUniqueKeyIsNamedByItsProperties()
 
+	/**
+	 * @spec openspec/specs/objects-crud/spec.md#scenario-a-missing-key-value-is-named
+	 */
 	public function testAMissingKeyValueIsRefusedNamingTheProperty(): void {
 		$this->storeFinds([]);
 		$calls = [];

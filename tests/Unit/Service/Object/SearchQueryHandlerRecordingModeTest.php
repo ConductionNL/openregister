@@ -23,9 +23,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use Exception;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Object\SearchQueryHandler;
+use OCA\OpenRegister\Service\SearchMeasurement;
+use OCA\OpenRegister\Service\Object\SearchQueryHandlerServices;
+use OCA\OpenRegister\Service\Object\SearchQuerySchemaLookup;
+use OCA\OpenRegister\Service\Object\SearchQueryLensServices;
+use OCA\OpenRegister\Service\Object\SearchQueryTermServices;
+use OCA\OpenRegister\Service\Object\SearchTrailServices;
 use OCA\OpenRegister\Service\Object\ViewScopeApplier;
 use OCA\OpenRegister\Service\SearchTrailService;
 use OCA\OpenRegister\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -33,10 +41,16 @@ use RuntimeException;
 
 /**
  * What the retention settings mean for recording a search, and the failures it survives.
- *
- * @covers \OCA\OpenRegister\Service\Object\SearchQueryHandler
- * @uses \OCA\OpenRegister\Service\SearchMeasurement
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SearchQueryHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SearchMeasurement::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SearchTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchQueryHandlerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchQueryLensServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchQuerySchemaLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchQueryTermServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchTrailServices::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class SearchQueryHandlerRecordingModeTest extends TestCase {
 	/**
 	 * Retention settings and the mode they stand for.
@@ -103,7 +117,7 @@ final class SearchQueryHandlerRecordingModeTest extends TestCase {
 		$trails = $this->createMock(SearchTrailService::class);
 		$trails->method('createSearchTrail')->willReturnOnConsecutiveCalls(
 			$this->throwException(new RuntimeException('disk full')),
-			$this->createStub(\OCA\OpenRegister\Db\SearchTrail::class)
+			new \OCA\OpenRegister\Db\SearchTrail()
 		);
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
@@ -112,11 +126,32 @@ final class SearchQueryHandlerRecordingModeTest extends TestCase {
 		);
 
 		$handler = $this->handler(settings: $service, logger: $logger, trails: $trails);
-		$handler->logSearchTrail(['_search' => 'a'], 1, 1, 0.5);
-		$handler->logSearchTrail(['_search' => 'b'], 2, 2, 0.5, 'async');
+		$handler->logSearchTrail(['_search' => 'a'], new SearchMeasurement(1, 1, 0.5));
+		$handler->logSearchTrail(['_search' => 'b'], new SearchMeasurement(2, 2, 0.5, 'async'));
 
 		$this->assertSame(1, $handler->flushSearchTrails());
 	}//end testAFailedTrailIsWarnedAboutAndNotCounted()
+
+	/**
+	 * With trails switched off a search is not recorded, nothing is written and nothing is thrown.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-search-trails-disabled
+	 *
+	 * @return void
+	 */
+	public function testSwitchedOffTrailsRecordNothing(): void {
+		$service = $this->createMock(SettingsService::class);
+		$service->method('getRetentionSettingsOnly')->willReturn(['searchTrailsEnabled' => false, 'searchTrailRecordingMode' => 'all']);
+		$trails = $this->createMock(SearchTrailService::class);
+		$trails->expects($this->never())->method('createSearchTrail');
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+
+		$handler = $this->handler(settings: $service, logger: $logger, trails: $trails);
+		$handler->logSearchTrail(['_search' => 'overlast'], new SearchMeasurement(3, 3, 1.5));
+
+		$this->assertSame(0, $handler->flushSearchTrails());
+	}//end testSwitchedOffTrailsRecordNothing()
 
 	/**
 	 * The handler over these collaborators.
@@ -129,11 +164,20 @@ final class SearchQueryHandlerRecordingModeTest extends TestCase {
 	 */
 	private function handler(SettingsService $settings, LoggerInterface $logger, ?SearchTrailService $trails = null): SearchQueryHandler {
 		return new SearchQueryHandler(
-			$this->createMock(ViewScopeApplier::class),
-			$this->createMock(SchemaMapper::class),
-			$settings,
-			$logger,
-			$trails ?? $this->createMock(SearchTrailService::class)
+			new SearchQueryHandlerServices(
+				schemas: new SearchQuerySchemaLookup(
+					schemaMapper: $this->createMock(SchemaMapper::class)
+				),
+				lenses: new SearchQueryLensServices(
+					viewScope: $this->createMock(ViewScopeApplier::class)
+				),
+				terms: new SearchQueryTermServices(),
+				trail: new SearchTrailServices(
+					settingsService: $settings,
+					searchTrailService: $trails ?? $this->createMock(SearchTrailService::class),
+					logger: $logger
+				)
+			)
 		);
 	}//end handler()
 }//end class

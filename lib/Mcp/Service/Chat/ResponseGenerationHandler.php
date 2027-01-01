@@ -40,15 +40,14 @@ use LLPhant\Chat\Message as LLPhantMessage;
 use LLPhant\Chat\OllamaChat;
 use LLPhant\Chat\OpenAIChat;
 use LLPhant\Exception\MissingFeatureException;
-use LLPhant\OllamaConfig;
-use LLPhant\OpenAIConfig;
 use OCA\OpenRegister\Kernel\Contracts\ChatStreamChannelInterface;
 use OCA\OpenRegister\Mcp\Db\Agent;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\DependencyBreakerInterface;
+use OCA\OpenRegister\Kernel\Contracts\DependencyRefusalInterface;
+use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCA\OpenRegister\Mcp\Tool\StreamingToolInstanceWrapper;
 use Psr\Log\LoggerInterface;
-use ReflectionClass;
-use OCA\OpenRegister\Mcp\Service\ChatMessageRequest;
+use OCA\OpenRegister\Kernel\Contracts\Value\ChatMessageRequest;
 
 /**
  * ResponseGenerationHandler
@@ -63,7 +62,6 @@ use OCA\OpenRegister\Mcp\Service\ChatMessageRequest;
  * @copyright 2024 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)   This class is a multi-provider LLM router that
  *   must reference OpenAI, Ollama, and Fireworks config/chat classes plus the streaming
  *   infrastructure (StreamYieldChannel, StreamingToolInstanceWrapper, MissingFeatureException).
@@ -83,21 +81,31 @@ class ResponseGenerationHandler {
 	public array $lastUsage = [];
 
 	/**
+	 * Reads what an LLPhant chat instance keeps to itself: its usage and its registered tools.
+	 *
+	 * @var LlmChatProbe
+	 */
+	private readonly LlmChatProbe $probe;
+
+	/**
 	 * Constructor
 	 *
-	 * @param SettingsServiceInterface $settingsService Settings service for LLM config.
+	 * @param AppSettingsInterface $settingsService Settings service for LLM config.
 	 * @param ToolManagementHandler $toolHandler Tool management handler.
 	 * @param LoggerInterface $logger Logger.
+	 * @param DependencyBreakerInterface|null $breakers The dependency breakers; null leaves the provider unguarded.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
 	public function __construct(
-		private readonly SettingsServiceInterface $settingsService,
+		private readonly AppSettingsInterface $settingsService,
 		private readonly ToolManagementHandler $toolHandler,
 		private readonly LoggerInterface $logger,
+		private readonly ?DependencyBreakerInterface $breakers = null,
 	) {
+		$this->probe = new LlmChatProbe();
 	}//end __construct()
 
 	/**
@@ -163,6 +171,32 @@ class ResponseGenerationHandler {
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
 	private function respond(array $turn, array $messageHistory): string {
+		$run = $this->prepareRun(turn: $turn, messageHistory: $messageHistory);
+
+		try {
+			return $this->generateWithProvider(
+				request: $this->chatRequest(run: $run),
+				timings: ['start' => $run->startTime, 'tools' => $run->toolsTime]
+			);
+		} catch (DependencyRefusalInterface $e) {
+			// An open `llm` breaker: left as is, so the middleware answers 503.
+			throw $e;
+		} catch (Exception $e) {
+			throw $this->generationFailure(run: $run, error: $e);
+		}
+	}//end respond()
+
+	/**
+	 * Start a run: its clock, the log line, the agent's tools, the LLM settings and the chat provider.
+	 *
+	 * @param array $turn           The turn's agent, user message, context, app context, tools and channel.
+	 * @param array $messageHistory The conversation so far.
+	 *
+	 * @return ResponseRun The prepared run.
+	 *
+	 * @throws Exception When no chat provider is configured.
+	 */
+	private function prepareRun(array $turn, array $messageHistory): ResponseRun {
 		$run = new ResponseRun(turn: $turn, messageHistory: $messageHistory);
 		$run->startTime = microtime(true);
 
@@ -172,15 +206,8 @@ class ResponseGenerationHandler {
 		$run->llmConfig = $this->settingsService->getLLMSettingsOnly();
 		$run->provider = $this->chatProvider(llmConfig: $run->llmConfig, hasTools: empty($run->tools) === false);
 
-		try {
-			return $this->generateWithProvider(
-				request: $this->chatRequest(run: $run),
-				timings: ['start' => $run->startTime, 'tools' => $run->toolsTime]
-			);
-		} catch (Exception $e) {
-			throw $this->generationFailure(run: $run, error: $e);
-		}
-	}//end respond()
+		return $run;
+	}//end prepareRun()
 
 	/**
 	 * Log the start of a response generation with the sizes of its inputs.
@@ -228,15 +255,10 @@ class ResponseGenerationHandler {
 
 		return [
 			'provider' => $run->provider,
-			'config' => $this->buildChatConfig(llmConfig: $run->llmConfig, agent: $turn['agent']),
+			'config' => (new ChatProviderConfig())->build(llmConfig: $run->llmConfig, agent: $turn['agent']),
 			'messageHistory' => $this->conversation(
 				messageHistory: $run->messageHistory,
-				turn: [
-					'agent' => $turn['agent'],
-					'userMessage' => $turn['userMessage'],
-					'context' => $turn['context'],
-					'cnAiContext' => $turn['cnAiContext'],
-				]
+				turn: array_intersect_key($turn, array_flip(['agent', 'userMessage', 'context', 'cnAiContext']))
 			),
 			'tools' => $run->tools,
 			'channel' => $turn['channel'],
@@ -281,8 +303,9 @@ class ResponseGenerationHandler {
 	 */
 	private function conversation(array $messageHistory, array $turn): array {
 		$systemPrompt = ($turn['agent']?->getPrompt() ?? 'You are a helpful AI assistant that helps users find and understand their data.');
-		$systemPrompt .= $this->appContextPrompt(cnAiContext: $turn['cnAiContext']);
-		$systemPrompt .= $this->ragContextPrompt(contextText: $turn['context']['text']);
+		$prompts       = new ChatContextPrompts();
+		$systemPrompt .= $prompts->appContext(cnAiContext: $turn['cnAiContext']);
+		$systemPrompt .= $prompts->ragContext(contextText: $turn['context']['text']);
 		array_unshift($messageHistory, LLPhantMessage::system($systemPrompt));
 		$messageHistory[] = LLPhantMessage::user($turn['userMessage']);
 		return $messageHistory;
@@ -304,10 +327,7 @@ class ResponseGenerationHandler {
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
 	private function generateWithProvider(array $request, array $timings): string {
-		$request['functions'] = [];
-		if (empty($request['tools']) === false) {
-			$request['functions'] = $this->toolHandler->convertToolsToFunctions($request['tools']);
-		}
+		$request['functions'] = $this->functionsFor(tools: $request['tools']);
 
 		$llmStartTime = microtime(true);
 		$result = $this->runChat(request: $request);
@@ -318,14 +338,24 @@ class ResponseGenerationHandler {
 			timings: ['total' => microtime(true) - $timings['start'], 'tools' => $timings['tools'], 'llm' => $llmTime]
 		);
 
-		$this->lastUsage = [];
-		if ($result['chat'] instanceof OllamaChat) {
-			$this->lastUsage = $result['chat']->lastUsage;
-		}
-
-		$this->lastUsage['llmSeconds'] = round($llmTime, 2);
+		$this->lastUsage = $this->probe->usageOf(chat: $result['chat'], llmTime: $llmTime);
 		return $result['response'];
 	}//end generateWithProvider()
+
+	/**
+	 * The function definitions of the agent's tools, none without tools.
+	 *
+	 * @param array $tools The agent's tools.
+	 *
+	 * @return array The function definitions.
+	 */
+	private function functionsFor(array $tools): array {
+		if (empty($tools) === true) {
+			return [];
+		}
+
+		return $this->toolHandler->convertToolsToFunctions($tools);
+	}//end functionsFor()
 
 	/**
 	 * The agent's enabled tools, filtered by the selected tools.
@@ -377,220 +407,45 @@ class ResponseGenerationHandler {
 
 		$this->logger->info(
 			message: '[ResponseGenerationHandler] Using chat provider',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'provider' => $chatProvider,
-				'llmConfig' => $llmConfig,
-				'hasTools' => $hasTools,
-			]
+			context: ['file' => __FILE__, 'line' => __LINE__, 'provider' => $chatProvider, 'llmConfig' => $llmConfig, 'hasTools' => $hasTools]
 		);
 		return $chatProvider;
 	}//end chatProvider()
-
-	/**
-	 * Build the LLPhant configuration for the chat provider.
-	 *
-	 * Ollama uses its own native config and chat class; OpenAI and Fireworks
-	 * (an OpenAI-compatible API) use OpenAIConfig.
-	 *
-	 * @param array      $llmConfig The LLM settings.
-	 * @param Agent|null $agent     Agent configuration, for its model and temperature.
-	 *
-	 * @return OllamaConfig|OpenAIConfig The provider configuration.
-	 *
-	 * @throws Exception When the provider is unsupported or misses its URL or API key.
-	 *
-	 * @spec openspec/specs/chat-ai/spec.md
-	 */
-	private function buildChatConfig(array $llmConfig, ?Agent $agent): OllamaConfig|OpenAIConfig {
-		$chatProvider = $llmConfig['chatProvider'];
-		$config = match ($chatProvider) {
-			'ollama' => $this->ollamaConfig(ollamaConfig: ($llmConfig['ollamaConfig'] ?? []), agent: $agent),
-			'openai' => $this->openAIConfig(openaiConfig: ($llmConfig['openaiConfig'] ?? []), agent: $agent),
-			'fireworks' => $this->fireworksConfig(fireworksConfig: ($llmConfig['fireworksConfig'] ?? []), agent: $agent),
-			default => throw new Exception("Unsupported chat provider: {$chatProvider}"),
-		};
-
-		// Through modelOptions, NOT a property: the chat classes read
-		// $config->modelOptions and send it as the API arguments, and nothing
-		// in LLPhant reads a temperature property.
-		if ($agent?->getTemperature() !== null) {
-			$config->modelOptions['temperature'] = $agent->getTemperature();
-		}
-
-		return $config;
-	}//end buildChatConfig()
-
-	/**
-	 * Build the native Ollama configuration.
-	 *
-	 * @param array      $ollamaConfig The Ollama settings.
-	 * @param Agent|null $agent        Agent configuration, for its model.
-	 *
-	 * @return OllamaConfig The configuration.
-	 *
-	 * @throws Exception When the Ollama URL is not configured.
-	 *
-	 * @spec openspec/specs/chat-ai/spec.md
-	 */
-	private function ollamaConfig(array $ollamaConfig, ?Agent $agent): OllamaConfig {
-		if (empty($ollamaConfig['url']) === true) {
-			throw new Exception('Ollama URL is not configured');
-		}
-
-		$config = new OllamaConfig();
-		$config->url = rtrim($ollamaConfig['url'], '/') . '/api/';
-		$config->model = $this->chatModel(agent: $agent, default: ($ollamaConfig['chatModel'] ?? 'llama2'));
-		return $config;
-	}//end ollamaConfig()
-
-	/**
-	 * Build the OpenAI configuration.
-	 *
-	 * LLPhant has no organization support of any kind, so no organization id is set.
-	 *
-	 * @param array      $openaiConfig The OpenAI settings.
-	 * @param Agent|null $agent        Agent configuration, for its model.
-	 *
-	 * @return OpenAIConfig The configuration.
-	 *
-	 * @throws Exception When the OpenAI API key is not configured.
-	 *
-	 * @spec openspec/specs/chat-ai/spec.md
-	 */
-	private function openAIConfig(array $openaiConfig, ?Agent $agent): OpenAIConfig {
-		$config = new OpenAIConfig();
-		if (empty($openaiConfig['apiKey']) === true) {
-			throw new Exception('OpenAI API key is not configured', 503);
-		}
-
-		$config->apiKey = $openaiConfig['apiKey'];
-		$config->model = $this->chatModel(agent: $agent, default: ($openaiConfig['chatModel'] ?? 'gpt-4o-mini'));
-		return $config;
-	}//end openAIConfig()
-
-	/**
-	 * Build the configuration for the OpenAI-compatible Fireworks AI API.
-	 *
-	 * @param array      $fireworksConfig The Fireworks settings.
-	 * @param Agent|null $agent           Agent configuration, for its model.
-	 *
-	 * @return OpenAIConfig The configuration, with the base URL ending in /v1.
-	 *
-	 * @throws Exception When the Fireworks API key is not configured.
-	 *
-	 * @spec openspec/specs/chat-ai/spec.md
-	 */
-	private function fireworksConfig(array $fireworksConfig, ?Agent $agent): OpenAIConfig {
-		$config = new OpenAIConfig();
-		if (empty($fireworksConfig['apiKey']) === true) {
-			throw new Exception('Fireworks AI API key is not configured', 503);
-		}
-
-		$config->apiKey = $fireworksConfig['apiKey'];
-		$config->model = $this->chatModel(
-			agent: $agent,
-			default: ($fireworksConfig['chatModel'] ?? 'accounts/fireworks/models/llama-v3p1-8b-instruct')
-		);
-
-		$config->url = FireworksBaseUrl::of(fireworksConfig: $fireworksConfig);
-		return $config;
-	}//end fireworksConfig()
-
-	/**
-	 * The agent's model when it has one, otherwise the configured model.
-	 *
-	 * @param Agent|null $agent   Agent configuration.
-	 * @param mixed      $default The model from the provider settings.
-	 *
-	 * @return mixed The model to use.
-	 *
-	 * @spec openspec/specs/chat-ai/spec.md
-	 */
-	private function chatModel(?Agent $agent, mixed $default): mixed {
-		$agentModel = $agent?->getModel();
-		if (empty($agentModel) === false) {
-			return $agentModel;
-		}
-
-		return $default;
-	}//end chatModel()
-
-	/**
-	 * Render the CnAiContext snapshot the widget sends with each message for the system prompt.
-	 *
-	 * Without it the LLM has no idea which app the user is in, and calls
-	 * another app's tools. The snapshot is small and free-form (typically
-	 * {app, slug, view, objectId}); it is rendered as a bullet list so the
-	 * model can quote individual fields.
-	 *
-	 * @param array $cnAiContext The app context snapshot.
-	 *
-	 * @return string The prompt section, or an empty string without a snapshot.
-	 *
-	 * @spec openspec/specs/chat-ai/spec.md
-	 */
-	private function appContextPrompt(array $cnAiContext): string {
-		if (empty($cnAiContext) === true) {
-			return '';
-		}
-
-		$prompt = "\n\nCURRENT APP CONTEXT (this is where the user is RIGHT NOW — prefer tools that match this app):\n";
-		foreach ($cnAiContext as $key => $value) {
-			if (is_scalar($value) === true) {
-				$prompt .= "- {$key}: " . (string)$value . "\n";
-				continue;
-			}
-
-			$prompt .= "- {$key}: " . json_encode($value, JSON_UNESCAPED_SLASHES) . "\n";
-		}
-
-		return $prompt;
-	}//end appContextPrompt()
-
-	/**
-	 * Render the retrieved RAG context for the system prompt.
-	 *
-	 * @param mixed $contextText The retrieved context text.
-	 *
-	 * @return string The prompt section, or an empty string without context.
-	 *
-	 * @spec openspec/specs/chat-ai/spec.md
-	 */
-	private function ragContextPrompt(mixed $contextText): string {
-		if (empty($contextText) === true) {
-			return '';
-		}
-
-		$prompt = "\n\nUse the following context to answer the user's question:\n\n";
-		$prompt .= "CONTEXT:\n" . $contextText . "\n\n";
-		$prompt .= "If the context doesn't contain relevant information, say so honestly. ";
-		return $prompt . 'Always cite which sources you used when answering.';
-	}//end ragContextPrompt()
 
 	/**
 	 * Send the conversation to the provider's chat client.
 	 *
 	 * Ollama runs through OllamaChat; OpenAI and the OpenAI-compatible Fireworks
 	 * API run through OpenAIChat (OpenAIChat::__construct() type-errors when
-	 * given an OllamaConfig).
+	 * given an OllamaConfig). While the `llm` breaker is open no chat client is
+	 * built and nothing is sent: the call is refused at once (design D-3).
 	 *
 	 * @param array $request Provider, config, message history, tools, functions and channel.
 	 *
 	 * @return array{response: string, chat: OpenAIChat|OllamaChat} The response and the chat client used.
 	 *
 	 * @throws Exception When the API call fails.
+	 * @throws DependencyRefusalInterface While the `llm` breaker is open.
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	private function runChat(array $request): array {
-		$chat = match ($request['provider']) {
-			'ollama' => new OllamaChat($request['config']),
-			default => new OpenAIChat($request['config']),
+		$chatWith = function () use ($request): array {
+			$chat = match ($request['provider']) {
+				'ollama' => new OllamaChat($request['config']),
+				default => new OpenAIChat($request['config']),
+			};
+
+			return ['response' => $this->invokeChatWithTools(chat: $chat, request: $request), 'chat' => $chat];
 		};
 
-		return ['response' => $this->invokeChatWithTools(chat: $chat, request: $request), 'chat' => $chat];
+		$breaker = $this->breakers;
+		if ($breaker === null) {
+			return $chatWith();
+		}
+
+		return $breaker->call(key: $breaker->llmKey(), call: $chatWith);
 	}//end runChat()
 
 	/**
@@ -636,15 +491,26 @@ class ResponseGenerationHandler {
 				'provider' => $request['provider'],
 				'model' => $request['config']->model,
 				'responseLength' => strlen($request['response']),
-				'timings' => [
-					'total' => round($timings['total'], 2) . 's',
-					'toolsLoading' => round($timings['tools'], 3) . 's',
-					'llmGeneration' => round($timings['llm'], 2) . 's',
-					'overhead' => round($timings['total'] - $timings['llm'] - $timings['tools'], 3) . 's',
-				],
+				'timings' => $this->timingLabels(timings: $timings),
 			]
 		);
 	}//end logPerformance()
+
+	/**
+	 * The timings of a run as logged: total, tool loading, LLM generation and the overhead left.
+	 *
+	 * @param array $timings Seconds: `total`, `tools` and `llm`.
+	 *
+	 * @return array<string, string> The labels.
+	 */
+	private function timingLabels(array $timings): array {
+		return [
+			'total' => (string) round($timings['total'], 2) . 's',
+			'toolsLoading' => (string) round($timings['tools'], 3) . 's',
+			'llmGeneration' => (string) round($timings['llm'], 2) . 's',
+			'overhead' => (string) round($timings['total'] - $timings['llm'] - $timings['tools'], 3) . 's',
+		];
+	}//end timingLabels()
 
 	/**
 	 * Invoke the active LLPhant chat instance, preferring streaming when a
@@ -722,7 +588,7 @@ class ResponseGenerationHandler {
 		// tool-call branch and calls our wrapped FunctionInfo instances.
 		// OpenAI's createStreamedResponse handles tool_calls during the
 		// stream, so it stays on the streaming path.
-		$ollamaWithTools = ($chat instanceof OllamaChat) && $this->chatHasTools(chat: $chat);
+		$ollamaWithTools = ($chat instanceof OllamaChat) && $this->probe->hasTools(chat: $chat);
 
 		if ($channel !== null
 			&& $ollamaWithTools === false
@@ -731,15 +597,7 @@ class ResponseGenerationHandler {
 				return $this->streamChat(chat: $chat, request: $request);
 			} catch (MissingFeatureException $e) {
 				// Provider advertises streaming but cannot deliver — log + degrade.
-				$this->logger->info(
-					message: '[ResponseGenerationHandler] Streaming unavailable, falling back to blocking call',
-					context: [
-						'file' => __FILE__,
-						'line' => __LINE__,
-						'provider' => $request['provider'],
-						'error' => $e->getMessage(),
-					]
-				);
+				$this->logStreamingUnavailable(provider: $request['provider'], error: $e);
 			}
 		}
 
@@ -753,32 +611,19 @@ class ResponseGenerationHandler {
 	}//end invokeChat()
 
 	/**
-	 * Reflect into LLPhant's chat instance to check whether any tools are
-	 * registered. The `tools` property is protected on both OpenAIChat
-	 * and OllamaChat; we read it via reflection to avoid forking LLPhant
-	 * just to add a public getter.
+	 * Log that a provider could not stream and the call falls back to blocking.
 	 *
-	 * @param OpenAIChat|OllamaChat $chat Configured chat instance
+	 * @param mixed                   $provider The chat provider.
+	 * @param MissingFeatureException $error    Why it could not stream.
 	 *
-	 * @return bool True when the instance has at least one FunctionInfo registered
-	 *
-	 * @spec openspec/specs/chat-ai/spec.md
+	 * @return void
 	 */
-	private function chatHasTools(OpenAIChat|OllamaChat $chat): bool {
-		try {
-			$refl = new ReflectionClass($chat);
-			if ($refl->hasProperty(name: 'tools') === false) {
-				return false;
-			}
-
-			$prop = $refl->getProperty(name: 'tools');
-			$prop->setAccessible(accessible: true);
-			$tools = $prop->getValue($chat);
-			return is_array($tools) && $tools !== [];
-		} catch (\Throwable) {
-			return false;
-		}
-	}//end chatHasTools()
+	private function logStreamingUnavailable(mixed $provider, MissingFeatureException $error): void {
+		$this->logger->info(
+			message: '[ResponseGenerationHandler] Streaming unavailable, falling back to blocking call',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'provider' => $provider, 'error' => $error->getMessage()]
+		);
+	}//end logStreamingUnavailable()
 
 	/**
 	 * Drive the LLPhant streaming surface, forwarding each chunk to the

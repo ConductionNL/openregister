@@ -14,14 +14,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\PlatformServiceRegistrar;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Service\PlatformServiceRegistrar
- * @covers \OCA\OpenRegister\Service\PlatformServiceBindings
- * @uses   \OCA\OpenRegister\Db\DbRegistrar
- */
+#[CoversClass(\OCA\OpenRegister\Service\PlatformServiceRegistrar::class)]
+#[CoversClass(\OCA\OpenRegister\Service\PlatformServiceBindings::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DbRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ServiceAliases::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
 final class PlatformServiceRegistrarTest extends TestCase {
 
 	/**
@@ -33,8 +35,8 @@ final class PlatformServiceRegistrarTest extends TestCase {
 		$context = new RecordingRegistrationContext();
 		PlatformServiceRegistrar::register(context: $context);
 
-		$this->assertNotSame(expected: [], actual: PlatformServiceRegistrar::BINDINGS);
-		$this->assertSame(expected: PlatformServiceRegistrar::BINDINGS + PlatformServiceRegistrar::LISTENER_BINDINGS, actual: array_column($context->aliases, 'target', 'alias'));
+		$this->assertNotSame([], PlatformServiceRegistrar::BINDINGS);
+		$this->assertSame(PlatformServiceRegistrar::BINDINGS + PlatformServiceRegistrar::LISTENER_BINDINGS, array_column($context->aliases, 'target', 'alias'));
 	}//end testTheRegistrarAliasesEveryBindingOfItsMap()
 
 	/**
@@ -44,7 +46,7 @@ final class PlatformServiceRegistrarTest extends TestCase {
 	 */
 	public function testEveryBindingIsImplementedByItsClass(): void {
 		foreach (PlatformServiceRegistrar::BINDINGS + PlatformServiceRegistrar::LISTENER_BINDINGS as $interface => $class) {
-			$this->assertTrue(condition: (new ReflectionClass($class))->implementsInterface($interface), message: $class . ' implements ' . $interface);
+			$this->assertTrue((new ReflectionClass($class))->implementsInterface($interface), $class . ' implements ' . $interface);
 		}
 	}//end testEveryBindingIsImplementedByItsClass()
 
@@ -54,7 +56,7 @@ final class PlatformServiceRegistrarTest extends TestCase {
 	 * @return void
 	 */
 	public function testContractBindingsDoesNotBindThemAgain(): void {
-		$twice = array_intersect_key(PlatformServiceRegistrar::BINDINGS + PlatformServiceRegistrar::LISTENER_BINDINGS, ContractBindings::BINDINGS);
-		$this->assertSame(expected: [], actual: $twice);
+		$twice = array_intersect_key(PlatformServiceRegistrar::BINDINGS + PlatformServiceRegistrar::LISTENER_BINDINGS, ContractBindings::bindings());
+		$this->assertSame([], $twice);
 	}//end testContractBindingsDoesNotBindThemAgain()
 }//end class

@@ -27,23 +27,25 @@ namespace OCA\OpenRegister\Tests\Unit\AppHost\Observability;
 use OCA\OpenRegister\AppHost\Observability\ManifestLoader;
 use OCP\App\AppPathNotFoundException;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * ManifestLoader::loadStore() and appVersion().
- *
- * @covers \OCA\OpenRegister\AppHost\Observability\ManifestLoader
- * @uses \OCA\OpenRegister\AppHost\Observability\BundledManifestFile
- * @uses \OCA\OpenRegister\AppHost\Observability\ManifestLookup
- * @uses \OCA\OpenRegister\AppHost\Store\StoreManifest
- * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestCatalogue
- * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestContent
- * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestDiscovery
- * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestPermissions
- * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestTarget
  */
+#[CoversClass(\OCA\OpenRegister\AppHost\Observability\ManifestLoader::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\BundledManifestFile::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\ManifestLookup::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifest::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifestCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifestContent::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifestDiscovery::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifestPermissions::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifestTarget::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreInstallTarget::class)]
 class ManifestLoaderStoreTest extends TestCase {
 
 	private string $appPath;

@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Db\Schema;
 
 /**
@@ -42,14 +43,12 @@ interface MagicRelationReaderInterface {
 	 * For other databases, it uses LIKE on all columns.
 	 *
 	 * @param string $uuid The UUID to search for
-	 * @param string|null $_search Optional search filter
-	 * @param bool $_partialMatch Whether to use partial matching
 	 *
 	 * @return ObjectEntity[] Array of objects that contain the UUID
 	 *
 	 * @psalm-return list<ObjectEntity>
 	 */
-	public function findByRelation(string $uuid, ?string $_search = null, bool $_partialMatch = false): array;
+	public function findByRelation(string $uuid): array;
 
 	/**
 	 * Find objects that reference a UUID using the _relations column.
@@ -84,7 +83,8 @@ interface MagicRelationReaderInterface {
 	public function findByLinkedEntity(Schema $schema, string $columnName, string $entityId): array;
 
 	/**
-	 * Batch find objects in a specific schema that reference ANY of the given UUIDs.
+	 * Batch find the objects of one register+schema table whose relation fields
+	 * hold ANY of the given UUIDs.
 	 *
 	 * This is a CRITICAL performance optimization for inverse relationship preloading.
 	 * Instead of N queries (one per entity), we do ONE query per target schema to find
@@ -92,17 +92,23 @@ interface MagicRelationReaderInterface {
 	 *
 	 * Uses the _relations GIN index for efficient containment queries.
 	 *
-	 * @param array $uuids Array of UUIDs to search for in _relations.
-	 * @param int $schemaId The target schema ID to search in.
-	 * @param int $registerId The register ID for the magic table.
-	 * @param string $fieldName The field name to check (for logging/debugging).
-	 * @param array $additionalFieldNames Additional field names to check.
+	 * @param RegisterSchemaRef   $ref    The register and schema ids of the table.
+	 * @param RelationBatchLookup $lookup The uuids and the relation fields to match in.
 	 *
-	 * @return ObjectEntity[] Array of objects that have ANY of the UUIDs in _relations
-	 *
-	 * @psalm-return list<ObjectEntity>
+	 * @return array<int, ObjectEntity> Array of objects that have ANY of the UUIDs in _relations
 	 */
-	public function findByRelationBatchInSchema(
-		array $uuids, int $schemaId, int $registerId, string $fieldName, array $additionalFieldNames = []
-	): array;
+	public function findByRelationBatchIn(RegisterSchemaRef $ref, RelationBatchLookup $lookup): array;
+
+	/**
+	 * The objects of a schema whose link column holds an entity id.
+	 *
+	 * @param Schema          $schema The schema.
+	 * @param LinkedEntityRef $link   The column and the entity id.
+	 *
+	 * @return array<int, ObjectEntity>
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	public function findLinkedTo(Schema $schema, LinkedEntityRef $link): array;
 }//end interface

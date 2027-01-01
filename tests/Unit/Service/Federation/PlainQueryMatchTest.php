@@ -21,13 +21,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Federation;
 
 use OCA\OpenRegister\Service\Federation\PlainQueryMatch;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A payload is admitted only when every condition is a plain value it carries.
- *
- * @covers \OCA\OpenRegister\Service\Federation\PlainQueryMatch
  */
+#[CoversClass(\OCA\OpenRegister\Service\Federation\PlainQueryMatch::class)]
 class PlainQueryMatchTest extends TestCase {
 
 	private PlainQueryMatch $match;
@@ -90,10 +91,10 @@ class PlainQueryMatchTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider unreadableConditions
 	 *
 	 * @param mixed $wanted The condition.
 	 */
+	#[DataProvider('unreadableConditions')]
 	public function testAConditionThatIsNotPlainAdmitsNothing(mixed $wanted): void {
 		$this->assertFalse($this->match->admits(filters: ['status' => $wanted], data: ['status' => 'open']));
 	}

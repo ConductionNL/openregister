@@ -25,17 +25,20 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Audit\HistoryEntryRedactor;
 use OCA\OpenRegister\Service\Audit\ReadableObject;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * The probe the history redactor asks of the property rules carries the record's `@self`.
- *
- * @covers \OCA\OpenRegister\Service\Audit\HistoryEntryRedactor
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Audit\ReadableObject
  */
+#[CoversClass(\OCA\OpenRegister\Service\Audit\HistoryEntryRedactor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ReadableObject::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
 class HistoryEntryRedactorRecordTest extends TestCase {
 
 	/**
@@ -63,7 +66,7 @@ class HistoryEntryRedactorRecordTest extends TestCase {
 		$object->setObject(['title' => 't', 'secret' => 's', '@self' => ['organisation' => 'org-a', 'schema' => '1']]);
 
 		$method = new ReflectionMethod(HistoryEntryRedactor::class, 'hiddenProperties');
-		$hidden = $method->invoke(new HistoryEntryRedactor($properties), new ReadableObject($object, new Schema()), []);
+		$hidden = $method->invoke(new HistoryEntryRedactor($properties, new \OCA\OpenRegister\Service\Rbac\ExplicitReveal()), new ReadableObject($object, new Schema()), []);
 
 		$this->assertSame(['secret'], $hidden);
 		$this->assertSame('org-b', $seen['@self']['organisation']);

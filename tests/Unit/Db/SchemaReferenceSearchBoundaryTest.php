@@ -27,26 +27,41 @@ use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 
-/**
- * @covers \OCA\OpenRegister\Db\SchemaMapper\SchemaReferenceSearch
- * @covers \OCA\OpenRegister\Db\SchemaMapper
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\MultiTenancyTrait
- * @uses   \OCA\OpenRegister\Db\ColumnFiltersTrait
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
- */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaReferenceSearch::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\MultiTenancyTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\ColumnFiltersTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationCheck::class)]
 class SchemaReferenceSearchBoundaryTest extends TestCase {
 	/**
 	 * A slug that is the start of another slug is not a reference to that other schema.
 	 *
 	 * @return void
 	 */
+	public function testAReferenceInANestedObjectOrItsListItemsIsFound(): void {
+		$search = new SchemaReferenceSearch(target: ['id' => '12', 'uuid' => 'u', 'slug' => 'zaak']);
+
+		$this->assertTrue($search->foundIn(properties: ['adres' => ['type' => 'object', 'properties' => ['zaak' => ['$ref' => 'zaak']]]]));
+		$this->assertTrue($search->foundIn(properties: ['zaken' => ['type' => 'array', 'items' => ['$ref' => 12]]]));
+		$this->assertFalse($search->foundIn(properties: ['adres' => ['type' => 'object', 'properties' => ['straat' => ['type' => 'string']]], 'tags' => ['items' => ['type' => 'string']]]));
+
+		$unnamed = new SchemaReferenceSearch(target: ['id' => '12', 'uuid' => 'u-unnamed', 'slug' => '']);
+		$this->assertFalse($unnamed->foundIn(properties: ['a' => ['$ref' => '#/components/schemas/zaak']]), 'a target without a slug is named by no path');
+	}
+
 	public function testASlugIsNotMatchedAsThePrefixOfALongerSlug(): void {
 		$search = new SchemaReferenceSearch(target: ['id' => '12', 'uuid' => 'u', 'slug' => 'zaak']);
 

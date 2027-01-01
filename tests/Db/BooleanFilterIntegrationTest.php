@@ -31,19 +31,21 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Db;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectInsert;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class BooleanFilterIntegrationTest extends TestCase {
 
 	/**
@@ -159,12 +161,11 @@ class BooleanFilterIntegrationTest extends TestCase {
 	 * @param array<string,mixed> $filter   The property filter.
 	 * @param string[]            $expected The names expected in schema a.
 	 *
-	 * @dataProvider filterProvider
-	 *
 	 * @return void
 	 */
+	#[DataProvider('filterProvider')]
 	public function testListPath(array $filter, array $expected): void {
-		$rows = $this->mapper->searchObjectsInRegisterSchemaTable($filter + self::OPEN, $this->register, $this->schemas[0]);
+		$rows = $this->mapper->searchObjectsInRegisterSchemaTable(new RegisterSchema($this->register, $this->schemas[0]), $filter + self::OPEN);
 
 		$this->assertSame($expected, $this->names($rows));
 	}//end testListPath()
@@ -175,10 +176,9 @@ class BooleanFilterIntegrationTest extends TestCase {
 	 * @param array<string,mixed> $filter   The property filter.
 	 * @param string[]            $expected The names expected in schema a.
 	 *
-	 * @dataProvider filterProvider
-	 *
 	 * @return void
 	 */
+	#[DataProvider('filterProvider')]
 	public function testCountPath(array $filter, array $expected): void {
 		$count = $this->mapper->countObjectsInRegisterSchemaTable($filter + self::OPEN, $this->register, $this->schemas[0]);
 
@@ -191,10 +191,9 @@ class BooleanFilterIntegrationTest extends TestCase {
 	 * @param array<string,mixed> $filter   The property filter.
 	 * @param string[]            $expected The names expected in schema a.
 	 *
-	 * @dataProvider filterProvider
-	 *
 	 * @return void
 	 */
+	#[DataProvider('filterProvider')]
 	public function testCrossTablePath(array $filter, array $expected): void {
 		$pairs = [];
 		foreach ($this->schemas as $schema) {
@@ -246,6 +245,6 @@ class BooleanFilterIntegrationTest extends TestCase {
 		$entity->setObject($data);
 		$entity->setOwner('boolean-filter-fixture');
 
-		$this->mapper->insertObjectEntity($entity, $this->register, $schema, false);
+		$this->mapper->insertObjectIn(new RegisterSchema(register: $this->register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 	}//end insert()
 }//end class

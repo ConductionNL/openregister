@@ -28,10 +28,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\GraphQL;
 use GraphQL\Type\Definition\ObjectType;
 use GraphQL\Utils\SchemaPrinter;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\GraphQL\GraphQLResolver;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
+use OCA\OpenRegister\Service\Rbac\RbacRuleChecks;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -97,6 +99,16 @@ class SchemaGeneratorGoldenTest extends TestCase {
 		$rbac = $this->createMock(PropertyRbacHandler::class);
 		$rbac->method('couldReadProperty')->willReturn(true);
 		$rbac->method('isAdmin')->willReturn(true);
+		$rbac->method('propertyAuthorizations')->willReturnCallback(
+			fn (Schema $schema): array => (new PropertyAuthorization())->all(properties: $schema->getProperties())
+		);
+
+		foreach (['mayReadOnSomeRow', 'maySummarise'] as $answer) {
+			// The real handler answers both through AggregateVisibility; a bare mock would withhold every property.
+			$rbac->method($answer)->willReturnCallback(
+				fn (Schema $schema, string $property): bool => RbacRuleChecks::aggregateVisibility(rbac: $rbac)->$answer(schema: $schema, property: $property)
+			);
+		}
 
 		return new SchemaGenerator($schemas, $session, $rbac);
 	}//end generator()

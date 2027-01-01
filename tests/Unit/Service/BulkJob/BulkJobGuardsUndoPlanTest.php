@@ -26,14 +26,15 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\BulkJobRefusedException;
 use OCA\OpenRegister\Service\BulkJob\BulkJobGuards;
 use OCA\OpenRegister\Service\BulkJob\RehearsedJob;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\BulkJob\BulkJobGuards
- * @uses   \OCA\OpenRegister\Exception\BulkJobRefusedException
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\BulkJob\RehearsedJob
- */
+#[CoversClass(\OCA\OpenRegister\Service\BulkJob\BulkJobGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\BulkJobRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\BulkJob\RehearsedJob::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class BulkJobGuardsUndoPlanTest extends TestCase
 {
     /**

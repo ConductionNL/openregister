@@ -29,7 +29,6 @@ use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Db\GdprEntity;
 use OCA\OpenRegister\Db\GdprEntityMapper;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Files\Db\Chunk;
 use OCA\OpenRegister\Exception\AnalyzeRequestRejectedException;
@@ -38,8 +37,9 @@ use OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery;
 use OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores;
-use OCA\OpenRegister\Service\Anonymisation\AnonymiserRequestInterface;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AnonymisationInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderFindInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -64,7 +64,7 @@ class EntityRecognitionHandlerBehaviourTest extends TestCase {
 
 	private SettingsServiceInterface&MockObject $settings;
 
-	private AnonymiserRequestInterface&MockObject $anonymiser;
+	private AnonymisationInterface&MockObject $anonymiser;
 
 	private LoggerInterface&MockObject $logger;
 
@@ -105,7 +105,7 @@ class EntityRecognitionHandlerBehaviourTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->settings = $this->createMock(SettingsServiceInterface::class);
-		$this->anonymiser = $this->createMock(AnonymiserRequestInterface::class);
+		$this->anonymiser = $this->createMock(AnonymisationInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->handler = new EntityRecognitionHandler(
 			stores: new EntityRecognitionStores(
@@ -116,7 +116,7 @@ class EntityRecognitionHandlerBehaviourTest extends TestCase {
 			),
 			backends: new EntityRecognitionBackends(
 				settingsService: $this->settings,
-				anonymisationBackendService: $this->anonymiser,
+				anonymiser: $this->anonymiser,
 				clientService: $this->guzzleClientService($this->calls),
 				disclosureRecorder: $this->createMock(TextDisclosureRecorder::class)
 			),
@@ -191,7 +191,7 @@ class EntityRecognitionHandlerBehaviourTest extends TestCase {
 				entityRelationMapper: $this->createMock(EntityRelationMapper::class),
 				db: $this->createMock(IDBConnection::class)
 			),
-			backends: new EntityRecognitionBackends(settingsService: $this->settings, anonymisationBackendService: $this->anonymiser),
+			backends: new EntityRecognitionBackends(settingsService: $this->settings, anonymiser: $this->anonymiser),
 			logger: $this->logger
 		);
 		$dispatch = new ReflectionMethod(EntityRecognitionHandler::class, 'detectEntities');
@@ -342,10 +342,16 @@ class EntityRecognitionHandlerBehaviourTest extends TestCase {
 	}//end testAPhoneMatchInsideAValidBsnIsDroppedButOtherPhonesStay()
 
 	public function testWithoutAValidBsnThePhoneMatchIsKept(): void {
-		$entities = $this->detect(EntityRecognitionHandler::METHOD_REGEX, 'nummer 111222334', ['SSN', 'PHONE']);
+		$entities = $this->detect(EntityRecognitionHandler::METHOD_REGEX, 'nummer 0612345678', ['SSN', 'PHONE']);
 
 		$this->assertSame(['PHONE'], $this->types($entities));
 	}//end testWithoutAValidBsnThePhoneMatchIsKept()
+
+	public function testANineDigitRunThatFailsTheElfproefIsNeitherABsnNorAPhone(): void {
+		$entities = $this->detect(EntityRecognitionHandler::METHOD_REGEX, 'nummer 111222334', ['SSN', 'PHONE']);
+
+		$this->assertSame([], $this->types($entities));
+	}//end testANineDigitRunThatFailsTheElfproefIsNeitherABsnNorAPhone()
 	/**
 	 * Store one regex e-mail hit from an object chunk, with the given container.
 	 *
@@ -385,7 +391,7 @@ class EntityRecognitionHandlerBehaviourTest extends TestCase {
 			),
 			backends: new EntityRecognitionBackends(
 				settingsService: $this->settings,
-				anonymisationBackendService: $this->anonymiser,
+				anonymiser: $this->anonymiser,
 				container: $container
 			),
 			logger: $this->logger
@@ -408,10 +414,10 @@ class EntityRecognitionHandlerBehaviourTest extends TestCase {
 		$object->setRegister('3');
 		$object->setSchema('8');
 		$object->setUuid('0b6f3c1e-1111-4222-8333-444455556666');
-		$mapper = $this->createMock(MagicMapperInterface::class);
+		$mapper = $this->createMock(ObjectReaderFindInterface::class);
 		$mapper->expects($this->once())->method('find')->with(42, null, null, false, false, false)->willReturn($object);
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(MagicMapperInterface::class)->willReturn($mapper);
+		$container->method('get')->with(ObjectReaderFindInterface::class)->willReturn($mapper);
 
 		$relation = $this->storeFromObjectChunk($container);
 

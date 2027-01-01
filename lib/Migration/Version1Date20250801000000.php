@@ -23,9 +23,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Migration;
 
 use Closure;
+use Doctrine\DBAL\Schema\Table;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
-use OCP\IDBConnection;
+use OCP\DB\Schema\ITable;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
@@ -35,20 +35,9 @@ use OCP\Migration\SimpleMigrationStep;
 class Version1Date20250801000000 extends SimpleMigrationStep {
 
 	/**
-	 * Database connection
-	 *
-	 * @var IDBConnection
+	 * The JSON file beside this migration that holds the organisation columns it adds and their unique indexes.
 	 */
-	private IDBConnection $connection;
-
-	/**
-	 * Constructor
-	 *
-	 * @param IDBConnection $connection Database connection
-	 */
-	public function __construct(IDBConnection $connection) {
-		$this->connection = $connection;
-	}//end __construct()
+	private const DATA_FILE = __DIR__ . '/organisation-ownership-columns.json';
 
 	/**
 	 * Pre-schema change operations
@@ -59,6 +48,7 @@ class Version1Date20250801000000 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function preSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		// No pre-schema changes required.
 	}//end preSchemaChange()
@@ -72,67 +62,60 @@ class Version1Date20250801000000 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		// Get schema wrapper instance from closure.
 		$schema = $schemaClosure();
 
-		// 1. Add new fields to organisations table.
-		if ($schema->hasTable('openregister_organisations') === true) {
-			$table = $schema->getTable('openregister_organisations');
+		// Add new fields and unique constraints to the organisations table.
+		if ($schema->hasTable('openregister_organisations') === false) {
+			return $schema;
+		}
 
-			// Add users field (JSON array of user IDs).
-			if ($table->hasColumn('users') === false) {
-				$table->addColumn(
-					'users',
-					Types::JSON,
-					[
-						'notnull' => false,
-						'default' => '[]',
-					]
-				);
-				$output->info(message: 'Added users column to organisations table');
-			}
-
-			// Add owner field (user ID who owns the organisation).
-			if ($table->hasColumn('owner') === false) {
-				$table->addColumn(
-					'owner',
-					Types::STRING,
-					[
-						'notnull' => false,
-						'length' => 255,
-					]
-				);
-				$output->info(message: 'Added owner column to organisations table');
-			}
-
-			// Add slug field (URL-friendly identifier).
-			if ($table->hasColumn('slug') === false) {
-				$table->addColumn(
-					'slug',
-					Types::STRING,
-					[
-						'notnull' => false,
-						'length' => 255,
-					]
-				);
-				$output->info(message: 'Added slug column to organisations table');
-			}
-
-			// Add unique constraints for uuid and slug.
-			if ($table->hasColumn('uuid') === true && $table->hasIndex('organisations_uuid_unique') === false) {
-				$table->addUniqueIndex(['uuid'], 'organisations_uuid_unique');
-				$output->info(message: 'Added unique constraint on uuid column');
-			}//end if
-
-			if ($table->hasColumn('slug') === true && $table->hasIndex('organisations_slug_unique') === false) {
-				$table->addUniqueIndex(['slug'], 'organisations_slug_unique');
-				$output->info(message: 'Added unique constraint on slug column');
-			}//end if
-		}//end if
+		$table = $schema->getTable('openregister_organisations');
+		$this->addMissingColumns(table: $table, output: $output);
+		$this->addMissingUniqueIndexes(table: $table, output: $output);
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Add the users, owner and slug columns the organisations table lacks.
+	 *
+	 * @param ITable|Table $table  The organisations table: Doctrine's Table before Nextcloud 35, ITable from 35 on, so it carries no type hint.
+	 * @param IOutput      $output Output interface.
+	 *
+	 * @return void
+	 */
+	private function addMissingColumns($table, IOutput $output): void {
+		foreach ((new MigrationData())->read(file: self::DATA_FILE)['organisation_columns'] as $name => [$type, $spec]) {
+			if ($table->hasColumn($name) === true) {
+				continue;
+			}
+
+			$table->addColumn($name, $type, $spec);
+			$output->info(message: "Added {$name} column to organisations table");
+		}
+	}//end addMissingColumns()
+
+	/**
+	 * Add the unique constraints on uuid and slug where the column exists and the index does not.
+	 *
+	 * @param ITable|Table $table  The organisations table (see addMissingColumns() for the missing type hint).
+	 * @param IOutput      $output Output interface.
+	 *
+	 * @return void
+	 */
+	private function addMissingUniqueIndexes($table, IOutput $output): void {
+		foreach ((new MigrationData())->read(file: self::DATA_FILE)['unique_indexes'] as $column => $index) {
+			if ($table->hasColumn($column) === false || $table->hasIndex($index) === true) {
+				continue;
+			}
+
+			$table->addUniqueIndex([$column], $index);
+			$output->info(message: "Added unique constraint on {$column} column");
+		}
+	}//end addMissingUniqueIndexes()
 
 	/**
 	 * Post-schema change operations
@@ -143,6 +126,7 @@ class Version1Date20250801000000 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		// No post-schema changes required.
 	}//end postSchemaChange()

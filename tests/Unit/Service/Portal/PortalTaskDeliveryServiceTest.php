@@ -25,6 +25,8 @@ use OCA\OpenRegister\Db\PortalTaskDeliveryMapper;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Service\Portal\PortalTaskDeliveryService;
 use OCP\AppFramework\Db\Entity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -33,13 +35,12 @@ use RuntimeException;
 
 /**
  * Tests for {@see PortalTaskDeliveryService} and {@see PortalTaskDelivery}.
- *
- * @covers \OCA\OpenRegister\Service\Portal\PortalTaskDeliveryService
- * @covers \OCA\OpenRegister\Db\PortalTaskDelivery
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Service\Portal\DeliveryRequest
  */
+#[CoversClass(\OCA\OpenRegister\Service\Portal\PortalTaskDeliveryService::class)]
+#[CoversClass(\OCA\OpenRegister\Db\PortalTaskDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Portal\DeliveryRequest::class)]
 class PortalTaskDeliveryServiceTest extends TestCase {
 
 	/**
@@ -162,11 +163,36 @@ class PortalTaskDeliveryServiceTest extends TestCase {
 	}//end testARecordingFailureNeverThrows()
 
 	/**
+	 * A delivery request that cannot be recorded at all leaves nothing written,
+	 * does not throw, and the task's delivery state reads as not recorded rather
+	 * than delivered. The node half (the task exists and the run suspends) is
+	 * PortalTaskNodeTest::testAFailedDeliveryRequestLeavesTheAskStanding.
+	 *
+	 * @spec openspec/specs/flow-portal-task/spec.md#scenario-a-failed-delivery-leaves-the-ask-standing-and-visible
+	 *
+	 * @return void
+	 */
+	public function testADeliveryThatCannotBeRecordedReadsAsNotDelivered(): void {
+		$this->deliveries->method('insert')->willThrowException(new RuntimeException('database gone'));
+		$this->deliveries->method('findForTask')->willReturn([]);
+
+		$rows  = $this->service->request(task: $this->task(), kind: PortalTaskDelivery::KIND_ASK, message: []);
+		$state = $this->service->stateFor(task: $this->task());
+
+		$this->assertSame([], $rows);
+		$this->assertSame(PortalTaskDelivery::STATE_NOT_RECORDED, $state['state']);
+		$this->assertNull($state['deliveredAt']);
+		$this->assertSame([], $state['channels']);
+	}//end testADeliveryThatCannotBeRecordedReadsAsNotDelivered()
+
+	/**
 	 * NO NEXTCLOUD CHANNEL, STRUCTURALLY: the seam depends on nothing that
 	 * could send a notification, a mail or a calendar entry, and its channel
 	 * vocabulary names none.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-portal-task/spec.md#scenario-no-nextcloud-channel-carries-the-ask
 	 */
 	public function testTheSeamHasNoNextcloudChannel(): void {
 		$parameters = (new ReflectionClass(PortalTaskDeliveryService::class))->getConstructor()?->getParameters() ?? [];

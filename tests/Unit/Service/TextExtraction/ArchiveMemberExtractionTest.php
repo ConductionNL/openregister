@@ -24,6 +24,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\TextExtraction;
 
 use OCA\OpenRegister\Db\EntityRelationMapper;
+use OCA\OpenRegister\Db\EntityRelation;
+use OCA\OpenRegister\Db\GdprEntity;
+use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores;
+use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService;
+use OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends;
+use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\DB\QueryBuilder\IExpressionBuilder;
+use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCA\OpenRegister\Db\GdprEntityMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -35,6 +43,8 @@ use OCA\OpenRegister\Files\Service\FileSidebarEntityStore;
 use OCA\OpenRegister\Files\Service\FileSidebarSchemaLookup;
 use OCA\OpenRegister\Files\Service\FileSidebarService;
 use OCA\OpenRegister\Files\Service\RiskLevelService;
+use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveMemberReader;
+use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveOnDisk;
 use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveTextExtractor;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlParser;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
@@ -53,6 +63,8 @@ use OCP\Files\IMimeTypeDetector;
 use OCP\Files\IRootFolder;
 use OCP\IDBConnection;
 use OCP\ITempManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ZipArchive;
@@ -60,45 +72,81 @@ use ZipArchive;
 /**
  * Archive members extracted and reported (REQ-AMS-002, REQ-AMS-003), through
  * TextExtractionService::extractFile(), the path the background job takes.
- *
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\ArchiveTextExtractor
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\ArchiveExtraction
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\ArchiveContainers
- * @covers \OCA\OpenRegister\Files\Service\TextExtractionService
- * @covers \OCA\OpenRegister\Files\Service\FileSidebarService
- * @uses   \OCA\OpenRegister\Service\File\ArchiveMemberEnumerator
- * @uses   \OCA\OpenRegister\Service\File\ArchiveListing
- * @uses   \OCA\OpenRegister\Service\File\ArchiveWalk
- * @uses   \OCA\OpenRegister\Service\File\ArchiveBounds
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\SpreadsheetExtractor
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlParser
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\WordTextReader
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionReaders
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionSources
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionStorage
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionObjects
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionAnalysis
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\SourceText
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\ChunkSource
- * @uses   \OCA\OpenRegister\Files\Service\ExtractionSource
- * @uses   \OCA\OpenRegister\Files\Db\Chunk
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Files\Service\ChunkSizing
- * @uses   \OCA\OpenRegister\Files\Service\ChunkingPlan
- * @uses   \OCA\OpenRegister\Files\Service\FileExtractionOptions
- * @uses   \OCA\OpenRegister\Files\Service\FileSidebarEntityStore
- * @uses   \OCA\OpenRegister\Files\Service\FileSidebarSchemaLookup
- * @uses   \OCA\OpenRegister\Files\Service\SourceStamp
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\ChunkOwnership
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlBody
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlFlattener
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderParser
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\OoxmlPackage
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\ArchiveTextExtractor::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\ArchiveExtraction::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\ArchiveContainers::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtractionService::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\FileSidebarService::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextSearchedMarker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ArchiveMemberEnumerator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ArchiveListing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ArchiveWalk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ArchiveBounds::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\SpreadsheetExtractor::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlParser::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\WordTextReader::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionReaders::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionSources::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionStorage::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionAnalysis::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\SourceText::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ChunkSource::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\ExtractionSource::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\Chunk::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\ChunkSizing::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\ChunkingPlan::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileExtractionOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileSidebarEntityStore::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileSidebarSchemaLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\SourceStamp::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ChunkOwnership::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlBody::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlFlattener::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderParser::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\OoxmlPackage::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\PersonRegisterRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\TextDisclosureSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\GdprEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\ChunkRelationCarryOver::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\EntityMention::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\FileSourceOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ChunkEntityScan::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\JurisdictionPatternSets::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ArchiveLevel::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ArchiveReading::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionPeople::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ArchiveMemberReader::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ArchiveOnDisk::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\DocumentChunker::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeServiceClient::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ChunkDetection::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\DetectedEntityStore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\DetectionMarker::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\OpenAnonymiserClient::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\OpenedFile::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PersonDetectionLookups::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PresidioDetector::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\RegexEntityDetector::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\RelationSource::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\RelationWriter::class)]
 class ArchiveMemberExtractionTest extends TestCase {
 
 	/**
@@ -173,9 +221,7 @@ class ArchiveMemberExtractionTest extends TestCase {
 		$logger = new NullLogger();
 		return new ArchiveTextExtractor(
 			new ArchiveMemberEnumerator($mimes, $temp, $settings, $logger),
-			new PdfExtractor($logger),
-			new SpreadsheetExtractor($logger),
-			new EmlParser($logger),
+			new ArchiveMemberReader(new PdfExtractor($logger), new SpreadsheetExtractor($logger), new EmlParser($logger)),
 			$logger
 		);
 	}//end extractor()
@@ -263,6 +309,105 @@ class ArchiveMemberExtractionTest extends TestCase {
 	}//end metadataChunk()
 
 	/**
+	 * Detection runs over each member's own chunks, and every relation it
+	 * stores names the member it was found in, against the archive file.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 */
+	public function testDetectionRunsPerMember(): void {
+		$this->extract(
+			'application/zip',
+			(string) file_get_contents(
+				$this->zip(
+					[
+						'brieven/bezwaar-2024.txt' => 'Bezwaar ingediend door jan@example.nl tegen de kapvergunning.',
+						'mail/antwoord.txt'        => 'Antwoord verstuurd aan piet@example.nl over de Lindelaan.',
+					]
+				)
+			)
+		);
+		$contentChunks = array_values(
+			array_filter($this->inserted, static fn (Chunk $chunk): bool => (($chunk->getPositionReference()['member'] ?? '') !== ''))
+		);
+		$this->assertCount(2, $contentChunks);
+
+		$relations = [];
+		$handler   = $this->recognitionHandler(relations: $relations);
+		foreach ($contentChunks as $index => $chunk) {
+			$chunk->setId(500 + $index);
+			$handler->extractFromChunk($chunk, ['method' => 'regex']);
+		}
+
+		$found = [];
+		foreach ($relations as $relation) {
+			$found[$relation->getArchiveMember()] = [$relation->getFileId(), $relation->getChunkId()];
+		}
+
+		$this->assertSame(
+			['brieven/bezwaar-2024.txt' => [77, 500], 'mail/antwoord.txt' => [77, 501]],
+			$found,
+			'each relation names its own member, on the archive file, through its own chunk'
+		);
+	}//end testDetectionRunsPerMember()
+
+	/**
+	 * A real entity recognition handler whose stored relations are collected.
+	 *
+	 * @param array<int, EntityRelation> $relations Collects the inserted relations.
+	 *
+	 * @return EntityRecognitionHandler
+	 */
+	private function recognitionHandler(array &$relations): EntityRecognitionHandler {
+		$expr = $this->createMock(IExpressionBuilder::class);
+		$expr->method('eq')->willReturn('condition');
+		$qb = $this->createMock(IQueryBuilder::class);
+		foreach (['select', 'from', 'where', 'andWhere', 'setMaxResults'] as $chained) {
+			$qb->method($chained)->willReturnSelf();
+		}
+
+		$qb->method('expr')->willReturn($expr);
+		$qb->method('createNamedParameter')->willReturn('param');
+		$db = $this->createMock(IDBConnection::class);
+		$db->method('getQueryBuilder')->willReturn($qb);
+
+		$entities = $this->createMock(GdprEntityMapper::class);
+		$entities->method('findEntitiesPublic')->willThrowException(new DoesNotExistException('none'));
+		$entities->method('insert')->willReturnCallback(
+			static function (GdprEntity $entity): GdprEntity {
+				$entity->setId(9);
+				return $entity;
+			}
+		);
+
+		$relationMapper = $this->createMock(EntityRelationMapper::class);
+		$relationMapper->method('insert')->willReturnCallback(
+			static function (EntityRelation $relation) use (&$relations): EntityRelation {
+				$relations[] = $relation;
+				return $relation;
+			}
+		);
+
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getFileSettingsOnly')->willReturn([]);
+
+		return new EntityRecognitionHandler(
+			stores: new EntityRecognitionStores(
+				chunkMapper: $this->createMock(ChunkMapper::class),
+				entityMapper: $entities,
+				entityRelationMapper: $relationMapper,
+				db: $db
+			),
+			backends: new EntityRecognitionBackends(
+				settingsService: $settings,
+				anonymiser: $this->createMock(AnonymisationBackendService::class)
+			),
+			logger: new NullLogger()
+		);
+	}//end recognitionHandler()
+
+	/**
 	 * The extraction status the sidebar returns over the stored chunks.
 	 *
 	 * @return array<string, mixed>
@@ -318,6 +463,23 @@ class ArchiveMemberExtractionTest extends TestCase {
 		$this->assertSame('completed', $this->extractionStatus()['extractionStatus']);
 	}//end testEachMemberGetsItsOwnChunks()
 
+	public function testAMemberOfOnlyControlCharactersIsNotIndexed(): void {
+		$this->extract(
+			mimeType: 'application/zip',
+			bytes: (string) file_get_contents(
+				$this->zip(
+					[
+						'leeg.txt'     => "\x01\x02\x07",
+						'notities.txt' => 'De hoorzitting is op dinsdag.',
+					]
+				)
+			)
+		);
+
+		$this->assertSame(['notities.txt'], array_keys($this->memberTexts()));
+		$this->assertSame(2, $this->metadataChunk()->getPositionReference()['archive']['members'], 'the member was read, only not indexed');
+	}//end testAMemberOfOnlyControlCharactersIsNotIndexed()
+
 	public function testAnEncryptedMemberMakesThePartialStatus(): void {
 		$this->extract(
 			mimeType: 'application/zip',
@@ -347,7 +509,7 @@ class ArchiveMemberExtractionTest extends TestCase {
 	public function testRefusedUnsupportedAndOverBoundMembersAreListed(): void {
 		$path = $this->zip(['../../config/config.php' => '<?php', 'programma.bin' => "\x00\x01", 'a.txt' => 'A.', 'b.txt' => 'B.']);
 
-		$extraction = $this->extractor()->extractPath(path: $path, bounds: new ArchiveBounds(maxMembers: 3));
+		$extraction = $this->extractor()->extractPath(archive: new ArchiveOnDisk(path: $path), bounds: new ArchiveBounds(maxMembers: 3));
 
 		$this->assertSame([['path' => 'a.txt', 'text' => 'A.']], $extraction->texts());
 		$this->assertSame(

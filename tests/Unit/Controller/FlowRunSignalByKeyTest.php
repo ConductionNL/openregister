@@ -43,23 +43,28 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Controller\FlowRunController
- * @uses \OCA\OpenRegister\Controller\Support\FlowRunRuns
- * @uses \OCA\OpenRegister\Controller\Support\FlowRunAccess
- * @uses \OCA\OpenRegister\Controller\Support\FlowRunPlatform
- * @uses \OCA\OpenRegister\Controller\Support\FlowRunControllerServices
- * @uses \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunAssignee
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunSignalService
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunnableGuard
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunSignals
- * @uses \OCA\OpenRegister\Service\Flow\RunSignal
- */
+#[CoversClass(\OCA\OpenRegister\Controller\FlowRunController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowRunRuns::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowRunAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowRunPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowRunControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunAssignee::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunSignalService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunnableGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunSignals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\RunSignal::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FlowSignalRefused::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunOutcomeSummary::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWriteOutcomes::class)]
 class FlowRunSignalByKeyTest extends TestCase {
 
 	private IRequest&MockObject $request;
@@ -104,6 +109,11 @@ class FlowRunSignalByKeyTest extends TestCase {
 		return $run;
 	}//end suspendedRun()
 
+	/**
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#scenario-an-unmatched-key-is-refused-not-held
+	 *
+	 * @return void
+	 */
 	public function testAnUnmatchedKeyIs404AndNothingIsBuffered(): void {
 		$this->mapper->method('findSuspendedByCorrelationKey')->willReturn([]);
 		$this->runner->expects(self::never())->method('signal');
@@ -111,9 +121,12 @@ class FlowRunSignalByKeyTest extends TestCase {
 		$response = $this->controller->signalByKey(key: 'vote:proposal-99');
 
 		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
-		self::assertStringContainsString('not stored', (string)$response->getData()['error']);
+		self::assertSame('No suspended run is waiting for this key. The signal was not stored.', $response->getData()['error']);
 	}//end testAnUnmatchedKeyIs404AndNothingIsBuffered()
 
+	/**
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-the-signal-node-keeps-machine-to-machine-work-and-gains-a-correlation-key
+	 */
 	public function testAnAmbiguousKeyIs409AndWakesNothing(): void {
 		$this->mapper->method('findSuspendedByCorrelationKey')->willReturn(
 			[$this->suspendedRun('run-1'), $this->suspendedRun('run-2')]
@@ -123,9 +136,17 @@ class FlowRunSignalByKeyTest extends TestCase {
 		$response = $this->controller->signalByKey(key: 'vote:proposal-42');
 
 		self::assertSame(Http::STATUS_CONFLICT, $response->getStatus());
-		self::assertStringContainsString('More than one', (string)$response->getData()['error']);
+		self::assertSame(
+			'More than one suspended run carries this key. Nothing was signalled; address the run by its uuid instead.',
+			$response->getData()['error']
+		);
 	}//end testAnAmbiguousKeyIs409AndWakesNothing()
 
+	/**
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#scenario-a-signal-addressed-by-business-key-wakes-the-right-run
+	 *
+	 * @return void
+	 */
 	public function testExactlyOneMatchIsSignalledWithThePayload(): void {
 		$run = $this->suspendedRun('run-1');
 		$this->mapper->method('findSuspendedByCorrelationKey')->willReturn([$run]);
@@ -137,6 +158,19 @@ class FlowRunSignalByKeyTest extends TestCase {
 
 		self::assertSame(Http::STATUS_OK, $response->getStatus());
 	}//end testExactlyOneMatchIsSignalledWithThePayload()
+
+	public function testARefusedSignalIsAConflictNamingTheRunsStatus(): void {
+		$run = $this->suspendedRun('run-1');
+		$this->mapper->method('findSuspendedByCorrelationKey')->willReturn([$run]);
+		$this->runner->method('signal')->willThrowException(
+			new \OCA\OpenRegister\Exception\FlowSignalRefused(reason: \OCA\OpenRegister\Exception\FlowSignalRefused::NOT_SUSPENDED, message: 'raced', runUuid: 'run-1')
+		);
+
+		$response = $this->controller->signalByKey(key: 'vote:proposal-42');
+
+		self::assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+		self::assertSame(['error' => 'Only a suspended run can be signalled; this one is ' . FlowRun::STATUS_SUSPENDED . '.'], $response->getData());
+	}//end testARefusedSignalIsAConflictNamingTheRunsStatus()
 
 	public function testTheFlowAuthorityIsTheSameAsResume(): void {
 		// The flow does not resolve for this caller: the run must be as

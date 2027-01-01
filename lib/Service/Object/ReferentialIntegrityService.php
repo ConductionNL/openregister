@@ -31,8 +31,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
+use OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\IntegrityAuditEntry;
 use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
@@ -46,9 +49,12 @@ use OCA\OpenRegister\Service\Object\DeletionGraph\DeletionGraphWalk;
 use OCA\OpenRegister\Dto\DeletionAnalysis;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use OCA\OpenRegister\Db\SqliteCatalogueReader;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Exception\HookStoppedException;
+use OCA\OpenRegister\Service\CauseFrame;
+use OCA\OpenRegister\Service\WriteCause;
 use RuntimeException;
 
 /**
@@ -67,6 +73,11 @@ use RuntimeException;
  * @SuppressWarnings(PHPMD.TooManyMethods) One integrity algorithm: relation index, graph walk, uuid and key lookups, actions.
  */
 class ReferentialIntegrityService {
+
+	/**
+	 * The row condition that leaves drafts out of the deletion walk (#4709).
+	 */
+	private const NOT_DRAFT = " AND (_status IS NULL OR _status <> '" . ObjectEntity::STATUS_DRAFT . "')";
 
 	/**
 	 * Audit action of a batch-deleted cascade target.
@@ -213,9 +224,17 @@ class ReferentialIntegrityService {
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Multiple action types require distinct handling paths
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
 	 */
 	public function applyDeletionActions(DeletionAnalysis $analysis, CascadeDeleteOrigin $origin): array {
-		return ['retained' => $this->applyInOrder(analysis: $analysis, origin: $origin)];
+		// Every write here is a consequence of the root delete: the audit names
+		// cause `cascade` and, as its run, the root object (REQ-RCN-001).
+		$retained = (new WriteCause())->runAs(
+			frame: new CauseFrame(cause: WriteCause::CASCADE, run: $origin->cascadeSource),
+			operation: fn (): array => $this->applyInOrder(analysis: $analysis, origin: $origin)
+		);
+
+		return ['retained' => $retained];
 	}//end applyDeletionActions()
 
 	/**
@@ -265,7 +284,9 @@ class ReferentialIntegrityService {
 				changed: $changed + self::triggerOf(origin: $origin),
 				userId: $origin->userId
 			);
-			$this->logIntegrityAction(entry: $entry->within(schemaId: $target['schema'] ?? null, registerId: null)->about(object: $updated));
+			$this->logIntegrityAction(
+				entry: $entry->within(schemaId: $target['schema'] ?? null, registerId: null)->about(object: $updated)->lastingUntil(until: $origin->evidenceUntil)
+			);
 		}
 	}//end applySetNullTargets()
 
@@ -289,7 +310,9 @@ class ReferentialIntegrityService {
 				changed: $changed + self::triggerOf(origin: $origin),
 				userId: $origin->userId
 			);
-			$this->logIntegrityAction(entry: $entry->within(schemaId: $target['schema'] ?? null, registerId: null)->about(object: $updated));
+			$this->logIntegrityAction(
+				entry: $entry->within(schemaId: $target['schema'] ?? null, registerId: null)->about(object: $updated)->lastingUntil(until: $origin->evidenceUntil)
+			);
 		}
 	}//end applySetDefaultTargets()
 
@@ -328,12 +351,8 @@ class ReferentialIntegrityService {
 		$reported = [];
 
 		foreach ($cascadeTargets as $target) {
-			$uuid = (string)($target['objectUuid'] ?? '');
-			if (isset($reported[$uuid]) === true) {
-				continue;
-			}
-
-			$refusal = $this->retentionRefusal(uuid: $uuid, target: $target);
+			$uuid    = (string)($target['objectUuid'] ?? '');
+			$refusal = ($reported[$uuid] ?? $this->retentionRefusal(uuid: $uuid, target: $target));
 			if ($refusal === null) {
 				$proceed[] = $target;
 				continue;
@@ -346,7 +365,7 @@ class ReferentialIntegrityService {
 	}//end partitionRetainedTargets()
 
 	/**
-	 * Why the archival obligation keeps one cascade target, or null when it may go.
+	 * Why the archival obligation or a legal hold keeps one cascade target, or null when it may go.
 	 *
 	 * A target without a uuid always goes: there is no record to keep.
 	 *
@@ -354,13 +373,15 @@ class ReferentialIntegrityService {
 	 * @param array<string, mixed> $target The cascade target.
 	 *
 	 * @return array<string, mixed>|null The refusal, or null.
+	 *
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
 	 */
 	private function retentionRefusal(string $uuid, array $target): ?array {
 		if ($uuid === '') {
 			return null;
 		}
 
-		$refusal = $this->controls->archivalGuard->cascadeRefusal(uuid: $uuid, schemaIdentifier: ($target['schema'] ?? null));
+		$refusal = $this->guardAnswer(uuid: $uuid, target: $target);
 		if ($refusal !== null) {
 			$this->logger->info(
 				message: '[ReferentialIntegrity] Kept a retained record out of a cascade',
@@ -370,6 +391,25 @@ class ReferentialIntegrityService {
 
 		return $refusal;
 	}//end retentionRefusal()
+
+	/**
+	 * Ask the retention check about one cascade target: a held target on the hold, any other on its schema.
+	 *
+	 * @param string               $uuid   The target's uuid.
+	 * @param array<string, mixed> $target The cascade target.
+	 *
+	 * @return array<string, mixed>|null The refusal, or null.
+	 *
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
+	 */
+	private function guardAnswer(string $uuid, array $target): ?array {
+		$guard = $this->controls->archivalGuard;
+		if (($target['legalHold'] ?? false) === true) {
+			return $guard->heldCascadeRefusal(uuid: $uuid, schemaIdentifier: ($target['schema'] ?? null));
+		}
+
+		return $guard->cascadeRefusal(uuid: $uuid, schemaIdentifier: ($target['schema'] ?? null));
+	}//end guardAnswer()
 
 	/**
 	 * Log a RESTRICT block event to the audit trail.
@@ -395,22 +435,42 @@ class ReferentialIntegrityService {
 	}//end logRestrictBlock()
 
 	/**
-	 * What a RESTRICT block records: how many blockers, the first blocker's schema and property, and why.
+	 * What a RESTRICT block records: how many blockers, the first blocker's schema and property, every
+	 * blocking schema with its count, and why.
 	 *
 	 * @param DeletionAnalysis $analysis The analysis containing blocker information.
 	 *
-	 * @return array{blockerCount: int, blockerSchema: mixed, blockerProperty: mixed, reason: string}
+	 * @return array{blockerCount: int, blockerSchema: mixed, blockerProperty: mixed, blockerSchemas: array<string, int>, reason: string}
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-restrict-block-with-multiple-blocking-schemas
 	 */
 	private static function restrictBlockChange(DeletionAnalysis $analysis): array {
 		return [
 			'blockerCount' => count($analysis->blockers),
 			'blockerSchema' => self::firstBlockerValue(blockers: $analysis->blockers, key: 'schema'),
 			'blockerProperty' => self::firstBlockerValue(blockers: $analysis->blockers, key: 'property'),
+			'blockerSchemas' => self::blockersPerSchema(blockers: $analysis->blockers),
 			'reason' => 'RESTRICT constraint prevents deletion',
 		];
 	}//end restrictBlockChange()
+
+	/**
+	 * How many blockers each blocking schema holds, by schema id ('unknown' for a blocker without one).
+	 *
+	 * @param array<int, array<string, mixed>> $blockers The blockers.
+	 *
+	 * @return array<string, int> Schema id to blocker count, in first-seen order.
+	 */
+	private static function blockersPerSchema(array $blockers): array {
+		$counts = [];
+		foreach ($blockers as $blocker) {
+			$schema          = (string)($blocker['schema'] ?? 'unknown');
+			$counts[$schema] = (($counts[$schema] ?? 0) + 1);
+		}
+
+		return $counts;
+	}//end blockersPerSchema()
 
 	/**
 	 * The value the first blocker holds under a key, or 'unknown'.
@@ -460,31 +520,63 @@ class ReferentialIntegrityService {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	public function cascadePropertyTable(array $property, RegisterSchema $owner): ?RegisterSchema {
+	public function cascadePropertyTable(array $property, RegisterSchema $owner): RegisterSchema|null {
 		$targetRef = $this->extractTargetRef(property: $property);
 		if ($targetRef === null) {
 			return $owner;
 		}
 
-		$this->ensureSchemaDetail();
-		$schemaId = $this->resolveSchemaRef(ref: $targetRef, allSchemas: ($this->schemaCache ?? []));
-		$schema   = ($this->schemaCache[$schemaId ?? ''] ?? null);
-		if ($schema === null) {
+		$resolved = $this->cascadeTargetSchema(targetRef: $targetRef);
+		if ($resolved === null) {
 			return null;
 		}
 
-		$ownerSchemas = array_map('strval', array_filter($owner->register->getSchemas(), 'is_scalar'));
-		$register     = ($this->schemaRegisterMap[$schemaId] ?? null);
-		if (in_array($schemaId, $ownerSchemas, true) === true) {
-			$register = $owner->register;
-		}
-
+		$register = $this->registerHoldingSchema(schemaId: $resolved['id'], owner: $owner);
 		if ($register === null) {
 			return null;
 		}
 
-		return new RegisterSchema(register: $register, schema: $schema);
+		return new RegisterSchema(register: $register, schema: $resolved['schema']);
 	}//end cascadePropertyTable()
+
+	/**
+	 * The schema a cascade property's `$ref` names, with its id.
+	 *
+	 * @param string $targetRef The property's `$ref`.
+	 *
+	 * @return array{id: string, schema: \OCA\OpenRegister\Db\Schema}|null The schema, or null when the ref does not resolve.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function cascadeTargetSchema(string $targetRef): array|null {
+		$this->ensureSchemaDetail();
+		$schemaId = ($this->resolveSchemaRef(ref: $targetRef, allSchemas: ($this->schemaCache ?? [])) ?? '');
+		$schema   = ($this->schemaCache[$schemaId] ?? null);
+		if ($schema === null) {
+			return null;
+		}
+
+		return ['id' => $schemaId, 'schema' => $schema];
+	}//end cascadeTargetSchema()
+
+	/**
+	 * The register whose table holds a schema: the owner's own register when it lists the schema.
+	 *
+	 * @param string         $schemaId The schema id.
+	 * @param RegisterSchema $owner    The register and schema of the object holding the property.
+	 *
+	 * @return Register|null The register, or null when none holds the schema.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function registerHoldingSchema(string $schemaId, RegisterSchema $owner): Register|null {
+		$ownerSchemas = array_map('strval', array_filter($owner->register->getSchemas(), 'is_scalar'));
+		if (in_array($schemaId, $ownerSchemas, true) === true) {
+			return $owner->register;
+		}
+
+		return ($this->schemaRegisterMap[$schemaId] ?? null);
+	}//end registerHoldingSchema()
 
 	/**
 	 * Build the relation index from all schemas if not already cached.
@@ -806,6 +898,22 @@ class ReferentialIntegrityService {
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function magicTableNames(): array {
+		$sqlite = new SqliteCatalogueReader(db: $this->storage->db);
+		if ($sqlite->applies() === true) {
+			return $this->withoutPrefix(names: $sqlite->tableNamesLike(pattern: '%openregister_table_%'));
+		}
+
+		return $this->informationSchemaTableNames();
+	}//end magicTableNames()
+
+	/**
+	 * The magic table names read from information_schema, without their table prefix.
+	 *
+	 * @return array<int, string> The table names.
+	 *
+	 * @spec openspec/specs/referential-integrity/spec.md
+	 */
+	private function informationSchemaTableNames(): array {
 		$stmt = $this->storage->db->prepare(
 			"SELECT table_name FROM information_schema.tables WHERE table_name LIKE '*PREFIX*openregister_table_%' "
 			. "AND table_schema = {$this->currentSchemaFunction()}"
@@ -819,7 +927,18 @@ class ReferentialIntegrityService {
 		}
 
 		return $tables;
-	}//end magicTableNames()
+	}//end informationSchemaTableNames()
+
+	/**
+	 * The table names cut at `openregister_table_`, so the database prefix is gone.
+	 *
+	 * @param array<int, string> $names Table names with their prefix.
+	 *
+	 * @return array<int, string> The names without prefix.
+	 */
+	private function withoutPrefix(array $names): array {
+		return array_map(static fn (string $name): string => (string) strstr($name, 'openregister_table_'), $names);
+	}//end withoutPrefix()
 
 	/**
 	 * The SQL function that names the current schema on this database.
@@ -845,7 +964,7 @@ class ReferentialIntegrityService {
 	 */
 	private function registersById(): array {
 		$registers = [];
-		foreach ($this->index->registerMapper->findAll(_rbac: false, _multitenancy: false) as $register) {
+		foreach ($this->index->registerMapper->findAll(_multitenancy: false) as $register) {
 			$registers[(string)$register->getId()] = $register;
 		}
 
@@ -882,7 +1001,7 @@ class ReferentialIntegrityService {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function indexRelationsForSchema(\OCA\OpenRegister\Db\Schema $schema, array $allSchemas): void {
-		foreach (($schema->getProperties() ?? []) as $propertyName => $property) {
+		foreach ($schema->getProperties() as $propertyName => $property) {
 			$this->indexRelation(
 				relation: new DeclaredRelation(
 					sourceSchemaId: (string)$schema->getId(),
@@ -1150,14 +1269,18 @@ class ReferentialIntegrityService {
 	}//end unverifiableBlocker()
 
 	/**
-	 * The objects that are not soft-deleted.
+	 * The objects that are not soft-deleted and not drafts.
+	 *
+	 * Drafts take no part in RESTRICT, CASCADE or SET_NULL (#4709).
 	 *
 	 * @param ObjectEntity[] $objects The objects.
 	 *
 	 * @return list<ObjectEntity>
 	 */
 	private static function liveObjects(array $objects): array {
-		return array_values(array_filter($objects, fn (ObjectEntity $object): bool => empty($object->getDeleted()) === true));
+		return array_values(
+			array_filter($objects, fn (ObjectEntity $object): bool => empty($object->getDeleted()) === true && $object->isDraft() === false)
+		);
 	}//end liveObjects()
 
 	/**
@@ -1213,15 +1336,27 @@ class ReferentialIntegrityService {
 	 * @param DeletionGraphStep $step The referencing object and its relation.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
 	 */
 	private static function cascadeTarget(DeletionGraphStep $step): array {
-		return [
+		$target = [
 			'objectUuid' => $step->referencing->getUuid(),
 			'register' => $step->referencing->getRegister(),
 			'schema' => $step->dep['sourceSchemaId'],
 			'property' => $step->dep['property'],
 			'chain' => $step->chain,
 		];
+
+		// The walk holds the record here; the retention check later only gets
+		// its uuid. Carry the hold along so a held record reached through a
+		// parent's delete is kept (openregister#3975 finding 2). Only a held
+		// target carries the key, so every other target keeps its shape.
+		if ($step->referencing->hasActiveLegalHold() === true) {
+			$target['legalHold'] = true;
+		}
+
+		return $target;
 	}//end cascadeTarget()
 
 	/**
@@ -1390,7 +1525,7 @@ class ReferentialIntegrityService {
 	 * @return bool|float|int|string|null The value as stored, or null when it has nothing to be cited by.
 	 */
 	private static function citedKeyValue(ObjectEntity $object, string $key): bool|float|int|string|null {
-		$value = (($object->getObject() ?? [])[$key] ?? null);
+		$value = ($object->getObject()[$key] ?? null);
 		if (is_scalar($value) === false || trim((string)$value) === '') {
 			return null;
 		}
@@ -1559,7 +1694,7 @@ class ReferentialIntegrityService {
 			return false;
 		}
 
-		$propertyValue = ($candidate->getObject() ?? [])[$reference['property']] ?? null;
+		$propertyValue = $candidate->getObject()[$reference['property']] ?? null;
 		if ($propertyValue === null) {
 			return false;
 		}
@@ -1593,9 +1728,7 @@ class ReferentialIntegrityService {
 		// Raw SQL: QueryBuilder cannot express the platform-specific JSON-array
 		// containment operators required here — `JSON_CONTAINS(... JSON_QUOTE(?))`
 		// for MariaDB and `column::jsonb @> to_jsonb(?::text)` for PostgreSQL.
-		$stmt = $this->storage->db->prepare($this->referenceSql(dep: $dep));
-		$stmt->execute([$targetUuid]);
-		$rows = $stmt->fetchAll();
+		$rows = $this->referenceRows(dep: $dep, value: $targetUuid);
 
 		$results = [];
 		foreach ($rows as $row) {
@@ -1606,15 +1739,51 @@ class ReferentialIntegrityService {
 	}//end findReferencingInMagicTable()
 
 	/**
+	 * The live, non-draft rows that hold a value (#4709).
+	 *
+	 * Drafts take no part in RESTRICT, CASCADE or SET_NULL: another user's
+	 * hidden draft must not block a delete, and a delete must not reach into
+	 * it (Ruben, 8 Dec 2026). A table that lacks the `_status` column (one the
+	 * healer could not give it, REQ-MTH-002) holds no drafts, so its rows are
+	 * read without the draft condition.
+	 *
+	 * @param array<string, mixed> $dep   The relation index entry, with a register known for its schema.
+	 * @param string               $value The cited value.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 *
+	 * @spec openspec/specs/referential-integrity/spec.md
+	 */
+	private function referenceRows(array $dep, string $value): array {
+		try {
+			$stmt = $this->storage->db->prepare($this->referenceSql(dep: $dep, statusCondition: self::NOT_DRAFT));
+			$stmt->execute([$value]);
+
+			return $stmt->fetchAll();
+		} catch (\Exception $e) {
+			$this->logger->debug(
+				message: '[ReferentialIntegrity] Draft condition not applicable to this table; reading without it',
+				context: ['sourceSchemaId' => $dep['sourceSchemaId'] ?? null, 'error' => $e->getMessage()]
+			);
+		}
+
+		$stmt = $this->storage->db->prepare($this->referenceSql(dep: $dep, statusCondition: ''));
+		$stmt->execute([$value]);
+
+		return $stmt->fetchAll();
+	}//end referenceRows()
+
+	/**
 	 * The SQL that finds the live rows of the citing schema's table whose property column holds a value.
 	 *
-	 * @param array<string, mixed> $dep The relation index entry, with a register known for its schema.
+	 * @param array<string, mixed> $dep             The relation index entry, with a register known for its schema.
+	 * @param string               $statusCondition {@see self::NOT_DRAFT}, or empty for a table without `_status`.
 	 *
 	 * @return string The SQL, with one placeholder for the value.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function referenceSql(array $dep): string {
+	private function referenceSql(array $dep, string $statusCondition = self::NOT_DRAFT): string {
 		$register = $this->schemaRegisterMap[$dep['sourceSchemaId']];
 		$schema = $this->schemaCache[$dep['sourceSchemaId']];
 		$platform = $this->storage->db->getDatabasePlatform();
@@ -1643,7 +1812,8 @@ class ReferentialIntegrityService {
 			$holdsValue = self::jsonArrayHolds(column: $quotedCol, isPostgres: $isPostgres);
 		}
 
-		$liveRow = self::liveRowCondition(isPostgres: $isPostgres);
+		$liveRow = self::liveRowCondition(isPostgres: $isPostgres) . $statusCondition;
+
 		return "SELECT _uuid, _register, _schema, _deleted, {$quotedCol} AS _prop FROM {$quotedTable} WHERE {$liveRow} AND {$holdsValue} LIMIT 100";
 	}//end referenceSql()
 
@@ -1863,24 +2033,33 @@ class ReferentialIntegrityService {
 	 * @return ObjectEntity|null
 	 */
 	private function findIntegrityAuditObject(string $objectUuid): ?ObjectEntity {
-		try {
-			$found = $this->storage->objectEntityMapper->findAcrossAllSources(
-				identifier: $objectUuid,
-				includeDeleted: true,
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (\Throwable $e) {
-			return null;
-		}
-
-		$object = ($found['object'] ?? null);
+		$object = ($this->integrityAuditLookup(objectUuid: $objectUuid)['object'] ?? null);
 		if ($object instanceof ObjectEntity) {
 			return $object;
 		}
 
 		return null;
 	}//end findIntegrityAuditObject()
+
+	/**
+	 * Look an object up across every source, deleted ones included, without
+	 * RBAC or multitenancy; an empty result when the lookup fails.
+	 *
+	 * @param string $objectUuid The object's uuid.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function integrityAuditLookup(string $objectUuid): array {
+		try {
+			return $this->storage->objectEntityMapper->findAcross(
+				find: new MagicIdentifierFind(identifier: $objectUuid, includeDeleted: true),
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (\Throwable $e) {
+			return [];
+		}
+	}//end integrityAuditLookup()
 
 	/**
 	 * Apply SET_NULL action: clear the reference in the dependent object.
@@ -1946,9 +2125,8 @@ class ReferentialIntegrityService {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function rewriteDependent(array $target, \Closure $rewrite): ObjectEntity {
-		$context = $this->storage->objectEntityMapper->findAcrossAllSources(
-			identifier: $target['objectUuid'],
-			includeDeleted: false,
+		$context = $this->storage->objectEntityMapper->findAcross(
+			find: new MagicIdentifierFind(identifier: $target['objectUuid']),
 			_rbac: false,
 			_multitenancy: false
 		);
@@ -2004,7 +2182,7 @@ class ReferentialIntegrityService {
 	 *
 	 * PERF: the previous implementation fed every target through
 	 * MagicMapper::deleteObjects(), which runs a full cross-magic-table scan
-	 * (findAcrossAllSources) PER UUID, and wrote one single-row audit INSERT per
+	 * (findAcross) PER UUID, and wrote one single-row audit INSERT per
 	 * target. For N cascade targets that is ~N cross-table scans + N INSERTs
 	 * inside the delete transaction. This method mirrors the legacy-cascade
 	 * batch path (DeleteObject::cascadeDeleteObjects): ONE batched cross-table
@@ -2035,13 +2213,26 @@ class ReferentialIntegrityService {
 		$run->deleted = $deleted;
 		$this->writeBatchCascadeAuditTrails(run: $run);
 
-		$fallbackTargets = array_values(
-			array_filter($cascadeTargets, static fn (array $target): bool => isset($run->handled[$target['objectUuid']]) === false)
-		);
+		$fallbackTargets = $this->unhandledTargets(cascadeTargets: $cascadeTargets, handled: $run->handled);
 		if (empty($fallbackTargets) === false) {
 			$this->applyPerObjectCascadeDelete(cascadeTargets: $fallbackTargets, origin: $origin);
 		}
 	}//end applyBatchCascadeDelete()
+
+	/**
+	 * The cascade targets the batch path did not handle, in order; they fall
+	 * back to the per-object path.
+	 *
+	 * @param array<int, array<string, mixed>> $cascadeTargets The cascade targets.
+	 * @param array<string, mixed>             $handled        The uuids the batch handled, as keys.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function unhandledTargets(array $cascadeTargets, array $handled): array {
+		return array_values(
+			array_filter($cascadeTargets, static fn (array $target): bool => isset($handled[$target['objectUuid']]) === false)
+		);
+	}//end unhandledTargets()
 
 	/**
 	 * The live cascade targets, found in one batched cross-table lookup; none when it fails.
@@ -2058,7 +2249,7 @@ class ReferentialIntegrityService {
 	private function resolveCascadeTargets(array $cascadeTargets): array {
 		$uuids = array_values(array_unique(array_map(static fn (array $target): string => (string) $target['objectUuid'], $cascadeTargets)));
 		try {
-			return $this->storage->objectEntityMapper->findStoredAcrossAllMagicTables(uuids: $uuids, includeDeleted: false);
+			return $this->storage->objectEntityMapper->findStoredAcrossAllMagicTables(uuids: $uuids);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				message: '[ReferentialIntegrity] Batched cascade lookup failed; falling back to per-object deletes',
@@ -2067,7 +2258,7 @@ class ReferentialIntegrityService {
 		}
 
 		return [];
-	}//end applyBatchCascadeDelete()
+	}//end resolveCascadeTargets()
 
 	/**
 	 * Soft-delete a batch of resolved cascade targets.
@@ -2195,9 +2386,7 @@ class ReferentialIntegrityService {
 	 */
 	private function cascadeAuditRow(ObjectEntity $entity, array $cascadeContext): mixed {
 		try {
-			return $this->controls->auditTrailMapper->buildEntry(
-				change: new AuditedChange(old: $entity, new: null, action: self::CASCADE_DELETE, cascadeContext: $cascadeContext)
-			);
+			return $this->controls->auditTrailMapper->buildEntry(change: $this->cascadeDeleteChange(entity: $entity, cascadeContext: $cascadeContext));
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				message: '[ReferentialIntegrity] Could not build cascade audit row',
@@ -2207,6 +2396,24 @@ class ReferentialIntegrityService {
 
 		return null;
 	}//end cascadeAuditRow()
+
+	/**
+	 * The audited change of a cascade delete: the entity gone, with the
+	 * cascade context as its details.
+	 *
+	 * @param ObjectEntity         $entity         The deleted entity.
+	 * @param array<string, mixed> $cascadeContext What triggered the cascade.
+	 *
+	 * @return AuditedChange
+	 */
+	private function cascadeDeleteChange(ObjectEntity $entity, array $cascadeContext): AuditedChange {
+		return new AuditedChange(
+			old: $entity,
+			new: null,
+			action: self::CASCADE_DELETE,
+			details: new AuditedChangeDetails(cascadeContext: $cascadeContext)
+		);
+	}//end cascadeDeleteChange()
 
 	/**
 	 * Insert the cascade audit rows in one statement; a failure is logged, never thrown.

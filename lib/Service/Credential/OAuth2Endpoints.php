@@ -61,6 +61,7 @@ class OAuth2Endpoints implements OAuth2EndpointsInterface {
 	 *
 	 * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-a-relay-forwards-a-code-and-never-exchanges-it
 	 */
+	#[\Override]
 	public function callbackUrl(): string {
 		return $this->urlGenerator->linkToRouteAbsolute('openregister.credentialOauth2.callback');
 	}//end callbackUrl()
@@ -72,6 +73,7 @@ class OAuth2Endpoints implements OAuth2EndpointsInterface {
 	 *
 	 * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-bluesky-is-its-own-client-and-mastodon-registers-per-instance
 	 */
+	#[\Override]
 	public function clientMetadataUrl(): string {
 		return $this->urlGenerator->linkToRouteAbsolute('openregister.credentialOauth2.clientMetadata');
 	}//end clientMetadataUrl()
@@ -83,6 +85,7 @@ class OAuth2Endpoints implements OAuth2EndpointsInterface {
 	 *
 	 * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-bluesky-is-its-own-client-and-mastodon-registers-per-instance
 	 */
+	#[\Override]
 	public function instanceUrl(): string {
 		return $this->urlGenerator->getAbsoluteURL('/');
 	}//end instanceUrl()
@@ -96,6 +99,7 @@ class OAuth2Endpoints implements OAuth2EndpointsInterface {
 	 *
 	 * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-the-callback-exchanges-the-code-and-mints-a-token-set-credential
 	 */
+	#[\Override]
 	public function safeReturnUrl(string $candidate): string {
 		// The app's own page: Connected accounts is in its user settings dialog.
 		$fallback = $this->urlGenerator->linkToRouteAbsolute('openregister.dashboard.page');
@@ -115,13 +119,13 @@ class OAuth2Endpoints implements OAuth2EndpointsInterface {
 	 *
 	 * @return string|null The path, or null when the candidate is empty or leaves the instance.
 	 */
-	private function localPath(string $candidate): ?string {
+	private function localPath(string $candidate): string|null {
 		if ($candidate === '') {
 			return null;
 		}
 
 		$parts = parse_url($candidate);
-		if (is_array($parts) === false || isset($parts['host']) === true || isset($parts['scheme']) === true) {
+		if (self::isRelativeReference(parts: $parts) === false) {
 			return null;
 		}
 
@@ -132,4 +136,15 @@ class OAuth2Endpoints implements OAuth2EndpointsInterface {
 
 		return $path;
 	}//end localPath()
+
+	/**
+	 * Whether parsed URL parts name neither a scheme nor a host.
+	 *
+	 * @param mixed $parts What parse_url() returned.
+	 *
+	 * @return bool True for a reference on this instance.
+	 */
+	private static function isRelativeReference(mixed $parts): bool {
+		return is_array($parts) === true && isset($parts['host']) === false && isset($parts['scheme']) === false;
+	}//end isRelativeReference()
 }//end class

@@ -23,18 +23,13 @@
 
 namespace OCA\OpenRegister\Db;
 
-use OCA\OpenRegister\Db\MagicMapper\StatisticsScope;
+use OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions;
+use OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCA\OpenRegister\Event\RegisterCreatedEvent;
 use OCA\OpenRegister\Event\RegisterDeletedEvent;
 use OCA\OpenRegister\Event\RegisterUpdatedEvent;
-use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Service\Rbac\GrantDeclaration;
-use OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators;
-use OCA\OpenRegister\Service\Rbac\DenyResolverInterface;
-use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
-use OCA\OpenRegister\Service\Rbac\RbacChecks;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -44,7 +39,7 @@ use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\Uid\Uuid;
+use OCP\AppFramework\Db\DoesNotExistException;
 
 /**
  * RegisterMapper handles database operations for Register entities
@@ -64,18 +59,13 @@ use Symfony\Component\Uid\Uuid;
  *
  * @link https://OpenRegister.app
  *
- * @method Register insert(Entity $entity)
- * @method Register update(Entity $entity)
  * @method Register insertOrUpdate(Entity $entity)
- * @method Register delete(Entity $entity)
- * @method Register find(int|string $id, bool $_rbac=true, bool $_multitenancy=true)
  * @method Register findEntity(IQueryBuilder $query)
  * @method list<Register> findEntities(IQueryBuilder $query)
  *
  * @template-extends QBMapper<Register>
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
 class RegisterMapper extends QBMapper implements RegisterMapperInterface {
@@ -94,6 +84,16 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 * @var integer
 	 */
 	private const MAX_IN_LIST_SIZE = 1000;
+
+	/**
+	 * Logged at debug level when findMultiple() leaves out an id that does not resolve to one register.
+	 */
+	private const SKIP_UNRESOLVED = '[RegisterMapper] findMultiple skips a register id that does not resolve';
+
+	/**
+	 * Logged as a warning when findMultiple() leaves out an id after a database error.
+	 */
+	private const SKIP_DB_ERROR = '[RegisterMapper] findMultiple skips a register after a database error';
 
 	/**
 	 * Schema mapper instance
@@ -169,9 +169,29 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 * Prevents redundant DB queries when the same register is looked up
 	 * multiple times within one request.
 	 *
-	 * @var array<string, Register>
+	 * Keyed on identifier and the multi-tenancy flag only; the same map
+	 * SchemaMapper uses, see RequestIdentityMap.
+	 *
+	 * @var RequestIdentityMap
 	 */
-	private array $findCache = [];
+	private RequestIdentityMap $findCache;
+
+	/**
+	 * Request-scoped map of schema id to the ids of the registers that list it.
+	 *
+	 * Built on first use from one read of every register; dropped when this
+	 * mapper writes a register.
+	 *
+	 * @var array<string, list<int>>|null
+	 */
+	private ?array $registersBySchema = null;
+
+	/**
+	 * The cross-request lookup cache and the miss diagnostics, built on first use.
+	 *
+	 * @var RegisterIdentifierLookup|null
+	 */
+	private ?RegisterIdentifierLookup $identifierLookup = null;
 
 	/**
 	 * Constructor
@@ -215,11 +235,23 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 		$this->eventDispatcher = $services->eventDispatcher;
 		$this->container = $services->container;
 		$this->logger = $services->logger;
+		$this->storeTenancy(tenancy: $tenancy);
+		$this->appConfig = $appConfig;
+		$this->findCache = new RequestIdentityMap();
+	}//end __construct()
+
+	/**
+	 * Keep the tenancy services the organisation and RBAC filters read, for the constructor.
+	 *
+	 * @param TenancyServices $tenancy The organisation mapper, user session and group manager.
+	 *
+	 * @return void
+	 */
+	private function storeTenancy(TenancyServices $tenancy): void {
 		$this->organisationMapper = $tenancy->organisationMapper;
 		$this->userSession = $tenancy->userSession;
 		$this->groupManager = $tenancy->groupManager;
-		$this->appConfig = $appConfig;
-	}//end __construct()
+	}//end storeTenancy()
 
 	/**
 	 * Find a register by its ID, with optional extension for statistics
@@ -238,27 +270,75 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 *
 	 * @spec openspec/specs/register-slug-resolution/spec.md
 	 */
+	#[\Override]
 	public function find(
 		string|int $id,
 		bool $_rbac = true,
 		bool $_multitenancy = true,
 	): Register {
-		// Request-scoped cache, keyed by identifier and both flags.
-		$cacheSuffix = $this->findCacheSuffix(_rbac: $_rbac, _multitenancy: $_multitenancy);
-		$cacheKey = strtolower((string)$id) . $cacheSuffix;
-		if (isset($this->findCache[$cacheKey]) === true) {
-			return $this->findCache[$cacheKey];
+		// Request-scoped cache, keyed by identifier and the multi-tenancy flag.
+		// The RBAC flag is not part of the key: it does not change the row loaded.
+		$cached = $this->findCache->get(identifier: $id, multitenancy: $_multitenancy);
+		if ($cached instanceof Register) {
+			return $cached;
 		}
 
-		$register = $this->findFiltered(
-			lookup: new RegisterLookup(id: $id, rbac: $_rbac, multitenancy: $_multitenancy)
-		);
-
-		$this->findCache[$cacheKey] = $register;
-		$this->cacheRegisterByIdentifiers(register: $register, cacheSuffix: $cacheSuffix);
+		$lookup   = new RegisterLookup(id: $id, rbac: $_rbac, multitenancy: $_multitenancy);
+		$register = $this->findFiltered(lookup: $lookup);
+		$this->rememberFound(lookup: $lookup, register: $register);
 
 		return $register;
 	}//end find()
+
+	/**
+	 * Remember a register find() loaded, under every identifier it answers to.
+	 *
+	 * BUG-DB-10: a null uuid or slug is skipped by the map.
+	 *
+	 * @param RegisterLookup $lookup   The identifier asked for and the multi-tenancy flag.
+	 * @param Register       $register The register loaded for it.
+	 *
+	 * @return void
+	 */
+	private function rememberFound(RegisterLookup $lookup, Register $register): void {
+		$this->findCache->remember(
+			entity: $register,
+			multitenancy: $lookup->multitenancy,
+			identifiers: [$lookup->id, $register->getId(), $register->getUuid(), $register->getSlug()]
+		);
+	}//end rememberFound()
+
+	/**
+	 * Load the registers with the given ids in one query, for find() without the organisation filter.
+	 *
+	 * Each one is remembered under its id only, for find($id, _multitenancy:
+	 * false): the same entity find() would have loaded by that id.
+	 * A uuid or slug lookup still runs its own query.
+	 *
+	 * @param array<int, int|string> $ids The ids.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-search-across-every-table-loads-its-registers-and-schemas-in-one-query-each
+	 */
+	#[\Override]
+	public function preloadUnfiltered(array $ids): void {
+		$missing = $this->findCache->idsNotHeldUnfiltered(ids: $ids);
+		if (count($missing) < 2) {
+			return;
+		}
+
+		foreach (array_chunk($missing, self::MAX_IN_LIST_SIZE) as $chunk) {
+			$qb = $this->db->getQueryBuilder();
+			$qb->select('*')
+				->from('openregister_registers')
+				->where($qb->expr()->in('id', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_INT_ARRAY)));
+
+			foreach ($this->findEntities(query: $qb) as $register) {
+				$this->findCache->remember(entity: $register, multitenancy: false, identifiers: [$register->getId()]);
+			}
+		}
+	}//end preloadUnfiltered()
 
 	/**
 	 * Run one uncached register lookup through the organisation filter.
@@ -277,198 +357,88 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException Never in practice; findEntity() declares it.
 	 */
 	private function findFiltered(RegisterLookup $lookup): Register {
-		$this->logger->info(
-			message: '[RegisterMapper] Searching for register',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'identifier' => $lookup->id,
-				'rbac' => $lookup->rbac,
-				'multi' => $lookup->multitenancy,
-			]
-		);
+		$diagnostics = new RegisterMissDiagnostics(db: $this->db, logger: $this->logger, findEntity: $this->findEntity(...));
+		$diagnostics->logSearch(lookup: $lookup);
 
-		$qb = $this->buildFindByIdentifierQuery(id: $lookup->id);
-		$existsBeforeFilter = $this->probeRegisterBeforeFilters(qb: $qb, id: $lookup->id);
-
-		$this->applyOrganisationFilter(
-			qb: $qb,
-			columnName: 'organisation',
-			allowNullOrg: true,
-			multiTenancyEnabled: $lookup->multitenancy
-		);
-
-		// Deterministic slug/uuid resolution: env churn can leave several rows
-		// sharing a slug, which would make findEntity() raise
-		// MultipleObjectsReturnedException (a 500 fleet-wide). The oldest
-		// (lowest-id) register wins; `openregister:registers:dedupe` merges
-		// the duplicates.
-		$qb->orderBy('id', 'ASC');
-		$qb->setMaxResults(1);
-
-		try {
-			return $this->findEntity(query: $qb);
-		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
-			// `existsBeforeFilter` separates "no such row" from "the row matched
-			// and then a filter removed it": a bad identifier versus a scoping bug.
-			// Only the scoping bug is an error. A register that does not exist is an
-			// ordinary miss: callers such as ExternalIntegrationRouter probe several
-			// spellings of a register slug and catch this exception, and the probe
-			// above has already logged the absence at warning level, so this line is
-			// debug to avoid reporting the same miss twice.
-			if ($existsBeforeFilter === false) {
-				$this->logger->debug(
-					message: '[RegisterMapper] Register does not exist',
-					context: [
-						'file' => __FILE__,
-						'line' => __LINE__,
-						'identifier' => $lookup->id,
-						'existsBeforeFilter' => $existsBeforeFilter,
-						'multiEnabled' => $lookup->multitenancy,
-						'rbacEnabled' => $lookup->rbac,
-						'error' => $e->getMessage(),
-					]
-				);
-
-				throw $e;
+		// One column per query, so an index can serve each; the next arm is
+		// asked only when this one finds nothing (IdentifierArms).
+		foreach (IdentifierArms::of(id: $lookup->id) as $arm) {
+			$query    = $this->filteredArmQuery(qb: $diagnostics->identifierQuery(id: $lookup->id, arm: $arm), lookup: $lookup);
+			$register = $this->identifierLookup()->lookupRegister(qb: $query);
+			if ($register !== null) {
+				return $register;
 			}
+		}
 
-			$this->logger->error(
-				message: '[RegisterMapper] Register not found after filters',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'identifier' => $lookup->id,
-					'existsBeforeFilter' => $existsBeforeFilter,
-					'multiEnabled' => $lookup->multitenancy,
-					'rbacEnabled' => $lookup->rbac,
-					'error' => $e->getMessage(),
-				]
-			);
-
-			throw $e;
-		}//end try
+		$diagnostics->reportMiss(lookup: $lookup, e: null);
 	}//end findFiltered()
 
 	/**
-	 * The find-cache key suffix for a pair of filter flags, such as `:1:0`.
+	 * The query for one arm of a lookup, through the organisation filter.
 	 *
-	 * @param bool $_rbac         Whether RBAC applies.
-	 * @param bool $_multitenancy Whether multitenancy applies.
+	 * Deterministic slug/uuid resolution: env churn can leave several rows
+	 * sharing a slug, which would make findEntity() raise
+	 * MultipleObjectsReturnedException (a 500 fleet-wide). The oldest
+	 * (lowest-id) register wins; `openregister:registers:dedupe` merges
+	 * the duplicates.
 	 *
-	 * @return string The suffix.
+	 * @param IQueryBuilder  $qb     The unfiltered query of one identifier arm.
+	 * @param RegisterLookup $lookup The identifier and filter flags.
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flags are the cache key.
-	 *
-	 * @spec openspec/specs/register-slug-resolution/spec.md
+	 * @return IQueryBuilder The filtered query, capped to the oldest row.
 	 */
-	private function findCacheSuffix(bool $_rbac, bool $_multitenancy): string {
-		return ':' . (int)$_rbac . ':' . (int)$_multitenancy;
-	}//end findCacheSuffix()
+	private function filteredArmQuery(IQueryBuilder $qb, RegisterLookup $lookup): IQueryBuilder {
+		$this->applyOrganisationScope(
+			qb: $qb,
+			options: new OrganisationFilterOptions(
+				columnName: 'organisation',
+				allowNullOrg: true,
+				multiTenancyEnabled: $lookup->multitenancy
+			)
+		);
+		$qb->orderBy('id', 'ASC');
+		$qb->setMaxResults(1);
+
+		return $qb;
+	}//end filteredArmQuery()
 
 	/**
-	 * Cache a found register under its id, uuid and slug, so a later lookup by
-	 * any of them is answered without a query.
+	 * The cross-request lookup cache and the miss diagnostics of this mapper.
 	 *
-	 * @param Register $register    The found register.
-	 * @param string   $cacheSuffix The flag suffix of the lookup.
+	 * @return RegisterIdentifierLookup
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) fromContainer() is the named constructor of the cache.
+	 */
+	private function identifierLookup(): RegisterIdentifierLookup {
+		$this->identifierLookup ??= new RegisterIdentifierLookup(
+			newCache: fn (): MagicCatalogueCache => MagicCatalogueCache::fromContainer(container: $this->container, appConfig: $this->appConfig),
+			findEntity: $this->findEntity(...)
+		);
+
+		return $this->identifierLookup;
+	}//end identifierLookup()
+
+	/**
+	 * The save-time rules a register is checked against.
+	 *
+	 * @return RegisterWriteRules
+	 */
+	private function writeRules(): RegisterWriteRules {
+		return new RegisterWriteRules(db: $this->db, eventDispatcher: $this->eventDispatcher);
+	}//end writeRules()
+
+	/**
+	 * Drop every register answer kept across requests, on every node.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/register-slug-resolution/spec.md
 	 */
-	private function cacheRegisterByIdentifiers(Register $register, string $cacheSuffix): void {
-		$this->findCache[(string)$register->getId() . $cacheSuffix] = $register;
-
-		// BUG-DB-10: guard against a null uuid before strtolower().
-		$registerUuid = $register->getUuid();
-		if ($registerUuid !== null) {
-			$this->findCache[strtolower($registerUuid) . $cacheSuffix] = $register;
-		}
-
-		if ($register->getSlug() !== null) {
-			$this->findCache[strtolower($register->getSlug()) . $cacheSuffix] = $register;
-		}
-	}//end cacheRegisterByIdentifiers()
-
-	/**
-	 * A query for the register whose uuid, slug (case-insensitive) or, for a
-	 * numeric identifier, id matches. The id comparison is left out for a
-	 * non-numeric identifier because PostgreSQL types it strictly.
-	 *
-	 * @param int|string $id The identifier.
-	 *
-	 * @return IQueryBuilder The query, without filters.
-	 *
-	 * @spec openspec/specs/register-slug-resolution/spec.md
-	 */
-	private function buildFindByIdentifierQuery(string|int $id): IQueryBuilder {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from('openregister_registers');
-
-		$orConditions = $qb->expr()->orX(
-			$qb->expr()->eq('uuid', $qb->createNamedParameter($id, IQueryBuilder::PARAM_STR)),
-			$qb->expr()->eq(
-				$qb->func()->lower('slug'),
-				$qb->createNamedParameter(strtolower((string)$id), IQueryBuilder::PARAM_STR)
-			)
-		);
-
-		if (is_numeric($id) === true) {
-			$orConditions->add($qb->expr()->eq('id', $qb->createNamedParameter((int)$id, IQueryBuilder::PARAM_INT)));
-		}
-
-		$qb->where($orConditions);
-
-		return $qb;
-	}//end buildFindByIdentifierQuery()
-
-	/**
-	 * Whether the register exists before the organisation filter, for the
-	 * not-found diagnostics. The probe is capped to one row in id order, so
-	 * duplicate slugs cannot raise MultipleObjectsReturnedException out of it.
-	 *
-	 * @param IQueryBuilder $qb The unfiltered lookup query; it is cloned, not changed.
-	 * @param int|string    $id The identifier, for the log.
-	 *
-	 * @return bool Whether a row matched.
-	 *
-	 * @spec openspec/specs/register-slug-resolution/spec.md
-	 */
-	private function probeRegisterBeforeFilters(IQueryBuilder $qb, string|int $id): bool {
-		$qbBeforeFilter = clone $qb;
-		$qbBeforeFilter->orderBy('id', 'ASC');
-		$qbBeforeFilter->setMaxResults(1);
-		try {
-			$testResult = $this->findEntity(query: $qbBeforeFilter);
-		} catch (\OCP\AppFramework\Db\DoesNotExistException|\OCP\AppFramework\Db\MultipleObjectsReturnedException $e) {
-			// The exception class is recorded in `cause` rather than hedged in
-			// prose: absence and duplication have different fixes (learniq#620).
-			$this->logger->warning(
-				message: '[RegisterMapper] Register not resolvable before filters',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'identifier' => $id,
-					'cause' => $e::class,
-				]
-			);
-			return false;
-		}//end try
-
-		$this->logger->debug(
-			message: '[RegisterMapper] Register exists before filters',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'identifier' => $id,
-				'registerId' => $testResult->getId(),
-				'organisation' => $testResult->getOrganisation(),
-			]
-		);
-		return true;
-	}//end probeRegisterBeforeFilters()
+	private function bumpLookups(): void {
+		$this->registersBySchema = null;
+		$this->findCache->forgetAll();
+		$this->identifierLookup()->cache()->bump();
+	}//end bumpLookups()
 
 	/**
 	 * Clear the request-scoped find cache for a specific register
@@ -483,15 +453,42 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function clearFindCache(int $registerId): void {
-		// Find every cache key whose value points at this register ID and unset.
-		foreach (array_keys($this->findCache) as $key) {
-			$cached = $this->findCache[$key];
-			if ($cached instanceof Register && $cached->getId() === $registerId) {
-				unset($this->findCache[$key]);
-			}
-		}
+		// Drop every key that points at this register.
+		$this->findCache->forget(entityId: $registerId);
+		$this->identifierLookup()->cache()->bump();
 	}//end clearFindCache()
+
+	/**
+	 * Every register an identifier could resolve to, across all organisations.
+	 *
+	 * A superset of what ImportHandler's register lookup matches (`find()` with
+	 * the slug lower-cased: uuid, `LOWER(slug)`, numeric id). The uuid is
+	 * compared case-insensitively too, so an upper-cased uuid cannot miss here
+	 * and hit in the importer. No RBAC and no organisation filter: the caller
+	 * judges each row.
+	 *
+	 * @param string $identifier A uuid, slug (any case) or numeric id.
+	 * @param int    $limit      Maximum number of rows.
+	 *
+	 * @return list<Register> The matching registers.
+	 *
+	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
+	 */
+	#[\Override]
+	public function findAllByIdentifier(string $identifier, int $limit = 100): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from('openregister_registers')
+			->where($this->identifierLookup()->identifierConditions(qb: $qb, identifier: $identifier))
+			->setMaxResults($limit);
+
+		return array_map(
+			static fn (array $row): Register => (new Register())->fromRow($row),
+			$this->identifierLookup()->rows(qb: $qb)
+		);
+	}//end findAllByIdentifier()
 
 	/**
 	 * Finds multiple registers by id
@@ -512,34 +509,55 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Flags control security filtering behavior
 	 */
+	#[\Override]
 	public function findMultiple(array $ids, bool $_rbac = true, bool $_multitenancy = true): array {
 		$result = [];
 		foreach ($ids as $id) {
-			try {
-				$result[] = $this->find(id: $id, _rbac: $_rbac, _multitenancy: $_multitenancy);
-			} catch (\OCP\AppFramework\Db\DoesNotExistException|\OCP\AppFramework\Db\MultipleObjectsReturnedException $e) {
-				// Ids that do not resolve to exactly one register are left out of the result.
-				$this->logger->debug(
-					message: '[RegisterMapper] findMultiple skips a register id that does not resolve',
-					context: [
-						'id' => $id,
-						'exception' => $e->getMessage(),
-					]
-				);
-			} catch (\OCP\DB\Exception $e) {
-				// A database error drops this id from the result rather than failing the whole batch.
-				$this->logger->warning(
-					message: '[RegisterMapper] findMultiple skips a register after a database error',
-					context: [
-						'id' => $id,
-						'exception' => $e->getMessage(),
-					]
-				);
+			$register = $this->findOrSkip(lookup: new RegisterLookup(id: $id, rbac: $_rbac, multitenancy: $_multitenancy));
+			if ($register !== null) {
+				$result[] = $register;
 			}
 		}
 
 		return $result;
 	}//end findMultiple()
+
+	/**
+	 * Find one register of a batch, or null when it is to be left out of the batch.
+	 *
+	 * Ids that do not resolve to exactly one register are left out (logged at
+	 * debug level); a database error drops that id rather than failing the whole
+	 * batch (logged as a warning).
+	 *
+	 * @param RegisterLookup $lookup The id and filter flags.
+	 *
+	 * @return Register|null The register, or null when it is skipped.
+	 */
+	private function findOrSkip(RegisterLookup $lookup): ?Register {
+		try {
+			return $this->find(id: $lookup->id, _rbac: $lookup->rbac, _multitenancy: $lookup->multitenancy);
+		} catch (\OCP\AppFramework\Db\DoesNotExistException|\OCP\AppFramework\Db\MultipleObjectsReturnedException $e) {
+			// Ids that do not resolve to exactly one register are left out of the result.
+			$this->logger->debug(message: self::SKIP_UNRESOLVED, context: self::skipContext(lookup: $lookup, error: $e));
+		} catch (\OCP\DB\Exception $e) {
+			// A database error drops this id from the result rather than failing the whole batch.
+			$this->logger->warning(message: self::SKIP_DB_ERROR, context: self::skipContext(lookup: $lookup, error: $e));
+		}
+
+		return null;
+	}//end findOrSkip()
+
+	/**
+	 * The log context for an id findMultiple() leaves out.
+	 *
+	 * @param RegisterLookup $lookup The id that was skipped.
+	 * @param \Throwable     $error  Why it was skipped.
+	 *
+	 * @return array{id: int|string, exception: string}
+	 */
+	private static function skipContext(RegisterLookup $lookup, \Throwable $error): array {
+		return ['id' => $lookup->id, 'exception' => $error->getMessage()];
+	}//end skipContext()
 
 	/**
 	 * Find multiple registers by IDs using a single optimized query
@@ -553,6 +571,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 *
 	 * @psalm-return array<Entity&Register>
 	 */
+	#[\Override]
 	public function findMultipleOptimized(array $ids): array {
 		if ($ids === []) {
 			return [];
@@ -564,62 +583,95 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 		// Nextcloud's QueryBuilder). Registers are fewer than schemas today, but
 		// this list is caller-supplied and unbounded.
 		foreach (array_chunk($ids, self::MAX_IN_LIST_SIZE) as $chunk) {
-			$qb = $this->db->getQueryBuilder();
-			$qb->select('*')
-				->from('openregister_registers')
-				->where(
-					$qb->expr()->in('id', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_INT_ARRAY))
-				);
-
-			$result = $qb->executeQuery();
-
-			while (($row = $result->fetch()) !== false) {
-				$register = new Register();
-				$register = $register->fromRow($row);
-				$registers[$row['id']] = $register;
-			}
-
-			$result->closeCursor();
+			$registers = array_replace($registers, $this->registersOfChunk(ids: $chunk));
 		}
 
 		return $registers;
 	}//end findMultipleOptimized()
 
 	/**
-	 * Find all registers, files: with optional extension for statistics
+	 * The registers with these ids, by id, each remembered in the find cache.
 	 *
-	 * @param int|null $limit The limit of the results
-	 * @param int|null $offset The offset of the results
-	 * @param array|null $filters The filters to apply
-	 * @param array|null $searchConditions Array of search conditions
-	 * @param array|null $searchParams Array of search parameters
-	 * @param bool $_rbac Whether to apply RBAC permission checks (default: true)
-	 * @param bool $_multitenancy Whether to apply multi-tenancy filtering (default: true)
+	 * The unfiltered row is what find($id, _multitenancy: false) loads, so a later
+	 * lookup of this id in the same request needs no query of its own.
+	 *
+	 * @param array $ids At most MAX_IN_LIST_SIZE register ids.
+	 *
+	 * @return array<int|string, Register> The registers, keyed by their id.
+	 */
+	private function registersOfChunk(array $ids): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from('openregister_registers')
+			->where($qb->expr()->in('id', $qb->createNamedParameter($ids, IQueryBuilder::PARAM_INT_ARRAY)));
+
+		$registers = [];
+		foreach ($this->identifierLookup()->rows(qb: $qb) as $row) {
+			$register = (new Register())->fromRow($row);
+			$registers[$row['id']] = $register;
+			$this->findCache->remember(entity: $register, multitenancy: false, identifiers: [$register->getId()]);
+		}
+
+		return $registers;
+	}//end registersOfChunk()
+
+	/**
+	 * Find all registers, optionally narrowed by column filters.
+	 *
+	 * A page, raw search conditions or search parameters go through {@see self::findListed()}.
+	 *
+	 * @param array|null $filters       The column filters to apply.
+	 * @param bool       $_multitenancy Whether to apply multi-tenancy filtering (default: true).
 	 *
 	 * @return Register[]
 	 *
 	 * @psalm-return                                list<\OCA\OpenRegister\Db\Register>
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Flags control security filtering behavior
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag controls the organisation filter.
+	 *
+	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md
 	 */
-	public function findAll(
-		int|null $limit = null,
-		int|null $offset = null,
-		array|null $filters = [],
-		array|null $searchConditions = [],
-		array|null $searchParams = [],
-		bool $_rbac = true,
-		bool $_multitenancy = true,
-	): array {
-		// Verify RBAC permission to read registers if RBAC is enabled.
-		if ($_rbac === true) {
-			// $this->verifyRbacPermission('read', 'register');
+	#[\Override]
+	public function findAll(array|null $filters=[], bool $_multitenancy=true): array {
+		return $this->findListed(
+			listing: new RegisterListing(
+				query: new ListQuery(limit: ListQuery::UNBOUNDED, offset: 0, filters: ($filters ?? [])),
+				multitenancy: $_multitenancy
+			)
+		);
+	}//end findAll()
+
+	/**
+	 * Find one page of registers, as a listing describes it.
+	 *
+	 * Every row, unfiltered, is read once per request (the save path asks it per
+	 * object); any narrower listing runs its own query.
+	 *
+	 * @param RegisterListing $listing The page, column filters, raw search conditions and organisation filter.
+	 *
+	 * @return Register[]
+	 *
+	 * @psalm-return list<\OCA\OpenRegister\Db\Register>
+	 *
+	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md
+	 */
+	#[\Override]
+	public function findListed(RegisterListing $listing): array {
+		$everyRow   = $listing->asksEveryRow();
+		$remembered = (new RegisterRememberedList(findCache: $this->findCache))->forListing(listing: $listing);
+		if ($remembered !== null) {
+			return $remembered;
 		}
 
-		$qb = $this->listedQuery(query: new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: ($offset ?? 0), filters: ($filters ?? [])));
-		$this->applySearchConditions(qb: $qb, searchConditions: $searchConditions, searchParams: $searchParams);
+		$qb = $this->listedQuery(query: $listing->query);
+		$listing->applySearchConditions(qb: $qb);
 
-		return $this->findInTenancy(qb: $qb, multitenancy: $_multitenancy);
-	}//end findAll()
+		$registers = $this->findInTenancy(qb: $qb, multitenancy: $listing->multitenancy);
+		if ($everyRow === true) {
+			$this->findCache->rememberAll(multitenancy: $listing->multitenancy, entities: $registers);
+		}
+
+		return $registers;
+	}//end findListed()
 
 	/**
 	 * The register list query for one page of column-filtered rows.
@@ -653,50 +705,31 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 * @psalm-return list<\OCA\OpenRegister\Db\Register>
 	 */
 	private function findInTenancy(IQueryBuilder $qb, bool $multitenancy): array {
-		$this->applyOrganisationFilter(
+		$this->applyOrganisationScope(
 			qb: $qb,
-			columnName: 'organisation',
-			allowNullOrg: true,
-			multiTenancyEnabled: $multitenancy
+			options: new OrganisationFilterOptions(
+				columnName: 'organisation',
+				allowNullOrg: true,
+				multiTenancyEnabled: $multitenancy
+			)
 		);
 
 		return $this->findEntities(query: $qb);
 	}//end findInTenancy()
 
 	/**
-	 * OR the raw search conditions into the query and bind their parameters.
-	 *
-	 * Nothing is added, and no parameter is bound, when there are no conditions.
-	 *
-	 * @param IQueryBuilder $qb               The query to add the conditions to.
-	 * @param array|null    $searchConditions SQL fragments, joined with OR.
-	 * @param array|null    $searchParams     Parameter name to value for those fragments.
-	 *
-	 * @return void
-	 */
-	private function applySearchConditions(IQueryBuilder $qb, array|null $searchConditions, array|null $searchParams): void {
-		if (empty($searchConditions) === true) {
-			return;
-		}
-
-		$qb->andWhere('(' . implode(' OR ', $searchConditions) . ')');
-		foreach ($searchParams ?? [] as $param => $value) {
-			$qb->setParameter($param, $value);
-		}
-	}//end applySearchConditions()
-
-	/**
 	 * Insert a new entity
 	 *
 	 * Includes RBAC permission check and auto-sets organisation from active session.
 	 *
-	 * @param Entity $entity The entity to insert
+	 * @param Register $entity The register to insert
 	 *
-	 * @return Entity The inserted entity
+	 * @return Register The inserted register
 	 *
 	 * @throws \Exception If RBAC permission check fails
 	 * @psalm-suppress LessSpecificImplementedReturnType - Register is more specific than Entity
 	 */
+	#[\Override]
 	public function insert(Entity $entity): Entity {
 		// Verify RBAC permission to create registers.
 		$this->verifyRbacPermission(action: 'create', entityType: 'register');
@@ -705,8 +738,10 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 
 		// Auto-set owner from current user session.
 		$this->setOwnerOnCreate(entity: $entity);
+		(new RegisterActionStepGuard(container: $this->container))->assertAuthors(register: $entity, stored: null);
 
 		$entity = parent::insert(entity: $entity);
+		$this->bumpLookups();
 
 		// Dispatch creation event.
 		$this->eventDispatcher->dispatchTyped(new RegisterCreatedEvent(register: $entity));
@@ -715,169 +750,19 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	}//end insert()
 
 	/**
-	 * Ensures that a register object has a UUID and a slug.
-	 *
-	 * @param Register $register The register object to clean
-	 *
-	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v4 is standard Symfony UID pattern
-	 */
-	private function cleanObject(Register $register): void {
-		// Check if UUID is set, if not, generate a new one.
-		if ($register->getUuid() === null) {
-			$register->setUuid((string)Uuid::v4());
-		}
-
-		// Ensure the object has a slug.
-		if (empty($register->getSlug()) === true) {
-			$register->setSlug($this->slugFromTitle(title: $register->getTitle()));
-		}
-
-		$this->applyVersionAndSourceDefaults(register: $register);
-
-		$this->validateAuthorizationDeny(register: $register);
-	}//end cleanObject()
-
-	/**
-	 * A slug from a register title: lowercased, anything but a-z, 0-9 and dashes
-	 * turned into a dash, runs of dashes collapsed, and no dash at either end.
-	 *
-	 * @param string|null $title The title, or null for the word "register".
-	 *
-	 * @return string
-	 */
-	private function slugFromTitle(string|null $title): string {
-		// Convert to lowercase and replace spaces with dashes.
-		$slug = strtolower(trim($title ?? 'register'));
-		// Assuming title is used for slug.
-		// Remove special characters.
-		$slug = preg_replace('/[^a-z0-9-]/', '-', $slug);
-		// Remove multiple dashes.
-		$slug = preg_replace('/-+/', '-', $slug);
-		// Remove leading/trailing dashes.
-		return trim($slug, '-');
-	}//end slugFromTitle()
-
-	/**
-	 * Give a register without a version 0.0.1, and one without a source 'internal'.
-	 *
-	 * @param Register $register The register.
-	 *
-	 * @return void
-	 */
-	private function applyVersionAndSourceDefaults(Register $register): void {
-		// Ensure the object has a version.
-		if ($register->getVersion() === null) {
-			$register->setVersion('0.0.1');
-		}
-
-		// Ensure the object has a source set to 'internal' by default.
-		if ($register->getSource() === null || $register->getSource() === '') {
-			$register->setSource('internal');
-		}
-	}//end applyVersionAndSourceDefaults()
-
-	/**
-	 * Refuse an authorization block whose deny contradicts its own grants.
-	 *
-	 * The register is where `manage` lives, so this is the level the
-	 * orphaned-administration refusal actually bites at: a register whose
-	 * `manage` verb has been denied to the last principal holding it can no
-	 * longer have its own access rules edited, and is recoverable only from the
-	 * database.
-	 *
-	 * @param Register $register Register to validate.
-	 *
-	 * @return void
-	 *
-	 * @throws \OCA\OpenRegister\Exception\AuthorizationBlockException When the block contradicts itself.
-	 *
-	 * @spec openspec/specs/rbac-scopes/spec.md
-	 */
-	private function validateAuthorizationDeny(Register $register): void {
-		$authorization = $register->getAuthorization();
-		$roleDefinitions = $this->roleDefinitionsOf(register: $register);
-
-		if ($this->isEmptyAuthorization(authorization: $authorization) === true && $roleDefinitions === null) {
-			return;
-		}
-
-		$subject = $this->authorizationSubject(register: $register);
-
-		// The catalogue check runs FIRST, and it is the only one that reads the
-		// register's ROLE definitions: a role's `actions` array is where an
-		// unknown verb used to survive longest. It matched nothing, so it
-		// granted nothing, and the role read as correctly configured in every
-		// screen that showed it.
-		AccessDeclarationValidators::permissionCatalogue(eventDispatcher: $this->eventDispatcher)->assertGrantable(
-			declaration: new GrantDeclaration(authorization: $authorization, roleDefinitions: $roleDefinitions, subject: $subject)
-		);
-
-		if ($this->isEmptyAuthorization(authorization: $authorization) === true) {
-			return;
-		}
-
-		RbacChecks::metadataConditions(db: $this->db)->assertRegisterSavable(register: $register, subject: $subject);
-		RbacChecks::unknownRuleKeys(db: $this->db)->assertRegisterSavable(register: $register, subject: $subject);
-
-		AccessDeclarationValidators::denyValidator()->assertStorable(
-			authorization: $authorization,
-			subject: $subject
-		);
-	}//end validateAuthorizationDeny()
-
-	/**
-	 * The role definitions the register's configuration declares, or null when it declares none.
-	 *
-	 * @param Register $register The register.
-	 *
-	 * @return mixed The `roles` entry of the configuration, or null.
-	 */
-	private function roleDefinitionsOf(Register $register): mixed {
-		$configuration = $register->getConfiguration();
-		if (is_array($configuration) === true) {
-			return ($configuration['roles'] ?? null);
-		}
-
-		return null;
-	}//end roleDefinitionsOf()
-
-	/**
-	 * Whether an authorization block is missing: not an array, or an empty one.
-	 *
-	 * @param mixed $authorization The block as stored.
-	 *
-	 * @return bool
-	 */
-	private function isEmptyAuthorization(mixed $authorization): bool {
-		return is_array($authorization) === false || $authorization === [];
-	}//end isEmptyAuthorization()
-
-	/**
-	 * How a refusal names the register: by slug, else title, else empty.
-	 *
-	 * @param Register $register The register.
-	 *
-	 * @return string
-	 */
-	private function authorizationSubject(Register $register): string {
-		return sprintf('the register "%s"', (string)($register->getSlug() ?? $register->getTitle() ?? ''));
-	}//end authorizationSubject()
-
-	/**
 	 * Create a new register from an array of data
 	 *
 	 * @param array $object The data to create the register from
 	 *
 	 * @return Register The created register
 	 */
+	#[\Override]
 	public function createFromArray(array $object): Register {
 		$register = new Register();
 		$register->hydrate(object: $object);
 
 		// Clean the register object to ensure UUID, slug, and version are set.
-		$this->cleanObject(register: $register);
+		$this->writeRules()->clean(register: $register);
 
 		$register = $this->insert(entity: $register);
 
@@ -887,31 +772,29 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	/**
 	 * Update an entity
 	 *
-	 * @param Entity $entity The entity to update
+	 * @param Register $entity The register to update
 	 *
-	 * @return Entity The updated entity
+	 * @return Register The updated register
 	 *
 	 * @psalm-suppress LessSpecificImplementedReturnType - Register is more specific than Entity
 	 *
 	 * @spec openspec/specs/activity-provider/spec.md#requirement-a-register-save-that-changes-nothing-publishes-nothing
 	 */
+	#[\Override]
 	public function update(Entity $entity): Entity {
 		// Verify RBAC permission to update registers.
 		$this->verifyRbacPermission(action: 'update', entityType: 'register');
 		// Verify entity belongs to active organisation.
 		$this->verifyOrganisationAccess(entity: $entity);
 
-		// Fetch old entity directly without organisation filter for event comparison.
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from('openregister_registers')
-			->where($qb->expr()->eq('id', $qb->createNamedParameter($entity->getId(), IQueryBuilder::PARAM_INT)));
-		$oldSchema = $this->findEntity(query: $qb);
+		$oldSchema = $this->storedRegister(id: $entity->getId());
 
 		// Clean the register object to ensure UUID, slug, and version are set.
-		$this->cleanObject(register: $entity);
+		$this->writeRules()->clean(register: $entity);
+		(new RegisterActionStepGuard(container: $this->container))->assertAuthors(register: $entity, stored: $oldSchema);
 
 		$entity = parent::update(entity: $entity);
+		$this->bumpLookups();
 
 		// Dispatch the update event only when the register actually changed. An
 		// app re-importing its unchanged register (setup wizard, example data)
@@ -924,6 +807,24 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	}//end update()
 
 	/**
+	 * The register row as stored, read without the organisation filter, for the update event.
+	 *
+	 * @param mixed $id The register id.
+	 *
+	 * @return Register The stored register.
+	 *
+	 * @throws DoesNotExistException When no row has this id.
+	 */
+	private function storedRegister(mixed $id): Register {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from('openregister_registers')
+			->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)));
+
+		return $this->findEntity(query: $qb);
+	}//end storedRegister()
+
+	/**
 	 * Update an existing register from an array of data
 	 *
 	 * @param int $id The ID of the register to update
@@ -931,6 +832,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 *
 	 * @return Register The updated register
 	 */
+	#[\Override]
 	public function updateFromArray(int $id, array $object): Register {
 		// Disable multitenancy filtering for update operations.
 		// When updating by ID, we want to find the register regardless of organisation.
@@ -946,7 +848,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 		$register->hydrate(object: $object);
 
 		// Clean the register object to ensure UUID, extend: slug, files: and version are set.
-		$this->cleanObject(register: $register);
+		$this->writeRules()->clean(register: $register);
 
 		$register = $this->update(entity: $register);
 
@@ -962,26 +864,18 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 *
 	 * @return Register The deleted register
 	 */
+	#[\Override]
 	public function delete(Entity $entity): Register {
 		// Verify RBAC permission to delete registers.
 		$this->verifyRbacPermission(action: 'delete', entityType: 'register');
 		// Verify entity belongs to active organisation.
 		$this->verifyOrganisationAccess(entity: $entity);
 
-		// Check for attached objects before deleting.
-		$registerId = $entity->id;
-		if (method_exists($entity, 'getId') === true) {
-			$registerId = $entity->getId();
-		}
-
-		$objectEntityMapper = $this->container->get(MagicMapperInterface::class);
-		$stats = $objectEntityMapper->getStatistics(scope: new StatisticsScope(registerId: $registerId));
-		if (($stats['total'] ?? 0) > 0) {
-			throw new ValidationException(message: 'Cannot delete register: objects are still attached.');
-		}
+		(new RegisterDeleteGuard(container: $this->container))->assertNoObjectsAttached(entity: $entity);
 
 		// Proceed with deletion if no objects are attached.
 		$result = parent::delete(entity: $entity);
+		$this->bumpLookups();
 
 		// Dispatch deletion event.
 		$this->eventDispatcher->dispatchTyped(
@@ -990,6 +884,27 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 
 		return $result;
 	}//end delete()
+
+	/**
+	 * The schemas linked to a register the caller already holds.
+	 *
+	 * Same answer as getSchemasByRegisterId() without reading the register again:
+	 * for callers that loaded it through findAll() or find() with the same access
+	 * rules (the dashboard reads every register in its answer this way).
+	 *
+	 * @param Register $register The register.
+	 * @param bool $_rbac Whether to apply RBAC permission checks to the schemas.
+	 *
+	 * @return Schema[] The linked schemas that could be loaded, in the register's order.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Flag controls security filtering behavior
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
+	 */
+	#[\Override]
+	public function getSchemasOfRegister(Register $register, bool $_rbac = true): array {
+		return (new RegisterLinkedSchemas(schemaMapper: $this->schemaMapper))->find(schemaIds: $register->getSchemas(), rbac: $_rbac);
+	}//end getSchemasOfRegister()
 
 	/**
 	 * Get all schemas associated with a register
@@ -1004,6 +919,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Flags control security filtering behavior
 	 */
+	#[\Override]
 	public function getSchemasByRegisterId(
 		int $registerId,
 		bool $_rbac = true,
@@ -1015,34 +931,8 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 			_multitenancy: $_multitenancy
 		);
 
-		return $this->findLinkedSchemas(schemaIds: $register->getSchemas(), _rbac: $_rbac);
+		return (new RegisterLinkedSchemas(schemaMapper: $this->schemaMapper))->find(schemaIds: $register->getSchemas(), rbac: $_rbac);
 	}//end getSchemasByRegisterId()
-
-	/**
-	 * Fetch each schema a register links, skipping the ones that no longer exist.
-	 *
-	 * Uses $_multitenancy=false to bypass the organisation filter: the register
-	 * has already passed access checks, so schemas linked to an accessible
-	 * register can always be found.
-	 *
-	 * @param array $schemaIds The register's schema ids.
-	 * @param bool  $_rbac     Whether to apply RBAC filtering to each schema.
-	 *
-	 * @return Schema[] The schemas found, in link order.
-	 */
-	private function findLinkedSchemas(array $schemaIds, bool $_rbac): array {
-		$schemas = [];
-		foreach ($schemaIds as $schemaId) {
-			try {
-				$schemas[] = $this->schemaMapper->find(id: (int)$schemaId, _extend: [], _rbac: $_rbac, _multitenancy: false);
-			} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
-				// Schema not found, skip it (similar to RegistersController behavior).
-				continue;
-			}
-		}
-
-		return $schemas;
-	}//end findLinkedSchemas()
 
 	/**
 	 * Retrieves the ID of the first register that includes the given schema ID.
@@ -1056,6 +946,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 *
 	 * @return int|null The ID of the first matching register, files: or null if none found.
 	 */
+	#[\Override]
 	public function getFirstRegisterWithSchema(int $schemaId): ?int {
 		$matches = $this->getAllRegisterIdsWithSchema(schemaId: $schemaId);
 		return ($matches[0] ?? null);
@@ -1074,54 +965,12 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 *
 	 * @return int[] The IDs of all matching registers (empty when none found).
 	 */
+	#[\Override]
 	public function getAllRegisterIdsWithSchema(int $schemaId): array {
-		// Three platforms in production: SQLite (no REGEXP function),
-		// MariaDB / MySQL (has REGEXP), and Postgres (has SIMILAR TO
-		// but stores the `schemas` column as `json`, which doesn't
-		// even cast cleanly to text for a LIKE prefilter without an
-		// explicit `::text` cast). The intersection of "portable" and
-		// "works regardless of `schemas` column type" is "fetch every
-		// register row and decode in PHP".
-		//
-		// Registers are O(10s) per install, so the cost is trivial.
-		// The previous MySQL-only REGEXP query (with `[[:<:]]N[[:>:]]`
-		// word-boundary syntax) is replaced wholesale — see #50.
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('id', 'schemas')
-			->from('openregister_registers');
-
-		// NC's IResult (OC\DB\ResultAdapter) does not expose Doctrine's
-		// fetchAllAssociative() on every supported server (absent on NC 32) —
-		// calling it throws "undefined method". This method runs inside the
-		// PermissionHandlerInterface authorization resolver (getRegisterForSchema), whose
-		// catch re-throws as AuthorizationUnresolvableException and FAIL-CLOSES
-		// the action — so on NC 32 EVERY RBAC-checked read (find(): dashboard
-		// widgets, status-transition engine, single-object reads) is denied,
-		// even for admin. Iterate fetch() instead, matching MarkerLookupTrait.
-		$result = $qb->executeQuery();
-		$candidates = [];
-		$row = $result->fetch();
-		while ($row !== false) {
-			$candidates[] = $row;
-			$row = $result->fetch();
+		if ($this->registersBySchema === null) {
+			$this->registersBySchema = $this->identifierLookup()->registersBySchema(qb: $this->db->getQueryBuilder());
 		}
 
-		$result->closeCursor();
-		$needle = (string)$schemaId;
-		$matches = [];
-
-		foreach ($candidates as $row) {
-			$schemas = (new RegisterMapperHelper())->decodeSchemasField(raw: ($row['schemas'] ?? null));
-			foreach ($schemas as $candidate) {
-				if ((string)$candidate === $needle) {
-					$matches[] = (int)$row['id'];
-					break;
-				}
-			}
-		}
-
-		sort($matches);
-
-		return $matches;
+		return ($this->registersBySchema[(string)$schemaId] ?? []);
 	}//end getAllRegisterIdsWithSchema()
 }//end class

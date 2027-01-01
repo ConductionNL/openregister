@@ -161,9 +161,6 @@ class NotSuppliedHandler {
 	private static function rulesOf(Schema $schema): NotSuppliedRules {
 		$reasons = $schema->notSuppliedReasons();
 		$properties = $schema->getProperties();
-		if (is_array($properties) === false) {
-			$properties = [];
-		}
 
 		return new NotSuppliedRules(properties: $properties, reasons: $reasons);
 	}//end rulesOf()

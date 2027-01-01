@@ -60,6 +60,28 @@ final class StatisticsPairFilter {
 	}//end __construct()
 
 	/**
+	 * The register ids this filter can cover, or null when it covers every register.
+	 *
+	 * An int id is a list of one; an array is used as it is. Ids are compared
+	 * strictly in matches(), so a non-int entry can never match and is dropped.
+	 *
+	 * @return array<int, int>|null The register ids, or null for any register.
+	 *
+	 * @spec exclude shared statistics plumbing, not a capability of its own
+	 */
+	public function registerIds(): ?array {
+		if ($this->registerId === null) {
+			return null;
+		}
+
+		if (is_array($this->registerId) === true) {
+			return array_values(array_filter($this->registerId, 'is_int'));
+		}
+
+		return [$this->registerId];
+	}//end registerIds()
+
+	/**
 	 * Whether a pair passes the filters.
 	 *
 	 * @param array{0: int, 1: int} $ids The register id and the schema id.

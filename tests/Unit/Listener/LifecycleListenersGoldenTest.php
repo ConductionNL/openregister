@@ -63,6 +63,9 @@ use OCP\IL10N;
 use OCP\IServerContainer;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -73,66 +76,73 @@ use OCA\OpenRegister\Listener\Support\LifecycleTransitionChecks;
 use OCA\OpenRegister\Listener\Support\ApprovalChainSequences;
 use OCA\OpenRegister\Service\Lifecycle\TransitionPayload;
 
-/**
- * @covers \OCA\OpenRegister\Listener\ApprovalChainGateListener
- * @covers \OCA\OpenRegister\Listener\ChainGateRun
- * @covers \OCA\OpenRegister\Listener\LifecycleAttempt
- * @covers \OCA\OpenRegister\Listener\LifecycleCreate
- * @covers \OCA\OpenRegister\Listener\LifecycleDeclaration
- * @covers \OCA\OpenRegister\Listener\LifecycleEdit
- * @covers \OCA\OpenRegister\Listener\LifecycleEditReader
- * @covers \OCA\OpenRegister\Listener\LifecycleInitialReference
- * @covers \OCA\OpenRegister\Listener\LifecycleActionListener
- * @covers \OCA\OpenRegister\Listener\LifecycleInitialStateListener
- * @covers \OCA\OpenRegister\Listener\LifecycleValidationListener
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\TaskSequence
- * @uses   \OCA\OpenRegister\Event\AbstractPreWriteObjectEvent
- * @uses   \OCA\OpenRegister\Event\ObjectCreatingEvent
- * @uses   \OCA\OpenRegister\Event\ObjectUpdatingEvent
- * @uses   \OCA\OpenRegister\Lifecycle\GuardResult
- * @uses   \OCA\OpenRegister\Lifecycle\LifecycleGuardContext
- * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses   \OCA\OpenRegister\Service\ApprovalChainAnnotationInstaller
- * @uses   \OCA\OpenRegister\Service\Calculation\CalculationEvaluator
- * @uses   \OCA\OpenRegister\Search\Service\Search\PlaceholderResolver
- * @uses   \OCA\OpenRegister\Service\Flow\FlowExpression
- * @uses   \OCA\OpenRegister\Service\Lifecycle\KeepLifecycleStatesScope
- * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext
- * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleConditionEvaluator
- * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleGuardRegistry
- * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionResolver
- * @uses   \OCA\OpenRegister\Service\Rules\ConditionDialect
- * @uses   \OCA\OpenRegister\Service\Rules\ConditionTracer
- * @uses   \OCA\OpenRegister\Service\Rules\RuleDescriptor
- * @uses   \OCA\OpenRegister\Service\Rules\RuleTrace
- * @uses   \OCA\OpenRegister\Service\SystemOperationContext
- * @uses   \OCA\OpenRegister\Service\Task\ApprovingOutcomeSet
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Listener\Support\ApprovalChainSequences
- * @uses \OCA\OpenRegister\Listener\Support\LifecycleTransitionAccess
- * @uses \OCA\OpenRegister\Listener\Support\LifecycleTransitionChecks
- * @uses \OCA\OpenRegister\Service\Lifecycle\ConditionUser
- * @uses \OCA\OpenRegister\Service\Lifecycle\ContainerLookup
- * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleConditionReporting
- * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleRuleCaller
- * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleRuleCheck
- * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleWrite
- * @uses \OCA\OpenRegister\Service\Lifecycle\SchemaReading
- * @uses \OCA\OpenRegister\Service\Lifecycle\StateMove
- * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionAttempt
- * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionMove
- * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionPayload
- * @uses \OCA\OpenRegister\Service\Object\TransitionGate
- * @uses \OCA\OpenRegister\Service\Task\ResolvedChain
- * @uses \OCA\OpenRegister\Service\Task\SequenceAnchor
- * @uses \OCA\OpenRegister\Service\Rules\ConditionJudgement
- * @uses \OCA\OpenRegister\Service\Rules\RuleRunSubject
- * @uses \OCA\OpenRegister\Service\Rules\RuleTraceValue
- */
+#[CoversClass(\OCA\OpenRegister\Listener\ApprovalChainGateListener::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\ChainGateRun::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\LifecycleAttempt::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\LifecycleCreate::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\LifecycleDeclaration::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\LifecycleEdit::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\LifecycleEditReader::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\LifecycleInitialReference::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\LifecycleActionListener::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\LifecycleInitialStateListener::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\LifecycleValidationListener::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskSequence::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractPreWriteObjectEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Lifecycle\GuardResult::class)]
+#[UsesClass(\OCA\OpenRegister\Lifecycle\LifecycleGuardContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApprovalChainAnnotationInstaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\CalculationEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\PlaceholderResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpression::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\KeepLifecycleStatesScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleConditionEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleGuardRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ConditionDialect::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ConditionTracer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RuleDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RuleTrace::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\ApprovingOutcomeSet::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\Support\ApprovalChainSequences::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\Support\LifecycleTransitionAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\Support\LifecycleTransitionChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\ConditionUser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\ContainerLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleConditionReporting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleRuleCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleRuleCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\SchemaReading::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateMove::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionAttempt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionMove::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionPayload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\TransitionGate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\ResolvedChain::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\SequenceAnchor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ConditionJudgement::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RuleRunSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RuleTraceValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\ApprovalPositionForm::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\ChangeGateDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMarks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ConditionEvaluation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\NamedConditionEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\NamedConditionLibrary::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\NamedConditionScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpressionOperators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
 class LifecycleListenersGoldenTest extends TestCase {
 	private SchemaMapper&MockObject $schemaMapper;
 	private LoggerInterface&MockObject $logger;
@@ -157,7 +167,7 @@ class LifecycleListenersGoldenTest extends TestCase {
 			static fn (array $template, ?array $tierPositions = null): ResolvedChain => new ResolvedChain(template: $template, tierPositions: $tierPositions)
 		);
 		$this->sequenceService->method('anchorOf')->willReturnCallback(
-			static fn (string $objectUuid, ?string $requesterId, ?int $registerId = null): SequenceAnchor => new SequenceAnchor(objectUuid: $objectUuid, requesterId: $requesterId, registerId: $registerId)
+			static fn (string $objectUuid, ?string $requesterId): SequenceAnchor => new SequenceAnchor(objectUuid: $objectUuid, requesterId: $requesterId)
 		);
 		$this->references      = $this->createMock(ReferenceResolver::class);
 		$this->permission      = $this->createMock(PermissionHandler::class);
@@ -375,9 +385,8 @@ class LifecycleListenersGoldenTest extends TestCase {
 
 	/**
 	 * A schema that does not declare a usable lifecycle leaves every listener idle.
-	 *
-	 * @dataProvider idleConfigurations
 	 */
+	#[DataProvider('idleConfigurations')]
 	public function testAnUndeclaredLifecycleLeavesTheEditAlone(array $configuration): void {
 		$this->schema($configuration);
 		$this->executor->expects($this->never())->method('run');
@@ -430,9 +439,8 @@ class LifecycleListenersGoldenTest extends TestCase {
 
 	/**
 	 * The gate does not read a chain when the lifecycle field did not move to a text value or no transition allows it.
-	 *
-	 * @dataProvider editsTheGateSkips
 	 */
+	#[DataProvider('editsTheGateSkips')]
 	public function testEditsThatDoNotMoveTheStateAreSkipped(array $old, array $new): void {
 		$this->schema(
 			$this->chain(['transition' => 'submit', 'approvers' => [['role' => 'clerks', 'min' => 1]]])
@@ -713,9 +721,8 @@ class LifecycleListenersGoldenTest extends TestCase {
 
 	/**
 	 * The highest tier at or below the amount wins, the first one on a tie; it is numbered 1.
-	 *
-	 * @dataProvider highestTierAmounts
 	 */
+	#[DataProvider('highestTierAmounts')]
 	public function testTheHighestTierAtOrBelowTheAmountIsProvisioned(int $amount, ?string $role): void {
 		$this->schema($this->chain(['transition' => 'submit', 'amountField' => 'amount', 'approvers' => $this->approvers()]));
 		$captured = [];
@@ -777,9 +784,8 @@ class LifecycleListenersGoldenTest extends TestCase {
 
 	/**
 	 * A create on a schema without a lifecycle block, or without a field or an initial, stays as it came.
-	 *
-	 * @dataProvider createsLeftAlone
 	 */
+	#[DataProvider('createsLeftAlone')]
 	public function testACreateWithoutADeclaredInitialIsLeftAlone(array $configuration): void {
 		$this->schema($configuration);
 		$event = new ObjectCreatingEvent(object: $this->object(['status' => 'free']));
@@ -816,9 +822,8 @@ class LifecycleListenersGoldenTest extends TestCase {
 
 	/**
 	 * A half reference, as a map or a token, resolves nothing and reads no reference.
-	 *
-	 * @dataProvider halfReferences
 	 */
+	#[DataProvider('halfReferences')]
 	public function testAHalfReferenceResolvesNothing(mixed $initial): void {
 		$this->schema(['x-openregister-lifecycle' => ['field' => 'status', 'initial' => $initial]]);
 		$this->references->expects($this->never())->method('resolveAll');
@@ -844,9 +849,8 @@ class LifecycleListenersGoldenTest extends TestCase {
 
 	/**
 	 * A reference fills the field from the related object, on the object's own register and organisation.
-	 *
-	 * @dataProvider fullReferences
 	 */
+	#[DataProvider('fullReferences')]
 	public function testAReferenceFillsTheField(mixed $initial): void {
 		$this->schema(
 			[
@@ -980,9 +984,8 @@ class LifecycleListenersGoldenTest extends TestCase {
 
 	/**
 	 * A state that is not non-empty text is refused before any transition is read.
-	 *
-	 * @dataProvider invalidStates
 	 */
+	#[DataProvider('invalidStates')]
 	public function testAnInvalidStateValueIsRefused(mixed $value): void {
 		$this->schema($this->lifecycle());
 		$event = $this->update(['status' => 'draft'], ['status' => $value]);
@@ -1050,7 +1053,7 @@ class LifecycleListenersGoldenTest extends TestCase {
 
 		$asSystem = $this->update(['status' => 'draft'], ['status' => 'elsewhere']);
 		$this->actions->enterDeclaredState(uuid: 'obj-1');
-		SystemOperationContext::run(static fn () => $listener->handle($asSystem));
+		(new SystemOperationContext())->run(static fn () => $listener->handle($asSystem));
 		$this->assertFalse($asSystem->isPropagationStopped());
 
 		$asUser = $this->update(['status' => 'draft'], ['status' => 'elsewhere']);
@@ -1059,7 +1062,7 @@ class LifecycleListenersGoldenTest extends TestCase {
 
 		$this->actions->leaveDeclaredState(uuid: 'obj-1');
 		$undeclared = $this->update(['status' => 'draft'], ['status' => 'elsewhere']);
-		SystemOperationContext::run(static fn () => $listener->handle($undeclared));
+		(new SystemOperationContext())->run(static fn () => $listener->handle($undeclared));
 		$this->assertTrue($undeclared->isPropagationStopped());
 	}//end testADeclaredStateWriteSkipsTheCheckOnlyAsTheSystem()
 
@@ -1171,9 +1174,8 @@ class LifecycleListenersGoldenTest extends TestCase {
 
 	/**
 	 * An unchanged state on a self-loop, and a number that equals a declared target, run no actions and open no approval.
-	 *
-	 * @dataProvider editsThatLookLikeATransition
 	 */
+	#[DataProvider('editsThatLookLikeATransition')]
 	public function testOnlyAChangeToTextIsATransition(array $old, array $new): void {
 		$this->schema(
 			$this->lifecycle(

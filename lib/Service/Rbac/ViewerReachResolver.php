@@ -23,7 +23,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Rbac;
 
 use OCA\OpenRegister\Exception\ViewAlertRecipientException;
-use OCA\OpenRegister\Service\View\ViewAlert;
+use OCA\OpenRegister\Kernel\Contracts\Core\ReachedView;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReachInterface;
 use OCP\IUserManager;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -44,7 +46,7 @@ use Throwable;
  *
  * @spec openspec/specs/saved-search-views/spec.md
  */
-class ViewerReachResolver implements ViewerReachResolverInterface, ViewerReachCheckInterface {
+class ViewerReachResolver implements ViewerReachResolverInterface, ViewerReachCheckInterface, ViewerReachInterface {
 
 	/**
 	 * The stateless resolver that reads a view's own share block, made on first use.
@@ -54,11 +56,18 @@ class ViewerReachResolver implements ViewerReachResolverInterface, ViewerReachCh
 	private ?ViewShareResolver $shares = null;
 
 	/**
+	 * Who an alert may name, built on first use.
+	 *
+	 * @var AlertRecipientReach|null
+	 */
+	private ?AlertRecipientReach $recipients = null;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param CallerContext     $caller      Who is signed in, their groups, and whether they administer the instance.
-	 * @param LoggerInterface   $logger      Where an unreadable membership is noted.
-	 * @param IUserManager|null $userManager Which users exist, for user shares; without it no user share is accepted.
+	 * @param CallerContext              $caller      Who is signed in, their groups, and whether they administer the instance.
+	 * @param LoggerInterface            $logger      Where an unreadable membership is noted.
+	 * @param IUserManager|null          $userManager Which users exist, for user shares; without it no user share is accepted.
 	 */
 	public function __construct(
 		private readonly CallerContext $caller,
@@ -85,6 +94,7 @@ class ViewerReachResolver implements ViewerReachResolverInterface, ViewerReachCh
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function shareFindings(mixed $sharedWith): array {
 		return $this->shares()->validateShares(
 			sharedWith: $sharedWith,
@@ -106,6 +116,7 @@ class ViewerReachResolver implements ViewerReachResolverInterface, ViewerReachCh
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function currentUid(): string {
 		$user = $this->caller->userSession->getUser();
 		if ($user === null) {
@@ -128,6 +139,7 @@ class ViewerReachResolver implements ViewerReachResolverInterface, ViewerReachCh
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function reachOf(string $userId): ViewerReach {
 		$groups = [];
 		$isAdmin = false;
@@ -160,6 +172,7 @@ class ViewerReachResolver implements ViewerReachResolverInterface, ViewerReachCh
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function reaches(array $view, ViewerReach $reach): bool {
 		if ($reach->isAdmin === true) {
 			return true;
@@ -167,6 +180,22 @@ class ViewerReachResolver implements ViewerReachResolverInterface, ViewerReachCh
 
 		return $this->shares()->accessOf(view: $view, reach: $reach) !== null;
 	}//end reaches()
+
+	/**
+	 * The access a caller holds on one view: owner, edit or read, or null when
+	 * the view does not reach them through ownership, a share or being public.
+	 *
+	 * @param array<string, mixed> $view  The serialised view.
+	 * @param ViewerReach          $reach The caller's reach.
+	 *
+	 * @return string|null The access.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md
+	 */
+	#[\Override]
+	public function accessOf(array $view, ViewerReach $reach): ?string {
+		return $this->shares()->accessOf(view: $view, reach: $reach);
+	}//end accessOf()
 
 	/**
 	 * The fields of an update this caller may NOT make to one view.
@@ -184,6 +213,7 @@ class ViewerReachResolver implements ViewerReachResolverInterface, ViewerReachCh
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function refusedFields(ReachedView $reached, array $update): array {
 		// An owner or an administrator may change everything: no difference
 		// to compute.
@@ -217,186 +247,37 @@ class ViewerReachResolver implements ViewerReachResolverInterface, ViewerReachCh
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function assertMayNameRecipients(ReachedView $reached, array $data): void {
-		$refused = $this->refusedOnSave(reached: $reached, data: $data);
+		$refused = $this->alertRecipients()->refusedOnSave(reached: $reached, data: $data);
 		if ($refused !== []) {
 			throw new ViewAlertRecipientException(recipients: $refused);
 		}
 	}//end assertMayNameRecipients()
 
 	/**
-	 * The recipients a save may not leave on the view's alert.
+	 * Whether a recipient reads a view.
 	 *
-	 * @param ReachedView          $reached The stored view and the caller's reach.
-	 * @param array<string, mixed> $data    The request body.
+	 * @param array<string, mixed> $view      The view as stored or as it would be saved.
+	 * @param string               $recipient A group id, or `user:<uid>`.
 	 *
-	 * @return array<int, string> The refused recipients.
-	 */
-	private function refusedOnSave(ReachedView $reached, array $data): array {
-		$view     = $reached->view;
-		$previous = array_values(array_filter((array)($view['alert']['recipients'] ?? []), 'is_string'));
-		$saved    = array_merge($view, array_intersect_key($data, ['isPublic' => true, 'sharedWith' => true]));
-		$refused  = $this->refusedRecipients(
-			reached: new ReachedView(view: $saved, reach: $reached->reach),
-			change: new AlertRecipientChange(alert: ViewAlert::declaredIn(body: $data), previous: $previous)
-		);
-
-		// 🔴 A SAVE THAT NARROWS REACH RE-JUDGES THE RECIPIENTS ALREADY STORED.
-		// Stored recipients are exempt from the "may this caller add them" test,
-		// and an update with no `alert` key declares none, so un-publishing a
-		// view or removing a share left a recipient who could no longer read it.
-		// A stored recipient who read the view as stored but would not read it as
-		// saved is refused here, so the owner removes them in the same request
-		// rather than leaving them on an alert about a view they cannot open.
-		foreach ($previous as $recipient) {
-			if ($this->recipientReads(view: $view, recipient: $recipient) === true
-				&& $this->recipientReads(view: $saved, recipient: $recipient) === false
-			) {
-				$refused[] = $recipient;
-			}
-		}
-
-		return array_values(array_unique($refused));
-	}//end refusedOnSave()
-
-	/**
-	 * The alert recipients this caller may not add to one view.
-	 *
-	 * An alert tells its recipients the view's name and count, so a recipient
-	 * must be someone the view already reaches. The owner and an administrator
-	 * may add any user or group the view reaches; a write member may add only
-	 * themselves. Recipients already on the stored alert are not judged again,
-	 * so a member can change the threshold of an alert the owner set up.
-	 *
-	 * @param ReachedView          $reached The view as it will be saved (owner, isPublic, sharedWith) and the caller's reach.
-	 * @param AlertRecipientChange $change  The declared alert (null when the body carries none) and the recipients on the stored alert.
-	 *
-	 * @return array<int, string> The refused recipients, empty when the alert may be saved.
+	 * @return bool
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
-	public function refusedRecipients(ReachedView $reached, AlertRecipientChange $change): array {
-		$declared = ($change->alert['recipients'] ?? []);
-		if (is_array($declared) === false) {
-			return [];
-		}
-
-		$refused = $this->refusedAmong(recipients: self::newRecipients(declared: $declared, previous: $change->previous), reached: $reached);
-
-		return array_values(array_unique($refused));
-	}//end refusedRecipients()
-
-	/**
-	 * The declared recipients that are strings and not already on the stored alert, in order.
-	 *
-	 * @param array<int, mixed>  $declared The declared recipients.
-	 * @param array<int, string> $previous The recipients on the stored alert.
-	 *
-	 * @return array<int, string> The recipients to judge.
-	 */
-	private static function newRecipients(array $declared, array $previous): array {
-		$new = [];
-		foreach ($declared as $recipient) {
-			if (is_string($recipient) === true && in_array($recipient, $previous, true) === false) {
-				$new[] = $recipient;
-			}
-		}
-
-		return $new;
-	}//end newRecipients()
-
-	/**
-	 * The recipients this caller may not add: for the owner or an administrator those the view
-	 * does not reach, for anyone else everybody but themselves.
-	 *
-	 * @param array<int, string> $recipients The recipients to judge.
-	 * @param ReachedView        $reached    The view as it will be saved and the caller's reach.
-	 *
-	 * @return array<int, string> The refused recipients.
-	 */
-	private function refusedAmong(array $recipients, ReachedView $reached): array {
-		if ($this->shares()->mayAdministerAs(view: $reached->view, reach: $reached->reach) === true) {
-			return array_filter(
-				$recipients,
-				fn (string $recipient): bool => $this->recipientReads(view: $reached->view, recipient: $recipient) === false
-			);
-		}
-
-		$self = ViewAlert::USER_PREFIX.$reached->reach->userId;
-
-		return array_filter($recipients, static fn (string $recipient): bool => $recipient !== $self);
-	}//end refusedAmong()
-
-	/**
-	 * Whether a recipient, a `user:<uid>` or a group id, may read the view.
-	 *
-	 * @param array<string, mixed> $view      The view.
-	 * @param string               $recipient The recipient.
-	 *
-	 * @return bool True when the view reaches every person the recipient names.
-	 *
-	 * @spec openspec/specs/saved-search-views/spec.md
-	 */
+	#[\Override]
 	public function recipientReads(array $view, string $recipient): bool {
-		if (str_starts_with($recipient, ViewAlert::USER_PREFIX) === false) {
-			// A group reads the view when the view is shared with it or public.
-			return $this->shares()->accessOf(view: $view, reach: new ViewerReach(userId: '', groups: [$recipient], isAdmin: false)) !== null;
-		}
-
-		$uid = substr($recipient, strlen(ViewAlert::USER_PREFIX));
-		if ($uid === '') {
-			return false;
-		}
-
-		return $this->userReads(view: $view, uid: $uid);
+		return $this->alertRecipients()->recipientReads(view: $view, recipient: $recipient);
 	}//end recipientReads()
 
 	/**
-	 * Whether one user may read the view: an administrator always, anyone else through the view's shares.
+	 * The rules on who an alert may name, for this resolver's caller context.
 	 *
-	 * A membership that cannot be read refuses the user.
+	 * @return AlertRecipientReach
 	 *
-	 * @param array<string, mixed> $view The view.
-	 * @param string               $uid  The user.
-	 *
-	 * @return bool True when the view reaches the user.
+	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
-	private function userReads(array $view, string $uid): bool {
-		try {
-			if ($this->caller->groupManager->isAdmin($uid) === true) {
-				return true;
-			}
-
-			$groups = $this->shareGroupsOf(view: $view, uid: $uid);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'[ViewerReachResolver] Could not read the groups of alert recipient {uid}; refusing it: {error}',
-				['uid' => $uid, 'error' => $e->getMessage()]
-			);
-
-			return false;
-		}
-
-		return $this->shares()->accessOf(view: $view, reach: new ViewerReach(userId: $uid, groups: $groups, isAdmin: false)) !== null;
-	}//end userReads()
-
-	/**
-	 * The view's share groups the user is a member of.
-	 *
-	 * @param array<string, mixed> $view The view.
-	 * @param string               $uid  The user.
-	 *
-	 * @return array<int, string> The group ids.
-	 *
-	 * @throws Throwable When a membership cannot be read.
-	 */
-	private function shareGroupsOf(array $view, string $uid): array {
-		return array_values(
-			array_filter(
-				$this->shares()->shareGroups(view: $view),
-				fn (string $gid): bool => $this->caller->groupManager->isInGroup($uid, $gid) === true
-			)
-		);
-	}//end shareGroupsOf()
-
+	public function alertRecipients(): AlertRecipientReach {
+		return $this->recipients ??= new AlertRecipientReach(caller: $this->caller, logger: $this->logger);
+	}//end alertRecipients()
 }//end class

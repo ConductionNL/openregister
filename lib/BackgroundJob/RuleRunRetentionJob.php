@@ -81,6 +81,7 @@ class RuleRunRetentionJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$days = $this->recorder->retentionDays();
 

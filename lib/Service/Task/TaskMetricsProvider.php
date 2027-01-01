@@ -34,10 +34,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Task;
 
 use OCA\OpenRegister\AppHost\Observability\MetricSample;
-use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Db\TaskMapperInterface;
 
 /**
- * Publishes `openregister_tasks_overdue_total`.
+ * Publishes `openregister_tasks_overdue_total` and the per-flow open and
+ * overdue gauges `openregister_tasks_open_by_flow` and
+ * `openregister_tasks_overdue_by_flow`.
  *
  * @spec openspec/specs/apphost-observability/spec.md
  */
@@ -53,13 +55,44 @@ final class TaskMetricsProvider implements TaskMetricsProviderInterface {
 	public const METRIC_NAME = 'tasks_overdue_total';
 
 	/**
+	 * Open tasks per flow, without the engine's `openregister_` prefix.
+	 */
+	public const OPEN_BY_FLOW = 'tasks_open_by_flow';
+
+	/**
+	 * Overdue open tasks per flow, without the engine's `openregister_` prefix.
+	 */
+	public const OVERDUE_BY_FLOW = 'tasks_overdue_by_flow';
+
+	/**
+	 * The most flows that get a series of their own; the rest share `flow="other"`.
+	 */
+	public const MAX_FLOW_SERIES = 100;
+
+	/**
+	 * The label value the flows beyond the cap are summed under.
+	 */
+	public const OTHER_FLOWS = 'other';
+
+	/**
+	 * The help text of each gauge, by sample name.
+	 *
+	 * @var array<string, string>
+	 */
+	private const HELP = [
+		self::METRIC_NAME => 'Open tasks whose effective deadline has passed',
+		self::OPEN_BY_FLOW => 'Open tasks per flow; flows beyond the 100 with the most open tasks are summed under flow="other"',
+		self::OVERDUE_BY_FLOW => 'Open tasks past their effective deadline per flow; the flows of tasks_open_by_flow, the rest under flow="other"',
+	];
+
+	/**
 	 * Constructor.
 	 *
-	 * @param TaskMapper              $mapper   Counts the overdue open rows.
+	 * @param TaskMapperInterface     $mapper   Counts the overdue open rows.
 	 * @param TaskTemporalProjection  $temporal The one clock overdue is read against.
 	 */
 	public function __construct(
-		private readonly TaskMapper $mapper,
+		private readonly TaskMapperInterface $mapper,
 		private readonly TaskTemporalProjection $temporal,
 	) {
 	}//end __construct()
@@ -67,20 +100,62 @@ final class TaskMetricsProvider implements TaskMetricsProviderInterface {
 	/**
 	 * {@inheritDoc}
 	 *
-	 * @return MetricSample[] The overdue gauge.
+	 * @return MetricSample[] The overdue gauge and the two per-flow gauges.
 	 *
 	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
+	#[\Override]
 	public function metrics(): array {
-		$overdue = $this->mapper->countOverdueOpen(now: $this->temporal->now());
+		$now = $this->temporal->now();
+		$overdue = $this->mapper->countOverdueOpen(now: $now);
+		$openByFlow = $this->mapper->countOpenByFlow(overdueAt: null);
+		$overdueByFlow = $this->mapper->countOpenByFlow(overdueAt: $now);
+
+		// The flows with the most open tasks get a series; the same flows in
+		// both gauges, so open and overdue chart side by side per flow.
+		$charted = array_slice(array_keys($openByFlow), 0, self::MAX_FLOW_SERIES);
 
 		return [
-			new MetricSample(
-				name: self::METRIC_NAME,
-				type: 'gauge',
-				help: 'Open tasks whose effective deadline has passed',
-				samples: [['labels' => [], 'value' => $overdue]]
-			),
+			$this->gauge(name: self::METRIC_NAME, samples: [['labels' => [], 'value' => $overdue]]),
+			$this->gauge(name: self::OPEN_BY_FLOW, samples: $this->perFlow(counts: $openByFlow, charted: $charted)),
+			$this->gauge(name: self::OVERDUE_BY_FLOW, samples: $this->perFlow(counts: $overdueByFlow, charted: $charted)),
 		];
 	}//end metrics()
+
+	/**
+	 * A gauge with its help text.
+	 *
+	 * @param string                                                     $name    The sample name, one of the HELP keys.
+	 * @param list<array{labels: array<string, string>, value: int|float}> $samples The samples.
+	 *
+	 * @return MetricSample The gauge.
+	 */
+	private function gauge(string $name, array $samples): MetricSample {
+		return new MetricSample(name: $name, type: 'gauge', help: self::HELP[$name], samples: $samples);
+	}//end gauge()
+
+	/**
+	 * One sample per charted flow, then the rest summed under `flow="other"`
+	 * when any flow is beyond the cap.
+	 *
+	 * @param array<string, int> $counts  Count keyed by flow id.
+	 * @param array<int, string> $charted The flows that get a series, in order.
+	 *
+	 * @return array<int, array{labels: array<string, string>, value: int}> The samples.
+	 *
+	 * @spec openspec/specs/flow-progress-report/spec.md#requirement-operators-can-chart-open-and-overdue-work-per-flow
+	 */
+	private function perFlow(array $counts, array $charted): array {
+		$samples = [];
+		foreach ($charted as $flowId) {
+			$samples[] = ['labels' => ['flow' => (string)$flowId], 'value' => (int)($counts[$flowId] ?? 0)];
+			unset($counts[$flowId]);
+		}
+
+		if ($counts !== []) {
+			$samples[] = ['labels' => ['flow' => self::OTHER_FLOWS], 'value' => array_sum($counts)];
+		}
+
+		return $samples;
+	}//end perFlow()
 }//end class

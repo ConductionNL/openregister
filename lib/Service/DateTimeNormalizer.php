@@ -79,6 +79,7 @@ class DateTimeNormalizer implements DateTimeNormalizerInterface {
 	 *
 	 * @spec openspec/specs/datetime-input-handling/spec.md
 	 */
+	#[\Override]
 	public function normalize(mixed $value, ?DateTimeZone $assumeTimezone = null): ?DateTimeImmutable {
 		if (is_string($value) === true) {
 			return $this->parseString(value: trim($value), assumeTimezone: $assumeTimezone);
@@ -150,7 +151,11 @@ class DateTimeNormalizer implements DateTimeNormalizerInterface {
 	}//end parseString()
 
 	/**
-	 * Log a datetime string that does not parse.
+	 * Log a datetime string that does not parse, by its length only.
+	 *
+	 * The string is a property value and may carry personal data, and the
+	 * parser's message quotes it, so neither is logged (production-observability,
+	 * sensitive data exclusion from logs).
 	 *
 	 * @param string    $value The string.
 	 * @param Throwable $error Why it does not parse.
@@ -163,8 +168,8 @@ class DateTimeNormalizer implements DateTimeNormalizerInterface {
 			context: [
 				'file' => __FILE__,
 				'line' => __LINE__,
-				'value' => $value,
-				'error' => $error->getMessage(),
+				'valueLength' => strlen($value),
+				'errorType' => $error::class,
 			]
 		);
 	}//end logUnparseable()
@@ -188,6 +193,7 @@ class DateTimeNormalizer implements DateTimeNormalizerInterface {
 	 *
 	 * @spec openspec/specs/datetime-input-handling/spec.md
 	 */
+	#[\Override]
 	public function formatForDatabase(mixed $value): ?string {
 		$datetime = $this->normalize(value: $value, assumeTimezone: $this->databaseTimezone());
 		if ($datetime === null) {
@@ -219,6 +225,7 @@ class DateTimeNormalizer implements DateTimeNormalizerInterface {
 	 *
 	 * @spec openspec/specs/datetime-input-handling/spec.md
 	 */
+	#[\Override]
 	public function formatDateForDatabase(mixed $value): ?string {
 		$datetime = $this->normalize(value: $value, assumeTimezone: $this->databaseTimezone());
 		if ($datetime === null) {
@@ -246,6 +253,7 @@ class DateTimeNormalizer implements DateTimeNormalizerInterface {
 	 *
 	 * @spec openspec/specs/datetime-input-handling/spec.md
 	 */
+	#[\Override]
 	public function formatDatabaseValueForIso8601(mixed $value): ?string {
 		$datetime = $this->normalize(value: $value, assumeTimezone: $this->databaseTimezone());
 		if ($datetime === null) {

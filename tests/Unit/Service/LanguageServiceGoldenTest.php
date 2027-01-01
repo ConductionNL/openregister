@@ -13,14 +13,16 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\LanguageService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden test for LanguageService: pins Accept-Language parsing, register
  * language resolution (with the fallback flag) and the request-scoped setters.
- *
- * @covers \OCA\OpenRegister\Service\LanguageService
  */
+#[CoversClass(\OCA\OpenRegister\Service\LanguageService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AcceptLanguageHeader::class)]
 final class LanguageServiceGoldenTest extends TestCase {
 
 	public function testParseAcceptLanguageHeader(): void {

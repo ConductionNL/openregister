@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
+use OCA\OpenRegister\Tests\Support\Doubles\ConnectorConfigurationImporter;
 use Exception;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapper;
@@ -111,15 +112,17 @@ class ImportHandlerTest extends TestCase {
 				schemas: $this->schemaMapper,
 				tables: $this->objectEntityMapper
 			),
-			records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
-				configurations: $this->configurationMapper,
-				mappings: $this->mappingMapper,
-				appConfig: $this->appConfig
-			),
-			schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
-			logger: $this->logger,
-			appDataPath: '/tmp',
-			objectService: $this->objectService
+			services: new \OCA\OpenRegister\Service\Configuration\ImportHandlerServices(
+				records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
+					configurations: $this->configurationMapper,
+					mappings: $this->mappingMapper,
+					appConfig: $this->appConfig
+				),
+				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
+				objectService: $this->objectService,
+				appDataPath: '/tmp',
+				logger: $this->logger
+			)
 		);
 
 	}//end setUp()
@@ -161,15 +164,17 @@ class ImportHandlerTest extends TestCase {
 				schemas: $this->schemaMapper,
 				tables: $this->objectEntityMapper
 			),
-			records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
-				configurations: $this->configurationMapper,
-				mappings: $this->mappingMapper,
-				appConfig: $this->appConfig
-			),
-			schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
-			logger: $this->logger,
-			appDataPath: $appDataPath,
-			objectService: $this->objectService
+			services: new \OCA\OpenRegister\Service\Configuration\ImportHandlerServices(
+				records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
+					configurations: $this->configurationMapper,
+					mappings: $this->mappingMapper,
+					appConfig: $this->appConfig
+				),
+				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
+				objectService: $this->objectService,
+				appDataPath: $appDataPath,
+				logger: $this->logger
+			)
 		);
 
 		return [$handler, $base];
@@ -552,9 +557,9 @@ class ImportHandlerTest extends TestCase {
 	}//end testImportSchemaUpdatesWhenVersionIsNewer()
 
 	/**
-	 * importSchema() defaults a property's type to 'string' when absent.
+	 * importSchema() keeps a property without a type untyped, so values of several shapes stay valid.
 	 */
-	public function testImportSchemaDefaultsPropertyTypeToString(): void {
+	public function testImportSchemaKeepsAnUntypedPropertyUntyped(): void {
 		$schema = $this->makeSchema(10, 'typed-schema');
 
 		$this->schemaMapper->method('find')
@@ -585,9 +590,10 @@ class ImportHandlerTest extends TestCase {
 			slugsAndIdsMap: []
 		);
 
-		$this->assertSame('string', $capturedData['properties']['name']['type']);
+		$this->assertArrayNotHasKey('type', $capturedData['properties']['name']);
+		$this->assertSame('Name', $capturedData['properties']['name']['title']);
 
-	}//end testImportSchemaDefaultsPropertyTypeToString()
+	}//end testImportSchemaKeepsAnUntypedPropertyUntyped()
 
 	/**
 	 * importSchema() removes invalid 'string' format values from properties.
@@ -712,7 +718,7 @@ class ImportHandlerTest extends TestCase {
 			'version' => '1.0.0',
 		];
 		// No `components`, so the hash falls back to the whole payload, after the generation of the import's rules.
-		$contentHash = hash('sha256', 'seed-content-3:'.json_encode($data));
+		$contentHash = hash('sha256', 'seed-content-4:'.json_encode($data));
 
 		$this->appConfig->method('getValueString')
 			->willReturnCallback(function (string $app, string $key, string $default = '') use ($contentHash) {
@@ -788,6 +794,57 @@ class ImportHandlerTest extends TestCase {
 		);
 
 	}//end testImportFromJsonProceedsWhenContentHashDiffers()
+
+	/**
+	 * A configuration with the same version and `components` whose seed data gained an object hashes
+	 * differently, so the unchanged-configuration skip does not fire and the seed import runs; a change
+	 * outside both leaves the hash as it was.
+	 */
+	public function testTheDefinitionHashCoversTheSeedData(): void {
+		$before = [
+			'appId'          => 'myapp',
+			'version'        => '1.0.0',
+			'components'     => ['schemas' => []],
+			'x-openregister' => ['seedData' => ['objects' => ['person' => [['name' => 'Ada']]]]],
+		];
+		$after = $before;
+		$after['x-openregister']['seedData']['objects']['person'][] = ['name' => 'Grace'];
+		$elsewhere = $before;
+		$elsewhere['description'] = 'not definitional';
+
+		$hash = new \ReflectionMethod($this->handler, 'computeDefinitionHash');
+
+		$this->assertNotSame($hash->invoke($this->handler, $before), $hash->invoke($this->handler, $after));
+		$this->assertSame($hash->invoke($this->handler, $before), $hash->invoke($this->handler, $elsewhere));
+	}//end testTheDefinitionHashCoversTheSeedData()
+
+	/**
+	 * The same configuration, seed data included, still takes the fast skip and writes nothing.
+	 */
+	public function testImportFromJsonStillSkipsWhenComponentsAndSeedDataAreUnchanged(): void {
+		$configuration = $this->makeConfiguration(1);
+		$data = [
+			'appId'          => 'myapp',
+			'version'        => '1.0.0',
+			'components'     => ['schemas' => []],
+			'x-openregister' => ['seedData' => ['objects' => ['person' => [['name' => 'Ada']]]]],
+		];
+		$hash = hash('sha256', 'seed-content-4:'.json_encode(['components' => $data['components'], 'seedData' => $data['x-openregister']['seedData']]));
+
+		$this->appConfig->method('getValueString')
+			->willReturnCallback(function (string $app, string $key, string $default = '') use ($hash) {
+				return match ($key) {
+					'imported_config_myapp_version' => '1.0.0',
+					'imported_config_myapp_hash'    => $hash,
+					default                         => $default,
+				};
+			});
+		$this->appConfig->expects($this->never())->method('setValueString');
+
+		$result = $this->handler->importFromJson(data: $data, configuration: $configuration, force: false);
+
+		$this->assertSame([], $result['objects']);
+	}//end testImportFromJsonStillSkipsWhenComponentsAndSeedDataAreUnchanged()
 
 	/**
 	 * importFromJson() processes schemas from components.schemas.
@@ -1084,11 +1141,12 @@ class ImportHandlerTest extends TestCase {
 			'info' => ['title' => 'Test Config', 'description' => 'A test'],
 		];
 
-		$result = $this->handler->importFromApp(
+		$result = $this->handler->importApp(new \OCA\OpenRegister\Kernel\Contracts\Value\AppImport(
 			appId:   'myapp',
 			data:    $data,
-			version: '1.0.0'
-		);
+			version: '1.0.0',
+			force: false
+		));
 
 		$this->assertIsArray($result);
 		$this->assertArrayHasKey('registers', $result);
@@ -1115,11 +1173,12 @@ class ImportHandlerTest extends TestCase {
 			'x-openregister' => ['sourceUrl' => 'https://example.com/config.json'],
 		];
 
-		$result = $this->handler->importFromApp(
+		$result = $this->handler->importApp(new \OCA\OpenRegister\Kernel\Contracts\Value\AppImport(
 			appId:   'myapp',
 			data:    $data,
-			version: '1.0.0'
-		);
+			version: '1.0.0',
+			force: false
+		));
 
 		$this->assertIsArray($result);
 
@@ -1145,11 +1204,12 @@ class ImportHandlerTest extends TestCase {
 		$this->appConfig->method('setValueString')->willReturn(true);
 		$this->schemaMapper->method('getSlugToIdMap')->willReturn([]);
 
-		$result = $this->handler->importFromApp(
+		$result = $this->handler->importApp(new \OCA\OpenRegister\Kernel\Contracts\Value\AppImport(
 			appId:   'myapp',
 			data:    [],
-			version: '2.0.0'
-		);
+			version: '2.0.0',
+			force: false
+		));
 
 		$this->assertIsArray($result);
 
@@ -1186,7 +1246,7 @@ class ImportHandlerTest extends TestCase {
 			],
 		];
 
-		$this->handler->importFromApp(appId: 'myapp', data: $data, version: '1.0.0');
+		$this->handler->importApp(new \OCA\OpenRegister\Kernel\Contracts\Value\AppImport(appId: 'myapp', data: $data, version: '1.0.0', force: false));
 
 		$this->assertSame('org/repo', $capturedConfig->getGithubRepo());
 		$this->assertSame('main', $capturedConfig->getGithubBranch());
@@ -1223,7 +1283,7 @@ class ImportHandlerTest extends TestCase {
 			],
 		];
 
-		$this->handler->importFromApp(appId: 'myapp', data: $data, version: '1.0.0');
+		$this->handler->importApp(new \OCA\OpenRegister\Kernel\Contracts\Value\AppImport(appId: 'myapp', data: $data, version: '1.0.0', force: false));
 
 		$this->assertSame('org/legacy-repo', $capturedConfig->getGithubRepo());
 		$this->assertSame('develop', $capturedConfig->getGithubBranch());
@@ -1249,7 +1309,7 @@ class ImportHandlerTest extends TestCase {
 		$this->expectExceptionMessageMatches('/Failed to import configuration for app myapp/');
 
 		// Include 'description' to avoid PHP undefined array key warning at line 2188.
-		$this->handler->importFromApp(appId: 'myapp', data: ['description' => 'test'], version: '1.0.0');
+		$this->handler->importApp(new \OCA\OpenRegister\Kernel\Contracts\Value\AppImport(appId: 'myapp', data: ['description' => 'test'], version: '1.0.0', force: false));
 
 	}//end testImportFromAppWrapsException()
 
@@ -1283,11 +1343,11 @@ class ImportHandlerTest extends TestCase {
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessageMatches('/Failed to import configuration from file/');
 
-		$this->handler->importFromFilePath(
+		$this->handler->importFile(new \OCA\OpenRegister\Service\Configuration\ConfigurationFileImport(
 			appId:    'myapp',
 			filePath: '/this/path/does/not/exist/config.json',
 			version:  '1.0.0'
-		);
+		));
 
 	}//end testImportFromFilePathThrowsWhenFileNotFound()
 
@@ -1310,11 +1370,11 @@ class ImportHandlerTest extends TestCase {
 			// So we test the /var/www/html/ fallback path by passing the absolute path as filePath.
 			// The simplest approach: pass a relative path under /tmp that we know exists.
 			$relativePath = ltrim($tmpFile, '/');
-			$this->handler->importFromFilePath(
+			$this->handler->importFile(new \OCA\OpenRegister\Service\Configuration\ConfigurationFileImport(
 				appId:    'myapp',
 				filePath: $relativePath,
 				version:  '1.0.0'
-			);
+			));
 		} finally {
 			unlink($tmpFile);
 		}
@@ -1348,11 +1408,11 @@ class ImportHandlerTest extends TestCase {
 
 		// We cannot easily assert what data importFromApp received without deep mocking,
 		// but we can verify the call chain completes without error.
-		$result = $handler->importFromFilePath(
+		$result = $handler->importFile(new \OCA\OpenRegister\Service\Configuration\ConfigurationFileImport(
 			appId:    'myapp',
 			filePath: 'config.json',
 			version:  '1.0.0'
-		);
+		));
 
 		$this->assertIsArray($result);
 		$this->assertArrayHasKey('registers', $result);
@@ -1598,11 +1658,7 @@ class ImportHandlerTest extends TestCase {
 		$this->registerMapper->method('update')->willReturn($register);
 
 		// Existing object reports version 2.0.0 — imported is 1.0.0.
-		$existingObjectMock = $this->getMockBuilder(ObjectEntity::class)
-			->onlyMethods(['jsonSerialize'])
-			->getMock();
-		$existingObjectMock->method('jsonSerialize')
-			->willReturn(['@self' => ['version' => '2.0.0', 'id' => 'some-uuid']]);
+		$existingObjectMock = new ObjectEntity();
 		$this->setEntityId($existingObjectMock, 99);
 
 		$this->objectService->method('searchObjects')->willReturn([$existingObjectMock]);
@@ -1657,9 +1713,7 @@ class ImportHandlerTest extends TestCase {
 		$this->appConfig->method('setValueString')->willReturn(true);
 		$this->schemaMapper->method('getSlugToIdMap')->willReturn([]);
 
-		$connectorSvc = $this->getMockBuilder(\stdClass::class)
-			->addMethods(['importConfiguration'])
-			->getMock();
+		$connectorSvc = $this->createMock(ConnectorConfigurationImporter::class);
 		$connectorSvc->expects($this->once())
 			->method('importConfiguration')
 			->willReturn([
@@ -1696,9 +1750,7 @@ class ImportHandlerTest extends TestCase {
 		$this->appConfig->method('setValueString')->willReturn(true);
 		$this->schemaMapper->method('getSlugToIdMap')->willReturn([]);
 
-		$connectorSvc = $this->getMockBuilder(\stdClass::class)
-			->addMethods(['importConfiguration'])
-			->getMock();
+		$connectorSvc = $this->createMock(ConnectorConfigurationImporter::class);
 		$connectorSvc->expects($this->once())->method('importConfiguration')
 			->willThrowException(new Exception('Connector unavailable'));
 
@@ -2642,11 +2694,7 @@ class ImportHandlerTest extends TestCase {
 		$this->registerMapper->method('update')->willReturn($register);
 
 		// Existing object has version 1.0.0; we import version 2.0.0 → update.
-		$existingObjectMock = $this->getMockBuilder(ObjectEntity::class)
-			->onlyMethods(['jsonSerialize'])
-			->getMock();
-		$existingObjectMock->method('jsonSerialize')
-			->willReturn(['@self' => ['version' => '1.0.0', 'id' => 'existing-uuid']]);
+		$existingObjectMock = new ObjectEntity();
 		$this->setEntityId($existingObjectMock, 99);
 
 		$this->objectService->method('searchObjects')->willReturn([$existingObjectMock]);
@@ -2717,11 +2765,7 @@ class ImportHandlerTest extends TestCase {
 
 		// searchObjects returns a plain array result (not ObjectEntity).
 		// The handler falls back to using the array directly.
-		$existingObjectMock = $this->getMockBuilder(ObjectEntity::class)
-			->onlyMethods(['jsonSerialize'])
-			->getMock();
-		$existingObjectMock->method('jsonSerialize')
-			->willReturn(['@self' => ['version' => '5.0.0', 'id' => 'some-uuid']]);
+		$existingObjectMock = new ObjectEntity();
 		$this->setEntityId($existingObjectMock, 77);
 
 		$this->objectService->method('searchObjects')->willReturn([$existingObjectMock]);
@@ -2780,12 +2824,13 @@ class ImportHandlerTest extends TestCase {
 		$this->schemaMapper->method('getSlugToIdMap')->willReturn([]);
 
 		// importFromJson will do version check and return empty — but importFromApp should not throw.
-		$result = $this->handler->importFromApp(
+		$result = $this->handler->importApp(new \OCA\OpenRegister\Kernel\Contracts\Value\AppImport(
 			appId:   'myapp',
 			data:    ['description' => 'test'],
-			version: '1.0.0'
+			version: '1.0.0',
 			// version < existingConfig version — triggers the version-up-to-date log path.
-		);
+			force: false
+		));
 
 		$this->assertIsArray($result);
 
@@ -2804,12 +2849,12 @@ class ImportHandlerTest extends TestCase {
 		$this->appConfig->method('setValueString')->willReturn(true);
 		$this->schemaMapper->method('getSlugToIdMap')->willReturn([]);
 
-		$result = $this->handler->importFromApp(
+		$result = $this->handler->importApp(new \OCA\OpenRegister\Kernel\Contracts\Value\AppImport(
 			appId:   'myapp',
 			data:    ['description' => 'test'],
 			version: '1.0.0',
 			force:   true
-		);
+		));
 
 		$this->assertIsArray($result);
 		$this->assertArrayHasKey('registers', $result);
@@ -2843,7 +2888,7 @@ class ImportHandlerTest extends TestCase {
 			],
 		];
 
-		$this->handler->importFromApp(appId: 'myapp', data: $data, version: '1.0.0');
+		$this->handler->importApp(new \OCA\OpenRegister\Kernel\Contracts\Value\AppImport(appId: 'myapp', data: $data, version: '1.0.0', force: false));
 
 		$this->assertSame('>=2.0.0', $capturedConfig->getOpenregister());
 
@@ -2874,7 +2919,7 @@ class ImportHandlerTest extends TestCase {
 			'x-openregister' => ['type' => 'plugin'],
 		];
 
-		$this->handler->importFromApp(appId: 'myapp', data: $data, version: '1.0.0');
+		$this->handler->importApp(new \OCA\OpenRegister\Kernel\Contracts\Value\AppImport(appId: 'myapp', data: $data, version: '1.0.0', force: false));
 
 		$this->assertSame('plugin', $capturedConfig->getType());
 
@@ -2969,8 +3014,9 @@ class ImportHandlerTest extends TestCase {
 			version:       '1.0.0'
 		);
 
-		// Seed object ID was added to result['objects'].
-		$this->assertContains(999, $result['objects']);
+		// The created seed entity itself (not its id) was added to result['objects'].
+		$this->assertContains($createdObject, $result['objects']);
+		$this->assertContainsOnlyInstancesOf(ObjectEntity::class, $result['objects']);
 
 	}//end testImportFromJsonCreatesSeedObject()
 
@@ -3034,8 +3080,9 @@ class ImportHandlerTest extends TestCase {
 			version:       '1.0.0'
 		);
 
-		// The existing object's ID (888) should be in result['objects'].
-		$this->assertContains(888, $result['objects']);
+		// The existing entity (id 888) itself should be in result['objects'].
+		$this->assertContains($existingObject, $result['objects']);
+		$this->assertContainsOnlyInstancesOf(ObjectEntity::class, $result['objects']);
 
 	}//end testImportFromJsonSkipsSeedObjectWhenAlreadyExists()
 
@@ -3203,7 +3250,7 @@ class ImportHandlerTest extends TestCase {
 			version:       '1.0.0'
 		);
 
-		$this->assertContains(555, $result['objects']);
+		$this->assertContains($createdObject, $result['objects']);
 
 	}//end testImportFromJsonUseMagicMapperForSeedData()
 
@@ -4451,7 +4498,7 @@ class ImportHandlerTest extends TestCase {
 			version:       '1.0.0'
 		);
 
-		$this->assertContains(777, $result['objects']);
+		$this->assertContains($createdObject, $result['objects']);
 
 	}//end testImportSeedDataPreCreatesMagicMapperTable()
 
@@ -4514,7 +4561,7 @@ class ImportHandlerTest extends TestCase {
 		);
 
 		// Should still create the object despite table creation failure.
-		$this->assertContains(778, $result['objects']);
+		$this->assertContains($createdObject, $result['objects']);
 
 	}//end testImportSeedDataContinuesWhenMagicMapperFails()
 
@@ -4572,7 +4619,7 @@ class ImportHandlerTest extends TestCase {
 			version:       '1.0.0'
 		);
 
-		$this->assertContains(779, $result['objects']);
+		$this->assertContains($createdObject, $result['objects']);
 
 	}//end testImportSeedDataUsesTitleAsSlugFallback()
 
@@ -4818,11 +4865,12 @@ class ImportHandlerTest extends TestCase {
 			],
 		];
 
-		$result = $this->handler->importFromApp(
+		$result = $this->handler->importApp(new \OCA\OpenRegister\Kernel\Contracts\Value\AppImport(
 			appId:   'myapp',
 			data:    $data,
-			version: '2.0.0'
-		);
+			version: '2.0.0',
+			force: false
+		));
 
 		$this->assertIsArray($result);
 		$this->assertCount(1, $result['schemas']);
@@ -4859,11 +4907,11 @@ class ImportHandlerTest extends TestCase {
 		$this->appConfig->method('setValueString')->willReturn(true);
 		$this->schemaMapper->method('getSlugToIdMap')->willReturn([]);
 
-		$result = $handler->importFromFilePath(
+		$result = $handler->importFile(new \OCA\OpenRegister\Service\Configuration\ConfigurationFileImport(
 			appId:    'myapp',
 			filePath: 'config.json',
 			version:  '1.0.0'
-		);
+		));
 
 		$this->assertIsArray($result);
 

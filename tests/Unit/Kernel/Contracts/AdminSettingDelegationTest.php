@@ -20,12 +20,12 @@ use OCA\OpenRegister\Kernel\Contracts\AdminSettingDelegation;
 use OCA\OpenRegister\Settings\OpenRegisterAdmin;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\Settings\IDelegatedSettings;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Kernel\Contracts\AdminSettingDelegation
- */
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\AdminSettingDelegation::class)]
 class AdminSettingDelegationTest extends TestCase {
 
 	/**
@@ -34,7 +34,7 @@ class AdminSettingDelegationTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheIdIsTheAdminPanelClassName(): void {
-		$this->assertSame(expected: OpenRegisterAdmin::class, actual: AdminSettingDelegation::OPEN_REGISTER_ADMIN);
+		$this->assertSame(OpenRegisterAdmin::class, AdminSettingDelegation::OPEN_REGISTER_ADMIN);
 	}//end testTheIdIsTheAdminPanelClassName()
 
 	/**
@@ -45,7 +45,7 @@ class AdminSettingDelegationTest extends TestCase {
 	public function testTheIdNamesADelegatedSetting(): void {
 		$delegated = is_a(object_or_class: AdminSettingDelegation::OPEN_REGISTER_ADMIN, class: IDelegatedSettings::class, allow_string: true);
 
-		$this->assertTrue(condition: $delegated);
+		$this->assertTrue($delegated);
 	}//end testTheIdNamesADelegatedSetting()
 
 	/**
@@ -80,14 +80,13 @@ class AdminSettingDelegationTest extends TestCase {
 	 * @param int|string $key        The argument key the attribute is written with.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider adminOnlyEndpoints
 	 */
+	#[DataProvider('adminOnlyEndpoints')]
 	public function testTheEndpointIsDelegatedThroughTheAdminPanel(string $controller, string $method, int|string $key): void {
 		$endpoint   = new ReflectionMethod(objectOrMethod: $controller, method: $method);
 		$attributes = $endpoint->getAttributes(name: AuthorizedAdminSetting::class);
 
-		$this->assertCount(expectedCount: 1, haystack: $attributes);
-		$this->assertSame(expected: [$key => OpenRegisterAdmin::class], actual: $attributes[0]->getArguments());
+		$this->assertCount(1, $attributes);
+		$this->assertSame([$key => OpenRegisterAdmin::class], $attributes[0]->getArguments());
 	}//end testTheEndpointIsDelegatedThroughTheAdminPanel()
 }//end class

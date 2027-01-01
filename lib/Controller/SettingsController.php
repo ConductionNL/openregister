@@ -23,11 +23,12 @@ namespace OCA\OpenRegister\Controller;
 
 use DateTime;
 use Exception;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use InvalidArgumentException;
 use OCA\OpenRegister\Controller\Support\DatabaseServerProfile;
 use OCA\OpenRegister\Controller\Support\HybridSearchDiagnostics;
 use OCA\OpenRegister\Controller\Support\SettingsControllerServices;
-use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\SearchBackendSettingsInterface;
 use OCA\OpenRegister\Search\BackgroundJob\SearchIndexRebuildJob;
@@ -120,19 +121,14 @@ use RuntimeException;
  *
  * @psalm-suppress UnusedClass
  *
- * @SuppressWarnings(PHPMD.TooManyPublicMethods)     NC AppFramework controller groups all settings
- *   endpoints (general/rbac/multitenancy/retention/llm/file/object/cache) in one class per
- *   the thin-controller architecture; splitting would require multiple route groups and controllers
- *   for a natural single responsibility surface.
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Complexity is distributed across 15 thin
- *   delegation methods each containing a single try/catch; the overall score exceeds the threshold
- *   purely from method count, not from deep conditional logic in any single method.
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)   NC AppFramework controller requires DI for
  *   AppFramework types (IRequest, IAppConfig, IDBConnection, ContainerInterface)
  *   plus SettingsService, LoggerInterface, and IL10N — all are single-call
  *   dependencies that cannot be cohesively grouped without hiding the NC DI contract.
  */
 class SettingsController extends Controller {
+	use HandlesExceptionsTrait;
+
 
 	/*
 	 * There is no $objectService property: getObjectService() below assigned it
@@ -216,7 +212,7 @@ class SettingsController extends Controller {
 			$data = $this->settingsService->getSettings();
 			return new JSONResponse(data: $data);
 		} catch (Exception $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 500);
+			return $this->handleApiException(e: $e, context: 'Failed to read the settings');
 		}
 	}//end index()
 
@@ -226,6 +222,9 @@ class SettingsController extends Controller {
 	 * @return JSONResponse JSON response with updated settings
 	 *
 	 * @spec openspec/specs/production-observability/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function update(): JSONResponse {
 		try {
@@ -233,7 +232,7 @@ class SettingsController extends Controller {
 			$result = $this->settingsService->updateSettings($data);
 			return new JSONResponse(data: $result);
 		} catch (Exception $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 500);
+			return $this->handleApiException(e: $e, context: 'Failed to update the settings');
 		}
 	}//end update()
 
@@ -251,7 +250,7 @@ class SettingsController extends Controller {
 			$result = $this->settingsService->getSettings();
 			return new JSONResponse(data: $result);
 		} catch (Exception $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 500);
+			return $this->handleApiException(e: $e, context: 'Failed to load the settings');
 		}
 	}//end load()
 
@@ -264,13 +263,16 @@ class SettingsController extends Controller {
 	 * @return JSONResponse JSON response with rebase result
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function rebase(): JSONResponse {
 		try {
 			$result = $this->settingsService->rebase();
 			return new JSONResponse(data: $result);
 		} catch (Exception $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 500);
+			return $this->handleApiException(e: $e, context: 'Failed to rebase objects and logs');
 		}
 	}//end rebase()
 
@@ -320,7 +322,7 @@ class SettingsController extends Controller {
 	 *
 	 * @return JSONResponse Backend configuration
 	 *
-	 * @psalm-return JSONResponse<200|500, array, array<never, never>>
+	 * @psalm-return JSONResponse<200|500, array, array{}>
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
@@ -329,7 +331,7 @@ class SettingsController extends Controller {
 			$data = $this->settingsService->getSearchBackendConfig();
 			return new JSONResponse(data: $data);
 		} catch (Exception $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 500);
+			return $this->handleApiException(e: $e, context: 'Failed to read the search backend');
 		}
 	}//end getSearchBackend()
 
@@ -342,22 +344,21 @@ class SettingsController extends Controller {
 	 *
 	 * @return JSONResponse 200 with the backend configuration, 400 on a refused or malformed value.
 	 *
-	 * @psalm-return JSONResponse<200|400|500, array, array<never, never>>
+	 * @psalm-return JSONResponse<200|400|500, array, array{}>
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function updateSearchBackend(): JSONResponse {
-		$value = $this->request->getParam(key: 'accentInsensitive');
-		if (is_bool($value) === false && in_array($value, ['true', 'false', '1', '0'], true) === false) {
+		$enabled = self::accentFlag(value: $this->request->getParam(key: 'accentInsensitive'));
+		if ($enabled === null) {
 			return new JSONResponse(data: ['error' => 'accentInsensitive must be true or false.'], statusCode: 400);
 		}
 
-		$enabled = ($value === true || $value === 'true' || $value === '1');
-
 		try {
-			$handler = $this->container->get(SearchBackendSettingsInterface::class);
-			$handler->setAccentInsensitive(enabled: $enabled);
-			return new JSONResponse(data: $handler->getSearchBackendConfig());
+			return new JSONResponse(data: $this->storedSearchBackend(enabled: $enabled));
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 400);
 		} catch (Exception $e) {
@@ -365,6 +366,45 @@ class SettingsController extends Controller {
 			return new JSONResponse(data: ['error' => 'The search settings could not be stored.'], statusCode: 500);
 		}
 	}//end updateSearchBackend()
+
+	/**
+	 * The accent-insensitive flag a request gives: a boolean, or 'true', 'false', '1' or '0'; null for anything else.
+	 *
+	 * @param mixed $value The request parameter.
+	 *
+	 * @return bool|null
+	 */
+	private static function accentFlag(mixed $value): ?bool {
+		if (is_bool($value) === true) {
+			return $value;
+		}
+
+		return match ($value) {
+			'true', '1' => true,
+			'false', '0' => false,
+			default => null,
+		};
+	}//end accentFlag()
+
+	/**
+	 * Store the accent-insensitive search setting and read the search backend configuration back.
+	 *
+	 * @param bool $enabled Whether search ignores accents.
+	 *
+	 * @return array<string, mixed> The search backend configuration.
+	 */
+	private function storedSearchBackend(bool $enabled): array {
+		$handler = $this->container->get(SearchBackendSettingsInterface::class);
+		if ($enabled === true) {
+			$handler->enableAccentInsensitive();
+		}
+
+		if ($enabled === false) {
+			$handler->disableAccentInsensitive();
+		}
+
+		return $handler->getSearchBackendConfig();
+	}//end storedSearchBackend()
 
 	/**
 	 * Read the state of the indexes behind object search.
@@ -388,9 +428,9 @@ class SettingsController extends Controller {
 	 *
 	 * @return JSONResponse The index inventory and the last rebuild report.
 	 *
-	 * @psalm-return JSONResponse<200|500, array, array<never, never>>
+	 * @psalm-return JSONResponse<200|500, array, array{}>
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-the-search-index-status-names-how-many-rows-it-covers
 	 */
 	public function getSearchIndexStatus(): JSONResponse {
@@ -433,9 +473,12 @@ class SettingsController extends Controller {
 	 *
 	 * @return JSONResponse 202 with `queued` (true when this call added the job), or 500 with `error`.
 	 *
-	 * @psalm-return JSONResponse<202|500, array, array<never, never>>
+	 * @psalm-return JSONResponse<202|500, array, array{}>
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function queueSearchIndexRun(): JSONResponse {
 		try {
@@ -448,11 +491,7 @@ class SettingsController extends Controller {
 
 			return new JSONResponse(data: ['queued' => true, 'alreadyQueued' => false], statusCode: 202);
 		} catch (Exception $e) {
-			$this->logger->error(
-				message: '[SettingsController] Could not queue the search index run',
-				context: ['exception' => $e->getMessage()]
-			);
-
+			$this->logger->error(message: '[SettingsController] Could not queue the search index run', context: ['exception' => $e->getMessage()]);
 			return new JSONResponse(data: ['error' => 'The search index run could not be queued.'], statusCode: 500);
 		}
 	}//end queueSearchIndexRun()
@@ -549,6 +588,9 @@ class SettingsController extends Controller {
 	 * @return JSONResponse JSON response with refreshed database info
 	 *
 	 * @spec openspec/specs/production-observability/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function refreshDatabaseInfo(): JSONResponse {
 		// Clear the cached database info to force a refresh.
@@ -572,7 +614,7 @@ class SettingsController extends Controller {
 			$data = $this->settingsService->getVersionInfoOnly();
 			return new JSONResponse(data: $data);
 		} catch (Exception $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 500);
+			return $this->handleApiException(e: $e, context: 'Failed to read the version information');
 		}
 	}//end getVersionInfo()
 }//end class

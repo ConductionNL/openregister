@@ -21,35 +21,30 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Service\Object\ValidationHandler;
 use OCA\OpenRegister\Db\SchemaCatalog;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions;
 
 /**
  * A chunk may hold magic-table rows as arrays next to ObjectEntity instances; both reach the bulk save.
- *
- * @covers \OCA\OpenRegister\Service\Object\ValidationHandler
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Object\ValidationChunk
- * @uses \OCA\OpenRegister\Service\Object\ValidationRun
- * @uses   \OCA\OpenRegister\Db\RegisterSchema
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses   \OCA\OpenRegister\Service\Object\SchemaRevalidation
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses \OCA\OpenRegister\Service\Object\SchemaRevalidation
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ValidationHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ValidationChunk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ValidationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SchemaRevalidation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ValidationHandlerArrayChunkTest extends TestCase {
 
 	/**
@@ -62,11 +57,11 @@ class ValidationHandlerArrayChunkTest extends TestCase {
 		$entity->setObject(['title' => 'from entity']);
 		$row = ['title' => 'from row', 'id' => 'r-1'];
 
-		$schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
+		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('find')->willReturn(new Schema());
-		$registerMapper = $this->createMock(originalClassName: RegisterMapper::class);
+		$registerMapper = $this->createMock(RegisterMapper::class);
 		$registerMapper->method('find')->willReturn(new Register());
-		$magicMapper = $this->createMock(originalClassName: MagicMapper::class);
+		$magicMapper = $this->createMock(MagicMapper::class);
 		$magicMapper->method('findAllInRegisterSchemaTable')->willReturn([$row, $entity]);
 
 		$saver = new class {
@@ -100,16 +95,16 @@ class ValidationHandlerArrayChunkTest extends TestCase {
 		};
 
 		$handler = new ValidationHandler(
-			validateHandler: $this->createMock(originalClassName: ValidateObject::class),
+			validateHandler: $this->createMock(ValidateObject::class),
 			catalog: new SchemaCatalog(registers: $registerMapper, schemas: $schemaMapper, tables: $magicMapper),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$result = $handler->validateAndSaveObjectsBySchema(revalidation: new SchemaRevalidation(table: new RegisterSchemaRef(register: 3, schema: 4), query: ListQuery::unbounded(), saveCallback: [$saver, 'saveObjects']));
 
-		$this->assertSame(expected: [[[$row, $entity->getObject()], 3, 4]], actual: $saver->calls);
-		$this->assertSame(expected: 2, actual: $result['processed']);
-		$this->assertSame(expected: 2, actual: $result['updated']);
-		$this->assertSame(expected: 0, actual: $result['failed']);
+		$this->assertSame([[[$row, $entity->getObject()], 3, 4]], $saver->calls);
+		$this->assertSame(2, $result['processed']);
+		$this->assertSame(2, $result['updated']);
+		$this->assertSame(0, $result['failed']);
 	}//end testArrayRowsAndEntitiesBothReachTheBulkSave()
 }//end class

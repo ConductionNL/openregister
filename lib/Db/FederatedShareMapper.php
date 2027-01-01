@@ -4,7 +4,7 @@
  * OpenRegister FederatedShareMapper.
  *
  * Persistence for {@see FederatedShare} rows in `openregister_federated_shares`.
- * Organisation scoping is applied via {@see MultiTenancyTrait} so a share is
+ * Organisation scoping is applied via Core's tenancy port ({@see MapperTenancyInterface}) so a share is
  * only listed for the organisation that owns it; the cross-instance ACCESS
  * decision itself is enforced separately by the scoped share token at the
  * federation serving endpoint.
@@ -26,17 +26,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
-use DateTime;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Kernel\Contracts\Core\MapperTenancyInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
-use OCP\IDBConnection;
-use OCP\IGroupManager;
-use OCP\IUserSession;
-use Symfony\Component\Uid\Uuid;
 
 /**
  * The FederatedShareMapper class.
@@ -44,53 +39,26 @@ use Symfony\Component\Uid\Uuid;
  * @template-extends QBMapper<FederatedShare>
  */
 class FederatedShareMapper extends QBMapper implements FederatedShareMapperInterface {
-	use MultiTenancyTrait;
-
 	/**
-	 * Organisation mapper (required by MultiTenancyTrait).
+	 * The organisation filter and organisation stamping, bound to this table (Core's port).
 	 *
-	 * @var OrganisationMapperInterface
+	 * @var MapperTenancyInterface
 	 */
-	protected OrganisationMapperInterface $organisationMapper;
-
-	/**
-	 * User session (required by MultiTenancyTrait).
-	 *
-	 * @var IUserSession
-	 */
-	protected IUserSession $userSession;
-
-	/**
-	 * Group manager (required by MultiTenancyTrait).
-	 *
-	 * @var IGroupManager
-	 */
-	protected IGroupManager $groupManager;
-
-	/**
-	 * App configuration (required by MultiTenancyTrait).
-	 *
-	 * @var IAppConfig
-	 */
-	protected IAppConfig $appConfig;
+	private MapperTenancyInterface $tenancy;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param IDBConnection $db Database connection.
-	 * @param TenancyServices $tenancy Organisation mapper, user session and group manager (MultiTenancyTrait).
-	 * @param IAppConfig $appConfig App configuration.
+	 * @param TenantedTable $table     Database connection and the tenancy port (Core's port).
+	 * @param IAppConfig    $appConfig App configuration, for the multitenancy settings.
 	 */
 	public function __construct(
-		IDBConnection $db,
-		TenancyServices $tenancy,
+		TenantedTable $table,
 		IAppConfig $appConfig,
 	) {
-		parent::__construct(db: $db, tableName: 'openregister_federated_shares', entityClass: FederatedShare::class);
-		$this->organisationMapper = $tenancy->organisationMapper;
-		$this->userSession = $tenancy->userSession;
-		$this->groupManager = $tenancy->groupManager;
-		$this->appConfig = $appConfig;
+		parent::__construct(db: $table->db, tableName: 'openregister_federated_shares', entityClass: FederatedShare::class);
+		// No logger: this mapper never handed the trait one, so the port gets none either.
+		$this->tenancy = $table->tenancy->forTable(tableName: 'openregister_federated_shares', appConfig: $appConfig);
 	}//end __construct()
 
 	/**
@@ -100,6 +68,7 @@ class FederatedShareMapper extends QBMapper implements FederatedShareMapperInter
 	 *
 	 * @return FederatedShare The share.
 	 */
+	#[\Override]
 	public function find(int $id): FederatedShare {
 		$qb = $this->db->getQueryBuilder();
 
@@ -107,7 +76,7 @@ class FederatedShareMapper extends QBMapper implements FederatedShareMapperInter
 			->from('openregister_federated_shares')
 			->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)));
 
-		$this->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationScope(qb: $qb);
 
 		return $this->findEntity(query: $qb);
 	}//end find()
@@ -124,6 +93,7 @@ class FederatedShareMapper extends QBMapper implements FederatedShareMapperInter
 	 *
 	 * @return FederatedShare The share.
 	 */
+	#[\Override]
 	public function findByToken(string $shareToken): FederatedShare {
 		$qb = $this->db->getQueryBuilder();
 
@@ -174,6 +144,7 @@ class FederatedShareMapper extends QBMapper implements FederatedShareMapperInter
 	 *
 	 * @psalm-return list<FederatedShare>
 	 */
+	#[\Override]
 	public function findAll(?ListQuery $query = null): array {
 		$query ??= ListQuery::unbounded();
 		$qb      = $this->db->getQueryBuilder();
@@ -187,7 +158,7 @@ class FederatedShareMapper extends QBMapper implements FederatedShareMapperInter
 			$qb->andWhere($qb->expr()->eq($column, $qb->createNamedParameter($value)));
 		}
 
-		$this->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationScope(qb: $qb);
 
 		return $this->findEntities(query: $qb);
 	}//end findAll()
@@ -203,6 +174,7 @@ class FederatedShareMapper extends QBMapper implements FederatedShareMapperInter
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-never-grants-more-than-its-creator-holds-req-fse-005
 	 */
+	#[\Override]
 	public function findLiveOutgoingAcrossOrganisations(): array {
 		$qb = $this->db->getQueryBuilder();
 
@@ -218,23 +190,17 @@ class FederatedShareMapper extends QBMapper implements FederatedShareMapperInter
 	/**
 	 * Insert a new federated share, stamping uuid/timestamps/organisation.
 	 *
-	 * @param Entity $entity The share to insert.
+	 * @param FederatedShare $entity The share to insert.
 	 *
 	 * @return FederatedShare The inserted share.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v4 is the standard Symfony UID pattern.
 	 */
+	#[\Override]
 	public function insert(Entity $entity): FederatedShare {
 		if ($entity instanceof FederatedShare) {
-			if (empty($entity->getUuid()) === true) {
-				$entity->setUuid((string)Uuid::v4());
-			}
-
-			$entity->setCreated(new DateTime());
-			$entity->setUpdated(new DateTime());
+			$entity->stampCreated();
 		}
 
-		$this->setOrganisationOnCreate(entity: $entity);
+		$this->tenancy->setOrganisationOnCreate(entity: $entity);
 
 		return parent::insert(entity: $entity);
 	}//end insert()
@@ -242,13 +208,14 @@ class FederatedShareMapper extends QBMapper implements FederatedShareMapperInter
 	/**
 	 * Update an existing federated share, refreshing the updated timestamp.
 	 *
-	 * @param Entity $entity The share to update.
+	 * @param FederatedShare $entity The share to update.
 	 *
 	 * @return FederatedShare The updated share.
 	 */
+	#[\Override]
 	public function update(Entity $entity): FederatedShare {
 		if ($entity instanceof FederatedShare) {
-			$entity->setUpdated(new DateTime());
+			$entity->stampUpdated();
 		}
 
 		return parent::update(entity: $entity);
@@ -261,6 +228,7 @@ class FederatedShareMapper extends QBMapper implements FederatedShareMapperInter
 	 *
 	 * @return FederatedShare The created share.
 	 */
+	#[\Override]
 	public function createFromArray(array $data): FederatedShare {
 		$share = new FederatedShare();
 		$share->hydrate(object: $data);
@@ -276,6 +244,7 @@ class FederatedShareMapper extends QBMapper implements FederatedShareMapperInter
 	 *
 	 * @return FederatedShare The updated share.
 	 */
+	#[\Override]
 	public function updateFromArray(int $id, array $data): FederatedShare {
 		$share = $this->find(id: $id);
 		$share->hydrate(object: $data);

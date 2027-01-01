@@ -16,14 +16,15 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/skos-concept-registers/specs/skos-concept-registers/spec.md#skos-003
+ * @spec openspec/specs/skos-concept-registers/spec.md#requirement-bundled-tooi-seed-vocabularies-skos-003
  */
 
 declare(strict_types=1);
 
-namespace Unit\Repair;
+namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Repair\SeedVocabularyRegister;
+use OCA\OpenRegister\Tests\Support\AppImportArgs;
 use OCA\OpenRegister\Repair\RegisterDescriptorImport;
 use OCA\OpenRegister\Service\ConfigurationService;
 use OCA\OpenRegister\Service\VocabularyImportService;
@@ -110,8 +111,8 @@ class SeedVocabularyRegisterTest extends TestCase {
 		]);
 
 		$this->configurationService->expects($this->once())
-			->method('importFromApp')
-			->with(
+			->method('importApp')
+			->with(AppImportArgs::matching(
 				$this->equalTo('openregister.vocabulary'),
 				$this->callback(function (array $data): bool {
 					$schemas = ($data['components']['schemas'] ?? []);
@@ -119,7 +120,7 @@ class SeedVocabularyRegisterTest extends TestCase {
 				}),
 				$this->equalTo('1.1.0'),
 				$this->equalTo(false)
-			);
+			));
 
 		$this->repairStep->run($this->output);
 	}//end testRunImportsTheVocabularyRegisterDescriptor()
@@ -193,7 +194,7 @@ class SeedVocabularyRegisterTest extends TestCase {
 			'deprecated' => 0,
 		]);
 
-		$this->configurationService->expects($this->exactly(2))->method('importFromApp');
+		$this->configurationService->expects($this->exactly(2))->method('importApp');
 
 		$this->repairStep->run($this->output);
 		$this->repairStep->run($this->output);
@@ -206,7 +207,7 @@ class SeedVocabularyRegisterTest extends TestCase {
 	 * @return void
 	 */
 	public function testRegisterImportFailureDoesNotAbortFixtureSeeding(): void {
-		$this->configurationService->method('importFromApp')->willThrowException(new \RuntimeException('boom'));
+		$this->configurationService->method('importApp')->willThrowException(new \RuntimeException('boom'));
 		$this->vocabularyImportService->expects($this->exactly(2))->method('importJsonLd')->willReturn([
 			'scheme' => 'https://example.org/scheme',
 			'created' => 0,
@@ -232,4 +233,34 @@ class SeedVocabularyRegisterTest extends TestCase {
 
 		return $map;
 	}//end firstPrefLabel()
+
+	/**
+	 * A dictionary scheme that cannot be ensured is named in a warning and the next one is still ensured;
+	 * a newly created one is reported.
+	 *
+	 * @return void
+	 */
+	public function testAFailingDictionarySchemeIsNamedAndTheNextIsStillEnsured(): void {
+		$synonyms  = 'https://openregister.app/vocabularies/search-synonyms';
+		$stopwords = 'https://openregister.app/vocabularies/search-stopwords';
+		$this->vocabularyImportService->method('importJsonLd')->willReturn(['scheme' => 'https://example.org/scheme', 'created' => 0, 'updated' => 0, 'unchanged' => 0, 'deprecated' => 0]);
+		$this->vocabularyImportService->expects($this->exactly(2))->method('ensureScheme')->willReturnOnConsecutiveCalls(
+			$this->throwException(new \RuntimeException('schema missing')),
+			['status' => 'created', 'scheme' => $stopwords]
+		);
+
+		$warnings = [];
+		$info     = [];
+		$this->output->method('warning')->willReturnCallback(function (string $message) use (&$warnings): void {
+			$warnings[] = $message;
+		});
+		$this->output->method('info')->willReturnCallback(function (string $message) use (&$info): void {
+			$info[] = $message;
+		});
+
+		$this->repairStep->run($this->output);
+
+		$this->assertContains('Search dictionary scheme skipped (' . $synonyms . '): schema missing', $warnings);
+		$this->assertContains('Created empty search dictionary scheme ' . $stopwords, $info);
+	}//end testAFailingDictionarySchemeIsNamedAndTheNextIsStillEnsured()
 }//end class

@@ -7,7 +7,7 @@ import type { APIRequestContext } from '@playwright/test'
  * OBJECT ARCHIVE STATE — end to end, through the HTTP API a real client uses.
  *
  * Scenario anchors, in the portable `<spec>::<slug>` form so they still resolve
- * once `openspec/changes/object-archive-state/specs/` is archived into
+ * once `openspec/changes/archive/2026-12-05-object-archive-state/specs/` is archived into
  * `openspec/specs/`:
  *
  * @e2e object-lifecycle::restoring-brings-it-back-into-the-working-set

@@ -30,19 +30,22 @@ use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\Rbac\SchemaManageGate;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Which shares a caller may grant.
- *
- * @covers \OCA\OpenRegister\Service\Federation\ShareGrantor
- * @uses   \OCA\OpenRegister\Db\FederatedShare
- * @uses   \OCA\OpenRegister\Db\Organisation
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\HydrationKey
  */
+#[CoversClass(\OCA\OpenRegister\Service\Federation\ShareGrantor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FederatedShare::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
 class ShareGrantorTest extends TestCase {
 
 	/** @var IUserSession&MockObject */
@@ -115,7 +118,7 @@ class ShareGrantorTest extends TestCase {
 		];
 	}
 
-	/** @dataProvider manageScopes */
+	#[DataProvider('manageScopes')]
 	public function testAShareOfAWholeSchemaOrAWriteShareNeedsTheManageRight(string $scope, string $permissions): void {
 		$this->targets->method('callerReadsObject')->willReturn(true);
 		$this->gate->method('mayManage')->willReturnCallback(fn (Schema $s): bool => false);
@@ -126,7 +129,7 @@ class ShareGrantorTest extends TestCase {
 		);
 	}
 
-	/** @dataProvider manageScopes */
+	#[DataProvider('manageScopes')]
 	public function testASchemaManagerMayGrantIt(string $scope, string $permissions): void {
 		$this->gate->expects($this->once())->method('mayManage')->with($this->identicalTo($this->schema))->willReturn(true);
 
@@ -256,11 +259,75 @@ class ShareGrantorTest extends TestCase {
 		$this->assertNull($this->grantorFor($schema)->federationRefusal(share: $this->share('object', 'read-write')));
 	}
 
-	public function testARegisterShareIsNotJudgedBySchema(): void {
+	public function testAFieldListOfDefinedPropertiesIsServed(): void {
+		$schema = new Schema();
+		$schema->setConfiguration(['federatable' => true]);
+		$schema->setProperties(['title' => ['type' => 'string'], 'status' => ['type' => 'string']]);
+		$share = $this->share('object', 'read');
+		$share->setFields(['title', 'status']);
+
+		$this->assertNull($this->grantorFor($schema)->federationRefusal(share: $share));
+	}
+
+	public function testAFieldTheSchemaDoesNotDefineIsRefusedByName(): void {
+		$schema = new Schema();
+		$schema->setConfiguration(['federatable' => true]);
+		$schema->setProperties(['title' => ['type' => 'string']]);
+		$share = $this->share('schema', 'read');
+		$share->setFields(['title', 'phone']);
+
+		$this->assertSame('This schema has no field named phone', $this->grantorFor($schema)->federationRefusal(share: $share));
+	}
+
+	public function testARegisterShareCannotNameFields(): void {
+		$share = $this->share('register', 'read');
+		$share->setFields(['title']);
+
+		$this->assertSame(
+			'A share that names its fields must be a share on one schema',
+			$this->grantorForRegister([$this->federatable(true)])->federationRefusal(share: $share)
+		);
+	}
+
+	/**
+	 * A grantor whose register share resolves to these schemas.
+	 *
+	 * @param array<int, Schema>|null $schemas The register's schemas, null when they do not resolve.
+	 *
+	 * @return ShareGrantor
+	 */
+	private function grantorForRegister(?array $schemas): ShareGrantor {
 		$targets = $this->createMock(ShareTargets::class);
 		$targets->expects($this->never())->method('schema');
-		$grantor = new ShareGrantor($this->session, $this->organisations, $this->gate, $targets);
+		$targets->method('registerSchemas')->willReturn($schemas);
 
-		$this->assertNull($grantor->federationRefusal(share: $this->share('register', 'read')));
+		return new ShareGrantor($this->session, $this->organisations, $this->gate, $targets);
+	}
+
+	private function federatable(bool $declared): Schema {
+		$schema = new Schema();
+		$schema->setConfiguration(['federatable' => $declared]);
+		return $schema;
+	}
+
+	public function testARegisterShareNeedsEverySchemaToDeclareIt(): void {
+		$this->assertNull(
+			$this->grantorForRegister([$this->federatable(true), $this->federatable(true)])->federationRefusal(share: $this->share('register', 'read'))
+		);
+		$this->assertNull($this->grantorForRegister([])->federationRefusal(share: $this->share('register', 'read')));
+	}
+
+	public function testARegisterHoldingAnUndeclaredSchemaIsNotFederatable(): void {
+		$this->assertSame(
+			'This register holds a schema that does not allow its objects to be shared with another instance',
+			$this->grantorForRegister([$this->federatable(true), new Schema()])->federationRefusal(share: $this->share('register', 'read'))
+		);
+	}
+
+	public function testARegisterThatDoesNotResolveIsNotFederatable(): void {
+		$this->assertSame(
+			'This register cannot be shared with another instance: it or one of its schemas could not be found',
+			$this->grantorForRegister(null)->federationRefusal(share: $this->share('register', 'read'))
+		);
 	}
 }

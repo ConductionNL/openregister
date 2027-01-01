@@ -57,6 +57,16 @@ use OCP\Migration\IOutput;
 class Version1Date20260916121200 extends TargetedMigrationStep {
 
 	/**
+	 * The four reversal columns of the job table: name => [type, options].
+	 */
+	private const JOB_COLUMNS = [
+		'reversal_window'    => [Types::INTEGER, ['notnull' => false, 'unsigned' => true]],
+		'reversible_until'   => [Types::DATETIME, ['notnull' => false]],
+		'reverses_job_id'    => [Types::BIGINT, ['notnull' => false, 'unsigned' => true]],
+		'reversed_by_job_id' => [Types::BIGINT, ['notnull' => false, 'unsigned' => true]],
+	];
+
+	/**
 	 * Change the database schema.
 	 *
 	 * @param IOutput $output        Output for the migration process.
@@ -67,6 +77,7 @@ class Version1Date20260916121200 extends TargetedMigrationStep {
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
@@ -98,15 +109,7 @@ class Version1Date20260916121200 extends TargetedMigrationStep {
 	private function addJobColumns(ISchemaWrapper $schema): int {
 		$table = $schema->getTable('openregister_bulk_jobs');
 		$added = 0;
-
-		$columns = [
-			'reversal_window' => [Types::INTEGER, ['notnull' => false, 'unsigned' => true]],
-			'reversible_until' => [Types::DATETIME, ['notnull' => false]],
-			'reverses_job_id' => [Types::BIGINT, ['notnull' => false, 'unsigned' => true]],
-			'reversed_by_job_id' => [Types::BIGINT, ['notnull' => false, 'unsigned' => true]],
-		];
-
-		foreach ($columns as $name => $definition) {
+		foreach (self::JOB_COLUMNS as $name => $definition) {
 			if ($table->hasColumn($name) === true) {
 				continue;
 			}

@@ -32,6 +32,8 @@ use OCA\OpenRegister\Controller\Settings\ValidationSettingsController;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCA\OpenRegister\Kernel\Contracts\MassValidationRequest;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -48,11 +50,11 @@ use TypeError;
  * process memory, the timestamp, the log line number, file path and trace.
  * A TypeError that escapes an action is recorded by class only.
  * Set UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Controller\Settings\ValidationSettingsController
- * @uses \OCA\OpenRegister\Controller\Support\ValidationSettingsControllerServices
- * @uses \OCA\OpenRegister\Kernel\Contracts\MassValidationRequest
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Settings\ValidationSettingsController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ValidationSettingsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\MassValidationRequest::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ValidationSettingsControllerGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/validation-settings-golden.json';
 

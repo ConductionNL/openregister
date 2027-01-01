@@ -5,13 +5,13 @@
 			<div class="viewHeader">
 				<div class="viewHeaderTitle">
 					<h1 class="viewHeaderTitleIndented">
-						{{ t('openregister', 'Webhook Logs') }}
+						{{ t('openregister', 'Webhook logs') }}
 					</h1>
 					<NcButton variant="tertiary" @click="goBack">
 						<template #icon>
 							<ArrowLeft :size="20" />
 						</template>
-						{{ t('openregister', 'Back to Webhooks') }}
+						{{ t('openregister', 'Back to webhooks') }}
 					</NcButton>
 				</div>
 				<p>
@@ -35,6 +35,8 @@
 				<NcSelect
 					v-model="selectedWebhookId"
 					:options="webhookOptions"
+					label="label"
+					:reduce="(option) => option.value"
 					:placeholder="t('openregister', 'Filter by webhook')"
 					:clearable="true"
 					:labelOutside="true"
@@ -69,13 +71,18 @@
 
 				<CnDataTable :columns="logColumns" :rows="logsList">
 					<template #column-webhookId="{ row }">
-						{{ getWebhookName(row.webhookId) }}
+						{{ getWebhookName(row.webhook ?? row.webhookId) }}
 					</template>
 					<template #column-eventClass="{ row }">
-						<span class="event-class">{{ truncateEventClass(row.eventClass) }}</span>
+						<span class="event-class">{{
+							truncateEventClass(row.eventClass)
+						}}</span>
 					</template>
 					<template #column-success="{ row }">
-						<span :class="row.success ? 'status-success' : 'status-failed'">
+						<span
+							:class="
+								row.success ? 'status-success' : 'status-failed'
+							">
 							{{
 								row.success
 									? t('openregister', 'Success')
@@ -106,11 +113,13 @@
 					</template>
 					<template #row-actions="{ row }">
 						<NcActions>
-							<NcActionButton closeAfterClick @click="viewLogDetails(row)">
+							<NcActionButton
+								closeAfterClick
+								@click="viewLogDetails(row)">
 								<template #icon>
 									<Eye :size="20" />
 								</template>
-								{{ t('openregister', 'View Details') }}
+								{{ t('openregister', 'View details') }}
 							</NcActionButton>
 						</NcActions>
 					</template>
@@ -151,6 +160,7 @@ import OffsetPager from '../../components/shared/OffsetPager.vue'
 import ListTableStates from '../ListTableStates.vue'
 import { displayDateTime } from '../../services/displayDateTime.js'
 import { navigationStore } from '../../store/store.js'
+import { wrappedColumn } from '../wrappedColumn.js'
 
 /**
  * Webhook Logs Index View
@@ -192,13 +202,13 @@ export default {
 		 */
 		logColumns() {
 			return [
-				{ key: 'webhookId', label: t('openregister', 'Webhook'), cellClass: 'cn-cell--wrap' },
+				wrappedColumn('webhookId', t('openregister', 'Webhook')),
 				{ key: 'eventClass', label: t('openregister', 'Event') },
 				{ key: 'success', label: t('openregister', 'Status') },
-				{ key: 'statusCode', label: t('openregister', 'Status Code') },
+				{ key: 'statusCode', label: t('openregister', 'Status code') },
 				{ key: 'attempt', label: t('openregister', 'Attempt') },
 				{ key: 'created', label: t('openregister', 'Created') },
-				{ key: 'errorMessage', label: t('openregister', 'Error'), cellClass: 'cn-cell--wrap' },
+				wrappedColumn('errorMessage', t('openregister', 'Error')),
 			]
 		},
 
@@ -210,7 +220,7 @@ export default {
 		 */
 		webhookOptions() {
 			const options = [
-				{ value: null, label: t('openregister', 'All Webhooks') },
+				{ value: null, label: t('openregister', 'All webhooks') },
 			]
 			return options.concat(
 				this.webhooksList.map((webhook) => ({
@@ -261,7 +271,7 @@ export default {
 		async loadWebhooks() {
 			try {
 				const response = await axios.get(
-					generateUrl('/apps/openregister/api/webhooks'),
+					generateUrl('/apps/openregister/api/v1/webhooks'),
 				)
 				this.webhooksList = response.data.results || []
 			} catch (error) {
@@ -278,17 +288,9 @@ export default {
 		async loadLogs() {
 			this.loading = true
 			try {
-				const params = {
-					limit: this.limit,
-					offset: this.offset,
-				}
-				if (this.selectedWebhookId) {
-					params.webhook_id = this.selectedWebhookId
-				}
-
 				const response = await axios.get(
-					generateUrl('/apps/openregister/api/webhooks/logs'),
-					{ params },
+					generateUrl('/apps/openregister/api/v1/webhooks/logs'),
+					{ params: this.logParams() },
 				)
 				this.logsList = response.data.results || []
 				this.totalLogs = response.data.total || 0
@@ -297,6 +299,23 @@ export default {
 			} finally {
 				this.loading = false
 			}
+		},
+
+		/**
+		 * The page of logs to ask for, for one webhook when one is picked.
+		 *
+		 * @spec exclude list-view API fetch plumbing
+		 * @return {object} The query parameters
+		 */
+		logParams() {
+			const params = {
+				limit: this.limit,
+				offset: this.offset,
+			}
+			if (this.selectedWebhookId) {
+				params.webhook_id = this.selectedWebhookId
+			}
+			return params
 		},
 
 		/**

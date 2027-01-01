@@ -23,6 +23,9 @@ use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -30,16 +33,17 @@ use RuntimeException;
 /**
  * Pins status, body and header of value() and grouped() for every outcome,
  * the query each one hands the runner, and that a refused input never runs.
- *
- * @covers \OCA\OpenRegister\Search\Controller\AggregationController
- * @uses \OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices
- * @uses \OCA\OpenRegister\Search\Controller\Support\AggregationRun
- * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout
- * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery
- * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryRules
- * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape
- * @uses \OCA\OpenRegister\Support\FilterParams
  */
+#[CoversClass(\OCA\OpenRegister\Search\Controller\AggregationController::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\AggregationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape::class)]
+#[UsesClass(\OCA\OpenRegister\Support\AggregationFilterRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FilterParams::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
 final class AggregationControllerAdhocOutcomesGoldenTest extends TestCase {
 
 	/**
@@ -111,9 +115,8 @@ final class AggregationControllerAdhocOutcomesGoldenTest extends TestCase {
 	 * @param array<string, mixed> $params Valid params.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider endpoints
 	 */
+	#[DataProvider('endpoints')]
 	public function testAllowed(string $action, array $params): void {
 		$seen = null;
 		$this->runner->expects($this->once())->method('runAdhocByRef')->willReturnCallback(
@@ -142,9 +145,8 @@ final class AggregationControllerAdhocOutcomesGoldenTest extends TestCase {
 	 * @param array<string, mixed> $params Valid params.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider endpoints
 	 */
+	#[DataProvider('endpoints')]
 	public function testMetricsListSetsThePrimaryMetric(string $action, array $params): void {
 		$params['field']   = '';
 		$params['metrics'] = [['metric' => 'avg', 'field' => 'q'], 'junk', ['metric' => 'count', 'field' => '']];
@@ -169,9 +171,8 @@ final class AggregationControllerAdhocOutcomesGoldenTest extends TestCase {
 	 * @param array<string, mixed> $params Valid params.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider endpoints
 	 */
+	#[DataProvider('endpoints')]
 	public function testNotAuthorizedIs403(string $action, array $params): void {
 		$this->runner->method('runAdhocByRef')->willThrowException(new NotAuthorizedException('no read'));
 		$this->assertSame([403, ['error' => 'no read'], null], $this->outcome($this->controller($params)->$action('r', 's')));
@@ -184,9 +185,8 @@ final class AggregationControllerAdhocOutcomesGoldenTest extends TestCase {
 	 * @param array<string, mixed> $params Valid params.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider endpoints
 	 */
+	#[DataProvider('endpoints')]
 	public function testRunnerNotFoundIs404(string $action, array $params): void {
 		$this->runner->method('runAdhocByRef')->willThrowException(new RuntimeException('gone'));
 		$this->assertSame([404, ['error' => 'gone'], null], $this->outcome($this->controller($params)->$action('r', 's')));
@@ -199,14 +199,13 @@ final class AggregationControllerAdhocOutcomesGoldenTest extends TestCase {
 	 * @param array<string, mixed> $params Valid params.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider endpoints
 	 */
+	#[DataProvider('endpoints')]
 	public function testInvalidInputIs400BeforeRunning(string $action, array $params): void {
 		$params['metric'] = 'median';
 		$this->runner->expects($this->never())->method('runAdhocByRef');
 		$this->assertSame(
-			[400, ['error' => 'aggregation metric MUST be one of: count, sum, avg, min, max (got: median)'], null],
+			[400, ['error' => 'aggregation metric MUST be one of: count, sum, avg, min, max, count_distinct (got: median)'], null],
 			$this->outcome($this->controller($params)->$action('r', 's'))
 		);
 	}//end testInvalidInputIs400BeforeRunning()
@@ -218,9 +217,8 @@ final class AggregationControllerAdhocOutcomesGoldenTest extends TestCase {
 	 * @param array<string, mixed> $params Valid params.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider endpoints
 	 */
+	#[DataProvider('endpoints')]
 	public function testUnresolvableFilterSchemaIs404BeforeRunning(string $action, array $params): void {
 		$params['filter'] = ['status' => 'open'];
 		$this->runner->method('findSchema')->willThrowException(new RuntimeException('no schema'));

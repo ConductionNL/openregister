@@ -6,7 +6,7 @@
 	<NcAppContent>
 		<div class="viewContainer">
 			<div class="viewHeader">
-				<h1>{{ t('openregister', 'Merge Operations') }}</h1>
+				<h1>{{ t('openregister', 'Merge operations') }}</h1>
 				<p>
 					{{
 						t(
@@ -38,22 +38,30 @@
 
 			<template v-else>
 				<table class="mergeOperationsTable">
-					<TableHeadRow
-						:labels="[
-							t('openregister', 'Survivor'),
-							t('openregister', 'Merged from'),
-							t('openregister', 'Reason'),
-							t('openregister', 'Merged at'),
-							t('openregister', 'Status'),
-							t('openregister', 'Actions'),
-						]" />
+					<thead>
+						<tr>
+							<th
+								v-for="label in [
+									t('openregister', 'Survivor'),
+									t('openregister', 'Merged from'),
+									t('openregister', 'Reason'),
+									t('openregister', 'Merged at'),
+									t('openregister', 'Status'),
+									t('openregister', 'Actions'),
+								]"
+								:key="label"
+								scope="col">
+								{{ label }}
+							</th>
+						</tr>
+					</thead>
 					<tbody>
 						<tr
 							v-for="operation in mergeOperations"
 							:key="operation.id"
 							data-testid="mdm-merge-operation-row">
-							<td>{{ operation.into }}</td>
-							<td>{{ operation.from }}</td>
+							<td>{{ survivorOf(operation) }}</td>
+							<td>{{ mergedFromOf(operation) }}</td>
 							<td>{{ operation.reason || '—' }}</td>
 							<td>
 								{{ operation.mergedAt || operation.created || '—' }}
@@ -110,7 +118,6 @@ import {
 	NcLoadingIcon,
 } from '@nextcloud/vue'
 import Merge from 'vue-material-design-icons/Merge.vue'
-import TableHeadRow from '../avg/TableHeadRow.vue'
 import RangePager from './RangePager.vue'
 import { qualityStore } from '../../store/store.js'
 
@@ -128,7 +135,6 @@ export default {
 	name: 'MergeOperationsIndex',
 
 	components: {
-		TableHeadRow,
 		RangePager,
 		NcAppContent,
 		NcEmptyContent,
@@ -222,6 +228,40 @@ export default {
 		},
 
 		/**
+		 * The survivor, as the stored operation names it.
+		 *
+		 * The `mergeOperation` object records it as `mergedIntoUuid`; `into` is
+		 * the shape of the merge request.
+		 *
+		 * @param {object} operation Merge operation row.
+		 * @spec openspec/specs/mdm-merge-ui/spec.md#requirement-steward-reverses-a-merge-within-its-reversal-window
+		 * @return {string}
+		 */
+		survivorOf(operation) {
+			return operation?.mergedIntoUuid ?? operation?.into ?? ''
+		},
+
+		/**
+		 * The objects merged away, as the stored operation names them.
+		 *
+		 * The `mergeOperation` object records them as `mergedFromUuids`, a list
+		 * (one merge may fold several objects into the survivor); `from` is the
+		 * single-object shape of the merge request.
+		 *
+		 * @param {object} operation Merge operation row.
+		 * @spec openspec/specs/mdm-merge-ui/spec.md#requirement-steward-reverses-a-merge-within-its-reversal-window
+		 * @return {string}
+		 */
+		mergedFromOf(operation) {
+			if (Array.isArray(operation?.mergedFromUuids)) {
+				return operation.mergedFromUuids.join(', ')
+			}
+			return operation?.from ?? ''
+		},
+
+		/**
+		 * Whether a merge operation is still reversible.
+		 *
 		 * A "Reverse" action is only shown for operations still within their
 		 * reversal window — an already-reversed or expired operation shows
 		 * no action. The endpoint remains the sole authority: reversing

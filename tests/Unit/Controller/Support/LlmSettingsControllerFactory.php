@@ -23,7 +23,7 @@ final class LlmSettingsControllerFactory {
 	 * @param IDBConnection $db Constructor argument.
 	 * @param ContainerInterface $container Constructor argument.
 	 * @param AppSettingsInterface $settingsService Constructor argument.
-	 * @param VectorizationServiceInterface $vectorizationService Constructor argument.
+	 * @param \OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingAdministrationInterface $vectorizationService Constructor argument.
 	 * @param LoggerInterface $logger Constructor argument.
 	 * @param ConnectionReporter $connectionReporter Constructor argument.
 	 *
@@ -35,7 +35,7 @@ final class LlmSettingsControllerFactory {
 		\OCP\IDBConnection $db,
 		\Psr\Container\ContainerInterface $container,
 		\OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface $settingsService,
-		\OCA\OpenRegister\Search\Service\VectorizationServiceInterface $vectorizationService,
+		\OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingAdministrationInterface $vectorizationService,
 		\Psr\Log\LoggerInterface $logger,
 		\OCA\OpenRegister\Service\Connection\ConnectionReporter $connectionReporter,
 	): array {

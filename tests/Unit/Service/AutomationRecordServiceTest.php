@@ -25,6 +25,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Controller\AutomationRecordsController;
 use OCA\OpenRegister\Db\AutomationRecord;
 use OCA\OpenRegister\Db\AutomationRecordFilter;
+use OCA\OpenRegister\Db\AutomationRecordPage;
+use OCA\OpenRegister\Db\AutomationRecordScope;
 use OCA\OpenRegister\Db\AutomationRecordMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
@@ -35,25 +37,30 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An admin sees all; anyone else only records of objects they may read; nobody signed in sees nothing.
- *
- * @covers \OCA\OpenRegister\Service\AutomationRecordService
- * @covers \OCA\OpenRegister\Controller\AutomationRecordsController
- * @uses   \OCA\OpenRegister\Db\AutomationRecord
- * @uses   \OCA\OpenRegister\Db\AutomationRecordFilter
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  */
+#[CoversClass(\OCA\OpenRegister\Service\AutomationRecordService::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\AutomationRecordsController::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AutomationRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AutomationRecordFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AutomationRecordPage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AutomationRecordScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AutomationRecordWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
 final class AutomationRecordServiceTest extends TestCase {
 
 	private AutomationRecordMapper&MockObject $mapper;
@@ -104,7 +111,7 @@ final class AutomationRecordServiceTest extends TestCase {
 		$this->mapper->expects($this->once())->method('findFiltered')->willReturn($records);
 		$this->objects->expects($this->never())->method('find');
 
-		$this->assertSame($records, $this->service()->find(new AutomationRecordFilter(keyPrefix: 'aut-')));
+		$this->assertSame($records, $this->service()->find(new AutomationRecordFilter(scope: new AutomationRecordScope(keyPrefix: 'aut-'))));
 	}
 
 	public function testAReaderSeesOnlyRecordsOfObjectsTheyMayRead(): void {
@@ -125,7 +132,7 @@ final class AutomationRecordServiceTest extends TestCase {
 			}
 		);
 
-		$visible = $this->service()->find(new AutomationRecordFilter(limit: 10));
+		$visible = $this->service()->find(new AutomationRecordFilter(page: new AutomationRecordPage(limit: 10)));
 
 		$this->assertCount(2, $visible);
 		$this->assertSame($readable, $visible[0]);
@@ -157,10 +164,21 @@ final class AutomationRecordServiceTest extends TestCase {
 			static fn (int|string $id): ?ObjectEntity => $id === 'mine' ? new ObjectEntity() : null
 		);
 
-		$visible = $this->service()->find(new AutomationRecordFilter(limit: 2));
+		$visible = $this->service()->find(new AutomationRecordFilter(page: new AutomationRecordPage(limit: 2)));
 
 		$this->assertCount(2, $visible);
 		$this->assertSame([0, 2], $offsets);
+	}
+
+	public function testNoObjectIsLookedUpOnceThePageIsFull(): void {
+		$this->signIn('medewerker', false);
+		$first = $this->record('mine');
+		$this->mapper->method('findFiltered')->willReturn([$first, $this->record('second'), $this->record('third')]);
+		$this->objects->expects($this->once())->method('find')->willReturn(new ObjectEntity());
+
+		$visible = $this->service()->find(new AutomationRecordFilter(page: new AutomationRecordPage(limit: 1)));
+
+		$this->assertSame([$first], $visible);
 	}
 
 	public function testTheRouteRefusesAnAnonymousCaller(): void {

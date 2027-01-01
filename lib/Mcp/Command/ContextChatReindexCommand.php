@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Mcp\Command;
 
 use OCA\OpenRegister\ContextChat\ContentProviderInterface;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -74,8 +74,8 @@ class ContextChatReindexCommand extends Command {
 	 * into a plain string and never autoloads — so naming the class here is
 	 * safe; only `get()`ing it is not, and that now happens at execute() time.
 	 *
-	 * @param ContainerInterface $container Container, for the lazy ContentProvider resolve.
-	 * @param SchemaCatalogInterface $catalog The register and schema mappers, for the `--register` and `--schema` options.
+	 * @param ContainerInterface             $container Container, for the lazy ContentProvider resolve.
+	 * @param RegisterSchemaCatalogInterface $catalog   The register and schema mappers, for the `--register` and `--schema` options.
 	 *
 	 * @return void
 	 *
@@ -83,7 +83,7 @@ class ContextChatReindexCommand extends Command {
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
-		private readonly SchemaCatalogInterface $catalog,
+		private readonly RegisterSchemaCatalogInterface $catalog,
 	) {
 		parent::__construct();
 	}//end __construct()
@@ -93,6 +93,7 @@ class ContextChatReindexCommand extends Command {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:contextchat:reindex')
 			->setDescription(
@@ -113,6 +114,7 @@ class ContextChatReindexCommand extends Command {
 	 *
 	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-getitemurl-and-initial-import-reuse-existing-openregister-infrastructure
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		// See the constructor: OCP\ContextChat is NC 32+. On an older server
 		// this command cannot run, and saying so is far better than the fatal

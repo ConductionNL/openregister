@@ -20,7 +20,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Files\Service\File\TagCaller;
 use OCA\OpenRegister\Files\Service\File\TaggingHandler;
+use OCA\OpenRegister\Files\Service\File\FileOwnershipHandlerInterface;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\SystemTag\ISystemTag;
@@ -60,13 +62,18 @@ class TaggingHandlerAssignRightTest extends TestCase {
 		$this->restricted = $this->createMock(ISystemTag::class);
 		$this->restricted->method('getName')->willReturn('legal-hold');
 		$this->restricted->method('getId')->willReturn('42');
+		$this->tagManager->method('getTag')->willReturn($this->restricted);
 		$this->tagManager->method('getAllTags')->willReturn([$this->restricted]);
 
 		$this->handler = new TaggingHandler(
 			$this->tagManager,
 			$this->tagMapper,
 			$this->createMock(LoggerInterface::class),
-			$this->userSession
+			new TagCaller(
+				userSession: $this->userSession,
+				systemTagManager: $this->tagManager,
+				fileAccount: $this->createMock(FileOwnershipHandlerInterface::class)
+			)
 		);
 	}//end setUp()
 
@@ -132,11 +139,20 @@ class TaggingHandlerAssignRightTest extends TestCase {
 	public function testATagTheCallerMayNotCreateIsRefused(): void {
 		$this->signIn();
 		$tagManager = $this->createMock(ISystemTagManager::class);
-		$tagManager->method('getAllTags')->willReturn([]);
+		$tagManager->method('getTag')->willThrowException(new \OCP\SystemTag\TagNotFoundException());
 		$tagManager->method('createTag')->willThrowException(new \OCP\SystemTag\TagCreationForbiddenException());
 		$this->tagMapper->expects($this->never())->method('assignTags');
 
-		$handler = new TaggingHandler($tagManager, $this->tagMapper, $this->createMock(LoggerInterface::class), $this->userSession);
+		$handler = new TaggingHandler(
+			systemTagManager: $tagManager,
+			systemTagMapper: $this->tagMapper,
+			logger: $this->createMock(LoggerInterface::class),
+			caller: new TagCaller(
+				userSession: $this->userSession,
+				systemTagManager: $tagManager,
+				fileAccount: $this->createMock(FileOwnershipHandlerInterface::class)
+			)
+		);
 
 		$this->expectException(NotAuthorizedException::class);
 		$handler->addObjectTag('zaak-1', 'brand-new');

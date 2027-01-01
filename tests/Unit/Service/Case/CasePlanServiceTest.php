@@ -48,6 +48,8 @@ use OCA\OpenRegister\Service\Flow\EventCatalogService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -62,62 +64,62 @@ use OCA\OpenRegister\Service\Case\CasePlanTrigger;
 /**
  * Coverage of CasePlanService over the real machine, cascade, evaluator,
  * authorization and compiler, with the mappers, realiser and object access faked.
- *
- * @covers \OCA\OpenRegister\Service\Case\CasePlanService
- * @covers \OCA\OpenRegister\Service\Case\CasePlanCascade
- * @covers \OCA\OpenRegister\Service\Case\CasePlanStateMachine
- * @covers \OCA\OpenRegister\Service\Case\CasePlanAuthorizationService
- * @uses \OCA\OpenRegister\Db\CaseItem
- * @uses \OCA\OpenRegister\Db\CaseItemAudit
- * @uses \OCA\OpenRegister\Db\CaseItemAuditMapper
- * @uses \OCA\OpenRegister\Db\CaseItemMapper
- * @uses \OCA\OpenRegister\Event\CaseItemTransitionedEvent
- * @uses \OCA\OpenRegister\Service\Case\CasePlanDefinition
- * @uses \OCA\OpenRegister\Service\Case\CasePlanTransitions
- * @uses \OCA\OpenRegister\Service\Case\CasePlanTree
- * @uses \OCA\OpenRegister\Service\Case\CaseSentryEvaluator
- * @uses \OCA\OpenRegister\Service\Case\CaseSentryOnPart
- * @uses \OCA\OpenRegister\Service\Case\CaseSentryMoment
- * @uses \OCA\OpenRegister\Service\Flow\EventCatalogService
- * @uses \OCA\OpenRegister\Service\Flow\FlowExpression
- * @uses \OCA\OpenRegister\Service\Case\CasePlanEnsurer
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Case\AppPlanWrite
- * @uses \OCA\OpenRegister\Service\Case\CaseAdHocAttachment
- * @uses \OCA\OpenRegister\Service\Case\CaseAdHocRequest
- * @uses \OCA\OpenRegister\Service\Case\CaseAnchor
- * @uses \OCA\OpenRegister\Service\Case\CaseCascadeReaders
- * @uses \OCA\OpenRegister\Service\Case\CaseCascadeRun
- * @uses \OCA\OpenRegister\Service\Case\CaseCascadeStep
- * @uses \OCA\OpenRegister\Service\Case\CaseDefinitionNode
- * @uses \OCA\OpenRegister\Service\Case\CaseItemMove
- * @uses \OCA\OpenRegister\Service\Case\CaseItemTransition
- * @uses \OCA\OpenRegister\Service\Case\CasePassState
- * @uses \OCA\OpenRegister\Service\Case\CasePlanAct
- * @uses \OCA\OpenRegister\Service\Case\CasePlanAnchorAccess
- * @uses \OCA\OpenRegister\Service\Case\CasePlanBringOver
- * @uses \OCA\OpenRegister\Service\Case\CasePlanCreation
- * @uses \OCA\OpenRegister\Service\Case\CasePlanInsertion
- * @uses \OCA\OpenRegister\Service\Case\CasePlanMechanics
- * @uses \OCA\OpenRegister\Service\Case\CasePlanMove
- * @uses \OCA\OpenRegister\Service\Case\CasePlanPlacement
- * @uses \OCA\OpenRegister\Service\Case\CasePlanProvenance
- * @uses \OCA\OpenRegister\Service\Case\CasePlanStore
- * @uses \OCA\OpenRegister\Service\Case\CasePlanTrigger
- * @uses \OCA\OpenRegister\Service\Case\CasePlanValidation
- * @uses \OCA\OpenRegister\Service\Case\CaseSentryOccasion
- * @uses \OCA\OpenRegister\Service\Case\CaseStateChange
- * @uses \OCA\OpenRegister\Service\Case\CaseStepCause
- * @uses \OCA\OpenRegister\Service\Case\CaseTransitionCause
- * @uses \OCA\OpenRegister\Service\Case\CaseTransitionEffects
- * @uses \OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions
- * @uses \OCA\OpenRegister\Service\Task\Authorization\FailClosedGroups
- * @uses \OCA\OpenRegister\Service\Case\CaseCompletion
- * @uses \OCA\OpenRegister\Service\Case\CaseEnsureRun
- * @uses \OCA\OpenRegister\Service\Case\CaseEnsuredHistory
- * @uses \OCA\OpenRegister\Service\Case\CaseItemsEnsureRequest
  */
+#[CoversClass(\OCA\OpenRegister\Service\Case\CasePlanService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Case\CasePlanCascade::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Case\CasePlanStateMachine::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Case\CasePlanAuthorizationService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItem::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItemAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItemAuditMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItemMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Event\CaseItemTransitionedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanTransitions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanTree::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseSentryEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseSentryOnPart::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseSentryMoment::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\EventCatalogService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpression::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanEnsurer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\AppPlanWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseAdHocAttachment::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseAdHocRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseAnchor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseCascadeReaders::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseCascadeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseCascadeStep::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseDefinitionNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseItemMove::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseItemTransition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePassState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanAct::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanAnchorAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanBringOver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanCreation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanInsertion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanMechanics::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanMove::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanPlacement::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanProvenance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanTrigger::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanValidation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseSentryOccasion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseStateChange::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseStepCause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseTransitionCause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseTransitionEffects::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\Authorization\FailClosedGroups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseCompletion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseEnsureRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseEnsuredHistory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseItemsEnsureRequest::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class CasePlanServiceTest extends TestCase {
 
 	/**
@@ -194,11 +196,16 @@ class CasePlanServiceTest extends TestCase {
 	/**
 	 * The service.
 	 *
+	 * @param IDBConnection|null $db The connection; a stub that is never in a transaction when null.
+	 *
 	 * @return CasePlanService The service.
 	 */
-	private function service(): CasePlanService {
-		$db = $this->createMock(IDBConnection::class);
-		$db->method('inTransaction')->willReturn(false);
+	private function service(?IDBConnection $db = null): CasePlanService {
+		if ($db === null) {
+			$db = $this->createMock(IDBConnection::class);
+			$db->method('inTransaction')->willReturn(false);
+		}
+
 		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(static fn (string $uid): bool => $uid === 'boss');
 		$groups->method('isInGroup')->willReturnCallback(
@@ -324,6 +331,27 @@ class CasePlanServiceTest extends TestCase {
 	}//end testCreationRefusesBeforeWriting()
 
 	/**
+	 * A process task whose key binds no flow refuses the plan's creation,
+	 * naming the item, and nothing is written.
+	 *
+	 * @return void
+	 * @spec openspec/specs/flow-cases/spec.md#scenario-a-process-task-without-a-flow-is-refused
+	 */
+	public function testAProcessTaskWithoutAFlowIsRefusedAtCreation(): void {
+		$bad = CasePlanDefinitionTest::permitDefinition();
+		$bad['items'][] = ['key' => 'advies', 'type' => CaseItem::TYPE_PROCESS_TASK, 'name' => 'Advies'];
+		try {
+			$this->service()->createPlan(creation: new CasePlanCreation(anchor: new CaseAnchor(objectUuid: CaseFixtures::OBJECT, registerId: 1, schemaId: 1), definition: $bad, actor: 'alice'));
+			$this->fail('a process task without a flow must be refused');
+		} catch (CaseValidationException $refusal) {
+			$this->assertStringContainsString("'advies' is a process task and names no flow", $refusal->getMessage());
+		}
+
+		$this->assertSame([], $this->items->rows, 'No plan item was created.');
+		$this->assertSame([], $this->audits->entries);
+	}//end testAProcessTaskWithoutAFlowIsRefusedAtCreation()
+
+	/**
 	 * Enable: a non-member is denied with the denial audited and nothing
 	 * else written; an unresolvable role denies; a member enables, the item
 	 * starts, and the enableable query reflects it.
@@ -385,6 +413,37 @@ class CasePlanServiceTest extends TestCase {
 	}//end testEnableIsAuthorizedFailClosedAndAudited()
 
 	/**
+	 * An ad-hoc item whose insert fails rolls its transaction back and the failure reaches the caller; nothing is committed.
+	 *
+	 * @return void
+	 */
+	public function testAFailedAdHocInsertRollsBack(): void {
+		$this->service()->createPlan(creation: new CasePlanCreation(anchor: new CaseAnchor(objectUuid: CaseFixtures::OBJECT, registerId: 1, schemaId: 1), definition: CasePlanDefinitionTest::permitDefinition(), actor: 'alice'));
+		$rows = $this->items->rows;
+		$this->items = new class($this) extends FakeCaseItemMapper {
+			public function insert(\OCP\AppFramework\Db\Entity $entity): CaseItem {
+				throw new \RuntimeException('disk full');
+			}
+		};
+		$this->items->rows = $rows;
+
+		$db = $this->createMock(IDBConnection::class);
+		$db->method('inTransaction')->willReturn(false);
+		$db->expects($this->once())->method('beginTransaction');
+		$db->expects($this->never())->method('commit');
+		$db->expects($this->once())->method('rollBack');
+
+		try {
+			$this->service(db: $db)->attachAdHoc(request: new CaseAdHocRequest(objectUuid: CaseFixtures::OBJECT, data: ['key' => 'visit', 'type' => 'humanTask', 'parent' => 'intake'], actor: 'alice'));
+			$this->fail('the insert failure must reach the caller');
+		} catch (\RuntimeException $failure) {
+			$this->assertSame('disk full', $failure->getMessage());
+		}
+
+		$this->assertSame($rows, $this->items->rows);
+	}//end testAFailedAdHocInsertRollsBack()
+
+	/**
 	 * Attach: an ad-hoc item under the active stage is created, entered and
 	 * realised, inheriting the stage's authorization; a stranger is refused
 	 * with the denial on the parent; a self-declared authorization is refused;
@@ -442,6 +501,66 @@ class CasePlanServiceTest extends TestCase {
 		$this->expectException(DoesNotExistException::class);
 		$service->attachAdHoc(request: new CaseAdHocRequest(objectUuid: 'no-plan', data: ['key' => 'x', 'type' => 'milestone'], actor: 'alice'));
 	}//end testAttachAdHocDerivesAuthorizationAndEntersAtOnce()
+
+	/**
+	 * Spec scenario: a plan whose items carry no run reference is read and transitioned like any other.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-cases/spec.md#scenario-a-case-plan-exists-without-any-flow-run
+	 */
+	public function testACasePlanWithoutAnyFlowRunIsReadAndTransitioned(): void {
+		$service = $this->service();
+		$service->createPlan(creation: new CasePlanCreation(anchor: new CaseAnchor(objectUuid: CaseFixtures::OBJECT, registerId: 1, schemaId: 1), definition: CasePlanDefinitionTest::permitDefinition(), actor: 'alice'));
+
+		$plan = $service->getPlan(objectUuid: CaseFixtures::OBJECT, uid: 'alice');
+		foreach ($this->items->findByObject(CaseFixtures::OBJECT) as $item) {
+			$this->assertNull($item->getFlowUuid(), 'the items carry no run reference');
+		}
+
+		$this->assertSame('available', self::states($plan)['application-complete']);
+
+		$done = $service->transition(transition: new CaseItemTransition(itemUuid: 'item-3', to: CaseItem::STATE_COMPLETED, actor: 'alice', reason: 'compleet'));
+
+		$this->assertSame(CaseItem::STATE_COMPLETED, $done->getState());
+		$this->assertSame('completed', self::states($service->getPlan(objectUuid: CaseFixtures::OBJECT, uid: 'alice'))['application-complete'], 'the read after the transition is whole');
+		$trail = $this->audits->trail(3);
+		$this->assertSame('available->completed (user)', end($trail));
+	}//end testACasePlanWithoutAnyFlowRunIsReadAndTransitioned()
+
+	/**
+	 * Spec scenario: deleting the plan leaves the status it mirrored onto the object as it was.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-cases/spec.md#scenario-removing-the-plan-does-not-rewrite-history
+	 */
+	public function testRemovingThePlanDoesNotRewriteTheMirroredStatus(): void {
+		$writes = [];
+		$this->writer->method('mirrorStatus')->willReturnCallback(
+			static function (CaseItem $milestone) use (&$writes): bool {
+				$writes[] = 'status:' . $milestone->getItemKey();
+
+				return true;
+			}
+		);
+		$this->writer->method('mirrorResult')->willReturnCallback(
+			static function (CaseItem $row, string $result) use (&$writes): bool {
+				$writes[] = 'result:' . $result;
+
+				return true;
+			}
+		);
+		$service = $this->service();
+		$service->createPlan(creation: new CasePlanCreation(anchor: new CaseAnchor(objectUuid: CaseFixtures::OBJECT, registerId: 1, schemaId: 1), definition: CasePlanDefinitionTest::permitDefinition(), actor: 'alice'));
+		$service->transition(transition: new CaseItemTransition(itemUuid: 'item-3', to: CaseItem::STATE_COMPLETED, actor: 'alice', reason: 'compleet'));
+		$this->assertSame(['status:application-complete'], $writes, 'the milestone mirrored its status onto the object');
+
+		$service->deletePlan(objectUuid: CaseFixtures::OBJECT, uid: 'alice');
+
+		$this->assertSame(['status:application-complete'], $writes, 'deleting the plan writes nothing to the object');
+		$this->assertSame([], $this->items->findByObject(CaseFixtures::OBJECT), 'the plan items are gone');
+	}//end testRemovingThePlanDoesNotRewriteTheMirroredStatus()
 
 	/**
 	 * Two overlapping transitions on different items both succeed with their
@@ -656,9 +775,7 @@ class CasePlanServiceTest extends TestCase {
 	 */
 	public function testEnsureItemsBringsAPlanOverAsTheApp(): void {
 		$result = $this->service()->ensureItems(
-			objectUuid: CaseFixtures::OBJECT,
-			registerId: 1,
-			schemaId: 1,
+			anchor: new CaseAnchor(objectUuid: CaseFixtures::OBJECT, registerId: 1, schemaId: 1),
 			definition: CasePlanEnsurerTest::migrated(),
 			history: [],
 			app: 'dossiq'
@@ -670,7 +787,7 @@ class CasePlanServiceTest extends TestCase {
 		$this->assertSame('system:dossiq', $this->audits->findForItem(1)[0]->getActor());
 
 		$this->expectException(CaseValidationException::class);
-		$this->service()->ensureItems(objectUuid: CaseFixtures::OBJECT, registerId: 1, schemaId: 1, definition: CasePlanEnsurerTest::migrated(), history: [], app: 'Not An App');
+		$this->service()->ensureItems(anchor: new CaseAnchor(objectUuid: CaseFixtures::OBJECT, registerId: 1, schemaId: 1), definition: CasePlanEnsurerTest::migrated(), history: [], app: 'Not An App');
 	}//end testEnsureItemsBringsAPlanOverAsTheApp()
 	/**
 	 * An enforcing expiry terminates the item through the one transition
@@ -704,4 +821,55 @@ class CasePlanServiceTest extends TestCase {
 		$this->assertFalse($this->service()->onTimerExpired(itemUuid: 'item-4', timerUuid: 'timer-9'), 'A term that cannot end its item is logged.');
 		$this->assertSame(CaseItem::STATE_ENABLED, $this->items->findByUuid(uuid: 'item-4')->getState());
 	}//end testAnExpiredTimerTerminatesItsItem()
+
+	/**
+	 * A discretionary item under a stage that has not started yet is not
+	 * enableable: at creation `external-advice` waits under `assessment`,
+	 * which is still available, so the enableable query lists nothing.
+	 *
+	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-caseworker-may-attach-work-no-author-drew
+	 *
+	 * @return void
+	 */
+	public function testADiscretionaryItemUnderAnIdleStageIsNotEnableable(): void {
+		$service = $this->service();
+		$service->createPlan(creation: new CasePlanCreation(anchor: new CaseAnchor(objectUuid: CaseFixtures::OBJECT, registerId: 1, schemaId: 1), definition: CasePlanDefinitionTest::permitDefinition(), actor: 'alice'));
+
+		$advice = $this->items->findByUuid('item-5');
+		$this->assertSame('external-advice', $advice->getItemKey());
+		$this->assertTrue($advice->getDiscretionary());
+		$this->assertSame(CaseItem::STATE_AVAILABLE, $advice->getState());
+		$this->assertNotSame('active', self::states($service->getPlan(objectUuid: CaseFixtures::OBJECT, uid: 'alice'))['assessment']);
+
+		$this->assertSame([], $service->enableableItems(objectUuid: CaseFixtures::OBJECT, uid: 'alice'));
+	}//end testADiscretionaryItemUnderAnIdleStageIsNotEnableable()
+
+	/**
+	 * Stored settings whose `results` is not a list (a row written before the
+	 * definition was validated) constrain the end state to nothing: every
+	 * result is refused, before the plan is looked at as finished or not.
+	 *
+	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-zaaktype-maps-to-a-case-skeleton-and-reports-what-it-could-not-map
+	 *
+	 * @return void
+	 */
+	public function testAResultSetThatIsNotAListAllowsNoResult(): void {
+		$service = $this->service();
+		$service->createPlan(creation: new CasePlanCreation(anchor: new CaseAnchor(objectUuid: CaseFixtures::OBJECT, registerId: 1, schemaId: 1), definition: CasePlanDefinitionTest::permitDefinition(), actor: 'alice'));
+		foreach ($this->items->rows as $row) {
+			$settings = $row->getPlanSettings();
+			if (is_array($settings) === true && $settings !== []) {
+				$settings['results'] = 'verleend';
+				$row->setPlanSettings($settings);
+			}
+		}
+
+		$this->writer->expects($this->never())->method('mirrorResult');
+		try {
+			$service->completeCase(completion: new CaseCompletion(objectUuid: CaseFixtures::OBJECT, result: 'verleend', actor: 'alice'));
+			$this->fail('a scalar result set allows nothing');
+		} catch (CaseValidationException $refusal) {
+			$this->assertSame("Result 'verleend' is not in the case's allowed set [].", $refusal->getMessage());
+		}
+	}//end testAResultSetThatIsNotAListAllowsNoResult()
 }//end class

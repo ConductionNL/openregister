@@ -24,10 +24,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use Doctrine\DBAL\Platforms\AbstractPlatform;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use Doctrine\DBAL\Platforms\MariaDBPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Db\MagicMapper;
-use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
@@ -125,9 +125,7 @@ class MagicMapperSearchableIndexTest extends TestCase {
 		$reflection = new ReflectionClass(MagicMapper::class);
 		$mapper = $reflection->newInstanceWithoutConstructor();
 		foreach (['db' => $db, 'logger' => $logger, 'config' => $config] as $name => $value) {
-			$prop = $reflection->getProperty($name);
-			$prop->setAccessible(true);
-			$prop->setValue($mapper, $value);
+			MagicMapperFields::set($name, $mapper, $value);
 		}
 
 		return $mapper;
@@ -141,8 +139,8 @@ class MagicMapperSearchableIndexTest extends TestCase {
 	 * @return Schema&MockObject Schema mock.
 	 */
 	private function makeSchema(array $properties): Schema {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn($properties);
+		$schema = new Schema();
+		$schema->setProperties($properties);
 		return $schema;
 	}//end makeSchema()
 
@@ -348,7 +346,6 @@ class MagicMapperSearchableIndexTest extends TestCase {
 
 		$mapper->updateTableIndexes(
 			'openregister_table_1_1',
-			$this->createMock(Register::class),
 			$this->makeSchema(['title' => ['type' => 'string', 'searchable' => true]])
 		);
 

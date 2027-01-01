@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,6 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
@@ -41,6 +40,11 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20260706000000 extends SimpleMigrationStep {
 	/**
+	 * The openregister_handoff_queue table's columns and indexes.
+	 */
+	private const TABLE_FILE = __DIR__ . '/handoff-queue-table.json';
+
+	/**
 	 * Change the database schema.
 	 *
 	 * @param IOutput $output Migration output.
@@ -49,9 +53,10 @@ class Version1Date20260706000000 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null The updated schema, or null if no changes.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: No provider installed, queue mode)
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
 
@@ -59,87 +64,9 @@ class Version1Date20260706000000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table = $schema->createTable('openregister_handoff_queue');
-
-		$table->addColumn(
-			'id',
-			Types::BIGINT,
-			['autoincrement' => true, 'notnull' => true, 'length' => 20]
-		);
-		$table->addColumn(
-			'source_object_uuid',
-			Types::STRING,
-			['notnull' => true, 'length' => 255]
-		);
-		$table->addColumn(
-			'source_register',
-			Types::INTEGER,
-			['notnull' => true, 'default' => 0]
-		);
-		$table->addColumn(
-			'source_schema',
-			Types::INTEGER,
-			['notnull' => true, 'default' => 0]
-		);
-		$table->addColumn(
-			'handoff_id',
-			Types::STRING,
-			['notnull' => true, 'length' => 128]
-		);
-		$table->addColumn(
-			'target_kind',
-			Types::STRING,
-			['notnull' => true, 'length' => 255]
-		);
-		$table->addColumn(
-			'requesting_user',
-			Types::STRING,
-			['notnull' => true, 'length' => 64]
-		);
-		$table->addColumn(
-			'correlation_id',
-			Types::STRING,
-			['notnull' => true, 'length' => 64]
-		);
-		$table->addColumn(
-			'mapping_hash',
-			Types::STRING,
-			['notnull' => false, 'length' => 64, 'default' => null]
-		);
-		$table->addColumn(
-			'status',
-			Types::STRING,
-			['notnull' => true, 'length' => 32, 'default' => 'parked']
-		);
-		$table->addColumn(
-			'attempt',
-			Types::INTEGER,
-			['notnull' => true, 'default' => 0]
-		);
-		$table->addColumn(
-			'last_error',
-			Types::TEXT,
-			['notnull' => false, 'default' => null]
-		);
-		$table->addColumn(
-			'created',
-			Types::DATETIME,
-			['notnull' => true]
-		);
-		$table->addColumn(
-			'last_attempt_at',
-			Types::DATETIME,
-			['notnull' => false, 'default' => null]
-		);
-		$table->addColumn(
-			'executed_at',
-			Types::DATETIME,
-			['notnull' => false, 'default' => null]
-		);
-
-		$table->setPrimaryKey(['id']);
-		$table->addIndex(['status', 'target_kind'], 'or_handoffq_status_kind');
-		$table->addIndex(['source_object_uuid'], 'or_handoffq_src_uuid');
+		$table = (new MigrationData())->read(file: self::TABLE_FILE);
+		$blueprint = new TableBlueprint(columns: $table['columns'], indexes: $table['indexes']);
+		$blueprint->createIn(schema: $schema, tableName: 'openregister_handoff_queue');
 
 		$output->info('   ✓ Created openregister_handoff_queue table');
 

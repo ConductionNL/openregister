@@ -12,7 +12,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
+ * @spec openspec/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
  */
 
 declare(strict_types=1);
@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Db\EntityRelationMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Files\Controller\FileExtractionController;
@@ -30,7 +31,7 @@ use OCA\OpenRegister\Files\Controller\Support\FileExtractionPlatform;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
 use OCA\OpenRegister\Files\Service\RiskLevelService;
 use OCA\OpenRegister\Files\Service\TextExtractionService;
-use OCA\OpenRegister\Search\Service\VectorizationService;
+use OCA\OpenRegister\Kernel\Contracts\Search\VectorIndexInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Files\File;
 use OCP\Files\Folder;
@@ -39,23 +40,29 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Rows of /api/files carry `objectUuid` exactly when an object carries the file.
- *
- * @covers \OCA\OpenRegister\Files\Controller\FileExtractionController
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileExtractionControllerServices
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileExtractionDomain
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileExtractionMappers
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileExtractionPlatform
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileExtractionListing
- * @uses \OCA\OpenRegister\Files\Service\File\CallerFileAccess
- * @uses \OCA\OpenRegister\Service\File\ManagedFileOwnerLookup
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Files\Db\FileSourceOrder
  */
+#[CoversClass(\OCA\OpenRegister\Files\Controller\FileExtractionController::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileExtractionControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileExtractionDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileExtractionMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileExtractionPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileExtractionListing::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\CallerFileAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ManagedFileOwnerLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\FileSourceOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileExtractionOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileExtractionRows::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileObjectOwner::class)]
 class FileExtractionRowObjectTest extends TestCase {
 
 	private ChunkMapper&MockObject $chunkMapper;
@@ -87,8 +94,9 @@ class FileExtractionRowObjectTest extends TestCase {
 		$object->setUuid('obj-1');
 		$object->setFolder('7');
 		$this->objectFinder = $this->createMock(MagicObjectFinderInterface::class);
-		$this->objectFinder->method('findAcrossAllSources')->willReturnCallback(
-			static function (string|int $identifier) use ($object): array {
+		$this->objectFinder->method('findAcross')->willReturnCallback(
+			static function (MagicIdentifierFind $find) use ($object): array {
+				$identifier = $find->identifier;
 				if ($identifier === 'obj-1') {
 					return ['object' => $object];
 				}
@@ -142,7 +150,7 @@ class FileExtractionRowObjectTest extends TestCase {
 				),
 				domain: new FileExtractionDomain(
 					textExtractor: $this->createMock(TextExtractionService::class),
-					vectorizationService: $this->createMock(VectorizationService::class),
+					vectorizationService: $this->createMock(VectorIndexInterface::class),
 					riskLevelService: $this->createMock(RiskLevelService::class)
 				),
 				platform: new FileExtractionPlatform(rootFolder: $this->rootFolder, userSession: $session, groupManager: $groups)
@@ -178,4 +186,30 @@ class FileExtractionRowObjectTest extends TestCase {
 			self::assertArrayNotHasKey('objectUuid', $row);
 		}
 	}//end testWithoutAFinderTheRowsAreUnchanged()
+
+	/**
+	 * A file that is gone, or whose lookup fails, names no object and does not break the listing.
+	 *
+	 * @return void
+	 */
+	public function testAMissingOrUnreadableFileNamesNoObject(): void {
+		$this->rootFolder = $this->createMock(IRootFolder::class);
+		$this->rootFolder->expects(self::exactly(2))->method('getFirstNodeById')->willReturnCallback(
+			static function (int $id): ?File {
+				if ($id === 42) {
+					return null;
+				}
+
+				throw new \RuntimeException('storage unavailable');
+			}
+		);
+		$this->objectFinder->expects(self::never())->method('findAcross');
+
+		$rows = $this->controller(finder: $this->objectFinder)->index()->getData()['data'];
+
+		self::assertSame([42, 43], array_column($rows, 'id'));
+		foreach ($rows as $row) {
+			self::assertArrayNotHasKey('objectUuid', $row);
+		}
+	}//end testAMissingOrUnreadableFileNamesNoObject()
 }//end class

@@ -46,6 +46,17 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20260704120000 extends SimpleMigrationStep {
 	/**
+	 * The options of the owner column.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const COLUMN_OPTIONS = [
+		'notnull' => false,
+		'length' => 64,
+		'default' => null,
+	];
+
+	/**
 	 * Change the database schema.
 	 *
 	 * @param IOutput $output Migration output
@@ -54,6 +65,7 @@ class Version1Date20260704120000 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null The updated schema, or null if no changes
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
 
@@ -69,15 +81,7 @@ class Version1Date20260704120000 extends SimpleMigrationStep {
 
 		// Nullable string matching Conversation::$owner (?string). A Nextcloud
 		// user id is at most 64 characters.
-		$table->addColumn(
-			'owner',
-			Types::STRING,
-			[
-				'notnull' => false,
-				'length' => 64,
-				'default' => null,
-			]
-		);
+		$table->addColumn('owner', Types::STRING, self::COLUMN_OPTIONS);
 		$output->info('   ✓ Added owner column to openregister_conversations table');
 
 		return $schema;

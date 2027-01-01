@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md
+ * @spec openspec/specs/data-quality-scoring/spec.md
  */
 
 declare(strict_types=1);
@@ -61,7 +61,7 @@ use OCP\AppFramework\Db\Entity;
  *
  * @psalm-suppress PropertyNotSetInConstructor $id is set by Nextcloud's Entity base class
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md
+ * @spec openspec/specs/data-quality-scoring/spec.md
  */
 class QualityAudit extends Entity implements JsonSerializable {
 
@@ -204,16 +204,12 @@ class QualityAudit extends Entity implements JsonSerializable {
 	 * @return array{name: string|null, population: array{register: string|null, schema: string|null, filters: array<string, mixed>},
 	 *     rules: array<int, array<string, mixed>>, tolerance: float|null, schedule: string|null}
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
 	 */
 	public function definition(): array {
 		return [
 			'name' => $this->name,
-			'population' => [
-				'register' => $this->registerRef,
-				'schema' => $this->schemaRef,
-				'filters' => ($this->filters ?? []),
-			],
+			'population' => $this->population(),
 			'rules' => ($this->rules ?? []),
 			'tolerance' => $this->tolerance,
 			'schedule' => $this->schedule,
@@ -227,16 +223,10 @@ class QualityAudit extends Entity implements JsonSerializable {
 	 *
 	 * @return bool True when it declares a schedule and has not run within its period.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
 	 */
 	public function isDue(DateTime $now): bool {
-		$period = match ($this->schedule) {
-			self::SCHEDULE_DAILY => '-1 day',
-			self::SCHEDULE_WEEKLY => '-7 days',
-			self::SCHEDULE_MONTHLY => '-1 month',
-			default => null,
-		};
-
+		$period = $this->schedulePeriod();
 		if ($period === null) {
 			return false;
 		}
@@ -249,20 +239,31 @@ class QualityAudit extends Entity implements JsonSerializable {
 	}//end isDue()
 
 	/**
+	 * How far back the last run may lie for the schedule, as a DateTime modifier, or null when it does not run on a schedule.
+	 *
+	 * @return string|null
+	 */
+	private function schedulePeriod(): ?string {
+		return match ($this->schedule) {
+			self::SCHEDULE_DAILY => '-1 day',
+			self::SCHEDULE_WEEKLY => '-7 days',
+			self::SCHEDULE_MONTHLY => '-1 month',
+			default => null,
+		};
+	}//end schedulePeriod()
+
+	/**
 	 * JSON serialisation.
 	 *
 	 * @return array<string, mixed> The audit.
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->id,
 			'uuid' => $this->uuid,
 			'name' => $this->name,
-			'population' => [
-				'register' => $this->registerRef,
-				'schema' => $this->schemaRef,
-				'filters' => ($this->filters ?? []),
-			],
+			'population' => $this->population(),
 			'rules' => ($this->rules ?? []),
 			'tolerance' => $this->tolerance,
 			'schedule' => $this->schedule,
@@ -272,4 +273,17 @@ class QualityAudit extends Entity implements JsonSerializable {
 			'updated' => $this->updated?->format('c'),
 		];
 	}//end jsonSerialize()
+
+	/**
+	 * The population the audit checks: its register, schema and filters.
+	 *
+	 * @return array{register: string|null, schema: string|null, filters: array<string, mixed>}
+	 */
+	private function population(): array {
+		return [
+			'register' => $this->registerRef,
+			'schema' => $this->schemaRef,
+			'filters' => ($this->filters ?? []),
+		];
+	}//end population()
 }//end class

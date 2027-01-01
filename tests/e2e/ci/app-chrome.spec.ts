@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -20,6 +20,7 @@
  *
  * ⚠️ SETTINGS ENTRIES ARE ATTACHED, NOT VISIBLE, inside a collapsed foldout.
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -67,7 +68,7 @@ test.describe('app chrome (ADR-114)', () => {
 		await dismissSetupWizard(page)
 	})
 
-	test('the footer reads Documentation, Store, Features & roadmap, each with a glyph', async ({
+	test('the footer reads Documentation, Marketplace, Features & roadmap, each with a glyph', async ({
 		page,
 	}) => {
 		const footer = page.locator(
@@ -84,11 +85,11 @@ test.describe('app chrome (ADR-114)', () => {
 		// while pipelinq runs 160/200/230, and both read correctly; ADR-114
 		// fixes the sequence and leaves the numbers to the app.
 		const seen = texts.filter((t) =>
-			/Documentation|Store|Reports|roadmap/i.test(t),
+			/Documentation|Marketplace|Reports|roadmap/i.test(t),
 		)
 		expect(seen.length).toBe(3)
 		expect(seen[0]).toMatch(/Documentation/i)
-		expect(seen[1]).toMatch(/Store/i)
+		expect(seen[1]).toMatch(/Marketplace/i)
 		expect(seen[2]).toMatch(/roadmap/i)
 
 		for (const row of await rows.all()) {
@@ -106,10 +107,9 @@ test.describe('app chrome (ADR-114)', () => {
 		await nav.locator('[data-testid="cn-nav-settings"]').click()
 		await nav.locator('[data-testid="cn-nav-entry-Reports"] a').first().click()
 
-		// By PATH. This app's reports surface is `type: "custom"` at the
-		// canonical /reports path rather than the built-in `reports` page type,
-		// which is deliberate and documented in the manifest — a first version
-		// of gate-107 tested the page TYPE alone and called this MISSING.
+		// By PATH. This app's reports surface is the built-in `reports` page
+		// type at the canonical /reports path; a first version of gate-107
+		// tested the page TYPE alone, so the path is what this checks.
 		await expect(page).toHaveURL(/\/apps\/openregister\/reports(\?|$)/, {
 			timeout: 15_000,
 		})
@@ -123,6 +123,9 @@ test.describe('app chrome (ADR-114)', () => {
 		// navigation. It now sits in the Advanced foldout, as in every other
 		// app; this asserts the move rather than only the arrival.
 		const nav = page.locator('[data-testid="cn-nav"]')
+		// The foldout builds its list the first time it opens (nextcloud-vue
+		// keeps dozens of hidden nodes off every page), so open it first.
+		await nav.locator('[data-testid="cn-nav-settings"]').click()
 		await expect(
 			nav.locator(
 				'[data-testid="cn-nav-settings"] [data-testid="cn-nav-entry-Reports"]',
@@ -135,14 +138,14 @@ test.describe('app chrome (ADR-114)', () => {
 		).toHaveCount(0)
 	})
 
-	test('Store opens the hosted store surface, which this app writes no backend for', async ({
+	test('Marketplace opens the hosted store surface, which this app writes no backend for', async ({
 		page,
 	}) => {
 		const footer = page.locator(
 			'[data-testid="cn-nav"] .cn-app-nav__footer-list',
 		)
 		await footer
-			.getByRole('link', { name: /^Store$/ })
+			.getByRole('link', { name: /^Marketplace$/ })
 			.first()
 			.click()
 
@@ -165,6 +168,8 @@ test.describe('app chrome (ADR-114)', () => {
 		await expect(nav.locator('[data-testid="cn-nav-settings"]')).toBeAttached({
 			timeout: 15_000,
 		})
+		// The foldout builds its list the first time it opens, so open it.
+		await nav.locator('[data-testid="cn-nav-settings"]').click()
 
 		// This app set `nav.includePersonalSettings: false` with no replacement,
 		// which put the user's notification preferences and the ADR-110

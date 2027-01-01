@@ -131,6 +131,9 @@ class FlowRunMigrationAccessGoldenTest extends TestCase {
 		$this->assertSame(503, $this->controller(false)->migrateRuns('flow-1')->getStatus());
 	}
 
+	/**
+	 * @spec openspec/specs/flow-tooling/spec.md#requirement-run-history-is-listable-and-inspectable-req-ftool-001
+	 */
 	public function testAnUnknownRunIs404(): void {
 		$this->signIn();
 		$this->mapper->method('findByUuid')->willThrowException(new DoesNotExistException('x'));

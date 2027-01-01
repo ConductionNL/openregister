@@ -36,6 +36,7 @@ use OCA\OpenRegister\Tests\Unit\Controller\Support\ImportPreviewControllerFactor
 use OCA\OpenRegister\Tests\Unit\Controller\Support\SearchTrailControllerFactory;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use ReflectionNamedType;
@@ -66,10 +67,10 @@ final class SessionBundlesWiringGoldenTest extends TestCase {
 	 * @param class-string $factory The test factory of the controller.
 	 * @param string|null  $member  The bundle member holding the session, or null for the bundle itself.
 	 *
-	 * @dataProvider factoryProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('factoryProvider')]
 	public function testTheBundleHoldsTheGivenSession(string $factory, ?string $member): void {
 		$session = $this->createMock(IUserSession::class);
 		$groups  = $this->createMock(IGroupManager::class);

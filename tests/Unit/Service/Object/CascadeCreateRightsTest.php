@@ -38,6 +38,8 @@ use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -50,82 +52,81 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\SaveObjectArgs;
  * The acting user is `mallory`, a clerk. Only editors may create notes. `alice` is an editor:
  * the group lookup answers `editors` for her alone, so a check made for anybody but the
  * signed-in caller would pass where it must refuse.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveLookups
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveCallFrame
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveCallStack
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceStrictness
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceEvents
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceExistence
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceFilterGuard
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceValidator
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferencePropertyRun
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceText
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\RegisterReferenceLookup
- * @covers \OCA\OpenRegister\Service\Object\CascadingHandler
- * @uses   \OCA\OpenRegister\Service\Object\CascadeTarget
- * @uses   \OCA\OpenRegister\Service\Object\PermissionHandler
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Exception\NotAuthorizedException
- * @uses   \OCA\OpenRegister\Service\SystemOperationContext
- * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses   \OCA\OpenRegister\Service\Object\PermissionCheck
- * @uses   \OCA\OpenRegister\Service\Rbac\DenyEnforcementMode
- * @uses   \OCA\OpenRegister\Service\Rbac\DenyResolver
- * @uses   \OCA\OpenRegister\Service\Rbac\GrantConstraints
- * @uses   \OCA\OpenRegister\Db\ObjectHandling
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope
- * @uses   \OCA\OpenRegister\Service\Object\GroupRuleEntries
- * @uses   \OCA\OpenRegister\Service\Object\GroupRuleRequest
- * @uses   \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses   \OCA\OpenRegister\Service\ObjectAction\ElevatedWrite
- * @uses   \OCA\OpenRegister\Service\Object\DenialQuestion
- * @uses   \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices
- * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionDataServices
- * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionDenyServices
- * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
- * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
- * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\CascadeItem
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\CascadeRules
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\NestedObjectTarget
- * @uses   \OCA\OpenRegister\Service\Rbac\McpScope
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\EmptyValues
- * @uses   \OCA\OpenRegister\Service\Object\ObjectUpdateOptions
- * @uses \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Service\ObjectAction\ElevatedWrite
- * @uses \OCA\OpenRegister\Service\Object\DenialQuestion
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDataServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDenyServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\CascadeItem
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\CascadeRules
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\EmptyValues
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\NestedObjectTarget
- * @uses \OCA\OpenRegister\Service\Rbac\McpScope
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveCallFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveCallStack::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceStrictness::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceExistence::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceFilterGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferencePropertyRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceText::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\RegisterReferenceLookup::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\CascadingHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\CascadeSaves::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\CascadeCreator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\CascadeTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEnforcementMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantConstraints::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectHandling::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\SchemaPropertyDocument::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ElevatedWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DenialQuestion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDataServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDenyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\CascadeItem::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\CascadeRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\NestedObjectTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\McpScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectScopeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\EmptyValues::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectUpdateOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\UndecidablePosture::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\AuthorizationBlock::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionWriteElevation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantNarrower::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\InlineComposition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\NarrowedAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\CascadeRun::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaDocumentMemo::class)]
 class CascadeCreateRightsTest extends TestCase {
 
 	private const CREATED = '33333333-3333-3333-3333-333333333333';
@@ -201,11 +202,13 @@ class CascadeCreateRightsTest extends TestCase {
 	/**
 	 * A save handler whose own nested save only records what it is asked to write.
 	 *
-	 * @param PermissionHandler $permissions The permission handler it asks.
+	 * @param PermissionHandler    $permissions          The permission handler it asks.
+	 * @param LoggerInterface|null $logger               The logger, a null logger when none.
+	 * @param bool                 $shippedConfiguration Whether the mapper reads every target only as shipped configuration.
 	 *
 	 * @return SaveObject
 	 */
-	private function saveHandler(PermissionHandler $permissions, ?LoggerInterface $logger = null): SaveObject {
+	private function saveHandler(PermissionHandler $permissions, ?LoggerInterface $logger = null, bool $shippedConfiguration = false): SaveObject {
 		$handler = $this->getMockBuilder(SaveObject::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['saveObject'])
@@ -229,6 +232,9 @@ class CascadeCreateRightsTest extends TestCase {
 		$reflection->getProperty('urlGenerator')->setValue($handler, $this->createMock(IURLGenerator::class));
 		$reflection->getProperty('permissionHandler')->setValue($handler, $permissions);
 		$reflection->getProperty('logger')->setValue($handler, $logger ?? new NullLogger());
+		$mapper = $this->createMock(MagicMapper::class);
+		$mapper->method('readsOnlyAsShippedConfiguration')->willReturn($shippedConfiguration);
+		$reflection->getProperty('objectEntityMapper')->setValue($handler, $mapper);
 
 		return $handler;
 	}//end saveHandler()
@@ -307,7 +313,25 @@ class CascadeCreateRightsTest extends TestCase {
 		$handler = $this->saveHandler(permissions: $this->permissions(groups: ['mallory' => ['editors'], 'alice' => ['clerks']]));
 
 		$handler->assertMayUpdateRelated(target: self::guardedTarget(handler: $handler));
-		$this->addToAssertionCount(count: 1);
+		$this->addToAssertionCount(1);
+	}
+
+	public function testAShippedConfigurationRowReadFromAnotherOrganisationIsNotWrittenBack(): void {
+		$handler = $this->saveHandler(
+			permissions: $this->permissions(groups: ['mallory' => ['editors'], 'alice' => ['clerks']]),
+			shippedConfiguration: true
+		);
+
+		$this->expectException(NotAuthorizedException::class);
+		$handler->assertMayUpdateRelated(target: self::guardedTarget(handler: $handler));
+	}
+
+	public function testAnEnclosingSaveWithRbacOffWritesBackIntoShippedConfiguration(): void {
+		$handler = $this->saveHandler(permissions: $this->permissions(), shippedConfiguration: true);
+		$handler->enterCascadeScope(_rbac: false);
+
+		$handler->assertMayUpdateRelated(target: self::guardedTarget(handler: $handler));
+		$this->addToAssertionCount(1);
 	}
 
 	public function testAnEnclosingSaveWithRbacOffSkipsTheRelatedUpdateCheck(): void {
@@ -315,7 +339,7 @@ class CascadeCreateRightsTest extends TestCase {
 		$handler->enterCascadeScope(_rbac: false);
 
 		$handler->assertMayUpdateRelated(target: self::guardedTarget(handler: $handler));
-		$this->addToAssertionCount(count: 1);
+		$this->addToAssertionCount(1);
 	}
 
 	public function testANestedObjectTheCallerMayNotCreateIsRefused(): void {
@@ -325,25 +349,25 @@ class CascadeCreateRightsTest extends TestCase {
 			self::cascadeNote(handler: $handler);
 			$this->fail('A clerk created a note through a cascade.');
 		} catch (NotAuthorizedException $e) {
-			$this->assertStringContainsString(needle: "'mallory'", haystack: $e->getMessage());
-			$this->assertStringContainsString(needle: "'create'", haystack: $e->getMessage());
+			$this->assertStringContainsString("'mallory'", $e->getMessage());
+			$this->assertStringContainsString("'create'", $e->getMessage());
 		}
 
-		$this->assertSame(expected: [], actual: $this->saves);
+		$this->assertSame([], $this->saves);
 	}
 
 	public function testANestedObjectTheCallerMayCreateIsCreated(): void {
 		$handler = $this->saveHandler(permissions: $this->permissions(groups: ['mallory' => ['editors'], 'alice' => ['clerks']]));
 
-		$this->assertSame(expected: self::CREATED, actual: self::cascadeNote(handler: $handler));
-		$this->assertCount(expectedCount: 1, haystack: $this->saves);
+		$this->assertSame(self::CREATED, self::cascadeNote(handler: $handler));
+		$this->assertCount(1, $this->saves);
 	}
 
 	public function testAnEnclosingSaveWithRbacOffSkipsTheCheck(): void {
 		$handler = $this->saveHandler(permissions: $this->permissions());
 		$handler->enterCascadeScope(_rbac: false);
 
-		$this->assertSame(expected: self::CREATED, actual: self::cascadeNote(handler: $handler));
+		$this->assertSame(self::CREATED, self::cascadeNote(handler: $handler));
 	}
 
 	public function testANestedSaveWithRbacOnInsideASaveWithRbacOffSkipsTheCheck(): void {
@@ -351,7 +375,7 @@ class CascadeCreateRightsTest extends TestCase {
 		$handler->enterCascadeScope(_rbac: false);
 		$handler->enterCascadeScope(_rbac: true);
 
-		$this->assertSame(expected: self::CREATED, actual: self::cascadeNote(handler: $handler));
+		$this->assertSame(self::CREATED, self::cascadeNote(handler: $handler));
 	}
 
 	public function testAScopeWithRbacOnStillChecks(): void {
@@ -411,7 +435,7 @@ class CascadeCreateRightsTest extends TestCase {
 
 		$data = self::onParent(handler: $handler, method: 'cascadeObjects', args: [$parentSchema, ['note' => ['text' => 'boom']], []]);
 
-		$this->assertSame(expected: ['note' => ['text' => 'boom']], actual: $data);
+		$this->assertSame(['note' => ['text' => 'boom']], $data);
 	}
 
 	/**
@@ -472,21 +496,21 @@ class CascadeCreateRightsTest extends TestCase {
 			self::relatedNote(handler: $handler);
 			$this->fail('The refusal was swallowed.');
 		} catch (NotAuthorizedException $e) {
-			$this->assertSame(expected: 'no', actual: $e->getMessage());
+			$this->assertSame('no', $e->getMessage());
 		}
 
-		$this->assertSame(expected: [], actual: $this->saves);
+		$this->assertSame([], $this->saves);
 	}
 
 	public function testThePreValidationCascadeCreatesWhatTheCallerMayCreate(): void {
-		$this->assertSame(expected: self::CREATED, actual: self::relatedNote(handler: $this->cascadingHandler(refusal: null)));
-		$this->assertSame(expected: [['text' => 'new', 'incident' => 'p-1']], actual: $this->saves);
+		$this->assertSame(self::CREATED, self::relatedNote(handler: $this->cascadingHandler(refusal: null)));
+		$this->assertSame([['text' => 'new', 'incident' => 'p-1']], $this->saves);
 	}
 
 	public function testThePreValidationCascadeFindsTheSchemaInAnyCase(): void {
 		$created = $this->cascadingHandler(refusal: null)->createRelatedObject(objectData: ['text' => 'new'], target: (new CascadeTarget(parentUuid: 'p-1', register: 10))->with(definition: ['$ref' => '#/components/schemas/NOTE', 'inversedBy' => 'incident']));
 
-		$this->assertSame(expected: self::CREATED, actual: $created);
+		$this->assertSame(self::CREATED, $created);
 	}
 
 	public function testAnotherFailureInThePreValidationCascadeStillAnswersNull(): void {

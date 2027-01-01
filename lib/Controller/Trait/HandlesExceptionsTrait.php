@@ -18,20 +18,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Trait;
 
-use InvalidArgumentException;
-use OCA\OpenRegister\Exception\AppendOnlyException;
-use OCA\OpenRegister\Exception\ArchivalImmutableException;
-use OCA\OpenRegister\Exception\DatabaseConstraintException;
-use OCA\OpenRegister\Exception\FolderAccessDeniedException;
-use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Exception\RegisterNotFoundException;
-use OCA\OpenRegister\Exception\SchemaNotFoundException;
-use OCA\OpenRegister\Exception\ValidationException;
-use OCA\OpenRegister\Kernel\Contracts\Core\ServiceUnavailableExceptionInterface;
-use OCA\OpenRegister\Service\Resolver\Exception\MissingConfigException;
-use OCA\OpenRegister\Service\Resolver\Exception\PropertyNotFoundException;
-use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use Psr\Log\LoggerInterface;
@@ -85,7 +71,7 @@ trait HandlesExceptionsTrait {
 	 *
 	 * @return JSONResponse The translated error response.
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md — Requirement: Exception-to-HTTP translation consumable
+	 * @spec openspec/specs/apphost-settings-plane/spec.md — Requirement: Exception-to-HTTP translation consumable
 	 */
 	protected function handleApiException(Throwable $e, string $context = ''): JSONResponse {
 		$status = $this->exceptionStatus(e: $e);
@@ -106,54 +92,12 @@ trait HandlesExceptionsTrait {
 	}//end handleApiException()
 
 	/**
-	 * The ordered typed exception→HTTP-status map (tasks.md 1.2 / ADR-051).
+	 * The ordered typed exception→HTTP-status map (tasks.md 1.2 / ADR-051), read once
+	 * from exception-statuses.json beside this trait; the file says why each status.
 	 *
-	 * Matched via `instanceof` in declaration order, so subclasses translate
-	 * the same as their parents (e.g. CircularReferenceException → 422 via
-	 * ValidationException); list a subclass BEFORE its parent when it needs a
-	 * different status.
-	 *
-	 * @var array<class-string, int>
+	 * @var array<class-string, int>|null
 	 */
-	private const EXCEPTION_STATUS_MAP = [
-		// Not found → 404.
-		DoesNotExistException::class => Http::STATUS_NOT_FOUND,
-		RegisterNotFoundException::class => Http::STATUS_NOT_FOUND,
-		SchemaNotFoundException::class => Http::STATUS_NOT_FOUND,
-		\OCA\OpenRegister\Service\Resolver\Exception\RegisterNotFoundException::class => Http::STATUS_NOT_FOUND,
-		\OCA\OpenRegister\Service\Resolver\Exception\SchemaNotFoundException::class => Http::STATUS_NOT_FOUND,
-		PropertyNotFoundException::class => Http::STATUS_NOT_FOUND,
-		// Forbidden → 403.
-		NotAuthorizedException::class => Http::STATUS_FORBIDDEN,
-		FolderAccessDeniedException::class => Http::STATUS_FORBIDDEN,
-		// Locked → 423. Untyped before this, so a lock refusal thrown from the
-		// service layer reached the generic 500 handler and told the caller
-		// nothing about the lock.
-		\OCA\OpenRegister\Exception\LockedException::class => Http::STATUS_LOCKED,
-		// Validation → 422 typed / 400 argument-shaped.
-		ValidationException::class => Http::STATUS_UNPROCESSABLE_ENTITY,
-		\OCA\OpenRegister\Exception\CustomValidationException::class => Http::STATUS_UNPROCESSABLE_ENTITY,
-		InvalidArgumentException::class => Http::STATUS_BAD_REQUEST,
-		// Conflict → 409.
-		MultipleObjectsReturnedException::class => Http::STATUS_CONFLICT,
-		DatabaseConstraintException::class => Http::STATUS_CONFLICT,
-		// Append-only → 405: the resource type supports no such operation at all.
-		AppendOnlyException::class => Http::STATUS_METHOD_NOT_ALLOWED,
-		// Archival immutability → 403, NOT 405, and the two are not a family.
-		// The archival spec says 403, and every controller that catches this
-		// exception explicitly (BulkController, DeletedController,
-		// SchemasController, ObjectsController) answers 403. This fallback was
-		// the only place that said 405, so a refusal reaching it contradicted
-		// every other refusal for the same record. It is also the more honest
-		// code: the operation exists and is allowed in general, it is refused
-		// for THIS record because the law keeps it, and the body's `hint` says
-		// how deletion lawfully happens instead.
-		ArchivalImmutableException::class => Http::STATUS_FORBIDDEN,
-		// Foundation / configuration unavailable (ADR-049 fail-closed) → 503.
-		// The AppHost FoundationUnavailableException and ConfigurationMissingException implement it.
-		ServiceUnavailableExceptionInterface::class => Http::STATUS_SERVICE_UNAVAILABLE,
-		MissingConfigException::class => Http::STATUS_SERVICE_UNAVAILABLE,
-	];
+	private static ?array $exceptionStatuses = null;
 
 	/**
 	 * Map a throwable to its HTTP status, or null for the generic-500 fallback.
@@ -163,7 +107,7 @@ trait HandlesExceptionsTrait {
 	 * @return int|null The HTTP status, or null when untyped (→ generic 500).
 	 */
 	private function exceptionStatus(Throwable $e): ?int {
-		foreach (self::EXCEPTION_STATUS_MAP as $class => $status) {
+		foreach (self::exceptionStatuses() as $class => $status) {
 			if ($e instanceof $class) {
 				return $status;
 			}
@@ -171,6 +115,23 @@ trait HandlesExceptionsTrait {
 
 		return null;
 	}//end exceptionStatus()
+
+	/**
+	 * The typed exception→HTTP-status map, in match order.
+	 *
+	 * Matched via `instanceof` in file order, so subclasses translate the same as
+	 * their parents; a subclass that needs a different status is listed first.
+	 *
+	 * @return array<class-string, int>
+	 */
+	private static function exceptionStatuses(): array {
+		if (self::$exceptionStatuses === null) {
+			$json = (string)file_get_contents(__DIR__ . '/exception-statuses.json');
+			self::$exceptionStatuses = json_decode($json, true, 4, JSON_THROW_ON_ERROR)['statuses'];
+		}
+
+		return self::$exceptionStatuses;
+	}//end exceptionStatuses()
 
 	/**
 	 * Derive the ADR-050 machine-readable kebab-case error slug from an
@@ -203,7 +164,7 @@ trait HandlesExceptionsTrait {
 	private function logTranslatedException(Throwable $e, string $context): void {
 		$status = $this->exceptionStatus(e: $e);
 		$this->exceptionLogger()?->warning(
-			message: $this->exceptionLogLine(e: $e, context: $context) . ' (translated to HTTP ' . $status . ')',
+			message: $this->exceptionLogLine(e: $e, context: $context) . ' (translated to HTTP ' . (string) $status . ')',
 			context: [
 				'exception' => $e,
 				'status' => $status,
@@ -244,8 +205,11 @@ trait HandlesExceptionsTrait {
 	 * @return LoggerInterface|null The logger.
 	 */
 	private function exceptionLogger(): ?LoggerInterface {
-		if (property_exists($this, 'logger') === true && $this->logger instanceof LoggerInterface) {
-			return $this->logger;
+		// Read through get_object_vars(): a consumer without a (set) logger
+		// property simply has no 'logger' key.
+		$logger = (get_object_vars($this)['logger'] ?? null);
+		if ($logger instanceof LoggerInterface) {
+			return $logger;
 		}
 
 		return null;

@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
+ * @spec openspec/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
  */
 
 declare(strict_types=1);
@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Db\SchemaFollowerMapper;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -39,29 +40,27 @@ use Throwable;
  * asks it (the mapper's RBAC and organisation scope for the current user); a
  * user who cannot read it gets 404, so the schema's existence is not told.
  *
- * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
+ * @spec openspec/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
  */
 class SchemaChangeFollowersController extends Controller {
 
 	/**
 	 * Constructor.
 	 *
-	 * @param string                $appName   The app.
 	 * @param IRequest              $request   The request.
 	 * @param SchemaMapperInterface $schemas   The schemas, read as the current user.
 	 * @param SchemaFollowerMapper  $followers The followers.
 	 * @param IUserSession          $session   The signed-in user.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
 	 */
 	public function __construct(
-		string $appName,
 		IRequest $request,
 		private readonly SchemaMapperInterface $schemas,
 		private readonly SchemaFollowerMapper $followers,
 		private readonly IUserSession $session,
 	) {
-		parent::__construct(appName: $appName, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 
 	/**
@@ -71,7 +70,10 @@ class SchemaChangeFollowersController extends Controller {
 	 *
 	 * @return JSONResponse The follow state, or 404.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
+	 *
+	 * @no-admin-idor-exempt Guarded in-body: readerOf() answers 404 unless the schema loads through SchemaMapperInterface::find for the caller; the
+	 *   follow row is keyed to the session uid, so a caller only ever follows for themselves.
 	 */
 	#[NoAdminRequired]
 	public function follow(int $id): JSONResponse {
@@ -96,7 +98,10 @@ class SchemaChangeFollowersController extends Controller {
 	 *
 	 * @return JSONResponse The follow state, or 404.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
+	 *
+	 * @no-admin-idor-exempt Guarded in-body: readerOf() answers 404 unless the schema loads for the caller; only the session
+	 *   uid's own follow row is removed.
 	 */
 	#[NoAdminRequired]
 	public function unfollow(int $id): JSONResponse {

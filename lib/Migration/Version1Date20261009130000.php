@@ -87,6 +87,7 @@ class Version1Date20261009130000 extends TargetedMigrationStep {
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-user-can-watch-an-object-they-may-read
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
 		if ($schema->hasTable(self::WATCHERS_TABLE) === false) {
@@ -117,6 +118,7 @@ class Version1Date20261009130000 extends TargetedMigrationStep {
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-favourites-became-follows-with-notifications-off
 	 */
+	#[\Override]
 	protected function afterTargetedSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		if ($this->connection->tableExists(self::FAVOURITES_TABLE) === false
 			|| $this->connection->tableExists(self::WATCHERS_TABLE) === false
@@ -124,30 +126,54 @@ class Version1Date20261009130000 extends TargetedMigrationStep {
 			return;
 		}
 
-		$moved = 0;
-		$kept = 0;
-		$lastId = 0;
-		do {
-			$page = $this->favouritesAfter(lastId: $lastId);
-			foreach ($page as $row) {
-				$lastId = max($lastId, (int)$row['id']);
-				if ($this->follows(userId: (string)$row['user_id'], objectUuid: (string)$row['object_uuid']) === true) {
-					$kept++;
-					continue;
-				}
-
-				$this->insertQuietFollow(row: $row);
-				$moved++;
-			}
-
-			$full = (count($page) === self::PAGE);
-		} while ($full === true);
+		[$moved, $kept] = $this->moveFavourites();
 
 		$output->info(
 			sprintf('merge-follow-and-favourites: %d favourites became quiet follows, %d were already follows', $moved, $kept)
 		);
 
 	}//end afterTargetedSchemaChange()
+
+	/**
+	 * Turn every favourite into a quiet follow, page by page, unless it already is one.
+	 *
+	 * @return array{0: int, 1: int} The favourites moved and the ones that were already follows.
+	 */
+	private function moveFavourites(): array {
+		// Moved, kept, and the highest favourite id handled so far.
+		$tally = [0, 0, 0];
+		do {
+			$page  = $this->favouritesAfter(lastId: $tally[2]);
+			$tally    = $this->movePage(page: $page, tally: $tally);
+			$pageSize = count($page);
+		} while ($pageSize === self::PAGE);
+
+		return [$tally[0], $tally[1]];
+	}//end moveFavourites()
+
+	/**
+	 * Move one page of favourites, keeping the ones that are already follows.
+	 *
+	 * @param array<int, array<string, mixed>> $page  The rows of this page.
+	 * @param array{0: int, 1: int, 2: int}    $tally Moved, kept and the highest id handled before this page.
+	 *
+	 * @return array{0: int, 1: int, 2: int} Moved, kept and the highest id handled, after this page.
+	 */
+	private function movePage(array $page, array $tally): array {
+		[$moved, $kept, $lastId] = $tally;
+		foreach ($page as $row) {
+			$lastId = max($lastId, (int)$row['id']);
+			if ($this->follows(userId: (string)$row['user_id'], objectUuid: (string)$row['object_uuid']) === true) {
+				$kept++;
+				continue;
+			}
+
+			$this->insertQuietFollow(row: $row);
+			$moved++;
+		}
+
+		return [$moved, $kept, $lastId];
+	}//end movePage()
 
 	/**
 	 * One page of favourites, by id.

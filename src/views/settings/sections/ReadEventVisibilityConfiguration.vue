@@ -9,16 +9,17 @@
   SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
   SPDX-License-Identifier: EUPL-1.2
 
-  @spec openspec/changes/audit-read-events-visible-to/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
+  @spec openspec/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
 -->
 <template>
-	<div class="read-event-settings">
-		<h3>{{ t('openregister', 'Who sees who read a record') }}</h3>
+	<SettingsSection
+		:name="t('openregister', 'Who sees who read a record')"
+		class="read-event-settings">
 		<p class="read-event-settings__intro">
 			{{
 				t(
 					'openregister',
-					'A record\'s history and the audit feed show who opened a record only to administrators and to members of the groups chosen here. With no group chosen, only administrators see it.',
+					"A record's history and the audit feed show who opened a record only to administrators and to members of the groups chosen here. With no group chosen, only administrators see it.",
 				)
 			}}
 		</p>
@@ -32,23 +33,21 @@
 			:disabled="loading || saving" />
 
 		<NcButton variant="primary" :disabled="loading || saving" @click="save">
-			{{
-				saving
-					? t('openregister', 'Saving…')
-					: t('openregister', 'Save')
-			}}
+			{{ saving ? t('openregister', 'Saving…') : t('openregister', 'Save') }}
 		</NcButton>
-	</div>
+	</SettingsSection>
 </template>
 
 <script>
 import { NcButton, NcSelect } from '@nextcloud/vue'
+import SettingsSection from '../../../components/shared/SettingsSection.vue'
 import { useSettingsStore } from '../../../store/settings.js'
 
 export default {
 	name: 'ReadEventVisibilityConfiguration',
 
 	components: {
+		SettingsSection,
 		NcButton,
 		NcSelect,
 	},
@@ -81,7 +80,8 @@ export default {
 		const loaded = await this.settingsStore.loadAuditSettings()
 		this.groups = loaded?.groups || []
 		this.selected = (loaded?.readEventsVisibleTo || []).map(
-			(id) => this.groups.find((group) => group.id === id) || { id, label: id },
+			(id) =>
+				this.groups.find((group) => group.id === id) || { id, label: id },
 		)
 		this.loading = false
 	},
@@ -90,7 +90,7 @@ export default {
 		/**
 		 * Store the chosen group ids.
 		 *
-		 * @spec openspec/changes/audit-read-events-visible-to/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
+		 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
 		 * @return {Promise<void>}
 		 */
 		async save() {

@@ -61,6 +61,7 @@ class OpenRegisterCloudFederationProvider implements ICloudFederationProvider {
 	 *
 	 * @return string The OCM resource type this provider handles.
 	 */
+	#[\Override]
 	public function getShareType(): string {
 		return 'openregister';
 	}//end getShareType()
@@ -70,6 +71,7 @@ class OpenRegisterCloudFederationProvider implements ICloudFederationProvider {
 	 *
 	 * @return string[] The supported OCM share-with types.
 	 */
+	#[\Override]
 	public function getSupportedShareTypes(): array {
 		return ['user', 'group'];
 	}//end getSupportedShareTypes()
@@ -87,6 +89,7 @@ class OpenRegisterCloudFederationProvider implements ICloudFederationProvider {
 	 *
 	 * @throws ProviderCouldNotAddShareException When the share cannot be recorded.
 	 */
+	#[\Override]
 	public function shareReceived(ICloudFederationShare $share): string {
 		try {
 			$recorded = $this->shareService->recordIncomingShare(params: $this->incomingShareParams(share: $share));
@@ -141,8 +144,9 @@ class OpenRegisterCloudFederationProvider implements ICloudFederationProvider {
 	 * @throws \OCP\Federation\Exceptions\BadRequestException When the payload carries no secret.
 	 * @throws \OCP\Federation\Exceptions\AuthenticationFailedException When no share matches.
 	 *
-	 * @spec openspec/changes/platform-cloud-federation-provider/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
+	 * @spec openspec/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
 	 */
+	#[\Override]
 	public function notificationReceived($notificationType, $providerId, array $notification): array {
 		$this->logger->info('[Federation] OCM notification ' . ((string)$notificationType) . ' for ' . ((string)$providerId));
 

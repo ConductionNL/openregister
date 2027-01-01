@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+ * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
  */
 
 declare(strict_types=1);
@@ -24,16 +24,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Reference;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Reference\ReferenceCardDeclaration;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the card a schema declares.
- *
- * @covers \OCA\OpenRegister\Service\Reference\ReferenceCardDeclaration
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  */
+#[CoversClass(\OCA\OpenRegister\Service\Reference\ReferenceCardDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
 final class ReferenceCardDeclarationTest extends TestCase {
 
 	/**
@@ -115,6 +116,20 @@ final class ReferenceCardDeclarationTest extends TestCase {
 	}//end testTheCardReadsTheObject()
 
 	/**
+	 * A true flag reads as "true", and a list value is left out of the summary.
+	 *
+	 * @return void
+	 */
+	public function testATrueFlagReadsAsTrueAndAListIsLeftOut(): void {
+		$card = ReferenceCardDeclaration::of(schema: $this->schema(['summary' => ['open', 'tags']]));
+
+		$this->assertSame(
+			[['label' => 'Open', 'value' => 'true']],
+			$card?->summaryRows(objectData: ['open' => true, 'tags' => ['a', 'b']])
+		);
+	}//end testATrueFlagReadsAsTrueAndAListIsLeftOut()
+
+	/**
 	 * A title the object does not fill, and a card that names none, read as no title.
 	 *
 	 * @return void
@@ -165,11 +180,11 @@ final class ReferenceCardDeclarationTest extends TestCase {
 			ReferenceCardDeclaration::faults(block: 'nope', properties: $properties)
 		);
 		$this->assertSame(
-			['x-openregister-card.titleProperty ""straat"" is not a property of this schema.'],
+			['x-openregister-card.titleProperty "straat" is not a property of this schema.'],
 			ReferenceCardDeclaration::faults(block: ['titleProperty' => 'straat'], properties: $properties)
 		);
 		$this->assertSame(
-			['x-openregister-card.imageProperty ""plaatje"" is not a property of this schema.'],
+			['x-openregister-card.imageProperty "plaatje" is not a property of this schema.'],
 			ReferenceCardDeclaration::faults(block: ['imageProperty' => 'plaatje'], properties: $properties)
 		);
 		$this->assertSame(
@@ -177,7 +192,7 @@ final class ReferenceCardDeclarationTest extends TestCase {
 			ReferenceCardDeclaration::faults(block: ['summary' => 'adres'], properties: $properties)
 		);
 		$this->assertSame(
-			['x-openregister-card.summary ""straat"" is not a property of this schema.'],
+			['x-openregister-card.summary "straat" is not a property of this schema.'],
 			ReferenceCardDeclaration::faults(block: ['summary' => ['adres', 'straat']], properties: $properties)
 		);
 		$this->assertSame(

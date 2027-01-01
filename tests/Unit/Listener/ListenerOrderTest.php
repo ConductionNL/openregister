@@ -14,6 +14,8 @@ namespace OCA\OpenRegister\Tests\Unit\Listener;
 use OCA\OpenRegister\Listener\ListenerRegistrar;
 use OCA\OpenRegister\Listener\Registrar\ConfigurationListenerRegistrar;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -25,18 +27,21 @@ use PHPUnit\Framework\TestCase;
  * ConfigurationListenerRegistrar is called by the Configuration area's own
  * registrar (ConfigurationServiceRegistrar), not by ListenerRegistrar, so the
  * app's listeners are ListenerRegistrar's plus that registrar's.
- *
- * @covers \OCA\OpenRegister\Listener\ListenerRegistrar
- * @uses   \OCA\OpenRegister\Listener\Registrar\AccessListenerRegistrar
- * @uses   \OCA\OpenRegister\Listener\Registrar\ConfigurationListenerRegistrar
- * @uses   \OCA\OpenRegister\Listener\Registrar\FlowsListenerRegistrar
- * @uses   \OCA\OpenRegister\Mcp\Listener\Registrar\McpListenerRegistrar
- * @uses   \OCA\OpenRegister\Notifications\Listener\Registrar\NotificationsListenerRegistrar
- * @uses   \OCA\OpenRegister\Listener\Registrar\WorkListenerRegistrar
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\ContextChat\ContextChatRegistrar
- * @uses \OCA\OpenRegister\Notifications\Listener\Registrar\NotificationsListenerWiring
  */
+#[CoversClass(\OCA\OpenRegister\Listener\ListenerRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\Registrar\AccessListenerRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\Registrar\ConfigurationListenerRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\Registrar\FlowsListenerRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Listener\Registrar\McpListenerRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Listener\Registrar\NotificationsListenerRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\Registrar\WorkListenerRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\ContextChat\ContextChatRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Listener\Registrar\NotificationsListenerWiring::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\CoreListenerRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\Registrar\ComplianceListenerRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Listener\Registrar\SearchListenerRegistrar::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
 class ListenerOrderTest extends TestCase {
 
 	/**
@@ -58,7 +63,7 @@ class ListenerOrderTest extends TestCase {
 
 		$expected = json_decode((string) file_get_contents(__DIR__.'/fixtures/listener-order.json'), true);
 
-		$this->assertSame(expected: $expected, actual: $actual);
+		$this->assertSame($expected, $actual);
 	}//end testEveryEventHasThePinnedListenersInOrder()
 
 	/**
@@ -107,6 +112,6 @@ class ListenerOrderTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: [], actual: $shared, message: 'an event with listeners in more than one registrar belongs in ListenerRegistrar');
+		$this->assertSame([], $shared, 'an event with listeners in more than one registrar belongs in ListenerRegistrar');
 	}//end testAComponentRegistrarOwnsItsEventsAlone()
 }//end class

@@ -22,26 +22,77 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Service\Import\BaseImportPlanner;
+use OCA\OpenRegister\Service\Import\BaseImportRollback;
+use OCA\OpenRegister\Service\Import\BaseImportRun;
+use OCA\OpenRegister\Service\Import\NocoDbConnection;
+
 use OCA\OpenRegister\Service\Import\ImportPreviewServiceInterface;
 use OCA\OpenRegister\Service\Import\SourceRowReaderInterface;
 
 /**
  * The domain services of the import preview API.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 final class ImportPreviewDomain {
+
+	/**
+	 * The preview lifecycle.
+	 *
+	 * @var ImportPreviewServiceInterface
+	 */
+	public readonly ImportPreviewServiceInterface $service;
+
+	/**
+	 * The file reader, for hashing and staging.
+	 *
+	 * @var SourceRowReaderInterface
+	 */
+	public readonly SourceRowReaderInterface $reader;
+
+	/**
+	 * Plans the import of a whole base export.
+	 *
+	 * @var BaseImportPlanner|null
+	 */
+	public readonly ?BaseImportPlanner $basePlanner;
+
+	/**
+	 * Reads a running NocoDB base with a personal token.
+	 *
+	 * @var NocoDbConnection|null
+	 */
+	public readonly ?NocoDbConnection $baseConnection;
+
+	/**
+	 * Queues a confirmed whole-base import.
+	 *
+	 * @var BaseImportRun|null
+	 */
+	public readonly ?BaseImportRun $baseRun;
+
+	/**
+	 * Rolls a whole-base import back.
+	 *
+	 * @var BaseImportRollback|null
+	 */
+	public readonly ?BaseImportRollback $baseRollback;
+
 	/**
 	 * Bundle the services.
 	 *
-	 * @param ImportPreviewServiceInterface $service The preview lifecycle.
-	 * @param SourceRowReaderInterface      $reader  The file reader, for hashing and staging.
+	 * @param ImportPreviewFiles $preview The preview lifecycle and the file reader.
+	 * @param ImportPreviewBases $bases   The whole-base import services.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
-	public function __construct(
-		public readonly ImportPreviewServiceInterface $service,
-		public readonly SourceRowReaderInterface $reader,
-	) {
+	public function __construct(ImportPreviewFiles $preview, ImportPreviewBases $bases) {
+		$this->service        = $preview->service;
+		$this->reader         = $preview->reader;
+		$this->basePlanner    = $bases->planning->basePlanner;
+		$this->baseConnection = $bases->planning->baseConnection;
+		$this->baseRun        = $bases->running->baseRun;
+		$this->baseRollback   = $bases->running->baseRollback;
 	}//end __construct()
 }//end class

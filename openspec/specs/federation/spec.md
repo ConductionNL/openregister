@@ -52,7 +52,6 @@ rather than wrong.
 Adding a spelling to the alias list SHALL be safe; removing one SHALL NOT be
 done without evidence that no producer writes it.
 
-@e2e exclude covered by tests/Unit/Controller/FederationControllerConfidentialityTest.php
 (7 data-provider cases through the private `applyShareVisibility()` filter); the
 filter is reachable only by a REMOTE instance presenting a share token, so there
 is no browser path in this repo's Playwright suite that can reach it.
@@ -63,6 +62,7 @@ is no browser path in this repo's Playwright suite that can reach it.
 - **AND** an object carrying `confidentialityLevel: zeer_geheim` and no `confidentiality`
 - **WHEN** the share's visibility filter runs over it
 - **THEN** the object MUST NOT be served
+- @e2e exclude {the share visibility filter has no screen of its own; asserted by phpunit:Controller\FederationControllerConfidentialityTest::testConfidentialityIsHonouredUnderEveryName (case 'ZGW pack target, secret': withheld)}
 
 #### Scenario: A level stored under the ZGW schema property is honoured
 
@@ -70,6 +70,7 @@ is no browser path in this repo's Playwright suite that can reach it.
 - **AND** an object carrying `vertrouwelijkheidaanduiding: vertrouwelijk`
 - **WHEN** the share's visibility filter runs over it
 - **THEN** the object MUST NOT be served
+- @e2e exclude {the share visibility filter has no screen of its own; asserted by phpunit:Controller\FederationControllerConfidentialityTest::testConfidentialityIsHonouredUnderEveryName (case 'ZGW schema property, restricted': withheld)}
 
 #### Scenario: An empty canonical name does not shadow a populated alias
 
@@ -77,6 +78,7 @@ is no browser path in this repo's Playwright suite that can reach it.
 - **AND** an object carrying `confidentiality: ''` AND `confidentialityLevel: zeer_geheim`
 - **WHEN** the share's visibility filter runs over it
 - **THEN** the object MUST NOT be served
+- @e2e exclude {the share visibility filter has no screen of its own; asserted by phpunit:Controller\FederationControllerConfidentialityTest::testConfidentialityIsHonouredUnderEveryName (case 'empty canonical, secret alias': withheld)}
 
 #### Scenario: The value is compared case-insensitively
 
@@ -84,6 +86,7 @@ is no browser path in this repo's Playwright suite that can reach it.
 - **AND** an object carrying `confidentialityLevel: ZEER_GEHEIM`
 - **WHEN** the share's visibility filter runs over it
 - **THEN** the object MUST NOT be served
+- @e2e exclude {the share visibility filter has no screen of its own; asserted by phpunit:Controller\FederationControllerConfidentialityTest::testConfidentialityIsHonouredUnderEveryName (case 'uppercase is normalised': withheld)}
 
 #### Scenario: A public level is still served
 
@@ -91,6 +94,7 @@ is no browser path in this repo's Playwright suite that can reach it.
 - **AND** an object carrying `confidentiality: openbaar`
 - **WHEN** the share's visibility filter runs over it
 - **THEN** the object MUST be served
+- @e2e exclude {the share visibility filter has no screen of its own; asserted by phpunit:Controller\FederationControllerConfidentialityTest::testConfidentialityIsHonouredUnderEveryName (case 'canonical name, openbaar': served)}
 
 #### Scenario: An object with no level set at all is public
 
@@ -98,6 +102,7 @@ is no browser path in this repo's Playwright suite that can reach it.
 - **AND** an object carrying none of the confidentiality property names
 - **WHEN** the share's visibility filter runs over it
 - **THEN** the object MUST be served
+- @e2e exclude {the share visibility filter has no screen of its own; asserted by phpunit:Controller\FederationControllerConfidentialityTest::testConfidentialityIsHonouredUnderEveryName (case 'no level set at all': served)}
 
 ---
 
@@ -111,7 +116,6 @@ behalf for the broader scopes.
 The filter therefore applies to `register`, `schema` and `query` scopes only,
 where breadth IS the grant and confidentiality is the only remaining guard.
 
-@e2e exclude covered by
 tests/Unit/Controller/FederationControllerConfidentialityTest.php::testObjectScopeShareStillBypassesTheGuard;
 same reason as above — the serving surface answers a remote instance holding a
 share token, not a browser session.
@@ -122,3 +126,54 @@ share token, not a browser session.
 - **AND** that object carries a non-public confidentiality level
 - **WHEN** the share's visibility filter runs over it
 - **THEN** the object MUST be served
+- @e2e exclude {the share visibility filter has no screen of its own; asserted by phpunit:Controller\FederationControllerConfidentialityTest::testObjectScopeShareStillBypassesTheGuard (an object-scope share serves a zeer_geheim object)}
+
+### Requirement: An object is shared with a principal at another instance, with a two-sided lifecycle (REQ-PCF-001)
+
+The system SHALL send a federated share of an object to a principal at
+another instance, and SHALL support accepting, declining and revoking it
+from either side. A revocation or a decline on the far side SHALL be
+reflected here. A federated recipient SHALL be evaluated by the same
+permission layer as a local principal. Receiving a federated share SHALL
+continue to work unchanged.
+
+#### Scenario: a case reaches the omgevingsdienst
+
+- **GIVEN** a schema declared federatable and a recipient at another instance
+- **WHEN** the object is shared and the recipient accepts
+- **THEN** they can open it at their own instance, signed in there
+
+#### Scenario: revoking reaches the other side
+
+- **GIVEN** an accepted federated share
+- **WHEN** the sender revokes it
+- **THEN** the recipient can no longer open it
+- @e2e exclude needs two Nextcloud instances to stage a share across; covered by tests/Unit/Service/Federation/OcmShareSenderTest.php::testRevokingAnOutgoingShareWithdrawsItThere (the revocation is sent to the other instance), tests/Unit/Service/Federation/RemoteShareNotificationTest.php::testTheSenderWithdrawingAReceivedShareRevokesItHere (the recipient marks it revoked) and tests/Unit/Controller/FederationControllerTokenGateTest.php::testIncomingRevokedAndDeclinedSharesAreRefusedAndCounted (a revoked share is no longer served) (phpunit)
+
+#### Scenario: inbound shares are unchanged
+
+- **GIVEN** a federated share received from another instance
+- **WHEN** it is processed
+- **THEN** it behaves exactly as before this change
+
+### Requirement: A federated share declares what crosses (REQ-PCF-002)
+
+Each federated share SHALL declare what crosses: the object's data, its
+files, its public timeline entries, or a subset of those. The default
+SHALL be the narrowest. Anything not declared SHALL NOT be sent. A schema
+SHALL declare whether its objects may be federated at all, defaulting to
+not.
+
+#### Scenario: the internal notes stay at home
+
+- **GIVEN** a share declaring data and files only
+- **WHEN** the recipient opens the object
+- **THEN** no timeline entry is present
+- @e2e exclude needs two Nextcloud instances to stage a share across; covered by tests/Unit/Service/Federation/ShareCrossesTest.php::testDataAndFilesKeepTheInternalNotesOutOfTheTimeline (phpunit)
+
+#### Scenario: an undeclared schema is not federatable
+
+- **GIVEN** a schema declaring nothing
+- **WHEN** a user tries to share one of its objects with a remote principal
+- **THEN** it is refused
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\FederationShareServiceTest::testAShareOfAnUndeclaredSchemaIsRefusedAndNotStored

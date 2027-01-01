@@ -20,12 +20,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Db\Flow\FlowTriggerSet;
-use OCA\OpenRegister\Db\SchemaCatalog;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowTriggerMapper;
 use OCA\OpenRegister\Service\Flow\FlowPublishedGraph;
-use OCA\OpenRegister\Service\Flow\FlowTriggerDerivation;
 use OCA\OpenRegister\Service\Flow\FlowTriggerIndex;
 use OCA\OpenRegister\Service\Flow\FlowTriggerSlugs;
 use OCA\OpenRegister\Service\Flow\FlowTriggerSources;
@@ -65,13 +63,13 @@ class FlowTriggerIndexPublishedTest extends TestCase {
 		// passes through unchanged — these tests are about WHICH version's
 		// nodes reach the index, not about the vocabulary they arrive in.
 		$slugs = new FlowTriggerSlugs(
-			new SchemaCatalog($this->createMock(RegisterMapper::class), $this->createMock(SchemaMapper::class), $this->createMock(MagicMapperInterface::class)),
+			new RegisterScopedSchemaResolver($this->createMock(RegisterMapper::class), $this->createMock(SchemaMapper::class)),
 			new NullLogger()
 		);
 
 		return new FlowTriggerIndex(
 			$mapper,
-			new FlowTriggerSources(new FlowTriggerDerivation(), $slugs, $published),
+			new FlowTriggerSources($slugs, $published),
 			new NullLogger()
 		);
 	}//end index()
@@ -96,15 +94,16 @@ class FlowTriggerIndexPublishedTest extends TestCase {
 	/**
 	 * One object trigger node.
 	 *
-	 * @param string $event The event it subscribes to.
+	 * @param string $event  The event it subscribes to.
+	 * @param string $schema The schema it watches.
 	 *
 	 * @return array The node.
 	 */
-	private function triggerNode(string $event): array {
+	private function triggerNode(string $event, string $schema = 'sch'): array {
 		return [
-			'id' => 'trigger-' . $event,
+			'id' => 'trigger-' . $event . '-' . $schema,
 			'type' => 'openregister.trigger-object',
-			'config' => ['event' => $event, 'register' => 'reg', 'schema' => 'sch'],
+			'config' => ['event' => $event, 'register' => 'reg', 'schema' => $schema],
 		];
 	}//end triggerNode()
 
@@ -171,4 +170,58 @@ class FlowTriggerIndexPublishedTest extends TestCase {
 
 		$this->assertSame('flow-1', $this->written['flow']);
 	}//end testTheRowsAreKeyedOnTheFlowsOwnUuid()
+	/**
+	 * Published version 1 triggers on object-created; draft version 2 (the
+	 * head) keeps that trigger and adds object-updated. Only the published
+	 * object-created row reaches the index, so an update of that schema
+	 * matches no flow and queues no run.
+	 *
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#scenario-a-draft-s-new-trigger-does-not-fire
+	 *
+	 * @return void
+	 */
+	public function testADraftsAddedTriggerIsNotIndexed(): void {
+		$index = $this->index(['nodes' => [$this->triggerNode('object.created')], 'edges' => []]);
+
+		$index->reindex(flow: $this->flowWithHead([$this->triggerNode('object.created'), $this->triggerNode('object.updated')]));
+
+		$this->assertSame(['object.created'], array_column($this->written['triggers'], 'event'));
+		$this->assertNotContains('object.updated', array_column($this->written['triggers'], 'event'), 'the draft-only trigger must match nothing');
+	}//end testADraftsAddedTriggerIsNotIndexed()
+
+	/**
+	 * Publishing version 2 (schema B) over version 1 (schema A) replaces the
+	 * flow's whole trigger set in ONE write built from version 2: schema B is
+	 * subscribed and schema A is no longer.
+	 *
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#scenario-publishing-swaps-the-trigger-set-atomically
+	 *
+	 * @return void
+	 */
+	public function testPublishingSwapsTheTriggerSetInOneWrite(): void {
+		$writes = 0;
+		$mapper = $this->createMock(FlowTriggerMapper::class);
+		$mapper->method('replaceFor')->willReturnCallback(
+			function (FlowTriggerSet $set) use (&$writes): int {
+				$writes++;
+				$this->written = ['flow' => $set->flowUuid, 'triggers' => $set->triggers, 'enabled' => $set->enabled];
+
+				return count($set->triggers);
+			}
+		);
+		$mapper->expects($this->never())->method('deleteFor');
+		$published = $this->createMock(FlowPublishedGraph::class);
+		$published->method('graphOf')->willReturn(['nodes' => [$this->triggerNode('object.created', 'schema-b')], 'edges' => []]);
+		$slugs = new FlowTriggerSlugs(
+			new RegisterScopedSchemaResolver($this->createMock(RegisterMapper::class), $this->createMock(SchemaMapper::class)),
+			new NullLogger()
+		);
+		$index = new FlowTriggerIndex($mapper, new FlowTriggerSources($slugs, $published), new NullLogger());
+
+		$index->reindex(flow: $this->flowWithHead([$this->triggerNode('object.created', 'schema-a')]));
+
+		$this->assertSame(1, $writes, 'one replacing write, so no moment with both or neither set');
+		$this->assertSame('flow-1', $this->written['flow']);
+		$this->assertSame(['schema-b'], array_column($this->written['triggers'], 'schema'));
+	}//end testPublishingSwapsTheTriggerSetInOneWrite()
 }//end class

@@ -20,10 +20,13 @@
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Service\Archival\DestructionReviewServiceInterface;
+use OCA\OpenRegister\Service\Archival\ReviewerAnswer;
+
 /**
  * A reviewer's answer to one destruction-list entry, as the request gave it.
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 final readonly class ArchivalReviewAnswer {
 	/**
@@ -34,7 +37,7 @@ final readonly class ArchivalReviewAnswer {
 	 * @param string|null $newDate  The new archiefactiedatum of a retained record.
 	 * @param string      $reviewer The user id of the reviewer answering.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function __construct(
 		public string $answer,
@@ -43,4 +46,44 @@ final readonly class ArchivalReviewAnswer {
 		public string $reviewer,
 	) {
 	}//end __construct()
+
+	/**
+	 * The audit context of this answer; a destroy says how many link conflicts it overrode.
+	 *
+	 * @param array<mixed> $overridden The link conflicts a destroy overrides.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public function decisionContext(array $overridden): array {
+		$context = [
+			'answer' => $this->answer,
+			'reviewer' => $this->reviewer,
+		];
+		// The other answers destroy nothing.
+		if ($this->answer === DestructionReviewServiceInterface::ANSWER_DESTROY) {
+			$context['overriddenConflicts'] = count($overridden);
+		}
+
+		return $context;
+	}//end decisionContext()
+
+	/**
+	 * The review service's validated form of this answer.
+	 *
+	 * @param DestructionReviewServiceInterface $reviews The review service that validates it.
+	 *
+	 * @return ReviewerAnswer The validated answer.
+	 *
+	 * @throws \InvalidArgumentException When the answer is not valid.
+	 *
+	 * @spec openspec/specs/retention-management/spec.md
+	 */
+	public function validatedBy(DestructionReviewServiceInterface $reviews): ReviewerAnswer {
+		return $reviews->reviewerAnswer(
+			answer: $this->answer,
+			reason: $this->reason,
+			newDate: $this->newDate,
+			reviewer: $this->reviewer
+		);
+	}//end validatedBy()
 }//end class

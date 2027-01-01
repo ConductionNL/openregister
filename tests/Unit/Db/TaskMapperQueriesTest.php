@@ -39,23 +39,24 @@ use OCA\OpenRegister\Db\TaskInboxSelection;
 use OCA\OpenRegister\Db\TaskInboxCriteria;
 use OCA\OpenRegister\Db\TaskMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The mapper's builder code paths.
- *
- * @covers \OCA\OpenRegister\Db\TaskMapper
- * @covers \OCA\OpenRegister\Db\TaskInboxCriteria
- * @covers \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\Db\TaskInboxAnchor
- * @uses \OCA\OpenRegister\Db\TaskInboxAudience
- * @uses \OCA\OpenRegister\Db\TaskInboxDueWindow
- * @uses \OCA\OpenRegister\Db\TaskInboxFilter
- * @uses \OCA\OpenRegister\Db\TaskInboxOrder
- * @uses \OCA\OpenRegister\Db\TaskInboxSelection
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\Db\TaskMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TaskInboxCriteria::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxAnchor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxAudience::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxDueWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class TaskMapperQueriesTest extends TestCase {
 	use FluentQueryBuilderTrait;
 
@@ -186,6 +187,8 @@ class TaskMapperQueriesTest extends TestCase {
 	 * bounded by a floored batch limit.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/task-expiry-and-outcomes/spec.md#scenario-a-task-without-a-declared-behaviour-is-left-alone
 	 */
 	public function testFindDueTimeoutsScansOpenDeclaredRowsBoundedAndOrdered(): void {
 		$mapper = new TaskMapper(db: $this->connectionWith(rows: [$this->row()]));
@@ -215,6 +218,27 @@ class TaskMapperQueriesTest extends TestCase {
 		$this->assertTrue($this->saw('expr.eq', 'run_uuid'));
 		$this->assertTrue($this->saw('expr.eq', 'is_terminal'));
 	}//end testFindOpenByRunUuidSelectsByRunAndOpenness()
+
+	/**
+	 * The kind read selects by kind AND openness, oldest first, and is bounded.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-open-tasks-of-one-kind-can-be-listed-outside-an-inbox
+	 */
+	public function testFindOpenByKindSelectsByKindAndOpennessBoundedAndOrdered(): void {
+		$mapper = new TaskMapper(db: $this->connectionWith(rows: [$this->row()]));
+		$open   = $mapper->findOpenByKind(kind: 'mandate-decision', limit: 50);
+		$this->assertCount(1, $open);
+		$this->assertTrue($this->saw('expr.eq', 'kind'));
+		$this->assertTrue($this->saw('expr.eq', 'is_terminal'));
+		$this->assertTrue($this->saw('orderBy', 'id'));
+		$this->assertTrue($this->saw('setMaxResults', 50));
+
+		// The limit is floored at one, never zero or negative.
+		(new TaskMapper(db: $this->connectionWith(rows: [])))->findOpenByKind(kind: 'mandate-decision', limit: 0);
+		$this->assertTrue($this->saw('setMaxResults', 1));
+	}//end testFindOpenByKindSelectsByKindAndOpennessBoundedAndOrdered()
 
 	/**
 	 * The two routing reads: open counts and latest assignment per uid, and
@@ -294,6 +318,31 @@ class TaskMapperQueriesTest extends TestCase {
 	}//end testFindInboxScopesForAnAdmin()
 
 	/**
+	 * A group task's unclaimed inbox, the read half of "a group task has no
+	 * assignee until someone claims it": for a group member (not an admin)
+	 * the pooled scope asks for an EMPTY assignee (null or '') AND a
+	 * candidate row of kind group naming one of the caller's groups, so
+	 * every member of the candidate group finds the unclaimed task there.
+	 * The create half is TaskServiceTest::testAGroupTaskIsCreatedWithoutAnAssignee.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-group-task-has-no-assignee-until-someone-claims-it
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#scenario-a-role-position-is-a-group-task-with-no-assignee
+	 */
+	public function testAGroupMembersUnclaimedInboxAsksForNoAssigneeAndTheirGroup(): void {
+		$mapper = new TaskMapper(db: $this->connectionWith());
+
+		$mapper->findInbox(criteria: new TaskInboxCriteria(audience: new TaskInboxAudience(uid: 'pat', groupIds: ['reviewers'], scope: TaskInboxCriteria::SCOPE_POOLED)));
+
+		$this->assertTrue($this->saw('expr.isNull', 'assignee'));
+		$this->assertTrue($this->saw('expr.eq', 'assignee'));
+		$membership = array_values(array_filter($this->functions, static fn (string $sql): bool => str_contains($sql, 'openregister_task_candidates')));
+		$this->assertNotSame([], $membership);
+		$this->assertStringContainsString("`tc`.`kind` = 'group' AND `tc`.`ref` IN (:p)", $membership[0]);
+	}//end testAGroupMembersUnclaimedInboxAsksForNoAssigneeAndTheirGroup()
+
+	/**
 	 * Every filter lands in the WHERE clause, the overdue filter as the
 	 * COALESCE comparison, and every sort key has its ORDER BY.
 	 *
@@ -323,7 +372,7 @@ class TaskMapperQueriesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-inbox-open-first/specs/flow-tasks/spec.md#requirement-the-inbox-can-list-open-tasks-before-finished-ones
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-can-list-open-tasks-before-finished-ones
 	 */
 	public function testFindInboxCanPutOpenTasksFirst(): void {
 		$mapper = new TaskMapper(db: $this->connectionWith());
@@ -338,6 +387,27 @@ class TaskMapperQueriesTest extends TestCase {
 		$this->assertFalse($this->saw('orderBy', 'is_terminal'));
 		$this->assertTrue($this->saw('orderBy', 'due_at'));
 	}//end testFindInboxCanPutOpenTasksFirst()
+
+	/**
+	 * A month's tasks by deadline: with `sort=dueAt&openFirst=true` the first
+	 * order key is terminality ASCENDING (false before true, so the open task
+	 * due 7 October precedes the finished one due 6 October), then the
+	 * deadline, then the id tiebreak.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-months-tasks-by-deadline
+	 */
+	public function testAMonthsTasksByDeadlineListTheOpenTaskFirst(): void {
+		$mapper = new TaskMapper(db: $this->connectionWith());
+
+		$mapper->findInbox(criteria: new TaskInboxCriteria(audience: new TaskInboxAudience(uid: 'root', isAdmin: true), selection: new TaskInboxSelection(order: new TaskInboxOrder(sort: TaskInboxCriteria::SORT_DUE, openFirst: true))));
+
+		$this->assertSame(['orderBy', 'is_terminal', 'ASC'], $this->orderings[0]);
+		$this->assertSame('addOrderBy', $this->orderings[1][0]);
+		$this->assertSame('ASC', $this->orderings[1][2]);
+		$this->assertSame(['addOrderBy', 'id', 'ASC'], $this->orderings[array_key_last($this->orderings)]);
+	}//end testAMonthsTasksByDeadlineListTheOpenTaskFirst()
 
 	/**
 	 * A due WINDOW becomes two comparisons over the SAME effective deadline
@@ -397,6 +467,42 @@ class TaskMapperQueriesTest extends TestCase {
 		$empty = new TaskMapper(db: $this->connectionWith(rows: []));
 		$this->assertSame(0, $empty->countInbox(criteria: new TaskInboxCriteria(audience: new TaskInboxAudience(uid: 'alice'))));
 	}//end testCountInboxReadsTheTotal()
+
+	/**
+	 * A pooled task is visible to the pool and to nobody else: for a caller
+	 * who is not an administrator the list AND the total carry the same
+	 * candidate-membership predicate, bound to that caller's own uid and
+	 * groups. A group member matches the pooled task's group candidate row;
+	 * a non-member (other groups, or none) cannot, and because the count is
+	 * narrowed identically the total does not betray the task either.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-pooled-task-is-visible-to-the-pool-and-to-nobody-else
+	 */
+	public function testAPooledTaskIsVisibleToThePoolAndToNobodyElse(): void {
+		$membershipOf = function (): array {
+			return array_values(array_filter($this->functions, static fn (string $sql): bool => str_contains($sql, 'openregister_task_candidates')));
+		};
+
+		$mapper = new TaskMapper(db: $this->connectionWith(rows: []));
+		$member = new TaskInboxCriteria(audience: new TaskInboxAudience(uid: 'pat', groupIds: ['reviewers'], scope: TaskInboxCriteria::SCOPE_ALL));
+		$mapper->findInbox(criteria: $member);
+		$listed = $membershipOf();
+		$this->assertCount(1, $listed, 'the list is narrowed by candidate membership');
+		$this->assertStringContainsString("`tc`.`kind` = 'group' AND `tc`.`ref` IN (:p)", $listed[0]);
+
+		$this->functions = [];
+		$mapper->countInbox(criteria: $member);
+		$this->assertSame($listed, $membershipOf(), 'the total is narrowed by the same predicate as the list');
+
+		// A caller in no group can only match a candidate row naming them.
+		$this->functions = [];
+		$mapper->countInbox(criteria: new TaskInboxCriteria(audience: new TaskInboxAudience(uid: 'nina', scope: TaskInboxCriteria::SCOPE_ALL)));
+		$outsider = $membershipOf();
+		$this->assertCount(1, $outsider);
+		$this->assertStringNotContainsString("'group'", $outsider[0]);
+	}//end testAPooledTaskIsVisibleToThePoolAndToNobodyElse()
 
 	/**
 	 * countOverdueOpen is the inbox's overdue comparison without the inbox:

@@ -43,8 +43,9 @@ class OasETagComputer implements OasETagComputerInterface {
 	 *
 	 * @return string Strong ETag, quoted per RFC 7232 (e.g. `"abc123"`).
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-7
+	 * @spec openspec/specs/oas-validation/spec.md#requirement-performance-impact-of-validation
 	 */
+	#[\Override]
 	public function computeETag(array $oas): string {
 		return '"' . $this->hash(spec: $oas) . '"';
 	}//end computeETag()
@@ -56,7 +57,7 @@ class OasETagComputer implements OasETagComputerInterface {
 	 *
 	 * @return string The hex-encoded SHA-256 hash.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-7
+	 * @spec openspec/specs/oas-validation/spec.md#requirement-performance-impact-of-validation
 	 */
 	public function hash(array $spec): string {
 		$canonical = $this->canonicalise(value: $spec);
@@ -75,8 +76,9 @@ class OasETagComputer implements OasETagComputerInterface {
 	 *
 	 * @return bool True when a 304 response can be returned.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-7
+	 * @spec openspec/specs/oas-validation/spec.md#requirement-performance-impact-of-validation
 	 */
+	#[\Override]
 	public function matches(string $ifNoneMatch, string $currentETag): bool {
 		$needle = trim($ifNoneMatch);
 		if ($needle === '') {

@@ -33,13 +33,15 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/share-links-and-email-invites/spec.md
+ * @spec openspec/specs/share-links-and-email-invites/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Db;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectInsert;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Service\Rbac\GrantLookup;
 use OCA\OpenRegister\Service\Rbac\LinkProtection;
 use OCA\OpenRegister\Service\Rbac\LinkInvitation;
@@ -58,12 +60,11 @@ use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Share\IManager;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class ObjectShareLinkIntegrationTest extends TestCase {
 
 	private MagicMapper $mapper;
@@ -280,7 +281,7 @@ class ObjectShareLinkIntegrationTest extends TestCase {
 			$this->userSession->setUser($otherUser);
 
 			$keys = [];
-			foreach ($this->mapper->searchObjectsInRegisterSchemaTable(['_multitenancy' => false], $register, $schema) as $row) {
+			foreach ($this->mapper->searchObjectsInRegisterSchemaTable(new RegisterSchema($register, $schema), ['_multitenancy' => false]) as $row) {
 				if ($row instanceof ObjectEntity === true) {
 					$keys[] = (($row->getObject() ?? [])['key'] ?? null);
 				}
@@ -458,7 +459,7 @@ class ObjectShareLinkIntegrationTest extends TestCase {
 		$entity->setSchema((string)$schema->getId());
 		$entity->setObject(['key' => $key]);
 		$entity->setOwner($this->ownerUid);
-		$stored = $this->mapper->insertObjectEntity($entity, $register, $schema, false);
+		$stored = $this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 
 		// Private, written the way the service writes it.
 		$qb = $this->db->getQueryBuilder();
@@ -468,7 +469,7 @@ class ObjectShareLinkIntegrationTest extends TestCase {
 		$qb->executeStatement();
 
 		$fresh = null;
-		foreach ($this->mapper->searchObjectsInRegisterSchemaTable(['_multitenancy' => false, '_rbac' => false], $register, $schema) as $row) {
+		foreach ($this->mapper->searchObjectsInRegisterSchemaTable(new RegisterSchema($register, $schema), ['_multitenancy' => false, '_rbac' => false]) as $row) {
 			if ($row instanceof ObjectEntity === true) {
 				$fresh = $row;
 			}

@@ -79,7 +79,7 @@
                 }
             },
             {
-                "prepare": "INSERT INTO \"oc_openregister_table_1_2\" (\"_uuid\", \"_name\", \"title\", \"_slug\", \"flag\", \"_created\", \"_version\") VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6),(:p7,:p8,:p9,:p10,:p11,:p12,:p13),(:p14,:p15,:p16,:p17,:p18,:p19,:p20),(:p21,:p22,:p23,:p24,:p25,:p26,:p27),(:p28,:p29,:p30,:p31,:p32,:p33,:p34) ON CONFLICT (_uuid) DO UPDATE SET \"_name\" = EXCLUDED.\"_name\", \"title\" = EXCLUDED.\"title\", \"_slug\" = EXCLUDED.\"_slug\", \"flag\" = EXCLUDED.\"flag\""
+                "prepare": "INSERT INTO \"oc_openregister_table_1_2\" (\"_uuid\", \"_name\", \"title\", \"_slug\", \"flag\", \"_created\", \"_version\") VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6),(:p7,:p8,:p9,:p10,:p11,:p12,:p13),(:p14,:p15,:p16,:p17,:p18,:p19,:p20),(:p21,:p22,:p23,:p24,:p25,:p26,:p27),(:p28,:p29,:p30,:p31,:p32,:p33,:p34) ON CONFLICT (_uuid) DO UPDATE SET \"_name\" = EXCLUDED.\"_name\", \"title\" = EXCLUDED.\"title\", \"_slug\" = EXCLUDED.\"_slug\", \"flag\" = EXCLUDED.\"flag\" WHERE ((\"oc_openregister_table_1_2\".\"_name\")::text IS DISTINCT FROM (EXCLUDED.\"_name\")::text OR (\"oc_openregister_table_1_2\".\"title\")::text IS DISTINCT FROM (EXCLUDED.\"title\")::text OR (\"oc_openregister_table_1_2\".\"_slug\")::text IS DISTINCT FROM (EXCLUDED.\"_slug\")::text OR (\"oc_openregister_table_1_2\".\"flag\")::text IS DISTINCT FROM (EXCLUDED.\"flag\")::text)"
             },
             {
                 "execute": {
@@ -127,7 +127,7 @@
                     "chunk": 7,
                     "objects": 8,
                     "table": "openregister_table_1_2",
-                    "sql_size_kb": 0.42,
+                    "sql_size_kb": 0.77,
                     "sql_preview": "INSERT INTO \"oc_openregister_table_1_2\" (\"_uuid\", \"_name\", \"title\", \"_slug\", \"flag\", \"_created\", \"_version\") VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6),(:p7"
                 }
             },
@@ -277,7 +277,7 @@
                 }
             },
             {
-                "prepare": "INSERT INTO \"oc_openregister_table_1_2\" (\"_uuid\", \"_name\", \"title\", \"_slug\", \"flag\", \"_created\", \"_version\") VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6),(:p7,:p8,:p9,:p10,:p11,:p12,:p13),(:p14,:p15,:p16,:p17,:p18,:p19,:p20),(:p21,:p22,:p23,:p24,:p25,:p26,:p27),(:p28,:p29,:p30,:p31,:p32,:p33,:p34) ON CONFLICT (_uuid) DO UPDATE SET \"_name\" = EXCLUDED.\"_name\", \"title\" = EXCLUDED.\"title\", \"_slug\" = COALESCE(NULLIF(\"oc_openregister_table_1_2\".\"_slug\", ''), EXCLUDED.\"_slug\"), \"flag\" = EXCLUDED.\"flag\""
+                "prepare": "INSERT INTO \"oc_openregister_table_1_2\" (\"_uuid\", \"_name\", \"title\", \"_slug\", \"flag\", \"_created\", \"_version\") VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6),(:p7,:p8,:p9,:p10,:p11,:p12,:p13),(:p14,:p15,:p16,:p17,:p18,:p19,:p20),(:p21,:p22,:p23,:p24,:p25,:p26,:p27),(:p28,:p29,:p30,:p31,:p32,:p33,:p34) ON CONFLICT (_uuid) DO UPDATE SET \"_name\" = EXCLUDED.\"_name\", \"title\" = EXCLUDED.\"title\", \"_slug\" = COALESCE(NULLIF(\"oc_openregister_table_1_2\".\"_slug\", ''), EXCLUDED.\"_slug\"), \"flag\" = EXCLUDED.\"flag\" WHERE ((\"oc_openregister_table_1_2\".\"_name\")::text IS DISTINCT FROM (EXCLUDED.\"_name\")::text OR (\"oc_openregister_table_1_2\".\"title\")::text IS DISTINCT FROM (EXCLUDED.\"title\")::text OR (\"oc_openregister_table_1_2\".\"_slug\")::text IS DISTINCT FROM (COALESCE(NULLIF(\"oc_openregister_table_1_2\".\"_slug\", ''), EXCLUDED.\"_slug\"))::text OR (\"oc_openregister_table_1_2\".\"flag\")::text IS DISTINCT FROM (EXCLUDED.\"flag\")::text)"
             },
             {
                 "execute": {
@@ -325,7 +325,7 @@
                     "chunk": 7,
                     "objects": 8,
                     "table": "openregister_table_1_2",
-                    "sql_size_kb": 0.48,
+                    "sql_size_kb": 0.89,
                     "sql_preview": "INSERT INTO \"oc_openregister_table_1_2\" (\"_uuid\", \"_name\", \"title\", \"_slug\", \"flag\", \"_created\", \"_version\") VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6),(:p7"
                 }
             },
@@ -433,7 +433,7 @@
                 }
             },
             {
-                "prepare": "INSERT INTO \"oc_openregister_table_1_2\" (\"_uuid\", \"title\") VALUES (:p0,:p1) ON CONFLICT (_uuid) DO UPDATE SET \"title\" = EXCLUDED.\"title\""
+                "prepare": "INSERT INTO \"oc_openregister_table_1_2\" (\"_uuid\", \"title\") VALUES (:p0,:p1) ON CONFLICT (_uuid) DO UPDATE SET \"title\" = EXCLUDED.\"title\" WHERE ((\"oc_openregister_table_1_2\".\"title\")::text IS DISTINCT FROM (EXCLUDED.\"title\")::text)"
             },
             {
                 "execute": {
@@ -448,8 +448,8 @@
                     "chunk": 7,
                     "objects": 1,
                     "table": "openregister_table_1_2",
-                    "sql_size_kb": 0.13,
-                    "sql_preview": "INSERT INTO \"oc_openregister_table_1_2\" (\"_uuid\", \"title\") VALUES (:p0,:p1) ON CONFLICT (_uuid) DO UPDATE SET \"title\" = EXCLUDED.\"title\""
+                    "sql_size_kb": 0.22,
+                    "sql_preview": "INSERT INTO \"oc_openregister_table_1_2\" (\"_uuid\", \"title\") VALUES (:p0,:p1) ON CONFLICT (_uuid) DO UPDATE SET \"title\" = EXCLUDED.\"title\" WHERE ((\"oc_o"
                 }
             },
             {
@@ -528,7 +528,7 @@
                 }
             },
             {
-                "prepare": "INSERT INTO \"oc_openregister_table_1_2\" (\"_uuid\", \"title\") VALUES (:p0,:p1) ON CONFLICT (_uuid) DO UPDATE SET \"title\" = EXCLUDED.\"title\""
+                "prepare": "INSERT INTO \"oc_openregister_table_1_2\" (\"_uuid\", \"title\") VALUES (:p0,:p1) ON CONFLICT (_uuid) DO UPDATE SET \"title\" = EXCLUDED.\"title\" WHERE ((\"oc_openregister_table_1_2\".\"title\")::text IS DISTINCT FROM (EXCLUDED.\"title\")::text)"
             },
             {
                 "execute": {
@@ -543,8 +543,8 @@
                     "chunk": 7,
                     "objects": 1,
                     "table": "openregister_table_1_2",
-                    "sql_size_kb": 0.13,
-                    "sql_preview": "INSERT INTO \"oc_openregister_table_1_2\" (\"_uuid\", \"title\") VALUES (:p0,:p1) ON CONFLICT (_uuid) DO UPDATE SET \"title\" = EXCLUDED.\"title\""
+                    "sql_size_kb": 0.22,
+                    "sql_preview": "INSERT INTO \"oc_openregister_table_1_2\" (\"_uuid\", \"title\") VALUES (:p0,:p1) ON CONFLICT (_uuid) DO UPDATE SET \"title\" = EXCLUDED.\"title\" WHERE ((\"oc_o"
                 }
             },
             {
@@ -754,7 +754,7 @@
                 }
             },
             {
-                "prepare": "INSERT INTO \"oc_openregister_table_1_2\" (\"_uuid\", \"_name\", \"title\", \"_slug\", \"flag\", \"_created\", \"_version\") VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6),(:p7,:p8,:p9,:p10,:p11,:p12,:p13),(:p14,:p15,:p16,:p17,:p18,:p19,:p20),(:p21,:p22,:p23,:p24,:p25,:p26,:p27),(:p28,:p29,:p30,:p31,:p32,:p33,:p34) ON CONFLICT (_uuid) DO UPDATE SET \"_name\" = EXCLUDED.\"_name\", \"title\" = EXCLUDED.\"title\", \"_slug\" = EXCLUDED.\"_slug\", \"flag\" = EXCLUDED.\"flag\""
+                "prepare": "INSERT INTO \"oc_openregister_table_1_2\" (\"_uuid\", \"_name\", \"title\", \"_slug\", \"flag\", \"_created\", \"_version\") VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6),(:p7,:p8,:p9,:p10,:p11,:p12,:p13),(:p14,:p15,:p16,:p17,:p18,:p19,:p20),(:p21,:p22,:p23,:p24,:p25,:p26,:p27),(:p28,:p29,:p30,:p31,:p32,:p33,:p34) ON CONFLICT (_uuid) DO UPDATE SET \"_name\" = EXCLUDED.\"_name\", \"title\" = EXCLUDED.\"title\", \"_slug\" = EXCLUDED.\"_slug\", \"flag\" = EXCLUDED.\"flag\" WHERE ((\"oc_openregister_table_1_2\".\"_name\")::text IS DISTINCT FROM (EXCLUDED.\"_name\")::text OR (\"oc_openregister_table_1_2\".\"title\")::text IS DISTINCT FROM (EXCLUDED.\"title\")::text OR (\"oc_openregister_table_1_2\".\"_slug\")::text IS DISTINCT FROM (EXCLUDED.\"_slug\")::text OR (\"oc_openregister_table_1_2\".\"flag\")::text IS DISTINCT FROM (EXCLUDED.\"flag\")::text)"
             },
             {
                 "execute": {
@@ -802,7 +802,7 @@
                     "chunk": 7,
                     "objects": 8,
                     "table": "openregister_table_1_2",
-                    "sql_size_kb": 0.42,
+                    "sql_size_kb": 0.77,
                     "sql_preview": "INSERT INTO \"oc_openregister_table_1_2\" (\"_uuid\", \"_name\", \"title\", \"_slug\", \"flag\", \"_created\", \"_version\") VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6),(:p7"
                 }
             },
@@ -903,7 +903,7 @@
                 }
             },
             {
-                "prepare": "INSERT INTO \"oc_openregister_table_1_2\" (\"_uuid\", \"_name\", \"title\", \"_slug\", \"flag\", \"_created\", \"_version\") VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6),(:p7,:p8,:p9,:p10,:p11,:p12,:p13),(:p14,:p15,:p16,:p17,:p18,:p19,:p20),(:p21,:p22,:p23,:p24,:p25,:p26,:p27),(:p28,:p29,:p30,:p31,:p32,:p33,:p34) ON CONFLICT (_uuid) DO UPDATE SET \"_name\" = EXCLUDED.\"_name\", \"title\" = EXCLUDED.\"title\", \"_slug\" = EXCLUDED.\"_slug\", \"flag\" = EXCLUDED.\"flag\""
+                "prepare": "INSERT INTO \"oc_openregister_table_1_2\" (\"_uuid\", \"_name\", \"title\", \"_slug\", \"flag\", \"_created\", \"_version\") VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6),(:p7,:p8,:p9,:p10,:p11,:p12,:p13),(:p14,:p15,:p16,:p17,:p18,:p19,:p20),(:p21,:p22,:p23,:p24,:p25,:p26,:p27),(:p28,:p29,:p30,:p31,:p32,:p33,:p34) ON CONFLICT (_uuid) DO UPDATE SET \"_name\" = EXCLUDED.\"_name\", \"title\" = EXCLUDED.\"title\", \"_slug\" = EXCLUDED.\"_slug\", \"flag\" = EXCLUDED.\"flag\" WHERE ((\"oc_openregister_table_1_2\".\"_name\")::text IS DISTINCT FROM (EXCLUDED.\"_name\")::text OR (\"oc_openregister_table_1_2\".\"title\")::text IS DISTINCT FROM (EXCLUDED.\"title\")::text OR (\"oc_openregister_table_1_2\".\"_slug\")::text IS DISTINCT FROM (EXCLUDED.\"_slug\")::text OR (\"oc_openregister_table_1_2\".\"flag\")::text IS DISTINCT FROM (EXCLUDED.\"flag\")::text)"
             },
             {
                 "execute": {

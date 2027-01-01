@@ -24,7 +24,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Lifecycle;
+namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -42,9 +42,6 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Service\Lifecycle\TransitionEngine
- */
 class TransitionEngineGraphTest extends TestCase {
 	private const PARENT = '00000000-0000-0000-0000-000000000000';
 
@@ -94,14 +91,14 @@ class TransitionEngineGraphTest extends TestCase {
 				}
 			);
 
-		$this->engine = new TransitionEngine(
+		$this->engine = new TransitionEngine(new \OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices(
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionSubjects($this->objectService, new \OCA\OpenRegister\Db\SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class))),
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionDispatch($this->dispatcher, new \OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary(
 				new \OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext()
 			), $this->createMock(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionProviderRegistry::class)),
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionPlatform($this->userSession, $this->appConfig, $this->logger),
 			$this->permission
-		);
+		));
 	}//end setUp()
 
 	/**
@@ -167,9 +164,9 @@ class TransitionEngineGraphTest extends TestCase {
 		];
 	}//end graphAnnotation()
 
-	private function schema(array $annotation): Schema&MockObject {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn(['x-openregister-lifecycle' => $annotation]);
+	private function schema(array $annotation): Schema {
+		$schema = new Schema();
+		$schema->setConfiguration(['x-openregister-lifecycle' => $annotation]);
 		return $schema;
 	}//end schema()
 
@@ -338,7 +335,7 @@ class TransitionEngineGraphTest extends TestCase {
 		$result = $this->engine->transition(objectId: self::CASE, action: 'move-to-' . self::S2);
 
 		// The commit stands and the caller gets the saved object back.
-		$this->assertSame(expected: $saved, actual: $result);
+		$this->assertSame($saved, $result);
 	}//end testThrowingPostEventListenerDoesNotFailACommittedTransition()
 
 	/**
@@ -364,9 +361,9 @@ class TransitionEngineGraphTest extends TestCase {
 		$this->logger->expects($this->once())
 			->method('error')
 			->with(
-				$this->stringContains(string: 'ObjectTransitionedEvent'),
+				$this->stringContains('ObjectTransitionedEvent'),
 				$this->callback(
-					callback: static function (array $context) use ($boom): bool {
+					static function (array $context) use ($boom): bool {
 						return ($context['exception'] ?? null) === $boom
 							&& ($context['action'] ?? null) !== null;
 					}

@@ -26,14 +26,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Task;
 
 use OCA\OpenRegister\Exception\TaskValidationException;
 use OCA\OpenRegister\Service\Task\TaskPriority;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * All four fleet scales in, one scale out; off-scale refused.
- *
- * @covers \OCA\OpenRegister\Service\Task\TaskPriority
- * @covers \OCA\OpenRegister\Exception\TaskValidationException
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskPriority::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\TaskValidationException::class)]
 class TaskPriorityTest extends TestCase {
 
 	/**
@@ -69,13 +70,14 @@ class TaskPriorityTest extends TestCase {
 	/**
 	 * The scales land where the table says.
 	 *
-	 * @dataProvider acceptedProvider
 	 *
 	 * @param mixed $value The incoming value.
 	 * @param string $expected The normalised priority.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-an-ical-integer-arrives-and-lands-on-the-scale
 	 */
+	#[DataProvider('acceptedProvider')]
 	public function testAccepted(mixed $value, string $expected): void {
 		$this->assertSame($expected, TaskPriority::normalise(value: $value));
 	}//end testAccepted()
@@ -99,13 +101,14 @@ class TaskPriorityTest extends TestCase {
 	/**
 	 * Off-scale is refused naming the value, never coerced.
 	 *
-	 * @dataProvider refusedProvider
 	 *
 	 * @param mixed $value The refused value.
 	 * @param string $named The fragment the message must carry.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-an-off-scale-value-is-refused
 	 */
+	#[DataProvider('refusedProvider')]
 	public function testRefusedByName(mixed $value, string $named): void {
 		$this->expectException(TaskValidationException::class);
 		$this->expectExceptionMessage($named);

@@ -877,7 +877,7 @@
                         {
                             "verdict": "fired",
                             "operand": "",
-                            "operandValue": null,
+                            "operandValue": "after",
                             "message": "Status changed"
                         },
                         "uuid-1",
@@ -893,7 +893,7 @@
                         {
                             "verdict": "refused",
                             "operand": "mandaat, bedrag",
-                            "operandValue": null,
+                            "operandValue": "after",
                             "message": "Mandate required"
                         },
                         "uuid-1",
@@ -954,7 +954,7 @@
                         {
                             "verdict": "fired",
                             "operand": "",
-                            "operandValue": null,
+                            "operandValue": "transition",
                             "message": "Status changed"
                         },
                         "uuid-1",
@@ -970,7 +970,7 @@
                         {
                             "verdict": "refused",
                             "operand": "mandaat, bedrag",
-                            "operandValue": null,
+                            "operandValue": "after",
                             "message": "Mandate required"
                         },
                         "uuid-1",
@@ -1018,7 +1018,7 @@
                         {
                             "verdict": "fired",
                             "operand": "",
-                            "operandValue": null,
+                            "operandValue": "transition",
                             "message": "Status changed"
                         },
                         "uuid-1",
@@ -1140,7 +1140,7 @@
                         {
                             "verdict": "fired",
                             "operand": "",
-                            "operandValue": null,
+                            "operandValue": "transition",
                             "message": "Status changed"
                         },
                         "uuid-1",
@@ -1160,7 +1160,7 @@
                         {
                             "verdict": "refused",
                             "operand": "mandaat, bedrag",
-                            "operandValue": null,
+                            "operandValue": "after",
                             "message": "Mandate required"
                         },
                         "uuid-1",
@@ -2543,6 +2543,16 @@
                     ]
                 ],
                 [
+                    "summary",
+                    [
+                        "r:s:k",
+                        "s",
+                        "error",
+                        "2026-03-04T05:06:07+00:00",
+                        "kapot"
+                    ]
+                ],
+                [
                     "warning",
                     "[RuleRunRecorder] Could not update the summary for rule r:s:k: summary failed",
                     [
@@ -2610,6 +2620,16 @@
                 ]
             ],
             [
+                [
+                    "summary",
+                    [
+                        "r:s:k",
+                        "s",
+                        "error",
+                        "2026-03-04T05:06:07+00:00",
+                        "kapot"
+                    ]
+                ],
                 [
                     "summary",
                     [
@@ -3176,7 +3196,12 @@
                         "object": {
                             "bedrag": 900
                         },
-                        "bedrag": 900
+                        "bedrag": 900,
+                        "@ref": {
+                            "zaaktype": {
+                                "termijn": "P6W"
+                            }
+                        }
                     }
                 }
             }

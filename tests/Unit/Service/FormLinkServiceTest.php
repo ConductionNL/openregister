@@ -15,7 +15,7 @@
  * install.
  *
  * @category Tests
- * @package  Unit\Service
+ * @package  OCA\OpenRegister\Tests\Unit\Service
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -23,7 +23,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Exception;
 use OCA\OpenRegister\Db\FormLink;
@@ -115,6 +115,11 @@ class FormLinkServiceTest extends TestCase {
 
 	}//end setupUser()
 
+	/**
+	 * A linked submission is listed under its form, so the response shows in the tab.
+	 *
+	 * @spec openspec/specs/integration-forms/spec.md#scenario-individual-response-link
+	 */
 	public function testGetLinkedFormsGroupsSubmissionsUnderParent(): void {
 		$formLink = new FormLink();
 		$formLink->setObjectUuid('obj-1');

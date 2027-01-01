@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+ * @spec openspec/specs/object-source-providers/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCA\OpenRegister\Service\Integration\AbstractIntegrationProvider;
 /**
  * The external, read-only integration identity of one configured source.
  *
- * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+ * @spec openspec/specs/object-source-providers/spec.md
  */
 final class ConfiguredSourceUpstream extends AbstractIntegrationProvider {
 
@@ -43,7 +43,7 @@ final class ConfiguredSourceUpstream extends AbstractIntegrationProvider {
 	 *
 	 * @param string $sourceId The OpenConnector source id the schema names.
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	public function __construct(
 		private readonly string $sourceId,
@@ -55,6 +55,7 @@ final class ConfiguredSourceUpstream extends AbstractIntegrationProvider {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openconnector-http:' . $this->sourceId;
 	}//end getId()
@@ -64,6 +65,7 @@ final class ConfiguredSourceUpstream extends AbstractIntegrationProvider {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getLabel(): string {
 		return 'OpenConnector source ' . $this->sourceId;
 	}//end getLabel()
@@ -73,6 +75,7 @@ final class ConfiguredSourceUpstream extends AbstractIntegrationProvider {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return 'Web';
 	}//end getIcon()
@@ -82,6 +85,7 @@ final class ConfiguredSourceUpstream extends AbstractIntegrationProvider {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getRequiredApp(): string {
 		return 'openconnector';
 	}//end getRequiredApp()
@@ -91,6 +95,7 @@ final class ConfiguredSourceUpstream extends AbstractIntegrationProvider {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getStorageStrategy(): string {
 		return 'external';
 	}//end getStorageStrategy()
@@ -100,6 +105,7 @@ final class ConfiguredSourceUpstream extends AbstractIntegrationProvider {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getOpenConnectorSource(): string {
 		return $this->sourceId;
 	}//end getOpenConnectorSource()
@@ -109,6 +115,7 @@ final class ConfiguredSourceUpstream extends AbstractIntegrationProvider {
 	 *
 	 * @return bool
 	 */
+	#[\Override]
 	public function isEnabled(): bool {
 		return true;
 	}//end isEnabled()
@@ -120,6 +127,8 @@ final class ConfiguredSourceUpstream extends AbstractIntegrationProvider {
 	 * @param array<string, mixed> $filters The filters.
 	 *
 	 * @return array<int, array<string, mixed>>
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) IntegrationProviderInvoker calls list() by name with the RefIntegrationProvider shape.
+	 * @psalm-suppress UnusedParam Deliberate no-op: IntegrationProviderInvoker calls list() by name with the RefIntegrationProvider shape.
 	 */
 	public function list(ObjectRef $ref, array $filters = []): array {
 		return [];

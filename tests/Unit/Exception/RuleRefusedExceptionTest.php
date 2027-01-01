@@ -13,7 +13,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Exception;
+namespace OCA\OpenRegister\Tests\Unit\Exception;
 
 use OCA\OpenRegister\Service\Deletion\DestructionRefusedException;
 use OCA\OpenRegister\Service\Export\ExportRefusedException;

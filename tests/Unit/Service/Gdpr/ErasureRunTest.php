@@ -24,14 +24,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Gdpr;
 
 use OCA\OpenRegister\Service\Gdpr\ErasureRequest;
 use OCA\OpenRegister\Service\Gdpr\ErasureRun;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the summary an erasure run answers with, and when it counts as complete.
- *
- * @covers \OCA\OpenRegister\Service\Gdpr\ErasureRun
- * @uses \OCA\OpenRegister\Service\Gdpr\ErasureRequest
  */
+#[CoversClass(\OCA\OpenRegister\Service\Gdpr\ErasureRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\ErasureRequest::class)]
 final class ErasureRunTest extends TestCase {
 
 	/**
@@ -45,9 +46,9 @@ final class ErasureRunTest extends TestCase {
 		$run->record(bucket: 'erased', row: ['uuid' => 'o1']);
 		$run->record(bucket: 'erased', row: ['uuid' => 'o2']);
 
-		$this->assertSame(expected: $request, actual: $run->request);
+		$this->assertSame($request, $run->request);
 		$this->assertSame(
-			expected: [
+			[
 				'subject'       => 'bsn-1',
 				'type'          => 'bsn',
 				'eraseMode'     => 'whole-object',
@@ -62,7 +63,7 @@ final class ErasureRunTest extends TestCase {
 				'heldCount'     => 0,
 				'withheldCount' => 0,
 			],
-			actual: $run->close()
+			$run->close()
 		);
 	}//end testARunThatOnlyErasedIsComplete()
 
@@ -78,9 +79,9 @@ final class ErasureRunTest extends TestCase {
 
 			$summary = $run->close();
 
-			$this->assertFalse(condition: $summary['complete'], message: $bucket);
-			$this->assertSame(expected: 1, actual: $summary[$bucket.'Count'], message: $bucket);
-			$this->assertSame(expected: 'pseudonymise', actual: $summary['eraseMode']);
+			$this->assertFalse($summary['complete'], $bucket);
+			$this->assertSame(1, $summary[$bucket.'Count'], $bucket);
+			$this->assertSame('pseudonymise', $summary['eraseMode']);
 		}
 	}//end testFailedHeldOrWithheldMakeItIncomplete()
 }//end class

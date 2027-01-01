@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Operations;
+namespace OCA\OpenRegister\Tests\Unit\Service\Operations;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -103,6 +103,7 @@ final class ConsistencyCheckServiceTest extends TestCase {
 	 * data.
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-the-instance-checks-its-own-data-and-repairs-it-as-a-separate-act-req-aoc-005
+	 * @spec openspec/specs/operations-console/spec.md#scenario-the-check-changes-nothing
 	 *
 	 * @return void
 	 */
@@ -139,6 +140,7 @@ final class ConsistencyCheckServiceTest extends TestCase {
 	 * A reading probe reports the rows it objects to, and names them.
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-the-instance-checks-its-own-data-and-repairs-it-as-a-separate-act-req-aoc-005
+	 * @spec openspec/specs/operations-console/spec.md#scenario-the-check-changes-nothing
 	 *
 	 * @return void
 	 */

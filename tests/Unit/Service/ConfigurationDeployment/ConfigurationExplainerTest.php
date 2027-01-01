@@ -16,12 +16,12 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\ConfigurationDeployment;
+namespace OCA\OpenRegister\Tests\Unit\Service\ConfigurationDeployment;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -51,8 +51,9 @@ final class ConfigurationExplainerTest extends TestCase {
 	 */
 	private function explainer(array $byLayer, ?ConfigurationDeployment $deployment = null): ConfigurationExplainer {
 		$store = $this->createMock(ConfigurationValueStore::class);
-		$store->method('read')->willReturnCallback(
-			static function (string $layer, ?string $ref, string $key) use ($byLayer): ConfigurationSnapshot {
+		$store->method('readAt')->willReturnCallback(
+			static function (ConfigurationAddress $address) use ($byLayer): ConfigurationSnapshot {
+				[$layer, $ref, $key] = [$address->layer, $address->layerRef, $address->configKey];
 				return ($byLayer[$layer] ?? ConfigurationSnapshot::absent(new ConfigurationAddress($layer, $ref, $key)));
 			}
 		);
@@ -77,6 +78,9 @@ final class ConfigurationExplainerTest extends TestCase {
 		return $deployment;
 	}//end deployment()
 
+	/**
+	 * @spec openspec/specs/configuration-deployment/spec.md#requirement-the-instance-explains-its-effective-configuration-req-cad-003
+	 */
 	public function testWhyDoesThisInstanceBehaveLikeThis(): void {
 		$explainer = $this->explainer(
 			[
@@ -97,6 +101,9 @@ final class ConfigurationExplainerTest extends TestCase {
 		$this->assertFalse($answer['predatesFirstDeployment']);
 	}//end testWhyDoesThisInstanceBehaveLikeThis()
 
+	/**
+	 * @spec openspec/specs/configuration-deployment/spec.md#requirement-the-instance-explains-its-effective-configuration-req-cad-003
+	 */
 	public function testAnOlderValueIsNamedHonestly(): void {
 		$explainer = $this->explainer(
 			[

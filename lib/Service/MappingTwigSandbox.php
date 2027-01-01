@@ -43,54 +43,6 @@ use Twig\Sandbox\SecurityPolicy;
 final class MappingTwigSandbox {
 
 	/**
-	 * The tags a mapping template may use.
-	 *
-	 * @var array<int, string>
-	 */
-	private const TAGS = ['if', 'for', 'set', 'apply'];
-
-	/**
-	 * The filters a mapping template may use.
-	 *
-	 * `json_encode` is Twig core's own filter, and the counterpart to
-	 * `json_decode`. It was missing, so a stored mapping that encodes a value
-	 * to JSON failed at RENDER with a Twig SecurityError naming a filter,
-	 * nowhere near the mapping the operator was looking at. dossiq stores
-	 * several ZGW properties as JSON text and encodes them in twelve of its
-	 * default mappings; two of those sit in the setUp of the VNG ZGW contract
-	 * collections, so the zaaktype create 400ed and took every later request
-	 * in the collection with it. See #3663. It is a pure value transform. The
-	 * policy already denies every method and property, so this widens nothing
-	 * an attacker can reach.
-	 *
-	 * @var array<int, string>
-	 */
-	private const FILTERS = [
-		'date', 'date_modify', 'upper', 'lower', 'trim', 'length', 'default',
-		'number_format', 'round', 'abs', 'split', 'join', 'slice', 'first', 'last',
-		'replace', 'format', 'merge', 'keys', 'escape', 'raw', 'b64enc', 'b64dec',
-		'json_decode', 'json_encode', 'zgw_enum', 'zgw_enum_reverse', 'zgw_extract_uuid',
-	];
-
-	/**
-	 * The functions a mapping template may call, before contributed ones.
-	 *
-	 * `json_decode` and `jsonDecode` are ported from OpenConnector's copy so
-	 * its mappings keep working once that copy is retired: `json_decode` is the
-	 * name OpenConnector's templates use, OpenRegister's own runtime spells it
-	 * `jsonDecode`. Both are exposed rather than renaming either, because a
-	 * mapping is authored data — renaming a function silently breaks stored
-	 * templates.
-	 *
-	 * @var array<int, string>
-	 */
-	private const FUNCTIONS = [
-		'max', 'min', 'range', 'executeMapping', 'generateUuid', 'json_decode', 'jsonDecode',
-		'createSlug', 'getFileContents', 'getFiles', 'b64enc', 'b64dec',
-		'zgwEnum', 'zgwEnumReverse', 'zgwExtractUuid',
-	];
-
-	/**
 	 * The sandbox extension, enabled for every template.
 	 *
 	 * @param array<int, string> $contributedNames Function names other apps contributed, allowlisted as well.
@@ -101,13 +53,34 @@ final class MappingTwigSandbox {
 	 */
 	public function extension(array $contributedNames): SandboxExtension {
 		$policy = new SecurityPolicy(
-			allowedTags: self::TAGS,
-			allowedFilters: self::FILTERS,
+			allowedTags: self::allowlists()['tags'],
+			allowedFilters: self::allowlists()['filters'],
 			allowedMethods: [],
 			allowedProperties: [],
-			allowedFunctions: array_merge(self::FUNCTIONS, $contributedNames)
+			allowedFunctions: array_merge(self::allowlists()['functions'], [MappingNativeValue::CAPTURE_FUNCTION], $contributedNames)
 		);
 
+		// Twig marks SandboxExtension internal since 3.29; registering it is still how an existing environment is sandboxed.
+		// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- Psalm only reads @psalm-suppress from a /** */ block.
+		/** @psalm-suppress InternalClass, InternalMethod */
 		return new SandboxExtension($policy, sandboxed: true);
 	}//end extension()
+
+	/**
+	 * The allowlists, read once per process from mapping-twig-sandbox.json beside this class.
+	 *
+	 * `tags`, `filters` and `functions` are the tags, filters and functions a mapping template may
+	 * use; the file's `_about` gives the reason each less obvious entry is safe (SSTI hardening,
+	 * SEC-SVC-3). The policy allows no method or property, whatever these lists hold.
+	 *
+	 * @return array<string, list<string>> The lists, keyed `tags`, `filters` and `functions`.
+	 */
+	private static function allowlists(): array {
+		static $lists = null;
+		if ($lists === null) {
+			$lists = json_decode((string) file_get_contents(__DIR__ . '/mapping-twig-sandbox.json'), true, 4, JSON_THROW_ON_ERROR);
+		}
+
+		return $lists;
+	}//end allowlists()
 }//end class

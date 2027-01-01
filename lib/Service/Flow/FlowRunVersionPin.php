@@ -137,7 +137,7 @@ class FlowRunVersionPin implements FlowRunVersionPinInterface {
 			return $this->container->get(FlowDefinitionPin::class)->graphFor($version->getDefinitionHash());
 		} catch (Throwable $e) {
 			$this->logger->error(
-				message: '[FlowRunVersionPin] Could not read the definition of version ' . $version->getVersion()
+				message: '[FlowRunVersionPin] Could not read the definition of version ' . (string) $version->getVersion()
 					. ' of flow "' . $version->getFlowUuid() . '": ' . $e->getMessage(),
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
@@ -159,7 +159,7 @@ class FlowRunVersionPin implements FlowRunVersionPinInterface {
 	 * @param string $trigger What caused the dispatch, for the log.
 	 *
 	 * @return FlowVersion|null The published version, guaranteed sound; null for
-	 *                          an interactive test run of an unpublished flow.
+	 *                          an interactive test run, which runs the draft.
 	 *
 	 * @throws FlowLifecycleRefused When a non-test dispatch has no published version.
 	 * @throws FlowDeadEnd          When that version has a node a token cannot leave.
@@ -167,23 +167,31 @@ class FlowRunVersionPin implements FlowRunVersionPinInterface {
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
 	public function requirePublishedAndSound(string $flowId, string $trigger): ?FlowVersion {
-		$version = $this->publishedVersionOf(flowId: $flowId);
-
-		if ($version === null && $trigger === self::TRIGGER_TEST) {
+		// A test run (and a dry run, which is one) runs the draft its author is
+		// editing, published version or not: testing the published graph would
+		// test something other than what is about to be published.
+		if ($trigger === self::TRIGGER_TEST) {
 			// Unpinned, deliberately, and this is the ONLY way a run is. The
 			// caller hands the draft document straight to the engine and
 			// `FlowPublishedGraph::overlayOnto()` passes an unpinned run's
 			// document through untouched — so a test run is pinned in the sense
 			// that matters: it walks the exact graph it was started with, and
 			// nothing can substitute another one for it mid-run.
+			//
+			// That graph is the draft, so the draft is what the dead-end check
+			// judges here. Skipping it let the editor's Run walk a dead-ended
+			// draft into its sink and record the run as completed — the one
+			// outcome REQ-FS-010 forbids.
+			(new FlowDeadEndGate(container: $this->container, logger: $this->logger))->refuseInDraft(flowId: $flowId);
 			return null;
 		}
 
+		$version = $this->publishedVersionOf(flowId: $flowId);
 		if ($version === null) {
 			$this->refuseUnpublished(flowId: $flowId, trigger: $trigger);
 		}
 
-		$this->refuseDeadEnd(flowId: $flowId, graph: $this->graphOf(version: $version));
+		(new FlowDeadEndGate(container: $this->container, logger: $this->logger))->refuse(flowId: $flowId, graph: $this->graphOf(version: $version));
 
 		return $version;
 
@@ -213,76 +221,4 @@ class FlowRunVersionPin implements FlowRunVersionPinInterface {
 			state: null
 		);
 	}//end refuseUnpublished()
-
-	/**
-	 * Refuse a graph that has a node its token cannot leave.
-	 *
-	 * 🔑 JUDGES THE GRAPH IT IS GIVEN — the version being pinned — never the
-	 * flow's editable head. Judging the head would let a half-authored draft
-	 * refuse runs of a sound published version, and let a repaired draft mask
-	 * a dead end in the version actually going live.
-	 *
-	 * The flow's own status is still written, because that is the surface an
-	 * author looks at, and a refusal nobody can see is a refusal that reads as
-	 * "nothing happened".
-	 *
-	 * @param string     $flowId The flow uuid.
-	 * @param array|null $graph  The graph of the version being pinned, or null.
-	 *
-	 * @return void
-	 *
-	 * @throws FlowDeadEnd When a non-terminal node has no outgoing edge.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md
-	 */
-	private function refuseDeadEnd(string $flowId, ?array $graph): void {
-		if ($graph === null) {
-			// Not a dead end, and it must not be reported as one: the advancer
-			// fails the run naming the version, which is the accurate error.
-			return;
-		}
-
-		try {
-			$mapper = $this->container->get('OCA\OpenRegister\Db\FlowMapper');
-			$preflight = $this->container->get('OCA\OpenRegister\Service\Flow\FlowNodePreflight');
-			$flow = $mapper->findByUuid($flowId);
-		} catch (Throwable $e) {
-			// A flow we cannot load is not a flow we can judge — `findByUuid()`
-			// throws rather than returning null. Queueing proceeds and the
-			// existing not-found handling downstream reports it; inventing a
-			// dead-end refusal here would blame the document for a lookup
-			// failure.
-			return;
-		}
-
-		$deadEnds = (new FlowDeadEndSteps(preflight: $preflight))->inGraph(graph: $graph);
-		$refusal = (new FlowDeadEndVerdict(mapper: $mapper, flow: $flow))->record(deadEnds: $deadEnds);
-		$this->refuseQueueing(flowId: $flowId, refusal: $refusal);
-
-	}//end refuseDeadEnd()
-
-	/**
-	 * Log a dead-end refusal, then throw it; nothing when there is none.
-	 *
-	 * @param string           $flowId  The flow uuid.
-	 * @param FlowDeadEnd|null $refusal The refusal, or null for a sound graph.
-	 *
-	 * @return void
-	 *
-	 * @throws FlowDeadEnd When there is a refusal.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md
-	 */
-	private function refuseQueueing(string $flowId, ?FlowDeadEnd $refusal): void {
-		if ($refusal === null) {
-			return;
-		}
-
-		$this->logger->warning(
-			message: '[FlowRunVersionPin] Refused to queue a flow with a dead end',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'flow' => $flowId, 'nodes' => $refusal->getNodeIds()]
-		);
-
-		throw $refusal;
-	}//end refuseQueueing()
 }//end class

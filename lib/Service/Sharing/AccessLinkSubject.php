@@ -28,7 +28,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+ * @spec openspec/specs/public-access-links/spec.md
  */
 
 declare(strict_types=1);
@@ -36,11 +36,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Sharing;
 
 use OCA\OpenRegister\Db\AccessLink;
+use OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkSubjectInterface;
 
 /**
  * The object and file a link subject names.
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
+ * @spec openspec/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
  */
 class AccessLinkSubject implements AccessLinkSubjectInterface {
 
@@ -55,8 +56,9 @@ class AccessLinkSubject implements AccessLinkSubjectInterface {
 	 *
 	 * @return string|null The object uuid, or null when there is none.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
 	 */
+	#[\Override]
 	public function objectUuid(string $subjectType, string $subjectId): ?string {
 		$id = trim($subjectId);
 		if ($id === '' || $subjectType === AccessLink::SUBJECT_VIEW) {
@@ -77,8 +79,9 @@ class AccessLinkSubject implements AccessLinkSubjectInterface {
 	 *
 	 * @return string|null The file id, or null when the subject is malformed.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
 	 */
+	#[\Override]
 	public function fileId(string $subjectId): ?string {
 		return $this->half(subjectId: trim($subjectId), index: 1);
 	}//end fileId()

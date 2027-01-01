@@ -13,12 +13,12 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/mdm-survivorship-engine/tasks.md#7.2
+ * @spec openspec/specs/mdm-survivorship/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Survivorship;
+namespace OCA\OpenRegister\Tests\Unit\Service\Survivorship;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Survivorship\GoldenRecordRequest;
@@ -52,6 +52,9 @@ class SurvivorshipResolverTest extends TestCase {
 		];
 	}//end setUp()
 
+	/**
+	 * @spec openspec/specs/mdm-survivorship/spec.md#requirement-pure-entity-type-agnostic-survivorship-resolution
+	 */
 	public function testHigherTierWinsTheAttribute(): void {
 		$sources = [
 			['sourceSystem' => 'crm', 'lastUpdated' => '2026-05-01', 'values' => ['legalName' => 'Silver Co']],
@@ -75,6 +78,9 @@ class SurvivorshipResolverTest extends TestCase {
 		$this->assertSame('registry', $result['attributeProvenance']['legalName']['sourceSystem']);
 	}//end testHigherTierWinsTheAttribute()
 
+	/**
+	 * @spec openspec/specs/mdm-survivorship/spec.md#requirement-pure-entity-type-agnostic-survivorship-resolution
+	 */
 	public function testDiscardTierValueIsNeverSelected(): void {
 		$sources = [
 			['sourceSystem' => 'stale-import', 'lastUpdated' => '2026-05-01', 'values' => ['legalName' => 'Bad Co']],
@@ -111,6 +117,9 @@ class SurvivorshipResolverTest extends TestCase {
 		$this->assertSame('bronze', $result['attributeProvenance']['legalName']['trustTier']);
 	}//end testUncontestedSourceWithNoTrustRowUsesDefaultTier()
 
+	/**
+	 * @spec openspec/specs/mdm-survivorship/spec.md#scenario-empty-and-withdrawn-sources-are-excluded
+	 */
 	public function testWithdrawnAndEmptySourcesAreExcluded(): void {
 		$sources = [
 			['sourceSystem' => 'crm', 'withdrawn' => true, 'lastUpdated' => '2026-05-01', 'values' => ['legalName' => 'Withdrawn Co']],
@@ -129,6 +138,9 @@ class SurvivorshipResolverTest extends TestCase {
 		$this->assertSame([], $result['goldenRecord']);
 	}//end testWithdrawnAndEmptySourcesAreExcluded()
 
+	/**
+	 * @spec openspec/specs/mdm-survivorship/spec.md#scenario-tie-broken-by-the-more-recent-source-compared-as-dates
+	 */
 	public function testTieBrokenByMostRecentDateNotLexical(): void {
 		// Same tier (both default bronze); dates in different (but both
 		// parseable) formats where a lexical string compare disagrees with
@@ -263,6 +275,9 @@ class SurvivorshipResolverTest extends TestCase {
 		$this->assertSame('Legacy Co', $result['goldenRecord']['legalName']);
 	}//end testMappedAttributesKeyIsAlsoSupported()
 
+	/**
+	 * @spec openspec/specs/mdm-survivorship/spec.md#requirement-pure-entity-type-agnostic-survivorship-resolution
+	 */
 	public function testOverrideWinsOverTheTierSelectedValue(): void {
 		$sources = [
 			['sourceSystem' => 'registry', 'lastUpdated' => '2026-05-01', 'values' => ['legalName' => 'Gold Co']],

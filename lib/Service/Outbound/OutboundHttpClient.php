@@ -118,10 +118,10 @@ class OutboundHttpClient implements IClient {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-answers-the-well-known-paths-and-honours-an-administered-proxy-req-avs-004
 	 */
+	#[\Override]
 	public function get(string $uri, array $options = []): IResponse {
 		return $this->guarded(
-			uri: $uri,
-			options: $options,
+			request: new OutboundRequest(uri: $uri, options: $options),
 			send: fn (array $sendOptions): IResponse => $this->inner->get($uri, $this->withProxy(options: $sendOptions))
 		);
 
@@ -137,10 +137,10 @@ class OutboundHttpClient implements IClient {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-answers-the-well-known-paths-and-honours-an-administered-proxy-req-avs-004
 	 */
+	#[\Override]
 	public function head(string $uri, array $options = []): IResponse {
 		return $this->guarded(
-			uri: $uri,
-			options: $options,
+			request: new OutboundRequest(uri: $uri, options: $options),
 			send: fn (array $sendOptions): IResponse => $this->inner->head($uri, $this->withProxy(options: $sendOptions))
 		);
 
@@ -156,10 +156,10 @@ class OutboundHttpClient implements IClient {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-answers-the-well-known-paths-and-honours-an-administered-proxy-req-avs-004
 	 */
+	#[\Override]
 	public function post(string $uri, array $options = []): IResponse {
 		return $this->guarded(
-			uri: $uri,
-			options: $options,
+			request: new OutboundRequest(uri: $uri, options: $options),
 			send: fn (array $sendOptions): IResponse => $this->inner->post($uri, $this->withProxy(options: $sendOptions))
 		);
 
@@ -175,10 +175,10 @@ class OutboundHttpClient implements IClient {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-answers-the-well-known-paths-and-honours-an-administered-proxy-req-avs-004
 	 */
+	#[\Override]
 	public function put(string $uri, array $options = []): IResponse {
 		return $this->guarded(
-			uri: $uri,
-			options: $options,
+			request: new OutboundRequest(uri: $uri, options: $options),
 			send: fn (array $sendOptions): IResponse => $this->inner->put($uri, $this->withProxy(options: $sendOptions))
 		);
 
@@ -194,10 +194,10 @@ class OutboundHttpClient implements IClient {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-answers-the-well-known-paths-and-honours-an-administered-proxy-req-avs-004
 	 */
+	#[\Override]
 	public function patch(string $uri, array $options = []): IResponse {
 		return $this->guarded(
-			uri: $uri,
-			options: $options,
+			request: new OutboundRequest(uri: $uri, options: $options),
 			send: fn (array $sendOptions): IResponse => $this->inner->patch($uri, $this->withProxy(options: $sendOptions))
 		);
 
@@ -213,10 +213,10 @@ class OutboundHttpClient implements IClient {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-answers-the-well-known-paths-and-honours-an-administered-proxy-req-avs-004
 	 */
+	#[\Override]
 	public function delete(string $uri, array $options = []): IResponse {
 		return $this->guarded(
-			uri: $uri,
-			options: $options,
+			request: new OutboundRequest(uri: $uri, options: $options),
 			send: fn (array $sendOptions): IResponse => $this->inner->delete($uri, $this->withProxy(options: $sendOptions))
 		);
 
@@ -232,10 +232,10 @@ class OutboundHttpClient implements IClient {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-answers-the-well-known-paths-and-honours-an-administered-proxy-req-avs-004
 	 */
+	#[\Override]
 	public function options(string $uri, array $options = []): IResponse {
 		return $this->guarded(
-			uri: $uri,
-			options: $options,
+			request: new OutboundRequest(uri: $uri, options: $options),
 			send: fn (array $sendOptions): IResponse => $this->inner->options($uri, $this->withProxy(options: $sendOptions))
 		);
 
@@ -252,10 +252,10 @@ class OutboundHttpClient implements IClient {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-answers-the-well-known-paths-and-honours-an-administered-proxy-req-avs-004
 	 */
+	#[\Override]
 	public function request(string $method, string $uri, array $options = []): IResponse {
 		return $this->guarded(
-			uri: $uri,
-			options: $options,
+			request: new OutboundRequest(uri: $uri, options: $options),
 			send: fn (array $sendOptions): IResponse => $this->inner->request($method, $uri, $this->withProxy(options: $sendOptions))
 		);
 
@@ -271,6 +271,7 @@ class OutboundHttpClient implements IClient {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-answers-the-well-known-paths-and-honours-an-administered-proxy-req-avs-004
 	 */
+	#[\Override]
 	public function getAsync(string $uri, array $options = []): IPromise {
 		return $this->inner->getAsync($uri, $this->withProxy(options: self::withoutDependency(options: $options)));
 
@@ -286,6 +287,7 @@ class OutboundHttpClient implements IClient {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-answers-the-well-known-paths-and-honours-an-administered-proxy-req-avs-004
 	 */
+	#[\Override]
 	public function headAsync(string $uri, array $options = []): IPromise {
 		return $this->inner->headAsync($uri, $this->withProxy(options: self::withoutDependency(options: $options)));
 
@@ -301,6 +303,7 @@ class OutboundHttpClient implements IClient {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-answers-the-well-known-paths-and-honours-an-administered-proxy-req-avs-004
 	 */
+	#[\Override]
 	public function postAsync(string $uri, array $options = []): IPromise {
 		return $this->inner->postAsync($uri, $this->withProxy(options: self::withoutDependency(options: $options)));
 
@@ -316,6 +319,7 @@ class OutboundHttpClient implements IClient {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-answers-the-well-known-paths-and-honours-an-administered-proxy-req-avs-004
 	 */
+	#[\Override]
 	public function putAsync(string $uri, array $options = []): IPromise {
 		return $this->inner->putAsync($uri, $this->withProxy(options: self::withoutDependency(options: $options)));
 
@@ -331,6 +335,7 @@ class OutboundHttpClient implements IClient {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-answers-the-well-known-paths-and-honours-an-administered-proxy-req-avs-004
 	 */
+	#[\Override]
 	public function deleteAsync(string $uri, array $options = []): IPromise {
 		return $this->inner->deleteAsync($uri, $this->withProxy(options: self::withoutDependency(options: $options)));
 
@@ -346,6 +351,7 @@ class OutboundHttpClient implements IClient {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-answers-the-well-known-paths-and-honours-an-administered-proxy-req-avs-004
 	 */
+	#[\Override]
 	public function optionsAsync(string $uri, array $options = []): IPromise {
 		return $this->inner->optionsAsync($uri, $this->withProxy(options: self::withoutDependency(options: $options)));
 
@@ -364,6 +370,10 @@ class OutboundHttpClient implements IClient {
 	 *
 	 * @return ResponseInterface The response.
 	 *
+	 * No #[\Override] here: IClient only gained sendRequest() (via PSR-18
+	 * ClientInterface) in Nextcloud 34, and on 32/33 the attribute is a fatal
+	 * error at class load, which stops the app from enabling there.
+	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-answers-the-well-known-paths-and-honours-an-administered-proxy-req-avs-004
 	 */
 	public function sendRequest(RequestInterface $request): ResponseInterface {
@@ -380,6 +390,7 @@ class OutboundHttpClient implements IClient {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-answers-the-well-known-paths-and-honours-an-administered-proxy-req-avs-004
 	 */
+	#[\Override]
 	public function getResponseFromThrowable(Throwable $e): IResponse {
 		return $this->inner->getResponseFromThrowable($e);
 
@@ -403,47 +414,24 @@ class OutboundHttpClient implements IClient {
 	 * breaker. A request that names no host, or a client without breakers,
 	 * is sent unguarded.
 	 *
-	 * @param string   $uri     The request URI.
-	 * @param array    $options The caller's request options.
-	 * @param callable $send    Sends the request with the given options.
+	 * @param OutboundRequest $request The request URI and the caller's options.
+	 * @param callable        $send    Sends the request with the given options.
 	 *
 	 * @return IResponse The response.
 	 *
 	 * @throws Throwable The breaker's refusal while it is open, or what the transport threw.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
-	private function guarded(string $uri, array $options, callable $send): IResponse {
-		$dependency = self::dependencyOf(uri: $uri, options: $options);
-		$options    = self::withoutDependency(options: $options);
+	private function guarded(OutboundRequest $request, callable $send): IResponse {
+		$dependency = $request->dependency();
+		$options    = self::withoutDependency(options: $request->options);
 		if ($dependency === null || $this->breakers === null) {
 			return $send($options);
 		}
 
 		return $this->breakers->send(dependency: $dependency, send: static fn (): IResponse => $send($options));
 	}//end guarded()
-
-	/**
-	 * The dependency one request reaches: the named dependency, else the host.
-	 *
-	 * @param string $uri     The request URI.
-	 * @param array  $options The caller's request options.
-	 *
-	 * @return string|null The dependency, or null when the URI names no host.
-	 */
-	private static function dependencyOf(string $uri, array $options): ?string {
-		$named = $options[self::DEPENDENCY_OPTION] ?? null;
-		if (is_string($named) === true && trim($named) !== '') {
-			return $named;
-		}
-
-		$host = parse_url($uri, PHP_URL_HOST);
-		if (is_string($host) === false || $host === '') {
-			return null;
-		}
-
-		return $host;
-	}//end dependencyOf()
 
 	/**
 	 * The options without the dependency name, which the transport must not see.

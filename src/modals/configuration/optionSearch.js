@@ -1,4 +1,4 @@
-/**
+/*!
  * The debounced option searches of the configuration edit modal.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -20,7 +20,7 @@ export const SEARCH_DEBOUNCE_MS = 300
  * @return {string} The URL
  */
 export function searchUrl(collection, query) {
-	return `/index.php/apps/openregister/api/${collection}?_search=${encodeURIComponent(query)}&_limit=10`
+	return `/index.php/apps/openregister/api/v1/${collection}?_search=${encodeURIComponent(query)}&_limit=10`
 }
 
 /**
@@ -39,7 +39,10 @@ export function searchUrl(collection, query) {
  * @param {function(): string} fields.url The URL, built when the search runs
  * @return {void}
  */
-export function debouncedOptionSearch(vm, { timer, loading, options, selected, label, url }) {
+export function debouncedOptionSearch(
+	vm,
+	{ timer, loading, options, selected, label, url },
+) {
 	clearTimeout(vm[timer])
 	vm[timer] = setTimeout(async () => {
 		vm[loading] = true
@@ -83,7 +86,10 @@ export function optionSearchMethods(searches) {
 			 * @return {void}
 			 */
 			function (query) {
-				debouncedOptionSearch(this, { ...fields, url: () => url(query, this) })
+				debouncedOptionSearch(this, {
+					...fields,
+					url: () => url(query, this),
+				})
 			},
 		]),
 	)

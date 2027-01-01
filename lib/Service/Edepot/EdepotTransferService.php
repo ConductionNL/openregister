@@ -44,7 +44,7 @@ use Psr\Log\LoggerInterface;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+ * @spec openspec/specs/edepot-durable-retry/spec.md
  */
 class EdepotTransferService implements EdepotTransferServiceInterface, EdepotTransferAttemptInterface {
 
@@ -60,6 +60,13 @@ class EdepotTransferService implements EdepotTransferServiceInterface, EdepotTra
 	];
 
 	/**
+	 * Builds the packages of an attempt and delivers them.
+	 *
+	 * @var TransferPackaging
+	 */
+	private readonly TransferPackaging $packaging;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SipPackageBuilder $sipBuilder The SIP package builder.
@@ -67,10 +74,11 @@ class EdepotTransferService implements EdepotTransferServiceInterface, EdepotTra
 	 * @param LoggerInterface   $logger     Logger.
 	 */
 	public function __construct(
-		private readonly SipPackageBuilder $sipBuilder,
+		SipPackageBuilder $sipBuilder,
 		private readonly TransferPipeline $pipeline,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->packaging = new TransferPackaging(sipBuilder: $sipBuilder, pipeline: $pipeline);
 	}//end __construct()
 
 	/**
@@ -86,11 +94,11 @@ class EdepotTransferService implements EdepotTransferServiceInterface, EdepotTra
 	 *
 	 * @return array<string,mixed> The updated transfer list with results.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 * @spec openspec/specs/edepot-durable-retry/spec.md
 	 *   (Requirement: One job run performs one transport attempt per package)
 	 */
 	public function executeTransfer(array $transferList, TransportInterface $transport): array {
-		return $this->executeAttempt(transferList: $transferList, transport: $transport, attempt: 1);
+		return $this->executeAttempt(transferList: $transferList, attempt: new TransferAttempt(number: 1, transport: $transport));
 	}//end executeTransfer()
 
 	/**
@@ -105,19 +113,18 @@ class EdepotTransferService implements EdepotTransferServiceInterface, EdepotTra
 	 * re-enqueue or escalate.
 	 *
 	 * @param array<string,mixed> $transferList The transfer list data.
-	 * @param TransportInterface  $transport    The transport to use.
-	 * @param int                 $attempt      The 1-based attempt number.
+	 * @param TransferAttempt     $attempt      The attempt: its 1-based number and the transport to use.
 	 *
 	 * @return array<string,mixed> The updated transfer list (status, attempts[], transferResult).
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 * @spec openspec/specs/edepot-durable-retry/spec.md
 	 *   (Requirement: One job run performs one transport attempt per package)
 	 */
-	public function executeAttempt(array $transferList, TransportInterface $transport, int $attempt): array {
-		$run = new TransferAttempt(number: $attempt, transport: $transport);
-		$run->transferList = $transferList;
+	#[\Override]
+	public function executeAttempt(array $transferList, TransferAttempt $attempt): array {
+		$attempt->transferList = $transferList;
 
-		return $this->runAttempt(run: $run);
+		return $this->runAttempt(run: $attempt);
 	}//end executeAttempt()
 
 	/**
@@ -152,6 +159,7 @@ class EdepotTransferService implements EdepotTransferServiceInterface, EdepotTra
 	 *
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-support-configurable-e-depot-endpoint-settings
 	 */
+	#[\Override]
 	public function getTransportConfig(): array {
 		return $this->pipeline->settings->getTransportConfig();
 	}//end getTransportConfig()
@@ -163,6 +171,7 @@ class EdepotTransferService implements EdepotTransferServiceInterface, EdepotTra
 	 *
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-support-configurable-e-depot-endpoint-settings
 	 */
+	#[\Override]
 	public function getAvailableProfiles(): array {
 		return self::AVAILABLE_PROFILES;
 	}//end getAvailableProfiles()
@@ -176,6 +185,7 @@ class EdepotTransferService implements EdepotTransferServiceInterface, EdepotTra
 	 *
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-support-configurable-e-depot-endpoint-settings
 	 */
+	#[\Override]
 	public function isValidProfile(string $profileName): bool {
 		return isset(self::AVAILABLE_PROFILES[$profileName]);
 	}//end isValidProfile()
@@ -225,12 +235,12 @@ class EdepotTransferService implements EdepotTransferServiceInterface, EdepotTra
 	 */
 	private function packageAndDeliver(TransferAttempt $run): array {
 		try {
-			$sipFiles = $this->buildPackages(run: $run);
+			$sipFiles = $this->packaging->build(run: $run);
 		} catch (\Exception $e) {
 			return $this->buildFailed(run: $run, error: $e);
 		}
 
-		return $this->deliver(run: $run, sipFiles: $sipFiles);
+		return $this->packaging->deliver(run: $run, sipFiles: $sipFiles);
 	}//end packageAndDeliver()
 
 	/**
@@ -247,26 +257,6 @@ class EdepotTransferService implements EdepotTransferServiceInterface, EdepotTra
 
 		return $run->recordOutcome(outcome: $status, error: null);
 	}//end nothingOutstanding()
-
-	/**
-	 * Build the SIP package(s) in the list's chosen format (zip default | bagit).
-	 *
-	 * @param TransferAttempt $run The attempt, with the objects to package.
-	 *
-	 * @return array<int, string> The package paths.
-	 *
-	 * @throws \Exception When a package cannot be built.
-	 */
-	private function buildPackages(TransferAttempt $run): array {
-		return $this->sipBuilder->package(
-			request: new TransferPackageRequest(
-				transferId: (string)$run->transferList['uuid'],
-				objectsWithFiles: $run->objectsWithFiles,
-				maxPackageSize: 0,
-				format: TransferContext::formatOf(transferList: $run->transferList)
-			)
-		);
-	}//end buildPackages()
 
 	/**
 	 * The package build failed: the list fails and no object is marked.
@@ -291,52 +281,4 @@ class EdepotTransferService implements EdepotTransferServiceInterface, EdepotTra
 
 		return $run->recordOutcome(outcome: TransferListService::STATUS_FAILED, error: $message);
 	}//end buildFailed()
-
-	/**
-	 * Send every package once, record each object's outcome, append the attempt and notify.
-	 *
-	 * @param TransferAttempt    $run      The attempt, with the objects sent.
-	 * @param array<int, string> $sipFiles The package paths.
-	 *
-	 * @return array<string,mixed> The updated transfer list.
-	 */
-	private function deliver(TransferAttempt $run, array $sipFiles): array {
-		$results  = $this->sendAll(transport: $run->transport, sipFiles: $sipFiles);
-		$context  = TransferContext::now(transferList: $run->transferList, transportName: $run->transportName());
-		$delivery = new TransferDelivery(results: $results, objectsWithFiles: $run->objectsWithFiles, context: $context);
-		$run->transferList = $this->pipeline->processor->process(transferList: $run->transferList, delivery: $delivery);
-		$transferList      = $run->recordOutcome(
-			outcome: (string)$run->transferList['status'],
-			error: TransferResultProcessor::firstError(results: $results)
-		);
-		$this->pipeline->auditLog->notifyCompletion(transferList: $transferList);
-
-		return $transferList;
-	}//end deliver()
-
-	/**
-	 * One transport send per package — no retry loop, no sleep. Each package
-	 * file is removed once sent.
-	 *
-	 * @param TransportInterface $transport The transport to use.
-	 * @param array<int, string> $sipFiles  The package paths.
-	 *
-	 * @return array<int, TransportResult> One result per package.
-	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
-	 *   (Requirement: One job run performs one transport attempt per package)
-	 */
-	private function sendAll(TransportInterface $transport, array $sipFiles): array {
-		$config  = $this->getTransportConfig();
-		$results = [];
-		foreach ($sipFiles as $sipFile) {
-			$results[] = $transport->send($sipFile, $config);
-			if (file_exists($sipFile) === true) {
-				// NOSEMGREP: php.lang.security.unlink-use.unlink-use -- The path is a package file this service generated.
-				unlink($sipFile);
-			}
-		}
-
-		return $results;
-	}//end sendAll()
 }//end class

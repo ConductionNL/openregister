@@ -24,7 +24,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\BackgroundJob;
+namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\ObjectCleanupJob;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -115,11 +115,11 @@ class ObjectCleanupJobTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->userManager = $this->createMock(originalClassName: IUserManager::class);
-		$this->resolver = $this->createMock(originalClassName: DeferredEntryObjectResolver::class);
-		$this->cleanup = $this->createMock(originalClassName: ObjectRelationCleanupService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->userManager = $this->createMock(IUserManager::class);
+		$this->resolver = $this->createMock(DeferredEntryObjectResolver::class);
+		$this->cleanup = $this->createMock(ObjectRelationCleanupService::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->sessionUser = null;
 		$this->setUserCalls = [];
@@ -139,11 +139,11 @@ class ObjectCleanupJobTest extends TestCase {
 		);
 
 		$this->job = new ObjectCleanupJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(ITimeFactory::class),
 			actor: new ActorForwardingServices(
 				userSession: $this->userSession,
 				userManager: $this->userManager,
-				organisation: $this->createMock(originalClassName: OrganisationService::class),
+				organisation: $this->createMock(OrganisationService::class),
 				logger: $this->logger
 			),
 			resolver: $this->resolver,
@@ -160,7 +160,7 @@ class ObjectCleanupJobTest extends TestCase {
 	 * @return IUser&MockObject The user the job will impersonate.
 	 */
 	private function resolvableUser(string $userId): IUser&MockObject {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($userId);
 		$this->userManager->method('get')->with($userId)->willReturn($user);
 
@@ -214,7 +214,7 @@ class ObjectCleanupJobTest extends TestCase {
 		$this->resolver->method('resolve')->willReturn(null);
 
 		$cleaned = [];
-		$this->cleanup->expects($this->exactly(count: 2))->method('cleanup')
+		$this->cleanup->expects($this->exactly(2))->method('cleanup')
 			->willReturnCallback(
 				function (string $objectUuid) use (&$cleaned): void {
 					$cleaned[] = [$objectUuid, $this->userSession->getUser()?->getUID()];
@@ -230,12 +230,12 @@ class ObjectCleanupJobTest extends TestCase {
 
 		// The cleanup really ran, on the right UUIDs, as the captured actor.
 		$this->assertSame(
-			expected: [['gone-a', 'alice'], ['gone-b', 'alice']],
-			actual: $cleaned
+			[['gone-a', 'alice'], ['gone-b', 'alice']],
+			$cleaned
 		);
 
 		// And the borrowed identity was handed back afterwards.
-		$this->assertSame(expected: [$alice, null], actual: $this->setUserCalls);
+		$this->assertSame([$alice, null], $this->setUserCalls);
 
 	}//end testCleansUpEveryGoneEntryUnderTheForwardedActor()
 
@@ -249,13 +249,13 @@ class ObjectCleanupJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testActorCapturedAtDeferTimeIsTheActorTheJobRunsAs(): void {
-		$deferringSession = $this->createMock(originalClassName: IUserSession::class);
-		$deferringUser = $this->createMock(originalClassName: IUser::class);
+		$deferringSession = $this->createMock(IUserSession::class);
+		$deferringUser = $this->createMock(IUser::class);
 		$deferringUser->method('getUID')->willReturn('bob');
 		$deferringSession->method('getUser')->willReturn($deferringUser);
 
 		$argument = null;
-		$jobList = $this->createMock(originalClassName: IJobList::class);
+		$jobList = $this->createMock(IJobList::class);
 		$jobList->expects($this->once())->method('add')
 			->willReturnCallback(
 				function (string $jobClass, $jobArgument) use (&$argument): void {
@@ -265,11 +265,11 @@ class ObjectCleanupJobTest extends TestCase {
 
 		$deferral = new ListenerDeferralService(
 			userSession: $deferringSession,
-			organisation: $this->createMock(originalClassName: OrganisationService::class),
+			organisation: $this->createMock(OrganisationService::class),
 			queue: new DeferralQueueServices(
 				jobList: $jobList,
-				appConfig: $this->createMock(originalClassName: IAppConfig::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				appConfig: $this->createMock(IAppConfig::class),
+				logger: $this->createMock(LoggerInterface::class)
 			)
 		);
 
@@ -280,11 +280,11 @@ class ObjectCleanupJobTest extends TestCase {
 		);
 		$deferral->flushAll();
 
-		$this->assertSame(expected: 'bob', actual: $argument['userId']);
+		$this->assertSame('bob', $argument['userId']);
 
 		// Only 'bob' resolves — asking for anything else yields no user and
 		// ActorForwardedJob would skip the work entirely.
-		$bob = $this->createMock(originalClassName: IUser::class);
+		$bob = $this->createMock(IUser::class);
 		$bob->method('getUID')->willReturn('bob');
 		$this->userManager->expects($this->once())->method('get')->with('bob')->willReturn($bob);
 		$this->resolver->method('resolve')->willReturn(null);
@@ -299,7 +299,7 @@ class ObjectCleanupJobTest extends TestCase {
 
 		$this->invokeRun(argument: $argument);
 
-		$this->assertSame(expected: 'bob', actual: $actorDuringCleanup);
+		$this->assertSame('bob', $actorDuringCleanup);
 
 	}//end testActorCapturedAtDeferTimeIsTheActorTheJobRunsAs()
 
@@ -327,8 +327,8 @@ class ObjectCleanupJobTest extends TestCase {
 		$this->runJob(entries: [['uuid' => 'gone-a', 'register' => 'reg-1', 'schema' => 'sch-1']]);
 
 		$this->assertSame(
-			expected: ['uuid' => 'gone-a', 'register' => 'reg-1', 'schema' => 'sch-1'],
-			actual: $seen
+			['uuid' => 'gone-a', 'register' => 'reg-1', 'schema' => 'sch-1'],
+			$seen
 		);
 
 	}//end testResolverReceivesTheFullEntryIdentifiers()
@@ -350,7 +350,7 @@ class ObjectCleanupJobTest extends TestCase {
 
 		$this->cleanup->expects($this->never())->method('cleanup');
 		$this->logger->expects($this->once())->method('info')
-			->with($this->stringContains(string: 'live object'), $this->anything());
+			->with($this->stringContains('live object'), $this->anything());
 
 		$this->runJob(entries: [['uuid' => 'reborn', 'register' => 'r', 'schema' => 's']]);
 
@@ -395,7 +395,7 @@ class ObjectCleanupJobTest extends TestCase {
 			]
 		);
 
-		$this->assertSame(expected: ['gone'], actual: $cleaned);
+		$this->assertSame(['gone'], $cleaned);
 
 	}//end testMixedChunkCleansOnlyTheEntryThatIsReallyGone()
 
@@ -431,7 +431,7 @@ class ObjectCleanupJobTest extends TestCase {
 		$this->resolver->method('resolve')->willReturn(null);
 
 		$cleaned = [];
-		$this->cleanup->expects($this->exactly(count: 2))->method('cleanup')
+		$this->cleanup->expects($this->exactly(2))->method('cleanup')
 			->willReturnCallback(
 				static function (string $objectUuid) use (&$cleaned): void {
 					if ($objectUuid === 'boom') {
@@ -450,7 +450,7 @@ class ObjectCleanupJobTest extends TestCase {
 			]
 		);
 
-		$this->assertSame(expected: ['gone'], actual: $cleaned);
+		$this->assertSame(['gone'], $cleaned);
 
 	}//end testCleanupFailureIsLoggedAndTheChunkContinues()
 
@@ -475,7 +475,7 @@ class ObjectCleanupJobTest extends TestCase {
 		);
 
 		// No identity was borrowed, so none had to be given back.
-		$this->assertSame(expected: [], actual: $this->setUserCalls);
+		$this->assertSame([], $this->setUserCalls);
 
 	}//end testVanishedActorSkipsTheCleanupEntirely()
 
@@ -501,8 +501,8 @@ class ObjectCleanupJobTest extends TestCase {
 			userId: null
 		);
 
-		$this->assertNull(actual: $actorDuringCleanup);
-		$this->assertSame(expected: [null], actual: $this->setUserCalls);
+		$this->assertNull($actorDuringCleanup);
+		$this->assertSame([null], $this->setUserCalls);
 
 	}//end testSessionlessOriginCleansUpWithoutImpersonation()
 }//end class

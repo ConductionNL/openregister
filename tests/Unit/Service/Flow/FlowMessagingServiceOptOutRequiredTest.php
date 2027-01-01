@@ -21,6 +21,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
+use OCA\OpenRegister\Notifications\Service\Notification\MessageChannels;
+use OCA\OpenRegister\Notifications\Service\Notification\MessageAudience;
 use LogicException;
 use OCA\OpenRegister\Notifications\Service\Notification\EmailSenderInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\NcNotificationSenderInterface;
@@ -39,18 +41,27 @@ use OCA\OpenRegister\Service\Flow\FlowMessagingService;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowMessagingService
- * @uses \OCA\OpenRegister\Service\Flow\FlowEmailAnnouncer
- * @uses \OCA\OpenRegister\Service\Flow\FlowMessagingChannels
- * @uses \OCA\OpenRegister\Service\Flow\FlowMessagingOverrides
- * @uses \OCA\OpenRegister\Service\Flow\FlowMessagingPlatform
- * @uses \OCA\OpenRegister\Service\Flow\FlowMessagingRecipients
- * @uses \OCA\OpenRegister\Service\Flow\FlowRecipientAddresses
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowMessagingService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowEmailAnnouncer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowMessagingChannels::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowMessagingOverrides::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowMessagingPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowMessagingRecipients::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRecipientAddresses::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\MessageAudience::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\MessageChannels::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\GroupRecipients::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\WatcherRecipients::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowActingUser::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowRecipientBound::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowRecipientEntries::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowSendGate::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowSendRecipients::class)]
 final class FlowMessagingServiceOptOutRequiredTest extends TestCase {
 
 	/**
@@ -84,22 +95,26 @@ final class FlowMessagingServiceOptOutRequiredTest extends TestCase {
 	private function service(FlowMessagingOverrides $overrides): FlowMessagingService {
 		return new FlowMessagingService(
 			new FlowMessagingChannels(
-				$this->createMock(NotificationChannelPolicyInterface::class),
-				$this->createMock(NcNotificationSenderInterface::class),
-				$this->createMock(EmailSenderInterface::class),
-				$this->createMock(TalkSenderInterface::class)
+				messages: new MessageChannels(
+					emailSender: $this->createMock(EmailSenderInterface::class),
+					inAppSender: $this->createMock(NcNotificationSenderInterface::class),
+					talkSender: $this->createMock(TalkSenderInterface::class),
+					channelPolicy: $this->createMock(NotificationChannelPolicyInterface::class),
+					templating: $this->createMock(NotificationTemplatingInterface::class)
+				)
 			),
 			new FlowMessagingRecipients(
-				$this->createMock(NotificationRecipientResolverInterface::class),
-				$this->createMock(NotificationPreferenceServiceInterface::class),
-				$this->createMock(RateLimiterInterface::class),
-				$this->createMock(IUserManager::class)
+				audience: new MessageAudience(
+					recipients: $this->createMock(NotificationRecipientResolverInterface::class),
+					preferences: $this->createMock(NotificationPreferenceServiceInterface::class),
+					rateLimiter: $this->createMock(RateLimiterInterface::class)
+				),
+				userManager: $this->createMock(IUserManager::class)
 			),
 			new FlowMessagingPlatform(
-				$this->createMock(NotificationTemplatingInterface::class),
-				$this->createMock(IAppConfig::class),
-				$this->createMock(LoggerInterface::class),
-				$this->createMock(IEventDispatcher::class)
+				appConfig: $this->createMock(IAppConfig::class),
+				logger: $this->createMock(LoggerInterface::class),
+				eventDispatcher: $this->createMock(IEventDispatcher::class)
 			),
 			$overrides
 		);

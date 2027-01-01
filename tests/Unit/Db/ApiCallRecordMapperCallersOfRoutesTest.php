@@ -22,14 +22,17 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+use OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow;
 use DateTime;
 use OCA\OpenRegister\Db\ApiCallRecordMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\ApiCallRecordMapper
- */
+#[CoversClass(\OCA\OpenRegister\Db\ApiCallRecordMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ApiCallRecordMapperCallersOfRoutesTest extends TestCase {
 	use RecordsQueries;
 
@@ -44,7 +47,7 @@ final class ApiCallRecordMapperCallersOfRoutesTest extends TestCase {
 			['principal' => '', 'calls' => '7', 'last_call' => null],
 		];
 
-		$callers = (new ApiCallRecordMapper($this->recordingDb()))->findCallersOfRoutes([self::SLUG, self::ID, self::SLUG], $from, 10);
+		$callers = (new ApiCallRecordMapper($this->recordingDb()))->findCallersOfRoutes(new RouteCallWindow([self::SLUG, self::ID, self::SLUG], $from), 10);
 
 		$this->assertSame('leverancier-a', $callers[0]['principal']);
 		$this->assertSame(40, $callers[0]['calls']);
@@ -63,17 +66,38 @@ final class ApiCallRecordMapperCallersOfRoutesTest extends TestCase {
 	}//end testCallersOnSlugAndIdRoutesAreSummedPerPrincipalBusiestFirst()
 
 	public function testALikeWildcardInASlugIsEscaped(): void {
-		(new ApiCallRecordMapper($this->recordingDb()))->findCallersOfRoutes(['/x/a_b'], new DateTime());
+		(new ApiCallRecordMapper($this->recordingDb()))->findCallersOfRoutes(new RouteCallWindow(['/x/a_b'], new DateTime()));
 
 		$this->assertSame('/x/a\\_b/%', $this->bound(':p2'));
 		$this->assertStringContainsString('setMaxResults(500)', $this->sql());
 	}//end testALikeWildcardInASlugIsEscaped()
 
+	public function testTheCallerCountIsDistinctPrincipalsOnTheSameRoutes(): void {
+		$from = new DateTime('2026-08-15T00:00:00+00:00');
+		$this->results[] = [['COUNT(DISTINCT principal)' => '3']];
+
+		$count = (new ApiCallRecordMapper($this->recordingDb()))->countCallersOfRoutes(new RouteCallWindow([self::SLUG, self::SLUG, '/x/a_b'], $from));
+
+		$this->assertSame(3, $count);
+		$this->assertSame(
+			'select(COUNT(DISTINCT principal)) from(openregister_api_calls)'
+			. ' where(gte(last_seen, :p0)) andWhere(orX(eq(route, :p1), like(route, :p2), eq(route, :p3), like(route, :p4))) executeQuery()',
+			$this->sql()
+		);
+		$this->assertSame([$from, IQueryBuilder::PARAM_DATETIME_MUTABLE], $this->params[':p0']);
+		$this->assertSame(self::SLUG . '/%', $this->bound(':p2'), 'A repeated prefix is asked once.');
+		$this->assertSame('/x/a\\_b/%', $this->bound(':p4'));
+	}//end testTheCallerCountIsDistinctPrincipalsOnTheSameRoutes()
+
+	public function testNoCallerRowCountsAsZero(): void {
+		$this->assertSame(0, (new ApiCallRecordMapper($this->recordingDb()))->countCallersOfRoutes(new RouteCallWindow([self::SLUG], new DateTime())));
+	}//end testNoCallerRowCountsAsZero()
+
 	public function testNoPrefixesAskNothing(): void {
 		$mapper = new ApiCallRecordMapper($this->recordingDb());
 
-		$this->assertSame([], $mapper->findCallersOfRoutes([], new DateTime()));
-		$this->assertSame(0, $mapper->countCallersOfRoutes([], new DateTime()));
+		$this->assertSame([], $mapper->findCallersOfRoutes(new RouteCallWindow([], new DateTime())));
+		$this->assertSame(0, $mapper->countCallersOfRoutes(new RouteCallWindow([], new DateTime())));
 		$this->assertSame([], $this->queries);
 	}//end testNoPrefixesAskNothing()
 }//end class

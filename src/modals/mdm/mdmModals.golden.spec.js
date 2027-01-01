@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the two MDM modals' own logic: which source records the
  * conflict modal reads and which disagreeing values it offers, and the merge
  * wizard's starting state and what confirming a merge does.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import MdmConflictResolutionModal from './MdmConflictResolutionModal.vue'
 import MdmMergeWizardModal from './MdmMergeWizardModal.vue'
 import { qualityStore } from '../../store/store.js'
@@ -48,8 +49,14 @@ describe('MdmConflictResolutionModal (golden)', () => {
 	it.each([
 		['no object', null],
 		['a string', 'x'],
-		['a sources list', { sources: [{ sourceSystem: 'a' }, null, 'x', { b: 1 }] }],
-		['sources that are not a list', { sources: 'x', links: [{ sourceSystem: 's' }] }],
+		[
+			'a sources list',
+			{ sources: [{ sourceSystem: 'a' }, null, 'x', { b: 1 }] },
+		],
+		[
+			'sources that are not a list',
+			{ sources: 'x', links: [{ sourceSystem: 's' }] },
+		],
 		[
 			'the first list of source entries',
 			{
@@ -70,11 +77,22 @@ describe('MdmConflictResolutionModal (golden)', () => {
 			conflicts([
 				{
 					sourceSystem: 'crm',
-					values: { name: 'Ann', city: 'Ede', zip: '', tags: ['a'], age: 3 },
+					values: {
+						name: 'Ann',
+						city: 'Ede',
+						zip: '',
+						tags: ['a'],
+						age: 3,
+					},
 				},
 				{
 					sourceSystem: 'erp',
-					mappedAttributes: { name: 'Anne', city: 'Ede', zip: null, tags: ['b'] },
+					mappedAttributes: {
+						name: 'Anne',
+						city: 'Ede',
+						zip: null,
+						tags: ['b'],
+					},
 				},
 				{ values: { name: 'Ann', age: 4, note: undefined } },
 				{ sourceSystem: 'web', values: 'not an object' },
@@ -118,7 +136,10 @@ describe('MdmMergeWizardModal (golden)', () => {
 
 	it.each([
 		['merges', () => Promise.resolve({ merged: true })],
-		['is refused', () => Promise.reject({ response: { data: { error: 'Locked' } } })],
+		[
+			'is refused',
+			() => Promise.reject({ response: { data: { error: 'Locked' } } }),
+		],
 		['fails', () => Promise.reject(new Error('offline'))],
 	])('confirms a merge that %s', async (name, answer) => {
 		const calls = []

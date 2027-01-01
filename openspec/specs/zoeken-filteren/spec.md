@@ -8,7 +8,6 @@ retrofit_extensions:
 # Zoeken en Filteren
 ## Purpose
 
-@e2e exclude backend search/filter query engine — covered by PHPUnit
 Provide a comprehensive, backend-agnostic search and filtering system for register objects that supports full-text search with relevance ranking, field-level filtering with comparison operators, faceted drill-down navigation, multi-field sorting, cursor and offset pagination, and saved search trails. The system MUST transparently operate against PostgreSQL (with optional pg_trgm fuzzy matching), Apache Solr, or Elasticsearch as interchangeable backends, while exposing a single unified API surface through `ObjectService.searchObjectsPaginated()` and `SearchBackendInterface`.
 
 **Tender demand**: 78% of analyzed government tenders require advanced search and filtering capabilities, including full-text search, faceted navigation, and multi-criteria filtering across structured data.
@@ -19,7 +18,7 @@ Provide a comprehensive, backend-agnostic search and filtering system for regist
 ## Requirements
 
 ### Requirement: Full-text search across object properties
-The system MUST support free-text search across all string-typed properties of register objects. The `_search` query parameter MUST trigger a case-insensitive search that matches against every string column in the schema's dynamic table, plus the metadata fields `_name`, `_description`, and `_summary`. Search MUST be performed using SQL `ILIKE` patterns in the database backend and native query parsing in Solr/Elasticsearch.
+The system MUST support free-text search across all string-typed properties of register objects. The `_search` query parameter MUST trigger a case-insensitive search that matches against every string column in the schema's dynamic table, plus the metadata fields `_name`, `_description`, and `_summary`. Search MUST be performed using SQL `ILIKE` patterns in the PostgreSQL/Magic-Tables backend, which is the sole search backend.
 
 #### Scenario: Full-text search across all string properties
 - **GIVEN** schema `meldingen` with objects containing `title` (string), `description` (string), `location` (string), and `priority` (integer) properties
@@ -27,22 +26,26 @@ The system MUST support free-text search across all string-typed properties of r
 - **WHEN** the user searches with `?_search=lawaai`
 - **THEN** `melding-1` MUST appear in the results because `lawaai` matches the `description` column via `ILIKE '%lawaai%'`
 - **AND** the `priority` integer column MUST NOT be included in the search conditions (only `type: string` columns are searched)
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicSearchHandlerBooleanTermTest::testOnlyStringColumnsAndTheNameAndSummaryAreScanned
 
 #### Scenario: Search matches metadata fields
 - **GIVEN** an object with `_name` set to `Parkeeroverlast Kerkstraat` and `_summary` set to `Melding over foutparkeren`
 - **WHEN** the user searches with `?_search=Kerkstraat`
 - **THEN** the object MUST appear in results because `_name` is always included in full-text search via `_name::text ILIKE '%kerkstraat%'`
 - **AND** searching for `foutparkeren` MUST also match via `_summary`
+- @e2e exclude query-builder output asserted in unit tests, no screen of its own; asserted by phpunit:Db\MagicSearchHandlerBooleanTermTest::testOnlyStringColumnsAndTheNameAndSummaryAreScanned
 
 #### Scenario: Case-insensitive search
 - **GIVEN** an object with title `Geluidsoverlast in Het Centrum`
 - **WHEN** the user searches with `?_search=het centrum`
 - **THEN** the object MUST appear in results because `MagicSearchHandler.applyFullTextSearch()` applies `LOWER()` to both column values and search terms before comparison
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicSearchHandlerBooleanTermTest::testSearchIsCaseInsensitive
 
 #### Scenario: Date-formatted string properties excluded from text search
 - **GIVEN** a schema with property `aanmaakdatum` of `type: string, format: date`
 - **WHEN** the user performs a full-text search with `?_search=2026`
 - **THEN** the `aanmaakdatum` column MUST NOT be included in the ILIKE search conditions because `MagicSearchHandler` skips properties with format `date`, `date-time`, or `time`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicSearchHandlerBooleanTermTest::testOnlyStringColumnsAndTheNameAndSummaryAreScanned
 
 #### Scenario: Search across multiple schemas (UNION query)
 - **GIVEN** register `zaken` with schemas `meldingen` (table `or_r1_s1`) and `vergunningen` (table `or_r1_s2`)
@@ -65,18 +68,21 @@ A filter value MAY also be the literal string `IS NULL` or `IS NOT NULL` (`?assi
 - **WHEN** the user filters with `?status=in_behandeling`
 - **THEN** `MagicSearchHandler.applyObjectFilters()` MUST add `WHERE t.status = 'in_behandeling'` to the query
 - **AND** only objects with exactly `status = 'in_behandeling'` MUST be returned
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapper\PropertyFiltersOnARealTableTest::testAnExactValueReturnsOnlyItsRows
 
 #### Scenario: IN-list filter for multiple values
 - **GIVEN** schema `meldingen` with property `status` (string)
 - **WHEN** the user filters with `?status[]=nieuw&status[]=in_behandeling` (PHP array syntax)
 - **THEN** the system MUST generate `WHERE t.status IN ('nieuw', 'in_behandeling')`
 - **AND** objects with either status value MUST be returned
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapper\PropertyFiltersOnARealTableTest::testAListReturnsTheRowsHoldingAnyOfIt
 
 #### Scenario: Greater-than and less-than range filters
 - **GIVEN** schema `subsidies` with property `bedrag` (number)
 - **WHEN** the user filters with `?bedrag_gte=5000&bedrag_lte=10000`
 - **THEN** the suffixes MUST reconstruct into `bedrag: { gte: 5000, lte: 10000 }`
 - **AND** only objects with `bedrag >= 5000 AND bedrag <= 10000` MUST be returned
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapper\PropertyFiltersOnARealTableTest::testSuffixedBoundsRebuildAndBoundTheRows
 
 #### Scenario: Null-check filter
 - **GIVEN** schema `meldingen` with property `afgehandeld_op` (string, format: date)
@@ -84,6 +90,7 @@ A filter value MAY also be the literal string `IS NULL` or `IS NOT NULL` (`?assi
 - **THEN** the query MUST carry `afgehandeld_op IS NULL`
 - **AND** only objects without an `afgehandeld_op` value MUST be returned
 - **AND** `?afgehandeld_op_isnull=false` MUST return exactly the complement
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapper\PropertyFiltersOnARealTableTest::testIsnullAndItsComplement
 
 #### Scenario: An operator bag carrying only isnull is not a bare IN list
 @e2e exclude query-layer operator with no browser surface — pinned by the same unit test
@@ -105,6 +112,7 @@ A filter value MAY also be the literal string `IS NULL` or `IS NOT NULL` (`?assi
 - **WHEN** the user filters with `?nonexistent=somevalue`
 - **THEN** `MagicSearchHandler.applyObjectFilters()` MUST add `WHERE 1 = 0` to ensure zero results
 - **AND** the property name MUST be tracked in `ignoredFilters` for client feedback in the response
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicSearchHandlerNestedPathFilterTest::testAnUndeclaredPropertyMatchesNothingAndIsReportedIgnored and Db\MagicMapper\PropertyFiltersOnARealTableTest::testAnUndeclaredPropertyReturnsNothing
 
 ### Requirement: Both filter spellings mean the same filter on object search and the aggregations
 
@@ -147,11 +155,11 @@ The ad-hoc aggregation cache key MUST be derived from the NORMALISED filter map,
 - @e2e exclude Backend logging and result-preservation on an HTTP read path; verified by PHPUnit unit tests with a logger spy, no browser flow.
 
 #### Scenario: filter[id] scopes an aggregation to one object without a warning
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** schema `lead` with property `value` and two objects worth 450000 and 2237500
 - **WHEN** the client calls `GET /api/objects/aggregations/pipelinq/lead/value?metric=sum&field=value&filter[id]=<uuid of the first>`
 - **THEN** the value MUST be `450000`
 - **AND** no unknown-filter-key warning MUST be logged
-- @e2e exclude Backend parameter classification and logging; verified by PHPUnit unit tests with a logger spy and a live instance, no browser flow.
 
 #### Scenario: The aggregation cache key follows the normalised filter
 - **GIVEN** an ad-hoc aggregation over schema `TimeEntry`
@@ -206,17 +214,20 @@ The system MUST support filtering on `type: array` (JSONB array columns) using P
 - **WHEN** the user filters with `?tags=overlast`
 - **THEN** `MagicSearchHandler.applyJsonArrayFilter()` MUST use `COALESCE(t.tags, '[]')::jsonb @> '["overlast"]'::jsonb`
 - **AND** only object A MUST be returned
+- @e2e exclude query semantics with no screen of their own; run against a real sqlite table; asserted by phpunit:Db\MagicMapper\PropertyFiltersOnARealTableTest::testOneValueOnAListPropertyReturnsTheRowsHoldingIt
 
 #### Scenario: Filter on array property with multiple values (OR logic)
 - **GIVEN** the same schema with objects having various tags
 - **WHEN** the user filters with `?tags[]=overlast&tags[]=parkeren`
 - **THEN** the system MUST generate OR conditions: `(tags @> '["overlast"]' OR tags @> '["parkeren"]')`
 - **AND** both object A and object B MUST be returned
+- @e2e exclude query semantics with no screen of their own; run against a real sqlite table; asserted by phpunit:Db\MagicMapper\PropertyFiltersOnARealTableTest::testSeveralValuesOnAListPropertyAreOred
 
 #### Scenario: Filter on object property with UUID value
 - **GIVEN** schema `meldingen` with property `melder` of `type: object` containing `{ "value": "uuid-123", "label": "Jan" }`
 - **WHEN** the user filters with `?melder=uuid-123`
-- **THEN** `MagicSearchHandler.applyJsonObjectFilter()` MUST extract the `value` key from the JSONB column and compare it
+- **THEN** `MagicSearchHandler::objectValueMatch()` MUST match both a plain uuid and the `"value": "<uuid>"` key of a stored object
+- @e2e exclude a query-building rule with no screen of its own; covered by tests/Unit/Db/MagicSearchHandlerNestedPathFilterTest.php::testAUuidFilterMatchesTheValueKeyOfAStoredObject (the filter matches a plain uuid and the `"value": "<uuid>"` key of a stored object) (phpunit)
 
 ### Requirement: Metadata filtering via @self namespace
 The system MUST support filtering on object metadata fields (register, schema, uuid, organisation, owner, application, created, updated, deleted) through the `@self` namespace in the query structure. These map to underscore-prefixed columns in the dynamic tables (`_register`, `_schema`, `_uuid`, etc.).
@@ -226,17 +237,20 @@ The system MUST support filtering on object metadata fields (register, schema, u
 - **WHEN** the API receives `?register=1&schema=2`
 - **THEN** `SearchQueryHandler.buildSearchQuery()` MUST place these into `query['@self']['register'] = 1` and `query['@self']['schema'] = 2`
 - **AND** `MagicSearchHandler.applyMetadataFilters()` MUST add `WHERE t._register = 1 AND t._schema = 2`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapper\PropertyFiltersOnARealTableTest::testRegisterAndSchemaNarrowTogether
 
 #### Scenario: Filter by owner
 - **GIVEN** objects owned by different users
 - **WHEN** the API receives `?owner=admin`
 - **THEN** the system MUST filter on `t._owner = 'admin'` via the `@self` metadata filter mechanism
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapper\PropertyFiltersOnARealTableTest::testTheOwnerIsAMetadataFilter
 
 #### Scenario: Filter by multiple registers (array)
 - **GIVEN** a view combining objects from registers 1, 2, and 3
 - **WHEN** `SearchQueryHandler.applyViewsToQuery()` merges view registers into the query
 - **THEN** `query['@self']['register']` MUST be `[1, 2, 3]`
 - **AND** `MagicSearchHandler.applyMetadataFilters()` MUST use `WHERE t._register IN (1, 2, 3)`
+- @e2e exclude query semantics with no screen of their own; run against a real sqlite table; asserted by phpunit:Db\MagicMapper\PropertyFiltersOnARealTableTest::testSeveralRegistersAreAnInList
 
 ### Requirement: @self metadata filters support comparison operators
 A `@self` metadata filter MUST accept the same comparison-operator vocabulary as a schema-property filter — the bare keys `gte`, `lte`, `gt`, `lt`, `in`, `notIn`, `ne` — so that the same comparison does not need different syntax depending on whether the field is metadata or a property. An array value carrying none of those keys MUST retain its IN-list meaning. Multiple operators on one field MUST combine with AND.
@@ -248,23 +262,27 @@ This vocabulary MUST be applied identically on both query paths: the single-tabl
 - **WHEN** the caller filters with `@self[created][lte]=2026-06-01T00:00:00Z`
 - **THEN** `MagicSearchHandler.applyMetadataFilters()` MUST emit `WHERE t._created <= '2026-06-01T00:00:00Z'`
 - **AND** only objects created at or before that moment MUST be returned
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicSearchHandlerMetadataOperatorTest::testCreatedLteEmitsALessThanOrEqualComparison
 
 #### Scenario: A cutoff in the future selects every object
 - **GIVEN** the same schema
 - **WHEN** the caller filters with `@self[created][lte]=2030-01-01T00:00:00Z`
 - **THEN** every non-deleted object MUST be returned
 - **AND** the result MUST NOT be empty — an empty result here indicates the operator key was discarded and the value compared for equality
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicSearchHandlerMetadataOperatorTest::testAFutureCutoffProducesTheSameComparisonShape
 
 #### Scenario: Two operators bound a range
 - **GIVEN** objects with varying `_updated` timestamps
 - **WHEN** the caller filters with `@self[updated][gte]=2026-01-01&@self[updated][lte]=2026-02-01`
 - **THEN** the system MUST emit both `t._updated >= '2026-01-01'` and `t._updated <= '2026-02-01'`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicSearchHandlerMetadataOperatorTest::testGteAndLteCombineIntoARange
 
 #### Scenario: A metadata filter is honoured on the multi-table UNION path
 - **GIVEN** a search spanning more than one register/schema table
 - **WHEN** the caller supplies a `@self` metadata filter
 - **THEN** `MagicSearchHandler.buildWhereConditionsSql()` MUST include a condition for that filter in every UNION arm
 - **AND** the filter MUST NOT be dropped — dropping it would return objects the caller explicitly excluded
+- @e2e exclude query-builder output asserted in unit tests, no screen of its own; asserted by phpunit:Db\MagicSearchHandlerMetadataOperatorTest::testTheUnionPathNoLongerDropsMetadataFilters
 
 #### Scenario: A null-check does not also compare against the sentinel
 - **GIVEN** objects that all have an `_owner` value
@@ -276,6 +294,7 @@ This vocabulary MUST be applied identically on both query paths: the single-tabl
 - **GIVEN** the metadata column `_schema_version`
 - **WHEN** the caller filters with `@self[schemaVersion]=1.0`
 - **THEN** the system MUST compare against `t._schema_version`
+- @e2e exclude covered by tests/Unit/Db/MagicSearchHandlerMetadataOperatorTest.php::testACamelCaseFieldResolvesToItsSnakeCaseColumn (phpunit)
 
 #### Scenario: An unknown metadata field is refused by name
 - **GIVEN** a caller filtering with `@self[creatd]=…` (a misspelling)
@@ -283,11 +302,14 @@ This vocabulary MUST be applied identically on both query paths: the single-tabl
 - **THEN** the system MUST raise `UnknownMetadataFieldException` and respond HTTP 400
 - **AND** the message MUST name the offending field and list the filterable metadata fields
 - **AND** the system MUST NOT interpolate the name into SQL, which previously surfaced as an opaque HTTP 500
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicSearchHandlerMetadataOperatorTest::testAnUnknownMetadataFieldIsRefusedByName and Db\MagicSearchHandlerMetadataOperatorTest::testTheRejectionNamesTheFilterableFields
 
 ### Requirement: Fuzzy search with pg_trgm integration
-The system MUST support optional fuzzy (typo-tolerant) search when the `_fuzzy=true` parameter is explicitly set AND the PostgreSQL `pg_trgm` extension is available. Fuzzy search MUST use the `similarity()` function on the `_name` column with a threshold of `0.1`. When fuzzy search is active, a `_relevance` score column MUST be available for sorting.
+
+The system MUST support optional fuzzy (typo-tolerant) search when the `_fuzzy=true` parameter is explicitly set AND the PostgreSQL `pg_trgm` extension is available. Fuzzy search MUST use the `similarity()` function on the `_name` column with a threshold of `0.1`. When fuzzy search is active, a `_relevance` score column MUST be available for sorting. Every magic table's `_name` column MUST additionally be backed by a `pg_trgm` GIN index (`USING GIN (_name gin_trgm_ops)`), created automatically at table-creation and sync time whenever the platform is PostgreSQL and the `pg_trgm` extension is available. The index serves a query that matches `_name` itself (`_name ILIKE '%term%'`, `similarity(_name, …)`). The query logic (`MagicSearchHandler.buildSearchConditionSql()` / `applyFullTextSearch()`) is unchanged by this change: `_search` still ORs `LOWER(col) LIKE` over every string property plus the tsvector branches, so it does not use the index yet (measured 2026-11-25, see tasks 5.4). Making `_search` index-backed changes either what it reads or what every string column costs to write; that is a follow-up change, not this one.
 
 #### Scenario: Fuzzy search enabled with pg_trgm
+- @e2e exclude a search-handler decision with no screen of its own (a fuzzy search on PostgreSQL with pg_trgm adds similarity() on `_name` above 0.1 next to the substring match, and none without `_fuzzy`); asserted by phpunit:Db\MagicMapper\MagicSearchHandlerTest::testBuildSearchConditionSqlWithFuzzyOnPostgresAddsASimilarityOnTheName
 - **GIVEN** PostgreSQL database with `pg_trgm` extension installed
 - **AND** an object with `_name = "Geluidsoverlast"`
 - **WHEN** the user searches with `?_search=Geluidoverlast&_fuzzy=true` (missing 's')
@@ -311,6 +333,21 @@ The system MUST support optional fuzzy (typo-tolerant) search when the `_fuzzy=t
 - **WHEN** the user searches with `?_search=test&_fuzzy=true`
 - **THEN** `hasPgTrgmExtension()` MUST return `false` (cached for request lifetime)
 - **AND** the search MUST fall back to ILIKE-only matching without error
+- @e2e exclude a search-handler decision with no screen of its own (no pg_trgm on MariaDB, on PostgreSQL without the extension and on a failed check answers false, and a client `_fuzzy` then emits no similarity()); asserted by phpunit:Db\TrgmProbeAndAppConfigurationsDirectTest::testPostgresWithoutTheExtensionAnswersFalse, phpunit:Db\TrgmProbeAndAppConfigurationsDirectTest::testNoProbeOffPostgres, phpunit:Db\TrgmProbeAndAppConfigurationsDirectTest::testAFailedProbeAnswersFalseWithAWarning, phpunit:Db\MagicMapper\MagicSearchHandlerTest::testBuildSearchConditionSqlWithFuzzyOnMySqlDoesNotEmitSimilarity
+
+#### Scenario: A `_name` match is index-backed on PostgreSQL with pg_trgm
+- @e2e exclude index DDL with no screen of its own; the query plan needs a live PostgreSQL; asserted by phpunit:Db\MagicMapper\MagicMapperSearchableIndexTest::testBaselineNameTrgmIndexCreatedOnPostgresWithPgTrgm
+- **GIVEN** a magic table with 80,000+ rows, PostgreSQL, and `pg_trgm` installed
+- **WHEN** a query matches `_name ILIKE '%<rare term>%'`
+- **THEN** the query plan MUST use the `{table}_name_trgm_idx` GIN index (not a sequential scan)
+- **AND** `?_search=` keeps its current query and results; it is not required to use the index (it ORs unindexed branches)
+
+#### Scenario: Index absent gracefully degrades to unindexed matching
+- @e2e exclude index DDL with no screen of its own; asserted by phpunit:Db\MagicMapper\MagicMapperSearchableIndexTest::testBaselineNameTrgmIndexSkippedWithoutPgTrgm and phpunit:Db\MagicMapper\MagicMapperSearchableIndexTest::testBaselineNameTrgmIndexSkippedOnMariaDb
+- **GIVEN** PostgreSQL without `pg_trgm`, or MariaDB/SQLite
+- **WHEN** a magic table is created or synced
+- **THEN** no `_name` trgm index MUST be created (no error, informative log only)
+- **AND** `_search`/`_fuzzy=true` queries MUST continue to return correct results via the existing unindexed path — only the performance characteristic changes, not correctness
 
 ### Requirement: Multi-field sorting with metadata and relevance support
 The system MUST support sorting by one or more fields via the `_order` parameter, which accepts a JSON object mapping field names to sort directions (`ASC` or `DESC`). Sorting MUST work on schema property columns, metadata columns (prefixed with `_` or `@self.`), and the special `_relevance` pseudo-column for fuzzy search ranking.
@@ -319,23 +356,27 @@ The system MUST support sorting by one or more fields via the `_order` parameter
 - **GIVEN** schema `meldingen` with property `aanmaakdatum`
 - **WHEN** the user requests `?_order={"aanmaakdatum":"DESC"}`
 - **THEN** `MagicSearchHandler.applySorting()` MUST add `ORDER BY t.aanmaakdatum DESC`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicSearchHandlerOrderFormsTest::testASingleFieldSortsOnItsColumn
 
 #### Scenario: Multi-field sort
 - **GIVEN** schema `meldingen` with properties `status` and `aanmaakdatum`
 - **WHEN** the user requests `?_order={"status":"ASC","aanmaakdatum":"DESC"}`
 - **THEN** the system MUST add `ORDER BY t.status ASC, t.aanmaakdatum DESC`
 - **AND** sorting MUST be applied BEFORE pagination so the query optimizer can use indexes
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicSearchHandlerOrderFormsTest::testSeveralFieldsSortInTheGivenSequence
 
 #### Scenario: Sort by metadata field using @self prefix
 - **GIVEN** objects with `_created` and `_updated` metadata timestamps
 - **WHEN** the user requests `?_order={"@self.created":"DESC"}`
 - **THEN** `applySorting()` MUST translate `@self.created` to `t._created` and add `ORDER BY t._created DESC`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicSearchHandlerOrderFormsTest::testASelfPrefixedFieldSortsOnTheMetadataColumn
 
 #### Scenario: Sort by relevance in fuzzy search
 - **GIVEN** a search with `?_search=overlast&_fuzzy=true&_order={"_relevance":"DESC"}`
 - **WHEN** `applySorting()` encounters the `_relevance` field
 - **THEN** it MUST add `ORDER BY similarity(t._name::text, 'overlast') DESC`
 - **AND** if `pg_trgm` is not available, the `_relevance` sort MUST be silently skipped
+- @e2e exclude a search-handler decision with no screen of its own (the relevance order expression and its silent skip without pg_trgm); asserted by phpunit:Db\MagicMapper\MagicSearchHandlerAccentFoldingTest::testTheRelevanceOrderScoresFoldedText, phpunit:Db\MagicMapper\MagicSearchHandlerAccentFoldingTest::testTheRelevanceOrderIsSkippedWithoutPgTrgm
 
 #### Scenario: Sort direction is expressed with `_order`
 - **GIVEN** a request with `?_order[aanmaakdatum]=DESC`
@@ -343,6 +384,7 @@ The system MUST support sorting by one or more fields via the `_order` parameter
 - **THEN** results MUST be ordered by `aanmaakdatum` descending
 
 The `?ordering=-aanmaakdatum` form this scenario used to describe is NOT supported.
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicSearchHandlerOrderFormsTest::testEveryFormOrdersTheSearch
 
 #### Scenario: Every form of `_order` orders the same
 - **GIVEN** a search on one schema or across several
@@ -355,36 +397,7 @@ production code called; over HTTP `ordering` is read as a filter on a property n
 schema declares, which adds `1 = 0` and returns **zero rows**. Measured on a live
 instance 2026-09-04: `?ordering=title` -> 0 of 13. The method has been deleted
 rather than left as a second, dead filter language.
-
-### Requirement: Offset and page-based pagination
-The system MUST support pagination through `_limit`, `_offset`, and `_page` parameters. Page-based pagination MUST be 1-indexed. The response MUST include `total` (total matching count), `page` (current page), `pages` (total pages), `limit`, and `offset` fields. Navigation URLs (`next`, `prev`) MUST be generated when multiple pages exist.
-
-#### Scenario: Page-based pagination
-- **GIVEN** 150 matching objects and `_limit=30`
-- **WHEN** the user requests `?_page=2&_limit=30`
-- **THEN** `MagicSearchHandler.searchObjects()` MUST convert page to offset: `offset = (2 - 1) * 30 = 30`
-- **AND** the response MUST include `{ total: 150, page: 2, pages: 5, limit: 30, offset: 30 }`
-
-#### Scenario: Offset-based pagination
-- **GIVEN** 150 matching objects
-- **WHEN** the user requests `?_offset=60&_limit=30`
-- **THEN** the system MUST return objects 61-90
-- **AND** `PaginationLinks.around()` (applied by the objects controller) MUST add `next` and `prev` URL links
-
-#### Scenario: Pagination URLs generated only when needed
-- **GIVEN** a query returning 20 results with `_limit=30`
-- **WHEN** `PaginationLinks.around()` is called with `page=1, pages=1`
-- **THEN** no `next` or `prev` URLs MUST be added (single page of results)
-
-#### Scenario: First page has no prev URL
-- **GIVEN** 100 results with `_limit=30`, currently on page 1
-- **WHEN** pagination URLs are generated
-- **THEN** only `next` MUST be present (pointing to page 2), not `prev`
-
-#### Scenario: Solr backend pagination format
-- **GIVEN** Solr is the active search backend
-- **WHEN** `SolrQueryExecutor.searchPaginated()` returns results
-- **THEN** it MUST convert Solr's `start`/`numFound` to OpenRegister's `{ results, total, limit, offset, page, pages }` format via `convertToPaginatedFormat()`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicSearchHandlerOrderFormsTest::testEveryFormAgreesSkipsBlanksAndRefusesTheSameField
 
 ### Requirement: Faceted search with configurable facets
 The system MUST compute facet counts (value distributions) for properties marked as `facetable` in the schema definition. Facets MUST be calculated on the full filtered dataset independent of pagination. The faceting system MUST support aggregated facets (merged across schemas), non-aggregated facets (schema-scoped), configurable titles/descriptions/ordering, and date histogram facets. See `faceting-configuration` spec for full facet configuration details.
@@ -394,7 +407,7 @@ The system MUST compute facet counts (value distributions) for properties marked
 - **AND** values distributed as: `nieuw` (30), `in_behandeling` (45), `afgehandeld` (25)
 - **WHEN** a search query returns these results
 - **THEN** the `facets` section of the response MUST include `status` with buckets showing each value and its count
-- **AND** facet computation MUST use `MagicFacetHandler` (SQL) or `SolrFacetProcessor` (Solr) depending on backend
+- **AND** facet computation MUST use `MagicFacetHandler` (SQL) on PostgreSQL or `MariaDbFacetHandler` on MariaDB
 
 #### Scenario: Facets recalculate with applied filters
 - **GIVEN** the user has applied filter `?wijk=centrum` reducing results to 20 objects
@@ -413,62 +426,7 @@ The system MUST compute facet counts (value distributions) for properties marked
 - **WHEN** the same query is repeated within the cache TTL
 - **THEN** `FacetCacheHandler` MUST return cached facet results from APCu (1 hour TTL)
 - **AND** cache keys MUST incorporate register, schema, and active filters to prevent stale data
-
-### Requirement: Backend-agnostic search architecture
-The search system MUST operate transparently across three backends: PostgreSQL (default, using SQL ILIKE/pg_trgm), Apache Solr (via `SolrBackend`), and Elasticsearch (via `ElasticsearchBackend`). All backends MUST implement `SearchBackendInterface` with methods for `searchObjectsPaginated()`, `indexObject()`, `bulkIndexObjects()`, `deleteObject()`, `warmupIndex()`, `getStats()`, and collection management. The `IndexService` MUST coordinate backend operations as a facade.
-
-#### Scenario: Database-backed search (default, no external engine)
-- **GIVEN** no external search engine is configured (Solr disabled in settings)
-- **WHEN** the user performs a full-text search
-- **THEN** `MagicSearchHandler` MUST execute SQL queries with ILIKE patterns against the dynamic tables
-- **AND** `SearchQueryHandler.isSolrAvailable()` MUST return `false` by checking `settingsService.getSolrSettings()`
-- **AND** results MUST be returned within acceptable response times for datasets under 100,000 objects
-
-#### Scenario: Solr backend search with relevance ranking
-- **GIVEN** Solr is configured and the collection is synced via `SolrBackend.warmupIndex()`
-- **WHEN** the user performs a search with `?_search=overlast`
-- **THEN** `SolrQueryExecutor.searchPaginated()` MUST build a Solr query with `q=overlast` and execute against the active collection
-- **AND** results MUST benefit from Solr's native relevance ranking (TF-IDF/BM25)
-- **AND** `convertToPaginatedFormat()` MUST normalize Solr's response to the standard `{ results, total, page, pages }` format
-
-#### Scenario: Elasticsearch backend search
-- **GIVEN** Elasticsearch is configured as the search backend
-- **WHEN** the user performs a search
-- **THEN** `ElasticsearchBackend.searchObjectsPaginated()` MUST delegate to `ElasticsearchQueryExecutor`
-- **AND** the response format MUST be identical to the PostgreSQL and Solr backends
-
-#### Scenario: Object indexing on save
-- **GIVEN** Solr or Elasticsearch is the active backend
-- **WHEN** an object is created or updated via `ObjectService`
-- **THEN** `SearchBackendInterface.indexObject()` MUST be called to sync the object to the search index
-- **AND** `BulkIndexer` MUST be used for batch imports to minimize commit overhead
-
-#### Scenario: Index warmup via background jobs
-- **GIVEN** Solr is configured
-- **WHEN** the `SolrWarmupJob` or `SolrNightlyWarmupJob` TimedJob runs
-- **THEN** it MUST call `warmupIndex()` to pre-populate the index with all searchable objects
-- **AND** `SolrManagementCommand` MUST provide CLI tools for manual index management
-
-### Requirement: Search result highlighting
-Matching terms in search results MUST be visually highlightable. When the search backend supports highlighting (Solr `hl` parameter, Elasticsearch `highlight`), the API response MUST include highlighted fragments in a `_highlights` field per result. For the database backend, highlighting MUST be computed client-side.
-
-#### Scenario: Solr highlighting in API response
-- **GIVEN** Solr is the active backend and a search for `geluidsoverlast` matches object `melding-1`
-- **AND** `melding-1` has title `Melding geluidsoverlast Kerkstraat`
-- **WHEN** the API returns the search results
-- **THEN** the result MUST include `_highlights: { title: "Melding <em>geluidsoverlast</em> Kerkstraat" }`
-- **AND** highlighted fragments in long descriptions MUST show a relevant excerpt (max 200 characters) around the match
-
-#### Scenario: Database backend highlighting fallback
-- **GIVEN** PostgreSQL is the active backend (no Solr)
-- **WHEN** search results are returned
-- **THEN** the `_highlights` field MUST be absent or empty
-- **AND** the frontend MUST perform client-side highlighting using the `_search` term from the query
-
-#### Scenario: Multiple field highlighting
-- **GIVEN** a search term matches in both `title` and `description` of an object
-- **WHEN** highlighting is returned
-- **THEN** `_highlights` MUST contain entries for each matching field with highlighted fragments
+- @e2e exclude cache keying and TTL with no screen of their own; asserted by phpunit:Service\Object\FacetResponseCacheBehaviourTest::testPutStoresWithTheTtlAndLogsTheStrategy and Service\Object\FacetResponseCacheBehaviourTest::testTheKeyCarriesRegisterSchemaAndFilters
 
 ### Requirement: Saved searches and search trails
 The system MUST support persisting search queries as `SearchTrail` entities for analytics and quick re-execution. Each trail MUST record the search term, query parameters, result count, total results, register/schema context, user information, session, IP address, request URI, HTTP method, response time, and page number. Search trail creation MUST be controlled by the `searchTrailsEnabled` retention setting.
@@ -478,6 +436,7 @@ The system MUST support persisting search queries as `SearchTrail` entities for 
 - **AND** a user searches for `overlast` with filters `status=in_behandeling&wijk=centrum`
 - **WHEN** `SearchQueryHandler.logSearchTrail()` is called after search execution
 - **THEN** a `SearchTrail` entity MUST be created with `searchTerm: 'overlast'`, `queryParameters: { status: 'in_behandeling', wijk: 'centrum' }`, `resultCount`, `totalResults`, `responseTime`, and user/session metadata
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\SearchTrailMapperMigratedTest::testCreateSearchTrailRecordsQueryRequestAndUser
 
 #### Scenario: Search trail includes context metadata
 - **GIVEN** a search is performed against register ID 1, schema ID 2
@@ -493,6 +452,7 @@ The system MUST support persisting search queries as `SearchTrail` entities for 
 - **GIVEN** `searchTrailsEnabled = false` in retention settings
 - **WHEN** a search is performed
 - **THEN** `logSearchTrail()` MUST skip trail creation entirely without error
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\SearchQueryHandlerRecordingModeTest::testSwitchedOffTrailsRecordNothing
 
 ### Requirement: Nextcloud Unified Search integration
 The system MUST integrate with Nextcloud's global search bar via `IFilteringProvider`. The `ObjectsProvider` MUST appear as a search provider in NC's unified search, returning register objects as `SearchResultEntry` items with proper titles, descriptions, and deep-linked URLs.
@@ -502,16 +462,19 @@ The system MUST integrate with Nextcloud's global search bar via `IFilteringProv
 - **WHEN** NC's search framework invokes `ObjectsProvider.search()`
 - **THEN** it MUST call `ObjectService.searchObjectsPaginated()` with `_search: 'overlast'`
 - **AND** return `SearchResult` with `SearchResultEntry` items containing object name, summary, and URL
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Search\ObjectsProviderTest::testATermFromTheSearchBarComesBackAsEntries
 
 #### Scenario: Deep-linked search results
 - **GIVEN** a consuming app (e.g., opencatalogi) has registered a deep link pattern via `DeepLinkRegistryService`
 - **WHEN** a search result is returned for an object in that app's register/schema
 - **THEN** the `SearchResultEntry` URL MUST point to the consuming app's detail page, not the raw OpenRegister URL
+- @e2e exclude asserted on the provider the Nextcloud search bar calls; asserted by phpunit:Search\ObjectsProviderTest::testAClaimedHitLinksToTheConsumingAppsPage
 
 #### Scenario: Pagination via ISearchQuery
 - **GIVEN** NC passes `ISearchQuery` with `cursor` and `limit` parameters
 - **WHEN** `ObjectsProvider.search()` processes the query
 - **THEN** it MUST translate NC's cursor-based pagination to OpenRegister's offset-based pagination
+- @e2e exclude cursor translation with no screen of its own; asserted by phpunit:Search\ObjectsProviderTest::testSecondPageUsesCursorOffset
 
 ### Requirement: Search across registers (global search)
 The system MUST support searching across ALL registers and schemas when no register/schema context is provided. Global text search MUST scan all dynamic tables. Global ID search MUST look up objects by UUID across all magic tables.
@@ -528,12 +491,14 @@ The system MUST support searching across ALL registers and schemas when no regis
 - **WHEN** the user searches with `?_ids=abc-123` without register/schema context
 - **THEN** `MagicMapper` MUST call `findMultipleAcrossAllMagicTables()` to locate the object
 - **AND** return it via `getGlobalSearchResult()`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapper\MagicMapperSearchIdsTest::testQueryIdsWithoutATableAreAnsweredByTheTable
 
 #### Scenario: Global relations search
 - **GIVEN** objects across multiple schemas reference UUID `ref-456` in their `_relations` field
 - **WHEN** the user searches with `?_relations_contains=ref-456` without register/schema
 - **THEN** `findByRelationAcrossAllMagicTables()` MUST search all magic tables using JSONB containment (`@>`)
 - **AND** return all objects that reference the given UUID
+- @e2e exclude cross-table lookup with no screen of its own; asserted by phpunit:Db\MagicMapper\MagicMapperSearchIdsTest::testARelationSearchWithoutATableIsAnsweredByTheTable
 
 ### Requirement: View-based search composition
 The system MUST support composing searches from saved view definitions. Views define pre-configured filters for registers, schemas, and search terms. Multiple views MUST be combinable with additive filter logic.
@@ -544,17 +509,20 @@ The system MUST support composing searches from saved view definitions. Views de
 - **THEN** `query['@self']['register']` MUST be `[1, 2]`
 - **AND** `query['@self']['schema']` MUST be `[3, 4]`
 - **AND** `query['_search']` MUST include `overlast`
+- @e2e exclude query composition with no screen of its own; asserted by phpunit:Service\Object\ViewCompositionScenarioTest::testOneViewSetsRegistersSchemasAndItsTerm
 
 #### Scenario: Combine multiple views
 - **GIVEN** view A filters for registers `[1]` and view B filters for registers `[2, 3]`
 - **WHEN** both views are applied
 - **THEN** `query['@self']['register']` MUST be `[1, 2, 3]` (merged with `array_unique`)
+- @e2e exclude query composition with no screen of its own; asserted by phpunit:Service\Object\ViewCompositionScenarioTest::testTwoViewsAddTheirRegistersUp
 
 #### Scenario: View with search terms merged into existing search
 - **GIVEN** a user has typed `centrum` in the search box
 - **AND** a view adds search term `overlast`
 - **WHEN** the view is applied
 - **THEN** `query['_search']` MUST become `centrum overlast` (space-concatenated)
+- @e2e exclude query composition with no screen of its own; asserted by phpunit:Service\Object\ViewCompositionScenarioTest::testAViewTermJoinsTheTypedTerm
 
 ### Requirement: Access control in search results (RBAC and multi-tenancy)
 Search results MUST respect role-based access control (RBAC) and multi-tenancy filters. RBAC MUST filter results based on the user's roles and schema-level authorization rules. Multi-tenancy MUST restrict results to the user's active organisation, with automatic bypass for public schemas.
@@ -565,6 +533,7 @@ Search results MUST respect role-based access control (RBAC) and multi-tenancy f
 - **WHEN** the user searches with `?_search=overlast`
 - **THEN** `MagicSearchHandler.applyAccessControlFilters()` MUST include RBAC conditions from `MagicRbacHandler`
 - **AND** only objects the user is authorized to read MUST appear in results
+- @e2e exclude row visibility asserted against real SQL rows; asserted by phpunit:Db\MagicMapper\MagicSearchHandlerPublicReadBranchTest::testListReturnsTheExpectedRows
 
 #### Scenario: Public schema bypasses multi-tenancy
 - **GIVEN** schema `publicaties` has authorization `read: ["public"]`
@@ -572,59 +541,14 @@ Search results MUST respect role-based access control (RBAC) and multi-tenancy f
 - **WHEN** a search is performed
 - **THEN** `resolveMultitenancyFlag()` MUST detect public read access and set `_multitenancy = false`
 - **AND** objects from ALL organisations MUST be visible
+- @e2e exclude row visibility asserted against real SQL rows; asserted by phpunit:Db\MagicMapper\OrganisationContextTenancyTest::testOutsideAContextAPublicRuleReadsEveryOrganisation
 
 #### Scenario: Explicit multi-tenancy with RBAC
 - **GIVEN** a user with RBAC access explicitly sets `?_multitenancy_explicit=true`
 - **WHEN** search results are returned
 - **THEN** both RBAC and organisation-level filtering MUST be applied simultaneously
 - **AND** results MUST be restricted to the user's organisation even though they have RBAC access
-
-### Requirement: Dutch language search support (i18n)
-The system MUST support Dutch language search capabilities. When Solr is active, Dutch language analysis (Snowball stemmer, Dutch stop words) MUST be configured. The database backend MUST support case-insensitive matching for Dutch diacritics via PostgreSQL's `ILIKE` which handles UTF-8 natively.
-
-#### Scenario: Dutch stemming in Solr
-- **GIVEN** Solr is configured with Dutch language analyzers (Snowball stemmer for Dutch)
-- **AND** an object has description `De fietsenrekken zijn beschadigd`
-- **WHEN** the user searches for `fietsrek`
-- **THEN** Solr's Dutch stemmer MUST match `fietsenrekken` to the stem `fietsrek`
-- **AND** the object MUST appear in results
-
-#### Scenario: Case-insensitive diacritics in database backend
-- **GIVEN** PostgreSQL is the active backend
-- **AND** an object has location `Cafe de Flore` (without accent)
-- **WHEN** the user searches for `cafe`
-- **THEN** `ILIKE` MUST match case-insensitively: `LOWER(t.location) LIKE '%cafe%'`
-
-#### Scenario: Dutch stop words filtered in Solr
-- **GIVEN** Solr is configured with Dutch stop word filters
-- **WHEN** the user searches for `de fietsenrekken`
-- **THEN** the stop word `de` MUST be filtered out and only `fietsenrekken` MUST be used for matching
-
-### Requirement: Search performance and indexing strategy
-The system MUST provide configurable performance optimizations including: index warmup via background jobs, facet result caching via APCu, query execution metrics in responses, bulk indexing for batch operations, and count query optimization separate from search queries.
-
-#### Scenario: Search performance metrics in response
-- **GIVEN** a search query is executed
-- **WHEN** `MagicMapper.searchObjectsPaginated()` completes
-- **THEN** the response MUST include `metrics: { search_ms: X, count_ms: Y }` with actual execution times
-
-#### Scenario: Separate count and search queries
-- **GIVEN** a paginated search request
-- **WHEN** the system processes the query
-- **THEN** it MUST execute TWO queries: one for results (with LIMIT/OFFSET) and one for total count (SELECT COUNT(*))
-- **AND** the count query MUST use `_count: true` to trigger `MagicSearchHandler` to return only the integer count
-
-#### Scenario: Bulk indexing with batch commits
-- **GIVEN** 10,000 objects need to be indexed in Solr
-- **WHEN** `SearchBackendInterface.bulkIndexObjects()` is called
-- **THEN** objects MUST be indexed in configurable batch sizes (default 1000)
-- **AND** commits MUST only occur after each batch, not after each individual document
-
-#### Scenario: Query parameter deduplication via PHP dot-to-underscore fix
-- **GIVEN** PHP converts dots in query parameter names to underscores (e.g., `@self.register` becomes `@self_register`)
-- **WHEN** `SearchQueryHandler.buildSearchQuery()` processes request parameters
-- **THEN** it MUST reconstruct the nested structure by splitting underscore-separated keys back into nested arrays
-- **AND** system parameters starting with `_` MUST be preserved as-is
+- @e2e exclude row visibility asserted against real SQL rows; asserted by phpunit:Db\MagicMapper\MagicSearchHandlerPublicReadBranchTest::testExplicitMultitenancyKeepsTheStrictFilter
 
 ### Requirement: Search Trail Analytics and Audit API
 
@@ -647,26 +571,31 @@ shared parameter-extraction helper, and system/query parameters (`_route`,
 - **WHEN** a GET request is sent to the search-trail list endpoint
 - **THEN** the response MUST be the shared pagination envelope (`results`, `total`, `page`, `pages`, `limit`, `offset`)
 - **AND** `_route` and `id` MUST be stripped from the parameters passed to the service
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\SearchTrailControllerTest::testTheListAnswersTheSharedEnvelopeWithoutRouteOrId
 
 #### Scenario: Fetch a missing trail entry yields 404
 - **GIVEN** no search-trail entry exists for the requested id
 - **WHEN** the show endpoint is invoked with that id
 - **THEN** the response MUST be HTTP `404` with `{error: "Search trail not found"}`
+- @e2e exclude an HTTP status with no screen of its own; asserted by phpunit:Controller\SearchTrailControllerTest::testShowReturns404WhenNotFound
 
 #### Scenario: Aggregate statistics honour the date window
 - **GIVEN** a statistics request carrying optional `from` and `to` parameters
 - **WHEN** the statistics endpoint is invoked
 - **THEN** the service MUST receive the parsed `from`/`to` window and return aggregate search statistics
+- @e2e exclude request parsing with no screen of its own; asserted by phpunit:Controller\SearchTrailControllerTest::testStatisticsWithDateFilters
 
 #### Scenario: Export the search trail
 - **GIVEN** search-trail entries exist
 - **WHEN** the export endpoint is invoked
 - **THEN** the trail MUST be returned in the requested export format (CSV or JSON)
+- @e2e exclude a download payload with no screen of its own; asserted by phpunit:Controller\SearchTrailControllerTest::testExportCsvFormat and Controller\SearchTrailControllerTest::testExportJsonFormat
 
 #### Scenario: Retention operations prune the trail
 - **GIVEN** stale search-trail entries
 - **WHEN** the cleanup, single-delete, or clear-all endpoint is invoked
 - **THEN** the matching entries MUST be removed and the operation result MUST be reported
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\SearchTrailControllerTest::testEachRetentionOperationRemovesAndReports
 
 ### Requirement: Search-Trail Analytics Statistics Surface
 
@@ -687,17 +616,20 @@ browser info plus an aggregated browser distribution.
 - **GIVEN** persisted search trails within the requested window
 - **WHEN** `getPopularSearchTerms()` is called
 - **THEN** each returned term MUST include its share-of-total percentage and an effectiveness rating
+- @e2e exclude service aggregation with no screen of its own; asserted by phpunit:Service\SearchTrailServiceTest::testGetPopularSearchTermsReturnsEnhancedTerms
 
 #### Scenario: Aggregate statistics include success rate and uniqueness counts
 - **GIVEN** persisted search trails
 - **WHEN** `getSearchStatistics()` is called
 - **THEN** the result MUST include searches-with-results, searches-without-results, a success rate, unique-term and unique-user counts, and per-session averages
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\SearchTrailServiceTest::testGetSearchStatisticsReturnsEnhancedStats
 
 #### Scenario: User-agent statistics aggregate by browser
 - **GIVEN** persisted search trails carrying user-agent strings
 - **WHEN** `getUserAgentStatistics()` is called
 - **THEN** each user agent MUST be annotated with parsed browser info
 - **AND** the result MUST include an aggregated browser distribution
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\SearchTrailServiceTest::testGetUserAgentStatisticsReturnsEnhancedStats and Service\SearchTrailServiceTest::testGetUserAgentStatisticsBrowserDistribution
 
 ### Requirement: Search-trail analytics dashboard
 
@@ -727,27 +659,12 @@ The search-trail sidebar (`SearchTrailSideBar.vue`) MUST render a read-only anal
 - **THEN** it MUST return `75`
 - **AND** when the total is `0` it MUST return `0` without dividing by zero
 
-### Requirement: AggregationRunner MUST dispatch by configured search backend
-
-When the runner executes a named aggregation, it MUST consult `SchemaIndexService::getBackend($schema)` and dispatch to the backend-native `aggregate()` implementation when available. The dispatch order MUST be:
-
-1. Solr — when the schema is Solr-indexed and the metric is in Solr's facet/stats vocabulary.
-2. Elasticsearch — when the schema is ES-indexed.
-3. Postgres — when neither index is configured (uses the magic table directly).
-4. PHP runner — fallback when any backend rejects the input shape.
-
-#### Scenario: Solr-indexed schema uses facet path
-- GIVEN an `ActionItem` schema with `searchable: true` and a Solr collection synced
-- AND a `byStatus` aggregation declared with `metric: count, groupBy: { field: "taskStatus" }`
-- WHEN the controller calls `GET /api/objects/aggregations/decidesk/action-item/byStatus`
-- THEN the response carries `backend: "solr"`
-- AND the value matches what the PHP runner would compute
-
 ### Requirement: Postgres backend MUST translate operator filters to SQL
 
 When the runner uses the Postgres backend, it MUST translate `in`/`gte`/`lte`/`gt`/`lt`/`ne` operators to SQL clauses (`IN (...)`, `>= ?`, `<= ?`, `> ?`, `< ?`, `<> ?`) and bind concrete values for placeholder strings (`$now`, `$startOfMonth`, etc.) at query time. v1 only supported equality filters and fell back to the PHP runner for everything else.
 
 #### Scenario: Range filter with placeholder binding
+- @e2e exclude query-builder output with no screen of its own (a declared `gte: $startOfMonth` is resolved and bound as the first day of the month on the column); asserted by phpunit:Service\Aggregation\AggregationRunnerNativePredicateTest::testARangeFilterBindsThePlaceholderToTheStartOfTheMonth
 - GIVEN an aggregation declared with `filters: { createdAt: { gte: "$startOfMonth" } }`
 - WHEN the runner executes against the Postgres backend
 - THEN the SQL emitted carries `created_at >= ?` with `$startOfMonth` bound to the current month's first-day timestamp at query time
@@ -764,66 +681,15 @@ The runner MUST consult `AggregationCache` before computing. Cache key: `agg:{re
 - AND total request time is under 5 ms (no backend roundtrip)
 
 ### Requirement: Response MUST carry backend attribution
-
-Every aggregation response MUST include a `backend` field with one of `"postgres"`, `"solr"`, `"elasticsearch"`, or `"php-fallback"`. Apps and operators use this to debug slow queries.
+Every aggregation response MUST include a `backend` field with one of `"postgres"` or `"php-fallback"`. Apps and operators use this to debug slow queries.
 
 #### Scenario: Backend attribution surfaced on every response
-- GIVEN any aggregation request
-- WHEN the response is rendered
-- THEN the JSON body MUST include a top-level `backend` field
-- AND the value MUST be one of `"postgres"`, `"solr"`, `"elasticsearch"`, `"php-fallback"`
-- AND a fallback path (e.g. unsupported metric on Solr) MUST attribute the actual backend that produced the result, not the originally-targeted one
-
-### Requirement: Search-backend selection and reindex administration
-The system SHALL expose an admin-gated API for selecting the active search backend and for
-reindexing collections. `SettingsController` provides `getSearchBackend` (current backend
-config), `updateSearchBackend` (sets the active backend and signals `reload_required:
-true`), `testSetupHandler` (runs Solr setup via `SetupHandler` when Solr is enabled), and
-`reindexSpecificCollection` (reindexes a named collection with validated `batchSize`
-1–5000 and `maxObjects` >= 0). `SolrSettingsController` provides `getSolrSettings`,
-`updateSolrSettings`, `getSolrInfo`, and `getSolrDashboardStats` for the Solr settings and
-status surface.
-
-#### Scenario: Update search backend signals reload
-- **GIVEN** an admin posts `{backend: "solr"}`
-- **WHEN** `updateSearchBackend` runs
-- **THEN** it MUST persist the backend via `SettingsService::updateSearchBackendConfig()` and return `reload_required: true`
-- **AND** an empty backend param MUST produce HTTP 400
-
-#### Scenario: Reindex validates batch size
-- **GIVEN** an admin requests a reindex with `batchSize=10000`
-- **WHEN** `reindexSpecificCollection` runs
-- **THEN** it MUST reject with HTTP 400 because batch size must be between 1 and 5000
-
-#### Scenario: Setup test refuses when Solr disabled
-- **GIVEN** Solr is disabled in settings
-- **WHEN** `testSetupHandler` runs
-- **THEN** it MUST return HTTP 400 with a "SOLR is disabled" message
-
-### Requirement: Solr collection, configset, and field administration
-The system SHALL expose an admin-gated API for managing Solr collections, configsets, and
-schema fields. `SolrController` provides `listCollections`, `listConfigSets`,
-`createCollection`, `createConfigSet`, `deleteConfigSet`, and `copyCollection`.
-`SolrManagementController` provides `getSolrFields`, `createMissingSolrFields`,
-`fixMismatchedSolrFields`, `deleteSolrField`, `deleteSpecificSolrCollection`, and
-`updateSolrCollectionAssignments`. `SolrOperationsController` provides `setupSolr`,
-`testSolrConnection`, `warmupSolrIndex`, `inspectSolrIndex`, `getSolrMemoryPrediction`,
-and `manageSolr`. `ConfigurationSettingsController` provides `getObjectCollectionFields`
-and `createMissingObjectFields` to inspect and mirror the object collection's field set.
-
-#### Scenario: Create a Solr collection
-- **WHEN** `SolrController::createCollection` runs with a collection name
-- **THEN** it MUST create the collection and report the outcome
-
-#### Scenario: Synchronize missing object-collection fields
-- **GIVEN** the object collection is configured
-- **WHEN** `ConfigurationSettingsController::createMissingObjectFields` runs
-- **THEN** it MUST mirror schemas into the collection via `IndexService::mirrorSchemas(force: true)` and report success
-- **AND** an unconfigured object collection MUST produce HTTP 400
-
-#### Scenario: Inspect and warm the Solr index
-- **WHEN** `SolrOperationsController::warmupSolrIndex` then `inspectSolrIndex` run
-- **THEN** warmup MUST populate the index and inspection MUST report current index state
+- **GIVEN** any aggregation request
+- **WHEN** the response is rendered
+- **THEN** the JSON body MUST include a top-level `backend` field
+- **AND** the value MUST be one of `"postgres"` or `"php-fallback"`
+- **AND** a fallback path (Postgres rejecting the input shape) MUST attribute `"php-fallback"`, the backend that produced the result
+- @e2e exclude response field with no screen of its own; asserted by phpunit:Service\Aggregation\AggregationRunnerMultiMetricTest::testPhpFallbackUngroupedMultiMetric (phpunit)
 
 ### Requirement: Saved views MUST be managed through an access-controlled CRUD lifecycle with a single default per user
 
@@ -842,6 +708,7 @@ and `createMissingObjectFields` to inspect and mirror the object collection's fi
 - **WHEN** `find(id, owner: "bob")` is called and the view is not public
 - **THEN** the method MUST throw `DoesNotExistException("View not found or access denied")`
 - **AND** when `bob` is the owner OR the view is public, the view MUST be returned
+- @e2e exclude covered by tests/Unit/Service/ViewServiceAccessAndDefaultTest.php::testAnotherUsersPrivateViewReadsAsNotFound (phpunit)
 
 #### Scenario: Creating a default view clears the previous default
 - **GIVEN** user `alice` already has a default view
@@ -849,6 +716,7 @@ and `createMissingObjectFields` to inspect and mirror the object collection's fi
 - **THEN** `clearDefaultForUser("alice")` MUST run first so the prior default is unset
 - **AND** exactly one of `alice`'s views MUST have `isDefault = true` afterwards
 - **AND** the new view's `favoredBy` MUST be an empty list
+- @e2e exclude covered by tests/Unit/Service/ViewServiceAccessAndDefaultTest.php::testCreatingADefaultViewClearsThePreviousDefault (phpunit)
 
 #### Scenario: Update only clears the default when newly promoting
 - **GIVEN** a view that is currently not the default
@@ -856,12 +724,14 @@ and `createMissingObjectFields` to inspect and mirror the object collection's fi
 - **THEN** the owner's existing default MUST be cleared first
 - **AND** when the view was already default (`isDefault` unchanged) no extra clear MUST occur
 - **AND** `favoredBy` MUST be changed only when a non-null `favoredBy` argument is supplied
+- @e2e exclude covered by tests/Unit/Service/ViewServiceSaveGoldenTest.php::testUpdateGivenFieldsReplace (phpunit)
 
 #### Scenario: Delete is access-controlled
-- **GIVEN** a view the caller does not own and that is not public
-- **WHEN** `delete(id, owner)` is called
-- **THEN** the access-controlled `find()` MUST throw before any deletion occurs
-- **AND** an owned-or-public view MUST be deleted via `ViewMapper::delete()`
+- **GIVEN** a view the caller does not own, whether private or public
+- **WHEN** `delete(id, reach)` is called by a non-administrator
+- **THEN** the service MUST throw `DoesNotExistException` before any deletion occurs
+- **AND** a view the caller owns, or any view when the caller is an administrator, MUST be deleted via `ViewMapper::delete()` (owner-only delete, archived change 2026-10-30-saved-view-delete-owner-only)
+- @e2e exclude covered by tests/Unit/Search/Service/ViewServiceTest.php::testDeleteThrowsForPublicViewOfOtherUser (phpunit)
 
 ### Requirement: `_content_search` opt-in flag widens `searchObjectsPaginated` to include document body text (ZKN-CONTENT-001)
 
@@ -877,8 +747,10 @@ The flag MUST be exposed at the `SearchBackendInterface` seam so alternate backe
 - WHEN the response is compared to the pre-change baseline for the same `$query`,
 - THEN the response envelope, row order, and `total` MUST be byte-identical to that baseline,
 - AND no query MUST be issued against `openregister_chunks`.
+- @e2e exclude covered by tests/Unit/Service/Object/QueryHandlerContentSearchTest.php::testContentSearchHandlerIsNeverCalledWhenFlagAbsent (phpunit)
 
 #### Scenario: opt-in triggers chunk fan-out
+- @e2e exclude query fan-out with no screen of its own; asserted by phpunit:Service\Object\QueryHandlerContentSearchTest::testContentSearchHandlerIsInvokedAndItsResultReplacesResultsAndTotalWhenFlagTrue (one chunk arm) and phpunit:Service\Object\ContentSearchHandlerTest::testTheOverlapProbeIsTheSameQueryRestrictedToTheCandidatesWithoutPaging (register and schema scope)
 
 - GIVEN a call to `searchObjectsPaginated($query)` with `_content_search=true` and `_search=<phrase>`,
 - WHEN backend query logs are inspected,
@@ -908,6 +780,7 @@ The mapped-object set MUST be unioned with the metadata-match set produced by th
 - GIVEN a chunk in `openregister_chunks` with `source_type='file'` and `source_id=42`, where file 42 is attached to object `obj-X`,
 - WHEN `searchObjectsPaginated(..., _content_search=true, _search=<phrase>)` matches that chunk,
 - THEN `obj-X` MUST appear in the response's result rows.
+- @e2e exclude covered by tests/Unit/Service/Object/ContentSearchHandlerTest.php::testFileSourceTypeResolvesViaFileMapperJoin (phpunit)
 
 #### Scenario: object matching both surfaces appears once
 
@@ -915,6 +788,7 @@ The mapped-object set MUST be unioned with the metadata-match set produced by th
 - WHEN `searchObjectsPaginated(..., _content_search=true, _search=<query>)` runs,
 - THEN the object MUST appear exactly once in the response's result rows,
 - AND the `total` field MUST count it once.
+- @e2e exclude covered by tests/Unit/Service/Object/ContentSearchHandlerTest.php::testObjectAlreadyMatchedByMetadataArmIsNotDuplicated (phpunit)
 
 #### Scenario: chunk with unresolvable owning object is silently skipped
 
@@ -922,23 +796,28 @@ The mapped-object set MUST be unioned with the metadata-match set produced by th
 - WHEN `searchObjectsPaginated(..., _content_search=true)` runs,
 - THEN the chunk MUST NOT surface any row in the response,
 - AND the call MUST NOT return an error.
+- @e2e exclude covered by tests/Unit/Service/Object/ContentSearchHandlerTest.php::testFileChunkWithUnresolvableOwningObjectIsSkippedSilently (phpunit)
 
 ### Requirement: Response envelope stays object-shaped — no raw chunk payloads (ZKN-CONTENT-003)
 
-Chunk hits routed through `_content_search=true` MUST NOT leak chunk-shaped fields into the `searchObjectsPaginated` response. Specifically, the returned rows MUST NOT contain:
+Chunk hits routed through `_content_search=true` MUST NOT leak chunk-shaped fields into the `searchObjectsPaginated` response. The row shape MUST be exactly what `searchObjectsPaginated` returns for a metadata-only match, with the caller's `_extend` / `_fields` selection applied uniformly. Amended by `search-dutch-language-quality` under decision D5 (2026-10-05): the only exception is the `@self.snippet` of REQ-SDL-002.
 
-- A `chunk_id`, `chunk`, or `source_id` field (unless that field is already part of the object schema for other reasons).
-- A `text_content` field, snippet, or excerpt derived from the chunk.
-- A `ts_rank` / `score` field or any ranking numerical exposed as a row property.
+#### Scenario: the fields a row never carries
 
-The row shape MUST be exactly what `searchObjectsPaginated` returns for a metadata-only match today — the object as `ObjectEntity` (or its `jsonSerialize()` form), with the caller's existing `_extend` / `_fields` selection semantics applied uniformly.
+- GIVEN a `_content_search=true` call,
+- WHEN the response rows are inspected,
+- THEN no row MUST contain a `chunk_id`, `chunk` or `source_id` field (unless the object schema has one for other reasons),
+- AND no row MUST contain a `text_content` field, snippet or excerpt derived from the chunk, except the `@self.snippet` allowed by REQ-SDL-002 under its conditions,
+- AND no row MUST expose a `ts_rank` / `score` field or any ranking number as a row property.
+- @e2e exclude covered by tests/Unit/Service/Object/ContentSearchHandlerTest.php::testAChunkOnlyRowHasNoChunkFieldsAndTheShapeOfAMetadataRow (phpunit)
 
 #### Scenario: no chunk fields in response rows
 
-- GIVEN a `_content_search=true` call whose sole matches are chunk-only (no metadata match),
+- GIVEN a `_content_search=true` call whose sole matches are chunk-only (no metadata match), without `_snippet=true`,
 - WHEN the response rows are inspected,
 - THEN no row MUST contain a `chunk_id`, `text_content`, `snippet`, or `ts_rank` / `score` field,
 - AND every row MUST be shape-identical to the rows produced by a metadata-only match on the same schemas.
+- @e2e exclude covered by tests/Unit/Service/Object/ContentSearchHandlerTest.php::testAChunkOnlyRowHasNoChunkFieldsAndTheShapeOfAMetadataRow (phpunit)
 
 #### Scenario: `_extend` / `_fields` selection applies uniformly
 
@@ -958,11 +837,11 @@ also works on numeric, date and JSON columns. A list of terms SHALL match any
 of them, and an empty term SHALL add no condition.
 
 #### Scenario: a table header filter finds a client by part of its name
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a client schema with objects named "Gemeente Demo" and "Meridiaan Advies B.V."
 - **WHEN** the client calls `GET /api/objects/{register}/client?name[like]=demo`
 - **THEN** the result holds "Gemeente Demo" and not "Meridiaan Advies B.V."
-- @e2e exclude {query-layer operator; covered by MagicSearchHandlerLikeOperatorTest over both builders and by LikeOperatorTest against a real SQLite table; the header filter UI lives in nextcloud-vue}
 
 #### Scenario: the suffix spelling means the same filter
 
@@ -974,7 +853,7 @@ of them, and an empty term SHALL add no condition.
 
 - **WHEN** the client calls `?name[like]=`
 - **THEN** no condition is added for `name`
-- @e2e exclude {covered by MagicSearchHandlerLikeOperatorTest::testEmptyTermAddsNoCondition}
+- @e2e exclude query-layer normalisation with no screen of its own; asserted by phpunit:Db\MagicSearchHandlerLikeOperatorTest::testEmptyTermAddsNoCondition
 
 ### Requirement: Like matches percent, underscore and backslash literally
 
@@ -988,14 +867,14 @@ through the platform's `quote()`.
 - **GIVEN** objects named "100% zeker" and "1000 zeker"
 - **WHEN** the client filters `?name[like]=0%`
 - **THEN** only "100% zeker" is returned
-- @e2e exclude {covered by LikeOperatorTest on SQLite and verified on PostgreSQL with a prepared statement}
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicSearchHandlerLikeOperatorTest::testAPercentSignIsNotAWildcard
 
 #### Scenario: an underscore is not a wildcard
 
 - **GIVEN** objects named "a_b" and "axb"
 - **WHEN** the client filters `?name[like]=a_b`
 - **THEN** only "a_b" is returned
-- @e2e exclude {covered by LikeOperatorTest and DbalObjectSourceProviderTest on SQLite}
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicSearchHandlerLikeOperatorTest::testAnUnderscoreIsNotAWildcard
 
 ### Requirement: The object query filters on rows of a related schema
 
@@ -1012,14 +891,14 @@ block on both supported databases.
 - **GIVEN** a `case` object with a `caseProperty` row (`case` = the object, `propertyDefinition` = P, `value` = 120) and another case whose row for P has value 80
 - **WHEN** the case list is queried with `_related[caseProperty][case][propertyDefinition]=P` and `_related[caseProperty][case][value][gte]=100`
 - **THEN** only the first case is returned
-- @e2e exclude {proposal only; task 3.2 adds tests/e2e/ci/query-related-schema-rows.spec.ts when the parser ships}
+- @e2e exclude {a query contract with no screen of its own; asserted by phpunit:Service\Query\RelatedRowPropertyValueDatabaseTest::testACaseIsFoundByThePropertyRowValueAndNotByTextOrder (the applier's SQL run on a database: the case whose row for P holds 120 is found, the one holding 80 is not, on a text-typed value column as dossiq declares it) and ::testABoundBelowBothValuesFindsBothCases}
 
 #### Scenario: an unreadable related row cannot be probed
 
 - **GIVEN** a user with no read scope on `caseProperty`
 - **WHEN** they query cases with a `_related[caseProperty]` block
 - **THEN** no case is returned by that block, and no error reveals the row's existence
-- @e2e exclude {the predicate injection is covered by unit tests on both query builders}
+- @e2e exclude {a query contract with no screen of its own; asserted by phpunit:Service\Query\RelatedRowPropertyValueDatabaseTest::testAnUnreadableRelatedRowFindsNoCaseAndRaisesNothing (with the related schema's read predicate FALSE the block returns no case and the query raises nothing)}
 
 ### Requirement: Facets over a related schema's field
 
@@ -1032,7 +911,6 @@ matching objects, bounded by the facet limit.
 - **GIVEN** cases whose `caseProperty` rows for P hold values `A`, `A` and `B`
 - **WHEN** facets are requested for `_related[caseProperty][case][value]`
 - **THEN** the facet lists `A` with count 2 and `B` with count 1
-- @e2e exclude {facet counts are covered by unit tests on the facet builder}
 
 ### Requirement: The search backend translates or falls back
 
@@ -1046,7 +924,6 @@ taken in the response.
 - **GIVEN** a Solr backend and a related schema that is not mirrored
 - **WHEN** a query with a `_related` block on it runs
 - **THEN** the results come from the database path and the response names it
-- @e2e exclude {backend selection is a fixture condition covered by unit tests}
 
 ### Requirement: A boolean filter value filters like its string form
 
@@ -1072,21 +949,20 @@ widen to it on its own.
 - **GIVEN** the same objects
 - **WHEN** a PHP caller searches with `['isDraft' => true]`
 - **THEN** only the object with `isDraft` true is returned
-- @e2e exclude {a PHP-caller value type; covered by tests/Db/BooleanFilterIntegrationTest.php}
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapper\BooleanFiltersOnARealTableTest::testAPhpTrueFilterReturnsOnlyTheRowHoldingTrue
 
 #### Scenario: an unset value is not false
 
 - **GIVEN** the same objects
 - **WHEN** a caller searches with `isDraft` false, as a boolean or as a string
 - **THEN** the object without `isDraft` is not returned
-- @e2e exclude {covered by tests/Db/BooleanFilterIntegrationTest.php; the behaviour is the existing one for the string form}
 
 #### Scenario: a boolean in an operator bag
 
 - **GIVEN** the same objects
 - **WHEN** a PHP caller searches with `['isDraft' => ['ne' => true]]` or `['isDraft' => ['in' => [false]]]`
 - **THEN** the two objects with `isDraft` false are returned
-- @e2e exclude {a PHP-caller value type; covered by tests/Unit/Db/MagicSearchHandlerBooleanFilterValueTest.php and tests/Db/BooleanFilterIntegrationTest.php}
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapper\BooleanFiltersOnARealTableTest::testABooleanInAnOperatorBagReturnsTheTwoFalseRows
 
 ### Requirement: A filter can name a field inside an object property
 
@@ -1107,17 +983,20 @@ its meaning.
 - **GIVEN** an ARInvoice schema whose object property `dunning` holds `currentStage`, two invoices at stage 1 and 2, and one without a stage
 - **WHEN** a client lists `ARInvoice?dunning.currentStage[isnull]=false`
 - **THEN** the two invoices with a stage are returned, and the total is 2
+- @e2e exclude covered by tests/Unit/Db/MagicSearchHandlerNestedPathFilterTest.php::testOperatorsApplyInsideThePath (phpunit; dunning.currentStage[isnull]=false becomes IS NOT NULL at that path)
 
 #### Scenario: the same filter from PHP
 
 - **GIVEN** the same invoices
 - **WHEN** a PHP caller searches with `['dunning.currentStage' => 2]`
 - **THEN** the invoice at stage 2 is returned
+- @e2e exclude a PHP-caller filter with no screen of its own; asserted by phpunit:Db\MagicSearchHandlerNestedPathFilterTest::testTheDottedAndTheNestedSpellingReadTheSamePath
 
 #### Scenario: a path segment that is not a name
 
 - **WHEN** a client filters on `dunning.current'Stage=1`
 - **THEN** nothing matches and the filter is reported as ignored
+- @e2e exclude query-layer validation with no screen of its own; asserted by phpunit:Db\MagicSearchHandlerNestedPathFilterTest::testANonNameSegmentMatchesNothingAndIsReportedIgnored
 
 ### Requirement: A filter can also admit empty values with orNull
 
@@ -1135,21 +1014,20 @@ properties.
 - **GIVEN** a schema with a boolean property `isFinalStatus` and three objects holding `true`, `false` and no value
 - **WHEN** a caller searches with `isFinalStatus[ne]=true&isFinalStatus[orNull]=true`
 - **THEN** the objects holding `false` and no value are returned
-- @e2e exclude {a query-language rule; covered by tests/Unit/Db/MagicSearchHandlerOrNullModifierTest.php, which runs the generated condition against a real SQLite table}
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicSearchHandlerOrNullModifierTest::testOnARealDatabaseOrNullBringsBackTheUnwrittenRow
 
 #### Scenario: ne without orNull keeps its meaning
 
 - **GIVEN** the same objects
 - **WHEN** a caller searches with `isFinalStatus[ne]=true`
 - **THEN** only the object holding `false` is returned
-- @e2e exclude {unchanged behaviour; covered by tests/Unit/Db/MagicSearchHandlerOrNullModifierTest.php}
 
 #### Scenario: orNull on a metadata field
 
 - **GIVEN** objects with and without `@self.expires`
 - **WHEN** a caller searches with `@self[expires][lt]=2026-01-01&@self[expires][orNull]=true`
 - **THEN** the objects that expire before 2026 and the objects without an expiry are returned
-- @e2e exclude {a query-language rule; covered by tests/Unit/Db/MagicSearchHandlerOrNullModifierTest.php on both builders}
+- @e2e exclude covered by tests/Unit/Db/MagicSearchHandlerOrNullModifierTest.php::testOnARealDatabaseMetadataOrNullBringsBackTheRowsWithoutAnExpiry (phpunit)
 
 ### Requirement: An object records when a person last wrote it
 
@@ -1174,14 +1052,14 @@ write. `@self.lastUserActivity` SHALL be filterable with the same operators as
 - **GIVEN** the same case
 - **WHEN** a signed-in user saves it through the API
 - **THEN** its `@self.lastUserActivity` is the time of that save
-- @e2e exclude {covered by tests/Unit/Service/Object/UserActivityStamperTest.php; the API save path calls the same stamper}
+- @e2e exclude covered by tests/Unit/Service/Object/UserActivityStamperTest.php::testASignedInUsersWebRequestIsAUserWrite and tests/Unit/Service/Object/UserActivityStamperTest.php::testStampSetsNowOnAUserWrite (phpunit; a signed-in user's API save is a user write and stamps lastUserActivity with now) and tests/Unit/Service/Object/UserActivityStamperTest.php::testTheObjectSerialisesItUnderSelf (phpunit)
 
 #### Scenario: stalled cases are found by filter
 
 - **GIVEN** cases last written by a person before and after 1 October
 - **WHEN** a caller searches with `@self[lastUserActivity][lt]=2026-10-01T00:00:00`
 - **THEN** only the cases a person last wrote before 1 October are returned
-- @e2e exclude {a query-language rule; covered by tests/Unit/Db/LastUserActivityMetadataTest.php on both builders}
+- @e2e exclude covered by tests/Unit/Db/LastUserActivityMetadataTest.php::testItFiltersOnTheQueryBuilderPath and tests/Unit/Db/LastUserActivityMetadataTest.php::testItFiltersOnTheUnionPath (phpunit; @self[lastUserActivity][lt] becomes _last_user_activity < the date on both search paths)
 
 ### Requirement: A filter can match one element of an array property
 
@@ -1192,6 +1070,7 @@ filter does. A block on a property that is not an array, or that the caller may 
 encrypted property SHALL refuse; a query across several schemas SHALL refuse `_element`.
 
 #### Scenario: A case-type field on the case list
+- @e2e exclude query-builder output with no screen of its own; asserted by phpunit:Db\MagicMapper\ArrayElementFilterTest::testABoundOnTheAnswerComparesItAsANumberOnTheSameElement
 
 - **GIVEN** a case carries `properties: [{ "propertyDefinition": "pd-7", "name": "Oppervlakte", "value": "120" }]`
 - **WHEN** the list asks `_element[properties][propertyDefinition]=pd-7&_element[properties][value][gte]=100`
@@ -1202,6 +1081,7 @@ encrypted property SHALL refuse; a query across several schemas SHALL refuse `_e
 - **GIVEN** a case answers pd-7 with "80" and pd-8 with "120"
 - **WHEN** the list asks `_element[properties][propertyDefinition]=pd-7&_element[properties][value][gte]=100`
 - **THEN** the case is not listed
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/ArrayElementFilterTest.php::testPostgresMatchesOneElementOnEveryField (phpunit; one EXISTS over the array elements with every field of the block ANDed, so the fields must hold on the same element)
 
 ### Requirement: The search index status reads index names in bulk
 
@@ -1210,6 +1090,7 @@ The search index status SHALL read the index names of all tables in scope in one
 #### Scenario: Three tables
 - WHEN the status is read for three tables
 - THEN one pg_indexes query runs and each table lists its index names
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Search\Service\Search\SearchIndexMaintenanceTest::testIndexNamesOfManyTablesAreReadInOneQuery
 
 ### Requirement: The search index status names how many rows it covers
 
@@ -1218,61 +1099,854 @@ The search index status SHALL answer `rowsInTables`, the rows of all tables in s
 #### Scenario: Cases and documents
 - WHEN the status is read and the tables in scope hold 12418 cases and 31902 documents
 - THEN it answers `rowsInTables` 44320 and `indexed` with `cases` 12418 and `documents` 31902
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Search\Service\Search\SearchIndexRowCountsTest::testRowsAreCountedInOneQueryAndSummedPerSlug
 
 #### Scenario: A table that cannot be counted
 - WHEN one table of the `documents` schema cannot be counted
 - THEN `indexed` leaves `documents` out, keeps `cases`, and the answer has no `rowsInTables`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Search\Service\Search\SearchIndexRowCountsTest::testATableThatCannotBeCountedLeavesItsSlugAndTheTotalOut
 
-### Requirement: The object query filters on rows of a related schema
+### Requirement: Search results MUST paginate by offset or page
+The system MUST support pagination through `_limit`, `_offset`, and `_page` parameters. Page-based pagination MUST be 1-indexed. The response MUST include `total` (total matching count), `page` (current page), `pages` (total pages), `limit`, and `offset` fields. Navigation URLs (`next`, `prev`) MUST be generated when multiple pages exist.
 
-The object query SHALL accept `_related[<schema>][<fk>]` blocks holding one
-or more field conditions with the existing operators, and SHALL return the
-objects for which at least one row of `<schema>` whose `<fk>` references the
-object satisfies every condition in the block. Two blocks SHALL be
-independent existence tests. The related schema's read predicate SHALL be
-applied inside the subquery. The clause SHALL be one `EXISTS` subquery per
-block on both supported databases.
+#### Scenario: Page-based pagination
+- **GIVEN** 150 matching objects and `_limit=30`
+- **WHEN** the user requests `?_page=2&_limit=30`
+- **THEN** `MagicSearchHandler.searchObjects()` MUST convert page to offset: `offset = (2 - 1) * 30 = 30`
+- **AND** the response MUST include `{ total: 150, page: 2, pages: 5, limit: 30, offset: 30 }`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\SearchPaginationScenarioTest::testPageTwoStartsAtOffsetThirtyAndReportsFivePages
 
-#### Scenario: a case is found by a property row's value
+#### Scenario: Offset-based pagination
+- **GIVEN** 150 matching objects
+- **WHEN** the user requests `?_offset=60&_limit=30`
+- **THEN** the system MUST return objects 61-90
+- **AND** `SearchQueryHandler.addPaginationUrls()` MUST add `next` and `prev` URL links
+- @e2e exclude an API envelope with no screen of its own; asserted by phpunit:Service\Object\SearchPaginationScenarioTest::testAnOffsetStartsThereAndLinksBothWays
 
-- **GIVEN** a `case` object with a `caseProperty` row (`case` = the object, `propertyDefinition` = P, `value` = 120) and another case whose row for P has value 80
-- **WHEN** the case list is queried with `_related[caseProperty][case][propertyDefinition]=P` and `_related[caseProperty][case][value][gte]=100`
-- **THEN** only the first case is returned
-- @e2e exclude {proposal only; task 3.2 adds tests/e2e/ci/query-related-schema-rows.spec.ts when the parser ships}
+#### Scenario: Pagination URLs generated only when needed
+- **GIVEN** a query returning 20 results with `_limit=30`
+- **WHEN** `addPaginationUrls()` is called with `page=1, pages=1`
+- **THEN** no `next` or `prev` URLs MUST be added (single page of results)
+- @e2e exclude an API envelope with no screen of its own; asserted by phpunit:Service\Object\SearchPaginationScenarioTest::testOnePageGetsNoLinks
 
-#### Scenario: an unreadable related row cannot be probed
+#### Scenario: First page has no prev URL
+- **GIVEN** 100 results with `_limit=30`, currently on page 1
+- **WHEN** pagination URLs are generated
+- **THEN** only `next` MUST be present (pointing to page 2), not `prev`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\SearchPaginationScenarioTest::testTheFirstPageLinksOnlyForward
 
-- **GIVEN** a user with no read scope on `caseProperty`
-- **WHEN** they query cases with a `_related[caseProperty]` block
-- **THEN** no case is returned by that block, and no error reveals the row's existence
-- @e2e exclude {the predicate injection is covered by unit tests on both query builders}
+### Requirement: Database-backed search architecture
+The search system MUST operate exclusively on the database (Magic-Tables) backend using SQL `ILIKE`/`pg_trgm` on PostgreSQL and the JSON path on MariaDB. There is no external search engine, no `SearchBackendInterface` and no `IndexService` facade. `MagicSearchHandler` and `MagicMapper` MUST own all search execution, indexing-free, querying the live dynamic tables. `GET /api/settings/search-backend` MUST stay available as a read-only report and MUST answer `{ active: "database", available: ["database"] }`; there is no endpoint to select another backend.
 
-### Requirement: Facets over a related schema's field
+#### Scenario: Database-backed search is the only path
+- **GIVEN** an OpenRegister instance (no external search engine can be configured)
+- **WHEN** the user performs a full-text search
+- **THEN** `MagicSearchHandler` MUST execute SQL queries with ILIKE patterns against the dynamic tables
+- **AND** results MUST be returned within acceptable response times for datasets under 100,000 objects
+- **AND** the response envelope MUST be `{ results, total, page, pages }`
 
-The facet request SHALL accept the same `_related` addressing so that an
-index page can show the value distribution of a related field across the
-matching objects, bounded by the facet limit.
+#### Scenario: No object indexing step on save
+- **GIVEN** an object is created or updated via `ObjectService`
+- **WHEN** the save completes
+- **THEN** the object MUST be persisted to its magic table only
+- **AND** no external search index call (`indexObject`/`bulkIndexObjects`) MUST occur, because none exists
+- @e2e exclude covered by tests/Unit/Search/DatabaseOnlySearchTest.php::testNoClassDeclaresAnExternalIndexingStep (phpunit)
 
-#### Scenario: chips from property definitions
+#### Scenario: Search backend report names the database
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+- **GIVEN** an admin
+- **WHEN** they request `GET /api/settings/search-backend`
+- **THEN** the response MUST be `{ active: "database", available: ["database"] }`
+- **AND** `PUT` or `PATCH` on the same path MUST NOT be routed (HTTP 404 or 405)
 
-- **GIVEN** cases whose `caseProperty` rows for P hold values `A`, `A` and `B`
-- **WHEN** facets are requested for `_related[caseProperty][case][value]`
-- **THEN** the facet lists `A` with count 2 and `B` with count 1
-- @e2e exclude {facet counts are covered by unit tests on the facet builder}
+### Requirement: Search result highlighting MUST be computed client-side
+Matching terms in search results MUST be visually highlightable. The database backend does not compute highlights, so the API response MUST NOT carry server-side `_highlights` fragments; highlighting MUST be computed client-side from the `_search` term.
 
-### Requirement: The search backend translates or falls back
+#### Scenario: Database backend highlighting fallback
+- **GIVEN** a search with a `_search` term
+- **WHEN** search results are returned
+- **THEN** the `_highlights` field MUST be absent or empty
+- **AND** the frontend MUST perform client-side highlighting using the `_search` term from the query
+- @e2e exclude covered by tests/Unit/Search/DatabaseOnlySearchTest.php::testNothingEmitsAHighlightsKey (phpunit)
 
-With a search backend configured the `_related` block SHALL be translated to
-the backend's join query when the related schema is mirrored, and SHALL
-otherwise fall back to the database path for that request and name the path
-taken in the response.
+#### Scenario: Multiple field highlighting
+- **GIVEN** a search term matches in both `title` and `description` of an object
+- **WHEN** the frontend renders the result
+- **THEN** the term MUST be highlighted in each displayed field where it matches
 
-#### Scenario: an unmirrored related schema falls back
+### Requirement: Dutch language search MUST match case-insensitively on the database backend
+The system MUST support Dutch language search capabilities. Stemming and stop-word analysis are not provided (they were Solr-only). The database backend MUST support case-insensitive matching for Dutch diacritics via PostgreSQL's `ILIKE` which handles UTF-8 natively.
 
-- **GIVEN** a Solr backend and a related schema that is not mirrored
-- **WHEN** a query with a `_related` block on it runs
-- **THEN** the results come from the database path and the response names it
-- @e2e exclude {backend selection is a fixture condition covered by unit tests}
+#### Scenario: Case-insensitive diacritics in database backend
+- **GIVEN** the database search backend
+- **AND** an object has location `Cafe de Flore` (without accent)
+- **WHEN** the user searches for `cafe`
+- **THEN** `ILIKE` MUST match case-insensitively: `LOWER(t.location) LIKE '%cafe%'`
+
+### Requirement: Search performance MUST come from caching, query metrics and separate count queries
+The system MUST provide configurable performance optimizations including: facet result caching via APCu, query execution metrics in responses, and count query optimization separate from search queries. There is no external index, so there is no index warmup and no bulk indexing step.
+
+#### Scenario: Search performance metrics in response
+- **GIVEN** a search query is executed
+- **WHEN** `MagicMapper.searchObjectsPaginated()` completes
+- **THEN** the response MUST include `metrics: { search_ms: X, count_ms: Y }` with actual execution times
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Db\MagicMapper\MagicMapperSearchObjectsPaginatedTest::testSearchTakesTheRecordedRoute (every paginated answer carries metrics.search_ms and metrics.count_ms as measured numbers)
+
+#### Scenario: Separate count and search queries
+- **GIVEN** a paginated search request
+- **WHEN** the system processes the query
+- **THEN** it MUST execute TWO queries: one for results (with LIMIT/OFFSET) and one for total count (SELECT COUNT(*))
+- **AND** the count query MUST use `_count: true` to trigger `MagicSearchHandler` to return only the integer count
+
+#### Scenario: Query parameter deduplication via PHP dot-to-underscore fix
+- **GIVEN** PHP converts dots in query parameter names to underscores (e.g., `@self.register` becomes `@self_register`)
+- **WHEN** `SearchQueryHandler.buildSearchQuery()` processes request parameters
+- **THEN** it MUST reconstruct the nested structure by splitting underscore-separated keys back into nested arrays
+- **AND** system parameters starting with `_` MUST be preserved as-is
+- @e2e exclude request-parameter normalisation with no screen of its own; asserted by phpunit:Service\Object\SearchQueryHandlerFilterSpellingTest::testUnderscoredDotKeysAreRebuiltAndSystemParametersKept
+
+### Requirement: AggregationRunner MUST dispatch to the Postgres backend
+When the runner executes a named aggregation it MUST use the Postgres-native fast path against the magic table, falling back to the PHP runner when the Postgres path rejects the input shape. There is no external (Solr/Elasticsearch) dispatch tier.
+
+#### Scenario: Postgres-indexed schema computes via SQL
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+- **GIVEN** an `ActionItem` schema with a `byStatus` aggregation declared with `metric: count, groupBy: { field: "taskStatus" }`
+- **WHEN** the controller calls `GET /api/objects/aggregations/decidesk/action-item/byStatus`
+- **THEN** the response carries `backend: "postgres"`
+- **AND** the value matches what the PHP runner would compute
+
+#### Scenario: Unsupported input shape falls back to the PHP runner
+- **GIVEN** an aggregation whose filter shape the Postgres path cannot translate
+- **WHEN** the runner executes it
+- **THEN** the PHP runner MUST compute the result
+- **AND** the response MUST carry `backend: "php-fallback"`
+- @e2e exclude covered by tests/Unit/Service/Aggregation/AggregationRunnerArrayGroupByTest.php::testOnPostgresAnUntranslatableShapeFallsBackToThePhpRunner (phpunit)
+
+### Requirement: Objects can be filtered by a field of the row they reference
+
+The object search SHALL accept `_referenced[<schema>][<property>][<field>]`
+blocks, with the conditions, operators and numbered blocks of `_related`. An
+object SHALL match a block when its own `<property>` holds the uuid of a
+non-deleted row of `<schema>` that the caller may read and that satisfies
+every condition of the block. The referenced schema's own read access
+predicate SHALL be part of the subquery, so a row the caller may not read
+never decides which objects they see. An unusable block or an unknown schema
+SHALL be refused, never ignored.
+
+#### Scenario: beschikkingen of one case through their application
+- GIVEN beschikking B1 whose `subsidieaanvraag` is A1, and A1's `case` is C1
+- AND beschikking B2 whose `subsidieaanvraag` is A2, and A2's `case` is C2
+- WHEN beschikkingen are searched with `_referenced[subsidieAanvraag][subsidieaanvraag][case]=C1`
+- THEN only B1 is returned
+- @e2e exclude covered by tests/Unit/Service/Query/ReferencedRowForwardDatabaseTest.php::testOnlyTheBeschikkingOfTheAskedCaseIsReturned (phpunit)
+
+#### Scenario: an application the caller may not read decides nothing
+- GIVEN A1 is not readable for the caller under its schema's authorization
+- WHEN the same search runs
+- THEN B1 is not returned through A1
+- @e2e exclude query building with no screen of its own; asserted by phpunit:Service\Query\ReferencedRowFilterTest::testTheApplierAddsForwardBlocksWithTheReferencedSchemasOwnAccessPredicate (the referenced schema's own read predicate is inside the subquery) and Service\Query\RelatedRowAccessGoldenTest::testRenderRefusesAMissingAccessPredicate (no predicate, no subquery)
+
+### Requirement: A camel-case property reads its snake-case column
+
+In a related or referenced block, a property or condition field written as the
+schema spells it (`propertyDefinition`) SHALL be read from its magic-table
+column (`property_definition`).
+
+#### Scenario: A camel-case field in a related block
+- **GIVEN** a `caseProperty` schema whose property `propertyDefinition` is stored in the column `property_definition`
+- **WHEN** cases are listed with `_related[caseProperty][case][propertyDefinition]=P`
+- **THEN** the clause reads `property_definition` and the cases with a `caseProperty` row for `P` are returned
+- @e2e exclude covered by tests/Unit/Service/Query/RelatedRowPropertyValueDatabaseTest.php::testABoundBelowBothValuesFindsBothCases (phpunit)
+
+### Requirement: The object query filters on a field of a referenced object
+
+The object query SHALL accept `_ref[<property>][<field>]` with a value, or with an operator and a value, where `<property>` is a reference property of the queried schema. It SHALL return the objects whose `<property>` points to at least one object of the referenced schema that matches every condition of the block. The conditions SHALL be evaluated only over referenced objects the caller may read. A property that is not a reference, a field the referenced schema does not have, an unknown operator or a chain of more than one reference SHALL be refused with HTTP 400 naming it. The filter SHALL be applied inside the query, so totals and paging are correct.
+
+#### Scenario: requests by the applicant's place
+
+- **GIVEN** requests whose property `aanvrager` references a person, and persons with `woonplaats`
+- **WHEN** a client lists requests with `_ref[aanvrager][woonplaats]=Zuiddrecht`
+- **THEN** exactly the requests whose applicant lives in Zuiddrecht are returned, and the total counts them
+
+#### Scenario: a hidden referenced object does not answer
+
+- **GIVEN** a request whose applicant the caller may not read, living in Zuiddrecht
+- **WHEN** the caller lists requests with `_ref[aanvrager][woonplaats]=Zuiddrecht`
+- **THEN** that request is not returned
+- @e2e exclude query building with no screen of its own; asserted by phpunit:Service\Query\ReferenceFilterApplyTest::testARefBlockRunsAsTheForwardClauseOnTheReferencedSchema (the EXISTS subquery on the applicant carries the applicant schema's own read predicate, so an applicant the caller may not read matches nothing)
+
+#### Scenario: a misspelt field is refused
+
+- **GIVEN** the same schemas
+- **WHEN** a client lists requests with `_ref[aanvrager][woonplaatz]=Zuiddrecht`
+- **THEN** the response is HTTP 400 naming `woonplaatz`
+
+### Requirement: Ordering on a field of a referenced object
+
+The object query SHALL accept `_order[<property>.<field>]`, where `<property>` is a single reference property of the queried schema, and order the objects by `<field>` of the object it points to, the value `_extend` shows. The referenced object SHALL be read under its own schema's access rules and organisation scope; an object whose reference is empty, deleted or unreadable SHALL stay in the result and sort as if the field were empty. A dotted key whose first part is a property of the schema but which cannot be followed (not a reference, a list of references, a field the referenced schema does not have, more than one reference deep, or a property or field the caller may not read) SHALL be refused with HTTP 400 naming the key, never ignored (issue #3676).
+
+#### Scenario: documents ordered by the title of the document they link
+
+- **GIVEN** `zaakinformatieobject` rows whose `informatieobject` references documents with a `title`
+- **WHEN** a client lists them with `_order[informatieobject.title]=asc` and then `=desc`
+- **THEN** the second answer is the first one reversed
+
+#### Scenario: an order the query cannot follow is refused
+
+- **GIVEN** a schema whose property `titel` is a plain string
+- **WHEN** a client lists with `_order[titel.foo]=asc`
+- **THEN** the response is HTTP 400 naming `_order[titel.foo]`
+
+### Requirement: Facets of a content search count both arms
+
+With `_content_search`, the facets SHALL describe every object the search returns: the objects the metadata query matches and the objects that match only through their attachment text (the chunk arm). The chunk-only objects SHALL be faceted under the same filters, read rights and organisation scope as the list, and their counts added to the metadata facets; the two sets are disjoint, so no object is counted twice (issue #4039).
+
+#### Scenario: an attachment-only hit appears in the schema facet
+
+- **GIVEN** a publication whose metadata does not contain `Klimaatakkoord` but whose attachment text does
+- **WHEN** a client searches `_search=Klimaatakkoord&_content_search=true&_facets[@self][schema][type]=terms`
+- **THEN** the publication is in the results and its schema's bucket counts it
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\FacetBucketSumTest::testAChunkOnlyHitIsCountedInTheSchemaFacet
+
+### Requirement: A list query takes a condition group
+
+The list API SHALL accept a reserved parameter `_where` holding a condition
+group: `{"type": "AND" | "OR", "children": [...]}`, where each child is a
+group or a leaf `{"field", "operator", "value"}`. A leaf SHALL mean exactly
+what the flat filter on the same property and operator means. The group
+SHALL be ANDed with the flat filters, RBAC and organisation scoping, and
+paging, the total, the count and facets SHALL be computed on the same
+condition. PHP callers SHALL pass the same tree through
+`searchObjectsPaginated()`, `countSearchObjects()` and `findAll()`.
+
+#### Scenario: one property, or one of two others
+
+- **GIVEN** clients with `place` "Zuiddrecht" and `industry` "horeca" (4), "detailhandel" (3) or "bouw" (5), and 6 horeca clients in another place
+- **WHEN** a caller lists them with `_where` = AND(place eq Zuiddrecht, OR(industry in [horeca], industry in [detailhandel]))
+- **THEN** the 7 Zuiddrecht clients in horeca or detailhandel are returned
+- **AND** the total is 7
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapper\MagicSearchHandlerConditionGroupTest::testOnARealTableTheTreeReturnsTheSevenZuiddrechtClients
+
+#### Scenario: a group cannot widen what the caller may see
+
+- **GIVEN** a user whose organisation scope admits only organisation A
+- **WHEN** the user lists with `_where` = OR(place eq Zuiddrecht, place isnull true)
+- **THEN** only objects of organisation A are returned
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicSearchHandlerConditionGroupScopeTest.php::testTheTreeIsANarrowingConditionBesideTheScope (phpunit)
+
+#### Scenario: the count and a facet agree with the list
+
+- **GIVEN** the tree of the first scenario
+- **WHEN** the caller asks the count and the `industry` facet with the same `_where`
+- **THEN** the count is 7 and the facet holds horeca 4 and detailhandel 3
+- @e2e exclude a query contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\MagicMapper\MagicFacetConditionGroupAgreementTest::testTheCountAndTheIndustryFacetAgreeWithTheList (on a real SQLite table the facet's conditions give the list 7 rows, the count 7 and the facet horeca 4 and detailhandel 3) and ::testTheFacetKeepsTheConditionGroupOfTheList (the facet request keeps the list's `_where`)
+
+### Requirement: A condition group OpenRegister cannot answer is refused
+
+The list API SHALL answer 400 with the error and the path of the failing node
+when `_where` is not a valid group, a group is empty, a type is not `AND` or
+`OR`, a leaf names an undeclared or encrypted property, an operator is
+unknown, the tree is deeper than 5 groups or holds more than 200 leaves, or
+the schema's search backend does not support condition groups. It SHALL NOT
+return an empty list or an unfiltered list in those cases.
+
+#### Scenario: an unknown property
+
+- **WHEN** a caller sends `_where` = AND(place eq Zuiddrecht, OR(branche eq horeca)) and the schema declares no `branche`
+- **THEN** the answer is 400 with path `$.children[1].children[0]`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapper\MagicSearchHandlerConditionGroupTest::testALeafTheSchemaCannotAnswerIsRefusedWithItsPathOnBothPaths and Middleware\ConditionGroupMiddlewareTest::testARefusedTreeAnswers400WithItsPath
+
+#### Scenario: a backend without support
+
+- **GIVEN** a schema searched through Solr
+- **WHEN** a caller sends any `_where`
+- **THEN** the answer is 400 saying the backend does not support condition groups
+
+### Requirement: A property can ask for an index without being a facet
+
+A schema property MAY declare `indexed: true`. The system SHALL create a btree index on
+the property's magic-table column when the table is created or synced, and SHALL drop
+a convention-named index on sync when no property flag (`indexed`, `facetable` or a
+relation) asks for it any more. A hand-made index MUST NOT be dropped.
+
+#### Scenario: A functional administrator indexes a date for sorting
+
+- **GIVEN** a functional administrator editing the property `registratiedatum` of the schema `zaken`
+- **WHEN** they switch on Index for filtering and sorting, save, and run the table sync
+- **THEN** `GET /api/schemas/{id}/indexes` lists an index on `registratiedatum` asked for by `indexed`
+- **AND** `registratiedatum` does not appear in the facet response
+
+#### Scenario: Switching the index off removes it
+
+- **GIVEN** the indexed property `registratiedatum` that is not facetable and not a relation
+- **WHEN** the administrator switches the index off and runs the table sync
+- **THEN** the index list no longer shows that index
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicMapperIndexedPropertyTest.php::testSwitchingTheIndexOffDropsItAndLeavesTheRest (phpunit)
+
+### Requirement: The property editor offers both index kinds
+
+The property editor SHALL show a switch for `indexed` and a switch for `searchable`
+beside Facetable. The `searchable` switch MUST be disabled, with the reason shown, when
+the instance cannot build a trigram index.
+
+#### Scenario: The text index switch explains itself on MariaDB
+
+- **GIVEN** an instance running on MariaDB
+- **WHEN** an administrator opens the property editor
+- **THEN** Index for text search is disabled and says it needs PostgreSQL with pg_trgm
+
+### Requirement: A list filter can match a value or no value in one query
+
+The list API SHALL accept the comparison operator `inOrEmpty` on a property,
+as `?<property>_inOrEmpty[]=<value>` or `<property>[inOrEmpty][]=<value>`, and
+SHALL return the objects whose property equals one of the values or is null,
+missing, an empty string or an empty array. Paging, totals and facets SHALL be
+computed on the same condition.
+
+#### Scenario: a game master sees one world plus the shared objects
+
+- **GIVEN** a game master in larpinq, and 12 characters with `setting` "Aldoria", 5 with `setting` "Norheim" and 3 with no `setting`
+- **WHEN** larpinq lists `GET /api/objects/larpinq/character?setting_inOrEmpty[]=<Aldoria uuid>&_limit=10`
+- **THEN** the first page holds 10 characters from Aldoria or with no setting, none from Norheim
+- **AND** the total is 15
+- @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+
+#### Scenario: the operator works on a list property
+
+- **GIVEN** items whose `settings` is an array, one with `["Aldoria"]`, one with `[]` and one with `["Norheim"]`
+- **WHEN** the list is filtered with `settings_inOrEmpty[]=<Aldoria uuid>`
+- **THEN** the first two items are returned
+- @e2e exclude covered by tests/Unit/Db/MagicSearchHandlerInOrEmptyTest.php::testAnArrayColumnUsesItsOwnAnyOfMatchInsideTheGroup (phpunit; an array column matches the value through its any-of match, OR null / '' / '[]')
+
+### Requirement: A @self filter can name a field inside the archival metadata
+A `@self` filter key MUST be able to name a field inside the `retention` or `tmlo` metadata block with a dotted key (`retention.archiefactiedatum`). It MUST take the operator vocabulary of a filter inside an object property and MUST be applied identically on the QueryBuilder path and the raw UNION path. A dotted key into any other metadata column MUST still be refused as an unknown metadata field. (REQ-SFR-001)
+
+#### Scenario: Dossiers past their archive action date
+- **GIVEN** objects whose `retention.archiefactiedatum` is 2026-03-31 and 2027-03-31
+- **WHEN** the caller filters with `@self[retention.archiefactiedatum][lt]=2026-11-24`
+- **THEN** only the object dated 2026-03-31 MUST be returned
+- @e2e exclude covered by tests/Unit/Db/MagicSearchHandlerMetadataJsonPathTest.php::testAnLtOnTheArchiveActionDateComparesTheTextAtThePathOnPostgres and tests/Unit/Db/MagicSearchHandlerMetadataJsonPathTest.php::testTheUnionPathWritesTheSameCondition (phpunit; @self[retention.archiefactiedatum][lt] compares the date at that path)
+
+#### Scenario: Retention not resolved
+- **GIVEN** an object whose `retention` holds no `archiefnominatie`
+- **WHEN** the caller filters with `@self[retention.archiefnominatie][isnull]=true`
+- **THEN** that object MUST be returned
+- @e2e exclude covered by tests/Unit/Db/MagicSearchHandlerMetadataJsonPathTest.php::testIsNullAsksForAnUnresolvedValue (phpunit; @self[retention.archiefnominatie][isnull]=true becomes IS NULL at that path)
+
+#### Scenario: A path into an access column is refused
+- **WHEN** the caller filters with `@self[authorization.read]=x`
+- **THEN** the filter MUST be refused as an unknown metadata field, never evaluated
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicSearchHandlerMetadataJsonPathTest::testAPathIntoAnAccessColumnIsStillRefused
+
+### Requirement: The records table sorts by a column and shows the columns the user picks (REQ-RAT-002)
+
+The records page SHALL show the objects of the selected register and schema in a table with one column per chosen property and the metadata columns. Clicking a column header SHALL sort the list on that column server-side, a second click SHALL reverse the order, and the sort SHALL survive paging. The sidebar SHALL let the user choose which properties and metadata fields are columns, and the choice SHALL be kept for that schema when the user comes back.
+
+#### Scenario: A user sorts on a column
+- **GIVEN** the records page for schema `melding` with more than one page of objects
+- **WHEN** the user clicks the `aangemaakt` header twice
+- **THEN** the list is sorted on `aangemaakt` descending
+- **AND** the second page continues in the same order
+
+#### Scenario: A user picks the columns
+- **GIVEN** the records page for schema `melding`
+- **WHEN** the user turns on `prioriteit` and turns off `omschrijving` in the sidebar
+- **THEN** the table shows a `prioriteit` column and no `omschrijving` column
+- **AND** the choice is still there after reloading the page
+
+### Requirement: Object search ignores accents where the database supports it
+
+When accent-insensitive search is enabled, object search SHALL match a term
+regardless of accents as well as case, on PostgreSQL through the `unaccent`
+extension and on MariaDB and MySQL through an accent-insensitive collation.
+This SHALL apply to the plain search, to every leaf of a boolean search, to
+fuzzy matching and to the search condition behind facet counts, so a facet
+count equals the number of results it stands for.
+
+#### Scenario: a reader finds an accented name without typing the accent
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+
+- **GIVEN** a decision object titled "Reünie oud-raadsleden" and a location object named "Café de Flore"
+- **WHEN** a council clerk calls `GET /api/objects/{register}/{schema}?_search=reunie` and `?_search=cafe`
+- **THEN** the first response contains the decision and the second contains the location
+
+#### Scenario: the facet count matches the results
+
+- **GIVEN** three objects with `Café` in their name and a facet on their status
+- **WHEN** the clerk searches `cafe` with that facet
+- **THEN** the facet buckets add up to the three results returned
+
+### Requirement: Accent folding is visible to administrators and can be bypassed
+
+The search settings SHALL report whether accent-insensitive search is enabled
+and available, with the reason when it is not. It SHALL be enabled by default
+where available. Enabling it where it is unavailable SHALL be refused naming
+the reason. A caller SHALL be able to request an exact comparison for one
+search with `_accents=exact`.
+
+#### Scenario: an administrator sees that the extension is missing
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+
+- **GIVEN** a PostgreSQL instance where the `unaccent` extension could not be created
+- **WHEN** an administrator calls `GET /api/settings/search-backend`
+- **THEN** `accentInsensitive.available` is false and `reason` names the extension
+- **AND** `PATCH /api/settings/search-backend` with `accentInsensitive: true` answers 400 naming the same reason
+
+#### Scenario: an integration asks for an exact match
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+
+- **GIVEN** accent-insensitive search enabled and an object named "Café de Flore"
+- **WHEN** an integration calls `GET /api/objects/{register}/{schema}?_search=cafe&_accents=exact`
+- **THEN** the object is not in the results
+
+### Requirement: Schema properties MAY opt into indexed fuzzy/substring search via a `searchable` flag
+
+The system MUST recognise a `searchable: true` boolean on schema string properties, structurally identical in shape to the existing `facetable` flag. When present, and when the platform is PostgreSQL with the `pg_trgm` extension available, the system MUST create a `pg_trgm` GIN index on that property's magic-table column (`CREATE INDEX IF NOT EXISTS {table}_{column}_trgm_idx ON {table} USING GIN ({column} gin_trgm_ops)`) at table-creation time, and MUST retrofit the index when an existing table's schema is synced to add the flag. Index creation MUST be tolerant of failure (index already exists, or the column's type is incompatible with `gin_trgm_ops`) — a failure MUST be logged and MUST NOT abort table creation/sync. On non-PostgreSQL platforms, or when `pg_trgm` is unavailable, the flag MUST be silently accepted (no index, no error) — schema definitions remain portable across database platforms.
+
+#### Scenario: Property marked searchable gets a trgm index at table creation
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+- **GIVEN** a schema property `title` (type `string`) has `"searchable": true`
+- **AND** the platform is PostgreSQL with `pg_trgm` installed
+- **WHEN** `MagicMapper::createTableForRegisterSchema()` runs for that schema
+- **THEN** a GIN index `{table}_title_trgm_idx` MUST be created on the `title` column using `gin_trgm_ops`
+
+#### Scenario: Existing table retrofits the index when the flag is added later
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+- **GIVEN** a magic table already exists for a schema without `searchable` on `title`
+- **AND** the schema is updated to add `"searchable": true` to `title`
+- **WHEN** `MagicTableHandler::syncTableForRegisterSchema()` runs
+- **THEN** the `{table}_title_trgm_idx` GIN index MUST be created on the existing table (mirroring how a newly-added `facetable` property gets its btree index retrofitted)
+
+#### Scenario: searchable on a non-string property degrades without failing the sync
+- **GIVEN** a schema property `amount` (type `number`) is incorrectly marked `"searchable": true`
+- **WHEN** the table-creation/sync index-creation loop reaches that property
+- **THEN** the `CREATE INDEX ... USING GIN (amount gin_trgm_ops)` attempt MUST be wrapped in a try/catch
+- **AND** a failure MUST be logged as a warning, not thrown
+- **AND** the rest of the table creation/sync MUST complete successfully
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicMapperSearchableIndexTest.php::testSearchableNonStringLogsWarningAndDoesNotAbort (phpunit)
+
+#### Scenario: searchable flag is a portable no-op on MariaDB/SQLite
+- **GIVEN** a schema property has `"searchable": true` and the active platform is MariaDB
+- **WHEN** the magic table is created
+- **THEN** no trgm index MUST be created (the `gin_trgm_ops` operator class doesn't exist on MariaDB)
+- **AND** table creation MUST succeed without error
+- **AND** `_search` over that property MUST continue to work via the existing `ILIKE`/`CAST` path already used on non-Postgres platforms
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicMapperSearchableIndexTest.php::testSearchableIsNoOpOnMariaDb and tests/Unit/Db/MagicMapper/SearchLeafNullSafeMatchTest.php::testMysqlPlainMatchCastsTheBareColumn (phpunit)
+
+### Requirement: The object query filters on values a record used to hold (REQ-SHD-001)
+
+The object query SHALL accept predicates over a property's past values: that
+the property ever held a given value, that it ever held one of a set, and
+that it changed within a period. The predicates SHALL be combinable with the
+current-state filters of the same query, SHALL be paged and sorted like any
+other result, and SHALL be compiled into the same access-filtered query, so
+no record the caller may not read is matched, counted or facetted. A
+predicate naming a property with no recorded history SHALL be refused,
+naming the property, rather than returning an empty result.
+
+#### Scenario: every case that ever went to bezwaar
+
+- **GIVEN** three cases, one of which passed through `bezwaar` and is now `afgehandeld`
+- **WHEN** the list is filtered on `status` having ever been `bezwaar`
+- **THEN** that case is returned and the other two are not
+
+#### Scenario: the history filter combines with a current filter
+
+- **GIVEN** the same cases
+- **WHEN** the list is filtered on `status` having ever been `bezwaar` and being `afgehandeld` now
+- **THEN** only cases meeting both are returned
+
+#### Scenario: a record the caller may not read is not matched
+
+- **GIVEN** a case the caller has no read access to that was once in the filtered state
+- **WHEN** the caller runs the history filter
+- **THEN** the case is absent from the result and from the count
+- @e2e exclude the history filter only hands candidate ids to the ordinary access-filtered search, with no screen of its own; covered by tests/Unit/Service/Object/QueryHandlerPaginatedDatabaseTest.php::testThePaginatedSearchAnswersAsRecorded (case "history narrows to some": the narrowed ids go into the one searchObjectsPaginated call that pages and counts, with RBAC on; mutation: turning RBAC off when history narrows turns it red) and tests/Unit/Service/Search/HistoryNarrowingIntersectionTest.php::testTheExistingIdSetIsNarrowedAndNeverWidened (history only removes ids) (phpunit)
+
+#### Scenario: a property with no history is refused, not silently empty
+
+- **GIVEN** a property whose history is not projected
+- **WHEN** a history predicate names it
+- **THEN** the query is refused naming the property
+- @e2e exclude covered by tests/Unit/Service/Search/HistoryPredicateTest.php::testAnUnprojectedPropertyIsRefusedByName and tests/Unit/Controller/ObjectsControllerSmallUnitsGoldenTest.php::testHistoryRefusalMatchesTheRecording (phpunit)
+
+### Requirement: The history predicate reads an indexed projection, not the trail (REQ-SHD-002)
+
+The past values a predicate reads SHALL come from a derived, indexed
+projection carrying the object, the property, the value, the moment it was
+entered and the moment it was left. The projection SHALL be rebuildable from
+the recorded transitions, resumable and bounded, and SHALL be pruned on the
+same retention as the records it derives from. A history query SHALL NOT
+scan the audit trail.
+
+#### Scenario: a rebuild reproduces the same answers
+
+- **GIVEN** a populated projection and the transitions it was derived from
+- **WHEN** the projection is dropped and rebuilt
+- **THEN** the same history filter returns the same records
+- @e2e exclude projection rebuild with no screen of its own; asserted by phpunit:Service\History\StateHistoryRebuildTest::testRebuildingReplacesTheLineRatherThanAddingToIt and phpunit:Service\History\StateHistoryRebuildTest::testTheLineCoversEveryStateTheObjectHeld
+
+#### Scenario: a rebuild resumes where it stopped
+
+- **GIVEN** a rebuild interrupted part-way
+- **WHEN** it is started again
+- **THEN** it continues from its cursor rather than starting over
+- @e2e exclude {background job, covered by unit tests}
+
+### Requirement: An administrator maintains synonyms and stopwords per language (REQ-SHD-003)
+
+The system SHALL hold synonym groups and stopwords as administered records,
+per language, editable through an admin surface and readable through the
+objects API. A search term SHALL be expanded with the members of every
+matching synonym group of the active language before the query runs, and
+declared stopwords SHALL be dropped from the term. A change to the
+dictionary SHALL take effect on the next query, with no index rebuild.
+
+#### Scenario: a citizen's word finds the municipality's record
+
+- **GIVEN** a synonym group holding `omgevingsvergunning` and `bouwvergunning` for Dutch
+- **WHEN** a citizen searches for `bouwvergunning`
+- **THEN** records holding `omgevingsvergunning` are returned
+- @e2e exclude covered by tests/Unit/Service/Search/SearchDictionaryTest.php::testATaughtWordIsSearchedAlongsideItsGroup (phpunit; omgevingsvergunning is searched as (omgevingsvergunning OR bouwvergunning OR bouwaanvraag)) and tests/Unit/Service/Object/QueryHandlerContentSearchTest.php::testTheDictionaryExpansionReachesTheChunkArm (phpunit; the expanded term is what the search runs)
+
+#### Scenario: an edit takes effect at once
+
+- **GIVEN** a search that returns nothing for a term
+- **WHEN** an administrator adds that term to a synonym group and the search is repeated
+- **THEN** the results include the group's other members
+- @e2e exclude covered by tests/Unit/Service/Search/SearchDictionaryProviderTest.php::testAnEditTakesEffectOnTheNextRequest (phpunit; the dictionary is read once per request and kept nowhere longer, so an edit is searched with on the next request)
+
+#### Scenario: the dictionary is per language
+
+- **GIVEN** a group declared for Dutch only
+- **WHEN** the same term is searched with English as the active language
+- **THEN** the expansion does not apply
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Search\SearchDictionaryProviderTest::testALanguageWithNoLabelsAnswersAnEmptyDictionary
+
+### Requirement: Expansion is bounded, reported, and never empties a query (REQ-SHD-004)
+
+Term expansion SHALL be bounded by an administered cap per group and per
+query, and a query that would exceed the cap SHALL be expanded up to it and
+reported as capped. The response SHALL name the terms the query was expanded
+to. When removing stopwords would leave no term at all, the original term
+SHALL be used unchanged.
+
+#### Scenario: the search says what it searched for
+
+- **GIVEN** an expanded query
+- **WHEN** the response is read
+- **THEN** it names the terms the query was expanded to
+- @e2e exclude covered by tests/Unit/Service/Object/SearchResponseReportsTest.php::testSearchReportsOnlyWhatShapedTheSearch (phpunit; an expanded search reports its dictionary expansion under @self) and tests/Unit/Service/Search/SearchDictionaryTest.php::testTheReportNamesTheOriginalAndWhatWasAdded (phpunit; original, searched, added, removedStopwords)
+
+#### Scenario: a large group is capped and says so
+
+- **GIVEN** a synonym group larger than the administered cap
+- **WHEN** a query matching it runs
+- **THEN** the expansion stops at the cap and the response reports it as capped
+- @e2e exclude covered by tests/Unit/Service/Search/SearchDictionaryTest.php::testAWordCutByThePerGroupCapIsReportedAsCapped (phpunit; the capped word is listed under `capped` in the dictionary report) and tests/Unit/Service/Search/SearchDictionaryTest.php::testAWordCutByThePerQueryCapIsReportedAsCapped (phpunit)
+
+#### Scenario: a query of only stopwords still searches
+
+- **GIVEN** a query consisting entirely of declared stopwords
+- **WHEN** it runs
+- **THEN** the original term is searched rather than an empty one
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Search\SearchDictionaryTest::testATermOfOnlyStopwordsFallsBackToWhatWasTyped and Service\Search\DictionaryExpansionTest::testAllStopwordTermKeepsTheOriginalAndSaysWhy
+
+### Requirement: The search term accepts boolean operators and wildcards (REQ-SQF-002)
+
+The full-text term SHALL accept `AND`, `OR` and `NOT`, grouping with
+brackets, a quoted phrase, and a leading or trailing `*` as a wildcard. A
+term the parser cannot read SHALL be refused with a message naming the
+position of the fault. A malformed term SHALL NOT be evaluated as a
+literal string.
+
+#### Scenario: a caseworker excludes a word
+
+- **GIVEN** objects matching `dakkapel`, some of which also match `geweigerd`
+- **WHEN** the term `dakkapel AND NOT geweigerd` is searched
+- **THEN** only the objects that do not match `geweigerd` are returned
+
+#### Scenario: a wildcard matches a stem
+
+- **GIVEN** objects holding `vergunning` and `vergunningaanvraag`
+- **WHEN** the term `vergunning*` is searched
+- **THEN** both are returned
+
+#### Scenario: an unbalanced bracket is refused
+
+- **GIVEN** the term `dakkapel AND (geweigerd`
+- **WHEN** it is searched
+- **THEN** the response is a refusal naming the position of the fault, and holds no results
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\ObjectsControllerSearchRefusalTest::testAnUnbalancedBracketIsRefusedWithThePosition
+
+### Requirement: A property declares its match type and its input control (REQ-SQF-003)
+
+A property MAY declare a match type of `exact`, `prefix`, `range`, `fuzzy`
+or `fulltext`, and the input control a list surface should render for it.
+Search SHALL apply the declared match type. A property that declares none
+SHALL keep the type auto-detected from its property definition. An unknown
+match type SHALL be refused at schema save, naming the property.
+
+#### Scenario: a date property offers a range
+
+- **GIVEN** a date property declaring the match type `range`
+- **WHEN** the list surface reads the searchable fields
+- **THEN** it is told to render a range control for that property
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Search\Service\Search\PropertySearchProfileTest::testADatePropertyDeclaringRangeOffersARangeControl
+
+#### Scenario: an identifier matches exactly
+
+- **GIVEN** a property declaring `exact` and an object with `Z-2026-0044`
+- **WHEN** `Z-2026` is searched against that property
+- **THEN** the object is not returned
+- @e2e exclude search grammar with no screen of its own, asserted on the SQL both search paths generate; asserted by phpunit:Db\MagicSearchHandlerBooleanTermTest::testAnExactPropertyComparesTheWholeValue and Db\MagicSearchHandlerBooleanTermTest::testAnExactPropertyComparesTheWholeValueOnAPlainTerm
+
+#### Scenario: an undeclared property behaves as today
+
+- **GIVEN** a property that declares no match type
+- **WHEN** it is searched
+- **THEN** the auto-detected type is applied, unchanged from before this change
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Search\Service\Search\PropertySearchProfileTest::testAnUndeclaredPropertyGetsTheAutoDetectedType and phpunit:Search\Service\Search\PropertySearchProfileTest::testAnUndeclaredPropertyTakesPartExactlyAsItDidBefore
+
+### Requirement: The index is rebuilt, snapshotted and restored under administration (REQ-SQF-004)
+
+An administrator SHALL be able to rebuild the search index, take a
+snapshot of it and restore a snapshot. A rebuild SHALL report progress and
+SHALL keep the current index answering queries until the new one is
+complete, at which point it is swapped. A failed rebuild SHALL leave the
+current index in place and SHALL name the failure.
+
+#### Scenario: search keeps answering during a rebuild
+
+- **GIVEN** a rebuild running over a register with objects
+- **WHEN** a user searches while it runs
+- **THEN** results are returned from the index in use before the rebuild started
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Search\Service\Search\SearchIndexMaintenanceTest::testARebuildBuildsBesideTheIndexInUse (REINDEX CONCURRENTLY, nothing dropped)
+
+#### Scenario: a failed rebuild changes nothing
+
+- **GIVEN** a rebuild that fails halfway
+- **WHEN** the administrator reads the operations console
+- **THEN** the failure is named and search still answers from the previous index
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Search\Service\Search\SearchIndexMaintenanceTest::testAFailedRebuildNamesTheFailureAndChangesNothingElse
+
+### Requirement: A query resolves field names through the property's own label (REQ-SQF-005)
+
+A field name typed in a query SHALL resolve through the property's label
+in the active language as well as through its technical name. A property
+with no label in that language SHALL resolve by its technical name only,
+and a name that resolves to more than one property SHALL be refused,
+naming both.
+
+#### Scenario: a Dutch field name finds the property
+
+- **GIVEN** a property `assignee` labelled `behandelaar` in Dutch
+- **WHEN** a user with Dutch active searches `behandelaar:me`
+- **THEN** the filter is applied to `assignee`
+
+#### Scenario: an ambiguous name is refused
+
+- **GIVEN** two properties sharing one label in the active language
+- **WHEN** that label is used as a field name
+- **THEN** the query is refused, naming both properties
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Search\SearchFieldTermsTest::testAnAmbiguousNameIsRefusedNamingBothProperties
+
+#### Scenario: a field term is a filter and combines by AND only
+
+- **GIVEN** a property `assignee` labelled `behandelaar` in Dutch
+- **WHEN** a user with Dutch active searches `behandelaar:me OR dakkapel`
+- **THEN** the query is refused with the position of the field term
+- **AND** `behandelaar:me dakkapel` filters `assignee` on the caller and searches `dakkapel` in the rest
+
+#### Scenario: a word with a colon that names no property stays a word
+
+- **GIVEN** no property is named `https` in any language
+- **WHEN** a user searches `https://example.org`
+- **THEN** the term is searched as the words it always was
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Search\SearchFieldTermsTest::testAColonWordThatNamesNoPropertyStaysAWord
+
+### Requirement: The register is reconciled against its search index on a schedule (REQ-SQF-006)
+
+The consistency check SHALL include five index probes: `index-file-missing` (a file in extraction scope with no chunks and no recorded skip status), `index-chunk-orphaned` (a chunk whose source file or object no longer exists), `index-chunk-stale` (a chunk older than its source's last modification), `index-embedding-missing` (a chunk without an embedding while vectorisation is enabled) and `index-embedding-orphaned` (an embedding whose chunk is gone). A daily background job SHALL run them and store the report with its run time. The operations console SHALL show each probe's count, up to 20 sample ids and the last run, and SHALL offer the repair: queue extraction for missing and stale, delete orphans. Probes SHALL be read-only.
+
+#### Scenario: an administrator sees what the index is missing
+- **GIVEN** three files in extraction scope that never got chunks and two chunks whose file was deleted
+- **WHEN** the nightly reconciliation has run and an administrator opens the operations console
+- **THEN** it shows three missing files and two orphaned chunks with their ids and the time of the run
+
+#### Scenario: repairing missing files queues their extraction
+
+- **GIVEN** the report above
+- **WHEN** the administrator repairs the missing-file probe
+- **THEN** an extraction job is queued for each of the three files and nothing else changes
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Operations\IndexReconciliationTest::testRepairQueuesExtractionForMissingFiles
+
+#### Scenario: the check writes nothing
+
+- **GIVEN** the five probes
+- **WHEN** they run
+- **THEN** no table they inspect is written
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Operations\IndexReconciliationTest::testEveryIndexProbeIsARead
+
+### Requirement: An administrator reindexes a selection and watches it run (REQ-SQF-007)
+
+`POST /api/operations/reindex` SHALL be administrator only and SHALL accept exactly one selection: a register and schema, a register and schema with object list filters, or a list of object ids. It SHALL resolve the selection, refuse more than 50,000 objects with 400, and queue one recorded run that re-extracts each object's text chunks and each attached file's text and embeddings. The run SHALL appear in `GET /api/operations/runs` with `processed`, `total`, `failed` and the failed ids with reasons, updated at least every 100 objects while it runs, and the operations console SHALL show it live.
+
+#### Scenario: an administrator reindexes one request's documents
+- **GIVEN** 240 publications of one Woo request selected by the filter `wooVerzoek=2026-118`
+- **WHEN** an administrator starts a reindex of that selection from the operations console
+- **THEN** a run appears with total 240, its processed count rises while it runs, and it ends with processed 240 and the failures named
+
+#### Scenario: a selection too large is refused
+
+- **GIVEN** a selection resolving to 60,000 objects
+- **WHEN** it is posted
+- **THEN** the response is 400 naming the whole-index rebuild
+- @e2e exclude the refusal is the reindex endpoint's 400 answer, staged with more than 50,000 objects only in a unit test; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Operations\ReindexSelectionTest::testMoreThanFiftyThousandIsRefused and OCA\OpenRegister\Tests\Unit\Controller\ReindexSelectionControllerTest::testARefusedSelectionAnswers400WithItsSentence
+
+### Requirement: On PostgreSQL search matches Dutch inflected forms (REQ-SDL-001)
+
+On PostgreSQL, `_search` SHALL match an object when the existing case-insensitive substring match holds or the stemmed match `to_tsvector(<config>, <expression>) @@ plainto_tsquery(<config>, :term)` holds, with `<config>` the setting `search.textSearchConfig` (default `dutch`). On MySQL and MariaDB behaviour SHALL be unchanged.
+
+#### Scenario: the stemmed match covers the object's text and the chunk text
+<!-- @e2e exclude Covered by PHPUnit MagicSearchDutchTest, ChunkDutchSearchTest and MagicMapperDutchIndexTest. -->
+
+- **GIVEN** an instance on PostgreSQL
+- **WHEN** `_search` or `ChunkMapper::searchByKeyword()` runs
+- **THEN** `<expression>` covers `_name`, `_description`, `_summary` and the schema's string properties, the chunk search adds the same arm over `text_content`, and each magic table and the chunk table has a functional GIN index matching the expression
+
+#### Scenario: an unknown text search configuration is refused
+
+- **GIVEN** an administrator saving `search.textSearchConfig`
+- **WHEN** the value is not listed in `pg_ts_config`
+- **THEN** the setting is refused
+- @e2e exclude covered by tests/Unit/Service/Settings/SearchConfigSettingTest.php::testAnUnknownConfigurationIsRefused (phpunit)
+
+#### Scenario: PostgreSQL reports its configuration
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+
+- **GIVEN** an instance on PostgreSQL
+- **WHEN** a client reads the capabilities or `GET /api/settings/search`
+- **THEN** `stemming` is the configuration in use
+
+#### Scenario: an inflected form finds its base form
+- **GIVEN** on PostgreSQL a publication titled `Omgevingsvergunning bouwen Dorpsstraat`
+- **WHEN** a visitor searches for `omgevingsvergunningen`
+- **THEN** the publication is in the results
+- @e2e exclude {query semantics with no screen of their own; run against a live PostgreSQL table, in CI on the pgsql PHPUnit job's own database (tests/Unit/Support/LiveDatabaseDsn.php); asserted by phpunit:Db\MagicSearchDutchTest::testAnInflectedFormFindsItsBase}
+
+#### Scenario: a document's text is found by an inflected form
+- @e2e exclude chunk SQL with no screen of its own; asserted by phpunit:Db\ChunkDutchSearchTest::testTheStemmedArmIsOredWithTheSimpleOneAndRankedByTheBetterOfBoth, and against a real PostgreSQL by phpunit:Db\ChunkDutchSearchTest::testAnInflectedFormFindsChunkText when OPENREGISTER_TEST_PGSQL_DSN is set
+
+- **GIVEN** a file whose text contains `besluit` and not `besluiten`
+- **WHEN** `searchByKeyword('besluiten')` runs on PostgreSQL
+- **THEN** the file's chunk is returned
+
+#### Scenario: MySQL says it does not stem
+
+- **GIVEN** an instance on MariaDB
+- **WHEN** a client reads the capabilities
+- **THEN** `stemming` is `false`, and `_search` behaves as before this change
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Capabilities\SearchCapabilityTest::testMariaDbReportsNoStemming and Db\MagicSearchDutchTest::testMysqlSqlIsUnchanged
+
+### Requirement: A result shows the passage that matched, only from what the reader may see (REQ-SDL-002)
+
+With `_snippet=true`, each result row SHALL carry `@self.snippet` `{source: "property"|"content", property?, fileId?, text}` with the matched terms marked by `<mark>`, at most 300 characters, HTML-escaped apart from the marks, and only from text the reader may see.
+
+#### Scenario: a property hit quotes that property
+
+- **GIVEN** a row found through a property value
+- **WHEN** `_snippet=true` is passed
+- **THEN** the text comes from that property's value, never from a property declared write-only or encrypted
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Search\SnippetSafetyTest::testAPropertyHitIsQuoted and phpunit:Service\Search\SnippetSafetyTest::testAWriteOnlyPropertyIsNeverQuoted
+
+#### Scenario: a content hit quotes only a clean, published, readable anonymised copy
+
+- **GIVEN** a row found through a file's text
+- **WHEN** `_snippet=true` is passed
+- **THEN** the text comes only from a chunk of an anonymised copy whose stored verification verdict is `clean`, which is published and which the caller can read, and any other content hit carries no snippet
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Search\SnippetSafetyTest::testAPublishedCleanCopyIsQuotedWithTheTermMarked and phpunit:Service\Search\SnippetSafetyTest::testAnUnpublishedCopyHasNoSnippet and phpunit:Service\Search\SnippetSafetyTest::testALeakingVerdictHasNoSnippet and phpunit:Service\Search\SnippetSafetyTest::testWithoutAVerdictNoContentSnippet and phpunit:Service\Search\SnippetSafetyTest::testAContentHitOnAnOriginalHasNoSnippet
+
+#### Scenario: the passage window
+- @e2e exclude snippet text built server-side; asserted by phpunit:Service\Search\StemmedPassageTest::testASubstringMatchKeepsTheWindowAndNeverAsksTheHeadline and phpunit:Service\Search\StemmedPassageTest::testAStemOnlyMatchIsMarkedByTheHeadline
+
+- **GIVEN** a term that matches
+- **WHEN** the passage is built
+- **THEN** it is a window around the first substring match, which also marks a term inside a compound the stemmer does not split, and on PostgreSQL, when only the stemmer matches, it is produced by `ts_headline` with the search configuration
+
+#### Scenario: a visitor sees why a document matched
+- **GIVEN** a public publication whose published anonymised attachment contains `de aanvraag voor de omgevingsvergunning is afgewezen` with a clean verdict
+- **WHEN** a client searches `_content_search=true&_snippet=true&_search=vergunning`
+- **THEN** the row carries a content snippet from the anonymised copy with `omgevingsvergunning` marked
+
+#### Scenario: the original's text never appears
+
+- **GIVEN** an original file holding a redacted name and its anonymised copy
+- **WHEN** a search for that name matches the original's chunk
+- **THEN** the row carries no snippet
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Search\SnippetSafetyTest::testAContentHitOnAnOriginalHasNoSnippet
+
+#### Scenario: an unpublished or unverified copy gives no snippet
+
+- **GIVEN** an anonymised copy that is not published, or whose verdict is `leaking` or `unverifiable`
+- **WHEN** its chunk matches
+- **THEN** the row carries no snippet
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Search\SnippetSafetyTest::testAnUnpublishedCopyHasNoSnippet
+
+#### Scenario: a write-only property is never quoted
+
+- **GIVEN** a schema with a write-only property `bsn` that matches the search
+- **WHEN** `_snippet=true` is passed
+- **THEN** no snippet quotes `bsn`
+- @e2e exclude covered by tests/Unit/Service/Search/SnippetSafetyTest.php::testAWriteOnlyPropertyIsNeverQuoted (phpunit)
+
+### Requirement: Ordering on a string property ignores letter case on every supported database (REQ-CIO-001)
+
+When `_order` names a property whose schema type is `string` (or the metadata fields `@self.name`, `@self.summary`), the query SHALL order by the lower-cased value, then by the raw value in the same direction, then by `_id` ascending. This SHALL hold on PostgreSQL and on MySQL/MariaDB with the same result for the same data. Properties of other types SHALL keep native ordering. On PostgreSQL every string column that has an index SHALL also have a `lower()` expression index.
+
+#### Scenario: mixed case sorts as a reader expects
+- **GIVEN** publications titled "Zienswijze", "aanvraag" and "Besluit"
+- **WHEN** a reader lists them ordered by title ascending
+- **THEN** the order is "aanvraag", "Besluit", "Zienswijze"
+
+#### Scenario: the same order on MariaDB
+
+- **GIVEN** the same three records on MariaDB
+- **WHEN** they are ordered by title ascending
+- **THEN** the order is the same as on PostgreSQL
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapper\CaseInsensitiveOrderingTest::testTheSqlIsLowerThenRawThenIdOnPostgres and phpunit:Db\MagicMapper\CaseInsensitiveOrderingTest::testTheSqlIsLowerThenRawThenIdOnMySql
+
+#### Scenario: equal values page stably
+
+- **GIVEN** "besluit" and "Besluit" on two records
+- **WHEN** the list is paged one record at a time
+- **THEN** each record appears exactly once, in the same order on every request
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapper\CaseInsensitiveOrderingTest::testTiesAreBrokenByRawValueThenId
+
+#### Scenario: a date still sorts as a date
+
+- **GIVEN** a date property in `_order`
+- **WHEN** the list is ordered
+- **THEN** no `LOWER()` is applied to it
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapper\CaseInsensitiveOrderingTest::testANonStringPropertyKeepsNativeOrdering
+
+### Requirement: The Tables page searches inside attached files on request (ZKN-CONTENT-004)
+
+The Tables page's search SHALL offer a switch to also search inside attached files. When it is on, the list query SHALL carry `_content_search=true`, and a row that matched only through a file SHALL show the name of that file. The list response SHALL carry that name as `@self.matchedFile` and SHALL carry no text from the file.
+
+#### Scenario: a word that is only in the PDF
+
+- **GIVEN** a record whose attached PDF contains "funderingsherstel" and whose fields do not
+- **WHEN** the user searches the Tables page for "funderingsherstel" with the switch on
+- **THEN** the record is in the list with "found in" and the PDF's name
+- **AND** with the switch off the record is not in the list
+
+#### Scenario: no file text reaches the row
+
+- **GIVEN** the same record
+- **WHEN** it is listed through a content hit
+- **THEN** the row carries the file name in `@self.matchedFile` and no excerpt of the file
+- @e2e exclude covered by tests/Unit/Service/Object/ContentSearchMatchedFileTest.php::testARowFoundThroughAFileCarriesTheFileNameAndNoText (phpunit)
 
 ## Current Implementation Status
 

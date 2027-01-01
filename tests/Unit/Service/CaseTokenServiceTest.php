@@ -30,7 +30,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/integration-leaf-foundation-shares-analytics/specs/integration-leaf-foundation/spec.md
+ * @spec openspec/specs/integration-leaf-foundation/spec.md
  */
 
 declare(strict_types=1);
@@ -48,8 +48,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\CaseTokenIssuance;
 use OCA\OpenRegister\Service\CaseTokenService;
-use OCA\OpenRegister\Notifications\Service\Timeline\PublicTimeline;
-use OCA\OpenRegister\Notifications\Service\Timeline\PublicTimelineInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCA\OpenRegister\Service\CaseTokenTarget;
 use OCP\IURLGenerator;
 use OCP\IUser;
@@ -164,7 +163,9 @@ class CaseTokenServiceTest extends TestCase {
 	}//end buildObjectService()
 
 	/**
-	 * mint() persists the token and returns its public URL.
+	 * mint() persists the token bound to the object and the minter, with an absolute public URL and an expiry ttlSeconds out.
+	 *
+	 * @spec openspec/specs/integration-leaf-foundation/spec.md#scenario-mint-a-token-for-an-object
 	 *
 	 * @return void
 	 */
@@ -188,13 +189,17 @@ class CaseTokenServiceTest extends TestCase {
 			container: $this->buildContainer([]),
 		);
 
-		$result = $service->mintFor(target: new CaseTokenTarget(objectUuid: 'obj-1', registerId: 3, schemaId: 9, label: 'Track your case'), ttlSeconds: 3600);
+		$before = time();
+		$result = $service->mintFor(target: new CaseTokenTarget(objectUuid: 'obj-1', registerId: 3, schemaId: 9, label: 'Track your case'), ttlSeconds: 7200);
+		$after = time();
 
 		$this->assertSame('TOKEN-ABC', $result['token']);
 		$this->assertSame('obj-1', $result['objectUuid']);
 		$this->assertSame('alice', $result['createdBy']);
-		$this->assertNotNull($result['expiresAt']);
-		$this->assertStringContainsString('TOKEN-ABC', $result['url']);
+		$expiresAt = strtotime((string)$result['expiresAt']);
+		$this->assertGreaterThanOrEqual($before + 7200, $expiresAt, 'expiresAt is ttlSeconds after the mint');
+		$this->assertLessThanOrEqual($after + 7200, $expiresAt);
+		$this->assertSame('https://nc.example/index.php/apps/openregister/api/public/case-tokens/TOKEN-ABC', $result['url'], 'an absolute public URL');
 	}//end testMintPersistsTokenAndReturnsUrl()
 
 	/**
@@ -257,7 +262,7 @@ class CaseTokenServiceTest extends TestCase {
 		$mapper->method('findByToken')->with('GOOD')->willReturn($token);
 
 		$objectService = $this->buildObjectService(['title' => 'Public View', 'status' => 'open']);
-		$container = $this->buildContainer(['OCA\\OpenRegister\\Service\\ObjectService' => $objectService]);
+		$container = $this->buildContainer(['OCA\\OpenRegister\\Kernel\\Contracts\\ObjectOperationsInterface' => $objectService]);
 
 		$service = new CaseTokenService(
 			issuance: new CaseTokenIssuance(
@@ -312,9 +317,9 @@ class CaseTokenServiceTest extends TestCase {
 			'occurredAt' => '2026-05-04T09:12:00+02:00',
 		]];
 
-		$reader = $this->createMock(PublicTimeline::class);
+		$reader = $this->createMock(ObjectTimelineInterface::class);
 		$reader->expects($this->once())
-			->method('forObject')
+			->method('publicEntries')
 			->with(
 				$this->callback(static fn (ObjectEntity $object): bool => $object->getUuid() === 'obj-1'),
 				50
@@ -330,8 +335,8 @@ class CaseTokenServiceTest extends TestCase {
 			userSession: $this->buildUserSession(null),
 			logger: $this->createMock(LoggerInterface::class),
 			container: $this->buildContainer([
-				'OCA\\OpenRegister\\Service\\ObjectService' => $this->buildObjectService(['title' => 'Public View']),
-				PublicTimelineInterface::class => $reader,
+				'OCA\\OpenRegister\\Kernel\\Contracts\\ObjectOperationsInterface' => $this->buildObjectService(['title' => 'Public View']),
+				ObjectTimelineInterface::class => $reader,
 			]),
 		);
 
@@ -375,7 +380,7 @@ class CaseTokenServiceTest extends TestCase {
 			userSession: $this->buildUserSession(null),
 			logger: $logger,
 			container: $this->buildContainer([
-				'OCA\\OpenRegister\\Service\\ObjectService' => $this->buildObjectService(['title' => 'Public View']),
+				'OCA\\OpenRegister\\Kernel\\Contracts\\ObjectOperationsInterface' => $this->buildObjectService(['title' => 'Public View']),
 			]),
 		);
 
@@ -481,7 +486,7 @@ class CaseTokenServiceTest extends TestCase {
 
 		// ObjectService::find returns null (RBAC-denied looks like not-found).
 		$objectService = $this->buildObjectService(null);
-		$container = $this->buildContainer(['OCA\\OpenRegister\\Service\\ObjectService' => $objectService]);
+		$container = $this->buildContainer(['OCA\\OpenRegister\\Kernel\\Contracts\\ObjectOperationsInterface' => $objectService]);
 
 		$service = new CaseTokenService(
 			issuance: new CaseTokenIssuance(
@@ -523,11 +528,13 @@ class CaseTokenServiceTest extends TestCase {
 			),
 			userSession: $this->buildUserSession('alice'),
 			logger: $this->createMock(LoggerInterface::class),
-			container: $this->buildContainer([]),
+			container: $this->buildContainer(['OCA\\OpenRegister\\Kernel\\Contracts\\ObjectOperationsInterface' => $this->buildObjectService(['title' => 'Public View'])]),
 		);
 
+		$this->assertNotNull($service->resolve('REVME'), 'the control: the live token resolves');
 		$this->assertTrue($service->revoke('obj-uuid', 'REVME'));
 		$this->assertNotNull($token->getRevokedAt());
+		$this->assertNull($service->resolve('REVME'), 'a revoked token resolves to nothing, which the endpoint answers as 404');
 	}//end testRevokeByToken()
 
 	/**
@@ -682,7 +689,7 @@ class CaseTokenServiceTest extends TestCase {
 			->with('[CaseTokenService] resolve failed for a token', ['exception' => $failure]);
 
 		$service = $this->resolvingService(
-			$this->buildContainer(['OCA\\OpenRegister\\Service\\ObjectService' => $objectService]),
+			$this->buildContainer(['OCA\\OpenRegister\\Kernel\\Contracts\\ObjectOperationsInterface' => $objectService]),
 			$logger
 		);
 
@@ -710,14 +717,14 @@ class CaseTokenServiceTest extends TestCase {
 				return ['title' => 'Plain object'];
 			}//end renderEntity()
 		};
-		$timeline = $this->createMock(PublicTimelineInterface::class);
+		$timeline = $this->createMock(ObjectTimelineInterface::class);
 		$timeline->expects($this->never())->method($this->anything());
 
 		$service = $this->resolvingService(
 			$this->buildContainer(
 				[
-					'OCA\\OpenRegister\\Service\\ObjectService' => $objectService,
-					PublicTimelineInterface::class => $timeline,
+					'OCA\\OpenRegister\\Kernel\\Contracts\\ObjectOperationsInterface' => $objectService,
+					ObjectTimelineInterface::class => $timeline,
 				]
 			),
 			$this->createMock(LoggerInterface::class)
@@ -742,7 +749,7 @@ class CaseTokenServiceTest extends TestCase {
 	 */
 	public function testResolveWithoutAnObjectServiceReturnsNull(): void {
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with('OCA\\OpenRegister\\Service\\ObjectService')->willReturn('not-a-service');
+		$container->method('get')->with('OCA\\OpenRegister\\Kernel\\Contracts\\ObjectOperationsInterface')->willReturn('not-a-service');
 
 		$service = $this->resolvingService($container, $this->createMock(LoggerInterface::class));
 

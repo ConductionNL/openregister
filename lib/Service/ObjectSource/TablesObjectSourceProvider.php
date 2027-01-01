@@ -104,6 +104,7 @@ class TablesObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @spec openspec/specs/tables-virtual-register/spec.md
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'tables';
 	}//end getId()
@@ -118,6 +119,7 @@ class TablesObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @spec openspec/specs/tables-virtual-register/spec.md
 	 */
+	#[\Override]
 	public function isEnabled(): bool {
 		return $this->parts->reader->isAvailable();
 	}//end isEnabled()
@@ -136,6 +138,7 @@ class TablesObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @spec openspec/specs/tables-virtual-register/spec.md
 	 */
+	#[\Override]
 	public function find(SourcedTable $source, string $id): ?ObjectEntity {
 		return $this->findTargeted(target: $this->target(table: $source->table, config: $source->config), id: $id);
 	}//end find()
@@ -170,6 +173,7 @@ class TablesObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @spec openspec/specs/tables-virtual-register/spec.md
 	 */
+	#[\Override]
 	public function findAll(SourcedTable $source, array $query = []): array {
 		return $this->listTargeted(target: $this->target(table: $source->table, config: $source->config), query: $query);
 	}//end findAll()
@@ -208,6 +212,7 @@ class TablesObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @spec openspec/specs/tables-virtual-register/spec.md
 	 */
+	#[\Override]
 	public function count(SourcedTable $source, array $query = []): int {
 		return $this->countTargeted(target: $this->target(table: $source->table, config: $source->config), query: $query);
 	}//end count()

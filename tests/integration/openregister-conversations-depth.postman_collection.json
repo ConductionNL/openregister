@@ -1,0 +1,1969 @@
+{
+	"info": {
+		"name": "openregister-conversations-depth",
+		"description": "Depth for the 8 /api/conversations routes: 401 for an anonymous caller on every route (regression: it was a 500), owner-only access (403 for another user), 404s, create/read shapes and pagination, update and its limits, archive, restore and permanent delete.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "00 setup",
+			"item": [
+				{
+					"name": "create non-admin user",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/ocs/v2.php/cloud/users?format=json",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"userid\": \"{{mp_user}}\", \"password\": \"{{mp_pass}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"created or already there\", function(){ pm.expect([200,102]).to.include(pm.response.json().ocs.meta.statuscode); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "01 anonymous callers are refused with a 401 on every route",
+			"item": [
+				{
+					"name": "list",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/conversations",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });",
+									"pm.test(\"not logged in\", function(){ pm.expect(pm.response.json().message).to.eql(\"Current user is not logged in\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "create",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/conversations",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });",
+									"pm.test(\"not logged in\", function(){ pm.expect(pm.response.json().message).to.eql(\"Current user is not logged in\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "show",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/conversations/x",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });",
+									"pm.test(\"not logged in\", function(){ pm.expect(pm.response.json().message).to.eql(\"Current user is not logged in\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "messages",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/conversations/x/messages",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });",
+									"pm.test(\"not logged in\", function(){ pm.expect(pm.response.json().message).to.eql(\"Current user is not logged in\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "update",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/conversations/x",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });",
+									"pm.test(\"not logged in\", function(){ pm.expect(pm.response.json().message).to.eql(\"Current user is not logged in\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "archive",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/conversations/x",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });",
+									"pm.test(\"not logged in\", function(){ pm.expect(pm.response.json().message).to.eql(\"Current user is not logged in\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "restore",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/conversations/x/restore",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });",
+									"pm.test(\"not logged in\", function(){ pm.expect(pm.response.json().message).to.eql(\"Current user is not logged in\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "permanent delete",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/conversations/x/permanent",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });",
+									"pm.test(\"not logged in\", function(){ pm.expect(pm.response.json().message).to.eql(\"Current user is not logged in\"); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "02 create and read",
+			"item": [
+				{
+					"name": "create with a title",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/conversations",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\": \"Depth conv\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 201\", function(){ pm.response.to.have.status(201); });",
+									"var j = pm.response.json();",
+									"pm.test(\"conversation shape\", function(){ pm.expect(j).to.include.keys(\"id\",\"uuid\",\"title\",\"userId\",\"organisation\",\"agentId\",\"metadata\",\"deletedAt\",\"created\",\"updated\"); pm.expect(j.uuid).to.match(/^[0-9a-f-]{36}$/); });",
+									"pm.collectionVariables.set(\"cv_uuid\", j.uuid);",
+									"pm.test(\"owned by the caller, active\", function(){ pm.expect(j.title).to.eql(\"Depth conv\"); pm.expect(j.userId).to.eql(\"admin\"); pm.expect(j.deletedAt).to.eql(null); pm.expect(j.organisation).to.be.a(\"string\").and.not.empty; });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "create without a title keeps it empty",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/conversations",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 201\", function(){ pm.response.to.have.status(201); });",
+									"var j = pm.response.json();",
+									"pm.test(\"conversation shape\", function(){ pm.expect(j).to.include.keys(\"id\",\"uuid\",\"title\",\"userId\",\"organisation\",\"agentId\",\"metadata\",\"deletedAt\",\"created\",\"updated\"); pm.expect(j.uuid).to.match(/^[0-9a-f-]{36}$/); });",
+									"pm.test(\"no title\", function(){ pm.expect(j.title).to.eql(null); });",
+									"pm.collectionVariables.set(\"cv_untitled\", j.uuid);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a non-admin creates a conversation of their own",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/conversations",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\": \"User conv\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 201\", function(){ pm.response.to.have.status(201); });",
+									"var j = pm.response.json();",
+									"pm.test(\"conversation shape\", function(){ pm.expect(j).to.include.keys(\"id\",\"uuid\",\"title\",\"userId\",\"organisation\",\"agentId\",\"metadata\",\"deletedAt\",\"created\",\"updated\"); pm.expect(j.uuid).to.match(/^[0-9a-f-]{36}$/); });",
+									"pm.test(\"owner is the caller\", function(){ pm.expect(j.userId).to.eql(\"mpdepth\"); });",
+									"pm.collectionVariables.set(\"cv_user_uuid\", j.uuid);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "show returns the conversation with its message count",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/conversations/{{cv_uuid}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"var j = pm.response.json();",
+									"pm.test(\"conversation shape\", function(){ pm.expect(j).to.include.keys(\"id\",\"uuid\",\"title\",\"userId\",\"organisation\",\"agentId\",\"metadata\",\"deletedAt\",\"created\",\"updated\"); pm.expect(j.uuid).to.match(/^[0-9a-f-]{36}$/); });",
+									"pm.test(\"same conversation\", function(){ pm.expect(j.uuid).to.eql(pm.collectionVariables.get(\"cv_uuid\")); pm.expect(j.messageCount).to.eql(0); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "messages of a new conversation are an empty page",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/conversations/{{cv_uuid}}/messages",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"page shape\", function(){ var j = pm.response.json(); pm.expect(j.results).to.eql([]); pm.expect(j.total).to.eql(0); pm.expect(j.limit).to.eql(50); pm.expect(j.offset).to.eql(0); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "list holds the caller's conversation and paginates",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/conversations?limit=1&offset=0",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"page of one\", function(){ var j = pm.response.json(); pm.expect(j.results).to.have.lengthOf(1); pm.expect(j.limit).to.eql(1); pm.expect(j.total).to.be.at.least(2); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "list shows only the caller's own conversations",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/conversations",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"user sees theirs, not the admin's\", function(){ var r = pm.response.json().results; var ids = r.map(function(x){ return x.uuid; }); pm.expect(ids).to.include(pm.collectionVariables.get(\"cv_user_uuid\")); pm.expect(ids).to.not.include(pm.collectionVariables.get(\"cv_uuid\")); r.forEach(function(x){ pm.expect(x.userId).to.eql(\"mpdepth\"); }); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "show an unknown uuid is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/conversations/nope",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body\", function(){ pm.expect(j.status).to.eql(404); pm.expect(j.message).to.eql(\"The requested conversation does not exist\"); pm.expect(j.error).to.eql(\"Conversation not found\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "messages of an unknown uuid is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/conversations/nope/messages",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body\", function(){ pm.expect(j.status).to.eql(404); pm.expect(j.message).to.eql(\"The requested conversation does not exist\"); pm.expect(j.error).to.eql(\"Conversation not found\"); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "03 ownership",
+			"item": [
+				{
+					"name": "another user cannot show it",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/conversations/{{cv_uuid}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 403\", function(){ pm.response.to.have.status(403); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body\", function(){ pm.expect(j.status).to.eql(403); pm.expect(j.message).to.eql(\"You do not have access to this conversation\"); pm.expect(j.error).to.eql(\"Access denied\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "another user cannot read its messages",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/conversations/{{cv_uuid}}/messages",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 403\", function(){ pm.response.to.have.status(403); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body\", function(){ pm.expect(j.status).to.eql(403); pm.expect(j.message).to.eql(\"You do not have access to this conversation\"); pm.expect(j.error).to.eql(\"Access denied\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "another user cannot rename it",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/conversations/{{cv_uuid}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\": \"hijack\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 403\", function(){ pm.response.to.have.status(403); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body\", function(){ pm.expect(j.status).to.eql(403); pm.expect(j.message).to.eql(\"You do not have permission to modify this conversation\"); pm.expect(j.error).to.eql(\"Access denied\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "another user cannot archive it",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/conversations/{{cv_uuid}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 403\", function(){ pm.response.to.have.status(403); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body\", function(){ pm.expect(j.status).to.eql(403); pm.expect(j.message).to.eql(\"You do not have permission to delete this conversation\"); pm.expect(j.error).to.eql(\"Access denied\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "another user cannot delete it permanently",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/conversations/{{cv_uuid}}/permanent",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 403\", function(){ pm.response.to.have.status(403); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body\", function(){ pm.expect(j.status).to.eql(403); pm.expect(j.message).to.eql(\"You do not have permission to delete this conversation\"); pm.expect(j.error).to.eql(\"Access denied\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the refused calls changed nothing",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/conversations/{{cv_uuid}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"untouched\", function(){ var j = pm.response.json(); pm.expect(j.title).to.eql(\"Depth conv\"); pm.expect(j.deletedAt).to.eql(null); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "04 update",
+			"item": [
+				{
+					"name": "update changes the title and the metadata",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/conversations/{{cv_uuid}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\": \"Renamed\", \"metadata\": {\"k\": \"v\"}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"var j = pm.response.json();",
+									"pm.test(\"revised\", function(){ pm.expect(j.title).to.eql(\"Renamed\"); pm.expect(j.metadata).to.eql({k:\"v\"}); pm.expect(j.userId).to.eql(\"admin\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "an empty update changes nothing",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/conversations/{{cv_uuid}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"kept\", function(){ var j = pm.response.json(); pm.expect(j.title).to.eql(\"Renamed\"); pm.expect(j.metadata).to.eql({k:\"v\"}); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "update cannot hand the conversation to another user",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/conversations/{{cv_uuid}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"userId\": \"mpdepth\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"owner unchanged\", function(){ pm.expect(pm.response.json().userId).to.eql(\"admin\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "update an unknown uuid is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/conversations/nope",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\": \"x\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body\", function(){ pm.expect(j.status).to.eql(404); pm.expect(j.message).to.eql(\"The requested conversation does not exist\"); pm.expect(j.error).to.eql(\"Conversation not found\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the update persisted",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/conversations/{{cv_uuid}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"renamed\", function(){ var j = pm.response.json(); pm.expect(j.title).to.eql(\"Renamed\"); pm.expect(j.userId).to.eql(\"admin\"); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "05 archive, restore, delete",
+			"item": [
+				{
+					"name": "archive the conversation",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/conversations/{{cv_uuid}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"archived\", function(){ var j = pm.response.json(); pm.expect(j.message).to.eql(\"Conversation archived successfully\"); pm.expect(j.archived).to.eql(true); pm.expect(j.uuid).to.eql(pm.collectionVariables.get(\"cv_uuid\")); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "an archived conversation reads with a deletedAt",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/conversations/{{cv_uuid}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"deletedAt set\", function(){ pm.expect(pm.response.json().deletedAt).to.be.a(\"string\").and.not.empty; });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "restore brings it back",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/conversations/{{cv_uuid}}/restore",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"active again\", function(){ var j = pm.response.json(); pm.expect(j.deletedAt).to.eql(null); pm.expect(j.title).to.eql(\"Renamed\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "restore an unknown uuid is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/conversations/nope/restore",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body\", function(){ pm.expect(j.status).to.eql(404); pm.expect(j.message).to.eql(\"The requested conversation does not exist\"); pm.expect(j.error).to.eql(\"Conversation not found\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "another user cannot restore it",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/conversations/{{cv_uuid}}/restore",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 403\", function(){ pm.response.to.have.status(403); });",
+									"pm.test(\"refused\", function(){ pm.expect(pm.response.json().error).to.eql(\"Access denied\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "archive an unknown uuid is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/conversations/nope",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body\", function(){ pm.expect(j.status).to.eql(404); pm.expect(j.message).to.eql(\"The requested conversation does not exist\"); pm.expect(j.error).to.eql(\"Conversation not found\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete permanently removes it",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/conversations/{{cv_uuid}}/permanent",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"deleted\", function(){ var j = pm.response.json(); pm.expect(j.message).to.eql(\"Conversation permanently deleted\"); pm.expect(j.uuid).to.eql(pm.collectionVariables.get(\"cv_uuid\")); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "show after the permanent delete is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/conversations/{{cv_uuid}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body\", function(){ pm.expect(j.status).to.eql(404); pm.expect(j.message).to.eql(\"The requested conversation does not exist\"); pm.expect(j.error).to.eql(\"Conversation not found\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete permanently again is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/conversations/{{cv_uuid}}/permanent",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body\", function(){ pm.expect(j.status).to.eql(404); pm.expect(j.message).to.eql(\"The requested conversation does not exist\"); pm.expect(j.error).to.eql(\"Conversation not found\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "archive after the permanent delete is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/conversations/{{cv_uuid}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body\", function(){ pm.expect(j.status).to.eql(404); pm.expect(j.message).to.eql(\"The requested conversation does not exist\"); pm.expect(j.error).to.eql(\"Conversation not found\"); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "99 cleanup",
+			"item": [
+				{
+					"name": "remove the untitled conversation",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/conversations/{{cv_untitled}}/permanent",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"removed\", function(){ pm.expect(pm.response.code).to.be.oneOf([200,404]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "remove the user's conversation",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/conversations/{{cv_user_uuid}}/permanent",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"removed\", function(){ pm.expect(pm.response.code).to.be.oneOf([200,404]); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "admin_user",
+			"value": "admin"
+		},
+		{
+			"key": "admin_pass",
+			"value": "admin"
+		},
+		{
+			"key": "mp_user",
+			"value": "mpdepth"
+		},
+		{
+			"key": "mp_pass",
+			"value": "Mpdepth-Pass-2026!x"
+		},
+		{
+			"key": "cv_uuid",
+			"value": ""
+		},
+		{
+			"key": "cv_untitled",
+			"value": ""
+		},
+		{
+			"key": "cv_user_uuid",
+			"value": ""
+		}
+	]
+}

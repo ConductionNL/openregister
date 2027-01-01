@@ -32,19 +32,79 @@ final class ObjectFileMoveCounts {
 	/**
 	 * The counts of a move tally.
 	 *
-	 * @param array{foldersMoved: int, filesMoved: int, sharesReowned: int, foldersLeft: int} $tally The tally.
+	 * @param array{foldersMoved: int, filesMoved: int, sharesReowned: int, foldersLeft: int, idsChanged?: int, alreadyMoved?: int} $tally The tally.
 	 *
 	 * @return string The sentence.
 	 *
 	 * @spec exclude reporting plumbing, not a capability of its own
 	 */
 	public function sentence(array $tally): string {
-		return sprintf(
-			'%d folders moved, %d files moved, %d published links re-owned, %d left where they are',
+		$sentence = sprintf(
+			'%d folders moved, %d files moved, %d shares re-owned, %d left where they are',
 			$tally['foldersMoved'],
 			$tally['filesMoved'],
 			$tally['sharesReowned'],
 			$tally['foldersLeft']
 		);
+
+		$alreadyMoved = ($tally['alreadyMoved'] ?? 0);
+		if ($alreadyMoved > 0) {
+			$sentence .= sprintf(', %d already moved by an earlier run (the copy left behind was removed)', $alreadyMoved);
+		}
+
+		$idsChanged = ($tally['idsChanged'] ?? 0);
+		if ($idsChanged > 0) {
+			$sentence .= sprintf(', %d moved under a new file id (see the log)', $idsChanged);
+		}
+
+		return $sentence;
 	}//end sentence()
+
+	/**
+	 * The sentence for a dry run.
+	 *
+	 * @param array{homes: int, folders: int, files: int, storages: array<string, int>, encrypted: bool, unreadable: int} $plan The plan.
+	 *
+	 * @return string The sentence.
+	 *
+	 * @spec exclude reporting plumbing, not a capability of its own
+	 */
+	public function planSentence(array $plan): string {
+		$encryption = 'off';
+		if ($plan['encrypted'] === true) {
+			$encryption = 'on (files are re-encrypted for the openregister account)';
+		}
+
+		return sprintf(
+			'Dry run, nothing moved: %d homes to move (%s), %d folders and %d files under them, %d homes that cannot be read; server-side encryption %s',
+			$plan['homes'],
+			self::storagesPhrase(storages: $plan['storages']),
+			$plan['folders'],
+			$plan['files'],
+			$plan['unreadable'],
+			$encryption
+		);
+	}//end planSentence()
+
+	/**
+	 * The homes per storage kind as a phrase, `none` when there are none.
+	 *
+	 * @param array<string, int> $storages The number of homes per storage kind.
+	 *
+	 * @return string Such as `3 on local storage, 1 on s3 storage`.
+	 *
+	 * @spec exclude reporting plumbing, not a capability of its own
+	 */
+	private static function storagesPhrase(array $storages): string {
+		$parts = [];
+		foreach ($storages as $kind => $homes) {
+			$parts[] = $homes . ' on ' . $kind . ' storage';
+		}
+
+		if ($parts === []) {
+			return 'none';
+		}
+
+		return implode(', ', $parts);
+	}//end storagesPhrase()
 }//end class

@@ -22,28 +22,36 @@ use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetTasks;
+use OCA\OpenRegister\Service\Task\TaskCalendarProjector;
 use OCA\OpenRegister\Service\Task\TaskImport;
 use OCA\OpenRegister\Service\Task\TaskServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetTasks
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetExternalTask
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskDates
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskChecklist
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetDateValue
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRuns
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskClaim
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetRow
- * @uses   \OCA\OpenRegister\Service\Task\TaskState
- * @uses   \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRunSlot
- * @uses \OCA\OpenRegister\Service\Task\TaskImport
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTasks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetExternalTask::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskDates::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskChecklist::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDateValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRuns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskClaim::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskState::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRunSlot::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskImport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskCalendar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunSeeds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskSeeds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskSeedRows::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ExampleSetTasksBehaviourTest extends TestCase {
 
 	/**
@@ -60,6 +68,8 @@ class ExampleSetTasksBehaviourTest extends TestCase {
 	 */
 	private TaskServiceInterface&MockObject $service;
 
+	private TaskCalendarProjector&MockObject $projector;
+
 	/**
 	 * Class under test.
 	 *
@@ -74,12 +84,23 @@ class ExampleSetTasksBehaviourTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->mapper  = $this->createMock(TaskMapper::class);
-		$this->service = $this->createMock(TaskServiceInterface::class);
-		$container     = $this->createMock(ContainerInterface::class);
+		$this->service   = $this->createMock(TaskServiceInterface::class);
+		$this->projector = $this->createMock(TaskCalendarProjector::class);
+		$container       = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnMap(
 			[
 				[TaskMapper::class, $this->mapper],
 				[TaskServiceInterface::class, $this->service],
+				[\OCA\OpenRegister\Kernel\Contracts\TaskCalendarCopyRemoverInterface::class, $this->projector],
+				[\OCA\OpenRegister\Kernel\Contracts\Processes\TaskSeedInterface::class, new \OCA\OpenRegister\Service\Task\TaskSeeds(
+					tasks: $this->service,
+					rows: new \OCA\OpenRegister\Service\Task\TaskSeedRows(
+						mapper: $this->mapper,
+						audit: $this->createMock(\OCA\OpenRegister\Db\TaskAuditMapperInterface::class),
+						calendar: $this->projector
+					),
+					runs: new \OCA\OpenRegister\Service\Flow\FlowRunSeeds(runs: $this->createMock(\OCA\OpenRegister\Db\FlowRunMapperInterface::class), flows: $this->createMock(\OCA\OpenRegister\Db\FlowMapperInterface::class))
+				)],
 			]
 		);
 		$this->tasks = new ExampleSetTasks($container);
@@ -276,6 +297,55 @@ class ExampleSetTasksBehaviourTest extends TestCase {
 	}
 
 	/**
+	 * A finished task may carry its template, answers, evidence, outcome and metadata, and they reach the import.
+	 *
+	 * @return void
+	 */
+	public function testAFinishedTaskMayCarryItsAnswers(): void {
+		$answers = [
+			'kind'             => 'inspection',
+			'templateId'       => 'tpl-1',
+			'templateVersion'  => 2,
+			'templateSnapshot' => ['sections' => []],
+			'responses'        => [['itemId' => 'a', 'value' => 'ja']],
+			'evidence'         => [12],
+			'outcome'          => 'conform',
+			'metadata'         => ['location' => 'Molenweg 4'],
+		];
+		$row = ['title' => 't', 'objectUuid' => 'o', 'assignee' => 'alice', 'completedAt' => '2020-01-02'] + $answers;
+		$this->assertSame(expected: '', actual: $this->tasks->refusal(data: $row, users: ['alice']));
+
+		$this->mapper->method('findByKey')->willReturn([]);
+		$this->service->expects($this->once())->method('importTask')
+			->with($this->callback(callback: static fn (TaskImport $i) => array_intersect_key($i->data, $answers) === $answers))
+			->willReturn($this->task(uuid: 'u'));
+
+		$this->tasks->write(new ExampleSetRow(app: 'app', key: 'k', data: $row));
+	}
+
+	/**
+	 * An external task's upload rules join the metadata the set gives it, rather than replacing it.
+	 *
+	 * @return void
+	 */
+	public function testUploadRulesJoinTheSetMetadata(): void {
+		$this->mapper->method('findByKey')->willReturn([]);
+		$this->service->expects($this->once())->method('importTask')
+			->with($this->callback(callback: static fn (TaskImport $i) => $i->data['metadata'] === ['location' => 'x', 'upload' => ['required' => true]]))
+			->willReturn($this->task(uuid: 'u'));
+
+		$row = [
+			'title'         => 't',
+			'objectUuid'    => 'o',
+			'performerType' => 'external',
+			'assignee'      => 'party:x',
+			'metadata'      => ['location' => 'x'],
+			'uploadRules'   => ['required' => true],
+		];
+		$this->tasks->write(new ExampleSetRow(app: 'app', key: 'k', data: $row));
+	}
+
+	/**
 	 * An import failure is reported as the row's error, with no entry.
 	 *
 	 * @return void
@@ -342,7 +412,20 @@ class ExampleSetTasksBehaviourTest extends TestCase {
 		$task = $this->task('u');
 		$this->mapper->method('findByUuid')->with('u')->willReturn($task);
 		$this->mapper->expects($this->once())->method('delete')->with($task)->willReturn($task);
+		$this->projector->expects($this->once())->method('remove')->with('u');
 		$this->assertSame('removed', $this->tasks->revert(['uuid' => 'u']));
+	}
+
+	/**
+	 * A task whose calendar copy cannot be removed is not deleted: a refresh would otherwise write a second copy.
+	 *
+	 * @return void
+	 */
+	public function testRevertKeepsATaskWhoseCalendarCopyStays(): void {
+		$this->mapper->method('findByUuid')->willReturn($this->task('u'));
+		$this->projector->method('remove')->willThrowException(new RuntimeException('calendar locked'));
+		$this->mapper->expects($this->never())->method('delete');
+		$this->assertSame('failed', $this->tasks->revert(['uuid' => 'u']));
 	}
 
 	/**

@@ -26,6 +26,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\AppHost\Store;
 
 use OCA\OpenRegister\AppHost\Store\GenericStoreInstaller;
+use OCA\OpenRegister\AppHost\Store\StoreInstallChoice;
+use OCA\OpenRegister\AppHost\Store\StoreInstallPlan;
 use OCA\OpenRegister\AppHost\Store\StoreManifest;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\IAppConfig;
@@ -79,8 +81,8 @@ class GenericStoreInstallerBehaviourTest extends TestCase {
 		);
 
 		$report = $installer->install(
-			$this->store(),
-			['components' => [['op' => 'setAppConfig', 'key' => 'enableSoapAdapter', 'value' => 42]]]
+			plan: self::plan(store: $this->store()),
+			item: ['components' => [['op' => 'setAppConfig', 'key' => 'enableSoapAdapter', 'value' => 42]]]
 		);
 
 		$this->assertFalse($report['success']);
@@ -116,11 +118,70 @@ class GenericStoreInstallerBehaviourTest extends TestCase {
 		);
 
 		$report = $installer->install(
-			$this->store(),
-			['components' => [['op' => 'setAppConfig', 'key' => 'enableSoapAdapter', 'value' => 42]]]
+			plan: self::plan(store: $this->store()),
+			item: ['components' => [['op' => 'setAppConfig', 'key' => 'enableSoapAdapter', 'value' => 42]]]
 		);
 
 		$this->assertTrue($report['success']);
 		$this->assertSame('installed', $report['components'][0]['status']);
 	}//end testASucceedingConfigWriteIsInstalledAndLogsNothing()
+
+	/**
+	 * An object write that throws is logged with the slug, the app and the cause,
+	 * and reported with the exact generic row; refusals keep their exact rows.
+	 *
+	 * @return void
+	 */
+	public function testObjectRowsAndFailureLogAreExact(): void {
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects->expects($this->once())
+			->method('saveObject')
+			->willThrowException(new RuntimeException('unique constraint'));
+
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())
+			->method('error')
+			->with('[AppHost\\Store] installing catalog_item for integriq failed: unique constraint');
+
+		$installer = new GenericStoreInstaller($objects, $this->createMock(IAppConfig::class), $logger);
+
+		$store  = StoreManifest::fromManifest(
+			'integriq',
+			['store' => ['schema' => 'catalog_item', 'installable' => ['catalog_item'], 'configurable' => ['enableSoapAdapter']]]
+		);
+		$report = $installer->install(
+			plan: self::plan(store: $store),
+			item: ['components' => [
+				['schema' => 'catalog_item', 'object' => ['title' => 'x']],
+				['schema' => 'other', 'object' => ['title' => 'y']],
+				['schema' => 'catalog_item'],
+				['op' => 'dropTable', 'schema' => 'catalog_item'],
+				['op' => 'setAppConfig', 'key' => 'enableSoapAdapter', 'value' => ['a']],
+			]]
+		);
+
+		$this->assertFalse($report['success']);
+		$this->assertSame(
+			[
+				['schema' => 'catalog_item', 'status' => 'error', 'message' => 'The component could not be written.'],
+				['schema' => 'other', 'status' => 'refused', 'message' => 'This app does not allow the store to write into that schema.'],
+				['schema' => 'catalog_item', 'status' => 'refused', 'message' => 'The component declares no object to install.'],
+				['schema' => 'catalog_item', 'status' => 'refused', 'message' => 'This server does not understand that install operation.'],
+				['schema' => 'enableSoapAdapter', 'status' => 'refused', 'message' => 'A setting must be a boolean, string or number.'],
+			],
+			$report['components']
+		);
+	}//end testObjectRowsAndFailureLogAreExact()
+
+	/**
+	 * The install plan for a store block and an optional target.
+	 *
+	 * @param StoreManifest $store  The declared store block.
+	 * @param string        $target The chosen install target, '' for none.
+	 *
+	 * @return StoreInstallPlan The plan the installer takes.
+	 */
+	private static function plan(StoreManifest $store, string $target=''): StoreInstallPlan {
+		return new StoreInstallPlan(store: $store, choice: new StoreInstallChoice(slug: 'an-item', target: $target));
+	}//end plan()
 }//end class

@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/aggregation-dialect-repair/specs/aggregation-api/spec.md#requirement-the-named-annotation-aggregation-surface-must-validate-filtergroupby-fields-against-the-schema-that-owns-them
+ * @spec openspec/specs/aggregation-api/spec.md#requirement-the-named-annotation-aggregation-surface-must-validate-filtergroupby-fields-against-the-schema-that-owns-them
  */
 
 declare(strict_types=1);
@@ -26,22 +26,23 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Aggregation;
 
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationAnnotationValidator;
 use OCA\OpenRegister\Search\Service\Aggregation\CrossSchemaTarget;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A `schema` key naming another schema is read as `from`; one naming the
  * declaring schema, or checked without its names, is left alone.
- *
- * @covers \OCA\OpenRegister\Search\Service\Aggregation\CrossSchemaTarget
- * @covers \OCA\OpenRegister\Search\Service\Aggregation\AggregationAnnotationValidator
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationSpecEntry
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\CrossSchemaAggregationValidator
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationJoinAnnotationValidator
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationMetricsAnnotationValidator
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\GroupByMember
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Aggregation\CrossSchemaTarget::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationSpecEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\CrossSchemaAggregationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationJoinAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationMetricsAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\GroupByMember::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape::class)]
 class CrossSchemaTargetTest extends TestCase {
 
 	/**
@@ -98,6 +99,8 @@ class CrossSchemaTargetTest extends TestCase {
 	 * A typo on an intra-schema spec is still caught.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-the-named-annotation-aggregation-surface-must-validate-filtergroupby-fields-against-the-schema-that-owns-them
 	 */
 	public function testAGenuinelyUnknownFieldIsStillRejected(): void {
 		$schema = self::meeting();

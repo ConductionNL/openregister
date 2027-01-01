@@ -35,31 +35,34 @@ use OCA\OpenRegister\Service\Flow\Timer\FlowTimerScope;
 use OCA\OpenRegister\Service\Flow\Timer\SlaCalculator;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Timer\FlowTimerFactory
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerAct
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerScope
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerValues
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService
- * @uses \OCA\OpenRegister\Service\Flow\Timer\EscalationLadderService
- * @uses \OCA\OpenRegister\Service\Flow\Timer\SlaCalculator
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar
- * @uses \OCA\OpenRegister\Db\FlowTimer
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Service\Flow\Timer\SlaDeclaration
- * @uses \OCA\OpenRegister\Service\Flow\Timer\MomentShift
- * @uses \OCA\OpenRegister\Service\Flow\Timer\ServiceHours
- * @uses \OCA\OpenRegister\Service\Flow\Timer\SlaAddition
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinition
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarHolidays
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules
- * @uses \OCA\OpenRegister\Service\Flow\Timer\EscalationRule
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerArithmetic
- * @uses \OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerFactory::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerAnchors::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerAct::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerValues::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\EscalationLadderService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\SlaCalculator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowTimer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\SlaDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\MomentShift::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\ServiceHours::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\SlaAddition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarHolidays::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\EscalationRule::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerArithmetic::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarScope::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FlowTimerFactoryTest extends TestCase {
 
 	private DateTimeZone $tz;
@@ -252,6 +255,9 @@ class FlowTimerFactoryTest extends TestCase {
 		self::assertSame($outcome, $timer->getOnExpiry());
 	}//end testAWettelijkExpiryTimerKeepsItsOutcome()
 
+	/**
+	 * @spec openspec/specs/task-expiry-and-outcomes/spec.md#requirement-a-task-declares-its-timeout-and-reject-behaviour-in-one-vocabulary
+	 */
 	public function testAnOutcomeOutsideTheVocabularyIsRefused(): void {
 		$this->expectException(FlowTimerValidationException::class);
 		$this->expectExceptionMessage("onExpiry 'close' is refused: use skip, error, dead_letter or transition:<action>.");
@@ -281,6 +287,82 @@ class FlowTimerFactoryTest extends TestCase {
 			act: $this->act()
 		);
 	}//end testAnOutcomeOnAnAdvisoryExpiryTimerIsRefused()
+
+	/**
+	 * @spec openspec/changes/scheduled-lifecycle-transition/specs/flow-business-timers/spec.md#requirement-a-deadline-declares-its-legal-effect-and-only-a-legal-one-enforces
+	 */
+	public function testALifecycleArmedExpiryTimerEnforcesATransitionWithoutLegalEffect(): void {
+		$timer = $this->factory->build(
+			config: $this->config(['purpose' => 'expiry', 'onExpiry' => 'transition:close-booking']),
+			act: FlowTimerAct::lifecycle(now: $this->at('2026-03-02 09:00:00'))
+		);
+
+		self::assertSame(FlowTimer::LEGAL_NONE, $timer->getLegalEffect());
+		self::assertSame('transition:close-booking', $timer->getOnExpiry());
+		self::assertSame(FlowTimerAct::ACTOR_LIFECYCLE, $timer->getCreatedBy());
+	}//end testALifecycleArmedExpiryTimerEnforcesATransitionWithoutLegalEffect()
+
+	/**
+	 * The same configuration without the lifecycle origin is refused, as any advisory timer.
+	 *
+	 * @spec openspec/changes/scheduled-lifecycle-transition/specs/flow-business-timers/spec.md#requirement-a-deadline-declares-its-legal-effect-and-only-a-legal-one-enforces
+	 */
+	public function testTheSameTimerArmedByAPersonIsRefused(): void {
+		$this->expectException(FlowTimerValidationException::class);
+		$this->expectExceptionMessage("legal effect 'none' is advisory");
+
+		$this->factory->build(
+			config: $this->config(['purpose' => 'expiry', 'onExpiry' => 'transition:close-booking']),
+			act: $this->act()
+		);
+	}//end testTheSameTimerArmedByAPersonIsRefused()
+
+	/**
+	 * The lifecycle origin opens only `transition:` outcomes on expiry timers.
+	 *
+	 * @return array<string, array{0: string, 1: string, 2: string}>
+	 */
+	public static function lifecycleRefusals(): array {
+		return [
+			'skip outcome' => ['expiry', 'skip', "legal effect 'none' is advisory"],
+			'due timer' => ['due', 'transition:close-booking', "only an expiry timer enforces"],
+		];
+	}//end lifecycleRefusals()
+
+	/**
+	 * @spec openspec/changes/scheduled-lifecycle-transition/specs/flow-business-timers/spec.md#requirement-a-deadline-declares-its-legal-effect-and-only-a-legal-one-enforces
+	 */
+	#[DataProvider('lifecycleRefusals')]
+	public function testTheLifecycleOriginOpensOnlyTransitionsOnExpiryTimers(string $purpose, string $outcome, string $fragment): void {
+		$this->expectException(FlowTimerValidationException::class);
+		$this->expectExceptionMessage($fragment);
+
+		$this->factory->build(
+			config: $this->config(['purpose' => $purpose, 'onExpiry' => $outcome]),
+			act: FlowTimerAct::lifecycle(now: $this->at('2026-03-02 09:00:00'))
+		);
+	}//end testTheLifecycleOriginOpensOnlyTransitionsOnExpiryTimers()
+
+	/**
+	 * Only the lifecycle reconciler may mark a timer with the transition it moves its object through.
+	 *
+	 * @spec openspec/changes/scheduled-lifecycle-transition/specs/flow-business-timers/spec.md#requirement-a-deadline-declares-its-legal-effect-and-only-a-legal-one-enforces
+	 */
+	public function testOnlyALifecycleActKeepsTheLifecycleTransitionMark(): void {
+		$config = $this->config([
+			'subjectType' => 'object',
+			'purpose' => 'expiry',
+			'legalEffect' => 'wettelijk',
+			'onExpiry' => 'transition:close-booking',
+			'metadata' => ['lifecycleTransition' => 'close-booking', 'basis' => 'Awb 4:13'],
+		]);
+
+		$byPerson = $this->factory->build(config: $config, act: $this->act());
+		$byLifecycle = $this->factory->build(config: $config, act: FlowTimerAct::lifecycle(now: $this->at('2026-03-02 09:00:00')));
+
+		self::assertSame(['basis' => 'Awb 4:13'], $byPerson->getMetadata(), 'the mark is dropped, the rest kept');
+		self::assertSame('close-booking', $byLifecycle->getMetadata()['lifecycleTransition']);
+	}//end testOnlyALifecycleActKeepsTheLifecycleTransitionMark()
 
 	public function testAnAnchorEventAtAnchorsTheTimerInsteadOfTheClock(): void {
 		$timer = $this->factory->build(

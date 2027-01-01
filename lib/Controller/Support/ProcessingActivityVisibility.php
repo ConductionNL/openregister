@@ -22,8 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 
 /**
  * Tenant scoping of the processing register.
@@ -39,12 +39,12 @@ final class ProcessingActivityVisibility {
 	/**
 	 * Wrap the organisation service.
 	 *
-	 * @param OrganisationServiceInterface $organisationService Org-scoping helper.
+	 * @param TenancyInterface $organisationService Org-scoping helper.
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
 	public function __construct(
-		private readonly OrganisationServiceInterface $organisationService,
+		private readonly TenancyInterface $organisationService,
 	) {
 	}//end __construct()
 
@@ -90,7 +90,7 @@ final class ProcessingActivityVisibility {
 	/**
 	 * Whether the caller may see an activity given its organisation binding.
 	 *
-	 * @param Verwerkingsactiviteit $activity       Candidate activity.
+	 * @param ProcessingActivity $activity       Candidate activity.
 	 * @param array<int, string>    $accessibleOrgs Accessible org UUIDs.
 	 * @param bool                  $isAdmin        Whether caller is admin.
 	 *
@@ -98,22 +98,22 @@ final class ProcessingActivityVisibility {
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
-	public function maySee(Verwerkingsactiviteit $activity, array $accessibleOrgs, bool $isAdmin): bool {
+	public function maySee(ProcessingActivity $activity, array $accessibleOrgs, bool $isAdmin): bool {
 		return (new ProcessingActivityViewer(isAdmin: $isAdmin, accessibleOrgs: $accessibleOrgs))->sees(activity: $activity);
 	}//end maySee()
 
 	/**
 	 * Reduce a list of activities to the ones the viewer may see.
 	 *
-	 * @param array<int, Verwerkingsactiviteit> $activities Candidates.
+	 * @param array<int, ProcessingActivity> $activities Candidates.
 	 * @param ProcessingActivityViewer          $viewer     Who is looking.
 	 *
-	 * @return array<int, Verwerkingsactiviteit> Visible activities.
+	 * @return array<int, ProcessingActivity> Visible activities.
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
 	public function visibleTo(array $activities, ProcessingActivityViewer $viewer): array {
-		return array_values(array_filter($activities, static fn (Verwerkingsactiviteit $activity): bool => $viewer->sees(activity: $activity)));
+		return array_values(array_filter($activities, static fn (ProcessingActivity $activity): bool => $viewer->sees(activity: $activity)));
 	}//end visibleTo()
 
 }//end class

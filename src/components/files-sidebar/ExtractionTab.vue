@@ -133,6 +133,9 @@
 				</span>
 			</div>
 
+			<!-- Every external service the file's text was sent to (REQ-ADI-005) -->
+			<TextDisclosureList :fileId="fileId" />
+
 			<!-- Re-extract button for failed extractions -->
 			<div
 				v-if="status.extractionStatus === 'failed'"
@@ -153,6 +156,7 @@ import { NcEmptyContent, NcLoadingIcon } from '@nextcloud/vue'
 import FileSearchOutline from 'vue-material-design-icons/FileSearchOutline.vue'
 import TabErrorState from '../shared/TabErrorState.vue'
 import ExtractNowButton from './ExtractNowButton.vue'
+import TextDisclosureList from './TextDisclosureList.vue'
 import { fetchFileTab, fileTab } from './fileTabFetch.js'
 
 /**
@@ -176,12 +180,27 @@ function unknownStatus() {
 	}
 }
 
+/**
+ * Ask the API to extract the text of a file.
+ *
+ * @param {number|string} fileId The file
+ * @return {Promise<object>} The API's answer
+ */
+function postExtraction(fileId) {
+	return axios.post(
+		generateUrl('/apps/openregister/api/v1/files/{fileId}/extract', {
+			fileId,
+		}),
+	)
+}
+
 export default {
 	name: 'ExtractionTab',
 
 	components: {
 		TabErrorState,
 		ExtractNowButton,
+		TextDisclosureList,
 		NcEmptyContent,
 		NcLoadingIcon,
 		FileSearchOutline,
@@ -278,15 +297,18 @@ export default {
 		 * @spec exclude API passthrough loading extraction status; extraction contract owned by text-extraction capability
 		 */
 		async fetchExtractionStatus() {
-			const failure = await fetchFileTab(
-				this,
-				'/apps/openregister/api/files/{fileId}/extraction-status',
-				(data) => {
+			const failure = await fetchFileTab(this, {
+				endpoint:
+					'/apps/openregister/api/v1/files/{fileId}/extraction-status',
+				keep: (data) => {
 					this.status = data
 				},
-			)
+			})
 			if (failure) {
-				console.error('[ExtractionTab] Failed to fetch extraction status:', failure)
+				console.error(
+					'[ExtractionTab] Failed to fetch extraction status:',
+					failure,
+				)
 			}
 		},
 
@@ -299,13 +321,7 @@ export default {
 			this.extracting = true
 
 			try {
-				const url = generateUrl(
-					'/apps/openregister/api/files/{fileId}/extract',
-					{
-						fileId: this.fileId,
-					},
-				)
-				await axios.post(url)
+				await postExtraction(this.fileId)
 
 				// Refresh the extraction status after triggering extraction.
 				await this.fetchExtractionStatus()

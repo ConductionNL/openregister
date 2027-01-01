@@ -34,8 +34,11 @@ namespace OCA\OpenRegister\AppHost\Store;
 
 use OCA\OpenRegister\AppHost\Service\GenericStoreService;
 use OCA\OpenRegister\AppHost\Service\StoreSearch;
+use OCA\OpenRegister\AppHost\Service\StoreSearchCache;
 use OCA\OpenRegister\AppHost\Service\StoreDescriptor;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ShareableConfigCatalogueInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\BundleObjectStamp;
+use OCA\OpenRegister\Kernel\Contracts\Value\DeclaredShareableType;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -45,6 +48,13 @@ use Throwable;
  * @spec openspec/changes/store-over-federated-config/specs/apphost-store-plane/spec.md#requirement-a-store-must-be-able-to-offer-configuration-not-only-objects
  */
 class FederatedStoreCatalog {
+	/**
+	 * The component status of an install whose type listed nothing it wrote.
+	 *
+	 * @var string
+	 */
+	public const STATUS_NOTHING_INSTALLED = 'nothing-installed';
+
 	/**
 	 * Where a published repository carries its bundle.
 	 *
@@ -66,10 +76,12 @@ class FederatedStoreCatalog {
 	 *
 	 * @param ShareableConfigCatalogueInterface $catalogue Declared types, discovery, fetch, trust and install.
 	 * @param LoggerInterface                   $logger    PSR logger, server-side detail only.
+	 * @param StoreSearchCache                  $searchCache Keeps a search answer for a minute.
 	 */
 	public function __construct(
 		private readonly ShareableConfigCatalogueInterface $catalogue,
 		private readonly LoggerInterface $logger,
+		private readonly StoreSearchCache $searchCache=new StoreSearchCache(),
 	) {
 	}//end __construct()
 
@@ -118,6 +130,31 @@ class FederatedStoreCatalog {
 	}//end ownedTypes()
 
 	/**
+	 * The display name of each owned type, keyed by type id.
+	 *
+	 * The store page labels its kind chips with these. It used to learn a
+	 * type's name only from a result card, so a type nobody has published yet
+	 * read as its raw id (`nldesign.theme`).
+	 *
+	 * @param array<int, string> $typeIds The type ids.
+	 *
+	 * @return array<string, string> Type id to display name, owned types only.
+	 *
+	 * @spec openspec/changes/federated-config-sharing
+	 */
+	public function typeNames(array $typeIds): array {
+		$names = [];
+		foreach ($typeIds as $typeId) {
+			$declared = $this->catalogue->declaredType(typeId: $typeId);
+			if ($declared !== null && $declared->typeName !== '') {
+				$names[$typeId] = $declared->typeName;
+			}
+		}
+
+		return $names;
+	}//end typeNames()
+
+	/**
 	 * Browse every declared type's published configuration.
 	 *
 	 * @param StoreDescriptor $descriptor The calling app's store parameters.
@@ -129,6 +166,27 @@ class FederatedStoreCatalog {
 	 * @spec openspec/changes/store-over-federated-config/specs/apphost-store-plane/spec.md#scenario-a-configuration-set-reaches-the-store-surface
 	 */
 	public function search(StoreDescriptor $descriptor, StoreSearch $search = new StoreSearch()): array {
+		// Every declared type is a GitHub topic search (unauthenticated: about
+		// ten a minute for the whole instance), and apps list these cards on
+		// paths every page load reads, such as a setup wizard's status. The
+		// answer is kept for a minute, keyed by app, types and terms.
+		return $this->searchCache->remember(
+			key: $descriptor->searchKey(parts: ['federated', implode(',', $descriptor->types), (string)$search->query, (string)$search->kind]),
+			fetch: fn (): array => $this->searchLive(descriptor: $descriptor, search: $search)
+		);
+	}//end search()
+
+	/**
+	 * Browse every declared type's published configuration, without the cache.
+	 *
+	 * @param StoreDescriptor $descriptor The calling app's store parameters.
+	 * @param StoreSearch     $search     The free-text and type-id filters.
+	 *
+	 * @return array{outcome: string, cards: array<int, array<string, mixed>>}
+	 *
+	 * @spec openspec/changes/store-over-federated-config/specs/apphost-store-plane/spec.md#scenario-a-configuration-set-reaches-the-store-surface
+	 */
+	private function searchLive(StoreDescriptor $descriptor, StoreSearch $search): array {
 		$cards = [];
 
 		foreach ($descriptor->types as $typeId) {
@@ -139,7 +197,7 @@ class FederatedStoreCatalog {
 		}
 
 		return ['outcome' => GenericStoreService::OUTCOME_OK, 'cards' => $cards];
-	}//end search()
+	}//end searchLive()
 
 	/**
 	 * The registered type behind a declared type id, or null with a warning.
@@ -298,25 +356,30 @@ class FederatedStoreCatalog {
 	 *
 	 * @param array $ref The resolved bundle from {@see self::resolve()}, shaped
 	 *                   `{typeId: string, repo: string, source: string, bundle: array}`.
+	 * @param BundleObjectStamp|null $stamp The install target's stamp, applied after the signature check.
 	 *
 	 * @return array{success: bool, components: array<int, array<string, string>>} The install report.
 	 *
 	 * @spec openspec/changes/store-over-federated-config/specs/apphost-store-plane/spec.md#scenario-an-untrusted-publisher-is-refused
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
 	 */
-	public function install(array $ref): array {
+	public function install(array $ref, ?BundleObjectStamp $stamp=null): array {
 		$source = (string)($ref['source'] ?? '');
 
 		if ($this->catalogue->isSourceAllowed(source: $source) === false) {
+			// Refused before the federated install runs, so it is logged here.
+			$context = ['type' => (string)($ref['typeId'] ?? ''), 'source' => $source];
+			$this->logger->warning('[FederatedStore] Refused a bundle install: source is not on the allowlist', $context);
 			return $this->refusedReport(ref: $ref, source: $source);
 		}
 
 		try {
-			$result = $this->installThroughType(ref: $ref, source: $source);
+			$result = $this->installThroughType(ref: $ref, stamp: $stamp);
 		} catch (Throwable $e) {
 			return $this->failedReport(typeId: (string)$ref['typeId'], error: $e);
 		}
 
-		return ['success' => true, 'components' => $this->installedComponents(result: $result, typeId: (string)$ref['typeId'])];
+		return ['success' => true, 'components' => (new StoreInstallComponents(result: $result, typeId: (string)$ref['typeId']))->lines()];
 	}//end install()
 
 	/**
@@ -354,16 +417,17 @@ class FederatedStoreCatalog {
 	/**
 	 * Install the bundle through the shareable type that owns it.
 	 *
-	 * @param array  $ref    The resolved bundle.
-	 * @param string $source The bundle's (trusted) source.
+	 * @param array                  $ref   The resolved bundle, from a source already checked as trusted.
+	 * @param BundleObjectStamp|null $stamp The install target's stamp.
 	 *
 	 * @return array The type's install result.
 	 */
-	private function installThroughType(array $ref, string $source): array {
+	private function installThroughType(array $ref, ?BundleObjectStamp $stamp): array {
 		return $this->catalogue->install(
 			typeId: (string)$ref['typeId'],
 			bundle: (array)$ref['bundle'],
-			source: $source
+			source: (string)($ref['source'] ?? ''),
+			stamp: $stamp
 		);
 	}//end installThroughType()
 
@@ -388,71 +452,6 @@ class FederatedStoreCatalog {
 			]
 		);
 	}//end failedReport()
-
-	/**
-	 * The components a successful install reports, the type itself when it named none.
-	 *
-	 * @param array  $result The type's install result.
-	 * @param string $typeId The type the bundle was installed through.
-	 *
-	 * @return array<int, array<string, string>>
-	 */
-	private function installedComponents(array $result, string $typeId): array {
-		$components = [];
-		foreach ($this->installedEntries(result: $result) as $entry) {
-			$components[] = [
-				'schema' => $this->componentName(entry: $entry, fallback: $typeId),
-				'status' => 'installed',
-				'message' => '',
-			];
-		}
-
-		if ($components === []) {
-			$components[] = ['schema' => $typeId, 'status' => 'installed', 'message' => ''];
-		}
-
-		return $components;
-	}//end installedComponents()
-
-	/**
-	 * The entries a type's install result lists as installed, none when it lists nothing readable.
-	 *
-	 * @param array $result The type's install result.
-	 *
-	 * @return array
-	 */
-	private function installedEntries(array $result): array {
-		$installed = ($result['installed'] ?? []);
-		if (is_array($installed) === false) {
-			$installed = [];
-		}
-
-		return $installed;
-	}//end installedEntries()
-
-	/**
-	 * Name one installed component for the report.
-	 *
-	 * A type reports what it installed in its own terms: some return plain
-	 * names, others return descriptors. Both are read here rather than
-	 * assuming one shape.
-	 *
-	 * @param mixed  $entry    One entry from the type's install result.
-	 * @param string $fallback The type id, used when the entry names nothing.
-	 *
-	 * @return string The component name.
-	 */
-	private function componentName(mixed $entry, string $fallback): string {
-		if (is_string($entry) === true) {
-			return $entry;
-		}
-
-		if (is_array($entry) === true) {
-			return (string)($entry['type'] ?? $fallback);
-		}
-
-		return $fallback;
-	}//end componentName()
 
 	/**
 	 * Read a repository's bundle from the first conventional path that answers.
@@ -502,8 +501,7 @@ class FederatedStoreCatalog {
 	 * @return array<string, mixed> The card.
 	 */
 	private function toCard(DeclaredShareableType $declared, array $entry): array {
-		$repo = (string)($entry['repo'] ?? '');
-		$owner = explode('/', $repo)[0];
+		$repo   = (string)($entry['repo'] ?? '');
 		$typeId = $declared->typeId;
 
 		return [
@@ -515,13 +513,26 @@ class FederatedStoreCatalog {
 			'kind' => $typeId,
 			'type' => $typeId,
 			'typeName' => $declared->typeName,
-			'publisher' => $owner,
+		] + self::sourceFields(entry: $entry, repo: $repo);
+	}//end toCard()
+
+	/**
+	 * The card fields that come from the catalogue entry's source: its publisher, URL and update time.
+	 *
+	 * @param array<string, mixed> $entry The catalogue entry.
+	 * @param string               $repo  The entry's `owner/name` repository.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function sourceFields(array $entry, string $repo): array {
+		return [
+			'publisher' => explode('/', $repo)[0],
 			'source' => (string)($entry['url'] ?? ''),
 			'updated' => (string)($entry['updated'] ?? ''),
 			'category' => '',
 			'version' => '',
 		];
-	}//end toCard()
+	}//end sourceFields()
 
 	/**
 	 * Whether a card survives the free-text filter.

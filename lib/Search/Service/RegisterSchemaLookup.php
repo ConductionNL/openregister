@@ -75,7 +75,7 @@ class RegisterSchemaLookup {
 		try {
 			return $this->registerMapper->find($registerId);
 		} catch (Exception $e) {
-			throw new Exception('Register not found: ' . $e->getMessage());
+			throw new Exception('Register not found: ' . $e->getMessage(), 0, $e);
 		}
 	}//end fetchRegister()
 
@@ -118,7 +118,7 @@ class RegisterSchemaLookup {
 
 			return $schema;
 		} catch (Exception $e) {
-			throw new Exception('Schema not found or invalid: ' . $e->getMessage());
+			throw new Exception('Schema not found or invalid: ' . $e->getMessage(), 0, $e);
 		}
 	}//end fetchSchema()
 }//end class

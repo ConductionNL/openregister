@@ -27,7 +27,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\ObjectsController;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectsControllerFactory;
@@ -84,7 +84,7 @@ class ObjectsControllerJsonLdTest extends TestCase {
 			$this->groupManager,
 			$this->createMock(ExportService::class),
 			$this->createMock(ImportService::class),
-			$this->createMock(originalClassName: IEventDispatcher::class),
+			$this->createMock(IEventDispatcher::class),
 			$this->createMock(LoggerInterface::class),
 			null,
 			null,
@@ -138,6 +138,72 @@ class ObjectsControllerJsonLdTest extends TestCase {
 		$this->assertArrayHasKey('@self', $result->getData());
 	}
 
+	/**
+	 * Default representation is unchanged: with JSON-LD wired and the entities
+	 * resolvable, a request without an Accept header, or with
+	 * application/json, gets exactly the rendered plain-JSON object, @self
+	 * envelope included, and no JSON-LD content type.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/json-ld-output/spec.md#scenario-default-representation-is-unchanged
+	 */
+	public function testThePlainJsonRepresentationIsUnchanged(): void {
+		$this->requireOcServer();
+		$controller = $this->buildController(withJsonLd: true);
+		$this->setupAdmin();
+
+		$register = new \OCA\OpenRegister\Db\Register();
+		$register->setSlug('personen');
+		$schema = new \OCA\OpenRegister\Db\Schema();
+		$schema->setId(1);
+		$schema->setSlug('persoon');
+		$schema->setProperties(['title' => ['type' => 'string']]);
+		$this->objectService->method('getCurrentRegisterEntity')->willReturn($register);
+		$this->objectService->method('getCurrentSchemaEntity')->willReturn($schema);
+
+		$accept = '';
+		$this->request->method('getParams')->willReturn([]);
+		$this->request->method('getHeader')->willReturnCallback(
+			static function (string $name) use (&$accept): string {
+				return strtolower($name) === 'accept' ? $accept : '';
+			}
+		);
+
+		$entity = new ObjectEntity();
+		$entity->setUuid('uuid-1');
+		$entity->setObject(['title' => 'Test']);
+		$rendered = [
+			'title' => 'Test',
+			'@self' => ['id' => 'uuid-1', 'uri' => 'https://nc.test/o/uuid-1', 'register' => 'personen', 'schema' => 'persoon'],
+		];
+		$this->objectService->method('setRegister')->willReturnSelf();
+		$this->objectService->method('setSchema')->willReturnSelf();
+		$this->objectService->method('getRegister')->willReturn(1);
+		$this->objectService->method('getSchema')->willReturn(1);
+		$this->objectService->method('find')->willReturn($entity);
+		$this->objectService->method('renderEntity')->willReturn($rendered);
+		$this->objectService->method('getExtendedObjects')->willReturn([]);
+
+		foreach (['', 'application/json'] as $header) {
+			$accept = $header;
+			$result = $controller->show('uuid-1', 'personen', 'persoon', $this->objectService);
+
+			$this->assertSame(200, $result->getStatus());
+			$this->assertNotSame('application/ld+json', ($result->getHeaders()['Content-Type'] ?? null));
+			$this->assertSame($rendered, $result->getData());
+		}
+	}
+
+	/**
+	 * An object requested with Accept: application/ld+json is served 200 as
+	 * application/ld+json with Vary: Accept, carrying @context, @id and @type
+	 * beside its data properties.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/json-ld-output/spec.md#scenario-object-retrieved-as-json-ld
+	 */
 	public function testShowEmitsJsonLdWhenNegotiatedAndEntitiesResolve(): void {
 		$this->requireOcServer();
 		$controller = $this->buildController(withJsonLd: true);
@@ -179,7 +245,52 @@ class ObjectsControllerJsonLdTest extends TestCase {
 		$this->assertSame('Accept', $result->getHeaders()['Vary']);
 		$data = $result->getData();
 		$this->assertArrayHasKey('@context', $data);
-		$this->assertSame('https://nc.test/o/uuid-1', $data['@id']);
-		$this->assertArrayNotHasKey('@self', $data);
+		$this->assertSame('https://nc.test/o/uuid-1#this', $data['@graph'][0]['@id']);
+		$this->assertArrayHasKey('@type', $data['@graph'][0]);
+		$this->assertSame('Test', $data['@graph'][0]['title']);
+		$this->assertSame('https://nc.test/o/uuid-1', $data['@graph'][1]['@id']);
+		$this->assertArrayNotHasKey('@self', $data['@graph'][0]);
+	}
+
+	public function testIndexEmitsAJsonLdGraphWhenNegotiatedAndEntitiesResolve(): void {
+		$controller = $this->buildController(withJsonLd: true);
+		$this->setupAdmin();
+
+		$register = new \OCA\OpenRegister\Db\Register();
+		$register->setSlug('personen');
+		$schema = new \OCA\OpenRegister\Db\Schema();
+		$schema->setId(1);
+		$schema->setSlug('persoon');
+		$schema->setProperties(['title' => ['type' => 'string']]);
+		$this->objectService->method('getCurrentRegisterEntity')->willReturn($register);
+		$this->objectService->method('getCurrentSchemaEntity')->willReturn($schema);
+
+		$this->request->method('getParams')->willReturn([]);
+		$this->request->method('getHeader')->willReturn('application/ld+json');
+		$this->request->method('getRequestUri')->willReturn('/api/objects/personen/persoon');
+		$this->objectService->method('setRegister')->willReturnSelf();
+		$this->objectService->method('setSchema')->willReturnSelf();
+		$this->objectService->method('getRegister')->willReturn(1);
+		$this->objectService->method('getSchema')->willReturn(1);
+		$this->objectService->method('buildSearchQuery')->willReturn(['_limit' => 20]);
+		$this->objectService->method('searchObjectsPaginated')->willReturn([
+			'results' => [
+				['title' => 'Test', '@self' => ['id' => 'uuid-1', 'uri' => 'https://nc.test/o/uuid-1', 'register' => 'personen', 'schema' => 'persoon']],
+			],
+			'total' => 1,
+			'page' => 1,
+			'pages' => 1,
+			'limit' => 20,
+		]);
+
+		$result = $controller->index('personen', 'persoon', $this->objectService);
+
+		$this->assertSame(200, $result->getStatus());
+		$this->assertSame('application/ld+json', $result->getHeaders()['Content-Type']);
+		$this->assertSame('Accept', $result->getHeaders()['Vary']);
+		$data = $result->getData();
+		$this->assertArrayHasKey('@context', $data);
+		$this->assertSame('https://nc.test/o/uuid-1#this', $data['@graph'][0]['@id']);
+		$this->assertSame('https://nc.test/o/uuid-1', $data['@graph'][1]['@id']);
 	}
 }

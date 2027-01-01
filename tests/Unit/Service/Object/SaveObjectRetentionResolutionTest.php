@@ -37,7 +37,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\MetadataHydrationHandler;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\RetentionService;
-use OCA\OpenRegister\Service\RetentionServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RecordRetentionStampsInterface;
 use OCA\OpenRegister\Service\SettingsService;
 use OCA\OpenRegister\Service\TmloService;
 use OCA\OpenRegister\Service\TranslationProjectionService;
@@ -119,8 +119,8 @@ class SaveObjectRetentionResolutionTest extends TestCase {
 					),
 					values: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers(
 						translationHandler: $this->createMock(TranslationHandler::class),
-						translationProjectionService: $this->createMock(TranslationProjectionService::class),
-						translationStatusService: $this->createMock(TranslationStatusService::class)
+						sourceLanguages: $this->createMock(TranslationProjectionService::class),
+						translationStatus: $this->createMock(TranslationStatusService::class)
 					)
 				),
 				platform: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform(
@@ -152,20 +152,14 @@ class SaveObjectRetentionResolutionTest extends TestCase {
 	}//end resolve()
 
 	/**
-	 * A schema mock with an empty schema object, as the creation path expects.
+	 * A real schema without properties, as the creation path expects.
 	 *
-	 * @return Schema&MockObject
+	 * @return Schema
 	 */
 	private function emptySchema(): Schema {
-		$schemaObject = new \stdClass();
-		$schemaObject->properties = [];
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willReturn($schemaObject);
-		$schema->method('getConfiguration')->willReturn([]);
-		$schema->method('getProperties')->willReturn([]);
-		$schema->method('hasPropertyAuthorization')->willReturn(false);
+		$schema = new Schema();
+		$schema->setProperties([]);
+		$schema->setConfiguration([]);
 		$schema->setId(1);
 		return $schema;
 	}//end emptySchema()
@@ -190,7 +184,7 @@ class SaveObjectRetentionResolutionTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->once())
 			->method('get')
-			->with(RetentionServiceInterface::class)
+			->with(RecordRetentionStampsInterface::class)
 			->willReturn($retention);
 
 		$this->assertSame($retention, $this->resolve($this->buildHandler($container)));
@@ -232,7 +226,7 @@ class SaveObjectRetentionResolutionTest extends TestCase {
 	 */
 	public function testCreationAppliesArchivalMetadataThroughInjectedContainer(): void {
 		$schema = $this->emptySchema();
-		$register = $this->getMockBuilder(Register::class)->onlyMethods([])->getMock();
+		$register = new Register();
 		$register->setId(1);
 		$register->setSlug('test');
 
@@ -246,7 +240,7 @@ class SaveObjectRetentionResolutionTest extends TestCase {
 			});
 
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(RetentionServiceInterface::class)->willReturn($retention);
+		$container->method('get')->with(RecordRetentionStampsInterface::class)->willReturn($retention);
 
 		$handler = $this->buildHandler($container);
 

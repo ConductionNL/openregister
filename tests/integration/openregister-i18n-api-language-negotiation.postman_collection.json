@@ -141,7 +141,8 @@
                   "pm.test('200 OK', function () { pm.response.to.have.status(200); });",
                   "pm.test('Content-Language is en', function () {",
                   "    pm.expect(pm.response.headers.get('Content-Language')).to.eql('en');",
-                  "});"
+                  "});",
+                  "pm.test('title is the English value', function () { pm.expect(pm.response.json().title).to.eql('Welcome'); });"
                 ]
               }
             }
@@ -163,7 +164,8 @@
                   "pm.test('200 OK', function () { pm.response.to.have.status(200); });",
                   "pm.test('Content-Language is en', function () {",
                   "    pm.expect(pm.response.headers.get('Content-Language')).to.eql('en');",
-                  "});"
+                  "});",
+                  "pm.test('title is the English value', function () { pm.expect(pm.response.json().title).to.eql('Welcome'); });"
                 ]
               }
             }
@@ -185,7 +187,8 @@
                   "pm.test('200 OK', function () { pm.response.to.have.status(200); });",
                   "pm.test('Content-Language is en (query > header)', function () {",
                   "    pm.expect(pm.response.headers.get('Content-Language')).to.eql('en');",
-                  "});"
+                  "});",
+                  "pm.test('title is the English value, not the Dutch one', function () { pm.expect(pm.response.json().title).to.eql('Welcome'); });"
                 ]
               }
             }
@@ -302,6 +305,98 @@
               "mode": "raw",
               "raw": "{\"title\": {\"nl\": \"Hallo\", \"en\": \"Welcome\"}}"
             }
+          }
+        }
+      ]
+    },
+    {
+      "name": "tearDown",
+      "item": [
+        {
+          "name": "tearDown: object",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Deleted now, or already gone (an earlier request or run removed it): both leave nothing behind.",
+                  "pm.test('deleted or already gone', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/{{aln_register_id}}/{{aln_schema_id}}/{{aln_object_uuid}}"
+          }
+        },
+        {
+          "name": "tearDown: schema",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Deleted now, or already gone (an earlier request or run removed it): both leave nothing behind.",
+                  "pm.test('deleted or already gone', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/schemas/{{aln_schema_id}}"
+          }
+        },
+        {
+          "name": "tearDown: register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Deleted now, or already gone (an earlier request or run removed it): both leave nothing behind.",
+                  "pm.test('deleted or already gone', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/registers/{{aln_register_id}}"
           }
         }
       ]

@@ -15,23 +15,25 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+ * @spec openspec/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Schemas;
+namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Exact values and /patterns/ are reserved; a bad list or a broken pattern is refused at schema save.
- *
- * @covers \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration
- * @uses   \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyVocabularyException::class)]
 final class GeneratedIdentifierReservedDeclarationTest extends TestCase {
 
 	/**
@@ -56,19 +58,19 @@ final class GeneratedIdentifierReservedDeclarationTest extends TestCase {
 	public function testValuesAndPatternsAreReserved(): void {
 		$declaration = self::declared(reserved: ['Z-0666', '/^Z-00(00|13)$/']);
 
-		$this->assertTrue(condition: $declaration?->isReserved(value: 'Z-0666'));
-		$this->assertTrue(condition: $declaration?->isReserved(value: 'Z-0013'));
-		$this->assertTrue(condition: $declaration?->isReserved(value: 'Z-0000'));
-		$this->assertFalse(condition: $declaration?->isReserved(value: 'Z-06660'));
-		$this->assertFalse(condition: $declaration?->isReserved(value: 'Z-0014'));
-		$this->assertFalse(condition: self::declared(reserved: [])?->isReserved(value: 'Z-0666'));
-		$this->assertTrue(condition: self::declared(reserved: ['/'])?->isReserved(value: '/'));
+		$this->assertTrue($declaration?->isReserved(value: 'Z-0666'));
+		$this->assertTrue($declaration?->isReserved(value: 'Z-0013'));
+		$this->assertTrue($declaration?->isReserved(value: 'Z-0000'));
+		$this->assertFalse($declaration?->isReserved(value: 'Z-06660'));
+		$this->assertFalse($declaration?->isReserved(value: 'Z-0014'));
+		$this->assertFalse(self::declared(reserved: [])?->isReserved(value: 'Z-0666'));
+		$this->assertTrue(self::declared(reserved: ['/'])?->isReserved(value: '/'));
 
 		$plain = GeneratedIdentifierDeclaration::fromProperty(
 			property: ['type' => 'string', 'x-openregister-generated' => ['sequence' => 'case', 'format' => 'Z-{seq}']],
 			path: 'identifier'
 		);
-		$this->assertFalse(condition: $plain?->isReserved(value: 'Z-1'));
+		$this->assertFalse($plain?->isReserved(value: 'Z-1'));
 	}//end testValuesAndPatternsAreReserved()
 
 	/**
@@ -89,9 +91,9 @@ final class GeneratedIdentifierReservedDeclarationTest extends TestCase {
 		foreach ($cases as [$reserved, $message]) {
 			try {
 				self::declared(reserved: $reserved);
-				$this->fail(message: 'expected a refusal for '.json_encode($reserved));
+				$this->fail('expected a refusal for '.json_encode($reserved));
 			} catch (GeneratedIdentifierException $e) {
-				$this->assertSame(expected: $message, actual: $e->getMessage());
+				$this->assertSame($message, $e->getMessage());
 			}
 		}
 	}//end testUnusableListsAreRefused()

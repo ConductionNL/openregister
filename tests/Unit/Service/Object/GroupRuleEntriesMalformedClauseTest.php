@@ -9,17 +9,18 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Object;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\Object\GroupRuleEntries;
 use OCA\OpenRegister\Service\Object\GroupRuleRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\GroupRuleEntries
- * @uses   \OCA\OpenRegister\Service\Object\GroupRuleRequest
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\GroupRuleEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleRequest::class)]
 class GroupRuleEntriesMalformedClauseTest extends TestCase {
 
 	private function grants(mixed $clause): bool {
@@ -31,9 +32,7 @@ class GroupRuleEntriesMalformedClauseTest extends TestCase {
 			->grants(entry: ['user' => 'alice', 'match' => $clause], request: $request);
 	}//end grants()
 
-	/**
-	 * @dataProvider malformedClauses
-	 */
+	#[DataProvider('malformedClauses')]
 	public function testAMalformedClauseRefuses(mixed $clause): void {
 		$this->assertFalse($this->grants($clause));
 	}//end testAMalformedClauseRefuses()

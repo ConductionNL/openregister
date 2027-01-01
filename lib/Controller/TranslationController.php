@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use InvalidArgumentException;
+use JsonSerializable;
 use OCA\OpenRegister\Controller\Support\BulkTranslation;
 use OCA\OpenRegister\Controller\Support\TranslationControllerServices;
 use OCA\OpenRegister\Controller\Support\TranslationFilter;
@@ -38,16 +39,17 @@ use OCA\OpenRegister\Controller\Support\TranslationSlot;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Db\Translation;
 use OCA\OpenRegister\Db\TranslationFilter as RowFilter;
 use OCA\OpenRegister\Db\TranslationMapperInterface;
 use OCA\OpenRegister\Db\TranslationSlot as RowSlot;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Service\BulkTranslationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\BulkTranslationServiceInterface;
+use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Service\TranslationSearch;
-use OCA\OpenRegister\Service\TranslationStatusServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationStatusServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
@@ -97,6 +99,13 @@ class TranslationController extends Controller {
 	private readonly MagicObjectFinderInterface $objectMapper;
 
 	/**
+	 * Reads the object's register, so a schema slug resolves inside it; null in a hand-built test.
+	 *
+	 * @var RegisterMapperInterface|null
+	 */
+	private readonly ?RegisterMapperInterface $registerMapper;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request The current request.
@@ -112,6 +121,7 @@ class TranslationController extends Controller {
 		$this->schemaMapper = $services->mappers->schemaMapper;
 		$this->bulkService = $services->bulkService;
 		$this->objectMapper = $services->mappers->objectMapper;
+		$this->registerMapper = $services->mappers->registerMapper;
 	}//end __construct()
 
 	/**
@@ -136,7 +146,7 @@ class TranslationController extends Controller {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) TranslationSearchRequest::fromParams() is the value object's named constructor.
 	 *
-	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-3
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md
 	 */
 	public function search(): JSONResponse {
 		$search = TranslationSearchRequest::fromParams(params: $this->request->getParams());
@@ -155,10 +165,10 @@ class TranslationController extends Controller {
 	private function searchRows(TranslationFilter $filter, TranslationSearchOptions $options): JSONResponse {
 		if ($options->withSource() === true) {
 			$rows = $this->rowsWithSource(filter: $filter, options: $options);
-		} else {
-			$rows = $this->plainRows(filter: $filter, options: $options);
+			return new JSONResponse(['results' => $rows, 'count' => count($rows)]);
 		}
 
+		$rows = $this->plainRows(filter: $filter, options: $options);
 		return new JSONResponse(['results' => $rows, 'count' => count($rows)]);
 	}//end searchRows()
 
@@ -226,7 +236,7 @@ class TranslationController extends Controller {
 	 */
 	public function showByObject(string $uuid, ?string $schema = null): JSONResponse {
 		$rows = $this->translationMapper->findByObject($uuid);
-		$serialised = array_map(fn (Translation $t) => $t->jsonSerialize(), $rows);
+		$serialised = array_map(fn (JsonSerializable $t) => $t->jsonSerialize(), $rows);
 
 		return new JSONResponse(
 			[
@@ -249,7 +259,7 @@ class TranslationController extends Controller {
 			return [];
 		}
 
-		$resolvedSchema = $this->resolveSchema(ref: $schema);
+		$resolvedSchema = $this->resolveSchema(ref: $schema, uuid: $uuid);
 		if ($resolvedSchema === null) {
 			return [];
 		}
@@ -270,6 +280,9 @@ class TranslationController extends Controller {
 	 * @return JSONResponse JSON response with the updated row.
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function setStatus(string $uuid, string $property, string $language, ?string $status = null): JSONResponse {
 		return $this->setSlotStatus(slot: new TranslationSlot(uuid: $uuid, property: $property, language: $language), status: $status);
@@ -320,6 +333,9 @@ class TranslationController extends Controller {
 	 * @return JSONResponse JSON response with translation result.
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function bulkTranslate(
 		string $uuid,
@@ -365,16 +381,25 @@ class TranslationController extends Controller {
 			properties: $translation->properties
 		);
 
-		return new JSONResponse(
-			[
-				'uuid' => $uuid,
-				'from' => $translation->from,
-				'to' => $translation->to,
-				'translated' => $result['translated'],
-				'skipped' => $result['skipped'],
-			]
-		);
+		return new JSONResponse(['uuid' => $uuid] + self::outcome(translation: $translation, result: $result));
 	}//end translateLoaded()
+
+	/**
+	 * The languages of a translation and what it translated and skipped.
+	 *
+	 * @param BulkTranslation                                                            $translation The languages and the properties.
+	 * @param array{skipped: array<string, string>, translated: array<string, string>} $result      The bulk service's result.
+	 *
+	 * @return array{from: string|null, to: string|null, translated: array<string, string>, skipped: array<string, string>}
+	 */
+	private static function outcome(BulkTranslation $translation, array $result): array {
+		return [
+			'from' => $translation->from,
+			'to' => $translation->to,
+			'translated' => $result['translated'],
+			'skipped' => $result['skipped'],
+		];
+	}//end outcome()
 
 	/**
 	 * Load an object by UUID; returns null when not found.
@@ -396,17 +421,41 @@ class TranslationController extends Controller {
 	/**
 	 * Resolve a schema by id/uuid/slug; returns null when not found.
 	 *
-	 * @param string $ref The schema reference (id/uuid/slug).
+	 * A slug is looked up among the schemas of the object's own register first:
+	 * slugs are unique within a register, not across the instance. An id, or a
+	 * slug the register does not carry, resolves globally as before.
+	 *
+	 * @param string $ref  The schema reference (id/uuid/slug).
+	 * @param string $uuid The object whose register scopes a slug.
 	 *
 	 * @return Schema|null The schema entity or null.
+	 *
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
-	private function resolveSchema(string $ref): ?Schema {
+	private function resolveSchema(string $ref, string $uuid): ?Schema {
 		try {
-			return $this->schemaMapper->find($ref, _rbac: false, _multitenancy: false);
+			return (new SchemaRefInRegister(schemas: $this->schemaMapper, registers: $this->registerMapper))
+				->find(schemaRef: $ref, register: $this->registerOfSlugTarget(ref: $ref, uuid: $uuid), _rbac: false, _multitenancy: false);
 		} catch (DoesNotExistException $e) {
 			return null;
 		} catch (\Throwable $e) {
 			return null;
 		}
 	}//end resolveSchema()
+
+	/**
+	 * The register of the object, read only when a slug needs it and a register reader is there.
+	 *
+	 * @param string $ref  The schema reference.
+	 * @param string $uuid The object UUID.
+	 *
+	 * @return string|null The object's register id, or null.
+	 */
+	private function registerOfSlugTarget(string $ref, string $uuid): ?string {
+		if ($this->registerMapper === null || is_numeric($ref) === true) {
+			return null;
+		}
+
+		return $this->loadObject(uuid: $uuid)?->getRegister();
+	}//end registerOfSlugTarget()
 }//end class

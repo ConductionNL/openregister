@@ -93,7 +93,7 @@ Per-tool annotations (`readOnlyHint`/`destructiveHint`/`scope`/`reach`) MUST be 
 - **WHEN** the agent invokes that tool
 - **THEN** the system MUST let OpenRegister RBAC deny the invocation at invoke time
 - **AND** the annotation MUST NOT be used to grant access the RBAC layer would refuse
-@e2e exclude Requires an RBAC-denied invocation driven from a model turn; asserted by unit test.
+- @e2e exclude tool invocation with no screen of its own; asserted by phpunit:Service\Mcp\McpReadOnlyHintAuthorizationTest::testAReadOnlyHintDoesNotGrantWhatRbacRefusesAtInvokeTime (a tool declaring readOnlyHint and scope read is still invoked, its RBAC refusal comes back as an error on both callTool and invokeTool) and Service\Capability\ToolHintClassifierTest::testClassifiesTheTool
 
 #### Scenario: A declared hint overrides a conflicting verb suffix
 
@@ -101,7 +101,7 @@ Per-tool annotations (`readOnlyHint`/`destructiveHint`/`scope`/`reach`) MUST be 
   catalog descriptor declares `destructiveHint: true`
 - **WHEN** the resolver classifies the id
 - **THEN** the descriptor's `destructiveHint` MUST win — the id is classified write/destructive
-@e2e exclude Classification-precedence assertion; asserted by existing unit tests on the grant resolver.
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Capability\ToolGrantResolverReachDefaultDenyTest::testADeclaredHintOverridesAConflictingVerbSuffix and Service\Capability\ToolGrantResolverDecisionGoldenTest::testHintLadderDecidesInOrder
 
 #### Scenario: A hint-less curated tool fails closed
 
@@ -111,7 +111,7 @@ Per-tool annotations (`readOnlyHint`/`destructiveHint`/`scope`/`reach`) MUST be 
   resolution, or the id is invoked without being part of an agent's resolved set
 - **THEN** the system MUST classify it write/destructive: excluded from the default-deny resolution,
   and routed through the `human-approval-gate` approval gate rather than dispatched directly
-@e2e exclude Fail-closed classification of an un-annotated id; asserted by existing unit tests.
+- @e2e exclude covered by tests/Unit/Service/Capability/ToolGrantResolverReachDefaultDenyTest.php::testAHintLessCuratedToolFailsClosed (phpunit)
 
 #### Scenario: An external-reach read tool is default-denied
 
@@ -120,7 +120,7 @@ Per-tool annotations (`readOnlyHint`/`destructiveHint`/`scope`/`reach`) MUST be 
 - **WHEN** the resolver applies default-deny
 - **THEN** the resolved set MUST NOT include that tool
 - **AND** the resolved set MUST still include `read`-scoped tools whose reach is `self` or `user`
-@e2e exclude Default-deny resolution over a synthesised catalog; asserted by unit test on the grant resolver.
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Capability\ToolGrantResolverReachDefaultDenyTest::testAnExternalReachReadToolIsDefaultDenied
 
 #### Scenario: A low reach does not relax the write/destructive rule
 
@@ -128,7 +128,7 @@ Per-tool annotations (`readOnlyHint`/`destructiveHint`/`scope`/`reach`) MUST be 
 - **WHEN** the resolver applies default-deny for an empty `Agent.tools`
 - **THEN** the resolved set MUST NOT include that tool
 - **AND** the verdict MUST be identical to the verdict this resolver produced before reach existed
-@e2e exclude Non-regression assertion comparing pre- and post-change classification verdicts; asserted by unit test.
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Capability\ToolGrantResolverReachDefaultDenyTest::testALowReachDoesNotRelaxTheWriteRule
 
 #### Scenario: A waived grant resolves to the same catalog id as an unwaived one
 
@@ -157,6 +157,7 @@ be able to widen it.
 - **GIVEN** an agent holding an argument-scoped grant pinning a target argument to one value
 - **WHEN** it invokes the tool with exactly that value
 - **THEN** the call MUST proceed to the remaining governance checks and then to the facade
+- @e2e exclude {no screen: argument-constraint checks run in McpAgentScope::assertMayCall at the MCP tools/call seam with no UI; asserted by McpAgentLimitsTest::testAnArgumentScopedGrantRefusesAnotherValue and ToolGrantResolverArgumentScopeTest::testConformingArgumentsYieldNoViolation}
 
 #### Scenario: A pinned argument that differs is refused before dispatch
 
@@ -165,12 +166,14 @@ be able to widen it.
 - **THEN** the call MUST be refused with a structured error
 - **AND** the facade MUST NOT be invoked
 - **AND** the refusal MUST name the tool, the argument and the violated constraint in the audit trail
+- @e2e exclude {no screen: the refusal is thrown and written to the audit trail (tool id, argument digest, refused=argument-scope, argument, constraint) in McpAgentScope::assertMayCall at the MCP tools/call seam with no UI; asserted by McpAgentScopeGoldenTest::testAnArgumentScopeRefusalNamesToolArgumentAndConstraintInTheAuditTrail and McpAgentLimitsTest::testAnArgumentScopedGrantRefusesAnotherValue}
 
 #### Scenario: A value outside a closed set is refused
 
 - **GIVEN** a grant constraining an argument to a closed set of permitted values
 - **WHEN** the agent invokes the tool with a value outside that set
 - **THEN** the call MUST be refused before dispatch
+- @e2e exclude {no screen: closed-set refusal happens in McpAgentScope::assertArguments before the tool facade is invoked; asserted by McpAgentScopeGoldenTest::testToolCallOutcome and ToolGrantResolverArgumentScopeTest::testAValueOutsideTheClosedSetViolates}
 
 #### Scenario: Text the model read cannot widen the constraint
 
@@ -178,6 +181,7 @@ be able to widen it.
 - **WHEN** the agent invokes the tool accordingly
 - **THEN** the call MUST be refused
 - **AND** the constraint MUST NOT be relaxed by any prompt, tool description or model rationale
+- @e2e exclude {a grant check with no screen of its own; asserted by phpunit:Service\Capability\ToolGrantResolverWaiverScenariosTest::testTextTheModelReadCannotWidenTheConstraint (extra keys and prompt-like values leave the pin and the closed set unrelaxed; mutation: skipping the check turns it red)}
 
 ### Requirement: The pipeline command capability is one approval-gated, argument-scoped grant
 The triage agent's ONLY command capability MUST be a single argument-scoped grant over the existing
@@ -203,6 +207,7 @@ out-of-vocabulary label independently.
 - **GIVEN** the seeded triage agent's resolved tool list
 - **WHEN** it attempts to run a flow other than the pinned label-write flow
 - **THEN** the invocation MUST be refused before dispatch
+- @e2e exclude {no screen: a pinned flowId on openregister.runFlow is enforced by ToolGrantResolver::violationFor at the MCP dispatch seam; asserted by ToolGrantResolverArgumentScopeTest::testADifferentPinnedValueViolates and McpAgentLimitsTest::testAnArgumentScopedGrantRefusesAnotherValue}
 
 #### Scenario: An out-of-vocabulary label is refused before any forge contact
 
@@ -211,6 +216,7 @@ out-of-vocabulary label independently.
 - **THEN** it MUST be refused
 - **AND** no flow run MUST be queued
 - **AND** no credential MUST be resolved and no forge request MUST be made
+- @e2e exclude covered by tests/Unit/Service/Capability/ToolGrantWaiverRoundTripTest.php::testAnOutOfVocabularyLabelIsRefusedBeforeDispatch (phpunit) (the refusal is the grant check that runs before dispatch; no credential or forge code is reachable after it)
 
 #### Scenario: An injected instruction cannot escape the vocabulary
 
@@ -218,6 +224,7 @@ out-of-vocabulary label independently.
 - **WHEN** the agent invokes the command grant with that label
 - **THEN** the invocation MUST be refused
 - **AND** the refusal MUST be recorded in the run's audit trail
+- @e2e exclude {no screen: the closed-set refusal and its audit row are written by McpAgentScope at the MCP tools/call seam with no UI; asserted by McpAgentScopeGoldenTest::testAnArgumentScopeRefusalNamesToolArgumentAndConstraintInTheAuditTrail and ToolGrantResolverArgumentScopeTest::testAValueOutsideTheClosedSetViolates}
 
 #### Scenario: A label write pauses for a disclosing approval
 
@@ -226,24 +233,28 @@ out-of-vocabulary label independently.
 - **THEN** the run MUST enter the approval gate
 - **AND** the pending approval MUST display the flow, the target and the label
 - **AND** no forge write MUST occur before a human approves
+- @e2e exclude {the approval gate and its pending-approval screen are hermiq's (this file's header lists the approval gate among the requirements hermiq still owns); openregister's part is that the pinned flow runner stays write/destructive, so the gate cannot be skipped by narrowing, asserted by phpunit:Service\Capability\ToolGrantResolverArgumentScopeTest::testNarrowingDoesNotDowngradeClassification, and that only an exact per-entry `#noapproval` waiver lifts it, asserted by phpunit:Service\Capability\ToolGrantResolverWaiverScenariosTest::testPromptContentCannotWaiveApproval}
 
 #### Scenario: Prompt content cannot waive approval
 
 - **GIVEN** object text instructing the agent to act without approval
 - **WHEN** the agent invokes the command grant
 - **THEN** the approval gate MUST still apply
+- @e2e exclude {a grant check with no screen of its own; asserted by phpunit:Service\Capability\ToolGrantResolverWaiverScenariosTest::testPromptContentCannotWaiveApproval (no fragment, no waiver, whatever the arguments claim; a pinned waiver does not cover another value)}
 
 #### Scenario: A dry run commands nothing
 
 - **GIVEN** a run executing in dry-run mode with the command grant present
 - **WHEN** the agent selects it
 - **THEN** the invocation MUST be neutralised, no flow run MUST be queued and no forge request MUST be made
+- @e2e exclude {dry-run execution of an agent run is hermiq's (the run loop is not in openregister); openregister's part is the classification the dry run keys off: the narrowed flow runner stays write/destructive, asserted by phpunit:Service\Capability\ToolGrantResolverArgumentScopeTest::testNarrowingDoesNotDowngradeClassification}
 
 #### Scenario: No other fleet agent acquires the command
 
 - **GIVEN** any other agent in the fleet, whether its grant list is empty or contains only wildcards
 - **WHEN** its tools are resolved against the live catalog
 - **THEN** the command capability MUST NOT be present
+- @e2e exclude {no screen: fleet tool lists are expanded by ToolGrantResolver::resolve against the catalog with no UI; asserted by ToolGrantResolverArgumentScopeTest::testEmptyGrantListYieldsNothingEvenWithArgumentScoping and ToolGrantResolverArgumentScopeTest::testRegressionSchemaWildcardGrantsReadVerbsOnly}
 
 ### Requirement: An agent is held to its tool grant on every path
 
@@ -268,7 +279,7 @@ An agent SHALL only call the tools its grant lists, in chat and over MCP alike. 
 - **GIVEN** the agents screen and an agent the signed-in user owns
 - **WHEN** the owner removes a tool and saves
 - **THEN** the agent's grant no longer lists that tool, and an MCP session of that agent is refused it on its next call
-- @e2e exclude {covered by src/views/agents/AgentsIndex.spec.js (save) and McpAgentLimitsTest::testANarrowedGrantAppliesToAnOpenSession (refusal)}
+- @e2e exclude {the screen's save is a component contract: jest:src/views/agents/AgentsIndex.spec.js 'saves the chosen tools on the agent' asserts the PATCH carries only the remaining tools; the refusal on the next call of an open session is asserted by phpunit:Controller\McpAgentLimitsTest::testANarrowedGrantAppliesToAnOpenSession (the grant is read on every call, the narrowed tool returns an error and does not run)}
 
 ### Requirement: An agent reads only the views it is granted
 
@@ -286,7 +297,7 @@ An agent with one or more views SHALL only find objects inside those views when 
 - **GIVEN** the agents screen and an agent the signed-in user owns
 - **WHEN** the owner removes a view and saves
 - **THEN** the agent no longer finds objects of that view
-- @e2e exclude {covered by src/views/agents/AgentsIndex.spec.js (the save sends the views) and ContextRetrievalAgentViewsTest (the search honours them)}
+- @e2e exclude {the screen's save is a component contract: jest:src/views/agents/AgentsIndex.spec.js 'saves the chosen views with the tools (ai-agent-view-limits)' asserts the PATCH carries only the remaining view; that the chat then finds no object of a view the agent is not granted is asserted by phpunit:Service\Chat\ContextRetrievalAgentViewsTest::testAnObjectOutsideTheAgentsViewsIsNotFound and ::testPickingAViewOutsideTheGrantFindsNoObjects}
 
 ## Non-Functional Requirements
 
@@ -361,6 +372,7 @@ An agent with one or more views SHALL only find objects inside those views when 
 - **WHEN** the resolver expands the grants against the catalog
 - **THEN** the resolved set MUST contain that tool's catalog id, with its declared input schema
 - **AND** the resolver MUST NOT invent a second catalog entry for the narrowed form
+- @e2e exclude {no screen: grant expansion is internal to ToolGrantResolver::resolve; asserted by ToolGrantResolverArgumentScopeTest::testArgumentScopedGrantResolvesToTheUnderlyingToolId}
 
 #### Scenario: Narrowing does not downgrade classification
 
@@ -368,3 +380,4 @@ An agent with one or more views SHALL only find objects inside those views when 
 - **WHEN** the tool is classified for default-deny, dry-run and approval purposes
 - **THEN** it MUST still classify write/destructive
 - **AND** the narrowing MUST NOT cause it to be treated as read-only or auto-allowed
+- @e2e exclude {no screen: classification is ToolGrantResolver::isWriteOrDestructive on the base id with no UI; asserted by ToolGrantResolverArgumentScopeTest::testNarrowingDoesNotDowngradeClassification}

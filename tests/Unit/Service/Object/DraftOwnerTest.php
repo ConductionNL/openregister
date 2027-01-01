@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
  */
 
 declare(strict_types=1);
@@ -17,14 +17,16 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Object\DraftOwner;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Decision 195: a draft may be owned by a scope value; only that owner finds it.
- *
- * @covers \OCA\OpenRegister\Service\Object\DraftOwner
- * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\DraftOwner::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class DraftOwnerTest extends TestCase {
 
 	/**
@@ -102,9 +104,8 @@ class DraftOwnerTest extends TestCase {
 
 	/**
 	 * Malformed scope values are refused before anything is read or written.
-	 *
-	 * @dataProvider malformed
 	 */
+	#[DataProvider('malformed')]
 	public function testAMalformedScopeValueIsRefused(string $scope, string $reference): void {
 		$this->expectException(InvalidArgumentException::class);
 		DraftOwner::scoped(scope: $scope, reference: $reference);

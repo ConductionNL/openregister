@@ -56,7 +56,7 @@ if (class_exists(QueryParameters::class) === false) {
 	}
 }
 
-namespace Unit\Service\Fixtures;
+namespace OCA\OpenRegister\Tests\Unit\Service\Fixtures;
 
 /**
  * A bookmark row as the Bookmarks mapper returns it.

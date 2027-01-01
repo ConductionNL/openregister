@@ -25,6 +25,9 @@ final class TransferControllerFactory {
 	 * @param LoggerInterface $logger Constructor argument.
 	 * @param TransferListService $transferListService Constructor argument.
 	 * @param IUserSession $userSession Constructor argument.
+	 * @param RetentionServiceInterface|null $retention Constructor argument.
+	 * @param TransferListRunInterface|null $transferRun Constructor argument.
+	 * @param IGroupManager|null $groupManager Constructor argument.
 	 *
 	 * @return array<int, mixed>
 	 */
@@ -36,16 +39,29 @@ final class TransferControllerFactory {
 		\Psr\Log\LoggerInterface $logger,
 		\OCA\OpenRegister\Service\Edepot\TransferListService $transferListService,
 		\OCP\IUserSession $userSession,
+		?\OCA\OpenRegister\Service\RetentionServiceInterface $retention=null,
+		?\OCA\OpenRegister\Service\Edepot\TransferListRunInterface $transferRun=null,
+		?\OCP\IGroupManager $groupManager=null,
 	): array {
 		return [
 			$request,
 			new \OCA\OpenRegister\Controller\Support\TransferControllerServices(
-				transferRecords: $transferRecordService,
-				jobList: $jobList,
-				logger: $logger,
-				transferListService: $transferListService,
+				execution: new \OCA\OpenRegister\Controller\Support\TransferExecution(
+					dispatch: new \OCA\OpenRegister\Controller\Support\TransferDispatch(
+						transferRecords: $transferRecordService,
+						jobList: $jobList
+					),
+					logger: $logger
+				),
+				lists: new \OCA\OpenRegister\Controller\Support\TransferLists(
+					transferListService: $transferListService,
+					due: new \OCA\OpenRegister\Controller\Support\TransferDueRecords(
+						retention: $retention,
+						transferRun: $transferRun
+					)
+				)
 			),
-			$userSession,
+			new \OCA\OpenRegister\Controller\Support\TransferArchivist(userSession: $userSession, groupManager: $groupManager),
 		];
 	}
 

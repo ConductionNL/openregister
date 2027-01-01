@@ -62,6 +62,7 @@ class LoopNode extends ObjectNodeBase implements IFlowNode, LoopNodeInterface, I
 	 *
 	 * @return string The id.
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister.batch';
 	}//end getId()
@@ -71,6 +72,7 @@ class LoopNode extends ObjectNodeBase implements IFlowNode, LoopNodeInterface, I
 	 *
 	 * @return string The display name.
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Batch items');
 	}//end getDisplayName()
@@ -80,6 +82,7 @@ class LoopNode extends ObjectNodeBase implements IFlowNode, LoopNodeInterface, I
 	 *
 	 * @return string The description.
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Split the items into fixed-size batches for a step that needs them a slice at a time.');
 	}//end getDescription()
@@ -89,6 +92,7 @@ class LoopNode extends ObjectNodeBase implements IFlowNode, LoopNodeInterface, I
 	 *
 	 * @return string The icon URL.
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/play-next.svg');
 	}//end getIcon()
@@ -100,6 +104,7 @@ class LoopNode extends ObjectNodeBase implements IFlowNode, LoopNodeInterface, I
 	 *
 	 * @spec openspec/specs/flow-preflight/spec.md
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return ['batchSize'];
 	}//end configKeys()
@@ -109,9 +114,10 @@ class LoopNode extends ObjectNodeBase implements IFlowNode, LoopNodeInterface, I
 	 *
 	 * @return array<int, array<string, mixed>> The field descriptions.
 	 *
-	 * @spec openspec/changes/flow-node-config-forms/tasks.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
 	 */
+	#[\Override]
 	public function configForm(): array {
 		return [
 			[
@@ -136,6 +142,7 @@ class LoopNode extends ObjectNodeBase implements IFlowNode, LoopNodeInterface, I
 	 *
 	 * @throws UnexpectedValueException When the batch size is not a positive integer.
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		$size = (int)($config['batchSize'] ?? 0);
 		if ($size < 1) {
@@ -168,23 +175,18 @@ class LoopNode extends ObjectNodeBase implements IFlowNode, LoopNodeInterface, I
 	 * @param integer $size  The batch size, at least 1.
 	 *
 	 * @return array One item per batch; none for no input.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function batched(array $items, int $size): array {
 		$batches = array_chunk($items, $size);
-		$count = count($batches);
-
-		$out = [];
+		$out     = [];
 		foreach ($batches as $batchIndex => $batch) {
 			$out[] = FlowItems::item(
 				json: [
 					'batchIndex' => $batchIndex,
-					'batchCount' => $count,
-					'items' => array_map(
-						static function (array $item): array {
-							return (array)($item[FlowItems::JSON] ?? []);
-						},
-						$batch
-					),
+					'batchCount' => count($batches),
+					'items' => self::jsonOf(items: $batch),
 				],
 				options: new FlowItemOptions(binary: [], fromItemIndex: ($batchIndex * $size))
 			);
@@ -192,4 +194,20 @@ class LoopNode extends ObjectNodeBase implements IFlowNode, LoopNodeInterface, I
 
 		return $out;
 	}//end batched()
+
+	/**
+	 * The JSON of each item, without its binary.
+	 *
+	 * @param array<int, array<string, mixed>> $items The items.
+	 *
+	 * @return array<int, array<string, mixed>> Their JSON, in order.
+	 */
+	private static function jsonOf(array $items): array {
+		return array_map(
+			static function (array $item): array {
+				return (array)($item[FlowItems::JSON] ?? []);
+			},
+			$items
+		);
+	}//end jsonOf()
 }//end class

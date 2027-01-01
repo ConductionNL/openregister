@@ -25,7 +25,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Event;
 
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use OCP\EventDispatcher\IEventListener;
+use Psr\Container\ContainerInterface;
+use WeakMap;
 
 /**
  * Registry + registration helper for filtered object-event subscription.
@@ -87,9 +91,14 @@ use OCP\EventDispatcher\IEventDispatcher;
  * All state is per-process. Nextcloud rebuilds the registration context on
  * every request, so nothing here survives a request boundary.
  *
+ * An instance of this class is also the listener of every priority slot: see
+ * {@see self::handle()}.
+ *
+ * @template-implements IEventListener<Event>
+ *
  * @spec openspec/specs/event-driven-architecture/spec.md
  */
-final class ObjectEventSubscription {
+final class ObjectEventSubscription implements IEventListener {
 
 	/**
 	 * The service name of the proxy listener every filtered subscription shares.
@@ -104,11 +113,42 @@ final class ObjectEventSubscription {
 	public const PROXY_LISTENER = 'OCA\\OpenRegister\\Listener\\ObjectEventProxyListener';
 
 	/**
+	 * The service name of the listener every priority slot registers: this class.
+	 *
+	 * The dispatcher resolves it from the server container, exactly as it
+	 * resolves the default slot's proxy; {@see self::handle()} works out which
+	 * slot it stands in for and hands that slot to the proxy.
+	 *
+	 * @var string
+	 */
+	public const SLOT_LISTENER = 'OCA\\OpenRegister\\Event\\ObjectEventSubscription';
+
+	/**
+	 * The proxy stops a slot at the first listener that stops the event's propagation.
+	 *
+	 * Apps that move refusing pre-save guards into a shared slot read this
+	 * constant to know the slot keeps the dispatcher's stop semantics; an
+	 * OpenRegister without it runs every later listener of the slot.
+	 *
+	 * @var boolean
+	 */
+	public const STOPS_ON_PROPAGATION = true;
+
+	/**
 	 * Declared subscriptions, keyed by event class name.
 	 *
 	 * @var array<string, array<int, array{listener: string, registers: array<int, string>|null, schemas: array<int, string>|null}>>
 	 */
 	private static array $subscriptions = [];
+
+	/**
+	 * Subscriptions declared with an explicit priority, keyed by event class
+	 * name and then by priority. Each priority is its own slot in the
+	 * dispatcher (one proxy registration per event and priority).
+	 *
+	 * @var array<string, array<int, array<int, array{listener: string, registers: array<int, string>|null, schemas: array<int, string>|null}>>>
+	 */
+	private static array $prioritised = [];
 
 	/**
 	 * Event class names for which the shared proxy has been registered.
@@ -118,11 +158,70 @@ final class ObjectEventSubscription {
 	private static array $proxied = [];
 
 	/**
+	 * Event and priority pairs (`<event>@<priority>`) for which a slot proxy
+	 * has been registered.
+	 *
+	 * @var array<string, boolean>
+	 */
+	private static array $proxiedAt = [];
+
+	/**
+	 * Per event class, the slot priorities in the order the dispatcher calls
+	 * them: highest priority first (one slot per event and priority).
+	 *
+	 * @var array<string, array<int, integer>>
+	 */
+	private static array $slotOrder = [];
+
+	/**
+	 * Per dispatched event object, how many of its slots have run so far.
+	 *
+	 * @var WeakMap<Event, integer>|null
+	 */
+	private static ?WeakMap $slotCursors = null;
+
+	/**
 	 * Token identifying the request the current state belongs to.
 	 *
 	 * @var string|null
 	 */
 	private static ?string $requestToken = null;
+
+	/**
+	 * Constructor of the slot listener the dispatcher resolves.
+	 *
+	 * @param ContainerInterface $container The server container, to resolve the shared proxy.
+	 */
+	public function __construct(
+		private readonly ContainerInterface $container,
+	) {
+	}//end __construct()
+
+	/**
+	 * Run the subscriptions of the priority slot being dispatched.
+	 *
+	 * Every slot of an event is this listener, so the shared proxy is resolved
+	 * here, from the container the dispatcher resolved this listener from.
+	 *
+	 * @param Event $event The dispatched event.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md
+	 */
+	#[\Override]
+	public function handle(Event $event): void {
+		$priority = self::nextSlot(event: $event);
+		if ($priority === null) {
+			return;
+		}
+
+		$proxy = $this->container->get(self::PROXY_LISTENER);
+		if (is_object($proxy) === true && method_exists($proxy, 'handleAt') === true) {
+			$proxy->handleAt($event, $priority);
+		}
+
+	}//end handle()
 
 	/**
 	 * Discard state left over from a previous request in this worker.
@@ -135,6 +234,8 @@ final class ObjectEventSubscription {
 	 * would silently stop being invoked after the first request a worker served.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.Superglobals) Reads the request start time, which only $_SERVER carries.
 	 */
 	private static function scopeToRequest(): void {
 		$token = (string)($_SERVER['REQUEST_TIME_FLOAT'] ?? 'no-request');
@@ -144,7 +245,11 @@ final class ObjectEventSubscription {
 
 		self::$requestToken = $token;
 		self::$subscriptions = [];
+		self::$prioritised = [];
 		self::$proxied = [];
+		self::$proxiedAt = [];
+		self::$slotOrder = [];
+		self::$slotCursors = null;
 
 	}//end scopeToRequest()
 
@@ -158,10 +263,10 @@ final class ObjectEventSubscription {
 	 * container to `ServiceEventListener`). Which app's `$context` performs the
 	 * registration is therefore immaterial to resolution.
 	 *
-	 * Priority is deliberately not exposed: the proxy occupies a single slot in
-	 * the dispatcher, so a per-subscription priority could not be honoured
-	 * without splitting the proxy again. A listener that needs a non-default
-	 * priority must keep using `registerEventListener()`.
+	 * Priority is not exposed here: the proxy occupies a single slot in the
+	 * dispatcher. A listener that needs a non-default priority declares it
+	 * through {@see self::subscribe()}, which gives each priority its own slot,
+	 * or keeps using `registerEventListener()`.
 	 *
 	 * Prefer {@see self::subscribe()} from `boot()` in a leaf app: this method
 	 * is only usable from `register()`, where whether this class is autoloadable
@@ -208,11 +313,19 @@ final class ObjectEventSubscription {
 	 * `occ` both do the same before doing any work. So a subscription made here
 	 * is active for every object write on every entry path.
 	 *
+	 * A `$priority` gives the subscription its own slot in the dispatcher, at
+	 * that priority, shared by every subscription declared for the same event
+	 * and priority (one proxy registration per event and priority). Without
+	 * one, the subscription joins the default slot, exactly as before. Use it
+	 * for a listener whose order against other listeners on the same event
+	 * matters (pre-save listeners that read or change the data).
+	 *
 	 * @param IEventDispatcher $dispatcher The live event dispatcher.
 	 * @param string $event Event class name to subscribe to.
 	 * @param string $listener IEventListener class to invoke.
 	 * @param array<int,string>|null $registers Register slugs/ids, or null for all.
 	 * @param array<int,string>|null $schemas Schema slugs/ids, or null for all.
+	 * @param int|null $priority Dispatcher priority of the subscription's slot, or null for the default slot.
 	 *
 	 * @return void
 	 *
@@ -222,17 +335,39 @@ final class ObjectEventSubscription {
 		IEventDispatcher $dispatcher,
 		string $event,
 		string $listener,
-		?array $registers = null,
-		?array $schemas = null,
+		array|null $registers = null,
+		array|null $schemas = null,
+		int|null $priority = null,
 	): void {
+		$entry = ['listener' => $listener, 'registers' => $registers, 'schemas' => $schemas];
+		if ($priority !== null) {
+			self::subscribeAt(dispatcher: $dispatcher, entry: ['event' => $event, 'priority' => $priority] + $entry);
+			return;
+		}
+
+		self::subscribeDefault(dispatcher: $dispatcher, entry: ['event' => $event] + $entry);
+	}//end subscribe()
+
+	/**
+	 * Join the event's default slot: register its proxy listener once per request, then record the subscription.
+	 *
+	 * @param IEventDispatcher     $dispatcher The live event dispatcher.
+	 * @param array<string, mixed> $entry      The event, listener, registers and schemas.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md
+	 */
+	private static function subscribeDefault(IEventDispatcher $dispatcher, array $entry): void {
+		$event = $entry['event'];
 		if (self::needsProxy(event: $event) === true) {
 			$dispatcher->addServiceListener($event, self::PROXY_LISTENER);
 			self::$proxied[$event] = true;
 		}
 
-		self::record(event: $event, entry: ['listener' => $listener, 'registers' => $registers, 'schemas' => $schemas]);
-
-	}//end subscribe()
+		unset($entry['event']);
+		self::record(event: $event, entry: $entry);
+	}//end subscribeDefault()
 
 	/**
 	 * Whether an event still needs its proxy listener in the current request.
@@ -251,6 +386,86 @@ final class ObjectEventSubscription {
 	}//end needsProxy()
 
 	/**
+	 * Declare a subscription in its own priority slot, registering that slot's
+	 * listener once per event and priority.
+	 *
+	 * The slot is this class as a listener, registered as a service at
+	 * `$priority`, so the dispatcher resolves it from the server container when
+	 * it first fires,
+	 * exactly as it resolves the default slot. It runs the subscriptions of that
+	 * slot only, so the default slot and every other priority keep their own
+	 * position in the dispatcher.
+	 *
+	 * @param IEventDispatcher                                                                          $dispatcher The live event dispatcher.
+	 * @param array{event: string, priority: int, listener: string, registers: ?array, schemas: ?array} $entry      The slot's declaration.
+	 *
+	 * @return void
+	 */
+	private static function subscribeAt(IEventDispatcher $dispatcher, array $entry): void {
+		self::scopeToRequest();
+
+		$event    = $entry['event'];
+		$priority = $entry['priority'];
+
+		$slot = $event.'@'.$priority;
+		if (isset(self::$proxiedAt[$slot]) === false) {
+			$dispatcher->addServiceListener($event, self::SLOT_LISTENER, $priority);
+			self::$proxiedAt[$slot] = true;
+			self::$slotOrder[$event][] = $priority;
+			rsort(self::$slotOrder[$event]);
+		}
+
+		self::$prioritised[$event][$priority][] = self::normalisedEntry(entry: $entry);
+
+	}//end subscribeAt()
+
+	/**
+	 * The priority of the slot the dispatcher is calling for this event now.
+	 *
+	 * Every slot of an event is the same listener, and the dispatcher calls
+	 * them in priority order, highest first. So the n-th call for one event
+	 * object is the slot with the n-th highest priority. A second dispatch of
+	 * the same object starts again at the highest slot.
+	 *
+	 * @param Event $event The event being dispatched.
+	 *
+	 * @return int|null The slot's priority, or null when the event has no slot.
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md
+	 */
+	private static function nextSlot(Event $event): ?int {
+		$order = (self::$slotOrder[$event::class] ?? []);
+		if ($order === []) {
+			return null;
+		}
+
+		self::$slotCursors ??= new WeakMap();
+		$index = ((self::$slotCursors[$event] ?? 0) % count($order));
+		self::$slotCursors[$event] = ($index + 1);
+
+		return $order[$index];
+
+	}//end nextSlot()
+
+	/**
+	 * Every subscription entry, the default slots and the priority slots, keyed by event.
+	 *
+	 * @return array<string, array<int, array{listener: string, registers: array<int, string>|null, schemas: array<int, string>|null}>>
+	 */
+	private static function allEntries(): array {
+		$all = self::$subscriptions;
+		foreach (self::$prioritised as $event => $slots) {
+			foreach ($slots as $entries) {
+				foreach ($entries as $entry) {
+					$all[$event][] = $entry;
+				}
+			}
+		}
+
+		return $all;
+	}//end allEntries()
+
+	/**
 	 * Append a subscription with its filter lists normalised.
 	 *
 	 * @param string                                                                                   $event Event class name.
@@ -259,24 +474,40 @@ final class ObjectEventSubscription {
 	 * @return void
 	 */
 	private static function record(string $event, array $entry): void {
-		self::$subscriptions[$event][] = [
+		self::$subscriptions[$event][] = self::normalisedEntry(entry: $entry);
+	}//end record()
+
+	/**
+	 * A subscription entry with its filter lists normalised.
+	 *
+	 * @param array{listener: string, registers: array<int,string>|null, schemas: array<int,string>|null} $entry Listener class and raw filters.
+	 *
+	 * @return array{listener: string, registers: array<int, string>|null, schemas: array<int, string>|null}
+	 */
+	private static function normalisedEntry(array $entry): array {
+		return [
 			'listener' => $entry['listener'],
 			'registers' => self::normalise(tokens: $entry['registers']),
 			'schemas' => self::normalise(tokens: $entry['schemas']),
 		];
-	}//end record()
+	}//end normalisedEntry()
 
 	/**
-	 * Subscriptions declared for one event class.
+	 * Subscriptions declared for one event class, in the default slot or in
+	 * one priority slot.
 	 *
-	 * @param string $event Event class name.
+	 * @param string   $event    Event class name.
+	 * @param int|null $priority The priority slot, or null for the default slot.
 	 *
 	 * @return array<int, array{listener: string, registers: array<int, string>|null, schemas: array<int, string>|null}>
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
-	public static function subscriptionsFor(string $event): array {
+	public static function subscriptionsFor(string $event, ?int $priority = null): array {
 		self::scopeToRequest();
+		if ($priority !== null) {
+			return (self::$prioritised[$event][$priority] ?? []);
+		}
 
 		return (self::$subscriptions[$event] ?? []);
 	}//end subscriptionsFor()
@@ -318,7 +549,11 @@ final class ObjectEventSubscription {
 	 */
 	public static function reset(): void {
 		self::$subscriptions = [];
+		self::$prioritised = [];
 		self::$proxied = [];
+		self::$proxiedAt = [];
+		self::$slotOrder = [];
+		self::$slotCursors = null;
 		self::$requestToken = null;
 
 	}//end reset()
@@ -359,7 +594,7 @@ final class ObjectEventSubscription {
 		self::scopeToRequest();
 
 		$count = 0;
-		foreach (self::$subscriptions as $entries) {
+		foreach (self::allEntries() as $entries) {
 			$count += count($entries);
 		}
 
@@ -381,7 +616,7 @@ final class ObjectEventSubscription {
 		self::scopeToRequest();
 
 		$listeners = [];
-		foreach (self::$subscriptions as $event => $entries) {
+		foreach (self::allEntries() as $event => $entries) {
 			foreach ($entries as $entry) {
 				$listeners[$event][] = $entry['listener'];
 			}
@@ -410,7 +645,7 @@ final class ObjectEventSubscription {
 	 */
 	private static function collect(string $field): array {
 		$tokens = [];
-		foreach (self::$subscriptions as $entries) {
+		foreach (self::allEntries() as $entries) {
 			foreach ($entries as $entry) {
 				foreach (self::nameTokens(tokens: $entry[$field]) as $token) {
 					$tokens[$token] = true;

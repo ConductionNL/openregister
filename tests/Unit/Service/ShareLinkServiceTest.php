@@ -52,9 +52,11 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Rbac\GrantChangeAuditor;
 use OCA\OpenRegister\Files\Service\File\FileRestrictionGuard;
-use OCA\OpenRegister\Files\Service\File\FileRestrictionGuardInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
 use OCA\OpenRegister\Service\ShareLinkService;
 use OCA\OpenRegister\Service\ShareDraft;
+use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
 use OCP\Files\FileInfo;
 use OCP\Files\Folder;
 use OCP\Files\Node;
@@ -183,7 +185,7 @@ class ShareLinkServiceTest extends TestCase {
 	 * @return ContainerInterface
 	 */
 	private function buildContainer(array $services): ContainerInterface {
-		$services += [FileRestrictionGuardInterface::class => $this->buildGuard(unreadable: [])];
+		$services += [FileReadRestrictionInterface::class => $this->buildGuard(unreadable: [])];
 		return new class($services) implements ContainerInterface {
 			public function __construct(
 				private array $services,
@@ -317,16 +319,17 @@ class ShareLinkServiceTest extends TestCase {
 		$schemas = $this->createMock(SchemaMapper::class);
 		$schemas->method('find')->willReturn(new Schema());
 		$permissions = $this->createMock(PermissionHandlerInterface::class);
-		$permissions->method('hasPermission')->willReturnCallback(
+		$permissions->method('hasPermission')->willReturnCallback(PermissionAskArgs::spread(
 			function (Schema $schema, string $action) use ($mayUpdate): bool {
 				$this->assertSame('update', $action);
 				return $mayUpdate;
 			}
-		);
+		));
 		$this->auditor = $this->createMock(GrantChangeAuditor::class);
 
 		return [
 			'OCA\\OpenRegister\\Service\\FileService' => $files,
+			FileAccountInterface::class               => $files,
 			'OCA\\OpenRegister\\Db\\MagicMapper' => $mapper,
 			'OCA\\OpenRegister\\Db\\SchemaMapper' => $schemas,
 			'OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface' => $permissions,
@@ -579,7 +582,7 @@ class ShareLinkServiceTest extends TestCase {
 				'OCP\\IUserSession' => $this->buildUserSession('carol'),
 				'OCA\\OpenRegister\\Service\\FileService' => $this->buildFolderHandler($folder),
 				'OCA\\OpenRegister\\Db\\MagicMapper' => $this->buildObjectMapper(),
-				FileRestrictionGuardInterface::class => $this->buildGuard(unreadable: [11]),
+				FileReadRestrictionInterface::class => $this->buildGuard(unreadable: [11]),
 			]
 		);
 

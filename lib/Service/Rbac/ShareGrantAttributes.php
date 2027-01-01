@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Throwable;
  * the sharing service can each own one without sharing anything but the
  * rules.
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 class ShareGrantAttributes {
 
@@ -87,7 +87,7 @@ class ShareGrantAttributes {
 	 *
 	 * @return bool True when the share is a marked view from the folder's account.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function isSharerAccess(IShare $share): bool {
 		try {
@@ -124,7 +124,7 @@ class ShareGrantAttributes {
 	 *
 	 * @return bool False only when the grant is explicitly marked as local.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function inheritableOf(IShare $share): bool {
 		$raw = self::verbScopeAttribute(share: $share, key: self::INHERITABLE_ATTRIBUTE_KEY);
@@ -162,7 +162,7 @@ class ShareGrantAttributes {
 	 *
 	 * @return string[] The verbs, empty when it carries none.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function verbsOf(IShare $share): array {
 		$raw = self::verbScopeAttribute(share: $share, key: self::VERB_ATTRIBUTE_KEY);
@@ -192,15 +192,37 @@ class ShareGrantAttributes {
 	 *
 	 * @return string|null The granted object's UUID, or null.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
-	public function objectUuidOf(IShare $share): ?string {
+	public function objectUuidOf(IShare $share): string|null {
 		if ($this->isSharerAccess(share: $share) === true) {
 			return null;
 		}
 
+		$name = self::sharedFolderName(share: $share);
+
+		// Only accept something UUID-shaped. Register and schema folders sit in
+		// the same tree, and admitting one of those by name would turn a share
+		// of a CONTAINER into a grant on an object that merely shares its name.
+		if ($name === null || UuidFormat::isCanonical(value: $name) === false) {
+			return null;
+		}
+
+		return $name;
+	}//end objectUuidOf()
+
+	/**
+	 * The name of the folder a share is on, or null for a file share, a share whose node has gone or an empty name.
+	 *
+	 * @param IShare $share The share to inspect.
+	 *
+	 * @return string|null The folder's name, or null.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	private static function sharedFolderName(IShare $share): string|null {
 		try {
-			if ($share->getNodeType() !== 'folder') {
+			if ($share->getNodeType() !== 'folder' || self::cachedNameNamesNoObject(share: $share) === true) {
 				return null;
 			}
 
@@ -217,14 +239,38 @@ class ShareGrantAttributes {
 			return null;
 		}
 
-		// Only accept something UUID-shaped. Register and schema folders sit in
-		// the same tree, and admitting one of those by name would turn a share
-		// of a CONTAINER into a grant on an object that merely shares its name.
-		if (UuidFormat::isCanonical(value: $name) === false) {
-			return null;
+		return $name;
+	}//end sharedFolderName()
+
+	/**
+	 * Whether the share's own file-cache entry already shows a folder name that is no object's.
+	 *
+	 * Core loads a received share together with its file-cache row, name included.
+	 * A reader's ordinary shared folders ('Vergunningen', 'Projects') are the common
+	 * case, and getNode() sets up the owner's file system for each of them on every
+	 * object read, only for the name to be dropped as not UUID-shaped. This answers
+	 * that from the row already in hand. It only ever REJECTS: a UUID-shaped name,
+	 * or a share without a cached entry, still goes through getNode() and the
+	 * folder-id admission exactly as before.
+	 *
+	 * @param IShare $share The share to inspect.
+	 *
+	 * @return bool True when the cached name is known and is not UUID-shaped.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	private static function cachedNameNamesNoObject(IShare $share): bool {
+		try {
+			$entry = $share->getNodeCacheEntry();
+		} catch (Throwable $e) {
+			return false;
 		}
 
-		return $name;
-	}//end objectUuidOf()
+		if ($entry === null) {
+			return false;
+		}
+
+		return UuidFormat::isCanonical(value: (string)$entry->getName()) === false;
+	}//end cachedNameNamesNoObject()
 
 }//end class

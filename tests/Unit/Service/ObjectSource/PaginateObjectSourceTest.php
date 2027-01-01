@@ -42,7 +42,14 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\Object\ObjectSourceQuery;
+use OCA\OpenRegister\Service\Object\RenderObject;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\Object\RelationHandler;
+use OCA\OpenRegister\Service\Object\GetObject;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectReadServices;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices;
+use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderAccessInterface;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceProvider;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
 use PHPUnit\Framework\TestCase;
@@ -174,6 +181,7 @@ class PaginateObjectSourceTest extends TestCase {
 		?Schema $schema,
 		array $query,
 		?PermissionHandler $permissionHandler = null,
+		?RenderObject $renderHandler = null,
 	): ?array {
 		$registry = new ObjectSourceRegistry(logger: new NullLogger());
 		if ($provider !== null) {
@@ -193,11 +201,20 @@ class PaginateObjectSourceTest extends TestCase {
 		$service = $reflection->newInstanceWithoutConstructor();
 
 		foreach ([
-			'objectSourceRegistry' => $registry,
+			'storage' => new ObjectStorageServices(
+				fileService: $this->createMock(type: ObjectFolderAccessInterface::class),
+				cacheHandler: $this->createMock(type: CacheHandlerInterface::class),
+				objectSourceRegistry: $registry
+			),
 			'logger' => new NullLogger(),
 			'currentRegister' => $register,
 			'currentSchema' => $schema,
 			'permissionHandler' => $permissionHandler,
+			'read' => new ObjectReadServices(
+				getHandler: $this->createMock(type: GetObject::class),
+				renderHandler: ($renderHandler ?? $this->createMock(RenderObject::class)),
+				relationHandler: $this->createMock(type: RelationHandler::class)
+			),
 		] as $property => $value
 		) {
 			$prop = $reflection->getProperty($property);
@@ -482,6 +499,52 @@ class PaginateObjectSourceTest extends TestCase {
 			'The provider (external database) must not be consulted for a denied read.'
 		);
 	}//end testDeniedReadRejectsBeforeProviderIsConsulted()
+
+	/**
+	 * An explicit `_extend` sends the provider's rows through the render pass, as on a native list.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	public function testExtendRendersTheSourcedRows(): void {
+		$rendered = [new ObjectEntity()];
+		$render   = $this->createMock(RenderObject::class);
+		$render->expects($this->once())
+			->method('renderRows')
+			->with($this->countOf(2), new \OCA\OpenRegister\Kernel\Contracts\RenderSelection('applicant_id', null, null, null), true)
+			->willReturn($rendered);
+
+		$result = $this->paginate(
+			provider: $this->stubProvider(totalRows: 2),
+			schema: $this->sourcedSchema(),
+			query: ['_extend' => 'applicant_id'],
+			renderHandler: $render,
+		);
+
+		$this->assertSame($rendered, $result['results']);
+	}//end testExtendRendersTheSourcedRows()
+
+	/**
+	 * Without `_extend` the rows are answered as the provider gives them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	public function testNoExtendLeavesTheRowsUnrendered(): void {
+		$render = $this->createMock(RenderObject::class);
+		$render->expects($this->never())->method('renderRows');
+
+		$result = $this->paginate(
+			provider: $this->stubProvider(totalRows: 2),
+			schema: $this->sourcedSchema(),
+			query: [],
+			renderHandler: $render,
+		);
+
+		$this->assertCount(2, $result['results']);
+	}//end testNoExtendLeavesTheRowsUnrendered()
 
 	/**
 	 * Canonical query keys (`_limit`/`_page`, top-level filters, `_order`) are

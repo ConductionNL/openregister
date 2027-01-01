@@ -25,7 +25,7 @@ declare(strict_types=1);
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\SchemasController;
 use OCA\OpenRegister\Controller\Support\SchemasControllerServices;
@@ -46,6 +46,7 @@ use OCA\OpenRegister\Service\SemanticTypeResolverInterface;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\SchemasControllerFactory;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -78,7 +79,6 @@ class SchemasControllerResolveAndRelatedCharacterisationTest extends TestCase {
 			fn (string $key, mixed $default = null) => (array_key_exists($key, $this->params) === true ? $this->params[$key] : $default)
 		);
 		$args = SchemasControllerFactory::args(
-			'openregister',
 			$request,
 			$this->createMock(IAppConfig::class),
 			$this->schemaMapper,
@@ -94,8 +94,8 @@ class SchemasControllerResolveAndRelatedCharacterisationTest extends TestCase {
 			$this->createMock(\Psr\Container\ContainerInterface::class),
 			$this->createMock(SchemaVersioningService::class)
 		);
-		$services = $args[2];
-		$args[2] = new SchemasControllerServices(
+		$services = $args[1];
+		$args[1] = new SchemasControllerServices(
 			mappers: $services->mappers,
 			schemas: $services->schemas,
 			semantics: new SchemaSemantics(semanticTypeResolver: $resolver),
@@ -162,9 +162,7 @@ class SchemasControllerResolveAndRelatedCharacterisationTest extends TestCase {
 		$this->assertSame(['resolved' => false], $this->controller($resolver)->resolveByImplements()->getData());
 	}//end testNoProviderIsUnresolved()
 
-	/**
-	 * @dataProvider registerHints
-	 */
+	#[DataProvider('registerHints')]
 	public function testTheRegisterHintIsPassedOnlyWhenNumeric(mixed $hint, ?int $expected): void {
 		$this->params = ['uri' => 'https://schema.org/Organization', 'register' => $hint];
 		$resolver = $this->createMock(SemanticTypeResolverInterface::class);

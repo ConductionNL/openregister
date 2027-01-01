@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\SetupController;
 use OCA\OpenRegister\Controller\Support\SetupControllerServices;
-use OCA\OpenRegister\Service\DemoDataServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DemoDataServiceInterface;
 use OCA\OpenRegister\Settings\OpenRegisterAdmin;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -145,9 +145,11 @@ class SetupControllerA24GoldenTest extends TestCase {
 				'version' => 1,
 				'completed' => true,
 				'datasets' => [['id' => 'none'], ['id' => 'demo'], ['id' => '7']],
+				'exampleSets' => [],
 				'steps' => [
 					'welcome' => ['done' => true],
 					'demo-data' => ['done' => true],
+					'example-sets' => ['done' => true],
 					'done' => ['done' => true],
 				],
 			],

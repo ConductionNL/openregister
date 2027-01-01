@@ -34,11 +34,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Db\TranslationSlot;
-use OCA\OpenRegister\Db\TranslationEdit;
+use OCA\OpenRegister\Kernel\Contracts\Core\BulkTranslationServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Db\Translation;
 use OCA\OpenRegister\Service\Translation\DetailedTranslationProviderInterface;
 use OCA\OpenRegister\Service\Translation\LanguagePair;
 use OCA\OpenRegister\Service\Translation\TranslationOutcome;
@@ -48,19 +47,27 @@ use Psr\Log\LoggerInterface;
 class BulkTranslationService implements BulkTranslationServiceInterface {
 
 	/**
+	 * Asks the provider for one property and mirrors the answer into the sidecar.
+	 *
+	 * @var PropertyTranslator
+	 */
+	private readonly PropertyTranslator $translator;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param TranslationProviderInterface $provider     The translation provider.
-	 * @param TranslationStores            $stores       The translation mapper and translation handler.
+	 * @param TranslationStores            $stores       The translation mapper and object reader.
 	 * @param SchemaMapperInterface        $schemaMapper The schema mapper.
 	 * @param LoggerInterface              $logger       The logger.
 	 */
 	public function __construct(
-		private readonly TranslationProviderInterface $provider,
+		TranslationProviderInterface $provider,
 		private readonly TranslationStores $stores,
 		private readonly SchemaMapperInterface $schemaMapper,
-		private readonly LoggerInterface $logger,
+		LoggerInterface $logger,
 	) {
+		$this->translator = new PropertyTranslator(provider: $provider, stores: $stores, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -69,10 +76,11 @@ class BulkTranslationService implements BulkTranslationServiceInterface {
 	 * @param ObjectTranslationRequest $request    The object and the source and target language.
 	 * @param array|null               $properties Optional whitelist of property names; null means all translatable ones.
 	 *
-	 * @return array{translated: array, skipped: array} What was translated and what was skipped, with why.
+	 * @return array{skipped: array<string, string>, translated: array<string, string>} What was translated and what was skipped, with why.
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md
 	 */
+	#[\Override]
 	public function translate(ObjectTranslationRequest $request, ?array $properties = null): array {
 		if ($request->fromLong === $request->toLong) {
 			return ['translated' => [], 'skipped' => ['_global' => 'fromLang === toLang']];
@@ -84,10 +92,11 @@ class BulkTranslationService implements BulkTranslationServiceInterface {
 			return ['translated' => [], 'skipped' => ['_global' => $translatableProps]];
 		}
 
+		$selected = $this->selectedProperties(translatable: $translatableProps, whitelist: $properties);
+
 		return $this->translateProperties(
 			request: $request,
-			properties: $this->selectedProperties(translatable: $translatableProps, whitelist: $properties),
-			encrypted: ($schema?->getEncryptedProperties() ?? [])
+			plan: $this->encryptionPlan(properties: $selected, encrypted: ($schema?->getEncryptedProperties() ?? []))
 		);
 	}//end translate()
 
@@ -104,7 +113,7 @@ class BulkTranslationService implements BulkTranslationServiceInterface {
 			return 'schema-not-resolvable';
 		}
 
-		$translatableProps = $this->stores->translationHandler->getTranslatableProperties($schema);
+		$translatableProps = $this->stores->objectReader->translatableProperties(schema: $schema);
 		if (count($translatableProps) === 0) {
 			return 'no-translatable-properties';
 		}
@@ -132,43 +141,79 @@ class BulkTranslationService implements BulkTranslationServiceInterface {
 	}//end selectedProperties()
 
 	/**
+	 * The properties to translate, in their order, each with whether the schema encrypts it at rest.
+	 *
+	 * @param array<int|string,string> $properties The properties to translate.
+	 * @param array<int,string>        $encrypted  The schema's properties encrypted at rest.
+	 *
+	 * @return array<string,bool> Property name to whether it is encrypted at rest.
+	 *
+	 * @spec openspec/changes/ai-translation-with-a-glossary/specs
+	 */
+	private function encryptionPlan(array $properties, array $encrypted): array {
+		$plan = [];
+		foreach ($properties as $property) {
+			$plan[$property] = in_array($property, $encrypted, true);
+		}
+
+		return $plan;
+	}//end encryptionPlan()
+
+	/**
 	 * Translate each property, collecting the translated texts and the skip reasons.
 	 *
 	 * A property encrypted at rest is never sent to a provider. A translation that
 	 * missed a glossary term is translated, stored as a draft, and its reason is
 	 * listed under the property in `skipped` too.
 	 *
-	 * @param ObjectTranslationRequest $request    The object and language pair.
-	 * @param array<int|string,string> $properties The properties to translate.
-	 * @param array<int,string>        $encrypted  The schema's properties encrypted at rest.
+	 * @param ObjectTranslationRequest $request The object and language pair.
+	 * @param array<string,bool>       $plan    The properties to translate, in order, each with whether it is encrypted at rest.
 	 *
 	 * @return array{translated: array<string,string>, skipped: array<string,string>}
 	 *
 	 * @spec openspec/changes/ai-translation-with-a-glossary/specs
 	 */
-	private function translateProperties(ObjectTranslationRequest $request, array $properties, array $encrypted=[]): array {
+	private function translateProperties(ObjectTranslationRequest $request, array $plan): array {
 		$result = ['translated' => [], 'skipped' => []];
-		foreach ($properties as $property) {
-			if (in_array($property, $encrypted, true) === true) {
+		foreach ($plan as $property => $encrypted) {
+			if ($encrypted === true) {
 				$result['skipped'][$property] = 'encrypted-at-rest';
 				continue;
 			}
 
-			$value = $this->translateProperty(request: $request, property: $property);
-			if ($value['translated'] === true) {
-				$result['translated'][$property] = $value['text'];
-				if (($value['draft'] ?? '') !== '') {
-					$result['skipped'][$property] = $value['draft'];
-				}
-
-				continue;
+			$outcome = $this->propertyOutcome(request: $request, property: (string) $property);
+			foreach ($outcome as $list => $text) {
+				$result[$list][$property] = $text;
 			}
-
-			$result['skipped'][$property] = $value['text'];
 		}
 
 		return $result;
 	}//end translateProperties()
+
+	/**
+	 * Translate one property and say where its result goes: the translated text under
+	 * `translated`, and a glossary draft reason or a skip reason under `skipped`.
+	 *
+	 * @param ObjectTranslationRequest $request  The object and language pair.
+	 * @param string                   $property The property name.
+	 *
+	 * @return array{translated?: string, skipped?: string} The entries for this property.
+	 *
+	 * @spec openspec/changes/ai-translation-with-a-glossary/specs
+	 */
+	private function propertyOutcome(ObjectTranslationRequest $request, string $property): array {
+		$value = $this->translateProperty(request: $request, property: $property);
+		if ($value['translated'] === false) {
+			return ['skipped' => $value['text']];
+		}
+
+		$outcome = ['translated' => $value['text']];
+		if (($value['draft'] ?? '') !== '') {
+			$outcome['skipped'] = $value['draft'];
+		}
+
+		return $outcome;
+	}//end propertyOutcome()
 
 	/**
 	 * Translate one property into its target-language slot and mirror it into the sidecar.
@@ -192,88 +237,8 @@ class BulkTranslationService implements BulkTranslationServiceInterface {
 			return ['translated' => false, 'text' => 'target-slot-already-filled'];
 		}
 
-		return $this->providerTranslation(translation: new PropertyTranslation(request: $request, property: $property), sourceValue: $sourceValue);
+		return $this->translator->translate(translation: new PropertyTranslation(request: $request, property: $property), sourceValue: $sourceValue);
 	}//end translateProperty()
-
-	/**
-	 * Ask the provider to translate a property's source value, and mirror a usable answer into the sidecar.
-	 *
-	 * @param PropertyTranslation $translation The object, the languages and the property.
-	 * @param string              $sourceValue The text in the source language.
-	 *
-	 * @return array{translated: bool, text: string, draft?: string} The translation and, for a
-	 *                                                            glossary miss, the reason it is a draft.
-	 *
-	 * @spec openspec/changes/ai-translation-with-a-glossary/specs
-	 */
-	private function providerTranslation(PropertyTranslation $translation, string $sourceValue): array {
-		try {
-			$outcome = $this->askProvider(translation: $translation, sourceValue: $sourceValue);
-		} catch (\Throwable $e) {
-			$this->logProviderFailure(translation: $translation, error: $e);
-			return ['translated' => false, 'text' => 'provider-error: ' . $e->getMessage()];
-		}
-
-		if ($outcome === null || $this->isText(value: $outcome->text) === false) {
-			return ['translated' => false, 'text' => 'provider-returned-empty'];
-		}
-
-		$status = Translation::STATUS_MACHINE_TRANSLATED;
-		if ($outcome->keptTheGlossary() === false) {
-			$status = Translation::STATUS_DRAFT;
-		}
-
-		$this->mirrorTranslation(translation: $translation, value: $outcome->text, status: $status);
-		return ['translated' => true, 'text' => $outcome->text, 'draft' => $outcome->reason()];
-	}//end providerTranslation()
-
-	/**
-	 * The provider's answer: with the glossary terms it missed when the provider reports them.
-	 *
-	 * @param PropertyTranslation $translation The object, the languages and the property.
-	 * @param string              $sourceValue The text in the source language.
-	 *
-	 * @return TranslationOutcome|null Null when the provider gives no text.
-	 *
-	 * @spec openspec/changes/ai-translation-with-a-glossary/specs
-	 */
-	private function askProvider(PropertyTranslation $translation, string $sourceValue): ?TranslationOutcome {
-		if ($this->provider instanceof DetailedTranslationProviderInterface) {
-			return $this->provider->translateDetailed(
-				text: $sourceValue,
-				pair: $translation->languages(),
-				register: $translation->request->object->getRegister()
-			);
-		}
-
-		$text = $this->provider->translate($sourceValue, $translation->languages());
-		if ($text === null) {
-			return null;
-		}
-
-		return new TranslationOutcome(text: $text);
-	}//end askProvider()
-
-	/**
-	 * Log a provider that failed to translate a property.
-	 *
-	 * @param PropertyTranslation $translation The object, the languages and the property.
-	 * @param \Throwable          $error       The provider's failure.
-	 *
-	 * @return void
-	 */
-	private function logProviderFailure(PropertyTranslation $translation, \Throwable $error): void {
-		$this->logger->warning(
-			sprintf(
-				'[BulkTranslationService] provider %s failed for %s/%s -> %s: %s',
-				$this->provider->getIdentifier(),
-				$translation->request->object->getUuid(),
-				$translation->property,
-				$translation->request->toLong,
-				$error->getMessage()
-			)
-		);
-	}//end logProviderFailure()
 
 	/**
 	 * Whether a value is a non-empty string.
@@ -321,51 +286,6 @@ class BulkTranslationService implements BulkTranslationServiceInterface {
 			&& is_string($existing[$toLong]) === true
 			&& $existing[$toLong] !== '';
 	}//end targetSlotFilled()
-
-	/**
-	 * Write a machine translation into the sidecar, so search and completeness queries see it
-	 * before the caller persists the object. A failure is logged, not thrown.
-	 *
-	 * @param PropertyTranslation $translation The object, the languages and the property.
-	 * @param string              $value       The translated value.
-	 * @param string              $status      The slot status: machine_translated, or draft for a glossary miss.
-	 *
-	 * @return void
-	 */
-	private function mirrorTranslation(PropertyTranslation $translation, string $value, string $status=Translation::STATUS_MACHINE_TRANSLATED): void {
-		try {
-			$this->stores->translationMapper->upsert(
-				slot: $translation->targetSlot(),
-				edit: new TranslationEdit(
-					value: $value,
-					status: $status,
-					translator: 'provider:' . $this->provider->getIdentifier()
-				)
-			);
-		} catch (\Throwable $e) {
-			$this->logMirrorFailure(translation: $translation, error: $e);
-		}
-	}//end mirrorTranslation()
-
-	/**
-	 * Log a sidecar write that failed; the translation itself still counts.
-	 *
-	 * @param PropertyTranslation $translation The object, the languages and the property.
-	 * @param \Throwable          $error       The write's failure.
-	 *
-	 * @return void
-	 */
-	private function logMirrorFailure(PropertyTranslation $translation, \Throwable $error): void {
-		$this->logger->warning(
-			sprintf(
-				'[BulkTranslationService] sidecar upsert failed for %s/%s/%s: %s',
-				$translation->request->object->getUuid(),
-				$translation->property,
-				$translation->request->toLong,
-				$error->getMessage()
-			)
-		);
-	}//end logMirrorFailure()
 
 	/**
 	 * Resolve a schema entity from an object's schema reference.

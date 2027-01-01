@@ -10,26 +10,25 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Service\Object;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
-use OCA\OpenRegister\Service\Object\ObjectSelection;
+use OCA\OpenRegister\Contract\ObjectSelection;
 use OCA\OpenRegister\Service\Object\QueryHandler;
-use OCA\OpenRegister\Service\Object\SearchOptions;
+use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Service\Object\SearchQueryHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionParameter;
 
 /**
  * What QueryHandler::searchObjectsPaginated() hands the database search and how it annotates the answer.
- *
- * @covers \OCA\OpenRegister\Service\Object\QueryHandler
- * @uses \OCA\OpenRegister\Service\Object\ObjectSelection
- * @uses \OCA\OpenRegister\Service\Object\QueryHandlers
- * @uses \OCA\OpenRegister\Service\Object\QueryPlatform
- * @uses \OCA\OpenRegister\Service\Object\QueryRefinements
- * @uses \OCA\OpenRegister\Service\Object\SearchOptions
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\QueryHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\QueryHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\QueryPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\QueryRefinements::class)]
 class QueryHandlerSearchObjectsPaginatedTest extends TestCase {
 
 	/**
@@ -101,8 +100,8 @@ class QueryHandlerSearchObjectsPaginatedTest extends TestCase {
 			->onlyMethods(['searchObjectsPaginatedDatabase'])
 			->getMock();
 		$handler->method('searchObjectsPaginatedDatabase')->willReturnCallback(
-			function (array $query, bool $_rbac, bool $_multitenancy, bool $deleted, ?array $ids, ?string $uses) use ($source): array {
-				$this->calls[] = ['query' => $query, 'rbac' => $_rbac, 'multitenancy' => $_multitenancy, 'ids' => $ids, 'uses' => $uses];
+			function (array $query, bool $_rbac, bool $_multitenancy, ObjectSelection $selection) use ($source): array {
+				$this->calls[] = ['query' => $query, 'rbac' => $_rbac, 'multitenancy' => $_multitenancy, 'ids' => $selection->ids, 'uses' => $selection->uses];
 				$self = [];
 				if ($source !== null) {
 					$self['source'] = $source;

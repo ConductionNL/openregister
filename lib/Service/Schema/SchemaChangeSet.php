@@ -148,6 +148,7 @@ final class SchemaChangeSet implements JsonSerializable {
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'classification' => $this->classification,

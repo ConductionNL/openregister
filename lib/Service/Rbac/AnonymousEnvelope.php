@@ -78,6 +78,7 @@ final class AnonymousEnvelope implements AnonymousEnvelopeInterface {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function redact(mixed $data): mixed {
 		if ($data instanceof JsonSerializable === true) {
 			$data = $data->jsonSerialize();
@@ -109,6 +110,7 @@ final class AnonymousEnvelope implements AnonymousEnvelopeInterface {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function redactConfiguration(mixed $data): mixed {
 		$data = $this->redact(data: $data);
 		if (is_array($data) === false) {

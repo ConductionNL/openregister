@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the API token section: the GitHub and GitLab token cards
  * in each token, save and test state, and the handler each control runs.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 const { normalise, stubModule } = require('../../__mocks__/goldenDom.js')
 
@@ -149,7 +150,7 @@ describe('api token configuration', () => {
 		fields[0].vm.$emit('update:modelValue', 'ghp_typed')
 		const buttons = wrapper
 			.findAllComponents({ name: 'NcButton' })
-			.filter((button) => button.text().includes('Token'))
+			.filter((button) => button.text().includes('token'))
 		expect(buttons).toHaveLength(6)
 		buttons.slice(0, 3).forEach((button) => button.vm.$attrs.onClick())
 		fields[1].vm.$emit('update:modelValue', 'glpat_typed')

@@ -8,7 +8,7 @@
  * through the container behind `method_exists` guards, so each test
  * uses anonymous classes that mimic the surface the provider touches.
  *
- * @group requires-app-internal-api The shipped payload depends on
+ * The shipped payload depends on
  *     `OCA\\Talk\\Manager`, `OCA\\Talk\\Room`, and
  *     `OCA\\Talk\\Service\\ParticipantService`. These tests stub them
  *     via anonymous classes (no upstream fork).
@@ -16,7 +16,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Integration\Providers;
+namespace OCA\OpenRegister\Tests\Unit\Service\Integration\Providers;
 
 use OCA\OpenRegister\Service\Integration\Providers\TalkProvider;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;

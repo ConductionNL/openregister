@@ -21,12 +21,12 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+ * @spec openspec/specs/flow-typed-principals/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Flow\Principal;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Principal;
 
 use OCA\OpenRegister\Listener\PrincipalResolverRegistrationListener;
 use OCA\OpenRegister\Service\Flow\Principal\AgentPrincipalResolver;
@@ -40,20 +40,22 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for the built-in resolvers and their registration.
- *
- * @covers \OCA\OpenRegister\Service\Flow\Principal\UserPrincipalResolver
- * @covers \OCA\OpenRegister\Service\Flow\Principal\GroupPrincipalResolver
- * @covers \OCA\OpenRegister\Service\Flow\Principal\AgentPrincipalResolver
- * @covers \OCA\OpenRegister\Listener\PrincipalResolverRegistrationListener
- * @covers \OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent
- * @uses \OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry
- * @uses \OCA\OpenRegister\Service\Flow\Principal\PrincipalReference
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Principal\UserPrincipalResolver::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Principal\GroupPrincipalResolver::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Principal\AgentPrincipalResolver::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\PrincipalResolverRegistrationListener::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Principal\PrincipalReference::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class BuiltInResolversTest extends TestCase {
 
 	/**
@@ -99,6 +101,10 @@ final class BuiltInResolversTest extends TestCase {
 
 				return $group;
 			}
+		);
+
+		$manager->method('groupExists')->willReturnCallback(
+			static fn (string $gid): bool => array_key_exists($gid, $groups)
 		);
 
 		return new GroupPrincipalResolver($manager);
@@ -202,8 +208,7 @@ final class BuiltInResolversTest extends TestCase {
 	/**
 	 * A group that does not exist and an empty one are the same fact.
 	 *
-	 * From the caller's side both mean there is nobody to ask, and the caller
-	 * reports them the same way.
+	 * Both mean there is nobody to ask; exists() is what tells them apart.
 	 *
 	 * @return void
 	 */
@@ -214,6 +219,24 @@ final class BuiltInResolversTest extends TestCase {
 		$this->assertSame([], $resolver->resolve(id: 'never-existed'));
 		$this->assertSame([], $resolver->resolve(id: ''));
 	}//end testAMissingGroupAndAnEmptyGroupBothResolveToNobody()
+
+	/**
+	 * Existence is told apart from membership, for groups and users alike.
+	 *
+	 * @return void
+	 */
+	public function testExistsTellsAMissingPrincipalFromAnEmptyOne(): void {
+		$groups = $this->groupResolver(['empty' => []]);
+		$this->assertTrue($groups->exists(id: 'empty'));
+		$this->assertTrue($groups->exists(id: ' empty '));
+		$this->assertFalse($groups->exists(id: 'never-existed'));
+		$this->assertFalse($groups->exists(id: ''));
+
+		$users = $this->userResolver(['alice']);
+		$this->assertTrue($users->exists(id: 'alice'));
+		$this->assertFalse($users->exists(id: 'bob'));
+		$this->assertFalse($users->exists(id: ' '));
+	}//end testExistsTellsAMissingPrincipalFromAnEmptyOne()
 
 	/**
 	 * 🔑 THE BUILT-INS GO THROUGH THE SAME EVENT EVERY APP USES.

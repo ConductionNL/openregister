@@ -61,6 +61,8 @@ use JsonSerializable;
  * @method string|null getUser()
  * @method DateTime|null getCreated()
  * @method DateTime|null getUpdated()
+ * @method void setOrganisation(?string $organisation)
+ * @method void setOwner(?string $owner)
  */
 interface AgentInterface extends JsonSerializable {
 
@@ -74,4 +76,15 @@ interface AgentInterface extends JsonSerializable {
 	 * @spec openspec/specs/ai-mcp/spec.md
 	 */
 	public function hasInvitedUser(string $userId): bool;
+
+	/**
+	 * Hydrate the agent from request data.
+	 *
+	 * @param array<string, mixed> $object The data to hydrate from
+	 *
+	 * @return static The hydrated agent
+	 *
+	 * @spec openspec/specs/ai-mcp/spec.md
+	 */
+	public function hydrate(array $object): static;
 }//end interface

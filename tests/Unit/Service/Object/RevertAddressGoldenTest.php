@@ -62,7 +62,7 @@ class RevertAddressGoldenTest extends TestCase {
 		$object->setSchema('7');
 
 		$magic = $this->createMock(MagicMapper::class);
-		$magic->method('findAcrossAllSources')->willReturn(['object' => $object, 'register' => $found[0], 'schema' => $found[1]]);
+		$magic->method('findAcross')->willReturn(['object' => $object, 'register' => $found[0], 'schema' => $found[1]]);
 		$magic->expects($this->never())->method('update');
 
 		$permissions = $this->createMock(PermissionHandler::class);
@@ -89,8 +89,9 @@ class RevertAddressGoldenTest extends TestCase {
 			$this->assertSame('address passed', $e->getMessage());
 			return 'allowed';
 		} catch (TypeError $e) {
-			// A lookup without a schema passes the address and fails at the permission check.
-			$this->assertStringContainsString('hasPermission', $e->getMessage());
+			// A lookup without a schema passes the address and fails at the permission check,
+			// where the question it asks cannot be built without a schema.
+			$this->assertStringContainsString('PermissionAsk', $e->getMessage());
 			return 'allowed';
 		}
 

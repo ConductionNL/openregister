@@ -12,6 +12,7 @@ use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\File\FileTarget;
 use OCA\OpenRegister\Service\File\FileBatchRequest;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Exception\FileActionRefusedException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Exception\ObjectFileAccessDeniedException;
 use OCA\OpenRegister\Exception\ObjectStateWriteException;
@@ -26,6 +27,7 @@ use OCA\OpenRegister\Service\File\FileBatchHandler;
 use OCA\OpenRegister\Service\File\FileLockHandler;
 use OCA\OpenRegister\Service\File\FilePreviewHandler;
 use OCA\OpenRegister\Service\File\FileVersioningHandler;
+use OCA\OpenRegister\Service\FileActionHandlersInterface;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\Object\FileWriteGuard;
 use OCA\OpenRegister\Service\ObjectService;
@@ -40,10 +42,13 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
 use OCP\Files\SimpleFS\ISimpleFile;
+use OCP\Lock\LockedException as NcLockedException;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Throwable;
@@ -59,47 +64,51 @@ use OCA\OpenRegister\Service\File\FileRename;
  * (who asks, what the access rule says, what the services do) and compares the
  * response and the ordered calls with fixtures/files-actions-golden.json, one
  * case per line. Set UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Files\Controller\FilesController
- * @covers \OCA\OpenRegister\Files\Controller\Support\FileAccessCheck
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileActionRefusal
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileActionTarget
- * @uses \OCA\OpenRegister\Files\Controller\Support\FilesControllerServices
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileStore
- * @uses \OCA\OpenRegister\Files\Controller\Support\FilePlatform
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileGuards
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileEditing
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileObjectRoute
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Event\AbstractObjectFileEvent
- * @uses \OCA\OpenRegister\Exception\ObjectFileAccessDeniedException
- * @uses \OCA\OpenRegister\Exception\ObjectStateMarker
- * @uses \OCA\OpenRegister\Exception\ObjectStateWriteException
- * @uses \OCA\OpenRegister\Files\Db\File
- * @uses \OCA\OpenRegister\Files\Service\File\FileMetadataFormHandler
- * @uses \OCA\OpenRegister\Files\Service\File\PreviewSize
- * @uses \OCA\OpenRegister\Files\Service\Integration\AttachTargetFilter
- * @uses \OCA\OpenRegister\Files\Service\Integration\ChatTranscriptRequest
- * @uses \OCA\OpenRegister\Files\Service\Integration\TalkChatExporter
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Service\File\FileBatchRequest
- * @uses \OCA\OpenRegister\Service\File\FileMetadataChange
- * @uses \OCA\OpenRegister\Service\File\FileOverwrite
- * @uses \OCA\OpenRegister\Service\File\FileRename
- * @uses \OCA\OpenRegister\Service\File\FileTarget
- * @uses \OCA\OpenRegister\Service\File\FileUpload
- * @uses \OCA\OpenRegister\Service\WriteCause
- * @uses \OCA\OpenRegister\Support\ContentDisposition
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  */
+#[CoversClass(\OCA\OpenRegister\Files\Controller\FilesController::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Controller\Support\FileAccessCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileActionRefusal::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileActionTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FilesControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileStore::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FilePlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileAccessGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileTransferGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileEditing::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileObjectRoute::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectFileEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ObjectFileAccessDeniedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ObjectStateMarker::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ObjectStateWriteException::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\File::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\FileMetadataFormHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PreviewSize::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\Integration\AttachTargetFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\Integration\ChatTranscriptRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\Integration\TalkChatExporter::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileBatchRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileMetadataChange::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileOverwrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileRename::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileUpload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\ContentDisposition::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FileActionRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
 class FilesControllerActionsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/files-actions-golden.json';
 
@@ -166,14 +175,17 @@ class FilesControllerActionsGoldenTest extends TestCase {
 		'legacy frozen' => ['legacy' => true, 'frozen' => true],
 		'no l10n guard' => ['noRestrictions' => true],
 		'work: plain failure' => ['workFails' => 'it broke'],
-		'work: already exists' => ['workFails' => 'file already exists'],
-		'work: invalid characters' => ['workFails' => 'name has invalid characters'],
-		'work: required' => ['workFails' => 'name is required'],
-		'work: locked' => ['workFails' => 'file is locked'],
-		'work: required and locked' => ['workFails' => 'unlock required, file is locked'],
-		'work: not found' => ['workFails' => 'version not found'],
-		'work: lock owner' => ['workFails' => 'Only the lock owner may do this'],
-		'work: administrators' => ['workFails' => 'Only administrators may do this'],
+		'work: already exists' => ['workFails' => 'file already exists', 'failure' => FileActionRefusedException::class, 'status' => 409],
+		'work: invalid characters' => ['workFails' => 'name has invalid characters', 'failure' => FileActionRefusedException::class, 'status' => 400],
+		'work: required' => ['workFails' => 'name is required', 'failure' => FileActionRefusedException::class, 'status' => 400],
+		'work: locked' => ['workFails' => 'file is locked', 'failure' => FileActionRefusedException::class, 'status' => 423],
+		'work: required and locked' => ['workFails' => 'unlock required, file is locked', 'failure' => FileActionRefusedException::class, 'status' => 423],
+		'work: not found' => ['workFails' => 'version not found', 'failure' => FileActionRefusedException::class, 'status' => 404],
+		'work: lock owner' => ['workFails' => 'Only the lock owner may do this', 'failure' => FileActionRefusedException::class, 'status' => 403],
+		'work: administrators' => ['workFails' => 'Only administrators may do this', 'failure' => FileActionRefusedException::class, 'status' => 403],
+		// #14260: the status follows the type, never the wording.
+		'work: worded like a lock' => ['workFails' => 'file is locked, already exists, Only the lock owner, version not found'],
+		'work: Nextcloud lock' => ['workFails' => '/a.txt', 'failure' => NcLockedException::class],
 		'work: gone' => ['workFails' => 'gone', 'failure' => DoesNotExistException::class],
 		'work: folder gone' => ['workFails' => 'folder gone', 'failure' => NotFoundException::class],
 		'work: frozen' => ['workFails' => 'frozen', 'failure' => ObjectStateWriteException::class],
@@ -388,6 +400,10 @@ class FilesControllerActionsGoldenTest extends TestCase {
 			return ObjectStateWriteException::frozen($this->object);
 		}
 
+		if ($class === FileActionRefusedException::class) {
+			return new FileActionRefusedException(message: $message, httpStatus: $this->world['status']);
+		}
+
 		return new $class($message);
 	}//end failure()
 
@@ -440,6 +456,7 @@ class FilesControllerActionsGoldenTest extends TestCase {
 			attachNodeHandler: $this->attachHandler(),
 			fileWriteGuard: $this->writeGuard(),
 			fileRestrictions: $restrictions,
+			handlers: $this->actionHandlers(),
 		));
 	}//end controller()
 
@@ -817,20 +834,6 @@ class FilesControllerActionsGoldenTest extends TestCase {
 	 */
 	private function stubHandlers(FileService $service): void {
 		$service->method('getAuditHandler')->willReturnCallback(fn (): FileAuditHandler => $this->audit(name: 'audit'));
-		$service->method('getVersioningHandler')->willReturnCallback(function (): FileVersioningHandler {
-			$handler = $this->createMock(FileVersioningHandler::class);
-			$handler->method('listVersions')->willReturnCallback(function (File $file): array {
-				$this->note(call: 'listVersions', detail: $file->getId());
-				$this->work(call: 'listVersions');
-				return ['versions' => ['v1']];
-			});
-			$handler->method('restoreVersion')->willReturnCallback(function (File $file, string $versionId): bool {
-				$this->note(call: 'restoreVersion', detail: [$file->getId(), $versionId]);
-				$this->work(call: 'restoreVersion');
-				return true;
-			});
-			return $handler;
-		});
 		$service->method('getLockHandler')->willReturnCallback(function (): FileLockHandler {
 			$handler = $this->createMock(FileLockHandler::class);
 			$handler->method('lockFile')->willReturnCallback(function (int $fileId): array {
@@ -845,7 +848,30 @@ class FilesControllerActionsGoldenTest extends TestCase {
 			});
 			return $handler;
 		});
-		$service->method('getBatchHandler')->willReturnCallback(function (): FileBatchHandler {
+	}//end stubHandlers()
+
+	/**
+	 * The batch, preview and versioning handlers the controller runs its actions on.
+	 *
+	 * @return FileActionHandlersInterface&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private function actionHandlers(): FileActionHandlersInterface {
+		$handlers = $this->createMock(FileActionHandlersInterface::class);
+		$handlers->method('getVersioningHandler')->willReturnCallback(function (): FileVersioningHandler {
+			$handler = $this->createMock(FileVersioningHandler::class);
+			$handler->method('listVersions')->willReturnCallback(function (File $file): array {
+				$this->note(call: 'listVersions', detail: $file->getId());
+				$this->work(call: 'listVersions');
+				return ['versions' => ['v1']];
+			});
+			$handler->method('restoreVersion')->willReturnCallback(function (File $file, string $versionId): bool {
+				$this->note(call: 'restoreVersion', detail: [$file->getId(), $versionId]);
+				$this->work(call: 'restoreVersion');
+				return true;
+			});
+			return $handler;
+		});
+		$handlers->method('getBatchHandler')->willReturnCallback(function (): FileBatchHandler {
 			$handler = $this->createMock(FileBatchHandler::class);
 			$handler->method('runBatch')->willReturnCallback(function (FileBatchRequest $request, array|string|int $fileIds): array {
 				$this->note(call: 'executeBatch', detail: [$request->object->getUuid(), $request->action, $fileIds, $request->params]);
@@ -854,7 +880,7 @@ class FilesControllerActionsGoldenTest extends TestCase {
 			});
 			return $handler;
 		});
-		$service->method('getPreviewHandler')->willReturnCallback(function (): FilePreviewHandler {
+		$handlers->method('getPreviewHandler')->willReturnCallback(function (): FilePreviewHandler {
 			$handler = $this->createMock(FilePreviewHandler::class);
 			$handler->method('getPreview')->willReturnCallback(function (File $file, mixed $size = null): ISimpleFile {
 				$this->note(call: 'getPreview', detail: [$file->getId(), $size]);
@@ -867,5 +893,6 @@ class FilesControllerActionsGoldenTest extends TestCase {
 			});
 			return $handler;
 		});
-	}//end stubHandlers()
+		return $handlers;
+	}//end actionHandlers()
 }//end class

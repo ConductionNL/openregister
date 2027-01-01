@@ -30,13 +30,15 @@ declare(strict_types=1);
  * @license  EUPL-1.2
  */
 
-namespace Unit\Service\Archival;
+namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use OCA\OpenRegister\Service\ExecutedDestruction;
 use OCA\OpenRegister\Service\Archival\DestructionInfrastructure;
 use OCA\OpenRegister\Service\Archival\SelectielijstResolver;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Archival\ArchiveActionDateCalculator;
@@ -52,25 +54,25 @@ use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * End-to-end content test for the destruction certificate.
- *
- * @covers \OCA\OpenRegister\Service\Archival\DestructionService::approveList
- * @covers \OCA\OpenRegister\Service\RetentionService::certify
- * @uses \OCA\OpenRegister\Service\Archival\DestructionService
- * @uses \OCA\OpenRegister\Service\RetentionService
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Service\Archival\ApprovalChoice
- * @uses \OCA\OpenRegister\Service\Archival\ApprovalRequest
- * @uses \OCA\OpenRegister\Service\Archival\DestructionApproval
- * @uses \OCA\OpenRegister\Service\Archival\DestructionInfrastructure
- * @uses \OCA\OpenRegister\Service\ExecutedDestruction
- * @uses \OCA\OpenRegister\Service\RetentionRules
- * @uses \OCA\OpenRegister\Service\RetentionStores
  */
+#[CoversClass(\OCA\OpenRegister\Service\Archival\DestructionService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\RetentionService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ApprovalChoice::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ApprovalRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\DestructionApproval::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\DestructionInfrastructure::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExecutedDestruction::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RetentionRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RetentionStores::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class DestructionCertificateContentTest extends TestCase {
 	private DestructionService $destructionService;
 	private RetentionService $retentionService;
@@ -100,16 +102,13 @@ class DestructionCertificateContentTest extends TestCase {
 			->getMock();
 
 		$this->destructionService = new DestructionService(
-			new DestructionInfrastructure($objectMapper, $appConfig, $this->jobList),
+			new DestructionInfrastructure($this->createMock(ObjectReaderInterface::class), $this->createMock(ObjectWriterInterface::class), $appConfig, $this->jobList),
 			$userSession,
 			$this->createMock(LoggerInterface::class)
 		);
 
 		$this->retentionService = new RetentionService(
-			new RetentionStores(
-				new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->createMock(RegisterMapper::class), schemas: $this->createMock(SchemaMapper::class), tables: $objectMapper),
-				$this->createMock(AuditTrailMapper::class)
-			),
+			new RetentionStores(objectMapper: $objectMapper, schemaMapper: $this->createMock(SchemaMapper::class), registerMapper: $this->createMock(RegisterMapper::class), auditMapper: $this->createMock(AuditTrailMapper::class)),
 			new RetentionRules(
 				$this->createMock(ObjectRetentionHandler::class),
 				$this->createMock(RetentionRowScanner::class),

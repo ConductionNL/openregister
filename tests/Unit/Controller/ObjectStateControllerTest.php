@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -35,17 +35,17 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Controller\ObjectStateController
- * @uses \OCA\OpenRegister\Exception\ArchiveNotOfferedException
- * @uses \OCA\OpenRegister\Exception\NotAuthorizedException
- * @uses \OCA\OpenRegister\Controller\Support\ObjectStateControllerServices
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Service\Object\ObjectStateRequest
- */
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectStateController::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ArchiveNotOfferedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectStateControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectStateRequest::class)]
 final class ObjectStateControllerTest extends TestCase {
 
 	private const REGISTER = '1';
@@ -65,8 +65,8 @@ final class ObjectStateControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->handler = $this->createMock(originalClassName: ArchiveHandler::class);
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->handler = $this->createMock(ArchiveHandler::class);
+		$this->request = $this->createMock(IRequest::class);
 	}//end setUp()
 
 	/**
@@ -77,11 +77,11 @@ final class ObjectStateControllerTest extends TestCase {
 	 * @return ObjectStateController The controller.
 	 */
 	private function controller(bool $signedIn = true): ObjectStateController {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 
 		$user = null;
 		if ($signedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn('anna');
 		}
 

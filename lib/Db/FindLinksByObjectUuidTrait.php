@@ -27,6 +27,8 @@ use OCP\AppFramework\Db\Entity;
  * Finds the link rows of one object, newest link first.
  *
  * The using mapper provides `$this->db` and `getTableName()` (as QBMapper does).
+ *
+ * @template TLink of Entity
  */
 trait FindLinksByObjectUuidTrait {
 
@@ -35,7 +37,7 @@ trait FindLinksByObjectUuidTrait {
 	 *
 	 * @param string $objectUuid The object UUID.
 	 *
-	 * @return Entity[] The links.
+	 * @return array<array-key, TLink> The links.
 	 *
 	 * @spec exclude shared link-mapper plumbing, not a capability of its own
 	 */

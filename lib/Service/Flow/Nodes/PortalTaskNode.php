@@ -22,7 +22,7 @@
  * lands on the case) all differ from the user task's, and a mode flag would
  * make half of each node's config keys invalid depending on the flag. The
  * shared mechanics (suspension, terminality read, outcome placement,
- * cancellation propagation) are REUSED through {@see FlowTaskBridge}, not
+ * cancellation propagation) are REUSED through {@see \OCA\OpenRegister\Service\Flow\FlowTaskBridge}, not
  * copied.
  *
  * THE MATCH IS FROZEN (design D-3). The party role is resolved against the
@@ -63,7 +63,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md
+ * @spec openspec/specs/flow-portal-task/spec.md
  */
 
 declare(strict_types=1);
@@ -75,11 +75,11 @@ use OCA\OpenRegister\Db\PortalTaskDelivery;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\FlowNodeResumeState;
-use OCA\OpenRegister\Service\Flow\FlowRunContext;
+use OCA\OpenRegister\Service\Flow\FlowRunContextInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowSuspension;
-use OCA\OpenRegister\Service\Flow\FlowTaskBridge;
-use OCA\OpenRegister\Kernel\Contracts\Value\TaskAuditEntry;
+use OCA\OpenRegister\Service\Flow\FlowTaskNodeBridgeInterface;
+use OCA\OpenRegister\Service\Flow\FlowTaskOutcomeBag;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
@@ -95,7 +95,7 @@ use RuntimeException;
  * Matches the party, creates one external task, delivers it, suspends until
  * it is terminal, places the answer, and re-asks with a reason on re-entry.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) FlowTaskBridge::outcomeBagFor is a
+ * @SuppressWarnings(PHPMD.StaticAccess) FlowTaskOutcomeBag::of is a
  * stateless helper over a value; a factory to call it would add a dependency
  * to say the same thing.
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The node joins the graph
@@ -116,9 +116,9 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	/**
 	 * Creates and reads the node's task.
 	 *
-	 * @var FlowTaskBridge
+	 * @var FlowTaskNodeBridgeInterface
 	 */
-	private readonly FlowTaskBridge $bridge;
+	private readonly FlowTaskNodeBridgeInterface $bridge;
 
 	/**
 	 * Resolves the party role against the case.
@@ -154,7 +154,7 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	 * @param PortalTaskServices   $services     The task bridge, party resolver and delivery seam.
 	 * @param FlowNodePresentation $presentation Translations and the palette icon.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
 	 */
 	public function __construct(
 		PortalTaskServices $services,
@@ -174,8 +174,9 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	 *
 	 * @return string The id.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister.portal-task';
 	}//end getId()
@@ -185,8 +186,9 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	 *
 	 * @return string The display name.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Ask a party outside the organisation');
 	}//end getDisplayName()
@@ -196,8 +198,9 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	 *
 	 * @return string The description.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t(
 			'Ask the applicant or another party on the case, through the portal, and wait for their answer or upload. '
@@ -210,8 +213,9 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	 *
 	 * @return string The icon URL.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/share.svg');
 	}//end getIcon()
@@ -223,8 +227,9 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	 *
 	 * @return boolean Whether it is available.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
 	 */
+	#[\Override]
 	public function isAvailableForScope(int $scope): bool {
 		return in_array($scope, [IManager::SCOPE_ADMIN, IManager::SCOPE_USER], true);
 	}//end isAvailableForScope()
@@ -234,8 +239,9 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	 *
 	 * @return array<int, string> The accepted config keys.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return [
 			'title', 'description', 'partyRole',
@@ -250,18 +256,11 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	 *
 	 * @return array<int, array<string, mixed>> The field descriptions.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
 	 */
+	#[\Override]
 	public function configForm(): array {
-		return array_merge(
-			$this->whatFields(),
-			$this->whoFields(),
-			$this->uploadFields(),
-			$this->uploadLimitFields(),
-			$this->whenFields(),
-			$this->timeoutFields(),
-			$this->continuationFields()
-		);
+		return (new PortalTaskForm(l10n: $this->l10n))->fields();
 	}//end configForm()
 
 	/**
@@ -273,8 +272,9 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	 *
 	 * @throws \UnexpectedValueException When the config is refused.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		$this->config->validate(config: $config);
 
@@ -292,7 +292,7 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	 * @throws RuntimeException When the node has no slot, its task is gone,
 	 *                          the case names nobody, or a re-ask has no reason.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
 	 * @spec openspec/specs/flow-heartbeat-recovery/spec.md#requirement-a-heartbeat-wake-re-reads-the-awaited-task-and-applies-a-terminal-outcome
 	 */
 	public function execute(FlowNodeCall $call): array {
@@ -321,7 +321,7 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	 * @throws RuntimeException When the node has no slot, its task is gone,
 	 *                          the case names nobody, or a re-ask has no reason.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
 	 */
 	private function pass(PortalTaskRound $round, array $context): array {
 		$resume = $this->resumeSlot(context: $context);
@@ -348,7 +348,7 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	 *
 	 * @throws RuntimeException When the run gave the node no slot.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-suspension-is-heartbeat-safe-and-continues-on-task-terminality
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-suspension-is-heartbeat-safe-and-continues-on-task-terminality
 	 */
 	private function resumeSlot(array $context): FlowNodeResumeState {
 		$resume = ($context[FlowNodeResumeState::CONTEXT_KEY] ?? null);
@@ -366,10 +366,10 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	 *
 	 * @return string The task uuid, or ''.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-suspension-is-heartbeat-safe-and-continues-on-task-terminality
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-suspension-is-heartbeat-safe-and-continues-on-task-terminality
 	 */
 	private function taskUuidIn(FlowNodeResumeState $resume): string {
-		return trim((string)$resume->get(key: FlowTaskBridge::SLOT_TASK_UUID, default: ''));
+		return trim((string)$resume->get(key: FlowTaskNodeBridgeInterface::SLOT_TASK_UUID, default: ''));
 	}//end taskUuidIn()
 
 	/**
@@ -383,7 +383,7 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	 * @throws FlowSuspension   While the task is not terminal.
 	 * @throws RuntimeException When the task is gone.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-suspension-is-heartbeat-safe-and-continues-on-task-terminality
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-suspension-is-heartbeat-safe-and-continues-on-task-terminality
 	 */
 	private function firstPass(PortalTaskRound $round, array $context): array {
 		$resume = $this->resumeSlot(context: $context);
@@ -408,7 +408,7 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	 * @throws FlowSuspension   While the previous task is not terminal.
 	 * @throws RuntimeException When the task is gone or the items carry no reason.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-a-re-ask-creates-a-new-task-carrying-a-mandatory-reason
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-re-ask-creates-a-new-task-carrying-a-mandatory-reason
 	 */
 	private function reAsk(PortalTaskRound $round, array $context): FlowSuspension {
 		$resume = $this->resumeSlot(context: $context);
@@ -434,7 +434,7 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	 * @throws RuntimeException When the task no longer exists.
 	 * @throws FlowSuspension   While the task is not terminal.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
 	 */
 	private function awaitedTask(PortalTaskRound $round, string $taskUuid): Task {
 		$task = $this->bridge->taskOrNull(uuid: $taskUuid);
@@ -464,7 +464,7 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
 	 */
 	private function recordRecoveryUnlessSignalled(Task $task, array $context): void {
 		if (array_key_exists(FlowRunServiceInterface::SIGNAL_CONTEXT_KEY, $context) === false) {
@@ -483,7 +483,7 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	 *
 	 * @throws RuntimeException When the items carry no reason.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-a-re-ask-creates-a-new-task-carrying-a-mandatory-reason
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-re-ask-creates-a-new-task-carrying-a-mandatory-reason
 	 */
 	private function reasonForReAsk(PortalTaskRound $round, string $taskUuid): string {
 		$reason = $this->config->reasonFrom(config: $round->config, items: $round->items);
@@ -514,26 +514,16 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	 * @throws RuntimeException When the run has no uuid, the item names no
 	 *                          case, or the case names nobody for the role.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
 	 */
 	private function ask(PortalTaskRound $round, array $context): array {
-		$runUuid = trim((string)($context[FlowRunContext::CONTEXT_RUN] ?? ($context['runUuid'] ?? '')));
-		if ($runUuid === '') {
-			throw new RuntimeException('openregister.portal-task cannot create a task outside a persisted run: the task must carry the run uuid.');
-		}
-
-		$caseUuid = $this->config->subjectObjectUuid(items: $round->items);
-		if ($caseUuid === '') {
-			throw new RuntimeException(
-				'openregister.portal-task needs the item to be about a case object (@self.uuid); there is no case to match a party on.'
-			);
-		}
+		$runUuid  = $this->requireRunUuid(context: $context);
+		$match    = ['caseUuid' => $this->requireCaseUuid(round: $round), 'role' => $this->config->partyRole(config: $round->config)];
 
 		// Matched ONCE, here. PortalPartyNotFoundException is a RuntimeException
 		// naming the role and the case, and it fails the firing: an ask nobody
 		// can perform must not be parked in a suspended run.
-		$role = $this->config->partyRole(config: $round->config);
-		$round = $round->withParty(partyReference: $this->parties->resolveFromObject(objectUuid: $caseUuid, role: $role));
+		$round = $round->withParty(partyReference: $this->parties->resolveFromObject(objectUuid: $match['caseUuid'], role: $match['role']));
 
 		$actor = $this->actingIdentity(context: $context);
 		$task = $this->bridge->createTask(
@@ -543,19 +533,50 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 			actor: $actor
 		);
 
-		$this->bridge->record(
-			entry: new TaskAuditEntry(
-				uuid: (string)$task->getUuid(),
-				action: 'match',
-				actor: $actor,
-				reason: sprintf("Matched party role '%s' on case '%s' to '%s' (cycle %d).", $role, $caseUuid, $round->partyReference(), $round->cycle())
-			)
-		);
+		$this->bridge->record(entry: (new PortalTaskMatchAudit(round: $round, actor: $actor))->entry(task: $task, match: $match));
 
 		$this->deliver(round: $round, task: $task);
 
 		return $this->config->slotValues(round: $round, taskUuid: (string)$task->getUuid());
 	}//end ask()
+
+	/**
+	 * The uuid of the persisted run the task belongs to.
+	 *
+	 * @param array $context Run-level metadata.
+	 *
+	 * @return string The run uuid.
+	 *
+	 * @throws RuntimeException When the run has no uuid.
+	 */
+	private function requireRunUuid(array $context): string {
+		$runUuid = trim((string)($context[FlowRunContextInterface::CONTEXT_RUN] ?? ($context['runUuid'] ?? '')));
+		if ($runUuid === '') {
+			throw new RuntimeException('openregister.portal-task cannot create a task outside a persisted run: the task must carry the run uuid.');
+		}
+
+		return $runUuid;
+	}//end requireRunUuid()
+
+	/**
+	 * The uuid of the case object the round's item is about.
+	 *
+	 * @param PortalTaskRound $round The ask.
+	 *
+	 * @return string The case uuid.
+	 *
+	 * @throws RuntimeException When the item names no case.
+	 */
+	private function requireCaseUuid(PortalTaskRound $round): string {
+		$caseUuid = $this->config->subjectObjectUuid(items: $round->items);
+		if ($caseUuid === '') {
+			throw new RuntimeException(
+				'openregister.portal-task needs the item to be about a case object (@self.uuid); there is no case to match a party on.'
+			);
+		}
+
+		return $caseUuid;
+	}//end requireCaseUuid()
 
 	/**
 	 * Request delivery of a new task: an ask on the first cycle, a re-ask after.
@@ -568,7 +589,7 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
 	 */
 	private function deliver(PortalTaskRound $round, Task $task): void {
 		$kind = PortalTaskDelivery::KIND_ASK;
@@ -592,10 +613,10 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	 *
 	 * @return array The items, each carrying the bag.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-suspension-is-heartbeat-safe-and-continues-on-task-terminality
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-suspension-is-heartbeat-safe-and-continues-on-task-terminality
 	 */
 	private function placeOutcome(PortalTaskRound $round, Task $task): array {
-		$bag = FlowTaskBridge::outcomeBagFor(task: $task);
+		$bag = FlowTaskOutcomeBag::of(task: $task);
 		$metadata = ($task->getMetadata() ?? []);
 		// `answers` now comes from the bridge, which is where it always
 		// belonged: this node placing it and the user-task node not placing
@@ -617,7 +638,7 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	 *
 	 * @return FlowSuspension The suspension to throw.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-suspension-is-heartbeat-safe-and-continues-on-task-terminality
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-suspension-is-heartbeat-safe-and-continues-on-task-terminality
 	 */
 	private function suspension(PortalTaskRound $round): FlowSuspension {
 		$title = $this->config->renderedTitle(config: $round->config, items: $round->items);
@@ -632,136 +653,13 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	}//end suspension()
 
 	/**
-	 * What the task is.
-	 *
-	 * @return array<int, array<string, mixed>> The field descriptions.
-	 */
-	private function whatFields(): array {
-		return [
-			$this->requiredField(field: new NodeFormField(
-				key: 'title', label: $this->l10n->t('What is being asked'), type: 'text', help: $this->l10n->t(
-				'The task title, shown in the portal. Fields of the item can be used, like {{ name }}.'
-			))),
-			$this->field(field: new NodeFormField(key: 'description', label: $this->l10n->t('Details'), type: 'textarea', help: $this->l10n->t(
-				'What the party needs to know to do it. Templates work here too.'
-			))),
-		];
-	}//end whatFields()
-
-	/**
-	 * Who on the case is asked.
-	 *
-	 * @return array<int, array<string, mixed>> The field descriptions.
-	 */
-	private function whoFields(): array {
-		return [
-			$this->field(field: new NodeFormField(
-				key: 'partyRole', label: $this->l10n->t('Party role on the case'), type: 'text', help: $this->l10n->t(
-				'Which party on the case is asked, by role. Defaults to "initiator". The party is matched once, when the task is created, '
-				. 'and a case that names nobody for the role fails the step.'
-			))),
-		];
-	}//end whoFields()
-
-	/**
-	 * What they may hand in.
-	 *
-	 * @return array<int, array<string, mixed>> The field descriptions.
-	 */
-	private function uploadFields(): array {
-		return [
-			$this->field(field: new NodeFormField(
-				key: 'uploadRequired', label: $this->l10n->t('Upload required'), type: 'boolean', help: $this->l10n->t(
-				'When on, the party must hand in at least one file. Every file lands on the case object.'
-			))),
-			$this->field(field: new NodeFormField(
-				key: 'uploadMaxFiles', label: $this->l10n->t('Maximum number of files'), type: 'number', help: $this->l10n->t(
-				'How many files one answer may carry. Defaults to 1.'
-			))),
-		];
-	}//end uploadFields()
-
-	/**
-	 * Which file types and sizes an answer may carry.
-	 *
-	 * @return array<int, array<string, mixed>> The field descriptions.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
-	 */
-	private function uploadLimitFields(): array {
-		return [
-			$this->field(field: new NodeFormField(
-				key: 'uploadAcceptedTypes', label: $this->l10n->t('Accepted file types'), type: 'text', help: $this->l10n->t(
-				'Media types or extensions, comma separated, like "application/pdf, image/*, docx". Leave empty to accept any type.'
-			))),
-			$this->field(field: new NodeFormField(
-				key: 'uploadMaxSizeMb', label: $this->l10n->t('Maximum file size (MB)'), type: 'number', help: $this->l10n->t(
-				'Per file. Leave empty for the instance default.'
-			))),
-		];
-	}//end uploadLimitFields()
-
-	/**
-	 * When.
-	 *
-	 * @return array<int, array<string, mixed>> The field descriptions.
-	 */
-	private function whenFields(): array {
-		return [
-			$this->field(field: new NodeFormField(key: 'dueAt', label: $this->l10n->t('Due'), type: 'text', help: $this->l10n->t(
-				'When the party should have answered: a date, a field like {{ deadline }}, or a relative time like "+14 days". '
-				. 'Reminders are business timer rungs on this date.'
-			))),
-			$this->field(field: new NodeFormField(key: 'expiresAt', label: $this->l10n->t('Expires'), type: 'text', help: $this->l10n->t(
-				'When the ask stops being answerable. Same shapes as "Due". Expiry is enforced by the business timers, not by this step.'
-			))),
-		];
-	}//end whenFields()
-
-	/**
-	 * What a deadline or a rejection does, and how often the run re-checks.
-	 *
-	 * @return array<int, array<string, mixed>> The field descriptions.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
-	 */
-	private function timeoutFields(): array {
-		return $this->timeoutFieldsWith(onTimeoutHelp: $this->l10n->t(
-			'What happens when the ask expires: skip, error or dead_letter. Empty means the deadline enforces nothing.'
-		));
-	}//end timeoutFields()
-
-	/**
-	 * How the flow continues once answered, and how it asks again.
-	 *
-	 * @return array<int, array<string, mixed>> The field descriptions.
-	 */
-	private function continuationFields(): array {
-		return [
-			$this->field(field: new NodeFormField(
-				key: 'outcomeKey', label: $this->l10n->t('Field to store the answer in'), type: 'text', help: $this->l10n->t(
-				'The answer, the uploaded files and the matched party are written onto every item under this field. Defaults to "portalTask".'
-			))),
-			$this->field(field: new NodeFormField(
-				key: 'reasonField', label: $this->l10n->t('Field carrying the reason to ask again'), type: 'text', help: $this->l10n->t(
-				'When the flow routes back into this step, the party is asked again with the reason read from this item field, like "review.comment". '
-				. 'Without a reason the step fails rather than asking twice unexplained. Defaults to "reason".'
-			))),
-			$this->field(field: new NodeFormField(
-				key: 'advance', label: $this->l10n->t('Continue after the answer'), type: 'text', help: $this->l10n->t(
-				'How far the run continues inside the request that completes the task: 0 leaves it to the background worker (default), '
-				. 'a number runs that many steps, "all" runs to the next pause or the end.'
-			))),
-		];
-	}//end continuationFields()
-
-	/**
 	 * What kind of step this is. A person is asked through the portal.
 	 *
 	 * @return string The BPMN kind.
 	 *
-	 * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
+	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
+	#[\Override]
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_USER_TASK;
 
@@ -772,8 +670,9 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	 *
 	 * @return string The palette category.
 	 *
-	 * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-palette-category-independent-of-its-kind
+	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-palette-category-independent-of-its-kind
 	 */
+	#[\Override]
 	public function getCategory(): string {
 		return IFlowNodeTaxonomy::CATEGORY_HUMAN;
 

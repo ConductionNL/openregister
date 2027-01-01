@@ -20,13 +20,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Timer;
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Flow\Timer\WalkCollector;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Timer\WalkCollector
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\WalkCollector::class)]
 class WalkCollectorTest extends TestCase {
 
 	/**
@@ -67,18 +68,6 @@ class WalkCollectorTest extends TestCase {
 		$this->assertSame([['date' => '2026-12-25', 'kind' => 'holiday', 'counted' => false]], $collector->skipped());
 
 	}//end testSkippedListsOnlyTheUncountedDays()
-
-	/**
-	 * A counted day is working; an uncounted one takes its rule, or weekend without one.
-	 *
-	 * @return void
-	 */
-	public function testKindOfNamesWhyADayDidOrDidNotCount(): void {
-		$this->assertSame('working', WalkCollector::kindOf(counted: true, rule: 'holiday'));
-		$this->assertSame('holiday', WalkCollector::kindOf(counted: false, rule: 'holiday'));
-		$this->assertSame('weekend', WalkCollector::kindOf(counted: false, rule: null));
-
-	}//end testKindOfNamesWhyADayDidOrDidNotCount()
 
 	/**
 	 * Past the row cap the walk keeps counting but stops recording, and says so.

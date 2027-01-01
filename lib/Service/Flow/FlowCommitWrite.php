@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-the-run-log-must-be-ordered-by-branch-never-by-completion
+ * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-the-run-log-must-be-ordered-by-branch-never-by-completion
  */
 
 declare(strict_types=1);
@@ -116,10 +116,31 @@ final class FlowCommitWrite {
 	 *
 	 * @return FlowStream The carrier.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-the-run-log-must-be-ordered-by-branch-never-by-completion
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-the-run-log-must-be-ordered-by-branch-never-by-completion
 	 */
 	public function foldCarrier(array $streams, FlowFiring $firing): FlowStream {
-		$stream = $streams[$firing->streamId];
+		$stream   = $streams[$firing->streamId];
+		$consumed = self::consumedBy(streams: $streams, firing: $firing);
+		if (count($consumed) <= 1) {
+			return $stream;
+		}
+
+		$carrier = (self::atPrefix(streams: $streams, consumed: $consumed) ?? $stream);
+		unset($consumed[(string)$carrier->getStreamId()]);
+		$this->completeStreams(ended: $consumed);
+
+		return $carrier;
+	}//end foldCarrier()
+
+	/**
+	 * The streams a firing consumes, by id: the ones it names that the run has, then the firing stream.
+	 *
+	 * @param array<string, FlowStream> $streams The run's streams by id, the firing stream among them.
+	 * @param FlowFiring                $firing  The firing.
+	 *
+	 * @return array<string, FlowStream> The consumed streams.
+	 */
+	private static function consumedBy(array $streams, FlowFiring $firing): array {
 		$consumed = [];
 		foreach ($firing->getConsumedStreamIds() as $id) {
 			if (isset($streams[$id]) === true) {
@@ -127,21 +148,25 @@ final class FlowCommitWrite {
 			}
 		}
 
+		$stream = $streams[$firing->streamId];
 		$consumed[(string)$stream->getStreamId()] = $stream;
-		if (count($consumed) <= 1) {
-			return $stream;
-		}
+		return $consumed;
+	}//end consumedBy()
 
-		$carrier = (self::atPrefix(streams: $streams, consumed: $consumed) ?? $stream);
-		unset($consumed[(string)$carrier->getStreamId()]);
-		foreach ($consumed as $ended) {
-			$ended->setStatus(FlowRun::STATUS_COMPLETED);
-			$ended->setUpdated($this->now);
-			$this->rows->streams->update($ended);
+	/**
+	 * Mark streams completed and write them.
+	 *
+	 * @param array<string, FlowStream> $ended The streams that end here.
+	 *
+	 * @return void
+	 */
+	private function completeStreams(array $ended): void {
+		foreach ($ended as $stream) {
+			$stream->setStatus(FlowRun::STATUS_COMPLETED);
+			$stream->setUpdated($this->now);
+			$this->rows->streams->update($stream);
 		}
-
-		return $carrier;
-	}//end foldCarrier()
+	}//end completeStreams()
 
 	/**
 	 * The stream at the longest common prefix of the consumed streams' paths.
@@ -176,23 +201,36 @@ final class FlowCommitWrite {
 	 */
 	public function appendStep(FlowStream $carrier, array $entry): FlowRunStep {
 		$sequence = $this->rows->streams->allocateNextSequence(runUuid: $this->runUuid, streamId: (string)$carrier->getStreamId());
+		$step     = $this->stepFor(carrier: $carrier, entry: $entry);
+		$step->setSequence($sequence);
+		FlowStepOutcome::stamp(step: $step, entry: $entry);
+		$this->rows->steps->insert($step);
+
+		return $step;
+	}//end appendStep()
+
+	/**
+	 * A step row for an engine log entry on a carrier stream, without its sequence.
+	 *
+	 * @param FlowStream $carrier The carrier stream.
+	 * @param array      $entry   The engine's log entry.
+	 *
+	 * @return FlowRunStep The unsaved row.
+	 */
+	private function stepFor(FlowStream $carrier, array $entry): FlowRunStep {
 		$step = new FlowRunStep();
 		$step->setRunUuid($this->runUuid);
 		$step->setFlowId((string)$this->run->getFlowId());
 		$step->setNodeId((string)($entry['transition'] ?? ''));
 		$step->setNodeType(($entry['type'] ?? null));
-		$step->setSequence($sequence);
 		$step->setStreamId((string)$carrier->getStreamId());
 		$step->setOrdinalPath((string)$carrier->getOrdinalPath());
 		$step->setStatus((string)($entry['status'] ?? 'unknown'));
 		$step->setDurationMs(($entry['durationMs'] ?? null));
 		$step->setCreated($this->now);
 		$step->setFinished($this->now);
-		FlowStepOutcome::stamp(step: $step, entry: $entry);
-		$this->rows->steps->insert($step);
-
 		return $step;
-	}//end appendStep()
+	}//end stepFor()
 
 	/**
 	 * Continue or split the carrier stream.
@@ -207,7 +245,7 @@ final class FlowCommitWrite {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-the-run-log-must-be-ordered-by-branch-never-by-completion
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-the-run-log-must-be-ordered-by-branch-never-by-completion
 	 */
 	public function settleStreams(FlowFiring $firing, FlowStream $carrier): void {
 		$firing->carrierStreamId = (string)$carrier->getStreamId();
@@ -238,7 +276,7 @@ final class FlowCommitWrite {
 		foreach (array_values($firing->taken) as $to) {
 			$path = FlowStream::childPath(parentPath: (string)$carrier->getOrdinalPath(), index: $index);
 			$child = new FlowStreamRef(
-				streamId: FlowRunCommit::streamIdFor(runUuid: $this->runUuid, path: $path),
+				streamId: FlowRunValues::streamIdFor(runUuid: $this->runUuid, path: $path),
 				path: $path,
 				parent: (string)$carrier->getStreamId(),
 				place: $to

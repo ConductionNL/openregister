@@ -23,11 +23,10 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 use OCA\OpenRegister\Db\ProcessesMapperRegistrar;
 use OCA\OpenRegister\Db\TaskBlockerMapper;
 use OCA\OpenRegister\Db\TaskBlockerMapperInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class M18InterfaceBindingsTest extends TestCase {
 
 	/**
@@ -36,7 +35,7 @@ final class M18InterfaceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheTaskBlockerInterfaceIsBound(): void {
-		$this->assertSame(expected: TaskBlockerMapper::class, actual: ProcessesMapperRegistrar::BINDINGS[TaskBlockerMapperInterface::class] ?? null);
+		$this->assertSame(TaskBlockerMapper::class, ProcessesMapperRegistrar::BINDINGS[TaskBlockerMapperInterface::class] ?? null);
 	}//end testTheTaskBlockerInterfaceIsBound()
 
 	/**

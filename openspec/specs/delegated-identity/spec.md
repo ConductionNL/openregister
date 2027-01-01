@@ -27,12 +27,14 @@ leave the outer scope's identity in force.
   normally
 - **THEN** the identity in force afterwards is the one that preceded the
   operation
+- @e2e exclude {no screen: NamedUserScope::run and ObjectService::runAs swap the volatile session user inside PHP and restore it in a finally, nothing in src/ drives or shows that swap; asserted by NamedUserScopeTest::testTheCallableRunsAsTheNamedUserAndThePreviousUserIsRestored and ObjectServiceRunAsTest::testThePreviousSubjectIsRestored}
 
 #### Scenario: The identity is released when the operation throws
 
 - **WHEN** an operation running under an established acting identity throws
 - **THEN** the throw propagates unchanged
 - **AND** the identity in force afterwards is the one that preceded the operation
+- @e2e exclude {no screen: the restore on a throw is the finally in NamedUserScope::run and ObjectService::runAs, a PHP-internal exception path no page can trigger; asserted by NamedUserScopeTest::testThePreviousUserIsRestoredWhenTheCallableThrows and ObjectServiceRunAsTest::testTheSubjectIsRestoredWhenTheCallableThrows}
 
 #### Scenario: The identity is not persisted to the session
 
@@ -42,12 +44,14 @@ leave the outer scope's identity in force.
   the operation
 - **AND** a subsequent request on that session acts as the session's user, not as
   the established identity
+- @e2e exclude {no screen: whether ObjectService::runAs calls setVolatileActiveUser rather than IUserSession::setUser is invisible to a browser, which only ever sees its own login; asserted by ObjectServiceRunAsTest::testTheActingIdentityIsNeverWrittenToTheSession and NamedUserScopeTest::testTheCallableRunsAsTheNamedUserAndThePreviousUserIsRestored}
 
 #### Scenario: Nested scopes restore to their immediate caller
 
 - **WHEN** an operation acting as user A establishes a nested scope acting as
   user B, and the nested scope ends
 - **THEN** the identity in force is A, not the identity that preceded A
+- @e2e exclude {no screen: nested runAs scopes compose only inside PHP service calls (NamedUserScope::run within NamedUserScope::run), no page opens one scope inside another; asserted by NamedUserScopeTest::testNestedScopesReturnToTheirCaller and ObjectServiceRunAsTest::testNestedScopesCompose}
 
 ### Requirement: An acting identity narrows and MUST NOT widen
 
@@ -77,12 +81,14 @@ be possible from those paths.
 - **WHEN** a flow step's identity cannot be resolved
 - **THEN** the step is refused with a reason naming the missing identity
 - **AND** the step does not execute as a trusted userless operation
+- @e2e exclude covered by tests/Unit/Service/Flow/RegistryStepDispatcherRunAsTest.php::testAnUnresolvableIdentityRefusesLoudly (phpunit; a step run as the unresolvable 'ghost' is refused naming it and never executes)
 
 #### Scenario: An inbound request cannot escalate to a userless operation
 
 - **WHEN** an authenticated inbound request resolves to no acting user
 - **THEN** the request is refused
 - **AND** it does not execute as a trusted userless operation
+- @e2e exclude {no screen: the refusal is AuthorizationService and ActingHumanGuard rejecting a machine API credential that resolves to no account, a token-authenticated API call no page in src/ makes; asserted by AuthorizationServiceHardeningTest::testAJwtOfAMissingAccountIsRefused and ActingHumanGuardTest::testAMachineWriteWithoutAHumanIsRefused}
 
 ### Requirement: A unit of work MUST record its acting identity separately from its provenance
 
@@ -98,12 +104,14 @@ is not a person and an acting identity that is.
 - **THEN** it carries both a provenance value and an acting identity
 - **AND** an access decision made during that work consults only the acting
   identity
+- @e2e exclude {no screen: FlowRunRow stamps triggered_by and run_as from one attribution value, so every run a browser can start shows the same user under Started by and Ran as, and no page can show an access decision ignoring provenance; asserted by FlowRunRowTest::testTheRowCarriesTheDispatchTheAttributionAndThePin and ObjectReadAccessGoldenTest::testAccessOutcomeMatchesTheRecording}
 
 #### Scenario: Existing records keep their meaning
 
 - **WHEN** a record created before this capability existed is read
 - **THEN** its acting identity is its recorded provenance value
 - **AND** no such record is left with an absent acting identity
+- @e2e exclude {no screen: the backfill is migration Version1Date20260824120000 copying triggered_by into run_as at upgrade, and a browser cannot create a pre-migration flow-run row to read back; asserted by Version1Date20260824120000Test::testTheBackfillCopiesTheColumnNotItsName and Version1Date20260824120000Test::testACleanInstanceReportsThatEveryRunIsAttributed}
 
 ### Requirement: An acting identity MUST be re-resolved at the moment work runs
 
@@ -115,12 +123,14 @@ An identity that no longer resolves to an enabled user MUST fail the work closed
 It MUST NOT fall back to the identity of whoever defined the work, to an
 administrator, or to no identity at all.
 
+<!-- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteResumedIdentityTest::testAnIdentityDisabledWhileSuspendedIsRefusedOnResume and ::testEveryWriteAppliesTheCurrentRights -->
 #### Scenario: A resumed unit of work re-resolves its identity
 
 - **WHEN** work suspended earlier resumes
 - **THEN** its acting identity is resolved again before any step runs
 - **AND** the rights applied are those the identity holds at resumption, not
   those it held when the work was suspended
+- @e2e exclude a resumed flow run has no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes\ObjectWriteResumedIdentityTest::testAnIdentityDisabledWhileSuspendedIsRefusedOnResume and ::testEveryWriteAppliesTheCurrentRights
 
 #### Scenario: A departed identity fails the work closed
 
@@ -128,6 +138,7 @@ administrator, or to no identity at all.
   resolves to an enabled user
 - **THEN** the work fails with a reason naming the unresolvable identity
 - **AND** no step of it executes
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testADisabledActingIdentityFailsClosed
 
 #### Scenario: A dead identity under a registered schedule is surfaced, not skipped
 
@@ -164,6 +175,7 @@ store at all.
 - **WHEN** a scope names an identity the principal holds no grant for
 - **THEN** the callable does not execute
 - **AND** the refusal names the principal and the identity, not a permission
+- @e2e exclude {no screen: a run-time delegation refusal happens in FlowDelegationCheck before any run row exists and is recorded only as the flow's statusMessage, which no view in src/views/flows renders; asserted by DelegationServiceTest::testARefusalThrowsAndTheOperationNeverRuns and DelegationRefusedTest::testCarriesPartiesAndVerdict}
 
 ### Requirement: Widening MUST be checked against the caller, never declared by the callee
 
@@ -181,3 +193,4 @@ believed.
 - **WHEN** the caller holds no grant for the declared identity
 - **THEN** the step runs with the caller's identity, or is refused
 - **AND** the declared identity is not adopted
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Flow\DelegatedIdentityCalleeDeclarationTest::testADeclaredIdentityWithoutAGrantIsNotAdopted

@@ -35,15 +35,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Archival;
 
-use Closure;
 use Exception;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\RegisterSchema;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 
@@ -95,18 +89,20 @@ class RetentionRowScanner {
 	];
 
 	/**
-	 * The magic tables' own id column.
+	 * The magic tables' own retention column.
 	 *
 	 * Magic tables prefix every metadata column with an underscore so a
 	 * schema-declared property can never collide with one. `MagicMapper` keeps
-	 * that prefix private, so the two columns this sweep needs are named here.
-	 */
-	private const MAGIC_ID_COLUMN = '_id';
-
-	/**
-	 * The magic tables' own retention column.
+	 * that prefix private, so the column this sweep reads is named here.
 	 */
 	private const MAGIC_RETENTION_COLUMN = '_retention';
+
+	/**
+	 * How many magic tables one "holds a retention row" probe asks about, as one UNION ALL.
+	 *
+	 * The same bound as MagicMapper's own row probe (UNION_ARM_BATCH_SIZE).
+	 */
+	private const HOLDING_PROBE_CHUNK = 50;
 
 	/**
 	 * Database connection for the row scans.
@@ -116,25 +112,18 @@ class RetentionRowScanner {
 	private readonly IDBConnection $db;
 
 	/**
-	 * Register repository, used to enumerate pairs.
+	 * The magic-table sources of one register.
 	 *
-	 * @var RegisterMapperInterface
+	 * @var RetentionMagicSources
 	 */
-	private readonly RegisterMapperInterface $registerMapper;
+	private readonly RetentionMagicSources $magicSources;
 
 	/**
-	 * Schema repository, used to enumerate pairs.
+	 * Row hydrator.
 	 *
-	 * @var SchemaMapperInterface
+	 * @var RetentionRowHydrator
 	 */
-	private readonly SchemaMapperInterface $schemaMapper;
-
-	/**
-	 * Magic-table resolver and row hydrator.
-	 *
-	 * @var MagicMapperInterface
-	 */
-	private readonly MagicMapperInterface $objectMapper;
+	private readonly RetentionRowHydrator $hydrator;
 
 	/**
 	 * Constructor.
@@ -147,9 +136,13 @@ class RetentionRowScanner {
 		private readonly LoggerInterface $logger,
 	) {
 		$this->db = $stores->db;
-		$this->registerMapper = $stores->catalog->registers();
-		$this->schemaMapper = $stores->catalog->schemas();
-		$this->objectMapper = $stores->catalog->tables();
+		$this->magicSources = new RetentionMagicSources(
+			registers: $stores->catalog->registers(),
+			schemas: $stores->catalog->schemas(),
+			tables: $stores->catalog->tables(),
+			logger: $logger
+		);
+		$this->hydrator = new RetentionRowHydrator(objectReader: $stores->objects);
 	}//end __construct()
 
 	/**
@@ -193,7 +186,7 @@ class RetentionRowScanner {
 		$run = ['objects' => [], 'scanned' => 0, 'truncated' => false];
 
 		foreach ($this->retentionSources() as $source) {
-			$criteria = new RetentionScanCriteria(accept: Closure::fromCallable($accept), remaining: ($cap - count($run['objects'])));
+			$criteria = new RetentionScanCriteria(accept: $accept(...), remaining: ($cap - count($run['objects'])));
 			$outcome = $this->scanRetentionSource(scan: new SourceScan(source: $source, criteria: $criteria));
 
 			if ($this->absorb(run: $run, outcome: $outcome) === true) {
@@ -261,135 +254,106 @@ class RetentionRowScanner {
 	 * @return array<int, array<string, mixed>> Source descriptors.
 	 */
 	private function retentionSources(): array {
-		return array_merge([self::LEGACY_SOURCE], $this->magicTableSources());
+		return array_merge([self::LEGACY_SOURCE], $this->sourcesHoldingRetention(sources: $this->magicSources->all()));
 	}//end retentionSources()
 
 	/**
-	 * Resolve one source per (register, schema) pair that has a magic table.
+	 * The magic sources that hold at least one retention row, in their scan order.
 	 *
-	 * A pair whose table has not been materialised is SKIPPED, not thrown on: a
-	 * schema with no rows yet is an ordinary state, and one unmaterialised pair
-	 * must not take down the sweep for every other pair in the install.
+	 * Almost every magic table holds none, and paging one costs a query of its own. One
+	 * `LIMIT 1` probe per table, as a UNION ALL per chunk of tables, says which hold one;
+	 * the others would have contributed no row, so leaving them out changes nothing the
+	 * scan answers. When the probe fails every source is kept, as before.
 	 *
-	 * @return array<int, array<string, mixed>> Source descriptors, possibly empty.
+	 * @param array<int, array<string, mixed>> $sources The magic-table sources, in scan order.
+	 *
+	 * @return array<int, array<string, mixed>> The sources that hold a retention row.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-the-retention-scan-reads-only-the-tables-that-hold-a-retention-row
 	 */
-	private function magicTableSources(): array {
-		$sources = [];
-		foreach ($this->registers() as $register) {
-			if (($register instanceof Register) === false) {
-				continue;
-			}
-
-			// The first pair naming a table is the one scanned.
-			foreach ($this->sourcesOfRegister(register: $register) as $source) {
-				$sources[$source['table']] ??= $source;
-			}
+	private function sourcesHoldingRetention(array $sources): array {
+		if (count($sources) < 2) {
+			return $sources;
 		}
 
-		return array_values($sources);
-	}//end magicTableSources()
-
-	/**
-	 * Every register, unscoped; none when they cannot be enumerated.
-	 *
-	 * @return array<int, mixed> The registers.
-	 */
-	private function registers(): array {
 		try {
-			return $this->registerMapper->findAll(_rbac: false, _multitenancy: false);
-		} catch (Exception $e) {
-			$this->logger->warning(
-				'[RetentionRowScanner] Could not enumerate registers for the retention scan: ' . $e->getMessage(),
-				['app' => 'openregister', 'exception' => $e]
+			$holding = $this->holdingPositions(sources: $sources);
+		} catch (\Throwable $e) {
+			$this->logger->debug(
+				'[RetentionRowScanner] Retention probe failed, scanning every table: ' . $e->getMessage(),
+				['app' => 'openregister']
 			);
-			return [];
+			return $sources;
 		}
-	}//end registers()
+
+		return array_values(array_intersect_key($sources, $holding));
+	}//end sourcesHoldingRetention()
 
 	/**
-	 * The magic-table sources of one register's schemas, in the register's order.
+	 * The positions of the sources that hold a retention row, probed one chunk of tables at a time.
 	 *
-	 * @param Register $register The register.
+	 * @param array<int, array<string, mixed>> $sources The magic-table sources, in scan order.
 	 *
-	 * @return array<int, array<string, mixed>> Source descriptors.
+	 * @return array<int, true> The positions that hold a row, as keys.
+	 *
+	 * @throws \Throwable When a probe cannot be run.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-the-retention-scan-reads-only-the-tables-that-hold-a-retention-row
 	 */
-	private function sourcesOfRegister(Register $register): array {
-		$sources = [];
-		foreach (($register->getSchemas() ?? []) as $schemaId) {
-			$source = $this->magicTableSource(register: $register, schemaId: $schemaId);
-			if ($source !== null) {
-				$sources[] = $source;
+	private function holdingPositions(array $sources): array {
+		$holding = [];
+		foreach (array_chunk($sources, self::HOLDING_PROBE_CHUNK, true) as $chunk) {
+			foreach ($this->positionsHoldingRetention(chunk: $chunk) as $position) {
+				$holding[$position] = true;
 			}
 		}
 
-		return $sources;
-	}//end sourcesOfRegister()
+		return $holding;
+	}//end holdingPositions()
 
 	/**
-	 * One magic-table source descriptor, or null when the pair has no table.
+	 * The positions, among the chunk's keys, of the tables that hold a retention row.
 	 *
-	 * @param Register   $register The register the pair belongs to.
-	 * @param string|int $schemaId The schema id as the register lists it.
+	 * @param array<int, array<string, mixed>> $chunk Magic-table sources keyed by their position.
 	 *
-	 * @return array<string, mixed>|null The descriptor, or null when unusable.
+	 * @return array<int, int> The positions.
+	 *
+	 * @throws \Throwable When the probe cannot be run.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-the-retention-scan-reads-only-the-tables-that-hold-a-retention-row
 	 */
-	private function magicTableSource(Register $register, string|int $schemaId): ?array {
-		try {
-			$schema = $this->schemaMapper->find((int)$schemaId);
-
-			if ($this->objectMapper->tableExistsForRegisterSchema(register: $register, schema: $schema) === false) {
-				return null;
-			}
-
-			$table = $this->objectMapper->getTableNameForRegisterSchema(register: $register, schema: $schema);
-		} catch (Exception $e) {
-			$this->skipPair(pair: new RegisterSchemaRef(register: (string)$register->getId(), schema: $schemaId), error: $e);
-			return null;
+	private function positionsHoldingRetention(array $chunk): array {
+		$stmt = $this->db->prepare($this->holdingProbeSql(chunk: $chunk));
+		$stmt->execute();
+		$positions = [];
+		while (is_array($row = $stmt->fetch()) === true) {
+			$positions[] = (int)$row['probe_index'];
 		}
 
-		return $this->magicDescriptor(table: $table, pair: new RegisterSchema(register: $register, schema: $schema));
-	}//end magicTableSource()
+		$stmt->closeCursor();
+		return $positions;
+	}//end positionsHoldingRetention()
 
 	/**
-	 * Say that one (register, schema) pair is left out of the scan.
+	 * The probe for one chunk: a UNION ALL of one `LIMIT 1` lookup per table, each answering its position.
 	 *
-	 * @param RegisterSchemaRef $pair  The register id and the schema id that were skipped.
-	 * @param Exception         $error Why.
+	 * @param array<int, array<string, mixed>> $chunk Magic-table sources keyed by their position.
 	 *
-	 * @return void
+	 * @return string The SQL of the probe.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-the-retention-scan-reads-only-the-tables-that-hold-a-retention-row
 	 */
-	private function skipPair(RegisterSchemaRef $pair, Exception $error): void {
-		$this->logger->warning(
-			sprintf(
-				'[RetentionRowScanner] Skipping register #%s schema #%s in the retention scan: %s',
-				(string)$pair->register,
-				(string)$pair->schema,
-				$error->getMessage()
-			),
-			['app' => 'openregister']
-		);
-	}//end skipPair()
+	private function holdingProbeSql(array $chunk): string {
+		$qb     = $this->db->getQueryBuilder();
+		$column = $qb->getColumnName(self::MAGIC_RETENTION_COLUMN);
+		$arms   = [];
+		foreach ($chunk as $position => $source) {
+			$arms[] = 'SELECT ' . (int)$position . ' AS probe_index FROM (SELECT 1 AS held FROM '
+				. $qb->getTableName((string)$source['table']) . ' WHERE ' . $column . ' IS NOT NULL LIMIT 1) probe_' . (int)$position;
+		}
 
-	/**
-	 * A magic table as a source descriptor.
-	 *
-	 * @param string         $table The magic table.
-	 * @param RegisterSchema $pair  The register and schema it holds.
-	 *
-	 * @return array<string, mixed> The descriptor.
-	 */
-	private function magicDescriptor(string $table, RegisterSchema $pair): array {
-		return [
-			'table' => $table,
-			'label' => $table,
-			'select' => self::MAGIC_ID_COLUMN,
-			'idColumn' => self::MAGIC_ID_COLUMN,
-			'retentionColumn' => self::MAGIC_RETENTION_COLUMN,
-			'legacy' => false,
-			'register' => $pair->register,
-			'schema' => $pair->schema,
-		];
-	}//end magicDescriptor()
+		return implode(' UNION ALL ', $arms);
+	}//end holdingProbeSql()
 
 	/**
 	 * Page one source, hydrate its retention rows and keep the matches.
@@ -426,6 +390,8 @@ class RetentionRowScanner {
 	 * @return bool True when the cap was reached.
 	 *
 	 * @throws Exception When the source cannot be read.
+	 *
+	 * @SuppressWarnings(PHPMD.CountInLoopExpression) The counted list changes on every pass, so the count cannot be hoisted.
 	 */
 	private function pageThrough(SourceScan $scan): bool {
 		$offset = 0;
@@ -478,7 +444,7 @@ class RetentionRowScanner {
 		foreach ($rows as $row) {
 			$scan->outcome['scanned']++;
 
-			$object = $this->hydrateRetentionRow(source: $scan->source, row: $row);
+			$object = $this->hydrator->hydrate(source: $scan->source, row: $row);
 			if ($object === null || $scan->criteria->accepts(object: $object) === false) {
 				continue;
 			}
@@ -491,33 +457,4 @@ class RetentionRowScanner {
 
 		return false;
 	}//end collect()
-
-	/**
-	 * Turn one scanned row into an object, or null when it cannot be read.
-	 *
-	 * 🔴 THE LEGACY ROW IS HYDRATED IN PLACE, NOT LOOKED UP.
-	 * `MagicMapper::find()` without a register and schema searches the MAGIC
-	 * tables only, so feeding it an id read out of the blob table looks the id
-	 * up in a different id space entirely — it finds the wrong object or none
-	 * at all. The row is already in hand; hydrate that.
-	 *
-	 * @param array<string, mixed> $source The source descriptor.
-	 * @param array<string, mixed> $row    The scanned row.
-	 *
-	 * @return ObjectEntity|null The object, or null when it cannot be loaded.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) `Entity::fromRow()` is Nextcloud's own
-	 *              row constructor, not a collaborator that could be injected.
-	 */
-	private function hydrateRetentionRow(array $source, array $row): ?ObjectEntity {
-		try {
-			if ($source['legacy'] === true) {
-				return ObjectEntity::fromRow($row);
-			}
-
-			return $this->objectMapper->find($row[$source['idColumn']], $source['register'], $source['schema'], false, false, false);
-		} catch (Exception $e) {
-			return null;
-		}
-	}//end hydrateRetentionRow()
 }//end class
